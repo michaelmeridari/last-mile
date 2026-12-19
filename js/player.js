@@ -1,8 +1,6 @@
 /* ---------- player state ---------- */
-const st0=sampleAt(LOCS[0].s+40);
-const P={pos:new THREE.Vector3(st0.x+st0.tz*6,0,st0.z-st0.tx*6),yaw:Math.atan2(-st0.tx,-st0.tz),v:0,steer:0,lean:0,
+const P={pos:new THREE.Vector3(START.x,surfaceH(START.x,START.z),START.z),yaw:START.yaw,v:0,steer:0,lean:0,pitch:0,
   limiter:0,lastGear:1,foot:false,inside:null,fuel:100,warm:100,cash:120,rep:0,job:null,idx:-1,crashT:0,shake:0};
-P.pos.x=st0.x-(-st0.tz)*6;P.pos.z=st0.z-(st0.tx)*6;
 for(let i=0;i<RN;i++)resetDrop(i,P.pos.x+20,P.pos.z,true);
 const W={hour:19.5,rain:0,rainT:0,wxTimer:90,horizon:false,lookLock:false,mute:false};
 const hot=self.claude?.hot;

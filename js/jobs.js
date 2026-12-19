@@ -8,7 +8,6 @@ const TIERS=[
   {name:'Fragile',ref:14,slack:60,rate:56,cargo:['Antique clock','Glassware','Wedding cake','Stained glass panel'],col:'#7cf2a0',fragile:true}
 ];
 let board=[],boardLoc=null;
-const roadDist=(a,b)=>{const d=Math.abs(wrapS(a)-wrapS(b));return Math.min(d,L-d);};
 let menu=[];
 function openMenu(title,items){
   menu=items;boardOpen=true;$('boardH').textContent=title;$('jobs').innerHTML='';
@@ -39,7 +38,7 @@ function gamesMenu(){
 }
 function openBoard(l){
   boardLoc=l;boardOpen=true;
-  board=TIERS.map(t=>{const dest=pick(towns.filter(x=>x!==l));const d=netDist(l.s,dest.s);
+  board=TIERS.map(t=>{const dest=pick(towns.filter(x=>x!==l));const d=netDist(l,dest);
     return{tier:t,dest,from:l,d,time:d/t.ref+t.slack,pay:Math.round(d/1000*t.rate*(1+P.rep*.04)+8),cargo:pick(t.cargo)};});
   $('boardH').textContent=l.name+' depot';
   $('jobs').innerHTML='';
@@ -96,6 +95,6 @@ function ledger(what,amt){(P.ledger=P.ledger||[]).push([what,amt]);if(P.ledger.l
 function recover(){
   if(P.cash<40){toast('Recovery needs £40');return;}
   let best=null,bd=1e12;for(const l of LOCS){if(l.type!=='services')continue;const d=Math.hypot(l.x-P.pos.x,l.z-P.pos.z);if(d<bd){bd=d;best=l;}}
-  P.cash-=40;ledger('Recovery truck',-40);P.foot=false;lookYaw=0;lookPitch=0;P.pos.set(best.x,0,best.z);P.yaw=Math.atan2(-best.p.tx,-best.p.tz);P.v=0;P.fuel=Math.max(P.fuel,25);P.idx=-1;
+  P.cash-=40;ledger('Recovery truck',-40);P.foot=false;lookYaw=0;lookPitch=0;P.pos.set(best.x,surfaceH(best.x,best.z),best.z);P.yaw=best.yaw||0;P.v=0;P.fuel=Math.max(P.fuel,25);P.idx=-1;
   toast('Recovered to '+best.name,'£40 · fuel topped to 25%');
 }
