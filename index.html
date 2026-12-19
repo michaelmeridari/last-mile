@@ -639,6 +639,9 @@ function startTurn(v,to,cx,cz){const p0=[v.mesh.position.x,v.mesh.position.z],p2
   v.tr={p0,p1,p2,t:0,len:Math.hypot(p1[0]-p0[0],p1[1]-p0[1])+Math.hypot(p2[0]-p1[0],p2[1]-p1[1]),to};v.road=-1;v.cool=8;v.joinDir=null;}
 /* is the main road clear enough near a junction to pull out? */
 function joinClear(js){for(const o of traffic){if(o.road!==0)continue;const d=gapOn(0,o.s,js,o.dir);if(d<45||d>L-10)return false;}return true;}
+/* turning across the oncoming lanes (we drive on the left, so that's a right turn): wait for a gap, the player included */
+function oncomingClear(js,dir,pS,pDir){for(const o of traffic){if(o.road!==0||o.dir!==-dir)continue;const d=gapOn(0,o.s,js,o.dir);if(d<55||d>L-8)return false;}
+  if(!P.foot&&P.net&&P.net.road===0&&pDir===-dir){const d=gapOn(0,pS,js,pDir);if(d<55||d>L-8)return false;}return true;}
 /* crossroads between country roads: first to arrive goes, others wait */
 const XJ=[];for(let rd=1;rd<ROADJ.length;rd++)for(const e of ROADJ[rd]){if(NETJ[e.j].x!==undefined)XJ.push({rd,d:e.d,J:NETJ[e.j]});}
 function laneFree(v,off){for(const o of traffic){if(o===v||o.road!==0||o.dir!==v.dir||Math.abs(o.off-off)>2.5)continue;let g=Math.abs(wrapS(o.s-v.s+L/2)-L/2);if(g<o.halfLen+v.halfLen+22)return false;}return true;}
@@ -1401,6 +1404,9 @@ function frame(now){
     let target=v.road?Math.min(v.cruise,v.truck?19:23):v.cruise;
     for(const o of traffic){if(v.road<0||o===v||o.road!==v.road||o.dir!==v.dir||Math.abs(o.off-v.off)>2.5)continue;
       let gap=gapOn(v.road,v.s,o.s,v.dir)-(o.halfLen+v.halfLen);if(gap<0||gap>40)continue;target=Math.min(target,o.speed-(40-gap)*.3);}
+    if(v.road===0&&v.plan){const dPre=gapOn(0,v.s,v.plan.pre,v.dir);
+      if(dPre>L/2)v.plan=null;
+      else{target=Math.min(target,9+dPre*.45);if(v.plan.across&&!oncomingClear(v.plan.js,v.dir,pS,pDir))target=Math.min(target,Math.max(0,(dPre-1)*.7));}}
     if(v.road>0){const r=CROSS[v.road-1],toEnd=v.dir>0?r.len-v.s:v.s,tnow=performance.now()/1000;
       if(toEnd<45&&!joinClear(v.dir>0?r.lb:r.la))target=Math.min(target,Math.max(0,(toEnd-14)*.7));
       for(const x of XJ){if(x.rd!==v.road)continue;const dist=(x.d-v.s)*v.dir,J=x.J;
@@ -1422,9 +1428,15 @@ function frame(now){
       v.mesh.position.set(x,0,z);if(T.t>=1){Object.assign(v,T.to);v.offT=v.off;v.tr=null;}}
     else{
       if(!v.road){const prev=v.s;v.s=wrapS(v.s+v.dir*step);
-        /* now and then, turn off onto a connector road */
-        if(v.cool<=0)for(const r of CROSS){for(const[js,inward,ci]of[[r.la,1,0],[r.lb,-1,r.n-1]]){
-          if(wrapS((wrapS(js-10*v.dir)-prev)*v.dir)<=step&&rnd()<.3){startTurn(v,{road:r.id,dir:inward,s:inward>0?12:r.len-12,off:inward>0?-CROSS_LANE:CROSS_LANE},r.x[ci],r.z[ci]);break;}}if(v.tr)break;}}
+        /* now and then, plan to turn off onto a connector road (decided ~55 m before the turn) */
+        if(v.cool<=0&&!v.plan)for(const r of CROSS){for(const[js,inward,ci]of[[r.la,1,0],[r.lb,-1,r.n-1]]){
+          const pre=wrapS(js-10*v.dir);if(wrapS((wrapS(pre-55*v.dir)-prev)*v.dir)<=step&&rnd()<.3){
+            const q=sampleAt(js),rx_=-q.tz*v.dir,rz_=q.tx*v.dir,ix=r.tx[ci]*inward,iz=r.tz[ci]*inward;
+            v.plan={r,js,inward,ci,pre,across:ix*rx_+iz*rz_>0};break;}}if(v.plan)break;}
+        if(v.plan){const dPre=gapOn(0,v.s,v.plan.pre,v.dir),pl=v.plan;
+          if(dPre<3){pl.wait=(pl.wait||0)+dt;if(pl.wait>12)v.plan=null;}
+          if(v.plan&&dPre<3&&(!pl.across||oncomingClear(pl.js,v.dir,pS,pDir))){v.plan=null;
+            startTurn(v,{road:pl.r.id,dir:pl.inward,s:pl.inward>0?12:pl.r.len-12,off:pl.inward>0?-CROSS_LANE:CROSS_LANE},pl.r.x[pl.ci],pl.r.z[pl.ci]);}}}
       else{const r=CROSS[v.road-1];v.s=clamp(v.s+v.dir*step,0,r.len);
         /* at the end of a connector road: pull out onto the main road once it's clear */
         const toEnd=v.dir>0?r.len-v.s:v.s;
