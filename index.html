@@ -34,7 +34,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 #radio{margin-top:8px;font:800 13px Rubik;opacity:.9}
 #radio small{display:block;font:500 12px Rubik;opacity:.75}
 #clk{display:inline-block;margin-top:6px;background:var(--panel);padding:3px 10px;border-radius:8px;font:italic 800 18px Rubik}
-#stats{left:16px;bottom:16px;background:var(--panel);padding:10px 14px;border-radius:12px;width:180px}
+#stats{display:none}
 #stats .r{display:flex;justify-content:space-between;font-weight:700;font-size:13px;margin-top:6px}
 #stats .m{height:7px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:3px}
 #stats .m i{display:block;height:100%}
@@ -70,8 +70,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 #phone .m{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:5px}
 #phone .m i{display:block;height:100%}
 #phone .dim{opacity:.6}
+#phone.open{pointer-events:auto}
+#phone{display:flex;flex-direction:column}
+#phone [hidden]{display:none!important}
+#phC{flex:1;overflow-y:auto;scrollbar-width:none}
+#phone .tabs{display:flex;gap:6px;padding:2px 12px 6px}
+#phone .tabs button{flex:1;min-height:34px;border:0;border-radius:10px;background:#1a1632;color:#fff;font:700 13px Rubik;cursor:pointer}
+#phone .tabs button.on{background:#ffb347;color:#1b1230}
+#phone .tabs button:focus-visible{outline:2px solid #fff}
+#snek{display:block;width:100%;aspect-ratio:1;margin:6px 0;border-radius:10px;background:#0c0a1d;cursor:pointer}
 </style>
-<div id="phone"><div class="bar"><span id="phT">19:30</span><span>Aldmoor Mobile ▮▮▮</span></div><div class="cards" id="phC"></div></div>
+<div id="phone"><div class="bar"><span id="phT">19:30</span><span>Aldmoor Mobile ▮▮▮</span></div>
+<div class="tabs"><button id="tabHome" class="on">Home</button><button id="tabGames">Games</button></div>
+<div class="cards" id="phC"></div>
+<div id="phG" hidden><div class="c" style="margin:4px 12px"><div class="row"><b>Snek</b><span class="dim" id="snS">Best 0</span></div>
+<canvas id="snek" width="220" height="220"></canvas><div class="dim" id="snM">Tap to play · arrows or WASD steer. Your bike stays put while you play.</div></div></div></div>
 <div class="hud" id="prompt"></div>
 <div class="hud" id="toast"></div>
 
@@ -112,8 +125,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
       <b>R</b><span>Call recovery to nearest services (£40)</span>
       <b>P / Esc</b><span>Pause</span>
       <b>T (hold) · K</b><span>Test aids: fast-forward time · toggle rain</span>
-      <b>Q · [ ]</b><span>Radio: change station or switch off · volume down and up</span>
-      <b>Tab</b><span>Phone: weather, warmth, jobs nearby, radio, your bike</span>
+      <b>Q · wheel · [ ]</b><span>Radio: Q brings up the tuning dial, mouse wheel tunes, Q puts it away · volume down and up</span>
+      <b>Tab</b><span>Phone: wallet, weather, warmth, jobs nearby, radio, your bike, games. The mouse is freed while it's up</span>
       <b>B</b><span>Get off or back on the bike (walk with WASD, Shift to run)</span>
       <b>N</b><span>Mute all sound</span>
     </div>
@@ -503,6 +516,26 @@ const dashC=document.createElement('canvas');dashC.width=512;dashC.height=256;co
 const dashT=new THREE.CanvasTexture(dashC);dashT.anisotropy=renderer.capabilities.getMaxAnisotropy();
 const dash=new THREE.Mesh(new THREE.PlaneGeometry(.4,.2),new THREE.MeshBasicMaterial({map:dashT}));dash.position.set(0,-.51,-.8);dash.rotation.x=-.5;bike.add(dash);
 bike.position.set(0,-.06,-.12);bike.scale.setScalar(.85);
+/* radio tuning dial: pops up beside the right-hand knob */
+const dialC=document.createElement('canvas');dialC.width=dialC.height=256;const dlx=dialC.getContext('2d');
+const dialT=new THREE.CanvasTexture(dialC);dialT.anisotropy=renderer.capabilities.getMaxAnisotropy();
+const dial=new THREE.Mesh(new THREE.CircleGeometry(.08,48),new THREE.MeshBasicMaterial({map:dialT,transparent:true}));
+dial.position.set(.3,-.37,-.62);dial.rotation.set(-.35,-.2,0);dial.scale.setScalar(.001);bike.add(dial);
+const dialAng=f=>(-215+(f-FMIN)/(FMAX-FMIN)*250)*Math.PI/180;
+function drawDial(){
+  const g=dlx,c=128;g.clearRect(0,0,256,256);
+  g.fillStyle='#0b0d18';g.beginPath();g.arc(c,c,124,0,7);g.fill();g.strokeStyle='#ffb347';g.lineWidth=5;g.beginPath();g.arc(c,c,120,0,7);g.stroke();
+  g.strokeStyle='#4a5468';g.fillStyle='#8a93a8';g.font='700 15px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';
+  for(let f=88;f<=108;f++){const a=dialAng(f),big=f%4===0,r1=big?92:100;g.lineWidth=big?3:2;g.beginPath();g.moveTo(c+Math.cos(a)*r1,c+Math.sin(a)*r1);g.lineTo(c+Math.cos(a)*108,c+Math.sin(a)*108);g.stroke();
+    if(big)g.fillText(f,c+Math.cos(a)*76,c+Math.sin(a)*76);}
+  const oa=dialAng(FMIN);g.fillStyle='#ff6a5a';g.font='800 13px Rubik, sans-serif';g.fillText('OFF',c+Math.cos(oa)*80,c+Math.sin(oa)*80+4);
+  for(const st of STATIONS){const a=dialAng(st.f);g.fillStyle='#5fe3ff';g.beginPath();g.arc(c+Math.cos(a)*114,c+Math.sin(a)*114,5,0,7);g.fill();}
+  const a=dialAng(radio.freq);g.strokeStyle='#ff4a3a';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(c,c);g.lineTo(c+Math.cos(a)*110,c+Math.sin(a)*110);g.stroke();
+  g.fillStyle='#23202f';g.beginPath();g.arc(c,c,46,0,7);g.fill();
+  g.fillStyle='#fff';g.font='italic 900 28px Rubik, sans-serif';g.fillText(radio.freq<OFF_BELOW?'OFF':radio.freq.toFixed(1),c,c-6);
+  g.fillStyle=radio.st>=0?'#5fe3ff':'#8a93a8';g.font='700 11px Rubik, sans-serif';const nm=radio.st>=0?STATIONS[radio.st].name:(radio.freq<OFF_BELOW?'':'static');g.fillText(nm,c,c+18);
+  dialT.needsUpdate=true;radio.dirty=false;
+}
 const hl=new THREE.SpotLight(0xfff1d6,2,170,.38,.6,1);hl.position.set(0,-.8,-1);leanG.add(hl);
 const hlT=new THREE.Object3D();hlT.position.set(0,-1.6,-40);leanG.add(hlT);hl.target=hlT;
 
@@ -566,6 +599,8 @@ addEventListener('keydown',e=>{
   if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();
   if(!started)return;
   if(boardOpen){if(['1','2','3','4'].includes(k))acceptJob(+k-1);if(k==='escape'||k==='e')closeBoard();return;}
+  if(snek.on&&['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){snekKey(k);return;}
+  if(k==='escape'&&phoneOpen){setPhone(false);return;}
   if(k==='p'||(k==='escape'&&!locked)){setPause(!paused);return;}
   if(paused)return;
   if(k==='e')interact();
@@ -574,18 +609,23 @@ addEventListener('keydown',e=>{
   if(k==='k'){W.rainT=W.rainT>.3?0:1;W.wxTimer=240;toast(W.rainT?'Rain rolling in':'Rain clearing');}
   if(k==='n'){W.mute=!W.mute;}
   if(k==='r')recover();
-  if(k==='q')radioCycle();
+  if(k==='q'){if(P.foot)radioHop();else{radio.dialOpen=!radio.dialOpen;radio.dirty=true;}}
   if(k==='['||k===']'){VOL.radio=clamp(VOL.radio+(k===']'?.1:-.1),0,1);saveVol();$('vRadio').value=Math.round(VOL.radio*100);$('vRadioN').textContent=$('vRadio').value;toast('Radio volume '+Math.round(VOL.radio*100)+'%');}
-  if(k==='tab'){e.preventDefault();phoneOpen=!phoneOpen;$('phone').classList.toggle('open',phoneOpen);}
+  if(k==='tab'){e.preventDefault();setPhone(!phoneOpen);}
   if(k==='b')toggleFoot();
   if(k==='l'){P.limiter=0;toast('Limiter off');}
 });
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 function tryLock(){try{const r=canvas.requestPointerLock&&canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(_){}}
-document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===canvas;if(was&&!locked&&started&&!boardOpen)setPause(true);});
-canvas.addEventListener('mousedown',e=>{dragging=true;if(started&&!locked&&!paused)tryLock();});
+document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===canvas;if(was&&!locked&&started&&!boardOpen&&!phoneOpen)setPause(true);});
+function setPhone(v){phoneOpen=v;$('phone').classList.toggle('open',v);phoneT=0;
+  if(v){try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}}else{snek.on=false;tryLock();}}
+$('tabHome').onclick=()=>{$('tabHome').classList.add('on');$('tabGames').classList.remove('on');$('phC').hidden=false;$('phG').hidden=true;snek.on=false;};
+$('tabGames').onclick=()=>{$('tabGames').classList.add('on');$('tabHome').classList.remove('on');$('phC').hidden=true;$('phG').hidden=false;drawSnek();};
+canvas.addEventListener('mousedown',e=>{dragging=true;if(phoneOpen){setPhone(false);return;}if(started&&!locked&&!paused)tryLock();});
 addEventListener('mouseup',()=>dragging=false);
 addEventListener('wheel',e=>{if(!started||paused||boardOpen)return;e.preventDefault();
+  if(radio.dialOpen&&!P.foot){tune(e.deltaY<0?.2:-.2);return;}
   if(e.deltaY<0){P.limiter=P.limiter?Math.min(200,P.limiter+10):Math.max(30,Math.ceil(P.v*3.6/10)*10);if(P.limiter>=200)P.limiter=0;}
   else{P.limiter=P.limiter?Math.max(30,P.limiter-10):Math.max(30,Math.floor(P.v*3.6/10)*10);}
 },{passive:false});
@@ -669,15 +709,23 @@ function updateTrafficAudio(cam){
 
 /* radio */
 const STATIONS=[
-  {key:'aldmoor',name:'Aldmoor FM',tag:'Night drive synthwave'},
-  {key:'kestrel',name:'KBR FM',tag:'Kestrel Bay Radio · chill'},
-  {key:'moorland',name:'Moorland Rock',tag:'Road rock'}];
-const radio={st:-1,el:null,node:null,queue:[]};
+  {key:'aldmoor',f:88.4,name:'Aldmoor FM',tag:'Night drive synthwave'},
+  {key:'kestrel',f:92.1,name:'KBR FM',tag:'Kestrel Bay Radio · chill'},
+  {key:'moorland',f:96.7,name:'Moorland Rock',tag:'Road rock'},
+  {key:'fenmoor',f:101.3,name:'Fenmoor Country',tag:'Country and Americana'},
+  {key:'larch',f:105.6,name:'Larch Classics',tag:'Classical'}];
+const FMIN=87.5,FMAX=108,OFF_BELOW=87.8;
+const radio={st:-1,freq:FMIN,el:null,queue:[],dialOpen:false,dirty:true,sig:0,stat:0};
 function radioFiles(k){const m=audio&&audio.man;if(!m)return null;const tracks=[];for(let i=1;i<=9;i++){const e=m['radio-'+k+'-'+i];if(e)tracks.push(...e.files);}const djs=[];for(let i=1;i<=12;i++){const e=m['radio-'+k+'-dj-'+i];if(e)djs.push(...e.files);}const id=m['radio-'+k+'-ident'];return{tracks,djs,ident:id?id.files:[]};}
 function radioSetup(){
-  if(radio.el||!audio)return;const el=new Audio();el.preload='auto';radio.el=el;
-  const src=audio.ac.createMediaElementSource(el);const f=audio.ac.createBiquadFilter();f.type='peaking';f.frequency.value=2500;f.gain.value=3;
-  const g=audio.ac.createGain();g.gain.value=.55;src.connect(f);f.connect(g);g.connect(audio.master);radio.g=g;
+  if(radio.el||!audio)return;const ac=audio.ac,el=new Audio();el.preload='auto';radio.el=el;
+  const src=ac.createMediaElementSource(el);const f=ac.createBiquadFilter();f.type='peaking';f.frequency.value=2500;f.gain.value=3;
+  const sig=ac.createGain();sig.gain.value=0;const g=ac.createGain();g.gain.value=.55;
+  src.connect(f);f.connect(sig);sig.connect(g);g.connect(audio.master);radio.g=g;radio.sigG=sig;
+  /* static between stations: filtered noise */
+  const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const ns=ac.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2200;bp.Q.value=.6;
+  const sg=ac.createGain();sg.gain.value=0;ns.connect(bp);bp.connect(sg);sg.connect(g);ns.start();radio.statG=sg;
   el.addEventListener('ended',radioNext);
 }
 function radioNext(){
@@ -691,15 +739,27 @@ function radioNext(){
   if(radio.tuneIn){radio.tuneIn=false;radio.el.addEventListener('loadedmetadata',()=>{try{radio.el.currentTime=Math.random()*radio.el.duration*.7;}catch(_){}} ,{once:true});}
   radio.el.play().catch(()=>{});
 }
-function radioCycle(){
-  if(!audio)return;radioSetup();
-  radio.st=radio.st+1>=STATIONS.length?-1:radio.st+1;radio.queue=[];
-  const rd=$('radio');rd.textContent='';
-  if(radio.st<0){radio.el.pause();rd.append('Radio off');const sm=document.createElement('small');sm.textContent='Q to tune in';rd.append(sm);return;}
-  const s=STATIONS[radio.st],fl=radioFiles(s.key);
-  rd.append(s.name);const sm=document.createElement('small');sm.textContent=fl&&fl.tracks.length?s.tag:'No tracks yet';rd.append(sm);
-  if(!fl||!fl.tracks.length)return;radio.tuneIn=true;radioNext();
+function nearestStation(f){let b=-1,bd=1e9;STATIONS.forEach((s,i)=>{const d=Math.abs(s.f-f);if(d<bd){bd=d;b=i;}});return{i:b,d:bd};}
+function tune(df){radio.freq=Math.round(clamp(radio.freq+df,FMIN,FMAX)*10)/10;radio.dirty=true;}
+/* called every frame: which station the dial is on, and how clean the signal is */
+function updateRadio(dt){
+  if(!audio)return;radioSetup();if(!radio.el)return;
+  const off=radio.freq<OFF_BELOW,n=nearestStation(radio.freq);
+  const st=!off&&n.d<.6?n.i:-1;
+  if(st!==radio.st){radio.st=st;radio.queue=[];radio.dirty=true;
+    if(st>=0){const fl=radioFiles(STATIONS[st].key);if(fl&&fl.tracks.length){radio.tuneIn=true;radioNext();}}else radio.el.pause();}
+  const t=audio.ac.currentTime;
+  const clean=st>=0?1-clamp((n.d-.12)/.45,0,1):0;
+  radio.sigG.gain.setTargetAtTime(st>=0?.25+.75*clean:0,t,.08);
+  radio.statG.gain.setTargetAtTime(off?0:(st>=0?(1-clean)*.35:.28),t,.08);
 }
+function radioLabel(){
+  if(radio.freq<OFF_BELOW)return'Radio off';
+  return radio.st>=0?STATIONS[radio.st].name:radio.freq.toFixed(1)+' FM';
+}
+/* on foot there's no dial: Q hops to the next station */
+function radioHop(){const n=nearestStation(radio.freq);const i=radio.freq<OFF_BELOW?0:(radio.st>=0?radio.st+1:n.i);
+  if(i>=STATIONS.length){radio.freq=FMIN;toast('Radio off');}else{radio.freq=STATIONS[i].f;toast(STATIONS[i].name,STATIONS[i].f.toFixed(1)+' FM · '+STATIONS[i].tag);}radio.dirty=true;}
 function sfx(name,vol=1,cool=0){
   if(!audio||W.mute||!SFX[name])return;const now=audio.ac.currentTime;
   if(cool&&lastPlay[name]&&now-lastPlay[name]<cool)return;lastPlay[name]=now;
@@ -732,8 +792,10 @@ function updateAudio(dt,thr,gear,frac,live,refuel){
   set('wind-loop',.7*Math.pow(clamp(P.v/58,0,1),1.6));
   set('rain-loop',.5*W.rain);
   set('fuel-pump',refuel?.5:0);
+  updateRadio(dt);
   if(radio.g)radio.g.gain.setTargetAtTime(VOL.radio*1.5*(P.foot?.8:1-.2*clamp(P.v/58,0,1)),t,.2);
-  if(radio.el&&radio.st>=0){if(!live&&!radio.el.paused&&paused)radio.el.pause();else if(live&&radio.el.paused&&radio.el.src)radio.el.play().catch(()=>{});}
+  if(radio.el&&radio.st>=0){if(paused&&!radio.el.paused)radio.el.pause();else if(!paused&&radio.el.paused&&radio.el.src)radio.el.play().catch(()=>{});}
+  if(radio.statG&&paused)radio.statG.gain.setTargetAtTime(0,t,.05);
 }
 
 /* ---------- UI bits ---------- */
@@ -805,6 +867,30 @@ function recover(){
   toast('Recovered to '+best.name,'£40 · fuel topped to 25%');
 }
 
+/* ---------- phone minigame: Snek ---------- */
+const snek={on:false,body:[],dir:[1,0],next:[1,0],food:[5,5],t:0,score:0,dead:false,best:0};
+try{snek.best=+localStorage.getItem('lm-snek')||0;}catch(_){}
+const SN=11;
+function snekStart(){snek.body=[[3,5],[2,5],[1,5]];snek.dir=[1,0];snek.next=[1,0];snek.score=0;snek.dead=false;snek.on=true;snekFood();$('snM').textContent='Esc or Tab closes the phone';}
+function snekFood(){do{snek.food=[Math.floor(Math.random()*SN),Math.floor(Math.random()*SN)];}while(snek.body.some(b=>b[0]===snek.food[0]&&b[1]===snek.food[1]));}
+function snekKey(k){const m={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}[k];if(m&&!(m[0]===-snek.dir[0]&&m[1]===-snek.dir[1]))snek.next=m;}
+function snekTick(dt){
+  if(!snek.on||snek.dead)return;snek.t+=dt;const step=Math.max(.08,.16-snek.score*.004);if(snek.t<step)return;snek.t=0;
+  snek.dir=snek.next;const h=[snek.body[0][0]+snek.dir[0],snek.body[0][1]+snek.dir[1]];
+  if(h[0]<0||h[1]<0||h[0]>=SN||h[1]>=SN||snek.body.some(b=>b[0]===h[0]&&b[1]===h[1])){snek.dead=true;snek.on=false;
+    if(snek.score>snek.best){snek.best=snek.score;try{localStorage.setItem('lm-snek',snek.best);}catch(_){}}
+    $('snM').textContent='Splat! '+snek.score+' parcels. Tap to try again';drawSnek();return;}
+  snek.body.unshift(h);if(h[0]===snek.food[0]&&h[1]===snek.food[1]){snek.score++;snekFood();}else snek.body.pop();drawSnek();
+}
+function drawSnek(){
+  const g=$('snek').getContext('2d'),c=20;g.fillStyle='#0c0a1d';g.fillRect(0,0,220,220);
+  g.fillStyle='#ffb347';g.fillRect(snek.food[0]*c+4,snek.food[1]*c+4,12,12);g.fillStyle='#5a3d1a';g.fillRect(snek.food[0]*c+9,snek.food[1]*c+4,2,12);
+  snek.body.forEach((b,i)=>{g.fillStyle=i?'#7cf2a0':'#5fe3ff';g.fillRect(b[0]*c+1,b[1]*c+1,18,18);});
+  g.fillStyle='#fff';g.font='800 14px Rubik, sans-serif';g.fillText(snek.score+'',8,18);
+  $('snS').textContent='Best '+snek.best;
+}
+$('snek').onclick=()=>{if(!snek.on)snekStart();};
+
 /* ---------- phone ---------- */
 let phoneT=0;
 function phoneHTML(night,pS){
@@ -814,7 +900,8 @@ function phoneHTML(night,pS){
   const wx=W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':night>.6?'Clear night':'Clear';
   const wn=W.rainT>.3&&W.rain<.3?'Rain on the way':W.rainT<.1&&W.rain>.3?'Clearing up soon':'Settled for now';
   const w=P.warm,wl=w>70?'Warm':w>45?'Chilly':w>20?'Cold':'Freezing',wc=w>70?'#ff7a5a':w>45?'#ffd36a':'#9fd0ff';
-  let h=`<div class="c"><div class="h">WEATHER</div><div class="row"><span class="big">${temp}°C</span><span style="text-align:right">${wx}<br><span class="dim">${wn}</span></span></div></div>`;
+  let h=`<div class="c"><div class="h">WALLET</div><div class="row"><span class="big" style="color:${P.cash<0?'#ff6a5a':'#ffb347'}">£${Math.floor(P.cash)}</span><span style="text-align:right">Reputation ${P.rep}${P.cash<0?'<br><span class="dim">In the red</span>':''}</span></div></div>`;
+  h+=`<div class="c"><div class="h">WEATHER</div><div class="row"><span class="big">${temp}°C</span><span style="text-align:right">${wx}<br><span class="dim">${wn}</span></span></div></div>`;
   h+=`<div class="c"><div class="h">YOU</div><div class="row"><b>${wl}</b><span>${Math.round(w)}%</span></div><div class="m"><i style="width:${w}%;background:${wc}"></i></div>${w<45?'<div class="dim" style="margin-top:5px">A café stop will warm you up</div>':''}</div>`;
   if(P.job){const j=P.job,rd=roadDist(pS,j.dest.s);
     h+=`<div class="c"><div class="h">CURRENT JOB · ${j.tier.name.toUpperCase()}</div><b>${j.cargo}</b><div class="row"><span>To ${j.dest.name}</span><span>${(rd/1000).toFixed(1)} km</span></div><div class="row"><span>${j.left>=0?fmtTime(j.left)+' left':'Late'}</span><span>Condition ${Math.round(j.cond)}%</span></div></div>`;}
@@ -824,8 +911,8 @@ function phoneHTML(night,pS){
     const avail=TIERS.filter(ti=>!ti.rep||P.rep>=ti.rep);
     const lo=Math.round(Math.min(...others)/1000*Math.min(...avail.map(a=>a.rate))*(1+P.rep*.04)+8),hi=Math.round(Math.max(...others)/1000*Math.max(...avail.map(a=>a.rate))*(1+P.rep*.04)+8);
     return `<div class="row"><span>${t.name} <span class="dim">${(d/1000).toFixed(1)} km</span></span><span>£${lo} to £${hi}</span></div>`;}).join('')+`<div class="dim" style="margin-top:4px">${TIERS.filter(ti=>!ti.rep||P.rep>=ti.rep).length} jobs at each depot${P.rep<3?' · Priority at rep 3':''}</div></div>`;
-  const st=radio.st>=0?STATIONS[radio.st]:null;
-  h+=`<div class="c"><div class="h">RADIO</div><b>${st?st.name:'Off'}</b>${st?` <span class="dim">${st.tag}</span>`:''}<div class="m"><i style="width:${VOL.radio*100}%;background:#5fe3ff"></i></div><div class="dim" style="margin-top:5px">Q change station · [ ] volume</div></div>`;
+  const st=radio.st>=0?STATIONS[radio.st]:null;const fq=radio.freq<OFF_BELOW?'Off':radio.freq.toFixed(1)+' FM';
+  h+=`<div class="c"><div class="h">RADIO</div><div class="row"><b>${st?st.name:fq==='Off'?'Off':'Static'}</b><span class="dim">${fq}</span></div>${st?`<div class="dim">${st.tag}</div>`:''}<div class="m"><i style="width:${VOL.radio*100}%;background:#5fe3ff"></i></div><div class="dim" style="margin-top:5px">Q tunes · [ ] volume</div></div>`;
   const bd=Math.hypot(bodyX()-P.pos.x,bodyZ()-P.pos.z);
   h+=`<div class="c"><div class="h">YOUR BIKE</div><div class="row"><span>Fuel ${Math.round(P.fuel)}%</span><span>${P.foot?Math.round(bd)+' m away':'Riding'}</span></div></div>`;
   return h;
@@ -871,7 +958,7 @@ function frame(now){
   const pDir=(-Math.sin(P.yaw)*tx[P.idx]-Math.cos(P.yaw)*tz[P.idx])>=0?1:-1;
 
   /* bike physics */
-  const ride=live&&!P.foot;
+  const ride=live&&!P.foot&&!snek.on;
   const thr=ride&&(keys['w']||keys['arrowup'])&&P.fuel>0?1:0;
   const brk=ride&&(keys['s']||keys['arrowdown'])?1:0;
   const st=ride?((keys['d']||keys['arrowright'])?1:0)-((keys['a']||keys['arrowleft'])?1:0):0;
@@ -896,7 +983,7 @@ function frame(now){
   P.pos.x+=-Math.sin(P.yaw)*(P.v-P.rev)*dt;P.pos.z+=-Math.cos(P.yaw)*(P.v-P.rev)*dt;
   P.pos.x=clamp(P.pos.x,-1500,4300);P.pos.z=clamp(P.pos.z,-5200,2400);
   /* on foot: walk relative to where you look */
-  if(P.foot&&live){
+  if(P.foot&&live&&!snek.on){
     const f=(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0),sd=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0);
     const sp=keys['shift']?5:1.9,mag=Math.hypot(f,sd)||1;
     const fx=-Math.sin(FT.yaw),fz=-Math.cos(FT.yaw),rx=Math.cos(FT.yaw),rz=-Math.sin(FT.yaw);
@@ -988,6 +1075,7 @@ function frame(now){
   if(P.foot){head.rotation.set(FT.pitch,0,0);}else{head.rotation.y=lookYaw;head.rotation.x=lookPitch-.03;head.rotation.z=W.horizon?P.lean*.85:P.lean*.25;}
   camera.fov=72+Math.min(P.v/58,1)*8;camera.updateProjectionMatrix();
   hl.intensity=P.foot?0:.5+night*4.5;
+  {const tg=radio.dialOpen&&!P.foot?1:.001;dial.scale.setScalar(lerp(dial.scale.x,tg,Math.min(1,dt*12)));if(radio.dirty&&tg>.5)drawDial();}
   const cw=camera.getWorldPosition(tmpV);
   sky.position.copy(cw);stars.position.copy(cw);clouds.position.set(cw.x,0,cw.z);P.pos.y=0;
 
@@ -1025,7 +1113,8 @@ function frame(now){
     $('jobD').style.color=j.left<0?'#ff6a6a':j.left<30?'#ffb347':'#fff';
     $('jobBar').style.width=clamp(100-rd/j.d*100,0,100)+'%';
   } else {$('jobT').textContent='NO ACTIVE JOB';$('jobD').textContent='Ride to a depot';$('jobD').style.color='#fff';$('jobBar').style.width='0';}
-  phoneT-=Math.max(dt,.016);if(phoneOpen&&phoneT<=0){phoneT=.25;$('phC').innerHTML=phoneHTML(night,pS);}
+  snekTick(Math.max(dt,.016)*(phoneOpen?1:0));
+  phoneT-=Math.max(dt,.016);if(phoneOpen&&!$('phC').hidden&&phoneT<=0){phoneT=.25;$('phC').innerHTML=phoneHTML(night,pS);}
   let pr='';
   if(nl&&live){
     if(nl.type==='services'&&P.foot)pr='E: Café, warm up (£4)  ·  bring the bike to the pumps to refuel';
@@ -1054,7 +1143,7 @@ function frame(now){
      D.strokeStyle=c;D.lineWidth=4;D.beginPath();D.moveTo(x,y);D.lineTo(x+6,y+24);D.lineTo(x+38,y+24);D.lineTo(x+44,y);D.stroke();
      if(P.job){D.fillStyle=c;D.fillRect(x+11,y-2,22,20);D.fillStyle='#05070d';D.fillRect(x+20,y-2,4,20);
        D.fillStyle=c;D.font=F('800',20);D.textAlign='left';D.fillText(Math.round(P.job.cond)+'%',x+52,y+22);}}
-    D.textAlign='right';D.font=F('700',22);D.fillStyle=radio.st>=0?'#5fe3ff':'#4a5468';D.fillText(radio.st>=0?STATIONS[radio.st].name:'Radio off · Q',490,206);
+    D.textAlign='right';D.font=F('700',22);D.fillStyle=radio.st>=0?'#5fe3ff':'#4a5468';D.fillText(radioLabel(),490,206);
     /* fuel gauge */
     D.textAlign='left';D.font=F('800',16);D.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';D.fillText('FUEL',22,240);
     D.fillStyle='#1c2433';D.fillRect(76,228,360,12);D.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';D.fillRect(76,228,360*P.fuel/100,12);
