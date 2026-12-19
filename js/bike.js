@@ -15,8 +15,8 @@ function mirGeo(u0,u1){const g=new THREE.PlaneGeometry(.12,.046);const uv=g.attr
   const bar=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.8,8),dark);bar.rotation.z=Math.PI/2;bar.position.set(0,-.56,-.62);bike.add(bar);bar.userData.proxy=1;
   for(const s of[-1,1]){
     const grip=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.14,8),new THREE.MeshLambertMaterial({color:0x0b0b0f}));grip.rotation.z=Math.PI/2;grip.position.set(s*.44,-.58,-.6);bike.add(grip);grip.userData.proxy=1;
-    const stalk=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.22,6),dark);stalk.position.set(s*.33,-.46,-.68);stalk.rotation.z=s*.6;bike.add(stalk);
-    const mir=new THREE.Mesh(new THREE.BoxGeometry(.13,.055,.02),new THREE.MeshBasicMaterial({color:0x17181f}));mir.position.set(s*.4,-.37,-.7);mir.rotation.y=s*-.25;bike.add(mir);
+    const stalk=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.22,6),dark);stalk.position.set(s*.33,-.46,-.68);stalk.rotation.z=s*.6;bike.add(stalk);stalk.userData.proxy=1;
+    const mir=new THREE.Mesh(new THREE.BoxGeometry(.13,.055,.02),new THREE.MeshBasicMaterial({color:0x17181f}));mir.position.set(s*.4,-.37,-.7);mir.rotation.y=s*-.25;bike.add(mir);mir.userData.proxy=1;
     const glass=new THREE.Mesh(s<0?mirGeo(1,.5):mirGeo(.5,0),mirMat);glass.position.z=.011;mir.add(glass);
     const knob=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.04,10),new THREE.MeshLambertMaterial({color:0xe0b020}));knob.position.set(s*.12,-.61,-.58);bike.add(knob);
   }

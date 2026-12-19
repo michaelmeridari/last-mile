@@ -179,12 +179,15 @@ function setBikeModel(src){
 }
 
 /* our own courier bike (js/mybike.js): parked copy plus a first-person copy whose bars steer */
-let OWNBIKE=null;
+let OWNBIKE=null;const FP_OFF={y:-1.54,z:-.28};
 function useOwnBike(){
-  const pk=makeCourierBike({head:headM,tail:tailM,dash:dashT});
+  const pk=makeCourierBike({head:headM,tail:tailM,dash:dashT,stand:true});
   pk.g.traverse(o=>{if(o.isMesh)o.castShadow=GFX.q>=2;});
   for(const c of parked.children)c.visible=false;parked.add(pk.g);
-  const fp=makeCourierBike({head:headM,tail:tailM,noMirrors:true,dash:dashT});fp.g.position.set(0,-1.62,-.28);bike.add(fp.g);dash.visible=false;
+  /* first person: the bike's own mirrors carry the working mirror view; the GPS rides on the bars */
+  const fp=makeCourierBike({head:headM,tail:tailM,dash:dashT,gloves:true,mirrorGlass:s=>new THREE.Mesh(s<0?mirGeo(1,.5):mirGeo(.5,0),mirMat)});
+  fp.g.position.set(0,FP_OFF.y,FP_OFF.z);bike.add(fp.g);dash.visible=false;
+  fp.yoke.add(gpsScr);gpsScr.position.set(-.25,.2,.12);gpsScr.rotation.set(-.7,.25,0);gpsScr.scale.setScalar(.85);
   for(const c of bike.children)if(c.userData.proxy)c.visible=false;
   OWNBIKE={pk,fp};
   const cr=document.getElementById('credits');if(cr)cr.textContent='';
@@ -193,5 +196,5 @@ function useOwnBike(){
 function animOwnBike(dt){
   if(!OWNBIKE)return;const fp=OWNBIKE.fp,a=(P.foot?0:P.v)*dt/fp.R;
   fp.front.rotation.x-=a;fp.rear.rotation.x-=a;
-  fp.steer.rotation.y=-(P.steer||0)*(.08+.4*Math.max(0,1-P.v/18));
+  fp.steer.rotation.y=-(P.steer||0)*(.08+.22*Math.max(0,1-P.v/18));
 }
