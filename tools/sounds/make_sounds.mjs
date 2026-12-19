@@ -1,0 +1,58 @@
+// Make the game's missing sound clips with ElevenLabs' sound-effects API, from the prompts in
+// tools/sounds/prompts.json, and add them to sounds/manifest.json.
+//
+//   Windows (PowerShell):  $env:ELEVENLABS_API_KEY="sk_..."; node tools/sounds/make_sounds.mjs
+//   macOS / Linux:         ELEVENLABS_API_KEY=sk_... node tools/sounds/make_sounds.mjs
+//
+// Run it from the repo's folder (Node 18 or newer). It only makes files that don't exist yet,
+// so it can be stopped and run again, and a clip you don't like can be deleted and remade.
+// Options: --only rat-call,frog-call   just these keys
+//          --takes 4                   takes per sound (default: what the manifest lists, else 4)
+//          --dry                       list what it would make, call nothing
+// Then listen, delete any duds, run again, and commit sounds/ (the bundles don't need rebuilding).
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = process.cwd(), SOUNDS = path.join(root, 'sounds'), MAN = path.join(SOUNDS, 'manifest.json');
+const prompts = JSON.parse(fs.readFileSync(new URL('./prompts.json', import.meta.url), 'utf8'));
+const manifest = JSON.parse(fs.readFileSync(MAN, 'utf8'));
+const arg = (n) => { const i = process.argv.indexOf(n); return i < 0 ? null : process.argv[i + 1]; };
+const only = arg('--only') ? arg('--only').split(',') : null, dry = process.argv.includes('--dry');
+const takesArg = arg('--takes') ? +arg('--takes') : null;
+const key = process.env.ELEVENLABS_API_KEY;
+if (!key && !dry) { console.error('Set ELEVENLABS_API_KEY first (see the top of this file).'); process.exit(1); }
+
+async function make(text, seconds, loop) {
+  const body = { text, prompt_influence: 0.5 };
+  if (seconds) body.duration_seconds = Math.min(22, Math.max(0.5, seconds));
+  if (loop) body.loop = true;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const r = await fetch('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128', {
+      method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    if (r.ok) return Buffer.from(await r.arrayBuffer());
+    const msg = await r.text();
+    if (r.status === 429 || r.status >= 500) { console.log(`  busy (${r.status}), waiting…`); await new Promise((s) => setTimeout(s, 5000 * attempt)); continue; }
+    throw new Error(`${r.status}: ${msg.slice(0, 300)}`);
+  }
+  throw new Error('gave up after 3 tries');
+}
+
+let made = 0, failed = 0;
+for (const [name, p] of Object.entries(prompts)) {
+  if (only && !only.includes(name)) continue;
+  const entry = manifest[name] || (manifest[name] = { files: [], loop: !!p.loop, group: 'later' });
+  const n = takesArg || entry.files.length || 4;
+  const stem = p.loop ? `${name}-loop` : name;
+  if (entry.files.length < n) entry.files = Array.from({ length: n }, (_, i) => `${stem}-${i + 1}.mp3`);
+  for (const f of entry.files) {
+    const out = path.join(SOUNDS, f);
+    if (fs.existsSync(out)) continue;
+    console.log(`${dry ? 'would make' : 'making'} ${f}`);
+    if (dry) continue;
+    try { fs.writeFileSync(out, await make(p.prompt, p.seconds, p.loop)); made++; }
+    catch (e) { console.error(`  ${f} failed: ${e.message}`); failed++; }
+  }
+}
+if (!dry) fs.writeFileSync(MAN, JSON.stringify(manifest));
+console.log(dry ? 'dry run: nothing made' : `made ${made} clip${made === 1 ? '' : 's'}${failed ? `, ${failed} failed` : ''}; manifest updated`);

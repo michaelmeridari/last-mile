@@ -1,0 +1,15 @@
+{
+  "engine-idle": {"prompt": "Seamless loop of a sport motorcycle engine idling, steady even rhythm, heard from the rider's seat, no music, no voices.", "seconds": 5, "loop": true},
+  "engine-low": {"prompt": "Seamless loop of a sport motorcycle cruising at low revs with steady light throttle, smooth engine drone heard from the rider's seat, no gear changes, no music.", "seconds": 5, "loop": true},
+  "engine-mid": {"prompt": "Seamless loop of a sport motorcycle at steady mid revs, constant throttle, strong engine drone heard from the rider's seat, no gear changes, no music.", "seconds": 5, "loop": true},
+  "engine-high": {"prompt": "Seamless loop of a sport motorcycle engine screaming at constant high revs near redline, steady, heard from the rider's seat, no gear changes, no music.", "seconds": 5, "loop": true},
+  "wind-loop": {"prompt": "Seamless loop of wind rushing past a motorcycle helmet at high speed on a motorway, steady roar, no engine, no music.", "seconds": 8, "loop": true},
+  "rain-loop": {"prompt": "Seamless loop of steady heavy rain hitting a motorcycle helmet visor and jacket, muffled patter, no thunder, no music.", "seconds": 8, "loop": true},
+  "engine-start": {"prompt": "A sport motorcycle engine starting with the starter motor, catching and settling into a steady idle, heard from the rider's seat, no music.", "seconds": 3},
+  "gear-up": {"prompt": "A quick motorcycle upshift: a short mechanical gearbox click with a brief drop in engine revs, no music.", "seconds": 0.8},
+  "brake-skid": {"prompt": "A motorcycle tyre briefly skidding and squealing on dry tarmac under hard braking, short, no music.", "seconds": 1.5},
+  "crash": {"prompt": "A motorcycle glancing off the side of a car: a hard metal and plastic crunch followed by a short scrape, no screaming, no music.", "seconds": 1.5},
+  "truck-pass": {"prompt": "A large lorry passing very close at motorway speed, a whoosh of air with a deep diesel rumble rising and falling, no horn, no music.", "seconds": 2.5},
+  "fuel-pump": {"prompt": "Seamless loop of a petrol pump nozzle filling a motorcycle fuel tank, steady liquid flow and pump hum, no music.", "seconds": 4, "loop": true},
+  "delivery-done": {"prompt": "A short bright cheerful reward chime for completing a delivery in a video game, two rising tones, no voice.", "seconds": 1}
+}
