@@ -89,12 +89,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 #phone .tabs button{flex:1;min-height:34px;border:0;border-radius:10px;background:#1a1632;color:#fff;font:700 13px Rubik;cursor:pointer}
 #phone .tabs button.on{background:#ffb347;color:#1b1230}
 #phone .tabs button:focus-visible{outline:2px solid #fff}
+#bigMap{display:block;width:100%;aspect-ratio:480/600;margin:6px 0;border-radius:10px;background:#0c0a1d;cursor:grab;touch-action:none}
+#phone .tog{min-height:36px;min-width:58px;border:0;border-radius:10px;font:800 13px Rubik;cursor:pointer;background:#3a3f58;color:#fff}
+#phone .tog.wide{flex:1}
 #snek{display:block;width:100%;aspect-ratio:1;margin:6px 0;border-radius:10px;background:#0c0a1d;cursor:pointer}
 </style>
 <div id="phone"><div class="bar"><span id="phT">19:30</span><span>Aldmoor Mobile ▮▮▮</span></div>
 <div class="cards" id="phC"></div>
 <div id="phG" hidden><button class="back" data-act="home" id="gBack">‹ Home</button><div class="tabs" id="gList"></div><div class="c" style="margin:0 12px"><div class="row"><b id="gName">Snek</b><span class="dim" id="snS">Best 0</span></div>
-<canvas id="snek" width="220" height="220"></canvas><div class="dim" id="snM">Tap to play</div></div></div></div>
+<canvas id="snek" width="220" height="220"></canvas><div class="dim" id="snM">Tap to play</div></div></div>
+<div id="phM" hidden><button class="back" data-act="home">‹ Home</button><div class="c" style="margin:0 12px">
+<div class="row"><div><div class="h">MAP OF ALDMOOR</div><span class="dim" id="mapInfo">Drag to move · scroll to zoom</span></div><button data-act="gps" id="gpsTog" class="tog">ON</button></div>
+<canvas id="bigMap" width="480" height="600"></canvas>
+<div class="row"><button data-act="centre" class="tog wide">Centre on me</button><button data-act="whole" class="tog wide">Whole map</button></div></div></div></div>
 <div class="hud" id="prompt"></div>
 <div class="hud" id="toast"></div>
 
@@ -127,6 +134,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
       <b>S / ↓</b><span>Brake · hold when stopped to walk the bike backwards</span>
       <b>A D / ← →</b><span>Steer</span>
       <b>Wheel · L</b><span>Set speed limiter in 10 km/h steps · switch it off</span>
+      <b>Right mouse</b><span>Hold to zoom in (great for the mirrors)</span>
       <b>Mouse</b><span>Look around (eases back to centre). If the mouse doesn't capture, drag to look</span>
       <b>C</b><span>Lock or unlock free look</span>
       <b>E</b><span>Depot job board, deliver, café</span>
@@ -653,8 +661,8 @@ const head=new THREE.Group();head.rotation.order='YXZ';leanG.add(head);head.add(
 const dark=new THREE.MeshLambertMaterial({color:0x17181f}),dark2=new THREE.MeshLambertMaterial({color:0x26283a});
 const bike=new THREE.Group();leanG.add(bike);
 /* working mirrors: a small rear-facing camera renders to a texture; each mirror shows its half, flipped */
-const mirRT=new THREE.WebGLRenderTarget(320,120);
-const rearCam=new THREE.PerspectiveCamera(55,320/120,.5,700);rearCam.position.set(0,-.05,.3);rearCam.rotation.y=Math.PI;leanG.add(rearCam);
+const mirRT=new THREE.WebGLRenderTarget(480,180);
+const rearCam=new THREE.PerspectiveCamera(55,480/180,.5,700);rearCam.position.set(0,-.05,.3);rearCam.rotation.y=Math.PI;leanG.add(rearCam);
 const mirMat=new THREE.MeshBasicMaterial({map:mirRT.texture});
 function mirGeo(u0,u1){const g=new THREE.PlaneGeometry(.12,.046);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)<.5?u0:u1);return g;}
 {
@@ -850,10 +858,13 @@ function tryLock(){try{const r=canvas.requestPointerLock&&canvas.requestPointerL
 document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===canvas;if(was&&!locked&&started&&!boardOpen&&!phoneOpen)setPause(true);});
 function setPhone(v){phoneOpen=v;$('phone').classList.toggle('open',v);phoneT=0;if(v)openApp('home');
   if(v){try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}}else{snek.on=false;tryLock();}}
-$('phone').addEventListener('click',e=>{const ap=e.target.closest('[data-app]');if(ap){openApp(ap.dataset.app);return;}const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='home'){openApp('home');return;}if(b.dataset.act==='gps'){W.gps=!W.gps;try{localStorage.setItem('lm-gps',W.gps?'1':'0');}catch(_){}phoneT=0;}});
-canvas.addEventListener('mousedown',e=>{dragging=true;if(phoneOpen){setPhone(false);return;}if(started&&!locked&&!paused)tryLock();});
-addEventListener('mouseup',()=>dragging=false);
-addEventListener('wheel',e=>{if(!started||paused||boardOpen)return;e.preventDefault();
+$('phone').addEventListener('click',e=>{const ap=e.target.closest('[data-app]');if(ap){openApp(ap.dataset.app);return;}const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='home'){openApp('home');return;}if(b.dataset.act==='gps'){W.gps=!W.gps;try{localStorage.setItem('lm-gps',W.gps?'1':'0');}catch(_){}phoneT=0;if(phApp==='gps')drawBigMap();}
+  if(b.dataset.act==='centre'){MAPV.follow=true;MAPV.sc=Math.min(MAPV.sc,2);drawBigMap();}if(b.dataset.act==='whole'){mapWhole();drawBigMap();}});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('mousedown',e=>{if(e.button===2){zoomHeld=true;e.preventDefault();if(started&&!locked&&!paused&&!phoneOpen)tryLock();return;}dragging=true;if(phoneOpen){setPhone(false);return;}if(started&&!locked&&!paused)tryLock();});
+addEventListener('mouseup',e=>{if(e.button===2)zoomHeld=false;else dragging=false;});
+let zoomHeld=false,zoomF=0;
+addEventListener('wheel',e=>{if(!started||paused||boardOpen||phoneOpen)return;e.preventDefault();
   if(radio.dialOpen&&!P.foot){tune(e.deltaY<0?.2:-.2);return;}
   if(e.deltaY<0){P.limiter=P.limiter?Math.min(200,P.limiter+10):Math.max(30,Math.ceil(P.v*3.6/10)*10);if(P.limiter>=200)P.limiter=0;}
   else{P.limiter=P.limiter?Math.max(30,P.limiter-10):Math.max(30,Math.floor(P.v*3.6/10)*10);}
@@ -1240,9 +1251,47 @@ const APPS=[
   {id:'games',name:'Games',icon:ICON('#ff5fa8','<rect x="2" y="7" width="20" height="10" rx="4"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/>')},
   {id:'bike',name:'Bike',icon:ICON('#3a3f58','<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l-1-3H7"/>')},
   {id:'me',name:'Me',icon:ICON('#d8a020','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')}];
-function openApp(id){phApp=id;phoneT=0;const g=id==='games';$('phG').hidden=!g;$('phC').hidden=g;snek.on=false;if(g){renderGameList();drawSnek();}}
+function openApp(id){phApp=id;phoneT=0;const g=id==='games',m=id==='gps';$('phG').hidden=!g;$('phM').hidden=!m;$('phC').hidden=g||m;snek.on=false;if(g){renderGameList();drawSnek();}if(m){if(!MAPV.set)mapWhole();drawBigMap();}}
 const BACK='<button class="back" data-act="home">‹ Home</button>';
 const C=(h,body)=>`<div class="c">${h?`<div class="h">${h}</div>`:''}${body}</div>`;
+
+/* ---------- full map in the phone's GPS app: north up, drag to pan, scroll to zoom ---------- */
+const MAPV={cx:0,cz:0,sc:10,follow:false,set:false};
+function mapWhole(){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<N;i+=10){a=Math.min(a,px[i]);b=Math.max(b,px[i]);c=Math.min(c,pz[i]);d=Math.max(d,pz[i]);}
+  MAPV.cx=(a+b)/2;MAPV.cz=(c+d)/2;MAPV.sc=Math.max((b-a)/440,(d-c)/560);MAPV.follow=false;MAPV.set=true;}
+function drawBigMap(){
+  const cv=$('bigMap'),g=cv.getContext('2d'),Wd=480,Ht=600;
+  if(MAPV.follow){MAPV.cx=bodyX();MAPV.cz=bodyZ();}
+  const sc=MAPV.sc,T=(x,z)=>[(x-MAPV.cx)/sc+Wd/2,(z-MAPV.cz)/sc+Ht/2];
+  g.fillStyle='#14231d';g.fillRect(0,0,Wd,Ht);
+  const poly=(xs,zs,n,closed,col,w,step)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();for(let i=0;i<n;i+=step){const[a,b]=T(xs[i],zs[i]);i?g.lineTo(a,b):g.moveTo(a,b);}if(closed)g.closePath();else{const[a,b]=T(xs[n-1],zs[n-1]);g.lineTo(a,b);}g.stroke();};
+  const st=Math.max(1,Math.round(sc/2));
+  poly(px,pz,N,true,'#5a6080',Math.max(3,17/sc),st);
+  for(const r of CROSS)poly(r.x,r.z,r.n,false,'#454a66',Math.max(2,10/sc),st);
+  for(const sd of SIDES){const[a,b]=T(sd.ax,sd.az),[c2,d2]=T(sd.ax+sd.dx*sd.len,sd.az+sd.dz*sd.len);g.strokeStyle='#454a66';g.lineWidth=Math.max(2,10/sc);g.beginPath();g.moveTo(a,b);g.lineTo(c2,d2);g.stroke();}
+  const dest=gpsDest();
+  if(dest&&P.net){const rt=route(P.net,{road:0,d:dest.s});g.strokeStyle='#5fe3ff';g.lineWidth=Math.max(3,6/sc*2);g.beginPath();let first=true;
+    for(const e of rt.path){const n=Math.max(1,Math.ceil(Math.abs(e.d1-e.d0)/(sc*4)));for(let k=0;k<=n;k++){const d=e.d0+(e.d1-e.d0)*k/n;const[x,z]=roadPoint(e.rd,e.rd?d:wrapS(d));const[a,b]=T(x,z);first?g.moveTo(a,b):g.lineTo(a,b);first=false;}}g.stroke();}
+  g.textAlign='center';g.font='800 '+(sc>4?17:20)+'px Rubik, sans-serif';
+  for(const l of LOCS){const[a,b]=T(l.x,l.z);g.fillStyle=l.type==='town'?'#ffb347':'#5fe3ff';g.fillRect(a-6,b-6,12,12);
+    if(l.type==='town'||sc<5){g.fillStyle='#fff';g.fillText(l.type==='town'?l.name:l.name.replace(' Services',''),a,b-12);}}
+  if(sc<4){g.font='700 15px Rubik, sans-serif';g.fillStyle='#c9cbe0';for(const r of CROSS){const i=Math.floor(r.n/2);const[a,b]=T(r.x[i],r.z[i]);g.fillText(r.name,a,b-10);}
+    for(const sh of SHELLS){const[a,b]=T(sh.x,sh.z);g.fillStyle=sh.type==='cafe'?'#c8643c':sh.type==='games'?'#ff5fa8':'#4a8ad8';g.beginPath();g.arc(a,b,5,0,7);g.fill();}}
+  if(dest){const[a,b]=T(dest.x,dest.z);g.strokeStyle='#7cf2a0';g.lineWidth=4;g.beginPath();g.arc(a,b,14,0,7);g.stroke();}
+  if(P.foot){const[a,b]=T(P.pos.x,P.pos.z);g.fillStyle='#ff5fa8';g.beginPath();g.arc(a,b,7,0,7);g.fill();}
+  {const[a,b]=T(bodyX(),bodyZ()),h=P.foot?FT.yaw:P.yaw;g.save();g.translate(a,b);g.rotate(-h);g.fillStyle='#fff';g.strokeStyle='#0c0a1d';g.lineWidth=3;g.beginPath();g.moveTo(0,-14);g.lineTo(10,11);g.lineTo(0,6);g.lineTo(-10,11);g.closePath();g.stroke();g.fill();g.restore();}
+  /* scale bar */
+  const m=sc>6?2000:sc>2?500:100,len=m/sc;g.fillStyle='rgba(12,10,29,.8)';g.fillRect(12,Ht-40,len+20,28);g.fillStyle='#fff';g.fillRect(22,Ht-22,len,4);g.font='700 14px Rubik, sans-serif';g.textAlign='left';g.fillText(m>=1000?m/1000+' km':m+' m',22,Ht-27);
+  const tb=$('gpsTog');tb.textContent=W.gps?'GPS ON':'GPS OFF';tb.style.background=W.gps?'#7cf2a0':'#3a3f58';tb.style.color=W.gps?'#1b1230':'#fff';
+}
+{
+  const cv=$('bigMap');let drag=null;
+  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;const k=480/cv.clientWidth;MAPV.cx-=(e.clientX-drag.x)*k*MAPV.sc;MAPV.cz-=(e.clientY-drag.y)*k*MAPV.sc;drag={x:e.clientX,y:e.clientY};MAPV.follow=false;drawBigMap();});
+  cv.addEventListener('pointerup',()=>{drag=null;cv.style.cursor='grab';});
+  cv.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();const r=cv.getBoundingClientRect(),k=480/cv.clientWidth,mx=(e.clientX-r.left)*k-240,my=(e.clientY-r.top)*k-300;
+    const wx=MAPV.cx+mx*MAPV.sc,wz=MAPV.cz+my*MAPV.sc;MAPV.sc=clamp(MAPV.sc*(e.deltaY>0?1.2:1/1.2),.4,20);if(!MAPV.follow){MAPV.cx=wx-mx*MAPV.sc;MAPV.cz=wz-my*MAPV.sc;}drawBigMap();},{passive:false});
+}
 
 /* ---------- GPS: heading-up map on the bike's left screen, or top right when on foot ---------- */
 W.gps=true;try{const v=localStorage.getItem('lm-gps');if(v!==null)W.gps=v==='1';}catch(_){}
@@ -1483,7 +1532,8 @@ function frame(now){
   else{rig.position.set(P.pos.x,1.25+bump,P.pos.z);rig.rotation.y=P.yaw;leanG.rotation.z=-P.lean;}
   if(!W.lookLock&&now-lastLook>700){lookYaw*=Math.exp(-dt*5);lookPitch*=Math.exp(-dt*5);}
   if(P.foot){head.rotation.set(FT.pitch,0,0);}else{head.rotation.y=lookYaw;head.rotation.x=lookPitch-.03;head.rotation.z=W.horizon?P.lean*.85:P.lean*.25;}
-  camera.fov=72+Math.min(P.v/58,1)*8;camera.updateProjectionMatrix();
+  zoomF=lerp(zoomF,zoomHeld&&live?1:0,Math.min(1,(dt||.016)*10));
+  camera.fov=lerp(72+Math.min(P.v/58,1)*8,30,zoomF);camera.updateProjectionMatrix();
   hl.intensity=P.foot?0:.5+night*4.5;
   {const tg=radio.dialOpen&&!P.foot?1:.001;dial.scale.setScalar(lerp(dial.scale.x,tg,Math.min(1,dt*12)));if(radio.dirty&&tg>.5)drawDial();}
   const cw=camera.getWorldPosition(tmpV);
@@ -1524,7 +1574,7 @@ function frame(now){
     $('jobBar').style.width=clamp(100-rd/j.d*100,0,100)+'%';
   } else {$('jobT').textContent='NO ACTIVE JOB';$('jobD').textContent='Ride to a depot';$('jobD').style.color='#fff';$('jobBar').style.width='0';}
   snekTick(Math.max(dt,.016)*(phoneOpen?1:0));
-  phoneT-=Math.max(dt,.016);if(phoneOpen&&phApp!=='games'&&phoneT<=0){phoneT=.25;$('phC').innerHTML=phoneHTML(night,pS);}
+  phoneT-=Math.max(dt,.016);if(phoneOpen&&phApp!=='games'&&phoneT<=0){phoneT=.25;if(phApp==='gps')drawBigMap();else $('phC').innerHTML=phoneHTML(night,pS);}
   let pr='';
   if(nl&&live){
     if(nl.type==='services'&&P.foot)pr='The café is through the lit door  ·  bring the bike to the pumps to refuel';
