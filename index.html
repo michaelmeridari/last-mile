@@ -58,6 +58,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
   <div class="r" style="opacity:.75;font-weight:500"><span id="wx">Clear</span><span id="hz">Lean: on</span></div>
 </div>
 <canvas class="hud" id="map" width="380" height="380"></canvas>
+<style>
+#phone{position:fixed;right:24px;bottom:24px;width:270px;height:min(590px,88vh);border-radius:32px;background:#0c0a1d;border:7px solid #23202f;box-shadow:0 20px 50px rgba(0,0,0,.55);transform:translateY(calc(100% + 40px));transition:transform .35s cubic-bezier(.2,.8,.2,1);pointer-events:none;overflow:hidden;z-index:3;font-size:13px}
+#phone.open{transform:none}
+#phone .bar{display:flex;justify-content:space-between;padding:10px 18px 4px;font-weight:700;font-size:12px;opacity:.85}
+#phone .cards{padding:4px 12px 12px;display:grid;gap:7px}
+#phone .c{background:#1a1632;border-radius:14px;padding:9px 11px}
+#phone .h{font-size:11px;font-weight:700;opacity:.6;margin-bottom:3px}
+#phone .big{font:italic 900 22px Rubik}
+#phone .row{display:flex;justify-content:space-between;gap:6px;margin-top:3px}
+#phone .m{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:5px}
+#phone .m i{display:block;height:100%}
+#phone .dim{opacity:.6}
+</style>
+<div id="phone"><div class="bar"><span id="phT">19:30</span><span>Aldmoor Mobile ▮▮▮</span></div><div class="cards" id="phC"></div></div>
 <div class="hud" id="prompt"></div>
 <div class="hud" id="toast"></div>
 
@@ -98,14 +112,24 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
       <b>R</b><span>Call recovery to nearest services (£40)</span>
       <b>P / Esc</b><span>Pause</span>
       <b>T (hold) · K</b><span>Test aids: fast-forward time · toggle rain</span>
-      <b>Q</b><span>Radio: change station or switch off</span>
+      <b>Q · [ ]</b><span>Radio: change station or switch off · volume down and up</span>
+      <b>Tab</b><span>Phone: weather, warmth, jobs nearby, radio, your bike</span>
+      <b>B</b><span>Get off or back on the bike (walk with WASD, Shift to run)</span>
       <b>N</b><span>Mute all sound</span>
     </div>
     <button class="btn" id="go">Click to ride</button>
     <p class="note">Single-player test build. Co-op, getting off the bike and shops come in later prototypes.</p>
   </div>
 </div>
-<div class="ov" id="pauseOv" hidden><div class="card" style="text-align:center"><h2>Paused</h2><button class="btn" id="resume">Click to ride</button></div></div>
+<style>
+.vol{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;margin:10px 0;text-align:left;font-weight:700}
+.vol input{width:100%;accent-color:#ffb347;height:28px}
+</style>
+<div class="ov" id="pauseOv" hidden><div class="card" style="text-align:center"><h2>Paused</h2>
+<div class="vol"><label for="vMaster">Master</label><input type="range" id="vMaster" min="0" max="100"><span id="vMasterN"></span></div>
+<div class="vol"><label for="vRadio">Radio</label><input type="range" id="vRadio" min="0" max="100"><span id="vRadioN"></span></div>
+<div class="vol"><label for="vSfx">Bike and traffic</label><input type="range" id="vSfx" min="0" max="100"><span id="vSfxN"></span></div>
+<button class="btn" id="resume">Click to ride</button></div></div>
 <div class="ov" id="boardOv" hidden><div class="card"><h2 id="boardH">Depot</h2><div id="jobs"></div><p class="note">Press 1 to 4 to accept · Esc or E to close</p></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -489,10 +513,42 @@ const rainMat=new THREE.LineBasicMaterial({color:0xaab8e0,transparent:true,opaci
 const rainL=new THREE.LineSegments(rainG,rainMat);rainL.frustumCulled=false;scene.add(rainL);
 function resetDrop(i,cx,cz,top){let x,z;do{x=cx+rr(-40,40);z=cz+rr(-40,40);}while(Math.hypot(x-P.pos.x,z-P.pos.z)<5);const y=top?rr(0,30):rr(26,34);rainPos.set([x,y,z,x+.05,y+.9,z],i*6);}
 
+/* ---------- parked bike (seen when on foot) ---------- */
+const parked=new THREE.Group();
+{
+  const body=new THREE.MeshLambertMaterial({color:0xd84a4a}),blk=new THREE.MeshLambertMaterial({color:0x17181f}),chrome=new THREE.MeshLambertMaterial({color:0xb8bcc8});
+  for(const z of[-.72,.72]){const w=new THREE.Mesh(new THREE.TorusGeometry(.32,.1,8,20),blk);w.rotation.y=Math.PI/2;w.position.set(0,.33,z);parked.add(w);
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.12,10),chrome);hub.rotation.z=Math.PI/2;hub.position.set(0,.33,z);parked.add(hub);}
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(.22,.3,1.1),blk);frame.position.set(0,.55,0);parked.add(frame);
+  const tank=new THREE.Mesh(new THREE.BoxGeometry(.38,.28,.55),body);tank.position.set(0,.85,-.2);parked.add(tank);
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(.3,.1,.6),blk);seat.position.set(0,.86,.35);parked.add(seat);
+  const tail=new THREE.Mesh(new THREE.BoxGeometry(.26,.18,.35),body);tail.position.set(0,.8,.72);tail.rotation.x=-.3;parked.add(tail);
+  const fair=new THREE.Mesh(new THREE.BoxGeometry(.5,.4,.3),body);fair.position.set(0,.95,-.68);fair.rotation.x=.35;parked.add(fair);
+  const fork=new THREE.Mesh(new THREE.BoxGeometry(.08,.6,.08),chrome);fork.position.set(0,.6,-.66);fork.rotation.x=.3;parked.add(fork);
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.7,6),blk);bar.rotation.z=Math.PI/2;bar.position.set(0,1.08,-.5);parked.add(bar);
+  const lamp=new THREE.Mesh(new THREE.BoxGeometry(.18,.1,.05),new THREE.MeshBasicMaterial({color:0xfff1d6}));lamp.position.set(0,.95,-.85);parked.add(lamp);
+  const tl=new THREE.Mesh(new THREE.BoxGeometry(.14,.06,.04),tailM);tl.position.set(0,.84,.9);parked.add(tl);
+  const box=new THREE.Mesh(new THREE.BoxGeometry(.42,.32,.4),blk);box.position.set(0,1.02,.62);parked.add(box);
+}
+parked.visible=false;scene.add(parked);
+const FT={x:0,z:0,yaw:0,pitch:0,bob:0};
+function bodyX(){return P.foot?FT.x:P.pos.x;}function bodyZ(){return P.foot?FT.z:P.pos.z;}
+function toggleFoot(){
+  if(!started||paused||boardOpen)return;
+  if(!P.foot){
+    if(P.v>2){toast('Stop first','Come to a stop before getting off');return;}
+    P.foot=true;P.v=0;P.rev=0;P.revHold=0;const rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);
+    FT.x=P.pos.x-rx*1.1;FT.z=P.pos.z-rz*1.1;FT.yaw=P.yaw+lookYaw;FT.pitch=lookPitch;
+  } else {
+    if(Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)>3.2){toast('Too far from the bike','Walk back to it, it\'s on your map');return;}
+    P.foot=false;lookYaw=0;lookPitch=0;
+  }
+}
+
 /* ---------- player state ---------- */
 const st0=sampleAt(LOCS[0].s+40);
 const P={pos:new THREE.Vector3(st0.x+st0.tz*6,0,st0.z-st0.tx*6),yaw:Math.atan2(-st0.tx,-st0.tz),v:0,steer:0,lean:0,
-  limiter:0,lastGear:1,fuel:100,warm:100,cash:120,rep:0,job:null,idx:-1,crashT:0,shake:0};
+  limiter:0,lastGear:1,foot:false,fuel:100,warm:100,cash:120,rep:0,job:null,idx:-1,crashT:0,shake:0};
 P.pos.x=st0.x-(-st0.tz)*6;P.pos.z=st0.z-(st0.tx)*6;
 for(let i=0;i<RN;i++)resetDrop(i,P.pos.x+20,P.pos.z,true);
 const W={hour:19.5,rain:0,rainT:0,wxTimer:90,horizon:false,lookLock:false,mute:false};
@@ -504,10 +560,10 @@ if(hot?.ready)hot.ready(restore);else restore(hot?.data);
 
 /* ---------- input ---------- */
 const keys={};
-let started=false,paused=false,boardOpen=false,locked=false,dragging=false,lookYaw=0,lookPitch=0,lastLook=0;
+let phoneOpen=false,started=false,paused=false,boardOpen=false,locked=false,dragging=false,lookYaw=0,lookPitch=0,lastLook=0;
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();keys[k]=true;
-  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+  if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();
   if(!started)return;
   if(boardOpen){if(['1','2','3','4'].includes(k))acceptJob(+k-1);if(k==='escape'||k==='e')closeBoard();return;}
   if(k==='p'||(k==='escape'&&!locked)){setPause(!paused);return;}
@@ -519,6 +575,9 @@ addEventListener('keydown',e=>{
   if(k==='n'){W.mute=!W.mute;}
   if(k==='r')recover();
   if(k==='q')radioCycle();
+  if(k==='['||k===']'){VOL.radio=clamp(VOL.radio+(k===']'?.1:-.1),0,1);saveVol();$('vRadio').value=Math.round(VOL.radio*100);$('vRadioN').textContent=$('vRadio').value;toast('Radio volume '+Math.round(VOL.radio*100)+'%');}
+  if(k==='tab'){e.preventDefault();phoneOpen=!phoneOpen;$('phone').classList.toggle('open',phoneOpen);}
+  if(k==='b')toggleFoot();
   if(k==='l'){P.limiter=0;toast('Limiter off');}
 });
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
@@ -531,10 +590,19 @@ addEventListener('wheel',e=>{if(!started||paused||boardOpen)return;e.preventDefa
   else{P.limiter=P.limiter?Math.max(30,P.limiter-10):Math.max(30,Math.floor(P.v*3.6/10)*10);}
 },{passive:false});
 canvas.addEventListener('auxclick',e=>{if(e.button===1)P.limiter=0;});
-addEventListener('mousemove',e=>{if(!started||paused)return;if(locked||dragging){lookYaw=clamp(lookYaw-e.movementX*.0028,-2.2,2.2);lookPitch=clamp(lookPitch-e.movementY*.0024,-.7,.6);lastLook=performance.now();}});
+addEventListener('mousemove',e=>{if(!started||paused)return;if(locked||dragging){if(P.foot){FT.yaw-=e.movementX*.0028;FT.pitch=clamp(FT.pitch-e.movementY*.0024,-1.2,1.2);return;}lookYaw=clamp(lookYaw-e.movementX*.0028,-2.2,2.2);lookPitch=clamp(lookPitch-e.movementY*.0024,-.7,.6);lastLook=performance.now();}});
 $('go').onclick=()=>{started=true;$('startOv').hidden=true;tryLock();initAudio();canvas.focus?.();};
 $('resume').onclick=()=>{setPause(false);tryLock();};
 function setPause(v){paused=v;$('pauseOv').hidden=!v;}
+
+/* ---------- volume settings (remembered in this browser) ---------- */
+const VOL={master:.9,radio:.8,sfx:.9};
+try{Object.assign(VOL,JSON.parse(localStorage.getItem('lm-vol')||'{}'));}catch(_){}
+function saveVol(){try{localStorage.setItem('lm-vol',JSON.stringify(VOL));}catch(_){}}
+for(const[k,id]of[['master','vMaster'],['radio','vRadio'],['sfx','vSfx']]){
+  const el=$(id);el.value=Math.round(VOL[k]*100);$(id+'N').textContent=el.value;
+  el.addEventListener('input',()=>{VOL[k]=el.value/100;$(id+'N').textContent=el.value;saveVol();});
+}
 
 /* ---------- audio ----------
    Clips come from sounds/manifest.json (made by tools/sounds/make_sounds.mjs with ElevenLabs).
@@ -551,7 +619,7 @@ async function loadClips(ac){
 function loopLayer(name){
   const ac=audio.ac,b=SFX[name];if(!b)return null;
   const src=ac.createBufferSource();src.buffer=b[Math.floor(Math.random()*b.length)];src.loop=true;
-  const g=ac.createGain();g.gain.value=0;src.connect(g);g.connect(audio.master);src.start();return{src,g};
+  const g=ac.createGain();g.gain.value=0;src.connect(g);g.connect(audio.sfxBus);src.start();return{src,g};
 }
 function buildLoops(){
   audio.L={};for(const n of['engine-idle','engine-low','engine-mid','engine-high','wind-loop','rain-loop','fuel-pump'])audio.L[n]=loopLayer(n);
@@ -563,7 +631,7 @@ function buildLoops(){
     if(!SFX[type])continue;const ac=audio.ac;
     const src=ac.createBufferSource();src.buffer=SFX[type][i%SFX[type].length];src.loop=true;src.loopStart=0;
     const g=ac.createGain();g.gain.value=0;const pan=makePanner();
-    src.connect(g);g.connect(pan);pan.connect(audio.master);src.start(0,Math.random()*src.buffer.duration);
+    src.connect(g);g.connect(pan);pan.connect(audio.sfxBus);src.start(0,Math.random()*src.buffer.duration);
     audio.voices.push({type,src,g,pan,veh:null,lastD:0});
   }
 }
@@ -574,7 +642,7 @@ function sfxAt(name,vol,x,y,z,cool){
   if(cool&&lastPlay[name]&&now-lastPlay[name]<cool)return;lastPlay[name]=now;
   const b=SFX[name],src=audio.ac.createBufferSource();src.buffer=b[Math.floor(Math.random()*b.length)];
   const g=audio.ac.createGain();g.gain.value=vol;const pan=makePanner();setPos(pan,x,y,z);
-  src.connect(g);g.connect(pan);pan.connect(audio.master);src.start();
+  src.connect(g);g.connect(pan);pan.connect(audio.sfxBus);src.start();
 }
 const _f=new THREE.Vector3(),_u=new THREE.Vector3();
 function updateTrafficAudio(cam){
@@ -602,7 +670,7 @@ function updateTrafficAudio(cam){
 /* radio */
 const STATIONS=[
   {key:'aldmoor',name:'Aldmoor FM',tag:'Night drive synthwave'},
-  {key:'kestrel',name:'Kestrel Bay Radio',tag:'Chill and lo-fi'},
+  {key:'kestrel',name:'KBR FM',tag:'Kestrel Bay Radio · chill'},
   {key:'moorland',name:'Moorland Rock',tag:'Road rock'}];
 const radio={st:-1,el:null,node:null,queue:[]};
 function radioFiles(k){const m=audio&&audio.man;if(!m)return null;const tracks=[];for(let i=1;i<=9;i++){const e=m['radio-'+k+'-'+i];if(e)tracks.push(...e.files);}const djs=[];for(let i=1;i<=12;i++){const e=m['radio-'+k+'-dj-'+i];if(e)djs.push(...e.files);}const id=m['radio-'+k+'-ident'];return{tracks,djs,ident:id?id.files:[]};}
@@ -636,34 +704,36 @@ function sfx(name,vol=1,cool=0){
   if(!audio||W.mute||!SFX[name])return;const now=audio.ac.currentTime;
   if(cool&&lastPlay[name]&&now-lastPlay[name]<cool)return;lastPlay[name]=now;
   const b=SFX[name],src=audio.ac.createBufferSource();src.buffer=b[Math.floor(Math.random()*b.length)];
-  const g=audio.ac.createGain();g.gain.value=vol;src.connect(g);g.connect(audio.master);src.start();
+  const g=audio.ac.createGain();g.gain.value=vol;src.connect(g);g.connect(audio.sfxBus);src.start();
 }
 function initAudio(){
   try{const ac=new (window.AudioContext||window.webkitAudioContext)();
-    const master=ac.createGain();master.connect(ac.destination);
+    const master=ac.createGain();master.connect(ac.destination);const sfxBus=ac.createGain();sfxBus.connect(master);
     const o1=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();
     o1.type='sawtooth';o2.type='square';o2.detune.value=-1200;f.type='lowpass';f.frequency.value=600;g.gain.value=0;
-    o1.connect(f);o2.connect(f);f.connect(g);g.connect(master);o1.start();o2.start();
-    audio={ac,master,o1,o2,f,g,L:{},clipEngine:false};ac.resume?.();loadClips(ac);
+    o1.connect(f);o2.connect(f);f.connect(g);g.connect(sfxBus);o1.start();o2.start();
+    audio={ac,master,sfxBus,o1,o2,f,g,L:{},clipEngine:false};ac.resume?.();loadClips(ac);
   }catch(_){audio=null;}
 }
 function updateAudio(dt,thr,gear,frac,live,refuel){
   if(!audio)return;const t=audio.ac.currentTime,on=!W.mute&&live;
-  audio.master.gain.setTargetAtTime(on?1:0,t,.08);
+  audio.master.gain.setTargetAtTime(W.mute?0:VOL.master,t,.08);audio.sfxBus.gain.setTargetAtTime(live?VOL.sfx:0,t,.08);
   const set=(n,v,rate)=>{const l=audio.L[n];if(!l)return;l.g.gain.setTargetAtTime(v,t,.12);if(rate)l.src.playbackRate.setTargetAtTime(rate,t,.08);};
+  const eng=P.foot?0:1;
   if(audio.clipEngine){
     const e=clamp(P.v/58,0,1)*.75+thr*.25;const rate=.85+frac*.4;
     const w=c=>Math.max(0,1-Math.abs(e-c)/.34);
-    set('engine-idle',.55*(P.v<2?1:w(0)),1);set('engine-low',.6*w(.33),rate);set('engine-mid',.6*w(.66),rate);set('engine-high',.6*w(1),rate);
+    set('engine-idle',eng*.55*(P.v<2?1:w(0)),1);set('engine-low',eng*.6*w(.33),rate);set('engine-mid',eng*.6*w(.66),rate);set('engine-high',eng*.6*w(1),rate);
   } else {
     const fq=48+frac*90+gear*8;
     audio.o1.frequency.setTargetAtTime(fq,t,.05);audio.o2.frequency.setTargetAtTime(fq,t,.05);
-    audio.f.frequency.setTargetAtTime(400+thr*900+P.v*8,t,.08);audio.g.gain.setTargetAtTime(.035+thr*.05,t,.1);
+    audio.f.frequency.setTargetAtTime(400+thr*900+P.v*8,t,.08);audio.g.gain.setTargetAtTime(eng*(.035+thr*.05),t,.1);
   }
   set('wind-loop',.7*Math.pow(clamp(P.v/58,0,1),1.6));
   set('rain-loop',.5*W.rain);
   set('fuel-pump',refuel?.5:0);
-  if(radio.g)radio.g.gain.setTargetAtTime(.6-.25*clamp(P.v/58,0,1),t,.2);
+  if(radio.g)radio.g.gain.setTargetAtTime(VOL.radio*1.5*(P.foot?.8:1-.2*clamp(P.v/58,0,1)),t,.2);
+  if(radio.el&&radio.st>=0){if(!live&&!radio.el.paused&&paused)radio.el.pause();else if(live&&radio.el.paused&&radio.el.src)radio.el.play().catch(()=>{});}
 }
 
 /* ---------- UI bits ---------- */
@@ -704,7 +774,7 @@ function acceptJob(i){
   for(const l of LOCS)l.beam.visible=false;j.dest.beam.visible=true;
   toast(j.tier.name+' job accepted',j.cargo+' to '+j.dest.name);
 }
-function nearLoc(){let b=null,bd=26;for(const l of LOCS){const d=Math.hypot(l.x-P.pos.x,l.z-P.pos.z);if(d<bd){bd=d;b=l;}}return b;}
+function nearLoc(){let b=null,bd=26;for(const l of LOCS){const d=Math.hypot(l.x-bodyX(),l.z-bodyZ());if(d<bd){bd=d;b=l;}}return b;}
 function interact(){
   const l=nearLoc();if(!l)return;
   if(P.v>4){toast('Slow down','Stop on the pad to interact');return;}
@@ -731,8 +801,34 @@ function deliver(){
 function recover(){
   if(P.cash<40){toast('Recovery needs £40');return;}
   let best=null,bd=1e12;for(const l of LOCS){if(l.type!=='services')continue;const d=Math.hypot(l.x-P.pos.x,l.z-P.pos.z);if(d<bd){bd=d;best=l;}}
-  P.cash-=40;P.pos.set(best.x,0,best.z);P.yaw=Math.atan2(-best.p.tx,-best.p.tz);P.v=0;P.fuel=Math.max(P.fuel,25);P.idx=-1;
+  P.cash-=40;P.foot=false;lookYaw=0;lookPitch=0;P.pos.set(best.x,0,best.z);P.yaw=Math.atan2(-best.p.tx,-best.p.tz);P.v=0;P.fuel=Math.max(P.fuel,25);P.idx=-1;
   toast('Recovered to '+best.name,'£40 · fuel topped to 25%');
+}
+
+/* ---------- phone ---------- */
+let phoneT=0;
+function phoneHTML(night,pS){
+  const hh=Math.floor(W.hour),mm=Math.floor((W.hour-hh)*60),clock=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+  $('phT').textContent=clock;
+  const temp=Math.round(12-7*night-3*W.rain);
+  const wx=W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':night>.6?'Clear night':'Clear';
+  const wn=W.rainT>.3&&W.rain<.3?'Rain on the way':W.rainT<.1&&W.rain>.3?'Clearing up soon':'Settled for now';
+  const w=P.warm,wl=w>70?'Warm':w>45?'Chilly':w>20?'Cold':'Freezing',wc=w>70?'#ff7a5a':w>45?'#ffd36a':'#9fd0ff';
+  let h=`<div class="c"><div class="h">WEATHER</div><div class="row"><span class="big">${temp}°C</span><span style="text-align:right">${wx}<br><span class="dim">${wn}</span></span></div></div>`;
+  h+=`<div class="c"><div class="h">YOU</div><div class="row"><b>${wl}</b><span>${Math.round(w)}%</span></div><div class="m"><i style="width:${w}%;background:${wc}"></i></div>${w<45?'<div class="dim" style="margin-top:5px">A café stop will warm you up</div>':''}</div>`;
+  if(P.job){const j=P.job,rd=roadDist(pS,j.dest.s);
+    h+=`<div class="c"><div class="h">CURRENT JOB · ${j.tier.name.toUpperCase()}</div><b>${j.cargo}</b><div class="row"><span>To ${j.dest.name}</span><span>${(rd/1000).toFixed(1)} km</span></div><div class="row"><span>${j.left>=0?fmtTime(j.left)+' left':'Late'}</span><span>Condition ${Math.round(j.cond)}%</span></div></div>`;}
+  const deps=towns.map(t=>({t,d:roadDist(pS,t.s)})).sort((a,b)=>a.d-b.d);
+  h+=`<div class="c"><div class="h">JOBS NEARBY</div>`+deps.map(({t,d})=>{
+    const others=towns.filter(x=>x!==t).map(x=>roadDist(t.s,x.s));
+    const avail=TIERS.filter(ti=>!ti.rep||P.rep>=ti.rep);
+    const lo=Math.round(Math.min(...others)/1000*Math.min(...avail.map(a=>a.rate))*(1+P.rep*.04)+8),hi=Math.round(Math.max(...others)/1000*Math.max(...avail.map(a=>a.rate))*(1+P.rep*.04)+8);
+    return `<div class="row"><span>${t.name} <span class="dim">${(d/1000).toFixed(1)} km</span></span><span>£${lo} to £${hi}</span></div>`;}).join('')+`<div class="dim" style="margin-top:4px">${TIERS.filter(ti=>!ti.rep||P.rep>=ti.rep).length} jobs at each depot${P.rep<3?' · Priority at rep 3':''}</div></div>`;
+  const st=radio.st>=0?STATIONS[radio.st]:null;
+  h+=`<div class="c"><div class="h">RADIO</div><b>${st?st.name:'Off'}</b>${st?` <span class="dim">${st.tag}</span>`:''}<div class="m"><i style="width:${VOL.radio*100}%;background:#5fe3ff"></i></div><div class="dim" style="margin-top:5px">Q change station · [ ] volume</div></div>`;
+  const bd=Math.hypot(bodyX()-P.pos.x,bodyZ()-P.pos.z);
+  h+=`<div class="c"><div class="h">YOUR BIKE</div><div class="row"><span>Fuel ${Math.round(P.fuel)}%</span><span>${P.foot?Math.round(bd)+' m away':'Riding'}</span></div></div>`;
+  return h;
 }
 
 /* ---------- minimap ---------- */
@@ -745,7 +841,8 @@ function drawMap(t){
   for(let i=0;i<=N;i+=8){const q=i%N;i?mctx.lineTo(mX(px[q]),mZ(pz[q])):mctx.moveTo(mX(px[q]),mZ(pz[q]));}mctx.closePath();mctx.stroke();
   for(const l of LOCS){mctx.fillStyle=l.type==='town'?'#ffb347':'#5fe3ff';const s=l.type==='town'?16:11;mctx.fillRect(mX(l.x)-s/2,mZ(l.z)-s/2,s,s);}
   if(P.job){const d=P.job.dest;mctx.strokeStyle='#7cf2a0';mctx.lineWidth=4;mctx.beginPath();mctx.arc(mX(d.x),mZ(d.z),16+Math.sin(t*5)*4,0,7);mctx.stroke();}
-  mctx.save();mctx.translate(mX(P.pos.x),mZ(P.pos.z));mctx.rotate(-P.yaw);mctx.fillStyle='#fff';mctx.beginPath();mctx.moveTo(0,-14);mctx.lineTo(9,10);mctx.lineTo(0,5);mctx.lineTo(-9,10);mctx.closePath();mctx.fill();mctx.restore();
+  if(P.foot){mctx.fillStyle='#ff5fa8';mctx.beginPath();mctx.arc(mX(P.pos.x),mZ(P.pos.z),7,0,7);mctx.fill();}
+  mctx.save();mctx.translate(mX(bodyX()),mZ(bodyZ()));mctx.rotate(-(P.foot?FT.yaw:P.yaw));mctx.fillStyle='#fff';mctx.beginPath();mctx.moveTo(0,-14);mctx.lineTo(9,10);mctx.lineTo(0,5);mctx.lineTo(-9,10);mctx.closePath();mctx.fill();mctx.restore();
 }
 
 /* ---------- main loop ---------- */
@@ -774,9 +871,10 @@ function frame(now){
   const pDir=(-Math.sin(P.yaw)*tx[P.idx]-Math.cos(P.yaw)*tz[P.idx])>=0?1:-1;
 
   /* bike physics */
-  const thr=live&&(keys['w']||keys['arrowup'])&&P.fuel>0?1:0;
-  const brk=live&&(keys['s']||keys['arrowdown'])?1:0;
-  const st=live?((keys['d']||keys['arrowright'])?1:0)-((keys['a']||keys['arrowleft'])?1:0):0;
+  const ride=live&&!P.foot;
+  const thr=ride&&(keys['w']||keys['arrowup'])&&P.fuel>0?1:0;
+  const brk=ride&&(keys['s']||keys['arrowdown'])?1:0;
+  const st=ride?((keys['d']||keys['arrowright'])?1:0)-((keys['a']||keys['arrowleft'])?1:0):0;
   P.steer+=(st-P.steer)*Math.min(1,dt*(5+P.v/14));
   const vmax=onRoad?58:13;
   const lim=P.limiter?P.limiter/3.6:1e9;const thrE=thr*clamp((lim-P.v)/1.2,0,1);
@@ -797,6 +895,15 @@ function frame(now){
   if(P.rev>0)P.yaw-=P.steer*.55*(P.rev/1.3)*dt;
   P.pos.x+=-Math.sin(P.yaw)*(P.v-P.rev)*dt;P.pos.z+=-Math.cos(P.yaw)*(P.v-P.rev)*dt;
   P.pos.x=clamp(P.pos.x,-1500,4300);P.pos.z=clamp(P.pos.z,-5200,2400);
+  /* on foot: walk relative to where you look */
+  if(P.foot&&live){
+    const f=(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0),sd=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0);
+    const sp=keys['shift']?5:1.9,mag=Math.hypot(f,sd)||1;
+    const fx=-Math.sin(FT.yaw),fz=-Math.cos(FT.yaw),rx=Math.cos(FT.yaw),rz=-Math.sin(FT.yaw);
+    FT.x+=(fx*f+rx*sd)/mag*sp*dt;FT.z+=(fz*f+rz*sd)/mag*sp*dt;
+    FT.bob+=(f||sd)?dt*sp*3.2:0;
+    FT.x=clamp(FT.x,-1500,4300);FT.z=clamp(FT.z,-5200,2400);
+  }
   if(live){
     P.fuel=Math.max(0,P.fuel-(thr*.22+P.v*.0035)*dt);
     const drain=(night*.5+W.rain*.9)*(.2+P.v/45)*.55;
@@ -808,7 +915,7 @@ function frame(now){
   /* refuel */
   const nl=nearLoc();
   P.refuelling=false;
-  if(live&&keys['f']&&nl&&nl.type==='services'&&P.v<4&&P.fuel<100){P.refuelling=true;
+  if(ride&&keys['f']&&nl&&nl.type==='services'&&P.v<4&&P.fuel<100){P.refuelling=true;
     const add=Math.min(100-P.fuel,28*dt),cost=add*.9;if(P.cash>=cost){P.fuel+=add;P.cash-=cost;}
   }
 
@@ -858,10 +965,11 @@ function frame(now){
       v.cut=false;if(v.honked){v.honkT-=dt;if(v.honkT<=0)v.honked=false;}}
     /* collision with player */
     if(live&&P.crashT<=0){
-      const rx=P.pos.x-v.mesh.position.x,rz=P.pos.z-v.mesh.position.z;
+      const rx=bodyX()-v.mesh.position.x,rz=bodyZ()-v.mesh.position.z;
       const al=rx*fx+rz*fz,lt=rx*(-fz)+rz*fx;
       if(Math.abs(al)<v.halfLen+.9&&Math.abs(lt)<v.halfWid+.45){
-        P.crashT=1.5;P.v=Math.min(P.v*.25,8);const push=Math.sign(lt)||1;P.pos.x+=(-fz)*push*1.6;P.pos.z+=fx*push*1.6;P.shake=1;
+        P.crashT=1.5;const push=Math.sign(lt)||1;if(P.foot){FT.x+=(-fz)*push*2.2;FT.z+=fx*push*2.2;P.shake=1;sfx('crash',.6);toast('Ouch!','Mind the traffic on foot');continue;}
+        P.v=Math.min(P.v*.25,8);P.pos.x+=(-fz)*push*1.6;P.pos.z+=fx*push*1.6;P.shake=1;
         let dmg=0;if(P.job){dmg=P.job.tier.fragile?30:15;P.job.cond=Math.max(0,P.job.cond-dmg);}
         sfx('crash',.9);$('flash').style.opacity=.45;setTimeout(()=>$('flash').style.opacity=0,120);
         toast('Crash!',P.job?'Cargo condition −'+dmg+'%':'Shake it off');
@@ -872,12 +980,14 @@ function frame(now){
 
   /* camera rig */
   const bump=(P.rev>.2?Math.abs(Math.sin(now*.008))*.025:0)+(!onRoad&&P.v>2?Math.sin(now*.05)*.03*Math.min(1,P.v/10):0)+P.shake*Math.sin(now*.09)*.06;
-  rig.position.set(P.pos.x,1.25+bump,P.pos.z);rig.rotation.y=P.yaw;
-  leanG.rotation.z=-P.lean;
+  bike.visible=!P.foot;parked.visible=P.foot;
+  if(P.foot){parked.position.set(P.pos.x,0,P.pos.z);parked.rotation.set(0,P.yaw,.12);}
+  if(P.foot){rig.position.set(FT.x,1.65+Math.sin(FT.bob)*.035+P.shake*Math.sin(now*.09)*.06,FT.z);rig.rotation.y=FT.yaw;leanG.rotation.z=0;}
+  else{rig.position.set(P.pos.x,1.25+bump,P.pos.z);rig.rotation.y=P.yaw;leanG.rotation.z=-P.lean;}
   if(!W.lookLock&&now-lastLook>700){lookYaw*=Math.exp(-dt*5);lookPitch*=Math.exp(-dt*5);}
-  head.rotation.y=lookYaw;head.rotation.x=lookPitch-.03;head.rotation.z=W.horizon?P.lean*.85:P.lean*.25;
+  if(P.foot){head.rotation.set(FT.pitch,0,0);}else{head.rotation.y=lookYaw;head.rotation.x=lookPitch-.03;head.rotation.z=W.horizon?P.lean*.85:P.lean*.25;}
   camera.fov=72+Math.min(P.v/58,1)*8;camera.updateProjectionMatrix();
-  hl.intensity=.5+night*4.5;
+  hl.intensity=P.foot?0:.5+night*4.5;
   const cw=camera.getWorldPosition(tmpV);
   sky.position.copy(cw);stars.position.copy(cw);clouds.position.set(cw.x,0,cw.z);P.pos.y=0;
 
@@ -915,12 +1025,15 @@ function frame(now){
     $('jobD').style.color=j.left<0?'#ff6a6a':j.left<30?'#ffb347':'#fff';
     $('jobBar').style.width=clamp(100-rd/j.d*100,0,100)+'%';
   } else {$('jobT').textContent='NO ACTIVE JOB';$('jobD').textContent='Ride to a depot';$('jobD').style.color='#fff';$('jobBar').style.width='0';}
+  phoneT-=Math.max(dt,.016);if(phoneOpen&&phoneT<=0){phoneT=.25;$('phC').innerHTML=phoneHTML(night,pS);}
   let pr='';
   if(nl&&live){
-    if(nl.type==='town')pr=P.job&&P.job.dest===nl?'E: Deliver '+P.job.cargo:P.job?nl.name+' depot':'E: '+nl.name+' job board';
+    if(nl.type==='services'&&P.foot)pr='E: Café, warm up (£4)  ·  bring the bike to the pumps to refuel';
+    else if(nl.type==='town')pr=P.job&&P.job.dest===nl?'E: Deliver '+P.job.cargo:P.job?nl.name+' depot':'E: '+nl.name+' job board';
     else pr='Hold F: Refuel (£0.90 per %)  ·  E: Café, warm up (£4)';
     if(P.v>4)pr='Slow down to use '+nl.name;
   }
+  if(live&&P.foot&&Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)<3.2)pr='B: Get on the bike'+(pr?'  ·  '+pr:'');
   $('prompt').style.display=pr?'block':'none';$('prompt').textContent=pr;
   if(toastT>0){toastT-=Math.max(dt,.016);if(toastT<=0)$('toast').style.opacity=0;}
   dashTimer-=Math.max(dt,.016);
@@ -936,12 +1049,8 @@ function frame(now){
     D.fillStyle='#111';D.font=F('900',limNow>99?28:34);D.fillText(limNow,446,104);
     D.font=F('800',20);D.fillStyle=P.limiter?'#7cf2a0':'#4a5468';D.fillText(P.limiter?'LIM '+P.limiter:'LIM OFF',446,166);
     D.textAlign='left';D.fillStyle='#fff';D.font=F('italic 800',28);D.fillText(String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'),22,206);
-    /* warmth: a thermometer that empties as you get cold */
-    {const x=150,y=176,wf=P.warm/100,wc=P.warm<30?'#9fd0ff':P.warm<60?'#ffd36a':'#ff7a5a';
-     D.strokeStyle='#4a5468';D.lineWidth=3;D.beginPath();D.roundRect?D.roundRect(x-6,y,12,26,6):D.rect(x-6,y,12,26);D.stroke();D.beginPath();D.arc(x,y+33,9,0,7);D.stroke();
-     D.fillStyle=wc;D.beginPath();D.arc(x,y+33,6,0,7);D.fill();const h=22*wf;D.fillRect(x-3,y+24-h+2,6,h+4);}
     /* cargo: an open crate, empty or with a parcel in it, coloured by condition */
-    {const x=196,y=184;const c=P.job?(P.job.cond>70?'#7cf2a0':P.job.cond>40?'#ffd36a':'#ff6a5a'):'#4a5468';
+    {const x=140,y=184;const c=P.job?(P.job.cond>70?'#7cf2a0':P.job.cond>40?'#ffd36a':'#ff6a5a'):'#4a5468';
      D.strokeStyle=c;D.lineWidth=4;D.beginPath();D.moveTo(x,y);D.lineTo(x+6,y+24);D.lineTo(x+38,y+24);D.lineTo(x+44,y);D.stroke();
      if(P.job){D.fillStyle=c;D.fillRect(x+11,y-2,22,20);D.fillStyle='#05070d';D.fillRect(x+20,y-2,4,20);
        D.fillStyle=c;D.font=F('800',20);D.textAlign='left';D.fillText(Math.round(P.job.cond)+'%',x+52,y+22);}}
