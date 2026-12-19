@@ -13,7 +13,7 @@ function lastMileDecal(){
 function makeCourierBike(opts){
   opts=opts||{};
   const L=(c,flat)=>new THREE.MeshLambertMaterial({color:c,flatShading:!!flat});
-  const body=L(BIKE_COL,true),black=L(0x1b1c22),grey=L(0x55596a),chrome=L(0x9aa0ad),tyre=L(0x121216),seatM=L(0x24252c,true),cream=L(0xf3e6c8),amber=new THREE.MeshBasicMaterial({color:0xffa630}),glove=L(0x2a2a30,true);
+  const body=L(BIKE_COL,true),black=L(0x1b1c22),grey=L(0x55596a),chrome=L(0x9aa0ad),tyre=L(0x121216),seatM=L(0x24252c,true),cream=L(0xf3e6c8),amber=new THREE.MeshBasicMaterial({color:0xffa630}),glove=L(0xb9854f,true),jacket=L(0x3a4a6a,true),mirFace=new THREE.MeshBasicMaterial({color:0x8fa3b8});
   const g=new THREE.Group();
   const add=(par,geo,mat,x,y,z,rx,ry,rz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;par.add(m);return m;};
   /* a tube between two points */
@@ -32,10 +32,10 @@ function makeCourierBike(opts){
   }
   /* rear: wheel, swingarm, shocks, chain guard, mudguard */
   const rear=wheel();rear.position.set(0,R,.7);g.add(rear);
-  for(const s of[-1,1]){tube(g,V(s*.1,.4,.12),V(s*.1,R,.7),.04,black);tube(g,V(s*.12,.36,.62),V(s*.12,.74,.46),.03,chrome);
+  for(const s of[-1,1]){tube(g,V(s*.125,.4,.12),V(s*.125,R,.7),.04,black);tube(g,V(s*.12,.36,.62),V(s*.12,.74,.46),.03,chrome);
     add(g,new THREE.CylinderGeometry(.045,.045,.16,8),BIKE_COL===0?black:body,s*.12,.64,.51,-.4);}
-  add(g,new THREE.BoxGeometry(.03,.07,.52),black,-.135,.38,.42,.08);
-  add(g,new THREE.BoxGeometry(.2,.04,.5),black,0,.64,.8,-.35);
+  add(g,new THREE.BoxGeometry(.03,.07,.52),black,-.175,.38,.42,.08);
+  {const rg=add(g,new THREE.TorusGeometry(R+.03,.05,5,8,1.6),black,0,R,.7);rg.rotation.set(0,Math.PI/2,1.0);}
   /* frame, engine with side covers and finned cylinder, footpegs */
   tube(g,V(0,.98,-.5),V(0,.5,.1),.04,black);tube(g,V(0,.98,-.5),V(0,.8,.35),.04,black);tube(g,V(0,.45,-.32),V(0,.98,-.5),.04,black);
   add(g,new THREE.BoxGeometry(.3,.34,.46),grey,0,.44,-.08);
@@ -49,12 +49,12 @@ function makeCourierBike(opts){
   add(g,new THREE.CylinderGeometry(.065,.075,.36,10),grey,.21,.52,.74,1.2);
   /* tank with a centre stripe, seat, tail, lamps, yellow plate */
   const tank=add(g,new THREE.SphereGeometry(.2,10,7),body,0,.87,-.2);tank.scale.set(1,.8,1.5);
-  const stripe=add(g,new THREE.SphereGeometry(.2,10,7,0,Math.PI*2,Math.PI/2-.13,.26),cream,0,.87,-.2);stripe.rotation.z=Math.PI/2;stripe.scale.set(.81,1.012,1.515);
+  const stripe=add(g,new THREE.SphereGeometry(.2,24,7,0,Math.PI*2,Math.PI/2-.13,.26),cream,0,.87,-.2);stripe.rotation.z=Math.PI/2;stripe.scale.set(.83,1.03,1.545);
   add(g,new THREE.BoxGeometry(.26,.12,.58),seatM,0,.84,.28,-.04);
   add(g,new THREE.BoxGeometry(.22,.14,.36),body,0,.82,.66,-.12);
   add(g,new THREE.BoxGeometry(.14,.05,.04),opts.tail||L(0xff3030),0,.8,.86);
   for(const s of[-1,1])add(g,new THREE.BoxGeometry(.05,.035,.06),amber,s*.13,.79,.86);
-  add(g,new THREE.BoxGeometry(.18,.12,.015),L(0xf2c230),0,.6,.95,.2);
+  add(g,new THREE.BoxGeometry(.18,.12,.015),L(0xf2c230),0,.57,1.01,-.2);
   /* courier top box on a rack, with the company logo */
   add(g,new THREE.BoxGeometry(.32,.025,.32),black,0,.91,.68);
   const crate=add(g,new THREE.BoxGeometry(.46,.36,.42),cream,0,1.11,.7);
@@ -63,41 +63,50 @@ function makeCourierBike(opts){
    for(const s of[-1,1])add(g,new THREE.PlaneGeometry(.34,.17),dm,s*.232,1.07,.7,0,s*Math.PI/2);
    add(g,new THREE.PlaneGeometry(.34,.17),dm,0,1.07,.912);}
   /* side stand for the parked bike (it leans to the left) */
-  if(opts.stand)tube(g,V(-.12,.34,.08),V(-.3,.01,.14),.022,black);
+  if(opts.stand)tube(g,V(-.12,.34,.08),V(-.3,.036,.14),.022,black);
   /* the front end: steering head pivot, raked */
   const rake=new THREE.Group();rake.position.set(0,.98,-.5);rake.rotation.x=.38;g.add(rake);
   const steer=new THREE.Group();rake.add(steer);
   const forkLen=.71;
-  for(const s of[-1,1]){add(steer,new THREE.CylinderGeometry(.03,.03,.44,8),chrome,s*.09,-.22,0);
-    add(steer,new THREE.CylinderGeometry(.042,.042,.32,8),black,s*.09,-.55,0);}
-  for(const y of[0,-.14])add(steer,new THREE.BoxGeometry(.26,.035,.09),black,0,y,0);
+  for(const s of[-1,1]){add(steer,new THREE.CylinderGeometry(.03,.03,.44,8),chrome,s*.125,-.22,0);
+    add(steer,new THREE.CylinderGeometry(.042,.042,.32,8),black,s*.125,-.55,0);}
+  for(const y of[0,-.14])add(steer,new THREE.BoxGeometry(.32,.035,.09),grey,0,y,0);
   const front=wheel(),fh=new THREE.Group();fh.position.set(0,-forkLen,0);fh.rotation.x=-.38;fh.add(front);steer.add(fh);
   {const mg=add(fh,new THREE.TorusGeometry(R+.03,.05,5,8,1.9),body,0,0,0);mg.rotation.set(0,Math.PI/2,.62);}
   /* headlight (level, lens flush in the housing) and front indicators */
   const hlG=new THREE.Group();hlG.position.set(0,-.08,-.15);hlG.rotation.x=-.38;steer.add(hlG);
   add(hlG,new THREE.CylinderGeometry(.11,.11,.12,14),black,0,0,0,Math.PI/2);
   add(hlG,new THREE.CircleGeometry(.09,14),opts.head||L(0xfff6dc),0,0,-.062,0,Math.PI);
-  for(const s of[-1,1])add(hlG,new THREE.BoxGeometry(.06,.04,.05),amber,s*.17,.02,0);
+  for(const s of[-1,1]){tube(hlG,V(s*.1,-.02,.02),V(s*.2,-.02,.03),.012,black);add(hlG,new THREE.BoxGeometry(.05,.035,.045),amber,s*.225,-.02,.03);}
   /* bars on risers, grips, levers, mirrors, dash on a bracket */
   const yoke=new THREE.Group();yoke.position.set(0,.12,.02);yoke.rotation.x=-.38;steer.add(yoke);
-  for(const s of[-1,1])add(yoke,new THREE.CylinderGeometry(.022,.022,.1,8),black,s*.07,.03,.08);
-  add(yoke,new THREE.CylinderGeometry(.02,.02,.72,8),black,0,.08,.08,0,0,Math.PI/2);
+  /* risers run from the top clamp up to the bar, so the bars are joined to the fork */
+  for(const s of[-1,1])tube(yoke,V(s*.07,-.13,.0),V(s*.07,.08,.08),.024,grey);
+  /* swept chrome bar: straight middle, ends sweeping back and up */
+  add(yoke,new THREE.CylinderGeometry(.02,.02,.3,8),chrome,0,.08,.08,0,0,Math.PI/2);
   for(const s of[-1,1]){
-    add(yoke,new THREE.CylinderGeometry(.032,.032,.13,8),tyre,s*.38,.08,.08,0,0,Math.PI/2);
-    const lv=add(yoke,new THREE.BoxGeometry(.16,.015,.025),black,s*.3,.09,.0);lv.rotation.y=s*.25;
-    if(opts.gloves){add(yoke,new THREE.BoxGeometry(.085,.07,.1),glove,s*.38,.095,.09);add(yoke,new THREE.BoxGeometry(.075,.06,.07),glove,s*.37,.085,.17);add(yoke,new THREE.BoxGeometry(.08,.065,.03),L(BIKE_COL),s*.37,.085,.215);}
+    tube(yoke,V(s*.15,.08,.08),V(s*.44,.11,.14),.02,chrome);
+    tube(yoke,V(s*.32,.098,.115),V(s*.45,.111,.142),.032,tyre);
+    add(yoke,new THREE.BoxGeometry(.03,.04,.04),black,s*.27,.095,.105);
+    const lv=add(yoke,new THREE.BoxGeometry(.16,.015,.025),black,s*.35,.105,.035);lv.rotation.y=s*.2;
+    if(opts.gloves){
+      add(yoke,new THREE.BoxGeometry(.11,.075,.1),glove,s*.385,.125,.13);
+      add(yoke,new THREE.BoxGeometry(.035,.03,.05),glove,s*.33,.15,.11);
+      add(yoke,new THREE.BoxGeometry(.09,.08,.02),L(BIKE_COL),s*.375,.11,.19);
+      tube(yoke,V(s*.37,.085,.2),V(s*.3,.04,.5),.045,jacket);
+    }
     if(opts.mirrors!==false){
-      tube(yoke,V(s*.26,.08,.08),V(s*.36,.32,.04),.018,black);
-      const mir=add(yoke,new THREE.BoxGeometry(.14,.09,.03),black,s*.4,.34,.04,0,s*-.2);
-      if(opts.mirrorGlass){const gl=opts.mirrorGlass(s);gl.position.set(0,0,.017);mir.add(gl);}
+      tube(yoke,V(s*.26,.08,.08),V(s*.4,.24,.04),.018,black);
+      const mir=add(yoke,new THREE.BoxGeometry(.18,.1,.03),black,s*.44,.26,.04,0,s*-.2);
+      if(opts.mirrorGlass){const gl=opts.mirrorGlass(s);gl.position.set(0,0,.017);gl.scale.set(1.33,1.85,1);mir.add(gl);}
+      else add(mir,new THREE.PlaneGeometry(.16,.085),mirFace,0,0,.017);
     }
   }
   if(opts.dash){
-    tube(yoke,V(0,.08,.08),V(0,.16,.11),.016,black);
-    const dg=new THREE.Group();dg.position.set(0,.2,.12);dg.rotation.x=-.7;yoke.add(dg);
-    add(dg,new THREE.BoxGeometry(.33,.18,.03),black,0,0,-.017);
+    tube(yoke,V(0,.08,.08),V(0,.14,.11),.016,black);
+    const dg=new THREE.Group();dg.position.set(0,.17,.12);dg.rotation.x=-.45;yoke.add(dg);
+    add(dg,new THREE.BoxGeometry(.33,.18,.03),grey,0,0,-.017);
     add(dg,new THREE.PlaneGeometry(.3,.15),new THREE.MeshBasicMaterial({map:opts.dash}),0,0,.001);
-    add(dg,new THREE.BoxGeometry(.35,.025,.1),black,0,.1,.03,.4);
   }
   return{g,steer,front,rear,R,crate,yoke};
 }

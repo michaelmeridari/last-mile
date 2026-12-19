@@ -187,7 +187,8 @@ function useOwnBike(){
   /* first person: the bike's own mirrors carry the working mirror view; the GPS rides on the bars */
   const fp=makeCourierBike({head:headM,tail:tailM,dash:dashT,gloves:true,mirrorGlass:s=>new THREE.Mesh(s<0?mirGeo(1,.5):mirGeo(.5,0),mirMat)});
   fp.g.position.set(0,FP_OFF.y,FP_OFF.z);bike.add(fp.g);dash.visible=false;
-  fp.yoke.add(gpsScr);gpsScr.position.set(-.25,.2,.12);gpsScr.rotation.set(-.7,.25,0);gpsScr.scale.setScalar(.85);
+  fp.yoke.add(gpsScr);gpsScr.position.set(-.27,.2,.12);gpsScr.rotation.set(-.45,.2,0);gpsScr.scale.setScalar(.85);
+  {const st=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.13,6),new THREE.MeshLambertMaterial({color:0x1b1c22}));st.position.set(-.2,.14,.1);st.rotation.z=.6;fp.yoke.add(st);}
   for(const c of bike.children)if(c.userData.proxy)c.visible=false;
   OWNBIKE={pk,fp};
   const cr=document.getElementById('credits');if(cr)cr.textContent='';

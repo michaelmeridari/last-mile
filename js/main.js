@@ -267,20 +267,20 @@ function frame(now){
     const over=kmh>limNow+8;
     D.textAlign='center';D.fillStyle=over?'#ff6a5a':'#fff';D.font=F('italic 900',118);D.fillText(kmh,190,152);
     D.fillStyle=P.rev>.2?'#ff5fa8':'#ffb347';D.font=F('italic 900',52);D.fillText(P.rev>.2?'R':gear,330,100);
-    D.fillStyle='#5fe3ff';D.font=F('700',22);D.fillText('km/h',330,150);
+    D.fillStyle='#5fe3ff';D.font=F('700',28);D.fillText('km/h',330,152);
     D.fillStyle='#d8282a';D.beginPath();D.arc(446,92,44,0,7);D.fill();D.fillStyle='#fff';D.beginPath();D.arc(446,92,33,0,7);D.fill();
     D.fillStyle='#111';D.font=F('900',limNow>99?28:34);D.fillText(limNow,446,104);
-    D.font=F('800',20);D.fillStyle=P.limiter?'#7cf2a0':'#4a5468';D.fillText(P.limiter?'LIM '+P.limiter:'LIM OFF',446,166);
-    D.textAlign='left';D.fillStyle='#fff';D.font=F('italic 800',28);D.fillText(String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'),22,206);
+    D.font=F('800',25);D.fillStyle=P.limiter?'#7cf2a0':'#6a7488';D.fillText(P.limiter?'LIM '+P.limiter:'LIM OFF',446,166);
+    D.textAlign='left';D.fillStyle='#fff';D.font=F('italic 800',36);D.fillText(String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'),22,206);
     /* cargo: an open crate, empty or with a parcel in it, coloured by condition */
     {const x=140,y=184;const c=P.job?(P.job.cond>70?'#7cf2a0':P.job.cond>40?'#ffd36a':'#ff6a5a'):'#4a5468';
      D.strokeStyle=c;D.lineWidth=4;D.beginPath();D.moveTo(x,y);D.lineTo(x+6,y+24);D.lineTo(x+38,y+24);D.lineTo(x+44,y);D.stroke();
      if(P.job){D.fillStyle=c;D.fillRect(x+11,y-2,22,20);D.fillStyle='#05070d';D.fillRect(x+20,y-2,4,20);
        D.fillStyle=c;D.font=F('800',20);D.textAlign='left';D.fillText(Math.round(P.job.cond)+'%',x+52,y+22);}}
-    D.textAlign='right';D.font=F('700',22);D.fillStyle=radio.st>=0?'#5fe3ff':'#4a5468';D.fillText(radioLabel(),490,206);
+    D.textAlign='right';D.font=F('700',28);D.fillStyle=radio.st>=0?'#5fe3ff':'#6a7488';D.fillText(radioLabel(),490,206);
     /* fuel gauge */
-    D.textAlign='left';D.font=F('800',16);D.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';D.fillText('FUEL',22,240);
-    D.fillStyle='#1c2433';D.fillRect(76,228,360,12);D.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';D.fillRect(76,228,360*P.fuel/100,12);
+    D.textAlign='left';D.font=F('800',22);D.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';D.fillText('FUEL',18,243);
+    D.fillStyle='#1c2433';D.fillRect(88,226,322,16);D.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';D.fillRect(88,226,322*P.fuel/100,16);
     D.textAlign='right';D.fillText(Math.round(P.fuel)+'%',490,240);
     dashT.needsUpdate=true;}
   if(!P.foot&&(P.mirF=(P.mirF||0)+1)%2===0){const sv=rainL.visible;renderer.setRenderTarget(mirRT);renderer.render(scene,rearCam);renderer.setRenderTarget(null);rainL.visible=sv;}
