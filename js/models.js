@@ -6,13 +6,19 @@ const MODELS={};
 const CAR_POOL=['sedan','sedan','sedan-sports','hatchback-sports','hatchback-sports','suv','suv','suv-luxury','van','van','taxi','truck','truck-flat','police','ambulance'];
 const BIG_POOL=['delivery','delivery','delivery-flat','garbage-truck'];
 const MODEL_NAMES=[...new Set([...CAR_POOL,...BIG_POOL,'tractor','firetruck'])];
-const _bb=new THREE.Box3(),_sz=new THREE.Vector3(),_c=new THREE.Vector3();
+const _bb=new THREE.Box3(),_sz=new THREE.Vector3(),_c=new THREE.Vector3(),_ray=new THREE.Raycaster(),_lampG=new THREE.BoxGeometry(.3,.15,.05);
 
+/* load a set of models from models/<dir>/, then call back with them */
+function loadSet(dir,names,cb){
+  const out={};let left=names.length;const ld=new THREE.GLTFLoader();
+  const done=()=>{if(--left===0)cb(out);};
+  for(const n of names)ld.load('models/'+dir+'/'+n+'.gltf.json',g=>{toLambert(g.scene);out[n]=g.scene;done();},undefined,done);
+}
 function loadModels(){
   if(!THREE.GLTFLoader)return;
-  const ld=new THREE.GLTFLoader();let left=MODEL_NAMES.length;
-  const done=()=>{if(--left===0)dressTraffic();};
-  for(const n of MODEL_NAMES)ld.load('models/cars/'+n+'.gltf.json',g=>{toLambert(g.scene);MODELS[n]=g.scene;done();},undefined,done);
+  loadSet('cars',MODEL_NAMES,m=>{Object.assign(MODELS,m);dressTraffic();});
+  loadSet('city',CITY_NAMES,m=>{Object.assign(CITY,m);buildCity();});
+  loadSet('food',FOOD_NAMES,m=>{Object.assign(FOOD,m);setFood();});
 }
 
 /* same lighting model as the rest of the world, and cheaper on laptops */
@@ -31,10 +37,13 @@ function fitModel(name,wid){
   _bb.setFromObject(g);_bb.getSize(_sz);
   const wheels=[];
   m.traverse(o=>{if(o.isMesh){o.castShadow=GFX.q>=2;o.receiveShadow=false;}if(o.name&&o.name.startsWith('wheel'))wheels.push(o);});
-  /* little lamps so traffic still reads at night */
-  const w=_sz.x/2-.3,y=Math.min(.75,_sz.y*.45);
-  for(const s of[-w,w]){const h=new THREE.Mesh(new THREE.BoxGeometry(.32,.16,.05),headM);h.position.set(s,y,-_sz.z/2-.02);g.add(h);
-    const t=new THREE.Mesh(new THREE.BoxGeometry(.3,.16,.05),tailM);t.position.set(s,y+.05,_sz.z/2+.02);g.add(t);}
+  /* little lamps so traffic still reads at night, stuck onto the body where a ray from outside first hits it */
+  g.updateMatrixWorld(true);
+  const w=_sz.x/2-.3,L=_sz.z;
+  const stick=(x,dir)=>{for(const f of[.42,.32,.52,.25]){_ray.set(_v.set(x,_sz.y*f,dir*(L+2)),_s.set(0,0,-dir));const h=_ray.intersectObject(m,true)[0];if(h)return[_sz.y*f,h.point.z+dir*.03];}return null;};
+  for(const x of[-w,w]){
+    const fr=stick(x,-1);if(fr){const h=new THREE.Mesh(_lampG,headM);h.position.set(x,fr[0],fr[1]);g.add(h);}
+    const bk=stick(x,1);if(bk){const t=new THREE.Mesh(_lampG,tailM);t.position.set(x,bk[0],bk[1]);g.add(t);}}
   return{g,wheels,len:_sz.z,wid:_sz.x,wr:Math.max(.25,_sz.y*.17)};
 }
 
@@ -56,3 +65,75 @@ function dressTraffic(){
 function spinWheels(dt){
   for(const v of traffic){if(!v.wheels||!v.wheels.length)continue;const a=(v.speed||0)*dt/v.wr;for(const w of v.wheels)w.rotation.x-=a;}
 }
+
+/* ---------- town buildings (Kenney City Kit Commercial, CC0) ----------
+   building() in world.js lays a plain box and records it; once these load, each
+   box is swapped for a real building, drawn instanced so hundreds stay cheap. */
+const CITY={},LOW=[...'abcdefghijklmn'].map(c=>'building-'+c),TALL=[...'abcde'].map(c=>'building-skyscraper-'+c);
+const CITY_NAMES=[...LOW,...TALL,'detail-awning','detail-awning-wide','detail-parasol-a','detail-parasol-b'];
+const CITY_FACE=0;   /* extra turn so a model's shopfront faces the street */
+const _m4=new THREE.Matrix4(),_m4b=new THREE.Matrix4(),_q=new THREE.Quaternion(),_v=new THREE.Vector3(),_s=new THREE.Vector3(),_Y=new THREE.Vector3(0,1,0);
+
+/* every mesh in a model, with its transform inside the model, plus the model's footprint */
+function modelParts(root){
+  root.updateMatrixWorld(true);
+  const parts=[];root.traverse(o=>{if(o.isMesh)parts.push({geo:o.geometry,mat:o.material,local:o.matrixWorld.clone()});});
+  _bb.setFromObject(root);const sz=_bb.getSize(new THREE.Vector3()),c=_bb.getCenter(new THREE.Vector3());
+  return{parts,sx:sz.x,sy:sz.y,sz:sz.z,cx:c.x,cz:c.z,miny:_bb.min.y};
+}
+/* draw many copies of models: list of {name,x,z,rot,s} */
+function instanceModels(lib,list){
+  const by={};for(const it of list)(by[it.name]=by[it.name]||[]).push(it);
+  for(const name in by){
+    const info=modelParts(lib[name]),its=by[name];
+    for(const p of info.parts){
+      const im=new THREE.InstancedMesh(p.geo,p.mat,its.length);im.castShadow=GFX.q>=2;im.receiveShadow=GFX.q>=2;
+      its.forEach((it,i)=>{
+        _m4.makeTranslation(-info.cx,-info.miny,-info.cz);
+        _m4b.compose(_v.set(it.x,it.y||0,it.z),_q.setFromAxisAngle(_Y,it.rot),_s.set(it.s,it.s,it.s));
+        im.setMatrixAt(i,_m4b.multiply(_m4).multiply(p.local));
+      });
+      im.instanceMatrix.needsUpdate=true;scene.add(im);
+    }
+  }
+}
+function buildCity(){
+  if(!CITY['building-a'])return;
+  const list=[],dims={};for(const n of CITY_NAMES)if(CITY[n])dims[n]=modelParts(CITY[n]);
+  for(const b of BLDS){
+    const tall=b.h>34&&!b.shop,name=pick(tall?TALL:LOW),dm=dims[name];if(!dm)continue;
+    const s=Math.min(b.w/dm.sx,b.d/dm.sz)*.96;
+    list.push({name,x:b.x,z:b.z,rot:b.rot+CITY_FACE,s});
+    scene.remove(b.m);
+  }
+  instanceModels(CITY,list);
+  /* night: light up the windows on the new buildings */
+  cityNight();
+}
+/* the colormap's glass swatches glow warm after dark */
+let cityGlow=null;
+function cityNight(){
+  const mats=new Set();for(const n of CITY_NAMES)if(CITY[n])CITY[n].traverse(o=>{if(o.isMesh)mats.add(o.material);});
+  const m0=[...mats][0];if(!m0||!m0.map||!m0.map.image)return;
+  const img=m0.map.image,c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);
+  const d=g.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){const r=p[i],gg=p[i+1],b=p[i+2];const glass=b>150&&b>r+25&&gg>120;
+    if(glass){p[i]=255;p[i+1]=214;p[i+2]=150;}else{p[i]=p[i+1]=p[i+2]=0;}}
+  g.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.flipY=m0.map.flipY;t.magFilter=THREE.NearestFilter;
+  for(const m of mats){m.emissive=new THREE.Color(0xffffff);m.emissiveMap=t;m.emissiveIntensity=0;m.needsUpdate=true;}
+  cityGlow=[...mats];
+}
+function cityTime(night){if(cityGlow)for(const m of cityGlow)m.emissiveIntensity=night*.6;}
+
+/* ---------- café food (Kenney Food Kit, CC0) ---------- */
+const FOOD={},FOOD_SPOTS=[];
+const FOOD_NAMES=['croissant','donut','donut-chocolate','donut-sprinkles','muffin','cupcake','cake','cake-slicer','pie','sandwich','cup-coffee','mug','cup-saucer','soda-bottle','soda-can','plate','bread','loaf-baguette','cookie','cookie-chocolate','pancakes','waffle'];
+/* queue a food item: group, model, local position, largest size in metres, turn */
+function foodAt(g,name,x,y,z,size,rot){FOOD_SPOTS.push({g,name,x,y,z,size,rot:rot||0});if(FOOD[name])placeFood(FOOD_SPOTS[FOOD_SPOTS.length-1]);}
+function placeFood(f){
+  if(f.done||!FOOD[f.name])return;f.done=true;
+  const m=FOOD[f.name].clone(true);_bb.setFromObject(m);const sz=_bb.getSize(new THREE.Vector3()),c=_bb.getCenter(new THREE.Vector3());
+  const s=f.size/Math.max(sz.x,sz.y,sz.z);const w=new THREE.Group();m.position.set(-c.x,-_bb.min.y,-c.z);w.add(m);w.scale.setScalar(s);
+  w.position.set(f.x,f.y,f.z);w.rotation.y=f.rot;f.g.add(w);
+}
+function setFood(){for(const f of FOOD_SPOTS)placeFood(f);}

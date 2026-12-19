@@ -83,7 +83,8 @@ function collideWorld(x,z,R){
       x=c.x+lx*c.co+lz*c.si;z=c.z-lx*c.si+lz*c.co;hit={nx:nlx*c.co+nlz*c.si,nz:-nlx*c.si+nlz*c.co};}}
   return{x,z,hit};
 }
-function building(x,z,w,d,h,rot){addRect(x,z,w/2,d/2,rot);
+const BLDS=[];
+function building(x,z,w,d,h,rot,shop){addRect(x,z,w/2,d/2,rot);
   const g=new THREE.BoxGeometry(w,h,d);g.translate(0,h/2,0);
   const uv=g.attributes.uv;
   for(let f=0;f<6;f++){
@@ -92,6 +93,7 @@ function building(x,z,w,d,h,rot){addRect(x,z,w/2,d/2,rot);
       if(f===2||f===3){uv.setXY(i,0.02,0.02);}else uv.setXY(i,uv.getX(i)*fw/12,uv.getY(i)*h/12);}
   }
   const m=new THREE.Mesh(g,pick(bMats));m.position.set(x,0,z);m.rotation.y=rot;scene.add(m);
+  BLDS.push({m,x,z,w,d,h,rot,shop});
 }
 /* neon billboards */
 function neonTex(){
@@ -165,7 +167,7 @@ for(const l of LOCS){
   for(const p of SHOPPLOTS){
     const c=plotCentre(p),face=p.sd.nx*p.side,facez=p.sd.nz*p.side;
     const yaw=Math.atan2(face,facez);
-    if(!p.kind){building(c.x+face*6,c.z+facez*6,18,16,rr(10,26),yaw);continue;}
+    if(!p.kind){building(c.x+face*6,c.z+facez*6,18,16,rr(10,26),yaw,true);continue;}
     addShell(c.x+face*2,c.z+facez*2,-face,-facez,p.kind,p.town,shopName[p.kind](p.town));
   }
 }

@@ -12,10 +12,19 @@ const STYLE={
   depot:{ext:0x4a5a7a,awn:0xffb347,signC:'#ffb347',floor:0x5a5d66,ceil:0xd0d4dc,back:0x8a9099,side:0x7a808a,front:0x747a84,counter:0x3a4a6a,top:0x22252e},
   games:{ext:0x5a3db8,awn:0xff5fa8,signC:'#5fe3ff',floor:0x1e1836,ceil:0x15102a,back:0x2a2050,side:0x241a46,front:0x201840,counter:0x3a2a7a,top:0xff5fa8}};
 const FURNISH={
-  cafe(g,r){box(g,1.2,.7,.6,-2.5,1.5,-ID/2+2,0xb8bcc8);box(g,.5,.3,.4,1.8,1.3,-ID/2+2,0xf5e3b0);npc(g,.5,-ID/2+1.1,0x2a7a5a,0x3a2a1a);
+  cafe(g,r){box(g,1.2,.7,.6,-2.5,1.5,-ID/2+2,0xb8bcc8);
+    /* the counter: cake under a dome, pastries on plates, cups by the machine */
+    {const cz=-ID/2+2,y=1.16;
+     foodAt(g,'cake-slicer',2.2,y,cz,.42);
+     foodAt(g,'plate',.9,y,cz+.1,.34);foodAt(g,'croissant',.9,y+.03,cz+.1,.2,.4);
+     foodAt(g,'plate',3.3,y,cz+.1,.34);foodAt(g,'donut-sprinkles',3.22,y+.03,cz+.05,.12);foodAt(g,'donut-chocolate',3.38,y+.03,cz+.15,.12);
+     foodAt(g,'muffin',-.6,y,cz+.2,.12);foodAt(g,'muffin',-.4,y,cz+.05,.12);foodAt(g,'cupcake',-.8,y,cz,.12);
+     foodAt(g,'cup-saucer',-1.7,y,cz+.15,.14);foodAt(g,'cup-coffee',-3.3,y,cz+.1,.14);foodAt(g,'soda-bottle',-3.7,y,cz+.25,.26);}npc(g,.5,-ID/2+1.1,0x2a7a5a,0x3a2a1a);
     const mb=new THREE.Mesh(new THREE.PlaneGeometry(6,1.9),new THREE.MeshBasicMaterial({map:boardTex(['MENU','Flat white £4 · Tea £3','Bacon roll £6 · Cake £3'],'#1d2a22','#f3e6c8')}));mb.position.set(0,2.7,-SD/2+.4);g.add(mb);
     for(const[x,z]of[[-5,1],[-5,-2.5],[4.5,1.5],[5.5,-2.5]]){box(g,.12,.75,.12,x,.38,z,0x2e2e2e);const t=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,.06,16),bm(0xd8c4a4));t.position.set(x,.78,z);g.add(t);
-      box(g,.45,.45,.45,x+.9,.23,z,0x8a5a3a);box(g,.45,.45,.45,x-.9,.23,z,0x8a5a3a);}
+      box(g,.45,.45,.45,x+.9,.23,z,0x8a5a3a);box(g,.45,.45,.45,x-.9,.23,z,0x8a5a3a);
+      const set=pick([['mug','sandwich'],['cup-saucer','cookie-chocolate'],['mug','pancakes'],['cup-coffee','waffle']]);
+      foodAt(g,set[0],x+.2,.81,z+.15,.13,rr(0,6));foodAt(g,'plate',x-.18,.81,z-.1,.32);foodAt(g,set[1],x-.18,.83,z-.1,.2,rr(0,6));}
     npc(g,-5.9,1,0xd84a4a,0xe0c070);},
   depot(g,r){npc(g,-.5,-ID/2+1.1,0xf5d000,0x1a1a1a);
     for(const x of[-7,7])for(let y=0;y<3;y++){box(g,.15,.05,4,x,y*1.1+.3,-1,0x4a4f5a);
