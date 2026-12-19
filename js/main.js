@@ -12,6 +12,7 @@ function drawMap(t){
   mctx.save();mctx.translate(mX(bodyX()),mZ(bodyZ()));mctx.rotate(-(P.foot?FT.yaw:P.yaw));mctx.fillStyle='#fff';mctx.beginPath();mctx.moveTo(0,-14);mctx.lineTo(9,10);mctx.lineTo(0,5);mctx.lineTo(-9,10);mctx.closePath();mctx.fill();mctx.restore();
 }
 
+gfxInit();
 /* ---------- main loop ---------- */
 let last=performance.now(),dashTimer=0,gIdx=0;
 const tmpV=new THREE.Vector3();
@@ -92,7 +93,9 @@ function frame(now){
   /* refuel */
   const nl=nearLoc();
   if(!P.refuelling)P.fuelling=false;P.refuelling=false;
-  if(ride&&keys['f']&&nl&&nl.type==='services'&&P.v<4&&P.fuel<100){P.refuelling=true;
+  /* refuelling: park the bike by a pump, get off, hold F */
+  const pumpHere=P.foot?nearPump(FT.x,FT.z,2.4):null,bikeAtPump=pumpHere&&Math.hypot(P.pos.x-pumpHere.x,P.pos.z-pumpHere.z)<5;
+  if(live&&keys['f']&&bikeAtPump&&P.fuel<100){P.refuelling=true;
     const add=Math.min(100-P.fuel,28*dt),cost=add*.9;if(P.cash>=cost){P.fuel+=add;P.cash-=cost;const lg=P.ledger&&P.ledger[P.ledger.length-1];if(lg&&lg[0]==='Fuel'&&P.fuelling)lg[1]-=cost;else ledger('Fuel',-cost);P.fuelling=true;}
   }
 
@@ -214,7 +217,6 @@ function frame(now){
   $('frost').style.opacity=cold.toFixed(2);
 
   /* rings pulse */
-  for(const l of LOCS){l.ringMat.opacity=.55+.35*Math.sin(now*.004+l.u*20);l.beam.material.opacity=.18+.1*Math.sin(now*.006);}
 
   const gear=Math.min(6,1+Math.floor(P.v/10));
   /* audio */
@@ -241,9 +243,9 @@ function frame(now){
   phoneT-=Math.max(dt,.016);if(phoneOpen&&phApp!=='games'&&phoneT<=0){phoneT=.25;if(phApp==='gps')drawBigMap();else $('phC').innerHTML=phoneHTML(night,pS);}
   let pr='';
   if(nl&&live){
-    if(nl.type==='services'&&P.foot)pr='The café is through the lit door  ·  bring the bike to the pumps to refuel';
+    if(nl.type==='services'&&P.foot)pr=pumpHere?(bikeAtPump?(P.fuel<100?'Hold F: Refuel the bike (£0.90 per %)':'Tank\'s full'):'Park the bike by this pump to refuel'):'The café is through the lit door';
     else if(nl.type==='town')pr=P.job&&P.job.dest===nl?'E: Deliver '+P.job.cargo:P.job?nl.name+' depot':'E: '+nl.name+' job board';
-    else pr='Hold F: Refuel (£0.90 per %)  ·  café inside (get off with B)';
+    else pr=nearPump(P.pos.x,P.pos.z,6)?'Get off (B) to refuel at the pump':'Pull up at a pump to refuel  ·  café inside';
     if(P.v>4)pr='Slow down to use '+nl.name;
   }
   if(live&&P.foot&&!P.inside&&Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)<3.2)pr='B: Get on the bike'+(pr?'  ·  '+pr:'');
@@ -279,6 +281,6 @@ function frame(now){
     D.textAlign='right';D.fillText(Math.round(P.fuel)+'%',490,240);
     dashT.needsUpdate=true;}
   if(!P.foot&&(P.mirF=(P.mirF||0)+1)%2===0){const sv=rainL.visible;renderer.setRenderTarget(mirRT);renderer.render(scene,rearCam);renderer.setRenderTarget(null);rainL.visible=sv;}
-  renderer.render(scene,camera);
+  renderFrame(night);
 }
 requestAnimationFrame(frame);

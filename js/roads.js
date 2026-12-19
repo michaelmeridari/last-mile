@@ -79,8 +79,9 @@ stripe(-4,.2,true,0xe8e8f0,.04);stripe(4,.2,true,0xe8e8f0,.04);
   for(const r of CROSS){strip(r,0,CROSS_HALF*2,false,null,.018);strip(r,0,.2,true,0xe8e8f0,.036);strip(r,-CROSS_HALF+.2,.18,false,0xe8e8f0,.036);strip(r,CROSS_HALF-.2,.18,false,0xe8e8f0,.036);}
 }
 
-for(const r of CROSS)for(const[ld,i]of[[r.la,0],[r.lb,r.n-1]]){const q=sampleAt(ld);const sg=textSprite(r.name.toUpperCase(),'#ffffff','rgba(30,90,60,.92)');sg.scale.set(10,2.5,1);
-  sg.position.set(r.x[i]+r.tx[i]*(i?-14:14)-r.tz[i]*9,4,r.z[i]+r.tz[i]*(i?-14:14)+r.tx[i]*9);scene.add(sg);}
+for(const r of CROSS)for(const[ld,i]of[[r.la,0],[r.lb,r.n-1]]){const q=sampleAt(ld),side=i?-1:1;
+  const sg=signBoard(r.name.toUpperCase()+'  →','#ffffff','#1e6a46',5,1.25,2,[-2,2]);
+  const px_=r.x[i]+r.tx[i]*side*16-r.tz[i]*9,pz_=r.z[i]+r.tz[i]*side*16+r.tx[i]*9;sg.position.set(px_,0,pz_);sg.rotation.y=Math.atan2(q.tx,q.tz);scene.add(sg);}
 /* ---------- road network graph for GPS routes and job distances ---------- */
 const NETJ=[];const ROADJ=[[]];for(const r of CROSS)ROADJ[r.id]=[];
 const roadLen=id=>id?CROSS[id-1].len:L;

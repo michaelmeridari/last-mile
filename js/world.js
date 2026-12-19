@@ -118,18 +118,14 @@ const winMats=[];
 /* walk-in buildings are requested here and built with their interiors further down; (ox,oz) points out of the front door */
 const SHELL_REQ=[];
 function addShell(x,z,ox,oz,type,loc,name){SHELL_REQ.push({x,z,ox,oz,type,loc,name});}
-const ringMats=[];
+const PUMPS=[];
+const nearPump=(x,z,r)=>PUMPS.find(p=>Math.hypot(p.x-x,p.z-z)<r);
 for(const l of LOCS){
   const yaw=Math.atan2(-l.p.tx,-l.p.tz);
   const pad=new THREE.Mesh(new THREE.CircleGeometry(22,40),new THREE.MeshLambertMaterial({color:0x34364a}));
   pad.rotation.x=-Math.PI/2;pad.position.set(l.x,0.015,l.z);scene.add(pad);
-  const rm=new THREE.MeshBasicMaterial({color:l.type==='town'?0xffb347:0x5fe3ff,transparent:true,opacity:.9});
-  ringMats.push(rm);l.ringMat=rm;
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(11,.35,8,56),rm);ring.rotation.x=Math.PI/2;ring.position.set(l.x,.35,l.z);scene.add(ring);
-  const beam=new THREE.Mesh(new THREE.CylinderGeometry(3,3,140,16,1,true),new THREE.MeshBasicMaterial({color:0x7cf2a0,transparent:true,opacity:.25,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
-  beam.position.set(l.x,70,l.z);beam.visible=false;scene.add(beam);l.beam=beam;
-  const sign=textSprite(l.type==='town'?l.name.toUpperCase()+' DEPOT':l.name.toUpperCase(),l.type==='town'?'#ffb347':'#5fe3ff','rgba(20,14,48,.85)');
-  sign.position.set(l.x-l.rx*18,16,l.z-l.rz*18);scene.add(sign);
+  const sign=signBoard(l.type==='town'?l.name.toUpperCase()+' DEPOT':l.name.toUpperCase(),l.type==='town'?'#ffb347':'#5fe3ff','#140e30',7,1.75,3.2,[-3.2,3.2]);
+  sign.position.set(l.x+l.rx*6+l.p.tx*24,0,l.z+l.rz*6+l.p.tz*24);sign.rotation.y=Math.atan2(l.p.tx,l.p.tz);scene.add(sign);
   if(l.type==='town'){
     addShell(l.x-l.rx*31,l.z-l.rz*31,l.rx,l.rz,'depot',l,l.name+' Depot');
     building(l.x-l.rx*55,l.z-l.rz*55,24,30,12,yaw);
@@ -151,7 +147,7 @@ for(const l of LOCS){
     can.position.set(l.x,0,l.z);can.rotation.y=yaw;scene.add(can);
     {const co=Math.cos(yaw),si=Math.sin(yaw),W_=(a,b)=>[l.x+a*co+b*si,l.z-a*si+b*co];
      for(const a of[-8,8])for(const b of[-5,5]){const[x,z]=W_(a,b);addRect(x,z,.3,.3,yaw);}
-     for(const a of[-4,4]){const[x,z]=W_(a,0);addRect(x,z,.65,.45,yaw);}}
+     for(const a of[-4,4]){const[x,z]=W_(a,0);addRect(x,z,.65,.45,yaw);PUMPS.push({x,z,loc:l});}}
     addShell(l.x-l.rx*31,l.z-l.rz*31,l.rx,l.rz,'cafe',l,l.name.replace(' Services','')+' Café');
   }
 }
@@ -163,7 +159,7 @@ for(const l of LOCS){
     const rd=new THREE.Mesh(new THREE.PlaneGeometry(SIDE_HALF*2,sd.len),sm);rd.rotation.set(-Math.PI/2,0,yaw);rd.position.set(cx,.025,cz);scene.add(rd);
     for(const side of[-1,1]){const pw=new THREE.Mesh(new THREE.BoxGeometry(3,.15,sd.len),pv);pw.rotation.y=yaw;pw.position.set(cx+sd.nx*side*(SIDE_HALF+1.5),.075,cz+sd.nz*side*(SIDE_HALF+1.5));scene.add(pw);}
     for(let a=6;a<sd.len;a+=12){const dsh=new THREE.Mesh(new THREE.PlaneGeometry(.2,5),new THREE.MeshBasicMaterial({color:0xcfd0dc}));dsh.rotation.set(-Math.PI/2,0,yaw);dsh.position.set(sd.ax+sd.dx*a,.03,sd.az+sd.dz*a);scene.add(dsh);}
-    const st=textSprite(sd.town.name.toUpperCase()+' HIGH STREET','#ffffff','rgba(30,90,60,.9)');st.scale.set(10,2.5,1);st.position.set(sd.ax+sd.dx*3+sd.nx*(SIDE_HALF+2),4,sd.az+sd.dz*3+sd.nz*(SIDE_HALF+2));scene.add(st);
+    const st=signBoard('HIGH STREET','#1b1230','#f3f3f3',2.6,.55,2.2,[0]);st.position.set(sd.ax+sd.dx*4+sd.nx*(SIDE_HALF+2.2),0,sd.az+sd.dz*4+sd.nz*(SIDE_HALF+2.2));st.rotation.y=Math.atan2(sd.nx,sd.nz);scene.add(st);addCirc(st.position.x,st.position.z,.2);
   }
   const shopName={cafe:t=>t.name+' Café',games:()=>'Pixel Pit Games'};
   for(const p of SHOPPLOTS){

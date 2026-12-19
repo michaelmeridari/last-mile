@@ -138,7 +138,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
       <b>Mouse</b><span>Look around (eases back to centre). If the mouse doesn't capture, drag to look</span>
       <b>C</b><span>Lock or unlock free look</span>
       <b>E</b><span>Depot job board, deliver, café</span>
-      <b>F (hold)</b><span>Refuel at services</span>
+      <b>F (hold)</b><span>Refuel: park by a pump, get off (B), hold F</span>
       <b>H</b><span>Toggle horizon lock (less camera lean)</span>
       <b>R</b><span>Call recovery to nearest services (£40)</span>
       <b>P / Esc</b><span>Pause</span>
@@ -155,15 +155,24 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 <style>
 .vol{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;margin:10px 0;text-align:left;font-weight:700}
 .vol input{width:100%;accent-color:#ffb347;height:28px}
+#gfxBtns button{flex:1;min-height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font:700 14px Rubik;cursor:pointer}
+#gfxBtns button.on{background:#ffb347;color:#1b1230}
 </style>
 <div class="ov" id="pauseOv" hidden><div class="card" style="text-align:center"><h2>Paused</h2>
 <div class="vol"><label for="vMaster">Master</label><input type="range" id="vMaster" min="0" max="100"><span id="vMasterN"></span></div>
 <div class="vol"><label for="vRadio">Radio</label><input type="range" id="vRadio" min="0" max="100"><span id="vRadioN"></span></div>
 <div class="vol"><label for="vSfx">Bike and traffic</label><input type="range" id="vSfx" min="0" max="100"><span id="vSfxN"></span></div>
+<div class="vol"><span>Graphics</span><div id="gfxBtns" style="display:flex;gap:6px;grid-column:span 2"><button data-q="0">Low</button><button data-q="1">Medium</button><button data-q="2">High</button></div></div>
 <button class="btn" id="resume">Click to ride</button></div></div>
 <div class="ov" id="boardOv" hidden><div class="card"><h2 id="boardH">Depot</h2><div id="jobs"></div><p class="note">Press a number or click to choose · Esc or E to close</p></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="js/core.js"></script>
 <script src="js/roads.js"></script>
 <script src="js/world.js"></script>
@@ -174,6 +183,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 <script src="js/audio.js"></script>
 <script src="js/jobs.js"></script>
 <script src="js/phone.js"></script>
+<script src="js/gfx.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

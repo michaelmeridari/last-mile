@@ -36,7 +36,7 @@ function makeShell(r){
   Wl(fw,SH,.3,-(1.2+fw/2),SH/2,fz);Wl(fw,SH,.3,1.2+fw/2,SH/2,fz);Wl(2.4,SH-2.8,.3,0,2.8+(SH-2.8)/2,fz);Wl(SW,.4,SD,0,SH+.2,0);
   for(const x of[-5,5]){const w=new THREE.Mesh(new THREE.PlaneGeometry(4.6,2.2),new THREE.MeshBasicMaterial({color:0xffd98a}));w.position.set(x,1.9,SD/2+.02);g.add(w);winMats.push(w.material);}
   const aw=new THREE.Mesh(new THREE.BoxGeometry(SW-2,.25,2.4),new THREE.MeshLambertMaterial({color:st.awn}));aw.position.set(0,3.25,SD/2+1.1);aw.rotation.x=.25;g.add(aw);
-  const sign=textSprite(r.name.toUpperCase(),st.signC,'rgba(20,14,48,.92)');sign.scale.set(11,2.75,1);sign.position.set(0,SH+1.4,SD/2+.4);g.add(sign);
+  const sign=signBoard(r.name.toUpperCase(),st.signC,'#140e30',9,1.4,0,[]);sign.position.set(0,3.45,SD/2+.06);g.add(sign);
   /* inside: one room, drawn only when you're close */
   const inner=new THREE.Group();g.add(inner);const iw=SW-.7,idp=SD-.7,ifz=SD/2-.33;
   box(inner,iw,.06,idp,0,.03,0,st.floor);box(inner,iw,.05,idp,0,IH,0,st.ceil);

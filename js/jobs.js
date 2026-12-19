@@ -63,7 +63,7 @@ function acceptJob(i){
   const j=board[i];if(!j)return;
   if(j.tier.rep&&P.rep<j.tier.rep){toast('Not yet','Priority jobs need reputation '+j.tier.rep);return;}
   P.job={...j,left:j.time,cond:100};closeBoard();
-  for(const l of LOCS)l.beam.visible=false;j.dest.beam.visible=true;
+
   toast(j.tier.name+' job accepted',j.cargo+' to '+j.dest.name);
 }
 function nearLoc(){let b=null,bd=26;for(const l of LOCS){const d=Math.hypot(l.x-bodyX(),l.z-bodyZ());if(d<bd){bd=d;b=l;}}return b;}
@@ -90,7 +90,7 @@ function deliver(){
   let dr=0;if(onTime&&j.cond>=70)dr=j.tier.name==='Priority'?2:1;else if(!onTime||j.cond<40)dr=-1;
   P.rep=Math.max(0,P.rep+dr);
   toast((onTime?'Delivered on time':'Delivered late')+' · £'+pay,'Condition '+Math.round(j.cond)+'% · reputation '+(dr>=0?'+':'')+dr);
-  sfx('delivery-done',.7);j.dest.beam.visible=false;P.job=null;
+  sfx('delivery-done',.7);P.job=null;
 }
 function ledger(what,amt){(P.ledger=P.ledger||[]).push([what,amt]);if(P.ledger.length>30)P.ledger.shift();}
 function recover(){
