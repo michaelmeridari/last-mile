@@ -13,6 +13,7 @@ function drawMap(t){
 }
 
 gfxInit();
+loadModels();
 /* ---------- main loop ---------- */
 let last=performance.now(),dashTimer=0,gIdx=0;
 const tmpV=new THREE.Vector3();
@@ -281,6 +282,7 @@ function frame(now){
     D.textAlign='right';D.fillText(Math.round(P.fuel)+'%',490,240);
     dashT.needsUpdate=true;}
   if(!P.foot&&(P.mirF=(P.mirF||0)+1)%2===0){const sv=rainL.visible;renderer.setRenderTarget(mirRT);renderer.render(scene,rearCam);renderer.setRenderTarget(null);rainL.visible=sv;}
+  spinWheels(dt);
   renderFrame(night);
 }
 requestAnimationFrame(frame);
