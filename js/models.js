@@ -3,8 +3,10 @@
    its insides for a proper car, van or lorry. If loading fails, the boxes stay. */
 const MODELS={};
 /* the kit's 'truck' and 'truck-flat' are pickups, so they ride with the cars */
-const CAR_POOL=['sedan','sedan','sedan-sports','hatchback-sports','hatchback-sports','suv','suv','suv-luxury','van','van','taxi','truck','truck-flat','police','ambulance'];
-const BIG_POOL=['delivery','delivery','delivery-flat','garbage-truck'];
+const CAR_POOL=['sedan','sedan','sedan-sports','hatchback-sports','hatchback-sports','suv','suv','suv-luxury','van','van','taxi','truck','truck-flat','police','ambulance','q-pickup','q-sports'];
+const BIG_POOL=['delivery','delivery','delivery-flat','garbage-truck','q-truck','q-truck'];
+/* Quaternius vehicles (q-*) carry their own head and brake lights; FLIP marks models whose nose points the other way */
+const OWN_LIGHTS=new Set(['q-truck','q-pickup','q-sports']),FLIP=new Set();
 const MODEL_NAMES=[...new Set([...CAR_POOL,...BIG_POOL,'tractor','firetruck'])];
 const _bb=new THREE.Box3(),_sz=new THREE.Vector3(),_c=new THREE.Vector3(),_ray=new THREE.Raycaster(),_lampG=new THREE.BoxGeometry(.3,.15,.05);
 
@@ -27,21 +29,25 @@ function loadModels(){
 /* same lighting model as the rest of the world, and cheaper on laptops */
 const _lam=new Map();
 function toLambert(root){root.traverse(o=>{if(!o.isMesh)return;const s=o.material;let l=_lam.get(s);
-  if(!l){l=new THREE.MeshLambertMaterial({map:s.map,color:s.color});if(l.map)l.map.encoding=THREE.LinearEncoding;_lam.set(s,l);}o.material=l;});}
+  if(!l){const nm=s.name||'';
+    if(/headlight/i.test(nm))l=headM;else if(/brake/i.test(nm))l=tailM;
+    else{l=new THREE.MeshLambertMaterial({map:s.map,color:s.color});if(l.map)l.map.encoding=THREE.LinearEncoding;}
+    _lam.set(s,l);}o.material=l;});}
 
 /* a copy of a model, scaled evenly to a real-world width, nose pointing along -z, wheels on the ground */
 function fitModel(name,wid){
   const src=MODELS[name];if(!src)return null;
   const m=src.clone(true);
   _bb.setFromObject(m);_bb.getSize(_sz);
-  const sc=wid/_sz.x;m.scale.setScalar(sc);m.rotation.y=Math.PI;
+  const sc=wid/_sz.x;m.scale.setScalar(sc);m.rotation.y=FLIP.has(name)?0:Math.PI;
   const g=new THREE.Group();g.add(m);
   _bb.setFromObject(g);_bb.getCenter(_c);m.position.set(-_c.x,-_bb.min.y,-_c.z);
   _bb.setFromObject(g);_bb.getSize(_sz);
   const wheels=[];
-  m.traverse(o=>{if(o.isMesh){o.castShadow=GFX.q>=2;o.receiveShadow=false;}if(o.name&&o.name.startsWith('wheel'))wheels.push(o);});
+  m.traverse(o=>{if(o.isMesh){o.castShadow=GFX.q>=2;o.receiveShadow=false;}if(o.name&&/wheel/i.test(o.name))wheels.push(o);});
   /* little lamps so traffic still reads at night, stuck onto the body where a ray from outside first hits it */
   g.updateMatrixWorld(true);
+  if(OWN_LIGHTS.has(name))return{g,wheels,len:_sz.z,wid:_sz.x,wr:Math.max(.25,_sz.y*.17)};
   const w=_sz.x/2-.3,L=_sz.z;
   const stick=(x,dir)=>{for(const f of[.42,.32,.52,.25]){_ray.set(_v.set(x,_sz.y*f,dir*(L+2)),_s.set(0,0,-dir));const h=_ray.intersectObject(m,true)[0];if(h)return[_sz.y*f,h.point.z+dir*.03];}return null;};
   for(const x of[-w,w]){
