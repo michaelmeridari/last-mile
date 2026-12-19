@@ -195,7 +195,7 @@ function useOwnBike(){
 }
 /* every frame: wheels roll, bars follow your steering (more at low speed, a touch at speed) */
 function animOwnBike(dt){
-  if(!OWNBIKE)return;const fp=OWNBIKE.fp,a=(P.foot?0:P.v)*dt/fp.R;
+  if(!OWNBIKE)return;setBikeCargo(OWNBIKE.pk,P.job);setBikeCargo(OWNBIKE.fp,P.job);const fp=OWNBIKE.fp,a=(P.foot?0:P.v)*dt/fp.R;
   fp.front.rotation.x-=a;fp.rear.rotation.x-=a;
   fp.steer.rotation.y=-(P.steer||0)*(.08+.22*Math.max(0,1-P.v/18));
 }

@@ -55,13 +55,19 @@ function makeCourierBike(opts){
   add(g,new THREE.BoxGeometry(.14,.05,.04),opts.tail||L(0xff3030),0,.8,.86);
   for(const s of[-1,1])add(g,new THREE.BoxGeometry(.05,.035,.06),amber,s*.13,.79,.86);
   add(g,new THREE.BoxGeometry(.18,.12,.015),L(0xf2c230),0,.57,1.01,-.2);
-  /* courier top box on a rack, with the company logo */
+  /* luggage rack: plate and rails; the top box only rides on it when there's a delivery */
   add(g,new THREE.BoxGeometry(.32,.025,.32),black,0,.91,.68);
-  const crate=add(g,new THREE.BoxGeometry(.46,.36,.42),cream,0,1.11,.7);
-  add(g,new THREE.BoxGeometry(.465,.06,.425),body,0,1.19,.7);
-  {const dm=new THREE.MeshBasicMaterial({map:lastMileDecal()});
-   for(const s of[-1,1])add(g,new THREE.PlaneGeometry(.34,.17),dm,s*.232,1.07,.7,0,s*Math.PI/2);
-   add(g,new THREE.PlaneGeometry(.34,.17),dm,0,1.07,.912);}
+  for(const s of[-1,1])tube(g,V(s*.15,.93,.52),V(s*.15,.93,.84),.012,chrome);
+  tube(g,V(-.15,.93,.84),V(.15,.93,.84),.012,chrome);
+  const box=new THREE.Group();g.add(box);
+  const crate=add(box,new THREE.BoxGeometry(.46,.36,.42),cream,0,1.11,.7);
+  add(box,new THREE.BoxGeometry(.465,.06,.425),body,0,1.19,.7);
+  const labelC=document.createElement('canvas');labelC.width=256;labelC.height=128;
+  const labelT=new THREE.CanvasTexture(labelC);
+  {const dm=new THREE.MeshBasicMaterial({map:labelT});
+   for(const s of[-1,1])add(box,new THREE.PlaneGeometry(.34,.17),dm,s*.232,1.07,.7,0,s*Math.PI/2);
+   add(box,new THREE.PlaneGeometry(.34,.17),dm,0,1.07,.912);}
+  box.visible=false;
   /* side stand for the parked bike (it leans to the left) */
   if(opts.stand)tube(g,V(-.12,.34,.08),V(-.3,.036,.14),.022,black);
   /* the front end: steering head pivot, raked */
@@ -106,5 +112,36 @@ function makeCourierBike(opts){
     add(dg,new THREE.BoxGeometry(.33,.18,.03),grey,0,0,-.017);
     add(dg,new THREE.PlaneGeometry(.3,.15),new THREE.MeshBasicMaterial({map:opts.dash}),0,0,.001);
   }
-  return{g,steer,front,rear,R,crate,yoke};
+  return{g,steer,front,rear,R,crate,yoke,box,labelC,labelT,cargo:null};
+}
+
+/* the cargo label on the top box: a symbol for what's inside and its name */
+function cargoSymbol(g,name,x,y){
+  const n=name.toLowerCase();g.save();g.translate(x,y);g.lineWidth=5;g.strokeStyle='#1b1230';g.fillStyle='#1b1230';
+  const rr_=(a,b,w,h)=>{g.beginPath();g.rect(a,b,w,h);};
+  if(/tyre/.test(n)){g.beginPath();g.arc(0,0,30,0,7);g.stroke();g.beginPath();g.arc(0,0,14,0,7);g.stroke();for(let k=0;k<8;k++){const a=k*Math.PI/4;g.beginPath();g.moveTo(Math.cos(a)*18,Math.sin(a)*18);g.lineTo(Math.cos(a)*28,Math.sin(a)*28);g.stroke();}}
+  else if(/mail/.test(n)){rr_(-32,-20,64,42);g.stroke();g.beginPath();g.moveTo(-32,-20);g.lineTo(0,6);g.lineTo(32,-20);g.stroke();}
+  else if(/laptop/.test(n)){rr_(-26,-26,52,34);g.stroke();rr_(-36,10,72,10);g.fill();}
+  else if(/document|papers|deeds|legal/.test(n)){rr_(-22,-32,44,62);g.stroke();for(let k=0;k<4;k++){g.beginPath();g.moveTo(-13,-18+k*12);g.lineTo(13,-18+k*12);g.stroke();}g.fillStyle='#d8282a';g.beginPath();g.arc(12,22,8,0,7);g.fill();}
+  else if(/lab|pharmacy|blood|cooler/.test(n)){rr_(-30,-22,60,48);g.stroke();rr_(-16,-34,32,12);g.stroke();g.fillStyle='#d8282a';g.fillRect(-5,-14,10,30);g.fillRect(-15,-4,30,10);}
+  else if(/clock/.test(n)){g.beginPath();g.arc(0,0,30,0,7);g.stroke();g.beginPath();g.moveTo(0,0);g.lineTo(0,-20);g.moveTo(0,0);g.lineTo(14,6);g.stroke();}
+  else if(/cake/.test(n)){rr_(-30,4,60,24);g.stroke();rr_(-20,-16,40,20);g.stroke();g.beginPath();g.moveTo(0,-16);g.lineTo(0,-30);g.stroke();g.fillStyle='#e8812a';g.beginPath();g.arc(0,-34,5,0,7);g.fill();}
+  else if(/glass/.test(n)){g.beginPath();g.moveTo(-20,-30);g.lineTo(20,-30);g.lineTo(0,4);g.closePath();g.stroke();g.beginPath();g.moveTo(0,4);g.lineTo(0,26);g.moveTo(-16,28);g.lineTo(16,28);g.stroke();}
+  else {rr_(-28,-24,56,50);g.stroke();g.beginPath();g.moveTo(-28,-6);g.lineTo(28,-6);g.moveTo(0,-24);g.lineTo(0,26);g.stroke();}
+  g.restore();
+}
+function setBikeCargo(bk,job){
+  const key=job?job.cargo:'';if(bk.cargo===key)return;bk.cargo=key;
+  bk.box.visible=!!job;if(!job)return;
+  const c=bk.labelC,g=c.getContext('2d');g.fillStyle='#f3e6c8';g.fillRect(0,0,256,128);
+  g.fillStyle='#e8812a';g.fillRect(0,112,256,16);
+  cargoSymbol(g,key,52,56);
+  g.fillStyle='#1b1230';g.textAlign='left';g.textBaseline='middle';
+  /* wrap the name onto up to two lines beside the symbol */
+  const words=key.replace(/[()]/g,'').split(' ');let lines=[''];
+  g.font='800 26px Rubik, sans-serif';
+  for(const w of words){const t=(lines[lines.length-1]+' '+w).trim();if(g.measureText(t).width>150&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=t;}
+  lines=lines.slice(0,2);const fs=lines.some(l=>g.measureText(l).width>150)?20:26;g.font='800 '+fs+'px Rubik, sans-serif';
+  lines.forEach((l,i)=>g.fillText(l,98,56+(i-(lines.length-1)/2)*30));
+  bk.labelT.needsUpdate=true;
 }
