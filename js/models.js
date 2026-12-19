@@ -83,7 +83,7 @@ function spinWheels(dt){
    building() in env.js records each one; they are drawn per terrain tile once the kits load. */
 const CITY={},LOW=[...'abcdefghijklmn'].map(c=>'building-'+c),TALL=[...'abcde'].map(c=>'building-skyscraper-'+c);
 const CITY_NAMES=[...LOW,...TALL,'detail-awning','detail-awning-wide','detail-parasol-a','detail-parasol-b'];
-const CITY_FACE=0,PARASOLS=[];   /* extra turn so a model's shopfront faces the street */
+const CITY_FACE=Math.PI,PARASOLS=[];   /* Kenney buildings have their front door on -z, so turn them round to face the street */
 const _m4=new THREE.Matrix4(),_m4b=new THREE.Matrix4(),_q=new THREE.Quaternion(),_v=new THREE.Vector3(),_s=new THREE.Vector3(),_Y=new THREE.Vector3(0,1,0);
 
 /* every mesh in a model, with its transform inside the model, plus the model's footprint */
@@ -178,7 +178,7 @@ function cityNight(){
   const m0=[...mats][0];if(!m0||!m0.map||!m0.map.image)return;
   const img=m0.map.image,c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);
   const d=g.getImageData(0,0,c.width,c.height),p=d.data;
-  for(let i=0;i<p.length;i+=4){const r=p[i],gg=p[i+1],b=p[i+2];const glass=b>150&&b>r+25&&gg>120;
+  for(let i=0;i<p.length;i+=4){const r=p[i],gg=p[i+1],b=p[i+2];const glass=(b-r>70&&b>150)||(r>190&&gg>220&&b>245);   /* real glass only: saturated blue, or the bright pale glint; walls are greyish blue */
     if(glass){p[i]=255;p[i+1]=214;p[i+2]=150;}else{p[i]=p[i+1]=p[i+2]=0;}}
   g.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.flipY=m0.map.flipY;t.magFilter=THREE.NearestFilter;
   for(const arr of _varMats.values())for(const m of arr)if(m)mats.add(m);
@@ -192,12 +192,12 @@ function libGlow(lib,names){
   const m0=[...mats].find(m=>m.map&&m.map.image);if(!m0)return;
   const img=m0.map.image,c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);
   const d=g.getImageData(0,0,c.width,c.height),p=d.data;
-  for(let i=0;i<p.length;i+=4){const r=p[i],gg=p[i+1],b=p[i+2];const glass=b>150&&b>r+25&&gg>120;
+  for(let i=0;i<p.length;i+=4){const r=p[i],gg=p[i+1],b=p[i+2];const glass=(b-r>70&&b>150)||(r>190&&gg>220&&b>245);   /* real glass only: saturated blue, or the bright pale glint; walls are greyish blue */
     if(glass){p[i]=255;p[i+1]=214;p[i+2]=150;}else{p[i]=p[i+1]=p[i+2]=0;}}
   g.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.flipY=m0.map.flipY;t.magFilter=THREE.NearestFilter;
   for(const m of mats)if(m.map){m.emissive=new THREE.Color(0xffffff);m.emissiveMap=t;m.emissiveIntensity=0;m.needsUpdate=true;extraGlow.push(m);}
 }
-function cityTime(night){if(cityGlow)for(const m of cityGlow)m.emissiveIntensity=night*.6;for(const m of extraGlow)m.emissiveIntensity=night*.5;}
+function cityTime(night){if(cityGlow)for(const m of cityGlow)m.emissiveIntensity=night*.38;for(const m of extraGlow)m.emissiveIntensity=night*.5;}
 
 /* ---------- café food (Kenney Food Kit, CC0) ---------- */
 const FOOD={},FOOD_SPOTS=[];

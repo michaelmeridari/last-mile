@@ -9,6 +9,7 @@ function frame(now){
   let dt=Math.min(.05,(now-last)/1000);last=now;
   if(!started||paused||boardOpen)dt=boardOpen?dt:0;
   const live=started&&!paused&&!boardOpen;
+  if(!started){const b=$('go');const busy=terrainQueue>0;b.disabled=busy;b.textContent=busy?'Building Aldmoor… '+terrainQueue:'Click to ride';}
 
   /* time & weather */
   W.hour=(W.hour+dt*(keys['t']?0.5:0.025))%24;

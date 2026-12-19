@@ -253,6 +253,7 @@ const kerbMat=new THREE.MeshLambertMaterial({color:0x5c5e68});
 const deckMat=new THREE.MeshLambertMaterial({color:0x7d7a76,side:THREE.DoubleSide});
 const tunnelMat=new THREE.MeshLambertMaterial({color:0x6a6a70,side:THREE.DoubleSide});
 const tunnelLightMat=new THREE.MeshBasicMaterial({color:0xffe9b0});
+const portalMat=new THREE.MeshLambertMaterial({color:0x8a8478,flatShading:true});
 function ribbon(pts,i0,i1,l0,l1,yo,mat,uv){
   const pos=[],uvs=[],idx=[];
   for(let i=i0;i<=i1;i++){const p=pts[i],nx=-p.tz,nz=p.tx;
@@ -290,11 +291,23 @@ for(const r of ROADS){
   /* the tunnel: walls, roof and a line of lights */
   if(r.tunnel){scene.add(boxRun(P,0,r.n-1,-r.half-1,r.half+1,0,7.5,tunnelMat));
     for(let k=0;k<r.n;k+=3){const p=P[k];for(const s of[-1,1]){const lt=new THREE.Mesh(new THREE.BoxGeometry(.3,.15,2.4),tunnelLightMat);lt.position.set(p.x-p.tz*s*6,p.y+7.3,p.z+p.tx*s*6);lt.rotation.y=Math.atan2(p.tx,p.tz);scene.add(lt);}}
-    for(const e of[0,r.n-1]){const p=P[e];const f=new THREE.Mesh(new THREE.BoxGeometry(2*r.half+10,16,3),deckMat);f.position.set(p.x,p.y+15.5,p.z);f.rotation.y=Math.atan2(p.tx,p.tz);scene.add(f);
-      for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.BoxGeometry(5,24,3),deckMat);w.position.set(p.x-p.tz*s*(r.half+3.5),p.y+11,p.z+p.tx*s*(r.half+3.5));w.rotation.y=Math.atan2(p.tx,p.tz);scene.add(w);}}
+    /* portals: a tall headwall over the mouth and wide wing walls that hold back the cutting either side */
+    for(const e of[0,r.n-1]){const p=P[e],yaw=Math.atan2(p.tx,p.tz);
+      const f=new THREE.Mesh(new THREE.BoxGeometry(2*r.half+4,26,4),portalMat);f.position.set(p.x,p.y+20.5,p.z);f.rotation.y=yaw;scene.add(f);
+      const lip=new THREE.Mesh(new THREE.BoxGeometry(2*r.half+6,1.2,5),deckMat);lip.position.set(p.x,p.y+8.1,p.z);lip.rotation.y=yaw;scene.add(lip);
+      for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.BoxGeometry(38,34,4),portalMat);const o=r.half+2+19;
+        w.position.set(p.x-p.tz*s*o,p.y+16,p.z+p.tx*s*o);w.rotation.y=yaw;scene.add(w);}}
     for(let k=0;k<r.n;k++)for(const s of[-1,1])addRect(P[k].x-P[k].tz*s*(r.half+1),P[k].z+P[k].tx*s*(r.half+1),.4,4.5,Math.atan2(P[k].tx,P[k].tz));}
 }
 /* crash barrier down the motorway's central reservation */
 {const barM=new THREE.MeshLambertMaterial({color:0x9aa0a8});
  for(const r of MW)for(let i0=0;i0<r.n-1;i0+=60)scene.add(boxRun(r.pts,i0,Math.min(r.n-1,i0+60),-.25,.25,0,.9,barM));}
+/* pedestrian squares: a level paved area over the whole of each one */
+{const tex=markTex('pedestrian');
+ const mat=new THREE.MeshLambertMaterial({map:tex,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-3});
+ for(const P0 of PEDS){let cx=0,cz=0,r=0;for(const p of P0){cx+=p[0]/P0.length;cz+=p[1]/P0.length;}for(const p of P0)r=Math.max(r,Math.hypot(p[0]-cx,p[1]-cz));
+   const near=roadAt(cx,cz);const h=near&&near.d<r?near.y:rawH(cx,cz);addPad(cx,cz,r,h-.05);PADS[PADS.length-1].square=true;
+   const sh=new THREE.Shape(P0.map(p=>new THREE.Vector2(p[0],-p[1])));const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);
+   const uv=g.attributes.uv,pos=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pos.getX(i)/12,pos.getZ(i)/12);
+   const m=new THREE.Mesh(g,mat);m.position.y=h+.02;m.receiveShadow=true;scene.add(m);}}
 const NET_LEN=ROADS.reduce((s,r)=>s+r.len,0);
