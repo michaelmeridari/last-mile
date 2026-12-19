@@ -41,11 +41,14 @@ async function makeMusic(text, seconds, vocals) {
 // DJ links and other speech: ElevenLabs text-to-speech. prompts.json entries with "tts": true,
 // "text" and "voice": a list of voice names to try in order (falls back to any available voice).
 let voices = null;
+const PREMADE = { George: 'JBFqnCBsd6RMkjVDRZzb', Lily: 'pFZP5JQG7iQjIQuC4Bku', Charlotte: 'XB0fDUnXU5powFXDhCwa', Alice: 'Xb7hH8MSUJpSbSDYk0k2',
+  Sarah: 'EXAVITQu4vr4xnJGV5Xu', Daniel: 'onwK4e9ZLuTAKqWW03F9', Brian: 'nPczCjzI2devNBz1zQrb', Charlie: 'IKne3meq5aSn9XLyUdCD',
+  Callum: 'N2lVS1w4EtoT3dxV4cJ6', Liam: 'TX3LPaxmHKxFdv7VMQ7z', Roger: 'CwhRBWXzGAHq8TQ4Fs17', Will: 'bIHbv24MWmeRgasZH58o' };
 async function voiceId(names, salt) {
   if (!voices) {
+    // Listing voices needs the key's "voices read" permission; without it, use ElevenLabs' premade voices by id.
     const r = await fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': key } });
-    if (!r.ok) throw new Error(`voices ${r.status}: ${(await r.text()).slice(0, 200)}`);
-    voices = (await r.json()).voices || [];
+    voices = r.ok ? (await r.json()).voices || [] : Object.entries(PREMADE).map(([name, voice_id]) => ({ name, voice_id }));
   }
   for (const n of names || []) { const v = voices.find((x) => x.name.toLowerCase().startsWith(n.toLowerCase())); if (v) return v.voice_id; }
   if (!voices.length) throw new Error('no voices available');
