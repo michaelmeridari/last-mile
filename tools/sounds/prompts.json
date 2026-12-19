@@ -204,5 +204,13 @@
     "seconds": 130,
     "music": true,
     "takes": 1
+  },
+  "camera-flash": {
+    "prompt": "A roadside speed camera going off: a sharp electronic click and the high-pitched whine and pop of a powerful photo flash firing, short, no music.",
+    "seconds": 1.2
+  },
+  "truck-horn": {
+    "prompt": "A heavy lorry's deep, loud air horn: one long angry blast, outdoors on a road, no music.",
+    "seconds": 2
   }
 }

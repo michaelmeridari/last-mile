@@ -221,7 +221,8 @@ const nearPad=(x,z,r)=>LOCS.some(l=>Math.hypot(l.x-x,l.z-z)<r);
 function textSprite(txt,col,bg){
   const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');
   g.fillStyle=bg;g.beginPath();g.roundRect?g.roundRect(4,4,504,120,24):g.rect(4,4,504,120);g.fill();
-  g.fillStyle=col;g.font='italic 900 62px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,256,68);
+  let fs=62;g.font='italic 900 '+fs+'px Rubik, sans-serif';while(g.measureText(txt).width>460&&fs>20){fs-=2;g.font='italic 900 '+fs+'px Rubik, sans-serif';}
+  g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,256,68);
   const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,fog:false}));s.scale.set(26,6.5,1);return s;
 }
 
@@ -821,7 +822,7 @@ function frame(now){
   const limNow=limitAt(pS);
   if(live&&onRoad)for(const c of cams){const side=wrapS(pS-c.s+L/2)-L/2>0?1:-1;
     if(c.last!==null&&side!==c.last&&Math.abs(wrapS(pS-c.s+L/2)-L/2)<30){
-      if(P.v*3.6>limNow+8){P.cash-=25;$('flash').style.background='#fff';$('flash').style.opacity=.6;setTimeout(()=>{$('flash').style.opacity=0;$('flash').style.background='#ff4a3a';},140);
+      if(P.v*3.6>limNow+8){P.cash-=25;sfx('camera-flash',.8);$('flash').style.background='#fff';$('flash').style.opacity=.6;setTimeout(()=>{$('flash').style.opacity=0;$('flash').style.background='#ff4a3a';},140);
         toast('Speed camera · £25 fine',Math.round(P.v*3.6)+' km/h in a '+limNow+' zone');}}
     c.last=side;}
 
@@ -848,7 +849,7 @@ function frame(now){
       v.heldT=v.pb?(v.heldT||0)+dt:0;
       const onc=pDir===-v.dir&&Math.abs(pLat-v.off)<3&&wrapS((pS-v.s)*v.dir)<70&&P.v>3;
       if((v.heldT>1.5||v.cut||onc)&&!v.honked&&!v.truck){v.honked=true;v.honkT=6;sfxAt('car-horn',.8,mp.x,1,mp.z,1.2);}
-      if(v.truck&&(v.heldT>2||onc)&&!v.honked){v.honked=true;v.honkT=8;sfxAt('car-horn',1,mp.x,2,mp.z,1.2);}
+      if(v.truck&&(v.heldT>2||v.cut||onc)&&!v.honked){v.honked=true;v.honkT=8;sfxAt(SFX['truck-horn']?'truck-horn':'car-horn',1.1,mp.x,2.5,mp.z,1.5);}
       v.cut=false;if(v.honked){v.honkT-=dt;if(v.honkT<=0)v.honked=false;}}
     /* collision with player */
     if(live&&P.crashT<=0){
