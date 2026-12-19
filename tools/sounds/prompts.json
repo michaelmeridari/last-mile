@@ -150,5 +150,59 @@
     "music": true,
     "vocals": true,
     "takes": 1
+  },
+  "radio-aldmoor-4": {
+    "prompt": "Instrumental slow, moody synthwave ballad with lush pads, a soft saxophone-like synth lead and a deep bass, 84 bpm, rain on a neon city at 2am.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-aldmoor-5": {
+    "prompt": "Instrumental energetic synth-pop with a catchy bright synth hook, four-on-the-floor drums and a bouncing bass, 112 bpm, driving with the windows down.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-aldmoor-6": {
+    "prompt": "Instrumental dark, cinematic synthwave with pulsing arpeggiated bass, big reverb drums and an ominous lead, 104 bpm, a long tunnel at night.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-kestrel-4": {
+    "prompt": "Instrumental lo-fi hip hop with a dusty boom-bap beat, mellow muted trumpet samples and warm bass, 78 bpm, a quiet harbour cafe.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-kestrel-5": {
+    "prompt": "Instrumental acoustic chill with fingerpicked guitar, soft shakers and a gentle upright bass, 90 bpm, a sea breeze in the afternoon.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-kestrel-6": {
+    "prompt": "Instrumental dreamy chillwave with hazy synths, soft side-chained pads and a relaxed beat, 88 bpm, sunset over the bay.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-moorland-4": {
+    "prompt": "Instrumental punchy pop-punk with fast power chords, driving drums and a melodic guitar lead, 160 bpm, full of energy.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-moorland-5": {
+    "prompt": "Instrumental classic hard rock with a big riff, cowbell, steady drums and a soaring guitar solo, 118 bpm, a motorway at full throttle.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-moorland-6": {
+    "prompt": "Instrumental Celtic folk rock with fiddle and electric guitar together, stomping drums and bodhran, 126 bpm, wild highland moors.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
   }
 }
