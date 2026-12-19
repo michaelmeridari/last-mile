@@ -11,6 +11,28 @@ const STYLE={
   cafe:{ext:0xc8643c,awn:0xf3e6c8,signC:'#ffd98a',floor:0x6b4a33,ceil:0xf0e6d6,back:0xe8d6b8,side:0xd8c4a4,front:0xcbb796,counter:0x5a3a28,top:0x2e2e2e},
   depot:{ext:0x4a5a7a,awn:0xffb347,signC:'#ffb347',floor:0x5a5d66,ceil:0xd0d4dc,back:0x8a9099,side:0x7a808a,front:0x747a84,counter:0x3a4a6a,top:0x22252e},
   games:{ext:0x5a3db8,awn:0xff5fa8,signC:'#5fe3ff',floor:0x1e1836,ceil:0x15102a,back:0x2a2050,side:0x241a46,front:0x201840,counter:0x3a2a7a,top:0xff5fa8}};
+/* ---------- Pixel Pit high-score board (one canvas, shown in every shop) ---------- */
+const LB_LOCALS=[['Gus at the depot',.9],['Mo from Kestrel Bay',.75],['Fenmoor Phil',.6],['Larch Cross Lou',.45],['Brannock Bea',.3]];
+const lbC=document.createElement('canvas');lbC.width=512;lbC.height=640;const lbT=new THREE.CanvasTexture(lbC);
+function drawLeaderboard(){
+  try{GAMES;BEST;}catch(_){return;}   /* phone.js not loaded yet: main draws it at start */
+  const g=lbC.getContext('2d');g.fillStyle='#120c26';g.fillRect(0,0,512,640);
+  g.strokeStyle='#5fe3ff';g.lineWidth=6;g.strokeRect(8,8,496,624);
+  g.fillStyle='#ff5fa8';g.font='900 40px Rubik, sans-serif';g.textAlign='center';g.fillText('HIGH SCORES',256,62);
+  let y=104;
+  for(const id in GAMES){
+    /* the locals' scores are fixed per game, so the board stays the same in every shop */
+    let seed=0;for(const ch of id)seed=(seed*31+ch.charCodeAt(0))%997;
+    const top=[10,25,40][Object.keys(GAMES).indexOf(id)%3]+seed%17;
+    const rows=LB_LOCALS.slice(0,3).map(([n,f],i)=>[n,Math.max(1,Math.round(top*f))]);
+    if(BEST[id])rows.push(['YOU',BEST[id]]);rows.sort((a,b)=>b[1]-a[1]);
+    g.fillStyle='#5fe3ff';g.font='800 28px Rubik, sans-serif';g.textAlign='left';g.fillText(GAMES[id].name.toUpperCase(),30,y);y+=10;
+    rows.slice(0,4).forEach(([n,s],i)=>{y+=34;const me=n==='YOU';g.fillStyle=me?'#ffb347':'#f3f3f3';g.font=(me?'800 ':'600 ')+'24px Rubik, sans-serif';
+      g.textAlign='left';g.fillText((i+1)+'. '+n,44,y);g.textAlign='right';g.fillText(String(s),480,y);});
+    y+=44;
+  }
+  lbT.needsUpdate=true;
+}
 const FURNISH={
   cafe(g,r){box(g,1.2,.7,.6,-2.5,1.5,-ID/2+2,0xb8bcc8);
     /* the counter: cake under a dome, pastries on plates, cups by the machine */
@@ -35,7 +57,10 @@ const FURNISH={
     for(const x of[-7.2,7.2])for(let y=0;y<4;y++)for(let k=0;k<7;k++)box(g,.15,.32,.22,x,.5+y*.6,-3.5+k*.8+rr(-.1,.1),pick([0xff5fa8,0x5fe3ff,0xffb347,0x7cf2a0,0xc08aff]));
     box(g,1,1.9,.9,5.5,.95,2.5,0x2a1a5a);box(g,.8,.6,.05,5.5,1.4,2.04,0x5fe3ff);
     const ns=new THREE.Mesh(new THREE.PlaneGeometry(6,1.6),new THREE.MeshBasicMaterial({map:boardTex(['PIXEL PIT','New games for your phone'],'#120c26','#ff5fa8')}));ns.position.set(0,2.8,-SD/2+.4);g.add(ns);
-    box(g,SW-1,.06,.06,0,.06,-SD/2+.5,0x5fe3ff);}};
+    box(g,SW-1,.06,.06,0,.06,-SD/2+.5,0x5fe3ff);
+    /* high-score board on the right wall, facing the room */
+    const lb=new THREE.Mesh(new THREE.PlaneGeometry(2.4,3),new THREE.MeshBasicMaterial({map:lbT}));lb.position.set(SW/2-.42,2.2,3.2);lb.rotation.y=-Math.PI/2;g.add(lb);
+    drawLeaderboard();}};
 /* outside seating: parasol tables on the services forecourt, bistro tables under the awning in town */
 function cafeTerrace(g,r){
   g.updateMatrixWorld(true);

@@ -34,7 +34,7 @@ function saveOwned(){try{localStorage.setItem('lm-games',JSON.stringify([...OWNE
 const BEST={};try{Object.assign(BEST,JSON.parse(localStorage.getItem('lm-best')||'{}'));}catch(_){}
 function renderGameList(){const gl=$('gList');gl.innerHTML='';for(const id of OWNED){const b=document.createElement('button');b.textContent=GAMES[id].name;b.className=id===curGame?'on':'';b.onclick=()=>{snek.on=false;curGame=id;renderGameList();drawSnek();$('snM').textContent='Tap to play · '+GAMES[id].help;};gl.appendChild(b);}}
 function snekStart(){snek.score=0;snek.on=true;GAMES[curGame].start();$('snM').textContent=GAMES[curGame].help+' · Esc closes the phone';}
-function gameOver(msg){snek.on=false;const b=BEST[curGame]||0;if(snek.score>b){BEST[curGame]=snek.score;try{localStorage.setItem('lm-best',JSON.stringify(BEST));}catch(_){}}
+function gameOver(msg){snek.on=false;const b=BEST[curGame]||0;if(snek.score>b){BEST[curGame]=snek.score;try{localStorage.setItem('lm-best',JSON.stringify(BEST));}catch(_){}drawLeaderboard();}
   $('snM').textContent=msg+' Score '+snek.score+'. Tap to try again';drawSnek();}
 function snekKey(k){GAMES[curGame].key(k);}
 function snekTick(dt){if(!snek.on)return;GAMES[curGame].tick(dt);if(snek.on)drawSnek();}

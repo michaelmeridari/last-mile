@@ -13,6 +13,7 @@ function drawMap(t){
 }
 
 gfxInit();
+drawLeaderboard();
 loadModels();
 /* ---------- main loop ---------- */
 let last=performance.now(),dashTimer=0,gIdx=0;
