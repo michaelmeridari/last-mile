@@ -65,7 +65,7 @@ function dressTraffic(){
   for(const v of traffic){
     let name,wid=1.9;
     if(v.truck){name=rnd()<.06?'firetruck':pick(BIG_POOL);wid=2.5;}
-    else if(v.road>0&&rnd()<.3){name='tractor';wid=2.2;v.cruise=rr(11,14);}
+    else if(v.rural){name='tractor';wid=2.2;}
     else name=pick(CAR_POOL);
     const f=fitModel(name,wid);if(!f)continue;
     while(v.mesh.children.length)v.mesh.remove(v.mesh.children[0]);

@@ -91,9 +91,9 @@ for(const p of MAPDATA.pois.filter(p=>p.type==='services')){
   const cx=q.x+ln[0]*90,cz=q.z+ln[1]*90;
   const pad=addRoadW(p.name,'pad',[[cx-dd[0]*70,cz-dd[1]*70],[cx+dd[0]*70,cz+dd[1]*70]],{svc:true});
   const off=[q.x-dd[0]*380+ln[0]*9,q.z-dd[1]*380+ln[1]*9],a=[cx-dd[0]*70,cz-dd[1]*70];
-  addRoadW(p.name+' entry','slip',bez(off,[off[0]+dd[0]*150,off[1]+dd[1]*150],[a[0]-dd[0]*110,a[1]-dd[1]*110],a,26),{mwEnd:0});
+  addRoadW(p.name+' entry','slip',bez(off,[off[0]+dd[0]*150,off[1]+dd[1]*150],[a[0]-dd[0]*110,a[1]-dd[1]*110],a,26),{mwEnd:0,svcPad:pad});
   const b=[cx+dd[0]*70,cz+dd[1]*70],on=[q.x+dd[0]*380+ln[0]*9,q.z+dd[1]*380+ln[1]*9];
-  addRoadW(p.name+' exit','slip',bez(b,[b[0]+dd[0]*110,b[1]+dd[1]*110],[on[0]-dd[0]*150,on[1]-dd[1]*150],on,26),{mwEnd:1});
+  addRoadW(p.name+' exit','slip',bez(b,[b[0]+dd[0]*110,b[1]+dd[1]*110],[on[0]-dd[0]*150,on[1]-dd[1]*150],on,26),{mwEnd:1,svcPad:pad});
   SERVICES.push({name:p.name,x:cx,z:cz,dx:dd[0],dz:dd[1],nx:ln[0],nz:ln[1],note:p.note,pad});
 }
 
@@ -127,6 +127,17 @@ for(const r of ROADS.slice()){if(r.cls!=='street'||!r.pts.some(p=>p.ped))continu
   for(let i=1;i<r.pts.length;i++){if(r.pts[i].ped!==r.pts[i-1].ped){run.push(r.pts[i]);push(run,r.pts[i-1].ped);run=[r.pts[i]];}else run.push(r.pts[i]);}
   push(run,run[run.length-1].ped);}
 
+/* slips were laid out against the map's coarse motorway line; now the motorway is a smooth curve,
+   pull each slip's motorway end onto the carriageway edge (9 m out) and ease the rest of it across */
+for(const r of ROADS){if(r.cls!=='slip'||r.mwEnd===undefined)continue;
+  const e=r.mwEnd===0?r.pts[0]:r.pts[r.n-1],far=r.mwEnd===0?r.pts[r.n-1]:r.pts[0];let best=null,bd=1e9;
+  for(const m of MW)for(let k=1;k<m.n;k++){const a=m.pts[k-1],b=m.pts[k],q=segDist(e.x,e.z,[a.x,a.z],[b.x,b.z]);if(q.d<bd){bd=q.d;const tx=b.x-a.x,tz=b.z-a.z,l=Math.hypot(tx,tz)||1;best={x:lerp(a.x,b.x,q.t),z:lerp(a.z,b.z,q.t),nx:tz/l,nz:-tx/l};}}
+  if(!best)continue;const sd=((far.x-best.x)*best.nx+(far.z-best.z)*best.nz)>=0?1:-1;
+  const tx=best.x+best.nx*sd*9,tz=best.z+best.nz*sd*9,dx=tx-e.x,dz=tz-e.z,span=Math.min(220,r.len*.8);
+  for(const p of r.pts){const ds=r.mwEnd===0?p.s:r.len-p.s;if(ds<span){const w=smooth(span,0,ds);p.x+=dx*w;p.z+=dz*w;}}
+  let acc=0;const P_=r.pts;for(let i=0;i<P_.length;i++){if(i)acc+=Math.hypot(P_[i].x-P_[i-1].x,P_[i].z-P_[i-1].z);P_[i].s=acc;
+    const a=P_[Math.max(0,i-1)],b=P_[Math.min(P_.length-1,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1;P_[i].tx=(b.x-a.x)/l;P_[i].tz=(b.z-a.z)/l;}r.len=acc;}
+
 /* ---------- 6. height profiles ---------- */
 function boxSmooth(h,w){if(w<2)return h.slice();const n=h.length,o=new Array(n);let acc=0,q=[];
   const half=Math.floor(w/2);for(let i=0;i<n;i++){let s=0,c=0;for(let k=Math.max(0,i-half);k<=Math.min(n-1,i+half);k++){s+=h[k];c++;}o[i]=s/c;}return o;}
@@ -140,7 +151,9 @@ function heightOnDone(x,z,maxD,skip){let best=null,bd=maxD;const c=Math.ceil(max
     for(let k=0;k<l.length;k+=2){const r=l[k];if(r===skip)continue;const i=l[k+1],a=r.pts[i-1],b=r.pts[i],q=segDist(x,z,[a.x,a.z],[b.x,b.z]);if(q.d<bd){bd=q.d;best={r,i,y:lerp(a.y,b.y,q.t),d:q.d};}}}
   return best;}
 const order=Object.keys(RC).sort((a,b)=>RC[b].pri-RC[a].pri);
-const ROADS_SORTED=ROADS.slice().sort((a,b)=>b.pri-a.pri||(a.cls==='motorway'?-1:1));
+const ROADS_SORTED=ROADS.slice().sort((a,b)=>b.pri-a.pri||(a.cls==='motorway'?-1:b.cls==='motorway'?1:0));
+/* motorway height under a point (junction decks are built 7.5 m above it) */
+function mwHeightAt(x,z){let best=null,bd=1e9;for(const r of MW){if(r.pts[0].y===undefined)continue;for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];if(Math.abs(a.x-x)>400&&Math.abs(b.x-x)>400)continue;const q=segDist(x,z,[a.x,a.z],[b.x,b.z]);if(q.d<bd){bd=q.d;best=lerp(a.y,b.y,q.t);}}}return best;}
 /* motorway first, as one continuous profile through its pieces */
 for(const r of ROADS_SORTED){
   const rc=RC[r.cls];let h;
@@ -149,14 +162,15 @@ for(const r of ROADS_SORTED){
     if(r.tunnel){const a=rawH(r.pts[0].x,r.pts[0].z),b=rawH(r.pts[r.n-1].x,r.pts[r.n-1].z);h=r.pts.map((p,i)=>lerp(a,b,i/(r.n-1)));}
     else{h=boxSmooth(boxSmooth(h,rc.win/STEP),rc.win/STEP);gradeLimit(h,STEP,rc.grade);}
   } else if(r.junc){
-    const mh=heightOnDone(r.junc.P[0],r.junc.P[1],60);const top=(mh?mh.y:rawH(r.junc.P[0],r.junc.P[1]))+7.5;
-    if(r.cls==='slip'){const e=r.mwEnd===0?r.pts[0]:r.pts[r.n-1],m=heightOnDone(e.x,e.z,30);const lo=m?m.y:top-7.5;
+    const mh=mwHeightAt(r.junc.P[0],r.junc.P[1]);const top=(mh!==null?mh:rawH(r.junc.P[0],r.junc.P[1]))+7.5;
+    if(r.cls==='slip'){const e=r.mwEnd===0?r.pts[0]:r.pts[r.n-1],m=mwHeightAt(e.x,e.z);const lo=m!==null?m:top-7.5;
       h=r.pts.map((p,i)=>{const t=i/(r.n-1),u=r.mwEnd===0?t:1-t;return lerp(lo,top,smooth(0,1,u));});}
     else h=r.pts.map(()=>top);
   } else if(r.cls==='slip'||r.cls==='pad'){
-    if(r.cls==='pad'){const m=heightOnDone(r.pts[0].x,r.pts[0].z,200);h=r.pts.map(()=>m?m.y:rawH(r.pts[0].x,r.pts[0].z));}
-    else{const e=r.mwEnd===0?r.pts[0]:r.pts[r.n-1],o=r.mwEnd===0?r.pts[r.n-1]:r.pts[0],m=heightOnDone(e.x,e.z,30),pd=heightOnDone(o.x,o.z,30);
-      const lo=m?m.y:rawH(e.x,e.z),hi=pd?pd.y:lo;h=r.pts.map((p,i)=>{const t=i/(r.n-1),u=r.mwEnd===0?t:1-t;return lerp(lo,hi,smooth(0,1,u));});}
+    const padY=pd=>{const c=pd.pts[Math.floor(pd.n/2)],m=mwHeightAt(c.x,c.z);return m!==null?lerp(rawH(c.x,c.z),m,.5):rawH(c.x,c.z);};
+    if(r.cls==='pad'){const y=r.svc?padY(r):(heightOnDone(r.pts[0].x,r.pts[0].z,200)||{y:rawH(r.pts[0].x,r.pts[0].z)}).y;h=r.pts.map(()=>y);}
+    else{const e=r.mwEnd===0?r.pts[0]:r.pts[r.n-1],o=r.mwEnd===0?r.pts[r.n-1]:r.pts[0],m=mwHeightAt(e.x,e.z),pd=heightOnDone(o.x,o.z,30);
+      const lo=m!==null?m:rawH(e.x,e.z),hi=r.svcPad?padY(r.svcPad):pd?pd.y:lo;h=r.pts.map((p,i)=>{const t=i/(r.n-1),u=r.mwEnd===0?t:1-t;return lerp(lo,hi,smooth(0,1,u));});}
   } else {
     h=r.pts.map(p=>rawH(p.x,p.z));h=boxSmooth(boxSmooth(h,rc.win/STEP),rc.win/STEP);
     /* meet the roads already finished at each end */
@@ -182,9 +196,10 @@ for(const r of ROADS_SORTED){
   }
   r.pts.forEach((p,i)=>p.y=h[i]);markDone(r);
 }
-/* make the motorway pieces meet exactly (tunnel ends included) */
-for(const r of MW){for(const end of[0,1]){const p=end?r.pts[r.n-1]:r.pts[0];for(const o of MW){if(o===r)continue;for(const e2 of[0,1]){const q=e2?o.pts[o.n-1]:o.pts[0];
-  if(Math.hypot(p.x-q.x,p.z-q.z)<2){const avg=(p.y+q.y)/2,dp=avg-p.y;for(let i=0;i<r.n;i++){const ds=end?r.len-r.pts[i].s:r.pts[i].s;if(ds<400)r.pts[i].y+=dp*smooth(400,0,ds);}}}}}}
+/* make the motorway pieces meet exactly (tunnel ends included): work out every join first, then bend each end to it */
+{const fixes=[];for(const r of MW)for(const end of[0,1]){const p=end?r.pts[r.n-1]:r.pts[0];for(const o of MW){if(o===r)continue;for(const e2 of[0,1]){const q=e2?o.pts[o.n-1]:o.pts[0];
+  if(Math.hypot(p.x-q.x,p.z-q.z)<2)fixes.push([r,end,(p.y+q.y)/2-p.y]);}}}
+ for(const[r,end,dp]of fixes)for(let i=0;i<r.n;i++){const ds=end?r.len-r.pts[i].s:r.pts[i].s;if(ds<400)r.pts[i].y+=dp*smooth(400,0,ds);}}
 
 /* ---------- 7. spatial index, flattening and roadAt ---------- */
 const NG=new Map(),NG_S=60;

@@ -101,6 +101,7 @@ function frame(now){
 
   const limNow=P.lastLim||30;
 
+  updateTraffic(dt,live);
   P.crashT-=dt;P.shake=Math.max(0,P.shake-dt*1.5);
 
   /* camera rig */
