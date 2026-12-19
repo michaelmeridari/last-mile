@@ -92,8 +92,6 @@ function makeCourierBike(opts){
     if(opts.gloves){
       add(yoke,new THREE.BoxGeometry(.11,.075,.1),glove,s*.385,.125,.13);
       add(yoke,new THREE.BoxGeometry(.035,.03,.05),glove,s*.33,.15,.11);
-      add(yoke,new THREE.BoxGeometry(.09,.08,.02),L(BIKE_COL),s*.375,.11,.19);
-      tube(yoke,V(s*.37,.085,.2),V(s*.3,.04,.5),.045,jacket);
     }
     if(opts.mirrors!==false){
       tube(yoke,V(s*.26,.08,.08),V(s*.4,.24,.04),.018,black);
