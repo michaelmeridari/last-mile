@@ -36,6 +36,20 @@ const FURNISH={
     box(g,1,1.9,.9,5.5,.95,2.5,0x2a1a5a);box(g,.8,.6,.05,5.5,1.4,2.04,0x5fe3ff);
     const ns=new THREE.Mesh(new THREE.PlaneGeometry(6,1.6),new THREE.MeshBasicMaterial({map:boardTex(['PIXEL PIT','New games for your phone'],'#120c26','#ff5fa8')}));ns.position.set(0,2.8,-SD/2+.4);g.add(ns);
     box(g,SW-1,.06,.06,0,.06,-SD/2+.5,0x5fe3ff);}};
+/* outside seating: parasol tables on the services forecourt, bistro tables under the awning in town */
+function cafeTerrace(g,r){
+  g.updateMatrixWorld(true);
+  const solid=(x,z,rad)=>{const p=g.localToWorld(new THREE.Vector3(x,0,z));addCirc(p.x,p.z,rad);};
+  const chair=(x,z)=>{box(g,.42,.45,.42,x,.23,z,0x2e2e2e);box(g,.42,.5,.06,x,.7,z+(z>0?.2:-.2),0x2e2e2e);};
+  if(r.loc.type==='services'){
+    for(const[x,z]of[[-6,SD/2+4.5],[6,SD/2+4.5],[-6.5,SD/2+8.5],[6.5,SD/2+8.5]]){
+      PARASOLS.push({g,x,z,name:pick(['detail-parasol-a','detail-parasol-b'])});solid(x,z,.9);}
+  } else {
+    for(const x of[-5.2,5.2]){const z=SD/2+1.3;
+      box(g,.08,.72,.08,x,.36,z,0x2e2e2e);const t=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.04,14),new THREE.MeshLambertMaterial({color:0xe8e8e8}));t.position.set(x,.74,z);g.add(t);
+      chair(x-.75,z);chair(x+.75,z);foodAt(g,pick(['mug','cup-saucer','cup-coffee']),x+.1,.76,z,.13,rr(0,6));solid(x,z,.5);}
+  }
+}
 function makeShell(r){
   const st=STYLE[r.type],g=new THREE.Group();g.position.set(r.x,0,r.z);g.rotation.y=Math.atan2(r.ox,r.oz);scene.add(g);
   const ext=new THREE.MeshLambertMaterial({color:st.ext});
@@ -46,6 +60,7 @@ function makeShell(r){
   for(const x of[-5,5]){const w=new THREE.Mesh(new THREE.PlaneGeometry(4.6,2.2),new THREE.MeshBasicMaterial({color:0xffd98a}));w.position.set(x,1.9,SD/2+.02);g.add(w);winMats.push(w.material);}
   const aw=new THREE.Mesh(new THREE.BoxGeometry(SW-2,.25,2.4),new THREE.MeshLambertMaterial({color:st.awn}));aw.position.set(0,3.25,SD/2+1.1);aw.rotation.x=.25;g.add(aw);
   const sign=signBoard(r.name.toUpperCase(),st.signC,'#140e30',9,1.4,0,[]);sign.position.set(0,3.45,SD/2+.06);g.add(sign);
+  if(r.type==='cafe')cafeTerrace(g,r);
   /* inside: one room, drawn only when you're close */
   const inner=new THREE.Group();g.add(inner);const iw=SW-.7,idp=SD-.7,ifz=SD/2-.33;
   box(inner,iw,.06,idp,0,.03,0,st.floor);box(inner,iw,.05,idp,0,IH,0,st.ceil);

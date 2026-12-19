@@ -17,7 +17,10 @@ function loadSet(dir,names,cb){
 function loadModels(){
   if(!THREE.GLTFLoader)return;
   loadSet('cars',MODEL_NAMES,m=>{Object.assign(MODELS,m);dressTraffic();});
-  loadSet('city',CITY_NAMES,m=>{Object.assign(CITY,m);buildCity();});
+  /* city: wait for the models and the two colour schemes */
+  let cityLeft=3;const cityGo=()=>{if(--cityLeft===0)buildCity();};
+  loadSet('city',CITY_NAMES,m=>{Object.assign(CITY,m);cityGo();});
+  const tl=new THREE.TextureLoader();['variation-a','variation-b'].forEach((n,i)=>tl.load('models/city/Textures/'+n+'.png',t=>{t.flipY=false;t.magFilter=THREE.NearestFilter;_varTex[i+1]=t;cityGo();},undefined,cityGo));
   loadSet('food',FOOD_NAMES,m=>{Object.assign(FOOD,m);setFood();});
 }
 
@@ -71,7 +74,7 @@ function spinWheels(dt){
    box is swapped for a real building, drawn instanced so hundreds stay cheap. */
 const CITY={},LOW=[...'abcdefghijklmn'].map(c=>'building-'+c),TALL=[...'abcde'].map(c=>'building-skyscraper-'+c);
 const CITY_NAMES=[...LOW,...TALL,'detail-awning','detail-awning-wide','detail-parasol-a','detail-parasol-b'];
-const CITY_FACE=0;   /* extra turn so a model's shopfront faces the street */
+const CITY_FACE=0,PARASOLS=[];   /* extra turn so a model's shopfront faces the street */
 const _m4=new THREE.Matrix4(),_m4b=new THREE.Matrix4(),_q=new THREE.Quaternion(),_v=new THREE.Vector3(),_s=new THREE.Vector3(),_Y=new THREE.Vector3(0,1,0);
 
 /* every mesh in a model, with its transform inside the model, plus the model's footprint */
@@ -82,12 +85,12 @@ function modelParts(root){
   return{parts,sx:sz.x,sy:sz.y,sz:sz.z,cx:c.x,cz:c.z,miny:_bb.min.y};
 }
 /* draw many copies of models: list of {name,x,z,rot,s} */
-function instanceModels(lib,list){
-  const by={};for(const it of list)(by[it.name]=by[it.name]||[]).push(it);
-  for(const name in by){
-    const info=modelParts(lib[name]),its=by[name];
+function instanceModels(lib,list,matFor){
+  const by={};for(const it of list){const k=it.name+'|'+(it.v||0);(by[k]=by[k]||[]).push(it);}
+  for(const key in by){
+    const its=by[key],info=modelParts(lib[its[0].name]);
     for(const p of info.parts){
-      const im=new THREE.InstancedMesh(p.geo,p.mat,its.length);im.castShadow=GFX.q>=2;im.receiveShadow=GFX.q>=2;
+      const im=new THREE.InstancedMesh(p.geo,matFor?matFor(p.mat,its[0].v||0):p.mat,its.length);im.castShadow=GFX.q>=2;im.receiveShadow=GFX.q>=2;
       its.forEach((it,i)=>{
         _m4.makeTranslation(-info.cx,-info.miny,-info.cz);
         _m4b.compose(_v.set(it.x,it.y||0,it.z),_q.setFromAxisAngle(_Y,it.rot),_s.set(it.s,it.s,it.s));
@@ -103,12 +106,23 @@ function buildCity(){
   for(const b of BLDS){
     const tall=b.h>34&&!b.shop,name=pick(tall?TALL:LOW),dm=dims[name];if(!dm)continue;
     const s=Math.min(b.w/dm.sx,b.d/dm.sz)*.96;
-    list.push({name,x:b.x,z:b.z,rot:b.rot+CITY_FACE,s});
+    list.push({name,x:b.x,z:b.z,rot:b.rot+CITY_FACE,s,v:Math.floor(rnd()*3)});
     scene.remove(b.m);
   }
-  instanceModels(CITY,list);
+  instanceModels(CITY,list,cityMat);
+  /* café parasols: a few, so plain copies */
+  for(const p of PARASOLS){const m=CITY[p.name];if(!m)continue;const c=m.clone(true);_bb.setFromObject(c);const sz=_bb.getSize(new THREE.Vector3()),cc=_bb.getCenter(new THREE.Vector3());
+    const w=new THREE.Group();c.position.set(-cc.x,-_bb.min.y,-cc.z);w.add(c);w.scale.setScalar(2.8/sz.y);w.position.set(p.x,0,p.z);w.rotation.y=rr(0,6);p.g.add(w);}
   /* night: light up the windows on the new buildings */
   cityNight();
+}
+/* the kit's two other colour schemes, so streets aren't all one grey-blue */
+const _varTex=[null,null,null],_varMats=new Map();
+function cityMat(base,v){
+  if(!v||!_varTex[v]||!base.map)return base;
+  let arr=_varMats.get(base);if(!arr){arr=[base];_varMats.set(base,arr);}
+  if(!arr[v]){const m=base.clone();m.map=_varTex[v];arr[v]=m;}
+  return arr[v];
 }
 /* the colormap's glass swatches glow warm after dark */
 let cityGlow=null;
@@ -120,6 +134,7 @@ function cityNight(){
   for(let i=0;i<p.length;i+=4){const r=p[i],gg=p[i+1],b=p[i+2];const glass=b>150&&b>r+25&&gg>120;
     if(glass){p[i]=255;p[i+1]=214;p[i+2]=150;}else{p[i]=p[i+1]=p[i+2]=0;}}
   g.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.flipY=m0.map.flipY;t.magFilter=THREE.NearestFilter;
+  for(const arr of _varMats.values())for(const m of arr)if(m)mats.add(m);
   for(const m of mats){m.emissive=new THREE.Color(0xffffff);m.emissiveMap=t;m.emissiveIntensity=0;m.needsUpdate=true;}
   cityGlow=[...mats];
 }
