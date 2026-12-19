@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aldmoor planning map</title>
+<style>
+:root{--ink:#1d2433;--panel:rgba(255,253,246,.94);--line:#d8d2c0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font:14px/1.35 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:#8fc1e3}
+canvas{display:block;width:100vw;height:100vh;cursor:grab}
+canvas.drag{cursor:grabbing}
+.panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 18px rgba(20,30,50,.18)}
+#title{left:14px;top:14px;padding:10px 14px}
+#title h1{margin:0;font-size:18px;letter-spacing:.02em}
+#title p{margin:2px 0 0;font-size:12px;opacity:.7}
+#layers{left:14px;top:84px;padding:10px 12px;min-width:120px}
+summary{cursor:pointer;font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;opacity:.7;list-style:none}summary::before{content:'▸ ';}details[open] summary::before{content:'▾ ';}details[open] summary{margin-bottom:6px}
+#layers label{display:flex;align-items:center;gap:8px;padding:2px 0;cursor:pointer;user-select:none}
+#legend{right:14px;bottom:14px;padding:10px 12px;min-width:120px}#legend[open]{width:240px}
+.lg{display:flex;align-items:center;gap:8px;font-size:12px;padding:2px 0}
+.sw{width:34px;height:8px;border-radius:4px;flex:none}
+#info{right:14px;top:14px;padding:10px 14px;width:260px;display:none}
+#info h3{margin:0 0 2px;font-size:15px}
+#info .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.55}
+#info p{margin:6px 0 0;font-size:13px}
+#tip{position:fixed;pointer-events:none;background:#1d2433;color:#fff;padding:4px 8px;border-radius:6px;font-size:12px;display:none;white-space:nowrap}
+#zoom{left:14px;bottom:14px;padding:6px;display:flex;gap:6px}
+#zoom button{width:34px;height:34px;border:0;border-radius:8px;background:#eee7d4;font:700 18px system-ui;cursor:pointer;color:var(--ink)}
+#zoom button:hover{background:#e2d8bd}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="title" class="panel"><h1>Kingdom of Aldmoor</h1><p id="sub">Planning map · 1 km grid</p></div>
+<details id="layers" class="panel"><summary>Layers</summary><div id="lay"></div></details>
+<div id="info" class="panel"></div>
+<details id="legend" class="panel"><summary>Key</summary>
+  <div class="lg"><span class="sw" style="background:#2f6fd0"></span>Motorway, junction number</div>
+  <div class="lg"><span class="sw" style="background:repeating-linear-gradient(90deg,#2f6fd0 0 6px,transparent 6px 10px)"></span>Tunnel</div>
+  <div class="lg"><span class="sw" style="background:#d9544a"></span>A road and ring road</div>
+  <div class="lg"><span class="sw" style="background:#efab35"></span>B road</div>
+  <div class="lg"><span class="sw" style="background:#fff;border:1px solid #999"></span>Lane, street, promenade</div>
+  <div class="lg"><span class="sw" style="background:#e9ddd0;border:1px solid #c9b8a6"></span>Town and city</div>
+  <div class="lg"><span class="sw" style="background:#f6e7a8"></span>Pedestrian area</div>
+  <div class="lg"><span class="sw" style="background:#b9d99a"></span>Park</div>
+  <div class="lg"><span class="sw" style="background:#cfc8d8"></span>Industrial · <span style="background:#f3c8d6;padding:0 6px;border-radius:3px">retail</span></div>
+  <div class="lg">Bridges are drawn where roads cross water or other roads.</div>
+</details>
+<div id="zoom" class="panel"><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">−</button><button id="zfit" title="Whole map">⤢</button></div>
+<div id="tip"></div>
+<script>
+(async function(){
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+let M;
+try{M=await (await fetch('aldmoor.json')).json();}catch(e){document.getElementById('sub').textContent='Could not load aldmoor.json';return;}
+document.getElementById('sub').textContent='Planning map v'+M.version+' · '+(M.bounds[2]-M.bounds[0])+' × '+(M.bounds[3]-M.bounds[1])+' km · 1 km grid';
+const [X0,Y0,X1,Y1]=M.bounds;
+
+/* ---- layers ---- */
+const LAYERS=[['grid','Grid',true],['terrain','Moors, woods, hills',true],['motorway','Motorways',true],['a','A roads',true],['b','B roads and lanes',true],['street','Town streets',true],
+  ['places','Towns and villages',true],['services','Services',true],['depots','Depots',true],['trade','Shopping and industry',true],['social','Social spaces',true],['labels','Labels',true]];
+const ON={};const lay=document.getElementById('lay');
+for(const[k,n,d]of LAYERS){ON[k]=d;const l=document.createElement('label');const c=document.createElement('input');c.type='checkbox';c.checked=d;c.onchange=()=>{ON[k]=c.checked;draw();};l.append(c,n);lay.append(l);}
+
+/* ---- view ---- */
+let W,H,dpr,s,ox,oy;
+function resize(){dpr=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;}
+function fit(){s=Math.min(W/(X1-X0),H/(Y1-Y0))*.92;ox=W/2-(X0+X1)/2*s;oy=H/2+(Y0+Y1)/2*s;}
+const sx=x=>ox+x*s,sy=y=>oy-y*s,wx=px=>(px-ox)/s,wy=py=>(oy-py)/s;
+resize();fit();addEventListener('resize',()=>{resize();draw();});
+
+/* ---- geometry helpers ---- */
+function path(pts,close){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(sx(p[0]),sy(p[1])):g.moveTo(sx(p[0]),sy(p[1])));if(close)g.closePath();}
+function segX(a,b,c,d){const r=(b[0]-a[0])*(d[1]-c[1])-(b[1]-a[1])*(d[0]-c[0]);if(Math.abs(r)<1e-9)return null;
+  const t=((c[0]-a[0])*(d[1]-c[1])-(c[1]-a[1])*(d[0]-c[0]))/r,u=((c[0]-a[0])*(b[1]-a[1])-(c[1]-a[1])*(b[0]-a[0]))/r;
+  return t>0&&t<1&&u>0&&u<1?{p:[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])],dir:Math.atan2(b[1]-a[1],b[0]-a[0])}:null;}
+const near=(p,q,r)=>Math.hypot(p[0]-q[0],p[1]-q[1])<r;
+
+/* bridges: where a road crosses a river, or a smaller road crosses a motorway away from a junction */
+const BR=[];
+{const rivers=M.water.filter(w=>w.line),mw=M.roads.filter(r=>r.class==='motorway'&&!r.tunnel);
+ for(const r of M.roads){if(r.class==='street'&&!/Bridge/.test(r.name))continue;
+   for(let i=1;i<r.line.length;i++){const a=r.line[i-1],b=r.line[i];
+     for(const w of rivers)for(let j=1;j<w.line.length;j++){const h=segX(a,b,w.line[j-1],w.line[j]);if(h&&!r.tunnel)BR.push({...h,over:w.name,road:r.name,cls:r.class});}
+     if(r.class!=='motorway')for(const m of mw)for(let j=1;j<m.line.length;j++){const h=segX(a,b,m.line[j-1],m.line[j]);if(h&&!M.junctions.some(J=>near(J.at,h.p,.45)))BR.push({...h,over:'M1',road:r.name,cls:r.class});}}}}
+
+/* ---- styles ---- */
+/* widths are real-world road widths in km, with a minimum on screen so they stay visible when zoomed out */
+const ROAD={motorway:{c:'#2f6fd0',w:.034,min:4,cas:'#fff'},a:{c:'#d9544a',w:.016,min:3,cas:'#fff'},ring:{c:'#d9544a',w:.018,min:3,cas:'#fff'},
+  b:{c:'#efab35',w:.012,min:2.2,cas:'#fff'},lane:{c:'#ffffff',w:.008,min:1.6,cas:'#8a8a8a'},street:{c:'#ffffff',w:.009,min:1,cas:'#b8ad9c'},promenade:{c:'#f6e7a8',w:.01,min:1.4,cas:'#c8a74c'}};
+const layerOf=c=>c==='motorway'?'motorway':(c==='a'||c==='ring')?'a':(c==='b'||c==='lane'||c==='promenade')?'b':'street';
+const FILL={sea:'#8fc1e3',lake:'#8fc1e3',moor:'#e1d6ad',forest:'#a7cd8f',hills:'#d5c6a0',urban:'#e9ddd0',village:'#efe5d6',pedestrian:'#f6e7a8',park:'#b9d99a',industrial:'#cfc8d8',retail:'#f3c8d6',beach:'#f3e3b0'};
+
+function drawRoadSet(cls,pass){const st=ROAD[cls];
+  for(const r of M.roads){if(r.class!==cls)continue;const w=Math.max(st.min,st.w*s);
+    g.setLineDash(r.tunnel?[w*1.2,w*.9]:[]);g.lineCap='round';g.lineJoin='round';path(r.line);
+    if(pass===0){g.strokeStyle=r.tunnel?'rgba(0,0,0,0)':st.cas;g.lineWidth=w+Math.max(1.5,w*.35);g.stroke();}
+    else{g.strokeStyle=r.tunnel?'rgba(47,111,208,.55)':st.c;g.lineWidth=r.tunnel?w*.7:w;g.stroke();}}
+  g.setLineDash([]);}
+
+function label(txt,x,y,size,opts){opts=opts||{};g.font=(opts.weight||600)+' '+size+'px "Segoe UI",system-ui,sans-serif';g.textAlign=opts.align||'center';g.textBaseline='middle';
+  g.lineWidth=3.5;g.strokeStyle='rgba(255,253,246,.9)';g.strokeText(txt,x,y);g.fillStyle=opts.col||'#1d2433';g.fillText(txt,x,y);}
+
+function icon(kind,x,y,sz){g.save();g.translate(x,y);const r=sz/2;
+  const col={services:'#2f6fd0',depot:'#e8812a',shopping:'#c2477a',social:'#3a9a5a',harbour:'#2b7fa8',industrial:'#6a6280',viewpoint:'#8a6a3a'}[kind]||'#555';
+  g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();
+  if(kind==='social'){g.arc(0,0,r,0,7);}else{g.roundRect?g.roundRect(-r,-r,sz,sz,4):g.rect(-r,-r,sz,sz);}g.fill();g.stroke();
+  g.fillStyle='#fff';g.font='800 '+Math.round(sz*.62)+'px system-ui';g.textAlign='center';g.textBaseline='middle';
+  g.fillText({services:'S',depot:'D',shopping:'£',social:'☺',harbour:'⚓',industrial:'▲',viewpoint:'◆'}[kind]||'•',0,1);g.restore();}
+
+const poiLayer=t=>t==='services'?'services':t==='depot'?'depots':(t==='shopping'||t==='industrial'||t==='harbour')?'trade':'social';
+
+function draw(){
+  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#8fc1e3';g.fillRect(0,0,W,H);
+  /* land */
+  path([[X0,Y0],[X1,Y0],[X1,Y1],[X0,Y1]],true);g.fillStyle='#eef0dc';g.fill();
+  for(const w of M.water)if(w.type==='sea'){path(w.poly,true);g.fillStyle=FILL.sea;g.fill();}
+  if(ON.terrain)for(const t of M.terrain){path(t.poly,true);g.fillStyle=FILL[t.type];g.fill();
+    if(t.type==='hills'){g.strokeStyle='rgba(140,110,60,.35)';g.lineWidth=1;for(const k of[.75,.5,.25]){const c=t.poly.reduce((a,p)=>[a[0]+p[0]/t.poly.length,a[1]+p[1]/t.poly.length],[0,0]);path(t.poly.map(p=>[c[0]+(p[0]-c[0])*k,c[1]+(p[1]-c[1])*k]),true);g.stroke();}}
+    if(t.type==='forest'){g.fillStyle='rgba(60,120,60,.35)';const bb=t.poly.reduce((a,p)=>[Math.min(a[0],p[0]),Math.min(a[1],p[1]),Math.max(a[2],p[0]),Math.max(a[3],p[1])],[1e9,1e9,-1e9,-1e9]);
+      g.save();path(t.poly,true);g.clip();for(let x=bb[0];x<bb[2];x+=.35)for(let y=bb[1];y<bb[3];y+=.35){g.beginPath();g.arc(sx(x+((y*7)%.2)),sy(y),Math.max(1.5,.07*s),0,7);g.fill();}g.restore();}}
+  for(const w of M.water){if(w.type==='lake'){path(w.poly,true);g.fillStyle=FILL.lake;g.fill();}
+    if(w.line){path(w.line);g.strokeStyle='#6aa9d8';g.lineCap='round';g.lineJoin='round';g.lineWidth=Math.max(2,w.w*s);g.stroke();}}
+  /* towns and areas */
+  for(const a of M.areas){if((a.type==='urban'||a.type==='village')&&!ON.places)continue;
+    if((a.type==='industrial'||a.type==='retail')&&!ON.trade)continue;if((a.type==='pedestrian'||a.type==='park')&&!ON.social)continue;
+    path(a.poly,true);g.fillStyle=FILL[a.type];g.fill();if(a.type==='urban'){g.strokeStyle='#c9b8a6';g.lineWidth=1;g.stroke();}}
+  /* grid */
+  if(ON.grid){g.strokeStyle='rgba(30,40,60,.13)';g.lineWidth=1;g.beginPath();
+    for(let x=X0;x<=X1;x++){g.moveTo(sx(x),sy(Y0));g.lineTo(sx(x),sy(Y1));}for(let y=Y0;y<=Y1;y++){g.moveTo(sx(X0),sy(y));g.lineTo(sx(X1),sy(y));}g.stroke();
+    if(s>22){g.fillStyle='rgba(30,40,60,.45)';g.font='600 10px system-ui';g.textAlign='center';g.textBaseline='middle';
+      for(let x=X0;x<X1;x++)g.fillText(String(x+1),sx(x+.5),Math.max(sy(Y1)+9,9));
+      for(let y=Y0;y<Y1;y++)g.fillText(String.fromCharCode(65+(Y1-1-y)),Math.max(sx(X0)+9,9),sy(y+.5));}}
+  /* roads: casings first, then fills, smallest first so big roads sit on top */
+  const order=['street','promenade','lane','b','ring','a','motorway'];
+  for(const pass of[0,1])for(const c of order)if(ON[layerOf(c)])drawRoadSet(c,pass);
+  /* tunnel portals */
+  if(ON.motorway)for(const r of M.roads)if(r.tunnel)for(const p of[r.line[0],r.line[r.line.length-1]]){g.fillStyle='#1d2433';g.beginPath();g.arc(sx(p[0]),sy(p[1]),Math.max(3,.09*s),0,7);g.fill();}
+  /* bridges */
+  for(const b of BR){if(!ON[layerOf(b.cls)])continue;const st=ROAD[b.cls],w=Math.max(st.min,st.w*s)+5,L=Math.max(10,.22*s);
+    g.save();g.translate(sx(b.p[0]),sy(b.p[1]));g.rotate(-b.dir);g.strokeStyle='#1d2433';g.lineWidth=1.6;
+    for(const k of[-1,1]){g.beginPath();g.moveTo(-L/2-3,k*(w/2+3));g.lineTo(-L/2,k*w/2);g.lineTo(L/2,k*w/2);g.lineTo(L/2+3,k*(w/2+3));g.stroke();}g.restore();}
+  /* junctions: slip roads and a roundabout either side */
+  if(ON.motorway)for(const j of M.junctions){const x=sx(j.at[0]),y=sy(j.at[1]);
+    if(s>28){const m=M.roads.filter(r=>r.class==='motorway');let dir=0;for(const r of m)for(let i=1;i<r.line.length;i++){const a=r.line[i-1],b=r.line[i];if(near(a,j.at,.01)||near(b,j.at,.01))dir=Math.atan2(b[1]-a[1],b[0]-a[0]);}
+      g.save();g.translate(x,y);g.rotate(-dir);const o=Math.max(8,.16*s),sl=Math.max(16,.45*s);
+      g.strokeStyle='#2f6fd0';g.lineWidth=Math.max(1.5,.04*s);
+      for(const k of[-1,1]){g.beginPath();g.moveTo(-sl,k*2);g.quadraticCurveTo(-sl*.4,k*o*.2,0,k*o);g.quadraticCurveTo(sl*.4,k*o*.2,sl,k*2);g.stroke();
+        g.fillStyle='#fff';g.beginPath();g.arc(0,k*o,Math.max(3.5,.06*s),0,7);g.fill();g.stroke();}
+      g.strokeStyle='#d9544a';g.beginPath();g.moveTo(0,-o);g.lineTo(0,o);g.stroke();g.restore();}
+    g.fillStyle='#2f6fd0';g.strokeStyle='#fff';g.lineWidth=2;const bw=24,bh=16;g.beginPath();g.roundRect?g.roundRect(x+10,y-24,bw,bh,4):g.rect(x+10,y-24,bw,bh);g.fill();g.stroke();
+    g.fillStyle='#fff';g.font='800 11px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('J'+j.n,x+10+bw/2,y-16);}
+  /* labels */
+  if(ON.labels){
+    if(ON.terrain)for(const t of M.terrain){const c=t.poly.reduce((a,p)=>[a[0]+p[0]/t.poly.length,a[1]+p[1]/t.poly.length],[0,0]);label(t.name,sx(c[0]),sy(c[1]),12,{weight:'italic 600',col:'#6a5a35'});}
+    for(const w of M.water){if(w.type==='sea')label(w.name,sx(24),sy(1.4),15,{weight:'italic 600',col:'#2b5f88'});
+      if(w.line){const p=w.line[Math.floor(w.line.length*.35)];if(s>18)label(w.name,sx(p[0])+28,sy(p[1]),11,{weight:'italic 600',col:'#2b5f88'});}}
+    if(ON.motorway&&s>18)for(const r of M.roads)if(r.tunnel){const p=r.line[1];label('Hollin Edge Tunnel',sx(p[0]),sy(p[1])+16,11,{col:'#2f6fd0'});}
+    if(ON.a&&s>26){const seen=new Set();for(const r of M.roads){if(!(r.class==='a'||r.class==='b')||seen.has(r.name))continue;seen.add(r.name);const p=r.line[Math.floor(r.line.length/2)],q=r.line[Math.min(r.line.length-1,Math.floor(r.line.length/2)+1)];
+      const tag=r.name.split(' ')[0];g.font='800 11px system-ui';const tw=g.measureText(tag).width+10;const x=sx((p[0]+q[0])/2),y=sy((p[1]+q[1])/2);
+      g.fillStyle=r.class==='a'?'#2e7d4f':'#ffffff';g.strokeStyle=r.class==='a'?'#fff':'#1d2433';g.lineWidth=1.5;g.fillRect(x-tw/2,y-8,tw,16);g.strokeRect(x-tw/2,y-8,tw,16);
+      g.fillStyle=r.class==='a'?'#ffd000':'#1d2433';g.textAlign='center';g.textBaseline='middle';g.fillText(tag,x,y);}}
+    if(ON.places)for(const p of M.places){const sz={city:22,town:16,village:12}[p.type];label(p.name,sx(p.at[0]),sy(p.at[1]+p.r*(p.type==='village'?1.6:.62)),sz,{weight:p.type==='village'?600:800});}}
+  /* points of interest */
+  for(const p of M.pois){if(!ON[poiLayer(p.type)])continue;const x=sx(p.at[0]),y=sy(p.at[1]),sz=Math.max(14,Math.min(22,.3*s));icon(p.type,x,y,sz);
+    if(ON.labels&&s>34)label(p.name,x+sz/2+4,y,11,{align:'left'});}
+  /* scale bar */
+  {const km=s>400?.2:s>150?.5:s>60?1:s>25?2:5,px=km*s,x=160,y=H-30;g.fillStyle='rgba(255,253,246,.9)';g.fillRect(x-8,y-18,px+50,30);g.fillStyle='#1d2433';g.fillRect(x,y,px,4);
+   g.font='600 11px system-ui';g.textAlign='left';g.textBaseline='alphabetic';g.fillText(km<1?km*1000+' m':km+' km',x+px+6,y+6);}
+}
+
+/* ---- hover and click ---- */
+const tip=document.getElementById('tip'),info=document.getElementById('info');
+function pick(mx,my){const x=wx(mx),y=wy(my),r=12/s;let best=null,bd=1e9;
+  const test=(o,d)=>{if(d<bd){bd=d;best=o;}};
+  for(const p of M.pois){if(!ON[poiLayer(p.type)])continue;test({k:p.type,o:p},Math.hypot(p.at[0]-x,p.at[1]-y)-r*.6);}
+  for(const j of M.junctions)test({k:'junction',o:j},Math.hypot(j.at[0]-x,j.at[1]-y)-r*.5);
+  for(const b of BR)test({k:'bridge',o:b},Math.hypot(b.p[0]-x,b.p[1]-y)-r*.3);
+  if(bd>r)for(const rd of M.roads){if(!ON[layerOf(rd.class)])continue;for(let i=1;i<rd.line.length;i++){const a=rd.line[i-1],b=rd.line[i],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));
+    test({k:'road',o:rd},Math.hypot(a[0]+t*dx-x,a[1]+t*dy-y));}}
+  if(bd>r)for(const p of M.places)if(Math.hypot(p.at[0]-x,p.at[1]-y)<p.r)test({k:p.type,o:p},Math.hypot(p.at[0]-x,p.at[1]-y));
+  return bd<=r*1.5||best&&['city','town','village'].includes(best.k)?best:null;}
+const nameOf=h=>h.k==='junction'?'J'+h.o.n+' '+h.o.name:h.k==='bridge'?'Bridge: '+h.o.road+' over '+h.o.over:h.o.name;
+const kindOf={services:'Motorway services',depot:'Courier depot',shopping:'Shopping',social:'Social space',harbour:'Harbour',industrial:'Industrial',viewpoint:'Viewpoint',junction:'Motorway junction',bridge:'Bridge',road:'Road',city:'City',town:'Town',village:'Village'};
+let drag=null,moved=false;
+cv.addEventListener('mousedown',e=>{drag={x:e.clientX,y:e.clientY,ox,oy};moved=false;cv.classList.add('drag');});
+addEventListener('mouseup',e=>{if(drag&&!moved){const h=pick(e.clientX,e.clientY);if(h){const o=h.o;info.style.display='block';
+  info.innerHTML='<div class="k">'+kindOf[h.k]+'</div><h3></h3><p class="n"></p><p class="g" style="opacity:.6;font-size:12px"></p>';
+  info.querySelector('h3').textContent=nameOf(h);
+  const note=o.note||(h.k==='junction'?'Slip roads on and off both carriageways, joining the '+o.to+'.':h.k==='road'&&o.bypass?'Takes through traffic round the town centre.':'');
+  info.querySelector('.n').textContent=note;const at=o.at||o.p||o.line&&o.line[0];
+  if(at)info.querySelector('.g').textContent='Grid '+String.fromCharCode(65+(Y1-1-Math.floor(at[1])))+(Math.floor(at[0])+1)+' · '+at[0].toFixed(1)+' km E, '+at[1].toFixed(1)+' km N';}else info.style.display='none';}
+  drag=null;cv.classList.remove('drag');});
+addEventListener('mousemove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;ox=drag.ox+dx;oy=drag.oy+dy;tip.style.display='none';draw();return;}
+  if(e.target!==cv){tip.style.display='none';return;}const h=pick(e.clientX,e.clientY);
+  if(h){tip.textContent=nameOf(h);tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px';}else tip.style.display='none';});
+function zoomAt(f,mx,my){const x=wx(mx),y=wy(my);s=Math.max(12,Math.min(900,s*f));ox=mx-x*s;oy=my+y*s;draw();}
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);},{passive:false});
+document.getElementById('zin').onclick=()=>zoomAt(1.5,W/2,H/2);document.getElementById('zout').onclick=()=>zoomAt(1/1.5,W/2,H/2);document.getElementById('zfit').onclick=()=>{fit();draw();};
+/* touch: one finger pans, two pinch */
+let tp=null;cv.addEventListener('touchstart',e=>{const t=e.touches;tp=t.length===2?{d:Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),s}:{x:t[0].clientX,y:t[0].clientY,ox,oy};},{passive:true});
+cv.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches;if(t.length===2&&tp.d){const d=Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);zoomAt(tp.s*d/tp.d/s,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2);}
+  else if(t.length===1&&tp.x!==undefined){ox=tp.ox+t[0].clientX-tp.x;oy=tp.oy+t[0].clientY-tp.y;draw();}},{passive:false});
+draw();
+})();
+</script>
+</body>
+</html>
