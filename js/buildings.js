@@ -76,7 +76,7 @@ function cafeTerrace(g,r){
   }
 }
 function makeShell(r){
-  const st=STYLE[r.type],g=new THREE.Group();g.position.set(r.x,0,r.z);g.rotation.y=Math.atan2(r.ox,r.oz);scene.add(g);
+  const st=STYLE[r.type],g=new THREE.Group();if(r.y===undefined)r.y=typeof groundH==='function'?groundH(r.x,r.z):0;g.position.set(r.x,r.y,r.z);g.rotation.y=Math.atan2(r.ox,r.oz);scene.add(g);
   const ext=new THREE.MeshLambertMaterial({color:st.ext});
   const Wl=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ext);m.position.set(x,y,z);g.add(m);};
   const fw=SW/2-1.2,fz=SD/2-.15;

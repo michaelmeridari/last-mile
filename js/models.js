@@ -24,6 +24,9 @@ function loadModels(){
   loadSet('city',CITY_NAMES,m=>{Object.assign(CITY,m);cityGo();});
   const tl=new THREE.TextureLoader();['variation-a','variation-b'].forEach((n,i)=>tl.load('models/city/Textures/'+n+'.png',t=>{t.flipY=false;t.magFilter=THREE.NearestFilter;_varTex[i+1]=t;cityGo();},undefined,cityGo));
   loadSet('food',FOOD_NAMES,m=>{Object.assign(FOOD,m);setFood();});
+  loadSet('suburban',SUB_NAMES,m=>{Object.assign(SUB,m);libReady('sub');});
+  loadSet('industrial',IND_NAMES,m=>{Object.assign(IND,m);libReady('ind');});
+  loadSet('nature',NAT_NAMES,m=>{Object.assign(NAT,m);libReady('nat');});
   if(BIKE.own)useOwnBike();else loadSet('bike',[BIKE.file],m=>{if(m[BIKE.file])setBikeModel(m[BIKE.file]);});
 }
 
@@ -77,8 +80,7 @@ function spinWheels(dt){
 }
 
 /* ---------- town buildings (Kenney City Kit Commercial, CC0) ----------
-   building() in world.js lays a plain box and records it; once these load, each
-   box is swapped for a real building, drawn instanced so hundreds stay cheap. */
+   building() in env.js records each one; they are drawn per terrain tile once the kits load. */
 const CITY={},LOW=[...'abcdefghijklmn'].map(c=>'building-'+c),TALL=[...'abcde'].map(c=>'building-skyscraper-'+c);
 const CITY_NAMES=[...LOW,...TALL,'detail-awning','detail-awning-wide','detail-parasol-a','detail-parasol-b'];
 const CITY_FACE=0,PARASOLS=[];   /* extra turn so a model's shopfront faces the street */
@@ -91,32 +93,70 @@ function modelParts(root){
   _bb.setFromObject(root);const sz=_bb.getSize(new THREE.Vector3()),c=_bb.getCenter(new THREE.Vector3());
   return{parts,sx:sz.x,sy:sz.y,sz:sz.z,cx:c.x,cz:c.z,miny:_bb.min.y};
 }
-/* draw many copies of models: list of {name,x,z,rot,s} */
-function instanceModels(lib,list,matFor){
-  const by={};for(const it of list){const k=it.name+'|'+(it.v||0);(by[k]=by[k]||[]).push(it);}
+/* draw many copies of models: list of {name,x,y,z,rot,s,v}; adds to parent (default the scene).
+   Instances are spread over a whole tile, so per-mesh culling is off; tiles are culled as a whole. */
+const _info=new Map();
+function infoOf(lib,name){const k=name;let i=_info.get(lib[name]);if(!i){i=modelParts(lib[name]);_info.set(lib[name],i);}return i;}
+function instanceModels(lib,list,matFor,parent){
+  parent=parent||scene;
+  const by={};for(const it of list){if(!lib[it.name])continue;const k=it.name+'|'+(it.v||0);(by[k]=by[k]||[]).push(it);}
   for(const key in by){
-    const its=by[key],info=modelParts(lib[its[0].name]);
+    const its=by[key],info=infoOf(lib,its[0].name);
     for(const p of info.parts){
-      const im=new THREE.InstancedMesh(p.geo,matFor?matFor(p.mat,its[0].v||0):p.mat,its.length);im.castShadow=GFX.q>=2;im.receiveShadow=GFX.q>=2;
+      const im=new THREE.InstancedMesh(p.geo,matFor?matFor(p.mat,its[0].v||0):p.mat,its.length);im.castShadow=GFX.q>=2;im.receiveShadow=GFX.q>=2;im.frustumCulled=false;
       its.forEach((it,i)=>{
         _m4.makeTranslation(-info.cx,-info.miny,-info.cz);
-        _m4b.compose(_v.set(it.x,it.y||0,it.z),_q.setFromAxisAngle(_Y,it.rot),_s.set(it.s,it.s,it.s));
+        _m4b.compose(_v.set(it.x,it.y||0,it.z),_q.setFromAxisAngle(_Y,it.rot),_s.set(it.s,it.sy||it.s,it.s));
         im.setMatrixAt(i,_m4b.multiply(_m4).multiply(p.local));
       });
-      im.instanceMatrix.needsUpdate=true;scene.add(im);
+      im.instanceMatrix.needsUpdate=true;parent.add(im);
     }
   }
 }
+/* ---------- buildings, streamed a terrain tile at a time ----------
+   Each building record gets its model when it is first drawn: commercial blocks, towers,
+   suburban houses or industrial sheds, scaled to fit its footprint. */
+const SUB={},IND={},NAT={};
+const SUB_NAMES=[...'abcdefghijklmnopqrstu'].map(c=>'building-type-'+c).concat(['planter','tree-large','tree-small','fence-low']);
+const HOUSES=[...'abcdefghijklmnopqrstu'].map(c=>'building-type-'+c);
+const SHEDS=[...'abcdefghijklmnopqrst'].map(c=>'building-'+c);
+const IND_NAMES=SHEDS.concat(['detail-tank','detail-tank-large','shipping-container-a','shipping-container-b','chimney-large','water-tower']);
+const NAT_NAMES=['tree_default','tree_oak','tree_detailed','tree_fat','tree_tall','tree_simple','tree_pineTallA','tree_pineTallB','tree_pineRoundA','tree_pineDefaultA','tree_default_dark','tree_oak_dark','plant_bush','plant_bushLarge','rock_largeA','rock_largeB','rock_tallA','rock_smallA','grass_large','stone_tallA'];
+const LIBREADY={city:false,sub:false,ind:false,nat:false};
+const LIBS={tall:()=>[CITY,TALL,'city'],low:()=>[CITY,LOW,'city'],house:()=>[SUB,HOUSES,'sub'],ind:()=>[IND,SHEDS,'ind']};
+/* tile index for a world position (same tiles as the terrain) */
+const tileKey=(x,z)=>Math.floor(x/500)+','+Math.floor(z/500);
+let BLDT=null;
+function bldTiles(){if(BLDT)return BLDT;BLDT=new Map();for(const b of BLDS){const k=tileKey(b.x,b.z);let l=BLDT.get(k);if(!l)BLDT.set(k,l=[]);l.push(b);}return BLDT;}
+const LIVE_BTILES=new Set();
+function fillBuildingTile(grp){
+  const list={city:[],sub:[],ind:[]};
+  for(const b of grp.userData.blds){
+    if(b.drawn&&grp.userData.done.has(b))continue;
+    const [lib,names,key]=LIBS[b.kind]?LIBS[b.kind]():LIBS.low();if(!LIBREADY[key])continue;
+    if(b.model===undefined){let h=0;for(const ch of (b.x.toFixed(1)+b.z.toFixed(1)))h=(h*31+ch.charCodeAt(0))>>>0;b.model=names[h%names.length];b.v=(h>>>8)%3;}
+    if(!lib[b.model])continue;
+    const dm=infoOf(lib,b.model);const s=Math.min(b.w/dm.sx,b.d/dm.sz)*.96;
+    list[key].push({name:b.model,x:b.x,y:b.y,z:b.z,rot:b.rot+CITY_FACE,s,v:key==='city'?b.v:0});grp.userData.done.add(b);
+  }
+  if(list.city.length)instanceModels(CITY,list.city,cityMat,grp);
+  if(list.sub.length)instanceModels(SUB,list.sub,null,grp);
+  if(list.ind.length)instanceModels(IND,list.ind,null,grp);
+}
+/* registered with the terrain's tile streaming by towns.js */
+const BUILDING_HOOK={build(ti,tj){
+  const l=bldTiles().get(ti+','+tj);if(!l)return null;
+  const g=new THREE.Group();g.userData={blds:l,done:new Set(),ti,tj};
+  g.addEventListener('removed',()=>LIVE_BTILES.delete(g));LIVE_BTILES.add(g);
+  fillBuildingTile(g);return g;}};
+/* a kit finished loading: draw its buildings into the tiles already on screen */
+function libReady(key){LIBREADY[key]=true;for(const g of LIVE_BTILES)if(g.parent)fillBuildingTile(g);
+  if(key==='sub'||key==='ind')libGlow(key==='sub'?SUB:IND,key==='sub'?SUB_NAMES:IND_NAMES);
+  if(key==='nat'&&typeof natureReady==='function')natureReady();}
 function buildCity(){
   if(!CITY['building-a'])return;
-  const list=[],dims={};for(const n of CITY_NAMES)if(CITY[n])dims[n]=modelParts(CITY[n]);
-  for(const b of BLDS){
-    const tall=b.h>34&&!b.shop,name=pick(tall?TALL:LOW),dm=dims[name];if(!dm)continue;
-    const s=Math.min(b.w/dm.sx,b.d/dm.sz)*.96;
-    list.push({name,x:b.x,z:b.z,rot:b.rot+CITY_FACE,s,v:Math.floor(rnd()*3)});
-    scene.remove(b.m);
-  }
-  instanceModels(CITY,list,cityMat);
+  LIBREADY.city=true;
+  for(const g of LIVE_BTILES)if(g.parent)fillBuildingTile(g);
   /* café parasols: a few, so plain copies */
   for(const p of PARASOLS){const m=CITY[p.name];if(!m)continue;const c=m.clone(true);_bb.setFromObject(c);const sz=_bb.getSize(new THREE.Vector3()),cc=_bb.getCenter(new THREE.Vector3());
     const w=new THREE.Group();c.position.set(-cc.x,-_bb.min.y,-cc.z);w.add(c);w.scale.setScalar(2.8/sz.y);w.position.set(p.x,0,p.z);w.rotation.y=rr(0,6);p.g.add(w);}
@@ -145,7 +185,19 @@ function cityNight(){
   for(const m of mats){m.emissive=new THREE.Color(0xffffff);m.emissiveMap=t;m.emissiveIntensity=0;m.needsUpdate=true;}
   cityGlow=[...mats];
 }
-function cityTime(night){if(cityGlow)for(const m of cityGlow)m.emissiveIntensity=night*.6;}
+const extraGlow=[];
+/* the same window glow for the suburban and industrial kits (their own colour maps) */
+function libGlow(lib,names){
+  const mats=new Set();for(const n of names)if(lib[n])lib[n].traverse(o=>{if(o.isMesh)mats.add(o.material);});
+  const m0=[...mats].find(m=>m.map&&m.map.image);if(!m0)return;
+  const img=m0.map.image,c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);
+  const d=g.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){const r=p[i],gg=p[i+1],b=p[i+2];const glass=b>150&&b>r+25&&gg>120;
+    if(glass){p[i]=255;p[i+1]=214;p[i+2]=150;}else{p[i]=p[i+1]=p[i+2]=0;}}
+  g.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.flipY=m0.map.flipY;t.magFilter=THREE.NearestFilter;
+  for(const m of mats)if(m.map){m.emissive=new THREE.Color(0xffffff);m.emissiveMap=t;m.emissiveIntensity=0;m.needsUpdate=true;extraGlow.push(m);}
+}
+function cityTime(night){if(cityGlow)for(const m of cityGlow)m.emissiveIntensity=night*.6;for(const m of extraGlow)m.emissiveIntensity=night*.5;}
 
 /* ---------- café food (Kenney Food Kit, CC0) ---------- */
 const FOOD={},FOOD_SPOTS=[];
