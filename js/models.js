@@ -11,7 +11,7 @@ function loadModels(){
   if(!THREE.GLTFLoader)return;
   const ld=new THREE.GLTFLoader();let left=MODEL_NAMES.length;
   const done=()=>{if(--left===0)dressTraffic();};
-  for(const n of MODEL_NAMES)ld.load('models/cars/'+n+'.glb',g=>{toLambert(g.scene);MODELS[n]=g.scene;done();},undefined,done);
+  for(const n of MODEL_NAMES)ld.load('models/cars/'+n+'.gltf.json',g=>{toLambert(g.scene);MODELS[n]=g.scene;done();},undefined,done);
 }
 
 /* same lighting model as the rest of the world, and cheaper on laptops */
