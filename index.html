@@ -34,7 +34,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 #radio{margin-top:8px;font:800 13px Rubik;opacity:.9}
 #radio small{display:block;font:500 12px Rubik;opacity:.75}
 #clk{display:inline-block;margin-top:6px;background:var(--panel);padding:3px 10px;border-radius:8px;font:italic 800 18px Rubik}
-#stats{left:16px;bottom:16px;background:var(--panel);padding:12px 14px;border-radius:12px;width:220px}
+#stats{left:16px;bottom:16px;background:var(--panel);padding:10px 14px;border-radius:12px;width:180px}
 #stats .r{display:flex;justify-content:space-between;font-weight:700;font-size:13px;margin-top:6px}
 #stats .m{height:7px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:3px}
 #stats .m i{display:block;height:100%}
@@ -55,9 +55,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 <div class="hud" id="speed"><div id="spd">0<small>KM/H</small></div><div id="clk">19:30</div><div id="radio">Radio off<small>Q to tune in</small></div><div id="lim"><span id="limv">Limiter off</span><div id="sign">50</div></div></div>
 <div class="hud" id="stats">
   <div id="cash">£120</div><div id="rep">Reputation 0</div>
-  <div class="r"><span>Fuel</span><span id="fuelN">100%</span></div><div class="m"><i id="fuelB" style="background:#ffb347"></i></div>
-  <div class="r"><span>Warmth</span><span id="warmN">100%</span></div><div class="m"><i id="warmB" style="background:#ff7a8a"></i></div>
-  <div class="r"><span>Cargo</span><span id="cargoN">none</span></div><div class="m"><i id="cargoB" style="background:#7cf2a0"></i></div>
   <div class="r" style="opacity:.75;font-weight:500"><span id="wx">Clear</span><span id="hz">Lean: on</span></div>
 </div>
 <canvas class="hud" id="map" width="380" height="380"></canvas>
@@ -90,7 +87,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
     <p>Courier riding across the fictional Kingdom of Aldmoor. Pick up jobs at town depots, deliver them to other towns, refuel and warm up at services.</p>
     <div class="keys">
       <b>W / ↑</b><span>Throttle</span>
-      <b>S / ↓</b><span>Brake</span>
+      <b>S / ↓</b><span>Brake · hold when stopped to walk the bike backwards</span>
       <b>A D / ← →</b><span>Steer</span>
       <b>Wheel · L</b><span>Set speed limiter in 10 km/h steps · switch it off</span>
       <b>Mouse</b><span>Look around (eases back to centre). If the mouse doesn't capture, drag to look</span>
@@ -490,7 +487,7 @@ const RN=1600,rainPos=new Float32Array(RN*6);
 const rainG=new THREE.BufferGeometry();rainG.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
 const rainMat=new THREE.LineBasicMaterial({color:0xaab8e0,transparent:true,opacity:0});
 const rainL=new THREE.LineSegments(rainG,rainMat);rainL.frustumCulled=false;scene.add(rainL);
-function resetDrop(i,cx,cz,top){let x,z;do{x=cx+rr(-40,40);z=cz+rr(-40,40);}while(Math.hypot(x-P.pos.x,z-P.pos.z)<5);const y=top?rr(0,30):30;rainPos.set([x,y,z,x+.05,y+.9,z],i*6);}
+function resetDrop(i,cx,cz,top){let x,z;do{x=cx+rr(-40,40);z=cz+rr(-40,40);}while(Math.hypot(x-P.pos.x,z-P.pos.z)<5);const y=top?rr(0,30):rr(26,34);rainPos.set([x,y,z,x+.05,y+.9,z],i*6);}
 
 /* ---------- player state ---------- */
 const st0=sampleAt(LOCS[0].s+40);
@@ -790,7 +787,11 @@ function frame(now){
   const turn=(0.95-0.43*Math.min(P.v/55,1))*grip*Math.min(1,P.v/3);
   P.yaw-=(P.steer+jitter)*turn*dt;
   P.lean+=(P.steer*Math.min(P.v/18,1)*.42-P.lean)*Math.min(1,dt*6);
-  P.pos.x+=-Math.sin(P.yaw)*P.v*dt;P.pos.z+=-Math.cos(P.yaw)*P.v*dt;
+  /* walking the bike backwards: hold S while stopped */
+  P.revHold=(brk&&!thr&&P.v<.3)?(P.revHold||0)+dt:0;
+  P.rev=lerp(P.rev||0,P.revHold>.35?1.3:0,Math.min(1,dt*4));if(P.rev<.02)P.rev=0;
+  if(P.rev>0)P.yaw-=P.steer*.55*(P.rev/1.3)*dt;
+  P.pos.x+=-Math.sin(P.yaw)*(P.v-P.rev)*dt;P.pos.z+=-Math.cos(P.yaw)*(P.v-P.rev)*dt;
   P.pos.x=clamp(P.pos.x,-1500,4300);P.pos.z=clamp(P.pos.z,-5200,2400);
   if(live){
     P.fuel=Math.max(0,P.fuel-(thr*.22+P.v*.0035)*dt);
@@ -866,7 +867,7 @@ function frame(now){
   P.crashT-=dt;P.shake=Math.max(0,P.shake-dt*1.5);
 
   /* camera rig */
-  const bump=(!onRoad&&P.v>2?Math.sin(now*.05)*.03*Math.min(1,P.v/10):0)+P.shake*Math.sin(now*.09)*.06;
+  const bump=(P.rev>.2?Math.abs(Math.sin(now*.008))*.025:0)+(!onRoad&&P.v>2?Math.sin(now*.05)*.03*Math.min(1,P.v/10):0)+P.shake*Math.sin(now*.09)*.06;
   rig.position.set(P.pos.x,1.25+bump,P.pos.z);rig.rotation.y=P.yaw;
   leanG.rotation.z=-P.lean;
   if(!W.lookLock&&now-lastLook>700){lookYaw*=Math.exp(-dt*5);lookPitch*=Math.exp(-dt*5);}
@@ -880,7 +881,8 @@ function frame(now){
   /* rain particles */
   rainMat.opacity=W.rain*.55;rainL.visible=W.rain>.02;
   if(rainL.visible){for(let i=0;i<RN;i++){const o=i*6;rainPos[o+1]-=32*dt;rainPos[o+4]-=32*dt;
-    if(rainPos[o+1]<0||Math.abs(rainPos[o]-cw.x)>42||Math.abs(rainPos[o+2]-cw.z)>42)resetDrop(i,cw.x-Math.sin(P.yaw)*20,cw.z-Math.cos(P.yaw)*20,false);}
+    if(rainPos[o+1]<0)resetDrop(i,cw.x-Math.sin(P.yaw)*15,cw.z-Math.cos(P.yaw)*15,false);
+    else if(Math.abs(rainPos[o]-cw.x)>42||Math.abs(rainPos[o+2]-cw.z)>42)resetDrop(i,cw.x-Math.sin(P.yaw)*15,cw.z-Math.cos(P.yaw)*15,true);}
     rainG.attributes.position.needsUpdate=true;}
   $('wet').style.opacity=(W.rain*.85).toFixed(2);
   $('frost').style.opacity=cold.toFixed(2);
@@ -901,17 +903,14 @@ function frame(now){
   const hh=Math.floor(W.hour),mm=Math.floor((W.hour-hh)*60);$('clk').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
   $('sign').textContent=limNow;$('limv').textContent=P.limiter?'Limiter '+P.limiter:'Limiter off';$('spd').style.color=kmh>limNow+8?'#ff8a7a':'#fff';
   $('cash').textContent='£'+Math.floor(P.cash);$('rep').textContent='Reputation '+P.rep;
-  $('fuelN').textContent=Math.round(P.fuel)+'%';$('fuelB').style.width=P.fuel+'%';
-  $('warmN').textContent=Math.round(P.warm)+'%';$('warmB').style.width=P.warm+'%';
   $('wx').textContent=W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':'Clear';
   if(P.job){const j=P.job;
-    $('cargoN').textContent=Math.round(j.cond)+'%';$('cargoB').style.width=j.cond+'%';
     $('jobT').textContent=j.tier.name.toUpperCase()+' · '+j.cargo.toUpperCase()+' TO '+j.dest.name.toUpperCase();
     const rd=roadDist(pS,j.dest.s);
     $('jobD').textContent=(rd/1000).toFixed(1)+' km · '+(j.left>=0?fmtTime(j.left):'LATE');
     $('jobD').style.color=j.left<0?'#ff6a6a':j.left<30?'#ffb347':'#fff';
     $('jobBar').style.width=clamp(100-rd/j.d*100,0,100)+'%';
-  } else {$('cargoN').textContent='none';$('cargoB').style.width='0';$('jobT').textContent='NO ACTIVE JOB';$('jobD').textContent='Ride to a depot';$('jobD').style.color='#fff';$('jobBar').style.width='0';}
+  } else {$('jobT').textContent='NO ACTIVE JOB';$('jobD').textContent='Ride to a depot';$('jobD').style.color='#fff';$('jobBar').style.width='0';}
   let pr='';
   if(nl&&live){
     if(nl.type==='town')pr=P.job&&P.job.dest===nl?'E: Deliver '+P.job.cargo:P.job?nl.name+' depot':'E: '+nl.name+' job board';
@@ -927,14 +926,26 @@ function frame(now){
     const segs=32;for(let i=0;i<segs;i++){D.fillStyle=i<P.v/58*segs?(i>26?'#ff5a5a':'#5fe3ff'):'#1c2433';D.fillRect(20+i*14.8,16,10,16);}
     const over=kmh>limNow+8;
     D.textAlign='center';D.fillStyle=over?'#ff6a5a':'#fff';D.font=F('italic 900',118);D.fillText(kmh,190,152);
-    D.fillStyle='#ffb347';D.font=F('italic 900',52);D.fillText(gear,330,100);
+    D.fillStyle=P.rev>.2?'#ff5fa8':'#ffb347';D.font=F('italic 900',52);D.fillText(P.rev>.2?'R':gear,330,100);
     D.fillStyle='#5fe3ff';D.font=F('700',22);D.fillText('km/h',330,150);
     D.fillStyle='#d8282a';D.beginPath();D.arc(446,92,44,0,7);D.fill();D.fillStyle='#fff';D.beginPath();D.arc(446,92,33,0,7);D.fill();
     D.fillStyle='#111';D.font=F('900',limNow>99?28:34);D.fillText(limNow,446,104);
     D.font=F('800',20);D.fillStyle=P.limiter?'#7cf2a0':'#4a5468';D.fillText(P.limiter?'LIM '+P.limiter:'LIM OFF',446,166);
-    D.textAlign='left';D.fillStyle='#fff';D.font=F('italic 800',28);D.fillText(String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'),22,212);
-    D.textAlign='right';D.font=F('700',22);D.fillStyle=radio.st>=0?'#5fe3ff':'#4a5468';D.fillText(radio.st>=0?STATIONS[radio.st].name:'Radio off · Q',490,212);
-    D.fillStyle='#1c2433';D.fillRect(20,230,472,10);D.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';D.fillRect(20,230,472*P.fuel/100,10);
+    D.textAlign='left';D.fillStyle='#fff';D.font=F('italic 800',28);D.fillText(String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'),22,206);
+    /* warmth: a thermometer that empties as you get cold */
+    {const x=150,y=176,wf=P.warm/100,wc=P.warm<30?'#9fd0ff':P.warm<60?'#ffd36a':'#ff7a5a';
+     D.strokeStyle='#4a5468';D.lineWidth=3;D.beginPath();D.roundRect?D.roundRect(x-6,y,12,26,6):D.rect(x-6,y,12,26);D.stroke();D.beginPath();D.arc(x,y+33,9,0,7);D.stroke();
+     D.fillStyle=wc;D.beginPath();D.arc(x,y+33,6,0,7);D.fill();const h=22*wf;D.fillRect(x-3,y+24-h+2,6,h+4);}
+    /* cargo: an open crate, empty or with a parcel in it, coloured by condition */
+    {const x=196,y=184;const c=P.job?(P.job.cond>70?'#7cf2a0':P.job.cond>40?'#ffd36a':'#ff6a5a'):'#4a5468';
+     D.strokeStyle=c;D.lineWidth=4;D.beginPath();D.moveTo(x,y);D.lineTo(x+6,y+24);D.lineTo(x+38,y+24);D.lineTo(x+44,y);D.stroke();
+     if(P.job){D.fillStyle=c;D.fillRect(x+11,y-2,22,20);D.fillStyle='#05070d';D.fillRect(x+20,y-2,4,20);
+       D.fillStyle=c;D.font=F('800',20);D.textAlign='left';D.fillText(Math.round(P.job.cond)+'%',x+52,y+22);}}
+    D.textAlign='right';D.font=F('700',22);D.fillStyle=radio.st>=0?'#5fe3ff':'#4a5468';D.fillText(radio.st>=0?STATIONS[radio.st].name:'Radio off · Q',490,206);
+    /* fuel gauge */
+    D.textAlign='left';D.font=F('800',16);D.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';D.fillText('FUEL',22,240);
+    D.fillStyle='#1c2433';D.fillRect(76,228,360,12);D.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';D.fillRect(76,228,360*P.fuel/100,12);
+    D.textAlign='right';D.fillText(Math.round(P.fuel)+'%',490,240);
     dashT.needsUpdate=true;drawMap(now/1000);}
   renderer.render(scene,camera);
 }
