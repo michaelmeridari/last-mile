@@ -1,0 +1,168 @@
+/* ---------- audio ----------
+   Clips come from sounds/manifest.json (made by tools/sounds/make_sounds.mjs with ElevenLabs).
+   Any clip that is missing falls back to a simple synth engine, so the game always has sound. */
+let audio=null;const SFX={};const lastPlay={};
+async function loadClips(ac){
+  let man;try{const r=await fetch('sounds/manifest.json');if(!r.ok)return;man=await r.json();}catch(_){return;}
+  audio.man=man;
+  await Promise.all(Object.entries(man).filter(([n])=>!n.startsWith('radio-')).map(async([name,e])=>{
+    const bufs=[];await Promise.all((e.files||[]).map(async f=>{try{const r=await fetch('sounds/'+f);if(!r.ok)return;bufs.push(await ac.decodeAudioData(await r.arrayBuffer()));}catch(_){}}));
+    if(bufs.length)SFX[name]=bufs;}));
+  if(audio)buildLoops();
+}
+function loopLayer(name){
+  const ac=audio.ac,b=SFX[name];if(!b)return null;
+  const src=ac.createBufferSource();src.buffer=b[Math.floor(Math.random()*b.length)];src.loop=true;
+  const g=ac.createGain();g.gain.value=0;src.connect(g);g.connect(audio.sfxBus);src.start();return{src,g};
+}
+function buildLoops(){
+  audio.L={};for(const n of['engine-idle','engine-low','engine-mid','engine-high','wind-loop','rain-loop','fuel-pump'])audio.L[n]=loopLayer(n);
+  audio.clipEngine=!!(audio.L['engine-low']||audio.L['engine-mid']);
+  if(audio.clipEngine)audio.g.gain.value=0;
+  sfx('engine-start',.8);
+  audio.voices=[];
+  for(const[type,n]of[['car-engine',4],['truck-engine',2]])for(let i=0;i<n;i++){
+    if(!SFX[type])continue;const ac=audio.ac;
+    const src=ac.createBufferSource();src.buffer=SFX[type][i%SFX[type].length];src.loop=true;src.loopStart=0;
+    const g=ac.createGain();g.gain.value=0;const pan=makePanner();
+    src.connect(g);g.connect(pan);pan.connect(audio.sfxBus);src.start(0,Math.random()*src.buffer.duration);
+    audio.voices.push({type,src,g,pan,veh:null,lastD:0});
+  }
+}
+function makePanner(){const p=audio.ac.createPanner();p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=6;p.rolloffFactor=1.3;p.maxDistance=400;return p;}
+function setPos(node,x,y,z){if(node.positionX){node.positionX.value=x;node.positionY.value=y;node.positionZ.value=z;}else node.setPosition(x,y,z);}
+function sfxAt(name,vol,x,y,z,cool){
+  if(!audio||W.mute||!SFX[name])return;const now=audio.ac.currentTime;
+  if(cool&&lastPlay[name]&&now-lastPlay[name]<cool)return;lastPlay[name]=now;
+  const b=SFX[name],src=audio.ac.createBufferSource();src.buffer=b[Math.floor(Math.random()*b.length)];
+  const g=audio.ac.createGain();g.gain.value=vol;const pan=makePanner();setPos(pan,x,y,z);
+  src.connect(g);g.connect(pan);pan.connect(audio.sfxBus);src.start();
+}
+const _f=new THREE.Vector3(),_u=new THREE.Vector3();
+function updateTrafficAudio(cam){
+  if(!audio||!audio.voices)return;const L2=audio.ac.listener,t=audio.ac.currentTime;
+  cam.getWorldDirection(_f);_u.set(0,1,0).applyQuaternion(cam.getWorldQuaternion(new THREE.Quaternion()));
+  const cp=cam.getWorldPosition(new THREE.Vector3());
+  if(L2.positionX){L2.positionX.value=cp.x;L2.positionY.value=cp.y;L2.positionZ.value=cp.z;L2.forwardX.value=_f.x;L2.forwardY.value=_f.y;L2.forwardZ.value=_f.z;L2.upX.value=_u.x;L2.upY.value=_u.y;L2.upZ.value=_u.z;}
+  else{L2.setPosition(cp.x,cp.y,cp.z);L2.setOrientation(_f.x,_f.y,_f.z,_u.x,_u.y,_u.z);}
+  for(const type of['car-engine','truck-engine']){
+    const vs=audio.voices.filter(v=>v.type===type);if(!vs.length)continue;
+    const near=traffic.filter(v=>v.truck===(type==='truck-engine')).map(v=>({v,d:Math.hypot(v.mesh.position.x-cp.x,v.mesh.position.z-cp.z)})).filter(o=>o.d<160).sort((a,b)=>a.d-b.d).slice(0,vs.length).map(o=>o.v);
+    for(const vc of vs){if(vc.veh&&!near.includes(vc.veh))vc.veh=null;}
+    for(const veh of near){if(vs.some(vc=>vc.veh===veh))continue;const free=vs.find(vc=>!vc.veh);if(free){free.veh=veh;free.lastD=-1;}}
+    for(const vc of vs){
+      if(!vc.veh){vc.g.gain.setTargetAtTime(0,t,.3);continue;}
+      const m=vc.veh.mesh.position;setPos(vc.pan,m.x,1,m.z);
+      const d=Math.hypot(m.x-cp.x,m.z-cp.z);const closing=vc.lastD<0?0:(vc.lastD-d)/Math.max(.016,1/60);vc.lastD=d;
+      const dop=clamp(343/(343-clamp(closing,-60,60)),.8,1.25);
+      vc.src.playbackRate.setTargetAtTime((.75+vc.veh.speed/45)*dop,t,.1);
+      vc.g.gain.setTargetAtTime(type==='truck-engine'?1.1:.8,t,.3);
+    }
+  }
+}
+
+/* radio */
+const STATIONS=[
+  {key:'aldmoor',f:88.4,name:'Aldmoor FM',tag:'Night drive synthwave'},
+  {key:'kestrel',f:92.1,name:'KBR FM',tag:'Kestrel Bay Radio · chill'},
+  {key:'moorland',f:96.7,name:'Moorland Rock',tag:'Road rock'},
+  {key:'fenmoor',f:101.3,name:'Fenmoor Country',tag:'Country and Americana'},
+  {key:'larch',f:105.6,name:'Larch Classics',tag:'Classical'}];
+const FMIN=87.5,FMAX=108,OFF_BELOW=87.8;
+const radio={st:-1,freq:FMIN,el:null,queue:[],dialOpen:false,dirty:true,sig:0,stat:0};
+function radioFiles(k){const m=audio&&audio.man;if(!m)return null;const tracks=[];for(let i=1;i<=9;i++){const e=m['radio-'+k+'-'+i];if(e)tracks.push(...e.files);}const djs=[];for(let i=1;i<=12;i++){const e=m['radio-'+k+'-dj-'+i];if(e)djs.push(...e.files);}const id=m['radio-'+k+'-ident'];return{tracks,djs,ident:id?id.files:[]};}
+function radioSetup(){
+  if(radio.el||!audio)return;const ac=audio.ac,el=new Audio();el.preload='auto';radio.el=el;
+  const src=ac.createMediaElementSource(el);const f=ac.createBiquadFilter();f.type='peaking';f.frequency.value=2500;f.gain.value=3;
+  const sig=ac.createGain();sig.gain.value=0;const g=ac.createGain();g.gain.value=.55;
+  src.connect(f);f.connect(sig);sig.connect(g);g.connect(audio.master);radio.g=g;radio.sigG=sig;
+  /* static between stations: filtered noise */
+  const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const ns=ac.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2200;bp.Q.value=.6;
+  const sg=ac.createGain();sg.gain.value=0;ns.connect(bp);bp.connect(sg);sg.connect(g);ns.start();radio.statG=sg;
+  el.addEventListener('ended',radioNext);
+}
+/* Each station keeps running while you're tuned elsewhere: we remember what it was playing and
+   when you left, and on return skip ahead by the time that has passed. */
+const DUR={};const ST_STATE={};
+function guessDur(f){return DUR[f]||(f.includes('-dj-')?16:f.includes('-ident')?6:130);}
+function buildQueue(fl){const q=[],sh=fl.tracks.slice().sort(()=>Math.random()-.5),dj=fl.djs.slice().sort(()=>Math.random()-.5);
+  for(const tr of sh){q.push(tr);const r=Math.random();
+    if(dj.length&&r<.45)q.push(dj.pop());else if(dj.length&&r<.7&&fl.ident.length)q.push(fl.ident[0],dj.pop());else if(fl.ident.length)q.push(fl.ident[0]);}
+  return q;}
+function playFile(f,at){radio.cur=f;radio.el.src='sounds/'+f;
+  radio.el.addEventListener('loadedmetadata',()=>{DUR[f]=radio.el.duration;if(at>0)try{radio.el.currentTime=Math.min(at,radio.el.duration-.5);}catch(_){}},{once:true});
+  if(at>0)radio.el.addEventListener('canplay',()=>{if(radio.cur===f&&Math.abs(radio.el.currentTime-at)>2)try{radio.el.currentTime=Math.min(at,radio.el.duration-.5);}catch(_){}},{once:true});
+  radio.el.play().catch(()=>{});}
+function radioNext(){
+  if(radio.st<0)return;const fl=radioFiles(STATIONS[radio.st].key);if(!fl||!fl.tracks.length)return;
+  if(!radio.queue.length)radio.queue=buildQueue(fl);
+  if(radio.tuneIn){radio.tuneIn=false;const f=radio.queue.shift();playFile(f,Math.random()*guessDur(f)*.7);return;}
+  playFile(radio.queue.shift(),0);
+}
+function leaveStation(i){if(i<0||!radio.cur)return;ST_STATE[STATIONS[i].key]={queue:radio.queue.slice(),file:radio.cur,pos:radio.el.currentTime||0,at:performance.now()/1000};}
+function resumeStation(i){
+  const k=STATIONS[i].key,stt=ST_STATE[k],fl=radioFiles(k);if(!fl||!fl.tracks.length)return false;
+  if(!stt){radio.queue=[];radio.tuneIn=true;radioNext();return true;}
+  let t=stt.pos+(performance.now()/1000-stt.at),f=stt.file,q=stt.queue.slice();
+  while(t>guessDur(f)){t-=guessDur(f);if(!q.length)q=buildQueue(fl);f=q.shift();}
+  radio.queue=q;playFile(f,t);return true;
+}
+function nearestStation(f){let b=-1,bd=1e9;STATIONS.forEach((s,i)=>{const d=Math.abs(s.f-f);if(d<bd){bd=d;b=i;}});return{i:b,d:bd};}
+function tune(df){radio.freq=Math.round(clamp(radio.freq+df,FMIN,FMAX)*10)/10;radio.dirty=true;}
+/* called every frame: which station the dial is on, and how clean the signal is */
+function updateRadio(dt){
+  if(!audio)return;radioSetup();if(!radio.el)return;
+  const off=radio.freq<OFF_BELOW,n=nearestStation(radio.freq);
+  const st=!off&&n.d<.6?n.i:-1;
+  if(st!==radio.st){leaveStation(radio.st);radio.st=st;radio.queue=[];radio.cur=null;radio.dirty=true;
+    if(st>=0)resumeStation(st);else radio.el.pause();}
+  const t=audio.ac.currentTime;
+  const clean=st>=0?1-clamp((n.d-.12)/.45,0,1):0;
+  radio.sigG.gain.setTargetAtTime(st>=0?.25+.75*clean:0,t,.08);
+  radio.statG.gain.setTargetAtTime(off?0:(st>=0?(1-clean)*.35:.28),t,.08);
+}
+function radioLabel(){
+  if(radio.freq<OFF_BELOW)return'Radio off';
+  return radio.st>=0?STATIONS[radio.st].name:radio.freq.toFixed(1)+' FM';
+}
+/* on foot there's no dial: Q hops to the next station */
+function radioHop(){const n=nearestStation(radio.freq);const i=radio.freq<OFF_BELOW?0:(radio.st>=0?radio.st+1:n.i);
+  if(i>=STATIONS.length){radio.freq=FMIN;toast('Radio off');}else{radio.freq=STATIONS[i].f;toast(STATIONS[i].name,STATIONS[i].f.toFixed(1)+' FM · '+STATIONS[i].tag);}radio.dirty=true;}
+function sfx(name,vol=1,cool=0){
+  if(!audio||W.mute||!SFX[name])return;const now=audio.ac.currentTime;
+  if(cool&&lastPlay[name]&&now-lastPlay[name]<cool)return;lastPlay[name]=now;
+  const b=SFX[name],src=audio.ac.createBufferSource();src.buffer=b[Math.floor(Math.random()*b.length)];
+  const g=audio.ac.createGain();g.gain.value=vol;src.connect(g);g.connect(audio.sfxBus);src.start();
+}
+function initAudio(){
+  try{const ac=new (window.AudioContext||window.webkitAudioContext)();
+    const master=ac.createGain();master.connect(ac.destination);const sfxBus=ac.createGain();sfxBus.connect(master);
+    const o1=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();
+    o1.type='sawtooth';o2.type='square';o2.detune.value=-1200;f.type='lowpass';f.frequency.value=600;g.gain.value=0;
+    o1.connect(f);o2.connect(f);f.connect(g);g.connect(sfxBus);o1.start();o2.start();
+    audio={ac,master,sfxBus,o1,o2,f,g,L:{},clipEngine:false};ac.resume?.();loadClips(ac);
+  }catch(_){audio=null;}
+}
+function updateAudio(dt,thr,gear,frac,live,refuel){
+  if(!audio)return;const t=audio.ac.currentTime,on=!W.mute&&live;
+  audio.master.gain.setTargetAtTime(W.mute?0:VOL.master,t,.08);audio.sfxBus.gain.setTargetAtTime(live?VOL.sfx:0,t,.08);
+  const set=(n,v,rate)=>{const l=audio.L[n];if(!l)return;l.g.gain.setTargetAtTime(v,t,.12);if(rate)l.src.playbackRate.setTargetAtTime(rate,t,.08);};
+  const eng=P.foot?0:1;
+  if(audio.clipEngine){
+    const e=clamp(P.v/58,0,1)*.75+thr*.25;const rate=.85+frac*.4;
+    const w=c=>Math.max(0,1-Math.abs(e-c)/.34);
+    set('engine-idle',eng*.55*(P.v<2?1:w(0)),1);set('engine-low',eng*.6*w(.33),rate);set('engine-mid',eng*.6*w(.66),rate);set('engine-high',eng*.6*w(1),rate);
+  } else {
+    const fq=48+frac*90+gear*8;
+    audio.o1.frequency.setTargetAtTime(fq,t,.05);audio.o2.frequency.setTargetAtTime(fq,t,.05);
+    audio.f.frequency.setTargetAtTime(400+thr*900+P.v*8,t,.08);audio.g.gain.setTargetAtTime(eng*(.035+thr*.05),t,.1);
+  }
+  set('wind-loop',.7*Math.pow(clamp(P.v/58,0,1),1.6));
+  set('rain-loop',.5*W.rain);
+  set('fuel-pump',refuel?.5:0);
+  updateRadio(dt);
+  if(radio.g)radio.g.gain.setTargetAtTime(VOL.radio*1.5*(P.foot?.8:1-.2*clamp(P.v/58,0,1)),t,.2);
+  if(radio.el&&radio.st>=0){if(paused&&!radio.el.paused)radio.el.pause();else if(!paused&&radio.el.paused&&radio.el.src)radio.el.play().catch(()=>{});}
+  if(radio.statG&&paused)radio.statG.gain.setTargetAtTime(0,t,.05);
+}
