@@ -55,7 +55,16 @@ async function voiceId(names, salt) {
   return voices[salt % voices.length].voice_id;
 }
 async function speak(text, names, salt) {
-  const id = await voiceId(names, salt);
+  // Try each named voice in turn: a premade voice may not exist on every account.
+  const tries = [...(names || []).map((n) => [n]), [null]];
+  let lastErr;
+  for (const [n] of tries) {
+    const id = n ? await voiceId([n], salt) : await voiceId([], salt);
+    try { return await speakWith(id, text); } catch (e) { lastErr = e; if (!/voice_not_found/.test(e.message)) throw e; }
+  }
+  throw lastErr;
+}
+async function speakWith(id, text) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${id}?output_format=mp3_44100_128`, {
       method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },

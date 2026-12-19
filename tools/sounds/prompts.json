@@ -348,10 +348,10 @@
   "radio-moorland-dj-1": {
     "tts": true,
     "voice": [
-      
-      "Liam",
+      "Charlie",
       "Roger",
-      "Will"
+      "Will",
+      "Brian"
     ],
     "text": "Yes! Moorland Rock! I'm Big Rab and if you're not doing at least ninety on the motorway right now, legally, within the posted limits, then what are you even doing? Turn it up!",
     "takes": 1
@@ -359,10 +359,10 @@
   "radio-moorland-dj-2": {
     "tts": true,
     "voice": [
-      
-      "Liam",
+      "Charlie",
       "Roger",
-      "Will"
+      "Will",
+      "Brian"
     ],
     "text": "That was loud. This next one? Also loud. Everything here is loud. I asked the boss for a volume knob and he said, Rab, we don't do knobs here. Respect. Moorland Rock, let's go!",
     "takes": 1
@@ -370,10 +370,10 @@
   "radio-moorland-dj-3": {
     "tts": true,
     "voice": [
-      
-      "Liam",
+      "Charlie",
       "Roger",
-      "Will"
+      "Will",
+      "Brian"
     ],
     "text": "Shout out to every courier out there battling the wind on the moors today. You are heroes. Slightly damp heroes. Heroes in waterproof trousers. Here's one to keep you warm!",
     "takes": 1
@@ -381,10 +381,10 @@
   "radio-moorland-dj-4": {
     "tts": true,
     "voice": [
-      
-      "Liam",
+      "Charlie",
       "Roger",
-      "Will"
+      "Will",
+      "Brian"
     ],
     "text": "Big Rab here, and I've just been handed a speeding fine. From the speed camera outside Fenmoor. On my bicycle. I didn't even know that was possible. Anyway, rock music!",
     "takes": 1
@@ -392,10 +392,10 @@
   "radio-moorland-dj-5": {
     "tts": true,
     "voice": [
-      
-      "Liam",
+      "Charlie",
       "Roger",
-      "Will"
+      "Will",
+      "Brian"
     ],
     "text": "Moorland Rock! If your engine sounds better than this song, ring in and tell us, and we'll play your engine instead. I'm serious. We did it last week. It was a moped. It was amazing.",
     "takes": 1
@@ -403,10 +403,10 @@
   "radio-moorland-dj-6": {
     "tts": true,
     "voice": [
-      
-      "Liam",
+      "Charlie",
       "Roger",
-      "Will"
+      "Will",
+      "Brian"
     ],
     "text": "It's Big Rab, the fuel light's on, the rain's sideways and the sat nav's given up. Perfect conditions. Right, this one's a belter. Hold on to your handlebars!",
     "takes": 1
