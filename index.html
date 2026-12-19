@@ -605,7 +605,7 @@ const STATIONS=[
   {key:'kestrel',name:'Kestrel Bay Radio',tag:'Chill and lo-fi'},
   {key:'moorland',name:'Moorland Rock',tag:'Road rock'}];
 const radio={st:-1,el:null,node:null,queue:[]};
-function radioFiles(k){const m=audio&&audio.man;if(!m)return null;const tracks=[];for(let i=1;i<=9;i++){const e=m['radio-'+k+'-'+i];if(e)tracks.push(...e.files);}const id=m['radio-'+k+'-ident'];return{tracks,ident:id?id.files:[]};}
+function radioFiles(k){const m=audio&&audio.man;if(!m)return null;const tracks=[];for(let i=1;i<=9;i++){const e=m['radio-'+k+'-'+i];if(e)tracks.push(...e.files);}const djs=[];for(let i=1;i<=12;i++){const e=m['radio-'+k+'-dj-'+i];if(e)djs.push(...e.files);}const id=m['radio-'+k+'-ident'];return{tracks,djs,ident:id?id.files:[]};}
 function radioSetup(){
   if(radio.el||!audio)return;const el=new Audio();el.preload='auto';radio.el=el;
   const src=audio.ac.createMediaElementSource(el);const f=audio.ac.createBiquadFilter();f.type='peaking';f.frequency.value=2500;f.gain.value=3;
@@ -614,7 +614,11 @@ function radioSetup(){
 }
 function radioNext(){
   if(radio.st<0)return;const fl=radioFiles(STATIONS[radio.st].key);if(!fl||!fl.tracks.length)return;
-  if(!radio.queue.length){const sh=fl.tracks.slice().sort(()=>Math.random()-.5);for(const tr of sh){radio.queue.push(tr);if(fl.ident.length)radio.queue.push(fl.ident[0]);}}
+  if(!radio.queue.length){const sh=fl.tracks.slice().sort(()=>Math.random()-.5);const dj=fl.djs.slice().sort(()=>Math.random()-.5);
+    for(const tr of sh){radio.queue.push(tr);const r=Math.random();
+      if(dj.length&&r<.45)radio.queue.push(dj.pop());
+      else if(dj.length&&r<.7&&fl.ident.length)radio.queue.push(fl.ident[0],dj.pop());
+      else if(fl.ident.length)radio.queue.push(fl.ident[0]);}}
   radio.el.src='sounds/'+radio.queue.shift();
   if(radio.tuneIn){radio.tuneIn=false;radio.el.addEventListener('loadedmetadata',()=>{try{radio.el.currentTime=Math.random()*radio.el.duration*.7;}catch(_){}} ,{once:true});}
   radio.el.play().catch(()=>{});

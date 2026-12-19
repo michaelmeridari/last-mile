@@ -212,5 +212,203 @@
   "truck-horn": {
     "prompt": "A heavy lorry's deep, loud air horn: one long angry blast, outdoors on a road, no music.",
     "seconds": 2
+  },
+  "radio-aldmoor-dj-1": {
+    "tts": true,
+    "voice": [
+      "Lily",
+      "Charlotte",
+      "Alice",
+      "Sarah"
+    ],
+    "text": "Hey, night owls. You're riding with Nova on Aldmoor FM. It's late, the motorway's empty, and somewhere out there a courier is wondering whether that parcel really needed to arrive tonight. It did. It always does. Here's another one for the road.",
+    "takes": 1
+  },
+  "radio-aldmoor-dj-2": {
+    "tts": true,
+    "voice": [
+      "Lily",
+      "Charlotte",
+      "Alice",
+      "Sarah"
+    ],
+    "text": "Aldmoor FM, still with you. Someone just texted in to say the street lights on the Brannock road look like a string of pearls tonight. Lovely. Someone else says they've lost a glove. Not as lovely. Check your pockets, people. Right, more synths.",
+    "takes": 1
+  },
+  "radio-aldmoor-dj-3": {
+    "tts": true,
+    "voice": [
+      "Lily",
+      "Charlotte",
+      "Alice",
+      "Sarah"
+    ],
+    "text": "Good evening, or good morning, honestly I've stopped checking. This is Nova. If you're running low on fuel, Moorgate Services is open all night, and the coffee there is, and I quote, technically coffee. Keep it steady. Here's the next one.",
+    "takes": 1
+  },
+  "radio-aldmoor-dj-4": {
+    "tts": true,
+    "voice": [
+      "Lily",
+      "Charlotte",
+      "Alice",
+      "Sarah"
+    ],
+    "text": "You know what I love about the night shift? Nobody asks me to do anything. Except the station manager. And the listeners. And the man who keeps sending me photos of his motorbike. It's a very nice motorbike, Derek. This one's for you.",
+    "takes": 1
+  },
+  "radio-aldmoor-dj-5": {
+    "tts": true,
+    "voice": [
+      "Lily",
+      "Charlotte",
+      "Alice",
+      "Sarah"
+    ],
+    "text": "It's raining somewhere in Aldmoor, I can feel it in my headphones. If you're out in it, visor down, slow it down, and remember, nothing in that top box is worth more than you are. Unless it's a wedding cake. Then, yes, be extra careful.",
+    "takes": 1
+  },
+  "radio-aldmoor-dj-6": {
+    "tts": true,
+    "voice": [
+      "Lily",
+      "Charlotte",
+      "Alice",
+      "Sarah"
+    ],
+    "text": "Aldmoor FM. Music for long roads and short tempers. I'm Nova, I'll be here until the sun comes up, or until I fall asleep on the faders, whichever comes first. Let's keep rolling.",
+    "takes": 1
+  },
+  "radio-kestrel-dj-1": {
+    "tts": true,
+    "voice": [
+      "George",
+      "Daniel",
+      "Brian",
+      "Charlie"
+    ],
+    "text": "Afternoon, afternoon, you're listening to Kestrel Bay Radio, I'm Barnaby, and the tide is doing, well, whatever the tide does. In, probably. Or out. One of the two. Anyway, here's something nice and mellow.",
+    "takes": 1
+  },
+  "radio-kestrel-dj-2": {
+    "tts": true,
+    "voice": [
+      "George",
+      "Daniel",
+      "Brian",
+      "Charlie"
+    ],
+    "text": "Barnaby here on Kestrel Bay Radio. Quick traffic update: there is traffic. Some of it is moving. Some of it is a lorry. If you're stuck behind the lorry, I'm sorry, there's nothing I can do. Have a song instead.",
+    "takes": 1
+  },
+  "radio-kestrel-dj-3": {
+    "tts": true,
+    "voice": [
+      "George",
+      "Daniel",
+      "Brian",
+      "Charlie"
+    ],
+    "text": "Lovely stuff. Now, a listener called in earlier to say the seagulls on the harbour have stolen three pasties already this morning. That's not news, that's just Kestrel Bay. Hold on to your lunch, folks. Here's the next one.",
+    "takes": 1
+  },
+  "radio-kestrel-dj-4": {
+    "tts": true,
+    "voice": [
+      "George",
+      "Daniel",
+      "Brian",
+      "Charlie"
+    ],
+    "text": "Kestrel Bay Radio. I've just been told I'm meant to read the weather. It's, hang on, it's on a sticky note. Right. It says, weather. That's it. That's all it says. Brilliant. Thanks, Sandra. Here's a tune.",
+    "takes": 1
+  },
+  "radio-kestrel-dj-5": {
+    "tts": true,
+    "voice": [
+      "George",
+      "Daniel",
+      "Brian",
+      "Charlie"
+    ],
+    "text": "If you've got a parcel for Fenmoor today, good luck, the road out there has more bends than my last relationship. Take it easy on the corners. I'm Barnaby, this is Kestrel Bay Radio, and this is very chill.",
+    "takes": 1
+  },
+  "radio-kestrel-dj-6": {
+    "tts": true,
+    "voice": [
+      "George",
+      "Daniel",
+      "Brian",
+      "Charlie"
+    ],
+    "text": "We've had a request. Someone wants something relaxing for their delivery run. I said, mate, everything we play is relaxing, that's sort of our whole thing. So, er, here's another relaxing one. You're welcome.",
+    "takes": 1
+  },
+  "radio-moorland-dj-1": {
+    "tts": true,
+    "voice": [
+      "Callum",
+      "Liam",
+      "Roger",
+      "Will"
+    ],
+    "text": "Yes! Moorland Rock! I'm Big Rab and if you're not doing at least ninety on the motorway right now, legally, within the posted limits, then what are you even doing? Turn it up!",
+    "takes": 1
+  },
+  "radio-moorland-dj-2": {
+    "tts": true,
+    "voice": [
+      "Callum",
+      "Liam",
+      "Roger",
+      "Will"
+    ],
+    "text": "That was loud. This next one? Also loud. Everything here is loud. I asked the boss for a volume knob and he said, Rab, we don't do knobs here. Respect. Moorland Rock, let's go!",
+    "takes": 1
+  },
+  "radio-moorland-dj-3": {
+    "tts": true,
+    "voice": [
+      "Callum",
+      "Liam",
+      "Roger",
+      "Will"
+    ],
+    "text": "Shout out to every courier out there battling the wind on the moors today. You are heroes. Slightly damp heroes. Heroes in waterproof trousers. Here's one to keep you warm!",
+    "takes": 1
+  },
+  "radio-moorland-dj-4": {
+    "tts": true,
+    "voice": [
+      "Callum",
+      "Liam",
+      "Roger",
+      "Will"
+    ],
+    "text": "Big Rab here, and I've just been handed a speeding fine. From the speed camera outside Fenmoor. On my bicycle. I didn't even know that was possible. Anyway, rock music!",
+    "takes": 1
+  },
+  "radio-moorland-dj-5": {
+    "tts": true,
+    "voice": [
+      "Callum",
+      "Liam",
+      "Roger",
+      "Will"
+    ],
+    "text": "Moorland Rock! If your engine sounds better than this song, ring in and tell us, and we'll play your engine instead. I'm serious. We did it last week. It was a moped. It was amazing.",
+    "takes": 1
+  },
+  "radio-moorland-dj-6": {
+    "tts": true,
+    "voice": [
+      "Callum",
+      "Liam",
+      "Roger",
+      "Will"
+    ],
+    "text": "It's Big Rab, the fuel light's on, the rain's sideways and the sat nav's given up. Perfect conditions. Right, this one's a belter. Hold on to your handlebars!",
+    "takes": 1
   }
 }

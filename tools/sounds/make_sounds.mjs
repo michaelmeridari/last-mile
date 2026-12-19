@@ -38,6 +38,34 @@ async function makeMusic(text, seconds, vocals) {
   throw new Error('gave up after 3 tries');
 }
 
+// DJ links and other speech: ElevenLabs text-to-speech. prompts.json entries with "tts": true,
+// "text" and "voice": a list of voice names to try in order (falls back to any available voice).
+let voices = null;
+async function voiceId(names, salt) {
+  if (!voices) {
+    const r = await fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': key } });
+    if (!r.ok) throw new Error(`voices ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    voices = (await r.json()).voices || [];
+  }
+  for (const n of names || []) { const v = voices.find((x) => x.name.toLowerCase().startsWith(n.toLowerCase())); if (v) return v.voice_id; }
+  if (!voices.length) throw new Error('no voices available');
+  return voices[salt % voices.length].voice_id;
+}
+async function speak(text, names, salt) {
+  const id = await voiceId(names, salt);
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${id}?output_format=mp3_44100_128`, {
+      method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2', voice_settings: { stability: 0.35, similarity_boost: 0.75, style: 0.6 } }),
+    });
+    if (r.ok) return Buffer.from(await r.arrayBuffer());
+    const msg = await r.text();
+    if (r.status === 429 || r.status >= 500) { await new Promise((s) => setTimeout(s, 5000 * attempt)); continue; }
+    throw new Error(`${r.status}: ${msg.slice(0, 300)}`);
+  }
+  throw new Error('gave up after 3 tries');
+}
+
 async function make(text, seconds, loop) {
   const body = { text, prompt_influence: 0.5 };
   if (seconds) body.duration_seconds = Math.min(22, Math.max(0.5, seconds));
@@ -66,7 +94,7 @@ for (const [name, p] of Object.entries(prompts)) {
     if (fs.existsSync(out)) continue;
     console.log(`${dry ? 'would make' : 'making'} ${f}`);
     if (dry) continue;
-    try { fs.writeFileSync(out, p.music ? await makeMusic(p.prompt, p.seconds, p.vocals) : await make(p.prompt, p.seconds, p.loop)); made++; }
+    try { fs.writeFileSync(out, p.tts ? await speak(p.text, p.voice, name.length) : p.music ? await makeMusic(p.prompt, p.seconds, p.vocals) : await make(p.prompt, p.seconds, p.loop)); made++; }
     catch (e) { console.error(`  ${f} failed: ${e.message}`); failed++; }
   }
 }
