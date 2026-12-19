@@ -409,6 +409,7 @@ function billboard(x,z,rot){
   const b=new THREE.Mesh(new THREE.BoxGeometry(16,6,.6),mat);b.position.y=11;gr.add(b);
   for(const s of[-5,5]){const p=new THREE.Mesh(new THREE.BoxGeometry(.4,9,.4),poleMat);p.position.set(s,4.5,0);gr.add(p);}
   gr.position.set(x,0,z);gr.rotation.y=rot;scene.add(gr);
+  for(const s_ of[-5,5])addCirc(x+s_*Math.cos(rot),z-s_*Math.sin(rot),.3);
 }
 
 const winMats=[];
@@ -446,6 +447,9 @@ for(const l of LOCS){
     for(const a of[-8,8])for(const b of[-5,5]){const p=new THREE.Mesh(new THREE.BoxGeometry(.5,6,.5),poleMat);p.position.set(a,3,b);can.add(p);}
     for(const a of[-4,4]){const pm=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.8,.8),new THREE.MeshLambertMaterial({color:0xd84a4a}));pm.position.set(a,.9,0);can.add(pm);}
     can.position.set(l.x,0,l.z);can.rotation.y=yaw;scene.add(can);
+    {const co=Math.cos(yaw),si=Math.sin(yaw),W_=(a,b)=>[l.x+a*co+b*si,l.z-a*si+b*co];
+     for(const a of[-8,8])for(const b of[-5,5]){const[x,z]=W_(a,b);addRect(x,z,.3,.3,yaw);}
+     for(const a of[-4,4]){const[x,z]=W_(a,0);addRect(x,z,.65,.45,yaw);}}
     addShell(l.x-l.rx*31,l.z-l.rz*31,l.rx,l.rz,'cafe',l,l.name.replace(' Services','')+' Café');
   }
 }
@@ -498,7 +502,7 @@ const lampHeadMat=new THREE.MeshBasicMaterial({color:0xffe2a8});
   }
   const pm=new THREE.InstancedMesh(pole,poleMat,spots.length),hm=new THREE.InstancedMesh(head,lampHeadMat,spots.length);
   const o=new THREE.Object3D();
-  spots.forEach(([s,side],k)=>{const q=sampleAt(s),off=side*10.5;o.position.set(q.x-q.tz*off,0,q.z+q.tx*off);o.rotation.set(0,Math.atan2(-q.tx,-q.tz)+(side<0?Math.PI/2:-Math.PI/2),0);o.updateMatrix();pm.setMatrixAt(k,o.matrix);
+  spots.forEach(([s,side],k)=>{const q=sampleAt(s),off=side*10.5;o.position.set(q.x-q.tz*off,0,q.z+q.tx*off);addCirc(q.x-q.tz*off,q.z+q.tx*off,.3);o.rotation.set(0,Math.atan2(-q.tx,-q.tz)+(side<0?Math.PI/2:-Math.PI/2),0);o.updateMatrix();pm.setMatrixAt(k,o.matrix);
     o.position.set(q.x-q.tz*(off-side*1.1),0,q.z+q.tx*(off-side*1.1));o.updateMatrix();hm.setMatrixAt(k,o.matrix);});
   scene.add(pm,hm);
 }
@@ -519,7 +523,7 @@ function limitSprite(n){
     const q=sampleAt(s);
     for(const[side,val]of[[-1,cur],[1,prev]]){const off=side*11.5;const g=new THREE.Group();const fx=q.tx*side,fz=q.tz*side;
       const pole=new THREE.Mesh(new THREE.BoxGeometry(.12,2.4,.12),poleMat);pole.position.y=1.2;g.add(pole);
-      const sg=limitSprite(val);sg.position.y=3.3;sg.rotation.y=Math.atan2(fx,fz);g.add(sg);g.position.set(q.x-q.tz*off,0,q.z+q.tx*off);scene.add(g);}
+      const sg=limitSprite(val);sg.position.y=3.3;sg.rotation.y=Math.atan2(fx,fz);g.add(sg);g.position.set(q.x-q.tz*off,0,q.z+q.tx*off);scene.add(g);addCirc(q.x-q.tz*off,q.z+q.tx*off,.2);}
     prev=cur;}}
 }
 const cams=[];
@@ -529,7 +533,7 @@ const cams=[];
     for(const side of[-1,1]){const off=side*11;const g=new THREE.Group();
       const pole=new THREE.Mesh(new THREE.BoxGeometry(.25,3.2,.25),poleMat);pole.position.y=1.6;g.add(pole);
       const box=new THREE.Mesh(new THREE.BoxGeometry(.8,1,.9),camMat);box.position.y=3.6;g.add(box);
-      g.position.set(q.x-q.tz*off,0,q.z+q.tx*off);g.rotation.y=Math.atan2(-q.tx,-q.tz);scene.add(g);}
+      g.position.set(q.x-q.tz*off,0,q.z+q.tx*off);g.rotation.y=Math.atan2(-q.tx,-q.tz);scene.add(g);addCirc(q.x-q.tz*off,q.z+q.tx*off,.3);}
     cams.push({s,last:null});}
 }
 
@@ -628,6 +632,15 @@ for(let k=0;k<15;k++){
 function roadSample(rd,s){if(!rd)return sampleAt(s);const r=CROSS[rd-1],f=clamp(s/r.step,0,r.n-1),i=Math.min(r.n-2,Math.floor(f)),a=f-i;
   let x=lerp(r.tx[i],r.tx[i+1],a),z=lerp(r.tz[i],r.tz[i+1],a);const l=Math.hypot(x,z)||1;return{x:lerp(r.x[i],r.x[i+1],a),z:lerp(r.z[i],r.z[i+1],a),tx:x/l,tz:z/l};}
 const gapOn=(rd,from,to,dir)=>rd?(to-from)*dir:wrapS((to-from)*dir);
+/* world position of a lane on a road */
+function lanePos(rd,s_,off){const q=roadSample(rd,s_);return[q.x-q.tz*off,q.z+q.tx*off];}
+/* turning between roads: follow a curve from the current lane, through the junction, into the new lane */
+function startTurn(v,to,cx,cz){const p0=[v.mesh.position.x,v.mesh.position.z],p2=lanePos(to.road,to.s,to.off),p1=[cx,cz];
+  v.tr={p0,p1,p2,t:0,len:Math.hypot(p1[0]-p0[0],p1[1]-p0[1])+Math.hypot(p2[0]-p1[0],p2[1]-p1[1]),to};v.road=-1;v.cool=8;v.joinDir=null;}
+/* is the main road clear enough near a junction to pull out? */
+function joinClear(js){for(const o of traffic){if(o.road!==0)continue;const d=gapOn(0,o.s,js,o.dir);if(d<45||d>L-10)return false;}return true;}
+/* crossroads between country roads: first to arrive goes, others wait */
+const XJ=[];for(let rd=1;rd<ROADJ.length;rd++)for(const e of ROADJ[rd]){if(NETJ[e.j].x!==undefined)XJ.push({rd,d:e.d,J:NETJ[e.j]});}
 function laneFree(v,off){for(const o of traffic){if(o===v||o.road!==0||o.dir!==v.dir||Math.abs(o.off-off)>2.5)continue;let g=Math.abs(wrapS(o.s-v.s+L/2)-L/2);if(g<o.halfLen+v.halfLen+22)return false;}return true;}
 
 /* ---------- bike (first-person) ---------- */
@@ -1386,8 +1399,14 @@ function frame(now){
   if(P.net.road){const r=P.nc.r,i=P.nc.i;pLatR=(P.pos.x-r.x[i])*(-r.tz[i])+(P.pos.z-r.z[i])*r.tx[i];pDirR=(-Math.sin(P.yaw)*r.tx[i]-Math.cos(P.yaw)*r.tz[i])>=0?1:-1;}
   for(const v of traffic){
     let target=v.road?Math.min(v.cruise,v.truck?19:23):v.cruise;
-    for(const o of traffic){if(o===v||o.road!==v.road||o.dir!==v.dir||Math.abs(o.off-v.off)>2.5)continue;
+    for(const o of traffic){if(v.road<0||o===v||o.road!==v.road||o.dir!==v.dir||Math.abs(o.off-v.off)>2.5)continue;
       let gap=gapOn(v.road,v.s,o.s,v.dir)-(o.halfLen+v.halfLen);if(gap<0||gap>40)continue;target=Math.min(target,o.speed-(40-gap)*.3);}
+    if(v.road>0){const r=CROSS[v.road-1],toEnd=v.dir>0?r.len-v.s:v.s,tnow=performance.now()/1000;
+      if(toEnd<45&&!joinClear(v.dir>0?r.lb:r.la))target=Math.min(target,Math.max(0,(toEnd-14)*.7));
+      for(const x of XJ){if(x.rd!==v.road)continue;const dist=(x.d-v.s)*v.dir,J=x.J;
+        if(J.owner&&(tnow-J.at>9||(J.owner.road!==J.ownerRoad)))J.owner=null;
+        if(dist>0&&dist<38){if(!J.owner){J.owner=v;J.ownerRoad=v.road;J.at=tnow;}if(J.owner!==v)target=Math.min(target,Math.max(0,(dist-10)*.7));}
+        else if(J.owner===v&&dist<-(v.halfLen+5))J.owner=null;}}
     const sameRoad=!P.foot&&v.road===P.net.road;
     v.pb=false;if(sameRoad&&Math.abs(pLatR-v.off)<2.4){const g=gapOn(v.road,v.s,P.net.d,v.dir)-v.halfLen;if(g>0&&g<30&&v.cruise-P.v>5)v.pb=true;if(g>0&&g<12&&v.speed-P.v>4)v.cut=true;if(g>0&&g<34)target=Math.min(target,P.v-(34-g)*.4);}
     target=Math.max(0,target);
@@ -1396,16 +1415,23 @@ function frame(now){
     if(v.blocked>2.5&&!v.truck&&!v.road){const other=Math.sign(v.offT)*(Math.abs(v.offT)>4?2:6);if(laneFree(v,other)){v.offT=other;}v.blocked=0;}
     if(!v.road&&!v.truck&&Math.abs(v.offT)===2&&rnd()<dt*.05&&laneFree(v,Math.sign(v.offT)*6))v.offT=Math.sign(v.offT)*6;
     v.off+=clamp(v.offT-v.off,-2*dt,2*dt);
-    const step=v.speed*dt;v.cool-=dt;
-    if(!v.road){const prev=v.s;v.s=wrapS(v.s+v.dir*step);
-      /* turn off onto a connector road now and then */
-      if(v.cool<=0)for(const r of CROSS)for(const[js,inward]of[[r.la,1],[r.lb,-1]]){if(wrapS((js-prev)*v.dir)<=step&&rnd()<.3){
-        v.road=r.id;v.dir=inward;v.s=inward>0?0:r.len;v.off=v.offT=inward>0?-CROSS_LANE:CROSS_LANE;v.cool=8;}}}
-    else{const r=CROSS[v.road-1];v.s+=v.dir*step;
-      /* reached the main road: join it, heading either way */
-      if(v.s>r.len||v.s<0){const js=v.s>r.len?r.lb:r.la;v.road=0;v.dir=rnd()<.5?1:-1;v.s=js;const lane=v.truck?6:(rnd()<.5?2:6);v.off=v.offT=v.dir>0?-lane:lane;v.cool=8;}}
-    const q=roadSample(v.road,v.s),fx=q.tx*v.dir,fz=q.tz*v.dir;
-    v.mesh.position.set(q.x-q.tz*v.off,0,q.z+q.tx*v.off);
+    const step=v.speed*dt;v.cool-=dt;let fx,fz;
+    if(v.tr){const T=v.tr;T.t=Math.min(1,T.t+step/Math.max(1,T.len));const u=T.t,iu=1-u;
+      const x=iu*iu*T.p0[0]+2*iu*u*T.p1[0]+u*u*T.p2[0],z=iu*iu*T.p0[1]+2*iu*u*T.p1[1]+u*u*T.p2[1];
+      let dx=2*iu*(T.p1[0]-T.p0[0])+2*u*(T.p2[0]-T.p1[0]),dz=2*iu*(T.p1[1]-T.p0[1])+2*u*(T.p2[1]-T.p1[1]);const l=Math.hypot(dx,dz)||1;fx=dx/l;fz=dz/l;
+      v.mesh.position.set(x,0,z);if(T.t>=1){Object.assign(v,T.to);v.offT=v.off;v.tr=null;}}
+    else{
+      if(!v.road){const prev=v.s;v.s=wrapS(v.s+v.dir*step);
+        /* now and then, turn off onto a connector road */
+        if(v.cool<=0)for(const r of CROSS){for(const[js,inward,ci]of[[r.la,1,0],[r.lb,-1,r.n-1]]){
+          if(wrapS((wrapS(js-10*v.dir)-prev)*v.dir)<=step&&rnd()<.3){startTurn(v,{road:r.id,dir:inward,s:inward>0?12:r.len-12,off:inward>0?-CROSS_LANE:CROSS_LANE},r.x[ci],r.z[ci]);break;}}if(v.tr)break;}}
+      else{const r=CROSS[v.road-1];v.s=clamp(v.s+v.dir*step,0,r.len);
+        /* at the end of a connector road: pull out onto the main road once it's clear */
+        const toEnd=v.dir>0?r.len-v.s:v.s;
+        if(toEnd<12&&joinClear(v.dir>0?r.lb:r.la)){const js=v.dir>0?r.lb:r.la,ci=v.dir>0?r.n-1:0,nd=rnd()<.5?1:-1,lane=v.truck?6:(rnd()<.5?2:6);
+          startTurn(v,{road:0,dir:nd,s:wrapS(js+12*nd),off:nd>0?-lane:lane},r.x[ci],r.z[ci]);}}
+      if(!v.tr){const q=roadSample(v.road,v.s);fx=q.tx*v.dir;fz=q.tz*v.dir;v.mesh.position.set(q.x-q.tz*v.off,0,q.z+q.tx*v.off);}
+      else{fx=-Math.sin(v.mesh.rotation.y);fz=-Math.cos(v.mesh.rotation.y);}}
     v.mesh.rotation.y=Math.atan2(-fx,-fz);
     if(live){const mp=v.mesh.position,d=Math.hypot(P.pos.x-mp.x,P.pos.z-mp.z);
       if(d<(v.truck?9:7)&&!v.near){v.near=true;
