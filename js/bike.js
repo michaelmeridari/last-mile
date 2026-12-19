@@ -55,4 +55,6 @@ const RN=1600,rainPos=new Float32Array(RN*6);
 const rainG=new THREE.BufferGeometry();rainG.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
 const rainMat=new THREE.LineBasicMaterial({color:0xaab8e0,transparent:true,opacity:0});
 const rainL=new THREE.LineSegments(rainG,rainMat);rainL.frustumCulled=false;scene.add(rainL);
-function resetDrop(i,cx,cz,top){let x,z;do{x=cx+rr(-40,40);z=cz+rr(-40,40);}while(Math.hypot(x-P.pos.x,z-P.pos.z)<5);const y=top?rr(0,30):rr(26,34);rainPos.set([x,y,z,x+.05,y+.9,z],i*6);}
+function resetDrop(i,cx,cz,top){let x,z,n=0;do{x=cx+rr(-40,40);z=cz+rr(-40,40);n++;}while((Math.hypot(x-P.pos.x,z-P.pos.z)<5||underRoof(x,z))&&n<6);
+  /* nowhere dry to fall this time: park it out of sight until its next turn */
+  const y=underRoof(x,z)?-60:top?rr(0,30):rr(26,34);rainPos.set([x,y,z,x+.05,y+.9,z],i*6);}

@@ -68,6 +68,12 @@ const CG=new Map(),CGS=40;
 function addCol(c,rad){for(let a=Math.floor((c.x-rad)/CGS);a<=Math.floor((c.x+rad)/CGS);a++)for(let b=Math.floor((c.z-rad)/CGS);b<=Math.floor((c.z+rad)/CGS);b++){const k=a+','+b;let l=CG.get(k);if(!l)CG.set(k,l=[]);l.push(c);}}
 function addRect(x,z,hw,hd,rot){addCol({t:1,x,z,hw,hd,co:Math.cos(rot),si:Math.sin(rot)},Math.hypot(hw,hd));}
 function addCirc(x,z,r){addCol({t:0,x,z,r},r);}
+/* roofs: where rain can't fall (buildings, shop awnings, the services canopies) */
+const RG=new Map();
+function addRoof(x,z,hw,hd,rot){const c={x,z,hw,hd,co:Math.cos(rot),si:Math.sin(rot)},rad=Math.hypot(hw,hd);
+  for(let a=Math.floor((x-rad)/CGS);a<=Math.floor((x+rad)/CGS);a++)for(let b=Math.floor((z-rad)/CGS);b<=Math.floor((z+rad)/CGS);b++){const k=a+','+b;let l=RG.get(k);if(!l)RG.set(k,l=[]);l.push(c);}}
+function underRoof(x,z){const l=RG.get(Math.floor(x/CGS)+','+Math.floor(z/CGS));if(!l)return false;
+  for(const c of l){const dx=x-c.x,dz=z-c.z,lx=dx*c.co-dz*c.si,lz=dx*c.si+dz*c.co;if(Math.abs(lx)<=c.hw&&Math.abs(lz)<=c.hd)return true;}return false;}
 function collideWorld(x,z,R){
   let hit=null;const seen=new Set();
   for(let a=Math.floor((x-R)/CGS);a<=Math.floor((x+R)/CGS);a++)for(let b=Math.floor((z-R)/CGS);b<=Math.floor((z+R)/CGS);b++){
@@ -84,7 +90,7 @@ function collideWorld(x,z,R){
   return{x,z,hit};
 }
 const BLDS=[];
-function building(x,z,w,d,h,rot,shop){addRect(x,z,w/2,d/2,rot);
+function building(x,z,w,d,h,rot,shop){addRect(x,z,w/2,d/2,rot);addRoof(x,z,w/2,d/2,rot);
   const g=new THREE.BoxGeometry(w,h,d);g.translate(0,h/2,0);
   const uv=g.attributes.uv;
   for(let f=0;f<6;f++){
@@ -148,6 +154,7 @@ for(const l of LOCS){
     for(const a of[-4,4]){const pm=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.8,.8),new THREE.MeshLambertMaterial({color:0xd84a4a}));pm.position.set(a,.9,0);can.add(pm);}
     can.position.set(l.x,0,l.z);can.rotation.y=yaw;scene.add(can);
     {const co=Math.cos(yaw),si=Math.sin(yaw),W_=(a,b)=>[l.x+a*co+b*si,l.z-a*si+b*co];
+     addRoof(l.x,l.z,10,6.5,yaw);
      for(const a of[-8,8])for(const b of[-5,5]){const[x,z]=W_(a,b);addRect(x,z,.3,.3,yaw);}
      for(const a of[-4,4]){const[x,z]=W_(a,0);addRect(x,z,.65,.45,yaw);PUMPS.push({x,z,loc:l});}}
     addShell(l.x-l.rx*31,l.z-l.rz*31,l.rx,l.rz,'cafe',l,l.name.replace(' Services','')+' Café');

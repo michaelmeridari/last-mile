@@ -210,12 +210,13 @@ function frame(now){
 
   updateTrafficAudio(camera);
   /* rain particles */
-  rainMat.opacity=W.rain*.55;rainL.visible=W.rain>.02&&!P.inside;
+  rainMat.opacity=W.rain*.55;rainL.visible=W.rain>.02;
   if(rainL.visible){for(let i=0;i<RN;i++){const o=i*6;rainPos[o+1]-=32*dt;rainPos[o+4]-=32*dt;
     if(rainPos[o+1]<0)resetDrop(i,cw.x-Math.sin(P.yaw)*15,cw.z-Math.cos(P.yaw)*15,false);
     else if(Math.abs(rainPos[o]-cw.x)>42||Math.abs(rainPos[o+2]-cw.z)>42)resetDrop(i,cw.x-Math.sin(P.yaw)*15,cw.z-Math.cos(P.yaw)*15,true);}
     rainG.attributes.position.needsUpdate=true;}
-  $('wet').style.opacity=(P.inside?0:W.rain*.85).toFixed(2);
+  const dry=P.inside||underRoof(P.foot?FT.x:P.pos.x,P.foot?FT.z:P.pos.z);
+  $('wet').style.opacity=(dry?0:W.rain*.85).toFixed(2);
   $('frost').style.opacity=cold.toFixed(2);
 
   /* rings pulse */
