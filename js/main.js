@@ -279,7 +279,10 @@ function frame(now){
     D.textAlign='left';D.font=F('800',16);D.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';D.fillText('FUEL',22,240);
     D.fillStyle='#1c2433';D.fillRect(76,228,360,12);D.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';D.fillRect(76,228,360*P.fuel/100,12);
     D.textAlign='right';D.fillText(Math.round(P.fuel)+'%',490,240);
-    dashT.needsUpdate=true;}
+    dashT.needsUpdate=true;
+    /* on foot: the whole dash as a HUD panel, so fuel, cargo and the clock stay visible */
+    const dh=$('dashHud'),showDash=P.foot&&!P.inside&&!phoneOpen;dh.style.display=showDash?'block':'none';
+    if(showDash)dh.getContext('2d').drawImage(dashC,0,0);}
   if(!P.foot&&(P.mirF=(P.mirF||0)+1)%2===0){const sv=rainL.visible;renderer.setRenderTarget(mirRT);renderer.render(scene,rearCam);renderer.setRenderTarget(null);rainL.visible=sv;}
   renderFrame(night);
 }
