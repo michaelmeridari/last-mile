@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 #top .bar i{display:block;height:100%;width:0;background:var(--cyan)}
 #jobT{font:italic 800 15px Rubik;letter-spacing:.2px}
 #jobD{font:italic 900 30px/1.1 Rubik}
-#speed{top:10px;right:18px;text-align:right}
+#speed{display:none}
 #spd{font:italic 900 56px/1 Rubik}
 #spd small{font:700 12px Rubik;opacity:.8;display:block}
 #lim{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:8px}
@@ -478,9 +478,9 @@ const bike=new THREE.Group();leanG.add(bike);
   const arc=new THREE.Mesh(new THREE.TorusGeometry(.26,.008,6,40,Math.PI),new THREE.MeshBasicMaterial({color:0x0a0a10}));arc.position.set(0,-.42,-.98);bike.add(arc);
   const scr=new THREE.Mesh(new THREE.PlaneGeometry(.6,.3),new THREE.MeshBasicMaterial({color:0x8899cc,transparent:true,opacity:.08,side:THREE.DoubleSide}));scr.position.set(0,-.55,-.95);scr.rotation.x=-.5;bike.add(scr);
 }
-const dashC=document.createElement('canvas');dashC.width=256;dashC.height=128;const dctx=dashC.getContext('2d');
-const dashT=new THREE.CanvasTexture(dashC);
-const dash=new THREE.Mesh(new THREE.PlaneGeometry(.26,.13),new THREE.MeshBasicMaterial({map:dashT}));dash.position.set(0,-.6,-.76);dash.rotation.x=-.7;bike.add(dash);
+const dashC=document.createElement('canvas');dashC.width=512;dashC.height=256;const dctx=dashC.getContext('2d');
+const dashT=new THREE.CanvasTexture(dashC);dashT.anisotropy=renderer.capabilities.getMaxAnisotropy();
+const dash=new THREE.Mesh(new THREE.PlaneGeometry(.4,.2),new THREE.MeshBasicMaterial({map:dashT}));dash.position.set(0,-.51,-.8);dash.rotation.x=-.5;bike.add(dash);
 bike.position.set(0,-.06,-.12);bike.scale.setScalar(.85);
 const hl=new THREE.SpotLight(0xfff1d6,2,170,.38,.6,1);hl.position.set(0,-.8,-1);leanG.add(hl);
 const hlT=new THREE.Object3D();hlT.position.set(0,-1.6,-40);leanG.add(hlT);hl.target=hlT;
@@ -922,13 +922,19 @@ function frame(now){
   if(toastT>0){toastT-=Math.max(dt,.016);if(toastT<=0)$('toast').style.opacity=0;}
   dashTimer-=Math.max(dt,.016);
   if(dashTimer<=0){dashTimer=.1;
-    dctx.fillStyle='#05070d';dctx.fillRect(0,0,256,128);
-    const segs=24;for(let i=0;i<segs;i++){dctx.fillStyle=i<P.v/58*segs?(i>19?'#ff5a5a':'#5fe3ff'):'#1c2433';dctx.fillRect(14+i*9.6,12,7,12);}
-    dctx.fillStyle='#fff';dctx.font='italic 900 62px Rubik, sans-serif';dctx.textAlign='center';dctx.fillText(kmh,118,96);
-    dctx.fillStyle='#ffb347';dctx.font='italic 900 30px Rubik, sans-serif';dctx.fillText(gear,214,62);
-    dctx.fillStyle='#5fe3ff';dctx.font='700 16px Rubik, sans-serif';dctx.fillText('km/h',214,96);
-    if(P.limiter){dctx.fillStyle='#7cf2a0';dctx.font='700 15px Rubik, sans-serif';dctx.textAlign='left';dctx.fillText('LIM '+P.limiter,14,44);dctx.textAlign='center';}
-    dctx.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';dctx.fillRect(14,110,228*P.fuel/100,6);
+    const D=dctx,F=(w,sz)=>w+' '+sz+'px Rubik, sans-serif';
+    D.fillStyle='#05070d';D.fillRect(0,0,512,256);D.strokeStyle='#1c2433';D.lineWidth=4;D.strokeRect(2,2,508,252);
+    const segs=32;for(let i=0;i<segs;i++){D.fillStyle=i<P.v/58*segs?(i>26?'#ff5a5a':'#5fe3ff'):'#1c2433';D.fillRect(20+i*14.8,16,10,16);}
+    const over=kmh>limNow+8;
+    D.textAlign='center';D.fillStyle=over?'#ff6a5a':'#fff';D.font=F('italic 900',118);D.fillText(kmh,190,152);
+    D.fillStyle='#ffb347';D.font=F('italic 900',52);D.fillText(gear,330,100);
+    D.fillStyle='#5fe3ff';D.font=F('700',22);D.fillText('km/h',330,150);
+    D.fillStyle='#d8282a';D.beginPath();D.arc(446,92,44,0,7);D.fill();D.fillStyle='#fff';D.beginPath();D.arc(446,92,33,0,7);D.fill();
+    D.fillStyle='#111';D.font=F('900',limNow>99?28:34);D.fillText(limNow,446,104);
+    D.font=F('800',20);D.fillStyle=P.limiter?'#7cf2a0':'#4a5468';D.fillText(P.limiter?'LIM '+P.limiter:'LIM OFF',446,166);
+    D.textAlign='left';D.fillStyle='#fff';D.font=F('italic 800',28);D.fillText(String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'),22,212);
+    D.textAlign='right';D.font=F('700',22);D.fillStyle=radio.st>=0?'#5fe3ff':'#4a5468';D.fillText(radio.st>=0?STATIONS[radio.st].name:'Radio off · Q',490,212);
+    D.fillStyle='#1c2433';D.fillRect(20,230,472,10);D.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';D.fillRect(20,230,472*P.fuel/100,10);
     dashT.needsUpdate=true;drawMap(now/1000);}
   renderer.render(scene,camera);
 }
