@@ -1,15 +1,154 @@
 {
-  "engine-idle": {"prompt": "Seamless loop of a sport motorcycle engine idling, steady even rhythm, heard from the rider's seat, no music, no voices.", "seconds": 5, "loop": true},
-  "engine-low": {"prompt": "Seamless loop of a sport motorcycle cruising at low revs with steady light throttle, smooth engine drone heard from the rider's seat, no gear changes, no music.", "seconds": 5, "loop": true},
-  "engine-mid": {"prompt": "Seamless loop of a sport motorcycle at steady mid revs, constant throttle, strong engine drone heard from the rider's seat, no gear changes, no music.", "seconds": 5, "loop": true},
-  "engine-high": {"prompt": "Seamless loop of a sport motorcycle engine screaming at constant high revs near redline, steady, heard from the rider's seat, no gear changes, no music.", "seconds": 5, "loop": true},
-  "wind-loop": {"prompt": "Seamless loop of wind rushing past a motorcycle helmet at high speed on a motorway, steady roar, no engine, no music.", "seconds": 8, "loop": true},
-  "rain-loop": {"prompt": "Seamless loop of steady heavy rain hitting a motorcycle helmet visor and jacket, muffled patter, no thunder, no music.", "seconds": 8, "loop": true},
-  "engine-start": {"prompt": "A sport motorcycle engine starting with the starter motor, catching and settling into a steady idle, heard from the rider's seat, no music.", "seconds": 3},
-  "gear-up": {"prompt": "A quick motorcycle upshift: a short mechanical gearbox click with a brief drop in engine revs, no music.", "seconds": 0.8},
-  "brake-skid": {"prompt": "A motorcycle tyre briefly skidding and squealing on dry tarmac under hard braking, short, no music.", "seconds": 1.5},
-  "crash": {"prompt": "A motorcycle glancing off the side of a car: a hard metal and plastic crunch followed by a short scrape, no screaming, no music.", "seconds": 1.5},
-  "truck-pass": {"prompt": "A large lorry passing very close at motorway speed, a whoosh of air with a deep diesel rumble rising and falling, no horn, no music.", "seconds": 2.5},
-  "fuel-pump": {"prompt": "Seamless loop of a petrol pump nozzle filling a motorcycle fuel tank, steady liquid flow and pump hum, no music.", "seconds": 4, "loop": true},
-  "delivery-done": {"prompt": "A short bright cheerful reward chime for completing a delivery in a video game, two rising tones, no voice.", "seconds": 1}
+  "engine-idle": {
+    "prompt": "Seamless loop of a sport motorcycle engine idling, steady even rhythm, heard from the rider's seat, no music, no voices.",
+    "seconds": 5,
+    "loop": true
+  },
+  "engine-low": {
+    "prompt": "Seamless loop of a sport motorcycle cruising at low revs with steady light throttle, smooth engine drone heard from the rider's seat, no gear changes, no music.",
+    "seconds": 5,
+    "loop": true
+  },
+  "engine-mid": {
+    "prompt": "Seamless loop of a sport motorcycle at steady mid revs, constant throttle, strong engine drone heard from the rider's seat, no gear changes, no music.",
+    "seconds": 5,
+    "loop": true
+  },
+  "engine-high": {
+    "prompt": "Seamless loop of a sport motorcycle engine screaming at constant high revs near redline, steady, heard from the rider's seat, no gear changes, no music.",
+    "seconds": 5,
+    "loop": true
+  },
+  "wind-loop": {
+    "prompt": "Seamless loop of wind rushing past a motorcycle helmet at high speed on a motorway, steady roar, no engine, no music.",
+    "seconds": 8,
+    "loop": true
+  },
+  "rain-loop": {
+    "prompt": "Seamless loop of steady heavy rain hitting a motorcycle helmet visor and jacket, muffled patter, no thunder, no music.",
+    "seconds": 8,
+    "loop": true
+  },
+  "engine-start": {
+    "prompt": "A sport motorcycle engine starting with the starter motor, catching and settling into a steady idle, heard from the rider's seat, no music.",
+    "seconds": 3
+  },
+  "gear-up": {
+    "prompt": "A quick motorcycle upshift: a short mechanical gearbox click with a brief drop in engine revs, no music.",
+    "seconds": 0.8
+  },
+  "brake-skid": {
+    "prompt": "A motorcycle tyre briefly skidding and squealing on dry tarmac under hard braking, short, no music.",
+    "seconds": 1.5
+  },
+  "crash": {
+    "prompt": "A motorcycle glancing off the side of a car: a hard metal and plastic crunch followed by a short scrape, no screaming, no music.",
+    "seconds": 1.5
+  },
+  "truck-pass": {
+    "prompt": "A large lorry passing very close at motorway speed, a whoosh of air with a deep diesel rumble rising and falling, no horn, no music.",
+    "seconds": 2.5
+  },
+  "fuel-pump": {
+    "prompt": "Seamless loop of a petrol pump nozzle filling a motorcycle fuel tank, steady liquid flow and pump hum, no music.",
+    "seconds": 4,
+    "loop": true
+  },
+  "delivery-done": {
+    "prompt": "A short bright cheerful reward chime for completing a delivery in a video game, two rising tones, no voice.",
+    "seconds": 1
+  },
+  "car-engine": {
+    "prompt": "Seamless loop of an ordinary family car cruising alongside at steady speed, recorded from just beside the road: constant tyre roar and smooth engine hum, steady level, no pass-by, no horn, no music.",
+    "seconds": 5,
+    "loop": true
+  },
+  "truck-engine": {
+    "prompt": "Seamless loop of a heavy lorry cruising at steady speed, recorded from just beside it: deep diesel engine rumble and loud tyre roar, constant level, no pass-by, no horn, no music.",
+    "seconds": 5,
+    "loop": true
+  },
+  "car-pass": {
+    "prompt": "A car overtaking very close to a motorcyclist at speed: a sharp whoosh of air and tyre noise with a Doppler pitch drop, short, no horn, no music.",
+    "seconds": 1.8
+  },
+  "car-horn": {
+    "prompt": "An ordinary car horn giving one annoyed double beep, honk honk, outdoors on a road, no music.",
+    "seconds": 1
+  },
+  "radio-aldmoor-1": {
+    "prompt": "Instrumental synthwave for a night drive on an empty motorway: warm analogue synth pads, a steady driving bassline, gated drums, 100 bpm, nostalgic and calm.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-aldmoor-2": {
+    "prompt": "Instrumental dreamy retro synth music with sparkling arpeggios over a soft pulsing bass and electronic drums, 92 bpm, neon city lights at dusk, relaxed.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-aldmoor-3": {
+    "prompt": "Instrumental upbeat retro outrun synth track with punchy drums, bright lead synth melody and a fast bassline, 118 bpm, speeding along a coastal highway at night.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-aldmoor-ident": {
+    "prompt": "A short retro radio station jingle with a bright, harmonised sung vocal singing the words 'Aldmoor F M', backed by shimmering synths, ending on a sparkle.",
+    "seconds": 6,
+    "music": true,
+    "vocals": true,
+    "takes": 1
+  },
+  "radio-kestrel-1": {
+    "prompt": "Instrumental lo-fi chillhop with jazzy electric piano, soft vinyl crackle and laid-back drums, 80 bpm, a relaxed coastal evening.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-kestrel-2": {
+    "prompt": "Instrumental mellow indie track with warm clean electric guitar, soft bass and brushed drums, 95 bpm, sunny and easygoing.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-kestrel-3": {
+    "prompt": "Instrumental chilled downtempo with soft keys, a deep round bassline and gentle percussion, 85 bpm, calm late-night mood.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-kestrel-ident": {
+    "prompt": "A short laid-back radio station jingle with a smooth, warm sung vocal singing the words 'Kestrel Bay Radio' over mellow electric piano, ending softly.",
+    "seconds": 6,
+    "music": true,
+    "vocals": true,
+    "takes": 1
+  },
+  "radio-moorland-1": {
+    "prompt": "Instrumental driving rock with crunchy electric guitars, a solid bass and energetic drums, 130 bpm, open road feeling.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-moorland-2": {
+    "prompt": "Instrumental upbeat indie rock with jangly guitars, a bouncy bassline and tight drums, 122 bpm, carefree and bright.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-moorland-3": {
+    "prompt": "Instrumental bluesy road rock with a gritty slide guitar riff, steady stomping drums and organ, 108 bpm, a long trip across the moors.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-moorland-ident": {
+    "prompt": "A short energetic rock radio station jingle with a punchy sung vocal shouting the words 'Moorland Rock' over a big electric guitar chord and drum fill.",
+    "seconds": 6,
+    "music": true,
+    "vocals": true,
+    "takes": 1
+  }
 }

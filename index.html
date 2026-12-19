@@ -99,7 +99,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
       <b>R</b><span>Call recovery to nearest services (£40)</span>
       <b>P / Esc</b><span>Pause</span>
       <b>T (hold) · K</b><span>Test aids: fast-forward time · toggle rain</span>
-      <b>N</b><span>Mute engine</span>
+      <b>Q</b><span>Radio: cycle stations and off</span>
+      <b>N</b><span>Mute all sound</span>
     </div>
     <button class="btn" id="go">Click to ride</button>
     <p class="note">Single-player test build. Co-op, getting off the bike and shops come in later prototypes.</p>
@@ -517,6 +518,7 @@ addEventListener('keydown',e=>{
   if(k==='k'){W.rainT=W.rainT>.3?0:1;W.wxTimer=240;toast(W.rainT?'Rain rolling in':'Rain clearing');}
   if(k==='n'){W.mute=!W.mute;}
   if(k==='r')recover();
+  if(k==='q')radioCycle();
   if(k==='l'){P.limiter=0;toast('Limiter off');}
 });
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
@@ -540,7 +542,8 @@ function setPause(v){paused=v;$('pauseOv').hidden=!v;}
 let audio=null;const SFX={};const lastPlay={};
 async function loadClips(ac){
   let man;try{const r=await fetch('sounds/manifest.json');if(!r.ok)return;man=await r.json();}catch(_){return;}
-  await Promise.all(Object.entries(man).map(async([name,e])=>{
+  audio.man=man;
+  await Promise.all(Object.entries(man).filter(([n])=>!n.startsWith('radio-')).map(async([name,e])=>{
     const bufs=[];await Promise.all((e.files||[]).map(async f=>{try{const r=await fetch('sounds/'+f);if(!r.ok)return;bufs.push(await ac.decodeAudioData(await r.arrayBuffer()));}catch(_){}}));
     if(bufs.length)SFX[name]=bufs;}));
   if(audio)buildLoops();
@@ -555,6 +558,72 @@ function buildLoops(){
   audio.clipEngine=!!(audio.L['engine-low']||audio.L['engine-mid']);
   if(audio.clipEngine)audio.g.gain.value=0;
   sfx('engine-start',.8);
+  audio.voices=[];
+  for(const[type,n]of[['car-engine',4],['truck-engine',2]])for(let i=0;i<n;i++){
+    if(!SFX[type])continue;const ac=audio.ac;
+    const src=ac.createBufferSource();src.buffer=SFX[type][i%SFX[type].length];src.loop=true;src.loopStart=0;
+    const g=ac.createGain();g.gain.value=0;const pan=makePanner();
+    src.connect(g);g.connect(pan);pan.connect(audio.master);src.start(0,Math.random()*src.buffer.duration);
+    audio.voices.push({type,src,g,pan,veh:null,lastD:0});
+  }
+}
+function makePanner(){const p=audio.ac.createPanner();p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=6;p.rolloffFactor=1.3;p.maxDistance=400;return p;}
+function setPos(node,x,y,z){if(node.positionX){node.positionX.value=x;node.positionY.value=y;node.positionZ.value=z;}else node.setPosition(x,y,z);}
+function sfxAt(name,vol,x,y,z,cool){
+  if(!audio||W.mute||!SFX[name])return;const now=audio.ac.currentTime;
+  if(cool&&lastPlay[name]&&now-lastPlay[name]<cool)return;lastPlay[name]=now;
+  const b=SFX[name],src=audio.ac.createBufferSource();src.buffer=b[Math.floor(Math.random()*b.length)];
+  const g=audio.ac.createGain();g.gain.value=vol;const pan=makePanner();setPos(pan,x,y,z);
+  src.connect(g);g.connect(pan);pan.connect(audio.master);src.start();
+}
+const _f=new THREE.Vector3(),_u=new THREE.Vector3();
+function updateTrafficAudio(cam){
+  if(!audio||!audio.voices)return;const L2=audio.ac.listener,t=audio.ac.currentTime;
+  cam.getWorldDirection(_f);_u.set(0,1,0).applyQuaternion(cam.getWorldQuaternion(new THREE.Quaternion()));
+  const cp=cam.getWorldPosition(new THREE.Vector3());
+  if(L2.positionX){L2.positionX.value=cp.x;L2.positionY.value=cp.y;L2.positionZ.value=cp.z;L2.forwardX.value=_f.x;L2.forwardY.value=_f.y;L2.forwardZ.value=_f.z;L2.upX.value=_u.x;L2.upY.value=_u.y;L2.upZ.value=_u.z;}
+  else{L2.setPosition(cp.x,cp.y,cp.z);L2.setOrientation(_f.x,_f.y,_f.z,_u.x,_u.y,_u.z);}
+  for(const type of['car-engine','truck-engine']){
+    const vs=audio.voices.filter(v=>v.type===type);if(!vs.length)continue;
+    const near=traffic.filter(v=>v.truck===(type==='truck-engine')).map(v=>({v,d:Math.hypot(v.mesh.position.x-cp.x,v.mesh.position.z-cp.z)})).filter(o=>o.d<160).sort((a,b)=>a.d-b.d).slice(0,vs.length).map(o=>o.v);
+    for(const vc of vs){if(vc.veh&&!near.includes(vc.veh))vc.veh=null;}
+    for(const veh of near){if(vs.some(vc=>vc.veh===veh))continue;const free=vs.find(vc=>!vc.veh);if(free){free.veh=veh;free.lastD=-1;}}
+    for(const vc of vs){
+      if(!vc.veh){vc.g.gain.setTargetAtTime(0,t,.3);continue;}
+      const m=vc.veh.mesh.position;setPos(vc.pan,m.x,1,m.z);
+      const d=Math.hypot(m.x-cp.x,m.z-cp.z);const closing=vc.lastD<0?0:(vc.lastD-d)/Math.max(.016,1/60);vc.lastD=d;
+      const dop=clamp(343/(343-clamp(closing,-60,60)),.8,1.25);
+      vc.src.playbackRate.setTargetAtTime((.75+vc.veh.speed/45)*dop,t,.1);
+      vc.g.gain.setTargetAtTime(type==='truck-engine'?1.1:.8,t,.3);
+    }
+  }
+}
+
+/* radio */
+const STATIONS=[
+  {key:'aldmoor',name:'Aldmoor FM',tag:'Night drive synthwave'},
+  {key:'kestrel',name:'Kestrel Bay Radio',tag:'Chill and lo-fi'},
+  {key:'moorland',name:'Moorland Rock',tag:'Road rock'}];
+const radio={st:-1,el:null,node:null,queue:[]};
+function radioFiles(k){const m=audio&&audio.man;if(!m)return null;const tracks=[];for(let i=1;i<=9;i++){const e=m['radio-'+k+'-'+i];if(e)tracks.push(...e.files);}const id=m['radio-'+k+'-ident'];return{tracks,ident:id?id.files:[]};}
+function radioSetup(){
+  if(radio.el||!audio)return;const el=new Audio();el.preload='auto';radio.el=el;
+  const src=audio.ac.createMediaElementSource(el);const f=audio.ac.createBiquadFilter();f.type='peaking';f.frequency.value=2500;f.gain.value=3;
+  const g=audio.ac.createGain();g.gain.value=.55;src.connect(f);f.connect(g);g.connect(audio.master);radio.g=g;
+  el.addEventListener('ended',radioNext);
+}
+function radioNext(){
+  if(radio.st<0)return;const fl=radioFiles(STATIONS[radio.st].key);if(!fl||!fl.tracks.length)return;
+  if(!radio.queue.length){const sh=fl.tracks.slice().sort(()=>Math.random()-.5);for(const tr of sh){if(fl.ident.length)radio.queue.push(fl.ident[0]);radio.queue.push(tr);}}
+  radio.el.src='sounds/'+radio.queue.shift();radio.el.play().catch(()=>{});
+}
+function radioCycle(){
+  if(!audio)return;radioSetup();
+  radio.st=radio.st+1>=STATIONS.length?-1:radio.st+1;radio.queue=[];
+  if(radio.st<0){radio.el.pause();toast('Radio off');return;}
+  const s=STATIONS[radio.st],fl=radioFiles(s.key);
+  if(!fl||!fl.tracks.length){toast(s.name,'No tracks yet');return;}
+  toast(s.name,s.tag);radioNext();
 }
 function sfx(name,vol=1,cool=0){
   if(!audio||W.mute||!SFX[name])return;const now=audio.ac.currentTime;
@@ -587,6 +656,7 @@ function updateAudio(dt,thr,gear,frac,live,refuel){
   set('wind-loop',.7*Math.pow(clamp(P.v/58,0,1),1.6));
   set('rain-loop',.5*W.rain);
   set('fuel-pump',refuel?.5:0);
+  if(radio.g)radio.g.gain.setTargetAtTime(.6-.25*clamp(P.v/58,0,1),t,.2);
 }
 
 /* ---------- UI bits ---------- */
@@ -754,7 +824,7 @@ function frame(now){
     let target=v.cruise;
     for(const o of traffic){if(o===v||o.dir!==v.dir||Math.abs(o.off-v.off)>2.5)continue;
       let gap=wrapS((o.s-v.s)*v.dir)-(o.halfLen+v.halfLen);if(gap<0||gap>40)continue;target=Math.min(target,o.speed-(40-gap)*.3);}
-    if(Math.abs(pLat-v.off)<2.4){const g=wrapS((pS-v.s)*v.dir)-v.halfLen;if(g>0&&g<34)target=Math.min(target,P.v-(34-g)*.4);}
+    v.pb=false;if(Math.abs(pLat-v.off)<2.4){const g=wrapS((pS-v.s)*v.dir)-v.halfLen;if(g>0&&g<16)v.pb=true;if(g>0&&g<34)target=Math.min(target,P.v-(34-g)*.4);}
     target=Math.max(0,target);
     v.speed+=clamp(target-v.speed,-14*dt,4*dt);
     if(target<v.cruise-4)v.blocked+=dt;else v.blocked=0;
@@ -765,7 +835,11 @@ function frame(now){
     const q=sampleAt(v.s),fx=q.tx*v.dir,fz=q.tz*v.dir;
     v.mesh.position.set(q.x-q.tz*v.off,0,q.z+q.tx*v.off);
     v.mesh.rotation.y=Math.atan2(-fx,-fz);
-    if(v.truck&&live&&P.v>8){const d=Math.hypot(P.pos.x-v.mesh.position.x,P.pos.z-v.mesh.position.z);if(d<9&&!v.near){v.near=true;sfx('truck-pass',.7,1.5);}else if(d>20)v.near=false;}
+    if(live){const mp=v.mesh.position,d=Math.hypot(P.pos.x-mp.x,P.pos.z-mp.z);
+      if(d<(v.truck?9:7)&&!v.near){v.near=true;
+        if(v.truck)sfxAt('truck-pass',.9,mp.x,1.5,mp.z,1.2);else if(Math.abs(v.speed-P.v)>6||v.dir<0)sfxAt('car-pass',.8,mp.x,1,mp.z,.6);}
+      else if(d>20)v.near=false;
+      if(v.pb&&v.speed-P.v>5&&!v.honked){v.honked=true;sfxAt('car-horn',.7,mp.x,1,mp.z,4);} if(d>60)v.honked=false;}
     /* collision with player */
     if(live&&P.crashT<=0){
       const rx=P.pos.x-v.mesh.position.x,rz=P.pos.z-v.mesh.position.z;
@@ -791,6 +865,7 @@ function frame(now){
   const cw=camera.getWorldPosition(tmpV);
   sky.position.copy(cw);stars.position.copy(cw);clouds.position.set(cw.x,0,cw.z);P.pos.y=0;
 
+  updateTrafficAudio(camera);
   /* rain particles */
   rainMat.opacity=W.rain*.55;rainL.visible=W.rain>.02;
   if(rainL.visible){for(let i=0;i<RN;i++){const o=i*6;rainPos[o+1]-=32*dt;rainPos[o+4]-=32*dt;

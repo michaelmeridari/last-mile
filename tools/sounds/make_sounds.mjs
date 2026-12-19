@@ -22,6 +22,22 @@ const takesArg = arg('--takes') ? +arg('--takes') : null;
 const key = process.env.ELEVENLABS_API_KEY;
 if (!key && !dry) { console.error('Set ELEVENLABS_API_KEY first (see the top of this file).'); process.exit(1); }
 
+// Music (radio tracks and jingles): ElevenLabs' music API. prompts.json entries with "music": true,
+// "seconds" (3 to 600), optional "vocals": true (otherwise forced instrumental) and "takes".
+async function makeMusic(text, seconds, vocals) {
+  const body = { prompt: text, music_length_ms: Math.round(Math.min(600, Math.max(3, seconds || 120)) * 1000), force_instrumental: !vocals };
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const r = await fetch('https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128', {
+      method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    if (r.ok) return Buffer.from(await r.arrayBuffer());
+    const msg = await r.text();
+    if (r.status === 429 || r.status >= 500) { console.log(`  busy (${r.status}), waiting…`); await new Promise((s) => setTimeout(s, 8000 * attempt)); continue; }
+    throw new Error(`${r.status}: ${msg.slice(0, 300)}`);
+  }
+  throw new Error('gave up after 3 tries');
+}
+
 async function make(text, seconds, loop) {
   const body = { text, prompt_influence: 0.5 };
   if (seconds) body.duration_seconds = Math.min(22, Math.max(0.5, seconds));
@@ -42,7 +58,7 @@ let made = 0, failed = 0;
 for (const [name, p] of Object.entries(prompts)) {
   if (only && !only.includes(name)) continue;
   const entry = manifest[name] || (manifest[name] = { files: [], loop: !!p.loop, group: 'later' });
-  const n = takesArg || entry.files.length || 4;
+  const n = takesArg || p.takes || entry.files.length || 4;
   const stem = p.loop ? `${name}-loop` : name;
   if (entry.files.length < n) entry.files = Array.from({ length: n }, (_, i) => `${stem}-${i + 1}.mp3`);
   for (const f of entry.files) {
@@ -50,7 +66,7 @@ for (const [name, p] of Object.entries(prompts)) {
     if (fs.existsSync(out)) continue;
     console.log(`${dry ? 'would make' : 'making'} ${f}`);
     if (dry) continue;
-    try { fs.writeFileSync(out, await make(p.prompt, p.seconds, p.loop)); made++; }
+    try { fs.writeFileSync(out, p.music ? await makeMusic(p.prompt, p.seconds, p.vocals) : await make(p.prompt, p.seconds, p.loop)); made++; }
     catch (e) { console.error(`  ${f} failed: ${e.message}`); failed++; }
   }
 }
