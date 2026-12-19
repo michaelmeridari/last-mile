@@ -360,7 +360,28 @@ function winTex(lit){
 const bTints=[0x4a4878,0x5b4f86,0x3d4a74,0x6a5a8a,0x585a7a,0x7a6a90];
 const bMats=[];
 for(let k=0;k<6;k++){const[a,b]=winTex(rr(.3,.6));bMats.push(new THREE.MeshLambertMaterial({color:bTints[k],map:a,emissive:0xffffff,emissiveMap:b,emissiveIntensity:.1}));}
-function building(x,z,w,d,h,rot){
+/* ---------- solid things you can bump into: buildings, shop walls, trees ----------
+   Stored in a 40 m grid so each frame only checks what's nearby. */
+const CG=new Map(),CGS=40;
+function addCol(c,rad){for(let a=Math.floor((c.x-rad)/CGS);a<=Math.floor((c.x+rad)/CGS);a++)for(let b=Math.floor((c.z-rad)/CGS);b<=Math.floor((c.z+rad)/CGS);b++){const k=a+','+b;let l=CG.get(k);if(!l)CG.set(k,l=[]);l.push(c);}}
+function addRect(x,z,hw,hd,rot){addCol({t:1,x,z,hw,hd,co:Math.cos(rot),si:Math.sin(rot)},Math.hypot(hw,hd));}
+function addCirc(x,z,r){addCol({t:0,x,z,r},r);}
+function collideWorld(x,z,R){
+  let hit=null;const seen=new Set();
+  for(let a=Math.floor((x-R)/CGS);a<=Math.floor((x+R)/CGS);a++)for(let b=Math.floor((z-R)/CGS);b<=Math.floor((z+R)/CGS);b++){
+    const l=CG.get(a+','+b);if(!l)continue;
+    for(const c of l){if(seen.has(c))continue;seen.add(c);
+      if(c.t===0){const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);if(d<c.r+R&&d>1e-6){const nx=dx/d,nz=dz/d;x=c.x+nx*(c.r+R);z=c.z+nz*(c.r+R);hit={nx,nz};}continue;}
+      const dx=x-c.x,dz=z-c.z;let lx=dx*c.co-dz*c.si,lz=dx*c.si+dz*c.co;
+      const qx=clamp(lx,-c.hw,c.hw),qz=clamp(lz,-c.hd,c.hd);let ex=lx-qx,ez=lz-qz,d=Math.hypot(ex,ez);
+      if(d>=R)continue;let nlx,nlz;
+      if(d>1e-6){nlx=ex/d;nlz=ez/d;lx=qx+nlx*R;lz=qz+nlz*R;}
+      else{const pl=lx+c.hw,pr=c.hw-lx,pb=lz+c.hd,pf=c.hd-lz,m=Math.min(pl,pr,pb,pf);
+        if(m===pl){nlx=-1;nlz=0;lx=-c.hw-R;}else if(m===pr){nlx=1;nlz=0;lx=c.hw+R;}else if(m===pb){nlx=0;nlz=-1;lz=-c.hd-R;}else{nlx=0;nlz=1;lz=c.hd+R;}}
+      x=c.x+lx*c.co+lz*c.si;z=c.z-lx*c.si+lz*c.co;hit={nx:nlx*c.co+nlz*c.si,nz:-nlx*c.si+nlz*c.co};}}
+  return{x,z,hit};
+}
+function building(x,z,w,d,h,rot){addRect(x,z,w/2,d/2,rot);
   const g=new THREE.BoxGeometry(w,h,d);g.translate(0,h/2,0);
   const uv=g.attributes.uv;
   for(let f=0;f<6;f++){
@@ -461,7 +482,7 @@ for(const l of LOCS){
     if(distToRoad(x,z)<15||nearPad(x,z,60)||distToSide(x,z)<14||nearShop(x,z,24))continue;
     if(towns.some(t=>Math.hypot(t.x-x,t.z-z)<170)&&rnd()<.85)continue;
     const sc=rr(.7,1.6);o.position.set(x,0,z);o.scale.set(sc,sc*rr(.8,1.3),sc);o.rotation.y=rr(0,6);o.updateMatrix();
-    cm.setMatrixAt(n,o.matrix);tm.setMatrixAt(n,o.matrix);n++;
+    cm.setMatrixAt(n,o.matrix);tm.setMatrixAt(n,o.matrix);n++;addCirc(x,z,.9*sc);
   }
   cm.count=tm.count=n;scene.add(cm,tm);
 }
@@ -594,10 +615,20 @@ for(let k=0;k<46;k++){
   const truck=k%4===0,dir=k%2?1:-1;
   const lane=truck?6:(rnd()<.5?2:6);
   const off=dir>0?-lane:lane;
-  const v={mesh:truck?makeTruck():makeCar(),truck,dir,off,offT:off,s:rr(0,L),cruise:truck?rr(21,25):rr(27,37),speed:0,halfLen:truck?6.9:2.25,halfWid:truck?1.3:.95,blocked:0};
+  const v={mesh:truck?makeTruck():makeCar(),truck,road:0,dir,off,offT:off,s:rr(0,L),cruise:truck?rr(21,25):rr(27,37),speed:0,halfLen:truck?6.9:2.25,halfWid:truck?1.3:.95,blocked:0,cool:0};
   v.speed=v.cruise;scene.add(v.mesh);traffic.push(v);
 }
-function laneFree(v,off){for(const o of traffic){if(o===v||o.dir!==v.dir||Math.abs(o.off-off)>2.5)continue;let g=Math.abs(wrapS(o.s-v.s+L/2)-L/2);if(g<o.halfLen+v.halfLen+22)return false;}return true;}
+/* traffic on the connector roads; vehicles also swap between them and the main road at junctions */
+const CROSS_LANE=2.6;
+for(let k=0;k<15;k++){
+  const truck=k%5===0,dir=k%2?1:-1,r=CROSS[k%CROSS.length];
+  const v={mesh:truck?makeTruck():makeCar(),truck,road:r.id,dir,off:dir>0?-CROSS_LANE:CROSS_LANE,s:rr(0,r.len),cruise:truck?rr(21,25):rr(27,37),speed:0,halfLen:truck?6.9:2.25,halfWid:truck?1.3:.95,blocked:0,cool:0};
+  v.offT=v.off;v.speed=18;scene.add(v.mesh);traffic.push(v);
+}
+function roadSample(rd,s){if(!rd)return sampleAt(s);const r=CROSS[rd-1],f=clamp(s/r.step,0,r.n-1),i=Math.min(r.n-2,Math.floor(f)),a=f-i;
+  let x=lerp(r.tx[i],r.tx[i+1],a),z=lerp(r.tz[i],r.tz[i+1],a);const l=Math.hypot(x,z)||1;return{x:lerp(r.x[i],r.x[i+1],a),z:lerp(r.z[i],r.z[i+1],a),tx:x/l,tz:z/l};}
+const gapOn=(rd,from,to,dir)=>rd?(to-from)*dir:wrapS((to-from)*dir);
+function laneFree(v,off){for(const o of traffic){if(o===v||o.road!==0||o.dir!==v.dir||Math.abs(o.off-off)>2.5)continue;let g=Math.abs(wrapS(o.s-v.s+L/2)-L/2);if(g<o.halfLen+v.halfLen+22)return false;}return true;}
 
 /* ---------- bike (first-person) ---------- */
 const rig=new THREE.Group();scene.add(rig);
@@ -699,7 +730,9 @@ function makeShell(r){
   for(const lx of[-4,0,4])box(inner,2.4,.05,.6,lx,IH-.06,0,0xfff6dc);
   box(inner,8,1.1,1,0,.55,-ID/2+2,st.counter);box(inner,8.2,.08,1.15,0,1.12,-ID/2+2,st.top);
   FURNISH[r.type](inner,r);
-  const rx=r.oz,rz=-r.ox;
+  const rx=r.oz,rz=-r.ox,rot=Math.atan2(r.ox,r.oz);
+  for(const[x0,x1,z0,z1]of[[-SW/2,SW/2,-SD/2,-SD/2+.35],[-SW/2,-SW/2+.35,-SD/2,SD/2],[SW/2-.35,SW/2,-SD/2,SD/2],[-SW/2,-1.2,SD/2-.35,SD/2],[1.2,SW/2,SD/2-.35,SD/2],[-4.1,4.1,-ID/2+1.5,-ID/2+2.5]]){
+    const lx=(x0+x1)/2,lz=(z0+z1)/2;addRect(r.x+lx*rx+lz*r.ox,r.z+lx*rz+lz*r.oz,(x1-x0)/2,(z1-z0)/2,rot);}
   SHELLS.push({...r,g,inner,rx,rz,
     rects:[[-SW/2,SW/2,-SD/2,-SD/2+.35],[-SW/2,-SW/2+.35,-SD/2,SD/2],[SW/2-.35,SW/2,-SD/2,SD/2],[-SW/2,-1.2,SD/2-.35,SD/2],[1.2,SW/2,SD/2-.35,SD/2],[-4.1,4.1,-ID/2+1.5,-ID/2+2.5]],
     fx:r.x+r.ox*(SD/2+1.5),fz:r.z+r.oz*(SD/2+1.5)});
@@ -1295,6 +1328,11 @@ function frame(now){
   P.rev=lerp(P.rev||0,P.revHold>.35?1.3:0,Math.min(1,dt*4));if(P.rev<.02)P.rev=0;
   if(P.rev>0)P.yaw-=P.steer*.55*(P.rev/1.3)*dt;
   P.pos.x+=-Math.sin(P.yaw)*(P.v-P.rev)*dt;P.pos.z+=-Math.cos(P.yaw)*(P.v-P.rev)*dt;
+  if(!P.foot){const c=collideWorld(P.pos.x,P.pos.z,.6);
+    if(c.hit){P.pos.x=c.x;P.pos.z=c.z;const into=-(-Math.sin(P.yaw)*c.hit.nx-Math.cos(P.yaw)*c.hit.nz)*P.v;
+      if(into>7&&P.crashT<=0){P.crashT=1.5;P.v*=.15;P.shake=1;let dmg=0;if(P.job){dmg=P.job.tier.fragile?30:15;P.job.cond=Math.max(0,P.job.cond-dmg);}
+        sfx('crash',.9);$('flash').style.opacity=.45;setTimeout(()=>$('flash').style.opacity=0,120);toast('Crash!',P.job?'Cargo condition −'+dmg+'%':'That wall came out of nowhere');}
+      else if(into>0)P.v*=Math.max(.3,1-into/12);}}
   P.pos.x=clamp(P.pos.x,-1500,4300);P.pos.z=clamp(P.pos.z,-5200,2400);
   /* on foot: walk relative to where you look */
   if(P.foot&&live&&!snek.on){
@@ -1303,7 +1341,7 @@ function frame(now){
     const fx=-Math.sin(FT.yaw),fz=-Math.cos(FT.yaw),rx=Math.cos(FT.yaw),rz=-Math.sin(FT.yaw);
     FT.x+=(fx*f+rx*sd)/mag*sp*dt;FT.z+=(fz*f+rz*sd)/mag*sp*dt;
     FT.bob+=(f||sd)?dt*sp*3.2:0;
-    [FT.x,FT.z]=collideShells(FT.x,FT.z);
+    {const c=collideWorld(FT.x,FT.z,.35);FT.x=c.x;FT.z=c.z;}
     FT.x=clamp(FT.x,-1500,4300);FT.z=clamp(FT.z,-5200,2400);
   }
   if(live){
@@ -1343,19 +1381,30 @@ function frame(now){
     c.last=side;}
 
   /* traffic */
+  /* where the player is relative to whichever road they're on */
+  let pLatR=pLat,pDirR=pDir;
+  if(P.net.road){const r=P.nc.r,i=P.nc.i;pLatR=(P.pos.x-r.x[i])*(-r.tz[i])+(P.pos.z-r.z[i])*r.tx[i];pDirR=(-Math.sin(P.yaw)*r.tx[i]-Math.cos(P.yaw)*r.tz[i])>=0?1:-1;}
   for(const v of traffic){
-    let target=v.cruise;
-    for(const o of traffic){if(o===v||o.dir!==v.dir||Math.abs(o.off-v.off)>2.5)continue;
-      let gap=wrapS((o.s-v.s)*v.dir)-(o.halfLen+v.halfLen);if(gap<0||gap>40)continue;target=Math.min(target,o.speed-(40-gap)*.3);}
-    v.pb=false;if(Math.abs(pLat-v.off)<2.4){const g=wrapS((pS-v.s)*v.dir)-v.halfLen;if(g>0&&g<30&&v.cruise-P.v>5)v.pb=true;if(g>0&&g<12&&v.speed-P.v>4)v.cut=true;if(g>0&&g<34)target=Math.min(target,P.v-(34-g)*.4);}
+    let target=v.road?Math.min(v.cruise,v.truck?19:23):v.cruise;
+    for(const o of traffic){if(o===v||o.road!==v.road||o.dir!==v.dir||Math.abs(o.off-v.off)>2.5)continue;
+      let gap=gapOn(v.road,v.s,o.s,v.dir)-(o.halfLen+v.halfLen);if(gap<0||gap>40)continue;target=Math.min(target,o.speed-(40-gap)*.3);}
+    const sameRoad=!P.foot&&v.road===P.net.road;
+    v.pb=false;if(sameRoad&&Math.abs(pLatR-v.off)<2.4){const g=gapOn(v.road,v.s,P.net.d,v.dir)-v.halfLen;if(g>0&&g<30&&v.cruise-P.v>5)v.pb=true;if(g>0&&g<12&&v.speed-P.v>4)v.cut=true;if(g>0&&g<34)target=Math.min(target,P.v-(34-g)*.4);}
     target=Math.max(0,target);
     v.speed+=clamp(target-v.speed,-14*dt,4*dt);
     if(target<v.cruise-4)v.blocked+=dt;else v.blocked=0;
-    if(v.blocked>2.5&&!v.truck){const other=Math.sign(v.offT)*(Math.abs(v.offT)>4?2:6);if(laneFree(v,other)){v.offT=other;}v.blocked=0;}
-    if(!v.truck&&Math.abs(v.offT)===2&&rnd()<dt*.05&&laneFree(v,Math.sign(v.offT)*6))v.offT=Math.sign(v.offT)*6;
+    if(v.blocked>2.5&&!v.truck&&!v.road){const other=Math.sign(v.offT)*(Math.abs(v.offT)>4?2:6);if(laneFree(v,other)){v.offT=other;}v.blocked=0;}
+    if(!v.road&&!v.truck&&Math.abs(v.offT)===2&&rnd()<dt*.05&&laneFree(v,Math.sign(v.offT)*6))v.offT=Math.sign(v.offT)*6;
     v.off+=clamp(v.offT-v.off,-2*dt,2*dt);
-    v.s=wrapS(v.s+v.dir*v.speed*dt);
-    const q=sampleAt(v.s),fx=q.tx*v.dir,fz=q.tz*v.dir;
+    const step=v.speed*dt;v.cool-=dt;
+    if(!v.road){const prev=v.s;v.s=wrapS(v.s+v.dir*step);
+      /* turn off onto a connector road now and then */
+      if(v.cool<=0)for(const r of CROSS)for(const[js,inward]of[[r.la,1],[r.lb,-1]]){if(wrapS((js-prev)*v.dir)<=step&&rnd()<.3){
+        v.road=r.id;v.dir=inward;v.s=inward>0?0:r.len;v.off=v.offT=inward>0?-CROSS_LANE:CROSS_LANE;v.cool=8;}}}
+    else{const r=CROSS[v.road-1];v.s+=v.dir*step;
+      /* reached the main road: join it, heading either way */
+      if(v.s>r.len||v.s<0){const js=v.s>r.len?r.lb:r.la;v.road=0;v.dir=rnd()<.5?1:-1;v.s=js;const lane=v.truck?6:(rnd()<.5?2:6);v.off=v.offT=v.dir>0?-lane:lane;v.cool=8;}}
+    const q=roadSample(v.road,v.s),fx=q.tx*v.dir,fz=q.tz*v.dir;
     v.mesh.position.set(q.x-q.tz*v.off,0,q.z+q.tx*v.off);
     v.mesh.rotation.y=Math.atan2(-fx,-fz);
     if(live){const mp=v.mesh.position,d=Math.hypot(P.pos.x-mp.x,P.pos.z-mp.z);
@@ -1363,7 +1412,7 @@ function frame(now){
         if(v.truck)sfxAt('truck-pass',.9,mp.x,1.5,mp.z,1.2);else if(Math.abs(v.speed-P.v)>6||v.dir<0)sfxAt('car-pass',.8,mp.x,1,mp.z,.6);}
       else if(d>20)v.near=false;
       v.heldT=v.pb?(v.heldT||0)+dt:0;
-      const onc=pDir===-v.dir&&Math.abs(pLat-v.off)<3&&wrapS((pS-v.s)*v.dir)<70&&P.v>3;
+      const onc=sameRoad&&pDirR===-v.dir&&Math.abs(pLatR-v.off)<3&&gapOn(v.road,v.s,P.net.d,v.dir)>0&&gapOn(v.road,v.s,P.net.d,v.dir)<70&&P.v>3;
       if((v.heldT>1.5||v.cut||onc)&&!v.honked&&!v.truck){v.honked=true;v.honkT=6;sfxAt('car-horn',.8,mp.x,1,mp.z,1.2);}
       if(v.truck&&(v.heldT>2||v.cut||onc)&&!v.honked){v.honked=true;v.honkT=8;sfxAt(SFX['truck-horn']?'truck-horn':'car-horn',1.1,mp.x,2.5,mp.z,1.5);}
       v.cut=false;if(v.honked){v.honkT-=dt;if(v.honkT<=0)v.honked=false;}}
