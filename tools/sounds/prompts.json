@@ -410,5 +410,223 @@
     ],
     "text": "It's Big Rab, the fuel light's on, the rain's sideways and the sat nav's given up. Perfect conditions. Right, this one's a belter. Hold on to your handlebars!",
     "takes": 1
+  },
+  "radio-fenmoor-1": {
+    "prompt": "Instrumental classic country with twangy electric guitar, pedal steel, upright bass and a shuffling drum beat, 110 bpm, a dusty open road.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-fenmoor-2": {
+    "prompt": "Instrumental slow country ballad with warm acoustic guitar, weeping pedal steel and soft fiddle, 72 bpm, a sunset over the fields.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-fenmoor-3": {
+    "prompt": "Instrumental upbeat bluegrass with fast banjo, fiddle and mandolin, 140 bpm, a barn dance.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-fenmoor-4": {
+    "prompt": "Instrumental modern country rock with crunchy telecaster guitar, big drums and a catchy riff, 120 bpm, cruising down the highway.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-fenmoor-5": {
+    "prompt": "Instrumental honky-tonk country with jaunty piano, twangy guitar and walking bass, 116 bpm, a lively roadside bar.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-fenmoor-6": {
+    "prompt": "Instrumental gentle Americana with fingerpicked acoustic guitar, harmonica and brushed drums, 88 bpm, a quiet morning on the farm.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-fenmoor-ident": {
+    "prompt": "A short country radio station jingle with a warm, twangy sung vocal singing the words 'Fenmoor Country', backed by pedal steel and acoustic guitar, ending on a friendly strum.",
+    "seconds": 6,
+    "music": true,
+    "takes": 1,
+    "vocals": true
+  },
+  "radio-larch-1": {
+    "prompt": "Instrumental Baroque string orchestra piece with harpsichord continuo, lively and elegant, bright allegro tempo.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-larch-2": {
+    "prompt": "Instrumental slow, tender Romantic-era piano nocturne, solo piano, expressive and calm.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-larch-3": {
+    "prompt": "Instrumental grand Classical-era symphonic movement with full orchestra, horns and timpani, bold and joyful.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-larch-4": {
+    "prompt": "Instrumental gentle string quartet, slow and lyrical, warm cello melody, peaceful.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-larch-5": {
+    "prompt": "Instrumental sweeping late-Romantic orchestral piece with soaring strings and harp, cinematic and emotional.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-larch-6": {
+    "prompt": "Instrumental light and playful woodwind quintet with flute, oboe, clarinet, bassoon and horn, cheerful scherzo.",
+    "seconds": 130,
+    "music": true,
+    "takes": 1
+  },
+  "radio-larch-ident": {
+    "prompt": "A short, elegant classical radio station jingle: a refined choir singing the words 'Larch Classics' over a brief string orchestra flourish, ending on a soft chord.",
+    "seconds": 6,
+    "music": true,
+    "takes": 1,
+    "vocals": true
+  },
+  "radio-fenmoor-dj-1": {
+    "tts": true,
+    "voice": [
+      "Sarah",
+      "Alice",
+      "Charlotte",
+      "Matilda"
+    ],
+    "text": "Howdy, Aldmoor, you're tuned to Fenmoor Country, I'm Daisy Mae, and if you're riding past the Fenmoor fields right now, wave at the cows for me. They never wave back. Rude, honestly. Here's one for the open road.",
+    "takes": 1
+  },
+  "radio-fenmoor-dj-2": {
+    "tts": true,
+    "voice": [
+      "Sarah",
+      "Alice",
+      "Charlotte",
+      "Matilda"
+    ],
+    "text": "This is Fenmoor Country. Somebody rang in to say their sheep got loose on the back road again. If you see a sheep in a hurry, slow down, let it through, it's probably late for something. Aren't we all, darlin'.",
+    "takes": 1
+  },
+  "radio-fenmoor-dj-3": {
+    "tts": true,
+    "voice": [
+      "Sarah",
+      "Alice",
+      "Charlotte",
+      "Matilda"
+    ],
+    "text": "Now I know what you're thinking. Daisy Mae, is it really country if it's raining sideways in Aldmoor? And I say yes. Rain is very country. Mud is extremely country. Put your boots on and listen to this.",
+    "takes": 1
+  },
+  "radio-fenmoor-dj-4": {
+    "tts": true,
+    "voice": [
+      "Sarah",
+      "Alice",
+      "Charlotte",
+      "Matilda"
+    ],
+    "text": "Little traffic news for y'all. There's a tractor heading out of Fenmoor at a very relaxed pace. If you're stuck behind it, take a breath, enjoy the scenery, and maybe hum along to this one.",
+    "takes": 1
+  },
+  "radio-fenmoor-dj-5": {
+    "tts": true,
+    "voice": [
+      "Sarah",
+      "Alice",
+      "Charlotte",
+      "Matilda"
+    ],
+    "text": "Fenmoor Country, keeping you company on the long roads. My grandpa used to say, a full tank and a good song will get you anywhere. He also said that about pickled onions, so, mixed track record.",
+    "takes": 1
+  },
+  "radio-fenmoor-dj-6": {
+    "tts": true,
+    "voice": [
+      "Sarah",
+      "Alice",
+      "Charlotte",
+      "Matilda"
+    ],
+    "text": "You're listening to Daisy Mae on Fenmoor Country. Shout out to every courier carrying a wedding cake today. You are braver than any cowboy. Take those corners gentle, now.",
+    "takes": 1
+  },
+  "radio-larch-dj-1": {
+    "tts": true,
+    "voice": [
+      "Daniel",
+      "Brian",
+      "Bill",
+      "George"
+    ],
+    "text": "Good evening and welcome to Larch Classics. I'm Reginald. If you are currently weaving through traffic at speed, may I suggest that what follows is best enjoyed at a more dignified pace. Or at least within the posted limit.",
+    "takes": 1
+  },
+  "radio-larch-dj-2": {
+    "tts": true,
+    "voice": [
+      "Daniel",
+      "Brian",
+      "Bill",
+      "George"
+    ],
+    "text": "Larch Classics. A listener writes to ask whether this music is suitable for a motorway. Madam, all music is suitable for a motorway, if one has the correct posture. Sit up straight. Here is the next piece.",
+    "takes": 1
+  },
+  "radio-larch-dj-3": {
+    "tts": true,
+    "voice": [
+      "Daniel",
+      "Brian",
+      "Bill",
+      "George"
+    ],
+    "text": "That was rather lovely, wasn't it? I confess I had a small cry. Not about the music, the vending machine at Larch Cross Services ate my coins again. Onwards, to something soothing.",
+    "takes": 1
+  },
+  "radio-larch-dj-4": {
+    "tts": true,
+    "voice": [
+      "Daniel",
+      "Brian",
+      "Bill",
+      "George"
+    ],
+    "text": "This is Reginald on Larch Classics, where the strings are long, the pauses are dramatic and the tea is always slightly too hot. Do mind the weather this evening. Here is something to calm the nerves.",
+    "takes": 1
+  },
+  "radio-larch-dj-5": {
+    "tts": true,
+    "voice": [
+      "Daniel",
+      "Brian",
+      "Bill",
+      "George"
+    ],
+    "text": "I have been informed that a station called Moorland Rock exists. I shan't be listening. I simply wanted you to know that I know. Now then, something with considerably more violins.",
+    "takes": 1
+  },
+  "radio-larch-dj-6": {
+    "tts": true,
+    "voice": [
+      "Daniel",
+      "Brian",
+      "Bill",
+      "George"
+    ],
+    "text": "Larch Classics, refinement on the road. If your parcel is fragile, think of it as a Stradivarius. Handle it accordingly. And now, music.",
+    "takes": 1
   }
 }
