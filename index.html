@@ -652,6 +652,11 @@ const leanG=new THREE.Group();rig.add(leanG);
 const head=new THREE.Group();head.rotation.order='YXZ';leanG.add(head);head.add(camera);
 const dark=new THREE.MeshLambertMaterial({color:0x17181f}),dark2=new THREE.MeshLambertMaterial({color:0x26283a});
 const bike=new THREE.Group();leanG.add(bike);
+/* working mirrors: a small rear-facing camera renders to a texture; each mirror shows its half, flipped */
+const mirRT=new THREE.WebGLRenderTarget(320,120);
+const rearCam=new THREE.PerspectiveCamera(55,320/120,.5,700);rearCam.position.set(0,-.05,.3);rearCam.rotation.y=Math.PI;leanG.add(rearCam);
+const mirMat=new THREE.MeshBasicMaterial({map:mirRT.texture});
+function mirGeo(u0,u1){const g=new THREE.PlaneGeometry(.12,.046);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)<.5?u0:u1);return g;}
 {
   const fair=new THREE.Mesh(new THREE.BoxGeometry(.78,.3,.55),dark2);fair.position.set(0,-.86,-.82);fair.rotation.x=-.35;bike.add(fair);
   const tank=new THREE.Mesh(new THREE.BoxGeometry(.5,.25,.5),dark);tank.position.set(0,-.9,-.35);bike.add(tank);
@@ -659,7 +664,8 @@ const bike=new THREE.Group();leanG.add(bike);
   for(const s of[-1,1]){
     const grip=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.14,8),new THREE.MeshLambertMaterial({color:0x0b0b0f}));grip.rotation.z=Math.PI/2;grip.position.set(s*.44,-.58,-.6);bike.add(grip);
     const stalk=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.22,6),dark);stalk.position.set(s*.33,-.46,-.68);stalk.rotation.z=s*.6;bike.add(stalk);
-    const mir=new THREE.Mesh(new THREE.BoxGeometry(.13,.055,.02),new THREE.MeshBasicMaterial({color:0x6d86a8}));mir.position.set(s*.4,-.37,-.7);mir.rotation.y=s*-.25;bike.add(mir);
+    const mir=new THREE.Mesh(new THREE.BoxGeometry(.13,.055,.02),new THREE.MeshBasicMaterial({color:0x17181f}));mir.position.set(s*.4,-.37,-.7);mir.rotation.y=s*-.25;bike.add(mir);
+    const glass=new THREE.Mesh(s<0?mirGeo(1,.5):mirGeo(.5,0),mirMat);glass.position.z=.011;mir.add(glass);
     const knob=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.04,10),new THREE.MeshLambertMaterial({color:0xe0b020}));knob.position.set(s*.12,-.61,-.58);bike.add(knob);
   }
   const arc=new THREE.Mesh(new THREE.TorusGeometry(.26,.008,6,40,Math.PI),new THREE.MeshBasicMaterial({color:0x0a0a10}));arc.position.set(0,-.42,-.98);bike.add(arc);
@@ -1243,7 +1249,7 @@ W.gps=true;try{const v=localStorage.getItem('lm-gps');if(v!==null)W.gps=v==='1';
 const gpsC=document.createElement('canvas');gpsC.width=gpsC.height=256;const gctx=gpsC.getContext('2d');
 const gpsT=new THREE.CanvasTexture(gpsC);gpsT.anisotropy=renderer.capabilities.getMaxAnisotropy();
 const gpsScr=new THREE.Mesh(new THREE.PlaneGeometry(.15,.15),new THREE.MeshBasicMaterial({map:gpsT}));
-gpsScr.position.set(-.3,-.38,-.62);gpsScr.rotation.set(-.35,.2,0);bike.add(gpsScr);
+gpsScr.position.set(-.33,-.475,-.78);gpsScr.rotation.set(-.42,.25,0);bike.add(gpsScr);
 const gpsFrame=new THREE.Mesh(new THREE.BoxGeometry(.17,.17,.012),new THREE.MeshLambertMaterial({color:0x17181f}));gpsFrame.position.set(0,0,-.008);gpsScr.add(gpsFrame);
 function routeDist(dest){return P.net?route(P.net,{road:0,d:dest.s}).dist:roadDist(P.idx*D,dest.s);}
 function netDist(sa,sb){return route({road:0,d:sa},{road:0,d:sb}).dist;}
@@ -1558,6 +1564,7 @@ function frame(now){
     D.fillStyle='#1c2433';D.fillRect(76,228,360,12);D.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';D.fillRect(76,228,360*P.fuel/100,12);
     D.textAlign='right';D.fillText(Math.round(P.fuel)+'%',490,240);
     dashT.needsUpdate=true;}
+  if(!P.foot&&(P.mirF=(P.mirF||0)+1)%2===0){const sv=rainL.visible;renderer.setRenderTarget(mirRT);renderer.render(scene,rearCam);renderer.setRenderTarget(null);rainL.visible=sv;}
   renderer.render(scene,camera);
 }
 requestAnimationFrame(frame);
