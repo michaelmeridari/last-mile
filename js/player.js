@@ -14,6 +14,8 @@ if(hot?.ready)hot.ready(restore);else restore(hot?.data);
 /* ---------- input ---------- */
 const keys={};
 let phoneOpen=false,started=false,paused=false,boardOpen=false,locked=false,dragging=false,lookYaw=0,lookPitch=0,lastLook=0;
+/* testing cheat: F9 gives £1,000 */
+addEventListener('keydown',e=>{if(e.key==='F9'){e.preventDefault();P.cash+=1000;ledger('Cheat: test money',1000);toast('+£1,000 test money');}});
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();keys[k]=true;
   if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();

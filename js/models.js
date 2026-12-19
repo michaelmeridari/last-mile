@@ -24,7 +24,7 @@ function loadModels(){
   loadSet('city',CITY_NAMES,m=>{Object.assign(CITY,m);cityGo();});
   const tl=new THREE.TextureLoader();['variation-a','variation-b'].forEach((n,i)=>tl.load('models/city/Textures/'+n+'.png',t=>{t.flipY=false;t.magFilter=THREE.NearestFilter;_varTex[i+1]=t;cityGo();},undefined,cityGo));
   loadSet('food',FOOD_NAMES,m=>{Object.assign(FOOD,m);setFood();});
-  loadSet('bike',[BIKE.file],m=>{if(m[BIKE.file])setBikeModel(m[BIKE.file]);});
+  if(BIKE.own)useOwnBike();else loadSet('bike',[BIKE.file],m=>{if(m[BIKE.file])setBikeModel(m[BIKE.file]);});
 }
 
 /* same lighting model as the rest of the world, and cheaper on laptops */
@@ -162,7 +162,7 @@ function setFood(){for(const f of FOOD_SPOTS)placeFood(f);}
 
 /* ---------- the player's motorbike (Sketchfab, CC-BY: credit in the pause menu) ----------
    rot turns the model so its nose points along -z; fpY/fpZ sit it under the rider's eye */
-const BIKE={file:'green-concept',len:2.15,rot:Math.PI/2,fpY:-1.45,fpZ:-.35,credit:'Motorbike: "Green Motorbike Concept" by Sergey Pesotsky, CC-BY 4.0'};
+const BIKE={own:true,file:'green-concept',len:2.15,rot:Math.PI/2,fpX:.09,fpY:-1.45,fpZ:-.35,credit:'Motorbike: "Green Motorbike Concept" by Sergey Pesotsky, CC-BY 4.0'};
 function bikeCopy(src){
   const m=src.clone(true);m.rotation.y=BIKE.rot;const g=new THREE.Group();g.add(m);
   _bb.setFromObject(g);const sz=_bb.getSize(new THREE.Vector3()),c=_bb.getCenter(new THREE.Vector3());
@@ -173,7 +173,25 @@ function setBikeModel(src){
   src.traverse(o=>{if(o.isMesh&&o.material&&o.material.name&&/steclo|glass/i.test(o.material.name)){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.35;}});
   const pm=bikeCopy(src);pm.traverse(o=>{if(o.isMesh)o.castShadow=GFX.q>=2;});
   for(const c of parked.children)if(!c.userData.keep)c.visible=false;parked.add(pm);
-  const fm=bikeCopy(src);fm.position.set(0,BIKE.fpY,BIKE.fpZ);bike.add(fm);
+  const fm=bikeCopy(src);fm.position.set(BIKE.fpX,BIKE.fpY,BIKE.fpZ);bike.add(fm);
   for(const c of bike.children)if(c.userData.proxy)c.visible=false;
   const cr=document.getElementById('credits');if(cr)cr.textContent=BIKE.credit;
+}
+
+/* our own courier bike (js/mybike.js): parked copy plus a first-person copy whose bars steer */
+let OWNBIKE=null;
+function useOwnBike(){
+  const pk=makeCourierBike({head:headM,tail:tailM,dash:dashT});
+  pk.g.traverse(o=>{if(o.isMesh)o.castShadow=GFX.q>=2;});
+  for(const c of parked.children)c.visible=false;parked.add(pk.g);
+  const fp=makeCourierBike({head:headM,tail:tailM,noMirrors:true,dash:dashT});fp.g.position.set(0,-1.62,-.28);bike.add(fp.g);dash.visible=false;
+  for(const c of bike.children)if(c.userData.proxy)c.visible=false;
+  OWNBIKE={pk,fp};
+  const cr=document.getElementById('credits');if(cr)cr.textContent='';
+}
+/* every frame: wheels roll, bars follow your steering (more at low speed, a touch at speed) */
+function animOwnBike(dt){
+  if(!OWNBIKE)return;const fp=OWNBIKE.fp,a=(P.foot?0:P.v)*dt/fp.R;
+  fp.front.rotation.x-=a;fp.rear.rotation.x-=a;
+  fp.steer.rotation.y=-(P.steer||0)*(.08+.4*Math.max(0,1-P.v/18));
 }
