@@ -41,7 +41,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 #cash{font:italic 900 24px Rubik;color:var(--acc)}
 #rep{font-weight:700;font-size:13px;opacity:.85}
 #map{display:none}
-#dashHud{left:50%;bottom:16px;transform:translateX(-50%);width:340px;height:170px;border-radius:14px;border:4px solid #23202f;display:none}
 #gpsHud{right:16px;top:16px;width:180px;height:180px;border-radius:22px;border:5px solid #23202f;background:#0c0a1d;display:none}
 #prompt{left:50%;bottom:max(22%,206px);transform:translateX(-50%);background:var(--panel);padding:8px 16px;border-radius:10px;font-weight:700;display:none;white-space:nowrap}
 #toast{left:50%;top:22%;transform:translateX(-50%);text-align:center;font:italic 900 26px Rubik;opacity:0;transition:opacity .3s;max-width:90vw}
@@ -62,7 +61,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </div>
 <canvas class="hud" id="map" width="380" height="380"></canvas>
 <canvas class="hud" id="gpsHud" width="256" height="256"></canvas>
-<canvas class="hud" id="dashHud" width="512" height="256"></canvas>
 <style>
 #phone{position:fixed;right:24px;bottom:24px;width:270px;height:min(590px,88vh);border-radius:32px;background:#0c0a1d;border:7px solid #23202f;box-shadow:0 20px 50px rgba(0,0,0,.55);transform:translateY(calc(100% + 40px));transition:transform .35s cubic-bezier(.2,.8,.2,1);pointer-events:none;overflow:hidden;z-index:3;font-size:13px}
 #phone.open{transform:none}

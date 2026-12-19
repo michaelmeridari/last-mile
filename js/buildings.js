@@ -85,6 +85,9 @@ const parked=new THREE.Group();
   const tl=new THREE.Mesh(new THREE.BoxGeometry(.14,.06,.04),tailM);tl.position.set(0,.84,.9);parked.add(tl);
   const box=new THREE.Mesh(new THREE.BoxGeometry(.42,.32,.4),blk);box.position.set(0,1.02,.62);parked.add(box);
 }
+/* the real dash on the parked bike, same live screen as when riding */
+{const pd=new THREE.Mesh(new THREE.PlaneGeometry(.36,.18),new THREE.MeshBasicMaterial({map:dashT}));pd.position.set(0,1.23,-.5);pd.rotation.x=-.6;parked.add(pd);
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(.42,.03,.14),new THREE.MeshLambertMaterial({color:0x111111}));hood.position.set(0,1.31,-.57);hood.rotation.x=-.35;parked.add(hood);}
 parked.visible=false;scene.add(parked);
 const FT={x:0,z:0,yaw:0,pitch:0,bob:0};
 function bodyX(){return P.foot?FT.x:P.pos.x;}function bodyZ(){return P.foot?FT.z:P.pos.z;}
