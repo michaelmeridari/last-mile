@@ -1,0 +1,11 @@
+Model Information:
+* title:	Green Motorbike Concept
+* source:	https://sketchfab.com/3d-models/green-motorbike-concept-085caf36dec4463ba9f65750c5efef93
+* author:	Sergey Pesotsky (https://sketchfab.com/3d-spider)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Green Motorbike Concept" (https://sketchfab.com/3d-models/green-motorbike-concept-085caf36dec4463ba9f65750c5efef93) by Sergey Pesotsky (https://sketchfab.com/3d-spider) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

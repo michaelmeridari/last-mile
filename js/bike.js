@@ -10,18 +10,18 @@ const rearCam=new THREE.PerspectiveCamera(55,480/180,.5,700);rearCam.position.se
 const mirMat=new THREE.MeshBasicMaterial({map:mirRT.texture});
 function mirGeo(u0,u1){const g=new THREE.PlaneGeometry(.12,.046);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)<.5?u0:u1);return g;}
 {
-  const fair=new THREE.Mesh(new THREE.BoxGeometry(.78,.3,.55),dark2);fair.position.set(0,-.86,-.82);fair.rotation.x=-.35;bike.add(fair);
-  const tank=new THREE.Mesh(new THREE.BoxGeometry(.5,.25,.5),dark);tank.position.set(0,-.9,-.35);bike.add(tank);
-  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.8,8),dark);bar.rotation.z=Math.PI/2;bar.position.set(0,-.56,-.62);bike.add(bar);
+  const fair=new THREE.Mesh(new THREE.BoxGeometry(.78,.3,.55),dark2);fair.position.set(0,-.86,-.82);fair.rotation.x=-.35;bike.add(fair);fair.userData.proxy=1;
+  const tank=new THREE.Mesh(new THREE.BoxGeometry(.5,.25,.5),dark);tank.position.set(0,-.9,-.35);bike.add(tank);tank.userData.proxy=1;
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.8,8),dark);bar.rotation.z=Math.PI/2;bar.position.set(0,-.56,-.62);bike.add(bar);bar.userData.proxy=1;
   for(const s of[-1,1]){
-    const grip=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.14,8),new THREE.MeshLambertMaterial({color:0x0b0b0f}));grip.rotation.z=Math.PI/2;grip.position.set(s*.44,-.58,-.6);bike.add(grip);
+    const grip=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.14,8),new THREE.MeshLambertMaterial({color:0x0b0b0f}));grip.rotation.z=Math.PI/2;grip.position.set(s*.44,-.58,-.6);bike.add(grip);grip.userData.proxy=1;
     const stalk=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.22,6),dark);stalk.position.set(s*.33,-.46,-.68);stalk.rotation.z=s*.6;bike.add(stalk);
     const mir=new THREE.Mesh(new THREE.BoxGeometry(.13,.055,.02),new THREE.MeshBasicMaterial({color:0x17181f}));mir.position.set(s*.4,-.37,-.7);mir.rotation.y=s*-.25;bike.add(mir);
     const glass=new THREE.Mesh(s<0?mirGeo(1,.5):mirGeo(.5,0),mirMat);glass.position.z=.011;mir.add(glass);
     const knob=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.04,10),new THREE.MeshLambertMaterial({color:0xe0b020}));knob.position.set(s*.12,-.61,-.58);bike.add(knob);
   }
-  const arc=new THREE.Mesh(new THREE.TorusGeometry(.26,.008,6,40,Math.PI),new THREE.MeshBasicMaterial({color:0x0a0a10}));arc.position.set(0,-.42,-.98);bike.add(arc);
-  const scr=new THREE.Mesh(new THREE.PlaneGeometry(.6,.3),new THREE.MeshBasicMaterial({color:0x8899cc,transparent:true,opacity:.08,side:THREE.DoubleSide}));scr.position.set(0,-.55,-.95);scr.rotation.x=-.5;bike.add(scr);
+  const arc=new THREE.Mesh(new THREE.TorusGeometry(.26,.008,6,40,Math.PI),new THREE.MeshBasicMaterial({color:0x0a0a10}));arc.position.set(0,-.42,-.98);bike.add(arc);arc.userData.proxy=1;
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(.6,.3),new THREE.MeshBasicMaterial({color:0x8899cc,transparent:true,opacity:.08,side:THREE.DoubleSide}));scr.position.set(0,-.55,-.95);scr.rotation.x=-.5;bike.add(scr);scr.userData.proxy=1;
 }
 const dashC=document.createElement('canvas');dashC.width=512;dashC.height=256;const dctx=dashC.getContext('2d');
 const dashT=new THREE.CanvasTexture(dashC);dashT.anisotropy=renderer.capabilities.getMaxAnisotropy();
