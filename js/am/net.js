@@ -135,6 +135,12 @@ for(const r of ROADS){if(r.cls!=='slip'||r.mwEnd===undefined)continue;
   if(!best)continue;const sd=((far.x-best.x)*best.nx+(far.z-best.z)*best.nz)>=0?1:-1;
   const tx=best.x+best.nx*sd*9,tz=best.z+best.nz*sd*9,dx=tx-e.x,dz=tz-e.z,span=Math.min(220,r.len*.8);
   for(const p of r.pts){const ds=r.mwEnd===0?p.s:r.len-p.s;if(ds<span){const w=smooth(span,0,ds);p.x+=dx*w;p.z+=dz*w;}}
+  /* keep the rest of the slip on its own side of the smoothed motorway: 9 m out where it merges, clear of the carriageway beyond */
+  {const mwNear=(x,z)=>{let b=null,bd=1e9;for(const m of MW)for(let k=1;k<m.n;k++){const a=m.pts[k-1],c=m.pts[k];if(Math.abs(a.x-x)>500)continue;const q=segDist(x,z,[a.x,a.z],[c.x,c.z]);if(q.d<bd){bd=q.d;const l=Math.hypot(c.x-a.x,c.z-a.z)||1;b={x:lerp(a.x,c.x,q.t),z:lerp(a.z,c.z,q.t),nx:(c.z-a.z)/l,nz:-(c.x-a.x)/l};}}return b;};
+   for(let pass=0;pass<2;pass++)for(const p of r.pts){const ds=r.mwEnd===0?p.s:r.len-p.s,m=mwNear(p.x,p.z);if(!m)continue;
+     const off=(p.x-m.x)*m.nx*sd+(p.z-m.z)*m.nz*sd,req=9+11*smooth(0,160,ds);
+     if(off<req&&Math.hypot(p.x-tx,p.z-tz)<span+400){const push=req-off;p.x+=m.nx*sd*push;p.z+=m.nz*sd*push;}}
+   for(let it=0;it<3;it++)for(let i=1;i<r.pts.length-1;i++){const a=r.pts[i-1],b=r.pts[i+1],p=r.pts[i];p.x=(a.x+b.x+2*p.x)/4;p.z=(a.z+b.z+2*p.z)/4;}}
   let acc=0;const P_=r.pts;for(let i=0;i<P_.length;i++){if(i)acc+=Math.hypot(P_[i].x-P_[i-1].x,P_[i].z-P_[i-1].z);P_[i].s=acc;
     const a=P_[Math.max(0,i-1)],b=P_[Math.min(P_.length-1,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1;P_[i].tx=(b.x-a.x)/l;P_[i].tz=(b.z-a.z)/l;}r.len=acc;}
 
@@ -207,6 +213,9 @@ for(const r of ROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];const 
   for(let gx=Math.floor((Math.min(a.x,b.x)-pad)/NG_S);gx<=Math.floor((Math.max(a.x,b.x)+pad)/NG_S);gx++)
     for(let gz=Math.floor((Math.min(a.z,b.z)-pad)/NG_S);gz<=Math.floor((Math.max(a.z,b.z)+pad)/NG_S);gz++){const k=gx+','+gz;let l=NG.get(k);if(!l)NG.set(k,l=[]);l.push(r,i);}}
 /* the ground under a road before roads level it: used to find bridges */
+function onOtherRoad(x,z,y,self){const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S));if(!l)return false;
+  for(let k=0;k<l.length;k+=2){const o=l[k];if(o===self)continue;const i=l[k+1],a=o.pts[i-1],b=o.pts[i],q=segDist(x,z,[a.x,a.z],[b.x,b.z]);
+    if(q.d<o.half+.3&&Math.abs(lerp(a.y,b.y,q.t)-y)<2)return true;}return false;}
 function baseH(x,z){const save=roadFlatten;roadFlatten=null;const h=groundH(x,z);roadFlatten=save;return h;}
 function roadBelow(x,z,y,self){const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S));if(!l)return false;
   for(let k=0;k<l.length;k+=2){const r=l[k];if(r===self)continue;const i=l[k+1],a=r.pts[i-1],b=r.pts[i],q=segDist(x,z,[a.x,a.z],[b.x,b.z]);
@@ -299,9 +308,13 @@ for(const r of ROADS){
   let i=0;while(i<r.n){if(!P[i].br){i++;continue;}let j=i;while(j<r.n-1&&P[j+1].br)j++;
     const a=Math.max(0,i-1),b=Math.min(r.n-1,j+1);
     scene.add(boxRun(P,a,b,-r.half-.6,r.half+.6,-1.4,0,deckMat));
-    for(const s of[-1,1])scene.add(boxRun(P,a,b,s*(r.half+.2),s*(r.half+.6),0,1,deckMat));
+    /* parapets (and their collision) stop wherever another road joins at deck level, e.g. a roundabout */
+    for(const s of[-1,1]){let k0=-1;
+      for(let k=a;k<=b+1;k++){const open=k<=b&&!onOtherRoad(P[k].x-P[k].tz*s*(r.half+.4),P[k].z+P[k].tx*s*(r.half+.4),P[k].y,r);
+        if(open&&k0<0)k0=k;
+        if(!open&&k0>=0){if(k-1>k0){scene.add(boxRun(P,k0,k-1,s*(r.half+.2),s*(r.half+.6),0,1,deckMat));
+          for(let q=k0;q<k;q++)addRect(P[q].x-P[q].tz*s*(r.half+.4),P[q].z+P[q].tx*s*(r.half+.4),.3,4.5,Math.atan2(P[q].tx,P[q].tz));}k0=-1;}}}
     for(let k=a;k<=b;k+=4){const p=P[k],gh=baseH(p.x,p.z);if(p.y-gh>3){const pier=new THREE.Mesh(new THREE.BoxGeometry(r.half*1.2,p.y-gh,1.6),deckMat);pier.position.set(p.x,(p.y+gh)/2-1.4,p.z);pier.rotation.y=Math.atan2(p.tx,p.tz);scene.add(pier);}}
-    for(let k=a;k<=b;k++)for(const s of[-1,1])addRect(P[k].x-P[k].tz*s*(r.half+.4),P[k].z+P[k].tx*s*(r.half+.4),.3,4.5,Math.atan2(P[k].tx,P[k].tz));
     i=j+1;}
   /* the tunnel: walls, roof and a line of lights */
   if(r.tunnel){scene.add(boxRun(P,0,r.n-1,-r.half-1,r.half+1,0,7.5,tunnelMat));

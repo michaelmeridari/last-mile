@@ -47,7 +47,7 @@ function drawDial(){
   g.fillStyle=radio.st>=0?'#5fe3ff':'#8a93a8';g.font='700 11px Rubik, sans-serif';const nm=radio.st>=0?STATIONS[radio.st].name:(radio.freq<OFF_BELOW?'':'static');g.fillText(nm,c,c+18);
   dialT.needsUpdate=true;radio.dirty=false;
 }
-const hl=new THREE.SpotLight(0xfff1d6,2,170,.38,.6,1);hl.position.set(0,-.8,-1);leanG.add(hl);
+const hl=new THREE.SpotLight(0xfff1d6,1.5,170,.38,.6,1);hl.position.set(0,-.8,-1);leanG.add(hl);
 const hlT=new THREE.Object3D();hlT.position.set(0,-1.6,-40);leanG.add(hlT);hl.target=hlT;
 
 /* rain */
