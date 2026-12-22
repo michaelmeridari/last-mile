@@ -37,7 +37,7 @@ function homePlot(cands,w,d,gap,pad){cands.sort((a,b)=>a.d-b.d);
 function placeHomes(){
   const near=(x,z,max,cls,score)=>{const c=[];for(const r of ROADS){if(!cls.includes(r.cls))continue;for(let i=6;i<r.n-6;i+=2){const p=r.pts[i],d=Math.hypot(p.x-x,p.z-z);if(d<max)c.push({r,i,d:score?score(p,d,r):d});}}return c;};
   const take=(k,s,w,d,pad,name)=>{if(!s)return;HSITES[k]=s;addPad(s.x,s.z,pad,s.y);addPad((s.x+s.front.x)/2,(s.z+s.front.z)/2,pad*.75,s.y);YARDS.push({x:s.front.x,z:s.front.z,r:12},{x:s.x,z:s.z,r:Math.max(w,d)/2+3});
-    SHELL_REQ.push({x:s.x,z:s.z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:k,name,hw:w/2});};
+    SHELL_REQ.push({x:s.x,z:s.z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:k,name,drv:w/2});};
   const pl=n=>PLACES.find(p=>p.name===n);
   {/* on the edge of the middle of Aldbury, on the hotel's side, the balconies looking along the edge: half city, half country */
     const c=pl('Aldbury'),hx=HOTEL?HOTEL.s.x-c.x:1,hz=HOTEL?HOTEL.s.z-c.z:1,hl=Math.hypot(hx,hz)||1;
@@ -62,7 +62,7 @@ function placeHomes(){
         /* room for the yard and the barn on its right */
         const x=p.x+nx*(r.half+13)-nz*14,z=p.z+nz*(r.half+13)+nx*14,x2=p.x+nx*(r.half+13)+nz*14,z2=p.z+nz*(r.half+13)-nx*14;c.push({r,i,side:[side],d:Math.abs(sd+42)+(nearRoad(x,z,7)||nearRoad(x2,z2,7)?60:0)});}}}
     const s=homePlot(c,19,14,6,13);take('farm',s,18,14,13,'Hawthorn Farm');
-    if(s){pastureAt={x:s.x+s.oz*7-s.ox*20,z:s.z-s.ox*7-s.oz*20,r:66};const x=s.x+s.oz*15,z=s.z-s.ox*15;addPad(x-s.ox*3,z-s.oz*3,14,s.y);YARDS.push({x,z,r:14});SHELL_REQ.push({x,z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:'farm',name:'Hawthorn Farm yard',hw:8});}}
+    if(s){pastureAt={x:s.x+s.oz*7-s.ox*20,z:s.z-s.ox*7-s.oz*20,r:66};const x=s.x+s.oz*15,z=s.z-s.ox*15;addPad(x-s.ox*3,z-s.oz*3,14,s.y);YARDS.push({x,z,r:14});SHELL_REQ.push({x,z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:'farm',name:'Hawthorn Farm yard',drv:8});}}
 }
 
 /* ================= 2. building them ================= */
@@ -461,6 +461,8 @@ function buildHomes(){
   /* the Homes app: one more icon, drawn into the same panel as Crew and Style */
   APPS.push({id:'homes',name:'Homes',icon:ICON('#b5603c','<path d="M3 11l9-7 9 7M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>')});
   {const oa=openApp;openApp=function(id){oa(id);if(id==='homes'){$('phC').hidden=true;$('phK').hidden=false;$('phK').scrollTop=0;HOWN.sig='';drawHomes();}};}
+  /* if the whole purse is kept (purse.js), the loan is in there already */
+  try{HM.purse=!!localStorage.getItem('lm-purse');}catch(_){}
   homeWord();
   /* you wake up at home, so that's the bit of Aldmoor to load first */
   const h=myHome(),b=h&&homeBay(h);if(b){P.pos.set(b.x,surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw});}
@@ -658,7 +660,7 @@ function updateHomes(dt,live){
   if(!P.foot&&HM.cur)homeLeave();const x=bodyX(),z=bodyZ(),night=FX.night.value;
   hGlow.color.setRGB(lerp(.15,1,night),lerp(.19,.80,night),lerp(.23,.50,night));
   /* a mortgage outlives a visit; the bank's loan doesn't, so remember it here */
-  if(!HM.on){HM.on=true;if(HOWN.owe>0&&!P.loan)P.loan=HOWN.owe;homesChanged();}
+  if(!HM.on){HM.on=true;if(HOWN.owe>0&&!P.loan&&!HM.purse)P.loan=HOWN.owe;homesChanged();}
   if(HOWN.owe>0&&(HM.owT=(HM.owT||0)-dt)<0){HM.owT=2;const q=Math.min(HOWN.owe,Math.max(0,P.loan));if(q!==HOWN.owe){HOWN.owe=q;saveHomes();}}
   for(const c of LIFTS){if(c.el<900)c.el+=dt;}
   for(const B of HBLD){const d=Math.hypot(B.x-x,B.z-z),near=d<(B.lifts?90:75),me=HM.cur===B;

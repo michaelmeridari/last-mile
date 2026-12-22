@@ -205,7 +205,7 @@ const FORESTS=TER.forest.map(f=>f.P);
 const MOORS=TER.moor.map(m=>m.P);
 /* street lamps and benches, bucketed by tile */
 /* keep the way in to every shop clear */
-const doorway=(x,z)=>SHELL_REQ.some(s=>{const dx=x-s.x,dz=z-s.z,al=dx*s.ox+dz*s.oz;return al>6&&al<15&&Math.abs(dx*s.oz-dz*s.ox)<(s.hw||2.4);});
+const doorway=(x,z)=>SHELL_REQ.some(s=>{const dx=x-s.x,dz=z-s.z,al=dx*s.ox+dz*s.oz;return al>6&&al<15&&Math.abs(dx*s.oz-dz*s.ox)<(s.drv||2.4);});
 const LAMPS=new Map(),BENCHES=new Map(),PLANTERS=new Map();
 const bucket=(M,x,z,v)=>{const k=tileKey(x,z);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 for(const r of ROADS){
