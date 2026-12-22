@@ -1,0 +1,134 @@
+/* ---------- messages: everything the game needs to tell you comes by phone ----------
+   Two contacts: Maud on dispatch at Last Mile, and Aldmoor Recovery. Their words are on the left, yours
+   on the right, with a few replies to pick from. When a message lands the top of the phone slides up in
+   the corner and buzzes. Notes from other apps (the bank, the wildlife book) slide up quietly. */
+const PALS={dispatch:{name:'Maud',sub:'Last Mile dispatch',col:'#c8643c',i:'M'},recovery:{name:'Recovery',sub:'Aldmoor Recovery',col:'#3f7fd8',i:'R'}};
+const MSG={th:{dispatch:[],recovery:[]},opt:{dispatch:[],recovery:[]},q:{dispatch:[],recovery:[]},typing:{},un:{dispatch:0,recovery:0},view:'dispatch',told:{},step:0,way:null,held:null,banner:null,bq:[],bt:0,dirty:true,t:0,idle:0,stuck:0,stuckAt:-999,wasFuel:100,wasWarm:100,wasJob:null,ring:0};
+try{Object.assign(MSG.told,JSON.parse(localStorage.getItem('lm-told')||'{}'));}catch(_){}
+function told(k){if(MSG.told[k])return true;MSG.told[k]=1;try{localStorage.setItem('lm-told',JSON.stringify(MSG.told));}catch(_){}return false;}
+/* {w} in a message is whatever key that action is on */
+const kk=s=>s.replace(/\{(.)\}|\{(\w+)\}/g,(_,a,b)=>keyLabel(a||b));
+/* send some messages in a row, then offer replies: [label, what happens, keep] */
+function tell(who,lines,opts){const q=MSG.q[who];lines.forEach((l,i)=>q.push({s:kk(l),t:i?.7+Math.min(1.7,l.length*.014):.35}));if(opts)q.push({o:opts,t:.25});MSG.dirty=true;}
+function pushMsg(who,me,s){const hh=Math.floor(W.hour),mm=Math.floor((W.hour-hh)*60);MSG.th[who].push({me,s,h:String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')});if(MSG.th[who].length>40)MSG.th[who].shift();MSG.dirty=true;}
+const reading=who=>phoneOpen&&phApp==='msg'&&MSG.view===who;
+function reply(i){const who=MSG.view,l=optsFor(who),o=l[i];if(!o)return;pushMsg(who,true,o[0]);MSG.opt[who]=MSG.opt[who].filter(q=>q!==o&&q[2]&&q[2]!==o[2]);sfx('phone-pop',.45);MSG.idle=0;if(o[1])o[1]();MSG.dirty=true;}
+
+/* ---- what you can always ask ---- */
+function optsFor(who){
+  if(MSG.q[who].length)return[];if(MSG.opt[who].length)return MSG.opt[who];
+  if(who==='recovery')return[['Send the truck, please (£40)',()=>truck()],['Can you drop me at my hotel? (free)',()=>lift()]];
+  if(P.job)return[['How am I doing for time?',()=>{const j=P.job,km=(routeDist(j.dest)/1000).toFixed(1);tell('dispatch',[j.left>=0?km+' km to '+j.dest.name+' with '+fmtTime(j.left)+' on the clock.':km+' km to go and you\'re over time. Get it there in one piece and we\'ll still see something for it.']);}],
+    ['I can\'t do this one',()=>tell('dispatch',['I can send somebody else, but it\'ll cost you a point of reputation. Sure?'],[['Yes, sorry',()=>{P.job=null;P.rep=Math.max(0,P.rep-1);tell('dispatch',['Not to worry. Somebody will come and collect it.']);}],['No, I\'ll finish it',()=>tell('dispatch',['Good. Mind how you go.'])]])],['Remind me how something works',helpMenu]];
+  return[['Any work going?',()=>offer(true)],['Remind me how something works',helpMenu]];
+}
+function helpMenu(){const T=(l,...s)=>[l,()=>tell('dispatch',s)];
+  tell('dispatch',['Course. What\'s puzzling you?'],[
+    T('Riding','{w} to go, {s} to brake, {a} and {d} to steer. Once you\'ve stopped, hold {s} to back up.','{l} goes through your lights: dipped, full beam, off. The mouse wheel sets a speed limiter.','Every key is in Controls on the pause screen ({p}), and you can change any of them.'),
+    T('Jobs and pay','Ask me for work, or stop at any depot and press {e}. You get paid on condition, with a bit extra if you\'re quick.','Distance and time left are across the top of your GPS. The little crate on your dash is how the parcel\'s feeling.'),
+    T('Fuel and keeping warm','Park by a pump at any services, get off with {b}, then hold {f}.','Cafés are the cure for cold. Walk in and press {e} at the counter.'),
+    T('Riding with a mate','Both on the same link and you\'ll share the roads. {g} beeps or waves, {j} joins their delivery and {u} catches you up to them.')]);}
+
+/* ---- jobs by message: Maud holds one for you at a depot nearby ---- */
+function offer(asked){
+  const near=towns.slice().sort((a,b)=>Math.hypot(a.x-bodyX(),a.z-bodyZ())-Math.hypot(b.x-bodyX(),b.z-bodyZ())),from=near[Math.random()<.7?0:1]||near[0],T=TIERS.filter(t=>!t.rep||P.rep>=t.rep),j=makeJob(from,pick(T));
+  const a='£'+j.pay+' for '+({Standard:'a standard run',Express:'an express run',Priority:'a priority run',Fragile:'something fragile'})[j.tier.name]+': '+j.cargo.toLowerCase()+' from '+from.name+' to '+j.dest.name+', '+(j.d/1000).toFixed(1)+' km.';
+  tell('dispatch',asked?[a]:['Something\'s just come in.',a],[['I\'ll take it',()=>{MSG.held=j;MSG.way=from;tell('dispatch',['It\'s yours. I\'ve put the '+from.name+' depot on your GPS, and they\'ll keep it behind the counter.']);},'job'],['Anything else?',()=>offer(true),'job'],['Not right now',()=>{MSG.idle=-120;tell('dispatch',['Righto. You know where I am.']);},'job']]);
+}
+
+/* ---- recovery ---- */
+function truck(){if(P.cash<40){tell('recovery',['It\'s £40 for the truck, and you\'re short. I\'ll run you back to your hotel for nothing if you like.'],[['Go on then',()=>lift()],['I\'ll manage',null]]);return;}
+  tell('recovery',['On our way.']);MSG.later=[1.6,()=>blackout(()=>{const l=recover();tell('recovery',['That\'s you at '+l.name+', with enough in the tank to be going on with. £40 on your account.']);})];}
+function lift(){tell('recovery',['No bother. Hop in.']);MSG.later=[1.6,goHotel];}
+function goHotel(){blackout(()=>{toHotel();if(phoneOpen)setPhone(false);tell('recovery',['Back at the Lantern. Your bike\'s outside'+(P.job?', and your parcel\'s still on it.':'.')]);});}
+function ringRecovery(){setPhone(true);openApp('msg');MSG.view='recovery';MSG.un.recovery=0;MSG.dirty=true;if(!MSG.th.recovery.length)tell('recovery',['Aldmoor Recovery. What do you need?']);}
+
+/* ---- the first shift ---- */
+function greeting(){const h=W.hour;return h>=4&&h<12?'Morning':h<18&&h>=12?'Afternoon':'Evening';}
+function firstShift(){
+  MSG.step=1;const more=[['Morning'===greeting()?'Morning, Maud. Ready when you are':'Hello, Maud. Ready when you are',getUp,'tut'],['I know the ropes. What\'s going?',()=>{MSG.step=9;told('tutorial');offer(true);},'tut']];
+  tell('dispatch',[greeting()+'! Maud here, on dispatch at Last Mile. Welcome to Aldmoor.','You\'re in room '+P.room+' at the Lantern Hotel, on us. I\'ll send you your work on here, and anything else you need to know.'],more);
+}
+function getUp(){MSG.step=2;tell('dispatch',['Lovely. It\'s {w} {a} {s} {d} to get about, with the mouse to look round. Hold {shift} if you\'re in a hurry.','Your bike\'s parked out front: down the corridor, through the lobby and out. Stand next to it and press {b} to get on.'],[['On my way down',null,'tut'],['Can I change the keys?',()=>tell('dispatch',['You can. Press {p} to pause, then Controls. Everything\'s listed there.']),'tut']]);}
+function onBike(){MSG.step=3;MSG.opt.dispatch=[];const d=HOTEL.depot;MSG.way=d;tell('dispatch',['There you are. {w} to go, {s} to brake, {a} and {d} to steer. Hold {s} once you\'ve stopped to back up.','The left-hand screen on your bars is the GPS. I\'ve set it for our '+d.name+' depot, so follow the green line.']);}
+function atDepot(){MSG.step=4;tell('dispatch',['That\'s the depot. Pull up outside and press {e} to see the board, or get off and ask at the counter.','Take any job you fancy. The number of the job picks it.']);}
+function firstJob(j){MSG.step=5;tell('dispatch',['Good choice. '+j.dest.name+' is on your GPS, with your distance and time along the top.','Knocks and crashes bring the condition down, and we\'re paid on condition. No heroics.']);}
+
+function deliveredMsg(j,pay,onTime,dr){
+  const c=Math.round(j.cond),bad=c<60;
+  tell('dispatch',[j.dest.name+' have signed for it'+(onTime?'':', late')+'. £'+pay+' in your account.'+(bad?' It turned up at '+c+'%, so go gently next time.':c>97&&onTime?' Not a scratch on it.':'')+(dr>0?' Reputation up to '+P.rep+'.':dr<0?' They weren\'t thrilled, so your reputation\'s down to '+P.rep+'.':'')]);
+  if(MSG.step>0&&MSG.step<9){MSG.step=9;told('tutorial');tell('dispatch',['That\'s your first one done. From here, message me when you want work, or stop at any depot.','If you\'re ever stuck, {r} rings Recovery. They\'ll take you to the services, or back to your hotel.']);}
+  if(P.rep>=3&&!told('priority'))tell('dispatch',['People are asking for you by name. You can have priority jobs now: medical, mostly. Good money, short on time.']);
+  MSG.idle=0;
+}
+
+/* ---- things worth a message, as they come up ---- */
+function watchThings(dt){
+  const M=MSG,riding=!P.foot&&AB.bike<0,busy=M.step>0&&M.step<5;
+  if(M.step===2&&!P.foot||M.step===1&&!P.foot)onBike();
+  if(M.step===3&&Math.hypot(HOTEL.depot.x-bodyX(),HOTEL.depot.z-bodyZ())<45)atDepot();
+  if(P.job&&P.job!==M.wasJob){const j=P.job;M.held=null;M.way=null;M.opt.dispatch=M.opt.dispatch.filter(o=>o[2]!=='job');if(busy)firstJob(j);
+    if(j.sea&&!told('ferry'))tell('dispatch',['That one goes over the water, so the GPS will take you to the quay. Ride on when the boat\'s in, and get off and stretch your legs if you like. There\'s a café aboard.']);
+    if(j.tier.fragile&&!told('fragile'))tell('dispatch',['One thing with fragile: brake early and stay on the tarmac. They\'ll notice.']);}
+  M.wasJob=P.job;
+  if(M.way&&Math.hypot(M.way.x-bodyX(),M.way.z-bodyZ())<32&&P.v<6){if(M.way.type==='services'&&P.fuel<90){}else M.way=null;}
+  if(M.way&&M.way.type==='services'&&P.fuel>60)M.way=null;
+  /* fuel */
+  if(P.fuel<20&&M.wasFuel>=20&&P.fuel>0){const s=nearServices(),first=!told('fuel');tell('dispatch',[first?'Your bike says it\'s under a fifth of a tank. Pull in at any services, park by a pump, get off with {b} and hold {f}.':'You\'re getting low on fuel again.'],[['Take me to the nearest pump',()=>{M.way=s;tell('dispatch',[s.name+', '+(routeDist(s)/1000).toFixed(1)+' km. It\'s on your GPS.']);},'fuel'],['I\'ll keep an eye on it',null,'fuel']]);}
+  if(P.fuel<=0&&M.wasFuel>0)needHelp('You\'ve run dry, by the look of it. £40 gets you a truck to the nearest services and a splash in the tank.');
+  M.wasFuel=P.fuel;
+  /* cold, wet, dark */
+  if(P.warm<38&&M.wasWarm>=38&&!busy)tell('dispatch',[told('cold')?'You sound frozen. Find a café.':'I can hear your teeth from here. Your hands go first when you\'re cold, so get into a café and have something hot.']);M.wasWarm=P.warm;
+  if(riding&&!busy){if(W.rain>.3&&!told('rain'))tell('dispatch',['Rain\'s here. You\'ve less grip in the wet, so brake early and take the bends slower.']);
+    if(FX.night.value>.55&&!told('night'))tell('dispatch',['Getting dark. {l} switches between dipped and full beam.']);}
+  if(P.job&&P.job.left<0&&!P.job.lateTold){P.job.lateTold=1;tell('dispatch',['You\'re over time on that one. Still worth bringing in, just not for full money.']);}
+  if(P.job&&P.job.cond<45&&!P.job.condTold){P.job.condTold=1;tell('dispatch',['What are you doing to that parcel? It\'s down to '+Math.round(P.job.cond)+'%.']);}
+  /* going nowhere with the throttle open */
+  const go=keys['w']||keys['arrowup'];M.stuck=!P.foot&&go&&P.v<.6&&P.fuel>0&&AB.bike<0?M.stuck+dt:0;
+  if(M.stuck>5&&M.t-M.stuckAt>90){M.stuckAt=M.t;needHelp('You don\'t seem to be getting anywhere. Want a hand?');}
+  /* quiet for a while: something comes in */
+  if(!busy&&!P.job&&!COOP.ride&&!M.held&&M.step===9&&!M.q.dispatch.length&&!M.opt.dispatch.length)M.idle+=dt;
+  if(M.idle>50){M.idle=-60;offer();}
+}
+function nearServices(){let b=null,bd=1e12;for(const l of LOCS){if(l.type!=='services')continue;const d=Math.hypot(l.x-P.pos.x,l.z-P.pos.z);if(d<bd){bd=d;b=l;}}return b;}
+function needHelp(s){MSG.opt.recovery=[];tell('recovery',[s],[['Send the truck, please (£40)',()=>truck()],['Take me back to the hotel (free)',()=>lift()],['I\'m all right, thanks',()=>tell('recovery',['Right you are. Ring if you need us.'])]]);}
+
+/* ---- the phone in the corner ---- */
+function note(app,s){MSG.bq.push({who:null,name:app,s:keyText(s),t:3.4});}
+function updateMessages(dt,live){
+  const M=MSG;if(!live)return;{const h=Math.floor(W.hour),c=String(h).padStart(2,'0')+':'+String(Math.floor((W.hour-h)*60)).padStart(2,'0');if(c!==M.clock)$('phT').textContent=M.clock=c;}M.t+=dt;
+  if(M.step===0&&M.t>1.8){if(M.told.tutorial){M.step=9;tell('dispatch',[greeting()+'. You\'re in room '+P.room+' again, and the bike\'s out front.'],[['Any work going?',()=>offer(true),'tut'],['Remind me how something works',helpMenu,'tut']]);}else firstShift();if(M.crewIn){const n=M.crewIn;M.crewIn=null;crewIn(n);}}
+  if(M.later&&(M.later[0]-=dt)<=0){const f=M.later[1];M.later=null;f();}
+  watchThings(dt);
+  for(const who in M.q){const q=M.q[who];M.typing[who]=q.length&&q[0].s;if(!q.length)continue;if((q[0].t-=dt)>0)continue;const m=q.shift();M.dirty=true;
+    if(m.o){M.opt[who]=[...m.o,...M.opt[who].filter(o=>o[2]&&!m.o.some(n=>n[2]===o[2]))].slice(0,5);continue;}
+    pushMsg(who,false,m.s);if(reading(who)){sfx('phone-pop',.3);continue;}
+    M.un[who]++;const b=M.banner&&M.banner.who===who?M.banner:M.bq.find(b=>b.who===who);if(b){b.s=m.s;b.t=6.5;b.new=1;}else M.bq.push({who,name:PALS[who].name,s:m.s,t:6.5});}
+  /* the banner: one at a time, and the first one waits for you */
+  const el=$('phN'),ph=$('phone');
+  if(M.banner){const b=M.banner;const wait=b.who&&!M.told.tab&&!phoneOpen;if(!wait)b.t-=dt;if(b.new){b.new=0;showBanner(b);}
+    if(wait&&(M.ring-=dt)<0){M.ring=3.6;buzzPhone();}
+    if(b.t<=0||b.who&&reading(b.who)){M.banner=null;ph.classList.remove('peek');el.classList.remove('on');M.bt=.45;}}
+  else if((M.bt-=dt)<=0&&M.bq.length){const b=M.bq.shift();if(!(b.who&&reading(b.who))){M.banner=b;showBanner(b);if(b.who){buzzPhone();M.ring=3.6;}}}
+  $('phTip').hidden=!(M.banner&&M.banner.who&&!M.told.tab&&!phoneOpen);
+  if(phoneOpen&&phApp==='msg')drawChat();
+}
+function buzzPhone(){const p=$('phone');sfx('phone-buzz',.6);p.classList.remove('buzz');void p.offsetWidth;p.classList.add('buzz');}
+function showBanner(b){const el=$('phN'),p=$('phone');el.querySelector('b').textContent=b.name;el.querySelector('span').textContent=b.who?PALS[b.who].sub:'';el.querySelector('p').textContent=b.s;el.style.setProperty('--c',b.who?PALS[b.who].col:'#3a3f58');el.classList.add('on');
+  p.style.setProperty('--pk',(el.offsetTop+el.offsetHeight+16)+'px');p.classList.add('peek');$('phTip').textContent='Press '+keyLabel('tab')+' to open your phone';$('phTip').style.bottom=(el.offsetTop+el.offsetHeight+34)+'px';}
+/* opening the phone: straight to whoever is trying to reach you */
+function phoneStart(){const u=MSG.banner&&MSG.banner.who||(MSG.un.recovery?'recovery':MSG.un.dispatch?'dispatch':null);if(u){told('tab');MSG.view=u;return'msg';}return'home';}
+function unread(){return MSG.un.dispatch+MSG.un.recovery;}
+function drawChat(){
+  const M=MSG,who=M.view;if(M.un[who]){M.un[who]=0;M.dirty=true;}const ty=!!M.typing[who];if(ty!==M.ty){M.ty=ty;M.dirty=true;}if(!M.dirty)return;M.dirty=false;
+  const mk=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e;};
+  const tabs=$('phWt');tabs.innerHTML='';for(const id in PALS){const p=PALS[id],b=mk('button',id===who?'on':'');b.dataset.pal=id;const i=mk('i','',p.i);i.style.background=p.col;const d=mk('div');d.append(mk('b','',p.name),mk('small','',p.sub));b.append(i,d);if(M.un[id])b.append(mk('em','',M.un[id]));tabs.append(b);}
+  const l=$('phWm');l.innerHTML='';if(!M.th[who].length)l.append(mk('div','none',who==='recovery'?'Stuck, or out of fuel? They come out to you.':'No messages yet'));
+  M.th[who].forEach((m,k)=>{const p=M.th[who][k-1];if(!p||p.h!==m.h&&p.me!==m.me&&!m.me)l.append(mk('div','when',m.h));l.append(mk('div',m.me?'bub me':'bub',m.s));});if(ty){const t=mk('div','bub ty');t.append(mk('i'),mk('i'),mk('i'));l.append(t);}
+  const r=$('phWr');r.innerHTML='';optsFor(who).forEach((o,i)=>{const b=mk('button','');b.dataset.rep=i;b.append(mk('kbd','',i+1),document.createTextNode(o[0]));r.append(b);});
+  l.scrollTop=l.scrollHeight;
+}
+$('phW').addEventListener('click',e=>{const t=e.target.closest('[data-pal]');if(t){MSG.view=t.dataset.pal;MSG.dirty=true;return;}const r=e.target.closest('[data-rep]');if(r)reply(+r.dataset.rep);});
+$('phone').addEventListener('click',()=>{if(!phoneOpen&&started&&!paused)setPhone(true);});
+addEventListener('keydown',e=>{if(!e.repeat&&started&&!paused&&!boardOpen&&phoneOpen&&phApp==='msg'&&/^[1-5]$/.test(e.key))reply(+e.key-1);});
+$('toHotel').onclick=()=>{setPause(false);if(boardOpen)closeBoard();blackout(()=>toHotel());tryLock();};

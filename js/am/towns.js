@@ -89,9 +89,18 @@ for(const sv of SERVICES){
   const tx_=sv.x+sv.dx*62-sv.nx*14,tz_=sv.z+sv.dz*62-sv.nz*14;t.position.set(tx_,y,tz_);t.rotation.y=Math.atan2(sv.nx,sv.nz)+Math.PI;scene.add(t);addCirc(tx_,tz_,.3);
 }
 const towns=LOCS.filter(l=>l.type==='town');
-/* where the game starts: on the road outside the Aldbury depot, facing along it */
-const START=(()=>{const l=LOCS.find(l=>/Aldbury/.test(l.depotName||''))||LOCS[0];
-  return{x:l.x+l.tx*14,z:l.z+l.tz*14,yaw:l.yaw};})();
+/* the hotel you start in: on an ordinary street a couple of minutes from the Aldbury depot */
+const HOTEL=(()=>{const l=LOCS.find(l=>/Aldbury/.test(l.depotName||''))||LOCS[0],c=[];
+  for(const r of ROADS){if(!['street','a','b'].includes(r.cls))continue;for(let i=4;i<r.n-4;i+=2){const d=Math.hypot(r.pts[i].x-l.x,r.pts[i].z-l.z);if(d>110&&d<520)c.push({r,i,d:Math.abs(d-190)+(r.cls==='street'?0:120)});}}
+  c.sort((a,b)=>a.d-b.d);
+  for(const q of c)for(const side of[1,-1]){const s=shellBeside(q.r,q.i,side,5);if(!s)continue;
+    addPad(s.x,s.z,SHW*.75,s.y);addPad((s.x+s.front.x)/2,(s.z+s.front.z)/2,SHW*.55,s.y);YARDS.push({x:s.front.x,z:s.front.z,r:12});
+    const loc={name:'The Lantern Hotel',type:'hotel',x:s.front.x,z:s.front.z,y:s.y,yaw:yawAlong(s.p),depot:l};
+    addShell(s.x,s.z,s.ox,s.oz,'hotel',loc,'The Lantern Hotel',s.y);return{loc,s,depot:l};}
+  return null;})();
+/* your bike waits outside it, clear of the door */
+function hotelBay(k){const s=HOTEL.s,n=3.4+(k%4)*1.9;return{x:s.front.x+s.p.tx*n-s.ox*-.0,z:s.front.z+s.p.tz*n,yaw:yawAlong(s.p)};}
+const START=hotelBay(0);
 
 /* ---------- cafés and games shops in town ---------- */
 function shopSpot(p,prefer){

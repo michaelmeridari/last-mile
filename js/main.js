@@ -54,12 +54,12 @@ function frame(now){
   if(!P.foot){const c=collideWorld(P.pos.x,P.pos.z,.6);
     if(c.hit){P.pos.x=c.x;P.pos.z=c.z;const into=-(-Math.sin(P.yaw)*c.hit.nx-Math.cos(P.yaw)*c.hit.nz)*P.v;
       if(into>7&&P.crashT<=0){P.crashT=1.5;P.v*=.15;P.shake=1;let dmg=0;if(P.job){dmg=P.job.tier.fragile?30:15;P.job.cond=Math.max(0,P.job.cond-dmg);}
-        sfx('crash',.9);$('flash').style.opacity=.45;setTimeout(()=>$('flash').style.opacity=0,120);toast('Crash!',P.job?'Cargo condition −'+dmg+'%':'That wall came out of nowhere');}
+        sfx('crash',.9);$('flash').style.opacity=.45;setTimeout(()=>$('flash').style.opacity=0,120);}
       else if(into>0)P.v*=Math.max(.3,1-into/12);}}
   /* ferry rails and quay edges, the border, and the sea */
   {const f=holdOnFerry('bike',P.pos.x,P.pos.z,.7);if(f.hit){P.pos.x=f.x;P.pos.z=f.z;if(P.v>9){P.shake=.6;sfx('crash',.4);}P.v=Math.min(P.v,3)*Math.exp(-dt*6);}
    const b=borderHold(P.pos.x,P.pos.z,.9);if(b.hit){P.pos.x=b.x;P.pos.z=b.z;P.v*=Math.exp(-dt*14);if(live)borderTold(b.x,b.z);}
-   if(AB.bike<0&&deep(P.pos.x,P.pos.z,surfaceH(P.pos.x,P.pos.z,P.pos.y))){P.pos.set(DRY.x,surfaceH(DRY.x,DRY.z),DRY.z);P.yaw=DRY.yaw+Math.PI;P.v=0;P.shake=.5;sfx('splash',.8);toast('Splash!','Bikes don\'t float');}
+   if(AB.bike<0&&deep(P.pos.x,P.pos.z,surfaceH(P.pos.x,P.pos.z,P.pos.y))){P.pos.set(DRY.x,surfaceH(DRY.x,DRY.z),DRY.z);P.yaw=DRY.yaw+Math.PI;P.v=0;P.shake=.5;sfx('splash',.8);if(!told('splash'))tell('dispatch',['Was that a splash? Your bike doesn\'t float. We\'ve fished you out this once.','We\'ll do it again, mind.']);}
    else if((DRY.t-=dt)<0&&!P.foot&&AB.bike<0&&!onQuay(P.pos.x,P.pos.z)&&!wet(P.pos.x,P.pos.z,P.pos.y)){DRY.t=.7;DRY.x=DRY.nx??P.pos.x;DRY.z=DRY.nz??P.pos.z;DRY.yaw=DRY.nyaw??P.yaw;DRY.nx=P.pos.x;DRY.nz=P.pos.z;DRY.nyaw=P.yaw;}}
   /* follow the ground and the roads (decks and ramps included); tilt with the slope */
   {const ty=surfaceH(P.pos.x,P.pos.z,P.pos.y);P.pos.y=Math.abs(ty-P.pos.y)>6?ty:lerp(P.pos.y,ty,Math.min(1,(dt||.016)*14));
@@ -81,8 +81,6 @@ function frame(now){
     const drain=(night*.5+W.rain*.9)*(.2+P.v/45)*.55;
     P.warm=clamp(P.warm-drain*dt+(drain<.08?.4*dt:0),0,100);
   }
-  if(P.fuel<=0&&live&&!P.outWarn){P.outWarn=true;toast('Out of fuel','Press R to call recovery (£40)');}
-  if(P.fuel>0)P.outWarn=false;
 
   P.inside=P.foot?shellAt(FT.x,FT.z):null;
   if(P.foot){const ty=P.inside?(P.inside.y??groundH(P.inside.x,P.inside.z)):surfaceH(FT.x,FT.z,FT.y??P.pos.y);FT.y=FT.y===undefined||Math.abs(ty-FT.y)>4?ty:lerp(FT.y,ty,Math.min(1,(dt||.016)*12));}if(P.inside&&live)P.warm=Math.min(100,P.warm+dt*.6);
@@ -109,7 +107,7 @@ function frame(now){
 
   const limNow=P.lastLim||30;
 
-  updateCoop(dt,live);updateMyself(dt||0);updateTraffic(dt,live);updatePeople(dt,live);
+  updateMessages(dt,live);updateCoop(dt,live);updateMyself(dt||0);updateTraffic(dt,live);updatePeople(dt,live);
   P.crashT-=dt;P.shake=Math.max(0,P.shake-dt*1.5);
 
   /* camera rig */
@@ -158,17 +156,8 @@ function frame(now){
   $('sign').textContent=limNow;$('limv').textContent=P.limiter?'Limiter '+P.limiter:'Limiter off';$('spd').style.color=kmh>limNow+8?'#ff8a7a':'#fff';
   $('cash').textContent='£'+Math.floor(P.cash);$('rep').textContent='Reputation '+P.rep;
   $('wx').textContent=W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':'Clear';
-  if(P.job){const j=P.job;
-    $('jobT').textContent=j.tier.name.toUpperCase()+' · '+j.cargo.toUpperCase()+' TO '+j.dest.name.toUpperCase();
-    const rd=routeDist(j.dest);
-    $('jobD').textContent=(rd/1000).toFixed(1)+' km · '+(j.left>=0?fmtTime(j.left):'LATE');
-    $('jobD').style.color=j.left<0?'#ff6a6a':j.left<30?'#ffb347':'#fff';
-    $('jobBar').style.width=clamp(100-rd/j.d*100,0,100)+'%';
-  } else if(COOP.ride){const r=COOP.ride,rd=routeDist(r.job.dest);$('jobT').textContent='WITH '+r.name.toUpperCase()+' · '+r.job.cargo.toUpperCase()+' TO '+r.job.dest.name.toUpperCase();
-    $('jobD').textContent=(rd/1000).toFixed(1)+' km · '+(r.job.left>=0?fmtTime(r.job.left):'LATE');$('jobD').style.color='#fff';$('jobBar').style.width=clamp(100-rd/Math.max(1,r.d)*100,0,100)+'%';
-  } else {$('jobT').textContent='NO ACTIVE JOB';$('jobD').textContent='Ride to a depot';$('jobD').style.color='#fff';$('jobBar').style.width='0';}
   snekTick(Math.max(dt,.016)*(phoneOpen?1:0));
-  phoneT-=Math.max(dt,.016);if(phoneOpen&&phApp!=='games'&&phoneT<=0){phoneT=.25;if(phApp==='gps')drawBigMap();else $('phC').innerHTML=phoneHTML(night);}
+  phoneT-=Math.max(dt,.016);if(phoneOpen&&phApp!=='games'&&phApp!=='msg'&&phoneT<=0){phoneT=.25;if(phApp==='gps')drawBigMap();else $('phC').innerHTML=phoneHTML(night);}
   let pr='';
   if(nl&&live){
     if(nl.type==='services'&&P.foot)pr=pumpHere?(bikeAtPump?(P.fuel<100?'Hold F: Refuel the bike (£0.90 per %)':'Tank\'s full'):'Park the bike by this pump to refuel'):'The café is through the lit door';
@@ -179,10 +168,10 @@ function frame(now){
   if(live&&P.foot&&!P.inside&&Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)<3.2&&Math.abs((FT.y||0)-P.pos.y)<2)pr='B: Get on the bike'+(pr?'  ·  '+pr:'');
   if(live&&P.foot&&!P.inside){const sh=nearShellFront(FT.x,FT.z,4);if(sh)pr=sh.name;}
   if(live&&P.foot&&!P.inside&&nearW&&!pr)pr='E: Say hello';
-  if(live&&P.inside){const sp=roomSpot(),t=P.inside.type;pr=sp==='counter'?(t==='cafe'?'E: Order at the counter':t==='games'?'E: Browse games':(P.job&&P.job.dest===P.inside.loc?'E: Hand over the '+P.job.cargo.toLowerCase():'E: Ask about jobs')):'';}
+  if(live&&P.inside){const sp=roomSpot(),t=P.inside.type;pr=t==='hotel'?hotelPrompt(sp):sp==='counter'?(t==='cafe'?'E: Order at the counter':t==='games'?'E: Browse games':(P.job&&P.job.dest===P.inside.loc?'E: Hand over the '+P.job.cargo.toLowerCase():'E: Ask about jobs')):'';}
   if(live&&aboard()>=0)pr=ferryPrompt()||pr;
+  if(HINT.t>0){HINT.t-=Math.max(dt,.016);pr=HINT.s;}
   $('prompt').style.display=pr?'block':'none';$('prompt').textContent=keyText(pr);
-  if(toastT>0){toastT-=Math.max(dt,.016);if(toastT<=0)$('toast').style.opacity=0;}
   P.gpsT=(P.gpsT||0)-Math.max(dt,.016);
   gpsScr.visible=W.gps;if(OWNBIKE)OWNBIKE.fp.gpsArm.visible=W.gps;const showHud=W.gps&&P.foot&&!P.inside&&!phoneOpen;$('gpsHud').style.display=showHud?'block':'none';
   if(W.gps&&P.gpsT<=0){P.gpsT=.16;drawGPS();if(P.foot)$('gpsHud').getContext('2d').drawImage(gpsC,0,0);else gpsT.needsUpdate=true;}

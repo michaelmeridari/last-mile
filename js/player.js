@@ -2,7 +2,7 @@
 const P={pos:new THREE.Vector3(START.x,surfaceH(START.x,START.z),START.z),yaw:START.yaw,v:0,steer:0,lean:0,pitch:0,
   limiter:0,lastGear:1,foot:false,inside:null,fuel:100,warm:100,cash:120,rep:0,job:null,idx:-1,crashT:0,shake:0};
 for(let i=0;i<RN;i++)resetDrop(i,P.pos.x+20,P.pos.z,true);
-const W={hour:19.5,rain:0,rainT:0,wxTimer:90,light:0,horizon:false,lookLock:false,mute:false};
+const W={hour:7.6,rain:0,rainT:0,wxTimer:90,light:0,horizon:false,lookLock:false,mute:false};
 const hot=self.claude?.hot;
 function snap(){return{cash:P.cash,rep:P.rep,fuel:P.fuel,hour:W.hour,x:P.pos.x,z:P.pos.z,yaw:P.yaw};}
 hot?.snapshot?.(snap);
@@ -30,19 +30,19 @@ addEventListener('keydown',e=>{
   if(k==='c'){W.lookLock=!W.lookLock;toast(W.lookLock?'Free look locked':'Free look returns to centre');}
   if(k==='k'&&coopGuest())toast(coopGuest().name+' keeps the weather');else if(k==='k'){W.rainT=W.rainT>.3?0:1;W.wxTimer=240;toast(W.rainT?'Rain rolling in':'Rain clearing');}
   if(k==='n'){W.mute=!W.mute;}
-  if(k==='r')recover();
+  if(k==='r'&&!e.repeat)ringRecovery();
   if(k==='q'){if(P.foot)radioHop();else{radio.dialOpen=!radio.dialOpen;radio.dirty=true;}}
   if(k==='['||k===']'){VOL.radio=clamp(VOL.radio+(k===']'?.1:-.1),0,1);saveVol();$('vRadio').value=Math.round(VOL.radio*100);$('vRadioN').textContent=$('vRadio').value;toast('Radio volume '+Math.round(VOL.radio*100)+'%');}
   if(k==='tab'){e.preventDefault();setPhone(!phoneOpen);}
   if(k==='b')toggleFoot();
-  if(k==='x'){P.limiter=0;toast('Limiter off');}
-  if(k==='l'&&!e.repeat&&!P.foot){W.light=(W.light+1)%3;sfx('step-wood',.12);toast(LIGHTS[W.light]);}
+  if(k==='x'){P.limiter=0;}
+  if(k==='l'&&!e.repeat&&!P.foot){W.light=(W.light+1)%3;sfx('step-wood',.12);}
 });
 addEventListener('keyup',e=>{keys[gameKey(e)]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 function tryLock(){try{const r=canvas.requestPointerLock&&canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(_){}}
 document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===canvas;if(was&&!locked&&started&&!boardOpen&&!phoneOpen)setPause(true);});
-function setPhone(v){phoneOpen=v;$('phone').classList.toggle('open',v);phoneT=0;if(v)openApp('home');
+function setPhone(v){phoneOpen=v;$('phone').classList.toggle('open',v);phoneT=0;MSG.dirty=true;if(v)openApp(phoneStart());
   if(v){try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}}else{snek.on=false;tryLock();}}
 $('phone').addEventListener('click',e=>{const ap=e.target.closest('[data-app]');if(ap){openApp(ap.dataset.app);return;}const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='home'){openApp('home');return;}if(b.dataset.act==='gps'){W.gps=!W.gps;try{localStorage.setItem('lm-gps',W.gps?'1':'0');}catch(_){}phoneT=0;if(phApp==='gps')drawBigMap();}
   if(b.dataset.act==='centre'){MAPV.follow=true;MAPV.sc=Math.min(MAPV.sc,2);drawBigMap();}if(b.dataset.act==='whole'){mapWhole();drawBigMap();}});
@@ -57,7 +57,7 @@ addEventListener('wheel',e=>{if(!started||paused||boardOpen||phoneOpen)return;e.
 },{passive:false});
 canvas.addEventListener('auxclick',e=>{if(e.button===1)P.limiter=0;});
 addEventListener('mousemove',e=>{if(!started||paused)return;if(locked||dragging){if(P.foot){FT.yaw-=e.movementX*.0028;FT.pitch=clamp(FT.pitch-e.movementY*.0024,-1.2,1.2);return;}lookYaw=clamp(lookYaw-e.movementX*.0028,-2.2,2.2);lookPitch=clamp(lookPitch-e.movementY*.0024,-.7,.6);lastLook=performance.now();}});
-$('go').onclick=()=>{started=true;$('startOv').hidden=true;tryLock();initAudio();canvas.focus?.();};
+$('go').onclick=()=>{COOP.inAt=Date.now();toHotel();started=true;$('startOv').hidden=true;tryLock();initAudio();canvas.focus?.();};
 $('resume').onclick=()=>{setPause(false);tryLock();};
 function setPause(v){for(const k in keys)keys[k]=false;paused=v;$('pauseOv').hidden=!v;}
 

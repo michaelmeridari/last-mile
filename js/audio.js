@@ -128,7 +128,7 @@ function radioLabel(){
 }
 /* on foot there's no dial: Q hops to the next station */
 function radioHop(){const n=nearestStation(radio.freq);const i=radio.freq<OFF_BELOW?0:(radio.st>=0?radio.st+1:n.i);
-  if(i>=STATIONS.length){radio.freq=FMIN;toast('Radio off');}else{radio.freq=STATIONS[i].f;toast(STATIONS[i].name,STATIONS[i].f.toFixed(1)+' FM · '+STATIONS[i].tag);}radio.dirty=true;}
+  if(i>=STATIONS.length){radio.freq=FMIN;toast('Radio off');}else{radio.freq=STATIONS[i].f;}radio.dirty=true;}
 function sfx(name,vol=1,cool=0){
   if(!audio||W.mute||!SFX[name])return;const now=audio.ac.currentTime;
   if(cool&&lastPlay[name]&&now-lastPlay[name]<cool)return;lastPlay[name]=now;

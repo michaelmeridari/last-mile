@@ -39,7 +39,7 @@ async function wsConnect(){
   open();
 }
 function setStatus(s){COOP.status=s;const e=$('coopSt');if(e)e.textContent=s;}
-function gone(id){const m=COOP.mates.get(id);COOP.peers.delete(id);if(m){scene.remove(m.g,m.walk.g);if(m.eng)try{m.eng.src.stop();}catch(_){}COOP.mates.delete(id);if(started)toast(m.name+' has gone','Riding solo again');}
+function gone(id){const m=COOP.mates.get(id);COOP.peers.delete(id);if(m){scene.remove(m.g,m.walk.g);if(m.eng)try{m.eng.src.stop();}catch(_){}COOP.mates.delete(id);if(started)tell('dispatch',[m.name+' has clocked off.']);}
   if(!COOP.peers.size&&COOP.link)setStatus('Waiting for a riding mate');}
 function heard(id,s){
   if(!s||typeof s!=='object'||!Array.isArray(s.p))return;
@@ -53,7 +53,7 @@ function heard(id,s){
     pz:!!s.z,w:Array.isArray(s.w)?[num(s.w[0],0,24,12),num(s.w[1],0,1,0),num(s.w[2],0,1,0)]:null,job:j,ride:typeof s.r==='string'?s.r.slice(0,24):'',done:Array.isArray(s.d)?{key:String(s.d[0]).slice(0,24),pay:num(s.d[1],0,3000,0),ok:!!s.d[2]}:null,
     horn:num(s.h,0,1e9,0),wave:num(s.g,0,1e9,0),cars:Array.isArray(s.k)&&s.k.length<=2+45*6?s.k:null,gig:P0.gig,hornSeen:P0.hornSeen,waveSeen:P0.waveSeen};
   st.fer=s.f===0||s.f===1?s.f:-1;st.ffer=s.ff===0||s.ff===1?s.ff:-1;if(st.fer>=0){st.lx=clamp(st.x,-12,12);st.lz=clamp(st.z,-45,45);}if(st.ffer>=0){st.lfx=clamp(st.fx,-12,12);st.lfz=clamp(st.fz,-45,45);}
-  onDeck(st);COOP.peers.set(id,st);
+  st.room=Array.isArray(s.b)?Math.round(num(s.b[0],0,4,0)):0;st.inAt=st.room?num(s.b[1],0,1e15,0):0;onDeck(st);COOP.peers.set(id,st);
 }
 function onDeck(s){if(s.fer>=0){const b=BOATS[s.fer];s.x=b.x+s.lx;s.z=b.z+s.lz;}if(s.ffer>=0){const b=BOATS[s.ffer];s.fx=b.x+s.lfx;s.fz=b.z+s.lfz;}}
 const awake=s=>performance.now()/1000-s.at<4&&!s.pz;
@@ -64,7 +64,7 @@ const coopGuest=()=>clockKeeper();
 /* ---- what you look like to the others ---- */
 function paintOwnBike(){const c=BIKECOLS[COOP.col][1];if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp])b.bodyMat.color.set(c);}
 function myState(){
-  const r1=(v,k)=>Math.round(v*k)/k,s={n:COOP.name||'Rider',l:W.light,c:COOP.col,o:COOP.hair,t0:COOP.t0,t:Math.round(performance.now()),
+  const r1=(v,k)=>Math.round(v*k)/k,s={n:COOP.name||'Rider',b:[P.room||0,COOP.inAt||0],l:W.light,c:COOP.col,o:COOP.hair,t0:COOP.t0,t:Math.round(performance.now()),
     p:[r1(P.pos.x,100),r1(P.pos.y,100),r1(P.pos.z,100),r1(P.yaw%6.28319,1000),r1(P.lean,100),r1(P.pitch||0,100),r1(P.steer,100),r1(P.v-(P.rev||0),10),P.foot?1:0,r1(FT.x,100),r1(FT.y||0,100),r1(FT.z,100),r1(FT.yaw%6.28319,100),r1(COOP.walk||0,100),P.inside?1:0],
     f:AB.bike>=0?AB.bike:null,ff:P.foot&&AB.foot>=0?AB.foot:null,z:paused||!started?1:null,w:[r1(W.hour,1000),r1(W.rain,1000),r1(W.rainT,100)],r:COOP.ride?COOP.ride.key:null,d:COOP.done,h:COOP.horn,g:COOP.wave,j:null};
   /* aboard a ferry: positions are given relative to the boat, so nobody slides about on deck */
@@ -95,6 +95,11 @@ function netCar(v,dt){const n=v.net,m=v.mesh.position,fx=-Math.sin(n.yaw),fz=-Ma
   const dx=n.x-m.x,dz=n.z-m.z;if(dx*dx+dz*dz>900)m.set(n.x,n.y,n.z);else{const k=1-Math.exp(-dt*8);m.x+=fx*n.v*dt;m.z+=fz*n.v*dt;m.x+=(n.x-m.x)*k;m.z+=(n.z-m.z)*k;}
   const oy=m.y;m.y+=(n.y-m.y)*(1-Math.exp(-dt*8));let d=n.yaw-v.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));v.yaw+=d*Math.min(1,dt*7);v.mesh.rotation.y=v.yaw;
   v.mesh.rotation.x=lerp(v.mesh.rotation.x,n.v>2?clamp((m.y-oy)/Math.max(.02,n.v*dt),-.2,.2):0,Math.min(1,dt*4));}
+const mateWhere=m=>{const d=Math.hypot(m.x-bodyX(),m.z-bodyZ());return m.s.pz||!awake(m.s)?'paused':d<40?'with you':d<1000?Math.round(d/10)*10+' m away':(d/1000).toFixed(1)+' km away';};
+function crewIn(n){
+  /* you both clocked on at once: whoever was second moves next door before Maud says hello */
+  if(MSG.step===0){MSG.crewIn=n;for(const s of COOP.peers.values())if(s.room===P.room&&(s.inAt<COOP.inAt||s.inAt===COOP.inAt&&s.name<COOP.name)){P.room=0;toHotel();}return;}
+  tell('dispatch',[n+' has clocked on.'+(told('crew')?'':' {g} to beep or wave, {j} to ride along on their delivery, and {u} to catch them up. How far off they are is on your phone\'s home screen.')]);}
 const mateNear=(x,z,r)=>{for(const m of COOP.mates.values())if(Math.hypot(m.x-x,m.z-z)<r)return true;return false;};
 /* everyone the cars should mind: you, and anybody riding with you */
 function roadUsers(){const a=[{x:bodyX(),z:bodyZ(),y:P.foot?(FT.y??P.pos.y):P.pos.y,v:P.foot?0:P.v,fx:-Math.sin(P.yaw),fz:-Math.cos(P.yaw),me:true}];
@@ -116,7 +121,7 @@ function updateMates(dt,live){
   for(const[id,s]of COOP.peers){
     let m=COOP.mates.get(id);
     if(m&&(m.col!==s.col||m.name!==s.name||m.hair!==s.hair)){scene.remove(m.g,m.walk.g);if(m.eng)try{m.eng.src.stop();}catch(_){}COOP.mates.delete(id);m=null;}
-    if(!m){const fresh=!s.met;m=makeMate(s);COOP.mates.set(id,m);if(started&&!s.gig){toast(s.name+' is riding with you','G to beep · J to join their job');}s.gig=true;setStatus('Riding with '+[...COOP.peers.values()].map(q=>q.name).join(', '));}
+    if(!m){const fresh=!s.met;m=makeMate(s);COOP.mates.set(id,m);if(started&&!s.gig){crewIn(s.name);}s.gig=true;setStatus('Riding with '+[...COOP.peers.values()].map(q=>q.name).join(', '));}
     onDeck(s);if(s.fer>=0){m.x+=BOATS[s.fer].dx;m.z+=BOATS[s.fer].dz;}if(s.ffer>=0){m.fx+=BOATS[s.ffer].dx;m.fz+=BOATS[s.ffer].dz;}
     const age=Math.min(now-s.at,.6),nv=m.s!==s;m.s=s;
     /* where they are now: last word plus how far they'll have gone since */
@@ -144,32 +149,32 @@ function updateMates(dt,live){
    (both within 500 m) and it pays you both in full plus a fifth; otherwise the one who tagged along gets half. */
 function mateJob(){for(const s of COOP.peers.values())if(s.job&&awake(s))return s;return null;}
 function rideAlong(){
-  if(COOP.ride){COOP.ride=null;toast('Left the shared run');return;}
+  if(COOP.ride){COOP.ride=null;note('Crew','You\'ve left the shared run');return;}
   if(P.job){toast('You\'ve a job of your own','Deliver it first');return;}
   const s=mateJob();if(!s){toast(COOP.peers.size?'Nobody has a job to join yet':'No riding mate here yet','Whoever picks one up, the other presses J');return;}
-  COOP.ride={key:s.job.key,name:s.name,job:s.job,d:netDist(nearestTown(),s.job.dest)};toast('Riding along with '+s.name,s.job.cargo+' to '+s.job.dest.name);
+  COOP.ride={key:s.job.key,name:s.name,job:s.job,d:netDist(nearestTown(),s.job.dest)};note('Crew','Riding with '+s.name+': '+s.job.cargo.toLowerCase()+' to '+s.job.dest.name);
 }
 const nearestTown=()=>towns.reduce((a,l)=>Math.hypot(l.x-bodyX(),l.z-bodyZ())<Math.hypot(a.x-bodyX(),a.z-bodyZ())?l:a);
 function rideDest(){return COOP.ride?COOP.ride.job.dest:null;}
 function coopDelivered(job,pay,ok){ /* called by deliver(): returns the pay to use, and tells the others */
   if(!COOP.peers.size||!job.key)return pay;let help=null;for(const m of COOP.mates.values())if(m.s.ride===job.key&&Math.hypot(m.s.foot?m.fx-bodyX():m.x-bodyX(),m.s.foot?m.fz-bodyZ():m.z-bodyZ())<500)help=m.s;
-  if(help)pay=Math.round(pay*1.2);COOP.done=[job.key,pay,ok?1:0];if(help)setTimeout(()=>toast('Rode in together','£'+pay+' each, with the convoy bonus'),3300);return pay;}
+  if(help)pay=Math.round(pay*1.2);COOP.done=[job.key,pay,ok?1:0];if(help)setTimeout(()=>note('Crew','You rode in together: £'+pay+' each, with the convoy bonus'),3300);return pay;}
 function updateRide(){
   const r=COOP.ride;if(!r)return;let job=null;
   for(const s of COOP.peers.values()){if(s.job&&s.job.key===r.key){job=s.job;r.name=s.name;}
-    if(s.done&&s.done.key===r.key){const d=Math.hypot(r.job.dest.x-bodyX(),r.job.dest.z-bodyZ()),pay=d<500?s.done.pay:Math.round(s.done.pay*.5);P.cash+=pay;ledger('Rode with '+r.name+' to '+r.job.dest.name,pay);if(s.done.ok)P.rep++;toast((d<500?'Delivered together':r.name+' delivered it')+' · £'+pay,d<500?'Convoy bonus included · reputation +1':'Half share: stay with them for the full one');sfx('delivery-done',.7);COOP.ride=null;return;}}
-  if(job)r.job=job;else{r.lost=(r.lost||0)+1;if(r.lost>300){toast('That run is over');COOP.ride=null;}}if(job)r.lost=0;
+    if(s.done&&s.done.key===r.key){const d=Math.hypot(r.job.dest.x-bodyX(),r.job.dest.z-bodyZ()),pay=d<500?s.done.pay:Math.round(s.done.pay*.5);P.cash+=pay;ledger('Rode with '+r.name+' to '+r.job.dest.name,pay);if(s.done.ok)P.rep++;note('Bank','£'+pay+' · '+(d<500?'Delivered together, with the convoy bonus':r.name+' delivered it. Half share: ride in together for the full one'));sfx('delivery-done',.7);COOP.ride=null;return;}}
+  if(job)r.job=job;else{r.lost=(r.lost||0)+1;if(r.lost>300){note('Crew','That run is over');COOP.ride=null;}}if(job)r.lost=0;
 }
 /* hop to your mate, when you're stopped with nothing on */
 function jumpToMate(){
   const m=[...COOP.mates.values()][0];if(!m){toast('No riding mate here yet');return;}
   if(P.job){toast('Not with a parcel on board','Deliver it first');return;}if(P.v>2){toast('Stop first');return;}
   const d=Math.hypot(m.x-bodyX(),m.z-bodyZ());if(d<60){toast(m.name+' is right here');return;}
-  const r=roadAt(m.x,m.z,m.y),tx=r&&r.on?r.tx:-Math.sin(m.yaw),tz=r&&r.on?r.tz:-Math.cos(m.yaw);AB.foot=-1;AB.bike=m.s.fer;if(m.s.fer>=0){P.foot=false;P.v=0;P.pos.set(BOATS[m.s.fer].x-1.5,QUAY_H,m.z);P.yaw=m.yaw;lookYaw=lookPitch=0;trafficFill=true;toast('Caught up with '+m.name,'Aboard the ferry');return;}
-  P.foot=false;P.v=0;P.pos.set(m.x-(-Math.sin(m.yaw))*7,m.y,m.z-(-Math.cos(m.yaw))*7);P.pos.y=surfaceH(P.pos.x,P.pos.z,m.y);P.yaw=m.yaw;lookYaw=lookPitch=0;trafficFill=true;toast('Caught up with '+m.name);
+  const r=roadAt(m.x,m.z,m.y),tx=r&&r.on?r.tx:-Math.sin(m.yaw),tz=r&&r.on?r.tz:-Math.cos(m.yaw);AB.foot=-1;AB.bike=m.s.fer;if(m.s.fer>=0){P.foot=false;P.v=0;P.pos.set(BOATS[m.s.fer].x-1.5,QUAY_H,m.z);P.yaw=m.yaw;lookYaw=lookPitch=0;trafficFill=true;return;}
+  P.foot=false;P.v=0;P.pos.set(m.x-(-Math.sin(m.yaw))*7,m.y,m.z-(-Math.cos(m.yaw))*7);P.pos.y=surfaceH(P.pos.x,P.pos.z,m.y);P.yaw=m.yaw;lookYaw=lookPitch=0;trafficFill=true;
 }
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'||e.repeat||!started||paused||boardOpen||phoneOpen)return;const k=gameKey(e);
-  if(k==='g'){if(P.foot){COOP.wave++;COOP.waveT=2.4;toast('You wave');}else{COOP.horn++;sfx('coop-horn',.7);}}
+  if(k==='g'){if(P.foot){COOP.wave++;COOP.waveT=2.4;}else{COOP.horn++;sfx('coop-horn',.7);}}
   if(k==='j')rideAlong();if(k==='u')jumpToMate();});
 
 /* ---- every frame ---- */
@@ -186,7 +191,6 @@ function updateCoop(dt,live){
   /* the keeper's clock and weather */
   const k=clockKeeper();if(k){let d=k.w[0]-W.hour;if(d>12)d-=24;if(d<-12)d+=24;W.hour=(W.hour+(Math.abs(d)>.5?d:d*Math.min(1,dt*2))+24)%24;W.rainT=k.w[2];W.rain=lerp(W.rain,k.w[1],Math.min(1,dt*2));W.wxTimer=99;
     if(keys['t']){keys['t']=false;toast(k.name+' keeps the clock','Whoever arrived first does');}}
-  const e=$('mates');if(e&&(COOP.hudT=(COOP.hudT||0)-dt)<0){COOP.hudT=.4;e.textContent=[...COOP.mates.values()].map(m=>{const d=Math.hypot(m.x-bodyX(),m.z-bodyZ());return m.name+(m.s.pz||!awake(m.s)?' · paused':d<40?' · with you':' · '+(d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km'));}).join('   ');}
 }
 /* mates on the GPS and the phone map; g canvas, T world to screen, half sizes for the edge arrow */
 function drawMates(g,T,w,h,big){for(const m of COOP.mates.values()){const x=m.s.foot?m.fx:m.x,z=m.s.foot?m.fz:m.z,[a,b]=T(x,z),c='#'+BIKECOLS[m.col][1].toString(16).padStart(6,'0');

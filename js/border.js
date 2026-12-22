@@ -47,7 +47,7 @@ TILE_HOOKS.push({build(ti,tj){
   return g;}});
 let borderSaid=0;
 function borderTold(x,z){const now=performance.now();if(now-borderSaid<7000)return;borderSaid=now;const p=POSTS.find(p=>Math.hypot(p.x-x,p.z-z)<p.H+14);
-  if(p)toast('"Courier licence? Aldmoor only, sorry."',p.to+' is closed to you: turn round when you\'re ready');else toast('The border fence','The kingdom ends here');}
+  if(p)toast('"Courier licence? Aldmoor only, sorry."',p.to+' is closed to you: turn round when you\'re ready');else if(!told('border'))tell('dispatch',['That\'s the border. We\'re not licensed past it, so turn round there.']);}
 function updateBorder(dt){const px=bodyX(),pz=bodyZ();for(const p of POSTS){const near=Math.hypot(p.x-px,p.z-pz)<900;p.cw.visible=near;if(!near)continue;
     for(const a of p.arms){let car=false;for(const v of traffic){if(!v.on)continue;const m=v.mesh.position,dx=m.x-p.x,dz=m.z-p.z,al=(dx*p.tx+dz*p.tz)*a.e,lt=(dx*p.tz-dz*p.tx)*a.e;if(lt>-.5&&lt<p.H+1&&al>-(v.halfLen+34)&&al<v.halfLen+3){car=true;break;}}
       a.k=lerp(a.k,car?1:0,Math.min(1,(dt||.1)*3.2));a.arm.rotation.z=-a.k*1.35;}}}

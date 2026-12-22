@@ -57,8 +57,8 @@ function phoneHTML(night){
   if(phApp==='home'){
     return `<div class="wid"><div class="row"><span class="t">${clock}</span><span style="text-align:right"><b>${temp}°C</b><br><span class="dim">${wx}</span></span></div>
       <div class="row" style="margin-top:8px"><b>${cash}</b><span class="dim">Reputation ${P.rep}</span></div>
-      <div class="row" style="margin-top:6px"><span>${wl}</span><span class="dim">${P.job?'On a job':'Free for work'}</span></div>${bar(w,wc)}</div>
-      <div class="apps">${APPS.map(a=>`<button class="app" data-app="${a.id}">${a.icon}${a.name}</button>`).join('')}</div>`;
+      <div class="row" style="margin-top:6px"><span>${wl}</span><span class="dim">${P.job?'On a job':'Free for work'}</span></div>${bar(w,wc)}${[...COOP.mates.values()].map(m=>`<div class="row" style="margin-top:6px"><b>${m.name}</b><span class="dim">${mateWhere(m)}</span></div>`).join('')}</div>
+      <div class="apps">${APPS.map(a=>`<button class="app" data-app="${a.id}">${a.icon}${a.name}${a.id==='msg'&&unread()?'<em>'+unread()+'</em>':''}</button>`).join('')}</div>`;
   }
   let h=BACK;
   if(phApp==='bank'){h+=C('BALANCE',`<div class="big">${cash}</div>${P.cash<0?'<div class="dim">In the red. Fines and fuel can take you below zero.</div>':''}`);
@@ -86,6 +86,7 @@ function phoneHTML(night){
 let phApp='home';
 const ICON=(bg,path)=>`<i style="background:${bg}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg></i>`;
 const APPS=[
+  {id:'msg',name:'Messages',icon:ICON('#1f9d8f','<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>')},
   {id:'bank',name:'Bank',icon:ICON('#2a9a6a','<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>')},
   {id:'jobs',name:'Jobs',icon:ICON('#c8643c','<path d="M3 8l9-4 9 4-9 4-9-4zM3 8v8l9 4 9-4V8M12 12v8"/>')},
   {id:'weather',name:'Weather',icon:ICON('#3f7fd8','<circle cx="9" cy="9" r="3"/><path d="M9 2v2M2 9h2M4 4l1.5 1.5M17 18H8a3 3 0 1 1 .5-6 5 5 0 0 1 9.5 2 2 2 0 0 1-1 4z"/>')},
@@ -94,7 +95,7 @@ const APPS=[
   {id:'games',name:'Games',icon:ICON('#ff5fa8','<rect x="2" y="7" width="20" height="10" rx="4"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/>')},
   {id:'bike',name:'Bike',icon:ICON('#3a3f58','<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l-1-3H7"/>')},
   {id:'me',name:'Me',icon:ICON('#d8a020','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')}];
-function openApp(id){phApp=id;phoneT=0;const g=id==='games',m=id==='gps';$('phG').hidden=!g;$('phM').hidden=!m;$('phC').hidden=g||m;snek.on=false;if(g){renderGameList();drawSnek();}if(m){if(!MAPV.set)mapWhole();drawBigMap();}}
+function openApp(id){phApp=id;phoneT=0;const g=id==='games',m=id==='gps';$('phG').hidden=!g;$('phM').hidden=!m;$('phC').hidden=g||m||id==='msg';$('phW').hidden=id!=='msg';if(id==='msg')MSG.dirty=true;snek.on=false;if(g){renderGameList();drawSnek();}if(m){if(!MAPV.set)mapWhole();drawBigMap();}}
 const BACK='<button class="back" data-act="home">‹ Home</button>';
 const C=(h,body)=>`<div class="c">${h?`<div class="h">${h}</div>`:''}${body}</div>`;
 
@@ -131,7 +132,7 @@ function drawBigMap(){
   for(const pl of PLACES){const[a,b]=T(pl.x,pl.z);if(pl.type==='village'&&sc>25)continue;g.font='800 '+(pl.type==='city'?20:pl.type==='town'?16:13)+'px Rubik, sans-serif';g.fillStyle='#e8e4d8';g.fillText(pl.name,a,b-pl.R/sc-6);}
   for(const l of LOCS){const[a,b]=T(l.x,l.z);g.fillStyle=l.type==='town'?'#ffb347':'#5fe3ff';g.fillRect(a-5,b-5,10,10);
     if(sc<8){g.font='700 13px Rubik, sans-serif';g.fillStyle='#fff';g.fillText(l.type==='town'?l.name+' depot':l.name,a,b-10);}}
-  if(sc<4)for(const sh of SHELLS){if(sh.type==='depot')continue;const[a,b]=T(sh.x,sh.z);g.fillStyle=sh.type==='cafe'?'#c8643c':'#ff5fa8';g.beginPath();g.arc(a,b,5,0,7);g.fill();}
+  if(sc<4)for(const sh of SHELLS){if(sh.type==='depot')continue;const[a,b]=T(sh.x,sh.z);g.fillStyle=sh.type==='cafe'?'#c8643c':sh.type==='hotel'?'#ffd98a':'#ff5fa8';g.beginPath();g.arc(a,b,5,0,7);g.fill();}
   if(sc<10)for(const j of JUNCS){const[a,b]=T(j.P[0],j.P[1]);g.fillStyle='#4a7fd8';g.fillRect(a+8,b-20,26,16);g.fillStyle='#fff';g.font='800 11px Rubik, sans-serif';g.fillText('J'+j.n,a+21,b-8);}
   if(dest){const[a,b]=T(dest.x,dest.z);g.strokeStyle='#7cf2a0';g.lineWidth=4;g.beginPath();g.arc(a,b,14,0,7);g.stroke();}
   if(P.foot){const[a,b]=T(P.pos.x,P.pos.z);g.fillStyle='#ff5fa8';g.beginPath();g.arc(a,b,7,0,7);g.fill();}
@@ -183,7 +184,7 @@ function nextTurn(rt){if(!rt)return null;const S=rt.segs;let acc=0;
     if(a.r.cls==='roundabout'||a.r.cls==='slip'&&b.r.cls!=='roundabout'&&b.r.cls!=='pad')continue;
     if(dot<.9||a.r.name!==b.r.name)return{d:acc,txt:(dot<.9?'Turn '+side:'Continue')+' onto '+pretty(b.r),icon:dot>.9?'↑':side==='left'?'↰':'↱'};}
   acc+=S.length?Math.abs(S[S.length-1].s1-S[S.length-1].s0):0;return{d:acc,txt:'Arrive',icon:'●'};}
-function gpsDest(){if(P.job)return P.job.dest;return rideDest();}
+function gpsDest(){if(MSG.way)return MSG.way;if(P.job)return P.job.dest;return rideDest();}
 function drawRouteLine(g,T,w,col){if(!GPSR.pts)return;g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();
   GPSR.pts.forEach((p,i)=>{const[a,b]=T(p[0],p[1]);i?g.lineTo(a,b):g.moveTo(a,b);});g.stroke();}
 
@@ -198,7 +199,7 @@ function drawGPS(){
     g.strokeStyle=cls==='motorway'||cls==='slip'?'#3a5a9a':cls==='a'||cls==='ring'||cls==='roundabout'||cls==='bridge'?'#5a3f58':'#343852';
     g.lineWidth=Math.max(4,MAPW[cls]*1.4/sc*2);g.lineCap='round';g.lineJoin='round';g.beginPath();let first=true;
     for(let i=0;i<r.n;i+=2){const p=r.pts[i];if(Math.abs(p.x-cx)>R||Math.abs(p.z-cz)>R){first=true;continue;}const[a,b]=T(p.x,p.z);first?g.moveTo(a,b):g.lineTo(a,b);first=false;}g.stroke();}
-  const dest=gpsDest();let info='No active job',turn=null;
+  const dest=gpsDest();let info='Nowhere set',turn=null;
   if(dest){gpsRoute(dest);drawRouteLine(g,T,Math.max(5,9/sc*2.4),'#7cf2a0');turn=nextTurn(GPSR.rt);}
   if(dest){const[a,b]=T(dest.x,dest.z);const on=a>8&&a<248&&b>8&&b<248;
     if(on){g.fillStyle='#7cf2a0';g.beginPath();g.arc(a,b,9,0,7);g.fill();}
@@ -214,7 +215,10 @@ function drawGPS(){
   drawMates(g,T,256,256,false);
   g.fillStyle='#fff';g.beginPath();g.moveTo(128,148);g.lineTo(138,172);g.lineTo(128,166);g.lineTo(118,172);g.closePath();g.fill();
   const rd=P.road&&P.road.on?P.road.r.name:'';
-  g.fillStyle='rgba(12,10,29,.85)';g.fillRect(0,0,256,40);g.fillStyle=dest?'#5fe3ff':'#8a93a8';g.font='800 20px Rubik, sans-serif';g.textAlign='center';g.fillText(dest?dest.name:(rd||'GPS'),128,27);
+  /* where to, how far, and how long you've got */
+  const J=dest&&(P.job&&P.job.dest===dest?P.job:COOP.ride&&COOP.ride.job.dest===dest?COOP.ride.job:null);
+  g.fillStyle='rgba(12,10,29,.85)';g.fillRect(0,0,256,dest?56:40);g.fillStyle=dest?'#5fe3ff':'#8a93a8';let q=20;g.font='800 20px Rubik, sans-serif';g.textAlign='center';const nm=dest?dest.name+(dest.type==='town'&&!J?' depot':''):(rd||'GPS');while(g.measureText(nm).width>240)g.font='800 '+(--q)+'px Rubik, sans-serif';g.fillText(nm,128,dest?23:27);
+  if(dest){g.font='800 18px Rubik, sans-serif';g.fillStyle='#fff';g.textAlign=J?'left':'center';g.fillText((routeDist(dest)/1000).toFixed(1)+' km',J?12:128,46);if(J){g.textAlign='right';g.fillStyle=J.left<0?'#ff6a5a':J.left<30?'#ffb347':'#7cf2a0';g.fillText(J.left>=0?fmtTime(J.left):'LATE',244,46);}g.textAlign='center';}
   g.fillStyle='rgba(12,10,29,.85)';g.fillRect(0,222,256,34);g.fillStyle='#fff';g.font='700 '+(info.length>26?13:17)+'px Rubik, sans-serif';g.fillText(dest?info:(rd?'':info),128,245);
 }
 
