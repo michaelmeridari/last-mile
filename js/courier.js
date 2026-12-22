@@ -5,6 +5,8 @@
 const HAIRDOS=[['Short, brown',0x4a3222,0],['Short, dark',0x1c1a1c,0],['Short, grey',0x9a9690,0],['Long, brown',0x5a3a24,1],['Long, red',0x9a3c1c,1],['Long, fair',0xd0a860,1],['Long, dark',0x201a1e,1]];
 const C_JKT=new THREE.Color(.145,.175,.235),C_JKT2=new THREE.Color(.10,.12,.165),C_CRM=new THREE.Color(.80,.76,.66),C_ORG=new THREE.Color(.82,.42,.12),C_LEA=new THREE.Color(.105,.098,.10),C_LEA2=new THREE.Color(.16,.15,.15),C_DEN=new THREE.Color(.17,.19,.225),C_DEN2=new THREE.Color(.12,.135,.165),C_SKIN=new THREE.Color(.86,.64,.50);
 const courierMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x1a1a1a,shininess:18,side:THREE.DoubleSide}),{key:'courier',color:'diffuseColor.rgb*=.93+.10*vn(vWP.xz*31.+vWP.y*47.);'});
+/* blob also makes the birds and the wildlife */
+const blob=(p,c,r,col,rx,ry,rz)=>p.geo(new THREE.SphereGeometry(1,16,12),(C,x,y,z)=>C.copy(col),new THREE.Matrix4().compose(new THREE.Vector3(...c),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new THREE.Vector3(...r)));
 /* the clothes and head use the same kit as the townspeople (people.js), with real colours in place of theirs */
 class Tint extends GB{constructor(pal){super();this.pal=pal||[];this.col=C_JKT;}tone(t){this.col=t.isColor?t:this.pal[t]||C_JKT;return this;}v(x,y,z,nx,ny,nz){return super.v(x,y,z,nx,ny,nz,this.col);}}
 /* limb: rings [y, half width, front, back, z] from the top down; one colour per gap */
@@ -174,5 +176,5 @@ function updateMyself(dt){
     /* your pace over the floor you're standing on: a boat carrying you along isn't walking */
     const b=AB.foot>=0?BOATS[AB.foot]:null;let mv=0;if(dt>0&&M.x!==undefined){const dx=FT.x-M.x-(b?b.dx||0:0),dz=FT.z-M.z-(b?b.dz||0:0);if(FT.bob!==M.bob){mv=clamp(Math.hypot(dx,dz)/dt/2.2,0,1.3);walk.back=-Math.sin(FT.yaw)*dx-Math.cos(FT.yaw)*dz<-.35*Math.hypot(dx,dz);}}
     M.x=FT.x;M.z=FT.z;M.bob=FT.bob;if(dt>0)M.amp=lerp(M.amp||0,mv,Math.min(1,dt*9));COOP.walk=M.amp||0;courierWalk(walk,FT.bob,M.amp||0,(COOP.waveT=(COOP.waveT||0)-dt)>0);
-    const y=FT.yaw,bk=.15+Math.max(0,-FT.pitch)*.02;walk.g.position.set(FT.x+Math.sin(y)*bk,(FT.y||0)+.01,FT.z+Math.cos(y)*bk);walk.g.rotation.y=y;}
+    const y=FT.yaw,bk=.165+Math.max(0,-FT.pitch)*.05;walk.g.position.set(FT.x+Math.sin(y)*bk,(FT.y||0)+.01,FT.z+Math.cos(y)*bk);walk.g.rotation.y=y;}
 }
