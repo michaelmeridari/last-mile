@@ -630,19 +630,22 @@
     "takes": 1
   },
   "step-pave": {
-    "prompt": "One single footstep of an ordinary shoe on a stone pavement outdoors, dry, close, natural, no reverb, no other sounds.",
-    "seconds": 0.5,
-    "takes": 4
+    "prompt": "Slow, clearly separated footsteps of one person in leather shoes walking on a stone pavement, close microphone, loud crisp heel taps, about one step per second, no reverb, no other sounds.",
+    "seconds": 8,
+    "takes": 5,
+    "note": "cut from one 8 s recording with cut_steps.py: a half-second clip of one step comes out poor"
   },
   "step-wood": {
-    "prompt": "One single footstep of a boot on an old wooden floorboard indoors, dull soft thud, close, no other sounds.",
-    "seconds": 0.5,
-    "takes": 3
+    "prompt": "Slow, clearly separated footsteps of one person in boots walking on a hollow wooden floor indoors, close microphone, loud thuds, about one step per second, no other sounds.",
+    "seconds": 8,
+    "takes": 5,
+    "note": "cut from one 8 s recording with cut_steps.py: a half-second clip of one step comes out poor"
   },
   "step-grass": {
-    "prompt": "One single footstep of a boot in long grass, soft rustle, close, no other sounds.",
-    "seconds": 0.5,
-    "takes": 3
+    "prompt": "Slow, clearly separated footsteps of one person in boots walking through long dry grass, close microphone, loud crunchy rustle on each step, about one step per second, no other sounds.",
+    "seconds": 8,
+    "takes": 5,
+    "note": "cut from one 8 s recording with cut_steps.py: a half-second clip of one step comes out poor"
   },
   "cafe-room": {
     "prompt": "Seamless loop inside a small busy British cafe: relaxed indistinct chatter of a dozen people, cups and cutlery clinking, no clear words, no music.",
@@ -1066,21 +1069,6 @@
       "Lily"
     ],
     "text": "Welcome to Pixel Pit! Mind the beanbags.",
-    "takes": 1
-  },
-  "src-step-pave": {
-    "prompt": "Slow, clearly separated footsteps of one person in leather shoes walking on a stone pavement, close microphone, loud crisp heel taps, about one step per second, no reverb, no other sounds.",
-    "seconds": 8,
-    "takes": 1
-  },
-  "src-step-wood": {
-    "prompt": "Slow, clearly separated footsteps of one person in boots walking on a hollow wooden floor indoors, close microphone, loud thuds, about one step per second, no other sounds.",
-    "seconds": 8,
-    "takes": 1
-  },
-  "src-step-grass": {
-    "prompt": "Slow, clearly separated footsteps of one person in boots walking through long dry grass, close microphone, loud crunchy rustle on each step, about one step per second, no other sounds.",
-    "seconds": 8,
     "takes": 1
   }
 }
