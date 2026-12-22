@@ -42,8 +42,8 @@ function skint(){if(P.cash<0&&!P.loan&&MSG.step===9&&!told('bank'))tell('dispatc
 function bendBike(bk,d){const q=Math.round((d||0)/4);if(bk.bentQ===q)return;bk.bentQ=q;const s=bk.soft,k=smooth(12,95,d),k2=smooth(50,100,d);
   s.mirs.forEach((m,i)=>{m.rotation.z=(m.userData.rz??(m.userData.rz=m.rotation.z))+(i?-k2*.55:k*.75);m.position.y=(m.userData.py??(m.userData.py=m.position.y))-(i?k2*.02:k*.045);});
   s.mg.rotation.y=Math.PI/2+k*.22;s.mg.position.x=k*.03;s.hl.rotation.y=-k*.30;s.hl.rotation.z=k2*.18;bk.yoke.rotation.z=k*.075;s.ex.rotation.z=k2*.35;s.ex.position.y=.52-k*.05;
-  for(const m of[s.tank,s.tail]){const P_=m.geometry.attributes.position,B=m.userData.base||(m.userData.base=P_.array.slice());for(let i=0;i<P_.count;i++){const x=B[i*3],y=B[i*3+1],z=B[i*3+2],n=vnoise(x*17+40,z*17+y*13+40),f=1-k*Math.max(0,n-.38)*.75;P_.setXYZ(i,x*f,y*(1-k*Math.max(0,n-.5)*.5),z*(1-k*Math.max(0,n-.6)*.3));}P_.needsUpdate=true;m.geometry.computeVertexNormals();}
-  const c=bk.baseCol===undefined?bk.bodyMat.color.getHex():bk.baseCol;bk.baseCol=c;bk.bodyMat.color.setHex(c).lerp(_scuff,k*.42);}
+  for(const m of[s.tank,s.tail]){const P_=m.geometry.attributes.position,B=m.userData.base||(m.userData.base=P_.array.slice());for(let i=0;i<P_.count;i++){const x=B[i*3],y=B[i*3+1],z=B[i*3+2],n=vnoise(x*17+40,z*17+y*13+40),f=1-k*Math.max(0,n-.36)*1.35;P_.setXYZ(i,x*f,y*(1-k*Math.max(0,n-.45)*1.1),z*(1-k*Math.max(0,n-.6)*.3));}P_.needsUpdate=true;m.geometry.computeVertexNormals();}
+  const c=bk.baseCol===undefined?bk.bodyMat.color.getHex():bk.baseCol;bk.baseCol=c;bk.bodyMat.color.setHex(c).lerp(_scuff,k*.55);}
 const _scuff=new THREE.Color(0x3a3632);
 /* an amber engine light on the dash, then a cracked screen */
 function dashDamage(D){const d=P.dmg;if(d>=35&&(d<65||(FX.time.value*2)%1<.6)){const x=296,y=180,c=d>=65?'#ff4a3a':'#ffb347';D.strokeStyle=D.fillStyle=c;D.lineWidth=4;D.strokeRect(x-15,y-9,28,19);D.fillRect(x-8,y-16,14,5);D.fillRect(x+13,y-4,7,10);D.fillRect(x-22,y-3,6,9);D.fillRect(x-1.5,y-5,4,8);D.fillRect(x-1.5,y+5,4,3);}
@@ -57,11 +57,11 @@ const SMK_N=90,SMK=[];{const g=new THREE.BufferGeometry();g.setAttribute('positi
 let _smi=0;
 function puff(x,y,z,vx,vz,dark){const s=SMK[_smi=(_smi+1)%SMK_N];Object.assign(s,{t:0,l:1.3+Math.random()*1.1,x:x+(Math.random()-.5)*.14,y,z:z+(Math.random()-.5)*.14,vx:vx+(Math.random()-.5)*.35,vy:.75+Math.random()*.5,vz:vz+(Math.random()-.5)*.35,d:dark});}
 const _smk=new Map();
-function smokeFrom(id,d,x,y,z,yaw,v,run,dt){if(d<35||!(run||d>=65))return;let a=(_smk.get(id)||0)+dt*lerp(3.5,16,smooth(35,100,d))*(run?1:.6);while(a>1){a--;const fx=-Math.sin(yaw),fz=-Math.cos(yaw);puff(x-fz*-.18+fx*-.05,y+.55,z+fx*-.18+fz*-.05,fx*v*.35,fz*v*.35,smooth(45,90,d));}_smk.set(id,a);}
+function smokeFrom(id,d,x,y,z,yaw,v,run,dt){if(d<35||!(run||d>=65))return;let a=(_smk.get(id)||0)+dt*lerp(5,18,smooth(35,100,d))*(run?1:.6);while(a>1){a--;const fx=-Math.sin(yaw),fz=-Math.cos(yaw);puff(x-fz*-.18+fx*-.05,y+.55,z+fx*-.18+fz*-.05,fx*v*.35,fz*v*.35,smooth(45,90,d));}_smk.set(id,a);}
 function updateDamage(dt,live){
   if(!dt)return;
   smokeFrom('me',P.dmg,P.pos.x,P.pos.y,P.pos.z,P.yaw,P.v,!P.foot,dt);for(const[id,m]of COOP.mates)smokeFrom(id,m.s.dmg||0,m.x,m.y,m.z,m.yaw,m.s.v,!m.s.foot,dt);
-  let any=false;const p=SMK.pts.geometry.attributes.position,a=SMK.pts.geometry.attributes.aS;for(let i=0;i<SMK_N;i++){const s=SMK[i];if(s.t>=s.l){if(a.getY(i)){a.setXYZ(i,0,0,0);any=true;}continue;}any=true;s.t+=dt;const u=s.t/s.l,k=Math.exp(-dt*1.6);s.vx*=k;s.vz*=k;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;p.setXYZ(i,s.x,s.y,s.z);a.setXYZ(i,.16+u*.75,(1-u)*Math.min(1,u*7)*lerp(.26,.52,s.d),lerp(.62,.13,s.d));}
+  let any=false;const p=SMK.pts.geometry.attributes.position,a=SMK.pts.geometry.attributes.aS;for(let i=0;i<SMK_N;i++){const s=SMK[i];if(s.t>=s.l){if(a.getY(i)){a.setXYZ(i,0,0,0);any=true;}continue;}any=true;s.t+=dt;const u=s.t/s.l,k=Math.exp(-dt*1.6);s.vx*=k;s.vz*=k;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;p.setXYZ(i,s.x,s.y,s.z);a.setXYZ(i,.16+u*.75,(1-u)*Math.min(1,u*7)*lerp(.44,.74,s.d),lerp(.80,.16,s.d));}
   if(any){p.needsUpdate=a.needsUpdate=true;}SMK.pts.visible=any;SMK.pts.material.uniforms.uL.value=1-FX.night.value*.72;
   if(!live)return;
   /* missing a beat */
