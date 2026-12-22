@@ -5,6 +5,7 @@
    the roads it meets, climbs over the motorway where it crosses, and runs level through tunnels.
    roadAt(x,z) answers "which road am I on, how high is it, what's the limit". */
 const RC={
+  track:{half:6,lim:200,pri:10,win:0,grade:1},
   motorway:{half:14,lim:110,pri:9,win:360,grade:.04},
   ring:{half:8,lim:50,pri:7,win:160,grade:.06},
   roundabout:{half:5.5,lim:30,pri:8,win:0,grade:1},
@@ -26,7 +27,7 @@ for(const r of MAPDATA.roads){
   /* roads that leave the kingdom carry on a way past the border */
   const L=r.line.map(WP);for(const b of MAPDATA.borders)for(const e of[0,1]){const p=r.line[e?r.line.length-1:0];if(p[0]!==b.at[0]||p[1]!==b.at[1])continue;
     const A=L[e?L.length-1:0],B=L[e?L.length-2:1],l=Math.hypot(A[0]-B[0],A[1]-B[1]),q=k=>[A[0]+(A[0]-B[0])/l*k,A[1]+(A[1]-B[1])/l*k];e?L.push(q(500),q(1100)):L.unshift(q(1100),q(500));}
-  addRoadW(r.name,r.class,L,{tunnel:!!r.tunnel,bypass:!!r.bypass,closed:r.class==='ring'});
+  addRoadW(r.name,r.class,L,{tunnel:!!r.tunnel,bypass:!!r.bypass,closed:r.class==='ring'||r.class==='track'});
 }
 /* ---------- 2. town street grids ---------- */
 const PEDS=MAPDATA.areas.filter(a=>a.type==='pedestrian').map(a=>polyW(a.poly));
@@ -284,6 +285,7 @@ const LINES={
   roundabout:'w+=ln(am,H-.4,.06);',
   pedestrian:'tar=vec3(.50,.46,.40)*(.86+.2*h21(floor(vec2(m/.6,vRd.y/.9+floor(m/.6)*.5))));vec2 sl=abs(fract(vec2(m/.6,vRd.y/.9+floor(m/.6)*.5))-.5);float ga=fwidth(m)*1.6;tar*=1.-.3*max(smoothstep(.5-.03-ga,.5,sl.x),smoothstep(.5-.02-ga,.5,sl.y))*smoothstep(.5,.05,ga);',
   pad:'w+=(ln(abs(am-17.5),0.,2.6)>.5?ln(mod(vRd.y,2.7),1.35,.05):0.)+ln(am,14.9,.04);'};
+LINES.track='tar*=.86;float kb=smoothstep(H-.95,H-.85,am);tar=mix(tar,mix(vec3(.72,.12,.10),vec3(.86,.85,.82),step(.5,fract(vRd.y/3.))),kb);w+=ln(am,H-1.1,.06);';
 LINES.bridge=LINES.a;LINES.promenade=LINES.pedestrian;
 function roadMatFor(cls){
   const m=new THREE.MeshPhongMaterial({color:0xffffff,specular:0x111111,shininess:20});

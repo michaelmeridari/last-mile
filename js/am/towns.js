@@ -102,6 +102,9 @@ const HOTEL=(()=>{const l=LOCS.find(l=>/Aldbury/.test(l.depotName||''))||LOCS[0]
 function hotelBay(k){const s=HOTEL.s,n=3.4+(k%4)*1.9;return{x:s.front.x+s.p.tx*n-s.ox*-.0,z:s.front.z+s.p.tz*n,yaw:yawAlong(s.p)};}
 const START=hotelBay(0);
 
+/* ---------- Wethercote Park: the race office and the paddock café, both facing the track ---------- */
+const TRKLOC=TRK&&{name:'Wethercote Park',type:'track',x:TRK.x,z:TRK.z-165,y:TRK.base};
+if(TRK){addShell(TRK.x-86,TRK.z-120,0,1,'track',TRKLOC,'Race Office',TRK.base);addShell(TRK.x+88,TRK.z-120,0,1,'cafe',TRKLOC,'Paddock Café',TRK.base);YARDS.push({x:TRK.x-60,z:TRK.z-125,r:42},{x:TRK.x,z:TRK.z-125,r:42},{x:TRK.x+60,z:TRK.z-125,r:42});}
 /* ---------- cafés and games shops in town ---------- */
 function shopSpot(p,prefer){
   /* the best street spot near the pedestrian area (or the centre), trying the nearest first */
@@ -336,7 +339,7 @@ function cullTileExtras(cam){
 }
 const wallMat2=portalMat.clone();wallMat2.onBeforeCompile=portalMat.onBeforeCompile;wallMat2.customProgramCacheKey=portalMat.customProgramCacheKey;wallMat2.side=THREE.DoubleSide;
 /* ---------- retaining walls: wherever a road stands proud of the ground beside it ---------- */
-for(const r of ROADS){if(r.tunnel||r.cls==='pad')continue;
+for(const r of ROADS){if(r.tunnel||r.cls==='pad'||r.cls==='track')continue;
   const gap=r.pts.map(p=>p.br?0:p.y-groundH(p.x,p.z));
   for(let i=0;i<r.n;i++){if(gap[i]<.75)continue;let j=i;while(j<r.n-1&&gap[j+1]>=.75)j++;const a=Math.max(0,i-1),b=Math.min(r.n-1,j+1);
     for(const s of[-1,1]){const pos=[],idx=[];for(let k=a;k<=b;k++){const p=r.pts[k],o=s*(r.half+.12),x=p.x-p.tz*o,z=p.z+p.tx*o,lo=Math.min(groundH(x,z),groundH(p.x,p.z))-.6;pos.push(x,p.y+.02,z,x,Math.min(lo,p.y-.3),z);

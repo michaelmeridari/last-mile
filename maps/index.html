@@ -89,7 +89,7 @@ const BR=[];
 
 /* ---- styles ---- */
 /* widths are real-world road widths in km, with a minimum on screen so they stay visible when zoomed out */
-const ROAD={motorway:{c:'#2f6fd0',w:.034,min:4,cas:'#fff'},a:{c:'#d9544a',w:.016,min:3,cas:'#fff'},ring:{c:'#d9544a',w:.018,min:3,cas:'#fff'},
+const ROAD={track:{c:'#3a3f4a',w:.012,min:2.4,cas:'#fff'},pad:{c:'#b8b2a4',w:.044,min:2,cas:'#8a8478'},motorway:{c:'#2f6fd0',w:.034,min:4,cas:'#fff'},a:{c:'#d9544a',w:.016,min:3,cas:'#fff'},ring:{c:'#d9544a',w:.018,min:3,cas:'#fff'},
   b:{c:'#efab35',w:.012,min:2.2,cas:'#fff'},lane:{c:'#ffffff',w:.008,min:1.6,cas:'#8a8a8a'},street:{c:'#ffffff',w:.009,min:1,cas:'#b8ad9c'},promenade:{c:'#f6e7a8',w:.01,min:1.4,cas:'#c8a74c'}};
 const layerOf=c=>c==='motorway'?'motorway':(c==='a'||c==='ring')?'a':(c==='b'||c==='lane'||c==='promenade')?'b':'street';
 const FILL={sea:'#8fc1e3',lake:'#8fc1e3',moor:'#e1d6ad',forest:'#a7cd8f',hills:'#d5c6a0',urban:'#e9ddd0',village:'#efe5d6',pedestrian:'#f6e7a8',park:'#b9d99a',industrial:'#cfc8d8',retail:'#f3c8d6',beach:'#f3e3b0'};
@@ -105,11 +105,11 @@ function label(txt,x,y,size,opts){opts=opts||{};g.font=(opts.weight||600)+' '+si
   g.lineWidth=3.5;g.strokeStyle='rgba(255,253,246,.9)';g.strokeText(txt,x,y);g.fillStyle=opts.col||'#1d2433';g.fillText(txt,x,y);}
 
 function icon(kind,x,y,sz){g.save();g.translate(x,y);const r=sz/2;
-  const col={services:'#2f6fd0',depot:'#e8812a',shopping:'#c2477a',social:'#3a9a5a',harbour:'#2b7fa8',industrial:'#6a6280',viewpoint:'#8a6a3a'}[kind]||'#555';
+  const col={racetrack:'#1d2433',services:'#2f6fd0',depot:'#e8812a',shopping:'#c2477a',social:'#3a9a5a',harbour:'#2b7fa8',industrial:'#6a6280',viewpoint:'#8a6a3a'}[kind]||'#555';
   g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();
   if(kind==='social'){g.arc(0,0,r,0,7);}else{g.roundRect?g.roundRect(-r,-r,sz,sz,4):g.rect(-r,-r,sz,sz);}g.fill();g.stroke();
   g.fillStyle='#fff';g.font='800 '+Math.round(sz*.62)+'px system-ui';g.textAlign='center';g.textBaseline='middle';
-  g.fillText({services:'S',depot:'D',shopping:'£',social:'☺',harbour:'⚓',industrial:'▲',viewpoint:'◆'}[kind]||'•',0,1);g.restore();}
+  g.fillText({racetrack:'⚑',services:'S',depot:'D',shopping:'£',social:'☺',harbour:'⚓',industrial:'▲',viewpoint:'◆'}[kind]||'•',0,1);g.restore();}
 
 const poiLayer=t=>t==='services'?'services':t==='depot'?'depots':(t==='shopping'||t==='industrial'||t==='harbour')?'trade':'social';
 
@@ -137,7 +137,7 @@ function draw(){
       for(let x=X0;x<X1;x++)g.fillText(String(x+1),sx(x+.5),Math.max(sy(Y1)+9,9));
       for(let y=Y0;y<Y1;y++)g.fillText(String.fromCharCode(65+(Y1-1-y)),Math.max(sx(X0)+9,9),sy(y+.5));}}
   /* roads: casings first, then fills, smallest first so big roads sit on top */
-  const order=['street','promenade','lane','b','ring','a','motorway'];
+  const order=['pad','track','street','promenade','lane','b','ring','a','motorway'];
   for(const pass of[0,1])for(const c of order)if(ON[layerOf(c)])drawRoadSet(c,pass);
   /* tunnel portals */
   if(ON.motorway)for(const r of M.roads)if(r.tunnel)for(const p of[r.line[0],r.line[r.line.length-1]]){g.fillStyle='#1d2433';g.beginPath();g.arc(sx(p[0]),sy(p[1]),Math.max(3,.09*s),0,7);g.fill();}
@@ -187,7 +187,7 @@ function pick(mx,my){const x=wx(mx),y=wy(my),r=12/s;let best=null,bd=1e9;
   if(bd>r)for(const p of M.places)if(Math.hypot(p.at[0]-x,p.at[1]-y)<p.r)test({k:p.type,o:p},Math.hypot(p.at[0]-x,p.at[1]-y));
   return bd<=r*1.5||best&&['city','town','village'].includes(best.k)?best:null;}
 const nameOf=h=>h.k==='junction'?'J'+h.o.n+' '+h.o.name:h.k==='bridge'?'Bridge: '+h.o.road+' over '+h.o.over:h.o.name;
-const kindOf={services:'Motorway services',depot:'Courier depot',shopping:'Shopping',social:'Social space',harbour:'Harbour',industrial:'Industrial',viewpoint:'Viewpoint',junction:'Motorway junction',bridge:'Bridge',road:'Road',city:'City',town:'Town',village:'Village'};
+const kindOf={racetrack:'Racetrack',services:'Motorway services',depot:'Courier depot',shopping:'Shopping',social:'Social space',harbour:'Harbour',industrial:'Industrial',viewpoint:'Viewpoint',junction:'Motorway junction',bridge:'Bridge',road:'Road',city:'City',town:'Town',village:'Village'};
 let drag=null,moved=false;
 cv.addEventListener('mousedown',e=>{drag={x:e.clientX,y:e.clientY,ox,oy};moved=false;cv.classList.add('drag');});
 addEventListener('mouseup',e=>{if(drag&&!moved){const h=pick(e.clientX,e.clientY);if(h){const o=h.o;info.style.display='block';

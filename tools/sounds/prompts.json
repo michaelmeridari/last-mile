@@ -1202,5 +1202,117 @@
   ],
   "text": "Good morning! Sleep well? Your bike is out front.",
   "takes": 1
+ },
+ "race-engine": {
+  "prompt": "A small racing car engine held at steady high revs, loud raspy four cylinder touring car, constant pitch, close, seamless loop, no gear changes.",
+  "seconds": 5,
+  "takes": 1,
+  "loop": true
+ },
+ "race-crowd": {
+  "prompt": "A few hundred people chatting and murmuring happily in an open air racetrack grandstand, distant, seamless loop, no music, no announcer.",
+  "seconds": 10,
+  "takes": 1,
+  "loop": true
+ },
+ "race-cheer": {
+  "prompt": "A grandstand crowd cheering and clapping as racing cars cross the finish line, then settling.",
+  "seconds": 5,
+  "takes": 1
+ },
+ "race-beep": {
+  "prompt": "One short clean electronic starting light beep.",
+  "seconds": 0.5,
+  "takes": 1
+ },
+ "tannoy-bets": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Brian",
+   "Daniel"
+  ],
+  "text": "Next race coming up soon. Get your bets in, ladies and gentlemen.",
+  "takes": 1
+ },
+ "tannoy-off": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Brian",
+   "Daniel"
+  ],
+  "text": "And they're off!",
+  "takes": 1
+ },
+ "tannoy-last": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Brian",
+   "Daniel"
+  ],
+  "text": "Last lap! This is the last lap!",
+  "takes": 1
+ },
+ "tannoy-win-0": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Brian",
+   "Daniel"
+  ],
+  "text": "Redstart takes it! Redstart is your winner!",
+  "takes": 1
+ },
+ "tannoy-win-1": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Brian",
+   "Daniel"
+  ],
+  "text": "Kingfisher takes it! Kingfisher is your winner!",
+  "takes": 1
+ },
+ "tannoy-win-2": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Brian",
+   "Daniel"
+  ],
+  "text": "Yellowhammer takes it! Yellowhammer is your winner!",
+  "takes": 1
+ },
+ "tannoy-win-3": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Brian",
+   "Daniel"
+  ],
+  "text": "Greenfinch takes it! Greenfinch is your winner!",
+  "takes": 1
+ },
+ "tannoy-win-4": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Brian",
+   "Daniel"
+  ],
+  "text": "Barn Owl takes it! Barn Owl is your winner!",
+  "takes": 1
+ },
+ "tannoy-win-5": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Brian",
+   "Daniel"
+  ],
+  "text": "Raven takes it! Raven is your winner!",
+  "takes": 1
  }
 }

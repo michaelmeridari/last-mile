@@ -60,8 +60,8 @@ function edgeAt(r,s){if(!r.edges)return null;for(const e of r.edges)if(s>=e.s0-.
 /* the nearest point on the network to (x,z): searches outwards if you're off-road */
 function locate(x,z,y){
   for(const r of FERRY_ROADS)if(Math.abs(x-r.pts[0].x)<60){const s=(z-r.pts[0].z)*r.pts[0].tz;if(s>4&&s<r.len-4)return{e:r.edges[0],s,d:0};}
-  let ra=roadAt(x,z,y);
-  if(!ra||ra.d>60){let best=null,bd=1e9;for(const r of ROADS){const bb=r.bb;if(bb&&(x<bb[0]-800||x>bb[1]+800||z<bb[2]-800||z>bb[3]+800))continue;
+  let ra=roadAt(x,z,y);if(ra&&ra.r.cls==='track')ra=null;
+  if(!ra||ra.d>60){let best=null,bd=1e9;for(const r of ROADS){if(r.cls==='track')continue;const bb=r.bb;if(bb&&(x<bb[0]-800||x>bb[1]+800||z<bb[2]-800||z>bb[3]+800))continue;
       for(let i=1;i<r.n;i+=3){const p=r.pts[i],d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;best={r,i,t:0,d};}}}ra=best;}
   if(!ra)return null;const s=lerp(ra.r.pts[ra.i-1].s,ra.r.pts[ra.i].s,ra.t);const e=edgeAt(ra.r,s);return e?{e,s,d:ra.d}:null;}
 

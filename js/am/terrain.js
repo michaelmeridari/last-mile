@@ -46,8 +46,11 @@ function natH(x,z){
 }
 /* town sites are levelled a good deal, so streets and buildings sit flat */
 for(const p of PLACES)p.base=Math.max(3,natH(p.x,p.z));
+/* the racetrack stands on one big level platform */
+const TRK=(()=>{const p=MAPDATA.pois.find(p=>p.type==='racetrack');if(!p)return null;const[x,z]=WP(p.at);return{x,z,R:238,base:natH(x,z)};})();
 function rawH(x,z){
   let h=natH(x,z);
+  if(TRK){const d=Math.hypot(x-TRK.x,z-TRK.z);if(d<460)h=lerp(h,TRK.base,smooth(460,TRK.R,d));}
   for(const p of PLACES){const d=Math.hypot(x-p.x,z-p.z);if(d<p.R*1.35){const w=smooth(p.R*1.35,p.R*.7,d)*(p.type==='village'?.7:.92);h=lerp(h,p.base,w);}}
   for(const l of TER.lakes){const sd=polySD(x,z,l.P);if(sd>-120){l.lev=l.lev??natH(l.cx,l.cz)-2;h=sd>0?l.lev-2.5:lerp(l.lev+.6,h,smooth(0,120,-sd));}}
   for(const q of QUAYS){const t=(z-q.z0)*q.dir,dx=Math.abs(x-q.x);if(dx<24&&t>-190&&t<q.len+4)h=lerp(h,QUAY_H-.06,smooth(21,9,dx)*smooth(-190,-70,t)*smooth(q.len-1,q.len-14,t));}
@@ -81,6 +84,7 @@ function riverAt(x,z){let best=null,bd=1e9;const a=Math.floor(x/RG_S),b=Math.flo
 let roadFlatten=null;            /* function(x,z) -> {h, w, under} or null */
 const PADS=[];                   /* {x,z,r,h}: a level platform blended into the ground */
 function addPad(x,z,r,h){PADS.push({x,z,r,h});}
+if(TRK)addPad(TRK.x,TRK.z,TRK.R,TRK.base-.12);
 
 function groundH(x,z){
   let h=rawH(x,z);
@@ -115,7 +119,7 @@ const CROPS=[[.34,.27,.365,.165,0,'grass'],[.52,.335,.405,.19,0,'grass'],[.62,.2
 const cropAt=(x,z)=>{const c=fieldCell(x,z);return CROPS.find(k=>c.kind<k[0])||CROPS[0];};
 /* how much a spot is farmland (1) rather than moor, wood, beach or town (0) */
 function fieldW(x,z,h){
-  if(h<3)return 0;let w=smooth(3,6,h);
+  if(h<3)return 0;let w=smooth(3,6,h);if(TRK){const d=Math.hypot(x-TRK.x,z-TRK.z);if(d<270)w*=smooth(TRK.R,265,d);}
   for(const m of TER.moor)w*=1-smooth(-40,60,polySD(x,z,m.P));
   for(const f of TER.forest)w*=1-smooth(-15,15,polySD(x,z,f.P));
   for(const k of TER.hills){const u=(x-k.cx)/k.rx,v=(z-k.cz)/k.rz;w*=smooth(.75,1.05,Math.sqrt(u*u+v*v));}
@@ -134,6 +138,7 @@ function colourAt(x,z,h,slope){
   for(const f of TER.forest){const w=smooth(-15,20,polySD(x,z,f.P));if(w>0){_c1.setRGB(.19,.22,.12);groundCol.lerp(_c1,w*.9);}}
   if(h<3){_c1.setRGB(.78,.70,.50);groundCol.lerp(_c1,smooth(3,1.1,h));}   /* sand by the sea */
   if(slope>.4){_c1.setRGB(.42,.39,.34);groundCol.lerp(_c1,smooth(.4,.85,slope));} /* rocky banks */
+  if(TRK){const d=Math.hypot(x-TRK.x,z-TRK.z);if(d<265){_c1.setRGB(.25,.38,.16);groundCol.lerp(_c1,smooth(265,235,d));}}
   for(const p of PLACES){const d=Math.hypot(x-p.x,z-p.z);if(d<p.R*1.02){const city=p.type==='city'||p.type==='town';_c1.setRGB(.28,.34,.18);if(city)_c1.lerp(new THREE.Color(.40,.40,.37),smooth(p.R*.62,p.R*.35,d));groundCol.lerp(_c1,smooth(p.R*1.02,p.R*.75,d)*.9);}}
   return groundCol;
 }

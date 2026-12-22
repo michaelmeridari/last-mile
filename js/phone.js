@@ -101,10 +101,10 @@ const C=(h,body)=>`<div class="c">${h?`<div class="h">${h}</div>`:''}${body}</di
 
 /* ---------- full map in the phone's GPS app: north up, drag to pan, scroll to zoom ---------- */
 const MAPV={cx:0,cz:0,sc:10,follow:false,set:false};
-const MAPCOL={motorway:'#4a7fd8',ring:'#c8604a',a:'#c8604a',bridge:'#c8604a',roundabout:'#c8604a',slip:'#4a7fd8',b:'#c89a4a',pad:'#5a6080',lane:'#5a6080',street:'#454a66',pedestrian:'#6a6250',promenade:'#6a6250'};
-const MAPW={motorway:18,ring:12,a:11,bridge:11,roundabout:9,slip:8,b:9,pad:20,lane:7,street:7,pedestrian:7,promenade:6};
+const MAPCOL={track:'#e8e4d8',motorway:'#4a7fd8',ring:'#c8604a',a:'#c8604a',bridge:'#c8604a',roundabout:'#c8604a',slip:'#4a7fd8',b:'#c89a4a',pad:'#5a6080',lane:'#5a6080',street:'#454a66',pedestrian:'#6a6250',promenade:'#6a6250'};
+const MAPW={track:12,motorway:18,ring:12,a:11,bridge:11,roundabout:9,slip:8,b:9,pad:20,lane:7,street:7,pedestrian:7,promenade:6};
 for(const r of ROADS){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of r.pts){a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.z);d=Math.max(d,p.z);}r.bb=[a,b,c,d];}
-const MAP_ORDER=['street','pedestrian','promenade','lane','pad','b','slip','roundabout','bridge','a','ring','motorway'];
+const MAP_ORDER=['track','street','pedestrian','promenade','lane','pad','b','slip','roundabout','bridge','a','ring','motorway'];
 /* roads, water and places drawn into any 2D view; T maps world x,z to canvas, view is [x0,x1,z0,z1] */
 function drawNet(g,T,sc,view,minPx){
   for(const P0 of TER.sea){g.fillStyle='#173a55';g.beginPath();P0.forEach((p,i)=>{const[a,b]=T(p[0],p[1]);i?g.lineTo(a,b):g.moveTo(a,b);});g.closePath();g.fill();}
