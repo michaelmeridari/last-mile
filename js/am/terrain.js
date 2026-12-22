@@ -123,7 +123,9 @@ function fieldCell(x,z){const u=fieldU(x,z),v=fieldV(x,z),j=Math.floor(v/FH),i=M
 const CROPS=[[.34,.27,.365,.165,0,'grass'],[.52,.335,.405,.19,0,'grass'],[.62,.235,.325,.165,0,'grass'],[.75,.70,.58,.30,1.6,'wheat'],[.83,.62,.60,.34,1.6,'barley'],[.90,.40,.30,.21,1.1,'plough'],[.945,.74,.66,.17,0,'rape'],[1.01,.20,.31,.18,1.4,'roots']];
 const cropAt=(x,z)=>{const c=fieldCell(x,z);return CROPS.find(k=>c.kind<k[0])||CROPS[0];};
 /* how much a spot is farmland (1) rather than moor, wood, beach or town (0) */
+let pastureAt=null;            /* homes.js: a farm's paddocks are down to grass, whatever the patchwork says: {x,z,r} */
 function fieldW(x,z,h){
+  if(pastureAt&&Math.hypot(x-pastureAt.x,z-pastureAt.z)<pastureAt.r)return 0;
   if(h<3)return 0;let w=smooth(3,6,h);if(TRK){const d=Math.hypot(x-TRK.x,z-TRK.z);if(d<270)w*=smooth(TRK.R,265,d);}
   for(const m of TER.moor)w*=1-smooth(-40,60,polySD(x,z,m.P));
   for(const f of TER.forest)w*=1-smooth(-15,15,polySD(x,z,f.P));

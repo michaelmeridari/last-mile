@@ -73,6 +73,7 @@ function acceptJob(i){
 function nearLoc(){let b=null,bd=26;for(const l of LOCS){const d=Math.hypot(l.x-bodyX(),l.z-bodyZ());if(d<bd){bd=d;b=l;}}return b;}
 function interact(){
   if(ferryUse())return;if(cargoUse())return;
+  if(homeUse())return;
   if(P.inside&&P.inside.type==='mall'){mallUse(mallSpot());return;}
   if(P.inside){const sp=roomSpot(),t=P.inside.type,loc=P.inside.loc;if(t==='hotel'){hotelUse(sp);return;}if(t==='club'){clubUse(sp);return;}if(t==='track'){trackUse(sp);return;}
     if(sp==='counter'){if(t==='cafe')cafeMenu(P.inside.name);else if(t==='games')gamesMenu();else if(t==='garage')garageMenu();else if(t==='bank')bankMenu();

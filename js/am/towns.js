@@ -177,6 +177,8 @@ for(const p of PLACES){const want=p.type==='city'?2:p.type==='town'||p.name==='M
   if(p)for(const r of ROADS){if(r.cls!=='street')continue;for(let i=3;i<r.n-3;i+=2){const q=r.pts[i],d=Math.hypot(q.x-b.x,q.z-b.z);if(d>70&&d<900)c.push({r,i,d});}}
   c.sort((a,b)=>a.d-b.d);let s=null;for(const court of[true,false]){for(const q of c){for(const side of[1,-1]){const k=shellBeside(q.r,q.i,side,5,true);if(k&&(!court||addCourt(k,'club',true))){s=k;break;}}if(s)break;}if(s)break;}
   if(s){addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,'club',{name:p.name,type:'shop'},'The Velvet Gasket',s.y);addCourt(s,'club');}}
+/* ---------- homes for sale (js/homes.js): after every other walk-in building, so none of them move ---------- */
+placeHomes();
 
 /* ---------- rows of buildings along every street in a place ---------- */
 const PADS_NEAR=(x,z,m)=>PADS.some(p=>!p.square&&Math.hypot(p.x-x,p.z-z)<p.r+m);
@@ -244,7 +246,7 @@ const FORESTS=TER.forest.map(f=>f.P);
 const MOORS=TER.moor.map(m=>m.P);
 /* street lamps and benches, bucketed by tile */
 /* keep the way in to every shop clear */
-const doorway=(x,z)=>SHELL_REQ.some(s=>{const dx=x-s.x,dz=z-s.z,al=dx*s.ox+dz*s.oz;if(s.hd)return al>-s.hd-1&&al<s.hd+s.gap+2&&Math.abs(dx*s.oz-dz*s.ox)<(al<s.hd+s.gap-1?s.hw+1:3);return al>6&&al<15&&Math.abs(dx*s.oz-dz*s.ox)<2.4;});
+const doorway=(x,z)=>SHELL_REQ.some(s=>{const dx=x-s.x,dz=z-s.z,al=dx*s.ox+dz*s.oz;if(s.hd)return al>-s.hd-1&&al<s.hd+s.gap+2&&Math.abs(dx*s.oz-dz*s.ox)<(al<s.hd+s.gap-1?s.hw+1:3);return al>6&&al<15&&Math.abs(dx*s.oz-dz*s.ox)<(s.drv||2.4);});
 const LAMPS=new Map(),BENCHES=new Map(),PLANTERS=new Map();
 const bucket=(M,x,z,v)=>{const k=tileKey(x,z);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 for(const r of ROADS){

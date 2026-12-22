@@ -18,7 +18,7 @@ function reply(i){const who=MSG.view,l=optsFor(who),o=l[i];if(!o)return;pushMsg(
 function optsFor(who){
   if(who==='world')return BELLS.world==='off'&&COOP.web?[['Turn it back on',()=>{BELLS.world='on';saveBells();worldOpen();}]]:[];if(MSG.q[who].length)return[];if(who==='mates'&&COOP.mates.size)return[...MSG.opt.mates,...SAYS.map((s,i)=>[s,()=>sayMate(i)])].slice(0,6);if(MSG.opt[who].length)return MSG.opt[who];
   if(who==='mates')return[['Invite somebody',()=>openApp('crew')]];
-  if(who==='recovery')return[['Send the truck, please (£40)',()=>truck()],['Can you drop me at my hotel? (free)',()=>lift()]];
+  if(who==='recovery')return[['Send the truck, please (£40)',()=>truck()],[homeNick()?'Can you take me home? (free)':'Can you drop me at my hotel? (free)',()=>lift()]];
   if(P.job)return[['How am I doing for time?',()=>{const j=P.job,km=(routeDist(j.dest)/1000).toFixed(1);tell('dispatch',[j.left>=0?km+' km to '+j.dest.name+' with '+fmtTime(j.left)+' on the clock.':km+' km to go and you\'re over time. Get it there in one piece and we\'ll still see something for it.']);}],
     ['I can\'t do this one',()=>tell('dispatch',['I can send somebody else, but it\'ll cost you a point of reputation. Sure?'],[['Yes, sorry',()=>dropJob()],['No, I\'ll finish it',()=>tell('dispatch',['Good. Mind how you go.'])]])],['Remind me how something works',helpMenu]];
   return[['Any work going?',()=>offer(true)],['Where\'s the racetrack?',trackTip],['Remind me how something works',helpMenu]];
@@ -40,13 +40,13 @@ function offer(asked){
 }
 
 /* ---- recovery ---- */
-function truck(){if(P.cash<40){tell('recovery',['It\'s £40 for the truck, and you\'re short. I\'ll run you back to your hotel for nothing if you like.'],[['Go on then',()=>lift()],['I\'ll manage',null]]);return;}
+function truck(){if(P.cash<40){tell('recovery',['It\'s £40 for the truck, and you\'re short. I\'ll run you back '+(homeNick()?'home':'to your hotel')+' for nothing if you like.'],[['Go on then',()=>lift()],['I\'ll manage',null]]);return;}
   if(RES.car){tell('recovery',['We\'re already on our way. Look out for the orange lights.']);return;}
   if(AB.bike>=0){tell('recovery',['The truck won\'t fit on the ferry with everybody else. Give us a ring when you\'re ashore.']);return;}
   if(callTruck()){tell('recovery',['On our way. Stay by the bike and look out for the orange lights.']);if(phoneOpen)MSG.later=[1.8,()=>setPhone(false)];return;}
   tell('recovery',['We can\'t get the truck in there, so we\'ll come and fetch you.']);MSG.later=[1.6,()=>blackout(()=>{const l=recover();tell('recovery',['That\'s you at '+l.name+', with enough in the tank to be going on with. £40 on your account.']);})];}
 function lift(){tell('recovery',['No bother. Hop in.']);MSG.later=[1.6,goHotel];}
-function goHotel(){blackout(()=>{if(RES.car){RES.car=null;RES.st=null;}toHotel();if(phoneOpen)setPhone(false);tell('recovery',['Back at the Lantern. Your bike\'s outside'+(bikeLoaded()?', and your parcel\'s still on it.':'.')]);});}
+function goHotel(){blackout(()=>{if(RES.car){RES.car=null;RES.st=null;}toHotel();if(phoneOpen)setPhone(false);tell('recovery',['Back at '+(homeNick()||'the Lantern')+'. Your bike\'s outside'+(bikeLoaded()?', and your parcel\'s still on it.':'.')]);});}
 function ringRecovery(){setPhone(true);openApp('msg');MSG.view='recovery';MSG.un.recovery=0;MSG.dirty=true;if(!MSG.th.recovery.length)tell('recovery',['Aldmoor Recovery. What do you need?']);}
 
 /* ---- the first shift ---- */
@@ -105,13 +105,13 @@ function watchThings(dt){
   if(M.idle>50){M.idle=-60;offer();M.soon=0;}
 }
 function nearServices(){let b=null,bd=1e12;for(const l of LOCS){if(l.type!=='services')continue;const d=Math.hypot(l.x-P.pos.x,l.z-P.pos.z);if(d<bd){bd=d;b=l;}}return b;}
-function needHelp(s){MSG.opt.recovery=[];tell('recovery',[s],[['Send the truck, please (£40)',()=>truck()],['Take me back to the hotel (free)',()=>lift()],['I\'m all right, thanks',()=>tell('recovery',['Right you are. Ring if you need us.'])]]);}
+function needHelp(s){MSG.opt.recovery=[];tell('recovery',[s],[['Send the truck, please (£40)',()=>truck()],[homeNick()?'Take me home (free)':'Take me back to the hotel (free)',()=>lift()],['I\'m all right, thanks',()=>tell('recovery',['Right you are. Ring if you need us.'])]]);}
 
 /* ---- the phone in the corner ---- */
 function note(app,s){MSG.bq.push({who:null,name:app,s:keyText(s),t:3.4});}
 function updateMessages(dt,live){
   const M=MSG;if(!live)return;{const h=Math.floor(W.hour),c=String(h).padStart(2,'0')+':'+String(Math.floor((W.hour-h)*60)).padStart(2,'0');if(c!==M.clock)$('phT').textContent=M.clock=c;}M.t+=dt;
-  if(M.step===0&&M.t>1.8){if(M.told.tutorial){M.step=9;tell('dispatch',[greeting()+'. You\'re in room '+P.room+' again, and the bike\'s in the bays outside.'],[['Any work going?',()=>offer(true),'tut'],['Remind me how something works',helpMenu,'tut']]);}else firstShift();if(M.crewIn){const n=M.crewIn;M.crewIn=null;crewIn(n);}}
+  if(M.step===0&&M.t>1.8){if(M.told.tutorial){M.step=9;tell('dispatch',[greeting()+(homeNick()?'. You\'re at home, and the bike\'s outside.':'. You\'re in room '+P.room+' again, and the bike\'s in the bays outside.')],[['Any work going?',()=>offer(true),'tut'],['Remind me how something works',helpMenu,'tut']]);}else firstShift();if(M.crewIn){const n=M.crewIn;M.crewIn=null;crewIn(n);}}
   if(M.later&&(M.later[0]-=dt)<=0){const f=M.later[1];M.later=null;f();}
   watchThings(dt);
   for(const who in M.q){const q=M.q[who];M.typing[who]=q.length&&q[0].s;if(!q.length)continue;if((q[0].t-=dt)>0)continue;const m=q.shift();M.dirty=true;

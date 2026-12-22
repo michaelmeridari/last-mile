@@ -1,3 +1,4 @@
+buildHomes();
 gfxInit();
 drawLeaderboard();drawDepotMaps();
 loadModels();
@@ -78,7 +79,7 @@ function frame(now){
     if(!FT.hop)FT.bob+=(f||sd)?dt*sp*3.2:0;
     /* space: a jump, with your feet leaving the ground about two thirds of a metre */
     if(keys[' ']&&!phoneOpen&&!(FT.hop>0)&&!FT.held){FT.vy=4.1;FT.hop=.001;FT.held=true;}if(!keys[' '])FT.held=false;
-    {const c=collideWorld(FT.x,FT.z,.35,FT.y);FT.x=c.x;FT.z=c.z;const d=P.inside===INN&&doorHold(FT.x,FT.z);if(d){FT.x=d.x;FT.z=d.z;}}
+    {const c=homeWalk(FT.x,FT.z,wasX,wasZ);FT.x=c.x;FT.z=c.z;const d=P.inside===INN&&doorHold(FT.x,FT.z);if(d){FT.x=d.x;FT.z=d.z;}}
     {const k=!P.inside&&AB.foot<0&&trackHold('foot',FT.x,FT.z,.3);if(k){FT.x=k.x;FT.z=k.z;}}
     {const c=holdOnFerry('foot',FT.x,FT.z,.35);FT.x=c.x;FT.z=c.z;const b=borderHold(FT.x,FT.z,.3);if(b.hit){FT.x=b.x;FT.z=b.z;borderTold(b.x,b.z);}
      if(AB.foot<0&&!P.inside&&deep(FT.x,FT.z,surfaceH(FT.x,FT.z,FT.y??P.pos.y))){FT.x=wasX;FT.z=wasZ;}}
@@ -90,7 +91,7 @@ function frame(now){
     P.warm=clamp(P.warm-drain*dt+(drain<.08?.4*dt:0),0,100);
   }
 
-  P.inside=P.foot?shellAt(FT.x,FT.z):null;
+  P.inside=P.foot?homeAt()||(HM.cur?null:shellAt(FT.x,FT.z)):null;
   if(P.foot){const ty=P.inside?(P.inside.y??groundH(P.inside.x,P.inside.z)):surfaceH(FT.x,FT.z,FT.y??P.pos.y);FT.y=FT.y===undefined||Math.abs(ty-FT.y)>4?ty:lerp(FT.y,ty,Math.min(1,(dt||.016)*12));}if(P.inside&&live)P.warm=Math.min(100,P.warm+dt*.6);
   for(const sh of SHELLS){const v=Math.abs(sh.x-bodyX())<120&&Math.abs(sh.z-bodyZ())<120;sh.inner.visible=v;sh.farW.visible=!v;}
   /* refuel */
@@ -116,6 +117,7 @@ function frame(now){
   const limNow=P.lastLim||30;
 
   updateMessages(dt,live);updateCoop(dt,live);updateCargo();updateMyself(dt||0);updateTraffic(dt,live);updatePeople(dt,live);
+  updateHomes(dt,live);
   P.crashT-=dt;P.shake=Math.max(0,P.shake-dt*1.5);
 
   /* camera rig */
@@ -180,6 +182,7 @@ function frame(now){
   if(live&&P.foot&&!P.inside&&nearW&&!pr)pr='E: Say hello';
   if(live&&P.inside){const sp=roomSpot(),t=P.inside.type;pr=t==='hotel'?hotelPrompt(sp):t==='club'?clubPrompt(sp):t==='track'?trackPrompt(sp):sp==='counter'?(t==='cafe'?'E: Order at the counter':t==='games'?'E: Browse games':t==='garage'?'E: Talk to the mechanic':t==='bank'?'E: Speak to the bank':(P.job&&P.job.at==='shelf'&&P.job.dest===P.inside.loc?'E: Tell them it\'s delivered':P.job?'E: Ask at the desk':'E: See the job board')):'';}
   if(live&&P.inside&&P.inside.type==='mall')pr=mallPrompt(mallSpot());
+  if(live&&(HM.cur||HM.spot))pr=homePrompt();
   if(live&&P.job){const c=cargoSpot();if(c)pr=cargoPrompt(c)+(c==='lift'?'  ·  B: Get on the bike':'');}
   if(live&&aboard()>=0)pr=ferryPrompt()||pr;
   if(HINT.t>0){HINT.t-=Math.max(dt,.016);pr=HINT.s;}
