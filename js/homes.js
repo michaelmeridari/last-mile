@@ -460,7 +460,7 @@ function buildHomes(){
   {const d0=deckAt;deckAt=(x,z,y)=>{if(HM.cur&&HM.lv&&P.foot&&y!==undefined&&Math.abs(y-HM.y)<3&&Math.abs(x-FT.x)+Math.abs(z-FT.z)<1.5)return HM.y;return d0?d0(x,z,y):null;};}
   /* the Homes app: one more icon, drawn into the same panel as Crew and Style */
   APPS.push({id:'homes',name:'Homes',icon:ICON('#b5603c','<path d="M3 11l9-7 9 7M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>')});
-  {const oa=openApp;openApp=function(id){oa(id);if(id==='homes'){$('phC').hidden=true;$('phK').hidden=false;$('phK').scrollTop=0;HOWN.sig='';drawHomes();}};}
+  {const oa=openApp;openApp=function(id,...a){oa(id,...a);if(id==='homes'){$('phC').hidden=true;$('phK').hidden=false;$('phK').scrollTop=0;HOWN.sig='';drawHomes();}};}
   /* if the whole purse is kept (purse.js), the loan is in there already */
   try{HM.purse=!!localStorage.getItem('lm-purse');}catch(_){}
   homeWord();
@@ -577,7 +577,7 @@ function hShut(B,li){const l=[];for(const d of HDRS)if(d.B===B&&d.lv===li&&doorS
   if(B.lifts)for(const c of LIFTS)if(!(liftLv(c)===li&&liftOpen(c)>.72))l.push([c.cx-LIFT.hw,c.cx+LIFT.hw,LIFT.zd-.1,LIFT.zd+.1]);return l;}
 function homeWalk(x,z,px,pz){const R=.35;
   let B=HM.cur;if(B&&Math.hypot(px-HM.wx,pz-HM.wz)>1.5){homeLeave();B=null;}      /* something else has moved you */
-  if(!B){const c=collideWorld(x,z,R);x=c.x;z=c.z;
+  if(!B){const c=collideWorld(x,z,R,FT.y);x=c.x;z=c.z;
     if(AB.foot<0)for(const b of HBLD){if(Math.abs(b.x-x)>24||Math.abs(b.z-z)>24||Math.abs((FT.y??b.y)-b.y)>2.5)continue;let[lx,lz]=toLocal(b,x,z);const[a,q]=hPush(hShut(b,0),lx,lz,R);if(a!==lx||q!==lz){lx=a;lz=q;[x,z]=toWorld(b,lx,lz);}
       if(b.levels[0].ok(lx,lz)){HM.cur=b;HM.lv=0;HM.st=0;HM.car=-1;HM.bal=false;HM.y=b.y+b.levels[0].y;}}
     HM.wx=x;HM.wz=z;return{x,z};}
@@ -589,7 +589,7 @@ function homeWalk(x,z,px,pz){const R=.35;
   if(B.lifts){const c=LIFTS.find(c=>Math.abs(lx-c.cx)<1.04&&lz<LIFT.zd);HM.car=c?c.i:-1;if(c){lx=clamp(lx,c.cx-1+.3,c.cx+1-.3);lz=Math.max(lz,LIFT.z0+.38);}}
   /* wherever that ended up has to be floor: if it isn't, stay where you were. Downstairs you can walk out of the door */
   const hole=S&&HM.lv&&lx>S.x0&&lx<S.x1&&lz>S.z1&&lz<S.z0;
-  if(hole||!L.ok(lx,lz)){if(!HM.lv&&HM.car<0){homeLeave();const c=collideWorld(...toWorld(B,lx,lz),R);HM.wx=c.x;HM.wz=c.z;return{x:c.x,z:c.z};}lx=ox;lz=oz;if(!L.ok(lx,lz)&&L.start){lx=L.start[0];lz=L.start[1];}}
+  if(hole||!L.ok(lx,lz)){if(!HM.lv&&HM.car<0){homeLeave();const c=collideWorld(...toWorld(B,lx,lz),R,FT.y);HM.wx=c.x;HM.wz=c.z;return{x:c.x,z:c.z};}lx=ox;lz=oz;if(!L.ok(lx,lz)&&L.start){lx=L.start[0];lz=L.start[1];}}
   HM.bal=!!L.bal&&lz>L.bal;return hDone(B,lx,lz,B.y+L.y);}
 function hDone(B,lx,lz,y){const[x,z]=toWorld(B,lx,lz);HM.wx=x;HM.wz=z;HM.y=y;return{x,z};}
 /* the building you're in, for P.inside: its floor is wherever yours is. On a balcony you're outdoors */
