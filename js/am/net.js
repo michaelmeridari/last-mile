@@ -262,6 +262,7 @@ for(const r of ROADS.slice()){if(r.cls!=='dual')continue;for(const e of[0,1]){co
   r.pts=e?r.pts.slice(0,r.n-m):r.pts.slice(m);remeasure(r);}}
 const halfAt=(r,i,t)=>r.taper?lerp(r.taper[0],r.taper[1],lerp(r.pts[i-1].s,r.pts[i].s,t)/r.len):r.half;
 
+norvaleRoads();     /* js/am/norvale.js */
 /* ---------- 7. spatial index, flattening and roadAt ---------- */
 const NG=new Map(),NG_S=60;
 for(const r of ROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];const pad=r.half+50;
@@ -275,12 +276,12 @@ function baseH(x,z){const save=roadFlatten;roadFlatten=null;const h=groundH(x,z)
 function roadBelow(x,z,y,self){const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S));if(!l)return false;
   for(let k=0;k<l.length;k+=2){const r=l[k];if(r===self)continue;const i=l[k+1],a=r.pts[i-1],b=r.pts[i],q=segDist(x,z,[a.x,a.z],[b.x,b.z]);
     if(q.d<r.half+6&&lerp(a.y,b.y,q.t)<y-4.5)return true;}return false;}
-for(const r of ROADS)for(const p of r.pts){
+for(const r of ROADS)if(!r.nv)for(const p of r.pts){
   if(r.tunnel){p.br=false;continue;}
   const rv=riverAt(p.x,p.z),wet=rv&&rv.d<rv.r.hw+12;
   p.br=p.y-baseH(p.x,p.z)>2.5&&(wet||roadBelow(p.x,p.z,p.y,r));}
 /* a bridge needs a run, not a single sample: widen each run a little so the deck covers the gap */
-for(const r of ROADS){const f=r.pts.map(p=>p.br);for(let i=0;i<r.n;i++)if(f[i])for(let k=Math.max(0,i-3);k<=Math.min(r.n-1,i+3);k++)r.pts[k].br=true;}
+for(const r of ROADS){if(r.nv)continue;const f=r.pts.map(p=>p.br);for(let i=0;i<r.n;i++)if(f[i])for(let k=Math.max(0,i-3);k<=Math.min(r.n-1,i+3);k++)r.pts[k].br=true;}
 /* Each road counts once, by its nearest open stretch, so the ground follows it up and down hill. cap is the highest
    the ground may stand: just under the road out to `m` metres past its edge (more than one square of the ground
    mesh, so no triangle can rise through the tarmac), then climbing away */
@@ -449,10 +450,10 @@ for(const r of ROADS){
         if(open&&k0<0)k0=k;
         if(!open&&k0>=0){if(k-1>k0){scene.add(boxRun(P,k0,k-1,s*(r.half+.2),s*(r.half+.6),0,1,deckMat));
           for(let q=k0;q<k;q++)addRect(P[q].x-P[q].tz*s*(r.half+.4),P[q].z+P[q].tx*s*(r.half+.4),.3,4.5,Math.atan2(P[q].tx,P[q].tz),P[q].y-2.2,P[q].y+3);}k0=-1;}}}
-    for(let k=a;k<=b;k+=4){const p=P[k],gh=baseH(p.x,p.z);if(p.y-gh>3&&!roadBelow(p.x,p.z,p.y,r)){const pier=new THREE.Mesh(new THREE.BoxGeometry(r.half*1.2,p.y-gh,1.6),deckMat);pier.position.set(p.x,(p.y+gh)/2-1.4,p.z);pier.rotation.y=Math.atan2(p.tx,p.tz);scene.add(pier);}}
+    for(let k=a;k<=b;k+=4){const p=P[k],gh=baseH(p.x,p.z);if(!r.nv&&p.y-gh>3&&!roadBelow(p.x,p.z,p.y,r)){const pier=new THREE.Mesh(new THREE.BoxGeometry(r.half*1.2,p.y-gh,1.6),deckMat);pier.position.set(p.x,(p.y+gh)/2-1.4,p.z);pier.rotation.y=Math.atan2(p.tx,p.tz);scene.add(pier);}}
     i=j+1;}
   /* the tunnel: walls, roof and a line of lights */
-  if(r.tunnel){scene.add(boxRun(P,0,r.n-1,-r.half-1,r.half+1,0,7.5,tunnelMat));
+  if(r.tunnel&&!r.nv){scene.add(boxRun(P,0,r.n-1,-r.half-1,r.half+1,0,7.5,tunnelMat));
     for(let k=0;k<r.n;k+=3){const p=P[k];for(const s of[-1,1]){const lt=new THREE.Mesh(new THREE.BoxGeometry(.3,.15,2.4),tunnelLightMat);lt.position.set(p.x-p.tz*s*6,p.y+7.3,p.z+p.tx*s*6);lt.rotation.y=Math.atan2(p.tx,p.tz);scene.add(lt);}}
     /* portals: a tall headwall over the mouth and wide wing walls that hold back the cutting either side */
     for(const e of[0,r.n-1]){const p=P[e],yaw=Math.atan2(p.tx,p.tz);

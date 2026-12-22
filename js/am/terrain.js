@@ -7,6 +7,10 @@ const KM=1000;
 const WP=p=>[p[0]*KM,-p[1]*KM];                         /* map point (km) to world x,z */
 const WB={x0:MAPDATA.bounds[0]*KM,x1:MAPDATA.bounds[2]*KM,z0:-MAPDATA.bounds[3]*KM,z1:-MAPDATA.bounds[1]*KM};
 
+/* the border with Norvale (norvale.js), and which country a spot is in */
+const NV_Z=-20000;let NVON=false;
+const landOf=(x,z)=>z<NV_Z?'norvale':'aldmoor';
+
 /* ---- noise ---- */
 function hash2(i,j){let h=(i*374761393+j*668265263)^0x5bd1e995;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296;}
 function vnoise(x,z){const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz);
@@ -50,6 +54,7 @@ for(const p of PLACES)p.base=Math.max(3,natH(p.x,p.z));
 /* the racetrack stands on one big level platform */
 const TRK=(()=>{const p=MAPDATA.pois.find(p=>p.type==='racetrack');if(!p)return null;const[x,z]=WP(p.at);return{x,z,R:238,base:natH(x,z)};})();
 function rawH(x,z){
+  if(NVON&&z<NV_Z)return nvRaw(x,z);
   let h=natH(x,z);
   if(TRK){const d=Math.hypot(x-TRK.x,z-TRK.z);if(d<460)h=lerp(h,TRK.base,smooth(460,TRK.R,d));}
   for(const p of PLACES){const d=Math.hypot(x-p.x,z-p.z);if(d<p.R*1.35){const w=smooth(p.R*1.35,p.R*.7,d)*(p.name==='Selkie'?.86:p.type==='village'?.7:.92);h=lerp(h,p.base,w);}}
@@ -88,6 +93,7 @@ function addPad(x,z,r,h){PADS.push({x,z,r,h});}
 if(TRK)addPad(TRK.x,TRK.z,TRK.R,TRK.base-.12);
 
 function groundH(x,z){
+  if(NVON&&z<NV_Z)return nvGround(x,z);
   let h=rawH(x,z);
   /* a river: a bed two metres down, banks that rise just clear of the water, then back to the natural ground */
   const rv=h>-1?riverAt(x,z):null;let rw=0;
@@ -96,12 +102,13 @@ function groundH(x,z){
     if(f.tunnel)h=Math.max(h,f.h+9);                 /* keep rock over the tunnel */
     else h=Math.min(cap,lerp(h,f.h,f.w*(1-rw)));}}
   for(const p of PADS){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r+30)h=lerp(h,p.h,smooth(p.r+30,p.r,d)*(1-rw));}
+  if(NVON&&roadFlatten&&z<-14800&&x>21900&&x<22400)h=nvHeld(x,z,h,2);      /* the railway */
   /* a platform beside a sloping road never comes up through the road */
   return Math.min(h,cap+.1);
 }
 /* the height a ground tile gets at a corner: coarser tiles are held down further out from every road, so that
    their bigger triangles don't cover it either */
-function tileH(x,z,res){const h=groundH(x,z);if(res<=12.5||!roadFlatten)return h;const f=roadFlatten(x,z,Math.min(49,res*1.4));return f&&!f.tunnel?Math.min(h,f.cap):h;}
+function tileH(x,z,res){if(NVON&&z<NV_Z)return nvGround(x,z,Math.min(49,res*1.4));const h=groundH(x,z);if(res<=12.5||!roadFlatten)return h;const f=roadFlatten(x,z,Math.min(49,res*1.4));return f&&!f.tunnel?Math.min(h,f.cap):h;}
 /* the water surface at a spot, whatever kind it is: river, tarn or sea (null on dry land) */
 function waterAt(x,z){const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+5)return rv.r.lev[rv.i];for(const l of TER.lakes)if(inPoly(x,z,l.P))return l.lev??null;return seaSD(x,z)>0?0:null;}
 function waterLevelAt(x,z){const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+4)return rv.r.lev[rv.i];return null;}
