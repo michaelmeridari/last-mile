@@ -24,6 +24,9 @@ const PLG={
   bank:{s:'M16.6 7.6c-.8-1.9-2.3-2.8-4-2.8-2.6 0-4.1 1.8-4.1 4.2 0 3.2 1.4 4.8 0 8.4-.3.8-.8 1.4-1.5 1.8h10.4M6.4 12.6h7.4'},
   cafe:{f:'M4.5 9h12v5.2a4.8 4.8 0 0 1-4.8 4.8H9.3a4.8 4.8 0 0 1-4.8-4.8z',s:'M16.5 10.6h1.3a2.3 2.3 0 0 1 0 4.6h-1.5M8.4 3.6v2.6M12.6 3.6v2.6'},
   games:{f:'M7.4 7h9.2c2.8 0 4.4 2 4.9 4.8l.6 3.6c.4 2.8-2.7 3.9-4.4 1.9L15.6 15H8.4l-2.1 2.3c-1.7 2-4.8.9-4.4-1.9l.6-3.6C3 9 4.6 7 7.4 7z',c:'M7.2 8.8h1.7v1.5h1.5V12H8.9v1.5H7.2V12H5.7v-1.7h1.5zM17 10a1.1 1.1 0 1 1-2.2 0a1.1 1.1 0 1 1 2.2 0M19.2 12.2a1.1 1.1 0 1 1-2.2 0a1.1 1.1 0 1 1 2.2 0'}};
+PLK.club={name:'Club',near:'Club',col:'#6a2fd0',fg:'#fff',pri:3};
+PLG.club={f:'M9.2 17.2a2.9 2.4 0 1 1-1.8-2.2V5.9l11-2.4v11.6a2.9 2.4 0 1 1-1.8-2.2V7.6L9.2 9.2z'};
+NEAR_ORDER.splice(NEAR_ORDER.indexOf('hotel'),0,'club');
 const _pls=new Map();
 /* one icon as a little canvas, px across, kept for next time */
 function plcSprite(k,px){px=Math.round(px);const id=k+px;let c=_pls.get(id);if(c)return c;const K=PLK[k],G=PLG[k];c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d');g.scale(px/32,px/32);

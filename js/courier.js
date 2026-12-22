@@ -134,7 +134,8 @@ function courierRide(c,bk,dt,stop,wave){c.onFoot=false;c.tm=undefined;
    flat on the floor while the body passes over it, rolls off its toe, swings through and lands on its heel. As the stride
    fades the feet come together, the arms drop, and standing about takes over: breathing, weight on one leg then the
    other, a look round, a tug at a glove. */
-function courierWalk(c,ph,amp,wave){c.onFoot=true;const tm=FX.time.value,fresh=c.tm===undefined,dt=fresh?0:clamp(tm-c.tm,0,.1);c.tm=tm;
+function courierWalk(c,ph,amp,wave){if(clubPose(c))return;   /* dancing: club.js */
+  c.onFoot=true;const tm=FX.time.value,fresh=c.tm===undefined,dt=fresh?0:clamp(tm-c.tm,0,.1);c.tm=tm;
   /* a tiny amplitude isn't a stride, it's a boat moving under somebody who's standing still */
   const want=Math.min(1.35,amp)*smooth(.30,.55,amp);c.a=fresh?want:c.a+(want-c.a)*Math.min(1,dt*10);const a=c.a<.004?0:c.a;
   /* walking backwards plays the steps backwards */

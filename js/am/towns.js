@@ -136,6 +136,12 @@ for(const p of PLACES){
     addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,type,shoploc,name,s.y);addCourt(s,type);}
 }
 
+/* the club (club.js): after everything else has its plot, on a through street a short ride from the middle of Aldbury, with parking */
+{const p=PLACES.find(p=>p.type==='city'),b=SHELL_REQ.find(s=>s.type==='bank')||p,c=[];
+  if(p)for(const r of ROADS){if(r.cls!=='street')continue;for(let i=3;i<r.n-3;i+=2){const q=r.pts[i],d=Math.hypot(q.x-b.x,q.z-b.z);if(d>70&&d<900)c.push({r,i,d});}}
+  c.sort((a,b)=>a.d-b.d);let s=null;for(const court of[true,false]){for(const q of c){for(const side of[1,-1]){const k=shellBeside(q.r,q.i,side,5,true);if(k&&(!court||addCourt(k,'club',true))){s=k;break;}}if(s)break;}if(s)break;}
+  if(s){addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,'club',{name:p.name,type:'shop'},'The Velvet Gasket',s.y);addCourt(s,'club');}}
+
 /* ---------- rows of buildings along every street in a place ---------- */
 const PADS_NEAR=(x,z,m)=>PADS.some(p=>!p.square&&Math.hypot(p.x-x,p.z-z)<p.r+m);
 const INDUS=MAPDATA.areas.filter(a=>a.type==='industrial'||a.type==='retail').map(a=>({type:a.type,P:polyW(a.poly)}));
