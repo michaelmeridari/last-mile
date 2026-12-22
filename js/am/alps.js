@@ -5,14 +5,16 @@
 const NVR_AT=new Map(),nvPut=(M,x,z,v)=>{const k=Math.floor(x/TILE)+','+Math.floor(z/TILE);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 const stoneMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,side:THREE.DoubleSide,vertexColors:true}),{key:'alpstone',frag:'',color:`{vec3 gn=abs(normalize(cross(dFdx(vWP),dFdy(vWP))));vec2 p=vec2(vWP.x*.72+vWP.z*.69,vWP.y),a=fwidth(p);if(gn.y<.7&&diffuseColor.r<.6){float row=floor(p.y/.34),w=.62;p.x+=h21(vec2(row,3.))*4.;vec2 q=vec2(p.x/w,p.y/.34),e=abs(fract(q)-.5);float f=smoothstep(.4,.08,max(a.x,a.y));
    diffuseColor.rgb*=(.84+.24*vn(vWP.xz*.4+vWP.y))*(1.+f*((h21(floor(q))-.5)*.42-.45*smoothstep(.42,.5,max(e.x,e.y))));}else diffuseColor.rgb*=.93+.1*vn(vWP.xz*1.7);}`});
+/* something big that's always there, drawn when it's near enough (cullRoads in net.js) */
+function nvBig(m){m.geometry.computeBoundingSphere();m.matrixAutoUpdate=false;scene.add(m);ROADMESHES.push(m);return m;}
 const STONE=0x7d7870,STONE2=0x8d877c,SNOWC=0xcfd8e6;
 /* ---- 1. the ground beside the roads and the railway ---- */
 const ST_E=[-.7,.35,1.3,2.1,3.1,5,8,12.5,18,25];
 {const add=(P_,half,rail,r)=>{for(let i=1;i<P_.length;i++){const a=P_[i-1],b=P_[i];if(r&&(r.tunnel||a.br&&b.br)||a.tun&&b.tun)continue;if(!rail&&b.z>NV_Z&&a.z>NV_Z)continue;nvPut(NVR_AT,(a.x+b.x)/2,(a.z+b.z)/2,{P:P_,i,half,rail,r});}};
  for(const r of NVROADS)add(r.pts,r.half,false,r);add(RAIL.pts,RAIL.half,true,null);for(const r of ROADS)if(r.name==='A5'&&r.pts[r.n-1].z<NV_Z)add(r.pts,r.half,false,r);}
 /* how far out from the edge the ground is still nearer to this bit of road than to any other: strips meet half way */
-function stripReach(x,z,nx,nz,half,max){const l=NVG.get(nvKey(Math.floor(x/NVC),Math.floor(z/NVC)));if(!l)return max;let R=max;
-  for(let e=2;e<=max;e+=3){const px=x+nx*(half+e),pz=z+nz*(half+e),L=NVG.get(nvKey(Math.floor(px/NVC),Math.floor(pz/NVC)));if(!L)continue;for(let k=0;k<L.length;k++){const s=L[k];if(s.tun)continue;let t=((px-s.ax)*s.dx+(pz-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-px,ez=s.az+t*s.dz-pz;if(Math.sqrt(ex*ex+ez*ez)-s.half<e-.8)return Math.max(-.7,e-2.6);}}
+function stripReach(x,z,nx,nz,half,max){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));if(!l)return max;let R=max;
+  for(let e=2;e<=max;e+=3){const px=x+nx*(half+e),pz=z+nz*(half+e),L=NVG.get(nvKey(Math.floor(px/NV_C),Math.floor(pz/NV_C)));if(!L)continue;for(let k=0;k<L.length;k++){const s=L[k];if(s.tun)continue;let t=((px-s.ax)*s.dx+(pz-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-px,ez=s.az+t*s.dz-pz;if(Math.sqrt(ex*ex+ez*ez)-s.half<e-.8)return Math.max(-.7,e-2.6);}}
   return R;}
 TILE_HOOKS.push({build(ti,tj){const L=NVR_AT.get(ti+','+tj);if(!L)return null;const pos=[],col=[],aF=[],idx=[],ox=ti*TILE,oz=tj*TILE,N=ST_E.length;
   /* one row of corners across each side of the road at every sample, shared by the pieces either side of it */
@@ -26,15 +28,15 @@ TILE_HOOKS.push({build(ti,tj){const L=NVR_AT.get(ti+','+tj);if(!L)return null;co
   const m=new THREE.Mesh(g,terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
 
 /* ---- 2. barriers on the drop side ---- */
-const BARR=new Map();
+const NVBARR=new Map();
 for(const r of NVROADS){if(r.tunnel||r.cls==='street')continue;for(const s of[-1,1]){
     const need=r.pts.map(p=>{if(p.br)return false;const at=e=>groundH(p.x-p.tz*s*(r.half+e),p.z+p.tx*s*(r.half+e));return p.y-at(7)>2.3||p.y-at(12)>5;});
     const open=r.pts.map(p=>{const x=p.x-p.tz*s*(r.half+1.4),z=p.z+p.tx*s*(r.half+1.4),q=roadAt(x,z,p.y);return!(q&&q.d<q.r.half+1.2&&Math.abs(q.y-p.y)<3);});
     const f=need.map((_,i)=>open[i]&&(need[i]||need[i-1]||need[i+1]||need[i-2]||need[i+2]));
-    for(let i=0;i<r.n;i++){if(!f[i])continue;let j=i;while(j<r.n-1&&f[j+1])j++;if(j-i>=4)for(let k=i+1;k<=j;k++){const a=r.pts[k-1],b=r.pts[k];nvPut(BARR,(a.x+b.x)/2,(a.z+b.z)/2,{r,k,s,a:k===i+1,z:k===j,rail:r.cls==='a'});
+    for(let i=0;i<r.n;i++){if(!f[i])continue;let j=i;while(j<r.n-1&&f[j+1])j++;if(j-i>=4)for(let k=i+1;k<=j;k++){const a=r.pts[k-1],b=r.pts[k];nvPut(NVBARR,(a.x+b.x)/2,(a.z+b.z)/2,{r,k,s,a:k===i+1,z:k===j,rail:r.cls==='a'});
           const o=r.half+.95;addRect((a.x+b.x)/2-(a.tz+b.tz)/2*s*o,(a.z+b.z)/2+(a.tx+b.tx)/2*s*o,.3,(b.s-a.s)/2+.3,Math.atan2(b.x-a.x,b.z-a.z),a.y-2.5,a.y+3);}
       i=j;}}}
-TILE_HOOKS.push({build(ti,tj){const L=BARR.get(ti+','+tj);if(!L)return null;const ox=ti*TILE,oz=tj*TILE,g=new GB(),h=new GB();
+TILE_HOOKS.push({build(ti,tj){const L=NVBARR.get(ti+','+tj);if(!L)return null;const ox=ti*TILE,oz=tj*TILE,g=new GB(),h=new GB();
   for(const q of L){const{r,k,s}=q,a=r.pts[k-1],b=r.pts[k],at=(p,o,y)=>[p.x-p.tz*s*(r.half+o)-ox,p.y+y,p.z+p.tx*s*(r.half+o)-oz],quad=(G,A,B,C,D,c)=>s>0?G.quad(A,B,C,D,c):G.quad(B,A,D,C,c);
     if(q.rail){   /* steel: a ribbed beam on posts */
       for(const[y0,y1,o]of[[.45,.56,.86],[.56,.68,.92],[.68,.80,.86]]){quad(h,at(b,.86,y0),at(a,.86,y0),at(a,o,y1),at(b,o,y1),0xa4abb2);quad(h,at(a,.95,y0),at(b,.95,y0),at(b,.95,y1),at(a,.95,y1),0x7d848b);}
@@ -50,10 +52,10 @@ TILE_HOOKS.push({build(ti,tj){const L=BARR.get(ti+','+tj);if(!L)return null;cons
 /* the arch, from one foot over to the other: [across, up] */
 const archPts=(hw,hh,n)=>{const o=[[-hw,0],[-hw,hh*.52]];for(let i=1;i<n;i++){const a=Math.PI*(1-i/n);o.push([Math.cos(a)*hw,hh*.52+Math.sin(a)*hh*.48]);}o.push([hw,hh*.52],[hw,0]);return o;};
 function boreMesh(P_,hw,hh,step){const A=archPts(hw,hh,10),pos=[],idx=[],m=A.length;for(let i=0;i<P_.length;i++){const p=P_[i];for(const[u,v]of A)pos.push(p.x-p.tz*u,p.y+v-.05,p.z+p.tx*u);if(i)for(let k=1;k<m;k++){const a=(i-1)*m+k-1,b=i*m+k-1;idx.push(a,a+1,b,b,a+1,b+1);}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const q=new THREE.Mesh(g,tunnelMat);q.matrixAutoUpdate=false;g.computeBoundingSphere();return q;}
-for(const r of NVROADS){if(!r.tunnel)continue;for(let i0=0;i0<r.n-1;i0+=60){const m=boreMesh(r.pts.slice(i0,Math.min(r.n,i0+61)),r.half+1.6,6.6);scene.add(m);ROADMESHES.push(m);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,tunnelMat);}
+for(const r of NVROADS){if(!r.tunnel)continue;for(let i0=0;i0<r.n-1;i0+=60){const m=boreMesh(r.pts.slice(i0,Math.min(r.n,i0+61)),r.half+1.6,6.6);nvBig(m);
     const g=new GB();for(let k=i0;k<Math.min(r.n,i0+60);k+=3){const p=r.pts[k],s=(k/3)%2?1:-1,o=r.half*.62;g.at(p.x-p.tz*s*o,p.y+5.55,p.z+p.tx*s*o,Math.atan2(p.tx,p.tz));g.box(-.2,0,-1.3,.2,.1,1.3,0xffffff,true);}
-    const l=new THREE.Mesh(g.build(),tunnelLightMat);scene.add(l);ROADMESHES.push(l);}
+    const l=new THREE.Mesh(g.build(),tunnelLightMat);nvBig(l);}
   for(let k=0;k<r.n;k++){const p=r.pts[k];for(const s of[-1,1])addRect(p.x-p.tz*s*(r.half+1.5),p.z+p.tx*s*(r.half+1.5),.4,3,Math.atan2(p.tx,p.tz),p.y-2,p.y+8);}}
 /* portals: local x across, z going in */
 for(const q of PORTALS){const rot=Math.atan2(q.tx,q.tz),g=new GB(),hw=q.hw,hh=q.hh,A=archPts(hw,hh,10),W=hw+7,T=hh+2.1;g.at(q.x,q.y,q.z,rot);
@@ -66,10 +68,10 @@ for(const q of PORTALS){const rot=Math.atan2(q.tx,q.tz),g=new GB(),hw=q.hw,hh=q.
   g.box(-W-.3,T-.5,F-.35,W+.3,T,1.2,0x8f897d,true);g.box(-W-.2,T,F-.25,W+.2,T+.42,1.1,SNOWC);
   /* wing walls, falling away either side */
   for(const s of[-1,1]){const x0=s*W,x1=s*(W+13),z0=F,z1=F-5;const a=[x0,-2,z0],b=[x1,-2,z1],c=[x1,2.6,z1],d=[x0,T-.4,z0];s>0?g.quad(b,a,d,c,STONE):g.quad(a,b,c,d,STONE);const e=[x1,2.6,z1+1.4],f=[x0,T-.4,z0+1.4];s>0?g.quad(c,d,f,e,SNOWC):g.quad(d,c,e,f,SNOWC);}
-  const m=new THREE.Mesh(g.build(),stoneMat);m.castShadow=m.receiveShadow=true;scene.add(m);m.geometry.computeBoundingSphere();m.matrixAutoUpdate=false;ROADMESHES.push(m);
+  const m=new THREE.Mesh(g.build(),stoneMat);m.castShadow=m.receiveShadow=true;nvBig(m);
   /* snow over the first stretch, where the ground tiles are held back from the mouth */
   {const pos=[],idx=[],aF=[],col=[],U=[-34,-26,-19,-13,-hw-1.5,-hw*.5,0,hw*.5,hw+1.5,13,19,26,34],V=[.9,3,6,10,15,21,28,36,46],n=U.length;V.forEach((v,j)=>U.forEach((u,i)=>{const x=q.x+q.tx*v-q.tz*u,z=q.z+q.tz*v+q.tx*u;let h=Math.max(groundH(x,z),q.y+hh+1.2-1.15*Math.max(0,Math.abs(u)-hw-1.6));if(j===V.length-1||!i||i===n-1)h-=1.5;pos.push(x,h,z);aF.push(z<NV_Z?-1:0);const c=z<NV_Z?groundCol.setRGB(.7,.74,.8):colourAt(x,z,h,0);col.push(c.r,c.g,c.b);if(i&&j){const k=j*n+i;idx.push(k-n-1,k-n,k-1,k-n,k,k-1);}}));
-   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('color',new THREE.Float32BufferAttribute(col,3));G.setAttribute('aF',new THREE.Float32BufferAttribute(aF,1));G.setIndex(idx);G.computeVertexNormals();G.computeBoundingSphere();const m=new THREE.Mesh(G,terrainMat);m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);ROADMESHES.push(m);}}
+   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('color',new THREE.Float32BufferAttribute(col,3));G.setAttribute('aF',new THREE.Float32BufferAttribute(aF,1));G.setIndex(idx);G.computeVertexNormals();const m=new THREE.Mesh(G,terrainMat);m.receiveShadow=true;nvBig(m);}}
 /* tell the ground shader where the two nearest mouths are */
 function nvBores(x,z){const L=PORTALS.map(p=>[Math.hypot(p.x-x,p.z-z),p]).sort((a,b)=>a[0]-b[0]);for(let i=0;i<2;i++){const p=L[i]&&L[i][1];if(!p)continue;BORE.uClipA.value[i].set(p.x+p.tx*36,p.y,p.z+p.tz*36,37.2);BORE.uClipB.value[i].set(p.tx,p.tz,p.hw+.15,p.hh+.5);}}
 
@@ -82,7 +84,7 @@ for(const r of NVROADS){let i=0;while(i<r.n){if(!r.pts[i].br){i++;continue;}let 
       const m=8,rad=sp/2-1.25;const yb=u=>{const d=Math.abs(u-sp/2);return d>=rad?rad:rad-Math.sqrt(rad*rad-d*d);};
       for(let q=0;q<m*2;q++){const u0=sp*q/(m*2),u1=sp*(q+1)/(m*2);for(const e of[-1,1]){const a=at(s+u0,e*w,0),b=at(s+u1,e*w,0);a[1]=a[3]-1.25;b[1]=b[3]-1.25;const c=[b[0],b[1]-.9-yb(u1),b[2]],d=[a[0],a[1]-.9-yb(u0),a[2]];e<0?g.quad(d,c,b,a,STONE2):g.quad(c,d,a,b,STONE2);}
         const a=at(s+u0,-w,0),b=at(s+u0,w,0),c=at(s+u1,w,0),d=at(s+u1,-w,0);g.quad([a[0],a[3]-2.15-yb(u0),a[2]],[b[0],b[3]-2.15-yb(u0),b[2]],[c[0],c[3]-2.15-yb(u1),c[2]],[d[0],d[3]-2.15-yb(u1),d[2]],STONE);}}
-    const M=new THREE.Mesh(g.build(),stoneMat);M.castShadow=M.receiveShadow=true;M.geometry.computeBoundingSphere();M.matrixAutoUpdate=false;scene.add(M);ROADMESHES.push(M);i=j+1;}}
+    const M=new THREE.Mesh(g.build(),stoneMat);M.castShadow=M.receiveShadow=true;nvBig(M);i=j+1;}}
 function roadPointAt2(r,s){let lo=1,hi=r.n-1;while(lo<hi){const m=(lo+hi)>>1;if(r.pts[m].s<s)lo=m+1;else hi=m;}const a=r.pts[lo-1],b=r.pts[lo],t=clamp((s-a.s)/((b.s-a.s)||1),0,1);return{x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),z:lerp(a.z,b.z,t),tx:a.tx,tz:a.tz};}
 
 /* ---- 5. frozen lakes ---- */

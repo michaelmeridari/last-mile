@@ -14,10 +14,10 @@ const NVV=[];for(const v of NVD.valleys)for(let i=1;i<v.length;i++){const a=v[i-
   c0:i>1?nvUp(v[i-1],v[i-2]):.35,c1:i<v.length-1?nvUp(b,v[i+1]):.35});}
 const NVL=NVD.lakes.map(l=>{const P=polyW(l.poly),X=P.map(p=>p[0]),Z=P.map(p=>p[1]);return{name:l.name,lev:l.level,P,bb:[Math.min(...X)-110,Math.max(...X)+110,Math.min(...Z)-110,Math.max(...Z)+110]};});
 /* gradient noise, about -1 to 1: its folds run on as ridges, where the plain sort makes rings */
-const _gd=new Float32Array(512);for(let i=0;i<256;i++){const a=hash2(i*7+3,i*13+5)*Math.PI*2;_gd[i*2]=Math.cos(a);_gd[i*2+1]=Math.sin(a);}
-const _gp=new Uint8Array(512);{for(let i=0;i<256;i++)_gp[i]=i;for(let i=255;i>0;i--){const j=Math.floor(hash2(i,77)*(i+1)),t=_gp[i];_gp[i]=_gp[j];_gp[j]=t;}for(let i=0;i<256;i++)_gp[i+256]=_gp[i];}
-function gnoise(x,z){const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*fx*(fx*(fx*6-15)+10),v=fz*fz*fz*(fz*(fz*6-15)+10),I=i&255,J=j&255,A=_gp[I]+J,B=_gp[I+1]+J;
-  const g=(h,a,b)=>_gd[h*2]*a+_gd[h*2+1]*b,a=g(_gp[A&511],fx,fz),b=g(_gp[B&511],fx-1,fz),c=g(_gp[(A+1)&511],fx,fz-1),d=g(_gp[(B+1)&511],fx-1,fz-1);
+const _gdir=new Float32Array(512);for(let i=0;i<256;i++){const a=hash2(i*7+3,i*13+5)*Math.PI*2;_gdir[i*2]=Math.cos(a);_gdir[i*2+1]=Math.sin(a);}
+const _gprm=new Uint8Array(512);{for(let i=0;i<256;i++)_gprm[i]=i;for(let i=255;i>0;i--){const j=Math.floor(hash2(i,77)*(i+1)),t=_gprm[i];_gprm[i]=_gprm[j];_gprm[j]=t;}for(let i=0;i<256;i++)_gprm[i+256]=_gprm[i];}
+function gnoise(x,z){const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*fx*(fx*(fx*6-15)+10),v=fz*fz*fz*(fz*(fz*6-15)+10),I=i&255,J=j&255,A=_gprm[I]+J,B=_gprm[I+1]+J;
+  const g=(h,a,b)=>_gdir[h*2]*a+_gdir[h*2+1]*b,a=g(_gprm[A&511],fx,fz),b=g(_gprm[B&511],fx-1,fz),c=g(_gprm[(A+1)&511],fx,fz-1),d=g(_gprm[(B+1)&511],fx-1,fz-1);
   return(a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v)*1.5;}
 /* mountains: sharp ridges, with smaller ones branching off them and smooth hollows between. 0 to about 1 */
 function ridges(x,z){let s=0,a=.54,w=1,f=1;for(let k=0;k<6;k++){let n=1-Math.abs(gnoise(x*f+k*17.3,z*f-k*9.1));n*=n;n*=w;w=clamp(n*1.9,0,1);s+=n*a;a*=.47;f*=2.07;}return s;}
@@ -55,14 +55,14 @@ if(SKI){const P_=SKI.pts;for(const p of P_)p.y=nvAlp(p.x,p.z);
   for(let k=0;k<30;k++)for(let i=1;i<P_.length-1;i++)P_[i].y=(P_[i-1].y+P_[i+1].y+P_[i].y*2)/4;for(let i=1;i<P_.length;i++)P_[i].y=Math.min(P_[i].y,P_[i-1].y-.35);SKI.ready=true;let s=0;for(let i=0;i<P_.length;i++){if(i)s+=Math.hypot(P_[i].x-P_[i-1].x,P_[i].z-P_[i-1].z);P_[i].s=s;}SKI.len=s;}
 
 /* ---- what's cut into it: every stretch of road and railway in the open, by 60 m cell ---- */
-const NVG=new Map(),NVS=[],NVC=60,nvKey=(a,b)=>(a+400)*4096+b+1200;
+const NVG=new Map(),NVS=[],NV_C=60,nvKey=(a,b)=>(a+400)*4096+b+1200;
 function nvCut(a,b,half,tun){const s={ax:a.x,az:a.z,ay:a.y,dx:b.x-a.x,dz:b.z-a.z,dy:b.y-a.y,half,tun:!!tun};s.l2=s.dx*s.dx+s.dz*s.dz||1;NVS.push(s);const pad=half+58;
-  for(let i=Math.floor((Math.min(a.x,b.x)-pad)/NVC);i<=Math.floor((Math.max(a.x,b.x)+pad)/NVC);i++)for(let j=Math.floor((Math.min(a.z,b.z)-pad)/NVC);j<=Math.floor((Math.max(a.z,b.z)+pad)/NVC);j++){const k=nvKey(i,j);let l=NVG.get(k);if(!l)NVG.set(k,l=[]);l.push(s);}}
+  for(let i=Math.floor((Math.min(a.x,b.x)-pad)/NV_C);i<=Math.floor((Math.max(a.x,b.x)+pad)/NV_C);i++)for(let j=Math.floor((Math.min(a.z,b.z)-pad)/NV_C);j<=Math.floor((Math.max(a.z,b.z)+pad)/NV_C);j++){const k=nvKey(i,j);let l=NVG.get(k);if(!l)NVG.set(k,l=[]);l.push(s);}}
 /* the ground is held between a bank falling away and a cutting rising from every road near by. m: how far out from the edge it's
    kept down under the road: 2 m to stand on, more for the ground mesh, whose big triangles would otherwise come up through it */
 const NV_UP=1.25,NV_DN=1.05;
 const nvSnowy=y=>smooth(100,240,y);
-function nvHeld(x,z,h,m){const l=NVG.get(nvKey(Math.floor(x/NVC),Math.floor(z/NVC)));if(!l)return h;let hi=1e9,lo=-1e9,cap=1e9,near=1e9,ny=0,nb=0;
+function nvHeld(x,z,h,m){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));if(!l)return h;let hi=1e9,lo=-1e9,cap=1e9,near=1e9,ny=0,nb=0;
   for(let i=0;i<l.length;i++){const s=l[i];let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,d2=ex*ex+ez*ez,R=s.half+58;if(d2>R*R)continue;const e=Math.sqrt(d2)-s.half,y=s.ay+t*s.dy-.24;
     if(s.tun){if(e<3)lo=Math.max(lo,y+8.6);continue;}
     if(e<near){near=e;ny=y;nb=s.half;}const u=y+NV_UP*Math.max(0,e-m);if(u<hi)hi=u;const b=y-NV_DN*Math.max(0,e-1.6);if(b>lo&&e<50)lo=b;if(e<m&&y<cap)cap=y;}
