@@ -108,14 +108,17 @@ function updateTraffic(dt,live){
         const ofx=-Math.sin(o.yaw),ofz=-Math.cos(o.yaw),gap=meets(v,n,ox,oz,ofx,ofz,o.halfLen,o.halfWid);if(gap===null)continue;
         if(gap<4&&o.speed<.6){v.blk=o;if(o.blk===v&&v.n<o.n||v.stuck>9&&o.stuck>3){target=Math.min(target,2);continue;}}   /* nose to nose: one of them goes */
         const ok=Math.max(0,o.speed*(ofx*fx+ofz*fz));target=Math.min(target,gap<1.6?0:ok+(gap-3.5)*.5);}
-      for(const u of users){if(Math.abs(u.x-mp.x)>50||Math.abs(u.z-mp.z)>50||Math.abs(u.y-mp.y)>3)continue;const gap=meets(v,n,u.x,u.z,u.fx,u.fz,u.v?1:.4,.4);if(gap!==null)target=Math.min(target,gap<2.2?0:Math.max(0,u.v*(u.fx*fx+u.fz*fz))+(gap-5)*.45);}}
+      for(const u of users){if(Math.abs(u.x-mp.x)>50||Math.abs(u.z-mp.z)>50||Math.abs(u.y-mp.y)>3)continue;const gap=meets(v,n,u.x,u.z,u.fx,u.fz,u.hl||(u.v?1:.4),u.hw||.4);if(gap!==null)target=Math.min(target,gap<2.2?0:Math.max(0,u.v*(u.fx*fx+u.fz*fz))+(gap-5)*.45);}}
     /* the car (or bike, or person) in front */
     if(!curvy)for(const o of traffic){if(!o.on||o===v)continue;const rx=o.mesh.position.x-mp.x,rz=o.mesh.position.z-mp.z,al=rx*fx+rz*fz;
       if(al<=0||al>45)continue;const lt=rx*lx+rz*lz;if(Math.abs(lt)>1.9+o.halfWid*.3||Math.abs(o.mesh.position.y-mp.y)>3)continue;
       const gap=al-o.halfLen-v.halfLen;const ok=Math.max(0,o.speed*Math.max(0,Math.cos(o.yaw-v.yaw)));
       target=Math.min(target,gap<2.5?0:ok+(gap-8)*.45);}
+    /* something parked at the side: move over and go round it, if there's room */
+    v.dg=undefined;if(v.e.r.cls!=='roundabout'&&v.e.r.cls!=='slip')for(const u of users){if(u.v>.4||Math.abs(u.y-mp.y)>3)continue;const rx=u.x-mp.x,rz=u.z-mp.z,al=rx*fx+rz*fz;if(al<-v.halfLen-(u.hl||1)-1||al>42)continue;
+      const U=v.lane+rx*lx+rz*lz,need=v.halfWid+(u.hw||.4)+.4;if(Math.abs(U-v.lt)<need&&v.lt-(U-need)<2.9&&U-need>(v.e.bwd?-.2:1.2))v.dg=Math.min(v.dg??99,U-need);}
     v.pb=false;for(const u of users){const rx=u.x-mp.x,rz=u.z-mp.z,al=rx*fx+rz*fz,lt=rx*lx+rz*lz;
-      if(al>0&&al<40&&Math.abs(lt)<2.2&&Math.abs(u.y-mp.y)<3){const gap=al-v.halfLen-1,pv=Math.max(0,u.v*(u.fx*fx+u.fz*fz));
+      if(al>0&&al<40&&Math.abs(lt)<(u.v>.4?2.2:v.halfWid+(u.hw||.4)+.25)&&Math.abs(u.y-mp.y)<3){const gap=al-v.halfLen-(u.hl||1),pv=Math.max(0,u.v*(u.fx*fx+u.fz*fz));
         target=Math.min(target,gap<2.5?0:pv+(gap-8)*.45);if(u.me&&gap<30&&v.cruise*(v.cruise>2?1:25)-pv>5)v.pb=true;}
       /* somebody beside or just ahead is indicating into this lane: ease off and leave them a gap */
       else if(u.ind&&al>-4&&al<34&&lt*u.ind>1.4&&lt*u.ind<6.5&&Math.abs(u.y-mp.y)<3&&u.fx*fx+u.fz*fz>.75){const pv=Math.max(3,u.v);target=Math.min(target,Math.max(pv*.55,pv+(al-13)*.4));}}
@@ -148,7 +151,7 @@ function updateTraffic(dt,live){
     if(!v.on)continue;
     /* the lanes close up before a dual carriageway ends */
     if(v.e.r.cls==='dual'&&v.next&&v.next.e.r.cls!=='dual'&&(v.dir>0?v.e.s1-v.s:v.s-v.e.s0)<190)v.lt=LANES.dual[0];
-    v.lane+=clamp(v.lt-v.lane,-3*dt,3*dt);
+    {const L=v.dg??v.lt;v.lane+=clamp(L-v.lane,-2.4*dt,2.4*dt);}
     const t=laneXYZ(v),k=1-Math.exp(-dt*7);
     mp.x+=(t.x-mp.x)*k;mp.z+=(t.z-mp.z)*k;mp.y+=(t.y-mp.y)*Math.min(1,k*1.5);
     const yaw=Math.atan2(-t.tx,-t.tz);let dy=yaw-v.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));v.yaw+=dy*Math.min(1,dt*6);v.mesh.rotation.y=v.yaw;

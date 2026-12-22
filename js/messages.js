@@ -40,9 +40,12 @@ function offer(asked){
 
 /* ---- recovery ---- */
 function truck(){if(P.cash<40){tell('recovery',['It\'s £40 for the truck, and you\'re short. I\'ll run you back to your hotel for nothing if you like.'],[['Go on then',()=>lift()],['I\'ll manage',null]]);return;}
-  tell('recovery',['On our way.']);MSG.later=[1.6,()=>blackout(()=>{const l=recover();tell('recovery',['That\'s you at '+l.name+', with enough in the tank to be going on with. £40 on your account.']);})];}
+  if(RES.car){tell('recovery',['We\'re already on our way. Look out for the orange lights.']);return;}
+  if(AB.bike>=0){tell('recovery',['The truck won\'t fit on the ferry with everybody else. Give us a ring when you\'re ashore.']);return;}
+  if(callTruck()){tell('recovery',['On our way. Stay by the bike and look out for the orange lights.']);if(phoneOpen)MSG.later=[1.8,()=>setPhone(false)];return;}
+  tell('recovery',['We can\'t get the truck in there, so we\'ll come and fetch you.']);MSG.later=[1.6,()=>blackout(()=>{const l=recover();tell('recovery',['That\'s you at '+l.name+', with enough in the tank to be going on with. £40 on your account.']);})];}
 function lift(){tell('recovery',['No bother. Hop in.']);MSG.later=[1.6,goHotel];}
-function goHotel(){blackout(()=>{toHotel();if(phoneOpen)setPhone(false);tell('recovery',['Back at the Lantern. Your bike\'s outside'+(bikeLoaded()?', and your parcel\'s still on it.':'.')]);});}
+function goHotel(){blackout(()=>{if(RES.car){RES.car=null;RES.st=null;}toHotel();if(phoneOpen)setPhone(false);tell('recovery',['Back at the Lantern. Your bike\'s outside'+(bikeLoaded()?', and your parcel\'s still on it.':'.')]);});}
 function ringRecovery(){setPhone(true);openApp('msg');MSG.view='recovery';MSG.un.recovery=0;MSG.dirty=true;if(!MSG.th.recovery.length)tell('recovery',['Aldmoor Recovery. What do you need?']);}
 
 /* ---- the first shift ---- */
@@ -59,7 +62,7 @@ function firstJob(j){MSG.step=5;tell('dispatch',['Good choice. Your parcel\'s ou
 function deliveredMsg(j,pay,onTime,dr){MSG.soon=1;
   const c=Math.round(j.cond),bad=c<60;
   tell('dispatch',[j.dest.name+' have signed for it'+(onTime?'':', late')+'. £'+pay+' in your account.'+(bad?' It turned up at '+c+'%, so go gently next time.':c>97&&onTime?' Not a scratch on it.':'')+(dr>0?' Reputation up to '+P.rep+'.':dr<0?' They weren\'t thrilled, so your reputation\'s down to '+P.rep+'.':'')]);
-  if(MSG.step>0&&MSG.step<9){MSG.step=9;told('tutorial');tell('dispatch',['That\'s your first one done. From here, message me when you want work, or stop at any depot.','If you\'re ever stuck, {r} rings Recovery. They\'ll take you to the services, or back to your hotel.']);}
+  if(MSG.step>0&&MSG.step<9){MSG.step=9;told('tutorial');tell('dispatch',['That\'s your first one done. From here, message me when you want work, or stop at any depot.','If you\'re ever stuck, {r} rings Recovery. They\'ll come out to you, or run you back to your hotel.']);}
   if(P.done>=2&&!told('track'))setTimeout(trackTip,9000);
   if(P.rep>=3&&!told('priority'))tell('dispatch',['People are asking for you by name. You can have priority jobs now: medical, mostly. Good money, short on time.']);
   /* something else nearby, once you've had a breather */
@@ -85,7 +88,7 @@ function watchThings(dt){
   if(M.way&&M.way.type==='services'&&P.fuel>60)M.way=null;
   /* fuel */
   if(P.fuel<20&&M.wasFuel>=20&&P.fuel>0){const s=nearServices(),first=!told('fuel');tell('dispatch',[first?'Your bike says it\'s under a fifth of a tank. Pull in at any services, park by a pump, get off with {b} and hold {f}.':'You\'re getting low on fuel again.'],[['Take me to the nearest pump',()=>{M.way=s;tell('dispatch',[s.name+', '+(routeDist(s)/1000).toFixed(1)+' km. It\'s on your GPS.']);},'fuel'],['I\'ll keep an eye on it',null,'fuel']]);}
-  if(P.fuel<=0&&M.wasFuel>0)needHelp('You\'ve run dry, by the look of it. £40 gets you a truck to the nearest services and a splash in the tank.');
+  if(P.fuel<=0&&M.wasFuel>0)needHelp('You\'ve run dry, by the look of it. £40 and we\'ll come out with half a tank for you.');
   M.wasFuel=P.fuel;
   /* cold, wet, dark */
   if(P.warm<38&&M.wasWarm>=38&&!busy)tell('dispatch',[told('cold')?'You sound frozen. Find a café.':'I can hear your teeth from here. Your hands go first when you\'re cold, so get into a café and have something hot.']);M.wasWarm=P.warm;

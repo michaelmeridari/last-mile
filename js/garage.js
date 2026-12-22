@@ -9,7 +9,7 @@ let _cough=0;const engineOk=()=>P.dmg<100&&_cough<=0;
 function bikeHurt(n){if(P.inside||P.foot&&n<10)return;const b=P.dmg;P.dmg=clamp(b+n*(.85+Math.random()*.3),0,100);
   if(b<35&&P.dmg>=35&&MSG.step===9){tell('dispatch',[told('smoke')?'Your bike\'s smoking again.':'Is that smoke coming off your bike? Knocks add up. A garage can sort it, and the longer you leave it the slower it\'ll go.'],garageAsk());}
   else if(b<65&&P.dmg>=65&&MSG.step===9)tell('dispatch',['That bike\'s in a bad way. It won\'t pull properly until somebody\'s had a look at it.'],garageAsk());
-  if(b<100&&P.dmg>=100)needHelp('Sounds like your engine\'s given up. £40 and we\'ll tow it to the nearest garage.');}
+  if(b<100&&P.dmg>=100)needHelp('Sounds like your engine\'s given up. £40 and we\'ll come out and get it going again. It\'ll still want a garage after.');}
 const garages=()=>SHELLS.filter(s=>s.type==='garage');
 function nearestGarage(){let b=null,bd=1e12;for(const s of garages()){const d=Math.hypot(s.fx-P.pos.x,s.fz-P.pos.z);if(d<bd){bd=d;b=s;}}return b;}
 const garageWay=s=>({name:s.name,type:'garage',x:s.fx,z:s.fz,y:s.y});
