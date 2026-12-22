@@ -83,9 +83,12 @@ function goNearest(kind){const n=nearestPlace(kind);if(!n)return;if(n.here){WAYP
 const wayName=d=>d.name+(d.type==='town'?' depot':'');
 const kmText=m=>m<950?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1)+' km';
 
+/* shops next door to each other: slide an icon away from the one it would cover, or null if that takes it too far */
+function sideStep(a,b,out,S){const D=S*1.12,a0=a,b0=b;for(let t=0;t<5;t++){const q=out.find(o=>Math.hypot(o[0]-a,o[1]-b)<D*.98);if(!q)return Math.hypot(a-a0,b-b0)<S*2?[a,b]:null;let dx=a-q[0],dy=b-q[1],l=Math.hypot(dx,dy);if(l<.5){dx=l=1;dy=0;}a=q[0]+dx/l*D;b=q[1]+dy/l*D;}return null;}
+
 /* ---------- icons on the bike's GPS ---------- */
 function drawGpsIcons(g,T,cx,cz,R,dest){const S=30,out=[],dp=destPlace(dest);
-  const put=(p,x,z,ring)=>{const[a,b]=T(x,z);if(a<-S||a>256+S||b<56-S||b>222+S)return;for(const o of out)if(Math.abs(o[0]-a)<S*.8&&Math.abs(o[1]-b)<S*.8)return;out.push([a,b]);
+  const put=(p,x,z,ring)=>{let[a,b]=T(x,z);if(a<-S||a>256+S||b<56-S||b>222+S)return;const q=sideStep(a,b,out,S);if(!q)return;[a,b]=q;out.push(q);
     if(ring){g.fillStyle='#7cf2a0';g.beginPath();g.roundRect?g.roundRect(a-S/2-5,b-S/2-5,S+10,S+10,13):g.rect(a-S/2-5,b-S/2-5,S+10,S+10);g.fill();}drawPlaceIcon(g,p.k,a,b,S);};
   if(dp)put(dp,dest.x,dest.z,true);
   for(const p of placeList()){if(p===dp||Math.abs(p.x-cx)>R||Math.abs(p.z-cz)>R)continue;put(p,p.x,p.z,false);}
@@ -102,8 +105,8 @@ function drawMarks(g,T,sc,Wd,Ht,u,o){
     if(a<-w||a>Wd+w||y<0||y>Ht+20*u)continue;names.push([pl.name,a,y,px]);boxes.push([a-w,y-px*u,a+w,y+3*u]);}
   const nb=boxes.length,hit=(b,n)=>{for(let i=n||0;i<boxes.length;i++){const q=boxes[i];if(b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])return true;}return false;};
   if(ms<14)for(const j of JUNCS){const[a,b]=T(j.P[0],j.P[1]);if(a<0||a>Wd||b<0||b>Ht)continue;g.fillStyle='#4a7fd8';g.fillRect(a+6*u,b-15*u,22*u,14*u);g.fillStyle='#fff';g.font=F('800',10);g.fillText('J'+j.n,a+17*u,b-4.5*u);}
-  const least=ms>90?6:ms>45?5:ms>18?3:0,shown=[];
-  const put=(p,x,z,ring)=>{const[a,b]=T(x,z);if(a<-S||a>Wd+S||b<-S||b>Ht+S)return;const h=S*.43,bx=[a-h,b-h,a+h,b+h];if(!ring&&hit(bx,PLK[p.k].pri>5?nb:0))return;boxes.push(bx);shown.push([p,a,b]);if(hits)hits.push([p,a,b]);
+  const least=ms>90?6:ms>45?5:ms>18?3:0,shown=[],spots=[];
+  const put=(p,x,z,ring)=>{let[a,b]=T(x,z);if(a<-S||a>Wd+S||b<-S||b>Ht+S)return;if(ms<12){const q=sideStep(a,b,spots,S);if(!q)return;if(q[0]!==a||q[1]!==b){g.strokeStyle='#0c0a1d';g.lineWidth=2*u;g.beginPath();g.moveTo(a,b);g.lineTo(q[0],q[1]);g.stroke();}[a,b]=q;spots.push(q);}const h=S*.43,bx=[a-h,b-h,a+h,b+h];if(!ring&&ms>=12&&hit(bx,PLK[p.k].pri>5?nb:0))return;boxes.push(bx);shown.push([p,a,b]);if(hits)hits.push([p,a,b]);
     if(ring){const r=S/2+3*u;g.fillStyle='#7cf2a0';g.beginPath();g.roundRect?g.roundRect(a-r,b-r,r*2,r*2,r*.62):g.rect(a-r,b-r,r*2,r*2);g.fill();}drawPlaceIcon(g,p.k,a,b,S,o.dpr);};
   if(dp)put(dp,dp.x,dp.z,true);else if(dest){const[a,b]=T(dest.x,dest.z);g.strokeStyle='#7cf2a0';g.lineWidth=3*u;g.beginPath();g.arc(a,b,9*u,0,7);g.stroke();}
   for(const p of placeList())if(p!==dp&&PLK[p.k].pri>=least&&!(o.hide&&o.hide.has(p.k)))put(p,p.x,p.z,false);
@@ -122,7 +125,7 @@ let _gpk='';
 function gpsPanel(){
   const el=$('phNear');if(!el.firstChild)for(const k of placeKinds()){const b=document.createElement('button');b.type='button';b.dataset.near=k;b.setAttribute('aria-label','Nearest '+PLK[k].near.toLowerCase());b.append(iconImg(k,18),document.createTextNode(PLK[k].near));el.append(b);}
   const d=gpsDest();if(WAYP.msg&&performance.now()>WAYP.msgT)WAYP.msg='';
-  const top=WAYP.msg||(d?wayName(d):'Nowhere set'),sub=WAYP.msg?'':d?kmText(routeDist(d))+(MSG.way?WAYP.kind&&MSG.way===WAYP.mine?' · nearest '+PLK[WAYP.kind].near.toLowerCase():'':P.job?' · your delivery':' · their delivery'):'Pick the nearest below, or open the full map';
+  const top=WAYP.msg||(d?wayName(d):'Nowhere set'),sub=WAYP.msg?'':d?kmText(routeDist(d))+(MSG.way?WAYP.kind&&MSG.way===WAYP.mine?' · nearest '+PLK[WAYP.kind].near.toLowerCase():'':P.job?' · your delivery':' · their delivery'):'Pick one below, or use the full map';
   const key=top+'|'+sub+'|'+!!MSG.way+WAYP.kind+!!WAYP.msg;if(key===_gpk)return;_gpk=key;
   $('phWayN').textContent=top;$('phWayS').textContent=sub;$('phWayX').hidden=!MSG.way||!!WAYP.msg;
   for(const b of el.children){const on=!!MSG.way&&MSG.way===WAYP.mine&&b.dataset.near===WAYP.kind;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);}

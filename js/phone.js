@@ -115,7 +115,7 @@ function drawNet(g,T,sc,view,minPx){
   const step=Math.max(1,Math.round(sc*2/8));
   for(const cls of MAP_ORDER)for(const r of ROADS){if(r.cls!==cls)continue;const bb=r.bb;if(bb[1]<view[0]||bb[0]>view[1]||bb[3]<view[2]||bb[2]>view[3])continue;
     if(sc>12&&(cls==='street'||cls==='pedestrian'||cls==='lane'))continue;
-    g.strokeStyle=MAPCOL[cls];g.lineWidth=Math.max(minPx,MAPW[cls]/sc*1.6);g.beginPath();
+    g.strokeStyle=MAPCOL[cls];g.lineWidth=Math.max(minPx*({motorway:2,dual:1.8,a:1.45,ring:1.45}[cls]||1),MAPW[cls]/sc*1.6);g.beginPath();
     for(let i=0;i<r.n;i+=step){const[a,b]=T(r.pts[i].x,r.pts[i].z);i?g.lineTo(a,b):g.moveTo(a,b);}const[a,b]=T(r.pts[r.n-1].x,r.pts[r.n-1].z);g.lineTo(a,b);g.stroke();}
 }
 function mapWhole(){MAPV.cx=(WB.x0+WB.x1)/2;MAPV.cz=(WB.z0+WB.z1)/2;MAPV.sc=Math.max((WB.x1-WB.x0)/440,(WB.z1-WB.z0)/($('bigMap').height-20));MAPV.follow=false;MAPV.set=true;}
@@ -200,7 +200,7 @@ function drawGPS(){
   drawGpsIcons(g,T,cx,cz,R,dest);
   if(P.foot){const[a,b]=T(P.pos.x,P.pos.z);g.fillStyle='#ff5fa8';g.beginPath();g.arc(a,b,6,0,7);g.fill();}
   drawMates(g,T,256,256,false);
-  g.fillStyle='#fff';g.beginPath();g.moveTo(128,148);g.lineTo(138,172);g.lineTo(128,166);g.lineTo(118,172);g.closePath();g.fill();
+  g.fillStyle='#fff';g.beginPath();g.moveTo(128,148);g.lineTo(138,172);g.lineTo(128,166);g.lineTo(118,172);g.closePath();g.strokeStyle='#0c0a1d';g.lineWidth=5;g.lineJoin='round';g.stroke();g.fill();
   const rd=P.road&&P.road.on?P.road.r.name:'';
   /* where to, how far, and how long you've got */
   const J=dest&&(P.job&&P.job.dest===dest?P.job:COOP.ride&&COOP.ride.job.dest===dest?COOP.ride.job:null);

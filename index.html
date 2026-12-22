@@ -30,7 +30,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </style>
 <script>
 /* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
-(function(){var o=document.getElementById('loadOv'),n=0,tot=47,p=0,done=false;
+(function(){var o=document.getElementById('loadOv'),n=0,tot=48,p=0,done=false;
 window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
 document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done)document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
@@ -126,7 +126,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 #phM>*{flex:none}#phM>#bigMap{flex:1 0 130px}#phM .top{display:flex;gap:6px;align-items:center}#phM .top .back{margin-right:auto;padding-left:5px}
 #phFull{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border:0;border-radius:10px;background:#ffb347;color:#1b1230;font:800 13px Rubik,sans-serif;cursor:pointer}
 #phWay{display:flex;align-items:center;gap:8px;min-height:42px;padding:3px 4px 3px 10px;border-radius:12px;background:#1a1632}#phWay>div{flex:1}#phWay b,#phWay small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#phWay b{font-size:13px}#phWay small{font-size:11.5px;color:#7cf2a0}#phWay .tog{min-width:52px}
-#phNear{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#phNear button{display:flex;align-items:center;gap:5px;min-height:37px;padding:0 4px;border:0;border-radius:10px;background:#1a1632;color:#fff;font:700 11.5px Rubik,sans-serif;cursor:pointer}#phNear button:hover{background:#2a2547}#phNear button.on{background:#7cf2a0;color:#10241a}
+#phNear{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#phNear button{display:flex;align-items:center;gap:4px;min-height:37px;padding:0 1px 0 4px;border:0;border-radius:10px;background:#1a1632;color:#fff;font:700 11px Rubik,sans-serif;letter-spacing:-.1px;cursor:pointer}#phNear button:hover{background:#2a2547}#phNear button.on{background:#7cf2a0;color:#10241a}
 #phM .near{font-size:11px;font-weight:700;opacity:.7;margin:1px 0 -2px 2px}#phM button:focus-visible,#fullMap button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 #snek{display:block;width:100%;aspect-ratio:1;margin:6px 0;border-radius:10px;background:#0c0a1d;cursor:pointer}
 </style>
