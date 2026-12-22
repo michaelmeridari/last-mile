@@ -118,7 +118,7 @@ function drawMarks(g,T,sc,Wd,Ht,u,o){
   if(ms<9){g.font=F('700',o.label);g.lineWidth=3*u;g.strokeStyle='rgba(12,10,29,.9)';for(const[p,a,b]of shown){const w=g.measureText(p.name).width/2,y=b+S/2+o.label*u,bx=[a-w,y-o.label*u+u,a+w,y+2*u];if(hit(bx))continue;boxes.push(bx);g.strokeText(p.name,a,y);g.fillStyle='#fff';g.fillText(p.name,a,y);}}
   g.strokeStyle='rgba(12,10,29,.85)';g.lineWidth=3.5*u;for(const[n,a,y,px]of names){g.font=F('800',px);g.strokeText(n,a,y);g.fillStyle='#f4efdf';g.fillText(n,a,y);}
   if(P.foot){const[a,b]=T(P.pos.x,P.pos.z);g.fillStyle='#ff5fa8';g.strokeStyle='#0c0a1d';g.lineWidth=1.5*u;g.beginPath();g.arc(a,b,4.5*u,0,7);g.fill();g.stroke();}
-  drawMates(g,T,Wd,Ht,true);
+  drawPins(g,T,u*1.05);drawMates(g,T,Wd,Ht,true);
   {const[a,b]=T(bodyX(),bodyZ()),h=P.foot?FT.yaw:P.yaw;g.save();g.translate(a,b);g.rotate(-h);g.scale(u*.72,u*.72);g.fillStyle='#fff';g.strokeStyle='#0c0a1d';g.lineWidth=4;g.beginPath();g.moveTo(0,-14);g.lineTo(10,11);g.lineTo(0,6);g.lineTo(-10,11);g.closePath();g.stroke();g.fill();g.restore();}
   /* scale bar */
   {let m=100;for(const q of[200,500,1000,2000,5000,10000])if(q/sc<=(o.bar||80)*u)m=q;const len=m/sc,y=Ht-10*u;g.fillStyle='rgba(12,10,29,.8)';g.fillRect(6*u,y-13*u,len+12*u,19*u);g.fillStyle='#fff';g.fillRect(12*u,y,len,2*u);g.font=F('700',9.5);g.textAlign='left';g.fillText(m>=1000?m/1000+' km':m+' m',12*u,y-3*u);}
@@ -169,25 +169,29 @@ function fmDraw(){
   g.setTransform(1,0,0,1,0,0);g.drawImage(FM.base,0,0);g.setTransform(dpr,0,0,dpr,0,0);FM.hits=[];
   drawMarks(g,T,sc,w,h,1,{icon:26,name:19,label:12,bar:130,dpr,hide:FM.hide,hits:FM.hits});
   const d=gpsDest(),key=[d?wayName(d):'',d?kmText(routeDist(d)):'',!!MSG.way,[...FM.hide].join(),FM.follow,FM.pop&&FM.pop.p.name,MSG.banner&&MSG.banner.s].join('|');
-  if(key!==FM.pk){FM.pk=key;$('fmTo').textContent=d?wayName(d):'Nowhere set';$('fmKm').textContent=d?kmText(routeDist(d))+' by road':'Click a place to go there';$('fmClear').hidden=!MSG.way;$('fmMe').classList.toggle('on',FM.follow);
+  if(key!==FM.pk){FM.pk=key;$('fmTo').textContent=d?wayName(d):'Nowhere set';$('fmKm').textContent=d?kmText(routeDist(d))+' by road':'Click a place, or anywhere to drop a pin';$('fmClear').hidden=!MSG.way;$('fmMe').classList.toggle('on',FM.follow);
     for(const b of $('fmKeys').children){const on=!FM.hide.has(b.dataset.kind);b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on);}
     const n=MSG.banner;$('fmNote').hidden=!n;if(n)$('fmNote').textContent=n.name+': '+n.s;}
   if(FM.pop){const p=FM.pop.p,[a,b]=T(p.x,p.z),e=$('fmPop'),pw=e.offsetWidth,ph=e.offsetHeight;e.style.visibility=a<0||a>w||b<0||b>h?'hidden':'';e.style.left=clamp(a-pw/2,8,w-pw-8)+'px';e.style.top=(b-ph-22<8?Math.min(b+22,h-ph-8):b-ph-22)+'px';}
 }
-function fmPick(p){FM.pop=p?{p}:null;$('fmPop').hidden=!p;if(p){const near=Math.hypot(p.way.x-bodyX(),p.way.z-bodyZ())<32,R=near?{}:routeFor(locate(bodyX(),bodyZ(),P.foot?undefined:P.pos.y),p.way,bodyX(),bodyZ()),rt=R.rt;
-  $('fmPopN').textContent=p.name;$('fmPopS').textContent=near?'You\'re here':rt?kmText(rt.dist+R.from.d+R.gap)+' by road'+(rt.segs.some(s=>s.r.cls==='ferry')?', with a ferry':''):'No road there';$('fmGo').hidden=near;$('fmGo').textContent=MSG.way===p.way?'On your GPS':'Take me there';}FM.dirty=true;}
+/* anywhere that isn't a place already: a pin of your own */
+function pinAt(x,z){const pl=placeOf(x,z),wet=rawH(x,z)<.4||waterLevelAt(x,z)!==null,n='Pin '+(pl&&Math.hypot(x-pl.x,z-pl.z)<pl.R*1.6?'in ':'near ')+(pl?pl.name:'Aldmoor');return{k:'pin',name:n,x,z,wet,way:{name:n,type:'pin',x,z,y:surfaceH(x,z)}};}
+function drawPin(g,a,b,u,live){g.save();g.translate(a,b);g.scale(u,u);g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-4,-9,-10,-12,-10,-20);g.arc(0,-20,10,Math.PI,0);g.bezierCurveTo(10,-12,4,-9,0,0);g.closePath();g.fillStyle=live?'#ff5a5a':'#c9a0ff';g.strokeStyle='#fff';g.lineWidth=2;g.fill();g.stroke();g.beginPath();g.arc(0,-20,3.6,0,7);g.fillStyle='#fff';g.fill();g.restore();}
+function drawPins(g,T,u){const w=MSG.way;if(w&&w.type==='pin'){const[a,b]=T(w.x,w.z);drawPin(g,a,b,u,true);}if(FM.pop&&FM.pop.p.k==='pin'&&FM.pop.p.way!==w){const[a,b]=T(FM.pop.p.x,FM.pop.p.z);drawPin(g,a,b,u,false);}}
+function fmPick(p){FM.pop=p?{p}:null;$('fmPop').hidden=!p;$('fmShare').hidden=!p||!!p.wet||!COOP.mates.size;if(p){const near=Math.hypot(p.way.x-bodyX(),p.way.z-bodyZ())<32,R=near?{}:routeFor(locate(bodyX(),bodyZ(),P.foot?undefined:P.pos.y),p.way,bodyX(),bodyZ()),rt=R.rt;
+  $('fmPopN').textContent=p.name;$('fmPopS').textContent=near?'You\'re here':rt?kmText(rt.dist+R.from.d+R.gap)+' by road'+(rt.segs.some(s=>s.r.cls==='ferry')?', with a ferry':''):'No road there';$('fmGo').hidden=near;$('fmGo').textContent=MSG.way===p.way?'On your GPS':'Take me there';if(p.wet){$('fmPopS').textContent='That\'s under water';$('fmGo').hidden=true;}else if(p.k==='pin'&&!rt&&!near){$('fmPopS').textContent=kmText(Math.hypot(p.x-bodyX(),p.z-bodyZ()))+' as the crow flies';}}FM.dirty=true;}
 {
   const cv=$('fmC'),at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*FM.w/r.width,(e.clientY-r.top)*FM.h/r.height];};
   const over=(x,y)=>{let b=null,bd=18;for(const q of FM.hits){const d=Math.hypot(q[1]-x,q[2]-y);if(d<bd){bd=d;b=q[0];}}return b;};
   cv.addEventListener('pointerdown',e=>{if(e.button)return;FM.drag={x:e.clientX,y:e.clientY,go:false};cv.setPointerCapture(e.pointerId);});
   cv.addEventListener('pointermove',e=>{const d=FM.drag;if(!d){cv.style.cursor=over(...at(e))?'pointer':'grab';return;}const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.go&&Math.hypot(dx,dy)<5)return;d.go=true;cv.style.cursor='grabbing';
     FM.cx=clamp(FM.cx-dx*FM.sc,WB.x0,WB.x1);FM.cz=clamp(FM.cz-dy*FM.sc,WB.z0,WB.z1);d.x=e.clientX;d.y=e.clientY;FM.follow=false;FM.dirty=true;});
-  cv.addEventListener('pointerup',e=>{const d=FM.drag;FM.drag=null;cv.style.cursor='grab';if(d&&!d.go)fmPick(over(...at(e)));});cv.addEventListener('pointercancel',()=>{FM.drag=null;});
+  cv.addEventListener('pointerup',e=>{const d=FM.drag;FM.drag=null;cv.style.cursor='grab';if(d&&!d.go){const q=at(e);fmPick(over(...q)||pinAt(FM.cx+(q[0]-FM.w/2)*FM.sc,FM.cz+(q[1]-FM.h/2)*FM.sc));}});cv.addEventListener('pointercancel',()=>{FM.drag=null;});
   $('fullMap').addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(e.target===cv)fmZoom(e.deltaY>0?1.2:1/1.2,...at(e));else $('fmSide').scrollTop+=e.deltaY;},{passive:false});
   $('fullMap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target===$('fullMap'))closeFull();return;}
     if(b.dataset.kind){const k=b.dataset.kind;FM.hide.has(k)?FM.hide.delete(k):FM.hide.add(k);if(FM.pop&&FM.hide.has(FM.pop.p.k))fmPick(null);try{localStorage.setItem('lm-mapkey',JSON.stringify([...FM.hide]));}catch(_){}FM.dirty=true;return;}
     switch(b.id){case'fmX':closeFull();break;case'fmIn':fmZoom(1/1.5);break;case'fmOut':fmZoom(1.5);break;case'fmMe':FM.follow=true;FM.sc=Math.min(FM.sc,3);FM.dirty=true;break;case'fmAll':fmWhole();break;case'fmClear':clearWay();FM.dirty=true;break;
-      case'fmGo':if(FM.pop){setWay(FM.pop.p.way,FM.pop.p.k===WAYP.kind?WAYP.kind:null);fmPick(null);}break;}});
+      case'fmShare':if(FM.pop){sendPin(FM.pop.p);fmPick(null);}break;case'fmGo':if(FM.pop){setWay(FM.pop.p.way,FM.pop.p.k===WAYP.kind?WAYP.kind:null);fmPick(null);}break;}});
   /* while it's up it hears every key first, so nothing reaches the bike. The throttle (or walking off) puts the phone away and goes through as normal */
   addEventListener('keydown',e=>{if(!FM.open)return;const k=gameKey(e),go=k==='w'||k==='arrowup'||P.foot&&/^([asd]|arrow(down|left|right))$/.test(k);
     if(go&&!FM.drag){closeFull(true);return;}
