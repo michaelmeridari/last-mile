@@ -38,20 +38,21 @@ const QUAYS=[];for(const f of MAPDATA.ferries)for(const k of['a','b']){const q=f
 function onQuay(x,z){for(const q of QUAYS)if(Math.abs(x-q.x)<QUAY_HW&&(z-q.z0)*q.dir>-.5&&(z-q.z1)*q.dir<=0)return q;return null;}
 /* ---- the natural ground ---- */
 function natH(x,z){
-  let h=6+fbm(x/2200+3.1,z/2200+7.7,3)*40+fbm(x/950+11,z/950+5,2)*22+fbm(x/420,z/420,2)*6;
-  for(const m of TER.moor){const sd=polySD(x,z,m.P);if(sd>-600)h+=smooth(-600,900,sd)*(50+fbm(x/820,z/820,3)*78);}
-  for(const k of TER.hills){const u=(x-k.cx)/k.rx,v=(z-k.cz)/k.rz,r=Math.sqrt(u*u+v*v);if(r<1.6)h+=95*smooth(1.6,.35,r)*(.85+.3*vnoise(x/150,z/150));}
+  let h=6+fbm(x/2200+3.1,z/2200+7.7,3)*40+fbm(x/950+11,z/950+5,2)*21+fbm(x/420,z/420,2)*4;
+  for(const m of TER.moor){const sd=polySD(x,z,m.P);if(sd>-600)h+=smooth(-600,900,sd)*(m.name==='Selkie Down'?.55:1)*(50+fbm(x/820,z/820,2)*88);}
+  for(const k of TER.hills){const u=(x-k.cx)/k.rx,v=(z-k.cz)/k.rz,r=Math.sqrt(u*u+v*v);if(r<1.6)h+=95*smooth(1.6,.35,r)*(.88+.24*vnoise(x/260,z/260));}
   {const sd=seaSD(x,z);if(sd>-700)h=sd>0?-4-Math.min(sd,400)*.03:lerp(1.5,h,smooth(0,700,-sd));}
   return h;
 }
 /* town sites are levelled a good deal, so streets and buildings sit flat */
 for(const p of PLACES)p.base=Math.max(3,natH(p.x,p.z));
+{const p=PLACES.find(p=>p.name==='Selkie');if(p)p.base=Math.min(p.base,16);}      /* no steep pull up from the quay */
 /* the racetrack stands on one big level platform */
 const TRK=(()=>{const p=MAPDATA.pois.find(p=>p.type==='racetrack');if(!p)return null;const[x,z]=WP(p.at);return{x,z,R:238,base:natH(x,z)};})();
 function rawH(x,z){
   let h=natH(x,z);
   if(TRK){const d=Math.hypot(x-TRK.x,z-TRK.z);if(d<460)h=lerp(h,TRK.base,smooth(460,TRK.R,d));}
-  for(const p of PLACES){const d=Math.hypot(x-p.x,z-p.z);if(d<p.R*1.35){const w=smooth(p.R*1.35,p.R*.7,d)*(p.type==='village'?.7:.92);h=lerp(h,p.base,w);}}
+  for(const p of PLACES){const d=Math.hypot(x-p.x,z-p.z);if(d<p.R*1.35){const w=smooth(p.R*1.35,p.R*.7,d)*(p.name==='Selkie'?.86:p.type==='village'?.7:.92);h=lerp(h,p.base,w);}}
   for(const l of TER.lakes){const sd=polySD(x,z,l.P);if(sd>-120){l.lev=l.lev??natH(l.cx,l.cz)-2;h=sd>0?l.lev-2.5:lerp(l.lev+.6,h,smooth(0,120,-sd));}}
   for(const q of QUAYS){const t=(z-q.z0)*q.dir,dx=Math.abs(x-q.x);if(dx<24&&t>-190&&t<q.len+4)h=lerp(h,QUAY_H-.06,smooth(21,9,dx)*smooth(-190,-70,t)*smooth(q.len-1,q.len-14,t));}
   return h;
@@ -91,13 +92,16 @@ function groundH(x,z){
   /* a river: a bed two metres down, banks that rise just clear of the water, then back to the natural ground */
   const rv=h>-1?riverAt(x,z):null;let rw=0;
   if(rv&&rv.d<rv.r.hw+60){const lev=rv.r.lev[rv.i],hw=rv.r.hw,t=lerp(lev-2.3,lev+.8,smooth(hw*.5,hw+1,rv.d)),k=smooth(hw+60,hw+3,rv.d);h=lev<.4?Math.min(h,lerp(h,lev-2.3,smooth(hw+30,hw*.6,rv.d))):lerp(h,t,k);rw=smooth(hw+9,hw+2,rv.d);}
-  let cap=1e9;if(roadFlatten){const f=roadFlatten(x,z);if(f){if(!f.tunnel&&f.cap!==undefined)cap=f.cap;
+  let cap=1e9;if(roadFlatten){const f=roadFlatten(x,z);if(f){if(!f.tunnel)cap=f.cap;
     if(f.tunnel)h=Math.max(h,f.h+9);                 /* keep rock over the tunnel */
-    else h=lerp(h,f.h,f.w*(1-rw));}}
+    else h=Math.min(cap,lerp(h,f.h,f.w*(1-rw)));}}
   for(const p of PADS){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r+30)h=lerp(h,p.h,smooth(p.r+30,p.r,d)*(1-rw));}
   /* a platform beside a sloping road never comes up through the road */
-  return Math.min(h,cap);
+  return Math.min(h,cap+.1);
 }
+/* the height a ground tile gets at a corner: coarser tiles are held down further out from every road, so that
+   their bigger triangles don't cover it either */
+function tileH(x,z,res){const h=groundH(x,z);if(res<=12.5||!roadFlatten)return h;const f=roadFlatten(x,z,Math.min(49,res*1.4));return f&&!f.tunnel?Math.min(h,f.cap):h;}
 /* the water surface at a spot, whatever kind it is: river, tarn or sea (null on dry land) */
 function waterAt(x,z){const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+5)return rv.r.lev[rv.i];for(const l of TER.lakes)if(inPoly(x,z,l.P))return l.lev??null;return seaSD(x,z)>0?0:null;}
 function waterLevelAt(x,z){const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+4)return rv.r.lev[rv.i];return null;}
@@ -174,7 +178,7 @@ function buildTile(ti,tj,res){
   const n=Math.round(TILE/res)+1,x0=ti*TILE,z0=tj*TILE;
   /* (n+2)^2 grid with a skirt ring round the edge to hide seams between detail levels */
   const N2=n+2,pos=new Float32Array(N2*N2*3),col=new Float32Array(N2*N2*3),aF=new Float32Array(N2*N2);const H=new Float32Array(n*n);
-  for(let j=0;j<n;j++)for(let i=0;i<n;i++)H[j*n+i]=groundH(x0+i*res,z0+j*res);
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++)H[j*n+i]=tileH(x0+i*res,z0+j*res,res);
   for(let j=0;j<N2;j++)for(let i=0;i<N2;i++){
     const ii=clamp(i-1,0,n-1),jj=clamp(j-1,0,n-1),edge=i===0||j===0||i===N2-1||j===N2-1;
     const x=x0+ii*res,z=z0+jj*res,h=H[jj*n+ii]-(edge?6:0),k=(j*N2+i)*3;

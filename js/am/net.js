@@ -176,6 +176,18 @@ for(const r of ROADS){if(r.cls!=='slip'||r.mwEnd===undefined)continue;
 function boxSmooth(h,w){if(w<2)return h.slice();const n=h.length,o=new Array(n);let acc=0,q=[];
   const half=Math.floor(w/2);for(let i=0;i<n;i++){let s=0,c=0;for(let k=Math.max(0,i-half);k<=Math.min(n-1,i+half);k++){s+=h[k];c++;}o[i]=s/c;}return o;}
 function gradeLimit(h,step,g){const n=h.length,m=step*g;for(let i=1;i<n;i++)h[i]=clamp(h[i],h[i-1]-m,h[i-1]+m);for(let i=n-2;i>=0;i--)h[i]=clamp(h[i],h[i+1]-m,h[i+1]+m);return h;}
+/* the smoothest profile that stays close to the heights t, passing through every pin {i,y} (i may fall between samples).
+   L is roughly the shortest hill, in metres, it will follow; anything sharper is eased out */
+function easeProfile(t,L,pins){const n=t.length;if(n<4)return t.slice();const lam=Math.pow(L/(2*Math.PI*STEP),4),A=new Float64Array(n).fill(1),B=new Float64Array(n),C=new Float64Array(n),R=Float64Array.from(t);
+  for(let i=1;i<n-1;i++){A[i-1]+=lam;A[i]+=4*lam;A[i+1]+=lam;B[i-1]-=2*lam;B[i]-=2*lam;C[i-1]+=lam;}
+  for(const p of pins){const w=lam*300+300,k=Math.min(n-2,Math.max(0,Math.floor(p.i))),f=p.i-k;A[k]+=w*(1-f)*(1-f);A[k+1]+=w*f*f;B[k]+=w*f*(1-f);R[k]+=w*(1-f)*p.y;R[k+1]+=w*f*p.y;}
+  /* banded LDL' */
+  for(let i=0;i<n;i++){if(i>0){const m=B[i-1];A[i]-=m*m*A[i-1];}if(i>1){const m=C[i-2];A[i]-=m*m*A[i-2];}
+    if(i<n-1){let b=B[i];if(i>0)b-=B[i-1]*C[i-1]*A[i-1];B[i]=b/A[i];}if(i<n-2)C[i]/=A[i];
+    if(i>0)R[i]-=B[i-1]*R[i-1];if(i>1)R[i]-=C[i-2]*R[i-2];}
+  for(let i=n-1;i>=0;i--){R[i]/=A[i];if(i<n-1)R[i]-=B[i]*R[i+1];if(i<n-2)R[i]-=C[i]*R[i+2];}
+  return Array.from(R);}
+const EASE={motorway:900,dual:700,ring:600,a:540,b:430,lane:300};
 /* nearest sample on a finished road */
 const DONE=[],DG=new Map(),DG_S=60;
 function markDone(r){DONE.push(r);for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];
@@ -188,45 +200,48 @@ const order=Object.keys(RC).sort((a,b)=>RC[b].pri-RC[a].pri);
 const ROADS_SORTED=ROADS.slice().sort((a,b)=>b.pri-a.pri||(a.cls==='motorway'?-1:b.cls==='motorway'?1:0));
 /* motorway height under a point (junction decks are built 7.5 m above it) */
 function mwHeightAt(x,z){let best=null,bd=1e9;for(const r of MW){if(r.pts[0].y===undefined)continue;for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];if(Math.abs(a.x-x)>400&&Math.abs(b.x-x)>400)continue;const q=segDist(x,z,[a.x,a.z],[b.x,b.z]);if(q.d<bd){bd=q.d;best=lerp(a.y,b.y,q.t);}}}return best;}
-/* motorway first, as one continuous profile through its pieces */
+/* motorway first, as one continuous profile through its pieces, tunnel and all */
+{const all=[];for(const r of MW)for(const p of r.pts){const q=all[all.length-1];if(q&&Math.hypot(q[0].x-p.x,q[0].z-p.z)<2)q.push(p);else{const e=[p];e.tun=r.tunnel;all.push(e);}}
+ let h=all.map(e=>rawH(e[0].x,e[0].z));const w=RC.motorway.win/STEP,i0=all.findIndex(e=>e.tun),i1=all.length-1-all.slice().reverse().findIndex(e=>e.tun);
+ if(i0>=0){const a=h[i0],b=h[i1];for(let i=i0;i<=i1;i++)h[i]=lerp(a,b,(i-i0)/(i1-i0));}
+ h=gradeLimit(boxSmooth(boxSmooth(h,w),w),STEP,RC.motorway.grade);h=easeProfile(h,EASE.motorway,[]);all.forEach((e,i)=>e.forEach(p=>p.y=h[i]));}
 for(const r of ROADS_SORTED){
   const rc=RC[r.cls];let h;
-  if(r.cls==='motorway'){
-    h=r.pts.map(p=>rawH(p.x,p.z));
-    if(r.tunnel){const a=rawH(r.pts[0].x,r.pts[0].z),b=rawH(r.pts[r.n-1].x,r.pts[r.n-1].z);h=r.pts.map((p,i)=>lerp(a,b,i/(r.n-1)));}
-    else{h=boxSmooth(boxSmooth(h,rc.win/STEP),rc.win/STEP);gradeLimit(h,STEP,rc.grade);}
-  } else if(r.junc){
-    const mh=mwHeightAt(r.junc.P[0],r.junc.P[1]);const top=(mh!==null?mh:rawH(r.junc.P[0],r.junc.P[1]))+7.5;
-    if(r.cls==='slip'){const e=r.mwEnd===0?r.pts[0]:r.pts[r.n-1],m=mwHeightAt(e.x,e.z);const lo=m!==null?m:top-7.5;
-      h=r.pts.map((p,i)=>{const t=i/(r.n-1),u=r.mwEnd===0?t:1-t;return lerp(lo,top,smooth(0,1,u));});}
-    else h=r.pts.map(()=>top);
-  } else if(r.cls==='slip'||r.cls==='pad'){
+  if(r.cls==='motorway')h=r.pts.map(p=>p.y);
+  else if(r.junc||r.cls==='slip'||r.cls==='pad'){
     const padY=pd=>{const c=pd.pts[Math.floor(pd.n/2)],m=mwHeightAt(c.x,c.z);return m!==null?lerp(rawH(c.x,c.z),m,.5):rawH(c.x,c.z);};
-    if(r.cls==='pad'){const y=r.svc?padY(r):(heightOnDone(r.pts[0].x,r.pts[0].z,200)||{y:rawH(r.pts[0].x,r.pts[0].z)}).y;h=r.pts.map(()=>y);}
-    else{const e=r.mwEnd===0?r.pts[0]:r.pts[r.n-1],o=r.mwEnd===0?r.pts[r.n-1]:r.pts[0],m=mwHeightAt(e.x,e.z),pd=heightOnDone(o.x,o.z,30);
-      const lo=m!==null?m:rawH(e.x,e.z),hi=r.svcPad?padY(r.svcPad):pd?pd.y:lo;h=r.pts.map((p,i)=>{const t=i/(r.n-1),u=r.mwEnd===0?t:1-t;return lerp(lo,hi,smooth(0,1,u));});}
+    let top;if(r.junc){const mh=mwHeightAt(r.junc.P[0],r.junc.P[1]);top=(mh!==null?mh:rawH(r.junc.P[0],r.junc.P[1]))+7.5;}
+    if(r.cls==='slip'){const o=r.mwEnd===0?r.pts[r.n-1]:r.pts[0];let hi=top;if(!r.junc){const pd=heightOnDone(o.x,o.z,30);hi=r.svcPad?padY(r.svcPad):pd?pd.y:null;}
+      /* level with the motorway while it runs alongside, then an even climb or drop to the other end */
+      h=r.pts.map((p,i)=>{const t=i/(r.n-1),u=r.mwEnd===0?t:1-t,m=mwHeightAt(p.x,p.z);const lo=m!==null?m:rawH(p.x,p.z);return hi===null?lo:lerp(lo,hi,smooth(.22,1,u));});}
+    else if(r.cls==='pad'){const y=r.svc?padY(r):(heightOnDone(r.pts[0].x,r.pts[0].z,200)||{y:rawH(r.pts[0].x,r.pts[0].z)}).y;h=r.pts.map(()=>y);}
+    else h=r.pts.map(()=>top);
   } else {
-    h=r.pts.map(p=>rawH(p.x,p.z));h=boxSmooth(boxSmooth(h,rc.win/STEP),rc.win/STEP);
-    /* meet the roads already finished at each end */
-    for(const end of[0,1]){const p=end?r.pts[r.n-1]:r.pts[0],m=heightOnDone(p.x,p.z,25);if(!m)continue;
-      const dh=m.y-(end?h[r.n-1]:h[0]),span=Math.min(160,r.len*.5);
-      for(let i=0;i<r.n;i++){const ds=end?r.len-r.pts[i].s:r.pts[i].s;if(ds<span)h[i]+=dh*smooth(span,0,ds);}}
+    const t=gradeLimit(boxSmooth(r.pts.map(p=>rawH(p.x,p.z)),4),STEP,rc.grade),pins=[],lb=new Array(r.n).fill(1.5);
+    /* keep level until clear of the edge of a road we join or cross, not just at its middle */
+    const level=(i,o,y)=>{if(i<0||i>r.n-1)return;const k=Math.min(r.n-2,Math.floor(i)),a=r.pts[k],b=r.pts[k+1],m=heightOnDone(lerp(a.x,b.x,i-k),lerp(a.z,b.z,i-k),30);pins.push({i,y:m&&m.r===o?m.y:y});};
+    /* meet the roads already finished at each end, and the quays */
+    for(const end of[0,1]){const k=end?r.n-1:0,p=r.pts[k],m=heightOnDone(p.x,p.z,25),q=QUAYS.find(q=>Math.hypot(p.x-q.x,p.z-q.z0)<6);
+      if(q)for(const j of[0,1,2])pins.push({i:end?k-j:j,y:QUAY_H-.03});else if(m){pins.push({i:k,y:m.y});level(k+(end?-1:1)*(m.r.half+1)/STEP,m.r,m.y);}}
+    /* lie level with any finished road for as long as this one is on its carriageway */
+    for(let i=0;i<r.n;i++){const p=r.pts[i],m=heightOnDone(p.x,p.z,18);if(m&&!m.r.tunnel&&m.r.cls!=='motorway'&&m.r.cls!=='slip'&&m.d<m.r.half+1.5)pins.push({i,y:m.y});
+      const rv=riverAt(p.x,p.z);if(rv&&rv.d<rv.r.hw+6)lb[i]=Math.max(lb[i],rv.r.lev[rv.i]+2.2);}
     /* where it crosses a finished road: over the motorway on a bridge, level with anything else */
     {const seen=new Set();
       for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];
-        const cands=[];for(let gx=Math.floor(Math.min(a.x,b.x)/DG_S);gx<=Math.floor(Math.max(a.x,b.x)/DG_S);gx++)for(let gz=Math.floor(Math.min(a.z,b.z)/DG_S);gz<=Math.floor(Math.max(a.z,b.z)/DG_S);gz++){const l=DG.get(gx+','+gz);if(l)for(let q=0;q<l.length;q+=2)cands.push(l[q],l[q+1]);}
-        for(let ci=0;ci<cands.length;ci+=2){const o=cands[ci],k=cands[ci+1];if(o===r||o.tunnel)continue;const key=i+':'+ROADS.indexOf(o)+':'+k;if(seen.has(key))continue;seen.add(key);
+        for(let gx=Math.floor(Math.min(a.x,b.x)/DG_S);gx<=Math.floor(Math.max(a.x,b.x)/DG_S);gx++)for(let gz=Math.floor(Math.min(a.z,b.z)/DG_S);gz<=Math.floor(Math.max(a.z,b.z)/DG_S);gz++){const l=DG.get(gx+','+gz);if(l)for(let c0=0;c0<l.length;c0+=2){
+          const o=l[c0],k=l[c0+1];if(o===r||o.tunnel)continue;
           const c=o.pts[k-1],d=o.pts[k];
           if(Math.max(a.x,b.x)<Math.min(c.x,d.x)-1||Math.min(a.x,b.x)>Math.max(c.x,d.x)+1||Math.max(a.z,b.z)<Math.min(c.z,d.z)-1||Math.min(a.z,b.z)>Math.max(c.z,d.z)+1)continue;
+          const key=i+':'+o.name+':'+c.x+':'+k;if(seen.has(key))continue;seen.add(key);
           const den=(b.x-a.x)*(d.z-c.z)-(b.z-a.z)*(d.x-c.x);if(Math.abs(den)<1e-9)continue;
           const t=((c.x-a.x)*(d.z-c.z)-(c.z-a.z)*(d.x-c.x))/den,u=((c.x-a.x)*(b.z-a.z)-(c.z-a.z)*(b.x-a.x))/den;
-          if(t<0||t>1||u<0||u>1)continue;
-          const sc=lerp(a.s,b.s,t),hc=lerp(h[i-1],h[i],t),oh=lerp(c.y,d.y,u);
-          const over=o.cls==='motorway'||o.cls==='slip';const target=over?oh+7.5:oh,span=over?230:90;
-          if(over&&hc>oh+7)continue;
-          for(let q=0;q<r.n;q++){const ds=Math.abs(r.pts[q].s-sc);if(ds<span)h[q]+=(target-hc)*smooth(span,0,ds);}
-        }}}
-    gradeLimit(h,STEP,rc.grade*1.4);
+          if(t<0||t>1||u<0||u>1)continue;const oh=lerp(c.y,d.y,u);
+          if(o.cls==='motorway'||o.cls==='slip'){const sn=Math.max(.35,Math.abs(a.tx*c.tz-a.tz*c.tx)),w=Math.ceil((o.half+3)/sn/STEP);for(let q=Math.max(0,i-1-w);q<=Math.min(r.n-1,i+w);q++)lb[q]=Math.max(lb[q],oh+7.5);}
+          else{pins.push({i:i-1+t,y:oh});const w=(o.half+1)/Math.max(.35,Math.abs(a.tx*c.tz-a.tz*c.tx))/STEP;level(i-1+t-w,o,oh);level(i-1+t+w,o,oh);}}}}}
+    /* wherever the eased line would sink too low over a river or a motorway, hold it up there and ease again */
+    const L=EASE[r.cls]||240;h=easeProfile(t,L,pins);const held=new Set();
+    for(let it=0;it<24;it++){let w=-1,wd=.06;for(let i=0;i<r.n;i++)if(lb[i]-h[i]>wd&&!held.has(i)){w=i;wd=lb[i]-h[i];}if(w<0)break;held.add(w);pins.push({i:w,y:lb[w]});h=easeProfile(t,L,pins);}
   }
   r.pts.forEach((p,i)=>p.y=h[i]);markDone(r);
 }
@@ -254,20 +269,24 @@ for(const r of ROADS)for(const p of r.pts){
   p.br=p.y-baseH(p.x,p.z)>2.5&&(wet||roadBelow(p.x,p.z,p.y,r));}
 /* a bridge needs a run, not a single sample: widen each run a little so the deck covers the gap */
 for(const r of ROADS){const f=r.pts.map(p=>p.br);for(let i=0;i<r.n;i++)if(f[i])for(let k=Math.max(0,i-3);k<=Math.min(r.n-1,i+3);k++)r.pts[k].br=true;}
-roadFlatten=function(x,z){
-  const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S));if(!l)return null;
-  let coreH=1e9,bestW=0,bestH=0,tun=null,cap=1e9;
-  for(let k=0;k<l.length;k+=2){const r=l[k],i=l[k+1],a=r.pts[i-1],b=r.pts[i];
-    const q=segDist(x,z,[a.x,a.z],[b.x,b.z]);if(q.d>r.half+45)continue;
-    if(a.br&&b.br)continue;
-    const y=lerp(a.y,b.y,q.t)-.35;
-    if(r.tunnel){if(q.d<r.half+25)tun=tun===null?y:Math.min(tun,y);continue;}
-    if(q.d<r.half+14)cap=Math.min(cap,y+.17+30*smooth(r.half+8,r.half+14,q.d));
-    const w=smooth(r.half+45,r.half+12,q.d);
-    if(w>.999)coreH=Math.min(coreH,y);else if(w>bestW){bestW=w;bestH=y;}}
-  if(tun!==null&&coreH===1e9)return{h:tun,w:1,tunnel:true};
-  if(coreH<1e9)return{h:coreH,w:1,cap};
-  return bestW>0?{h:bestH,w:bestW,cap}:null;
+/* Each road counts once, by its nearest open stretch, so the ground follows it up and down hill. cap is the highest
+   the ground may stand: just under the road out to `m` metres past its edge (more than one square of the ground
+   mesh, so no triangle can rise through the tarmac), then climbing away */
+const RF_D=.24;
+roadFlatten=function(x,z,m){
+  const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S));if(!l)return null;m=m||16;
+  let tun=null,cap=1e9,sw=0,sy=0,W=0;
+  for(let k=0;k<l.length;){const r=l[k];let d2=1e12,i=0,t=0;
+    for(;k<l.length&&l[k]===r;k+=2){const j=l[k+1],a=r.pts[j-1],b=r.pts[j];if(a.br&&b.br)continue;const dx=b.x-a.x,dz=b.z-a.z;let u=((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1);u=u<0?0:u>1?1:u;const ex=a.x+u*dx-x,ez=a.z+u*dz-z,q=ex*ex+ez*ez;if(q<d2){d2=q;i=j;t=u;}}
+    if(!i||d2>(r.half+50)*(r.half+50))continue;const P=r.pts,a=P[i-1],b=P[i],d=Math.sqrt(d2),y=lerp(a.y,b.y,t)-RF_D;
+    if(r.tunnel){if(d<r.half+25)tun=tun===null?y:Math.min(tun,y);continue;}
+    let e=d-r.half,c=y;if(e<0)e=0;
+    /* past the end of a road (or where it takes off onto a bridge) the ground is free to climb a little */
+    if(!r.closed&&(t===0&&(i===1||P[i-2].br&&a.br)||t===1&&(i===r.n-1||b.br&&P[i+1].br))){const p=t?b:a,al=Math.abs((x-p.x)*p.tx+(z-p.z)*p.tz),lt=Math.max(0,Math.abs((x-p.x)*p.tz-(z-p.z)*p.tx)-r.half);e=Math.hypot(al,lt);c+=.2*al;}
+    cap=Math.min(cap,c+Math.max(0,e-m));
+    const w=smooth(50,m+1,e),g=w/((e+1)*(e+1));if(w<=0)continue;sw+=g;sy+=g*y;if(w>W)W=w;}
+  if(tun!==null&&W<.999)return{h:tun,w:1,tunnel:true};
+  return W>0?{h:sy/sw,w:W,cap}:null;
 };
 /* which road is at (x,z)? prefY picks the deck you're on where roads cross at different heights */
 function roadAt(x,z,prefY){
