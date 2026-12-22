@@ -122,7 +122,7 @@ function frame(now){
   updateGrass(cw.x,cw.z,started?5:60);cullRoads(cw.x,cw.z);poolTime(night);
   updateTerrain(cw.x,cw.z,started?7:400);seaMesh.position.set(cw.x,0,cw.z);
 
-  updateTrafficAudio(camera);
+  updateTrafficAudio(camera);updateAmbience(dt,live);
   /* rain particles */
   rainMat.opacity=W.rain*.55;rainL.visible=W.rain>.02;RAIN_Y=cw.y-3;
   if(rainL.visible){for(let i=0;i<RN;i++){const o=i*6;rainPos[o+1]-=32*dt;rainPos[o+4]-=32*dt;
