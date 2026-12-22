@@ -19,6 +19,33 @@ function footing(){
   if(P.inside)return P.inside.type==='depot'?['step-pave',.32]:P.inside.type==='games'?['step-grass',.22]:['step-wood',.5];
   const r=roadAt(FT.x,FT.z,FT.y);if(r&&(r.on||r.d<r.r.half+3.2&&(r.r.cls==='street'||r.r.cls==='pedestrian'||(r.r.cls!=='lane'&&(p=>p&&p.type!=='village'&&Math.hypot(p.x-FT.x,p.z-FT.z)<p.R*.9)(placeOf(FT.x,FT.z))))))return['step-pave',.36];
   if(nearPad(FT.x,FT.z,0))return['step-pave',.36];return['step-grass',.42];}
+/* ---- the countryside ----
+   What you can hear depends on the land you've stopped on: birds over fields and in the woods by day, crickets
+   and an owl after dark, wind on the moor and hills, waves by the sea. It sits under the engine, so it comes up
+   as you slow down, and more again when you get off. */
+const LAND={at:-9,farm:0,wood:0,moor:0,sea:0,town:0,gull:4,sheep:9,L:{}};
+function readLand(x,z){
+  const h=surfaceH(x,z,99);LAND.farm=fieldW(x,z,h);LAND.wood=LAND.moor=LAND.sea=LAND.town=0;let sd=1e9;
+  for(const f of TER.forest)LAND.wood=Math.max(LAND.wood,smooth(-130,30,polySD(x,z,f.P)));
+  for(const m of TER.moor)LAND.moor=Math.max(LAND.moor,smooth(-250,200,polySD(x,z,m.P)));
+  for(const k of TER.hills){const u=(x-k.cx)/k.rx,v=(z-k.cz)/k.rz;LAND.moor=Math.max(LAND.moor,.8*smooth(1.1,.6,Math.sqrt(u*u+v*v)));}
+  for(const p of PLACES)LAND.town=Math.max(LAND.town,(p.type==='city'?1:p.type==='town'?.8:.3)*smooth(p.R*1.1,p.R*.75,Math.hypot(x-p.x,z-p.z)));
+  for(const P of TER.sea){const d=inPoly(x,z,P)?0:polyEdgeDist(x,z,P);sd=Math.min(sd,d);}
+  LAND.sea=smooth(1100,60,sd);LAND.gulls=smooth(3300,300,sd);
+}
+function updateCountry(dt,on,x,z){
+  const t=audio.ac.currentTime;if((LAND.at-=dt)<0){LAND.at=1;readLand(x,z);}
+  const h=W.hour,day=smooth(4.6,6.2,h)*smooth(21,19.2,h),night=1-smooth(4,5.6,h)*smooth(21.6,20,h),dawn=1+.5*smooth(4.6,5.6,h)*smooth(8.5,6.5,h),dry=1-W.rain*.8;
+  const quiet=(P.inside?.1:1)*(P.foot?1:.62*(1-clamp(P.v/24,0,1))**2),up=1-LAND.town*.75,open=1-LAND.wood*.6;
+  const mix={birds:day*dawn*dry*up*Math.max(LAND.farm*.8,LAND.wood*.9,LAND.town*.5,LAND.moor*.22),forest:LAND.wood*.9,'moor-wind':(LAND.moor*.95+.12*LAND.farm+.3*LAND.sea)*open*(1+W.rain*.4),
+    coast:LAND.sea*(1-LAND.town*.35)*.95,'night-field':night*dry*up*Math.max(LAND.farm,LAND.wood*.7,LAND.moor*.35,.25)*.8};
+  for(const k in mix){const L=LAND.L[k]||(LAND.L[k]=ambLoop(k));if(!L)continue;L.g.gain.setTargetAtTime(on?mix[k]*quiet:0,t,on?1.1:.2);L.f.frequency.setTargetAtTime(P.inside?600:16000,t,.2);}
+  if(!on||P.inside||quiet<.12)return;
+  if(LAND.gulls>.1&&day>.3&&(LAND.gull-=dt)<0){LAND.gull=(5+Math.random()*13)/Math.sqrt(LAND.gulls);const a=Math.random()*6.28,r=14+Math.random()*30;sfxAt('gull',.9*quiet*(.3+.7*LAND.gulls)*dry,x+Math.cos(a)*r,bodyY()+14+Math.random()*10,z+Math.sin(a)*r);}
+  /* sheep, but only from a field that's down to grass */
+  if(day>.2&&LAND.farm>.5&&LAND.town<.3&&(LAND.sheep-=dt)<0){LAND.sheep=8+Math.random()*22;const a=Math.random()*6.28,r=25+Math.random()*35,sx=x+Math.cos(a)*r,sz=z+Math.sin(a)*r;if(cropAt(sx,sz)[5]==='grass')sfxAt('sheep',1.5*quiet,sx,bodyY()+.8,sz);}
+}
+const bodyY=()=>P.foot?(FT.y||P.pos.y):P.pos.y;
 function updateAmbience(dt,live){
   if(!audio||!audio.L)return;const t=audio.ac.currentTime,on=live&&!W.mute,x=bodyX(),z=bodyZ();
   /* murmur of the street: by how many people are actually about */
@@ -31,6 +58,7 @@ function updateAmbience(dt,live){
     if(!b){L.g.gain.setTargetAtTime(0,t,.4);continue;}
     const inn=P.inside===b,door=Math.hypot(b.fx-x,b.fz-z);if(inn)setPos(L.pan,x,(FT.y||0)+2.2,z);else setPos(L.pan,b.fx,b.y+1.5,b.fz);
     L.g.gain.setTargetAtTime(on?(inn?v:v*.75):0,t,.25);L.f.frequency.setTargetAtTime(inn?16000:lerp(3800,650,clamp((door-1)/14,0,1)),t,.15);}
+  updateCountry(dt,on,x,z);
   if(!on)return;
   /* your own feet */
   if(P.foot){const run=keys['shift'],n=Math.floor(FT.bob/(Math.PI*(run?1.7:1)));if(n!==AMB.step){AMB.step=n;const[s,v]=footing();sfx(s,v*(.8+Math.random()*.4)*(run?1.25:1));}}

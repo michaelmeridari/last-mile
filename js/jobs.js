@@ -61,7 +61,7 @@ function closeBoard(){boardOpen=false;$('boardOv').hidden=true;if(started&&!lock
 function acceptJob(i){
   const j=board[i];if(!j)return;
   if(j.tier.rep&&P.rep<j.tier.rep){toast('Not yet','Priority jobs need reputation '+j.tier.rep);return;}
-  P.job={...j,left:j.time,cond:100};closeBoard();
+  P.job={...j,left:j.time,cond:100};COOP.ride=null;closeBoard();
 
   toast(j.tier.name+' job accepted',j.cargo+' to '+j.dest.name);
 }
@@ -85,7 +85,7 @@ function deliver(){
   let pay=j.pay*(j.cond/100);
   if(!onTime)pay*=j.tier.name==='Priority'?.2:.4;
   else if(j.left>j.time*.3)pay*=1.15;
-  pay=Math.round(pay);P.cash+=pay;ledger('Delivery to '+j.dest.name,pay);P.done=(P.done||0)+1;
+  pay=coopDelivered(j,Math.round(pay),onTime&&j.cond>=70);P.cash+=pay;ledger('Delivery to '+j.dest.name,pay);P.done=(P.done||0)+1;
   let dr=0;if(onTime&&j.cond>=70)dr=j.tier.name==='Priority'?2:1;else if(!onTime||j.cond<40)dr=-1;
   P.rep=Math.max(0,P.rep+dr);
   toast((onTime?'Delivered on time':'Delivered late')+' · £'+pay,'Condition '+Math.round(j.cond)+'% · reputation '+(dr>=0?'+':'')+dr);

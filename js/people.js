@@ -12,15 +12,17 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
 #else
   float w=sin(f),br=sin(uTime*1.3+f)*.012*(1.-A);
   if(l>.5&&l<4.5){float sd=l<2.5?-1.:1.;float sh=-sd*w*.52*A+br,el=.16+.28*A;
-    if(sit>.5){sh=.62;el=.85;if(po>.5&&sd>0.){sh=.75;el=1.55;}}
+    if(sit>.5){sh=.62;el=.85;if(po>.5&&po<1.2&&sd>0.){sh=.75;el=1.55;}if(po>1.2){sh=1.22;el=.22;if(po<1.8&&sd<0.){sh=2.7;el=.3+.3*sin(uTime*9.);}}}
     else if(po>.5&&po<1.5&&sd>0.){sh=.42;el=1.75;}
     else if(po>1.5&&po<2.5&&sd>0.){sh=2.45;el=.35+.35*sin(uTime*9.);}
     else if(po>2.5){sh=.38+.10*sin(uTime*1.7+f+sd);el=.92+.12*sin(uTime*2.3+f*2.+sd);}
     if(mod(l,2.)<.5)rx(p,n,vec3(sd*.200,1.13,0.),el);rx(p,n,vec3(sd*.190,1.385,0.),sh);p.x+=sd*.02*(1.-sit);}
-  else if(l>4.5){float sd=l<6.5?-1.:1.;float hp=sd*w*.50*A,kn=-A*.95*max(0.,sd*cos(f));if(sit>.5){hp=1.5;kn=-1.45;}
-    if(mod(l,2.)<.5)rx(p,n,vec3(sd*.09,.50,0.),kn);rx(p,n,vec3(sd*.09,.92,0.),hp);}
+  else if(l>4.5){float sd=l<6.5?-1.:1.;float hp=sd*w*.50*A,kn=-A*.95*max(0.,sd*cos(f));if(sit>.5){hp=po>1.2?1.2:1.5;kn=po>1.2?-1.55:-1.45;}
+    if(mod(l,2.)<.5)rx(p,n,vec3(sd*.09,.50,0.),kn);rx(p,n,vec3(sd*.09,.92,0.),hp);
+    if(sit>.5&&po>1.2)p.x+=sd*.14*smoothstep(0.,.30,-p.z);}   /* knees out round the tank */
   else{p.z-=(p.y-.9)*(.03*A+br);if(l<.5&&aP.y<.5||aP.y>2.5&&aP.y<3.5&&p.y>1.5){float t=.35*sin(uTime*.45+f*3.)*(1.-A);float c=cos(t),s=sin(t);p.xz=vec2(p.x*c+p.z*s,-p.x*s+p.z*c);n.xz=vec2(n.x*c+n.z*s,-n.x*s+n.z*c);}}
   if(l<.5&&aP.y>.5&&p.y<.9){float k=smoothstep(.9,.5,p.y);p.z*=1.+(A*.75+sit*1.4)*k;if(sit>.5)p.y+=.28*k;}
+  if(sit>.5&&po>1.2&&l<4.5)rx(p,n,vec3(0.,.92,0.),-.24);
   p.y+=.022*A*abs(cos(f))-.355*sit;
 #endif
 }
@@ -48,7 +50,7 @@ class Body extends GB{
   build(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('aP',new THREE.Float32BufferAttribute(this.a,2));g.setIndex(this.i);return g;}
 }
 function bodyGeo(kind){
-  const b=new Body(),coat=kind==='coat',hood=kind==='hood',apron=kind==='staff';
+  const b=new Body(),rider=kind==='rider',coat=kind==='coat',hood=kind==='hood',apron=kind==='staff';
   /* legs */
   for(const s of[-1,1]){const o=s<0?5:7;b.s(o,2).loft([[.49,.062,.068,0,s*.09],[.70,.078,.085,0,s*.092],[.90,.086,.098,0,s*.086]],8);b.s(o+1,2).loft([[.09,.052,.058,.005,s*.09],[.30,.060,.068,.008,s*.09],[.51,.063,.068,0,s*.09]],8);
     b.s(o+1,2).ball(s*.09,.50,0,.067,.067,.071,8);b.s(o+1,4).loft([[0,.052,.135,-.045,s*.09],[.045,.052,.135,-.045,s*.09],[.10,.050,.075,-.005,s*.09]],8,true,true);}
@@ -66,13 +68,14 @@ function bodyGeo(kind){
   for(const s of[-1,1]){b.s(0,6).ball(s*.031,1.648,-.0905,.0135,.0085,.009,7);b.s(0,5).ball(s*.031,1.648,-.0985,.006,.007,.004,6);b.s(0,3).ball(s*.031,1.668,-.0935,.018,.0045,.008,6);}
   b.s(0,8).ball(0,1.583,-.0925,.022,.0045,.006,6);
   b.s(0,3);
-  if(kind==='casual'){b.ball(0,1.665,.012,.090,.092,.103,14,0,1.75);b.ball(0,1.72,-.035,.075,.04,.065,10);}
+  if(rider){b.ball(0,1.665,.006,.122,.128,.138,18);b.s(0,5).ball(0,1.655,-.022,.114,.050,.128,16);b.s(0,3).ball(0,1.575,-.055,.085,.045,.080,12);}
+  else if(kind==='casual'){b.ball(0,1.665,.012,.090,.092,.103,14,0,1.75);b.ball(0,1.72,-.035,.075,.04,.065,10);}
   else if(coat){b.ball(0,1.662,.014,.094,.098,.106,14,0,1.75);b.loft([[1.40,.070,.040,.075],[1.50,.095,.060,.055],[1.62,.096,.075,.035]],10,false,true);b.ball(0,1.715,-.045,.078,.035,.06,10);}
   else if(hood){b.ball(0,1.668,.004,.093,.088,.105,14,0,1.62);b.loft([[1.665,.075,.055,-.115],[1.678,.080,.060,-.112]],10,true,true);}
   else{b.ball(0,1.662,.014,.090,.092,.102,14,0,1.75);b.ball(0,1.735,.085,.045,.045,.045,9);}
   return b.build();
 }
-const BODY={};for(const k of['casual','coat','hood','staff'])BODY[k]=bodyGeo(k);
+const BODY={};for(const k of['casual','coat','hood','staff','rider'])BODY[k]=bodyGeo(k);
 const dogG=(()=>{const b=new Body();b.s(0,3).loft([[.30,.075,.27],[.40,.095,.30],[.49,.075,.27]],10,true,true);b.ball(0,.55,-.29,.062,.085,.075,9);b.ball(0,.64,-.36,.062,.06,.085,10);b.ball(0,.615,-.45,.032,.03,.055,8);b.s(0,5).ball(0,.625,-.50,.014,.012,.01,6);for(const s of[-1,1]){b.s(0,3).ball(s*.05,.685,-.33,.02,.05,.03,6);b.s(0,5).ball(s*.03,.655,-.435,.008,.009,.007,5);}
   for(const[f,z]of[[5,-.2],[7,.2]])for(const s of[-1,1])b.s(f+(s>0?1:0),3).loft([[0,.026,.036,z-.01,s*.055],[.12,.022,.026,z,s*.055],[.36,.036,.05,z,s*.05]],7,false,true);
   b.s(4,3).loft([[.44,.022,.022,.27],[.56,.018,.02,.36],[.66,.01,.012,.40]],6,true);

@@ -51,6 +51,7 @@ function spawnOne(v,minD,px,pz){
   for(let t=0;t<30;t++){if(!nearEdges.length)return false;const e=nearEdges[Math.floor(rnd()*nearEdges.length)];
     if(rnd()>SPAWN_W[e.r.cls])continue;if(v.rural&&!(e.r.cls==='lane'||e.r.cls==='b'))continue;
     const s=lerp(e.s0,e.s1,rnd()),m=roadPointAt(e.r,s),d=Math.hypot(m.x-px,m.z-pz);if(d<minD||d>T_NEAR)continue;
+    if(mateNear(m.x,m.z,minD))continue;   /* nothing pops up in front of your mate either */
     let dir=e.fwd&&e.bwd?(rnd()<.5?1:-1):e.fwd?1:-1;
     let clash=false;for(const o of traffic)if(o.on&&Math.hypot(o.mesh.position.x-m.x,o.mesh.position.z-m.z)<30){clash=true;break;}if(clash)continue;
     v.e=e;v.s=s;v.dir=dir;v.laneIx=Math.floor(rnd()*2);v.lane=laneFor(v,e);v.on=true;v.wait=0;v.claim=null;
@@ -70,14 +71,17 @@ function updateTraffic(dt,live){
   const px=bodyX(),pz=bodyZ(),now=performance.now()/1000;
   if(Math.hypot(px-lastPX,pz-lastPZ)>500){trafficFill=true;nearAt=-9;}lastPX=px;lastPZ=pz;   /* respawned or moved far: fill around you again */
   if(now-nearAt>1){nearAt=now;refreshNear(px,pz);}
+  /* with a riding mate who keeps the traffic, their cars are the ones on the road */
+  const net=followTraffic(),users=roadUsers();
   /* keep the pool topped up and nearby */
   let spawned=0;
-  for(const v of traffic){
-    if(v.on&&Math.hypot(v.mesh.position.x-px,v.mesh.position.z-pz)>T_FAR)despawn(v);
+  if(!net)for(const v of traffic){
+    if(v.on&&Math.hypot(v.mesh.position.x-px,v.mesh.position.z-pz)>T_FAR)despawn(v);v.net=null;
     if(!v.on&&spawned<(trafficFill?TRAFFIC_N:2)){if(spawnOne(v,trafficFill?40:280,px,pz))spawned++;}}
-  if(trafficFill&&nearEdges.length)trafficFill=false;
+  if(!net&&trafficFill&&nearEdges.length)trafficFill=false;
   const pfx=-Math.sin(P.foot?FT.yaw:P.yaw),pfz=-Math.cos(P.foot?FT.yaw:P.yaw),py=P.foot?(FT.y??P.pos.y):P.pos.y;
-  for(const v of traffic){if(!v.on)continue;
+  for(const v of traffic){if(!v.on)continue;const mp=v.mesh.position;
+    if(v.net){netCar(v,dt);v.pb=false;}else{
     const q=laneXYZ(v),fx=q.tx,fz=q.tz,lx=fz,lz=-fx;   /* l: to the right */
     let target=v.cruise>2?Math.min(v.cruise,q.lim/3.6):q.lim/3.6*v.cruise;
     if(v.truck)target=Math.min(target,24);
@@ -85,14 +89,13 @@ function updateTraffic(dt,live){
     {const s2=clamp(v.s+v.dir*25,0,v.e.r.len),p2=roadPointAt(v.e.r,s2),dot=clamp(p2.tx*fx*v.dir+p2.tz*fz*v.dir,-1,1),a=Math.acos(dot);
       if(a>.06)target=Math.min(target,Math.sqrt(3.6*25/a));}
     /* the car (or bike, or person) in front */
-    const mp=v.mesh.position;
     for(const o of traffic){if(!o.on||o===v)continue;const rx=o.mesh.position.x-mp.x,rz=o.mesh.position.z-mp.z,al=rx*fx+rz*fz;
       if(al<=0||al>45)continue;const lt=rx*lx+rz*lz;if(Math.abs(lt)>1.9+o.halfWid*.3||Math.abs(o.mesh.position.y-mp.y)>3)continue;
       const gap=al-o.halfLen-v.halfLen;const ok=Math.max(0,o.speed*Math.max(0,Math.cos(o.yaw-v.yaw)));
       target=Math.min(target,gap<2.5?0:ok+(gap-8)*.45);}
-    {const rx=px-mp.x,rz=pz-mp.z,al=rx*fx+rz*fz,lt=rx*lx+rz*lz;v.pb=false;
-      if(al>0&&al<40&&Math.abs(lt)<2.2&&Math.abs(py-mp.y)<3){const gap=al-v.halfLen-1,pv=P.foot?0:Math.max(0,P.v*(pfx*fx+pfz*fz));
-        target=Math.min(target,gap<2.5?0:pv+(gap-8)*.45);if(gap<30&&v.cruise*(v.cruise>2?1:25)-pv>5)v.pb=true;}}
+    v.pb=false;for(const u of users){const rx=u.x-mp.x,rz=u.z-mp.z,al=rx*fx+rz*fz,lt=rx*lx+rz*lz;
+      if(al>0&&al<40&&Math.abs(lt)<2.2&&Math.abs(u.y-mp.y)<3){const gap=al-v.halfLen-1,pv=Math.max(0,u.v*(u.fx*fx+u.fz*fz));
+        target=Math.min(target,gap<2.5?0:pv+(gap-8)*.45);if(u.me&&gap<30&&v.cruise*(v.cruise>2?1:25)-pv>5)v.pb=true;}}
     /* junctions: give way unless we're on the bigger road going straight on */
     const toEnd=v.dir>0?v.e.s1-v.s:v.s-v.e.s0,node=v.dir>0?v.e.b:v.e.a;
     if(toEnd<26&&!node.mw&&nodeBusy(node)){
@@ -120,6 +123,7 @@ function updateTraffic(dt,live){
     mp.x+=(t.x-mp.x)*k;mp.z+=(t.z-mp.z)*k;mp.y+=(t.y-mp.y)*Math.min(1,k*1.5);
     const yaw=Math.atan2(-t.tx,-t.tz);let dy=yaw-v.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));v.yaw+=dy*Math.min(1,dt*6);v.mesh.rotation.y=v.yaw;
     {const p2=roadPointAt(v.e.r,clamp(v.s+v.dir*3,0,v.e.r.len));v.mesh.rotation.x=lerp(v.mesh.rotation.x,Math.atan2(p2.y-t.y,3)*(1),Math.min(1,dt*5));}
+    }
     /* sounds and horns */
     if(live){const d=Math.hypot(px-mp.x,pz-mp.z);
       if(d<(v.truck?9:7)&&!v.near){v.near=true;if(v.truck)sfxAt('truck-pass',.9,mp.x,mp.y+1.5,mp.z,1.2);else if(Math.abs(v.speed-P.v)>6)sfxAt('car-pass',.8,mp.x,mp.y+1,mp.z,.6);}

@@ -34,7 +34,7 @@ function riderHand(s){
 function makeCourierBike(opts){
   opts=opts||{};
   const L=(c,flat)=>new THREE.MeshLambertMaterial({color:c,flatShading:!!flat});
-  const body=L(BIKE_COL,true),black=L(0x1b1c22),grey=L(0x55596a),chrome=L(0x9aa0ad),tyre=L(0x121216),seatM=L(0x24252c,true),cream=L(0xf3e6c8),amber=new THREE.MeshBasicMaterial({color:0xffa630}),glove=L(0xb9854f,true),jacket=L(0x3a4a6a,true),mirFace=new THREE.MeshBasicMaterial({color:0x8fa3b8});
+  const body=L(opts.col||BIKE_COL,true),black=L(0x1b1c22),grey=L(0x55596a),chrome=L(0x9aa0ad),tyre=L(0x121216),seatM=L(0x24252c,true),cream=L(0xf3e6c8),amber=new THREE.MeshBasicMaterial({color:0xffa630}),glove=L(0xb9854f,true),jacket=L(0x3a4a6a,true),mirFace=new THREE.MeshBasicMaterial({color:0x8fa3b8});
   const g=new THREE.Group();
   const add=(par,geo,mat,x,y,z,rx,ry,rz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;par.add(m);return m;};
   /* a tube between two points */
@@ -90,7 +90,7 @@ function makeCourierBike(opts){
    add(box,new THREE.PlaneGeometry(.34,.17),dm,0,1.07,.912);}
   box.visible=false;
   /* side stand for the parked bike (it leans to the left) */
-  if(opts.stand)tube(g,V(-.12,.34,.08),V(-.3,.036,.14),.022,black);
+  const standMesh=opts.stand?tube(g,V(-.12,.34,.08),V(-.3,.036,.14),.022,black):null;
   /* the front end: steering head pivot, raked */
   const rake=new THREE.Group();rake.position.set(0,.98,-.5);rake.rotation.x=.38;g.add(rake);
   const steer=new THREE.Group();rake.add(steer);
@@ -130,7 +130,7 @@ function makeCourierBike(opts){
     add(dg,new THREE.BoxGeometry(.33,.18,.03),grey,0,0,-.017);
     add(dg,new THREE.PlaneGeometry(.3,.15),new THREE.MeshBasicMaterial({map:opts.dash}),0,0,.001);
   }
-  return{g,steer,front,rear,R,crate,yoke,box,labelC,labelT,cargo:null};
+  return{g,bodyMat:body,standMesh,steer,front,rear,R,crate,yoke,box,labelC,labelT,cargo:null};
 }
 
 /* the cargo label on the top box: a symbol for what's inside and its name */

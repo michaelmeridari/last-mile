@@ -15,7 +15,7 @@ let phoneOpen=false,started=false,paused=false,boardOpen=false,locked=false,drag
 /* testing cheat: F9 gives £1,000 */
 addEventListener('keydown',e=>{if(e.key==='F9'){e.preventDefault();P.cash+=1000;ledger('Cheat: test money',1000);toast('+£1,000 test money');}});
 addEventListener('keydown',e=>{
-  const k=e.key.toLowerCase();keys[k]=true;
+  if(e.target&&e.target.tagName==='INPUT'&&e.target.type==='text')return;const k=e.key.toLowerCase();keys[k]=true;
   if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();
   if(!started)return;
   if(boardOpen){if(/^[1-9]$/.test(k))menuPick(+k-1);if(k==='escape'||k==='e')closeBoard();return;}
@@ -26,7 +26,7 @@ addEventListener('keydown',e=>{
   if(k==='e'){if(!(P.foot&&!P.inside&&!nearLoc()&&talk()))interact();}
   if(k==='h'){W.horizon=!W.horizon;$('hz').textContent='Lean: '+(W.horizon?'locked':'on');toast(W.horizon?'Horizon locked':'Camera leans with the bike');}
   if(k==='c'){W.lookLock=!W.lookLock;toast(W.lookLock?'Free look locked':'Free look returns to centre');}
-  if(k==='k'){W.rainT=W.rainT>.3?0:1;W.wxTimer=240;toast(W.rainT?'Rain rolling in':'Rain clearing');}
+  if(k==='k'&&coopGuest())toast(coopGuest().name+' keeps the weather');else if(k==='k'){W.rainT=W.rainT>.3?0:1;W.wxTimer=240;toast(W.rainT?'Rain rolling in':'Rain clearing');}
   if(k==='n'){W.mute=!W.mute;}
   if(k==='r')recover();
   if(k==='q'){if(P.foot)radioHop();else{radio.dialOpen=!radio.dialOpen;radio.dirty=true;}}

@@ -101,7 +101,7 @@ function frame(now){
 
   const limNow=P.lastLim||30;
 
-  updateTraffic(dt,live);updatePeople(dt,live);
+  updateCoop(dt,live);updateTraffic(dt,live);updatePeople(dt,live);
   P.crashT-=dt;P.shake=Math.max(0,P.shake-dt*1.5);
 
   /* camera rig */
@@ -155,6 +155,8 @@ function frame(now){
     $('jobD').textContent=(rd/1000).toFixed(1)+' km · '+(j.left>=0?fmtTime(j.left):'LATE');
     $('jobD').style.color=j.left<0?'#ff6a6a':j.left<30?'#ffb347':'#fff';
     $('jobBar').style.width=clamp(100-rd/j.d*100,0,100)+'%';
+  } else if(COOP.ride){const r=COOP.ride,rd=routeDist(r.job.dest);$('jobT').textContent='WITH '+r.name.toUpperCase()+' · '+r.job.cargo.toUpperCase()+' TO '+r.job.dest.name.toUpperCase();
+    $('jobD').textContent=(rd/1000).toFixed(1)+' km · '+(r.job.left>=0?fmtTime(r.job.left):'LATE');$('jobD').style.color='#fff';$('jobBar').style.width=clamp(100-rd/Math.max(1,r.d)*100,0,100)+'%';
   } else {$('jobT').textContent='NO ACTIVE JOB';$('jobD').textContent='Ride to a depot';$('jobD').style.color='#fff';$('jobBar').style.width='0';}
   snekTick(Math.max(dt,.016)*(phoneOpen?1:0));
   phoneT-=Math.max(dt,.016);if(phoneOpen&&phApp!=='games'&&phoneT<=0){phoneT=.25;if(phApp==='gps')drawBigMap();else $('phC').innerHTML=phoneHTML(night);}
