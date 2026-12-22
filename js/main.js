@@ -136,7 +136,7 @@ function frame(now){
   const cw=camera.getWorldPosition(tmpV);
   sky.position.copy(cw);FX.time.value+=dt;
   hl.updateWorldMatrix(true,false);hlT.updateWorldMatrix(true,false);hl.getWorldPosition(FX.hlP.value);hlT.getWorldPosition(FX.hlD.value).sub(FX.hlP.value).normalize();FX.hlI.value=lamp?(.12+night*1.5)*(W.light===1?1.25:1):0;
-  updateGrass(cw.x,cw.z,started?5:60);cullRoads(cw.x,cw.z);poolTime(night);
+  updateGrass(cw.x,cw.z,started?5:60);cullRoads(cw.x,cw.z);nvBores(cw.x,cw.z);poolTime(night);
   updateTerrain(cw.x,cw.z,started?7:400);seaMesh.position.set(cw.x,0,cw.z);
 
   updateTrafficAudio(camera);updateAmbience(dt,live);

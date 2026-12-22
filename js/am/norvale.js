@@ -7,7 +7,6 @@
    norvaleRoads() called by net.js once Aldmoor's own roads have their heights */
 const NVD=MAPDATA.norvale;
 const LANDS={aldmoor:{name:'Aldmoor',x0:WB.x0,x1:WB.x1,z0:NV_Z,z1:WB.z1},norvale:{name:'Norvale',x0:NVD.bounds[0]*KM,x1:NVD.bounds[2]*KM,z0:-NVD.bounds[3]*KM,z1:NV_Z}};
-const inNorvale=(x,z)=>z<NV_Z;
 /* ---- valleys ---- */
 const nvUp=(a,b)=>(b[2]-a[2])/(Math.hypot(b[0]-a[0],b[1]-a[1])*KM)>.12?0:1;
 const NVV=[];for(const v of NVD.valleys)for(let i=1;i<v.length;i++){const a=v[i-1],b=v[i],ax=a[0]*KM,az=-a[1]*KM,dx=b[0]*KM-ax,dz=-b[1]*KM-az,l2=dx*dx+dz*dz;NVV.push({ax,az,dx,dz,l2,h0:a[2],dh:b[2]-a[2],w0:a[3],dw:b[3]-a[3],L:Math.sqrt(l2),st:Math.abs(b[2]-a[2])/Math.sqrt(l2),
@@ -35,7 +34,9 @@ const NVR=NVD.ridges.map(g=>({a:WP(g.line[0]),b:WP(g.line[1]),h:g.h,w:g.w}));
 function nvAlp(x,z){
   let V=1e9,e=0,st=0,T=-1e9;
   for(let i=0;i<NVV.length;i++){const s=NVV[i];const T0=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2,t=T0<0?0:T0>1?1:T0;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,fl=s.h0+t*s.dh,D2=ex*ex+ez*ez;if(fl>=V&&D2>9e6)continue;
-    const w=s.w0+t*s.dw,c=T0<0?s.c0:T0>1?s.c1:1;let d=Math.sqrt(D2)-w;if(c<1){const al=(T0<0?-T0:T0-1)*s.L,la=Math.sqrt(Math.max(0,D2-al*al));d=Math.hypot(Math.max(0,al-c*w),Math.max(0,la-w));}const T1=fl+120+.55*clamp(d,0,340)-.7*Math.max(0,d-560);if(T1>T)T=T1;const h=d<=0?fl:fl+(d<260?.0015*d*d:.78*(d-130));if(h<V){V=h;e=d;st=s.st;}}
+    const w=s.w0+t*s.dw,c=T0<0?s.c0:T0>1?s.c1:1;let d=Math.sqrt(D2)-w;if(c<1){const al=(T0<0?-T0:T0-1)*s.L,la=Math.sqrt(Math.max(0,D2-al*al));d=Math.hypot(Math.max(0,al-c*w),Math.max(0,la-w));}const T1=fl+120+.55*clamp(d,0,340)-.7*Math.max(0,d-560);if(T1>T)T=T1;let h=d<=0?fl:fl+(d<260?.0015*d*d:.78*(d-130));
+    if(d>60&&fl+(h-fl)*.68<V){d*=1+.2*smooth(60,300,d)*gnoise(x/760+i*3.7,z/760-i*1.9);h=fl+(d<260?.0015*d*d:.78*(d-130));}   /* no two sides of a valley alike */
+    if(h<V){V=h;e=d;st=s.st;}}
   NVI.e=e;NVI.st=st;
   const a=smooth(0,460,e);
   let h=V+(fbm(x/260+3,z/260,2)-.37)*11;
@@ -60,11 +61,15 @@ function nvCut(a,b,half,tun){const s={ax:a.x,az:a.z,ay:a.y,dx:b.x-a.x,dz:b.z-a.z
 /* the ground is held between a bank falling away and a cutting rising from every road near by. m: how far out from the edge it's
    kept down under the road: 2 m to stand on, more for the ground mesh, whose big triangles would otherwise come up through it */
 const NV_UP=1.25,NV_DN=1.05;
-function nvHeld(x,z,h,m){const l=NVG.get(nvKey(Math.floor(x/NVC),Math.floor(z/NVC)));if(!l)return h;let hi=1e9,lo=-1e9,cap=1e9,near=1e9;
+const nvSnowy=y=>smooth(100,240,y);
+function nvHeld(x,z,h,m){const l=NVG.get(nvKey(Math.floor(x/NVC),Math.floor(z/NVC)));if(!l)return h;let hi=1e9,lo=-1e9,cap=1e9,near=1e9,ny=0,nb=0;
   for(let i=0;i<l.length;i++){const s=l[i];let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,d2=ex*ex+ez*ez,R=s.half+58;if(d2>R*R)continue;const e=Math.sqrt(d2)-s.half,y=s.ay+t*s.dy-.24;
     if(s.tun){if(e<3)lo=Math.max(lo,y+8.6);continue;}
-    if(e<near)near=e;const u=y+NV_UP*Math.max(0,e-m);if(u<hi)hi=u;const b=y-NV_DN*Math.max(0,e-1.6);if(b>lo&&e<50)lo=b;if(e<m&&y<cap)cap=y;}
-  h=Math.min(Math.max(lo,Math.min(h,hi)),cap);if(m>5&&near<m+7)h-=2.4*smooth(m+7,m-3,near);return h;}
+    if(e<near){near=e;ny=y;nb=s.half;}const u=y+NV_UP*Math.max(0,e-m);if(u<hi)hi=u;const b=y-NV_DN*Math.max(0,e-1.6);if(b>lo&&e<50)lo=b;if(e<m&&y<cap)cap=y;}
+  h=Math.min(Math.max(lo,Math.min(h,hi)),cap);if(m>5&&near<m+7)h-=2.4*smooth(m+7,m-3,near);
+  /* beside the road, the snow the plough has pushed up */
+  else if(m<5&&near<3)h=lerp(ny+.2+.5*nvSnowy(ny)*smooth(.7,1.35,near)*smooth(2.9,1.8,near),h,smooth(2,3,near));
+  return h;}
 let _nvp=[],_nvpn=-1;
 function nvGround(x,z,m){
   let h=nvRaw(x,z);const ice=NVI.ice;if(roadFlatten===null)return h;
@@ -120,7 +125,7 @@ function norvaleRoads(){
       if(b-a>=5&&!r.pts.slice(a,b+1).some(p=>p.hp))for(let k=a;k<=b;k++)r.pts[k].br=true;i=b+1;}}
   for(const r of NVROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];if(a.br&&b.br)continue;nvCut(a,b,r.half,r.tunnel);}
   for(const r of NVROADS)if(r.tunnel)for(const e of[0,1]){const p=r.pts[e?r.n-1:0],s=e?-1:1;PORTALS.push({x:p.x,z:p.z,y:p.y,tx:p.tx*s,tz:p.tz*s,hw:r.half+1.6,hh:6.6,road:r});}
-  railBed();
+  railBed();nvFar();
 }
 /* ---- the railway's bed: {pts:[{x,y,z,s,tx,tz,tun}], len, half, tunnels:[[s0,s1]]}. No track is laid here ---- */
 const RAIL={pts:[],len:0,half:4.5,tunnels:[],bb:null};
@@ -138,3 +143,11 @@ function railDist(x,z){const b=RAIL.bb;if(!b||x<b[0]||x>b[1]||z<b[2]||z>b[3])ret
 function railAt(s){let i=clamp(Math.floor(s/RAIL.len*(RAIL.pts.length-1)),0,RAIL.pts.length-2);const a=RAIL.pts[i],b=RAIL.pts[i+1],t=clamp((s-a.s)/(b.s-a.s),0,1);return{x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),z:lerp(a.z,b.z,t),tx:lerp(a.tx,b.tx,t),tz:lerp(a.tz,b.tz,t),tun:a.tun&&b.tun};}
 /* clear of the piste, the lift and the railway by m metres? */
 function nvClear(x,z,m){if(railDist(x,z)<RAIL.half+m)return false;if(!SKI)return true;const s=skiAt(x,z);if(s&&s.d<SKI.half+m)return false;const[a,b]=SKI.lift;return segDist(x,z,a,b).d>7+m;}
+
+/* ---- the mountains beyond the streamed tiles, on one finer sheet than Aldmoor's ---- */
+function nvFar(){const S=110,x0=WB.x0-3300,z1=NV_Z+S,nx=Math.ceil((WB.x1-WB.x0+6600)/S)+1,nz=Math.ceil((NV_Z-WB.z0+3300+S)/S)+1,N=nx*nz,pos=new Float32Array(N*3),col=new Float32Array(N*3).fill(.7),aF=new Float32Array(N),nor=new Float32Array(N*3),H=new Float32Array(N),idx=new Uint32Array((nx-1)*(nz-1)*6);let q=0;
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*S,z=z1-j*S,k=j*nx+i;H[k]=z>=NV_Z?rawH(x,z)-4:nvRaw(x,z);pos[k*3]=x;pos[k*3+2]=z;if(z<NV_Z&&x>12000)aF[k]=-1-nvTree(x,z,H[k],.5);else aF[k]=-1;}
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i,a=H[j*nx+Math.max(0,i-1)],b=H[j*nx+Math.min(nx-1,i+1)],c=H[Math.max(0,j-1)*nx+i],d=H[Math.min(nz-1,j+1)*nx+i];const X=a-b,Y=2*S,Z=d-c,l=Math.hypot(X,Y,Z);nor[k*3]=X/l;nor[k*3+1]=Y/l;nor[k*3+2]=Z/l;
+    pos[k*3+1]=H[k]+(aF[k]<-1.45?7:0)-2.5;if(i&&j){idx[q++]=k-nx-1;idx[q++]=k-nx;idx[q++]=k-1;idx[q++]=k-nx;idx[q++]=k;idx[q++]=k-1;}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));g.setIndex(new THREE.BufferAttribute(idx,1));
+  const m=new THREE.Mesh(g,farMat);m.frustumCulled=false;m.matrixAutoUpdate=false;scene.add(m);}

@@ -108,7 +108,7 @@ function groundH(x,z){
 }
 /* the height a ground tile gets at a corner: coarser tiles are held down further out from every road, so that
    their bigger triangles don't cover it either */
-function tileH(x,z,res){if(NVON&&z<NV_Z)return nvGround(x,z,Math.min(49,res*1.4));const h=groundH(x,z);if(res<=12.5||!roadFlatten)return h;const f=roadFlatten(x,z,Math.min(49,res*1.4));return f&&!f.tunnel?Math.min(h,f.cap):h;}
+function tileH(x,z,res){if(NVON&&z<NV_Z)return nvGround(x,z,Math.min(49,res*1.4));const h=NVON&&z<-14800&&x>21900&&x<22400?nvHeld(x,z,groundH(x,z),Math.min(49,res*1.4)):groundH(x,z);if(res<=12.5||!roadFlatten)return h;const f=roadFlatten(x,z,Math.min(49,res*1.4));return f&&!f.tunnel?Math.min(h,f.cap):h;}
 /* the water surface at a spot, whatever kind it is: river, tarn or sea (null on dry land) */
 function waterAt(x,z){const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+5)return rv.r.lev[rv.i];for(const l of TER.lakes)if(inPoly(x,z,l.P))return l.lev??null;return seaSD(x,z)>0?0:null;}
 function waterLevelAt(x,z){const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+4)return rv.r.lev[rv.i];return null;}
@@ -132,6 +132,7 @@ const cropAt=(x,z)=>{const c=fieldCell(x,z);return CROPS.find(k=>c.kind<k[0])||C
 /* how much a spot is farmland (1) rather than moor, wood, beach or town (0) */
 let pastureAt=null;            /* homes.js: a farm's paddocks are down to grass, whatever the patchwork says: {x,z,r} */
 function fieldW(x,z,h){
+  if(NVON&&z<NV_Z)return 0;
   if(pastureAt&&Math.hypot(x-pastureAt.x,z-pastureAt.z)<pastureAt.r)return 0;
   if(h<3)return 0;let w=smooth(3,6,h);if(TRK){const d=Math.hypot(x-TRK.x,z-TRK.z);if(d<270)w*=smooth(TRK.R,265,d);}
   for(const m of TER.moor)w*=1-smooth(-40,60,polySD(x,z,m.P));
@@ -143,6 +144,7 @@ function fieldW(x,z,h){
 /* ---- ground colours by height and slope ---- */
 const groundCol=new THREE.Color(),_c1=new THREE.Color();
 function colourAt(x,z,h,slope){
+  if(NVON&&z<NV_Z)return groundCol.setRGB(.7,.74,.8);           /* the shader paints Norvale */
   groundCol.setRGB(.285,.36,.175);                                     /* meadow */
   const n=vnoise(x/90,z/90);groundCol.offsetHSL(0,0,(n-.5)*.05);
   for(const m of TER.moor){const w=smooth(-60,120,polySD(x,z,m.P));if(w>0){
@@ -159,13 +161,37 @@ function colourAt(x,z,h,slope){
 
 /* ---------- streaming tiles ---------- */
 const TILE=500;
+/* Norvale's ground, painted by height and slope: grass and patchy snow low down, white above about 250 m, bare rock on the
+   steep faces. t: how wooded it is, 0 to 1. far: how much of a wood to paint in, where the trees themselves aren't drawn */
+const ALPINE=`uniform float uClipN;uniform vec4 uClipA[2],uClipB[2];varying vec3 vNW;
+vec3 alpine(vec2 w,float y,vec3 N,float t,float far,float px){
+  float a1=vn(w*.0093),a2=vn(w*.047+3.),a3=vn(w*.27+7.),a4=vn(w*1.9)*smoothstep(1.2,.3,px)+.5*smoothstep(.3,1.2,px),a5=vn(w*7.3)*smoothstep(.3,.06,px)+.5*smoothstep(.06,.3,px);
+  float st=1.-N.y,sn=smoothstep(70.,235.,y+(a1-.5)*120.+(a2-.5)*70.+(a3-.5)*34.-st*190.+uRain*45.);
+  float rk=smoothstep(.215,.31,st+(a2-.5)*.13+(a3-.5)*.10+(a4-.5)*.05);
+  vec3 grass=mix(vec3(.27,.31,.16),vec3(.40,.37,.23),a2*.6+a3*.4)*(.78+.3*a4+.2*a5);
+  vec3 snow=mix(vec3(.70,.755,.86),vec3(.80,.825,.865),smoothstep(.25,.75,a2*.55+a3*.45))*(.965+.05*a4+.03*a5);
+  float band=vn(vec2(y*.085+a1*5.+(w.x+w.y)*.004,a2*2.)),crack=vn(vec2((w.x-w.y)*.11,y*.035+a3));
+  vec3 rock=mix(vec3(.27,.265,.275),vec3(.42,.405,.39),band*.7+a4*.3)*(.62+.55*crack)*(.86+.24*a5);
+  vec3 c=mix(grass,snow,sn);
+  float ledge=smoothstep(.56,.70,a3*.55+band*.45)*smoothstep(90.,260.,y)*smoothstep(.60,.40,st);
+  c=mix(c,mix(rock,snow*.94,ledge),rk);
+  /* under the trees: needles and shade; from far off, the trees */
+  c=mix(c,vec3(.20,.19,.15),t*(1.-far)*.30*(1.-rk)*smoothstep(.35,.7,a3*.5+a4*.5));
+  float tr=vn(w*.13)*.55+vn(w*.29+5.)*.45;vec3 wood=mix(vec3(.060,.095,.080),vec3(.15,.20,.175),tr);wood=mix(wood,vec3(.50,.55,.60),smoothstep(.52,.80,tr)*smoothstep(110.,420.,y)*.75);
+  c=mix(c,wood,far*smoothstep(.16,.42,t+(a2-.5)*.25+(a3-.5)*.3)*.94);
+  return c;}
+/* the mouths of the nearest tunnels, so no ground comes through into them. A: middle of the box, half its length. B: direction, half width, height */
+bool inBore(vec3 p){for(int i=0;i<2;i++){vec3 d=p-uClipA[i].xyz;float f=dot(d.xz,uClipB[i].xy),l=abs(dot(d.xz,vec2(-uClipB[i].y,uClipB[i].x)));if(abs(f)<uClipA[i].w&&l<uClipB[i].z&&d.y>-.6&&d.y<uClipB[i].w)return true;}return false;}
+`;
+const BORE={uClipN:{value:0},uClipA:{value:[new THREE.Vector4(0,-9e3,0,0),new THREE.Vector4(0,-9e3,0,0)]},uClipB:{value:[new THREE.Vector4(0,1,0,0),new THREE.Vector4(0,1,0,0)]}};
 const GROUND_FRAG=`uniform sampler2D uF;varying float vFw;
 vec4 ft(float i,float j){return texture2D(uF,(vec2(i,j)+.5)/64.);}
 vec3 crop(float k,out float rw){rw=0.;
   ${CROPS.map((c,i)=>`${i?'else ':''}if(k<${c[0].toFixed(3)}){rw=${c[4].toFixed(2)};return vec3(${c[1].toFixed(3)},${c[2].toFixed(3)},${c[3].toFixed(3)});}`).join('\n  ')}
   return vec3(.3,.4,.2);}
 `;
-const GROUND_COLOR=`{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));
+const GROUND_COLOR=`if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));diffuseColor.rgb=alpine(w,vWP.y,normalize(vNW),clamp(-vFw-1.,0.,1.),smoothstep(1500.,2100.,distance(w,cameraPosition.xz)),px);}
+ else{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));
   float n1=vn(w*.021),n2=vn(w*.13+4.),n3=vn(w*.9),n4=vn(w*4.3);
   vec3 c=diffuseColor.rgb;
   if(vFw>.01){float u=w.x+60.*sin(w.y/430.)+22.*sin(w.x/190.+1.),v=w.y+70.*sin(w.x/510.+1.3)+20.*sin(w.y/170.);
@@ -181,25 +207,26 @@ const GROUND_COLOR=`{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)))
   c*=1.+((n3-.5)*.20*smoothstep(1.4,.3,px)+(n4-.5)*.26*smoothstep(.3,.05,px));
   c=mix(c,c*vec3(1.09,1.02,.82),smoothstep(.5,.8,vn(w*.006+20.))*.6);
   diffuseColor.rgb=c*(1.-uRain*.22);}`;
-const terrainMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'ground',uniforms:{uF:{value:fieldTex}},vert:'attribute float aF;varying float vFw;',vertMain:'vFw=aF;',frag:GROUND_FRAG,color:GROUND_COLOR});
+const terrainMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'ground',uniforms:{uF:{value:fieldTex},...BORE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG,color:'if(vFw<-.5&&inBore(vWP))discard;\n'+GROUND_COLOR});
 const TILES=new Map();
 function buildTile(ti,tj,res){
-  const n=Math.round(TILE/res)+1,x0=ti*TILE,z0=tj*TILE;
+  const n=Math.round(TILE/res)+1,x0=ti*TILE,z0=tj*TILE,nv=NVON&&(tj+1)*TILE<=NV_Z;
   /* (n+2)^2 grid with a skirt ring round the edge to hide seams between detail levels */
   const N2=n+2,pos=new Float32Array(N2*N2*3),col=new Float32Array(N2*N2*3),aF=new Float32Array(N2*N2);const H=new Float32Array(n*n);
   for(let j=0;j<n;j++)for(let i=0;i<n;i++)H[j*n+i]=tileH(x0+i*res,z0+j*res,res);
   for(let j=0;j<N2;j++)for(let i=0;i<N2;i++){
     const ii=clamp(i-1,0,n-1),jj=clamp(j-1,0,n-1),edge=i===0||j===0||i===N2-1||j===N2-1;
-    const x=x0+ii*res,z=z0+jj*res,h=H[jj*n+ii]-(edge?6:0),k=(j*N2+i)*3;
+    const x=x0+ii*res,z=z0+jj*res,h=H[jj*n+ii]-(edge?nv?res*1.1:6:0),k=(j*N2+i)*3;
     pos[k]=x;pos[k+1]=h;pos[k+2]=z;
     const hx=H[jj*n+Math.min(n-1,ii+1)]-H[jj*n+Math.max(0,ii-1)],hz=H[Math.min(n-1,jj+1)*n+ii]-H[Math.max(0,jj-1)*n+ii];
+    if(nv){if(!edge){nvRaw(x,z);aF[j*N2+i]=-1-nvTree(x,z,h,Math.hypot(hx,hz)/(2*res));}else aF[j*N2+i]=-1.3;continue;}
     const c=colourAt(x,z,H[jj*n+ii],Math.hypot(hx,hz)/(2*res));col[k]=c.r;col[k+1]=c.g;col[k+2]=c.b;{let w=fieldW(x,z,H[jj*n+ii]);if(w>0){const r=roadAt(x,z);if(r)w*=smooth(r.r.half+2,r.r.half+11,r.d);}aF[j*N2+i]=w;}}
   const idx=[];for(let j=0;j<N2-1;j++)for(let i=0;i<N2-1;i++){const a=j*N2+i,b=a+1,c=a+N2,d=c+1;idx.push(a,c,b,b,c,d);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));
   g.setIndex(idx);
   const nor=new Float32Array(N2*N2*3);
   for(let j=0;j<N2;j++)for(let i=0;i<N2;i++){const ii=clamp(i-1,0,n-1),jj=clamp(j-1,0,n-1),x=x0+ii*res,z=z0+jj*res;
-    const hl=ii>0?H[jj*n+ii-1]:groundH(x-res,z),hr=ii<n-1?H[jj*n+ii+1]:groundH(x+res,z),hd=jj>0?H[(jj-1)*n+ii]:groundH(x,z-res),hu=jj<n-1?H[(jj+1)*n+ii]:groundH(x,z+res);
+    const G=nv?nvRaw:groundH,hl=ii>0?H[jj*n+ii-1]:G(x-res,z),hr=ii<n-1?H[jj*n+ii+1]:G(x+res,z),hd=jj>0?H[(jj-1)*n+ii]:G(x,z-res),hu=jj<n-1?H[(jj+1)*n+ii]:G(x,z+res);
     let nx=hl-hr,ny=2*res,nz=hd-hu;const l=Math.hypot(nx,ny,nz);const k=(j*N2+i)*3;nor[k]=nx/l;nor[k+1]=ny/l;nor[k+2]=nz/l;}
   g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.computeBoundingSphere();
   const m=new THREE.Mesh(g,terrainMat);m.receiveShadow=true;m.matrixAutoUpdate=false;m.userData={H,n,res,x0,z0};return m;
@@ -209,14 +236,14 @@ function meshH(x,z){const t=TILES.get(Math.floor(x/TILE)+','+Math.floor(z/TILE))
   const fx=(x-x0)/res,fz=(z-z0)/res,i=Math.min(n-2,Math.floor(fx)),j=Math.min(n-2,Math.floor(fz)),a=fx-i,b=fz-j,h00=H[j*n+i],h10=H[j*n+i+1],h01=H[(j+1)*n+i],h11=H[(j+1)*n+i+1];
   return a+b<1?h00+(h10-h00)*a+(h01-h00)*b:h11+(h01-h11)*(1-a)+(h10-h11)*(1-b);}
 /* ---- the rest of the kingdom: one coarse sheet for the whole map, seen beyond the streamed tiles ---- */
-const farMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'far',uniforms:{uF:{value:fieldTex}},vert:'attribute float aF;varying float vFw;',vertMain:'vFw=aF;',frag:GROUND_FRAG,
+const farMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'far',uniforms:{uF:{value:fieldTex},...BORE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG,
   color:'if(distance(vWP.xz,cameraPosition.xz)<2050.)discard;\n'+GROUND_COLOR,beam:false});
-{const S=160,x0=WB.x0-3200,z0=WB.z0-3200,nx=Math.ceil((WB.x1-WB.x0+6400)/S)+1,nz=Math.ceil((WB.z1-WB.z0+6400)/S)+1;
+{const S=160,x0=WB.x0-3200,z0=NV_Z,nx=Math.ceil((WB.x1-WB.x0+6400)/S)+1,nz=Math.ceil((WB.z1-NV_Z+3200)/S)+1;       /* Norvale has a sheet of its own (norvale.js) */
  const pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),aF=new Float32Array(nx*nz),idx=[];
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*S,z=z0+j*S,k=j*nx+i;let h=rawH(x,z);
    const c=colourAt(x,z,h,0);aF[k]=fieldW(x,z,h);
    for(const f of TER.forest)if(inPoly(x,z,f.P)){h+=9;c.setRGB(.13,.20,.10);break;}            /* tree tops */
-   if(x<WB.x0-1500||x>WB.x1+1500||z<WB.z0-1500||z>WB.z1+1500)h=Math.min(h,natH(x,z));
+   if(x<WB.x0-1500||x>WB.x1+1500||z>WB.z1+1500)h=Math.min(h,natH(x,z));
    pos.set([x,h-2.5,z],k*3);col.set([c.r,c.g,c.b],k*3);
    if(i&&j)idx.push(k-nx-1,k-1,k-nx,k-nx,k-1,k);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
@@ -231,7 +258,7 @@ function updateTerrain(cx,cz,ms){
   for(let tj=tj0;tj<=tj1;tj++)for(let ti=ti0;ti<=ti1;ti++){
     const mx=(ti+.5)*TILE,mz=(tj+.5)*TILE,d=Math.hypot(mx-cx,mz-cz);if(d>R)continue;
     if(mx<WB.x0-1500||mx>WB.x1+1500||mz<WB.z0-1500||mz>WB.z1+1500)continue;
-    const res=d<900?12.5:d<1700?25:50;want.push([d,ti,tj,res]);}
+    const res=d<900?12.5:d<1700||mz<NV_Z?25:50;want.push([d,ti,tj,res]);}
   want.sort((a,b)=>a[0]-b[0]);const keep=new Set();
   let did=0;const over=()=>did>0&&performance.now()-t0>ms;
   for(const[d,ti,tj,res]of want){const k=ti+','+tj;keep.add(k);if(over())continue;let t=TILES.get(k);
