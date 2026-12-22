@@ -8,7 +8,7 @@
    Nothing here is trusted: every number is checked and every name is only ever shown as text. */
 const COOP={me:{},peers:new Map(),mates:new Map(),t0:Date.now(),link:null,status:'Riding solo',name:'',col:0,sent:0,key:'',ride:null,done:null,horn:0,wave:0,follow:null,lastList:0,far:new Map()};
 const BIKECOLS=[['Orange',0xe8812a],['Teal',0x1f8f8a],['Red',0xc4322c],['Blue',0x2f66b8],['Green',0x4a8a3c],['Purple',0x7a4aa8],['Cream',0xe6dcc0],['Black',0x2b2d33]];
-try{COOP.name=localStorage.getItem('lm-name')||'';COOP.col=clamp(+localStorage.getItem('lm-col')||0,0,BIKECOLS.length-1);}catch(_){}
+try{COOP.name=localStorage.getItem('lm-name')||'';COOP.hair=clamp(+localStorage.getItem('lm-hair')||0,0,HAIRDOS.length-1);COOP.col=clamp(+localStorage.getItem('lm-col')||0,0,BIKECOLS.length-1);}catch(_){}
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
 const cleanName=s=>String(s||'').replace(/[^\p{L}\p{N} '._-]/gu,'').trim().slice(0,14);
 
@@ -39,7 +39,7 @@ async function wsConnect(){
   open();
 }
 function setStatus(s){COOP.status=s;const e=$('coopSt');if(e)e.textContent=s;}
-function gone(id){const m=COOP.mates.get(id);COOP.peers.delete(id);if(m){scene.remove(m.g,m.walk);if(m.eng)try{m.eng.src.stop();}catch(_){}COOP.mates.delete(id);if(started)toast(m.name+' has gone','Riding solo again');}
+function gone(id){const m=COOP.mates.get(id);COOP.peers.delete(id);if(m){scene.remove(m.g,m.walk.g);if(m.eng)try{m.eng.src.stop();}catch(_){}COOP.mates.delete(id);if(started)toast(m.name+' has gone','Riding solo again');}
   if(!COOP.peers.size&&COOP.link)setStatus('Waiting for a riding mate');}
 function heard(id,s){
   if(!s||typeof s!=='object'||!Array.isArray(s.p))return;
@@ -48,12 +48,14 @@ function heard(id,s){
   const b=s.p,x=num(b[0],WB.x0-900,WB.x1+900,0),y=num(b[1],-50,600,0),z=num(b[2],WB.z0-900,WB.z1+900,0);
   const j=Array.isArray(s.j)&&TIERS[s.j[1]]&&TIERS[s.j[1]].cargo[s.j[2]]&&towns[s.j[3]]?{key:String(s.j[0]).slice(0,24),tier:TIERS[s.j[1]],cargo:TIERS[s.j[1]].cargo[s.j[2]],dest:towns[s.j[3]],left:num(s.j[4],-9999,99999,0),cond:num(s.j[5],0,100,100),pay:num(s.j[6],0,2000,0)}:null;
   const live=num(s.t,0,1e15,0);
-  const st={raw:s,at:P0.t===live&&P0.at?P0.at:now,t:live,name:cleanName(s.n)||'Rider',col:Math.round(num(s.c,0,BIKECOLS.length-1,0)),t0:num(s.t0,0,1e15,9e15),x,y,z,yaw:num(b[3],-1e4,1e4,0),lean:num(b[4],-1,1,0),pitch:num(b[5],-1,1,0),steer:num(b[6],-1,1,0),v:num(b[7],-3,80,0),
+  const st={raw:s,at:P0.t===live&&P0.at?P0.at:now,t:live,name:cleanName(s.n)||'Rider',col:Math.round(num(s.c,0,BIKECOLS.length-1,0)),hair:Math.round(num(s.o,0,HAIRDOS.length-1,0)),t0:num(s.t0,0,1e15,9e15),x,y,z,yaw:num(b[3],-1e4,1e4,0),lean:num(b[4],-1,1,0),pitch:num(b[5],-1,1,0),steer:num(b[6],-1,1,0),v:num(b[7],-3,80,0),
     foot:!!b[8],fx:num(b[9],WB.x0-900,WB.x1+900,x),fy:num(b[10],-50,600,y),fz:num(b[11],WB.z0-900,WB.z1+900,z),fyaw:num(b[12],-1e4,1e4,0),walk:num(b[13],0,1.5,0),inside:!!b[14],
     pz:!!s.z,w:Array.isArray(s.w)?[num(s.w[0],0,24,12),num(s.w[1],0,1,0),num(s.w[2],0,1,0)]:null,job:j,ride:typeof s.r==='string'?s.r.slice(0,24):'',done:Array.isArray(s.d)?{key:String(s.d[0]).slice(0,24),pay:num(s.d[1],0,3000,0),ok:!!s.d[2]}:null,
     horn:num(s.h,0,1e9,0),wave:num(s.g,0,1e9,0),cars:Array.isArray(s.k)&&s.k.length<=2+45*6?s.k:null,gig:P0.gig,hornSeen:P0.hornSeen,waveSeen:P0.waveSeen};
-  COOP.peers.set(id,st);
+  st.fer=s.f===0||s.f===1?s.f:-1;st.ffer=s.ff===0||s.ff===1?s.ff:-1;if(st.fer>=0){st.lx=clamp(st.x,-12,12);st.lz=clamp(st.z,-45,45);}if(st.ffer>=0){st.lfx=clamp(st.fx,-12,12);st.lfz=clamp(st.fz,-45,45);}
+  onDeck(st);COOP.peers.set(id,st);
 }
+function onDeck(s){if(s.fer>=0){const b=BOATS[s.fer];s.x=b.x+s.lx;s.z=b.z+s.lz;}if(s.ffer>=0){const b=BOATS[s.ffer];s.fx=b.x+s.lfx;s.fz=b.z+s.lfz;}}
 const awake=s=>performance.now()/1000-s.at<4&&!s.pz;
 /* who keeps the clock: the earliest arrival who is awake (ties go by id-free arrival time, then name) */
 function clockKeeper(){let b=null;for(const s of COOP.peers.values())if(awake(s)&&s.w&&(s.t0<COOP.t0||s.t0===COOP.t0&&s.name<COOP.name)&&(!b||s.t0<b.t0))b=s;return b;}
@@ -62,9 +64,11 @@ const coopGuest=()=>clockKeeper();
 /* ---- what you look like to the others ---- */
 function paintOwnBike(){const c=BIKECOLS[COOP.col][1];if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp])b.bodyMat.color.set(c);}
 function myState(){
-  const r1=(v,k)=>Math.round(v*k)/k,s={n:COOP.name||'Rider',c:COOP.col,t0:COOP.t0,t:Math.round(performance.now()),
+  const r1=(v,k)=>Math.round(v*k)/k,s={n:COOP.name||'Rider',c:COOP.col,o:COOP.hair,t0:COOP.t0,t:Math.round(performance.now()),
     p:[r1(P.pos.x,100),r1(P.pos.y,100),r1(P.pos.z,100),r1(P.yaw%6.28319,1000),r1(P.lean,100),r1(P.pitch||0,100),r1(P.steer,100),r1(P.v-(P.rev||0),10),P.foot?1:0,r1(FT.x,100),r1(FT.y||0,100),r1(FT.z,100),r1(FT.yaw%6.28319,100),r1(COOP.walk||0,100),P.inside?1:0],
-    z:paused||!started?1:null,w:[r1(W.hour,1000),r1(W.rain,1000),r1(W.rainT,100)],r:COOP.ride?COOP.ride.key:null,d:COOP.done,h:COOP.horn,g:COOP.wave,j:null};
+    f:AB.bike>=0?AB.bike:null,ff:P.foot&&AB.foot>=0?AB.foot:null,z:paused||!started?1:null,w:[r1(W.hour,1000),r1(W.rain,1000),r1(W.rainT,100)],r:COOP.ride?COOP.ride.key:null,d:COOP.done,h:COOP.horn,g:COOP.wave,j:null};
+  /* aboard a ferry: positions are given relative to the boat, so nobody slides about on deck */
+  if(AB.bike>=0){const b=BOATS[AB.bike];s.p[0]=r1(P.pos.x-b.x,100);s.p[2]=r1(P.pos.z-b.z,100);}if(P.foot&&AB.foot>=0){const b=BOATS[AB.foot];s.p[9]=r1(FT.x-b.x,100);s.p[11]=r1(FT.z-b.z,100);}
   if(P.job){const t=TIERS.indexOf(P.job.tier);if(!P.job.key)P.job.key=Math.random().toString(36).slice(2,10);s.j=[P.job.key,t,TIERS[t].cargo.indexOf(P.job.cargo),towns.indexOf(P.job.dest),Math.round(P.job.left),Math.round(P.job.cond),P.job.pay];}
   s.k=trafficList();return s;
 }
@@ -98,22 +102,22 @@ function roadUsers(){const a=[{x:bodyX(),z:bodyZ(),y:P.foot?(FT.y??P.pos.y):P.po
 
 /* ---- your mates in the world ---- */
 function makeMate(s){
-  const g=new THREE.Group(),tilt=new THREE.Group();g.add(tilt);const col=BIKECOLS[s.col][1],bk=makeCourierBike({head:headM,tail:tailM,stand:true,col});tilt.add(bk.g);
+  const g=new THREE.Group(),tilt=new THREE.Group();g.add(tilt);const col=BIKECOLS[s.col][1],bk=makeCourierBike({head:headM,tail:tailM,stand:true,gloves:true,col});tilt.add(bk.g);
   /* their name is on the number plate */
   const t=canTex(256,170,(c,w,h)=>{c.fillStyle='#f2c230';c.fillRect(0,0,w,h);c.fillStyle='#111';c.textAlign='center';c.textBaseline='middle';let q=92;const n=s.name.toUpperCase();c.font='900 '+q+'px Rubik, sans-serif';while(c.measureText(n).width>232)c.font='900 '+(--q)+'px Rubik, sans-serif';c.fillText(n,w/2,h/2+4);});
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(.18,.12),new THREE.MeshBasicMaterial({map:t}));pl.position.set(0,.571,1.021);pl.rotation.x=-.2;tilt.add(pl);
   const hp=new THREE.Mesh(hpG,hpMat);hp.position.z=-.8;hp.renderOrder=2;g.add(hp);
-  const lk={kind:'rider',top:0x25324a,leg:0x23262d,hair:col,skin:.2,size:1,phase:0},seat=crowd(BODY.rider,pplMat,1),walk=crowd(BODY.rider,pplMat,1);seat.count=walk.count=1;tilt.add(seat);scene.add(g,walk);
-  return{g,tilt,bk,hp,seat,walk,lk,s,name:s.name,col:s.col,x:s.x,y:s.y,z:s.z,yaw:s.yaw,fx:s.fx,fy:s.fy,fz:s.fz,fyaw:s.fyaw,lean:0,wv:0,eng:null};
+  const seat=makeCourier({col,hair:s.hair}),walk=makeCourier({col,hair:s.hair});tilt.add(seat.g);scene.add(g,walk.g);for(const q of[g,walk.g])q.traverse(o=>{if(o.isMesh&&o!==hp)o.castShadow=GFX.q>=2;});
+  return{g,tilt,bk,hp,seat,walk,ph:0,amp:0,s,name:s.name,hair:s.hair,col:s.col,x:s.x,y:s.y,z:s.z,yaw:s.yaw,fx:s.fx,fy:s.fy,fz:s.fz,fyaw:s.fyaw,lean:0,wv:0,eng:null};
 }
 const turn_=(a,b,k)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*k;};
-function upMesh(m){m.instanceMatrix.needsUpdate=true;for(const a of['iTop','iLeg','iHair','iMisc'])m.geometry.attributes[a].needsUpdate=true;}
 function updateMates(dt,live){
   const now=performance.now()/1000;
   for(const[id,s]of COOP.peers){
     let m=COOP.mates.get(id);
-    if(m&&(m.col!==s.col||m.name!==s.name)){scene.remove(m.g,m.walk);if(m.eng)try{m.eng.src.stop();}catch(_){}COOP.mates.delete(id);m=null;}
+    if(m&&(m.col!==s.col||m.name!==s.name||m.hair!==s.hair)){scene.remove(m.g,m.walk.g);if(m.eng)try{m.eng.src.stop();}catch(_){}COOP.mates.delete(id);m=null;}
     if(!m){const fresh=!s.met;m=makeMate(s);COOP.mates.set(id,m);if(started&&!s.gig){toast(s.name+' is riding with you','G to beep · J to join their job');}s.gig=true;setStatus('Riding with '+[...COOP.peers.values()].map(q=>q.name).join(', '));}
+    onDeck(s);if(s.fer>=0){m.x+=BOATS[s.fer].dx;m.z+=BOATS[s.fer].dz;}if(s.ffer>=0){m.fx+=BOATS[s.ffer].dx;m.fz+=BOATS[s.ffer].dz;}
     const age=Math.min(now-s.at,.6),nv=m.s!==s;m.s=s;
     /* where they are now: last word plus how far they'll have gone since */
     const vx=-Math.sin(s.yaw)*s.v,vz=-Math.cos(s.yaw)*s.v,tx=s.x+vx*(age+.05),tz=s.z+vz*(age+.05),k=1-Math.exp(-dt*9);
@@ -125,10 +129,10 @@ function updateMates(dt,live){
     m.wv=Math.max(0,m.wv-dt);
     if(s.horn!==s.hornSeen){if(s.hornSeen!==undefined&&live)sfxAt('coop-horn',1.2,m.x,m.y+1,m.z);s.hornSeen=s.horn;}
     if(s.wave!==s.waveSeen){if(s.waveSeen!==undefined)m.wv=2.4;s.waveSeen=s.wave;}
-    m.seat.visible=!s.foot;m.walk.visible=s.foot;
-    if(!s.foot){putPerson(m.seat,0,m.lk,0,.40,.24,0,0,m.wv>0?11.5:12);upMesh(m.seat);}
-    else{if(Math.hypot(s.fx-m.fx,s.fz-m.fz)>15){m.fx=s.fx;m.fy=s.fy;m.fz=s.fz;}const f=1-Math.exp(-dt*10);m.fx+=(s.fx-m.fx)*f;m.fy+=(s.fy-m.fy)*f;m.fz+=(s.fz-m.fz)*f;m.fyaw=turn_(m.fyaw,s.fyaw,f);m.lk.phase+=dt*6.2*Math.max(.001,s.walk);
-      putPerson(m.walk,0,m.lk,m.fx,m.fy,m.fz,m.fyaw,Math.min(1,s.walk),m.wv>0?2:0);upMesh(m.walk);}
+    m.seat.g.visible=!s.foot;m.walk.g.visible=s.foot;for(const h of m.bk.hands)h.visible=!s.foot;
+    if(!s.foot){courierRide(m.seat,m.bk,dt,Math.abs(s.v)<.6,m.wv>0);}
+    else{if(Math.hypot(s.fx-m.fx,s.fz-m.fz)>15){m.fx=s.fx;m.fy=s.fy;m.fz=s.fz;}const f=1-Math.exp(-dt*10);m.fx+=(s.fx-m.fx)*f;m.fy+=(s.fy-m.fy)*f;m.fz+=(s.fz-m.fz)*f;m.fyaw=turn_(m.fyaw,s.fyaw,f);m.ph+=dt*6.4*Math.max(.001,s.walk);m.amp=lerp(m.amp,Math.min(1.35,s.walk*1.15),Math.min(1,dt*8));
+      courierWalk(m.walk,m.ph,m.amp,m.wv>0);m.walk.g.position.set(m.fx,m.fy,m.fz);m.walk.g.rotation.y=m.fyaw;}
     /* their engine */
     if(audio&&audio.L&&SFX['engine-mid']){if(!m.eng)m.eng=ambLoop('engine-mid',true);if(m.eng){const t=audio.ac.currentTime,d=Math.hypot(m.x-bodyX(),m.z-bodyZ());setPos(m.eng.pan,m.x,m.y+.6,m.z);
       m.eng.g.gain.setTargetAtTime(live&&!s.foot&&!s.pz&&d<260?.25+.45*clamp(Math.abs(s.v)/40,0,1):0,t,.15);m.eng.src.playbackRate.setTargetAtTime(.62+.62*clamp(Math.abs(s.v)/50,0,1),t,.12);m.eng.f.frequency.setTargetAtTime(P.inside?700:9000,t,.2);}}
@@ -161,10 +165,11 @@ function jumpToMate(){
   const m=[...COOP.mates.values()][0];if(!m){toast('No riding mate here yet');return;}
   if(P.job){toast('Not with a parcel on board','Deliver it first');return;}if(P.v>2){toast('Stop first');return;}
   const d=Math.hypot(m.x-bodyX(),m.z-bodyZ());if(d<60){toast(m.name+' is right here');return;}
-  const r=roadAt(m.x,m.z,m.y),tx=r&&r.on?r.tx:-Math.sin(m.yaw),tz=r&&r.on?r.tz:-Math.cos(m.yaw);P.foot=false;P.v=0;P.pos.set(m.x-(-Math.sin(m.yaw))*7,m.y,m.z-(-Math.cos(m.yaw))*7);P.pos.y=surfaceH(P.pos.x,P.pos.z,m.y);P.yaw=m.yaw;lookYaw=lookPitch=0;trafficFill=true;toast('Caught up with '+m.name);
+  const r=roadAt(m.x,m.z,m.y),tx=r&&r.on?r.tx:-Math.sin(m.yaw),tz=r&&r.on?r.tz:-Math.cos(m.yaw);AB.foot=-1;AB.bike=m.s.fer;if(m.s.fer>=0){P.foot=false;P.v=0;P.pos.set(BOATS[m.s.fer].x-1.5,QUAY_H,m.z);P.yaw=m.yaw;lookYaw=lookPitch=0;trafficFill=true;toast('Caught up with '+m.name,'Aboard the ferry');return;}
+  P.foot=false;P.v=0;P.pos.set(m.x-(-Math.sin(m.yaw))*7,m.y,m.z-(-Math.cos(m.yaw))*7);P.pos.y=surfaceH(P.pos.x,P.pos.z,m.y);P.yaw=m.yaw;lookYaw=lookPitch=0;trafficFill=true;toast('Caught up with '+m.name);
 }
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'||e.repeat||!started||paused||boardOpen||phoneOpen)return;const k=e.key.toLowerCase();
-  if(k==='g'){if(P.foot){COOP.wave++;toast('You wave');}else{COOP.horn++;sfx('coop-horn',.7);}}
+  if(k==='g'){if(P.foot){COOP.wave++;COOP.waveT=2.4;toast('You wave');}else{COOP.horn++;sfx('coop-horn',.7);}}
   if(k==='j')rideAlong();if(k==='u')jumpToMate();});
 
 /* ---- every frame ---- */
@@ -192,6 +197,7 @@ function drawMates(g,T,w,h,big){for(const m of COOP.mates.values()){const x=m.s.
 {const nm=$('coopName'),sw=$('coopCols');nm.value=COOP.name;
  nm.oninput=()=>{COOP.name=cleanName(nm.value);try{localStorage.setItem('lm-name',COOP.name);}catch(_){}};
  BIKECOLS.forEach(([n,c],i)=>{const b=document.createElement('button');b.type='button';b.title=n;b.setAttribute('aria-label',n+' bike');b.style.background='#'+c.toString(16).padStart(6,'0');b.onclick=()=>{COOP.col=i;try{localStorage.setItem('lm-col',i);}catch(_){}paintOwnBike();[...sw.children].forEach((q,k)=>q.classList.toggle('on',k===i));};b.classList.toggle('on',i===COOP.col);sw.appendChild(b);});
+ const hw=$('coopHair');HAIRDOS.forEach(([n,c,l],i)=>{const b=document.createElement('button');b.type='button';b.title=n;b.setAttribute('aria-label',n+' hair');b.style.background='#'+c.toString(16).padStart(6,'0');if(l)b.className='long';b.onclick=()=>{COOP.hair=i;try{localStorage.setItem('lm-hair',i);}catch(_){}[...hw.children].forEach((q,k)=>q.classList.toggle('on',k===i));};b.classList.toggle('on',i===(COOP.hair||0));hw.appendChild(b);});
  nm.addEventListener('keydown',e=>e.stopPropagation());
  $('go').addEventListener('click',()=>{if(!COOP.gone){COOP.gone=true;COOP.t0=Date.now();}if(!COOP.name){COOP.name='Rider '+(10+Math.floor(Math.random()*90));}paintOwnBike();});
  coopConnect();}

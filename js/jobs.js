@@ -38,8 +38,8 @@ function gamesMenu(){
 }
 function openBoard(l){
   boardLoc=l;boardOpen=true;
-  board=TIERS.map(t=>{const dest=pick(towns.filter(x=>x!==l));const d=netDist(l,dest);
-    return{tier:t,dest,from:l,d,time:d/t.ref+t.slack,pay:Math.round(d/1000*t.rate*(1+P.rep*.04)+8),cargo:pick(t.cargo)};});
+  board=TIERS.map(t=>{const dest=pick(towns.filter(x=>x!==l)),d=netDist(l,dest),sea=netSea(l,dest);
+    return{tier:t,dest,from:l,d,sea,time:d/t.ref+t.slack+(sea?170:0),pay:Math.round(d/1000*t.rate*(1+P.rep*.04)+8+(sea?60:0)),cargo:pick(t.cargo)};});
   $('boardH').textContent=l.name+' depot';
   $('jobs').innerHTML='';
   menu=board.map((j,i)=>({act:()=>acceptJob(i)}));
@@ -50,7 +50,7 @@ function openBoard(l){
     const k=document.createElement('div');k.className='k';k.textContent=i+1;
     const mid=document.createElement('div');
     const t=document.createElement('div');t.className='t';const tag=document.createElement('span');tag.className='tag';tag.style.color=j.tier.col;tag.textContent=j.tier.name;t.append(tag,document.createTextNode(j.cargo));
-    const s=document.createElement('div');s.className='s';s.textContent=lockd?'Needs reputation '+j.tier.rep:('To '+j.dest.name+' · '+(j.d/1000).toFixed(1)+' km · '+fmtTime(j.time)+(j.tier.fragile?' · riding scored':''));
+    const s=document.createElement('div');s.className='s';s.textContent=lockd?'Needs reputation '+j.tier.rep:('To '+j.dest.name+' · '+(j.d/1000).toFixed(1)+' km · '+fmtTime(j.time)+(j.sea?' · ferry':'')+(j.tier.fragile?' · riding scored':''));
     mid.append(t,s);
     const p=document.createElement('div');p.className='p';p.textContent='£'+j.pay;
     row.append(k,mid,p);row.style.cursor='pointer';row.onclick=()=>acceptJob(i);$('jobs').appendChild(row);
@@ -67,6 +67,7 @@ function acceptJob(i){
 }
 function nearLoc(){let b=null,bd=26;for(const l of LOCS){const d=Math.hypot(l.x-bodyX(),l.z-bodyZ());if(d<bd){bd=d;b=l;}}return b;}
 function interact(){
+  if(ferryUse())return;
   if(P.inside){const sp=roomSpot(),t=P.inside.type,loc=P.inside.loc;
     if(sp==='counter'){if(t==='cafe')cafeMenu(P.inside.name);else if(t==='games')gamesMenu();
       else if(t==='depot'){if(P.job&&P.job.dest===loc)deliver();else if(P.job)toast('Job in progress','Deliver to '+P.job.dest.name+' first');else openBoard(loc);}}
@@ -95,6 +96,6 @@ function ledger(what,amt){(P.ledger=P.ledger||[]).push([what,amt]);if(P.ledger.l
 function recover(){
   if(P.cash<40){toast('Recovery needs £40');return;}
   let best=null,bd=1e12;for(const l of LOCS){if(l.type!=='services')continue;const d=Math.hypot(l.x-P.pos.x,l.z-P.pos.z);if(d<bd){bd=d;best=l;}}
-  P.cash-=40;ledger('Recovery truck',-40);P.foot=false;lookYaw=0;lookPitch=0;P.pos.set(best.x,surfaceH(best.x,best.z),best.z);P.yaw=best.yaw||0;P.v=0;P.fuel=Math.max(P.fuel,25);P.idx=-1;
+  P.cash-=40;ledger('Recovery truck',-40);AB.bike=AB.foot=-1;P.foot=false;lookYaw=0;lookPitch=0;P.pos.set(best.x,surfaceH(best.x,best.z),best.z);P.yaw=best.yaw||0;P.v=0;P.fuel=Math.max(P.fuel,25);P.idx=-1;
   toast('Recovered to '+best.name,'£40 · fuel topped to 25%');
 }

@@ -45,6 +45,8 @@ summary{cursor:pointer;font-size:12px;text-transform:uppercase;letter-spacing:.0
   <div class="lg"><span class="sw" style="background:#f6e7a8"></span>Pedestrian area</div>
   <div class="lg"><span class="sw" style="background:#b9d99a"></span>Park</div>
   <div class="lg"><span class="sw" style="background:#cfc8d8"></span>Industrial · <span style="background:#f3c8d6;padding:0 6px;border-radius:3px">retail</span></div>
+  <div class="lg"><span class="sw" style="height:0;border-top:2px dashed #2b5f8a;border-radius:0"></span>Ferry</div>
+  <div class="lg"><span class="sw" style="background:#243a5a"></span>Border post</div>
   <div class="lg">Bridges are drawn where roads cross water or other roads.</div>
 </details>
 <div id="zoom" class="panel"><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">−</button><button id="zfit" title="Whole map">⤢</button></div>
@@ -114,8 +116,10 @@ const poiLayer=t=>t==='services'?'services':t==='depot'?'depots':(t==='shopping'
 function draw(){
   g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#8fc1e3';g.fillRect(0,0,W,H);
   /* land */
-  path([[X0,Y0],[X1,Y0],[X1,Y1],[X0,Y1]],true);g.fillStyle='#eef0dc';g.fill();
+  path([[X0,0],[X1,0],[X1,Y1],[X0,Y1]],true);g.fillStyle='#eef0dc';g.fill();
   for(const w of M.water)if(w.type==='sea'){path(w.poly,true);g.fillStyle=FILL.sea;g.fill();}
+  for(const w of M.water)if(w.type==='isle'){path(w.poly,true);g.fillStyle='#eef0dc';g.fill();g.strokeStyle='#f3e3b0';g.lineWidth=Math.max(2,.05*s);g.stroke();}
+  for(const f of M.ferries||[]){path([f.a.end,f.b.end]);g.strokeStyle='#2b5f8a';g.lineWidth=2;g.setLineDash([8,6]);g.stroke();g.setLineDash([]);if(ON.labels&&s>14)label('⛴ '+f.name,sx((f.a.end[0]+f.b.end[0])/2)+58,sy((f.a.end[1]+f.b.end[1])/2),12,{col:'#2b5f8a'});}
   if(ON.terrain)for(const t of M.terrain){path(t.poly,true);g.fillStyle=FILL[t.type];g.fill();
     if(t.type==='hills'){g.strokeStyle='rgba(140,110,60,.35)';g.lineWidth=1;for(const k of[.75,.5,.25]){const c=t.poly.reduce((a,p)=>[a[0]+p[0]/t.poly.length,a[1]+p[1]/t.poly.length],[0,0]);path(t.poly.map(p=>[c[0]+(p[0]-c[0])*k,c[1]+(p[1]-c[1])*k]),true);g.stroke();}}
     if(t.type==='forest'){g.fillStyle='rgba(60,120,60,.35)';const bb=t.poly.reduce((a,p)=>[Math.min(a[0],p[0]),Math.min(a[1],p[1]),Math.max(a[2],p[0]),Math.max(a[3],p[1])],[1e9,1e9,-1e9,-1e9]);
@@ -163,6 +167,7 @@ function draw(){
       g.fillStyle=r.class==='a'?'#ffd000':'#1d2433';g.textAlign='center';g.textBaseline='middle';g.fillText(tag,x,y);}}
     if(ON.places)for(const p of M.places){const sz={city:22,town:16,village:12}[p.type];label(p.name,sx(p.at[0]),sy(p.at[1]+p.r*(p.type==='village'?1.6:.62)),sz,{weight:p.type==='village'?600:800});}}
   /* points of interest */
+  for(const b of M.borders||[]){const x=sx(b.at[0]),y=sy(b.at[1]);g.fillStyle='#243a5a';g.strokeStyle='#fff';g.lineWidth=2;g.fillRect(x-9,y-4,18,8);g.strokeRect(x-9,y-4,18,8);if(ON.labels&&s>22)label('to '+b.to,x+(b.at[0]<1?-46:b.at[0]>X1-1?46:0),y-(b.at[1]>Y1-1?14:0),12,{col:'#243a5a'});}
   for(const p of M.pois){if(!ON[poiLayer(p.type)])continue;const x=sx(p.at[0]),y=sy(p.at[1]),sz=Math.max(14,Math.min(22,.3*s));icon(p.type,x,y,sz);
     if(ON.labels&&s>34)label(p.name,x+sz/2+4,y,11,{align:'left'});}
   /* scale bar */

@@ -26,7 +26,8 @@ function addCirc(x,z,r){addCol({t:0,x,z,r},r);}
 const RG=new Map();
 function addRoof(x,z,hw,hd,rot){const c={x,z,hw,hd,co:Math.cos(rot),si:Math.sin(rot)},rad=Math.hypot(hw,hd);
   for(let a=Math.floor((x-rad)/CGS);a<=Math.floor((x+rad)/CGS);a++)for(let b=Math.floor((z-rad)/CGS);b<=Math.floor((z+rad)/CGS);b++){const k=a+','+b;let l=RG.get(k);if(!l)RG.set(k,l=[]);l.push(c);}}
-function underRoof(x,z){const l=RG.get(Math.floor(x/CGS)+','+Math.floor(z/CGS));if(!l)return false;
+let boatCover=null;      /* ferry.js: under cover aboard a boat? */
+function underRoof(x,z){if(boatCover&&boatCover(x,z))return true;const l=RG.get(Math.floor(x/CGS)+','+Math.floor(z/CGS));if(!l)return false;
   for(const c of l){const dx=x-c.x,dz=z-c.z,lx=dx*c.co-dz*c.si,lz=dx*c.si+dz*c.co;if(Math.abs(lx)<=c.hw&&Math.abs(lz)<=c.hd)return true;}return false;}
 function collideWorld(x,z,R){
   let hit=null;const seen=new Set();

@@ -223,7 +223,7 @@ function natureItems(ti,tj){
   const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*TILE,out=[];
   const tryAt=(x,z,kind,size,margin)=>{
     const rot=rand()*6.28,k=.8+rand()*.45,v=Math.floor(rand()*3),tint=rand()*2-1;
-    if(x<WB.x0||x>WB.x1||z<WB.z0||z>WB.z1)return;
+    if(x<WB.x0-1200||x>WB.x1+1200||z<WB.z0-1200||z>WB.z1)return;
     if(nearRoad(x,z,margin||4))return;
     const pl=placeOf(x,z);if(pl&&Math.hypot(x-pl.x,z-pl.z)<pl.R*.9&&!PARKS.some(pk=>inPoly(x,z,pk.P)))return;
     if(PADS_NEAR(x,z,6)||INDUS.some(a=>inPoly(x,z,a.P)))return;

@@ -45,6 +45,13 @@ for(const r of ROADS){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of r.pts){if(p.x
       const e={id:GEDGES.length,r,s0,s1,a,b,len:s1-s0,fwd:true,bwd:!oneway,time:(s1-s0)/Math.max(3,lim)};GEDGES.push(e);r.edges.push(e);
       a.out.push(e);if(a!==b)b.out.push(e);if(r.cls==='motorway'){a.mw=b.mw=true;}}}
 }
+/* ferries: a stretch of 'road' over the water that only routes can use */
+const FERRY_ROADS=[];
+function addFerryEdges(){for(const f of MAPDATA.ferries){const A=WP(f.a.at),B=WP(f.b.at),n=41,len=Math.hypot(B[0]-A[0],B[1]-A[1]),pts=[];
+  for(let i=0;i<n;i++)pts.push({x:lerp(A[0],B[0],i/(n-1)),z:lerp(A[1],B[1],i/(n-1)),y:QUAY_H,s:len*i/(n-1),tx:(B[0]-A[0])/len,tz:(B[1]-A[1])/len,lim:15});
+  const near=p=>GNODES.reduce((a,b)=>Math.hypot(b.x-p[0],b.z-p[1])<Math.hypot(a.x-p[0],a.z-p[1])?b:a);
+  const r={name:f.name,cls:'ferry',pts,n,len,half:10},e={id:GEDGES.length,r,s0:0,s1:len,a:near(A),b:near(B),len,fwd:true,bwd:true,time:200};r.edges=[e];GEDGES.push(e);e.a.out.push(e);e.b.out.push(e);FERRY_ROADS.push(r);}}
+addFerryEdges();
 /* index of the sample at or after distance s along a road */
 function roadIndexAt(r,s){let lo=1,hi=r.n-1;while(lo<hi){const m=(lo+hi)>>1;if(r.pts[m].s<s)lo=m+1;else hi=m;}return lo;}
 function roadPointAt(r,s){const i=roadIndexAt(r,clamp(s,0,r.len)),a=r.pts[i-1],b=r.pts[i],t=clamp((s-a.s)/((b.s-a.s)||1),0,1);
@@ -52,6 +59,7 @@ function roadPointAt(r,s){const i=roadIndexAt(r,clamp(s,0,r.len)),a=r.pts[i-1],b
 function edgeAt(r,s){if(!r.edges)return null;for(const e of r.edges)if(s>=e.s0-.01&&s<=e.s1+.01)return e;return r.edges[r.edges.length-1];}
 /* the nearest point on the network to (x,z): searches outwards if you're off-road */
 function locate(x,z,y){
+  for(const r of FERRY_ROADS)if(Math.abs(x-r.pts[0].x)<60){const s=(z-r.pts[0].z)*r.pts[0].tz;if(s>4&&s<r.len-4)return{e:r.edges[0],s,d:0};}
   let ra=roadAt(x,z,y);
   if(!ra||ra.d>60){let best=null,bd=1e9;for(const r of ROADS){const bb=r.bb;if(bb&&(x<bb[0]-800||x>bb[1]+800||z<bb[2]-800||z>bb[3]+800))continue;
       for(let i=1;i<r.n;i+=3){const p=r.pts[i],d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;best={r,i,t:0,d};}}}ra=best;}
@@ -92,3 +100,6 @@ const LOC_ON_NET=new Map();for(const l of LOCS)LOC_ON_NET.set(l,locate(l.x,l.z))
 const NETD=new Map();
 function netDist(a,b){const k=a.name+'>'+b.name;if(NETD.has(k))return NETD.get(k);const r=findRoute(LOC_ON_NET.get(a),LOC_ON_NET.get(b));
   const d=r?r.dist:Math.hypot(a.x-b.x,a.z-b.z)*1.4;NETD.set(k,d);return d;}
+/* is there a sea crossing on the way? */
+const NETSEA=new Map();
+function netSea(a,b){const k=a.name+'>'+b.name;if(!NETSEA.has(k)){const r=findRoute(LOC_ON_NET.get(a),LOC_ON_NET.get(b));NETSEA.set(k,!!r&&r.segs.some(g=>g.r.cls==='ferry'));}return NETSEA.get(k);}

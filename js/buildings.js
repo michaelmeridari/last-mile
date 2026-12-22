@@ -188,6 +188,7 @@ const _dm=new Map();
 function depotMap(r){const c=document.createElement('canvas');c.width=1020;c.height=570;const t=new THREE.CanvasTexture(c);t.anisotropy=8;_dm.set(c,[t,r]);return t;}
 function drawDepotMaps(){for(const[c,[t,r]]of _dm){const g=c.getContext('2d'),w=c.width,h=c.height,sc=Math.max((WB.x1-WB.x0)/(w-60),(WB.z1-WB.z0)/(h-40)),cx=(WB.x0+WB.x1)/2,cz=(WB.z0+WB.z1)/2,T=(x,z)=>[(x-cx)/sc+w/2,(z-cz)/sc+h/2];
   g.fillStyle='#e9e2cc';g.fillRect(0,0,w,h);g.save();for(const m of TER.moor){g.fillStyle='#d8c59a';g.beginPath();m.P.forEach((p,i)=>{const[a,b]=T(...p);i?g.lineTo(a,b):g.moveTo(a,b);});g.fill();}for(const m of TER.forest){g.fillStyle='#b9cc9c';g.beginPath();m.P.forEach((p,i)=>{const[a,b]=T(...p);i?g.lineTo(a,b):g.moveTo(a,b);});g.fill();}for(const P0 of TER.sea){g.fillStyle='#a9cbd8';g.beginPath();P0.forEach((p,i)=>{const[a,b]=T(...p);i?g.lineTo(a,b):g.moveTo(a,b);});g.fill();}
+  for(const l of TER.isle){g.fillStyle='#e9e2cc';g.beginPath();l.P.forEach((p,i)=>{const[a,b]=T(...p);i?g.lineTo(a,b):g.moveTo(a,b);});g.fill();}g.strokeStyle='#3a6f8a';g.lineWidth=3;g.setLineDash([8,7]);for(const f of FERRY_ROADS){g.beginPath();g.moveTo(...T(f.pts[0].x,f.pts[0].z));g.lineTo(...T(f.pts[f.n-1].x,f.pts[f.n-1].z));g.stroke();}g.setLineDash([]);
   g.lineCap=g.lineJoin='round';for(const[cls,col,lw]of[['lane','#b0a88e',2],['b','#c98a3a',3],['a','#3f7a4f',4.5],['ring','#3f7a4f',5],['motorway','#2a5fa8',7]])for(const q of ROADS){if(q.cls!==cls)continue;g.strokeStyle=col;g.lineWidth=lw;g.beginPath();for(let i=0;i<q.n;i+=10){const[a,b]=T(q.pts[i].x,q.pts[i].z);i?g.lineTo(a,b):g.moveTo(a,b);}g.stroke();}
   g.textAlign='center';for(const p of PLACES){const[a,b]=T(p.x,p.z);g.fillStyle='rgba(120,90,70,.28)';g.beginPath();g.arc(a,b,p.R/sc,0,7);g.fill();g.font=(p.type==='village'?'600 19px':'800 27px')+' Rubik, sans-serif';g.lineWidth=5;g.strokeStyle='#f4efdf';g.strokeText(p.name,a,b-p.R/sc-7);g.fillStyle='#2a2a33';g.fillText(p.name,a,b-p.R/sc-7);}
   const[a,b]=T(r.x,r.z);g.fillStyle='#d8282a';g.beginPath();g.moveTo(a,b);g.lineTo(a-11,b-26);g.arc(a,b-30,12,Math.PI*.9,Math.PI*2.1);g.closePath();g.fill();g.fillStyle='#fff';g.beginPath();g.arc(a,b-30,5,0,7);g.fill();g.restore();
@@ -309,9 +310,9 @@ function toggleFoot(){
   if(!P.foot){
     if(P.v>2){toast('Stop first','Come to a stop before getting off');return;}
     P.foot=true;P.v=0;P.rev=0;P.revHold=0;const rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);
-    FT.x=P.pos.x-rx*1.1;FT.z=P.pos.z-rz*1.1;FT.yaw=P.yaw+lookYaw;FT.pitch=lookPitch;
+    FT.x=P.pos.x-rx*1.1;FT.z=P.pos.z-rz*1.1;FT.yaw=P.yaw+lookYaw;FT.pitch=lookPitch;AB.foot=AB.bike;FT.y=P.pos.y;FT.stair=FT.lx=FT.lz=undefined;
   } else {
-    if(Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)>3.2){toast('Too far from the bike','Walk back to it, it\'s on your map');return;}
+    if(Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)>3.2||Math.abs((FT.y||0)-P.pos.y)>2){toast('Too far from the bike','Walk back to it, it\'s on your map');return;}
     P.foot=false;lookYaw=0;lookPitch=0;
   }
 }

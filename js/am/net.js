@@ -23,7 +23,10 @@ function addRoadW(name,cls,pts,o){const r={name,cls,pts:pts.map(p=>({x:p[0],z:p[
 /* ---------- 1. roads from the map ---------- */
 for(const r of MAPDATA.roads){
   if(r.name==='Aldbury street')continue;                       /* the city gets a finer grid below */
-  addRoadW(r.name,r.class,r.line.map(WP),{tunnel:!!r.tunnel,bypass:!!r.bypass,closed:r.class==='ring'});
+  /* roads that leave the kingdom carry on a way past the border */
+  const L=r.line.map(WP);for(const b of MAPDATA.borders)for(const e of[0,1]){const p=r.line[e?r.line.length-1:0];if(p[0]!==b.at[0]||p[1]!==b.at[1])continue;
+    const A=L[e?L.length-1:0],B=L[e?L.length-2:1],l=Math.hypot(A[0]-B[0],A[1]-B[1]),q=k=>[A[0]+(A[0]-B[0])/l*k,A[1]+(A[1]-B[1])/l*k];e?L.push(q(500),q(1100)):L.unshift(q(1100),q(500));}
+  addRoadW(r.name,r.class,L,{tunnel:!!r.tunnel,bypass:!!r.bypass,closed:r.class==='ring'});
 }
 /* ---------- 2. town street grids ---------- */
 const PEDS=MAPDATA.areas.filter(a=>a.type==='pedestrian').map(a=>polyW(a.poly));
@@ -260,7 +263,8 @@ function roadAt(x,z,prefY){
   return best;
 }
 /* surface height where you are: road deck if on one, else the ground */
-function surfaceH(x,z,prefY){const r=roadAt(x,z,prefY);if(r&&r.on)return r.y+.03;return groundH(x,z);}
+let deckAt=null;      /* ferry.js: (x,z,y) -> height of a ferry's deck or ramp there, or null */
+function surfaceH(x,z,prefY){if(deckAt){const d=deckAt(x,z,prefY);if(d!==null)return d;}if(onQuay(x,z))return QUAY_H;const r=roadAt(x,z,prefY);if(r&&r.on)return r.y+.03;return groundH(x,z);}
 
 /* ---------- 8. meshes ---------- */
 /* road surfaces are painted by the shader: tarmac, wheel tracks, crisp UK markings and cat's eyes.

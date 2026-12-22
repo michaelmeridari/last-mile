@@ -88,7 +88,7 @@ function fenceRun(p,pts){for(let i=0;i<pts.length;i++){const q=pts[i];p.m=null;p
 const RVERGE=new Map();   /* road samples by tile, for roadside hedges */
 function hedgeLines(ti,tj){
   const x0=ti*TILE,z0=tj*TILE,out=[];const rand=mulberry(ti*7717+tj*3331+11);
-  const ok=(x,z,m)=>{if(x<WB.x0||x>WB.x1||z<WB.z0||z>WB.z1)return false;const r=roadAt(x,z);if(r&&r.d<r.r.half+m)return false;const pl=placeOf(x,z);if(pl&&Math.hypot(x-pl.x,z-pl.z)<pl.R*1.03)return false;
+  const ok=(x,z,m)=>{if(x<WB.x0-1200||x>WB.x1+1200||z<WB.z0-1200||z>WB.z1)return false;const r=roadAt(x,z);if(r&&r.d<r.r.half+m)return false;const pl=placeOf(x,z);if(pl&&Math.hypot(x-pl.x,z-pl.z)<pl.R*1.03)return false;
     if(waterLevelAt(x,z)!==null||PADS_NEAR(x,z,14)||!plotFree(x,z,2))return false;return true;};
   const inT=(x,z)=>x>=x0&&x<x0+TILE&&z>=z0&&z<z0+TILE;
   const run=(pointAt,n,type,seed)=>{let cur=[],h=null;const rd=mulberry(seed);const gate=Math.floor(rd()*n);const flush=()=>{if(cur.length>2)out.push({type,pts:cur});cur=[];};

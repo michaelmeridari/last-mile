@@ -30,7 +30,7 @@ function readLand(x,z){
   for(const m of TER.moor)LAND.moor=Math.max(LAND.moor,smooth(-250,200,polySD(x,z,m.P)));
   for(const k of TER.hills){const u=(x-k.cx)/k.rx,v=(z-k.cz)/k.rz;LAND.moor=Math.max(LAND.moor,.8*smooth(1.1,.6,Math.sqrt(u*u+v*v)));}
   for(const p of PLACES)LAND.town=Math.max(LAND.town,(p.type==='city'?1:p.type==='town'?.8:.3)*smooth(p.R*1.1,p.R*.75,Math.hypot(x-p.x,z-p.z)));
-  for(const P of TER.sea){const d=inPoly(x,z,P)?0:polyEdgeDist(x,z,P);sd=Math.min(sd,d);}
+  sd=Math.max(0,-seaSD(x,z));
   LAND.sea=smooth(1100,60,sd);LAND.gulls=smooth(3300,300,sd);
 }
 function updateCountry(dt,on,x,z){

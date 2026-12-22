@@ -21,19 +21,27 @@ function polyEdgeDist(x,z,P){let m=1e12;for(let i=0,j=P.length-1;i<P.length;j=i+
 /* signed: positive inside */
 const polySD=(x,z,P)=>(inPoly(x,z,P)?1:-1)*polyEdgeDist(x,z,P);
 
-const TER={sea:[],moor:[],forest:[],hills:[],lakes:[]};
-for(const w of MAPDATA.water){if(w.type==='sea')TER.sea.push(polyW(w.poly));if(w.type==='lake')TER.lakes.push({P:polyW(w.poly),name:w.name});}
+const TER={isle:[],sea:[],moor:[],forest:[],hills:[],lakes:[]};
+for(const w of MAPDATA.water){if(w.type==='sea')TER.sea.push(polyW(w.poly));if(w.type==='isle')TER.isle.push({P:polyW(w.poly),name:w.name});if(w.type==='lake')TER.lakes.push({P:polyW(w.poly),name:w.name});}
 for(const t of MAPDATA.terrain)(TER[t.type==='hills'?'hills':t.type]||[]).push({P:polyW(t.poly),name:t.name});
 for(const h of TER.hills){let cx=0,cz=0;for(const p of h.P){cx+=p[0]/h.P.length;cz+=p[1]/h.P.length;}let rx=0,rz=0;for(const p of h.P){rx=Math.max(rx,Math.abs(p[0]-cx));rz=Math.max(rz,Math.abs(p[1]-cz));}Object.assign(h,{cx,cz,rx,rz});}
 for(const l of TER.lakes){let cx=0,cz=0;for(const p of l.P){cx+=p[0]/l.P.length;cz+=p[1]/l.P.length;}l.cx=cx;l.cz=cz;}
 const PLACES=MAPDATA.places.map(p=>{const[x,z]=WP(p.at);return{...p,x,z,R:p.r*KM};});
 
+for(const l of TER.isle){const X=l.P.map(p=>p[0]),Z=l.P.map(p=>p[1]);l.bb=[Math.min(...X)-900,Math.max(...X)+900,Math.min(...Z)-900,Math.max(...Z)+900];}
+/* how far out to sea: positive on the water, negative inland (islands count as land) */
+function seaSD(x,z){let s=-1e9;for(const P of TER.sea)s=Math.max(s,polySD(x,z,P));
+  if(s>-900)for(const l of TER.isle)if(x>l.bb[0]&&x<l.bb[1]&&z>l.bb[2]&&z<l.bb[3])s=Math.min(s,-polySD(x,z,l.P));return s;}
+/* ferry quays: solid ground run out into the water, at one level */
+const QUAY_H=2.62,QUAY_HW=23;
+const QUAYS=[];for(const f of MAPDATA.ferries)for(const k of['a','b']){const q=f[k],a=WP(q.at),b=WP(q.end),l=Math.hypot(b[0]-a[0],b[1]-a[1]);QUAYS.push({ferry:f,side:k,name:q.name,x:a[0],z0:a[1],z1:b[1],dir:Math.sign(b[1]-a[1]),len:l});}
+function onQuay(x,z){for(const q of QUAYS)if(Math.abs(x-q.x)<QUAY_HW&&(z-q.z0)*q.dir>-.5&&(z-q.z1)*q.dir<=0)return q;return null;}
 /* ---- the natural ground ---- */
 function natH(x,z){
   let h=6+fbm(x/2200+3.1,z/2200+7.7,3)*40+fbm(x/950+11,z/950+5,2)*22+fbm(x/420,z/420,2)*6;
   for(const m of TER.moor){const sd=polySD(x,z,m.P);if(sd>-600)h+=smooth(-600,900,sd)*(50+fbm(x/820,z/820,3)*78);}
   for(const k of TER.hills){const u=(x-k.cx)/k.rx,v=(z-k.cz)/k.rz,r=Math.sqrt(u*u+v*v);if(r<1.6)h+=95*smooth(1.6,.35,r)*(.85+.3*vnoise(x/150,z/150));}
-  for(const P of TER.sea){const sd=polySD(x,z,P);if(sd>-700)h=sd>0?-4-Math.min(sd,400)*.03:lerp(1.5,h,smooth(0,700,-sd));}
+  {const sd=seaSD(x,z);if(sd>-700)h=sd>0?-4-Math.min(sd,400)*.03:lerp(1.5,h,smooth(0,700,-sd));}
   return h;
 }
 /* town sites are levelled a good deal, so streets and buildings sit flat */
@@ -42,6 +50,7 @@ function rawH(x,z){
   let h=natH(x,z);
   for(const p of PLACES){const d=Math.hypot(x-p.x,z-p.z);if(d<p.R*1.35){const w=smooth(p.R*1.35,p.R*.7,d)*(p.type==='village'?.7:.92);h=lerp(h,p.base,w);}}
   for(const l of TER.lakes){const sd=polySD(x,z,l.P);if(sd>-120){l.lev=l.lev??natH(l.cx,l.cz)-2;h=sd>0?l.lev-2.5:lerp(l.lev+.6,h,smooth(0,120,-sd));}}
+  for(const q of QUAYS){const t=(z-q.z0)*q.dir,dx=Math.abs(x-q.x);if(dx<24&&t>-190&&t<q.len+4)h=lerp(h,QUAY_H-.06,smooth(21,9,dx)*smooth(-190,-70,t)*smooth(q.len-1,q.len-14,t));}
   return h;
 }
 

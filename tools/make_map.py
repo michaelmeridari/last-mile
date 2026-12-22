@@ -5,17 +5,24 @@ import json, math
 def circle(cx,cy,r,n=28,rx=None,ry=None):
     rx=rx or r; ry=ry or r
     return [[round(cx+rx*math.cos(2*math.pi*i/n),3),round(cy+ry*math.sin(2*math.pi*i/n),3)] for i in range(n)]
-M={'name':'Kingdom of Aldmoor','version':'0.1','units':'km','bounds':[0,0,30,20],
-   'terrain':[],'water':[],'areas':[],'places':[],'roads':[],'junctions':[],'pois':[]}
+M={'name':'Kingdom of Aldmoor','version':'0.2','units':'km','bounds':[0,-3,30,20],
+   'terrain':[],'water':[],'areas':[],'places':[],'roads':[],'junctions':[],'pois':[],'ferries':[],'borders':[]}
 T=M['terrain'];Wt=M['water'];A=M['areas'];P=M['places'];R=M['roads'];J=M['junctions'];POI=M['pois']
 # --- land and water ---
-Wt.append({'type':'sea','name':'The Narrow Sea','poly':[[12,0],[13.2,.8],[14.5,1.4],[16.5,2.2],[19,2.6],[20.3,3.5],[21.2,2.9],[22.5,3.2],[24,3.5],[25.4,2.9],[26.8,3.4],[28.2,5.0],[29,6.6],[30,7.2],[30,0]]})
+# Selkie Isle: a lumpy oval off Kestrel Bay, with a cape to the south for the lighthouse
+ISLE=[]
+for i in range(36):
+    a=2*math.pi*i/36;k=1+.07*math.sin(3*a+.6)+.05*math.sin(5*a+2)
+    ISLE.append([round(25.9+1.38*k*math.cos(a),3),round(-.32+.98*k*math.sin(a)-(.16 if abs(a-1.5*math.pi)<.2 else 0),3)])
+Wt.append({'type':'sea','name':'The Narrow Sea','poly':[[12,0],[13.2,.8],[14.5,1.4],[16.5,2.2],[19,2.6],[20.3,3.5],[21.2,2.9],[22.5,3.2],[24,3.5],[25.4,2.9],[26.8,3.4],[28.2,5.0],[29,6.6],[30,7.2],[42,9],[42,-16],[9,-16],[10.5,-3]]})
+Wt.append({'type':'isle','name':'Selkie Isle','poly':ISLE})
 Wt.append({'type':'river','name':'River Fen','w':.09,'line':[[6.5,20],[7.8,17.5],[9.2,15],[10.2,12.6],[11.8,10.2],[14,8.6],[16.2,7.6],[17.6,6.6],[19,5.2],[20.3,3.6]]})
 Wt.append({'type':'river','name':'Larch Beck','w':.05,'line':[[24.5,18],[22.5,13.8],[20.6,10.2],[18.8,8.2],[17.6,6.6]]})
 Wt.append({'type':'lake','name':'Moor Tarn','poly':circle(3.8,17.6,.6,20,.9,.5)})
 T.append({'type':'moor','name':'High Moor','poly':[[0,13],[3,13.6],[6.5,14.6],[9.5,16],[11.5,18],[12,20],[0,20]]})
 T.append({'type':'forest','name':'Larchwood','poly':[[18.5,13.4],[20.5,13],[23,13.8],[25.6,14.6],[26.2,16.6],[24.5,17.8],[21.5,17.6],[19,16.4]]})
 T.append({'type':'forest','name':'Brannock Woods','poly':circle(3.2,8,1.1,18,1.4,.8)})
+T.append({'type':'moor','name':'Selkie Down','poly':circle(26.05,-.5,.5,14,.55,.24)})
 T.append({'type':'hills','name':'Hollin Edge','poly':circle(14,12.3,1,22,1.9,1.05)})
 # --- places ---
 def place(name,kind,x,y,r,**k):P.append({'name':name,'type':kind,'at':[x,y],'r':r,**k})
@@ -27,6 +34,7 @@ place('Larch Cross','village',22.6,14.6,.45)
 place('Hollin','village',13.2,15.8,.4)
 place('Moorgate','village',4.2,15.2,.4)
 place('Saltby','village',28.5,9.0,.4,note='Room to grow east.')
+place('Selkie','village',25.9,-.05,.36,note='Fishing village on Selkie Isle. The ferry comes in just north of it.')
 place('Wethercote','village',2.5,3.5,.35)
 # built-up areas (drawn under the roads)
 for p in P:A.append({'type':'urban' if p['type']!='village' else 'village','name':p['name'],'poly':circle(p['at'][0],p['at'][1],p['r'],26)})
@@ -67,6 +75,15 @@ road('Fen Lane','lane',[[10.4,12.2],[8.6,9.2],[7.2,7.4],[6,6.2]])
 road('Larchwood Lane','lane',[[13.2,15.8],[16.8,16.6],[19.8,15.6],[22.6,14.6]])
 road('Saltby Lane','lane',[[28.5,9],[29.6,10.2],[30,10.4]])
 road('Kestrel Promenade','promenade',[[23.9,4.0],[24.9,3.7],[26.3,3.9]])
+road('Harbour Road','b',[[26,4.5],[25.97,3.95],[25.95,3.5],[25.95,3.1]])
+road('Selkie Harbour Road','b',[[25.95,.62],[25.95,.3],[25.9,-.05]])
+road('Selkie Loop','lane',[[25.9,-.05],[26.45,.12],[26.9,-.2],[26.75,-.72],[26.2,-.98],[25.62,-.95],[25.05,-.68],[24.9,-.22],[25.35,.08],[25.9,-.05]])
+road('Lighthouse Lane','lane',[[25.62,-.95],[25.72,-1.12],[25.86,-1.25]])
+# the ferry: road ends (at) and quay ends (end) on each side; both quays lie on one line
+M['ferries'].append({'name':'Selkie Ferry','a':{'name':'Kestrel Bay','at':[25.95,3.1],'end':[25.95,2.95]},'b':{'name':'Selkie Isle','at':[25.95,.62],'end':[25.95,.77]}})
+# where roads leave the kingdom
+for road_,x,y,to in [('M1',0,9.4,'Westmark'),('A2',0,6.4,'Westmark'),('A5',23.5,20,'Norvale'),('M1',30,13.8,'Eastmere'),('Saltby Lane',30,10.4,'Eastmere')]:
+    M['borders'].append({'road':road_,'at':[x,y],'to':to})
 # city streets: a loose grid inside the ring, plus town high streets
 for i in range(-3,4):
     road('Aldbury street','street',[[17+i*.42,5.15],[17+i*.42,8.45]])
@@ -90,6 +107,9 @@ poi('depot','Brannock Depot',6.6,5.7)
 poi('depot','Fenmoor Depot',11.0,12.0)
 poi('depot','Kestrel Bay Depot',25.8,4.7)
 poi('depot','Larch Cross Depot',22.9,14.3)
+poi('depot','Selkie Isle Depot',25.93,.1)
+poi('harbour','Selkie Quay',25.95,.7)
+poi('viewpoint','Selkie Light',25.86,-1.25,note='The lighthouse.')
 poi('shopping','Aldgate Shopping Centre',17.55,7.25)
 poi('shopping','Fen Retail Park',13.9,8.3)
 poi('social','Market Square',17,6.9,note='Pedestrian heart of the city: cafés, buskers, the Pixel Pit.')
@@ -98,7 +118,7 @@ poi('social','Brannock Market Place',6,6.2)
 poi('social','Fenmoor Riverside',10.35,12.35)
 poi('social','Kestrel Promenade',24.9,3.75,note='Seafront walk, arcade and chip shop.')
 poi('social','Larch Cross Green',22.6,14.75)
-poi('harbour','Kestrel Harbour',25.9,3.45)
+poi('harbour','Kestrel Harbour',25.95,3.05)
 poi('industrial','Riverside Docks',19.6,4.8)
 poi('viewpoint','Hollin Edge Top',14.3,13.5)
 M['credits']='Planning map. Edit tools/make_map.py and run it to regenerate.'

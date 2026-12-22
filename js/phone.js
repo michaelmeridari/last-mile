@@ -107,6 +107,8 @@ const MAP_ORDER=['street','pedestrian','promenade','lane','pad','b','slip','roun
 /* roads, water and places drawn into any 2D view; T maps world x,z to canvas, view is [x0,x1,z0,z1] */
 function drawNet(g,T,sc,view,minPx){
   for(const P0 of TER.sea){g.fillStyle='#173a55';g.beginPath();P0.forEach((p,i)=>{const[a,b]=T(p[0],p[1]);i?g.lineTo(a,b):g.moveTo(a,b);});g.closePath();g.fill();}
+  for(const l of TER.isle){g.fillStyle='#14231d';g.beginPath();l.P.forEach((p,i)=>{const[a,b]=T(p[0],p[1]);i?g.lineTo(a,b):g.moveTo(a,b);});g.closePath();g.fill();}
+  g.strokeStyle='#7fb8e0';g.lineWidth=2;g.setLineDash([7,6]);for(const r of FERRY_ROADS){const[a,b]=T(r.pts[0].x,r.pts[0].z),[c,d]=T(r.pts[r.n-1].x,r.pts[r.n-1].z);g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke();}g.setLineDash([]);
   g.strokeStyle='#2a5a80';g.lineCap='round';g.lineJoin='round';
   for(const rv of RIVERS){g.lineWidth=Math.max(2,rv.hw*2/sc);g.beginPath();for(let i=0;i<rv.pts.length;i+=4){const[a,b]=T(rv.pts[i][0],rv.pts[i][1]);i?g.lineTo(a,b):g.moveTo(a,b);}g.stroke();}
   for(const pl of PLACES){const[a,b]=T(pl.x,pl.z);g.fillStyle='rgba(255,255,255,.05)';g.beginPath();g.arc(a,b,pl.R/sc,0,7);g.fill();}
@@ -172,6 +174,7 @@ function nextTurn(rt){if(!rt)return null;const S=rt.segs;let acc=0;
   const pretty=r=>r.cls==='street'?r.name.replace(/ street$/,' streets'):r.name;
   for(let i=0;i<S.length-1;i++){acc+=Math.abs(S[i].s1-S[i].s0);const a=S[i],b=S[i+1];if(a.r===b.r)continue;
     const[hx,hz]=tan(a,true),[nx,nz]=tan(b,false),dot=hx*nx+hz*nz,side=nx*(-hz)+nz*hx>0?'right':'left';
+    if(b.r.cls==='ferry')return{d:acc,txt:'Board the ferry',icon:'⛴'};if(a.r.cls==='ferry')return{d:acc,txt:'Ride off the ferry',icon:'⛴'};
     if(b.r.cls==='roundabout'&&a.r.cls!=='roundabout'){let j=i+1;while(j<S.length&&S[j].r.cls==='roundabout')j++;
       while(j<S.length-1&&S[j].r.cls==='slip')j++;
       return{d:acc,txt:j<S.length?'Roundabout, exit to '+pretty(S[j].r):'Roundabout',icon:'⟳'};}
