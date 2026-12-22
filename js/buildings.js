@@ -121,8 +121,7 @@ function furnishHotel(b,g,r,rn){
     /* desk, mirror, tea tray and a telly on the wall opposite */
     b.at(s*5.0,0,zo,rd).st(7);b.box(-.8,.72,.03,.8,.76,.58,0x7c5232,true);for(const x of[-.76,.76])for(const z of[.07,.54])b.box(x-.025,0,z-.025,x+.025,.72,z+.025,0x5a3822);b.box(-.76,.58,.05,.76,.72,.08,0x6a4529);b.st(9);b.tube([-.5,.76,.3],[-.5,.79,.3],.17,.17,16,0xb9bdc2,true);b.tube([-.55,.79,.28],[-.55,.95,.28],.07,.055,12,0xd8dbde,true);b.st(0);for(const z of[.24,.38])b.tube([-.40,.79,z],[-.40,.87,z],.032,.036,9,z<.3?0xf2ede2:C);
     b.box(-.52,1.22,0,.52,1.84,.045,0x101114);b.st(9);b.box(-.49,1.25,.045,.49,1.81,.048,0x1a1d24);b.shade(0,.3,2,1.1,.5);b.m=null;b.solid(s*5.0,zo+q*.3,.8,.28);b.chair(s*5.05,zo+q*.86,rd+Math.PI*0+(n%2?.35:-.25),0x5a3822);
-    /* helmet and a parcel bag on the desk */
-    b.st(0);b.ball(s*5.0+.45*(q<0?-1:1),.90,zo+q*.30,.145,C);b.st(9);b.at(s*5.0+.45*(q<0?-1:1),0,zo+q*.30,rd);b.box(-.105,.87,.075,.105,.955,.142,0x15171c);b.m=null;
+    /* the desk is where a helmet goes when somebody's in: see lidGoes in courier.js */
     /* window: curtains, a chair in the light, and a rug */
     for(const e of[-1,1])for(let k=0;k<5;k++){b.st(0);const z=zc+e*(HW2+.06+k*.075-.12),x=s*(8.60-(k%2)*.05);b.tube([x,.12,z],[x,2.66,z],.05,.042,6,k%2?C:Cd);}b.st(9);b.tube([s*8.58,2.70,zc-1.35],[s*8.58,2.70,zc+1.35],.016,.016,6,0xb08a4a);
     arm(s*7.85,zc-q*1.18,s>0?(q>0?-.75:-2.4)+Math.PI:(q>0?.75:2.4)+Math.PI,0xb8a27a);
@@ -414,19 +413,20 @@ function makeShell(r){
   addRoof(r.x,r.z,SW/2,SD/2,rot);{const az=SD/2+1.2;addRoof(r.x+az*r.ox,r.z+az*r.oz,SW/2-1,1.2,rot);}
   SHELLS.push({...r,g,inner,farW,rx,rz,rects:RE,fx:r.x+r.ox*(SD/2+1.5),fz:r.z+r.oz*(SD/2+1.5)});
 }
-for(const r of SHELL_REQ)makeShell(r);
+for(const r of SHELL_REQ)if(r.type!=='mall')makeShell(r);   /* mall.js builds its own */
 const toLocal=(sh,x,z)=>{const dx=x-sh.x,dz=z-sh.z;return[dx*sh.rx+dz*sh.rz,dx*sh.ox+dz*sh.oz];};
 const toWorld=(sh,lx,lz)=>[sh.x+lx*sh.rx+lz*sh.ox,sh.z+lx*sh.rz+lz*sh.oz];
 /* push a walker out of walls and counters */
 function collideShells(x,z){
   const R=.35;
-  for(const sh of SHELLS){if(Math.abs(sh.x-x)>16||Math.abs(sh.z-z)>16)continue;let[lx,lz]=toLocal(sh,x,z);let moved=false;
+  for(const sh of SHELLS){if(Math.abs(sh.x-x)>(sh.hw?22:16)||Math.abs(sh.z-z)>(sh.hw?22:16))continue;let[lx,lz]=toLocal(sh,x,z);let moved=false;
     for(const[x0,x1,z0,z1]of sh.rects){if(lx>x0-R&&lx<x1+R&&lz>z0-R&&lz<z1+R){const pl=lx-(x0-R),pr=(x1+R)-lx,pb=lz-(z0-R),pf=(z1+R)-lz,m=Math.min(pl,pr,pb,pf);
       if(m===pl)lx=x0-R;else if(m===pr)lx=x1+R;else if(m===pb)lz=z0-R;else lz=z1+R;moved=true;}}
     if(moved)[x,z]=toWorld(sh,lx,lz);}
   return[x,z];
 }
-function shellAt(x,z){for(const sh of SHELLS){if(Math.abs(sh.x-x)>12||Math.abs(sh.z-z)>12)continue;const[lx,lz]=toLocal(sh,x,z);if(Math.abs(lx)<SW/2-.3&&Math.abs(lz)<SD/2-.3)return sh;}return null;}
+function shellAt(x,z){for(const sh of SHELLS){if(sh.hw){const[u,v]=toLocal(sh,x,z);if(Math.abs(u)<sh.hw-.3&&Math.abs(v)<sh.hd-.3)return sh;continue;}
+    if(Math.abs(sh.x-x)>12||Math.abs(sh.z-z)>12)continue;const[lx,lz]=toLocal(sh,x,z);if(Math.abs(lx)<SW/2-.3&&Math.abs(lz)<SD/2-.3)return sh;}return null;}
 function nearShellFront(x,z,r){let b=null,bd=r;for(const sh of SHELLS){const d=Math.hypot(sh.fx-x,sh.fz-z);if(d<bd){bd=d;b=sh;}}return b;}
 function roomSpot(){if(!P.inside)return null;const[lx,lz]=toLocal(P.inside,FT.x,FT.z);if(P.inside.type==='hotel')return hotelSpot(lx,lz);if(P.inside.type==='track')return lz<-1.4&&lz>-3.8&&Math.abs(Math.abs(lx)-4.4)<2.9?lx<0?'bets':'hire':null;if(P.inside.type==='bank')return Math.abs(lx)<5.2&&lz<-1.9?'counter':null;if(P.inside.type==='depot')return lx>-6.4&&lx<-.9&&lz>1.9&&lz<4.4?'counter':null;return Math.abs(lx)<4.5&&lz<.5?'counter':null;}
 

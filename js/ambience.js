@@ -9,13 +9,14 @@ function ambLoop(name,panned){
   const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=16000;const g=ac.createGain();g.gain.value=0;src.connect(f);f.connect(g);let pan=null;
   if(panned){pan=makePanner();g.connect(pan);pan.connect(audio.sfxBus);}else g.connect(audio.sfxBus);
   src.start(0,Math.random()*src.buffer.duration);return{src,f,g,pan};}
-const ROOM_LOOP={track:['cafe-room',.6],cafe:['cafe-room',.9],games:['arcade-room',.55],depot:['depot-room',.6]};
+const ROOM_LOOP={mall:['cafe-room',.5],track:['cafe-room',.6],cafe:['cafe-room',.9],games:['arcade-room',.55],depot:['depot-room',.6]};
 /* who somebody is by ear: voice and name go with how they look, and stay theirs */
 const FOLK={f:['Maud','Priya','Bea','Nesta','Ada','Dilys','Wren','Jools'],m:['Old Terry','Callum','Mr Fenn','Hamish','Kofi','Sid','Gwyn','Ravi']};
 const sexOf=w=>w.kind==='coat'?'f':'m';
 function whoIs(w){const g=sexOf(w),n=Math.floor(w.look*997);return{g,name:FOLK[g][n%8],v:g+(n%2+1),par:n%2};}
 function sayAt(key,x,y,z,vol){sfxAt(key,vol||1.7,x,y,z);}
 function footing(){
+  if(P.inside&&P.inside.type==='mall')return mallSpot()==='clothes'?['step-wood',.5]:['step-pave',.34];
   if(P.inside)return P.inside.type==='depot'?['step-pave',.32]:P.inside.type==='games'?['step-grass',.22]:['step-wood',.5];
   const r=roadAt(FT.x,FT.z,FT.y);if(r&&(r.on||r.d<r.r.half+3.2&&(r.r.cls==='street'||r.r.cls==='pedestrian'||(r.r.cls!=='lane'&&(p=>p&&p.type!=='village'&&Math.hypot(p.x-FT.x,p.z-FT.z)<p.R*.9)(placeOf(FT.x,FT.z))))))return['step-pave',.36];
   if(nearPad(FT.x,FT.z,0))return['step-pave',.36];return['step-grass',.42];}

@@ -30,7 +30,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </style>
 <script>
 /* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
-(function(){var o=document.getElementById('loadOv'),n=0,tot=48,p=0,done=false;
+(function(){var o=document.getElementById('loadOv'),n=0,tot=50,p=0,done=false;
 window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
 document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done)document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
@@ -191,6 +191,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
     <p>Courier riding across the fictional Kingdom of Aldmoor. Pick up jobs at town depots, deliver them to other towns, refuel and warm up at services.</p>
     <div class="coop">
       <label for="coopName">Your name</label><input id="coopName" type="text" maxlength="14" placeholder="On your number plate" autocomplete="off" spellcheck="false">
+      <span>You are</span><div id="coopSex" role="group" aria-label="You are"></div>
       <span>Your bike</span><div id="coopCols"></div>
       <span>Your hair</span><div id="coopHair"></div>
       <span>Co-op</span><div class="cst"><b id="coopSt">Riding solo</b><button type="button" id="coopInvite" hidden>Copy invite link</button></div>
@@ -210,6 +211,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 .coop input{font:700 15px Rubik,sans-serif;color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:9px 10px;width:100%;box-sizing:border-box}
 .coop input:focus-visible,#coopCols button:focus-visible,#coopHair button:focus-visible{outline:2px solid #ffb347;outline-offset:2px}#coopCols,#coopHair{display:flex;gap:8px;flex-wrap:wrap}#coopCols button,#coopHair button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0}#coopHair button.long{height:42px;border-radius:15px 15px 9px 9px}#coopCols button.on,#coopHair button.on{border-color:#fff;box-shadow:0 0 0 2px #ffb347}
 #coopSt{color:#7cf2a0}.cst{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}#coopInvite{font:700 14px Rubik,sans-serif;color:#1b1230;background:#ffb347;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}#coopInvite:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#coopSex{display:flex;gap:8px}#coopSex button{min-height:36px;min-width:84px;border:2px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(0,0,0,.35);color:#fff;font:700 14px Rubik,sans-serif;cursor:pointer}#coopSex button.on{border-color:#fff;box-shadow:0 0 0 2px #ffb347;background:rgba(255,179,71,.22)}#coopSex button:focus-visible{outline:2px solid #ffb347;outline-offset:2px}
 .vol{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;margin:10px 0;text-align:left;font-weight:700}
 .vol input{width:100%;accent-color:#ffb347;height:28px}
 #gfxBtns button{flex:1;min-height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font:700 14px Rubik,sans-serif;cursor:pointer}
@@ -263,7 +265,9 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/jobs.js"></script>
 <script src="js/phone.js"></script>
 <script src="js/places.js"></script>
+<script src="js/style.js"></script>
 <script src="js/courier.js"></script>
+<script src="js/mall.js"></script>
 <script src="js/coop.js"></script>
 <script src="js/ferry.js"></script>
 <script src="js/border.js"></script>

@@ -39,7 +39,7 @@ async function wsConnect(){
   open();
 }
 function setStatus(s){COOP.status=s;const e=$('coopSt');if(e)e.textContent=s;}
-function gone(id){const m=COOP.mates.get(id);COOP.peers.delete(id);if(m){scene.remove(m.g,m.walk.g);if(m.eng)try{m.eng.src.stop();}catch(_){}COOP.mates.delete(id);if(started)tell('dispatch',[m.name+' has clocked off.']);}
+function gone(id){const m=COOP.mates.get(id);COOP.peers.delete(id);if(m){scene.remove(m.g,m.walk.g);undressMate(m);if(m.eng)try{m.eng.src.stop();}catch(_){}COOP.mates.delete(id);if(started)tell('dispatch',[m.name+' has clocked off.']);}
   if(!COOP.peers.size&&COOP.link)setStatus('Waiting for a riding mate');}
 function heard(id,s){
   if(!s||typeof s!=='object'||!Array.isArray(s.p))return;
@@ -53,6 +53,7 @@ function heard(id,s){
     pz:!!s.z,w:Array.isArray(s.w)?[num(s.w[0],0,24,12),num(s.w[1],0,1,0),num(s.w[2],0,1,0),Math.floor(num(s.w[3],0,1e6,0))]:null,job:j,ride:typeof s.r==='string'?s.r.slice(0,24):'',done:Array.isArray(s.d)?{key:String(s.d[0]).slice(0,24),pay:num(s.d[1],0,3000,0),ok:!!s.d[2]}:null,
     horn:num(s.h,0,1e9,0),wave:num(s.g,0,1e9,0),cars:Array.isArray(s.k)&&s.k.length<=2+45*6?s.k:null,gig:P0.gig,hornSeen:P0.hornSeen,waveSeen:P0.waveSeen};
   st.fer=s.f===0||s.f===1?s.f:-1;st.ffer=s.ff===0||s.ff===1?s.ff:-1;if(st.fer>=0){st.lx=clamp(st.x,-12,12);st.lz=clamp(st.z,-45,45);}if(st.ffer>=0){st.lfx=clamp(st.fx,-12,12);st.lfz=clamp(st.fz,-45,45);}
+  st.look=lookOk(s.a,st.hair);st.lk=st.look.join();
   st.dmg=num(s.m,0,100,0);st.pol=polHeard(s.v);st.ind=s.y===1||s.y===-1?s.y:0;st.hire=Array.isArray(s.q)&&['solo','cars','mates'].includes(s.q[1])?{stamp:Math.floor(num(s.q[0],0,1e9,0)),kind:s.q[1],by:st.name,t0:num(s.q[2],0,1e10,0),until:num(s.q[3],0,1e10,0),pace:num(s.q[4],.8,1.6,1)}:null;st.run=Array.isArray(s.x)?[num(s.x[0],0,1e9,0),num(s.x[1],-1e3,1e5,0),num(s.x[2],0,1e4,0)]:null;
   st.room=Array.isArray(s.b)?Math.round(num(s.b[0],0,4,0)):0;st.shut=st.room&&!!s.b[2];st.inAt=st.room?num(s.b[1],0,1e15,0):0;onDeck(st);COOP.peers.set(id,st);
 }
@@ -70,6 +71,7 @@ function myState(){
     f:AB.bike>=0?AB.bike:null,ff:P.foot&&AB.foot>=0?AB.foot:null,z:paused||!started?1:null,w:[r1(W.hour,1000),r1(W.rain,1000),r1(W.rainT,100),W.day],q:hireOk(HIRE.mine)?[HIRE.mine.stamp,HIRE.mine.kind,r1(HIRE.mine.t0,100),r1(HIRE.mine.until,10),r1(HIRE.mine.pace,1000)]:null,x:HIRE.run?[HIRE.run.stamp,r1(HIRE.run.q,10),r1(HIRE.run.fin,100)]:null,r:COOP.ride?COOP.ride.key:null,d:COOP.done,h:COOP.horn,g:COOP.wave,j:null};
   /* aboard a ferry: positions are given relative to the boat, so nobody slides about on deck */
   if(AB.bike>=0){const b=BOATS[AB.bike];s.p[0]=r1(P.pos.x-b.x,100);s.p[2]=r1(P.pos.z-b.z,100);}if(P.foot&&AB.foot>=0){const b=BOATS[AB.foot];s.p[9]=r1(FT.x-b.x,100);s.p[11]=r1(FT.z-b.z,100);}
+  s.a=LOOK;   /* what you're wearing: see style.js */
   if(P.job){const t=TIERS.indexOf(P.job.tier);if(!P.job.key)P.job.key=Math.random().toString(36).slice(2,10);s.j=[P.job.key,t,TIERS[t].cargo.indexOf(P.job.cargo),towns.indexOf(P.job.dest),Math.round(P.job.left),Math.round(P.job.cond),P.job.pay,['bay','hand','bike','shelf'].indexOf(P.job.at),towns.indexOf(P.job.from)];}
   s.k=trafficList();return s;
 }
@@ -109,21 +111,25 @@ function roadUsers(){const a=[{x:bodyX(),z:bodyZ(),y:P.foot?(FT.y??P.pos.y):P.po
 
 /* ---- your mates in the world ---- */
 function makeMate(s){
-  const g=new THREE.Group(),tilt=new THREE.Group();g.add(tilt);const col=BIKECOLS[s.col][1],lens=headM.clone(),bk=makeCourierBike({head:lens,tail:tailM,stand:true,gloves:true,col});tilt.add(bk.g);
+  const g=new THREE.Group(),tilt=new THREE.Group();g.add(tilt);const col=BIKECOLS[s.col][1],lens=headM.clone(),bk=makeCourierBike({head:lens,tail:tailM,stand:true,gloves:true,col});tilt.add(bk.g);gloveBike(bk,s.look[3]);
   /* their name is on the number plate */
   const t=canTex(256,170,(c,w,h)=>{c.fillStyle='#f2c230';c.fillRect(0,0,w,h);c.fillStyle='#111';c.textAlign='center';c.textBaseline='middle';let q=92;const n=s.name.toUpperCase();c.font='900 '+q+'px Rubik, sans-serif';while(c.measureText(n).width>232)c.font='900 '+(--q)+'px Rubik, sans-serif';c.fillText(n,w/2,h/2+4);});
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(.18,.12),new THREE.MeshBasicMaterial({map:t}));pl.position.set(0,.571,1.021);pl.rotation.x=-.2;tilt.add(pl);
   const hp=new THREE.Mesh(hpG,hpMat);hp.position.z=-.8;hp.renderOrder=2;g.add(hp);
-  const seat=makeCourier({col,hair:s.hair}),walk=makeCourier({col,hair:s.hair});tilt.add(seat.g);scene.add(g,walk.g);for(const q of[g,walk.g])q.traverse(o=>{if(o.isMesh&&o!==hp)o.castShadow=GFX.q>=2;});
-  return{g,tilt,bk,lens,hp,seat,walk,ph:0,amp:0,s,name:s.name,hair:s.hair,col:s.col,x:s.x,y:s.y,z:s.z,yaw:s.yaw,fx:s.fx,fy:s.fy,fz:s.fz,fyaw:s.fyaw,lean:0,wv:0,eng:null};
+  const kit=courierKit(s.look,col),seat=makeCourier({kit,seed:s.hair}),walk=makeCourier({kit,seed:s.hair}),lid=newLid(kit);walk.g.scale.setScalar(BUILDS[s.look[0]].h);tilt.add(seat.g);scene.add(g,walk.g);for(const q of[g,walk.g])q.traverse(o=>{if(o.isMesh&&o!==hp)o.castShadow=GFX.q>=2;});
+  return{kit,lid,lk:s.lk,g,tilt,bk,lens,hp,seat,walk,ph:0,amp:0,s,name:s.name,hair:s.hair,col:s.col,x:s.x,y:s.y,z:s.z,yaw:s.yaw,fx:s.fx,fy:s.fy,fz:s.fz,fyaw:s.fyaw,lean:0,wv:0,eng:null};
 }
+/* they've changed: new clothes on the same bones, and the old ones thrown away */
+function dressMate(m,s){const old=m.kit,kit=m.kit=courierKit(s.look,BIKECOLS[m.col][1]);m.lk=s.lk;dressCourier(m.seat,kit);dressCourier(m.walk,kit);m.walk.g.scale.setScalar(BUILDS[s.look[0]].h);m.lid.geometry=kit.G.lid;gloveBike(m.bk,s.look[3]);old.dispose();}
+const undressMate=m=>{if(m.lid.parent)m.lid.parent.remove(m.lid);m.kit.dispose();};
 const turn_=(a,b,k)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*k;};
 function updateMates(dt,live){
   const now=performance.now()/1000;
   for(const[id,s]of COOP.peers){
     let m=COOP.mates.get(id);
-    if(m&&(m.col!==s.col||m.name!==s.name||m.hair!==s.hair)){scene.remove(m.g,m.walk.g);if(m.eng)try{m.eng.src.stop();}catch(_){}COOP.mates.delete(id);m=null;}
+    if(m&&(m.col!==s.col||m.name!==s.name)){scene.remove(m.g,m.walk.g);undressMate(m);if(m.eng)try{m.eng.src.stop();}catch(_){}COOP.mates.delete(id);m=null;}
     if(!m){const fresh=!s.met;m=makeMate(s);COOP.mates.set(id,m);if(started&&!s.gig){crewIn(s.name);}s.gig=true;setStatus('Riding with '+[...COOP.peers.values()].map(q=>q.name).join(', '));}
+    if(m.lk!==s.lk)dressMate(m,s);
     onDeck(s);if(s.fer>=0){m.x+=BOATS[s.fer].dx;m.z+=BOATS[s.fer].dz;}if(s.ffer>=0){m.fx+=BOATS[s.ffer].dx;m.fz+=BOATS[s.ffer].dz;}
     const age=Math.min(now-s.at,.6),nv=m.s!==s;m.s=s;
     /* where they are now: last word plus how far they'll have gone since */
@@ -136,6 +142,7 @@ function updateMates(dt,live){
     m.wv=Math.max(0,m.wv-dt);
     if(s.horn!==s.hornSeen){if(s.hornSeen!==undefined&&live)sfxAt('coop-horn',1.2,m.x,m.y+1,m.z);s.hornSeen=s.horn;}
     if(s.wave!==s.waveSeen){if(s.waveSeen!==undefined)m.wv=2.4;s.waveSeen=s.wave;}
+    lidGoes(m.lid,s.foot,m.bk.g,s.inside&&s.room&&Math.hypot(s.fx-INN.x,s.fz-INN.z)<11?s.room:0);
     m.seat.g.visible=!s.foot;m.walk.g.visible=s.foot;for(const h of m.bk.hands)h.visible=!s.foot;
     if(!s.foot){courierRide(m.seat,m.bk,dt,Math.abs(s.v)<.6,m.wv>0);}
     else{if(Math.hypot(s.fx-m.fx,s.fz-m.fz)>15){m.fx=s.fx;m.fy=s.fy;m.fz=s.fz;}const f=1-Math.exp(-dt*10);m.fx+=(s.fx-m.fx)*f;m.fy+=(s.fy-m.fy)*f;m.fz+=(s.fz-m.fz)*f;m.fyaw=turn_(m.fyaw,s.fyaw,f);m.ph+=dt*6.4*Math.max(.001,s.walk);m.amp=lerp(m.amp,Math.min(1.35,s.walk*1.15),Math.min(1,dt*8));
@@ -203,7 +210,8 @@ function drawMates(g,T,w,h,big){for(const m of COOP.mates.values()){const x=m.s.
 {const nm=$('coopName'),sw=$('coopCols');nm.value=COOP.name;
  nm.oninput=()=>{COOP.name=cleanName(nm.value);try{localStorage.setItem('lm-name',COOP.name);}catch(_){}};
  BIKECOLS.forEach(([n,c],i)=>{const b=document.createElement('button');b.type='button';b.title=n;b.setAttribute('aria-label',n+' bike');b.style.background='#'+c.toString(16).padStart(6,'0');b.onclick=()=>{COOP.col=i;try{localStorage.setItem('lm-col',i);}catch(_){}paintOwnBike();[...sw.children].forEach((q,k)=>q.classList.toggle('on',k===i));};b.classList.toggle('on',i===COOP.col);sw.appendChild(b);});
- const hw=$('coopHair');HAIRDOS.forEach(([n,c,l],i)=>{const b=document.createElement('button');b.type='button';b.title=n;b.setAttribute('aria-label',n+' hair');b.style.background='#'+c.toString(16).padStart(6,'0');if(l)b.className='long';b.onclick=()=>{COOP.hair=i;try{localStorage.setItem('lm-hair',i);}catch(_){}[...hw.children].forEach((q,k)=>q.classList.toggle('on',k===i));};b.classList.toggle('on',i===(COOP.hair||0));hw.appendChild(b);});
+ const hw=$('coopHair');HAIRDOS.forEach(([n,c,l],i)=>{const b=document.createElement('button');b.type='button';b.title=n;b.setAttribute('aria-label',n+' hair');b.style.background='#'+c.toString(16).padStart(6,'0');if(l)b.className='long';b.onclick=()=>{COOP.hair=i;pickHair(i);try{localStorage.setItem('lm-hair',i);}catch(_){}[...hw.children].forEach((q,k)=>q.classList.toggle('on',k===i));};b.classList.toggle('on',hairIs(i));hw.appendChild(b);});
+ {const xw=$('coopSex');['Man','Woman'].forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;const on=()=>[...xw.children].forEach((q,k)=>{q.classList.toggle('on',k===LOOK[0]);q.setAttribute('aria-pressed',k===LOOK[0]);});b.onclick=()=>{pickSex(i);on();};xw.appendChild(b);on();});}
  nm.addEventListener('keydown',e=>e.stopPropagation());
  $('go').addEventListener('click',()=>{if(!COOP.gone){COOP.gone=true;COOP.t0=Date.now();}if(!COOP.name){COOP.name='Rider '+(10+Math.floor(Math.random()*90));}paintOwnBike();});
  coopConnect();}

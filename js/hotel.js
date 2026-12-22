@@ -11,8 +11,9 @@ function hotelSpot(lx,lz){
   {const d=HDOORS[P.room];if(d&&Math.abs(lx-d.s*1.16)<1.35&&Math.abs(lz-d.zd)<1.0)return'door';}
   if(lx>-7&&lx<-2.9&&lz>3.4&&lz<5.2)return'desk';
   const o=HROOMS[(P.room||1)-1];if((W.hour>18||W.hour<5)&&Math.abs(lx-o.s*5.3)<2&&Math.abs(lz-(o.zh-o.q*1.05))<1.9&&(lz-(-2.65))*o.q>0)return'bed';
+  if(wardrobeSpot(lx,lz))return'wardrobe';
   return null;}
-function hotelPrompt(sp){return sp==='door'?(HDOORS[P.room].shut?'E: Open your door':'E: Shut your door'):sp==='desk'?'E: Ask at reception':sp==='bed'?'E: Sleep until morning':'';}
+function hotelPrompt(sp){return sp==='wardrobe'?'E: Open the wardrobe':sp==='door'?(HDOORS[P.room].shut?'E: Open your door':'E: Shut your door'):sp==='desk'?'E: Ask at reception':sp==='bed'?'E: Sleep until morning':'';}
 function toHotel(){
   MSG.later=null;const o=myRoom(),bay=hotelBay(o.n-1);P.room=o.n;if(P.job&&P.job.at==='hand')P.job.at=P.job.going?'bike':'bay';AB.bike=AB.foot=-1;
   P.v=P.rev=P.revHold=P.steer=P.lean=0;P.limiter=0;P.idx=-1;P.shake=P.crashT=0;P.fuel=Math.max(P.fuel,25);P.dmg=Math.min(P.dmg||0,88);P.pos.set(bay.x,surfaceH(bay.x,bay.z),bay.z);P.yaw=bay.yaw;
@@ -29,6 +30,7 @@ function sleepIn(){
   blackout(()=>{if(W.hour>7)W.day++;W.hour=7;P.warm=100;W.rainT=0;});}
 function hotelUse(sp){
   if(sp==='door')return flipDoor();if(sp==='bed')return sleepIn();
+  if(sp==='wardrobe')return openStyle('wardrobe');
   if(sp!=='desk')return;
   openMenu('The Lantern Hotel',[
     {label:'Which room am I in?',sub:'Room '+P.room+', down the corridor',act:()=>{closeBoard();}},
