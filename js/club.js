@@ -123,7 +123,7 @@ function clubSound(dt,live,d,inside){
     clubStep(q.R,q.n,Math.max(q.at,now+.002));q.n++;q.at+=CSTEP/q.rate;}
   /* full inside, loudest on the floor; thumping through the wall outside */
   const p=CLUB.party,vol=VOL.radio*lerp(.26,1,p),[lx,lz]=toLocal(CLUB.sh,bodyX(),bodyZ()),fd=Math.hypot(Math.max(0,Math.abs(lx)-3.3),Math.max(0,Math.abs(lz+.6)-2.7));
-  q.in.gain.setTargetAtTime(inside?vol*lerp(1.3,.8,clamp(fd/5,0,1)):0,now,.12);q.fi.frequency.setTargetAtTime(lerp(2600,16000,p),now,.3);
+  q.in.gain.setTargetAtTime(inside?vol*lerp(1.05,.66,clamp(fd/5,0,1)):0,now,.12);q.fi.frequency.setTargetAtTime(lerp(2600,16000,p),now,.3);
   const w=clamp((d-1)/26,0,1);q.og.gain.setTargetAtTime(inside?0:vol*.75*(1-smooth(35,72,d)),now,.15);for(const f of[q.f1,q.f2])f.frequency.setTargetAtTime(lerp(620,170,Math.sqrt(w)),now,.12);
   CLUB.heard=pos-(ac.outputLatency||0);
 }
@@ -318,10 +318,11 @@ function clubMenu(){
 let _clubSeen=0;
 function updateClub(dt,live){
   const s=CLUB.sh||(CLUB.sh=SHELLS.find(q=>q.type==='club')||null);if(!s)return;
-  const x=bodyX(),z=bodyZ(),d=Math.hypot(s.fx-x,s.fz-z),inside=P.inside===s;CLUB.heard=null;if(!CLUB.sky)CLUB.sky=hemi.color.clone();hemi.color.copy(CLUB.sky);
+  const x=bodyX(),z=bodyZ(),d=Math.hypot(s.fx-x,s.fz-z),inside=P.inside===s;CLUB.heard=null;
   if(started){clubSound(dt,live,d,inside);clubMaud(dt);}
   if(CLUB.dance&&(!inside||!P.foot||live&&(keys['w']||keys['a']||keys['s']||keys['d']||keys['arrowup']||keys['arrowdown']||keys['arrowleft']||keys['arrowright'])))clubStop();
-  if(MYSELF)MYSELF.walk.dance=CLUB.dance;
+  if(MYSELF){MYSELF.walk.dance=CLUB.dance;clubLit(MYSELF.walk.g,inside&&CLUB.party>0);}
+  for(const m of COOP.mates.values())clubLit(m.walk.g,CLUB.party>0&&m.s.foot&&m.s.inside&&Math.hypot(m.fx-s.x,m.fz-s.z)<11);
   if(d>190){if(CLUB.dyn)CLUB.dyn.visible=CLUB.ext.visible=false;clubFigure(0);return;}
   if(!CLUB.dyn)clubOpen();
   /* the beat, from what's coming out of the speakers if anything is */
@@ -335,9 +336,7 @@ function updateClub(dt,live){
   const pal=CLUBPAL[pl.T.hue],rot=pl.bar>>3,k1=Math.min(1,(dt||.016)*2.2),U=CFX,first=!CLUB.lit;CLUB.lit=1;for(let k=0;k<4;k++)U.uP.value[k].lerp(pal[(k+rot)%4],first?1:k1);
   U.uBeat.value=CLUB.beat;U.uParty.value=pt;U.uPulse.value=CLUB.calm?0:.45+.55*CLUB.energy;U.uSpin.value=(FX.time.value*.012)%1;
   const D=CLUB.calm?.5:.5+.5*Math.cos(CLUB.beat*6.28318),fc=U.uFC.value;fc.setRGB(0,0,0);for(let k=0;k<4;k++)fc.add(U.uP.value[k]);fc.multiplyScalar(.25*(.72+.28*D)*(.75+.25*CLUB.energy));
-  const RM=ROOM_MATS.club.uniforms;RM.uAmb.value.setRGB(lerp(.62,.17,pt),lerp(.61,.13,pt),lerp(.60,.23,pt));RM.uLC.value.setRGB(lerp(.95,.10,pt),lerp(.97,.06,pt),lerp(1,.14,pt));
-  /* couriers are lit by the world's own sky light, so indoors at night that light turns the colour of the room (env.js sets it afresh every frame) */
-  if(inside&&pt>0){_pc.copy(fc).multiplyScalar(1.1).addScalar(.38);hemi.color.lerp(_pc,pt);hemi.groundColor.lerp(_pc.copy(fc).multiplyScalar(1.5).addScalar(.12),pt);hemi.intensity=lerp(hemi.intensity,1.25,pt);}
+  const RM=ROOM_MATS.club.uniforms;RM.uAmb.value.setRGB(lerp(.62,.22,pt),lerp(.61,.17,pt),lerp(.60,.29,pt));RM.uLC.value.setRGB(lerp(.95,.10,pt),lerp(.97,.06,pt),lerp(1,.14,pt));
   CLUB.ball.rotation.y=U.uSpin.value*6.28318*6;
   {const im=CLUB.beams,q=CLUB.beat*(CLUB.calm?.12:.3927);im.visible=pt>.02;for(let k=0;k<4;k++){const O=U.uBO.value[k],T=U.uBT.value[k],a=q*(k%2?1:-1)+k*1.7;T.set(Math.sin(a)*3.6,.05,-.6+Math.cos(a*.75+k)*2.9);_pv.subVectors(O,T);const l=_pv.length();_pv.divideScalar(l);_pq.setFromUnitVectors(_pY,_pv);_pm4.compose(_pv.copy(O),_pq,_ps.set(1,l,1));im.setMatrixAt(k,_pm4);im.setColorAt(k,U.uP.value[k]);}im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;}
   if(CLUB.nowN!==pl.T.name){CLUB.nowN=pl.T.name;const c=CLUB.nowT.image.getContext('2d');c.fillStyle='#0a080e';c.fillRect(0,0,1024,96);c.fillStyle='#ff8ac0';c.font='800 44px Rubik, sans-serif';c.textBaseline='middle';c.textAlign='center';c.fillText('NOW PLAYING: '+pl.T.name.toUpperCase(),512,50);CLUB.nowT.needsUpdate=true;}
@@ -346,6 +345,14 @@ function updateClub(dt,live){
   /* a quiet word when you've danced with your mate a while */
   if(CLUB.dance&&live){let m=null;for(const q of COOP.mates.values())if(q.s.dance&&Math.hypot(q.fx-FT.x,q.fz-FT.z)<3)m=q;CLUB.pals=m?CLUB.pals+dt:0;if(CLUB.pals>8&&!told('dancefloor'))note('Crew','You and '+m.name+' own that floor');}
 }
+/* couriers wear materials lit by the sky, which leaves them black in here: while they're in the club at night each of
+   those is swapped for a twin that also takes the room's colours, and swapped back after */
+const _ctw=new Map();
+function clubTwin(m){let t=_ctw.get(m);if(t)return t;t=m.clone();const was=m.onBeforeCompile,key=m.customProgramCacheKey();t.customProgramCacheKey=()=>'club'+key;
+  t.onBeforeCompile=(sh,g)=>{was.call(m,sh,g);Object.assign(sh.uniforms,{uCLit:CFX.uParty,uCFl:CFX.uFC,uCPa:CFX.uP});sh.fragmentShader='uniform float uCLit;uniform vec3 uCFl,uCPa[4];\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    {vec3 cn=normalize((vec4(normalize(vNormal),0.)*viewMatrix).xyz);totalEmissiveRadiance+=uCLit*.70*diffuseColor.rgb*(vec3(.30,.27,.36)+uCFl*(.55-.25*cn.y)+uCPa[0]*.55*max(0.,cn.x)+uCPa[1]*.55*max(0.,-cn.x)+vec3(.34,.32,.36)*max(0.,cn.y));}`);};
+  t.userData={clubOf:m};_ctw.set(m,t);return t;}
+function clubLit(g,on){if(!on&&!g.userData.club)return;g.userData.club=on;g.traverse(o=>{const m=o.isMesh&&o.material;if(!m||!m.isMeshPhongMaterial)return;if(on){if(!m.userData.clubOf)o.material=clubTwin(m);}else if(m.userData.clubOf)o.material=m.userData.clubOf;});}
 /* people come and go behind your back, and budge up if you stand among them */
 const _cf=new THREE.Frustum(),_cS=new THREE.Sphere(new THREE.Vector3(),1.1);
 function clubFolk(dt,s,inside,pt,lv){
@@ -365,7 +372,7 @@ function clubFolk(dt,s,inside,pt,lv){
 function clubFigure(dt){
   const on=CLUB.third&&CLUB.dance>0;if(!on){if(CLUB.me)CLUB.me.g.visible=false;CLUB.eye=null;return;}
   const key=COOP.col+'/'+COOP.hair;if(CLUB.meKey!==key){if(CLUB.me)scene.remove(CLUB.me.g);CLUB.meKey=key;CLUB.me=makeCourier({col:BIKECOLS[COOP.col][1],hair:COOP.hair||0});scene.add(CLUB.me.g);}
-  const c=CLUB.me;c.g.visible=true;c.dance=CLUB.dance;c.g.position.set(FT.x,(FT.y||0)+.03,FT.z);c.g.rotation.y=CLUB.yaw;courierWalk(c,0,0,false);if(MYSELF)MYSELF.walk.g.visible=false;
+  const c=CLUB.me;c.g.visible=true;c.dance=CLUB.dance;clubLit(c.g,CLUB.party>0);c.g.position.set(FT.x,(FT.y||0)+.03,FT.z);c.g.rotation.y=CLUB.yaw;courierWalk(c,0,0,false);if(MYSELF)MYSELF.walk.g.visible=false;
   FT.pitch=clamp(FT.pitch,-.9,.45);const s=CLUB.sh,cp=Math.cos(FT.pitch),fx=-Math.sin(FT.yaw)*cp,fy=Math.sin(FT.pitch),fz=-Math.cos(FT.yaw)*cp,ty=(FT.y||0)+1.22;let r=2.7;
   for(;r>.9;r-=.1){const y=ty-fy*r-(FT.y||0),[a,b]=toLocal(s,FT.x-fx*r,FT.z-fz*r);if(Math.abs(a)<8.3&&b<6.3&&b>-6.3&&y>.35&&y<3.75&&(b>-3.3||y>1.6&&b>-3.8))break;}
   CLUB.eye=CLUB.eye||new THREE.Vector3();CLUB.eye.set(FT.x-fx*r,ty-fy*r,FT.z-fz*r);rig.position.copy(CLUB.eye);leanG.rotation.z=0;}
