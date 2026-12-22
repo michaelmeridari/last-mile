@@ -69,6 +69,6 @@ function updateDamage(dt,live){
   if(!live)return;
   /* missing a beat */
   if(_cough>0)_cough-=dt;else if(P.dmg>=72&&P.v>3&&!P.foot&&Math.random()<dt*lerp(.15,.8,(P.dmg-72)/28)){_cough=.18+Math.random()*.4;sfx('step-wood',.25);}
-  if((_skT-=dt)<0){_skT=3;skint();tuneTip();}
+  if((_skT-=dt)<0){_skT=3;skint();tuneTip();visaTip();}
 }
 let _skT=5;

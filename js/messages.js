@@ -34,7 +34,7 @@ function helpMenu(){const T=(l,...s)=>[l,()=>tell('dispatch',s)];
 
 /* ---- jobs by message: Maud holds one for you at a depot nearby ---- */
 function offer(asked){
-  const near=towns.slice().sort((a,b)=>Math.hypot(a.x-bodyX(),a.z-bodyZ())-Math.hypot(b.x-bodyX(),b.z-bodyZ())),from=near[Math.random()<.7?0:1]||near[0],T=TIERS.filter(t=>!t.rep||P.rep>=t.rep),j=makeJob(from,pick(T));
+  const near=towns.filter(t=>!visaBars(t.x,t.z)).sort((a,b)=>Math.hypot(a.x-bodyX(),a.z-bodyZ())-Math.hypot(b.x-bodyX(),b.z-bodyZ())),from=near[Math.random()<.7?0:1]||near[0],T=TIERS.filter(t=>!t.rep||P.rep>=t.rep),j=makeJob(from,pick(T));
   const a='£'+j.pay+' for '+({Standard:'a standard run',Express:'an express run',Priority:'a priority run',Fragile:'something fragile'})[j.tier.name]+': '+j.cargo.toLowerCase()+' from '+from.name+' to '+j.dest.name+', '+(j.d/1000).toFixed(1)+' km.';
   tell('dispatch',asked?[a]:[P.done&&MSG.soon?pick(['While you\'re over that way, there\'s this if you want it.','Nice work. Fancy another?','There\'s one going near you, no pressure.']):pick(['Something\'s just come in, if you\'re at a loose end.','No rush, but this one\'s near you.','If you fancy some work, I\'ve got one close by.']),a],[['I\'ll take it',()=>{MSG.held=j;MSG.way=from;tell('dispatch',['It\'s yours. I\'ve put the '+from.name+' depot on your GPS, and it\'ll be waiting in the back. Give them your name at the desk.']);},'job'],['Anything else?',()=>offer(true),'job'],['Not right now',()=>{MSG.idle=-120;tell('dispatch',['Righto. You know where I am.']);},'job']]);
 }
@@ -104,7 +104,7 @@ function watchThings(dt){
   if(!busy&&!P.job&&!COOP.ride&&!M.held&&M.step===9&&!M.q.dispatch.length&&!M.opt.dispatch.length)M.idle+=dt;
   if(M.idle>50){M.idle=-60;offer();M.soon=0;}
 }
-function nearServices(){let b=null,bd=1e12;for(const l of LOCS){if(l.type!=='services')continue;const d=Math.hypot(l.x-P.pos.x,l.z-P.pos.z);if(d<bd){bd=d;b=l;}}return b;}
+function nearServices(){let b=null,bd=1e12;for(const l of LOCS){if(l.type!=='services'||visaBars(l.x,l.z))continue;const d=Math.hypot(l.x-P.pos.x,l.z-P.pos.z);if(d<bd){bd=d;b=l;}}return b;}
 function needHelp(s){MSG.opt.recovery=[];tell('recovery',[s],[['Send the truck, please (£40)',()=>truck()],[homeNick()?'Take me home (free)':'Take me back to the hotel (free)',()=>lift()],['I\'m all right, thanks',()=>tell('recovery',['Right you are. Ring if you need us.'])]]);}
 
 /* ---- the phone in the corner ---- */

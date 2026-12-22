@@ -61,7 +61,7 @@ function spawnOne(v,minD,px,pz){
     if(mateNear(m.x,m.z,minD))continue;   /* nothing pops up in front of your mate either */
     let dir=e.fwd&&e.bwd?(rnd()<.5?1:-1):e.fwd?1:-1;
     let clash=false;for(const o of traffic)if(o.on&&Math.hypot(o.mesh.position.x-m.x,o.mesh.position.z-m.z)<30){clash=true;break;}if(clash)continue;
-    v.e=e;v.s=s;v.dir=dir;v.laneIx=Math.floor(rnd()*2);v.lane=v.lt=laneFor(v,e);v.on=true;v.wait=0;v.claim=null;
+    v.e=e;v.s=s;v.dir=dir;v.laneIx=Math.floor(rnd()*2);v.lane=v.lt=laneFor(v,e);v.on=true;v.wait=0;v.claim=null;v.nv=plateHome(m.x,m.z);
     v.cruise=v.rural?rr(10,13):v.truck?rr(22,25):rr(.88,1.06);
     const q=laneXYZ(v);v.speed=Math.min(v.cruise>2?v.cruise:q.lim/3.6*v.cruise,q.lim/3.6)*.8;
     v.mesh.position.set(q.x,q.y,q.z);v.yaw=Math.atan2(-q.tx,-q.tz);v.mesh.rotation.set(0,v.yaw,0);v.mesh.visible=true;planNext(v);return true;}
