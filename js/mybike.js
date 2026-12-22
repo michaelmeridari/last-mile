@@ -32,7 +32,7 @@ function riderHand(s){
 }
 function makeCourierBike(opts){
   opts=opts||{};
-  const L=(c,flat)=>new THREE.MeshLambertMaterial({color:c,flatShading:!!flat});
+  const soft={mirs:[]},L=(c,flat)=>new THREE.MeshLambertMaterial({color:c,flatShading:!!flat});
   const body=L(opts.col||BIKE_COL,true),black=L(0x1b1c22),grey=L(0x55596a),chrome=L(0x9aa0ad),tyre=L(0x121216),seatM=L(0x24252c,true),cream=L(0xf3e6c8),ind=[new THREE.MeshBasicMaterial({color:0xa8641a}),new THREE.MeshBasicMaterial({color:0xa8641a})],glove=L(0xb9854f,true),jacket=L(0x3a4a6a,true),mirFace=new THREE.MeshBasicMaterial({color:0x8fa3b8});
   const g=new THREE.Group();
   const add=(par,geo,mat,x,y,z,rx,ry,rz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;par.add(m);return m;};
@@ -66,12 +66,12 @@ function makeCourierBike(opts){
   /* exhaust: header, elbow, pipe, silencer lying back along the wheel */
   tube(g,V(.13,.32,-.22),V(.17,.3,.25),.035,chrome);add(g,new THREE.SphereGeometry(.05,8,6),chrome,.17,.3,.25);
   tube(g,V(.17,.3,.25),V(.2,.44,.58),.045,chrome);
-  add(g,new THREE.CylinderGeometry(.065,.075,.36,10),grey,.21,.52,.74,1.2);
+  soft.ex=add(g,new THREE.CylinderGeometry(.065,.075,.36,10),grey,.21,.52,.74,1.2);
   /* tank with a centre stripe, seat, tail, lamps, yellow plate */
-  const tank=add(g,new THREE.SphereGeometry(.2,10,7),body,0,.87,-.2);tank.scale.set(1,.8,1.5);
+  const tank=add(g,new THREE.SphereGeometry(.2,10,7),body,0,.87,-.2);tank.scale.set(1,.8,1.5);soft.tank=tank;
   const stripe=add(g,new THREE.SphereGeometry(.2,24,7,0,Math.PI*2,Math.PI/2-.13,.26),cream,0,.87,-.2);stripe.rotation.z=Math.PI/2;stripe.scale.set(.83,1.03,1.545);
   add(g,new THREE.BoxGeometry(.26,.12,.58),seatM,0,.84,.28,-.04);
-  add(g,new THREE.BoxGeometry(.22,.14,.36),body,0,.82,.66,-.12);
+  soft.tail=add(g,new THREE.BoxGeometry(.22,.14,.36,3,2,4),body,0,.82,.66,-.12);
   add(g,new THREE.BoxGeometry(.14,.05,.04),opts.tail||L(0xff3030),0,.8,.86);
   for(const s of[-1,1])add(g,new THREE.BoxGeometry(.05,.035,.06),ind[s<0?0:1],s*.13,.79,.86);
   add(g,new THREE.BoxGeometry(.18,.12,.015),L(0xf2c230),0,.57,1.01,-.2);
@@ -98,9 +98,9 @@ function makeCourierBike(opts){
     add(steer,new THREE.CylinderGeometry(.042,.042,.32,8),black,s*.125,-.55,0);}
   for(const y of[0,-.14])add(steer,new THREE.BoxGeometry(.32,.035,.09),grey,0,y,0);
   const front=wheel(),fh=new THREE.Group();fh.position.set(0,-forkLen,0);fh.rotation.x=-.38;fh.add(front);steer.add(fh);
-  {const mg=add(fh,new THREE.TorusGeometry(R+.03,.05,5,8,1.9),body,0,0,0);mg.rotation.set(0,Math.PI/2,.62);}
+  {const mg=add(fh,new THREE.TorusGeometry(R+.03,.05,5,8,1.9),body,0,0,0);mg.rotation.set(0,Math.PI/2,.62);soft.mg=mg;}
   /* headlight (level, lens flush in the housing) and front indicators */
-  const hlG=new THREE.Group();hlG.position.set(0,-.08,-.15);hlG.rotation.x=-.38;steer.add(hlG);
+  const hlG=new THREE.Group();hlG.position.set(0,-.08,-.15);hlG.rotation.x=-.38;steer.add(hlG);soft.hl=hlG;
   add(hlG,new THREE.CylinderGeometry(.11,.11,.12,14),black,0,0,0,Math.PI/2);
   add(hlG,new THREE.CircleGeometry(.09,14),opts.head||L(0xfff6dc),0,0,-.062,0,Math.PI);
   for(const s of[-1,1]){tube(hlG,V(s*.1,-.02,.02),V(s*.2,-.02,.03),.012,black);add(hlG,new THREE.BoxGeometry(.05,.035,.045),ind[s<0?0:1],s*.225,-.02,.03);}
@@ -119,7 +119,7 @@ function makeCourierBike(opts){
     if(opts.mirrors!==false){
       /* arm: up from the bar to the back of the mirror, clear of the glass */
       tube(yoke,V(s*.26,.08,.07),V(s*.395,.2,-.012),.015,black);tube(yoke,V(s*.395,.2,-.012),V(s*.435,.255,.018),.015,black);
-      const mir=add(yoke,new THREE.BoxGeometry(.18,.1,.03),black,s*.44,.26,.04,0,s*-.2);
+      const mir=add(yoke,new THREE.BoxGeometry(.18,.1,.03),black,s*.44,.26,.04,0,s*-.2);soft.mirs.push(mir);
       if(opts.mirrorGlass){const gl=opts.mirrorGlass(s);gl.position.set(0,0,.017);gl.scale.set(1.33,1.85,1);mir.add(gl);}
       else add(mir,new THREE.PlaneGeometry(.16,.085),mirFace,0,0,.017);
     }
@@ -130,7 +130,7 @@ function makeCourierBike(opts){
     add(dg,new THREE.BoxGeometry(.33,.18,.03),grey,0,0,-.017);
     add(dg,new THREE.PlaneGeometry(.3,.15),new THREE.MeshBasicMaterial({map:opts.dash}),0,0,.001);
   }
-  return{g,ind,hands,bodyMat:body,standMesh,steer,front,rear,R,crate,yoke,box,labelC,labelT,cargo:null};
+  return{g,soft,ind,hands,bodyMat:body,standMesh,steer,front,rear,R,crate,yoke,box,labelC,labelT,cargo:null};
 }
 
 /* the cargo label on the top box: a symbol for what's inside and its name */

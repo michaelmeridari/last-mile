@@ -15,7 +15,7 @@ function hotelSpot(lx,lz){
 function hotelPrompt(sp){return sp==='door'?(HDOORS[P.room].shut?'E: Open your door':'E: Shut your door'):sp==='desk'?'E: Ask at reception':sp==='bed'?'E: Sleep until morning':'';}
 function toHotel(){
   MSG.later=null;const o=myRoom(),bay=hotelBay(o.n-1);P.room=o.n;if(P.job&&P.job.at==='hand')P.job.at=P.job.going?'bike':'bay';AB.bike=AB.foot=-1;
-  P.v=P.rev=P.revHold=P.steer=P.lean=0;P.limiter=0;P.idx=-1;P.shake=P.crashT=0;P.fuel=Math.max(P.fuel,25);P.pos.set(bay.x,surfaceH(bay.x,bay.z),bay.z);P.yaw=bay.yaw;
+  P.v=P.rev=P.revHold=P.steer=P.lean=0;P.limiter=0;P.idx=-1;P.shake=P.crashT=0;P.fuel=Math.max(P.fuel,25);P.dmg=Math.min(P.dmg||0,88);P.pos.set(bay.x,surfaceH(bay.x,bay.z),bay.z);P.yaw=bay.yaw;
   Object.assign(DRY,{x:bay.x,z:bay.z,yaw:bay.yaw,nx:bay.x,nz:bay.z,nyaw:bay.yaw,t:.7});
   P.foot=true;const lx=o.s*7.0,lz=o.zc-o.q*.55;[FT.x,FT.z]=toWorld(INN,lx,lz);FT.y=INN.y;FT.stair=FT.lx=FT.lz=undefined;P.inside=INN;{const d=HDOORS[o.n];d.shut=true;d.m.rotation.y=d.cl;}
   /* facing the door, with the bed on one side */

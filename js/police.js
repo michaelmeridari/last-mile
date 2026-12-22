@@ -30,7 +30,7 @@ function polHeard(a){if(!Array.isArray(a)||a.length<10)return null;const n=a.map
 /* ---- noticing ---- */
 const onCircuit=()=>Math.hypot(P.pos.x-TRK.x,P.pos.z-TRK.z)<260;
 function offence(k,chance,over){POL.rec={k,over:over||0};if(POL.st||POL.cool>0||MSG.step!==9||AB.bike>=0||onCircuit()||Math.random()>chance)return;startStop(k,over||0);}
-function polCrash(){offence('crash',.55);}
+function polCrash(){bikeHurt(16);offence('crash',.55);}
 function watchRiding(dt){
   const r=P.road,kmh=P.v*3.6;
   /* breadcrumbs, for the patrol car to follow */
