@@ -100,7 +100,7 @@ function cineBuild(M){const{inner,r,rects,solids,SF,HW,HB,IH2,H}=M,C=h=>new THRE
   const poster=(f,w,x,y,z,ry)=>{frame(x,y,z,ry,w);const m=pic(300,430,w,w*430/300,x+Math.sin(ry)*.01,y,z+Math.cos(ry)*.01,ry,(c,W,H_)=>filmPoster(c,W,H_,f));m.material.color.setScalar(.92);return m;};
   film.forEach((f,i)=>i<2?poster(f,1.25,FX-.05,2.15,-31.1-i*1.7,-Math.PI/2):poster(f,1.25,-FX+.05,2.55,-30.7-(i-2)*1.75,Math.PI/2));
   CINE.show=[-1,1].map(s=>{const c=document.createElement('canvas');c.width=300;c.height=470;const t=new THREE.CanvasTexture(c);t.anisotropy=8;picMesh(inner,t,1.28,2.0,s*3.9,1.70,z0+.075,0);return{c,t,s};});
-  {const c=document.createElement('canvas');c.width=1024;c.height=110;const t=new THREE.CanvasTexture(c);t.anisotropy=8;picMesh(inner,t,8.8,.94,0,3.535,z0+1.165,0);CINE.board={c,t};}
+  {const c=document.createElement('canvas');c.width=1024;c.height=110;const t=new THREE.CanvasTexture(c);t.anisotropy=8;CINE.board={c,t,m:picMesh(inner,t,8.8,.94,0,3.535,z0+1.165,0).material};}
   /* a cardboard monster to have your picture taken with */
   {const m=pic(340,460,1.6,2.16,-1.2,1.1,-36.5,.12,(c,w,h)=>{c.clearRect(0,0,w,h);c.save();c.scale(1,1);fCone(c,170,440,2.2,{eye:1.2,arm:.4,talk:.8});c.restore();});m.material.transparent=true;m.material.alphaTest=.4;m.material.side=THREE.DoubleSide;solids.push([-1.9,-.5,-36.7,-36.35]);}
 
@@ -170,7 +170,7 @@ let _cineAt=0;
 function updateCinema(dt,live){
   const sh=CINE.sh||(CINE.sh=MALLS[0]||null);if(!sh)return;const T=TT(),x=bodyX(),z=bodyZ(),[lx,lz]=toLocal(sh,x,z),here=P.inside===sh&&P.foot,deep=here&&lz<-37.5;
   if(CINE.sit){CINE.sit.t+=dt;if(!here||live&&CINE.sit.t>.3&&(keys['w']||keys['a']||keys['s']||keys['d']||keys['arrowup']||keys['arrowdown']||keys['arrowleft']||keys['arrowright']||keys[' '])){if(here)cineUp();else CINE.sit=null;}}
-  CINE.on=deep;cineSound(deep,T);if(!deep&&CINE.pop&&P.inside!==sh)CINE.pop=false;
+  CINE.on=deep;CINE.board.m.color.setScalar(1-.42*FX.night.value);cineSound(deep,T);if(!deep&&CINE.pop&&P.inside!==sh)CINE.pop=false;
   const p=filmAt(T);CINE.p=p;
   /* what it says outside */
   if(Math.hypot(sh.x-x,sh.z-z)<120&&CINE.now!==p.i+'/'+p.round){CINE.now=p.i+'/'+p.round;const f=p.f.kind==='film'?p.f:null,g=CINE.board.c.getContext('2d');g.fillStyle='#fff6dc';g.fillRect(0,0,1024,110);fk.tx(g,f?'NOW SHOWING: '+f.title.toUpperCase():'NEXT: '+p.next.title.toUpperCase(),512,38,46,'#1a1012',{st:'900',max:980});fk.tx(g,f?'Next: '+p.next.title:'Now: adverts. Take your time',512,85,28,'#a02a2a',{st:'700',max:980});CINE.board.t.needsUpdate=true;
