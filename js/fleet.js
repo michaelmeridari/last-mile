@@ -43,7 +43,7 @@ const FLX={vert:'attribute vec4 fA;varying vec4 vA;',vertMain:'vA=fA;',frag:'var
    #endif
    vec3 gr=mix(vec3(.34,.31,.28),vec3(.07,.07,.075),smoothstep(0.,-.55,q)),e=mix(gr,sky,smoothstep(-.05,.08,q))*am;float fr=pow(1.-clamp(dot(rV,normal),0.,1.),4.);
    totalEmissiveRadiance+=e*(own*vA.x*.86+vec3(.10*vA.x+(.035+.42*fr)*vA.y));totalEmissiveRadiance+=vColor*vA.w;}`};
-function fleetMat(col,indoor){const m=worldFX(new THREE.MeshPhongMaterial({color:col,vertexColors:true,specular:0x5a5a5a,shininess:60,side:THREE.DoubleSide}),{...FLX,key:indoor?'fleetin':'fleet',defs:indoor?'#define INDOOR\n':''});return m;}
+function fleetMat(col,indoor){const m=worldFX(new THREE.MeshPhongMaterial({color:col,vertexColors:true,specular:0x333333,shininess:60,side:THREE.DoubleSide}),{...FLX,key:indoor?'fleetin':'fleet',defs:indoor?'#define INDOOR\n':''});return m;}
 /* colour, shine, gloss, glow */
 const FPAL={body:null,dark:null,chr:[0xd2d5da,1,0],nic:[0xc6bda8,.85,0],alu:[0xa4a8ad,.42,.2],cast:[0x7c8085,.22,.1],iron:[0x2c2d30,.10,.2],blk:[0x121317,0,1],mat:[0x1b1c20,0,.12],rub:[0x18181b,0,.05],grip:[0x0f0f11,0,.1],
   lea:[0x3a2417,0,.35],tan:[0x7a4a26,0,.35],vin:[0x17171b,0,.3],pipe:[0xe9dfc8,0,.4],crm:[0xeadcb8,0,1],gold:[0xb98e3a,.55,.4],brs:[0xc29a4a,.8,0],red:[0x9c1c1a,0,1],wht:[0xe8e6de,0,.3],plate:[0xf2c230,0,.4],lens:[0xfff4d6,0,0,.8],tail:[0xb01414,0,.8,.35],amb:[0xa8641a,0,.8,.25],
@@ -192,7 +192,7 @@ lapwing(S){const{B,F,T,A,G,X,Y}=S,R=.345,rz=.66,fz=-.76;Object.assign(S.cfg,{R,R
   F.ink('blk').rod([-.074,.935,-.525],[.074,.935,-.525],.010);F.rod([-.074,.66,-.61],[.074,.66,-.61],.012);F.ink('nic').coil([0,.70,-.600],[0,.935,-.545],.034,.0085,6);F.ink('blk').rod([0,.665,-.607],[0,.70,-.60],.040,.040,14);F.rod([0,.935,-.545],[0,.95,-.541],.040,.036,14);
   /* a lamp you could cook in, and a horn */
   S.H0=[0,.985,-.655];S.L=flLamp(S.H,.105,.11,'blk',{rim:'nic'});F.ink('blk');for(const s of[-1,1])F.pipe([[s*.066,.93,-.565],[s*.112,.945,-.60],[s*.108,.985,-.655]],.007,6,10);
-  Y.ink('brs');Y.turn([.225,1.155,-.30],[.12,.05,-1],[[-.045,.012],[0,.010],[.06,.013],[.10,.024],[.125,.044],[.13,.048],[.127,.040]],16);Y.ink('rub').ball([.231,1.152,-.235],.034,.9,1.1);
+  Y.ink('brs');Y.turn([.225,1.095,-.31],[.12,.05,-1],[[-.045,.012],[0,.010],[.06,.013],[.10,.024],[.125,.044],[.13,.048],[.127,.040]],16);Y.ink('rub').ball([.231,1.092,-.245],.034,.9,1.1);
   flBars(S,S.cfg.grip,[[0,1.075,-.45],[.055,1.078,-.452],[.16,1.115,-.445],[.27,1.135,-.385]],.0125);Y.ink('blk').rod([0,.97,-.445],[0,1.075,-.45],.018,.022,12);Y.ink('nic').rod([0,1.07,-.41],[0,1.095,-.405],.026,.020,14);
   flPlate(S,.50,1.022,.10);B.ink('blk').rod([0,.64,.90],[0,.64,.935],.018,.022,10);flTailLamp(B.ink('tail'),0,.64,.935,.026);flInds(S,{f:[.170,.985,-.62],r:[.135,.800,.935],in:.5,stalk:'blk',cup:'nic'});B.ink('blk').rod([-.10,.800,.935],[.10,.800,.935],.006);for(const s of[-1,1])B.rod([s*.10,.800,.935],[s*.10,.846,.930],.006);
   S.tune={ex:[[[.135,.257,.24],[.135,.262,.50],.0455]],spr:[[[0,.70,-.600],[0,.935,-.545],.041,'F']],fork:[[[.074,.56,-.655],[.074,.42,-.715],.0155],[[-.074,.56,-.655],[-.074,.42,-.715],.0155]],drum:[.075,.05,-1],scr:[.10,.075],pod:[.02,.625,.13,.038]};},
