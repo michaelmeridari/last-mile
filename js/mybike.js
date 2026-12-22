@@ -32,7 +32,7 @@ function riderHand(s){
 }
 function makeCourierBike(opts){
   opts=opts||{};
-  const soft={mirs:[]},L=(c,flat)=>new THREE.MeshLambertMaterial({color:c,flatShading:!!flat});
+  const soft={mirs:[],spr:[],fork:[]},L=(c,flat)=>new THREE.MeshLambertMaterial({color:c,flatShading:!!flat});
   const body=L(opts.col||BIKE_COL,true),black=L(0x1b1c22),grey=L(0x55596a),chrome=L(0x9aa0ad),tyre=L(0x121216),seatM=L(0x24252c,true),cream=L(0xf3e6c8),ind=[new THREE.MeshBasicMaterial({color:0xa8641a}),new THREE.MeshBasicMaterial({color:0xa8641a})],glove=L(0xb9854f,true),jacket=L(0x3a4a6a,true),mirFace=new THREE.MeshBasicMaterial({color:0x8fa3b8});
   const g=new THREE.Group();
   const add=(par,geo,mat,x,y,z,rx,ry,rz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;par.add(m);return m;};
@@ -53,7 +53,7 @@ function makeCourierBike(opts){
   /* rear: wheel, swingarm, shocks, chain guard, mudguard */
   const rear=wheel();rear.position.set(0,R,.7);g.add(rear);
   for(const s of[-1,1]){tube(g,V(s*.125,.4,.12),V(s*.125,R,.7),.04,black);tube(g,V(s*.12,.36,.62),V(s*.12,.74,.46),.03,chrome);
-    add(g,new THREE.CylinderGeometry(.045,.045,.16,8),BIKE_COL===0?black:body,s*.12,.64,.51,-.4);}
+    soft.spr.push(add(g,new THREE.CylinderGeometry(.045,.045,.16,8),BIKE_COL===0?black:body,s*.12,.64,.51,-.4));}
   add(g,new THREE.BoxGeometry(.03,.07,.52),black,-.175,.38,.42,.08);
   {const rg=add(g,new THREE.TorusGeometry(R+.03,.05,5,8,1.6),black,0,R,.7);rg.rotation.set(0,Math.PI/2,1.0);}
   /* frame, engine with side covers and finned cylinder, footpegs */
@@ -84,7 +84,7 @@ function makeCourierBike(opts){
   add(box,new THREE.BoxGeometry(.465,.06,.425),body,0,1.19,.7);
   const labelC=document.createElement('canvas');labelC.width=256;labelC.height=128;
   const labelT=new THREE.CanvasTexture(labelC);
-  {const dm=new THREE.MeshBasicMaterial({map:labelT});
+  {const dm=new THREE.MeshLambertMaterial({map:labelT});
    for(const s of[-1,1])add(box,new THREE.PlaneGeometry(.34,.17),dm,s*.232,1.07,.7,0,s*Math.PI/2);
    add(box,new THREE.PlaneGeometry(.34,.17),dm,0,1.07,.912);}
   box.visible=false;
@@ -94,7 +94,7 @@ function makeCourierBike(opts){
   const rake=new THREE.Group();rake.position.set(0,.98,-.5);rake.rotation.x=.38;g.add(rake);
   const steer=new THREE.Group();rake.add(steer);
   const forkLen=.71;
-  for(const s of[-1,1]){add(steer,new THREE.CylinderGeometry(.03,.03,.44,8),chrome,s*.125,-.22,0);
+  for(const s of[-1,1]){soft.fork.push(add(steer,new THREE.CylinderGeometry(.03,.03,.44,8),chrome,s*.125,-.22,0));
     add(steer,new THREE.CylinderGeometry(.042,.042,.32,8),black,s*.125,-.55,0);}
   for(const y of[0,-.14])add(steer,new THREE.BoxGeometry(.32,.035,.09),grey,0,y,0);
   const front=wheel(),fh=new THREE.Group();fh.position.set(0,-forkLen,0);fh.rotation.x=-.38;fh.add(front);steer.add(fh);
@@ -130,7 +130,26 @@ function makeCourierBike(opts){
     add(dg,new THREE.BoxGeometry(.33,.18,.03),grey,0,0,-.017);
     add(dg,new THREE.PlaneGeometry(.3,.15),new THREE.MeshBasicMaterial({map:opts.dash}),0,0,.001);
   }
-  return{g,soft,ind,hands,bodyMat:body,standMesh,steer,front,rear,R,crate,yoke,box,labelC,labelT,cargo:null};
+  return{g,soft,fh,ind,hands,bodyMat:body,standMesh,steer,front,rear,R,crate,yoke,box,labelC,labelT,cargo:null};
+}
+
+/* what tuning adds (levels from js/tune.js): front discs, sports exhaust, screen, springs and forks, bar brace.
+   Parts are made the first time they're fitted, so a standard bike costs nothing extra. */
+const TPM={};
+function fitTune(bk,lv){
+  const key=lv.join('');if(bk.tuneQ===key||bk.tuneQ===undefined&&key==='00000')return;bk.tuneQ=key;const[a,s,b,h,u]=lv,S=bk.soft;
+  if(!TPM.gold){const L=(c,o)=>new THREE.MeshLambertMaterial({color:c,...o});Object.assign(TPM,{steel:L(0xb4bac4),dark:L(0x202228),gold:L(0xc99a3a),red:L(0xc4282a),org:L(0xe07a1c),glass:L(0x33475c,{transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false})});}
+  const add=(par,geo,mat,x,y,z,rx,ry,rz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);par.add(m);return m;},cyl=(r,q,l,n)=>new THREE.CylinderGeometry(r,q,l,n||14),K=bk.tp||(bk.tp={std:{ex:S.ex.material,spr:S.spr[0].material,fork:S.fork[0].material}});
+  if(b&&!K.disc){K.disc=[-1,1].map(q=>{const d=new THREE.Group();d.position.x=q*.082;bk.front.add(d);add(d,cyl(.17,.17,.008,28),TPM.steel,0,0,0,0,0,Math.PI/2);add(d,cyl(.10,.10,.013,10),TPM.dark,0,0,0,0,0,Math.PI/2);return d;});K.cal=[-1,1].map(q=>add(bk.fh,new THREE.BoxGeometry(.045,.10,.055),TPM.dark,q*.094,0,0));}
+  if(K.disc){const r=[0,.72,.72,.9,.9,1.06][b];K.disc.forEach(d=>{d.visible=b>0;d.scale.set(1,r||1,r||1);});K.cal.forEach(c=>{c.visible=b>0;c.material=b>2?TPM.red:TPM.dark;c.position.y=.17*r*.45;c.position.z=.17*r*.82;c.rotation.x=.45;c.scale.setScalar(b>4?1.25:1);});}
+  if(a>1&&!K.tip){K.tip=add(S.ex,cyl(.05,.05,.07),TPM.steel,0,.20,0);add(K.tip,cyl(.038,.038,.072),TPM.dark,0,.001,0);K.band=add(S.ex,cyl(.0705,.0715,.05),TPM.org,0,.06,0);
+    K.twin=add(S.ex,cyl(.05,.055,.34,10),TPM.dark,0,.02,-.125);add(K.twin,cyl(.036,.036,.07),TPM.steel,0,.19,0);add(K.twin,cyl(.0535,.054,.05),TPM.org,0,.05,0);}
+  if(K.tip){K.tip.visible=K.band.visible=a>1;K.twin.visible=a>4;}S.ex.material=a>1?TPM.dark:K.std.ex;
+  if(s&&!K.scr){K.scr=new THREE.Group();K.scr.position.set(0,0,.09);S.hl.add(K.scr);const g=new THREE.CylinderGeometry(.17,.21,1,14,1,true,Math.PI-.95,1.9);g.translate(0,.5,0);K.pane=add(K.scr,g,TPM.glass,0,0,0,.42);for(const q of[-1,1])add(K.scr,cyl(.008,.008,.10,6),TPM.dark,q*.13,.03,-.10,.4);}
+  if(K.scr){K.scr.visible=s>0;K.pane.scale.set(1,[.1,.15,.15,.15,.23,.23][s],1);}
+  S.spr.forEach(m=>m.material=h?TPM.red:K.std.spr);S.fork.forEach(m=>m.material=h>2?TPM.gold:K.std.fork);
+  if(u&&!K.brace){K.brace=add(bk.yoke,cyl(.012,.012,.50,8),TPM.org,0,.125,.075,0,0,Math.PI/2);for(const q of[-1,1])add(K.brace,cyl(.017,.017,.03,8),TPM.dark,0,q*.245,0);K.ends=[-1,1].map(q=>add(bk.yoke,cyl(.026,.030,.035,10),TPM.org,q*.466,.1135,.1455,0,q*-.23,-q*Math.PI/2+q*.1));}
+  if(K.brace){K.brace.visible=u>0;K.ends.forEach(e=>e.visible=u>1);}
 }
 
 /* the cargo label on the top box: a symbol for what's inside and its name */

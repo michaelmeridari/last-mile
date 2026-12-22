@@ -4,7 +4,8 @@
      'hand'   in your arms
      'bike'   strapped to the rack
      'shelf'  put down in the right place at the other end; the desk still has to be told
-   The clock (j.going) starts when it first goes on the bike and stops when it's on the shelf. */
+   You can take it off the bike and carry it wherever you like, or never put it on the bike at all.
+   The clock (j.going) starts when it first leaves the depot and stops when it's on the shelf. */
 for(const l of LOCS)if(l.type==='town')l.shell=SHELLS.find(s=>s.type==='depot'&&s.loc===l);
 const myBay=()=>((P.room||1)-1)%4;
 const bikeLoaded=()=>!!P.job&&P.job.at==='bike';
@@ -43,6 +44,7 @@ function showParcel(id,j,bay,walk){
   if(j.at==='bay'&&j.from.shell){const b=BAYS[bay],s=j.from.shell,[x,z]=toWorld(s,b.x,b.z);m.position.set(x,s.y+b.y,z);m.rotation.set(0,s.g.rotation.y,0);}
   else if(j.at==='shelf'&&j.dest.shell){const d=dropAt(j,bay);m.position.set(d.x,d.y,d.z);m.rotation.set(0,d.yaw,0);}}
 function updateCargo(){
+  {const j=P.job;if(j&&j.at==='hand'&&!j.going&&P.foot&&!P.inside)j.going=true;}   /* walked out with it: the clock starts */
   showParcel('me',P.job,myBay(),MYSELF&&MYSELF.walk.g);if(MYSELF)armsFor(MYSELF.walk,P.job);
   for(const[id,m]of COOP.mates){const s=m.s;showParcel(id,s.job,((s.room||1)-1)%4,m.walk.g);armsFor(m.walk,s.job);}
   for(const id of PARCELS.keys())if(id!=='me'&&!COOP.mates.has(id)){unhang(PARCELS.get(id));PARCELS.delete(id);}
@@ -53,11 +55,10 @@ function leaveParcel(){const m=PARCELS.get('me');if(!m)return;PARCELS.delete('me
 
 /* ---- E: pick up, strap on, take off, put down ---- */
 const byBike=()=>P.foot&&!P.inside&&AB.foot===AB.bike&&Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)<2.6&&Math.abs((FT.y||0)-P.pos.y)<2;
-const nearDepot=l=>Math.hypot(l.x-P.pos.x,l.z-P.pos.z)<80;
 function cargoSpot(){const j=P.job;if(!j||!P.foot)return null;const sh=P.inside;
   if(j.at==='bay'){if(sh!==j.from.shell)return null;const[x,z]=toLocal(sh,FT.x,FT.z),b=BAYS[myBay()];if(Math.hypot(x-b.x,z-b.z+.3)<1.75)return'take';const k=BAYS.findIndex(q=>Math.hypot(x-q.x,z-q.z+.3)<1.5);return k>=0?'otherbay':null;}
   if(j.at==='hand'){if(byBike())return'strap';if(sh&&sh===j.dest.shell&&j.going){const[x,z]=toLocal(sh,FT.x,FT.z);if(z<-.9)for(const k in DROPS){const d=DROPS[k];if(Math.abs(x-d.x)<1.15&&z>d.z-2.1)return k===j.tier.name?'drop':'wrong:'+k;}}return null;}
-  if(j.at==='bike')return byBike()&&nearDepot(j.dest)?'lift':null;
+  if(j.at==='bike')return byBike()?'lift':null;   /* anywhere: carry it the rest of the way if you like */
   return null;}
 function cargoPrompt(s){const j=P.job;if(!s)return'';const n=j.cargo.toLowerCase();
   return s==='take'?'E: Pick up the '+n:s==='otherbay'?'Yours is in bay '+(myBay()+1):s==='strap'?'E: Strap the '+n+' on the bike':s==='lift'?'E: Take the '+n+' off':s==='drop'?'E: Put it down here':DROPS[s.slice(6)].name+'. Yours goes under '+DROPS[j.tier.name].name;}

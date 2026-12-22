@@ -27,6 +27,7 @@ function garageMenu(){const sh=P.inside,far=Math.hypot(P.pos.x-sh.x,P.pos.z-sh.z
     if(d>40)L.push({label:'Patch it up',sub:'Enough to get you home. It\'ll still look a state',price:'£'+p,off:P.cash<p,why:'You can\'t cover that either',act:work(30,p,'Bike patched up')});
     if(d>=65&&P.cash<p)L.push({label:'Bodge it, on the slate',sub:'We\'ll get it running. You owe us',price:'£'+Math.round(p*1.3),act:work(60,Math.round(p*1.3),'Bodged repair, on the slate')});}
   L.push({label:'Respray',sub:'Any colour you like, as long as we\'ve got it',price:'£60',off:P.cash<60,why:'Not enough cash',act:()=>openMenu('What colour?',BIKECOLS.map(([n,c],i)=>({label:n,sub:i===COOP.col?'That\'s what it is now':'',tag:' ',col:'#fff',off:i===COOP.col,act:()=>{P.cash-=60;ledger('Respray',-60);closeBoard();blackout(()=>{COOP.col=i;try{localStorage.setItem('lm-col',i);}catch(_){}paintOwnBike();note('Bank','£60 · Respray, '+n.toLowerCase());});}})))});
+  L.push({label:'Tune the bike',sub:'Acceleration, top speed, braking, handling, turning',price:'From £90',act:()=>tuneMenu()});
   openMenu(sh.name,L);}
 
 /* ---- the bank: borrow a bit, and a quarter of each delivery goes back until it's cleared ---- */
@@ -59,6 +60,7 @@ function smkPuff(x,y,z,vx,vz,dark){const s=SMK[_smi=(_smi+1)%SMK_N];Object.assig
 const _smk=new Map();
 function smokeFrom(id,d,x,y,z,yaw,v,run,dt){if(d<35||!(run||d>=65))return;let a=(_smk.get(id)||0)+dt*lerp(5,18,smooth(35,100,d))*(run?1:.6);while(a>1){a--;const fx=-Math.sin(yaw),fz=-Math.cos(yaw);smkPuff(x-fz*-.18+fx*-.05,y+.55,z+fx*-.18+fz*-.05,fx*v*.35,fz*v*.35,smooth(45,90,d));}_smk.set(id,a);}
 function updateDamage(dt,live){
+  if(OWNBIKE){fitTune(OWNBIKE.pk,TUNELV);fitTune(OWNBIKE.fp,TUNELV);}
   if(!dt)return;
   smokeFrom('me',P.dmg,P.pos.x,P.pos.y,P.pos.z,P.yaw,P.v,!P.foot,dt);for(const[id,m]of COOP.mates)smokeFrom(id,m.s.dmg||0,m.x,m.y,m.z,m.yaw,m.s.v,!m.s.foot,dt);
   let any=false;const p=SMK.pts.geometry.attributes.position,a=SMK.pts.geometry.attributes.aS;for(let i=0;i<SMK_N;i++){const s=SMK[i];if(s.t>=s.l){if(a.getY(i)){a.setXYZ(i,0,0,0);any=true;}continue;}any=true;s.t+=dt;const u=s.t/s.l,k=Math.exp(-dt*1.6);s.vx*=k;s.vz*=k;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;p.setXYZ(i,s.x,s.y,s.z);a.setXYZ(i,.16+u*.75,(1-u)*Math.min(1,u*7)*lerp(.44,.74,s.d),lerp(.80,.16,s.d));}
@@ -66,6 +68,6 @@ function updateDamage(dt,live){
   if(!live)return;
   /* missing a beat */
   if(_cough>0)_cough-=dt;else if(P.dmg>=72&&P.v>3&&!P.foot&&Math.random()<dt*lerp(.15,.8,(P.dmg-72)/28)){_cough=.18+Math.random()*.4;sfx('step-wood',.25);}
-  if((_skT-=dt)<0){_skT=3;skint();}
+  if((_skT-=dt)<0){_skT=3;skint();tuneTip();}
 }
 let _skT=5;

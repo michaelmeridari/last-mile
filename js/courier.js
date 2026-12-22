@@ -176,5 +176,5 @@ function updateMyself(dt){
     /* your pace over the floor you're standing on: a boat carrying you along isn't walking */
     const b=AB.foot>=0?BOATS[AB.foot]:null;let mv=0;if(dt>0&&M.x!==undefined){const dx=FT.x-M.x-(b?b.dx||0:0),dz=FT.z-M.z-(b?b.dz||0:0);if(FT.bob!==M.bob){mv=clamp(Math.hypot(dx,dz)/dt/2.2,0,1.3);walk.back=-Math.sin(FT.yaw)*dx-Math.cos(FT.yaw)*dz<-.35*Math.hypot(dx,dz);}}
     M.x=FT.x;M.z=FT.z;M.bob=FT.bob;if(dt>0)M.amp=lerp(M.amp||0,mv,Math.min(1,dt*9));COOP.walk=M.amp||0;courierWalk(walk,FT.bob,M.amp||0,(COOP.waveT=(COOP.waveT||0)-dt)>0);
-    const y=FT.yaw,bk=.165+Math.max(0,-FT.pitch)*.05;walk.g.position.set(FT.x+Math.sin(y)*bk,(FT.y||0)+.01,FT.z+Math.cos(y)*bk);walk.g.rotation.y=y;}
+    const y=FT.yaw,bk=.165+Math.max(0,-FT.pitch)*.05;walk.g.position.set(FT.x+Math.sin(y)*bk,(FT.y||0)+(FT.hop||0)+.01,FT.z+Math.cos(y)*bk);walk.g.rotation.y=y;}
 }

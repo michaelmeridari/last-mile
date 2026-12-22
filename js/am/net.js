@@ -448,8 +448,8 @@ for(const r of ROADS){
       for(let k=a;k<=b+1;k++){const open=k<=b&&!onOtherRoad(P[k].x-P[k].tz*s*(r.half+.4),P[k].z+P[k].tx*s*(r.half+.4),P[k].y,r);
         if(open&&k0<0)k0=k;
         if(!open&&k0>=0){if(k-1>k0){scene.add(boxRun(P,k0,k-1,s*(r.half+.2),s*(r.half+.6),0,1,deckMat));
-          for(let q=k0;q<k;q++)addRect(P[q].x-P[q].tz*s*(r.half+.4),P[q].z+P[q].tx*s*(r.half+.4),.3,4.5,Math.atan2(P[q].tx,P[q].tz));}k0=-1;}}}
-    for(let k=a;k<=b;k+=4){const p=P[k],gh=baseH(p.x,p.z);if(p.y-gh>3){const pier=new THREE.Mesh(new THREE.BoxGeometry(r.half*1.2,p.y-gh,1.6),deckMat);pier.position.set(p.x,(p.y+gh)/2-1.4,p.z);pier.rotation.y=Math.atan2(p.tx,p.tz);scene.add(pier);}}
+          for(let q=k0;q<k;q++)addRect(P[q].x-P[q].tz*s*(r.half+.4),P[q].z+P[q].tx*s*(r.half+.4),.3,4.5,Math.atan2(P[q].tx,P[q].tz),P[q].y-2.2,P[q].y+3);}k0=-1;}}}
+    for(let k=a;k<=b;k+=4){const p=P[k],gh=baseH(p.x,p.z);if(p.y-gh>3&&!roadBelow(p.x,p.z,p.y,r)){const pier=new THREE.Mesh(new THREE.BoxGeometry(r.half*1.2,p.y-gh,1.6),deckMat);pier.position.set(p.x,(p.y+gh)/2-1.4,p.z);pier.rotation.y=Math.atan2(p.tx,p.tz);scene.add(pier);}}
     i=j+1;}
   /* the tunnel: walls, roof and a line of lights */
   if(r.tunnel){scene.add(boxRun(P,0,r.n-1,-r.half-1,r.half+1,0,7.5,tunnelMat));
@@ -460,7 +460,7 @@ for(const r of ROADS){
       const lip=new THREE.Mesh(new THREE.BoxGeometry(2*r.half+6,1.2,5),deckMat);lip.position.set(p.x,p.y+8.1,p.z);lip.rotation.y=yaw;scene.add(lip);
       for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.BoxGeometry(38,34,4),portalMat);const o=r.half+2+19;
         w.position.set(p.x-p.tz*s*o,p.y+16,p.z+p.tx*s*o);w.rotation.y=yaw;scene.add(w);}}
-    for(let k=0;k<r.n;k++)for(const s of[-1,1])addRect(P[k].x-P[k].tz*s*(r.half+1),P[k].z+P[k].tx*s*(r.half+1),.4,4.5,Math.atan2(P[k].tx,P[k].tz));}
+    for(let k=0;k<r.n;k++)for(const s of[-1,1])addRect(P[k].x-P[k].tz*s*(r.half+1),P[k].z+P[k].tx*s*(r.half+1),.4,4.5,Math.atan2(P[k].tx,P[k].tz),P[k].y-2,P[k].y+8);}
 }
 /* pavements go down once every road knows which pieces have them */
 for(const r of ROADS)if(r.pave)for(let i0=0;i0<r.n-1;i0+=60)if(r.pave[i0/60])pavePiece(r,i0,Math.min(r.n-1,i0+60));

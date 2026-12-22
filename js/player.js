@@ -58,7 +58,7 @@ addEventListener('mouseup',e=>{if(e.button===2)zoomHeld=false;else dragging=fals
 let zoomHeld=false,zoomF=0;
 addEventListener('wheel',e=>{if(!started||paused||boardOpen||phoneOpen)return;e.preventDefault();
   if(radio.dialOpen&&!P.foot){tune(e.deltaY<0?.2:-.2);return;}
-  if(e.deltaY<0){P.limiter=P.limiter?Math.min(200,P.limiter+10):Math.max(30,Math.ceil(P.v*3.6/10)*10);if(P.limiter>=200)P.limiter=0;}
+  if(e.deltaY<0){P.limiter=P.limiter?Math.min(BT.limTop,P.limiter+10):Math.max(30,Math.ceil(P.v*3.6/10)*10);if(P.limiter>=BT.limTop)P.limiter=0;}
   else{P.limiter=P.limiter?Math.max(30,P.limiter-10):Math.max(30,Math.floor(P.v*3.6/10)*10);}
 },{passive:false});
 canvas.addEventListener('auxclick',e=>{if(e.button===1)P.limiter=0;});

@@ -13,7 +13,7 @@ const traffic=[];
 for(let k=0;k<TRAFFIC_N;k++){
   const truck=k%6===0,rural=!truck&&k%9===1;
   const v={mesh:new THREE.Group(),truck,rural,on:false,e:null,dir:1,s:0,lane:0,speed:0,cruise:0,
-    halfLen:truck?6.9:2.25,halfWid:truck?1.3:.95,next:null,wait:0,near:false,yaw:0};
+    halfLen:truck?6.9:2.25,halfWid:truck?1.3:.95,next:null,wait:0,near:false,yaw:0,n:k,stuck:0};
   v.mesh.visible=false;v.mesh.position.set(0,-500,0);scene.add(v.mesh);traffic.push(v);
 }
 /* edges by 500 m cell, for finding roads near you */
@@ -66,6 +66,18 @@ function despawn(v){v.on=false;v.mesh.visible=false;v.mesh.position.set(0,-500,0
 function nodeBusy(n){let c=0;for(const e of n.out)if(drivable(e))c+=(e.a===n)+(e.b===n);return c>2;}
 function nodePri(n,except){let p=0;for(const e of n.out)if(e.r!==except&&drivable(e))p=Math.max(p,RC[e.r.cls].pri);return p;}
 
+/* the ground a vehicle is about to cover, round bends and through junctions: points every 3 m from its middle */
+const _pa=[];for(let i=0;i<13;i++)_pa.push([0,0,0]);
+function pathAhead(v){let e=v.e,dir=v.dir,s=v.s,lane=v.lane,n=0,hop=false;
+  for(let d=0;d<=36;d+=3){const left=dir>0?e.s1-s:s-e.s0;
+    if(d){if(left>=3)s+=3*dir;else{if(hop||!v.next)break;hop=true;e=v.next.e;dir=v.next.dir;s=dir>0?e.s0+(3-left):e.s1-(3-left);s=clamp(s,e.s0,e.s1);lane=laneFor(v,e);}}
+    const p=roadPointAt(e.r,s),q=_pa[n++];q[0]=p.x+p.tz*lane*dir;q[1]=p.z-p.tx*lane*dir;q[2]=d;}
+  return n;}
+/* how far along that path before touching a body: its middle, which way it points, half its length, half its width */
+function meets(v,n,x,z,fx,fz,hl,hw){const need=v.halfWid+hw+.25,k=Math.max(1,Math.round(hl/1.4)),R=need*need;
+  for(let i=0;i<n;i++){const q=_pa[i];if(q[2]<v.halfLen-1)continue;for(let j=-k;j<=k;j++){const t=j/k*Math.max(0,hl-hw),dx=x+fx*t-q[0],dz=z+fz*t-q[1];if(dx*dx+dz*dz<R)return q[2]-v.halfLen-hw;}}
+  return null;}
+
 let trafficFill=true,lastPX=0,lastPZ=0;
 function updateTraffic(dt,live){
   if(!dt)return;dt=Math.min(dt,.05);
@@ -88,9 +100,17 @@ function updateTraffic(dt,live){
     if(v.truck)target=Math.min(target,24);
     /* bends: look 25 m ahead */
     {const s2=clamp(v.s+v.dir*25,0,v.e.r.len),p2=roadPointAt(v.e.r,s2),dot=clamp(p2.tx*fx*v.dir+p2.tz*fz*v.dir,-1,1),a=Math.acos(dot);
-      if(a>.06)target=Math.min(target,Math.sqrt(3.6*25/a));}
+      if(a>.06)target=Math.min(target,Math.sqrt(3.6*25/a));v.bend=a>.06;}
+    /* in a bend, on a roundabout or coming up to a junction, straight ahead isn't where we're going: follow the real path */
+    const endIn=v.dir>0?v.e.s1-v.s:v.s-v.e.s0,curvy=!window.OLDT&&(v.bend||v.e.r.cls==='roundabout'||v.e.r.cls!=='motorway'&&endIn<34);v.blk=null;
+    if(curvy){const n=pathAhead(v);
+      for(const o of traffic){if(!o.on||o===v)continue;const ox=o.mesh.position.x,oz=o.mesh.position.z;if(Math.abs(ox-mp.x)>50||Math.abs(oz-mp.z)>50||Math.abs(o.mesh.position.y-mp.y)>3)continue;
+        const ofx=-Math.sin(o.yaw),ofz=-Math.cos(o.yaw),gap=meets(v,n,ox,oz,ofx,ofz,o.halfLen,o.halfWid);if(gap===null)continue;
+        if(gap<4&&o.speed<.6){v.blk=o;if(o.blk===v&&v.n<o.n||v.stuck>9&&o.stuck>3){target=Math.min(target,2);continue;}}   /* nose to nose: one of them goes */
+        const ok=Math.max(0,o.speed*(ofx*fx+ofz*fz));target=Math.min(target,gap<1.6?0:ok+(gap-3.5)*.5);}
+      for(const u of users){if(Math.abs(u.x-mp.x)>50||Math.abs(u.z-mp.z)>50||Math.abs(u.y-mp.y)>3)continue;const gap=meets(v,n,u.x,u.z,u.fx,u.fz,u.v?1:.4,.4);if(gap!==null)target=Math.min(target,gap<2.2?0:Math.max(0,u.v*(u.fx*fx+u.fz*fz))+(gap-5)*.45);}}
     /* the car (or bike, or person) in front */
-    for(const o of traffic){if(!o.on||o===v)continue;const rx=o.mesh.position.x-mp.x,rz=o.mesh.position.z-mp.z,al=rx*fx+rz*fz;
+    if(!curvy)for(const o of traffic){if(!o.on||o===v)continue;const rx=o.mesh.position.x-mp.x,rz=o.mesh.position.z-mp.z,al=rx*fx+rz*fz;
       if(al<=0||al>45)continue;const lt=rx*lx+rz*lz;if(Math.abs(lt)>1.9+o.halfWid*.3||Math.abs(o.mesh.position.y-mp.y)>3)continue;
       const gap=al-o.halfLen-v.halfLen;const ok=Math.max(0,o.speed*Math.max(0,Math.cos(o.yaw-v.yaw)));
       target=Math.min(target,gap<2.5?0:ok+(gap-8)*.45);}

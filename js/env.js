@@ -20,7 +20,8 @@ for(let k=0;k<6;k++){const[a,b]=winTex(rr(.3,.6));bMats.push(new THREE.MeshLambe
    Stored in a 40 m grid so each frame only checks what's nearby. */
 const CG=new Map(),CGS=40;
 function addCol(c,rad){for(let a=Math.floor((c.x-rad)/CGS);a<=Math.floor((c.x+rad)/CGS);a++)for(let b=Math.floor((c.z-rad)/CGS);b<=Math.floor((c.z+rad)/CGS);b++){const k=a+','+b;let l=CG.get(k);if(!l)CG.set(k,l=[]);l.push(c);}}
-function addRect(x,z,hw,hd,rot){addCol({t:1,x,z,hw,hd,co:Math.cos(rot),si:Math.sin(rot)},Math.hypot(hw,hd));}
+/* y0, y1: only solid between those heights, for things like bridge parapets with a road underneath */
+function addRect(x,z,hw,hd,rot,y0,y1){addCol({t:1,x,z,hw,hd,y0,y1,co:Math.cos(rot),si:Math.sin(rot)},Math.hypot(hw,hd));}
 function addCirc(x,z,r){addCol({t:0,x,z,r},r);}
 /* roofs: where rain can't fall (buildings, shop awnings, the services canopies) */
 const RG=new Map();
@@ -29,11 +30,11 @@ function addRoof(x,z,hw,hd,rot){const c={x,z,hw,hd,co:Math.cos(rot),si:Math.sin(
 let boatCover=null;      /* ferry.js: under cover aboard a boat? */
 function underRoof(x,z){if(boatCover&&boatCover(x,z))return true;const l=RG.get(Math.floor(x/CGS)+','+Math.floor(z/CGS));if(!l)return false;
   for(const c of l){const dx=x-c.x,dz=z-c.z,lx=dx*c.co-dz*c.si,lz=dx*c.si+dz*c.co;if(Math.abs(lx)<=c.hw&&Math.abs(lz)<=c.hd)return true;}return false;}
-function collideWorld(x,z,R){
+function collideWorld(x,z,R,y){
   let hit=null;const seen=new Set();
   for(let a=Math.floor((x-R)/CGS);a<=Math.floor((x+R)/CGS);a++)for(let b=Math.floor((z-R)/CGS);b<=Math.floor((z+R)/CGS);b++){
     const l=CG.get(a+','+b);if(!l)continue;
-    for(const c of l){if(seen.has(c))continue;seen.add(c);
+    for(const c of l){if(seen.has(c))continue;seen.add(c);if(y!==undefined&&c.y0!==undefined&&(y<c.y0||y>c.y1))continue;
       if(c.t===0){const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);if(d<c.r+R&&d>1e-6){const nx=dx/d,nz=dz/d;x=c.x+nx*(c.r+R);z=c.z+nz*(c.r+R);hit={nx,nz};}continue;}
       const dx=x-c.x,dz=z-c.z;let lx=dx*c.co-dz*c.si,lz=dx*c.si+dz*c.co;
       const qx=clamp(lx,-c.hw,c.hw),qz=clamp(lz,-c.hd,c.hd);let ex=lx-qx,ez=lz-qz,d=Math.hypot(ex,ez);

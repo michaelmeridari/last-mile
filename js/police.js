@@ -68,7 +68,7 @@ function updatePolice(dt,live){
     if(POL.st&&(AB.bike>=0||Math.hypot(c.x-P.pos.x,c.z-P.pos.z)>420)){if(POL.st==='chase'||POL.st==='park')byPost();else endStop();}
     else if(POL.st==='chase'){
       /* close up along your own tracks, quicker than you can go */
-      const want=still?8.5:15,gap=POL.back;c.v=clamp(P.v+(gap-want)*.55,0,64);const mv=P.v;POL.back=Math.max(want*.98,POL.back+(mv-c.v)*dt);const p=trailPt(POL.back);c.x=lerp(c.x,p.x,1-Math.exp(-dt*9));c.z=lerp(c.z,p.z,1-Math.exp(-dt*9));c.y=lerp(c.y,surfaceH(c.x,c.z,p.y),1-Math.exp(-dt*9));let d=p.yaw-c.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));c.yaw+=d*Math.min(1,dt*6);
+      const want=still?8.5:15,gap=POL.back;c.v=clamp(P.v+(gap-want)*.55,0,Math.max(64,P.v+8));const mv=P.v;POL.back=Math.max(want*.98,POL.back+(mv-c.v)*dt);const p=trailPt(POL.back);c.x=lerp(c.x,p.x,1-Math.exp(-dt*9));c.z=lerp(c.z,p.z,1-Math.exp(-dt*9));c.y=lerp(c.y,surfaceH(c.x,c.z,p.y),1-Math.exp(-dt*9));let d=p.yaw-c.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));c.yaw+=d*Math.min(1,dt*6);
       if(still&&POL.back<10.5){POL.stopT+=dt;if(POL.stopT>1){if(safeSpot()||POL.stopT>9){POL.st='park';POL.t=0;}else if(!POL.warned){POL.warned=1;polSay('nothere','"Not here! Pull in on the left, where it\'s safe."');}}}else{POL.stopT=0;if(!still)POL.warned=0;}
       if(POL.t>80)byPost();}
     else if(POL.st==='park'){if(POL.t>1.1){c.out=true;[c.ox,c.oz]=doorAt(c);POL.st='walk';POL.t=0;}}

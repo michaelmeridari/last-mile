@@ -19,7 +19,7 @@ function frame(now){
   W.wxTimer-=dt;if(W.wxTimer<0){W.rainT=rnd()<.35?rr(.6,1):0;W.wxTimer=rr(80,170);}
   W.rain+=clamp(W.rainT-W.rain,-dt*.06,dt*.06);
   const night=applyTime(W.hour,W.rain);
-  const grip=1-W.rain*.33;
+  const grip=1-W.rain*BT.wet;
 
   /* where am I: which road, and how high */
   const RI=roadAt(P.pos.x,P.pos.z,P.pos.y);P.road=RI;
@@ -31,27 +31,30 @@ function frame(now){
   const thr=ride&&(keys['w']||keys['arrowup'])&&P.fuel>0&&engineOk()?1:0;
   const brk=ride&&(keys['s']||keys['arrowdown'])?1:0;
   const st=ride?((keys['d']||keys['arrowright'])?1:0)-((keys['a']||keys['arrowleft'])?1:0):0;
-  P.steer+=(st-P.steer)*Math.min(1,dt*(5+P.v/14));
-  const vmax=(onRoad?58:13)*dmgPower();
+  P.steer+=(st-P.steer)*Math.min(1,dt*(5+P.v/14)*tuneSteer(st,P.steer));
+  const vmax=(onRoad?BT.vm:BT.off)*dmgPower();
   const lim=P.limiter?P.limiter/3.6:1e9;const thrE=thr*clamp((lim-P.v)/1.2,0,1);
-  let acc=thrE*15*Math.max(0,1-P.v/vmax);
+  let acc=thrE*BT.pow*Math.max(0,1-P.v/vmax);
   if(P.v>lim+.5)acc-=3;
-  acc-=brk*20*(1-W.rain*.25);
+  acc-=brk*BT.brake*(1-W.rain*BT.wetB);
+  /* space: the back brake, locked. It bites less than the front, but it lets the tail step out */
+  const hb=ride&&keys[' ']&&!phoneOpen?1:0;acc-=hb*BT.brake*.62*(1-W.rain*BT.wetB);
   acc-=.35+P.v*P.v*.0012;
-  if(!onRoad)acc-=P.v>13?22:P.v*.6;
+  if(!onRoad)acc-=P.v>BT.off?22:P.v*BT.mud;
   acc-=9.8*Math.sin(P.pitch||0)*.45;          /* hills slow you down and speed you up */
   P.v=Math.max(0,P.v+acc*dt);
   const cold=P.warm<30?(1-P.warm/30):0;
   const jitter=cold*Math.sin(now*.011)*.12;
-  const turn=(0.95-0.43*Math.min(P.v/55,1))*grip*Math.min(1,P.v/3);
+  const turn=tuneTurn(P.v,BT)*grip*Math.min(1,P.v/3);
+  {const kick=hb&&P.v>4?P.steer*turn*dt*1.1:0;P.yaw-=kick;P.slide=clamp((P.slide||0)+kick,-.7,.7)*Math.exp(-dt*(hb?1.6:3.6));if(Math.abs(P.slide)<.002)P.slide=0;if(hb&&P.v<.5&&!P.rev)P.v=0;}
   P.yaw-=(P.steer+jitter)*turn*dt;
   P.lean+=(P.steer*Math.min(P.v/18,1)*.42-P.lean)*Math.min(1,dt*6);
   /* walking the bike backwards: hold S while stopped */
   P.revHold=(brk&&!thr&&P.v<.3)?(P.revHold||0)+dt:0;
   P.rev=lerp(P.rev||0,P.revHold>.35?1.3:0,Math.min(1,dt*4));if(P.rev<.02)P.rev=0;
-  if(P.rev>0)P.yaw-=P.steer*.55*(P.rev/1.3)*dt;
-  P.pos.x+=-Math.sin(P.yaw)*(P.v-P.rev)*dt;P.pos.z+=-Math.cos(P.yaw)*(P.v-P.rev)*dt;
-  if(!P.foot){const c=collideWorld(P.pos.x,P.pos.z,.6);
+  if(P.rev>0)P.yaw+=P.steer*.55*(P.rev/1.3)*dt;
+  {const h=P.yaw+(P.slide||0);P.pos.x+=-Math.sin(h)*(P.v-P.rev)*dt;P.pos.z+=-Math.cos(h)*(P.v-P.rev)*dt;}
+  if(!P.foot){const c=collideWorld(P.pos.x,P.pos.z,.6,P.pos.y);
     if(c.hit){P.pos.x=c.x;P.pos.z=c.z;const into=-(-Math.sin(P.yaw)*c.hit.nx-Math.cos(P.yaw)*c.hit.nz)*P.v;
       if(into>7&&P.crashT<=0){P.crashT=1.5;P.v*=.15;P.shake=1;bikeHurt(5+(into-7)*1.15);let dmg=0;if(bikeLoaded()){dmg=P.job.tier.fragile?30:15;P.job.cond=Math.max(0,P.job.cond-dmg);}
         sfx('crash',.9);$('flash').style.opacity=.45;setTimeout(()=>$('flash').style.opacity=0,120);}
@@ -72,14 +75,17 @@ function frame(now){
     const sp=keys['shift']?5:1.9,mag=Math.hypot(f,sd)||1;
     const fx=-Math.sin(FT.yaw),fz=-Math.cos(FT.yaw),rx=Math.cos(FT.yaw),rz=-Math.sin(FT.yaw);
     const wasX=FT.x,wasZ=FT.z;FT.x+=(fx*f+rx*sd)/mag*sp*dt;FT.z+=(fz*f+rz*sd)/mag*sp*dt;
-    FT.bob+=(f||sd)?dt*sp*3.2:0;
-    {const c=collideWorld(FT.x,FT.z,.35);FT.x=c.x;FT.z=c.z;const d=P.inside===INN&&doorHold(FT.x,FT.z);if(d){FT.x=d.x;FT.z=d.z;}}
+    if(!FT.hop)FT.bob+=(f||sd)?dt*sp*3.2:0;
+    /* space: a jump, with your feet leaving the ground about two thirds of a metre */
+    if(keys[' ']&&!phoneOpen&&!(FT.hop>0)&&!FT.held){FT.vy=4.1;FT.hop=.001;FT.held=true;}if(!keys[' '])FT.held=false;
+    {const c=collideWorld(FT.x,FT.z,.35,FT.y);FT.x=c.x;FT.z=c.z;const d=P.inside===INN&&doorHold(FT.x,FT.z);if(d){FT.x=d.x;FT.z=d.z;}}
     {const k=!P.inside&&AB.foot<0&&trackHold('foot',FT.x,FT.z,.3);if(k){FT.x=k.x;FT.z=k.z;}}
     {const c=holdOnFerry('foot',FT.x,FT.z,.35);FT.x=c.x;FT.z=c.z;const b=borderHold(FT.x,FT.z,.3);if(b.hit){FT.x=b.x;FT.z=b.z;borderTold(b.x,b.z);}
      if(AB.foot<0&&!P.inside&&deep(FT.x,FT.z,surfaceH(FT.x,FT.z,FT.y??P.pos.y))){FT.x=wasX;FT.z=wasZ;}}
   }
+  if(FT.hop>0){FT.vy-=12.5*dt;FT.hop+=FT.vy*dt;if(FT.hop<=0||!P.foot){FT.hop=0;if(live&&P.foot){const[s,v]=footing();sfx(s,v*1.3);}}}
   if(live){
-    P.fuel=Math.max(0,P.fuel-(thr*.22+P.v*.0035)*dt);
+    P.fuel=Math.max(0,P.fuel-(thr*.11+P.v*.00175)*dt);
     const drain=(night*.5+W.rain*.9)*(.2+P.v/45)*.55;
     P.warm=clamp(P.warm-drain*dt+(drain<.08?.4*dt:0),0,100);
   }
@@ -116,7 +122,7 @@ function frame(now){
   const bump=(P.rev>.2?Math.abs(Math.sin(now*.008))*.025:0)+(!onRoad&&P.v>2?Math.sin(now*.05)*.03*Math.min(1,P.v/10):0)+P.shake*Math.sin(now*.09)*.06;
   bike.visible=!P.foot;parked.visible=P.foot;
   if(P.foot){parked.position.set(P.pos.x,P.pos.y,P.pos.z);parked.rotation.set(0,P.yaw,.12);}
-  if(P.foot){rig.position.set(FT.x,(FT.y||0)+1.65+Math.sin(FT.bob)*.035+P.shake*Math.sin(now*.09)*.06,FT.z);rig.rotation.y=FT.yaw;leanG.rotation.z=0;leanG.rotation.x=0;}
+  if(P.foot){rig.position.set(FT.x,(FT.y||0)+(FT.hop||0)+1.65+Math.sin(FT.bob)*.035+P.shake*Math.sin(now*.09)*.06,FT.z);rig.rotation.y=FT.yaw;leanG.rotation.z=0;leanG.rotation.x=0;}
   else{rig.position.set(P.pos.x,P.pos.y+1.25+bump,P.pos.z);rig.rotation.y=P.yaw;leanG.rotation.z=-P.lean;leanG.rotation.x=P.pitch||0;}
   if(!W.lookLock&&now-lastLook>700){lookYaw*=Math.exp(-dt*5);lookPitch*=Math.exp(-dt*5);}
   if(P.foot){head.rotation.set(FT.pitch,0,0);}else{head.rotation.y=lookYaw;head.rotation.x=lookPitch-.03;head.rotation.z=W.horizon?P.lean*.85:P.lean*.25;}
@@ -144,11 +150,11 @@ function frame(now){
 
   /* rings pulse */
 
-  const gear=Math.min(6,1+Math.floor(P.v/10));
+  const gear=Math.min(6,1+Math.floor(P.v/BT.gear));
   /* audio */
-  {const lo=(gear-1)*10,frac=clamp((P.v-lo)/10,0,1);
+  {const lo=(gear-1)*BT.gear,frac=clamp((P.v-lo)/BT.gear,0,1);
    if(gear>P.lastGear&&thr)sfx('gear-up',.5,.3);P.lastGear=gear;
-   if(brk&&P.v>20&&!P.wasBrk)sfx('brake-skid',.5,2);P.wasBrk=brk&&P.v>20;
+   if((brk&&P.v>20||hb&&P.v>5)&&!P.wasBrk)sfx('brake-skid',hb?.6:.5,2);P.wasBrk=brk&&P.v>20||hb&&P.v>5;
    updateAudio(dt,thr,gear,frac,live,P.refuelling);}
 
   /* HUD */
@@ -183,7 +189,7 @@ function frame(now){
   if(dashTimer<=0){dashTimer=.1;
     const D=dctx,F=(w,sz)=>w+' '+sz+'px Rubik, sans-serif';
     D.fillStyle='#05070d';D.fillRect(0,0,512,256);D.strokeStyle='#1c2433';D.lineWidth=4;D.strokeRect(2,2,508,252);
-    const segs=32;for(let i=0;i<segs;i++){D.fillStyle=i<P.v/58*segs?(i>26?'#ff5a5a':'#5fe3ff'):'#1c2433';D.fillRect(20+i*14.8,16,10,16);}
+    const segs=32;for(let i=0;i<segs;i++){D.fillStyle=i<P.v/BT.rev*segs?(i>26?'#ff5a5a':'#5fe3ff'):'#1c2433';D.fillRect(20+i*14.8,16,10,16);}
     const over=kmh>limNow+8;
     D.textAlign='center';D.fillStyle=over?'#ff6a5a':'#fff';D.font=F('italic 900',118);D.fillText(kmh,190,152);
     D.fillStyle=P.rev>.2?'#ff5fa8':'#ffb347';D.font=F('italic 900',52);D.fillText(P.rev>.2?'R':gear,330,100);

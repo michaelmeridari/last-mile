@@ -16,9 +16,10 @@ const sexOf=w=>w.kind==='coat'?'f':'m';
 function whoIs(w){const g=sexOf(w),n=Math.floor(w.look*997);return{g,name:FOLK[g][n%8],v:g+(n%2+1),par:n%2};}
 function sayAt(key,x,y,z,vol){sfxAt(key,vol||1.7,x,y,z);}
 function footing(){
-  if(P.inside)return P.inside.type==='depot'?['step-pave',.32]:P.inside.type==='games'?['step-grass',.22]:['step-wood',.5];
+  if(P.inside)return P.inside.type==='depot'?['step-pave',.32]:P.inside.type==='games'?['step-pave',.12]:['step-wood',.5];
+  if(AB.foot>=0||onQuay(FT.x,FT.z))return['step-pave',.2];
   const r=roadAt(FT.x,FT.z,FT.y);if(r&&(r.on||r.d<r.r.half+3.2&&(r.r.cls==='street'||r.r.cls==='pedestrian'||(r.r.cls!=='lane'&&(p=>p&&p.type!=='village'&&Math.hypot(p.x-FT.x,p.z-FT.z)<p.R*.9)(placeOf(FT.x,FT.z))))))return['step-pave',.36];
-  if(nearPad(FT.x,FT.z,0))return['step-pave',.36];return['step-grass',.42];}
+  if(nearPad(FT.x,FT.z,0))return['step-pave',.36];return['step-grass',.13];}
 /* ---- the countryside ----
    What you can hear depends on the land you've stopped on: birds over fields and in the woods by day, crickets
    and an owl after dark, wind on the moor and hills, waves by the sea. It sits under the engine, so it comes up
