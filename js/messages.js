@@ -20,9 +20,10 @@ function optsFor(who){
   if(who==='mates')return[['Invite somebody',()=>openApp('crew')]];
   if(who==='recovery')return[['Send the truck, please (£40)',()=>truck()],['Can you drop me at my hotel? (free)',()=>lift()]];
   if(P.job)return[['How am I doing for time?',()=>{const j=P.job,km=(routeDist(j.dest)/1000).toFixed(1);tell('dispatch',[j.left>=0?km+' km to '+j.dest.name+' with '+fmtTime(j.left)+' on the clock.':km+' km to go and you\'re over time. Get it there in one piece and we\'ll still see something for it.']);}],
-    ['I can\'t do this one',()=>tell('dispatch',['I can send somebody else, but it\'ll cost you a point of reputation. Sure?'],[['Yes, sorry',()=>{P.job=null;P.rep=Math.max(0,P.rep-1);tell('dispatch',['Not to worry. Somebody will come and collect it.']);}],['No, I\'ll finish it',()=>tell('dispatch',['Good. Mind how you go.'])]])],['Remind me how something works',helpMenu]];
+    ['I can\'t do this one',()=>tell('dispatch',['I can send somebody else, but it\'ll cost you a point of reputation. Sure?'],[['Yes, sorry',()=>dropJob()],['No, I\'ll finish it',()=>tell('dispatch',['Good. Mind how you go.'])]])],['Remind me how something works',helpMenu]];
   return[['Any work going?',()=>offer(true)],['Where\'s the racetrack?',trackTip],['Remind me how something works',helpMenu]];
 }
+function dropJob(){P.job=null;P.rep=Math.max(0,P.rep-1);MSG.opt.dispatch=[];tell('dispatch',['Not to worry. Somebody will come and collect it.']);}
 function helpMenu(){const T=(l,...s)=>[l,()=>tell('dispatch',s)];
   tell('dispatch',['Course. What\'s puzzling you?'],[
     T('Riding','{w} to go, {s} to brake, {a} and {d} to steer. Once you\'ve stopped, hold {s} to back up.','{q} and {e} are your indicators, and people do tend to let you in. {l} goes through your lights: dipped, full beam, off. The mouse wheel sets a speed limiter.','Space is your handbrake, and it\'ll swing the back round if you\'re steering. On foot, it\'s a jump.','Every key is in Controls on the pause screen ({p}), and you can change any of them.'),

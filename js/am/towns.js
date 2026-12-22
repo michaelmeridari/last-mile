@@ -136,6 +136,23 @@ for(const p of PLACES){
     addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,type,shoploc,name,s.y);addCourt(s,type);}
 }
 
+/* ---------- town filling stations: a café beside a small forecourt, two pumps under a canopy ----------
+   Placed after every other shop so nothing already there moves; two for the city, on opposite sides, one for each town. */
+for(const p of PLACES){const want=p.type==='city'?2:p.type==='town'||p.name==='Moorgate'||p.name==='Saltby'?1:0,done=[];
+  for(let n=0;n<want;n++){const c=[];
+    for(const r of ROADS){if(!(r.cls==='a'||r.cls==='b'||r.cls==='ring'||r.cls==='street'))continue;for(let i=3;i<r.n-3;i+=2){const q=r.pts[i],d=Math.hypot(q.x-p.x,q.z-p.z);if(d>p.R*.95||p.type!=='village'&&d<p.R*.18)continue;
+      /* somewhere you'd pass on the way in, on a main road for choice, and well away from the first one */
+      if(done.some(s=>Math.hypot(s.x-q.x,s.z-q.z)<p.R*.7))continue;c.push({r,i,d:Math.abs(d-p.R*.42)+(r.cls==='street'?p.R*.25:0)});}}
+    c.sort((a,b)=>a.d-b.d);let s=null;for(const k of c.slice(0,900)){for(const e of[1,-1]){const q=shellBeside(k.r,k.i,e,5,true);if(q&&addCourt(q,'fuel',true)){s=q;break;}}if(s)break;}
+    if(!s)break;done.push(s);addPad(s.x,s.z,SHW*.7,s.y);const sd=addCourt(s,'fuel'),C=COURTS[COURTS.length-1],name=want>1?p.name+[' West',' East'][n]:p.name;
+    const loc={name:name+' Filling Station',type:'services',town:true,x:C.cx,z:C.cz,y:s.y,yaw:Math.atan2(-s.ox,-s.oz),tx:s.p.tx,tz:s.p.tz,p:{tx:s.p.tx,tz:s.p.tz}};LOCS.push(loc);
+    addShell(s.x,s.z,s.ox,s.oz,'cafe',loc,name+' Filling Station',s.y);
+    const yaw=Math.atan2(s.ox,s.oz),at=v=>[C.cx+s.ox*v,C.cz+s.oz*v],g=new THREE.Group(),bx=(w,h,d,m,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.castShadow=true;g.add(q);return q;};
+    bx(9.6,.8,8.4,canopyRoof,0,5.0,.4);bx(8.8,.06,7.6,new THREE.MeshBasicMaterial({color:0xfff1d6}),0,4.57,.4).castShadow=false;bx(1.5,.16,7.4,poleMat,0,.08,.4);
+    for(const v of[-2.4,3.2])bx(.34,4.6,.34,poleMat,0,2.3,v);for(const v of[-.9,1.7]){bx(.8,1.7,1.15,pumpMat,0,1.0,v);bx(.86,.42,.8,new THREE.MeshLambertMaterial({color:0x10151c}),0,1.45,v);const[x,z]=at(v);addRect(x,z,.5,.62,yaw);PUMPS.push({x,z,loc});}
+    for(const v of[-2.4,3.2]){const[x,z]=at(v);addRect(x,z,.25,.25,yaw);}addRoof(C.cx+s.ox*.4,C.cz+s.oz*.4,4.8,4.2,yaw);g.position.set(C.cx,s.y+.07,C.cz);g.rotation.y=yaw;scene.add(g);
+  }}
+
 /* ---------- rows of buildings along every street in a place ---------- */
 const PADS_NEAR=(x,z,m)=>PADS.some(p=>!p.square&&Math.hypot(p.x-x,p.z-z)<p.r+m);
 const INDUS=MAPDATA.areas.filter(a=>a.type==='industrial'||a.type==='retail').map(a=>({type:a.type,P:polyW(a.poly)}));
