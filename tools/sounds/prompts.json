@@ -1070,5 +1070,50 @@
     ],
     "text": "Welcome to Pixel Pit! Mind the beanbags.",
     "takes": 1
+  },
+  "birds": {
+    "prompt": "Seamless loop of British countryside birdsong on a calm spring morning: blackbird, robin and wood pigeon at varied distances across fields and hedgerows, no wind, no people, no traffic, no music.",
+    "seconds": 20,
+    "loop": true,
+    "takes": 2
+  },
+  "moor-wind": {
+    "prompt": "Seamless loop of steady lonely wind over open moorland, soft gusts through dry heather, a very distant curlew call, no rain, no people, no music.",
+    "seconds": 20,
+    "loop": true,
+    "takes": 1
+  },
+  "coast": {
+    "prompt": "Seamless loop at a small British harbour: gentle waves washing on shingle and a few seagulls calling at different distances, no people, no boats, no music.",
+    "seconds": 20,
+    "loop": true,
+    "takes": 1
+  },
+  "forest": {
+    "prompt": "Seamless loop inside a quiet pine forest: soft wind through tall pine needles, occasional small bird and a distant woodpecker, no people, no music.",
+    "seconds": 20,
+    "loop": true,
+    "takes": 1
+  },
+  "night-field": {
+    "prompt": "Seamless loop of a quiet British countryside night: faint grasshoppers and a tawny owl hooting far away now and then, very calm, no people, no music.",
+    "seconds": 20,
+    "loop": true,
+    "takes": 1
+  },
+  "gull": {
+    "prompt": "One seagull calling loudly overhead, a few cries, outdoors, no other sounds.",
+    "seconds": 2.5,
+    "takes": 2
+  },
+  "sheep": {
+    "prompt": "One sheep bleating once in an open field at a short distance, no other sounds.",
+    "seconds": 1.5,
+    "takes": 2
+  },
+  "coop-horn": {
+    "prompt": "A small motorcycle horn giving two short friendly beeps, meep meep, outdoors, no music.",
+    "seconds": 0.9,
+    "takes": 1
   }
 }
