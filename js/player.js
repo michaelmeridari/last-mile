@@ -23,7 +23,7 @@ addEventListener('keydown',e=>{
   if(k==='escape'&&phoneOpen){setPhone(false);return;}
   if(k==='p'||(k==='escape'&&!locked)){setPause(!paused);return;}
   if(paused)return;
-  if(k==='e')interact();
+  if(k==='e'){if(!(P.foot&&!P.inside&&!nearLoc()&&talk()))interact();}
   if(k==='h'){W.horizon=!W.horizon;$('hz').textContent='Lean: '+(W.horizon?'locked':'on');toast(W.horizon?'Horizon locked':'Camera leans with the bike');}
   if(k==='c'){W.lookLock=!W.lookLock;toast(W.lookLock?'Free look locked':'Free look returns to centre');}
   if(k==='k'){W.rainT=W.rainT>.3?0:1;W.wxTimer=240;toast(W.rainT?'Rain rolling in':'Rain clearing');}

@@ -46,7 +46,7 @@ class GB{
   v(x,y,z,nx,ny,nz,c,fa,fb){
     const m=this.m;if(m){const X=x*m.co+z*m.si+m.x,Z=-x*m.si+z*m.co+m.z;x=X;z=Z;y+=m.y;const A=nx*m.co+nz*m.si,B=-nx*m.si+nz*m.co;nx=A;nz=B;}
     this.p.push(x,y,z);this.n.push(nx,ny,nz);this.c.push(c.r,c.g,c.b);
-    if(this.f){fa=fa||GB.Z4;fb=fb||GB.Z2;this.f.push(fa[0],fa[1],fa[2],fa[3]);this.g.push(fb[0],fb[1]);if(this.ce)this.xs.push(this.ce[0],this.ce[1]);}
+    if(this.f){fa=fa||this.fd||GB.Z4;fb=fb||GB.Z2;this.f.push(fa[0],fa[1],fa[2],fa[3]);this.g.push(fb[0],fb[1]);if(this.ce)this.xs.push(this.ce[0],this.ce[1]);}
     return this.k++;}
   /* four corners anticlockwise seen from outside; fa per corner optional */
   quad(a,b,c,d,col,fa,fb){

@@ -1,5 +1,5 @@
 gfxInit();
-drawLeaderboard();
+drawLeaderboard();drawDepotMaps();
 loadModels();
 /* ---------- main loop ---------- */
 let last=performance.now(),dashTimer=0,gIdx=0;
@@ -78,7 +78,7 @@ function frame(now){
 
   P.inside=P.foot?shellAt(FT.x,FT.z):null;
   if(P.foot){const ty=P.inside?(P.inside.y??groundH(P.inside.x,P.inside.z)):surfaceH(FT.x,FT.z,FT.y??P.pos.y);FT.y=FT.y===undefined||Math.abs(ty-FT.y)>4?ty:lerp(FT.y,ty,Math.min(1,(dt||.016)*12));}if(P.inside&&live)P.warm=Math.min(100,P.warm+dt*.6);
-  for(const sh of SHELLS)sh.inner.visible=Math.abs(sh.x-bodyX())<110&&Math.abs(sh.z-bodyZ())<110;
+  for(const sh of SHELLS){const v=Math.abs(sh.x-bodyX())<120&&Math.abs(sh.z-bodyZ())<120;sh.inner.visible=v;sh.farW.visible=!v;}
   /* refuel */
   const nl=nearLoc();
   if(!P.refuelling)P.fuelling=false;P.refuelling=false;
@@ -101,7 +101,7 @@ function frame(now){
 
   const limNow=P.lastLim||30;
 
-  updateTraffic(dt,live);
+  updateTraffic(dt,live);updatePeople(dt,live);
   P.crashT-=dt;P.shake=Math.max(0,P.shake-dt*1.5);
 
   /* camera rig */
@@ -167,6 +167,7 @@ function frame(now){
   }
   if(live&&P.foot&&!P.inside&&Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)<3.2)pr='B: Get on the bike'+(pr?'  ·  '+pr:'');
   if(live&&P.foot&&!P.inside){const sh=nearShellFront(FT.x,FT.z,4);if(sh)pr=sh.name;}
+  if(live&&P.foot&&!P.inside&&nearW&&!pr)pr='E: Say hello';
   if(live&&P.inside){const sp=roomSpot(),t=P.inside.type;pr=sp==='counter'?(t==='cafe'?'E: Order at the counter':t==='games'?'E: Browse games':(P.job&&P.job.dest===P.inside.loc?'E: Hand over the '+P.job.cargo.toLowerCase():'E: Ask about jobs')):'';}
   $('prompt').style.display=pr?'block':'none';$('prompt').textContent=pr;
   if(toastT>0){toastT-=Math.max(dt,.016);if(toastT<=0)$('toast').style.opacity=0;}

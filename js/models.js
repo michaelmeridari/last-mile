@@ -8,7 +8,8 @@ function loadSet(dir,names,cb){
 }
 const _lam=new Map();
 function toLambert(root){root.traverse(o=>{if(!o.isMesh)return;const s=o.material;let l=_lam.get(s);
-  if(!l){l=new THREE.MeshLambertMaterial({map:s.map,color:s.color});if(l.map)l.map.encoding=THREE.LinearEncoding;_lam.set(s,l);}o.material=l;});}
+  if(!l){l=new THREE.MeshLambertMaterial({map:s.map,color:s.color});if(l.map){l.map.encoding=THREE.LinearEncoding;l.emissive=new THREE.Color(.62,.60,.56);l.emissiveMap=l.map;l.color.multiplyScalar(.45);}   /* food glows a little, as if lit by the café */
+    _lam.set(s,l);}o.material=l;});}
 function loadModels(){
   useOwnBike();
   if(THREE.GLTFLoader)loadSet('food',FOOD_NAMES,m=>{Object.assign(FOOD,m);setFood();});
