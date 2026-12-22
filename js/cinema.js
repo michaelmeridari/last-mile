@@ -129,7 +129,7 @@ function cineBuild(M){const{inner,r,rects,solids,SF,HW,HB,IH2,H}=M,C=h=>new THRE
     for(const q of CSEATS)seat(q.x,q.y,q.z);for(let k=0;k<CROWS;k++)for(const s of[-1,1]){const x0=s*.89,x1=s*5.87;b.solids.push([Math.min(x0,x1),Math.max(x0,x1),CROW(k)-.12,CROW(k)+.5]);}
     for(let k=0;k<20;k++){const q=CSEATS[Math.floor(rn()*CSEATS.length)];b.st(6);b.ball(q.x+(rn()-.5)*.8,q.y+.05,q.z-.6+rn()*.2,.03,0x8a7a50);}},mat);
   solids.push([-AX-.3,-AX+.1,ZF,ZB],[AX-.1,AX+.3,ZF,ZB],[-AX,-8.55,ZB-.05,ZB+.1],[-6.95,AX,ZB-.05,ZB+.1]);
-  cineC=document.createElement('canvas');cineC.width=FW;cineC.height=FH;cineT=new THREE.CanvasTexture(cineC);cineT.minFilter=THREE.LinearFilter;cineT.generateMipmaps=false;
+  cineC=document.createElement('canvas');cineC.width=FLW;cineC.height=FLH;cineT=new THREE.CanvasTexture(cineC);cineT.minFilter=THREE.LinearFilter;cineT.generateMipmaps=false;
   {const m=new THREE.Mesh(new THREE.PlaneGeometry(11.4,6.41),new THREE.MeshBasicMaterial({map:cineT}));m.position.set(0,4.1,ZF+.13);A.add(m);CINE.screen=m;
    /* dust in the beam */
    const v=[],i=[],O=[0,5.3,-41.05],Q=[[-5.6,1.0],[5.6,1.0],[5.6,7.2],[-5.6,7.2]];for(let k=0;k<4;k++){const a=Q[k],c=Q[(k+1)%4],n=v.length/3;v.push(...O,a[0],a[1],ZF+.2,c[0],c[1],ZF+.2);i.push(n,n+1,n+2);}const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));bg.setIndex(i);CINE.beam=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.02,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));CINE.beam.renderOrder=4;A.add(CINE.beam);}
