@@ -105,7 +105,7 @@ const boatG=(()=>{
       B(-.05,.07,.07,2.1,-.48,.48,ORG);B(.07,.11,1.22,1.86,-.25,.25,0xf4f1e6);B(.11,.12,1.28,1.80,-.19,.19,DARK);B(.07,.1,.14,.42,-.4,.4,GREY);
       B(.07,.14,.98,1.03,.33,.37,DARK);B(.14,.17,.97,1.04,.2,.38,0xd8dade);B(-.05,.1,2.36,2.62,-.8,.8,DARK);
       SHIP_SIGNS.at(z>0?1:s>0?0:7,s*(7.1-.13),QUAY_H+2.49,z,1.5,-s*Math.PI/2);}}
-  for(const s of[-1,1])for(let z=-9;z<=9;z+=3)p.cbox(s*9.35,5.6,z,.06,.96,.96,0x9a6a40,true);p.box(-9.7,7.3,-12,9.7,7.65,12,GREY,true);p.box(-8.4,10.2,-8,8.4,10.4,8,GREY,true);p.box(-5.1,12.5,-4.1,5.1,12.75,4.1,ORG,true);
+  for(const s of[-1,1])for(let z=-9;z<=9;z+=3){p.cbox(s*9.38,5.6,z,.12,.96,.96,0x9a6a40,true);p.cbox(s*9.44,5.6,z,.1,.8,.8,DARK,true);}p.box(-9.7,7.3,-12,9.7,7.65,12,GREY,true);p.box(-8.4,10.2,-8,8.4,10.4,8,GREY,true);p.box(-5.1,12.5,-4.1,5.1,12.75,4.1,ORG,true);
   /* a wall run with a sill, pillars and a head, leaving the window band open; gap = a doorway round 0 */
   const wall=(ax,at,a,b,y0,sill,head,y1,step,gap)=>{const B=(u0,u1,ya,yb)=>ax==='x'?p.box(u0,ya,at-.07,u1,yb,at+.07,CREAM,true):p.box(at-.07,ya,u0,at+.07,yb,u1,CREAM,true);
     for(const[u,v]of gap?[[a,-gap],[gap,b]]:[[a,b]]){B(u,v,y0,sill);const n=Math.max(1,Math.round((v-u)/step));for(let i=0;i<=n;i++){const c=lerp(u+.08,v-.08,i/n);B(c-.08,c+.08,sill,head);}}B(a,b,head,y1);};
@@ -147,7 +147,7 @@ const boatG=(()=>{
     {const z=s*11.95;for(const x of[-2.6,2.6])p.box(x-.12,7.35,Math.min(z,s*12.05),x+.12,7.6,Math.max(z,s*12.05),DARK,true);const x=-s*5.85;p.box(x-1.34,5.99,s*12.0-.04,x+1.34,6.71,s*12.0+.04,DARK,true);for(const o of[-1,1])p.box(x+o-.03,6.7,z-.03,x+o+.03,7.34,z+.03,DARK);}}
   return p.build();})();
 const boatWinG=(()=>{const p=new GB(),c=new THREE.Color(1,1,1);
-  for(const s of[-1,1]){p.cbox(s*7.8,9.125,0,.03,1.27,14.9,c);for(const e of[-1,1]){p.cbox(e*4.33,9.125,s*7.5,6.8,1.27,.03,c);p.cbox(e*1.335,9.08,s*7.615,.6,1.16,.02,c);p.cbox(e*1.11,11.73,3.715,.46,.96,.02,c);};for(let z=-9;z<=9;z+=3)p.cbox(s*9.4,5.6,z,.05,.8,.8,c);
+  for(const s of[-1,1]){p.cbox(s*7.8,9.125,0,.03,1.27,14.9,c);for(const e of[-1,1]){p.cbox(e*4.33,9.125,s*7.5,6.8,1.27,.03,c);p.cbox(e*1.335,9.08,s*7.615,.6,1.16,.02,c);p.cbox(e*1.11,11.73,3.715,.46,.96,.02,c);};for(let z=-9;z<=9;z+=3)p.cbox(s*9.54,5.6,z,.03,.78,.78,c);
     p.cbox(s*4.6,11.75,0,.03,1.12,7.1,c);}p.cbox(0,11.75,-3.6,9.1,1.12,.03,c);for(const e of[-1,1])p.cbox(e*2.65,11.75,3.6,3.8,1.12,.03,c);return p.build();})();
 /* what's inside: saloon tables and benches, the tea counter, the bridge */
 const SEAT_AT=[];
