@@ -31,6 +31,7 @@ addEventListener('keydown',e=>{
   if(k==='escape'&&phoneOpen){setPhone(false);return;}
   if(k==='p'||(k==='escape'&&!locked)){setPause(!paused);return;}
   if(paused)return;
+  if(k==='e'&&!e.repeat&&borderUse())return;
   if(k==='e'&&!P.foot&&!e.repeat)indicate(1);if(k==='q'&&!P.foot&&!e.repeat)indicate(-1);
   if(k==='e'&&P.foot){if(!(P.foot&&!P.inside&&!nearLoc()&&talk()))interact();}
   if(k==='h'){W.horizon=!W.horizon;$('hz').textContent='Lean: '+(W.horizon?'locked':'on');toast(W.horizon?'Horizon locked':'Camera leans with the bike');}

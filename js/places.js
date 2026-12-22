@@ -29,6 +29,9 @@ const PLG={
 PLK.club={name:'Club',near:'Club',col:'#6a2fd0',fg:'#fff',pri:3};
 PLG.club={f:'M9.2 17.2a2.9 2.4 0 1 1-1.8-2.2V5.9l11-2.4v11.6a2.9 2.4 0 1 1-1.8-2.2V7.6L9.2 9.2z'};
 NEAR_ORDER.splice(NEAR_ORDER.indexOf('hotel'),0,'club');
+PLK.embassy={name:'Embassy',near:'Embassy',col:'#8a2a3a',fg:'#f0d060',pri:4.5};
+PLG.embassy={s:'M6 3.4v17.600',f:'M7.400 4.600c2.200-1.200 4.200-1.200 6.200 0s4 1.200 6.200 0v9c-2.200 1.200-4.200 1.200-6.200 0s-4-1.200-6.200 0z',c:'M11.500 3.900h3.600v10.400h-3.600z'};
+NEAR_ORDER.splice(NEAR_ORDER.indexOf('hotel'),0,'embassy');
 PLK.home={name:'Homes',near:'Homes',col:'#b5603c',fg:'#fff3d8',pri:3.5};
 PLK.myhome={name:'Your home',near:'Home',col:'#ffd84a',fg:'#7c2f2a',pri:8.5};
 PLG.home={f:'M12 3.6l9 7.6-1.500 1.800-1.700-1.400V20H6.200v-8.400l-1.700 1.400L3 11.200z',c:'M10.200 14h3.600v6h-3.600z'};
