@@ -82,7 +82,7 @@ function updateTraffic(dt,live){
   const pfx=-Math.sin(P.foot?FT.yaw:P.yaw),pfz=-Math.cos(P.foot?FT.yaw:P.yaw),py=P.foot?(FT.y??P.pos.y):P.pos.y;
   for(const v of traffic){if(!v.on)continue;const mp=v.mesh.position;
     if(v.net){netCar(v,dt);v.pb=false;}else{
-    const q=laneXYZ(v),fx=q.tx,fz=q.tz,lx=fz,lz=-fx;   /* l: to the right */
+    const q=laneXYZ(v),fx=q.tx,fz=q.tz,lx=fz,lz=-fx;   /* l: to the left */
     let target=v.cruise>2?Math.min(v.cruise,q.lim/3.6):q.lim/3.6*v.cruise;
     if(v.truck)target=Math.min(target,24);
     /* bends: look 25 m ahead */
@@ -97,7 +97,7 @@ function updateTraffic(dt,live){
       if(al>0&&al<40&&Math.abs(lt)<2.2&&Math.abs(u.y-mp.y)<3){const gap=al-v.halfLen-1,pv=Math.max(0,u.v*(u.fx*fx+u.fz*fz));
         target=Math.min(target,gap<2.5?0:pv+(gap-8)*.45);if(u.me&&gap<30&&v.cruise*(v.cruise>2?1:25)-pv>5)v.pb=true;}
       /* somebody beside or just ahead is indicating into this lane: ease off and leave them a gap */
-      else if(u.ind&&al>-4&&al<34&&lt*u.ind<-1.4&&lt*u.ind>-6.5&&Math.abs(u.y-mp.y)<3&&u.fx*fx+u.fz*fz>.75){const pv=Math.max(3,u.v);target=Math.min(target,Math.max(pv*.55,pv+(al-13)*.4));}}
+      else if(u.ind&&al>-4&&al<34&&lt*u.ind>1.4&&lt*u.ind<6.5&&Math.abs(u.y-mp.y)<3&&u.fx*fx+u.fz*fz>.75){const pv=Math.max(3,u.v);target=Math.min(target,Math.max(pv*.55,pv+(al-13)*.4));}}
     /* junctions: give way unless we're on the bigger road going straight on */
     const toEnd=v.dir>0?v.e.s1-v.s:v.s-v.e.s0,node=v.dir>0?v.e.b:v.e.a;
     if(toEnd<26&&!node.mw&&nodeBusy(node)){

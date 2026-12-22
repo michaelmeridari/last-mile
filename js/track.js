@@ -44,8 +44,9 @@ const standH=v=>{const k=Math.floor((STAND.v0-v)/STAND.deep);return k<0?0:.3+Mat
  for(let k=0;k<7;k++){const l=k%2?2.1:-2.1,q=-7-k*5.5+2.5;sp(q-.12,q,l-1.2,l+1.2,W1);for(const s of[-1,1])sp(q-1.6,q,l+s*1.2-.06,l+s*1.2+.06,W1);}
  const m=new THREE.Mesh(g.build(),new THREE.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-40}));m.receiveShadow=true;TRKG.add(m);}
 /* floodlit after dark: pools of light round the lap, over the paddock and on the stand */
-{const L=[];for(let q=0;q<CLEN;q+=24){const a=trackPt(q,0);L.push([a.x-TRK.x,.13,a.z-TRK.z,a.yaw,30,40]);}for(const x of[-80,-30,20,75])for(const z of[-104,-132,-165])L.push([x,.11,z,0,60,44]);
- const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),poolMat,L.length),o=new THREE.Object3D();im.frustumCulled=false;im.renderOrder=2;L.forEach(([x,y,z,r,w,d],i)=>{o.position.set(x,y,z);o.rotation.y=r;o.scale.set(w,1,d);o.updateMatrix();im.setMatrixAt(i,o.matrix);});TRKG.add(im);POOLS.add(im);}
+const floodMat=poolMat.clone();floodMat.color.setHex(0xdfe8ff);
+{const L=[];for(let q=0;q<CLEN;q+=26){const a=trackPt(q,0);L.push([a.x-TRK.x,.13,a.z-TRK.z,a.yaw,34,44]);}for(const x of[-80,-30,20,75])for(const z of[-104,-132,-165])L.push([x,.11,z,0,60,44]);
+ const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),floodMat,L.length),o=new THREE.Object3D();im.frustumCulled=false;im.renderOrder=2;L.forEach(([x,y,z,r,w,d],i)=>{o.position.set(x,y,z);o.rotation.y=r;o.scale.set(w,1,d);o.updateMatrix();im.setMatrixAt(i,o.matrix);});TRKG.add(im);POOLS.add(im);}
 /* the crowd */
 {const L=[],r=mulberry(4711);for(let k=0;k<STAND.rows;k++)for(const[a,b]of[[-24.6,-13],[-11.4,-.8],[.8,11.4],[13,24.6]])for(let x=a;x<b-.3;x+=.58)if(r()<.30)L.push(look(r,{x:x+.27,y:.3+k*STAND.rise-.06,z:STAND.v0-k*STAND.deep-.62,yaw:Math.PI,pose:r()<.2?11:10}));
  for(let k=0;k<11;k++)L.push(look(r,{x:-48+r()*98,y:.04,z:-96.7-r()*.8,yaw:Math.PI+(r()-.5)*.6,pose:r()<.4?3:0}));
@@ -118,6 +119,7 @@ function updateTrack(dt,live){
   const d=Math.hypot(bodyX()-TRK.x,bodyZ()-TRK.z),near=d<1100;TRKG.visible=d<2300;TRKG.userData.crowd.visible=d<520;
   if(!near){for(const v of RCARS)v.g.visible=false;for(const e of TRKS.eng)if(e)e.g.gain.value=0;if(TRKS.crowd)TRKS.crowd.g.gain.value=0;return;}
   const N=trackNow(),t=N.t;placeCars(N.race,Math.max(t,-1),dt);
+  floodMat.opacity=FX.night.value*.30;
   gateArm.rotation.z=lerp(gateArm.rotation.z,gateOpen()||TSIDE.bike&&TSIDE.bike.side==='in'?1.35:0,Math.min(1,dt*3));
   /* five reds, one a second, then out */
   for(const[m,k]of RLAMPS)m.material.color.setHex(t<0&&t>-5+k*.9?0xff2a1a:0x2a0806);
