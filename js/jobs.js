@@ -19,7 +19,7 @@ function openMenu(title,items){
     if(it.tag){const tag=document.createElement('span');tag.className='tag';tag.style.color=it.col||'#fff';tag.textContent=it.tag;t.append(tag);}
     t.append(document.createTextNode(it.label));const s_=document.createElement('div');s_.className='s';s_.textContent=it.sub||'';mid.append(t,s_);
     const pr=document.createElement('div');pr.className='p';pr.textContent=it.price||'';
-    row.append(k,mid,pr);row.style.cursor='pointer';row.onclick=()=>menuPick(i);$('jobs').appendChild(row);
+    if(it.pic){const w=document.createElement('div');w.className='sw'+(it.tall?' tall':'');if(it.svg)w.innerHTML=it.pic;else w.style.background=it.pic;row.className+=' pic';row.append(k,w,mid,pr);}else row.append(k,mid,pr);row.style.cursor='pointer';row.onclick=()=>menuPick(i);$('jobs').appendChild(row);
   });
   $('boardOv').hidden=false;try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}
 }
@@ -32,10 +32,11 @@ function cafeMenu(name){
     {label:'Bacon roll',sub:'Warm and fed for the next run',price:'£6',act:buy(6,()=>P.warm=100,'Bacon roll, brown sauce')},
     {label:'Slice of cake',sub:'Purely for morale',price:'£3',act:buy(3,()=>{},'Cake. Excellent decision')}]);
 }
-function gamesMenu(){
-  openMenu('Pixel Pit Games',Object.entries(GAMES).filter(([id])=>id!=='snek').map(([id,g])=>{
+function gamesMenu(){openMenu('Pixel Pit',[{label:'Games',sub:'For your phone',act:gameShelf},...LOOK_KINDS.map(([k,l,sub])=>({label:l,sub,act:()=>lookShelf(k)}))]);}
+function gameShelf(){
+  openMenu('Pixel Pit: games',[...Object.entries(GAMES).filter(([id])=>id!=='snek').map(([id,g])=>{
     const own=OWNED.has(id);return{label:g.name,sub:g.desc,price:own?'Owned':'£'+g.price,off:own,why:'Already on your phone',
-      act:()=>{if(P.cash<g.price){toast('Not enough cash','£'+g.price+' needed');return;}P.cash-=g.price;ledger(g.name,-g.price);OWNED.add(id);saveOwned();renderGameList();note('Games',g.name+' installed. Ready to play in Games');closeBoard();}};}));
+      act:()=>{if(P.cash<g.price){toast('Not enough cash','£'+g.price+' needed');return;}P.cash-=g.price;ledger(g.name,-g.price);OWNED.add(id);saveOwned();renderGameList();note('Games',g.name+' installed. Ready to play in Games');closeBoard();}};}),{label:'Back',sub:'See everything else',act:gamesMenu}]);
 }
 /* a fee for turning out, then so much a kilometre, a little more for a good name, and the ferry on top */
 const payFor=(t,d,sea)=>Math.round(d/1000*t.rate*(1+Math.min(P.rep,20)*.03)+15+(sea?40:0));

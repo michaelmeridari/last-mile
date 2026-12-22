@@ -2,8 +2,8 @@
    Two contacts: Maud on dispatch at Last Mile, and Aldmoor Recovery. Their words are on the left, yours
    on the right, with a few replies to pick from. When a message lands the top of the phone slides up in
    the corner and buzzes. Notes from other apps (the bank, the wildlife book) slide up quietly. */
-const PALS={dispatch:{name:'Maud',sub:'Last Mile dispatch',col:'#c8643c',i:'M'},recovery:{name:'Recovery',sub:'Aldmoor Recovery',col:'#3f7fd8',i:'R'}};
-const MSG={th:{dispatch:[],recovery:[]},opt:{dispatch:[],recovery:[]},q:{dispatch:[],recovery:[]},typing:{},un:{dispatch:0,recovery:0},view:'dispatch',told:{},step:0,way:null,held:null,banner:null,bq:[],bt:0,dirty:true,t:0,idle:0,stuck:0,stuckAt:-999,wasFuel:100,wasWarm:100,wasJob:null,ring:0};
+const PALS={dispatch:{name:'Maud',sub:'Last Mile dispatch',col:'#c8643c',i:'M'},recovery:{name:'Recovery',sub:'Aldmoor Recovery',col:'#3f7fd8',i:'R'},mates:{name:'Mates',sub:'Your crew',col:'#7a4aa8',i:'☺'}};
+const MSG={th:{dispatch:[],recovery:[],mates:[]},opt:{dispatch:[],recovery:[],mates:[]},q:{dispatch:[],recovery:[],mates:[]},typing:{},un:{dispatch:0,recovery:0,mates:0},view:'dispatch',told:{},step:0,way:null,held:null,banner:null,bq:[],bt:0,dirty:true,t:0,idle:0,stuck:0,stuckAt:-999,wasFuel:100,wasWarm:100,wasJob:null,ring:0};
 try{Object.assign(MSG.told,JSON.parse(localStorage.getItem('lm-told')||'{}'));}catch(_){}
 function told(k){if(MSG.told[k])return true;MSG.told[k]=1;try{localStorage.setItem('lm-told',JSON.stringify(MSG.told));}catch(_){}return false;}
 /* {w} in a message is whatever key that action is on */
@@ -16,7 +16,8 @@ function reply(i){const who=MSG.view,l=optsFor(who),o=l[i];if(!o)return;pushMsg(
 
 /* ---- what you can always ask ---- */
 function optsFor(who){
-  if(MSG.q[who].length)return[];if(MSG.opt[who].length)return MSG.opt[who];
+  if(MSG.q[who].length)return[];if(who==='mates'&&COOP.mates.size)return[...MSG.opt.mates,...SAYS.map((s,i)=>[s,()=>sayMate(i)])].slice(0,6);if(MSG.opt[who].length)return MSG.opt[who];
+  if(who==='mates')return[['Invite somebody',()=>openApp('crew')]];
   if(who==='recovery')return[['Send the truck, please (£40)',()=>truck()],['Can you drop me at my hotel? (free)',()=>lift()]];
   if(P.job)return[['How am I doing for time?',()=>{const j=P.job,km=(routeDist(j.dest)/1000).toFixed(1);tell('dispatch',[j.left>=0?km+' km to '+j.dest.name+' with '+fmtTime(j.left)+' on the clock.':km+' km to go and you\'re over time. Get it there in one piece and we\'ll still see something for it.']);}],
     ['I can\'t do this one',()=>tell('dispatch',['I can send somebody else, but it\'ll cost you a point of reputation. Sure?'],[['Yes, sorry',()=>{P.job=null;P.rep=Math.max(0,P.rep-1);tell('dispatch',['Not to worry. Somebody will come and collect it.']);}],['No, I\'ll finish it',()=>tell('dispatch',['Good. Mind how you go.'])]])],['Remind me how something works',helpMenu]];
@@ -28,7 +29,7 @@ function helpMenu(){const T=(l,...s)=>[l,()=>tell('dispatch',s)];
     T('Jobs and pay','Ask me for work, or see the desk inside any depot. Your parcel\'s in your bay out the back: {e} to pick it up, and again by the bike to strap it on.','At the other end, carry it in, put it under the right sign in the back, then tell the desk. You get paid on condition, with a bit extra if you\'re quick.','Distance and time left are across the top of your GPS. The little crate on your dash is how the parcel\'s feeling.'),
     T('Fuel and keeping warm','Park by a pump at any services, get off with {b}, then hold {f}.','Cafés are the cure for cold. Walk in and press {e} at the counter.'),
     T('The police','Keep somewhere near the limit, stop on red and stay off the pavement, and you\'ll never meet them.','If you see blue lights in your mirrors, pull in on the left and wait. They\'ll come to you.'),
-    T('Riding with a mate','Both on the same link and you\'ll share the roads. {g} beeps or waves, {j} joins their delivery and {u} catches you up to them.')]);}
+    T('Riding with a mate','Ring them from the Crew app on your phone, or send them a link from there. Then you\'ll share the roads. {g} beeps or waves, {j} joins their delivery and {u} catches you up to them.')]);}
 
 /* ---- jobs by message: Maud holds one for you at a depot nearby ---- */
 function offer(asked){
@@ -126,13 +127,13 @@ function buzzPhone(){const p=$('phone');sfx('phone-buzz',.6);p.classList.remove(
 function showBanner(b){const el=$('phN'),p=$('phone');el.querySelector('b').textContent=b.name;el.querySelector('span').textContent=b.who?PALS[b.who].sub:'';el.querySelector('p').textContent=b.s;el.style.setProperty('--c',b.who?PALS[b.who].col:'#3a3f58');el.classList.add('on');
   p.style.setProperty('--pk',(el.offsetTop+el.offsetHeight+16)+'px');p.classList.add('peek');$('phTip').textContent='Press '+keyLabel('tab')+' to open your phone';$('phTip').style.bottom=(el.offsetTop+el.offsetHeight+34)+'px';}
 /* opening the phone: straight to whoever is trying to reach you */
-function phoneStart(){const u=MSG.banner&&MSG.banner.who||(MSG.un.recovery?'recovery':MSG.un.dispatch?'dispatch':null);if(u){told('tab');MSG.view=u;return'msg';}return'home';}
-function unread(){return MSG.un.dispatch+MSG.un.recovery;}
+function phoneStart(){const u=MSG.banner&&MSG.banner.who||(MSG.un.mates?'mates':MSG.un.recovery?'recovery':MSG.un.dispatch?'dispatch':null);if(u){told('tab');MSG.view=u;return'msg';}return'home';}
+function unread(){return MSG.un.dispatch+MSG.un.recovery+MSG.un.mates;}
 function drawChat(){
   const M=MSG,who=M.view;if(M.un[who]){M.un[who]=0;M.dirty=true;}const ty=!!M.typing[who];if(ty!==M.ty){M.ty=ty;M.dirty=true;}if(!M.dirty)return;M.dirty=false;
   const mk=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e;};
   const tabs=$('phWt');tabs.innerHTML='';for(const id in PALS){const p=PALS[id],b=mk('button',id===who?'on':'');b.dataset.pal=id;const i=mk('i','',p.i);i.style.background=p.col;const d=mk('div');d.append(mk('b','',p.name),mk('small','',p.sub));b.append(i,d);if(M.un[id])b.append(mk('em','',M.un[id]));tabs.append(b);}
-  const l=$('phWm');l.innerHTML='';if(!M.th[who].length)l.append(mk('div','none',who==='recovery'?'Stuck, or out of fuel? They come out to you.':'No messages yet'));
+  const l=$('phWm');l.innerHTML='';if(!M.th[who].length)l.append(mk('div','none',who==='recovery'?'Stuck, or out of fuel? They come out to you.':who==='mates'?'Whoever you ride with, and anyone who rings you.':'No messages yet'));
   M.th[who].forEach((m,k)=>{const p=M.th[who][k-1];if(!p||p.h!==m.h&&p.me!==m.me&&!m.me)l.append(mk('div','when',m.h));l.append(mk('div',m.me?'bub me':'bub',m.s));});if(ty){const t=mk('div','bub ty');t.append(mk('i'),mk('i'),mk('i'));l.append(t);}
   const r=$('phWr');r.innerHTML='';optsFor(who).forEach((o,i)=>{const b=mk('button','');b.dataset.rep=i;b.append(mk('kbd','',i+1),document.createTextNode(o[0]));r.append(b);});
   l.scrollTop=l.scrollHeight;
