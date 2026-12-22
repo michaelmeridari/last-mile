@@ -1,6 +1,9 @@
 /* ---------- co-op: riding together ----------
    Everyone keeps one small object of their own state up to date and sees everyone else's. It travels
-   over the Claude page's own live room, so whoever the page is shared with can ride. Anywhere else you ride solo.
+   over whichever link this copy of the game has:
+     in a Claude page     the page's own live room, for whoever the page is shared with
+     on our Cloudflare    a WebSocket to worker/index.js, for whoever has the crew's invite link
+   With neither, you ride solo.
    The rider who arrived first keeps the clock and the weather, and runs the traffic for anyone near.
    Nothing here is trusted: every number is checked and every name is only ever shown as text. */
 const COOP={me:{},peers:new Map(),mates:new Map(),t0:Date.now(),link:null,status:'Riding solo',name:'',col:0,sent:0,key:'',ride:null,done:null,horn:0,wave:0,follow:null,lastList:0,far:new Map()};
@@ -11,11 +14,29 @@ const cleanName=s=>String(s||'').replace(/[^\p{L}\p{N} '._-]/gu,'').trim().slice
 
 /* ---- the link ---- */
 async function coopConnect(){
+  if(!(window.claude&&claude.use))return wsConnect();
   let room=null;try{room=window.claude&&claude.use?await claude.use('room'):null;}catch(_){}
   if(!room){setStatus('Riding solo');return;}
   COOP.link={send:o=>room.presence(o).catch(()=>{})};setStatus('Waiting for a riding mate');
   room.onPeers(ch=>{const seen=new Set();for(const p of ch.peers){if(p.sameTab||p.kind!=='viewer')continue;seen.add(p.peer);heard(p.peer,p.presence);}
     for(const id of [...COOP.peers.keys()])if(!seen.has(id))gone(id);},()=>{COOP.link=null;for(const id of [...COOP.peers.keys()])gone(id);setStatus('Riding solo');});
+}
+/* the crew is the bit after # in the link: made up once, remembered, and passed on by the invite link */
+const crewOk=s=>/^[a-z0-9-]{4,32}$/.test(s||'')?s:'';
+async function wsConnect(){
+  try{const r=await fetch('co-op');if(!(await r.json()).coop)throw 0;}catch(_){setStatus('Riding solo');return;}
+  let crew=crewOk(location.hash.slice(1));try{crew=crew||crewOk(localStorage.getItem('lm-crew'));}catch(_){}
+  if(!crew){const a=new Uint32Array(3);crypto.getRandomValues(a);const q=['fox','otter','heron','badger','hare','kestrel','stoat','wren'],h=['moor','harbour','lane','bridge','meadow','quarry','hollow','market'];crew=q[a[0]%8]+'-'+h[a[1]%8]+'-'+a[2].toString(36);}
+  try{localStorage.setItem('lm-crew',crew);}catch(_){}
+  try{history.replaceState(null,'','#'+crew);}catch(_){}
+  addEventListener('hashchange',()=>location.reload());
+  const iv=$('coopInvite');iv.hidden=false;iv.onclick=async()=>{const u=location.origin+location.pathname+'#'+crew;try{await navigator.clipboard.writeText(u);iv.textContent='Copied, now send it';}catch(_){prompt('Send this link to your riding mate',u);}setTimeout(()=>iv.textContent='Copy invite link',2500);};
+  let wait=1000;const clear=()=>{COOP.link=null;for(const id of [...COOP.peers.keys()])gone(id);};
+  const open=()=>{const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?crew='+crew);
+    ws.onopen=()=>{wait=1000;COOP.link={idle:2000,send:o=>{if(ws.readyState===1&&ws.bufferedAmount<60000)ws.send(JSON.stringify(o));}};setStatus('Waiting for a riding mate');};
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}if(!m)return;if(m.hi)COOP.sent=0;else if(m.l)gone(String(m.l));else if(m.i&&m.s)heard(String(m.i),m.s);};
+    ws.onclose=e=>{clear();if(e.code===4001){setStatus('This crew is full');return;}setStatus('Lost the link, trying again');setTimeout(open,wait);wait=Math.min(wait*2,20000);};};
+  open();
 }
 function setStatus(s){COOP.status=s;const e=$('coopSt');if(e)e.textContent=s;}
 function gone(id){const m=COOP.mates.get(id);COOP.peers.delete(id);if(m){scene.remove(m.g,m.walk);if(m.eng)try{m.eng.src.stop();}catch(_){}COOP.mates.delete(id);if(started)toast(m.name+' has gone','Riding solo again');}
@@ -155,7 +176,7 @@ function updateCoop(dt,live){
   const now=performance.now();
   /* back from a pause or another tab: whoever carried on keeps the clock */
   if(paused||now-(COOP.frame||now)>3500)COOP.away=true;else if(COOP.away){COOP.away=false;if(COOP.peers.size)COOP.t0=Date.now();}COOP.frame=now;
-  if(COOP.link&&COOP.name&&now-COOP.sent>50&&started){COOP.sent=now;COOP.link.send(myState());}
+  if(COOP.link&&COOP.name&&now-COOP.sent>(COOP.peers.size?50:COOP.link.idle||50)&&started){COOP.sent=now;COOP.link.send(myState());}
   updateMates(dt,live);updateRide();
   /* the keeper's clock and weather */
   const k=clockKeeper();if(k){let d=k.w[0]-W.hour;if(d>12)d-=24;if(d<-12)d+=24;W.hour=(W.hour+(Math.abs(d)>.5?d:d*Math.min(1,dt*2))+24)%24;W.rainT=k.w[2];W.rain=lerp(W.rain,k.w[1],Math.min(1,dt*2));W.wxTimer=99;
