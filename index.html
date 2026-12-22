@@ -30,7 +30,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </style>
 <script>
 /* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
-(function(){var o=document.getElementById('loadOv'),n=0,tot=46,p=0,done=false;
+(function(){var o=document.getElementById('loadOv'),n=0,tot=47,p=0,done=false;
 window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
 document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done)document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
@@ -119,9 +119,15 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 #phone .tabs button{flex:1;min-height:34px;border:0;border-radius:10px;background:#1a1632;color:#fff;font:700 13px Rubik;cursor:pointer}
 #phone .tabs button.on{background:#ffb347;color:#1b1230}
 #phone .tabs button:focus-visible{outline:2px solid #fff}
-#bigMap{display:block;width:100%;aspect-ratio:480/600;margin:6px 0;border-radius:10px;background:#0c0a1d;cursor:grab;touch-action:none}
+#bigMap{display:block;width:100%;flex:1;min-height:130px;height:0;margin:0;border-radius:10px;background:#0c0a1d;cursor:grab;touch-action:none}
 #phone .tog{min-height:36px;min-width:58px;border:0;border-radius:10px;font:800 13px Rubik;cursor:pointer;background:#3a3f58;color:#fff}
 #phone .tog.wide{flex:1}
+#phM{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:0 9px 10px;overflow-y:auto;scrollbar-width:none}
+#phM>*{flex:none}#phM>#bigMap{flex:1 0 130px}#phM .top{display:flex;gap:6px;align-items:center}#phM .top .back{margin-right:auto;padding-left:5px}
+#phFull{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border:0;border-radius:10px;background:#ffb347;color:#1b1230;font:800 13px Rubik,sans-serif;cursor:pointer}
+#phWay{display:flex;align-items:center;gap:8px;min-height:42px;padding:3px 4px 3px 10px;border-radius:12px;background:#1a1632}#phWay>div{flex:1}#phWay b,#phWay small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#phWay b{font-size:13px}#phWay small{font-size:11.5px;color:#7cf2a0}#phWay .tog{min-width:52px}
+#phNear{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#phNear button{display:flex;align-items:center;gap:5px;min-height:37px;padding:0 4px;border:0;border-radius:10px;background:#1a1632;color:#fff;font:700 11.5px Rubik,sans-serif;cursor:pointer}#phNear button:hover{background:#2a2547}#phNear button.on{background:#7cf2a0;color:#10241a}
+#phM .near{font-size:11px;font-weight:700;opacity:.7;margin:1px 0 -2px 2px}#phM button:focus-visible,#fullMap button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 #snek{display:block;width:100%;aspect-ratio:1;margin:6px 0;border-radius:10px;background:#0c0a1d;cursor:pointer}
 </style>
 <div id="phone"><div class="bar"><span id="phT">19:30</span><span>Aldmoor Mobile ▮▮▮</span></div>
@@ -130,10 +136,32 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <div id="phW" hidden><button class="back" data-act="home">‹ Home</button><div id="phWt"></div><div id="phWm" aria-live="polite"></div><div id="phWr"></div></div>
 <div id="phG" hidden><button class="back" data-act="home" id="gBack">‹ Home</button><div class="tabs" id="gList"></div><div class="c" style="margin:0 12px"><div class="row"><b id="gName">Snek</b><span class="dim" id="snS">Best 0</span></div>
 <canvas id="snek" width="220" height="220"></canvas><div class="dim" id="snM">Tap to play</div></div></div>
-<div id="phM" hidden><button class="back" data-act="home">‹ Home</button><div class="c" style="margin:0 12px">
-<div class="row"><div><div class="h">MAP OF ALDMOOR</div><span class="dim" id="mapInfo">Drag to move · scroll to zoom</span></div><button data-act="gps" id="gpsTog" class="tog">ON</button></div>
-<canvas id="bigMap" width="480" height="600"></canvas>
-<div class="row"><button data-act="centre" class="tog wide">Centre on me</button><button data-act="whole" class="tog wide">Whole map</button></div></div></div></div>
+<div id="phM" hidden><div class="top"><button class="back" data-act="home">‹ Home</button><button type="button" id="phFull"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>Full map</button><button data-act="gps" id="gpsTog" class="tog">ON</button></div>
+<canvas id="bigMap" width="480" height="400"></canvas>
+<div class="top"><button data-act="centre" class="tog wide">Centre on me</button><button data-act="whole" class="tog wide">All of Aldmoor</button></div>
+<div id="phWay"><div><b id="phWayN"></b><small id="phWayS"></small></div><button type="button" class="tog" id="phWayX" hidden>Clear</button></div>
+<div class="near">NEAREST</div><div id="phNear"></div></div></div>
+<style>
+#phone.lift{visibility:hidden}
+#fullMap{position:fixed;inset:0;z-index:4;display:grid;place-items:center;overflow:hidden;background:rgba(8,6,20,0);transition:background .4s;font-size:14px}#fullMap[hidden],#fullMap [hidden]{display:none}#fullMap.on{background:rgba(8,6,20,.5)}
+#fmPhone{width:min(1500px,95vw);height:min(850px,90vh);border-radius:40px;background:#0c0a1d;border:12px solid #23202f;box-shadow:0 0 0 2px #3b374c,0 30px 90px rgba(0,0,0,.7);display:flex;overflow:hidden;transition:transform .38s cubic-bezier(.25,.8,.25,1);outline:0}
+#fmMap{position:relative;flex:1;overflow:hidden}#fmC{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#fmSide{width:206px;flex:none;display:flex;flex-direction:column;gap:9px;padding:12px;background:#120f28;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3a3f58 transparent}#fmSide>*{flex:none}
+#fmSide h2{font:italic 900 19px Rubik,sans-serif;color:#ffb347;margin:0;flex:1}#fullMap button{border:0;border-radius:10px;background:#2a2547;color:#fff;font:700 14px Rubik,sans-serif;min-height:38px;padding:0 12px;cursor:pointer}#fullMap button:hover{background:#3a3363}
+#fmHead{display:flex;align-items:center}#fullMap #fmX{width:40px;min-height:40px;padding:0;font-size:22px;line-height:1}
+#fmDest{background:#1a1632;border-radius:12px;padding:10px 11px;display:grid;gap:2px}#fmDest b{font-size:15px;line-height:1.25}#fmDest small{font-size:12.5px;color:#7cf2a0}#fmClear{margin-top:7px}
+#fmKeys{display:grid;gap:4px}#fullMap #fmKeys button{display:flex;align-items:center;gap:9px;padding:0 8px;background:#1a1632;font-size:13.5px;text-align:left}#fullMap #fmKeys button:hover{background:#2a2547}#fullMap #fmKeys button.off{background:none;text-decoration:line-through;color:#8d88a8}#fmKeys .off canvas{opacity:.3}
+#fmSide p{margin:0;font-size:12px;color:#a9a4c6}#fmTools{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}#fullMap #fmTools button{background:rgba(26,22,50,.94);min-height:42px;min-width:42px}#fullMap #fmTools button:hover{background:#3a3363}#fullMap #fmTools button.on{background:#7cf2a0;color:#10241a}#fmTools .z{font-size:21px;padding:0}
+#fmPop{position:absolute;left:0;top:0;min-width:180px;max-width:270px;padding:11px 13px;border-radius:14px;background:#1a1632;box-shadow:0 8px 26px rgba(0,0,0,.6),0 0 0 1px #4a4470;display:grid;gap:2px}#fmPop small{font-size:13px;color:#7cf2a0}#fullMap #fmGo{margin-top:8px;background:#ffb347;color:#1b1230;font-weight:800}
+#fmNote{position:absolute;left:12px;top:12px;max-width:min(440px,70%);padding:9px 13px;border-radius:13px;background:#2a2547;font-size:13.5px;line-height:1.35}
+@media(max-width:900px),(max-height:520px){#fmPhone{border-width:8px;border-radius:28px}#fmSide{width:176px;padding:9px}}
+</style>
+<div id="fullMap" hidden><div id="fmPhone" tabindex="-1" role="dialog" aria-modal="true" aria-label="Map of Aldmoor">
+<div id="fmMap"><canvas id="fmC"></canvas><div id="fmNote" hidden></div><div id="fmPop" hidden><b id="fmPopN"></b><small id="fmPopS"></small><button type="button" id="fmGo">Take me there</button></div>
+<div id="fmTools"><button type="button" id="fmMe">Centre on me</button><button type="button" id="fmAll">All of Aldmoor</button><button type="button" class="z" id="fmIn" aria-label="Zoom in">+</button><button type="button" class="z" id="fmOut" aria-label="Zoom out">−</button></div></div>
+<div id="fmSide"><div id="fmHead"><h2>ALDMOOR</h2><button type="button" id="fmX" aria-label="Close the big map">×</button></div>
+<div id="fmDest"><b id="fmTo"></b><small id="fmKm"></small><button type="button" id="fmClear" hidden>Clear</button></div>
+<p>Show on the map</p><div id="fmKeys"></div></div></div></div>
 <div class="hud" id="prompt"></div>
 <div class="hud" id="phTip" hidden></div>
 
@@ -234,6 +262,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/ambience.js"></script>
 <script src="js/jobs.js"></script>
 <script src="js/phone.js"></script>
+<script src="js/places.js"></script>
 <script src="js/courier.js"></script>
 <script src="js/coop.js"></script>
 <script src="js/ferry.js"></script>

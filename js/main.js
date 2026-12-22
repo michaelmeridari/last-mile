@@ -159,6 +159,7 @@ function frame(now){
   $('cash').textContent='£'+Math.floor(P.cash);$('rep').textContent='Reputation '+P.rep;
   $('wx').textContent=W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':'Clear';
   snekTick(Math.max(dt,.016)*(phoneOpen?1:0));
+  fullMapTick(Math.max(dt,.016));
   phoneT-=Math.max(dt,.016);if(phoneOpen&&phApp!=='games'&&phApp!=='msg'&&phoneT<=0){phoneT=.25;if(phApp==='gps')drawBigMap();else $('phC').innerHTML=phoneHTML(night);}
   let pr='';
   if(nl&&live){
