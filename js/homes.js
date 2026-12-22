@@ -7,10 +7,10 @@
    outside, the inside and what you bump into. Local metres: +z is the front, facing the road, y 0 is the ground floor.
    Going up: HM says which building and level you're on, and homeWalk() does your walking while you're inside. */
 const HOMES=[
-  {k:'selkie',b:'selkie',lv:0,name:'Driftwood Cottage',where:'Selkie Isle',price:2500,wall:0,about:'Two rooms, a stove and the sea. Mind the seals'},
+  {k:'selkie',b:'selkie',lv:0,name:'Driftwood Cottage',where:'Selkie Isle',price:2500,wall:0,about:'Two rooms, a stove, and the sea at the end of the garden'},
   {k:'brannock',b:'brannock',lv:0,name:'14 Foundry Row',where:'Brannock',price:4200,wall:1,about:'End of terrace, upstairs bedroom, parking at the side'},
   {k:'kestrel',b:'kestrel',lv:0,name:'The Net Loft',where:'Kestrel Bay',price:5500,wall:2,about:'Harbour cottage with a blue door, close to the ferry'},
-  {k:'farm',b:'farm',lv:0,name:'Hawthorn Farm',where:'Hollin',price:7800,wall:3,about:'Old farmhouse with a proper kitchen and a barn for the bike'},
+  {k:'farm',b:'farm',lv:0,name:'Hawthorn Farm',where:'Larchwood',price:7800,wall:3,about:'Farmhouse by the woods, with a yard, a barn, sheep, Highland cows and a tractor'},
   {k:'flat10',b:'tower',lv:1,name:'Flat 10A, Skylark House',where:'Aldbury',price:8500,wall:4,about:'One bedroom and a balcony, ten floors up'},
   {k:'flat24',b:'tower',lv:2,name:'The top flat, Skylark House',where:'Aldbury',price:14500,wall:0,about:'The whole of the 24th floor, and all of Aldmoor to look at'}];
 const HWALLS=[['Chalk white',0xe9e3d4],['Sage',0xa9b79a],['Duck egg',0xa8c4c2],['Mustard',0xd3a94c],['Terracotta',0xc98463],['Blush',0xdcb3a4],['Slate blue',0x6f8499],['Forest',0x4c6a55]];
@@ -49,8 +49,20 @@ function placeHomes(){
       addPad(cx,cz,9,s.y);COURTS.push({s:v,kind:'home',sd:e,cx,cz});YARDS.push({x:cx,z:cz,r:8});s.court=v;break;}}
   {const p=pl('Brannock');take('brannock',homePlot(near(p.x,p.z,700,['street'],(q,d)=>Math.abs(d-330)),19,14,3.5,13),18,14,13,'14 Foundry Row');}
   {const q=QUAYS.find(q=>q.name==='Kestrel Bay')||QUAYS[0];take('kestrel',homePlot(near(q.x,q.z0,1500,['street','lane','b','a']),19,14,4,13),18,14,13,'The Net Loft');}
-  {const p=pl('Selkie');take('selkie',homePlot(near(p.x,p.z,900,['street','lane','b'],(q,d)=>Math.abs(d-190)),19,14,4,13),18,14,13,'Driftwood Cottage');}
-  {const p=pl('Hollin');take('farm',homePlot(near(p.x,p.z,1500,['lane','b','street'],(q,d)=>Math.abs(d-430)),19,14,6,13),18,14,13,'Hawthorn Farm');}
+  {/* right on the shore, its front windows and garden to the sea, the road at its side */
+    const c=near(25950,-540,420,['street','lane','b'],(p,d)=>d);let best=null,bd=1e9;
+    for(const{r,i}of c)for(const o of[1,-1])for(const side of[1,-1]){const p=r.pts[i],ox=p.tx*o,oz=p.tz*o,nx=-p.tz*side,nz=p.tx*side;if(-(nx*oz-nz*ox)<.9||p.br)continue;const off=r.half+20,x=p.x+nx*off,z=p.z+nz*off,sea=-seaSD(x,z),out=-seaSD(x+ox*20,z+oz*20);
+      if(sea<34||sea>75||sea-out<14||groundH(x,z)<1.7||Math.abs(groundH(x,z)-p.y)>1.6||!footprintClear(x,z,ox,oz,20,15,2)||waterAt(x+ox*9,z+oz*9)!==null)continue;
+      if(SHELL_REQ.concat(COURTS.map(q=>({x:q.cx,z:q.cz}))).some(q=>Math.hypot(q.x-x,q.z-z)<55)||QUAYS.some(q=>Math.hypot(x-q.x,z-q.z0)<60))continue;
+      if(sea<bd){bd=sea;best={x,z,ox,oz,y:p.y,p,pv:false,side:off-r.half,front:{x:p.x+nx*(r.half+1.5),z:p.z+nz*(r.half+1.5)}};}}
+    take('selkie',best,18,14,13,'Driftwood Cottage');}
+  {/* at the edge of Larchwood, up its lane: the wood close by, but not on top of it */
+    const f=TER.forest.find(f=>/Larch/.test(f.name))||TER.forest[0],c=[];
+    for(const r of ROADS){if(r.cls!=='lane'&&r.cls!=='b')continue;for(let i=8;i<r.n-8;i+=2){const p=r.pts[i],e=polyEdgeDist(p.x,p.z,f.P);if(e>150)continue;for(const side of[1,-1]){const nx=-p.tz*side,nz=p.tx*side,sd=polySD(p.x+nx*20,p.z+nz*20,f.P),q=placeOf(p.x,p.z);if(sd>-22||sd<-120||Math.hypot(q.x-p.x,q.z-p.z)<q.R*1.15)continue;
+        /* room for the yard and the barn on its right */
+        const x=p.x+nx*(r.half+13)-nz*14,z=p.z+nz*(r.half+13)+nx*14,x2=p.x+nx*(r.half+13)+nz*14,z2=p.z+nz*(r.half+13)-nx*14;c.push({r,i,side:[side],d:Math.abs(sd+42)+(nearRoad(x,z,7)||nearRoad(x2,z2,7)?60:0)});}}}
+    const s=homePlot(c,19,14,6,13);take('farm',s,18,14,13,'Hawthorn Farm');
+    if(s){pastureAt={x:s.x+s.oz*7-s.ox*20,z:s.z-s.ox*7-s.oz*20,r:66};const x=s.x+s.oz*15,z=s.z-s.ox*15;addPad(x-s.ox*3,z-s.oz*3,14,s.y);YARDS.push({x,z,r:14});SHELL_REQ.push({x,z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:'farm',name:'Hawthorn Farm yard',hw:8});}}
 }
 
 /* ================= 2. building them ================= */
@@ -168,7 +180,7 @@ function buildLevel(B,li){
         if(D){const d=r.dh||1.0;put(y0,Math.min(y1,d),D);put(Math.max(y0,d),y1,F);if(y0<=d&&y1>d){b.st(0);hBox(b,w.ax,p,p+s*.02,u0,u1,d,d+.05,SK);}}else put(y0,y1,F);
         if(y0<.01){b.st(0);hBox(b,w.ax,p,p+s*.018,u0,u1,0,.11,SK);}}}
     /* frames, sills and glass */
-    for(const h of H){const f=(p0,p1,m)=>{const q=(u0,u1,y0,y1)=>hBox(m,w.ax,p0,p1,u0,u1,y0,y1,h.fc||SK),j=.055;q(h.a-j,h.a+.02,h.y0,h.y1+j);q(h.b-.02,h.b+j,h.y0,h.y1+j);q(h.a,h.b,h.y1-.02,h.y1+j);if(h.k==='win'){q(h.a-j-.03,h.b+j+.03,h.y0-.05,h.y0+.02);const n=h.n||Math.max(1,Math.round((h.b-h.a)/.9));for(let i=1;i<n;i++){const u=lerp(h.a,h.b,i/n);q(u-.022,u+.022,h.y0,h.y1);}if(h.bar){const y=lerp(h.y0,h.y1,.5);q(h.a,h.b,y-.018,y+.018);}}};
+    for(const h of H){const f=(p0,p1,m)=>{const q=(u0,u1,y0,y1)=>hBox(m,w.ax,p0,p1,u0,u1,y0,y1,h.fc||(m===e?0xc4bfb2:SK)),j=.055;q(h.a-j,h.a+.02,h.y0,h.y1+j);q(h.b-.02,h.b+j,h.y0,h.y1+j);q(h.a,h.b,h.y1-.02,h.y1+j);if(h.k==='win'){q(h.a-j-.03,h.b+j+.03,h.y0-.05,h.y0+.02);const n=h.n||Math.max(1,Math.round((h.b-h.a)/.9));for(let i=1;i<n;i++){const u=lerp(h.a,h.b,i/n);q(u-.022,u+.022,h.y0,h.y1);}if(h.bar){const y=lerp(h.y0,h.y1,.5);q(h.a,h.b,y-.018,y+.018);}}};
       if(h.k==='lift'){b.st(9);const p=w.at+T/2;for(const[a,c,y0,y1]of[[h.a-.1,h.a,0,h.y1+.1],[h.b,h.b+.1,0,h.y1+.1],[h.a,h.b,h.y1,h.y1+.1]])hBox(b,w.ax,w.at-T/2,p+.03,a,c,y0,y1,0xb8bcc2);continue;}
       b.st(0);if(w.out){f(w.at-w.out*(T/2+.03),w.at+w.out*.02,b);f(w.at-w.out*.02,w.at+w.out*(T/2+.03),e);if(h.k==='win'||h.k==='glass'){const m=w.at;hFace(gl,w.ax,m,1,h.a,h.b,h.y0,h.y1,0xffffff);const x=w.ax==='x'?(h.a+h.b)/2:w.at-w.out*.25,z=w.ax==='x'?w.at-w.out*.25:(h.a+h.b)/2;L.wins.push([x,(h.y0+h.y1)/2+.2,z,clamp((h.b-h.a)*(h.y1-h.y0)*.42,.35,1.25)]);}}
       else f(w.at-T/2-.025,w.at+T/2+.025,b);
@@ -212,7 +224,7 @@ const HPLANS={
   /* two rooms and a bathroom under a thick old roof */
   selkie(){const W=[11,0],BD=[4,0xe2ddcf],T=[8,0xdfe9e8];return{seed:.31,wallC:0xe9e6dc,wallS:8,levels:[{y:.12,ch:2.5,trim:0xd8cdb4,amb:0x6e5f4c,lampC:0xffd6a0,
     rooms:[{x0:-2.76,x1:2,z0:-3.8,z1:2.4,floor:[1,0x8a6242],wall:BD,ceil:0xd9c9a8},{x0:-7,x1:-2.76,z0:-1.06,z1:2.4,floor:[1,0x8a6242],wall:W,ceil:0xe9dfca},{x0:-7,x1:-2.76,z0:-3.8,z1:-1.06,floor:[2,0x9fb0b0],wall:T}],
-    walls:[{ax:'x',at:2.6-.2,t:.4,a:-7,b:2,ea:.4,eb:.4,out:1,y0:-1,h:[hDoor(.55,1.5,{hi:'b',s:-1,c:0x2f7f8a,n:'the front door',k:'front',top:1}),hWin(-1.9,-.5,.85,2.05),hWin(-5.6,-4.2,.85,2.05)]},{ax:'x',at:-4,t:.4,a:-7,b:2,ea:.4,eb:.4,out:-1,y0:-1,h:[hWin(-1.4,.2,1.12,2.05),hWin(-5.3,-4.6,1.35,2.05)]},
+    walls:[{ax:'x',at:2.6-.2,t:.4,a:-7,b:2,ea:.4,eb:.4,out:1,y0:-1,h:[hDoor(.55,1.5,{hi:'b',s:-1,c:0x2f7f8a,n:'the front door',k:'front',top:1}),hWin(-2.2,-.2,.75,2.1,{n:2}),hWin(-6.0,-3.9,.75,2.1,{n:2})]},{ax:'x',at:-4,t:.4,a:-7,b:2,ea:.4,eb:.4,out:-1,y0:-1,h:[hWin(-1.4,.2,1.12,2.05),hWin(-5.3,-4.6,1.35,2.05)]},
       {ax:'z',at:-7.2,t:.4,a:-3.8,b:2.4,out:-1,y0:-1,h:[hWin(.1,1.3,.85,2.05)]},{ax:'z',at:2.2,t:.4,a:-3.8,b:2.4,out:1,y0:-1,h:[hWin(-2.2,-1.2,.95,2.05)]},
       {ax:'z',at:-2.76,a:-3.8,b:2.4,h:[hDoor(.55,1.4,{hi:'b',s:-1,c:0xcfc3a6,n:'the bedroom door'}),hDoor(-2.6,-1.75,{hi:'a',s:-1,c:0xcfc3a6,n:'the bathroom door'})]},{ax:'x',at:-1.06,a:-7,b:-2.76}],
     zones:[[-7,2,-4,2.6]],lamps:[[-.4,1.95,-2.6,1],[.2,1.9,.9,1.1],[-1.9,.9,-.6,.8],[-5.9,1,1.4,.9],[-3.9,1,1.4,.7],[-4.9,2.1,-2.6,1]],
@@ -222,12 +234,14 @@ const HPLANS={
       HF.bed(b,-6.96,.55,Math.PI/2,0x2f6a72,{sides:[-1,1],w:.72,wood:0x9a7a52});HF.wardrobe(b,-3.55,2.38,Math.PI,0x8a6a48,.5);HF.rug(b,-4.8,-3.4,-.6,1.4,0xd9d2bd,0x3f7686);
       HF.bath(b,-5.0,-3.78,0,true);HF.basin(b,-6.98,-1.9,Math.PI/2,0x3f7686);HF.loo(b,-6.5,-1.08,Math.PI);
       HF.lamp(b,-.4,-2.4,1.8,2.5,0x3f7686);HF.lamp(b,.2,.7,1.85,2.5,0xc48a35);HF.lamp(b,-4.9,-2.2,1.85,2.5,0xe9e6dc);
-      HF.curtain(b,'x',2.38,-1.9,-.5,.7,2.15,-1,0x9a3f34);HF.curtain(b,'x',2.38,-5.6,-4.2,.7,2.15,-1,0x3f7686);HF.curtain(b,'z',-6.98,.1,1.3,.72,2.15,1,0x3f7686);
+      HF.curtain(b,'x',2.38,-2.2,-.2,.62,2.2,-1,0x9a3f34);HF.curtain(b,'x',2.38,-6.0,-3.9,.62,2.2,-1,0x3f7686);HF.curtain(b,'z',-6.98,.1,1.3,.72,2.15,1,0x3f7686);
       /* things the tide brought: a float, a rope of buoys, a driftwood shelf */
       b.st(7);b.box(-2.70,1.35,1.55,-2.46,1.40,2.35,0xb8a88a,true);b.st(0);b.ball(-2.56,1.50,1.7,.10,0x4f8a72);b.ball(-2.56,1.49,1.92,.09,0xd86a3a);b.tube([-2.58,1.4,2.18],[-2.58,1.62,2.18],.05,.03,9,0xf0ece2,true);for(let k=0;k<5;k++)b.ball(1.93,2.0-Math.sin(k*.78)*.16,.55+k*.3,.075,[0xc4402f,0xf0ece2,0xe8b23a,0x2f6a9a,0xc4402f][k]);b.plant(1.7,1.0,.7,r);b.solids.push([1.5,1.9,.8,1.2]);}}],
-    outside(p,e){gable(p,-7.4,-4.2,2.4,2.6,2.62,2.3,new THREE.Color(0x5f5a50),new THREE.Color(0xe9e6dc),.31,8,.4);chimney(p,-2.7,-.55,4.0,1.5,new THREE.Color(0xd8d2c4));p.box(1.0-.75,-.5,2.6,1.9,.12,3.3,0x8a867a);
+    outside(p,B){gable(p,-7.4,-4.2,2.4,2.6,2.62,2.3,new THREE.Color(0x5f5a50),new THREE.Color(0xe9e6dc),.31,8,.4);chimney(p,-2.7,-.55,4.0,1.5,new THREE.Color(0xd8d2c4));p.box(1.0-.75,-.5,2.6,1.9,.12,3.3,0x8a867a);
       /* lobster pots, a bench, an upturned dinghy */
-      HX.bench(p,-1.2,2.75);HX.pots(p,-6.6,3.1);HX.dinghy(p,-4.6,4.9,.12);HX.lantern(p,1.85,1.9,2.62);HX.wall(p,-8.9,3.0,6.7,.8,0x9a968a,[.2,1.9]);HX.shed(p,3.3,7.6,-6.5,-2.2,0x6f8f94,0x4d5058);}};},
+      HX.bench(p,-1.2,2.75);HX.pots(p,-6.6,3.1);HX.dinghy(p,-7.9,5.8,.12);HX.lantern(p,1.85,1.9,2.62);HX.shed(p,3.3,7.6,-6.5,-2.2,0x6f8f94,0x4d5058);
+      /* the drive comes in from the side; nothing between the windows and the water but grass */
+      HX.yard=[[3.3,B.side+.3,-2.2,3.4]];HX.sale=[B.side-3.2,4.1,-Math.PI*.42];HX.plate=[.12,1.62,2.62];HX.steps=[.45,1.6,3.3,4.6];HX.bench(p,-1.2,6.4);}};},
   /* the end of a brick terrace: front room, kitchen behind, stairs up the party wall */
   brannock(){const W=[11,0],BR=[7,0x9a5a44];return{seed:.13,wallC:0x97543e,wallS:7,stairs:{x0:1.82,x1:2.72,z0:2.55,z1:-.85,ya:.12,yb:3.02},levels:[{y:.12,ch:2.6,
     rooms:[{x0:-2.7,x1:2.75,z0:.06,z1:4.2,floor:[1,0x7a5236],wall:W},{x0:-2.7,x1:2.75,z0:-4.4,z1:.06,floor:[2,0xb8a890],wall:[5,0xe6dcc0],dado:[4,0x6f8466]}],
@@ -297,8 +311,8 @@ const HPLANS={
       HF.curtain(b,'x',3.38,-7.4,-6.1,.5,2.05,-1,0x4d6b3a);HF.curtain(b,'x',3.38,-4.8,-3.5,.5,2.05,-1,0x4d6b3a);HF.shelf(b,-.9,-4.38,0,.4,.75,r);
       HF.bath(b,3.38,-2.9,-Math.PI/2,true);HF.basin(b,1.2,-4.38,0,0x5a7a5a);HF.loo(b,1.95,-1.27,Math.PI);HF.lamp(b,2.0,-2.8,1.95,2.5,0xb8bcc2);
       HF.table(b,2.95,1.2,.4,.8,0x6a4529,[[-.7,0,-Math.PI/2]]);HF.shelf(b,-.2,3.38,Math.PI,.55,2.0,r);HF.sofa(b,1.5,-1.12,0,0x3a5a54,.8);HF.rug(b,.2,2.4,.2,2.2,0x2f4a44,0xc9a96a);HF.lamp(b,1.2,1.2,1.95,2.5,0x3c5f3f);HF.helmet(b,2.95,.77,.7,0xd8b45a);HF.pic(b,g,racePic(1),.9,1.5,1.7,-1.13,0);}}],
-    outside(p){gable(p,-8.8,-4.8,3.8,3.8,5.76,3.0,new THREE.Color(0x5a5650),new THREE.Color(0xb0a68f),.45,8,.35);chimney(p,-8.1,-.6,7.4,1.9,new THREE.Color(0xa09680));chimney(p,3.1,-2.9,6.4,2.4,new THREE.Color(0xa09680));
-      p.box(-.35,2.35,3.8,1.55,2.5,5.0,0x5a5650,true);for(const x of[-.25,1.45])p.box(x-.07,0,4.75,x+.07,2.35,4.9,0x6a5236);p.box(-.2,-.5,3.8,1.4,.12,4.9,0x8a867a);HX.lantern(p,1.4,2.0,3.82);HX.bench(p,-2.6,3.95);HX.tubs(p,-1.0,4.3,3);HX.wall(p,-8.9,4.4,6.8,.9,0x9a917e,[-.1,1.3]);HX.shed(p,4.5,8.8,-6.6,-1.9,0x6a4a34,0x5a5650,1);
+    outside(p,B){gable(p,-8.8,-4.8,3.8,3.8,5.76,3.0,new THREE.Color(0x5a5650),new THREE.Color(0xb0a68f),.45,8,.35);chimney(p,-8.1,-.6,7.4,1.9,new THREE.Color(0xa09680));chimney(p,3.1,-2.9,6.4,2.4,new THREE.Color(0xa09680));
+      p.box(-.35,2.35,3.8,1.55,2.5,5.0,0x5a5650,true);for(const x of[-.25,1.45])p.box(x-.07,0,4.75,x+.07,2.35,4.9,0x6a5236);p.box(-.2,-.5,3.8,1.4,.12,4.9,0x8a867a);HX.lantern(p,1.4,2.0,3.82);HX.bench(p,-2.6,3.95);HX.tubs(p,-1.0,4.3,3);HX.wall(p,-8.9,4.4,6.8,.9,0x9a917e,[-.1,1.3]);HX.shed(p,4.5,8.8,-6.6,-1.9,0x6a4a34,0x5a5650,1);HX.yard=[[4.5,8.8,-1.9,B.edge+.2],[8.8,23.5,-2.4,6.4]];farmYard(p);
       /* corner stones and lintels */
       for(const x of[-8.8,3.8])for(let k=0;k<12;k++)p.box(x-.03-(x<0?0:.35),-.1+k*.48,3.6,x+.03+(x<0?.35:0),.14+k*.48,3.84,k%2?0xc4baa2:0xd0c6ae);}};}
 };
@@ -422,11 +436,13 @@ const hFit=(g,s,w,px,f)=>{do g.font=f.replace('#',px);while(g.measureText(s).wid
 function buildHomes(){
   const lampM=lampHeadMat;
   for(const k in HSITES){const s=HSITES[k],pl=HPLANS[k](),B={k,...s,rx:s.oz,rz:-s.ox,name:k==='tower'?'Skylark House':HOMES.find(h=>h.b===k).name,levels:pl.levels,stairs:pl.stairs||null,lifts:!!pl.lifts,seed:pl.seed,wallC:new THREE.Color(pl.wallC),wallS:pl.wallS,rail:[],g:new THREE.Group()};
-    if(B.stairs)B.stairs.rail=k==='farm'?B.stairs.x1+.02:B.stairs.x0-.0;HPLANS._s=B.stairs;Object.assign(HX,{lamps:[],solid:[],drive:null,path:null,gate:null});
+    if(B.stairs)B.stairs.rail=k==='farm'?B.stairs.x1+.02:B.stairs.x0-.0;HPLANS._s=B.stairs;Object.assign(HX,{lamps:[],solid:[],drive:null,path:null,gate:null,yard:null,sale:null,plate:null,steps:null});
     B.g.position.set(B.x,B.y,B.z);B.g.rotation.y=Math.atan2(B.ox,B.oz);scene.add(B.g);HBLD.push(B);
     B.levels.forEach((L,i)=>buildLevel(B,i));
-    const p=new GB(true);pl.outside(p,B);const edge=Math.hypot(B.x-B.front.x,B.z-B.front.z)+1.5-(B.pv?3:0);B.edge=edge;
-    if(HX.drive){const[x0,x1,z0,z1]=HX.drive;p.box(x0,-.7,z0,x1,.06,edge+.2,0x8d8674);B.drive=[x0,x1,z0,edge+.2];for(let i=0;i<70;i++){const x=lerp(x0+.1,x1-.1,hash2(i,3)),z=lerp(z1,edge,hash2(i,9));p.box(x,.055,z,x+.12,.068,z+.09,i%2?0xa39c8a:0x746e60);}}
+    const p=new GB(true),edge=B.edge=Math.hypot(B.x-B.front.x,B.z-B.front.z)+1.5-(B.pv?3:0);pl.outside(p,B);
+    if(HX.drive){const[x0,x1,z0,z1]=HX.drive;B.shed=HX.drive;B.flats=[[x0,x1,z0,z1],...(HX.yard||[[x0,x1,z1,edge+.2]])];p.box(x0,-.7,z0,x1,.06,z1,0x8d8674);
+      for(const[a,c,d,e]of B.flats.slice(1)){p.box(a,-.7,d,c,.06,e,0x8d8674);const n=Math.round((c-a)*(e-d)*1.1);for(let i=0;i<n;i++){const x=lerp(a+.1,c-.2,hash2(i,3)),z=lerp(d,e-.2,hash2(i,9));p.box(x,.055,z,x+.12,.068,z+.09,i%2?0xa39c8a:0x746e60);}}}
+    if(HX.steps){const[a,c,d,e]=HX.steps;for(let z=d;z<e;z+=.62)p.box(a,-.4,z,c,.05,z+.56,0xa8a294);for(let x=c;x<3.2;x+=.62)p.box(x,-.4,d,x+.56,.05,d+.9,0x9a9486);}
     if(HX.path){const[a,c]=HX.path;for(let z=B.levels[0].zones[0][3]+.7;z<edge-.4;z+=.62)p.box(a+.05,-.4,z,c-.05,.05,z+.56,((z*7)|0)%2?0xa8a294:0x9a9486);}
     if(k==='tower'){p.box(-11.6,-1,-9.6,11.6,.02,9.02,0x8a857a);p.box(-9.5,-.7,9,9.5,.05,edge+.1,0xb0a894);for(let q=0;q<5;q++)for(const e of[-1,1]){const x=e*(4+q*1.25),z=edge-1.2;if(q>3)continue;p.box(x-.5,-.2,z-.5,x+.5,.5,z+.5,0xc9bfa8);p.geo(new THREE.SphereGeometry(.48,9,7),C=>C.set(q%2?0x5c7a34:0x4c6a32),new THREE.Matrix4().setPosition(x,.85,z));HX.solid.push([x-.5,x+.5,z-.5,z+.5]);}for(const x of[-2.9,2.9])HX.solid.push([x-.12,x+.12,11.78,12.02]);}
     const m=new THREE.Mesh(p.build(),blockMat);m.castShadow=m.receiveShadow=true;B.g.add(m);B.ext=m;
@@ -437,10 +453,10 @@ function buildHomes(){
     const rot=B.g.rotation.y,R=([x0,x1,z0,z1])=>{const[x,z]=toWorld(B,(x0+x1)/2,(z0+z1)/2);addRect(x,z,(x1-x0)/2,(z1-z0)/2,rot);};B.levels[0].rects.forEach(R);HX.solid.forEach(R);
     {const z=B.levels[0].zones.reduce((a,q)=>[Math.min(a[0],q[0]),Math.max(a[1],q[1]),Math.min(a[2],q[2]),Math.max(a[3],q[3])],[9,-9,9,-9]),q=k==='tower'?[-11,11,-9,9]:z,[x,w]=toWorld(B,(q[0]+q[1])/2,(q[2]+q[3])/2);addRoof(x,w,(q[1]-q[0])/2,(q[3]-q[2])/2,rot);if(HX.drive){const d=HX.drive,[a,b]=toWorld(B,(d[0]+d[1])/2,(d[2]+d[3])/2);addRoof(a,b,(d[1]-d[0])/2+.2,(d[3]-d[2])/2+.3,rot);}}
     B.gate=HX.gate;B.in={type:'home',name:B.name,loc:null,home:B,x:B.x,z:B.z,ox:B.ox,oz:B.oz,rx:B.rx,rz:B.rz,y:B.y,fx:0,fz:0};{const f=B.levels[0].walls[0].h[0],[a,b]=toWorld(B,(f.a+f.b)/2,B.levels[0].walls[0].at+1.2);B.in.fx=a;B.in.fz=b;}
-    if(k==='tower')towerBits(B);else houseSign(B);}
+    if(k==='tower')towerBits(B);else houseSign(B);if(k==='farm')farmLand(B);}
   HX.lamps=HX.solid=null;
   /* a drive is flat tarmac to ride on, and a balcony is a floor in the sky: both by way of the hooks in net.js */
-  {const c0=courtAt;courtAt=(x,z)=>{const c=c0&&c0(x,z);if(c)return c;for(const B of HBLD){if(!B.drive||Math.abs(x-B.x)>22||Math.abs(z-B.z)>22)continue;const[lx,lz]=toLocal(B,x,z),d=B.drive;if(lx>d[0]&&lx<d[1]&&lz>d[2]&&lz<d[3])return{s:{y:B.y-.01}};}return null;};}
+  {const c0=courtAt;courtAt=(x,z)=>{const c=c0&&c0(x,z);if(c)return c;for(const B of HBLD){if(!B.flats||Math.abs(x-B.x)>32||Math.abs(z-B.z)>32)continue;const[lx,lz]=toLocal(B,x,z);for(const d of B.flats)if(lx>d[0]&&lx<d[1]&&lz>d[2]&&lz<d[3])return{s:{y:B.y-.01}};}return null;};}
   {const d0=deckAt;deckAt=(x,z,y)=>{if(HM.cur&&HM.lv&&P.foot&&y!==undefined&&Math.abs(y-HM.y)<3&&Math.abs(x-FT.x)+Math.abs(z-FT.z)<1.5)return HM.y;return d0?d0(x,z,y):null;};}
   /* the Homes app: one more icon, drawn into the same panel as Crew and Style */
   APPS.push({id:'homes',name:'Homes',icon:ICON('#b5603c','<path d="M3 11l9-7 9 7M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>')});
@@ -449,6 +465,34 @@ function buildHomes(){
   /* you wake up at home, so that's the bit of Aldmoor to load first */
   const h=myHome(),b=h&&homeBay(h);if(b){P.pos.set(b.x,surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw});}
 }
+/* Hawthorn Farm's yard: a big open barn with hay in it, a water trough, a stack of bales */
+function farmYard(p){const x0=11.5,x1=22.5,z0=-13,z1=-2.6,h=4.2,C=new THREE.Color(0x7a3a2a),D=new THREE.Color(0x642e22),S=HX.solid;
+  for(const[a,b,c,d]of[[x0,x0+.16,z0,z1],[x1-.16,x1,z0,z1],[x0,x1,z0,z0+.16],[x0,14.2,z1-.16,z1],[19.8,x1,z1-.16,z1]]){p.box(a,-.8,c,b,h,d,C);S.push([a,b,c,d]);}p.box(14.2,3.5,z1-.16,19.8,h,z1,C,true);
+  for(let x=x0+.5;x<x1;x+=.55)if(x<14.1||x>19.8)p.box(x-.025,0,z1,x+.025,h,z1+.03,D);for(const x of[14.2,19.8])p.box(x-.12,0,z1-.2,x+.12,3.6,z1+.06,0xe6dcc6);p.box(14.1,3.45,z1-.2,19.9,3.65,z1+.06,0xe6dcc6,true);
+  /* sliding doors pushed back */
+  for(const[a,b]of[[11.7,14.0],[20.0,22.3]]){p.box(a,.1,z1+.05,b,3.5,z1+.13,D,true);for(const y of[.15,3.3])p.box(a,y,z1+.13,b,y+.16,z1+.16,0xe6dcc6,true);p.quad([a,.2,z1+.15],[a+.2,.2,z1+.15],[b,3.3,z1+.15],[b-.2,3.3,z1+.15],0xe6dcc6);}
+  gable(p,x0,z0,x1,z1,h,2.9,new THREE.Color(0x5a5f62),C,.2,0,.45);p.quad([x0,h-.02,z0],[x1,h-.02,z0],[x1,h+2.8,(z0+z1)/2],[x0,h+2.8,(z0+z1)/2],0x4a4038);p.quad([x0,h+2.8,(z0+z1)/2],[x1,h+2.8,(z0+z1)/2],[x1,h-.02,z1],[x0,h-.02,z1],0x4a4038);
+  p.box(x0,-.7,z0,x1,.05,z1,0x7a6a50);for(const x of[14.2,19.8])for(const z of[-10,-6])p.box(x-.1,0,z-.1,x+.1,h+1,z+.1,0x5a4028);
+  const bale=(x,y,z,r)=>{const g=new THREE.CylinderGeometry(.68,.68,1.25,16);p.geo(g,(C,X,Y,Z)=>C.setRGB(.74,.61,.30).multiplyScalar(.82+.3*vnoise(X*7+30,Y*9+Z*7)),new THREE.Matrix4().makeRotationZ(Math.PI/2).premultiply(new THREE.Matrix4().makeRotationY(r||0)).setPosition(x,y+.68,z));};
+  for(let i=0;i<4;i++)for(let j=0;j<2;j++)bale(12.8+i*1.35*.98,0+j*1.2,-11.9+j*.1);for(let i=0;i<2;i++)bale(12.9,0,-10.2+i*1.5,Math.PI/2);S.push([12,17.8,-12.8,-11.1],[12.1,13.7,-11.1,-7.9]);bale(24.6,0,2.2,.4);bale(24.7,0,4.0,.1);S.push([23.9,25.4,1.4,4.8]);
+  p.box(20.6,0,-11.8,21.9,1.1,-9.6,0x8a6a48);S.push([20.6,21.9,-11.8,-9.6]);p.box(20.7,1.1,-11.6,21.8,1.5,-10.8,0xb8a27a);
+  /* trough, churns */
+  p.box(9.6,0,-2.0,11.2,.55,-1.3,0x8f8a7c);p.box(9.7,.50,-1.9,11.1,.52,-1.4,0x5a7f8c,true);S.push([9.6,11.2,-2.0,-1.3]);for(const x of[9.3,8.95])p.tube([x-.1,0,-.6],[x-.1,.62,-.6],.17,.12,12,0xaeb4b8,true);HX.lamps.push([17,3.3,-2.4]);}
+/* its land: fenced paddocks with sheep and Highland cows in, and the tractor */
+const HFIELDS=[['sheep',-37,-12,-19,6,11],['cow',-11,24,-46,-18,6],['sheep',-40,-13,-47,-21,9],['sheep',29,54,-28,5,10]];
+function farmLand(B){const G=(x,z)=>groundH(x,z),L={sheep:[],cow:[]},p=new GB(),r=mulberry(808),W=(a,b)=>toWorld(B,a,b),C=0x7a6248;
+  for(const[kind,x0,x1,z0,z1,n]of HFIELDS){
+    /* keep the wood, the hedges and other people's sheep off it */
+    for(let x=x0+4;x<x1;x+=7)for(let z=z0+4;z<z1;z+=7){const[a,b]=W(x,z);plotTake(a,b,5.5);}
+    const E=[[x0,z0,x1,z0],[x1,z0,x1,z1],[x1,z1,x0,z1],[x0,z1,x0,z0]];
+    E.forEach(([a,b,c,d],e)=>{const l=Math.hypot(c-a,d-b),m=Math.round(l/2.6);let last=null;for(let i=0;i<=m;i++){const[x,z]=W(lerp(a,c,i/m),lerp(b,d,i/m)),y=G(x,z);if(nearRoad(x,z,1.5)||waterAt(x,z)!==null){last=null;continue;}const gate=e===2&&Math.abs(i-(m>>1))<1;
+        p.box(x-B.x-.06,y-.5,z-B.z-.06,x-B.x+.06,y+(gate?1.35:1.15),z-B.z+.06,C);if(last)for(const h of gate||last[3]?[.35,.6,.85,1.1]:[.45,.78,1.08])p.tube([last[0]-B.x,last[1]+h,last[2]-B.z],[x-B.x,y+h,z-B.z],gate?.03:.035,.035,4,gate?0xb0aa98:C);
+        if(last)addRect((x+last[0])/2,(z+last[2])/2,.1,Math.hypot(x-last[0],z-last[2])/2,Math.atan2(x-last[0],z-last[2]));last=[x,y,z,gate];}});
+    for(let k=0;k<n;k++){const[x,z]=W(lerp(x0+2.5,x1-2.5,r()),lerp(z0+2.5,z1-2.5,r()));if(nearRoad(x,z,4)||waterAt(x,z)!==null)continue;L[kind].push([x,G(x,z)-.02,z,r()*6.28,(kind==='cow'?.92:.88)+r()*.2]);addCirc(x,z,kind==='cow'?.75:.4);}}
+  const g=B.land=new THREE.Group();scene.add(g);const f=new THREE.Mesh(p.build(),furnMat);f.position.set(B.x,0,B.z);f.castShadow=true;g.add(f);
+  for(const k in L){const im=new THREE.InstancedMesh(k==='cow'?cowG:sheepG,grazeMat,L[k].length);im.frustumCulled=false;L[k].forEach((q,i)=>{_o.position.set(q[0],q[1],q[2]);_o.rotation.set(0,q[3],0);_o.scale.setScalar(q[4]);_o.updateMatrix();im.setMatrixAt(i,_o.matrix);});g.add(im);}
+  HERDS.set('farm',L);   /* so they moo, and count for the wildlife book */
+  {const t={mesh:new THREE.Group()};makeOwnCar(t,'tractor');if(t.pool)t.pool.visible=false;const[x,z]=W(19.6,2.4);t.mesh.position.set(x,B.y+.06,z);t.mesh.rotation.y=B.g.rotation.y+2.7;g.add(t.mesh);addRect(x,z,1.15,2.2,t.mesh.rotation.y);}}
 /* the lifts and everything else that only the tower has */
 function towerBits(B){
   B.sky=new THREE.MeshBasicMaterial({color:0xffe2b0});const g=B.g,top=B.top;
@@ -475,11 +519,11 @@ function towerBits(B){
   for(const h of HOMES)if(h.b==='tower'){const L=B.levels[h.lv],q=L.spots.find(q=>q.k==='sale');h.pl=hCanvas(384,240);const m=new THREE.Mesh(new THREE.PlaneGeometry(.80,.50),new THREE.MeshBasicMaterial({map:h.pl.t}));m.position.set(q.x,1.55,-3.415);m.rotation.y=Math.PI;L.inner.add(m);}
 }
 /* a house has an estate agent's board out front until it's sold, and a name by the gate once it is */
-function houseSign(B){const h=HOMES.find(h=>h.b===B.k),[gx,gh]=B.gate,x=gx+1.15,z=7.35,g=new THREE.Group();
+function houseSign(B){const h=HOMES.find(h=>h.b===B.k),[gx,gh]=B.gate||[0,0],[x,z,sr]=HX.sale||[gx+1.15,7.35,0],g=new THREE.Group();
   h.pl=hCanvas(384,300);const mt=new THREE.MeshLambertMaterial({map:h.pl.t,emissive:0xffffff,emissiveMap:h.pl.t,emissiveIntensity:.28}),p=new GB();p.box(-.05,-.8,-.05,.05,2.65,.05,0xe9e6dc);p.box(-.05,2.45,-.03,1.25,2.53,.03,0xe9e6dc,true);p.box(.07,1.45,-.02,1.23,2.37,.02,0x3a3630,true);g.add(new THREE.Mesh(p.build(),furnMat));
   for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.12,.875),mt);m.position.set(.65,1.91,s*.026);m.rotation.y=s>0?0:Math.PI;g.add(m);}
-  g.position.set(x,0,z);B.g.add(g);h.sign=g;h.at=[x+.3,z];{const[a,b]=toWorld(B,x,z);addCirc(a,b,.1);}
-  h.nm=hCanvas(384,192);const q=new THREE.Mesh(new THREE.PlaneGeometry(.62,.31),new THREE.MeshLambertMaterial({map:h.nm.t,emissive:0xffffff,emissiveMap:h.nm.t,emissiveIntensity:.3}));q.position.set(gx+.62,gh-.24,6.7+.15);B.g.add(q);h.plate=q;}
+  g.position.set(x,0,z);g.rotation.y=sr;B.g.add(g);h.sign=g;h.at=[x+.3,z];{const[a,b]=toWorld(B,x,z);addCirc(a,b,.1);}
+  h.nm=hCanvas(384,192);const q=new THREE.Mesh(new THREE.PlaneGeometry(.62,.31),new THREE.MeshLambertMaterial({map:h.nm.t,emissive:0xffffff,emissiveMap:h.nm.t,emissiveIntensity:.3}));q.position.set(...(HX.plate||[gx+.62,gh-.24,6.7+.15]));B.g.add(q);h.plate=q;}
 /* names on the boards */
 const homeOwners=h=>[...(HOWN.own.has(h.k)?[COOP.name||'You']:[]),...[...COOP.peers.values()].filter(s=>s.$&&s.$.own.has(h.k)).map(s=>s.name)];
 const homeMine=h=>HOWN.own.has(h.k),homeOurs=h=>homeMine(h)||[...COOP.peers.values()].some(s=>s.$&&s.$.own.has(h.k));
@@ -494,7 +538,7 @@ function paintWalls(){for(const B of HBLD)for(const L of B.levels){const h=L.hom
 /* ================= 3. living there ================= */
 /* where a bike goes: the shed of a house, or a bay beside the tower. Two riders don't get the same spot */
 function homeBay(h){const B=hbOf(h);if(!B)return null;const n=((P.room||1)-1)%4,yaw=Math.atan2(-B.ox,-B.oz);let x,z;
-  if(B.drive)[x,z]=toWorld(B,(B.drive[0]+B.drive[1])/2+(n%2?.95:-.95),B.drive[2]+2.9);else if(B.court){const v=B.court,u=v.sd*(12.2+n*2.1),w=.9;x=v.x+v.oz*u+v.ox*w;z=v.z-v.ox*u+v.oz*w;}else{x=B.front.x;z=B.front.z;}
+  if(B.shed)[x,z]=toWorld(B,(B.shed[0]+B.shed[1])/2+(n%2?.95:-.95),B.shed[2]+2.9);else if(B.court){const v=B.court,u=v.sd*(12.2+n*2.1),w=.9;x=v.x+v.oz*u+v.ox*w;z=v.z-v.ox*u+v.oz*w;}else{x=B.front.x;z=B.front.z;}
   return{x,z,yaw};}
 /* called at the end of toHotel(): if somewhere else is home, that's where you end up */
 function homeStart(){const h=myHome(),B=h&&hbOf(h);if(!B)return false;const b=homeBay(h),li=B.k==='tower'?h.lv:B.levels.findIndex(L=>L.start),L=B.levels[li],[sx,sz,sy]=L.start;
@@ -619,6 +663,7 @@ function updateHomes(dt,live){
   for(const c of LIFTS){if(c.el<900)c.el+=dt;}
   for(const B of HBLD){const d=Math.hypot(B.x-x,B.z-z),near=d<(B.lifts?90:75),me=HM.cur===B;
     B.levels.forEach((L,i)=>{const v=B.lifts&&i?me&&(HM.car<0?HM.lv===i:liftLv(LIFTS[HM.car])===i):near&&!(B.lifts&&me&&(HM.lv||HM.car>=0&&liftLv(LIFTS[HM.car])!==0)&&!HM.bal);L.inner.visible=v;if(L.glass)L.glass.visible=v;if(L.far)L.far.visible=!v;if(B.lifts&&i){L.g.visible=v;if(L.skin)L.skin.visible=!v;}});
+    if(B.land)B.land.visible=d<1300;
     if(!near&&!me)continue;
     for(const q of HDRS)if(q.B===B)q.m.rotation.y=lerp(q.m.rotation.y,doorShut(q)?q.cl:q.op,1-Math.exp(-dt*7));
     if(B.lifts)for(const c of LIFTS){const o=liftOpen(c),lv=liftLv(c),yy=liftY(B,c);c.g.position.y=yy;c.g.visible=me||lv===0;c.leaves.forEach((p,i)=>{const k=i===lv?o:0;for(const q of p)q.m.position.x=c.cx+q.s*(.3+.59*k);});for(const q of c.own)q.m.position.x=q.s*(.3+.59*o);
