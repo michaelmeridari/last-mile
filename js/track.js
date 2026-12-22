@@ -12,7 +12,7 @@ const standH=v=>{const k=Math.floor((STAND.v0-v)/STAND.deep);return k<0?0:.3+Mat
   for(let k=0;k<rows;k++){const y=.3+k*rise,z=v0-k*deep;p.box(-u,0,z-deep,u,y,z,CON,true);const c=k%2?0x2f5f9a:0xc4282a;
     for(const[a,b]of[[-u+.4,-13],[-11.4,-.8],[.8,11.4],[13,u-.4]])for(let x=a;x<b-.3;x+=.58){p.box(x+.04,y+.36,z-deep+.18,x+.50,y+.41,z-deep+.58,c,true);p.box(x+.04,y+.41,z-deep+.12,x+.50,y+.78,z-deep+.18,c,true);}
     for(const x of[-12.2,0,12.2])p.box(x-.75,y+.001,z-deep,x+.75,y+.006,z-deep+.06,0xe8b23a);}
-  p.box(-u,0,vb-.3,u,7.2,vb,0x3a4452);for(const s of[-1,1]){p.box(s*u-.12,0,vb,s*u+.12,1.2,v0,0x3a4452,true);p.quad([s*u,1.2,v0],[s*u,1.2,vb],[s*u,5.2,vb],[s*u,1.6,v0],0x4a5564);p.quad([s*u,1.6,v0],[s*u,5.2,vb],[s*u,1.2,vb],[s*u,1.2,v0],0x4a5564);}
+  p.box(-u,0,vb-.3,u,7.2,vb,0x3a4452);for(const s of[-1,1]){p.box(s*u-.12,0,vb,s*u+.12,1.2,v0,0x3a4452,true);p.quad([s*(u+.06),1.2,v0],[s*(u+.06),1.2,vb],[s*(u+.06),5.2,vb],[s*(u+.06),1.6,v0],0x4a5564);p.quad([s*(u+.06),1.6,v0],[s*(u+.06),5.2,vb],[s*(u+.06),1.2,vb],[s*(u+.06),1.2,v0],0x4a5564);}
   for(const x of[-u+.3,-u/3,u/3,u-.3]){p.tube([x,0,vb+.2],[x,8.6,vb+.2],.14,.14,8,0x8a9096);p.tube([x,6.2,vb+.2],[x,9.3,v0-1.5],.07,.07,6,0x8a9096);}
   p.quad([-u-.8,8.5,vb-1],[u+.8,8.5,vb-1],[u+.8,9.6,v0+1.2],[-u-.8,9.6,v0+1.2],0xb8bcc0);p.quad([-u-.8,8.42,v0*0+vb-1],[-u-.8,9.52,v0+1.2],[u+.8,9.52,v0+1.2],[u+.8,8.42,vb-1],0x7a8088);p.box(-u-.8,9.2,v0+1.15,u+.8,9.75,v0+1.3,0xc4282a);
   /* gantry over the line */

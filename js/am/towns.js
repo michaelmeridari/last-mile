@@ -180,6 +180,13 @@ for(const p of PLACES){const want=p.type==='city'?2:p.type==='town'||p.name==='M
 /* ---------- homes for sale (js/homes.js): after every other walk-in building, so none of them move ---------- */
 placeHomes();
 
+/* Aldbury's café, games shop and bank are inside the shopping centre (js/mall.js). Their old plots are only given up here, at the
+   very end, so that everything that was placed round them stays where it was. The centre itself runs 56 m back from its middle */
+{const M=SHELL_REQ.find(s=>s.type==='mall');if(M){M.hb=56;for(const v of[-20,-34,-48])for(const u of[-9,9])addPad(M.x+M.oz*u+M.ox*v,M.z-M.ox*u+M.oz*v,14,M.y);
+ const drop=(L,f)=>{const i=L.findIndex(f);if(i>=0)L.splice(i,1);};
+ for(const t of['cafe','games','bank']){const s=SHELL_REQ.find(s=>s.type===t&&s.loc&&s.loc.type==='shop'&&s.loc.name==='Aldbury');if(!s)continue;drop(SHELL_REQ,q=>q===s);drop(PADS,p=>p.x===s.x&&p.z===s.z);
+  const c=COURTS.find(c=>c.s.x===s.x&&c.s.z===s.z);if(c){drop(COURTS,q=>q===c);drop(PADS,p=>p.x===c.cx&&p.z===c.cz);drop(YARDS,p=>p.x===c.cx&&p.z===c.cz);}}}}
+
 /* ---------- rows of buildings along every street in a place ---------- */
 const PADS_NEAR=(x,z,m)=>PADS.some(p=>!p.square&&Math.hypot(p.x-x,p.z-z)<p.r+m);
 const INDUS=MAPDATA.areas.filter(a=>a.type==='industrial'||a.type==='retail').map(a=>({type:a.type,P:polyW(a.poly)}));
@@ -246,7 +253,7 @@ const FORESTS=TER.forest.map(f=>f.P);
 const MOORS=TER.moor.map(m=>m.P);
 /* street lamps and benches, bucketed by tile */
 /* keep the way in to every shop clear */
-const doorway=(x,z)=>SHELL_REQ.some(s=>{const dx=x-s.x,dz=z-s.z,al=dx*s.ox+dz*s.oz;if(s.hd)return al>-s.hd-1&&al<s.hd+s.gap+2&&Math.abs(dx*s.oz-dz*s.ox)<(al<s.hd+s.gap-1?s.hw+1:3);return al>6&&al<15&&Math.abs(dx*s.oz-dz*s.ox)<(s.drv||2.4);});
+const doorway=(x,z)=>SHELL_REQ.some(s=>{const dx=x-s.x,dz=z-s.z,al=dx*s.ox+dz*s.oz;if(s.hd)return al>-(s.hb||s.hd)-1&&al<s.hd+s.gap+2&&Math.abs(dx*s.oz-dz*s.ox)<(al<s.hd+s.gap-1?s.hw+1:3);return al>6&&al<15&&Math.abs(dx*s.oz-dz*s.ox)<(s.drv||2.4);});
 const LAMPS=new Map(),BENCHES=new Map(),PLANTERS=new Map();
 const bucket=(M,x,z,v)=>{const k=tileKey(x,z);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 for(const r of ROADS){

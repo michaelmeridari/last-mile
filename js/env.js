@@ -106,7 +106,7 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(3200,32,16),new THREE.ShaderMa
     float sd=max(dot(d,sunD),0.),clear=1.-rain;
     /* glow round the sun, stronger when it's low */
     float low=1.-clamp(sunD.y*2.2,0.,1.),up=smoothstep(-.12,.02,sunD.y);
-    c+=sunC*up*clear*(pow(sd,6.)*.16*(.4+low)+pow(sd,60.)*.3+pow(sd,900.)*.8);
+    c+=sunC*up*clear*(pow(sd,6.)*.16*(.4+low*.5)+pow(sd,60.)*mix(.3,.07,low)+pow(sd,900.)*mix(.8,.35,low));
     c=mix(c,vec3(1.,.96,.86),smoothstep(.99955,.9998,dot(d,sunD))*up*clear);
     if(h>0.){
       /* stars, with a faint milky band */
@@ -125,6 +125,8 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(3200,32,16),new THREE.ShaderMa
       float wisps=smoothstep(.46,.9,fb(uv*vec2(.5,1.9)+vec2(t*1.8,3.)))*.38*clear;
       c=mix(c,mix(hor,vec3(1.)*max(max(hor.r,hor.g),hor.b),.6),wisps*smoothstep(.02,.3,h)*(1.-night*.8));
       c=mix(c,cc,dens*smoothstep(.015,.16,h)*mix(.92,1.,rain));}
+    /* bright, but never burnt out: anything over the top keeps its colour. Only the sun's own disc may glow white */
+    float mx=max(c.r,max(c.g,c.b)),lid=mix(1.,.93,low*up);if(mx>lid)c*=lid/mx;c=mix(c,mix(vec3(1.,.96,.86),vec3(1.,.84,.60),low),smoothstep(.99955,.9998,dot(d,sunD))*up*clear*.9*step(0.,h));
     gl_FragColor=vec4(c,1.);}`}));
 sky.renderOrder=-1;sky.frustumCulled=false;scene.add(sky);
 

@@ -17,14 +17,20 @@ for(let k=0;k<TRAFFIC_N;k++){
   v.mesh.visible=false;v.mesh.position.set(0,-500,0);scene.add(v.mesh);traffic.push(v);
 }
 /* edges by 500 m cell, for finding roads near you */
+/* roads that go nowhere (car parks, the racetrack's drive, street ends): nothing drives up one just to queue at the bottom.
+   Worked inwards from every loose end, unless it runs off the edge of the map, where cars do come and go */
+const NOWHERE=new Set();
+{const deg=new Map(),ok=e=>e.r.cls in SPAWN_W&&!NOWHERE.has(e),run=new Map(),edge=n=>n.x<WB.x0+60||n.x>WB.x1-60||n.z<WB.z0+60||n.z>WB.z1-60;
+ const left=n=>n.out.filter(ok),q=GNODES.filter(n=>left(n).length===1&&!edge(n));
+ while(q.length){const n=q.pop(),l=left(n);if(l.length!==1||edge(n))continue;const e=l[0],len=(run.get(n)||0)+e.len;if(len>1600||e.a===e.b)continue;NOWHERE.add(e);const m=e.a===n?e.b:e.a;run.set(m,Math.max(run.get(m)||0,len));if(left(m).length===1)q.push(m);}}
 const EGRID=new Map(),EG_S=500;
-for(const e of GEDGES){if(!(e.r.cls in SPAWN_W))continue;/* long stretches go in as pieces, so there's traffic all along them and not just near the middle */
+for(const e of GEDGES){if(!(e.r.cls in SPAWN_W)||NOWHERE.has(e))continue;/* long stretches go in as pieces, so there's traffic all along them and not just near the middle */
   const n=Math.max(1,Math.round(e.len/450));for(let i=0;i<n;i++){const sa=lerp(e.s0,e.s1,i/n),sb=lerp(e.s0,e.s1,(i+1)/n),m=roadPointAt(e.r,(sa+sb)/2),k=Math.floor(m.x/EG_S)+','+Math.floor(m.z/EG_S);
   let l=EGRID.get(k);if(!l)EGRID.set(k,l=[]);l.push({e,sa,sb});}}
 let nearEdges=[],nearAt=-9;
 function refreshNear(x,z){nearEdges=[];const gx=Math.floor(x/EG_S),gz=Math.floor(z/EG_S),n=Math.ceil(T_NEAR/EG_S);
   for(let a=gx-n;a<=gx+n;a++)for(let b=gz-n;b<=gz+n;b++){const l=EGRID.get(a+','+b);if(l)for(const e of l)nearEdges.push(e);}}
-const drivable=e=>e.r.cls in SPAWN_W;
+const drivable=e=>e.r.cls in SPAWN_W&&!NOWHERE.has(e);
 const laneFor=(v,e)=>{const L=LANES[e.r.cls]||[2.5];return L.length>1?(v.truck?L[0]:L[v.laneIx%L.length]):L[0];};
 /* ways out of a node, other than straight back the way we came */
 function exitsFrom(n,e,dir){const out=[];

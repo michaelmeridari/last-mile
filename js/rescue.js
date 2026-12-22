@@ -21,7 +21,7 @@ function resHeard(a){if(!Array.isArray(a)||a.length<9)return null;const n=a.map(
 
 /* the way in: up to 170 m of road, in the left-hand lane, ending just behind the bike */
 function truckWay(){const x=P.pos.x,z=P.pos.z,r=roadAt(x,z,P.pos.y)||null;let R=null,s=0;
-  if(r&&r.d<120&&r.r.cls!=='ferry'){R=r.r;s=lerp(R.pts[r.i-1].s,R.pts[r.i].s,r.t);}else{const l=locate(x,z,P.pos.y);if(!l||l.e.r.cls==='ferry')return null;R=l.e.r;s=l.s;}
+  if(r&&r.d<120&&r.r.cls!=='ferry'&&r.r.cls!=='track'){R=r.r;s=lerp(R.pts[r.i-1].s,R.pts[r.i].s,r.t);}else{const l=locateMain(x,z);if(!l||l.e.r.cls==='ferry')return null;R=l.e.r;s=l.s;}
   const p=roadPointAt(R,s),lat=(x-p.x)*p.tz-(z-p.z)*p.tx,on=Math.abs(lat)<R.half+4,e=edgeAt(R,s);   /* lat: to the left, going up the road */
   let dir;if(R.cls==='motorway'||R.cls==='dual')dir=lat>=0?1:-1;else if(e&&!e.bwd)dir=1;else dir=on&&Math.abs(lat)>.8&&(lat>0?s:R.len-s)>60?(lat>0?1:-1):s>R.len-s?1:-1;
   const back=Math.min(170,dir>0?s:R.len-s),lane=(LANES[R.cls]||[2.3])[0],endLat=on?clamp(lat*dir,lane-.6,R.half-.7):Math.max(lane,R.half-1.3),out=[],stop=Math.min(back*.5,on?7.6:0);
@@ -46,7 +46,7 @@ function updateRescue(dt,live){
       if(walkTo(c,t[0],t[1],dt*1.6)||RES.t>24){c.walk=false;RES.st='work';RES.t=0;RES.tap=0;}}
     else if(RES.st==='work'){c.oyaw=turn_(c.oyaw,Math.atan2(-(P.pos.x-c.ox),-(P.pos.z-c.oz)),1-Math.exp(-dt*6));if((RES.tap-=dt)<0){RES.tap=.55+Math.random()*.7;sfxAt('step-wood',.8,P.pos.x,P.pos.y+.6,P.pos.z);}
       if(RES.t>5.5){const dead=P.dmg>=100,rough=P.dmg>60,dry=P.fuel<50;P.cash-=40;ledger('Recovery truck',-40);P.fuel=Math.max(P.fuel,50);P.dmg=Math.min(P.dmg,60);
-        if(!RES.path.on&&!courtAt(P.pos.x,P.pos.z))blackout(()=>{const e=RES.path.pts[RES.path.pts.length-1],q=[c.x-Math.sin(c.yaw)*7.4,c.z-Math.cos(c.yaw)*7.4];P.pos.set(q[0],surfaceH(q[0],q[1],e[1]),q[1]);P.yaw=c.yaw;P.v=0;if(P.foot){FT.x=q[0]+Math.cos(c.yaw)*1.3;FT.z=q[1]-Math.sin(c.yaw)*1.3;FT.y=undefined;}});
+        if(!RES.path.on&&!courtAt(P.pos.x,P.pos.z)&&!nearPad(P.pos.x,P.pos.z,20))blackout(()=>{const e=RES.path.pts[RES.path.pts.length-1],q=[c.x-Math.sin(c.yaw)*7.4,c.z-Math.cos(c.yaw)*7.4];P.pos.set(q[0],surfaceH(q[0],q[1],e[1]),q[1]);P.yaw=c.yaw;P.v=0;if(P.foot){FT.x=q[0]+Math.cos(c.yaw)*1.3;FT.z=q[1]-Math.sin(c.yaw)*1.3;FT.y=undefined;}});
         resSay(dead?'"She\'s running, but only just. Get her to a garage."':rough?'"That\'ll hold for now. Get a garage to look at it."':dry?'"Half a tank in there for you. Mind how you go."':'"Nothing wrong with her that I can see. Off you go."');note('Bank','£40 · Recovery truck');RES.st='back';RES.t=-1.2;}}
     else if(RES.st==='back'){if(RES.t>0){const[x,z]=cabDoor(c);if(walkTo(c,x,z,dt*1.6)||RES.t>24){c.out=false;RES.st='off';RES.t=0;c.v=0;}}}
     else if(RES.st==='off'&&RES.t>1.2){c.v=Math.min(15,c.v+2.6*dt);const r=roadAt(c.x,c.z,c.y);let tx=-Math.sin(c.yaw),tz=-Math.cos(c.yaw),px=c.x+tx*14,pz=c.z+tz*14;if(r&&r.d<30){const s=Math.sign(tx*r.tx+tz*r.tz)||1,q=roadPointAt(r.r,lerp(r.r.pts[r.i-1].s,r.r.pts[r.i].s,r.t)+s*15),o=(LANES[r.r.cls]||[2.3])[0];px=q.x+q.tz*s*o;pz=q.z-q.tx*s*o;}
