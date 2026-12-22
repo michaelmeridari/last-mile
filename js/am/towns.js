@@ -172,6 +172,8 @@ TILE_HOOKS.push(BUILDING_HOOK);
 const FORESTS=TER.forest.map(f=>f.P);
 const MOORS=TER.moor.map(m=>m.P);
 /* street lamps and benches, bucketed by tile */
+/* keep the way in to every shop clear */
+const doorway=(x,z)=>SHELL_REQ.some(s=>{const dx=x-s.x,dz=z-s.z,al=dx*s.ox+dz*s.oz;return al>6&&al<15&&Math.abs(dx*s.oz-dz*s.ox)<2.4;});
 const LAMPS=new Map(),BENCHES=new Map(),PLANTERS=new Map();
 const bucket=(M,x,z,v)=>{const k=tileKey(x,z);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 for(const r of ROADS){
@@ -182,10 +184,11 @@ for(const r of ROADS){
     next=p.s+(r.cls==='pedestrian'?24:32);
     const side=(Math.floor(p.s/32)%2)?1:-1,off=r.half+(r.cls==='pedestrian'?-.8:1.6),x=p.x-p.tz*side*off,z=p.z+p.tx*side*off;
     if(nearRoad(x,z,-.2)&&roadAt(x,z).r!==r)continue;
+    if(doorway(x,z))continue;
     const y=r.cls==='pedestrian'?p.y:p.y+.16;
     bucket(LAMPS,x,z,{x,z,y,rot:Math.atan2(p.tz*side,-p.tx*side)});addCirc(x,z,.25);
     if(r.cls==='pedestrian'&&(i%2)){const bx=p.x+p.tz*side*(r.half-1.2),bz=p.z-p.tx*side*(r.half-1.2);bucket(BENCHES,bx,bz,{x:bx,z:bz,y:p.y,rot:Math.atan2(p.tz*side,-p.tx*side)});}
-    if(r.cls==='pedestrian'&&!(i%3)){const bx=p.x+p.tz*side*(r.half-.6),bz=p.z-p.tx*side*(r.half-.6);bucket(PLANTERS,bx,bz,{x:bx,z:bz,y:p.y,rot:0});addCirc(bx,bz,.6);}
+    if(r.cls==='pedestrian'&&!(i%3)){const bx=p.x+p.tz*side*(r.half-.6),bz=p.z-p.tx*side*(r.half-.6);if(doorway(bx,bz))continue;bucket(PLANTERS,bx,bz,{x:bx,z:bz,y:p.y,rot:0});addCirc(bx,bz,.6);}
   }
 }
 /* parks: benches round the edge (trees come with the nature hook) */
