@@ -501,8 +501,8 @@ function towerBits(B){
   {const q=new GB();q.box(-11.24,top+.10,-9.24,11.24,top+.22,9.24,0xffffff,true);q.box(-3.05,3.22,12.2,3.05,3.28,12.24,0xffffff,true);g.add(new THREE.Mesh(q.build(),B.sky));}
   {const q=new GB();for(const[x,y,z]of[[0,top+15,-2],[-11,top+1.4,-9],[11,top+1.4,-9]])q.cbox(x,y,z,.45,.45,.45,0xffffff,true);g.add(new THREE.Mesh(q.build(),avMat));}
   {const q=new GB();for(const[a,c,y]of B.rail){q.quad([a+.1,y+.12,11.2],[c-.1,y+.12,11.2],[c-.1,y+1.07,11.2],[a+.1,y+1.07,11.2],0xffffff);for(const x of[a+.06,c-.06])q.quad([x,y+.12,9.05],[x,y+.12,11.2],[x,y+1.07,11.2],[x,y+1.07,9.05],0xffffff);}B.railM=new THREE.MeshPhongMaterial({color:0x8fb4bc,specular:0xaaccdd,shininess:90,transparent:true,opacity:.30,depthWrite:false,side:THREE.DoubleSide});const m=new THREE.Mesh(q.build(),B.railM);m.renderOrder=3;g.add(m);}
-  for(const[w,h,y,z,ry,x]of[[9.6,1.9,top+1.75,4.36,0,0],[9.6,1.9,top+1.75,-6.12,Math.PI,0]]){const s=signBoard('SKYLARK HOUSE','#ffd98a','#22343e',w,h,0,[]);s.position.set(x,y,z);s.rotation.y=ry;g.add(s);}
-  {const s=signBoard('SKYLARK HOUSE','#ffd98a','#22343e',4.6,.7,0,[]);s.position.set(0,3.36,12.1);g.add(s);}
+  for(const[w,h,y,z,ry,x]of[[9.6,1.9,top+1.75,4.36,0,0],[9.6,1.9,top+1.75,-6.12,Math.PI,0]]){const s=signBoard('SKYLARK HOUSE','#ffd98a','#22343e',w,h,0,[]);s.position.set(x,y,z);s.rotation.y=ry;s.children[0].material.emissiveIntensity=.85;g.add(s);}
+  {const s=signBoard('SKYLARK HOUSE','#ffd98a','#22343e',4.6,.7,0,[]);s.position.set(0,3.36,12.1);s.children[0].material.emissiveIntensity=.7;g.add(s);}
   /* shaft doors on every level that's a stop, with a number over each */
   const leaf=(()=>{const p=new GB();p.box(-.305,.02,-.02,.305,2.2,.02,0xb4b9be,true);p.box(-.29,.05,-.024,-.27,2.17,.024,0x8d9398,true);p.box(.27,.05,-.024,.29,2.17,.024,0x8d9398,true);return p.build();})(),steel=new THREE.MeshBasicMaterial({vertexColors:true,color:0xb4aea2});
   for(const c of LIFTS){c.scr=hCanvas(128,64);c.leaves=[];const sm=new THREE.MeshBasicMaterial({map:c.scr.t});
