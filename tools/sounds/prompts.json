@@ -1182,5 +1182,25 @@
   "seconds": 14,
   "takes": 1,
   "loop": true
+ },
+ "phone-buzz": {
+  "prompt": "A mobile phone vibrating twice in a jacket pocket with a soft short two-note message chime, close, no music.",
+  "seconds": 1.6,
+  "takes": 1
+ },
+ "phone-pop": {
+  "prompt": "A tiny soft pop sound of a chat message being sent on a phone, very short, clean.",
+  "seconds": 0.5,
+  "takes": 1
+ },
+ "staff-hotel": {
+  "tts": true,
+  "voice": [
+   "Alice",
+   "Lily",
+   "Charlotte"
+  ],
+  "text": "Good morning! Sleep well? Your bike is out front.",
+  "takes": 1
  }
 }
