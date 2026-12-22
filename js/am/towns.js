@@ -174,10 +174,14 @@ function plotTake(x,z,rad){const k=Math.floor(x/30)+','+Math.floor(z/30);let l=B
         if(!ok)continue;
         if(PADS_NEAR(cx,cz,rad+6)||SHELL_REQ.some(s=>Math.hypot(s.x-cx,s.z-cz)<SHW/2+rad+4))continue;
         if(PARKS.some(pk=>inPoly(cx,cz,pk.P)))continue;
-        const gy=Math.min(groundH(cx,cz),groundH(cx+nx*d*.4,cz+nz*d*.4),groundH(cx-nx*d*.4,cz-nz*d*.4));
-        if(gy<1.3||waterLevelAt(cx,cz)!==null)continue;
+        /* the floor sits just above the highest ground at the front (shops: level with the pavement), on a base that
+           reaches below the lowest corner; nothing hangs over a river bank or a cliff */
+        let hi=-1e9,lo=1e9,fr=-1e9,wetC=false;
+        for(const a of[-.5,0,.5])for(const b of[-.5,0,.5]){const x=cx-nz*a*w+nx*b*d,z=cz+nx*a*w+nz*b*d,g=groundH(x,z);hi=Math.max(hi,g);lo=Math.min(lo,g);if(b<0)fr=Math.max(fr,g);if(waterLevelAt(x,z)!==null)wetC=true;}
+        if(lo<1.3||wetC||hi-lo>3.5)continue;
+        const floor=Math.max(fr+.12,hi-.35,p.y+(kind==='house'?0:r.pave?.18:.02));
         /* the front faces the road */
-        building(cx,cz,w,d,h,Math.atan2(-nx,-nz),false,gy-.2,kind);plotTake(cx,cz,rad);
+        building(cx,cz,w,d,h,Math.atan2(-nx,-nz),false,floor-.2,kind).fd=floor-lo+1.5;plotTake(cx,cz,rad);
       }
     }
   }

@@ -295,7 +295,7 @@ function roadAt(x,z,prefY){
   for(let k=0;k<l.length;){const r=l[k];let d2=1e12,i=0,t=0;
     for(;k<l.length&&l[k]===r;k+=2){const j=l[k+1],a=r.pts[j-1],b=r.pts[j],dx=b.x-a.x,dz=b.z-a.z;let u=((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1);u=u<0?0:u>1?1:u;const ex=a.x+u*dx-x,ez=a.z+u*dz-z,q=ex*ex+ez*ez;if(q<d2){d2=q;i=j;t=u;}}
     const d=Math.sqrt(d2);if(d>r.half+40)continue;
-    let sc=d-r.half;if(prefY!==undefined&&sc<.8)sc=Math.abs(lerp(r.pts[i-1].y,r.pts[i].y,t)-prefY)*3+d*.01-100;
+    let sc=d-r.half;if(prefY!==undefined&&sc<.8)sc=Math.abs(lerp(r.pts[i-1].y,r.pts[i].y,t)-prefY)*3+d*(!r.closed&&(i===1&&t===0||i===r.n-1&&t===1)?.12:.01)-100;   /* past its end a road only counts if nothing better is there */
     if(sc<score){score=sc;br=r;bi=i;bt=t;bd=d;}}
   if(!br)return null;const a=br.pts[bi-1],b=br.pts[bi];
   return{r:br,i:bi,t:bt,d:bd,y:lerp(a.y,b.y,bt),on:bd<br.half+.8,lim:a.lim,ped:a.ped,tx:a.tx,tz:a.tz,br:a.br&&b.br};
