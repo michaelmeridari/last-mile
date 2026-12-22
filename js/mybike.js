@@ -137,7 +137,7 @@ function makeCourierBike(opts){
 /* what tuning adds (levels from js/tune.js): front discs, sports exhaust, screen, springs and forks, bar brace.
    Parts are made the first time they're fitted, so a standard bike costs nothing extra. */
 const TPM={};
-function fitTune(bk,lv){
+function fitTune(bk,lv){if(bk.tunePts){fitFleetTune(bk,lv);return;}
   const key=lv.join('');if(bk.tuneQ===key||bk.tuneQ===undefined&&key==='00000')return;bk.tuneQ=key;const[a,s,b,h,u]=lv,S=bk.soft;
   if(!TPM.gold){const L=(c,o)=>new THREE.MeshLambertMaterial({color:c,...o});Object.assign(TPM,{steel:L(0xb4bac4),dark:L(0x202228),gold:L(0xc99a3a),red:L(0xc4282a),org:L(0xe07a1c),glass:L(0x33475c,{transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false})});}
   const add=(par,geo,mat,x,y,z,rx,ry,rz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);par.add(m);return m;},cyl=(r,q,l,n)=>new THREE.CylinderGeometry(r,q,l,n||14),K=bk.tp||(bk.tp={std:{ex:S.ex.material,spr:S.spr[0].material,fork:S.fork[0].material}});

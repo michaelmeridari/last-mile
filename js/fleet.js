@@ -21,6 +21,15 @@ const FLEET=[
     n:{pow:.88,top:.98,brake:.86,nim:.84,quick:.82,hold:1.20,care:.60,use:1.18,tank:26,gears:4,lean:.86},snd:{p:.66,cut:1300,q:2.6,beat:8.5,deep:.46,vol:1.25}},
   {id:'corvane',mk:'Corvane',n_:'S9',yr:'New',p:7500,d:'All elbows and angles. Goes like the clappers, stops like a wall, shakes a wedding cake to bits.',
     n:{pow:1.42,top:1.22,brake:1.34,nim:1.14,quick:1.45,hold:1.05,care:1.35,use:1.30,tank:17,gears:6,lean:1.12},snd:{p:1.18,cut:6500,q:1.2,beat:44,deep:.10,vol:1.1}}];
+/* how each one goes, with the starter's 1s filled in (tune.js) */
+const FL0={pow:1,top:1,brake:1,nim:1,quick:1,hold:1,care:1,use:1,tank:15,gears:6,lean:1};
+const bikeN=k=>{k=k===undefined?FLT.on:k;return k?FLEET[k].n_all||(FLEET[k].n_all={...FL0,...FLEET[k].n}):FL0;};
+/* which are yours, which you're on, and how you left the others: {t tuning, f fuel, d damage}. Checked, as it comes from outside */
+const FLT={own:[0],on:0,b:{}};
+try{const o=JSON.parse(localStorage.getItem('lm-bikes')||'null'),id=q=>FLEET.findIndex(B=>B.id===q);if(o){for(const q of Array.isArray(o.own)?o.own:[]){const k=id(q);if(k>0&&!FLT.own.includes(k))FLT.own.push(k);}const k=id(o.on);if(FLT.own.includes(k))FLT.on=k;for(const q in o.b||{}){const k=id(q),v=o.b[q];if(FLT.own.includes(k)&&v&&typeof v==='object')FLT.b[k]={t:Array.isArray(v.t)?v.t:[],f:+v.f,d:+v.d};}}}catch(_){}
+function saveBikes(){if(FLT.on)FLT.b[FLT.on]={...FLT.b[FLT.on],t:TUNELV};const b={};for(const k in FLT.b)b[FLEET[k].id]=FLT.b[k];try{localStorage.setItem('lm-bikes',JSON.stringify({own:FLT.own.map(k=>FLEET[k].id),on:FLEET[FLT.on].id,b}));}catch(_){}}
+/* any of them, by its place in the list */
+const bikeOf=(k,o)=>k?makeFleetBike({...o,kind:k}):makeCourierBike(o);
 const bikeName=k=>FLEET[k].mk+' '+FLEET[k].n_;
 
 /* ---- paint and metal: one material does the lot. fA: how shiny (chrome 1), how glossy, 1 to keep its own colour, glow ---- */
@@ -466,7 +475,7 @@ function flHamper(w,h,d){const id=w+'_'+h+'_'+d;let g=_fham.get(id);if(g)return 
 function dropBike(bk){if(bk.g.parent)bk.g.parent.remove(bk.g);bk.g.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep)o.geometry.dispose();});bk.labelT.dispose();bk.bodyMat.dispose();for(const m of bk.ind)m.dispose();}
 /* one bike as a single shape, for standing about in the shop. Looks lit by the shop's own lamps */
 const _fstill=new Map();
-function stillBike(k,col){const bk=k?makeFleetBike({kind:k,col,stand:true}):makeCourierBike({col,stand:true,mirrors:true}),b=new BB(),C=new THREE.Color();bk.box.visible=false;bk.g.updateMatrixWorld(true);const N=new THREE.Matrix3(),v=new THREE.Vector3(),out=new THREE.Group(),extra=[];
+function stillBike(k,col){const bk=k?makeFleetBike({kind:k,col,stand:true}):makeCourierBike({col,stand:true}),b=new BB(),C=new THREE.Color();bk.box.visible=false;bk.g.updateMatrixWorld(true);const N=new THREE.Matrix3(),v=new THREE.Vector3(),out=new THREE.Group(),extra=[];
   bk.g.traverseVisible(o=>{if(!o.isMesh)return;for(let p=o;p;p=p.parent)if(p===bk.box)return;if(o.material.transparent){extra.push(o);return;}const G=o.geometry,P=G.attributes.position,Q=G.attributes.normal,A=G.attributes.color,F=G.attributes.fA,base=b.k,mc=o.material.color;N.getNormalMatrix(o.matrixWorld);
     for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);const x=v.x,y=v.y,z=v.z;v.fromBufferAttribute(Q,i).applyMatrix3(N).normalize();const f=F?[F.getX(i),F.getY(i),1,F.getW(i)]:[0,.3,1,o.material.isMeshBasicMaterial?.3:0];if(A){C.setRGB(A.getX(i),A.getY(i),A.getZ(i));if(F&&F.getZ(i)<.5)C.multiply(mc);}else C.copy(mc);b.v(x,y,z,v.x,v.y,v.z,C,f);}
     if(G.index)for(let i=0;i<G.index.count;i++)b.i.push(base+G.index.getX(i));else for(let i=0;i<P.count;i++)b.i.push(base+i);});
