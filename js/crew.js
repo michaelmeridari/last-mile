@@ -38,8 +38,8 @@ async function ringMate(u){const m=CREW.book.find(m=>m.u===u);if(!m||CREW.busy[u
 /* ---- quick words to whoever you're riding with, through the shared state (key u) ---- */
 const SAYS=['On my way!','Come and find me','Meet at the hotel?','Café stop?','Nice one!','Wait for me!'];
 function sayMate(i){CREW.say=[CREW.say[0]+1,i];}
-function crewHeard(st,was){const a=st.raw.u;if(!Array.isArray(a))return;const u=numOk(a[0]),n=Math.floor(num(a[1],0,2e9,0)),i=Math.floor(num(a[2],0,SAYS.length-1,0));st.said=n;if(u&&st.name!==was.name)keepMate(u,st.name);
-  if(was.said===undefined||n<=was.said||n-was.said>50)return;
+function crewHeard(st,was){const a=st.raw.u;if(!Array.isArray(a))return;const typed=typeof a[3]==='string'?a[3].slice(0,200):'';const u=numOk(a[0]),n=Math.floor(num(a[1],0,2e9,0)),i=Math.floor(num(a[2],0,SAYS.length-1,0));st.said=n;if(u&&st.name!==was.name)keepMate(u,st.name);
+  if(was.said===undefined||n<=was.said||n-was.said>50)return;if(a[2]===-1){if(typed)mateTyped(st.name,typed);return;}
   const x=st.foot?st.fx:st.x,z=st.foot?st.fz:st.z;tell('mates',[st.name+': '+SAYS[i]],i===1?[['Put them on my GPS',()=>{setWay({name:st.name,x,z});note('GPS','Set for '+st.name);},'g']]:null);}
 
 /* ---- the app itself ---- */

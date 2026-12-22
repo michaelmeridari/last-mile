@@ -114,7 +114,7 @@ function courierTrunk(c,x,y,z,lean,tw,tr,py,pr){const br=Math.sin(FX.time.value*
   for(const i of[0,1])c.sho[i].set((i?1:-1)*.180,.398+.0035*br,.002).applyMatrix4(c.torso.matrix);
   if(c.head){_cd.set(0,.632,-.020).applyMatrix4(c.torso.matrix);c.head.position.copy(_cd);}}
 function courierArm(c,i,e){layLimb(c.ua[i],c.sho[i],e,ARM[0],FWD);/* thumb side forwards when the arm hangs, up when it reaches out, towards the head when it's raised */
-  _ce.subVectors(c.wr[i],e);if(_ce.y>Math.abs(_ce.z))_ce.set(i?-1:1,0,-.2);else _ce.set(0,-_ce.z,_ce.y);layLimb(c.fa[i],e,c.wr[i],ARM[1],_ce);if(c.mitt[i].visible){c.mitt[i].position.copy(c.wr[i]);c.mitt[i].quaternion.copy(c.fa[i].quaternion);c.mitt[i].scale.set(i?-1:1,1,1);}}
+  _ce.subVectors(c.wr[i],e);if(_ce.y>Math.abs(_ce.z))_ce.set(i?-1:1,0,-.2);else _ce.set(0,-_ce.z,_ce.y);layLimb(c.fa[i],e,c.wr[i],ARM[1],_ce);if(c.mitt[i].visible){c.mitt[i].position.copy(c.wr[i]);c.mitt[i].quaternion.copy(c.fa[i].quaternion);c.mitt[i].scale.set(i?1:-1,1,1);}}
 /* reaching for the bars: your own arms stretch a little to meet the gloves where the camera sees them */
 function courierArms(c,swap){const P1=c.pole||(c.pole=_V(0,0,0)),k=c.fp?1.25:1.10;for(const i of[0,1]){const s=i?1:-1;swap&&swap[i]?P1.set(s*.9,-.2,.25):P1.set(s*.55,-.85,.25);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*k,ARM[1]*k,P1,c.j));}}
 function courierLegs(c,out){const P1=c.pole2||(c.pole2=_V(0,0,0));for(const i of[0,1]){const s=i?1:-1,hip=c.H[i].set(s*.088,-.015,0).applyMatrix4(c.pelvis.matrix);P1.set(s*out,.25,-1);const k=bend(hip,c.an[i],LEG[0],LEG[1],P1,c.j);_cd.set(s*out*.5,0,-1);layLimb(c.th[i],hip,k,LEG[0],_cd);layLimb(c.sh[i],k,c.an[i],LEG[1],_cd);c.boot[i].position.copy(c.an[i]);}}

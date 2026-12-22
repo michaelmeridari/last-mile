@@ -27,7 +27,7 @@ function freshCrew(){const a=new Uint32Array(3);crypto.getRandomValues(a);const 
 /* move to a crew, from the link, or by saying yes to a ring (js/crew.js) */
 function useCrew(crew){COOP.crew=crew;try{localStorage.setItem('lm-crew',crew);}catch(_){}try{history.replaceState(null,'','#'+crew);}catch(_){}
   clearTimeout(COOP.again);const old=COOP.ws;COOP.ws=null;COOP.link=null;for(const id of [...COOP.peers.keys()])gone(id);COOP.ride=null;if(old)try{old.close();}catch(_){}
-  COOP.t0=Date.now();setStatus('Finding your crew');COOP.wait=1000;crewLine();}
+  if(started){COOP.inAt=Date.now();}COOP.t0=Date.now();setStatus('Finding your crew');COOP.wait=1000;crewLine();}
 function crewLine(){const ws=COOP.ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?crew='+COOP.crew);
   ws.onopen=()=>{if(COOP.ws!==ws)return;COOP.wait=1000;COOP.link={idle:2000,send:o=>{if(ws.readyState===1&&ws.bufferedAmount<60000)ws.send(JSON.stringify(o));}};setStatus('Waiting for a riding mate');};
   ws.onmessage=e=>{if(COOP.ws!==ws)return;let m;try{m=JSON.parse(e.data);}catch(_){return;}if(!m)return;if(m.hi)COOP.sent=0;else if(m.l)gone(String(m.l));else if(m.i&&m.s)heard(String(m.i),m.s);};
@@ -67,7 +67,7 @@ const coopGuest=()=>clockKeeper();
 /* ---- what you look like to the others ---- */
 function paintOwnBike(){const c=BIKECOLS[COOP.col][1];if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp]){b.baseCol=c;b.bentQ=-1;b.bodyMat.color.set(c);}}
 function myState(){
-  const r1=(v,k)=>Math.round(v*k)/k,s={u:[CREW.me,CREW.say[0],CREW.say[1]],n:COOP.name||'Rider',y:W.ind||null,v:polState(),m:Math.round(P.dmg||0)||null,b:[P.room||0,COOP.inAt||0,P.room&&HDOORS[P.room].shut?1:0],l:W.light,c:COOP.col,o:COOP.hair,t0:COOP.t0,t:Math.round(performance.now()),
+  const r1=(v,k)=>Math.round(v*k)/k,s={u:CREW.text&&performance.now()-CREW.textAt<5000?[CREW.me,CREW.say[0],CREW.say[1],CREW.text]:[CREW.me,CREW.say[0],CREW.say[1]],n:COOP.name||'Rider',y:W.ind||null,v:polState(),m:Math.round(P.dmg||0)||null,b:[P.room||0,COOP.inAt||0,P.room&&HDOORS[P.room].shut?1:0],l:W.light,c:COOP.col,o:COOP.hair,t0:COOP.t0,t:Math.round(performance.now()),
     p:[r1(P.pos.x,100),r1(P.pos.y,100),r1(P.pos.z,100),r1(P.yaw%6.28319,1000),r1(P.lean,100),r1(P.pitch||0,100),r1(P.steer,100),r1(P.v-(P.rev||0),10),P.foot?1:0,r1(FT.x,100),r1(FT.y||0,100),r1(FT.z,100),r1(FT.yaw%6.28319,100),r1(COOP.walk||0,100),P.inside?1:0],
     f:AB.bike>=0?AB.bike:null,ff:P.foot&&AB.foot>=0?AB.foot:null,z:paused||!started?1:null,w:[r1(W.hour,1000),r1(W.rain,1000),r1(W.rainT,100),W.day],q:hireOk(HIRE.mine)?[HIRE.mine.stamp,HIRE.mine.kind,r1(HIRE.mine.t0,100),r1(HIRE.mine.until,10),r1(HIRE.mine.pace,1000)]:null,x:HIRE.run?[HIRE.run.stamp,r1(HIRE.run.q,10),r1(HIRE.run.fin,100)]:null,r:COOP.ride?COOP.ride.key:null,d:COOP.done,h:COOP.horn,g:COOP.wave,j:null};
   /* aboard a ferry: positions are given relative to the boat, so nobody slides about on deck */
@@ -103,6 +103,14 @@ function crewIn(n){
   /* you both clocked on at once: whoever was second moves next door before Maud says hello */
   if(MSG.step===0){MSG.crewIn=n;for(const s of COOP.peers.values())if(s.room===P.room&&(s.inAt<COOP.inAt||s.inAt===COOP.inAt&&s.name<COOP.name)){P.room=0;toHotel();}return;}
   tell('dispatch',[n+' has clocked on.'+(told('crew')?'':' {g} to beep or wave, {j} to ride along on their delivery, and {u} to catch them up. How far off they are is on your phone\'s home screen.')]);}
+/* two of you given the same hotel room, or two bikes left in the same spot: whoever came second moves over */
+function sortOut(){
+  if(P.room)for(const s of COOP.peers.values())if(awake(s)&&s.room===P.room&&(s.inAt<COOP.inAt||s.inAt===COOP.inAt&&s.name<COOP.name)){P.room=0;if(P.foot&&P.inside===INN){blackout(toHotel);return;}P.room=myRoom().n;break;}
+  if(!P.foot||AB.bike>=0||Math.abs(P.v)>.1)return;const clash=(x,z)=>[...COOP.mates.values()].find(m=>m.s.fer<0&&Math.abs(m.s.v)<.3&&Math.hypot(m.s.x-x,m.s.z-z)<1.1),m=clash(P.pos.x,P.pos.z);
+  if(!m||!(m.s.t0<COOP.t0||m.s.t0===COOP.t0&&m.s.name<COOP.name))return;
+  for(let n=0;n<HROOMS.length;n++){const b=hotelBay(n);if(Math.hypot(b.x-P.pos.x,b.z-P.pos.z)<12&&!clash(b.x,b.z)){P.pos.set(b.x,surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;return;}}
+  for(const k of[1.5,-1.5,3,-3]){const x=P.pos.x+Math.cos(P.yaw)*k,z=P.pos.z-Math.sin(P.yaw)*k;if(!clash(x,z)){P.pos.x=x;P.pos.z=z;P.pos.y=surfaceH(x,z,P.pos.y);return;}}
+}
 const mateNear=(x,z,r)=>{for(const m of COOP.mates.values())if(Math.hypot(m.x-x,m.z-z)<r)return true;return false;};
 /* everyone the cars should mind: you, and anybody riding with you */
 function roadUsers(){const a=[{x:bodyX(),z:bodyZ(),y:P.foot?(FT.y??P.pos.y):P.pos.y,v:P.foot?0:P.v,fx:-Math.sin(P.yaw),fz:-Math.cos(P.yaw),ind:P.foot?0:W.ind,me:true}];
@@ -192,6 +200,7 @@ function updateCoop(dt,live){
   if(paused||now-(COOP.frame||now)>3500)COOP.away=true;else if(COOP.away){COOP.away=false;if(COOP.peers.size)COOP.t0=Date.now();}COOP.frame=now;
   if(COOP.link&&COOP.name&&now-COOP.sent>(COOP.peers.size?50:COOP.link.idle||50)&&started){COOP.sent=now;COOP.link.send(myState());}
   updateMates(dt,live);updateRide();
+  if(live&&now-(COOP.sorted||0)>700){COOP.sorted=now;sortOut();}
   /* the keeper's clock and weather */
   const k=clockKeeper();if(k){{const H=k.w[3]*24+k.w[0],me=W.day*24+W.hour,e=H-me,n=me+(Math.abs(e)>.5?e:e*Math.min(1,dt*2));W.day=Math.floor(n/24);W.hour=n-W.day*24;}W.rainT=k.w[2];W.rain=lerp(W.rain,k.w[1],Math.min(1,dt*2));W.wxTimer=99;
     if(keys['t']){keys['t']=false;toast(k.name+' keeps the clock','Whoever arrived first does');}}
