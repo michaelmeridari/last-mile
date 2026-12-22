@@ -1319,5 +1319,121 @@
   "prompt": "One soft mechanical relay click of a motorcycle turn signal, very short, dry, close.",
   "seconds": 0.5,
   "takes": 1
+ },
+ "police-siren": {
+  "prompt": "A British police car siren wailing, continuous rising and falling wail, outdoors, medium distance, no speech, seamless loop.",
+  "seconds": 6,
+  "takes": 1,
+  "loop": true
+ },
+ "police-hello": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Daniel",
+   "Brian"
+  ],
+  "text": "Right then. Do you know why I've stopped you?",
+  "takes": 1
+ },
+ "police-speeding": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Daniel",
+   "Brian"
+  ],
+  "text": "That's a good bit over the limit. It's there for a reason, you know.",
+  "takes": 1
+ },
+ "police-red": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Daniel",
+   "Brian"
+  ],
+  "text": "You went straight through a red light back there.",
+  "takes": 1
+ },
+ "police-crash": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Daniel",
+   "Brian"
+  ],
+  "text": "I saw you hit that car. You need to look where you're going.",
+  "takes": 1
+ },
+ "police-pavement": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Daniel",
+   "Brian"
+  ],
+  "text": "The pavement's for people walking. Not for motorbikes.",
+  "takes": 1
+ },
+ "police-wrong": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Daniel",
+   "Brian"
+  ],
+  "text": "You were on the wrong side of the road. That's how people get killed.",
+  "takes": 1
+ },
+ "police-fine": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Daniel",
+   "Brian"
+  ],
+  "text": "I'm giving you a fine for that. Slow down, and look after yourself.",
+  "takes": 1
+ },
+ "police-warn": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Daniel",
+   "Brian"
+  ],
+  "text": "I'll let you off with a warning this time. Don't make me regret it.",
+  "takes": 1
+ },
+ "police-argue": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Daniel",
+   "Brian"
+  ],
+  "text": "I've got it all on camera. I'd leave it there, if I were you.",
+  "takes": 1
+ },
+ "police-nothere": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Daniel",
+   "Brian"
+  ],
+  "text": "Not here! Pull in on the left, where it's safe.",
+  "takes": 1
+ },
+ "police-bye": {
+  "tts": true,
+  "voice": [
+   "George",
+   "Daniel",
+   "Brian"
+  ],
+  "text": "Off you go, then. Ride safe.",
+  "takes": 1
  }
 }
