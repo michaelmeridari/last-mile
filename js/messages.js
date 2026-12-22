@@ -27,6 +27,7 @@ function helpMenu(){const T=(l,...s)=>[l,()=>tell('dispatch',s)];
     T('Riding','{w} to go, {s} to brake, {a} and {d} to steer. Once you\'ve stopped, hold {s} to back up.','{q} and {e} are your indicators, and people do tend to let you in. {l} goes through your lights: dipped, full beam, off. The mouse wheel sets a speed limiter.','Every key is in Controls on the pause screen ({p}), and you can change any of them.'),
     T('Jobs and pay','Ask me for work, or see the desk inside any depot. Your parcel\'s in your bay out the back: {e} to pick it up, and again by the bike to strap it on.','At the other end, carry it in, put it under the right sign in the back, then tell the desk. You get paid on condition, with a bit extra if you\'re quick.','Distance and time left are across the top of your GPS. The little crate on your dash is how the parcel\'s feeling.'),
     T('Fuel and keeping warm','Park by a pump at any services, get off with {b}, then hold {f}.','Cafés are the cure for cold. Walk in and press {e} at the counter.'),
+    T('The police','Keep somewhere near the limit, stop on red and stay off the pavement, and you\'ll never meet them.','If you see blue lights in your mirrors, pull in on the left and wait. They\'ll come to you.'),
     T('Riding with a mate','Both on the same link and you\'ll share the roads. {g} beeps or waves, {j} joins their delivery and {u} catches you up to them.')]);}
 
 /* ---- jobs by message: Maud holds one for you at a depot nearby ---- */
@@ -109,7 +110,7 @@ function updateMessages(dt,live){
   if(M.later&&(M.later[0]-=dt)<=0){const f=M.later[1];M.later=null;f();}
   watchThings(dt);
   for(const who in M.q){const q=M.q[who];M.typing[who]=q.length&&q[0].s;if(!q.length)continue;if((q[0].t-=dt)>0)continue;const m=q.shift();M.dirty=true;
-    if(m.o){M.opt[who]=[...m.o,...M.opt[who].filter(o=>o[2]&&!m.o.some(n=>n[2]===o[2]))].slice(0,5);continue;}
+    if(m.o){M.opt[who]=[...m.o,...M.opt[who].filter(o=>o[2]&&!m.o.some(n=>n[2]===o[2]))].slice(0,6);continue;}
     pushMsg(who,false,m.s);if(reading(who)){sfx('phone-pop',.3);continue;}
     M.un[who]++;const b=M.banner&&M.banner.who===who?M.banner:M.bq.find(b=>b.who===who);if(b){b.s=m.s;b.t=6.5;b.new=1;}else M.bq.push({who,name:PALS[who].name,s:m.s,t:6.5});}
   /* the banner: one at a time, and the first one waits for you */
@@ -138,5 +139,5 @@ function drawChat(){
 }
 $('phW').addEventListener('click',e=>{const t=e.target.closest('[data-pal]');if(t){MSG.view=t.dataset.pal;MSG.dirty=true;return;}const r=e.target.closest('[data-rep]');if(r)reply(+r.dataset.rep);});
 $('phone').addEventListener('click',()=>{if(!phoneOpen&&started&&!paused)setPhone(true);});
-addEventListener('keydown',e=>{if(!e.repeat&&started&&!paused&&!boardOpen&&phoneOpen&&phApp==='msg'&&/^[1-5]$/.test(e.key))reply(+e.key-1);});
+addEventListener('keydown',e=>{if(!e.repeat&&started&&!paused&&!boardOpen&&phoneOpen&&phApp==='msg'&&/^[1-6]$/.test(e.key))reply(+e.key-1);});
 $('toHotel').onclick=()=>{setPause(false);if(boardOpen)closeBoard();blackout(()=>toHotel());tryLock();};

@@ -100,7 +100,8 @@ function updateTraffic(dt,live){
       else if(u.ind&&al>-4&&al<34&&lt*u.ind>1.4&&lt*u.ind<6.5&&Math.abs(u.y-mp.y)<3&&u.fx*fx+u.fz*fz>.75){const pv=Math.max(3,u.v);target=Math.min(target,Math.max(pv*.55,pv+(al-13)*.4));}}
     /* junctions: give way unless we're on the bigger road going straight on */
     const toEnd=v.dir>0?v.e.s1-v.s:v.s-v.e.s0,node=v.dir>0?v.e.b:v.e.a;
-    if(toEnd<26&&!node.mw&&nodeBusy(node)){
+    if(node.sig){const a=armOf(node.sig,v.e,v.dir);if(a&&toEnd<60){const h=sigPhase(node.sig,a.grp),gap=toEnd-a.stop-v.halfLen-.6;if(h!==2&&gap>-1.5&&!(h===3&&gap<v.speed*1.1))target=Math.min(target,gap<.6?0:Math.sqrt(7*gap));}}
+    else if(toEnd<26&&!node.mw&&nodeBusy(node)){
       const through=v.next&&v.next.e.r===v.e.r,major=through&&RC[v.e.r.cls].pri>=nodePri(node,v.e.r);
       const onRound=v.e.r.cls==='roundabout';
       if(major||onRound&&v.next&&v.next.e.r.cls==='roundabout'){node.busy=now;}
@@ -137,7 +138,7 @@ function updateTraffic(dt,live){
       if(P.crashT<=0&&!P.inside&&Math.abs(py-mp.y)<2.5){const fx2=-Math.sin(v.yaw),fz2=-Math.cos(v.yaw),rx=px-mp.x,rz=pz-mp.z,al=rx*fx2+rz*fz2,lt=rx*(-fz2)+rz*fx2;
         if(Math.abs(al)<v.halfLen+.9&&Math.abs(lt)<v.halfWid+.45){P.crashT=1.5;const push=Math.sign(lt)||1;
           if(P.foot){FT.x+=(-fz2)*push*2.2;FT.z+=fx2*push*2.2;P.shake=1;sfx('crash',.6);}
-          else{P.v=Math.min(P.v*.25,8);P.pos.x+=(-fz2)*push*1.6;P.pos.z+=fx2*push*1.6;P.shake=1;let dmg=0;if(bikeLoaded()){dmg=P.job.tier.fragile?30:15;P.job.cond=Math.max(0,P.job.cond-dmg);}
+          else{polCrash();P.v=Math.min(P.v*.25,8);P.pos.x+=(-fz2)*push*1.6;P.pos.z+=fx2*push*1.6;P.shake=1;let dmg=0;if(bikeLoaded()){dmg=P.job.tier.fragile?30:15;P.job.cond=Math.max(0,P.job.cond-dmg);}
             sfx('crash',.9);$('flash').style.opacity=.45;setTimeout(()=>$('flash').style.opacity=0,120);}
           v.speed=0;}}}
   }
