@@ -5,8 +5,8 @@ const head=new THREE.Group();head.rotation.order='YXZ';leanG.add(head);head.add(
 const dark=new THREE.MeshLambertMaterial({color:0x17181f}),dark2=new THREE.MeshLambertMaterial({color:0x26283a});
 const bike=new THREE.Group();leanG.add(bike);
 /* working mirrors: a small rear-facing camera renders to a texture; each mirror shows its half, flipped */
-const mirRT=new THREE.WebGLRenderTarget(480,180);
-const rearCam=new THREE.PerspectiveCamera(55,480/180,.5,700);rearCam.position.set(0,-.05,.3);rearCam.rotation.y=Math.PI;leanG.add(rearCam);
+const mirRT=new THREE.WebGLRenderTarget(768,288);
+const rearCam=new THREE.PerspectiveCamera(50,480/180,.9,9000);rearCam.position.set(0,-.05,.3);rearCam.rotation.y=Math.PI;leanG.add(rearCam);
 const mirMat=new THREE.MeshBasicMaterial({map:mirRT.texture});
 function mirGeo(u0,u1){const g=new THREE.PlaneGeometry(.12,.046);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)<.5?u0:u1);return g;}
 {

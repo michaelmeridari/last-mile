@@ -30,8 +30,8 @@ const PLACES=MAPDATA.places.map(p=>{const[x,z]=WP(p.at);return{...p,x,z,R:p.r*KM
 
 /* ---- the natural ground ---- */
 function natH(x,z){
-  let h=8+fbm(x/2200+3.1,z/2200+7.7,3)*26+fbm(x/420,z/420,2)*5;
-  for(const m of TER.moor){const sd=polySD(x,z,m.P);if(sd>-600)h+=smooth(-600,900,sd)*(55+fbm(x/700,z/700,2)*40);}
+  let h=6+fbm(x/2200+3.1,z/2200+7.7,3)*40+fbm(x/950+11,z/950+5,2)*22+fbm(x/420,z/420,2)*6;
+  for(const m of TER.moor){const sd=polySD(x,z,m.P);if(sd>-600)h+=smooth(-600,900,sd)*(50+fbm(x/820,z/820,3)*78);}
   for(const k of TER.hills){const u=(x-k.cx)/k.rx,v=(z-k.cz)/k.rz,r=Math.sqrt(u*u+v*v);if(r<1.6)h+=95*smooth(1.6,.35,r)*(.85+.3*vnoise(x/150,z/150));}
   for(const P of TER.sea){const sd=polySD(x,z,P);if(sd>-700)h=sd>0?-4-Math.min(sd,400)*.03:lerp(1.5,h,smooth(0,700,-sd));}
   return h;
@@ -81,69 +81,139 @@ function groundH(x,z){
 }
 function waterLevelAt(x,z){const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+4)return rv.r.lev[rv.i];return null;}
 
+/* ---- fields: a jittered patchwork over all the farmland ----
+   The same sums run here and in the ground shader, so hedges sit exactly on the field edges
+   and the grass by the road knows what's growing. */
+const FH=185,FW=235,FT_N=64,FTAB=new Uint8Array(FT_N*FT_N*4);
+{let q=90210;const r=()=>{q|=0;q=q+0x6D2B79F5|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};for(let i=0;i<FTAB.length;i++)FTAB[i]=Math.floor(r()*256);}
+const fieldTex=new THREE.DataTexture(FTAB,FT_N,FT_N,THREE.RGBAFormat);fieldTex.wrapS=fieldTex.wrapT=THREE.RepeatWrapping;fieldTex.magFilter=fieldTex.minFilter=THREE.NearestFilter;fieldTex.needsUpdate=true;
+const _mod=(a,n)=>((a%n)+n)%n;
+const ftab=(i,j,c)=>FTAB[(_mod(j,FT_N)*FT_N+_mod(i,FT_N))*4+c]/255;
+const fieldU=(x,z)=>x+60*Math.sin(z/430)+22*Math.sin(x/190+1),fieldV=(x,z)=>z+70*Math.sin(x/510+1.3)+20*Math.sin(z/170);
+const rowOff=j=>Math.round(ftab(0,j,2)*255)/255*FW;
+/* the ground point where (u,v) lands: undo the bend by repeated correction */
+function fieldInv(u,v){let x=u,z=v;for(let k=0;k<9;k++){x=u-60*Math.sin(z/430)-22*Math.sin(x/190+1);z=v-70*Math.sin(x/510+1.3)-20*Math.sin(z/170);}return[x,z];}
+function fieldCell(x,z){const u=fieldU(x,z),v=fieldV(x,z),j=Math.floor(v/FH),i=Math.floor((u+rowOff(j))/FW);return{i,j,kind:ftab(i,j,0),tone:ftab(i,j,1)};}
+/* crops by share of the land: [upto, r,g,b, row width (0 none), name] */
+const CROPS=[[.34,.27,.365,.165,0,'grass'],[.52,.335,.405,.19,0,'grass'],[.62,.235,.325,.165,0,'grass'],[.75,.70,.58,.30,1.6,'wheat'],[.83,.62,.60,.34,1.6,'barley'],[.90,.40,.30,.21,1.1,'plough'],[.945,.74,.66,.17,0,'rape'],[1.01,.20,.31,.18,1.4,'roots']];
+const cropAt=(x,z)=>{const c=fieldCell(x,z);return CROPS.find(k=>c.kind<k[0])||CROPS[0];};
+/* how much a spot is farmland (1) rather than moor, wood, beach or town (0) */
+function fieldW(x,z,h){
+  if(h<3)return 0;let w=smooth(3,6,h);
+  for(const m of TER.moor)w*=1-smooth(-40,60,polySD(x,z,m.P));
+  for(const f of TER.forest)w*=1-smooth(-15,15,polySD(x,z,f.P));
+  for(const k of TER.hills){const u=(x-k.cx)/k.rx,v=(z-k.cz)/k.rz;w*=smooth(.75,1.05,Math.sqrt(u*u+v*v));}
+  for(const p of PLACES){const d=Math.hypot(x-p.x,z-p.z);if(d<p.R*1.05)w*=smooth(p.R*.86,p.R*1.05,d);}
+  return w;}
+
 /* ---- ground colours by height and slope ---- */
 const groundCol=new THREE.Color(),_c1=new THREE.Color();
 function colourAt(x,z,h,slope){
-  groundCol.setRGB(.24,.36,.24);                                     /* meadow */
+  groundCol.setRGB(.285,.36,.175);                                     /* meadow */
   const n=vnoise(x/90,z/90);groundCol.offsetHSL(0,0,(n-.5)*.05);
-  for(const m of TER.moor)if(inPoly(x,z,m.P)){_c1.setRGB(.45,.42,.27);groundCol.lerp(_c1,.75);break;}
-  if(h<2.5){_c1.setRGB(.76,.7,.5);groundCol.lerp(_c1,smooth(2.5,.8,h));}   /* sand by the sea */
-  if(slope>.35){_c1.setRGB(.36,.34,.31);groundCol.lerp(_c1,smooth(.35,.8,slope));} /* rocky banks */
-  for(const p of PLACES){const d=Math.hypot(x-p.x,z-p.z);if(d<p.R){_c1.setRGB(.33,.36,.3);groundCol.lerp(_c1,smooth(p.R,p.R*.6,d)*.6);}}
+  for(const m of TER.moor){const w=smooth(-60,120,polySD(x,z,m.P));if(w>0){
+    /* bracken, heather and pale grass in drifts */
+    const q=fbm(x/130,z/130,3)/.875,r=vnoise(x/46+9,z/46);_c1.setRGB(.46,.42,.24);if(q>.55)_c1.lerp(new THREE.Color(.36,.24,.27),smooth(.55,.68,q));if(r>.6)_c1.lerp(new THREE.Color(.45,.31,.17),smooth(.6,.8,r)*.7);groundCol.lerp(_c1,w*.92);}}
+  for(const k of TER.hills){const u=(x-k.cx)/k.rx,v=(z-k.cz)/k.rz,w=smooth(1.15,.7,Math.sqrt(u*u+v*v));if(w>0){_c1.setRGB(.38,.40,.24);groundCol.lerp(_c1,w*.8);}}
+  for(const f of TER.forest){const w=smooth(-15,20,polySD(x,z,f.P));if(w>0){_c1.setRGB(.19,.22,.12);groundCol.lerp(_c1,w*.9);}}
+  if(h<3){_c1.setRGB(.78,.70,.50);groundCol.lerp(_c1,smooth(3,1.1,h));}   /* sand by the sea */
+  if(slope>.4){_c1.setRGB(.42,.39,.34);groundCol.lerp(_c1,smooth(.4,.85,slope));} /* rocky banks */
+  for(const p of PLACES){const d=Math.hypot(x-p.x,z-p.z);if(d<p.R*1.02){const city=p.type==='city'||p.type==='town';_c1.setRGB(.28,.34,.18);if(city)_c1.lerp(new THREE.Color(.40,.40,.37),smooth(p.R*.62,p.R*.35,d));groundCol.lerp(_c1,smooth(p.R*1.02,p.R*.75,d)*.9);}}
   return groundCol;
 }
 
 /* ---------- streaming tiles ---------- */
 const TILE=500;
-const terrainMat=new THREE.MeshLambertMaterial({vertexColors:true});
+const GROUND_FRAG=`uniform sampler2D uF;varying float vFw;
+vec4 ft(float i,float j){return texture2D(uF,(vec2(i,j)+.5)/64.);}
+vec3 crop(float k,out float rw){rw=0.;
+  ${CROPS.map((c,i)=>`${i?'else ':''}if(k<${c[0].toFixed(3)}){rw=${c[4].toFixed(2)};return vec3(${c[1].toFixed(3)},${c[2].toFixed(3)},${c[3].toFixed(3)});}`).join('\n  ')}
+  return vec3(.3,.4,.2);}
+`;
+const GROUND_COLOR=`{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));
+  float n1=vn(w*.021),n2=vn(w*.13+4.),n3=vn(w*.9),n4=vn(w*4.3);
+  vec3 c=diffuseColor.rgb;
+  if(vFw>.01){float u=w.x+60.*sin(w.y/430.)+22.*sin(w.x/190.+1.),v=w.y+70.*sin(w.x/510.+1.3)+20.*sin(w.y/170.);
+    float j=floor(v/${FH}.),off=ft(0.,j).b*${FW}.,i=floor((u+off)/${FW}.);vec4 t=ft(i,j);float rw;vec3 f=crop(t.r,rw);
+    f*=.86+.28*t.g;f.r+=(t.a-.5)*.05;
+    if(rw>0.){float a=(t.a>.5?u:v),q=a/rw;float aa=smoothstep(.55,.12,px/rw);f*=1.+.13*sin(q*6.2832)*aa;
+      float tl=abs(mod(a,19.)-9.5);f*=1.-.24*band(tl,.9,.28,px)*(1.-smoothstep(2.,8.,px));}
+    else f*=1.+.10*(step(.5,fract((t.a>.5?u:v)/11.))-.5)*step(.55,t.b)*smoothstep(8.,2.,px);
+    vec2 e=vec2(min(fract((u+off)/${FW}.),1.-fract((u+off)/${FW}.))*${FW}.,min(fract(v/${FH}.),1.-fract(v/${FH}.))*${FH}.);
+    f=mix(vec3(.25,.33,.155),f,smoothstep(1.5,4.5+n2*2.,min(e.x,e.y)));
+    c=mix(c,f,vFw);}
+  c*=.84+.18*n1+.12*n2;
+  c*=1.+((n3-.5)*.20*smoothstep(1.4,.3,px)+(n4-.5)*.26*smoothstep(.3,.05,px));
+  c=mix(c,c*vec3(1.09,1.02,.82),smoothstep(.5,.8,vn(w*.006+20.))*.6);
+  diffuseColor.rgb=c*(1.-uRain*.22);}`;
+const terrainMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'ground',uniforms:{uF:{value:fieldTex}},vert:'attribute float aF;varying float vFw;',vertMain:'vFw=aF;',frag:GROUND_FRAG,color:GROUND_COLOR});
 const TILES=new Map();
 function buildTile(ti,tj,res){
   const n=Math.round(TILE/res)+1,x0=ti*TILE,z0=tj*TILE;
   /* (n+2)^2 grid with a skirt ring round the edge to hide seams between detail levels */
-  const N2=n+2,pos=new Float32Array(N2*N2*3),col=new Float32Array(N2*N2*3);const H=new Float32Array(n*n);
+  const N2=n+2,pos=new Float32Array(N2*N2*3),col=new Float32Array(N2*N2*3),aF=new Float32Array(N2*N2);const H=new Float32Array(n*n);
   for(let j=0;j<n;j++)for(let i=0;i<n;i++)H[j*n+i]=groundH(x0+i*res,z0+j*res);
   for(let j=0;j<N2;j++)for(let i=0;i<N2;i++){
     const ii=clamp(i-1,0,n-1),jj=clamp(j-1,0,n-1),edge=i===0||j===0||i===N2-1||j===N2-1;
     const x=x0+ii*res,z=z0+jj*res,h=H[jj*n+ii]-(edge?6:0),k=(j*N2+i)*3;
     pos[k]=x;pos[k+1]=h;pos[k+2]=z;
     const hx=H[jj*n+Math.min(n-1,ii+1)]-H[jj*n+Math.max(0,ii-1)],hz=H[Math.min(n-1,jj+1)*n+ii]-H[Math.max(0,jj-1)*n+ii];
-    const c=colourAt(x,z,H[jj*n+ii],Math.hypot(hx,hz)/(2*res));col[k]=c.r;col[k+1]=c.g;col[k+2]=c.b;}
+    const c=colourAt(x,z,H[jj*n+ii],Math.hypot(hx,hz)/(2*res));col[k]=c.r;col[k+1]=c.g;col[k+2]=c.b;{let w=fieldW(x,z,H[jj*n+ii]);if(w>0){const r=roadAt(x,z);if(r)w*=smooth(r.r.half+2,r.r.half+11,r.d);}aF[j*N2+i]=w;}}
   const idx=[];for(let j=0;j<N2-1;j++)for(let i=0;i<N2-1;i++){const a=j*N2+i,b=a+1,c=a+N2,d=c+1;idx.push(a,c,b,b,c,d);}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));
   g.setIndex(idx);
   const nor=new Float32Array(N2*N2*3);
   for(let j=0;j<N2;j++)for(let i=0;i<N2;i++){const ii=clamp(i-1,0,n-1),jj=clamp(j-1,0,n-1),x=x0+ii*res,z=z0+jj*res;
     const hl=ii>0?H[jj*n+ii-1]:groundH(x-res,z),hr=ii<n-1?H[jj*n+ii+1]:groundH(x+res,z),hd=jj>0?H[(jj-1)*n+ii]:groundH(x,z-res),hu=jj<n-1?H[(jj+1)*n+ii]:groundH(x,z+res);
     let nx=hl-hr,ny=2*res,nz=hd-hu;const l=Math.hypot(nx,ny,nz);const k=(j*N2+i)*3;nor[k]=nx/l;nor[k+1]=ny/l;nor[k+2]=nz/l;}
   g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.computeBoundingSphere();
-  const m=new THREE.Mesh(g,terrainMat);m.receiveShadow=true;m.matrixAutoUpdate=false;return m;
+  const m=new THREE.Mesh(g,terrainMat);m.receiveShadow=true;m.matrixAutoUpdate=false;m.userData={H,n,res,x0,z0};return m;
 }
+/* height of the ground as drawn (the mesh, not the sums behind it), so grass sits on it exactly */
+function meshH(x,z){const t=TILES.get(Math.floor(x/TILE)+','+Math.floor(z/TILE));if(!t)return null;const{H,n,res,x0,z0}=t.m.userData;
+  const fx=(x-x0)/res,fz=(z-z0)/res,i=Math.min(n-2,Math.floor(fx)),j=Math.min(n-2,Math.floor(fz)),a=fx-i,b=fz-j,h00=H[j*n+i],h10=H[j*n+i+1],h01=H[(j+1)*n+i],h11=H[(j+1)*n+i+1];
+  return a+b<1?h00+(h10-h00)*a+(h01-h00)*b:h11+(h01-h11)*(1-a)+(h10-h11)*(1-b);}
+/* ---- the rest of the kingdom: one coarse sheet for the whole map, seen beyond the streamed tiles ---- */
+const farMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'far',uniforms:{uF:{value:fieldTex}},vert:'attribute float aF;varying float vFw;',vertMain:'vFw=aF;',frag:GROUND_FRAG,
+  color:'if(distance(vWP.xz,cameraPosition.xz)<2050.)discard;\n'+GROUND_COLOR,beam:false});
+{const S=160,x0=WB.x0-3200,z0=WB.z0-3200,nx=Math.ceil((WB.x1-WB.x0+6400)/S)+1,nz=Math.ceil((WB.z1-WB.z0+6400)/S)+1;
+ const pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),aF=new Float32Array(nx*nz),idx=[];
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*S,z=z0+j*S,k=j*nx+i;let h=rawH(x,z);
+   const c=colourAt(x,z,h,0);aF[k]=fieldW(x,z,h);
+   for(const f of TER.forest)if(inPoly(x,z,f.P)){h+=9;c.setRGB(.13,.20,.10);break;}            /* tree tops */
+   if(x<WB.x0-1500||x>WB.x1+1500||z<WB.z0-1500||z>WB.z1+1500)h=Math.min(h,natH(x,z));
+   pos.set([x,h-2.5,z],k*3);col.set([c.r,c.g,c.b],k*3);
+   if(i&&j)idx.push(k-nx-1,k-1,k-nx,k-nx,k-1,k);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
+ const m=new THREE.Mesh(g,farMat);m.frustumCulled=false;m.matrixAutoUpdate=false;scene.add(m);}
 let terrainQueue=0;
 /* other modules can stream their own things with the tiles: {build(ti,tj)->Object3D|null}. Built once per tile, removed with it. */
 const TILE_HOOKS=[];
 /* keep tiles near (cx,cz) built; nearer ones finer. Spends at most `ms` milliseconds a frame (at least one tile) so riding stays smooth. */
 function updateTerrain(cx,cz,ms){
-  ms=ms||6;const t0=performance.now();let budget=1e9;const R=2600,ti0=Math.floor((cx-R)/TILE),ti1=Math.floor((cx+R)/TILE),tj0=Math.floor((cz-R)/TILE),tj1=Math.floor((cz+R)/TILE);
+  ms=ms||6;const t0=performance.now();const R=2600,ti0=Math.floor((cx-R)/TILE),ti1=Math.floor((cx+R)/TILE),tj0=Math.floor((cz-R)/TILE),tj1=Math.floor((cz+R)/TILE);
   const want=[];
   for(let tj=tj0;tj<=tj1;tj++)for(let ti=ti0;ti<=ti1;ti++){
     const mx=(ti+.5)*TILE,mz=(tj+.5)*TILE,d=Math.hypot(mx-cx,mz-cz);if(d>R)continue;
     if(mx<WB.x0-1500||mx>WB.x1+1500||mz<WB.z0-1500||mz>WB.z1+1500)continue;
     const res=d<900?12.5:d<1700?25:50;want.push([d,ti,tj,res]);}
   want.sort((a,b)=>a[0]-b[0]);const keep=new Set();
-  for(const[d,ti,tj,res]of want){const k=ti+','+tj;keep.add(k);const t=TILES.get(k);
-    if(t&&t.res===res)continue;if(budget<=0||(performance.now()-t0>ms&&budget<1e9))continue;budget--;
-    const m=buildTile(ti,tj,res);scene.add(m);if(t){scene.remove(t.m);t.m.geometry.dispose();}
-    const extras=t?t.extras:TILE_HOOKS.map(h=>{const o=h.build(ti,tj);if(o)scene.add(o);return o;});
-    TILES.set(k,{m,res,extras});}
+  let did=0;const over=()=>did>0&&performance.now()-t0>ms;
+  for(const[d,ti,tj,res]of want){const k=ti+','+tj;keep.add(k);if(over())continue;let t=TILES.get(k);
+    if(!t||t.res!==res){const m=buildTile(ti,tj,res);scene.add(m);if(t){scene.remove(t.m);t.m.geometry.dispose();t.m=m;t.res=res;}else{t={m,res,extras:[]};TILES.set(k,t);}did++;}
+    /* what stands on the tile goes in one layer at a time, so no single frame has to build a whole town */
+    while(t.extras.length<TILE_HOOKS.length&&!over()){const o=TILE_HOOKS[t.extras.length].build(ti,tj);if(o)scene.add(o);t.extras.push(o);did++;}}
   for(const[k,t]of TILES)if(!keep.has(k)){scene.remove(t.m);t.m.geometry.dispose();
-    for(const o of t.extras||[])if(o){scene.remove(o);o.traverse(c=>{if(c.isInstancedMesh)c.dispose&&c.dispose();});}
+    for(const o of t.extras||[])if(o){scene.remove(o);o.dispatchEvent({type:'removed'});o.traverse(c=>{if(c.isInstancedMesh)c.dispose&&c.dispose();if(c.userData.own)c.geometry.dispose();});}
     TILES.delete(k);}
-  terrainQueue=want.filter(w=>{const t=TILES.get(w[1]+','+w[2]);return!t||t.res!==w[3];}).length;
+  terrainQueue=want.filter(w=>{const t=TILES.get(w[1]+','+w[2]);return!t||t.res!==w[3]||t.extras.length<TILE_HOOKS.length;}).length;
 }
 
 /* ---------- water: the sea follows the camera; rivers and tarns are ribbons and discs ---------- */
-const waterMat=new THREE.MeshPhongMaterial({color:0x2f5f86,specular:0x8899aa,shininess:60,transparent:true,opacity:.92});
-const seaMesh=new THREE.Mesh(new THREE.PlaneGeometry(12000,12000),waterMat);seaMesh.rotation.x=-Math.PI/2;seaMesh.position.y=0;scene.add(seaMesh);
+const waterMat=worldFX(new THREE.MeshPhongMaterial({color:0x2b5570,specular:0x667788,shininess:90,transparent:true,opacity:.93}),{key:'water',uniforms:{uSky:skyU.hor},frag:'uniform vec3 uSky;',
+  color:`{vec2 w=vWP.xz;float px=length(fwidth(w)),a=vn(w*.22+uTime*.35)+vn(w*.5-uTime*.5)*.6+vn(w*1.6+uTime*.9)*.35;vec3 V=normalize(cameraPosition-vWP);float fr=pow(1.-clamp(V.y,0.,1.),3.);
+    diffuseColor.rgb=mix(vec3(.10,.24,.29)*(.8+.3*a*smoothstep(6.,.5,px)),uSky,.12+.62*fr);diffuseColor.rgb+=smoothstep(1.35,1.6,a)*smoothstep(3.,.4,px)*.10*(1.-uNight*.8);}`});
+const seaMesh=new THREE.Mesh(new THREE.PlaneGeometry(44000,44000),waterMat);seaMesh.rotation.x=-Math.PI/2;seaMesh.position.y=0;scene.add(seaMesh);
 for(const r of RIVERS){
   const pos=[],idx=[];
   for(let i=0;i<r.pts.length;i++){const a=r.pts[Math.max(0,i-1)],b=r.pts[Math.min(r.pts.length-1,i+1)];let dx=b[0]-a[0],dz=b[1]-a[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;

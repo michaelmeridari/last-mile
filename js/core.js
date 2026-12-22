@@ -15,7 +15,7 @@ const renderer = new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0x5a3d7a,150,1100);
-const camera = new THREE.PerspectiveCamera(72,1,0.05,4500);
+const camera = new THREE.PerspectiveCamera(72,1,0.14,14000);
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
 

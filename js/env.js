@@ -89,29 +89,50 @@ function limitSprite(n){
 }
 const cams=[];
 /* ---------- sky ---------- */
-const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},bel:{value:new THREE.Color(0x1a1530)}};
+const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},bel:{value:new THREE.Color(0x1a1530)},sunD:{value:new THREE.Vector3(0,1,0)},moonD:{value:new THREE.Vector3(0,1,0)},sunC:{value:new THREE.Color()},
+  night:FX.night,rain:FX.rain,time:FX.time};
+/* the whole sky is one shader: gradient, sun, moon, stars and two layers of drifting cloud lit by the sun */
 const sky=new THREE.Mesh(new THREE.SphereGeometry(3200,32,16),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
   vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader:'uniform vec3 top;uniform vec3 hor;uniform vec3 bel;varying vec3 vW;void main(){float h=normalize(vW).y;vec3 c=h>0.?mix(hor,top,pow(clamp(h*1.6,0.,1.),.7)):mix(hor,bel,clamp(-h*6.,0.,1.));gl_FragColor=vec4(c,1.);}'}));
-sky.renderOrder=-1;scene.add(sky);
-const starG=new THREE.BufferGeometry();{const a=[];for(let i=0;i<1400;i++){const t=rnd()*6.283,p=Math.acos(rr(.05,1));a.push(Math.sin(p)*Math.cos(t)*3000,Math.cos(p)*3000,Math.sin(p)*Math.sin(t)*3000);}starG.setAttribute('position',new THREE.Float32BufferAttribute(a,3));}
-const starMat=new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false});
-const stars=new THREE.Points(starG,starMat);scene.add(stars);
-const orbMat=new THREE.MeshBasicMaterial({color:0xffd9a0,fog:false});
-const orb=new THREE.Mesh(new THREE.SphereGeometry(70,20,12),orbMat);scene.add(orb);
-const cloudMat=new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true,fog:false,emissive:0x6a4a9a,emissiveIntensity:.5});
-const clouds=new THREE.Group();
-for(let k=0;k<30;k++){const g=new THREE.Group();const n=3+Math.floor(rnd()*4);
-  for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(rr(30,60),0),cloudMat);m.position.set(i*40-n*20+rr(-10,10),rr(0,25),rr(-20,20));m.scale.y=.6;g.add(m);}
-  const a=rnd()*6.283,r=rr(900,2400);g.position.set(Math.cos(a)*r,rr(260,520),Math.sin(a)*r);g.rotation.y=rnd()*6;clouds.add(g);}
-scene.add(clouds);
+  fragmentShader:`uniform vec3 top,hor,bel,sunC;uniform vec3 sunD,moonD;uniform float night,rain,time;varying vec3 vW;
+  float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+  float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+  float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+  float fb(vec2 p){float s=0.,a=.5;for(int k=0;k<5;k++){s+=a*n2(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}
+  void main(){vec3 d=normalize(vW);float h=d.y;
+    vec3 c=h>0.?mix(hor,top,pow(clamp(h*1.5,0.,1.),.62)):mix(hor,bel,clamp(-h*6.,0.,1.));
+    float sd=max(dot(d,sunD),0.),clear=1.-rain;
+    /* glow round the sun, stronger when it's low */
+    float low=1.-clamp(sunD.y*2.2,0.,1.),up=smoothstep(-.12,.02,sunD.y);
+    c+=sunC*up*clear*(pow(sd,6.)*.16*(.4+low)+pow(sd,60.)*.3+pow(sd,900.)*.8);
+    c=mix(c,vec3(1.,.96,.86),smoothstep(.99955,.9998,dot(d,sunD))*up*clear);
+    if(h>0.){
+      /* stars, with a faint milky band */
+      if(night>.05){vec3 g=d*210.,i=floor(g);float r=h3(i);vec3 o=fract(g)-.5;float tw=.75+.25*sin(time*2.+r*90.);
+        float st=step(.9965,r)*smoothstep(.34,.0,length(o))*(.35+.65*fract(r*713.))*tw;
+        float band=exp(-pow(dot(d,normalize(vec3(.5,.35,-.8)))*3.2,2.))*fb(d.xz*5./(d.y+.6));
+        c+=(vec3(.92,.95,1.)*st+vec3(.10,.11,.17)*band)*night*clear*smoothstep(0.,.15,h);}
+      float md=dot(d,moonD);if(moonD.y>-.05){float disc=smoothstep(.99972,.99979,md);c=mix(c,vec3(.93,.95,1.)*(.82+.18*n2(d.xy*260.)),disc*night*clear);c+=vec3(.5,.6,.85)*(pow(max(md,0.),700.)*.35+pow(max(md,0.),40.)*.06)*night*clear;}
+      /* clouds: low cumulus and high wisps on flat sheets overhead */
+      vec2 uv=d.xz/(h+.09);float t=time*.0035;
+      float q=fb(uv*1.05+vec2(t,t*.4)),q2=fb(uv*1.05+vec2(t,t*.4)+sunD.xz*.16);
+      float cov=mix(.5,.26,rain),dens=smoothstep(cov,cov+.24,q);
+      float lit=clamp(.62+(q-q2)*2.6,0.,1.);
+      vec3 day=mix(mix(hor,vec3(1.),.35)*.82,mix(vec3(1.),sunC,.25+low*.5),lit);
+      vec3 cc=mix(day,mix(top,hor,.5)*1.25,night)*(1.-rain*.35);
+      float wisps=smoothstep(.46,.9,fb(uv*vec2(.5,1.9)+vec2(t*1.8,3.)))*.38*clear;
+      c=mix(c,mix(hor,vec3(1.)*max(max(hor.r,hor.g),hor.b),.6),wisps*smoothstep(.02,.3,h)*(1.-night*.8));
+      c=mix(c,cc,dens*smoothstep(.015,.16,h)*mix(.92,1.,rain));}
+    gl_FragColor=vec4(c,1.);}`}));
+sky.renderOrder=-1;sky.frustumCulled=false;scene.add(sky);
 
 const KEYS=[
  [0,  0x070a1f,0x161b3e,.22,.04,0x8aa4ff],
  [5,  0x070a1f,0x161b3e,.22,.04,0x8aa4ff],
  [6.5,0x3a3a78,0xe59a7a,.45,.45,0xffb38a],
- [8,  0x4f8fd8,0xa9d1f0,.85,1.0,0xfff3e0],
- [17, 0x4f8fd8,0xa9d1f0,.85,1.0,0xfff3e0],
+ [8,  0x3f7fca,0xbdd6e6,.62,.95,0xffeccf],
+ [12, 0x3a78c6,0xb8d4e8,.66,1.05,0xfff6e6],
+ [17, 0x3f7fca,0xc4d4dc,.62,.95,0xffe6c0],
  [19, 0x4a2f78,0xe38c6b,.55,.45,0xff9a6a],
  [20.5,0x2a1f5c,0x6a4a8a,.38,.15,0xc08aff],
  [22, 0x0b0e2a,0x1c1f45,.25,.05,0x8aa4ff],
@@ -125,22 +146,19 @@ function applyTime(h,rain){
   const grey=new THREE.Color(0x4a4d5c).multiplyScalar(.4+lerp(a[3],b[3],t));
   skyU.top.value.lerp(grey,rain*.65);skyU.hor.value.lerp(grey,rain*.7);
   const amb=lerp(a[3],b[3],t)*(1-rain*.3);
-  hemi.intensity=amb;sun.intensity=lerp(a[4],b[4],t)*(1-rain*.6);sun.color.copy(cA.set(a[5])).lerp(cB.set(b[5]),t);
+  hemi.intensity=amb;hemi.groundColor.setRGB(.17,.15,.25).lerp(cA.setRGB(.60,.57,.47),smooth(.3,.6,amb));sun.intensity=lerp(a[4],b[4],t)*(1-rain*.6);sun.color.copy(cA.set(a[5])).lerp(cB.set(b[5]),t);
   scene.fog.color.copy(skyU.hor.value);
   const night=1-smooth(.3,.75,amb);
-  scene.fog.far=lerp(2300,800,night)*(1-rain*.45);scene.fog.near=lerp(250,90,night);
-  starMat.opacity=night*(1-rain);
+  scene.fog.far=lerp(7200,3600,night)*(1-rain*.6);scene.fog.near=lerp(220,60,night)*(1-rain*.7);
+  FX.night.value=night;FX.rain.value=rain;
   const ang=(h-6)/12*Math.PI;
   const sd=new THREE.Vector3(Math.cos(ang)*.8,Math.sin(ang),-.45).normalize();
   const md=sd.clone().multiplyScalar(-1);
   const up=sd.y>-.05?sd:md;
   sun.position.copy(P.pos).addScaledVector(up,500);sun.target.position.copy(P.pos);
-  orb.position.copy(camera.getWorldPosition(new THREE.Vector3())).addScaledVector(up,2700);
-  orbMat.color.set(sd.y>-.05?0xffcf8a:0xe8ecff);orb.visible=up.y>-.02&&rain<.6;
-  cloudMat.emissive.copy(skyU.hor.value);cloudMat.emissiveIntensity=.55;cloudMat.color.setScalar(.3+amb*.7);
+  skyU.sunD.value.copy(sd);skyU.moonD.value.copy(md);skyU.sunC.value.copy(sun.color);
   for(const m of bMats)m.emissiveIntensity=.08+night*1.1;
   for(const m of neonMats)m.emissiveIntensity=.5+night*.8;
-  lampHeadMat.color.setScalar(.45+night*.55);
-  roadMat.color.set(0x2c2e3c).multiplyScalar(1-rain*.25);roadMat.specular.setScalar(.04+rain*.4);roadMat.shininess=20+rain*50;
+  lampHeadMat.color.setRGB(1,.86,.62).multiplyScalar(.45+night*.75);
   return night;
 }

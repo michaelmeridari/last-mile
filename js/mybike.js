@@ -10,6 +10,27 @@ function lastMileDecal(){
   g.fillStyle='#1b1230';g.font='900 46px Rubik, sans-serif';g.textAlign='center';g.fillText('LAST',128,50);g.fillText('MILE',128,90);
   return new THREE.CanvasTexture(c);
 }
+/* a gloved hand closed round the grip, with the cuff and sleeve running back to the rider.
+   Built along the grip: u runs outwards, the fingers curl over the top and round the front. */
+function riderHand(s){
+  const p=new GB(),A=[s*.332,.100,.117],B=[s*.448,.111,.142],lea=new THREE.Color(.105,.098,.10),lea2=new THREE.Color(.16,.15,.15),org=new THREE.Color(.82,.42,.12),slv=new THREE.Color(.145,.175,.235),cream=new THREE.Color(.80,.76,.66);
+  const at=t=>[lerp(A[0],B[0],t),lerp(A[1],B[1],t),lerp(A[2],B[2],t)];
+  const ell=(c,r,col,rx,ry,rz)=>{const g=new THREE.SphereGeometry(1,14,10),m=new THREE.Matrix4().compose(new THREE.Vector3(...c),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new THREE.Vector3(...r));p.geo(g,(C,x,y,z)=>{C.copy(col).multiplyScalar(.86+.22*vnoise(x*160,z*160+y*90));},m);};
+  /* four fingers: three joints each, knuckle on top, tip tucked under the front of the bar */
+  for(let f=0;f<4;f++){const c=at(.12+f*.245),R=.047,r=[.0128,.0135,.013,.0112][f],J=[[.012,.050],[-.030,.044],[-.050,.004],[-.034,-.030]].map(q=>[c[0],c[1]+q[1],c[2]+q[0]+.004]);
+    for(let k=0;k<3;k++){p.tube(J[k],J[k+1],r*(1-k*.06),r*(.96-k*.08),8,k===1?lea2:lea);ell(J[k+1],[r*1.02*(1-k*.07),r*1.02*(1-k*.07),r*1.02*(1-k*.07)],lea);}
+    ell([c[0],c[1]+.053,c[2]+.014],[.0145,.0125,.019],org);}
+  /* back of the hand sloping up from the wrist to the knuckles, palm heel behind the grip */
+  const m=at(.5);ell([m[0],m[1]+.034,m[2]+.050],[.054,.024,.050],lea,.42);ell([m[0],m[1]+.004,m[2]+.046],[.050,.030,.030],lea2,.3);
+  p.cbox(m[0],m[1]+.058,m[2]+.048,.062,.004,.040,lea2);
+  /* thumb round the inside end */
+  const t=at(-.02);p.tube([t[0]+s*.012,t[1]+.022,t[2]+.046],[t[0]-s*.004,t[1]+.006,t[2]+.012],.0155,.0145,8,lea);p.tube([t[0]-s*.004,t[1]+.006,t[2]+.012],[t[0]+s*.004,t[1]-.022,t[2]-.018],.0142,.0115,8,lea2);
+  /* cuff, strap and jacket sleeve going back and slightly down and out to the elbow */
+  const w0=[m[0]+s*.004,m[1]+.020,m[2]+.088],w1=[m[0]+s*.020,m[1]+.006,m[2]+.150],e=[m[0]+s*.085,m[1]-.085,m[2]+.400];
+  p.tube(w0,w1,.036,.047,14,lea);p.tube([lerp(w0[0],w1[0],.35),lerp(w0[1],w1[1],.35),lerp(w0[2],w1[2],.35)],[lerp(w0[0],w1[0],.62),lerp(w0[1],w1[1],.62),lerp(w0[2],w1[2],.62)],.0425,.0455,14,org);
+  p.tube([m[0]+s*.017,m[1]+.010,m[2]+.138],e,.050,.072,14,slv);const b0=[lerp(w1[0],e[0],.38),lerp(w1[1],e[1],.38),lerp(w1[2],e[2],.38)],b1=[lerp(w1[0],e[0],.50),lerp(w1[1],e[1],.50),lerp(w1[2],e[2],.50)];p.tube(b0,b1,.0603,.0634,14,cream);
+  const g=new THREE.Mesh(p.build(),new THREE.MeshPhongMaterial({vertexColors:true,specular:0x1a1a1a,shininess:18,side:THREE.DoubleSide}));return g;
+}
 function makeCourierBike(opts){
   opts=opts||{};
   const L=(c,flat)=>new THREE.MeshLambertMaterial({color:c,flatShading:!!flat});
@@ -95,10 +116,7 @@ function makeCourierBike(opts){
     tube(yoke,V(s*.32,.098,.115),V(s*.45,.111,.142),.032,tyre);
     add(yoke,new THREE.BoxGeometry(.03,.04,.04),black,s*.27,.095,.105);
     const lv=add(yoke,new THREE.BoxGeometry(.16,.015,.025),black,s*.35,.105,.035);lv.rotation.y=s*.2;
-    if(opts.gloves){
-      add(yoke,new THREE.BoxGeometry(.11,.075,.1),glove,s*.385,.125,.13);
-      add(yoke,new THREE.BoxGeometry(.035,.03,.05),glove,s*.33,.15,.11);
-    }
+    if(opts.gloves)yoke.add(riderHand(s));
     if(opts.mirrors!==false){
       tube(yoke,V(s*.26,.08,.08),V(s*.4,.24,.04),.018,black);
       const mir=add(yoke,new THREE.BoxGeometry(.18,.1,.03),black,s*.44,.26,.04,0,s*-.2);

@@ -114,10 +114,12 @@ function frame(now){
   if(P.foot){head.rotation.set(FT.pitch,0,0);}else{head.rotation.y=lookYaw;head.rotation.x=lookPitch-.03;head.rotation.z=W.horizon?P.lean*.85:P.lean*.25;}
   zoomF=lerp(zoomF,zoomHeld&&live?1:0,Math.min(1,(dt||.016)*10));
   camera.fov=lerp(72+Math.min(P.v/58,1)*8,30,zoomF);camera.updateProjectionMatrix();
-  hl.intensity=P.foot?0:.5+night*4.5;
+  hl.intensity=P.foot?0:.08+night*.72;
   {const tg=radio.dialOpen&&!P.foot?1:.001;dial.scale.setScalar(lerp(dial.scale.x,tg,Math.min(1,dt*12)));if(radio.dirty&&tg>.5)drawDial();}
   const cw=camera.getWorldPosition(tmpV);
-  sky.position.copy(cw);stars.position.copy(cw);clouds.position.set(cw.x,cw.y*.5,cw.z);
+  sky.position.copy(cw);FX.time.value+=dt;
+  hl.updateWorldMatrix(true,false);hlT.updateWorldMatrix(true,false);hl.getWorldPosition(FX.hlP.value);hlT.getWorldPosition(FX.hlD.value).sub(FX.hlP.value).normalize();FX.hlI.value=P.foot?0:.12+night*1.5;
+  updateGrass(cw.x,cw.z,started?5:60);cullRoads(cw.x,cw.z);poolTime(night);
   updateTerrain(cw.x,cw.z,started?7:400);seaMesh.position.set(cw.x,0,cw.z);
 
   updateTrafficAudio(camera);
@@ -196,7 +198,7 @@ function frame(now){
     D.textAlign='right';D.fillText(Math.round(P.fuel)+'%',490,240);
     dashT.needsUpdate=true;}
   if(!P.foot&&(P.mirF=(P.mirF||0)+1)%2===0){const sv=rainL.visible;renderer.setRenderTarget(mirRT);renderer.render(scene,rearCam);renderer.setRenderTarget(null);rainL.visible=sv;}
-  spinWheels(dt);animOwnBike(dt);cityTime(night);
+  if(window.spinWheels)spinWheels(dt);animOwnBike(dt);
   cullTileExtras(camera);
   renderFrame(night);
 }

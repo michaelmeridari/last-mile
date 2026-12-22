@@ -62,13 +62,17 @@ const FURNISH={
     const lb=new THREE.Mesh(new THREE.PlaneGeometry(2.4,3),new THREE.MeshBasicMaterial({map:lbT}));lb.position.set(SW/2-.42,2.2,3.2);lb.rotation.y=-Math.PI/2;g.add(lb);
     drawLeaderboard();}};
 /* outside seating: parasol tables on the services forecourt, bistro tables under the awning in town */
+function parasol(g,x,z,c){const p=new GB();p.tube([0,0,0],[0,2.7,0],.04,.03,6,0xd8d4c8);p.tube([0,.72,0],[0,.78,0],.62,.62,16,0x8a6a4a,true);
+  for(let k=0;k<8;k++){const a=k*Math.PI/4,b=a+Math.PI/4,C=k%2?0xefe8d8:c,A=[Math.cos(a)*1.5,2.2,Math.sin(a)*1.5],B=[Math.cos(b)*1.5,2.2,Math.sin(b)*1.5];p.tri(B,A,[0,2.75,0],C);p.tri(A,B,[0,2.72,0],0x8a8478);p.quad([B[0],2.02,B[2]],[A[0],2.02,A[2]],A,B,C);}
+  for(let k=0;k<3;k++){const a=k*2.1+.4;p.cbox(Math.cos(a)*1.15,.45,Math.sin(a)*1.15,.4,.06,.4,0x8a6a4a);p.cbox(Math.cos(a)*1.15,.22,Math.sin(a)*1.15,.08,.44,.08,0x3a3a3a);}
+  const m=new THREE.Mesh(p.build(),furnMat);m.position.set(x,0,z);g.add(m);}
 function cafeTerrace(g,r){
   g.updateMatrixWorld(true);
   const solid=(x,z,rad)=>{const p=g.localToWorld(new THREE.Vector3(x,0,z));addCirc(p.x,p.z,rad);};
   const chair=(x,z)=>{box(g,.42,.45,.42,x,.23,z,0x2e2e2e);box(g,.42,.5,.06,x,.7,z+(z>0?.2:-.2),0x2e2e2e);};
   if(r.loc.type==='services'){
     for(const[x,z]of[[-6,SD/2+4.5],[6,SD/2+4.5],[-6.5,SD/2+8.5],[6.5,SD/2+8.5]]){
-      PARASOLS.push({g,x,z,name:pick(['detail-parasol-a','detail-parasol-b'])});solid(x,z,.9);}
+      parasol(g,x,z,pick([0xc4523e,0x2f6a5a,0xd8a23a]));solid(x,z,.9);}
   } else {
     for(const x of[-5.2,5.2]){const z=SD/2+1.3;
       box(g,.08,.72,.08,x,.36,z,0x2e2e2e);const t=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.04,14),new THREE.MeshLambertMaterial({color:0xe8e8e8}));t.position.set(x,.74,z);g.add(t);
@@ -77,7 +81,8 @@ function cafeTerrace(g,r){
 }
 function makeShell(r){
   const st=STYLE[r.type],g=new THREE.Group();if(r.y===undefined)r.y=typeof groundH==='function'?groundH(r.x,r.z):0;g.position.set(r.x,r.y,r.z);g.rotation.y=Math.atan2(r.ox,r.oz);scene.add(g);
-  const ext=new THREE.MeshLambertMaterial({color:st.ext});
+  const ext=worldFX(new THREE.MeshPhongMaterial({color:st.ext,specular:0x0c0c0c}),{key:'shellx',color:`{float u=abs(normalize(vNormal).y)>2.?0.:vWP.x*.77+vWP.z*.64,a=fwidth(u);float f=smoothstep(.12,.03,a),b=abs(fract(u/.42)-.5);
+    diffuseColor.rgb*=(1.-.34*smoothstep(.44,.5,b)*f)*(.88+.10*h21(vec2(floor(u/.42),4.))+.14*vn(vec2(u*1.5,vWP.y*.5)));}`});
   const Wl=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ext);m.position.set(x,y,z);g.add(m);};
   const fw=SW/2-1.2,fz=SD/2-.15;
   Wl(SW,SH,.3,0,SH/2,-SD/2+.15);Wl(.3,SH,SD,-SW/2+.15,SH/2,0);Wl(.3,SH,SD,SW/2-.15,SH/2,0);

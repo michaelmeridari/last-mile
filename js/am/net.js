@@ -42,6 +42,16 @@ for(const p of PLACES){
   else if(p.type==='town')gridStreets(p,170,p.R*.55,.35);
 }
 
+/* industrial estates: a spine road in from the nearest main road, with two crossroads for the units */
+for(const a of MAPDATA.areas.filter(a=>a.type==='industrial')){
+  const P=polyW(a.poly);let cx=0,cz=0;for(const q of P){cx+=q[0]/P.length;cz+=q[1]/P.length;}
+  let best=null,bd=1e9;for(const r of ROADS){if(!(r.cls==='a'||r.cls==='b'))continue;for(let i=1;i<r.pts.length;i++){const u=r.pts[i-1],v=r.pts[i],q=segDist(cx,cz,[u.x,u.z],[v.x,v.z]);if(q.d<bd){bd=q.d;best=[lerp(u.x,v.x,q.t),lerp(u.z,v.z,q.t)];}}}
+  if(!best)continue;const dx=(cx-best[0])/bd,dz=(cz-best[1])/bd;
+  const upTo=(x,z,ux,uz,max)=>{const out=[];for(let t=0;t<=max;t+=20){const X=x+ux*t,Z=z+uz*t;if(!inPoly(X,Z,P)||rawH(X,Z)<1.8)break;out.push([X,Z]);}return out;};
+  const far=upTo(cx,cz,dx,dz,900),spine=[];for(let t=0;t<bd;t+=20)spine.push([best[0]+dx*t,best[1]+dz*t]);spine.push(...far.slice(0,-2));
+  addRoadW(a.name,'street',spine,{estate:true});
+  for(const o of[-95,95]){const x=cx+dx*o,z=cz+dz*o,l=upTo(x,z,-dz,dx,700).slice(0,-2).reverse(),r=upTo(x,z,dz,-dx,700).slice(1,-2);if(l.length+r.length>8)addRoadW(a.name,'street',l.concat(r),{estate:true});}}
+
 /* ---------- 3. motorway junctions ---------- */
 const MW=ROADS.filter(r=>r.cls==='motorway');
 function nearestOn(r,x,z){let best=null,bd=1e12;for(let i=1;i<r.pts.length;i++){const a=r.pts[i-1],b=r.pts[i],q=segDist(x,z,[a.x,a.z],[b.x,b.z]);if(q.d<bd){bd=q.d;best={i,t:q.t,d:q.d,x:lerp(a.x,b.x,q.t),z:lerp(a.z,b.z,q.t),dx:b.x-a.x,dz:b.z-a.z};}}
@@ -253,37 +263,62 @@ function roadAt(x,z,prefY){
 function surfaceH(x,z,prefY){const r=roadAt(x,z,prefY);if(r&&r.on)return r.y+.03;return groundH(x,z);}
 
 /* ---------- 8. meshes ---------- */
-function markTex(cls){
-  const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d');
-  const base={pedestrian:'#8a8478',promenade:'#a89878',pad:'#3a3c48'}[cls]||'#33353f';g.fillStyle=base;g.fillRect(0,0,128,256);
-  for(let i=0;i<500;i++){g.fillStyle=`rgba(${Math.random()<.5?255:0},${Math.random()<.5?255:0},255,${Math.random()*.04})`;g.fillRect(Math.random()*128,Math.random()*256,2,2);}
-  const half=RC[cls].half,X=m=>64+m/half*64,W='#e8e8e8',Y='#e8c040';
-  const line=(m,w,col,dash)=>{g.fillStyle=col;if(dash){for(let y=0;y<256;y+=256/dash.n)g.fillRect(X(m)-w/2,y,w,256/dash.n*dash.on);}else g.fillRect(X(m)-w/2,0,w,256);};
-  if(cls==='motorway'){g.fillStyle='#4a5a3a';g.fillRect(X(-1.2),0,X(1.2)-X(-1.2),256);line(-1.4,2,Y);line(1.4,2,Y);line(-4.8,2,W,{n:3,on:.4});line(4.8,2,W,{n:3,on:.4});line(-8.4,2,W);line(8.4,2,W);}
-  else if(cls==='ring'){line(-.25,1.5,W);line(.25,1.5,W);line(-3.8,1.6,W,{n:4,on:.4});line(3.8,1.6,W,{n:4,on:.4});line(-7.4,1.6,W);line(7.4,1.6,W);}
-  else if(cls==='a'||cls==='bridge'){line(0,2,W,{n:3,on:.5});line(-5,2,W);line(5,2,W);}
-  else if(cls==='b'||cls==='street'){line(0,2,W,{n:4,on:.4});}
-  else if(cls==='slip'||cls==='roundabout'){line(-4,2,W);line(4,2,W);}
-  else if(cls==='pedestrian'||cls==='promenade'){g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=1;for(let y=0;y<256;y+=16){g.beginPath();g.moveTo(0,y);g.lineTo(128,y);g.stroke();}for(let x=0;x<128;x+=16){g.beginPath();g.moveTo(x,0);g.lineTo(x,256);g.stroke();}}
-  else if(cls==='pad'){for(let y=0;y<256;y+=64){line(-10,2,W,{n:8,on:.5});line(10,2,W,{n:8,on:.5});}}
-  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;
+/* road surfaces are painted by the shader: tarmac, wheel tracks, crisp UK markings and cat's eyes.
+   m = metres right of the centre line, s = metres along the road, H = half width */
+const ROAD_FRAG=`varying vec2 vRd;
+float dash(float s,float on,float per){float a=fwidth(s)*.8,x=mod(s,per);return mix(smoothstep(0.,a,x)*smoothstep(on+a,on,x),on/per,smoothstep(.15,.6,a/per));}
+float ln(float m,float c,float w){return band(m,c,w,fwidth(m)*.75);}
+`;
+const LINES={
+  motorway:'w+=ln(am,2.35,.09)+ln(am,10.2,.1)+ln(am,6.2,.07)*dash(vRd.y,2.,9.);grass=1.-smoothstep(1.35,1.6,am);eye=ln(am,6.2,.05)+ln(am,2.12,.05)+ln(am,10.42,.05);eyeC=am<3.?vec3(1.,.6,.1):am>9.?vec3(1.,.1,.08):vec3(1.);',
+  ring:'w+=ln(am,.16,.05)+ln(am,7.4,.07)+ln(am,3.9,.05)*dash(vRd.y,2.,6.);eye=ln(am,.0,.05);',
+  a:'w+=ln(m,0.,.06)*dash(vRd.y,4.,6.)+ln(am,H-.45,.06);eye=ln(m,0.,.05);',
+  b:'w+=ln(m,0.,.05)*dash(vRd.y,2.,6.)+ln(am,H-.35,.04)*dash(vRd.y,1.,4.5);eye=ln(m,0.,.05);',
+  lane:'float cr=smoothstep(.9,.0,am)*vn(vWP.xz*1.7);tar=mix(tar,vec3(.27,.31,.2),smoothstep(.35,.75,cr)*.7);tar=mix(tar,vec3(.3,.27,.21),smoothstep(H-1.1,H,am+vn(vWP.xz*.9)*.6));',
+  street:'w+=ln(m,0.,.05)*dash(vRd.y,2.,6.);y+=(ln(am,H-.28,.04)+ln(am,H-.48,.04))*step(.45,h21(floor(vRd.yy/48.)));',
+  slip:'w+=ln(am,H-.5,.07);eye=ln(am,H-.3,.05);eyeC=m>0.?vec3(1.,.6,.1):vec3(1.,.1,.08);',
+  roundabout:'w+=ln(am,H-.4,.06);',
+  pedestrian:'tar=vec3(.50,.46,.40)*(.86+.2*h21(floor(vec2(m/.6,vRd.y/.9+floor(m/.6)*.5))));vec2 sl=abs(fract(vec2(m/.6,vRd.y/.9+floor(m/.6)*.5))-.5);float ga=fwidth(m)*1.6;tar*=1.-.3*max(smoothstep(.5-.03-ga,.5,sl.x),smoothstep(.5-.02-ga,.5,sl.y))*smoothstep(.5,.05,ga);',
+  pad:'w+=(ln(abs(am-17.5),0.,2.6)>.5?ln(mod(vRd.y,2.7),1.35,.05):0.)+ln(am,14.9,.04);'};
+LINES.bridge=LINES.a;LINES.promenade=LINES.pedestrian;
+function roadMatFor(cls){
+  const m=new THREE.MeshPhongMaterial({color:0xffffff,specular:0x111111,shininess:20});
+  return worldFX(m,{key:'road'+cls,vert:'attribute vec2 rd;varying vec2 vRd;',vertMain:'vRd=rd;',frag:ROAD_FRAG+'const float H='+RC[cls].half.toFixed(2)+';float gEye;vec3 gEyeC;',
+    color:`{float m=vRd.x,am=abs(m),w=0.,y=0.,grass=0.,eye=0.;vec3 eyeC=vec3(1.);
+      float n1=vn(vWP.xz*.35),n2=vn(vWP.xz*3.1),gr=h21(floor(vWP.xz*26.));float near=smoothstep(.06,.0,fwidth(m));
+      vec3 tar=vec3(.205,.208,.222)*(.86+.24*n1+.08*n2+(gr-.5)*.16*near);
+      float patchy=smoothstep(.62,.66,vn(vec2(vRd.y*.045,floor(m*.36)*3.7+7.)));tar*=1.-.13*patchy;
+      ${LINES[cls]||''}
+      w*=.72+.28*smoothstep(.12,.5,n2+n1*.4);
+      tar=mix(tar,vec3(.86,.86,.84),clamp(w,0.,1.)*.92);tar=mix(tar,vec3(.86,.66,.16),clamp(y,0.,1.)*.85);
+      tar=mix(tar,vec3(.24,.32,.17)*(.8+.5*n2),grass);
+      tar*=1.-uRain*.34;
+      diffuseColor.rgb=tar;gEye=clamp(eye,0.,1.)*band(mod(vRd.y,18.),9.,.06,fwidth(vRd.y)*.6);gEyeC=eyeC;}`,
+    emissive:`{vec3 dd=vWP-uHlP;float dl=length(dd),fr=smoothstep(.93,.985,dot(dd/dl,uHlD));totalEmissiveRadiance+=gEyeC*gEye*fr*uNight*smoothstep(230.,20.,dl)*2.4;}`});
 }
-const roadMat=new THREE.MeshPhongMaterial({color:0xffffff,specular:0x111111,shininess:20});  /* applyTime tints this for rain */
 const ROADMATS={};
-for(const cls in RC){const m=roadMat.clone();m.map=markTex(cls);m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-2-RC[cls].pri*2;ROADMATS[cls]=m;}
+for(const cls in RC){const m=roadMatFor(cls);m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-2-RC[cls].pri*2;ROADMATS[cls]=m;}
+const roadMat=ROADMATS.a;
 const _origApply=applyTime;
-applyTime=function(h,rain){const n=_origApply(h,rain);for(const k in ROADMATS){const m=ROADMATS[k];m.color.setScalar(1-rain*.25);m.specular.setScalar(.04+rain*.4);m.shininess=20+rain*50;}return n;};
-const kerbMat=new THREE.MeshLambertMaterial({color:0x5c5e68});
-const deckMat=new THREE.MeshLambertMaterial({color:0x7d7a76,side:THREE.DoubleSide});
-const tunnelMat=new THREE.MeshLambertMaterial({color:0x6a6a70,side:THREE.DoubleSide});
+applyTime=function(h,rain){const n=_origApply(h,rain);for(const k in ROADMATS){const m=ROADMATS[k];m.specular.setScalar(.03+rain*.42);m.shininess=20+rain*60;}return n;};
+/* pavements: slabs with a pale kerbstone along the road edge (rd.x = metres out from the kerb) */
+const kerbMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x0a0a0a}),{key:'kerb',vert:'attribute vec2 rd;varying vec2 vRd;',vertMain:'vRd=rd;',frag:'varying vec2 vRd;',
+  color:`{vec2 q=vec2(vRd.x/.75,vRd.y/.6+step(.5,fract(floor(vRd.x/.75)*.5))*.5);float r=h21(floor(q));vec2 e=abs(fract(q)-.5);float a=max(fwidth(q.x),fwidth(q.y));
+    vec3 c=vec3(.44,.435,.43)*(.88+.2*r)*(.9+.2*vn(vWP.xz*.8));c*=1.-.28*smoothstep(.47-a,.5,max(e.x,e.y))*smoothstep(.6,.1,a);
+    c=mix(vec3(.6,.6,.585)*(.9+.12*h21(vec2(floor(vRd.y/.92),3.))),c,smoothstep(.2,.23,vRd.x));diffuseColor.rgb=c*(1.-uRain*.3);}`});
+const deckMat=worldFX(new THREE.MeshPhongMaterial({color:0x8a8780,specular:0,side:THREE.DoubleSide,flatShading:true}),{key:'conc',color:'diffuseColor.rgb*=.8+.25*vn(vWP.xz*.6+vWP.y*2.)+.1*vn(vWP.xz*5.+vWP.y*7.);'});
+const tunnelMat=worldFX(new THREE.MeshPhongMaterial({color:0x8a8a88,specular:0x111111,emissive:0x3a3020,side:THREE.DoubleSide,flatShading:true}),{key:'tun',color:'diffuseColor.rgb*=.85+.2*vn(vWP.xz*.5+vWP.y);'});
 const tunnelLightMat=new THREE.MeshBasicMaterial({color:0xffe9b0});
-const portalMat=new THREE.MeshLambertMaterial({color:0x8a8478,flatShading:true});
+const kerbFace=new THREE.MeshLambertMaterial({color:0x8f8e8a,side:THREE.DoubleSide,flatShading:true});
+/* the tunnel portals: big stone blocks, weather-streaked */
+const portalMat=worldFX(new THREE.MeshPhongMaterial({color:0xa9a08e,specular:0,flatShading:true}),{key:'portal',color:`{vec2 p=vec2(vWP.x*.7+vWP.z*.72,vWP.y),a=fwidth(p);float row=floor(p.y/.9);vec2 q=vec2(p.x/1.9+.5*mod(row,2.),p.y/.9),e=abs(fract(q)-.5);float f=smoothstep(.5,.1,max(a.x/1.9,a.y/.9));
+  diffuseColor.rgb*=(.86+.2*vn(p*vec2(.5,.12)))*(1.+f*((h21(floor(q))-.5)*.24-.38*smoothstep(.465,.5,max(e.x,e.y))));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.30,.17),smoothstep(.55,.85,vn(p*vec2(.35,.1)+5.))*.55);}`});
 function ribbon(pts,i0,i1,l0,l1,yo,mat,uv){
-  const pos=[],uvs=[],idx=[];
+  const pos=[],uvs=[],idx=[],flip=Math.abs(l0)>Math.abs(l1);
   for(let i=i0;i<=i1;i++){const p=pts[i],nx=-p.tz,nz=p.tx;
-    pos.push(p.x+nx*l0,p.y+yo,p.z+nz*l0,p.x+nx*l1,p.y+yo,p.z+nz*l1);uvs.push(0,p.s/12,1,p.s/12);
+    pos.push(p.x+nx*l0,p.y+yo,p.z+nz*l0,p.x+nx*l1,p.y+yo,p.z+nz*l1);if(uv==='kerb')uvs.push(flip?3:0,p.s,flip?0:3,p.s);else uvs.push(l0,p.s,l1,p.s);
     if(i>i0){const k=(i-i0)*2;idx.push(k-2,k-1,k,k-1,k+1,k);}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(uv)g.setAttribute('rd',new THREE.Float32BufferAttribute(uvs,2));
   g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,mat);
 }
 /* a box-section run along samples (bridge decks, parapets, tunnel walls) */
@@ -296,13 +331,17 @@ function boxRun(pts,i0,i1,l0,l1,y0,y1,mat){
   return new THREE.Mesh(g,mat);
 }
 const ROADMESHES=[];
+/* painted-by-corner material for hand-built road furniture */
+const furnMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'furn'});
 for(const r of ROADS){
   const P=r.pts,CH=60;     /* pieces of ~500 m so the camera can skip what's behind it */
   for(let i0=0;i0<r.n-1;i0+=CH){const i1=Math.min(r.n-1,i0+CH);
     const m=ribbon(P,i0,i1,-r.half,r.half,.04,ROADMATS[r.cls],true);m.receiveShadow=true;scene.add(m);ROADMESHES.push(m);
     /* pavements with kerbs in town */
     if(r.cls==='street'||((r.cls==='a'||r.cls==='b'||r.cls==='ring')&&PLACES.some(pl=>pl.type!=='village'&&Math.hypot(P[i0].x-pl.x,P[i0].z-pl.z)<pl.R*.9))){
-      for(const s of[-1,1]){const k=ribbon(P,i0,i1,Math.min(s*r.half,s*(r.half+3)),Math.max(s*r.half,s*(r.half+3)),.16,kerbMat);scene.add(k);}}
+      for(const s of[-1,1]){const k=ribbon(P,i0,i1,Math.min(s*r.half,s*(r.half+3)),Math.max(s*r.half,s*(r.half+3)),.16,kerbMat,'kerb');k.receiveShadow=true;scene.add(k);ROADMESHES.push(k);
+        /* the upright face of the kerb */
+        const f=boxRun(P,i0,i1,s*r.half-.01,s*r.half+.14,-.1,.158,kerbFace);scene.add(f);ROADMESHES.push(f);}}
   }
   /* bridges: deck, parapets and piers wherever the road is well above the ground */
   let i=0;while(i<r.n){if(!P[i].br){i++;continue;}let j=i;while(j<r.n-1&&P[j+1].br)j++;
@@ -327,15 +366,21 @@ for(const r of ROADS){
         w.position.set(p.x-p.tz*s*o,p.y+16,p.z+p.tx*s*o);w.rotation.y=yaw;scene.add(w);}}
     for(let k=0;k<r.n;k++)for(const s of[-1,1])addRect(P[k].x-P[k].tz*s*(r.half+1),P[k].z+P[k].tx*s*(r.half+1),.4,4.5,Math.atan2(P[k].tx,P[k].tz));}
 }
-/* crash barrier down the motorway's central reservation */
-{const barM=new THREE.MeshLambertMaterial({color:0x9aa0a8});
- for(const r of MW)for(let i0=0;i0<r.n-1;i0+=60)scene.add(boxRun(r.pts,i0,Math.min(r.n-1,i0+60),-.25,.25,0,.9,barM));}
+/* steel crash barrier down the motorway's central reservation: a ribbed beam on posts each side */
+{const barM=new THREE.MeshPhongMaterial({color:0xa9afb5,specular:0x333333,shininess:30,side:THREE.DoubleSide,flatShading:true});
+ for(const r of MW)for(let i0=0;i0<r.n-1;i0+=60){const i1=Math.min(r.n-1,i0+60);
+   for(const s of[-1,1]){const m=boxRun(r.pts,i0,i1,s*.36,s*.42,.48,.8,barM);scene.add(m);ROADMESHES.push(m);}
+   const gb=new GB();for(let i=i0;i<i1;i++)for(const t of[0,.5]){const a=r.pts[i],b=r.pts[i+1];gb.at(lerp(a.x,b.x,t),lerp(a.y,b.y,t),lerp(a.z,b.z,t),Math.atan2(a.tx,a.tz));gb.box(-.36,-.1,-.05,.36,.62,.05,0x868c92);}
+   const pm=new THREE.Mesh(gb.build(),furnMat);scene.add(pm);ROADMESHES.push(pm);}}
 /* pedestrian squares: a level paved area over the whole of each one */
-{const tex=markTex('pedestrian');
- const mat=new THREE.MeshLambertMaterial({map:tex,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-3});
+{const mat=roadMatFor('pedestrian');mat.polygonOffset=true;mat.polygonOffsetFactor=-1;mat.polygonOffsetUnits=-3;ROADMATS.square=mat;
  for(const P0 of PEDS){let cx=0,cz=0,r=0;for(const p of P0){cx+=p[0]/P0.length;cz+=p[1]/P0.length;}for(const p of P0)r=Math.max(r,Math.hypot(p[0]-cx,p[1]-cz));
    const near=roadAt(cx,cz);const h=near&&near.d<r?near.y:rawH(cx,cz);addPad(cx,cz,r,h-.05);PADS[PADS.length-1].square=true;
    const sh=new THREE.Shape(P0.map(p=>new THREE.Vector2(p[0],-p[1])));const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);
-   const uv=g.attributes.uv,pos=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pos.getX(i)/12,pos.getZ(i)/12);
+   const pos=g.attributes.position,rd=[];for(let i=0;i<pos.count;i++)rd.push(pos.getX(i),pos.getZ(i));g.setAttribute('rd',new THREE.Float32BufferAttribute(rd,2));
    const m=new THREE.Mesh(g,mat);m.position.y=h+.02;m.receiveShadow=true;scene.add(m);}}
 const NET_LEN=ROADS.reduce((s,r)=>s+r.len,0);
+
+/* road meshes further off than the streamed land would hang in the air over the distant view, so only draw the near ones */
+for(const m of ROADMESHES){m.geometry.computeBoundingSphere();m.matrixAutoUpdate=false;}
+function cullRoads(cx,cz){for(const m of ROADMESHES){const b=m.geometry.boundingSphere;m.visible=Math.hypot(b.center.x-cx,b.center.z-cz)<2250+b.radius*.3;}}

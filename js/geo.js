@@ -1,0 +1,83 @@
+/* ---------- shared tools for everything built by hand ----------
+   GB     a little geometry builder: quads, boxes, tubes and blobs with a colour per corner,
+          merged into one mesh so a whole street costs one draw call
+   FX     values every hand-made material can see: time, night, and where the headlight points
+   worldFX(mat,opts)  teaches a stock three.js material about world position and the headlight */
+const FX={time:{value:0},night:{value:0},rain:{value:0},hlP:{value:new THREE.Vector3()},hlD:{value:new THREE.Vector3(0,0,-1)},hlI:{value:0}};
+const GLSL_NOISE=`
+float h21(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float band(float x,float c,float w,float aa){return smoothstep(w+aa,max(w-aa,0.),abs(x-c))*min(1.,2.*w/max(aa,1e-4));}
+`;
+/* light thrown on the ground by the bike's headlamp, worked out per pixel so it follows hills and bends */
+const GLSL_BEAM=`
+float beam(vec3 w){vec3 d=w-uHlP;float f=dot(d.xz,uHlD.xz),s=dot(d.xz,vec2(-uHlD.z,uHlD.x));if(f<.5)return 0.;
+ float wd=1.1+f*.24,core=exp(-s*s/(wd*wd));float len=smoothstep(1.,7.,f)*exp(-f/42.);
+ float up=smoothstep(9.,0.,abs(d.y+.6-f*uHlD.y));return core*len*up*uHlI;}
+`;
+/* opts: {vert, vertMain, frag, color, emissive, uniforms, beam(default true)} — GLSL snippets dropped into a Phong/Lambert shader */
+function worldFX(mat,o){
+  o=o||{};const key=(o.key||'')+(o.frag||'').length+'_'+(o.color||'').length+'_'+(o.emissive||'').length+'_'+(o.vertMain||'').length;
+  mat.customProgramCacheKey=()=>'fx'+key+(o.defs||'');
+  mat.onBeforeCompile=sh=>{
+    Object.assign(sh.uniforms,{uTime:FX.time,uNight:FX.night,uRain:FX.rain,uHlP:FX.hlP,uHlD:FX.hlD,uHlI:FX.hlI},o.uniforms||{});
+    const decl=(o.defs||'')+'\nvarying vec3 vWP;uniform float uTime,uNight,uRain,uHlI;uniform vec3 uHlP,uHlD;\n';
+    sh.vertexShader=decl+(o.vert||'')+'\n'+sh.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n'+(o.vertMain||''))
+      .replace('#include <project_vertex>',`#include <project_vertex>
+      { vec4 wp_=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+        wp_=instanceMatrix*wp_;
+      #endif
+        vWP=(modelMatrix*wp_).xyz; }\n`+(o.vertEnd||''));
+    sh.fragmentShader=decl+GLSL_NOISE+GLSL_BEAM+(o.frag||'')+'\n'+sh.fragmentShader
+      .replace('#include <color_fragment>','#include <color_fragment>\n'+(o.color||''))
+      .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n'+(o.noFlip?'normal=normalize(vNormal);\n':''))
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+(o.emissive||'')+(o.beam===false?'':'\n{float gy=abs(normalize(cross(dFdx(vWP),dFdy(vWP))).y);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.93,.8)*beam(vWP)*mix(.16,1.5,smoothstep(.25,.8,gy));}\n'));
+  };
+  return mat;
+}
+
+const _gc=new THREE.Color();
+class GB{
+  constructor(facade){this.p=[];this.n=[];this.c=[];this.i=[];this.f=facade?[]:null;this.g=facade?[]:null;this.ce=null;this.xs=facade?[]:null;this.k=0;this.m=null;}
+  /* m: optional {x,y,z,co,si} placing local coordinates into the world, turned about y */
+  at(x,y,z,rot){this.m={x,y,z,co:Math.cos(rot||0),si:Math.sin(rot||0)};return this;}
+  v(x,y,z,nx,ny,nz,c,fa,fb){
+    const m=this.m;if(m){const X=x*m.co+z*m.si+m.x,Z=-x*m.si+z*m.co+m.z;x=X;z=Z;y+=m.y;const A=nx*m.co+nz*m.si,B=-nx*m.si+nz*m.co;nx=A;nz=B;}
+    this.p.push(x,y,z);this.n.push(nx,ny,nz);this.c.push(c.r,c.g,c.b);
+    if(this.f){fa=fa||GB.Z4;fb=fb||GB.Z2;this.f.push(fa[0],fa[1],fa[2],fa[3]);this.g.push(fb[0],fb[1]);if(this.ce)this.xs.push(this.ce[0],this.ce[1]);}
+    return this.k++;}
+  /* four corners anticlockwise seen from outside; fa per corner optional */
+  quad(a,b,c,d,col,fa,fb){
+    const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+    const C=col.isColor?col:_gc.set(col),k=this.k;
+    [a,b,c,d].forEach((q,i)=>this.v(q[0],q[1],q[2],nx,ny,nz,C,fa&&fa[i],fb));
+    this.i.push(k,k+1,k+2,k,k+2,k+3);}
+  tri(a,b,c,col,fa,fb){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;const C=col.isColor?col:_gc.set(col),k=this.k;
+    [a,b,c].forEach((q,i)=>this.v(q[0],q[1],q[2],nx/l,ny/l,nz/l,C,fa&&fa[i],fb));this.i.push(k,k+1,k+2);}
+  /* a box from (x0,y0,z0) to (x1,y1,z1); skip bottom unless asked */
+  box(x0,y0,z0,x1,y1,z1,col,bottom){
+    this.quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],col);this.quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],col);
+    this.quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],col);this.quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],col);
+    this.quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],col);if(bottom)this.quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],col);}
+  cbox(x,y,z,w,h,d,col,bottom){this.box(x-w/2,y-h/2,z-d/2,x+w/2,y+h/2,z+d/2,col,bottom);}
+  /* tapering tube between two points */
+  tube(a,b,r0,r1,seg,col,cap){
+    const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz)||1,d=[dx/l,dy/l,dz/l];
+    const h=Math.abs(d[1])>.9?[1,0,0]:[0,1,0];let u=[h[1]*d[2]-h[2]*d[1],h[2]*d[0]-h[0]*d[2],h[0]*d[1]-h[1]*d[0]];const ul=Math.hypot(...u);u=u.map(q=>q/ul);
+    const w=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]],C=(col.isColor?col:new THREE.Color(col)),k=this.k;
+    for(let i=0;i<=seg;i++){const t=i/seg*Math.PI*2,c=Math.cos(t),s=Math.sin(t),nx=u[0]*c+w[0]*s,ny=u[1]*c+w[1]*s,nz=u[2]*c+w[2]*s;
+      this.v(a[0]+nx*r0,a[1]+ny*r0,a[2]+nz*r0,nx,ny,nz,C);this.v(b[0]+nx*r1,b[1]+ny*r1,b[2]+nz*r1,nx,ny,nz,C);
+      if(i){const q=k+i*2;this.i.push(q-2,q,q-1,q-1,q,q+1);}}
+    if(cap){const e=this.k;this.v(b[0],b[1],b[2],d[0],d[1],d[2],C);for(let i=0;i<=seg;i++){const t=i/seg*Math.PI*2,c=Math.cos(t),s=Math.sin(t);this.v(b[0]+(u[0]*c+w[0]*s)*r1,b[1]+(u[1]*c+w[1]*s)*r1,b[2]+(u[2]*c+w[2]*s)*r1,d[0],d[1],d[2],C);if(i)this.i.push(e,e+i,e+i+1);}}}
+  /* merge a three geometry in, with a colour (or colour function of position) */
+  geo(g,col,mx){g=g.index?g.toNonIndexed():g;if(mx)g=g.clone().applyMatrix4(mx);const P=g.attributes.position,N=g.attributes.normal,C=new THREE.Color();const k=this.k;
+    for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(typeof col==='function')col(C,x,y,z,i);else C.set(col);this.v(x,y,z,N.getX(i),N.getY(i),N.getZ(i),C);this.i.push(k+i);}}
+  build(){const g=new THREE.BufferGeometry(),A=(n,a,s)=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,s));
+    A('position',this.p,3);A('normal',this.n,3);A('color',this.c,3);if(this.f){A('fA',this.f,4);A('fB',this.g,2);if(this.ce)A('fC',this.xs,2);}
+    g.setIndex(this.k>65535?new THREE.Uint32BufferAttribute(this.i,1):new THREE.Uint16BufferAttribute(this.i,1));return g;}
+}
+GB.Z4=[0,0,0,0];GB.Z2=[1,1];
