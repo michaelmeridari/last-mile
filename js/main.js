@@ -141,7 +141,7 @@ function frame(now){
 
   updateTrafficAudio(camera);updateAmbience(dt,live);
   updateClub(dt,live);
-  updateCinema(dt,live);
+  updateCinema(dt,live);updateSit(dt,live);
   /* rain particles */
   rainMat.opacity=W.rain*.55;rainL.visible=W.rain>.02;RAIN_Y=cw.y-3;
   if(rainL.visible){for(let i=0;i<RN;i++){const o=i*6;rainPos[o+1]-=32*dt;rainPos[o+4]-=32*dt;
@@ -186,6 +186,7 @@ function frame(now){
   if(live&&(HM.cur||HM.spot))pr=homePrompt();
   if(live&&P.job){const c=cargoSpot();if(c)pr=cargoPrompt(c)+(c==='lift'?'  ·  B: Get on the bike':'');}
   if(live&&aboard()>=0)pr=ferryPrompt()||pr;
+  pr=sitPrompt(pr,live);
   if(HINT.t>0){HINT.t-=Math.max(dt,.016);pr=HINT.s;}
   $('prompt').style.display=pr?'block':'none';$('prompt').textContent=keyText(pr);
   P.gpsT=(P.gpsT||0)-Math.max(dt,.016);

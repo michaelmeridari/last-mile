@@ -169,7 +169,7 @@ function cineLit(g,on){if(!on&&!g.userData.cine)return;g.userData.cine=on;g.trav
 let _cineAt=0;
 function updateCinema(dt,live){
   const sh=CINE.sh||(CINE.sh=MALLS[0]||null);if(!sh)return;const T=TT(),x=bodyX(),z=bodyZ(),[lx,lz]=toLocal(sh,x,z),here=P.inside===sh&&P.foot,deep=here&&lz<-37.5;
-  if(CINE.sit){CINE.sit.t+=dt;if(!here||live&&CINE.sit.t>.3&&(keys['w']||keys['a']||keys['s']||keys['d']||keys['arrowup']||keys['arrowdown']||keys['arrowleft']||keys['arrowright']||keys[' '])){if(here)cineUp();else CINE.sit=null;}}
+  if(CINE.sit&&!CINE.sit.chair){CINE.sit.t+=dt;if(!here||live&&CINE.sit.t>.3&&(keys['w']||keys['a']||keys['s']||keys['d']||keys['arrowup']||keys['arrowdown']||keys['arrowleft']||keys['arrowright']||keys[' '])){if(here)cineUp();else CINE.sit=null;}}
   CINE.on=deep;CINE.board.m.color.setScalar(1-.42*FX.night.value);cineSound(deep,T);if(!deep&&CINE.pop&&P.inside!==sh)CINE.pop=false;
   const p=filmAt(T);CINE.p=p;
   /* what it says outside */
@@ -180,7 +180,7 @@ function updateCinema(dt,live){
   for(const m of COOP.mates.values()){const q=m.s.foot&&m.s.inside?toLocal(sh,m.fx,m.fz):null,d=!!q&&Math.abs(q[0])<9.3&&q[1]<-37.5&&q[1]>-56;m.walk.pop=m.s.pop;popTub(m.walk.g,m.s.sit&&m.s.pop);cineLit(m.walk.g,d);}
   const seen=here&&(deep||lz<-33&&lx<-3.5);if(CINE.aud.visible!==seen||CINE.deep!==(deep&&lz<-39.5)){CINE.aud.visible=seen;CINE.deep=deep&&lz<-39.5;for(const o of sh.inner.children)if(o!==CINE.aud)o.visible=!CINE.deep;}
   if(!seen)return;
-  if(CINE.sit){const s=CINE.sit;rig.position.set(s.x-Math.sin(s.yaw)*.10,s.y+1.17,s.z-Math.cos(s.yaw)*.10);}
+  if(CINE.sit&&!CINE.sit.chair){const s=CINE.sit;rig.position.set(s.x-Math.sin(s.yaw)*.10,s.y+1.17,s.z-Math.cos(s.yaw)*.10);}
   /* the picture, 24 times a second, and the light it throws */
   const n=Math.floor(T*24);if(n!==_cineAt){_cineAt=n;filmDraw(cineC.getContext('2d'),p.f,p.t);cineT.needsUpdate=true;}
   const g=_gc.set(p.f.glow(p.t)),e=Math.min(1,p.t/.8,(p.f.dur-p.t)/.8),k=Math.min(1,(dt||.016)*7);CLIT.uScr.value.lerp(g.multiplyScalar(Math.max(.05,e)),k);CINE.house=lerp(CINE.house,p.f.house?1:0,k*.12);CLIT.uDim.value=.15+.55*CINE.house;

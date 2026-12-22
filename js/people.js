@@ -348,7 +348,7 @@ function updatePeople(dt,live){
   });
   if(pplFill)pplFill=false;P.oiT=(P.oiT||0)-dt;
   const sk=Math.floor(x/250)+','+Math.floor(z/250);if(sk!==sitKey){sitKey=sk;findSitters(x,z);}
-  for(const s of sitters){if(s.when>day*(1-W.rain*1.6)||Math.abs(s.x-x)>170||Math.abs(s.z-z)>170||n[s.kind]>=PN+59)continue;putPerson(OUT[s.kind],n[s.kind]++,s,s.x,s.y,s.z,s.yaw,0,s.pose);}
+  for(const s of sitters){s.on=false;if(s.when>day*(1-W.rain*1.6)||Math.abs(s.x-x)>170||Math.abs(s.z-z)>170||n[s.kind]>=PN+59||satOn(s.x,s.z))continue;s.on=true;putPerson(OUT[s.kind],n[s.kind]++,s,s.x,s.y,s.z,s.yaw,0,s.pose);}
   for(const k in OUT){const m=OUT[k];m.count=n[k];m.instanceMatrix.needsUpdate=true;for(const a of['iTop','iLeg','iHair','iMisc','iVar'])m.geometry.attributes[a].needsUpdate=true;}
   blobs.count=ns;blobs.instanceMatrix.needsUpdate=true;
   dogs.count=nd;dogs.instanceMatrix.needsUpdate=true;for(const a of['iTop','iLeg','iHair','iMisc'])dogs.geometry.attributes[a].needsUpdate=true;

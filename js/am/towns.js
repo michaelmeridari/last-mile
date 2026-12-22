@@ -267,13 +267,13 @@ for(const r of ROADS){
     if(doorway(x,z))continue;
     const y=r.cls==='pedestrian'?p.y:p.y+.16;
     bucket(LAMPS,x,z,{x,z,y,rot:Math.atan2(p.tz*side,-p.tx*side)});addCirc(x,z,.25);
-    if(r.cls==='pedestrian'&&(i%2)){const bx=p.x+p.tz*side*(r.half-1.2),bz=p.z-p.tx*side*(r.half-1.2);bucket(BENCHES,bx,bz,{x:bx,z:bz,y:p.y,rot:Math.atan2(p.tz*side,-p.tx*side)});}
+    if(r.cls==='pedestrian'&&(i%2)){const bx=p.x+p.tz*side*(r.half-1.2),bz=p.z-p.tx*side*(r.half-1.2);bucket(BENCHES,bx,bz,{x:bx,z:bz,y:p.y,rot:Math.atan2(-p.tz*side,p.tx*side)});}
     if(r.cls==='pedestrian'&&!(i%3)){const bx=p.x+p.tz*side*(r.half-.6),bz=p.z-p.tx*side*(r.half-.6);if(doorway(bx,bz))continue;bucket(PLANTERS,bx,bz,{x:bx,z:bz,y:p.y,rot:0});addCirc(bx,bz,.6);}
   }
 }
 /* parks: benches round the edge (trees come with the nature hook) */
 for(const pk of PARKS){let cx=0,cz=0;for(const p of pk.P){cx+=p[0]/pk.P.length;cz+=p[1]/pk.P.length;}
-  for(let k=0;k<pk.P.length;k+=2){const p=pk.P[k],x=lerp(p[0],cx,.18),z=lerp(p[1],cz,.18);if(nearRoad(x,z,1))continue;bucket(BENCHES,x,z,{x,z,y:groundH(x,z),rot:Math.atan2(cx-x,cz-z)+Math.PI});}}
+  for(let k=0;k<pk.P.length;k+=2){const p=pk.P[k],x=lerp(p[0],cx,.18),z=lerp(p[1],cz,.18);if(nearRoad(x,z,1))continue;bucket(BENCHES,x,z,{x,z,y:groundH(x,z),rot:Math.atan2(cx-x,cz-z)});}}
 const lampPoleG=(()=>{const p=new GB();p.tube([0,0,0],[0,1,0],.13,.12,7,0x4a5054);p.tube([0,1,0],[0,7,0],.08,.06,7,0x5a6064);p.tube([0,7,0],[0,7.45,.5],.05,.045,6,0x5a6064);p.tube([0,7.45,.5],[0,7.5,1.5],.045,.045,6,0x5a6064);p.cbox(0,7.5,1.75,.3,.12,.75,0x4a5054);return p.build();})();
 const lampHeadG=new THREE.BoxGeometry(.24,.05,.6);lampHeadG.translate(0,7.42,1.78);
 /* the pool of light under each lamp: a soft additive patch laid on the road, only there after dark */

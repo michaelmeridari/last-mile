@@ -47,8 +47,9 @@ const standH=v=>{const k=Math.floor((STAND.v0-v)/STAND.deep);return k<0?0:.3+Mat
 const floodMat=poolMat.clone();floodMat.color.setHex(0xdfe8ff);
 {const L=[];for(let q=0;q<CLEN;q+=26){const a=trackPt(q,0);L.push([a.x-TRK.x,.13,a.z-TRK.z,a.yaw,34,44]);}for(const x of[-80,-30,20,75])for(const z of[-104,-132,-165])L.push([x,.11,z,0,60,44]);
  const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),floodMat,L.length),o=new THREE.Object3D();im.frustumCulled=false;im.renderOrder=2;L.forEach(([x,y,z,r,w,d],i)=>{o.position.set(x,y,z);o.rotation.y=r;o.scale.set(w,1,d);o.updateMatrix();im.setMatrixAt(i,o.matrix);});TRKG.add(im);POOLS.add(im);}
-/* the crowd */
-{const L=[],r=mulberry(4711);for(let k=0;k<STAND.rows;k++)for(const[a,b]of[[-24.6,-13],[-11.4,-.8],[.8,11.4],[13,24.6]])for(let x=a;x<b-.3;x+=.58)if(r()<.30)L.push(look(r,{x:x+.27,y:.3+k*STAND.rise-.06,z:STAND.v0-k*STAND.deep-.62,yaw:Math.PI,pose:r()<.2?11:10}));
+/* the crowd, and the seats they've left for you */
+const STANDSEATS=[];
+{const L=[],r=mulberry(4711);for(let k=0;k<STAND.rows;k++)for(const[a,b]of[[-24.6,-13],[-11.4,-.8],[.8,11.4],[13,24.6]])for(let x=a;x<b-.3;x+=.58)if(!(r()<.30))STANDSEATS.push([x+.27,.3+k*STAND.rise-.04,STAND.v0-k*STAND.deep-.62]);else L.push(look(r,{x:x+.27,y:.3+k*STAND.rise-.06,z:STAND.v0-k*STAND.deep-.62,yaw:Math.PI,pose:r()<.2?11:10}));
  for(let k=0;k<11;k++)L.push(look(r,{x:-48+r()*98,y:.04,z:-96.7-r()*.8,yaw:Math.PI+(r()-.5)*.6,pose:r()<.4?3:0}));
  TRKG.userData.crowd=new THREE.Group();standing(L,TRKG.userData.crowd,false);TRKG.add(TRKG.userData.crowd);}
 

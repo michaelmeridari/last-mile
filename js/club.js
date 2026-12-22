@@ -191,13 +191,14 @@ function furnishClub(b,g,r,rn){
   b.st(9);for(const z of[-3.1,-.2]){b.tube([-6.55,1.12,z],[-6.55,1.42,z],.03,.03,8,0xb8a468);b.box(-6.62,1.40,z-.22,-6.48,1.46,z+.22,0xb8a468,true);for(const q of[-.15,0,.15])b.tube([-6.52,1.40,z+q],[-6.42,1.35,z+q],.012,.01,5,0xb8a468);}b.box(-6.65,1.12,1.3,-6.3,1.32,1.65,0x1c1a22);b.st(6);b.quad([-6.66,1.15,1.33],[-6.66,1.15,1.62],[-6.66,1.30,1.62],[-6.66,1.30,1.33],0x4aa8c8);
   const glass=(x,y,z,c)=>{b.st(6);b.tube([x,y,z],[x,y+.10,z],.024,.03,8,new THREE.Color(c).multiplyScalar(.8),true);b.st(0);b.tube([x+.01,y+.08,z],[x+.025,y+.19,z],.004,.004,4,0xf0f0f0);};
   for(const[z,c]of[[-3.6,0xffa03a],[-1.7,0xff5f8a],[.7,0x6ad08a]])glass(-6.12,1.12,z,c);
-  const stool=(x,z,h)=>{b.st(9);b.tube([x,.03,z],[x,.055,z],.2,.19,16,0x4a4852,true);b.tube([x,.05,z],[x,h-.06,z],.026,.026,8,0x8a8894);b.tube([x,.26,z],[x,.28,z],.15,.15,14,0x6a6874);b.st(7);b.tube([x,h-.07,z],[x,h,z],.18,.19,18,V,true);b.shade(x,z,.7,.7,.4);b.solid(x,z,.13,.13);};
+  const stool=(x,z,h)=>{b.st(9);b.tube([x,.03,z],[x,.055,z],.2,.19,16,0x4a4852,true);b.tube([x,.05,z],[x,h-.06,z],.026,.026,8,0x8a8894);b.tube([x,.26,z],[x,.28,z],.15,.15,14,0x6a6874);b.st(7);b.tube([x,h-.07,z],[x,h,z],.18,.19,18,V,true);if(Math.abs(z+2.7)>.1)b.seat(x-.02,z,Math.PI/2,h);b.shade(x,z,.7,.7,.4);b.solid(x,z,.13,.13);};
   for(const z of[-3.7,-2.7,-1.7,-.7,.3,1.3])stool(-5.45,z,.76);
   /* booths down the right */
   for(let k=0;k<3;k++){const z=-4.6+k*2.75;b.st(7);b.box(6.2,.0,z-1.22,8.66,.45,z-.72,0x2a1422);b.box(6.2,.45,z-1.24,8.66,.53,z-.70,V,true);b.box(6.2,.45,z-1.38,8.66,1.25,z-1.22,V);b.box(6.2,0,z+.72,8.66,.45,z+1.22,0x2a1422);b.box(6.2,.45,z+.70,8.66,.53,z+1.24,V,true);b.box(6.2,.45,z+1.22,8.66,1.25,z+1.37,V);
     for(let q=0;q<6;q++)for(const[zz,s]of[[z-1.215,1],[z+1.215,-1]]){const x=6.4+q*.41;b.box(Math.min(x,x+.36),.58,Math.min(zz,zz+s*.045),x+.36,1.2,Math.max(zz,zz+s*.045),0x6a2450,true);}
     b.box(6.7,.70,z-.34,8.6,.74,z+.34,0x1c161f,true);b.st(9);b.tube([7.6,.03,z],[7.6,.70,z],.05,.05,8,0x6a6874);b.st(6);b.tube([7.65,.74,z],[7.65,.84,z],.05,.045,12,0xffa860,true);b.quad([8.655,1.55,z+.8],[8.655,1.55,z-.8],[8.655,1.62,z-.8],[8.655,1.62,z+.8],k%2?CY:PK);
     b.shade(7.4,z,2.9,3,.6);b.solids.push([6.2,8.68,z-1.38,z-.70],[6.2,8.68,z+.70,z+1.38],[6.7,8.68,z-.34,z+.34]);if(k<2)glass(7.2,.74,z-.12,0xffc23a);glass(7.25,.74,z+.2,0x8ad8ff);}
+  for(const[k,x,s]of[[0,8.0,-1],[1,8.1,-1],[1,7.95,1],[2,6.7,-1],[2,8.05,1]])b.seat(x,-4.6+k*2.75+s*.93,s<0?Math.PI:0,.53);
   /* high tables by the front, the windows painted out, and what's on */
   for(const[x,z]of[[-5.1,4.7],[-2.7,5.1],[4.6,5.0]]){b.st(9);b.tube([x,.03,z],[x,.06,z],.26,.25,18,0x4a4852,true);b.tube([x,.06,z],[x,1.06,z],.03,.03,8,0x8a8894);b.st(7);b.tube([x,1.05,z],[x,1.09,z],.34,.34,22,0x1c161f,true);b.shade(x,z,1,1,.5);b.solid(x,z,.24,.24);glass(x+.12,1.09,z-.08,0xff6f9a);glass(x-.14,1.09,z+.06,0x9ae0ff);}
   b.st(5);for(const s of[-1,1])b.box(s*5-2.45,.78,6.56,s*5+2.45,3.12,6.66,0x17121d);

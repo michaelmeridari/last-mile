@@ -70,7 +70,7 @@ class Room extends GB{
   shade(x,z,w,d,o){const m=this.m;let X=x,Z=z,W=w,D=d;if(m){X=x*m.co+z*m.si+m.x;Z=-x*m.si+z*m.co+m.z;if(Math.abs(m.si)>.7){W=d;D=w;}}this.sh.push([X,Z,W,D,o||.55]);}
   solid(x,z,hw,hd){this.solids.push([x-hw,x+hw,z-hd,z+hd]);}
   /* a wooden chair facing -z */
-  chair(x,z,rot,c){this.at(x,0,z,rot).st(7);const C=c||0x6e452b;for(const a of[-.18,.18])for(const b of[-.18,.18])this.tube([a*1.05,.03,b*1.05],[a,.44,b],.016,.02,5,C);this.box(-.21,.44,-.21,.21,.475,.21,C,true);for(const a of[-.18,.18])this.tube([a,.46,.19],[a*.95,.92,.25],.018,.016,5,C);this.box(-.19,.80,.225,.19,.90,.25,C,true);this.box(-.19,.62,.21,.19,.68,.235,C,true);this.shade(0,0,.75,.75,.4);this.m=null;}
+  chair(x,z,rot,c){this.at(x,0,z,rot).st(7);const C=c||0x6e452b;for(const a of[-.18,.18])for(const b of[-.18,.18])this.tube([a*1.05,.03,b*1.05],[a,.44,b],.016,.02,5,C);this.box(-.21,.44,-.21,.21,.475,.21,C,true);for(const a of[-.18,.18])this.tube([a,.46,.19],[a*.95,.92,.25],.018,.016,5,C);this.box(-.19,.80,.225,.19,.90,.25,C,true);this.box(-.19,.62,.21,.19,.68,.235,C,true);this.seat(0,-.02,0,0,true);this.shade(0,0,.75,.75,.4);this.m=null;}
   roundTable(x,z,r,c){this.at(x,0,z,0).st(9);this.tube([0,.02,0],[0,.74,0],.035,.035,8,0x2b2b2e);this.tube([0,.0,0],[0,.035,0],.24,.22,14,0x2b2b2e,true);this.st(7);this.tube([0,.735,0],[0,.77,0],r,r,22,c||0x9a6a42,true);this.shade(0,0,r*2.6,r*2.6,.5);this.m=null;this.solid(x,z,r*.8,r*.8);}
   parcel(x,y,z,w,h,d,rot,c){this.at(x,y,z,rot).st(0);const C=new THREE.Color(c||0xb98a58);this.box(-w/2,0,-d/2,w/2,h,d/2,C);const t=C.clone().multiplyScalar(1.22);this.box(-.028,h,-d/2-.002,.028,h+.003,d/2+.002,t);this.box(-.028,h*.7,d/2,.028,h,d/2+.003,t);this.box(-.028,h*.7,-d/2-.003,.028,h,-d/2,t);this.box(w*.08,h*.22,d/2,w*.38,h*.52,d/2+.004,0xe9e6dc);this.box(-w*.38,h*.22,-d/2-.004,-w*.08,h*.52,-d/2,0xe9e6dc);this.m=null;}
   pendant(x,z,y,c){this.at(x,0,z,0).st(0);this.tube([0,y+.18,0],[0,IH,0],.007,.007,4,0x1c1c1c);this.st(9);this.tube([0,y,0],[0,y+.2,0],.22,.05,16,c||0x26392f);this.st(6);this.tube([0,y+.01,0],[0,y+.06,0],.07,.05,8,0xffe2ae,true);this.quadDisc(0,y+.03,0,.17,0xffd08a);this.m=null;}
@@ -96,7 +96,7 @@ function furnishHotel(b,g,r,rn){
   const F=FINISH.hotel,dh=1.05,SK=0xe6dfce;
   const box=(a,c,y0,y1,e,f,col,o)=>b.box(Math.min(a,c),y0,Math.min(e,f),Math.max(a,c),y1,Math.max(e,f),col,o);
   const part=(x0,x1,z0,z1)=>{b.st(F.dado[0]);box(x0,x1,0,dh,z0,z1,F.dado[1]);b.st(5);box(x0,x1,dh,IH,z0,z1,F.wall);b.st(0);const e=.018;box(x0-e,x1+e,0,.13,z0-e,z1+e,SK);box(x0-e,x1+e,dh,dh+.05,z0-e,z1+e,SK,true);b.solids.push([Math.min(x0,x1),Math.max(x0,x1),Math.min(z0,z1),Math.max(z0,z1)]);};
-  const arm=(x,z,rot,c)=>{b.at(x,0,z,rot).st(0);const D=new THREE.Color(c).multiplyScalar(.8);b.box(-.40,.12,-.38,.40,.42,.40,D);b.box(-.30,.42,-.36,.30,.52,.28,c,true);for(const s of[-1,1])b.box(s<0?-.44:.30,.12,-.40,s<0?-.30:.44,.64,.40,c,true);b.box(-.44,.12,.26,.44,1.02,.44,c,true);b.st(7);for(const p of[-.36,.36])for(const q of[-.32,.36])b.tube([p,0,q],[p,.13,q],.02,.025,6,0x3a2418);b.shade(0,0,1.4,1.4,.5);b.m=null;b.solid(x,z,.42,.42);};
+  const arm=(x,z,rot,c)=>{b.at(x,0,z,rot).st(0);const D=new THREE.Color(c).multiplyScalar(.8);b.box(-.40,.12,-.38,.40,.42,.40,D);b.box(-.30,.42,-.36,.30,.52,.28,c,true);for(const s of[-1,1])b.box(s<0?-.44:.30,.12,-.40,s<0?-.30:.44,.64,.40,c,true);b.box(-.44,.12,.26,.44,1.02,.44,c,true);b.st(7);for(const p of[-.36,.36])for(const q of[-.32,.36])b.tube([p,0,q],[p,.13,q],.02,.025,6,0x3a2418);b.seat(0,-.03,0,.50);b.shade(0,0,1.4,1.4,.5);b.m=null;b.solid(x,z,.42,.42);};
   /* walls */
   for(const s of[-1,1]){part(s*1.1,s*8.68,1.36,1.46);part(s*1.22,s*8.68,-2.70,-2.60);
     const D=HROOMS.filter(o=>o.s===s).sort((a,c)=>a.zd-c.zd);let z=-6.68;for(const o of D){part(s*1.1,s*1.22,z,o.zd-.6);z=o.zd+.6;b.st(5);box(s*1.1,s*1.22,2.2,IH,o.zd-.6,o.zd+.6,F.wall);b.st(0);for(const e of[-1,1])box(s*1.07,s*1.25,0,2.26,o.zd+e*.60-.05,o.zd+e*.60+.05,SK);box(s*1.07,s*1.25,2.16,2.26,o.zd-.65,o.zd+.65,SK,true);}part(s*1.1,s*1.22,z,1.36);}
@@ -140,7 +140,7 @@ function furnishHotel(b,g,r,rn){
   b.st(6);for(let k=0;k<9;k++){const x=-.32+k*.08,h=.18+.22*Math.sin((k+1)*.32)+.08*rn();b.quad([x-.055,.14,.2],[x+.055,.14,.2],[x+.012,.14+h,.17],[x-.012,.14+h,.17],k%2?0xffb04a:0xff7a2a);}b.st(9);b.tube([-.75,1.33,.2],[-.75,1.58,.2],.02,.02,6,0xb08a4a);b.st(0);b.box(-.12,1.33,.1,.12,1.60,.18,0x5a3822);b.m=null;b.solids.push([4.0,6.4,1.4,1.95]);
   picMesh(g,landscapeTex(2),1.5,1.05,5.2,2.35,1.475);b.st(7);for(const x of[-.79,.79])b.box(5.2+x-.04,1.78,1.46,5.2+x+.04,2.92,1.50,0x3a2a1e);for(const y of[1.78,2.86])b.box(4.37,y,1.46,6.03,y+.06,1.50,0x3a2a1e);
   b.st(0);b.box(3.4,.031,2.7,7.0,.038,5.3,0x5a2430,true);b.box(3.55,.038,2.85,6.85,.042,5.15,0x8a6a3a,true);b.box(3.65,.042,2.95,6.75,.045,5.05,0x6a2c38,true);
-  arm(3.95,3.7,-1.05+Math.PI,0x2f5a4a);arm(6.45,3.7,1.05+Math.PI,0x2f5a4a);b.st(7);b.tube([5.2,.40,4.1],[5.2,.45,4.1],.48,.48,20,0x7c5232,true);b.tube([5.2,0,4.1],[5.2,.40,4.1],.05,.05,8,0x5a3822);b.shade(5.2,4.1,1.5,1.5,.45);b.solid(5.2,4.1,.36,.36);foodAt(g,'cup-saucer',5.35,.45,4.2,.13);b.st(0);b.box(4.9,.45,3.9,5.2,.465,4.12,0xd8d0bc);
+  arm(3.95,3.7,-1.05,0x2f5a4a);arm(6.45,3.7,1.05,0x2f5a4a);b.st(7);b.tube([5.2,.40,4.1],[5.2,.45,4.1],.48,.48,20,0x7c5232,true);b.tube([5.2,0,4.1],[5.2,.40,4.1],.05,.05,8,0x5a3822);b.shade(5.2,4.1,1.5,1.5,.45);b.solid(5.2,4.1,.36,.36);foodAt(g,'cup-saucer',5.35,.45,4.2,.13);b.st(0);b.box(4.9,.45,3.9,5.2,.465,4.12,0xd8d0bc);
   b.people.push(look(rn,{x:6.40,y:-.03,z:3.72,yaw:1.05,pose:11,kind:'coat'}));
   b.plant(2.1,2.0,1.2,rn);b.plant(-8.1,6.0,1.3,rn);b.plant(8.1,6.0,1.1,rn);b.st(0);b.box(-.95,.031,4.9,.95,.045,6.3,0x3a3230);
   for(const x of[-4.95,0])b.pendant(x,x?4.1:3.9,2.8,0x1f4a44);
@@ -275,7 +275,7 @@ const FURNISH={club:(...a)=>furnishClub(...a),
     for(let k=0;k<5;k++){foodAt(g,k%2?'donut-sprinkles':'donut-chocolate',1.4+k*.17,1.372,zc+.05+(k%2)*.14,.13);foodAt(g,'croissant',2.4+k*.2,1.372,zc+.05+(k%2)*.12,.18,.5+k);}
     foodAt(g,'sandwich',.35,1.12,zc+.2,.2);foodAt(g,'cookie-chocolate',.75,1.12,zc+.2,.16);
     /* booths down the walls, round tables in the middle */
-    for(const s of[-1,1])for(const z of[-1.5,2.2]){const C=s<0?0x8a3b32:0x2f5a4a,x=s*7.35;b.st(4);for(const q of[-1,1]){b.box(x-.95,0,z+q*1.0-.27,x+.95,.42,z+q*1.0+.27,0x5a3b28);b.st(0);b.box(x-.93,.42,z+q*1.0-.26,x+.93,.52,z+q*1.0+.26,C);b.box(x-.95,.42,z+q*1.3-.07,x+.95,1.12,z+q*1.3+.07,C);b.st(4);}
+    for(const s of[-1,1])for(const z of[-1.5,2.2]){const C=s<0?0x8a3b32:0x2f5a4a,x=s*7.35;b.st(4);for(const q of[-1,1]){b.box(x-.95,0,z+q*1.0-.27,x+.95,.42,z+q*1.0+.27,0x5a3b28);b.st(0);b.box(x-.93,.42,z+q*1.0-.26,x+.93,.52,z+q*1.0+.26,C);b.box(x-.95,.42,z+q*1.3-.07,x+.95,1.12,z+q*1.3+.07,C);b.seat(x-s*.35,z+q*1.0,q>0?0:Math.PI,.52);b.seat(x+s*.35,z+q*1.0,q>0?0:Math.PI,.52);b.st(4);}
       b.st(9);b.tube([x+s*.35,0,z],[x+s*.35,.73,z],.05,.05,8,0x2b2b2e);b.st(7);b.box(x-.85,.73,z-.42,x+.85,.77,z+.42,0x9a6a42,true);b.shade(x,z,2.6,3.2,.6);b.solid(x,z,1,1.4);
       const set=[['mug','cookie-chocolate'],['cup-saucer','pancakes'],['cup-coffee','sandwich'],['mug','waffle']][Math.floor(rn()*4)];foodAt(g,set[0],x-.3,.77,z+.2,.12,rn()*6);foodAt(g,'plate',x+.1,.77,z-.12,.28);foodAt(g,set[1],x+.1,.785,z-.12,.18,rn()*6);
       if(rn()<.75){const q=rn()<.5?-1:1;b.people.push(look(rn,{x:x-s*.35,y:.06,z:z+q*1.0,yaw:q>0?0:Math.PI,pose:rn()<.3?11:10}));if(rn()<.45)b.people.push(look(rn,{x:x-s*.3,y:.06,z:z-q*1.0,yaw:q>0?Math.PI:0,pose:10}));}
@@ -349,7 +349,7 @@ function parasol(g,x,z,c){const p=new GB();p.tube([0,0,0],[0,2.7,0],.04,.03,6,0x
 /* outside seating: parasol tables on the services forecourt, bistro tables under the awning in town */
 function cafeTerrace(g,r){
   g.updateMatrixWorld(true);const gy=g.rotation.y;
-  const W=(x,z)=>g.localToWorld(new THREE.Vector3(x,0,z)),solid=(x,z,rad)=>{const p=W(x,z);addCirc(p.x,p.z,rad);},seat=(x,z,yaw,y)=>{const p=W(x,z);SEATS.push({x:p.x,z:p.z,y:p.y+y,yaw:yaw+gy});};
+  const W=(x,z)=>g.localToWorld(new THREE.Vector3(x,0,z)),solid=(x,z,rad)=>{const p=W(x,z);addCirc(p.x,p.z,rad);},seat=(x,z,yaw,y)=>{const p=W(x,z);SEATS.push({open:true,x:p.x,z:p.z,y:p.y+y,yaw:yaw+gy});};
   if(r.loc.type==='services'){
     for(const[x,z]of[[-6,SD/2+4.5],[6,SD/2+4.5],[-6.5,SD/2+8.5],[6.5,SD/2+8.5]]){parasol(g,x,z,pick([0xc4523e,0x2f6a5a,0xd8a23a]));solid(x,z,.9);
       for(let k=0;k<3;k++){const a=k*2.1+.4;seat(x+Math.cos(a)*1.15,z+Math.sin(a)*1.15,Math.atan2(Math.cos(a),Math.sin(a)),-.02);}}
