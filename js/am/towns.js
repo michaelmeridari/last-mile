@@ -172,6 +172,11 @@ for(const p of PLACES){const want=p.type==='city'?2:p.type==='town'||p.name==='M
    for(const sd of[1,-1]){const s={x:x+rx*sd*(W2-9)+ox*(D2-7),z:z+rz*sd*(W2-9)+oz*(D2-7),ox,oz,y,sd},cx=s.x+rx*sd*15.4+ox*2,cz=s.z+rz*sd*15.4+oz*2;
     if(footprintClear(cx,cz,ox,oz,12,12,2)&&!SHELL_REQ.some(h=>Math.hypot(h.x-cx,h.z-cz)<18)&&!COURTS.some(c=>Math.hypot(c.cx-cx,c.cz-cz)<18)&&waterLevelAt(cx,cz)===null&&Math.abs(rawH(cx,cz)-y)<4){addPad(cx,cz,9,y);COURTS.push({s,kind:'mall',sd,cx,cz});YARDS.push({x:cx,z:cz,r:8});break;}}
    addShell(x,z,ox,oz,'mall',{name:'Aldbury',type:'shop'},'Aldgate Shopping Centre',y);Object.assign(SHELL_REQ[SHELL_REQ.length-1],{hw:W2,hd:D2,gap,front});}}}
+/* the club (club.js): after everything else has its plot, on a through street a short ride from the middle of Aldbury, with parking */
+{const p=PLACES.find(p=>p.type==='city'),b=SHELL_REQ.find(s=>s.type==='bank')||p,c=[];
+  if(p)for(const r of ROADS){if(r.cls!=='street')continue;for(let i=3;i<r.n-3;i+=2){const q=r.pts[i],d=Math.hypot(q.x-b.x,q.z-b.z);if(d>70&&d<900)c.push({r,i,d});}}
+  c.sort((a,b)=>a.d-b.d);let s=null;for(const court of[true,false]){for(const q of c){for(const side of[1,-1]){const k=shellBeside(q.r,q.i,side,5,true);if(k&&(!court||addCourt(k,'club',true))){s=k;break;}}if(s)break;}if(s)break;}
+  if(s){addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,'club',{name:p.name,type:'shop'},'The Velvet Gasket',s.y);addCourt(s,'club');}}
 
 /* ---------- rows of buildings along every street in a place ---------- */
 const PADS_NEAR=(x,z,m)=>PADS.some(p=>!p.square&&Math.hypot(p.x-x,p.z-z)<p.r+m);

@@ -3,7 +3,7 @@
    pressed into that, so rebinding happens in one place. Arrow keys, Esc and the numbers in menus stay fixed. */
 const KEY_GROUPS=[
   ['Riding',[['w','Throttle'],['s','Brake, or walk the bike back'],[' ','Handbrake (on foot: jump)'],['a','Steer left'],['d','Steer right'],['q','Indicate left'],['e','Indicate right (on foot: use)'],['l','Lights: dipped, full beam, off'],['x','Speed limiter off'],['h','Horizon lock'],['c','Lock free look'],['r','Ring recovery']]],
-  ['Out and about',[['b','Get off or on the bike'],['f','Refuel (hold)'],['shift','Run'],['tab','Phone']]],
+  ['Out and about',[['b','Get off or on the bike'],['f','Refuel (hold)'],['shift','Run'],['tab','Phone'],['v','See yourself while dancing']]],
   ['Sound',[['m','Radio dial'],['[','Radio quieter'],[']','Radio louder'],['n','Mute everything']]],
   ['With a mate',[['g','Beep, or wave on foot'],['j','Join their delivery'],['u','Hop to where they are']]],
   ['Game',[['p','Pause'],['t','Test: speed up time (hold)'],['k','Test: rain on or off']]]];
