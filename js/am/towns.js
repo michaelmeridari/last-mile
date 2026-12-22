@@ -41,6 +41,13 @@ function shellBeside(r,i,side,gap,flat){
   }
   return null;}
 
+/* Norvale's depots, cafés, pumps and garage, a church or two, and which country every job place is in */
+function norvaleTowns(){const P_=n=>PLACES.find(p=>p.name===n&&p.land);
+  for(const poi of NVD.pois)if(poi.type==='depot')addDepot(poi);
+  const shop=(n,type,name)=>{const p=P_(n),s=shopSpot(p,'street');if(!s)return;addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,type,{name:n,type:'shop'},name,s.y);addCourt(s,type);};
+  shop('Varnholt','cafe','Café Varnholt');shop('Varnholt','garage','Varnholt Garage');shop('Edelfirn','cafe','The Alpenglow Café');shop('Klarsee','cafe','The Lakeside Café');shop('Tindal','cafe','The Pass Café');shop('Grubenau','cafe','The Miners\' Café');
+  for(const n of['Varnholt','Edelfirn','Klarsee'])addFuel(P_(n),1);
+  for(const l of LOCS){l.land=landOf(l.x,l.z);if(l.type==='town'&&!towns.includes(l))towns.push(l);}}
 /* ---------- parking courts: a patch of tarmac with marked bays on one side of a building, where there's room ---------- */
 const COURTS=[],YARDS=[];
 function addCourt(s,kind,dry){const rx=s.oz,rz=-s.ox,sd=[1,-1].find(e=>{const x=s.x+rx*e*15.4+s.ox*2,z=s.z+rz*e*15.4+s.oz*2;
@@ -54,14 +61,14 @@ const LOCS=[];
 function nearPad(x,z,r){return YARDS.some(y=>Math.hypot(y.x-x,y.z-z)<y.r+(r||0)-20);}
 function yawAlong(p){return Math.atan2(-p.tx,-p.tz);}
 /* depots */
-for(const poi of MAPDATA.pois.filter(p=>p.type==='depot')){
+function addDepot(poi){
   const[x,z]=WP(poi.at);
   /* try road spots nearest the map's depot marker first, either side of the road */
   const cands=[];for(const r of ROADS){if(!ORDINARY.has(r.cls)||r.cls==='pedestrian')continue;for(let i=2;i<r.n-2;i+=2){const d=Math.hypot(r.pts[i].x-x,r.pts[i].z-z);if(d<1600)cands.push({r,i,d});}}
   cands.sort((a,b)=>a.d-b.d);let s=null;
   /* first choice is a spot with room for parking */
   for(const need of[2,1,0]){for(const c of cands.slice(0,400)){const p=c.r.pts[c.i],side=((x-p.x)*-p.tz+(z-p.z)*p.tx)>=0?1:-1;for(const e of[side,-side]){const q=shellBeside(c.r,c.i,e,6,need>1);if(q&&(!need||addCourt(q,'depot',true))){s=q;break;}}if(s)break;}if(s)break;}
-  if(!s)continue;
+  if(!s)return;
   const place=placeOf(x,z),name=poi.name.replace(/ Central Depot| Depot/,'');
   const yard={x:(s.x+s.front.x)/2,z:(s.z+s.front.z)/2,r:SHW*.8};
   addPad(s.x,s.z,SHW*.75,s.y);addPad(yard.x,yard.z,yard.r*.7,s.y);YARDS.push(yard);
@@ -73,6 +80,7 @@ for(const poi of MAPDATA.pois.filter(p=>p.type==='depot')){
   const t=signBoard(name.toUpperCase()+' DEPOT','#ffb347','#140e30',6,1.5,2.6,[-2.6,2.6]);
   const sx=s.x-s.oz*sd*13.4+s.ox*6,sz=s.z+s.ox*sd*13.4+s.oz*6;t.position.set(sx,surfaceH(sx,sz),sz);t.rotation.y=Math.atan2(s.p.tx,s.p.tz);scene.add(t);addCirc(sx-s.ox*0,sz,.3);
 }
+for(const poi of MAPDATA.pois)if(poi.type==='depot')addDepot(poi);
 /* motorway services: canopy and pumps on the car park, café beside it */
 const canopyRoof=new THREE.MeshLambertMaterial({color:0x2a7fa0}),pumpMat=new THREE.MeshLambertMaterial({color:0xd84a4a});
 for(const sv of SERVICES){
@@ -127,7 +135,7 @@ function shopSpot(p,prefer){
   cands.sort((a,b)=>a.d-b.d);
   for(const flat of[true,false])for(const cd of cands)for(const side of[1,-1]){const s=shellBeside(cd.r,cd.i,side,cd.r.cls==='pedestrian'?2:4,flat);if(s)return s;}
   return null;}
-for(const p of PLACES){
+for(const p of PLACES){if(p.land)continue;
   const isle=p.name==='Selkie';if(p.name==='Larch Cross'){const s=shopSpot(p,'a');if(s){addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,'garage',{name:p.name,type:'shop'},'Larch Cross Garage',s.y);addCourt(s,'garage');}}
   if(p.type==='village'&&!isle)continue;      /* the island has a café, but no games shop */
   const shoploc={name:p.name,type:'shop'};
@@ -138,7 +146,7 @@ for(const p of PLACES){
 
 /* ---------- town filling stations: a café beside a small forecourt, two pumps under a canopy ----------
    Placed after every other shop so nothing already there moves; two for the city, on opposite sides, one for each town. */
-for(const p of PLACES){const want=p.type==='city'?2:p.type==='town'||p.name==='Moorgate'||p.name==='Saltby'?1:0,done=[];
+function addFuel(p,want){const done=[];
   for(let n=0;n<want;n++){const c=[];
     for(const r of ROADS){if(!(r.cls==='a'||r.cls==='b'||r.cls==='ring'||r.cls==='street'))continue;for(let i=3;i<r.n-3;i+=2){const q=r.pts[i],d=Math.hypot(q.x-p.x,q.z-p.z);if(d>p.R*.95||p.type!=='village'&&d<p.R*.18)continue;
       /* somewhere you'd pass on the way in, on a main road for choice, and well away from the first one */
@@ -152,6 +160,8 @@ for(const p of PLACES){const want=p.type==='city'?2:p.type==='town'||p.name==='M
     for(const v of[-2.4,3.2])bx(.34,4.6,.34,poleMat,0,2.3,v);for(const v of[-.9,1.7]){bx(.8,1.7,1.15,pumpMat,0,1.0,v);bx(.86,.42,.8,new THREE.MeshLambertMaterial({color:0x10151c}),0,1.45,v);const[x,z]=at(v);addRect(x,z,.5,.62,yaw);PUMPS.push({x,z,loc});}
     for(const v of[-2.4,3.2]){const[x,z]=at(v);addRect(x,z,.25,.25,yaw);}addRoof(C.cx+s.ox*.4,C.cz+s.oz*.4,4.8,4.2,yaw);g.position.set(C.cx,s.y+.07,C.cz);g.rotation.y=yaw;scene.add(g);
   }}
+
+for(const p of PLACES)if(!p.land)addFuel(p,p.type==='city'?2:p.type==='town'||p.name==='Moorgate'||p.name==='Saltby'?1:0);
 
 /* ---------- the shopping centre in the middle of Aldbury (js/mall.js) ----------
    Placed after everything else, so nothing already there moves. It's 34 m by 24, so it looks for its own plot: the nearest
@@ -194,6 +204,7 @@ placeHomes();
   c.sort((a,b)=>a.d-b.d);let s=null;for(const court of[true,false]){for(const q of c){for(const e of[1,-1]){const k=shellBeside(q.r,q.i,e,5,true);if(k&&free(k)&&(!court||addCourt(k,'embassy',true))){s=k;break;}}if(s)break;}if(s)break;}
   if(s){addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,'embassy',{name:'Aldbury',type:'shop'},'Norvale Embassy',s.y);addCourt(s,'embassy');}}
 
+norvaleTowns();      /* just below: everything in Aldmoor has its plot by now */
 /* ---------- rows of buildings along every street in a place ---------- */
 const PADS_NEAR=(x,z,m)=>PADS.some(p=>!p.square&&Math.hypot(p.x-x,p.z-z)<p.r+m);
 const INDUS=MAPDATA.areas.filter(a=>a.type==='industrial'||a.type==='retail').map(a=>({type:a.type,P:polyW(a.poly)}));
@@ -215,6 +226,7 @@ function plotTake(x,z,rad){const k=Math.floor(x/30)+','+Math.floor(z/30);let l=B
       if(dc>pl.R*reach&&!ind){next=p.s+20;continue;}
       /* what kind of building belongs here */
       let kind,w,d,h,step;const u=dc/pl.R;
+      if(pl.land){const big=pl.type==='town'&&u<.55||pl.name==='Edelfirn'&&rand()<.35;kind='chalet';w=big?R(14,19):R(10,13.5);d=big?R(12,15):R(9.5,12);h=big?R(10.5,14):R(6.5,9.5);step=w+(big?R(4,7):R(7,16));if(rand()<(big?.06:.16)){next=p.s+step;continue;}}else
       if(ind){kind=ind.type==='industrial'?'ind':'retail';w=R(26,38);d=R(22,32);h=R(10,14);step=45;}
       else if(pl.type==='city'&&u<.36){kind='tall';w=R(24,31);d=R(20,27);h=rand()<.2?R(46,95):R(16,34);step=33;}
       else if(pl.type==='city'&&u<.56){kind='low';w=22;d=R(11,13);h=R(11,22);step=22.3;}
@@ -224,7 +236,7 @@ function plotTake(x,z,rad){const k=Math.floor(x/30)+','+Math.floor(z/30);let l=B
       if(r.cls==='a'&&pl.type==='village'&&u>.7){next=p.s+step;continue;}
       next=p.s+step;
       for(const side of[-1,1]){
-        const nx=-p.tz*side,nz=p.tx*side,set=(r.cls==='pedestrian'?.6:3)+r.half+d/2+(kind==='house'?R(4,5.5):kind==='low'?.15:R(1,3));
+        const nx=-p.tz*side,nz=p.tx*side,set=(r.cls==='pedestrian'?.6:3)+r.half+d/2+(kind==='chalet'?R(1.6,4.6):kind==='house'?R(4,5.5):kind==='low'?.15:R(1,3));
         const cx=p.x+nx*set,cz=p.z+nz*set,rad=Math.hypot(w,d)/2;
         if(!plotFree(cx,cz,rad))continue;
         /* clear of every road: corners, edge middles and the centre */
@@ -237,7 +249,7 @@ function plotTake(x,z,rad){const k=Math.floor(x/30)+','+Math.floor(z/30);let l=B
            reaches below the lowest corner; nothing hangs over a river bank or a cliff */
         let hi=-1e9,lo=1e9,fr=-1e9,wetC=false;
         for(const a of[-.5,0,.5])for(const b of[-.5,0,.5]){const x=cx-nz*a*w+nx*b*d,z=cz+nx*a*w+nz*b*d,g=groundH(x,z);hi=Math.max(hi,g);lo=Math.min(lo,g);if(b<0)fr=Math.max(fr,g);if(waterLevelAt(x,z)!==null)wetC=true;}
-        if(lo<1.3||wetC||hi-lo>3.5)continue;
+        if(lo<1.3||wetC||hi-lo>(kind==='chalet'?5.5:3.5)||kind==='chalet'&&!nvClear(cx,cz,rad+3))continue;
         const floor=Math.max(fr+.12,hi-.35,p.y+(kind==='house'?0:r.pave?.18:.02));
         /* the front faces the road */
         building(cx,cz,w,d,h,Math.atan2(-nx,-nz),false,floor-.2,kind).fd=floor-lo+1.5;plotTake(cx,cz,rad);
@@ -306,12 +318,23 @@ const planterG=(()=>{const p=new GB();p.box(-.7,0,-.45,.7,.55,.45,0x7a5a42);p.bo
 function fillPlanters(g){instList(planterG,furnMat,g.userData.planters,g);}
 
 /* ---------- nature: woods, copses, hedges, walls, moorland rocks (shapes in flora.js) ---------- */
+/* Norvale's woods: thick on the valley sides, thinning out to a tree line, with boulders on the open ground */
+function alpItems(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*TILE,out=[];
+  if(x0<LANDS.norvale.x0-2000)return out;
+  for(let k=0;k<620;k++){const x=x0+rand()*TILE,z=z0+rand()*TILE,q=rand(),rot=rand()*6.28,v=Math.floor(rand()*3),u=rand(),rock=k>=596;
+    const h=nvRaw(x,z);if(NVI.ice||h>820)continue;const e=NVI.e;const w=nvTree(x,z,h,.4);if(!rock&&q>w*1.15&&!(q<.035&&h<560))continue;
+    if(nvEdge(x,z)<(rock?3:6.5)||!nvClear(x,z,rock?1:4)||PADS_NEAR(x,z,5)||!plotFree(x,z,2.5))continue;const pl=placeOf(x,z);if(!rock&&pl.land&&Math.hypot(x-pl.x,z-pl.z)<pl.R*.92&&q>.10)continue;
+    const sl=Math.abs(nvRaw(x+6,z)-h)+Math.abs(nvRaw(x,z+6)-h);if(!rock&&sl>8.4)continue;const y=groundH(x,z);
+    if(rock){const s=.6+u*u*2.6;out.push({kind:'srock',x,y:y-.2,z,rot,v,tint:0,size:s,sy:.6+u*.6,tilt:u*.2});continue;}
+    const larch=h>300&&h<640&&u<.16+.3*smooth(420,600,h);out.push({kind:larch?'larch':h+u*70<165?'spruce':'sspruce',x,y:y-.3,z,rot,v,tint:(u-.5)*.5,size:(larch?10:12.5)*(.7+u*.65)*(1-.35*smooth(480,720,h)),sy:1+.15*q});}
+  return out;}
 function natureItems(ti,tj){
+  if(tj*TILE<NV_Z)return alpItems(ti,tj);
   const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*TILE,out=[];
   const tryAt=(x,z,kind,size,margin)=>{
     const rot=rand()*6.28,k=.8+rand()*.45,v=Math.floor(rand()*3),tint=rand()*2-1;
     if(x<WB.x0-1200||x>WB.x1+1200||z<WB.z0-1200||z>WB.z1)return;
-    if(nearRoad(x,z,margin||4))return;
+    if(nearRoad(x,z,margin||4)||railDist(x,z)<11)return;
     const pl=placeOf(x,z);if(pl&&Math.hypot(x-pl.x,z-pl.z)<pl.R*.9&&!PARKS.some(pk=>inPoly(x,z,pk.P)))return;
     if(PADS_NEAR(x,z,6)||INDUS.some(a=>inPoly(x,z,a.P)))return;
     const y=groundH(x,z);if(y<2.4||waterLevelAt(x,z)!==null)return;
@@ -361,7 +384,7 @@ TILE_HOOKS.push({build(ti,tj){
   if(!items.length&&!p.k)return null;
   const g=new THREE.Group();g.position.set(ox,0,oz);plantAll(items,g,ox,oz);
   if(p.k){const m=new THREE.Mesh(p.build(),floraMat);m.userData.own=true;m.castShadow=GFX.q>=2;g.add(m);}
-  if(!_solidTiles.has(k)){_solidTiles.add(k);for(const it of items)if(!/bush|gorse/.test(it.kind)&&nearRoad(it.x,it.z,16))addCirc(it.x,it.z,it.kind==='rock'?it.size*.7:.4);}
+  if(!_solidTiles.has(k)){_solidTiles.add(k);for(const it of items)if(!/bush|gorse/.test(it.kind)&&nearRoad(it.x,it.z,16))addCirc(it.x,it.z,it.kind==='rock'||it.kind==='srock'?it.size*.7:.4);}
   g.userData.flora=true;return g;}});
 /* industrial yard clutter as one more tile hook */
 const YARDT=new Map();for(const b of YARD_BITS)bucket(YARDT,b.x,b.z,b);
@@ -378,7 +401,7 @@ for(const p of PLACES){
       if(seen.some(s=>Math.hypot(s.x-b.x,s.z-b.z)<120))continue;seen.push(b);
       /* sign on the left verge, facing traffic coming into town */
       const inward=db<da?1:-1,tx=b.tx*inward,tz=b.tz*inward,lx=tz,lz=-tx,off=r.half+2.5,x=b.x+lx*off,z=b.z+lz*off;
-      const t=signBoard(p.name.toUpperCase(),'#1b1230','#f3f3f3',p.name.length*.42+1.2,.9,1.6,[-(p.name.length*.21+.4),p.name.length*.21+.4]);
+      const t=signBoard(p.name.toUpperCase(),p.land?'#ffffff':'#1b1230',p.land?'#7a2434':'#f3f3f3',p.name.length*.42+1.2,.9,1.6,[-(p.name.length*.21+.4),p.name.length*.21+.4]);
       t.position.set(x,groundH(x,z),z);t.rotation.y=Math.atan2(-tx,-tz);scene.add(t);addCirc(x,z,.2);}}
 }
 /* tiles cull as a whole, since the instanced meshes inside them don't */
@@ -390,7 +413,7 @@ function cullTileExtras(cam){
     _tb.min.set(ti*TILE-40,-50,tj*TILE-40);_tb.max.set((ti+1)*TILE+40,tj*TILE<NV_Z?1500:330,(tj+1)*TILE+40);
     /* buildings fade into the fog beyond ~1.7 km, trees and lamps sooner, so don't draw them */
     const d=Math.hypot((ti+.5)*TILE-cp.x,(tj+.5)*TILE-cp.z),inView=_frus.intersectsBox(_tb);
-    t.extras.forEach((o,i)=>{if(!o)return;o.visible=inView&&(TILE_HOOKS[i]===BUILDING_HOOK||o.userData.flora||o.userData.long||d<1500);if(o.userData.flora&&o.visible)floraLod(o,d);});}
+    t.extras.forEach((o,i)=>{if(!o)return;o.visible=inView&&(TILE_HOOKS[i]===BUILDING_HOOK||o.userData.flora&&(d<2050||tj*TILE>=NV_Z)||o.userData.long||d<1500);if(o.userData.flora&&o.visible)floraLod(o,d);});}
 }
 
 /* ---------- blue motorway signs: junctions a kilometre and half a kilometre ahead, and services ---------- */

@@ -22,7 +22,7 @@ TILE_HOOKS.push({build(ti,tj){const L=NVR_AT.get(ti+','+tj);if(!L)return null;co
     for(let n=0;n<N;n++){const e=Math.min(ST_E[n],R),x=p.x+nx*(q.half+e),z=p.z+nz*(q.half+e);let h=n===0?p.y-.05:groundH(x,z);if(q.rail&&n<2)h=p.y-.24;if(n===N-1&&R>=25)h-=2.2;pos.push(x-ox,h,z-oz);
       if(z<NV_Z){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,0);col.push(c.r,c.g,c.b);aF.push(0);}}
     M.set(k,b);return b;};
-  for(const q of L){for(const s of[-1,1]){const a=row(q,q.i-1,s),b=row(q,q.i,s);for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;s>0?idx.push(A,C,B,B,C,D):idx.push(A,B,C,B,D,C);}}
+  for(const q of L){for(const s of[-1,1]){const a=row(q,q.i-1,s),b=row(q,q.i,s);for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;s>0?idx.push(A,B,C,B,D,C):idx.push(A,C,B,B,C,D);}}
     if(q.rail){const a=row(q,q.i-1,-1),b=row(q,q.i-1,1),c=row(q,q.i,-1),d=row(q,q.i,1);idx.push(a,b,c,b,d,c);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('aF',new THREE.Float32BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
   const m=new THREE.Mesh(g,terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
@@ -95,3 +95,74 @@ const iceMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x8899
    vec3 ice=mix(vec3(.20,.36,.44),vec3(.33,.50,.57),vn(w*.2))+cr*vec3(.20,.22,.22);ice=mix(ice,uSky*.85,.12+.55*fr);
    diffuseColor.rgb=mix(ice,vec3(.74,.785,.86)*(.95+.07*vn(w*.9)),d);}`});
 for(const l of NVL){const s=new THREE.Shape(l.P.map(p=>new THREE.Vector2(p[0],-p[1]))),g=new THREE.ShapeGeometry(s);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,iceMat);m.position.y=l.lev;m.updateMatrix();m.matrixAutoUpdate=false;m.receiveShadow=true;scene.add(m);}
+
+/* ---- 6. snow poles: red and white, so the plough and you can find the road ---- */
+const NVPOLES=new Map();
+for(const r of NVROADS){if(r.tunnel||r.cls==='street')continue;for(let i=2;i<r.n-2;i+=6){const p=r.pts[i];if(p.y<92||p.br)continue;const pl=placeOf(p.x,p.z);if(Math.hypot(p.x-pl.x,p.z-pl.z)<pl.R*.9)continue;for(const s of[-1,1]){const o=r.half+1.5,x=p.x-p.tz*s*o,z=p.z+p.tx*s*o,q=roadAt(x,z,p.y);if(q&&q.d<q.r.half+1.2)continue;nvPut(NVPOLES,x,z,{x,z,y:p.y-.3,rot:0});}}}
+const poleG=(()=>{const g=new GB();for(let k=0;k<7;k++)g.tube([0,k*.36,0],[0,(k+1)*.36,0],.035,.035,6,k%2?0xf2f2ee:0xc4281e,k===6);return g.build();})();
+TILE_HOOKS.push({build(ti,tj){const L=NVPOLES.get(ti+','+tj);if(!L)return null;const g=new THREE.Group();instList(poleG,furnMat,L,g);return g;}});
+
+/* ---- 7. signs: white on dark red ---- */
+const MAROON='#7a2434';
+function nvBoard(rows,w,h){   /* rows: [text, right-hand text, size] */
+  const t=canTex(512,Math.round(512*h/w),(g,W_,H_)=>{const draw=()=>{g.fillStyle=MAROON;g.fillRect(0,0,W_,H_);g.strokeStyle='#fff';g.lineWidth=7;g.strokeRect(11,11,W_-22,H_-22);g.fillStyle='#fff';g.textBaseline='middle';const n=rows.length;rows.forEach(([a,b,k],i)=>{const y=H_*(i+.5)/n*.86+H_*.075;let s=H_/n*(k||.5);const max=b?W_*.66:W_*.86;g.textAlign=b?'left':'center';do{g.font='800 '+s+'px Rubik, sans-serif';s-=2;}while(g.measureText(a).width>max&&s>12);g.fillText(a,b?38:W_/2,y);if(b){g.textAlign='right';g.fillText(b,W_-38,y);}});};draw();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{draw();t.needsUpdate=true;});});t.anisotropy=8;
+  return new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.22});}
+const NVSIGNS=[];
+function nvSign(x,z,yaw,mat,w,h,post){const g=new THREE.Group(),p=new GB(),y0=groundH(x,z);for(const o of w>1.7?[-w*.36,w*.36]:[0])p.box(o-.05,-1,-.05,o+.05,post+h,.02,0x6f747a);p.box(-w/2-.03,post,-.02,w/2+.03,post+h+.02,.03,0x5b1a26,true);p.box(-w/2-.05,post+h,-.07,w/2+.05,post+h+.09,.09,SNOWC);g.add(new THREE.Mesh(p.build(),furnMat));
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);f.position.set(0,post+h/2,.036);g.add(f);g.position.set(x,y0,z);g.rotation.y=yaw;scene.add(g);NVSIGNS.push(g);addCirc(x,z,.12);return g;}
+/* beside road r at sample i, facing traffic that travels in direction dir, on its left */
+function nvSignAt(r,i,dir,mat,w,h,post,side,out){const p=r.pts[clamp(i,1,r.n-2)],tx=p.tx*dir,tz=p.tz*dir,s=side||1,o=r.half+(out||1.6)+w/2;return nvSign(p.x+tz*o*s,p.z-tx*o*s,Math.atan2(-tx,-tz),mat,w,h,post);}
+{const R=(n,k)=>NVROADS.filter(r=>r.name===n)[k||0],near=(r,x,z)=>{let b=0,bd=1e12;r.pts.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=i;}});return b;};
+ /* over the border */
+ const n1=R('N1');nvSignAt(n1,12,1,nvBoard([['WELCOME TO NORVALE','',.62],['Keep left. Mind the snow','',.42],['50 in towns    80    100','',.42]],5.4,2.7),5.4,2.7,1.5);
+ nvSignAt(n1,40,1,nvBoard([['N1','',.6],['Varnholt','5'],['Edelfirn','14'],['Klarsee','10']],3,2.6),3,2.6,1.5);
+ /* the turnings */
+ const fork=(r,i,dir,rows)=>nvSignAt(r,i,dir,nvBoard(rows,3.2,.66*rows.length+.1),3.2,.66*rows.length+.1,1.3);
+ const last=NVROADS.filter(r=>r.name==='N1').pop(),n2=R('N2'),n3=R('N3'),n4=R('N4'),n2w=NVROADS.filter(r=>r.name==='N2').pop(),n3b=NVROADS.filter(r=>r.name==='N3').pop();
+ fork(last,last.n-34,1,[['N2 Edelfirn','9'],['N2 Tindal','14'],['N3 Klarsee','5']]);fork(n2,30,-1,[['N1 Aldmoor','5'],['N3 Klarsee','5']]);fork(n3,30,-1,[['N1 Aldmoor','5'],['N2 Edelfirn','9']]);
+ fork(n2w,n2w.n-28,1,[['N3 Klarsee','3'],['N3 Varnholt','8'],['N4 Grubenau','3']]);fork(n3b,n3b.n-28,1,[['N2 Tindal','8'],['N2 Edelfirn','13'],['N4 Grubenau','3']]);fork(n4,24,-1,[['N2 Tindal','8'],['N3 Klarsee','3']]);
+ /* the hairpins: numbered from the bottom, with the height; and red and white arrows round the outside */
+ const chev=new THREE.MeshLambertMaterial({map:canTex(256,128,(g,w,h)=>{g.fillStyle='#f3f1ea';g.fillRect(0,0,w,h);g.fillStyle='#a81f2c';for(let k=-1;k<3;k++){g.beginPath();const x=k*110;g.moveTo(x,0);g.lineTo(x+52,0);g.lineTo(x+104,h/2);g.lineTo(x+52,h);g.lineTo(x,h);g.lineTo(x+52,h/2);g.closePath();g.fill();}}),emissive:0xffffff,emissiveIntensity:.05});
+ const warn=new THREE.MeshLambertMaterial({map:canTex(256,256,(g,w,h)=>{g.fillStyle=MAROON;g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=8;g.strokeRect(12,12,w-24,h-24);g.lineWidth=20;g.lineCap='round';g.beginPath();g.moveTo(88,208);g.lineTo(88,112);g.arc(126,112,38,Math.PI,0);g.lineTo(164,160);g.stroke();g.fillStyle='#fff';g.beginPath();g.moveTo(164,206);g.lineTo(136,150);g.lineTo(192,150);g.fill();}),emissive:0x552222,emissiveIntensity:.1});
+ for(const r of NVROADS){const L=[];for(let i=0;i<r.n;i++){if(!r.pts[i].hp)continue;let j=i;while(j<r.n-1&&r.pts[j+1].hp)j++;L.push([i,j]);i=j;}if(!L.length)continue;r.hairpins=L;const up=r.pts[L[0][0]].y<r.pts[L[L.length-1][0]].y;
+   L.forEach(([a,b],k)=>{const m=(a+b)>>1,p=r.pts[m],s=p.cv>0?-1:1,n=up?k+1:L.length-k;   /* s: which way is the outside of the bend, as an offset along (-tz,tx) */
+     for(const o of[-3,0,3]){const q=r.pts[clamp(m+o,0,r.n-1)],e=r.half+2.1,x=q.x-q.tz*s*e,z=q.z+q.tx*s*e;const inx=q.tz*s,inz=-q.tx*s;nvSign(x,z,Math.atan2(inx,inz),chev,1.5,.75,.95);}
+     {const q=r.pts[clamp(a-7,1,r.n-2)],e=r.half+2.2;nvSign(q.x-q.tz*s*e,q.z+q.tx*s*e,Math.atan2(-q.tx,-q.tz),nvBoard([['BEND '+n,'',.6],[Math.round(p.y)+' m','',.5]],1.5,1),1.5,1,1.1);}});
+   for(const[i,d]of[[L[0][0]-24,1],[L[L.length-1][1]+24,-1]])if(i>2&&i<r.n-3)nvSignAt(r,i,d,warn,1.3,1.3,1.4);}
+ /* the top of the pass */
+ {const t=PLACES.find(p=>p.name==='Tindal'),q=NVROADS.filter(r=>r.name==='N2').find(r=>r.pts.some(p=>Math.hypot(p.x-t.x,p.z-t.z)<40));const i=near(q,t.x,t.z);nvSignAt(q,i-26,1,nvBoard([['TINDAL PASS','',.6],[Math.round(q.pts[i].y)+' m','',.5]],2.8,1.4),2.8,1.4,1.4);}}
+
+/* ---- 8. the avalanche gallery: a roof carried out over the road from the mountain, open on the drop side ---- */
+const GALLERY=(()=>{let best=null;for(const r of NVROADS){if(r.tunnel||r.name!=='N2')continue;const n=26;for(let i=30;i<r.n-n-30;i+=4){if(r.pts.slice(i-3,i+n+3).some(p=>p.br||p.hp||p.k>.006))continue;const pl=placeOf(r.pts[i].x,r.pts[i].z);if(Math.hypot(r.pts[i].x-pl.x,r.pts[i].z-pl.z)<pl.R*1.25)continue;
+      for(const s of[-1,1]){let up=0,dn=0;for(let k=i;k<=i+n;k+=4){const p=r.pts[k],H=(o)=>nvRaw(p.x-p.tz*s*o,p.z+p.tx*s*o)-p.y;up+=clamp(H(15),-3,9)+clamp(H(28),0,16)*.4;dn+=clamp(-H(-16),-4,9);}const q=up+dn*.6;if(!best||q>best.q)best={q,r,i,n,s};}}}
+  if(!best)return null;const{r,i,n,s}=best,g=new GB(),P_=r.pts,at=(k,o,y)=>{const p=P_[k];return[p.x-p.tz*s*o,p.y+y,p.z+p.tx*s*o];},h=r.half,Q=(a,b,c,d,col)=>s<0?g.quad(a,b,c,d,col):g.quad(b,a,d,c,col);
+  for(let k=i;k<i+n;k++){const j=k+1;
+    Q(at(k,h+.9,-.3),at(j,h+.9,-.3),at(j,h+.9,5.9),at(k,h+.9,5.9),STONE);          /* the back wall */
+    Q(at(j,h+1.6,6.0),at(k,h+1.6,6.0),at(k,-h-1.5,5.0),at(j,-h-1.5,5.0),0x8d8a84);  /* the ceiling, the roof edge, snow on the roof running up into the hill */
+    Q(at(k,-h-1.5,5.0),at(j,-h-1.5,5.0),at(j,-h-1.5,5.75),at(k,-h-1.5,5.75),0xa39f97);
+    Q(at(k,-h-1.5,5.75),at(j,-h-1.5,5.75),at(j,-h-1.2,6.2),at(k,-h-1.2,6.2),SNOWC);Q(at(k,-h-1.2,6.2),at(j,-h-1.2,6.2),at(j,h+1.4,7.5),at(k,h+1.4,7.5),SNOWC);
+    Q(at(k,h+1.4,7.5),at(j,h+1.4,7.5),at(j,h+8,9.2),at(k,h+8,9.2),SNOWC);Q(at(k,h+8,9.2),at(j,h+8,9.2),at(j,h+15,8),at(k,h+15,8),SNOWC);
+    if((k-i)%2===0){const p=P_[k];g.at(...at(k,-h-1.05,0),Math.atan2(p.tx,p.tz));g.box(-.3,-1.5,-.3,.3,5.1,.3,0x98948c);g.box(-.3,4.5,-.75,.3,5.1,.75,0x98948c);g.m=null;const[x,,z]=at(k,-h-1.05,0);addRect(x,z,.35,.35,Math.atan2(p.tx,p.tz),p.y-2,p.y+6);}
+    {const p=P_[k],[x,,z]=at(k,h+1,0);addRect(x,z,.35,2.7,Math.atan2(p.tx,p.tz),p.y-2,p.y+6);const[a,,c]=at(k,.2,0);addRoof(a,c,h+1.6,2.7,Math.atan2(p.tx,p.tz));}}
+  for(const k of[i,i+n]){const e=k===i?-1:1,q=(a,b,c,d,col)=>(s<0)===(e>0)?g.quad(b,a,d,c,col):g.quad(a,b,c,d,col);q(at(k,-h-1.5,5.0),at(k,h+1.6,6.0),at(k,h+1.4,7.5),at(k,-h-1.2,6.2),0xa39f97);q(at(k,h+.9,-.3),at(k,h+15,-.3),at(k,h+15,8),at(k,h+.9,7.5),STONE);}
+  const m=new THREE.Mesh(g.build(),stoneMat);m.castShadow=m.receiveShadow=true;nvBig(m);return best;})();
+
+/* ---- 9. walk-in buildings get a snowy roof like their neighbours ---- */
+if(typeof SHELLS!=='undefined')for(const sh of SHELLS){if(sh.z>=NV_Z||sh.type==='mall')continue;const g=new GB(),w=10.4,z0=-8.2,z1=9.4,y=4.45,rise=4.1,T=.45,sn=SNOWC,bm=0x4a3020;
+  for(const s of[-1,1]){const q=(a,b,c,d,col)=>s>0?g.quad(a,b,c,d,col):g.quad(b,a,d,c,col);q([s*w,y,z1],[s*w,y,z0],[0,y+rise,z0],[0,y+rise,z1],bm);q([0,y+rise-.15,z1],[0,y+rise-.15,z0],[s*w,y-.15,z0],[s*w,y-.15,z1],bm);q([s*(w-.25),y+T,z1-.1],[s*(w-.25),y+T,z0+.1],[0,y+rise+T,z0+.1],[0,y+rise+T,z1-.1],sn);q([s*w,y+.02,z1],[s*w,y+.02,z0],[s*(w-.25),y+T,z0+.1],[s*(w-.25),y+T,z1-.1],sn);
+    for(const[z,k]of[[z1,1],[z0,-1]]){const f=(a,b,c,d,col)=>s*k>0?g.quad(a,b,c,d,col):g.quad(b,a,d,c,col);f([s*w,y-.15,z],[s*w,y+.05,z],[0,y+rise+.05,z],[0,y+rise-.15,z],0x7a5230);f([s*w,y+.05,z],[s*(w-.25),y+T,z-k*.1],[0,y+rise+T,z-k*.1],[0,y+rise+.05,z],sn);}}
+  /* timber in the gables */
+  for(const[z,k]of[[7.02,1],[-7.02,-1]])for(let i=0;i<30;i++){const x0=-9+i*.6,x1=x0+.6,h=x=>Math.max(0,rise*(1-Math.abs(x)/w)-.12);const a=[x0,y-.5,z],b=[x1,y-.5,z],c=[x1,y+h(x1),z],d=[x0,y+h(x0),z],col=[0x6b4529,0x5f3d25,0x75502f][i%3];k>0?g.quad(a,b,c,d,col):g.quad(b,a,d,c,col);}
+  const m=new THREE.Mesh(g.build(),furnMat);m.castShadow=m.receiveShadow=true;sh.g.add(m);}
+
+/* ---- 10. falling snow, instead of rain ---- */
+const SNOWF=(()=>{const N=4200,p=new Float32Array(N*3),r=mulberry(77);for(let i=0;i<N*3;i++)p[i]=r();const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:FX.time,amt:{value:0},cam:{value:new THREE.Vector3()},wind:{value:new THREE.Vector3()},col:{value:new THREE.Color()},px:{value:600}},
+    vertexShader:'uniform float t,amt,px;uniform vec3 cam,wind;varying float a;void main(){vec3 S=vec3(56.,30.,56.);float k=fract(position.x*91.7+position.y*37.3);vec3 q=position*S+wind*(.8+.4*k)+vec3(sin(t*.9+k*40.)*.9,-t*(1.5+k*1.1),cos(t*.7+k*60.)*.9);q=mod(q-cam+S*.5,S)-S*.5;a=step(k,amt)*smoothstep(28.,20.,length(q.xz))*smoothstep(.9,2.2,length(q));vec4 v=viewMatrix*vec4(q+cam,1.);gl_Position=projectionMatrix*v;gl_PointSize=clamp(px*(.045+.045*fract(k*17.))/max(.5,-v.z),1.5,16.);}',
+    fragmentShader:'uniform vec3 col;varying float a;void main(){float d=length(gl_PointCoord-.5);float o=smoothstep(.5,.12,d)*a*.85;if(o<.02)discard;gl_FragColor=vec4(col,o);}'});
+  const q=new THREE.Points(g,m);q.frustumCulled=false;q.visible=false;q.renderOrder=3;scene.add(q);return q;})();
+/* called by main.js: how hard it's snowing on you, 0 to 1 */
+let SNOWING=0;
+function updateSnow(dt,cw){const nv=landOf(cw.x,cw.z)==='norvale',u=SNOWF.material.uniforms,r=nv&&roadAt(cw.x,cw.z,cw.y-1.3),cover=nv&&(P.inside||r&&r.r.tunnel&&r.on||underRoof(cw.x,cw.z));
+  const want=!nv||cover?0:clamp(Math.max(W.rain,.10*smooth(480,640,cw.y)),0,1);SNOWING=cover||!nv?want:lerp(SNOWING,want,Math.min(1,dt*1.5));SNOWF.visible=SNOWING>.01;
+  if(!SNOWF.visible)return;u.amt.value=SNOWING;u.cam.value.copy(cw);u.wind.value.x+=dt*(1.2+W.rain*2.4);u.wind.value.z+=dt*.5;u.px.value=renderer.domElement.height*.9;const n=FX.night.value;u.col.value.setRGB(lerp(.95,.42,n),lerp(.96,.45,n),lerp(1,.55,n));}

@@ -53,7 +53,14 @@ const TREE_MAKERS={
     for(let i=0;i<p.k;i+=3){const a=[0,1,2].map(q=>[p.p[(i+q)*3],p.p[(i+q)*3+1],p.p[(i+q)*3+2]]),u=a[1].map((v,q)=>v-a[0][q]),w=a[2].map((v,q)=>v-a[0][q]);let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(...n)||1;for(let q=0;q<3;q++)for(let c=0;c<3;c++)p.n[(i+q)*3+c]=n[c]/l;}
     p.mark(0);return p;}
 };
-const TREE_H={oak:9.6,ash:13,birch:9.4,poplar:16,pine:12,spruce:12,bush:2,gorse:1.6,rock:1.5};
+/* Norvale's trees: spruce bowed down with snow, larch bare for the winter, and boulders with snow on top */
+TREE_MAKERS.sspruce=(r,lo)=>{const p=new Plant(),H=15,L=lo?4:8,S=lo?5:8;p.wood([0,-.8,0],[0,3,0],.22,.17,0x4a3a2e,4);const A=new THREE.Color(0x1d3227),D=new THREE.Color(0x3d5a49),W=new THREE.Color(.70,.75,.83),C=new THREE.Color();
+  for(let k=0;k<L;k++){const u=k/L,y0=1.1+(H-2.2)*u,y1=y0+(H/L)*1.55,R=2.75*Math.pow(1-u,.82)+.22,tw=r()*6,t=p.k;C.copy(D).lerp(W,.35+.4*r());p.v(0,Math.min(y1,H),0,0,1,0,C);
+    for(let i=0;i<=S*2;i++){const a=tw+i/(S*2)*Math.PI*2,q=R*(i%2?.66:1.04),yy=y0-(i%2?-.1:.42);if(i%2)C.copy(A);else C.copy(A).lerp(W,.45+.45*r());p.v(Math.cos(a)*q,yy,Math.sin(a)*q,Math.cos(a)*.62,.78,Math.sin(a)*.62,C);if(i)p.i.push(t,t+i+1,t+i);}}
+  p.mark(0);return p;};
+TREE_MAKERS.larch=(r,lo)=>{const p=new Plant(),H=13,c=0x6b523d;p.wood([0,-.5,0],[.15,H,0],.2,.03,c,lo?3:5);const n=lo?7:26;for(let k=0;k<n;k++){const u=k/n,y=2.2+(H-3)*u,a=k*2.4+r(),l=(2.5*(1-u)+.35)*(.8+r()*.4);p.wood([0,y,0],[Math.cos(a)*l,y-.25+u*.5,Math.sin(a)*l],lo?.09:.05,.012,k%3?0x7a6048:0x8d7a66,3);}return p;};
+TREE_MAKERS.srock=(r,lo)=>{const p=TREE_MAKERS.rock(r,lo);for(let i=0;i<p.k;i++){const u=smooth(.35,.75,p.n[i*3+1]);p.c[i*3]=lerp(p.c[i*3]*.72,.72,u);p.c[i*3+1]=lerp(p.c[i*3+1]*.72,.77,u);p.c[i*3+2]=lerp(p.c[i*3+2]*.76,.85,u);}return p;};
+const TREE_H={sspruce:15,larch:13,srock:1.5,oak:9.6,ash:13,birch:9.4,poplar:16,pine:12,spruce:12,bush:2,gorse:1.6,rock:1.5};
 const TREES={};
 for(const k in TREE_MAKERS){TREES[k]=[];for(let v=0;v<3;v++){const a=mulberry(k.length*977+v*131+5),b=mulberry(k.length*977+v*131+5);TREES[k].push({hi:TREE_MAKERS[k](a,false).build(),lo:TREE_MAKERS[k](b,true).build()});}}
 const FLORA_LIVE=new Set(),_fo=new THREE.Object3D(),_fc=new THREE.Color();
@@ -87,9 +94,9 @@ function fenceRun(p,pts){for(let i=0;i<pts.length;i++){const q=pts[i];p.m=null;p
 /* where the lines go: field edges, and the sides of country roads. Built per tile. */
 const RVERGE=new Map();   /* road samples by tile, for roadside hedges */
 function hedgeLines(ti,tj){
-  const x0=ti*TILE,z0=tj*TILE,out=[];const rand=mulberry(ti*7717+tj*3331+11);
+  if(tj*TILE<NV_Z)return[];const x0=ti*TILE,z0=tj*TILE,out=[];const rand=mulberry(ti*7717+tj*3331+11);
   const ok=(x,z,m)=>{if(x<WB.x0-1200||x>WB.x1+1200||z<WB.z0-1200||z>WB.z1)return false;const r=roadAt(x,z);if(r&&r.d<r.r.half+m)return false;const pl=placeOf(x,z);if(pl&&Math.hypot(x-pl.x,z-pl.z)<pl.R*1.03)return false;
-    if(waterLevelAt(x,z)!==null||PADS_NEAR(x,z,14)||!plotFree(x,z,2))return false;return true;};
+    if(waterLevelAt(x,z)!==null||PADS_NEAR(x,z,14)||!plotFree(x,z,2)||railDist(x,z)<9)return false;return true;};
   const inT=(x,z)=>x>=x0&&x<x0+TILE&&z>=z0&&z<z0+TILE;
   const run=(pointAt,n,type,seed)=>{let cur=[],h=null;const rd=mulberry(seed);const gate=Math.floor(rd()*n);const flush=()=>{if(cur.length>2)out.push({type,pts:cur});cur=[];};
     for(let k=0;k<=n;k++){const[x,z]=pointAt(k),g=Math.abs(k-gate)<1;
@@ -127,7 +134,7 @@ const tuftG=(()=>{const p=new GB(),r=mulberry(8);for(let k=0;k<9;k++){const a=k*
 const grassIM=new THREE.InstancedMesh(tuftG,grassMat,GCN*GCN*GPER);grassIM.frustumCulled=false;grassIM.count=GCN*GCN*GPER;grassIM.setColorAt(0,new THREE.Color(1,1,1));scene.add(grassIM);
 {const z=new THREE.Matrix4().makeScale(0,0,0);for(let i=0;i<grassIM.count;i++)grassIM.setMatrixAt(i,z);}
 const grassCells=new Array(GCN*GCN).fill(null);
-function fillGrass(slot,ci,cj){const rand=mulberry(ci*7919+cj*104729),b=slot*GPER,col=_fc;
+function fillGrass(slot,ci,cj){if(cj*GCELL<NV_Z){alpGrass(slot,ci,cj);return;}const rand=mulberry(ci*7919+cj*104729),b=slot*GPER,col=_fc;
   const cx=(ci+.5)*GCELL,cz=(cj+.5)*GCELL,pl=placeOf(cx,cz),inTown=pl&&Math.hypot(cx-pl.x,cz-pl.z)<pl.R*.7&&pl.type!=='village';
   const near=roadAt(cx,cz);
   for(let k=0;k<GPER;k++){let s=0,x=cx,z=cz,y=0;
@@ -141,6 +148,10 @@ function fillGrass(slot,ci,cj){const rand=mulberry(ci*7919+cj*104729),b=slot*GPE
         col.multiplyScalar(.85+rand()*.3);}}
     _fo.position.set(x,y,z);_fo.rotation.set(0,rand()*6.28,0);_fo.scale.set(s*1.1,s,s*1.1);_fo.updateMatrix();grassIM.setMatrixAt(b+k,_fo.matrix);grassIM.setColorAt(b+k,col);}
 }
+/* dry winter grass low in Norvale's valleys, giving way to snow */
+function alpGrass(slot,ci,cj){const rand=mulberry(ci*7919+cj*104729),b=slot*GPER,col=_fc;for(let k=0;k<GPER;k++){const x=(ci+rand())*GCELL,z=(cj+rand())*GCELL;let y=meshH(x,z),s=0;const v=rand();
+    if(y!==null&&y<230&&v>smooth(45,190,y+(vnoise(x/21,z/21)-.5)*80)){const e=nvEdge(x,z);if(e>1.2&&!PADS_NEAR(x,z,1)){if(e<34)y=groundH(x,z);if(!NVI.ice&&plotFree(x,z,1)){s=.22+rand()*.3;col.setRGB(.44,.41,.24).multiplyScalar(.75+rand()*.45);}}}
+    _fo.position.set(x,y||0,z);_fo.rotation.set(0,rand()*6.28,0);_fo.scale.set(s*1.1,s,s*1.1);_fo.updateMatrix();grassIM.setMatrixAt(b+k,_fo.matrix);grassIM.setColorAt(b+k,col);}}
 let grassDirty=false;
 function updateGrass(x,z,budget){
   if(GFX.q<1){grassIM.visible=false;return;}grassIM.visible=true;

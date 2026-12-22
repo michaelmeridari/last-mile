@@ -55,9 +55,9 @@ let phoneT=0;
 function phoneHTML(night){
   const hh=Math.floor(W.hour),mm=Math.floor((W.hour-hh)*60),clock=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
   $('phT').textContent=clock;
-  const temp=Math.round(12-7*night-3*W.rain);
-  const wx=W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':night>.6?'Clear night':'Clear';
-  const wn=W.rainT>.3&&W.rain<.3?'Rain on the way':W.rainT<.1&&W.rain>.3?'Clearing up soon':'Settled for now';
+  const nvS=landOf(bodyX(),bodyZ())==='norvale',temp=Math.round(nvS?3-6*night-2*W.rain-bodyY()*.0095:12-7*night-3*W.rain);
+  const wx=nvS&&W.rain>.1?(W.rain>.5?'Heavy snow':'Light snow'):W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':night>.6?'Clear night':'Clear';
+  const wn=W.rainT>.3&&W.rain<.3?(nvS?'Snow':'Rain')+' on the way':W.rainT<.1&&W.rain>.3?'Clearing up soon':'Settled for now';
   const w=P.warm,wl=w>70?'Warm':w>45?'Chilly':w>20?'Cold':'Freezing',wc=w>70?'#ff7a5a':w>45?'#ffd36a':'#9fd0ff';
   const cash=`<span style="color:${P.cash<0?'#ff6a5a':'#ffb347'}">£${Math.floor(P.cash)}</span>`;
   const bar=(v,c)=>`<div class="m"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div>`;

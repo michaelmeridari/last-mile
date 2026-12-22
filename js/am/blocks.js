@@ -69,11 +69,23 @@ const FACADE_COLOR=`{gE=vec3(0.);float st=floor(vA.z+.01),sub=fract(vA.z+.005),s
     vec2 q=vec2(p.x/.3,p.y/.26);q.x+=.5*mod(floor(q.y),2.);float f=smoothstep(.7,.15,max(a.x/.3,a.y/.26));c*=.82+.2*vn(p*.7+sd*30.)+f*((h21(floor(q))-.5)*.22-.30*smoothstep(.2,.0,fract(q.y)));c=mix(c,vec3(.34,.38,.2),smoothstep(.62,.85,vn(p*1.3+sd*11.))*.45);}
   else if(st<7.5&&st>6.5)c=brick(c,p,a)*grime;
   else if(st<8.5&&st>7.5)c*=.8+.25*vn(p*.9)+.1*h21(floor(p*9.))*smoothstep(.1,.02,a.x);
+  else if(st<10.5&&st>9.5){   /* chalets: rough stone or whitewash below, timber above */
+    float fl=p.y<2.75?0.:1.+floor((p.y-2.75)/2.55),y0=fl<.5?0.:2.75+(fl-1.)*2.55;vec3 stn=fract(sd*5.3)<.55?vec3(.66,.64,.59)*(.9+.14*vn(p*7.)):vec3(.40,.385,.36)*(.75+.5*h21(floor(vec2(p.x/.62+.5*mod(floor(p.y/.31),2.),p.y/.31))));
+    float row=floor(p.y/.21),ed=abs(fract(p.y/.21)-.5),af=smoothstep(.6,.12,a.y/.21);vec3 tm=c*(.80+.38*h21(vec2(row,sd*40.)))*(.88+.24*vn(vec2(p.x*.9,row*3.1)))*(1.-.42*af*smoothstep(.40,.5,ed));c=fl<.5?stn*grime:tm;
+    if(sub<.8){float bays=max(2.,floor(B.x/2.7+.01)),bw=B.x/bays,ix=floor(p.x/bw);vec2 q=vec2(p.x-(ix+.5)*bw,p.y-y0);bool front=sub<.3;bool door=front&&(fl<.5?ix==floor(bays*.5):fl<1.5&&ix==floor(sd*bays*.999));
+      vec3 sh=fract(sd*7.7)<.4?vec3(.42,.10,.10):fract(sd*7.7)<.7?vec3(.13,.28,.20):vec3(.16,.24,.38);
+      float on=step(sub<.3?0.:.45,h21(vec2(ix+sd*31.,fl+3.)));
+      if(door){float o=rc(q,vec2(0.,1.06),vec2(.62,1.12),a),w=rc(q,vec2(0.,1.45),vec2(.34,.45),a);c=mix(c,vec3(.24,.15,.09)*(1.+.3*step(.5,fract(q.x/.17))),o);vec3 k=gE;vec3 pn=pane(V,N,sd*9.+fl,.75,1.);vec3 l=gE-k;gE=k+l*w;c=mix(c,pn,w);}
+      else{vec2 wc=vec2(0.,1.45),wh=vec2(.52,.58);float o=rc(q,wc,wh+.08,a)*on,w=rc(q,wc,wh,a)*on,s=(rc(q,wc+vec2(wh.x+.34,0.),vec2(.24,wh.y+.05),a)+rc(q,wc-vec2(wh.x+.34,0.),vec2(.24,wh.y+.05),a))*on;
+        c=mix(c,sh*(.85+.3*step(.5,fract(q.y/.16))*smoothstep(.1,.03,a.y)),s);c=mix(c,vec3(.80,.77,.70),o);vec3 k=gE;vec3 pn=pane(V,N,ix+fl*7.+sd*101.,.66,q.y/2.6);vec3 l=(gE-k)*vec3(1.12,.98,.72);float mu=max(rc(q,wc,vec2(.03,wh.y),a),rc(q,wc,vec2(wh.x,.03),a));w*=1.-mu*.9;c=mix(c,pn,w);gE=k+l*w*1.15;
+        /* window boxes, and snow along the sill */
+        c=mix(c,vec3(.74,.78,.85),rc(q,wc-vec2(0.,wh.y+.10),vec2(wh.x+.10,.05),a)*on);}}
+    c=mix(c,vec3(.23,.15,.09),fl>.5?rc(vec2(0.,p.y),vec2(0.,2.75),vec2(9.,.12),a):0.);}
   else if(st<9.5&&st>8.5){   /* retail park: glass front, big sign */
     float w=rc(vec2(mod(p.x,2.4)-1.2,p.y),vec2(0.,1.7),vec2(1.12,1.55),a)*step(B.x*.2,p.x)*step(p.x,B.x*.8);vec3 r=vec3(.95,.97,1.)*(.5+.5*h21(floor(p*1.3)));c*=grime;c=mix(c,mix(r*.3,uSky*.7,.3),w);gE+=r*w*mix(.1,.8,uNight);
     float k=floor(sd*31.99);vec2 tuv=vec2((p.x-B.x*.5)/15.+.5,(p.y-4.3)/1.9);float tx=(tuv.x>0.&&tuv.x<1.&&tuv.y>0.&&tuv.y<1.)?texture2D(uNames,vec2(tuv.x,1.-(k+1.-tuv.y)/32.)).r:0.;vec3 bg=hue(fract(sd*13.))*.5+.05;float s=rc(p,vec2(B.x*.5,5.25),vec2(8.2,1.15),a);c=mix(c,mix(bg,vec3(1.),tx),s);gE+=mix(bg*.35,vec3(1.),tx)*s*uNight*.7;}
   /* street light washing up the lowest few metres after dark */
-  if(st<5.5||st>6.5&&st<7.5)gE+=c*vec3(1.,.74,.44)*uNight*.34*smoothstep(7.5,1.,p.y);
+  if(st<5.5||st>6.5&&st<7.5||st>9.5)gE+=c*vec3(1.,.74,.44)*uNight*.34*smoothstep(7.5,1.,p.y);
   diffuseColor.rgb=c*(1.-uRain*.16);}`;
 function facadeMat(far){return worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'facade'+(far?'F':''),uniforms:{uNames:{value:fasciaT},uSky:skyU.hor},
   vert:'attribute vec4 fA;attribute vec2 fB;'+(far?'attribute vec2 fC;':'')+'varying vec4 vA;varying vec2 vB;',
@@ -112,6 +124,24 @@ const MAKE={
     /* garden wall or hedge out front, gap for the path */
     {const z=d+3.1,y=.75,c=r();for(const[x0,x1]of[[-w-1,-.8],[.8,w+1]]){if(c<.55)b.box(x0,-f-.3,z-.12,x1,y,z+.12,wall);else if(c<.85)b.box(x0,-f-.3,z-.4,x1,y+.35,z+.4,_gc.set(0x4c6a32).multiplyScalar(.8+r()*.3));}}
   },
+  /* Norvale's chalets: stone below, dark timber above, a balcony or two, and a broad low roof under a foot of snow. The gable faces the road */
+  chalet(b,B,r,far){const w=B.w/2,d=B.d/2,seed=r(),fl=B.h>13?4:B.h>9.8?3:2,H=2.75+(fl-1)*2.55,tim=new THREE.Color(_p(r,[0x5a3a26,0x6b4529,0x4a3020,0x7a5230,0x553523])),sn=new THREE.Color(.70,.745,.82),beam=0x3c2718,f=B.fd||1.5,rise=w*.42,ov=1.15,of=1.75,yR=H+rise;
+    boxB(b,-w,-d,w,d,0,H,tim,10,10.4,10.7,seed);b.box(-w-.06,-f,-d-.06,w+.06,.1,d+.06,0x77726a);
+    for(const s of[1,-1]){const z=s*d,A=(u,v)=>[u,v,10.9,seed];s>0?b.tri([-w,H,z],[w,H,z],[0,yR,z],tim,[A(0,H),A(2*w,H),A(w,yR)],[2*w,99]):b.tri([w,H,z],[-w,H,z],[0,yR,z],tim,[A(0,H),A(2*w,H),A(w,yR)],[2*w,99]);}
+    /* the roof: boards underneath, snow on top, rounded off a little at the eaves */
+    const X=w+ov,yE=H-rise*ov/w,z0=-d-1,z1=d+of,T=.42,sf=[[0,0,8,seed],[X,0,8,seed],[X,B.d,8,seed],[0,B.d,8,seed]];
+    for(const s of[-1,1]){const q=(a,c,e,g,col,fa)=>s>0?b.quad(a,c,e,g,col,fa):b.quad(c,a,g,e,col,fa);
+      q([s*X,yE,z1],[s*X,yE,z0],[0,yR+.02,z0],[0,yR+.02,z1],beam);b.quad(...(s>0?[[0,yR-.12,z1],[0,yR-.12,z0],[X,yE-.14,z0],[X,yE-.14,z1]]:[[0,yR-.12,z0],[0,yR-.12,z1],[-X,yE-.14,z1],[-X,yE-.14,z0]]),beam);
+      q([s*(X-.25),yE+T,z1-.12],[s*(X-.25),yE+T,z0+.12],[0,yR+T+.06,z0+.12],[0,yR+T+.06,z1-.12],sn,sf);q([s*(X+.02),yE+.03,z1],[s*(X+.02),yE+.03,z0],[s*(X-.25),yE+T,z0+.12],[s*(X-.25),yE+T,z1-.12],sn);
+      for(const[z,k]of[[z1,1],[z0,-1]]){const a=[s*X,yE-.14,z],c=[0,yR-.12,z],e=[0,yR+.05,z],g=[s*X,yE+.05,z],zz=z-k*.1,h1=[s*(X-.2),yE+T,zz],h2=[0,yR+T+.06,zz];s*k>0?(b.quad(a,g,e,c,0x6e4a2c),b.quad(g,h1,h2,e,sn)):(b.quad(g,a,c,e,0x6e4a2c),b.quad(h1,g,e,h2,sn));}}
+    if(far)return;
+    /* balconies along the front, with a rail of flat boards, and posts down to the ground */
+    for(let k=1;k<fl;k++){const y=2.75+(k-1)*2.55,x0=-w+.25,x1=w-.25;b.box(x0,y-.12,d,x1,y+.02,d+1.15,beam,true);b.box(x0,y+.92,d+1.06,x1,y+1.02,d+1.18,beam,true);const n=Math.round((x1-x0)/.24);for(let i=0;i<n;i++){const x=x0+(i+.5)*(x1-x0)/n;b.box(x-.085,y+.06,d+1.09,x+.085,y+.9,d+1.13,i%2?0x7d5633:0x6b4729,true);}
+      for(const x of[x0,x1])b.box(x-.03,y+.02,d,x+.03,y+1,d+1.1,beam);b.box(x0,y+1.02,d+1.05,x1,y+1.1,d+1.19,sn);}
+    for(const x of[-w+.3,w-.3])b.box(x-.09,-f,d+.98,x+.09,yE+rise*.35,d+1.16,beam);
+    b.box(-.75,-f,d,.75,.08,d+1.5,0x8a857b);chimney(b,(seed<.5?-1:1)*w*.45,-d*.3,H+rise*.42,1.9,0x857f75);
+    /* a woodpile down one side */
+    {const s=seed<.6?-1:1,z=-d*.4,c=[0x9a7550,0x86643f,0xa98560];for(let i=0;i<7;i++)for(let j=0;j<4;j++)b.cbox(s*(w+.35),.2+j*.26,z+i*.3,.6,.24,.27,c[(i*3+j)%3]);b.box(s*(w+.35)-.36,1.15,z-.25,s*(w+.35)+.36,1.36,z+2.1,sn);}},
   low(b,B,r,far){   /* a stretch of terrace, two to four storeys, shops below */
     const n=far?1:Math.max(2,Math.round(B.w/7)),uw=B.w/n,d=B.d/2,st0=B.h>18?3:B.h>13?2:1.6,shops=!B.res;let x=-B.w/2;
     for(let k=0;k<n;k++,x+=uw){const seed=r(),fl=Math.max(1,Math.round(st0+(r()-.35)*1.1)),H=3.7+fl*3.05+.35,wall=new THREE.Color(_p(r,WALLS.terrace)),roof=new THREE.Color(_p(r,WALLS.roof)),st=2;
