@@ -120,11 +120,12 @@ function frame(now){
   if(P.foot){head.rotation.set(FT.pitch,0,0);}else{head.rotation.y=lookYaw;head.rotation.x=lookPitch-.03;head.rotation.z=W.horizon?P.lean*.85:P.lean*.25;}
   zoomF=lerp(zoomF,zoomHeld&&live?1:0,Math.min(1,(dt||.016)*10));
   camera.fov=lerp(72+Math.min(P.v/58,1)*8,30,zoomF);camera.updateProjectionMatrix();
-  hl.intensity=P.foot?0:.08+night*.72;
+  const lamp=P.foot||W.light===2?0:W.light===1?1:.62;hl.intensity=lamp?(.08+night*.72)*(W.light===1?1.5:1):0;hl.distance=W.light===1?330:170;hlT.position.y=lerp(hlT.position.y,W.light===1?-.95:-1.6,Math.min(1,(dt||.016)*9));FX.hlL.value=lerp(FX.hlL.value,W.light===1?120:42,Math.min(1,(dt||.016)*9));
+  if(OWNBIKE)OWNBIKE.lens.color.setHex(W.light===2?0x59564c:0xfff6dc);
   {const tg=radio.dialOpen&&!P.foot?1:.001;dial.scale.setScalar(lerp(dial.scale.x,tg,Math.min(1,dt*12)));if(radio.dirty&&tg>.5)drawDial();}
   const cw=camera.getWorldPosition(tmpV);
   sky.position.copy(cw);FX.time.value+=dt;
-  hl.updateWorldMatrix(true,false);hlT.updateWorldMatrix(true,false);hl.getWorldPosition(FX.hlP.value);hlT.getWorldPosition(FX.hlD.value).sub(FX.hlP.value).normalize();FX.hlI.value=P.foot?0:.12+night*1.5;
+  hl.updateWorldMatrix(true,false);hlT.updateWorldMatrix(true,false);hl.getWorldPosition(FX.hlP.value);hlT.getWorldPosition(FX.hlD.value).sub(FX.hlP.value).normalize();FX.hlI.value=lamp?(.12+night*1.5)*(W.light===1?1.25:1):0;
   updateGrass(cw.x,cw.z,started?5:60);cullRoads(cw.x,cw.z);poolTime(night);
   updateTerrain(cw.x,cw.z,started?7:400);seaMesh.position.set(cw.x,0,cw.z);
 
@@ -178,7 +179,7 @@ function frame(now){
   if(live&&P.foot&&!P.inside&&nearW&&!pr)pr='E: Say hello';
   if(live&&P.inside){const sp=roomSpot(),t=P.inside.type;pr=sp==='counter'?(t==='cafe'?'E: Order at the counter':t==='games'?'E: Browse games':(P.job&&P.job.dest===P.inside.loc?'E: Hand over the '+P.job.cargo.toLowerCase():'E: Ask about jobs')):'';}
   if(live&&aboard()>=0)pr=ferryPrompt()||pr;
-  $('prompt').style.display=pr?'block':'none';$('prompt').textContent=pr;
+  $('prompt').style.display=pr?'block':'none';$('prompt').textContent=keyText(pr);
   if(toastT>0){toastT-=Math.max(dt,.016);if(toastT<=0)$('toast').style.opacity=0;}
   P.gpsT=(P.gpsT||0)-Math.max(dt,.016);
   gpsScr.visible=W.gps;const showHud=W.gps&&P.foot&&!P.inside&&!phoneOpen;$('gpsHud').style.display=showHud?'block':'none';
@@ -195,6 +196,8 @@ function frame(now){
     D.fillStyle='#d8282a';D.beginPath();D.arc(446,92,44,0,7);D.fill();D.fillStyle='#fff';D.beginPath();D.arc(446,92,33,0,7);D.fill();
     D.fillStyle='#111';D.font=F('900',limNow>99?28:34);D.fillText(limNow,446,104);
     D.font=F('800',25);D.fillStyle=P.limiter?'#7cf2a0':'#6a7488';D.fillText(P.limiter?'LIM '+P.limiter:'LIM OFF',446,166);
+    /* headlight tell-tale: green dipped, blue full beam */
+    {const c=W.light===2?'#39435a':W.light?'#4a9dff':'#7cf2a0';D.strokeStyle=D.fillStyle=c;D.lineWidth=5;D.beginPath();D.arc(52,72,17,-Math.PI/2,Math.PI/2);D.closePath();W.light===2?D.stroke():D.fill();for(let k=0;k<4;k++){const y=59+k*8.6;D.beginPath();D.moveTo(42,y);D.lineTo(22,y+(W.light===1?0:6));D.stroke();}}
     D.textAlign='left';D.fillStyle='#fff';D.font=F('italic 800',36);D.fillText(String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'),22,206);
     /* cargo: an open crate, empty or with a parcel in it, coloured by condition */
     {const x=140,y=184;const c=P.job?(P.job.cond>70?'#7cf2a0':P.job.cond>40?'#ffd36a':'#ff6a5a'):'#4a5468';

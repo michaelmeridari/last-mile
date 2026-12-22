@@ -1,6 +1,6 @@
 /* ---------- UI bits ---------- */
 let toastT=0;
-function toast(a,b){$('toast').innerHTML='';const t=document.createTextNode(a);$('toast').appendChild(t);if(b){const s=document.createElement('small');s.textContent=b;$('toast').appendChild(s);}$('toast').style.opacity=1;toastT=3.2;}
+function toast(a,b){a=keyText(a);b=keyText(b);$('toast').innerHTML='';const t=document.createTextNode(a);$('toast').appendChild(t);if(b){const s=document.createElement('small');s.textContent=b;$('toast').appendChild(s);}$('toast').style.opacity=1;toastT=3.2;}
 const TIERS=[
   {name:'Standard',ref:16,slack:45,rate:30,cargo:['Boxed parts','Online orders','Mail sacks','Spare tyres'],col:'#c9c6ff'},
   {name:'Express',ref:24,slack:20,rate:46,cargo:['Legal documents','Laptop repair','Contract papers','Signed deeds'],col:'#5fe3ff'},

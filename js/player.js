@@ -2,20 +2,22 @@
 const P={pos:new THREE.Vector3(START.x,surfaceH(START.x,START.z),START.z),yaw:START.yaw,v:0,steer:0,lean:0,pitch:0,
   limiter:0,lastGear:1,foot:false,inside:null,fuel:100,warm:100,cash:120,rep:0,job:null,idx:-1,crashT:0,shake:0};
 for(let i=0;i<RN;i++)resetDrop(i,P.pos.x+20,P.pos.z,true);
-const W={hour:19.5,rain:0,rainT:0,wxTimer:90,horizon:false,lookLock:false,mute:false};
+const W={hour:19.5,rain:0,rainT:0,wxTimer:90,light:0,horizon:false,lookLock:false,mute:false};
 const hot=self.claude?.hot;
 function snap(){return{cash:P.cash,rep:P.rep,fuel:P.fuel,hour:W.hour,x:P.pos.x,z:P.pos.z,yaw:P.yaw};}
 hot?.snapshot?.(snap);
 function restore(d){if(!d||d.cash==null)return;P.cash=d.cash;P.rep=d.rep;P.fuel=d.fuel;W.hour=d.hour;P.pos.x=d.x;P.pos.z=d.z;P.yaw=d.yaw;}
 if(hot?.ready)hot.ready(restore);else restore(hot?.data);
 
+/* headlight: W.light picks one of these */
+const LIGHTS=['Dipped headlight','Full beam','Lights off'];
 /* ---------- input ---------- */
 const keys={};
 let phoneOpen=false,started=false,paused=false,boardOpen=false,locked=false,dragging=false,lookYaw=0,lookPitch=0,lastLook=0;
 /* testing cheat: F9 gives £1,000 */
 addEventListener('keydown',e=>{if(e.key==='F9'){e.preventDefault();P.cash+=1000;ledger('Cheat: test money',1000);toast('+£1,000 test money');}});
 addEventListener('keydown',e=>{
-  if(e.target&&e.target.tagName==='INPUT'&&e.target.type==='text')return;const k=e.key.toLowerCase();keys[k]=true;
+  if(e.target&&e.target.tagName==='INPUT'&&e.target.type==='text')return;const k=gameKey(e);if(rawKey(e)==='tab'&&started)e.preventDefault();if(!k)return;keys[k]=true;
   if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();
   if(!started)return;
   if(boardOpen){if(/^[1-9]$/.test(k))menuPick(+k-1);if(k==='escape'||k==='e')closeBoard();return;}
@@ -33,9 +35,11 @@ addEventListener('keydown',e=>{
   if(k==='['||k===']'){VOL.radio=clamp(VOL.radio+(k===']'?.1:-.1),0,1);saveVol();$('vRadio').value=Math.round(VOL.radio*100);$('vRadioN').textContent=$('vRadio').value;toast('Radio volume '+Math.round(VOL.radio*100)+'%');}
   if(k==='tab'){e.preventDefault();setPhone(!phoneOpen);}
   if(k==='b')toggleFoot();
-  if(k==='l'){P.limiter=0;toast('Limiter off');}
+  if(k==='x'){P.limiter=0;toast('Limiter off');}
+  if(k==='l'&&!e.repeat&&!P.foot){W.light=(W.light+1)%3;sfx('step-wood',.12);toast(LIGHTS[W.light]);}
 });
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+addEventListener('keyup',e=>{keys[gameKey(e)]=false;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 function tryLock(){try{const r=canvas.requestPointerLock&&canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(_){}}
 document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===canvas;if(was&&!locked&&started&&!boardOpen&&!phoneOpen)setPause(true);});
 function setPhone(v){phoneOpen=v;$('phone').classList.toggle('open',v);phoneT=0;if(v)openApp('home');
@@ -55,7 +59,7 @@ canvas.addEventListener('auxclick',e=>{if(e.button===1)P.limiter=0;});
 addEventListener('mousemove',e=>{if(!started||paused)return;if(locked||dragging){if(P.foot){FT.yaw-=e.movementX*.0028;FT.pitch=clamp(FT.pitch-e.movementY*.0024,-1.2,1.2);return;}lookYaw=clamp(lookYaw-e.movementX*.0028,-2.2,2.2);lookPitch=clamp(lookPitch-e.movementY*.0024,-.7,.6);lastLook=performance.now();}});
 $('go').onclick=()=>{started=true;$('startOv').hidden=true;tryLock();initAudio();canvas.focus?.();};
 $('resume').onclick=()=>{setPause(false);tryLock();};
-function setPause(v){paused=v;$('pauseOv').hidden=!v;}
+function setPause(v){for(const k in keys)keys[k]=false;paused=v;$('pauseOv').hidden=!v;}
 
 /* ---------- volume settings (remembered in this browser) ---------- */
 const VOL={master:.9,radio:.8,sfx:.9};

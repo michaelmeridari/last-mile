@@ -3,7 +3,7 @@
           merged into one mesh so a whole street costs one draw call
    FX     values every hand-made material can see: time, night, and where the headlight points
    worldFX(mat,opts)  teaches a stock three.js material about world position and the headlight */
-const FX={time:{value:0},night:{value:0},rain:{value:0},hlP:{value:new THREE.Vector3()},hlD:{value:new THREE.Vector3(0,0,-1)},hlI:{value:0}};
+const FX={time:{value:0},night:{value:0},rain:{value:0},hlP:{value:new THREE.Vector3()},hlD:{value:new THREE.Vector3(0,0,-1)},hlI:{value:0},hlL:{value:42}};
 const GLSL_NOISE=`
 float h21(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
@@ -12,7 +12,7 @@ float band(float x,float c,float w,float aa){return smoothstep(w+aa,max(w-aa,0.)
 /* light thrown on the ground by the bike's headlamp, worked out per pixel so it follows hills and bends */
 const GLSL_BEAM=`
 float beam(vec3 w){vec3 d=w-uHlP;float f=dot(d.xz,uHlD.xz),s=dot(d.xz,vec2(-uHlD.z,uHlD.x));if(f<.5)return 0.;
- float wd=1.1+f*.24,core=exp(-s*s/(wd*wd));float len=smoothstep(1.,7.,f)*exp(-f/42.);
+ float wd=1.1+f*mix(.24,.17,step(80.,uHlL)),core=exp(-s*s/(wd*wd));float len=smoothstep(1.,7.,f)*exp(-f/uHlL);
  float up=smoothstep(9.,0.,abs(d.y+.6-f*uHlD.y));return core*len*up*uHlI;}
 `;
 /* opts: {vert, vertMain, frag, color, emissive, uniforms, beam(default true)} — GLSL snippets dropped into a Phong/Lambert shader */
@@ -20,8 +20,8 @@ function worldFX(mat,o){
   o=o||{};const key=(o.key||'')+(o.frag||'').length+'_'+(o.color||'').length+'_'+(o.emissive||'').length+'_'+(o.vertMain||'').length;
   mat.customProgramCacheKey=()=>'fx'+key+(o.defs||'');
   mat.onBeforeCompile=sh=>{
-    Object.assign(sh.uniforms,{uTime:FX.time,uNight:FX.night,uRain:FX.rain,uHlP:FX.hlP,uHlD:FX.hlD,uHlI:FX.hlI},o.uniforms||{});
-    const decl=(o.defs||'')+'\nvarying vec3 vWP;uniform float uTime,uNight,uRain,uHlI;uniform vec3 uHlP,uHlD;\n';
+    Object.assign(sh.uniforms,{uTime:FX.time,uNight:FX.night,uRain:FX.rain,uHlP:FX.hlP,uHlD:FX.hlD,uHlI:FX.hlI,uHlL:FX.hlL},o.uniforms||{});
+    const decl=(o.defs||'')+'\nvarying vec3 vWP;uniform float uTime,uNight,uRain,uHlI,uHlL;uniform vec3 uHlP,uHlD;\n';
     sh.vertexShader=decl+(o.vert||'')+'\n'+sh.vertexShader
       .replace('#include <begin_vertex>','#include <begin_vertex>\n'+(o.vertMain||''))
       .replace('#include <project_vertex>',`#include <project_vertex>

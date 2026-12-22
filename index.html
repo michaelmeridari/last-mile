@@ -136,31 +136,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
       <span>Your hair</span><div id="coopHair"></div>
       <span>Co-op</span><div class="cst"><b id="coopSt">Riding solo</b><button type="button" id="coopInvite" hidden>Copy invite link</button></div>
     </div>
-    <div class="keys">
-      <b>W / ↑</b><span>Throttle</span>
-      <b>S / ↓</b><span>Brake · hold when stopped to walk the bike backwards</span>
-      <b>A D / ← →</b><span>Steer</span>
-      <b>Wheel · L</b><span>Set speed limiter in 10 km/h steps · switch it off</span>
-      <b>Right mouse</b><span>Hold to zoom in (great for the mirrors)</span>
-      <b>Mouse</b><span>Look around (eases back to centre). If the mouse doesn't capture, drag to look</span>
-      <b>C</b><span>Lock or unlock free look</span>
-      <b>E</b><span>Depot job board, deliver, café, say hello</span>
-      <b>F (hold)</b><span>Refuel: park by a pump, get off (B), hold F</span>
-      <b>H</b><span>Toggle horizon lock (less camera lean)</span>
-      <b>R</b><span>Call recovery to nearest services (£40)</span>
-      <b>P / Esc</b><span>Pause</span>
-      <b>T (hold) · K</b><span>Test aids: fast-forward time · toggle rain</span>
-      <b>Q · wheel · [ ]</b><span>Radio: Q brings up the tuning dial, mouse wheel tunes, Q puts it away · volume down and up</span>
-      <b>Tab</b><span>Phone: wallet, weather, warmth, jobs nearby, radio, your bike, games. The mouse is freed while it's up</span>
-      <b>B</b><span>Get off or back on the bike (walk with WASD, Shift to run)</span>
-      <b>N</b><span>Mute all sound</span>
-      <b>G · J · U</b><span>With a mate: beep or wave · join their delivery · hop to where they are</span>
-    </div>
+    <p class="note" style="margin:0 0 12px">Ride with WASD or the arrow keys, look around with the mouse. <button type="button" class="lnk" id="keysA">Controls</button></p>
     <button class="btn" id="go">Click to ride</button>
     <p class="note">Whoever you ride with shares the same Aldmoor. Whoever arrives first keeps the clock.</p>
   </div>
 </div>
 <style>
+.lnk{font:700 14px Rubik,sans-serif;color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:8px;padding:8px 14px;cursor:pointer}.lnk:hover{background:rgba(255,255,255,.22)}.lnk:focus-visible,.kr button:focus-visible,.btn:focus-visible{outline:2px solid #ffb347;outline-offset:2px}
+#keyList{columns:2;column-gap:28px;text-align:left}#keyList section,#keysOv .mouse{break-inside:avoid;margin:0 0 14px;text-align:left}#keysOv h3{font:800 15px Rubik,sans-serif;color:#ffb347;margin:0 0 4px}#keysOv .mouse p{margin:0;font-size:14px;opacity:.85}
+.kr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px}.kr button{flex:none;min-width:58px;font:800 14px Rubik,sans-serif;color:#fff;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:7px;padding:6px 10px;cursor:pointer}.kr button:hover{background:rgba(255,255,255,.24)}.kr button.mod{border-color:#ffb347}.kr button.on{background:#ffb347;color:#1b1230}
+#keysOv .card{background:#14102a}
+.kend{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}@media(max-width:560px){#keyList{columns:1}}
 .coop{display:grid;grid-template-columns:max-content 1fr;gap:9px 14px;align-items:center;margin:14px 0;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.07);text-align:left;font-size:14px}
 .coop input{font:700 15px Rubik,sans-serif;color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:9px 10px;width:100%;box-sizing:border-box}
 .coop input:focus-visible,#coopCols button:focus-visible,#coopHair button:focus-visible{outline:2px solid #ffb347;outline-offset:2px}#coopCols,#coopHair{display:flex;gap:8px;flex-wrap:wrap}#coopCols button,#coopHair button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0}#coopHair button.long{height:42px;border-radius:15px 15px 9px 9px}#coopCols button.on,#coopHair button.on{border-color:#fff;box-shadow:0 0 0 2px #ffb347}
@@ -176,9 +162,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 <div class="vol"><label for="vSfx">Bike and traffic</label><input type="range" id="vSfx" min="0" max="100"><span id="vSfxN"></span></div>
 <div class="vol"><span>Graphics</span><div id="gfxBtns" style="display:flex;gap:6px;grid-column:span 2"><button data-q="0">Low</button><button data-q="1">Medium</button><button data-q="2">High</button></div></div>
 <div id="credits" style="font-size:11px;opacity:.55;margin-top:10px;text-align:center"></div>
+<p style="margin:14px 0 4px"><button type="button" class="lnk" id="keysB">Controls</button></p>
 <button class="btn" id="resume">Click to ride</button></div></div>
-<div class="ov" id="boardOv" hidden><div class="card"><h2 id="boardH">Depot</h2><div id="jobs"></div><p class="note">Press a number or click to choose · Esc or E to close</p></div></div>
+<div class="ov" id="boardOv" hidden><div class="card"><h2 id="boardH">Depot</h2><div id="jobs"></div><p class="note" id="boardNote">Press a number or click to choose · Esc or E to close</p></div></div>
 
+<div class="ov" id="keysOv" role="dialog" aria-modal="true" aria-labelledby="keysH" hidden><div class="card"><h2 id="keysH">Controls</h2>
+<p class="note" id="keyNote" aria-live="polite"></p>
+<div id="keyList"></div>
+<section class="mouse"><h3>Mouse</h3><p>Move to look around. Hold the right button to zoom. The wheel sets the speed limiter, or tunes the radio while its dial is up.</p></section>
+<div class="kend"><button type="button" class="lnk" id="keysReset">Reset to original keys</button><button type="button" class="btn" id="keysDone">Done</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -188,6 +180,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="js/core.js"></script>
+<script src="js/keys.js"></script>
 <script src="js/geo.js"></script>
 <script src="js/models.js"></script>
 <script src="js/mybike.js"></script>
