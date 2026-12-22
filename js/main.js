@@ -19,7 +19,7 @@ function frame(now){
   W.wxTimer-=dt;if(W.wxTimer<0){W.rainT=rnd()<.35?rr(.6,1):0;W.wxTimer=rr(80,170);}
   W.rain+=clamp(W.rainT-W.rain,-dt*.06,dt*.06);
   const night=applyTime(W.hour,W.rain);
-  const grip=1-W.rain*.33;
+  const grip=1-W.rain*BT.wet;
 
   /* where am I: which road, and how high */
   const RI=roadAt(P.pos.x,P.pos.z,P.pos.y);P.road=RI;
@@ -31,19 +31,19 @@ function frame(now){
   const thr=ride&&(keys['w']||keys['arrowup'])&&P.fuel>0&&engineOk()?1:0;
   const brk=ride&&(keys['s']||keys['arrowdown'])?1:0;
   const st=ride?((keys['d']||keys['arrowright'])?1:0)-((keys['a']||keys['arrowleft'])?1:0):0;
-  P.steer+=(st-P.steer)*Math.min(1,dt*(5+P.v/14));
-  const vmax=(onRoad?58:13)*dmgPower();
+  P.steer+=(st-P.steer)*Math.min(1,dt*(5+P.v/14)*tuneSteer(st,P.steer));
+  const vmax=(onRoad?BT.vm:BT.off)*dmgPower();
   const lim=P.limiter?P.limiter/3.6:1e9;const thrE=thr*clamp((lim-P.v)/1.2,0,1);
-  let acc=thrE*15*Math.max(0,1-P.v/vmax);
+  let acc=thrE*BT.pow*Math.max(0,1-P.v/vmax);
   if(P.v>lim+.5)acc-=3;
-  acc-=brk*20*(1-W.rain*.25);
+  acc-=brk*BT.brake*(1-W.rain*BT.wetB);
   acc-=.35+P.v*P.v*.0012;
-  if(!onRoad)acc-=P.v>13?22:P.v*.6;
+  if(!onRoad)acc-=P.v>BT.off?22:P.v*BT.mud;
   acc-=9.8*Math.sin(P.pitch||0)*.45;          /* hills slow you down and speed you up */
   P.v=Math.max(0,P.v+acc*dt);
   const cold=P.warm<30?(1-P.warm/30):0;
   const jitter=cold*Math.sin(now*.011)*.12;
-  const turn=(0.95-0.43*Math.min(P.v/55,1))*grip*Math.min(1,P.v/3);
+  const turn=tuneTurn(P.v,BT)*grip*Math.min(1,P.v/3);
   P.yaw-=(P.steer+jitter)*turn*dt;
   P.lean+=(P.steer*Math.min(P.v/18,1)*.42-P.lean)*Math.min(1,dt*6);
   /* walking the bike backwards: hold S while stopped */
@@ -144,9 +144,9 @@ function frame(now){
 
   /* rings pulse */
 
-  const gear=Math.min(6,1+Math.floor(P.v/10));
+  const gear=Math.min(6,1+Math.floor(P.v/BT.gear));
   /* audio */
-  {const lo=(gear-1)*10,frac=clamp((P.v-lo)/10,0,1);
+  {const lo=(gear-1)*BT.gear,frac=clamp((P.v-lo)/BT.gear,0,1);
    if(gear>P.lastGear&&thr)sfx('gear-up',.5,.3);P.lastGear=gear;
    if(brk&&P.v>20&&!P.wasBrk)sfx('brake-skid',.5,2);P.wasBrk=brk&&P.v>20;
    updateAudio(dt,thr,gear,frac,live,P.refuelling);}
@@ -183,7 +183,7 @@ function frame(now){
   if(dashTimer<=0){dashTimer=.1;
     const D=dctx,F=(w,sz)=>w+' '+sz+'px Rubik, sans-serif';
     D.fillStyle='#05070d';D.fillRect(0,0,512,256);D.strokeStyle='#1c2433';D.lineWidth=4;D.strokeRect(2,2,508,252);
-    const segs=32;for(let i=0;i<segs;i++){D.fillStyle=i<P.v/58*segs?(i>26?'#ff5a5a':'#5fe3ff'):'#1c2433';D.fillRect(20+i*14.8,16,10,16);}
+    const segs=32;for(let i=0;i<segs;i++){D.fillStyle=i<P.v/BT.rev*segs?(i>26?'#ff5a5a':'#5fe3ff'):'#1c2433';D.fillRect(20+i*14.8,16,10,16);}
     const over=kmh>limNow+8;
     D.textAlign='center';D.fillStyle=over?'#ff6a5a':'#fff';D.font=F('italic 900',118);D.fillText(kmh,190,152);
     D.fillStyle=P.rev>.2?'#ff5fa8':'#ffb347';D.font=F('italic 900',52);D.fillText(P.rev>.2?'R':gear,330,100);

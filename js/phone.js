@@ -77,6 +77,7 @@ function phoneHTML(night){
     h+=C('STATIONS',STATIONS.map(x=>`<div class="row"><span>${x.name}</span><span class="dim">${x.f.toFixed(1)}</span></div>`).join('')+'<div class="dim" style="margin-top:4px">'+keyLabel('m')+' tunes · '+keyLabel('[')+' '+keyLabel(']')+' volume</div>');}
   if(phApp==='bike'){const bd=Math.hypot(bodyX()-P.pos.x,bodyZ()-P.pos.z);
     h+=C('YOUR BIKE',`<div class="row"><span>Fuel</span><span>${Math.round(P.fuel)}%</span></div>${bar(P.fuel,'#ffb347')}<div class="row" style="margin-top:6px"><span>${P.foot?'Parked':'Riding'}</span><span class="dim">${P.foot?Math.round(bd)+' m away':''}</span></div><div class="row" style="margin-top:6px"><span>Condition</span><span>${Math.round(100-P.dmg)}%</span></div>${bar(100-P.dmg,P.dmg>70?'#ff5a5a':P.dmg>35?'#ffb347':'#7cf2a0')}<div class="dim" style="margin-top:5px">${dmgWord()}</div>`);}
+  if(phApp==='bike')h+=C('TUNING',tunePhone());
   if(phApp==='me'){h+=C('COURIER',`<div class="row"><span>Reputation</span><b>${P.rep}</b></div><div class="row"><span>Deliveries</span><b>${P.done||0}</b></div><div class="row"><span>Warmth</span><b>${wl}</b></div>`);h+=C('WILDLIFE BOOK',wildBook());}
   return h;
 }

@@ -64,7 +64,7 @@ function hireMenu(){
   if(hired()){toast(HIRE.mine&&hireOk(HIRE.mine)?'It\'s yours. The gate\'s by the café':'It\'s hired already');return;}
   if(raceT()>-1&&raceT()<getRace(raceId()).end){toast('Wait for the cars to finish this one');return;}
   const mate=[...COOP.mates.values()][0],go=(kind,fee)=>()=>{if(P.cash<fee){toast('Not enough cash');return;}P.cash-=fee;ledger('Track hire',-fee);const stamp=Date.now()%1e9;
-    HIRE.mine={stamp,kind,by:COOP.name||'Rider',t0:0,until:TT()+300,pace:clamp(HIRE.best?REFLAP/(HIRE.best*1.03):1.08,1,1.5)};closeBoard();note('Wethercote Park','The track\'s yours. Ride in through the gate by the café and stop on the grid');};
+    HIRE.mine={stamp,kind,by:COOP.name||'Rider',t0:0,until:TT()+300,pace:clamp(HIRE.base?REFLAP/(HIRE.base*1.03):1.08,1,1.5)};closeBoard();note('Wethercote Park','The track\'s yours. Ride in through the gate by the café and stop on the grid');};
   openMenu('Hire the circuit',[{label:'Time trial',sub:LAPS+' laps on your own'+(HIRE.best?'. Your best is '+lapTxt(HIRE.best):''),price:'£15',act:go('solo',15)},
     {label:'Race the club cars',sub:LAPS+' laps against five of them. £150 for winning, £70 for second, £40 for third',price:'£30',act:go('cars',30)},
     {label:mate?'Race '+mate.name:'Race your mate',sub:mate?LAPS+' laps, and the loser buys the tea':'You\'ll need somebody riding with you',price:'£20',off:!mate,why:'Nobody\'s riding with you yet',act:go('mates',20)}]);}
@@ -82,7 +82,7 @@ function updateHire(dt){
   /* held on the brakes until the lights go out */
   if(t<0){P.v=0;return;}
   const a=trackAt(P.pos.x,P.pos.z);let d=a.q-r.last;if(d>CLEN/2)d-=CLEN;if(d<-CLEN/2)d+=CLEN;if(Math.abs(d)<60&&a.d<14)r.q+=d;r.last=a.q;
-  if(!r.fin&&r.q>=CLEN*(r.lap+1)){r.lap++;const l=t-r.at;r.laps.push(l);r.at=t;if(!HIRE.best||l<HIRE.best){HIRE.best=l;r.pb=1;try{localStorage.setItem('lm-lap',l);}catch(_){}}
+  if(!r.fin&&r.q>=CLEN*(r.lap+1)){r.lap++;const l=t-r.at;r.laps.push(l);r.at=t;tuneLap(l);if(!HIRE.best||l<HIRE.best){HIRE.best=l;r.pb=1;try{localStorage.setItem('lm-lap',l);}catch(_){}}
     if(r.lap>=LAPS){r.fin=t;raceDone(h,r,me);}}
   if(me&&!r.told&&(r.fin||t>280)){const all=h.kind!=='mates'||[...COOP.mates.values()].every(m=>!m.s.run||m.s.run[0]!==h.stamp||m.s.run[2]);if(all||t-r.fin>60){r.told=1;me.until=TT()+12;}}
 }

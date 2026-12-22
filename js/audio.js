@@ -150,7 +150,7 @@ function updateAudio(dt,thr,gear,frac,live,refuel){
   const set=(n,v,rate)=>{const l=audio.L[n];if(!l)return;l.g.gain.setTargetAtTime(v,t,.12);if(rate)l.src.playbackRate.setTargetAtTime(rate,t,.08);};
   const eng=P.foot?0:1;
   if(audio.clipEngine){
-    const e=clamp(P.v/58,0,1)*.75+thr*.25;const rate=.85+frac*.4;
+    const e=clamp(P.v/BT.rev,0,1)*.75+thr*.25;const rate=.85+frac*.4;
     const w=c=>Math.max(0,1-Math.abs(e-c)/.34);
     set('engine-idle',eng*.55*(P.v<2?1:w(0)),1);set('engine-low',eng*.6*w(.33),rate);set('engine-mid',eng*.6*w(.66),rate);set('engine-high',eng*.6*w(1),rate);
   } else {
