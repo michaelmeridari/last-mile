@@ -61,12 +61,12 @@ function phoneHTML(night){
       <div class="apps">${APPS.map(a=>`<button class="app" data-app="${a.id}">${a.icon}${a.name}${a.id==='msg'&&unread()?'<em>'+unread()+'</em>':''}</button>`).join('')}</div>`;
   }
   let h=BACK;
-  if(phApp==='bank'){h+=C('BALANCE',`<div class="big">${cash}</div>${P.cash<0?'<div class="dim">In the red. Fines and fuel can take you below zero.</div>':''}`);
+  if(phApp==='bank'){h+=C('BALANCE',`<div class="big">${cash}</div>${P.cash<0?'<div class="dim">In the red. Fines and fuel can take you below zero.</div>':''}`);if(P.loan>0)h+=C('LOAN',`<div class="row"><b>£${Math.ceil(P.loan)}</b><span class="dim">to pay back</span></div><div class="dim">A quarter of each delivery goes on it</div>`);
     h+=C('RECENT',(P.ledger||[]).slice(-6).reverse().map(e=>`<div class="row"><span>${e[0]}</span><span style="color:${e[1]<0?'#ff8a7a':'#7cf2a0'}">${e[1]<0?'−':'+'}£${Math.abs(Math.round(e[1]))}</span></div>`).join('')||'<div class="dim">Nothing yet</div>');}
   if(phApp==='jobs'){
     if(P.job){const j=P.job,rd=routeDist(j.dest);h+=C('CURRENT · '+j.tier.name.toUpperCase(),`<b>${j.cargo}</b><div class="dim">${{bay:'Waiting in bay '+(myBay()+1)+' at '+j.from.name,hand:'In your hands',bike:'On the bike',shelf:'Put away. Tell the desk'}[j.at]}</div><div class="row"><span>To ${j.dest.name}</span><span>${(rd/1000).toFixed(1)} km</span></div><div class="row"><span>${j.left>=0?fmtTime(j.left)+' left':'Late'}</span><span>Condition ${Math.round(j.cond)}%</span></div>`);}
     h+=C('DEPOTS',towns.map(t=>{const d=routeDist(t),others=towns.filter(x=>x!==t).map(x=>netDist(t,x)),avail=TIERS.filter(ti=>!ti.rep||P.rep>=ti.rep);
-      const lo=Math.round(Math.min(...others)/1000*Math.min(...avail.map(a=>a.rate))*(1+P.rep*.04)+8),hi=Math.round(Math.max(...others)/1000*Math.max(...avail.map(a=>a.rate))*(1+P.rep*.04)+8);
+      const lo=payFor(avail.reduce((a,b)=>a.rate<b.rate?a:b),Math.min(...others)),hi=payFor(avail.reduce((a,b)=>a.rate>b.rate?a:b),Math.max(...others));
       return `<div class="row"><span>${t.name} <span class="dim">${(d/1000).toFixed(1)} km</span></span><span>£${lo} to £${hi}</span></div>`;}).join('')+`<div class="dim" style="margin-top:4px">${TIERS.filter(ti=>!ti.rep||P.rep>=ti.rep).length} jobs at each depot${P.rep<3?' · Priority at rep 3':''}</div>`);}
   if(phApp==='weather'){h+=C('NOW',`<div class="row"><span class="big">${temp}°C</span><span style="text-align:right">${wx}<br><span class="dim">${wn}</span></span></div>`);
     h+=C('YOU',`<div class="row"><b>${wl}</b><span>${Math.round(w)}%</span></div>${bar(w,wc)}${w<45?'<div class="dim" style="margin-top:5px">A café stop will warm you up</div>':''}`);}
@@ -76,8 +76,7 @@ function phoneHTML(night){
     h+=C('NOW PLAYING',`<div class="row"><b>${st?st.name:fq==='Off'?'Off':'Static'}</b><span class="dim">${fq}</span></div>${st?`<div class="dim">${st.tag}</div>`:''}<div style="margin-top:6px" class="dim">Volume</div>${bar(VOL.radio*100,'#5fe3ff')}`);
     h+=C('STATIONS',STATIONS.map(x=>`<div class="row"><span>${x.name}</span><span class="dim">${x.f.toFixed(1)}</span></div>`).join('')+'<div class="dim" style="margin-top:4px">'+keyLabel('m')+' tunes · '+keyLabel('[')+' '+keyLabel(']')+' volume</div>');}
   if(phApp==='bike'){const bd=Math.hypot(bodyX()-P.pos.x,bodyZ()-P.pos.z);
-    h+=C('YOUR BIKE',`<div class="row"><span>Fuel</span><span>${Math.round(P.fuel)}%</span></div>${bar(P.fuel,'#ffb347')}<div class="row" style="margin-top:6px"><span>${P.foot?'Parked':'Riding'}</span><span class="dim">${P.foot?Math.round(bd)+' m away':''}</span></div>`);
-    h+=C('',`<div class="dim">Garages coming soon</div>`);}
+    h+=C('YOUR BIKE',`<div class="row"><span>Fuel</span><span>${Math.round(P.fuel)}%</span></div>${bar(P.fuel,'#ffb347')}<div class="row" style="margin-top:6px"><span>${P.foot?'Parked':'Riding'}</span><span class="dim">${P.foot?Math.round(bd)+' m away':''}</span></div><div class="row" style="margin-top:6px"><span>Condition</span><span>${Math.round(100-P.dmg)}%</span></div>${bar(100-P.dmg,P.dmg>70?'#ff5a5a':P.dmg>35?'#ffb347':'#7cf2a0')}<div class="dim" style="margin-top:5px">${dmgWord()}</div>`);}
   if(phApp==='me'){h+=C('COURIER',`<div class="row"><span>Reputation</span><b>${P.rep}</b></div><div class="row"><span>Deliveries</span><b>${P.done||0}</b></div><div class="row"><span>Warmth</span><b>${wl}</b></div>`);h+=C('WILDLIFE BOOK',wildBook());}
   return h;
 }
