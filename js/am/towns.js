@@ -40,9 +40,16 @@ function shellBeside(r,i,side,gap){
   }
   return null;}
 
+/* ---------- parking courts: a patch of tarmac with marked bays on one side of a building, where there's room ---------- */
+const COURTS=[],YARDS=[];
+function addCourt(s,kind,dry){const rx=s.oz,rz=-s.ox,sd=[1,-1].find(e=>{const x=s.x+rx*e*15.4+s.ox*2,z=s.z+rz*e*15.4+s.oz*2;
+    return footprintClear(x,z,s.ox,s.oz,12,12,2)&&!SHELL_REQ.some(h=>h.x!==s.x&&Math.hypot(h.x-x,h.z-z)<18)&&!COURTS.some(c=>Math.hypot(c.cx-x,c.cz-z)<18)&&waterLevelAt(x,z)===null&&Math.abs(rawH(x,z)-s.y)<5;});
+  if(!sd)return 0;if(dry)return sd;s.sd=sd;const cx=s.x+rx*sd*15.4+s.ox*2,cz=s.z+rz*sd*15.4+s.oz*2;addPad(cx,cz,9,s.y);COURTS.push({s,kind,sd,cx,cz});YARDS.push({x:cx,z:cz,r:8});return sd;}
+function onCourt(x,z){for(const c of COURTS){const dx=x-c.s.x,dz=z-c.s.z;if(dx*dx+dz*dz>620)continue;const u=(dx*c.s.oz-dz*c.s.ox)*c.sd,v=dx*c.s.ox+dz*c.s.oz;if(u>9.4&&u<21&&v>-3.4&&v<9.1)return c;}return null;}
+
 /* ---------- locations for jobs ---------- */
 const LOCS=[];
-const YARDS=[];          /* depot and services yards count as road for riding */
+/* YARDS: depot and services yards count as road for riding */
 function nearPad(x,z,r){return YARDS.some(y=>Math.hypot(y.x-x,y.z-z)<y.r+(r||0)-20);}
 function yawAlong(p){return Math.atan2(-p.tx,-p.tz);}
 /* depots */
@@ -51,17 +58,19 @@ for(const poi of MAPDATA.pois.filter(p=>p.type==='depot')){
   /* try road spots nearest the map's depot marker first, either side of the road */
   const cands=[];for(const r of ROADS){if(!ORDINARY.has(r.cls)||r.cls==='pedestrian')continue;for(let i=2;i<r.n-2;i+=2){const d=Math.hypot(r.pts[i].x-x,r.pts[i].z-z);if(d<1600)cands.push({r,i,d});}}
   cands.sort((a,b)=>a.d-b.d);let s=null;
-  for(const c of cands.slice(0,400)){const p=c.r.pts[c.i],side=((x-p.x)*-p.tz+(z-p.z)*p.tx)>=0?1:-1;s=shellBeside(c.r,c.i,side,6)||shellBeside(c.r,c.i,-side,6);if(s)break;}
+  /* first choice is a spot with room for parking */
+  for(const need of[1,0]){for(const c of cands.slice(0,400)){const p=c.r.pts[c.i],side=((x-p.x)*-p.tz+(z-p.z)*p.tx)>=0?1:-1;for(const e of[side,-side]){const q=shellBeside(c.r,c.i,e,6);if(q&&(!need||addCourt(q,'depot',true))){s=q;break;}}if(s)break;}if(s)break;}
   if(!s)continue;
   const place=placeOf(x,z),name=poi.name.replace(/ Central Depot| Depot/,'');
   const yard={x:(s.x+s.front.x)/2,z:(s.z+s.front.z)/2,r:SHW*.8};
   addPad(s.x,s.z,SHW*.75,s.y);addPad(yard.x,yard.z,yard.r*.7,s.y);YARDS.push(yard);
+  const sd=addCourt(s,'depot')||-1;
   const loc={name,type:'town',x:s.front.x,z:s.front.z,y:s.y,yaw:yawAlong(s.p),tx:s.p.tx,tz:s.p.tz,p:{tx:s.p.tx,tz:s.p.tz},place:place&&place.name,depotName:poi.name};
   LOCS.push(loc);
   addShell(s.x,s.z,s.ox,s.oz,'depot',loc,name+' Depot',s.y);
   /* totem sign by the yard entrance */
   const t=signBoard(name.toUpperCase()+' DEPOT','#ffb347','#140e30',6,1.5,2.6,[-2.6,2.6]);
-  const sx=s.front.x+s.p.tx*(SHW*.7),sz=s.front.z+s.p.tz*(SHW*.7);t.position.set(sx,surfaceH(sx,sz),sz);t.rotation.y=Math.atan2(s.p.tx,s.p.tz);scene.add(t);addCirc(sx-s.ox*0,sz,.3);
+  const sx=s.x-s.oz*sd*13.4+s.ox*6,sz=s.z+s.ox*sd*13.4+s.oz*6;t.position.set(sx,surfaceH(sx,sz),sz);t.rotation.y=Math.atan2(s.p.tx,s.p.tz);scene.add(t);addCirc(sx-s.ox*0,sz,.3);
 }
 /* motorway services: canopy and pumps on the car park, café beside it */
 const canopyRoof=new THREE.MeshLambertMaterial({color:0x2a7fa0}),pumpMat=new THREE.MeshLambertMaterial({color:0xd84a4a});
@@ -94,12 +103,14 @@ const HOTEL=(()=>{const l=LOCS.find(l=>/Aldbury/.test(l.depotName||''))||LOCS[0]
   for(const r of ROADS){if(!['street','a','b'].includes(r.cls))continue;for(let i=4;i<r.n-4;i+=2){const d=Math.hypot(r.pts[i].x-l.x,r.pts[i].z-l.z);if(d>110&&d<520)c.push({r,i,d:Math.abs(d-190)+(r.cls==='street'?0:120)});}}
   c.sort((a,b)=>a.d-b.d);
   for(const q of c)for(const side of[1,-1]){const s=shellBeside(q.r,q.i,side,5);if(!s)continue;
+    if(!addCourt(s,'hotel'))continue;
     addPad(s.x,s.z,SHW*.75,s.y);addPad((s.x+s.front.x)/2,(s.z+s.front.z)/2,SHW*.55,s.y);YARDS.push({x:s.front.x,z:s.front.z,r:12});
     const loc={name:'The Lantern Hotel',type:'hotel',x:s.front.x,z:s.front.z,y:s.y,yaw:yawAlong(s.p),depot:l};
     addShell(s.x,s.z,s.ox,s.oz,'hotel',loc,'The Lantern Hotel',s.y);return{loc,s,depot:l};}
   return null;})();
-/* your bike waits outside it, clear of the door */
-function hotelBay(k){const s=HOTEL.s,n=3.4+(k%4)*1.9;return{x:s.front.x+s.p.tx*n-s.ox*-.0,z:s.front.z+s.p.tz*n,yaw:yawAlong(s.p)};}
+/* your bike waits in one of four bays beside it */
+function hotelBay(k){const s=HOTEL.s,u=s.sd*(12.2+(k%4)*2.1),v=.9;return{x:s.x+s.oz*u+s.ox*v,z:s.z-s.ox*u+s.oz*v,yaw:Math.atan2(-s.ox,-s.oz)};}
+courtAt=onCourt;
 const START=hotelBay(0);
 
 /* ---------- Wethercote Park: the race office and the paddock café, both facing the track ---------- */
@@ -120,7 +131,7 @@ for(const p of PLACES){
   const shoploc={name:p.name,type:'shop'};
   for(const[type,name]of isle?[['cafe','The Selkie Café']]:[['cafe',p.name+' Café'],['games','Pixel Pit Games']]){
     const s=shopSpot(p,'pedestrian');if(!s)continue;
-    addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,type,shoploc,name,s.y);}
+    addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,type,shoploc,name,s.y);addCourt(s,type);}
 }
 
 /* ---------- rows of buildings along every street in a place ---------- */

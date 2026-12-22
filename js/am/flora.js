@@ -132,7 +132,7 @@ function fillGrass(slot,ci,cj){const rand=mulberry(ci*7919+cj*104729),b=slot*GPE
   const near=roadAt(cx,cz);
   for(let k=0;k<GPER;k++){let s=0,x=cx,z=cz,y=0;
     if(!inTown){x=(ci+rand())*GCELL;z=(cj+rand())*GCELL;const h=meshH(x,z);
-      if(h!==null&&h>2.6&&!(near&&near.d<near.r.half+12&&(()=>{const q=roadAt(x,z);return q&&q.d<q.r.half+.35;})())&&waterLevelAt(x,z)===null&&!(PADS_NEAR(x,z,1))){
+      if(h!==null&&h>2.6&&!(near&&near.d<near.r.half+12&&(()=>{const q=roadAt(x,z);return q&&q.d<q.r.half+(q.r.pave&&q.r.pave[Math.floor((q.i-1)/60)]?3.3:.35);})())&&waterLevelAt(x,z)===null&&!(PADS_NEAR(x,z,1))){
         y=h;const fw=fieldW(x,z,h),crop=fw>.5?cropAt(x,z):null,edge=near&&roadAt(x,z);const verge=edge&&edge.d<edge.r.half+5;
         s=.3+rand()*.3;
         if(verge){s*=.72;col.setRGB(.31,.39,.18);if(rand()<.05){col.setRGB(...[[.95,.92,.82],[.86,.72,.15],[.72,.35,.55]][Math.floor(rand()*3)]);s*=1.05;}}

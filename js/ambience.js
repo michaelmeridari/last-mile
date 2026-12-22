@@ -9,7 +9,7 @@ function ambLoop(name,panned){
   const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=16000;const g=ac.createGain();g.gain.value=0;src.connect(f);f.connect(g);let pan=null;
   if(panned){pan=makePanner();g.connect(pan);pan.connect(audio.sfxBus);}else g.connect(audio.sfxBus);
   src.start(0,Math.random()*src.buffer.duration);return{src,f,g,pan};}
-const ROOM_LOOP={cafe:['cafe-room',.9],games:['arcade-room',.55],depot:['depot-room',.6]};
+const ROOM_LOOP={track:['cafe-room',.6],cafe:['cafe-room',.9],games:['arcade-room',.55],depot:['depot-room',.6]};
 /* who somebody is by ear: voice and name go with how they look, and stay theirs */
 const FOLK={f:['Maud','Priya','Bea','Nesta','Ada','Dilys','Wren','Jools'],m:['Old Terry','Callum','Mr Fenn','Hamish','Kofi','Sid','Gwyn','Ravi']};
 const sexOf=w=>w.kind==='coat'?'f':'m';

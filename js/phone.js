@@ -132,7 +132,7 @@ function drawBigMap(){
   for(const pl of PLACES){const[a,b]=T(pl.x,pl.z);if(pl.type==='village'&&sc>25)continue;g.font='800 '+(pl.type==='city'?20:pl.type==='town'?16:13)+'px Rubik, sans-serif';g.fillStyle='#e8e4d8';g.fillText(pl.name,a,b-pl.R/sc-6);}
   for(const l of LOCS){const[a,b]=T(l.x,l.z);g.fillStyle=l.type==='town'?'#ffb347':'#5fe3ff';g.fillRect(a-5,b-5,10,10);
     if(sc<8){g.font='700 13px Rubik, sans-serif';g.fillStyle='#fff';g.fillText(l.type==='town'?l.name+' depot':l.name,a,b-10);}}
-  if(sc<4)for(const sh of SHELLS){if(sh.type==='depot')continue;const[a,b]=T(sh.x,sh.z);g.fillStyle=sh.type==='cafe'?'#c8643c':sh.type==='hotel'?'#ffd98a':'#ff5fa8';g.beginPath();g.arc(a,b,5,0,7);g.fill();}
+  if(sc<4)for(const sh of SHELLS){if(sh.type==='depot')continue;const[a,b]=T(sh.x,sh.z);g.fillStyle=sh.type==='cafe'?'#c8643c':sh.type==='hotel'?'#ffd98a':sh.type==='track'?'#ffd84a':'#ff5fa8';g.beginPath();g.arc(a,b,5,0,7);g.fill();}
   if(sc<10)for(const j of JUNCS){const[a,b]=T(j.P[0],j.P[1]);g.fillStyle='#4a7fd8';g.fillRect(a+8,b-20,26,16);g.fillStyle='#fff';g.font='800 11px Rubik, sans-serif';g.fillText('J'+j.n,a+21,b-8);}
   if(dest){const[a,b]=T(dest.x,dest.z);g.strokeStyle='#7cf2a0';g.lineWidth=4;g.beginPath();g.arc(a,b,14,0,7);g.stroke();}
   if(P.foot){const[a,b]=T(P.pos.x,P.pos.z);g.fillStyle='#ff5fa8';g.beginPath();g.arc(a,b,7,0,7);g.fill();}
@@ -189,6 +189,7 @@ function drawRouteLine(g,T,w,col){if(!GPSR.pts)return;g.strokeStyle=col;g.lineWi
   GPSR.pts.forEach((p,i)=>{const[a,b]=T(p[0],p[1]);i?g.lineTo(a,b):g.moveTo(a,b);});g.stroke();}
 
 function drawGPS(){
+  if(raceScreen(gctx))return;
   const g=gctx,cx=bodyX(),cz=bodyZ(),h=P.foot?FT.yaw:P.yaw,sc=P.foot?1.5:(2.4+Math.min(P.v/30,1)*2.2);
   const fx=-Math.sin(h),fz=-Math.cos(h),rx=Math.cos(h),rz=-Math.sin(h);
   const T=(x,z)=>{const dx=x-cx,dz=z-cz;return[128+(dx*rx+dz*rz)/sc,160-(dx*fx+dz*fz)/sc];};

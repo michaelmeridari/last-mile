@@ -91,11 +91,12 @@ function groundH(x,z){
   /* a river: a bed two metres down, banks that rise just clear of the water, then back to the natural ground */
   const rv=h>-1?riverAt(x,z):null;let rw=0;
   if(rv&&rv.d<rv.r.hw+60){const lev=rv.r.lev[rv.i],hw=rv.r.hw,t=lerp(lev-2.3,lev+.8,smooth(hw*.5,hw+1,rv.d)),k=smooth(hw+60,hw+3,rv.d);h=lev<.4?Math.min(h,lerp(h,lev-2.3,smooth(hw+30,hw*.6,rv.d))):lerp(h,t,k);rw=smooth(hw+9,hw+2,rv.d);}
-  if(roadFlatten){const f=roadFlatten(x,z);if(f){
+  let cap=1e9;if(roadFlatten){const f=roadFlatten(x,z);if(f){if(!f.tunnel&&f.cap!==undefined)cap=f.cap;
     if(f.tunnel)h=Math.max(h,f.h+9);                 /* keep rock over the tunnel */
     else h=lerp(h,f.h,f.w*(1-rw));}}
   for(const p of PADS){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r+30)h=lerp(h,p.h,smooth(p.r+30,p.r,d)*(1-rw));}
-  return h;
+  /* a platform beside a sloping road never comes up through the road */
+  return Math.min(h,cap);
 }
 /* the water surface at a spot, whatever kind it is: river, tarn or sea (null on dry land) */
 function waterAt(x,z){const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+5)return rv.r.lev[rv.i];for(const l of TER.lakes)if(inPoly(x,z,l.P))return l.lev??null;return seaSD(x,z)>0?0:null;}

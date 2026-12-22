@@ -242,17 +242,18 @@ for(const r of ROADS)for(const p of r.pts){
 for(const r of ROADS){const f=r.pts.map(p=>p.br);for(let i=0;i<r.n;i++)if(f[i])for(let k=Math.max(0,i-3);k<=Math.min(r.n-1,i+3);k++)r.pts[k].br=true;}
 roadFlatten=function(x,z){
   const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S));if(!l)return null;
-  let coreH=1e9,bestW=0,bestH=0,tun=null;
+  let coreH=1e9,bestW=0,bestH=0,tun=null,cap=1e9;
   for(let k=0;k<l.length;k+=2){const r=l[k],i=l[k+1],a=r.pts[i-1],b=r.pts[i];
     const q=segDist(x,z,[a.x,a.z],[b.x,b.z]);if(q.d>r.half+45)continue;
     if(a.br&&b.br)continue;
     const y=lerp(a.y,b.y,q.t)-.35;
     if(r.tunnel){if(q.d<r.half+25)tun=tun===null?y:Math.min(tun,y);continue;}
+    if(q.d<r.half+14)cap=Math.min(cap,y+.17+30*smooth(r.half+8,r.half+14,q.d));
     const w=smooth(r.half+45,r.half+12,q.d);
     if(w>.999)coreH=Math.min(coreH,y);else if(w>bestW){bestW=w;bestH=y;}}
   if(tun!==null&&coreH===1e9)return{h:tun,w:1,tunnel:true};
-  if(coreH<1e9)return{h:coreH,w:1};
-  return bestW>0?{h:bestH,w:bestW}:null;
+  if(coreH<1e9)return{h:coreH,w:1,cap};
+  return bestW>0?{h:bestH,w:bestW,cap}:null;
 };
 /* which road is at (x,z)? prefY picks the deck you're on where roads cross at different heights */
 function roadAt(x,z,prefY){
@@ -264,8 +265,9 @@ function roadAt(x,z,prefY){
   return best;
 }
 /* surface height where you are: road deck if on one, else the ground */
+let courtAt=null;    /* towns.js: on a parking court? */
 let deckAt=null;      /* ferry.js: (x,z,y) -> height of a ferry's deck or ramp there, or null */
-function surfaceH(x,z,prefY){if(deckAt){const d=deckAt(x,z,prefY);if(d!==null)return d;}if(onQuay(x,z))return QUAY_H;const r=roadAt(x,z,prefY);if(r&&r.on)return r.y+.03;return groundH(x,z);}
+function surfaceH(x,z,prefY){if(deckAt){const d=deckAt(x,z,prefY);if(d!==null)return d;}if(onQuay(x,z))return QUAY_H;{const c=courtAt&&courtAt(x,z);if(c)return c.s.y+.07;}const r=roadAt(x,z,prefY);if(r&&r.on)return r.y+.03;if(r&&r.r.pave&&r.d<r.r.half+3.05&&r.r.pave[Math.floor((r.i-1)/60)])return r.y+.16;return groundH(x,z);}
 
 /* ---------- 8. meshes ---------- */
 /* road surfaces are painted by the shader: tarmac, wheel tracks, crisp UK markings and cat's eyes.
@@ -345,6 +347,7 @@ for(const r of ROADS){
     const m=ribbon(P,i0,i1,-r.half,r.half,.04,ROADMATS[r.cls],true);m.receiveShadow=true;scene.add(m);ROADMESHES.push(m);
     /* pavements with kerbs in town */
     if(r.cls==='street'||((r.cls==='a'||r.cls==='b'||r.cls==='ring')&&PLACES.some(pl=>pl.type!=='village'&&Math.hypot(P[i0].x-pl.x,P[i0].z-pl.z)<pl.R*.9))){
+      (r.pave=r.pave||[])[i0/CH]=1;
       for(const s of[-1,1]){const k=ribbon(P,i0,i1,Math.min(s*r.half,s*(r.half+3)),Math.max(s*r.half,s*(r.half+3)),.16,kerbMat,'kerb');k.receiveShadow=true;scene.add(k);ROADMESHES.push(k);
         /* the upright face of the kerb */
         const f=boxRun(P,i0,i1,s*r.half-.01,s*r.half+.14,-.1,.158,kerbFace);scene.add(f);ROADMESHES.push(f);}}

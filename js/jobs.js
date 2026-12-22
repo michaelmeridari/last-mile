@@ -70,7 +70,7 @@ function acceptJob(i){
 function nearLoc(){let b=null,bd=26;for(const l of LOCS){const d=Math.hypot(l.x-bodyX(),l.z-bodyZ());if(d<bd){bd=d;b=l;}}return b;}
 function interact(){
   if(ferryUse())return;if(cargoUse())return;
-  if(P.inside){const sp=roomSpot(),t=P.inside.type,loc=P.inside.loc;if(t==='hotel'){hotelUse(sp);return;}
+  if(P.inside){const sp=roomSpot(),t=P.inside.type,loc=P.inside.loc;if(t==='hotel'){hotelUse(sp);return;}if(t==='track'){trackUse(sp);return;}
     if(sp==='counter'){if(t==='cafe')cafeMenu(P.inside.name);else if(t==='games')gamesMenu();
       else if(t==='depot'){const j=P.job;if(!j)openBoard(loc);else if(j.at==='shelf'&&j.dest===loc)deliver();else if(j.at==='bay'&&j.from===loc)toast('Your parcel\'s in bay '+(myBay()+1)+', through the back');else if(j.dest===loc)toast('Put it under '+DROPS[j.tier.name].name+' in the back first');else toast('You\'ve one for '+j.dest.name+' to deliver first');}}
     return;}
