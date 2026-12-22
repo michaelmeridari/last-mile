@@ -1067,5 +1067,20 @@
     ],
     "text": "Welcome to Pixel Pit! Mind the beanbags.",
     "takes": 1
+  },
+  "src-step-pave": {
+    "prompt": "Slow, clearly separated footsteps of one person in leather shoes walking on a stone pavement, close microphone, loud crisp heel taps, about one step per second, no reverb, no other sounds.",
+    "seconds": 8,
+    "takes": 1
+  },
+  "src-step-wood": {
+    "prompt": "Slow, clearly separated footsteps of one person in boots walking on a hollow wooden floor indoors, close microphone, loud thuds, about one step per second, no other sounds.",
+    "seconds": 8,
+    "takes": 1
+  },
+  "src-step-grass": {
+    "prompt": "Slow, clearly separated footsteps of one person in boots walking through long dry grass, close microphone, loud crunchy rustle on each step, about one step per second, no other sounds.",
+    "seconds": 8,
+    "takes": 1
   }
 }
