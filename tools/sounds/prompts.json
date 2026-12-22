@@ -1136,5 +1136,25 @@
   "prompt": "A motorbike riding into shallow sea water, one big splash, then dripping.",
   "seconds": 2,
   "takes": 1
+ },
+ "whale-blow": {
+  "prompt": "A humpback whale surfacing and exhaling, one powerful breathy blow of air and spray at the sea surface, then dripping water, outdoors, no music.",
+  "seconds": 3,
+  "takes": 2
+ },
+ "dolphin": {
+  "prompt": "A dolphin leaping out of the sea and splashing back in, with a few quick cheerful dolphin clicks and whistles, outdoors, no music.",
+  "seconds": 2.5,
+  "takes": 2
+ },
+ "seal": {
+  "prompt": "A grey seal on a beach giving one long low moaning haunting call, outdoors, gentle sea, no music.",
+  "seconds": 3,
+  "takes": 2
+ },
+ "cow": {
+  "prompt": "A highland cow giving one deep slow moo in an open field, no other sounds.",
+  "seconds": 2.5,
+  "takes": 2
  }
 }
