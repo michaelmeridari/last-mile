@@ -628,5 +628,444 @@
     ],
     "text": "Larch Classics, refinement on the road. If your parcel is fragile, think of it as a Stradivarius. Handle it accordingly. And now, music.",
     "takes": 1
+  },
+  "step-pave": {
+    "prompt": "One single footstep of an ordinary shoe on a stone pavement outdoors, dry, close, natural, no reverb, no other sounds.",
+    "seconds": 0.5,
+    "takes": 4
+  },
+  "step-wood": {
+    "prompt": "One single footstep of a boot on an old wooden floorboard indoors, dull soft thud, close, no other sounds.",
+    "seconds": 0.5,
+    "takes": 3
+  },
+  "step-grass": {
+    "prompt": "One single footstep of a boot in long grass, soft rustle, close, no other sounds.",
+    "seconds": 0.5,
+    "takes": 3
+  },
+  "cafe-room": {
+    "prompt": "Seamless loop inside a small busy British cafe: relaxed indistinct chatter of a dozen people, cups and cutlery clinking, no clear words, no music.",
+    "seconds": 15,
+    "loop": true,
+    "takes": 1
+  },
+  "town-street": {
+    "prompt": "Seamless loop of a pedestrian shopping street in a small British town by day: soft distant murmur of people talking and walking, indistinct, no traffic, no clear words, no music.",
+    "seconds": 15,
+    "loop": true,
+    "takes": 1
+  },
+  "arcade-room": {
+    "prompt": "Seamless loop inside a small retro arcade and video game shop: several old arcade machines bleeping and blooping quietly over each other, no voices.",
+    "seconds": 12,
+    "loop": true,
+    "takes": 1
+  },
+  "depot-room": {
+    "prompt": "Seamless loop inside a small parcel warehouse: conveyor belt rollers humming and rattling, occasional cardboard box bump, low ventilation hum, no voices, no music.",
+    "seconds": 12,
+    "loop": true,
+    "takes": 1
+  },
+  "espresso": {
+    "prompt": "A cafe espresso machine steaming milk, a hiss rising then stopping with a metal jug tap, no voices.",
+    "seconds": 3,
+    "takes": 2
+  },
+  "shop-bell": {
+    "prompt": "A small brass bell above a shop door jingling once as the door opens, bright, short.",
+    "seconds": 1.2,
+    "takes": 2
+  },
+  "dog-bark": {
+    "prompt": "A friendly medium-sized dog barking twice outdoors, no other sounds.",
+    "seconds": 1.2,
+    "takes": 3
+  },
+  "say-f1-0": {
+    "tts": true,
+    "voice": [
+      "Alice",
+      "Lily",
+      "Charlotte"
+    ],
+    "text": "Lovely day for it.",
+    "takes": 1
+  },
+  "say-f1-2": {
+    "tts": true,
+    "voice": [
+      "Alice",
+      "Lily",
+      "Charlotte"
+    ],
+    "text": "Chippy closes at nine, you know.",
+    "takes": 1
+  },
+  "say-f1-4": {
+    "tts": true,
+    "voice": [
+      "Alice",
+      "Lily",
+      "Charlotte"
+    ],
+    "text": "That's a smart orange bike.",
+    "takes": 1
+  },
+  "say-f1-6": {
+    "tts": true,
+    "voice": [
+      "Alice",
+      "Lily",
+      "Charlotte"
+    ],
+    "text": "They say the moor road ices over.",
+    "takes": 1
+  },
+  "say-f1-8": {
+    "tts": true,
+    "voice": [
+      "Alice",
+      "Lily",
+      "Charlotte"
+    ],
+    "text": "My cousin rides. Never delivers on time.",
+    "takes": 1
+  },
+  "say-f1-10": {
+    "tts": true,
+    "voice": [
+      "Alice",
+      "Lily",
+      "Charlotte"
+    ],
+    "text": "Heard the harbour's busy today.",
+    "takes": 1
+  },
+  "say-f1-rain": {
+    "tts": true,
+    "voice": [
+      "Alice",
+      "Lily",
+      "Charlotte"
+    ],
+    "text": "Lovely weather. For ducks!",
+    "takes": 1
+  },
+  "say-f2-1": {
+    "tts": true,
+    "voice": [
+      "Matilda",
+      "Charlotte",
+      "Sarah",
+      "Lily"
+    ],
+    "text": "Mind how you go on that thing!",
+    "takes": 1
+  },
+  "say-f2-3": {
+    "tts": true,
+    "voice": [
+      "Matilda",
+      "Charlotte",
+      "Sarah",
+      "Lily"
+    ],
+    "text": "You the courier? My parcel's late.",
+    "takes": 1
+  },
+  "say-f2-5": {
+    "tts": true,
+    "voice": [
+      "Matilda",
+      "Charlotte",
+      "Sarah",
+      "Lily"
+    ],
+    "text": "Watch the tractors on the B roads.",
+    "takes": 1
+  },
+  "say-f2-7": {
+    "tts": true,
+    "voice": [
+      "Matilda",
+      "Charlotte",
+      "Sarah",
+      "Lily"
+    ],
+    "text": "I'd avoid junction four at teatime.",
+    "takes": 1
+  },
+  "say-f2-9": {
+    "tts": true,
+    "voice": [
+      "Matilda",
+      "Charlotte",
+      "Sarah",
+      "Lily"
+    ],
+    "text": "The cakes at the services are worth the trip.",
+    "takes": 1
+  },
+  "say-f2-11": {
+    "tts": true,
+    "voice": [
+      "Matilda",
+      "Charlotte",
+      "Sarah",
+      "Lily"
+    ],
+    "text": "Nice weather, for Aldmoor.",
+    "takes": 1
+  },
+  "say-f2-rain": {
+    "tts": true,
+    "voice": [
+      "Matilda",
+      "Charlotte",
+      "Sarah",
+      "Lily"
+    ],
+    "text": "Lovely weather. For ducks!",
+    "takes": 1
+  },
+  "say-m1-0": {
+    "tts": true,
+    "voice": [
+      "George",
+      "Daniel",
+      "Brian"
+    ],
+    "text": "Lovely day for it.",
+    "takes": 1
+  },
+  "say-m1-2": {
+    "tts": true,
+    "voice": [
+      "George",
+      "Daniel",
+      "Brian"
+    ],
+    "text": "Chippy closes at nine, you know.",
+    "takes": 1
+  },
+  "say-m1-4": {
+    "tts": true,
+    "voice": [
+      "George",
+      "Daniel",
+      "Brian"
+    ],
+    "text": "That's a smart orange bike.",
+    "takes": 1
+  },
+  "say-m1-6": {
+    "tts": true,
+    "voice": [
+      "George",
+      "Daniel",
+      "Brian"
+    ],
+    "text": "They say the moor road ices over.",
+    "takes": 1
+  },
+  "say-m1-8": {
+    "tts": true,
+    "voice": [
+      "George",
+      "Daniel",
+      "Brian"
+    ],
+    "text": "My cousin rides. Never delivers on time.",
+    "takes": 1
+  },
+  "say-m1-10": {
+    "tts": true,
+    "voice": [
+      "George",
+      "Daniel",
+      "Brian"
+    ],
+    "text": "Heard the harbour's busy today.",
+    "takes": 1
+  },
+  "say-m1-rain": {
+    "tts": true,
+    "voice": [
+      "George",
+      "Daniel",
+      "Brian"
+    ],
+    "text": "Lovely weather. For ducks!",
+    "takes": 1
+  },
+  "say-m2-1": {
+    "tts": true,
+    "voice": [
+      "Callum",
+      "Daniel",
+      "Charlie",
+      "Will"
+    ],
+    "text": "Mind how you go on that thing!",
+    "takes": 1
+  },
+  "say-m2-3": {
+    "tts": true,
+    "voice": [
+      "Callum",
+      "Daniel",
+      "Charlie",
+      "Will"
+    ],
+    "text": "You the courier? My parcel's late.",
+    "takes": 1
+  },
+  "say-m2-5": {
+    "tts": true,
+    "voice": [
+      "Callum",
+      "Daniel",
+      "Charlie",
+      "Will"
+    ],
+    "text": "Watch the tractors on the B roads.",
+    "takes": 1
+  },
+  "say-m2-7": {
+    "tts": true,
+    "voice": [
+      "Callum",
+      "Daniel",
+      "Charlie",
+      "Will"
+    ],
+    "text": "I'd avoid junction four at teatime.",
+    "takes": 1
+  },
+  "say-m2-9": {
+    "tts": true,
+    "voice": [
+      "Callum",
+      "Daniel",
+      "Charlie",
+      "Will"
+    ],
+    "text": "The cakes at the services are worth the trip.",
+    "takes": 1
+  },
+  "say-m2-11": {
+    "tts": true,
+    "voice": [
+      "Callum",
+      "Daniel",
+      "Charlie",
+      "Will"
+    ],
+    "text": "Nice weather, for Aldmoor.",
+    "takes": 1
+  },
+  "say-m2-rain": {
+    "tts": true,
+    "voice": [
+      "Callum",
+      "Daniel",
+      "Charlie",
+      "Will"
+    ],
+    "text": "Lovely weather. For ducks!",
+    "takes": 1
+  },
+  "oi-f-0": {
+    "tts": true,
+    "voice": [
+      "Alice",
+      "Lily",
+      "Charlotte"
+    ],
+    "text": "Oi!",
+    "takes": 1
+  },
+  "oi-f-1": {
+    "tts": true,
+    "voice": [
+      "Alice",
+      "Lily",
+      "Charlotte"
+    ],
+    "text": "Watch it!",
+    "takes": 1
+  },
+  "oi-f-2": {
+    "tts": true,
+    "voice": [
+      "Alice",
+      "Lily",
+      "Charlotte"
+    ],
+    "text": "Pavement's for walking!",
+    "takes": 1
+  },
+  "oi-m-0": {
+    "tts": true,
+    "voice": [
+      "George",
+      "Daniel",
+      "Brian"
+    ],
+    "text": "Oi!",
+    "takes": 1
+  },
+  "oi-m-1": {
+    "tts": true,
+    "voice": [
+      "George",
+      "Daniel",
+      "Brian"
+    ],
+    "text": "Watch it!",
+    "takes": 1
+  },
+  "oi-m-2": {
+    "tts": true,
+    "voice": [
+      "George",
+      "Daniel",
+      "Brian"
+    ],
+    "text": "Pavement's for walking!",
+    "takes": 1
+  },
+  "staff-cafe": {
+    "tts": true,
+    "voice": [
+      "Alice",
+      "Lily",
+      "Charlotte"
+    ],
+    "text": "Hiya! What can I get you?",
+    "takes": 1
+  },
+  "staff-depot": {
+    "tts": true,
+    "voice": [
+      "George",
+      "Daniel",
+      "Brian"
+    ],
+    "text": "Alright? Got a few that need shifting.",
+    "takes": 1
+  },
+  "staff-games": {
+    "tts": true,
+    "voice": [
+      "Matilda",
+      "Charlotte",
+      "Sarah",
+      "Lily"
+    ],
+    "text": "Welcome to Pixel Pit! Mind the beanbags.",
+    "takes": 1
   }
 }
