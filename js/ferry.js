@@ -156,6 +156,14 @@ for(const b of BOATS){const g=b.g;
   /* where to and how long: over the car deck at both ends, and above the saloon doors */
   {const c=document.createElement('canvas');c.width=768;c.height=160;const t=new THREE.CanvasTexture(c);t.anisotropy=8;b.sign={c,t,s:''};const m=new THREE.MeshBasicMaterial({map:t});
    for(const e of[-1,1]){const bk=new THREE.Mesh(new THREE.BoxGeometry(6.9,1.55,.14),furnDark);bk.position.set(0,6.95,e*12.1);const f=new THREE.Mesh(new THREE.PlaneGeometry(6.7,1.396),m);f.position.set(0,6.95,e*12.18);f.rotation.y=e>0?0:Math.PI;const i=new THREE.Mesh(new THREE.PlaneGeometry(2.0,.417),m);i.position.set(0,9.97,e*7.41);i.rotation.y=e>0?Math.PI:0;g.add(bk,f,i);}}
+  /* the café: its name over the counter, a menu board, food out, and signs on the car deck saying where it is */
+  {const pic=(w,h,t,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,color:0xe6e0d4}));m.position.set(x,y,z);m.rotation.y=ry;g.add(m);};
+   const plate=(t,sub)=>canTex(768,192,(c,w,h)=>{c.fillStyle='#213f5e';c.fillRect(0,0,w,h);c.strokeStyle='#f3e6c8';c.lineWidth=6;c.strokeRect(10,10,w-20,h-20);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#f3e6c8';c.font='italic 900 84px Rubik, sans-serif';c.fillText(t,w/2,sub?76:h/2+4);if(sub){c.fillStyle='#ffb347';c.font='700 42px Rubik, sans-serif';c.fillText(sub,w/2,146);}});
+   const nm=plate('The Galley','Café');pic(1.6,.40,nm,3.42,9.94,4,-Math.PI/2);const bk=new THREE.Mesh(new THREE.BoxGeometry(.06,.44,1.66),furnDark);bk.position.set(3.46,9.94,4);g.add(bk);pic(2.9,.725,nm,6,D1+1.45,1.33,Math.PI);
+   pic(1.9,1.66,boardTexC(['The Galley','Flat white  £4','Pot of tea  £3','Bacon roll  £6','Cake  £3']),7.70,D1+1.62-.02,5.2,-Math.PI/2);
+   const up=plate('Café','up the stairs');for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.65),new THREE.MeshBasicMaterial({map:up,color:0xe6e0d4}));m.position.set(s*5.85,6.35,-s*12.19);m.rotation.y=s>0?Math.PI:0;g.add(m);}
+   const F=(n,x,y,z,k,r)=>foodAt(g,n,x,D1+y,z,k,r);F('cake',3.95,1.09,3.15,.34);F('croissant',3.92,1.09,3.62,.2,.6);F('muffin',4.05,1.09,3.9,.13);F('donut-chocolate',3.85,1.09,4.0,.14);F('sandwich',3.95,1.09,4.4,.22,1);F('cup-coffee',3.8,1.09,4.8,.13);F('mug',7.35,.91,3.6,.13);F('bread',7.35,.91,2.1,.34,.4);F('soda-bottle',7.4,.91,6.2,.24);F('soda-can',7.35,.91,5.9,.13);
+   for(const[x,z,n]of[[-6.4,-5.1,'cup-saucer'],[-6.0,-1.6,'cake-slicer'],[-6.5,1.9,'mug'],[-6.1,5.2,'pancakes'],[-6.6,5.45,'cup-coffee'],[6.1,-5.3,'sandwich'],[6.5,-1.8,'cup-saucer']])F(n,x,.755,z,n==='pancakes'||n==='sandwich'||n==='cake-slicer'?.2:.13,z);}
   b.wake=[-1,1].map(e=>{const w=new THREE.Mesh(wakeG,wakeMat);w.position.set(0,.06,e*28);w.rotation.y=e>0?0:Math.PI;w.scale.set(26,1,150);w.renderOrder=1;g.add(w);return[w,e];});
   scene.add(g);}
 
@@ -222,6 +230,10 @@ function updateFerries(dt,live){
     if(live&&!first){const d=Math.hypot(b.x-px,b.z-pz);if(was&&!b.open&&d<1500)sfxAt('ferry-horn',3.2,b.x,16,b.z,4);if(!was&&b.open&&d<250)sfxAt('ferry-ramp',1.6,b.x,3,b.open.z1,3);}
     if(typeof audio!=='undefined'&&audio&&audio.L){if(!b.eng)b.eng=ambLoop('ferry-engine',true);if(b.eng){const on=P.ferryNow===b.k;setPos(b.eng.pan,on?px:b.x,on?bodyY()-2:3,on?pz+(pz<b.z?6:-6):b.z);b.eng.g.gain.setTargetAtTime(live&&!W.mute?(.5+.5*mv)*(on?.55:1.1):0,audio.ac.currentTime,.4);}}}
   P.ferryNow=aboard();
+  /* the sound of the café, and a hello as you walk in */
+  if(audio&&audio.L){const b=P.foot&&AB.foot>=0?BOATS[AB.foot]:null,near=b&&lvlOf((FT.y||0)-b.y)===1&&Math.abs(FT.x-b.x)<7.8&&Math.abs(FT.z-b.z)<7.5;if(!BOATS.room)BOATS.room=ambLoop('cafe-room');
+    if(BOATS.room)BOATS.room.g.gain.setTargetAtTime(live&&near&&!W.mute?.55:0,audio.ac.currentTime,.4);
+    if(live&&near&&!BOATS.inCafe&&performance.now()-(BOATS.hello||-1e6)>90000){BOATS.hello=performance.now();sayAt('staff-cafe',b.x+5.4,b.y+D1+1.6,b.z+4,1.8);}BOATS.inCafe=near;}
   for(const g of GATES){const open=BOATS.some(b=>b.open===g.q&&b.left>2.5);g.k=lerp(g.k,open?1:0,Math.min(1,(dt||.1)*2.5));g.arm.rotation.z=g.k*1.35;}
   BOARDS.t=(BOARDS.t||0)-Math.max(dt,.016);if(BOARDS.t<0){BOARDS.t=.5;for(const B of BOARDS){if(Math.abs(B.q.x-px)>500||Math.abs(B.q.z0-pz)>500)continue;const n=nextBoat(B.q),b=BOATS.find(b=>b.open===B.q),to=QUAYS.find(q=>q!==B.q).name,s=b&&b.left>3?'NOW BOARDING · '+mmss(b.left-3):'Next boat  '+mmss(n);if(s===B.s)continue;B.s=s;
     const g=B.c.getContext('2d');g.fillStyle='#0b0f16';g.fillRect(0,0,512,256);g.fillStyle='#ffb347';g.font='900 34px Rubik, sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText('SELKIE FERRY',24,36);g.textAlign='right';g.fillStyle='#fff';g.font='700 34px Rubik, sans-serif';g.fillText(to,488,36);
@@ -236,8 +248,8 @@ function nap(){if(!canNap())return false;const b=BOATS[aboard()],s=b.left-20;W.h
 function ferrySpot(){if(!P.foot||AB.foot<0)return'';const b=BOATS[AB.foot],lx=FT.x-b.x,lz=FT.z-b.z,l=lvlOf((FT.y||0)-b.y);
   if(l===1&&lx>2.2&&lx<3.6&&lz>1.2&&lz<6.8)return'tea';if(l===2&&Math.abs(lx)<2.6&&lz<-1.2&&lz>-3)return'horn';
   if(SEAT_AT.some(([x,z,k])=>(k||1)===l&&Math.hypot(lx-x,lz-z)<1.6)||l===0&&lx*lz>0&&[15,24].some(z=>Math.hypot(Math.abs(lx)-boatHW(z)+1,Math.abs(lz)-z)<1.9))return canNap()?'rest':'';return'';}
-function ferryUse(){const s=ferrySpot();if(s==='tea'){cafeMenu('The Galley');return true;}if(s==='horn'){const b=BOATS[AB.foot],now=performance.now();if(now-(b.hornAt||0)>5000){b.hornAt=now;sfxAt('ferry-horn',2.2,b.x,16,b.z);toast('BWAAAARP','"Oi, hands off," says the captain');}return true;}if(s==='rest')return nap();return false;}
-function ferryPrompt(){return{tea:'E: Order at the galley',horn:'E: Sound the horn',rest:'E: Rest until '+(AB.foot>=0?BOATS[AB.foot].to.name:'')}[ferrySpot()]||'';}
+function ferryUse(){const s=ferrySpot();if(s==='tea'){cafeMenu('The Galley Café');return true;}if(s==='horn'){const b=BOATS[AB.foot],now=performance.now();if(now-(b.hornAt||0)>5000){b.hornAt=now;sfxAt('ferry-horn',2.2,b.x,16,b.z);toast('BWAAAARP','"Oi, hands off," says the captain');}return true;}if(s==='rest')return nap();return false;}
+function ferryPrompt(){return{tea:'E: Order at the counter',horn:'E: Sound the horn',rest:'E: Rest until '+(AB.foot>=0?BOATS[AB.foot].to.name:'')}[ferrySpot()]||'';}
 /* ---- the sea is wet ---- */
 const DRY={x:START.x,z:START.z,yaw:START.yaw,t:0};
 /* standing at (x,z) with your feet at y: is the water over your knees? */

@@ -104,9 +104,9 @@ function shopSpot(p,prefer){
   for(const cd of cands)for(const side of[1,-1]){const s=shellBeside(cd.r,cd.i,side,cd.r.cls==='pedestrian'?2:4);if(s)return s;}
   return null;}
 for(const p of PLACES){
-  if(p.type==='village')continue;
+  const isle=p.name==='Selkie';if(p.type==='village'&&!isle)continue;      /* the island has a café, but no games shop */
   const shoploc={name:p.name,type:'shop'};
-  for(const[type,name]of[['cafe',p.name+' Café'],['games','Pixel Pit Games']]){
+  for(const[type,name]of isle?[['cafe','The Selkie Café']]:[['cafe',p.name+' Café'],['games','Pixel Pit Games']]){
     const s=shopSpot(p,'pedestrian');if(!s)continue;
     addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,type,shoploc,name,s.y);}
 }
