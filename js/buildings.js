@@ -429,7 +429,7 @@ function collideShells(x,z){
     if(moved)[x,z]=toWorld(sh,lx,lz);}
   return[x,z];
 }
-function shellAt(x,z){for(const sh of SHELLS){if(sh.hw){const[u,v]=toLocal(sh,x,z);if(Math.abs(u)<sh.hw-.3&&Math.abs(v)<sh.hd-.3)return sh;continue;}
+function shellAt(x,z){for(const sh of SHELLS){if(sh.unit)continue;if(sh.hw){const[u,v]=toLocal(sh,x,z);if(Math.abs(u)<sh.hw-.3&&v<sh.hd-.3&&v>-(sh.hb||sh.hd)+.3)return sh;continue;}
     if(Math.abs(sh.x-x)>12||Math.abs(sh.z-z)>12)continue;const[lx,lz]=toLocal(sh,x,z);if(Math.abs(lx)<SW/2-.3&&Math.abs(lz)<SD/2-.3)return sh;}return null;}
 function nearShellFront(x,z,r){let b=null,bd=r;for(const sh of SHELLS){const d=Math.hypot(sh.fx-x,sh.fz-z);if(d<bd){bd=d;b=sh;}}return b;}
 function roomSpot(){if(!P.inside)return null;const[lx,lz]=toLocal(P.inside,FT.x,FT.z);if(P.inside.type==='hotel')return hotelSpot(lx,lz);

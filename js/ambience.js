@@ -16,7 +16,7 @@ const sexOf=w=>w.kind==='coat'?'f':'m';
 function whoIs(w){const g=sexOf(w),n=Math.floor(w.look*997);return{g,name:FOLK[g][n%8],v:g+(n%2+1),par:n%2};}
 function sayAt(key,x,y,z,vol){sfxAt(key,vol||1.7,x,y,z);}
 function footing(){
-  if(P.inside&&P.inside.type==='mall')return mallSpot()==='clothes'?['step-wood',.5]:['step-pave',.34];
+  if(P.inside&&P.inside.type==='mall'){const m=mallSpot();return m==='clothes'||m==='cafe'?['step-wood',.5]:m==='games'||m==='foyer'||m==='film'||m==='kiosk'?['step-pave',.10]:['step-pave',.34];}
   if(P.inside)return P.inside.type==='depot'?['step-pave',.32]:P.inside.type==='games'?['step-pave',.12]:['step-wood',.5];
   if(AB.foot>=0||onQuay(FT.x,FT.z))return['step-pave',.2];
   const r=roadAt(FT.x,FT.z,FT.y);if(r&&(r.on||r.d<r.r.half+3.2&&(r.r.cls==='street'||r.r.cls==='pedestrian'||(r.r.cls!=='lane'&&(p=>p&&p.type!=='village'&&Math.hypot(p.x-FT.x,p.z-FT.z)<p.R*.9)(placeOf(FT.x,FT.z))))))return['step-pave',.36];
@@ -58,7 +58,7 @@ function updateAmbience(dt,live){
   for(const type in ROOM_LOOP){const[name,v]=ROOM_LOOP[type];let L=AMB.rooms[type];if(!L){L=AMB.rooms[type]=ambLoop(name,true);if(!L)continue;}
     let b=null,bd=60;for(const s of SHELLS)if(s.type===type){const d=Math.hypot(s.x-x,s.z-z);if(d<bd){bd=d;b=s;}}
     if(!b){L.g.gain.setTargetAtTime(0,t,.4);continue;}
-    const inn=P.inside===b,door=Math.hypot(b.fx-x,b.fz-z);if(inn)setPos(L.pan,x,(FT.y||0)+2.2,z);else setPos(L.pan,b.fx,b.y+1.5,b.fz);
+    const inn=P.inside===b||!!b.unit&&P.inside===b.unit&&Math.hypot(b.x-x,b.z-z)<9,door=Math.hypot(b.fx-x,b.fz-z);if(inn)setPos(L.pan,x,(FT.y||0)+2.2,z);else setPos(L.pan,b.fx,b.y+1.5,b.fz);
     L.g.gain.setTargetAtTime(on?(inn?v:v*.75):0,t,.25);L.f.frequency.setTargetAtTime(inn?16000:lerp(3800,650,clamp((door-1)/14,0,1)),t,.15);}
   updateCountry(dt,on,x,z);
   if(!on)return;
@@ -73,6 +73,7 @@ function updateAmbience(dt,live){
   if(P.inside!==AMB.was){const sh=P.inside||AMB.was;AMB.was=P.inside;if(sh.type!=='club'&&sh.type!=='depot'&&(sh.type!=='hotel'||Math.hypot(FT.x-sh.fx,FT.z-sh.fz)<5))sfxAt('shop-bell',.8,sh.fx,sh.y+2.4,sh.fz,1);
     if(P.inside&&sh.type!=='hotel'&&(sh.helloAt||-99)<performance.now()/1000-90){sh.helloAt=performance.now()/1000;AMB.later.push([.9,()=>{if(P.inside===sh){const[a,b]=sh.type==='depot'?toWorld(sh,-3.5,.5):toWorld(sh,0,-5.1);sayAt('staff-'+sh.type,a,sh.y+1.6,b,1.8);}}]);}}
   if(P.inside===INN&&!INN.hi&&W.hour>5&&W.hour<11&&toLocal(INN,FT.x,FT.z)[1]>1.8){INN.hi=1;const[a,b]=toWorld(INN,-4.6,2.4);AMB.later.push([.6,()=>sayAt('staff-hotel',a,INN.y+1.6,b,1.8)]);}
+  if(P.inside&&P.inside.type==='mall'&&mallSpot()==='cafe'){AMB.espT-=dt;if(AMB.espT<0){AMB.espT=14+Math.random()*18;sfxAt('espresso',.7,bodyX(),P.inside.y+1.3,bodyZ()+2);}}
   if(P.inside&&P.inside.type==='cafe'){AMB.espT-=dt;if(AMB.espT<0){AMB.espT=14+Math.random()*18;const[a,b]=toWorld(P.inside,-2.6,-4);sfxAt('espresso',.7,a,P.inside.y+1.3,b);}}
   for(const q of AMB.later)q[0]-=dt;for(const q of AMB.later.filter(q=>q[0]<=0))q[1]();AMB.later=AMB.later.filter(q=>q[0]>0);
   AMB.sayT-=dt;
