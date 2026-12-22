@@ -55,9 +55,9 @@ const SMK_N=90,SMK=[];{const g=new THREE.BufferGeometry();g.setAttribute('positi
     fragmentShader:'varying vec2 vS;uniform float uL;void main(){vec2 d=gl_PointCoord-.5;float a=smoothstep(.5,.05,length(d))*vS.x;if(a<.004)discard;gl_FragColor=vec4(vec3(vS.y*uL),a);}'});
   const p=new THREE.Points(g,m);p.frustumCulled=false;p.renderOrder=6;scene.add(p);SMK.pts=p;for(let i=0;i<SMK_N;i++)SMK.push({t:9,l:1,x:0,y:-500,z:0,vx:0,vy:0,vz:0,d:0});}
 let _smi=0;
-function puff(x,y,z,vx,vz,dark){const s=SMK[_smi=(_smi+1)%SMK_N];Object.assign(s,{t:0,l:1.3+Math.random()*1.1,x:x+(Math.random()-.5)*.14,y,z:z+(Math.random()-.5)*.14,vx:vx+(Math.random()-.5)*.35,vy:.75+Math.random()*.5,vz:vz+(Math.random()-.5)*.35,d:dark});}
+function smkPuff(x,y,z,vx,vz,dark){const s=SMK[_smi=(_smi+1)%SMK_N];Object.assign(s,{t:0,l:1.3+Math.random()*1.1,x:x+(Math.random()-.5)*.14,y,z:z+(Math.random()-.5)*.14,vx:vx+(Math.random()-.5)*.35,vy:.75+Math.random()*.5,vz:vz+(Math.random()-.5)*.35,d:dark});}
 const _smk=new Map();
-function smokeFrom(id,d,x,y,z,yaw,v,run,dt){if(d<35||!(run||d>=65))return;let a=(_smk.get(id)||0)+dt*lerp(5,18,smooth(35,100,d))*(run?1:.6);while(a>1){a--;const fx=-Math.sin(yaw),fz=-Math.cos(yaw);puff(x-fz*-.18+fx*-.05,y+.55,z+fx*-.18+fz*-.05,fx*v*.35,fz*v*.35,smooth(45,90,d));}_smk.set(id,a);}
+function smokeFrom(id,d,x,y,z,yaw,v,run,dt){if(d<35||!(run||d>=65))return;let a=(_smk.get(id)||0)+dt*lerp(5,18,smooth(35,100,d))*(run?1:.6);while(a>1){a--;const fx=-Math.sin(yaw),fz=-Math.cos(yaw);smkPuff(x-fz*-.18+fx*-.05,y+.55,z+fx*-.18+fz*-.05,fx*v*.35,fz*v*.35,smooth(45,90,d));}_smk.set(id,a);}
 function updateDamage(dt,live){
   if(!dt)return;
   smokeFrom('me',P.dmg,P.pos.x,P.pos.y,P.pos.z,P.yaw,P.v,!P.foot,dt);for(const[id,m]of COOP.mates)smokeFrom(id,m.s.dmg||0,m.x,m.y,m.z,m.yaw,m.s.v,!m.s.foot,dt);

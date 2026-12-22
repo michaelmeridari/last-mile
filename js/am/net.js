@@ -32,18 +32,18 @@ for(const r of MAPDATA.roads){
 }
 /* ---------- 2. town street grids ---------- */
 const PEDS=MAPDATA.areas.filter(a=>a.type==='pedestrian').map(a=>polyW(a.poly));
-function gridStreets(p,spacing,radius,ang){
+function gridStreets(p,spacing,radius,ang,ringR){       /* with a ring road, every fourth street carries on out to join it */
   const co=Math.cos(ang),si=Math.sin(ang),n=Math.floor(radius/spacing);
   for(const axis of[0,1])for(let k=-n;k<=n;k++){
-    const off=k*spacing,half=Math.sqrt(Math.max(0,radius*radius-off*off));if(half<120)continue;
-    const pts=[];for(let t=-half;t<=half;t+=20){const u=axis?off:t,v=axis?t:off;pts.push([p.x+u*co-v*si,p.z+u*si+v*co]);}
+    const off=k*spacing,link=ringR&&k%4===0&&Math.abs(off)<=radius*.5,rr=link?ringR:radius,half=Math.sqrt(Math.max(0,rr*rr-off*off));if(half<120)continue;
+    const pts=[];for(let i=0,m=Math.round(half/10),t=-half;i<=m;i++,t=-half+2*half*i/m){const u=axis?off:t,v=axis?t:off;pts.push([p.x+u*co-v*si,p.z+u*si+v*co]);}
     /* drop bits in the sea */
     let run=[];const flush=()=>{if(run.length>4)addRoadW(p.name+' street','street',run,{town:p.name});run=[];};
     for(const q of pts){if(rawH(q[0],q[1])<1.6)flush();else run.push(q);}flush();
   }
 }
 for(const p of PLACES){
-  if(p.type==='city')gridStreets(p,200,p.R*.74,.0);
+  if(p.type==='city'){const g=ROADS.find(r=>r.cls==='ring');gridStreets(p,200,p.R*.74,.0,g&&g.pts.reduce((a,q)=>a+Math.hypot(q.x-p.x,q.z-p.z),0)/g.pts.length);}
   else if(p.type==='town')gridStreets(p,170,p.R*.55,.35);
 }
 

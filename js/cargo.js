@@ -35,7 +35,7 @@ const _slot=i=>[(i%2?.36:-.36)+(i>>1)*.1,0,-(i>>1)*.18];
 function dropAt(j,i){const d=DROPS[j.tier.name],s=j.dest.shell,q=_slot(i);const[x,z]=toWorld(s,d.x+q[0]*(j.tier.name==='Standard'?.8:1)-(j.tier.name==='Standard'?.36:0),d.z+q[2]*(j.tier.name==='Standard'?1:.4));return{x,y:s.y+d.y,z,yaw:s.g.rotation.y+Math.PI};}
 function showParcel(id,j,bay,walk){
   let m=PARCELS.get(id);const key=j?j.cargo:'';
-  if(m&&m.userData.key!==key){m.removeFromParent();PARCELS.delete(id);m=null;}
+  if(m&&m.userData.key!==key){unhang(m);PARCELS.delete(id);m=null;}
   if(!j)return;if(!m){m=new THREE.Mesh(cargoShape(j.cargo).geo,cargoMat);m.userData.key=key;m.castShadow=GFX.q>=2;PARCELS.set(id,m);}
   m.visible=j.at!=='bike';if(!m.visible)return;
   const par=j.at==='hand'&&walk?walk:scene;if(m.parent!==par)par.add(m);
@@ -45,10 +45,11 @@ function showParcel(id,j,bay,walk){
 function updateCargo(){
   showParcel('me',P.job,myBay(),MYSELF&&MYSELF.walk.g);if(MYSELF)armsFor(MYSELF.walk,P.job);
   for(const[id,m]of COOP.mates){const s=m.s;showParcel(id,s.job,((s.room||1)-1)%4,m.walk.g);armsFor(m.walk,s.job);}
-  for(const id of PARCELS.keys())if(id!=='me'&&!COOP.mates.has(id)){PARCELS.get(id).removeFromParent();PARCELS.delete(id);}
+  for(const id of PARCELS.keys())if(id!=='me'&&!COOP.mates.has(id)){unhang(PARCELS.get(id));PARCELS.delete(id);}
 }
 function armsFor(w,j){const on=j&&j.at==='hand';w.carry=on?cargoWide(j)/2:0;if(on){const s=cargoShape(j.cargo);w.carryY=s.hold+Math.min(.12,s.h*.45);}}
-function leaveParcel(){const m=PARCELS.get('me');if(!m)return;PARCELS.delete('me');LEFT_.push(m);if(LEFT_.length>5)LEFT_.shift().removeFromParent();}
+const unhang=m=>{if(m.parent)m.parent.remove(m);};   /* three.js r128 has no removeFromParent */
+function leaveParcel(){const m=PARCELS.get('me');if(!m)return;PARCELS.delete('me');LEFT_.push(m);if(LEFT_.length>5)unhang(LEFT_.shift());}
 
 /* ---- E: pick up, strap on, take off, put down ---- */
 const byBike=()=>P.foot&&!P.inside&&AB.foot===AB.bike&&Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)<2.6&&Math.abs((FT.y||0)-P.pos.y)<2;
