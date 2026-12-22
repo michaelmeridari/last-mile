@@ -9,7 +9,7 @@ function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a
 /* is this point on (or close to) any road? */
 function nearRoad(x,z,m){const r=roadAt(x,z);return!!(r&&r.d<r.r.half+m);}
 const placeOf=(x,z)=>{let b=null,bd=1e9;for(const p of PLACES){const d=Math.hypot(x-p.x,z-p.z)/p.R;if(d<bd){bd=d;b=p;}}return b;};
-const ORDINARY=new Set(['a','b','lane','street','ring','pedestrian','promenade']);
+const ORDINARY=new Set(['a','dual','b','lane','street','ring','pedestrian','promenade']);
 
 /* walk-in shell size (buildings.js loads later, so its SHW/SHD aren't ready yet) */
 const SHW=18,SHD=14;
@@ -206,7 +206,7 @@ const doorway=(x,z)=>SHELL_REQ.some(s=>{const dx=x-s.x,dz=z-s.z,al=dx*s.ox+dz*s.
 const LAMPS=new Map(),BENCHES=new Map(),PLANTERS=new Map();
 const bucket=(M,x,z,v)=>{const k=tileKey(x,z);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 for(const r of ROADS){
-  if(!(r.cls==='street'||r.cls==='a'||r.cls==='b'||r.cls==='ring'||r.cls==='pedestrian'))continue;
+  if(!(r.cls==='street'||r.cls==='a'||r.cls==='dual'||r.cls==='b'||r.cls==='ring'||r.cls==='pedestrian'))continue;
   let next=0;
   for(let i=0;i<r.n;i++){const p=r.pts[i];if(p.s<next||p.br)continue;const pl=placeOf(p.x,p.z);
     if(pl.type==='village'||Math.hypot(p.x-pl.x,p.z-pl.z)>pl.R*.95){next=p.s+30;continue;}
@@ -314,7 +314,7 @@ TILE_HOOKS.push({build(ti,tj){const l=YARDT.get(ti+','+tj);if(!l)return null;con
 /* ---------- town name signs where roads come into a place ---------- */
 for(const p of PLACES){
   const seen=[];
-  for(const r of ROADS){if(!(r.cls==='a'||r.cls==='b'||r.cls==='lane'))continue;
+  for(const r of ROADS){if(!(r.cls==='a'||r.cls==='dual'||r.cls==='b'||r.cls==='lane'))continue;
     for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i],da=Math.hypot(a.x-p.x,a.z-p.z),db=Math.hypot(b.x-p.x,b.z-p.z),edge=p.R*(p.type==='village'?.9:1.02);
       if((da-edge)*(db-edge)>0)continue;
       if(seen.some(s=>Math.hypot(s.x-b.x,s.z-b.z)<120))continue;seen.push(b);

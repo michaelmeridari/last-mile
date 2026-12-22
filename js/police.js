@@ -41,7 +41,7 @@ function watchRiding(dt){
   const s=sigAhead(P.pos.x,P.pos.z,P.yaw),q=POL.sig;if(s&&q&&s.a===q.a&&q.d>0&&s.d<=0&&P.v>2.5&&sigPhase(s.S,s.a.grp)===0)offence('red',.5);POL.sig=s;
   if(r&&P.v>7){const pave=!r.on&&r.d<r.r.half+3&&pavedAt(P.pos.x,P.pos.z,r.y)!==null;POL.pavT=pave?POL.pavT+dt:0;if(POL.pavT>2.5){POL.pavT=0;offence('pavement',.4);}
     /* the wrong side: right of the middle, going the way you're going */
-    if(r.on&&['a','b','ring','street','motorway'].includes(r.r.cls)){const f=(-Math.sin(P.yaw))*r.tx+(-Math.cos(P.yaw))*r.tz,a=r.r.pts[r.i-1],lat=(-(P.pos.x-a.x)*r.tz+(P.pos.z-a.z)*r.tx)*Math.sign(f);POL.wrongT=Math.abs(f)>.8&&lat>1.2?POL.wrongT+dt:0;if(POL.wrongT>5){POL.wrongT=0;offence('wrong',.4);}}else POL.wrongT=0;}
+    if(r.on&&['a','dual','b','ring','street','motorway'].includes(r.r.cls)){const f=(-Math.sin(P.yaw))*r.tx+(-Math.cos(P.yaw))*r.tz,a=r.r.pts[r.i-1],lat=(-(P.pos.x-a.x)*r.tz+(P.pos.z-a.z)*r.tx)*Math.sign(f);POL.wrongT=Math.abs(f)>.8&&lat>1.2?POL.wrongT+dt:0;if(POL.wrongT>5){POL.wrongT=0;offence('wrong',.4);}}else POL.wrongT=0;}
 }
 
 /* ---- pulling you over ---- */
