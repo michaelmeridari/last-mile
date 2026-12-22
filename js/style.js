@@ -114,7 +114,7 @@ const SHOPFRONT={
   wardrobe:{name:'Your wardrobe',tabs:['jacket','trousers','gloves','helmet','cut','hue','beard','cap'],mine:true}};
 const TABNAME={jacket:'Jackets',trousers:'Trousers',gloves:'Gloves',helmet:'Helmets',cut:'Hair',hue:'Colour',beard:'Beard',cap:'Cap'};
 /* where the camera looks for each: height, how far off, how wide */
-const STVIEW={jacket:[1.20,2.35,30],trousers:[.56,2.25,30],gloves:[.86,1.5,17],helmet:[1.60,1.75,20],cut:[1.62,1.55,20],hue:[1.62,1.55,20],beard:[1.60,1.35,18],cap:[1.62,1.55,20]};
+const STVIEW={jacket:[1.20,2.35,30],trousers:[.56,2.25,30],gloves:[.86,1.5,15],helmet:[1.60,1.75,20],cut:[1.62,1.55,20],hue:[1.62,1.55,20],beard:[1.60,1.35,18],cap:[1.62,1.55,20]};
 {const c=document.createElement('style');c.textContent=`
 #styleOv .st{display:grid;grid-template-columns:minmax(230px,38%) 1fr;width:min(980px,96vw);height:min(660px,92vh);background:#14102a;border:1px solid rgba(255,255,255,.12);border-radius:18px;overflow:hidden}
 #stView{position:relative;background:radial-gradient(ellipse at 50% 34%,#5a4a86,#241c46 72%);touch-action:none;cursor:grab}#stView:active{cursor:grabbing}#stView canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -148,7 +148,9 @@ function styleDress(R,look){const k=look.join()+COOP.col;if(R.key===k)return;R.k
 /* pose and draw: the head in a helmet when it's helmets you're looking at */
 function styleDraw(R,view,yaw,w,h,small){const c=R.c,V=STVIEW[view],B=BUILDS[c.kit.look[0]];courierWalk(c,0,0,false);c.gl=0;c.g.scale.setScalar(B.h);c.g.rotation.y=yaw;const hat=view==='helmet';c.helmet.visible=hat;c.face.visible=!hat;if(small){c.head.rotation.set(0,0,0);c.shut.visible=false;}
   let y=V[0]*(V[0]>1?B.h:1),d=V[1];if(!small){if(view==='jacket')d=3.6;if(view==='trousers')d=3.7;if(view==='gloves')d=2.9;if(d>2.2)y=lerp(y,.95,view==='gloves'?.25:.55);else d*=1.12;const n=w/h;if(n<.75)d*=lerp(1.35,1,n/.75);}
-  R.disc.visible=!small;R.cam.fov=V[2];R.cam.aspect=w/h;R.cam.position.set(small&&view==='gloves'?-.28:0,-900+y+(small?.05:.12)*d*.4,-d);R.cam.lookAt(small&&view==='gloves'?-.26:0,-900+y,0);R.cam.updateProjectionMatrix();R.r.render(R.sc,R.cam);}
+  /* for a picture of a glove, look straight at the nearer hand */
+  let x=0;if(small&&view==='gloves'){const q=c.wr[1];x=(q.x*Math.cos(yaw)+q.z*Math.sin(yaw))*B.h;y=(q.y-.07)*B.h;}
+  R.disc.visible=!small;R.cam.fov=!small&&view==='gloves'?26:V[2];R.cam.aspect=w/h;R.cam.position.set(x,-900+y+(small?.05:.12)*d*.4,-d);R.cam.lookAt(x,-900+y,0);R.cam.updateProjectionMatrix();R.r.render(R.sc,R.cam);}
 const stKeys=()=>SHOPFRONT[ST.shop].tabs;
 function openStyle(shop){ST.shop=shop;ST.on=true;ST.look=LOOK.slice();ST.tab=stKeys()[0];ST.yaw=.35;ST.goal=undefined;ST.spin=true;boardOpen=true;for(const k in keys)keys[k]=false;$('styleOv').hidden=false;$('stName').textContent=SHOPFRONT[shop].name;try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}styleList();}
 /* closeBoard (Esc, E or the cross) only drops boardOpen: tidy up after it here */
@@ -160,7 +162,7 @@ function styleList(){const tb=$('stTabs'),g=$('stGrid');tb.innerHTML='';g.innerH
   const L=stItems();L.forEach((i,n)=>{const it=STOCK[ST.tab][i],b=document.createElement('button'),c=document.createElement('canvas'),t=document.createElement('span'),s=document.createElement('small');b.type='button';b.dataset.i=i;c.width=168;c.height=150;t.textContent=it.n;b.append(c,t,s);b.onclick=()=>stylePick(i);g.append(b);ST.jobs.push({c,k:ST.tab,i});});
   menu=L.map(i=>({act:()=>stylePick(i)}));g.scrollTop=0;styleMark();}
 function styleMark(){const s=LOOKS_[ST.tab],cap=ST.tab;for(const b of $('stGrid').children){const i=+b.dataset.i,o=owns(cap,i),worn=LOOK[s]===i,it=STOCK[cap][i];b.classList.toggle('own',o);b.classList.toggle('worn',worn);b.classList.toggle('try',ST.look[s]===i&&!worn);b.lastChild.textContent=worn?'On now':!it.p?'Free':o?'Yours':'£'+it.p;}
-  $('stCash').textContent='£'+Math.floor(P.cash);const bill=stBill(),sum=bill.reduce((a,b)=>a+b.it.p,0),it=STOCK[cap][ST.look[s]],say=$('stSay'),buy=$('stBuy');say.innerHTML='';const h=document.createElement('b'),d=document.createElement('span');h.textContent=bill.length>1?bill.map(b=>b.it.n).join(', '):it.n;d.textContent=bill.length>1?'All on you now':it.d||'';say.append(h,d);
+  $('stCash').textContent='£'+Math.floor(P.cash);const bill=stBill(),sum=bill.reduce((a,b)=>a+b.it.p,0),it=STOCK[cap][ST.look[s]],say=$('stSay'),buy=$('stBuy');say.innerHTML='';const h=document.createElement('b'),d=document.createElement('span');const many=bill.length>1||bill.length&&bill[0].k!==cap;h.textContent=many?bill.map(b=>b.it.n).join(', '):it.n;d.textContent=many?'On you now. Not paid for yet':it.d||'';say.append(h,d);
   buy.hidden=!bill.length;buy.disabled=P.cash<sum;buy.textContent=P.cash<sum?'£'+sum+': not enough cash':(ST.shop==='barber'?'Go on then, £':'Buy, £')+sum;}
 function stylePick(i){const k=ST.tab,s=LOOKS_[k];ST.look=ST.look.slice();ST.look[s]=i;
   /* no use choosing hair you can't see */
@@ -174,7 +176,7 @@ function styleTick(dt){mallTick();if(!ST.on)return;if(!boardOpen){styleShut();re
   /* pictures of the goods, one a frame, taken by the same camera and kept */
   const jb=ST.jobs.shift();if(jb){const l=ST.look.slice();l[LOOKS_[jb.k]]=jb.i;if(jb.k==='cut'||jb.k==='hue')l[8]=0;if(jb.k==='jacket'||jb.k==='trousers'||jb.k==='gloves'||jb.k==='helmet')for(const q of[5,6,7,8,9])l[q]=0;
     const id=jb.k+[l[0],...l.slice(jb.k==='cut'||jb.k==='hue'||jb.k==='beard'||jb.k==='cap'?5:9),jb.i,COOP.col].join();let pic=ST.T.get(id);
-    if(!pic){R.r.setPixelRatio(1);R.r.setSize(168,150,false);styleDress(R,l);const f=jb.k==='trousers'?0:.45;styleDraw(R,jb.k,jb.k==='gloves'?-1.25:f,168,150,true);pic=document.createElement('canvas');pic.width=168;pic.height=150;pic.getContext('2d').drawImage(R.r.domElement,0,0,168,150);if(ST.T.size>240)ST.T.clear();ST.T.set(id,pic);}
+    if(!pic){R.r.setPixelRatio(1);R.r.setSize(168,150,false);styleDress(R,l);const f=jb.k==='trousers'?0:.45;styleDraw(R,jb.k,jb.k==='gloves'?1.35:f,168,150,true);pic=document.createElement('canvas');pic.width=168;pic.height=150;pic.getContext('2d').drawImage(R.r.domElement,0,0,168,150);if(ST.T.size>240)ST.T.clear();ST.T.set(id,pic);}
     jb.c.getContext('2d').drawImage(pic,0,0);}
   const pr=Math.min(devicePixelRatio||1,1.5);R.r.setPixelRatio(pr);R.r.setSize(w,h,false);styleDress(R,ST.look);
   if(ST.goal!==undefined){ST.yaw+=(ST.goal-ST.yaw)*Math.min(1,dt*7);}else if(ST.spin)ST.yaw+=dt*.45;styleDraw(R,ST.tab,ST.yaw,w,h);}
