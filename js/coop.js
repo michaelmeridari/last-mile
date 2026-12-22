@@ -57,7 +57,7 @@ function heard(id,s){
   st.sit=s.Z===1||s.Z===2;st.pop=s.Z===2;   /* in the cinema: see cinema.js */
   st.dance=Math.round(num(s.e,0,8,0));
   st.look=lookOk(s.a,st.hair);st.lk=st.look.join();
-  st.dmg=num(s.m,0,100,0);st.tune=tuneClean(s.i);st.pol=polHeard(s.v);st.tow=resHeard(s.T);st.ind=s.y===1||s.y===-1?s.y:0;st.hire=Array.isArray(s.q)&&['solo','cars','mates'].includes(s.q[1])?{stamp:Math.floor(num(s.q[0],0,1e9,0)),kind:s.q[1],by:st.name,t0:num(s.q[2],0,1e10,0),until:num(s.q[3],0,1e10,0),pace:num(s.q[4],.8,1.6,1)}:null;st.run=Array.isArray(s.x)?[num(s.x[0],0,1e9,0),num(s.x[1],-1e3,1e5,0),num(s.x[2],0,1e4,0)]:null;
+  st.dmg=num(s.m,0,100,0);st.tune=tuneClean(s.i);st.gau=Math.round(num(s.G,0,GAUGES.length-1,0));st.pol=polHeard(s.v);st.tow=resHeard(s.T);st.ind=s.y===1||s.y===-1?s.y:0;st.hire=Array.isArray(s.q)&&['solo','cars','mates'].includes(s.q[1])?{stamp:Math.floor(num(s.q[0],0,1e9,0)),kind:s.q[1],by:st.name,t0:num(s.q[2],0,1e10,0),until:num(s.q[3],0,1e10,0),pace:num(s.q[4],.8,1.6,1)}:null;st.run=Array.isArray(s.x)?[num(s.x[0],0,1e9,0),num(s.x[1],-1e3,1e5,0),num(s.x[2],0,1e4,0)]:null;
   st.room=Array.isArray(s.b)?Math.round(num(s.b[0],0,4,0)):0;st.shut=st.room&&!!s.b[2];st.inAt=st.room?num(s.b[1],0,1e15,0):0;onDeck(st);st.$=homeHeard(s.$);COOP.peers.set(id,st);
   crewHeard(st,P0);if(JSON.stringify(s.H)!==P0.bk){heardBest(st.name,s.H);}st.bk=JSON.stringify(s.H);
 }
@@ -70,7 +70,7 @@ const coopGuest=()=>clockKeeper();
 /* ---- what you look like to the others ---- */
 function paintOwnBike(){const c=BIKECOLS[COOP.col][1];if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp]){b.baseCol=c;b.bentQ=-1;b.bodyMat.color.set(c);}}
 function myState(){
-  const r1=(v,k)=>Math.round(v*k)/k,s={u:CREW.text&&performance.now()-CREW.textAt<5000?[CREW.me,CREW.say[0],CREW.say[1],CREW.text]:[CREW.me,CREW.say[0],CREW.say[1]],n:COOP.name||'Rider',i:tuneState(),T:resState(),H:bestState(),y:W.ind||null,v:polState(),m:Math.round(P.dmg||0)||null,b:[P.room||0,COOP.inAt||0,P.room&&HDOORS[P.room].shut?1:0],l:W.light,c:COOP.col,o:COOP.hair,t0:COOP.t0,t:Math.round(performance.now()),
+  const r1=(v,k)=>Math.round(v*k)/k,s={u:CREW.text&&performance.now()-CREW.textAt<5000?[CREW.me,CREW.say[0],CREW.say[1],CREW.text]:[CREW.me,CREW.say[0],CREW.say[1]],n:COOP.name||'Rider',i:tuneState(),G:GAUGE.on||null,T:resState(),H:bestState(),y:W.ind||null,v:polState(),m:Math.round(P.dmg||0)||null,b:[P.room||0,COOP.inAt||0,P.room&&HDOORS[P.room].shut?1:0],l:W.light,c:COOP.col,o:COOP.hair,t0:COOP.t0,t:Math.round(performance.now()),
     p:[r1(P.pos.x,100),r1(P.pos.y,100),r1(P.pos.z,100),r1(P.yaw%6.28319,1000),r1(P.lean,100),r1(P.pitch||0,100),r1(P.steer,100),r1(P.v-(P.rev||0),10),P.foot?1:0,r1(FT.x,100),r1((FT.y||0)+(FT.hop||0),100),r1(FT.z,100),r1(FT.yaw%6.28319,100),r1(COOP.walk||0,100),P.inside?1:0],
     f:AB.bike>=0?AB.bike:null,ff:P.foot&&AB.foot>=0?AB.foot:null,z:paused||!started?1:null,w:[r1(W.hour,1000),r1(W.rain,1000),r1(W.rainT,100),W.day],q:hireOk(HIRE.mine)?[HIRE.mine.stamp,HIRE.mine.kind,r1(HIRE.mine.t0,100),r1(HIRE.mine.until,10),r1(HIRE.mine.pace,1000)]:null,x:HIRE.run?[HIRE.run.stamp,r1(HIRE.run.q,10),r1(HIRE.run.fin,100)]:null,r:COOP.ride?COOP.ride.key:null,d:COOP.done,h:COOP.horn,g:COOP.wave,j:null};
   if(CLUB.dance){s.e=CLUB.dance;s.p[12]=Math.round(clubYaw()%6.28319*100)/100;}else s.e=null;   /* which dance, club.js */
@@ -127,7 +127,7 @@ function roadUsers(){const a=[{x:bodyX(),z:bodyZ(),y:P.foot?(FT.y??P.pos.y):P.po
 
 /* ---- your mates in the world ---- */
 function makeMate(s){
-  const g=new THREE.Group(),tilt=new THREE.Group();g.add(tilt);const col=BIKECOLS[s.col][1],lens=headM.clone(),bk=makeCourierBike({head:lens,tail:tailM,stand:true,gloves:true,col});tilt.add(bk.g);gloveBike(bk,s.look[3]);
+  const g=new THREE.Group(),tilt=new THREE.Group();g.add(tilt);const col=BIKECOLS[s.col][1],lens=headM.clone(),bk=makeCourierBike({head:lens,tail:tailM,stand:true,gloves:true,col,dash:'still'});tilt.add(bk.g);gloveBike(bk,s.look[3]);
   /* their name is on the number plate */
   const t=canTex(256,170,(c,w,h)=>{c.fillStyle='#f2c230';c.fillRect(0,0,w,h);c.fillStyle='#111';c.textAlign='center';c.textBaseline='middle';let q=92;const n=s.name.toUpperCase();c.font='900 '+q+'px Rubik, sans-serif';while(c.measureText(n).width>232)c.font='900 '+(--q)+'px Rubik, sans-serif';c.fillText(n,w/2,h/2+4);});
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(.18,.12),new THREE.MeshBasicMaterial({map:t}));pl.position.set(0,.571,1.021);pl.rotation.x=-.2;tilt.add(pl);
@@ -145,7 +145,7 @@ function updateMates(dt,live){
     let m=COOP.mates.get(id);
     if(m&&(m.col!==s.col||m.name!==s.name)){scene.remove(m.g,m.walk.g);undressMate(m);if(m.eng)try{m.eng.src.stop();}catch(_){}COOP.mates.delete(id);m=null;}
     if(!m){const fresh=!s.met;m=makeMate(s);COOP.mates.set(id,m);if(started&&!s.gig){crewIn(s.name);}s.gig=true;setStatus('Riding with '+[...COOP.peers.values()].map(q=>q.name).join(', '));}
-    if(m.lk!==s.lk)dressMate(m,s);
+    if(m.lk!==s.lk)dressMate(m,s);mateDash(m.bk.dash,s.gau);
     onDeck(s);if(s.fer>=0){m.x+=BOATS[s.fer].dx;m.z+=BOATS[s.fer].dz;}if(s.ffer>=0){m.fx+=BOATS[s.ffer].dx;m.fz+=BOATS[s.ffer].dz;}
     const age=Math.min(now-s.at,.6),nv=m.s!==s;m.s=s;
     /* where they are now: last word plus how far they'll have gone since */
