@@ -53,7 +53,7 @@ const FACADE_COLOR=`{gE=vec3(0.);float st=floor(vA.z+.01),sub=fract(vA.z+.005),s
   }
   else if(st<3.5&&st>2.5){   /* offices: concrete or stone with ribbon windows */
     float gh=4.4;c*=grime*(.96+.08*vn(p*6.));if(p.y<gh&&sub<.3){float un=max(1.,floor(B.x/7.2)),uw=B.x/un,ix=floor(p.x/uw);if(p.y<3.7)c=shopfront(vec2(p.x-ix*uw,p.y),uw,fract(sd*3.1+ix*.377+.013),a,V,N);else c=mix(c,vec3(.72,.69,.62)*grime,.7);}
-    else{float bw=1.55,fh=3.4,ix=floor(p.x/bw),fl=floor((p.y-gh)/fh);vec2 q=vec2(p.x-(ix+.5)*bw,p.y-gh-fl*fh);float top=step(p.y,B.y-.9)*step(.3,p.x)*step(p.x,B.x-.3);
+    else{float bw=1.55,fh=3.4,ix=floor(p.x/bw),fl=floor((p.y-gh)/fh);vec2 q=vec2(p.x-(ix+.5)*bw,p.y-gh-fl*fh);float top=step(p.y,B.y-.9)*step(.3,p.x)*step(p.x,B.x-.3)*step(1.,p.y);
       float w=rc(q,vec2(0.,1.75),vec2(.64,.92),a)*top;vec3 k=gE;vec3 pn=pane(V,N,floor(ix/3.)+fl*17.+sd*77.,.34,.8);vec3 l=(gE-k)*vec3(.95,1.05,1.25);gE=k+l*w;c=mix(c,pn,w);c*=1.-.18*rc(q,vec2(0.,.42),vec2(.78,.3),a)*top;}
   }
   else if(st<4.5&&st>3.5){   /* glass towers */

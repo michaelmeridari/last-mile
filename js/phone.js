@@ -32,6 +32,13 @@ const GAMES={
 let OWNED=new Set(['snek']);try{JSON.parse(localStorage.getItem('lm-games')||'[]').forEach(x=>OWNED.add(x));}catch(_){}
 function saveOwned(){try{localStorage.setItem('lm-games',JSON.stringify([...OWNED]));}catch(_){}}
 const BEST={};try{Object.assign(BEST,JSON.parse(localStorage.getItem('lm-best')||'{}'));}catch(_){}
+/* the best scores of whoever you've ridden with, for the board in Pixel Pit */
+const RIVALS={};try{const o=JSON.parse(localStorage.getItem('lm-rivals')||'{}');for(const n of Object.keys(o).slice(0,12)){const k=cleanRival(n);if(k)RIVALS[k]={};for(const id in GAMES)if(k&&Number.isFinite(o[n][id]))RIVALS[k][id]=Math.min(99999,Math.floor(o[n][id]));}}catch(_){}
+function cleanRival(n){n=String(n||'').replace(/[^\p{L}\p{N} '._-]/gu,'').trim().slice(0,14);return n&&!['__proto__','constructor','prototype'].includes(n)?n:'';}
+function bestState(){const a=Object.keys(GAMES).map(id=>BEST[id]||0);return a.some(v=>v)?a:null;}
+function heardBest(name,a){if(!Array.isArray(a))return;const n=cleanRival(name);if(!n)return;const mine=RIVALS[n]||(Object.keys(RIVALS).length<12?RIVALS[n]={}:null);if(!mine)return;let ch=false;
+  Object.keys(GAMES).forEach((id,i)=>{const v=a[i];if(!Number.isFinite(v)||v<1||v>99999)return;const s=Math.floor(v),was=mine[id];if(was!==undefined&&s<=was)return;mine[id]=s;ch=true;if(was!==undefined&&BEST[id]&&s>BEST[id]&&was<=BEST[id])note('Games',n+' has beaten your '+GAMES[id].name+' score: '+s);});
+  if(ch){try{localStorage.setItem('lm-rivals',JSON.stringify(RIVALS));}catch(_){}drawLeaderboard();}}
 function renderGameList(){const gl=$('gList');gl.innerHTML='';for(const id of OWNED){const b=document.createElement('button');b.textContent=GAMES[id].name;b.className=id===curGame?'on':'';b.onclick=()=>{snek.on=false;curGame=id;renderGameList();drawSnek();$('snM').textContent='Tap to play · '+GAMES[id].help;};gl.appendChild(b);}}
 function snekStart(){snek.score=0;snek.on=true;GAMES[curGame].start();$('snM').textContent=GAMES[curGame].help+' · Esc closes the phone';}
 function gameOver(msg){snek.on=false;const b=BEST[curGame]||0;if(snek.score>b){BEST[curGame]=snek.score;try{localStorage.setItem('lm-best',JSON.stringify(BEST));}catch(_){}drawLeaderboard();}

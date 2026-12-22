@@ -2,7 +2,7 @@
    Ride badly for long enough and somebody notices: a patrol car turns up in your mirrors with its lights
    on, follows you until you pull in somewhere sensible, and an officer gets out for a word. Your mate sees
    it all too. Fines come off your wages; a first-timer who says sorry might get away with a warning. */
-const POL={st:null,cool:40,rec:{},trail:[],speedT:0,pavT:0,wrongT:0,sig:null,t:0,eng:null};
+const POL={st:null,cool:80,rec:{},trail:[],speedT:0,pavT:0,wrongT:0,sig:null,t:0,eng:null};
 const OFF={speeding:['Speeding','police-speeding','"That\'s a good bit over the limit. It\'s there for a reason, you know."'],red:['Jumping a red light','police-red','"You went straight through a red light back there."'],crash:['Careless riding','police-crash','"I saw you hit that car. You need to look where you\'re going."'],
   pavement:['Riding on the pavement','police-pavement','"The pavement\'s for people walking. Not for motorbikes."'],wrong:['Dangerous riding','police-wrong','"You were on the wrong side of the road. That\'s how people get killed."']};
 try{POL.stops=+localStorage.getItem('lm-stops')||0;}catch(_){POL.stops=0;}
@@ -29,7 +29,7 @@ function polHeard(a){if(!Array.isArray(a)||a.length<10)return null;const n=a.map
 
 /* ---- noticing ---- */
 const onCircuit=()=>Math.hypot(P.pos.x-TRK.x,P.pos.z-TRK.z)<260;
-function offence(k,chance,over){POL.rec={k,over:over||0};if(POL.st||POL.cool>0||MSG.step!==9||AB.bike>=0||onCircuit()||Math.random()>chance)return;startStop(k,over||0);}
+function offence(k,chance,over){POL.rec={k,over:over||0};if(POL.st||POL.cool>0||MSG.step!==9||AB.bike>=0||onCircuit()||Math.random()>chance*.5)return;startStop(k,over||0);}
 function polCrash(){bikeHurt(16);offence('crash',.55);}
 function watchRiding(dt){
   const r=P.road,kmh=P.v*3.6;
@@ -61,7 +61,7 @@ addEventListener('keydown',e=>{if(POL.st==='ask'&&!phoneOpen&&!paused&&/^[1-3]$/
 function walkTo(c,x,z,dt){const dx=x-c.ox,dz=z-c.oz,d=Math.hypot(dx,dz);if(d<.12){c.walk=false;return true;}const s=Math.min(d,1.5*dt);c.ox+=dx/d*s;c.oz+=dz/d*s;c.oyaw=Math.atan2(-dx,-dz);c.walk=true;return false;}
 const doorAt=c=>[c.x+Math.cos(c.yaw)*1.55+Math.sin(c.yaw)*.35,c.z-Math.sin(c.yaw)*1.55+Math.cos(c.yaw)*.35];
 function polCharge(amt,why){P.cash-=amt;ledger('Fine: '+why,-amt);note('Bank','£'+amt+' · Fine: '+why.toLowerCase());}
-function endStop(){POL.st=null;POL.car=null;POL.cool=150;}
+function endStop(){POL.st=null;POL.car=null;POL.cool=300;}
 function updatePolice(dt,live){
   if(live&&dt){if(['hello','why','ask','verdict','done'].includes(POL.st)&&POL.car){const c=POL.car;c.oyaw=turn_(c.oyaw,Math.atan2(-(bodyX()-c.ox),-(bodyZ()-c.oz)),1-Math.exp(-dt*6));}POL.cool-=dt;watchRiding(dt);POL.t+=dt;const c=POL.car;
     const still=P.v<.5&&!(P.rev>.1),bx=bodyX(),bz=bodyZ(),fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);

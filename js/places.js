@@ -10,9 +10,10 @@ const PLK={
   hotel:{name:'Hotel',near:'Hotel',col:'#8a5fe0',fg:'#fff',pri:5},
   garage:{name:'Garages',near:'Garage',col:'#d8483a',fg:'#fff',pri:4},
   bank:{name:'Bank',near:'Bank',col:'#2a9a6a',fg:'#fff',pri:3},
+  mall:{name:'Shops',near:'Shops',col:'#1f8f8a',fg:'#fff',pri:5},
   cafe:{name:'Cafés',near:'Café',col:'#a8623a',fg:'#fff',pri:2},
   games:{name:'Game shops',near:'Games',col:'#ff5fa8',fg:'#2a0c1c',pri:1}};
-const NEAR_ORDER=['cafe','fuel','garage','depot','games','harbour','bank','hotel','track'];
+const NEAR_ORDER=['cafe','fuel','garage','depot','mall','games','harbour','bank','hotel','track'];
 /* the pictures, in a 24 by 24 box: f filled, s stroked, c cut back out in the background colour */
 const PLG={
   depot:{f:'M4 7h16v12H4z',c:'M10.3 7h3.4v5.6l-1.7-1.3-1.7 1.3z'},
@@ -22,6 +23,7 @@ const PLG={
   hotel:{s:'M3.8 5.5V19M3.8 16h16.4v3M20.2 16v-2.6c0-1.7-1.2-2.9-2.9-2.9h-6.1V16',f:'M9.4 12.6a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0'},
   garage:{f:'M20.3 7.4l-3.4 3.3-3-.7-.7-3 3.3-3.4a5.4 5.4 0 0 0-7 7L3.7 16.4a2.5 2.5 0 0 0 0 3.6l.3.3a2.5 2.5 0 0 0 3.6 0l5.8-5.8a5.4 5.4 0 0 0 6.9-7.1z'},
   bank:{s:'M16.6 7.6c-.8-1.9-2.3-2.8-4-2.8-2.6 0-4.1 1.8-4.1 4.2 0 3.2 1.4 4.8 0 8.4-.3.8-.8 1.4-1.5 1.8h10.4M6.4 12.6h7.4'},
+  mall:{f:'M4.6 8.4h14.8l1 11.6H3.6z',s:'M8.6 10.6V7.4a3.4 3.4 0 0 1 6.8 0v3.2'},
   cafe:{f:'M4.5 9h12v5.2a4.8 4.8 0 0 1-4.8 4.8H9.3a4.8 4.8 0 0 1-4.8-4.8z',s:'M16.5 10.6h1.3a2.3 2.3 0 0 1 0 4.6h-1.5M8.4 3.6v2.6M12.6 3.6v2.6'},
   games:{f:'M7.4 7h9.2c2.8 0 4.4 2 4.9 4.8l.6 3.6c.4 2.8-2.7 3.9-4.4 1.9L15.6 15H8.4l-2.1 2.3c-1.7 2-4.8.9-4.4-1.9l.6-3.6C3 9 4.6 7 7.4 7z',c:'M7.2 8.8h1.7v1.5h1.5V12H8.9v1.5H7.2V12H5.7v-1.7h1.5zM17 10a1.1 1.1 0 1 1-2.2 0a1.1 1.1 0 1 1 2.2 0M19.2 12.2a1.1 1.1 0 1 1-2.2 0a1.1 1.1 0 1 1 2.2 0'}};
 const _pls=new Map();

@@ -56,3 +56,14 @@ function drawLook(){const sig=[LOOKS.case,LOOKS.wall,LOOKS.charm,LOOKS.own.size]
     for(const id in L){if(!hasLook(kind,id)){short=true;continue;}const b=document.createElement('button');b.type='button';b.className=LOOKS[kind]===id?'on':'';b.title=L[id][0];b.setAttribute('aria-label',L[id][0]);const i=document.createElement('i');if(kind==='charm'){if(L[id][3])i.innerHTML=closeUp(L[id][3]);else i.style.background='#2a2547';}else i.style.background=kind==='wall'?wallCSS(id):L[id][3];b.append(i);b.onclick=e=>{e.stopPropagation();LOOKS[kind]=id;wearLook();drawLook();};g.append(b);}
     c.append(g);el.append(c);}
   if(short){const d=document.createElement('div');d.className='dim';d.style.textAlign='center';d.textContent='More in any Pixel Pit';el.append(d);}}
+
+/* pick the phone up by its top edge and put it wherever you like; double-click the top edge to put it back */
+{const ph=$('phone'),bar=ph.querySelector('.bar'),R=document.documentElement.style;let pos=null,d=null;
+ const lay=()=>{if(!pos){R.removeProperty('--pr');R.removeProperty('--pb');return;}const w=ph.offsetWidth||284,h=ph.offsetHeight||500;R.setProperty('--pr',clamp(pos[0],6,Math.max(6,innerWidth-w-6))+'px');R.setProperty('--pb',clamp(pos[1],6,Math.max(6,innerHeight-h-6))+'px');};
+ const save=()=>{try{pos?localStorage.setItem('lm-phpos',JSON.stringify(pos.map(Math.round))):localStorage.removeItem('lm-phpos');}catch(_){}};
+ try{const p=JSON.parse(localStorage.getItem('lm-phpos')||'null');if(Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))pos=p;}catch(_){}lay();addEventListener('resize',lay);
+ bar.title='Drag to move the phone';
+ bar.addEventListener('pointerdown',e=>{if(!phoneOpen||ph.classList.contains('land')||e.button)return;const r=ph.getBoundingClientRect();d={x:e.clientX,y:e.clientY,r:innerWidth-r.right,b:innerHeight-r.bottom};bar.setPointerCapture(e.pointerId);ph.classList.add('drag');e.preventDefault();});
+ bar.addEventListener('pointermove',e=>{if(!d)return;const w=ph.offsetWidth,h=ph.offsetHeight;pos=[clamp(d.r-(e.clientX-d.x),6,Math.max(6,innerWidth-w-6)),clamp(d.b-(e.clientY-d.y),6,Math.max(6,innerHeight-h-6))];lay();});
+ const drop=()=>{if(!d)return;d=null;ph.classList.remove('drag');save();};bar.addEventListener('pointerup',drop);bar.addEventListener('pointercancel',drop);
+ bar.addEventListener('dblclick',()=>{pos=null;lay();save();});}

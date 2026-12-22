@@ -35,7 +35,7 @@ function shellBeside(r,i,side,gap,flat){
     if(flat&&Math.abs(r.pts[Math.max(0,k-2)].y-r.pts[Math.min(r.n-1,k+2)].y)>.55)continue;      /* a level stretch of road, so the yard and the floor match it */
     const off=r.half+(gap||5)+SHD/2,cx=p.x+nx*off,cz=p.z+nz*off;
     if(!footprintClear(cx,cz,-nx,-nz,SHW+2,SHD+2,1.5))continue;
-    if(SHELL_REQ.some(s=>Math.hypot(s.x-cx,s.z-cz)<SHW+4))continue;
+    if(SHELL_REQ.some(s=>Math.hypot(s.x-cx,s.z-cz)<(s.hw?s.hw+16:SHW+4)))continue;
     const gh=groundH(cx,cz);if(gh<1.4||Math.abs(rawH(cx,cz)-p.y)>4||waterLevelAt(cx,cz)!==null)continue;
     return{x:cx,z:cz,ox:-nx,oz:-nz,y:p.y,p,front:{x:p.x+nx*(r.half+1.5),z:p.z+nz*(r.half+1.5)}};
   }
@@ -153,6 +153,26 @@ for(const p of PLACES){const want=p.type==='city'?2:p.type==='town'||p.name==='M
     for(const v of[-2.4,3.2]){const[x,z]=at(v);addRect(x,z,.25,.25,yaw);}addRoof(C.cx+s.ox*.4,C.cz+s.oz*.4,4.8,4.2,yaw);g.position.set(C.cx,s.y+.07,C.cz);g.rotation.y=yaw;scene.add(g);
   }}
 
+/* ---------- the shopping centre in the middle of Aldbury (js/mall.js) ----------
+   Placed after everything else, so nothing already there moves. It's 34 m by 24, so it looks for its own plot: the nearest
+   one to the map's marker, facing a street you can ride along, clear of roads, water, parks, shops and their car parks. */
+{const q=MAPDATA.pois.find(p=>p.type==='shopping'&&/Aldgate/.test(p.name)),W2=17,D2=12;
+ if(q){const[X,Z]=WP(q.at),c=[],parks=MAPDATA.areas.filter(a=>a.type==='park').map(a=>polyW(a.poly));let best=null;
+  for(const r of ROADS){if(!(r.cls==='street'||r.cls==='a'||r.cls==='b'))continue;for(let i=4;i<r.n-4;i+=2)for(const e of[1,-1]){const p=r.pts[i],nx=-p.tz*e,nz=p.tx*e;for(const gap of[7,5]){const o=r.half+gap+D2,x=p.x+nx*o,z=p.z+nz*o,d=Math.hypot(x-X,z-Z);if(d<900)c.push({r,i,p,nx,nz,x,z,gap,d:d+(gap===5?25:0)});}}}
+  c.sort((a,b)=>a.d-b.d);
+  const ok=k=>{const{x,z,nx,nz,p}=k,ox=-nx,oz=-nz,rx=oz,rz=-ox,at=(u,v)=>[x+rx*u+ox*v,z+rz*u+oz*v],far=(a,m)=>{const dx=a[0]-x,dz=a[1]-z;return Math.abs(dx*rx+dz*rz)>W2+m||Math.abs(dx*ox+dz*oz)>D2+m;};
+   if(SHELL_REQ.some(s=>!far([s.x,s.z],14))||COURTS.some(s=>!far([s.cx,s.cz],8.5))||k.r.pts.slice(Math.max(0,k.i-9),k.i+10).some(q=>q.br||Math.abs(q.y-p.y)>.9))return false;
+   for(let u=-18;u<=18;u+=4)for(let v=-13.5;v<=13.5;v+=4.5){const[a,b]=at(u,v);if(nearRoad(a,b,v>12?1:2))return false;}
+   for(const u of[-17,0,17])for(const v of[-12,0,12]){const[a,b]=at(u,v),h=rawH(a,b);if(Math.abs(h-p.y)>3.2||h<1.4||waterLevelAt(a,b)!==null||parks.some(P=>inPoly(a,b,P)))return false;}
+   return true;};
+  best=c.find(ok);
+  if(best){const{x,z,nx,nz,p,gap}=best,ox=-nx,oz=-nz,rx=oz,rz=-ox,y=p.y,front={x:p.x+nx*(best.r.half+1.5),z:p.z+nz*(best.r.half+1.5)};
+   for(const u of[-9,9]){addPad(x+rx*u,z+rz*u,14,y);YARDS.push({x:x+rx*u+ox*(D2+gap/2),z:z+rz*u+oz*(D2+gap/2),r:9});}
+   /* parking on whichever side has room: the same courts as the other shops, shifted out to clear a wider building */
+   for(const sd of[1,-1]){const s={x:x+rx*sd*(W2-9)+ox*(D2-7),z:z+rz*sd*(W2-9)+oz*(D2-7),ox,oz,y,sd},cx=s.x+rx*sd*15.4+ox*2,cz=s.z+rz*sd*15.4+oz*2;
+    if(footprintClear(cx,cz,ox,oz,12,12,2)&&!SHELL_REQ.some(h=>Math.hypot(h.x-cx,h.z-cz)<18)&&!COURTS.some(c=>Math.hypot(c.cx-cx,c.cz-cz)<18)&&waterLevelAt(cx,cz)===null&&Math.abs(rawH(cx,cz)-y)<4){addPad(cx,cz,9,y);COURTS.push({s,kind:'mall',sd,cx,cz});YARDS.push({x:cx,z:cz,r:8});break;}}
+   addShell(x,z,ox,oz,'mall',{name:'Aldbury',type:'shop'},'Aldgate Shopping Centre',y);Object.assign(SHELL_REQ[SHELL_REQ.length-1],{hw:W2,hd:D2,gap,front});}}}
+
 /* ---------- rows of buildings along every street in a place ---------- */
 const PADS_NEAR=(x,z,m)=>PADS.some(p=>!p.square&&Math.hypot(p.x-x,p.z-z)<p.r+m);
 const INDUS=MAPDATA.areas.filter(a=>a.type==='industrial'||a.type==='retail').map(a=>({type:a.type,P:polyW(a.poly)}));
@@ -219,7 +239,7 @@ const FORESTS=TER.forest.map(f=>f.P);
 const MOORS=TER.moor.map(m=>m.P);
 /* street lamps and benches, bucketed by tile */
 /* keep the way in to every shop clear */
-const doorway=(x,z)=>SHELL_REQ.some(s=>{const dx=x-s.x,dz=z-s.z,al=dx*s.ox+dz*s.oz;return al>6&&al<15&&Math.abs(dx*s.oz-dz*s.ox)<2.4;});
+const doorway=(x,z)=>SHELL_REQ.some(s=>{const dx=x-s.x,dz=z-s.z,al=dx*s.ox+dz*s.oz;if(s.hd)return al>-s.hd-1&&al<s.hd+s.gap+2&&Math.abs(dx*s.oz-dz*s.ox)<(al<s.hd+s.gap-1?s.hw+1:3);return al>6&&al<15&&Math.abs(dx*s.oz-dz*s.ox)<2.4;});
 const LAMPS=new Map(),BENCHES=new Map(),PLANTERS=new Map();
 const bucket=(M,x,z,v)=>{const k=tileKey(x,z);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 for(const r of ROADS){
@@ -307,7 +327,7 @@ function natureItems(ti,tj){
 /* street trees: a row of small ones along some town streets */
 const STREET_TREES=new Map();
 for(const r of ROADS){if(r.estate||!(r.cls==='street'||r.cls==='pedestrian')||ftab(ROADS.indexOf(r),3,2)<(r.cls==='pedestrian'?.0:.55))continue;
-  for(let i=2;i<r.n-2;i+=3){const p=r.pts[i];if(p.br)continue;for(const s of[-1,1]){const o=r.half+(r.cls==='pedestrian'?-1.7:2.3),x=p.x-p.tz*s*o,z=p.z+p.tx*s*o;const q=roadAt(x,z);if(q&&q.r!==r&&q.d<q.r.half+3)continue;if(SHELL_REQ.some(h=>Math.hypot(h.x-x,h.z-z)<17))continue;
+  for(let i=2;i<r.n-2;i+=3){const p=r.pts[i];if(p.br)continue;for(const s of[-1,1]){const o=r.half+(r.cls==='pedestrian'?-1.7:2.3),x=p.x-p.tz*s*o,z=p.z+p.tx*s*o;const q=roadAt(x,z);if(q&&q.r!==r&&q.d<q.r.half+3)continue;if(SHELL_REQ.some(h=>Math.hypot(h.x-x,h.z-z)<(h.hw?25:17)))continue;
     bucket(STREET_TREES,x,z,{kind:i%2?'ash':'birch',x,y:p.y+.1,z,rot:x,v:i%3,tint:.1,size:6.2+(i%4)*.4});addCirc(x,z,.22);}}}
 const _solidTiles=new Set();
 TILE_HOOKS.push({build(ti,tj){
