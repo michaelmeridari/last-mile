@@ -15,7 +15,7 @@ function frame(now){
 
   /* time & weather */
   W.hour+=dt*(keys['t']?0.5:0.025);if(W.hour>=24){W.hour-=24;W.day++;}
-  updateFerries(dt,live);updateBorder(dt);updateWildlife(dt,live);updateTrack(dt,live);updateDoors(dt);updateInd(dt);updatePolice(dt,live);
+  updateFerries(dt,live);updateBorder(dt);updateWildlife(dt,live);updateTrack(dt,live);updateDoors(dt);updateInd(dt);updatePolice(dt,live);updateDamage(dt,live);
   W.wxTimer-=dt;if(W.wxTimer<0){W.rainT=rnd()<.35?rr(.6,1):0;W.wxTimer=rr(80,170);}
   W.rain+=clamp(W.rainT-W.rain,-dt*.06,dt*.06);
   const night=applyTime(W.hour,W.rain);
@@ -28,11 +28,11 @@ function frame(now){
 
   /* bike physics */
   const ride=live&&!P.foot&&!snek.on;
-  const thr=ride&&(keys['w']||keys['arrowup'])&&P.fuel>0?1:0;
+  const thr=ride&&(keys['w']||keys['arrowup'])&&P.fuel>0&&engineOk()?1:0;
   const brk=ride&&(keys['s']||keys['arrowdown'])?1:0;
   const st=ride?((keys['d']||keys['arrowright'])?1:0)-((keys['a']||keys['arrowleft'])?1:0):0;
   P.steer+=(st-P.steer)*Math.min(1,dt*(5+P.v/14));
-  const vmax=onRoad?58:13;
+  const vmax=(onRoad?58:13)*dmgPower();
   const lim=P.limiter?P.limiter/3.6:1e9;const thrE=thr*clamp((lim-P.v)/1.2,0,1);
   let acc=thrE*15*Math.max(0,1-P.v/vmax);
   if(P.v>lim+.5)acc-=3;
@@ -53,14 +53,14 @@ function frame(now){
   P.pos.x+=-Math.sin(P.yaw)*(P.v-P.rev)*dt;P.pos.z+=-Math.cos(P.yaw)*(P.v-P.rev)*dt;
   if(!P.foot){const c=collideWorld(P.pos.x,P.pos.z,.6);
     if(c.hit){P.pos.x=c.x;P.pos.z=c.z;const into=-(-Math.sin(P.yaw)*c.hit.nx-Math.cos(P.yaw)*c.hit.nz)*P.v;
-      if(into>7&&P.crashT<=0){P.crashT=1.5;P.v*=.15;P.shake=1;let dmg=0;if(bikeLoaded()){dmg=P.job.tier.fragile?30:15;P.job.cond=Math.max(0,P.job.cond-dmg);}
+      if(into>7&&P.crashT<=0){P.crashT=1.5;P.v*=.15;P.shake=1;bikeHurt(5+(into-7)*1.15);let dmg=0;if(bikeLoaded()){dmg=P.job.tier.fragile?30:15;P.job.cond=Math.max(0,P.job.cond-dmg);}
         sfx('crash',.9);$('flash').style.opacity=.45;setTimeout(()=>$('flash').style.opacity=0,120);}
       else if(into>0)P.v*=Math.max(.3,1-into/12);}}
   /* ferry rails and quay edges, the border, and the sea */
   {const f=holdOnFerry('bike',P.pos.x,P.pos.z,.7);if(f.hit){P.pos.x=f.x;P.pos.z=f.z;if(P.v>9){P.shake=.6;sfx('crash',.4);}P.v=Math.min(P.v,3)*Math.exp(-dt*6);}
-   {const k=AB.bike<0&&trackHold('bike',P.pos.x,P.pos.z,.7);if(k){if(P.v>12){P.shake=.5;if(P.crashT<=0){P.crashT=.7;sfx('crash',.35);}}P.pos.x=k.x;P.pos.z=k.z;P.v*=Math.exp(-dt*3.2);}}
+   {const k=AB.bike<0&&trackHold('bike',P.pos.x,P.pos.z,.7);if(k){if(P.v>12){P.shake=.5;if(P.crashT<=0){P.crashT=.7;sfx('crash',.35);bikeHurt(2.5);}}P.pos.x=k.x;P.pos.z=k.z;P.v*=Math.exp(-dt*3.2);}}
    const b=borderHold(P.pos.x,P.pos.z,.9);if(b.hit){P.pos.x=b.x;P.pos.z=b.z;P.v*=Math.exp(-dt*14);if(live)borderTold(b.x,b.z);}
-   if(AB.bike<0&&deep(P.pos.x,P.pos.z,surfaceH(P.pos.x,P.pos.z,P.pos.y))){P.pos.set(DRY.x,surfaceH(DRY.x,DRY.z),DRY.z);P.yaw=DRY.yaw+Math.PI;P.v=0;P.shake=.5;sfx('splash',.8);if(!told('splash'))tell('dispatch',['Was that a splash? Your bike doesn\'t float. We\'ve fished you out this once.','We\'ll do it again, mind.']);}
+   if(AB.bike<0&&deep(P.pos.x,P.pos.z,surfaceH(P.pos.x,P.pos.z,P.pos.y))){P.pos.set(DRY.x,surfaceH(DRY.x,DRY.z),DRY.z);P.yaw=DRY.yaw+Math.PI;P.v=0;P.shake=.5;bikeHurt(8);sfx('splash',.8);if(!told('splash'))tell('dispatch',['Was that a splash? Your bike doesn\'t float. We\'ve fished you out this once.','We\'ll do it again, mind.']);}
    else if((DRY.t-=dt)<0&&!P.foot&&AB.bike<0&&!onQuay(P.pos.x,P.pos.z)&&!wet(P.pos.x,P.pos.z,P.pos.y)){DRY.t=.7;DRY.x=DRY.nx??P.pos.x;DRY.z=DRY.nz??P.pos.z;DRY.yaw=DRY.nyaw??P.yaw;DRY.nx=P.pos.x;DRY.nz=P.pos.z;DRY.nyaw=P.yaw;}}
   /* follow the ground and the roads (decks and ramps included); tilt with the slope */
   {const ty=surfaceH(P.pos.x,P.pos.z,P.pos.y);P.pos.y=Math.abs(ty-P.pos.y)>6?ty:lerp(P.pos.y,ty,Math.min(1,(dt||.016)*14));
@@ -171,7 +171,7 @@ function frame(now){
   if(live&&P.foot&&!P.inside&&Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)<3.2&&Math.abs((FT.y||0)-P.pos.y)<2)pr='B: Get on the bike'+(pr?'  ·  '+pr:'');
   if(live&&P.foot&&!P.inside){const sh=nearShellFront(FT.x,FT.z,4);if(sh)pr=sh.name;}
   if(live&&P.foot&&!P.inside&&nearW&&!pr)pr='E: Say hello';
-  if(live&&P.inside){const sp=roomSpot(),t=P.inside.type;pr=t==='hotel'?hotelPrompt(sp):t==='track'?trackPrompt(sp):sp==='counter'?(t==='cafe'?'E: Order at the counter':t==='games'?'E: Browse games':(P.job&&P.job.at==='shelf'&&P.job.dest===P.inside.loc?'E: Tell them it\'s delivered':P.job?'E: Ask at the desk':'E: See the job board')):'';}
+  if(live&&P.inside){const sp=roomSpot(),t=P.inside.type;pr=t==='hotel'?hotelPrompt(sp):t==='track'?trackPrompt(sp):sp==='counter'?(t==='cafe'?'E: Order at the counter':t==='games'?'E: Browse games':t==='garage'?'E: Talk to the mechanic':t==='bank'?'E: Speak to the bank':(P.job&&P.job.at==='shelf'&&P.job.dest===P.inside.loc?'E: Tell them it\'s delivered':P.job?'E: Ask at the desk':'E: See the job board')):'';}
   if(live&&P.job){const c=cargoSpot();if(c)pr=cargoPrompt(c)+(c==='lift'?'  ·  B: Get on the bike':'');}
   if(live&&aboard()>=0)pr=ferryPrompt()||pr;
   if(HINT.t>0){HINT.t-=Math.max(dt,.016);pr=HINT.s;}
@@ -206,6 +206,7 @@ function frame(now){
     D.textAlign='left';D.font=F('800',22);D.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';D.fillText('FUEL',18,243);
     D.fillStyle='#1c2433';D.fillRect(88,226,322,16);D.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';D.fillRect(88,226,322*P.fuel/100,16);
     D.textAlign='right';D.fillText(Math.round(P.fuel)+'%',490,240);
+    dashDamage(D);
     dashT.needsUpdate=true;}
   if(!P.foot&&(P.mirF=(P.mirF||0)+1)%2===0){const sv=rainL.visible;renderer.setRenderTarget(mirRT);renderer.render(scene,rearCam);renderer.setRenderTarget(null);rainL.visible=sv;}
   if(window.spinWheels)spinWheels(dt);animOwnBike(dt);

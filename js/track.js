@@ -131,7 +131,7 @@ function updateTrack(dt,live){
     /* on the circuit when the show starts: marshals walk you off */
     if(!N.h&&t>-4&&t<N.race.end)for(const k of['bike','foot'])if(TSIDE[k]&&TSIDE[k].side==='in'&&(k==='foot'?P.foot:true)){const x=TRK.x+63,z=TRK.z-101;TSIDE[k]=null;if(k==='bike'){P.pos.set(x,TRK.base+.04,z);P.v=0;P.yaw=0;}else{FT.x=x;FT.z=z+2;}note('Wethercote Park','The marshals have moved you off the circuit. The cars are coming out');}
     /* cars are solid */
-    if(N.race&&t>0)for(const v of RCARS)if(v.g.visible){const q=v.g.position,o=P.foot?FT:P.pos,ax=o.x-q.x,az=o.z-q.z;if(ax*ax+az*az>16||P.foot)continue;const fx=-Math.sin(v.g.rotation.y),fz=-Math.cos(v.g.rotation.y),al=ax*fx+az*fz,la=ax*-fz+az*fx;if(Math.abs(al)<2.9&&Math.abs(la)<1.4){const s=la<0?-1:1;P.pos.x+=-fz*s*(1.45-Math.abs(la));P.pos.z+=fx*s*(1.45-Math.abs(la));if(P.crashT<=0){P.crashT=.8;P.v*=.82;P.shake=.5;sfx('crash',.45);}}}}
+    if(N.race&&t>0)for(const v of RCARS)if(v.g.visible){const q=v.g.position,o=P.foot?FT:P.pos,ax=o.x-q.x,az=o.z-q.z;if(ax*ax+az*az>16||P.foot)continue;const fx=-Math.sin(v.g.rotation.y),fz=-Math.cos(v.g.rotation.y),al=ax*fx+az*fz,la=ax*-fz+az*fx;if(Math.abs(al)<2.9&&Math.abs(la)<1.4){const s=la<0?-1:1;P.pos.x+=-fz*s*(1.45-Math.abs(la));P.pos.z+=fx*s*(1.45-Math.abs(la));if(P.crashT<=0){P.crashT=.8;P.v*=.82;P.shake=.5;sfx('crash',.45);bikeHurt(3);}}}}
   if((rbT-=dt)<0){rbT=.25;if(d<420)drawBoard();}
   /* sound: the nearest four engines and the crowd */
   if(audio&&audio.L){const at=audio.ac.currentTime,L=RCARS.filter(v=>v.g.visible).map(v=>[Math.hypot(v.g.position.x-bodyX(),v.g.position.z-bodyZ()),v]).sort((a,b)=>a[0]-b[0]);

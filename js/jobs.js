@@ -3,10 +3,10 @@
 const HINT={s:'',t:0};
 function toast(a,b){HINT.s=keyText(b?a+' · '+b:a);HINT.t=b?3.2:2.2;}
 const TIERS=[
-  {name:'Standard',ref:16,slack:45,rate:30,cargo:['Boxed parts','Online orders','Mail sacks','Spare tyres'],col:'#c9c6ff'},
-  {name:'Express',ref:24,slack:20,rate:46,cargo:['Legal documents','Laptop repair','Contract papers','Signed deeds'],col:'#5fe3ff'},
-  {name:'Priority',ref:30,slack:12,rate:72,cargo:['Lab samples (keep cold)','Pharmacy cooler','Blood bank cooler'],col:'#ff5fa8',rep:3},
-  {name:'Fragile',ref:14,slack:60,rate:56,cargo:['Antique clock','Glassware','Wedding cake','Stained glass panel'],col:'#7cf2a0',fragile:true}
+  {name:'Standard',ref:16,slack:45,rate:14,cargo:['Boxed parts','Online orders','Mail sacks','Spare tyres'],col:'#c9c6ff'},
+  {name:'Express',ref:24,slack:20,rate:20,cargo:['Legal documents','Laptop repair','Contract papers','Signed deeds'],col:'#5fe3ff'},
+  {name:'Priority',ref:30,slack:12,rate:31,cargo:['Lab samples (keep cold)','Pharmacy cooler','Blood bank cooler'],col:'#ff5fa8',rep:3},
+  {name:'Fragile',ref:14,slack:60,rate:27,cargo:['Antique clock','Glassware','Wedding cake','Stained glass panel'],col:'#7cf2a0',fragile:true}
 ];
 let board=[],boardLoc=null;
 let menu=[];
@@ -37,8 +37,10 @@ function gamesMenu(){
     const own=OWNED.has(id);return{label:g.name,sub:g.desc,price:own?'Owned':'£'+g.price,off:own,why:'Already on your phone',
       act:()=>{if(P.cash<g.price){toast('Not enough cash','£'+g.price+' needed');return;}P.cash-=g.price;ledger(g.name,-g.price);OWNED.add(id);saveOwned();renderGameList();note('Games',g.name+' installed. Ready to play in Games');closeBoard();}};}));
 }
+/* a fee for turning out, then so much a kilometre, a little more for a good name, and the ferry on top */
+const payFor=(t,d,sea)=>Math.round(d/1000*t.rate*(1+Math.min(P.rep,20)*.03)+15+(sea?40:0));
 function makeJob(l,t){const dest=pick(towns.filter(x=>x!==l)),d=netDist(l,dest),sea=netSea(l,dest);
-  return{tier:t,dest,from:l,d,sea,time:d/t.ref+t.slack+(sea?170:0),pay:Math.round(d/1000*t.rate*(1+P.rep*.04)+8+(sea?60:0)),cargo:pick(t.cargo)};}
+  return{tier:t,dest,from:l,d,sea,time:d/t.ref+t.slack+(sea?170:0),pay:payFor(t,d,sea),cargo:pick(t.cargo)};}
 function openBoard(l){
   boardLoc=l;boardOpen=true;
   const held=MSG.held&&MSG.held.from===l?MSG.held:null;
@@ -71,7 +73,7 @@ function nearLoc(){let b=null,bd=26;for(const l of LOCS){const d=Math.hypot(l.x-
 function interact(){
   if(ferryUse())return;if(cargoUse())return;
   if(P.inside){const sp=roomSpot(),t=P.inside.type,loc=P.inside.loc;if(t==='hotel'){hotelUse(sp);return;}if(t==='track'){trackUse(sp);return;}
-    if(sp==='counter'){if(t==='cafe')cafeMenu(P.inside.name);else if(t==='games')gamesMenu();
+    if(sp==='counter'){if(t==='cafe')cafeMenu(P.inside.name);else if(t==='games')gamesMenu();else if(t==='garage')garageMenu();else if(t==='bank')bankMenu();
       else if(t==='depot'){const j=P.job;if(!j)openBoard(loc);else if(j.at==='shelf'&&j.dest===loc)deliver();else if(j.at==='bay'&&j.from===loc)toast('Your parcel\'s in bay '+(myBay()+1)+', through the back');else if(j.dest===loc)toast('Put it under '+DROPS[j.tier.name].name+' in the back first');else toast('You\'ve one for '+j.dest.name+' to deliver first');}}
     return;}
   {const sh=!P.foot&&P.v<4&&nearShellFront(P.pos.x,P.pos.z,7);if(sh&&sh.type!=='depot'){toast('Press B to get off, then walk in');return;}}
@@ -86,7 +88,7 @@ function deliver(){
   let pay=j.pay*(j.cond/100);
   if(!onTime)pay*=j.tier.name==='Priority'?.2:.4;
   else if(j.left>j.time*.3)pay*=1.15;
-  pay=coopDelivered(j,Math.round(pay),onTime&&j.cond>=70);P.cash+=pay;ledger('Delivery to '+j.dest.name,pay);P.done=(P.done||0)+1;
+  pay=coopDelivered(j,Math.round(pay),onTime&&j.cond>=70);P.cash+=pay;ledger('Delivery to '+j.dest.name,pay);loanCut(pay);P.done=(P.done||0)+1;
   let dr=0;if(onTime&&j.cond>=70)dr=j.tier.name==='Priority'?2:1;else if(!onTime||j.cond<40)dr=-1;
   P.rep=Math.max(0,P.rep+dr);
   deliveredMsg(j,pay,onTime,dr);
@@ -94,6 +96,7 @@ function deliver(){
 }
 function ledger(what,amt){(P.ledger=P.ledger||[]).push([what,amt]);if(P.ledger.length>30)P.ledger.shift();}
 function recover(){
+  if(P.dmg>=100)return towToGarage();
   let best=null,bd=1e12;for(const l of LOCS){if(l.type!=='services')continue;const d=Math.hypot(l.x-P.pos.x,l.z-P.pos.z);if(d<bd){bd=d;best=l;}}
   if(P.job&&P.job.at==='hand')P.job.at=P.job.going?'bike':'bay';P.cash-=40;ledger('Recovery truck',-40);AB.bike=AB.foot=-1;P.foot=false;lookYaw=0;lookPitch=0;P.pos.set(best.x,surfaceH(best.x,best.z),best.z);P.yaw=best.yaw||0;P.v=0;P.fuel=Math.max(P.fuel,25);P.idx=-1;FT.stair=FT.lx=FT.lz=undefined;trafficFill=true;return best;
 }
