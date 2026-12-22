@@ -55,7 +55,9 @@ function heard(id,s){
     horn:num(s.h,0,1e9,0),wave:num(s.g,0,1e9,0),cars:Array.isArray(s.k)&&s.k.length<=2+45*6?s.k:null,gig:P0.gig,hornSeen:P0.hornSeen,waveSeen:P0.waveSeen};
   st.fer=s.f===0||s.f===1?s.f:-1;st.ffer=s.ff===0||s.ff===1?s.ff:-1;if(st.fer>=0){st.lx=clamp(st.x,-12,12);st.lz=clamp(st.z,-45,45);}if(st.ffer>=0){st.lfx=clamp(st.fx,-12,12);st.lfz=clamp(st.fz,-45,45);}
   st.dmg=num(s.m,0,100,0);st.pol=polHeard(s.v);st.ind=s.y===1||s.y===-1?s.y:0;st.hire=Array.isArray(s.q)&&['solo','cars','mates'].includes(s.q[1])?{stamp:Math.floor(num(s.q[0],0,1e9,0)),kind:s.q[1],by:st.name,t0:num(s.q[2],0,1e10,0),until:num(s.q[3],0,1e10,0),pace:num(s.q[4],.8,1.6,1)}:null;st.run=Array.isArray(s.x)?[num(s.x[0],0,1e9,0),num(s.x[1],-1e3,1e5,0),num(s.x[2],0,1e4,0)]:null;
-  st.room=Array.isArray(s.b)?Math.round(num(s.b[0],0,4,0)):0;st.shut=st.room&&!!s.b[2];st.inAt=st.room?num(s.b[1],0,1e15,0):0;onDeck(st);COOP.peers.set(id,st);
+  st.room=Array.isArray(s.b)?Math.round(num(s.b[0],0,4,0)):0;st.shut=st.room&&!!s.b[2];st.inAt=st.room?num(s.b[1],0,1e15,0):0;onDeck(st);
+  st.$=homeHeard(s.$);   /* what they own, the doors and the lifts (homes.js) */
+  COOP.peers.set(id,st);
   crewHeard(st,P0);
 }
 function onDeck(s){if(s.fer>=0){const b=BOATS[s.fer];s.x=b.x+s.lx;s.z=b.z+s.lz;}if(s.ffer>=0){const b=BOATS[s.ffer];s.fx=b.x+s.lfx;s.fz=b.z+s.lfz;}}
@@ -73,6 +75,7 @@ function myState(){
   /* aboard a ferry: positions are given relative to the boat, so nobody slides about on deck */
   if(AB.bike>=0){const b=BOATS[AB.bike];s.p[0]=r1(P.pos.x-b.x,100);s.p[2]=r1(P.pos.z-b.z,100);}if(P.foot&&AB.foot>=0){const b=BOATS[AB.foot];s.p[9]=r1(FT.x-b.x,100);s.p[11]=r1(FT.z-b.z,100);}
   if(P.job){const t=TIERS.indexOf(P.job.tier);if(!P.job.key)P.job.key=Math.random().toString(36).slice(2,10);s.j=[P.job.key,t,TIERS[t].cargo.indexOf(P.job.cargo),towns.indexOf(P.job.dest),Math.round(P.job.left),Math.round(P.job.cond),P.job.pay,['bay','hand','bike','shelf'].indexOf(P.job.at),towns.indexOf(P.job.from)];}
+  s.$=homeState();
   s.k=trafficList();return s;
 }
 /* the keeper tells the others where the nearby vehicles are: [ox,oz, then index,dx,y,dz,yaw,speed ...] */

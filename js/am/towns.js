@@ -136,6 +136,9 @@ for(const p of PLACES){
     addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,type,shoploc,name,s.y);addCourt(s,type);}
 }
 
+/* ---------- homes for sale (js/homes.js): after every other walk-in building, so none of them move ---------- */
+placeHomes();
+
 /* ---------- rows of buildings along every street in a place ---------- */
 const PADS_NEAR=(x,z,m)=>PADS.some(p=>!p.square&&Math.hypot(p.x-x,p.z-z)<p.r+m);
 const INDUS=MAPDATA.areas.filter(a=>a.type==='industrial'||a.type==='retail').map(a=>({type:a.type,P:polyW(a.poly)}));
@@ -202,7 +205,7 @@ const FORESTS=TER.forest.map(f=>f.P);
 const MOORS=TER.moor.map(m=>m.P);
 /* street lamps and benches, bucketed by tile */
 /* keep the way in to every shop clear */
-const doorway=(x,z)=>SHELL_REQ.some(s=>{const dx=x-s.x,dz=z-s.z,al=dx*s.ox+dz*s.oz;return al>6&&al<15&&Math.abs(dx*s.oz-dz*s.ox)<2.4;});
+const doorway=(x,z)=>SHELL_REQ.some(s=>{const dx=x-s.x,dz=z-s.z,al=dx*s.ox+dz*s.oz;return al>6&&al<15&&Math.abs(dx*s.oz-dz*s.ox)<(s.hw||2.4);});
 const LAMPS=new Map(),BENCHES=new Map(),PLANTERS=new Map();
 const bucket=(M,x,z,v)=>{const k=tileKey(x,z);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 for(const r of ROADS){

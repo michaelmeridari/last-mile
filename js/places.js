@@ -24,6 +24,11 @@ const PLG={
   bank:{s:'M16.6 7.6c-.8-1.9-2.3-2.8-4-2.8-2.6 0-4.1 1.8-4.1 4.2 0 3.2 1.4 4.8 0 8.4-.3.8-.8 1.4-1.5 1.8h10.4M6.4 12.6h7.4'},
   cafe:{f:'M4.5 9h12v5.2a4.8 4.8 0 0 1-4.8 4.8H9.3a4.8 4.8 0 0 1-4.8-4.8z',s:'M16.5 10.6h1.3a2.3 2.3 0 0 1 0 4.6h-1.5M8.4 3.6v2.6M12.6 3.6v2.6'},
   games:{f:'M7.4 7h9.2c2.8 0 4.4 2 4.9 4.8l.6 3.6c.4 2.8-2.7 3.9-4.4 1.9L15.6 15H8.4l-2.1 2.3c-1.7 2-4.8.9-4.4-1.9l.6-3.6C3 9 4.6 7 7.4 7z',c:'M7.2 8.8h1.7v1.5h1.5V12H8.9v1.5H7.2V12H5.7v-1.7h1.5zM17 10a1.1 1.1 0 1 1-2.2 0a1.1 1.1 0 1 1 2.2 0M19.2 12.2a1.1 1.1 0 1 1-2.2 0a1.1 1.1 0 1 1 2.2 0'}};
+PLK.home={name:'Homes',near:'Homes',col:'#b5603c',fg:'#fff3d8',pri:3.5};
+PLK.myhome={name:'Your home',near:'Home',col:'#ffd84a',fg:'#7c2f2a',pri:8.5};
+PLG.home={f:'M12 3.6l9 7.6-1.500 1.800-1.700-1.400V20H6.200v-8.400l-1.700 1.400L3 11.200z',c:'M10.200 14h3.600v6h-3.600z'};
+PLG.myhome={f:'M12 20.600C5.600 16.200 3.200 12.800 3.200 9.300a4.500 4.500 0 0 1 8.800-1.400a4.500 4.500 0 0 1 8.800 1.400c0 3.500-2.400 6.900-8.800 11.300z'};
+NEAR_ORDER.push('home','myhome');
 const _pls=new Map();
 /* one icon as a little canvas, px across, kept for next time */
 function plcSprite(k,px){px=Math.round(px);const id=k+px;let c=_pls.get(id);if(c)return c;const K=PLK[k],G=PLG[k];c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d');g.scale(px/32,px/32);
@@ -46,6 +51,7 @@ function placeList(){
   for(const l of LOCS)if(l.type==='services')add('fuel',l.name,l.x,l.z,{name:l.name,type:'fuel',x:l.x,z:l.z,y:l.y},['fuel','cafe']);
   for(const p of PUMPS)if(!L.some(q=>q.k==='fuel'&&Math.hypot(q.x-p.x,q.z-p.z)<120)){const q=QUAYS.find(q=>Math.hypot(q.x-p.x,q.z0-p.z)<200),n=(q?q.name+' harbour':placeOf(p.x,p.z).name)+' pump';add('fuel',n,p.x,p.z,way(n,'fuel',p.x,p.z,surfaceH(p.x,p.z)));}
   for(const q of QUAYS){const n=q.name+' Harbour';add('harbour',n,q.x,q.z0,{name:n,type:'harbour',x:q.x,z:q.z0,y:QUAY_H});}
+  homePlaces(add,way);
   L.sort((a,b)=>PLK[b.k].pri-PLK[a.k].pri);return _plc=L;
 }
 const destPlace=d=>d?placeList().find(p=>p.way===d)||placeList().find(p=>Math.hypot(p.way.x-d.x,p.way.z-d.z)<3)||null:null;
