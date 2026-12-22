@@ -47,3 +47,7 @@ for(const C of COURTS){const s=C.s,inn=C.kind==='hotel',cw=inn?0x8a5a48:C.kind==
  const sg=signBoard(inn?'GUEST PARKING':C.kind==='depot'?'COURIER BAYS':'PARKING',inn?'#ffd98a':C.kind==='depot'?'#ffb347':'#ffffff',inn?'#1f4a44':C.kind==='depot'?'#140e30':'#2a5a9a',3.4,.7,1.9,[-1.5,1.5]);sg.position.set(e*18.9,.07,8.2);g.add(sg);
  const at=(u,v)=>[s.x+s.oz*e*u+s.ox*v,s.z-s.ox*e*u+s.oz*v],rot=g.rotation.y,R=(u,v,hu,hv)=>{const[x,z]=at(u,v);addRect(x,z,hu,hv,rot);};R(15.2,-3.5,5.8,.15);R(20.9,2.5,.15,6.1);if(inn){const[x,z]=at(15.4,0);addRoof(x,z,4.9,3.1,rot);}for(const u of[17.4,20.4]){const[x,z]=at(u,8.2);addCirc(x,z,.12);}
  {const l=new THREE.Mesh(new THREE.PlaneGeometry(12,9),poolMat);l.rotation.x=-Math.PI/2;l.position.set(e*15.4,.1,.5);l.renderOrder=2;g.add(l);POOLS.add(l);}}
+/* motorcycle bays by the café door at every services */
+for(const v of SERVICES){const y=v.pad.pts[0].y,g=new THREE.Group(),p=new GB(),W=0xe6e4dc;g.position.set(v.x+v.nx*17.6,y+.05,v.z+v.nz*17.6);g.rotation.y=Math.atan2(v.nx,v.nz);scene.add(g);
+ p.box(-6.4,0,-2.6,6.4,.012,2.9,new THREE.Color(.26,.27,.30));for(let k=0;k<=6;k++)p.box(-6.35+k*2.1,.012,-2.4,-6.25+k*2.1,.016,2.6,W,true);p.box(-6.35,.012,2.55,6.35,.016,2.65,W,true);
+ const m=new THREE.Mesh(p.build(),furnMat);m.receiveShadow=true;g.add(m);const sg=signBoard('MOTORCYCLES','#ffffff','#2a5a9a',3,.62,1.7,[-1.3,1.3]);sg.position.set(-4.4,0,3.4);sg.rotation.y=Math.PI;g.add(sg);for(const x of[-5.7,-3.1]){const q=g.localToWorld(new THREE.Vector3(x,0,3.4));addCirc(q.x,q.z,.12);}}

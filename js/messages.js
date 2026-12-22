@@ -24,7 +24,7 @@ function optsFor(who){
 }
 function helpMenu(){const T=(l,...s)=>[l,()=>tell('dispatch',s)];
   tell('dispatch',['Course. What\'s puzzling you?'],[
-    T('Riding','{w} to go, {s} to brake, {a} and {d} to steer. Once you\'ve stopped, hold {s} to back up.','{l} goes through your lights: dipped, full beam, off. The mouse wheel sets a speed limiter.','Every key is in Controls on the pause screen ({p}), and you can change any of them.'),
+    T('Riding','{w} to go, {s} to brake, {a} and {d} to steer. Once you\'ve stopped, hold {s} to back up.','{q} and {e} are your indicators, and people do tend to let you in. {l} goes through your lights: dipped, full beam, off. The mouse wheel sets a speed limiter.','Every key is in Controls on the pause screen ({p}), and you can change any of them.'),
     T('Jobs and pay','Ask me for work, or see the desk inside any depot. Your parcel\'s in your bay out the back: {e} to pick it up, and again by the bike to strap it on.','At the other end, carry it in, put it under the right sign in the back, then tell the desk. You get paid on condition, with a bit extra if you\'re quick.','Distance and time left are across the top of your GPS. The little crate on your dash is how the parcel\'s feeling.'),
     T('Fuel and keeping warm','Park by a pump at any services, get off with {b}, then hold {f}.','Cafés are the cure for cold. Walk in and press {e} at the counter.'),
     T('Riding with a mate','Both on the same link and you\'ll share the roads. {g} beeps or waves, {j} joins their delivery and {u} catches you up to them.')]);}
@@ -50,7 +50,7 @@ function firstShift(){
   tell('dispatch',[greeting()+'! Maud here, on dispatch at Last Mile. Welcome to Aldmoor.','You\'re in room '+P.room+' at the Lantern Hotel, on us. I\'ll send you your work on here, and anything else you need to know.'],more);
 }
 function getUp(){MSG.step=2;tell('dispatch',['Lovely. It\'s {w} {a} {s} {d} to get about, with the mouse to look round. Hold {shift} if you\'re in a hurry.','Your bike\'s in the hotel\'s parking bays. Open your door with {e}, go down the corridor and out through the lobby, then turn '+(HOTEL.s.sd>0?'left':'right')+'. Stand next to it and press {b} to get on.'],[['On my way down',null,'tut'],['Can I change the keys?',()=>tell('dispatch',['You can. Press {p} to pause, then Controls. Everything\'s listed there.']),'tut']]);}
-function onBike(){MSG.step=3;MSG.opt.dispatch=[];const d=HOTEL.depot;MSG.way=d;tell('dispatch',['There you are. {w} to go, {s} to brake, {a} and {d} to steer. Hold {s} once you\'ve stopped to back up.','The left-hand screen on your bars is the GPS. I\'ve set it for our '+d.name+' depot, so follow the green line.']);}
+function onBike(){MSG.step=3;MSG.opt.dispatch=[];const d=HOTEL.depot;MSG.way=d;tell('dispatch',['There you are. {w} to go, {s} to brake, {a} and {d} to steer. Hold {s} once you\'ve stopped to back up. {q} and {e} are your indicators.','The left-hand screen on your bars is the GPS. I\'ve set it for our '+d.name+' depot, so follow the green line.']);}
 function atDepot(){MSG.step=4;tell('dispatch',['That\'s the depot. Pull up outside, get off with {b} and walk in. Press {e} at the desk to see what\'s going.','Take any job you fancy. The number of the job picks it.']);}
 function firstJob(j){MSG.step=5;tell('dispatch',['Good choice. Your parcel\'s out the back, in bay '+(myBay()+1)+'. It\'s through the yellow doorway next to the desk.','Press {e} to pick it up, carry it out, and press {e} by the bike to strap it on. Nobody\'s timing you until then.']);}
 

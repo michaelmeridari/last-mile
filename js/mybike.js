@@ -33,7 +33,7 @@ function riderHand(s){
 function makeCourierBike(opts){
   opts=opts||{};
   const L=(c,flat)=>new THREE.MeshLambertMaterial({color:c,flatShading:!!flat});
-  const body=L(opts.col||BIKE_COL,true),black=L(0x1b1c22),grey=L(0x55596a),chrome=L(0x9aa0ad),tyre=L(0x121216),seatM=L(0x24252c,true),cream=L(0xf3e6c8),amber=new THREE.MeshBasicMaterial({color:0xffa630}),glove=L(0xb9854f,true),jacket=L(0x3a4a6a,true),mirFace=new THREE.MeshBasicMaterial({color:0x8fa3b8});
+  const body=L(opts.col||BIKE_COL,true),black=L(0x1b1c22),grey=L(0x55596a),chrome=L(0x9aa0ad),tyre=L(0x121216),seatM=L(0x24252c,true),cream=L(0xf3e6c8),ind=[new THREE.MeshBasicMaterial({color:0xa8641a}),new THREE.MeshBasicMaterial({color:0xa8641a})],glove=L(0xb9854f,true),jacket=L(0x3a4a6a,true),mirFace=new THREE.MeshBasicMaterial({color:0x8fa3b8});
   const g=new THREE.Group();
   const add=(par,geo,mat,x,y,z,rx,ry,rz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;par.add(m);return m;};
   /* a tube between two points */
@@ -73,7 +73,7 @@ function makeCourierBike(opts){
   add(g,new THREE.BoxGeometry(.26,.12,.58),seatM,0,.84,.28,-.04);
   add(g,new THREE.BoxGeometry(.22,.14,.36),body,0,.82,.66,-.12);
   add(g,new THREE.BoxGeometry(.14,.05,.04),opts.tail||L(0xff3030),0,.8,.86);
-  for(const s of[-1,1])add(g,new THREE.BoxGeometry(.05,.035,.06),amber,s*.13,.79,.86);
+  for(const s of[-1,1])add(g,new THREE.BoxGeometry(.05,.035,.06),ind[s<0?0:1],s*.13,.79,.86);
   add(g,new THREE.BoxGeometry(.18,.12,.015),L(0xf2c230),0,.57,1.01,-.2);
   /* luggage rack: plate and rails; the top box only rides on it when there's a delivery */
   add(g,new THREE.BoxGeometry(.32,.025,.32),black,0,.91,.68);
@@ -103,7 +103,7 @@ function makeCourierBike(opts){
   const hlG=new THREE.Group();hlG.position.set(0,-.08,-.15);hlG.rotation.x=-.38;steer.add(hlG);
   add(hlG,new THREE.CylinderGeometry(.11,.11,.12,14),black,0,0,0,Math.PI/2);
   add(hlG,new THREE.CircleGeometry(.09,14),opts.head||L(0xfff6dc),0,0,-.062,0,Math.PI);
-  for(const s of[-1,1]){tube(hlG,V(s*.1,-.02,.02),V(s*.2,-.02,.03),.012,black);add(hlG,new THREE.BoxGeometry(.05,.035,.045),amber,s*.225,-.02,.03);}
+  for(const s of[-1,1]){tube(hlG,V(s*.1,-.02,.02),V(s*.2,-.02,.03),.012,black);add(hlG,new THREE.BoxGeometry(.05,.035,.045),ind[s<0?0:1],s*.225,-.02,.03);}
   /* bars on risers, grips, levers, mirrors, dash on a bracket */
   const hands=[],yoke=new THREE.Group();yoke.position.set(0,.12,.02);yoke.rotation.x=-.38;steer.add(yoke);
   /* risers run from the top clamp up to the bar, so the bars are joined to the fork */
@@ -130,7 +130,7 @@ function makeCourierBike(opts){
     add(dg,new THREE.BoxGeometry(.33,.18,.03),grey,0,0,-.017);
     add(dg,new THREE.PlaneGeometry(.3,.15),new THREE.MeshBasicMaterial({map:opts.dash}),0,0,.001);
   }
-  return{g,hands,bodyMat:body,standMesh,steer,front,rear,R,crate,yoke,box,labelC,labelT,cargo:null};
+  return{g,ind,hands,bodyMat:body,standMesh,steer,front,rear,R,crate,yoke,box,labelC,labelT,cargo:null};
 }
 
 /* the cargo label on the top box: a symbol for what's inside and its name */
@@ -148,6 +148,8 @@ function cargoSymbol(g,name,x,y){
   else {rr_(-28,-24,56,50);g.stroke();g.beginPath();g.moveTo(-28,-6);g.lineTo(28,-6);g.moveTo(0,-24);g.lineTo(0,26);g.stroke();}
   g.restore();
 }
+/* side: -1 left, 1 right, 0 neither */
+function setBikeInd(bk,side){const on=side&&(FX.time.value*1.45)%1<.5;for(const i of[0,1])bk.ind[i].color.setHex(on&&side===(i?1:-1)?0xffd070:0xa8641a);}
 function setBikeCargo(bk,job){
   const key=job?job.cargo:'';if(bk.cargo===key)return;bk.cargo=key;
   bk.box.visible=!!job;if(!job)return;

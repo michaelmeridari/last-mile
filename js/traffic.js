@@ -95,7 +95,9 @@ function updateTraffic(dt,live){
       target=Math.min(target,gap<2.5?0:ok+(gap-8)*.45);}
     v.pb=false;for(const u of users){const rx=u.x-mp.x,rz=u.z-mp.z,al=rx*fx+rz*fz,lt=rx*lx+rz*lz;
       if(al>0&&al<40&&Math.abs(lt)<2.2&&Math.abs(u.y-mp.y)<3){const gap=al-v.halfLen-1,pv=Math.max(0,u.v*(u.fx*fx+u.fz*fz));
-        target=Math.min(target,gap<2.5?0:pv+(gap-8)*.45);if(u.me&&gap<30&&v.cruise*(v.cruise>2?1:25)-pv>5)v.pb=true;}}
+        target=Math.min(target,gap<2.5?0:pv+(gap-8)*.45);if(u.me&&gap<30&&v.cruise*(v.cruise>2?1:25)-pv>5)v.pb=true;}
+      /* somebody beside or just ahead is indicating into this lane: ease off and leave them a gap */
+      else if(u.ind&&al>-4&&al<34&&lt*u.ind<-1.4&&lt*u.ind>-6.5&&Math.abs(u.y-mp.y)<3&&u.fx*fx+u.fz*fz>.75){const pv=Math.max(3,u.v);target=Math.min(target,Math.max(pv*.55,pv+(al-13)*.4));}}
     /* junctions: give way unless we're on the bigger road going straight on */
     const toEnd=v.dir>0?v.e.s1-v.s:v.s-v.e.s0,node=v.dir>0?v.e.b:v.e.a;
     if(toEnd<26&&!node.mw&&nodeBusy(node)){

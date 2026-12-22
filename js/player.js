@@ -11,6 +11,11 @@ if(hot?.ready)hot.ready(restore);else restore(hot?.data);
 
 /* headlight: W.light picks one of these */
 const LIGHTS=['Dipped headlight','Full beam','Lights off'];
+/* indicators: W.ind is -1 left, 1 right. They cancel themselves once you've turned, or after a while going straight */
+W.ind=0;let _iy=0,_it=0,_ik=false;
+function indicate(s){W.ind=W.ind===s?0:s;_iy=P.yaw;_it=0;_ik=false;}
+function updateInd(dt){if(!W.ind)return;if(P.foot){W.ind=0;return;}const on=(FX.time.value*1.45)%1<.5;if(on!==_ik){_ik=on;sfx('indicator-tick',on?.5:.35);}
+  if(P.v>4&&Math.abs(P.steer)<.12)_it+=dt;const d=Math.atan2(Math.sin(P.yaw-_iy),Math.cos(P.yaw-_iy));if(Math.abs(d)>.6&&Math.abs(P.steer)<.2||_it>11)W.ind=0;}
 /* ---------- input ---------- */
 const keys={};
 let phoneOpen=false,started=false,paused=false,boardOpen=false,locked=false,dragging=false,lookYaw=0,lookPitch=0,lastLook=0;
@@ -25,13 +30,14 @@ addEventListener('keydown',e=>{
   if(k==='escape'&&phoneOpen){setPhone(false);return;}
   if(k==='p'||(k==='escape'&&!locked)){setPause(!paused);return;}
   if(paused)return;
-  if(k==='e'){if(!(P.foot&&!P.inside&&!nearLoc()&&talk()))interact();}
+  if(k==='e'&&!P.foot&&!e.repeat)indicate(1);if(k==='q'&&!P.foot&&!e.repeat)indicate(-1);
+  if(k==='e'&&P.foot){if(!(P.foot&&!P.inside&&!nearLoc()&&talk()))interact();}
   if(k==='h'){W.horizon=!W.horizon;$('hz').textContent='Lean: '+(W.horizon?'locked':'on');toast(W.horizon?'Horizon locked':'Camera leans with the bike');}
   if(k==='c'){W.lookLock=!W.lookLock;toast(W.lookLock?'Free look locked':'Free look returns to centre');}
   if(k==='k'&&coopGuest())toast(coopGuest().name+' keeps the weather');else if(k==='k'){W.rainT=W.rainT>.3?0:1;W.wxTimer=240;toast(W.rainT?'Rain rolling in':'Rain clearing');}
   if(k==='n'){W.mute=!W.mute;}
   if(k==='r'&&!e.repeat)ringRecovery();
-  if(k==='q'){if(P.foot)radioHop();else{radio.dialOpen=!radio.dialOpen;radio.dirty=true;}}
+  if(k==='m'){if(P.foot)radioHop();else{radio.dialOpen=!radio.dialOpen;radio.dirty=true;}}
   if(k==='['||k===']'){VOL.radio=clamp(VOL.radio+(k===']'?.1:-.1),0,1);saveVol();$('vRadio').value=Math.round(VOL.radio*100);$('vRadioN').textContent=$('vRadio').value;toast('Radio volume '+Math.round(VOL.radio*100)+'%');}
   if(k==='tab'){e.preventDefault();setPhone(!phoneOpen);}
   if(k==='b')toggleFoot();

@@ -74,7 +74,7 @@ function phoneHTML(night){
     const d=gpsDest();h+=C('ROUTE',d?`<b>${d.name}</b><div class="dim">${(routeDist(d)/1000).toFixed(1)} km by road</div>`:'<div class="dim">No active job. Pick one up at a depot.</div>');}
   if(phApp==='radio'){const st=radio.st>=0?STATIONS[radio.st]:null,fq=radio.freq<OFF_BELOW?'Off':radio.freq.toFixed(1)+' FM';
     h+=C('NOW PLAYING',`<div class="row"><b>${st?st.name:fq==='Off'?'Off':'Static'}</b><span class="dim">${fq}</span></div>${st?`<div class="dim">${st.tag}</div>`:''}<div style="margin-top:6px" class="dim">Volume</div>${bar(VOL.radio*100,'#5fe3ff')}`);
-    h+=C('STATIONS',STATIONS.map(x=>`<div class="row"><span>${x.name}</span><span class="dim">${x.f.toFixed(1)}</span></div>`).join('')+'<div class="dim" style="margin-top:4px">'+keyLabel('q')+' tunes · '+keyLabel('[')+' '+keyLabel(']')+' volume</div>');}
+    h+=C('STATIONS',STATIONS.map(x=>`<div class="row"><span>${x.name}</span><span class="dim">${x.f.toFixed(1)}</span></div>`).join('')+'<div class="dim" style="margin-top:4px">'+keyLabel('m')+' tunes · '+keyLabel('[')+' '+keyLabel(']')+' volume</div>');}
   if(phApp==='bike'){const bd=Math.hypot(bodyX()-P.pos.x,bodyZ()-P.pos.z);
     h+=C('YOUR BIKE',`<div class="row"><span>Fuel</span><span>${Math.round(P.fuel)}%</span></div>${bar(P.fuel,'#ffb347')}<div class="row" style="margin-top:6px"><span>${P.foot?'Parked':'Riding'}</span><span class="dim">${P.foot?Math.round(bd)+' m away':''}</span></div>`);
     h+=C('',`<div class="dim">Garages coming soon</div>`);}

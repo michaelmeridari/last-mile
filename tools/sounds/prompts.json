@@ -1314,5 +1314,10 @@
   ],
   "text": "Raven takes it! Raven is your winner!",
   "takes": 1
+ },
+ "indicator-tick": {
+  "prompt": "One soft mechanical relay click of a motorcycle turn signal, very short, dry, close.",
+  "seconds": 0.5,
+  "takes": 1
  }
 }

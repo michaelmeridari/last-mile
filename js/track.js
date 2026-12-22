@@ -43,6 +43,9 @@ const standH=v=>{const k=Math.floor((STAND.v0-v)/STAND.deep);return k<0?0:.3+Mat
  for(let i=0;i<20;i++)for(let j=0;j<3;j++)sp(j*.5,j*.5+.5,-5+i*.5,-4.5+i*.5,(i+j)%2?W1:K);
  for(let k=0;k<7;k++){const l=k%2?2.1:-2.1,q=-7-k*5.5+2.5;sp(q-.12,q,l-1.2,l+1.2,W1);for(const s of[-1,1])sp(q-1.6,q,l+s*1.2-.06,l+s*1.2+.06,W1);}
  const m=new THREE.Mesh(g.build(),new THREE.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-40}));m.receiveShadow=true;TRKG.add(m);}
+/* floodlit after dark: pools of light round the lap, over the paddock and on the stand */
+{const L=[];for(let q=0;q<CLEN;q+=24){const a=trackPt(q,0);L.push([a.x-TRK.x,.13,a.z-TRK.z,a.yaw,30,40]);}for(const x of[-80,-30,20,75])for(const z of[-104,-132,-165])L.push([x,.11,z,0,60,44]);
+ const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),poolMat,L.length),o=new THREE.Object3D();im.frustumCulled=false;im.renderOrder=2;L.forEach(([x,y,z,r,w,d],i)=>{o.position.set(x,y,z);o.rotation.y=r;o.scale.set(w,1,d);o.updateMatrix();im.setMatrixAt(i,o.matrix);});TRKG.add(im);POOLS.add(im);}
 /* the crowd */
 {const L=[],r=mulberry(4711);for(let k=0;k<STAND.rows;k++)for(const[a,b]of[[-24.6,-13],[-11.4,-.8],[.8,11.4],[13,24.6]])for(let x=a;x<b-.3;x+=.58)if(r()<.30)L.push(look(r,{x:x+.27,y:.3+k*STAND.rise-.06,z:STAND.v0-k*STAND.deep-.62,yaw:Math.PI,pose:r()<.2?11:10}));
  for(let k=0;k<11;k++)L.push(look(r,{x:-48+r()*98,y:.04,z:-96.7-r()*.8,yaw:Math.PI+(r()-.5)*.6,pose:r()<.4?3:0}));

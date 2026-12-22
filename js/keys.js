@@ -2,9 +2,9 @@
    The game's own code always asks about the default key ('e', 'b' ...). gameKey(event) turns whatever was really
    pressed into that, so rebinding happens in one place. Arrow keys, Esc and the numbers in menus stay fixed. */
 const KEY_GROUPS=[
-  ['Riding',[['w','Throttle'],['s','Brake, or walk the bike back'],['a','Steer left'],['d','Steer right'],['l','Lights: dipped, full beam, off'],['x','Speed limiter off'],['h','Horizon lock'],['c','Lock free look'],['r','Ring recovery']]],
-  ['Out and about',[['b','Get off or on the bike'],['e','Use, deliver, say hello'],['f','Refuel (hold)'],['shift','Run'],['tab','Phone']]],
-  ['Sound',[['q','Radio dial'],['[','Radio quieter'],[']','Radio louder'],['n','Mute everything']]],
+  ['Riding',[['w','Throttle'],['s','Brake, or walk the bike back'],['a','Steer left'],['d','Steer right'],['q','Indicate left'],['e','Indicate right (on foot: use)'],['l','Lights: dipped, full beam, off'],['x','Speed limiter off'],['h','Horizon lock'],['c','Lock free look'],['r','Ring recovery']]],
+  ['Out and about',[['b','Get off or on the bike'],['f','Refuel (hold)'],['shift','Run'],['tab','Phone']]],
+  ['Sound',[['m','Radio dial'],['[','Radio quieter'],[']','Radio louder'],['n','Mute everything']]],
   ['With a mate',[['g','Beep, or wave on foot'],['j','Join their delivery'],['u','Hop to where they are']]],
   ['Game',[['p','Pause'],['t','Test: speed up time (hold)'],['k','Test: rain on or off']]]];
 const KEY_IDS=KEY_GROUPS.flatMap(g=>g[1].map(r=>r[0])),BIND={};let UNBIND={};

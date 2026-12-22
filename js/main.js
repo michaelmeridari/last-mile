@@ -15,7 +15,7 @@ function frame(now){
 
   /* time & weather */
   W.hour+=dt*(keys['t']?0.5:0.025);if(W.hour>=24){W.hour-=24;W.day++;}
-  updateFerries(dt,live);updateBorder(dt);updateWildlife(dt,live);updateTrack(dt,live);updateDoors(dt);
+  updateFerries(dt,live);updateBorder(dt);updateWildlife(dt,live);updateTrack(dt,live);updateDoors(dt);updateInd(dt);
   W.wxTimer-=dt;if(W.wxTimer<0){W.rainT=rnd()<.35?rr(.6,1):0;W.wxTimer=rr(80,170);}
   W.rain+=clamp(W.rainT-W.rain,-dt*.06,dt*.06);
   const night=applyTime(W.hour,W.rain);
@@ -192,6 +192,8 @@ function frame(now){
     D.font=F('800',25);D.fillStyle=P.limiter?'#7cf2a0':'#6a7488';D.fillText(P.limiter?'LIM '+P.limiter:'LIM OFF',446,166);
     /* headlight tell-tale: green dipped, blue full beam */
     {const c=W.light===2?'#39435a':W.light?'#4a9dff':'#7cf2a0';D.strokeStyle=D.fillStyle=c;D.lineWidth=5;D.beginPath();D.arc(52,72,17,-Math.PI/2,Math.PI/2);D.closePath();W.light===2?D.stroke():D.fill();for(let k=0;k<4;k++){const y=59+k*8.6;D.beginPath();D.moveTo(42,y);D.lineTo(22,y+(W.light===1?0:6));D.stroke();}}
+    /* indicator tell-tales either side of the rev bar */
+    if(W.ind&&(FX.time.value*1.45)%1<.5){const s=W.ind,x=s<0?30:482;D.fillStyle='#05070d';D.fillRect(x-28,6,56,40);D.fillStyle='#4aff7a';D.beginPath();D.moveTo(x+s*24,25);D.lineTo(x,8);D.lineTo(x,17);D.lineTo(x-s*20,17);D.lineTo(x-s*20,33);D.lineTo(x,33);D.lineTo(x,42);D.fill();}
     D.textAlign='left';D.fillStyle='#fff';D.font=F('italic 800',36);D.fillText(String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'),22,206);
     /* cargo: an open crate, empty or with a parcel in it, coloured by condition */
     {const x=140,y=184;const c=bikeLoaded()?(P.job.cond>70?'#7cf2a0':P.job.cond>40?'#ffd36a':'#ff6a5a'):'#4a5468';
