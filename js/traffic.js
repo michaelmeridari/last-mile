@@ -7,8 +7,8 @@ const headM=new THREE.MeshBasicMaterial({color:0xfff6dc}),tailM=new THREE.MeshBa
    in front, and giving way at junctions: whoever is on the bigger road goes first, otherwise
    first come first served. Cars that drift too far away are moved somewhere near you. */
 const TRAFFIC_N=90,T_NEAR=1300,T_FAR=1750;
-const LANES={motorway:[4.2,8.2],ring:[2.7],a:[2.8],b:[2.3],lane:[1.7],street:[2.3],bridge:[2.8],pad:[0],slip:[0],roundabout:[0]};
-const SPAWN_W={motorway:1,ring:.7,a:.75,b:.45,lane:.22,street:.3,bridge:.15,slip:.12,roundabout:.08,pad:0};
+const LANES={motorway:[4.2,8.2],dual:[3.9,7.6],ring:[2.7],a:[2.8],b:[2.3],lane:[1.7],street:[2.3],bridge:[2.8],pad:[0],slip:[0],roundabout:[0]};
+const SPAWN_W={motorway:1,dual:.9,ring:.7,a:.75,b:.45,lane:.22,street:.3,bridge:.15,slip:.12,roundabout:.08,pad:0};
 const traffic=[];
 for(let k=0;k<TRAFFIC_N;k++){
   const truck=k%6===0,rural=!truck&&k%9===1;
@@ -18,8 +18,9 @@ for(let k=0;k<TRAFFIC_N;k++){
 }
 /* edges by 500 m cell, for finding roads near you */
 const EGRID=new Map(),EG_S=500;
-for(const e of GEDGES){if(!(e.r.cls in SPAWN_W))continue;const m=roadPointAt(e.r,(e.s0+e.s1)/2),k=Math.floor(m.x/EG_S)+','+Math.floor(m.z/EG_S);
-  let l=EGRID.get(k);if(!l)EGRID.set(k,l=[]);l.push(e);}
+for(const e of GEDGES){if(!(e.r.cls in SPAWN_W))continue;/* long stretches go in as pieces, so there's traffic all along them and not just near the middle */
+  const n=Math.max(1,Math.round(e.len/450));for(let i=0;i<n;i++){const sa=lerp(e.s0,e.s1,i/n),sb=lerp(e.s0,e.s1,(i+1)/n),m=roadPointAt(e.r,(sa+sb)/2),k=Math.floor(m.x/EG_S)+','+Math.floor(m.z/EG_S);
+  let l=EGRID.get(k);if(!l)EGRID.set(k,l=[]);l.push({e,sa,sb});}}
 let nearEdges=[],nearAt=-9;
 function refreshNear(x,z){nearEdges=[];const gx=Math.floor(x/EG_S),gz=Math.floor(z/EG_S),n=Math.ceil(T_NEAR/EG_S);
   for(let a=gx-n;a<=gx+n;a++)for(let b=gz-n;b<=gz+n;b++){const l=EGRID.get(a+','+b);if(l)for(const e of l)nearEdges.push(e);}}
@@ -37,7 +38,7 @@ function planNext(v){
   if(!opts.length){v.next=v.e.bwd&&v.dir>0||v.e.fwd&&v.dir<0?{e:v.e,dir:-v.dir}:null;return;}
   const[hx,hz]=tangent(v.e,v.dir>0?v.e.s1-.5:v.e.s0+.5,v.dir);let tot=0;
   for(const o of opts){const[ox,oz]=tangent(o.e,o.dir>0?o.e.s0+.5:o.e.s1-.5,o.dir),dot=hx*ox+hz*oz;
-    let w=.3+Math.max(0,dot)*1.5;if(o.e.r===v.e.r)w*=2.5;
+    const rp=RC[v.e.r.cls].pri,big=rp>=nodePri(n,v.e.r);o.on_=dot>.92&&o.e.r.cls===v.e.r.cls&&o.e.r.cls!=='street'||big&&rp>RC[o.e.r.cls].pri&&ox*hz-oz*hx>.2;o.gap=big?2.5:7;let w=.3+Math.max(0,dot)*1.5;if(o.e.r===v.e.r)w*=2.5;
     if(v.e.r.cls==='motorway'&&o.e.r.cls==='motorway')w*=6;
     if(v.e.r.cls==='roundabout'&&o.e.r.cls==='roundabout')w*=1.2;
     if(dot<-.6)w*=.1;
@@ -48,13 +49,13 @@ function planNext(v){
 }
 function laneXYZ(v){const p=roadPointAt(v.e.r,v.s),L=v.lane*v.dir;return{x:p.x+p.tz*L,y:p.y,z:p.z-p.tx*L,tx:p.tx*v.dir,tz:p.tz*v.dir,lim:p.lim};}
 function spawnOne(v,minD,px,pz){
-  for(let t=0;t<30;t++){if(!nearEdges.length)return false;const e=nearEdges[Math.floor(rnd()*nearEdges.length)];
+  for(let t=0;t<30;t++){if(!nearEdges.length)return false;const ne=nearEdges[Math.floor(rnd()*nearEdges.length)],e=ne.e;
     if(rnd()>SPAWN_W[e.r.cls])continue;if(v.rural&&!(e.r.cls==='lane'||e.r.cls==='b'))continue;
-    const s=lerp(e.s0,e.s1,rnd()),m=roadPointAt(e.r,s),d=Math.hypot(m.x-px,m.z-pz);if(d<minD||d>T_NEAR)continue;
+    const s=lerp(ne.sa,ne.sb,rnd()),m=roadPointAt(e.r,s),d=Math.hypot(m.x-px,m.z-pz);if(d<minD||d>T_NEAR)continue;
     if(mateNear(m.x,m.z,minD))continue;   /* nothing pops up in front of your mate either */
     let dir=e.fwd&&e.bwd?(rnd()<.5?1:-1):e.fwd?1:-1;
     let clash=false;for(const o of traffic)if(o.on&&Math.hypot(o.mesh.position.x-m.x,o.mesh.position.z-m.z)<30){clash=true;break;}if(clash)continue;
-    v.e=e;v.s=s;v.dir=dir;v.laneIx=Math.floor(rnd()*2);v.lane=laneFor(v,e);v.on=true;v.wait=0;v.claim=null;
+    v.e=e;v.s=s;v.dir=dir;v.laneIx=Math.floor(rnd()*2);v.lane=v.lt=laneFor(v,e);v.on=true;v.wait=0;v.claim=null;
     v.cruise=v.rural?rr(10,13):v.truck?rr(22,25):rr(.88,1.06);
     const q=laneXYZ(v);v.speed=Math.min(v.cruise>2?v.cruise:q.lim/3.6*v.cruise,q.lim/3.6)*.8;
     v.mesh.position.set(q.x,q.y,q.z);v.yaw=Math.atan2(-q.tx,-q.tz);v.mesh.rotation.set(0,v.yaw,0);v.mesh.visible=true;planNext(v);return true;}
@@ -102,12 +103,12 @@ function updateTraffic(dt,live){
     const toEnd=v.dir>0?v.e.s1-v.s:v.s-v.e.s0,node=v.dir>0?v.e.b:v.e.a;
     if(node.sig){const a=armOf(node.sig,v.e,v.dir);if(a&&toEnd<60){const h=sigPhase(node.sig,a.grp),gap=toEnd-a.stop-v.halfLen-.6;if(h!==2&&gap>-1.5&&!(h===3&&gap<v.speed*1.1))target=Math.min(target,gap<.6?0:Math.sqrt(7*gap));}}
     else if(toEnd<26&&!node.mw&&nodeBusy(node)){
-      const through=v.next&&v.next.e.r===v.e.r,major=through&&RC[v.e.r.cls].pri>=nodePri(node,v.e.r);
+      const through=v.next&&(v.next.e.r===v.e.r||v.next.on_),major=through&&RC[v.e.r.cls].pri>=nodePri(node,v.e.r);
       const onRound=v.e.r.cls==='roundabout';
       if(major||onRound&&v.next&&v.next.e.r.cls==='roundabout'){node.busy=now;}
       else if(v.claim!==node){
         const free=(!node.claim||node.claim===v||now-node.claimT>6)&&now-(node.busy||-9)>1.6;
-        if(free||v.wait>7){if(v.claim&&v.claim.claim===v)v.claim.claim=null;node.claim=v;node.claimT=now;v.claim=node;v.wait=0;}
+        if(free||v.wait>(v.next?v.next.gap||7:7)){if(v.claim&&v.claim.claim===v)v.claim.claim=null;node.claim=v;node.claimT=now;v.claim=node;v.wait=0;}
         else{target=Math.min(target,Math.max(0,(toEnd-v.halfLen-3)*.6));if(v.speed<1)v.wait+=dt;}}
       else node.busy=now;}
     if(v.claim&&v.claim!==node){const c=v.claim;if(Math.hypot(c.x-mp.x,c.z-mp.z)>v.halfLen+8){if(c.claim===v)c.claim=null;v.claim=null;}}
@@ -120,8 +121,14 @@ function updateTraffic(dt,live){
     while(step>0&&guard++<4){const left=v.dir>0?v.e.s1-v.s:v.s-v.e.s0;
       if(step<left){v.s+=step*v.dir;step=0;break;}
       step-=Math.max(0,left);if(!v.next){despawn(v);break;}
-      v.e=v.next.e;v.dir=v.next.dir;v.s=v.dir>0?v.e.s0:v.e.s1;v.lane=laneFor(v,v.e);planNext(v);}
+      const was=v.e.r.cls,o=tangent(v.e,v.s,v.dir);v.e=v.next.e;v.dir=v.next.dir;v.s=v.dir>0?v.e.s0:v.e.s1;v.lane=v.lt=laneFor(v,v.e);
+      /* running on along a wide road, or on and off one: start from where the car is and drift across to its new lane */
+      if((LANES[was]||[]).length>1||(LANES[v.e.r.cls]||[]).length>1){const p=roadPointAt(v.e.r,v.s),tx=p.tx*v.dir,tz=p.tz*v.dir;if(o[0]*tx+o[1]*tz>.9)v.lane=clamp((mp.x-p.x)*tz-(mp.z-p.z)*tx,0,v.e.r.wide||v.e.r.half);}
+      planNext(v);}
     if(!v.on)continue;
+    /* the lanes close up before a dual carriageway ends */
+    if(v.e.r.cls==='dual'&&v.next&&v.next.e.r.cls!=='dual'&&(v.dir>0?v.e.s1-v.s:v.s-v.e.s0)<190)v.lt=LANES.dual[0];
+    v.lane+=clamp(v.lt-v.lane,-3*dt,3*dt);
     const t=laneXYZ(v),k=1-Math.exp(-dt*7);
     mp.x+=(t.x-mp.x)*k;mp.z+=(t.z-mp.z)*k;mp.y+=(t.y-mp.y)*Math.min(1,k*1.5);
     const yaw=Math.atan2(-t.tx,-t.tz);let dy=yaw-v.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));v.yaw+=dy*Math.min(1,dt*6);v.mesh.rotation.y=v.yaw;

@@ -3,7 +3,7 @@
    colours. Two groups of arms take turns: green, amber, red, then the red and amber together before green. */
 const SIGS=[],SIG_CYC=46;
 {
-  for(const n of GNODES){if(n.mw)continue;const arms=[];let bad=false;for(const e of new Set(n.out)){const c=e.r.cls;if(!['street','a','b','ring'].includes(c)){bad=true;break;}
+  for(const n of GNODES){if(n.mw)continue;const arms=[];let bad=false;for(const e of new Set(n.out)){const c=e.r.cls;if(!['street','a','dual','b','ring'].includes(c)){bad=true;break;}
       if(e.a===n)arms.push({e,dir:-1});if(e.b===n)arms.push({e,dir:1});}   /* dir: which way along the road leads to the node */
     if(bad||arms.length<4||arms.some(a=>a.e.len<34))continue;const p=placeOf(n.x,n.z),u=Math.hypot(n.x-p.x,n.z-p.z)/p.R;if(u>1)continue;
     const main=arms.some(a=>a.e.r.cls!=='street');if(!main&&!(p.type==='city'&&u<.62&&((Math.round((n.x-p.x)/200)+Math.round((n.z-p.z)/200))&1)===0))continue;

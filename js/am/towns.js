@@ -9,7 +9,7 @@ function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a
 /* is this point on (or close to) any road? */
 function nearRoad(x,z,m){const r=roadAt(x,z);return!!(r&&r.d<r.r.half+m);}
 const placeOf=(x,z)=>{let b=null,bd=1e9;for(const p of PLACES){const d=Math.hypot(x-p.x,z-p.z)/p.R;if(d<bd){bd=d;b=p;}}return b;};
-const ORDINARY=new Set(['a','b','lane','street','ring','pedestrian','promenade']);
+const ORDINARY=new Set(['a','dual','b','lane','street','ring','pedestrian','promenade']);
 
 /* walk-in shell size (buildings.js loads later, so its SHW/SHD aren't ready yet) */
 const SHW=18,SHD=14;
@@ -27,11 +27,12 @@ function footprintClear(cx,cz,ox,oz,w,d,m){
 
 /* place a walk-in shell beside a road sample: (side) picks which side, along slides it to a clear spot.
    Returns {x,z,ox,oz,y,front:{x,z}} or null */
-function shellBeside(r,i,side,gap){
+function shellBeside(r,i,side,gap,flat){
   for(const slide of[0,3,-3,6,-6,10,-10,15,-15]){
     const k=clamp(i+slide,0,r.n-1),p=r.pts[k],nx=-p.tz*side,nz=p.tx*side;
     /* not off a bridge, and the ground there must be near road level */
     if(r.pts.slice(Math.max(0,k-6),k+7).some(q=>q.br))continue;
+    if(flat&&Math.abs(r.pts[Math.max(0,k-2)].y-r.pts[Math.min(r.n-1,k+2)].y)>.55)continue;      /* a level stretch of road, so the yard and the floor match it */
     const off=r.half+(gap||5)+SHD/2,cx=p.x+nx*off,cz=p.z+nz*off;
     if(!footprintClear(cx,cz,-nx,-nz,SHW+2,SHD+2,1.5))continue;
     if(SHELL_REQ.some(s=>Math.hypot(s.x-cx,s.z-cz)<SHW+4))continue;
@@ -59,7 +60,7 @@ for(const poi of MAPDATA.pois.filter(p=>p.type==='depot')){
   const cands=[];for(const r of ROADS){if(!ORDINARY.has(r.cls)||r.cls==='pedestrian')continue;for(let i=2;i<r.n-2;i+=2){const d=Math.hypot(r.pts[i].x-x,r.pts[i].z-z);if(d<1600)cands.push({r,i,d});}}
   cands.sort((a,b)=>a.d-b.d);let s=null;
   /* first choice is a spot with room for parking */
-  for(const need of[1,0]){for(const c of cands.slice(0,400)){const p=c.r.pts[c.i],side=((x-p.x)*-p.tz+(z-p.z)*p.tx)>=0?1:-1;for(const e of[side,-side]){const q=shellBeside(c.r,c.i,e,6);if(q&&(!need||addCourt(q,'depot',true))){s=q;break;}}if(s)break;}if(s)break;}
+  for(const need of[2,1,0]){for(const c of cands.slice(0,400)){const p=c.r.pts[c.i],side=((x-p.x)*-p.tz+(z-p.z)*p.tx)>=0?1:-1;for(const e of[side,-side]){const q=shellBeside(c.r,c.i,e,6,need>1);if(q&&(!need||addCourt(q,'depot',true))){s=q;break;}}if(s)break;}if(s)break;}
   if(!s)continue;
   const place=placeOf(x,z),name=poi.name.replace(/ Central Depot| Depot/,'');
   const yard={x:(s.x+s.front.x)/2,z:(s.z+s.front.z)/2,r:SHW*.8};
@@ -124,7 +125,7 @@ function shopSpot(p,prefer){
   for(const r of ROADS){if(!(r.cls==='street'||r.cls==='pedestrian'||(r.cls==='a'&&p.type!=='city')||r.cls==='b'))continue;
     for(let i=2;i<r.n-2;i+=3){const q=r.pts[i],d=Math.hypot(q.x-c.x,q.z-c.z);if(d<p.R*.6)cands.push({r,i,d:d+(r.cls===prefer?-40:0)});}}
   cands.sort((a,b)=>a.d-b.d);
-  for(const cd of cands)for(const side of[1,-1]){const s=shellBeside(cd.r,cd.i,side,cd.r.cls==='pedestrian'?2:4);if(s)return s;}
+  for(const flat of[true,false])for(const cd of cands)for(const side of[1,-1]){const s=shellBeside(cd.r,cd.i,side,cd.r.cls==='pedestrian'?2:4,flat);if(s)return s;}
   return null;}
 for(const p of PLACES){
   const isle=p.name==='Selkie';if(p.name==='Larch Cross'){const s=shopSpot(p,'a');if(s){addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,'garage',{name:p.name,type:'shop'},'Larch Cross Garage',s.y);addCourt(s,'garage');}}
@@ -174,10 +175,14 @@ function plotTake(x,z,rad){const k=Math.floor(x/30)+','+Math.floor(z/30);let l=B
         if(!ok)continue;
         if(PADS_NEAR(cx,cz,rad+6)||SHELL_REQ.some(s=>Math.hypot(s.x-cx,s.z-cz)<SHW/2+rad+4))continue;
         if(PARKS.some(pk=>inPoly(cx,cz,pk.P)))continue;
-        const gy=Math.min(groundH(cx,cz),groundH(cx+nx*d*.4,cz+nz*d*.4),groundH(cx-nx*d*.4,cz-nz*d*.4));
-        if(gy<1.3||waterLevelAt(cx,cz)!==null)continue;
+        /* the floor sits just above the highest ground at the front (shops: level with the pavement), on a base that
+           reaches below the lowest corner; nothing hangs over a river bank or a cliff */
+        let hi=-1e9,lo=1e9,fr=-1e9,wetC=false;
+        for(const a of[-.5,0,.5])for(const b of[-.5,0,.5]){const x=cx-nz*a*w+nx*b*d,z=cz+nx*a*w+nz*b*d,g=groundH(x,z);hi=Math.max(hi,g);lo=Math.min(lo,g);if(b<0)fr=Math.max(fr,g);if(waterLevelAt(x,z)!==null)wetC=true;}
+        if(lo<1.3||wetC||hi-lo>3.5)continue;
+        const floor=Math.max(fr+.12,hi-.35,p.y+(kind==='house'?0:r.pave?.18:.02));
         /* the front faces the road */
-        building(cx,cz,w,d,h,Math.atan2(-nx,-nz),false,gy-.2,kind);plotTake(cx,cz,rad);
+        building(cx,cz,w,d,h,Math.atan2(-nx,-nz),false,floor-.2,kind).fd=floor-lo+1.5;plotTake(cx,cz,rad);
       }
     }
   }
@@ -201,7 +206,7 @@ const doorway=(x,z)=>SHELL_REQ.some(s=>{const dx=x-s.x,dz=z-s.z,al=dx*s.ox+dz*s.
 const LAMPS=new Map(),BENCHES=new Map(),PLANTERS=new Map();
 const bucket=(M,x,z,v)=>{const k=tileKey(x,z);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 for(const r of ROADS){
-  if(!(r.cls==='street'||r.cls==='a'||r.cls==='b'||r.cls==='ring'||r.cls==='pedestrian'))continue;
+  if(!(r.cls==='street'||r.cls==='a'||r.cls==='dual'||r.cls==='b'||r.cls==='ring'||r.cls==='pedestrian'))continue;
   let next=0;
   for(let i=0;i<r.n;i++){const p=r.pts[i];if(p.s<next||p.br)continue;const pl=placeOf(p.x,p.z);
     if(pl.type==='village'||Math.hypot(p.x-pl.x,p.z-pl.z)>pl.R*.95){next=p.s+30;continue;}
@@ -309,7 +314,7 @@ TILE_HOOKS.push({build(ti,tj){const l=YARDT.get(ti+','+tj);if(!l)return null;con
 /* ---------- town name signs where roads come into a place ---------- */
 for(const p of PLACES){
   const seen=[];
-  for(const r of ROADS){if(!(r.cls==='a'||r.cls==='b'||r.cls==='lane'))continue;
+  for(const r of ROADS){if(!(r.cls==='a'||r.cls==='dual'||r.cls==='b'||r.cls==='lane'))continue;
     for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i],da=Math.hypot(a.x-p.x,a.z-p.z),db=Math.hypot(b.x-p.x,b.z-p.z),edge=p.R*(p.type==='village'?.9:1.02);
       if((da-edge)*(db-edge)>0)continue;
       if(seen.some(s=>Math.hypot(s.x-b.x,s.z-b.z)<120))continue;seen.push(b);

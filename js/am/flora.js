@@ -107,14 +107,14 @@ function hedgeLines(ti,tj){
   /* roadside: A roads mostly open, B roads and lanes hedged in, stone walls over the moor */
   for(const[r,i0]of RVERGE.get(ti+','+tj)||[])for(const s of[-1,1]){
     const t=ftab(ROADS.indexOf(r)*7+s,Math.floor(i0/16),1),hp=r.cls==='lane'?.8:r.cls==='b'?.62:.36;if(t>hp)continue;
-    let cur=[];const o=r.half+(r.cls==='a'?4.2:r.cls==='b'?3.1:2.1);const mid=r.pts[Math.min(r.n-1,i0+8)],mh=groundH(mid.x,mid.z),moor=fieldW(mid.x,mid.z,mh)<.3;
+    let cur=[];const o=r.half+(r.cls==='a'||r.cls==='dual'?4.2:r.cls==='b'?3.1:2.1);const mid=r.pts[Math.min(r.n-1,i0+8)],mh=groundH(mid.x,mid.z),moor=fieldW(mid.x,mid.z,mh)<.3;
     const type=moor?'wall':t<hp*.72?'hedge':t<hp*.86?'hedgeT':'fence';const flush=()=>{if(cur.length>2)out.push({type,pts:cur,road:true});cur=[];};
     for(let i=i0;i<Math.min(r.n-1,i0+16);i++)for(const q of[0,.5]){const a=r.pts[i],b=r.pts[i+1],x=lerp(a.x,b.x,q)-a.tz*s*o,z=lerp(a.z,b.z,q)+a.tx*s*o,gh=groundH(x,z);
       if(a.br||!ok(x,z,(r.cls==='lane'?1.6:2.4))||Math.abs(gh-a.y)>3||gh<2.5){flush();continue;}cur.push([x-x0,gh-.12,z-z0]);}
     flush();}
   return out;
 }
-for(const r of ROADS){if(!(r.cls==='a'||r.cls==='b'||r.cls==='lane'))continue;for(let i=0;i<r.n-1;i+=16){const p=r.pts[Math.min(r.n-1,i+8)],k=Math.floor(p.x/TILE)+','+Math.floor(p.z/TILE);let l=RVERGE.get(k);if(!l)RVERGE.set(k,l=[]);l.push([r,i]);}}
+for(const r of ROADS){if(!(r.cls==='a'||r.cls==='dual'||r.cls==='b'||r.cls==='lane')||r.taper)continue;for(let i=0;i<r.n-1;i+=16){const p=r.pts[Math.min(r.n-1,i+8)],k=Math.floor(p.x/TILE)+','+Math.floor(p.z/TILE);let l=RVERGE.get(k);if(!l)RVERGE.set(k,l=[]);l.push([r,i]);}}
 
 /* ---- grass, wheat and wildflowers close to the bike ----
    10 m patches in a ring round you; patches are refilled as you move, a few each frame */
@@ -132,7 +132,7 @@ function fillGrass(slot,ci,cj){const rand=mulberry(ci*7919+cj*104729),b=slot*GPE
   const near=roadAt(cx,cz);
   for(let k=0;k<GPER;k++){let s=0,x=cx,z=cz,y=0;
     if(!inTown){x=(ci+rand())*GCELL;z=(cj+rand())*GCELL;const h=meshH(x,z);
-      if(h!==null&&h>2.6&&!(near&&near.d<near.r.half+12&&(()=>{const q=roadAt(x,z);return q&&q.d<q.r.half+(q.r.pave&&q.r.pave[Math.floor((q.i-1)/60)]?3.3:.35);})())&&waterLevelAt(x,z)===null&&!(PADS_NEAR(x,z,1))){
+      if(h!==null&&h>2.6&&!(near&&near.d<near.r.half+12&&(()=>{const q=roadAt(x,z);return q&&(q.d<q.r.half+.35||q.d<q.r.half+3.3&&pavedAt(x,z,q.y)!==null);})())&&waterLevelAt(x,z)===null&&!(PADS_NEAR(x,z,1))){
         y=h;const fw=fieldW(x,z,h),crop=fw>.5?cropAt(x,z):null,edge=near&&roadAt(x,z);const verge=edge&&edge.d<edge.r.half+5;
         s=.3+rand()*.3;
         if(verge){s*=.72;col.setRGB(.31,.39,.18);if(rand()<.05){col.setRGB(...[[.95,.92,.82],[.86,.72,.15],[.72,.35,.55]][Math.floor(rand()*3)]);s*=1.05;}}
