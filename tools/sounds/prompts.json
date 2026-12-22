@@ -1156,5 +1156,31 @@
   "prompt": "A highland cow giving one deep slow moo in an open field, no other sounds.",
   "seconds": 2.5,
   "takes": 2
+ },
+ "puffin": {
+  "prompt": "A puffin calling at its colony, a funny low growling groan like a distant creaking door, outdoors, light wind, no music.",
+  "seconds": 2.5,
+  "takes": 2
+ },
+ "buzzard": {
+  "prompt": "A common buzzard soaring high overhead giving one long plaintive mewing call, open countryside, no other birds.",
+  "seconds": 2.5,
+  "takes": 2
+ },
+ "kestrel": {
+  "prompt": "A kestrel calling, sharp rapid kee-kee-kee-kee, outdoors, no other birds.",
+  "seconds": 2,
+  "takes": 2
+ },
+ "rooks": {
+  "prompt": "A flock of rooks taking off from a field, wings flapping and many harsh caws, outdoors.",
+  "seconds": 4,
+  "takes": 2
+ },
+ "starlings": {
+  "prompt": "A huge starling murmuration overhead at dusk, soft rushing wingbeats of thousands of birds with faint chatter, constant, no music.",
+  "seconds": 14,
+  "takes": 1,
+  "loop": true
  }
 }
