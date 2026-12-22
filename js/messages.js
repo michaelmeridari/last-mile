@@ -25,7 +25,7 @@ function optsFor(who){
 function helpMenu(){const T=(l,...s)=>[l,()=>tell('dispatch',s)];
   tell('dispatch',['Course. What\'s puzzling you?'],[
     T('Riding','{w} to go, {s} to brake, {a} and {d} to steer. Once you\'ve stopped, hold {s} to back up.','{l} goes through your lights: dipped, full beam, off. The mouse wheel sets a speed limiter.','Every key is in Controls on the pause screen ({p}), and you can change any of them.'),
-    T('Jobs and pay','Ask me for work, or stop at any depot and press {e}. You get paid on condition, with a bit extra if you\'re quick.','Distance and time left are across the top of your GPS. The little crate on your dash is how the parcel\'s feeling.'),
+    T('Jobs and pay','Ask me for work, or see the desk inside any depot. Your parcel\'s in your bay out the back: {e} to pick it up, and again by the bike to strap it on.','At the other end, carry it in, put it under the right sign in the back, then tell the desk. You get paid on condition, with a bit extra if you\'re quick.','Distance and time left are across the top of your GPS. The little crate on your dash is how the parcel\'s feeling.'),
     T('Fuel and keeping warm','Park by a pump at any services, get off with {b}, then hold {f}.','Cafés are the cure for cold. Walk in and press {e} at the counter.'),
     T('Riding with a mate','Both on the same link and you\'ll share the roads. {g} beeps or waves, {j} joins their delivery and {u} catches you up to them.')]);}
 
@@ -33,14 +33,14 @@ function helpMenu(){const T=(l,...s)=>[l,()=>tell('dispatch',s)];
 function offer(asked){
   const near=towns.slice().sort((a,b)=>Math.hypot(a.x-bodyX(),a.z-bodyZ())-Math.hypot(b.x-bodyX(),b.z-bodyZ())),from=near[Math.random()<.7?0:1]||near[0],T=TIERS.filter(t=>!t.rep||P.rep>=t.rep),j=makeJob(from,pick(T));
   const a='£'+j.pay+' for '+({Standard:'a standard run',Express:'an express run',Priority:'a priority run',Fragile:'something fragile'})[j.tier.name]+': '+j.cargo.toLowerCase()+' from '+from.name+' to '+j.dest.name+', '+(j.d/1000).toFixed(1)+' km.';
-  tell('dispatch',asked?[a]:['Something\'s just come in.',a],[['I\'ll take it',()=>{MSG.held=j;MSG.way=from;tell('dispatch',['It\'s yours. I\'ve put the '+from.name+' depot on your GPS, and they\'ll keep it behind the counter.']);},'job'],['Anything else?',()=>offer(true),'job'],['Not right now',()=>{MSG.idle=-120;tell('dispatch',['Righto. You know where I am.']);},'job']]);
+  tell('dispatch',asked?[a]:['Something\'s just come in.',a],[['I\'ll take it',()=>{MSG.held=j;MSG.way=from;tell('dispatch',['It\'s yours. I\'ve put the '+from.name+' depot on your GPS, and it\'ll be waiting in the back. Give them your name at the desk.']);},'job'],['Anything else?',()=>offer(true),'job'],['Not right now',()=>{MSG.idle=-120;tell('dispatch',['Righto. You know where I am.']);},'job']]);
 }
 
 /* ---- recovery ---- */
 function truck(){if(P.cash<40){tell('recovery',['It\'s £40 for the truck, and you\'re short. I\'ll run you back to your hotel for nothing if you like.'],[['Go on then',()=>lift()],['I\'ll manage',null]]);return;}
   tell('recovery',['On our way.']);MSG.later=[1.6,()=>blackout(()=>{const l=recover();tell('recovery',['That\'s you at '+l.name+', with enough in the tank to be going on with. £40 on your account.']);})];}
 function lift(){tell('recovery',['No bother. Hop in.']);MSG.later=[1.6,goHotel];}
-function goHotel(){blackout(()=>{toHotel();if(phoneOpen)setPhone(false);tell('recovery',['Back at the Lantern. Your bike\'s outside'+(P.job?', and your parcel\'s still on it.':'.')]);});}
+function goHotel(){blackout(()=>{toHotel();if(phoneOpen)setPhone(false);tell('recovery',['Back at the Lantern. Your bike\'s outside'+(bikeLoaded()?', and your parcel\'s still on it.':'.')]);});}
 function ringRecovery(){setPhone(true);openApp('msg');MSG.view='recovery';MSG.un.recovery=0;MSG.dirty=true;if(!MSG.th.recovery.length)tell('recovery',['Aldmoor Recovery. What do you need?']);}
 
 /* ---- the first shift ---- */
@@ -51,8 +51,8 @@ function firstShift(){
 }
 function getUp(){MSG.step=2;tell('dispatch',['Lovely. It\'s {w} {a} {s} {d} to get about, with the mouse to look round. Hold {shift} if you\'re in a hurry.','Your bike\'s parked out front: down the corridor, through the lobby and out. Stand next to it and press {b} to get on.'],[['On my way down',null,'tut'],['Can I change the keys?',()=>tell('dispatch',['You can. Press {p} to pause, then Controls. Everything\'s listed there.']),'tut']]);}
 function onBike(){MSG.step=3;MSG.opt.dispatch=[];const d=HOTEL.depot;MSG.way=d;tell('dispatch',['There you are. {w} to go, {s} to brake, {a} and {d} to steer. Hold {s} once you\'ve stopped to back up.','The left-hand screen on your bars is the GPS. I\'ve set it for our '+d.name+' depot, so follow the green line.']);}
-function atDepot(){MSG.step=4;tell('dispatch',['That\'s the depot. Pull up outside and press {e} to see the board, or get off and ask at the counter.','Take any job you fancy. The number of the job picks it.']);}
-function firstJob(j){MSG.step=5;tell('dispatch',['Good choice. '+j.dest.name+' is on your GPS, with your distance and time along the top.','Knocks and crashes bring the condition down, and we\'re paid on condition. No heroics.']);}
+function atDepot(){MSG.step=4;tell('dispatch',['That\'s the depot. Pull up outside, get off with {b} and walk in. Press {e} at the desk to see what\'s going.','Take any job you fancy. The number of the job picks it.']);}
+function firstJob(j){MSG.step=5;tell('dispatch',['Good choice. Your parcel\'s out the back, in bay '+(myBay()+1)+'. It\'s through the yellow doorway next to the desk.','Press {e} to pick it up, carry it out, and press {e} by the bike to strap it on. Nobody\'s timing you until then.']);}
 
 function deliveredMsg(j,pay,onTime,dr){
   const c=Math.round(j.cond),bad=c<60;
@@ -70,6 +70,12 @@ function watchThings(dt){
   if(P.job&&P.job!==M.wasJob){const j=P.job;M.held=null;M.way=null;M.opt.dispatch=M.opt.dispatch.filter(o=>o[2]!=='job');if(busy)firstJob(j);
     if(j.sea&&!told('ferry'))tell('dispatch',['That one goes over the water, so the GPS will take you to the quay. Ride on when the boat\'s in, and get off and stretch your legs if you like. There\'s a café aboard.']);
     if(j.tier.fragile&&!told('fragile'))tell('dispatch',['One thing with fragile: brake early and stay on the tarmac. They\'ll notice.']);}
+  /* each step of a first delivery, as you get to it */
+  {const j=P.job;if(j&&j.at!==M.wasAt){
+     if(j.at==='bike'&&j.going&&!told('strapped'))tell('dispatch',['All set. '+j.dest.name+' is on your GPS, with your distance and time along the top. The clock\'s running now.','Knocks and crashes bring the condition down, and we\'re paid on condition. No heroics.']);
+     if(j.at==='shelf'&&!told('shelved'))tell('dispatch',['That\'s the one. Now tell them at the desk, and you\'re paid.']);}
+   if(j&&j.at==='bike'&&!M.near&&Math.hypot(j.dest.x-P.pos.x,j.dest.z-P.pos.z)<45){M.near=1;if(!told('dropoff'))tell('dispatch',['Nearly done. Get off, take the parcel off the bike with {e}, and carry it through to the back.','The shelves have signs. This one goes under '+DROPS[j.tier.name].name+'.']);}
+   if(!j)M.near=0;M.wasAt=j&&j.at;}
   M.wasJob=P.job;
   if(M.way&&Math.hypot(M.way.x-bodyX(),M.way.z-bodyZ())<32&&P.v<6){if(M.way.type==='services'&&P.fuel<90){}else M.way=null;}
   if(M.way&&M.way.type==='services'&&P.fuel>60)M.way=null;

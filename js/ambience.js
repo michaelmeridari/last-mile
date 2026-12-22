@@ -69,7 +69,7 @@ function updateAmbience(dt,live){
   if(!P.inside)for(const w of walkers)if(w.on&&w.dog){const d=Math.hypot(w.x-x,w.z-z);if(!P.foot&&P.v>3&&d<13&&Math.random()<dt*.9||P.foot&&d<4&&Math.random()<dt*.12)sfxAt('dog-bark',.9,w.x,w.y+.5,w.z,5);}
   /* through a shop door: the bell, then a hello from behind the counter */
   if(P.inside!==AMB.was){const sh=P.inside||AMB.was;AMB.was=P.inside;if(sh.type!=='depot'&&(sh.type!=='hotel'||Math.hypot(FT.x-sh.fx,FT.z-sh.fz)<5))sfxAt('shop-bell',.8,sh.fx,sh.y+2.4,sh.fz,1);
-    if(P.inside&&sh.type!=='hotel'&&(sh.helloAt||-99)<performance.now()/1000-90){sh.helloAt=performance.now()/1000;AMB.later.push([.9,()=>{if(P.inside===sh){const[a,b]=toWorld(sh,0,-5.1);sayAt('staff-'+sh.type,a,sh.y+1.6,b,1.8);}}]);}}
+    if(P.inside&&sh.type!=='hotel'&&(sh.helloAt||-99)<performance.now()/1000-90){sh.helloAt=performance.now()/1000;AMB.later.push([.9,()=>{if(P.inside===sh){const[a,b]=sh.type==='depot'?toWorld(sh,-3.5,.5):toWorld(sh,0,-5.1);sayAt('staff-'+sh.type,a,sh.y+1.6,b,1.8);}}]);}}
   if(P.inside===INN&&!INN.hi&&W.hour>5&&W.hour<11&&toLocal(INN,FT.x,FT.z)[1]>1.8){INN.hi=1;const[a,b]=toWorld(INN,-4.6,2.4);AMB.later.push([.6,()=>sayAt('staff-hotel',a,INN.y+1.6,b,1.8)]);}
   if(P.inside&&P.inside.type==='cafe'){AMB.espT-=dt;if(AMB.espT<0){AMB.espT=14+Math.random()*18;const[a,b]=toWorld(P.inside,-2.6,-4);sfxAt('espresso',.7,a,P.inside.y+1.3,b);}}
   for(const q of AMB.later)q[0]-=dt;for(const q of AMB.later.filter(q=>q[0]<=0))q[1]();AMB.later=AMB.later.filter(q=>q[0]>0);

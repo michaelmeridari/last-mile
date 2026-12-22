@@ -87,8 +87,9 @@ function courierWalk(c,ph,amp,wave){c.onFoot=true;
   for(const i of[0,1]){const s=i?1:-1,q=s*sn,sh=c.sho[i];c.mitt[i].visible=true;c.wr[i].set(sh.x+s*(.055+.02*a),sh.y-.615+.10*Math.abs(q)*a+run*.17,sh.z-.05+q*.27*a-run*.10);
     /* feet: planted while going back, lifted while coming forward */
     const lift=Math.max(0,s*-cs)*a;c.an[i].set(s*(.095-.012*a),.10+lift*(.085+run*.10),-q*.31*a+(1-a*.6)*0);c.boot[i].rotation.set(clamp(q*.30*a-lift*.35,-.7,.5),-s*.10,0);}
-  if(wave){c.wr[1].set(c.sho[1].x+.20+.08*Math.sin(tm*9),c.sho[1].y+.52,c.sho[1].z-.10);}
-  courierArms(c,wave?[0,1]:null);courierLegs(c,0,y,0,.10);
+  if(c.carry)for(const i of[0,1])c.wr[i].set((i?1:-1)*(c.carry+.035),c.carryY+Math.abs(sn)*.012*a,-.44);
+  if(wave&&!c.carry){c.wr[1].set(c.sho[1].x+.20+.08*Math.sin(tm*9),c.sho[1].y+.52,c.sho[1].z-.10);}
+  courierArms(c,wave&&!c.carry?[0,1]:null);courierLegs(c,0,y,0,.10);
   if(c.head){c.helmet.visible=false;c.face.visible=true;c.head.rotation.set(0,Math.sin(tm*.4)*.18*(1-Math.min(1,a)),0);}
 }
 

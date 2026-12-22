@@ -53,7 +53,7 @@ function frame(now){
   P.pos.x+=-Math.sin(P.yaw)*(P.v-P.rev)*dt;P.pos.z+=-Math.cos(P.yaw)*(P.v-P.rev)*dt;
   if(!P.foot){const c=collideWorld(P.pos.x,P.pos.z,.6);
     if(c.hit){P.pos.x=c.x;P.pos.z=c.z;const into=-(-Math.sin(P.yaw)*c.hit.nx-Math.cos(P.yaw)*c.hit.nz)*P.v;
-      if(into>7&&P.crashT<=0){P.crashT=1.5;P.v*=.15;P.shake=1;let dmg=0;if(P.job){dmg=P.job.tier.fragile?30:15;P.job.cond=Math.max(0,P.job.cond-dmg);}
+      if(into>7&&P.crashT<=0){P.crashT=1.5;P.v*=.15;P.shake=1;let dmg=0;if(bikeLoaded()){dmg=P.job.tier.fragile?30:15;P.job.cond=Math.max(0,P.job.cond-dmg);}
         sfx('crash',.9);$('flash').style.opacity=.45;setTimeout(()=>$('flash').style.opacity=0,120);}
       else if(into>0)P.v*=Math.max(.3,1-into/12);}}
   /* ferry rails and quay edges, the border, and the sea */
@@ -96,8 +96,8 @@ function frame(now){
 
   /* cargo condition */
   if(P.job&&live){
-    P.job.left-=dt;
-    if(P.job.tier.fragile){
+    if(P.job.going&&P.job.at!=='shelf')P.job.left-=dt;
+    if(P.job.tier.fragile&&bikeLoaded()&&!P.foot){
       if(brk&&P.v>12)P.job.cond-=dt*(5+W.rain*4);
       if(!onRoad&&P.v>6)P.job.cond-=dt*8*P.v/20;
       if(Math.abs(P.steer)>.8&&P.v>30)P.job.cond-=dt*2;
@@ -107,7 +107,7 @@ function frame(now){
 
   const limNow=P.lastLim||30;
 
-  updateMessages(dt,live);updateCoop(dt,live);updateMyself(dt||0);updateTraffic(dt,live);updatePeople(dt,live);
+  updateMessages(dt,live);updateCoop(dt,live);updateCargo();updateMyself(dt||0);updateTraffic(dt,live);updatePeople(dt,live);
   P.crashT-=dt;P.shake=Math.max(0,P.shake-dt*1.5);
 
   /* camera rig */
@@ -161,14 +161,15 @@ function frame(now){
   let pr='';
   if(nl&&live){
     if(nl.type==='services'&&P.foot)pr=pumpHere?(bikeAtPump?(P.fuel<100?'Hold F: Refuel the bike (£0.90 per %)':'Tank\'s full'):'Park the bike by this pump to refuel'):'The café is through the lit door';
-    else if(nl.type==='town')pr=P.job&&P.job.dest===nl?'E: Deliver '+P.job.cargo:P.job?nl.name+' depot':'E: '+nl.name+' job board';
+    else if(nl.type==='town')pr=P.foot?nl.name+' depot':'B: Get off. The desk is inside';
     else pr=nearPump(P.pos.x,P.pos.z,6)?'Get off (B) to refuel at the pump':'Pull up at a pump to refuel  ·  café inside';
     if(P.v>4)pr='Slow down to use '+nl.name;
   }
   if(live&&P.foot&&!P.inside&&Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)<3.2&&Math.abs((FT.y||0)-P.pos.y)<2)pr='B: Get on the bike'+(pr?'  ·  '+pr:'');
   if(live&&P.foot&&!P.inside){const sh=nearShellFront(FT.x,FT.z,4);if(sh)pr=sh.name;}
   if(live&&P.foot&&!P.inside&&nearW&&!pr)pr='E: Say hello';
-  if(live&&P.inside){const sp=roomSpot(),t=P.inside.type;pr=t==='hotel'?hotelPrompt(sp):sp==='counter'?(t==='cafe'?'E: Order at the counter':t==='games'?'E: Browse games':(P.job&&P.job.dest===P.inside.loc?'E: Hand over the '+P.job.cargo.toLowerCase():'E: Ask about jobs')):'';}
+  if(live&&P.inside){const sp=roomSpot(),t=P.inside.type;pr=t==='hotel'?hotelPrompt(sp):sp==='counter'?(t==='cafe'?'E: Order at the counter':t==='games'?'E: Browse games':(P.job&&P.job.at==='shelf'&&P.job.dest===P.inside.loc?'E: Tell them it\'s delivered':P.job?'E: Ask at the desk':'E: See the job board')):'';}
+  if(live&&P.job){const c=cargoSpot();if(c)pr=cargoPrompt(c)+(c==='lift'?'  ·  B: Get on the bike':'');}
   if(live&&aboard()>=0)pr=ferryPrompt()||pr;
   if(HINT.t>0){HINT.t-=Math.max(dt,.016);pr=HINT.s;}
   $('prompt').style.display=pr?'block':'none';$('prompt').textContent=keyText(pr);
@@ -191,9 +192,9 @@ function frame(now){
     {const c=W.light===2?'#39435a':W.light?'#4a9dff':'#7cf2a0';D.strokeStyle=D.fillStyle=c;D.lineWidth=5;D.beginPath();D.arc(52,72,17,-Math.PI/2,Math.PI/2);D.closePath();W.light===2?D.stroke():D.fill();for(let k=0;k<4;k++){const y=59+k*8.6;D.beginPath();D.moveTo(42,y);D.lineTo(22,y+(W.light===1?0:6));D.stroke();}}
     D.textAlign='left';D.fillStyle='#fff';D.font=F('italic 800',36);D.fillText(String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'),22,206);
     /* cargo: an open crate, empty or with a parcel in it, coloured by condition */
-    {const x=140,y=184;const c=P.job?(P.job.cond>70?'#7cf2a0':P.job.cond>40?'#ffd36a':'#ff6a5a'):'#4a5468';
+    {const x=140,y=184;const c=bikeLoaded()?(P.job.cond>70?'#7cf2a0':P.job.cond>40?'#ffd36a':'#ff6a5a'):'#4a5468';
      D.strokeStyle=c;D.lineWidth=4;D.beginPath();D.moveTo(x,y);D.lineTo(x+6,y+24);D.lineTo(x+38,y+24);D.lineTo(x+44,y);D.stroke();
-     if(P.job){D.fillStyle=c;D.fillRect(x+11,y-2,22,20);D.fillStyle='#05070d';D.fillRect(x+20,y-2,4,20);
+     if(bikeLoaded()){D.fillStyle=c;D.fillRect(x+11,y-2,22,20);D.fillStyle='#05070d';D.fillRect(x+20,y-2,4,20);
        D.fillStyle=c;D.font=F('800',20);D.textAlign='left';D.fillText(Math.round(P.job.cond)+'%',x+52,y+22);}}
     D.textAlign='right';D.font=F('700',28);D.fillStyle=radio.st>=0?'#5fe3ff':'#6a7488';D.fillText(radioLabel(),490,206);
     /* fuel gauge */

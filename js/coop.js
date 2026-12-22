@@ -46,7 +46,7 @@ function heard(id,s){
   if(!COOP.peers.has(id)&&COOP.peers.size>=7)return;
   const now=performance.now()/1000,P0=COOP.peers.get(id)||{};if(P0.raw===s)return;
   const b=s.p,x=num(b[0],WB.x0-900,WB.x1+900,0),y=num(b[1],-50,600,0),z=num(b[2],WB.z0-900,WB.z1+900,0);
-  const j=Array.isArray(s.j)&&TIERS[s.j[1]]&&TIERS[s.j[1]].cargo[s.j[2]]&&towns[s.j[3]]?{key:String(s.j[0]).slice(0,24),tier:TIERS[s.j[1]],cargo:TIERS[s.j[1]].cargo[s.j[2]],dest:towns[s.j[3]],left:num(s.j[4],-9999,99999,0),cond:num(s.j[5],0,100,100),pay:num(s.j[6],0,2000,0)}:null;
+  const j=Array.isArray(s.j)&&TIERS[s.j[1]]&&TIERS[s.j[1]].cargo[s.j[2]]&&towns[s.j[3]]?{key:String(s.j[0]).slice(0,24),tier:TIERS[s.j[1]],cargo:TIERS[s.j[1]].cargo[s.j[2]],dest:towns[s.j[3]],left:num(s.j[4],-9999,99999,0),cond:num(s.j[5],0,100,100),pay:num(s.j[6],0,3000,0),at:['bay','hand','bike','shelf'][s.j[7]]||'bike',from:towns[s.j[8]]||towns[0]}:null;
   const live=num(s.t,0,1e15,0);
   const st={raw:s,at:P0.t===live&&P0.at?P0.at:now,t:live,name:cleanName(s.n)||'Rider',col:Math.round(num(s.c,0,BIKECOLS.length-1,0)),light:Math.round(num(s.l,0,2,0)),hair:Math.round(num(s.o,0,HAIRDOS.length-1,0)),t0:num(s.t0,0,1e15,9e15),x,y,z,yaw:num(b[3],-1e4,1e4,0),lean:num(b[4],-1,1,0),pitch:num(b[5],-1,1,0),steer:num(b[6],-1,1,0),v:num(b[7],-3,80,0),
     foot:!!b[8],fx:num(b[9],WB.x0-900,WB.x1+900,x),fy:num(b[10],-50,600,y),fz:num(b[11],WB.z0-900,WB.z1+900,z),fyaw:num(b[12],-1e4,1e4,0),walk:num(b[13],0,1.5,0),inside:!!b[14],
@@ -69,7 +69,7 @@ function myState(){
     f:AB.bike>=0?AB.bike:null,ff:P.foot&&AB.foot>=0?AB.foot:null,z:paused||!started?1:null,w:[r1(W.hour,1000),r1(W.rain,1000),r1(W.rainT,100)],r:COOP.ride?COOP.ride.key:null,d:COOP.done,h:COOP.horn,g:COOP.wave,j:null};
   /* aboard a ferry: positions are given relative to the boat, so nobody slides about on deck */
   if(AB.bike>=0){const b=BOATS[AB.bike];s.p[0]=r1(P.pos.x-b.x,100);s.p[2]=r1(P.pos.z-b.z,100);}if(P.foot&&AB.foot>=0){const b=BOATS[AB.foot];s.p[9]=r1(FT.x-b.x,100);s.p[11]=r1(FT.z-b.z,100);}
-  if(P.job){const t=TIERS.indexOf(P.job.tier);if(!P.job.key)P.job.key=Math.random().toString(36).slice(2,10);s.j=[P.job.key,t,TIERS[t].cargo.indexOf(P.job.cargo),towns.indexOf(P.job.dest),Math.round(P.job.left),Math.round(P.job.cond),P.job.pay];}
+  if(P.job){const t=TIERS.indexOf(P.job.tier);if(!P.job.key)P.job.key=Math.random().toString(36).slice(2,10);s.j=[P.job.key,t,TIERS[t].cargo.indexOf(P.job.cargo),towns.indexOf(P.job.dest),Math.round(P.job.left),Math.round(P.job.cond),P.job.pay,['bay','hand','bike','shelf'].indexOf(P.job.at),towns.indexOf(P.job.from)];}
   s.k=trafficList();return s;
 }
 /* the keeper tells the others where the nearby vehicles are: [ox,oz, then index,dx,y,dz,yaw,speed ...] */
@@ -130,7 +130,7 @@ function updateMates(dt,live){
     m.x+=vx*dt;m.z+=vz*dt;m.x+=(tx-m.x)*k;m.z+=(tz-m.z)*k;m.y+=(s.y-m.y)*k;m.yaw=turn_(m.yaw,s.yaw,k);m.lean+=(s.lean-m.lean)*k;
     m.g.position.set(m.x,m.y,m.z);m.g.rotation.y=m.yaw;m.tilt.rotation.z=s.foot?.12:-m.lean;m.tilt.rotation.x=s.foot?0:s.pitch;
     m.bk.steer.rotation.y=-s.steer*(.08+.22*Math.max(0,1-s.v/18));for(const w of[m.bk.front,m.bk.rear])w.rotation.x-=s.v*dt/m.bk.R;
-    if(m.bk.standMesh)m.bk.standMesh.visible=s.foot;setBikeCargo(m.bk,s.job);m.hp.visible=!s.foot&&s.light!==2&&FX.night.value>.08;m.hp.scale.set(1,1,s.light===1?1.9:1);m.lens.color.setHex(s.light===2?0x59564c:0xfff6dc);
+    if(m.bk.standMesh)m.bk.standMesh.visible=s.foot;setBikeCargo(m.bk,s.job&&s.job.at==='bike'?s.job:null);m.hp.visible=!s.foot&&s.light!==2&&FX.night.value>.08;m.hp.scale.set(1,1,s.light===1?1.9:1);m.lens.color.setHex(s.light===2?0x59564c:0xfff6dc);
     m.wv=Math.max(0,m.wv-dt);
     if(s.horn!==s.hornSeen){if(s.hornSeen!==undefined&&live)sfxAt('coop-horn',1.2,m.x,m.y+1,m.z);s.hornSeen=s.horn;}
     if(s.wave!==s.waveSeen){if(s.waveSeen!==undefined)m.wv=2.4;s.waveSeen=s.wave;}

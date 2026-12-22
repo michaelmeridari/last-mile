@@ -64,23 +64,21 @@ function closeBoard(){boardOpen=false;$('boardOv').hidden=true;if(started&&!lock
 function acceptJob(i){
   const j=board[i];if(!j)return;
   if(j.tier.rep&&P.rep<j.tier.rep){toast('Not yet','Priority jobs need reputation '+j.tier.rep);return;}
-  P.job={...j,left:j.time,cond:100};COOP.ride=null;closeBoard();
+  P.job={...j,left:j.time,cond:100,at:'bay',going:false};COOP.ride=null;closeBoard();toast('Bay '+(myBay()+1)+', through the back');
 
 }
 function nearLoc(){let b=null,bd=26;for(const l of LOCS){const d=Math.hypot(l.x-bodyX(),l.z-bodyZ());if(d<bd){bd=d;b=l;}}return b;}
 function interact(){
-  if(ferryUse())return;
+  if(ferryUse())return;if(cargoUse())return;
   if(P.inside){const sp=roomSpot(),t=P.inside.type,loc=P.inside.loc;if(t==='hotel'){hotelUse(sp);return;}
     if(sp==='counter'){if(t==='cafe')cafeMenu(P.inside.name);else if(t==='games')gamesMenu();
-      else if(t==='depot'){if(P.job&&P.job.dest===loc)deliver();else if(P.job)toast('Job in progress','Deliver to '+P.job.dest.name+' first');else openBoard(loc);}}
+      else if(t==='depot'){const j=P.job;if(!j)openBoard(loc);else if(j.at==='shelf'&&j.dest===loc)deliver();else if(j.at==='bay'&&j.from===loc)toast('Your parcel\'s in bay '+(myBay()+1)+', through the back');else if(j.dest===loc)toast('Put it under '+DROPS[j.tier.name].name+' in the back first');else toast('You\'ve one for '+j.dest.name+' to deliver first');}}
     return;}
   {const sh=!P.foot&&P.v<4&&nearShellFront(P.pos.x,P.pos.z,7);if(sh&&sh.type!=='depot'){toast('Press B to get off, then walk in');return;}}
   const l=nearLoc();if(!l)return;
   if(P.v>4){toast('Slow down first');return;}
   if(l.type==='town'){
-    if(P.job&&P.job.dest===l)deliver();
-    else if(P.job)toast('Job in progress','Deliver to '+P.job.dest.name+' first');
-    else openBoard(l);
+    toast(P.foot?'The desk is inside':'Press B to get off. The desk is inside');
   } else toast('The café is inside','Get off the bike (B) and walk in');
 }
 function deliver(){
@@ -92,10 +90,10 @@ function deliver(){
   let dr=0;if(onTime&&j.cond>=70)dr=j.tier.name==='Priority'?2:1;else if(!onTime||j.cond<40)dr=-1;
   P.rep=Math.max(0,P.rep+dr);
   deliveredMsg(j,pay,onTime,dr);
-  sfx('delivery-done',.7);P.job=null;
+  sfx('delivery-done',.7);leaveParcel();P.job=null;
 }
 function ledger(what,amt){(P.ledger=P.ledger||[]).push([what,amt]);if(P.ledger.length>30)P.ledger.shift();}
 function recover(){
   let best=null,bd=1e12;for(const l of LOCS){if(l.type!=='services')continue;const d=Math.hypot(l.x-P.pos.x,l.z-P.pos.z);if(d<bd){bd=d;best=l;}}
-  P.cash-=40;ledger('Recovery truck',-40);AB.bike=AB.foot=-1;P.foot=false;lookYaw=0;lookPitch=0;P.pos.set(best.x,surfaceH(best.x,best.z),best.z);P.yaw=best.yaw||0;P.v=0;P.fuel=Math.max(P.fuel,25);P.idx=-1;FT.stair=FT.lx=FT.lz=undefined;trafficFill=true;return best;
+  if(P.job&&P.job.at==='hand')P.job.at=P.job.going?'bike':'bay';P.cash-=40;ledger('Recovery truck',-40);AB.bike=AB.foot=-1;P.foot=false;lookYaw=0;lookPitch=0;P.pos.set(best.x,surfaceH(best.x,best.z),best.z);P.yaw=best.yaw||0;P.v=0;P.fuel=Math.max(P.fuel,25);P.idx=-1;FT.stair=FT.lx=FT.lz=undefined;trafficFill=true;return best;
 }
