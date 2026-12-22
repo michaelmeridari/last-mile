@@ -114,7 +114,7 @@ const SHOPFRONT={
   wardrobe:{name:'Your wardrobe',tabs:['jacket','trousers','gloves','helmet','cut','hue','beard','cap'],mine:true}};
 const TABNAME={jacket:'Jackets',trousers:'Trousers',gloves:'Gloves',helmet:'Helmets',cut:'Hair',hue:'Colour',beard:'Beard',cap:'Cap'};
 /* where the camera looks for each: height, how far off, how wide */
-const STVIEW={jacket:[1.20,2.35,30],trousers:[.62,2.7,30],gloves:[.86,1.75,24],helmet:[1.60,1.75,20],cut:[1.62,1.55,20],hue:[1.62,1.55,20],beard:[1.60,1.35,18],cap:[1.62,1.55,20]};
+const STVIEW={jacket:[1.20,2.35,30],trousers:[.56,2.25,30],gloves:[.86,1.5,17],helmet:[1.60,1.75,20],cut:[1.62,1.55,20],hue:[1.62,1.55,20],beard:[1.60,1.35,18],cap:[1.62,1.55,20]};
 {const c=document.createElement('style');c.textContent=`
 #styleOv .st{display:grid;grid-template-columns:minmax(230px,38%) 1fr;width:min(980px,96vw);height:min(660px,92vh);background:#14102a;border:1px solid rgba(255,255,255,.12);border-radius:18px;overflow:hidden}
 #stView{position:relative;background:radial-gradient(ellipse at 50% 34%,#5a4a86,#241c46 72%);touch-action:none;cursor:grab}#stView:active{cursor:grabbing}#stView canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -122,9 +122,9 @@ const STVIEW={jacket:[1.20,2.35,30],trousers:[.62,2.7,30],gloves:[.86,1.75,24],h
 #stSide{display:flex;flex-direction:column;min-height:0;padding:18px 18px 16px}#stSide h2{font:italic 900 24px Rubik,sans-serif;color:#ffb347;margin:0;flex:1}#stHead{display:flex;align-items:center;gap:12px;margin-bottom:10px}#stCash{font:italic 900 19px Rubik,sans-serif}
 #stX{width:40px;height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.13);color:#fff;font:700 21px/1 Rubik,sans-serif;cursor:pointer}
 #stTabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#stTabs button{min-height:36px;border:0;border-radius:10px;background:#2a2547;color:#fff;font:700 14px Rubik,sans-serif;padding:0 13px;cursor:pointer}#stTabs button.on{background:#ffb347;color:#1b1230}
-#stGrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;align-content:start;padding:3px;scrollbar-width:thin;scrollbar-color:#3a3f58 transparent}
-#stGrid button{display:flex;flex-direction:column;border:0;border-radius:12px;background:#221c3f;color:#fff;font:700 13px/1.25 Rubik,sans-serif;padding:0 0 8px;cursor:pointer;overflow:hidden;text-align:center;align-items:center}#stGrid button:hover{background:#322a59}
-#stGrid canvas{width:100%;aspect-ratio:1.12;display:block;margin-bottom:6px;background:#2c2550}#stGrid small{font:600 12px Rubik,sans-serif;color:#c9c6e4;margin-top:2px}#stGrid button.own small{color:#7cf2a0}#stGrid button.worn{box-shadow:inset 0 0 0 2px #7cf2a0}#stGrid button.try{box-shadow:inset 0 0 0 3px #ffb347}
+#stGrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;align-content:start;grid-auto-rows:max-content;padding:3px;scrollbar-width:thin;scrollbar-color:#3a3f58 transparent}
+#stGrid button{position:relative;display:flex;flex-direction:column;border:0;border-radius:12px;background:#221c3f;color:#fff;font:700 13px/1.25 Rubik,sans-serif;padding:0 0 8px;cursor:pointer;overflow:hidden;text-align:center;align-items:center}#stGrid button:hover{background:#322a59}
+#stGrid canvas{width:100%;aspect-ratio:1.12;display:block;margin-bottom:6px;background:#2c2550}#stGrid small{font:600 12px Rubik,sans-serif;color:#c9c6e4;margin-top:2px}#stGrid button.own small{color:#7cf2a0}#stGrid button::after{content:'';position:absolute;inset:0;border-radius:12px;pointer-events:none}#stGrid button.worn::after{box-shadow:inset 0 0 0 2px #7cf2a0}#stGrid button.try::after{box-shadow:inset 0 0 0 3px #ffb347}
 #stFoot{display:flex;align-items:center;gap:14px;margin-top:12px;min-height:50px}#stSay{flex:1;font-size:14px;line-height:1.35}#stSay b{display:block}#stSay span{opacity:.8}
 #stBuy{flex:none;border:0;border-radius:12px;background:#ffb347;color:#1b1230;font:italic 900 18px Rubik,sans-serif;min-height:46px;padding:0 22px;cursor:pointer}#stBuy:disabled{background:#3a3f58;color:#c9c6e4;cursor:default}
 #styleOv button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
