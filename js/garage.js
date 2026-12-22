@@ -44,7 +44,8 @@ function skint(){if(P.cash<0&&!P.loan&&MSG.step===9&&!told('bank'))tell('dispatc
 function bendBike(bk,d){const q=Math.round((d||0)/4);if(bk.bentQ===q)return;bk.bentQ=q;const s=bk.soft,k=smooth(12,95,d),k2=smooth(50,100,d);
   s.mirs.forEach((m,i)=>{m.rotation.z=(m.userData.rz??(m.userData.rz=m.rotation.z))+(i?-k2*.55:k*.75);m.position.y=(m.userData.py??(m.userData.py=m.position.y))-(i?k2*.02:k*.045);});
   s.mg.rotation.y=(s.mgY??Math.PI/2)+k*.22;s.mg.position.x=k*.03;s.hl.rotation.y=-k*.30;s.hl.rotation.z=k2*.18;bk.yoke.rotation.z=k*.075;s.ex.rotation.z=k2*.35;s.ex.position.y=(s.exY??.52)-k*.05;
-  for(const m of[s.tank,s.tail]){const P_=m.geometry.attributes.position,B=m.userData.base||(m.userData.base=P_.array.slice());for(let i=0;i<P_.count;i++){const x=B[i*3],y=B[i*3+1],z=B[i*3+2],n=vnoise(x*17+40,z*17+y*13+40),f=1-k*Math.max(0,n-.36)*1.35;P_.setXYZ(i,x*f,y*(1-k*Math.max(0,n-.45)*1.1),z*(1-k*Math.max(0,n-.6)*.3));}P_.needsUpdate=true;m.geometry.computeVertexNormals();}
+  const DF=s.exY===undefined?17:6,DA=s.exY===undefined?1.35:.9;   /* longer, shallower dents in the smooth old tanks */
+  for(const m of[s.tank,s.tail]){const P_=m.geometry.attributes.position,B=m.userData.base||(m.userData.base=P_.array.slice());for(let i=0;i<P_.count;i++){const x=B[i*3],y=B[i*3+1],z=B[i*3+2],n=vnoise(x*DF+40,z*DF+y*DF*.765+40),f=1-k*Math.max(0,n-.36)*DA;P_.setXYZ(i,x*f,y*(1-k*Math.max(0,n-.45)*1.1),z*(1-k*Math.max(0,n-.6)*.3));}P_.needsUpdate=true;m.geometry.computeVertexNormals();}
   const c=bk.baseCol===undefined?bk.bodyMat.color.getHex():bk.baseCol;bk.baseCol=c;bk.bodyMat.color.setHex(c).lerp(_scuff,k*.55);}
 const _scuff=new THREE.Color(0x3a3632);
 /* an amber engine light on the dash, then a cracked screen */
