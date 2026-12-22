@@ -240,4 +240,6 @@ function ferryUse(){const s=ferrySpot();if(s==='tea'){cafeMenu('The Galley');ret
 function ferryPrompt(){return{tea:'E: Order at the galley',horn:'E: Sound the horn',rest:'E: Rest until '+(AB.foot>=0?BOATS[AB.foot].to.name:'')}[ferrySpot()]||'';}
 /* ---- the sea is wet ---- */
 const DRY={x:START.x,z:START.z,yaw:START.yaw,t:0};
-const deep=(x,z)=>groundH(x,z)<-.55&&seaSD(x,z)>0&&deckAt(x,z)===null&&!onQuay(x,z);
+/* standing at (x,z) with your feet at y: is the water over your knees? */
+const deep=(x,z,y)=>{if(deckAt(x,z)!==null||onQuay(x,z))return false;const w=waterAt(x,z);return w!==null&&w-y>.55;};
+const wet=(x,z,y)=>{const w=waterAt(x,z);return w!==null&&w>y-.1;};

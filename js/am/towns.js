@@ -162,7 +162,7 @@ function plotTake(x,z,rad){const k=Math.floor(x/30)+','+Math.floor(z/30);let l=B
 const YARD_BITS=[];
 for(const a of INDUS.filter(a=>a.type==='industrial')){
   const rand=mulberry(Math.floor(a.P[0][0]));let bx=1e9,bz=1e9,ex=-1e9,ez=-1e9;for(const p of a.P){bx=Math.min(bx,p[0]);bz=Math.min(bz,p[1]);ex=Math.max(ex,p[0]);ez=Math.max(ez,p[1]);}
-  for(let k=0;k<160;k++){const x=bx+(ex-bx)*rand(),z=bz+(ez-bz)*rand();if(!inPoly(x,z,a.P)||nearRoad(x,z,4)||!plotFree(x,z,5))continue;
+  for(let k=0;k<160;k++){const x=bx+(ex-bx)*rand(),z=bz+(ez-bz)*rand();if(!inPoly(x,z,a.P)||nearRoad(x,z,4)||!plotFree(x,z,5)||(q=>q&&q.d<q.r.hw+14)(riverAt(x,z)))continue;
     const name=['detail-tank','detail-tank-large','shipping-container-a','shipping-container-b','shipping-container-a','chimney-large'][Math.floor(rand()*6)];
     YARD_BITS.push({name,x,z,y:groundH(x,z)-.1,rot:rand()*6.28});plotTake(x,z,5);addCirc(x,z,3);}
 }

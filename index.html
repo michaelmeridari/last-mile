@@ -17,6 +17,25 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </style>
 </head>
 <body>
+<div id="loadOv" role="status"><div class="ld">
+  <h1>LAST MILE</h1>
+  <div class="ldr"><div id="ldRoad"></div><svg id="ldBike" viewBox="0 0 64 44" width="64" height="44" aria-hidden="true"><g fill="none" stroke="#14102a" stroke-width="5"><circle cx="13" cy="33" r="8" stroke="#dfe3f2"/><circle cx="51" cy="33" r="8" stroke="#dfe3f2"/></g><path d="M13 33 26 22h16l9 11M42 22l-3-9 6-2" fill="none" stroke="#8a93a8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 21q7-7 17-2l-2 6H26z" fill="#e8812a"/><path d="M21 19 27 7l10 8" fill="none" stroke="#3f547a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="4.5" r="4.5" fill="#e8812a"/><rect x="7" y="9" width="12" height="11" rx="1.5" fill="#f3e6c8"/></svg></div>
+  <p id="ldTxt">Loading</p>
+</div></div>
+<style>
+#loadOv{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#14102a;color:#fff;transition:opacity .45s;font-family:Rubik,sans-serif}#loadOv.off{opacity:0;pointer-events:none}
+.ld{width:min(520px,82vw)}.ld h1{font:italic 900 clamp(40px,9vw,64px) Rubik,sans-serif;color:#ffb347;margin:0 0 30px}
+.ldr{position:relative;height:56px;border-bottom:8px solid #2a2547}#ldRoad{position:absolute;left:0;bottom:-8px;height:8px;width:0;background:#ffb347;transition:width .25s}#ldBike{position:absolute;left:0;bottom:0;transform:translateX(-50%);transition:left .25s}
+#ldTxt{font-size:15px;margin:22px 0 0;color:#c9c6e4}
+</style>
+<script>
+/* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
+(function(){var o=document.getElementById('loadOv'),n=0,tot=37,p=0,done=false;
+window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
+document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
+document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done)document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
+setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textContent='Still building. The first visit can take a little longer.';},25000);})();
+</script>
 <canvas id="c"></canvas>
 
 <style>

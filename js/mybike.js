@@ -117,7 +117,8 @@ function makeCourierBike(opts){
     const lv=add(yoke,new THREE.BoxGeometry(.16,.015,.025),black,s*.35,.105,.035);lv.rotation.y=s*.2;
     if(opts.gloves){const h=riderHand(s);hands.push(h);yoke.add(h);}
     if(opts.mirrors!==false){
-      tube(yoke,V(s*.26,.08,.08),V(s*.4,.24,.04),.018,black);
+      /* arm: up from the bar to the back of the mirror, clear of the glass */
+      tube(yoke,V(s*.26,.08,.07),V(s*.395,.2,-.012),.015,black);tube(yoke,V(s*.395,.2,-.012),V(s*.435,.255,.018),.015,black);
       const mir=add(yoke,new THREE.BoxGeometry(.18,.1,.03),black,s*.44,.26,.04,0,s*-.2);
       if(opts.mirrorGlass){const gl=opts.mirrorGlass(s);gl.position.set(0,0,.017);gl.scale.set(1.33,1.85,1);mir.add(gl);}
       else add(mir,new THREE.PlaneGeometry(.16,.085),mirFace,0,0,.017);

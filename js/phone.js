@@ -193,6 +193,7 @@ function drawGPS(){
   const T=(x,z)=>{const dx=x-cx,dz=z-cz;return[128+(dx*rx+dz*rz)/sc,160-(dx*fx+dz*fz)/sc];};
   g.fillStyle='#0c0a1d';g.fillRect(0,0,256,256);
   const R=260*sc;
+  g.strokeStyle='#20486a';g.lineCap=g.lineJoin='round';for(const rv of RIVERS){g.lineWidth=rv.hw*2/sc;g.beginPath();let on=false;for(let i=0;i<rv.pts.length;i+=2){const p=rv.pts[i];if(Math.abs(p[0]-cx)>R+60||Math.abs(p[1]-cz)>R+60){on=false;continue;}const[a,b]=T(p[0],p[1]);on?g.lineTo(a,b):g.moveTo(a,b);on=true;}g.stroke();}
   for(const cls of MAP_ORDER)for(const r of ROADS){if(r.cls!==cls)continue;const bb=r.bb;if(bb[1]<cx-R||bb[0]>cx+R||bb[3]<cz-R||bb[2]>cz+R)continue;
     g.strokeStyle=cls==='motorway'||cls==='slip'?'#3a5a9a':cls==='a'||cls==='ring'||cls==='roundabout'||cls==='bridge'?'#5a3f58':'#343852';
     g.lineWidth=Math.max(4,MAPW[cls]*1.4/sc*2);g.lineCap='round';g.lineJoin='round';g.beginPath();let first=true;

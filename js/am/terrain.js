@@ -58,12 +58,17 @@ function rawH(x,z){
 const RIVERS=MAPDATA.water.filter(w=>w.line).map(w=>{
   const pts=[];const L0=w.line.map(WP);
   for(let i=1;i<L0.length;i++){const a=L0[i-1],b=L0[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/25));for(let k=(i>1?1:0);k<=n;k++)pts.push([lerp(a[0],b[0],k/n),lerp(a[1],b[1],k/n)]);}
-  const hw=Math.max(9,w.w*KM*.32);
+  const hw=Math.max(9,w.w*KM*.32),e=pts[pts.length-1],toSea=seaSD(e[0],e[1])>-200;
+  /* a river that reaches the coast runs on a little way into it */
+  if(toSea){const a=pts[pts.length-8],l=Math.hypot(e[0]-a[0],e[1]-a[1]);for(let k=1;k<=9;k++)pts.push([e[0]+(e[0]-a[0])/l*25*k,e[1]+(e[1]-a[1])/l*25*k]);}
   let lev=pts.map(p=>natH(p[0],p[1])-1.5);
   for(let i=1;i<lev.length;i++)lev[i]=Math.min(lev[i],lev[i-1]-.02);       /* downhill all the way */
-  lev=lev.map(v=>Math.max(v,.2));
+  /* the last stretch eases down to sea level instead of tumbling into it */
+  lev=lev.map((v,i)=>Math.max(toSea?Math.min(v,Math.max(0,pts.length-10-i)*25*.012):v,.06));
   return{name:w.name,pts,lev,hw};
 });
+/* where one river joins another, their water meets at the same height */
+for(const r of RIVERS){const e=r.pts[r.pts.length-1];for(const o of RIVERS){if(o===r)continue;let b=-1,bd=80;o.pts.forEach((p,i)=>{const d=Math.hypot(p[0]-e[0],p[1]-e[1]);if(d<bd){bd=d;b=i;}});if(b>=0){const L=o.lev[b];r.lev=r.lev.map(v=>Math.max(v,L));}}}
 /* spatial grid of river points */
 const RIVG=new Map(),RG_S=150;
 RIVERS.forEach((r,ri)=>r.pts.forEach((p,i)=>{const k=Math.floor(p[0]/RG_S)+','+Math.floor(p[1]/RG_S);let l=RIVG.get(k);if(!l)RIVG.set(k,l=[]);l.push(ri,i);}));
@@ -79,15 +84,17 @@ function addPad(x,z,r,h){PADS.push({x,z,r,h});}
 
 function groundH(x,z){
   let h=rawH(x,z);
-  const rv=riverAt(x,z);let rw=0,bed=0;
-  if(rv&&rv.d<rv.r.hw+45){const lev=rv.r.lev[rv.i];bed=lev-2.2;rw=smooth(rv.r.hw+45,rv.r.hw*.6,rv.d);}
+  /* a river: a bed two metres down, banks that rise just clear of the water, then back to the natural ground */
+  const rv=h>-1?riverAt(x,z):null;let rw=0;
+  if(rv&&rv.d<rv.r.hw+60){const lev=rv.r.lev[rv.i],hw=rv.r.hw,t=lerp(lev-2.3,lev+.8,smooth(hw*.5,hw+1,rv.d)),k=smooth(hw+60,hw+3,rv.d);h=lev<.4?Math.min(h,lerp(h,lev-2.3,smooth(hw+30,hw*.6,rv.d))):lerp(h,t,k);rw=smooth(hw+9,hw+2,rv.d);}
   if(roadFlatten){const f=roadFlatten(x,z);if(f){
     if(f.tunnel)h=Math.max(h,f.h+9);                 /* keep rock over the tunnel */
     else h=lerp(h,f.h,f.w*(1-rw));}}
-  for(const p of PADS){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r+30)h=lerp(h,p.h,smooth(p.r+30,p.r,d));}
-  if(rw>0)h=lerp(h,Math.min(h,bed),rw);
+  for(const p of PADS){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r+30)h=lerp(h,p.h,smooth(p.r+30,p.r,d)*(1-rw));}
   return h;
 }
+/* the water surface at a spot, whatever kind it is: river, tarn or sea (null on dry land) */
+function waterAt(x,z){const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+5)return rv.r.lev[rv.i];for(const l of TER.lakes)if(inPoly(x,z,l.P))return l.lev??null;return seaSD(x,z)>0?0:null;}
 function waterLevelAt(x,z){const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+4)return rv.r.lev[rv.i];return null;}
 
 /* ---- fields: a jittered patchwork over all the farmland ----
@@ -226,8 +233,8 @@ const seaMesh=new THREE.Mesh(new THREE.PlaneGeometry(44000,44000),waterMat);seaM
 for(const r of RIVERS){
   const pos=[],idx=[];
   for(let i=0;i<r.pts.length;i++){const a=r.pts[Math.max(0,i-1)],b=r.pts[Math.min(r.pts.length-1,i+1)];let dx=b[0]-a[0],dz=b[1]-a[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
-    const p=r.pts[i],y=r.lev[i];pos.push(p[0]-dz*(r.hw+3),y,p[1]+dx*(r.hw+3),p[0]+dz*(r.hw+3),y,p[1]-dx*(r.hw+3));
-    if(i)idx.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i);}
+    const p=r.pts[i],y=r.lev[i];pos.push(p[0]-dz*(r.hw+7),y,p[1]+dx*(r.hw+7),p[0]+dz*(r.hw+7),y,p[1]-dx*(r.hw+7));
+    if(i)idx.push(2*i-2,2*i,2*i-1,2*i-1,2*i,2*i+1);   /* facing up */}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
   const m=new THREE.Mesh(g,waterMat);scene.add(m);}
 for(const l of TER.lakes){const s=new THREE.Shape(l.P.map(p=>new THREE.Vector2(p[0],-p[1])));const g=new THREE.ShapeGeometry(s);g.rotateX(-Math.PI/2);

@@ -4,12 +4,14 @@ loadModels();
 /* ---------- main loop ---------- */
 let last=performance.now(),dashTimer=0,gIdx=0;
 const tmpV=new THREE.Vector3();
+/* second half of the loading bar: the land round the start being built, then a few frames so everything is ready to draw */
+let _lq=1,_lf=0;function loadWorld(busy){if(_lf>4||!window.LOAD)return;_lq=Math.max(_lq,terrainQueue);if(busy)LOAD(.5+.48*(1-terrainQueue/_lq),'Building Aldmoor');else if(++_lf>4)LOAD(1);}
 function frame(now){
   requestAnimationFrame(frame);
-  let dt=Math.min(.05,(now-last)/1000);last=now;
+  let dt=clamp((now-last)/1000,0,.05);last=now;
   if(!started||paused||boardOpen)dt=boardOpen?dt:0;
   const live=started&&!paused&&!boardOpen;
-  if(!started){const b=$('go');const busy=terrainQueue>0;b.disabled=busy;b.textContent=busy?'Building Aldmoor… '+terrainQueue:'Click to ride';}
+  if(!started){const b=$('go');const busy=terrainQueue>0;loadWorld(busy);b.disabled=busy;b.textContent=busy?'Building Aldmoor… '+terrainQueue:'Click to ride';}
 
   /* time & weather */
   W.hour=(W.hour+dt*(keys['t']?0.5:0.025))%24;
@@ -57,8 +59,8 @@ function frame(now){
   /* ferry rails and quay edges, the border, and the sea */
   {const f=holdOnFerry('bike',P.pos.x,P.pos.z,.7);if(f.hit){P.pos.x=f.x;P.pos.z=f.z;if(P.v>9){P.shake=.6;sfx('crash',.4);}P.v=Math.min(P.v,3)*Math.exp(-dt*6);}
    const b=borderHold(P.pos.x,P.pos.z,.9);if(b.hit){P.pos.x=b.x;P.pos.z=b.z;P.v*=Math.exp(-dt*14);if(live)borderTold(b.x,b.z);}
-   if(AB.bike<0&&P.pos.y<2.4&&deep(P.pos.x,P.pos.z)){P.pos.set(DRY.x,surfaceH(DRY.x,DRY.z),DRY.z);P.yaw=DRY.yaw+Math.PI;P.v=0;P.shake=.5;sfx('splash',.8);toast('Splash!','Bikes don\'t float');}
-   else if((DRY.t-=dt)<0&&!P.foot&&AB.bike<0&&P.pos.y>1.5&&!onQuay(P.pos.x,P.pos.z)){DRY.t=.7;DRY.x=DRY.nx??P.pos.x;DRY.z=DRY.nz??P.pos.z;DRY.yaw=DRY.nyaw??P.yaw;DRY.nx=P.pos.x;DRY.nz=P.pos.z;DRY.nyaw=P.yaw;}}
+   if(AB.bike<0&&deep(P.pos.x,P.pos.z,surfaceH(P.pos.x,P.pos.z,P.pos.y))){P.pos.set(DRY.x,surfaceH(DRY.x,DRY.z),DRY.z);P.yaw=DRY.yaw+Math.PI;P.v=0;P.shake=.5;sfx('splash',.8);toast('Splash!','Bikes don\'t float');}
+   else if((DRY.t-=dt)<0&&!P.foot&&AB.bike<0&&!onQuay(P.pos.x,P.pos.z)&&!wet(P.pos.x,P.pos.z,P.pos.y)){DRY.t=.7;DRY.x=DRY.nx??P.pos.x;DRY.z=DRY.nz??P.pos.z;DRY.yaw=DRY.nyaw??P.yaw;DRY.nx=P.pos.x;DRY.nz=P.pos.z;DRY.nyaw=P.yaw;}}
   /* follow the ground and the roads (decks and ramps included); tilt with the slope */
   {const ty=surfaceH(P.pos.x,P.pos.z,P.pos.y);P.pos.y=Math.abs(ty-P.pos.y)>6?ty:lerp(P.pos.y,ty,Math.min(1,(dt||.016)*14));
    const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),ha=surfaceH(P.pos.x+fx*1.2,P.pos.z+fz*1.2,P.pos.y),hb=surfaceH(P.pos.x-fx*1.2,P.pos.z-fz*1.2,P.pos.y);
@@ -72,7 +74,7 @@ function frame(now){
     FT.bob+=(f||sd)?dt*sp*3.2:0;
     {const c=collideWorld(FT.x,FT.z,.35);FT.x=c.x;FT.z=c.z;}
     {const c=holdOnFerry('foot',FT.x,FT.z,.35);FT.x=c.x;FT.z=c.z;const b=borderHold(FT.x,FT.z,.3);if(b.hit){FT.x=b.x;FT.z=b.z;borderTold(b.x,b.z);}
-     if(AB.foot<0&&(FT.y||0)<2.4&&deep(FT.x,FT.z)){FT.x=wasX;FT.z=wasZ;}}
+     if(AB.foot<0&&!P.inside&&deep(FT.x,FT.z,surfaceH(FT.x,FT.z,FT.y??P.pos.y))){FT.x=wasX;FT.z=wasZ;}}
   }
   if(live){
     P.fuel=Math.max(0,P.fuel-(thr*.22+P.v*.0035)*dt);
@@ -182,7 +184,7 @@ function frame(now){
   $('prompt').style.display=pr?'block':'none';$('prompt').textContent=keyText(pr);
   if(toastT>0){toastT-=Math.max(dt,.016);if(toastT<=0)$('toast').style.opacity=0;}
   P.gpsT=(P.gpsT||0)-Math.max(dt,.016);
-  gpsScr.visible=W.gps;const showHud=W.gps&&P.foot&&!P.inside&&!phoneOpen;$('gpsHud').style.display=showHud?'block':'none';
+  gpsScr.visible=W.gps;if(OWNBIKE)OWNBIKE.fp.gpsArm.visible=W.gps;const showHud=W.gps&&P.foot&&!P.inside&&!phoneOpen;$('gpsHud').style.display=showHud?'block':'none';
   if(W.gps&&P.gpsT<=0){P.gpsT=.16;drawGPS();if(P.foot)$('gpsHud').getContext('2d').drawImage(gpsC,0,0);else gpsT.needsUpdate=true;}
   dashTimer-=Math.max(dt,.016);
   if(dashTimer<=0){dashTimer=.1;

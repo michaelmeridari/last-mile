@@ -39,7 +39,7 @@ function useOwnBike(){
   fp.yoke.add(gpsScr);gpsScr.position.set(-.27,.2,.12);gpsScr.rotation.set(-.45,.2,0);gpsScr.scale.setScalar(.85);
   /* the radio dial pops up on the other side of the dash, in front of the mirror stalk */
   fp.yoke.add(dial);dial.position.set(.262,.205,.145);dial.rotation.set(-.45,-.2,0);
-  {const st=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.13,6),new THREE.MeshLambertMaterial({color:0x1b1c22}));st.position.set(-.2,.14,.1);st.rotation.z=.6;fp.yoke.add(st);}
+  {const st=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.13,6),new THREE.MeshLambertMaterial({color:0x1b1c22}));st.position.set(-.2,.14,.1);st.rotation.z=.6;fp.yoke.add(st);fp.gpsArm=st;}
   for(const c of bike.children)if(c.userData.proxy)c.visible=false;
   OWNBIKE={pk,fp,lens};
   
