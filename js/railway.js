@@ -31,7 +31,7 @@ const RTUN={glow:{value:[new THREE.Vector4(0,-9e3,0,0),new THREE.Vector4(0,-9e3,
 const railTunMat=worldFX(new THREE.MeshPhongMaterial({color:0x5b5550,specular:0,emissive:0x0b0908,side:THREE.DoubleSide,flatShading:true}),{key:'railtun',uniforms:{uGl:RTUN.glow},vert:'attribute vec2 rd;varying vec2 vRd;',vertMain:'vRd=rd;',frag:'uniform vec4 uGl[2];varying vec2 vRd;',
   color:'float rn=.62+.55*vn(vRd*vec2(.5,.35))+.25*vn(vRd*vec2(3.,6.));{vec2 a=fwidth(vRd),q=vec2(vRd.y/.5,vRd.x/.17);q.x+=.5*mod(floor(q.y),2.);vec2 e=abs(fract(q)-.5);rn*=1.-.35*smoothstep(.42,.5,max(e.x,e.y))*smoothstep(.12,.03,max(a.x,a.y));}diffuseColor.rgb*=rn*.35;',
   emissive:`{float L=exp(-pow(abs(mod(vRd.y+20.,40.)-20.)/6.5,2.))*.40;vec3 g=vec3(1.,.70,.38)*L;for(int i=0;i<2;i++){float d=distance(vWP,uGl[i].xyz);float w=.55+.45*smoothstep(.25,.6,abs(fract(vRd.y/1.88+uGl[i].w)-.5)*2.);g+=vec3(1.,.80,.52)*.42*smoothstep(50.,40.,d)*w*smoothstep(4.8,2.6,abs(vRd.x-2.9));}totalEmissiveRadiance+=vec3(.36,.33,.31)*rn*g;}`});
-for(const[a,b]of RAIL.tunnels){const I=RAIL.pts.map((p,i)=>p.s>=a-1&&p.s<=b+1?i:-1).filter(i=>i>=0);for(let k=0;k<I.length-1;k+=45){const L=RAIL.pts.slice(I[k],I[Math.min(I.length-1,k+45)]+1),m=boreMesh(L,4.4,7.4,2.42),n=m.geometry.attributes.position.count,M=n/L.length,rd=new Float32Array(n*2);
+for(const[a,b]of RAIL.tunnels){const I=RAIL.pts.map((p,i)=>p.s>=a-1&&p.s<=b+1?i:-1).filter(i=>i>=0);for(let k=0;k<I.length-1;k+=45){const L=RAIL.pts.slice(I[k],I[Math.min(I.length-1,k+45)]+1),m=boreMesh(L,4.4,7.4,2.3),n=m.geometry.attributes.position.count,M=n/L.length,rd=new Float32Array(n*2);
     /* how far up the wall, and how far along */
     for(let i=0;i<L.length;i++)for(let j=0;j<M;j++){const q=(i*M+j)*3,P_=m.geometry.attributes.position.array;rd[(i*M+j)*2]=P_[q+1]-L[i].y;rd[(i*M+j)*2+1]=L[i].s;}
     m.geometry.setAttribute('rd',new THREE.BufferAttribute(rd,2));m.material=railTunMat;nvBig(m);}
@@ -65,7 +65,7 @@ const wireMat=new THREE.LineBasicMaterial({color:0x33363c,transparent:true,opaci
  /* semaphores: {s, dir}. The arm drops for the train it's meant for */
  const post=new GB();post.tube([0,-1,0],[0,6.2,0],.11,.08,7,0xe9e4d6);post.tube([0,6.2,0],[0,6.6,0],.09,.0,7,0xc8322a);post.cbox(0,.4,0,.5,1.6,.4,0x24282d);for(let k=0;k<13;k++)post.cbox(.0,1.3+k*.36,.22,.34,.03,.03,0x3a3e44);for(const x of[-.17,.17])post.cbox(x,3.4,.22,.03,4.6,.03,0x3a3e44);
  const arm=new GB();arm.box(-1.25,-.13,-.03,.12,.13,.03,0xc8322a,true);arm.box(-1.02,-.135,-.035,-.88,.135,.035,0xf4f1e6,true);arm.cbox(.2,-.02,0,.26,.34,.06,0x24282d,true);
- const pg=post.build(),ag=arm.build();for(const[s,dir]of[[150,1],[LOOP[0]-60,1],[RAIL.tunnels[0]?RAIL.tunnels[0][0]-180:5000,1],[RAIL.len-140,-1],[LOOP[1]+60,-1],[260,-1],[RAIL.len-420,1]]){const p=railP(s),q=railAt(s);if(q.tun)continue;const o=RAIL.pts[Math.round(s/RAIL.len*(RAIL.pts.length-1))].br?-4.2:-4.35,[x,z]=off(p,o*dir),g=new THREE.Group();g.position.set(x,p.y-.2,z);g.rotation.y=Math.atan2(-p.tx*dir,-p.tz*dir);
+ const pg=post.build(),ag=arm.build();for(const[s,dir]of[[150,1],[LOOP[0]-60,1],[RAIL.tunnels[0]?RAIL.tunnels[0][0]-180:5000,1],[RAIL.len-140,-1],[260,-1],[RAIL.len-420,1]]){const p=railP(s),q=railAt(s);if(q.tun)continue;const o=RAIL.pts[Math.round(s/RAIL.len*(RAIL.pts.length-1))].br?-4.2:-4.35,[x,z]=off(p,o*dir),g=new THREE.Group();g.position.set(x,p.y-.2,z);g.rotation.y=Math.atan2(-p.tx*dir,-p.tz*dir);
    const m=new THREE.Mesh(pg,furnMat),a=new THREE.Mesh(ag,furnMat),l=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6),new THREE.MeshBasicMaterial({color:0xff3020}));m.castShadow=true;a.position.set(0,5.6,.14);l.position.set(.2,5.58,.2);g.add(m,a,l);scene.add(g);RW.sig.push({s,dir,g,a,l,k:0,x,z});}
  /* platelayers' huts, and a signal box where the trains pass */
  const hut=(s,x,box)=>{const p=railP(s),[X,Z]=off(p,x),y=box?p.y-.3:groundH(X,Z),g=new GB();if(Math.abs(y-p.y)>4)return;g.at(X,y,Z,Math.atan2(-p.tx,-p.tz));const f=x<0?1:-1,br=0x8a4a38,cr=0xefe8d6;
@@ -75,7 +75,7 @@ const wireMat=new THREE.LineBasicMaterial({color:0x33363c,transparent:true,opaci
    else{g.box(-1.3,-1,-1.7,1.3,2,1.7,br);for(const e of[-1,1])g.quad(...(e>0?[[1.55,1.95,2],[1.55,1.95,-2],[0,2.95,-2],[0,2.95,2]]:[[-1.55,1.95,-2],[-1.55,1.95,2],[0,2.95,2],[0,2.95,-2]]),0x4c5158);for(const e of[-1,1])g.tri(...(e>0?[[-1.3,2,1.7],[1.3,2,1.7],[0,2.85,1.7]]:[[1.3,2,-1.7],[-1.3,2,-1.7],[0,2.85,-1.7]]),br);
      g.box(-.28,2.2,-1.5,.28,3.5,-.95,br);g.box(f*1.3-.03,.05,-.4,f*1.3+.03,1.8,.45,0x3f5a48,true);g.box(f*1.3-.03,1,.75,f*1.3+.03,1.6,1.3,0x2b4452,true);g.box(-1.0,-.1,1.9,.2,.75,2.6,RWOOD);}
    g.m=null;const m=new THREE.Mesh(g.build(),furnMat);m.castShadow=m.receiveShadow=true;nvBig(m);addRect(X,Z,1.8,box?2.7:1.8,Math.atan2(-p.tx,-p.tz));};
- hut(RUN.meet-260,-8.6,true);for(const s of[720,1900,2700])hut(s,s%200?7.0:-8.2);hut(RAIL.len-560,-8.6);
+ hut(3900,-8.6,true);for(const s of[720,1900,2700])hut(s,s%200?7.0:-8.2);hut(RAIL.len-560,-8.6);
  /* buffers */
  for(const[s,e]of[[9,1],[RAIL.len-9,-1]]){const p=railP(s),g=new GB();g.at(p.x,p.y,p.z,Math.atan2(-p.tx*-e,-p.tz*-e));for(const x of[-.72,.72]){g.box(x-.14,-.3,-.3,x+.14,1.25,.1,0x4a4f55);g.quad([x-.12,-.2,1.9],[x+.12,-.2,1.9],[x+.12,1.1,.1],[x-.12,1.1,.1],0x4a4f55);g.quad([x+.12,-.2,1.9],[x-.12,-.2,1.9],[x-.12,1.1,.05],[x+.12,1.1,.05],0x4a4f55);g.tube([x*1.2,1.0,-.35],[x*1.2,1.0,-.75],.09,.09,8,0x33373c);g.tube([x*1.2,1.0,-.75],[x*1.2,1.0,-.82],.24,.24,12,0x33373c,true);}
    g.box(-1.35,.75,-.45,1.35,1.25,-.1,0xc8322a,true);g.box(-1.36,.93,-.46,1.36,1.05,-.1,0xf4f1e6,true);g.box(-2.2,-.45,1.2,2.2,.5,3.2,0x59524a);g.cbox(0,1.5,-.25,.22,.26,.22,0x24282d);const m=new THREE.Mesh(g.build(),furnMat);m.castShadow=true;nvBig(m);}
@@ -204,7 +204,11 @@ for(const S of STNS)if(S.tx!==undefined)railStation(S);
 
 /* which level bit of a station is this: 'plat', 'yard' or null. d: a margin outwards */
 function stnAt(x,z,d){for(const S of STNS){if(S.tx===undefined||Math.abs(x-S.x)>75||Math.abs(z-S.z)>75)continue;const[a,b]=stL(S,x,z),m=d||0;if(a>PLAT.x0-m&&a<=PLAT.x1&&Math.abs(b)<=40+m)return{S,x:a,z:b,on:'plat'};if(a>PLAT.x1-m&&a<YARD_.x1+m&&b>YARD_.z0-m&&b<YARD_.z1+m)return{S,x:a,z:b,on:'yard'};}return null;}
-{const d0=deckAt;deckAt=(x,z,y)=>{if(x<22400&&x>20600&&z<-14900&&z>-25000){const q=stnAt(x,z);if(q)return q.S.y;}return d0?d0(x,z,y):null;};}
+/* you can walk out along the viaduct, between its parapets, but not into the tunnel */
+const VIA=(()=>{const L=RAIL.pts,a=L.findIndex(p=>p.br);if(a<0)return null;let b=a;while(b<L.length-1&&L[b+1].br)b++;for(let i=a;i<=b;i++)for(const s of[-1,1])addRect(L[i].x-L[i].tz*s*4.8,L[i].z+L[i].tx*s*4.8,.25,5.2,Math.atan2(L[i].tx,L[i].tz),L[i].y-3,L[i].y+3);return{a,b,x0:Math.min(L[a].x,L[b].x)-9,x1:Math.max(L[a].x,L[b].x)+9,z0:L[b].z,z1:L[a].z};})();
+for(const q of PORTALS)if(q.rail)addRect(q.x+q.tx*1.5,q.z+q.tz*1.5,4.6,.5,Math.atan2(q.tx,q.tz),q.y-3,q.y+5);
+{const d0=deckAt;deckAt=(x,z,y)=>{if(VIA&&y!==undefined&&x>VIA.x0&&x<VIA.x1&&z>VIA.z0&&z<VIA.z1){const L=RAIL.pts;let i=clamp(VIA.a+Math.floor((VIA.z1-z)/(VIA.z1-VIA.z0)*(VIA.b-VIA.a)),VIA.a,VIA.b-1);while(i>VIA.a&&L[i].z<z)i--;while(i<VIA.b-1&&L[i+1].z>z)i++;const p=L[i],q=L[i+1],t=clamp((p.z-z)/(p.z-q.z),0,1),h=lerp(p.y,q.y,t);if(Math.abs(x-lerp(p.x,q.x,t))<4.9&&y>h-3)return h-.2;}
+  if(x<22400&&x>20600&&z<-14900&&z>-25000){const q=stnAt(x,z);if(q)return q.S.y;}return d0?d0(x,z,y):null;};}
 
 /* ---- every frame ---- */
 const railClock=h=>{h=((h%24)+24)%24;const m=Math.floor(h*60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};

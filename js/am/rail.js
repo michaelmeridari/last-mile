@@ -16,16 +16,16 @@ function railP(s,off){const L=RAIL.pts;let i=clamp(Math.floor(s/RAIL.len*(L.leng
   const a=L[i],b=L[i+1],h=b.s-a.s,t=clamp((s-a.s)/h,0,1),t2=t*t,t3=t2*t,h0=2*t3-3*t2+1,h1=t3-2*t2+t,h2=3*t2-2*t3,h3=t3-t2,d0=6*t2-6*t,d1=3*t2-4*t+1,d3=3*t2-2*t,ya=(L[i+1].y-L[Math.max(0,i-1)].y)/(L[i+1].s-L[Math.max(0,i-1)].s),yb=(L[Math.min(L.length-1,i+2)].y-a.y)/(L[Math.min(L.length-1,i+2)].s-a.s);
   let x=h0*a.x+h1*h*a.tx+h2*b.x+h3*h*b.tx,z=h0*a.z+h1*h*a.tz+h2*b.z+h3*h*b.tz,tx=(d0*(a.x-b.x))/h+d1*a.tx+d3*b.tx,tz=(d0*(a.z-b.z))/h+d1*a.tz+d3*b.tz;const l=Math.hypot(tx,tz);tx/=l;tz/=l;
   if(off){x-=tz*off;z+=tx*off;}return{x,y:h0*a.y+h1*h*ya+h2*b.y+h3*h*yb+RAIL_TOP,z,tx,tz};}
-/* the loop in the fields where the two trains pass, each keeping left: how far over the track is */
-const LOOP_OFF=2.25,LOOP_L=340;
+/* the loop, up on the viaduct, where the two trains pass, each keeping left: how far over the track is */
+const LOOP_OFF=2.25,LOOP_L=130;
 const loopOff=(s,dir)=>{const d=Math.abs(s-RUN.meet);return d>LOOP_L+110?0:-dir*LOOP_OFF*smooth(LOOP_L+110,LOOP_L,d);};
 /* how far the track leans into a bend, in radians */
 const railCant=s=>{const c=RUN.cant,q=clamp(s/RAIL.len,0,1)*(c.length-1),i=Math.min(c.length-2,Math.floor(q));return lerp(c[i],c[i+1],q-i);};
 function railTimes(){const S0=STNS[0].s,S1=STNS[1].s=RAIL.len-75,T=RAIL.tunnels[0]||[RAIL.len*.5,RAIL.len*.9],dt=RUN.dt;
   /* steady over the fields so there's time to look, quicker through the long tunnel, gently out into the snow */
-  const vc=s=>s<T[0]+100?41:s<T[1]-1200?lerp(41,77,smooth(T[0]+100,T[0]+800,s)):lerp(77,33,smooth(T[1]-1150,T[1]-150,s));
-  let s=S0,v=0,V=[0];while(s<S1-.4&&V.length<4000){v=Math.min(v+.75*dt,vc(s),Math.sqrt(2*.42*Math.max(.02,S1-s)));s+=v*dt;V.push(v);}
-  const pad=24;V=[...new Array(pad).fill(0),...V,...new Array(pad).fill(0)];for(let q=0;q<2;q++)V=V.map((_,i)=>{let a=0,n=0;for(let k=i-10;k<=i+10;k++){a+=V[k]||0;n++;}return a/n;});V[0]=V[V.length-1]=0;
+  const vc=s=>s<T[0]+60?52:s<T[1]-1200?lerp(52,125,smooth(T[0]+60,T[0]+900,s)):lerp(125,42,smooth(T[1]-1300,T[1]-100,s));
+  let s=S0,v=0,V=[0];while(s<S1-.4&&V.length<4000){v=Math.min(v+1.2*dt,vc(s),Math.sqrt(2*.85*Math.max(.02,S1-s)));s+=v*dt;V.push(v);}
+  const pad=12;V=[...new Array(pad).fill(0),...V,...new Array(pad).fill(0)];for(let q=0;q<2;q++)V=V.map((_,i)=>{let a=0,n=0;for(let k=i-10;k<=i+10;k++){a+=V[k]||0;n++;}return a/n;});V[0]=V[V.length-1]=0;
   let L=0;const D=[0];for(let i=1;i<V.length;i++)D.push(L+=(V[i]+V[i-1])/2*dt);const f=(S1-S0)/L;RUN.v=V.map(v=>v*f);RUN.s=D.map(d=>S0+d*f);RUN.C=(V.length-1)*dt;RUN.H=RUN.C+TT_D;RUN.meet=runAt(RUN.C/2)[0];
   /* curvature either side of each point, smoothed, and none in the stations */
   const n=RAIL.pts.length,k=RAIL.pts.map((p,i)=>{const a=RAIL.pts[Math.max(0,i-4)],b=RAIL.pts[Math.min(n-1,i+4)];return Math.asin(clamp(a.tx*b.tz-a.tz*b.tx,-1,1))/(b.s-a.s);});
