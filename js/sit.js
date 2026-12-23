@@ -39,3 +39,19 @@ const LIES={lounge:{hip:.47,lean:-.62,heel:[.47,-.80],hand:[.50,-.10],eye:.97,ba
 function courierLie(c,L){c.onFoot=true;c.tm=undefined;const tm=FX.time.value,q=Math.sin(tm*.31+c.seed);courierTrunk(c,0,L.hip,.10,L.lean,.02*q,0);
   for(const i of[0,1]){const s=i?1:-1;c.boot[i].rotation.set(.9,-s*.16,0,'YXZ');c.an[i].set(s*.10,L.heel[0],L.heel[1]);c.wr[i].set(s*(L.hand[2]||.16),L.hand[0],L.hand[1]);c.mitt[i].visible=true;const p=c.pole||(c.pole=_V(0,0,0));p.set(s*.8,-.5,.5);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0],ARM[1],p,c.j));}
   courierLegs(c,.10);if(c.head){c.helmet.visible=false;c.face.visible=true;c.head.rotation.set(-.25+.03*q,.05*q,0);c.shut.visible=(tm*.23+c.seed*.37)%1>.93;}}
+/* ---- you, in the bath: no jacket, no boots. Two knees and ten toes out of the foam, and somebody to talk to ---- */
+let BATHME=null;
+function bathMe(){if(BATHME)return BATHME;const g=BATHME=new THREE.Group(),p=new GB(),K=C_SKIN,K2=K.clone().multiplyScalar(.93),E=(x,y,z,a,b,c,col,rx,rz)=>p.geo(new THREE.SphereGeometry(1,18,13),C=>C.copy(col),new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx||0,0,rz||0)).multiply(new THREE.Matrix4().makeScale(a,b,c)).setPosition(x,y,z));
+  for(const s of[-1,1]){/* thigh and shin sloping away under the water, the knee between them */
+    p.tube([s*.085,-.22,-.02],[s*.105,.010,-.40],.075,.056,16,K);p.tube([s*.105,.012,-.42],[s*.095,-.20,-.66],.052,.044,16,K);E(s*.105,.018,-.405,.060,.056,.062,K);E(s*.105,.036,-.425,.034,.030,.034,K2);
+    /* toes, big one inside, tipped back against the end */
+    for(let i=0;i<5;i++){const r=i?.0125-.0011*i:.0175,x=s*(.045+(i?.012+i*.0215:0)),y=.030-.0065*i*i*.35;p.tube([x,-.06,-.80],[x,y,-.815],r*1.0,r*.98,10,K,true);E(x,y,-.813,r,r*1.05,r*.95,K);E(x,y+r*.35,-.813+r*.80,r*.55,r*.55,r*.25,new THREE.Color(.93,.78,.72));}
+    p.tube([s*.075,-.14,-.80],[s*.075,-.035,-.808],.045,.047,14,K2,true);}
+  const m=new THREE.Mesh(p.build(),handMat());m.frustumCulled=false;g.add(m);
+  const d=new GB(),Y=new THREE.Color(.98,.78,.12),O=new THREE.Color(.95,.42,.08),D=(x,y,z,a,b,c,col)=>d.geo(new THREE.SphereGeometry(1,16,12),C=>C.copy(col),new THREE.Matrix4().makeScale(a,b,c).setPosition(x,y,z));
+  D(0,.018,0,.036,.028,.046,Y);D(0,.034,.040,.012,.016,.020,Y);D(0,.062,-.022,.024,.023,.024,Y);D(0,.058,-.048,.012,.0045,.012,O);for(const s of[-1,1]){D(s*.0165,.068,-.036,.0042,.0055,.0042,new THREE.Color(.03,.03,.04));D(s*.034,.024,.004,.008,.016,.026,Y.clone().multiplyScalar(.94));}
+  g.duck=new THREE.Mesh(d.build(),handMat());g.duck.frustumCulled=false;g.add(g.duck);g.visible=false;scene.add(g);return g;}
+{const f=updateMyself;updateMyself=dt=>{f(dt);const s=CINE.sit;if(!s||s.lie!=='bath'||!MYSELF||!P.foot){if(BATHME)BATHME.visible=false;return;}
+  if(!s.w){s.w=WASH.filter(w=>w.k==='bath'&&w.B===HM.cur&&w.lv===HM.lv).sort((a,b)=>{const q=w=>{const[x,z]=toWorld(w.B,...w.seat);return Math.hypot(x-s.x,z-s.z);};return q(a)-q(b);})[0];if(!s.w)return;}
+  MYSELF.walk.g.visible=false;const g=bathMe(),t=FX.time.value,y=s.w.B.y+s.w.B.levels[s.w.lv].y+s.w.water.position.y;g.visible=true;g.position.set(s.x,y,s.z);g.rotation.y=s.yaw;
+  g.duck.position.set(.02+.07*Math.sin(t*.13),.002+.005*Math.sin(t*1.9),-.60+.05*Math.sin(t*.17+1));g.duck.rotation.set(.05*Math.sin(t*1.9+1),2.6+.9*Math.sin(t*.11),.06*Math.sin(t*1.6));};}

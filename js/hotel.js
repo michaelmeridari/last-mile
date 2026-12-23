@@ -39,6 +39,8 @@ function hotelUse(sp){
   if(sp!=='desk')return;
   openMenu('The Lantern Hotel',[
     {label:'Which room am I in?',sub:'Room '+P.room+', down the corridor',act:()=>{closeBoard();}},
+    /* somewhere else has your bed: have it back */
+    ...(myHome()||NVIN.pick?[{label:'Wake up here from now on',sub:'Instead of '+(myHome()?myHome().name.split(',')[0]+'. It stays yours':'the Golden Chamois'),act:()=>{closeBoard();if(NVIN.pick){NVIN.pick='';try{localStorage.removeItem('lm-inn');}catch(_){}}setHome(null);}}]:[{label:'Where do I wake up?',sub:'Here. If you\'d rather, make a house you own your home, or ask at the Golden Chamois in Varnholt',act:()=>closeBoard()}]),
     {label:'Full breakfast',sub:'Warms you through for the road',price:'£7',act:()=>{if(P.cash<7){toast('Not enough cash');return;}P.cash-=7;ledger('Hotel breakfast',-7);P.warm=100;closeBoard();note('Bank','£7 · Full breakfast');}}]);
 }
 /* ---- the parking courts: tarmac, four bays and a sign; the hotel's has a shelter and room numbers ---- */

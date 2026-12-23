@@ -160,7 +160,7 @@ function railStation(S){const G=new THREE.Group(),AL=S.k===1,g=new GB(),b=new GB
   fence(-6.2,-39.9,8.6);fence(22,39.9,8.6);for(const z of[-39.9,39.9])fence(z,z,2.2,8.6);
   g.cbox(8.6,.8,-6.2,.24,1.7,.24,IRON);g.cbox(8.6,.8,-3.0,.24,1.7,.24,IRON);g.box(8.5,0,-3,8.7,1.1,-2,AL?TIM2:WHITE);{const q=new GB();for(const y of[.18,1.05])q.cbox(0,y,-1.47,.07,.09,2.9,IRON,true);for(let k=0;k<=10;k++)q.cbox(0,.62,-.05-k*.284,.04,.92,.04,IRON);q.tube([0,.2,-.05],[0,1.03,-2.9],.03,.03,5,IRON);q.cbox(-.05,.62,-1.47,.03,.34,.9,AL?MAR:0xc8322a,true);const m=new THREE.Mesh(q.build(),furnMat);m.position.set(8.6,.03,-3.05);G.add(m);RW.gates[S.k]={m,k:0};}
   /* the officer's desk by it */
-  g.box(9.2,0,-2.75,9.9,1.02,-2.05,AL?TIM2:GRN);g.box(9.1,1.02,-2.85,10.0,1.08,-1.95,AL?0x7a5230:TIM2,true);solid(9.55,-2.4,.4,.4);
+  g.box(9.2,0,-3.12,10.0,1.02,-2.80,AL?TIM2:GRN);g.box(9.1,1.02,-3.18,10.1,1.08,-2.72,AL?0x7a5230:TIM2,true);solid(9.6,-2.95,.45,.2);      /* with room to stand between it and the wall */
   /* ---- benches, lamps, trolleys, tubs, signs ---- */
   const bench=(x,z,yaw)=>{const c=Math.cos(yaw),s=Math.sin(yaw),P_=(a,y,d)=>[x+a*c+d*s,y,z-a*s+d*c],col=AL?0x8a5a34:0x3f6a55,B=(a0,a1,y0,y1,d0,d1,cc)=>{const p=[P_(a0,y0,d1),P_(a1,y0,d1),P_(a1,y1,d1),P_(a0,y1,d1),P_(a0,y0,d0),P_(a1,y0,d0),P_(a1,y1,d0),P_(a0,y1,d0)];g.quad(p[0],p[1],p[2],p[3],cc);g.quad(p[5],p[4],p[7],p[6],cc);g.quad(p[1],p[5],p[6],p[2],cc);g.quad(p[4],p[0],p[3],p[7],cc);g.quad(p[3],p[2],p[6],p[7],cc);g.quad(p[4],p[5],p[1],p[0],cc);};
     for(let k=0;k<4;k++)B(-1.05,1.05,.42,.47,-.24+k*.125,-.135+k*.125,col);for(let k=0;k<3;k++)B(-1.05,1.05,.56+k*.16,.68+k*.16,.27+k*.03,.31+k*.03,col);for(const a of[-.95,.95]){B(a-.04,a+.04,0,.42,-.2,-.12,DARK);B(a-.04,a+.04,0,1.02,.26,.34,DARK);B(a-.04,a+.04,.62,.67,-.24,.3,DARK);}for(const a of[-.55,.05,.6])g.seat(x+a*c,z-a*s,yaw,.475);solid(x+.1*s,z+.1*c,Math.abs(c)*1.0+Math.abs(s)*.2,Math.abs(s)*1.0+Math.abs(c)*.2);};
@@ -203,7 +203,7 @@ function railStation(S){const G=new THREE.Group(),AL=S.k===1,g=new GB(),b=new GB
   for(const[x,z,yaw,pose,y]of[[7.0,-17,1.9,1],[6.4,-17.7,-1.2,4],[8.05,AL?7.4:7.4,Math.PI/2,11],[8.05,-24.5,Math.PI/2,10.3],[6.9,17,1.4,0],[7.2,28,1.8,1],[24,9,2.2,1]])P_.push(look(r,{x,z,yaw,pose,y:pose>=10?-.0:0}));
   P_.push(look(r,{kind:'coat',top:AL?0x7a2434:0x2f3f63,leg:0x1c2230,hair:0x1c2230,skin:.4,size:1.02,x:7.3,z:-31,yaw:1.4,pose:3}));
   S.ppl=new THREE.Group();standing(P_,S.ppl,false);G.add(S.ppl);
-  const o=S.off={look:{kind:'coat',top:AL?0x243a5a:0x7a2434,leg:0x1c2230,hair:0x1c2230,skin:.3+S.k*.3,size:1,phase:S.k*2},x:9.55,z:-3.05,home:-Math.PI/2-.0,yaw:-Math.PI/2,pose:3,nod:0};S.offM=crowd(BODY.coat,pplMat,1);S.offM.count=1;G.add(S.offM);o.x=9.75;o.z=-2.55;o.home=-.9;o.yaw=o.home;      /* behind his desk, clear of the corner of the building (z -2) */
+  const o=S.off={look:{kind:'coat',top:AL?0x243a5a:0x7a2434,leg:0x1c2230,hair:0x1c2230,skin:.3+S.k*.3,size:1,phase:S.k*2},x:9.55,z:-3.05,home:-Math.PI/2-.0,yaw:-Math.PI/2,pose:3,nod:0};S.offM=crowd(BODY.coat,pplMat,1);S.offM.count=1;G.add(S.offM);o.x=9.6;o.z=-2.42;o.home=-.9;o.yaw=o.home;      /* behind his desk, clear of the corner of the building (z -2) */
   }
 for(const S of STNS)if(S.tx!==undefined){S.place={x:S.x,z:S.z};YARDS.push(...[[27,-26],[27,-6],[27,14]].map(([x,z])=>{const q=stW(S,x,z);return{x:q[0],z:q[1],r:13};}));nvLater(()=>railStation(S));}
 
