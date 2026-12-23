@@ -472,6 +472,7 @@ const FT={x:0,z:0,yaw:0,pitch:0,bob:0};
 function bodyX(){return P.foot?FT.x:P.pos.x;}function bodyZ(){return P.foot?FT.z:P.pos.z;}
 function toggleFoot(){
   if(!started||paused||boardOpen)return;
+  if(horseB())return;
   if(P.inside){toast('Your bike\'s outside');return;}
   if(P.foot&&P.job&&P.job.at==='hand'){toast(byBike()?'Press E to strap the parcel on first':'Put the parcel down first');return;}
   if(!P.foot){
