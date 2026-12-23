@@ -21,7 +21,7 @@ const SKT={g:9.81,
   side:.95,          /* landing or sliding this far sideways, radians, and over you go */
   lean:.52,          /* how far you lean in a hard turn, radians */
   roll:.42,          /* how much of that the camera takes on */
-  look:-.17};        /* where the camera rests: a little down, so you can see your tips */
+  look:-.24};        /* where the camera rests: a little down, so you can see your tips */
 const SK={kit:-1,until:0,on:false,held:false,lift:null,x:0,y:0,z:0,vx:0,vz:0,vy:0,air:0,yaw:0,st:0,lean:0,cr:.3,pl:0,pitch:0,look:0,lookP:0,lookT:0,tum:0,falls:0,skid:0,push:0,ph:0,run:null,top:0,v:0,fx:0,fz:0,deep:false,snd:null,hud:null,imp:0,back:0};
 const SKBEST={s:0,d:0,v:0,sp:null};try{Object.assign(SKBEST,JSON.parse(localStorage.getItem('lm-ski')||'{}'));}catch(_){}
 const SKRIV={};try{const o=JSON.parse(localStorage.getItem('lm-ski-rivals')||'{}');for(const n of Object.keys(o).slice(0,12)){const k=cleanRival(n);if(k)SKRIV[k]={s:num(o[n].s,20,999,0),d:num(o[n].d,20,999,0),v:num(o[n].v,0,200,0)};}}catch(_){}
@@ -39,31 +39,42 @@ function skiBoardDraw(){const t=SKB.bestT;if(!t)return;skBestDraw(t.image.getCon
 /* ================= the body ================= */
 const _sq=new THREE.Quaternion(),_sq2=new THREE.Quaternion(),_seu=new THREE.Euler(0,0,0,'YXZ'),_sv1=new THREE.Vector3(),_sv2=new THREE.Vector3(),_sDn=new THREE.Vector3(0,-1,0),_sUp=new THREE.Vector3(0,1,0);
 const _skiG=[],skiMeshG=k=>_skiG[k]||(_skiG[k]=skiGeo(k).build()),_plG=[],poleMeshG=k=>_plG[k]||(_plG[k]=poleGeo2(SKIKIT[k].c[0]).build());
+/* a gloved fist round a pole that runs up through it (y), with the arm coming in from behind (+z). The right hand; mirrored for the left */
+const _skF=[];function skFist(id){if(_skF[id])return _skF[id];const G=GLOVES[id],g=new GB(),A=G.a,B=G.b||A,run=(L,r,c)=>{for(let i=1;i<L.length;i++){g.tube(L[i-1],L[i],r,r*(i===L.length-1?.86:1),7,c,true);g.geo(new THREE.SphereGeometry(r*1.02,7,5),C=>C.copy(c),new THREE.Matrix4().setPosition(...L[i-1]));}};
+  for(let k=0;k<4;k++){const y=.033-k*.0225,q=k===3?.90:1;run([[.026,y,.030],[.036*q,y,-.008],[.016,y-.002,-.036*q],[-.016,y-.003,-.034*q],[-.030,y-.002,-.010]],.0122*q,k%2?A:A);}
+  run([[-.014,.030,.040],[-.034,.044,.012],[-.026,.050,-.018],[-.004,.049,-.036]],.0125,A);
+  g.geo(new THREE.SphereGeometry(1,12,9),C=>C.copy(A),new THREE.Matrix4().makeScale(.036,.050,.034).setPosition(.002,0,.036));g.geo(new THREE.SphereGeometry(1,10,7),C=>C.copy(B),new THREE.Matrix4().makeScale(.014,.036,.026).setPosition(.032,.004,.034));
+  g.tube([.002,-.002,.055],[.002,-.006,.100],.033,.037,12,A);g.tube([.002,-.006,.098],[.002,-.010,.150],.043,.047,12,B,true);return _skF[id]=g.build();}
+const _sM=new THREE.Matrix4(),_sX=new THREE.Vector3(),_sZ=new THREE.Vector3();
+/* put pole and fist i at the end of an arm that points along `a`, the pole running down along `d` */
+function skHold(w,i,at,a,d,fp){const p=w.po[i],f=w.fi[i];p.position.copy(at).addScaledVector(a,.10);p.quaternion.setFromUnitVectors(_sDn,d);_sZ.copy(a).multiplyScalar(-1);_sX.crossVectors(_sv3.copy(d).multiplyScalar(-1),_sZ).normalize();_sv3.crossVectors(_sZ,_sX);_sM.makeBasis(_sX,_sv3,_sZ);f.position.copy(p.position);f.quaternion.setFromRotationMatrix(_sM);f.scale.set(i?1:-1,1,1);}
+const _sv3=new THREE.Vector3();
 /* two skis (or a board) and two poles, worn by courier c */
-function skiGear(c,kind){let w=c.ski;if(w&&w.kind!==kind){for(const m of[...w.sk,...w.po])c.g.remove(m);w=c.ski=null;}
-  if(!w){const mk=(G)=>{const m=new THREE.Mesh(G,furnMat);m.frustumCulled=false;m.castShadow=true;c.g.add(m);return m;};w=c.ski={kind,sk:SKIKIT[kind].board?[mk(skiMeshG(kind))]:[mk(skiMeshG(kind)),mk(skiMeshG(kind))],po:SKIKIT[kind].board?[]:[mk(poleMeshG(kind)),mk(poleMeshG(kind))]};}
+function skiGear(c,kind){let w=c.ski;if(w&&(w.kind!==kind||w.gl!==c.kit.look[3])){for(const m of[...w.sk,...w.po,...w.fi])c.g.remove(m);w=c.ski=null;}
+  if(!w){const mk=(G)=>{const m=new THREE.Mesh(G,skFurn);m.frustumCulled=false;m.castShadow=true;c.g.add(m);return m;};const gl=c.kit.look[3];w=c.ski={kind,gl,fi:SKIKIT[kind].board?[]:[mk(skFist(gl)),mk(skFist(gl))],sk:SKIKIT[kind].board?[mk(skiMeshG(kind))]:[mk(skiMeshG(kind)),mk(skiMeshG(kind))],po:SKIKIT[kind].board?[]:[mk(poleMeshG(kind)),mk(poleMeshG(kind))]};}
   return w;}
-function skiGearOff(c){if(!c.ski)return;for(const m of[...c.ski.sk,...c.ski.po])c.g.remove(m);c.ski=null;const y=c.g.rotation.y;c.g.rotation.set(0,y,0);}
+function skiGearOff(c){if(!c.ski)return;for(const m of[...c.ski.sk,...c.ski.po,...c.ski.fi])c.g.remove(m);c.ski=null;c.torso.visible=c.pelvis.visible=true;const y=c.g.rotation.y;c.g.rotation.set(0,y,0);}
 /* stand somebody on their skis. o: {kind, cr crouch 0 to 1, roll, plough 0 to 1, st steer, push 0 to 1, ph, air, tum 1 to 0} */
 function skiPose(c,o){const w=skiGear(c,o.kind),B=SKIKIT[o.kind].board,tm=FX.time.value,cr=clamp(o.cr+(o.air?.15:0),0,1.25),T=o.tum||0,dn=Math.sin(Math.PI*clamp(T*1.15,0,1)),ps=Math.sin(o.ph||0),pu=o.push||0,wob=(o.air?.05:.012)*Math.sin(tm*3.1+c.seed);
   c.onFoot=true;c.tm=undefined;const P1=c.pole||(c.pole=_V(0,0,0)),sr=Math.sin(o.roll||0),cs=Math.cos(o.roll||0);
-  if(!B){const hy=lerp(.845,.585,cr)-dn*.34,hz=lerp(.10,.24,cr)+dn*.18,ln=lerp(.40,1.02,cr)+pu*.22*(1+ps)*.5-dn*.9;
+  if(!B){/* your own trunk stays more upright than it looks to others, or your hands would fill the view */
+    const F=c.fp?1:0,hy=lerp(.845,F?.70:.585,cr)-dn*.34,hz=lerp(.10,.24,cr)+dn*.18,ln=lerp(F?.30:.40,F?.50:1.02,cr)+pu*(F?.10:.22)*(1+ps)*.5-dn*.9,rc=F?1.28:1.04;
     courierTrunk(c,-(o.st||0)*.035,hy,hz,ln,(o.st||0)*.16+wob,(o.st||0)*.10,(o.st||0)*-.10,0);
     for(const i of[0,1]){const s=i?1:-1,pl=o.plough||0,x=s*(.115+.03*cr+.15*pl+pu*.05),sk=pu*Math.max(0,s*ps),z=-s*(o.st||0)*.07+pl*.10+sk*.16-(1-sk)*pu*.05,yw=s*pl*.30-s*pu*(.16+.18*sk);
-      c.an[i].set(x,(.150-x*sr)/cs+(o.air?.05+.03*Math.sin(tm*5+i*2):0)+sk*.05+dn*.10*(1+s*.4),z);c.boot[i].rotation.set(0,yw,0,'YXZ');w.sk[i].position.set(x,c.an[i].y-.148,z);w.sk[i].rotation.set(o.air?.10:0,yw,o.air?0:-(o.roll||0)*.15,'YXZ');
+      c.an[i].set(x,(.150-x*sr)/cs+(o.air?.05+.03*Math.sin(tm*5+i*2):0)+sk*.05+dn*.10*(1+s*.4),z);c.boot[i].rotation.set(0,yw,0,'YXZ');w.sk[i].position.set(x,c.an[i].y-.148,z);w.sk[i].scale.z=F?1.62:1;w.sk[i].rotation.set(o.air?.10:0,yw,o.air?0:-(o.roll||0)*.15,'YXZ');
       /* hands out in front, together when you tuck, planting and pushing when you pole along */
-      const px=pu*(ps*.5+.5);c.wr[i].set(s*(lerp(.335,.155,cr)+.06*pl+(o.air?.10:0)+dn*.22),lerp(1.02,.80,cr)+(o.air?.10:0)-s*(o.st||0)*.07+pu*.10*ps-dn*.10+(o.wave&&i?.62:0),lerp(-.42,-.50,cr)+pu*(.10-.26*ps)+dn*.25);P1.set(s*.85,-.45,.35);const e=bend(c.sho[i],c.wr[i],ARM[0]*(c.fp?1.12:1.04),ARM[1]*(c.fp?1.12:1.04),P1,c.j);c.mitt[i].visible=true;_sv1.subVectors(c.wr[i],e).normalize();courierArm(c,i,e);
-      const p=w.po[i];p.position.copy(c.wr[i]).addScaledVector(_sv1,.085);_sv2.set(s*(lerp(.22,.02,cr)+dn*.8),-lerp(.80,.22,cr)+dn*.4-pu*.2,lerp(.58,.98,cr)-pu*(.25+.35*ps)).normalize();p.quaternion.setFromUnitVectors(_sDn,_sv2);}
+      const px=pu*(ps*.5+.5);c.wr[i].set(s*(lerp(.335,F?.245:.155,cr)+.06*pl+(o.air?.10:0)+dn*.22),lerp(F?1.06:1.02,F?.84:.80,cr)+(o.air?.10:0)-s*(o.st||0)*.07+pu*.10*ps-dn*.10+(o.wave&&i?.62:0),lerp(F?-.60:-.42,F?-.66:-.50,cr)+pu*(.10-.26*ps)+dn*.25);P1.set(s*.85,-.45,.35);const e=bend(c.sho[i],c.wr[i],ARM[0]*rc,ARM[1]*rc,P1,c.j);c.mitt[i].visible=false;_sv1.subVectors(c.wr[i],e).normalize();courierArm(c,i,e);
+      _sv2.set(s*(lerp(.22,F?.10:.02,cr)+dn*.8),-lerp(.80,F?.80:.22,cr)+dn*.4-pu*.2,lerp(F?.30:.58,F?.45:.98,cr)-pu*(.25+.35*ps)).normalize();skHold(w,i,c.wr[i],_sv1,_sv2);}
     courierLegs(c,.24);}
   else{/* sideways on: the left foot leads, so your body faces the right of the way you're going */
-    const hy=lerp(.80,.58,cr)-dn*.32,sw=(o.st||0);courierTrunk(c,-.02,hy,.05+sw*.05,lerp(.16,.50,cr)+sw*.12-dn*.5,.34+wob,-.05,.10,0);w.sk[0].position.set(0,0,0);w.sk[0].rotation.set(0,Math.PI/2,0);
-    for(const i of[0,1]){const s=i?1:-1;c.an[i].set(s*.27,.150+(o.air?.06:0)+dn*.12,0);c.boot[i].rotation.set(0,-s*.22,0,'YXZ');P1.set(s*.5,-.6,.6);c.wr[i].set(s*(.52-.10*cr)-.02,hy+.30+(o.air?.14:0)+s*sw*.10+(o.wave&&!i?.42:0),-.16-(i?0:.10)+wob*2);const e=bend(c.sho[i],c.wr[i],ARM[0]*1.04,ARM[1]*1.04,P1,c.j);c.mitt[i].visible=true;courierArm(c,i,e);}
+    const hy=lerp(.80,.58,cr)-dn*.32,sw=(o.st||0);courierTrunk(c,-.02,hy,.05+sw*.05,lerp(.16,.50,cr)+sw*.12-dn*.5,.34+wob,-.05,.10,0);w.sk[0].position.set(0,0,0);w.sk[0].rotation.set(0,Math.PI/2,0);w.sk[0].scale.z=c.fp?1.45:1;
+    for(const i of[0,1]){const s=i?1:-1;c.an[i].set(s*.27,.150+(o.air?.06:0)+dn*.12,0);c.boot[i].rotation.set(0,-s*.22,0,'YXZ');P1.set(s*.5,-.6,.6);c.wr[i].set(s*(.52-.10*cr)-.02,hy+(i?.14:.20)+(o.air?.14:0)+s*sw*.10+(o.wave&&!i?.42:0),-.16-(i?0:.10)+wob*2);const e=bend(c.sho[i],c.wr[i],ARM[0]*1.04,ARM[1]*1.04,P1,c.j);c.mitt[i].visible=true;courierArm(c,i,e);}
     w.sk[0].position.y=c.an[0].y-.150;courierLegs(c,.42);}
   if(c.head){c.helmet.visible=true;c.face.visible=true;c.head.rotation.set(B?-.05:-.30*cr+.02,B?1.15:-(o.st||0)*.25,0);if(c.helmet.visible)c.face.visible=!!c.kit.open;}}
 /* on the chair, with whatever's on your feet */
 function skiSitPose(c,kind){courierSit(c);if(c.head){c.helmet.visible=kind>=0;c.face.visible=kind<0||!!c.kit.open;}if(kind<0){if(c.ski)skiGearOff(c);return;}const w=skiGear(c,kind),B=SKIKIT[kind].board,tm=FX.time.value;
   if(B){w.sk[0].position.set(0,c.an[0].y-.150,c.an[0].z-.03);w.sk[0].rotation.set(.05*Math.sin(tm),Math.PI/2-.25,0);}
-  else for(const i of[0,1]){const s=i?1:-1,q=.10*Math.sin(tm*.9+i*1.7+c.seed);w.sk[i].position.set(c.an[i].x,c.an[i].y-.148,c.an[i].z);w.sk[i].rotation.set(.10+q*.4,-s*.06+q*.5,0,'YXZ');w.po[i].position.set(s*.13,.66,-.20);_sv2.set(s*.10,-.42,-.90).normalize();w.po[i].quaternion.setFromUnitVectors(_sDn,_sv2);}}
+  else for(const i of[0,1]){const s=i?1:-1,q=.10*Math.sin(tm*.9+i*1.7+c.seed);w.sk[i].position.set(c.an[i].x,c.an[i].y-.148,c.an[i].z);w.sk[i].rotation.set(.10+q*.4,-s*.06+q*.5,0,'YXZ');c.mitt[i].visible=false;_sv2.set(s*.10,-.42,-.90).normalize();skHold(w,i,c.wr[i],_sv1.set(-s*.35,-.25,-.9).normalize(),_sv2);}}
 /* put a posed body on the snow: turned, tipped with the slope and leant over, and for a board turned side on */
 function skiPlace(c,x,y,z,yaw,pitch,roll,kind,tum){_seu.set(pitch+(tum?Math.sin(Math.PI*clamp(tum*1.1,0,1))*.95:0),yaw+(tum?Math.sin(tum*5)*.5:0),roll+(tum?Math.sin(tum*3.1)*.35:0));_sq.setFromEuler(_seu);if(SKIKIT[kind]&&SKIKIT[kind].board){_seu.set(0,-Math.PI/2+.22,0);_sq.multiply(_sq2.setFromEuler(_seu));}c.g.position.set(x,y,z);c.g.quaternion.copy(_sq);}
 
@@ -113,9 +124,9 @@ function startMenu(){if(SK.kit<0){toast('You\'ll need skis','The hire hut\'s at 
 
 /* ================= runs ================= */
 /* slalom gates: red and blue in turn, left and right in turn */
-const SKGATES=[];{const r=mulberry(1913);let s=SK_START+58,k=0;while(s<SK_FIN-34){const lat=(k%2?1:-1)*(5.6+r()*2.8);SKGATES.push({s,lat,c:k%2});s+=43+r()*9;k++;}}
+const SKGATES=[];{const r=mulberry(1913);let s=SK_START+58,k=0;while(s<SK_FIN-34){const lat=(k%2?1:-1)*(4.6+r()*2.2);SKGATES.push({s,lat,c:k%2});s+=43+r()*9;k++;}}
 {const mk=c=>{const g=new GB();for(const x of[-3,3]){g.tube([x,-.3,0],[x,1.75,0],.022,.018,6,c);for(const o of[1,-1]){const a=[x-Math.sign(x)*.02,.95,o*.004],b=[x-Math.sign(x)*.62,.95,o*.004],d=[x-Math.sign(x)*.62,1.60,o*.004],e=[x-Math.sign(x)*.02,1.60,o*.004];(o>0)===(x<0)?g.quad(a,b,d,e,c):g.quad(b,a,e,d,c);}}return g.build();};
- SKGATES.im=[0xd0202c,0x1f55c8].map((c,i)=>{const l=SKGATES.filter(g=>g.c===i).map(g=>{const p=pistePt(g.s,g.lat);g.x=p.x;g.z=p.z;g.tx=p.tx;g.tz=p.tz;return{x:p.x,z:p.z,y:skiY(p.x,p.z),rot:Math.atan2(-p.tx,-p.tz)};});const m=skInst(mk(c),furnMat,l);m.visible=false;return m;});}
+ SKGATES.im=[0xd0202c,0x1f55c8].map((c,i)=>{const l=SKGATES.filter(g=>g.c===i).map(g=>{const p=pistePt(g.s,g.lat);g.x=p.x;g.z=p.z;g.tx=p.tx;g.tz=p.tz;return{x:p.x,z:p.z,y:skiY(p.x,p.z),rot:Math.atan2(-p.tx,-p.tz)};});const m=skInst(mk(c),skFurn,l);m.visible=false;return m;});}
 const SKSPLIT=[.25,.5,.75].map(k=>SK_START+(SK_FIN-SK_START)*k);
 /* whoever got here first starts on the left */
 const skFirst=s=>COOP.t0<s.t0||COOP.t0===s.t0&&(COOP.name||'')<s.name;
@@ -127,7 +138,7 @@ function mateRun(){for(const m of COOP.mates.values())if(m.s.ski&&m.s.ski.d&&awa
 function runTick(dt,ps,p){const r=SK.run;if(!r)return;r.ft-=dt;
   if(r.stage==='set'){SK.vx=SK.vz=0;
     if(r.kind==='d'){const m=mateRun(),d=m&&m.s.ski.d;if(d&&d.st===1||d&&d.t0){if(!r.t0&&skFirst(m.s))r.t0=TT()+4.6;if(!skFirst(m.s)&&d.t0&&Math.abs(d.t0-TT())<9)r.t0=d.t0;}else if(!r.t0&&!m)r.wait=true;}
-    if(r.t0){const l=r.t0-TT();if(l>12||l<-6){r.t0=0;return;}const n=Math.ceil(l);if(n!==r.beep&&n<=3&&n>0){r.beep=n;sfx('race-beep',.7);}if(l<=0){r.stage='go';r.t=-l;sfx('ski-go',.8);if(!SFX['ski-go']){sfx('race-beep',1);sfx('race-beep',1);}SK.vx=-Math.sin(SK.yaw)*2.2;SK.vz=-Math.cos(SK.yaw)*2.2;}}
+    if(r.t0){const l=r.t0-TT();if(l>12||l<-6){r.t0=r.kind==='s'?TT()+4.2:0;return;}const n=Math.ceil(l);if(n!==r.beep&&n<=3&&n>0){r.beep=n;sfx('race-beep',.7);}if(l<=0){r.stage='go';r.t=-l;sfx('ski-go',.8);if(!SFX['ski-go']){sfx('race-beep',1);sfx('race-beep',1);}SK.vx=-Math.sin(SK.yaw)*2.2;SK.vz=-Math.cos(SK.yaw)*2.2;}}
     return;}
   if(r.stage==='go'){r.t+=dt;if(!p||p.d>70){if((r.off+=dt)>9){runOver('That run\'s over: you\'re a long way off the piste');return;}}else r.off=0;
     if(p){const s0=r.s;if(p.s>r.s&&p.s-r.s<40)r.s=p.s;
@@ -160,7 +171,7 @@ function skiStep(dt,live){const K=live&&!phoneOpen?keys:{},kit=SKIKIT[Math.max(0
   if(SK.air){SK.vy-=SKT.g*dt;SK.x+=SK.vx*dt;SK.z+=SK.vz*dt;SK.y+=SK.vy*dt;SK.yaw-=SK.st*1.5*dt;SK.airT+=dt;const h=skiY(SK.x,SK.z);
     if(SK.y<=h){const down=-(SK.vy-(gx*SK.vx+gz*SK.vz)),v=Math.hypot(SK.vx,SK.vz);SK.y=h;SK.air=0;let a=v>3?Math.atan2(-SK.vx,-SK.vz)-SK.yaw:0;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));SK.imp=clamp(down/6,0,1);sfx('step-grass',clamp(down/5,.2,1.4));sfx('ski-land',clamp(down/6,.2,1));
       for(let i=0;i<down*4;i++)skPuff(SK.x+(Math.random()-.5),SK.y+.1,SK.z+(Math.random()-.5),SK.vx*.5+(Math.random()-.5)*3,.8+Math.random()*1.6,SK.vz*.5+(Math.random()-.5)*3,.1+Math.random()*.15,.5+Math.random()*.4);
-      if(down>SKT.fall||a>SKT.side&&v>5&&!(kit.board&&a>Math.PI-SKT.side))skTumble();}}
+      SK.up=gx*SK.vx+gz*SK.vz;if(down>SKT.fall||a>SKT.side&&v>5&&!(kit.board&&a>Math.PI-SKT.side))skTumble();}}
   else{
     const fx=-Math.sin(SK.yaw),fz=-Math.cos(SK.yaw),rx=Math.cos(SK.yaw),rz=-Math.sin(SK.yaw);let vf=SK.vx*fx+SK.vz*fz,vr=SK.vx*rx+SK.vz*rz;const v=Math.hypot(vf,vr);
     /* turning: as quick as you like when slow, and held to what the edges can take when fast */
@@ -178,7 +189,7 @@ function skiStep(dt,live){const K=live&&!phoneOpen?keys:{},kit=SKIKIT[Math.max(0
     vf+=af*dt;if(!w&&!SK.back&&Math.abs(vf)<.22&&Math.abs(ax*fx+az*fz)<.42)vf=0;
     if(Math.hypot(vf,vr)>42){const k=42/Math.hypot(vf,vr);vf*=k;vr*=k;}
     const F=[-Math.sin(SK.yaw),-Math.cos(SK.yaw)];SK.vx=fx*vf+rx*vr;SK.vz=fz*vf+rz*vr;
-    const px=SK.x,pz=SK.z;SK.x+=SK.vx*dt;SK.z+=SK.vz*dt;const h1=skiY(SK.x,SK.z),up=(h1-h0)/Math.max(dt,.004),V=Math.hypot(SK.vx,SK.vz);SK.y=h1;
+    SK.x+=SK.vx*dt;SK.z+=SK.vz*dt;const h1=skiY(SK.x,SK.z),up=SK.up=lerp(SK.up||0,(h1-h0)/Math.max(dt,.004),Math.min(1,dt*28)),V=Math.hypot(SK.vx,SK.vz);SK.y=h1;
     /* a hop, or the ground dropping away faster than you do */
     if(K[' ']&&!SK.hopHeld&&!SK.tum){SK.hopHeld=true;SK.air=1;SK.airT=0;SK.vy=clamp(up,-14,9)+SKT.hop;SK.y+=.03;sfx('step-grass',.6);}
     else if(V>5&&!SK.tum){const T=.16,a=h1+up*T-.5*SKT.g*T*T-skiY(SK.x+SK.vx*T,SK.z+SK.vz*T);if(a>.11){SK.air=1;SK.airT=0;SK.vy=clamp(up,-14,9);}}
@@ -202,7 +213,7 @@ function liftOn(dir){if(P.job&&P.job.at==='hand'){toast('Not with a parcel in yo
   for(const m of ms)if(ms.filter(o=>o.s.ski.k===m.s.ski.k).length<2){k=m.s.ski.k;seat=1-m.s.ski.seat;break;}
   if(k<0){const [d,e]=skL(FT.x,FT.z),near=[...COOP.mates.values()].some(m=>m.s.foot&&Math.hypot(m.fx-FT.x,m.fz-FT.z)<14&&!(m.s.ski&&m.s.ski.k>=0));k=liftPick(dir,near?5.5:1.3);}
   SK.lift={k,seat,dir,stage:'wait',t:0,hold:0,q:0,let:false};SK.held=true;SK.fx=FT.x;SK.fz=FT.z;SK.tum=0;SK.air=0;SK.vx=SK.vz=0;SK.v=0;FT.yaw=SKB.yaw+(dir==='up'?0:Math.PI);FT.pitch=0;SK.sy=FT.yaw;SK.look=SK.lookP=0;}
-function liftOffAt(dir){const up=dir==='up',[x,z]=up?skW(SKB.L+7.2,3.2):skW(-8.6,-4.2),t=up?pistePt(18,-3):null;SK.lift=null;SK.x=FT.x=SK.fx=x;SK.z=FT.z=SK.fz=z;SK.y=FT.y=skiY(x,z);SK.yaw=up?SKB.yaw+Math.PI/2+.25:SKB.yaw+Math.PI;FT.yaw=SK.sy=SK.yaw;FT.pitch=0;SK.look=SK.lookP=0;SK.pitch=0;
+function liftOffAt(dir){const up=dir==='up',[x,z]=up?skW(SKB.L+8.4,3.2):skW(-8.6,-4.2),t=up?pistePt(18,-3):null;SK.lift=null;SK.x=FT.x=SK.fx=x;SK.z=FT.z=SK.fz=z;SK.y=FT.y=skiY(x,z);SK.yaw=up?SKB.yaw+Math.PI/2-.12:SKB.yaw+Math.PI;FT.yaw=SK.sy=SK.yaw;FT.pitch=0;SK.look=SK.lookP=0;SK.pitch=0;
   if(SK.on){SK.vx=-Math.sin(SK.yaw)*2.4;SK.vz=-Math.cos(SK.yaw)*2.4;SK.st=SK.lean=0;}SK.held=SK.on;
   if(up&&!told('skitop'))tell('dispatch',['Top of the lift. The start hut\'s off to your left, past the end of the building: slalom, or a race, or just point them down and go.','There\'s a bench with a view as well. No rush.']);}
 function liftRide(dt,live){const L=SK.lift,up=L.dir==='up',o=LFT.at(LFT.pos(L.k),{}),q0=LQ[L.dir],end=up?SKB.L-2.6:q0+SKB.L-6;L.t+=dt;
@@ -235,7 +246,7 @@ function skiMates(dt,live){const now=performance.now()/1000;for(const[id,m]of CO
 
 /* ---- a few others on the slope, worked out from the clock so you both see the same ones ---- */
 const SKFOLKPOS=[],SKF_N=7,SKF_T=330;
-const SKFIM=[0,1,2,3].map(v=>{const m=new THREE.InstancedMesh(skierOf(v,0),furnMat,2);m.frustumCulled=false;m.count=0;m.castShadow=true;scene.add(m);return m;});
+const SKFIM=[0,1,2,3].map(v=>{const m=new THREE.InstancedMesh(skierOf(v,0),skFurn,2);m.frustumCulled=false;m.count=0;m.castShadow=true;scene.add(m);return m;});
 const _fo2=new THREE.Object3D();_fo2.rotation.order='YXZ';
 function folkTick(cx,cz){SKFOLKPOS.length=0;const n=[0,0,0,0],h=W.hour,busy=h>8.5&&h<17?SKF_N:h>7.5&&h<22?3:0,near=cx>24300&&cx<27200&&cz<-27700&&cz>-31000,t=TT();
   if(near)for(let i=0;i<busy;i++){const u=t/SKF_T+i/SKF_N,id=Math.floor(u),r=mulberry(id*131+i*7+3),V=8.2+r()*2.6,A=6+r()*7,lm=30+r()*16,ph=r()*6.28,off=(r()-.5)*8,s=20+(u-id)*SKF_T*V;if(s>SKI.len-34)continue;
@@ -297,9 +308,9 @@ function updateSki(dt,live){
     if(SK.held){const kind=SK.on?SK.kit:-1;
       if(L&&L.stage==='ride'&&L.s){const s=L.s;w.sit=w.lie=0;skiSitPose(w,kind);w.g.position.set(s.sx,s.sy+.01,s.sz);w.g.rotation.set(0,s.yaw,0);rig.position.set(s.sx-Math.sin(s.yaw)*.10,s.sy+1.17,s.sz-Math.cos(s.yaw)*.10);const e=Math.min(1,L.t*2);if(e<1)rig.position.y+=.25*(1-e);SK.sy=FT.yaw;SK.sp=FT.pitch;}
       else{const roll=SK.lean+(SK.air?0:SK.cross*.35)*(1-Math.min(1,SK.v/9)*.6);
-        if(kind>=0){skiPose(w,{kind,cr:SK.cr,roll,plough:SK.pl,st:SK.st,push:SK.push,ph:SK.ph,air:SK.air,tum:SK.tum/1.75,wave:COOP.waveT>0});skiPlace(w,SK.x,SK.y+.012,SK.z,SK.yaw,SK.pitch,roll,kind,SK.tum/1.75);
+        if(kind>=0){skiPose(w,{kind,cr:SK.cr,roll,plough:SK.pl,st:SK.st,push:SK.push,ph:SK.ph,air:SK.air,tum:SK.tum/1.75,wave:COOP.waveT>0});skiPlace(w,SK.x,SK.y+.012,SK.z,SK.yaw,SK.pitch,roll,kind,SK.tum/1.75);w.torso.visible=w.pelvis.visible=!(SK.tum>0);
           /* your eyes are where your head would be */
-          w.g.updateMatrix();const B=SKIKIT[kind].board;_sv1.set(0,.655,B?-.02:-.13).applyMatrix4(w.torso.matrix).applyMatrix4(w.g.matrix);const T=SK.tum/1.75;rig.position.copy(_sv1);if(T>0)rig.position.y=Math.max(rig.position.y,SK.y+.45);const vb=SK.air?0:Math.min(1,SK.v/22)*(SK.deep?.030:.012);rig.position.y+=Math.sin(FX.time.value*31)*vb*.5+Math.sin(FX.time.value*47)*vb*.5;
+          w.g.updateMatrix();const B=SKIKIT[kind].board;_sv1.set(0,.60,B?-.02:-.06).applyMatrix4(w.torso.matrix).applyMatrix4(w.g.matrix);const T=SK.tum/1.75;rig.position.copy(_sv1);if(T>0)rig.position.y=Math.max(rig.position.y,SK.y+.45);const vb=SK.air?0:Math.min(1,SK.v/22)*(SK.deep?.030:.012);rig.position.y+=Math.sin(FX.time.value*31)*vb*.5+Math.sin(FX.time.value*47)*vb*.5;
           rig.rotation.y=SK.yaw;leanG.rotation.x=SK.pitch*.86;leanG.rotation.z=roll*SKT.roll+(T>0?Math.sin(T*6.28)*.9*Math.min(1,T*3):0);head.rotation.set(clamp(SKT.look*(1-SK.cr*.25)+SK.lookP+(SK.cr>.6?.10:0)+(T>0?Math.sin(T*9)*.35:0),-1.3,1),SK.look,0);
           camera.fov+=clamp((SK.v-8)/24,0,1)*13;camera.updateProjectionMatrix();}
         else{rig.position.set(FT.x,FT.y+1.65,FT.z);w.g.rotation.set(0,FT.yaw,0);}
@@ -307,7 +318,7 @@ function updateSki(dt,live){
       FT.hop=0;SK.fx=FT.x;SK.fz=FT.z;}}
   if(!SK.held&&leanG.rotation.x&&P.foot)leanG.rotation.x=0;
   /* the floodlights catch you as well as the snow: the bike's lamp, hung overhead while you're off it */
-  const lit=skLightAt(cx,cz,dt);if(P.foot&&FX.night.value>.05&&lit>.03&&!P.inside){hl.intensity=1.5*lit*FX.night.value;hl.distance=60;hl.angle=.95;hl.position.set(1.5,7,3.5);hlT.position.set(0,-1.2,-7);SK.lamp=true;FX.hlI.value=0;}
+  const lit=skLightAt(cx,cz,dt);if(P.foot&&FX.night.value>.05&&lit>.03&&!P.inside){hl.intensity=.30*lit*FX.night.value;hl.distance=60;hl.angle=.95;hl.position.set(1.5,7,3.5);hlT.position.set(0,-1.2,-7);SK.lamp=true;FX.hlI.value=0;}
   else if(SK.lamp){SK.lamp=false;hl.angle=.38;hl.position.set(0,-.8,-1);hlT.position.set(0,-1.6,-40);}
   skSprayTick(dt,lit);skiSound(live);skiHud(Math.max(dt,.016));}
 let _sll=0,_slt=0,_sln=0;function skLightAt(x,z,dt){if((_slt-=dt)<0){_slt=.12;_sln=x>24700&&x<26600&&z<-28200&&z>-30300?skLight(x,z):0;}_sll=lerp(_sll,_sln,Math.min(1,dt*6));return _sll;}

@@ -47,11 +47,11 @@ LFT.taken=k=>k%5===3;
  for(let k=0;k<4;k++){const y=S+.12+k*.125,z=.235+k*.030;g.box(-.66,y,z,.66,y+.10,z+.03,k%3?SK_PINE:R,true);}
  for(const s of[-1,1])g.cbox(s*.02+s*.3,S-.05,0,.05,.05,.5,SK_STEEL,true);
  g.tube([0,-1.42,.30],[0,-1.50,.30],.07,.085,8,SK_DARK,true);l.tube([0,-1.50,.30],[0,-1.66,.31],.055,.055,8,0xffffff,true);
- LFT.im=new THREE.InstancedMesh(g.build(),furnMat,LFT.N);LFT.lm=new THREE.InstancedMesh(l.build(),skLampM,LFT.N);LFT.lm.instanceMatrix=LFT.im.instanceMatrix;
- const pairs=[];for(let v=0;v<4;v++){const a=skierOf(v,2),b=skierOf((v+1)%4,2),p=new GB(),put=(G,dx)=>{const m=new THREE.Matrix4().setPosition(dx,S-.475,0),P_=G.attributes.position,N=G.attributes.normal,C=G.attributes.color,k=p.k;for(let i=0;i<P_.count;i++)p.v(P_.getX(i)+dx,P_.getY(i)+S-.475,P_.getZ(i),N.getX(i),N.getY(i),N.getZ(i),{r:C.getX(i),g:C.getY(i),b:C.getZ(i)});for(let i=0;i<G.index.count;i++)p.i.push(k+G.index.getX(i));};put(a,v===2?0:-.32);if(v!==2)put(b,.32);const m=new THREE.InstancedMesh(p.build(),furnMat,Math.ceil(LFT.N/20)+1);m.count=0;pairs.push(m);}
+ LFT.im=new THREE.InstancedMesh(g.build(),skFurn,LFT.N);LFT.lm=new THREE.InstancedMesh(l.build(),skLampM,LFT.N);LFT.lm.instanceMatrix=LFT.im.instanceMatrix;
+ const pairs=[];for(let v=0;v<4;v++){const a=skierOf(v,2),b=skierOf((v+1)%4,2),p=new GB(),put=(G,dx)=>{const m=new THREE.Matrix4().setPosition(dx,S-.475,0),P_=G.attributes.position,N=G.attributes.normal,C=G.attributes.color,k=p.k;for(let i=0;i<P_.count;i++)p.v(P_.getX(i)+dx,P_.getY(i)+S-.475,P_.getZ(i),N.getX(i),N.getY(i),N.getZ(i),{r:C.getX(i),g:C.getY(i),b:C.getZ(i)});for(let i=0;i<G.index.count;i++)p.i.push(k+G.index.getX(i));};put(a,v===2?0:-.32);if(v!==2)put(b,.32);const m=new THREE.InstancedMesh(p.build(),skFurn,Math.ceil(LFT.N/20)+1);m.count=0;pairs.push(m);}
  LFT.folk=pairs;for(const m of[LFT.im,LFT.lm,...pairs]){m.frustumCulled=false;m.visible=false;m.castShadow=m!==LFT.lm;scene.add(m);}
  LFT.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);}
-{const G=LFT.glow=skGlows(Array.from({length:LFT.N},()=>({x:0,y:-999,z:0,r:1.7,c:[1,.66,.30]})));G.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage);G.visible=false;}
+{const G=LFT.glow=skGlows(Array.from({length:LFT.N},()=>({x:0,y:-999,z:0,r:3.2,c:[1,.66,.30]})));G.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage);G.visible=false;}
 
 /* ---- the cable itself: thin, but never thinner than a pixel, with a twist in it that runs along as it moves ---- */
 const cableMat=worldFX(new THREE.MeshPhongMaterial({color:0x2a2e35,specular:0x555555}),{key:'cable',vert:'attribute vec4 aD;varying float vD;',vertMain:'vD=aD.w;{float d=distance((modelMatrix*vec4(position,1.)).xyz,cameraPosition);transformed+=aD.xyz*max(.021,d*.00055);}',uniforms:{uTr:SKFX.tr},frag:'varying float vD;uniform float uTr;',color:'{float px=fwidth(vD);diffuseColor.rgb*=1.+.9*(step(.5,fract((vD-uTr)*3.))-.4)*smoothstep(.25,.05,px);}'});
@@ -72,7 +72,7 @@ const cableMat=worldFX(new THREE.MeshPhongMaterial({color:0x2a2e35,specular:0x55
    if(t.d<240||(p=>p&&p.d<30)(pisteAt(x,z))){for(let k=0;k<4;k++)g.tube([0,.4+k*.42,0],[0,.4+k*.42+.40,0],.52,.52,12,k%2?0xf4f1e6:0xf0641e,true);}
    addCirc(x,z,.75);plotTake(x,z,5);});
  LFT.tower=skMeshAll(g);}
-function skMeshAll(g){const m=new THREE.Mesh(g.build(),furnMat);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;scene.add(m);return m;}
+function skMeshAll(g){const m=new THREE.Mesh(g.build(),skFurn);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;scene.add(m);return m;}
 
 /* ---- the two stations ---- */
 LFT.wheels=[];
@@ -94,12 +94,12 @@ LFT.wheels=[];
    g.box(LFT.G-1.05,.03,-4.4,LFT.G+1.05,.06,-1.6,0x8a2430,true);g.box(LFT.G-1.05,.06,-3.55,LFT.G+1.05,.066,-3.40,0xf4f1e6,true);
    for(const[a,b,r]of[[0,3.9,.55],[0,-6.6,.4]]){const[X,Z]=q.W(a,b);addRect(X,Z,r,r,yaw,yd-2,yd+4);}
    l.cbox(-1.9,c+.98,-3,.10,.05,5,0xffffff,true);l.cbox(1.9,c+.98,-3,.10,.05,5,0xffffff,true);for(const zz of[-6,-1,3]){const[a,b]=q.W(0,zz);SKGLOW2.push({x:a,y:yd+c+.5,z:b,r:3.6,c:[.62,.45,.24]});}
-   skMesh(g,furnMat,end);skMesh(l,skLampM,end);const[a,b]=q.W(0,-2);addRoof(a,b,hw,7.4,yaw);
+   skMesh(g,skFurn,end);skMesh(l,skLampM,end);const[a,b]=q.W(0,-2);addRoof(a,b,hw,7.4,yaw);
    skBoard(q,0,c+1.62,z0-.05,3.6,.62,skSignTex(end?'FIRNBAHN  '+Math.round(yd)+' m':'FIRNBAHN','#8a2a3a','#f0d060',640,110),end,0,.35);skBoard(q,0,c+1.62,z1+.06,3.6,.62,skSignTex(end?'MIND THE STEP':'WAIT ON THE RED MAT','#8a2a3a','#ffffff',640,110),end,Math.PI,.35);
    /* the wheel */
    const w=new GB();w.tube([0,-.05,0],[0,.08,0],LFT.G-.02,LFT.G-.02,40,0x3a3f47);for(const[r0,r1,yy,col]of[[LFT.G-.30,LFT.G+.02,.08,SK_STEEL],[LFT.G-.30,LFT.G+.02,-.05,SK_STEEL]]){const n=40;for(let i=0;i<n;i++){const A=i/n*6.28319,B=(i+1)/n*6.28319,p=(r,t)=>[Math.cos(t)*r,yy,Math.sin(t)*r];w.quad(p(r0,A),p(r0,B),p(r1,B),p(r1,A),col);w.quad(p(r0,B),p(r0,A),p(r1,A),p(r1,B),col);}}
    for(let i=0;i<8;i++){const t=i/8*6.28319;w.tube([Math.cos(t)*.2,.02,Math.sin(t)*.2],[Math.cos(t)*(LFT.G-.2),.02,Math.sin(t)*(LFT.G-.2)],.05,.05,6,i%2?0xf0d060:SK_STEEL);}w.tube([0,-.2,0],[0,.25,0],.26,.26,14,SK_DARK,true);
-   const W_=new THREE.Mesh(w.build(),furnMat);W_.position.set(x,yc+.05,z);SKG[end].add(W_);LFT.wheels.push(W_);
+   const W_=new THREE.Mesh(w.build(),skFurn);W_.position.set(x,yc+.05,z);SKG[end].add(W_);LFT.wheels.push(W_);
    const G=new THREE.Group(),r=mulberry(40+end);{const[a,b]=q.W(s>0?-4.4:4.4,1.0);standing([look(r,{kind:'hood',x:a,y:yd+.02,z:b,yaw:yaw-(s>0?1.2:-1.2),pose:0,top:0xc4282a})],G,false);}SKG[end].add(G);};
  var SKGLOW2=[];st(0,1,SKB.y0,LFT.y0,0);st(SKB.L,-1,SKB.y1,LFT.y1,1);LFT.glow2=skGlows(SKGLOW2);}
 
