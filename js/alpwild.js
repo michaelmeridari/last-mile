@@ -16,10 +16,10 @@ function awBeast(o){const b=new Beast(),C=new THREE.Color(o.c),D=new THREE.Color
   const w=(y,z)=>clamp((N[0][1]-z)/(N[0][1]-N[1][1])*1.15-.05,0,1),p=b.part(null,w),m=[lerp(N[0][0],N[1][0],.5)+.02,lerp(N[0][1],N[1][1],.5)];
   {const n0=b.part(null,0);blob(n0,[0,N[0][0]-.05,N[0][1]+.05],[o.nk*1.22,o.nk*1.5,o.nk*1.75],C,-.5);b.part(null,w);}p.tube([0,N[0][0]-.05,N[0][1]+.10],[0,m[0],m[1]],o.nk*1.22,o.nk*1.0,14,C);p.tube([0,m[0],m[1]],[0,N[1][0],N[1][1]],o.nk*1.0,o.nk*.80,14,C);
   const q=b.part(null,1),s=o.hs,y=N[1][0]+.05*s,z=N[1][1]-.10*s,F=new THREE.Color(o.face||o.c),M=new THREE.Color(o.muz||o.belly);
-  blob(q,[0,y+.02*s,z+.02*s],[.088*s,.105*s,.14*s],F,.35);blob(q,[0,y-.035*s,z-.15*s],[.055*s,.062*s,.14*s],F,.35);blob(q,[0,y-.075*s,z-.26*s],[.048*s,.046*s,.045*s],M);blob(q,[0,y-.060*s,z-.298*s],[.024*s,.018*s,.012*s],new THREE.Color(.05,.045,.045));
+  blob(q,[0,N[1][0],N[1][1]+.01],[o.nk*.84,o.nk*.92,o.nk*1.05],C);blob(q,[0,y+.02*s,z+.02*s],[.088*s,.105*s,.14*s],F,.35);blob(q,[0,y-.035*s,z-.15*s],[.055*s,.062*s,.14*s],F,.35);blob(q,[0,y-.075*s,z-.26*s],[.048*s,.046*s,.045*s],M);blob(q,[0,y-.060*s,z-.298*s],[.024*s,.018*s,.012*s],new THREE.Color(.05,.045,.045));
   for(const e of[-1,1]){blob(q,[e*.077*s,y+.035*s,z-.055*s],[.013*s,.017*s,.017*s],new THREE.Color(.03,.03,.03));blob(q,[e*(.12+.02*(o.ear||0))*s,y+.095*s,z+.07*s],[.065*s,.03*s,.032*s],F,0,e*.4,e*(o.ear??.5));}
   if(o.head)o.head(q,y,z,s);
-  for(const f of[-1,1])for(const e of[-1,1]){const zz=f<0?-L*.32:L*.36,g=b.part([f*e,h-.02,zz]),X=e*o.w*.60,k=o.lt;blob(g,[X*.88,h+.02,zz],[k*1.22,o.d*.86,k*(f>0?2.5:2.1)],C,f*.12);g.tube([X,h-.10,zz],[X,h*.47,zz+(f>0?.05:-.01)*h],k*1.15,k*.62,8,C);g.tube([X,h*.47,zz+(f>0?.05:-.01)*h],[X,.05*h,zz+(f>0?.01:0)],k*.62,k*.46,8,K);g.tube([X,.06*h,zz+(f>0?.01:0)],[X,0,zz-.01],k*.55,k*.66,8,0x1a1614,true);}
+  for(const f of[-1,1])for(const e of[-1,1]){const zz=f<0?-L*.32:L*.36,g=b.part([f*e,h-.02,zz]),X=e*o.w*.60,k=o.lt;blob(g,[X*.88,h+.02,zz],[k*1.22,o.d*.86,k*(f>0?2.3:1.9)],C,f*.12);g.tube([X,h-.10,zz],[X,h*.47,zz+(f>0?.05:-.01)*h],k*1.15,k*.64,8,C);blob(g,[X,h*.47,zz+(f>0?.05:-.01)*h],[k*.66,k*.8,k*.68],K);g.tube([X,h*.47,zz+(f>0?.05:-.01)*h],[X,.05*h,zz+(f>0?.01:0)],k*.62,k*.46,8,K);g.tube([X,.06*h,zz+(f>0?.01:0)],[X,0,zz-.01],k*.55,k*.66,8,0x1a1614,true);}
   if(o.tail)o.tail(b.part([2,h+.1,L*.48]),h,L);
   return b.build();}
 /* ---- one material for each sort, since each has its own neck to bend ---- */
@@ -134,7 +134,7 @@ function updateBruno(dt,live,R,px,pz){const b=BRUNO,on=b.hx!==undefined&&Math.hy
   let tx=b.hx,tz=b.hz,stop=.3;if(t){tx=t[0];tz=t[1];stop=1.35;}const dx=tx-b.x,dz=tz-b.z,l=Math.hypot(dx,dz);let sp=l>stop+(b.v>.1?0:.5)?Math.min(3.4,1.2+(l-stop)*.7):0;
   if(sp&&dt>0){const X=b.x+dx/l*sp*dt,Z=b.z+dz/l*sp*dt,c=collideWorld(X,Z,.42,b.y);b.x=c.x;b.z=c.z;}b.v=lerp(b.v||0,sp,Math.min(1,dt*5));
   const w=l>.5?Math.atan2(-dx,-dz):t?b.yaw:b.hy;b.yaw+=Math.atan2(Math.sin(w-b.yaw),Math.cos(w-b.yaw))*Math.min(1,dt*4);b.ph+=dt*(b.v*5.2+.001);b.y=lerp(b.y??surfaceH(b.x,b.z,99),surfaceH(b.x,b.z,b.y??99),Math.min(1,(dt||1)*10));b.pat=Math.max(0,b.pat-dt);
-  b.im.count=0;awPut({im:b.im,n:1,size:1.12},b,clamp(b.v/2.4,0,.95),b.pat>0?-.22+.06*Math.sin(FX.time.value*7):b.v<.1&&!t?.28:-.10,Math.sin(FX.time.value*.5)*.3*(t?0:1),0);b.im.instanceMatrix.needsUpdate=true;b.im.geometry.attributes.iA.needsUpdate=true;
+  b.im.count=0;awPut({im:b.im,n:1,size:1.12},b,clamp(b.v/2.4,0,.95),b.pat>0?.05+.05*Math.sin(FX.time.value*7):b.v<.1&&!t?.34:0,Math.sin(FX.time.value*.5)*.3*(t?0:1),0);b.im.instanceMatrix.needsUpdate=true;b.im.geometry.attributes.iA.needsUpdate=true;
   if(live&&Math.hypot(b.x-px,b.z-pz)<30)sighting('bruno',b.x,b.y+.7,b.z,dt);if(live&&t&&!b.met&&td<16){b.met=true;sfxAt('dog-bark',.9,b.x,b.y+.6,b.z,6);}if(!t)b.met=false;}
 const brunoNear=()=>P.foot&&!P.inside&&BRUNO.im.visible&&!CINE.sit&&Math.hypot(BRUNO.x-FT.x,BRUNO.z-FT.z)<1.9;
 const brunoPrompt=pr=>brunoNear()&&BRUNO.pat<=0&&!/E: |Hold /.test(pr)?(pr.startsWith('B:')?pr.split('  ·  ')[0]+'  ·  ':'')+'E: Say hello to Bruno':pr;
