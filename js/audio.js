@@ -63,12 +63,23 @@ function updateTrafficAudio(cam){
 }
 
 /* radio */
-const STATIONS=[
+/* what's on the dial depends on the country you're in: the same places on it, so whatever you were tuned to turns into somebody local */
+const STATION_SETS={aldmoor:[
   {key:'aldmoor',f:88.4,name:'Aldmoor FM',tag:'Night drive synthwave'},
   {key:'kestrel',f:92.1,name:'KBR FM',tag:'Kestrel Bay Radio · chill'},
   {key:'moorland',f:96.7,name:'Moorland Rock',tag:'Road rock'},
   {key:'fenmoor',f:101.3,name:'Fenmoor Country',tag:'Country and Americana'},
-  {key:'larch',f:105.6,name:'Larch Classics',tag:'Classical'}];
+  {key:'larch',f:105.6,name:'Larch Classics',tag:'Classical'}],
+ norvale:[
+  {key:'varnholt',f:88.4,name:'Radio Varnholt',tag:'Northern folk and slow roads'},
+  {key:'piste',f:92.1,name:'Piste FM',tag:'Après-ski all day'},
+  {key:'klarsee',f:96.7,name:'Klarsee Quiet',tag:'Piano, ice and not much talking'},
+  {key:'grubenau',f:101.3,name:'Grubenau Brass',tag:'The miners\' band and friends'}]};
+const STATIONS=STATION_SETS.aldmoor.slice();let radioLand='aldmoor',radioChk=0;
+function radioCountry(){let l=landOf(bodyX(),bodyZ());if(!STATION_SETS[l])l='aldmoor';if(l===radioLand)return;
+  /* until its music has been made, a country goes on hearing Aldmoor */
+  const fl=radioFiles(STATION_SETS[l][0].key);if(!fl||!fl.tracks.length)return;
+  leaveStation(radio.st);radio.st=-1;radio.cur=null;radio.queue=[];radio.el.pause();radioLand=l;STATIONS.splice(0,STATIONS.length,...STATION_SETS[l]);radio.dirty=true;}
 const FMIN=87.5,FMAX=108,OFF_BELOW=87.8;
 const radio={st:-1,freq:FMIN,el:null,queue:[],dialOpen:false,dirty:true,sig:0,stat:0};
 function radioFiles(k){const m=audio&&audio.man;if(!m)return null;const tracks=[];for(let i=1;i<=9;i++){const e=m['radio-'+k+'-'+i];if(e)tracks.push(...e.files);}const djs=[];for(let i=1;i<=12;i++){const e=m['radio-'+k+'-dj-'+i];if(e)djs.push(...e.files);}const id=m['radio-'+k+'-ident'];return{tracks,djs,ident:id?id.files:[]};}
@@ -114,6 +125,7 @@ function tune(df){radio.freq=Math.round(clamp(radio.freq+df,FMIN,FMAX)*10)/10;ra
 /* called every frame: which station the dial is on, and how clean the signal is */
 function updateRadio(dt){
   if(!audio)return;radioSetup();if(!radio.el)return;
+  if((radioChk-=dt)<0){radioChk=.5;radioCountry();}
   const off=radio.freq<OFF_BELOW,n=nearestStation(radio.freq);
   const st=!off&&n.d<.6?n.i:-1;
   if(st!==radio.st){leaveStation(radio.st);radio.st=st;radio.queue=[];radio.cur=null;radio.dirty=true;
