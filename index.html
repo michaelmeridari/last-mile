@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </style>
 <script>
 /* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
-(function(){var o=document.getElementById('loadOv'),n=0,tot=72,p=0,done=false;
+(function(){var o=document.getElementById('loadOv'),n=0,tot=76,p=0,done=false;
 window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
 document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done)document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
@@ -271,9 +271,11 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/geo.js"></script>
 <script src="js/models.js"></script>
 <script src="js/units.js"></script>
+<script src="js/nvkit.js"></script>
 <script src="js/gauges.js"></script>
 <script src="js/mybike.js"></script>
 <script src="js/fleet.js"></script>
+<script src="js/nvbikes.js"></script>
 <script src="maps/aldmoor.js"></script>
 <script src="js/env.js"></script>
 <script src="js/am/terrain.js"></script>
@@ -293,6 +295,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/bikeshop.js"></script>
 <script src="js/embassy.js"></script>
 <script src="js/buildings.js"></script>
+<script src="js/nvshop.js"></script>
 <script src="js/player.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/ambience.js"></script>
@@ -325,6 +328,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/garage.js"></script>
 <script src="js/tune.js"></script>
 <script src="js/stable.js"></script>
+<script src="js/nvextras.js"></script>
 <script src="js/rescue.js"></script>
 <script src="js/purse.js"></script>
 <script src="js/visa.js"></script>

@@ -426,7 +426,7 @@ function makeShell(r){
   addRoof(r.x,r.z,SW/2,SD/2,rot);{const az=SD/2+1.2;addRoof(r.x+az*r.ox,r.z+az*r.oz,SW/2-1,1.2,rot);}
   SHELLS.push({...r,g,inner,farW,rx,rz,rects:RE,fx:r.x+r.ox*(SD/2+1.5),fz:r.z+r.oz*(SD/2+1.5)});
 }
-for(const r of SHELL_REQ)if(r.type!=='mall'&&r.type!=='home')makeShell(r);   /* mall.js builds its own */
+for(const r of SHELL_REQ)if(r.type!=='mall'&&r.type!=='home'&&!r.nvs)makeShell(r);   /* mall.js builds its own */
 const toLocal=(sh,x,z)=>{const dx=x-sh.x,dz=z-sh.z;return[dx*sh.rx+dz*sh.rz,dx*sh.ox+dz*sh.oz];};
 const toWorld=(sh,lx,lz)=>[sh.x+lx*sh.rx+lz*sh.ox,sh.z+lx*sh.rz+lz*sh.oz];
 /* push a walker out of walls and counters */
@@ -443,7 +443,7 @@ function shellAt(x,z){for(const sh of SHELLS){if(sh.unit)continue;if(sh.hw){cons
 function nearShellFront(x,z,r){let b=null,bd=r;for(const sh of SHELLS){const d=Math.hypot(sh.fx-x,sh.fz-z);if(d<bd){bd=d;b=sh;}}return b;}
 function roomSpot(){if(!P.inside)return null;const[lx,lz]=toLocal(P.inside,FT.x,FT.z);if(P.inside.type==='hotel')return hotelSpot(lx,lz);
   if(P.inside.type==='club')return clubSpot(lx,lz);
-  if(P.inside.type==='bikes')return bikesSpot(lx,lz);
+  if(P.inside.type==='bikes')return P.inside.nvs?nvBikesSpot(lx,lz):bikesSpot(lx,lz);
   if(P.inside.type==='embassy')return Math.abs(lx)<4.4&&lz<-1.9&&lz>-3.6?'counter':null;
   if(P.inside.type==='track')return lz<-1.4&&lz>-3.8&&Math.abs(Math.abs(lx)-4.4)<2.9?lx<0?'bets':'hire':null;if(P.inside.type==='bank')return Math.abs(lx)<5.2&&lz<-1.9?'counter':null;if(P.inside.type==='depot')return lx>-6.4&&lx<-.9&&lz>1.9&&lz<4.4?'counter':null;return Math.abs(lx)<4.5&&lz<.5?'counter':null;}
 

@@ -18,7 +18,7 @@ function bikeNums(l,k){const B=bikeN(k),[a,s,b,h,u]=l,pow=15*[1,1.045,1.09,1.14,
     brake:20*[1,1.045,1.09,1.14,1.19,1.25][b]*B.brake,
     wet:(.33-.13*H)/B.hold,wetB:(.25-.09*H)/B.hold,off:(13+5*H)*Math.min(1,.4+.6*B.pow),mud:(.6-.15*H)/B.hold,      /* lost in the rain, turning and braking; off the road */
     fade:(.43-.05*H)/B.hold,settle:(1+.4*H)*(1+.2*U),                    /* turning lost at speed; how soon it's straight again */
-    turn:.17*U,quick:(1+.35*U)*B.quick,nim:B.nim,gears:B.gears,lean:B.lean,care:B.care,use:B.use*15/B.tank,litre:B.tank/15,
+    turn:.17*U,quick:(1+.35*U)*B.quick,nim:B.nim,gears:B.gears,lean:B.lean,care:B.care,climb:B.climb,snow:B.snow,cosy:B.cosy,use:B.use*15/B.tank,litre:B.tank/15,
     gear:Math.max(10,top*1.08/B.gears),rev:58*top/STOCKTOP,limTop:Math.max(B!==FL0?100:200,Math.ceil(top*.36)*10+10)};}
 let TUNELV=tuneClean(FLT.on?FLT.b[FLT.on]&&FLT.b[FLT.on].t:(()=>{try{return JSON.parse(localStorage.getItem('lm-tune')||'null');}catch(_){return null;}})()),BT=bikeNums(TUNELV);
 const tuned=()=>TUNELV.some(v=>v>0);
