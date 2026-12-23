@@ -61,7 +61,7 @@ function heard(id,s){
   st.bike=Math.round(num(s.B,0,FLEET.length-1,0));
   st.look=lookOk(s.a,st.hair);st.lk=st.look.join();
   st.dmg=num(s.m,0,100,0);st.tune=tuneClean(s.i);st.gau=Math.round(num(s.G,0,GAUGES.length-1,0));st.pol=polHeard(s.v);st.tow=resHeard(s.T);st.ind=s.y===1||s.y===-1?s.y:0;st.hire=Array.isArray(s.q)&&['solo','cars','mates'].includes(s.q[1])?{stamp:Math.floor(num(s.q[0],0,1e9,0)),kind:s.q[1],by:st.name,t0:num(s.q[2],0,1e10,0),until:num(s.q[3],0,1e10,0),pace:num(s.q[4],.8,1.6,1)}:null;st.run=Array.isArray(s.x)?[num(s.x[0],0,1e9,0),num(s.x[1],-1e3,1e5,0),num(s.x[2],0,1e4,0)]:null;
-  st.room=Array.isArray(s.b)?Math.round(num(s.b[0],0,4,0)):0;st.shut=st.room&&!!s.b[2];st.inAt=st.room?num(s.b[1],0,1e15,0):0;onDeck(st);st.$=homeHeard(s.$);st.vis=borderHeard(s.V);trainHeard(st,s.R);trainDeck(st);COOP.peers.set(id,st);
+  st.room=Array.isArray(s.b)?Math.round(num(s.b[0],0,4,0)):0;st.shut=st.room&&!!s.b[2];st.inAt=st.room?num(s.b[1],0,1e15,0):0;onDeck(st);st.$=homeHeard(s.$);st.vis=borderHeard(s.V);trainHeard(st,s.R);trainDeck(st);st.ski=skiHeard(s.S);COOP.peers.set(id,st);
   crewHeard(st,P0);if(JSON.stringify(s.H)!==P0.bk){heardBest(st.name,s.H);}st.bk=JSON.stringify(s.H);
 }
 function onDeck(s){if(s.fer>=0){const b=BOATS[s.fer];s.x=b.x+s.lx;s.z=b.z+s.lz;}if(s.ffer>=0){const b=BOATS[s.ffer];s.fx=b.x+s.lfx;s.fz=b.z+s.lfz;}}
@@ -86,6 +86,7 @@ function myState(){
   s.B=FLT.on||null;   /* which bike: its place in FLEET, fleet.js */
   s.V=borderState();s.nk=nvBits()||null;   /* winter fittings, nvextras.js */
   trainState(s,r1);
+  s.S=skiState();   /* on skis or the chairlift: ski.js */
   s.k=trafficList();return s;
 }
 /* the keeper tells the others where the nearby vehicles are: [ox,oz, then index,dx,y,dz,yaw,speed ...] */
