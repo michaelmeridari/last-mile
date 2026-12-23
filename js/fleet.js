@@ -20,7 +20,7 @@ const FLEET=[
   {id:'wayfarer',mk:'Ockham',n_:'Wayfarer 1000',yr:'1949',p:4800,d:'A vee-twin armchair with a windscreen and panniers. Next stop, the other end of the map.',
     n:{pow:.88,top:.98,brake:.86,nim:.84,quick:.82,hold:1.20,care:.60,use:1.18,tank:26,gears:4,lean:.86},snd:{p:.66,cut:1300,q:2.6,beat:8.5,deep:.46,vol:1.25}},
   {id:'corvane',mk:'Corvane',n_:'S9',yr:'New',p:7500,d:'All elbows and angles. Goes like the clappers, stops like a wall, shakes a wedding cake to bits.',
-    n:{pow:1.42,top:1.22,brake:1.34,nim:1.14,quick:1.45,hold:1.05,care:1.35,use:1.30,tank:17,gears:6,lean:1.12},snd:{p:1.18,cut:6500,q:1.2,beat:44,deep:.10,vol:1.1}},...NVFLEET];   /* Norvale's own: nvkit.js */
+    n:{pow:1.42,top:1.22,brake:1.34,nim:1.14,quick:1.45,hold:1.05,care:1.35,use:1.30,tank:17,gears:6,lean:1.12},snd:{p:1.18,cut:6500,q:1.2,beat:44,deep:.10,vol:1.1}},...NVFLEET,...DMFLEET];   /* Norvale's own: nvkit.js. Dalmalio's: dmkit.js */
 /* how each one goes, with the starter's 1s filled in (tune.js) */
 const FL0={pow:1,top:1,brake:1,nim:1,quick:1,hold:1,care:1,use:1,tank:15,gears:6,lean:1,climb:1,snow:1,cosy:1};
 const bikeN=k=>{k=k===undefined?FLT.on:k;return k?FLEET[k].n_all||(FLEET[k].n_all={...FL0,...FLEET[k].n}):FL0;};
@@ -49,7 +49,7 @@ const FLX={vert:'attribute vec4 fA;varying vec4 vA;varying vec3 vFO;',vertMain:'
    totalEmissiveRadiance+=e*(own*vA.x*.86+vec3(.10*vA.x+(.035+.42*fr)*vA.y));totalEmissiveRadiance+=vColor*vA.w;}`};
 /* the finish that goes with a colour (BIKECOLS): none, pearl, flake or one that changes as you walk round it */
 const paintFin=c=>typeof BIKECOLS==='undefined'?0:(BIKECOLS.find(q=>q[1]===c)||[])[2]||0;
-function fleetMat(col,indoor){const m0={value:indoor?0:paintFin(col)},m=worldFX(new THREE.MeshPhongMaterial({color:col,vertexColors:true,specular:0x333333,shininess:60,side:THREE.DoubleSide}),{...FLX,key:indoor?'fleetin':'fleet',defs:indoor?'#define INDOOR\n':'',uniforms:{uFin:m0}});m.userData.fin=m0;return m;}
+function fleetMat(col,indoor){const m0={value:indoor?0:paintFin(col)},m1={value:0},m=worldFX(new THREE.MeshPhongMaterial({color:col,vertexColors:true,specular:0x333333,shininess:60,side:THREE.DoubleSide}),{...FLX,key:indoor?'fleetin':'fleet',defs:indoor?'#define INDOOR\n':'',uniforms:{uFin:m0,uSch:m1}});m.userData.fin=m0;m.userData.sch=m1;return m;}
 /* colour, shine, gloss, glow */
 const FPAL={body:null,dark:null,chr:[0xd2d5da,1,0],nic:[0xc6bda8,.85,0],alu:[0xa4a8ad,.42,.2],cast:[0x7c8085,.22,.1],iron:[0x2c2d30,.10,.2],blk:[0x121317,0,1],mat:[0x1b1c20,0,.12],rub:[0x18181b,0,.05],grip:[0x0f0f11,0,.1],
   lea:[0x3a2417,0,.35],tan:[0x7a4a26,0,.35],vin:[0x17171b,0,.3],pipe:[0xe9dfc8,0,.4],crm:[0xeadcb8,0,1],gold:[0xb98e3a,.55,.4],brs:[0xc29a4a,.8,0],red:[0x9c1c1a,0,1],wht:[0xe8e6de,0,.3],plate:[0xf2c230,0,.4],lens:[0xfff4d6,0,0,.8],tail:[0xb01414,0,.8,.35],amb:[0xa8641a,0,.8,.25],

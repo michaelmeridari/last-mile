@@ -10,7 +10,7 @@ const GAUGES=[
   {id:'cafe',n:'Café racer',s:'White faces, and the revs matter most',p:130,face:'#f6f5f0',ink:'#17181b',needle:0xd8241c,cap:0x17181b,red:'#d8241c',rim:'brass',cup:0x9a7a3a,lit:[1,.90,.76],dials:[[92,146,88],[366,128,122]]},
   {id:'lcd',n:'Eighties LCD',s:'The future, as seen from 1985',p:70,modern:true},
   {id:'race',n:'Race screen',s:'Gear in the middle, revs all round it',p:150,modern:true},
-  {id:'glass',n:'Colour touchscreen',s:'Bright, round and very pleased with itself',p:180,modern:true},...NVGAUGES];   /* nvkit.js */
+  {id:'glass',n:'Colour touchscreen',s:'Bright, round and very pleased with itself',p:180,modern:true},...NVGAUGES,...DMGAUGES];   /* nvkit.js, dmkit.js */
 const GAUGE={per:{},on:0,own:[0],q:null,rev:0,spd:0,sets:[],mat:null};
 try{const o=JSON.parse(localStorage.getItem('lm-gauges')||'null');if(o&&Array.isArray(o.own)){GAUGE.own=GAUGES.map((g,i)=>i).filter(i=>!i||o.own.includes(GAUGES[i].id));const k=GAUGES.findIndex(g=>g.id===o.on);GAUGE.on=GAUGE.own.includes(k)?k:0;if(o.per&&typeof o.per==='object')for(const b in o.per){const i=GAUGES.findIndex(g=>g.id===o.per[b]);if(i>=0&&GAUGE.own.includes(i))GAUGE.per[b.slice(0,20)]=i;}}}catch(_){}
 const gaugeKeep=()=>{try{localStorage.setItem('lm-gauges',JSON.stringify({on:GAUGES[GAUGE.on].id,own:GAUGE.own.map(i=>GAUGES[i].id),per:Object.fromEntries(Object.entries(GAUGE.per).map(([b,i])=>[b,GAUGES[i].id]))}));}catch(_){}};
@@ -47,7 +47,7 @@ const gHex=c=>'#'+c.toString(16).padStart(6,'0');
 /* ---------- the faces ---------- */
 const _gStat={};   /* the parts of the old faces that never change, drawn once */
 function gStatic(S,max){const k=S.id+max+uName();if(_gStat[k])return _gStat[k];const c=document.createElement('canvas');c.width=1024;c.height=512;const D=c.getContext('2d');D.scale(2,2);
-  if(S.plate){const g=D.createLinearGradient(0,40,0,256);g.addColorStop(0,'#34302c');g.addColorStop(1,'#191715');D.fillStyle=g;gRound(D,4,78,504,132,60);D.fill();}
+  if(S.plate){const g=D.createLinearGradient(0,40,0,256);g.addColorStop(0,S.pl?S.pl[0]:'#34302c');g.addColorStop(1,S.pl?S.pl[1]:'#191715');D.fillStyle=g;gRound(D,4,78,504,132,60);D.fill();}
   const[a,b,d]=S.dials;gDial(D,S,...a,{max:max,big:S.id==='cream'?20:a[2]<100?40:20,small:a[2]<100?20:S.id==='cream'?5:10,k:a[2]<100?.2:.19,fmt:v=>v%40&&a[2]>=100?'':Math.round(v)});
   if(d){gDial(D,S,...b,{max:4,big:2,small:1,k:.34,fmt:v=>['E','','½','','F'][v]});   /* the clock */
     const[x,y,r]=d;D.fillStyle=S.face;D.beginPath();D.arc(x,y,r,0,7);D.fill();for(let i=0;i<12;i++){const q=i/6*Math.PI,l=i%3?r*.1:r*.2;D.strokeStyle=S.ink;D.lineWidth=i%3?2:4;D.beginPath();D.moveTo(x+Math.cos(q)*r*.92,y+Math.sin(q)*r*.92);D.lineTo(x+Math.cos(q)*(r*.92-l),y+Math.sin(q)*(r*.92-l));D.stroke();}
@@ -157,7 +157,7 @@ function gHouse(s,i){s.on=i;const g=s.g,S=GAUGES[i];while(g.children.length){con
     if(k<(S.plate?1:2)){const n=add(new THREE.BufferGeometry(),s.hm,a,b,.006),L=R*.80,w=R*.032;n.geometry.setAttribute('position',new THREE.Float32BufferAttribute([-L*.2,-w*1.3,0,L,-w*.35,0,L,w*.35,0,-L*.2,w*1.3,0],3));n.geometry.setIndex([0,1,2,0,2,3]);s.hands.push(n);
       add(new THREE.CylinderGeometry(R*.085,R*.10,.006,16).rotateX(Math.PI/2),gMat('cap'+S.id,S.cap,0x888888,40),a,b,.008);}});
   /* the sign, the lights and the rest are on a small dark plate between the clocks */
-  if(!S.plate){const dk=gMat('black',0x191a1d,0x333333,18);add(new THREE.BoxGeometry(.036,.136,.012),dk,S.id==='cafe'?gP(212,0)[0]:0,0,-.012);}
+  if(!S.plate){const dk=gMat('black',0x191a1d,0x333333,18);add(new THREE.BoxGeometry(.036,.136,.012),dk,S.id==='cafe'||S.mid?gP(212,0)[0]:0,0,-.012);}
 }
 /* your mate's: the same housings with a face that's standing still, which is all you can make out from another bike */
 const _gStill={};
@@ -174,7 +174,7 @@ function gaugeSwap(from,to){if(from&&GAUGE.per[from]===undefined)GAUGE.per[from]
 {const s=document.createElement('style');s.textContent=`.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:8px}.gg button{border:2px solid transparent;border-radius:14px;padding:8px;background:rgba(255,255,255,.06);color:#fff;font:700 15px Rubik,sans-serif;text-align:left;cursor:pointer;display:block}.gg button.on{border-color:#7cf2a0}.gg button:hover{background:rgba(255,255,255,.12)}.gg button:focus-visible{outline:2px solid #fff;outline-offset:1px}.gg button:disabled{cursor:default;color:#c4bfdc}.gg canvas{width:100%;display:block;border-radius:8px;background:#26213f}.gg .t{display:flex;justify-content:space-between;gap:8px;margin-top:7px}.gg .t b{color:var(--acc);white-space:nowrap}.gg .on .t b{color:#7cf2a0}.gg small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:2px}.gg h3{grid-column:1/-1;margin:4px 0 -4px;font:italic 800 17px Rubik,sans-serif}`;document.head.appendChild(s);}
 function gaugeMenu(msg,at){
   const pick=i=>()=>{const S=GAUGES[i];if(i===GAUGE.on)return;if(!GAUGE.own.includes(i)){if(P.cash<S.p)return;P.cash-=S.p;ledger(S.n+' gauges',-S.p);GAUGE.own.push(i);}GAUGE.on=i;GAUGE.per[FLEET[FLT.on].id]=i;gaugeKeep();sfx('gear-up',.6);if(GAUGE.q)drawDash(GAUGE.q);gaugeMenu(S.n+' fitted.',i);};
-  const nv=NVGAUGES.map((g,i)=>i+8).filter(i=>GAUGE.own.includes(i)||nvHere()),old=nv.filter(i=>!GAUGES[i].modern),order=[...old,1,2,3,4,0,5,6,7,...nv.filter(i=>GAUGES[i].modern)];openMenu('Gauges',order.map(i=>({label:GAUGES[i].n,act:pick(i)})));
+  const nv=[...NVGAUGES,...DMGAUGES].map((g,i)=>i+8).filter(i=>GAUGE.own.includes(i)||(GAUGES[i].dm?dmHere():nvHere())),old=nv.filter(i=>!GAUGES[i].modern),order=[...old,1,2,3,4,0,5,6,7,...nv.filter(i=>GAUGES[i].modern)];openMenu('Gauges',order.map(i=>({label:GAUGES[i].n,act:pick(i)})));
   const J=$('jobs');J.innerHTML='';const H=document.createElement('div');H.className='tnh';const a=document.createElement('span'),b=document.createElement('b');a.setAttribute('role','status');a.textContent=msg||'What you buy stays yours. Swap back for nothing.';b.textContent='You have £'+Math.floor(P.cash).toLocaleString('en-GB');H.append(a,b);
   const G=document.createElement('div');G.className='gg';const q={alt:640,kmh:UNIT.mph?42:68,lim:uLim(80),gear:3,rev:false,hh:10,mm:9,bar:.4,rpm:.62,max:UNIT.mph?140:220};
   order.forEach((i,k)=>{const S=GAUGES[i],on=i===GAUGE.on,own=GAUGE.own.includes(i);if(k===0||i===0){const h=document.createElement('h3');h.textContent=k?'Modern':'Old style';G.append(h);}
