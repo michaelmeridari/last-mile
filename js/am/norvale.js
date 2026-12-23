@@ -107,6 +107,15 @@ function layA5(){const D=NVD.a5,J=JUNCS.find(j=>j.n===4),old=ROADS.find(r=>r.nam
     r.pts.forEach((p,i)=>{if(i>from)p.y=h[i];});};
   const m=heightOnDone(r.pts[0].x,r.pts[0].z,30),e=r.n-1;lay(r,-1,.045,700,m?[{i:0,y:m.y},{i:1,y:m.y}]:[]);markDone(r);ROADS.push(r);
   const n=old.n-1,j=heightOnDone(old.pts[n].x,old.pts[n].z,30),pins=[];for(let i=0;i<=k-12;i++)pins.push({i,y:old.pts[i].y});if(j)for(let q=0;q<=Math.ceil((j.r.half+1)/STEP);q++)pins.push({i:n-q,y:j.y});lay(old,k-12,.06,300,pins);markDone(old);}
+/* a stretch of road laid again another way, [km east, km north, height] every 20 m, from one of its points to another. Every point outside
+   that stays exactly as it was, and with it the lanes, houses and kennels further up */
+function nvClimb(r,C){const near=c=>{const[x,z]=WP(c);let b=0,bd=1e12;r.pts.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=i;}});return b;},a=near(C[0]),b=near(C[C.length-1]),
+    cv=new THREE.CatmullRomCurve3(C.map(c=>{const[x,z]=WP(c);return new THREE.Vector3(x,c[2],z);}),false,'centripetal'),n=(C.length-1)*4;cv.arcLengthDivisions=C.length*12;
+  for(const l of DG.values())for(let k=l.length-2;k>=0;k-=2)if(l[k]===r)l.splice(k,2);DONE.splice(DONE.indexOf(r),1);
+  r.pts.splice(a+1,b-a-1,...cv.getSpacedPoints(n).slice(1,n).map(v=>({x:v.x,y:v.y,z:v.z,ped:false,br:false,hp:false})));remeasure(r);const e=a+n,P_=r.pts;
+  for(let i=a-2;i<=e+2;i++){const p=P_[i],f=P_[i-3],g=P_[i+3];p.k=Math.acos(clamp(f.tx*g.tx+f.tz*g.tz,-1,1))/(g.s-f.s);p.cv=Math.sign(f.tx*g.tz-f.tz*g.tx);p.t=nvRaw(p.x,p.z);}
+  for(let i=a+1;i<e;i++){if(P_[i].k<.022)continue;let j=i,t=0;while(j<e&&P_[j].k>.016){t+=P_[j].k*NVSTEP;j++;}if(t>1.9)for(let q=i;q<=j;q++)P_[q].hp=true;i=j;}
+  for(let i=a+1;i<e;i++)P_[i].lim=P_.slice(i-10,i+11).some(p=>p.hp||p.k>.012)?50:80;markDone(r);}
 const nvTunnelName=(r,p)=>p.z<-29000?'Tindal Tunnel':'Klarsee Tunnel';
 function norvaleRoads(){
   NVON=true;
@@ -114,7 +123,7 @@ function norvaleRoads(){
   layA5();
   for(const r of ROADS)if(r.name==='A5')for(let i=1;i<r.n;i++)if(r.pts[i].z<NV_Z+150)nvCut(r.pts[i-1],r.pts[i],r.half);
   for(const d of NVD.roads){
-    const L=d.line.map(WP),rc=RC[d.class],st=d.class==='street',step=st?8:NVSTEP;let out=[];
+    const L=(d.laid||d.line).map(WP),rc=RC[d.class],st=d.class==='street',step=st?8:NVSTEP;let out=[];
     if(L.length<3){const[a,b]=L,n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/step);for(let k=0;k<=n;k++)out.push({x:lerp(a[0],b[0],k/n),z:lerp(a[1],b[1],k/n)});}
     else{const cv=new THREE.CatmullRomCurve3(L.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal');cv.arcLengthDivisions=L.length*24;out=cv.getSpacedPoints(Math.ceil(cv.getLength()/step)).map(v=>({x:v.x,z:v.z}));}
     const r={name:d.name,cls:d.class,pts:out,nv:true,half:rc.half,pri:rc.pri,tunnel:!!d.tunnel,town:d.town,land:'norvale'};remeasure(r);
@@ -133,6 +142,7 @@ function norvaleRoads(){
     if(r.tunnel){const a=pins.length?pins[0].y:r.pts[0].t,b=r.pts[r.n-1].t;r.pts.forEach(p=>p.t=lerp(a,b,p.s/r.len));}
     const g=r.pts.map(p=>p.hp?.05:st?.09:r.cls==='dual'?.05:r.cls==='a'?.062:.083),h=nvProfile(r.pts,g,st?160:190,pins,r.len/(r.n-1));
     r.pts.forEach((p,i)=>p.y=h[i]);markDone(r);}
+  for(const d of NVD.roads)if(d.climb)nvClimb(NVROADS.find(r=>r.name===d.name),d.climb);
   /* through a ridge: the stretch with 11 m or more of rock over it becomes a tunnel, a road of its own like the motorway's */
   for(const r of NVROADS.slice()){if(r.tunnel||r.cls==='street')continue;const deep=r.pts.map(p=>nvRaw(p.x,p.z)-p.y>11);let i=deep.indexOf(true);if(i<0)continue;let j=i,bad=0;for(let k=i;k<r.n&&bad<12;k++)if(deep[k]){j=k;bad=0;}else bad++;
     if((j-i)*NVSTEP<70||Math.max(...r.pts.slice(i,j+1).map(p=>nvRaw(p.x,p.z)-p.y))<30||i<8||j>r.n-9||r.pts.slice(i,j+1).some(p=>p.hp))continue;
