@@ -52,9 +52,11 @@ function gStatic(S,max){const k=S.id+max;if(_gStat[k])return _gStat[k];const c=d
   if(d){gDial(D,S,...b,{max:4,big:2,small:1,k:.34,fmt:v=>['E','','½','','F'][v]});   /* the clock */
     const[x,y,r]=d;D.fillStyle=S.face;D.beginPath();D.arc(x,y,r,0,7);D.fill();for(let i=0;i<12;i++){const q=i/6*Math.PI,l=i%3?r*.1:r*.2;D.strokeStyle=S.ink;D.lineWidth=i%3?2:4;D.beginPath();D.moveTo(x+Math.cos(q)*r*.92,y+Math.sin(q)*r*.92);D.lineTo(x+Math.cos(q)*(r*.92-l),y+Math.sin(q)*(r*.92-l));D.stroke();}
     gText(D,'FUEL',b[0],b[1]+b[2]*.74,9.5,S.ink,{serif:1});}
+  else if(S.alt)gDial(D,S,...b,{max:S.alt,big:200,small:50,k:.165});
   else{gDial(D,S,...b,{max:9,big:1,small:b[2]>115?.2:.5,red:7.4,k:.2});gText(D,'x1000 RPM',b[0],b[1]-b[2]*.34,b[2]*.095,S.ink);}
   gText(D,'km/h',a[0],a[1]-a[2]*.32,a[2]*.12,S.ink,{serif:S.serif,w:S.serif?'italic 700':'700'});
   if(S.id==='cream')gText(D,'Aldmoor',a[0],a[1]+a[2]*.30,a[2]*.115,S.ink,{serif:1,w:'italic 700'});
+  if(NVDECO[S.id])NVDECO[S.id](D,S);   /* nvbikes.js */
   return _gStat[k]=c;}
 function gRound(D,x,y,w,h,r){D.beginPath();D.moveTo(x+r,y);D.arcTo(x+w,y,x+w,y+h,r);D.arcTo(x+w,y+h,x,y+h,r);D.arcTo(x,y+h,x,y,r);D.arcTo(x,y,x+w,y,r);D.closePath();}
 const OLD=(D,S,q,flat)=>{const max=q.max||speedoMax(),[a,b,d]=S.dials,hot=q.kmh>q.lim+8,at=v=>A0+ASW*v/max;D.clearRect(0,0,512,256);D.drawImage(gStatic(S,max),0,0,512,256);
@@ -68,12 +70,13 @@ const OLD=(D,S,q,flat)=>{const max=q.max||speedoMax(),[a,b,d]=S.dials,hot=q.kmh>
     gJewel(D,121,96,8,'#5fe08a',blinkOn(-1));gJewel(D,391,96,8,'#5fe08a',blinkOn(1));gJewel(D,136,216,7,'#4a9dff',W.light===1);gJewel(D,376,216,7,'#ffb347',P.dmg>=35);}
   else{const[bx,by,br]=b,fy=by+br*.56,fr=br*.30,big=br>115;
     gWindow(D,gTime(q),a[0],a[1]+a[2]*.60,a[2]*.62,a[2]*.24);
+    if(S.alt)gWindow(D,Math.round(q.alt??P.pos.y)+' m',bx,by-br*.36,br*.80,br*.25);
     /* fuel, in the bottom of the rev counter; the gear just above the middle of it */
     D.strokeStyle=S.ink;D.lineWidth=3;D.beginPath();D.arc(bx,fy+fr*.35,fr,Math.PI*1.12,Math.PI*1.88);D.stroke();D.strokeStyle=S.red;D.lineWidth=5;D.beginPath();D.arc(bx,fy+fr*.35,fr,Math.PI*1.12,Math.PI*1.27);D.stroke();gText(D,'E',bx-fr*1.22,fy+fr*.18,br*.13,S.ink);gText(D,'F',bx+fr*1.22,fy+fr*.18,br*.13,S.ink);
     gHand(D,bx,fy+fr*.35,Math.PI*(1.12+.76*P.fuel/100),fr*.86,3.5,P.fuel<20?'#ff4a3a':gHex(S.needle));
     /* between the two: the sign, the lights and what you're carrying */
     const m=big?212:256;gSign(D,m,34,30,q.lim,hot);gWindow(D,q.rev?'R':q.gear,m,88,30,34);gJewel(D,m-11,122,7,'#5fe08a',blinkOn(-1));gJewel(D,m+11,122,7,'#5fe08a',blinkOn(1));gJewel(D,m-11,147,7,'#4a9dff',W.light===1);gJewel(D,m+11,147,7,'#ffb347',P.dmg>=35);gCrate(D,m,186,.95,'#7a8086',null);if(bikeLoaded())gText(D,Math.round(P.job.cond)+'%',m,216,19,'#fff');}
-  if(flat){gHand(D,a[0],a[1],at(Math.min(q.kmh,max)),a[2]*.8,5,gHex(S.needle));if(!d)gHand(D,b[0],b[1],A0+ASW*q.rpm,b[2]*.8,5,gHex(S.needle));for(const p of d?[a]:[a,b]){D.fillStyle=gHex(S.cap);D.beginPath();D.arc(p[0],p[1],p[2]*.09,0,7);D.fill();}}
+  if(flat){gHand(D,a[0],a[1],at(Math.min(q.kmh,max)),a[2]*.8,5,gHex(S.needle));if(!d)gHand(D,b[0],b[1],A0+ASW*(S.alt?clamp((q.alt??P.pos.y)/S.alt,0,1):q.rpm),b[2]*.8,5,gHex(S.needle));for(const p of d?[a]:[a,b]){D.fillStyle=gHex(S.cap);D.beginPath();D.arc(p[0],p[1],p[2]*.09,0,7);D.fill();}}
   gGlass(D,...a);if(!d)gGlass(D,...b);};
 /* seven segments, for the LCD */
 const SEG7=[0x3f,6,0x5b,0x4f,0x66,0x6d,0x7d,7,0x7f,0x6f];
@@ -132,12 +135,12 @@ function gaugeTick(dt){dt=Math.min(.1,dt||.016);const v=P.foot?0:Math.abs(P.v),g
   GAUGE.rev+=(run-GAUGE.rev)*Math.min(1,dt*9);GAUGE.spd+=(v*3.6-GAUGE.spd)*Math.min(1,dt*8);
   const S=GAUGES[GAUGE.on],t=FX.time.value,sh=(Math.sin(t*41)+Math.sin(t*67))*.0045*Math.min(1,v/12),n=FX.night.value*.92,mx=speedoMax();
   if(GAUGE.mat){if(S.lit)GAUGE.mat.color.setRGB(...S.lit.map(c=>lerp(1,c*.62,n)));else GAUGE.mat.color.setScalar(S.id==='glass'?lerp(.80,.42,n):S.id==='lcd'?lerp(.95,.55,n):1);}
-  for(const s of GAUGE.sets){if(s.on!==GAUGE.on)gHouse(s,GAUGE.on);if(!s.hands)continue;s.hands[0].rotation.z=-(A0+ASW*(Math.min(GAUGE.spd,mx)/mx+sh));if(s.hands[1])s.hands[1].rotation.z=-(A0+ASW*(GAUGE.rev+sh*1.3));s.hm.color.setHex(S.needle).multiplyScalar(1-.35*n);}}
+  for(const s of GAUGE.sets){if(s.on!==GAUGE.on)gHouse(s,GAUGE.on);if(!s.hands)continue;s.hands[0].rotation.z=-(A0+ASW*(Math.min(GAUGE.spd,mx)/mx+sh));if(s.hands[1])s.hands[1].rotation.z=-(A0+ASW*(S.alt?clamp(P.pos.y/S.alt,0,1.02)+sh*.3:GAUGE.rev+sh*1.3));s.hm.color.setHex(S.needle).multiplyScalar(1-.35*n);}}
 
 /* ---------- housings ---------- */
 const gP=(x,y)=>[(x-256)/512*.3,(128-y)/256*.15],GM={};
 const gMat=(k,c,sp,sh)=>GM[k]||(GM[k]=new THREE.MeshPhongMaterial({color:c,specular:sp,shininess:sh}));
-const gRim=k=>k==='chrome'?gMat(k,0xaeb6be,0xffffff,90):k==='brass'?gMat(k,0xb08a3e,0xffe6a8,70):gMat('black',0x191a1d,0x333333,18);
+const gRim=k=>k==='chrome'?gMat(k,0xaeb6be,0xffffff,90):k==='brass'?gMat(k,0xb08a3e,0xffe6a8,70):k==='wood'?gMat(k,0x6e4322,0x2a1a10,14):gMat('black',0x191a1d,0x333333,18);
 function gHouse(s,i){s.on=i;const g=s.g,S=GAUGES[i];while(g.children.length){const c=g.children[0];g.remove(c);if(c.geometry)c.geometry.dispose();}s.hands=null;
   const add=(geo,mat,x,y,z,rx)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);if(rx)m.rotation.x=rx;g.add(m);return m;};
   add(new THREE.PlaneGeometry(.3,.15),s.mat,0,0,.001);g.scale.setScalar(S.dials?1.12:1);
@@ -171,10 +174,10 @@ function gaugeSwap(from,to){if(from&&GAUGE.per[from]===undefined)GAUGE.per[from]
 {const s=document.createElement('style');s.textContent=`.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:8px}.gg button{border:2px solid transparent;border-radius:14px;padding:8px;background:rgba(255,255,255,.06);color:#fff;font:700 15px Rubik,sans-serif;text-align:left;cursor:pointer;display:block}.gg button.on{border-color:#7cf2a0}.gg button:hover{background:rgba(255,255,255,.12)}.gg button:focus-visible{outline:2px solid #fff;outline-offset:1px}.gg button:disabled{cursor:default;color:#c4bfdc}.gg canvas{width:100%;display:block;border-radius:8px;background:#26213f}.gg .t{display:flex;justify-content:space-between;gap:8px;margin-top:7px}.gg .t b{color:var(--acc);white-space:nowrap}.gg .on .t b{color:#7cf2a0}.gg small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:2px}.gg h3{grid-column:1/-1;margin:4px 0 -4px;font:italic 800 17px Rubik,sans-serif}`;document.head.appendChild(s);}
 function gaugeMenu(msg,at){
   const pick=i=>()=>{const S=GAUGES[i];if(i===GAUGE.on)return;if(!GAUGE.own.includes(i)){if(P.cash<S.p)return;P.cash-=S.p;ledger(S.n+' gauges',-S.p);GAUGE.own.push(i);}GAUGE.on=i;GAUGE.per[FLEET[FLT.on].id]=i;gaugeKeep();sfx('gear-up',.6);if(GAUGE.q)drawDash(GAUGE.q);gaugeMenu(S.n+' fitted.',i);};
-  const order=[1,2,3,4,0,5,6,7];openMenu('Gauges',order.map(i=>({label:GAUGES[i].n,act:pick(i)})));
+  const nv=NVGAUGES.map((g,i)=>i+8).filter(i=>GAUGE.own.includes(i)||nvHere()),old=nv.filter(i=>!GAUGES[i].modern),order=[...old,1,2,3,4,0,5,6,7,...nv.filter(i=>GAUGES[i].modern)];openMenu('Gauges',order.map(i=>({label:GAUGES[i].n,act:pick(i)})));
   const J=$('jobs');J.innerHTML='';const H=document.createElement('div');H.className='tnh';const a=document.createElement('span'),b=document.createElement('b');a.setAttribute('role','status');a.textContent=msg||'What you buy stays yours. Swap back for nothing.';b.textContent='You have £'+Math.floor(P.cash).toLocaleString('en-GB');H.append(a,b);
-  const G=document.createElement('div');G.className='gg';const q={kmh:68,lim:80,gear:3,rev:false,hh:10,mm:9,bar:.4,rpm:.62,max:220};
-  order.forEach((i,k)=>{const S=GAUGES[i],on=i===GAUGE.on,own=GAUGE.own.includes(i);if(k===0||k===4){const h=document.createElement('h3');h.textContent=k?'Modern':'Old style';G.append(h);}
+  const G=document.createElement('div');G.className='gg';const q={alt:640,kmh:68,lim:80,gear:3,rev:false,hh:10,mm:9,bar:.4,rpm:.62,max:220};
+  order.forEach((i,k)=>{const S=GAUGES[i],on=i===GAUGE.on,own=GAUGE.own.includes(i);if(k===0||i===0){const h=document.createElement('h3');h.textContent=k?'Modern':'Old style';G.append(h);}
     const B=document.createElement('button'),c=document.createElement('canvas'),t=document.createElement('div'),n=document.createElement('span'),p=document.createElement('b'),s=document.createElement('small');B.type='button';if(on)B.className='on';c.width=512;c.height=256;gFace(c.getContext('2d'),i,q,true);
     t.className='t';n.textContent=(k+1)+'. '+S.n;p.textContent=on?'Fitted':own?'Fit it':'£'+S.p;s.textContent=S.s;t.append(n,p);B.append(c,t,s);B.disabled=!on&&!own&&P.cash<S.p;B.onclick=pick(i);G.append(B);if(at===i)setTimeout(()=>B.focus({preventScroll:true}),0);});
   J.append(H,G);}

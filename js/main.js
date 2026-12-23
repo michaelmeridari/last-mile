@@ -20,7 +20,7 @@ function frame(now){
   W.wxTimer-=dt;if(W.wxTimer<0){W.rainT=rnd()<.35?rr(.6,1):0;W.wxTimer=rr(80,170);}
   W.rain+=clamp(W.rainT-W.rain,-dt*.06,dt*.06);
   const night=applyTime(W.hour,W.rain);
-  const grip=1-W.rain*BT.wet;
+  const RD=nvRoad(),grip=(1-W.rain*BT.wet*RD.w)*RD.g;      /* snowy roads and winter tyres: nvextras.js */
 
   /* where am I: which road, and how high */
   const RI=roadAt(P.pos.x,P.pos.z,P.pos.y);P.road=RI;
@@ -33,16 +33,16 @@ function frame(now){
   const brk=ride&&(keys['s']||keys['arrowdown'])?1:0;
   const st=ride?((keys['d']||keys['arrowright'])?1:0)-((keys['a']||keys['arrowleft'])?1:0):0;
   P.steer+=(st-P.steer)*Math.min(1,dt*(5+P.v/14)*tuneSteer(st,P.steer));
-  const vmax=(onRoad?BT.vm:BT.off)*dmgPower();
+  const vmax=(onRoad?BT.vm*RD.v:BT.off*RD.o)*dmgPower();
   const lim=P.limiter?P.limiter/3.6:1e9;const thrE=thr*clamp((lim-P.v)/1.2,0,1);
   let acc=thrE*BT.pow*Math.max(0,1-P.v/vmax);
   if(P.v>lim+.5)acc-=3;
-  acc-=brk*BT.brake*(1-W.rain*BT.wetB);
+  acc-=brk*BT.brake*(1-W.rain*BT.wetB*RD.w)*RD.b;
   /* space: the back brake, locked. It bites less than the front, but it lets the tail step out */
-  const hb=ride&&keys[' ']&&!phoneOpen?1:0;acc-=hb*BT.brake*.62*(1-W.rain*BT.wetB);
+  const hb=ride&&keys[' ']&&!phoneOpen?1:0;acc-=hb*BT.brake*.62*(1-W.rain*BT.wetB*RD.w)*RD.b;
   acc-=.35+P.v*P.v*.0012;
-  if(!onRoad)acc-=P.v>BT.off?22:P.v*BT.mud;
-  acc-=9.8*Math.sin(P.pitch||0)*.45;          /* hills slow you down and speed you up */
+  if(!onRoad)acc-=P.v>BT.off*RD.o?22:P.v*BT.mud*RD.m;
+  acc-=9.8*Math.sin(P.pitch||0)*.45*(P.pitch>0?BT.climb:1);          /* hills slow you down and speed you up */
   P.v=Math.max(0,P.v+acc*dt);
   const cold=P.warm<30?(1-P.warm/30):0;
   const jitter=cold*Math.sin(now*.011)*.12;
@@ -89,7 +89,7 @@ function frame(now){
     P.fuel=Math.max(0,P.fuel-(thr*.11+P.v*.00175)*dt*BT.use);
     const drain=(night*.5+W.rain*.9)*(.2+P.v/45)*.55;
     const high=landOf(bodyX(),bodyZ())==='norvale'?(.06+.22*smooth(120,700,P.pos.y))*(.45+P.v/45)*.55:0;      /* the cold up a mountain */
-    P.warm=clamp(P.warm-(drain+high)*dt+(drain+high<.08?.4*dt:0),0,100);
+    P.warm=clamp(P.warm-(drain+high)*nvWarm()*dt+(drain+high<.08?.4*dt:0),0,100);
   }
 
   P.inside=P.foot?homeAt()||(HM.cur?null:shellAt(FT.x,FT.z)):null;
