@@ -22,6 +22,16 @@ addEventListener('resize',resize);resize();
 const hemi = new THREE.HemisphereLight(0xbfc8ff,0x2a2540,0.6);scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffb38a,0.5);scene.add(sun);scene.add(sun.target);
 
+/* a picture painted on a canvas, but not until something with it on is about to be drawn, and the canvas is let go again once
+   the graphics card has its copy. paint(g,w,h) has to give the same picture every time, as it may be asked twice (a font that
+   turned up late, a lost graphics card). To paint something else on it later: t.image.getContext('2d'), paint all of it, needsUpdate */
+function lazyTex(w,h,paint){
+  const t=new THREE.CanvasTexture();let c=null;
+  Object.defineProperty(t,'image',{configurable:true,set(v){c=v;},get(){if(!c){c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
+    const f=document.fonts;if(f&&f.status==='loading')f.ready.then(()=>{c=null;t.needsUpdate=true;});}return c;}});
+  t.onUpdate=()=>{c=null;};t.anisotropy=8;return t;}
+/* the game's own lettering, asked for at once so that it's there by the time anything is painted */
+if(document.fonts&&document.fonts.load)for(const f of['500','700','italic 800','italic 900'])document.fonts.load(f+' 20px Rubik').catch(()=>{});
 /* a real sign: a board readable from both sides, optionally on posts. Faces along +z before rotation. */
 const postMat=new THREE.MeshLambertMaterial({color:0x2a2a38});
 function signBoard(txt,col,bg,w,h,postH,posts){
@@ -33,11 +43,10 @@ function signBoard(txt,col,bg,w,h,postH,posts){
   signMats.push(m);return g;
 }
 const signMats=[];
-function signTex(txt,col,bg){
-  const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');
+function signTex(txt,col,bg){return lazyTex(512,128,g=>{
   g.fillStyle=bg;g.fillRect(0,0,512,128);g.strokeStyle=col;g.lineWidth=6;g.strokeRect(10,10,492,108);
   let fs=60;g.font='italic 900 '+fs+'px Rubik, sans-serif';while(g.measureText(txt).width>450&&fs>18){fs-=2;g.font='italic 900 '+fs+'px Rubik, sans-serif';}
-  g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,256,68);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t;
+  g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,256,68);});
 }
 function textSprite(txt,col,bg){
   const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');

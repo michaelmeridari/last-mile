@@ -1,8 +1,8 @@
 /* ---------- walk-in buildings: café, depot, games shop ----------
    Hollow shells with a doorway; the room inside is flat unlit colours and only drawn when you're near. */
 const SHELLS=[];const SW=18,SD=14,SH=5,ID=12,IH=4.2;
-function boardTex(lines,bg,fg,w=512,h=160){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
-  lines.forEach((l,i)=>{g.font=(i?'700 30px':'italic 900 46px')+' Rubik, sans-serif';g.fillText(l,w/2,h*(i+1)/(lines.length+1));});return new THREE.CanvasTexture(c);}
+function boardTex(lines,bg,fg,w=512,h=160){return lazyTex(w,h,g=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
+  lines.forEach((l,i)=>{g.font=(i?'700 30px':'italic 900 46px')+' Rubik, sans-serif';g.fillText(l,w/2,h*(i+1)/(lines.length+1));});});}
 const STYLE={
   cafe:{ext:0xc8643c,awn:0xf3e6c8,signC:'#ffd98a',floor:0x6b4a33,ceil:0xf0e6d6,back:0xe8d6b8,side:0xd8c4a4,front:0xcbb796,counter:0x5a3a28,top:0x2e2e2e},
   depot:{ext:0x4a5a7a,awn:0xffb347,signC:'#ffb347',floor:0x5a5d66,ceil:0xd0d4dc,back:0x8a9099,side:0x7a808a,front:0x747a84,counter:0x3a4a6a,top:0x22252e},
@@ -82,7 +82,7 @@ class Room extends GB{
   /* something flat with a picture on it goes in as its own little mesh */
 }
 const picMesh=(g,tex,w,h,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex}));m.position.set(x,y,z);m.rotation.y=ry||0;g.add(m);return m;};
-const canTex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');f(g,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=8;if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{f(g,w,h);t.needsUpdate=true;});return t;};
+const canTex=lazyTex;      /* core.js */
 /* small framed views of Aldmoor for the café walls */
 const _pics={};
 function landscapeTex(k){return _pics[k]||(_pics[k]=canTex(256,192,(g,w,h)=>{const r=mulberry(k*31+4),S=[['#f0b48a','#7a86b8'],['#a9cbe0','#e8e2cf'],['#3a3560','#d98a6a'],['#d6dfe0','#8fb0c4']][k%4],gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,S[1]);gr.addColorStop(.7,S[0]);g.fillStyle=gr;g.fillRect(0,0,w,h);
@@ -331,15 +331,13 @@ const posterTex=(t,k)=>canTex(256,360,(g,w,h)=>{const C=[['#d8352a','#f7c948'],[
 const noticeTex=r=>canTex(512,320,(g,w,h)=>{const q=mulberry(r.name.length*7);g.fillStyle='#b98d5e';g.fillRect(0,0,w,h);for(let k=0;k<900;k++){g.fillStyle=q()<.5?'rgba(90,60,30,.18)':'rgba(255,230,190,.16)';g.fillRect(q()*w,q()*h,2,2);}
   [['TYRES','Check them','before you go'],['LOST','One glove','(left)'],['ROTA','Mon  Jools','Tue  Kofi'],['DRIVERS!','Tea fund','is overdue'],['J4','Mind the','roundabout'],['WANTED','Quiz team','Thursdays']].forEach((t,k)=>{const x=86+(k%3)*170,y=84+Math.floor(k/3)*152;g.save();g.translate(x,y);g.rotate((q()-.5)*.16);g.fillStyle=['#f6f2e6','#ffe98a','#dff0f4','#f7d6d6'][k%4];g.fillRect(-66,-58,132,116);g.fillStyle='#c02a22';g.beginPath();g.arc(0,-50,6,0,7);g.fill();g.fillStyle='#22242a';g.textAlign='center';g.font='800 24px Rubik, sans-serif';g.fillText(t[0],0,-18);g.font='500 19px Rubik, sans-serif';g.fillText(t[1],0,12);g.fillText(t[2],0,36);g.restore();});});
 /* the wall map: the real roads, with a pin where you are */
-const _dm=new Map();
-function depotMap(r){const c=document.createElement('canvas');c.width=1020;c.height=570;const t=new THREE.CanvasTexture(c);t.anisotropy=8;_dm.set(c,[t,r]);return t;}
-function drawDepotMaps(){for(const[c,[t,r]]of _dm){const g=c.getContext('2d'),w=c.width,h=c.height,sc=Math.max((WB.x1-WB.x0)/(w-60),(WB.z1-WB.z0)/(h-40)),cx=(WB.x0+WB.x1)/2,cz=(WB.z0+WB.z1)/2,T=(x,z)=>[(x-cx)/sc+w/2,(z-cz)/sc+h/2];
+function depotMap(r){return lazyTex(1020,570,(g,w,h)=>{const sc=Math.max((WB.x1-WB.x0)/(w-60),(WB.z1-WB.z0)/(h-40)),cx=(WB.x0+WB.x1)/2,cz=(WB.z0+WB.z1)/2,T=(x,z)=>[(x-cx)/sc+w/2,(z-cz)/sc+h/2];
   g.fillStyle='#e9e2cc';g.fillRect(0,0,w,h);g.save();for(const m of TER.moor){g.fillStyle='#d8c59a';g.beginPath();m.P.forEach((p,i)=>{const[a,b]=T(...p);i?g.lineTo(a,b):g.moveTo(a,b);});g.fill();}for(const m of TER.forest){g.fillStyle='#b9cc9c';g.beginPath();m.P.forEach((p,i)=>{const[a,b]=T(...p);i?g.lineTo(a,b):g.moveTo(a,b);});g.fill();}for(const P0 of TER.sea){g.fillStyle='#a9cbd8';g.beginPath();P0.forEach((p,i)=>{const[a,b]=T(...p);i?g.lineTo(a,b):g.moveTo(a,b);});g.fill();}
   for(const l of TER.isle){g.fillStyle='#e9e2cc';g.beginPath();l.P.forEach((p,i)=>{const[a,b]=T(...p);i?g.lineTo(a,b):g.moveTo(a,b);});g.fill();}g.strokeStyle='#3a6f8a';g.lineWidth=3;g.setLineDash([8,7]);for(const f of FERRY_ROADS){g.beginPath();g.moveTo(...T(f.pts[0].x,f.pts[0].z));g.lineTo(...T(f.pts[f.n-1].x,f.pts[f.n-1].z));g.stroke();}g.setLineDash([]);
   g.lineCap=g.lineJoin='round';for(const[cls,col,lw]of[['lane','#b0a88e',2],['b','#c98a3a',3],['a','#3f7a4f',4.5],['dual','#3f7a4f',6],['ring','#3f7a4f',5],['motorway','#2a5fa8',7]])for(const q of ROADS){if(q.cls!==cls)continue;g.strokeStyle=col;g.lineWidth=lw;g.beginPath();for(let i=0;i<q.n;i+=10){const[a,b]=T(q.pts[i].x,q.pts[i].z);i?g.lineTo(a,b):g.moveTo(a,b);}g.stroke();}
   g.textAlign='center';for(const p of PLACES){const[a,b]=T(p.x,p.z);g.fillStyle='rgba(120,90,70,.28)';g.beginPath();g.arc(a,b,p.R/sc,0,7);g.fill();g.font=(p.type==='village'?'600 19px':'800 27px')+' Rubik, sans-serif';g.lineWidth=5;g.strokeStyle='#f4efdf';g.strokeText(p.name,a,b-p.R/sc-7);g.fillStyle='#2a2a33';g.fillText(p.name,a,b-p.R/sc-7);}
   const[a,b]=T(r.x,r.z);g.fillStyle='#d8282a';g.beginPath();g.moveTo(a,b);g.lineTo(a-11,b-26);g.arc(a,b-30,12,Math.PI*.9,Math.PI*2.1);g.closePath();g.fill();g.fillStyle='#fff';g.beginPath();g.arc(a,b-30,5,0,7);g.fill();g.restore();
-  g.font='italic 900 34px Rubik, sans-serif';g.textAlign='left';g.fillStyle='#2a2a33';g.fillText('KINGDOM OF ALDMOOR',24,46);t.needsUpdate=true;}}
+  g.font='italic 900 34px Rubik, sans-serif';g.textAlign='left';g.fillStyle='#2a2a33';g.fillText('KINGDOM OF ALDMOOR',24,46);});}
 /* panes you can see through */
 const paneMat=new THREE.MeshBasicMaterial({color:0xcfe4ee,transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide});
 function glassMesh(w,h,x,y,z,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),paneMat);m.position.set(x,y,z);m.rotation.y=ry||0;return m;}

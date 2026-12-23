@@ -80,6 +80,9 @@ class GB{
   seat(x,z,yaw,h,open){const m=this.m;(this.seats=this.seats||[]).push(m?[x*m.co+z*m.si+m.x,(h||.475)+m.y,-x*m.si+z*m.co+m.z,(yaw||0)+Math.atan2(m.si,m.co),open]:[x,h||.475,z,yaw||0,open]);return this;}
   build(){const g=new THREE.BufferGeometry(),A=(n,a,s)=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,s));
     A('position',this.p,3);A('normal',this.n,3);A('color',this.c,3);if(this.f){A('fA',this.f,4);A('fB',this.g,2);if(this.ce)A('fC',this.xs,2);}
-    g.setIndex(this.k>65535?new THREE.Uint32BufferAttribute(this.i,1):new THREE.Uint16BufferAttribute(this.i,1));if(this.seats)g.seats=this.seats.filter(s=>!(this.people||[]).some(p=>p.pose>=10&&Math.hypot(p.x-s[0],p.z-s[2])<.5));return g;}
+    g.setIndex(this.k>65535?new THREE.Uint32BufferAttribute(this.i,1):new THREE.Uint16BufferAttribute(this.i,1));if(this.seats)g.seats=this.seats.filter(s=>!(this.people||[]).some(p=>p.pose>=10&&Math.hypot(p.x-s[0],p.z-s[2])<.5));
+    /* from here on the builder shares the finished lists, so anything that remembers it doesn't keep the long ones too */
+    const T=g.attributes;this.p=T.position.array;this.n=T.normal.array;this.c=T.color.array;this.i=g.index.array;if(this.f){this.f=T.fA.array;this.g=T.fB.array;if(T.fC)this.xs=T.fC.array;}
+    return g;}
 }
 GB.Z4=[0,0,0,0];GB.Z2=[1,1];

@@ -1,6 +1,6 @@
 buildHomes();buildNvTown();
 gfxInit();
-drawLeaderboard();drawDepotMaps();
+drawLeaderboard();
 loadModels();
 /* ---------- main loop ---------- */
 let last=performance.now(),dashTimer=0,gIdx=0;

@@ -90,6 +90,13 @@ function riverAt(x,z){let best=null,bd=1e9;const a=Math.floor(x/RG_S),b=Math.flo
 let roadFlatten=null;            /* function(x,z) -> {h, w, under} or null */
 const PADS=[];                   /* {x,z,r,h}: a level platform blended into the ground */
 function addPad(x,z,r,h){PADS.push({x,z,r,h});}
+/* the pads that could matter within 45 m of a spot, in the order they were laid (it counts, where two overlap) */
+const PADG=new Map(),PAD_S=64;let _padn=0,_padl=null;
+function padsAt(x,z){const n=PADS.length;if(n!==_padn||n&&PADS[n-1]!==_padl){let i=_padn;if(n<_padn||_padn&&PADS[_padn-1]!==_padl){PADG.clear();i=0;}
+    for(;i<n;i++){const p=PADS[i],q=p.r+45;for(let a=Math.floor((p.x-q)/PAD_S);a<=Math.floor((p.x+q)/PAD_S);a++)for(let b=Math.floor((p.z-q)/PAD_S);b<=Math.floor((p.z+q)/PAD_S);b++){const k=a*65536+b;let l=PADG.get(k);if(!l)PADG.set(k,l=[]);l.push(p);}}
+    _padn=n;_padl=PADS[n-1];}
+  return PADG.get(Math.floor(x/PAD_S)*65536+Math.floor(z/PAD_S))||NOPADS;}
+const NOPADS=[];
 if(TRK)addPad(TRK.x,TRK.z,TRK.R,TRK.base-.12);
 
 function groundH(x,z){
@@ -101,7 +108,7 @@ function groundH(x,z){
   let cap=1e9;if(roadFlatten){const f=roadFlatten(x,z);if(f){if(!f.tunnel)cap=f.cap;
     if(f.tunnel)h=Math.max(h,f.h+9);                 /* keep rock over the tunnel */
     else h=Math.min(cap,lerp(h,f.h,f.w*(1-rw)));}}
-  for(const p of PADS){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r+30)h=lerp(h,p.h,smooth(p.r+30,p.r,d)*(1-rw));}
+  for(const p of padsAt(x,z)){const dx=x-p.x,dz=z-p.z,q=p.r+30;if(dx*dx+dz*dz<q*q){const d=Math.hypot(dx,dz);if(d<q)h=lerp(h,p.h,smooth(q,p.r,d)*(1-rw));}}
   if(NVON&&roadFlatten&&z<-14800&&x>21900&&x<22400)h=nvHeld(x,z,h,2);      /* the railway */
   /* a platform beside a sloping road never comes up through the road */
   return Math.min(h,cap+.1);
