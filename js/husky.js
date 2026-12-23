@@ -219,7 +219,7 @@ const DOGPOSE={
   beg:{h:-.265,hz:.02,rp:.80,sp:.12,cp:.02,np:.02,dp:-.40,ear:1,t0:-.95,t1:-.35,ty:.2,dr:.30,f:[[0,0,.07,0],[0,.20,-.06,.9],[.035,0,-.135,0],[.035,0,-.135,0]]}};
 const _dogPV=new Map();
 function dogPoseV(name){let v=_dogPV.get(name);if(v)return v;v=new Float32Array(DOGN);const p=DOGPOSE[name]||{};v[DOGKI.ear]=.8;for(const k in p)if(k in DOGKI)v[DOGKI[k]]=p[k];(p.f||[]).forEach((f,i)=>v.set(f,DOGK.length+i*4));_dogPV.set(name,v);return v;}
-const _dq=new THREE.Quaternion(),_dq2=new THREE.Quaternion(),_dq3=new THREE.Quaternion(),_de=new THREE.Euler(0,0,0,'YXZ'),_dv=new THREE.Vector3(),_dv2=new THREE.Vector3(),_dv3=new THREE.Vector3(),_dv4=new THREE.Vector3(),_dv5=new THREE.Vector3(),_dgM=new THREE.Matrix4();
+const _dq=new THREE.Quaternion(),_dq2=new THREE.Quaternion(),_dq3=new THREE.Quaternion(),_de=new THREE.Euler(0,0,0,'YXZ'),_dv=new THREE.Vector3(),_dv2=new THREE.Vector3(),_dv3=new THREE.Vector3(),_dv4=new THREE.Vector3(),_dv5=new THREE.Vector3(),_dgF=new THREE.Matrix4(),_dgB=new THREE.Matrix4(),_dqF=new THREE.Quaternion(),_dqB=new THREE.Quaternion();
 class Dog{
   constructor(o){this.o=o;const S=this.S=dogSkeleton(o.breed),B=this.B=S.B;this.size=B.size*(o.size||1);this.seed=(o.seed||1)*1.7;this.g=new THREE.Group();this.g.visible=false;
     this.bones=DOGBONES.map((n,i)=>{const b=new THREE.Bone();b.position.set(...S.off[i]);b.rotation.order='YXZ';return b;});this.b={};DOGBONES.forEach((n,i)=>{this.b[n]=this.bones[i];if(DOGPAR[n])this.bones[dogBi[DOGPAR[n]]].add(this.bones[i]);});
@@ -253,7 +253,7 @@ class Dog{
     this.blink-=dt;if(this.blink<-.13)this.blink=1.5+(Math.sin(tm*7.7+this.seed)+1)*2.4;const lid=Math.max(.30,c[K.lid],this.blink<0?1:0);for(const l of[B.lidL,B.lidR]){l.scale.setScalar(.96+.04*lid);l.rotation.x=lerp(1.15,0,lid);}
     /* tail: up and over, wagging from the root, streaming a bit at speed */
     const wg=this.wg*Math.sin(tm*(9+3*this.wg))*.55+mv*Math.sin(ph)*.07,curl=S.B.tail==='curl',st=mv*G*(curl?-.30:.45);B.tail0.rotation.set(-c[K.t0]*(curl?1:.42)-st-this.wg*(curl?.05:.45),c[K.ty]*.5+wg,0);B.tail1.rotation.set(-c[K.t1]*(curl?1:.5)-(curl?0:st*.3),c[K.ty]*.4+wg*.8,0);B.tail2.rotation.set(-c[K.t2]+(curl?mv*Math.sin(ph*2)*.07:0),c[K.ty]*.3+wg*.7,0);B.tail3.rotation.set(0,wg*.6,0);
-    B.root.updateMatrixWorld(true);const air=DOGPOSE[this.pose]&&DOGPOSE[this.pose].air;
+    for(const b of[B.root,B.spine,B.chest]){b.updateMatrix();if(b===B.root)b.matrixWorld.copy(b.matrix);else b.matrixWorld.multiplyMatrices(b.parent.matrixWorld,b.matrix);}_dgF.copy(B.chest.matrixWorld).invert();_dgB.copy(B.root.matrixWorld).invert();_dqF.setFromRotationMatrix(_dgF);_dqB.setFromRotationMatrix(_dgB);const air=DOGPOSE[this.pose]&&DOGPOSE[this.pose].air;
     for(let i=0;i<4;i++){const f=i<2,s=i%2?1:-1,k=i%2?'R':'L',A=B[(f?'sh':'hi')+k],E=B[(f?'el':'kn')+k],Wb=B[(f?'wr':'ho')+k],w=J[(f?'wr':'ho')+k],p=J[(f?'fp':'bp')+k],q=DOGK.length+i*4,len=S.leg[f?'f':'h'];
       let x=p[0]+s*c[q],y=c[q+1],z=p[2]+c[q+2],a=c[q+3];
       if(mv>.001){/* where in its step this paw is: a trot goes in opposite pairs, a gallop back pair then front pair */
@@ -262,11 +262,12 @@ class Dog{
         x=lerp(x,p[0]*(1-.25*G),mv);z=lerp(z,p[2]+sz-(f?.012:-.012),mv);y=lerp(y,sy,mv);a=lerp(a,sa,mv);}
       /* the wrist or hock is over the paw, brought forward as the heel lifts */
       const oy=w[1],oz=w[2]-p[2]+.030,ca=Math.cos(a),sa=Math.sin(a);_dv.set(x+w[0]-p[0],y+oy*ca+oz*sa,z-.030-oy*sa+oz*ca);
-      const M=(f?B.chest:B.root).matrixWorld,l1=len[0],l2=len[1];_dgM.copy(M).invert();_dv.applyMatrix4(_dgM).sub(A.position);let d=_dv.length();const mx=(l1+l2)*.995,mn=Math.abs(l1-l2)+.02;if(d>mx){_dv.multiplyScalar(mx/d);d=mx;}else if(d<mn){_dv.multiplyScalar(mn/(d||1e-4));d=mn;}
+      const l1=len[0],l2=len[1];_dv.applyMatrix4(f?_dgF:_dgB).sub(A.position);let d=_dv.length();const mx=(l1+l2)*.995,mn=Math.abs(l1-l2)+.02;if(d>mx){_dv.multiplyScalar(mx/d);d=mx;}else if(d<mn){_dv.multiplyScalar(mn/(d||1e-4));d=mn;}
       _dv2.copy(_dv).divideScalar(d);const along=(d*d+l1*l1-l2*l2)/(2*d),side=Math.sqrt(Math.max(0,l1*l1-along*along));_dv3.set(s*.25,air?-.2:0,f?1:-1);_dv3.addScaledVector(_dv2,-_dv3.dot(_dv2)).normalize();
       _dv4.copy(_dv2).multiplyScalar(along).addScaledVector(_dv3,side);   /* the elbow or knee */
       A.quaternion.setFromUnitVectors(_dv5.copy(E.position).normalize(),_dv3.copy(_dv4).normalize());_dq2.setFromUnitVectors(_dv5.copy(Wb.position).normalize(),_dv3.copy(_dv).sub(_dv4).normalize());E.quaternion.copy(A.quaternion).invert().multiply(_dq2);
       /* and the paw flat, whatever the leg's doing */
-      if(air)Wb.rotation.set(f?-.9:.5,0,0);else{_dq.setFromRotationMatrix(M).invert();_de.set(-a,0,0);_dq.multiply(_dq3.setFromEuler(_de));Wb.quaternion.copy(_dq2).invert().multiply(_dq);}A.updateMatrixWorld(true);}
+      if(air)Wb.rotation.set(f?-.9:.5,0,0);else{_dq.copy(f?_dqF:_dqB);_de.set(-a,0,0);_dq.multiply(_dq3.setFromEuler(_de));Wb.quaternion.copy(_dq2).invert().multiply(_dq);}}
+    B.root.updateMatrixWorld(true);
     const g=this.g;g.position.set(this.x,this.y+this.hop,this.z);_de.set(this.pitch,this.yaw,0);g.quaternion.setFromEuler(_de);g.updateMatrix();}
 }

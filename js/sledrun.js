@@ -15,7 +15,7 @@ const slSnowMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,p
    float paw=smoothstep(.60,.80,vn(w*7.3+3.)*.55+vn(w*15.)*.45)*smoothstep(1.9,.5,abs(vK.y-wob*.6));
    s*=1.-.16*g*f-.15*paw*f;s+=vec3(.03,.045,.06)*g*f;s*=.95+.09*m;
    float k=smoothstep(.30,.62,vK.x+(n-.5)*.35);c=mix(c,s,k);
-   float y=smoothstep(.22,.55,-vK.x+(n-.5)*.4);if(y>0.){float h=smoothstep(.52,.72,vn(w*5.1)*.6+vn(w*11.)*.4);vec3 t=s*(.97-.20*h*f);float st=smoothstep(.72,.80,vn(vec2(w.x*3.+w.y*21.,w.y*3.-w.x*17.)))*smoothstep(.55,.95,-vK.x);t=mix(t,vec3(.62,.50,.27),st*f*.75);c=mix(c,t,y);}
+   float y=smoothstep(.22,.55,-vK.x+(n-.5)*.4);if(y>0.){float h=smoothstep(.52,.72,vn(w*5.1)*.6+vn(w*11.)*.4);vec3 t=s*(.97-.20*h*f);float st=smoothstep(.72,.80,vn(vec2(w.x*3.+w.y*21.,w.y*3.-w.x*17.)))*smoothstep(.80,.98,-vK.x);t=mix(t,vec3(.60,.52,.36),st*f*.55);c=mix(c,t,y);}
    if(k<.02&&y<.02)discard;diffuseColor.rgb=c;}`,
   emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.10,.80,.46)*min(vK.z,1.)*uNight*.92;'});
 function slSheet(S,pos,ak,idx){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aK',new THREE.Float32BufferAttribute(ak,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,S.mat||slSnowMat);m.receiveShadow=true;return nvBig(m);}
@@ -61,11 +61,21 @@ function slIdle(S,tm,d,dt,me){const i=d.i,t=TT()+i*7.31,n=Math.floor(t/23),u=t-n
   else{/* off for a run round and round, stopping to ask somebody else to play */const a=(t*1.12)%6.283,[cx,cz]=slYardW(S,-7.2,-1.6);if(u<17){tx=cx+Math.cos(a)*3.1;tz=cz+Math.sin(a)*2.3;sp=4.2;run=1;pant=.5;}else{tx=d.x;tz=d.z;pose='bow';wag=1;}}
   let jaw=0;if(S.drink&&S.drink>TT()&&!d.pet&&!night){/* round the trough first */const a=i/6*6.283,[wx,wz]=S.trough,[ox,oz]=slYardW(S,wx+Math.sin(a)*(.30+.42*Math.abs(Math.cos(a))+.55),wz+Math.cos(a)*.86);tx=ox;tz=oz;sp=2.6;run=1;if(Math.hypot(tx-d.x,tz-d.z)<.5){pose='drink';wag=.35;jaw=.10+.10*Math.sin(t*19);const[cx,cz]=slYardW(S,wx,wz);d.yaw=turn_(d.yaw,Math.atan2(-(cx-d.x),-(cz-d.z)),Math.min(1,dt*5));}}
   if(d.pet){d.pet.t-=dt;pose=d.pet.p;wag=d.pet.w;lk=d.pet.l||0;lp=d.pet.lp||0;tx=d.x;tz=d.z;if(d.pet.yaw!==undefined)d.yaw=turn_(d.yaw,d.pet.yaw,Math.min(1,dt*4));if(d.pet.t<=0)d.pet=null;}
-  else if(H&&H.t<9){const w=H.t-(H.o[i]??9)*.95;if(w>0&&w<4.6){pose=pose==='curl'||pose==='rest'||pose==='lie'||pose==='sit'?'howl':'howlup';tx=d.x;tz=d.z;if(!H.d[i]){H.d[i]=1;sfxAt('husky-howl',1.1,d.x,d.y+.7,d.z);}}}
+  else if(H&&H.t<9){const w=H.t-(H.o[i]??9)*.95;if(w>0&&w<4.6){pose=pose==='curl'||pose==='rest'||pose==='lie'||pose==='sit'?'howl':'howlup';tx=d.x;tz=d.z;if(!H.d[i]){H.d[i]=1;slSing(d);}}}
   else if(D<6&&!run){/* somebody's here */const a=Math.atan2(-(me[0]-d.x),-(me[1]-d.z));lk=clamp(Math.atan2(Math.sin(a-d.yaw),Math.cos(a-d.yaw)),-1.3,1.3);lp=.25;wag=pose==='curl'?0:D<3?.9:.45;if(pose==='curl'&&D<2.4)pose='rest';if(pose==='rest'&&D<3.4)pose='lie';if(pose==='curl'||pose==='rest'){lk=lp=0;}}
   const dx=tx-d.x,dz=tz-d.z,l=Math.hypot(dx,dz);let v=0;if(l>(d.v>.1?.12:.5)&&!d.pet){v=Math.min(sp*(d.goes||1),l*3);const a=Math.atan2(-dx,-dz);d.yaw=turn_(d.yaw,a,Math.min(1,dt*(sp>2?7:4)));const q=Math.min(1,v*dt/l);d.x+=dx*q;d.z+=dz*q;d.lie=0;if(pose!=='bow')pose='stand';}else d.goes=1;
   d.run(v);d.want(pose,pose==='curl'?2.2:4);d.lookY=lk;d.lookP=lp;d.wag=wag;d.pant=pant;d.bend=0;d.jaw=jaw;d.pitch=0;d.y=lerp(d.y,surfaceH(d.x,d.z),Math.min(1,dt*10));}
+const slYip=(x,y,z)=>sfxAt(SFX['husky-yip']?'husky-yip':'dog-bark',.8,x,y,z,.4);
 function slHowl(S,first){const o={};const a=first??4;[a,...[0,1,2,3,4,5].filter(i=>i!==a)].forEach((i,k)=>o[i]=k);S.howl={t:0,o,d:{}};}
+/* until there's a recording: a voice sliding up to its note, wavering on it and letting go, through a throat-shaped filter. Each dog
+   has their own note; the small ones sing higher */
+function slSing(d){if(!audio||W.mute)return;if(SFX['husky-howl']){sfxAt('husky-howl',1.1,d.x,d.y+.7,d.z);return;}
+  const ac=audio.ac,t=ac.currentTime+.02,L=2.3+hash2(d.i,17)*1.5,f=(330+hash2(d.i,5)*150)/Math.sqrt(d.size),out=ac.createGain(),pan=makePanner(),bp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),vib=ac.createOscillator(),vg=ac.createGain();setPos(pan,d.x,d.y+.7,d.z);
+  vib.frequency.setValueAtTime(3.6,t);vib.frequency.linearRampToValueAtTime(5.4,t+L);vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.018,t+L*.6);vib.connect(vg);bp.type='peaking';bp.frequency.setValueAtTime(620,t);bp.frequency.linearRampToValueAtTime(980,t+.5);bp.frequency.linearRampToValueAtTime(560,t+L);bp.Q.value=1.6;bp.gain.value=9;lp.type='lowpass';lp.frequency.value=1500;lp.Q.value=.3;
+  for(const[type,k,g]of[['triangle',1,.55],['sawtooth',1.004,.10],['sine',2,.16]]){const o=ac.createOscillator(),q=ac.createGain(),F=o.frequency;o.type=type;q.gain.value=g;F.setValueAtTime(f*k*.62,t);F.exponentialRampToValueAtTime(f*k*1.04,t+.42);F.exponentialRampToValueAtTime(f*k,t+.7);F.setValueAtTime(f*k,t+L*.62);F.exponentialRampToValueAtTime(f*k*.70,t+L);vg.connect(F);o.connect(q);q.connect(bp);o.start(t);o.stop(t+L+.1);}
+  vib.start(t);vib.stop(t+L+.1);const G=out.gain;G.setValueAtTime(0,t);G.linearRampToValueAtTime(.30,t+.30);G.linearRampToValueAtTime(.38,t+L*.5);G.setTargetAtTime(0,t+L*.72,L*.11);bp.connect(lp);lp.connect(out);
+  /* the hill answers, faintly */
+  const dl=ac.createDelay(1),dg=ac.createGain();dl.delayTime.value=.34;dg.gain.value=.22;out.connect(pan);out.connect(dl);dl.connect(dg);dg.connect(pan);pan.connect(audio.sfxBus);setTimeout(()=>{try{pan.disconnect();}catch(_){}},(L+1.2)*1000);}
 /* a fuss: every one has their own idea of it */
 const SLCHAR={leader:{p:'sit',w:.35,say:n=>[n+' shuts his eyes and leans his whole weight on your knee',n+' has decided you\'ll do','Grey muzzle, cold nose. '+n+' could stand here all day']},
   clever:{p:'beg',w:.7,say:n=>[n+' gives you a paw, and then the other one',n+' checks the lines behind you. All in order',n+' would like it known who was first out this morning']},
@@ -75,7 +85,7 @@ const SLCHAR={leader:{p:'sit',w:.35,say:n=>[n+' shuts his eyes and leans his who
   hungry:{p:'sniff',w:.9,say:n=>[n+' has been through both your pockets',n+' says nobody\'s fed '+n+' in years. Two bowls say otherwise','A very thorough search. '+n+' found the biscuit']},
   wag:{p:'stand',w:1,say:n=>['The back half of '+n+' is wagging the front half',n+' sits on your foot. That\'s you staying, then',n+' snorts with happiness']},
   tiny:{p:'stand',w:.9,say:n=>[n+' allows it. Briefly. There\'s work to do',n+' barks at your boots until they behave','The smallest dog here, and in charge of all of it']}};
-function slPet(S,d,n){const q=SLCHAR[d.def.ch]||SLCHAR.shy,nm=sledDogName(d.def),a=Math.atan2(-(FT.x-d.x),-(FT.z-d.z)),on=d.mode!=='idle';d.pet={t:3.6,p:on&&q.p==='belly'?'bow':q.p,w:q.w,l:q.l||0,lp:.3,yaw:on?undefined:q.p==='belly'?a+1.3:a};if(q.p==='sit')d.pet.lp=.5;P.warm=Math.min(100,P.warm+4);sfxAt('dog-pant',.8,d.x,d.y+.5,d.z,2);if(q.p==='howlup')slHowl(S,d.i);else if(q.p==='stand'&&q.w===1)d.shake=.7;toast(nm,q.say(nm)[(n-1)%q.say.length]);
+function slPet(S,d,n){const q=SLCHAR[d.def.ch]||SLCHAR.shy,nm=sledDogName(d.def),a=Math.atan2(-(FT.x-d.x),-(FT.z-d.z)),on=d.mode!=='idle';d.pet={t:3.6,p:on&&q.p==='belly'?'bow':q.p,w:q.w,l:q.l||0,lp:.3,yaw:on?undefined:a+(q.p==='beg'?.7:1.2)};if(q.p==='sit')d.pet.lp=.5;P.warm=Math.min(100,P.warm+4);sfxAt('dog-pant',.8,d.x,d.y+.5,d.z,2);if(q.p==='howlup')slHowl(S,d.i);else if(q.p==='stand'&&q.w===1)d.shake=.7;toast(nm,q.say(nm)[(n-1)%q.say.length]);
   if(SLBEST.fav[S.k]===d.def.id&&n%4===0)toast(nm,'Your favourite, and knows it');}
 
 /* ---- on the line ---- */
@@ -90,7 +100,7 @@ function slHaul(S,tm,st,dt,near){const T=S.T,ord=slOrder(S,tm.guest?null:st.fav)
     d.yaw=turn_(d.yaw,Math.atan2(-(p.tx-p.tz*0),-p.tz)-clamp(sl/Math.max(3,v),-.4,.4),Math.min(1,dt*9));d.bend=clamp(p.k*7,-.5,.5);d.run(v*(1+.02*Math.sin(j*4)));
     const idle=st.still||0,tired=1-st.stam;d.pant=clamp((v>3?.35:0)+tired*1.1+(idle&&idle<14?.35:0),0,1);d.wag=v>1?0:st.done>0?1:.55;d.lookY=0;d.lookP=0;d.jaw=0;
     let pose='stand';if(d.pet){d.pet.t-=dt;pose=d.pet.p;d.wag=d.pet.w;d.lookY=d.pet.l||0;if(d.pet.t<=0)d.pet=null;}else if(v<.25){if(st.tum>0){d.lookY=(j%2?-1:1)*1.25;d.lookP=.1;d.wag=j%3?.8:0;}
-      else if(S.howl&&S.howl.t<9){const w=S.howl.t-(S.howl.o[d.i]??9)*.95;if(w>0&&w<4.2){pose='howlup';if(!S.howl.d[d.i]){S.howl.d[d.i]=1;sfxAt('husky-howl',1.1,x,y+.7,z);}}}
+      else if(S.howl&&S.howl.t<9){const w=S.howl.t-(S.howl.o[d.i]??9)*.95;if(w>0&&w<4.2){pose='howlup';if(!S.howl.d[d.i]){S.howl.d[d.i]=1;slSing(d);}}}
       else if(st.done>0)pose=j%3===1?'howlup':'proud';else if(idle>7)pose=['stand','sit','lie','sit','lie','stand'][(j+Math.floor(TT()/19))%6];else if(idle<4||!st.hook){/* raring to go: up and down on the spot, and a word about it */d.hop=Math.max(0,Math.sin(TT()*7+j*1.9))*.05*(st.go?1:.4);d.jaw=Math.max(0,Math.sin(TT()*2.3+j*2.2)-.55)*.6;}
       if(st.back&&j<2)d.lookY=1.2*(j?-1:1);}
     if(v>=.25){d.hop=0;if(st.ears>0){d.lookY=(st.ex||0)*.7;d.lookP=.25;}else if(st.back&&j===1)d.lookY=1.35;}d.want(pose,5);});
@@ -133,7 +143,7 @@ function slTake(S,run){const T=S.T,busy=slMates().some(m=>m.s.sd.mode&&m.s.sd.mo
   Object.assign(SLD,{on:true,held:true,mode:1,S,tm:k,x:p.x,z:p.z,y:p.y+slSurf(0,lane),s:0,lat:lane,yaw:Math.atan2(-p.tx,-p.tz),v:0,vx:0,vz:0,st:0,tl:lane,lean:0,roll:0,pitch:0,tp:0,tum:0,hook:true,going:false,brk:0,kick:0,stam:1,surge:0,look:0,lookP:0,top:0,done:0,run:null,idea:30+Math.random()*25,off:0,prog:0,still:0,ears:0,back:0,got:false,fav:SLBEST.fav[S.k]||null,hare:0});
   FT.x=SLD.fx=SLD.x;FT.z=SLD.fz=SLD.z;FT.y=SLD.y;FT.hop=0;FT.yaw=SLD.sy=SLD.yaw;FT.pitch=SLD.sp=0;const t=slTeams(S)[k];t.who='me';t.st=SLD;slHowl(S,k?0:Math.max(0,S.dogs.findIndex(d=>d.ch==='singer'||d.ch==='tiny')));sfx('sled-clip',.8);if(!SFX['sled-clip'])sfx('ski-clip',.6);
   if(k)note(S.app,'Your mate has the usual team, so you\'ve the ones from over the way: '+S.guests.slice(0,2).map(sledDogName).join(' and ')+' in lead');
-  if(run)SLD.run={kind:run,stage:'set',t0:0,t:0,sp:[],beep:9,fin:0,flash:'',ft:0,ready:0,mate:(m=>m?m.name:'')([...COOP.mates.values()][0])};
+  if(run)SLD.run={kind:run,lane,stage:'set',t0:0,t:0,sp:[],beep:9,fin:0,flash:'',ft:0,ready:0,mate:(m=>m?m.name:'')([...COOP.mates.values()][0])};
   if(S.k==='nv'&&homeMine(homeOf('abendrot'))&&!told('sled-own'))note(S.app,'Neighbours\' rights: there\'s a flask of hot chocolate in the sled bag for whoever has the chalet. You won\'t get cold out there');
   if(S.greet&&told('sled-'+S.k))S.greet();
   if(!told('sled-'+S.k))tell('dispatch',S.msg||['Somebody\'s let you have the dogs? Good grief. {w} calls them on, and gives a push with your foot when it\'s slow. {a} and {d} to lean and steer, {s} for the foot brake.','Lean in on the bends and brake before them, not in them. When you stop, the hook goes in by itself. They know the way, so mostly just hang on.']);}
@@ -168,7 +178,7 @@ function slRunTick(dt,ds){const r=SLD.run,S=SLD.S;if(!r)return;r.ft-=dt;const L=
 
 /* ================= driving ================= */
 const SLOOPS=['Everybody all right? The dogs are. They think it\'s hilarious','You\'ve got snow in places snow shouldn\'t go','They waited. They won\'t always','Right side up again. Nobody saw. The dogs saw'];
-function slSpill(S){if(SLD.tum>0)return;SLD.tum=2.5;SLD.tumn++;P.shake=.6;SLD.going=false;SLD.tp=0;sfx('ski-fall',.8);sfx('step-grass',1);sfxAt('husky-yip',.8,SLD.x,SLD.y,SLD.z);for(let i=0;i<34;i++)slDust(S,SLD.x+(Math.random()-.5)*1.6,SLD.y+.15+Math.random()*.4,SLD.z+(Math.random()-.5)*1.6,SLD.vx*.3+(Math.random()-.5)*3.5,.8+Math.random()*2.2,SLD.vz*.3+(Math.random()-.5)*3.5,.12+Math.random()*.2,.6+Math.random()*.7);}
+function slSpill(S){if(SLD.tum>0)return;SLD.tum=2.5;SLD.tumn++;P.shake=.6;SLD.going=false;SLD.tp=0;sfx('ski-fall',.8);sfx('step-grass',1);slYip(SLD.x,SLD.y,SLD.z);for(let i=0;i<34;i++)slDust(S,SLD.x+(Math.random()-.5)*1.6,SLD.y+.15+Math.random()*.4,SLD.z+(Math.random()-.5)*1.6,SLD.vx*.3+(Math.random()-.5)*3.5,.8+Math.random()*2.2,SLD.vz*.3+(Math.random()-.5)*3.5,.12+Math.random()*.2,.6+Math.random()*.7);}
 function slDust(S,x,y,z,a,b,c,s,l){if(S.cold)skPuff(x,y,z,a,b,c,s,l);else if(Math.random()<.35)skPuff(x,y,z,a*.6,b*.35,c*.6,s*.7,l*.7);}
 function slStep(dt,live){const S=SLD.S,T=S.T,R=S.run,K=live&&!phoneOpen?keys:{},w=K['w']||K['arrowup']?1:0,sB=K['s']||K['arrowdown']?1:0,sp=K[' ']?1:0,inp=((K['d']||K['arrowright'])?1:0)-((K['a']||K['arrowleft'])?1:0),r=SLD.run;
   const q=sledAt(T,SLD.x,SLD.z,SLD.s);if(!q){slAway();return;}let ds=q.s-SLD.s;if(ds>T.len/2)ds-=T.len;if(ds<-T.len/2)ds+=T.len;SLD.s=q.s;SLD.lat=q.lat;if(Math.abs(ds)<30){SLD.prog+=ds;SLD.gone=(SLD.gone||0)+Math.max(0,ds);}
@@ -176,7 +186,7 @@ function slStep(dt,live){const S=SLD.S,T=S.T,R=S.run,K=live&&!phoneOpen?keys:{},
   if(SLD.tum>0){SLD.tum-=dt;if(SLD.tum<=0){SLD.tum=0;SLD.hook=true;toast(SLOOPS[(SLD.tumn-1)%SLOOPS.length]);}const f=Math.exp(-dt*3.2);SLD.vx*=f;SLD.vz*=f;}
   const fx=-Math.sin(SLD.yaw),fz=-Math.cos(SLD.yaw),rx=Math.cos(SLD.yaw),rz=-Math.sin(SLD.yaw);let vf=SLD.vx*fx+SLD.vz*fz,vr=SLD.vx*rx+SLD.vz*rz;const v=Math.max(0,vf),up=sledPt(T,SLD.s+1.5,0,_slP).y-sledPt(T,SLD.s-1.5,0,_slQ).y,gr=up/3;
   if(!ready&&w&&live&&SLD.v<.2&&!SLD.got&&!set){SLD.ask+=dt;}
-  if(w&&ready&&!set&&!SLD.tum&&!SLD.going){SLD.going=true;SLD.hook=false;SLD.got=true;sfx('sled-hike',.8);sfxAt('husky-yip',.9,SLD.x+fx*5,SLD.y+.5,SLD.z+fz*5);}
+  if(w&&ready&&!set&&!SLD.tum&&!SLD.going){SLD.going=true;SLD.hook=false;SLD.got=true;sfx('sled-hike',.8);slYip(SLD.x+fx*5,SLD.y+.5,SLD.z+fz*5);}
   SLD.st+=((SLD.tum>0||set?0:inp)-SLD.st)*Math.min(1,dt*6.5);SLD.brk+=((SLD.going||v>.2?Math.max(sB*.62,sp):0)-SLD.brk)*Math.min(1,dt*9);
   /* ideas of their own, when there's no clock running */
   if(!r&&SLD.going&&v>3&&!SLD.tum){if((SLD.idea-=dt)<0)slIdea(S);}SLD.surge=Math.max(0,SLD.surge-dt);SLD.ears=Math.max(0,SLD.ears-dt);SLD.back=Math.max(0,SLD.back-dt);
@@ -188,8 +198,8 @@ function slStep(dt,live){const S=SLD.S,T=S.T,R=S.run,K=live&&!phoneOpen?keys:{},
   SLD.stam=clamp(SLD.stam-dt*((w?.0016:0)*v*.4+Math.max(0,gr)*R.tire*(S.warm&&S.warm()?1.3:1)*v*.12)+dt*(v<.5?.05:gr<-.02?R.rest*1.4:w?0:R.rest),.0,1);
   vf=Math.max(0,vf+af*dt);
   /* the team goes over when you ask; the sled follows a point a few metres up the line, as well as its runners will let it */
-  SLD.tl=clamp(SLD.tl+SLD.st*R.gee*dt*(.30+Math.min(1,v/7)),-(T.half-1.05),T.half-1.05);if(Math.abs(SLD.st)<.1)SLD.tl*=Math.exp(-dt*.30);const p=sledPt(T,SLD.s+3.9,lerp(SLD.lat,SLD.tl,.74),_slP);let e=Math.atan2(-(p.x-SLD.x),-(p.z-SLD.z))-SLD.yaw;e=Math.atan2(Math.sin(e),Math.cos(e));
-  const om0=e*R.swing*(v+.35),turn=-Math.sign(om0),help=SLD.st*turn,grip=(R.grip+(help>0?R.lean*help:R.wrong*help))*(sp?.72:1),lim=grip/Math.max(1.2,v),om=clamp(om0,-lim,lim);if(!SLD.tum)SLD.yaw+=om*dt;const over=Math.max(0,Math.abs(om0)-lim)*v;
+  SLD.tl=clamp(SLD.tl+SLD.st*R.gee*dt*(.30+Math.min(1,v/7)),-(T.half-1.05),T.half-1.05);if(Math.abs(SLD.st)<.1&&v>.5){const own=r&&r.kind==='d'?r.lane:0;SLD.tl=own+(SLD.tl-own)*Math.exp(-dt*.30);}const p=sledPt(T,SLD.s+3.9,lerp(SLD.lat,SLD.tl,.74),_slP);let e=Math.atan2(-(p.x-SLD.x),-(p.z-SLD.z))-SLD.yaw;e=Math.atan2(Math.sin(e),Math.cos(e));
+  const om0=e*R.swing*(v+.35*Math.min(1,v)),turn=-Math.sign(om0),help=SLD.st*turn,grip=(R.grip+(help>0?R.lean*help:R.wrong*help))*(sp?.72:1),lim=grip/Math.max(1.2,v),om=clamp(om0,-lim,lim);if(!SLD.tum)SLD.yaw+=om*dt;const over=Math.max(0,Math.abs(om0)-lim)*v;
   vr=clamp(Math.abs(vr)-grip*dt*(SLD.tum?.4:1),0,99)*Math.sign(vr);
   SLD.vx=-Math.sin(SLD.yaw)*vf+Math.cos(SLD.yaw)*vr;SLD.vz=-Math.cos(SLD.yaw)*vf-Math.sin(SLD.yaw)*vr;SLD.x+=SLD.vx*dt;SLD.z+=SLD.vz*dt;
   /* the banks: they nudge you back, and if you meet one hard enough, over you go */
@@ -206,7 +216,7 @@ function slStep(dt,live){const S=SLD.S,T=S.T,R=S.run,K=live&&!phoneOpen?keys:{},
   slRunTick(dt,ds);}
 const slHeight=(S,x,z)=>slTrackY(S.T,x,z)??S.gy(x,z);
 /* something catches their eye */
-function slIdea(S){SLD.idea=38+Math.random()*46;const k=Math.random();if(k<.55){SLD.hareT=0;SLD.hare=Math.random()<.5?1:-1;SLD.hs=SLD.s+30;SLD.surge=3.4;SLD.ears=3.4;SLD.ex=-SLD.hare;sfxAt('husky-yip',1,SLD.x-Math.sin(SLD.yaw)*6,SLD.y+.5,SLD.z-Math.cos(SLD.yaw)*6);}else if(k<.8){SLD.back=2.2;}else{SLD.tl=clamp(SLD.tl+(Math.random()<.5?-1:1)*1.3,-1.9,1.9);SLD.ears=1.6;SLD.ex=Math.sign(SLD.tl);}}
+function slIdea(S){SLD.idea=38+Math.random()*46;const k=Math.random();if(k<.55){SLD.hareT=0;SLD.hare=Math.random()<.5?1:-1;SLD.hs=SLD.s+30;SLD.surge=3.4;SLD.ears=3.4;SLD.ex=-SLD.hare;slYip(SLD.x-Math.sin(SLD.yaw)*6,SLD.y+.5,SLD.z-Math.cos(SLD.yaw)*6);}else if(k<.8){SLD.back=2.2;}else{SLD.tl=clamp(SLD.tl+(Math.random()<.5?-1:1)*1.3,-1.9,1.9);SLD.ears=1.6;SLD.ex=Math.sign(SLD.tl);}}
 /* a white hare, straight across in front. Yours only: it's gone before anybody else could look */
 let _slHare=null;function slHareTick(dt){if(!SLD.hare){if(_slHare)_slHare.visible=false;return;}if(!_slHare){_slHare=awInst(hareG.clone(),AWK.whitehare.m,1);const c=_slHare.geometry.attributes.color=hareG.attributes.color.clone();if(!SLD.S.cold)for(let i=0;i<c.count;i++)c.setXYZ(i,c.getX(i)*.50,c.getY(i)*.36,c.getZ(i)*.22);_slHare.cold=SLD.S.cold;}else if(_slHare.cold!==SLD.S.cold&&SLD.S){scene.remove(_slHare);_slHare=null;return;}SLD.hareT+=dt;const S=SLD.S,t=SLD.hareT;if(!S||t>2.6){SLD.hare=0;_slHare.visible=false;return;}const l=SLD.hare*(9.5-t*8.4),p=sledPt(S.T,SLD.hs,l),y=slHeight(S,p.x,p.z),hop=Math.abs(Math.sin(t*11));_slHare.count=1;_slHare.visible=true;_gp.set(p.x,y+hop*.30,p.z);_ge.set(Math.cos(t*11)*(Math.sin(t*11)>0?.45:-.45),Math.atan2(-(-p.tz)*-SLD.hare,-(p.tx)*-SLD.hare),0);_gq.setFromEuler(_ge);_gm.compose(_gp,_gq,_gs.setScalar(1.15));_slHare.setMatrixAt(0,_gm);_slHare.instanceMatrix.needsUpdate=true;}
 
@@ -285,7 +295,7 @@ function sledSiteTick(S,dt,live,cx,cz){const d=Math.hypot(cx-S.cx,cz-S.cz)-S.R,K
   const me=[bodyX(),bodyZ()];for(const m of COOP.mates.values())if(m.s.foot&&!m.sl&&Math.hypot(m.fx-S.K.x,m.fz-S.K.z)<Math.hypot(me[0]-S.K.x,me[1]-S.K.z)){me[0]=m.fx;me[1]=m.fz;}
   S.fr=(S.fr||0)+1;for(const t of ts){if(!t.who&&t.guest)continue;const st=t.st;if(t.who)slHaul(S,t,st,dt);
     for(const q of t.dogs){if(!t.who&&K<420)slIdle(S,t,q,dt,me);const e=Math.hypot(q.x-cx,q.z-cz);if(!q.m&&e<240){if(S.fr<slBuilt.t)continue;slBuilt.t=S.fr+(slBuilt.b===q.o.breed?4:14);slBuilt.b=q.o.breed;}
-      if(!q.show(e))continue;q.acc=(q.acc||0)+dt;if(e<45||(S.fr+q.i)%2===0){q.tick(q.acc);q.acc=0;}
+      if(!q.show(e))continue;q.acc=(q.acc||0)+dt;if(e<7||e<60&&(S.fr+q.i)%2===0||(S.fr+q.i)%4===0){q.tick(q.acc);q.acc=0;}
       /* breath, and snow off their feet */
       if(live&&e<26&&(S.cold||W.hour<8.5||W.hour>20.5)&&(q.puff-=dt)<0){q.puff=q.pn>.3?.42:1.5+q.i*.13;q.nose(_slV);const f=q.vs*.75;skPuff(_slV.x,_slV.y,_slV.z,-Math.sin(q.yaw)*(f+.35)+(Math.random()-.5)*.1,.22,-Math.cos(q.yaw)*(f+.35)+(Math.random()-.5)*.1,.045,.55);}
       if(live&&q.vs>3.5&&e<40&&Math.random()<dt*q.vs*.9)slDust(S,q.x+(Math.random()-.5)*.25,q.y+.04,q.z+(Math.random()-.5)*.25,Math.sin(q.yaw)*1.2+(Math.random()-.5),.5+Math.random()*1.2,Math.cos(q.yaw)*1.2+(Math.random()-.5),.05+Math.random()*.07,.35+Math.random()*.3);}

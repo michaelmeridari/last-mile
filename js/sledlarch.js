@@ -13,7 +13,7 @@ const SLLARCH=[
 const SLLARCH2=[{id:'pip',n:'Pip',breed:'terrier',coat:'white',eyes:'dark',seed:31},{id:'nell',n:'Nell',breed:'collie',coat:'copper',eyes:'amber',seed:32},{id:'otis',n:'Otis',breed:'lurcher',coat:'brindle',eyes:'brown',seed:33},{id:'hector',n:'Hector',breed:'shepherd',coat:'sable',eyes:'brown',seed:34},{id:'mabel',n:'Mabel',breed:'staffy',coat:'blue',eyes:'amber',seed:35},{id:'fudge',n:'Fudge',breed:'lab',coat:'tan',eyes:'brown',seed:36}];
 /* wheels roll easier than runners slide, stop better, and tip sooner */
 const SLRIGRUN={...SLRUN,call:9.2,trot:4.7,pull:2.3,drag:.30,wind:.0108,push:1.0,foot:3.9,claw:6.4,grip:3.6,lean:2.6,wrong:1.3,swing:.56,gee:2.8,tire:.10,rest:.020,tip:7.4};
-const SLRIGMED=[['Gold',264],['Silver',274],['Bronze',296]];
+const SLRIGMED=[['Gold',266],['Silver',273],['Bronze',292]];
 
 /* ================= the trail ================= */
 const SLLWAY=[[19930,-15628],[19985,-15622],[20045,-15630],[20105,-15662],[20160,-15715],[20235,-15738],[20310,-15722],[20380,-15722],[20420,-15730],[20436,-15754],[20424,-15782],[20404,-15806],[20412,-15836],[20440,-15854],[20452,-15884],[20430,-15914],[20355,-15952],[20300,-16005],[20262,-16078],[20190,-16108],[20112,-16078],[20072,-16005],[20005,-15958],[19930,-15978],[19866,-16010],[19830,-16000],[19816,-15972],[19834,-15946],[19842,-15916],[19822,-15893],[19804,-15868],[19816,-15838],[19872,-15788],[19858,-15728],[19812,-15694],[19806,-15650],[19842,-15629],[19885,-15628]];
@@ -41,7 +41,7 @@ const slDirtMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,p
    float s=smoothstep(.80,.86,vn(w*17.+9.));e=mix(e,vec3(.42,.40,.37),s*f*.55);float a=abs(vK.y)/2.6;float l=smoothstep(.74,.80,vn(w*15.+30.)*.6+vn(w*37.)*.4+.10*a);vec3 lc=mix(vec3(.50,.27,.09),vec3(.60,.46,.16),vn(w*3.+70.));e=mix(e,lc,l*f*.75*step(0.,vK.x));
    e=mix(e,vec3(.16,.165,.085),smoothstep(.70,1.25,a+(m-.5)*.7)*step(0.,vK.x)*.75);
    float wet=uRain*(.35+.65*g);e*=1.-.42*wet;
-   float k=smoothstep(.34,.60,vK.x+(n-.5)*.3+(m-.5)*.35),y=smoothstep(.25,.5,-vK.x+(n-.5)*.35+(m-.5)*.3);if(y>0.){float t=smoothstep(.70,.80,vn(vec2(w.x*3.+w.y*21.,w.y*3.-w.x*17.)))*smoothstep(.6,.95,-vK.x);e=mix(e*1.06,vec3(.62,.50,.27),t*f*.8);}
+   float k=smoothstep(.34,.60,vK.x+(n-.5)*.3+(m-.5)*.35),y=smoothstep(.25,.5,-vK.x+(n-.5)*.35+(m-.5)*.3);if(y>0.){float t=smoothstep(.70,.80,vn(vec2(w.x*3.+w.y*21.,w.y*3.-w.x*17.)))*smoothstep(.80,.98,-vK.x);e=mix(e*1.06,vec3(.52,.42,.24),t*f*.6);}
    if(max(k,y)<.5)discard;diffuseColor.rgb=e;}`,
   emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.10,.80,.46)*min(vK.z,1.)*uNight*1.3;'});
 
