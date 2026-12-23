@@ -18,7 +18,7 @@ function riderHand(s,G){
   const at=t=>[lerp(A[0],B[0],t),lerp(A[1],B[1],t),lerp(A[2],B[2],t)];
   const ell=(c,r,col,rx,ry,rz)=>{const g=new THREE.SphereGeometry(1,14,10),m=new THREE.Matrix4().compose(new THREE.Vector3(...c),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new THREE.Vector3(...r));p.geo(g,(C,x,y,z)=>{C.copy(col).multiplyScalar(.86+.22*vnoise(x*160,z*160+y*90));},m);};
   /* four fingers: three joints each, knuckle on top, tip tucked under the front of the bar */
-  for(let f=0;f<4;f++){const c=at(.12+f*.245),R=.047,r=[.0128,.0135,.013,.0112][f],J=[[.012,.050],[-.030,.044],[-.050,.004],[-.034,-.030]].map(q=>[c[0],c[1]+q[1],c[2]+q[0]+.004]);
+  if(G&&G.mt)winterGrip(ell,at,p,G);else for(let f=0;f<4;f++){const c=at(.12+f*.245),R=.047,r=[.0128,.0135,.013,.0112][f],J=[[.012,.050],[-.030,.044],[-.050,.004],[-.034,-.030]].map(q=>[c[0],c[1]+q[1],c[2]+q[0]+.004]);
     for(let k=0;k<3;k++){p.tube(J[k],J[k+1],r*(1-k*.06),r*(.96-k*.08),8,tip&&k?tip:k===1?lea2:lea);ell(J[k+1],[r*1.02*(1-k*.07),r*1.02*(1-k*.07),r*1.02*(1-k*.07)],tip&&k?tip:lea);}
     ell([c[0],c[1]+.053,c[2]+.014],[.0145,.0125,.019],org);}
   /* back of the hand sloping up from the wrist to the knuckles, palm heel behind the grip */
@@ -28,7 +28,7 @@ function riderHand(s,G){
   const t=at(-.02);p.tube([t[0]+s*.012,t[1]+.022,t[2]+.046],[t[0]-s*.004,t[1]+.006,t[2]+.012],.0155,.0145,8,lea);p.tube([t[0]-s*.004,t[1]+.006,t[2]+.012],[t[0]+s*.004,t[1]-.022,t[2]-.018],.0142,.0115,8,tip||lea2);
   /* cuff and strap; the sleeve is the courier's (courier.js) */
   const w0=[m[0]+s*.004,m[1]+.020,m[2]+.088],w1=[m[0]+s*.020,m[1]+.006,m[2]+.150];
-  p.tube(w0,w1,.036,.047,14,lea);p.tube([lerp(w0[0],w1[0],.35),lerp(w0[1],w1[1],.35),lerp(w0[2],w1[2],.35)],[lerp(w0[0],w1[0],.62),lerp(w0[1],w1[1],.62),lerp(w0[2],w1[2],.62)],.0425,.0455,14,org);
+  if(G&&G.gl)p.tube(w0,[w1[0]+s*.012*G.gl,w1[1]-.008*G.gl,w1[2]+.075*G.gl],.040,.060,14,lea2);p.tube(w0,w1,.036,.047,14,lea);p.tube([lerp(w0[0],w1[0],.35),lerp(w0[1],w1[1],.35),lerp(w0[2],w1[2],.35)],[lerp(w0[0],w1[0],.62),lerp(w0[1],w1[1],.62),lerp(w0[2],w1[2],.62)],.0425,.0455,14,org);
   const g=new THREE.Mesh(p.build(),new THREE.MeshPhongMaterial({vertexColors:true,specular:0x1a1a1a,shininess:18,side:THREE.DoubleSide}));return g;
 }
 function makeCourierBike(opts){

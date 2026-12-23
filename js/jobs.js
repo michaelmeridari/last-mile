@@ -33,10 +33,10 @@ function cafeMenu(name){
     {label:'Slice of cake',sub:'Purely for morale',price:'£3',act:buy(3,()=>{},'Cake. Excellent decision')}]);
 }
 function gamesMenu(){openMenu('Pixel Pit',[{label:'Games',sub:'For your phone',act:gameShelf},...LOOK_KINDS.map(([k,l,sub])=>({label:l,sub,act:()=>lookShelf(k)}))]);}
-function gameShelf(){
-  openMenu('Pixel Pit: games',[...Object.entries(GAMES).filter(([id])=>id!=='snek').map(([id,g])=>{
+function gameShelf(nv){nv=nv==='nv'?nv:'';
+  openMenu(nv?'Pixel Peak':'Pixel Pit: games',[...Object.entries(GAMES).filter(([id,g])=>id!=='snek'&&(g.nv||'')===nv).map(([id,g])=>{
     const own=OWNED.has(id);return{label:g.name,sub:g.desc,price:own?'Owned':'£'+g.price,off:own,why:'Already on your phone',
-      act:()=>{if(P.cash<g.price){toast('Not enough cash','£'+g.price+' needed');return;}P.cash-=g.price;ledger(g.name,-g.price);OWNED.add(id);saveOwned();renderGameList();note('Games',g.name+' installed. Ready to play in Games');closeBoard();}};}),{label:'Back',sub:'See everything else',act:gamesMenu}]);
+      act:()=>{if(P.cash<g.price){toast('Not enough cash','£'+g.price+' needed');return;}P.cash-=g.price;ledger(g.name,-g.price);OWNED.add(id);saveOwned();renderGameList();note('Games',g.name+' installed. Ready to play in Games');closeBoard();}};}),nv?{label:'Just looking',sub:'They don\'t mind',act:closeBoard}:{label:'Back',sub:'See everything else',act:gamesMenu}]);
 }
 /* a fee for turning out, then so much a kilometre, a little more for a good name, and the ferry on top */
 const payFor=(t,d,sea)=>Math.round(d/1000*t.rate*(1+Math.min(P.rep,20)*.03)+15+(sea?40:0));

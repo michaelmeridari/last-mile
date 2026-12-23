@@ -16,14 +16,14 @@ const STYLE={
   games:{ext:0x5a3db8,awn:0xff5fa8,signC:'#5fe3ff',floor:0x1e1836,ceil:0x15102a,back:0x2a2050,side:0x241a46,front:0x201840,counter:0x3a2a7a,top:0xff5fa8}};
 /* ---------- Pixel Pit high-score board (one canvas, shown in every shop) ---------- */
 const LB_LOCALS=[['Gus at the depot',.9],['Mo from Kestrel Bay',.75],['Fenmoor Phil',.6],['Larch Cross Lou',.45],['Brannock Bea',.3]];
-const lbC=document.createElement('canvas');lbC.width=512;lbC.height=640;const lbT=new THREE.CanvasTexture(lbC);
+const lbC=document.createElement('canvas');lbC.width=512;lbC.height=640;const lbT=new THREE.CanvasTexture(lbC),lbNC=document.createElement('canvas');lbNC.width=512;lbNC.height=640;const lbNT=new THREE.CanvasTexture(lbNC);   /* the N ones hang in Pixel Peak, for the games sold there */
 function drawLeaderboard(){
   try{GAMES;BEST;}catch(_){return;}   /* phone.js not loaded yet: main draws it at start */
-  const g=lbC.getContext('2d');g.fillStyle='#120c26';g.fillRect(0,0,512,640);
+  for(const nv of['','nv']){const g=(nv?lbNC:lbC).getContext('2d');g.fillStyle='#120c26';g.fillRect(0,0,512,640);
   g.strokeStyle='#5fe3ff';g.lineWidth=6;g.strokeRect(8,8,496,624);
   g.fillStyle='#ff5fa8';g.font='900 40px Rubik, sans-serif';g.textAlign='center';g.fillText('HIGH SCORES',256,62);
-  let y=104;
-  for(const id in GAMES){
+  let y=100;
+  for(const id in GAMES){if((GAMES[id].nv||'')!==nv)continue;
     /* the locals' scores are fixed per game, so the board stays the same in every shop */
     let seed=0;for(const ch of id)seed=(seed*31+ch.charCodeAt(0))%997;
     const top=[10,25,40][Object.keys(GAMES).indexOf(id)%3]+seed%17;
@@ -32,9 +32,9 @@ function drawLeaderboard(){
     g.fillStyle='#5fe3ff';g.font='800 28px Rubik, sans-serif';g.textAlign='left';g.fillText(GAMES[id].name.toUpperCase(),30,y);y+=10;
     rows.slice(0,4).forEach(([n,s,mate],i)=>{y+=34;const me=n==='YOU';g.fillStyle=me?'#ffb347':mate?'#7cf2a0':'#f3f3f3';g.font=(me?'800 ':'600 ')+'24px Rubik, sans-serif';
       g.textAlign='left';g.fillText((i+1)+'. '+n,44,y);g.textAlign='right';g.fillText(String(s),480,y);});
-    y+=44;
-  }
-  lbT.needsUpdate=true;
+    y+=40;
+  }}
+  lbT.needsUpdate=lbNT.needsUpdate=true;
 }
 /* ---- rooms ----
    The whole inside of a shop is one mesh with one material: the shader lights it from the room's own

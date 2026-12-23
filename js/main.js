@@ -1,4 +1,4 @@
-buildHomes();
+buildHomes();buildNvTown();
 gfxInit();
 drawLeaderboard();drawDepotMaps();
 loadModels();
@@ -87,8 +87,8 @@ function frame(now){
   if(FT.hop>0){FT.vy-=12.5*dt;FT.hop+=FT.vy*dt;if(FT.hop<=0||!P.foot){FT.hop=0;if(live&&P.foot){const[s,v]=footing();sfx(s,v*1.3);}}}
   if(live){
     P.fuel=Math.max(0,P.fuel-(thr*.11+P.v*.00175)*dt*BT.use);
-    const drain=(night*.5+W.rain*.9)*(.2+P.v/45)*.55;
-    const high=landOf(bodyX(),bodyZ())==='norvale'?(.06+.22*smooth(120,700,P.pos.y))*(.45+P.v/45)*.55:0;      /* the cold up a mountain */
+    const drain=(night*.5+W.rain*.9)*(.2+P.v/45)*.55*dressK();
+    const high=landOf(bodyX(),bodyZ())==='norvale'?(.06+.22*smooth(120,700,P.pos.y))*(.45+P.v/45)*.55*dressK():0;      /* the cold up a mountain */
     P.warm=clamp(P.warm-(drain+high)*nvWarm()*dt+(drain+high<.08?.4*dt:0),0,100);
   }
 
@@ -120,7 +120,7 @@ function frame(now){
   const limNow=P.lastLim||30;
 
   updateMessages(dt,live);updateCoop(dt,live);updateCargo();updateMyself(dt||0);updateTraffic(dt,live);updatePeople(dt,live);
-  updateHomes(dt,live);
+  updateHomes(dt,live);updateNvTown(dt,live);
   P.crashT-=dt;P.shake=Math.max(0,P.shake-dt*1.5);
 
   /* camera rig */

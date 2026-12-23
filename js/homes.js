@@ -206,7 +206,7 @@ function buildLevel(B,li){
   return L;}
 const hGlow=new THREE.MeshBasicMaterial({color:0x26303a});
 /* ---- curtains: two halves of pleated cloth that bunch up at the ends of the pole. Everybody's are kept in one number, like the doors */
-const DRAPES=[],DRP={n:0,mask:0},drapeShut=q=>!!(DRP.mask&2**q.i),drapeFlip=q=>{DRP.n=Math.min(1e9,DRP.n+1);DRP.mask^=2**q.i;};
+const DRAPES=[],DRP={n:0,mask:0},drapeShut=q=>!!((q.nh?NVIN.m[1]:DRP.mask)&2**q.i),drapeFlip=q=>{if(q.nh){nvFlip(1,q.i);return;}DRP.n=Math.min(1e9,DRP.n+1);DRP.mask^=2**q.i;};
 function hangDrapes(B,li,d){const L=B.levels[li],W=(d.e-d.a)/2+.19,C=new THREE.Color(d.c),h=[];
   for(const k of[0,1]){const p=new GB(),n=Math.max(16,Math.round(W/.045)),u=k?-1:1,z=i=>.028*Math.sin(i*1.35)+.009*Math.sin(i*.53+k*2),dz=i=>.028*1.35*Math.cos(i*1.35);
     for(let i=0;i<=n;i++){const x=u*W*i/n,q=C.clone().multiplyScalar(.80+.22*(z(i)/.037+1)/2),f=.03*Math.sin(i*.9);for(const y of[d.y0,d.y1]){const s=dz(i)/(W/n),l=Math.hypot(s,1);p.v(x,y,z(i)*(y===d.y0?1.35:.8)+(y===d.y0?f*.2:0),-u*s/l,0,1/l,q);}if(i){const a=(i-1)*2;p.i.push(a,a+2,a+3,a,a+3,a+1);}}
@@ -230,7 +230,7 @@ function doorLeaf(B,li,w,h){const L=B.levels[li],f=h.leaf,W=h.b-h.a-.02,H=h.y1-.
   m.rotation.y=cl;L.g.add(m);const c=(h.a+h.b)/2;HDRS.push({i:HDRS.length,B,lv:li,m,cl,op,ax:w.ax,a:h.a,b:h.b,at:w.at,x:w.ax==='x'?c:w.at,z:w.ax==='x'?w.at:c,n:f.n||'the door',k:f.k||''});}
 /* doors hang indoors as much as out, so they glow a little with the light of the room */
 let _hLeaf=null;function hLeafMat(){return _hLeaf||(_hLeaf=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'hleaf',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.95,.86)*mix(.42,.34,uNight);'}));}
-const doorShut=d=>!(HM.mask>>d.i&1);
+const doorShut=d=>!((d.nh?NVIN.m[0]:HM.mask)>>d.i&1);   /* nh: in Varnholt, see nvtown.js */
 
 /* ---- the plans ---- */
 const hWin=(a,b,y0,y1,o)=>({a,b,y0,y1,k:'win',bar:true,...o}),hDoor=(a,b,leaf,o)=>({a,b,y0:0,y1:2.05,k:'door',leaf,...o}),hGap=(a,b,y1)=>({a,b,y0:0,y1:y1||2.1,k:'gap'});
@@ -619,7 +619,7 @@ function homeSpot(){if(!P.foot)return null;const B=HM.cur,fx=-Math.sin(FT.yaw),f
   let best=null,bs=9;const see=(b,k,x,z,r,o)=>{const[lx,lz]=toLocal(b,FT.x,FT.z),dx=x-lx,dz=z-lz,d=Math.hypot(dx,dz);if(d>r)return;const u=fx*b.rx+fz*b.rz,v=fx*b.ox+fz*b.oz,f=d>.05?(dx*u+dz*v)/d:1;if(f<.15&&d>.45)return;const q=d-f*.8;if(q<bs){bs=q;best={k,...o};}};
   if(!B){for(const d of HDRS)if(!d.lv&&Math.abs(d.B.x-FT.x)<20&&Math.abs(d.B.z-FT.z)<20)see(d.B,'door',d.x,d.z,1.5,{d});return best;}
   if(HM.st)return null;const L=B.levels[HM.lv],h=L.home||null;
-  if(HM.car>=0)return liftIdle(LIFTS[HM.car])?{k:'panel'}:{k:'ride'};
+  if(HM.car>=0)return liftIdle(LIFTS[HM.car])?{k:'panel'}:{k:'ride'};if(B.nv){nvSees(B,L,see);return best||nvArea(B,L);}
   for(const d of HDRS)if(d.B===B&&d.lv===HM.lv)see(B,'door',d.x,d.z,1.3,{d});
   washSee(B,see);
   for(const d of DRAPES)if(d.B===B&&d.lv===HM.lv)see(B,'drape',d.x,d.z,1.45,{d});
@@ -627,10 +627,10 @@ function homeSpot(){if(!P.foot)return null;const B=HM.cur,fx=-Math.sin(FT.yaw),f
   for(const s of L.spots||[]){if(s.k==='bed'&&!homeOurs(h)){see(B,'nobed',s.x,s.z,s.r,{h});continue;}if(s.k==='kettle'&&!homeOurs(h)||s.k==='sale'&&homeMine(h)||s.k==='wardrobe'&&(!homeOurs(h)||typeof openStyle!=='function'))continue;see(B,s.k,s.x,s.z,s.r,{h});}
   return best;}
 function homePrompt(){const s=HM.spot;if(!s)return'';const h=s.h;
-  switch(s.k){case'door':return'E: '+(doorShut(s.d)?'Open ':'Shut ')+s.d.n;case'panel':return'E: Choose a floor';case'drape':return'E: '+(drapeShut(s.d)?'Open':'Draw')+' the curtains';case'wash':return washPrompt(s.w,s.act);case'nobed':return'Buy the place and this bed\'s yours';case'call':return'E: Call the lift';case'bed':return W.hour>18||W.hour<5?'E: Sleep until morning':'E: Nap until this evening';case'kettle':return'E: Put the kettle on';case'wardrobe':return'E: Open the wardrobe';
+  switch(s.k){case'nv':return nvPrompt(s);case'door':return'E: '+(doorShut(s.d)?'Open ':'Shut ')+s.d.n;case'panel':return'E: Choose a floor';case'drape':return'E: '+(drapeShut(s.d)?'Open':'Draw')+' the curtains';case'wash':return washPrompt(s.w,s.act);case'nobed':return'Buy the place and this bed\'s yours';case'call':return'E: Call the lift';case'bed':return W.hour>18||W.hour<5?'E: Sleep until morning':'E: Nap until this evening';case'kettle':return'E: Put the kettle on';case'wardrobe':return'E: Open the wardrobe';
     case'keys':return homeMine(h)?'E: Keys and paint':'E: Ask about buying '+h.name.split(',')[0];case'sale':return'E: '+h.name.split(',')[0]+', for sale at £'+h.price.toLocaleString('en-GB');case'concierge':return'E: Talk to the concierge';}return'';}
-function homeUse(){const s=homeSpot();if(!s)return!!HM.cur;const h=s.h;
-  if(s.k==='door'){const d=s.d;HM.dn=Math.min(1e9,HM.dn+1);HM.mask^=1<<d.i;const[x,z]=toWorld(d.B,d.x,d.z);sfxAt('step-wood',1.2,x,FT.y+1,z);}
+function homeUse(){const s=homeSpot();if(!s)return!!HM.cur;const h=s.h;if(s.k==='nv'){s.nv.f();return true;}
+  if(s.k==='door'){const d=s.d;if(d.nh)nvFlip(0,d.i);else{HM.dn=Math.min(1e9,HM.dn+1);HM.mask^=1<<d.i;}const[x,z]=toWorld(d.B,d.x,d.z);sfxAt('step-wood',1.2,x,FT.y+1,z);}
   else if(s.k==='panel')liftMenu();else if(s.k==='call')callLift(HM.lv);else if(s.k==='drape'){drapeFlip(s.d);const[x,z]=toWorld(s.d.B,s.d.x,s.d.z);sfxAt('curtain',.9,x,FT.y+1,z);}else if(s.k==='wash')washUse(s.w,s.act);else if(s.k==='nobed')return true;else if(s.k==='bed')W.hour>18||W.hour<5?sleepIn():napHome();else if(s.k==='kettle')brewMenu();else if(s.k==='wardrobe')openStyle('wardrobe');
   else if(s.k==='keys')homeMine(h)?keysMenu(h):buyHome(h);else if(s.k==='sale')buyHome(h);
   else if(s.k==='concierge')openMenu('Skylark House',[...HOMES.filter(h=>h.b==='tower').map(h=>({label:h.name.split(',')[0]+(homeMine(h)?', all yours':''),sub:h.about,price:homeMine(h)?'Yours':'£'+h.price.toLocaleString('en-GB'),off:homeMine(h),why:'You\'ve got the keys already. Lift\'s behind you',act:()=>buyHome(h)})),{label:'Just looking, thanks',sub:'The flats for sale are open. Take either lift',act:closeBoard}]);
@@ -649,7 +649,7 @@ function buyHome(h){const pr='£'+h.price.toLocaleString('en-GB'),dep=homeDep(h)
   openMenu(h.name,[{label:'Buy it outright',sub:h.about,price:pr,off:P.cash<h.price,why:short(h.price),act:done(h.price,false)},
     {label:'Pay a deposit',sub:'Aldmoor Bank lends the rest. £'+owe.toLocaleString('en-GB')+' to pay back, a quarter of each delivery at a time',price:'£'+dep.toLocaleString('en-GB'),off:P.loan>0||P.cash<dep,why:P.loan>0?'The bank would like its other loan back first':short(dep),act:done(dep,true)},
     {label:'Have a look round first',sub:'It\'s open. Walk in, nobody minds',act:closeBoard}]);}
-function setHome(h){HOWN.home=h?h.k:'';saveHomes();homesChanged();note('Homes',h?h.name.split(',')[0]+' is home now':'You\'ll wake up at the Lantern again');}
+function setHome(h){HOWN.home=h?h.k:'';saveHomes();homesChanged();note('Homes',h?h.name.split(',')[0]+' is home now':NVIN.pick?'You\'ll wake up at the Golden Chamois':'You\'ll wake up at the Lantern again');}
 function keysMenu(h){const here=HOWN.home===h.k;openMenu(h.name,[here?{label:'Go back to starting at the Lantern',sub:'It stays yours either way',act:()=>{closeBoard();setHome(null);}}:{label:'Make this your home',sub:'You\'ll wake up here, and Recovery will bring you here',act:()=>{closeBoard();setHome(h);}},
     {label:'Paint the walls',sub:'It\'s '+HWALLS[HOWN.walls[h.k]??h.wall][0].toLowerCase()+' at the moment',price:'£20',act:()=>openMenu('What colour?',HWALLS.map(([n,c],i)=>({label:n,sub:i===(HOWN.walls[h.k]??h.wall)?'That\'s what it is now':'',pic:'#'+c.toString(16).padStart(6,'0'),off:i===(HOWN.walls[h.k]??h.wall)||P.cash<20,why:P.cash<20?'Not enough cash':'That\'s what it is now',act:()=>{P.cash-=20;ledger('Paint, '+n.toLowerCase(),-20);HOWN.walls[h.k]=i;saveHomes();closeBoard();blackout(()=>{paintWalls();note('Bank','£20 · '+n+' paint');});}})))},
     {label:'Leave it as it is',sub:'',act:closeBoard}]);}
