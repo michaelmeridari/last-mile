@@ -571,6 +571,8 @@ function homeStart(){const h=myHome(),B=h&&hbOf(h);if(!B)return false;const b=ho
   /* a lift waiting outside, unless somebody's using it */
   if(B.lifts&&liftIdle(LIFTS[0])&&LIFTS[0].t!==li&&!inLift(0))sendLift(LIFTS[0],li,999);
   return true;}
+/* home's in Norvale: then that's where being stuck there takes you, not the depot in Varnholt */
+const homeAbroad=()=>{const h=myHome();return!!(h&&h.nv&&hbOf(h));};
 function homeWord(){const h=myHome(),b=$('toHotel');if(b)b.textContent=h?'Stuck? Back home':'Stuck? Back to the hotel';}
 const homeNick=()=>{const h=myHome();return h?h.name.split(',')[0].replace(/^The top/,'the top'):'';};
 

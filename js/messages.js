@@ -46,7 +46,7 @@ function truck(){if(P.cash<40){tell('recovery',['It\'s £40 for the truck, and y
   if(callTruck()){tell('recovery',['On our way. Stay by the bike and look out for the orange lights.']);if(phoneOpen)MSG.later=[1.8,()=>setPhone(false)];return;}
   tell('recovery',['We can\'t get the truck in there, so we\'ll come and fetch you.']);MSG.later=[1.6,()=>blackout(()=>{const l=recover();tell('recovery',['That\'s you at '+l.name+', with enough in the tank to be going on with. £40 on your account.']);})];}
 function lift(){tell('recovery',['No bother. Hop in.']);MSG.later=[1.6,goHotel];}
-function goHotel(){blackout(()=>{const nv=landOf(bodyX(),bodyZ())==='norvale';if(RES.car){RES.car=null;RES.st=null;}toHotel();if(nv){if(phoneOpen)setPhone(false);tell('recovery',['That\'s you at Varnholt, by our depot. Your bike\'s next to you and there\'s a café round the corner.']);return;}if(phoneOpen)setPhone(false);tell('recovery',['Back at '+(homeNick()||'the Lantern')+'. Your bike\'s outside'+(bikeLoaded()?', and your parcel\'s still on it.':'.')]);});}
+function goHotel(){blackout(()=>{const nv=landOf(bodyX(),bodyZ())==='norvale'&&!homeAbroad();if(RES.car){RES.car=null;RES.st=null;}toHotel();if(nv){if(phoneOpen)setPhone(false);tell('recovery',['That\'s you at Varnholt, by our depot. Your bike\'s next to you and there\'s a café round the corner.']);return;}if(phoneOpen)setPhone(false);tell('recovery',['Back at '+(homeNick()||'the Lantern')+'. Your bike\'s outside'+(bikeLoaded()?', and your parcel\'s still on it.':'.')]);});}
 function ringRecovery(){setPhone(true);openApp('msg');MSG.view='recovery';MSG.un.recovery=0;MSG.dirty=true;if(!MSG.th.recovery.length)tell('recovery',['Aldmoor Recovery. What do you need?']);}
 
 /* ---- the first shift ---- */
