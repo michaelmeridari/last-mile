@@ -115,7 +115,7 @@ function djWork(side){const s=CLUB.sh,F={x:s.x,z:s.z,y:s.y+.35,ox:s.ox,oz:s.oz,r
    drag(dt,du,dw){const W=SHF.work,D=DJ.D,o=W.on;W.eye[0]=lerp(W.eye[0],W.cu*.40,Math.min(1,dt*6));W.look[0]=lerp(W.look[0],W.cu*.62,Math.min(1,dt*6));if(DJ.hold)DJ.hold.t+=dt;if(!W.held||!o||!du&&!dw)return;
      if(o==='x')djMixer({x:clamp(D.x.x+du/.36,0,1)});
      else if(o[0]==='s'){const i=+o[1],d=D.d[i];if(d.tune<0)return;djSet(i,{r:clamp(d.r-dw*.44,.925,1.075)});}   /* towards you is faster, as on the real thing */
-     else if(o[0]==='p'){const i=+o[1],d=D.d[i];if(d.tune<0)return;/* round the disc one way pushes it on, the other holds it back */const x=W.cu-DJ_PL[i],z=W.cw-DJ_PW,q=x*dw-z*du;const l=Math.max(.05,Math.hypot(x,z)),k=clamp(-q/l*5.2,-1.2,1.2);djSet(i);D.d[i].p+=k;}
+     else if(o[0]==='p'){const i=+o[1],d=D.d[i];if(d.tune<0)return;/* round the disc one way pushes it on, the other holds it back */const x=W.cu-DJ_PL[i],z=W.cw-DJ_PW,q=x*dw-z*du;const l=Math.max(.05,Math.hypot(x,z)),k=clamp(-q/l*5.2,-1.2,1.2);djSet(i);D.d[i].p+=k;if(D.d[i].p<0)D.d[i].p+=16;}
      else if(o[0]==='b')djSet(+o[1],{b:clamp(D.d[+o[1]].b+(du+dw)*5,0,1)});},
    hands(H){const W=SHF.work,u=W.cu,w=W.cw,o=W.on||'',D=DJ.D;H.r=[u,.125,w];H.l=[u>0?Math.min(.05,u-.45):-.35,.12,.10];if(u<0){const t=H.r;H.r=[Math.max(.10,u+.55),.12,.10];H.l=t;}const K=u<0?H.l:H.r,T=u<0?'lt':'rt';H.lt=H.rt=.45;H[T]=.75;
      if(o==='x')K.splice(0,3,djFadeU(),.150,.150);else if(o[0]==='s')K.splice(0,3,DJ_SL[+o[1]],.110,djSlW(+o[1]));else if(o[0]==='b')K.splice(0,3,DJ_KN[+o[1]],.150,.330);else if(o[0]==='p')K[1]=.102;else if(DJ.hold)K[1]=.20;
@@ -133,7 +133,7 @@ function djStart(i){const D=DJ.D,d=D.d[i];if(d.tune<0){toast('Nothing on that de
   /* everybody's thumb is a little late */
   DJ.dropd=0;djSet(i,{on:1,p:0});sfx('indicator-tick',.6);const o=djOff();if(o&&Math.abs(o.f)<.07&&Math.abs(o.r)<.0012)djSnap(i);}
 /* near enough: it settles the last little bit by itself */
-function djSnap(i){const a=DJ.D.d[1-i],b=DJ.D.d[i];let f=(djPos(a)-djPos(b))/4;f-=Math.round(f);djSet(i);b.p+=f*4;}
+function djSnap(i){const a=DJ.D.d[1-i],b=DJ.D.d[i];let f=(djPos(a)-djPos(b))/4;f-=Math.round(f);djSet(i);b.p+=f*4;if(b.p<0)b.p+=16;}
 function djBass(i,b){const D=DJ.D,d=D.d[i],was=d.b;djSet(i,{b});sfx('indicator-tick',.35);const S=djOn(),T=djTk();if(!S)return;
   if(b<.5&&djGain(D.x.x,i)<.5)DJ.dropd=.5;   /* cut on the way in */
   /* put it back on the first beat of a phrase and the floor goes up */
