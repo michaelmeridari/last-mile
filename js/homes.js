@@ -36,7 +36,7 @@ function homePlot(cands,w,d,gap,pad){cands.sort((a,b)=>a.d-b.d);
   return null;}
 function placeHomes(){
   const near=(x,z,max,cls,score)=>{const c=[];for(const r of ROADS){if(!cls.includes(r.cls))continue;for(let i=6;i<r.n-6;i+=2){const p=r.pts[i],d=Math.hypot(p.x-x,p.z-z);if(d<max)c.push({r,i,d:score?score(p,d,r):d});}}return c;};
-  const take=(k,s,w,d,pad,name)=>{if(!s)return;HSITES[k]=s;addPad(s.x,s.z,pad,s.y);addPad((s.x+s.front.x)/2,(s.z+s.front.z)/2,pad*.75,s.y);YARDS.push({x:s.front.x,z:s.front.z,r:12},{x:s.x,z:s.z,r:Math.max(w,d)/2+3});
+  const take=(k,s,w,d,pad,name)=>{if(!s)return;HSITES[k]=s;addPad(s.x,s.z,pad,s.y);addPad((s.x+s.front.x)/2,(s.z+s.front.z)/2,pad*.75,s.y);YARDS.push({x:s.front.x,z:s.front.z,r:12,home:1},{x:s.x,z:s.z,r:Math.max(w,d)/2+3,home:1});
     SHELL_REQ.push({x:s.x,z:s.z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:k,name,drv:w/2});};
   const pl=n=>PLACES.find(p=>p.name===n);
   {/* on the edge of the middle of Aldbury, on the hotel's side, the balconies looking along the edge: half city, half country */
@@ -59,7 +59,7 @@ function placeHomes(){
   {/* deep in Larchwood at the end of its own lane, in a clearing with the wood all round it (natureItems in towns.js) */
     const c=[];for(const r of ROADS)if(r.name==='Hawthorn Lane')for(let i=8;i<r.n-8;i++)c.push({r,i,d:r.n-i});
     const s=homePlot(c,19,14,6,13);take('farm',s,18,14,13,'Hawthorn Farm');
-    if(s){pastureAt={x:s.x+s.oz*7-s.ox*20,z:s.z-s.ox*7-s.oz*20,r:66};const x=s.x+s.oz*15,z=s.z-s.ox*15;addPad(x-s.ox*3,z-s.oz*3,14,s.y);YARDS.push({x,z,r:14});SHELL_REQ.push({x,z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:'farm',name:'Hawthorn Farm yard',drv:8});}}
+    if(s){pastureAt={x:s.x+s.oz*7-s.ox*20,z:s.z-s.ox*7-s.oz*20,r:66};const x=s.x+s.oz*15,z=s.z-s.ox*15;addPad(x-s.ox*3,z-s.oz*3,14,s.y);YARDS.push({x,z,r:14,home:1});SHELL_REQ.push({x,z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:'farm',name:'Hawthorn Farm yard',drv:8});}}
 }
 
 /* ================= 2. building them ================= */

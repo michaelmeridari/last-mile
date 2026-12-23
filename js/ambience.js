@@ -19,7 +19,9 @@ function footing(){
   if(P.inside)return P.inside.type==='depot'?['step-pave',.32]:P.inside.type==='games'?['step-pave',.12]:['step-wood',.5];
   if(AB.foot>=0||onQuay(FT.x,FT.z))return['step-pave',.2];
   const r=roadAt(FT.x,FT.z,FT.y);if(r&&(r.on||r.d<r.r.half+3.2&&(r.r.cls==='street'||r.r.cls==='pedestrian'||(r.r.cls!=='lane'&&(p=>p&&p.type!=='village'&&Math.hypot(p.x-FT.x,p.z-FT.z)<p.R*.9)(placeOf(FT.x,FT.z))))))return['step-pave',.36];
-  if(nearPad(FT.x,FT.z,0))return['step-pave',.36];return['step-grass',.13];}
+  /* parking courts and drives, pavements wherever they're laid, then yards and forecourts (a home's garden is grass) */
+  if(courtAt&&courtAt(FT.x,FT.z)||r&&r.d<30&&pavedAt(FT.x,FT.z,r.y)!==null)return['step-pave',.36];
+  if(YARDS.some(y=>!y.home&&Math.hypot(y.x-FT.x,y.z-FT.z)<(y.r>20?y.r-2:7)))return['step-pave',.36];return['step-grass',.13];}
 /* ---- the countryside ----
    What you can hear depends on the land you've stopped on: birds over fields and in the woods by day, crickets
    and an owl after dark, wind on the moor and hills, waves by the sea. It sits under the engine, so it comes up

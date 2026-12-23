@@ -22,7 +22,7 @@ function nvHomeLanes(){for(const[name,l,g,from,up]of NVLANES){const W_=l.map(WP)
     const m=heightOnDone(r.pts[0].x,r.pts[0].z,25),pins=m?[0,1,2].map(i=>({i,y:m.y})):[];for(let i=1;i<4;i++)pins.push({i:r.n-i,y:up});const h=nvProfile(r.pts,r.pts.map(()=>g),130,pins,r.len/(r.n-1));r.pts.forEach((p,i)=>p.y=h[i]);
     markDone(r);ROADS.push(r);NVROADS.push(r);for(let i=1;i<r.n;i++)nvCut(r.pts[i-1],r.pts[i],r.half,false,false);}}
 /* ---- 2. their plots ---- */
-function placeNvHomes(){const take=(k,s,w,pads,name)=>{HSITES[k]=s;for(const[u,v,r]of pads)addPad(s.x+s.oz*u+s.ox*v,s.z-s.ox*u+s.oz*v,r,s.y);YARDS.push({x:s.front.x,z:s.front.z,r:12},{x:s.x,z:s.z,r:w/2+4});SHELL_REQ.push({x:s.x,z:s.z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:k,name,drv:w/2});plotTake(s.x,s.z,w*.7);};
+function placeNvHomes(){const take=(k,s,w,pads,name)=>{HSITES[k]=s;for(const[u,v,r]of pads)addPad(s.x+s.oz*u+s.ox*v,s.z-s.ox*u+s.oz*v,r,s.y);YARDS.push({x:s.front.x,z:s.front.z,r:12,home:1},{x:s.x,z:s.z,r:w/2+4,home:1});SHELL_REQ.push({x:s.x,z:s.z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:k,name,drv:w/2});plotTake(s.x,s.z,w*.7);};
   /* the two with lanes: where the lane stops is the edge of the yard; c is the middle of the house, out which way the front looks */
   const own=(k,lane,c,out,up,w,pads,name)=>{const r=ROADS.find(r=>r.name===lane);if(!r)return;const[x,z]=WP(c),l=Math.hypot(...out),e=r.pts[r.n-1];take(k,{x,z,ox:out[0]/l,oz:-out[1]/l,y:e.y+up,p:e,pv:false,front:{x:e.x,z:e.z}},w,pads,name);const s=HSITES[k];
     /* nothing planted in the way of the view */
