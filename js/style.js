@@ -46,7 +46,7 @@ const TROUSERS=(()=>{const C=stC,T=(n,p,d,o)=>({n,p,d,...o});return[
   T('Cargo trousers',45,'Six pockets, two of them useful',{b:C(.42,.36,.24),d:C(.33,.28,.18),cargo:1,belt:C(.20,.22,.15)}),
   T('Track leathers',120,'White stripe, for speed',{b:C(.62,.10,.09),d:C(.90,.88,.82),wide:.017,knee:C(.12,.115,.12),belt:C(.12,.05,.05),buckle:C(.66,.67,.69)}),
   T('Moorland cords',50,'Brown, baggy, faintly geography teacher',{b:C(.36,.25,.15),d:C(.30,.205,.12),sg:44,f:(t,x,z,A)=>Math.floor((A+9.4248)/(6.28319/44))&1?C(.40,.285,.175):null}),
-  T('Tartan trews',55,'Bold. Very bold',{b:C(.55,.11,.11),d:C(.55,.11,.11),wide:.0004,sg:32,ts:stStepsS(-.07,.63,.012),f:(t,x,z,A)=>{const q=(((A+9.4248)/6.28319*6)%1)*.074,v=(t+1)%.074,g=C(.07,.22,.16),y=C(.88,.74,.28);const a=q>.046,b=v>.048;return Math.abs(v-.024)<.0061?y:a&&b?C(.05,.10,.12):a||b?g:null;}}),...winterTrousers(T)];})();
+  T('Tartan trews',55,'Bold. Very bold',{b:C(.55,.11,.11),d:C(.55,.11,.11),wide:.0004,sg:32,ts:stStepsS(-.07,.63,.012),f:(t,x,z,A)=>{const q=(((A+9.4248)/6.28319*6)%1)*.074,v=(t+1)%.074,g=C(.07,.22,.16),y=C(.88,.74,.28);const a=q>.046,b=v>.048;return Math.abs(v-.024)<.0061?y:a&&b?C(.05,.10,.12):a||b?g:null;}}),...winterTrousers(T),...skirtTrousers(T)];})();
 /* gloves. a: leather, b: second colour, c: knuckles and strap; t: no fingertips; k 2: knitted */
 const GLOVES=(()=>{const C=stC,G=(n,p,d,a,b,c,o)=>({n,p,d,a,b,c,...(o||{})});return[
   G('Courier gloves',0,'Black, with orange knuckles',C(.105,.098,.10),C(.16,.15,.15),C(.82,.42,.12)),
@@ -156,7 +156,7 @@ function styleDraw(R,view,yaw,w,h,small){const c=R.c,V=STVIEW[view],B=BUILDS[c.k
   let y=V[0]*(V[0]>1?B.h:1),d=V[1];if(!small){if(view==='jacket')d=3.6;if(view==='trousers')d=3.7;if(view==='gloves')d=2.9;if(d>2.2)y=lerp(y,.95,view==='gloves'?.25:.55);else d*=1.12;const n=w/h;if(n<.75)d*=lerp(1.35,1,n/.75);}
   /* for a picture of a glove, look straight at the nearer hand */
   let x=0;if(small&&view==='gloves'){const q=c.wr[1];x=(q.x*Math.cos(yaw)+q.z*Math.sin(yaw))*B.h;y=(q.y-.07)*B.h;}
-  R.disc.visible=!small;R.cam.fov=!small&&view==='gloves'?26:V[2];R.cam.aspect=w/h;R.cam.position.set(x,-900+y+(small?.05:.12)*d*.4,-d);R.cam.lookAt(x,-900+y,0);R.cam.updateProjectionMatrix();R.r.render(R.sc,R.cam);}
+  R.disc.visible=!small;R.cam.fov=!small&&view==='gloves'?26:V[2];R.cam.aspect=w/h;R.cam.position.set(x,-900+y+(small?.05:.12)*d*.4,-d);R.cam.lookAt(x,-900+y,0);R.cam.updateProjectionMatrix();skirtNow(c);R.r.render(R.sc,R.cam);}
 const stKeys=()=>SHOPFRONT[ST.shop].tabs;
 function openStyle(shop){ST.shop=shop;ST.on=true;ST.look=LOOK.slice();ST.tab=stKeys()[0];ST.yaw=.35;ST.goal=undefined;ST.spin=true;boardOpen=true;for(const k in keys)keys[k]=false;$('styleOv').hidden=false;$('stName').textContent=SHOPFRONT[shop].name;try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}styleList();}
 /* closeBoard (Esc, E or the cross) only drops boardOpen: tidy up after it here */

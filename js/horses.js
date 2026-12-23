@@ -249,7 +249,7 @@ function riderPose(c,q,wave){const H=q.H,o=H.o,sc=H.scale,F=c.fp?1:0,g=o.g,ph=o.
     P1.set(s*(F?.55:.42),-.85,.45);const e=bend(c.sho[i],c.wr[i],ARM[0]*(F?1.30:1.08),ARM[1]*(F?1.30:1.08),P1,c.j);c.mitt[i].visible=up;fists[i].visible=!up;courierArm(c,i,e);
     if(!up){const f=fists[i];_sv1.subVectors(c.wr[i],e).normalize();_sv2.set(s*.12,-.95,-.20).normalize();_sZ.copy(_sv1).multiplyScalar(-1);_sX.crossVectors(_sv3.copy(_sv2).multiplyScalar(-1),_sZ).normalize();_sv3.crossVectors(_sZ,_sX);_sM.makeBasis(_sX,_sv3,_sZ);f.position.copy(c.wr[i]).addScaledVector(_sv1,.085);f.quaternion.setFromRotationMatrix(_sM);f.scale.set(s,1,1);_hh[i][0]=f.position.x/sc;_hh[i][1]=(f.position.y-.01)/sc;_hh[i][2]=f.position.z/sc-.02;}
     c.an[i].set(s*(B.iron+.012)*sc,(B.stirrup+bt*.55)*sc+.118,(-.150*B.len+two*.03+Math.sin(ph*2)*.008*tr)*sc);c.boot[i].rotation.set(.16,-s*.20,0,'YXZ');}
-  courierLegs(c,.62);
+  c.skA=2;courierLegs(c,.62);
   if(c.head){c.helmet.visible=true;c.face.visible=!!c.kit.open;c.head.rotation.set(lean*.55-.04,-st*.32+(q.rlook||0)*.8,0);}
   return hy;}
 function horseEye(q){/* your eyes: most of the bounce is taken out, and nearly all of the tipping */const H=q.H,sc=H.scale;const e=H.seat*sc+.80,b=(H.bob||0)*sc*.42*VIEWK.k;HO.cy=HO.cy?lerp(HO.cy,q.by,1-Math.exp(-(HO.dt||.016)*(HO.ja?18:11))):q.by;return HO.cy+e+b;}
