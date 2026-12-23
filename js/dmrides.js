@@ -9,6 +9,8 @@ const DMK={HORIZON:.25},_dmO1={p:new THREE.Vector3(),q:new THREE.Quaternion()},_
 const dmSeatO=()=>({p:new THREE.Vector3(),q:new THREE.Quaternion()});
 /* who has a seat: you, or a mate */
 const dmTaken=(id,i)=>DMR.on&&DMR.on.R.id===id&&DMR.on.seat===i||[...COOP.mates.values()].some(m=>m.s.foot&&m.s.dm&&m.s.dm.r===id&&m.s.dm.i===i);
+/* how much nearer a seat counts as being, because your mate's in the one beside it */
+const dmPal=(id,i)=>[...COOP.mates.values()].some(m=>m.s.foot&&m.s.dm&&m.s.dm.r===id&&m.s.dm.i===(i^1))?3:0;
 function dmOn(R,seat){if(P.job&&P.job.at==='hand'){toast('Put the parcel down first');return;}const c=camera.getWorldPosition(_dmV1);if(CINE.sit)CINE.sit=null;
   DMR.on={R,seat,t:0,look:0,lookP:0,sy:FT.yaw,sp:FT.pitch,up:0,b:{x:c.x-DMP.X,y:c.y-DMP.Y,z:c.z-DMP.Z,yaw:FT.yaw,pitch:FT.pitch}};FT.hop=0;keys['e']=false;sfx('lift-seat',.6);if(!SFX['lift-seat'])sfx('step-wood',.5);if(R.got)R.got(seat);}
 function dmOff(quiet){const o=DMR.on;if(!o)return false;const q=o.R.off(o.seat);if(!q){if(!quiet)toast(o.R.stay||'Not while it\'s moving','It\'ll stop soon enough');return false;}
@@ -120,7 +122,7 @@ DMT.car=(R,c,O)=>DMT.T.at(R.s-1.3-c*DMT.GAP,O,.35);
 /* seat i: the train, then the car, the row and the side */
 DMT.seat=(i,o)=>{const R=DMT.tr[Math.floor(i/20)],k=i%20;DMT.car(R,k>>2,o);_dmV2.set(k&1?.36:-.36,0,(k>>1&1?.62:-.50)).applyQuaternion(o.q);o.p.add(_dmV2);return o;};
 DMT.spot=(x,z,y)=>{if(z<120.4||z>127||x<-194||x>-166||y<1)return null;const R=DMT.tr.find(q=>q.in&&q.u>1.8&&q.u<DMT.D-2.2);if(!R){const w=Math.min(...DMT.tr.map(q=>q.in?q.u<2?0:1e9:DMT.per-q.u)),a=Math.min(w,...DMT.tr.map(q=>q.in&&q.u>=DMT.D-2.2?DMT.per/2:1e9));return{say:a<3?'Mind the doors':'Next train in '+Math.ceil(a)+' s'};}
-  let b=-1,bd=2.2;for(let k=0;k<20;k++){const i=R.k*20+k;if(DMT.npc(R,k)||dmTaken(0,i))continue;DMT.seat(i,_dmO1);const d=Math.hypot(_dmO1.p.x-x,(_dmO1.p.z-z)*.35);if(d<bd){bd=d;b=i;}}
+  let b=-1,bd=2.2;for(let k=0;k<20;k++){const i=R.k*20+k;if(DMT.npc(R,k)||dmTaken(0,i))continue;DMT.seat(i,_dmO1);const d=Math.hypot(_dmO1.p.x-x,(_dmO1.p.z-z)*.35)-dmPal(0,i);if(d<bd){bd=d;b=i;}}
   return b<0?{say:DMT.seat(R.k*20+19,_dmO1).p.x>x+1||DMT.seat(R.k*20,_dmO1).p.x<x-1?'The train\'s further along':'That row\'s taken'}:{seat:b,say:'E: Take a seat'+(b%20<2?' at the very front':b%20>17?' right at the back':'')};};
 DMT.off=i=>{const R=DMT.tr[Math.floor(i/20)];if(!R.in||R.u<1.8||R.u>DMT.D-2)return null;DMT.seat(i,_dmO1);return[_dmO1.p.x,125.6,0,2];};
 DMT.say=o=>{const R=DMT.tr[Math.floor(o.seat/20)];if(R.in)return R.u<1.8?'':R.u>DMT.D-2?'Bars down. Here we go':o.t>40?'E: Get off  ·  or stay put and go again':'Leaving in '+Math.ceil(DMT.D-R.u)+' s  ·  E: Get off';return R.u<DMT.D+9&&!DMP.toldUp?'Hold Space: Hands in the air':'';};
