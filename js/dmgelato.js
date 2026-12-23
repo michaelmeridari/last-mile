@@ -85,7 +85,7 @@ dmLater(function*(){const G=DMGE,A=DMW.gel,y=DMSITES.harbour.y+.045,g=G.g=new TH
   const b=new GB(true),MI=0x9fd0c0,CR=0xfbf1de,PK=0xf2a2b4,WD=0xc89a62,Y=DMG_Y;b.m=null;const W2=2.55,B=(...a)=>DMK.box(b,...a);
   /* a tiled floor, the counter with a pink band, side walls, and a back with a way in at the east end */
   dmFloor(b,-W2,W2,-2.05,.98,.012,0xefe2cc,0);B(-W2,0,.86,W2,Y+.16,1.0,MI);B(-W2,0,.985,W2,.16,1.03,0x6aa898);B(-W2,.62,.99,W2,.72,1.02,PK);for(let i=0;i<17;i++){const x=-W2+.15+i*.30;B(x-.12,.20,1.0,x+.12,.58,1.012,i%2?CR:0xbfe2d6);}
-  B(-W2,Y-.05,0,W2,Y,.90,CR);B(-W2,0,.02,W2,Y-.05,.10,0xe4d4b8);
+  B(-W2,Y-.05,0,W2,Y,.90,0xc4dccf);B(-W2,0,.02,W2,Y-.05,.10,0xe4d4b8);
   for(const s of[-1,1]){B(Math.min(s*W2,s*(W2-.10)),0,-2.05,Math.max(s*W2,s*(W2-.10)),1.05,1.0,MI);B(Math.min(s*W2,s*(W2-.12))-.01,1.05,-2.05,Math.max(s*W2,s*(W2-.12))+.01,1.10,1.0,CR);}
   B(-W2,0,-2.05,1.15,2.55,-1.95,CR);B(-W2,0,-2.09,1.15,1.05,-2.05,MI);B(-W2,1.05,-2.10,1.15,1.12,-2.05,PK);B(2.30,0,-2.05,W2,2.55,-1.95,CR);
   for(const x of[-W2+.06,W2-.06])for(const z of[-2.0,.94])b.tube([x,0,z],[x,2.62,z],.05,.05,8,0xffffff);b.tube([0,Y,.93],[0,2.62,.93],.035,.035,8,0xffffff);
@@ -106,10 +106,10 @@ dmLater(function*(){const G=DMGE,A=DMW.gel,y=DMSITES.harbour.y+.045,g=G.g=new TH
   for(const s of[0,1]){const p=new GB(),r=mulberry(9+s),X=DMG_S[s],at=(u,w)=>[X-u,w];p.m={x:X,y:Y,z:0,co:-1,si:0};   /* now x is u, and z is minus w */
     const Q=(u0,h0,w0,u1,h1,w1,c)=>p.box(u0,h0,-w1,u1,h1,-w0,c,true),ball=(x,h,z,rr,c,sy)=>p.geo(new THREE.SphereGeometry(rr,12,9),c,new THREE.Matrix4().makeScale(1,sy||1,1).setPosition(x,h,-z));
     Q(-.49,0,.375,.49,.045,.93,0xe8ecec);Q(-.505,.045,.365,.505,.058,.38,0xb8c0c4);
-    for(let i=0;i<6;i++){const[u,w]=DMG_TB(i),F=DMG_F[i],hu=.138,hw=.118,N=16,M=12,H=(a,e)=>{const x=a*2-1,z=e*2-1,ed=smooth(1,.72,Math.abs(x))*smooth(1,.72,Math.abs(z));return .050+ed*(.040+.012*Math.sin(x*5+z*9+i)+.010*Math.sin(z*17+x*4+i*2)+.016*(vnoise(a*5+i*7,e*5+3)-.5));};
+    for(let i=0;i<6;i++){const[u,w]=DMG_TB(i),F=DMG_F[i],hu=.138,hw=.118,N=30,M=24,H=(a,e)=>{const x=a*2-1,z=e*2-1,ed=smooth(1,.72,Math.abs(x))*smooth(1,.72,Math.abs(z));return .050+ed*(.040+.012*Math.sin(x*5+z*9+i)+.010*Math.sin(z*17+x*4+i*2)+.016*(vnoise(a*5+i*7,e*5+3)-.5));};
       for(const[a,c]of[[[u-hu-.008,w-hw-.008,u+hu+.008,w-hw],0],[[u-hu-.008,w+hw,u+hu+.008,w+hw+.008],0],[[u-hu-.008,w-hw,u-hu,w+hw],0],[[u+hu,w-hw,u+hu+.008,w+hw],0]])Q(a[0],.045,a[1],a[2],.074,a[3],0xc8d0d4);
       const V=(a,e)=>[u-hu+a*hu*2,H(a,e),-(w-hw+e*hw*2)],col=(a,e)=>{const C=new THREE.Color(F.c[0]).lerp(_dmgA.setHex(F.c[1]),clamp(.5+.9*Math.sin((e*2-1)*17+(a*2-1)*4+i*2)*.5,0,1)*.8);if(i===4&&vnoise(a*17+3,e*15+3)>.72)C.setHex(0x3a2014);return C;};
-      for(let a=0;a<N;a++)for(let e=0;e<M;e++)p.quad(V(a/N,e/M),V((a+1)/N,e/M),V((a+1)/N,(e+1)/M),V(a/N,(e+1)/M),col((a+.5)/N,(e+.5)/M));
+      {const k0=p.k;for(let e=0;e<=M;e++)for(let a=0;a<=N;a++){const A=a/N,E_=e/M,q=V(A,E_),nx=-(H(Math.min(1,A+.02),E_)-H(Math.max(0,A-.02),E_))/(.04*hu*2),nz=(H(A,Math.min(1,E_+.02))-H(A,Math.max(0,E_-.02)))/(.04*hw*2),l=Math.hypot(nx,1,nz);p.v(q[0],q[1],q[2],nx/l,1/l,nz/l,col(A,E_));}for(let e=0;e<M;e++)for(let a=0;a<N;a++){const k=k0+e*(N+1)+a;p.i.push(k,k+1,k+N+2,k,k+N+2,k+N+1);}}
       /* something on top of each, so you can tell what it is */
       const gx=u+.075,gw=w+.055,top=.098;
       if(i===0||i===5)for(let k=0;k<3;k++)p.geo(new THREE.CylinderGeometry(.026,.026,.005,20),(C,x,yy,z)=>{const dx=x-(gx-k*.028),dz=z+gw,d=Math.hypot(dx,dz);C.setHex(d>.0225?(i?0xe06a1c:0xf0c820):(i?0xe8452a:0xfaf0a0));if(d<.022&&Math.abs(Math.sin(Math.atan2(dz,dx)*4))<.15)C.setHex(0xfff6d8);},new THREE.Matrix4().makeRotationX(-.5+k*.1).setPosition(gx-k*.028,top+k*.006,-gw));
@@ -120,7 +120,7 @@ dmLater(function*(){const G=DMGE,A=DMW.gel,y=DMSITES.harbour.y+.045,g=G.g=new TH
     /* a sheet of curved glass between them and it, its rail, and the ledge you hand things over */
     for(const u of[-.50,.50])p.tube([u,.0,-.94],[u,.20,-.965],.006,.006,7,0xd8dde0);p.tube([-.50,.20,-.965],[.50,.20,-.965],.006,.006,7,0xd8dde0);
     /* cones on their side in a holder, cups in a stack, each on its own board */
-    {const[u,w]=DMG_K.c.at;Q(u-.095,0,w-.11,u+.095,.020,w+.11,WD);const cg=dmgGeo().c;for(let k=0;k<6;k++){const mm=new THREE.Matrix4().makeRotationX(Math.PI*.5+.12).setPosition(-(u-.050+(k%3)*.050)+X,Y+.052+(k/3|0)*.055,w-.075+(k/3|0)*.012);const C0=cg.attributes.color;const q=p.m;p.m=null;p.geo(cg,(c,a,b_,d,i)=>{const j=cg.index?cg.index.getX(i):i;c.setRGB(C0.getX(j),C0.getY(j),C0.getZ(j));},mm);p.m=q;}}
+    {const[u,w]=DMG_K.c.at;Q(u-.105,0,w-.075,u+.105,.012,w+.075,WD);Q(u-.105,.060,w-.075,u+.105,.070,w+.075,WD);for(const a of[-.1,.1])for(const e of[-.07,.07])p.tube([u+a*.97,0,-(w+e)],[u+a*.97,.062,-(w+e)],.006,.006,6,WD);const cg=dmgGeo().c;for(let k=0;k<6;k++){const mm=new THREE.Matrix4().setPosition(X-(u-.068+(k%3)*.068),Y+.022,w-.034+(k/3|0)*.068);const C0=cg.attributes.color;const q=p.m;p.m=null;p.geo(cg,(c,a,b_,d,i)=>{const j=cg.index?cg.index.getX(i):i;c.setRGB(C0.getX(j),C0.getY(j),C0.getZ(j));},mm);p.m=q;}}
     {const[u,w]=DMG_K.p.at,cg=dmgGeo().p,C0=cg.attributes.color;Q(u-.075,0,w-.075,u+.075,.012,w+.075,WD);for(let k=0;k<5;k++){const q=p.m;p.m=null;p.geo(cg,(c,a,b_,d,i)=>{const j=cg.index?cg.index.getX(i):i;c.setRGB(C0.getX(j),C0.getY(j),C0.getZ(j));},new THREE.Matrix4().setPosition(X-u,Y+.012+k*.014,w));p.m=q;}}
     /* sprinkles, wafers, cherries */
     {const[u,w]=DMG_T.s.at;p.tube([u,0,-w],[u,.050,-w],.052,.056,22,0x58b8c8);p.tube([u,.040,-w],[u,.0405,-w],.050,.050,20,0xf6d8e4,true);for(let k=0;k<70;k++){const a=k*2.4,d=.046*Math.sqrt(k/70);p.at(X-(u+Math.cos(a)*d),Y+.043+r()*.004,w+Math.sin(a)*d,r()*6);p.cbox(0,0,0,.010,.003,.003,DMG_BITC[k%6]);}p.m={x:X,y:Y,z:0,co:-1,si:0};}
@@ -144,7 +144,7 @@ function dmgWant(T,c){if(!T)return null;if(!c)return{k:T.k,z:'k'};const L=T.s.sl
 const dmgT=()=>{const S=dmgOn(),G=DMGE;return S&&G.cur>=0&&!S.res.has(G.cur)?shiftTicket(S,G.cur):null;};
 function dmgZone(u,w){const n=(a,b,r)=>Math.hypot(u-a,w-b)<r;if(w>.90&&w<1.25&&u>-.35&&u<.60)return{z:'hand'};if(n(...DMG_MAT,.115))return{z:'mat'};for(const k in DMG_K)if(n(...DMG_K[k].at,.13))return{z:'k',k};for(const k in DMG_T)if(n(...DMG_T[k].at,.105))return{z:'x',k};if(w>.38&&w<.93&&Math.abs(u)<.49)return{z:'t',k:clamp(Math.floor((u+.465)/.31),0,2)+(w>.655?3:0)};return{z:''};}
 const dmgSize=t=>Math.min(1.75,.15+t*1.0),dmgHow=z=>z<.66?0:z<=1.36?1:2;
-function dmgWork(st){const G=DMGE,S=dmgOn();G.st=st;const W=shiftWork({id:st?'H':'G',sh:G.sh,x:DMG_S[st],z:0,yaw:Math.PI,y:DMG_Y,back:.34,reach:.80,u:[-.78,.78],w:[.03,1.22],cu:.05,cw:.24,eye:[.0,.80,-.30],look:[.02,.10,.66],fov:62,speed:1.12,hh:[.1,.1,.2],sc:null,ball:null,tool:null,
+function dmgWork(st){const G=DMGE,S=dmgOn();G.st=st;const W=shiftWork({id:st?'H':'G',sh:G.sh,x:DMG_S[st],z:0,yaw:Math.PI,y:DMG_Y,back:.34,reach:.80,u:[-.78,.78],w:[.03,1.22],cu:.05,cw:.24,eye:[.0,.76,-.34],look:[.0,.13,.86],fov:66,speed:1.12,hh:[.1,.1,.2],sc:null,ball:null,tool:null,
    leave(){if(G.anim&&!G.anim.done)G.anim.fin();G.scoop[0].visible=G.ball[0].visible=G.tool.visible=G.pinch.visible=false;W.ball=null;W.tool=null;},
    down(){const T=dmgT(),z=dmgZone(W.cu,W.cw),c=G.C;if(G.anim)return;
      if(W.tool){if(z.z==='mat'&&c){if(W.tool!=='s'){if(c.t&&c.t!==W.tool)c.n=0;c.t=W.tool;c.n=9;W.tool=null;wkTick(900,.05,.10,'sine',1200);shiftDirty();}return;}if(z.z==='x'){W.tool=z.k===W.tool?null:z.k;return;}W.tool=null;if(z.z!=='t'&&z.z!=='hand')return;}
@@ -156,7 +156,7 @@ function dmgWork(st){const G=DMGE,S=dmgOn();G.st=st;const W=shiftWork({id:st?'H'
    up(){const q=W.sc;W.sc=null;if(q&&q.t>.12){W.ball={f:q.f,z:dmgSize(q.t)};const h=dmgHow(W.ball.z);wkTick(h===1?880:h?300:520,.09,.12,'sine',h===1?1320:h?200:560);}},
    drag(dt){const c=G.C,z=dmgZone(W.cu,W.cw);W.plop=Math.max(0,(W.plop||0)-dt);
      /* a look down at the tubs, or up at whoever's waiting */
-     {const up=smooth(.72,1.0,W.cw);W.look[1]=lerp(W.look[1],lerp(.10,.26,up),Math.min(1,dt*5));}
+     {const up=smooth(.72,1.0,W.cw);W.look[1]=lerp(W.look[1],lerp(.13,.25,up),Math.min(1,dt*5));}
      if(W.held&&W.sc){const p=dmgHow(dmgSize(W.sc.t));W.sc.t+=dt;const q=dmgHow(dmgSize(W.sc.t));wkTone('gel',.035,620+W.sc.t*260+Math.sin(W.sc.t*26)*120,1.6);if(p===0&&q===1)wkTick(1200,.07,.09,'sine');}
      if(W.held&&W.tool==='s'&&z.z==='mat'&&c){if(c.t!=='s'){c.t='s';c.n=0;}W.sp=(W.sp||0)+dt;if(W.sp>.05){W.sp=0;if(c.n<20){c.n++;shiftDirty();}sfx('pizza-sprinkle',.35,.25);}}
      else if(W.tool==='s'&&!W.held&&c&&c.t==='s'&&c.n>5)W.tool=null;},
@@ -228,7 +228,7 @@ Object.assign(DMGE,{
     /* where you'd start */
     const lx=FT.x-G.sh.x,lz=FT.z-G.sh.z;G.spot=null;if(live&&P.foot&&!SHF.work&&!CINE.sit&&Math.abs(lx)<3.3&&lz>-3.4&&lz<2.6){const st=dmgFreeSt(lx);if(me)G.spot=lz<1.2?['E: Back to the scoops',()=>dmgWork(st)]:null;else if(!SHF.on){const m=shiftMates(G.job)[0];G.spot=[m?'E: Help '+m.name:'E: Start scooping',()=>{if(clockOn('gelato'))dmgWork(dmgFreeSt(lx));}];}
       if(!S&&G.t-G.said>70){G.said=G.t;toast('Pia',pick(['"Bello, bella, whoever you are. Have you eaten?"','"Hot? This isn\'t hot. August is hot."','"The scoop\'s here. I\'m only saying."']));}}},
-  late(dt){const G=DMGE,W=SHF.work;if(!W||W.sh!==G.sh||G.anim)return;const T=dmgT(),c=G.C,n=dmgWant(T,c);if(!n||W.sc)return;let p,r=.10;if(W.ball||W.tool){p=[DMG_MAT[0],c&&c.k==='c'?.135+c.s.length*.05:.07+(c?c.s.length*.02:0),DMG_MAT[1]];r=.062;if(!c){p=[...DMG_K[T?T.k:'c'].at];p.splice(1,0,.09);r=.12;}}else if(n.z==='k'){p=[DMG_K[n.k].at[0],.10,DMG_K[n.k].at[1]];r=.115;}else if(n.z==='t'){const[u,w]=DMG_TB(n.k);p=[u,.112,w];r=.105;}else if(n.z==='x'){const[u,w]=DMG_T[n.k].at;p=[u,n.k==='w'?.13:.075,w];r=.075;}else{p=[DMG_HAND[0],DMG_HAND[2]+.04,DMG_HAND[1]+.06];r=.095;}
+  late(dt){const G=DMGE,W=SHF.work;if(!W||W.sh!==G.sh||G.anim)return;const T=dmgT(),c=G.C,n=dmgWant(T,c);if(!n||W.sc)return;let p,r=.10;if(W.ball||W.tool){p=[DMG_MAT[0],c&&c.k==='c'?.135+c.s.length*.05:.07+(c?c.s.length*.02:0),DMG_MAT[1]];r=.062;if(!c){p=[...DMG_K[T?T.k:'c'].at];p.splice(1,0,.09);r=.12;}}else if(n.z==='k'){p=[DMG_K[n.k].at[0],n.k==='c'?.15:.10,DMG_K[n.k].at[1]];r=.115;}else if(n.z==='t'){const[u,w]=DMG_TB(n.k);p=[u,.112,w];r=.105;}else if(n.z==='x'){const[u,w]=DMG_T[n.k].at;p=[u,n.k==='w'?.13:.075,w];r=.075;}else{p=[DMG_HAND[0],DMG_HAND[2]+.04,DMG_HAND[1]+.06];r=.095;}
     dmgRing('g',...W.at(...p),r);},
   prompt(){const G=DMGE,W=SHF.work;if(W&&W.sh===G.sh)return dmgSay(W);return G.spot?G.spot[0]:undefined;},
   use(){const G=DMGE,W=SHF.work;if(W&&W.sh===G.sh){if(W.t>.3)leaveWork();return true;}if(G.spot){const f=G.spot[1];G.spot=null;f();return true;}return false;},
