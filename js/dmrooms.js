@@ -129,7 +129,7 @@ function dmLow(p,x0,x1,z0,z1,h,c,d,low){DMK.box(p,x0,-(d||.6),z0,x1,h,z1,c,6,.4)
 /* paving on the ground of a plot, laid on a bed of its own. The feet go by B.flats */
 const dmPave=(p,x0,x1,z0,z1,c,y)=>DMK.box(p,x0,-.7,z0,x1,y??.06,z1,c||0xd0c2a0,7,.2);
 /* a drive: beaten earth and chips of stone */
-function dmYard(p,x0,x1,z0,z1,c){p.box(x0,-.7,z0,x1,.06,z1,c||0xc4ae86);const n=Math.round((x1-x0)*(z1-z0)*.7);for(let i=0;i<n;i++){const x=lerp(x0+.1,x1-.2,hash2(i,3)),z=lerp(z0+.1,z1-.2,hash2(i,9));p.box(x,.055,z,x+.10,.070,z+.08,i%2?0xd8c8a4:0xa8946e);}}
+function dmYard(p,x0,x1,z0,z1,c){p.box(x0,-.7,z0,x1,.06,z1,new THREE.Color(c||0xc4ae86).multiplyScalar(.66));const n=Math.round((x1-x0)*(z1-z0)*.7);for(let i=0;i<n;i++){const x=lerp(x0+.1,x1-.2,hash2(i,3)),z=lerp(z0+.1,z1-.2,hash2(i,9));p.box(x,.055,z,x+.10,.070,z+.08,i%2?0xb8a47c:0x8a7854);}}
 /* a tree in the ground of a garden */
 function dmGrow(k,B,u,v,size){const[x,z]=toWorld(B,u,v);dmTile(DMAV,x,z,{kind:k,x,y:B.y-.05,z,rot:u*3.1+v,v:Math.abs(Math.round(u+v))%3,tint:(u%3)*.12,size});}
 
