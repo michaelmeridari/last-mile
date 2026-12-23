@@ -32,7 +32,7 @@ function petPose(c,T,k,st,T2,o){const g=c.g;g.updateMatrixWorld();_pM.copy(g.mat
 function petArm(c,i,T,k,hy){const s=i?1:-1,p=_pA.copy(T.p).applyMatrix4(_pM),n=_pB.copy(T.n).transformDirection(_pM),S=c.sho[i],F=_pC;if(T.f)F.copy(T.f).transformDirection(_pM);else F.subVectors(p,S);F.addScaledVector(n,-F.dot(n)).normalize();
   /* the palm lies on it, so the wrist is a hand's length back and a little up */
   if(T.ax){/* a fist round something: ax is the way it runs, and the arm comes in square to it */const A=_pY1.copy(T.ax).transformDirection(_pM),D=_pX.subVectors(S,p);D.y-=.25;D.addScaledVector(A,-D.dot(A)).normalize();const w=c.wr[i];w.copy(p).addScaledVector(D,.105);let f=c.fist;if(!f||f.gl!==c.kit.look[3]){if(f)c.g.remove(f);f=c.fist=new THREE.Mesh(skFist(c.kit.look[3]),courierMat);f.gl=c.kit.look[3];f.frustumCulled=false;c.g.add(f);}
-    _pZ1.crossVectors(A,D);_pN.makeBasis(_pZ1,A,D);f.quaternion.setFromRotationMatrix(_pN);f.position.copy(p);f.scale.set(s,1,1);f.visible=true;const P1=c.pole||(c.pole=_V(0,0,0)),x=T.r||1.2;P1.set(s*.85,-.35,.45);courierArm(c,i,bend(S,w,ARM[0]*x,ARM[1]*x,P1,c.j));c.mitt[i].visible=false;return;}
+    _pZ1.crossVectors(A,D);_pN.makeBasis(_pZ1,A,D);f.quaternion.setFromRotationMatrix(_pN);f.position.copy(p);f.scale.set(s,1,1);f.visible=true;const P1=c.pole||(c.pole=_V(0,0,0)),x=T.r||1.2;P1.set(s*.85,-.35,.45);courierArm(c,i,bend(S,w,ARM[0]*x,ARM[1]*x,P1,c.j));f.position.copy(w).addScaledVector(D,-.105);c.mitt[i].visible=false;return;}
   const w=c.wr[i],rest=_pD.set(s*.25,hy-.28,-.06);w.copy(p).addScaledVector(F,T.tip?-.172:-.095).addScaledVector(n,T.tip?0:.030);w.lerpVectors(rest,w,k);
   const P1=c.pole||(c.pole=_V(0,0,0)),x=T.r||(c.fp?1.22:1.08);P1.set(s*.85,-.55,.30);courierArm(c,i,bend(S,w,ARM[0]*x,ARM[1]*x,P1,c.j));
   /* the hand itself: fingers along F, palm against it */
@@ -75,18 +75,18 @@ function petMates(dt){for(const m of COOP.mates.values()){const q=m.s.raw&&m.s.r
    A herd is one mesh. When you're within a few steps of one of them it's folded away and a jointed one stands in for it, in
    the same place and the same pose, so the rest of the flock never costs any more. If your mate's stroking another, there's a second. */
 const USTAND=[null,null],RIGS={sheep:[],cow:[]},_uo=new THREE.Object3D();
-const rigFor=k=>{const l=RIGS[k];let r=l.find(r=>!r.used);if(!r){r=k==='cow'?flCow():flSheep();l.push(r);scene.add(r.g);}r.used=true;r.g.visible=true;return r;};
+const rigFor=k=>{const l=RIGS[k]||(RIGS[k]=[]);let r=l.find(r=>!r.used);if(!r){r=k==='cow'?flCow():flWoolly(k);l.push(r);scene.add(r.g);}r.used=true;r.g.visible=true;return r;};
 /* put one of a flock in its place, or fold it away. l.im is them with their wool on; l.im2, if there is one, without (l.shorn: which) */
 const _herdPut=(im,a,i,on)=>{if(!im||i>=im.count)return;if(on){_uo.position.set(a[0],a[1],a[2]);_uo.rotation.set(0,a[3],0);_uo.scale.setScalar(a[4]);}else{_uo.position.set(a[0],a[1]-3,a[2]);_uo.scale.setScalar(1e-4);}_uo.updateMatrix();im.setMatrixAt(i,_uo.matrix);im.instanceMatrix.needsUpdate=true;};
 const herdShow=(l,i,on)=>{const a=l[i],b=!!(l.shorn&&l.shorn.has(i));on=on&&!(l.gone&&l.gone.has(i));_herdPut(l.im,a,i,on&&!b);_herdPut(l.im2,a,i,on&&b);};
 /* how far down their heads are, the same sum the shader does */
 const herdGraze=a=>smooth(-.35,.35,Math.sin(FX.time.value*.13+a[0]*1.7+a[2]));
-function standIn(slot,kind,l,i){standOff(slot);const a=l[i],r=rigFor(kind),U=USTAND[slot]={r,kind,l,i,a,yaw:a[3],gz:herdGraze(a),turn:0,nod:0,lean:0,ear:0,lid:0,amp:0,ph:0,bl:2+Math.random()*3,fk:0,act:null,seed:a[0]};if(kind==='sheep')flShorn(r,l.shorn&&l.shorn.has(i)?l.shorn.get(i):0);r.g.position.set(a[0],a[1],a[2]);r.g.scale.setScalar(a[4]);herdShow(l,i,false);standDrive(U,0);return U;}
+function standIn(slot,kind,l,i){standOff(slot);const a=l[i],r=rigFor(kind),U=USTAND[slot]={r,kind,l,i,a,yaw:a[3],gz:herdGraze(a),turn:0,nod:0,lean:0,ear:0,lid:0,amp:0,ph:0,bl:2+Math.random()*3,fk:0,act:null,seed:a[0]};if(kind!=='cow')flShorn(r,l.shorn&&l.shorn.has(i)?l.shorn.get(i):0);r.g.position.set(a[0],a[1],a[2]);r.g.scale.setScalar(a[4]);herdShow(l,i,false);standDrive(U,0);return U;}
 function standOff(slot){const U=USTAND[slot];if(!U)return;USTAND[slot]=null;U.a[3]=U.yaw;U.r.used=false;U.r.g.visible=false;herdShow(U.l,U.i,true);}
 const standFree=(l,i)=>{for(const s of[0,1]){const U=USTAND[s];if(U&&U.l===l&&U.i===i){if(PACT.h===U)petStop();standOff(s);}}};   /* somebody else wants it */
-const herdLive=l=>{for(const L of HERDS.values())if(L.sheep===l||L.cow===l)return true;return false;};
+const herdLive=l=>{for(const L of HERDS.values())for(const k in L)if(L[k]===l)return true;return false;};
 let _usT=0;
-function nearInHerds(x,z,r,kind){let b=null,bd=r;for(const L of HERDS.values())for(const k of kind?[kind]:['sheep','cow']){const l=L[k];if(!l||!l.im)continue;for(let i=0;i<l.length;i++){const a=l[i],dx=a[0]-x,dz=a[2]-z;if(dx>r||dx<-r||dz>r||dz<-r||l.gone&&l.gone.has(i))continue;const d=Math.hypot(dx,dz)-(k==='cow'?.45:0);if(d<bd){bd=d;b=[k,l,i];}}}return b;}
+function nearInHerds(x,z,r,kind){let b=null,bd=r;for(const L of HERDS.values())for(const k of kind?[kind]:Object.keys(L)){const l=L[k];if(!l||!l.im)continue;for(let i=0;i<l.length;i++){const a=l[i],dx=a[0]-x,dz=a[2]-z;if(dx>r||dx<-r||dz>r||dz<-r||l.gone&&l.gone.has(i))continue;const d=Math.hypot(dx,dz)-(k==='cow'?.45:0);if(d<bd){bd=d;b=[k,l,i];}}}return b;}
 function standTick(dt){const U=USTAND[0];
   if((_usT-=dt)<0){_usT=.2;const on=P.foot&&!P.inside,b=on&&!(U&&U.act)?nearInHerds(FT.x,FT.z,5):null;
     if(U&&!U.act){const far=!on||Math.hypot(U.a[0]-FT.x,U.a[2]-FT.z)>7;if(far)standOff(0);else if(b&&b[2]!==U.i&&Math.hypot(b[1][b[2]][0]-FT.x,b[1][b[2]][2]-FT.z)<Math.hypot(U.a[0]-FT.x,U.a[2]-FT.z)-.5&&!(USTAND[1]&&USTAND[1].l===b[1]&&USTAND[1].i===b[2]))standIn(0,...b);}
@@ -107,12 +107,17 @@ function standDrive(U,dt){const A=U.act,cow=U.kind==='cow',T=FX.time.value,e=(v,
 const herdPick=kind=>(x,z,mate)=>{const U=USTAND[0];if(U&&U.kind===kind&&(!mate||Math.hypot(U.a[0]-x,U.a[2]-z)<1.6&&!U.act))return U;if(!mate)return null;const b=nearInHerds(x,z,2.6,kind);if(!b)return null;if(U&&U.l===b[1]&&U.i===b[2])return U.act?null:U;return standIn(1,...b);};
 const herdSide=(U,x,z)=>{if(!U)return 1;const w=angTo(U.yaw,Math.atan2(-(x-U.a[0]),-(z-U.a[2])));return w<0?1:-1;};
 const herdDone=U=>{if(U)U.act=null;};
-petAdd({name:'the sheep',book:'A sheep',r:1.55,len:5,at:()=>{const U=USTAND[0];return U&&U.kind==='sheep'?[U.a[0],U.a[1]+.9,U.a[2]]:null;},pick:herdPick('sheep'),side:herdSide,react(U,A){if(U)U.act=A;},done:herdDone,
+const woolPet=(kind,h,o)=>petAdd({r:1.55,len:5,at:()=>{const U=USTAND[0];return U&&U.kind===kind?[U.a[0],U.a[1]+h,U.a[2]]:null;},pick:herdPick(kind),side:herdSide,react(U,A){if(U)U.act=A;},done:herdDone,
   touch(U,T,u,s,A){if(!U)return false;const r=U.r;r.g.updateMatrixWorld(true);if(A.v){/* a scratch behind the ears */T.p.set(s*(.045+.012*Math.sin(A.t*9)),.105,.030+.022*Math.cos(A.t*9)).applyMatrix4(r.skull.matrixWorld);T.n.set(s*.35,.9,.15).transformDirection(r.skull.matrixWorld);return;}
     const D=r.D.coat,v=lerp(.80,.36,u),a=s*lerp(.35,.55,u);T.p.set(...D.pt(a,v,r.bare>.5?.004:.052)).applyMatrix4(r.trunk.matrixWorld);T.n.set(...D.norm(a,v)).transformDirection(r.trunk.matrixWorld);},
   look:(U,A,v)=>U?v.copy(PT.p).lerp(_pA.setFromMatrixPosition(U.r.skull.matrixWorld),.55):v.copy(PT.p),
+  ...o});
+woolPet('sheep',.9,{name:'the sheep',book:'A sheep',
   pat(){const U=USTAND[0];if(U)sfxAt('sheep',.7,U.a[0],U.a[1]+.9,U.a[2],5);},
   lines:['Leans on you like a wet sofa','Your hand has gone in up to the wrist. There is a sheep in there somewhere','Smells of lanolin and unhurried thought','It has decided you\'re a fence post. A good one','Shuts its eyes. You may never leave','Ninety kilos, and most of it is on your foot','Warm as toast underneath. Rather smug about it','A burp, and the matter is closed','It would like it noted that it came to you']});
+woolPet('alpaca',1.05,{name:'the alpaca',book:'An alpaca',r:1.7,
+  pat(){const U=USTAND[0];if(U)sfxAt('alpaca',.7,U.a[0],U.a[1]+1.4,U.a[2],5);},
+  lines:['Mmmm, it says. Just that. Mmmm','It looks at you like a duchess looking at a bus','Four stomachs. Three of them approve','Softer than anything you own. It knows','It hasn\'t spat. You\'re one of the family','Eyelashes like that ought to need a licence','It hums a bit louder. That\'s the chorus','Neck like a periscope, wrapped in a very good jumper']});
 petAdd({name:'the Highland cow',book:'A Highland cow',r:2.35,len:6.2,settle:1.8,gap:.74,stoop:.34,at:()=>{const U=USTAND[0];return U&&U.kind==='cow'?[U.a[0],U.a[1]+1.3,U.a[2]]:null;},pick:herdPick('cow'),side:herdSide,react(U,A){if(U)U.act=A;},done:herdDone,
   touch(U,T,u,s,A){if(!U)return false;const r=U.r;r.g.updateMatrixWorld(true);T.p.set((A.v?.03:-.03)+.02*Math.sin(A.t*5),lerp(.185,.085,u),lerp(-.03,-.215,u)).applyMatrix4(r.skull.matrixWorld);T.n.set(0,.86,-.50).transformDirection(r.skull.matrixWorld);},
   look:(U,A,v)=>U?v.setFromMatrixPosition(U.r.skull.matrixWorld).setY(U.r.skull.matrixWorld.elements[13]-.12):v.copy(PT.p),
@@ -227,13 +232,13 @@ function visTick(dt,live){const V=VIS;if(!live)return;for(const k in V.cool)V.co
   if(V.gone>(orca?3:5)){m.visible=false;V.cool[V.k]=orca?240:120;V.k=null;V.still=0;}}
 /* where it's got to: t since it came, g since it left */
 function visPose(m,s,t,g,dt,A,V){const[k,x,z,dx,dz]=s,T=FX.time.value,b=A?A.k*Math.max(0,Math.sin(A.t*2.2)):0;
-  if(k==='orca'){/* straight up, nose first, and down the same way */const u=smooth(1.4,4.6,t)*(1-smooth(0,2.4,g)),L=6.6*1.04;m.scale.setScalar(1.04);m.rotation.set(Math.PI/2-.05+.02*Math.sin(T*.9),dz>0?Math.PI:0,.03*Math.sin(T*.7));m.position.set(x,lerp(-L*.55,QUAY_H+1.02-L/2,u)+.05*Math.sin(T*1.3)*u+.05*b,z+dz*(.10-.10*b));if(u>.5&&Math.random()<dt*1.5)ring(x+(Math.random()-.5),z+dz*.8,2.4,2.5);}
+  if(k==='orca'){/* straight up, nose first, and down the same way */const u=smooth(1.4,4.6,t)*(1-smooth(0,2.4,g)),L=6.6*1.04;m.scale.setScalar(1.04);m.rotation.set(Math.PI/2-.05+.02*Math.sin(T*.9),dz>0?0:Math.PI,.03*Math.sin(T*.7));m.position.set(x,lerp(-L*.55,QUAY_H+1.02-L/2,u)+.05*Math.sin(T*1.3)*u+.05*b,z+dz*(.10-.10*b));if(u>.5&&Math.random()<dt*1.5)ring(x+(Math.random()-.5),z+dz*.8,2.4,2.5);}
   else{const u=smooth(0,5,t),e=g?smooth(0,4.5,g):0,d=g?lerp(0,34,e*e):lerp(38,0,1-(1-u)*(1-u)),S=1.35,h=smooth(.80,1,u)*(1-Math.min(1,g*1.5));m.scale.setScalar(S);const gx=groundH(x+dx*(d+1.2),z+dz*(d+1.2)),off=1.5*S*Math.cos(.34*h);
     m.rotation.set(.34*h+.04*Math.sin(T*2.1)*h+.08*b,Math.atan2(dx,dz)+(g?Math.PI*smooth(0,1.6,g):0),.10*Math.sin(T*1.1)*h);const y=Math.max(gx+.24,-.26-.05*Math.sin(T*1.7))+.02*h;m.position.set(x+dx*(d+off),y+(1-h)*.06*Math.sin(T*3),z+dz*(d+off));if((!g&&u<.9||g>.8)&&Math.random()<dt*4)ring(m.position.x,m.position.z,1.4,1.8);}
   m.updateMatrixWorld(true);}
 const VPET=petAdd({get name(){return VIS.k==='orca'?'the orca':'the dolphin';},get book(){return'A visitor from the bay';},get verb(){return VIS.k==='orca'?'Touch the orca\'s nose':'Touch the dolphin\'s nose';},get who(){return VIS.k==='orca'?'Orca':'Dolphin';},shy:1,r:2.2,gap:.55,len:4.4,
   at(){const V=VIS;return V.k&&!V.gone&&V.t>(V.k==='orca'?4.6:5.1)?_hv(V.m,V.k==='orca'?[0,-.05,-3.25]:[0,0,-1.45]):null;},side:()=>1,pick:(x,z,mate)=>mate?visMate(x,z):VIS.m,react(h,A,dt){if(A.mate&&h){h.t+=dt;visPose(h.m,h.s,h.t,0,dt,A,h);}},done(h){if(h&&h.mate){h.m.visible=false;}},
-  touch(h,T,u,s,A){const m=h&&h.mate?h.m:VIS.m,o=h&&h.mate?h.s[0]==='orca':VIS.k==='orca';if(!m||!m.visible)return false;const p=Math.max(0,Math.sin(A.t*2.2));if(o){T.p.set(.02,.10+.05*u,-3.22+.10*u).applyMatrix4(m.matrixWorld);T.n.set(0,.72,-.68).transformDirection(m.matrixWorld);}else{T.p.set(.0,lerp(-.018,.115,u),lerp(-1.42,-1.20,u)).applyMatrix4(m.matrixWorld);T.n.set(0,.95,-.3).transformDirection(m.matrixWorld);}T.p.addScaledVector(T.n,.03*(1-p));},
+  touch(h,T,u,s,A){const m=h&&h.mate?h.m:VIS.m,o=h&&h.mate?h.s[0]==='orca':VIS.k==='orca';if(!m||!m.visible)return false;const p=Math.max(0,Math.sin(A.t*2.2));if(o){T.p.set(.02,-.20-.10*u,-3.16+.16*u).applyMatrix4(m.matrixWorld);T.n.set(0,-.80,-.60).transformDirection(m.matrixWorld);}else{T.p.set(.0,lerp(-.018,.115,u),lerp(-1.42,-1.20,u)).applyMatrix4(m.matrixWorld);T.n.set(0,.95,-.3).transformDirection(m.matrixWorld);}T.p.addScaledVector(T.n,.03*(1-p));},
   look:(h,A,v)=>{const a=VPET.at();return a?v.set(...a):v.copy(PT.p);},
   pat(){const a=this.at();if(!a)return;sfxAt(VIS.k==='orca'?'whale-blow':'dolphin',.8,a[0],a[1],a[2],1);VIS.t=Math.min(VIS.t,VIS.k==='orca'?14:18);petLine(VIS.k==='orca'?VLINES.orca:VLINES.dolphin);}});
 const VLINES={orca:{name:'orca',lines:['Boop. Six tons of her, and she waited for it','Like a wellington boot with a mind of its own','One eye, about so big, having a good look at you','She came up to see what was on the quay. It was you']},dolphin:{name:'dolphin',lines:['Boop. She\'d swum in specially','Smooth as a peeled egg','Clicks at you. You click back. It seems to have been the wrong thing to say','She\'s got a nick in her fin and no manners at all','She checks your pockets for fish']}};
