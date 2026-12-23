@@ -93,3 +93,6 @@ function dmSchemes(msg){openMenu(msg||'Painted schemes',[...dmPicks(DMSCH,DMX.sc
 function dmStickers(msg){openMenu(msg||'Tank stickers',[...dmPicks(DMSTICK,DMX.stk,dmBits()>>7,7,~127,dmStickers,''),{label:'Back',sub:'',act:()=>dmMenu()}]);}
 /* the phone's Bike app */
 const dmPhone=()=>{const m=dmBits(),L=DMITEM.filter(q=>m&DMBIT[q.k]).map(q=>q.n.toLowerCase());if(m>>4&7)L.push(DMSCH[m>>4&7][0].toLowerCase());if(m>>7)L.push('a sticker ('+DMSTICK[m>>7][0].toLowerCase()+')');return L.length?'<div class="dim" style="margin-top:4px">Dressed up with: '+L.join(', ')+'</div>':'';};
+
+/* what there is to spot over there, so that the wildlife book has a page for it from the start (js/dmanimals.js) */
+Object.assign(WILD_SEEN,{cat:['Harbour cats',28],donkey:['Donkeys',110],goat:['Goats on the terraces',150],tortoise:['A tortoise',16],flamingo:['Flamingos',190],heron:['A grey heron',90],pelican:['The quay pelican',55],gecko:['A gecko',9],swift:['Swifts',150]});
