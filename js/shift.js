@@ -15,6 +15,7 @@
         ticket    (i,r)=> ticket number i, made with the random function r. Both riders make the same one.
                   It needs `wait`, how many seconds they'll wait. Everything else in it is yours
         gap       (i,crew)=> seconds between ticket i-1 and ticket i
+        due       (i)=> true when ticket i should come in, instead of gap, for a job that goes by a clock of its own
         home      ()=> true while you're somewhere you may be on this shift (in the shop, or out delivering for it)
         near      ()=> whether you're close enough to bother; tick (dt,live) runs every frame that you are; far () once, when you've gone
         prompt    (pr)=> what the line at the bottom says, or undefined to leave it; use ()=> true if E did something
@@ -27,6 +28,8 @@
         mateHands (mate,state)=> [left,right] where their hands are, in their own space, while they work at a bench
         jobOut, jobIn  only if it hands out parcels (P.job.shift = this place's id): the numbers that describe one, and back again
         board     () the best scores have changed
+        late      (dt) every frame, once the camera's been placed; top ()=> [prompt, what E does] when it comes before everything else, skis included
+        place     (add,way) its symbol on the map; apron:false for no apron; flour:false for clean hands
    2. When a ticket's dealt with, whoever did it calls shiftDone(i, q, pay, tip). q is 0 to 100. Everybody on the shift hears.
    3. shiftWork({...}) holds you at a bench with your hands out and turns the mouse into a hand: see below.
    4. SHF.hand={k,d} puts something in your arms that your mate can see too. CARRY[k]={w,y} says how wide it is and how high.
@@ -108,14 +111,14 @@ const warmMat=o=>new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSi
    float s=pow(max(0.,dot(n,normalize(l+v))),42.)*.55+pow(max(0.,dot(n,normalize(l2+v))),24.)*.22;vec3 o=(c*vec3(1.05,.99,.90)*d+vec3(1.,.93,.8)*s*wet)*mix(1.,.92,uN);o=mix(o,1.-exp(-o*1.5),smoothstep(.45,1.,max(o.r,max(o.g,o.b))));gl_FragColor=vec4(o,1.);}`});
 let _hMat=null;const handMat=()=>_hMat||(_hMat=warmMat({gl:0}));
 /* your own two hands, bare, for close work. fpHands is made the first time you need it */
-let fpHands=null;const _hm=new THREE.Matrix4(),_h0=new THREE.Vector3(),_h1=new THREE.Vector3(),_h2=new THREE.Vector3(),_hF=new THREE.Vector3(),_hU=new THREE.Vector3(),_hP=new THREE.Vector3();
+let fpHands=null;const floury=()=>!SHF.on||SHF.on.job.flour!==false;const _hm=new THREE.Matrix4(),_h0=new THREE.Vector3(),_h1=new THREE.Vector3(),_h2=new THREE.Vector3(),_hF=new THREE.Vector3(),_hU=new THREE.Vector3(),_hP=new THREE.Vector3();
 function makeFpHands(){fpHands=[0,1].map(i=>{const s=i?1:-1,p=new Tint([C_SKIN,C_SKIN.clone().multiplyScalar(.93)]);pkHand(p,s,0,0,0,BUILDS[LOOK[0]].hand*1.04,0,1,true);
     /* a dusting of flour on the fingers */
-    const g=p.build(),C_=g.attributes.color,Q=g.attributes.position;for(let q=0;q<C_.count;q++){const y=Q.getY(q),n=.30*smooth(-.055,-.15,y)+.10*Math.max(0,vnoise(Q.getX(q)*170+4,Q.getZ(q)*170+y*90)-.4);C_.setXYZ(q,lerp(C_.getX(q),.95,n),lerp(C_.getY(q),.92,n),lerp(C_.getZ(q),.87,n));}
-    const m=new THREE.Mesh(g,handMat());m.frustumCulled=false;m.visible=false;scene.add(m);return m;});fpHands.build=LOOK[0];}
+    const g=p.build(),C_=g.attributes.color,Q=g.attributes.position;for(let q=0;q<C_.count;q++){const y=Q.getY(q),n=floury()?.30*smooth(-.055,-.15,y)+.10*Math.max(0,vnoise(Q.getX(q)*170+4,Q.getZ(q)*170+y*90)-.4):0;C_.setXYZ(q,lerp(C_.getX(q),.95,n),lerp(C_.getY(q),.92,n),lerp(C_.getZ(q),.87,n));}
+    const m=new THREE.Mesh(g,handMat());m.frustumCulled=false;m.visible=false;scene.add(m);return m;});fpHands.build=LOOK[0];fpHands.fl=floury();}
 const HANDS={l:[0,0,0],r:[0,0,0],lt:0,rt:0};
 /* put the forearms and hands where the bench wants them; called once the camera's in place */
-function poseHands(W){const c=MYSELF&&MYSELF.walk;if(!c)return;if(!fpHands||fpHands.build!==LOOK[0]){if(fpHands)for(const m of fpHands){scene.remove(m);m.geometry.dispose();}makeFpHands();}
+function poseHands(W){const c=MYSELF&&MYSELF.walk;if(!c)return;if(!fpHands||fpHands.build!==LOOK[0]||fpHands.fl!==floury()){if(fpHands)for(const m of fpHands){scene.remove(m);m.geometry.dispose();}makeFpHands();}
   HANDS.lt=HANDS.rt=.55;HANDS.l=[-.24,.04,.16];HANDS.r=[W.cu,.045,W.cw];W.hands&&W.hands(HANDS);c.g.updateMatrixWorld();_hm.copy(c.g.matrixWorld).invert();
   for(const i of[0,1]){const s=i?1:-1,H=i?HANDS.r:HANDS.l,tilt=i?HANDS.rt:HANDS.lt,e=W.eye,ct=Math.cos(tilt),st=Math.sin(tilt);
     _h0.set(...W.at(e[0]+s*.27,e[1]-.40,e[2]-.10));_h1.set(...W.at(...H));{const d=_h0.distanceTo(_h1);if(d>.58)_h0.lerp(_h1,(d-.58)/d*.92);}   /* leaning in for the far things */
@@ -149,7 +152,7 @@ function shiftSync(S){const j=S.job;
   if(!iLead())return;
   /* the next ticket: when it's due, or a little sooner if there's nothing to do */
   const n=S.born.length,last=n?S.born[n-1]:0;
-  if(S.t<j.len-40&&(n?S.t-last>j.gap(n,1+myCrew().length)||S.t-last>10&&!openTickets().length&&[...S.res.values()].every(r=>S.t-r.at>4):S.t>1.5)){S.born.push(Math.floor(S.t*10)/10);shiftDirty();}
+  if(S.t<j.len-40&&(j.due?j.due(n):n?S.t-last>j.gap(n,1+myCrew().length)||S.t-last>10&&!openTickets().length&&[...S.res.values()].every(r=>S.t-r.at>4):S.t>1.5)){S.born.push(Math.floor(S.t*10)/10);shiftDirty();}
   for(const T of openTickets())if(S.t-S.born[T.i]>T.wait&&!(j.hold&&j.hold(T))){const r=j.quit(T);shiftDone(T.i,r.q,r.pay,0,true);}
 }
 function shiftRules(S,dt){const j=S.job,c=j.at(),d=Math.hypot(bodyX()-c.x,bodyZ()-c.z);
@@ -159,10 +162,10 @@ function shiftRules(S,dt){const j=S.job,c=j.at(),d=Math.hypot(bodyX()-c.x,bodyZ(
   else{const far=d>260;if(!S.warn&&!far)toast(j.who,'"Oi! Shift\'s not over."');S.warn+=dt;if(far||S.warn>22){clockOff('left');return;}}
   if(S.t>j.len&&(!openTickets().length||S.t>j.len+j.more))clockOff('done');}
 /* then, once the camera's been placed: the view from the bench */
-function shiftEye(dt){const W=SHF.work;if(!!W!==SHF.low){SHF.low=!!W;$('prompt').classList.toggle('low',SHF.low);}if(fpHands&&!W&&fpHands[0].visible){for(const m of fpHands)m.visible=false;for(const m of[...MYSELF.walk.ua,...MYSELF.walk.fa])m.material=courierMat;}
-  for(const m of COOP.mates.values())shiftApron(m.walk,!!(m.s.shf&&m.s.foot));if(MYSELF)shiftApron(MYSELF.walk,!!SHF.on&&P.foot);
+function shiftEye(dt){for(const j of JOBS_)if(j.close&&j.late)j.late(dt);const W=SHF.work;if(!!W!==SHF.low){SHF.low=!!W;$('prompt').classList.toggle('low',SHF.low);}if(fpHands&&!W&&fpHands[0].visible){for(const m of fpHands)m.visible=false;for(const m of[...MYSELF.walk.ua,...MYSELF.walk.fa])m.material=courierMat;}
+  for(const m of COOP.mates.values())shiftApron(m.walk,!!(m.s.shf&&m.s.foot&&m.s.shf.job.apron!==false));if(MYSELF)shiftApron(MYSELF.walk,!!SHF.on&&P.foot&&SHF.on.job.apron!==false);
   if(!W)return;
-  if(!P.foot||!SHF.on||P.inside!==W.sh||CINE.sit||W.t>.35&&!paused&&!boardOpen&&!phoneOpen&&['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k])){leaveWork();return;}
+  if(!P.foot||!SHF.on||(W.sh.open?!!P.inside:P.inside!==W.sh)||CINE.sit||W.t>.35&&!paused&&!boardOpen&&!phoneOpen&&['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k])){leaveWork();return;}
   W.t+=dt;const k=smooth(0,.38,W.t);{const f=W.at(0,0,-(W.back||.38));FT.x=f[0];FT.z=f[2];}FT.hop=0;FT.y=W.sh.y;FT.yaw=W.sh.g.rotation.y+W.yaw;
   const e=W.at(W.eye[0]+W.cu*.10,W.eye[1],W.eye[2]),l=W.at(W.look[0]+W.cu*.10,W.look[1],W.look[2]+(W.cw-W.look[2])*.10),dx=l[0]-e[0],dy=l[1]-e[1],dz=l[2]-e[2];
   rig.position.set(lerp(rig.position.x,e[0],k),lerp(rig.position.y,e[1],k),lerp(rig.position.z,e[2],k));
@@ -183,6 +186,11 @@ function shiftApron(c,on){if(!on){if(c.apron&&c.apron.visible){c.apron.visible=f
 /* ---- E, and the line at the bottom ---- */
 function shiftPrompt(pr,live){if(live)for(const j of JOBS_)if(j.close){const q=j.prompt(pr);if(q!==undefined)return q;}return pr;}
 function shiftUse(){for(const j of JOBS_)if(j.close&&j.use())return true;return false;}
+
+/* what comes before anything else E might do: from the job you're on, or if you're on none, any that's close by */
+const shiftTop=live=>{const S=SHF.on;if(!live||CINE.sit||P.job&&P.job.at==='hand')return null;if(S)return S.job.top?S.job.top():null;for(const j of JOBS_)if(j.close&&j.top){const t=j.top();if(t)return t;}return null;};
+const shiftOver=(pr,live)=>{const t=shiftTop(live);return t?t[0]:pr;};
+function shiftOverUse(){const t=shiftTop(true);if(!t)return false;t[1]();return true;}
 
 /* ---- co-op ---- */
 function shiftState(s){const S=SHF.on;if(!S){s.PZ=SHF.sent?0:null;return;}   /* 0: I was, but I'm not now. null would only mean there's nothing new */

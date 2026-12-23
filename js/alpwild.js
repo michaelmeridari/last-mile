@@ -134,7 +134,7 @@ const CHOUGH_AT=(()=>{const c=YARD_BITS.find(b=>b.name==='church'&&Math.hypot(b.
 /* ---- Bruno: sits by the café door in Edelfirn, gets up to meet whoever's on foot, and walks along with them a little way ---- */
 const BRUNO={im:awInst(brunoG,awMat('b',.68,-.36,.75,true),1),ph:0,s:1,yaw:0,pat:0,pats:0,wt:0};
 {const s=SHELLS.find(s=>s.type==='cafe'&&s.z<NV_Z&&placeOf(s.x,s.z).name==='Edelfirn');if(s){const a=toWorld(s,3.3,9.0);BRUNO.hx=a[0];BRUNO.hz=a[1];BRUNO.hy=Math.atan2(-s.ox,-s.oz);BRUNO.x=a[0];BRUNO.z=a[1];BRUNO.yaw=BRUNO.hy;}}
-function updateBruno(dt,live,R,px,pz){const b=BRUNO,on=b.hx!==undefined&&Math.hypot(b.hx-px,b.hz-pz)<240;b.im.visible=on;if(!on)return;
+function updateBruno(dt,live,R,px,pz){const b=BRUNO,on=b.hx!==undefined&&Math.hypot(b.hx-px,b.hz-pz)<240;b.im.visible=on;if(b.duty&&b.duty(dt,live)||!on)return;
   let t=null,td=22;for(const[x,z,k]of R){const d=Math.hypot(x-b.hx,z-b.hz);if(!k&&d<td&&!(P.inside&&x===px)){td=d;t=[x,z];}}
   let tx=b.hx,tz=b.hz,stop=.3;if(t){tx=t[0];tz=t[1];stop=1.35;}const dx=tx-b.x,dz=tz-b.z,l=Math.hypot(dx,dz);let sp=l>stop+(b.v>.1?0:.5)?Math.min(3.4,1.2+(l-stop)*.7):0;
   if(sp&&dt>0){const X=b.x+dx/l*sp*dt,Z=b.z+dz/l*sp*dt,c=collideWorld(X,Z,.42,b.y);b.x=c.x;b.z=c.z;}b.v=lerp(b.v||0,sp,Math.min(1,dt*5));
