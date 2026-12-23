@@ -48,7 +48,7 @@ function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=JACKETS[look[1]
     /* a padded elbow */
     if(J.elbow){const a=B.arm;pkSheet(p,[[-.052,.012,.004],[-.040,.030,.016],[0,.036,.021],[.028,.027,.016],[.040,.010,.004]].map(([y,w,d])=>[-1,-.6,0,.6,1].map(u=>[-u*w*a,y,(.0525+d*(1-u*u)-.010-.016*u*u)*a])),J.elbow,{open:true});}
     if(J.fcuff)winterCuff(p,J,B.arm);}
-  const T1=(t,x,z,A)=>Q.skirt&&t<.07?Q.belt:(Q.f&&Q.f(t,x,z,A))||Q.b,LG0=B.leg,LG=LG0*(Q.fat||1);
+  const T1=(t,x,z,A)=>Q.skirt&&t<.16?Q.belt:(Q.f&&Q.f(t,x,z,A))||Q.b,LG0=B.leg,LG=LG0*(Q.fat||1);
   if(k==='thigh'){const H=B.hip*(Q.skirt?.94:1),w=y=>Q.skirt&&y>-.14?LG*lerp(.98,.74,smooth(-.14,.01,y)):y>-.06?LG0*H:lerp(LG0,LG,smooth(-.08,-.18,y));let R=stRows([[.075,.030,.045,.045,.006],[.058,.066,.080,.085,.006],[.02,.0840,.0960,.1040,.004],[-.06,.0855,.0980,.1030,.002],[-.16,.0800,.0930,.0910,-.002],[-.27,.0700,.0810,.0760,-.004],[-.37,.0625,.0700,.0680,-.004],[-.43,.0590,.0640,.0660,-.002],[-.475,.0540,.0560,.0620,.000],[-.500,.030,.030,.036,.004]],(Q.ts||[]).map(t=>-t)).map(r=>[r[0],r[1]*w(r[0]),r[2]*w(r[0]),r[3]*w(r[0]),r[4]]).reverse();
     const E=r=>[r[0],0,0,0,r[4]];stPat(p,[E(R[0]),...R,E(R[R.length-1])].map(r=>pkRing(Q.sg||16,r[0],r[1],r[2],r[3],0,r[4]||0,.95)),(x,y,z,A)=>T1(-y,x,z,A));
     for(const s of Q.skirt?[]:Q.wide>.005?[1]:[-1,1])pkPatch(p,(u,v)=>{const y=lerp(-.40,.01,v),q=pkLin(-y,[[0,.0845*H],[.06,.0855*H],[.0601,.0855],[.16,.0800],[.27,.0700],[.40,.0607]])*LG;return[s*(q+.0014),y,-u*s*(Q.wide||.0022)];},1,6,Q.d);
