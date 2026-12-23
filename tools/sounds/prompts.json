@@ -2015,5 +2015,45 @@
   "prompt": "A brass counter service bell struck once in a small restaurant, bright ding, short ring.",
   "seconds": 1.2,
   "takes": 1
+ },
+ "hoof-road": {
+  "prompt": "One single horseshoe hoof step on stone cobbles, hollow clop, close, dry, no other sounds",
+  "seconds": 0.5,
+  "takes": 3
+ },
+ "hoof-grass": {
+  "prompt": "One single heavy horse hoof thud on soft turf, close, dull, no other sounds",
+  "seconds": 0.5,
+  "takes": 3
+ },
+ "hoof-sand": {
+  "prompt": "One single horse hoof step in deep dry sand, soft thump and scuff, close",
+  "seconds": 0.5,
+  "takes": 3
+ },
+ "horse-snort": {
+  "prompt": "A relaxed horse snorting once, lips fluttering, close, outdoors, quiet",
+  "seconds": 1.5,
+  "takes": 2
+ },
+ "horse-nicker": {
+  "prompt": "A horse nickering softly and low to greet somebody it knows, close",
+  "seconds": 2,
+  "takes": 2
+ },
+ "horse-munch": {
+  "prompt": "A horse crunching a carrot, three or four wet crunches, close",
+  "seconds": 2,
+  "takes": 2
+ },
+ "horse-land": {
+  "prompt": "A horse landing on turf after a small jump, two quick heavy thuds and a creak of leather",
+  "seconds": 1,
+  "takes": 2
+ },
+ "horse-mount": {
+  "prompt": "Somebody settling into a leather saddle, a creak of leather and a small jingle of a stirrup",
+  "seconds": 1.5,
+  "takes": 1
  }
 }

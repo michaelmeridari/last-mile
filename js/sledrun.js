@@ -248,7 +248,7 @@ function slOthers(dt,live){const now=performance.now()/1000;
 function slSeat(c,V){V.tilt.updateMatrixWorld(true);V.tilt.matrixWorld.decompose(c.g.position,c.g.quaternion,_slS);}
 
 /* ================= standing about: what E would do ================= */
-function slSpotE(){if(!P.foot||P.inside||AB.foot>=0)return'';if(SLD.held){if(SLD.mode===2){const m=COOP.mates.get(SLD.pas);return m&&m.sl&&m.sl.v<1?'out':'';}const r=SLD.run;if(r&&r.stage==='set')return r.t0?'':'quit';if(SLD.v>.15||SLD.tum||r&&r.stage==='go')return'';const T=SLD.S.T,d=Math.min(SLD.s,T.len-SLD.s);return d<46?'home':'down';}
+function slSpotE(){if(!P.foot||P.inside||AB.foot>=0||HO.me>=0)return'';if(SLD.held){if(SLD.mode===2){const m=COOP.mates.get(SLD.pas);return m&&m.sl&&m.sl.v<1?'out':'';}const r=SLD.run;if(r&&r.stage==='set')return r.t0?'':'quit';if(SLD.v>.15||SLD.tum||r&&r.stage==='go')return'';const T=SLD.S.T,d=Math.min(SLD.s,T.len-SLD.s);return d<46?'home':'down';}
   for(const S of SLSITES){const b=S.T.bb;if(FT.x<b[0]-80||FT.x>b[1]+80||FT.z<b[2]-80||FT.z>b[3]+80)continue;
     for(const[id,m]of COOP.mates)if(m.sl&&m.s.sd&&m.s.sd.mode===1&&SLSITES[m.sl.site]===S&&S.veh==='sled'&&m.sl.v<1.2&&Math.hypot(m.sl.x-FT.x,m.sl.z-FT.z)<2.3&&!m.sl.pas){SLD.near=id;return'ride';}
     if(SLD.mode===3&&SLD.S===S){if(Math.hypot(SLD.x-FT.x,SLD.z-FT.z)<2.0)return'back';}
