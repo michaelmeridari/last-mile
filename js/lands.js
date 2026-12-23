@@ -15,6 +15,7 @@
             roads(),                                               called once every other road is down: landRoad() for each of yours
             plots(),                                               called once every other building has its plot: addShell and so on
             items(ti,tj), hedges(ti,tj),                           trees and walls for one 500 m tile, as in towns.js and flora.js
+            grass(x,y,z,r,col),                                    how tall the grass is there, 0 for none, and its colour by col.setRGB. r() is its chance
             row(pl,u,R,rand),                                      what stands along its streets: {kind,w,d,h,step} (towns.js)
             open(){return true},closed:'You need ...',             may this rider cross, and what to say if not. A visa check, or leave both out
             plate:[0x2f6fb0,0xf4f1e6],                             its cars' plates: colour, and a band down the left (or leave it off)
