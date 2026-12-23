@@ -329,7 +329,7 @@ function*pzInside(K,g){const v=K.nv,L=PZ_LOOK[v],b=new Room(),rn=mulberry(91+v),
       for(let q=0;q<4;q++){const a=q*Math.PI/2,ca=Math.cos(a),sa=Math.sin(a),W=(u,y,o)=>[ca*u+sa*o,y,-sa*u+ca*o];for(let i=0;i<n;i++)for(let j=0;j<2;j++){const u=-.40+i*s,y=.745-j*.09,dr=.012*Math.sin(i*1.9+q)*(j+1);b.quad(W(u,y-.09,.405+dr),W(u+s,y-.09,.405+dr),W(u+s,y,.40),W(u,y,.40),L.cloth[(i+j+1)%2]);}}
       b.st(9);b.tube([-.02,.745,-.30],[-.02,.86,-.30],.045,.042,10,0x3a5a2c);b.tube([-.02,.86,-.30],[-.02,.95,-.30],.036,.014,8,0x3a5a2c,true);b.st(0);b.tube([-.02,.95,-.30],[-.02,1.03,-.30],.011,.010,6,0xf4ecd8,true);b.st(6);b.ball(-.02,1.050,-.30,.011,0xffd070,.020);b.shade(0,0,1.6,1.6,.5);b.m=null;b.solid(x,z,.40,.40);};
   const chair=(x,z,a,no)=>{b.chair(x,z,a,v?0x9a6a3c:0x6e452b);if(no)b.seats.pop();};
-  for(const[x,z,s]of PZ_TABLES){table(x,z);chair(x+s,z,-Math.sign(s)*Math.PI/2*-1*-1,true);chair(x-s,z,Math.sign(s)*Math.PI/2,false);}
+  for(const[x,z,s]of PZ_TABLES){table(x,z);chair(x+s,z,Math.sign(s)*Math.PI/2,true);chair(x-s,z,-Math.sign(s)*Math.PI/2,false);}
   table(4.75,-2.55);chair(4.75,-1.78,0,true);chair(4.75,-3.32,Math.PI,true);table(-3.0,4.15);chair(-3.78,4.15,-Math.PI/2);chair(-2.22,4.15,Math.PI/2);
   if(v){b.at(6.02,0,2.6,0);for(const y of[1.25])0;b.m=null;}
   yield;
@@ -476,6 +476,9 @@ function pzToolMesh(K,t){const k=K.nv+t;if(PZ_TOOLS[k])return PZ_TOOLS[k];let g;
   else g=pzGeo(p=>{for(let i=0;i<(t==='z'||t==='Z'?5:3);i++)pzPiece(p,t,(i%2)*.018-.009,.004*i,(i>>1)*.016-.008,i*2.1,0,i*.37+.1);});
   const m=new THREE.Mesh(g,t==='peel'?PZ_FOODM({gl:0}):pzTopMat());m.frustumCulled=false;m.visible=false;return PZ_TOOLS[k]=m;}
 function pzHoldTool(K,t,u,h,w,ry,W){if(K.tool&&K.tool.userData.t!==t)K.tool.visible=false;if(!t){K.tool=null;return;}const m=K.tool=pzToolMesh(K,t);m.userData.t=t;if(m.parent!==scene)scene.add(m);m.visible=true;m.position.set(...W.at(u,h,w));m.rotation.set(0,W.sh.g.rotation.y+W.yaw+(ry||0),0);}
+/* 48 pieces is as many as get sent to your mate. Past that a new one goes on where one of whatever there's most of comes off,
+   so you're never told no with the last topping in your hand */
+function pzRoom(it,t){if(it.tp.length<48)return;const n={};for(const p of it.tp)n[p[0]]=(n[p[0]]||0)+1;const c=Object.keys(n).sort((a,b)=>n[b]-(b===t?1.5:0)-n[a]+(a===t?1.5:0))[0];it.tp.splice(it.tp.findIndex(p=>p[0]===c),1);it.rev=(it.rev||0)+1;}
 function pzBench(K,k){const S=pzOn(K);let it=pzAt(K,k);const c=PZ_CDEEP,W=shiftWork({id:k,sh:K.sh,x:PZ_BENCH[k],z:-1.35,yaw:Math.PI,y:PZ_TOP,u:[-.76,.76],w:[-.02,.93],eye:[0,.74,-.27],look:[0,0,.475],fov:53,tool:null,
    leave(){pzHoldTool(K,null);},
    down(){it=pzAt(K,k);const u=W.cu,w=W.cw,near=(p,r)=>Math.hypot(u-p[0],w-p[1])<r;W.go=[u,w];W.bin=near(PZ_SCRAP,.075)?W.bin:0;
@@ -507,7 +510,7 @@ function pzBench(K,k){const S=pzOn(K);let it=pzAt(K,k);const c=PZ_CDEEP,W=shiftW
   /* whatever's in your hand goes on where you're pointing */
   function put(dt){const u=W.cu,w=W.cw,[x,z]=loc(u,w),e=Math.hypot(x,z)/pzEdge(it,Math.atan2(z,x)),L=W.last,far=L?Math.hypot(u-L[0],w-L[1]):9,t=W.tool,ch=t===K.cheese;
     if(t.length===2){if(e>.97||far<.026)return;if(it.sp.length&&it.sa!==t[1]){if(!W.mix){W.mix=1;toast('One sauce is plenty');}return;}if(it.sp.length>=42)return;it.sa=t[1];it.sp.push([pzq(x),pzq(z)]);W.last=[u,w];if(it.sp.length%4===1){pzSnd('pizza-sauce',.4,1.2);}pzTouch(K,it);return;}
-    W.ct=(W.ct||0)-dt;if(ch?far<.012&&W.ct>0:far<.046)return;if(e>1)return;if(it.tp.length>=48){toast('It won\'t hold any more');W.held=false;return;}W.last=[u,w];W.ct=.11;const j=ch?.017:.004;const px=x+(Math.random()-.5)*2*j,pz=z+(Math.random()-.5)*2*j;if(Math.hypot(px,pz)/pzEdge(it,Math.atan2(pz,px))>.97)return;it.tp.push([t,pzq(px),pzq(pz)]);pzSnd('pizza-sprinkle',.35);pzTouch(K,it);}
+    W.ct=(W.ct||0)-dt;if(ch?far<.012&&W.ct>0:far<.046)return;if(e>1)return;W.last=[u,w];W.ct=.11;const j=ch?.017:.004;const px=x+(Math.random()-.5)*2*j,pz=z+(Math.random()-.5)*2*j;if(Math.hypot(px,pz)/pzEdge(it,Math.atan2(pz,px))>.97)return;pzRoom(it,t);it.tp.push([t,pzq(px),pzq(pz)]);pzSnd('pizza-sprinkle',.35);pzTouch(K,it);}
 }
 /* what's still to do, in as few words as will do. Only what the ticket says and what you can see */
 function pzHint(K,it,W){const T=it&&it.tk<90?pzTk(K,it.tk):pzNext(K),up='  ·  E: ';if(!it)return T||S_open()?'Take a ball of dough from the box'+'  ·  E: Step back':'Nothing on the rail. You can make one anyway';
