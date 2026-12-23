@@ -15,6 +15,9 @@
             roads(),                                               called once every other road is down: landRoad() for each of yours
             plots(),                                               called once every other building has its plot: addShell and so on
             items(ti,tj), hedges(ti,tj),                           trees and walls for one 500 m tile, as in towns.js and flora.js
+            ground(x,z,m),                                         the ground with its own roads cut in (as nvGround): leave it off for Aldmoor's way
+            sea(x,z),shore:[[x,z],...],isles:[[..]],               its sea: metres out on the water, minus inland; its coast from the border on, and islands, for the map
+            fw:-.3,ownSigns:true,farS:160,                         -.3 paints the ground with dalm() in terrain.js; its own town signs; corners of the far sheet
             grass(x,y,z,r,col),                                    how tall the grass is there, 0 for none, and its colour by col.setRGB. r() is its chance
             row(pl,u,R,rand),                                      what stands along its streets: {kind,w,d,h,step} (towns.js)
             open(){return true},closed:'You need ...',             may this rider cross, and what to say if not. A visa check, or leave both out
@@ -131,8 +134,9 @@ function landRoad(name,cls,line,o){o=o||{};const rc=RC[cls],L=line.map(WP),st=o.
   const pins=[];for(const e of[0,1]){const p=r.pts[e?n:0],m=roadEnd(p.x,p.z,30);if(m)for(let i=0;i<=Math.ceil((m.r.half+1)/st);i++)pins.push({i:e?n-i:i,y:m.y});}
   const h=easeProfile(gradeLimit(boxSmooth(r.pts.map(p=>rawH(p.x,p.z)),4),st,rc.grade),EASE[cls]||160,pins);r.pts.forEach((p,i)=>p.y=h[i]);markDone(r);ROADS.push(r);return r;}
 /* its hills as seen from beyond the streamed tiles: a sheet like Aldmoor's, one strip at a time */
-function*landFar(L){const S=160,x0=L.x0-(L.side<0?3200:0),nx=Math.ceil((L.x1-L.x0+3200)/S)+1,z0=L.z0-3200,nz=Math.ceil((L.z1-L.z0+6400)/S)+1,pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),aF=new Float32Array(nx*nz),idx=[];
-  for(let j=0;j<nz;j++){for(let i=0;i<nx;i++){const x=Math.min(x0+i*S,L.side<0?L.x1:1e9),z=z0+j*S,k=j*nx+i,h=rawH(x,z),c=colourAt(x,z,h,0);pos.set([x,h-2.5,z],k*3);col.set([c.r,c.g,c.b],k*3);if(i&&j)idx.push(k-nx-1,k-1,k-nx,k-nx,k-1,k);}yield;}
+function*landFar(L){if(L.side>0&&farSheet){const p=farSheet.geometry.attributes.position;for(let i=0;i<p.count;i++)if(p.getX(i)>L.x0+170&&p.getZ(i)>L.z0&&p.getZ(i)<L.z1)p.setY(i,-60);p.needsUpdate=true;}
+  const S=L.farS||160,x0=L.x0-(L.side<0?3200:0),nx=Math.ceil((L.x1-L.x0+3200)/S)+1,z0=L.z0-3200,nz=Math.ceil((L.z1-L.z0+6400)/S)+1,pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),aF=new Float32Array(nx*nz),idx=[];
+  for(let j=0;j<nz;j++){for(let i=0;i<nx;i++){const x=Math.min(x0+i*S,L.side<0?L.x1:1e9),z=z0+j*S,k=j*nx+i,h=rawH(x,z),c=colourAt(x,z,h,0);aF[k]=L.fw||0;pos.set([x,h-2.5,z],k*3);col.set([c.r,c.g,c.b],k*3);if(i&&j)idx.push(k-nx-1,k-1,k-nx,k-nx,k-1,k);}yield;}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
   const m=new THREE.Mesh(g,farMat);m.frustumCulled=false;m.matrixAutoUpdate=false;scene.add(m);}
 

@@ -191,6 +191,17 @@ function dalmalioRoads(){
   soon({far:'dalmalio'},()=>landFar(LANDS.dalmalio));}
 function roadAlong(r,s){let lo=1,hi=r.n-1;while(lo<hi){const m=(lo+hi)>>1;if(r.pts[m].s<s)lo=m+1;else hi=m;}const a=r.pts[lo-1],b=r.pts[lo],t=clamp((s-a.s)/((b.s-a.s)||1),0,1);return{x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),z:lerp(a.z,b.z,t),tx:a.tx,tz:a.tz,i:lo};}
 
+/* ---- plots ---- */
+const DMBLD=[];
+const dmInside=(b,x,z,m)=>{const dx=x-b.x,dz=z-b.z,c=Math.cos(b.rot),s=Math.sin(b.rot);return Math.abs(dx*c-dz*s)<b.w/2+m&&Math.abs(dx*s+dz*c)<b.d/2+m;};
+function dmPlots(){}
+
+/* ---- warmer light and a little haze, by how far over the border you are ---- */
+{const was=applyTime,a=new THREE.Color(),b=new THREE.Color();applyTime=function(h,rain){const n=was(h,rain),k=FX.dm=smooth(DMB.x0-900,DMB.x0+1900,bodyX());if(!k)return n;const day=1-n,dry=1-rain*.8;
+  skyU.top.value.lerp(a.set(0x2c74c8),k*.55*day*dry);skyU.hor.value.lerp(a.setRGB(.86,.83,.74),k*.42*day*dry);scene.fog.color.copy(skyU.hor.value);
+  scene.fog.far=lerp(scene.fog.far,lerp(11500,5200,n)*(1-rain*.6),k);scene.fog.near=lerp(scene.fog.near,lerp(380,120,n)*(1-rain*.7),k);
+  sun.color.lerp(b.set(0xffe2b4),k*.5*day);sun.intensity*=1+.16*k*day*dry;hemi.groundColor.lerp(a.setRGB(.74,.62,.44),k*.6*day);skyU.sunC.value.copy(sun.color);return n;};}
+
 /* ---- colours: baked grass, red earth, pale rock ---- */
 function dmColour(x,z,h,sl,C){
   if(h<0){const k=smooth(0,-14,h);C.setRGB(lerp(.80,.34,k),lerp(.74,.42,k),lerp(.58,.42,k));return;}
@@ -202,4 +213,8 @@ function dmColour(x,z,h,sl,C){
   if(Math.hypot(x-DMFUMO.x,z-DMFUMO.z)<1300){_c1.setRGB(.24,.21,.20);C.lerp(_c1,.55+.4*smooth(120,300,h));}}
 
 addLand({k:'dalmalio',name:'Dalmalio',...DMB,flag:[0x2f6fb0,0xf4f1e6,0xc8643c],raw:dmRaw,ground:dmGround,sea:dmSea,colour:dmColour,top:1100,ownSigns:true,
-  plate:[0x2f6fb0,0xf4f1e6],roads:dalmalioRoads,files:[]});
+  fw:-.3,farS:125,edge:dmEdge,
+  /* the shore on the map, carried on round the outside of the sea; and the island */
+  shore:DMC.filter(p=>p[0]>DMB.x0).map(p=>[p[0],p[1]]).concat([[DMB.x1,DMB.z0],[DMB.x1,16000]]),isles:[Array.from({length:24},(_,i)=>[DMFUMO.x+Math.cos(i/24*6.283)*DMFUMO.r,DMFUMO.z+Math.sin(i/24*6.283)*DMFUMO.r])],
+  plate:[0x2f6fb0,0xf4f1e6],roads:dalmalioRoads,plots:()=>dmPlots(),row:()=>null,
+  files:['js/dmland.js'],stubs:{updateDalmalio(){}}});

@@ -200,6 +200,17 @@ vec3 alpine(vec2 w,float y,vec3 N,float t,float far,float px){
   float tr=vn(w*.13)*.55+vn(w*.29+5.)*.45;vec3 wood=mix(vec3(.060,.095,.080),vec3(.15,.20,.175),tr);wood=mix(wood,vec3(.50,.55,.60),smoothstep(.50,.85,tr)*smoothstep(110.,420.,y)*.55);
   c=mix(c,wood,far*smoothstep(.16,.42,t+(a2-.5)*.25+(a3-.5)*.3)*.94);
   return c;}
+/* Dalmalio (js/am/dalmalio.js): c is baked grass and red earth, worked over with stones, tufts and pale limestone in layers on the steep faces */
+vec3 dalm(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.5,.08,px),md=smoothstep(2.2,.4,px);
+  float a=vn(w*.031),b=vn(w*.16+3.),d=vn(w*.83+7.),e=vn(w*4.1),f=vn(w*11.);
+  c*=.80+.20*a+.16*b+((d-.5)*.26)*md+((e-.5)*.34+(f-.5)*.22)*nr;
+  c=mix(c,vec3(.36,.39,.19)*(.7+.6*d),smoothstep(.62,.80,vn(w*.42+19.)*.6+b*.4)*.55*md);
+  float sn=smoothstep(.80,.87,vn(w*1.35+31.))*smoothstep(.55,.7,vn(w*.07+2.));c=mix(c,vec3(.70,.67,.58)*(.75+.4*e),sn*.8*md);
+  vec2 q=vec2(abs(N.x)>abs(N.z)?w.y:w.x,y);float cr=vn(q*vec2(.33,.11)+a*3.),lay=vn(vec2(y*.33+a*6.+(w.x+w.y)*.01,b*2.)),fi=vn(q*vec2(1.3,2.6)),gr=vn(q*7.);
+  vec3 rock=mix(vec3(.62,.575,.485),vec3(.80,.765,.68),lay*.75+fi*.25)*(.64+.42*cr)*(1.-.20*md*smoothstep(.55,.35,fi))*(1.-nr*.22*(gr-.3));
+  rock=mix(rock,vec3(.60,.42,.28),smoothstep(.62,.82,vn(q*vec2(.09,.03)+11.))*.45);
+  c=mix(c,rock,smoothstep(.13,.30,st+(b-.5)*.12+(d-.5)*.09));
+  return c;}
 /* the mouths of the nearest tunnels, so no ground comes through into them. A: middle of the box, half its length. B: direction, half width, height */
 bool inBore(vec3 p){for(int i=0;i<2;i++){vec3 d=p-uClipA[i].xyz;float f=dot(d.xz,uClipB[i].xy),l=abs(dot(d.xz,vec2(-uClipB[i].y,uClipB[i].x)));if(abs(f)<uClipA[i].w&&l<uClipB[i].z&&d.y>-.6&&d.y<uClipB[i].w)return true;}return false;}
 `;
@@ -211,6 +222,7 @@ vec3 crop(float k,out float rw){rw=0.;
   return vec3(.3,.4,.2);}
 `;
 const GROUND_COLOR=`if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));diffuseColor.rgb=alpine(w,vWP.y,normalize(vNW),clamp(-vFw-1.,0.,1.),smoothstep(1500.,2100.,distance(w,cameraPosition.xz)),px);}
+ else if(vFw<-.1){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));diffuseColor.rgb=dalm(diffuseColor.rgb,w,vWP.y,normalize(vNW),px)*(1.-uRain*.2);}
  else{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));
   float n1=vn(w*.021),n2=vn(w*.13+4.),n3=vn(w*.9),n4=vn(w*4.3);
   vec3 c=diffuseColor.rgb;
@@ -227,7 +239,7 @@ const GROUND_COLOR=`if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),lengt
   c*=1.+((n3-.5)*.20*smoothstep(1.4,.3,px)+(n4-.5)*.26*smoothstep(.3,.05,px));
   c=mix(c,c*vec3(1.09,1.02,.82),smoothstep(.5,.8,vn(w*.006+20.))*.6);
   diffuseColor.rgb=c*(1.-uRain*.22);}`;
-const terrainMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'ground',uniforms:{uF:{value:fieldTex},...BORE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG,color:'if(vFw<-.5&&inBore(vWP))discard;\n'+GROUND_COLOR});
+const terrainMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'ground',uniforms:{uF:{value:fieldTex},...BORE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG,color:'if(vFw<-.1&&inBore(vWP))discard;\n'+GROUND_COLOR});
 const TILES=new Map();
 function buildTile(ti,tj,res){
   const n=Math.round(TILE/res)+1,x0=ti*TILE,z0=tj*TILE,nv=NVON&&(tj+1)*TILE<=NV_Z&&!(LANDX.length&&landX(x0+9,z0+9));
@@ -240,7 +252,7 @@ function buildTile(ti,tj,res){
     pos[k]=x;pos[k+1]=h;pos[k+2]=z;
     const hx=H[jj*n+Math.min(n-1,ii+1)]-H[jj*n+Math.max(0,ii-1)],hz=H[Math.min(n-1,jj+1)*n+ii]-H[Math.max(0,jj-1)*n+ii];
     if(nv){if(!edge){nvRaw(x,z);aF[j*N2+i]=-1-nvTree(x,z,h,Math.hypot(hx,hz)/(2*res));}else aF[j*N2+i]=-1.3;continue;}
-    const c=colourAt(x,z,H[jj*n+ii],Math.hypot(hx,hz)/(2*res));col[k]=c.r;col[k+1]=c.g;col[k+2]=c.b;{let w=fieldW(x,z,H[jj*n+ii]);if(w>0){const r=roadAt(x,z);if(r)w*=smooth(r.r.half+2,r.r.half+11,r.d);}aF[j*N2+i]=w;}}
+    const c=colourAt(x,z,H[jj*n+ii],Math.hypot(hx,hz)/(2*res));col[k]=c.r;col[k+1]=c.g;col[k+2]=c.b;{let w=LANDX.length&&landX(x,z)?landX(x,z).fw||0:fieldW(x,z,H[jj*n+ii]);if(w>0){const r=roadAt(x,z);if(r)w*=smooth(r.r.half+2,r.r.half+11,r.d);}aF[j*N2+i]=w;}}
   const idx=[];for(let j=0;j<N2-1;j++)for(let i=0;i<N2-1;i++){const a=j*N2+i,b=a+1,c=a+N2,d=c+1;idx.push(a,c,b,b,c,d);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));
   g.setIndex(idx);
@@ -258,6 +270,7 @@ function meshH(x,z){const t=TILES.get(Math.floor(x/TILE)+','+Math.floor(z/TILE))
 /* ---- the rest of the kingdom: one coarse sheet for the whole map, seen beyond the streamed tiles ---- */
 const farMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'far',uniforms:{uF:{value:fieldTex},...BORE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG,
   color:'if(distance(vWP.xz,cameraPosition.xz)<2050.)discard;\n'+GROUND_COLOR,beam:false});
+let farSheet=null;      /* lands.js takes it down past the border, where a country has a sheet of its own */
 {const S=160,x0=WB.x0-3200,z0=NV_Z,nx=Math.ceil((WB.x1-WB.x0+6400)/S)+1,nz=Math.ceil((WB.z1-NV_Z+3200)/S)+1;       /* Norvale has a sheet of its own (norvale.js) */
  const pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),aF=new Float32Array(nx*nz),idx=[];
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*S,z=z0+j*S,k=j*nx+i;let h=rawH(x,z);
@@ -267,7 +280,7 @@ const farMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,s
    pos.set([x,h-2.5,z],k*3);col.set([c.r,c.g,c.b],k*3);
    if(i&&j)idx.push(k-nx-1,k-1,k-nx,k-nx,k-1,k);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
- const m=new THREE.Mesh(g,farMat);m.frustumCulled=false;m.matrixAutoUpdate=false;scene.add(m);}
+ const m=farSheet=new THREE.Mesh(g,farMat);m.frustumCulled=false;m.matrixAutoUpdate=false;scene.add(m);}
 let terrainQueue=0;
 /* other modules can stream their own things with the tiles: {build(ti,tj)->Object3D|null}. Built once per tile, removed with it. */
 const TILE_HOOKS=[];
@@ -293,9 +306,15 @@ function updateTerrain(cx,cz,ms){
 }
 
 /* ---------- water: the sea follows the camera; rivers and tarns are ribbons and discs ---------- */
-const waterMat=worldFX(new THREE.MeshPhongMaterial({color:0x2b5570,specular:0x667788,shininess:90,transparent:true,opacity:.93}),{key:'water',uniforms:{uSky:skyU.hor},frag:'uniform vec3 uSky;',
+/* how deep it is off Dalmalio (dmland.js fills it in): turquoise over the sand, out to deep blue. Red is the depth, 0 to 16 m */
+const DMSEA={value:new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1,THREE.RGBAFormat)};DMSEA.value.needsUpdate=true;
+const waterMat=worldFX(new THREE.MeshPhongMaterial({color:0x2b5570,specular:0x667788,shininess:90,transparent:true,opacity:.93}),{key:'water',uniforms:{uSky:skyU.hor,uDmD:DMSEA},frag:'uniform vec3 uSky;uniform sampler2D uDmD;',
   color:`{vec2 w=vWP.xz;float px=length(fwidth(w)),a=vn(w*.22+uTime*.35)+vn(w*.5-uTime*.5)*.6+vn(w*1.6+uTime*.9)*.35;vec3 V=normalize(cameraPosition-vWP);float fr=pow(1.-clamp(V.y,0.,1.),3.);
-    diffuseColor.rgb=mix(vec3(.10,.24,.29)*(.8+.3*a*smoothstep(6.,.5,px)),uSky,.12+.62*fr);diffuseColor.rgb+=smoothstep(1.35,1.6,a)*smoothstep(3.,.4,px)*.10*(1.-uNight*.8);}`});
+    diffuseColor.rgb=mix(vec3(.10,.24,.29)*(.8+.3*a*smoothstep(6.,.5,px)),uSky,.12+.62*fr);diffuseColor.rgb+=smoothstep(1.35,1.6,a)*smoothstep(3.,.4,px)*.10*(1.-uNight*.8);
+    if(vWP.x>30000.){float k=smoothstep(30000.,31600.,vWP.x),D=texture2D(uDmD,clamp((w-vec2(30000.,-22000.))/vec2(17000.,25500.),0.,1.)).r*16.,D2=D+(vn(w*.05)-.5)*min(D,3.)*.7;
+      vec3 c=mix(vec3(.27,.66,.62),vec3(.05,.44,.53),smoothstep(.3,3.2,D2));c=mix(c,vec3(.018,.21,.38),smoothstep(3.,11.,D2));c*=(.86+.20*a*smoothstep(6.,.5,px))*(1.-uNight*.80)*(1.-uRain*.35);c=mix(c,uSky,.05+.55*fr);
+      float gl=smoothstep(1.32,1.55,a)*smoothstep(3.,.4,px)*.16*(1.-uNight*.8),wv=sin(D*5.5-uTime*.9+vn(w*.06)*5.),fo=smoothstep(.62,.05,D+.16*wv+(vn(w*.7+uTime*.2)-.5)*.35)*smoothstep(2.4,.5,px)+.55*smoothstep(.86,1.,wv)*smoothstep(1.3,.5,D)*smoothstep(.35,.7,vn(w*.33))*smoothstep(2.,.4,px);
+      c+=gl;c=mix(c,vec3(.93,.95,.93)*(1.-uNight*.75),clamp(fo,0.,1.)*.8);diffuseColor.rgb=mix(diffuseColor.rgb,c,k);diffuseColor.a=mix(diffuseColor.a,mix(.42,.97,smoothstep(.0,3.4,D)),k);}}`});
 const seaMesh=new THREE.Mesh(new THREE.PlaneGeometry(44000,44000),waterMat);seaMesh.rotation.x=-Math.PI/2;seaMesh.position.y=0;scene.add(seaMesh);
 for(const r of RIVERS){
   const pos=[],idx=[];

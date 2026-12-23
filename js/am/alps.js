@@ -61,7 +61,7 @@ nvLater(function*(){for(const r of NVROADS){if(!r.tunnel)continue;for(let i0=0;i
     const l=new THREE.Mesh(g.build(),tunnelLightMat);nvBig(l);}
   for(let k=0;k<r.n;k++){const p=r.pts[k];for(const s of[-1,1])addRect(p.x-p.tz*s*(r.half+1.5),p.z+p.tx*s*(r.half+1.5),.4,3,Math.atan2(p.tx,p.tz),p.y-2,p.y+8);}}});
 /* portals: local x across, z going in */
-nvLater(function*(){for(const q of PORTALS){yield;const rot=Math.atan2(q.tx,q.tz),g=new GB(),hw=q.hw,hh=q.hh,A=archPts(hw,hh,10),W=hw+7,T=hh+2.1;g.at(q.x,q.y,q.z,rot);
+nvLater(function*(){for(const q of PORTALS){if(q.dm)continue;yield;const rot=Math.atan2(q.tx,q.tz),g=new GB(),hw=q.hw,hh=q.hh,A=archPts(hw,hh,10),W=hw+7,T=hh+2.1;g.at(q.x,q.y,q.z,rot);
   const F=-1.2;   /* the face stands a little out from the rock */
   /* the face, cut round the arch: a strip from the arch out to the edge of the wall */
   const out=([u,v])=>v<hh*.52?[Math.sign(u)*W,v]:Math.abs(u)/hw>.72?[Math.sign(u)*W,hh*.52+(T-hh*.52)*Math.min(1,(v-hh*.52)/(hh*.48)*1.5)]:[u/.72/hw*W,T];

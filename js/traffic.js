@@ -20,7 +20,7 @@ for(let k=0;k<TRAFFIC_N;k++){
 /* roads that go nowhere (car parks, the racetrack's drive, street ends): nothing drives up one just to queue at the bottom.
    Worked inwards from every loose end, unless it runs off the edge of the map, where cars do come and go */
 const NOWHERE=new Set();
-{const deg=new Map(),ok=e=>e.r.cls in SPAWN_W&&!NOWHERE.has(e),run=new Map(),edge=n=>n.x<WB.x0+60||n.x>WB.x1-60||n.z<WB.z0+60||n.z>WB.z1-60;
+{const deg=new Map(),ok=e=>e.r.cls in SPAWN_W&&!NOWHERE.has(e),run=new Map(),edge=n=>LANDX.length&&landX(n.x,n.z)?false:n.x<WB.x0+60||n.x>WB.x1-60||n.z<WB.z0+60||n.z>WB.z1-60;
  const left=n=>n.out.filter(ok),q=GNODES.filter(n=>left(n).length===1&&!edge(n));
  while(q.length){const n=q.pop(),l=left(n);if(l.length!==1||edge(n))continue;const e=l[0],len=(run.get(n)||0)+e.len;if(len>1600||e.a===e.b)continue;NOWHERE.add(e);const m=e.a===n?e.b:e.a;run.set(m,Math.max(run.get(m)||0,len));if(left(m).length===1)q.push(m);}}
 const EGRID=new Map(),EG_S=500;
