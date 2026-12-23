@@ -1616,5 +1616,369 @@
   "prompt": "A pet canary in a small quiet room, a few bright chirps and a short trill.",
   "seconds": 2,
   "takes": 2
+ },
+ "radio-varnholt-1": {
+  "prompt": "Instrumental Nordic folk pop with nyckelharpa, fingerpicked acoustic guitar, warm bass and soft stomping drums, 96 bpm, a mountain road opening out above a frozen lake.",
+  "seconds": 115,
+  "music": true,
+  "takes": 1
+ },
+ "radio-varnholt-2": {
+  "prompt": "Instrumental gentle Scandinavian folk with hardanger fiddle, piano and brushed drums, 84 bpm, snow falling on wooden houses, hopeful.",
+  "seconds": 115,
+  "music": true,
+  "takes": 1
+ },
+ "radio-varnholt-3": {
+  "prompt": "Instrumental driving Nordic indie folk with layered acoustic guitars, handclaps, glockenspiel and big drums, 118 bpm, heading for the pass at sunrise.",
+  "seconds": 115,
+  "music": true,
+  "takes": 1
+ },
+ "radio-varnholt-4": {
+  "prompt": "Instrumental slow Nordic folk waltz with accordion, fiddle and double bass, 3/4 time, 92 bpm, lamplight in a mountain inn.",
+  "seconds": 115,
+  "music": true,
+  "takes": 1
+ },
+ "radio-varnholt-ident": {
+  "prompt": "A short folk radio station jingle with warm layered harmony vocals singing the words 'Radio Varnholt' over fiddle and acoustic guitar, ending on a soft bell.",
+  "seconds": 6,
+  "music": true,
+  "vocals": true,
+  "takes": 1
+ },
+ "radio-piste-1": {
+  "prompt": "Instrumental euphoric Eurodance with a huge singalong synth lead, bouncing bass and four-on-the-floor drums, 134 bpm, an apres-ski terrace in full sun.",
+  "seconds": 115,
+  "music": true,
+  "takes": 1
+ },
+ "radio-piste-2": {
+  "prompt": "Instrumental tropical house with bright marimba plucks, warm bass and crisp drums, 120 bpm, blue sky over a ski slope.",
+  "seconds": 115,
+  "music": true,
+  "takes": 1
+ },
+ "radio-piste-3": {
+  "prompt": "Instrumental apres-ski party track mixing a cheeky accordion hook with stomping electronic drums and brass stabs, 128 bpm, cheerful and daft.",
+  "seconds": 115,
+  "music": true,
+  "takes": 1
+ },
+ "radio-piste-4": {
+  "prompt": "Instrumental fast melodic drum and bass with airy synths and rolling breakbeats, 174 bpm, carving down a mountain at speed.",
+  "seconds": 115,
+  "music": true,
+  "takes": 1
+ },
+ "radio-piste-ident": {
+  "prompt": "A short high-energy dance radio jingle with an excited group shouting and singing the words 'Piste F M' over a big synth riser and drop.",
+  "seconds": 6,
+  "music": true,
+  "vocals": true,
+  "takes": 1
+ },
+ "radio-klarsee-1": {
+  "prompt": "Instrumental solo felt piano, slow, sparse and intimate, with soft room noise, a frozen lake at dawn.",
+  "seconds": 115,
+  "music": true,
+  "takes": 1
+ },
+ "radio-klarsee-2": {
+  "prompt": "Instrumental ambient piece with slow bowed strings, distant bells and warm synth pads, no drums, northern lights over a valley.",
+  "seconds": 115,
+  "music": true,
+  "takes": 1
+ },
+ "radio-klarsee-3": {
+  "prompt": "Instrumental neoclassical piano with gently pulsing strings, 76 bpm, hopeful and spacious, snow outside the window.",
+  "seconds": 115,
+  "music": true,
+  "takes": 1
+ },
+ "radio-klarsee-4": {
+  "prompt": "Instrumental minimalist kalimba, harp and soft cello, slow and peaceful, ice creaking far away.",
+  "seconds": 115,
+  "music": true,
+  "takes": 1
+ },
+ "radio-klarsee-ident": {
+  "prompt": "A very quiet, short radio jingle: a single hushed voice softly singing the words 'Klarsee Quiet' over one piano chord with a long reverb.",
+  "seconds": 6,
+  "music": true,
+  "vocals": true,
+  "takes": 1
+ },
+ "radio-grubenau-1": {
+  "prompt": "Instrumental traditional brass band march with cornets, tubas and snare drum, cheerful and proud, 112 bpm, a village festival in the mountains.",
+  "seconds": 115,
+  "music": true,
+  "takes": 1
+ },
+ "radio-grubenau-2": {
+  "prompt": "Instrumental alphorn melody echoing over a valley, joined by a warm brass choir, slow and noble.",
+  "seconds": 115,
+  "music": true,
+  "takes": 1
+ },
+ "radio-grubenau-3": {
+  "prompt": "Instrumental lively alpine polka with clarinet, accordion, tuba and drums, 124 bpm, everyone dancing in a beer hall.",
+  "seconds": 115,
+  "music": true,
+  "takes": 1
+ },
+ "radio-grubenau-4": {
+  "prompt": "Instrumental brass band playing a swinging, slightly tipsy jazz tune with a cheeky trombone solo, 130 bpm, late in the evening.",
+  "seconds": 115,
+  "music": true,
+  "takes": 1
+ },
+ "radio-grubenau-ident": {
+  "prompt": "A short brass band radio jingle with a hearty male voice choir singing the words 'Grubenau Brass' over tubas and cornets, ending on a cymbal crash.",
+  "seconds": 6,
+  "music": true,
+  "vocals": true,
+  "takes": 1
+ },
+ "radio-varnholt-dj-1": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "Charlotte",
+   "Lily",
+   "Alice",
+   "Sarah"
+  ],
+  "text": "[soft Norwegian accent] Good day, good day. This is Radio Varnholt, I am Ingrid. It is minus four at the lake, and minus eleven at the top, and somebody has just come into the studio in shorts. He is from Aldmoor. We have given him soup.",
+  "takes": 1
+ },
+ "radio-varnholt-dj-2": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "Charlotte",
+   "Lily",
+   "Alice",
+   "Sarah"
+  ],
+  "text": "[soft Norwegian accent] Radio Varnholt. A small message for our visitors on motorcycles. The bends on the way up to Edelfirn are not a race. The bends on the way down, also not a race. Thank you. Now, some fiddle.",
+  "takes": 1
+ },
+ "radio-varnholt-dj-3": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "Charlotte",
+   "Lily",
+   "Alice",
+   "Sarah"
+  ],
+  "text": "[soft Norwegian accent] I am Ingrid, and I am looking out of the window. There is the lake. There is the mountain. There is my colleague, who has fallen over. He is fine. He is waving. Here is the next song.",
+  "takes": 1
+ },
+ "radio-varnholt-dj-4": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "Charlotte",
+   "Lily",
+   "Alice",
+   "Sarah"
+  ],
+  "text": "[soft Norwegian accent] The snowplough has asked me to say thank you to everyone who waved this morning. He works alone, and it means very much to him. So. Wave at the snowplough. This is Radio Varnholt.",
+  "takes": 1
+ },
+ "radio-varnholt-dj-5": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "Charlotte",
+   "Lily",
+   "Alice",
+   "Sarah"
+  ],
+  "text": "[soft Norwegian accent] A listener asks, Ingrid, how do you stay warm on two wheels? Wool, I say. Then more wool. And then you go inside. That is the whole secret. Drive kindly.",
+  "takes": 1
+ },
+ "radio-piste-dj-1": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "Charlie",
+   "Will",
+   "Roger",
+   "Liam"
+  ],
+  "text": "[energetic Austrian accent] Yes yes yes, Piste FM! I am Lukas, the sun is out, the snow is perfect, and I have already lost one ski and I do not care! Here we go!",
+  "takes": 1
+ },
+ "radio-piste-dj-2": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "Charlie",
+   "Will",
+   "Roger",
+   "Liam"
+  ],
+  "text": "[energetic Austrian accent] Piste FM! They have asked me to do the avalanche report. It is good! There is none! That is the best kind of report! Hands up in the air, but not on the chairlift please, keep them inside!",
+  "takes": 1
+ },
+ "radio-piste-dj-3": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "Charlie",
+   "Will",
+   "Roger",
+   "Liam"
+  ],
+  "text": "[energetic Austrian accent] Lukas here! Somebody has done the slalom at Edelfirn in one minute forty-eight. Gold! I did it in four minutes. Also I missed every gate. But the style! The style was incredible!",
+  "takes": 1
+ },
+ "radio-piste-dj-4": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "Charlie",
+   "Will",
+   "Roger",
+   "Liam"
+  ],
+  "text": "[energetic Austrian accent] Shout out to the couriers! Up the mountain with the parcels, down the mountain with the parcels! You are basically skiing with a motor! I love it! Next song!",
+  "takes": 1
+ },
+ "radio-piste-dj-5": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "Charlie",
+   "Will",
+   "Roger",
+   "Liam"
+  ],
+  "text": "[energetic Austrian accent] Okay, my friends, quick break, because the neighbours have complained. The neighbours are a family of marmots. They whistle at us. We play louder. This is Piste FM!",
+  "takes": 1
+ },
+ "radio-klarsee-dj-1": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "George",
+   "Bill",
+   "Daniel",
+   "Brian"
+  ],
+  "text": "[gentle Swiss German accent] Klarsee Quiet. My name is Matthis. I will not say very much.",
+  "takes": 1
+ },
+ "radio-klarsee-dj-2": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "George",
+   "Bill",
+   "Daniel",
+   "Brian"
+  ],
+  "text": "[gentle Swiss German accent] This is Klarsee Quiet. The ice on the lake is forty centimetres today. I measured it. Then I stood on it for a while. It was very nice.",
+  "takes": 1
+ },
+ "radio-klarsee-dj-3": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "George",
+   "Bill",
+   "Daniel",
+   "Brian"
+  ],
+  "text": "[gentle Swiss German accent] Somebody wrote to say I talk too much between the pieces. I have thought about this for a week. I agree. Here is some piano.",
+  "takes": 1
+ },
+ "radio-klarsee-dj-4": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "George",
+   "Bill",
+   "Daniel",
+   "Brian"
+  ],
+  "text": "[gentle Swiss German accent] Klarsee Quiet. If you are riding a motorcycle, perhaps you cannot hear me at all. That is fine. I will wait.",
+  "takes": 1
+ },
+ "radio-klarsee-dj-5": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "George",
+   "Bill",
+   "Daniel",
+   "Brian"
+  ],
+  "text": "[gentle Swiss German accent] An ibex looked in at the window during that last piece. It stayed until the end. A good listener. This is Klarsee Quiet.",
+  "takes": 1
+ },
+ "radio-grubenau-dj-1": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "Bill",
+   "George",
+   "Brian",
+   "Daniel"
+  ],
+  "text": "[strong Bavarian German accent] Grubenau Brass! I am old Hannes, forty-one years down the mine, and now they have put me in a room with a microphone. It is darker in here than it was in there. Music!",
+  "takes": 1
+ },
+ "radio-grubenau-dj-2": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "Bill",
+   "George",
+   "Brian",
+   "Daniel"
+  ],
+  "text": "[strong Bavarian German accent] That was the band's own Otto on the tuba. He has had the same tuba since he was nine. For the first years, he lived mostly inside it. Lovely man. Here is another.",
+  "takes": 1
+ },
+ "radio-grubenau-dj-3": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "Bill",
+   "George",
+   "Brian",
+   "Daniel"
+  ],
+  "text": "[strong Bavarian German accent] A request from Frau Hedda, who would like something modern. So. This one is from nineteen thirty-six. Hold on to your hat, Hedda!",
+  "takes": 1
+ },
+ "radio-grubenau-dj-4": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "Bill",
+   "George",
+   "Brian",
+   "Daniel"
+  ],
+  "text": "[strong Bavarian German accent] Now, on the road to Grubenau there is ice in the shade, there are goats in the sun, and there is my wife selling plum cake at the corner. You must stop for all three.",
+  "takes": 1
+ },
+ "radio-grubenau-dj-5": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "Bill",
+   "George",
+   "Brian",
+   "Daniel"
+  ],
+  "text": "[strong Bavarian German accent] Grubenau Brass. My doctor says I should listen to something calm. I said, Herr Doctor, this is calm. You should hear us on a Saturday. Trombones, please!",
+  "takes": 1
  }
 }

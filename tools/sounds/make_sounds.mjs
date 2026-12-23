@@ -54,21 +54,22 @@ async function voiceId(names, salt) {
   if (!voices.length) throw new Error('no voices available');
   return voices[salt % voices.length].voice_id;
 }
-async function speak(text, names, salt) {
+async function speak(text, names, salt, model) {
   // Try each named voice in turn: a premade voice may not exist on every account.
   const tries = [...(names || []).map((n) => [n]), [null]];
   let lastErr;
   for (const [n] of tries) {
     const id = n ? await voiceId([n], salt) : await voiceId([], salt);
-    try { return await speakWith(id, text); } catch (e) { lastErr = e; if (!/voice_not_found/.test(e.message)) throw e; }
+    try { return await speakWith(id, text, model); } catch (e) { lastErr = e; if (!/voice_not_found/.test(e.message)) throw e; }
   }
   throw lastErr;
 }
-async function speakWith(id, text) {
+// "model": "eleven_v3" takes directions in square brackets at the start of the text, such as an accent.
+async function speakWith(id, text, model) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${id}?output_format=mp3_44100_128`, {
       method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2', voice_settings: { stability: 0.35, similarity_boost: 0.75, style: 0.6 } }),
+      body: JSON.stringify(model ? { text, model_id: model, voice_settings: { stability: 0.5 } } : { text, model_id: 'eleven_multilingual_v2', voice_settings: { stability: 0.35, similarity_boost: 0.75, style: 0.6 } }),
     });
     if (r.ok) return Buffer.from(await r.arrayBuffer());
     const msg = await r.text();
@@ -106,7 +107,7 @@ for (const [name, p] of Object.entries(prompts)) {
     if (fs.existsSync(out)) continue;
     console.log(`${dry ? 'would make' : 'making'} ${f}`);
     if (dry) continue;
-    try { fs.writeFileSync(out, p.tts ? await speak(p.text, p.voice, name.length) : p.music ? await makeMusic(p.prompt, p.seconds, p.vocals) : await make(p.prompt, p.seconds, p.loop)); made++; }
+    try { fs.writeFileSync(out, p.tts ? await speak(p.text, p.voice, name.length, p.model) : p.music ? await makeMusic(p.prompt, p.seconds, p.vocals) : await make(p.prompt, p.seconds, p.loop)); made++; }
     catch (e) { console.error(`  ${f} failed: ${e.message}`); failed++; }
   }
 }

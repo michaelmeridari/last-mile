@@ -193,8 +193,8 @@ function frame(now){
   if(live&&aboard()>=0)pr=ferryPrompt()||pr;
   if(live)pr=bikesPrompt(pr);
   if(live)pr=borderPrompt()||pr;
-  if(live){petTick(dt);pr=petPrompt(pr);}else PET.o=null;
-  pr=skiPrompt(sitPrompt(shiftPrompt(pr,live),live),live);
+  fireTick(dt);if(live){petTick(dt);pr=petPrompt(pr);}else PET.o=null;
+  pr=skiPrompt(sitPrompt(pr,live),live);
   if(HINT.t>0){HINT.t-=Math.max(dt,.016);pr=HINT.s;}
   $('prompt').style.display=pr?'block':'none';$('prompt').textContent=keyText(pr);
   P.gpsT=(P.gpsT||0)-Math.max(dt,.016);

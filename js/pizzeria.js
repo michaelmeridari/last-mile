@@ -275,8 +275,7 @@ function pzOven(b,g,K){const[x0,z0]=PZ_OV,L=PZ_LOOK[K.nv],Y=PZ_HEARTH,R=1.08,r=m
   lg([fx-.22,Y+.06,fz+.16],[fx+.16,Y+.07,fz-.20],.055);lg([fx-.16,Y+.06,fz-.20],[fx+.12,Y+.07,fz+.20],.05);lg([fx-.24,Y+.16,fz],[fx+.18,Y+.18,fz+.02],.05);lg([fx-.02,Y+.10,fz-.24],[fx+.02,Y+.25,fz+.14],.042);
   for(let k=0;k<90;k++){const a=r()*6.28,d=Math.sqrt(r())*.34,n=r();f.cbox(fx+Math.cos(a)*d,Y+.015+r()*.02,fz+Math.sin(a)*d,.03+n*.02,.026,.03,new THREE.Color(.5+n*.5,.12+n*n*.38,.03),true);}
   g.add(new THREE.Mesh(f.build(),K.glow));
-  const fl=[];for(const[dx,dz,w,h,ry,s]of[[0,0,.62,.66,0,0],[.02,.02,.56,.58,1.05,3.1],[-.02,0,.56,.60,2.1,6.7],[.11,.11,.30,.36,.4,9.3],[-.13,.08,.30,.40,-.5,12.1]]){const p=new THREE.PlaneGeometry(w,h,1,1);p.translate(0,h/2,0);const m=new THREE.Mesh(p,new THREE.ShaderMaterial({uniforms:{uT:FX.time,uS:{value:s}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:GLSL_NOISE+`uniform float uT,uS;varying vec2 u;void main(){float t=uT*1.55+uS;vec2 p=vec2((u.x-.5)*2.,u.y);p.x+=(vn(vec2(p.y*3.+uS,t*1.3))-.5)*.75*p.y;float n=vn(vec2(p.x*2.6+uS,p.y*2.6-t*2.1))*.62+vn(vec2(p.x*6.,p.y*6.5-t*3.9+uS))*.38;float w=.86*(1.-pow(p.y,1.25));float b=w-abs(p.x)-(n-.30)*(.35+1.05*p.y);float a=smoothstep(.0,.30,b)*smoothstep(.0,.07,p.y);float h=smoothstep(.05,.75,b*(1.35-p.y*.9)+.10);vec3 c=mix(vec3(.95,.16,.02),vec3(1.,.52,.07),smoothstep(.0,.45,h));c=mix(c,vec3(1.,.90,.52),smoothstep(.45,1.,h));gl_FragColor=vec4(c*a*.92,1.);}`}));m.position.set(fx+dx,Y+.05,fz+dz);m.rotation.y=ry;m.renderOrder=3;g.add(m);fl.push(m);}K.flames=fl;}
+  fireAt(g,fx,Y+.045,fz,0,.60,.66,{round:4,glow:.5});}
 function pzInside(K,g){const v=K.nv,L=PZ_LOOK[v],b=new Room(),rn=mulberry(91+v),ix=PZ_IX,iz=PZ_IZ,CH=PZ_CH,dh=1.12;
   /* floor: checked tiles, or boards */
   if(v){b.st(1);b.quad([-ix,.03,iz],[ix,.03,iz],[ix,.03,-iz],[-ix,.03,-iz],0x94683f);b.st(2);b.box(-ix,.031,-iz,1.9,.036,-1.35,0x8a867c,true);}else{b.st(0);for(let i=0;i<26;i++)for(let j=0;j<22;j++){const s=12.4/26,q=10.4/22,x=-ix+i*s,z=-iz+j*q,k=(i+j)%2,c=new THREE.Color(L.chk[k]).multiplyScalar(.90+.16*rn());b.quad([x,.03,z+q],[x+s,.03,z+q],[x+s,.03,z],[x,.03,z],c);}}
@@ -683,7 +682,6 @@ function pzTick(K,dt,live){const sh=K.sh,me=pzOn(K),S=pzShift(K);K.t+=dt;
   pzDoorstep(K);
   const d=Math.hypot(sh.x-bodyX(),sh.z-bodyZ());K.scoot.visible=!(K.out>0);if(K.out>0)K.out-=dt;
   const inn=P.inside===sh;K.spot=live&&(inn||P.job)?pzSpot(K):null;
-  if(!K.snd&&audio&&audio.L&&d<60){K.snd=ambLoop('stove-loop',true);if(K.snd){const[a,b]=toWorld(sh,PZ_FIRE[0],-3.2);setPos(K.snd.pan,a,sh.y+1.1,b);}}if(K.snd)K.snd.g.gain.setTargetAtTime(live&&inn?.55:0,audio.ac.currentTime,.3);
   if(d>60)return;
   /* the fire breathes */
   {const t=FX.time.value,f=.86+.10*Math.sin(t*7.3)+.07*Math.sin(t*13.1+1.7)+.05*Math.sin(t*23.7);K.glow.color.setScalar(.90+.14*(f-.86)*3);K.fireL.w=1.05*f;}
@@ -722,7 +720,7 @@ addJob({len:360,more:110,pay:'£80 to £200',
   ticket(i,r){return pzTicket(this.K,i,r);},
   gap(i,crew){return[0,60,56,52,49,46,43,40][Math.min(7,i)]*(crew>1?.64:1);},
   near(){const K=this.K;if(!K.sh)return false;if(K===PZK[0]&&(_pzI-=.016)<0){_pzI=5;for(const q of PZK)if(q.s)pzInvite(q);}return SHF.on&&SHF.on.job===this||Math.abs(K.s.x-bodyX())<110&&Math.abs(K.s.z-bodyZ())<110||K.meal;},
-  far(){const K=this.K;K.inside=false;if(K.snd)K.snd.g.gain.value=0;K.spot=null;if(K.steps){for(const g of K.steps.values())scene.remove(g);K.steps.clear();}for(const q of K.steam||[]){q.t=9;q.s.visible=false;}},
+  far(){const K=this.K;K.inside=false;K.spot=null;if(K.steps){for(const g of K.steps.values())scene.remove(g);K.steps.clear();}for(const q of K.steam||[]){q.t=9;q.s.visible=false;}},
   at(){return this.K.s;},way(){return this.K.way;},
   /* in the shop or just outside it, out on a delivery, or on the way back from one */
   home(){const K=this.K,out=P.job&&P.job.shift===K.id;if(P.inside)return P.inside===K.sh;if(aboard()>=0)return false;const d=Math.hypot(K.s.x-bodyX(),K.s.z-bodyZ());return d<15||(out||K.back>0)&&d<3000;},
