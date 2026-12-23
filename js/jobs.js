@@ -76,6 +76,7 @@ function interact(){
   if(sitUse())return;
   if(bikesUse())return;
   if(ferryUse())return;if(cargoUse())return;
+  if(brunoUse())return;
   if(homeUse())return;
   if(P.inside&&P.inside.type==='mall'){mallUse(mallSpot());return;}
   if(P.inside){const sp=roomSpot(),t=P.inside.type,loc=P.inside.loc;if(t==='hotel'){hotelUse(sp);return;}if(t==='club'){clubUse(sp);return;}if(t==='track'){trackUse(sp);return;}

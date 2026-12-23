@@ -48,7 +48,7 @@ function norvaleTowns(){const P_=n=>PLACES.find(p=>p.name===n&&p.land);
   shop('Varnholt','cafe','Café Varnholt');shop('Varnholt','garage','Varnholt Garage');shop('Edelfirn','cafe','The Alpenglow Café');shop('Klarsee','cafe','The Lakeside Café');shop('Tindal','cafe','The Pass Café');shop('Grubenau','cafe','The Miners\' Café');
   for(const n of['Varnholt','Edelfirn','Klarsee'])addFuel(P_(n),1);
   /* landmarks: the nearest level ground to the middle of the place with room for them */
-  const big=(n,name,w,d,dmin)=>{const p=P_(n),c=[];for(const r of NVROADS){if(r.tunnel)continue;for(let i=4;i<r.n-4;i+=2){const q=r.pts[i],D=Math.hypot(q.x-p.x,q.z-p.z);if(q.br||q.hp||D>p.R)continue;for(const e of[1,-1]){const nx=-q.tz*e,nz=q.tx*e,o=r.half+6+d/2;c.push({x:q.x+nx*o,z:q.z+nz*o,ox:-nx,oz:-nz,y:q.y,d:Math.abs(D-dmin)});}}}
+  const big=(n,name,w,d,dmin)=>{const p=P_(n),c=[];for(const r of NVROADS){if(r.tunnel||r.home)continue;for(let i=4;i<r.n-4;i+=2){const q=r.pts[i],D=Math.hypot(q.x-p.x,q.z-p.z);if(q.br||q.hp||D>p.R)continue;for(const e of[1,-1]){const nx=-q.tz*e,nz=q.tx*e,o=r.half+6+d/2;c.push({x:q.x+nx*o,z:q.z+nz*o,ox:-nx,oz:-nz,y:q.y,d:Math.abs(D-dmin)});}}}
     c.sort((a,b)=>a.d-b.d);const s=c.find(s=>footprintClear(s.x,s.z,s.ox,s.oz,w+3,d+3,3)&&Math.abs(rawH(s.x,s.z)-s.y)<2.5&&!PADS_NEAR(s.x,s.z,w/2+6)&&!SHELL_REQ.some(q=>Math.hypot(q.x-s.x,q.z-s.z)<30)&&nvClear(s.x,s.z,16));if(!s)return;
     addPad(s.x,s.z,Math.max(w,d)*.55,s.y);const rot=Math.atan2(s.ox,s.oz);YARD_BITS.push({name,x:s.x,z:s.z,y:s.y-.1,rot});plotTake(s.x,s.z,Math.max(w,d)*.62);addRect(s.x,s.z,w/2,d/2,rot);};
   big('Varnholt','church',9,19,120);big('Edelfirn','church',9,19,90);big('Tindal','church',9,19,60);big('Klarsee','church',9,19,80);big('Grubenau','minehead',14,15,150);
@@ -231,6 +231,7 @@ function plotTake(x,z,rad){const k=Math.floor(x/30)+','+Math.floor(z/30);let l=B
 const YARD_BITS=[];
 norvaleTowns();      /* everything in Aldmoor has its plot by now */
 nvBikePlot();        /* Kolb & Hound, nvbikes.js */
+placeNvHomes();      /* js/nvhomes.js: keep it last of the walk-in places, just before the rows of chalets */
 {
   const rand=mulberry(4242);const R=(a,b)=>a+(b-a)*rand();
   for(const r of ROADS){
@@ -345,6 +346,7 @@ function alpItems(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=
     const sl=Math.abs(nvRaw(x+6,z)-h)+Math.abs(nvRaw(x,z+6)-h);if(!rock&&sl>8.4)continue;const y=groundH(x,z);
     if(rock){const s=.6+u*u*2.6;out.push({kind:'srock',x,y:y-.2,z,rot,v,tint:0,size:s,sy:.6+u*.6,tilt:u*.2});continue;}
     const larch=h>300&&h<640&&u<.16+.3*smooth(420,600,h);out.push({kind:larch?'larch':h+u*70<165?'spruce':'sspruce',x,y:y-.3,z,rot,v,tint:(u-.5)*.5,size:(larch?10:12.5)*(.7+u*.65)*(1-.35*smooth(480,720,h)),sy:1+.15*q});}
+  for(const t of NVTREES)if(Math.floor(t.x/TILE)===ti&&Math.floor(t.z/TILE)===tj)out.push({...t,y:groundH(t.x,t.z)-.3});
   return out;}
 function natureItems(ti,tj){
   if(tj*TILE<NV_Z)return alpItems(ti,tj);

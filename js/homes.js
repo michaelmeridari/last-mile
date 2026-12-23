@@ -12,7 +12,7 @@ const HOMES=[
   {k:'kestrel',b:'kestrel',lv:0,name:'The Net Loft',where:'Kestrel Bay',price:5500,wall:2,about:'Harbour cottage with a blue door, close to the ferry'},
   {k:'farm',b:'farm',lv:0,name:'Hawthorn Farm',where:'Larchwood',price:7800,wall:3,about:'Hidden in the woods at the end of its own lane, with a yard, a barn, sheep, Highland cows and a tractor'},
   {k:'flat10',b:'tower',lv:1,name:'Flat 10A, Skylark House',where:'Aldbury',price:8500,wall:4,about:'One bedroom and a balcony, ten floors up'},
-  {k:'flat24',b:'tower',lv:2,name:'The top flat, Skylark House',where:'Aldbury',price:14500,wall:0,about:'The whole of the 24th floor, and all of Aldmoor to look at'}];
+  {k:'flat24',b:'tower',lv:2,name:'The top flat, Skylark House',where:'Aldbury',price:14500,wall:0,about:'The whole of the 24th floor, and all of Aldmoor to look at'},...NVHOMES];   /* only ever add to the end: riders' bits are counted along this list */
 const HWALLS=[['Chalk white',0xe9e3d4],['Sage',0xa9b79a],['Duck egg',0xa8c4c2],['Mustard',0xd3a94c],['Terracotta',0xc98463],['Blush',0xdcb3a4],['Slate blue',0x6f8499],['Forest',0x4c6a55]];
 const HBLD=[],HDRS=[];   /* the buildings; every door leaf in all of them */
 /* what's yours, kept in this browser: {own:Set of k, home:k or '', walls:{k:i}, owe: what's left on a mortgage} */
@@ -83,6 +83,7 @@ const HROOM_FS=()=>`uniform float uNight,uRain,uCh;uniform vec3 uAmb,uLC,uWall;u
    else if(s==9.){c*=.9+.12*vn(p.xy*3.+p.z);sp=.3;}
    else if(s==10.){vec2 q=wl/vec2(.52,.27);float r=floor(q.y);q.x+=h21(vec2(r,2.))*3.;vec2 e=abs(fract(q)-.5);float h=h21(floor(q));c*=.72+.42*h+.16*vn(wl*9.);c=mix(c,vec3(.62,.58,.50),max(smoothstep(.42,.49,e.x),smoothstep(.38,.48,e.y))*.55);}
    else if(s==11.){c=uWall*(.97+.05*vn(wl*1.4)+.03*vn(wl*14.));}
+   else if(s==13.){float y=p.y/.235,k=floor(y),f=fract(y);c*=(.50+.62*sin(f*3.1416))*(.86+.20*h21(vec2(k,abs(n.x)>.5?5.:9.)))*(.90+.18*vn(vec2(wl.x*2.2+k*7.,p.y*30.)));}   /* round logs, one on another */
    else if(s==12.){vec2 q=(n.y>.5?fl:wl)/1.1,i=floor(q),e=abs(fract(q)-.5),a=fwidth(q);float v=vn(q*2.3+vn(q*5.)*1.7);c*=.90+.10*h21(i)-.09*smoothstep(.035,.0,abs(v-.5));c*=1.-.25*max(smoothstep(.485-a.x,.5,e.x),smoothstep(.485-a.y,.5,e.y));sp=.45;}
    if(glow>.5){gl_FragColor=vec4(c,1.);return;}
    float day=(1.-uNight)*(1.-uRain*.35);vec3 L=uAmb*(.74+.26*n.y)*(.92+.32*day);
@@ -160,24 +161,24 @@ const hCut=(a,b,y0,y1,holes,xs)=>{const us=[a,b,...(xs||[])];for(const h of hole
   for(let i=1;i<U.length;i++){const m=(U[i-1]+U[i])/2;if(U[i]-U[i-1]<.002)continue;let y=y0;for(const h of holes.filter(h=>h.a<m&&h.b>m).sort((p,q)=>p.y0-q.y0)){if(h.y0>y)out.push([U[i-1],U[i],y,Math.min(h.y0,y1)]);y=Math.max(y,h.y1);}if(y<y1)out.push([U[i-1],U[i],y,y1]);}return out;};
 const hSpan=(w,holes)=>hCut(w.a,w.b,0,.2,holes.filter(h=>h.y0<.1));
 /* one face of a wall: s is which way it looks, p how far along the other axis */
-function hFace(b,ax,p,s,u0,u1,y0,y1,c,fa,fb){const A=(u,y)=>ax==='x'?[u,y,p]:[p,y,u],fl=(ax==='x')===(s>0),q=fl?[[u0,y0],[u1,y0],[u1,y1],[u0,y1]]:[[u1,y0],[u0,y0],[u0,y1],[u1,y1]];b.quad(...q.map(k=>A(...k)),c,fa&&q.map(([u,y])=>[u+40,y+2,fa[0],fa[1]]),fb);}
+function hFace(b,ax,p,s,u0,u1,y0,y1,c,fa,fb,up){const A=(u,y)=>ax==='x'?[u,y,p]:[p,y,u],fl=(ax==='x')===(s>0),q=fl?[[u0,y0],[u1,y0],[u1,y1],[u0,y1]]:[[u1,y0],[u0,y0],[u0,y1],[u1,y1]];b.quad(...q.map(k=>A(...k)),c,fa&&q.map(([u,y])=>[u+40,y+(up??2),fa[0],fa[1]]),fb);}
 const hBox=(b,ax,p0,p1,u0,u1,y0,y1,c)=>{const a=Math.min(p0,p1),e=Math.max(p0,p1);ax==='x'?b.box(u0,y0,a,u1,y1,e,c,true):b.box(a,y0,u0,e,y1,u1,c,true);};
 function buildLevel(B,li){
-  const L=B.levels[li],g=new THREE.Group(),b=new Room(),e=new GB(true),gl=new GB(),ch=L.ch;b.ch=ch;b.gl=[];g.position.y=L.y;B.g.add(g);
+  const L=B.levels[li],g=new THREE.Group(),b=new Room(),e=new GB(true),gl=new GB(),ch=L.ch,hi=Math.max(ch,...L.rooms.map(r=>r.open||0));b.ch=ch;b.gl=[];g.position.y=L.y;B.g.add(g);
   const inner=new THREE.Group();g.add(inner);L.g=g;L.inner=inner;L.rects=[];L.wins=[];
   const roomAt=(x,z)=>L.rooms.find(r=>x>r.x0-.01&&x<r.x1+.01&&z>r.z0-.01&&z<r.z1+.01);
   /* floors and ceilings, leaving the stairwell open */
   const S=B.stairs,hole=(r,hi)=>S&&(hi?li===1:li===0)&&r.x0<S.x1&&r.x1>S.x0&&r.z0<S.z0&&r.z1>S.z1;
   const slab=(r,y,up,st,c)=>{const q=(x0,x1,z0,z1)=>{if(x1-x0<.01||z1-z0<.01)return;b.st(st);up?b.quad([x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],c):b.quad([x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],c);};
     if(!hole(r,up)){q(r.x0,r.x1,r.z0,r.z1);return;}const X0=Math.max(r.x0,S.x0),X1=Math.min(r.x1,S.x1),Z0=Math.max(r.z0,S.z1),Z1=Math.min(r.z1,S.z0);q(r.x0,X0,r.z0,r.z1);q(X1,r.x1,r.z0,r.z1);q(X0,X1,r.z0,Z0);q(X0,X1,Z1,r.z1);};
-  for(const r of L.rooms){slab(r,.03,true,...r.floor);slab(r,ch,false,5,r.ceil||0xf3eee2);}
+  for(const r of L.rooms){if(!r.void)slab(r,.03,true,...r.floor);if(!r.void&&!r.open)slab(r,ch,false,5,r.ceil||0xf3eee2);}
   /* the thickness of the floor above, round the stairwell */
-  if(S&&!li){const y0=ch-.01,y1=S.yb-S.ya+.03,c=0xe6dfce;b.st(5);hFace(b,'x',S.z0,-1,S.x0,S.x1,y0,y1,c);hFace(b,'x',S.z1,1,S.x0,S.x1,y0,y1,c);hFace(b,'z',S.x0,1,S.z1,S.z0,y0,y1,c);hFace(b,'z',S.x1,-1,S.z1,S.z0,y0,y1,c);}
+  if(S&&!li&&!S.open){const y0=ch-.01,y1=S.yb-S.ya+.03,c=0xe6dfce;b.st(5);hFace(b,'x',S.z0,-1,S.x0,S.x1,y0,y1,c);hFace(b,'x',S.z1,1,S.x0,S.x1,y0,y1,c);hFace(b,'z',S.x0,1,S.z1,S.z0,y0,y1,c);hFace(b,'z',S.x1,-1,S.z1,S.z0,y0,y1,c);}
   for(const w of L.walls){const T=w.t||(w.out?.3:.12),H=w.h||[],SK=L.trim||0xe9e4d8;
     const xs=[];for(const r of L.rooms)xs.push(...(w.ax==='x'?[r.x0,r.x1]:[r.z0,r.z1]));
     for(const s of[-1,1]){const p=w.at+s*T/2;
-      if(w.out===s){for(const[u0,u1,y0,y1]of hCut(w.a-(w.ea||0),w.b+(w.eb||0),w.y0??0,w.top||ch,H))hFace(e,w.ax,p,s,u0,u1,y0,y1,B.wallC,[B.wallS,B.seed],[30,60]);continue;}
-      for(const[u0,u1,y0,y1]of hCut(w.a,w.b,0,ch,H,xs)){const m=(u0+u1)/2,r=roomAt(w.ax==='x'?m:p+s*.1,w.ax==='x'?p+s*.1:m);if(!r)continue;const D=w.fin?null:r.dado,F=w.fin||r.wall;
+      if(w.out===s){for(const[u0,u1,y0,y1]of hCut(w.a-(w.ea||0),w.b+(w.eb||0),w.y0??0,w.top||ch,H))hFace(e,w.ax,p,s,u0,u1,y0,y1,B.wallC,[B.wallS,B.seed],[30,60],L.fy);continue;}
+      for(const[u0,u1,y0,yy]of hCut(w.a,w.b,0,hi,H,xs)){const m=(u0+u1)/2,r=roomAt(w.ax==='x'?m:p+s*.1,w.ax==='x'?p+s*.1:m);if(!r)continue;const top=r.open||ch;if(y0>=top-.001)continue;const y1=Math.min(yy,top);const D=w.fin?null:r.dado,F=w.fin||r.wall;
         const put=(a,c,f)=>{if(c-a<.005)return;b.st(f[0]);hFace(b,w.ax,p,s,u0,u1,a,c,f[1]);};
         if(D){const d=r.dh||1.0;put(y0,Math.min(y1,d),D);put(Math.max(y0,d),y1,F);if(y0<=d&&y1>d){b.st(0);hBox(b,w.ax,p,p+s*.02,u0,u1,d,d+.05,SK);}}else put(y0,y1,F);
         if(y0<.01){b.st(0);hBox(b,w.ax,p,p+s*.018,u0,u1,0,.11,SK);}}}
@@ -206,7 +207,9 @@ function buildLevel(B,li){
   return L;}
 const hGlow=new THREE.MeshBasicMaterial({color:0x26303a});
 /* ---- curtains: two halves of pleated cloth that bunch up at the ends of the pole. Everybody's are kept in one number, like the doors */
-const DRAPES=[],DRP={n:0,mask:0},drapeShut=q=>!!((q.nh?NVIN.m[1]:DRP.mask)&2**q.i),drapeFlip=q=>{if(q.nh){nvFlip(1,q.i);return;}DRP.n=Math.min(1e9,DRP.n+1);DRP.mask^=2**q.i;};
+/* these switches are sums, not bitwise, so there can be up to 52 of each: & and ^ stop at 32 */
+const hBit=(m,i)=>Math.floor(m/2**i)%2===1,hFlip=(m,i)=>hBit(m,i)?m-2**i:m+2**i;
+const DRAPES=[],DRP={n:0,mask:0},drapeShut=q=>hBit(q.nh?NVIN.m[1]:DRP.mask,q.i),drapeFlip=q=>{if(q.nh){nvFlip(1,q.i);return;}DRP.n=Math.min(1e9,DRP.n+1);DRP.mask=hFlip(DRP.mask,q.i);};
 function hangDrapes(B,li,d){const L=B.levels[li],W=(d.e-d.a)/2+.19,C=new THREE.Color(d.c),h=[];
   for(const k of[0,1]){const p=new GB(),n=Math.max(16,Math.round(W/.045)),u=k?-1:1,z=i=>.028*Math.sin(i*1.35)+.009*Math.sin(i*.53+k*2),dz=i=>.028*1.35*Math.cos(i*1.35);
     for(let i=0;i<=n;i++){const x=u*W*i/n,q=C.clone().multiplyScalar(.80+.22*(z(i)/.037+1)/2),f=.03*Math.sin(i*.9);for(const y of[d.y0,d.y1]){const s=dz(i)/(W/n),l=Math.hypot(s,1);p.v(x,y,z(i)*(y===d.y0?1.35:.8)+(y===d.y0?f*.2:0),-u*s/l,0,1/l,q);}if(i){const a=(i-1)*2;p.i.push(a,a+2,a+3,a,a+3,a+1);}}
@@ -230,13 +233,13 @@ function doorLeaf(B,li,w,h){const L=B.levels[li],f=h.leaf,W=h.b-h.a-.02,H=h.y1-.
   m.rotation.y=cl;L.g.add(m);const c=(h.a+h.b)/2;HDRS.push({i:HDRS.length,B,lv:li,m,cl,op,ax:w.ax,a:h.a,b:h.b,at:w.at,x:w.ax==='x'?c:w.at,z:w.ax==='x'?w.at:c,n:f.n||'the door',k:f.k||''});}
 /* doors hang indoors as much as out, so they glow a little with the light of the room */
 let _hLeaf=null;function hLeafMat(){return _hLeaf||(_hLeaf=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'hleaf',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.95,.86)*mix(.42,.34,uNight);'}));}
-const doorShut=d=>!((d.nh?NVIN.m[0]:HM.mask)>>d.i&1);   /* nh: in Varnholt, see nvtown.js */
+const doorShut=d=>!hBit(d.nh?NVIN.m[0]:HM.mask,d.i);   /* nh: in Varnholt, see nvtown.js */
 
 /* ---- the plans ---- */
 const hWin=(a,b,y0,y1,o)=>({a,b,y0,y1,k:'win',bar:true,...o}),hDoor=(a,b,leaf,o)=>({a,b,y0:0,y1:2.05,k:'door',leaf,...o}),hGap=(a,b,y1)=>({a,b,y0:0,y1:y1||2.1,k:'gap'});
 /* a mug, a plate, that sort of thing on a table */
 const hSet=(g,x,y,z)=>{foodAt(g,'mug',x-.25,y,z+.1,.12);foodAt(g,'plate',x+.15,y,z,.26);foodAt(g,'cookie-chocolate',x+.15,y+.015,z,.16);};
-const HPLANS={
+const HPLANS={...NVPLANS,
   /* two rooms and a bathroom under a thick old roof */
   selkie(){const W=[11,0],BD=[4,0xe2ddcf],T=[8,0xdfe9e8];return{seed:.31,wallC:0xe9e6dc,wallS:8,levels:[{y:.12,ch:2.5,trim:0xd8cdb4,amb:0x6e5f4c,lampC:0xffd6a0,
     rooms:[{x0:-2.76,x1:2,z0:-3.8,z1:2.4,floor:[1,0x8a6242],wall:BD,ceil:0xd9c9a8},{x0:-7,x1:-2.76,z0:-1.06,z1:2.4,floor:[1,0x8a6242],wall:W,ceil:0xe9dfca},{x0:-7,x1:-2.76,z0:-3.8,z1:-1.06,floor:[2,0x9fb0b0],wall:T}],
@@ -452,12 +455,13 @@ const hFit=(g,s,w,px,f)=>{do g.font=f.replace('#',px);while(g.measureText(s).wid
 function buildHomes(){
   const lampM=lampHeadMat;
   for(const k in HSITES){const s=HSITES[k],pl=HPLANS[k](),B={k,...s,rx:s.oz,rz:-s.ox,name:k==='tower'?'Skylark House':HOMES.find(h=>h.b===k).name,levels:pl.levels,stairs:pl.stairs||null,lifts:!!pl.lifts,seed:pl.seed,wallC:new THREE.Color(pl.wallC),wallS:pl.wallS,rail:[],g:new THREE.Group()};
-    if(B.stairs)B.stairs.rail=k==='farm'?B.stairs.x1+.02:B.stairs.x0-.0;HPLANS._s=B.stairs;Object.assign(HX,{lamps:[],solid:[],drive:null,path:null,gate:null,yard:null,sale:null,plate:null,steps:null});
+    if(B.stairs)B.stairs.rail=B.stairs.open?B.stairs.x0+.05:k==='farm'?B.stairs.x1+.02:B.stairs.x0-.0;HPLANS._s=B.stairs;Object.assign(HX,{lamps:[],solid:[],drive:null,path:null,gate:null,yard:null,sale:null,plate:null,steps:null,deck:null,yc:0});
     B.g.position.set(B.x,B.y,B.z);B.g.rotation.y=Math.atan2(B.ox,B.oz);scene.add(B.g);HBLD.push(B);
     B.levels.forEach((L,i)=>buildLevel(B,i));
     const p=new GB(true),edge=B.edge=Math.hypot(B.x-B.front.x,B.z-B.front.z)+1.5-(B.pv?3:0);pl.outside(p,B);
-    if(HX.drive){const[x0,x1,z0,z1]=HX.drive;B.shed=HX.drive;B.flats=[[x0,x1,z0,z1],...(HX.yard||[[x0,x1,z1,edge+.2]])];p.box(x0,-.7,z0,x1,.06,z1,0x8d8674);
-      for(const[a,c,d,e]of B.flats.slice(1)){p.box(a,-.7,d,c,.06,e,0x8d8674);const n=Math.round((c-a)*(e-d)*1.1);for(let i=0;i<n;i++){const x=lerp(a+.1,c-.2,hash2(i,3)),z=lerp(d,e-.2,hash2(i,9));p.box(x,.055,z,x+.12,.068,z+.09,i%2?0xa39c8a:0x746e60);}}}
+    if(HX.drive){const[x0,x1,z0,z1]=HX.drive;B.shed=HX.drive;B.flats=[[x0,x1,z0,z1],...(HX.yard||[[x0,x1,z1,edge+.2]])];const nv=k in NVPLANS,yc=HX.yc||(nv?0xa9afb8:0x8d8674);p.box(x0,-.7,z0,x1,.06,z1,yc);
+      for(const[a,c,d,e]of B.flats.slice(1)){p.box(a,-.7,d,c,.06,e,yc);const n=Math.round((c-a)*(e-d)*1.1);for(let i=0;i<n;i++){const x=lerp(a+.1,c-.2,hash2(i,3)),z=lerp(d,e-.2,hash2(i,9));p.box(x,.055,z,x+.12,.068,z+.09,nv&&!HX.yc?i%2?0xb9c0ca:0x969ca6:i%2?0xa39c8a:0x746e60);}}}
+    if(HX.deck)B.flats.push(...HX.deck);
     if(HX.steps){const[a,c,d,e]=HX.steps;for(let z=d;z<e;z+=.62)p.box(a,-.4,z,c,.05,z+.56,0xa8a294);for(let x=c;x<3.2;x+=.62)p.box(x,-.4,d,x+.56,.05,d+.9,0x9a9486);}
     if(HX.path){const[a,c]=HX.path;for(let z=B.levels[0].zones[0][3]+.7;z<edge-.4;z+=.62)p.box(a+.05,-.4,z,c-.05,.05,z+.56,((z*7)|0)%2?0xa8a294:0x9a9486);}
     if(k==='tower'){p.box(-11.6,-1,-9.6,11.6,.02,9.02,0x8a857a);p.box(-9.5,-.7,9,9.5,.05,edge+.1,0xb0a894);for(let q=0;q<5;q++)for(const e of[-1,1]){const x=e*(4+q*1.25),z=edge-1.2;if(q>3)continue;p.box(x-.5,-.2,z-.5,x+.5,.5,z+.5,0xc9bfa8);p.geo(new THREE.SphereGeometry(.48,9,7),C=>C.set(q%2?0x5c7a34:0x4c6a32),new THREE.Matrix4().setPosition(x,.85,z));HX.solid.push([x-.5,x+.5,z-.5,z+.5]);}for(const x of[-2.9,2.9])HX.solid.push([x-.12,x+.12,11.78,12.02]);}
@@ -472,7 +476,7 @@ function buildHomes(){
     if(k==='tower')towerBits(B);else houseSign(B);if(k==='farm')farmLand(B);}
   HX.lamps=HX.solid=null;
   /* a drive is flat tarmac to ride on, and a balcony is a floor in the sky: both by way of the hooks in net.js */
-  {const c0=courtAt;courtAt=(x,z)=>{const c=c0&&c0(x,z);if(c)return c;for(const B of HBLD){if(!B.flats||Math.abs(x-B.x)>32||Math.abs(z-B.z)>32)continue;const[lx,lz]=toLocal(B,x,z);for(const d of B.flats)if(lx>d[0]&&lx<d[1]&&lz>d[2]&&lz<d[3])return{s:{y:B.y-.01}};}return null;};}
+  {const c0=courtAt;courtAt=(x,z)=>{const c=c0&&c0(x,z);if(c)return c;for(const B of HBLD){if(!B.flats||Math.abs(x-B.x)>42||Math.abs(z-B.z)>42)continue;const[lx,lz]=toLocal(B,x,z);for(const d of B.flats)if(lx>d[0]&&lx<d[1]&&lz>d[2]&&lz<d[3])return{s:{y:B.y-.01}};}return null;};}
   {const d0=deckAt;deckAt=(x,z,y)=>{if(HM.cur&&HM.lv&&P.foot&&y!==undefined&&Math.abs(y-HM.y)<3&&Math.abs(x-FT.x)+Math.abs(z-FT.z)<1.5)return HM.y;return d0?d0(x,z,y):null;};}
   /* the Homes app: one more icon, drawn into the same panel as Crew and Style */
   APPS.push({id:'homes',name:'Homes',icon:ICON('#b5603c','<path d="M3 11l9-7 9 7M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>')});
@@ -542,13 +546,13 @@ function houseSign(B){const h=HOMES.find(h=>h.b===B.k),[gx,gh]=B.gate||[0,0],[x,
   h.pl=hCanvas(384,300);const mt=new THREE.MeshLambertMaterial({map:h.pl.t,emissive:0xffffff,emissiveMap:h.pl.t,emissiveIntensity:.28}),p=new GB();p.box(-.05,-.8,-.05,.05,2.65,.05,0xe9e6dc);p.box(-.05,2.45,-.03,1.25,2.53,.03,0xe9e6dc,true);p.box(.07,1.45,-.02,1.23,2.37,.02,0x3a3630,true);g.add(new THREE.Mesh(p.build(),furnMat));
   for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.12,.875),mt);m.position.set(.65,1.91,s*.026);m.rotation.y=s>0?0:Math.PI;g.add(m);}
   g.position.set(x,0,z);g.rotation.y=sr;B.g.add(g);h.sign=g;h.at=[x+.3,z];{const[a,b]=toWorld(B,x,z);addCirc(a,b,.1);}
-  h.nm=hCanvas(384,192);const q=new THREE.Mesh(new THREE.PlaneGeometry(.62,.31),new THREE.MeshLambertMaterial({map:h.nm.t,emissive:0xffffff,emissiveMap:h.nm.t,emissiveIntensity:.3}));q.position.set(...(HX.plate||[gx+.62,gh-.24,6.7+.15]));B.g.add(q);h.plate=q;}
+  h.nm=hCanvas(384,192);const q=new THREE.Mesh(new THREE.PlaneGeometry(.62,.31),new THREE.MeshLambertMaterial({map:h.nm.t,emissive:0xffffff,emissiveMap:h.nm.t,emissiveIntensity:.3}));q.position.set(...(HX.plate||[gx+.62,gh-.24,6.7+.15]).slice(0,3));if(HX.plate&&HX.plate[3])q.rotation.y=HX.plate[3];B.g.add(q);h.plate=q;}
 /* names on the boards */
 const homeOwners=h=>[...(HOWN.own.has(h.k)?[COOP.name||'You']:[]),...[...COOP.peers.values()].filter(s=>s.$&&s.$.own.has(h.k)).map(s=>s.name)];
 const homeMine=h=>HOWN.own.has(h.k),homeOurs=h=>homeMine(h)||[...COOP.peers.values()].some(s=>s.$&&s.$.own.has(h.k));
 function paintBoards(){for(const h of HOMES){const own=homeOwners(h),sig=own.join('|')+HOWN.walls[h.k];if(h.sig===sig||!h.pl)continue;h.sig=sig;const who=own.join(' & '),R='Rubik, sans-serif';
     {const{c,g,t}=h.pl,w=c.width,H=c.height;g.textAlign='center';g.textBaseline='middle';if(h.sign)h.sign.visible=!own.length;
-      if(!own.length){g.fillStyle='#f4efe2';g.fillRect(0,0,w,H);g.fillStyle='#b5402c';g.fillRect(0,0,w,H*.36);g.fillStyle='#fff';hFit(g,'FOR SALE',w-40,64,'900 #px '+R);g.fillText('FOR SALE',w/2,H*.19);g.fillStyle='#22262e';hFit(g,h.name,w-30,34,'800 #px '+R);g.fillText(h.name.split(',')[0],w/2,H*.52);g.fillStyle='#b5402c';g.font='900 58px '+R;g.fillText('£'+h.price.toLocaleString('en-GB'),w/2,H*.75);g.fillStyle='#5a5a5a';g.font='600 19px '+R;g.fillText('Aldmoor Homes · walk in, it\'s open',w/2,H*.92);}
+      if(!own.length){g.fillStyle='#f4efe2';g.fillRect(0,0,w,H);g.fillStyle=h.nv?'#7a2434':'#b5402c';g.fillRect(0,0,w,H*.36);g.fillStyle='#fff';hFit(g,'FOR SALE',w-40,64,'900 #px '+R);g.fillText('FOR SALE',w/2,H*.19);g.fillStyle='#22262e';hFit(g,h.name,w-30,34,'800 #px '+R);g.fillText(h.name.split(',')[0],w/2,H*.52);g.fillStyle='#b5402c';g.font='900 58px '+R;g.fillText('£'+h.price.toLocaleString('en-GB'),w/2,H*.75);g.fillStyle='#5a5a5a';g.font='600 19px '+R;g.fillText((h.nv?'Norvale':'Aldmoor')+' Homes · walk in, it\'s open',w/2,H*.92);}
       else if(!h.sign){g.fillStyle='#22343e';g.fillRect(0,0,w,H);g.strokeStyle='#ffd98a';g.lineWidth=6;g.strokeRect(12,12,w-24,H-24);g.fillStyle='#ffd98a';hFit(g,who,w-60,64,'900 #px '+R);g.fillText(who,w/2,H*.45);g.font='600 26px '+R;g.fillText(h.name.split(',')[0],w/2,H*.74);}
       t.needsUpdate=true;}
     if(h.nm){const{c,g,t}=h.nm,w=c.width,H=c.height;h.plate.visible=true;g.fillStyle=own.length?'#22343e':'#4a4438';g.fillRect(0,0,w,H);g.strokeStyle='#e6dcc0';g.lineWidth=5;g.strokeRect(9,9,w-18,H-18);g.fillStyle='#f4ecd4';g.textAlign='center';g.textBaseline='middle';hFit(g,h.name,w-50,46,'700 #px Georgia, serif');g.fillText(h.name,w/2,own.length?H*.34:H*.52);if(own.length){g.fillStyle='#ffd98a';hFit(g,who,w-60,50,'900 #px '+R);g.fillText(who,w/2,H*.70);}t.needsUpdate=true;}}}
@@ -567,6 +571,8 @@ function homeStart(){const h=myHome(),B=h&&hbOf(h);if(!B)return false;const b=ho
   /* a lift waiting outside, unless somebody's using it */
   if(B.lifts&&liftIdle(LIFTS[0])&&LIFTS[0].t!==li&&!inLift(0))sendLift(LIFTS[0],li,999);
   return true;}
+/* home's in Norvale: then that's where being stuck there takes you, not the depot in Varnholt */
+const homeAbroad=()=>{const h=myHome();return!!(h&&h.nv&&hbOf(h));};
 function homeWord(){const h=myHome(),b=$('toHotel');if(b)b.textContent=h?'Stuck? Back home':'Stuck? Back to the hotel';}
 const homeNick=()=>{const h=myHome();return h?h.name.split(',')[0].replace(/^The top/,'the top'):'';};
 
@@ -630,7 +636,7 @@ function homePrompt(){const s=HM.spot;if(!s)return'';const h=s.h;
   switch(s.k){case'nv':return nvPrompt(s);case'door':return'E: '+(doorShut(s.d)?'Open ':'Shut ')+s.d.n;case'panel':return'E: Choose a floor';case'drape':return'E: '+(drapeShut(s.d)?'Open':'Draw')+' the curtains';case'wash':return washPrompt(s.w,s.act);case'nobed':return'Buy the place and this bed\'s yours';case'call':return'E: Call the lift';case'bed':return W.hour>18||W.hour<5?'E: Sleep until morning':'E: Nap until this evening';case'kettle':return'E: Put the kettle on';case'wardrobe':return'E: Open the wardrobe';
     case'keys':return homeMine(h)?'E: Keys and paint':'E: Ask about buying '+h.name.split(',')[0];case'sale':return'E: '+h.name.split(',')[0]+', for sale at £'+h.price.toLocaleString('en-GB');case'concierge':return'E: Talk to the concierge';}return'';}
 function homeUse(){const s=homeSpot();if(!s)return!!HM.cur;const h=s.h;if(s.k==='nv'){s.nv.f();return true;}
-  if(s.k==='door'){const d=s.d;if(d.nh)nvFlip(0,d.i);else{HM.dn=Math.min(1e9,HM.dn+1);HM.mask^=1<<d.i;}const[x,z]=toWorld(d.B,d.x,d.z);sfxAt('step-wood',1.2,x,FT.y+1,z);}
+  if(s.k==='door'){const d=s.d;if(d.nh)nvFlip(0,d.i);else{HM.dn=Math.min(1e9,HM.dn+1);HM.mask=hFlip(HM.mask,d.i);}const[x,z]=toWorld(d.B,d.x,d.z);sfxAt('step-wood',1.2,x,FT.y+1,z);}
   else if(s.k==='panel')liftMenu();else if(s.k==='call')callLift(HM.lv);else if(s.k==='drape'){drapeFlip(s.d);const[x,z]=toWorld(s.d.B,s.d.x,s.d.z);sfxAt('curtain',.9,x,FT.y+1,z);}else if(s.k==='wash')washUse(s.w,s.act);else if(s.k==='nobed')return true;else if(s.k==='bed')W.hour>18||W.hour<5?sleepIn():napHome();else if(s.k==='kettle')brewMenu();else if(s.k==='wardrobe')openStyle('wardrobe');
   else if(s.k==='keys')homeMine(h)?keysMenu(h):buyHome(h);else if(s.k==='sale')buyHome(h);
   else if(s.k==='concierge')openMenu('Skylark House',[...HOMES.filter(h=>h.b==='tower').map(h=>({label:h.name.split(',')[0]+(homeMine(h)?', all yours':''),sub:h.about,price:homeMine(h)?'Yours':'£'+h.price.toLocaleString('en-GB'),off:homeMine(h),why:'You\'ve got the keys already. Lift\'s behind you',act:()=>buyHome(h)})),{label:'Just looking, thanks',sub:'The flats for sale are open. Take either lift',act:closeBoard}]);
@@ -668,11 +674,14 @@ function drawHomes(){const el=$('phK'),sig=JSON.stringify([[...HOWN.own],HOWN.ho
   el.append(mk('div','dim','Buy at the board outside, or ask the concierge at Skylark House.'));el.lastChild.style.padding='4px 14px 12px';el.scrollTop=top;}
 
 /* ---- with a mate: what you own, your walls, every door, both lifts, and which lift you're standing in. Homes are always open to your crew ---- */
-function homeState(){let o=0;HOMES.forEach((h,i)=>{if(HOWN.own.has(h.k))o|=1<<i;});return[o,HOMES.map(h=>HOWN.walls[h.k]??h.wall),HM.dn,HM.mask,...LIFTS.map(c=>[c.n,c.f,c.t,Math.round(Math.min(c.el,99)*10)]),P.foot&&HM.cur?HM.car:-1,DRP.n,DRP.mask,WSH.n,WSH.mask];}
-function homeHeard(a){if(!Array.isArray(a))return null;const it=(v,m)=>Math.floor(num(v,0,m,0)),o=it(a[0],63),w=Array.isArray(a[1])?a[1]:[],s={own:new Set(HOMES.filter((h,i)=>o>>i&1).map(h=>h.k)),walls:HOMES.map((h,i)=>it(w[i],HWALLS.length-1)),car:a[6]===0||a[6]===1?a[6]:-1};
-  const n=it(a[2],1e9),m=it(a[3],2**30-1);if(n>HM.dn||n===HM.dn&&m>HM.mask){HM.dn=n;HM.mask=m;}
-  {const n=it(a[7],1e9),m=it(a[8],2**40-1);if(n>DRP.n||n===DRP.n&&m>DRP.mask){DRP.n=n;DRP.mask=m;}}
-  {const n=it(a[9],1e9),m=it(a[10],2**30-1);if(n>WSH.n||n===WSH.n&&m>WSH.mask){WSH.n=n;WSH.mask=m;}}
+/* the first 6 homes and the first 30 of each switch go where they always have; anything past that goes in [11..14], which an older copy of the
+   game never looks at (and one that doesn't send them changes nothing up there) */
+const HLO=2**30;
+function homeState(){let o=0,q=0;HOMES.forEach((h,i)=>{if(HOWN.own.has(h.k))i<6?o|=1<<i:q+=2**(i-6);});const lo=m=>m%HLO,hi=m=>Math.floor(m/HLO);return[o,HOMES.map(h=>HOWN.walls[h.k]??h.wall),HM.dn,lo(HM.mask),...LIFTS.map(c=>[c.n,c.f,c.t,Math.round(Math.min(c.el,99)*10)]),P.foot&&HM.cur?HM.car:-1,DRP.n,lo(DRP.mask),WSH.n,lo(WSH.mask),q,hi(HM.mask),hi(DRP.mask),hi(WSH.mask)];}
+function homeHeard(a){if(!Array.isArray(a))return null;const it=(v,m)=>Math.floor(num(v,0,m,0)),o=it(a[0],63)+it(a[11],2**20)*64,up=(k,mine)=>typeof a[k]==='number'?it(a[k],2**22-1)*HLO:Math.floor(mine/HLO)*HLO,w=Array.isArray(a[1])?a[1]:[],s={own:new Set(HOMES.filter((h,i)=>hBit(o,i)).map(h=>h.k)),walls:HOMES.map((h,i)=>it(w[i],HWALLS.length-1)),car:a[6]===0||a[6]===1?a[6]:-1};
+  const n=it(a[2],1e9),m=it(a[3],HLO-1)+up(12,HM.mask);if(n>HM.dn||n===HM.dn&&m>HM.mask){HM.dn=n;HM.mask=m;}
+  {const n=it(a[7],1e9),m=it(a[8],HLO-1)+up(13,DRP.mask);if(n>DRP.n||n===DRP.n&&m>DRP.mask){DRP.n=n;DRP.mask=m;}}
+  {const n=it(a[9],1e9),m=it(a[10],HLO-1)+up(14,WSH.mask);if(n>WSH.n||n===WSH.n&&m>WSH.mask){WSH.n=n;WSH.mask=m;}}
   LIFTS.forEach((c,i)=>{const l=a[4+i];if(!Array.isArray(l))return;const n=it(l[0],1e9),f=it(l[1],2),t=it(l[2],2),el=num(l[3],0,990,0)/10;if(n>c.n||n===c.n&&f*3+t>c.f*3+c.t){c.n=n;c.f=f;c.t=t;c.el=el;c.rang=el>20;}else if(n===c.n&&f===c.f&&t===c.t&&el>c.el&&el-c.el>.35)c.el=el;});
   return s;}
 
@@ -696,7 +705,7 @@ function updateHomes(dt,live){
       const f=Math.round(lerp(LFLOOR(c.f),LFLOOR(c.t),liftAt(c))),mv=lv<0,s=(f?String(f):'L')+(mv?c.t>c.f?'u':'d':'');if(s!==c.dig){c.dig=s;const{g,t}=c.scr;g.fillStyle='#1a1410';g.fillRect(0,0,128,64);g.fillStyle='#ffb347';g.font='800 46px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(f||'L',mv?78:64,35);if(mv){g.beginPath();const u=c.t>c.f?-1:1;g.moveTo(26,32+u*14);g.lineTo(12,32-u*10);g.lineTo(40,32-u*10);g.fill();}t.needsUpdate=true;}
       if(!c.rang&&liftHome(c)){c.rang=true;if(live&&me&&(HM.car===c.i||HM.lv===c.t&&HM.car<0))liftDing(c.t>c.f);}}
     if(me&&HM.car>=0&&liftHome(LIFTS[HM.car]))HM.lv=LIFTS[HM.car].t;}
-  washSound();
+  washSound();updateNvHomes(dt);
   liftHum(live&&!!HM.cur&&HM.car>=0&&liftLv(LIFTS[HM.car])<0);
   /* a mate in a lift rides on its floor, not a step behind it */
   for(const m of COOP.mates.values()){const h=m.s.$;if(!h||h.car<0||!m.s.foot)continue;const B=HBLD.find(b=>b.lifts);if(B&&Math.hypot(m.fx-B.x,m.fz-B.z)<14){m.fy=B.y+liftY(B,LIFTS[h.car]);m.walk.g.position.y=m.fy;}}

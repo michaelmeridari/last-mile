@@ -25,7 +25,7 @@ class Flock{constructor(kind,sitG,flyG,mat,n,o){Object.assign(this,{kind,n,...o}
   settle(x,z,seed){const r=mulberry(seed);this.x=x;this.z=z;this.b=[];for(let k=0;k<this.n;k++){const d=Math.sqrt(r())*this.spread,a=r()*6.283,X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d;this.b.push({x:X,z:Z,y:groundH(X,Z),yaw:r()*6.283,h:r(),up:0});}this.up=0;this.busy=0;}
   hide(){this.sit.count=this.fly.count=0;this.x=undefined;}
   update(dt,live,px,pz){if(this.x===undefined)return;const d=Math.hypot(px-this.x,pz-this.z),t=FX.time.value;
-    if(d<this.spread+(P.foot?this.shy:this.shy*2.1)){if(!this.busy&&live)sfxAt(this.kind==='rook'?'rooks':'puffin',1.3,this.x,this.b[0].y+4,this.z,4);this.busy=9+Math.random()*3;}else if(this.busy>0)this.busy=Math.max(0,this.busy-dt);
+    if(d<this.spread+(P.foot?this.shy:this.shy*2.1)){if(!this.busy&&live)sfxAt(this.snd||(this.kind==='rook'?'rooks':'puffin'),1.3,this.x,this.b[0].y+4,this.z,4);this.busy=9+Math.random()*3;}else if(this.busy>0)this.busy=Math.max(0,this.busy-dt);
     this.sit.count=this.fly.count=0;let seen=false;
     for(const b of this.b){const w=this.busy>0?1:0;b.up=clamp(b.up+(w?1:-1)*dt*(w?.55+b.h*.6:.22+b.h*.10),0,1);
       if(b.up<=0){if(b.y>1.2)pose1(this.sit,b.x,b.y,b.z,b.yaw+Math.sin(t*.3+b.h*20)*.5,0,0,this.size);continue;}
@@ -60,7 +60,7 @@ function updateBirds(dt,live){
   rooks.update(dt,live,px,pz);
   /* buzzards and kestrels */
   buzz.count=kest.count=0;_buzzT-=dt;_kestT-=dt;
-  if(day&&W.rain<.3){const G=1400,gi=Math.floor(px/G),gj=Math.floor(pz/G);
+  if(day&&W.rain<.3&&landOf(px,pz)!=='norvale'){const G=1400,gi=Math.floor(px/G),gj=Math.floor(pz/G);
     for(let a=gi-1;a<=gi+1;a++)for(let b=gj-1;b<=gj+1;b++){const q=hash2(a*3+11,b*7+5);if(q>.62)continue;const cx=(a+.2+.6*hash2(a,b+99))*G,cz=(b+.2+.6*hash2(a+77,b))*G,pl=placeOf(cx,cz);if(seaSD(cx,cz)>-150||pl.type!=='village'&&Math.hypot(cx-pl.x,cz-pl.z)<pl.R*1.1)continue;const n=q<.25?2:1,y=groundH(cx,cz)+46+q*30;
       for(let k=0;k<n&&buzz.count<8;k++){const w=.20,A=t*w+k*2.6+q*9,R=34+k*13,x=cx+Math.cos(A)*R+Math.sin(t*.03+q*9)*60,z=cz+Math.sin(A)*R,Y=y+k*7+Math.sin(t*.11+k)*5;pose1(buzz,x,Y,z,Math.atan2(Math.sin(A),-Math.cos(A)),0,-.36,1.35);if(live){sighting('buzzard',x,Y,z,dt);if(_buzzT<0&&Math.hypot(x-px,z-pz)<260){_buzzT=16+Math.random()*28;sfxAt('buzzard',4,x,Y,z);}}}}
     /* a kestrel over the verge, head to wind, sliding off now and then to try another spot */

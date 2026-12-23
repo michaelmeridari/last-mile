@@ -50,13 +50,13 @@ function planNext(v){
     if(dot<-.6)w*=.1;
     if(v.truck&&(o.e.r.cls==='street'||o.e.r.cls==='lane'))w*=.15;
     if(v.rural&&o.e.r.cls==='motorway')w*=.02;
-    w*=.2+(SPAWN_W[o.e.r.cls]||.1);o.w=w;tot+=w;}
+    w*=.2+(SPAWN_W[o.e.r.cls]||.1);if(o.e.r.home&&o.e.r.nv)w*=.01;o.w=w;tot+=w;}
   let r=rnd()*tot;for(const o of opts){r-=o.w;if(r<=0){v.next=o;return;}}v.next=opts[opts.length-1];
 }
 function laneXYZ(v){const p=roadPointAt(v.e.r,v.s),L=v.lane*v.dir;return{x:p.x+p.tz*L,y:p.y,z:p.z-p.tx*L,tx:p.tx*v.dir,tz:p.tz*v.dir,lim:p.lim};}
 function spawnOne(v,minD,px,pz){
   for(let t=0;t<30;t++){if(!nearEdges.length)return false;const ne=nearEdges[Math.floor(rnd()*nearEdges.length)],e=ne.e;
-    if(rnd()>SPAWN_W[e.r.cls])continue;if(v.rural&&!(e.r.cls==='lane'||e.r.cls==='b'))continue;
+    if(rnd()>SPAWN_W[e.r.cls]||e.r.home&&e.r.nv)continue;if(v.rural&&!(e.r.cls==='lane'||e.r.cls==='b'))continue;
     const s=lerp(ne.sa,ne.sb,rnd()),m=roadPointAt(e.r,s),d=Math.hypot(m.x-px,m.z-pz);if(d<minD||d>T_NEAR)continue;
     if(mateNear(m.x,m.z,minD))continue;   /* nothing pops up in front of your mate either */
     let dir=e.fwd&&e.bwd?(rnd()<.5?1:-1):e.fwd?1:-1;
