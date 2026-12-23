@@ -22,7 +22,7 @@ if(HY){const C=[[43,80],[93,64],[134,58],[156,40],[166,-5],[152,-78],[120,-148],
   HTK.cross=[];for(let k=0;k<N;k++){const p=HTK.pts[k],r=roadAt(p.x,p.z);if(r&&r.d<r.r.half+.3){const q=HTK.cross[HTK.cross.length-1];if(q&&p.s-q[1]<4)q[1]=p.s;else HTK.cross.push([p.s,p.s]);}}
   /* small jumps, each over one half of the track, so there's always a way round. Kept off bends and well clear of the lane */
   const kinds=['log','rails','straw','brush','barrels'];HTK.jumps=[];const bendy=s=>{const a=HTK.at(s-14),b=HTK.at(s+10);return Math.abs(a.tx*b.tz-a.tz*b.tx);};
-  for(let s=62,k=0;s<len-55;s+=5){if(bendy(s)>.16||HTK.cross.some(c=>Math.abs(s-c[0])<34||Math.abs(s-c[1])<34))continue;const sd=k%2?1:-1,p=HTK.at(s,sd*1.72);HTK.jumps.push({s,sd,lat:sd*1.72,x:p.x,z:p.z,tx:p.tx,tz:p.tz,rot:Math.atan2(-p.tx,-p.tz),kind:kinds[k%5],h:[.46,.58,.62,.66,.60][k%5]});k++;s+=len/9;}
+  for(let s=62,k=0;s<len-55;s+=5){if(bendy(s)>.24||HTK.cross.some(c=>Math.abs(s-c[0])<34||Math.abs(s-c[1])<34))continue;const sd=k%2?1:-1,p=HTK.at(s,sd*1.72);HTK.jumps.push({s,sd,lat:sd*1.72,x:p.x,z:p.z,tx:p.tx,tz:p.tz,rot:Math.atan2(-p.tx,-p.tz),kind:kinds[k%5],h:[.46,.58,.62,.66,.60][k%5]});k++;s+=len/11;}
   /* it's wider where there's a jump, so that you can go round one */
   HTK.wide=s=>{let w=0;for(const j of HTK.jumps){const d=Math.abs(s-j.s);if(d<17)w=Math.max(w,smooth(17,7,d));}const g=Math.min(s,len-s);return HTK.half+w*1.05+1.3*smooth(24,8,g);};
   /* the way down to it from the yard */

@@ -150,8 +150,8 @@ function horseFav(i){const was=HO.fav;HO.fav=i;HO.chosen=true;HO.sig='';try{loca
 
 /* ================= riding ================= */
 const HGN=['Halt','Walk','Trot','Canter','Gallop'];
-function horseRide(q,dt,live){const d=q.d,H=q.H,K=live&&!phoneOpen&&!HO.off?keys:{},w=K['w']||K['arrowup']?1:0,s=K['s']||K['arrowdown']?1:0,inp=((K['d']||K['arrowright'])?1:0)-((K['a']||K['arrowleft'])?1:0),run=typeof HRUN!=='undefined'?HRUN.run:null,setR=run&&run.stage==='set';
-  HO.t+=dt;const fx=-Math.sin(q.yaw),fz=-Math.cos(q.yaw);
+function horseRide(q,dt,live){const d=q.d,H=q.H,K=live&&!phoneOpen&&!HO.off?keys:{},w=K['w']||K['arrowup']||HO.tw?1:0,s=K['s']||K['arrowdown']||HO.ts?1:0,jp=K[' ']||HO.tj,inp=((K['d']||K['arrowright'])?1:0)-((K['a']||K['arrowleft'])?1:0),run=typeof HRUN!=='undefined'?HRUN.run:null,setR=run&&run.stage==='set';
+  HO.t+=dt;HO.tw=HO.ts=HO.tj=0;const fx=-Math.sin(q.yaw),fz=-Math.cos(q.yaw);
   /* asking for more, or less. A tap is one gait, and holding the key keeps asking */
   if(w){if(!HO.held||HO.held>.95){if(HO.held)HO.held=.35;if(HO.gt<4&&!setR){HO.gt++;HO.eager=0;HO.nag=0;}}HO.held+=dt||.001;}else HO.held=0;
   if(s){if(!HO.shold||HO.shold>.7&&HO.gt>0){if(HO.shold)HO.shold=.2;if(HO.gt>0)HO.gt--;}HO.shold+=dt||.001;}else HO.shold=0;
@@ -187,7 +187,7 @@ function horseRide(q,dt,live){const d=q.d,H=q.H,K=live&&!phoneOpen&&!HO.off?keys
   /* the leading leg: whichever way you're turning, changed in the air */
   if(gi<3)HO.lead=q.st>.2?1:q.st<-.2?0:HO.lead;else if(Math.abs(q.st)>.45&&(q.st>0?1:0)!==HO.lead){HO.leadT+=dt;if(HO.leadT>.7){HO.lead=q.st>0?1:0;HO.leadT=0;}}else HO.leadT=0;q.lead=lerp(q.lead,HO.lead,Math.min(1,dt*6));
   /* jumping: ask, and it takes off where it ought to */
-  if(K[' ']&&!HO.spc){HO.spc=true;if(!HO.ja){if(q.v<2.2){toast('Trot on first, then ask');}else HO.jq=1.5;}}if(!K[' '])HO.spc=false;
+  if(jp&&!HO.spc){HO.spc=true;if(!HO.ja){if(q.v<2.2){toast('Trot on first, then ask');}else HO.jq=1.5;}}if(!jp)HO.spc=false;
   if(HO.jq>0&&!HO.ja){HO.jq-=dt;let at=0;const reach=q.v*1.5+3;for(let L=.7;L<reach;L+=.35){const x=q.x+fx*L,z=q.z+fz*L;if(horseHop(x,z,horseY(x,z,q.y))){at=L;break;}if(horseBar(x,z,q.y,.7,.3))break;}
     const off=clamp(.95+q.v*.17,1.25,3.0);if(at?at<=off+q.v*dt:HO.jq<1.32){const h=(at?.92:.62)*d.jump*Math.min(1,.7+q.v*.06);HO.jT=2*Math.sqrt(2*h/9.81)*.98;HO.jh=h;HO.ja=.001;HO.jq=0;HO.jv=q.v=Math.max(q.v,at?3.2:q.v);HO.jy=q.y;HO.over=at>0;sfx('horse-breath',.6);sfx('step-grass',.7);}}
   /* off we go */
@@ -207,16 +207,18 @@ function horseFists(c){const id=c.kit.look[3];let h=c.hfist;if(!h){h=c.hfist={id
 function horseGearOff(c){if(c.hfist){for(const m of c.hfist.m)c.g.remove(m);c.hfist=null;}const y=c.g.rotation.y;c.g.rotation.set(0,y,0);}
 /* sit somebody in the saddle. Everything's in the horse's space, scaled up to the world. hands comes back in the horse's own */
 const _hh=[[0,0,0],[0,0,0]];
+/* a quick tap counts, however few frames there are */
+addEventListener('keydown',e=>{if(HO.me<0||e.repeat||!started||paused||boardOpen||phoneOpen||e.target&&e.target.tagName==='INPUT')return;const k=gameKey(e);if(k==='w'||k==='arrowup')HO.tw=1;if(k==='s'||k==='arrowdown')HO.ts=1;if(k===' ')HO.tj=1;});
 function riderPose(c,q,wave){const H=q.H,o=H.o,sc=H.scale,F=c.fp?1:0,g=o.g,ph=o.ph*6.28319,mv=clamp(o.v/1.5,0,1),jw=o.jw,tr=clamp(1-Math.abs(g-2),0,1),cn=clamp(g-2,0,1)*clamp(5-g,0,1),gl=clamp(g-3,0,1),st=q.st||0,B=H.B.o;
   c.onFoot=true;c.tm=undefined;
   /* rising to the trot, going with the canter, up off the saddle in a gallop and over a fence */
   const rise=tr*mv*(.045-.055*Math.cos(ph))*(F?.45:1.25),two=Math.max(gl*.75,jw),bt=(H.bob||0)*(F?.75:.94),pit=H.pit||0,zs=-.075*B.len;
-  const hy=(H.seat+bt+zs*-Math.sin(pit)*.9)*sc+.085+Math.max(0,rise)+two*(F?.05:.12),hz=(zs)*sc+two*.05-Math.max(0,rise)*.4,lean=lerp(.03,.06,mv)+tr*.10+cn*.05*Math.sin(ph+1)+gl*(F?.22:.50)+jw*(F?.20:.62)-(F?.02:0)-(HO.off&&F?0:0);
-  courierTrunk(c,(q.roll||0)*-.12,hy,hz,lean+pit*.35,-st*.14,(q.roll||0)*.35,-st*.06,(q.roll||0)*.5);
+  const hy=(H.seat+bt+zs*-Math.sin(pit)*.9)*sc+.085+Math.max(0,rise)+two*(F?.05:.12),hz=(zs)*sc+two*.05-Math.max(0,rise)*.4+(F?.12:0),lean=F?-.02+gl*.10+jw*.08:lerp(.03,.06,mv)+tr*.10+cn*.05*Math.sin(ph+1)+gl*.50+jw*.62;   /* your own trunk stays back out of your way */
+  courierTrunk(c,(q.roll||0)*-.12,hy,hz,lean+(F?0:pit*.35),-st*.14,(q.roll||0)*.35,-st*.06,(q.roll||0)*.5);
   const P1=c.pole||(c.pole=_V(0,0,0)),nod=(H.b.neck1.rotation.x-(o.neck||0)*.46)*.10,fists=horseFists(c);
-  for(const i of[0,1]){const s=i?1:-1,up=wave&&!i,hx=s*(.105+.02*Math.abs(st)),hh=H.seat+.235+bt*.8+two*.02-jw*.03+(s*st>0?.02:0),hzz=-.40*B.len-two*.10-jw*.16-nod+(s*st>0?.05*Math.abs(st):0);c.wr[i].set(hx*sc,hh*sc,hzz*sc);_hh[i][0]=hx;_hh[i][1]=hh+.0;_hh[i][2]=hzz-.055/sc;
+  for(const i of[0,1]){const s=i?1:-1,up=wave&&!i,hx=s*(.105+.02*Math.abs(st)),hh=H.seat+(F?.335:.235)+bt*.8+two*.02-jw*.03+(s*st>0?.02:0),hzz=-(F?.58:.40)*B.len-two*(F?.05:.10)-jw*.16-nod+(s*st>0?.05*Math.abs(st):0);c.wr[i].set(hx*sc,hh*sc,hzz*sc);_hh[i][0]=hx;_hh[i][1]=hh+.0;_hh[i][2]=hzz-.055/sc;
     if(up){c.wr[0].set(-.52+.07*Math.sin(FX.time.value*9),hy+.78,hz-.16);}
-    P1.set(s*(F?.55:.42),-.85,.45);const e=bend(c.sho[i],c.wr[i],ARM[0]*(F?1.20:1.08),ARM[1]*(F?1.20:1.08),P1,c.j);c.mitt[i].visible=up;fists[i].visible=!up;courierArm(c,i,e);
+    P1.set(s*(F?.55:.42),-.85,.45);const e=bend(c.sho[i],c.wr[i],ARM[0]*(F?1.30:1.08),ARM[1]*(F?1.30:1.08),P1,c.j);c.mitt[i].visible=up;fists[i].visible=!up;courierArm(c,i,e);
     if(!up){const f=fists[i];_sv1.subVectors(c.wr[i],e).normalize();_sv2.set(s*.12,-.95,-.20).normalize();_sZ.copy(_sv1).multiplyScalar(-1);_sX.crossVectors(_sv3.copy(_sv2).multiplyScalar(-1),_sZ).normalize();_sv3.crossVectors(_sZ,_sX);_sM.makeBasis(_sX,_sv3,_sZ);f.position.copy(c.wr[i]).addScaledVector(_sv1,.085);f.quaternion.setFromRotationMatrix(_sM);f.scale.set(s,1,1);_hh[i][0]=f.position.x/sc;_hh[i][1]=(f.position.y-.01)/sc;_hh[i][2]=f.position.z/sc-.02;}
     c.an[i].set(s*(B.iron+.012)*sc,(B.stirrup+bt*.55)*sc+.118,(-.150*B.len+two*.03+Math.sin(ph*2)*.008*tr)*sc);c.boot[i].rotation.set(.16,-s*.20,0,'YXZ');}
   courierLegs(c,.62);
@@ -297,9 +299,9 @@ function updateHorses(dt,live){if(!HY)return;const c=camera.getWorldPosition(_hv
     if(q.rider&&q.rider.walk){const w=q.rider.walk;H.g.updateMatrixWorld(true);riderPose(w,q,q.rider.wv>0);w.g.position.set(q.x,q.by,q.z);w.g.rotation.set(0,q.yaw,0);w.g.visible=true;w.g.scale.setScalar(1);q.rider.fx=q.x;q.rider.fz=q.z;q.rider.fy=q.by;q.rider.fyaw=q.yaw;if(D<60)horseReinTo(H,_hh,.035);}
     else if(H.rein.m.visible){const s=H.seat;horseReinTo(H,[[-.05,s+.05,-.44*H.B.o.len],[.05,s+.05,-.44*H.B.o.len]],.10,.02);}}
   if(HO.me>=0&&MYSELF){const q=HSS[HO.me],H=q.H,w=MYSELF.walk;w.sit=w.lie=0;H.g.updateMatrixWorld(true);riderPose(w,q,COOP.waveT>0);w.g.position.set(q.x,q.by,q.z);w.g.rotation.set(0,q.yaw,0);w.g.visible=true;horseReinTo(H,_hh,.035);
-    const ey=horseEye(q),sc=H.scale,fw=.09+.10*clamp(q.g-3,0,1)+(HO.ja?.08*Math.sin(Math.PI*HO.ja):0),ex=q.x-Math.sin(q.yaw)*fw,ez=q.z-Math.cos(q.yaw)*fw;let k=1;rig.position.set(ex,ey,ez);let yaw=q.yaw,lp=HO.lookP,ly=HO.look;
+    const ey=horseEye(q),sc=H.scale,fw=-.02+.10*clamp(q.g-3,0,1)+(HO.ja?.08*Math.sin(Math.PI*HO.ja):0),ex=q.x-Math.sin(q.yaw)*fw,ez=q.z-Math.cos(q.yaw)*fw;let k=1;rig.position.set(ex,ey,ez);let yaw=q.yaw,lp=HO.lookP,ly=HO.look;
     if(HO.from){k=smooth(0,.85,HO.t);const f=HO.from;rig.position.set(lerp(f[0],ex,k),lerp(f[1],ey,k)+.22*Math.sin(Math.PI*k),lerp(f[2],ez,k));ly=lerp(f[3],ly,k);lp=lerp(f[4],lp,k);if(k>=1)HO.from=null;}
-    rig.rotation.y=yaw;leanG.rotation.x=(H.pit||0)*.16+(q.pitch||0)*.25;leanG.rotation.z=(q.roll||0)*(W.horizon?0:.45);head.rotation.set(clamp(-.115+lp,-1.25,1),ly,0);camera.fov+=clamp((q.v-5)/9,0,1)*6;camera.updateProjectionMatrix();
+    rig.rotation.y=yaw;leanG.rotation.x=(H.pit||0)*.16+(q.pitch||0)*.25;leanG.rotation.z=(q.roll||0)*(W.horizon?0:.45);head.rotation.set(clamp(-.165+lp,-1.25,1),ly,0);camera.fov+=clamp((q.v-5)/9,0,1)*6;camera.updateProjectionMatrix();
     FT.x=q.x;FT.z=q.z;FT.y=q.y;FT.yaw=HO.sy=q.yaw;FT.pitch=HO.sp=0;FT.hop=0;HO.fx=q.x;HO.fz=q.z;
     /* a torch on your helmet after dark */
     if(FX.night.value>.05){hl.intensity=.62*FX.night.value;hl.distance=70;hl.angle=.55;hl.position.set(0,.25,-.3);hlT.position.set(0,-2.6,-12);HO.lamp=true;}else if(HO.lamp)horseLampOff();}
