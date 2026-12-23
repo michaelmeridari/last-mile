@@ -39,8 +39,32 @@ function horseBar(x,z,y,hop,R){const c=collideWorld(x,z,R||.42,y+(hop||0));if(c.
 /* low enough to jump: solid at your feet and clear over the top */
 const horseHop=(x,z,y)=>!!collideWorld(x,z,.30,y+.05).hit&&!collideWorld(x,z,.30,y+.62).hit&&!skHitTree(x,z,.3);
 function horseFloor(x,z,y){const f=hyFlat(x,z);if(f!==null)return'road';const n=HTK.near(x,z);if(n&&n.d<HTK.wide(n.s)+.2){const r=roadAt(x,z,y);if(!(r&&r.d<r.r.half))return'sand';}const r=roadAt(x,z,y);if(r&&r.on||courtAt&&courtAt(x,z))return'road';return'grass';}
+/* ================= sounds made from nothing =================
+   There are no recordings of a horse yet, so these are worked out here: thumps, clicks and filtered breath, a few takes of
+   each, put in SFX under the names a recording would have. If one is ever made, loadClips() puts it in the same place. */
+const HSND={
+  /* a shoe on stone: a hollow knock with a click on the front of it */
+  'hoof-road':[4,.13,(t,N,r)=>.55*N.ring(780*r,.013)+.34*N.ring(1650*r,.007)+.16*N.ring(2900*r,.004)+.55*N.ring(128*r,.030)+.35*N.band(2400,.8)*Math.exp(-t/.004)],
+  'hoof-grass':[4,.22,(t,N,r)=>.95*N.ring(72*r*(1+.5*Math.exp(-t/.02)),.042)+.60*N.low(420)*Math.exp(-t/.034)+.10*N.band(2600,.7)*Math.exp(-Math.abs(t-.03)/.03)],
+  'hoof-sand':[4,.20,(t,N,r)=>.62*N.ring(84*r*(1+.5*Math.exp(-t/.02)),.034)+.55*N.band(1100*r,.7)*Math.min(1,t/.006)*Math.exp(-t/.040)],
+  /* breath down the nose, with the lips going */
+  'horse-snort':[2,.62,(t,N,r)=>{const e=Math.min(1,t/.045)*Math.exp(-Math.max(0,t-.10)/.17),q=.5+.5*Math.sin(6.283*(26*r*t-9*t*t));return e*(1.1*N.band(760*r,.9)+.5*N.band(1900,.8))*(.30+.70*q*q);}],
+  'horse-nicker':[2,.85,(t,N,r)=>{const e=Math.sin(Math.PI*Math.min(1,t/.85))**1.4;return e*(.9*N.low(620*r)+.35*N.band(1300,.9))*(.72+.28*Math.sin(6.283*13*r*t));}],
+  /* a carrot */
+  'horse-munch':[2,1.5,(t,N,r)=>{const k=t%.36,on=t<1.44?Math.min(1,k/.012)*Math.exp(-k/.060):0,on2=k>.10?Math.exp(-(k-.10)/.05)*.45:0;return(on+on2)*(N.band(1750*r,1.1)*(N.grain(170)>.35?1.5:.25)+.5*N.low(500));}],
+  'horse-land':[2,.34,(t,N,r)=>{const u=t-.075;return .95*N.ring(62*r,.055)+.6*N.low(380)*Math.exp(-t/.045)+(u>0?.75*Math.sin(6.283*70*u)*Math.exp(-u/.05)+.5*N.band(900,.7)*Math.exp(-u/.05):0);}],
+  /* leather taking somebody's weight: it sticks and slips */
+  'horse-mount':[2,.62,(t,N,r)=>{const f=34*r+46*Math.sin(Math.PI*t/.62),ph=(N.ph=(N.ph||0)+f/N.sr)%1,e=Math.sin(Math.PI*Math.min(1,t/.62))**1.3;return e*(.8*N.reson(560*r,9,Math.exp(-ph*16))+.5*N.reson2(1180*r,8,Math.exp(-ph*16)))+.10*e*N.low(700);}]};
+function horseSounds(){if(HO.snd||!audio||!audio.ac)return;HO.snd=true;const ac=audio.ac,sr=ac.sampleRate,rnd_=mulberry(77);
+  for(const k in HSND){if(SFX[k])continue;const[n,len,f]=HSND[k],L=[];for(let a=0;a<n;a++){const M=Math.floor(sr*len),b=ac.createBuffer(1,M,sr),d=b.getChannelData(0),r=.90+.20*rnd_();let t=0,w=0;
+      /* small filters, each remembering where it had got to */
+      const S={},bq=(id,x,f0,Q)=>{const s=S[id]||(S[id]=[0,0]),g=2*Math.sin(Math.PI*Math.min(.22,f0/sr)),h=x-s[0]-s[1]/Q;s[1]+=g*h;s[0]+=g*s[1];return s;};
+      const N={sr,ring:(f0,tau)=>Math.sin(6.28319*f0*t)*Math.exp(-t/tau),low:f0=>bq('l'+f0,w,f0,.8)[0]*2.2,band:(f0,Q)=>bq('b'+f0,w,f0,Q)[1]*1.1,reson:(f0,Q,x)=>bq('r',x,f0,Q)[1],reson2:(f0,Q,x)=>bq('s',x,f0,Q)[1],grain:g=>{if(!(N.gt>t)){N.gt=t+1/g;N.gv=rnd_();}return N.gv;}};
+      let pk=0;for(let i=0;i<M;i++){t=i/sr;w=rnd_()*2-1;const v=f(t,N,r)*Math.min(1,(M-i)/(sr*.012));d[i]=isFinite(v)?v:0;pk=Math.max(pk,Math.abs(d[i]));}const g=.82/(pk||1);for(let i=0;i<M;i++)d[i]*=g;L.push(b);}
+    if(!SFX[k])SFX[k]=L;}}
+
 const HNAMES={grass:['hoof-grass','step-grass',.30],sand:['hoof-sand','step-grass',.22],road:['hoof-road','step-pave',.42]};
-function hoofSound(q,kind,mine,v){const[n,f,k]=HNAMES[kind],own=!!SFX[n],vol=(own?.55:k)*(.45+.55*clamp(v/8,0,1))*(.85+.3*Math.random());if(mine)sfx(own?n:f,vol*(own?.7:1));else sfxAt(own?n:f,vol*1.8,q.x,q.y+.1,q.z);}
+function hoofSound(q,kind,mine,v){const[n,f,k]=HNAMES[kind],own=!!SFX[n],vol=(own?.50:k)*(.45+.55*clamp(v/8,0,1))*(.85+.3*Math.random());if(mine)sfx(own?n:f,vol*(own?.7:1));else sfxAt(own?n:f,vol*1.8,q.x,q.y+.1,q.z);}
 
 /* ================= standing them up ================= */
 const horseTaken=i=>{for(const m of COOP.mates.values())if(m.s.ho&&m.s.ho.i===i&&awake(m.s))return m;return null;};
@@ -288,7 +312,7 @@ function updateHorses(dt,live){if(!HY)return;const c=camera.getWorldPosition(_hv
   const D0=Math.hypot(cx-HY.x,cz-HY.z);HYG.g.visible=D0<1500;
   const busy=HO.me>=0||HSS.some(q=>q.mode==='mate'||q.mode==='out')||[...COOP.mates.values()].some(m=>m.s.ho);HO.near=D0<430;
   if(!HO.near&&!busy){if(HO.up){HO.up=false;for(const q of HSS)if(q.H&&q.H.in){scene.remove(q.H.g);q.H.in=false;}HCL.im.visible=false;}if(D0<900&&live)horseMake(2);return;}
-  if(!horseMake(HO.me>=0?20:3))return;HO.up=true;
+  if(!horseMake(HO.me>=0?20:3))return;HO.up=true;if(HO.near)horseSounds();
   if(!HO.set){HO.set=true;for(const q of HSS)if(q.mode!=='mate')horseSettle(q);HO.night=horsePost(0)+horsePost(1);}
   /* night and morning: in and out, when nobody's near enough to see it done */
   if(live&&(HO.nt=(HO.nt||0)-dt)<0){HO.nt=4;for(const q of HSS)if((q.mode==='stall'||q.mode==='paddock')&&q.mode!==horsePost(q.i)&&(D0>110||!HO.near))horseSettle(q);}
