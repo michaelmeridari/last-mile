@@ -67,7 +67,7 @@ function nvHeld(x,z,h,m){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/N
     if(s.br){if(e<1.2&&y+.14<cap)cap=y+.14;continue;}      /* under a viaduct the ground is left alone, short of coming through the deck */
     if(s.tun){if(e<3)lo=Math.max(lo,y+8.6);continue;}
     if(e<near){near=e;ny=y;nb=s.half;}const u=e<m?y:y+NV_UP*(e-2);if(u<hi)hi=u;const b=y-NV_DN*Math.max(0,e-1.6);if(b>lo&&e<50)lo=b;if(e<m&&y<cap)cap=y;}
-  h=Math.min(Math.max(lo,Math.min(h,hi)),cap);if(m>5&&near<m+7)h-=2.4*smooth(m+7,m-3,near);
+  h=Math.min(Math.max(lo,Math.min(h,hi)),cap);if(m>5&&near<m+1)h-=(m<20?.8:1.3)*smooth(m+1,m-5,near);
   /* beside the road, the snow the plough has pushed up */
   else if(m<5&&near<3)h=lerp(ny+.2+.5*nvSnowy(ny)*smooth(.7,1.35,near)*smooth(2.9,1.8,near),h,smooth(2,3,near));
   return h;}
