@@ -82,7 +82,7 @@ const snowMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,pol
    float sp=h21(floor(w*46.));c+=step(.9975,sp)*smoothstep(.02,.006,px)*.30*(1.-uNight*.5);
    float d=smoothstep(-.35,-.62,vK.x+(n-.5)*.3);c=mix(c,vec3(.50,.515,.545)*(.86+.2*vn(w*.8)+.10*vn(w*3.)),d);
    if(g<.03&&d<.03)discard;diffuseColor.rgb=c;}`,
-  emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.08,.93,.74)*min(vK.z,1.)*uNight*.98;'});
+  emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.08,.93,.74)*min(vK.z,1.)*uNight*1.08;'});
 /* a mesh from corners at (x,y,z) with their aK, and which corners make triangles */
 function skSheet(pos,ak,idx){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aK',new THREE.Float32BufferAttribute(ak,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,snowMat);m.receiveShadow=true;return nvBig(m);}
 /* the piste itself, in lengths of about 150 m */
@@ -129,7 +129,7 @@ function skBoard(q,x,y,z,w,h,tex,end,ry,lit){const m=new THREE.Mesh(new THREE.Pl
 /* ---- skis, boards and poles: also what's on your feet (ski.js) ---- */
 const SKIKIT=[{n:'Redstart carvers',s:'Quick edges, and they like to turn',c:[0xc4282a,0xf4f1e6,0x2a2d34],turn:1.12,fast:1},{n:'Blue Hour cruisers',s:'Long, calm and fast in a straight line',c:[0x1f4fa8,0x8fd0ff,0xf0c23a],turn:.92,fast:1.1},{n:'Barn Door snowboard',s:'One plank, sideways. Loose, but it floats in deep snow',c:[0x23262c,0xffb347,0x5fe3ff],turn:1,fast:.96,board:true}];
 /* one ski, the boot in the middle at z=0, soles on y=.045. Tip forward (-z) */
-function skiGeo(k){const K=SKIKIT[k],g=new GB(),B=K.board,N=22,z0=B?-.86:-1.06,z1=B?.76:.74,A=new THREE.Color(K.c[0]),W_=new THREE.Color(K.c[1]),D=new THREE.Color(K.c[2]);
+function skiGeo(k){const K=SKIKIT[k],g=new GB(),B=K.board,N=22,z0=B?-.86:-1.06,z1=B?.76:.74,A=new THREE.Color(K.c[0]),W_=new THREE.Color(K.c[1]).multiplyScalar(.74),D=new THREE.Color(K.c[2]);
   const at=u=>{const z=lerp(z0,z1,u),f=Math.max(0,(-(z)-(B?.60:.78))/(B?.26:.28)),b=Math.max(0,(z-(B?.52:.64))/(B?.24:.10)),e=Math.min(1,Math.sin(Math.PI*clamp((u<.5?u:1-u)*(B?5.5:u<.5?6:16),0,.5)));
     return{z,y:.010+(B?.12:.15)*f*f+(B?.12:.03)*b*b,w:(B?.133-.012*Math.sin(u*Math.PI):.050+.010*Math.abs(u-.45)*2)*Math.pow(Math.max(.02,e),.55)};};
   const P_=[];for(let i=0;i<=N;i++)P_.push(at(i/N));

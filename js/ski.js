@@ -25,7 +25,7 @@ const SKT={g:9.81,
 const SK={kit:-1,until:0,on:false,held:false,lift:null,x:0,y:0,z:0,vx:0,vz:0,vy:0,air:0,yaw:0,st:0,lean:0,cr:.3,pl:0,pitch:0,look:0,lookP:0,lookT:0,tum:0,falls:0,skid:0,push:0,ph:0,run:null,top:0,v:0,fx:0,fz:0,deep:false,snd:null,hud:null,imp:0,back:0};
 const SKBEST={s:0,d:0,v:0,sp:null};try{Object.assign(SKBEST,JSON.parse(localStorage.getItem('lm-ski')||'{}'));}catch(_){}
 const SKRIV={};try{const o=JSON.parse(localStorage.getItem('lm-ski-rivals')||'{}');for(const n of Object.keys(o).slice(0,12)){const k=cleanRival(n);if(k)SKRIV[k]={s:num(o[n].s,20,999,0),d:num(o[n].d,20,999,0),v:num(o[n].v,0,200,0)};}}catch(_){}
-const SK_MEDALS=[['Gold',104],['Silver',116],['Bronze',135]];
+const SK_MEDALS=[['Gold',108],['Silver',120],['Bronze',138]];
 const skTime=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
 function skiSaveBest(){try{localStorage.setItem('lm-ski',JSON.stringify(SKBEST));}catch(_){}skiBoardDraw();}
 /* the high scores: ours go at the end of the list phone.js sends, theirs come out of it */
@@ -53,7 +53,7 @@ const _sv3=new THREE.Vector3();
 function skiGear(c,kind){let w=c.ski;if(w&&(w.kind!==kind||w.gl!==c.kit.look[3])){for(const m of[...w.sk,...w.po,...w.fi])c.g.remove(m);w=c.ski=null;}
   if(!w){const mk=(G)=>{const m=new THREE.Mesh(G,skFurn);m.frustumCulled=false;m.castShadow=true;c.g.add(m);return m;};const gl=c.kit.look[3];w=c.ski={kind,gl,fi:SKIKIT[kind].board?[]:[mk(skFist(gl)),mk(skFist(gl))],sk:SKIKIT[kind].board?[mk(skiMeshG(kind))]:[mk(skiMeshG(kind)),mk(skiMeshG(kind))],po:SKIKIT[kind].board?[]:[mk(poleMeshG(kind)),mk(poleMeshG(kind))]};}
   return w;}
-function skiGearOff(c){if(!c.ski)return;for(const m of[...c.ski.sk,...c.ski.po,...c.ski.fi])c.g.remove(m);c.ski=null;c.torso.visible=c.pelvis.visible=true;const y=c.g.rotation.y;c.g.rotation.set(0,y,0);}
+function skiGearOff(c){if(!c.ski)return;for(const m of[...c.ski.sk,...c.ski.po,...c.ski.fi])c.g.remove(m);c.ski=null;for(const m of[c.torso,c.pelvis,...c.ua,...c.fa,...c.th])m.visible=true;const y=c.g.rotation.y;c.g.rotation.set(0,y,0);}
 /* stand somebody on their skis. o: {kind, cr crouch 0 to 1, roll, plough 0 to 1, st steer, push 0 to 1, ph, air, tum 1 to 0} */
 function skiPose(c,o){const w=skiGear(c,o.kind),B=SKIKIT[o.kind].board,tm=FX.time.value,cr=clamp(o.cr+(o.air?.15:0),0,1.25),T=o.tum||0,dn=Math.sin(Math.PI*clamp(T*1.15,0,1)),ps=Math.sin(o.ph||0),pu=o.push||0,wob=(o.air?.05:.012)*Math.sin(tm*3.1+c.seed);
   c.onFoot=true;c.tm=undefined;const P1=c.pole||(c.pole=_V(0,0,0)),sr=Math.sin(o.roll||0),cs=Math.cos(o.roll||0);
@@ -308,7 +308,7 @@ function updateSki(dt,live){
     if(SK.held){const kind=SK.on?SK.kit:-1;
       if(L&&L.stage==='ride'&&L.s){const s=L.s;w.sit=w.lie=0;skiSitPose(w,kind);w.g.position.set(s.sx,s.sy+.01,s.sz);w.g.rotation.set(0,s.yaw,0);rig.position.set(s.sx-Math.sin(s.yaw)*.10,s.sy+1.17,s.sz-Math.cos(s.yaw)*.10);const e=Math.min(1,L.t*2);if(e<1)rig.position.y+=.25*(1-e);SK.sy=FT.yaw;SK.sp=FT.pitch;}
       else{const roll=SK.lean+(SK.air?0:SK.cross*.35)*(1-Math.min(1,SK.v/9)*.6);
-        if(kind>=0){skiPose(w,{kind,cr:SK.cr,roll,plough:SK.pl,st:SK.st,push:SK.push,ph:SK.ph,air:SK.air,tum:SK.tum/1.75,wave:COOP.waveT>0});skiPlace(w,SK.x,SK.y+.012,SK.z,SK.yaw,SK.pitch,roll,kind,SK.tum/1.75);w.torso.visible=w.pelvis.visible=!(SK.tum>0);
+        if(kind>=0){skiPose(w,{kind,cr:SK.cr,roll,plough:SK.pl,st:SK.st,push:SK.push,ph:SK.ph,air:SK.air,tum:SK.tum/1.75,wave:COOP.waveT>0});skiPlace(w,SK.x,SK.y+.012,SK.z,SK.yaw,SK.pitch,roll,kind,SK.tum/1.75);for(const m of[w.torso,w.pelvis,...w.ua,...w.fa,...w.th])m.visible=!(SK.tum>0);
           /* your eyes are where your head would be */
           w.g.updateMatrix();const B=SKIKIT[kind].board;_sv1.set(0,.60,B?-.02:-.06).applyMatrix4(w.torso.matrix).applyMatrix4(w.g.matrix);const T=SK.tum/1.75;rig.position.copy(_sv1);if(T>0)rig.position.y=Math.max(rig.position.y,SK.y+.45);const vb=SK.air?0:Math.min(1,SK.v/22)*(SK.deep?.030:.012);rig.position.y+=Math.sin(FX.time.value*31)*vb*.5+Math.sin(FX.time.value*47)*vb*.5;
           rig.rotation.y=SK.yaw;leanG.rotation.x=SK.pitch*.86;leanG.rotation.z=roll*SKT.roll+(T>0?Math.sin(T*6.28)*.9*Math.min(1,T*3):0);head.rotation.set(clamp(SKT.look*(1-SK.cr*.25)+SK.lookP+(SK.cr>.6?.10:0)+(T>0?Math.sin(T*9)*.35:0),-1.3,1),SK.look,0);
