@@ -63,7 +63,7 @@ function nvCut(a,b,half,tun,br){const s={ax:a.x,az:a.z,ay:a.y,dx:b.x-a.x,dz:b.z-
 const NV_UP=1.25,NV_DN=1.05;
 const nvSnowy=y=>smooth(100,240,y);
 function nvHeld(x,z,h,m){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));if(!l)return h;let hi=1e9,lo=-1e9,cap=1e9,near=1e9,ny=0,nb=0;
-  for(let i=0;i<l.length;i++){const s=l[i];let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,d2=ex*ex+ez*ez,R=s.half+58;if(d2>R*R)continue;const e=Math.sqrt(d2)-s.half,y=s.ay+t*s.dy-.24;
+  for(let i=0;i<l.length;i++){const s=l[i];if(s.sl&&SLOFF)continue;let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,d2=ex*ex+ez*ez,R=s.half+58;if(d2>R*R)continue;const e=Math.sqrt(d2)-s.half,y=s.ay+t*s.dy-.24;
     if(s.br){if(e<1.2&&y+.14<cap)cap=y+.14;continue;}      /* under a viaduct the ground is left alone, short of coming through the deck */
     if(s.tun){if(e<3)lo=Math.max(lo,y+8.6);continue;}
     if(e<near){near=e;ny=y;nb=s.half;}const u=e<m?y:y+NV_UP*(e-2);if(u<hi)hi=u;const b=y-NV_DN*Math.max(0,e-1.6);if(b>lo&&e<50)lo=b;if(e<m&&y<cap)cap=y;}
@@ -72,12 +72,12 @@ function nvHeld(x,z,h,m){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/N
   else if(m<5&&near<3)h=lerp(ny+.2+.5*nvSnowy(ny)*smooth(.7,1.35,near)*smooth(2.9,1.8,near),h,smooth(2,3,near));
   return h;}
 /* how far it is to the edge of the nearest road or railway in Norvale (negative on it), or 60 */
-function nvEdge(x,z){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));let m=60;if(l)for(let i=0;i<l.length;i++){const s=l[i];if(s.tun)continue;let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,e=Math.sqrt(ex*ex+ez*ez)-s.half;if(e<m)m=e;}return m;}
+function nvEdge(x,z){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));let m=60;if(l)for(let i=0;i<l.length;i++){const s=l[i];if(s.tun||s.sl&&SLOFF)continue;let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,e=Math.sqrt(ex*ex+ez*ez)-s.half;if(e<m)m=e;}return m;}
 let _nvp=[],_nvpn=-1;
 function nvGround(x,z,m){
   let h=nvRaw(x,z);const ice=NVI.ice;if(roadFlatten===null)return h;
   if(_nvpn!==PADS.length){_nvpn=PADS.length;_nvp=PADS.filter(p=>p.z<NV_Z+100);}
-  for(const p of _nvp){const dx=x-p.x,dz=z-p.z,d2=dx*dx+dz*dz;if(d2>(p.r+45)*(p.r+45))continue;const e=Math.max(0,Math.sqrt(d2)-p.r);h=clamp(h,p.h-e*1.1,p.h+e*1.2);}
+  for(const p of _nvp){if(p.sl&&SLOFF)continue;const dx=x-p.x,dz=z-p.z,d2=dx*dx+dz*dz;if(d2>(p.r+45)*(p.r+45))continue;const e=Math.max(0,Math.sqrt(d2)-p.r);h=clamp(h,p.h-e*1.1,p.h+e*1.2);}
   if(m&&ice)return h-1.1;
   return nvHeld(x,z,h,m||2);}
 /* how much of a wood stands at a spot (0 to 1): on the valley sides, thinning out towards the tree line */
@@ -148,6 +148,7 @@ function norvaleRoads(){
   for(const r of NVROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];nvCut(a,b,r.taper?halfAt(r,i,.5):r.half,r.tunnel,a.br&&b.br);}
   for(const r of NVROADS)if(r.tunnel)for(const e of[0,1]){const p=r.pts[e?r.n-1:0],s=e?-1:1;PORTALS.push({x:p.x,z:p.z,y:p.y,tx:p.tx*s,tz:p.tz*s,hw:r.half+1.6,hh:r.half>8?8.6:6.6,road:r});}
   nvHomeLanes();      /* js/nvhomes.js: after every other road, so none of them moves */
+  sledBed();          /* js/am/sledtrack.js: the sled dogs' track, which isn't a road */
   railBed();nvFar();
 }
 /* ---- the railway's bed: {pts:[{x,y,z,s,tx,tz,tun}], len, half, tunnels:[[s0,s1]]}. No track is laid here ---- */

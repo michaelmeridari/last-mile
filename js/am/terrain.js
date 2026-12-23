@@ -130,6 +130,7 @@ function fieldCell(x,z){const u=fieldU(x,z),v=fieldV(x,z),j=Math.floor(v/FH),i=M
 const CROPS=[[.34,.27,.365,.165,0,'grass'],[.52,.335,.405,.19,0,'grass'],[.62,.235,.325,.165,0,'grass'],[.75,.70,.58,.30,1.6,'wheat'],[.83,.62,.60,.34,1.6,'barley'],[.90,.40,.30,.21,1.1,'plough'],[.945,.74,.66,.17,0,'rape'],[1.01,.20,.31,.18,1.4,'roots']];
 const cropAt=(x,z)=>{const c=fieldCell(x,z);return CROPS.find(k=>c.kind<k[0])||CROPS[0];};
 /* how much a spot is farmland (1) rather than moor, wood, beach or town (0) */
+let turfAt=null,bareAt=null;   /* horseland.js: (x,z) -> how much of the woodland floor is left, and is there no grass here? */
 let pastureAt=null;            /* homes.js: a farm's paddocks are down to grass, whatever the patchwork says: {x,z,r} */
 function fieldW(x,z,h){
   if(NVON&&z<NV_Z)return 0;
@@ -151,7 +152,7 @@ function colourAt(x,z,h,slope){
     /* bracken, heather and pale grass in drifts */
     const q=fbm(x/130,z/130,3)/.875,r=vnoise(x/46+9,z/46);_c1.setRGB(.46,.42,.24);if(q>.55)_c1.lerp(new THREE.Color(.36,.24,.27),smooth(.55,.68,q));if(r>.6)_c1.lerp(new THREE.Color(.45,.31,.17),smooth(.6,.8,r)*.7);groundCol.lerp(_c1,w*.92);}}
   for(const k of TER.hills){const u=(x-k.cx)/k.rx,v=(z-k.cz)/k.rz,w=smooth(1.15,.7,Math.sqrt(u*u+v*v));if(w>0){_c1.setRGB(.38,.40,.24);groundCol.lerp(_c1,w*.8);}}
-  for(const f of TER.forest){const w=smooth(-15,20,polySD(x,z,f.P))*(pastureAt?smooth(58,82,Math.hypot(x-pastureAt.x,z-pastureAt.z)):1);if(w>0){_c1.setRGB(.19,.22,.12);groundCol.lerp(_c1,w*.9);}}
+  for(const f of TER.forest){const w=smooth(-15,20,polySD(x,z,f.P))*(pastureAt?smooth(58,82,Math.hypot(x-pastureAt.x,z-pastureAt.z)):1)*(turfAt?turfAt(x,z):1);if(w>0){_c1.setRGB(.19,.22,.12);groundCol.lerp(_c1,w*.9);}}
   if(h<3){_c1.setRGB(.78,.70,.50);groundCol.lerp(_c1,smooth(3,1.1,h));}   /* sand by the sea */
   if(slope>.4){_c1.setRGB(.42,.39,.34);groundCol.lerp(_c1,smooth(.4,.85,slope));} /* rocky banks */
   if(TRK){const d=Math.hypot(x-TRK.x,z-TRK.z);if(d<265){_c1.setRGB(.25,.38,.16);groundCol.lerp(_c1,smooth(265,235,d));}}

@@ -222,7 +222,7 @@ placeHomes();
  if(s){addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,'bikes',{name:p.name,type:'shop'},'Sprocket & Daughter',s.y);addCourt(s,'bikes');}}
 
 /* ---------- rows of buildings along every street in a place ---------- */
-const PADS_NEAR=(x,z,m)=>PADS.some(p=>!p.square&&Math.hypot(p.x-x,p.z-z)<p.r+m);
+const PADS_NEAR=(x,z,m)=>PADS.some(p=>!p.square&&!(p.sl&&SLOFF)&&Math.hypot(p.x-x,p.z-z)<p.r+m);
 const INDUS=MAPDATA.areas.filter(a=>a.type==='industrial'||a.type==='retail').map(a=>({type:a.type,P:polyW(a.poly)}));
 const PARKS=MAPDATA.areas.filter(a=>a.type==='park').map(a=>({name:a.name,P:polyW(a.poly)}));
 const BGRID=new Map();             /* plots already used, 30 m grid */
