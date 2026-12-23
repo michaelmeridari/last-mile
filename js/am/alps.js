@@ -11,13 +11,15 @@ const STONE=0x7d7870,STONE2=0x8d877c,SNOWC=0xcfd8e6;
 /* everything here that only Norvale needs, one thing at a time, once you're within reach of it (js/lands.js) */
 const nvLater=fn=>soon({land:'norvale'},fn);
 /* ---- 1. the ground beside the roads and the railway ---- */
-const ST_E=[-.7,.35,1.3,2.1,3.1,5,8,12.5,18,25,32,34];
+const ST_E=[-.7,.35,1.3,2.1,3.1,5,7.5,10,12.5,15.2,18,21.5,25,28.5,32,34];
 {const add=(P_,half,rail,r)=>{for(let i=1;i<P_.length;i++){const a=P_[i-1],b=P_[i];if(r&&r.tunnel||a.br&&b.br||a.tun&&b.tun)continue;if(!rail&&b.z>NV_Z&&a.z>NV_Z)continue;nvPut(NVR_AT,(a.x+b.x)/2,(a.z+b.z)/2,{P:P_,i,half,rail,r});}};
  for(const r of NVROADS)add(r.pts,r.wide||r.half,false,r);add(RAIL.pts,RAIL.half,true,null);add(SLT.pts,SLT.half,false,null);for(const r of ROADS)if(r.name==='A5'&&r.pts[r.n-1].z<NV_Z)add(r.pts,r.half,false,r);}
-/* how far out from the edge the ground is still nearer to this bit of road than to any other: strips meet half way */
-function stripReach(x,z,nx,nz,half,max){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));if(!l)return max;let R=max;
-  for(let e=2;e<=max;e+=3){const px=x+nx*(half+e),pz=z+nz*(half+e),L=NVG.get(nvKey(Math.floor(px/NV_C),Math.floor(pz/NV_C)));if(!L)continue;for(let k=0;k<L.length;k++){const s=L[k];if(s.tun||s.br)continue;let t=((px-s.ax)*s.dx+(pz-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-px,ez=s.az+t*s.dz-pz;if(Math.sqrt(ex*ex+ez*ez)-s.half<e-.8)return Math.max(-.7,e-2.6);}}
-  return R;}
+/* how far out from the edge the ground is still nearer to this bit of road than to any other: strips meet half way, and run on a little over
+   each other there. Were they to stop short, you'd look down between them on to the big tiles, which lie a metre or two lower beside every road */
+function stripReach(x,z,nx,nz,half,max){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));if(!l)return max;
+  const hit=e=>{const px=x+nx*(half+e),pz=z+nz*(half+e),L=NVG.get(nvKey(Math.floor(px/NV_C),Math.floor(pz/NV_C)));if(!L)return false;for(let k=0;k<L.length;k++){const s=L[k];if(s.tun||s.br)continue;let t=((px-s.ax)*s.dx+(pz-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-px,ez=s.az+t*s.dz-pz;if(Math.sqrt(ex*ex+ez*ez)-s.half<e-.8)return true;}return false;};
+  for(let e=2;e<=max;e+=3)if(hit(e)){if(e>2&&hit(e-2))e-=2;else if(e>2&&hit(e-1))e-=1;return Math.min(max,e+(e<4?.5:1.2));}
+  return max;}
 TILE_HOOKS.push({build(ti,tj){const L=NVR_AT.get(ti+','+tj);if(!L)return null;const pos=[],col=[],aF=[],idx=[],ox=ti*TILE,oz=tj*TILE,N=ST_E.length;
   /* one row of corners across each side of the road at every sample, shared by the pieces either side of it */
   const rows=new Map(),row=(q,i,s)=>{const k=i*2+(s>0?1:0);let M=rows.get(q.P);if(!M)rows.set(q.P,M=new Map());if(M.has(k))return M.get(k);const p=q.P[i],nx=-p.tz*s,nz=p.tx*s,R=stripReach(p.x,p.z,nx,nz,q.half,34),b=pos.length/3;

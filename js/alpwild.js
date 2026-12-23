@@ -68,7 +68,7 @@ const AWK={ibex:{g:ibexG,m:awMat('i',.82,-.42,1.15),n:30,far:620,shy:[17,24],v:5
 for(const k in AWK){const a=AWK[k];a.k=a.as||k;a.im=awInst(a.g,a.m,a.n);}
 const burrows=awInst(burrowG,furnMat,22);
 /* ---- where they live ---- */
-const AWS=[];SLOFF=true;
+const AWS=[];nvWas(true);
 {const r=mulberry(9081),ok=(x,z,m)=>nvEdge(x,z)>m&&nvClear(x,z,m+24)&&!PADS_NEAR(x,z,14)&&plotFree(x,z,7),slope=(x,z,h)=>Math.hypot(nvRaw(x+7,z)-h,nvRaw(x,z+7)-h)/7,home=(x,z)=>!HBLD.some(b=>Math.hypot(b.x-x,b.z-z)<60),shop=(x,z)=>!SHELL_REQ.some(b=>Math.hypot(b.x-x,b.z-z)<45);
   /* o: how far from the road (from, to), between which heights, how steep, how wooded, how far apart the groups are, how many groups, how many in one, how spread out */
   const find=(k,o)=>{const L=[],c=[];for(const q of NVROADS){if(q.tunnel||q.cls==='street'||q.cls==='dual')continue;for(let i=10;i<q.n-10;i+=9){const p=q.pts[i];if(p.br||p.y<o.h[0]-90||p.y>o.h[1])continue;for(const s of[-1,1])c.push([q,p,s,r()]);}}c.sort((a,b)=>a[3]-b[3]);
@@ -84,7 +84,9 @@ const AWS=[];SLOFF=true;
   find('marmot',{d:[9,24],h:[380,820],sl:[.02,.52],w:[0,.30],apart:620,max:9,n:[4,6],r:9,gap:2.0});
   find('whitehare',{d:[7,20],h:[230,820],sl:[0,.45],w:[0,.55],apart:430,max:16,n:[1,2],r:5,gap:1.4});
   for(const S of AWS)if(S.k==='alpcow')for(const a of S.a)addCirc(a.x,a.z,.72);}
-SLOFF=false;
+nvWas(false);
+/* and the few who'd now be standing on the new road up to Edelfirn, or in its cuttings, have moved on */
+if(NVWAS.length)for(let i=AWS.length-1;i>=0;i--){const S=AWS[i];if(S.x<22600||S.x>24400||S.z>-26000||S.z<-27650)continue;S.a=S.a.filter(a=>nvEdge(a.hx,a.hz)>6);if(!S.a.length)AWS.splice(i,1);}
 /* the ground as it's drawn: fine strips beside the roads, the big tiles beyond them */
 const awY=(x,z)=>{const g=groundH(x,z);if(nvEdge(x,z)<33)return g;return meshH(x,z)??g;};
 const _awRiders=()=>{const l=[[bodyX(),bodyZ(),P.foot?0:1,P.foot?0:P.v]];for(const m of COOP.mates.values())l.push([m.s.foot?m.fx:m.x,m.s.foot?m.fz:m.z,m.s.foot?0:1,Math.abs(m.s.v)]);return l;};
