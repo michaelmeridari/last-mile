@@ -220,4 +220,5 @@ function dmParkStreets(o){o=o||{};const S=[],hit=(x,z)=>typeof DMBLD!=='undefine
   for(const r of ROADS){if(r.land!=='dalmalio'||r.cls!=='street')continue;let next=16+hash2(r.n,Math.round(r.pts[0].x))*18;for(let i=2;i<r.n-2;i++){const p=r.pts[i];if(p.s<next||p.s>r.len-16)continue;next=p.s+(o.step||26)*(.55+hash2(Math.round(p.x),7)*1.1);const s=hash2(Math.round(p.z),Math.round(p.x))<.5?-1:1,off=r.half+.15,x=p.x+p.tz*off*s,z=p.z-p.tx*off*s,yaw=Math.atan2(-p.tx*s,-p.tz*s);
       if(hit(x,z)||ROADS.some(q=>q!==r&&q.land==='dalmalio'&&q.pts.some(w=>Math.abs(w.x-x)<15&&Math.abs(w.z-z)<15&&Math.hypot(w.x-x,w.z-z)<q.half+4)))continue;S.push({x,z,yaw,y:p.y+.02});if(S.length>=(o.max||110))break;}}
   dmPark(S);return S.length;}
-soon({land:'dalmalio'},()=>{dmParkStreets();});
+/* every shape made ahead of time, one a slice, so that nothing stutters when the first coach comes round the corner */
+soon({land:'dalmalio'},function*(){for(const k in DMV){for(const v of k==='scooter'?[0,1,2,3]:[0]){dmGeoOf(k,v);yield;}}dmParkStreets();});

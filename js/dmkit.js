@@ -11,7 +11,7 @@ const DMFLEET=[
   {id:'balestra',dm:1,col:16,mk:'Bellandi',n_:'Balestra 500',yr:'1967',p:3100,d:'One pot lying flat on its back, a flywheel out in the wind, and a saddle stitched by somebody\'s aunt.',
     n:{pow:.90,top:1.02,brake:.92,nim:1.16,quick:1.28,hold:.98,care:1.16,use:.88,tank:16,gears:5,lean:1.08},snd:{p:.72,cut:2100,q:2.8,beat:8.8,deep:.42,vol:1.15}},
   {id:'formica',dm:1,col:15,mk:'Zefiro',n_:'Formica 200',yr:'1956',p:2300,d:'The front half of a scooter, the back half of a market. Named after the ant, for what it can carry.',
-    n:{pow:.60,top:.56,brake:.76,nim:.90,quick:.80,hold:1.40,care:.42,use:.62,tank:12,gears:4,lean:.05,climb:.8},snd:{p:1.10,cut:1900,q:4.5,beat:24,deep:.38,vol:.82}}];
+    n:{pow:.66,top:.62,brake:.76,nim:.90,quick:.80,hold:1.40,care:.42,use:.62,tank:12,gears:4,lean:.05,climb:.8},snd:{p:1.10,cut:1900,q:4.5,beat:24,deep:.38,vol:.82}}];
 
 /* pl: the colour of the plate three clocks are set in; mid: where the small dark plate between two clocks goes, if not in the middle */
 const DMGAUGES=[
