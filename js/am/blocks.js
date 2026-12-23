@@ -87,6 +87,11 @@ const FACADE_COLOR=`{gE=vec3(0.);float st=floor(vA.z+.01),sub=fract(vA.z+.005),s
   else if(st<9.5&&st>8.5){   /* retail park: glass front, big sign */
     float w=rc(vec2(mod(p.x,2.4)-1.2,p.y),vec2(0.,1.7),vec2(1.12,1.55),a)*step(B.x*.2,p.x)*step(p.x,B.x*.8);vec3 r=vec3(.95,.97,1.)*(.5+.5*h21(floor(p*1.3)));c*=grime;c=mix(c,mix(r*.3,uSky*.7,.3),w);gE+=r*w*mix(.1,.8,uNight);
     float k=floor(sd*31.99);vec2 tuv=vec2((p.x-B.x*.5)/15.+.5,(p.y-4.3)/1.9);float tx=(tuv.x>0.&&tuv.x<1.&&tuv.y>0.&&tuv.y<1.)?texture2D(uNames,vec2(tuv.x,1.-(k+1.-tuv.y)/32.)).r:0.;vec3 bg=hue(fract(sd*13.))*.5+.05;float s=rc(p,vec2(B.x*.5,5.25),vec2(8.2,1.15),a);c=mix(c,mix(bg,vec3(1.),tx),s);gE+=mix(bg*.35,vec3(1.),tx)*s*uNight*.7;}
+  /* Grubenau (js/grubenau.js). 12: a small window in a frame of the colour it's given, half a curtain, a lamp behind it. 13: dark rubble, whatever its height */
+  else if(st<12.5&&st>11.5){vec2 h=B*.5;float w=rc(p,h,h-.055,a);float mu=max(rc(p,h,vec2(.02,h.y),a),h.y>.7?max(rc(p,vec2(h.x,B.y*.33),vec2(h.x,.018),a),rc(p,vec2(h.x,B.y*.67),vec2(h.x,.018),a)):rc(p,h,vec2(h.x,.018),a));c*=grime;
+    vec3 k=gE;vec3 pn=sd>.98?pane(V,N,3.,2.,p.y/B.y):pane(V,N,sd*977.+floor(vA.w*51.),.70,p.y/B.y);vec3 l=(gE-k)*vec3(1.15,.95,.66);if(sd<.97&&fract(sd*61.)<.6){float cu=smoothstep(h.x*.55,h.x*.62,abs(p.x-h.x));pn=mix(pn,vec3(.62,.52,.42)*(.4+.4*(1.-uNight)),cu*.75);l*=1.-.4*cu;}w*=1.-mu*.95;c=mix(c,pn,w);gE=k+l*w*1.2;}
+  else if(st>12.5){vec2 q=vec2(p.x/.62,p.y/.31);q.x+=.5*mod(floor(q.y),2.)+h21(vec2(floor(q.y),sd*9.))*.35;float f=smoothstep(.8,.15,max(a.x/.62,a.y/.31));vec2 e=abs(fract(q)-.5);float r=h21(floor(q)+3.);c*=mix(1.,.72+.56*r,f)*(.86+.22*vn(p*3.1+sd*17.))*(.84+.26*vn(p*.42+sd*5.));c*=1.-.38*f*max(smoothstep(.45,.49,e.x),smoothstep(.40,.48,e.y));
+    /* damp near the ground, and snow blown into the joints */c*=.80+.20*smoothstep(0.,1.1,p.y);c=mix(c,vec3(.62,.67,.74),.5*f*step(.90,h21(floor(q)+sd*40.))*smoothstep(.34,.5,-(fract(q.y)-.5)+.3));}
   /* street light washing up the lowest few metres after dark */
   if(st<5.5||st>6.5&&st<7.5||st>9.5)gE+=c*vec3(1.,.74,.44)*uNight*.34*smoothstep(7.5,1.,p.y);
   diffuseColor.rgb=c*(1.-uRain*.16);}`;

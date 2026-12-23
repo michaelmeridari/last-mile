@@ -280,6 +280,7 @@ if(LANDX.length)for(const l of LOCS){l.land=landOf(l.x,l.z);if(l.type==='town'&&
     }
   }
 }
+grubTown();      /* js/grubenau.js: Grubenau's chalets make way for a mining town. It has dice of its own, so nothing else moves */
 /* the industrial estates get yard clutter too: tanks and containers between the sheds */
 for(const a of INDUS.filter(a=>a.type==='industrial')){
   const rand=mulberry(Math.floor(a.P[0][0]));let bx=1e9,bz=1e9,ex=-1e9,ez=-1e9;for(const p of a.P){bx=Math.min(bx,p[0]);bz=Math.min(bz,p[1]);ex=Math.max(ex,p[0]);ez=Math.max(ez,p[1]);}
