@@ -239,7 +239,7 @@ BRUNO.duty=function(dt,live){const S=mrShift(),b=BRUNO;if(!S){if(b.on){b.on=fals
       if(live&&(MR.bk=(MR.bk||2)-dt)<0){MR.bk=d<16?1.6:5+Math.random()*3;sfxAt('dog-bark',d<16?1.2:.7,b.x,b.y+.6,b.z,1);}}
     else if(C.st>0&&C.st<3&&d<60){tx=T.p.x-Math.cos(T.p.yaw)*1.05;tz=T.p.z+Math.sin(T.p.yaw)*1.05;stop=.25;face=[T.p.x,T.p.z];
       /* round behind them, not over the top of whoever's kneeling there */
-      const c=Math.cos(T.p.yaw),s=Math.sin(T.p.yaw),ex=b.x-T.p.x,ez=b.z-T.p.z,a=ex*c-ez*s,q=ex*s+ez*c;if(a>-.45&&q<1.35&&Math.hypot(ex,ez)<6){const w=a>.5?1.9:.2;tx=T.p.x+w*c+1.7*s;tz=T.p.z-w*s+1.7*c;stop=.15;}}}
+      const c=Math.cos(T.p.yaw),s=Math.sin(T.p.yaw),ex=b.x-T.p.x,ez=b.z-T.p.z,a=ex*c-ez*s,q=ex*s+ez*c;const h=Math.atan2(q,a);if(Math.abs(h)<2.45&&Math.hypot(ex,ez)<6){const w=h+(h<-.6?-.8:.8),x=Math.cos(w)*1.9,z=Math.sin(w)*1.9;tx=T.p.x+x*c+z*s;tz=T.p.z-x*s+z*c;stop=.1;face=null;}}}
   if(T&&T.k===4&&C.st<4&&C.s>0){[tx,tz]=skW(20,34);stop=.4;}   /* he and the goat aren't speaking */
   const dx=tx-b.x,dz=tz-b.z,l=Math.hypot(dx,dz);if(l>(L.foot?75:110)&&dt>0){/* he knows a short cut */const a=L.yaw+Math.PI+.5,r=13;b.x=L.x-Math.sin(a)*r;b.z=L.z-Math.cos(a)*r;b.y=surfaceH(b.x,b.z,L.y);}
   let sp=l>stop+(b.v>.1?0:.6)?clamp(1.0+(l-stop)*1.5,0,vmax):0;if(sp&&dt>0){const k=Math.min(l,sp*dt),X=b.x+dx/l*k,Z=b.z+dz/l*k,c=collideWorld(X,Z,.35,b.y);b.x=c.x;b.z=c.z;}b.v=lerp(b.v||0,sp,Math.min(1,dt*6));
@@ -398,7 +398,7 @@ function mrLate(dt,live){const S=mrShift(),C=MR.C,T=mrT(),on=!!(S&&C&&T);const f
   const other=MR.sl[T.k===0?0:1];if(MRK(T).sledge&&C.st<4)mrSledge(T,C,dt,live);else other.x=other.home[0];for(const s of MR.sl){if(s===mrSl(T)&&MRK(T).sledge&&C.st<4){s.g.visible=true;s.lx=undefined;continue;}s.x=s.home[0];s.z=s.home[1];s.yaw=s.home[2];s.held=false;if(s.lx!==s.x){s.lx=s.x;mrLay(s);}s.mug.set(.9);s.b.visible=false;s.g.visible=Math.hypot(s.x-bodyX(),s.z-bodyZ())<340;}
   mrDraw(T,C,dt);if(T.k===4)mrGoatTick(T,C,dt,live);else{const[a,b]=MRPEN.at(-.6,.9);mrGoat.x=a;mrGoat.z=b;mrGoat.y=skiY(a,b);mrGoat.yaw=MRPEN.yaw+Math.PI;mrGoat.v=mrGoat.tn=mrGoat.hop=0;mrGoat.gz=.8;mrGoat.set=1;}mrGoatDraw(Math.hypot(mrGoat.x-bodyX(),mrGoat.z-bodyZ())<260,dt);
   /* the light on your helmet, once it's getting dark: at the snow you're looking at */
-  const n=FX.night.value;if(mrOn()&&P.foot&&!P.inside&&n>.3&&!SK.lamp){MR.lamp=true;hl.intensity=.42*n;hl.distance=60;hl.angle=.60;hl.position.set(0,.05,-.1);hlT.position.set(0,-1.2,-14);FX.hlI.value=.55*n;FX.hlL.value=20;}else if(MR.lamp){MR.lamp=false;if(!SK.lamp){hl.angle=.38;hl.position.set(0,-.8,-1);hlT.position.set(0,-1.6,-40);}}}
+  const n=FX.night.value;if(mrOn()&&P.foot&&!P.inside&&n>.3&&!(SK.lamp&&_sll>.45)){MR.lamp=true;hl.intensity=.95*n;hl.distance=60;hl.angle=.60;hl.position.set(0,.05,-.1);hlT.position.set(0,SHF.work?-5.5:-1.2,-14);FX.hlI.value=.8*n;FX.hlL.value=20;}else if(MR.lamp){MR.lamp=false;if(!SK.lamp){hl.angle=.38;hl.position.set(0,-.8,-1);hlT.position.set(0,-1.6,-40);}}}
 
 /* ================= the job ================= */
 PLK.rescue={name:'Mountain rescue',near:'Rescue post',col:'#c4281e',fg:'#fff',pri:4.8};PLG.rescue={f:'M9.400 4h5.200v5.400H20v5.200h-5.400V20H9.400v-5.400H4V9.400h5.400z'};NEAR_ORDER.push('rescue');
