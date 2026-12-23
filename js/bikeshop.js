@@ -4,6 +4,8 @@
    stable.js. The bikes themselves are only built when somebody comes near, one a frame. */
 /* where each stands: x, z, which way it points, by its place in FLEET. Local to the shop, door at +z */
 const BIKEFLOOR=[null,[-6.55,-4.1,-1.9],[6.55,1.7,1.9],[0,1.15,.6],[6.55,-1.2,1.9],[-6.35,1.35,-1.9],[-6.55,-1.4,-1.9],[6.55,-4.1,1.9]];
+/* the paint each is shown in */
+const showCol=k=>FLEET[k].col??[0,2,1,3,4,7,2,0][k];
 const BIKESHOP={sh:null,g:null,at:[],n:0,turn:null};
 const shopTag=k=>canTex(320,200,(g,w,h)=>{const B=FLEET[k];g.fillStyle='#f4ecd4';g.fillRect(0,0,w,h);g.strokeStyle='#24443c';g.lineWidth=10;g.strokeRect(8,8,w-16,h-16);g.fillStyle='#24443c';g.textAlign='center';g.textBaseline='middle';let f=40;const fit=(t,q)=>{f=q;do g.font='800 '+f+'px Rubik, sans-serif';while(g.measureText(t).width>w-44&&--f>12);};fit(bikeName(k),38);g.fillText(bikeName(k),w/2,56);g.font='600 26px Rubik, sans-serif';g.fillStyle='#6a5a44';g.fillText(B.yr,w/2,94);g.fillStyle='#b03a2a';g.font='italic 900 56px Rubik, sans-serif';g.fillText('£'+B.p.toLocaleString('en-GB'),w/2,146);});
 /* tin signs for the walls */
@@ -43,5 +45,5 @@ function furnishBikes(b,g,r,rn){
 function bikesSpot(lx,lz){if(Math.abs(lx)<4.4&&lz>-3.4&&lz<-1.9)return'desk';let b=null,bd=1e9;const fx=-Math.sin(FT.yaw-P.inside.g.rotation.y),fz=-Math.cos(FT.yaw-P.inside.g.rotation.y);for(let k=1;k<BIKEFLOOR.length;k++){const[x,z]=BIKEFLOOR[k],dx=x-lx,dz=z-lz,d=Math.hypot(dx,dz);if(d>2.7)continue;const s=d-.9*(dx*fx+dz*fz)/(d||1);if(s<bd){bd=s;b=k;}}return b;}
 /* build the show when there's somebody to show it to; the one on the plinth goes round */
 function shopFloor(dt){const S=BIKESHOP;if(!S.g)return;const sh=S.sh||(S.sh=SHELLS.find(s=>s.type==='bikes'));if(!sh||Math.abs(sh.x-bodyX())>115||Math.abs(sh.z-bodyZ())>115)return;
-  if(S.n<BIKEFLOOR.length-1){const k=++S.n,[x,z,yaw]=BIKEFLOOR[k],m=stillBike(k,BIKECOLS[[0,2,1,3,4,7,2,0][k]][1]),q=new THREE.Group();const c=fleetGeo(k).c;q.position.set(x,k===3?.17:.052,z);q.rotation.y=yaw;m.rotation.z=c.tilt;q.add(m);S.g.add(q);if(k===3)S.turn=q;S.at[k]=q;}
+  if(S.n<BIKEFLOOR.length-1){const k=++S.n,[x,z,yaw]=BIKEFLOOR[k],m=stillBike(k,BIKECOLS[showCol(k)][1]),q=new THREE.Group();const c=fleetGeo(k).c;q.position.set(x,k===3?.17:.052,z);q.rotation.y=yaw;m.rotation.z=c.tilt;q.add(m);S.g.add(q);if(k===3)S.turn=q;S.at[k]=q;}
   if(S.turn&&P.inside===sh)S.turn.rotation.y+=dt*.16;}
