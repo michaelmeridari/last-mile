@@ -1557,5 +1557,29 @@
  "ski-go": {
   "prompt": "A ski race start signal: one long bright electronic beep, outdoors.",
   "seconds": 1
+ },
+ "marmot-whistle": {
+  "prompt": "An alpine marmot's alarm call: one sharp, high, piercing whistle outdoors on a mountainside, slight echo, no music.",
+  "seconds": 1
+ },
+ "deer-bark": {
+  "prompt": "A red deer hind giving one short gruff alarm bark in a snowy wood, no music.",
+  "seconds": 1
+ },
+ "eagle": {
+  "prompt": "A golden eagle calling twice high overhead, thin yelping cry, open mountain air, no music.",
+  "seconds": 2
+ },
+ "choughs": {
+  "prompt": "A small flock of alpine choughs taking off, bright rippling chirrups and wingbeats, outdoors, no music.",
+  "seconds": 3
+ },
+ "dog-pant": {
+  "prompt": "A very large friendly dog panting happily and giving a soft contented huff, close, no barking, no music.",
+  "seconds": 2
+ },
+ "clock-tick": {
+  "prompt": "One slow deep tick of a large old tower clock heard from the room behind it, wooden, soft, no music.",
+  "seconds": 0.5
  }
 }
