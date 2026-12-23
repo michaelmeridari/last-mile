@@ -58,7 +58,7 @@ const MRP={hw:4.4,hd:2.7};
  {const[a,b]=q.W(1.6,.85);putPerson(MR.crew,0,MR.hedda,a,q.y+.08,b,q.yaw,0,3);}
  q.way={name:'Edelfirn mountain rescue',type:'rescue',x:25057,z:-28608,y:surfaceH(25057,-28608)};}
 /* at the top: a post with a cross on it, where the other sledge lives */
-const MRT={};{[MRT.x,MRT.z]=skW(SKB.L+7,-20);MRT.y=skiY(MRT.x,MRT.z);MRT.yaw=SKB.yaw+Math.PI;const g=new GB(),[a,b]=skW(SKB.L+8.6,-20),y=skiY(a,b);g.at(a,y,b,MRT.yaw);g.tube([0,-.4,0],[0,2.3,0],.05,.045,8,SK_WOOD2,true);skMesh(g,skFurn,1);addCirc(a,b,.12);const q={y,yaw:MRT.yaw+Math.PI,W:(u,v)=>{const c=Math.cos(MRT.yaw+Math.PI),s=Math.sin(MRT.yaw+Math.PI);return[a+u*c+v*s,b-u*s+v*c];}};
+const MRT={};{[MRT.x,MRT.z]=skW(SKB.L+7,-20);MRT.y=skiY(MRT.x,MRT.z);MRT.yaw=SKB.yaw+Math.PI;const g=new GB(),[a,b]=skW(SKB.L+8.4,-22.2),y=skiY(a,b);g.at(a,y,b,MRT.yaw);g.tube([0,-.4,0],[0,2.3,0],.05,.045,8,SK_WOOD2,true);skMesh(g,skFurn,1);addCirc(a,b,.12);const q={y,yaw:MRT.yaw+Math.PI,W:(u,v)=>{const c=Math.cos(MRT.yaw+Math.PI),s=Math.sin(MRT.yaw+Math.PI);return[a+u*c+v*s,b-u*s+v*c];}};
  const t=canTex(420,160,(c,w,h)=>{c.fillStyle='#c4281e';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.fillRect(24,66,84,28);c.fillRect(52,38,28,84);c.font='italic 900 50px Rubik, sans-serif';c.textBaseline='middle';c.fillText('SLEDGE',136,84);});skBoard(q,0,2.0,-.08,1.4,.53,t,1,0,.4);skBoard(q,0,2.0,.08,1.4,.53,t,1,Math.PI,.4);}
 
 /* ================= who's in trouble =================
