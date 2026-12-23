@@ -296,7 +296,7 @@ function railSpot(){if(!started||P.inside)return null;const x=bodyX(),z=bodyZ(),
 function railPrompt(){const q=railSpot();if(!q||HOLD.on)return'';if(q.w==='strap')return'B: Get off, and we\'ll strap the bike down';if(q.w==='ride')return'B: Unstrap the bike and get on';if(q.w==='buffet')return'E: Order at the counter';if(q.w==='tickets')return'E: Buy a ticket';
   return!hasTicket(q.S.k,!P.foot)||!q.S.k&&!visaOk()?'E: Speak to the officer':q.S.k?'E: Show your ticket':'E: Show your visa and ticket';}
 function railUse(){const q=railSpot();if(!q||q.w==='strap'||q.w==='ride'||HOLD.on)return false;if(q.w==='buffet'){cafeMenu('The Buffet Car');return true;}if(q.w==='tickets'){ticketMenu(q.S);return true;}
-  const S=q.S,bike=!P.foot,ok=()=>{S.off.nod=1.1;TRV.pass={k:S.k,t:0};};if(bike)P.v=0;
+  const S=q.S,bike=!P.foot,ok=()=>{if(S.off)S.off.nod=1.1;TRV.pass={k:S.k,t:0};};if(bike)P.v=0;
   if(!S.k&&!visaOk()){railSay('Officer','No visa? Then I can\'t let you on the platform, I\'m afraid. The embassy\'s in the middle of Aldbury.',5);
     if(!told('novisa'))tell('dispatch',['The station\'s just been on. You need a visa for Norvale, and the embassy in Aldbury does them while you wait.'],[['Put the embassy on my GPS',()=>{visaWay();tell('dispatch',['Done. Middle of Aldbury, big flag on the roof. It\'s £'+VISA_FEE+'.']);},'visa'],['Another time, then',()=>tell('dispatch',['It\'s not going anywhere.']),'visa']]);else visaWay();return true;}
   if(!hasTicket(S.k,bike)){railSay('Officer',bike&&hasTicket(S.k,0)?'The bike needs a ticket as well. £'+FARE_BIKE+' at the window.':'You\'ll want a ticket first. The window\'s round the front there.',4.4);return true;}
