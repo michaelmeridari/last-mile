@@ -42,7 +42,7 @@ const FLX={vert:'attribute vec4 fA;varying vec4 vA;varying vec3 vFO;',vertMain:'
    float am=mix(1.,.13,uNight)*(1.-.35*uRain);vec3 sky=mix(vec3(.90,.90,.90),vec3(.40,.53,.72),smoothstep(.02,.85,q));
    #endif
    if(uFin>.5&&vA.z<.5){float fr2=1.-abs(dot(rV,normal));if(uFin<1.5)diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.06,.90,1.02)+vec3(.02,.0,.05),smoothstep(.25,.8,fr2));
-    else if(uFin<2.5){float sp=h21(floor(vFO*420.).xy+floor(vFO*420.).z*7.);totalEmissiveRadiance+=(own*.9+.25)*step(.955,sp)*am*(.25+.75*pow(1.-fr2,3.))*.55;own=mix(own,own*1.25,1.-fr2);}
+    else if(uFin<2.5){vec3 fq=floor(vFO*620.);float sp=h21(fq.xy+fq.z*7.),fd=smoothstep(1.3,.35,length(fwidth(vFO*620.)));totalEmissiveRadiance+=(own*.8+.06)*(step(.90,sp)*fd+.10*(1.-fd))*am*(.15+.85*pow(1.-fr2,2.))*.42;own=mix(own,own*1.25,1.-fr2);}
     else{vec3 al=mix(vec3(.05,.62,.38),mix(vec3(.10,.34,.70),vec3(.42,.12,.62),smoothstep(.45,.85,fr2)),smoothstep(.12,.5,fr2+.10*rR.x));diffuseColor.rgb=al;own=al;totalEmissiveRadiance+=al*.10*am;}}
    vec3 gr=mix(vec3(.34,.31,.28),vec3(.07,.07,.075),smoothstep(0.,-.55,q)),e=mix(gr,sky,smoothstep(-.05,.08,q))*am;float fr=pow(1.-clamp(dot(rV,normal),0.,1.),4.);
    totalEmissiveRadiance+=e*(own*vA.x*.86+vec3(.10*vA.x+(.035+.42*fr)*vA.y));totalEmissiveRadiance+=vColor*vA.w;}`};

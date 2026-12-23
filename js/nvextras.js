@@ -51,7 +51,7 @@ function nvDress(bk,m){m=nvTidy(m);if(bk.nvQ===m||bk.nvQ===undefined&&!m)return;
 
 /* ---- every frame, from updateBikes in stable.js ---- */
 let _nvT=5,_nvBA=0;
-function nvTick(dt,live){const m=nvBits(),lit=W.light!==2;if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp]){nvDress(b,m);if(b.nvLens)b.nvLens.color.setHex(lit?0xffcf5a:0x5a4a26);if(b.nvBell){_nvBA=P.foot?_nvBA*.98:lerp(_nvBA,P.lean*.8,Math.min(1,dt*7));b.nvBell.rotation.z=_nvBA+Math.sin(FX.time.value*9)*.05*Math.min(1,Math.abs(P.v)/14);b.nvBell.rotation.x=-.05*Math.min(6,P.v/9);}}
+function nvTick(dt,live){nvFloor(dt);const m=nvBits(),lit=W.light!==2;if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp]){nvDress(b,m);if(b.nvLens)b.nvLens.color.setHex(lit?0xffcf5a:0x5a4a26);if(b.nvBell){_nvBA=P.foot?_nvBA*.98:lerp(_nvBA,P.lean*.8,Math.min(1,dt*7));b.nvBell.rotation.z=_nvBA+Math.sin(FX.time.value*9)*.05*Math.min(1,Math.abs(P.v)/14);b.nvBell.rotation.x=-.05*Math.min(6,P.v/9);}}
   for(const q of COOP.mates.values()){const s=q.s;nvDress(q.bk,num(s.raw&&s.raw.nk,0,31,0));if(q.bk.nvLens)q.bk.nvLens.color.setHex(s.light===2?0x5a4a26:0xffcf5a);}
   const fog=m&8&&!P.foot&&lit;hl.angle=fog?.52:.38;if(fog){hl.intensity*=1.25;FX.hlI.value*=1.35;}
   if(!live||(_nvT-=dt)>0)return;_nvT=3;

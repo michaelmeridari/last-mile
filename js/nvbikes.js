@@ -96,7 +96,7 @@ silberdistel(S){const{B,F,T,A,G,X,Y}=S,R=.335,rz=.71,fz=-.745;Object.assign(S.cf
   B.ink('mar');flShape(B,[[.635,.05,.805,.014,.02,3],[.65,.095,.808,.024,.03,3],[.75,.105,.810,.026,.032,3],[.85,.095,.808,.024,.03,3],[.865,.05,.805,.014,.02,3]],3,22);B.ink('chr').cube(0,.773,.75,.17,.012,.20);
   flPegs(S,.205,.275,.135,.10);B.ink('chr').pipe([[-.14,.36,.20],[-.175,.33,.12],[-.180,.335,.05]],.007,7);B.ink('rub').rod([-.160,.337,.05],[-.215,.337,.05],.012);B.ink('chr').pipe([[.135,.29,.13],[.18,.30,.06],[.182,.312,.03]],.007,7);
   /* deep white guards with the body colour down the middle and along the edge */
-  const deep=(b,cz,w,a0,a1,v)=>{b.ink('sno');flGuard(b,R,cz,R+.038,w,a0,a1,{val:v,crown:.022,flare:.008,vf:u=>.45+.55*Math.sin(Math.PI*clamp(u*1.02,0,1)),n:32});b.ink('body');flGuard(b,R,cz,R+.0405,w*.34,a0+.02,a1-.02,{val:.0,crown:.0205,n:28});b.ink('chr');};
+  const deep=(b,cz,w,a0,a1,v)=>{b.ink('sno');flGuard(b,R,cz,R+.038,w,a0,a1,{val:v,crown:.022,flare:.008,vf:u=>.45+.55*Math.sin(Math.PI*clamp(u*1.02,0,1)),n:32});b.ink('body');flGuard(b,R,cz,R+.0435,w*.34,a0+.02,a1-.02,{val:.0,crown:.0205,n:28});b.ink('chr');};
   deep(A,rz,.092,.72,3.26,.110);S.cfg.tail=[0,.66,rz];deep(G,fz,.080,.30,3.02,.115);G.ink('chr').pipe([.55,.85,1.15,1.45].map(a=>{const q=flArc(R,fz,R+.066,a);return[0,q[1],q[2]];}),t=>.009*Math.sin(Math.PI*(t*.9+.05))+.002,6,12);
   F.ink('chr');nvStays(F,R,fz,R+.026,.086,.076,[2.55]);
   B.ink('chr');for(const s of[-1,1]){B.pipe([[s*.11,.78,.60],[s*.125,.865,.64],[s*.125,.882,.72],[s*.125,.882,.98]],.0085,7,18);B.rod([s*.125,.880,.94],[s*.095,.63,.96],.007);}B.pipe([[-.125,.882,.98],[0,.882,1.005],[.125,.882,.98]],.0085,7,12);for(let k=0;k<4;k++)B.rod([-.125,.883,.885+k*.03],[.125,.883,.885+k*.03],.006);
@@ -161,8 +161,8 @@ bernhard(S){const{B,F,T,A,G,X,Y}=S,R=.340,rz=.70,fz=-.760;Object.assign(S.cfg,{R
   /* a canvas roll and a rope on the right, where a pannier would go */
   B.ink('can').turn([.205,.560,.555],[0,0,1],[[0,0],[0,.050],[.012,.066],[.348,.066],[.360,.050],[.360,0]],18);for(const z of[.63,.84])B.ink('tan').turn([.205,.560,z],[0,0,1],[[0,.0665],[0,.0705],[.022,.0705],[.022,.0665]],18);B.ink('blk').rod([.10,.60,.66],[.15,.60,.66],.010);B.rod([.10,.60,.84],[.15,.60,.84],.010);
   flPegs(S,.205,.272,.055,.11);B.ink('nic').pipe([[.125,.33,.05],[.17,.32,-.03],[.178,.33,-.08]],.007,7);B.ink('rub').rod([.158,.332,-.08],[.215,.332,-.08],.012);
-  A.ink('body');flGuard(A,R,rz,R+.038,.088,.70,3.30,{val:.050,crown:.018});S.cfg.tail=[0,.66,rz];A.ink('mar');flGuard(A,R,rz,R+.0405,.026,.72,3.28,{val:0,crown:.0165,n:26});B.ink('blk');nvStays(B,R,rz,R+.028,.10,.086,[2.3,3.0]);
-  G.ink('body');flGuard(G,R,fz,R+.036,.080,.45,3.12,{val:.045,crown:.018});G.ink('mar');flGuard(G,R,fz,R+.0385,.024,.47,3.10,{val:0,crown:.0165,n:26});nvShield(G,0,R+.445,fz-.03,1.25);
+  A.ink('body');flGuard(A,R,rz,R+.038,.088,.70,3.30,{val:.050,crown:.018});S.cfg.tail=[0,.66,rz];A.ink('mar');flGuard(A,R,rz,R+.044,.026,.72,3.28,{val:0,crown:.0165,n:26});B.ink('blk');nvStays(B,R,rz,R+.028,.10,.086,[2.3,3.0]);
+  G.ink('body');flGuard(G,R,fz,R+.036,.080,.45,3.12,{val:.045,crown:.018});G.ink('mar');flGuard(G,R,fz,R+.042,.024,.47,3.10,{val:0,crown:.0165,n:26});nvShield(G,0,R+.445,fz-.03,1.25);
   /* girders made of flat blades, one big spring in the middle */
   for(const s of[-1,1]){F.ink('blk').slab([[-.440,.975],[-.505,.960],[-.800,.355],[-.785,.315],[-.735,.325],[-.520,.700]],s*.082,s*.094,.004,1);F.ink('nic').rod([s*.090,.935,-.495],[s*.066,.955,-.42],.012);F.rod([s*.090,.735,-.585],[s*.066,.760,-.465],.012);for(const q of[[.935,-.495],[.735,-.585]])F.turn([s*.094,q[0],q[1]],[s,0,0],[[0,.022],[.010,.022],[.014,.012],[.014,0]],12);F.rod([s*.05,R,fz],[s*.115,R,fz],.019,.015);}F.ink('chr').coil([0,.715,-.610],[0,.945,-.530],.038,.0095,6);F.ink('blk').rod([-.09,.70,-.600],[.09,.70,-.600],.013);F.rod([-.09,.945,-.520],[.09,.945,-.520],.012);nvStays(F,R,fz,R+.028,.100,.074,[2.5,3.05]);
   S.L=flLamp(S.H,.112,.13,'blk',{rim:'nic'});F.ink('blk');for(const s of[-1,1])F.pipe([[s*.086,.915,-.51],[s*.120,.945,-.57],[s*.114,.995,-.640]],.0085,6,10);
@@ -192,7 +192,7 @@ bernhard(S){const{B,F,T,A,G,X,Y}=S,R=.340,rz=.70,fz=-.760;Object.assign(S.cfg,{R
   B.ink('bir');for(const s of[-1,1])B.loft([[.86,.092],[.60,.082],[.20,.078],[-.30,.078],[-.62,.082],[-.84,.125],[-.97,.235],[-1.02,.330]].map(([z,y],i,Q)=>{const w=i>5?.058-(i-5)*.007:.062,a=i>4?.6:0;return[[sx+s*.052,y,z],[sx+s*(.052+w*.62),y,z],[sx+s*(.052+w*.62),y+.016,z+a*.012],[sx+s*.052,y+.016,z+a*.012]];}),{cap:true});
   B.loft([[-.52,.081],[-.62,.082],[-.84,.125],[-.97,.235],[-1.02,.330],[-1.03,.345]].map(([z,y],i)=>{const w=[.05,.092,.094,.088,.076,.040][i];return[[sx-w,y,z],[sx+w,y,z],[sx+w,y+.017,z+.010],[sx-w,y+.017,z+.010]];}),{cap:true});B.loft([[.56,.081],[.86,.092],[.88,.094]].map(([z,y])=>[[sx-.09,y,z],[sx+.09,y,z],[sx+.09,y+.016,z],[sx-.09,y+.016,z]]),{cap:true});
   for(const z of[-.30,.60]){B.ink('nic').cube(sx,.108,z,.19,.012,.05);for(const s of[-1,1])B.rod([sx+s*.07,.112,z],[sx+s*.055,Rs-.02,sz+(z-sz)*.12],.010);}for(const s of[-1,1])B.ink('nic').turn([sx+s*.055,Rs,sz],[s,0,0],[[0,.030],[.012,.030],[.016,.015],[.016,0]],12);B.ink('blk').rod([sx,Rs,sz],[cx-hw+.01,.300,sz],.019);
-  B.in(new THREE.Matrix4().setPosition(sx,0,0),()=>{B.ink('body');flGuard(B,Rs,sz,Rs+.034,.076,.35,2.90,{val:.045,crown:.016});B.ink('mar');flGuard(B,Rs,sz,Rs+.0365,.022,.37,2.88,{val:0,crown:.0145,n:24});});B.ink('blk').rod([sx+.07,.60,sz],[cx-hw,.58,sz],.009);
+  B.in(new THREE.Matrix4().setPosition(sx,0,0),()=>{B.ink('body');flGuard(B,Rs,sz,Rs+.034,.076,.35,2.90,{val:.045,crown:.016});B.ink('mar');flGuard(B,Rs,sz,Rs+.040,.022,.37,2.88,{val:0,crown:.0145,n:24});});B.ink('blk').rod([sx+.07,.60,sz],[cx-hw,.58,sz],.009);
   B.ink('tail').turn([sx,.500,sz+.275],[0,.1,1],[[0,.020],[.014,.022],[.022,.012],[.024,0]],12);
   /* its own lamp, amber, up on the prow */
   B.ink('blk').rod([cx,y0+.32,-.845],[cx,y0+.41,-.83],.008);B.turn([cx,y0+.425,-.825],[0,0,-1],[[-.05,.004],[-.036,.028],[0,.044],[.008,.048],[.014,.042]],18);B.ink('fog').turn([cx,y0+.425,-.825],[0,0,-1],[[.010,.041],[.017,.022],[.019,0]],16);
@@ -262,3 +262,11 @@ FACES.polar=(D,q)=>{const I='#eafff4',M='#8fb8c0',hot=q.kmh>q.lim+8;let g=D.crea
   gText(D,Math.round(q.alt??P.pos.y)+' m',150,223,20,M,{w:'800'});if(blinkOn(-1))gArrow(D,40,36,-1,1,'#7affa8');if(blinkOn(1))gArrow(D,344,36,1,1,'#7affa8');if(W.light!==2)gLamp(D,44,96,.9,lampCol('#355'));
   D.fillStyle='rgba(255,255,255,.14)';gRound(D,336,212,154,20,10);D.fill();D.fillStyle=P.fuel<20?'#ff7a6a':'#5fd8c0';gRound(D,336,212,Math.max(20,1.54*P.fuel),20,10);D.fill();gText(D,'FUEL',413,223,14,'#06202a',{w:'900'});
   gCrate(D,232,216,.82,'#3a5866');if(bikeLoaded())gText(D,Math.round(P.job.cond)+'%',258,220,19,I,{al:'left',w:'800'});gEngine(D,312,160);};
+
+/* ---------- where Kolb & Hound goes (nvshop.js) ---------- */
+/* the plot: beside the N1 on the way in, clear of the middle of town, the railway and anything big */
+function nvBikePlot(){const p=PLACES.find(p=>p.name==='Varnholt'&&p.land);if(!p)return;const c=[];
+  for(const r of ROADS){if(!(r.name==='N1'||r.nv&&/^N\d/.test(r.name||'')||r.nv&&r.cls==='street')||r.tunnel||r.cls==='dual')continue;for(let i=4;i<r.n-4;i+=2){const q=r.pts[i],d=Math.hypot(q.x-p.x,q.z-p.z);if(d>p.R*.93||d<130)continue;c.push({r,i,d:Math.abs(d-p.R*.70)+(r.name==='N1'?0:r.cls==='street'?700:350)});}}
+  c.sort((a,b)=>a.d-b.d);const free=k=>nvClear(k.x,k.z,18)&&!PADS.some(q=>Math.hypot(q.x-k.x,q.z-k.z)<q.r+11)&&!COURTS.some(o=>Math.hypot(o.cx-k.x,o.cz-k.z)<21)&&!SHELL_REQ.some(s=>Math.hypot(s.x-k.x,s.z-k.z)<(s.hw||0)+(s.hb||0)*.5+26);
+  let s=null;for(const court of[true,false]){for(const q of c){for(const e of[1,-1]){const k=shellBeside(q.r,q.i,e,6,true);if(k&&free(k)&&(!court||addCourt(k,'bikes',true))){s=k;break;}}if(s)break;}if(s)break;}
+  if(!s)return;addPad(s.x,s.z,SHW*.72,s.y);addShell(s.x,s.z,s.ox,s.oz,'bikes',{name:'Varnholt',type:'shop'},'Kolb & Hound',s.y);SHELL_REQ[SHELL_REQ.length-1].nvs=1;addCourt(s,'bikes');}
