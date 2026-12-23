@@ -20,9 +20,9 @@ const FLEET=[
   {id:'wayfarer',mk:'Ockham',n_:'Wayfarer 1000',yr:'1949',p:4800,d:'A vee-twin armchair with a windscreen and panniers. Next stop, the other end of the map.',
     n:{pow:.88,top:.98,brake:.86,nim:.84,quick:.82,hold:1.20,care:.60,use:1.18,tank:26,gears:4,lean:.86},snd:{p:.66,cut:1300,q:2.6,beat:8.5,deep:.46,vol:1.25}},
   {id:'corvane',mk:'Corvane',n_:'S9',yr:'New',p:7500,d:'All elbows and angles. Goes like the clappers, stops like a wall, shakes a wedding cake to bits.',
-    n:{pow:1.42,top:1.22,brake:1.34,nim:1.14,quick:1.45,hold:1.05,care:1.35,use:1.30,tank:17,gears:6,lean:1.12},snd:{p:1.18,cut:6500,q:1.2,beat:44,deep:.10,vol:1.1}}];
+    n:{pow:1.42,top:1.22,brake:1.34,nim:1.14,quick:1.45,hold:1.05,care:1.35,use:1.30,tank:17,gears:6,lean:1.12},snd:{p:1.18,cut:6500,q:1.2,beat:44,deep:.10,vol:1.1}},...NVFLEET];   /* Norvale's own: nvkit.js */
 /* how each one goes, with the starter's 1s filled in (tune.js) */
-const FL0={pow:1,top:1,brake:1,nim:1,quick:1,hold:1,care:1,use:1,tank:15,gears:6,lean:1};
+const FL0={pow:1,top:1,brake:1,nim:1,quick:1,hold:1,care:1,use:1,tank:15,gears:6,lean:1,climb:1,snow:1,cosy:1};
 const bikeN=k=>{k=k===undefined?FLT.on:k;return k?FLEET[k].n_all||(FLEET[k].n_all={...FL0,...FLEET[k].n}):FL0;};
 /* which are yours, which you're on, and how you left the others: {t tuning, f fuel, d damage}. Checked, as it comes from outside */
 const FLT={own:[0],on:0,b:{}};
@@ -33,7 +33,7 @@ const bikeOf=(k,o)=>k?makeFleetBike({...o,kind:k}):makeCourierBike(o);
 const bikeName=k=>FLEET[k].mk+' '+FLEET[k].n_;
 
 /* ---- paint and metal: one material does the lot. fA: how shiny (chrome 1), how glossy, 1 to keep its own colour, glow ---- */
-const FLX={vert:'attribute vec4 fA;varying vec4 vA;',vertMain:'vA=fA;',frag:'varying vec4 vA;',beam:false,
+const FLX={vert:'attribute vec4 fA;varying vec4 vA;varying vec3 vFO;',vertMain:'vA=fA;vFO=position;',frag:'varying vec4 vA;varying vec3 vFO;uniform float uFin;',beam:false,
   color:'if(vA.z>.5)diffuseColor.rgb=vColor;vec3 own=diffuseColor.rgb;diffuseColor.rgb*=1.-.70*vA.x;',
   emissive:`{vec3 rV=normalize(vViewPosition),rR=normalize((vec4(reflect(-rV,normal),0.)*viewMatrix).xyz);float q=rR.y;
    #ifdef INDOOR
@@ -41,9 +41,15 @@ const FLX={vert:'attribute vec4 fA;varying vec4 vA;',vertMain:'vA=fA;',frag:'var
    #else
    float am=mix(1.,.13,uNight)*(1.-.35*uRain);vec3 sky=mix(vec3(.90,.90,.90),vec3(.40,.53,.72),smoothstep(.02,.85,q));
    #endif
+   if(vA.z>.5&&vA.x<.01&&vA.y>.03&&vA.y<.07)specularStrength=.15;      /* rubber doesn't flash */
+   if(uFin>.5&&vA.z<.5){float fr2=1.-abs(dot(rV,normal));if(uFin<1.5)diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.06,.90,1.02)+vec3(.02,.0,.05),smoothstep(.25,.8,fr2));
+    else if(uFin<2.5){vec3 fq=floor(vFO*620.);float sp=h21(fq.xy+fq.z*7.),fd=smoothstep(1.3,.35,length(fwidth(vFO*620.)));totalEmissiveRadiance+=(own*.8+.06)*(step(.90,sp)*fd+.10*(1.-fd))*am*(.15+.85*pow(1.-fr2,2.))*.42;own=mix(own,own*1.25,1.-fr2);}
+    else{vec3 al=mix(vec3(.05,.62,.38),mix(vec3(.10,.34,.70),vec3(.42,.12,.62),smoothstep(.45,.85,fr2)),smoothstep(.12,.5,fr2+.10*rR.x));diffuseColor.rgb=al;own=al;totalEmissiveRadiance+=al*.10*am;}}
    vec3 gr=mix(vec3(.34,.31,.28),vec3(.07,.07,.075),smoothstep(0.,-.55,q)),e=mix(gr,sky,smoothstep(-.05,.08,q))*am;float fr=pow(1.-clamp(dot(rV,normal),0.,1.),4.);
    totalEmissiveRadiance+=e*(own*vA.x*.86+vec3(.10*vA.x+(.035+.42*fr)*vA.y));totalEmissiveRadiance+=vColor*vA.w;}`};
-function fleetMat(col,indoor){const m=worldFX(new THREE.MeshPhongMaterial({color:col,vertexColors:true,specular:0x333333,shininess:60,side:THREE.DoubleSide}),{...FLX,key:indoor?'fleetin':'fleet',defs:indoor?'#define INDOOR\n':''});return m;}
+/* the finish that goes with a colour (BIKECOLS): none, pearl, flake or one that changes as you walk round it */
+const paintFin=c=>typeof BIKECOLS==='undefined'?0:(BIKECOLS.find(q=>q[1]===c)||[])[2]||0;
+function fleetMat(col,indoor){const m0={value:indoor?0:paintFin(col)},m=worldFX(new THREE.MeshPhongMaterial({color:col,vertexColors:true,specular:0x333333,shininess:60,side:THREE.DoubleSide}),{...FLX,key:indoor?'fleetin':'fleet',defs:indoor?'#define INDOOR\n':'',uniforms:{uFin:m0}});m.userData.fin=m0;return m;}
 /* colour, shine, gloss, glow */
 const FPAL={body:null,dark:null,chr:[0xd2d5da,1,0],nic:[0xc6bda8,.85,0],alu:[0xa4a8ad,.42,.2],cast:[0x7c8085,.22,.1],iron:[0x2c2d30,.10,.2],blk:[0x121317,0,1],mat:[0x1b1c20,0,.12],rub:[0x18181b,0,.05],grip:[0x0f0f11,0,.1],
   lea:[0x3a2417,0,.35],tan:[0x7a4a26,0,.35],vin:[0x17171b,0,.3],pipe:[0xe9dfc8,0,.4],crm:[0xeadcb8,0,1],gold:[0xb98e3a,.55,.4],brs:[0xc29a4a,.8,0],red:[0x9c1c1a,0,1],wht:[0xe8e6de,0,.3],plate:[0xf2c230,0,.4],lens:[0xfff4d6,0,0,.8],tail:[0xb01414,0,.8,.35],amb:[0xa8641a,0,.8,.25],
@@ -466,7 +472,7 @@ function makeFleetBike(opts){const k=opts.kind,G=fleetGeo(k),c=G.c,g=new THREE.G
   g.userData.lid=c.lid;
   return{g,kind:k,soft,fh,ind,hands,gripM,bodyMat:mat,standMesh,steer,front,rear,R:c.R,crate,yoke,rake,fs,dash:dg,box,labelC,labelT,cargo:null,tilt:c.tilt,plate:c.plate,ride:{hip:c.hip,lean:c.lean,fpl:c.fpl,foot:c.foot,down:c.down},tunePts:G.tune};}
 const flMirF=new THREE.MeshBasicMaterial({color:0x8fa3b8}),flLabelG=new THREE.PlaneGeometry(.26,.13);flLabelG.userData.keep=true;
-const fleetH0=k=>({lapwing:[0,.985,-.655],pippin:[0,1.055,-.565],nightjar:[0,1.02,-.655],firecrest:[0,.985,-.650],packhorse:[0,.995,-.645],wayfarer:[0,.985,-.690]})[FLEET[k].id];
+const fleetH0=k=>({lapwing:[0,.985,-.655],pippin:[0,1.055,-.565],nightjar:[0,1.02,-.655],firecrest:[0,.985,-.650],packhorse:[0,.995,-.645],wayfarer:[0,.985,-.690],...NVLAMP})[FLEET[k].id];
 const _fham=new Map();
 function flHamper(w,h,d){const id=w+'_'+h+'_'+d;let g=_fham.get(id);if(g)return g;const b=new BB(),n=9;for(let j=0;j<n;j++){const y=j/n*h*.86,H=h*.86/n;b.ink('wik');b.C.multiplyScalar(j%2?.92:1.05);b.cube(0,y+H/2,0,w-(j%2?.006:0),H,d-(j%2?.006:0));}b.ink('wik');b.C.multiplyScalar(.80);b.cube(0,h*.90,0,w+.014,h*.10,d+.014);b.cube(0,h*.97,0,w-.03,h*.06,d-.03);for(const x of[-1,1])for(const z of[-1,1])b.rod([x*w*.5,0,z*d*.5],[x*w*.5,h*.86,z*d*.5],.008);
   for(const x of[-w*.27,w*.27]){b.ink('lea').cube(x,h*.505,0,.026,h*1.02,d+.030);b.ink('brs').cube(x,h*.60,d/2+.017,.034,.030,.006);}g=b.build();g.userData.keep=true;_fham.set(id,g);return g;}
@@ -485,7 +491,7 @@ let _stm=null;const stillMat=()=>_stm||(_stm=fleetMat(0xffffff,true));
 
 /* ---- what tuning looks like on these: same five things, in keeping. Bigger brakes, a band and tip on the silencers, a flyscreen,
    red springs and gold forks, a braced bar with weights ---- */
-function fitFleetTune(bk,lv){const key=lv.join('');if(bk.tuneQ===key||bk.tuneQ===undefined&&key==='00000')return;bk.tuneQ=key;const T=bk.tunePts,c=fleetGeo(bk.kind).c,[a,s,b,h,u]=lv,hot=FLEET[bk.kind].id==='corvane';
+function fitFleetTune(bk,lv){const key=lv.join('');if(bk.tuneQ===key||bk.tuneQ===undefined&&key==='00000')return;bk.tuneQ=key;const T=bk.tunePts,c=fleetGeo(bk.kind).c,[a,s,b,h,u]=lv,hot=FLEET[bk.kind].id==='corvane'||FLEET[bk.kind].disc;
   for(const m of bk.tuneM||[]){m.parent&&m.parent.remove(m);m.geometry.dispose();}bk.tuneM=[];
   const put=(par,f,p)=>{const q=new BB();f(q);if(!q.k)return;const g=q.build();if(p)g.translate(-p[0],-p[1],-p[2]);const m=new THREE.Mesh(g,bk.bodyMat);par.add(m);bk.tuneM.push(m);return m;},mid=(A,B,t)=>A.map((v,i)=>lerp(v,B[i],t));
   /* pull: a trumpet, then an orange band, then blued tips */

@@ -230,6 +230,7 @@ function plotFree(x,z,rad){const a=Math.floor(x/30),b=Math.floor(z/30);for(let i
 function plotTake(x,z,rad){const k=Math.floor(x/30)+','+Math.floor(z/30);let l=BGRID.get(k);if(!l)BGRID.set(k,l=[]);l.push({x,z,r:rad});}
 const YARD_BITS=[];
 norvaleTowns();      /* everything in Aldmoor has its plot by now */
+nvBikePlot();        /* Kolb & Hound, nvbikes.js */
 {
   const rand=mulberry(4242);const R=(a,b)=>a+(b-a)*rand();
   for(const r of ROADS){
