@@ -143,4 +143,4 @@ TILE_HOOKS.push({build(ti,tj){const x0=ti*TILE,z0=tj*TILE,L={sheep:[],cow:[]},se
 let _hq=0,_moo=12;
 function updateHerds(dt,live){if(!live)return;_moo-=dt;_hq+=dt;if(_hq<.25)return;const q=_hq;_hq=0;const px=bodyX(),pz=bodyZ();
   for(const L of HERDS.values())for(const k of['sheep','cow']){let b=null,bd=75;for(const a of L[k]){const d=Math.hypot(a[0]-px,a[2]-pz);if(d<bd){bd=d;b=a;}}if(!b)continue;sighting(k,b[0],b[1]+.7,b[2],q);if(k==='cow'&&_moo<0&&bd<60){_moo=14+Math.random()*25;sfxAt('cow',1.2,b[0],b[1]+1,b[2]);}}}
-function updateWildlife(dt,live){updateSea(dt,live);updateSeals(dt,live);updateGulls();updateBirds(dt,live);updateHerds(dt,live);updateSpray(dt);}
+function updateWildlife(dt,live){updateSea(dt,live);updateSeals(dt,live);updateGulls();updateBirds(dt,live);updateHerds(dt,live);updateSpray(dt);updateAlps(dt,live);}
