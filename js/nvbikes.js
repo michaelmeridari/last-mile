@@ -2,8 +2,8 @@
    nvkit.js has what they cost and how they go; this is how they look. Same rules as FLSPEC in fleet.js: bike space, nose along -z,
    wheels on y=0, S has a builder for each part. NVLAMP is where each headlamp hangs. cfg.dog on the Bernhard is where a dog would sit. */
 Object.assign(FPAL,{sno:[0xe9edf0,0,.9],yel:[0xe3b02c,0,.9],mar:[0x7a2434,0,.9],fur:[0xe6dcc8,0,0],fur2:[0xcdbfa4,0,0],bir:[0xc89d62,0,.35],brd:[0x8e5f34,0,.3],red2:[0x9a2a2c,0,.05],grn2:[0x2c4a3a,0,.05],fog:[0xffd98a,0,.2,.75],can:[0x4b5238,0,.05]});
-Object.assign(GAUGEFOR,{postillion:8,silberdistel:2,murmel:3,bernhard:8,ibex:10});
-const NVLAMP={postillion:[0,1.005,-.665],silberdistel:[0,1.02,-.655],murmel:[0,.965,-.600],bernhard:[0,.995,-.640]};
+Object.assign(GAUGEFOR,{postillion:8,postillion690:8,silberdistel:2,murmel:3,bernhard:8,ibex:10});
+const NVLAMP={postillion:[0,1.005,-.665],postillion690:[0,1.005,-.665],silberdistel:[0,1.02,-.655],murmel:[0,.965,-.600],bernhard:[0,.995,-.640]};
 const fleetGeoC=k=>k?fleetGeo(k).c:{};
 /* a sliding fork: chrome up top, a painted or alloy slider below */
 const nvFork=(S,x,top,o)=>{const{F}=S,c=S.cfg,R=c.Rf,fz=c.fz,L=Math.hypot(top[0]-R,top[1]-fz);for(const s of[-1,1]){const at=t=>[s*x,lerp(top[0],R,t),lerp(top[1],fz,t)],D=[0,(R-top[0])/L,(fz-top[1])/L];
@@ -23,7 +23,8 @@ const nvFold=(b,s,Q,col)=>{b.ink(col);const q=Q.map(p=>b.pt([p[0]*s,p[1],p[2]]))
 
 Object.assign(FLSPEC,{
 /* 1936: the mountain post. A pressed frame, one big pot leaning into the wind, leaf springs and proper luggage */
-postillion(S){const{B,F,T,A,G,X,Y}=S,R=.345,rz=.70,fz=-.775;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.98,-.45],rake:.43,hip:[.920,.41],lean:.07,fpl:-.03,foot:[.215,.385,.02],down:[-.37,.10,.12],grip:{at:[.400,1.150,-.290],dir:[.90,-.01,.42]},dash:[1.212,-.435],
+postillion690(S){this.postillion(S,true);},
+postillion(S,shields){const{B,F,T,A,G,X,Y}=S,R=.345,rz=.70,fz=-.775;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.98,-.45],rake:.43,hip:[.920,.41],lean:.07,fpl:-.03,foot:[.215,.385,.02],down:[-.37,.10,.12],grip:{at:[.400,1.150,-.290],dir:[.90,-.01,.42]},dash:[1.212,-.435],
     mir:{at:[.43,1.355,-.40],w:.066,h:.066,p:2,from:[.335,1.16,-.355],col:'blk'},lid:[0,.985,.36],box:[0,.905,.79],tilt:.12});
   S.WF=flWheel(R,.050,{rim:'blk',n:20,drum:.092,ds:-1});S.WR=flWheel(R,.054,{rim:'blk',n:20,drum:.098,ds:-1});
   /* frame: tubes round the engine, a pressed steel triangle behind */
@@ -45,6 +46,9 @@ postillion(S){const{B,F,T,A,G,X,Y}=S,R=.345,rz=.70,fz=-.775;Object.assign(S.cfg,
   X.ink('nic').turn([.168,.246,.20],[0,.02,1],[[0,.022],[.04,.044],[.07,.047],[.38,.047],[.42,.040]],20);X.loft([[.605,.040,.038],[.67,.032,.052],[.76,.013,.084],[.77,.011,.086]].map(([z,w,h])=>{const l=[];for(let i=0;i<18;i++){const a=(i+.5)/18*6.28319;l.push([.168+Math.sign(Math.cos(a))*Math.pow(Math.abs(Math.cos(a)),.7)*w,.254+Math.sin(a)*h*.9,z]);}return l;}));S.cfg.ex=[.168,.254,.46];B.ink('blk').rod([.13,.28,.50],[.10,.335,.62],.007);
   /* sprung saddle and a pad for whoever's getting a lift */
   flSaddle(S,[[.115,.010,.845,.006,.012,2],[.13,.040,.849,.016,.026,2.3],[.23,.060,.850,.020,.034,2.4],[.33,.110,.853,.024,.046,2.6],[.43,.154,.862,.030,.048,2.8],[.51,.158,.871,.032,.046,2.8],[.555,.126,.875,.026,.034,2.5],[.57,.05,.875,.01,.014,2]],'lea',[.090,.740,.495,.826]);B.ink('blk').rod([-.090,.730,.495],[.090,.730,.495],.011);B.rod([0,.81,.27],[0,.730,.495],.011);
+  /* the 690's: a small curved plate each side, laid along the frame instead of standing out from it, with a thin gold edge */
+  if(shields)for(const s of[-1,1]){const sh=(u,v)=>{const y=lerp(.455,.795-.10*u*u,v);return[s*(.106+.074*Math.pow(u,.62)+.004*Math.sin(v*3.14)),y,lerp(-.440,-.215,u)+(.62-y)*.10];};for(const f of[0,1]){A.ink(f?'body':'dark');const Q=[];for(let j=0;j<=10;j++)Q.push(Array.from({length:11},(_,i)=>{const q=sh(i/10,j/10);return f?q:[q[0]-s*.004,q[1],q[2]+.002];}));A.loft(Q,{open:true});}
+    B.ink('yel').pipe([...Array.from({length:6},(_,i)=>sh(i/5,0)),...Array.from({length:6},(_,i)=>sh(1,(i+1)/6)),...Array.from({length:6},(_,i)=>sh(1-(i+1)/6,1))],.0042,6,40);B.ink('nic');for(const v of[.2,.8])B.rod([s*.088,sh(.1,v)[1],-.40],sh(.1,v),.006,.006,8);}
   flPegs(S,.205,.262,.02,.10);B.ink('nic').pipe([[.125,.33,.04],[.17,.31,-.04],[.180,.33,-.09]],.007,7);B.ink('rub').rod([.158,.332,-.09],[.215,.332,-.09],.012);B.ink('nic').pipe([[.10,.40,.13],[.152,.42,.15],[.165,.60,.19]],.009,7);B.ink('rub').rod([.15,.60,.19],[.225,.60,.19],.013);
   /* mudguards with a stripe, a wide carrier, two leather panniers and the horn */
   A.ink('body');flGuard(A,R,rz,R+.036,.086,.70,3.28,{val:.055,crown:.018});S.cfg.tail=[0,.62,.30];A.ink('blk');for(const e of[-.028,.028])A.pipe([1.0,1.5,2.0,2.5,3.1].map(a=>{const q=flArc(R,rz,R+.0535,a);return[e,q[1],q[2]];}),.0026,4,20);

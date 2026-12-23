@@ -4,6 +4,10 @@
    The bikes are built in nvbikes.js, the shop in nvshop.js, and what the garage fits in nvextras.js. All the makers are made up.
    Three more numbers than Aldmoor's: climb (less of a hill is felt), snow (how much a snowy road unsettles it), cosy (how much
    of the cold reaches you). nv: only sold in Norvale. col: which paint it stands in the shop in. disc: it has discs, not drums */
+/* came later. Bikes are known by their place in the list, so these go on the end of it, after Dalmalio's */
+const NVFLEET2=[
+  {id:'postillion690',nv:1,col:10,mk:'Brannhof',n_:'Postillion 690',yr:'1938',p:2600,d:'The 600 with a bigger pot and neat little leg shields tucked flat against the frame. For riders with standards.',
+    n:{pow:.68,top:.78,brake:.76,nim:.99,quick:.95,hold:1.05,care:.55,use:.76,tank:23,gears:4,climb:.55,snow:.45,cosy:.5},snd:{p:.57,cut:930,q:3,beat:5.7,deep:.6,vol:1.18}}];
 const NVFLEET=[
   {id:'postillion',nv:1,col:10,mk:'Brannhof',n_:'Postillion 600',yr:'1936',p:2200,d:'Took the post over the passes for thirty winters. Leather panniers, a deep saddle and a horn to warn the cows.',
     n:{pow:.60,top:.74,brake:.72,nim:.98,quick:.90,hold:1.05,care:.55,use:.72,tank:23,gears:4,climb:.55,snow:.45,cosy:.6},snd:{p:.60,cut:950,q:3,beat:6.0,deep:.55,vol:1.15}},
