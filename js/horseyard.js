@@ -38,7 +38,7 @@ function buildHorseYard(){if(!HY)return;const G=HYG.g=new THREE.Group(),root=new
   p.box(X0,Y-.9,Z0,X1,Y+.01,Z1,0x6d6656);
   const wall=(x0,x1,z0,z1,y0,y1,c)=>p.box(x0,y0,z0,x1,y1,z1,c||BR,true),boards=(x0,x1,z,y0,y1)=>{for(let x=x0+.14;x<x1-.05;x+=.28)p.box(x-.012,y0,z-.018,x+.012,y1,z,BR2);};
   wall(X0,X1,Z1-.14,Z1,Y-.3,Y+H);wall(X0,X0+.14,Z0,Z1,Y-.3,Y+H);wall(X1-.14,X1,Z0,Z1,Y-.3,Y+H);
-  for(let i=1;i<=5;i++)wall(X0+i*BW-.06,X0+i*BW+.06,Z0,Z1,Y,Y+H-.2,0x8a6a48);
+  for(let i=1;i<=5;i++)wall(X0+i*BW-.06,X0+i*BW+.06,Z0+.15,Z1-.15,Y,Y+H-.2,0x8a6a48);
   /* each box: a stable door in two halves, the top one hooked back, and a small window */
   HYG.box=[];
   for(let i=0;i<6;i++){const a=X0+i*BW,b=i<5?a+BW:X1,tack=i===5,d0=tack?a+.7:a+.62,d1=d0+(tack?1.15:1.30),dh=2.22,w0=d1+.62,w1=Math.min(b-.32,w0+.95);

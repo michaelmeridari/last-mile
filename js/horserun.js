@@ -5,7 +5,7 @@
 const HRUN={run:null,hud:null,hudT:0,ds:0},HRJ=2;
 const HRBEST={t:0,d:0,j:0,h:'',sp:null};try{Object.assign(HRBEST,JSON.parse(localStorage.getItem('lm-hride')||'{}'));}catch(_){}
 const HRRIV={};try{const o=JSON.parse(localStorage.getItem('lm-hride-rivals')||'{}');for(const n of Object.keys(o).slice(0,12)){const k=cleanRival(n);if(k)HRRIV[k]={t:skOk(o[n].t),d:skOk(o[n].d)};}}catch(_){}
-const HR_MEDALS=[['Gold',124],['Silver',142],['Bronze',170]];
+const HR_MEDALS=[['Gold',118],['Silver',136],['Bronze',160]];
 function hrunSave(){try{localStorage.setItem('lm-hride',JSON.stringify(HRBEST));}catch(_){}hrunBoard();}
 /* ours go at the end of the list phone.js sends, theirs come out of it */
 function hrunBestState(a){return HRBEST.t||HRBEST.d?[...(a||Object.keys(GAMES).map(()=>0)),{hr:HRBEST.t,hd:HRBEST.d}]:a;}

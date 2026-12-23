@@ -9,15 +9,15 @@
    top speed, acc how readily they go, stop how readily they slow, turn how tight, wind how long before they tire,
    easy: drops back a gait if you leave him be. keen: thinks everything's a race. snack: stops for grass */
 const HORSES=[
-  {id:'horse-1',name:'Juniper',kind:'horse',pad:0x274a3a,say:'Bay. Steady, honest, does what you ask',top:1,acc:1,stop:1,turn:1,wind:1,jump:1,
+  {id:'horse-1',name:'Juniper',kind:'horse',pad:0x274a3a,say:'Bay. Steady, honest, does what you ask',top:1,acc:1,stop:1,turn:1,wind:1.15,jump:1,
     c:{c:[.27,.115,.048],c2:[.36,.19,.09],pt:[.022,.018,.017],points:1,mane:[.03,.024,.022],mane2:[.05,.035,.028],sock:[0,0,.22,0],face:1,seed:2}},
-  {id:'horse-2',name:'Pewter',kind:'horse',pad:0x2b3a63,say:'Dapple grey. Light on the feet, turns like a cat, knows it',top:1.02,acc:1.15,stop:1.1,turn:1.28,wind:.95,jump:1.08,proud:1,
+  {id:'horse-2',name:'Pewter',kind:'horse',pad:0x2b3a63,say:'Dapple grey. Light on the feet, turns like a cat, knows it',top:1.02,acc:1.15,stop:1.1,turn:1.28,wind:1.05,jump:1.08,proud:1,
     c:{c:[.50,.50,.51],c2:[.66,.655,.64],pt:[.13,.13,.14],dapple:1,mane:[.60,.59,.57],mane2:[.34,.34,.35],seed:5}},
-  {id:'horse-3',name:'Marmalade',kind:'horse',pad:0x6a2230,say:'Chestnut. The fastest here, and always thinks it\'s a race',top:1.10,acc:1.35,stop:.72,turn:.90,wind:1.1,jump:1.05,keen:1,
+  {id:'horse-3',name:'Marmalade',kind:'horse',pad:0x6a2230,say:'Chestnut. The fastest here, and always thinks it\'s a race',top:1.10,acc:1.35,stop:.72,turn:.90,wind:1.2,jump:1.05,keen:1,
     c:{c:[.40,.165,.055],c2:[.50,.25,.10],pt:[.17,.085,.05],mane:[.56,.33,.13],mane2:[.38,.19,.07],sock:[.24,0,.34,.30],face:2,fw:.021,fl:.60,muz:.45,seed:8,size:1.03}},
-  {id:'horse-4',name:'Domino',kind:'cob',pad:0x7a1f2a,say:'Piebald cob. Big, hairy, kind, and never in a hurry',top:.86,acc:.62,stop:1.25,turn:.85,wind:2.2,jump:.92,easy:1,
+  {id:'horse-4',name:'Domino',kind:'cob',pad:0x7a1f2a,say:'Piebald cob. Big, hairy, kind, and never in a hurry',top:.82,acc:.62,stop:1.25,turn:.85,wind:1.6,jump:.92,easy:1,
     c:{c:[.045,.039,.040],c2:[.055,.046,.044],shine:1.7,pt:[.045,.04,.04],mane:[.03,.03,.03],patch:.565,ps:1.9,sock:[.4,.4,.4,.4],face:2,fw:.034,fl:.62,seed:4}},
-  {id:'horse-5',name:'Bracken',kind:'pony',pad:0x2f5a34,say:'Dun Highland pony. Small, round and clever. Stops for grass',top:.80,acc:.95,stop:1.2,turn:1.42,wind:1.7,jump:.95,snack:1,
+  {id:'horse-5',name:'Bracken',kind:'pony',pad:0x2f5a34,say:'Dun Highland pony. Small, round and clever. Stops for grass',top:.79,acc:.95,stop:1.2,turn:1.42,wind:1.7,jump:.95,snack:1,
     c:{c:[.44,.335,.20],c2:[.56,.46,.31],pt:[.06,.045,.036],points:.8,mane:[.055,.045,.04],mane2:[.30,.25,.18],dun:1,seed:7,low:.98}}];
 const horseName=i=>petName(HORSES[i].id,HORSES[i].name);
 /* HO: you. me which horse you're on (-1 none), fav your favourite (chosen: whether you chose), carrots in your pocket */
@@ -113,7 +113,7 @@ function horsePlace(q,dt,D){const H=q.H,o=H.o,T=FX.time.value,sc=H.scale;q.g=ler
   if(dt>0&&(Math.abs(q.v)>.02||o.step>.05)){q.ph=(q.ph+horseFreq(H)*dt*(Math.abs(q.v)>.02?Math.sign(q.v):1)*clamp(Math.abs(q.v)/.6+o.step*.7,0,1)+1)%1;}o.ph=q.ph;
   const fx=-Math.sin(q.yaw),fz=-Math.cos(q.yaw);let hy=q.y;if(D<70&&(Math.abs(q.v)>.02||q.gyT===undefined||q.mode==='me')){const a=horseY(q.x+fx*.55*sc,q.z+fz*.55*sc,q.y),b=horseY(q.x-fx*.6*sc,q.z-fz*.6*sc,q.y),k=q.gyT===undefined?1:1-Math.exp(-dt*12);q.gf=lerp(q.gf??a,a,k);q.gb=lerp(q.gb??b,b,k);q.gyT=1;}
   const gf=q.gf??q.y,gb=q.gb??q.y;hy=q.ja>0||q.air?q.y:(gf+gb)/2;q.by=hy;const sl=Math.atan2(gf-gb,1.15*sc);o.pitch=(q.pitch||0)+sl*.8;o.gy[0]=o.gy[1]=q.ja>0?0:(gf-hy)/sc;o.gy[2]=o.gy[3]=q.ja>0?0:(gb-hy)/sc;o.roll=q.roll||0;o.bend=clamp(q.st*-.9,-1,1);
-  const gz=q.graze,m=q.H.B.o,ch=q.munch>0||gz>.85?1:0;o.neck=-gz*(m===HBUILD.pony?1.62:1.95)+q.lookP*(q.lookP<0?1.5:1)+(q.nk||0)+.012*Math.sin(T*1.1+q.seed);o.head=gz*.42-q.lookP*.8+(q.hd||0)+gz*.05*Math.sin(T*2.1+q.seed);
+  const gz=q.graze,ch=q.munch>0||gz>.85?1:0;o.graze=gz;o.neck=q.lookP*(q.lookP<0?1.5:1)+(q.nk||0)+.012*Math.sin(T*1.1+q.seed);o.head=-q.lookP*.8+(q.hd||0)+gz*.05*Math.sin(T*2.1+q.seed);
   o.neckY=q.look*.72+gz*.16*Math.sin(T*.4+q.seed);o.headY=q.look*.32;o.headT=q.pat>0?.10*Math.sin(T*1.2):0;o.neckT=0;o.jaw=ch?-.05-.045*Math.sin(T*8.5+q.seed):0;o.rest=q.rest||0;o.jw=q.ja>0?smooth(0,.10,q.ja)*smooth(1,.90,q.ja):0;o.jt=q.ja;o.sit=0;
   if(q.pat>0){q.pat-=dt;o.head+=-.10*Math.sin(clamp(q.pat,0,1)*3.14);}if(q.munch>0)q.munch-=dt;
   horsePose(H);H.g.position.set(q.x,hy,q.z);H.g.rotation.set(0,q.yaw,0);}
@@ -160,7 +160,7 @@ function horseRide(q,dt,live){const d=q.d,H=q.H,K=live&&!phoneOpen&&!HO.off?keys
   if(!(HO.kt>0)){HO.kt=.18;HO.kind=horseFloor(q.x,q.z,q.y);HO.slope=(horseY(q.x+fx*2.4,q.z+fz*2.4,q.y)-horseY(q.x-fx*1.6,q.z-fz*1.6,q.y))/4;}HO.kt-=dt;
   let top=4;const home=Math.hypot(q.x-HY.x,q.z-HY.z);if(HO.tired>1)HO.puff=true;if(HO.tired<.45)HO.puff=false;q.tiredE=HO.puff;if(HO.puff)top=2;if(HO.kind==='road')top=Math.min(top,3);if(home>2000)top=Math.min(top,2);if(Math.abs(HO.slope)>.30)top=Math.min(top,2);if(Math.abs(HO.slope)>.48)top=1;
   if(HO.gt>top){HO.gt=top;if(HO.puff&&HO.nag<=0){HO.nag=20;toast(horseName(q.i),'Needs a breather. A walk will do it');}else if(home>2000&&HO.nag<=0){HO.nag=25;toast(horseName(q.i),'Keeps an ear turned for home. It\'s a long way');}}HO.nag-=dt;
-  HO.tired=clamp(HO.tired+dt*((q.g>3.5?1/62:q.g>2.6?1/200:q.g>1.6?-1/110:-1/26)/(q.g>2.6?d.wind:1)),0,1.05);
+  HO.tired=clamp(HO.tired+dt*((q.g>3.5?1/62/d.wind:q.g>2.6?1/900:q.g>1.6?-1/70:-1/24)),0,1.05);
   HO.eager+=dt;if(d.easy&&HO.gt>=3&&HO.eager>(HO.gt===4?11:30)){HO.gt--;HO.eager=0;}if(d.keen&&HO.gt===3&&q.g>2.8&&HO.eager>9&&HO.kind!=='road'&&!run&&top>3){HO.gt=4;HO.eager=0;if(HO.nag<=0){HO.nag=40;toast(horseName(q.i),'Has decided it\'s a race');}}
   if(d.snack&&HO.gt===0&&Math.abs(q.v)<.05&&!run){HO.lone+=dt;q.graze=lerp(q.graze,HO.lone>5&&HO.kind==='grass'?1:0,1-Math.exp(-dt*1.2));}else{HO.lone=0;q.graze=lerp(q.graze,0,1-Math.exp(-dt*4));}
   /* over 2.6 km from home it wants to turn round, and kindly insists */
@@ -168,14 +168,14 @@ function horseRide(q,dt,live){const d=q.d,H=q.H,K=live&&!phoneOpen&&!HO.off?keys
   const slow=(1-.55*clamp(HO.slope,0,.6)*1.5)*(HO.slope<-.12?1-clamp(-HO.slope-.12,0,.4)*1.4:1)*(HO.kind==='sand'?1:.96);
   let vt=HO.gt?HGAIT[HO.gt].v*d.top*H.scale*slow*(1-.16*Math.abs(q.st)*(HO.gt>2?1:0)):0;if(HO.gt===0&&s&&HO.shold>.45&&!HO.off&&!setR)vt=-.85;if(HO.sf&&HO.sf.boost)vt*=1;
   /* looking where it's going */
-  let bar='',cap=99,assist=0;if(!HO.ja){const v=Math.max(0,q.v),R=.44,look=[1.45,2.2+v*.25,2.2+v*.6,2.6+v*1.05],armed=HO.jq>0;let fence=0;
-    for(let k=0;k<4;k++){const L=look[k],x=q.x+fx*L,z=q.z+fz*L,b=vt<0?'':horseBar(x,z,q.y,0,R);if(!b)continue;if(b==='wall'&&horseHop(x,z,horseY(x,z,q.y))){if(!fence)fence=L;if(armed&&v>2.3)continue;}
+  HO.lt=(HO.lt||0)-dt;let bar=HO.bar||'',cap=HO.cap??99,assist=HO.ast||0;if(HO.ja||vt<0){bar='';cap=99;assist=0;HO.lt=0;}else if(HO.lt<=0){HO.lt=.055;bar='';cap=99;assist=0;const v=Math.max(0,q.v),R=.44,look=[1.45,2.2+v*.25,2.2+v*.6,2.6+v*1.05],armed=HO.jq>0;let fence=0;
+    for(let k=0;k<4;k++){const L=look[k],x=q.x+fx*L,z=q.z+fz*L,b=horseBar(x,z,q.y,0,R);if(!b)continue;if(b==='wall'&&horseHop(x,z,horseY(x,z,q.y))){if(!fence)fence=L;if(armed&&v>2.3)continue;}
       /* a way past on one side or the other? */
       let l=0,r=0;for(const a of[.16,.32,.5]){for(const e of[-1,1]){const A=q.yaw-e*a;if((e>0?r:l))continue;if(!horseBar(q.x-Math.sin(A)*L,q.z-Math.cos(A)*L,q.y,0,R))e>0?r=a:l=a;}}
       if(l||r){const e=r&&(!l||r<=l)?1:-1;if(!(inp&&inp!==e&&(inp>0?r:l)))assist=e*(.55+.45*(1-k/4));else assist=inp;if(k<2)cap=Math.min(cap,2.6);}else{bar=b;cap=Math.min(cap,Math.sqrt(Math.max(0,2*5.2*(L-1.35))));if(k===0&&L<1.6)cap=0;}break;}
     /* cars: wait for them rather than step out */
     if(!bar&&live)for(const c of traffic){if(!c.on)continue;const m=c.mesh.position,dx=m.x-q.x,dz=m.z-q.z;if(dx*dx+dz*dz>1600)continue;const cv=c.speed||0,cx=-Math.sin(c.yaw),cz=-Math.cos(c.yaw);for(const t of[0,.8,1.6]){const ex=dx+cx*cv*t-fx*(2+q.v*t),ez=dz+cz*cv*t-fz*(2+q.v*t);if(ex*ex+ez*ez<(3+(c.halfLen||2)*.6)**2&&(dx*fx+dz*fz)>-1&&!(roadAt(q.x,q.z,q.y)||{}).on){cap=0;bar='car';break;}}if(cap===0)break;}
-    HO.fence=fence;}
+    HO.fence=fence;HO.bar=bar;HO.cap=cap;HO.ast=assist;}
   if(bar&&vt>0&&q.v<.5){HO.gt=Math.min(HO.gt,HO.held?1:0);if(HO.refuse<=0){HO.refuse=6;q.hdT=1;sfx('horse-snort',.7);toast(horseName(q.i),bar==='water'?'Doesn\'t fancy a swim':bar==='car'?'Waits for the traffic':bar==='rail'?'Not over the railway':bar==='tree'?'Can\'t see a way through':HO.fence?'That one wants jumping: Space, from a trot or faster':'No way through there');}}HO.refuse-=dt;
   vt=Math.min(vt,cap);
   /* speed */
@@ -188,8 +188,8 @@ function horseRide(q,dt,live){const d=q.d,H=q.H,K=live&&!phoneOpen&&!HO.off?keys
   if(gi<3)HO.lead=q.st>.2?1:q.st<-.2?0:HO.lead;else if(Math.abs(q.st)>.45&&(q.st>0?1:0)!==HO.lead){HO.leadT+=dt;if(HO.leadT>.7){HO.lead=q.st>0?1:0;HO.leadT=0;}}else HO.leadT=0;q.lead=lerp(q.lead,HO.lead,Math.min(1,dt*6));
   /* jumping: ask, and it takes off where it ought to */
   if(jp&&!HO.spc){HO.spc=true;if(!HO.ja){if(q.v<2.2){toast('Trot on first, then ask');}else HO.jq=1.5;}}if(!jp)HO.spc=false;
-  if(HO.jq>0&&!HO.ja){HO.jq-=dt;let at=0;const reach=q.v*1.5+3;for(let L=.7;L<reach;L+=.35){const x=q.x+fx*L,z=q.z+fz*L;if(horseHop(x,z,horseY(x,z,q.y))){at=L;break;}if(horseBar(x,z,q.y,.7,.3))break;}
-    const off=clamp(.95+q.v*.17,1.25,3.0);if(at?at<=off+q.v*dt:HO.jq<1.32){const h=(at?.92:.62)*d.jump*Math.min(1,.7+q.v*.06);HO.jT=2*Math.sqrt(2*h/9.81)*.98;HO.jh=h;HO.ja=.001;HO.jq=0;HO.jv=q.v=Math.max(q.v,at?3.2:q.v);HO.jy=q.y;HO.over=at>0;sfx('horse-breath',.6);sfx('step-grass',.7);}}
+  if(HO.jq>0&&!HO.ja){HO.jq-=dt;let at=0;const reach=q.v*1.5+5;for(let L=.7;L<reach;L+=.35){const x=q.x+fx*L,z=q.z+fz*L;if(horseHop(x,z,horseY(x,z,q.y))){at=L;break;}if(horseBar(x,z,q.y,.7,.3))break;}if(at)HO.jq=Math.max(HO.jq,.4);
+    const off=clamp(.95+q.v*.17,1.25,3.0);if(at?at<=off+q.v*dt:HO.jq<1.36){const h=(at?.92:.62)*d.jump*Math.min(1,.7+q.v*.06);HO.jT=2*Math.sqrt(2*h/9.81)*.98;HO.jh=h;HO.ja=.001;HO.jq=0;HO.jv=q.v=Math.max(q.v,at?3.2:q.v);HO.jy=q.y;HO.over=at>0;sfx('horse-breath',.6);sfx('step-grass',.7);}}
   /* off we go */
   const vx=fx*q.v,vz=fz*q.v,ox=q.x,oz=q.z;q.x+=vx*dt;q.z+=vz*dt;
   if(HO.ja){HO.ja+=dt/HO.jT;const t=Math.min(1,HO.ja),gy=horseY(q.x,q.z,q.y);HO.jy=lerp(HO.jy,gy,Math.min(1,dt*7));q.y=Math.max(gy,HO.jy+4*HO.jh*t*(1-t));q.air=true;q.ja=t;q.pitch=.36*Math.cos(Math.PI*Math.pow(t,.9))*smooth(0,.12,t)*smooth(1.0,.88,t);

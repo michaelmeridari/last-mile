@@ -10,7 +10,7 @@ const HBI={};HBONE.forEach((n,i)=>HBI[n]=i);
 const HPAR={chest:'body',rump:'body',neck1:'chest',neck2:'neck1',neck3:'neck2',head:'neck3',jaw:'head',earL:'head',earR:'head',lids:'head',tail1:'rump',tail2:'tail1',tail3:'tail2',tail4:'tail3'};
 for(const s of['L','R'])Object.assign(HPAR,{['scap'+s]:'chest',['arm'+s]:'scap'+s,['fore'+s]:'arm'+s,['can'+s]:'fore'+s,['hoof'+s]:'can'+s,['thigh'+s]:'rump',['gas'+s]:'thigh'+s,['hcan'+s]:'gas'+s,['hhoof'+s]:'hcan'+s});
 /* where each joint is, standing square. Left is -x; legs are given for the right and mirrored */
-const HJ0={body:[0,1.22,.08],chest:[0,1.26,-.20],rump:[0,1.30,.34],neck1:[0,1.33,-.54],neck2:[0,1.57,-.82],neck3:[0,1.77,-1.02],head:[0,1.925,-1.185],jaw:[.0,1.775,-1.225],ear:[.052,1.985,-1.205],lids:[.0,1.822,-1.318],
+const HJ0={body:[0,1.22,.08],chest:[0,1.26,-.20],rump:[0,1.30,.34],neck1:[0,1.33,-.54],neck2:[0,1.57,-.82],neck3:[0,1.77,-1.02],head:[0,1.925,-1.185],jaw:[.0,1.775,-1.225],ear:[.052,1.985,-1.205],lids:[.0,1.844,-1.318],
   scap:[.115,1.42,-.46],arm:[.165,1.13,-.69],fore:[.165,.935,-.455],can:[.155,.505,-.462],hoof:[.150,.172,-.455],thigh:[.13,1.24,.50],gas:[.185,.975,.335],hcan:[.152,.600,.705],hhoof:[.143,.176,.690],
   tail1:[0,1.455,.775],tail2:[0,1.375,.875],tail3:[0,1.23,.925],tail4:[0,1.05,.945]};
 
@@ -96,7 +96,7 @@ const HM_E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3
 
 /* ================= the bits that go on it ================= */
 /* pull a point onto the skin (or off units above it) */
-function hmOn(L,p,off){let[x,y,z]=p;for(let q=0;q<5;q++){const e=.004,d=hmField(L,x,y,z)-off;let gx=hmField(L,x+e,y,z)-hmField(L,x-e,y,z),gy=hmField(L,x,y+e,z)-hmField(L,x,y-e,z),gz=hmField(L,x,y,z+e)-hmField(L,x,y,z-e);const g=Math.hypot(gx,gy,gz)||1;gx/=g;gy/=g;gz/=g;x-=gx*d;y-=gy*d;z-=gz*d;if(Math.abs(d)<.0008)return[x,y,z,gx,gy,gz];if(q===4)return[x,y,z,gx,gy,gz];}}
+function hmOn(L,p,off){let[x,y,z]=p;for(let q=0;q<16;q++){const e=.004,d=hmField(L,x,y,z)-off;let gx=hmField(L,x+e,y,z)-hmField(L,x-e,y,z),gy=hmField(L,x,y+e,z)-hmField(L,x,y-e,z),gz=hmField(L,x,y,z+e)-hmField(L,x,y,z-e);const g=Math.hypot(gx,gy,gz)||1;gx/=g;gy/=g;gz/=g;x-=gx*d;y-=gy*d;z-=gz*d;if(Math.abs(d)<.0008)return[x,y,z,gx,gy,gz];if(q===15)return[x,y,z,gx,gy,gz];}}
 /* from the middle outwards until the skin's gone past: for straps and cloths */
 function hmRay(L,c,d,off,R){let t=R||.6;for(let q=0;q<14;q++){const f=hmField(L,c[0]+d[0]*t,c[1]+d[1]*t,c[2]+d[2]*t)-off;t-=f*.9;if(Math.abs(f)<.001)break;}return[c[0]+d[0]*t,c[1]+d[1]*t,c[2]+d[2]*t];}
 class HGeo{constructor(){this.p=[];this.n=[];this.k=[];this.si=[];this.sw=[];this.i=[];this.c=null;}
@@ -122,13 +122,13 @@ function hmHair(L,o,J){const G=new HGeo(),r=mulberry(o.seed||11),B=(b,q)=>[[HBI[
   const lock=(P_,w,W,sw,seed,out,tan)=>{const n=P_.length,b=G.p.length/3;for(let j=0;j<n;j++){const t=j/(n-1),a=P_[Math.max(0,j-1)],c=P_[Math.min(n-1,j+1)];let d=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];const l=Math.hypot(...d)||1;d=d.map(v=>v/l);const N=out(P_[j],t);let s=[d[1]*N[2]-d[2]*N[1],d[2]*N[0]-d[0]*N[2],d[0]*N[1]-d[1]*N[0]];const sl=Math.hypot(...s)||1;const hw=w*(.30+.95*Math.sin(Math.min(1,t*1.5+.02)*Math.PI*.6))*(1-.72*Math.pow(t,2.2));s=s.map(v=>v/sl);if(tan&&j<3){const q=[1,1,.5][j],sg=s[0]*tan[0]+s[1]*tan[1]+s[2]*tan[2]<0?-1:1;s=s.map((v,i)=>lerp(v,tan[i]*sg,q));}s=s.map(v=>v*hw);
       for(const e of[-1,0,1]){const k=e?0:.35*hw,q=[P_[j][0]+s[0]*e+N[0]*k,P_[j][1]+s[1]*e+N[1]*k,P_[j][2]+s[2]*e+N[2]*k],nn=[N[0]+s[0]/hw*e*.55,N[1]+s[1]/hw*e*.55,N[2]+s[2]/hw*e*.55],nl=Math.hypot(...nn);G.v(q,nn.map(v=>v/nl),[e,t,seed,sw*t*t],W(P_[j],t));}
       if(j)for(const e of[0,1]){const k=b+j*3+e;G.i.push(k-3,k-2,k,k-2,k+1,k);}}};
-  /* which neck bone a spot on the crest follows */
-  const NZ=[J.neck1[2],J.neck2[2],J.neck3[2],J.head[2]],nk=p=>{const z=p[2],f=(a,b)=>smooth(a,b,z),h=1-f(NZ[3]-.02,NZ[3]+.07),c3=(1-f(NZ[2]-.05,NZ[2]+.07))-h,c2=(1-f(NZ[1]-.09,NZ[1]+.09))-c3-h,c1=(1-f(NZ[0]-.06,NZ[0]+.12))-c2-c3-h,c0=Math.max(0,1-h-c1-c2-c3);return[[HBI.neck1,c1],[HBI.neck2,c2],[HBI.neck3,c3],[c0>h?HBI.chest:HBI.head,Math.max(c0,h)]].map(q=>[q[0],Math.max(0,q[1])]);};
+  /* the same bones as the skin it grows from */
+  const skinW=p=>{let mn=9;const D=[];for(const q of L){if(q.t===2||HBI[q.b]===undefined)continue;const d=hmD(q,Math.abs(p[0]),p[1],p[2]);D.push([HBI[q.b],d]);mn=Math.min(mn,d);}const M=new Map(),s=p[1]>1.5*0+hmY(1.5,o)&&p[2]<-1.12?.022:.052;for(const[b,d]of D){const w=Math.exp(-(d-mn)/s);if(w>.01)M.set(b,(M.get(b)||0)+w);}const T=[...M].sort((a,b)=>b[1]-a[1]).slice(0,4),t=T.reduce((a,q)=>a+q[1],0);return T.map(q=>[q[0],q[1]/t]);};
   const top=z=>{let y=hmY(2.05,o);for(let k=0;k<30;k++){const d=hmField(L,0,y,z);if(d<.001)break;y-=Math.max(.0015,d*.8);}return y;};
   const z0=J.head[2]+.035,z1=J.neck1[2]+.13,N=o.mane.n;
   for(let lay=0;lay<3;lay++)for(let k=0;k<N;k++){const u=(k+r()*.9)/N,z=lerp(z0,z1,u),y=top(z),ln=(lay===2?.45:1)*o.mane.len*(.62+.38*Math.sin(Math.min(1,u*1.5+.12)*Math.PI*.62))*(.82+.3*r()),n=8,P_=[],sd=o.mane.side,dz=(r()-.40)*.16;let p=hmOn(L,[-sd*(.014+.012*r()),y-.012,z],.001).slice(0,3);P_.push(p);
     const ct=[0,top(z-.03)-top(z+.03),-.06],cl=Math.hypot(ct[1],ct[2]);ct[1]/=cl;ct[2]/=cl;const st=ln/(n-1);p=[sd*(.006+.004*lay),y+.012+.007*lay+.004*r(),z+.004];P_.push(p);for(let j=2;j<n;j++){const q=[p[0]+sd*st*(j===2?.85:.25),p[1]-st*(j===2?.25:1),p[2]+dz*st*1.5+(r()-.5)*.006],on=hmOn(L,q,.009+.006*lay+.004*r());p=hmField(L,...q)<.012?on.slice(0,3):q;P_.push(p);}
-    lock(P_,.017+.009*r(),q=>nk([0,0,z]),.05+.05*r(),r(),(q,t)=>[sd*(.35+.65*t),.75*(1-t)+.12,(r()-.5)*.3],ct);}
+    const rw=skinW([0,y-.01,z]);lock(P_,.017+.009*r(),()=>rw,.05+.05*r(),r(),(q,t)=>[sd*(.35+.65*t),.75*(1-t)+.12,(r()-.5)*.3],ct);}
   /* forelock, down between the eyes */
   {const h=o.head,yy=v=>J.head[1]+(v-1.925)*h,zz=v=>J.head[2]+(v+1.185)*h*o.len;for(let k=0;k<o.mane.fore;k++){const x=((k+.5)/o.mane.fore*2-1)*.026,P_=[[x*.5,yy(1.985),zz(-1.200)],[x,yy(1.992),zz(-1.245)]];let p=P_[1];const n=7,ln=o.mane.flen*(.7+.45*r());for(let j=2;j<n;j++){const q=hmOn(L,[p[0]*1.10+x*.16,p[1]-ln/n*.86,p[2]-ln/n*.52],.008+.006*r());p=q.slice(0,3);P_.push(p);}lock(P_,.013,()=>B('head',1),.03,r(),(q,t)=>[x*9,.5,-.85]);}}
   /* tail: gathered along the dock and falling from it */
@@ -169,7 +169,7 @@ function hmTack(L,o,J){const G=new HGeo(),LE=new THREE.Color(.19,.095,.045),LD=n
       const R=cen.map((p,i)=>{const a=cen[Math.max(0,i-1)],b=cen[Math.min(n,i+1)],q=hmOn(L,p,.005);let d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];const N=[q[3],q[4],q[5]];let v=[d[1]*N[2]-d[2]*N[1],d[2]*N[0]-d[0]*N[2],d[0]*N[1]-d[1]*N[0]];const l=Math.hypot(...v)||1;v=v.map(k=>k/l*w/2);return[-1,-.7,.7,1].map(e=>{const o=Math.abs(e)<.9?.0015:-.004;return[(q[0]+v[0]*e+N[0]*o)*s,q[1]+v[1]*e+N[1]*o,q[2]+v[2]*e+N[2]*o];});});G.sheet(R,[0,1],H,c||LD,s<0);}};
   strap([[0,1.995,-1.160],[.050,1.965,-1.165],[.082,1.880,-1.215],[.080,1.770,-1.330],[.062,1.655,-1.425],[.056,1.565,-1.500]],.017);   /* over the poll and down the cheeks */
   strap([[0,1.905,-1.335],[.050,1.905,-1.310],[.082,1.900,-1.225]],.019,0,LE);                                                         /* browband */
-  strap([[0,1.735,-1.420],[.045,1.710,-1.400],[.058,1.665,-1.360],[.040,1.620,-1.330],[0,1.605,-1.325]],.024,0,LE);                      /* noseband */
+  strap([[0,1.745,-1.510],[.050,1.722,-1.480],[.078,1.665,-1.375],[.050,1.605,-1.290],[0,1.590,-1.275]],.024,0,LE);                      /* noseband */
   strap([[.082,1.885,-1.205],[.070,1.760,-1.120],[0,1.690,-1.085]],.012);                                                               /* throatlash */
   const bit=o.bit=hp([.060,1.532,-1.512]);for(const s of[1,-1]){const P_=[];for(let i=0;i<=14;i++){const a=i/14*6.2832;P_.push([s*(bit[0]+.006),bit[1]+Math.cos(a)*.030,bit[2]+Math.sin(a)*.030]);}tube(P_,.0042,2,ME,H,5);}
   return G.build(2);}
@@ -232,7 +232,7 @@ const HDEC=`uniform vec4 uEy;uniform vec3 uHd,uMz;uniform vec2 uHf;uniform float
 const hcU=o=>{const u={};for(const k in o)u[k]={value:Array.isArray(o[k])?o[k].length===2?new THREE.Vector2(...o[k]):o[k].length===3?new THREE.Vector3(...o[k]):new THREE.Vector4(...o[k]):o[k]};return u;};
 /* C: c, c2 (belly and shading), pt (points and muzzle), mane, mane2, sock [left fore, right fore, left hind, right hind], face 0 none 1 star 2 blaze, fw its width, fl how far down */
 function horseMats(C,B){const J=B.J,h=B.o.head,ey=J.head[1]+(1.822-1.925)*h,ez=J.head[2]+(-1.323+1.185)*h*B.o.len,U=hcU({uC:C.c,uC2:C.c2,uPt:C.pt,uMane:C.mane,uMane2:C.mane2||C.mane,uSock:C.sock||[0,0,0,0],uMk:[C.face||0,C.points||0,C.dapple||0,hmY(C.low||1.02,B.o)],uPat:[C.patch||0,C.ps||2.1,C.dun?1:0,C.seed||0],uHd:[J.head[1],J.head[2],h],uEy:[ey,ez,J.head[1]+(1.490-1.925)*h,J.head[2]+(-1.60+1.185)*h*B.o.len],uMz:[C.muz??1,C.fw||.02,C.fl||.5],uHf:[.53*B.o.len,.63*B.o.len],uShine:C.shine??1});
-  const coat=worldFX(new THREE.MeshPhongMaterial({specular:new THREE.Color(.10,.092,.082).multiplyScalar(C.shine??1),shininess:24,skinning:true}),{key:'hcoat',beam:false,uniforms:U,vert:'attribute vec2 aK;varying vec2 vK;varying vec3 vRP,vRN;',vertMain:'vRP=position;vRN=normal;vK=aK;',frag:HDEC+HCOAT_F,color:HCOAT_C,emissive:HCOAT_E+BEAM_SOFT});
+  const coat=worldFX(new THREE.MeshPhongMaterial({specular:new THREE.Color(.072,.067,.060).multiplyScalar(C.shine??1),shininess:24,skinning:true}),{key:'hcoat',beam:false,uniforms:U,vert:'attribute vec2 aK;varying vec2 vK;varying vec3 vRP,vRN;',vertMain:'vRP=position;vRN=normal;vK=aK;',frag:HDEC+HCOAT_F,color:HCOAT_C,emissive:HCOAT_E+BEAM_SOFT});
   const Hu={uHr:{value:new THREE.Vector4()},uMane:U.uMane,uMane2:U.uMane2,uPat:U.uPat,uSock:U.uSock,uC:U.uC,uC2:U.uC2,uPt:U.uPt,uMk:U.uMk};
   const hair=worldFX(new THREE.MeshPhongMaterial({specular:new THREE.Color(.075,.07,.066),shininess:22,skinning:true,side:THREE.DoubleSide}),{key:'hhair',beam:false,uniforms:Hu,vert:'attribute vec4 aH;varying vec4 vH;varying vec3 vRP,vRN;uniform vec4 uHr;',
     vertMain:'vRP=position;vRN=normal;vH=aH;{float t=aH.y,w=aH.w,f=aH.z*6.28;transformed+=w*vec3(uHr.x+.55*sin(uTime*2.1+f+position.z*5.)*(.35+uHr.w)+.25*sin(uTime*5.3+f*3.)*uHr.w,uHr.y+.5*uHr.w*sin(uTime*7.+f)*.4,uHr.z*(.8+.4*sin(f*5.+uTime*6.)));}',
@@ -273,7 +273,9 @@ function horseRig(H){const J=H.J,d=(a,b)=>[J[b][1]-J[a][1],J[b][2]-J[a][2]];cons
   const len=H.B.o.len;R.tf=[-J.hoof[1],-.592*len-J.hoof[2]];R.th=[-J.hhoof[1],.556*len-J.hhoof[2]];R.zf=-.592*len;R.zh=.556*len;
   const s=(p,q)=>Math.sign(_ang([p[0]+q[0],p[1]+q[1]],p))||1;R.fs=s(R.af,[R.fc[0]+R.ch[0],R.fc[1]+R.ch[1]]);R.tc=[R.tg[0]+R.hh[0],R.tg[1]+R.hh[1]];R.hs=s(R.tc,R.gh);
   /* what a pose is made from; js/horses.js fills it in */
-  H.o={ph:0,v:0,g:0,lead:0,pitch:0,roll:0,gy:[0,0,0,0],neck:0,neckY:0,neckT:0,head:0,headY:0,headT:0,jaw:0,ear:[0,0],earY:[0,0],blink:0,tail:0,tailX:0,rest:0,jw:0,jt:0,step:0,sit:0,bend:0};H.off=HGAIT[1].off.slice();H.land=[0,0,0,0];H.gs={};}
+  H.o={ph:0,v:0,g:0,lead:0,pitch:0,roll:0,gy:[0,0,0,0],neck:0,neckY:0,neckT:0,head:0,headY:0,headT:0,jaw:0,ear:[0,0],earY:[0,0],blink:0,tail:0,tailX:0,rest:0,jw:0,jt:0,graze:0,gz1:1.2,step:0,sit:0,bend:0};H.off=HGAIT[1].off.slice();H.land=[0,0,0,0];H.gs={};
+  /* how far down the neck has to go for this one to reach the grass */
+  {const o=H.o,J=H.J,v=new THREE.Vector3();H.b.body.position.copy(H.b.body.userData.r);o.graze=1;let a=.4,c=1.35;for(let k=0;k<14;k++){o.gz1=(a+c)/2;horsePose(H);H.g.updateMatrixWorld(true);v.set(0,-.455*H.B.o.head,-.40*H.B.o.head*H.B.o.len);H.b.head.localToWorld(v);v.y/H.g.scale.y>.05?a=o.gz1:c=o.gz1;}o.graze=0;}}
 /* the gait at g: 0 standing, 1 walk, 2 trot, 3 canter, 4 gallop and anything in between */
 const _wv2=(a,k)=>[a[0]*Math.cos(6.28319*a[1]*k),a[0]*Math.sin(6.28319*a[1]*k)];
 function horseGait(H,g,lead){const i=clamp(Math.floor(g),0,3),u=smooth(0,1,g-i),a=HGAIT[i],b=HGAIT[i+1],s=H.gs,L=lerp;for(const k of['v','f','D','lift','kn','hl','low','neck','head'])s[k]=L(a[k],b[k],u);
@@ -303,7 +305,7 @@ function horsePose(H){const o=H.o,b=H.b,R=H.rig,J=H.J,s=horseGait(H,o.g,o.lead),
     H.land[i]=st&&mv>.2?1:0;}
   /* neck and head: they give back some of the body's tipping, and nod in time */
   const nod=(s.nd[0]*c1+s.nd[1]*s1+s.nd[2]*c2+s.nd[3]*s2)*mv*(1-jw),nk=o.neck+s.neck*mv+nod-pit*.55-jw*.35*Math.sin(Math.PI*o.jt),hd=o.head+s.head*mv-nod*.55+jw*.25*Math.sin(Math.PI*o.jt);
-  b.neck1.rotation.set(nk*.46,o.neckY*.34+o.bend*.16,o.neckT*.3);b.neck2.rotation.set(nk*.32,o.neckY*.33+o.bend*.12,o.neckT*.3);b.neck3.rotation.set(nk*.22,o.neckY*.33+o.bend*.08,o.neckT*.4);b.head.rotation.set(hd-nk*.18,o.headY,o.headT);b.jaw.rotation.x=o.jaw;
+  const gz=o.graze||0;b.neck1.rotation.set(nk*.46-gz*o.gz1,o.neckY*.34+o.bend*.16,o.neckT*.3);b.neck2.rotation.set(nk*.32-gz*.46,o.neckY*.33+o.bend*.12,o.neckT*.3);b.neck3.rotation.set(nk*.22-gz*.30,o.neckY*.33+o.bend*.08,o.neckT*.4);b.head.rotation.set(hd-nk*.18+gz*(o.gz1-.26),o.headY,o.headT);b.jaw.rotation.x=o.jaw;
   for(const e of[0,1]){const q=b[e?'earR':'earL'],g=o.ear[e];q.rotation.set(-.12+g*.95,(e?-1:1)*(g*1.9-.1)+o.earY[e],(e?-1:1)*(.10+g*.25));}
-  b.lids.position.y=b.lids.userData.r.y+lerp(.0165,0,o.blink);
+  b.lids.scale.y=lerp(.30,1,o.blink);
   const tu=o.tail;b.tail1.rotation.set(-tu*.75,0,o.tailX*.35);b.tail2.rotation.set(-tu*.35+pit*.4,0,o.tailX*.45);b.tail3.rotation.set(tu*.10,0,o.tailX*.55);b.tail4.rotation.set(tu*.25,0,o.tailX*.5);}
