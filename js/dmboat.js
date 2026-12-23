@@ -25,13 +25,15 @@ function dmrdLeave(){const o=dmrdMine();if(!o)return;DMR.on=null;rig.rotation.x=
 /* mates in a vehicle of this kind: [{m, v}] */
 const dmrdMates=k=>{const L=[];for(const m of COOP.mates.values())if(m.s.foot&&m.s.dm&&m.s.dm.v&&m.s.dm.v.k===k)L.push({m,v:m.s.dm.v});return L;};
 const dmrdTaken=(k,i)=>{const o=dmrdMine();return!!o&&o.k===k&&o.seat===i||dmrdMates(k).some(q=>q.v.i===i);};
-function dmrdTick(dt,live){for(const k in DMRD.kinds){const K=DMRD.kinds[k];if(K.near())K.tick(dt,live);else if(K.shut)K.shut();}
+function dmrdTick(dt,live){
+  /* steer first, then put things where they are, then look: any other way round and you're a frame ahead of your own hands */
+  {const o=dmrdMine();if(o&&P.foot)o.dmv.drive(o,dt,live);}for(const k in DMRD.kinds){const K=DMRD.kinds[k];if(K.near())K.tick(dt,live);else if(K.shut)K.shut();}
   let o=dmrdMine();if(o&&(!P.foot||P.inside||SK.held||SLD.held||CINE.sit||HM.cur||o.fx!==undefined&&!SHF.work&&Math.hypot(FT.x-o.fx,FT.z-o.fz)>6))dmrdLeave();
   for(const m of COOP.mates.values()){const q=m.s.foot&&m.s.dm&&m.s.dm.v,c=m.walk;if(!q){if(m.dmV){m.dmV=null;c.g.rotation.set(0,m.fyaw,0);}continue;}const K=DMRD.kinds[q.k];if(!K.near())continue;K.mate&&K.mate(m,q,dt);if(q.up){m.dmV=null;continue;}K.seat(q.i,_dvO);m.dmV=K;c.sit=c.lie=0;K.pose(c,q.i);if(m.wv>0&&c.head){c.wr[0].set(-.42+.08*Math.sin(FX.time.value*9),1.45,-.12);courierArm(c,0,bend(c.sho[0],c.wr[0],ARM[0],ARM[1],c.pole.set(-.9,-.3,.2),c.j));}
     c.g.position.copy(_dvO.p);c.g.quaternion.copy(_dvO.q);m.fx=_dvO.p.x;m.fy=_dvO.p.y;m.fz=_dvO.p.z;_dvE.setFromQuaternion(_dvO.q,'YXZ');m.fyaw=_dvE.y;}
   o=dmrdMine();if(o)dmrdCarry(o,dt,live);else if(DMRD.land){const L=DMRD.land,k=smooth(0,.6,L.t+=dt);if(k<1&&P.foot&&Math.hypot(L.p.x-FT.x,L.p.z-FT.z)<12){rig.position.lerpVectors(L.p,_dvV.copy(rig.position),k);rig.rotation.y=turn_(L.a,FT.yaw,k);}else DMRD.land=null;}}
 function dmrdCarry(o,dt,live){const K=o.dmv,w=MYSELF&&MYSELF.walk;o.t+=dt;
-  if(o.fx!==undefined&&!SHF.work){o.look=clamp(o.look+FT.yaw-o.sy,-2.6,2.6);o.lookP=clamp(o.lookP+FT.pitch-o.sp,-1.1,1.0);}K.drive(o,dt,live);if(dmrdMine()!==o)return;
+  if(o.fx!==undefined&&!SHF.work){o.look=clamp(o.look+FT.yaw-o.sy,-2.6,2.6);o.lookP=clamp(o.lookP+FT.pitch-o.sp,-1.1,1.0);}
   if(SHF.work){o.fx=FT.x;o.fz=FT.z;o.sy=FT.yaw;o.sp=FT.pitch;o.b=[rig.position.x,rig.position.y,rig.position.z,rig.rotation.y,0];o.t=.3;return;}
   K.seat(o.seat,_dvO);const k=smooth(0,.9,o.t),b=o.b;_dvE.setFromQuaternion(_dvO.q,'YXZ');const yaw=_dvE.y,pitch=_dvE.x*VIEWK.k,roll=_dvE.z*(W.horizon?.2:.55)*VIEWK.k,E=K.eye;_dvV.set(E[0],E[1],E[2]).applyQuaternion(_dvO.q).add(_dvO.p);
   if(k<1)_dvV.set(lerp(b[0],_dvV.x,k),lerp(b[1],_dvV.y,k)+.2*Math.sin(k*Math.PI),lerp(b[2],_dvV.z,k));rig.position.copy(_dvV);rig.rotation.y=k<1?turn_(b[3],yaw,k):yaw;leanG.rotation.x=pitch*k;leanG.rotation.z=roll*k;head.rotation.set(o.lookP+(k<1?b[4]*(1-k):0)+(K.tip||0)*k,o.look,0);

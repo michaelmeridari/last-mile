@@ -85,7 +85,7 @@ dmLater(function*(){const G=DMGE,A=DMW.gel,y=DMSITES.harbour.y+.045,g=G.g=new TH
   const b=new GB(true),MI=0x9fd0c0,CR=0xfbf1de,PK=0xf2a2b4,WD=0xc89a62,Y=DMG_Y;b.m=null;const W2=2.55,B=(...a)=>DMK.box(b,...a);
   /* a tiled floor, the counter with a pink band, side walls, and a back with a way in at the east end */
   dmFloor(b,-W2,W2,-2.05,.98,.012,0xefe2cc,0);B(-W2,0,.86,W2,Y+.16,1.0,MI);B(-W2,0,.985,W2,.16,1.03,0x6aa898);B(-W2,.62,.99,W2,.72,1.02,PK);for(let i=0;i<17;i++){const x=-W2+.15+i*.30;B(x-.12,.20,1.0,x+.12,.58,1.012,i%2?CR:0xbfe2d6);}
-  B(-W2,Y-.05,0,W2,Y,.90,0xc4dccf);B(-W2,0,.02,W2,Y-.05,.10,0xe4d4b8);
+  B(-W2,Y-.05,0,W2,Y,.90,0x9db4a8);B(-W2,0,.02,W2,Y-.05,.10,0xe4d4b8);
   for(const s of[-1,1]){B(Math.min(s*W2,s*(W2-.10)),0,-2.05,Math.max(s*W2,s*(W2-.10)),1.05,1.0,MI);B(Math.min(s*W2,s*(W2-.12))-.01,1.05,-2.05,Math.max(s*W2,s*(W2-.12))+.01,1.10,1.0,CR);}
   B(-W2,0,-2.05,1.15,2.55,-1.95,CR);B(-W2,0,-2.09,1.15,1.05,-2.05,MI);B(-W2,1.05,-2.10,1.15,1.12,-2.05,PK);B(2.30,0,-2.05,W2,2.55,-1.95,CR);
   for(const x of[-W2+.06,W2-.06])for(const z of[-2.0,.94])b.tube([x,0,z],[x,2.62,z],.05,.05,8,0xffffff);b.tube([0,Y,.93],[0,2.62,.93],.035,.035,8,0xffffff);
@@ -141,6 +141,8 @@ let _dmgS=null;function dmgScoopG(){return _dmgS||(_dmgS=wkGeo(p=>{const R=DMG_R
 /* ---------- at the window ---------- */
 /* what's next: {k, at:[u,h,w], r, say} */
 function dmgWant(T,c){if(!T)return null;if(!c)return{k:T.k,z:'k'};const L=T.s.slice();for(const q of c.s){const i=L.indexOf(q[0]);if(i>=0)L.splice(i,1);}return L.length&&c.s.length<T.s.length?{k:L[0],z:'t'}:T.t&&!c.n?{k:T.t,z:'x'}:{z:'give'};}
+/* are they at the window yet? */
+const dmgHere=T=>{const g=DMGE.guests.find(g=>g.T.i===T.i);return!!g&&g.near;};
 const dmgT=()=>{const S=dmgOn(),G=DMGE;return S&&G.cur>=0&&!S.res.has(G.cur)?shiftTicket(S,G.cur):null;};
 function dmgZone(u,w){const n=(a,b,r)=>Math.hypot(u-a,w-b)<r;if(w>.90&&w<1.25&&u>-.35&&u<.60)return{z:'hand'};if(n(...DMG_MAT,.115))return{z:'mat'};for(const k in DMG_K)if(n(...DMG_K[k].at,.13))return{z:'k',k};for(const k in DMG_T)if(n(...DMG_T[k].at,.105))return{z:'x',k};if(w>.38&&w<.93&&Math.abs(u)<.49)return{z:'t',k:clamp(Math.floor((u+.465)/.31),0,2)+(w>.655?3:0)};return{z:''};}
 const dmgSize=t=>Math.min(1.75,.15+t*1.0),dmgHow=z=>z<.66?0:z<=1.36?1:2;
@@ -152,7 +154,7 @@ function dmgWork(st){const G=DMGE,S=dmgOn();G.st=st;const W=shiftWork({id:st?'H'
      if(z.z==='k'){if(!c||!c.s.length){G.C={k:z.k,s:[],t:'',n:0};G.born=S.t;wkTick(z.k==='c'?700:420,.05,.10,'triangle');shiftDirty();}return;}
      if(z.z==='t'){W.sc={f:z.k,t:0};return;}
      if(z.z==='x'){W.tool=z.k;wkTick(1100,.04,.07,'sine');return;}
-     if(z.z==='hand'&&c&&c.s.length&&T){dmgGive(W,T);return;}},
+     if(z.z==='hand'&&c&&c.s.length&&T&&dmgHere(T)){dmgGive(W,T);return;}},
    up(){const q=W.sc;W.sc=null;if(q&&q.t>.12){W.ball={f:q.f,z:dmgSize(q.t)};const h=dmgHow(W.ball.z);wkTick(h===1?880:h?300:520,.09,.12,'sine',h===1?1320:h?200:560);}},
    drag(dt){const c=G.C,z=dmgZone(W.cu,W.cw);W.plop=Math.max(0,(W.plop||0)-dt);
      /* a look down at the tubs, or up at whoever's waiting */
@@ -166,7 +168,7 @@ function dmgGive(W,T){const G=DMGE,S=dmgOn(),c=G.C;G.anim={t:0,c,T,done:false,fi
 function dmgJudge(T,c,w){const F=DMG_FOLK[T.f],need=T.s.slice();let hit=0,sz=0;for(const q of c.s){const i=need.indexOf(q[0]);if(i>=0){need.splice(i,1);hit++;}const h=dmgHow(q[1]);sz+=h===1?1:h?.85:.45;}const n=T.s.length,fl=hit/n-Math.max(0,c.s.length-n)*.05,sq=sz/Math.max(1,c.s.length),top=T.t?c.t===T.t&&c.n>3?1:c.n?.5:.15:c.n?.8:1,q=100*(.18+.42*clamp(fl,0,1)+.18*sq+.12*top+.05*(c.k===T.k?1:0)+.05*clamp(1-(w-45)/70,0,1));
   const big=c.s.some(q=>dmgHow(q[1])===2),wee=c.s.some(q=>dmgHow(q[1])===0),miss=need[0];let say=F.ok;
   if(T.tower&&fl>.9)say='"IT\'S TALLER THAN MY HEAD."';else if(fl<.99&&miss!==undefined&&c.s.length>=n)say='"I pointed at the '+DMG_F[miss].n+'. This is '+DMG_F[c.s[0][0]].n+'. You know what? Fine. It\'s fate."';else if(c.s.length<n)say='"There was more of it in the picture. But I like the start."';else if(top<.4)say='"No '+DMG_T[T.t].n.replace(/^an? /,'')+'? I\'ll imagine it."';else if(big&&T.seed<.6)say='"That is not a scoop, that is a hat. I\'m not complaining."';else if(wee)say='"Is this for my doll? She\'ll be delighted."';else if(c.k!==T.k)say=T.k==='c'?'"I said a cone, but a cup is very grown up."':'"I wanted a cup. My sleeve will find out why."';
-  return{q:clamp(Math.round(q),20,100),pay:4+n*1.6+q*.05+(T.tower?6:0),tip:(q>=88?3:q>=72?2:q>=50?1:0)+(big?1:0),say};}
+  return{q:clamp(Math.round(q),20,100),pay:2.4+n*1.2+q*.035+(T.tower?5:0),tip:(q>=88?2:q>=60?1:0)+(big?1:0),say};}
 function dmgHands(W,H){const G=DMGE,z=dmgZone(W.cu,W.cw),c=G.C,u=W.cu,w=W.cw,t=FX.time.value;let h=.13;
   if(z.z==='t'||W.sc)h=W.sc?.112-.012*Math.sin(W.sc.t*9):.150;else if(z.z==='mat')h=c?(c.k==='c'?.15:.08)+c.s.length*.05*(c.k==='c'?1:.45)+.045-(W.plop||0)*.06:.10;else if(z.z==='k')h=.13;else if(z.z==='x')h=.11;else if(z.z==='hand')h=.30;
   if(W.tool==='s'&&W.held&&z.z==='mat')h+=.05;let U=u,V=w;if(W.sc){const s=Math.min(1,W.sc.t);U=lerp(u,DMG_TB(W.sc.f)[0]+.02,.5)+Math.sin(W.sc.t*7)*.018;V=lerp(w,DMG_TB(W.sc.f)[1],.5)+Math.cos(W.sc.t*7)*.03;}
@@ -188,7 +190,7 @@ function dmgSay(W){const G=DMGE,T=dmgT(),c=G.C,z=dmgZone(W.cu,W.cw),n=dmgWant(T,
 const dmgMates=()=>myCrew().map(m=>({m,q:m.s.ge})).filter(o=>o.q);
 function dmgClaim(S){const G=DMGE,M=dmgMates(),taken=new Set(M.map(o=>o.q.cur));
   /* both of you had the same idea: whoever's been on longer keeps them */
-  if(G.cur>=0&&(S.res.has(G.cur)||M.some(o=>o.q.cur===G.cur&&o.m.s.slot<S.slot)))G.cur=-1;if(G.cur>=0||!SHF.work||G.anim)return;for(const T of openTickets())if(!taken.has(T.i)){G.cur=T.i;const g=G.guests.find(g=>g.T.i===T.i);G.asked=T.i;toast(DMG_FOLK[T.f].n,DMG_FOLK[T.f].ask);shiftDirty();return;}}
+  if(G.cur>=0&&(S.res.has(G.cur)||M.some(o=>o.q.cur===G.cur&&o.m.s.slot<S.slot)))G.cur=-1;if(G.cur>=0||!SHF.work||G.anim)return;for(const T of openTickets())if(!taken.has(T.i)){const w=G.guests.find(g=>g.T.i===T.i);if(!w||Math.hypot(w.x-DMG_S[G.st],w.z-1.6)>4.2)return;/* once they're nearly here */G.cur=T.i;const g=G.guests.find(g=>g.T.i===T.i);G.asked=T.i;toast(DMG_FOLK[T.f].n,DMG_FOLK[T.f].ask);shiftDirty();return;}}
 const DMG_Q=[[0,2.75],[.75,3.3],[-.7,3.6],[.3,4.2],[-.4,4.8],[.6,5.4],[-.8,6]];
 function dmgGuestGets(i,c){const g=DMGE.guests.find(g=>g.T.i===i);if(g){g.c={k:c.k,s:c.s.map(q=>q.slice()),t:c.t,n:c.n};}}
 function dmgFolk(S,dt){const G=DMGE,g=G.g;
@@ -228,7 +230,7 @@ Object.assign(DMGE,{
     /* where you'd start */
     const lx=FT.x-G.sh.x,lz=FT.z-G.sh.z;G.spot=null;if(live&&P.foot&&!SHF.work&&!CINE.sit&&Math.abs(lx)<3.3&&lz>-3.4&&lz<2.6){const st=dmgFreeSt(lx);if(me)G.spot=lz<1.2?['E: Back to the scoops',()=>dmgWork(st)]:null;else if(!SHF.on){const m=shiftMates(G.job)[0];G.spot=[m?'E: Help '+m.name:'E: Start scooping',()=>{if(clockOn('gelato'))dmgWork(dmgFreeSt(lx));}];}
       if(!S&&G.t-G.said>70){G.said=G.t;toast('Pia',pick(['"Bello, bella, whoever you are. Have you eaten?"','"Hot? This isn\'t hot. August is hot."','"The scoop\'s here. I\'m only saying."']));}}},
-  late(dt){const G=DMGE,W=SHF.work;if(!W||W.sh!==G.sh||G.anim)return;const T=dmgT(),c=G.C,n=dmgWant(T,c);if(!n||W.sc)return;let p,r=.10;if(W.ball||W.tool){p=[DMG_MAT[0],c&&c.k==='c'?.135+c.s.length*.05:.07+(c?c.s.length*.02:0),DMG_MAT[1]];r=.062;if(!c){p=[...DMG_K[T?T.k:'c'].at];p.splice(1,0,.09);r=.12;}}else if(n.z==='k'){p=[DMG_K[n.k].at[0],n.k==='c'?.15:.10,DMG_K[n.k].at[1]];r=.115;}else if(n.z==='t'){const[u,w]=DMG_TB(n.k);p=[u,.112,w];r=.105;}else if(n.z==='x'){const[u,w]=DMG_T[n.k].at;p=[u,n.k==='w'?.13:.075,w];r=.075;}else{p=[DMG_HAND[0],DMG_HAND[2]+.04,DMG_HAND[1]+.06];r=.095;}
+  late(dt){const G=DMGE,W=SHF.work;if(!W||W.sh!==G.sh||G.anim)return;const T=dmgT(),c=G.C,n=dmgWant(T,c);if(!n||W.sc)return;let p,r=.10;if(W.ball||W.tool){p=[DMG_MAT[0],c&&c.k==='c'?.135+c.s.length*.05:.07+(c?c.s.length*.02:0),DMG_MAT[1]];r=.062;if(!c){p=[...DMG_K[T?T.k:'c'].at];p.splice(1,0,.09);r=.12;}}else if(n.z==='k'){p=[DMG_K[n.k].at[0],n.k==='c'?.15:.10,DMG_K[n.k].at[1]];r=.115;}else if(n.z==='t'){const[u,w]=DMG_TB(n.k);p=[u,.112,w];r=.105;}else if(n.z==='x'){const[u,w]=DMG_T[n.k].at;p=[u,n.k==='w'?.13:.075,w];r=.075;}else if(!dmgHere(T))return;else{p=[DMG_HAND[0],DMG_HAND[2]+.04,DMG_HAND[1]+.06];r=.095;}
     dmgRing('g',...W.at(...p),r);},
   prompt(){const G=DMGE,W=SHF.work;if(W&&W.sh===G.sh)return dmgSay(W);return G.spot?G.spot[0]:undefined;},
   use(){const G=DMGE,W=SHF.work;if(W&&W.sh===G.sh){if(W.t>.3)leaveWork();return true;}if(G.spot){const f=G.spot[1];G.spot=null;f();return true;}return false;},
