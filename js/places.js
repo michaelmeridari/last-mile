@@ -71,7 +71,7 @@ function placeList(){
   for(const l of LOCS)if(l.type==='services')add('fuel',l.name,l.x,l.z,{name:l.name,type:'fuel',x:l.x,z:l.z,y:l.y},['fuel','cafe']);
   for(const p of PUMPS)if(!L.some(q=>q.k==='fuel'&&Math.hypot(q.x-p.x,q.z-p.z)<120)){const q=QUAYS.find(q=>Math.hypot(q.x-p.x,q.z0-p.z)<200),n=(q?q.name+' harbour':placeOf(p.x,p.z).name)+' pump';add('fuel',n,p.x,p.z,way(n,'fuel',p.x,p.z,surfaceH(p.x,p.z)));}
   for(const q of QUAYS){const n=q.name+' Harbour';add('harbour',n,q.x,q.z0,{name:n,type:'harbour',x:q.x,z:q.z0,y:QUAY_H});}
-  if(typeof STNS!=='undefined')for(const S of STNS)if(S.road){const p=S.road.pts[S.road.n-1];add('station',S.name+' Station',S.x,S.z,{name:S.name+' Station',type:'station',x:p.x,z:p.z,y:p.y});}
+  if(typeof STNS!=='undefined')for(const S of STNS)if(S.road){const p=S.road.pts[S.road.n-1];add('station',S.name+' Station',S.x,S.z,{name:S.name+' Station',type:'station',x:p.x,z:p.z,y:p.y},['station','cafe']);}
   homePlaces(add,way);skiPlaces(add,way);sledPlaces(add,way);horsePlaces(add,way);nvPlaces(add,way);shearPlaces(add,way);for(const j of JOBS_)if(j.place)j.place(add,way);
   L.sort((a,b)=>PLK[b.k].pri-PLK[a.k].pri);return _plc=L;
 }
