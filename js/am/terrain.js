@@ -40,7 +40,8 @@ const PLACES=MAPDATA.places.map(p=>{const[x,z]=WP(p.at);return{...p,x,z,R:p.r*KM
 
 for(const l of TER.isle){const X=l.P.map(p=>p[0]),Z=l.P.map(p=>p[1]);l.bb=[Math.min(...X)-900,Math.max(...X)+900,Math.min(...Z)-900,Math.max(...Z)+900];}
 /* how far out to sea: positive on the water, negative inland (islands count as land) */
-function seaSD(x,z){let s=-1e9;for(const P of TER.sea)s=Math.max(s,polySD(x,z,P));
+function seaSD(x,z){const L=LANDX.length&&landX(x,z);return L&&L.sea?L.sea(x,z):seaSD0(x,z);}      /* a country to come has a coast of its own */
+function seaSD0(x,z){let s=-1e9;for(const P of TER.sea)s=Math.max(s,polySD(x,z,P));
   if(s>-900)for(const l of TER.isle)if(x>l.bb[0]&&x<l.bb[1]&&z>l.bb[2]&&z<l.bb[3])s=Math.min(s,-polySD(x,z,l.P));return s;}
 /* ferry quays: solid ground run out into the water, at one level */
 const QUAY_H=2.62,QUAY_HW=23;
@@ -51,7 +52,7 @@ function natH(x,z){
   let h=6+fbm(x/2200+3.1,z/2200+7.7,3)*40+fbm(x/950+11,z/950+5,2)*21+fbm(x/420,z/420,2)*4;
   for(const m of TER.moor){const sd=polySD(x,z,m.P);if(sd>-600)h+=smooth(-600,900,sd)*(m.name==='Selkie Down'?.55:1)*(50+fbm(x/820,z/820,2)*88);}
   for(const k of TER.hills){const u=(x-k.cx)/k.rx,v=(z-k.cz)/k.rz,r=Math.sqrt(u*u+v*v);if(r<1.6)h+=95*smooth(1.6,.35,r)*(.88+.24*vnoise(x/260,z/260));}
-  {const sd=seaSD(x,z);if(sd>-700)h=sd>0?-4-Math.min(sd,400)*.03:lerp(1.5,h,smooth(0,700,-sd));}
+  {const sd=seaSD0(x,z);if(sd>-700)h=sd>0?-4-Math.min(sd,400)*.03:lerp(1.5,h,smooth(0,700,-sd));}
   return h;
 }
 /* town sites are levelled a good deal, so streets and buildings sit flat */
@@ -60,7 +61,7 @@ for(const p of PLACES)p.base=Math.max(3,natH(p.x,p.z));
 /* the racetrack stands on one big level platform */
 const TRK=(()=>{const p=MAPDATA.pois.find(p=>p.type==='racetrack');if(!p)return null;const[x,z]=WP(p.at);return{x,z,R:238,base:natH(x,z)};})();
 function rawH(x,z){
-  if(LANDX.length){const L=landX(x,z);if(L){const d=L.side>0?x-WB.x1:WB.x0-x,h=L.raw(x,z);return d<1500?lerp(natH(x,z),h,smooth(0,1500,d)):h;}}
+  if(LANDX.length){const L=landX(x,z);if(L){const d=L.side>0?x-WB.x1:WB.x0-x,h=L.raw(x,z);return d<1500?lerp(NVON&&z<NV_Z?nvRaw(x,z):natH(x,z),h,smooth(0,1500,d)):h;}}
   if(NVON&&z<NV_Z)return nvRaw(x,z);
   let h=natH(x,z);
   if(TRK){const d=Math.hypot(x-TRK.x,z-TRK.z);if(d<460)h=lerp(h,TRK.base,smooth(460,TRK.R,d));}
@@ -107,6 +108,7 @@ const NOPADS=[];
 if(TRK)addPad(TRK.x,TRK.z,TRK.R,TRK.base-.12);
 
 function groundH(x,z){
+  if(LANDX.length){const L=landX(x,z);if(L&&L.ground)return L.ground(x,z,2);}
   if(NVON&&z<NV_Z&&!(LANDX.length&&landX(x,z)))return nvGround(x,z);
   let h=rawH(x,z);
   /* a river: a bed two metres down, banks that rise just clear of the water, then back to the natural ground */
@@ -122,7 +124,7 @@ function groundH(x,z){
 }
 /* the height a ground tile gets at a corner: coarser tiles are held down further out from every road, so that
    their bigger triangles don't cover it either */
-function tileH(x,z,res){if(NVON&&z<NV_Z&&!(LANDX.length&&landX(x,z)))return nvGround(x,z,Math.min(49,res*1.4));const h=NVON&&z<-14800&&x>21900&&x<22400?nvHeld(x,z,groundH(x,z),Math.min(49,res*1.4)):groundH(x,z);if(res<=12.5||!roadFlatten)return h;const f=roadFlatten(x,z,Math.min(49,res*1.4));return f&&!f.tunnel?Math.min(h,f.cap):h;}
+function tileH(x,z,res){if(LANDX.length){const L=landX(x,z);if(L&&L.ground)return L.ground(x,z,Math.min(49,res*1.4));}if(NVON&&z<NV_Z&&!(LANDX.length&&landX(x,z)))return nvGround(x,z,Math.min(49,res*1.4));const h=NVON&&z<-14800&&x>21900&&x<22400?nvHeld(x,z,groundH(x,z),Math.min(49,res*1.4)):groundH(x,z);if(res<=12.5||!roadFlatten)return h;const f=roadFlatten(x,z,Math.min(49,res*1.4));return f&&!f.tunnel?Math.min(h,f.cap):h;}
 /* the water surface at a spot, whatever kind it is: river, tarn or sea (null on dry land) */
 function waterAt(x,z){const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+5)return rv.r.lev[rv.i];for(const l of TER.lakes)if(inPoly(x,z,l.P))return l.lev??null;return seaSD(x,z)>0?0:null;}
 function waterLevelAt(x,z){const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+4)return rv.r.lev[rv.i];return null;}
