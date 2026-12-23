@@ -24,14 +24,15 @@ const SKT={g:9.81,
   look:-.24};        /* where the camera rests: a little down, so you can see your tips */
 const SK={kit:-1,until:0,on:false,held:false,lift:null,x:0,y:0,z:0,vx:0,vz:0,vy:0,air:0,yaw:0,st:0,lean:0,cr:.3,pl:0,pitch:0,look:0,lookP:0,lookT:0,tum:0,falls:0,skid:0,push:0,ph:0,run:null,top:0,v:0,fx:0,fz:0,deep:false,snd:null,hud:null,imp:0,back:0};
 const SKBEST={s:0,d:0,v:0,sp:null};try{Object.assign(SKBEST,JSON.parse(localStorage.getItem('lm-ski')||'{}'));}catch(_){}
-const SKRIV={};try{const o=JSON.parse(localStorage.getItem('lm-ski-rivals')||'{}');for(const n of Object.keys(o).slice(0,12)){const k=cleanRival(n);if(k)SKRIV[k]={s:num(o[n].s,20,999,0),d:num(o[n].d,20,999,0),v:num(o[n].v,0,200,0)};}}catch(_){}
+const skOk=v=>typeof v==='number'&&v>=20&&v<999?v:0;   /* a believable time, or none */
+const SKRIV={};try{const o=JSON.parse(localStorage.getItem('lm-ski-rivals')||'{}');for(const n of Object.keys(o).slice(0,12)){const k=cleanRival(n);if(k)SKRIV[k]={s:skOk(o[n].s),d:skOk(o[n].d),v:num(o[n].v,0,200,0)};}}catch(_){}
 const SK_MEDALS=[['Gold',108],['Silver',120],['Bronze',138]];
 const skTime=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
 function skiSaveBest(){try{localStorage.setItem('lm-ski',JSON.stringify(SKBEST));}catch(_){}skiBoardDraw();}
 /* the high scores: ours go at the end of the list phone.js sends, theirs come out of it */
 function skiBestState(a){return SKBEST.s||SKBEST.d?[...(a||Object.keys(GAMES).map(()=>0)),{s:SKBEST.s,d:SKBEST.d,v:SKBEST.v}]:a;}
 function skiHeardBest(n,a){const q=a.find(v=>v&&typeof v==='object');if(!q)return;const m=SKRIV[n]||(Object.keys(SKRIV).length<12?SKRIV[n]={s:0,d:0,v:0}:null);if(!m)return;let ch=false;
-  for(const k of['s','d']){const v=num(q[k],20,999,0);if(v&&(!m[k]||v<m[k]-.004)){if(m[k]&&SKBEST[k]&&v<SKBEST[k]&&m[k]>=SKBEST[k])note('Edelfirn',n+' has beaten your '+(k==='s'?'slalom':'head to head')+' time: '+skTime(v));m[k]=v;ch=true;}}
+  for(const k of['s','d']){const v=skOk(q[k]);if(v&&(!m[k]||v<m[k]-.004)){if(m[k]&&SKBEST[k]&&v<SKBEST[k]&&m[k]>=SKBEST[k])note('Edelfirn',n+' has beaten your '+(k==='s'?'slalom':'head to head')+' time: '+skTime(v));m[k]=v;ch=true;}}
   const v=num(q.v,0,200,0);if(v>m.v){m.v=v;ch=true;}if(ch){try{localStorage.setItem('lm-ski-rivals',JSON.stringify(SKRIV));}catch(_){}skiBoardDraw();}}
 function skiBoardRows(){const L=[];if(SKBEST.s||SKBEST.d)L.push({name:COOP.name||'You',me:true,...SKBEST});for(const n in SKRIV)if(n!==COOP.name&&(SKRIV[n].s||SKRIV[n].d))L.push({name:n,...SKRIV[n]});return L.sort((a,b)=>(a.s||9e3)-(b.s||9e3)).map(r=>({name:r.name,me:r.me,a:r.s?skTime(r.s):'',b:r.d?skTime(r.d):''}));}
 function skiBoardDraw(){const t=SKB.bestT;if(!t)return;skBestDraw(t.image.getContext('2d'),t.image.width,t.image.height);t.needsUpdate=true;}
