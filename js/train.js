@@ -127,7 +127,7 @@ const locoG=(()=>{const g=new GB(),l=new GB(),{mar,cream,yel,dark,brass,steel}=T
   g.box(-1.33,1.3,5.74,1.33,2.78,5.8,mar,true);{const R_=mulberry(3);for(let k=0;k<70;k++){const s=.12+R_()*.16,x=(R_()-.5)*2.3,z=3.95+R_()*1.65;g.cbox(x,2.60+.34*(1-Math.pow(Math.abs(x)/1.3,2))*R_()+.08,z,s,s*.8,s,k%4?0x17181b:0x26282d,true);}g.box(-1.3,2.5,3.8,1.3,2.62,5.7,0x17181b);}
   /* ends: red beams, buffers, a small plough, lamps */
   for(const[z,e]of[[-5.80,-1],[5.90,1]]){g.box(-1.3,.84,z-.07,1.3,1.24,z+.07,0xb82a22,true);for(const s of[-1,1]){g.tube([s*.62,1.0,z],[s*.62,1.0,z+e*.45],.09,.08,8,BL);g.tube([s*.62,1.0,z+e*.45],[s*.62,1.0,z+e*.52],.22,.22,14,steel,true);}g.tube([0,.98,z],[0,.92,z+e*.3],.05,.05,6,steel);}
-  for(const s of[-1,1]){const A=[0,.18,-6.45],B=[s*1.25,.18,-5.95],C=[s*1.25,.78,-5.88],D=[0,.72,-6.2];s>0?(g.quad(B,A,D,C,0x3a3d43),g.quad(A,B,C,D,0x26282d)):(g.quad(A,B,C,D,0x3a3d43),g.quad(B,A,D,C,0x26282d));}
+  for(const s of[-1,1]){const A=[0,.16,-6.35],B=[s*1.25,.16,-5.88],C=[s*1.25,.90,-5.80],D=[0,.90,-6.02];s>0?(g.quad(B,A,D,C,0x3a3d43),g.quad(A,B,C,D,0x26282d)):(g.quad(A,B,C,D,0x3a3d43),g.quad(B,A,D,C,0x26282d));}
   const lampAt=(x,y,z,e,k)=>{g.tube([x,y,z],[x,y,z+e*.16],.13*k,.13*k,14,BL);g.tube([x,y,z+e*.16],[x,y,z+e*.19],.145*k,.145*k,14,brass);l.tube([x,y,z+e*.17],[x,y,z+e*.195],.115*k,.115*k,14,0xffffff,true);};lampAt(0,3.18,-5.3,-1,1.35);g.box(-.1,cy+r-.05,-5.3,.1,3.06,-5.1,BL);for(const s of[-1,1])lampAt(s*.92,1.46,-5.72,-1,1);
   return{g:g.build(),l:l.build()};})();
 const axleG=(()=>{const mk=(R,n,drv)=>{const g=new GB();for(const s of[-1,1]){const x=s*.72;g.geo(new THREE.TorusGeometry(R-.045,.052,6,28),drv?0x8a8f95:0x8a8f95,new THREE.Matrix4().makeRotationY(Math.PI/2).setPosition(x,0,0));for(let k=0;k<n;k++){const a=k/n*Math.PI*2;g.tube([x,0,0],[x,Math.cos(a)*(R-.05),Math.sin(a)*(R-.05)],.045,.032,5,TCOL.mar);}g.tube([x-.07,0,0],[x+.07,0,0],.13,.13,12,TCOL.mar,true);g.tube([x+.07,0,0],[x-.07,0,0],.13,.13,12,TCOL.mar,true);
@@ -247,10 +247,10 @@ function railHold(who,x,z){const x0=x,z0=z,foot=who==='foot',r=foot?.27:.55,out=
   const y=foot?FT.y??P.pos.y:P.pos.y;
   for(const S of STNS){if(Math.abs(x-S.x)>70||Math.abs(z-S.z)>70)continue;let[a,b]=stL(S,x,z);const pl=TRV.plat[who],m=foot?.34:.62,inG=Math.abs(b-GATE_Z)<1.6-m*.6;
     const inside=pl===S.k?a>1&&a<9.1&&Math.abs(b)<41:a>1.62&&a<8.25&&Math.abs(b)<39.9;
-    if(inside){TRV.plat[who]=S.k;const T=TRN.L.find(T=>T.st===S.k),D=T&&T.open&&a<1.72+r+.25&&TDOORS.find(D=>(foot||D.van)&&Math.abs(b-D.z)<D.hw-(foot?.02:.25));
+    if(inside){TRV.plat[who]=S.k;const T=TRN.L.find(T=>T.st===S.k),D=T&&T.open&&a<1.72+r+.35&&TDOORS.find(D=>(foot||D.van)&&Math.abs(b-D.z)<D.hw+(foot?.1:.25)),dm=D?D.hw-(foot?.14:.45):0;
       if(inG&&a>8.6-m-.05){b=clamp(b,GATE_Z-1.6+m,GATE_Z+1.6-m);if(a>8.95){TRV.plat[who]=-1;}}else a=Math.min(a,8.55-r);
       b=clamp(b,-39.7+r,39.7-r);
-      if(D){const no=canBoard(who,T);if(!no){if(a<1.46){TRV.on[who]=T.k;TRV.plat[who]=-1;TRV.leg=T.leg;TRV.loc[who]=[a,b];if(!foot)TRV.strap=-1;return{x,z,hit:false};}return out(stW(S,a,b));}if(a<1.80+r)sayOnce('Guard',no);}
+      if(D){const no=canBoard(who,T);if(!no){if(Math.abs(b-D.z)>dm){const w=D.z+Math.sign(b-D.z)*dm;b+=clamp(w-b,-.05,.05);if(Math.abs(b-w)>.02)a=Math.max(a,1.66+(foot?.1:.4));}if(a<1.46){TRV.on[who]=T.k;TRV.plat[who]=-1;TRV.leg=T.leg;TRV.loc[who]=[a,b];if(!foot)TRV.strap=-1;return{x,z,hit:false};}return out(stW(S,a,b));}if(a<1.80+r)sayOnce('Guard',no);}
       a=Math.max(a,1.66+(foot?.1:.45));return out(stW(S,a,b));}
     TRV.plat[who]=-1;
     if(a>.9&&a<8.6+r&&Math.abs(b)<40+r&&y>S.y-2.5){
@@ -302,7 +302,7 @@ function railUse(){const q=railSpot();if(!q||q.w==='strap'||HOLD.on)return false
   return showVisa(()=>{ok();railSay('Officer',told('norvale')?pick(['That\'s all in order. Bikes in the front van.','You again! Mind the step.','Lovely photo. Sit on the right for the lake.','Thank you. Through you go.']):'First time? Welcome aboard. Bikes go in the front van, and there\'s tea in the middle coach.',4.8);});}
 function ticketMenu(S){const to=STNS[1-S.k].name,st=S.k,n=nextTrain(st,TRN.t),L=[],buy=(bike,cost)=>()=>{if(P.cash<cost){toast('Not enough cash');return;}P.cash-=cost;ledger('Train to '+to,-cost);dropTicket(st);
     walletAdd({id:tkId(st,bike),title:'Single to '+to,sub:bike?'You and your bike':'Bring nothing bigger than a cheese',rows:[['From',S.name],['Good for','Any train'],['Fare','£'+(FARE+(bike?FARE_BIKE:0))]],col:st?'#24443c':'#7a2434'});sfx('ticket-print',.7);closeBoard();note('Wallet','Your ticket to '+to+' is in here');
-    railSay('Clerk',(n.board<=0?'She\'s in now, so don\'t hang about.':'Next one\'s in '+mmss(n.board)+'.')+(st?' Through the gate when you\'re ready.':' Have your visa ready at the gate.'),4.4);};
+    railSay('Clerk',!st&&!visaOk()?'There you go. You\'ll need a visa for the gate, mind. The embassy in Aldbury does them, and this ticket will keep.':(n.board<=0?'She\'s in now, so don\'t hang about.':'Next one\'s in '+mmss(n.board)+'.')+(st?' Through the gate when you\'re ready.':' Have your visa ready at the gate.'),4.4);};
   const has=hasTicket(st,1)?2:hasTicket(st,0)?1:0;
   if(has<1){L.push({label:'Single to '+to,sub:'Just you',price:'£'+FARE,act:buy(0,FARE)},{label:'Single with your bike',sub:'It rides in the van, strapped down',price:'£'+(FARE+FARE_BIKE),act:buy(1,FARE+FARE_BIKE)});}
   else if(has<2)L.push({label:'Add your bike',sub:'It rides in the van, strapped down',price:'£'+FARE_BIKE,act:buy(1,FARE_BIKE)});
