@@ -4,9 +4,11 @@
 let audio=null;const SFX={};const lastPlay={};
 async function loadClips(ac){
   let man;try{const r=await fetch('sounds/manifest.json');if(!r.ok)return;man=await r.json();}catch(_){return;}
-  audio.man=man;
+  /* the Claude copy keeps its short clips together in a few big files (tools/sounds/pack.py): _pack says where each one is */
+  const pk=man._pack||{},PB={};delete man._pack;audio.man=man;
+  const clip=async f=>{const p=pk[f];if(p){const b=await(PB[p[0]]||(PB[p[0]]=fetch('sounds/'+p[0]).then(r=>r.arrayBuffer())));return b.slice(p[1],p[1]+p[2]);}const r=await fetch('sounds/'+f);return r.ok?r.arrayBuffer():null;};
   await Promise.all(Object.entries(man).filter(([n])=>!n.startsWith('radio-')).map(async([name,e])=>{
-    const bufs=[];await Promise.all((e.files||[]).map(async f=>{try{const r=await fetch('sounds/'+f);if(!r.ok)return;bufs.push(await ac.decodeAudioData(await r.arrayBuffer()));}catch(_){}}));
+    const bufs=[];await Promise.all((e.files||[]).map(async f=>{try{const d=await clip(f);if(d)bufs.push(await ac.decodeAudioData(d));}catch(_){}}));
     if(bufs.length)SFX[name]=bufs;}));
   if(audio)buildLoops();
 }
