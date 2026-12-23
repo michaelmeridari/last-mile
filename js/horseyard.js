@@ -1,5 +1,5 @@
 /* ---------- Hawthorn Farm's stables, as they stand ----------
-   Five loose boxes and a tack room under one roof, a cobbled yard with a mounting block, a paddock, and the sandy track
+   Five loose boxes and a tack room under one roof, a muddy yard with a mounting block, a paddock, and the sandy track
    through the wood with its gate and jumps. All of it is built from the plan in js/am/horseland.js. Nothing here moves:
    the horses and the riding are in js/horses.js. */
 const HYG={g:null,Y:0,boards:[],spots:{},solid:[]};
@@ -9,8 +9,18 @@ function hyDrawn(x,z){const u=x/12.5,v=z/12.5,i=Math.floor(u),j=Math.floor(v),a=
 /* how high the yard is at a spot, or null if that isn't the yard. The way in climbs to it */
 function hyFlat(x,z){if(!HY||Math.abs(x-HY.x)>80||Math.abs(z-HY.z)>80)return null;const[a,b]=HY.L(x,z),q=HY.way;if(b>=q[2]&&b<q[3]&&a>q[0]&&a<q[1])return lerp(HYG.way0,HYG.Y,smooth(q[2],q[3],b));
   for(const r of[HY.yard,HY.block,HY.hay])if(a>r[0]&&a<r[1]&&b>=r[2]&&b<r[3])return HYG.Y;return null;}
-const cobbleMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x101010,shininess:12}),{key:'hcob',uniforms:{},
-  color:`{vec2 w=vWP.xz;vec2 q=w/vec2(.30,.19);q.x+=.5*mod(floor(q.y),2.)+.18*vn(w*3.);vec2 i=floor(q),f=abs(fract(q)-.5);float px=fwidth(w.x)+fwidth(w.y),nr=smoothstep(.16,.03,px);float j=smoothstep(.38,.50,max(f.x,f.y*1.02));diffuseColor.rgb*=.84+.22*h21(i)*nr+.18*vn(w*.7);diffuseColor.rgb*=1.-.30*j*nr;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.44,.22),smoothstep(.70,.86,vn(w*1.3+4.)*.6+vn(w*9.)*.4)*.5);diffuseColor.rgb*=1.-uRain*.25;}`});
+/* the yard: mud, trodden to bits by five horses. Drier and paler where nobody goes, dark and shiny in the hoof prints, straw off the forks */
+const mudMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x2a2620,shininess:26}),{key:'hmud',uniforms:{},
+  color:`{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w))),nr=smoothstep(.12,.02,px),n1=vn(w*.38+2.),n2=vn(w*1.7+5.),n3=vn(w*7.),n4=vn(w*23.);
+   float wet=smoothstep(.42,.72,n1*.62+n2*.38+uRain*.22);
+   vec3 c=mix(vec3(.345,.270,.190),vec3(.205,.152,.102),wet);
+   /* churned: lumps and hollows, the hollows darker, and stretched here and there where a foot slid */
+   vec2 u=w+.22*vec2(vn(w*1.9),vn(w*1.9+31.));float l1=vn(u*3.4),l2=vn(u*vec2(8.,6.)+l1*2.),lump=mix(.5,l1*.6+l2*.4,nr);c*=.70+.60*lump;c*=1.-.22*smoothstep(.44,.30,lump);c*=.90+.12*n3+.10*n4*nr;
+   /* some hoof prints you can make out, open at the heel */
+   {vec2 g=w*2.6,i=floor(g),f=fract(g)-.5;f-=(vec2(h21(i),h21(i+19.))-.5)*.5;float a=h21(i+7.)*6.283;f=mat2(cos(a),-sin(a),sin(a),cos(a))*f;float d=length(f*vec2(1.,.84)),on=step(.62,h21(i+3.))*nr;c*=1.-.24*on*smoothstep(.055,.02,abs(d-.17))*smoothstep(-.12,-.02,f.y+.06);c*=1.-.10*on*smoothstep(.18,.12,d);}
+   /* standing water in the lowest, wettest spots */
+   float pd=smoothstep(.80,.86,n1*.62+n2*.38+uRain*.16);c=mix(c,vec3(.30,.33,.36)*(.7+.3*n1),pd*.62);
+   c=mix(c,vec3(.56,.45,.24),smoothstep(.74,.88,vn(w*1.1+9.)*.55+vn(w*vec2(26.,5.))*.45)*.55*(1.-pd));diffuseColor.rgb=c*(1.-uRain*.16);}`});
 const sandMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,shininess:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}),{key:'hsand',vert:'attribute vec3 aS;varying vec3 vS;',vertMain:'vS=aS;',frag:'varying vec3 vS;',
   color:`{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w))),n1=vn(w*.45),n2=vn(w*2.1+3.),n3=vn(w*9.),e=vS.z-abs(vS.x);if(e+(n2-.5)*.85+(n3-.5)*.28<.18)discard;
    vec3 c=mix(vec3(.455,.385,.275),vec3(.565,.49,.365),n1*.6+n2*.4);
@@ -29,13 +39,13 @@ function buildHorseYard(){if(!HY)return;const G=HYG.g=new THREE.Group(),root=new
   const add=(p,m,sh)=>{const o=new THREE.Mesh(p.build(),m||furnMat);o.castShadow=sh!==false;o.receiveShadow=true;root.add(o);return o;};
   const solid=(x0,x1,z0,z1,low)=>{const[x,z]=HY.W((x0+x1)/2,(z0+z1)/2);low?addRect(x,z,(x1-x0)/2,(z1-z0)/2,HY.rot,Y-3,Y+low):addRect(x,z,(x1-x0)/2,(z1-z0)/2,HY.rot);},gy=(a,b)=>hyDrawn(...HY.W(a,b));
   const BR=0x7a3a2a,BR2=0x642e22,CR=0xe6dcc6,TM=0x7a6248,DK=0x4a3524,r=mulberry(612);
-  /* ---- cobbles ---- */
-  {const p=new GB(),C=new THREE.Color(.50,.475,.44);for(const[x0,x1,z0,z1]of[HY.yard,HY.hay])p.box(x0,Y-.9,z0,x1,Y,z1,C);const n=6;for(let i=0;i<n;i++){const a=lerp(q[2],q[3],i/n),b=lerp(q[2],q[3],(i+1)/n),h=z=>lerp(HYG.way0,Y,smooth(q[2],q[3],z));p.quad([q[0],h(b),b],[q[1],h(b),b],[q[1],h(a),a],[q[0],h(a),a],C);for(const s of[q[0],q[1]])p.quad([s,h(a)-.7,a],[s,h(b)-.7,b],[s,h(b),b],[s,h(a),a],C),p.quad([s,h(b)-.7,b],[s,h(a)-.7,a],[s,h(a),a],[s,h(b),b],C);}add(p,cobbleMat,false);
-   const k=new GB();for(const[x0,x1,z0,z1]of[[HY.yard[0]-.18,HY.yard[0],HY.yard[2],HY.yard[3]],[HY.yard[1],HY.yard[1]+.18,HY.yard[2],HY.yard[3]],[HY.yard[0],q[0],HY.yard[2]-.18,HY.yard[2]],[q[1],HY.yard[1],HY.yard[2]-.18,HY.yard[2]]])k.box(x0,Y-.9,z0,x1,Y+.03,z1,0x8d8674);
+  /* ---- the mud ---- */
+  {const p=new GB(),C=new THREE.Color(.50,.475,.44);for(const[x0,x1,z0,z1]of[HY.yard,HY.hay])p.box(x0,Y-.9,z0,x1,Y,z1,C);const n=6;for(let i=0;i<n;i++){const a=lerp(q[2],q[3],i/n),b=lerp(q[2],q[3],(i+1)/n),h=z=>lerp(HYG.way0,Y,smooth(q[2],q[3],z));p.quad([q[0],h(b),b],[q[1],h(b),b],[q[1],h(a),a],[q[0],h(a),a],C);for(const s of[q[0],q[1]])p.quad([s,h(a)-.7,a],[s,h(b)-.7,b],[s,h(b),b],[s,h(a),a],C),p.quad([s,h(b)-.7,b],[s,h(a)-.7,a],[s,h(a),a],[s,h(b),b],C);}add(p,mudMat,false);
+   const k=new GB();for(const[x0,x1,z0,z1]of[[HY.yard[0]-.18,HY.yard[0],HY.yard[2],HY.yard[3]],[HY.yard[1],HY.yard[1]+.18,HY.yard[2],HY.yard[3]],[HY.yard[0],q[0],HY.yard[2]-.18,HY.yard[2]],[q[1],HY.yard[1],HY.yard[2]-.18,HY.yard[2]]])k.box(x0,Y-.9,z0,x1,Y+.03,z1,0x57432e);
    for(let i=0;i<70;i++){const x=lerp(-15,12,r()),z=43.4-r()*r()*9,a=r()*3;k.tube([x,Y+.012,z],[x+Math.cos(a)*.16,Y+.014,z+Math.sin(a)*.16],.006,.004,3,i%3?0xc8a858:0xa88a40);}add(k);}
   /* ---- the block: five boxes and the tack room ---- */
   const X0=HY.block[0],X1=HY.block[1],Z0=HY.block[2],Z1=HY.block[3],H=2.75,BW=3.75,TX=X0+5*BW,p=new GB();
-  p.box(X0,Y-.9,Z0,X1,Y+.01,Z1,0x6d6656);
+  p.box(X0,Y-.9,Z0,X1,Y+.01,Z1,0x5a4632);
   const wall=(x0,x1,z0,z1,y0,y1,c)=>p.box(x0,y0,z0,x1,y1,z1,c||BR,true),boards=(x0,x1,z,y0,y1)=>{for(let x=x0+.14;x<x1-.05;x+=.28)p.box(x-.012,y0,z-.018,x+.012,y1,z,BR2);};
   wall(X0,X1,Z1-.14,Z1,Y-.3,Y+H);wall(X0,X0+.14,Z0,Z1,Y-.3,Y+H);wall(X1-.14,X1,Z0,Z1,Y-.3,Y+H);
   for(let i=1;i<=5;i++)wall(X0+i*BW-.06,X0+i*BW+.06,Z0+.15,Z1-.15,Y,Y+H-.2,0x8a6a48);

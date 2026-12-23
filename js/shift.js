@@ -111,8 +111,8 @@ const warmMat=o=>new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSi
    float s=pow(max(0.,dot(n,normalize(l+v))),42.)*.55+pow(max(0.,dot(n,normalize(l2+v))),24.)*.22;vec3 o=(c*vec3(1.05,.99,.90)*d+vec3(1.,.93,.8)*s*wet)*mix(1.,.92,uN);o=mix(o,1.-exp(-o*1.5),smoothstep(.45,1.,max(o.r,max(o.g,o.b))));gl_FragColor=vec4(o,1.);}`});
 let _hMat=null;const handMat=()=>_hMat||(_hMat=warmMat({gl:0}));
 /* your own two hands, bare, for close work. fpHands is made the first time you need it */
-let fpHands=null;const floury=()=>!SHF.on||SHF.on.job.flour!==false;const _hm=new THREE.Matrix4(),_h0=new THREE.Vector3(),_h1=new THREE.Vector3(),_h2=new THREE.Vector3(),_hF=new THREE.Vector3(),_hU=new THREE.Vector3(),_hP=new THREE.Vector3();
-function makeFpHands(){fpHands=[0,1].map(i=>{const s=i?1:-1,p=new Tint([C_SKIN,C_SKIN.clone().multiplyScalar(.93)]);pkHand(p,s,0,0,0,BUILDS[LOOK[0]].hand*1.04,0,1,true);
+let fpHands=null;const floury=()=>!SHF.on||SHF.on.job.flour!==false;const _hm=new THREE.Matrix4(),_h0=new THREE.Vector3(),_h1=new THREE.Vector3(),_h2=new THREE.Vector3(),_hF=new THREE.Vector3(),_hU=new THREE.Vector3(),_hP=new THREE.Vector3(),_h3=new THREE.Vector3(),_h4=new THREE.Vector3(),_h5=new THREE.Vector3();
+function makeFpHands(){fpHands=[0,1].map(i=>{const s=i?1:-1,p=new Tint([C_SKIN,C_SKIN.clone().multiplyScalar(.93)]);pkHand(p,s,0,0,0,BUILDS[LOOK[0]].hand*1.04,0,1,true);p.geo(new THREE.SphereGeometry(1,14,10),C=>C.copy(C_SKIN),new THREE.Matrix4().makeScale(.0200,.040,.0285).setPosition(0,.004,0));      /* the wrist, solid */
     /* a dusting of flour on the fingers */
     const g=p.build(),C_=g.attributes.color,Q=g.attributes.position;for(let q=0;q<C_.count;q++){const y=Q.getY(q),n=floury()?.30*smooth(-.055,-.15,y)+.10*Math.max(0,vnoise(Q.getX(q)*170+4,Q.getZ(q)*170+y*90)-.4):0;C_.setXYZ(q,lerp(C_.getX(q),.95,n),lerp(C_.getY(q),.92,n),lerp(C_.getZ(q),.87,n));}
     const m=new THREE.Mesh(g,handMat());m.frustumCulled=false;m.visible=false;scene.add(m);return m;});fpHands.build=LOOK[0];fpHands.fl=floury();}
@@ -124,7 +124,9 @@ function poseHands(W){const c=MYSELF&&MYSELF.walk;if(!c)return;if(!fpHands||fpHa
     _h0.set(...W.at(e[0]+s*.27,e[1]-.40,e[2]-.10));_h1.set(...W.at(...H));{const d=_h0.distanceTo(_h1);const r=W.reach||.58;if(d>r)_h0.lerp(_h1,(d-r)/d*.92);}   /* leaning in for the far things */
     /* the hand points from the shoulder to what it's doing, tipped down by `tilt` */
     _hF.subVectors(_h1,_h0);_hF.y=0;_hF.normalize();_h2.copy(_hF).multiplyScalar(ct);_h2.y-=st;_hU.copy(_hF).multiplyScalar(st);_hU.y+=ct;
-    /* fingertips on the spot: the wrist is a hand's length back */
+    /* fingertips on the spot: the wrist is a hand's length back. The hand then turns most of the way into line with the forearm behind it, as a wrist does */
+    {const tip=_h3.copy(_h1);_hP.set(s*.8,-.55,.3);for(let k=0;k<2;k++){_h4.copy(tip).addScaledVector(_h2,-.125).applyMatrix4(_hm);c.sho[i].copy(_h0).applyMatrix4(_hm);const el=bend(c.sho[i],_h4,ARM[0]*1.12,ARM[1]*1.12,_hP,c.j);_h5.copy(el).applyMatrix4(c.g.matrixWorld);_h4.copy(tip).addScaledVector(_h2,-.125).sub(_h5).normalize();const an=_h4.angleTo(_h2);if(an>.30)_h2.lerp(_h4,clamp((an-.30)/an,0,1)*(k?1:.8)).normalize();}
+     _hU.addScaledVector(_h2,-_hU.dot(_h2)).normalize();}
     _h1.addScaledVector(_h2,-.135);const m=fpHands[i];_cX.copy(_hU).multiplyScalar(s);_cY.copy(_h2).negate();_cZ.crossVectors(_cX,_cY);_cm.makeBasis(_cX,_cY,_cZ);m.quaternion.setFromRotationMatrix(_cm);m.position.copy(_h1);m.visible=true;
     _h1.addScaledVector(_h2,.010);c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);c.mitt[i].visible=false;_hP.set(s*.8,-.55,.3);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*1.12,ARM[1]*1.12,_hP,c.j));for(const m of[c.ua[i],c.fa[i]]){m.material=handMat();m.scale.x*=.80;m.scale.z*=.80;}}}
 

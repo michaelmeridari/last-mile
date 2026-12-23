@@ -236,7 +236,7 @@ function walkTrain(T,who,x,z,r){const foot=who==='foot',C=carAt(T,z);
   for(let n=0;n<2;n++)for(const[a,b,c,d]of TSOLID){if(z<c-r||z>d+r||x<a-r||x>b+r)continue;const l=x-(a-r),q=b+r-x,u=z-(c-r),v=d+r-z,m=Math.min(l,q,u,v);if(m===l)x=a-r;else if(m===q)x=b+r;else if(m===u)z=c-r;else z=d+r;}
   return[clamp(x,-1.33+r,1.33-r),clamp(z,-35.02+r,35.02-r),false];}
 /* may you get on? Your ticket, your bike's, and your visa if you're off to Norvale */
-function canBoard(who,T){const st=T.st,bike=who==='bike';if(st===0&&!visaOk())return'I need to see a visa before Norvale, sorry. The embassy in Aldbury does them.';if(!hasTicket(st,bike))return bike&&hasTicket(st,0)?'The bike needs a ticket too. £'+FARE_BIKE+' at the window.':'You\'ll need a ticket first. The window\'s round the front.';return'';}
+function canBoard(who,T){const st=T.st,bike=who==='bike';if(st===0&&!visaOk())return'I need to see a visa before Norvale, sorry. The little office outside does them.';if(!hasTicket(st,bike))return bike&&hasTicket(st,0)?'The bike needs a ticket too. £'+FARE_BIKE+' at the window.':'You\'ll need a ticket first. The window\'s round the front.';return'';}
 let _railSaid=0;const sayOnce=(who,s)=>{const n=performance.now();if(n-_railSaid<4500)return;_railSaid=n;railSay(who,s);};
 const GATE_Z=-4.6;
 /* called wherever the ferry's rails would be. null when the railway has nothing to say about it */
@@ -272,7 +272,7 @@ function trainRide(dt,live){
   /* on your way out it's opened for you */
   if(live&&!TRV.pass)for(const S of STNS){const who=P.foot?'foot':'bike';if(TRV.plat[who]!==S.k)continue;const[a,b]=stL(S,bodyX(),bodyZ());if(a>5.4&&Math.abs(b-GATE_Z)<2.6){const y=(P.foot?FT.yaw:P.yaw)-S.rot;if(-Math.sin(y)>.3)TRV.pass={k:S.k,t:34,out:true};}}
   if(!live)return;
-  if(!told_near&&started)for(const S of STNS)if(Math.hypot(S.x-bodyX(),S.z-bodyZ())<170&&!aboardTrain()){told_near=true;if(MSG.step===9&&!told('train'+S.k)&&!S.k)tell('dispatch',['That\'s the station for Varnholt, over in Norvale. There\'s a train every five minutes or so.','It\'s £'+FARE+' at the ticket window, and £'+FARE_BIKE+' more for the bike. '+(visaOk()?'Have your visa ready at the gate.':'You\'d need a visa first, mind. The embassy in Aldbury does them.')]);}
+  if(!told_near&&started)for(const S of STNS)if(Math.hypot(S.x-bodyX(),S.z-bodyZ())<170&&!aboardTrain()){told_near=true;if(MSG.step===9&&!told('train'+S.k)&&!S.k)tell('dispatch',['That\'s the station for Varnholt, over in Norvale. There\'s a train every five minutes or so.','It\'s £'+FARE+' at the ticket window, and £'+FARE_BIKE+' more for the bike. '+(visaOk()?'Have your visa ready at the gate.':'You\'d need a visa first, mind. The little office with the flag does them, right there.')]);}
   /* the bike's in the van but you aren't aboard */
   if(trainOn('bike')&&P.foot&&!trainOn('foot')){const T=TRN.L[TRV.on.bike],there=T.leg>TRV.leg;TRV.out+=dt;if(T.st>=0&&(there?TRV.out>4:T.left<TRAIN_SHUT+.4))bikeOff(T.st,there?'There you are. She\'s all yours.':'You\'ll be wanting this, then.');else if(T.st<0)bikeOff(TRV.leg%2,'Yours, I think? She nearly went without you.');}else TRV.out=0;
   const T=aboardTrain();if(!T){TRV.said={};return;}
@@ -297,20 +297,19 @@ function railPrompt(){const q=railSpot();if(!q||HOLD.on)return'';if(q.w==='strap
   return!hasTicket(q.S.k,!P.foot)||!q.S.k&&!visaOk()?'E: Speak to the officer':q.S.k?'E: Show your ticket':'E: Show your visa and ticket';}
 function railUse(){const q=railSpot();if(!q||q.w==='strap'||q.w==='ride'||HOLD.on)return false;if(q.w==='buffet'){cafeMenu('The Buffet Car');return true;}if(q.w==='tickets'){ticketMenu(q.S);return true;}
   const S=q.S,bike=!P.foot,ok=()=>{if(S.off)S.off.nod=1.1;TRV.pass={k:S.k,t:0};};if(bike)P.v=0;
-  if(!S.k&&!visaOk()){railSay('Officer','No visa? Then I can\'t let you on the platform, I\'m afraid. The embassy\'s in the middle of Aldbury.',5);
-    if(!told('novisa'))tell('dispatch',['The station\'s just been on. You need a visa for Norvale, and the embassy in Aldbury does them while you wait.'],[['Put the embassy on my GPS',()=>{visaWay();tell('dispatch',['Done. Middle of Aldbury, big flag on the roof. It\'s £'+VISA_FEE+'.']);},'visa'],['Another time, then',()=>tell('dispatch',['It\'s not going anywhere.']),'visa']]);else visaWay();return true;}
+  if(!S.k&&!visaOk()){railSay('Officer','No visa? Then I can\'t let you on the platform, I\'m afraid. But the little office with the flag, just along from here, will do you one while you wait.',5.2);told('novisa');return true;}
   if(!hasTicket(S.k,bike)){railSay('Officer',bike&&hasTicket(S.k,0)?'The bike needs a ticket as well. £'+FARE_BIKE+' at the window.':'You\'ll want a ticket first. The window\'s round the front there.',4.4);return true;}
   if(S.k){sfx('ticket-clip',.6);ok();railSay('Officer',pick(['Thank you. Safe home.','Lovely. Bikes in the far van, please.','All in order. Come back when there\'s more snow.']),4);return true;}
   return showVisa(()=>{ok();railSay('Officer',told('norvale')?pick(['That\'s all in order. Bikes in the front van.','You again! Mind the step.','Lovely photo. Sit on the right for the lake.','Thank you. Through you go.']):'First time? Welcome aboard. Bikes go in the front van, and there\'s tea in the middle coach.',4.8);});}
 function ticketMenu(S){const to=STNS[1-S.k].name,st=S.k,n=nextTrain(st,TRN.t),L=[],buy=(bike,cost)=>()=>{if(P.cash<cost){toast('Not enough cash');return;}P.cash-=cost;ledger('Train to '+to,-cost);dropTicket(st);
     walletAdd({id:tkId(st,bike),title:'Single to '+to,sub:bike?'You and your bike':'Bring nothing bigger than a cheese',rows:[['From',S.name],['Good for','Any train'],['Fare','£'+(FARE+(bike?FARE_BIKE:0))]],col:st?'#24443c':'#7a2434'});sfx('ticket-print',.7);closeBoard();note('Wallet','Your ticket to '+to+' is in here');
-    railSay('Clerk',!st&&!visaOk()?'There you go. You\'ll need a visa for the gate, mind. The embassy in Aldbury does them, and this ticket will keep.':(n.board<=0?'She\'s in now, so don\'t hang about.':'Next one\'s in '+mmss(n.board)+'.')+(st?' Through the gate when you\'re ready.':' Have your visa ready at the gate.'),4.4);};
+    railSay('Clerk',!st&&!visaOk()?'There you go. You\'ll need a visa for the gate, mind. The little office with the flag does them, just outside.':(n.board<=0?'She\'s in now, so don\'t hang about.':'Next one\'s in '+mmss(n.board)+'.')+(st?' Through the gate when you\'re ready.':' Have your visa ready at the gate.'),4.4);};
   const has=hasTicket(st,1)?2:hasTicket(st,0)?1:0;
   if(has<1){L.push({label:'Single to '+to,sub:'Just you',price:'£'+FARE,act:buy(0,FARE)},{label:'Single with your bike',sub:'It rides in the van, strapped down',price:'£'+(FARE+FARE_BIKE),act:buy(1,FARE+FARE_BIKE)});}
   else if(has<2)L.push({label:'Add your bike',sub:'It rides in the van, strapped down',price:'£'+FARE_BIKE,act:buy(1,FARE_BIKE)});
   L.push({label:'When\'s the next one?',sub:'It takes about four minutes, tunnel and all',act:()=>{closeBoard();const q=nextTrain(st,TRN.t);railSay('Clerk',q.board<=0?'It\'s standing there now. It leaves in '+mmss(q.go)+'.':'It\'ll be in at '+railClock(W.hour+q.board*.025)+', which is '+mmss(q.board)+' from now.',4.4);}});
   if(has&&n.board>25&&![...COOP.peers.values()].some(awake))L.push({label:'Wake me when it\'s in',sub:'There\'s a stove in the waiting room',act:()=>{closeBoard();const s=nextTrain(st,TRN.t).board-3;if(s<5)return;blackout(()=>{const h=W.hour+s*.025;W.day+=Math.floor(h/24);W.hour=h%24;if(P.job&&P.job.going)P.job.left-=s;P.warm=100;railSay('Clerk','Wakey wakey. That\'s her coming in now.',4);});}});
-  if(!st&&!visaOk())L.push({label:'Do I need anything else?',sub:'For Norvale',act:()=>{closeBoard();visaWay();railSay('Clerk','A visa. The embassy in Aldbury does them, and I\'ve put it on your GPS.',4.6);}});
+  if(!st&&!visaOk())L.push({label:'Do I need anything else?',sub:'For Norvale',act:()=>{closeBoard();railSay('Clerk','A visa. The little office with the flag does them, just past the gate. £'+VISA_FEE+'.',4.6);}});
   openMenu('Tickets: '+S.name,L);}
 
 /* ---- joins to the rest of the game: each of these does what it always did, unless you're on the railway ---- */

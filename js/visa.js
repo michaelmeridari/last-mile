@@ -57,23 +57,23 @@ APPS.push({id:'wallet',name:'Wallet',icon:ICON('#8a2a3a','<rect x="3" y="6" widt
 function drawWallet(){const sig=JSON.stringify([VISA,WALLET]);if(sig===WALV.sig)return;WALV.sig=sig;const el=$('phK');el.innerHTML=BACK;const mk=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e;};
   for(const c of WALLET){const d=mk('div','tk');d.style.background=c.col;d.append(mk('b','',c.title));if(c.sub)d.append(mk('div','',c.sub));for(const[a,b]of c.rows){const r=mk('div','row');r.append(mk('span','',a),mk('span','',b));d.append(r);}el.append(d);}
   if(VISA){const i=mk('canvas','vcard'),s=visaCard();i.width=s.width;i.height=s.height;i.getContext('2d').drawImage(s,0,0);i.setAttribute('role','img');i.setAttribute('aria-label','Norvale visitor visa. '+VISA.n+', number '+VISA.no+'. Multiple entries');el.append(i);}
-  else{const d=mk('div','c');d.append(mk('b','',WALLET.length?'No visas':'Nothing in here yet'),mk('div','dim','You need a visa for Norvale. The embassy in Aldbury does them for £'+VISA_FEE+'.'));const b=mk('button','tog wide','Put it on my GPS');b.type='button';b.style.marginTop='8px';b.onclick=()=>{visaWay();b.textContent='It\'s on your GPS';};d.append(b);el.append(d);}}
+  else{const d=mk('div','c');d.append(mk('b','',WALLET.length?'No visas':'Nothing in here yet'),mk('div','dim','You need a visa for Norvale. The embassy in Aldbury does them for £'+VISA_FEE+', and so do the small offices at the border and at Larch Cross station.'));const b=mk('button','tog wide','Put it on my GPS');b.type='button';b.style.marginTop='8px';b.onclick=()=>{visaWay();b.textContent='It\'s on your GPS';};d.append(b);el.append(d);}}
 function visaWay(){const p=placeList().find(q=>q.k==='embassy');if(p)MSG.way=p.way;return!!p;}
 
 /* ---- at the counter ---- */
-const VF={a:[]};
+const VF={a:[],here:false};      /* here: at one of the small offices (visaoffice.js), so nobody needs telling how to find the border */
 function embassyMenu(){if(!visaOk()){VF.a=[];visaForm();return;}
   const say=s=>()=>{closeBoard();toast('Clerk','"'+s+'"');},L=[
     {label:'Take a new photo',sub:'For after a haircut. No charge, no smiling',act:()=>{closeBoard();VISA={...VISA,look:LOOK.slice(),col:COOP.col,n:cleanName(COOP.name)||VISA.n};saveVisa();sfx('camera-flash',.7);note('Wallet','New photo on your visa');}},
     {label:'How do I get there?',sub:'Up the A5, past Larch Cross',act:()=>{const w=borderWay();if(w)MSG.way=w;closeBoard();toast('Clerk',w?'"I\'ve put the border on your GPS. Mind the hairpins."':'"Up the A5. You can\'t miss it, it\'s the big white bit."');}},
     {label:'What\'s it like?',sub:'You asked for it',act:say(pick(['Steep. Then flat for a bit, then steep.','Like here, but tilted.','Lovely. Bring a jumper.','My mother says it has changed. It hasn\'t.']))}];
-  openMenu('Embassy of Norvale',L);}
+  if(VF.here)L.splice(1,1);openMenu(VF.here?'Norvale Visa Office':'Embassy of Norvale',L);}
 function visaForm(done){const mk=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e;},A=VF.a,n=A.length,me=cleanName(COOP.name)||'Rider';
   const ans=i=>()=>{if(VF.a.length!==n)return;VF.a=[...A,i];sfx('step-wood',.12);visaForm();};let opts;
   if(n<VQ.length)opts=VQ[n].a.map(([t],i)=>({t,act:ans(i)}));
   else if(!done)opts=[{t:P.cash<VISA_FEE?'Sign and pay: you\'re short of the £'+VISA_FEE:'Sign and pay £'+VISA_FEE,go:1,off:P.cash<VISA_FEE,act:visaIssue},{t:'I\'ll think about it',act:()=>closeBoard()}];
-  else opts=[{t:'Show me',go:1,act:()=>{closeBoard();setPhone(true);openApp('wallet');}},...(landOpen()?[{t:'Put the border on my GPS',act:()=>{const w=borderWay();if(w)MSG.way=w;closeBoard();toast('Clerk','"Up the A5, past Larch Cross. Have it ready to show them."');}}]:[]),{t:'Thank you',act:()=>{closeBoard();toast('Clerk',pick(['"Enjoy the hills."','"Bring back cheese."','"Next! Oh. There isn\'t a next."']));}}];
-  openMenu('Embassy of Norvale',opts.map(o=>({label:o.t,off:o.off,why:'Not enough cash',act:o.act})));
+  else opts=[{t:'Show me',go:1,act:()=>{closeBoard();setPhone(true);openApp('wallet');}},...(landOpen()&&!VF.here?[{t:'Put the border on my GPS',act:()=>{const w=borderWay();if(w)MSG.way=w;closeBoard();toast('Clerk','"Up the A5, past Larch Cross. Have it ready to show them."');}}]:[]),{t:'Thank you',act:()=>{closeBoard();toast('Clerk',pick(['"Enjoy the hills."','"Bring back cheese."','"Next! Oh. There isn\'t a next."']));}}];
+  openMenu(VF.here?'Norvale Visa Office':'Embassy of Norvale',opts.map(o=>({label:o.t,off:o.off,why:'Not enough cash',act:o.act})));
   const J=$('jobs'),F=mk('div');J.innerHTML='';F.id='vform';const top=mk('div','top'),cr=mk('canvas');cr.width=92;cr.height=112;norvCrest(cr.getContext('2d'),46,56,106);const h=mk('div');h.append(mk('h3','','Application to visit Norvale'),mk('small','','Form 1 of 1. We are very proud of this'));top.append(cr,h);F.append(top);
   const f=mk('div','f'),field=(l,v)=>{const d=mk('div');d.append(mk('div','l',l),mk('div','pen',v));f.append(d);};field('Name',me);field('Occupation','Courier');A.forEach((a,i)=>{if(i<2)field(VQ[i].q,VQ[i].a[a][0]);});F.append(f);
   const q=mk('div','q');q.setAttribute('role','status');q.append(mk('b','',done?'"There. It\'s on your phone. Keep it for as long as you like."':n<VQ.length?VQ[n].q:A[2]?'"They often do. Sign here, please."':'"Lovely. Sign here, please."'));F.append(q);const O=mk('div','opts');opts.forEach((o,i)=>{const b=mk('button',o.go?'go':'');b.type='button';b.disabled=!!o.off;b.append(mk('kbd','',i+1),document.createTextNode(o.t));b.onclick=()=>o.act();O.append(b);});F.append(O);
@@ -83,7 +83,7 @@ function visaIssue(){if(visaOk()||P.cash<VISA_FEE)return;P.cash-=VISA_FEE;ledger
 
 /* ---- Maud mentions it, once, when you've a few jobs behind you ---- */
 function visaTip(){if(!landOpen()||MSG.told.visa||MSG.step!==9||(P.done||0)<3||P.job||COOP.ride||P.cash<VISA_FEE||MSG.q.dispatch.length||MSG.opt.dispatch.length)return;told('visa');if(visaOk())return;
-  tell('dispatch',['You\'re getting good at this. If you fancy a change of scenery, there\'s work over the border in Norvale. Mountains, snow, the lot.','You\'d need a visa. The embassy in the middle of Aldbury does them while you wait.'],[['Put the embassy on my GPS',()=>{visaWay();tell('dispatch',['Done. It\'s the one with the big flag. Take £'+VISA_FEE+'.']);},'visa'],['I like it flat',()=>tell('dispatch',['Suit yourself. It\'ll still be there.']),'visa']]);}
+  tell('dispatch',['You\'re getting good at this. If you fancy a change of scenery, there\'s work over the border in Norvale. Mountains, snow, the lot.','You\'d need a visa. The embassy in the middle of Aldbury does them while you wait, or there\'s a small office at the border and one at the station.'],[['Put the embassy on my GPS',()=>{visaWay();tell('dispatch',['Done. It\'s the one with the big flag. Take £'+VISA_FEE+'.']);},'visa'],['I like it flat',()=>tell('dispatch',['Suit yourself. It\'ll still be there.']),'visa']]);}
 
 /* ---- holding your phone up ---- */
 const HOLD={on:false,t:0,cb:null,g:null};

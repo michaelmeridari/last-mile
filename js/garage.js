@@ -35,8 +35,11 @@ function garageMenu(){const sh=P.inside,far=Math.hypot(P.pos.x-sh.x,P.pos.z-sh.z
 
 /* ---- the bank: borrow a bit, and a quarter of each delivery goes back until it's cleared ---- */
 const LOAN_CUT=.25,LOAN_FEE=1.12,loanMax=()=>200+Math.min(P.rep,16)*50;
-function bankMenu(nm){nm=nm||'Aldmoor Bank';if(P.loan>0){openMenu(nm,[{label:'Pay it all off',sub:'You owe £'+Math.ceil(P.loan),price:'£'+Math.ceil(P.loan),off:P.cash<Math.ceil(P.loan),why:'You haven\'t got enough in your account',act:()=>{const n=Math.ceil(P.loan);P.cash-=n;ledger('Loan paid off',-n);P.loan=0;closeBoard();note('Bank','All square. Thank you for banking with us');}},
-      {label:'Pay £50 towards it',sub:'',price:'£50',off:P.cash<50||P.loan<=50,why:'Not this time',act:()=>{P.cash-=50;P.loan-=50;ledger('Paid towards loan',-50);closeBoard();note('Bank','£50 off your loan. £'+Math.ceil(P.loan)+' to go');}}]);return;}
+/* pay some or all of it from what's in your account: the bank's counter, and the Bank and Homes apps */
+function loanPay(all){if(!(P.loan>0))return false;const n=all?Math.ceil(P.loan):50;if(P.cash<n||!all&&P.loan<=50)return false;P.cash-=n;if(all)P.loan=0;else P.loan-=n;ledger(all?'Loan paid off':'Paid towards loan',-n);
+  note('Bank',all?'All square. Thank you for banking with us':'£50 off your loan. £'+Math.ceil(P.loan).toLocaleString('en-GB')+' to go');if(all)sfx('delivery-done',.5);return true;}
+function bankMenu(nm){nm=nm||'Aldmoor Bank';if(P.loan>0){openMenu(nm,[{label:'Pay it all off',sub:'You owe £'+Math.ceil(P.loan),price:'£'+Math.ceil(P.loan),off:P.cash<Math.ceil(P.loan),why:'You haven\'t got enough in your account',act:()=>{closeBoard();loanPay(true);}},
+      {label:'Pay £50 towards it',sub:'',price:'£50',off:P.cash<50||P.loan<=50,why:'Not this time',act:()=>{closeBoard();loanPay(false);}}]);return;}
   const m=loanMax();openMenu(nm+': loans',[100,250,500,1000].map(n=>({label:'Borrow £'+n,sub:'Pay back £'+Math.round(n*LOAN_FEE)+', a quarter of each delivery at a time',price:'£'+n,off:n>m,why:'We\'d want to see a better reputation first',act:()=>{P.cash+=n;P.loan=n*LOAN_FEE;ledger('Loan from '+nm.replace(/^B/,'the B'),n);closeBoard();note('Bank','£'+n+' is in your account. £'+Math.round(P.loan)+' to pay back');}})));}
 function loanCut(pay){if(!(P.loan>0))return;const c=Math.min(Math.ceil(P.loan),Math.round(pay*LOAN_CUT));P.cash-=c;P.loan=Math.max(0,P.loan-c);if(P.loan<1)P.loan=0;ledger('Loan repayment',-c);note('Bank','£'+c+' towards your loan. '+(P.loan?'£'+Math.ceil(P.loan)+' to go':'That\'s it paid off'));}
 /* skint and no loan: Maud knows a bank */

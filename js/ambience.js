@@ -20,6 +20,7 @@ function footing(){
   if(AB.foot>=0||onQuay(FT.x,FT.z))return['step-pave',.2];
   const r=roadAt(FT.x,FT.z,FT.y);if(r&&(r.on||r.d<r.r.half+3.2&&(r.r.cls==='street'||r.r.cls==='pedestrian'||(r.r.cls!=='lane'&&(p=>p&&p.type!=='village'&&Math.hypot(p.x-FT.x,p.z-FT.z)<p.R*.9)(placeOf(FT.x,FT.z))))))return['step-pave',.36];
   /* parking courts and drives, pavements wherever they're laid, then yards and forecourts (a home's garden is grass) */
+  if(typeof hyFlat==='function'&&hyFlat(FT.x,FT.z)!==null)return['step-grass',.09];      /* the stable yard is mud */
   if(courtAt&&courtAt(FT.x,FT.z)||r&&r.d<30&&pavedAt(FT.x,FT.z,r.y)!==null)return['step-pave',.36];
   if(YARDS.some(y=>!y.home&&Math.hypot(y.x-FT.x,y.z-FT.z)<(y.r>20?y.r-2:7)))return['step-pave',.36];return['step-grass',.13];}
 /* ---- the countryside ----

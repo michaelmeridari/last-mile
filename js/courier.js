@@ -247,10 +247,17 @@ const RIDE_LEAN=-.045;
 const wristOnBar=s=>_V(s*.408,.118,.262);
 
 const _ce=new THREE.Vector3();
+let snoodG=null;
+/* the camera can't see anything nearer than its near plane, so it slices your collar off: this fills what's left, chest high, in folds */
+function snoodGeo(){const p=new GB(),A=new THREE.Color(.135,.145,.190),D=new THREE.Color(.070,.076,.104),L=[[.300,1.0],[.345,.97],[.372,.86],[.362,.80],[.392,.70],[.415,.64],[.448,.58],[.463,.50],[.458,.44],[.474,.35],[.468,.29],[.481,.17],[.484,0]];
+  for(let k=1;k<L.length;k++){const[y0,r0]=L[k-1],[y1,r1]=L[k],n=28,at=(y,q,a)=>[Math.sin(a)*q*.150,y+.005*Math.sin(a*2+k*1.3),-Math.cos(a)*q*(Math.cos(a)>0?.100:.108)],C=y1<y0?D:A;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2;r1>0?p.quad(at(y0,r0,a),at(y0,r0,b),at(y1,r1,b),at(y1,r1,a),C):p.tri(at(y0,r0,a),at(y0,r0,b),at(y1,0,0),C);}}
+  return p.build();}
 /* o: {fp: first person, kit: from courierKit, bag: false to leave the delivery bag off} */
 function makeCourier(o){
   const kit=o.kit,g=new THREE.Group(),M=k=>{const m=new THREE.Mesh(kit.G[k],courierMat);m.frustumCulled=false;m.userData.k=k;g.add(m);return m;};
   const c={g,fp:!!o.fp,torso:M('torso'),pelvis:M('pelvis'),ua:[M('upper'),M('upper')],fa:[M('fore'),M('fore')],th:[M('thigh'),M('thigh')],sh:[M('shin'),M('shin')],boot:[M('boot'),M('boot')],mitt:[M('mitt'),M('mitt')],down:0,wv:0,seed:o.fp?0:(o.seed||0)*3.7+2,W:.180,Y:.394};
+  /* looking down at yourself: a neck warmer fills the collar, or you'd see down inside an empty jacket */
+  if(o.fp){c.snood=new THREE.Mesh(snoodG||(snoodG=snoodGeo()),courierMat);c.snood.frustumCulled=false;c.torso.add(c.snood);}
   if(!o.fp){const part=(k,mat,par)=>{const m=new THREE.Mesh(kit.G[k],mat);m.userData.k=k;par.add(m);return m;};
     if(o.bag!==false){c.bag=new THREE.Mesh(bagGeo(0),courierMat);c.torso.add(c.bag);}c.head=new THREE.Group();c.head.rotation.order='YXZ';g.add(c.head);
     c.helmet=new THREE.Group();part('lid',helmMat,c.helmet);part('under',courierMat,c.helmet);c.bubble=new THREE.Mesh(bubbleG||(bubbleG=bubbleGeo()),bubbleMat);c.bubble.renderOrder=3;c.helmet.add(c.bubble);
@@ -270,16 +277,21 @@ function courierArm(c,i,e){layLimb(c.ua[i],c.sho[i],e,ARM[0],FWD);/* thumb side 
 function courierArms(c,swap){const P1=c.pole||(c.pole=_V(0,0,0)),k=c.fp?1.25:1.10;for(const i of[0,1]){const s=i?1:-1;swap&&swap[i]?P1.set(s*.9,-.2,.25):P1.set(s*.55,-.85,.25);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*k,ARM[1]*k,P1,c.j));}}
 function courierLegs(c,out){const P1=c.pole2||(c.pole2=_V(0,0,0));for(const i of[0,1]){const s=i?1:-1,hip=c.H[i].set(s*.088,-.015,0).applyMatrix4(c.pelvis.matrix);P1.set(s*out,.25,-1);const k=bend(hip,c.an[i],LEG[0],LEG[1],P1,c.j);_cd.set(s*out*.5,0,-1);layLimb(c.th[i],hip,k,LEG[0],_cd);layLimb(c.sh[i],k,c.an[i],LEG[1],_cd);c.th[i].scale.x=c.sh[i].scale.x=s;c.boot[i].position.copy(c.an[i]);}}
 /* on the bike: c.g is a child of bk.g. stop: 0 rolling, 1 at a standstill with a foot down */
+const REST=.105;      /* how far a bike leans on your left foot at a standstill. Anything that stands up by itself (ride.down null) doesn't */
+const restLean=(c,bk)=>bk.ride&&!bk.ride.down?0:REST*smooth(0,1,c.down);
 function courierRide(c,bk,dt,stop,wave){c.onFoot=false;c.tm=undefined;
   c.down+=((stop?1:0)-c.down)*Math.min(1,dt*7);const d=c.down,tm=FX.time.value;
-  const Q=bk.ride;courierTrunk(c,0,Q?Q.hip[0]:.965,Q?Q.hip[1]:.44,(Q?c.fp?Q.fpl:Q.lean:c.fp?RIDE_LEAN:.24)+.012*Math.sin(tm*1.4),0);
+  const Q=bk.ride;courierTrunk(c,0,Q?Q.hip[0]:.965,Q?Q.hip[1]:.44,(Q?c.fp?Q.fpl:Q.lean:c.fp?RIDE_LEAN:.24)+.012*Math.sin(tm*1.4),0,c.fp?0:-.6*restLean(c,bk));
   for(const p of[bk.yoke,bk.steer,bk.yoke.parent.parent])p.updateMatrix();
   for(const i of[0,1]){const s=i?1:-1;c.wr[i].copy(wristOnBar(s));if(bk.gripM)c.wr[i].applyMatrix4(bk.gripM[i]);c.wr[i].applyMatrix4(bk.yoke.matrix).applyMatrix4(bk.steer.matrix).applyMatrix4(bk.yoke.parent.parent.matrix);c.mitt[i].visible=false;}
   if(wave){c.wr[0].set(-.44+.07*Math.sin(tm*9),1.80,.24);c.mitt[0].visible=true;}if(bk.hands)bk.hands[0].visible=!wave;
   courierArms(c,wave?[1,0]:null);
   c.an[0].set(lerp(-.215,-.36,d),lerp(.415,.10,d),lerp(.13,.20,d));c.an[1].set(.215,.415,.13);
   if(Q){const f=Q.foot,w=Q.down||[-f[0],f[1],f[2]];c.an[0].set(lerp(-f[0],w[0],d),lerp(f[1],w[1],d),lerp(f[2],w[2],d));c.an[1].set(f[0],f[1],f[2]);}
-  courierLegs(c,.42);c.boot[0].rotation.set(0,lerp(.12,.25,d),0);c.boot[1].rotation.set(-.05,-.12,0);
+  /* flat on the ground whatever the bike's angle: the ankle's height is measured from the road, and the knee isn't locked */
+  const ra=restLean(c,bk);if(ra){c.an[0].x-=d*(c.fp?.12:.05);c.an[0].z-=d*(c.fp?.29:.10);}if(ra)c.an[0].y-=c.an[0].x*Math.tan(ra);
+  if(c.fp&&ra)c.an[0].y+=d*((-1.25-bike.position.y)/bike.scale.y-bk.g.position.y);   /* the bike under your own eyes is drawn a little low */
+  courierLegs(c,.42);c.boot[0].rotation.set(0,lerp(.12,.25,d),-ra);c.boot[1].rotation.set(-.05,-.12,0);
   if(c.head){c.helmet.visible=true;c.face.visible=false;c.head.rotation.set(0,-(bk.steer.rotation.y||0)*-1.2+d*.35*Math.sin(tm*.43+c.seed)*Math.sin(tm*.17),0);}
 }
 /* On foot: ph counts pi per step, amp 0 standing .. 1.3 running. The pose is worked out from the feet up: each foot is

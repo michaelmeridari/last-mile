@@ -129,9 +129,11 @@ function frame(now){
   bike.visible=!P.foot;parked.visible=P.foot;
   if(P.foot){parked.position.set(P.pos.x,P.pos.y,P.pos.z);parked.rotation.set(0,P.yaw,OWNBIKE?.pk.tilt??.12);}
   if(P.foot){rig.position.set(FT.x,(FT.y||0)+(FT.hop||0)+1.65+VIEWK.k*(Math.sin(FT.bob)*.035+P.shake*Math.sin(now*.09)*.06),FT.z);rig.rotation.y=FT.yaw;leanG.rotation.z=0;leanG.rotation.x=0;}
-  else{rig.position.set(P.pos.x,P.pos.y+1.25+bump,P.pos.z);rig.rotation.y=P.yaw;leanG.rotation.z=-P.lean;leanG.rotation.x=P.pitch||0;}
+  else{rig.position.set(P.pos.x,P.pos.y+1.25+bump,P.pos.z);rig.rotation.y=P.yaw;leanG.rotation.z=-P.lean;leanG.rotation.x=P.pitch||0;
+    /* stopped, with your left foot down: the bike leans on it, and your head goes over with it. It tips about the tyres, not about your eyes */
+    const a=MYSELF?restLean(MYSELF.ride,OWNBIKE.fp):0;if(a){leanG.rotation.z+=a;const h=1.25*Math.sin(a);rig.position.x-=Math.cos(P.yaw)*h;rig.position.z+=Math.sin(P.yaw)*h;rig.position.y-=1.25*(1-Math.cos(a));}}
   if(!W.lookLock&&now-lastLook>700){lookYaw*=Math.exp(-dt*5);lookPitch*=Math.exp(-dt*5);}
-  if(P.foot){head.rotation.set(FT.pitch,0,0);}else{head.rotation.y=lookYaw;head.rotation.x=lookPitch-.03;head.rotation.z=W.horizon?P.lean*.85:P.lean*.25;}
+  if(P.foot){head.rotation.set(FT.pitch,0,0);}else{head.rotation.y=lookYaw;head.rotation.x=lookPitch-.03;head.rotation.z=(W.horizon?P.lean*.85:P.lean*.25)-(MYSELF?restLean(MYSELF.ride,OWNBIKE.fp)*.8:0);}
   zoomF=lerp(zoomF,zoomHeld&&live&&!CHK.near&&!HOLD.on?1:0,Math.min(1,(dt||.016)*10));
   camera.fov=lerp(72+Math.min(P.v/58,1)*8,30,zoomF);camera.updateProjectionMatrix();
   const lamp=P.foot||W.light===2?0:W.light===1?1:.62;hl.intensity=lamp?(.08+night*.72)*(W.light===1?1.5:1):0;hl.distance=W.light===1?330:170;hlT.position.y=lerp(hlT.position.y,W.light===1?-.95:-1.6,Math.min(1,(dt||.016)*9));FX.hlL.value=lerp(FX.hlL.value,W.light===1?120:42,Math.min(1,(dt||.016)*9));

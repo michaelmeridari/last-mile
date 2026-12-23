@@ -75,7 +75,7 @@ function borderTold(x,z){const now=performance.now();if(now-borderSaid<7000||BOR
 /* ---------- the Norvale post ---------- */
 /* a board on the way in, so nobody's surprised */
 function visaBoard(add,W2,y,rot,H){const[x,z]=W2(H+3.0,-25),h=groundH(x,z),g=new THREE.Group(),p=new GB();for(const s of[-1,1])p.tube([s*1.15,-.6,0],[s*1.15,2.75,0],.05,.05,7,0x8a8f94);p.cbox(0,1.95,.03,2.7,1.5,.05,0x5c1826,true);g.add(new THREE.Mesh(p.build(),furnMat));
-  const t=canTex(512,280,(c,w,h)=>{c.fillStyle=NVC.redS;c.fillRect(0,0,w,h);c.strokeStyle='#fff';c.lineWidth=7;c.strokeRect(12,12,w-24,h-24);norvCrest(c,86,h/2,170);c.fillStyle='#fff';c.textAlign='left';c.font='800 50px Rubik, sans-serif';c.fillText('Visa control',168,98);c.font='600 32px Rubik, sans-serif';c.fillText('Stop at the line and',168,156);c.fillText('have your phone ready',168,200);c.fillStyle=NVC.yelS;c.font='600 25px Rubik, sans-serif';c.fillText('Embassy: Aldbury',168,244);});
+  const t=canTex(512,280,(c,w,h)=>{c.fillStyle=NVC.redS;c.fillRect(0,0,w,h);c.strokeStyle='#fff';c.lineWidth=7;c.strokeRect(12,12,w-24,h-24);norvCrest(c,86,h/2,170);c.fillStyle='#fff';c.textAlign='left';c.font='800 50px Rubik, sans-serif';c.fillText('Visa control',168,98);c.font='600 32px Rubik, sans-serif';c.fillText('Stop at the line and',168,156);c.fillText('have your phone ready',168,200);c.fillStyle=NVC.yelS;c.font='600 25px Rubik, sans-serif';c.fillText('No visa? Office on the left',168,244);});
   const f=new THREE.Mesh(new THREE.PlaneGeometry(2.62,1.43),new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.3}));f.position.set(0,1.95,-.002);f.rotation.y=Math.PI;g.add(f);g.position.set(x,h,z);g.rotation.y=rot;add(g);addCirc(x,z,.9);}
 const borderWay=()=>{const p=norPost();if(!p)return null;return p.way||(p.way={name:'Norvale border',type:'border',x:p.x+p.tz*p.H/2-p.tx*9,z:p.z-p.tx*p.H/2-p.tz*9,y:p.y});};
 /* where you are in the post: {p, lx, lz, out} when you're in a lane, stopped or on foot, and it's your turn */
@@ -107,10 +107,9 @@ const say_=(s,t)=>{toast('Officer','"'+s+'"');HINT.t=t||4;};
 /* E at the line, on the bike or on foot. true if it was for the border */
 function borderUse(){if(!started||!borderPrompt())return false;const q=borderAt(),e=q.lx>=0?1:-1;if(!P.foot)P.v=0;
   if(visaOk())return true;   /* held up to him instead: chkTick */
-  say_('No visa? Then I can\'t let you through. The embassy\'s in the middle of Aldbury.',4.8);BORD.turn=3;
-  if(!told('novisa')){const go=()=>{visaWay();tell('dispatch',['Done. Middle of Aldbury, big flag on the roof. It\'s £'+VISA_FEE+'.']);};tell('dispatch',['The border post\'s just been on. You need a visa for Norvale, and the embassy in Aldbury does them while you wait.'],[['Put the embassy on my GPS',go,'visa'],['Maybe another day',null,'visa']]);told('visa');}
+  say_(told('novisa')?'The office is just behind you, on the left as you came in. It has the flag on it.':'No visa? No trouble. There\'s a small office just behind you, on the left as you came in. They\'ll do you one while you wait.',5.2);told('novisa');
   return true;}
-/* he points you back the way you came */
+/* put you back the way you came (nothing asks for it now there's an office to go to: BORD.turn) */
 function borderTurn(){const p=norPost(),q=borderAt();if(!q||!q.out)return;blackout(()=>{if(P.foot){[FT.x,FT.z]=p.W2(clamp(q.lx,-p.H,p.H),-9);FT.yaw=Math.atan2(p.tx,p.tz);FT.pitch=0;}else{const[x,z]=p.W2(-p.H*.5,-16);P.pos.set(x,surfaceH(x,z,p.y),z);P.yaw=Math.atan2(p.tx,p.tz);P.v=P.rev=P.steer=0;lookYaw=lookPitch=0;}});}
 function borderState(){return visaOk()||BORD.pass||HOLD.on?[visaOk()?1:0,BORD.pass?BORD.pass.e:0,HOLD.on?1:0]:null;}
 const borderHeard=a=>Array.isArray(a)?{ok:a[0]===1,e:a[1]===1||a[1]===-1?a[1]:0,up:a[2]===1}:null;

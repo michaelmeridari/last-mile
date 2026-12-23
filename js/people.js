@@ -277,7 +277,7 @@ const OUT={};for(const k of['casual','coat','hood']){OUT[k]=crowd(BODY[k],pplMat
 const dogs=crowd(dogG,dogMat,24);scene.add(dogs);
 const umbG=(()=>{const p=new GB(),W=new THREE.Color(1,1,1),D=new THREE.Color(.3,.3,.3);p.tube([0,-.95,0],[0,.06,0],.009,.009,5,D);for(let k=0;k<8;k++){const a=k*Math.PI/4,b=a+Math.PI/4,q=(t,r,y)=>[Math.cos(t)*r,y,Math.sin(t)*r],s=_pc.setScalar(k%2?.9:1).clone();p.tri(q(b,.34,-.05),q(a,.34,-.05),[0,.04,0],s);p.quad(q(b,.56,-.2),q(a,.56,-.2),q(a,.34,-.05),q(b,.34,-.05),s);p.tri(q(a,.56,-.2),q(b,.56,-.2),[0,.02,0],D);}return p.build();})();
 const umbMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x222222,side:THREE.DoubleSide}),{key:'umb'});
-const umbs=new THREE.InstancedMesh(umbG,umbMat,PN);umbs.frustumCulled=false;umbs.count=0;umbs.setColorAt(0,_pc);scene.add(umbs);
+const umbs=new THREE.InstancedMesh(umbG,umbMat,PN);umbs.frustumCulled=false;umbs.setColorAt(0,_pc);umbs.count=0;scene.add(umbs);
 /* a soft shadow under each pair of feet */
 const blobMat=new THREE.MeshBasicMaterial({map:poolT,color:0x000000,transparent:true,opacity:.42,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-40});
 const blobG=new THREE.PlaneGeometry(1,1);blobG.rotateX(-Math.PI/2);

@@ -1,5 +1,5 @@
 /* ---------- the horses at Hawthorn Farm ----------
-   Who they are, what they do all day, and riding them. E at the saddle, or at the mounting block, to get on; B to get off.
+   Who they are, what they do all day, and riding them. E at the saddle, or at the mounting block, to get on; E again (or B) to get off.
    W and S go up and down through halt, walk, trot, canter and gallop, A and D steer, Space jumps. While you're up, HO.me says
    which horse, main.js leaves your feet alone, and updateHorses() moves you, places the camera and poses your body.
    Horses nobody is riding are only on your own screen. One that's being ridden, or has been left somewhere, is sent to
@@ -38,7 +38,7 @@ function horseBar(x,z,y,hop,R){const c=collideWorld(x,z,R||.42,y+(hop||0));if(c.
   if(railDist(x,z)<4.5){const r=roadAt(x,z,y);if(!(r&&r.on))return'rail';}return'';}
 /* low enough to jump: solid at your feet and clear over the top */
 const horseHop=(x,z,y)=>!!collideWorld(x,z,.30,y+.05).hit&&!collideWorld(x,z,.30,y+.62).hit&&!skHitTree(x,z,.3);
-function horseFloor(x,z,y){const f=hyFlat(x,z);if(f!==null)return'road';const n=HTK.near(x,z);if(n&&n.d<HTK.wide(n.s)+.2){const r=roadAt(x,z,y);if(!(r&&r.d<r.r.half))return'sand';}const r=roadAt(x,z,y);if(r&&r.on||courtAt&&courtAt(x,z))return'road';return'grass';}
+function horseFloor(x,z,y){const f=hyFlat(x,z);if(f!==null)return'sand';const n=HTK.near(x,z);if(n&&n.d<HTK.wide(n.s)+.2){const r=roadAt(x,z,y);if(!(r&&r.d<r.r.half))return'sand';}const r=roadAt(x,z,y);if(r&&r.on||courtAt&&courtAt(x,z))return'road';return'grass';}
 /* ================= sounds made from nothing =================
    There are no recordings of a horse yet, so these are worked out here: thumps, clicks and filtered breath, a few takes of
    each, put in SFX under the names a recording would have. If one is ever made, loadClips() puts it in the same place. */
@@ -151,7 +151,7 @@ function horseMount(i,side,at){const w=horseBusy(),q=HSS[i],m=horseTaken(i);if(w
   if(HO.left>=0&&HO.left!==i&&HSS[HO.left].mode==='out')HSS[HO.left].left=999;
   HO.me=i;HO.left=-1;q.mode='me';q.own='me';q.tack=true;q.want=q.v=0;q.graze=0;q.way=null;q.spin=0;q.rest=0;q.air=false;q.gyT=undefined;Object.assign(HO,{gt:0,st:0,held:0,shold:0,look:0,lookP:0,lookT:0,ja:0,jq:0,off:false,t:0,lead:0,tired:Math.min(HO.tired,.5),eager:0,far:0,refuse:0,sf:null,esc:undefined,slow:0,cap:99,bar:'',ast:0,lt:0});
   HO.from=at?null:[FT.x,(FT.y||0)+1.65,FT.z,Math.atan2(Math.sin(FT.yaw-q.yaw),Math.cos(FT.yaw-q.yaw)),FT.pitch];HO.cy=0;FT.x=HO.fx=q.x;FT.z=HO.fz=q.z;FT.y=q.y;FT.yaw=HO.sy=q.yaw;FT.pitch=HO.sp=0;FT.hop=0;sfx('horse-mount',.7);if(!SFX['horse-mount'])sfx('step-wood',.35);
-  if(!told('horse'))tell('dispatch',['Is that you on a horse? Good for you. {w} asks for more: walk, trot, canter, gallop. {s} asks for less. {a} and {d} steer, and Space jumps. They\'ll pick the right moment, so ask early.','{b} gets you off again, wherever you like. Leave them anywhere, they know their own way home. There\'s a sandy track through the woods, start under the white gate.']);return true;}
+  if(!told('horse'))tell('dispatch',['Is that you on a horse? Good for you. {w} asks for more: walk, trot, canter, gallop. {s} asks for less. {a} and {d} steer, and Space jumps. They\'ll pick the right moment, so ask early.','{e} gets you off again, wherever you like. Leave them anywhere, they know their own way home. There\'s a sandy track through the woods, start under the white gate.']);return true;}
 /* from the block or the book: that one, saddled, by the mounting block */
 function horseBring(i){const m=horseTaken(i);if(m){toast(m.name+' has '+horseName(i)+' out');return;}const w=horseBusy();if(w){toast(w);return;}closeBoard();blackout(()=>{const q=HSS[i];if(!q.H||!P.foot||P.inside)return;for(const h of HSS)if(h!==q&&(h.mode==='tied'||h.mode==='out'&&Math.hypot(...((p)=>[h.x-p[0],h.z-p[1]])(HYL(...TIED)))<3)&&h.mode!=='mate'){h.mode='stall';const b=HYG.box[h.i];[h.x,h.z]=HYL(b.x,b.z+.98);h.yaw=HY.rot;h.tack=false;h.way=null;}
     [q.x,q.z]=HYL(...TIED);q.yaw=HY.rot;q.y=horseY(q.x,q.z);horseMount(i,-1,true);});}
@@ -299,11 +299,11 @@ for(const q of HSS){const own=[q.d.keen?['Can\'t stand still, but would like you
 /* ================= prompts ================= */
 function horseSpot(){if(!HY||!P.foot||P.inside||!HO.near||HO.me>=0||CINE.sit||PACT.o)return null;const x=FT.x,z=FT.z;let b=null;for(const q of HSS){const s=horseSide(q);if(s&&!horseTaken(q.i)){const d=Math.hypot(q.x-x,q.z-z);if(!b||d<b.d)b={k:'on',q,d,s};}}if(b)return b;
   const[u,v]=HY.L(x,z);if(u<-20||u>16||v<16||v>50)return null;const d=(p,r)=>Math.hypot(u-p[0],v-p[1])<r,T=HYG.tack,C=HYG.spots.carrots;if(d(C,1.25)&&Math.hypot(u-C[0],v-C[1])<Math.hypot(u-T[0],v-T[1]))return{k:'carrot'};if(d(HYG.spots.block,1.7)){const t=HSS.find(q=>q.mode==='tied'||q.mode==='out'&&Math.hypot(...(p=>[q.x-p[0],q.z-p[1]])(HYL(...TIED)))<1);return t&&t.H&&!horseTaken(t.i)?{k:'on',q:t,s:-1}:{k:'book'};}if(d(T,1.7))return{k:'book'};return null;}
-function horsePrompt(pr,live){if(!live||!HY)return pr;if(HO.me>=0){const r=typeof hrunPrompt==='function'?hrunPrompt():'';if(r)return r;const q=HSS[HO.me];return HO.off||typeof HRUN!=='undefined'&&HRUN.run?'':HO.t<7&&Math.abs(q.v)<.2?'W: Walk on  \u00b7  B: Get off':Math.abs(q.v)<.2&&HO.gt===0?'B: Get off':'';}
+function horsePrompt(pr,live){if(!live||!HY)return pr;if(HO.me>=0){const r=typeof hrunPrompt==='function'?hrunPrompt():'';if(r)return r;const q=HSS[HO.me];return HO.off||typeof HRUN!=='undefined'&&HRUN.run?'':HO.t<7&&Math.abs(q.v)<.2?'W: Walk on  \u00b7  E: Get off':Math.abs(q.v)<.2&&HO.gt===0?'E: Get off':'';}
   const s=HO.spot=horseSpot();if(!s||/Hold /.test(pr))return pr;const b=pr.startsWith('B:')?pr.split('  \u00b7  ')[0]+'  \u00b7  ':'';
   return b+(s.k==='on'?'E: Get on '+horseName(s.q.i):s.k==='book'?'E: Look in the stable book':HO.carrots<3?'E: Take a carrot'+(HO.carrots?' ('+HO.carrots+' in your pocket)':''):'Your pockets are full of carrots');}
 /* called first by interact(): true if E was for us */
-function horseUse(){if(!HY)return false;if(HO.me>=0){if(typeof hrunUse==='function')hrunUse();return true;}const s=horseSpot();if(!s||!P.foot||boardOpen)return false;
+function horseUse(){if(!HY)return false;if(HO.me>=0){/* E gets off as well as on, unless there's a race to start here */if(typeof hrunUse!=='function'||!hrunUse())horseB();return true;}const s=horseSpot();if(!s||!P.foot||boardOpen)return false;
   if(s.k==='on'){if(s.q.tack)horseMount(s.q.i,s.s);else{const w=horseBusy();if(w){toast(w);return true;}const q=s.q;blackout(()=>{if(P.foot&&!P.inside&&HO.me<0&&Math.hypot(FT.x-q.x,FT.z-q.z)<5){if(q.mode==='paddock'){/* out through the gate */[q.x,q.z]=HYL(-15.5,33);q.yaw=HY.rot-Math.PI/2;q.y=horseY(q.x,q.z);}horseMount(q.i,s.s,true);}});}return true;}
   if(s.k==='book'){horseBook();return true;}if(HO.carrots<3){HO.carrots++;sfx('step-grass',.4);toast(HO.carrots===1?'A carrot, for whoever asks nicely':HO.carrots+' carrots');}return true;}
 PLK.stable={name:'Stables',near:'Stables',col:'#2c4a3e',fg:'#f4ecd4',pri:5.1};

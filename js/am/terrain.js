@@ -254,8 +254,9 @@ function meshH(x,z){const t=TILES.get(Math.floor(x/TILE)+','+Math.floor(z/TILE))
   const fx=(x-x0)/res,fz=(z-z0)/res,i=Math.min(n-2,Math.floor(fx)),j=Math.min(n-2,Math.floor(fz)),a=fx-i,b=fz-j,h00=H[j*n+i],h10=H[j*n+i+1],h01=H[(j+1)*n+i],h11=H[(j+1)*n+i+1];
   return a+b<1?h00+(h10-h00)*a+(h01-h00)*b:h11+(h01-h11)*(1-a)+(h10-h11)*(1-b);}
 /* ---- the rest of the kingdom: one coarse sheet for the whole map, seen beyond the streamed tiles ---- */
-const farMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'far',uniforms:{uF:{value:fieldTex},...BORE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG,
-  color:'if(distance(vWP.xz,cameraPosition.xz)<2050.)discard;\n'+GROUND_COLOR,beam:false});
+const FARN={value:2050};      /* how far out the fine tiles go before the coarse sheet takes over */
+const farMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'far',uniforms:{uF:{value:fieldTex},...BORE,uNear:FARN},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:'uniform float uNear;'+ALPINE+GROUND_FRAG,
+  color:'if(distance(vWP.xz,cameraPosition.xz)<uNear)discard;\n'+GROUND_COLOR,beam:false});
 {const S=160,x0=WB.x0-3200,z0=NV_Z,nx=Math.ceil((WB.x1-WB.x0+6400)/S)+1,nz=Math.ceil((WB.z1-NV_Z+3200)/S)+1;       /* Norvale has a sheet of its own (norvale.js) */
  const pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),aF=new Float32Array(nx*nz),idx=[];
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*S,z=z0+j*S,k=j*nx+i;let h=rawH(x,z);
@@ -271,23 +272,26 @@ let terrainQueue=0;
 const TILE_HOOKS=[];
 /* keep tiles near (cx,cz) built; nearer ones finer. Spends at most `ms` milliseconds a frame (at least one tile) so riding stays smooth. */
 function updateTerrain(cx,cz,ms){
-  ms=ms||6;const t0=performance.now();const R=2600,ti0=Math.floor((cx-R)/TILE),ti1=Math.floor((cx+R)/TILE),tj0=Math.floor((cz-R)/TILE),tj1=Math.floor((cz+R)/TILE);
+  ms=ms||6;const t0=performance.now();/* among mountains the ground itself goes further out than what stands on it, so a peak doesn't change shape in front of you */
+  const near=2600,hi=cz<NV_Z+1500||LANDX.length&&landX(cx,cz)?1:0,R=hi&&GFX.q>=1?4100:near;FARN.value=lerp(FARN.value,R-550,terrainQueue>4&&R-550>FARN.value?0:.05);
+  const ti0=Math.floor((cx-R)/TILE),ti1=Math.floor((cx+R)/TILE),tj0=Math.floor((cz-R)/TILE),tj1=Math.floor((cz+R)/TILE);
   const want=[];
   for(let tj=tj0;tj<=tj1;tj++)for(let ti=ti0;ti<=ti1;ti++){
     const mx=(ti+.5)*TILE,mz=(tj+.5)*TILE,d=Math.hypot(mx-cx,mz-cz);if(d>R)continue;
     if((mx<WB.x0-1500||mx>WB.x1+1500||mz<WB.z0-1500||mz>WB.z1+1500)&&!(LANDX.length&&landX(mx,mz)))continue;
-    const res=d<900?12.5:d<1700||mz<NV_Z?25:50;want.push([d,ti,tj,res]);}
+    const res=d<900?12.5:d<1700||mz<NV_Z&&d<3000?25:50;want.push([d,ti,tj,res]);}
   want.sort((a,b)=>a[0]-b[0]);const keep=new Set();
   let did=0;const over=()=>did>0&&performance.now()-t0>ms;
   for(const[d,ti,tj,res]of want){const k=ti+','+tj;keep.add(k);if(over())continue;let t=TILES.get(k);
     if(!t||t.res!==res){const m=buildTile(ti,tj,res);scene.add(m);if(t){scene.remove(t.m);t.m.geometry.dispose();t.m=m;t.res=res;}else{t={m,res,extras:[]};TILES.set(k,t);}did++;}
+    if(d>near)continue;
     /* what stands on the tile goes in one layer at a time, so no single frame has to build a whole town */
     if(!landReady(landOf((ti+.5)*TILE,(tj+.5)*TILE)))continue;      /* nothing goes up on it before its country's there (js/lands.js) */
     while(t.extras.length<TILE_HOOKS.length&&!over()){const o=TILE_HOOKS[t.extras.length].build(ti,tj);if(o)scene.add(o);t.extras.push(o);did++;}}
   for(const[k,t]of TILES)if(!keep.has(k)){scene.remove(t.m);t.m.geometry.dispose();
     for(const o of t.extras||[])if(o){scene.remove(o);o.dispatchEvent({type:'removed'});o.traverse(c=>{if(c.isInstancedMesh)c.dispose&&c.dispose();if(c.userData.own)c.geometry.dispose();});}
     TILES.delete(k);}
-  terrainQueue=want.filter(w=>{const t=TILES.get(w[1]+','+w[2]);return!t||t.res!==w[3]||t.extras.length<TILE_HOOKS.length;}).length;
+  terrainQueue=want.filter(w=>{const t=TILES.get(w[1]+','+w[2]);return!t||t.res!==w[3]||w[0]<=near&&t.extras.length<TILE_HOOKS.length;}).length;
 }
 
 /* ---------- water: the sea follows the camera; rivers and tarns are ribbons and discs ---------- */

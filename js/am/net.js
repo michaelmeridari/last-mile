@@ -127,6 +127,8 @@ for(const r of ROADS){
   r.pts=out;r.n=out.length;const rc=RC[r.cls];r.half=rc.half;r.pri=rc.pri;
   let s=0;for(let i=0;i<out.length;i++){if(i)s+=Math.hypot(out[i].x-out[i-1].x,out[i].z-out[i-1].z);out[i].s=s;
     const a=out[Math.max(0,i-1)],b=out[Math.min(out.length-1,i+1)];let dx=b.x-a.x,dz=b.z-a.z;const l=Math.hypot(dx,dz)||1;out[i].tx=dx/l;out[i].tz=dz/l;}
+  /* a roundabout's seam: the first and last point are the same place and must face the same way */
+  if(r.cls==='roundabout'){const a=out[out.length-2],b=out[1],l=Math.hypot(b.x-a.x,b.z-a.z)||1;for(const q of[out[0],out[out.length-1]]){q.tx=(b.x-a.x)/l;q.tz=(b.z-a.z)/l;}}
   r.len=s;
   /* speed limits, slower in towns; streets inside pedestrian areas become pedestrian */
   for(const p of out){let lim=rc.lim;
@@ -347,7 +349,7 @@ const LINES={
   lane:'float cr=smoothstep(.9,.0,am)*vn(vWP.xz*1.7);tar=mix(tar,vec3(.27,.31,.2),smoothstep(.35,.75,cr)*.7);tar=mix(tar,vec3(.3,.27,.21),smoothstep(H-1.1,H,am+vn(vWP.xz*.9)*.6));',
   street:'w+=ln(m,0.,.05)*dash(vRd.y,2.,6.);y+=(ln(am,H-.28,.04)+ln(am,H-.48,.04))*step(.45,h21(floor(vRd.yy/48.)));',
   slip:'w+=ln(am,H-.5,.07);eye=ln(am,H-.3,.05);eyeC=m>0.?vec3(1.,.6,.1):vec3(1.,.1,.08);',
-  roundabout:'w+=ln(am,H-.4,.06);',
+  roundabout:'w+=ln(m,H-.4,.06);',      /* the inner edge. The outer one has gaps in it: see below */
   pedestrian:'tar=vec3(.50,.46,.40)*(.86+.2*h21(floor(vec2(m/.6,vRd.y/.9+floor(m/.6)*.5))));vec2 sl=abs(fract(vec2(m/.6,vRd.y/.9+floor(m/.6)*.5))-.5);float ga=fwidth(m)*1.6;tar*=1.-.3*max(smoothstep(.5-.03-ga,.5,sl.x),smoothstep(.5-.02-ga,.5,sl.y))*smoothstep(.5,.05,ga);',
   pad:'w+=(ln(abs(am-17.5),0.,2.6)>.5?ln(mod(vRd.y,2.7),1.35,.05):0.)+ln(am,14.9,.04);'};
 LINES.track='tar*=.86;float kb=smoothstep(H-.95,H-.85,am);tar=mix(tar,mix(vec3(.72,.12,.10),vec3(.86,.85,.82),step(.5,fract(vRd.y/3.))),kb);w+=ln(am,H-1.1,.06);';
@@ -372,6 +374,8 @@ function roadMatFor(cls){
 }
 const ROADMATS={};
 for(const cls in RC){const m=roadMatFor(cls);m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-2-RC[cls].pri*2;ROADMATS[cls]=m;}
+/* a roundabout lies over the ends of the roads that run into it, and its give-way lines over that */
+ROADMATS.roundabout.polygonOffsetFactor=-3;ROADMATS.roundabout.polygonOffsetUnits=-80;{const m=ROADMATS.giveway=roadMatFor('a');m.polygonOffset=true;m.polygonOffsetFactor=-4;m.polygonOffsetUnits=-130;}
 const roadMat=ROADMATS.a;
 const _origApply=applyTime;
 applyTime=function(h,rain){const n=_origApply(h,rain);for(const k in ROADMATS){const m=ROADMATS[k];m.specular.setScalar(.03+rain*.42);m.shininess=20+rain*60;}return n;};
@@ -456,7 +460,7 @@ const furnMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x
 for(const r of ROADS){
   const P=r.pts,CH=60;     /* pieces of ~500 m so the camera can skip what's behind it */
   for(let i0=0;i0<r.n-1;i0+=CH){const i1=Math.min(r.n-1,i0+CH);
-    roadPiece(P,i0,i1,r.half,()=>{const m=ribbon(P,i0,i1,-r.half,r.half,.04,ROADMATS[r.cls],true);m.receiveShadow=true;return m;});
+    roadPiece(P,i0,i1,r.half,()=>{const m=ribbon(P,i0,i1,-r.half,r.half,r.cls==='roundabout'?.065:.04,ROADMATS[r.cls],true);m.receiveShadow=true;return m;});
     /* pavements with kerbs in town */
     if(r.cls==='street'||((r.cls==='a'||r.cls==='b'||r.cls==='ring'||r.cls==='dual')&&PLACES.some(pl=>pl.type!=='village'&&Math.hypot(P[i0].x-pl.x,P[i0].z-pl.z)<pl.R*.9))){
       (r.pave=r.pave||[])[i0/CH]=1;}
@@ -469,7 +473,8 @@ for(const r of ROADS){
       for(let k=a;k<=b+1;k++){const open=k<=b&&!onOtherRoad(P[k].x-P[k].tz*s*(r.half+.4),P[k].z+P[k].tx*s*(r.half+.4),P[k].y,r);
         if(open&&k0<0)k0=k;
         if(!open&&k0>=0){if(k-1>k0){par.push([k0,k-1,s]);
-          for(let q=k0;q<k;q++)addRect(P[q].x-P[q].tz*s*(r.half+.4),P[q].z+P[q].tx*s*(r.half+.4),.3,4.5,Math.atan2(P[q].tx,P[q].tz),P[q].y-2.2,P[q].y+3);}k0=-1;}}}
+          /* one length of wall from each sample to the next, so it ends where you see it end */
+          for(let q=k0+1;q<k;q++){const A=P[q-1],B=P[q],o=s*(r.half+.4),ax=A.x-A.tz*o,az=A.z+A.tx*o,bx=B.x-B.tz*o,bz=B.z+B.tx*o;addRect((ax+bx)/2,(az+bz)/2,.3,Math.hypot(bx-ax,bz-az)/2+(q>k0+1&&q<k-1?.15:0),Math.atan2(bx-ax,bz-az),Math.min(A.y,B.y)-2.2,Math.max(A.y,B.y)+3);}}k0=-1;}}}
     roadPiece(P,a,b,r.half+1,()=>{const out=[boxRun(P,a,b,-r.half-.6,r.half+.6,-1.4,0,deckMat)];for(const[k0,k1,s]of par)out.push(boxRun(P,k0,k1,s*(r.half+.2),s*(r.half+.6),0,1,deckMat));
      for(let k=a;k<=b;k+=4){const p=P[k],gh=baseH(p.x,p.z);if(!r.nv&&p.y-gh>3&&!roadBelow(p.x,p.z,p.y,r)){const pier=new THREE.Mesh(new THREE.BoxGeometry(r.half*1.2,p.y-gh,1.6),deckMat);pier.position.set(p.x,(p.y+gh)/2-1.4,p.z);pier.rotation.y=Math.atan2(p.tx,p.tz);out.push(pier);}}
      return out;},6000);
@@ -501,6 +506,11 @@ for(const r of ROADS)if(r.pave)for(let i0=0;i0<r.n-1;i0+=60)if(r.pave[i0/60]){co
  for(const[r,i0,i1]of runs)roadPiece(r.pts,i0,i1,1,()=>{const out=[-1,1].map(s=>boxRun(r.pts,i0,i1,s*.36,s*.42,.48,.8,barM));
    const gb=new GB();for(let i=i0;i<i1;i++)for(const t of[0,.5]){const a=r.pts[i],b=r.pts[i+1];gb.at(lerp(a.x,b.x,t),lerp(a.y,b.y,t),lerp(a.z,b.z,t),Math.atan2(a.tx,a.tz));gb.box(-.36,-.1,-.05,.36,.62,.05,0x868c92);}
    out.push(new THREE.Mesh(gb.build(),furnMat));return out;});}
+/* the outer edge of a roundabout: a solid line, and a broken one to give way at wherever a road comes in */
+for(const r of ROADS)if(r.cls==='roundabout')roadPiece(r.pts,0,r.n-1,r.half,()=>{const P=r.pts,pos=[],rd=[],idx=[],H=RC.a.half,d=.3;
+  for(let i=1;i<r.n;i++){const a=P[i-1],b=P[i],n=Math.max(1,Math.round((b.s-a.s)/d));for(let k=0;k<n;k++){const at=(t,l)=>{const x=-lerp(a.tz,b.tz,t),z=lerp(a.tx,b.tx,t),q=Math.hypot(x,z)||1;return[lerp(a.x,b.x,t)+x/q*l,lerp(a.y,b.y,t),lerp(a.z,b.z,t)+z/q*l];},o=at((k+.5)/n,-(r.half+.7)),s=lerp(a.s,b.s,k/n);
+    if(onOtherRoad(o[0],o[2],o[1],r)&&Math.floor(s/d)%3===2)continue;const v=pos.length/3;for(const t of[k/n,(k+1)/n])for(const[l,u]of[[r.half-.52,H-.55],[r.half-.28,H-.35]]){const q=at(t,-l);pos.push(q[0],q[1]+.080,q[2]);rd.push(u,s);}idx.push(v,v+1,v+2,v+2,v+1,v+3);}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('rd',new THREE.Float32BufferAttribute(rd,2));g.setIndex(idx);g.computeVertexNormals();if(g.attributes.normal.getY(0)<0){for(let i=0;i<idx.length;i+=3)[idx[i],idx[i+1]]=[idx[i+1],idx[i]];g.setIndex(idx);g.computeVertexNormals();}const m=new THREE.Mesh(g,ROADMATS.giveway);m.receiveShadow=true;return m;});
 /* the tarmac either side of a taper, with white hatching */
 {const W=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-40});
  for(const r of ROADS)if(r.taper)for(const s of[-1,1])roadPiece(r.pts,0,r.n-1,r.wide||r.half,()=>{const pos=[],rd=[],idx=[],g=new GB(),P=r.pts,w=i=>lerp(r.taper[0],r.taper[1],P[i].s/r.len);

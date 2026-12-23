@@ -22,7 +22,7 @@ function hrunBoard(){const b=HYG.best;if(!b)return;const g=b.g,w=640,h=448,R='Ru
 /* ---- picking one, from the saddle, by the gate ---- */
 function hrunSpot(){if(HO.me<0||HRUN.run||!HYG.gate)return false;const q=HSS[HO.me];return Math.hypot(q.x-HYG.gate[0],q.z-HYG.gate[1])<8&&Math.abs(q.v)<2.6;}
 function hrunPrompt(){const r=HRUN.run;if(r)return r.stage==='set'&&!r.t0?'E: Stop waiting':'';return hrunSpot()?'E: The Hawthorn Ride':'';}
-function hrunUse(){const r=HRUN.run;if(r){if(r.stage==='set'&&!r.t0)hrunOver();return;}if(hrunSpot())hrunMenu();}
+function hrunUse(){const r=HRUN.run;if(r){if(r.stage==='set'&&!r.t0)hrunOver();return true;}if(hrunSpot()){hrunMenu();return true;}return false;}
 function hrunMenu(){const m=[...COOP.mates.values()][0];HO.gt=0;openMenu('The Hawthorn Ride',[{label:'Just ride',sub:'No clock. '+(HTK.len/1000).toFixed(1)+' km through the woods and back, with '+HTK.jumps.length+' small jumps if you fancy them',act:()=>{hrunOver();closeBoard();}},
     {label:'Timed round',sub:'Once round. Two seconds off for every jump. Gold is '+skTime(HR_MEDALS[0][1]).replace('.00','')+(HRBEST.t?'. Your best is '+skTime(HRBEST.t):''),act:()=>{closeBoard();hrunStart('t');}},
     {label:m?'Race '+m.name:'Race your mate',sub:m?'Side by side out of the gate, first back under it wins. They\'ll need to pick it too':'You\'ll need somebody riding with you',off:!m,why:'Nobody\'s with you yet',act:()=>{closeBoard();hrunStart('d');}}]);}

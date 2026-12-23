@@ -106,13 +106,15 @@ function slHaul(S,tm,st,dt,near){const T=S.T,ord=slOrder(S,tm.guest?null:st.fav)
     if(v>=.25){d.hop=0;if(st.ears>0){d.lookY=(st.ex||0)*.7;d.lookP=.25;}else if(st.back&&j===1)d.lookY=1.35;}d.want(pose,5);});
   tm.here=there;return there;}
 /* the ropes: down the middle, a tug to each harness, a neckline to each collar */
-function slRopes(S,tm,st){let im=tm.lines;if(!im){im=tm.lines=new THREE.InstancedMesh(slRopeG,slRopeM,24);im.frustumCulled=false;scene.add(im);}const V=tm.V,T=S.T,tight=clamp(st.v/2,0,1);im.position.copy(V.g.position);im.updateMatrixWorld();im.count=0;im.visible=true;V.tilt.updateMatrixWorld(true);
+function slRopes(S,tm,st){let im=tm.lines;if(!im){im=tm.lines=new THREE.InstancedMesh(slRopeG,slRopeM,24);for(let i=0;i<24;i++)im.setColorAt(i,_gc.set(0xffffff));/* before count changes: three.js makes the list of colours only as long as count is then, and a graphics card won't draw past the end of it */im.frustumCulled=false;scene.add(im);}const V=tm.V,T=S.T,tight=clamp(st.v/2,0,1);im.position.copy(V.g.position);im.updateMatrixWorld();im.count=0;im.visible=true;V.tilt.updateMatrixWorld(true);
   const nodes=[_slV.set(...V.toe).applyMatrix4(V.tilt.matrixWorld).clone()],ord=slOrder(S,tm.guest?null:st.fav);
   for(const j of[4,2,0]){const a=tm.dogs[ord[j]],b=tm.dogs[ord[j+1]],on=a.mode==='on'&&b.mode==='on';const D=SLPL[j][0]-.92,p=sledPt(T,st.s+D,lerp(st.lat,(a.lat+b.lat)/2,on?smooth(0,5,D):0),_slP);nodes.push(new THREE.Vector3(p.x,p.y+lerp(.10,.36,on?tight:0),p.z));}
-  for(let k=1;k<4;k++){slLine(im,nodes[k-1],nodes[k],.0085,S.rope||SLW.rope);}
-  [4,5,2,3,0,1].forEach((j,n)=>{const d=tm.dogs[ord[j]];if(d.mode!=='on'||!d.g.visible)return;const K=1+(n>>1),c=Math.cos(d.yaw),s=Math.sin(d.yaw),z=d.size;_slV.set(d.x+s*.40*z,d.y+.55*z,d.z+c*.40*z);slLine(im,nodes[K],_slV,.006,0x3f74b4);
-    if(K<3||j>1){const q=nodes[Math.min(3,K+1)];_slV2.lerpVectors(nodes[K],nodes[K+1]||nodes[K],K<3?.72:.5);_slV.set(d.x-s*.30*z,d.y+.50*z,d.z-c*.30*z);if(K<3)slLine(im,_slV2,_slV,.0045,0x2a2c30);}});
-  {const a=tm.dogs[ord[0]],b=tm.dogs[ord[1]];if(a.mode==='on'&&b.mode==='on'){const f=d=>[d.x-Math.sin(d.yaw)*.30,d.y+.50*d.size,d.z-Math.cos(d.yaw)*.30];slLine(im,_slV.set(...f(a)),_slV2.set(...f(b)),.0045,0x2a2c30);}}
+  for(let k=1;k<4;k++){slLine(im,nodes[k-1],nodes[k],.013,S.rope||SLW.rope);}
+  [4,5,2,3,0,1].forEach((j,n)=>{const d=tm.dogs[ord[j]];if(d.mode!=='on'||!d.g.visible)return;const K=1+(n>>1),c=Math.cos(d.yaw),s=Math.sin(d.yaw),z=d.size;_slV.set(d.x+s*.40*z,d.y+.55*z,d.z+c*.40*z);slLine(im,nodes[K],_slV,.0095,0x5a94d8);
+    if(K<3||j>1){const q=nodes[Math.min(3,K+1)];_slV2.lerpVectors(nodes[K],nodes[K+1]||nodes[K],K<3?.72:.5);_slV.set(d.x-s*.30*z,d.y+.50*z,d.z-c*.30*z);if(K<3)slLine(im,_slV2,_slV,.007,0xd8b070);}});
+  {const a=tm.dogs[ord[0]],b=tm.dogs[ord[1]];if(a.mode==='on'&&b.mode==='on'){const f=d=>[d.x-Math.sin(d.yaw)*.30,d.y+.50*d.size,d.z-Math.cos(d.yaw)*.30];slLine(im,_slV.set(...f(a)),_slV2.set(...f(b)),.007,0xd8b070);}}
+  /* reins: from the ends of the handlebar, over the front of the sled, to the harness of the pair nearest you */
+  {const Q=SLSTAND[S.veh||'sled'].grip;for(const[j,s]of[[4,-1],[5,1]]){const d=tm.dogs[ord[j]];if(d.mode!=='on'||!d.g.visible)continue;const c=Math.cos(d.yaw),q=Math.sin(d.yaw),z=d.size,A=_slV.set(s*(Q[0]+.012),Q[1]-.012,Q[2]-.01).applyMatrix4(V.tilt.matrixWorld).clone(),B=new THREE.Vector3(d.x-q*.12*z,d.y+.62*z,d.z-c*.12*z),M=A.clone().lerp(B,.5);M.y-=lerp(.16,.05,tight);slLine(im,A,M,.0055,0x8a4a26);slLine(im,M,B,.0055,0x8a4a26);}}
   im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;}
 /* back to the yard */
 function slHome(S,tm){for(const d of tm.dogs){d.mode='idle';d.harness(false);d.hop=0;d.pet=null;d.goes=3.2;d.pitch=0;if(tm.guest){d.g.visible=false;}else{const[x,z]=slSpot(S,d.i,0);if(Math.hypot(x-d.x,z-d.z)>60){d.x=x;d.z=z;}}}tm.who=null;tm.st=null;tm.here=0;if(tm.lines)tm.lines.visible=false;if(tm.V){if(tm.guest)tm.V.g.visible=false;tm.V.pose({brk:0,hook:false,pas:0},1);}}

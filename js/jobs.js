@@ -82,7 +82,7 @@ function interact(){
   if(homeUse())return;
   if(P.inside&&P.inside.type==='mall'){mallUse(mallSpot());return;}
   if(P.inside){const sp=roomSpot(),t=P.inside.type,loc=P.inside.loc;if(t==='hotel'){hotelUse(sp);return;}if(t==='club'){clubUse(sp);return;}if(t==='track'){trackUse(sp);return;}
-    if(sp==='counter'){if(t==='cafe')cafeMenu(P.inside.name);else if(t==='games')gamesMenu();else if(t==='garage')garageMenu();else if(t==='bank')bankMenu();else if(t==='embassy')embassyMenu();
+    if(sp==='counter'){if(t==='cafe')cafeMenu(P.inside.name);else if(t==='games')gamesMenu();else if(t==='garage')garageMenu();else if(t==='bank')bankMenu();else if(t==='embassy'){VF.here=false;embassyMenu();}
       else if(t==='depot'){const j=P.job;if(!j)openBoard(loc);else if(j.at==='shelf'&&j.dest===loc)deliver();else if(j.at==='bay'&&j.from===loc)toast('Your parcel\'s in bay '+(myBay()+1)+', through the back');else if(j.dest===loc)toast('Put it under '+DROPS[j.tier.name].name+' in the back first');else toast('You\'ve one for '+j.dest.name+' to deliver first');}}
     return;}
   {const sh=!P.foot&&P.v<4&&nearShellFront(P.pos.x,P.pos.z,7);if(sh&&sh.type!=='depot'){toast('Press B to get off, then walk in');return;}}

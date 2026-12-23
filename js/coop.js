@@ -165,7 +165,7 @@ function updateMates(dt,live){
     const vx=-Math.sin(s.yaw)*s.v,vz=-Math.cos(s.yaw)*s.v,tx=s.x+vx*(age+.05),tz=s.z+vz*(age+.05),k=1-Math.exp(-dt*9);
     if(Math.hypot(tx-m.x,tz-m.z)>40){m.x=tx;m.z=tz;m.y=s.y;m.yaw=s.yaw;}
     m.x+=vx*dt;m.z+=vz*dt;m.x+=(tx-m.x)*k;m.z+=(tz-m.z)*k;m.y+=(s.y-m.y)*k;m.yaw=turn_(m.yaw,s.yaw,k);m.lean+=(s.lean-m.lean)*k;
-    m.g.position.set(m.x,m.y,m.z);m.g.rotation.y=m.yaw;m.tilt.rotation.z=s.foot?m.bk.tilt??.12:-m.lean;m.tilt.rotation.x=s.foot?0:s.pitch;
+    m.g.position.set(m.x,m.y,m.z);m.g.rotation.y=m.yaw;m.tilt.rotation.z=s.foot?m.bk.tilt??.12:restLean(m.seat,m.bk)-m.lean;m.tilt.rotation.x=s.foot?0:s.pitch;
     m.bk.steer.rotation.y=-s.steer*(.08+.22*Math.max(0,1-s.v/18));for(const w of[m.bk.front,m.bk.rear])w.rotation.x-=s.v*dt/m.bk.R;
     if(m.bk.standMesh)m.bk.standMesh.visible=s.foot;setBikeInd(m.bk,s.ind);bendBike(m.bk,s.dmg);fitTune(m.bk,s.tune);setBikeCargo(m.bk,s.job&&s.job.at==='bike'?s.job:null);m.hp.visible=!s.foot&&s.light!==2&&FX.night.value>.08;m.hp.scale.set(1,1,s.light===1?1.9:1);m.lens.color.setHex(s.light===2?0x59564c:0xfff6dc);
     m.wv=Math.max(0,m.wv-dt);
