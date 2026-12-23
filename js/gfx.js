@@ -13,7 +13,7 @@ function gfxInit(){
     o.castShadow=true;o.receiveShadow=true;});
   bike.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
   if(THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.RenderPass){
-    composer=new THREE.EffectComposer(renderer);composer.addPass(new THREE.RenderPass(scene,camera));
+    composer=new THREE.EffectComposer(renderer);composer.renderTarget1.stencilBuffer=composer.renderTarget2.stencilBuffer=true;   /* only so that it gets a 24 bit depth buffer: with 16, things a hundred metres off cut through each other */ composer.addPass(new THREE.RenderPass(scene,camera));
     bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.7,.5,.8);composer.addPass(bloom);}
   addEventListener('resize',()=>{if(composer)composer.setSize(innerWidth,innerHeight);});
   gfxApply();
