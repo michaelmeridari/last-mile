@@ -91,7 +91,7 @@ function routeFor(from,dest,x,z){let rt=findRoute(from,destLoc(dest));if(rt||!fr
   for(const[f,t]of[[from,b],[a,l],[a,b]])if(f&&t&&(rt=findRoute(f,t)))return{rt,from:f,gap:t===b?b.d:0};
   return{rt:null,from,gap:0};}
 /* the nearest by road. A road is never shorter than a straight line, so stop once the straight lines are longer than the best road */
-function nearestPlace(kind){const bx=bodyX(),bz=bodyZ(),l=placeList().filter(p=>p.kinds.includes(kind)).map(p=>({p,s:Math.hypot(p.way.x-bx,p.way.z-bz)})).sort((a,b)=>a.s-b.s);if(!l.length)return null;
+function nearestPlace(kind){const bx=bodyX(),bz=bodyZ(),l=placeList().filter(p=>p.kinds.includes(kind)&&!visaBars(p.x,p.z)).map(p=>({p,s:Math.hypot(p.way.x-bx,p.way.z-bz)})).sort((a,b)=>a.s-b.s);if(!l.length)return null;
   if(l[0].s<32)return{p:l[0].p,d:l[0].s,here:true};
   const from=locate(bx,bz,P.foot?undefined:P.pos.y);let best=null;
   for(const q of l.slice(0,8)){if(best&&q.s>=best.d)break;const r=routeFor(from,q.p.way,bx,bz);if(!r.rt)continue;const d=r.rt.dist+r.from.d+r.gap;if(!best||d<best.d)best={p:q.p,d};}

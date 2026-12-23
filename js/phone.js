@@ -55,9 +55,9 @@ let phoneT=0;
 function phoneHTML(night){
   const hh=Math.floor(W.hour),mm=Math.floor((W.hour-hh)*60),clock=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
   $('phT').textContent=clock;
-  const temp=Math.round(12-7*night-3*W.rain);
-  const wx=W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':night>.6?'Clear night':'Clear';
-  const wn=W.rainT>.3&&W.rain<.3?'Rain on the way':W.rainT<.1&&W.rain>.3?'Clearing up soon':'Settled for now';
+  const nvS=landOf(bodyX(),bodyZ())==='norvale',temp=Math.round(nvS?3-6*night-2*W.rain-bodyY()*.0095:12-7*night-3*W.rain);
+  const wx=nvS&&W.rain>.1?(W.rain>.5?'Heavy snow':'Light snow'):W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':night>.6?'Clear night':'Clear';
+  const wn=W.rainT>.3&&W.rain<.3?(nvS?'Snow':'Rain')+' on the way':W.rainT<.1&&W.rain>.3?'Clearing up soon':'Settled for now';
   const w=P.warm,wl=w>70?'Warm':w>45?'Chilly':w>20?'Cold':'Freezing',wc=w>70?'#ff7a5a':w>45?'#ffd36a':'#9fd0ff';
   const cash=`<span style="color:${P.cash<0?'#ff6a5a':'#ffb347'}">£${Math.floor(P.cash)}</span>`;
   const bar=(v,c)=>`<div class="m"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div>`;
@@ -72,7 +72,7 @@ function phoneHTML(night){
     h+=C('RECENT',(P.ledger||[]).slice(-6).reverse().map(e=>`<div class="row"><span>${e[0]}</span><span style="color:${e[1]<0?'#ff8a7a':'#7cf2a0'}">${e[1]<0?'−':'+'}£${Math.abs(Math.round(e[1]))}</span></div>`).join('')||'<div class="dim">Nothing yet</div>');}
   if(phApp==='jobs'){
     if(P.job){const j=P.job,rd=routeDist(j.dest);h+=C('CURRENT · '+j.tier.name.toUpperCase(),`<b>${j.cargo}</b><div class="dim">${{bay:'Waiting in bay '+(myBay()+1)+' at '+j.from.name,hand:'In your hands',bike:'On the bike',shelf:'Put away. Tell the desk'}[j.at]}</div><div class="row"><span>To ${j.dest.name}</span><span>${(rd/1000).toFixed(1)} km</span></div><div class="row"><span>${j.left>=0?fmtTime(j.left)+' left':'Late'}</span><span>Condition ${Math.round(j.cond)}%</span></div><div class="row" style="margin-top:8px">${W.dropT>performance.now()?'<button class="tog wide" data-act="dropyes" style="background:#ff7a6a;color:#1b1230">Cancel it, lose 1 reputation</button>':'<button class="tog wide" data-act="drop">Cancel this job</button>'}</div>`);}
-    h+=C('DEPOTS',towns.map(t=>{const d=routeDist(t),others=towns.filter(x=>x!==t).map(x=>netDist(t,x)),avail=TIERS.filter(ti=>!ti.rep||P.rep>=ti.rep);
+    h+=C('DEPOTS',towns.filter(t=>!visaBars(t.x,t.z)).map(t=>{const d=routeDist(t),others=towns.filter(x=>x!==t&&!visaBars(x.x,x.z)).map(x=>netDist(t,x)),avail=TIERS.filter(ti=>!ti.rep||P.rep>=ti.rep);
       const lo=payFor(avail.reduce((a,b)=>a.rate<b.rate?a:b),Math.min(...others)),hi=payFor(avail.reduce((a,b)=>a.rate>b.rate?a:b),Math.max(...others));
       return `<div class="row"><span>${t.name} <span class="dim">${(d/1000).toFixed(1)} km</span></span><span>£${lo} to £${hi}</span></div>`;}).join('')+`<div class="dim" style="margin-top:4px">${TIERS.filter(ti=>!ti.rep||P.rep>=ti.rep).length} jobs at each depot${P.rep<3?' · Priority at rep 3':''}</div>`);}
   if(phApp==='weather'){h+=C('NOW',`<div class="row"><span class="big">${temp}°C</span><span style="text-align:right">${wx}<br><span class="dim">${wn}</span></span></div>`);

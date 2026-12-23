@@ -69,11 +69,26 @@ const FACADE_COLOR=`{gE=vec3(0.);float st=floor(vA.z+.01),sub=fract(vA.z+.005),s
     vec2 q=vec2(p.x/.3,p.y/.26);q.x+=.5*mod(floor(q.y),2.);float f=smoothstep(.7,.15,max(a.x/.3,a.y/.26));c*=.82+.2*vn(p*.7+sd*30.)+f*((h21(floor(q))-.5)*.22-.30*smoothstep(.2,.0,fract(q.y)));c=mix(c,vec3(.34,.38,.2),smoothstep(.62,.85,vn(p*1.3+sd*11.))*.45);}
   else if(st<7.5&&st>6.5)c=brick(c,p,a)*grime;
   else if(st<8.5&&st>7.5)c*=.8+.25*vn(p*.9)+.1*h21(floor(p*9.))*smoothstep(.1,.02,a.x);
+  else if(st<10.5&&st>9.5){   /* chalets: rough stone or whitewash below, timber above */
+    float fl=p.y<2.75?0.:1.+floor((p.y-2.75)/2.55),y0=fl<.5?0.:2.75+(fl-1.)*2.55;vec3 stn=fract(sd*5.3)<.55?vec3(.66,.64,.59)*(.9+.14*vn(p*7.)):vec3(.40,.385,.36)*(.75+.5*h21(floor(vec2(p.x/.62+.5*mod(floor(p.y/.31),2.),p.y/.31))));
+    float row=floor(p.y/.21),ed=abs(fract(p.y/.21)-.5),af=smoothstep(.6,.12,a.y/.21);vec3 tm=c*(.80+.38*h21(vec2(row,sd*40.)))*(.88+.24*vn(vec2(p.x*.9,row*3.1)))*(1.-.42*af*smoothstep(.40,.5,ed));c=fl<.5?stn*grime:tm;
+    if(sub<.8){float bays=max(2.,floor(B.x/2.7+.01)),bw=B.x/bays,ix=floor(p.x/bw);vec2 q=vec2(p.x-(ix+.5)*bw,p.y-y0);bool front=sub<.3;bool door=front&&(fl<.5?ix==floor(bays*.5):fl<1.5&&ix==floor(sd*bays*.999));
+      vec3 sh=fract(sd*7.7)<.4?vec3(.42,.10,.10):fract(sd*7.7)<.7?vec3(.13,.28,.20):vec3(.16,.24,.38);
+      float on=step(sub<.3?0.:.45,h21(vec2(ix+sd*31.,fl+3.)));
+      if(door){float o=rc(q,vec2(0.,1.06),vec2(.62,1.12),a),w=rc(q,vec2(0.,1.45),vec2(.34,.45),a);c=mix(c,vec3(.24,.15,.09)*(1.+.3*step(.5,fract(q.x/.17))),o);vec3 k=gE;vec3 pn=pane(V,N,sd*9.+fl,.75,1.);vec3 l=gE-k;gE=k+l*w;c=mix(c,pn,w);}
+      else{vec2 wc=vec2(0.,1.45),wh=vec2(.52,.58);float o=rc(q,wc,wh+.08,a)*on,w=rc(q,wc,wh,a)*on,s=(rc(q,wc+vec2(wh.x+.34,0.),vec2(.24,wh.y+.05),a)+rc(q,wc-vec2(wh.x+.34,0.),vec2(.24,wh.y+.05),a))*on;
+        c=mix(c,sh*(.85+.3*step(.5,fract(q.y/.16))*smoothstep(.1,.03,a.y)),s);c=mix(c,vec3(.80,.77,.70),o);vec3 k=gE;vec3 pn=pane(V,N,ix+fl*7.+sd*101.,.66,q.y/2.6);vec3 l=(gE-k)*vec3(1.12,.98,.72);float mu=max(rc(q,wc,vec2(.03,wh.y),a),rc(q,wc,vec2(wh.x,.03),a));w*=1.-mu*.9;c=mix(c,pn,w);gE=k+l*w*1.15;
+        /* window boxes, and snow along the sill */
+        c=mix(c,vec3(.74,.78,.85),rc(q,wc-vec2(0.,wh.y+.10),vec2(wh.x+.10,.05),a)*on);}}
+    c=mix(c,vec3(.23,.15,.09),fl>.5?rc(vec2(0.,p.y),vec2(0.,2.75),vec2(9.,.12),a):0.);}
+  else if(st<11.5&&st>10.5){if(sub<.5){   /* balcony boards, and the ends of stacked logs */
+      float k=floor(p.x/.24);c*=(.78+.42*h21(vec2(k,sd*9.)))*(1.-.8*smoothstep(.40,.46,abs(fract(p.x/.24)-.5))*smoothstep(.2,.05,a.x));}
+    else{vec2 q=vec2(p.x/.25,p.y/.22);q.x+=.5*mod(floor(q.y),2.);float r=length(fract(q)-.5);c*=(.75+.5*h21(floor(q)+sd*20.))*(1.-.75*smoothstep(.38,.48,r)*smoothstep(.3,.05,a.x));}}
   else if(st<9.5&&st>8.5){   /* retail park: glass front, big sign */
     float w=rc(vec2(mod(p.x,2.4)-1.2,p.y),vec2(0.,1.7),vec2(1.12,1.55),a)*step(B.x*.2,p.x)*step(p.x,B.x*.8);vec3 r=vec3(.95,.97,1.)*(.5+.5*h21(floor(p*1.3)));c*=grime;c=mix(c,mix(r*.3,uSky*.7,.3),w);gE+=r*w*mix(.1,.8,uNight);
     float k=floor(sd*31.99);vec2 tuv=vec2((p.x-B.x*.5)/15.+.5,(p.y-4.3)/1.9);float tx=(tuv.x>0.&&tuv.x<1.&&tuv.y>0.&&tuv.y<1.)?texture2D(uNames,vec2(tuv.x,1.-(k+1.-tuv.y)/32.)).r:0.;vec3 bg=hue(fract(sd*13.))*.5+.05;float s=rc(p,vec2(B.x*.5,5.25),vec2(8.2,1.15),a);c=mix(c,mix(bg,vec3(1.),tx),s);gE+=mix(bg*.35,vec3(1.),tx)*s*uNight*.7;}
   /* street light washing up the lowest few metres after dark */
-  if(st<5.5||st>6.5&&st<7.5)gE+=c*vec3(1.,.74,.44)*uNight*.34*smoothstep(7.5,1.,p.y);
+  if(st<5.5||st>6.5&&st<7.5||st>9.5)gE+=c*vec3(1.,.74,.44)*uNight*.34*smoothstep(7.5,1.,p.y);
   diffuseColor.rgb=c*(1.-uRain*.16);}`;
 function facadeMat(far){return worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'facade'+(far?'F':''),uniforms:{uNames:{value:fasciaT},uSky:skyU.hor},
   vert:'attribute vec4 fA;attribute vec2 fB;'+(far?'attribute vec2 fC;':'')+'varying vec4 vA;varying vec2 vB;',
@@ -112,6 +127,24 @@ const MAKE={
     /* garden wall or hedge out front, gap for the path */
     {const z=d+3.1,y=.75,c=r();for(const[x0,x1]of[[-w-1,-.8],[.8,w+1]]){if(c<.55)b.box(x0,-f-.3,z-.12,x1,y,z+.12,wall);else if(c<.85)b.box(x0,-f-.3,z-.4,x1,y+.35,z+.4,_gc.set(0x4c6a32).multiplyScalar(.8+r()*.3));}}
   },
+  /* Norvale's chalets: stone below, dark timber above, a balcony or two, and a broad low roof under a foot of snow. The gable faces the road */
+  chalet(b,B,r,far){const w=B.w/2,d=B.d/2,seed=r(),fl=B.h>13?4:B.h>9.8?3:2,H=2.75+(fl-1)*2.55,tim=new THREE.Color(_p(r,[0x5a3a26,0x6b4529,0x4a3020,0x7a5230,0x553523])),sn=new THREE.Color(.70,.745,.82),beam=0x3c2718,f=B.fd||1.5,rise=w*.42,ov=1.15,of=1.75,yR=H+rise;
+    boxB(b,-w,-d,w,d,0,H,tim,10,10.4,10.7,seed);b.box(-w-.06,-f,-d-.06,w+.06,.1,d+.06,0x77726a);
+    for(const s of[1,-1]){const z=s*d,A=(u,v)=>[u,v,10.9,seed];s>0?b.tri([-w,H,z],[w,H,z],[0,yR,z],tim,[A(0,H),A(2*w,H),A(w,yR)],[2*w,99]):b.tri([w,H,z],[-w,H,z],[0,yR,z],tim,[A(0,H),A(2*w,H),A(w,yR)],[2*w,99]);}
+    /* the roof: boards underneath, snow on top, rounded off a little at the eaves */
+    const X=w+ov,yE=H-rise*ov/w,z0=-d-1,z1=d+of,T=.42,sf=[[0,0,8,seed],[X,0,8,seed],[X,B.d,8,seed],[0,B.d,8,seed]];
+    for(const s of[-1,1]){const q=(a,c,e,g,col,fa)=>s>0?b.quad(a,c,e,g,col,fa):b.quad(c,a,g,e,col,fa);
+      q([s*X,yE,z1],[s*X,yE,z0],[0,yR+.02,z0],[0,yR+.02,z1],beam);b.quad(...(s>0?[[0,yR-.12,z1],[0,yR-.12,z0],[X,yE-.14,z0],[X,yE-.14,z1]]:[[0,yR-.12,z0],[0,yR-.12,z1],[-X,yE-.14,z1],[-X,yE-.14,z0]]),beam);
+      q([s*(X-.25),yE+T,z1-.12],[s*(X-.25),yE+T,z0+.12],[0,yR+T+.06,z0+.12],[0,yR+T+.06,z1-.12],sn,sf);q([s*(X+.02),yE+.03,z1],[s*(X+.02),yE+.03,z0],[s*(X-.25),yE+T,z0+.12],[s*(X-.25),yE+T,z1-.12],sn);
+      for(const[z,k]of[[z1,1],[z0,-1]]){const a=[s*X,yE-.14,z],c=[0,yR-.12,z],e=[0,yR+.05,z],g=[s*X,yE+.05,z],zz=z-k*.1,h1=[s*(X-.2),yE+T,zz],h2=[0,yR+T+.06,zz];s*k>0?(b.quad(a,g,e,c,0x6e4a2c),b.quad(g,h1,h2,e,sn)):(b.quad(g,a,c,e,0x6e4a2c),b.quad(h1,g,e,h2,sn));}}
+    if(far)return;
+    /* balconies along the front, with a rail of flat boards, and posts down to the ground */
+    for(let k=1;k<fl;k++){const y=2.75+(k-1)*2.55,x0=-w+.25,x1=w-.25;b.box(x0,y-.12,d,x1,y+.02,d+1.15,beam,true);b.box(x0,y+.92,d+1.06,x1,y+1.02,d+1.18,beam,true);for(const[z,a,c]of[[d+1.13,x0,x1],[d+1.09,x1,x0]])wallQ(b,a,z,c,z,y+.06,.84,0x74502f,11,seed);
+      for(const x of[x0,x1])b.box(x-.03,y+.02,d,x+.03,y+1,d+1.1,beam);b.box(x0,y+1.02,d+1.05,x1,y+1.1,d+1.19,sn);}
+    for(const x of[-w+.3,w-.3])b.box(x-.09,-f,d+.98,x+.09,H+rise*.3/w-.1,d+1.16,beam);
+    b.box(-.75,-f,d,.75,.08,d+1.5,0x8a857b);chimney(b,(seed<.5?-1:1)*w*.45,-d*.3,H+rise*.42,1.9,0x857f75);
+    /* a woodpile down one side */
+    {const s=seed<.6?-1:1,z=-d*.4,X0=s*(w+.35);boxB(b,X0-.3,z-.15,X0+.3,z+1.95,0,1.16,0x93704c,11.7,11.7,11.7,seed);b.box(s*(w+.35)-.36,1.15,z-.25,s*(w+.35)+.36,1.36,z+2.1,sn);}},
   low(b,B,r,far){   /* a stretch of terrace, two to four storeys, shops below */
     const n=far?1:Math.max(2,Math.round(B.w/7)),uw=B.w/n,d=B.d/2,st0=B.h>18?3:B.h>13?2:1.6,shops=!B.res;let x=-B.w/2;
     for(let k=0;k<n;k++,x+=uw){const seed=r(),fl=Math.max(1,Math.round(st0+(r()-.35)*1.1)),H=3.7+fl*3.05+.35,wall=new THREE.Color(_p(r,WALLS.terrace)),roof=new THREE.Color(_p(r,WALLS.roof)),st=2;
@@ -166,6 +199,17 @@ function buildSkyline(){const b=new GB(true);for(const B of BLDS){b.ce=[(Math.fl
 
 /* ---- odds and ends in the same style: tanks, containers, chimneys, planters ---- */
 const BITS={
+  /* a village church: white, with a tall shingled spire; the door is at +z */
+  church(p,r){const W=0xe6e2d8,S=0xcfd8e6,D=0x54402f;p.box(-4.2,-3,-9,4.2,6,6,W);p.box(-4.35,-3,-9.15,4.35,.5,6.15,0x8a857b);for(const s of[-1,1]){const q=(a,b,c,d,k)=>s>0?p.quad(a,b,c,d,k):p.quad(b,a,d,c,k);q([s*5,5.6,6.6],[s*5,5.6,-9.6],[0,10.9,-9.6],[0,10.9,6.6],D);q([s*4.8,6.0,6.5],[s*4.8,6.0,-9.5],[0,11.3,-9.5],[0,11.3,6.5],S);
+      for(const z of[-6.5,-3,.5])p.box(s*4.2-(s<0?.06:0),1.8,z-.45,s*4.2+(s>0?.06:0),4.4,z+.45,0x3a4a5c);}
+    p.tri([-4.2,6,6],[4.2,6,6],[0,10.6,6],W);p.tri([4.2,6,-9],[-4.2,6,-9],[0,10.6,-9],W);
+    p.box(-2.1,-3,5.4,2.1,13.5,9.6,W);p.box(-2.25,-3,5.25,2.25,.6,9.75,0x8a857b);for(const y of[6.4,12.9])p.box(-2.3,y,5.2,2.3,y+.3,9.8,0xb8b2a4);
+    p.box(-.85,0,9.6,.85,2.6,9.68,0x5a3422);p.box(-.6,9.6,9.6,.6,11.7,9.66,0x2c3440);for(const s of[-1,1])p.box(s*2.1-(s<0?.06:0),9.6,6.9,s*2.1+(s>0?.06:0),11.7,8.1,0x2c3440);p.tube([0,8.4,9.55],[0,8.4,9.72],.8,.8,18,0xf4f0e2,true);p.box(-.04,8.4,9.72,.04,9,9.75,0x22242a);p.box(-.03,8.36,9.72,.42,8.44,9.75,0x22242a);
+    p.tube([0,13.6,7.5],[0,15.6,7.5],3.1,1.75,8,0x4a3a30);p.tube([0,15.6,7.5],[0,25,7.5],1.75,.06,8,0x57432f);p.tube([0,24.8,7.5],[0,26.6,7.5],.05,.04,5,0xd8b04a);p.box(-.45,25.7,7.46,.45,25.8,7.54,0xd8b04a);p.tube([0,13.75,7.5],[0,14.7,7.5],3.12,2.42,8,S);},
+  /* the old winding gear over Grubenau's shaft */
+  minehead(p,r){const I=0x4a3a30;for(const s of[-1,1]){p.tube([s*2.2,-2,2.4],[s*1.1,14,0],.24,.18,5,I);p.tube([s*2.2,-2,-2.4],[s*1.1,14,0],.24,.18,5,I);p.tube([s*1.2,-2,9.5],[s*.9,13.6,.6],.22,.17,5,I);for(const y of[4,8,11.5]){const u=1-y/16;p.box(s*(1.1+1.1*u)-.1,y-.1,-2.1*u,s*(1.1+1.1*u)+.1,y+.1,2.1*u,I,true);}}
+    for(const y of[4,8,11.5]){const u=1-y/16;for(const s of[-1,1])p.box(-(1.1+1.1*u),y-.1,s*2.1*u-.1,(1.1+1.1*u),y+.1,s*2.1*u+.1,I,true);}for(const s of[-.45,.45])p.tube([s-.07,14.6,0],[s+.07,14.6,0],1.7,1.7,20,0x33363c,true);p.box(-1.6,13.7,-1.4,1.6,13.95,1.4,I,true);p.box(-3.2,-2,-3,3.2,3.2,3,0x6b4529);p.quad([-3.6,3.2,3.4],[3.6,3.2,3.4],[3.6,5.2,0],[-3.6,5.2,0],0xcfd8e6);p.quad([3.6,3.2,-3.4],[-3.6,3.2,-3.4],[-3.6,5.2,0],[3.6,5.2,0],0xcfd8e6);
+    p.box(4.5,-2,2,10.5,3.6,12,0x5f4630);p.quad([4.2,3.6,12.4],[7.5,5.8,12.4],[7.5,5.8,1.6],[4.2,3.6,1.6],0xcfd8e6);p.quad([7.5,5.8,12.4],[10.8,3.6,12.4],[10.8,3.6,1.6],[7.5,5.8,1.6],0xcfd8e6);p.tri([4.5,3.6,12],[10.5,3.6,12],[7.5,5.7,12],0x5f4630);},
   'detail-tank'(p,r){p.tube([0,0,0],[0,4.4,0],2,2,14,0xb9bdbd,true);p.tube([0,4.4,0],[0,5,0],2,.4,14,0xa9adad,true);p.box(1.9,0,-.25,2.1,5,.25,0x6a6e70);},
   'detail-tank-large'(p,r){p.tube([0,0,0],[0,6.5,0],3.4,3.4,18,0xd2d0c6,true);p.tube([0,6.5,0],[0,7.2,0],3.4,1,18,0xc0beb4,true);p.tube([0,5.2,0],[0,5.6,0],3.45,3.45,18,0x3f6a86);},
   'shipping-container-a'(p,r){cont(p,0,0,0,0xa84a32);if(r()<.5)cont(p,0,2.6,0,0x3a6a8a);},

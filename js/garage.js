@@ -11,7 +11,7 @@ function bikeHurt(n){if(P.inside||P.foot&&n<10)return;const b=P.dmg;P.dmg=clamp(
   else if(b<65&&P.dmg>=65&&MSG.step===9)tell('dispatch',['That bike\'s in a bad way. It won\'t pull properly until somebody\'s had a look at it.'],garageAsk());
   if(b<100&&P.dmg>=100)needHelp('Sounds like your engine\'s given up. £40 and we\'ll come out and get it going again. It\'ll still want a garage after.');}
 const garages=()=>SHELLS.filter(s=>s.type==='garage');
-function nearestGarage(){let b=null,bd=1e12;for(const s of garages()){const d=Math.hypot(s.fx-P.pos.x,s.fz-P.pos.z);if(d<bd){bd=d;b=s;}}return b;}
+function nearestGarage(){let b=null,bd=1e12;for(const s of garages()){const d=Math.hypot(s.fx-P.pos.x,s.fz-P.pos.z)+(landOf(s.x,s.z)!==landOf(P.pos.x,P.pos.z)?3e4:0);if(d<bd){bd=d;b=s;}}return b;}
 const garageWay=s=>({name:s.name,type:'garage',x:s.fx,z:s.fz,y:s.y});
 function garageAsk(){return[['Where\'s the nearest garage?',()=>{const s=nearestGarage(),w=garageWay(s);MSG.way=w;tell('dispatch',[s.name+', '+(routeDist(w)/1000).toFixed(1)+' km. It\'s on your GPS.']);},'garage'],['It\'ll be fine',null,'garage']];}
 function towToGarage(){const s=nearestGarage(),c=COURTS.find(c=>c.s.x===s.x&&c.s.z===s.z);if(P.job&&P.job.at==='hand')P.job.at=P.job.going?'bike':'bay';

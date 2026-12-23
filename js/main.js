@@ -88,7 +88,8 @@ function frame(now){
   if(live){
     P.fuel=Math.max(0,P.fuel-(thr*.11+P.v*.00175)*dt*BT.use);
     const drain=(night*.5+W.rain*.9)*(.2+P.v/45)*.55;
-    P.warm=clamp(P.warm-drain*dt+(drain<.08?.4*dt:0),0,100);
+    const high=landOf(bodyX(),bodyZ())==='norvale'?(.06+.22*smooth(120,700,P.pos.y))*(.45+P.v/45)*.55:0;      /* the cold up a mountain */
+    P.warm=clamp(P.warm-(drain+high)*dt+(drain+high<.08?.4*dt:0),0,100);
   }
 
   P.inside=P.foot?homeAt()||(HM.cur?null:shellAt(FT.x,FT.z)):null;
@@ -138,7 +139,7 @@ function frame(now){
   const cw=camera.getWorldPosition(tmpV);
   sky.position.copy(cw);FX.time.value+=dt;
   hl.updateWorldMatrix(true,false);hlT.updateWorldMatrix(true,false);hl.getWorldPosition(FX.hlP.value);hlT.getWorldPosition(FX.hlD.value).sub(FX.hlP.value).normalize();FX.hlI.value=lamp?(.12+night*1.5)*(W.light===1?1.25:1):0;
-  updateGrass(cw.x,cw.z,started?5:60);cullRoads(cw.x,cw.z);poolTime(night);
+  updateGrass(cw.x,cw.z,started?5:60);cullRoads(cw.x,cw.z);nvBores(cw.x,cw.z);poolTime(night);
   updateTerrain(cw.x,cw.z,started?7:400);seaMesh.position.set(cw.x,0,cw.z);
 
   updateTrafficAudio(camera);updateAmbience(dt,live);
@@ -146,13 +147,14 @@ function frame(now){
   updateBikes(dt,live);
   updateCinema(dt,live);updateSit(dt,live);
   /* rain particles */
-  rainMat.opacity=W.rain*.55;rainL.visible=W.rain>.02;RAIN_Y=cw.y-3;
+  const snowy=landOf(cw.x,cw.z)==='norvale';updateSnow(dt,cw);
+  rainMat.opacity=W.rain*.55;rainL.visible=W.rain>.02&&!snowy;RAIN_Y=cw.y-3;
   if(rainL.visible){for(let i=0;i<RN;i++){const o=i*6;rainPos[o+1]-=32*dt;rainPos[o+4]-=32*dt;
     if(rainPos[o+1]<RAIN_Y-4)resetDrop(i,cw.x-Math.sin(P.yaw)*15,cw.z-Math.cos(P.yaw)*15,false);
     else if(Math.abs(rainPos[o]-cw.x)>42||Math.abs(rainPos[o+2]-cw.z)>42)resetDrop(i,cw.x-Math.sin(P.yaw)*15,cw.z-Math.cos(P.yaw)*15,true);}
     rainG.attributes.position.needsUpdate=true;}
   const dry=P.inside||underRoof(P.foot?FT.x:P.pos.x,P.foot?FT.z:P.pos.z);
-  $('wet').style.opacity=(dry?0:W.rain*.85).toFixed(2);
+  $('wet').style.opacity=(dry||snowy?0:W.rain*.85).toFixed(2);
   $('frost').style.opacity=cold.toFixed(2);
 
   /* rings pulse */
@@ -170,7 +172,7 @@ function frame(now){
   const hh=Math.floor(W.hour),mm=Math.floor((W.hour-hh)*60);$('clk').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
   $('sign').textContent=limNow;$('limv').textContent=P.limiter?'Limiter '+P.limiter:'Limiter off';$('spd').style.color=kmh>limNow+8?'#ff8a7a':'#fff';
   $('cash').textContent='£'+Math.floor(P.cash);$('rep').textContent='Reputation '+P.rep;
-  $('wx').textContent=W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':'Clear';
+  $('wx').textContent=snowy&&W.rain>.1?(W.rain>.5?'Heavy snow':'Light snow'):W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':'Clear';
   snekTick(Math.max(dt,.016)*(phoneOpen?1:0));
   fullMapTick(Math.max(dt,.016));
   phoneT-=Math.max(dt,.016);if(phoneOpen&&phApp!=='games'&&phApp!=='msg'&&phoneT<=0){phoneT=.25;if(phApp==='gps')drawBigMap();else if(phApp==='crew')drawCrew();else if(phApp==='look')drawLook();else if(phApp==='wallet')drawWallet();else if(phApp==='bells')drawBells();else $('phC').innerHTML=phoneHTML(night);}

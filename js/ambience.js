@@ -33,6 +33,7 @@ function readLand(x,z){
   for(const k of TER.hills){const u=(x-k.cx)/k.rx,v=(z-k.cz)/k.rz;LAND.moor=Math.max(LAND.moor,.8*smooth(1.1,.6,Math.sqrt(u*u+v*v)));}
   for(const p of PLACES)LAND.town=Math.max(LAND.town,(p.type==='city'?1:p.type==='town'?.8:.3)*smooth(p.R*1.1,p.R*.75,Math.hypot(x-p.x,z-p.z)));
   sd=Math.max(0,-seaSD(x,z));
+  if(landOf(x,z)==='norvale'){LAND.farm=0;LAND.wood=nvRaw(x,z)&&nvTree(x,z,h,.3)*.8;LAND.moor=.35+.6*smooth(250,700,h);}
   LAND.sea=smooth(1100,60,sd);LAND.gulls=smooth(3300,300,sd);
 }
 function updateCountry(dt,on,x,z){

@@ -5,7 +5,7 @@ import json, math
 def circle(cx,cy,r,n=28,rx=None,ry=None):
     rx=rx or r; ry=ry or r
     return [[round(cx+rx*math.cos(2*math.pi*i/n),3),round(cy+ry*math.sin(2*math.pi*i/n),3)] for i in range(n)]
-M={'name':'Kingdom of Aldmoor','version':'0.2','units':'km','bounds':[0,-3,30,20],
+M={'name':'Kingdom of Aldmoor','version':'0.2','units':'km','bounds':[0,-3,30,33],
    'terrain':[],'water':[],'areas':[],'places':[],'roads':[],'junctions':[],'pois':[],'ferries':[],'borders':[]}
 T=M['terrain'];Wt=M['water'];A=M['areas'];P=M['places'];R=M['roads'];J=M['junctions'];POI=M['pois']
 # --- land and water ---
@@ -129,6 +129,105 @@ poi('social','Larch Cross Green',22.6,14.75)
 poi('harbour','Kestrel Harbour',25.95,3.05)
 poi('industrial','Riverside Docks',19.6,4.8)
 poi('viewpoint','Hollin Edge Top',14.3,13.5)
+# ---------- Norvale: the second country, over the northern border ----------
+# Kept apart from Aldmoor's lists, so that nothing in Aldmoor moves when Norvale changes (js/am/norvale.js adds it to the world).
+# valleys: the lie of the land. Each is a line of [x, y, height of the valley floor in m, half width of the floor in m];
+# mountains stand wherever there's no valley. A steep stretch is a mountainside that a road can climb in hairpins.
+N={'name':'Norvale','bounds':[13,20,30,33],'places':[],'roads':[],'valleys':[],'lakes':[],'pois':[],'areas':[]}
+M['norvale']=N
+NV=N['valleys']
+NV.append([[23.55,19.6,38,900],[23.68,21.1,30,430],[23.95,21.9,36,280],[24.15,22.5,44,250],[23.75,23.2,54,250],[22.8,23.8,64,280],[22.0,24.45,74,380],[21.3,25.05,79,640],[20.0,25.3,77,520],[18.9,24.9,104,240],[18.2,24.7,126,220],[17.5,24.95,126,300],[16.65,25.9,122,560],[16.8,27.0,153,380],[17.05,27.7,198,240],[17.15,28.7,268,230]])
+F1,L1=(22.88,26.36),(23.98,27.42)          # the serpentine: foot and top
+F2,L2=(18.72,29.93),(19.72,30.58)         # the western climb to the pass
+NV.append([[21.6,25.3,80,500],[F1[0],F1[1],112,400],[L1[0],L1[1],588,420],[24.9,28.4,612,430]])
+NV.append([[24.9,28.4,612,430],[23.95,29.5,690,110],[22.6,30.35,748,100],[21.05,30.9,780,270],[L2[0],L2[1],742,330],[F2[0],F2[1],408,330],[17.15,28.7,268,230]])
+NV.append([[17.15,28.7,268,230],[16.4,29.2,300,130],[15.7,29.85,350,120],[14.9,30.55,415,250],[14.3,31.2,500,90]])
+NV.append([[25.0,28.55,620,260],[26.15,29.9,965,165]])
+# a ridge of rock across a valley, for a road to tunnel through: line, height in m, half width in m. A gorge is the same, downwards
+N['ridges']=[{'line':[[18.45,23.7],[18.72,25.5]],'h':95,'w':150},{'line':[[22.1,29.9],[22.32,31.4]],'h':85,'w':120},{'line':[[22.95,29.6],[23.8,30.5]],'h':-46,'w':62}]
+def lake(name,x,y,rx,ry,lev,tilt=0,k=.12):
+    o=[];t=math.radians(tilt)
+    for i in range(40):
+        a=2*math.pi*i/40;q=1+k*math.sin(2*a+x)+k*.6*math.sin(3*a+y)
+        u,v=rx*q*math.cos(a),ry*q*math.sin(a);o.append([round(x+u*math.cos(t)-v*math.sin(t),3),round(y+u*math.sin(t)+v*math.cos(t),3)])
+    N['lakes'].append({'name':name,'level':lev,'poly':o})
+lake('Varnsee',20.05,25.42,.72,.33,74,-6)
+lake('Klarsee',16.52,25.95,.40,.80,118,8)
+def nplace(name,kind,x,y,r,**k):N['places'].append({'name':name,'type':kind,'at':[x,y],'r':r,'land':'norvale',**k})
+nplace('Varnholt','town',21.3,25.05,.66,note='Valley capital, on the Varnsee.')
+nplace('Edelfirn','village',24.85,28.35,.46,note='Ski resort in its own high bowl.')
+nplace('Klarsee','village',17.2,25.9,.36,note='Lake village.')
+nplace('Tindal','village',21.05,30.88,.34,note='On the pass.')
+nplace('Grubenau','village',14.92,30.52,.34,note='Old mining village.')
+def nroad(name,cls,pts,**k):N['roads'].append({'name':name,'class':cls,'line':[[round(a,4),round(b,4)] for a,b in pts],**k})
+# hairpins up a slope from F to L. ends: how far each leg runs to the right (+) or left (-) of the straight line up
+def serpentine(F,L,ends,R=.0195):
+    D=math.hypot(L[0]-F[0],L[1]-F[1]);ux,uy=(L[0]-F[0])/D,(L[1]-F[1])/D;rx,ry=uy,-ux
+    xs=[0]+ends+[0]
+    def lay(th):
+        out=[];u=0;v=0
+        for k in range(1,len(xs)):
+            s=1 if xs[k]>v else -1;L_=abs(xs[k]-v);n=max(2,round(L_/.09))
+            for i in range(n+1):
+                if i==0 and k>1:continue
+                t=i/n;out.append((v+s*L_*t,u+L_*t*math.tan(th)))
+            v=xs[k];u+=L_*math.tan(th)
+            if k<len(xs)-1:                                  # the bend: from (s cos, sin) round to (-s cos, sin)
+                cx,cu=v-s*R*math.sin(th),u+R*math.cos(th);a0=-math.pi/2+th;sw=math.pi-2*th
+                for i in range(1,8):
+                    a=a0+sw*i/7;out.append((cx+s*R*math.cos(a),cu+R*math.sin(a)))
+                v,u=out[-1]
+        return out,u
+    lo,hi=0.0,1.2
+    for _ in range(60):
+        m=(lo+hi)/2
+        if lay(m)[1]>D:hi=m
+        else:lo=m
+    P=lay(lo)[0]
+    # the legs follow the lie of the slope a little rather than running dead straight
+    return [(F[0]+ux*(u+.016*math.sin(v*7+1))+rx*v,F[1]+uy*(u+.016*math.sin(v*7+1))+ry*v) for v,u in P]
+C=(21.3,25.05)
+S1=serpentine(F1,L1,[.30,-.26,.27,-.33,.22,-.24,.31,-.27,.25,-.31,.20])
+S2=serpentine(F2,L2,[-.24,.26,-.30,.22,-.27,.25,-.22,.24])
+J=(17.15,28.7)
+def along(a,b,t):return (a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)
+A5E=(23.6808,21.0850)
+T1=[(23.72,22.2),(23.52,22.66),(23.3,23.12)]           # through the Rotwand spur
+# the A5 north of the motorway is a dual carriageway round the east of Larch Cross; the old road through the village keeps its
+# place and turns off to meet it. Laid by js/am/norvale.js after the rest of Aldmoor, so nothing beside the old road moves
+N['a5']={'road':[[22.8,13.05],[23.13,13.7],[23.31,14.5],[23.22,15.2],[23.08,15.9],[23.1,16.72],[23.17,17.6],[23.26,18.5],[23.5,20],list(A5E)],
+  'cut':[22.9,16.3],'join':[[22.955,16.55],[23.03,16.69],[23.1,16.72]]}
+nroad('N1','dual',[A5E,(23.79,21.65),T1[0]],lim=100)
+nroad('N1 Rotwand Tunnel','dual',T1,tunnel=True,lim=80)
+nroad('N1','dual',[T1[-1],(23.12,23.42),(22.75,23.74),(22.2,24.2),(21.88,24.53)],lim=100)
+nroad('N1','a',[(21.88,24.53),(21.72,24.7),C],lim=80)
+nroad('N2','b',[C,(21.72,25.36),(22.2,25.78)]+S1+[(24.35,27.72),(24.62,28.02),(24.82,28.33)],lim=80,serp=[S1[0],S1[-1]])
+nroad('N2','b',[(24.82,28.33),(24.88,28.72),(24.62,29.05),(24.22,29.28),(23.86,29.72),(23.35,30.05),(22.95,30.38),(22.5,30.6),(21.9,30.78),(21.45,30.93),(21.05,30.88)],lim=80)
+nroad('N2','b',[(21.05,30.88),(20.6,30.92),(20.15,30.78)]+S2[::-1]+[(18.25,29.68),(17.85,29.38),(17.5,28.98),J],lim=80,serp=[S2[0],S2[-1]])
+nroad('N3','b',[C,(20.95,24.86),(20.5,24.82),(20.0,24.86),(19.45,24.92),(18.95,24.78),(18.4,24.62),(17.9,24.72),(17.5,24.98),(17.25,25.4),(17.17,25.9),(17.1,26.45),(17.12,26.95),(17.02,27.5),(17.22,28.1),J],lim=80)
+nroad('N4','b',[J,(16.72,28.92),(16.33,29.38),(15.85,29.72),(15.4,30.2),(14.92,30.52),(14.76,30.70)],lim=80)
+# town and village streets
+def grid(cx,cy,ang,us,vs):
+    c,s=math.cos(ang),math.sin(ang);f=lambda u,v:(cx+u*c-v*s,cy+u*s+v*c);w=lambda u:[(round(q[0],4),round(q[1],4)) for q in u]
+    for v,a,b in us:nroad('Varnholt street','street',w([f(a,v),f(b,v)]),town='Varnholt')
+    for u,a,b in vs:nroad('Varnholt street','street',w([f(u,a),f(u,b)]),town='Varnholt')
+grid(C[0],C[1],math.radians(40),[(.16,-.30,.38),(.31,-.18,.30),(-.17,-.10,.34)],[(-.15,-.02,.31),(.13,-.17,.31),(.33,-.17,.31)])
+nroad('Edelfirn street','street',[(24.82,28.33),(25.0,28.44),(25.06,28.62)],town='Edelfirn')
+nroad('Edelfirn street','street',[(24.66,28.06),(24.86,28.1),(24.98,28.24),(25.0,28.44)],town='Edelfirn')
+nroad('Klarsee street','street',[(17.17,25.9),(17.32,25.98),(17.37,26.17),(17.3,26.32),(17.1,26.35)],town='Klarsee')
+nroad('Grubenau street','street',[(15.06,30.43),(15.0,30.35),(14.87,30.36),(14.74,30.44),(14.70,30.58),(14.76,30.70)],town='Grubenau')
+def npoi(kind,name,x,y,**k):N['pois'].append({'type':kind,'name':name,'at':[x,y],**k})
+npoi('depot','Varnholt Depot',21.62,24.8)
+npoi('depot','Edelfirn Depot',24.72,28.2)
+npoi('depot','Klarsee Depot',17.2,25.7)
+npoi('depot','Tindal Depot',21.2,30.9)
+npoi('depot','Grubenau Depot',15.1,30.4)
+# the railway: Larch Cross to Varnholt, most of it in one long tunnel. [from, to] in metres along the line, worked out by the game's builder
+M['rail']={'line':[[22.12,14.98],[22.12,15.35],[22.14,16.4],[22.1,17.8],[22.02,19.1],[21.95,20.4],[21.92,21.8],[21.86,22.8],[21.68,23.6],[21.42,24.2],[21.12,24.56],[20.86,24.70]],
+  'half':4.5,'stations':[{'name':'Larch Cross Station','at':[22.12,15.12],'country':'aldmoor'},{'name':'Varnholt Station','at':[20.98,24.64],'country':'norvale'}]}
+# skiing at Edelfirn: the lift goes straight up, the piste swings down beside it. half: half the piste's width in metres
+M['ski']={'lift':[[25.12,28.60],[26.17,29.90]],'half':21,
+  'piste':[[26.10,29.93],[25.98,29.86],[25.93,29.70],[25.99,29.52],[25.90,29.36],[25.72,29.28],[25.66,29.12],[25.70,28.96],[25.56,28.84],[25.36,28.80],[25.22,28.72],[25.13,28.63]]}
 M['credits']='Planning map. Edit tools/make_map.py and run it to regenerate.'
 json.dump(M,open('maps/aldmoor.json','w'),indent=1)
 # the game loads the same data as a script

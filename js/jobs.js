@@ -40,8 +40,8 @@ function gameShelf(){
 }
 /* a fee for turning out, then so much a kilometre, a little more for a good name, and the ferry on top */
 const payFor=(t,d,sea)=>Math.round(d/1000*t.rate*(1+Math.min(P.rep,20)*.03)+15+(sea?40:0));
-function makeJob(l,t){const dest=pick(towns.filter(x=>x!==l&&!visaBars(x.x,x.z))),d=netDist(l,dest),sea=netSea(l,dest);
-  return{tier:t,dest,from:l,d,sea,time:d/t.ref+t.slack+(sea?170:0),pay:payFor(t,d,sea),cargo:pick(t.cargo)};}
+function makeJob(l,t){const dest=pick(towns.filter(x=>x!==l&&!visaBars(x.x,x.z))),d=netDist(l,dest),sea=netSea(l,dest),hill=netHill(l,dest);
+  return{tier:t,dest,from:l,d,sea,time:d/t.ref+t.slack+(sea?170:0)+hill*.03,pay:payFor(t,d,sea)+Math.round(hill/1000*3),cargo:pick(t.cargo)};}
 function openBoard(l){
   boardLoc=l;boardOpen=true;
   const held=MSG.held&&MSG.held.from===l?MSG.held:null;
@@ -102,6 +102,6 @@ function deliver(){
 function ledger(what,amt){(P.ledger=P.ledger||[]).push([what,amt]);if(P.ledger.length>30)P.ledger.shift();}
 function recover(){
   if(P.dmg>=100)return towToGarage();
-  let best=null,bd=1e12;for(const l of LOCS){if(l.type!=='services'||visaBars(l.x,l.z))continue;const d=Math.hypot(l.x-P.pos.x,l.z-P.pos.z);if(d<bd){bd=d;best=l;}}
+  let best=null,bd=1e12;for(const l of LOCS){if(l.type!=='services'||visaBars(l.x,l.z))continue;const d=Math.hypot(l.x-P.pos.x,l.z-P.pos.z)+(landOf(l.x,l.z)!==landOf(P.pos.x,P.pos.z)?3e4:0);if(d<bd){bd=d;best=l;}}
   if(P.job&&P.job.at==='hand')P.job.at=P.job.going?'bike':'bay';P.cash-=40;ledger('Recovery truck',-40);AB.bike=AB.foot=-1;P.foot=false;lookYaw=0;lookPitch=0;P.pos.set(best.x,surfaceH(best.x,best.z),best.z);P.yaw=best.yaw||0;P.v=0;P.fuel=Math.max(P.fuel,25);P.idx=-1;FT.stair=FT.lx=FT.lz=undefined;trafficFill=true;return best;
 }
