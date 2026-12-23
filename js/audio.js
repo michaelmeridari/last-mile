@@ -4,9 +4,11 @@
 let audio=null;const SFX={};const lastPlay={};
 async function loadClips(ac){
   let man;try{const r=await fetch('sounds/manifest.json');if(!r.ok)return;man=await r.json();}catch(_){return;}
-  audio.man=man;
+  /* the Claude copy keeps its short clips together in a few big files (tools/sounds/pack.py): _pack says where each one is */
+  const pk=man._pack||{},PB={};delete man._pack;audio.man=man;
+  const clip=async f=>{const p=pk[f];if(p){const b=await(PB[p[0]]||(PB[p[0]]=fetch('sounds/'+p[0]).then(r=>r.arrayBuffer())));return b.slice(p[1],p[1]+p[2]);}const r=await fetch('sounds/'+f);return r.ok?r.arrayBuffer():null;};
   await Promise.all(Object.entries(man).filter(([n])=>!n.startsWith('radio-')).map(async([name,e])=>{
-    const bufs=[];await Promise.all((e.files||[]).map(async f=>{try{const r=await fetch('sounds/'+f);if(!r.ok)return;bufs.push(await ac.decodeAudioData(await r.arrayBuffer()));}catch(_){}}));
+    const bufs=[];await Promise.all((e.files||[]).map(async f=>{try{const d=await clip(f);if(d)bufs.push(await ac.decodeAudioData(d));}catch(_){}}));
     if(bufs.length)SFX[name]=bufs;}));
   if(audio)buildLoops();
 }
@@ -76,10 +78,11 @@ const STATION_SETS={aldmoor:[
   {key:'klarsee',f:96.7,name:'Klarsee Quiet',tag:'Piano, ice and not much talking'},
   {key:'grubenau',f:101.3,name:'Grubenau Brass',tag:'The miners\' band and friends'}]};
 const STATIONS=STATION_SETS.aldmoor.slice();let radioLand='aldmoor',radioChk=0;
-function radioCountry(){let l=landOf(bodyX(),bodyZ());if(!STATION_SETS[l])l='aldmoor';if(l===radioLand)return;
-  /* until its music has been made, a country goes on hearing Aldmoor */
-  const fl=radioFiles(STATION_SETS[l][0].key);if(!fl||!fl.tracks.length)return;
-  leaveStation(radio.st);radio.st=-1;radio.cur=null;radio.queue=[];radio.el.pause();radioLand=l;STATIONS.splice(0,STATIONS.length,...STATION_SETS[l]);radio.dirty=true;}
+const onAir=k=>{const fl=radioFiles(k);return!!(fl&&fl.tracks.length);};
+function radioCountry(){let l=landOf(bodyX(),bodyZ());if(!STATION_SETS[l])l='aldmoor';if(l===radioLand||!audio.man)return;
+  /* a local station with no music yet leaves its place on the dial to Aldmoor's, coming in over the border */
+  const L=l==='aldmoor'?STATION_SETS.aldmoor.slice():STATION_SETS.aldmoor.map(a=>STATION_SETS[l].find(s=>s.f===a.f&&onAir(s.key))||(STATION_SETS[l].every(s=>onAir(s.key))?null:a)).filter(Boolean);
+  leaveStation(radio.st);radio.st=-1;radio.cur=null;radio.queue=[];radio.el.pause();radioLand=l;STATIONS.splice(0,STATIONS.length,...L);radio.dirty=true;}
 const FMIN=87.5,FMAX=108,OFF_BELOW=87.8;
 const radio={st:-1,freq:FMIN,el:null,queue:[],dialOpen:false,dirty:true,sig:0,stat:0};
 function radioFiles(k){const m=audio&&audio.man;if(!m)return null;const tracks=[];for(let i=1;i<=9;i++){const e=m['radio-'+k+'-'+i];if(e)tracks.push(...e.files);}const djs=[];for(let i=1;i<=12;i++){const e=m['radio-'+k+'-dj-'+i];if(e)djs.push(...e.files);}const id=m['radio-'+k+'-ident'];return{tracks,djs,ident:id?id.files:[]};}

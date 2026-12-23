@@ -72,7 +72,7 @@ function acceptJob(i){
 }
 function nearLoc(){let b=null,bd=26;for(const l of LOCS){const d=Math.hypot(l.x-bodyX(),l.z-bodyZ());if(d<bd){bd=d;b=l;}}return b;}
 function interact(){
-  if(sledUse())return;if(skiUse())return;
+  if(sledUse()||skiUse()||shiftUse())return;
   if(sitUse())return;
   if(bikesUse())return;
   if(ferryUse())return;if(cargoUse())return;
