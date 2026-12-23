@@ -49,6 +49,9 @@ NEAR_ORDER.splice(NEAR_ORDER.indexOf('hotel'),0,'ski');
 PLK.sled={name:'Sled dogs',near:'Sled dogs',col:'#c4501e',fg:'#fff',pri:5.1};
 PLG.sled={f:'M12 11.400c2.600 0 5.400 3.200 5.400 5.600c0 1.900-1.400 2.700-2.800 2.700c-1.100 0-1.700-.5-2.600-.5s-1.500.5-2.600.5c-1.400 0-2.800-.8-2.800-2.700c0-2.400 2.800-5.600 5.400-5.600zM6.600 10.400a2.100 2.600 0 1 1-4.200 0a2.100 2.600 0 1 1 4.200 0M11.200 6.400a2.100 2.700 0 1 1-4.200 0a2.100 2.700 0 1 1 4.200 0M17 6.400a2.100 2.700 0 1 1-4.200 0a2.100 2.700 0 1 1 4.200 0M21.600 10.400a2.100 2.600 0 1 1-4.200 0a2.100 2.600 0 1 1 4.200 0'};
 NEAR_ORDER.splice(NEAR_ORDER.indexOf('hotel'),0,'sled');
+PLK.fair={name:'Theme park',near:'Theme park',col:'#f2902c',fg:'#23406e',pri:6.2};
+PLG.fair={s:'M19.200 11a7.200 7.200 0 1 1-14.400 0a7.200 7.200 0 1 1 14.400 0M12 11L7.800 20.600M12 11L16.200 20.600M12 3.800v14M4.800 11h14.400',f:'M13.800 11a1.800 1.800 0 1 1-3.600 0a1.800 1.800 0 1 1 3.600 0'};
+NEAR_ORDER.push('fair');
 const _pls=new Map();
 /* one icon as a little canvas, px across, kept for next time */
 function plcSprite(k,px){px=Math.round(px);const id=k+px;let c=_pls.get(id);if(c)return c;const K=PLK[k],G=PLG[k];c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d');g.scale(px/32,px/32);
@@ -73,6 +76,7 @@ function placeList(){
   for(const q of QUAYS){const n=q.name+' Harbour';add('harbour',n,q.x,q.z0,{name:n,type:'harbour',x:q.x,z:q.z0,y:QUAY_H});}
   if(typeof STNS!=='undefined')for(const S of STNS)if(S.road){const p=S.road.pts[S.road.n-1];add('station',S.name+' Station',S.x,S.z,{name:S.name+' Station',type:'station',x:p.x,z:p.z,y:p.y});}
   homePlaces(add,way);skiPlaces(add,way);sledPlaces(add,way);horsePlaces(add,way);nvPlaces(add,way);shearPlaces(add,way);for(const j of JOBS_)if(j.place)j.place(add,way);
+  if(LANDS.dalmalio)add('fair','Festamar',43600,-8300,{name:'Festamar',type:'fair',x:43600,z:-8512,y:9});   /* js/dmpark.js */
   L.sort((a,b)=>PLK[b.k].pri-PLK[a.k].pri);return _plc=L;
 }
 const destPlace=d=>d?placeList().find(p=>p.way===d)||placeList().find(p=>Math.hypot(p.way.x-d.x,p.way.z-d.z)<3)||null:null;
