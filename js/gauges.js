@@ -20,7 +20,9 @@ const speedoMax=()=>Math.max(UNIT.mph?140:220,Math.ceil(BT.top*3.6*uF()/20)*20+2
 /* ---------- small things every face needs ---------- */
 const gF=(D,w,sz,serif)=>{D.font=w+' '+sz+'px '+(serif?'Georgia, "Times New Roman", serif':'Rubik, sans-serif');};
 function gText(D,s,x,y,sz,c,o){o=o||{};gF(D,o.w||'700',sz,o.serif);D.fillStyle=c;D.textAlign=o.al||'center';D.textBaseline='middle';D.fillText(s,x,y);D.textBaseline='alphabetic';}
-function gSign(D,x,y,r,lim,hot){D.fillStyle='#d8282a';D.beginPath();D.arc(x,y,r,0,7);D.fill();D.fillStyle=hot?'#ffe08a':'#fff';D.beginPath();D.arc(x,y,r*.75,0,7);D.fill();gText(D,lim,x,y+r*.06,r*(lim>99?.66:.82),'#111',{w:'900'});}
+/* no limit: the white disc with a stripe through it */
+function gSign(D,x,y,r,lim,hot){if(!lim){D.save();D.fillStyle='#fff';D.strokeStyle='#16181c';D.lineWidth=r*.07;D.beginPath();D.arc(x,y,r*.95,0,7);D.fill();D.stroke();D.clip();D.lineWidth=r*.36;D.beginPath();D.moveTo(x-r*.8,y+r*.8);D.lineTo(x+r*.8,y-r*.8);D.stroke();D.restore();return;}
+  D.fillStyle='#d8282a';D.beginPath();D.arc(x,y,r,0,7);D.fill();D.fillStyle=hot?'#ffe08a':'#fff';D.beginPath();D.arc(x,y,r*.75,0,7);D.fill();gText(D,lim,x,y+r*.06,r*(lim>99?.66:.82),'#111',{w:'900'});}
 function gLamp(D,x,y,k,c){D.save();D.translate(x,y);D.scale(k,k);D.strokeStyle=D.fillStyle=c;D.lineWidth=5;D.beginPath();D.arc(7,0,17,-Math.PI/2,Math.PI/2);D.closePath();W.light===2?D.stroke():D.fill();for(let i=0;i<4;i++){const q=-13+i*8.6;D.beginPath();D.moveTo(-3,q);D.lineTo(-23,q+(W.light===1?0:6));D.stroke();}D.restore();}
 const lampCol=off=>W.light===2?off:W.light?'#4a9dff':'#5fe08a';
 function gArrow(D,x,y,s,k,c){D.fillStyle=c;D.beginPath();for(const[a,b]of[[24,0],[0,-17],[0,-8],[-20,-8],[-20,8],[0,8],[0,17]])D.lineTo(x+s*a*k,y+b*k);D.closePath();D.fill();}

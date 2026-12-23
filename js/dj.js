@@ -200,7 +200,7 @@ MSG.th.roz=[];MSG.opt.roz=[];MSG.q.roz=[];MSG.un.roz=0;
 let _djI=13;
 function djInvite(){const s=CLUB.sh;if(!s||MSG.told.dj||!MSG.told.club||MSG.step!==9||(P.done||0)<2||P.job||SHF.on||MSG.q.dispatch.length||!(W.hour>18.6||W.hour<2)||Math.hypot(s.x-bodyX(),s.z-bodyZ())>1800)return;told('dj');tell('roz',['Hiya. Roz, I run The Velvet Gasket. My DJ\'s got his arm stuck in a vending machine. Long story. He\'s fine.','Fancy a set? Six records, and I\'ll show you which end\'s which. Come and find me at the stage.'],[['On my way',()=>{const p=placeList().find(q=>q.k==='club');if(p)setWay(p.way);tell('roz',['You star. Wear something you can sweat in.']);},'dj'],['Maybe later',()=>tell('roz',['We\'re here every night. So is the vending machine.']),'dj']]);}
 const DJ_ORD=['calm','up','sing','up','calm','sing'];
-addJob({},{id:'dj',who:'Roz',name:'DJ at The Velvet Gasket',what:'Aldbury. Two decks, a mixer and whoever\'s on the floor',pay:'£80 to £190',apron:false,flour:false,len:350,more:70,
+addJob({},{id:'dj',who:'Roz',name:'DJ at The Velvet Gasket',what:'Aldbury. Two decks, a mixer and whoever\'s on the floor',pay:'£800 to £1,900',apron:false,flour:false,len:350,more:70,
   at:()=>CLUB.sh||SHELLS.find(q=>q.type==='club')||{x:0,z:0},way(){const p=placeList().find(q=>q.k==='club');return p?p.way:START;},
   ticket(i,r){const o=Math.floor(shiftHash(SHF.on?SHF.on.key:'a')%3)*2;return{want:DJ_ORD[(i+o)%6],wait:92};},gap:()=>1e9,
   near(){if((_djI-=.016)<0){_djI=5;djInvite();}const s=CLUB.sh;return SHF.on&&SHF.on.job===this||!!s&&Math.abs(s.x-bodyX())<95&&Math.abs(s.z-bodyZ())<95;},

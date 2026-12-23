@@ -53,6 +53,8 @@ function norvaleTowns(){const P_=n=>PLACES.find(p=>p.name===n&&p.land);
     addPad(s.x,s.z,Math.max(w,d)*.55,s.y);const rot=Math.atan2(s.ox,s.oz);YARD_BITS.push({name,x:s.x,z:s.z,y:s.y-.1,rot});plotTake(s.x,s.z,Math.max(w,d)*.62);addRect(s.x,s.z,w/2,d/2,rot);};
   big('Varnholt','church',9,19,120);big('Edelfirn','church',9,19,90);big('Tindal','church',9,19,60);big('Klarsee','church',9,19,80);big('Grubenau','minehead',14,15,150);
   placeNvTown();
+  /* last, so nothing that's already there moves */
+  addFuel(P_('Tindal'),1);
   for(const l of LOCS){l.land=landOf(l.x,l.z);if(l.type==='town'&&!towns.includes(l))towns.push(l);}}
 /* ---------- parking courts: a patch of tarmac with marked bays on one side of a building, where there's room ---------- */
 const COURTS=[],YARDS=[];

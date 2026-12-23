@@ -3,6 +3,9 @@ const UNIT={mph:false};try{UNIT.mph=localStorage.getItem('lm-mph')==='1';}catch(
 const uF=()=>UNIT.mph?.621371:1,uName=()=>UNIT.mph?'mph':'km/h',uSpd=k=>Math.round(k*uF());
 /* limits come out as the round numbers you'd see on a sign */
 const uLim=k=>UNIT.mph?({10:5,15:10,20:10,30:20,40:25,50:30,60:40,70:45,80:50,90:55,100:60,110:70}[k]||Math.round(k*.0621371)*10):k;
+/* what you may do on a road drawn up for k: town streets 60, main roads through towns 100, the 90s 180, and as fast as you like on
+   everything else (0). The roads keep their old numbers, because the traffic still drives by those */
+const limOf=k=>k<=30?60:k===50?100:k===90?180:0,overLim=(kmh,lim)=>lim>0&&kmh>lim+8;
 /* the wheel moves the limiter 10 km/h or 5 mph at a time */
 function limStep(d){const f=uF(),s=UNIT.mph?5:10,lo=UNIT.mph?20:30,v=P.v*3.6*f,c=P.limiter*f,n=c?Math.round((c+d*s)/s)*s:(d>0?Math.ceil(v/s-1e-6):Math.floor(v/s))*s;P.limiter=Math.max(lo,n)/f;if(d>0&&P.limiter>=BT.limTop)P.limiter=0;}
 function setUnits(m){UNIT.mph=!!m;try{localStorage.setItem('lm-mph',m?'1':'0');}catch(_){}showUnits();if(typeof GAUGE!=='undefined'&&GAUGE.q)dashTimer=0;}

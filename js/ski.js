@@ -186,7 +186,8 @@ function skiStep(dt,live){const K=live&&!phoneOpen?keys:{},kit=SKIKIT[Math.max(0
     af-=clamp(dr,0,Math.abs(vf)/Math.max(dt,.001)+Math.abs(af))*Math.sign(vf||af);
     /* pushing along */
     const po=w&&!SK.tum&&vf<SKT.walk&&!hard?1:0;SK.push=lerp(SK.push,po,Math.min(1,dt*5));if(po){af+=SKT.push*(1-Math.max(0,vf)/SKT.walk)*(1-SK.pl)+Math.max(0,-(ax*fx+az*fz))*.75;SK.ph+=dt*4.6;}
-    if(s&&vf<.25){SK.back=Math.min(1,SK.back+dt*2);if(SK.back>.8&&!SK.tum)vf=lerp(vf,-.9,Math.min(1,dt*4)),af=0;}else SK.back=0;
+    /* shuffling back is for the flat. On a slope, holding the brake keeps you where you are */
+    if(s&&vf<.25&&Math.abs(ax*fx+az*fz)<.55){SK.back=Math.min(1,SK.back+dt*2);if(SK.back>.8&&!SK.tum)vf=lerp(vf,-.9,Math.min(1,dt*4)),af=0;}else SK.back=0;
     vf+=af*dt;if(!w&&!SK.back&&Math.abs(vf)<.22&&Math.abs(ax*fx+az*fz)<.42)vf=0;
     if(Math.hypot(vf,vr)>42){const k=42/Math.hypot(vf,vr);vf*=k;vr*=k;}
     const F=[-Math.sin(SK.yaw),-Math.cos(SK.yaw)];SK.vx=fx*vf+rx*vr;SK.vz=fz*vf+rz*vr;

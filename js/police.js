@@ -38,7 +38,7 @@ function watchRiding(dt){
   /* breadcrumbs, for the patrol car to follow */
   const T=POL.trail,l=T[T.length-1];if(!l||Math.hypot(l.x-P.pos.x,l.z-P.pos.z)>1.6){if(l&&Math.hypot(l.x-P.pos.x,l.z-P.pos.z)>30)T.length=0;T.push({x:P.pos.x,z:P.pos.z,y:P.pos.y,yaw:P.yaw});if(T.length>160)T.shift();}
   if(P.foot||AB.bike>=0||onCircuit()){POL.sig=null;return;}
-  const lim=P.lastLim||50,ov=kmh-lim;if(r&&r.on&&ov>Math.max(14,lim*.16)){POL.speedT+=dt;if(POL.speedT>4){POL.speedT-=4;offence('speeding',.02+.035*Math.min(ov,110)/50,ov);}}else POL.speedT=Math.max(0,POL.speedT-dt*2);
+  const lim=P.lastLim??100,ov=kmh-lim;if(lim&&r&&r.on&&ov>Math.max(14,lim*.16)){POL.speedT+=dt;if(POL.speedT>4){POL.speedT-=4;offence('speeding',.02+.035*Math.min(ov,110)/50,ov);}}else POL.speedT=Math.max(0,POL.speedT-dt*2);
   /* over the stop line on red */
   const s=sigAhead(P.pos.x,P.pos.z,P.yaw),q=POL.sig;if(s&&q&&s.a===q.a&&q.d>0&&s.d<=0&&P.v>2.5&&sigPhase(s.S,s.a.grp)===0)offence('red',.5);POL.sig=s;
   if(r&&P.v>7){const pave=!r.on&&r.d<r.r.half+3&&pavedAt(P.pos.x,P.pos.z,r.y)!==null;POL.pavT=pave?POL.pavT+dt:0;if(POL.pavT>2.5){POL.pavT=0;offence('pavement',.4);}

@@ -406,7 +406,7 @@ PALS.hedda={name:'Hedda',sub:'Edelfirn mountain rescue',col:'#c4281e',i:'H',opts
 MSG.th.hedda=[];MSG.opt.hedda=[];MSG.q.hedda=[];MSG.un.hedda=0;
 let _mrI=9;
 function mrInvite(){if(MSG.told.rescue||MSG.step!==9||!P.done||P.job||SHF.on||MSG.q.dispatch.length||visaBars(MRP.x,MRP.z)||Math.hypot(MRP.x-bodyX(),MRP.z-bodyZ())>2400)return;told('rescue');tell('hedda',['Good day. Hedda, mountain rescue at Edelfirn. Maud says you are careful with parcels. I have people.','Nobody is badly hurt. They are cold, or stuck, or embarrassed. Skis, a sledge and a dog are provided. It pays.'],[['On my way',()=>{setWay(MRP.way);tell('hedda',['Good. Bruno is already standing up.']);},'mr'],['Maybe later',()=>tell('hedda',['The mountain is not going anywhere.']),'mr']]);}
-addJob({},{id:'rescue',who:'Hedda',name:'Mountain rescue at Edelfirn',what:'Edelfirn. Skis, a sledge and a dog who knows where they are',pay:'£120 to £230',apron:false,flour:false,len:600,more:330,
+addJob({},{id:'rescue',who:'Hedda',name:'Mountain rescue at Edelfirn',what:'Edelfirn. Skis, a sledge and a dog who knows where they are',pay:'£1,200 to £2,300',apron:false,flour:false,len:600,more:330,
   at:()=>MRP,way:()=>MRP.way,ticket:mrTicket,gap:()=>1e9,
   near(){if((_mrI-=.016)<0){_mrI=5;mrInvite();}return SHF.on&&SHF.on.job===this||bodyZ()<NV_Z-3000&&Math.hypot(bodyX()-MRP.x,bodyZ()-MRP.z)<(shiftMates(this).length?3500:480)||Math.hypot(bodyX()-MRT.x,bodyZ()-MRT.z)<300;},
   far(){for(const s of MR.sl)s.g.visible=false;if(MR.who)MR.who.g.visible=false;MR.hg.visible=MR.glowM.visible=MRL.g.visible=false;mrGoatDraw(false);if(MR.pad)MR.pad.visible=false;for(const m of[MR.mat,MR.spl,...MR.str,MR.bl,MR.mug])m.visible=false;MR.C=null;},

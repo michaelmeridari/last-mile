@@ -22,7 +22,7 @@ const nvStays=(b,cy,cz,R,x0,x1,L,r)=>{for(const a of L)for(const s of[-1,1]){con
 const nvFold=(b,s,Q,col)=>{b.ink(col);const q=Q.map(p=>b.pt([p[0]*s,p[1],p[2]]));for(let i=1;i<q.length-1;i++)s>0?b.tri(q[0],q[i],q[i+1],b.C):b.tri(q[0],q[i+1],q[i],b.C);};
 
 Object.assign(FLSPEC,{
-/* 1936: the mountain post. A pressed frame, one big pot leaning into the wind, leaf springs, leg shields and proper luggage */
+/* 1936: the mountain post. A pressed frame, one big pot leaning into the wind, leaf springs and proper luggage */
 postillion(S){const{B,F,T,A,G,X,Y}=S,R=.345,rz=.70,fz=-.775;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.98,-.45],rake:.43,hip:[.920,.41],lean:.07,fpl:-.03,foot:[.215,.385,.02],down:[-.37,.10,.12],grip:{at:[.400,1.150,-.290],dir:[.90,-.01,.42]},dash:[1.212,-.435],
     mir:{at:[.43,1.355,-.40],w:.066,h:.066,p:2,from:[.335,1.16,-.355],col:'blk'},lid:[0,.985,.36],box:[0,.905,.79],tilt:.12});
   S.WF=flWheel(R,.050,{rim:'blk',n:20,drum:.092,ds:-1});S.WR=flWheel(R,.054,{rim:'blk',n:20,drum:.098,ds:-1});
@@ -45,9 +45,6 @@ postillion(S){const{B,F,T,A,G,X,Y}=S,R=.345,rz=.70,fz=-.775;Object.assign(S.cfg,
   X.ink('nic').turn([.168,.246,.20],[0,.02,1],[[0,.022],[.04,.044],[.07,.047],[.38,.047],[.42,.040]],20);X.loft([[.605,.040,.038],[.67,.032,.052],[.76,.013,.084],[.77,.011,.086]].map(([z,w,h])=>{const l=[];for(let i=0;i<18;i++){const a=(i+.5)/18*6.28319;l.push([.168+Math.sign(Math.cos(a))*Math.pow(Math.abs(Math.cos(a)),.7)*w,.254+Math.sin(a)*h*.9,z]);}return l;}));S.cfg.ex=[.168,.254,.46];B.ink('blk').rod([.13,.28,.50],[.10,.335,.62],.007);
   /* sprung saddle and a pad for whoever's getting a lift */
   flSaddle(S,[[.115,.010,.845,.006,.012,2],[.13,.040,.849,.016,.026,2.3],[.23,.060,.850,.020,.034,2.4],[.33,.110,.853,.024,.046,2.6],[.43,.154,.862,.030,.048,2.8],[.51,.158,.871,.032,.046,2.8],[.555,.126,.875,.026,.034,2.5],[.57,.05,.875,.01,.014,2]],'lea',[.090,.740,.495,.826]);B.ink('blk').rod([-.090,.730,.495],[.090,.730,.495],.011);B.rod([0,.81,.27],[0,.730,.495],.011);
-  /* leg shields: a bent sheet each side, piped in white, with a leather flap along the bottom */
-  for(const s of[-1,1]){const sh=(u,y)=>[s*lerp(.118,.318-.055*smooth(.62,.80,y),u),y,-.405+.045*u+.10*u*u-.10*smooth(.42,.27,y)*0-(y-.30)*.055];A.ink('body');const Q=[];for(let j=0;j<=10;j++){const y=lerp(.34,.80,j/10),l=[];for(let i=0;i<=8;i++)l.push(sh(i/8,y));Q.push(l);}A.loft(Q,{open:true});B.ink('yel').pipe([...Array.from({length:7},(_,i)=>sh(1,lerp(.34,.80,i/6))),...Array.from({length:4},(_,i)=>sh(1-(i+1)/4,.80))],.0062,6,30);
-    B.ink('tan').loft([.345,.29,.235].map((y,k)=>Array.from({length:9},(_,i)=>{const q=sh(i/8,.34);return[q[0],y,q[2]-.004-.012*k+(k===2?.008*Math.sin(i*2.1):0)];})),{open:true});B.ink('brs');for(const u of[.12,.5,.88]){const q=sh(u,.352);B.ball([q[0],q[1],q[2]-.006],.007);}}
   flPegs(S,.205,.262,.02,.10);B.ink('nic').pipe([[.125,.33,.04],[.17,.31,-.04],[.180,.33,-.09]],.007,7);B.ink('rub').rod([.158,.332,-.09],[.215,.332,-.09],.012);B.ink('nic').pipe([[.10,.40,.13],[.152,.42,.15],[.165,.60,.19]],.009,7);B.ink('rub').rod([.15,.60,.19],[.225,.60,.19],.013);
   /* mudguards with a stripe, a wide carrier, two leather panniers and the horn */
   A.ink('body');flGuard(A,R,rz,R+.036,.086,.70,3.28,{val:.055,crown:.018});S.cfg.tail=[0,.62,.30];A.ink('blk');for(const e of[-.028,.028])A.pipe([1.0,1.5,2.0,2.5,3.1].map(a=>{const q=flArc(R,rz,R+.0535,a);return[e,q[1],q[2]];}),.0026,4,20);
