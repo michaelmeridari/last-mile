@@ -36,8 +36,8 @@ const BEST={};try{Object.assign(BEST,JSON.parse(localStorage.getItem('lm-best')|
 /* the best scores of whoever you've ridden with, for the board in Pixel Pit */
 const RIVALS={};try{const o=JSON.parse(localStorage.getItem('lm-rivals')||'{}');for(const n of Object.keys(o).slice(0,12)){const k=cleanRival(n);if(k)RIVALS[k]={};for(const id in GAMES)if(k&&Number.isFinite(o[n][id]))RIVALS[k][id]=Math.min(99999,Math.floor(o[n][id]));}}catch(_){}
 function cleanRival(n){n=String(n||'').replace(/[^\p{L}\p{N} '._-]/gu,'').trim().slice(0,14);return n&&!['__proto__','constructor','prototype'].includes(n)?n:'';}
-function bestState(){const a=Object.keys(GAMES).map(id=>BEST[id]||0);return hrunBestState(skiBestState(a.some(v=>v)?a:null));}
-function heardBest(name,a){if(!Array.isArray(a))return;const n=cleanRival(name);if(!n)return;const mine=RIVALS[n]||(Object.keys(RIVALS).length<12?RIVALS[n]={}:null);if(!mine)return;let ch=false;skiHeardBest(n,a);hrunHeardBest(n,a);
+function bestState(){const a=Object.keys(GAMES).map(id=>BEST[id]||0);return hrunBestState(shiftBests(skiBestState(a.some(v=>v)?a:null)));}
+function heardBest(name,a){if(!Array.isArray(a))return;const n=cleanRival(name);if(!n)return;const mine=RIVALS[n]||(Object.keys(RIVALS).length<12?RIVALS[n]={}:null);if(!mine)return;let ch=false;skiHeardBest(n,a);shiftHeardBest(n,a);hrunHeardBest(n,a);
   Object.keys(GAMES).forEach((id,i)=>{const v=a[i];if(!Number.isFinite(v)||v<1||v>99999)return;const s=Math.floor(v),was=mine[id];if(was!==undefined&&s<=was)return;mine[id]=s;ch=true;if(was!==undefined&&BEST[id]&&s>BEST[id]&&was<=BEST[id])note('Games',n+' has beaten your '+GAMES[id].name+' score: '+s);});
   if(ch){try{localStorage.setItem('lm-rivals',JSON.stringify(RIVALS));}catch(_){}drawLeaderboard();}}
 function renderGameList(){const gl=$('gList');gl.innerHTML='';for(const id of OWNED){const b=document.createElement('button');b.textContent=GAMES[id].name;b.className=id===curGame?'on':'';b.onclick=()=>{snek.on=false;curGame=id;renderGameList();drawSnek();$('snM').textContent='Tap to play · '+GAMES[id].help;};gl.appendChild(b);}}
@@ -71,7 +71,7 @@ function phoneHTML(night){
   let h=BACK;
   if(phApp==='bank'){h+=C('BALANCE',`<div class="big">${cash}</div>${P.cash<0?'<div class="dim">In the red. Fines and fuel can take you below zero.</div>':''}`);if(P.loan>0)h+=C('LOAN',`<div class="row"><b>£${Math.ceil(P.loan)}</b><span class="dim">to pay back</span></div><div class="dim">A quarter of each delivery goes on it</div>`);
     h+=C('RECENT',(P.ledger||[]).slice(-6).reverse().map(e=>`<div class="row"><span>${e[0]}</span><span style="color:${e[1]<0?'#ff8a7a':'#7cf2a0'}">${e[1]<0?'−':'+'}£${Math.abs(Math.round(e[1]))}</span></div>`).join('')||'<div class="dim">Nothing yet</div>');}
-  if(phApp==='jobs'){
+  if(phApp==='jobs'){h+=shiftsPhone();
     if(P.job){const j=P.job,rd=routeDist(j.dest);h+=C('CURRENT · '+j.tier.name.toUpperCase(),`<b>${j.cargo}</b><div class="dim">${{bay:'Waiting in bay '+(myBay()+1)+' at '+j.from.name,hand:'In your hands',bike:'On the bike',shelf:'Put away. Tell the desk'}[j.at]}</div><div class="row"><span>To ${j.dest.name}</span><span>${(rd/1000).toFixed(1)} km</span></div><div class="row"><span>${j.left>=0?fmtTime(j.left)+' left':'Late'}</span><span>Condition ${Math.round(j.cond)}%</span></div><div class="row" style="margin-top:8px">${W.dropT>performance.now()?'<button class="tog wide" data-act="dropyes" style="background:#ff7a6a;color:#1b1230">Cancel it, lose 1 reputation</button>':'<button class="tog wide" data-act="drop">Cancel this job</button>'}</div>`);}
     h+=C('DEPOTS',towns.filter(t=>!visaBars(t.x,t.z)).map(t=>{const d=routeDist(t),others=towns.filter(x=>x!==t&&!visaBars(x.x,x.z)).map(x=>netDist(t,x)),avail=TIERS.filter(ti=>!ti.rep||P.rep>=ti.rep);
       const lo=payFor(avail.reduce((a,b)=>a.rate<b.rate?a:b),Math.min(...others)),hi=payFor(avail.reduce((a,b)=>a.rate>b.rate?a:b),Math.max(...others));
@@ -216,7 +216,7 @@ function drawGPS(){
   /* where to, how far, and how long you've got */
   const J=dest&&(P.job&&P.job.dest===dest?P.job:COOP.ride&&COOP.ride.job.dest===dest?COOP.ride.job:null);
   g.fillStyle='rgba(12,10,29,.85)';g.fillRect(0,0,256,dest?56:40);g.fillStyle=dest?'#5fe3ff':'#8a93a8';let q=20;g.font='800 20px Rubik, sans-serif';g.textAlign='center';const nm=dest?dest.name+(dest.type==='town'&&!J?' depot':''):(rd||'GPS');while(g.measureText(nm).width>240)g.font='800 '+(--q)+'px Rubik, sans-serif';g.fillText(nm,128,dest?23:27);
-  if(dest){g.font='800 18px Rubik, sans-serif';g.fillStyle='#fff';g.textAlign=J?'left':'center';g.fillText((routeDist(dest)/1000).toFixed(1)+' km',J?12:128,46);if(J){g.textAlign='right';g.fillStyle=J.left<0?'#ff6a5a':J.left<30?'#ffb347':'#7cf2a0';g.fillText(J.left>=0?fmtTime(J.left):'LATE',244,46);}g.textAlign='center';}
+  if(dest){g.font='800 18px Rubik, sans-serif';g.fillStyle='#fff';g.textAlign=J?'left':'center';g.fillText((routeDist(dest)/1000).toFixed(1)+' km',J?12:128,46);if(J){g.textAlign='right';g.fillStyle=J.left<0?'#ff6a5a':J.left<30?'#ffb347':'#7cf2a0';g.fillText(J.say||(J.left>=0?fmtTime(J.left):'LATE'),244,46);}g.textAlign='center';}
   g.fillStyle='rgba(12,10,29,.85)';g.fillRect(0,222,256,34);g.fillStyle='#fff';g.font='700 '+(info.length>26?13:17)+'px Rubik, sans-serif';g.fillText(dest?info:(rd?'':info),128,245);
 }
 

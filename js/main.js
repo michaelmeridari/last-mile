@@ -119,7 +119,7 @@ function frame(now){
 
   const limNow=P.lastLim||30;
 
-  updateMessages(dt,live);updateCoop(dt,live);updateCargo();updateMyself(dt||0);updateTraffic(dt,live);updatePeople(dt,live);
+  updateMessages(dt,live);updateCoop(dt,live);updateCargo();updateShift(dt,live);updateMyself(dt||0);updateTraffic(dt,live);updatePeople(dt,live);
   updateHomes(dt,live);updateNvTown(dt,live);
   P.crashT-=dt;P.shake=Math.max(0,P.shake-dt*1.5);
 
@@ -145,7 +145,7 @@ function frame(now){
   updateTrafficAudio(camera);updateAmbience(dt,live);
   updateClub(dt,live);
   updateBikes(dt,live);
-  updateCinema(dt,live);updateSit(dt,live);updateSki(dt,live);updateHorses(dt,live);
+  updateCinema(dt,live);updateSit(dt,live);updateSki(dt,live);updateHorses(dt,live);shiftEye(dt);
   /* rain particles */
   const snowy=landOf(cw.x,cw.z)==='norvale';updateSnow(dt,cw);
   rainMat.opacity=W.rain*.55;rainL.visible=W.rain>.02&&!snowy;RAIN_Y=cw.y-3;
@@ -194,7 +194,7 @@ function frame(now){
   if(live)pr=bikesPrompt(pr);
   if(live)pr=borderPrompt()||pr;
   fireTick(dt);if(live){petTick(dt);pr=petPrompt(pr);}else PET.o=null;
-  pr=horsePrompt(skiPrompt(sitPrompt(pr,live),live),live);
+  pr=horsePrompt(skiPrompt(sitPrompt(shiftPrompt(pr,live),live),live),live);
   if(HINT.t>0){HINT.t-=Math.max(dt,.016);pr=HINT.s;}
   $('prompt').style.display=pr?'block':'none';$('prompt').textContent=keyText(pr);
   P.gpsT=(P.gpsT||0)-Math.max(dt,.016);
