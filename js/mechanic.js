@@ -214,7 +214,7 @@ const ME_ITEM={la:[-.715,.845],ba:[.235,.535],se:[.40,.800],ex:[1.000,.747],en:[
 const meShown=(o,h)=>h==='la'?o.n.lp>.5:h==='ba'?o.n.pa>.5:h==='se'?o.n.ts>.5:true;
 
 /* ---- at the ramp ---- */
-function meView(K,W,k,now){const o=W.o,v=meV(o,k);W.vk0=W.view;W.view=k;W.id=meVid(+o.id[1],k);W.u=v.u;W.w=k==='all'?v.w:[v.y-meHh(v)*.86,v.w[1]];W.cu=v.x+(v.u[1]-v.u[0])*.08;W.cw=v.y;W.speed=k==='all'?1.05:.72;W.vt=now?1:0;W.pe=W.eye.slice();W.pl=W.look.slice();W.pf=W.fov;W.turn=null;W.pull=W.held=false;W.told=0;shiftDirty();if(k!=='all'&&!now)sfx('step-wood',.14);}
+function meView(K,W,k,now){const o=W.o,v=meV(o,k);W.vk0=W.view;W.view=k;W.id=meVid(+o.id[1],k);{const q=k==='all'?0:4.95*.082*meTrayF(v)/.58;W.u=[Math.min(v.u[0],v.x-q),Math.max(v.u[1],v.x+q)];}W.w=k==='all'?v.w:[v.y-meHh(v)*.86,v.w[1]];W.cu=v.x+(v.u[1]-v.u[0])*.08;W.cw=v.y;W.speed=k==='all'?1.05:.72;W.vt=now?1:0;W.pe=W.eye.slice();W.pl=W.look.slice();W.pf=W.fov;W.turn=null;W.pull=W.held=false;W.told=0;shiftDirty();if(k!=='all'&&!now)sfx('step-wood',.14);}
 /* the view leans a little with your hand; shiftEye adds its own bit of lean, which is taken off again here */
 function meLook(W,dt){const v=meV(W.o,W.view),zp=ME_ZP(W.o),s=smooth(0,1,W.vt=Math.min(1,W.vt+dt*2.8)),lean=(W.cu-v.x)*.06,E=[v.x+lean,v.y+v.h,-(zp+v.d)],L=[v.x+lean,v.y-.02,-zp-.03];W.ee=W.ee||E.slice();W.ll=W.ll||L.slice();if(W.vt<=dt*2.8+.001){W.e0=W.ee.slice();W.l0=W.ll.slice();W.f0=W.ff||v.fov;}
   for(let i=0;i<3;i++){W.ee[i]=W.e0?lerp(W.e0[i],E[i],s):E[i];W.ll[i]=W.l0?lerp(W.l0[i],L[i],s):L[i];}W.ff=W.f0?lerp(W.f0,v.fov,s):v.fov;W.fov=W.ff;W.eye[0]=W.ee[0]-W.cu*.10;W.eye[1]=W.ee[1];W.eye[2]=W.ee[2];W.back=Math.max(.95,.06-W.ee[2]);W.look[0]=W.ll[0]-W.cu*.10;W.look[1]=W.ll[1];W.look[2]=(W.ll[2]-.10*W.cw)/.90;}
