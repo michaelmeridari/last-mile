@@ -143,7 +143,7 @@ const BA_N=26;
 function baDrop(polys,x,y,r,c){for(const p of polys){const a=p.a;for(let i=0;i<a.length;i+=2){const dx=a[i]-x,dy=a[i+1]-y,d2=dx*dx+dy*dy+1e-6,k=Math.sqrt(1+r*r/d2);a[i]=x+dx*k;a[i+1]=y+dy*k;}}
   const a=new Float32Array(BA_N*2);for(let i=0;i<BA_N;i++){const t=i/BA_N*6.28319;a[i*2]=x+Math.cos(t)*r;a[i*2+1]=y+Math.sin(t)*r;}polys.push({c,a});}
 function baDrag(polys,x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,l2=dx*dx+dy*dy;if(l2<1e-6)return;for(const p of polys){const a=p.a;for(let i=0;i<a.length;i+=2){const t=clamp(((a[i]-x0)*dx+(a[i+1]-y0)*dy)/l2,0,1),ex=a[i]-x0-dx*t,ey=a[i+1]-y0-dy*t,k=Math.exp(-(ex*ex+ey*ey)/.011)*.92;a[i]+=dx*k;a[i+1]+=dy*k;}}}
-function baArt(V,art){if(!V.polys||V.pn>art.length){V.polys=[];V.pn=0;}for(;V.pn<art.length;V.pn++){const[x,y,r]=art[V.pn],q=art[V.pn-1],P0=V.polys;if(r===0){if(q)baDrag(P0,q[0],q[1],x,y);continue;}const mv=q?Math.hypot(q[0]-x,q[1]-y):0;if(mv>.10&&P0.length)baDrop(P0,x,y,r*1.30,0);baDrop(P0,x,y,r,1);}return V.polys;}
+function baArt(V,art){if(!V.polys||V.pn>art.length||V.pn&&V.lr!==art[V.pn-1][2]){V.polys=[];V.pn=0;}for(;V.pn<art.length;V.pn++){const[x,y,r]=art[V.pn],q=art[V.pn-1],P0=V.polys;if(r===0){if(q)baDrag(P0,q[0],q[1],x,y);continue;}const mv=q?Math.hypot(q[0]-x,q[1]-y):0;if(mv>.10&&P0.length)baDrop(P0,x,y,r*1.30,0);baDrop(P0,x,y,r,1);}V.lr=art.length?art[art.length-1][2]:0;return V.polys;}
 function baArtDraw(g,polys,X,R,white,brown){for(const p of polys){const a=p.a;g.fillStyle=p.c?white:brown;g.beginPath();g.moveTo(X(a[0]),R(a[1]));for(let i=2;i<a.length;i+=2)g.lineTo(X(a[i]),R(a[i+1]));g.closePath();g.fill();}}
 /* what does it look like? Drawn small and measured: how much is white, whether it's the same on both sides of a line through the middle,
    how many stripes that line crosses, and whether it's fat at one end and pointed at the other */
@@ -266,7 +266,7 @@ function baBits(o,V,y,R){const p=new GB(),sd=o.id.charCodeAt(1)*3+o.id.charCodeA
 /* redraw only what's changed. live: millilitres on their way in just now */
 function baDraw(o,V,t,live){const B=BA_VES[o.ves],q=live?{...o,es:o.es+live}:o,fill=Math.min(1.03,baFill(q)),y=.008+(B.h-.013)*Math.pow(fill,o.ves==='c'||o.ves==='s'?.72:.94),R=lerp(B.r,B.R,(o.ves==='c'||o.ves==='s')?Math.pow(y/B.h,.55):y/B.h)*(o.ves==='c'||o.ves==='s'?.93:.955),any=fill>.012;V.h=B.h;V.R0=B.R;V.y=y;V.R=R;
   V.surf.visible=any;if(any){V.surf.position.y=y;V.surf.scale.set(R,1,R);}if(V.col){V.col.visible=any;if(any){V.col.scale.set((B.r+R)/2*.985,y-.004,(B.r+R)/2*.985);V.col.position.y=.004+(y-.004)/2;V.colM.color.copy(baColour(q,t)).multiplyScalar(lerp(.95,.8,FX.night.value));}}
-  const x=o.x,tea=o.bag===1?Math.round(baTea(o,t)*24):0,sg=[Math.round(q.es/3),o.wa>>3,o.mi>>3,o.ch|0,o.pu>>3,o.art.length,x.c||0,x.w>4?1:0,tea,o.bag,o.oat].join();if(any&&sg!==V.sig){V.sig=sg;baPaint(q,V,t);}
+  const x=o.x,tea=o.bag===1?Math.round(baTea(o,t)*24):0,sg=[Math.round(q.es/3),o.wa>>3,o.mi>>3,o.ch|0,o.pu>>3,o.art.length?o.art.length+o.art[o.art.length-1][2]:0,x.c||0,x.w>4?1:0,tea,o.bag,o.oat].join();if(any&&sg!==V.sig){V.sig=sg;baPaint(q,V,t);}
   const bg=[x.w||0,x.m||0,x.o||0,x.k||0,x.b||0,x.w?x.c||0:0,o.bag,Math.round(fill*30)].join();if(bg!==V.bsig){V.bsig=bg;baBits(o,V,y,R);}
   if(V.lid){V.lid.visible='htl'.includes(o.pl)&&!(x.w>3);V.lid.position.y=B.h+.001;}}
 
@@ -509,8 +509,8 @@ const S_t=()=>FX.time.value;
 function baPour(K,W,j,c,u,w,dt){const S=wkOn(K),B=BA_VES[c.ves],f=baFill(c),R=B.R*.93;if(j.mi<=1){toast('The jug\'s empty');W.held=false;W.pour=0;return;}
   if(!W.pour){W.pour=1;W.last=null;W.ct=0;}const a=Math.min(j.mi,B.cap*(f<.52?.21:.115)*dt);j.mi-=a;W.flow=f>.52?2:1;wkTone('milk',.030,900+f*900,.8);
   if(f<1.10){const v0=c.mi;baMix(c,a*(1+j.fo*.5),j.T,S.t);c.fo=(c.fo*v0+j.fo*a)/(v0+a);c.mi+=a;c.oat=c.oat===7?7:j.oat;}else if(!W.told){W.told=1;toast('It\'s in the saucer now');sfx('bath-splash',.2);}
-  if(f>.52&&j.fo>.03){W.ct+=dt;if(W.ct>=.062&&c.art.length<50){const x=clamp(u/R,-.94,.94),y=clamp(w/R,-.94,.94),L=W.last,d=L?Math.hypot(x-L[0],y-L[1]):0,q=v=>Math.round(v*45)/45;W.ct=0;
-      if(d>.30&&c.art.length)c.art.push([q(x),q(y),0]);else c.art.push([q(x),q(y),Math.round((.108*(1+j.fo*.55)*(d>.10?.92:1))*180)/180]);W.last=[x,y];}}
+  if(f>.52&&j.fo>.03){W.ct+=dt;if(W.ct>=.062&&c.art.length<44){const x=clamp(u/R,-.94,.94),y=clamp(w/R,-.94,.94),L=W.last,d=L?Math.hypot(x-L[0],y-L[1]):0,q=v=>Math.round(v*45)/45;W.ct=0;
+      if(d>.30&&c.art.length)c.art.push([q(x),q(y),0]);else{const r=.108*(1+j.fo*.55)*(d>.10?.92:1),A=c.art[c.art.length-1],r2=A&&Math.sqrt(A[2]*A[2]+r*r);/* drops in the same place are one bigger drop */if(A&&A[2]&&d<.035&&r2<.49)A[2]=Math.round(r2*180)/180;else c.art.push([q(x),q(y),Math.round(r*180)/180]);}W.last=d<.035&&W.last?W.last:[x,y];}}
   wkTouch(K,j);wkTouch(K,c);}
 function baHandsL(K,W,H){const S=wkOn(K);if(!S)return;const z=baZoneL(K,W.cu,W.cw),j=baObj(K,'jg'),mine=j&&j.pl==='h'&&j.hold===S.slot,c=baAt(K,'m'),u=W.cu,w=W.cw,B=c?BA_VES[c.ves]:null,near=c&&Math.hypot(u-BA_MATU,w-BA_MATW)<.13;let R=[u,.035,w-.01],L=[-.28,.03,.10],rt=.6,lt=.5;
   if(c&&(mine||W.tool)){L=[BA_MATU-B.R-.022,Math.min(.055,B.h*.6),BA_MATW-.012];lt=.35;}
