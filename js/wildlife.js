@@ -34,9 +34,11 @@ const whaleG=(()=>{const p=new GB(),K=new THREE.Color(.13,.155,.18),B=new THREE.
   for(let i=0;i<9;i++)blob(p,[((i%3)-1)*.32,.10+.10*i/3-.02*Math.abs((i%3)-1),-6.1+i*.24],[.055,.04,.055],B);
   fin(p,[[-.65,-.15],[-.1,.32],[.22,.42],[.30,.28],[.62,-.15]],.12,K,UPR(0,1.20,1.55));
   const pec=(C,x,y,z)=>C.copy(z>0?K:W);for(const s of[-1,1]){fin(p,[[0,.55],[1.2,.62],[2.6,.35],[3.7,-.12],[3.9,-.35],[3.0,-.35],[1.6,-.28],[0,-.35]],.12,pec,FLAT(s*1.12,-.72,-2.3,s,.35,.45));fin(p,scaleP(FLUKE,2.25,2.0),.09,pec,FLAT(0,.14,L*.47,s,0));}return p.build();})();
+/* the same outline with its corners rounded */
+const finR=P=>new THREE.CatmullRomCurve3(P.map(q=>new THREE.Vector3(q[0],q[1],0)),true,'catmullrom',.5).getPoints(22).slice(0,-1).map(v=>[v.x,v.y]);
 const sealG=(()=>{const p=new GB(),D=new THREE.Color(.33,.33,.33),B=new THREE.Color(.60,.57,.50);
   body(p,2,[[0,.03,.03,.24],[.03,.085,.075,.24],[.08,.125,.125,.25],[.15,.135,.14,.22],[.24,.19,.19,.10],[.38,.285,.255,.02],[.55,.275,.235,.0],[.72,.19,.165,-.03],[.87,.10,.09,-.08],[.95,.07,.05,-.10],[1,.03,.02,-.10]],(C,t,a)=>{C.copy(D).lerp(B,smooth(.35,.75,a));if(hash2(Math.floor(t*34),Math.floor(a*13))<.24)C.multiplyScalar(.62);});
-  for(const s of[-1,1]){fin(p,[[0,.09],[.16,.06],[.29,-.06],[.27,-.13],[.12,-.12],[0,-.08]],.03,D,FLAT(s*.22,-.14,-.34,s,.5));fin(p,[[0,.05],[.10,-.05],[.15,-.26],[.05,-.28],[0,-.10]],.025,D,FLAT(s*.02,-.10,.93,s,0));blob(p,[s*.075,.295,-.875],[.020,.022,.018],new THREE.Color(.03,.03,.03));for(let k=0;k<3;k++)p.tube([s*.035,.225+k*.012,-.965],[s*.14,.20+k*.03,-.945],.002,.001,3,0xe8e4d8);}blob(p,[0,.262,-.995],[.022,.016,.014],new THREE.Color(.05,.05,.05));return p.build();})();
+  for(const s of[-1,1]){fin(p,finR([[0,.09],[.16,.06],[.29,-.06],[.27,-.13],[.12,-.12],[0,-.08]]),.03,D,FLAT(s*.22,-.14,-.34,s,.5));fin(p,finR([[0,.05],[.10,-.05],[.15,-.26],[.05,-.28],[0,-.10]]),.025,D,FLAT(s*.02,-.10,.93,s,0));blob(p,[s*.075,.295,-.875],[.020,.022,.018],new THREE.Color(.03,.03,.03));for(let k=0;k<3;k++)p.tube([s*.035,.225+k*.012,-.965],[s*.14,.20+k*.03,-.945],.002,.001,3,0xe8e4d8);}blob(p,[0,.262,-.995],[.022,.016,.014],new THREE.Color(.05,.05,.05));return p.build();})();
 
 /* ---- spray and foam ---- */
 const puffT=canTex(64,64,(g,w)=>{const r=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);r.addColorStop(0,'rgba(255,255,255,.95)');r.addColorStop(.45,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,w);});
@@ -68,7 +70,7 @@ const _wv=new THREE.Vector3();let _look={},_wild=0;
 function sighting(kind,x,y,z,dt){if(_look[kind]===undefined)_look[kind]=0;const d=Math.hypot(x-camera.matrixWorld.elements[12],z-camera.matrixWorld.elements[14]);if(d>WILD_SEEN[kind][1]*(1+zoomF*1.2))return;_wv.set(x,y,z).project(camera);if(_wv.z>1||Math.abs(_wv.x)>.75||Math.abs(_wv.y)>.8)return;
   _look[kind]+=dt;if(_look[kind]<.5)return;_look[kind]=-60;const first=!WBOOK[kind];WBOOK[kind]=(WBOOK[kind]||0)+1;try{localStorage.setItem('lm-wild',JSON.stringify(WBOOK));}catch(_){}
   if(first){note('Wildlife book','Spotted: '+WILD_SEEN[kind][0].toLowerCase()+'. '+Object.keys(WILD_SEEN).filter(k=>WBOOK[k]).length+' of '+Object.keys(WILD_SEEN).length+' so far');}}
-const wildBook=()=>Object.entries(WILD_SEEN).map(([k,[n]])=>`<div class="row"><span>${WBOOK[k]?n:'<span class="dim">Not spotted yet</span>'}</span><b>${WBOOK[k]?WBOOK[k]+' time'+(WBOOK[k]>1?'s':''):''}</b></div>`).join('');
+const wildBook=()=>Object.entries(WILD_SEEN).map(([k,[n]])=>`<div class="row"><span>${WBOOK[k]?n:'<span class="dim">Not spotted yet</span>'}</span><b>${WBOOK[k]?WBOOK[k]+' time'+(WBOOK[k]>1?'s':''):''}</b></div>`).join('')+petBook();
 
 function updateSea(dt,live){
   const px=bodyX(),pz=bodyZ(),on=pz>-5200&&px>22500&&px<29500;if(!on){if(_wild){_wild=0;for(const s of SWIM)s.m.visible=false;}return;}_wild=1;
@@ -104,7 +106,7 @@ function updateSeals(dt,live){const px=bodyX(),pz=bodyZ(),t=FX.time.value;if(Mat
   for(const s of SEALS){const d=Math.hypot(s.x-px,s.z-pz),m=s.m;m.visible=d<700;if(!m.visible)continue;
     if(s.swim){const a=t*.10+s.ph;m.position.set(s.x+Math.cos(a)*9,-.42+Math.sin(t*1.3+s.ph)*.06-3*Math.max(0,Math.sin(t*.11+s.ph)-.82)*4,s.z+Math.sin(a)*7);m.rotation.set(.75,-a,0);if(live&&d<60)sighting('seal',m.position.x,.2,m.position.z,dt);continue;}
     /* too close and they shuffle off into the sea; they come back when it's quiet */
-    if(d<(P.foot?7:15))s.go=1;else if(s.go&&d>45&&(s.w=(s.w||0)+dt)>14){s.go=0;s.w=0;}const want=s.go?44:0,sp=(s.off<9?2.0:4)*dt;s.off+=clamp(want-s.off,-sp*.6,sp);const mv=Math.abs(want-s.off)>.05;
+    if(d<(P.foot?7:15)*(1-(s.tame||0)))s.go=1;else if(s.go&&d>45&&(s.w=(s.w||0)+dt)>14){s.go=0;s.w=0;}const want=s.go?44:0,sp=(s.off<9?2.0:4)*dt;s.off+=clamp(want-s.off,-sp*.6,sp);const mv=Math.abs(want-s.off)>.05;
     const x=s.x+s.dx*s.off,z=s.z+s.dz*s.off,g=meshH(x,z)??groundH(x,z),y=Math.max(g+.2,-.30),wob=mv?Math.abs(Math.sin(t*7+s.ph))*.10:0;m.position.set(x,y+wob+(g<-.5?Math.sin(t*1.2+s.ph)*.06:0),z);
     const yaw=s.off>.1?Math.atan2(-s.dx,-s.dz)+(want<s.off?Math.PI:0):s.yaw;m.rotation.y+=Math.atan2(Math.sin(yaw-m.rotation.y),Math.cos(yaw-m.rotation.y))*Math.min(1,dt*3);m.rotation.x=(g<-.5&&!mv?.7:.05*Math.sin(t*.5+s.ph)+(mv?.10*Math.sin(t*7+s.ph):0));m.rotation.z=!mv&&Math.sin(s.ph*5)>.55?.5:0;
     if(live&&d<70)sighting('seal',x,y,z,dt);if(live&&d<120&&(s.call-=dt)<0){s.call=18+Math.random()*50;sfxAt('seal',.9,x,y+.4,z,6);}}}
@@ -138,7 +140,7 @@ TILE_HOOKS.push({build(ti,tj){const x0=ti*TILE,z0=tj*TILE,L={sheep:[],cow:[]},se
     const u=(c.i+.5)*FW-rowOff(c.j),[mx,mz]=fieldInv(u,(c.j+.5)*FH);if(mx<x0||mx>=x0+TILE||mz<z0||mz>=z0+TILE)continue;const cow=q<.075||TER.moor.some(m=>polySD(mx,mz,m.P)>-500)&&q<.15,r=mulberry(c.i*977+c.j*131+5),n=cow?3+Math.floor(r()*4):8+Math.floor(r()*9),ox=(r()-.5)*70,oz=(r()-.5)*50;
     for(let k=0;k<n;k++){const d=Math.sqrt(r())*(cow?30:34),t=r()*6.28,x=mx+ox+Math.cos(t)*d,z=mz+oz+Math.sin(t)*d,g=groundH(x,z);if(cropAt(x,z)[5]!=='grass'||fieldW(x,z,g)<.7||nearRoad(x,z,4)||waterAt(x,z)!==null||!plotFree(x,z,2))continue;L[cow?'cow':'sheep'].push([x,g-.02,z,r()*6.28,(cow?.92:.9)+r()*.2]);}}
   if(!L.sheep.length&&!L.cow.length)return null;const g=new THREE.Group(),k=ti+','+tj;
-  for(const kind in L){const l=L[kind];if(!l.length)continue;const im=new THREE.InstancedMesh(kind==='cow'?cowG:sheepG,kind==='cow'?cowMat:sheepMat,l.length);im.frustumCulled=false;im.castShadow=GFX.q>=2;l.forEach((q,i)=>{_o.position.set(q[0],q[1],q[2]);_o.rotation.set(0,q[3],0);_o.scale.setScalar(q[4]);_o.updateMatrix();im.setMatrixAt(i,_o.matrix);if(!_grazed.has(k))addCirc(q[0],q[2],kind==='cow'?.75:.4);});g.add(im);}
+  for(const kind in L){const l=L[kind];if(!l.length)continue;const im=new THREE.InstancedMesh(kind==='cow'?cowG:sheepG,kind==='cow'?cowMat:sheepMat,l.length);im.frustumCulled=false;im.castShadow=GFX.q>=2;l.forEach((q,i)=>{_o.position.set(q[0],q[1],q[2]);_o.rotation.set(0,q[3],0);_o.scale.setScalar(q[4]);_o.updateMatrix();im.setMatrixAt(i,_o.matrix);if(!_grazed.has(k))addCirc(q[0],q[2],kind==='cow'?.75:.4);});g.add(im);l.im=im;}
   _grazed.add(k);HERDS.set(k,L);g.addEventListener('removed',()=>HERDS.delete(k));return g;}});
 let _hq=0,_moo=12;
 function updateHerds(dt,live){if(!live)return;_moo-=dt;_hq+=dt;if(_hq<.25)return;const q=_hq;_hq=0;const px=bodyX(),pz=bodyZ();
