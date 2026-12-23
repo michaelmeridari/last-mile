@@ -46,6 +46,9 @@ NEAR_ORDER.splice(NEAR_ORDER.indexOf('harbour'),0,'station');
 PLK.ski={name:'Ski slope',near:'Ski slope',col:'#2f7fd0',fg:'#fff',pri:5.2};
 PLG.ski={f:'M17.400 5.400a2 2 0 1 1-4 0a2 2 0 1 1 4 0',s:'M3.600 15.200L19.600 21.200M13 9.200L9.400 12.200L13.600 14.600L11.600 18.200M13 9.200L16.600 11.600L19.400 10.600M9.600 8.200L18.400 14.800'};
 NEAR_ORDER.splice(NEAR_ORDER.indexOf('hotel'),0,'ski');
+PLK.sled={name:'Sled dogs',near:'Sled dogs',col:'#c4501e',fg:'#fff',pri:5.1};
+PLG.sled={f:'M12 11.400c2.600 0 5.400 3.200 5.400 5.600c0 1.900-1.400 2.700-2.800 2.700c-1.100 0-1.700-.5-2.600-.5s-1.500.5-2.600.5c-1.400 0-2.800-.8-2.800-2.700c0-2.400 2.800-5.600 5.400-5.600zM6.600 10.400a2.100 2.600 0 1 1-4.200 0a2.100 2.600 0 1 1 4.200 0M11.200 6.400a2.100 2.700 0 1 1-4.200 0a2.100 2.700 0 1 1 4.200 0M17 6.400a2.100 2.700 0 1 1-4.200 0a2.100 2.700 0 1 1 4.200 0M21.600 10.400a2.100 2.600 0 1 1-4.200 0a2.100 2.600 0 1 1 4.200 0'};
+NEAR_ORDER.splice(NEAR_ORDER.indexOf('hotel'),0,'sled');
 const _pls=new Map();
 /* one icon as a little canvas, px across, kept for next time */
 function plcSprite(k,px){px=Math.round(px);const id=k+px;let c=_pls.get(id);if(c)return c;const K=PLK[k],G=PLG[k];c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d');g.scale(px/32,px/32);
@@ -69,7 +72,7 @@ function placeList(){
   for(const p of PUMPS)if(!L.some(q=>q.k==='fuel'&&Math.hypot(q.x-p.x,q.z-p.z)<120)){const q=QUAYS.find(q=>Math.hypot(q.x-p.x,q.z0-p.z)<200),n=(q?q.name+' harbour':placeOf(p.x,p.z).name)+' pump';add('fuel',n,p.x,p.z,way(n,'fuel',p.x,p.z,surfaceH(p.x,p.z)));}
   for(const q of QUAYS){const n=q.name+' Harbour';add('harbour',n,q.x,q.z0,{name:n,type:'harbour',x:q.x,z:q.z0,y:QUAY_H});}
   if(typeof STNS!=='undefined')for(const S of STNS)if(S.road){const p=S.road.pts[S.road.n-1];add('station',S.name+' Station',S.x,S.z,{name:S.name+' Station',type:'station',x:p.x,z:p.z,y:p.y});}
-  homePlaces(add,way);skiPlaces(add,way);nvPlaces(add,way);shearPlaces(add,way);for(const j of JOBS_)if(j.place)j.place(add,way);
+  homePlaces(add,way);skiPlaces(add,way);sledPlaces(add,way);horsePlaces(add,way);nvPlaces(add,way);shearPlaces(add,way);for(const j of JOBS_)if(j.place)j.place(add,way);
   L.sort((a,b)=>PLK[b.k].pri-PLK[a.k].pri);return _plc=L;
 }
 const destPlace=d=>d?placeList().find(p=>p.way===d)||placeList().find(p=>Math.hypot(p.way.x-d.x,p.way.z-d.z)<3)||null:null;
