@@ -187,6 +187,12 @@ placeHomes();
  for(const t of['cafe','games','bank']){const s=SHELL_REQ.find(s=>s.type===t&&s.loc&&s.loc.type==='shop'&&s.loc.name==='Aldbury');if(!s)continue;drop(SHELL_REQ,q=>q===s);drop(PADS,p=>p.x===s.x&&p.z===s.z);
   const c=COURTS.find(c=>c.s.x===s.x&&c.s.z===s.z);if(c){drop(COURTS,q=>q===c);drop(PADS,p=>p.x===c.cx&&p.z===c.cz);drop(YARDS,p=>p.x===c.cx&&p.z===c.cz);}}}}
 
+/* the Norvale Embassy (embassy.js): last of all, so nothing moves for it. As near the shopping centre as there's a clear plot with parking */
+{const M=SHELL_REQ.find(s=>s.type==='mall')||PLACES.find(p=>p.type==='city'),c=[],parks=MAPDATA.areas.filter(a=>a.type==='park').map(a=>polyW(a.poly));
+  const free=k=>{const at=(u,v)=>[k.x+k.oz*u+k.ox*v,k.z-k.ox*u+k.oz*v];return!PADS.some(p=>Math.hypot(p.x-k.x,p.z-k.z)<p.r+12)&&!COURTS.some(o=>Math.hypot(o.cx-k.x,o.cz-k.z)<21)&&![[-9,-7],[9,-7],[0,0],[-9,7],[9,7]].some(([u,v])=>{const[a,b]=at(u,v);return parks.some(P=>inPoly(a,b,P));});};
+  if(M)for(const r of ROADS){if(!(r.cls==='street'||r.cls==='a'||r.cls==='b'))continue;for(let i=3;i<r.n-3;i+=2){const q=r.pts[i],d=Math.hypot(q.x-M.x,q.z-M.z);if(d>50&&d<1100)c.push({r,i,d});}}
+  c.sort((a,b)=>a.d-b.d);let s=null;for(const court of[true,false]){for(const q of c){for(const e of[1,-1]){const k=shellBeside(q.r,q.i,e,5,true);if(k&&free(k)&&(!court||addCourt(k,'embassy',true))){s=k;break;}}if(s)break;}if(s)break;}
+  if(s){addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,'embassy',{name:'Aldbury',type:'shop'},'Norvale Embassy',s.y);addCourt(s,'embassy');}}
 /* the motorcycle shop (js/bikeshop.js): last of all, so nothing that's already there moves. A through street the GPS can get to, near the
    middle of Aldbury, with parking, and well clear of the shopping centre, which runs a long way back */
 {const p=PLACES.find(p=>p.type==='city'),M=SHELL_REQ.find(s=>s.type==='mall')||p,c=[],near=p?ROADS.filter(r=>r.cls!=='motorway'&&r.cls!=='slip'&&r.pts.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<p.R*1.5)):[],cell=new Map(),ok=new Set(),todo=[];

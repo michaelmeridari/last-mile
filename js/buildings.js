@@ -9,6 +9,7 @@ const STYLE={
   garage:{ext:0x5a5f66,awn:0xb03a2a,signC:'#ffb347'},
   club:{ext:0x2a2433,awn:0x6a1f52,signC:'#ff7ac0'},
   bikes:{ext:0x7d3b2e,awn:0x24443c,signC:'#ffd98a'},
+  embassy:{ext:0xe8dcc2,awn:0x8a2a3a,signC:'#f0d060'},
   bank:{ext:0xb9b09a,awn:0x1f3a34,signC:'#ffd98a'},
   track:{ext:0x3a4452,awn:0xc4282a,signC:'#ffd84a'},
   hotel:{ext:0x7c4a3c,awn:0x1f4a44,signC:'#ffd98a'},
@@ -256,7 +257,7 @@ function furnishBank(b,g,r,rn){
   b.people.push(look(rn,{kind:'coat',x:-1.3+1.3,z:-2.75,yaw:0,pose:0}),look(rn,{x:7.75,y:-.01,z:.9,yaw:Math.PI/2,pose:10,kind:'staff',top:0x24443c}));
   b.plant(-8.1,5.8,1.3,rn);b.plant(8.1,5.8,1.3,rn);b.at(0,3.3,-6.6,0).st(0);b.m=null;for(const x of[-3.6,0,3.6])b.pendant(x,1.6,2.9,0xb08a4a);
 }
-const FURNISH={bikes:(...a)=>furnishBikes(...a),
+const FURNISH={embassy:(...a)=>furnishEmbassy(...a),bikes:(...a)=>furnishBikes(...a),
   club:(...a)=>furnishClub(...a),
   garage:furnishGarage,bank:furnishBank,track:furnishTrack,hotel:furnishHotel,depot:furnishDepot,
   cafe(b,g,r,rn){
@@ -363,14 +364,16 @@ function cafeTerrace(g,r){
       foodAt(g,pick(['mug','cup-saucer','cup-coffee']),x+.12,.76,z,.13,rr(0,6));solid(x,z,.5);}
     g.add(new THREE.Mesh(p.build(),furnMat));}
 }
-const LAMPSET={bikes:{amb:0x7e7a72,lamp:0xfff0d8,lamps:[[-5.8,4,-3.4,.95],[5.8,4,-3.4,.95],[-5.8,4,1.6,.95],[5.8,4,1.6,.95],[0,3.4,1.2,1.15],[0,4,-4.6,.85],[-5,4,5,.8],[5,4,5,.8]]},
+const LAMPSET={embassy:{amb:0x746a5e,lamp:0xffe2b8,lamps:[[-5.6,2.7,1.4,.9],[5.2,2.7,1.4,.9],[-2.6,2.4,-3.95,.7],[2.6,2.4,-3.95,.7],[0,3.6,-1,.9],[0,3.6,3.6,.9]]},
+  bikes:{amb:0x7e7a72,lamp:0xfff0d8,lamps:[[-5.8,4,-3.4,.95],[5.8,4,-3.4,.95],[-5.8,4,1.6,.95],[5.8,4,1.6,.95],[0,3.4,1.2,1.15],[0,4,-4.6,.85],[-5,4,5,.8],[5,4,5,.8]]},
   club:{amb:0x9c9a98,lamp:0xf2f7ff,lamps:[[-5.6,4,-2.6,.8],[5.6,4,-2.6,.8],[-5.6,4,2.8,.8],[5.6,4,2.8,.8],[0,4,-1,.8],[0,4,4.6,.8]]},
   garage:{amb:0x74787c,lamp:0xf4f6ff,lamps:[[-5.4,4,-2,.9],[5.4,4,-2,.9],[-5.4,4,2.8,.9],[5.4,4,2.8,.9],[0,4,-5,.85],[0,4,0,.95],[0,4,4.4,.8]]},bank:{amb:0x7a7466,lamp:0xffe8c0,lamps:[[-5,3.8,-2.6,1],[5,3.8,-2.6,1],[-5,3.8,2.6,1],[5,3.8,2.6,1],[0,2.8,1.6,.9],[0,3.8,-5.2,.8]]},track:{amb:0x6a6660,lamp:0xffe4bc,lamps:[[-4.4,2.6,-3.6,1.1],[4.4,2.6,-3.6,1.1],[-4.4,2.6,2.6,1.1],[4.4,2.6,2.6,1.1],[0,3.4,-4.6,.9],[0,3.4,1,.9]]},hotel:{amb:0x6a6054,lamp:0xffdcae,lamps:[[-5,2.5,-4.69,1.05],[5,2.5,-4.69,1.05],[-5,2.5,-.6,1.05],[5,2.5,-.6,1.05],[0,3,-3.6,.8],[-5,3,3.6,1.05],[0,3.2,3.8,.9],[5,2.2,3.4,1.0]]},
   cafe:{amb:0x5e5448,lamp:0xffd9a4,lamps:[[-7.2,2.2,-1.5,0.78],[-7.2,2.2,2.2,0.78],[7.2,2.2,-1.5,0.78],[7.2,2.2,2.2,0.78],[-3.4,2.3,2.4,0.90],[3.4,2.3,2.4,0.90],[-2.4,2.2,-3.7,0.78],[2.4,2.2,-3.7,0.78],[0,3.6,-5.2,0.66]]},
   depot:{amb:0x7a8088,lamp:0xf0f4ff,lamps:[[-5.4,4,-3,0.88],[5.4,4,-3,0.88],[-5.4,4,2.6,0.88],[5.4,4,2.6,0.88],[0,4,-4.6,0.73],[0,4,0,0.99],[0,4,4.2,0.78]]},
   games:{amb:0x3c3458,lamp:0xc8b0ff,lamps:[[-6.4,3.4,-3,1.44],[-6.4,3.4,2.5,1.44],[6,3.2,-3.6,1.44],[6,3.2,0,1.44],[6,3.2,3.4,1.68],[0,3.6,-4.2,1.80],[0,3.7,1.4,2.04]]}};
 const ROOM_MATS={};for(const k in LAMPSET)ROOM_MATS[k]=roomMat(LAMPSET[k]);
-const FINISH={bikes:{floor:[1,0x8a6242],ceil:0xf1ead9,wall:0xdfd2b4,dado:[4,0x2c4a42]},
+const FINISH={embassy:{floor:[1,0x8a6238],ceil:0xf3ecdd,wall:0xe9dcc0,dado:[4,0xa87444]},
+  bikes:{floor:[1,0x8a6242],ceil:0xf1ead9,wall:0xdfd2b4,dado:[4,0x2c4a42]},
   club:{floor:[2,0x4a4452],ceil:0x24202a,wall:0x4a3a58,dado:[4,0x2c2234]},
   garage:{floor:[2,0x7d8084],ceil:0xc4c8cc,wall:0xc2c4c0,dado:[0,0x4a4e54]},bank:{floor:[2,0xcfc8b8],ceil:0xf3ecdd,wall:0xded6c2,dado:[4,0x4a2f1f]},track:{floor:[1,0x6b5644],ceil:0xe9e6dd,wall:0xd2d0c6,dado:[4,0x3a4452]},hotel:{floor:[1,0x7a5236],ceil:0xf3ecdd,wall:0xd9cdb0,dado:[4,0x44605a]},cafe:{floor:[1,0x9a6b45],ceil:0xf1ead9,wall:0xe6d6b4,dado:[4,0x5b7c6e]},depot:{floor:[2,0x8d9094],ceil:0xc9ced4,wall:0xb9bec2,dado:[0,0x3d5a78]},games:{floor:[3,0x241c46],ceil:0x1a1433,wall:0x33275f,dado:[0,0x1f1840]}};
 const _extM={};
@@ -378,7 +381,7 @@ function makeShell(r){
   const st=STYLE[r.type],g=new THREE.Group();if(r.y===undefined)r.y=typeof groundH==='function'?groundH(r.x,r.z):0;g.position.set(r.x,r.y,r.z);g.rotation.y=Math.atan2(r.ox,r.oz);scene.add(g);
   const ext=_extM[r.type]||(_extM[r.type]=worldFX(new THREE.MeshPhongMaterial({color:st.ext,vertexColors:true,specular:0x0c0c0c}),{key:'shellx',color:`if(vColor.g>.97){float u=vWP.x*.77+vWP.z*.64,a=fwidth(u);float f=smoothstep(.12,.03,a),b=abs(fract(u/.42)-.5);
     diffuseColor.rgb*=(1.-.34*smoothstep(.44,.5,b)*f)*(.88+.10*h21(vec2(floor(u/.42),4.))+.14*vn(vec2(u*1.5,vWP.y*.5)));}else diffuseColor.rgb=vColor;`}));
-  const e=new GB(),Wq=new THREE.Color(1,1,1),frame=new THREE.Color(.86,.85,.8),roofC=new THREE.Color(.32,.33,.34),plinth=new THREE.Color(.42,.41,.39);
+  const e=new GB(),emb=r.type==='embassy',Wq=emb?new THREE.Color(st.ext):new THREE.Color(1,1,1),frame=new THREE.Color(.86,.85,.8),roofC=new THREE.Color(.32,.33,.34),plinth=new THREE.Color(.42,.41,.39);
   const hx=SW/2,hz=SD/2,T=.3,wx0=2.7,wx1=7.3,wy0=.85,wy1=3.05;
   e.box(-hx,-1,-hz,hx,SH,-hz+T,Wq);
   if(r.type!=='hotel'){e.box(-hx,-1,-hz,-hx+T,SH,hz,Wq);e.box(hx-T,-1,-hz,hx,SH,hz,Wq);}
@@ -389,13 +392,13 @@ function makeShell(r){
     const F=(a,b,y0,y1)=>e.box(Math.min(s*a,s*b),y0,hz-.2,Math.max(s*a,s*b),y1,hz+.05,frame,true);F(wx0,wx0+.08,wy0,wy1);F(wx1-.08,wx1,wy0,wy1);F(wx0,wx1,wy0,wy0+.08);F(wx0,wx1,wy1-.08,wy1);F(4.97,5.03,wy0,wy1);F(1.12,1.22,0,2.8);}
   e.box(-1.2,2.8,hz-T,1.2,SH,hz,Wq,true);e.box(-1.2,2.72,hz-.2,1.2,2.82,hz+.05,frame,true);e.box(-hx-.15,SH,-hz-.15,hx+.15,SH+.35,hz+.15,roofC,true);e.box(-hx-.04,-1,-hz-.04,hx+.04,.02,-hz+.1,plinth);e.box(-1.4,-.4,hz-.2,1.4,.02,hz+.7,plinth);
   /* rooftop plant */
-  e.box(-6,SH+.35,-4,-4.2,SH+1.2,-2.6,new THREE.Color(.62,.63,.64));e.tube([5,SH+.3,-4],[5,SH+1.5,-4],.16,.16,8,new THREE.Color(.55,.56,.57),true);
+  if(emb)embassyFront(g,r);else e.box(-6,SH+.35,-4,-4.2,SH+1.2,-2.6,new THREE.Color(.62,.63,.64));e.tube([5,SH+.3,-4],[5,SH+1.5,-4],.16,.16,8,new THREE.Color(.55,.56,.57),true);
   g.add(new THREE.Mesh(e.build(),ext));
   /* seen from far off the room isn't drawn, so the windows are plain panes that glow at night */
   const farW=new THREE.Group();g.add(farW);for(const x of[-5,5]){const w=new THREE.Mesh(new THREE.PlaneGeometry(4.6,2.2),new THREE.MeshBasicMaterial({color:0xffd98a}));w.position.set(x,1.95,hz-.1);farW.add(w);winMats.push(w.material);g.add(glassMesh(4.5,2.1,x,1.95,hz-.08,0));}
   const aw=new GB(),AC=new THREE.Color(st.awn),A2=r.type==='games'?new THREE.Color(0x2a2150):new THREE.Color(0xf0e9da),n=26;for(let k=0;k<n;k++){const x0=-8+k*16/n,x1=x0+16/n,c=k%2?A2:AC;aw.quad([x0,2.98,hz+2.2],[x1,2.98,hz+2.2],[x1,3.5,hz],[x0,3.5,hz],c);aw.quad([x1,2.95,hz+2.2],[x0,2.95,hz+2.2],[x0,3.47,hz],[x1,3.47,hz],0x6a665e);aw.quad([x0,2.74,hz+2.2],[x1,2.74,hz+2.2],[x1,2.98,hz+2.2],[x0,2.98,hz+2.2],c);aw.quad([x1,2.74,hz+2.19],[x0,2.74,hz+2.19],[x0,2.98,hz+2.19],[x1,2.98,hz+2.19],0x6a665e);}
-  for(const x of[-7.9,7.9])aw.tube([x,2.8,hz],[x,2.95,hz+2.15],.03,.03,5,0x3a3a3a);g.add(new THREE.Mesh(aw.build(),furnMat));
-  const sign=signBoard(r.name.toUpperCase(),st.signC,'#140e30',9,1.2,0,[]);sign.position.set(0,3.62,hz+.06);g.add(sign);
+  for(const x of[-7.9,7.9])aw.tube([x,2.8,hz],[x,2.95,hz+2.15],.03,.03,5,0x3a3a3a);if(!emb)g.add(new THREE.Mesh(aw.build(),furnMat));
+  const sign=signBoard(r.name.toUpperCase(),st.signC,'#140e30',9,1.2,0,[]);sign.position.set(0,3.62,hz+.06);if(!emb)g.add(sign);
   if(r.type==='cafe')cafeTerrace(g,r);
   /* light from the room falling on the pavement after dark */
   {const m=new THREE.Mesh(new THREE.PlaneGeometry(20,9),poolMat);m.rotation.x=-Math.PI/2;m.position.set(0,.2,hz+3);m.renderOrder=2;g.add(m);POOLS.add(m);}
@@ -411,7 +414,7 @@ function makeShell(r){
   b.st(0);for(const[a,c]of[[[-ix,-iz+.015],[ix,-iz+.015]]])b.box(a[0],dh,a[1]-.01,c[0],dh+.06,a[1]+.02,r.type==='games'?0x47d6ff:0xdcd6c8);
   /* the open door, swung back against the inside wall, and ceiling lights */
   b.st(r.type==='depot'?9:7);b.box(1.24,.04,iz-1.08,1.29,2.7,iz-.02,r.type==='cafe'?0x3f6054:r.type==='hotel'?0x1f4a44:r.type==='games'?0x5a3db8:0x34506e);b.st(9);b.ball(1.34,1.1,iz-.95,.035,0xc9b26a);
-  if(r.type==='hotel'||r.type==='track'||r.type==='bank');else if(r.type!=='cafe')for(const l of LAMPSET[r.type].lamps){b.st(9);b.box(l[0]-.85,IH-.1,l[2]-.18,l[0]+.85,IH,l[2]+.18,0x8a8f96,true);b.st(6);b.box(l[0]-.8,IH-.115,l[2]-.13,l[0]+.8,IH-.1,l[2]+.13,r.type==='games'?0xcdb6ff:0xf6f8ff,true);}
+  if(r.type==='hotel'||r.type==='track'||r.type==='bank'||emb);else if(r.type!=='cafe')for(const l of LAMPSET[r.type].lamps){b.st(9);b.box(l[0]-.85,IH-.1,l[2]-.18,l[0]+.85,IH,l[2]+.18,0x8a8f96,true);b.st(6);b.box(l[0]-.8,IH-.115,l[2]-.13,l[0]+.8,IH-.1,l[2]+.13,r.type==='games'?0xcdb6ff:0xf6f8ff,true);}
   else{b.st(7);for(const x of[-5.6,-1.9,1.9,5.6])b.box(x-.1,IH-.2,-iz,x+.1,IH,iz,0x6a4a30,true);}
   FURNISH[r.type](b,inner,r,rn);
   inner.add(new THREE.Mesh(b.build(),ROOM_MATS[r.type]));
@@ -441,6 +444,7 @@ function nearShellFront(x,z,r){let b=null,bd=r;for(const sh of SHELLS){const d=M
 function roomSpot(){if(!P.inside)return null;const[lx,lz]=toLocal(P.inside,FT.x,FT.z);if(P.inside.type==='hotel')return hotelSpot(lx,lz);
   if(P.inside.type==='club')return clubSpot(lx,lz);
   if(P.inside.type==='bikes')return bikesSpot(lx,lz);
+  if(P.inside.type==='embassy')return Math.abs(lx)<4.4&&lz<-1.9&&lz>-3.6?'counter':null;
   if(P.inside.type==='track')return lz<-1.4&&lz>-3.8&&Math.abs(Math.abs(lx)-4.4)<2.9?lx<0?'bets':'hire':null;if(P.inside.type==='bank')return Math.abs(lx)<5.2&&lz<-1.9?'counter':null;if(P.inside.type==='depot')return lx>-6.4&&lx<-.9&&lz>1.9&&lz<4.4?'counter':null;return Math.abs(lx)<4.5&&lz<.5?'counter':null;}
 
 /* ---------- parked bike (seen when on foot) ---------- */

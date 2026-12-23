@@ -9,6 +9,8 @@
 const COOP={me:{},peers:new Map(),mates:new Map(),t0:Date.now(),link:null,status:'Riding solo',name:'',col:0,sent:0,key:'',ride:null,done:null,horn:0,wave:0,follow:null,lastList:0,far:new Map()};
 const BIKECOLS=[['Orange',0xe8812a],['Teal',0x1f8f8a],['Red',0xc4322c],['Blue',0x2f66b8],['Green',0x4a8a3c],['Purple',0x7a4aa8],['Cream',0xe6dcc0],['Black',0x2b2d33]];
 try{COOP.name=localStorage.getItem('lm-name')||'';COOP.hair=clamp(+localStorage.getItem('lm-hair')||0,0,HAIRDOS.length-1);COOP.col=clamp(+localStorage.getItem('lm-col')||0,0,BIKECOLS.length-1);}catch(_){}
+/* Norvale runs on north of the border, and a good deal higher */
+const FAR_Z=Math.min(WB.z0,-33000),FAR_Y=2000;
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
 const cleanName=s=>String(s||'').replace(/[^\p{L}\p{N} '._-]/gu,'').trim().slice(0,14);
 
@@ -46,11 +48,11 @@ function heard(id,s){
   if(!s||typeof s!=='object'||!Array.isArray(s.p))return;
   if(!COOP.peers.has(id)&&COOP.peers.size>=7)return;
   const now=performance.now()/1000,P0=COOP.peers.get(id)||{};if(P0.raw===s)return;
-  const b=s.p,x=num(b[0],WB.x0-900,WB.x1+900,0),y=num(b[1],-50,600,0),z=num(b[2],WB.z0-900,WB.z1+900,0);
+  const b=s.p,x=num(b[0],WB.x0-900,WB.x1+900,0),y=num(b[1],-50,FAR_Y,0),z=num(b[2],FAR_Z-900,WB.z1+900,0);
   const j=Array.isArray(s.j)&&TIERS[s.j[1]]&&TIERS[s.j[1]].cargo[s.j[2]]&&towns[s.j[3]]?{key:String(s.j[0]).slice(0,24),tier:TIERS[s.j[1]],cargo:TIERS[s.j[1]].cargo[s.j[2]],dest:towns[s.j[3]],left:num(s.j[4],-9999,99999,0),cond:num(s.j[5],0,100,100),pay:num(s.j[6],0,3000,0),at:['bay','hand','bike','shelf'][s.j[7]]||'bike',from:towns[s.j[8]]||towns[0]}:null;
   const live=num(s.t,0,1e15,0);
   const st={raw:s,at:P0.t===live&&P0.at?P0.at:now,t:live,name:cleanName(s.n)||'Rider',col:Math.round(num(s.c,0,BIKECOLS.length-1,0)),light:Math.round(num(s.l,0,2,0)),hair:Math.round(num(s.o,0,HAIRDOS.length-1,0)),t0:num(s.t0,0,1e15,9e15),x,y,z,yaw:num(b[3],-1e4,1e4,0),lean:num(b[4],-1,1,0),pitch:num(b[5],-1,1,0),steer:num(b[6],-1,1,0),v:num(b[7],-3,80,0),
-    foot:!!b[8],fx:num(b[9],WB.x0-900,WB.x1+900,x),fy:num(b[10],-50,600,y),fz:num(b[11],WB.z0-900,WB.z1+900,z),fyaw:num(b[12],-1e4,1e4,0),walk:num(b[13],0,1.5,0),inside:!!b[14],
+    foot:!!b[8],fx:num(b[9],WB.x0-900,WB.x1+900,x),fy:num(b[10],-50,FAR_Y,y),fz:num(b[11],FAR_Z-900,WB.z1+900,z),fyaw:num(b[12],-1e4,1e4,0),walk:num(b[13],0,1.5,0),inside:!!b[14],
     pz:!!s.z,w:Array.isArray(s.w)?[num(s.w[0],0,24,12),num(s.w[1],0,1,0),num(s.w[2],0,1,0),Math.floor(num(s.w[3],0,1e6,0))]:null,job:j,ride:typeof s.r==='string'?s.r.slice(0,24):'',done:Array.isArray(s.d)?{key:String(s.d[0]).slice(0,24),pay:num(s.d[1],0,3000,0),ok:!!s.d[2]}:null,
     horn:num(s.h,0,1e9,0),wave:num(s.g,0,1e9,0),cars:Array.isArray(s.k)&&s.k.length<=2+45*6?s.k:null,gig:P0.gig,hornSeen:P0.hornSeen,waveSeen:P0.waveSeen};
   st.fer=s.f===0||s.f===1?s.f:-1;st.ffer=s.ff===0||s.ff===1?s.ff:-1;if(st.fer>=0){st.lx=clamp(st.x,-12,12);st.lz=clamp(st.z,-45,45);}if(st.ffer>=0){st.lfx=clamp(st.fx,-12,12);st.lfz=clamp(st.fz,-45,45);}
@@ -59,7 +61,7 @@ function heard(id,s){
   st.bike=Math.round(num(s.B,0,FLEET.length-1,0));
   st.look=lookOk(s.a,st.hair);st.lk=st.look.join();
   st.dmg=num(s.m,0,100,0);st.tune=tuneClean(s.i);st.gau=Math.round(num(s.G,0,GAUGES.length-1,0));st.pol=polHeard(s.v);st.tow=resHeard(s.T);st.ind=s.y===1||s.y===-1?s.y:0;st.hire=Array.isArray(s.q)&&['solo','cars','mates'].includes(s.q[1])?{stamp:Math.floor(num(s.q[0],0,1e9,0)),kind:s.q[1],by:st.name,t0:num(s.q[2],0,1e10,0),until:num(s.q[3],0,1e10,0),pace:num(s.q[4],.8,1.6,1)}:null;st.run=Array.isArray(s.x)?[num(s.x[0],0,1e9,0),num(s.x[1],-1e3,1e5,0),num(s.x[2],0,1e4,0)]:null;
-  st.room=Array.isArray(s.b)?Math.round(num(s.b[0],0,4,0)):0;st.shut=st.room&&!!s.b[2];st.inAt=st.room?num(s.b[1],0,1e15,0):0;onDeck(st);st.$=homeHeard(s.$);COOP.peers.set(id,st);
+  st.room=Array.isArray(s.b)?Math.round(num(s.b[0],0,4,0)):0;st.shut=st.room&&!!s.b[2];st.inAt=st.room?num(s.b[1],0,1e15,0):0;onDeck(st);st.$=homeHeard(s.$);st.vis=borderHeard(s.V);COOP.peers.set(id,st);
   crewHeard(st,P0);if(JSON.stringify(s.H)!==P0.bk){heardBest(st.name,s.H);}st.bk=JSON.stringify(s.H);
 }
 function onDeck(s){if(s.fer>=0){const b=BOATS[s.fer];s.x=b.x+s.lx;s.z=b.z+s.lz;}if(s.ffer>=0){const b=BOATS[s.ffer];s.fx=b.x+s.lfx;s.fz=b.z+s.lfz;}}
@@ -82,6 +84,7 @@ function myState(){
   if(P.job){const t=TIERS.indexOf(P.job.tier);if(!P.job.key)P.job.key=Math.random().toString(36).slice(2,10);s.j=[P.job.key,t,TIERS[t].cargo.indexOf(P.job.cargo),towns.indexOf(P.job.dest),Math.round(P.job.left),Math.round(P.job.cond),P.job.pay,['bay','hand','bike','shelf'].indexOf(P.job.at),towns.indexOf(P.job.from)];}
   s.$=homeState();
   s.B=FLT.on||null;   /* which bike: its place in FLEET, fleet.js */
+  s.V=borderState();
   s.k=trafficList();return s;
 }
 /* the keeper tells the others where the nearby vehicles are: [ox,oz, then index,dx,y,dz,yaw,speed ...] */
@@ -89,16 +92,16 @@ function trafficList(){
   if(clockKeeper())return null;const near=[...COOP.peers.values()].filter(s=>awake(s)&&Math.hypot(s.x-P.pos.x,s.z-P.pos.z)<950);if(!near.length)return null;
   const ox=Math.round(P.pos.x),oz=Math.round(P.pos.z),l=[];
   traffic.forEach((v,i)=>{if(!v.on)return;const m=v.mesh.position;let d=Math.hypot(m.x-ox,m.z-oz);for(const s of near)d=Math.min(d,Math.hypot(m.x-s.x,m.z-s.z));if(d<620)l.push([d,i,v,m]);});
-  l.sort((a,b)=>a[0]-b[0]);const out=[ox,oz];for(const[,i,v,m]of l.slice(0,44)){let a=v.yaw%6.28319;out.push(i,Math.round((m.x-ox)*10),Math.round(m.y*10),Math.round((m.z-oz)*10),Math.round(a*100),Math.round(v.speed*10));}
+  l.sort((a,b)=>a[0]-b[0]);const out=[ox,oz];for(const[,i,v,m]of l.slice(0,44)){let a=v.yaw%6.28319;out.push(i+(v.nv?64:0),Math.round((m.x-ox)*10),Math.round(m.y*10),Math.round((m.z-oz)*10),Math.round(a*100),Math.round(v.speed*10));}
   return out;
 }
 /* near the keeper, their traffic replaces yours, so you both see the same lorry */
 function followTraffic(){
   const k=clockKeeper(),d=k?Math.hypot(k.x-bodyX(),k.z-bodyZ()):1e9,on=!!(k&&k.cars&&k.cars.length>2&&d<(COOP.follow?880:640));
   if(!on){if(COOP.follow){COOP.follow=null;for(const v of traffic){v.net=null;if(v.on)despawn(v);}trafficFill=true;}return false;}
-  if(COOP.follow!==k.raw){const first=!COOP.follow;COOP.follow=k.raw;const c=k.cars,ox=num(c[0],WB.x0-2000,WB.x1+2000,0),oz=num(c[1],WB.z0-2000,WB.z1+2000,0),seen=new Set();
+  if(COOP.follow!==k.raw){const first=!COOP.follow;COOP.follow=k.raw;const c=k.cars,ox=num(c[0],WB.x0-2000,WB.x1+2000,0),oz=num(c[1],FAR_Z-2000,WB.z1+2000,0),seen=new Set();
     if(first)for(const v of traffic)if(v.on)despawn(v);
-    for(let q=2;q+5<c.length;q+=6){const v=traffic[c[q]];if(!v)continue;seen.add(v);const n={x:ox+num(c[q+1],-2e4,2e4,0)/10,y:num(c[q+2],-500,6000,0)/10,z:oz+num(c[q+3],-2e4,2e4,0)/10,yaw:num(c[q+4],-700,700,0)/100,v:num(c[q+5],0,800,0)/10};
+    for(let q=2;q+5<c.length;q+=6){const v=traffic[c[q]&63];if(!v)continue;seen.add(v);v.nv=!!(c[q]&64);const n={x:ox+num(c[q+1],-2e4,2e4,0)/10,y:num(c[q+2],-500,FAR_Y*10,0)/10,z:oz+num(c[q+3],-2e4,2e4,0)/10,yaw:num(c[q+4],-700,700,0)/100,v:num(c[q+5],0,800,0)/10};
       if(!v.on||!v.net){v.on=true;v.mesh.visible=true;v.mesh.position.set(n.x,n.y,n.z);v.yaw=n.yaw;v.mesh.rotation.set(0,n.yaw,0);v.near=false;v.pb=false;v.trYaw=null;}v.net=n;v.speed=n.v;}
     for(const v of traffic)if(v.on&&!seen.has(v)){v.net=null;despawn(v);}}
   return true;
@@ -199,6 +202,7 @@ function updateRide(){
 /* hop to your mate, when you're stopped with nothing on */
 function jumpToMate(){
   const m=[...COOP.mates.values()][0];if(!m){toast('No riding mate here yet');return;}
+  if(visaBars(m.x,m.z)){toast(m.name+' is over in Norvale','You need a visa of your own. The embassy\'s in Aldbury');return;}
   if(P.job){toast('Not with a parcel on board','Deliver it first');return;}if(P.v>2){toast('Stop first');return;}
   const d=Math.hypot(m.x-bodyX(),m.z-bodyZ());if(d<60){toast(m.name+' is right here');return;}
   const r=roadAt(m.x,m.z,m.y),tx=r&&r.on?r.tx:-Math.sin(m.yaw),tz=r&&r.on?r.tz:-Math.cos(m.yaw);AB.foot=-1;AB.bike=m.s.fer;if(m.s.fer>=0){P.foot=false;P.v=0;P.pos.set(BOATS[m.s.fer].x-1.5,QUAY_H,m.z);P.yaw=m.yaw;lookYaw=lookPitch=0;trafficFill=true;return;}

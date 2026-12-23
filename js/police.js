@@ -16,7 +16,7 @@ function makePatrol(){const g=new THREE.Group(),c=carParts('estate'),T=CAR_TYPES
   const glow=new THREE.Mesh(new THREE.PlaneGeometry(26,26),poolMat.clone());glow.material.color.setHex(0x2a5cff);glow.rotation.x=-Math.PI/2;glow.position.y=.14;glow.renderOrder=2;g.add(glow);const hp=new THREE.Mesh(hpG,hpMat);hp.position.z=-T.len/2;hp.renderOrder=2;g.add(hp);g.traverse(o=>{if(o.isMesh&&o!==glow&&o!==hp)o.castShadow=true;});
   /* the officer: BODY.police in people.js has the hi-vis jacket, the radio and the cap */
   const o=crowd(BODY.police,pplMat,1);
-  scene.add(g,o);return{g,ax,L,glow,o,ph:0,look:{kind:'police',top:0xd6e01e,leg:0x1a1d26,hair:0x3a2a1e,skin:.3,size:1.03,phase:0}};}
+  plateOn(g,c.body);scene.add(g,o);return{g,ax,L,glow,o,ph:0,look:{kind:'police',top:0xd6e01e,leg:0x1a1d26,hair:0x3a2a1e,skin:.3,size:1.03,phase:0}};}
 function drawPatrol(q,s,dt){q.g.visible=!!s;q.o.visible=!!(s&&s.out);if(!s)return;const v=dt>0&&q.px!==undefined?Math.min(70,Math.hypot(s.x-q.px,s.z-q.pz)/dt):0;q.px=s.x;q.pz=s.z;
   q.g.position.set(s.x,s.y,s.z);q.g.rotation.set(0,s.yaw,0);for(const a of q.ax)a.rotation.x-=v*dt/.33;
   const t=performance.now()/1000;q.L.forEach((m,i)=>{const on=s.on&&((t*2.6+(i<2?0:.5))%1<.42)&&((t*13)%1<.6);m.material.color.setHex(on?0x5a8cff:0x10205a);});q.glow.visible=!!s.on;q.glow.material.opacity=s.on?(.10+FX.night.value*.55)*(((t*2.6)%.5)<.22?1:.15):0;
