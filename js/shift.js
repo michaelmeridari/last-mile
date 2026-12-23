@@ -1,0 +1,201 @@
+/* ================= jobs in the world: clocking on, tickets, stars and pay =================
+   Shared by every job you can do on your feet. The first is the pizzeria (pizzeria.js), which is the example to copy.
+
+   HOW TO ADD A JOB
+   1. Make a file, load it after shift.js, and call addJob(job, place, place ...) once. The job is what's the same everywhere;
+      each place adds to it or changes it, usually one in Aldmoor and one in Norvale. Every place is a job of its own to
+      everything else: its own shift, its own line on the phone and its own best score. Inside the functions, `this` is the place.
+      A place has:
+        id        a short name, 'barista' or 'barista-nv'. Also what its best score is kept under, so don't change it later
+        name      'Barista at the Alpenglow', as it's shown on the phone
+        what      a line about it; pay: '£80 to £200'; who: 'Vee', whoever runs the place
+        at        ()=>{x,z} the middle of the place, and way ()=> a waypoint for the GPS (always the same object)
+      The job, or a place if it's different there:
+        len       how many seconds tickets keep coming; more: seconds to finish off what's open afterwards
+        ticket    (i,r)=> ticket number i, made with the random function r. Both riders make the same one.
+                  It needs `wait`, how many seconds they'll wait. Everything else in it is yours
+        gap       (i,crew)=> seconds between ticket i-1 and ticket i
+        home      ()=> true while you're somewhere you may be on this shift (in the shop, or out delivering for it)
+        near      ()=> whether you're close enough to bother; tick (dt,live) runs every frame that you are; far () once, when you've gone
+        prompt    (pr)=> what the line at the bottom says, or undefined to leave it; use ()=> true if E did something
+        start     (joined), stop (why, sum) begin and tidy up. why is 'done', 'off' (you chose to) or 'left' (you wandered off,
+                  slept, took the train or were taken home)
+        quit      (ticket)=> {q,pay} for one that ran out of patience; hold (ticket)=> true if they'll wait a bit longer after all
+        fresh     (ticket) one has just come in; mateDid (ticket,result,name) your mate has finished one
+        out, heard     your own part of the co-op message: out() returns a short string, heard(state,string) gets theirs.
+                  Call shiftDirty() when it has changed; otherwise it goes about twice a second in case any got lost
+        mateHands (mate,state)=> [left,right] where their hands are, in their own space, while they work at a bench
+        jobOut, jobIn  only if it hands out parcels (P.job.shift = this place's id): the numbers that describe one, and back again
+        board     () the best scores have changed
+   2. When a ticket's dealt with, whoever did it calls shiftDone(i, q, pay, tip). q is 0 to 100. Everybody on the shift hears.
+   3. shiftWork({...}) holds you at a bench with your hands out and turns the mouse into a hand: see below.
+   4. SHF.hand={k,d} puts something in your arms that your mate can see too. CARRY[k]={w,y} says how wide it is and how high.
+   Nobody is in charge: tickets come from the shift's key, so both riders have the same ones, and whoever was here first
+   keeps the clock. If one of you goes, the other carries on.
+   In co-op it all travels as one key, PZ, whichever job it is: [job, key, slot, tenths of a second, when each ticket came in,
+   my results, what I'm holding, where my hands are, the job's own string]. */
+const JOBS_=[],CARRY={};
+const SHF={on:null,hand:null,work:null,sent:0,dirty:true,best:{},rival:{},last:null};
+function addJob(job,...places){for(const p of places){const j=Object.assign(Object.create(job),p);j.n=JOBS_.length;JOBS_.push(j);}}
+const shiftJob=id=>JOBS_.find(j=>j.id===id);
+try{const b=JSON.parse(localStorage.getItem('lm-shifts')||'{}');for(const k in b.best||{})SHF.best[k]=num(b.best[k],0,9999,0);for(const n of Object.keys(b.rival||{}).slice(0,12)){const c=cleanRival(n);if(c){SHF.rival[c]={};for(const k in b.rival[n])SHF.rival[c][k]=num(b.rival[n][k],0,9999,0);}}}catch(_){}
+const saveShifts=()=>{try{localStorage.setItem('lm-shifts',JSON.stringify({best:SHF.best,rival:SHF.rival}));}catch(_){}};
+
+/* ---- small numbers as single characters: 0 to 90, none of them a quote or a backslash ---- */
+const C91=(()=>{let s='';for(let i=35;i<127;i++)if(i!==92)s+=String.fromCharCode(i);return s;})();
+const c1=v=>C91[clamp(Math.round(v)||0,0,90)],c2=v=>{v=clamp(Math.round(v)||0,0,8280);return C91[Math.floor(v/91)]+C91[v%91];};
+const d1=(s,i)=>{const k=s[i]===undefined?0:C91.indexOf(s[i]);return k<0?0:k;},d2=(s,i)=>d1(s,i)*91+d1(s,i+1);
+
+/* ---- who else is on it ---- */
+const shiftMates=j=>{const out=[];for(const[id,s]of COOP.peers)if(s.shf&&awake(s)&&(!j||s.shf.job===j))out.push({id,s:s.shf,st:s,name:s.name,m:COOP.mates.get(id)});return out;};
+const myCrew=()=>SHF.on?shiftMates(SHF.on.job).filter(m=>m.s.key===SHF.on.key):[];
+/* the lowest slot keeps the clock and lets the next ticket in */
+const iLead=()=>!!SHF.on&&!myCrew().some(m=>m.s.slot<SHF.on.slot);
+const shiftHash=s=>{let h=5381;for(const c of s)h=Math.imul(h,33)^c.charCodeAt(0);return h>>>0;};
+function shiftTicket(S,i){return S.tk[i]||(S.tk[i]=Object.assign(S.job.ticket(i,mulberry(shiftHash(S.key)+i*7919)),{i}));}
+/* tickets that are in and not dealt with */
+const openTickets=()=>{const S=SHF.on,L=[];if(S)for(let i=0;i<S.born.length;i++)if(S.born[i]<=S.t&&!S.res.has(i))L.push(shiftTicket(S,i));return L;};
+const shiftDirty=()=>{SHF.dirty=true;};
+
+/* ---- clocking on and off ---- */
+function clockOn(id){const j=shiftJob(id);if(!j||SHF.on)return false;
+  if(P.job){toast(P.job.at==='hand'?'Not with a parcel in your arms':'Deliver your parcel first');return false;}
+  COOP.ride=null;MSG.held=null;
+  const L=shiftMates(j),m=L[0],S=SHF.on={job:j,key:m?m.s.key:Math.random().toString(36).slice(2,7),slot:0,t:m?m.s.t:0,born:m?m.s.born.slice():[],tk:[],res:new Map(),mine:new Map(),warn:0,since:m?m.s.t:0};
+  if(m){const used=new Set(L.map(q=>q.s.slot));while(used.has(S.slot))S.slot++;for(const q of L)for(const[i,r]of q.s.res)S.res.set(i,{...r,by:q.name,at:0});}
+  CINE.sit=null;SHF.last=null;shiftDirty();j.start&&j.start(!!m);return true;}
+function clockOff(why){const S=SHF.on;if(!S)return;const j=S.job;leaveWork();const R=shiftSum(S);SHF.on=null;SHF.hand=null;
+  if(P.job&&P.job.shift===j.id){const m=PARCELS.get('me');if(m){unhang(m);PARCELS.delete('me');}P.job=null;MSG.wasJob=null;}
+  const old=SHF.best[j.id]||0;SHF.last={job:j,...R,why,best:R.pay>old&&old>0};if(R.pay>0)shiftPay('Shift with '+j.who,R.pay);
+  if(R.pay>old){SHF.best[j.id]=R.pay;saveShifts();j.board&&j.board();}
+  shiftDirty();MSG.idle=-20;j.stop&&j.stop(why,SHF.last);}
+/* money comes in the same way as for a delivery */
+function shiftPay(what,pay){P.cash+=pay;ledger(what,pay);loanCut(pay);note('Bank','£'+pay+' · '+what);sfx('delivery-done',.7);}
+/* everything the crew did while you were on. You each get all of it: it's no worse working with somebody */
+function shiftSum(S){let n=0,q=0,pay=0,tip=0,lost=0,top=null;for(const[i,r]of S.res){if((S.born[i]||0)<S.since-60)continue;if(r.lost)lost++;else{n++;q+=r.q;if(!top||r.q>top.q)top={i,q:r.q};}pay+=r.pay;tip+=r.tip;}
+  return{n,lost,pay:Math.round(pay+tip),tip:Math.round(tip),q:n+lost?q/(n+lost):0,top:top?shiftTicket(S,top.i):null};}
+const starTxt=q=>{const s=clamp(Math.round(q/20),1,5);return'★★★★★'.slice(0,s)+'☆☆☆☆☆'.slice(s);};
+/* a ticket's dealt with. lost: they gave up, or it never got there */
+function shiftDone(i,q,pay,tip,lost){const S=SHF.on;if(!S||S.res.has(i))return false;const r={q:Math.round(clamp(q,0,100)),pay:Math.round(pay||0),tip:clamp(Math.round(tip||0),0,89),lost:!!lost,by:'me',at:S.t};S.res.set(i,r);S.mine.set(i,r);shiftDirty();return true;}
+
+/* ---- standing at a bench ----
+   shiftWork({id, sh, x, z, yaw, y, back, u:[a,b], w:[a,b], eye:[u,up,w], look:[u,up,w], fov, down, up, drag, hands, leave})
+     id        one letter, which bench it is
+     x,z,yaw   the middle of the bench's near edge and which way you face, in the shop's own space (yaw 0 looks along -z); you stand `back` from it
+     y         how high the worktop is. Your hand moves over it: u is to your right, w is away from you, 0,0 is that near edge
+     down, up  the mouse button; drag(dt,du,dw) every frame; hands(H) fills H.r and H.l with [u, height above the top, w]
+   While SHF.work is set the mouse moves cu and cw and your feet stay put. Any walking key steps back. */
+function shiftWork(o){if(SHF.work)leaveWork();const c=Math.cos(o.yaw),s=Math.sin(o.yaw),W={cu:0,cw:.3,held:false,mu:0,mw:0,t:0,y0:FT.yaw,p0:FT.pitch,...o};
+  W.at=(u,h,w)=>{const[x,z]=toWorld(o.sh,o.x+c*u-s*w,o.z-s*u-c*w);return[x,o.sh.y+o.y+h,z];};
+  SHF.work=W;CINE.sit=null;shiftDirty();return W;}
+function leaveWork(){const W=SHF.work;if(!W)return;SHF.work=null;W.leave&&W.leave();FT.pitch=-.25;shiftDirty();}
+const working=()=>SHF.work&&started&&!paused&&!boardOpen&&!phoneOpen&&P.foot;
+addEventListener('mousemove',e=>{if(!working())return;e.stopImmediatePropagation();const W=SHF.work,k=.00092*(W.speed||1),u0=W.cu,w0=W.cw;W.cu=clamp(W.cu+e.movementX*k,...W.u);W.cw=clamp(W.cw-e.movementY*k,...W.w);W.mu+=W.cu-u0;W.mw+=W.cw-w0;SHF.dirty=true;},true);
+addEventListener('mousedown',e=>{if(!working()||e.button||e.target!==canvas)return;if(!locked)tryLock();e.stopImmediatePropagation();const W=SHF.work;W.held=true;W.down&&W.down(W);SHF.dirty=true;},true);
+const letGo=e=>{const W=SHF.work;if(!W||e.button||!W.held)return;W.held=false;W.up&&W.up(W);SHF.dirty=true;};
+addEventListener('mouseup',letGo,true);addEventListener('blur',letGo);
+
+/* your own two hands, bare, for close work. fpHands is made the first time you need it */
+let fpHands=null;const _hm=new THREE.Matrix4(),_h0=new THREE.Vector3(),_h1=new THREE.Vector3(),_h2=new THREE.Vector3(),_hF=new THREE.Vector3(),_hU=new THREE.Vector3(),_hP=new THREE.Vector3();
+function makeFpHands(){fpHands=[0,1].map(i=>{const s=i?1:-1,p=new Tint([C_SKIN,C_SKIN.clone().multiplyScalar(.93)]);pkHand(p,s,0,0,0,BUILDS[LOOK[0]].hand*1.04,0,1,true);
+    /* a dusting of flour on the fingers */
+    const g=p.build(),C_=g.attributes.color,Q=g.attributes.position;for(let q=0;q<C_.count;q++){const y=Q.getY(q),n=.30*smooth(-.055,-.15,y)+.10*Math.max(0,vnoise(Q.getX(q)*170+4,Q.getZ(q)*170+y*90)-.4);C_.setXYZ(q,lerp(C_.getX(q),.95,n),lerp(C_.getY(q),.92,n),lerp(C_.getZ(q),.87,n));}
+    const m=new THREE.Mesh(g,courierMat);m.frustumCulled=false;m.visible=false;scene.add(m);return m;});fpHands.build=LOOK[0];}
+const HANDS={l:[0,0,0],r:[0,0,0],lt:0,rt:0};
+/* put the forearms and hands where the bench wants them; called once the camera's in place */
+function poseHands(W){const c=MYSELF&&MYSELF.walk;if(!c)return;if(!fpHands||fpHands.build!==LOOK[0]){if(fpHands)for(const m of fpHands){scene.remove(m);m.geometry.dispose();}makeFpHands();}
+  HANDS.lt=HANDS.rt=.55;HANDS.l=[-.24,.04,.16];HANDS.r=[W.cu,.045,W.cw];W.hands&&W.hands(HANDS);c.g.updateMatrixWorld();_hm.copy(c.g.matrixWorld).invert();
+  for(const i of[0,1]){const s=i?1:-1,H=i?HANDS.r:HANDS.l,tilt=i?HANDS.rt:HANDS.lt,e=W.eye,ct=Math.cos(tilt),st=Math.sin(tilt);
+    _h0.set(...W.at(e[0]+s*.23,e[1]-.36,e[2]-.10));_h1.set(...W.at(...H));
+    /* the hand points from the shoulder to what it's doing, tipped down by `tilt` */
+    _hF.subVectors(_h1,_h0);_hF.y=0;_hF.normalize();_h2.copy(_hF).multiplyScalar(ct);_h2.y-=st;_hU.copy(_hF).multiplyScalar(st);_hU.y+=ct;
+    /* fingertips on the spot: the wrist is a hand's length back */
+    _h1.addScaledVector(_h2,-.135);const m=fpHands[i];_cX.copy(_hU).multiplyScalar(s);_cY.copy(_h2).negate();_cZ.crossVectors(_cX,_cY);_cm.makeBasis(_cX,_cY,_cZ);m.quaternion.setFromRotationMatrix(_cm);m.position.copy(_h1);m.visible=true;
+    _h1.addScaledVector(_h2,-.015);c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);c.mitt[i].visible=false;_hP.set(s*.8,-.55,.3);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*1.12,ARM[1]*1.12,_hP,c.j));}}
+
+/* ---- every frame. First, straight after the parcels, so what you're holding is in your arms ---- */
+function updateShift(dt,live){
+  const S=SHF.on;
+  if(S&&live){S.t+=dt;MSG.idle=Math.min(MSG.idle,0);shiftSync(S);shiftRules(S,dt);}
+  for(const j of JOBS_)if(j.near()){j.close=true;j.tick(dt,live);}else if(j.close){j.close=false;j.far&&j.far();}
+  /* arms round whatever's being carried */
+  const hold=(w,h)=>{const c=CARRY[h.k];if(c){w.carry=c.w;w.carryY=c.y;}};
+  if(MYSELF&&SHF.hand)hold(MYSELF.walk,SHF.hand);
+  for(const m of COOP.mates.values()){const s=m.s.shf;m.walk.grab=null;if(!s||!m.s.foot)continue;if(s.hand)hold(m.walk,s.hand);
+    if(s.hands&&s.job.close&&s.job.mateHands)m.walk.grab=s.job.mateHands(m,s);}
+}
+/* what the others have done, and whose clock's right */
+function shiftSync(S){const j=S.job;
+  for(const m of shiftMates(j)){const s=m.s,t=s.t+Math.min(1,performance.now()/1000-s.stamp);
+    if(s.key!==S.key){   /* you both clocked on at once: whoever's been on longer has the shift, the other joins it */
+      if(t>S.t+.4||Math.abs(t-S.t)<=.4&&s.key<S.key){Object.assign(S,{key:s.key,tk:[],born:s.born.slice(),res:new Map(),mine:new Map(),t,slot:s.slot?0:1});j.start&&j.start(true);shiftDirty();}
+      continue;}
+    if(s.slot===S.slot&&(m.st.t0<COOP.t0||m.st.t0===COOP.t0&&m.name<COOP.name)){S.slot++;shiftDirty();}
+    if(t>S.t+.25)S.t=t;
+    s.born.forEach((b,i)=>{if(S.born[i]===undefined||b<S.born[i])S.born[i]=b;});
+    for(const[i,r]of s.res)if(!S.res.has(i)){S.res.set(i,{...r,by:m.name,at:S.t});j.mateDid&&j.mateDid(shiftTicket(S,i),r,m.name);}}
+  if(!iLead())return;
+  /* the next ticket: when it's due, or a little sooner if there's nothing to do */
+  const n=S.born.length,last=n?S.born[n-1]:0;
+  if(S.t<j.len-40&&(n?S.t-last>j.gap(n,1+myCrew().length)||S.t-last>10&&!openTickets().length&&[...S.res.values()].every(r=>S.t-r.at>4):S.t>1.5)){S.born.push(Math.floor(S.t*10)/10);shiftDirty();}
+  for(const T of openTickets())if(S.t-S.born[T.i]>T.wait&&!(j.hold&&j.hold(T))){const r=j.quit(T);shiftDone(T.i,r.q,r.pay,0,true);}
+}
+function shiftRules(S,dt){const j=S.job,c=j.at(),d=Math.hypot(bodyX()-c.x,bodyZ()-c.z);
+  /* each ticket's told about once, whoever let it in */
+  S.told=S.told||0;while(S.told<S.born.length&&S.born[S.told]<=S.t){j.fresh&&S.born[S.told]>S.t-3&&j.fresh(shiftTicket(S,S.told));S.told++;}
+  if(j.home())S.warn=0;
+  else{const far=d>260;if(!S.warn&&!far)toast(j.who,'"Oi! Shift\'s not over."');S.warn+=dt;if(far||S.warn>22){clockOff('left');return;}}
+  if(S.t>j.len&&(!openTickets().length||S.t>j.len+j.more))clockOff('done');}
+/* then, once the camera's been placed: the view from the bench */
+function shiftEye(dt){const W=SHF.work;if(fpHands&&!W&&fpHands[0].visible)for(const m of fpHands)m.visible=false;
+  for(const m of COOP.mates.values())shiftApron(m.walk,!!(m.s.shf&&m.s.foot));if(MYSELF)shiftApron(MYSELF.walk,!!SHF.on&&P.foot);
+  if(!W)return;
+  if(!P.foot||!SHF.on||P.inside!==W.sh||CINE.sit||W.t>.35&&!paused&&!boardOpen&&!phoneOpen&&['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k])){leaveWork();for(const m of fpHands||[])m.visible=false;return;}
+  W.t+=dt;const k=smooth(0,.38,W.t);{const f=W.at(0,0,-(W.back||.38));FT.x=f[0];FT.z=f[2];}FT.hop=0;FT.y=W.sh.y;FT.yaw=W.sh.g.rotation.y+W.yaw;
+  const e=W.at(W.eye[0]+W.cu*.10,W.eye[1],W.eye[2]),l=W.at(W.look[0]+W.cu*.10,W.look[1],W.look[2]+(W.cw-W.look[2])*.10),dx=l[0]-e[0],dy=l[1]-e[1],dz=l[2]-e[2];
+  rig.position.set(lerp(rig.position.x,e[0],k),lerp(rig.position.y,e[1],k),lerp(rig.position.z,e[2],k));
+  const y1=Math.atan2(-dx,-dz),p1=Math.atan2(dy,Math.hypot(dx,dz));rig.rotation.y=W.y0+Math.atan2(Math.sin(y1-W.y0),Math.cos(y1-W.y0))*k;head.rotation.set(lerp(W.p0,p1,k),0,0);FT.pitch=p1;
+  camera.fov=lerp(72,W.fov||52,k)*(innerWidth<innerHeight?1.35:1);camera.updateProjectionMatrix();rig.updateMatrixWorld();
+  if(dt>0){W.drag&&W.drag(dt,W.mu,W.mw);W.mu=W.mw=0;}
+  if(SHF.work)poseHands(W);}
+/* a bib apron over whatever you're wearing */
+const _apr={};
+function shiftApron(c,on){if(!on){if(c.apron)c.apron.visible=false;return;}const f=c.kit.look[0];
+  if(!c.apron||c.apron.userData.f!==f){if(c.apron)c.torso.remove(c.apron);let g=_apr[f];if(!g){const p=new Tint(),T=BUILDS[f].T,A=new THREE.Color(0x8f2f24),B=new THREE.Color(0xf0e6d0),on=(x,y,o)=>pkOn(T,x,y,o);
+      pkPatch(p,(u,v)=>on(u*lerp(.150,.085,smooth(.42,.80,v)),lerp(-.045,.345,v),.016),10,10,A);pkPatch(p,(u,v)=>{const y=lerp(-.36,-.045,v);return[u*lerp(.185,.150,v),y,-lerp(.178,.150,v)*Math.sqrt(1-.30*u*u)];},10,4,A);
+      pkPatch(p,(u,v)=>on(u*.085,lerp(.333,.346,v),.0175),6,1,B);pkPatch(p,(u,v)=>on(u*.034*(1-v*.9),lerp(.200,.262,v),.0185),4,4,B);
+      for(const s of[-1,1])pkPatch(p,(u,v)=>on(s*lerp(.078,.060,v)+u*.009,lerp(.338,.432,v),.0165),1,6,A);g=_apr[f]=p.build();}
+    c.apron=new THREE.Mesh(g,courierMat);c.apron.frustumCulled=false;c.apron.userData.f=f;c.torso.add(c.apron);}
+  c.apron.visible=true;}
+
+/* ---- E, and the line at the bottom ---- */
+function shiftPrompt(pr,live){if(live)for(const j of JOBS_)if(j.close){const q=j.prompt(pr);if(q!==undefined)return q;}return pr;}
+function shiftUse(){for(const j of JOBS_)if(j.close&&j.use())return true;return false;}
+
+/* ---- co-op ---- */
+function shiftState(s){const S=SHF.on;if(!S){s.PZ=null;return;}
+  /* left out altogether when there's nothing new: whoever's listening keeps what they had */
+  const now=performance.now(),ago=now-SHF.sent;if(ago<(SHF.dirty?90:480))return;SHF.sent=now;SHF.dirty=false;const W=SHF.work,h=SHF.hand;
+  s.PZ=[S.job.n,S.key,S.slot,Math.round(S.t*10),S.born.map(b=>c2(b*10)).join(''),[...S.mine].map(([i,r])=>c1(i)+c1(r.q*.9)+c1(r.pay)+c1(r.lost?90:r.tip)).join(''),h?h.k+':'+h.d:0,W?W.id+c1((W.cu+1)*45)+c1((W.cw+.5)*45)+(W.held?1:0):0,S.job.out?S.job.out()||0:0];}
+function shiftHeard(st,a,P0){st.shf=a===undefined?P0.shf||null:null;if(!Array.isArray(a)||!JOBS_[a[0]]||!/^[a-z0-9]{3,8}$/.test(a[1]))return;
+  const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',s=st.shf={job:JOBS_[a[0]],key:a[1],slot:Math.round(num(a[2],0,9,0)),t:num(a[3],0,2e4,0)/10,stamp:performance.now()/1000,born:[],res:new Map(),hand:null,hands:null},b=str(a[4],80),r=str(a[5],200),h=str(a[6],24).split(':'),w=str(a[7],4);
+  for(let i=0;i+1<b.length;i+=2)s.born.push(d2(b,i)/10);
+  for(let i=0;i+3<r.length;i+=4){const tip=d1(r,i+3);s.res.set(d1(r,i),{q:d1(r,i+1)/.9,pay:d1(r,i+2),tip:tip===90?0:tip,lost:tip===90});}
+  if(CARRY[h[0]])s.hand={k:h[0],d:h[1]||''};
+  if(w.length===4)s.hands={id:w[0],u:d1(w,1)/45-1,w:d1(w,2)/45-.5,held:w[3]==='1'};
+  if(s.job.heard)s.job.heard(s,str(a[8],420));}
+/* parcels a job hands out go through the ordinary co-op slot, as [key,'S',job, ...the job's own numbers] */
+const shiftJobOut=j=>{if(!j.key)j.key=Math.random().toString(36).slice(2,10);const J=shiftJob(j.shift);return[j.key,'S',J.n,...J.jobOut(j)];};
+function shiftJobIn(a){if(!Array.isArray(a)||a[1]!=='S')return null;const J=JOBS_[a[2]],j=J&&J.jobIn?J.jobIn(a.slice(3)):null;if(!j)return null;j.key=String(a[0]).slice(0,24);j.shift=J.id;return j;}
+
+/* ---- best takings, kept here and swapped with your mates along with the other high scores ---- */
+function shiftBests(a){return Object.keys(SHF.best).length?[...(a||Object.keys(GAMES).map(()=>0)),{J:SHF.best}]:a;}
+function shiftHeardBest(n,a){const q=a.find(v=>v&&typeof v==='object'&&v.J&&typeof v.J==='object');if(!q)return;const m=SHF.rival[n]||(Object.keys(SHF.rival).length<12?SHF.rival[n]={}:null);if(!m)return;let ch=false;
+  for(const j of JOBS_){const v=Math.floor(num(q.J[j.id],0,9999,0)),was=m[j.id]||0,me=SHF.best[j.id]||0;if(v<=was)continue;m[j.id]=v;ch=true;if(was&&me&&v>me&&was<=me)note(j.who,n+' has beaten your best shift: £'+v);j.board&&j.board();}
+  if(ch)saveShifts();}
+function shiftBoard(id){const L=[];if(SHF.best[id])L.push([COOP.name||'You',SHF.best[id],true]);for(const n in SHF.rival)if(n!==COOP.name&&SHF.rival[n][id])L.push([n,SHF.rival[n][id],false]);return L.sort((a,b)=>b[1]-a[1]);}
+
+/* ---- the Jobs app: who wants a hand today ---- */
+function shiftsPhone(){const L=JOBS_.filter(j=>!visaBars(j.at().x,j.at().z));return L.length?C('SHIFTS GOING TODAY',L.map(j=>{const on=SHF.on&&SHF.on.job===j,m=shiftMates(j)[0],w=j.way();
+  return`<div class="row"><b>${j.name}</b></div><div class="dim">${j.what}</div><div class="row"><span class="dim">${on?'You\'re on now':m?m.name+' is on now. Go and join in':(landOf(w.x,w.z)===landOf(bodyX(),bodyZ())?(routeDist(w)/1000).toFixed(1)+' km · ':'')+Math.round(j.len/60)+' minutes · '+j.pay}${SHF.best[j.id]?' · best £'+SHF.best[j.id]:''}</span></div>${on?'':`<button class="tog wide" data-shift="${j.id}" style="margin:6px 0 10px">${MSG.way&&MSG.way===w?'On your GPS':'Take me there'}</button>`}`;}).join('')):'';}
+$('phone').addEventListener('click',e=>{const b=e.target.closest('[data-shift]'),j=b&&shiftJob(b.dataset.shift);if(!j)return;if(P.job){toast('Deliver your parcel first');return;}setWay(j.way());phoneT=0;});
