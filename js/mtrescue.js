@@ -300,7 +300,7 @@ const MRPEN_z=G=>{const a=G.x-MRPEN.x,b=G.z-MRPEN.z;return a*Math.sin(MRPEN.yaw)
 
 /* ================= pushing the sledge ================= */
 const MR_SKT={turn:SKT.turn,carve:SKT.carve,drag:SKT.drag,tuck:SKT.tuck,plough:SKT.plough,glide:SKT.glide,hop:SKT.hop,push:SKT.push};
-function mrLetGo(quiet){const C=MR.C,S=mrOn(),T=mrT();Object.assign(SKT,MR_SKT);if(!C||!S||!T)return;const s=mrSl(T);if(C.hold===S.slot&&T.k!==4)mrTouch({hold:-1,x:s.x,z:s.z,yaw:s.yaw});if(C.brk===S.slot)mrTouch({brk:-1});if(!quiet)sfx('step-wood',.4);}
+function mrLetGo(quiet){const C=MR.C,S=mrOn(),T=mrT();Object.assign(SKT,MR_SKT);if(!C||!S||!T)return;const s=mrSl(T);if(C.hold===S.slot&&T.k!==4)mrTouch({hold:-1,x:s.x,z:s.z,yaw:s.yaw});MR.onF=false;if(C.brk===S.slot){C.brk=-1;shiftDirty();}if(!quiet)sfx('step-wood',.4);}
 /* on skis: hands off the poles and on to the bar */
 const _mrM=new THREE.Matrix4(),_mrV=new THREE.Vector3();
 function mrGrip(c,s){if(!c.ski)return;s.g.updateMatrixWorld();c.g.updateMatrixWorld();_mrM.copy(c.g.matrixWorld).invert();for(const m of[...c.ski.po,...c.ski.fi])m.visible=false;c.gripped=true;for(const i of[0,1]){const q=i?1:-1;_mrV.set(q*.235,1.03,1.20).applyMatrix4(s.g.matrixWorld).applyMatrix4(_mrM);c.wr[i].copy(_mrV);c.mitt[i].visible=true;_mrP.set(q*.9,-.5,.4);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*1.25,ARM[1]*1.25,_mrP,c.j));}}
@@ -323,7 +323,7 @@ function mrSledge(T,C,dt,live){const s=mrSl(T),S=mrOn(),me=S&&C.hold===S.slot,fr
     /* your hands are on the bar */
     if(MYSELF&&!SK.on)MYSELF.walk.grab=[[-.22,.98,-.50],[.22,.98,-.50]];else if(MYSELF)mrGrip(MYSELF.walk,s);}
   const FX_=s.x-Math.sin(s.yaw)*1.98,FZ_=s.z-Math.cos(s.yaw)*1.98;
-  if(fr){if(!P.foot||P.inside||SK.lift){mrTouch({brk:-1});return;}const y=surfaceH(FX_,FZ_,s.y),dx=FX_-FT.x,dy=y-(FT.y||0),dz=FZ_-FT.z,k=Math.min(1,dt*9);const ex=dx*k,ey=dy*k,ez=dz*k;FT.x+=ex;FT.z+=ez;FT.y=(FT.y||0)+ey;rig.position.x+=ex;rig.position.y+=ey;rig.position.z+=ez;if(MYSELF){MYSELF.walk.g.position.x+=ex;MYSELF.walk.g.position.y+=ey;MYSELF.walk.g.position.z+=ez;}
+  if(fr){if(!P.foot||P.inside||SK.lift||SHF.work){MR.onF=false;C.brk=-1;shiftDirty();return;}const y=surfaceH(FX_,FZ_,s.y),dx=FX_-FT.x,dy=y-(FT.y||0),dz=FZ_-FT.z,k=Math.min(1,dt*9);const ex=dx*k,ey=dy*k,ez=dz*k;FT.x+=ex;FT.z+=ez;FT.y=(FT.y||0)+ey;rig.position.x+=ex;rig.position.y+=ey;rig.position.z+=ez;if(MYSELF){MYSELF.walk.g.position.x+=ex;MYSELF.walk.g.position.y+=ey;MYSELF.walk.g.position.z+=ez;}
     MR.brake=lerp(MR.brake,live&&(keys['s']||keys['arrowdown'])?1:0,Math.min(1,dt*6));if(Math.abs(MR.brake-(MR.bs||0))>.15){MR.bs=MR.brake;shiftDirty();}
     if(SK.on){Object.assign(SK,{x:FT.x,y:FT.y,z:FT.z,fx:FT.x,fz:FT.z,vx:s.vx,vz:s.vz,air:0,tum:0,st:0,yaw:SK.yaw+Math.atan2(Math.sin(s.yaw-SK.yaw),Math.cos(s.yaw-SK.yaw))*Math.min(1,dt*6)});SK.v=Math.hypot(s.vx,s.vz);}else FT.bob+=Math.hypot(s.vx,s.vz)*dt*1.6;}
   else if(C.brk>=0){const m=mrMate(C.brk);if(m&&m.m&&Math.hypot(m.m.fx-FX_,m.m.fz-FZ_)<9){const g=m.m.walk.g;g.position.set(FX_,surfaceH(FX_,FZ_,s.y),FZ_);if(!m.st.ski)g.rotation.y=s.yaw;}}}
@@ -331,7 +331,7 @@ function mrSledge(T,C,dt,live){const s=mrSl(T),S=mrOn(),me=S&&C.hold===S.slot,fr
 /* ================= doing it ================= */
 /* home, and how it went: half of it's time, half of it's how gently */
 function mrFinish(){const S=mrOn(),C=MR.C,T=mrT();if(!S||!C||!T||C.st===4)return;const K=MRK(T),t=S.t-S.born[C.i],tq=t<=K.par?1:lerp(1,.35,clamp((t-K.par)/(K.wait-K.par),0,1)),h=Math.max(0,1-C.ow*.13),gq=K.sledge?.45*h+.55*C.cup:h,q=100*(.45*tq+.55*gq);
-  if(C.hold===S.slot||C.brk===S.slot)Object.assign(SKT,MR_SKT);if(SHF.work)leaveWork();mrTouch({st:4,hold:-1,brk:-1});shiftDone(C.i,q,12+q*.34,q>=90?9:q>=78?6:q>=60?3:0);MR.last={q,t,cup:C.cup};
+  if(C.hold===S.slot||C.brk===S.slot)Object.assign(SKT,MR_SKT);if(SHF.work)leaveWork();MR.onF=false;mrTouch({st:4,hold:-1,brk:-1});shiftDone(C.i,q,12+q*.34,q>=90?9:q>=78?6:q>=60?3:0);MR.last={q,t,cup:C.cup};
   toast(starTxt(q)+'  '+T.c.w,T.c.by);sfx('delivery-done',.6);AMB.later.push([3.6,()=>{if(mrOn())mrSay('Hedda',q>=88?pick(['"Beautiful. I have written it in the book, in pen."','"That is how it is done. Bruno agrees."']):q>=70?pick(['"Good. Warm, dry, complaining. All good signs."','"Nicely done."']):K.sledge&&C.cup<.3?'"Alive and well. A little shaken. The cocoa did not make it."':'"They are in, and that is what counts."');}]);mrBoard();}
 /* the first thing that E would do, whatever else is about. null: nothing of ours */
 function mrTop1(){const S=mrOn(),W=SHF.work,[lx,lz]=MRP.L(bodyX(),bodyZ());
@@ -346,7 +346,7 @@ function mrTop1(){const S=mrOn(),W=SHF.work,[lx,lz]=MRP.L(bodyX(),bodyZ());
     if(C.st===2&&Math.hypot(s.x-p.x,s.z-p.z)<4.2&&v<1.5)return['E: Lift '+T.c.w+' on to the sledge',mrLoad];return v<1.2&&(SK.on||(MR.pv||0)<.35)?['E: Let go of the sledge',()=>mrLetGo()]:null;}
   if(C.st===1&&d<2.6&&slow){const m=myCrew().find(m=>m.s.hands&&m.s.hands.id==='R');return m?[m.name+' is seeing to '+T.c.w,()=>{}]:['E: See to '+T.c.w,()=>mrStart(T)];}
   if(C.st===2&&K.sledge&&d<3){const n=Math.hypot(s.x-p.x,s.z-p.z)<4.2;return n?['E: Lift '+T.c.w+' on to the sledge',mrLoad]:['Bring the sledge alongside',()=>{}];}
-  if(K.sledge&&slow){if(C.hold<0&&dr<1.5)return['E: Take the sledge',()=>{if(SK.on&&SK.run)runOver();mrTouch({hold:me});MR.nice=0;MR.dry=0;mrTold(T);sfx('step-wood',.5);}];if(C.hold>=0&&C.brk<0&&df<1.9)return['E: Take the front, and be the brake',()=>{mrTouch({brk:me});sfx('step-wood',.5);}];}
+  if(K.sledge&&slow){if(C.hold<0&&dr<1.5)return['E: Take the sledge',()=>{if(SK.on&&SK.run)runOver();mrTouch({hold:me});MR.nice=0;MR.dry=0;mrTold(T);sfx('step-wood',.5);}];if(C.hold>=0&&C.brk<0&&df<1.9)return['E: Take the front, and be the brake',()=>{MR.onF=true;MR.brake=0;C.brk=me;shiftDirty();sfx('step-wood',.5);}];}
   return desk;}
 /* the first time you take it: how it handles */
 function mrTold(T){if(T.k===0)setWay({...T.way,x:T.gx,z:T.gz,name:'Somewhere near '+T.c.w});if(told('mrsledge'))return;tell('hedda',['The sledge goes in front of you. Big slow turns, {s} to brake, and begin before you need to.','There is a mug of cocoa on the bar. Whatever happens to the cocoa is happening to your passenger.']);}
@@ -372,7 +372,10 @@ function mrTick(dt,live){const S=mrShift(),me=mrOn();MR.t+=dt;MR.sayT=(MR.sayT||
   if(!S){MR.C=null;return;}
   /* the call that's on is the newest one */
   const n=S.born.length-1;if(n>=0&&S.born[n]<=S.t&&(!MR.C||MR.C.i<n)){if(MR.C&&me&&(MR.C.hold===me.slot||MR.C.brk===me.slot))Object.assign(SKT,MR_SKT);MR.C=mrNew(n);MR.off=null;MR.hop=0;MR.gt=undefined;for(const s of MR.sl)s.held=false;}
-  const C=MR.C,T=mrT();if(!C||!T||!me||!live)return;
+  const C=MR.C,T=mrT();if(!C||!T)return;
+  /* whoever's on the front says so for themselves, along with how hard they're braking */
+  if(C.hold<0||C.st===4||!me||C.hold===me.slot)MR.onF=false;C.brk=MR.onF?me.slot:-1;for(const m of shiftMates(shiftJob('rescue')))if(m.s.mrF&&m.s.slot!==C.hold&&(C.brk<0||m.s.slot<C.brk))C.brk=m.s.slot;if(MR.onF&&C.brk!==me.slot)MR.onF=false;
+  if(!me||!live)return;
   if(S.res.has(C.i)&&C.st<4){C.st=4;C.hold=C.brk=-1;}if(C.st===4)return;
   /* Bruno, or you, right on top of them: found */
   if(C.st===0&&T.k<3){const d=Math.hypot(T.p.x-bodyX(),T.p.z-bodyZ()),v=P.foot?SK.on?SK.v:0:P.v;if(d<(T.k===2?7:8)&&v<9){mrTouch({st:1});sfxAt('dog-bark',1.2,BRUNO.x,BRUNO.y+.6,BRUNO.z);mrSay(T.c.w,T.c.hi);if(T.k<2)setWay({...T.way,x:T.p.x,z:T.p.z,name:T.c.w});}
@@ -381,7 +384,7 @@ function mrTick(dt,live){const S=mrShift(),me=mrOn();MR.t+=dt;MR.sayT=(MR.sayT||
     /* he goes past whether you say anything or not */
     else{const q=mrChairQ(C);if(C.s<3&&q>MRL.q[C.s]+2.6&&q<MRL.q[C.s]+30){C.ow=Math.min(8,C.ow+2);mrTouch({s:C.s+1});if(C.s===3){MR.off={t:0,ok:false};toast(T.c.w,'Lets go, all on '+(T.c.l[0]?'her':'his')+' own. Into the snowbank');}}}}
   if(T.k===3&&C.s>=3){if(!MR.off)MR.off={t:0,ok:C.ow<3};if(MR.off.t>2.6&&iLead())mrFinish();}
-  if(iLead()&&T.k!==4){const L=mrSlots();if(C.hold>=0&&!L.includes(C.hold)){const s=mrSl(T);mrTouch({hold:-1,x:s.x,z:s.z,yaw:s.yaw});}if(C.brk>=0&&!L.includes(C.brk))mrTouch({brk:-1});}
+  if(iLead()&&T.k!==4){const L=mrSlots();if(C.hold>=0&&!L.includes(C.hold)){const s=mrSl(T);mrTouch({hold:-1,x:s.x,z:s.z,yaw:s.yaw});}}
   if(C.hold===me.slot&&T.k!==4&&(!P.foot||P.inside||SK.lift||SHF.work))mrLetGo(true);}
 /* once everybody's been moved and the camera's placed */
 function mrLate(dt,live){const S=mrShift(),C=MR.C,T=mrT(),on=!!(S&&C&&T);const fa=Math.hypot(bodyX()-SKB.x,bodyZ()-SKB.z);
@@ -405,7 +408,7 @@ addJob({},{id:'rescue',who:'Hedda',name:'Mountain rescue at Edelfirn',what:'Edel
   far(){for(const s of MR.sl)s.g.visible=false;if(MR.who)MR.who.g.visible=false;MR.hg.visible=MR.glowM.visible=MRL.g.visible=false;mrGoatDraw(false);if(MR.pad)MR.pad.visible=false;for(const m of[MR.mat,MR.spl,...MR.str,MR.bl,MR.mug])m.visible=false;MR.C=null;},
   tick:mrTick,late(dt){mrLate(dt,started&&!paused&&!boardOpen);},top:mrTop1,prompt:()=>undefined,use:()=>false,
   home(){return aboard()<0&&landOf(bodyX(),bodyZ())==='norvale'&&Math.hypot(bodyX()-MRP.x,bodyZ()-MRP.z)<4200&&(!P.inside||Math.hypot(bodyX()-MRP.x,bodyZ()-MRP.z)<900);},
-  start(joined){mrSpots();MR.C=null;MR.brake=0;if(SK.kit<0){SK.kit=0;SK.until=W.day*24+W.hour+40;MR.skis=true;}mrSay('Hedda',joined?'"Two of you. One steers, one brakes. Discuss it now, not later."':'"Good. Here are skis. Sit by the radio, it will not be long."');mrBoard();
+  start(joined){mrSpots();MR.C=null;MR.onF=false;MR.brake=0;if(SK.kit<0){SK.kit=0;SK.until=W.day*24+W.hour+40;MR.skis=true;}mrSay('Hedda',joined?'"Two of you. One steers, one brakes. Discuss it now, not later."':'"Good. Here are skis. Sit by the radio, it will not be long."');mrBoard();
     if(!told('mrfirst'))tell('hedda',['When a call comes I will send it here, with the place on your GPS. Bruno goes where you go. When he runs ahead with his nose down, follow him.']);},
   stop(why,R){mrLetGo(true);Object.assign(SKT,MR_SKT);MR.C=null;if(MYSELF)MYSELF.walk.grab=null;if(MR.skis){MR.skis=false;if(SK.on)SK.until=W.day*24+W.hour+3;else SK.kit=-1;}if(MSG.way&&MSG.way.type==='rescue')MSG.way=null;mrBoard();
     if(why==='left'){note('Mountain rescue','Hedda has signed you off for the day');return;}const near=Math.hypot(MRP.x-bodyX(),MRP.z-bodyZ())<16,bits=[{label:starTxt(R.q)+'  '+(R.q>=88?'Superb':R.q>=72?'Very good':R.q>=55?'Decent':R.n?'They\'re all home, anyway':'A quiet day'),sub:pick(R.q>=60?['"Come back tomorrow. Bruno has asked."','"I would let you rescue me. I would not enjoy it, but I would let you."']:['"Everybody is home. The rest is manners."','"The mountain is patient. So am I, mostly."']),act:closeBoard},{label:R.n+(R.n===1?' person':' people')+' home',sub:(R.lost?R.lost+' went to the other team':'Nobody left out in it')+(R.top?'. Best one: '+R.top.c.w:''),act:closeBoard},{label:R.best?'Your best day yet':'Takings',sub:'£'+(R.pay-R.tip)+' and £'+R.tip+' in thanks',price:'£'+R.pay,act:closeBoard}];
@@ -415,7 +418,9 @@ addJob({},{id:'rescue',who:'Hedda',name:'Mountain rescue at Edelfirn',what:'Edel
   fresh(T){mrRadio();setWay(T.way);tell('hedda',[T.c.call.replace(/^"|"$/g,'')]);toast('On the radio',T.c.w+': '+MRK(T).name.toLowerCase());mrBoard();if(!coopGuest()&&T.k<2&&T.a>4.6&&W.rainT<.3){W.rainT=.65;W.wxTimer=130;}
     if(T.k===0&&FX.night.value>.3)AMB.later.push([6,()=>mrSay('Hedda','"Mind yourself, it\'s getting dark. The light\'s on your helmet."')]);},
   mateDid(T,r,name){const C=MR.C;if(C&&C.i===T.i){C.st=4;if(mrOn()&&(C.hold===SHF.on.slot||C.brk===SHF.on.slot))Object.assign(SKT,MR_SKT);C.hold=C.brk=-1;if(SHF.work)leaveWork();}if(!r.lost)note('Mountain rescue',name+' brought '+T.c.w+' home: '+starTxt(r.q));mrBoard();},
-  out(){return MR.C?mrPack(MR.C)+c1(MR.brake*90):0;},heard(s,str){if(!str||str.length<19)return;s.mrB=d1(str,18)/90;const o=mrUnpack(str),C=MR.C;if(!o)return;if(C&&(o.i<C.i||o.i===C.i&&(o.v<C.v||o.v===C.v&&o.by>=C.by)))return;const me=mrOn();if(me&&C&&C.hold===me.slot&&o.i===C.i&&o.hold!==me.slot&&o.hold>=0)Object.assign(SKT,MR_SKT);
+  out(){return MR.C?mrPack(MR.C)+c1(MR.onF?1+MR.brake*89:0):0;},heard(s,str){if(!str||str.length<19)return;{const f=d1(str,18);s.mrF=f>0;s.mrB=f?(f-1)/89:0;}const o=mrUnpack(str),C=MR.C;if(!o)return;o.brk=C&&C.i===o.i?C.brk:-1;
+    /* things only ever get further on: whatever else was going on at the same moment, that stands */
+    if(C&&o.i===C.i&&o.st>C.st&&o.st<4&&(o.v<C.v||o.v===C.v&&o.by>=C.by)){C.st=o.st;C.s=o.s;C.p=0;if(o.st===3)C.cup=1;C.v++;shiftDirty();return;}if(C&&(o.i<C.i||o.i===C.i&&(o.v<C.v||o.v===C.v&&o.by>=C.by)))return;const me=mrOn();if(me&&C&&C.hold===me.slot&&o.i===C.i&&o.hold!==me.slot&&o.hold>=0)Object.assign(SKT,MR_SKT);
     /* I know best where the sledge is while I've got it, and how much cocoa */
     if(me&&C&&o.i===C.i&&C.hold===me.slot&&o.hold===me.slot){o.cup=C.cup;o.x=C.x;o.z=C.z;o.yaw=C.yaw;}if(!C||C.i!==o.i){MR.off=null;MR.hop=0;}MR.C=o;},
   mateHands(m,s){const F=MR.fr,T=mrT();if(!T||s.hands.id!=='R')return null;const G=mrFrame(T.p.x,T.p.y,T.p.z,T.p.yaw),p=(u,h,w)=>{const[a,b]=toWorld(G,.62-w,-.35-u),dx=a-m.fx,dz=b-m.fz,q=m.fyaw;void F;return[dx*Math.cos(q)-dz*Math.sin(q),h,dx*Math.sin(q)+dz*Math.cos(q)];};return[p(s.hands.u-.2,.42,Math.max(.15,s.hands.w-.05)),p(s.hands.u,.40,Math.max(.12,s.hands.w))];},
