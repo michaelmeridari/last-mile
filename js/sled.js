@@ -41,6 +41,8 @@ const slTime=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
 function slGrid(T){const G=T.grid=new Map(),R=T.half+9;for(let i=1;i<T.pts.length;i++){const a=T.pts[i-1],b=T.pts[i];for(let x=Math.floor((Math.min(a.x,b.x)-R)/16);x<=Math.floor((Math.max(a.x,b.x)+R)/16);x++)for(let z=Math.floor((Math.min(a.z,b.z)-R)/16);z<=Math.floor((Math.max(a.z,b.z)+R)/16);z++){const k=x*65536+z;let l=G.get(k);if(!l)G.set(k,l=[]);l.push(i);}}}
 const _slN={s:0,lat:0,y:0,d:0};
 function slNear(T,x,z){const l=T.grid&&T.grid.get(Math.floor(x/16)*65536+Math.floor(z/16));if(!l)return null;let bd=1e9;for(let n=0;n<l.length;n++){const p=T.pts[l[n]-1],q=T.pts[l[n]],dx=q.x-p.x,dz=q.z-p.z;let t=((x-p.x)*dx+(z-p.z)*dz)/(dx*dx+dz*dz);t=t<0?0:t>1?1:t;const ex=p.x+t*dx-x,ez=p.z+t*dz-z,d=ex*ex+ez*ez;if(d<bd){bd=d;const L=q.s-p.s;_slN.s=p.s+L*t;_slN.y=p.y+(q.y-p.y)*t;_slN.lat=(-(x-p.x)*dz+(z-p.z)*dx)/L;}}_slN.d=Math.sqrt(bd);return _slN;}
+/* is this spot part of a track? The grass wants to know (flora.js) */
+function sledTrod(x,z){for(const S of SLSITES){const b=S.T.bb;if(b&&x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]){const q=slNear(S.T,x,z);if(q&&q.d<S.T.half+.3)return true;if(!S.cold){const[a,c]=slYardL(S,x,z);if(a>-19&&a<21&&c>-9&&c<11)return true;}}}return false;}
 /* small rises and dips in the surface, and the edges turned up by a season of runners */
 const slSurf=(s,lat)=>.035+.05*Math.sin(s*.31)*Math.sin(s*.083+1)+.022*Math.sin(s*.9+lat*.6)+.10*smooth(2.3,3.1,Math.abs(lat));
 for(const S of SLSITES)slGrid(S.T);

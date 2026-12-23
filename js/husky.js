@@ -187,6 +187,10 @@ function dogHarness(bk,col){const id=bk+col;let g=_dogH.get(id);if(g)return g;co
   strap(ring(nb,[.86,.51]),axis(nb[1]),.013);strap(ring(cb,[1,0]),axis(cb[1]),.012);
   for(const s of[-1,1]){const L=[],M=[];for(let i=0;i<=16;i++){const t=i/16,z=lerp(nb[2]+.02,tb[2]+.085,t),a=s*.62*Math.cos(t*Math.PI*1.5),b=s*lerp(1.95,.35,t*t);L.push(hit([0,lerp(nb[1],tb[1],t),z],[Math.sin(a),Math.cos(a),0]));M.push(hit([0,lerp(nb[1]-.03,tb[1],t),z],[Math.sin(b),Math.cos(b),0]));}const o=axis(lerp(nb[1],tb[1],.5));strap(L,o,.011);strap(M,o,.011);}
   g=new THREE.BufferGeometry();const A=(n,a,s)=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,s));A('position',P_,3);A('normal',N,3);A('color',K,3);g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(Q,4));A('skinWeight',W,4);g.setIndex(I);_dogH.set(id,g);return g;}
+/* bootees, for a rough trail: a stitched bag on each paw, with a strap round the top */
+const _dogB=new Map();
+function dogBooties(bk,col){const id=bk+col;let g=_dogB.get(id);if(g)return g;const J=dogSkeleton(bk).J,p=new GB(),C=new THREE.Color(col),D=new THREE.Color(0x24262c),b=[];for(const f of[1,0])for(const k of['L','R']){const q=J[(f?'fp':'bp')+k],w=J[(f?'wr':'ho')+k],k0=p.k;blob(p,[q[0],.030,q[2]-.012],[.043,.034,.061],C);p.tube([q[0],.030,q[2]+.012],[lerp(q[0],w[0],.5),.088,lerp(q[2]+.01,w[2],.35)],.040,.034,12,C);p.tube([lerp(q[0],w[0],.45),.072,lerp(q[2]+.01,w[2],.28)],[lerp(q[0],w[0],.5),.090,lerp(q[2]+.01,w[2],.35)],.0385,.0365,12,D);for(let i=k0;i<p.k;i++)b.push(dogBi[(f?'wr':'ho')+k]);}
+  g=p.build();g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(b.flatMap(i=>[i,0,0,0]),4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(b.flatMap(()=>[1,0,0,0]),4));_dogB.set(id,g);return g;}
 let _harMat=null;const dogHarMat=()=>{if(!_harMat){_harMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x222222}),{key:'dogharn',beam:false,emissive:BEAM_SOFT});_harMat.skinning=true;}return _harMat;};
 
 /* ================= a dog ================= */
@@ -209,6 +213,7 @@ const DOGPOSE={
   curl:{h:-.330,hz:-.02,rr:.22,sp:-.10,sy:-.66,cy:-.80,ny:-.86,np:-.78,cp:-.16,dy:-.52,dp:-.10,dr:.20,lid:1,ear:-.15,t0:-1.55,t1:-.55,t2:-.45,ty:-1.35,f:[[-.02,.012,.06,0],[-.02,.012,.02,0],[.04,0,-.15,0],[0,.012,-.17,0]]},
   bow:{rp:-.50,sp:-.12,cp:.14,np:.52,dp:.30,jaw:.18,tg:.7,ear:.9,t0:.35,f:[[.03,0,-.17,0],[.03,0,-.17,0],[.02,0,.03,0],[.02,0,.03,0]]},
   stretch:{h:.012,rp:-.44,sp:-.12,cp:.06,np:.32,dp:.22,jaw:.30,ear:-.6,lid:.9,t0:.15,t1:.2,f:[[.01,0,-.185,0],[.01,0,-.185,0],[0,0,.03,0],[0,0,.03,0]]},
+  drink:{h:-.03,rp:-.14,np:-.78,dp:-.22,cp:-.14,t0:-.1,ear:.55,f:[[.02,0,.02,0],[.02,0,.02,0],[0,0,0,0],[0,0,0,0]]},
   strhind:{h:-.02,hz:-.05,rp:.02,sp:.10,np:.18,ear:.2,lid:.4,t0:-.3,f:[[0,0,-.02,0],[0,0,-.02,0],[0,0,.05,0],[0,.03,.24,1]]},
   belly:{h:-.29,rr:2.75,sp:.12,sy:.20,cp:.12,np:.20,dp:-.10,dy:.25,jaw:.16,tg:.8,ear:-.8,lid:.25,t0:.1,ty:.4,air:1,f:[[-.02,.30,.02,1.1],[-.02,.26,.05,1.2],[.03,.24,-.10,-.7],[.03,.28,-.07,-.7]]},
   beg:{h:-.265,hz:.02,rp:.80,sp:.12,cp:.02,np:.02,dp:-.40,ear:1,t0:-.95,t1:-.35,ty:.2,dr:.30,f:[[0,0,.07,0],[0,.20,-.06,.9],[.035,0,-.135,0],[.035,0,-.135,0]]}};
@@ -224,7 +229,7 @@ class Dog{
   mesh(g,m){const q=new THREE.SkinnedMesh(g,m);q.bindMode='detached';q.bind(this.skel,this.I);q.frustumCulled=false;q.receiveShadow=true;this.g.add(q);return q;}
   /* built the first time it's needed */
   make(){const o=this.o;this.hi=dogGeo(o.breed,o.coat,o.eyes,o.seed,false);this.lo=dogGeo(o.breed,o.coat,o.eyes,o.seed,true);this.m=this.mesh(this.lo,dogCoatMat(this.B.fur,false));this.m.castShadow=true;this.g.scale.setScalar(this.size);if(!this.g.parent)scene.add(this.g);}
-  harness(on,col){this.hon=on?col||0xc4281e:0;if(!this.m)return;if(on&&!this.har)this.har=this.mesh(dogHarness(this.o.breed,this.hon),dogHarMat());if(this.har)this.har.visible=!!on;}
+  harness(on,col){this.hon=on?col||0xc4281e:0;if(!this.m)return;if(on&&!this.har)this.har=this.mesh(dogHarness(this.o.breed,this.hon),dogHarMat());if(this.har)this.har.visible=!!on;if(this.boots){if(on&&!this.bt)this.bt=this.mesh(dogBooties(this.o.breed,this.boots),dogHarMat());if(this.bt)this.bt.visible=!!on;}}
   at(x,y,z,yaw){this.x=x;this.y=y;this.z=z;this.yaw=yaw;}
   want(n,k){if(this.pose!==n){this.pose=n;this.to=dogPoseV(n);}this.k=k||5;return this;}
   run(v){this.v=v;}

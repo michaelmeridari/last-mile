@@ -41,7 +41,7 @@ for(const S of SLSITES)if(S.k==='nv'){S.gy=(x,z)=>groundH(x,z);slYard(S);slTrail
 
 /* ================= teams ================= */
 const slBuilt={t:0};
-function slTeams(S){if(S.teams)return S.teams;const mk=(L,guest)=>({guest,dogs:L.map((o,i)=>{const d=new Dog({breed:S.breed,...o});Object.assign(d,{def:o,i,mode:'idle',lat:0,px:0,pz:0,tgt:null,pet:null,puff:i*.3});const p=guest?[0,0]:slSpot(S,i,0);d.x=p[0];d.z=p[1];d.y=surfaceH(d.x,d.z);d.yaw=i;return d;}),V:null,lines:null,who:null,st:null,ph:0});
+function slTeams(S){if(S.teams)return S.teams;const mk=(L,guest)=>({guest,dogs:L.map((o,i)=>{const d=new Dog({breed:S.breed,...o});d.boots=S.boots?S.boots[i%S.boots.length]:0;Object.assign(d,{def:o,i,mode:'idle',lat:0,px:0,pz:0,tgt:null,pet:null,puff:i*.3});const p=guest?[0,0]:slSpot(S,i,0);d.x=p[0];d.z=p[1];d.y=surfaceH(d.x,d.z);d.yaw=i;return d;}),V:null,lines:null,who:null,st:null,ph:0});
   S.teams=[mk(S.dogs,false),mk(S.guests,true)];S.dogs.forEach((o,i)=>{const d=S.teams[0].dogs[i];petAdd({get name(){return sledDogName(o);},get verb(){return'Make a fuss of '+sledDogName(o);},r:1.55,at:()=>!P.inside&&!SLD.held&&d.g.visible&&!(S.teams[0].who&&S.teams[0].st&&S.teams[0].st.v>.3)?[d.x,d.y,d.z]:null,busy:()=>!!d.pet,pat(q){slPet(S,d,q.n);}});});return S.teams;}
 /* the order on the line: two in lead, two behind them, two by the sled. The one you like best goes in front */
 function slOrder(S,fav){const o=[0,1,2,3,4,5];const i=S.dogs.findIndex(d=>d.id===fav);if(i>1){o[i]=1;o[1]=i;}return o;}
@@ -54,11 +54,12 @@ function slIdle(S,tm,d,dt,me){const i=d.i,t=TT()+i*7.31,n=Math.floor(t/23),u=t-n
   if(night)pose=h<.9?'curl':'rest';else if(h<.27)pose='curl';else if(h<.42)pose='rest';else if(h<.56)pose='lie';else if(h<.68)pose='sit';else if(h<.76)pose=u>13?'sit':u>7?'sniff':'stand';
   else if(h<.88){pose=u<8?'stretch':u<10.5?'strhind':u<17?'sniff':'proud';if(u>10.6&&u<10.6+dt*2)d.shake=.9;}
   else{/* off for a run round and round, stopping to ask somebody else to play */const a=(t*1.12)%6.283,[cx,cz]=slYardW(S,-7.2,-1.6);if(u<17){tx=cx+Math.cos(a)*3.1;tz=cz+Math.sin(a)*2.3;sp=4.2;run=1;pant=.5;}else{tx=d.x;tz=d.z;pose='bow';wag=1;}}
+  let jaw=0;if(S.drink&&S.drink>TT()&&!d.pet&&!night){/* round the trough first */const a=i/6*6.283,[wx,wz]=S.trough,[ox,oz]=slYardW(S,wx+Math.sin(a)*(.30+.42*Math.abs(Math.cos(a))+.55),wz+Math.cos(a)*.86);tx=ox;tz=oz;sp=2.6;run=1;if(Math.hypot(tx-d.x,tz-d.z)<.5){pose='drink';wag=.35;jaw=.10+.10*Math.sin(t*19);const[cx,cz]=slYardW(S,wx,wz);d.yaw=turn_(d.yaw,Math.atan2(-(cx-d.x),-(cz-d.z)),Math.min(1,dt*5));}}
   if(d.pet){d.pet.t-=dt;pose=d.pet.p;wag=d.pet.w;lk=d.pet.l||0;lp=d.pet.lp||0;tx=d.x;tz=d.z;if(d.pet.yaw!==undefined)d.yaw=turn_(d.yaw,d.pet.yaw,Math.min(1,dt*4));if(d.pet.t<=0)d.pet=null;}
   else if(H&&H.t<9){const w=H.t-(H.o[i]??9)*.95;if(w>0&&w<4.6){pose=pose==='curl'||pose==='rest'||pose==='lie'||pose==='sit'?'howl':'howlup';tx=d.x;tz=d.z;if(!H.d[i]){H.d[i]=1;sfxAt('husky-howl',1.1,d.x,d.y+.7,d.z);}}}
   else if(D<6&&!run){/* somebody's here */const a=Math.atan2(-(me[0]-d.x),-(me[1]-d.z));lk=clamp(Math.atan2(Math.sin(a-d.yaw),Math.cos(a-d.yaw)),-1.3,1.3);lp=.25;wag=pose==='curl'?0:D<3?.9:.45;if(pose==='curl'&&D<2.4)pose='rest';if(pose==='rest'&&D<3.4)pose='lie';if(pose==='curl'||pose==='rest'){lk=lp=0;}}
   const dx=tx-d.x,dz=tz-d.z,l=Math.hypot(dx,dz);let v=0;if(l>(d.v>.1?.12:.5)&&!d.pet){v=Math.min(sp*(d.goes||1),l*3);const a=Math.atan2(-dx,-dz);d.yaw=turn_(d.yaw,a,Math.min(1,dt*(sp>2?7:4)));const q=Math.min(1,v*dt/l);d.x+=dx*q;d.z+=dz*q;d.lie=0;if(pose!=='bow')pose='stand';}else d.goes=1;
-  d.run(v);d.want(pose,pose==='curl'?2.2:4);d.lookY=lk;d.lookP=lp;d.wag=wag;d.pant=pant;d.bend=0;d.jaw=0;d.pitch=0;d.y=lerp(d.y,surfaceH(d.x,d.z),Math.min(1,dt*10));}
+  d.run(v);d.want(pose,pose==='curl'?2.2:4);d.lookY=lk;d.lookP=lp;d.wag=wag;d.pant=pant;d.bend=0;d.jaw=jaw;d.pitch=0;d.y=lerp(d.y,surfaceH(d.x,d.z),Math.min(1,dt*10));}
 function slHowl(S,first){const o={};const a=first??4;[a,...[0,1,2,3,4,5].filter(i=>i!==a)].forEach((i,k)=>o[i]=k);S.howl={t:0,o,d:{}};}
 /* a fuss: every one has their own idea of it */
 const SLCHAR={leader:{p:'sit',w:.35,say:n=>[n+' shuts his eyes and leans his whole weight on your knee',n+' has decided you\'ll do','Grey muzzle, cold nose. '+n+' could stand here all day']},
@@ -107,9 +108,9 @@ function slPlaceV(S,V,st,dt){V.g.visible=true;const T=st.tum>0?Math.sin(Math.PI*
 function slFists(c){let w=c.slf;const id=c.kit.look[3];if(w&&w.id!==id){for(const m of w.fi)c.g.remove(m);w=null;}if(!w){w=c.slf={id,po:[new THREE.Object3D(),new THREE.Object3D()],fi:[0,1].map(()=>{const m=new THREE.Mesh(skFist(id),courierMat);m.frustumCulled=false;c.g.add(m);return m;})};}for(const m of w.fi)m.visible=true;return w;}
 function slOff(c){if(c.slf){for(const m of c.slf.fi)c.g.remove(m);c.slf=null;}const y=c.g.rotation.y;c.g.rotation.set(0,y,0);}
 /* o: st lean, cr crouch, kick 0 to 1 and kp where in it, brk, v, wave, G: where to hold on and stand */
-const SLSTAND={sled:{grip:[.150,1.035,.630],foot:[.245,.155,.84],brake:[.06,.185,.90],hip:[.95,.98]},rig:{grip:[.29,1.02,-.02],foot:[.13,.33,.52],brake:[.13,.33,.52],hip:[1.10,.62]}};
+const SLSTAND={sled:{grip:[.150,1.035,.630],foot:[.245,.155,.84],brake:[.06,.185,.90],hip:[.95,.98]},rig:{grip:[.275,1.135,-.02],foot:[.12,.385,.46],brake:[.12,.385,.46],hip:[1.15,.56]}};
 function slDriver(c,o,kind){const Q=SLSTAND[kind||'sled'],F=c.fp,cr=o.cr||0,st=o.st||0,tm=FX.time.value,kk=o.kick||0,kp=o.kp||0,b=(o.v>.5?.010:.003)*Math.sin(tm*(o.v>.5?17:1.4)+c.seed),P1=c.pole||(c.pole=_V(0,0,0));c.onFoot=true;c.tm=undefined;
-  courierTrunk(c,st*(F?.08:.13),Q.hip[0]-.15*cr+b-kk*.03*Math.sin(kp),Q.hip[1]+(F?.13:.03)-.02*cr+(o.brk||0)*.06,(F?.14:.20)+cr*(F?.22:.36)-(o.brk||0)*.16+kk*.10,-st*.06,-st*(F?.12:.20),-st*.05,-st*.10);
+  courierTrunk(c,st*(F?.08:.13),Q.hip[0]-.15*cr+b-kk*.03*Math.sin(kp),Q.hip[1]+(F?kind==='rig'?-.02:.13:.03)-.02*cr+(o.brk||0)*.06,(F?.14:.20)+cr*(F?.22:.36)-(o.brk||0)*.16+kk*.10,-st*.06,-st*(F?.12:.20),-st*.05,-st*.10);
   for(const i of[0,1]){const s=i?1:-1;let x=s*Q.foot[0],y=Q.foot[1],z=Q.foot[2],r=0;if(i&&o.brk>.05){const k=Math.min(1,o.brk*1.5);x=lerp(x,Q.brake[0],k);y=lerp(y,Q.brake[1]-.05*o.brk,k);z=lerp(z,Q.brake[2],k);}
     if(i&&kk>.02){const a=Math.sin(kp);x=lerp(x,s*(Q.foot[0]+.17),kk);z=lerp(z,Q.foot[2]+.10-a*.42*-1,kk);y=lerp(y,(kind==='rig'?.13:.13)+Math.max(0,Math.cos(kp))*.13,kk);r=-.35*a*kk;}
     c.an[i].set(x,y,z);c.boot[i].rotation.set(r,-s*.05,0,'YXZ');
@@ -128,12 +129,14 @@ function slTake(S,run){const T=S.T,busy=slMates().some(m=>m.s.sd.mode&&m.s.sd.mo
   FT.x=SLD.fx=SLD.x;FT.z=SLD.fz=SLD.z;FT.y=SLD.y;FT.hop=0;FT.yaw=SLD.sy=SLD.yaw;FT.pitch=SLD.sp=0;const t=slTeams(S)[k];t.who='me';t.st=SLD;slHowl(S,k?0:Math.max(0,S.dogs.findIndex(d=>d.ch==='singer'||d.ch==='tiny')));sfx('sled-clip',.8);if(!SFX['sled-clip'])sfx('ski-clip',.6);
   if(k)note(S.app,'Your mate has the usual team, so you\'ve the ones from over the way: '+S.guests.slice(0,2).map(sledDogName).join(' and ')+' in lead');
   if(run)SLD.run={kind:run,stage:'set',t0:0,t:0,sp:[],beep:9,fin:0,flash:'',ft:0,ready:0,mate:(m=>m?m.name:'')([...COOP.mates.values()][0])};
+  if(S.k==='nv'&&homeMine(homeOf('abendrot'))&&!told('sled-own'))note(S.app,'Neighbours\' rights: there\'s a flask of hot chocolate in the sled bag for whoever has the chalet. You won\'t get cold out there');
+  if(S.greet&&told('sled-'+S.k))S.greet();
   if(!told('sled-'+S.k))tell('dispatch',S.msg||['Somebody\'s let you have the dogs? Good grief. {w} calls them on, and gives a push with your foot when it\'s slow. {a} and {d} to lean and steer, {s} for the foot brake.','Lean in on the bends and brake before them, not in them. When you stop, the hook goes in by itself. They know the way, so mostly just hang on.']);}
 /* quietly: everybody goes home, whatever you were in the middle of */
 function slAway(){const S=SLD.S;if(!S){SLD.held=SLD.on=false;SLD.mode=0;return;}if(SLD.mode===1||SLD.mode===3){const t=S.teams&&S.teams[SLD.tm];if(t&&t.who==='me')slHome(S,t);}SLD.on=SLD.held=false;SLD.mode=0;SLD.run=null;SLD.S=null;SLD.pas=null;SLD.v=0;if(MYSELF){slOff(MYSELF.walk);for(const m of[MYSELF.walk.torso,MYSELF.walk.pelvis,...MYSELF.walk.ua,...MYSELF.walk.fa,...MYSELF.walk.th])m.visible=true;}leanG.rotation.x=0;}
 /* step down beside it. home: they're done for the day */
 function slDown(home){const S=SLD.S,c=Math.cos(SLD.yaw),s=Math.sin(SLD.yaw);const sd=home&&S.sideHome||1;FT.x=SLD.x+c*.95*sd+s*.8;FT.z=SLD.z-s*.95*sd+c*.8;FT.y=undefined;FT.yaw=SLD.yaw+SLD.look;FT.pitch=0;SLD.fx=FT.x;SLD.fz=FT.z;SLD.held=false;SLD.on=false;SLD.mode=3;SLD.run=null;if(MYSELF)slOff(MYSELF.walk);leanG.rotation.x=0;sfx('step-grass',.8);
-  if(home){const n=sledDogName(slTeams(S)[SLD.tm].dogs[slOrder(S,SLD.fav)[0]].def),far=SLD.gone>S.T.len*.8;slAway();if(far)note(S.app,S.thanks?S.thanks(n):[n+' didn\'t put a paw wrong, and would like that written down.','Biscuits all round. They\'ve earned it.','Six tails going at once. They\'d do it again now if you asked.'][Math.floor(Math.random()*3)]);SLD.gone=0;}}
+  if(home){const n=sledDogName(slTeams(S)[SLD.tm].dogs[slOrder(S,SLD.fav)[0]].def),far=SLD.gone>S.T.len*.8;if(S.trough&&SLD.gone>60)S.drink=TT()+17;slAway();slSave();if(far)note(S.app,S.thanks?S.thanks(n):[n+' didn\'t put a paw wrong, and would like that written down.','Biscuits all round. They\'ve earned it.','Six tails going at once. They\'d do it again now if you asked.'][Math.floor(Math.random()*3)]);SLD.gone=0;}}
 function slMenu(S){const m=[...COOP.mates.values()][0],best=SLBEST.t[S.k],fav=S.dogs.find(d=>d.id===SLBEST.fav[S.k]);
   openMenu(S.name,[{label:'Just drive',sub:'No clock, no hurry. '+(S.T.len/1000).toFixed(1)+' km round'+(SLBEST.v[S.k]?'. Your fastest is '+Math.round(SLBEST.v[S.k])+' km/h':''),act:()=>{closeBoard();slTake(S);}},
     {label:'Timed run',sub:'Once round. Gold is '+slTime(S.med[0][1]).slice(0,-3)+(best?'. Your best is '+slTime(best):''),act:()=>{closeBoard();slTake(S,'t');}},
@@ -177,7 +180,7 @@ function slStep(dt,live){const S=SLD.S,T=S.T,R=S.run,K=live&&!phoneOpen?keys:{},
   let af=SLD.going&&!SLD.tum?clamp((want-vf)*1.15,0,R.pull+(SLD.surge>0?1.5:0))*(.60+.40*SLD.stam)*(1-Math.min(1,SLD.brk*1.6)):0;
   const kick=w&&SLD.going&&!SLD.tum&&(v<3.4||gr>.035&&v<6.8)?1:0;SLD.kick=lerp(SLD.kick,kick,Math.min(1,dt*5));if(kick||SLD.kick>.05){SLD.kp+=dt*5.4;af+=R.push*SLD.kick*Math.max(0,Math.sin(SLD.kp))*1.6;}
   const dr=R.drag+R.wind*v*v+(sB?R.foot+.08*v:0)+(sp?R.claw:0)+(SLD.going?0:2.2)+(Math.abs(q.lat)>T.half-.25?(2.4+.18*v)*smooth(.6,3.2,v):0)+Math.abs(vr)*.35;af-=9.81*gr*(SLD.hook&&v<.3?0:.86);af-=vf>0?Math.min(dr,vf/dt+Math.max(0,af)):0;
-  SLD.stam=clamp(SLD.stam-dt*((w?.0016:0)*v*.4+Math.max(0,gr)*R.tire*v*.12)+dt*(v<.5?.05:gr<-.02?R.rest*1.4:w?0:R.rest),.0,1);
+  SLD.stam=clamp(SLD.stam-dt*((w?.0016:0)*v*.4+Math.max(0,gr)*R.tire*(S.warm&&S.warm()?1.3:1)*v*.12)+dt*(v<.5?.05:gr<-.02?R.rest*1.4:w?0:R.rest),.0,1);
   vf=Math.max(0,vf+af*dt);
   /* the team goes over when you ask; the sled follows a point a few metres up the line, as well as its runners will let it */
   SLD.tl=clamp(SLD.tl+SLD.st*R.gee*dt*(.30+Math.min(1,v/7)),-(T.half-1.05),T.half-1.05);if(Math.abs(SLD.st)<.1)SLD.tl*=Math.exp(-dt*.30);const p=sledPt(T,SLD.s+3.9,lerp(SLD.lat,SLD.tl,.74),_slP);let e=Math.atan2(-(p.x-SLD.x),-(p.z-SLD.z))-SLD.yaw;e=Math.atan2(Math.sin(e),Math.cos(e));
@@ -196,11 +199,11 @@ function slStep(dt,live){const S=SLD.S,T=S.T,R=S.run,K=live&&!phoneOpen?keys:{},
   const h=slHeight(S,SLD.x,SLD.z);SLD.y=lerp(SLD.y,h,Math.min(1,dt*18));const e1=.85,a1=slHeight(S,SLD.x+fx*e1,SLD.z+fz*e1),a2=slHeight(S,SLD.x-fx*e1,SLD.z-fz*e1),b1=slHeight(S,SLD.x+rx*.3,SLD.z+rz*.3),b2=slHeight(S,SLD.x-rx*.3,SLD.z-rz*.3);SLD.pitch=lerp(SLD.pitch,Math.atan2(a1-a2,2*e1),Math.min(1,dt*9));
   SLD.roll=lerp(SLD.roll,clamp(Math.atan2(b1-b2,.6)*.8-SLD.st*.055+turn*clamp(g*.010+SLD.tp*.34,0,.42),-.5,.5),Math.min(1,dt*8));
   slRunTick(dt,ds);}
-const slHeight=(S,x,z)=>slTrackY(S.T,x,z)??groundH(x,z);
+const slHeight=(S,x,z)=>slTrackY(S.T,x,z)??S.gy(x,z);
 /* something catches their eye */
 function slIdea(S){SLD.idea=38+Math.random()*46;const k=Math.random();if(k<.55){SLD.hareT=0;SLD.hare=Math.random()<.5?1:-1;SLD.hs=SLD.s+30;SLD.surge=3.4;SLD.ears=3.4;SLD.ex=-SLD.hare;sfxAt('husky-yip',1,SLD.x-Math.sin(SLD.yaw)*6,SLD.y+.5,SLD.z-Math.cos(SLD.yaw)*6);}else if(k<.8){SLD.back=2.2;}else{SLD.tl=clamp(SLD.tl+(Math.random()<.5?-1:1)*1.3,-1.9,1.9);SLD.ears=1.6;SLD.ex=Math.sign(SLD.tl);}}
 /* a white hare, straight across in front. Yours only: it's gone before anybody else could look */
-let _slHare=null;function slHareTick(dt){if(!SLD.hare){if(_slHare)_slHare.visible=false;return;}if(!_slHare){_slHare=awInst(hareG.clone(),AWK.whitehare.m,1);}SLD.hareT+=dt;const S=SLD.S,t=SLD.hareT;if(!S||t>2.6){SLD.hare=0;_slHare.visible=false;return;}const l=SLD.hare*(9.5-t*8.4),p=sledPt(S.T,SLD.hs,l),y=slHeight(S,p.x,p.z),hop=Math.abs(Math.sin(t*11));_slHare.count=1;_slHare.visible=true;_gp.set(p.x,y+hop*.30,p.z);_ge.set(Math.cos(t*11)*(Math.sin(t*11)>0?.45:-.45),Math.atan2(-(-p.tz)*-SLD.hare,-(p.tx)*-SLD.hare),0);_gq.setFromEuler(_ge);_gm.compose(_gp,_gq,_gs.setScalar(1.15));_slHare.setMatrixAt(0,_gm);_slHare.instanceMatrix.needsUpdate=true;}
+let _slHare=null;function slHareTick(dt){if(!SLD.hare){if(_slHare)_slHare.visible=false;return;}if(!_slHare){_slHare=awInst(hareG.clone(),AWK.whitehare.m,1);const c=_slHare.geometry.attributes.color=hareG.attributes.color.clone();if(!SLD.S.cold)for(let i=0;i<c.count;i++)c.setXYZ(i,c.getX(i)*.50,c.getY(i)*.36,c.getZ(i)*.22);_slHare.cold=SLD.S.cold;}else if(_slHare.cold!==SLD.S.cold&&SLD.S){scene.remove(_slHare);_slHare=null;return;}SLD.hareT+=dt;const S=SLD.S,t=SLD.hareT;if(!S||t>2.6){SLD.hare=0;_slHare.visible=false;return;}const l=SLD.hare*(9.5-t*8.4),p=sledPt(S.T,SLD.hs,l),y=slHeight(S,p.x,p.z),hop=Math.abs(Math.sin(t*11));_slHare.count=1;_slHare.visible=true;_gp.set(p.x,y+hop*.30,p.z);_ge.set(Math.cos(t*11)*(Math.sin(t*11)>0?.45:-.45),Math.atan2(-(-p.tz)*-SLD.hare,-(p.tx)*-SLD.hare),0);_gq.setFromEuler(_ge);_gm.compose(_gp,_gq,_gs.setScalar(1.15));_slHare.setMatrixAt(0,_gm);_slHare.instanceMatrix.needsUpdate=true;}
 
 /* ================= what the others see ================= */
 /* SD: [what you're at: 0 nothing 1 driving 2 being driven 3 stepped off, best here, best there, site, team, x, z, yaw, speed, lean, where the team's gone, stamina, what's on (bits), roll, who's in lead, crouch, race stage, race start, how far, finish, whose sled] */
@@ -211,8 +214,8 @@ function sledHeard(a,name){if(!Array.isArray(a)||a.length>30)return null;const n
   o.site=Math.round(n(3,0,SLSITES.length-1));o.tm=n(4,0,1)>.5?1:0;o.x=n(5,WB.x0-900,WB.x1+900);o.z=n(6,FAR_Z-900,WB.z1+900);if(o.mode===2){o.pt0=num(a[20],0,1e15,0);return o;}
   Object.assign(o,{yaw:n(7,-7,7),v:n(8,0,20),st:n(9,-1,1),tl:n(10,-3,3),stam:n(11,0,1),roll:n(13,-1,1),cr:n(15,0,1.3)});const f=Math.round(n(12,0,255)),fv=Math.round(n(14,-1,5,-1)),S=SLSITES[o.site];o.fl=f;o.fav=S.dogs[fv]?S.dogs[fv].id:null;const st=Math.round(n(16,0,3));o.d=st?{st,t0:n(17,0,1e10),s:n(18,-99,9999),fin:n(19,0,9999)}:null;return o;}
 function slOthers(dt,live){const now=performance.now()/1000;
-  for(const[id,m]of COOP.mates){const q=m.s.sd,c=m.walk;if(!q||!q.mode||!awake(m.s)||!m.s.foot){if(m.sl){const S=SLSITES[m.sl.site],t=S.teams&&S.teams[m.sl.k];if(t&&t.who===id)slHome(S,t);m.sl=null;slOff(c);}continue;}
-    const S=SLSITES[q.site];if(q.mode===2)continue;const tms=slTeams(S);let k=q.tm;
+  for(const[id,m]of COOP.mates){const q=m.s.sd,c=m.walk;on=q&&q.mode&&awake(m.s)&&m.s.foot;if(m.slp&&!(on&&q.mode===2)){m.slp=0;slOff(c);}if(!on||q.mode===2){if(m.sl){const S=SLSITES[m.sl.site],t=S.teams&&S.teams[m.sl.k];if(t&&t.who===id)slHome(S,t);m.sl=null;slOff(c);}continue;}
+    const S=SLSITES[q.site];const tms=slTeams(S);let k=q.tm;
     /* both of you took the same team at once: whoever was here first keeps them */
     if(SLD.S===S&&(SLD.mode===1||SLD.mode===3)&&SLD.tm===k){if(skFirst(m.s)){slHome(S,tms[SLD.tm]);SLD.tm=1-SLD.tm;tms[SLD.tm].who='me';tms[SLD.tm].st=SLD;}else k=1-k;}
     if(m.sl&&(m.sl.k!==k||m.sl.site!==q.site)){const o=SLSITES[m.sl.site].teams[m.sl.k];if(o.who===id)slHome(SLSITES[m.sl.site],o);m.sl=null;}
@@ -224,7 +227,7 @@ function slOthers(dt,live){const now=performance.now()/1000;
     if(!tm.V)tm.V=slVehicle(S);slPlaceV(S,tm.V,L,dt);
     if(q.mode===1){slDriver(c,{st:L.st,cr:L.cr*.8,kick:L.kick,kp:L.kp,brk:L.brk,v:L.v,wave:m.wv>0},S.veh);slSeat(c,tm.V,L);m.fx=L.x;m.fz=L.z;m.fy=L.y;m.fyaw=L.yaw;}else slOff(c);}
   /* and anybody being driven, by you or by somebody else */
-  for(const[id,m]of COOP.mates){const q=m.s.sd;if(!q||q.mode!==2||!awake(m.s))continue;const mine=SLD.mode===1&&q.pt0===COOP.t0,o=mine?SLD:[...COOP.mates.values()].find(a=>a!==m&&a.s.t0===q.pt0&&a.sl),st=mine?SLD:o&&o.sl;if(!st)continue;const S=mine?SLD.S:SLSITES[st.site],V=S.teams[mine?SLD.tm:st.k].V;if(!V)continue;slRider(m.walk,st.v);slSeat(m.walk,V,st);m.fx=st.x;m.fz=st.z;m.fy=st.y;m.fyaw=st.yaw;}
+  for(const[id,m]of COOP.mates){const q=m.s.sd;if(!q||q.mode!==2||!awake(m.s))continue;const mine=SLD.mode===1&&q.pt0===COOP.t0,o=mine?SLD:[...COOP.mates.values()].find(a=>a!==m&&a.s.t0===q.pt0&&a.sl),st=mine?SLD:o&&o.sl;if(!st)continue;const S=mine?SLD.S:SLSITES[st.site],V=S.teams[mine?SLD.tm:st.k].V;if(!V)continue;m.slp=1;if(m.walk.slf)slOff(m.walk);slRider(m.walk,st.v);slSeat(m.walk,V,st);m.fx=st.x;m.fz=st.z;m.fy=st.y;m.fyaw=st.yaw;}
   if(SLD.mode===1)SLD.pas=[...COOP.mates.values()].some(m=>m.s.sd&&m.s.sd.mode===2&&m.s.sd.pt0===COOP.t0&&awake(m.s))?1:0;}
 /* a body goes wherever the sled goes, tilt and all */
 function slSeat(c,V){V.tilt.updateMatrixWorld(true);V.tilt.matrixWorld.decompose(c.g.position,c.g.quaternion,_slS);}
@@ -246,7 +249,7 @@ function sledUse(){if(!P.foot||P.inside)return false;const s=slSpotE();if(SLD.he
   if(PET.o&&$('prompt').textContent.includes('Make a fuss'))return false;
   if(s==='menu'){slMenu(SLD.near);return true;}if(s==='name'&&$('prompt').textContent.includes('Rename')){slRename(SLD.nd);return true;}
   if(s==='back'){Object.assign(SLD,{on:true,held:true,mode:1,v:0,vx:0,vz:0,going:false,hook:true,look:0,lookP:0});FT.x=SLD.fx=SLD.x;FT.z=SLD.fz=SLD.z;FT.yaw=SLD.sy=SLD.yaw;FT.pitch=SLD.sp=0;return true;}
-  if(s==='ride'){const m=COOP.mates.get(SLD.near);if(!m||!m.sl)return false;if(P.job&&P.job.at==='hand'){toast('Put the parcel down first');return true;}if(SLD.mode===3)slAway();if(SK.on)skiOff(true);Object.assign(SLD,{on:false,held:true,mode:2,S:SLSITES[m.sl.site],pas:SLD.near,pt0:m.s.t0,look:0,lookP:0,run:null,lost:0});sfx('step-grass',.6);toast('Tucked in','There\'s a blanket. Hold on to your hat');return true;}
+  if(s==='ride'){const m=COOP.mates.get(SLD.near);if(!m||!m.sl)return false;if(P.job&&P.job.at==='hand'){toast('Put the parcel down first');return true;}if(SLD.mode===3)slAway();if(SK.on)skiOff(true);Object.assign(SLD,{on:false,held:true,mode:2,S:SLSITES[m.sl.site],pas:SLD.near,pt0:m.s.t0,look:0,lookP:0,run:null,lost:0,x:m.sl.x,z:m.sl.z,y:m.sl.y,fx:FT.x,fz:FT.z,sy:FT.yaw,sp:FT.pitch});sfx('step-grass',.6);toast('Tucked in','There\'s a blanket. Hold on to your hat');return true;}
   return false;}
 /* the symbols on the phone's map: called by placeList() */
 function sledPlaces(add,way){for(const S of SLSITES){const[x,z]=slYardW(S,4,0),w=S.way||[x,z,S.K.y];add('sled',S.name,x,z,{name:S.name,type:'sled',x:w[0],z:w[1],y:w[2]});}}

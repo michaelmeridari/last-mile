@@ -7,19 +7,22 @@
 const SLWAY=[[22862,-27720],[22895,-27716],[22930,-27720],[22985,-27744],[23043,-27772],[23131,-27808],[23221,-27840],[23314,-27866],[23405,-27897],[23490,-27943],[23548,-28000],[23602,-28056],[23628,-28082],[23640,-28104],[23630,-28122],[23608,-28126],[23578,-28121],[23535,-28111],[23485,-28086],[23440,-28042],[23392,-28008],[23345,-27997],[23300,-27980],[23262,-27946],[23222,-27913],[23180,-27899],[23120,-27880],[23060,-27868],[23010,-27863],[22978,-27861],[22960,-27851],[22962,-27835],[22978,-27827],[23002,-27826],[23020,-27819],[23023,-27804],[23010,-27793],[22988,-27791],[22960,-27791],[22934,-27790],[22912,-27795],[22893,-27801],[22878,-27796],[22871,-27784],[22858,-27770],[22841,-27762],[22825,-27753],[22819,-27738],[22827,-27725],[22842,-27721]];
 const SLT={pts:[],n:0,len:0,half:3,bb:null};
 const SLK={x:22838,z:-27706,y:640};      /* the kennel yard, on a natural shelf between the lane and the track */
-function sledBed(){const cv=new THREE.CatmullRomCurve3(SLWAY.map(p=>new THREE.Vector3(p[0],0,p[1])),true,'centripetal');cv.arcLengthDivisions=1600;
+/* a smooth closed line through some points, one corner every 4 m: {x,z,s,tx,tz,k} */
+function sledLine(way){const cv=new THREE.CatmullRomCurve3(way.map(p=>new THREE.Vector3(p[0],0,p[1])),true,'centripetal');cv.arcLengthDivisions=1600;
   const n=Math.round(cv.getLength()/4),P_=cv.getSpacedPoints(n).slice(0,n).map(v=>({x:v.x,z:v.z})),at=i=>P_[(i%n+n)%n];let s=0;
-  P_.forEach((p,i)=>{p.s=s;const q=at(i+1);s+=Math.hypot(q.x-p.x,q.z-p.z);});const len=s,g=.105;
-  P_.forEach((p,i)=>{const a=at(i-1),b=at(i+1),l=Math.hypot(b.x-a.x,b.z-a.z);p.tx=(b.x-a.x)/l;p.tz=(b.z-a.z)/l;p.t=nvRaw(p.x,p.z);});
-  P_.forEach((p,i)=>{const a=at(i-2),b=at(i+2);p.k0=Math.atan2(a.tx*b.tz-a.tz*b.tx,a.tx*b.tx+a.tz*b.tz)/((((b.s-a.s)%len)+len)%len);});P_.forEach((p,i)=>p.k=(at(i-1).k0+2*p.k0+at(i+1).k0)/4);
+  P_.forEach((p,i)=>{p.s=s;const q=at(i+1);s+=Math.hypot(q.x-p.x,q.z-p.z);});const len=s;
+  P_.forEach((p,i)=>{const a=at(i-1),b=at(i+1),l=Math.hypot(b.x-a.x,b.z-a.z);p.tx=(b.x-a.x)/l;p.tz=(b.z-a.z)/l;});
+  P_.forEach((p,i)=>{const a=at(i-2),b=at(i+2);p.k0=Math.atan2(a.tx*b.tz-a.tz*b.tx,a.tx*b.tx+a.tz*b.tz)/((((b.s-a.s)%len)+len)%len);});P_.forEach((p,i)=>p.k=(at(i-1).k0+2*p.k0+at(i+1).k0)/4);for(const p of P_)delete p.k0;return{P_,n,len};}
+/* close it, and say how big it is */
+function sledShut(T,P_,n,len){P_.push({...P_[0],s:len});const X=P_.map(p=>p.x),Z=P_.map(p=>p.z);return Object.assign(T,{pts:P_,n:n+1,len,bb:[Math.min(...X)-60,Math.max(...X)+60,Math.min(...Z)-60,Math.max(...Z)+60]});}
+function sledBed(){const{P_,n,len}=sledLine(SLWAY),g=.105;for(const p of P_)p.t=nvRaw(p.x,p.z);
   /* level past the kennels, and never steeper than g anywhere: half way between the highest and the lowest line that manages it */
   const lvl=p=>p.s<14||p.s>len-34,gap=(a,b)=>{const d=Math.abs(a-b);return Math.min(d,len-d);};for(const p of P_)if(lvl(p))p.t=SLK.y;
   let h=P_.map(p=>{let u=1e9,l=-1e9,m=0;for(const q of P_){const d=gap(p.s,q.s)*g;if(q.t+d<u)u=q.t+d;if(q.t-d>l)l=q.t-d;}return(u+l)/2;});
   /* and that has to come through the kennels as well */
   h=h.map((v,i)=>{const s_=P_[i].s,d=s_<14||s_>len-34?0:Math.min(s_-14,len-34-s_);return clamp(v,SLK.y-d*g,SLK.y+d*g);});
   for(let k=0;k<12;k++)h=h.map((v,i)=>lvl(P_[i])?SLK.y:(h[(i+n-1)%n]+2*v+h[(i+1)%n])/4);
-  P_.forEach((p,i)=>{p.y=h[i];delete p.k0;});P_.push({...P_[0],s:len});
-  const X=P_.map(p=>p.x),Z=P_.map(p=>p.z);Object.assign(SLT,{pts:P_,n:n+1,len,bb:[Math.min(...X)-60,Math.max(...X)+60,Math.min(...Z)-60,Math.max(...Z)+60]});
+  P_.forEach((p,i)=>p.y=h[i]);sledShut(SLT,P_,n,len);
   for(let i=1;i<=n;i++)nvCut(P_[i-1],P_[i],SLT.half);
   for(const[a,b,r]of[[-12,1,10],[1,0,11],[14,1,10]])addPad(SLK.x+a,SLK.z+b,r,SLK.y);}
 /* T: which track, SLT here or the one in Larchwood */
