@@ -51,7 +51,7 @@ const OLDW={jacket:[2,2,2,1,3,2,2,2,2,2,4,1,2,2],trousers:[2,1,2,1,2,3,2],gloves
 const garmentW=(k,i)=>{const q=STOCK[k]&&STOCK[k][i];return q?q.w??(OLDW[k]||[])[i]??0:0;};
 const dressW=l=>{let s=0;for(const k in WARM_AT)s+=garmentW(k,l[LOOKS_[k]]||0)*WARM_AT[k];return s;};
 let _dkL=null,_dk=1;
-function dressK(){if(_dkL!==LOOK){_dkL=LOOK;_dk=clamp(1-(dressW(LOOK)-1.56)*.245,.18,1.15);}return _dk;}
+function dressK(){if(_dkL!==LOOK){_dkL=LOOK;_dk=clamp(1-(dressW(LOOK)-1.67)*.245,.18,1.15);}return _dk;}
 const dressWord=s=>s<1.3?'Thinly dressed':s<2.2?'Dressed for Aldmoor':s<3.2?'Fairly snug':s<4.2?'Wrapped up well':'Ready for anything';
 /* five little flames' worth of dots */
 const warmPips=(w,of)=>'<span class="wpip" role="img" aria-label="Warmth '+w+' out of 5">'+Array.from({length:of||5},(_,i)=>'<i'+(w>=i+1?' class="on"':w>i+.25?' class="half"':'')+'></i>').join('')+'</span>';
@@ -133,7 +133,7 @@ function winterHair(p,cut,o){const{top,fringe,cur,bump,H,H2,H3,bare,lid,F,fem}=o
   if(cut==='wind'){top(.0060,.0215,(i,j,A,v)=>.0036*Math.sin(i*1.9+j*.9)*(1-v*.4));if(bare)for(let k=0;k<13;k++){const t0=-2.75+k*.23+.05*Math.sin(k*5),y0=.072+.036*((k*7)%5)/5,L=.034+.024*((k*3)%4)/3,A0=pkHead(t0,y0,.012),d=[.82,.30+.22*Math.sin(k*2.3),.42*Math.sin(k*1.7)-.1];
       pkSheet(p,[0,.35,.7,1].map(v=>pkRing(8,0,.0215*Math.pow(1-v,.75)+.0012,.015*Math.pow(1-v,.75)+.001,.015*Math.pow(1-v,.75)+.001).map(q=>[A0[0]+q[0]*.5+d[0]*L*v,A0[1]+q[0]*.85+d[1]*L*v+.018*Math.sin(v*2.6),A0[2]+q[2]+d[2]*L*v])),k%3?H:H3);}
     else fringe(.9,()=>.060,.0070,.0135);if(!lid)for(const s of[-1,1])pkPatch(p,(u,v)=>pkHead(s>0?-.36+u*.14:Math.PI+.36+u*.14,lerp(-.026,.05,v),lerp(.0035,.011,v)),4,4,H);return true;}
-  if(cut==='under'){if(!lid)pkCap(p,o.L,.0010,.0030,32,8,C_SKIN.clone().lerp(H,.62));if(bare){const l=[[0,.066],[.6,.068],[1.2,.078],[1.9,.074],[2.6,.054],[3.2,.042]],n=44,m=12,R=[];for(let j=-1;j<=m;j++){const r=[];for(let i=0;i<=n;i++){const a=(i%n)/n*6.28319,A=pkAng(a),y0=pkLin(A,l),v=Math.max(0,j)/m,y=lerp(y0,.1165,1-Math.pow(1-v,1.7)),q=pkHead(a,y,j<0?-.002:lerp(.0032,.021,smooth(0,.95,v))+.0012*Math.sin((i%n)*2.6)*smooth(0,.3,v));q[1]+=(.020+.020*_g2((q[2]+.07)/.045))*smooth(.074,.1165,y);q[2]+=.006*v;r.push(q);}R.push(r);}pkSheet(p,R,H);}
+  if(cut==='under'){if(!lid)pkCap(p,o.L,.0010,.0030,32,8,C_SKIN.clone().lerp(H,.62));if(bare){const l=[[0,.066],[.6,.068],[1.2,.078],[1.9,.074],[2.6,.054],[3.2,.042]],n=44,m=12,R=[];for(let j=-1;j<=m;j++){const r=[];for(let i=0;i<=n;i++){const a=(i%n)/n*6.28319,A=pkAng(a),y0=pkLin(A,l),v=Math.max(0,j)/m,y=lerp(y0,.1165,1-Math.pow(1-v,1.7)),q=pkHead(a,y,j<0?-.002:lerp(.0032,.021,smooth(0,.95,v))+.0012*Math.sin((i%n)*2.6)*smooth(0,.3,v));q[1]+=(.004+.019*_g2((q[2]+.075)/.040))*smooth(.082,.1165,y);q[2]+=.004*v;r.push(q);}R.push(r);}pkSheet(p,R,H);}
     else fringe(.7,()=>.064,.0060,.0130);return true;}
   if(cut==='fish'){top(.0050,.0150,bump(.0009));fringe(1.15,u=>lerp(.064,.020,Math.min(1,Math.abs(u+.35)*.95)),.0085,.0160,.104);const at=v=>[lerp(.030,.094,smooth(0,.35,v)),lerp(-.030,-.400,v),lerp(.098,-.140,smooth(.10,.58,v))+.022*smooth(.62,1,v)];plait(at,17,.0265,.60);tassel(at(1),.0165);if(!lid)pkBall(p,.024,-.022,.098,.040,.032,.030,12,8,H);return true;}
   return false;}
