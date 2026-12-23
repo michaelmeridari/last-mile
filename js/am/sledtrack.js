@@ -23,9 +23,12 @@ function sledBed(){const{P_,n,len}=sledLine(SLWAY),g=.105;for(const p of P_)p.t=
   h=h.map((v,i)=>{const s_=P_[i].s,d=s_<14||s_>len-34?0:Math.min(s_-14,len-34-s_);return clamp(v,SLK.y-d*g,SLK.y+d*g);});
   for(let k=0;k<12;k++)h=h.map((v,i)=>lvl(P_[i])?SLK.y:(h[(i+n-1)%n]+2*v+h[(i+1)%n])/4);
   P_.forEach((p,i)=>p.y=h[i]);sledShut(SLT,P_,n,len);
-  for(let i=1;i<=n;i++)nvCut(P_[i-1],P_[i],SLT.half);
-  for(const[a,b,r]of[[-12,1,10],[1,0,11],[14,1,10]])addPad(SLK.x+a,SLK.z+b,r,SLK.y);}
+  for(let i=1;i<=n;i++){nvCut(P_[i-1],P_[i],SLT.half);NVS[NVS.length-1].sl=true;}
+  for(const[a,b,r]of[[-12,1,10],[1,0,11],[14,1,10]]){addPad(SLK.x+a,SLK.z+b,r,SLK.y);PADS[PADS.length-1].sl=true;}}
 /* T: which track, SLT here or the one in Larchwood */
+/* the wild animals chose their places before there was a track. While this is true the land's as it was, so they all stay put
+   (alpwild.js); the few who'd be standing on it are moved on by sled.js */
+let SLOFF=false;
 const sledS=(T,s)=>((s%T.len)+T.len)%T.len;
 function sledPt(T,s,lat,o){o=o||{};s=sledS(T,s);const P_=T.pts;let lo=1,hi=P_.length-1;while(lo<hi){const m=(lo+hi)>>1;P_[m].s<s?lo=m+1:hi=m;}const a=P_[lo-1],b=P_[lo],t=(s-a.s)/(b.s-a.s||1);let tx=lerp(a.tx,b.tx,t),tz=lerp(a.tz,b.tz,t);const l=Math.hypot(tx,tz);tx/=l;tz/=l;lat=lat||0;
   o.x=lerp(a.x,b.x,t)-tz*lat;o.z=lerp(a.z,b.z,t)+tx*lat;o.y=lerp(a.y,b.y,t);o.tx=tx;o.tz=tz;o.k=lerp(a.k,b.k,t);return o;}

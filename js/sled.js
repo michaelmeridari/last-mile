@@ -46,6 +46,7 @@ function sledTrod(x,z){for(const S of SLSITES){const b=S.T.bb;if(b&&x>b[0]&&x<b[
 /* small rises and dips in the surface, and the edges turned up by a season of runners */
 const slSurf=(s,lat)=>.035+.05*Math.sin(s*.31)*Math.sin(s*.083+1)+.022*Math.sin(s*.9+lat*.6)+.10*smooth(2.3,3.1,Math.abs(lat));
 for(const S of SLSITES)slGrid(S.T);
+for(let i=AWS.length-1;i>=0;i--){const S=AWS[i];if(Math.abs(S.x-23230)>620||Math.abs(S.z+27900)>420)continue;S.a=S.a.filter(a=>{const q=sledAt(SLT,a.hx,a.hz);return!(q&&q.d<11||Math.hypot(a.hx-SLK.x,a.hz-SLK.z)<34);});if(!S.a.length)AWS.splice(i,1);}
 const slYardL=(S,x,z)=>{const K=S.K,a=x-K.x,b=z-K.z,c=Math.cos(K.yaw),s=Math.sin(K.yaw);return[a*c-b*s,a*s+b*c];},slYardW=(S,x,z)=>{const K=S.K,c=Math.cos(K.yaw),s=Math.sin(K.yaw);return[K.x+x*c+z*s,K.z-x*s+z*c];};
 /* the height of the packed ground on a track here, or null */
 function slTrackY(T,x,z){const q=slNear(T,x,z);return q&&q.d<T.half+.35?q.y+slSurf(q.s,q.lat):null;}
