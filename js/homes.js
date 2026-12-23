@@ -74,7 +74,8 @@ const HROOM_FS=()=>`uniform float uNight,uRain,uCh;uniform vec3 uAmb,uLC,uWall;u
   void main(){vec3 c=vC,p=vP,n=normalize(vN);if(!gl_FrontFacing)n=-n;float s=floor(vS+.5),glow=0.,sp=0.;vec2 fl=p.xz,wl=abs(n.y)>.7?p.xz:abs(n.x)>abs(n.z)?vec2(p.z,p.y):vec2(p.x,p.y);
    if(s==1.){float r=floor(p.x/.17),z=p.z+h21(vec2(r,3.))*4.,k=floor(z/1.7);c*=.78+.34*h21(vec2(r,k))+.16*vn(vec2(p.x*38.,p.z*2.2));float a=fwidth(p.x)/.17;vec2 e=abs(fract(vec2(p.x/.17,z/1.7))-.5);c*=1.-.55*max(smoothstep(.47-a,.5,e.x)*smoothstep(.8,.2,a),smoothstep(.497,.5,e.y));sp=.18;}
    else if(s==2.){vec2 q=fl/.62,i=floor(q);c*=.86+.16*h21(i)+.12*vn(fl*6.);vec2 a=fwidth(q),e=abs(fract(q)-.5);c*=1.-.35*max(smoothstep(.47-a.x,.5,e.x),smoothstep(.47-a.y,.5,e.y));sp=.14;}
-   else if(s==3.)c*=.80+.20*vn(fl*34.)+.10*vn(fl*7.);
+   /* fabric: laid flat on carpets and seats, hung down the sides of chairs and beds */
+   else if(s==3.){float k=smoothstep(.45,.75,abs(n.y));c*=.80+.20*mix(vn(wl*34.),vn(fl*34.),k)+.10*mix(vn(wl*7.),vn(fl*7.),k);}
    else if(s==4.){float a=fwidth(wl.x)/.14;c*=1.-.35*smoothstep(.45-a,.5,abs(fract(wl.x/.14)-.5))*smoothstep(.8,.2,a);c*=.93+.1*vn(vec2(wl.x*30.,wl.y*3.));}
    else if(s==5.)c*=.96+.06*vn(wl*1.4)+.03*vn(wl*14.);
    else if(s==6.)glow=1.;
