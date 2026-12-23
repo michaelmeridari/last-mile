@@ -93,7 +93,7 @@ function watchThings(dt){
   M.wasFuel=P.fuel;
   /* cold, wet, dark */
   if(P.warm<38&&M.wasWarm>=38&&!busy)tell('dispatch',[told('cold')?'You sound frozen. Find a café.':'I can hear your teeth from here. Your hands go first when you\'re cold, so get into a café and have something hot.']);M.wasWarm=P.warm;
-  if(riding&&!busy){if(W.rain>.3&&!told('rain'))tell('dispatch',['Rain\'s here. You\'ve less grip in the wet, so brake early and take the bends slower.']);
+  if(riding&&!busy){if(W.rain>.3&&!told('rain'))tell('dispatch',[(landOf(bodyX(),bodyZ())==='norvale'?'Snow\'s here. You\'ve less grip in it':'Rain\'s here. You\'ve less grip in the wet')+', so brake early and take the bends slower.']);
     if(FX.night.value>.55&&!told('night'))tell('dispatch',['Getting dark. {l} switches between dipped and full beam.']);}
   if(P.job&&P.job.left<0&&!P.job.lateTold){P.job.lateTold=1;tell('dispatch',['You\'re over time on that one. Still worth bringing in, just not for full money.']);}
   if(P.job&&P.job.cond<45&&!P.job.condTold){P.job.condTold=1;tell('dispatch',['What are you doing to that parcel? It\'s down to '+Math.round(P.job.cond)+'%.']);}
