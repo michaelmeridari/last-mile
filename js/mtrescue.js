@@ -161,7 +161,7 @@ const MRG={},MRPEN={};
  p.box(-1.7,.35,1.45,.1,.40,1.95,SK_PINE,true);for(let k=0;k<46;k++){const r=mulberry(k+5);const x=-1.65+r()*1.7,z=1.5+r()*.42,y=.40+r()*.24;p.tube([x,y,z],[x+(r()-.5)*.42,y+.02+r()*.14,z+(r()-.5)*.3],.008,.005,3,[0xc9ac5a,0xb8963e,0xd8c078][k%3]);}for(const x of[-1.6,0])for(const z of[1.5,1.9])p.cbox(x,.15,z,.06,.42,.06,SK_WOOD2);p.tube([1.5,0,1.5],[1.5,.30,1.5],.13,.17,14,0x8a9098);p.tube([1.5,.24,1.5],[1.5,.25,1.5],.15,.15,14,0x9fb8c8,true);
  skMesh(p,skFurn,0);const q={y:MRPEN.y,yaw:MRPEN.yaw,W:W_};skBoard(q,-1.6,.80,-2.29,1.3,.34,skSignTex('EDELTRAUD','#3a2418','#f0d060',512,134),0,0,.35);}
 /* she's one of the ibex from alpwild.js, a size down, with a bell on */
-const mrGoat={im:awInst(ibexG,AWK.ibex.m,1),x:0,z:0,y:0,yaw:0,v:0,ph:0,s:1,q:.4,gz:0,tn:0,hop:0};mrGoat.im.count=0;
+const mrGoat={im:awInst(ibexG.clone(),AWK.ibex.m,1),x:0,z:0,y:0,yaw:0,v:0,ph:0,s:1,q:.4,gz:0,tn:0,hop:0};mrGoat.im.count=0;
 const mrBellG=(()=>{const g=new GB(),Y=.86,Z=-.545;for(let i=0;i<14;i++){const f=t=>[Math.sin(t)*.128,Y+Math.cos(t)*.13*.8,Z+Math.cos(t)*.13*.62];g.tube(f(i/14*6.2832),f((i+1)/14*6.2832),.017,.017,5,0xb02a2a);}g.tube([0,Y-.10,Z-.07],[0,Y-.20,Z-.085],.030,.055,10,0xd0a240,true);return g.build();})();
 mrGoat.bell=mrMesh(mrBellG);mrGoat.bell.visible=false;mrGoat.bell.rotation.order='YXZ';scene.add(mrGoat.bell);
 function mrGoatDraw(on,dt){const o=mrGoat;o.im.visible=o.bell.visible=on;if(!on)return;o.im.count=0;awPut({im:o.im,n:1,size:.92},o,clamp(o.v/1.5,0,.95),o.gz,o.tn,0,o.hop);o.im.instanceMatrix.needsUpdate=o.im.geometry.attributes.iA.needsUpdate=true;o.bell.position.set(o.x,o.y,o.z);o.bell.rotation.set(o.hop+(o.gz>0?-o.gz*.1:0),o.yaw+o.tn*.3,0);o.bell.scale.setScalar(.92);
@@ -282,7 +282,7 @@ function mrChairDraw(T,C,c,dt){const g=c.g;MRL.g.visible=C.st<2;for(let i=0;i<3;
 
 /* ================= the goat =================  s: 0 up on her rock, 1 coming with you, 2 having a think. C.x, C.z is where she is */
 function mrGoatTop(T,C){const G=mrGoat,d=Math.hypot(G.x-FT.x,G.z-FT.z);if(!P.foot)return null;if(SK.on)return d<9?['She doesn\'t care for skis. E: Take them off',()=>{if(SK.v<1.5&&skSlope(SK.x,SK.z)<.24)skiOff();else toast('Stop first');}]:null;const me=mrOn().slot;
-  if(C.s===0)return d<5.2?['E: Hold out an oatcake',()=>{MR.hop=0;const[a,b]=MRG.at(-.1,-3.4);mrTouch({s:1,hold:me,x:a,z:b,yaw:MRG.yaw});sfx('step-grass',.6);mrRattle();mrSay('Edeltraud','Down she comes, as if it was her idea');}]:null;
+  if(C.s===0)return d<7?['E: Hold out an oatcake',()=>{MR.hop=0;const[a,b]=MRG.at(-.1,-3.4);mrTouch({s:1,hold:me,x:a,z:b,yaw:MRG.yaw});sfx('step-grass',.6);mrRattle();mrSay('Edeltraud','Down she comes, as if it was her idea');}]:null;
   if(C.s===2&&d<7)return['E: Rattle the tin',()=>{mrRattle();mrTouch({s:1,hold:me});MR.gt=9+Math.random()*7;}];
   if(C.s===1&&d<9)return C.hold===me?[d>5.5?'Wait for her':'She\'s coming. Walk, don\'t run',()=>{mrRattle();}]:null;return null;}
 const mrRattle=()=>{for(let k=0;k<4;k++)synNoise(3800,3,.05,.35,null,k*.11);};
