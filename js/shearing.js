@@ -204,11 +204,11 @@ const shOut=(S,T)=>{T.p.applyMatrix4(S.g.matrixWorld);T.n.transformDirection(S.g
 const shMx=(r,M)=>{r.g.updateMatrix();r.trunk.updateMatrix();return M.multiplyMatrices(r.g.matrix,r.trunk.matrix);};
 /* a point on the fleece in shed space, with which way is out and which way is towards the head */
 function shSkin(r,C,a,v,o,p,n,f){const M=shMx(r,_shM);p.set(...C.pt(a,clamp(v,.01,.99),o)).applyMatrix4(M);n.set(...C.norm(a,clamp(v,.03,.97))).transformDirection(M);if(f){f.set(...C.pt(a,Math.min(.99,v+.05))).applyMatrix4(M).sub(_shA.set(...C.pt(a,Math.max(.01,v-.05))).applyMatrix4(M)).normalize();}}
-const _shMi=new THREE.Matrix4(),_shMm=new THREE.Matrix4(),_tq=new THREE.Quaternion(),_tp=new THREE.Vector3(),_hF=new THREE.Vector3(),_hN=new THREE.Vector3(),_hP=new THREE.Vector3(),_hX=new THREE.Vector3();
+const _shMi=new THREE.Matrix4(),_shMm=new THREE.Matrix4(),_tq=new THREE.Quaternion(),_tp=new THREE.Vector3(),_shcF=new THREE.Vector3(),_shcN=new THREE.Vector3(),_shcP=new THREE.Vector3(),_shcX=new THREE.Vector3();
 /* clippers at (a,v), heading along d (round, along); up: how far off the skin */
-function shClip(S,st,r,C,a,v,d,up,dt){const h=S.hand[st];shSkin(r,C,a,v,0,_hP,_hN,_hF);_hX.crossVectors(_hF,_hN);/* _hF to the head; _hX round the body */
-  const sx=Math.sign(_hX.dot(_shB.set(...C.pt(a+.05,v)).sub(_shC.set(...C.pt(a-.05,v))).transformDirection(shMx(r,_shM)))||1);_shB.copy(_hF).multiplyScalar(d.y).addScaledVector(_hX,d.x*sx);_shB.addScaledVector(_hN,-_shB.dot(_hN)).normalize();
-  _shZ.copy(_shB).multiplyScalar(-1);_shX.crossVectors(_hN,_shZ).normalize();_shM.makeBasis(_shX,_hN,_shZ);_tq.setFromRotationMatrix(_shM);h.quaternion.slerp(_tq,1-Math.exp(-(dt||.05)*16));h.position.copy(_hP).addScaledVector(_hN,.006+up*.13);h.updateMatrix();
+function shClip(S,st,r,C,a,v,d,up,dt){const h=S.hand[st];shSkin(r,C,a,v,0,_shcP,_shcN,_shcF);_shcX.crossVectors(_shcF,_shcN);/* _shcF to the head; _shcX round the body */
+  const sx=Math.sign(_shcX.dot(_shB.set(...C.pt(a+.05,v)).sub(_shC.set(...C.pt(a-.05,v))).transformDirection(shMx(r,_shM)))||1);_shB.copy(_shcF).multiplyScalar(d.y).addScaledVector(_shcX,d.x*sx);_shB.addScaledVector(_shcN,-_shB.dot(_shcN)).normalize();
+  _shZ.copy(_shB).multiplyScalar(-1);_shX.crossVectors(_shcN,_shZ).normalize();_shM.makeBasis(_shX,_shcN,_shZ);_tq.setFromRotationMatrix(_shM);h.quaternion.slerp(_tq,1-Math.exp(-(dt||.05)*16));h.position.copy(_shcP).addScaledVector(_shcN,.006+up*.13);h.updateMatrix();
   /* the fist round it */const T=SHGRIP;T.p.set(0,.027,.135).applyMatrix4(h.matrix).applyMatrix4(S.g.matrixWorld);T.ax.set(0,.03,1).transformDirection(h.matrix).transformDirection(S.g.matrixWorld);shPipe(S,st);}
 function shearLate(dt,live){const S=shNear(90),H=SHR;FLIT.value=S&&shNear(26)?1:.10;if(S)FBOX.value.set(S.x,S.z,Math.cos(S.rot),Math.sin(S.rot));
   if(!S){if(H.sh)shEnd();if(H.hudOn){H.hudOn=false;document.body.classList.remove('shearing');}if(H.lastS){for(const i of H.lastS.pen.gone)H.lastS.pen.gone.delete(i),herdShow(H.lastS.pen,i,true);H.lastS.tally=[];H.lastS=null;shBuzz(false,0,0);}return;}
