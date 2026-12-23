@@ -31,8 +31,10 @@ function petPose(c,T,k,st,T2,o){const g=c.g;g.updateMatrixWorld();_pM.copy(g.mat
 /* one hand (0 left, 1 right) to T, from where it hangs. Wants _pM: the way into the body's own space */
 function petArm(c,i,T,k,hy){const s=i?1:-1,p=_pA.copy(T.p).applyMatrix4(_pM),n=_pB.copy(T.n).transformDirection(_pM),S=c.sho[i],F=_pC;if(T.f)F.copy(T.f).transformDirection(_pM);else F.subVectors(p,S);F.addScaledVector(n,-F.dot(n)).normalize();
   /* the palm lies on it, so the wrist is a hand's length back and a little up */
+  if(T.ax){/* a fist round something: ax is the way it runs, and the arm comes in square to it */const A=_pY1.copy(T.ax).transformDirection(_pM),D=_pX.subVectors(S,p);D.y-=.25;D.addScaledVector(A,-D.dot(A)).normalize();const w=c.wr[i];w.copy(p).addScaledVector(D,.105);let f=c.fist;if(!f||f.gl!==c.kit.look[3]){if(f)c.g.remove(f);f=c.fist=new THREE.Mesh(skFist(c.kit.look[3]),courierMat);f.gl=c.kit.look[3];f.frustumCulled=false;c.g.add(f);}
+    _pZ1.crossVectors(A,D);_pN.makeBasis(_pZ1,A,D);f.quaternion.setFromRotationMatrix(_pN);f.position.copy(p);f.scale.set(s,1,1);f.visible=true;const P1=c.pole||(c.pole=_V(0,0,0)),x=T.r||1.2;P1.set(s*.85,-.35,.45);courierArm(c,i,bend(S,w,ARM[0]*x,ARM[1]*x,P1,c.j));c.mitt[i].visible=false;return;}
   const w=c.wr[i],rest=_pD.set(s*.25,hy-.28,-.06);w.copy(p).addScaledVector(F,T.tip?-.172:-.095).addScaledVector(n,T.tip?0:.030);w.lerpVectors(rest,w,k);
-  const P1=c.pole||(c.pole=_V(0,0,0)),x=c.fp?1.22:1.08;P1.set(s*.85,-.55,.30);courierArm(c,i,bend(S,w,ARM[0]*x,ARM[1]*x,P1,c.j));
+  const P1=c.pole||(c.pole=_V(0,0,0)),x=T.r||(c.fp?1.22:1.08);P1.set(s*.85,-.55,.30);courierArm(c,i,bend(S,w,ARM[0]*x,ARM[1]*x,P1,c.j));
   /* the hand itself: fingers along F, palm against it */
   const m=c.mitt[i];m.visible=true;_pY1.copy(F).multiplyScalar(-1);_pX.copy(n).multiplyScalar(s);_pZ1.crossVectors(_pX,_pY1);_pN.makeBasis(_pX,_pY1,_pZ1);_ptQ.setFromRotationMatrix(_pN);m.quaternion.slerp(_ptQ,smooth(.25,.9,k));m.position.copy(w);}
 const _ptQ=new THREE.Quaternion();
@@ -250,4 +252,4 @@ petAdd({name:'the dog',book:'Somebody\'s dog',verb:'Stroke the dog',r:1.7,len:4.
   lines:['"He doesn\'t normally like people." He says that to everybody','Whole back end going. The front is trying to look dignified','"She\'ll have your sandwich, mind."','You smell of motorbike and three other dogs. Full marks','"Go on then, two minutes. We\'re only going round the block."','Sits, without being asked. The owner is amazed','He\'d come with you, if you had a sidecar']});
 
 /* ================= every frame ================= */
-function petLate(dt,live){dt=live?dt:0;_frameN++;standTick(dt);shyTick(dt);visTick(dt,live);sealTick(dt);dogTick();petAct(dt,live);petMates(dt);shearLate(dt,live);}
+function petLate(dt,live){dt=live?dt:0;_frameN++;if(MYSELF&&MYSELF.walk.fist)MYSELF.walk.fist.visible=false;for(const m of COOP.mates.values())if(m.walk.fist)m.walk.fist.visible=false;standTick(dt);shyTick(dt);visTick(dt,live);sealTick(dt);dogTick();petAct(dt,live);petMates(dt);shearLate(dt,live);}

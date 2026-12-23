@@ -9,7 +9,7 @@ const FL_NU=40,FL_NV=30,FL_A=2.36,FL_SH=13;   /* a fleece is a grid: so many cel
 function flCoat(T,o){const S=[0],n=T.length;for(let i=1;i<n;i++){const a=T[i-1],b=T[i];S.push(S[i-1]+Math.hypot(a[0]-b[0],a[1]+a[3]-b[1]-b[3]));}const len=S[n-1],P_=k=>T[clamp(k,0,n-1)],mid=T[Math.floor(n/2)][2]*1.15;
   const row=v=>{const s=clamp(v,0,1)*len;let i=1;while(i<n-1&&S[i]<s)i++;const f=(s-S[i-1])/(S[i]-S[i-1]),a=P_(i-2),b=P_(i-1),c=P_(i),d=P_(i+1);
     return[0,1,2,3].map(k=>{const m0=(c[k]-a[k])/2*(i>1?1:.6),m1=(d[k]-b[k])/2*(i<n-1?1:.6),q=f*f,r=q*f;return(2*r-3*q+1)*b[k]+(r-2*q+f)*m0+(3*q-2*r)*c[k]+(r-q)*m1;});};
-  const pt=(a,v,u)=>{const r=row(v);return[Math.sin(a)*(r[2]+(u||0)),r[1]+Math.cos(a)*(r[3]+(u||0)),r[0]];};
+  const bl=(x,m,s)=>Math.exp(-Math.pow((x-m)/s,2)),pt=(a,v,u)=>{const r=row(v);u=(u||0)+(o.bone||.017)*(bl(Math.abs(a),1.45,.55)*(bl(v,.27,.13)+.8*bl(v,.80,.11))+.4*bl(a,0,.16)*bl(v,.5,.3));return[Math.sin(a)*(r[2]+(u||0)),r[1]+Math.cos(a)*(r[3]+(u||0)),r[0]];};
   const norm=(a,v)=>{const e=.004,p=pt(a-e,v),q=pt(a+e,v),s=pt(a,Math.max(0,v-e*2)),t=pt(a,Math.min(1,v+e*2)),u=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],w=[t[0]-s[0],t[1]-s[1],t[2]-s[2]],m=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...m)||1,g=m[0]*Math.sin(a)+m[1]*Math.cos(a)<0?-1:1;return m.map(x=>x/l*g);};
   const N=(FL_NU+1)*(FL_NV+1),pos=new Float32Array(N*3),nor=new Float32Array(N*3),w=new Float32Array(N*3),I=[],D=o.deep;
   for(let j=0;j<=FL_NV;j++)for(let i=0;i<=FL_NU;i++){const k=j*(FL_NU+1)+i,u=i/FL_NU*2-1,v=.035+.965*j/FL_NV,a=u*FL_A;pos.set(pt(a,v),k*3);nor.set(norm(a,v),k*3);
@@ -19,19 +19,22 @@ function flCoat(T,o){const S=[0],n=T.length;for(let i=1;i<n;i++){const a=T[i-1],
 const FL_SHEEP=flCoat([[.47,.69,.02,.02],[.455,.69,.105,.115],[.40,.68,.165,.180],[.28,.665,.192,.208],[.10,.655,.205,.220],[-.10,.652,.198,.224],[-.24,.665,.172,.212],[-.33,.690,.135,.172],[-.385,.715,.090,.120]],{deep:.100});
 
 /* how bright the lamps are where they're standing: 1 in the shed */
-const FLIT={value:.10},FL_GLOW='totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,.86,.60)*uNight*uLit;';
+const FLIT={value:.10},FBOX={value:new THREE.Vector4(1e9,1e9,1,0)};
+/* and out of the sun, under its roof: x, z and which way round */
+const FL_SHADE='uniform float uLit;uniform vec4 uBox;',FL_SHADED='{vec2 d=vWP.xz-uBox.xy,l=vec2(d.x*uBox.z-d.y*uBox.w,d.x*uBox.w+d.y*uBox.z);float in_=smoothstep(5.2,4.6,abs(l.x))*smoothstep(3.1,2.2,l.y)*step(-2.6,l.y);diffuseColor.rgb*=1.-.24*in_*(1.-uNight);}';
+const FL_GLOW='totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,.86,.60)*uNight*uLit;';
 /* ---- wool: the same skin drawn a dozen times, each a little further out and with more holes in it ----
    aW: where on the fleece (metres round, metres along) and how deep the wool is there; aC: 0 uncut to 1 cut.
    uK 0 draws what's still on the sheep, 2 what's been cut, 1 the lot. deep and tip: its colours at the roots and the ends */
-const flWoolMat=(k,o)=>{o=o||{};return worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,side:THREE.DoubleSide}),{key:'flw',emissive:FL_GLOW,uniforms:{uLit:FLIT,uK:{value:k},uDp:{value:new THREE.Color(...(o.deep||[.44,.39,.31]))},uTp:{value:new THREE.Color(...(o.tip||[.74,.70,.61]))},uIn:{value:new THREE.Color(...(o.inn||[.98,.955,.88]))},uCr:{value:o.curl||1}},
+const flWoolMat=(k,o)=>{o=o||{};return worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,side:THREE.DoubleSide}),{key:'flw',emissive:FL_GLOW,uniforms:{uLit:FLIT,uBox:FBOX,uK:{value:k},uDp:{value:new THREE.Color(...(o.deep||[.44,.39,.31]))},uTp:{value:new THREE.Color(...(o.tip||[.74,.70,.61]))},uIn:{value:new THREE.Color(...(o.inn||[.98,.955,.88]))},uCr:{value:o.curl||1}},
   vert:'attribute vec3 aW;attribute float aC;varying vec3 vW;varying float vC,vH;',vertMain:`vH=float(gl_InstanceID)/${(FL_SH-1).toFixed(1)};vW=aW;vC=aC;transformed+=normal*aW.z*vH;`,
-  frag:'uniform float uK,uCr,uLit;uniform vec3 uDp,uTp,uIn;varying vec3 vW;varying float vC,vH;',
+  frag:FL_SHADE+'uniform float uK,uCr;uniform vec3 uDp,uTp,uIn;varying vec3 vW;varying float vC,vH;',
   color:`{vec2 p=vW.xy*uCr;float big=vn(p*24.),mid=vn(p*62.+big*2.5),fine=vn(p*210.+mid*4.),c=vC+(mid-.5)*.55;
     if(uK<.5?c>.5:uK>1.5&&c<.5)discard;
     float top=.42+.42*big+.26*mid;if(vH>.01&&(!gl_FrontFacing||vH>top||fine*.62+mid*.38<vH*.62))discard;
     float q=clamp(vH/top,0.,1.);vec3 o=mix(uDp,uTp,smoothstep(.0,.95,q))*(.80+.26*big)*(.90+.18*fine);
     if(vH<.01&&!gl_FrontFacing)o=uIn*(.86+.10*sin(p.y*420.+mid*5.)+.08*fine);
-    diffuseColor.rgb*=o;}`});};
+    diffuseColor.rgb*=o;}`+FL_SHADED});};
 const flWoolSet=o=>[flWoolMat(0,o),flWoolMat(1,o),flWoolMat(2,o)];   /* on, all, off */
 function flInst(g,m){const im=new THREE.InstancedMesh(g,m,FL_SH),I=new THREE.Matrix4();for(let i=0;i<FL_SH;i++)im.setMatrixAt(i,I);im.frustumCulled=false;im.castShadow=false;im.receiveShadow=true;return im;}
 /* loose: its corners move about on their own, once it's off. Every animal has its own record (aC) of what's been cut */
@@ -39,8 +42,8 @@ function flWool(c,mat,loose){const S=c.A||(c.A={w:new THREE.BufferAttribute(c.w,
   g.setAttribute('position',loose?dy(c.pos):S.p);g.setAttribute('normal',loose?dy(c.nor):S.n);g.setAttribute('aW',S.w);g.setAttribute('aC',new THREE.BufferAttribute(new Float32Array(c.n),1).setUsage(THREE.DynamicDrawUsage));g.setIndex(S.i);return flInst(g,mat);}
 
 /* ---- skin and hair: painted corners, with the marks a comb leaves where aU says so ---- */
-const flSkin=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x141210,shininess:22,side:THREE.DoubleSide}),{key:'flskin',emissive:FL_GLOW,uniforms:{uLit:FLIT},vert:'attribute vec3 aU;varying vec3 vU;',vertMain:'vU=aU;',frag:'uniform float uLit;varying vec3 vU;',
-  color:'if(vU.z>.5){float m=vn(vU.xy*vec2(90.,240.));diffuseColor.rgb*=.93+.055*sin(vU.x*330.+1.6*vn(vU.xy*9.))+.10*(m-.5);}'});
+const flSkin=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x141210,shininess:22,side:THREE.DoubleSide}),{key:'flskin',emissive:FL_GLOW,uniforms:{uLit:FLIT,uBox:FBOX},vert:'attribute vec3 aU;varying vec3 vU;',vertMain:'vU=aU;',frag:FL_SHADE+'varying vec3 vU;',
+  color:FL_SHADED+'if(vU.z>.5){float m=vn(vU.xy*vec2(90.,240.));diffuseColor.rgb*=.93+.055*sin(vU.x*330.+1.6*vn(vU.xy*9.))+.10*(m-.5);}'});
 class Flesh extends GB{constructor(){super();this.u=[];this.q=[0,0,0];}
   sync(){while(this.u.length<this.k*3)this.u.push(...this.q);return this;}
   /* add another builder's work, moved by mx */
