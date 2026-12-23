@@ -54,7 +54,7 @@ function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=JACKETS[look[1]
     for(const s of Q.wide>.005?[1]:[-1,1])pkPatch(p,(u,v)=>{const y=lerp(-.40,.01,v),q=pkLin(-y,[[0,.0845*H],[.06,.0855*H],[.0601,.0855],[.16,.0800],[.27,.0700],[.40,.0607]])*LG;return[s*(q+.0014),y,-u*s*(Q.wide||.0022)];},1,6,Q.d);
     if(Q.cargo){const at=(u,v,o)=>{const y=lerp(-.335,-.185,v),A=u*.66,W=pkLin(-y,[[.16,.0800],[.27,.0700],[.37,.0625]])*LG,D=pkLin(-y,[[.16,.092],[.27,.0785],[.37,.069]])*LG;return[Math.cos(A)*(W+o),y,Math.sin(A)*(D+o)];};pkPatch(p,(u,v)=>at(u,v,Math.abs(u)>.99||v<.01||v>.99?.001:.012),10,8,Q.b,{flip:true});pkPatch(p,(u,v)=>at(u*1.04,lerp(.72,1.04,v),Math.abs(u)>.99||v<.01||v>.99?.004:.0165),10,4,Q.d,{flip:true});p.geo(new THREE.SphereGeometry(.006,8,6),C=>C.copy(MET),new THREE.Matrix4().setPosition(...at(0,.79,.017)));}}
   if(k==='shin'){const S=[[.046,.028,.030,.034,.002],[.028,.0530,.0550,.0600,.001],[0,.0575,.0610,.0640,0],[-.05,.0565,.0600,.0640,.004],[-.12,.0575,.0590,.0720,.006],[-.185,.0560,.0570,.0680,.006],[-.187,.0620,.0640,.0740,.006],[-.212,.0610,.0630,.0730,.006],[-.214,.0590,.0610,.0710,.006],[-.30,.0510,.0560,.0590,.004],[-.38,.0460,.0540,.0530,.002],[-.44,.0470,.0580,.0530,.002],[-.47,.040,.050,.046,.002]];
-    const R=stRows(S,(Q.ts||[]).filter(t=>t>.45&&t<.63).map(t=>.45-t)).map(r=>[r[0],r[1]*LG,r[2]*LG,r[3]*LG,r[4]]).reverse(),E=r=>[r[0],0,0,0,r[4]];
+    const R=stRows(S,(Q.ts||[]).filter(t=>t>.45&&t<.63).map(t=>.45-t)).map(r=>{const w=Q.esp&&r[0]<-.186?LG*.84:LG;return[r[0],r[1]*w,r[2]*w,r[3]*w,r[4]];}).reverse(),E=r=>[r[0],0,0,0,r[4]];
     stPat(p,[E(R[0]),...R,E(R[R.length-1])].map(r=>pkRing(Q.sg||16,r[0],r[1],r[2],r[3],0,r[4]||0,.95)),(x,y,z,A)=>y>-.186?T1(.45-y,x,z,A):Q.esp?C_SKIN:y>-.213?C_LEA2:C_LEA);
     if(Q.esp)return p.build();
     /* knee pad, a buckled strap */
@@ -64,7 +64,7 @@ function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=JACKETS[look[1]
     pkSheet(p,[R(-.100,.043,.172,.058),R(-.098,.0465,.180,.062),R(-.074,.0480,.182,.064),R(-.072,.0440,.174,.060),R(-.050,.0450,.166,.060),R(-.026,.0430,.138,.058),R(-.004,.0440,.100,.056),R(.022,.0460,.070,.054,.95),R(.055,.0465,.058,.054,.95)],Q.esp?[Q.esp[0],Q.esp[0],Q.esp[0],Q.esp[1],Q.esp[1],Q.esp[1],C_SKIN,C_SKIN]:[C_LEA2,C_LEA2,C_LEA2,C_LEA,C_LEA,C_LEA,C_LEA,C_LEA]);
     pkPatch(p,(u,v)=>[u*.044*b*Math.pow(Math.max(0,1-Math.pow(Math.abs(v*2-1),5)),.6),-.0995,lerp(-.172*(b+1)/2,.060,v)],4,8,C_LEA2,{flip:true});
     /* stitched toe cap */
-    pkPatch(p,(u,v)=>{const a=u*1.1;return[Math.sin(a)*.040*b,lerp(-.066,-.036,v),(-.055-lerp(.120,.090,v)*Math.pow(Math.cos(a),.7))*(b+1)/2];},8,1,C_LEA2);}
+    pkPatch(p,(u,v)=>{const a=u*1.1;return[Math.sin(a)*.040*b,lerp(-.066,-.036,v),(-.055-lerp(.120,.090,v)*Math.pow(Math.cos(a),.7))*(b+1)/2];},8,1,Q.esp?Q.esp[1]:C_LEA2);}
   if(k==='pelvis'){const h=B.hip,P=[[-.135,.045,.055,.05],[-.105,.110,.095,.085],[-.055,.162,.122,.120],[.0,.170,.124,.128],[.066,f?.160:.158,.112,.114],[.070,f?.164:.163,.117,.119],[.100,f?.160:.161,.115,.117],[.12,.150,.106,.108]].map(r=>r[0]<.05?[r[0],r[1]*h,r[2],r[3]*(f?1.03:1)]:f?[r[0],r[1]*.80,r[2]*.80,r[3]*.80]:r);
     const R=stRows(P,Q.sg?stSteps(-.10,.06,.022):[]);stPat(p,R.map(r=>pkRing(Q.sg?32:20,r[0],r[1],r[2],r[3],0,.004,.92)),(x,y,z,A)=>y>.068?Q.belt||C_LEA:T1(-y,x,z,A));if(!f)p.cbox(0,.085,-.115,.048,.034,.012,Q.buckle||new THREE.Color(.75,.62,.3),true);}
   if(k==='torso'){ /* origin at the hips; shoulders .405 up */

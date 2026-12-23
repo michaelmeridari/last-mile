@@ -3,7 +3,7 @@
    js/am/dalmalio.js, and read by homes.js, winter.js, phone.js and looks.js, which put these at the END of their own lists.
    Places in those are saved and sent to your mate, so only ever add to the ends of the lists here.
      DMHOMES           joins the end of HOMES
-     DMHS              where each building stands, there from the start: {k,x,z,y,ox,oz,front,shed,at}. Until the real thing has been
+     DMHOUSE              where each building stands, there from the start: {k,x,z,y,ox,oz,front,shed,at}. Until the real thing has been
                        built (js/dmrooms.js on), hbOf() in homes.js gives these out instead: enough for the map, the GPS and your bike
      DMSW              every door, curtain, shutter and tap in these buildings: a number of its own for each building, by name, so it
                        doesn't matter what's been built, or in what order. dmLifeState() sends one building at a time
@@ -16,7 +16,7 @@ const DMHOMES=[
   {k:'dmvilla',b:'dmvilla',lv:0,dm:1,name:'Villa Ginestra',where:'Capo Lanterna',price:26000,wall:0,about:'On the edge of the cliff, with arches, a bed under muslin, and a pool that seems to pour straight into the sea'}];
 /* every building here, by number. Only ever add to the end */
 const DMBK=['dmflat','dmtrullo','dmwhite','dmvilla','dminn','dmgal','dmmoto'];
-const DMHS={};
+const DMHOUSE={};
 /* name, middle, which way the front looks, height, where the front gate is, where the bike goes, how big it is (half sizes, for keeping things off) */
 for(const[k,name,x,z,ox,oz,y,front,shed,hw,hd]of[
   ['dmflat','The Boathouse Flat',38197,-7525,0,1,3.4,[38202,-7515],[5.7,9.6,-5.6,.4],8,8],
@@ -25,13 +25,13 @@ for(const[k,name,x,z,ox,oz,y,front,shed,hw,hd]of[
   ['dmvilla','Villa Ginestra',36134,-4400,1,0,51,[36101,-4400],[10.4,14.8,-14.2,-8.4],15,14],
   ['dminn','The Rondine',39010,-7528,0,1,3.4,[39010,-7552],null,15,12],
   ['dmgal','Galleria del Porto',38491,-7525,0,1,3.4,[38491,-7551],null,15,11],
-  ['dmmoto','Moto Marina',38668,-7527,0,-1,3.4,[38668,-7551],null,11,9]])DMHS[k]={k,name,x,z,ox,oz,rx:oz,rz:-ox,y,front:{x:front[0],z:front[1]},shed,hw,hd,levels:[],dm:true};
+  ['dmmoto','Moto Marina',38668,-7527,0,-1,3.4,[38668,-7551],null,11,9]])DMHOUSE[k]={k,name,x,z,ox,oz,rx:oz,rz:-ox,y,front:{x:front[0],z:front[1]},shed,hw,hd,levels:[],dm:true};
 /* called at the very end of dmPlots(): nothing that was there before moves */
-function dmLifePlots(){for(const k in DMHS){const s=DMHS[k];SHELL_REQ.push({x:s.x,z:s.z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:k,name:s.name,drv:4});YARDS.push({x:s.x,z:s.z,r:s.hw+3,home:1},{x:s.front.x,z:s.front.z,r:9,home:1});plotTake(s.x,s.z,s.hw+2);}}
+function dmLifePlots(){for(const k in DMHOUSE){const s=DMHOUSE[k];SHELL_REQ.push({x:s.x,z:s.z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:k,name:s.name,drv:4});YARDS.push({x:s.x,z:s.z,r:s.hw+3,home:1},{x:s.front.x,z:s.front.z,r:9,home:1});plotTake(s.x,s.z,s.hw+2);}}
 
 /* ---- switches ---- */
 const DMSW={m:{},q:0,wake:null,inn:null,gal:null,moto:null,B:{}};
-const dmSwOf=k=>DMSW.m[k]||(DMSW.m[k]={n:0,m:[0,0,0]}),dmOn=(j,o)=>hBit(dmSwOf(o.B.k).m[j],o.i);      /* j: 0 doors, 1 curtains and shutters, 2 taps */
+const dmSwOf=k=>DMSW.m[k]||(DMSW.m[k]={n:0,m:[0,0,0]}),dmSwOn=(j,o)=>hBit(dmSwOf(o.B.k).m[j],o.i);      /* j: 0 doors, 1 curtains and shutters, 2 taps */
 function dmFlip(j,o){const s=dmSwOf(o.B.k);s.n=Math.min(1e9,s.n+1);s.m[j]=hFlip(s.m[j],o.i);DMSW.last=o.B.k;DMSW.lt=performance.now();}
 /* the one you've just touched for a second, then each in turn */
 function dmLifeState(){const L=DMBK.filter(k=>DMSW.m[k]&&DMSW.m[k].n);if(!L.length)return null;const k=DMSW.last&&performance.now()-DMSW.lt<1200?DMSW.last:L[DMSW.q=(DMSW.q+1)%L.length],s=DMSW.m[k];return[DMBK.indexOf(k),s.n,...s.m];}
@@ -45,7 +45,7 @@ function dmWait(k,b,fn){P.pos.set(b.x,surfaceH(b.x,b.z,b.y),b.z);P.yaw=b.yaw;Obj
 function dmWoken(k){const w=DMSW.wake;if(!w||w.k!==k)return;DMSW.wake=null;if(P.foot&&Math.hypot(bodyX()-w.x,bodyZ()-w.z)<60)w.fn();}
 /* a: the walls either side; o: which side the bed's on (1 right, -1 left), the bathroom's on the other; bw: its inside wall */
 const DMINN=[0,1,2,3].map(i=>{const a=[-12.7,-6.29,.06,6.41][i],c=[-6.41,-.06,6.29,12.7][i],o=i%2?1:-1;return{n:i+1,a,c,o,m:(a+c)/2,bx0:o>0?a:c-2.9,bx1:o>0?a+2.9:c,bw:o>0?a+2.9:c-2.9,s:o>0?c:a};});
-function dmInnBay(n){const s=DMHS.dminn;return{x:s.x-18+(n%4)*-2.1,z:s.z-13,y:s.y,yaw:Math.PI};}
+function dmInnBay(n){const s=DMHOUSE.dminn;return{x:s.x-18+(n%4)*-2.1,z:s.z-13,y:s.y,yaw:Math.PI};}
 /* whoever has room 2 at the Lantern has room 2 here */
 function dmInn(){const B=DMSW.inn;MSG.later=null;P.room=myRoom().n;const n=P.room,o=DMINN[n-1],b=dmInnBay(n-1);
   if(P.job&&P.job.at==='hand')P.job.at=P.job.going?'bike':'bay';AB.bike=AB.foot=-1;P.v=P.rev=P.revHold=P.steer=P.lean=0;P.limiter=0;P.idx=-1;P.shake=P.crashT=0;P.fuel=Math.max(P.fuel,25);P.dmg=Math.min(P.dmg||0,88);
@@ -57,7 +57,7 @@ function dmInn(){const B=DMSW.inn;MSG.later=null;P.room=myRoom().n;const n=P.roo
 /* stuck somewhere in Dalmalio: home if home's here (toHotel does that), your room at the Rondine if not */
 const dmStuck=()=>!dmHomeHere()&&dmInn();
 /* the map */
-function dmLifePlaces(add,way){for(const[k,ic,n,kinds]of[['dminn','hotel','The Rondine, Portamare',['hotel']],['dmgal','mall','Galleria del Porto, Portamare',['mall','cafe','games']],['dmmoto','bikes','Moto Marina, Portamare',['bikes']]]){const s=DMHS[k];add(ic,n,s.x,s.z,way(n,ic,s.front.x,s.front.z,s.y),kinds);}}
+function dmLifePlaces(add,way){for(const[k,ic,n,kinds]of[['dminn','hotel','The Rondine, Portamare',['hotel']],['dmgal','mall','Galleria del Porto, Portamare',['mall','cafe','games']],['dmmoto','bikes','Moto Marina, Portamare',['bikes']]]){const s=DMHOUSE[k];add(ic,n,s.x,s.z,way(n,ic,s.front.x,s.front.z,s.y),kinds);}}
 
 /* ================= clothes: Lino & Limone, in the Galleria. nv 'm' says it's sold there: anything in STOCK with an m in its nv is on the rails ================= */
 const dmSkin=()=>stC(.86,.64,.50);

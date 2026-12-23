@@ -2,7 +2,7 @@
    The harbour front at Portamare (quay, promenade, fish market, boats), the little quay at Cala Serena, the lighthouse on
    Capo Lanterna and Monte Fumo's smoke. Quays and jetties are ground you can stand on: DMPIERS and dmRaw in js/am/dalmalio.js. */
 /* the gardens on the front, [x0, x1] each, between z -7548 and -7494 */
-const DMGARD=[[37985,38060],[38072,38146],[38158,38236],[38452,38530],[38542,38620],[38632,38704],[38890,38962],[38974,39046],[39058,39132]];
+const DMGARD=[[37985,38060],[38072,38146],[38542,38620],[38890,38962],[39058,39132]];      /* the gaps are the Boathouse Flat, the Galleria, Moto Marina and the Rondine (js/dmlife.js) */
 {const r=mulberry(1212),put=(x,z,kind,size)=>dmTile(DMAV,x,z,{kind,x,y:DMSITES.harbour.y+.08,z,rot:r()*6.28,v:Math.floor(r()*3),tint:r()-.5,size:size*(.85+r()*.3)});
  for(const[x0,x1]of DMGARD){const mx=(x0+x1)/2,mz=-7521;put(mx,mz,'palm',11);for(let i=0;i<7;i++){const a=i/7*6.283;put(mx+Math.sin(a)*2.4,mz+Math.cos(a)*2.4,'lavender',.9);}for(const sx of[-1,1])for(const sz of[-1,1])for(let k=0;k<4;k++){const u=11+r()*((x1-x0)/2-15),w=6+r()*17,q=r();put(mx+sx*u,mz+sz*w,q<.3?'upine':q<.5?'palm':q<.62?'cypress':q<.85?'oleander':'olive',q<.3?11:q<.5?9:q<.62?9:q<.85?2.4:4.6);}for(let x=x0+3;x<x1-2;x+=2.1)for(const z of[-7545.5,-7496.5])if(Math.abs(x-mx)>3)put(x,z,'lavender',.8);}}
 const DMCO={boats:[],beam:null,smoke:[],t:0};

@@ -20,7 +20,7 @@ const HOWN={own:new Set(),home:'',walls:{},owe:0,sig:''};
 try{const d=JSON.parse(localStorage.getItem('lm-homes')||'{}');for(const h of HOMES){if(Array.isArray(d.own)&&d.own.includes(h.k))HOWN.own.add(h.k);const w=d.walls&&d.walls[h.k];if(Number.isInteger(w)&&HWALLS[w])HOWN.walls[h.k]=w;}
   if(HOWN.own.has(d.home))HOWN.home=d.home;if(typeof d.owe==='number'&&d.owe>0&&d.owe<1e6)HOWN.owe=d.owe;}catch(_){}
 function saveHomes(){try{localStorage.setItem('lm-homes',JSON.stringify({own:[...HOWN.own],home:HOWN.home,walls:HOWN.walls,owe:Math.round(HOWN.owe)}));}catch(_){}HOWN.sig='';}
-const homeOf=k=>HOMES.find(h=>h.k===k),myHome=()=>HOWN.home?homeOf(HOWN.home):null,hbOf=h=>HBLD.find(b=>b.k===h.b)||DMHS[h.b];   /* DMHS: Dalmalio's, before they're built (dmlife.js) */
+const homeOf=k=>HOMES.find(h=>h.k===k),myHome=()=>HOWN.home?homeOf(HOWN.home):null,hbOf=h=>HBLD.find(b=>b.k===h.b)||DMHOUSE[h.b];   /* DMHOUSE: Dalmalio's, before they're built (dmlife.js) */
 
 /* ================= 1. finding the plots ================= */
 const HSITES={};
@@ -210,7 +210,7 @@ const hGlow=new THREE.MeshBasicMaterial({color:0x26303a});
 /* ---- curtains: two halves of pleated cloth that bunch up at the ends of the pole. Everybody's are kept in one number, like the doors */
 /* these switches are sums, not bitwise, so there can be up to 52 of each: & and ^ stop at 32 */
 const hBit=(m,i)=>Math.floor(m/2**i)%2===1,hFlip=(m,i)=>hBit(m,i)?m-2**i:m+2**i;
-const DRAPES=[],DRP={n:0,mask:0},drapeShut=q=>q.nh==='dm'?dmOn(1,q):hBit(q.nh?NVIN.m[1]:DRP.mask,q.i),drapeFlip=q=>{if(q.nh){q.nh==='dm'?dmFlip(1,q):nvFlip(1,q.i);return;}DRP.n=Math.min(1e9,DRP.n+1);DRP.mask=hFlip(DRP.mask,q.i);};
+const DRAPES=[],DRP={n:0,mask:0},drapeShut=q=>q.nh==='dm'?dmSwOn(1,q):hBit(q.nh?NVIN.m[1]:DRP.mask,q.i),drapeFlip=q=>{if(q.nh){q.nh==='dm'?dmFlip(1,q):nvFlip(1,q.i);return;}DRP.n=Math.min(1e9,DRP.n+1);DRP.mask=hFlip(DRP.mask,q.i);};
 function hangDrapes(B,li,d){const L=B.levels[li],W=(d.e-d.a)/2+.19,C=new THREE.Color(d.c),h=[];
   for(const k of[0,1]){const p=new GB(),n=Math.max(16,Math.round(W/.045)),u=k?-1:1,z=i=>.028*Math.sin(i*1.35)+.009*Math.sin(i*.53+k*2),dz=i=>.028*1.35*Math.cos(i*1.35);
     for(let i=0;i<=n;i++){const x=u*W*i/n,q=C.clone().multiplyScalar(.80+.22*(z(i)/.037+1)/2),f=.03*Math.sin(i*.9);for(const y of[d.y0,d.y1]){const s=dz(i)/(W/n),l=Math.hypot(s,1);p.v(x,y,z(i)*(y===d.y0?1.35:.8)+(y===d.y0?f*.2:0),-u*s/l,0,1/l,q);}if(i){const a=(i-1)*2;p.i.push(a,a+2,a+3,a,a+3,a+1);}}
@@ -234,7 +234,7 @@ function doorLeaf(B,li,w,h){const L=B.levels[li],f=h.leaf,W=h.b-h.a-.02,H=h.y1-.
   m.rotation.y=cl;L.g.add(m);const c=(h.a+h.b)/2;HDRS.push({i:HDRS.length,B,lv:li,m,cl,op,ax:w.ax,a:h.a,b:h.b,at:w.at,x:w.ax==='x'?c:w.at,z:w.ax==='x'?w.at:c,n:f.n||'the door',k:f.k||''});}
 /* doors hang indoors as much as out, so they glow a little with the light of the room */
 let _hLeaf=null;function hLeafMat(){return _hLeaf||(_hLeaf=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'hleaf',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.95,.86)*mix(.42,.34,uNight);'}));}
-const doorShut=d=>d.nh==='dm'?!dmOn(0,d):!hBit(d.nh?NVIN.m[0]:HM.mask,d.i);   /* nh: in Varnholt, see nvtown.js */
+const doorShut=d=>d.nh==='dm'?!dmSwOn(0,d):!hBit(d.nh?NVIN.m[0]:HM.mask,d.i);   /* nh: in Varnholt, see nvtown.js */
 
 /* ---- the plans ---- */
 const hWin=(a,b,y0,y1,o)=>({a,b,y0,y1,k:'win',bar:true,...o}),hDoor=(a,b,leaf,o)=>({a,b,y0:0,y1:2.05,k:'door',leaf,...o}),hGap=(a,b,y1)=>({a,b,y0:0,y1:y1||2.1,k:'gap'});

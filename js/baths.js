@@ -1,7 +1,7 @@
 /* ================= baths and showers =================
    Every bath can be run, got into and let out; every shower turned on and stood under. What's on is one number that both riders
    share, like the doors and the curtains; how full a bath is follows from that. Placed by HF.bath and HF.shower in homes.js. */
-const WASH=[],WSH={n:0,mask:0,at:0,snd:{}},washOn=w=>w.nh==='dm'?dmOn(2,w):w.nh?!!(NVIN.m[2]>>w.i&1):hBit(WSH.mask,w.i);
+const WASH=[],WSH={n:0,mask:0,at:0,snd:{}},washOn=w=>w.nh==='dm'?dmSwOn(2,w):w.nh?!!(NVIN.m[2]>>w.i&1):hBit(WSH.mask,w.i);
 const tubMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uT:{value:0},uN:{value:0}},vertexShader:'varying vec2 vU;varying vec3 vE;void main(){vU=position.xz;vec4 e=modelViewMatrix*vec4(position,1.);vE=e.xyz;gl_Position=projectionMatrix*e;}',
   fragmentShader:`varying vec2 vU;varying vec3 vE;uniform float uT,uN;float h(vec2 p){return sin(p.x*17.+uT*1.7+sin(p.y*9.+uT))*.5+sin(p.y*21.-uT*1.3+sin(p.x*13.-uT*.8))*.5;}
   void main(){float e=.02,a=h(vU),dx=h(vU+vec2(e,0.))-a,dz=h(vU+vec2(0.,e))-a;vec3 n=normalize(vec3(-dx*.55,1.,-dz*.55));n=normalize((viewMatrix*vec4(n,0.)).xyz);vec3 v=normalize(-vE);float f=pow(1.-clamp(dot(n,v),0.,1.),3.);
