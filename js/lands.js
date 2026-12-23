@@ -83,6 +83,8 @@ function updateLands(now){const x=bodyX(),z=bodyZ(),t0=performance.now();
   if(miss&&!LWT.on)for(const s of LREADY.slice())if(s.x!==undefined&&Math.abs(s.x-x)<s.must&&Math.abs(s.z-z)<s.must)stepRun(s,true);
   while(LREADY.length){const s=LREADY[0],a=performance.now();stepRun(s,false);const e=performance.now();if(e-a>LWT.longest)LWT.longest=e-a;if(e-t0>ms)break;}
   if(LWT.on)landCoverTick();}
+/* what the loading bar says while that's going on */
+const landsSaid=()=>{const L=LANDS[landOf(bodyX(),bodyZ())];return L.bad>0?'Part of '+L.name+' hasn\'t arrived. Trying again. If this goes on, check your connection':'Building '+L.name;};
 const landsBusy=()=>LREADY.length>0||landMissing(bodyX(),bodyZ());
 
 /* ---- the cover ---- */
