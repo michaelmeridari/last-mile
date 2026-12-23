@@ -89,7 +89,7 @@ road('Lighthouse Lane','lane',[[25.62,-.95],[25.72,-1.12],[25.86,-1.25]])
 # the ferry: road ends (at) and quay ends (end) on each side; both quays lie on one line
 M['ferries'].append({'name':'Selkie Ferry','a':{'name':'Kestrel Bay','at':[25.95,3.1],'end':[25.95,2.95]},'b':{'name':'Selkie Isle','at':[25.95,.62],'end':[25.95,.77]}})
 # where roads leave the kingdom
-for road_,x,y,to in [('M1',0,9.4,'Westmark'),('A2',0,6.4,'Westmark'),('A5',23.5,20,'Norvale'),('M1',30,13.8,'Eastmere'),('Saltby Lane',30,10.4,'Eastmere')]:
+for road_,x,y,to in [('M1',0,9.4,'Tortanya'),('A2',0,6.4,'Tortanya'),('A5',23.5,20,'Norvale'),('M1',30,13.8,'Dalmalio'),('Saltby Lane',30,10.4,'Dalmalio')]:
     M['borders'].append({'road':road_,'at':[x,y],'to':to})
 # city streets: a loose grid inside the ring, plus town high streets
 for i in range(-3,4):
