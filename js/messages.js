@@ -16,7 +16,7 @@ function reply(i){const who=MSG.view,l=optsFor(who),o=l[i];if(!o)return;pushMsg(
 
 /* ---- what you can always ask ---- */
 function optsFor(who){
-  if(who==='world')return BELLS.world==='off'&&COOP.web?[['Turn it back on',()=>{BELLS.world='on';saveBells();worldOpen();}]]:[];if(MSG.q[who].length)return[];if(who==='mates'&&COOP.mates.size)return[...MSG.opt.mates,...SAYS.map((s,i)=>[s,()=>sayMate(i)])].slice(0,6);if(MSG.opt[who].length)return MSG.opt[who];
+  if(who==='world')return BELLS.world==='off'&&COOP.web?[['Turn it back on',()=>{BELLS.world='on';saveBells();worldOpen();}]]:[];if(MSG.q[who].length)return[];if(who==='mates'&&COOP.mates.size)return[...MSG.opt.mates,...SAYS.map((s,i)=>[s,()=>sayMate(i)])].slice(0,6);if(MSG.opt[who].length)return MSG.opt[who];if(PALS[who].opts)return PALS[who].opts();
   if(who==='mates')return[['Invite somebody',()=>openApp('crew')]];
   if(who==='recovery')return[['Send the truck, please (£40)',()=>truck()],[homeNick()?'Can you take me home? (free)':'Can you drop me at my hotel? (free)',()=>lift()]];
   if(P.job)return[['How am I doing for time?',()=>{const j=P.job,km=(routeDist(j.dest)/1000).toFixed(1);tell('dispatch',[j.left>=0?km+' km to '+j.dest.name+' with '+fmtTime(j.left)+' on the clock.':km+' km to go and you\'re over time. Get it there in one piece and we\'ll still see something for it.']);}],
@@ -132,11 +132,11 @@ function showBanner(b){const el=$('phN'),p=$('phone');el.querySelector('b').text
   p.style.setProperty('--pk',(el.offsetTop+el.offsetHeight+16)+'px');p.classList.add('peek');$('phTip').textContent='Press '+keyLabel('tab')+' to open your phone';$('phTip').style.bottom=(el.offsetTop+el.offsetHeight+34)+'px';}
 /* opening the phone: straight to whoever is trying to reach you */
 function phoneStart(){const u=MSG.banner&&MSG.banner.who||(MSG.un.mates?'mates':MSG.un.world&&!MSG.un.dispatch&&!MSG.un.recovery?'world':MSG.un.recovery?'recovery':MSG.un.dispatch?'dispatch':null);if(u){told('tab');MSG.view=u;return'msg';}return'home';}
-function unread(){return MSG.un.dispatch+MSG.un.recovery+MSG.un.mates+MSG.un.world;}
+function unread(){return Object.values(MSG.un).reduce((a,b)=>a+b,0);}
 function drawChat(){
   const M=MSG,who=M.view;if(M.un[who]){M.un[who]=0;M.dirty=true;}const ty=!!M.typing[who];if(ty!==M.ty){M.ty=ty;M.dirty=true;}if(!M.dirty)return;M.dirty=false;
   const mk=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e;};
-  const tabs=$('phWt');tabs.innerHTML='';for(const id in PALS){if(id==='world'&&!COOP.web)continue;const p=PALS[id],b=mk('button',id===who?'on':'');b.dataset.pal=id;const i=mk('i','',p.i);i.style.background=p.col;const d=mk('div');d.append(mk('b','',p.name),mk('small','',p.sub));b.append(i,d);if(M.un[id])b.append(mk('em','',M.un[id]));tabs.append(b);}
+  const tabs=$('phWt');tabs.innerHTML='';for(const id in PALS){if(id==='world'&&!COOP.web||PALS[id].opts&&!MSG.th[id].length)continue;const p=PALS[id],b=mk('button',id===who?'on':'');b.dataset.pal=id;const i=mk('i','',p.i);i.style.background=p.col;const d=mk('div');d.append(mk('b','',p.name),mk('small','',p.sub));b.append(i,d);if(M.un[id])b.append(mk('em','',M.un[id]));tabs.append(b);}
   const l=$('phWm');l.innerHTML='';if(!M.th[who].length)l.append(mk('div','none',who==='recovery'?'Stuck, or out of fuel? They come out to you.':who==='world'?(BELLS.world==='off'?'The Everyone chat is switched off.':'Nobody\'s said anything yet. Go on.'):who==='mates'?'Whoever you ride with, and anyone who rings you.':'No messages yet'));
   M.th[who].forEach((m,k)=>{const p=M.th[who][k-1];if(!p||p.h!==m.h&&p.me!==m.me&&!m.me)l.append(mk('div','when',m.h));if(m.n&&!m.me&&(!p||p.n!==m.n||p.h!==m.h)){const q=mk(m.w?'button':'div','nm',m.n);if(m.w){q.dataset.w=m.w;q.title='Mute '+m.n;}l.append(q);}l.append(mk('div',m.me?'bub me':'bub',m.s));});if(ty){const t=mk('div','bub ty');t.append(mk('i'),mk('i'),mk('i'));l.append(t);}
   const r=$('phWr');r.innerHTML='';optsFor(who).forEach((o,i)=>{const b=mk('button','');b.dataset.rep=i;b.append(mk('kbd','',i+1),document.createTextNode(o[0]));r.append(b);});
