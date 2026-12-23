@@ -111,5 +111,7 @@ for (const [name, p] of Object.entries(prompts)) {
     catch (e) { console.error(`  ${f} failed: ${e.message}`); failed++; }
   }
 }
+// Leave out anything that didn't get made, so the game never asks for it.
+for (const [k, e] of Object.entries(manifest)) { e.files = e.files.filter((f) => fs.existsSync(path.join(SOUNDS, f))); if (!e.files.length) delete manifest[k]; }
 if (!dry) fs.writeFileSync(MAN, JSON.stringify(manifest));
 console.log(dry ? 'dry run: nothing made' : `made ${made} clip${made === 1 ? '' : 's'}${failed ? `, ${failed} failed` : ''}; manifest updated`);
