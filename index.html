@@ -30,7 +30,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </style>
 <script>
 /* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
-(function(){var o=document.getElementById('loadOv'),n=0,tot=62,p=0,done=false;
+(function(){var o=document.getElementById('loadOv'),n=0,tot=64,p=0,done=false;
 window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
 document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done)document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
@@ -245,7 +245,8 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <div class="vol"><label for="vSfx">Bike and traffic</label><input type="range" id="vSfx" min="0" max="100"><span id="vSfxN"></span></div>
 <div class="vol"><span>Graphics</span><div id="gfxBtns" style="display:flex;gap:6px;grid-column:span 2"><button data-q="0">Low</button><button data-q="1">Medium</button><button data-q="2">High</button></div></div>
 <div id="credits" style="font-size:11px;opacity:.55;margin-top:10px;text-align:center"></div>
-<p style="margin:14px 0 4px"><button type="button" class="lnk" id="keysB">Controls</button></p>
+<p style="margin:14px 0 4px"><button type="button" class="lnk" id="fullB">Full screen: off</button></p>
+<p style="margin:10px 0 4px"><button type="button" class="lnk" id="keysB">Controls</button></p>
 <p style="margin:10px 0 4px"><button type="button" class="lnk" id="toHotel">Stuck? Back to the hotel</button></p>
 <button class="btn" id="resume">Click to ride</button></div></div>
 <div class="ov" id="boardOv" hidden><div class="card"><h2 id="boardH">Depot</h2><div id="jobs"></div><p class="note" id="boardNote">Press a number or click to choose · Esc or E to close</p></div></div>
@@ -274,6 +275,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/am/terrain.js"></script>
 <script src="js/am/net.js"></script>
 <script src="js/am/blocks.js"></script>
+<script src="js/baths.js"></script>
 <script src="js/homes.js"></script>
 <script src="js/am/towns.js"></script>
 <script src="js/am/flora.js"></script>
@@ -288,6 +290,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/audio.js"></script>
 <script src="js/ambience.js"></script>
 <script src="js/jobs.js"></script>
+<script src="js/landmap.js"></script>
 <script src="js/phone.js"></script>
 <script src="js/places.js"></script>
 <script src="js/style.js"></script>

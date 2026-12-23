@@ -350,8 +350,10 @@ function parasol(g,x,z,c){const p=new GB();p.tube([0,0,0],[0,2.7,0],.04,.03,6,0x
 function cafeTerrace(g,r){
   g.updateMatrixWorld(true);const gy=g.rotation.y;
   const W=(x,z)=>g.localToWorld(new THREE.Vector3(x,0,z)),solid=(x,z,rad)=>{const p=W(x,z);addCirc(p.x,p.z,rad);},seat=(x,z,yaw,y)=>{const p=W(x,z);SEATS.push({open:true,x:p.x,z:p.z,y:p.y+y,yaw:yaw+gy});};
-  if(r.loc.type==='services'){
-    for(const[x,z]of[[-6,SD/2+4.5],[6,SD/2+4.5],[-6.5,SD/2+8.5],[6.5,SD/2+8.5]]){parasol(g,x,z,pick([0xc4523e,0x2f6a5a,0xd8a23a]));solid(x,z,.9);
+  /* picnic tables where there's a forecourt; a filling station right on a street has the little ones against its wall instead */
+  const PIC=[[-6,SD/2+4.5],[6,SD/2+4.5],[-6.5,SD/2+8.5],[6.5,SD/2+8.5]],roomy=PIC.every(([x,z])=>{const p=W(x,z);return!nearRoad(p.x,p.z,3.4);});
+  if(r.loc.type==='services'&&roomy){
+    for(const[x,z]of PIC){parasol(g,x,z,pick([0xc4523e,0x2f6a5a,0xd8a23a]));solid(x,z,.9);
       for(let k=0;k<3;k++){const a=k*2.1+.4;seat(x+Math.cos(a)*1.15,z+Math.sin(a)*1.15,Math.atan2(Math.cos(a),Math.sin(a)),-.02);}}
   } else {const p=new GB();
     for(const x of[-5.2,5.2]){const z=SD/2+1.55;p.tube([x,0,z],[x,.72,z],.035,.035,7,0x2e2e2e);p.tube([x,.72,z],[x,.75,z],.42,.42,18,0xd8d8d4,true);

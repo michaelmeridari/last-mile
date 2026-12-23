@@ -24,11 +24,13 @@ function toHotel(){
   homeStart();   /* or wherever you've made your home (homes.js) */
 }
 function blackout(fn){const f=$('fade');f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>f.style.opacity=0,220);},300);}
-function sleepIn(){
+/* a lie down in the daytime: the same rules, but up again at seven in the evening */
+function napHome(){return sleepIn(18.6);}
+function sleepIn(till){
   if(coopGuest()){toast(coopGuest().name+' keeps the clock');return;}
   for(const m of COOP.mates.values())if(Math.hypot(m.x-FT.x,m.z-FT.z)>60){toast('Not while '+m.name+' is out riding');return;}
   if(P.job){toast('Not with a parcel to deliver');return;}
-  blackout(()=>{if(W.hour>7)W.day++;W.hour=7;P.warm=100;W.rainT=0;});}
+  blackout(()=>{if(till)W.hour=Math.max(W.hour,till);else{if(W.hour>7)W.day++;W.hour=7;}P.warm=100;W.rainT=0;});}
 function hotelUse(sp){
   if(sp==='door')return flipDoor();if(sp==='bed')return sleepIn();
   if(sp==='wardrobe')return openStyle('wardrobe');

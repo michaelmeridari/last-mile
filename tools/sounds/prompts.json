@@ -1435,5 +1435,27 @@
   ],
   "text": "Off you go, then. Ride safe.",
   "takes": 1
+ },
+ "bath-tap": {
+  "prompt": "Seamless loop of a bath being filled from a tap, steady stream of water splashing into a half full tub in a small tiled bathroom, close and warm, no voices, no music.",
+  "seconds": 8,
+  "loop": true,
+  "takes": 1
+ },
+ "shower-loop": {
+  "prompt": "Seamless loop of an indoor shower running, steady fine spray on a tiled floor, small bathroom, no voices, no music.",
+  "seconds": 8,
+  "loop": true,
+  "takes": 1
+ },
+ "bath-splash": {
+  "prompt": "Someone lowering themselves gently into a full bath, soft slosh and ripple of water, small bathroom, no voices.",
+  "seconds": 2,
+  "takes": 2
+ },
+ "curtain": {
+  "prompt": "Heavy fabric curtains pulled along a metal rail in one smooth movement, rings sliding, indoors, close.",
+  "seconds": 1.5,
+  "takes": 2
  }
 }

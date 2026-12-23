@@ -66,6 +66,11 @@ canvas.addEventListener('auxclick',e=>{if(e.button===1)P.limiter=0;});
 addEventListener('mousemove',e=>{if(!started||paused)return;if(locked||dragging){if(P.foot){FT.yaw-=e.movementX*.0028;FT.pitch=clamp(FT.pitch-e.movementY*.0024,-1.2,1.2);return;}lookYaw=clamp(lookYaw-e.movementX*.0028,-2.2,2.2);lookPitch=clamp(lookPitch-e.movementY*.0024,-.7,.6);lastLook=performance.now();}});
 $('go').onclick=()=>{COOP.inAt=Date.now();toHotel();started=true;$('startOv').hidden=true;tryLock();initAudio();canvas.focus?.();};
 $('resume').onclick=()=>{setPause(false);tryLock();};
+/* full screen, from the pause menu. Hidden where the page isn't allowed to (some embedded views) */
+{const b=$('fullB'),d=document,e=d.documentElement,is=()=>!!(d.fullscreenElement||d.webkitFullscreenElement),ask=e.requestFullscreen||e.webkitRequestFullscreen,can=!!ask&&(d.fullscreenEnabled||d.webkitFullscreenEnabled);
+ const show=()=>{b.textContent='Full screen: '+(is()?'on':'off');b.setAttribute('aria-pressed',is());};b.parentNode.hidden=!can;
+ b.onclick=async()=>{try{is()?await (d.exitFullscreen||d.webkitExitFullscreen).call(d):await ask.call(e,{navigationUI:'hide'});}catch(_){b.textContent='Full screen isn\'t allowed here';return;}show();};
+ for(const n of['fullscreenchange','webkitfullscreenchange'])d.addEventListener(n,show);show();}
 function setPause(v){for(const k in keys)keys[k]=false;paused=v;$('pauseOv').hidden=!v;}
 
 /* ---------- volume settings (remembered in this browser) ---------- */

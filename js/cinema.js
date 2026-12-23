@@ -142,7 +142,7 @@ const _c=(a,r)=>a[Math.floor(r()*a.length)];
 
 /* ================= taking your seat ================= */
 /* sitting: hips on the cushion, knees over the edge, hands in the lap (or round the popcorn) */
-function courierSit(c){c.onFoot=true;c.tm=undefined;const tm=FX.time.value,q=Math.sin(tm*.31+c.seed);courierTrunk(c,.012*q,.50,.10,-.10,.02*q,0);c.boot.forEach((b,i)=>b.rotation.set(0,(i?-1:1)*.14,0,'YXZ'));
+function courierSit(c){if(c.lie)return courierLie(c,LIES[c.lie]);c.onFoot=true;c.tm=undefined;const tm=FX.time.value,q=Math.sin(tm*.31+c.seed);courierTrunk(c,.012*q,.50,.10,-.10,.02*q,0);c.boot.forEach((b,i)=>b.rotation.set(0,(i?-1:1)*.14,0,'YXZ'));
   for(const i of[0,1]){const s=i?1:-1;c.an[i].set(s*.125,.105,-.40);c.wr[i].set(s*(c.pop?.115:.13),c.pop?.70:.575,c.pop?-.17:-.22);c.mitt[i].visible=true;const p=c.pole||(c.pole=_V(0,0,0));p.set(s*.8,-.5,.5);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0],ARM[1],p,c.j));}
   courierLegs(c,.10);if(c.head){c.helmet.visible=false;c.face.visible=true;c.head.rotation.set(-.10+.03*Math.sin(tm*.7+c.seed),.05*q,0);c.shut.visible=(tm*.23+c.seed*.37)%1>.968;}}
 let _tubG=null;
@@ -176,7 +176,7 @@ function updateCinema(dt,live){
   if(Math.hypot(sh.x-x,sh.z-z)<120&&CINE.now!==p.i+'/'+p.round){CINE.now=p.i+'/'+p.round;const f=p.f.kind==='film'?p.f:null,g=CINE.board.c.getContext('2d');g.fillStyle='#fff6dc';g.fillRect(0,0,1024,110);fk.tx(g,f?'NOW SHOWING: '+f.title.toUpperCase():'NEXT: '+p.next.title.toUpperCase(),512,38,46,'#1a1012',{st:'900',max:980});fk.tx(g,f?'Next: '+p.next.title:'Now: adverts. Take your time',512,85,28,'#a02a2a',{st:'700',max:980});CINE.board.t.needsUpdate=true;
     for(const q of CINE.show){const c=q.c.getContext('2d'),w=q.s<0?f||p.next:f?p.next:FILM.filter(o=>o.kind==='film')[(FILM.filter(o=>o.kind==='film').indexOf(p.next)+1)%5];c.fillStyle='#1a0a0e';c.fillRect(0,0,300,470);fk.tx(c,q.s<0?(f?'NOW SHOWING':'STARTING SOON'):f?'COMING NEXT':'AFTER THAT',150,21,24,'#ffd98a',{st:'900'});c.save();c.translate(0,40);c.beginPath();c.rect(0,0,300,430);c.clip();filmPoster(c,300,430,w);c.restore();q.t.needsUpdate=true;}}
   /* you and your mate, seated and lit */
-  if(MYSELF){const w=MYSELF.walk;w.sit=!!CINE.sit;w.pop=CINE.pop;popTub(w.g,!!CINE.sit&&CINE.pop);if(CINE.sit){const s=CINE.sit;w.g.position.set(s.x,s.y+.01,s.z);w.g.rotation.y=s.yaw;courierSit(w);}cineLit(w.g,deep);}
+  if(MYSELF){const w=MYSELF.walk;w.sit=!!CINE.sit;w.lie=CINE.sit&&CINE.sit.lie||0;w.pop=CINE.pop;popTub(w.g,!!CINE.sit&&CINE.pop);if(CINE.sit){const s=CINE.sit;w.g.position.set(s.x,s.y+.01,s.z);w.g.rotation.y=s.yaw;courierSit(w);}cineLit(w.g,deep);}
   for(const m of COOP.mates.values()){const q=m.s.foot&&m.s.inside?toLocal(sh,m.fx,m.fz):null,d=!!q&&Math.abs(q[0])<9.3&&q[1]<-37.5&&q[1]>-56;m.walk.pop=m.s.pop;popTub(m.walk.g,m.s.sit&&m.s.pop);cineLit(m.walk.g,d);}
   const seen=here&&(deep||lz<-33&&lx<-3.5);if(CINE.aud.visible!==seen||CINE.deep!==(deep&&lz<-39.5)){CINE.aud.visible=seen;CINE.deep=deep&&lz<-39.5;for(const o of sh.inner.children)if(o!==CINE.aud)o.visible=!CINE.deep;}
   if(!seen)return;
