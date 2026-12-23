@@ -207,7 +207,7 @@ vec3 dalm(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.
   c=mix(c,vec3(.36,.39,.19)*(.7+.6*d),smoothstep(.62,.80,vn(w*.42+19.)*.6+b*.4)*.55*md);
   float sn=smoothstep(.80,.87,vn(w*1.35+31.))*smoothstep(.55,.7,vn(w*.07+2.));c=mix(c,vec3(.70,.67,.58)*(.75+.4*e),sn*.8*md);
   vec2 q=vec2(abs(N.x)>abs(N.z)?w.y:w.x,y);float cr=vn(q*vec2(.33,.11)+a*3.),lay=vn(vec2(y*.33+a*6.+(w.x+w.y)*.01,b*2.)),fi=vn(q*vec2(1.3,2.6)),gr=vn(q*7.);
-  vec3 rock=mix(vec3(.62,.575,.485),vec3(.80,.765,.68),lay*.75+fi*.25)*(.64+.42*cr)*(1.-.20*md*smoothstep(.55,.35,fi))*(1.-nr*.22*(gr-.3));
+  vec3 rock=mix(vec3(.66,.605,.505),vec3(.84,.80,.70),lay*.75+fi*.25)*(.74+.34*cr)*(1.-.20*md*smoothstep(.55,.35,fi))*(1.-nr*.22*(gr-.3));
   rock=mix(rock,vec3(.60,.42,.28),smoothstep(.62,.82,vn(q*vec2(.09,.03)+11.))*.45);
   c=mix(c,rock,smoothstep(.13,.30,st+(b-.5)*.12+(d-.5)*.09));
   return c;}

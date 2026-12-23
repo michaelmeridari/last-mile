@@ -33,6 +33,8 @@ vec3 stones(vec3 c,vec2 p,float sd,vec2 a){float row=floor(p.y/.29+vn(vec2(p.x*.
     vec2 it=vec2(p.x/.5,p.y/.55);it.x+=h21(vec2(floor(it.y),sd*61.))*3.;vec2 ii=floor(it),iq=fract(it)-vec2(.5,0.);float ob=step(abs(iq.x),.20+.2*h21(ii+sd))*step(iq.y,.35+.5*h21(ii*1.7+sd))*step(.25,h21(ii+sd*5.));vec3 r=vec3(1.,.80,.54)*(.36+.32*vn(p+sd*20.));r=mix(r,hue(h21(ii+sd*9.))*.4+.1,ob*.75);c=c*r*(.5+.2*p.y);gE+=r*uNight*step(.3,fract(sd*91.))*.75;}
   diffuseColor.rgb=c*(1.-uRain*.16);}`,emissive:'totalEmissiveRadiance+=gE;'});
 
+/* the same, laid on top of something flat: lines and patterns in a pavement */
+const dmMatO=dmMat.clone();dmMatO.onBeforeCompile=dmMat.onBeforeCompile;dmMatO.customProgramCacheKey=dmMat.customProgramCacheKey;dmMatO.polygonOffset=true;dmMatO.polygonOffsetFactor=-3;dmMatO.polygonOffsetUnits=-40;
 const DMCOL={wall:[[0xd8a860,0xc97f56,0xdca08a,0xe8d9b6,0xe6c98a,0xd2935e,0xe9ddc4,0xcf8a72],[0xc9b792,0xbfa983,0xd2c19c,0xb8a27e],[0xe8a494,0xf0d284,0xa9cbd2,0xb4d0aa,0xefe6d2,0xe88f70,0xf1c2a6,0xd8c0dc],[0xf4f1ea,0xf6f4ee,0xefece4],[0xe4d2a8,0xd8bd8a,0xe9dfc8,0xcfae84,0xdcb79a]],
   shut:[[0x2f5a42,0x3a6a52,0x5a3f28,0x34586a,0x6d7f5a],[0x4a3524,0x5a4028],[0x2f6a7a,0x3f7a58,0xf0ece0,0x2c5a8a,0x8a3a30],[0x2a66b0,0x2f74bc,0x245a9c],[0x55704a,0x5a3f28,0x3a5a66]],roof:[0xb8694a,0xa85c40,0xc27a58,0xb0684c]};
 const dmPick=(r,a)=>a[Math.floor(r()*a.length)];

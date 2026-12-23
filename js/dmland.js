@@ -8,7 +8,7 @@
      DMPLANT                the plants' names, for plantAll: olive cypress upine palm cactus agave lavender oleander maquis lrock */
 const dmLater=fn=>soon({land:'dalmalio'},fn),DML_=LANDS.dalmalio;
 const dmTile=(M,x,z,v)=>{const k=Math.floor(x/TILE)+','+Math.floor(z/TILE);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
-const DMST=0xb9ae96,DMST2=0xa89c84,DMST3=0xcfc6b0;
+const DMST=0xb9ae96,DMST2=0xa89c84,DMST3=0xaca28c;
 const dmStoneM=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,side:THREE.DoubleSide,vertexColors:true}),{key:'dmstone',color:`{vec3 gn=abs(normalize(cross(dFdx(vWP),dFdy(vWP))));vec2 p=vec2(abs(gn.x)>abs(gn.z)?vWP.z:vWP.x,vWP.y),a=fwidth(p);vec3 c=diffuseColor.rgb;
   if(gn.y<.7){float row=floor(p.y/.27),w=.52;p.x+=h21(vec2(row,3.))*4.;vec2 q=vec2(p.x/w,p.y/.27),e=abs(fract(q)-.5);float f=smoothstep(.45,.08,max(a.x/w,a.y/.27)*.5);
     c*=(.86+.22*vn(p*.45))*(1.+f*((h21(floor(q))-.5)*.30-.34*smoothstep(.43,.5,max(e.x*.5+.25,e.y))))*(.94+.12*vn(p*9.));c=mix(c,vec3(.45,.40,.30),smoothstep(.62,.9,vn(p*vec2(.5,.13)+4.))*.35);}
@@ -180,7 +180,7 @@ TILE_HOOKS.push({build(ti,tj){if(landOf(ti*TILE+9,tj*TILE+9)!=='dalmalio')return
           const W_=X.map(([u,v])=>{const[x,z]=dmFieldXZ(f.i*DMFW+u,f.j*DMFH+v);return[x-ox,y-.35,z-oz];}),mx=(W_[0][0]+W_[1][0])/2+ox,mz=(W_[0][2]+W_[1][2])/2+oz;if(mx<ox||mx>=ox+TILE||mz<oz||mz>=oz+TILE||dmEdge(mx,mz)<9||PADS_NEAR(mx,mz,6))continue;wallRun(p,W_,rand);}}}}
   if(!p.k)return null;const g=new THREE.Group();g.position.set(ox,0,oz);const m=new THREE.Mesh(p.build(),floraMat);m.userData.own=true;m.castShadow=GFX.q>=2;m.receiveShadow=true;g.add(m);g.userData.flora=true;return g;}});
 /* dry grass, thicker by the road, with poppies and daisies in it */
-DML_.grass=(x,y,z,r,col)=>{if(y<3)return 0;const e=dmEdge(x,z);if(e<1.1)return 0;if(e<30){const a=groundH(x+1.2,z);if(Math.abs(a-y)>1.1)return 0;}const f=dmFieldOf(x,z);if(y<3.6&&x>37980&&x<39140&&z>-7548&&z<-7494&&typeof DMGARD!=='undefined'){const g=DMGARD.find(g=>x>g[0]&&x<g[1]);if(!g||Math.abs(x-(g[0]+g[1])/2)<1.8||Math.abs(z+7521)<1.7||Math.hypot(x-(g[0]+g[1])/2,z+7521)<8.2)return 0;col.setRGB(.42,.52,.22).multiplyScalar(.8+r()*.4);return .16+r()*.14;}if(!plotFree(x,z,1)||dmSiteAt(x,z,2)||dmBldAt(x,z).some(b=>dmInside(b,x,z,.6)))return 0;const q=r();
+DML_.grass=(x,y,z,r,col)=>{if(y<3)return 0;const e=dmEdge(x,z);if(e<1.1)return 0;if(e<30){const a=groundH(x+1.2,z),b=groundH(x,z+1.2);if(Math.hypot(a-y,b-y)>.8)return 0;}const f=dmFieldOf(x,z);if(y<3.6&&x>37980&&x<39140&&z>-7548&&z<-7494&&typeof DMGARD!=='undefined'){const g=DMGARD.find(g=>x>g[0]&&x<g[1]);if(!g||Math.abs(x-(g[0]+g[1])/2)<1.8||Math.abs(z+7521)<1.7||Math.hypot(x-(g[0]+g[1])/2,z+7521)<8.2)return 0;col.setRGB(.42,.52,.22).multiplyScalar(.8+r()*.4);return .16+r()*.14;}if(!plotFree(x,z,1)||dmSiteAt(x,z,2)||dmBldAt(x,z).some(b=>dmInside(b,x,z,.6)))return 0;const q=r();
   if(f&&f.kind==='wheat'){col.setRGB(.82,.66,.33).multiplyScalar(.85+r()*.3);return .75+q*.25;}if(f&&f.kind==='vine'&&q<.7)return 0;if(q>(vnoise(x/13,z/13)>.4?.8:.34))return 0;
   col.setRGB(.70,.60,.33).multiplyScalar(.78+r()*.42);const s=r();if(s<.05)col.setRGB(.86,.20,.12);else if(s<.08)col.setRGB(.95,.93,.85);else if(s<.11)col.setRGB(.92,.74,.18);else if(s<.3)col.setRGB(.50,.52,.26);return(.22+r()*.34)*(e<7?1.15:1);};
 
