@@ -188,14 +188,14 @@ function skirtKind(S){let k=SKD.kit[S.k];if(k)return k;const L=S.L,d=[],o=[];
 /* one person's, made when they put one on; other kinds after that only when it's a different one */
 function skirtOn(c){const Q=TROUSERS[c.kit.look[2]],S=Q&&Q.skirt;let K=c.skirt;if(K&&K.S===S)return;if(K){c.g.remove(K.m);K.m.geometry.dispose();if(K.b){c.g.remove(K.b);K.b.geometry.dispose();}c.skirt=null;}if(!S)return;
   const k=skirtKind(S),n=(k.NR+1)*k.N1,dyn=(q,s)=>new THREE.BufferAttribute(new Float32Array(q),s).setUsage(THREE.DynamicDrawUsage),mk=(g,m)=>{g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.9,0),2.1);const o=new THREE.Mesh(g,m);o.castShadow=c.torso.castShadow;c.g.add(o);return o;};
-  const g=new THREE.BufferGeometry();g.setAttribute('position',dyn(n*3,3));g.setAttribute('normal',dyn(n*3,3));g.setAttribute('uv',k.uv);g.setIndex(k.ix);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',dyn(n*3,3));g.setAttribute('normal',dyn(n*3,3));g.setAttribute('uv',k.uv.clone());g.setIndex(k.ix.clone());   /* copies: throwing one away mustn't take somebody else's with it */
   K=c.skirt={k,S,c,m:mk(g,k.mat),b:null,kn:[new THREE.Vector3(),new THREE.Vector3()],ast:0,todo:false,on:false,seen:0,tm:-99,hs:new Float32Array(k.NR*SKD.NH),A:[0,0,0],v:[0,0,0],yaw:0,om:0,q:[0,0,0,0],tw:[0,0],fl:[0,0]};
-  if(k.bit){const b=new THREE.BufferGeometry();b.setAttribute('position',dyn(k.bit.at*3,3));b.setAttribute('normal',dyn(k.bit.at*3,3));b.setAttribute('color',k.bit.c);b.setIndex(k.bit.ix);K.b=mk(b,courierMat);}}
+  if(k.bit){const b=new THREE.BufferGeometry();b.setAttribute('position',dyn(k.bit.at*3,3));b.setAttribute('normal',dyn(k.bit.at*3,3));b.setAttribute('color',k.bit.c.clone());b.setIndex(k.bit.ix.clone());K.b=mk(b,courierMat);}}
 /* from the end of courierLegs: they've been posed */
 function skirtMark(c){const K=c.skirt;K.ast=Math.max(0,c.skA||0);K.sq=c.skA===-1;c.skA=0;K.todo=true;K.seen=SKD.frame;if(!K.on){K.on=true;SKD.list.push(K);}}
 const _skFr=new THREE.Frustum(),_skM=new THREE.Matrix4(),_skS=new THREE.Sphere(),_skV=new THREE.Vector3();
 scene.onBeforeRender=(r,s,cam)=>{const L=SKD.list;if(!L.length)return;SKD.frame++;let set=false;
-  for(let i=L.length-1;i>=0;i--){const K=L[i];if(SKD.frame-K.seen>900){K.on=false;L.splice(i,1);continue;}if(!K.todo)continue;const c=K.c;let o=c.g,ok=true;while(o&&ok){ok=o.visible;if(!o.parent)ok=ok&&o===scene;o=o.parent;}if(!ok||c.skirt!==K)continue;
+  for(let i=L.length-1;i>=0;i--){const K=L[i];if(SKD.frame-K.seen>900){K.on=false;L.splice(i,1);K.m.geometry.dispose();if(K.b)K.b.geometry.dispose();continue;}   /* gone home, or put away: it's made again if it's wanted */if(!K.todo)continue;const c=K.c;let o=c.g,ok=true;while(o&&ok){ok=o.visible;if(!o.parent)ok=ok&&o===scene;o=o.parent;}if(!ok||c.skirt!==K)continue;
     if(!set){set=true;_skFr.setFromProjectionMatrix(_skM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));}
     _skS.center.set(0,.9,0).applyMatrix4(c.g.matrixWorld);_skS.radius=1.6;if(!_skFr.intersectsSphere(_skS))continue;
     /* a long way off, a few times a second will do */
