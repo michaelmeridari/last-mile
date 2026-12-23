@@ -27,7 +27,10 @@ function wearTick(dt){if(WEAR.on&&((WEAR.t-=dt)<0||!P.foot||boardOpen||phoneOpen
 const HORNS=[['coop-horn','The usual horn','Polite. Two notes'],['car-horn','Car horn','Off a saloon that didn\'t need it any more'],['truck-horn','Lorry horn','Bigger than the bike'],['ferry-horn','Ferry horn','They can hear you on the island'],['shop-bell','Shop bell','Ding. Customer'],['cow-bell','Cow bell','Traditional, in places'],['race-beep','Start beep','Three, two, one']];
 let HORN=0;try{HORN=clamp(Math.floor(+localStorage.getItem('lm-horn')||0),0,HORNS.length-1);}catch(_){}
 const hornOf=i=>SFX[(HORNS[i]||HORNS[0])[0]]?HORNS[i][0]:'coop-horn';
+/* a cow bell on the bars rings instead of the usual horn. The recordings of it are faint ones, from across a meadow */
+const hornNow=()=>!HORN&&nvBits()&16?5:HORN;
+function beep(m,i){if(!m){i=hornNow();const n=hornOf(i);sfx(n,n==='cow-bell'?6:.7);if(i===5)NVX.ring=performance.now();}else{const n=hornOf(i);sfxAt(n,n==='cow-bell'?7:1.2,m.x,m.y+1,m.z);}}
 function kitMenu(msg,at){const m=nvBits(),L=NVITEM.filter(q=>NVX.own.has(q.k)).map(q=>{const on=!!(m&NVBIT[q.k]);return{label:q.n,sub:q.s,price:on?'Take off':'Fit',act:()=>{const b=NVBIT[q.k];let n=m;if(on)n&=~b;else{if(b<3)n&=~3;n|=b;}NVX.fit[FLEET[FLT.on].id]=n;nvKeep();sfx('gear-up',.6);kitMenu(q.n+(on?' off':' on'),q.k);}};});
   const h=HORNS[HORN];L.push({label:'Horn: '+h[1].toLowerCase(),sub:h[2],price:'Change',act:()=>hornMenu()});if(!NVX.own.size)L.push({label:'Winter fittings',sub:'Tyres, studs, heated grips, fog lamps, a bell. The garage in Varnholt sells them',price:'None yet',off:true,why:'',act:()=>{}});
   L.push({label:'Done',sub:'',act:()=>closeBoard()});openMenu(msg||'Your bike',L);}
-function hornMenu(msg){const L=HORNS.map((h,i)=>({label:h[1],sub:h[2],price:i===HORN?'On the bike':'Fit',act:()=>{HORN=i;try{localStorage.setItem('lm-horn',i);}catch(_){}sfx(hornOf(i),.6);hornMenu(h[1]+' fitted');}}));L.push({label:'Back',sub:'',act:()=>kitMenu()});openMenu(msg||'Horn',L);}
+function hornMenu(msg){const L=HORNS.map((h,i)=>({label:h[1],sub:h[2],price:i===HORN?'On the bike':'Fit',act:()=>{HORN=i;try{localStorage.setItem('lm-horn',i);}catch(_){}sfx(hornOf(i),hornOf(i)==='cow-bell'?6:.6);hornMenu(h[1]+' fitted');}}));L.push({label:'Back',sub:'',act:()=>kitMenu()});openMenu(msg||'Horn',L);}

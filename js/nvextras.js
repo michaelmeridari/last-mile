@@ -57,14 +57,14 @@ function nvSound(m){if(!audio||!audio.L)return;const v={};
   if(m&2&&!P.foot&&!paused)v['studs-loop']=.30*clamp(Math.abs(P.v)/22,0,1);
   if(nvShopIn()&&NVSHOP.dog){const p=NVSHOP.dog.getWorldPosition(new THREE.Vector3()),d=Math.hypot(p.x-FT.x,p.z-FT.z);v['dog-snore-loop']=.55*clamp(1.1-d/6,0,1);v['stove-loop']=.45*clamp(1.15-d/11,.12,1);}
   for(const n of['studs-loop','dog-snore-loop','stove-loop']){let l=NVSND[n];if(!l){if(!v[n]||!SFX[n])continue;l=NVSND[n]=loopLayer(n);if(!l)continue;}l.g.gain.setTargetAtTime(W.mute?0:v[n]||0,audio.ac.currentTime,.15);}}
-function nvTick(dt,live){nvFloor(dt);nvSound(nvBits());const m=nvBits(),lit=W.light!==2;if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp]){nvDress(b,m);if(b.nvLens)b.nvLens.color.setHex(lit?0xffcf5a:0x5a4a26);if(b.nvBell){_nvBA=P.foot?_nvBA*.98:lerp(_nvBA,P.lean*.8,Math.min(1,dt*7));b.nvBell.rotation.z=_nvBA+Math.sin(FX.time.value*9)*.05*Math.min(1,Math.abs(P.v)/14);b.nvBell.rotation.x=-.05*Math.min(6,P.v/9);}}
+function nvTick(dt,live){nvFloor(dt);nvSound(nvBits());const m=nvBits(),lit=W.light!==2;if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp]){nvDress(b,m);if(b.nvLens)b.nvLens.color.setHex(lit?0xffcf5a:0x5a4a26);if(b.nvBell){_nvBA=P.foot?_nvBA*.98:lerp(_nvBA,P.lean*.8,Math.min(1,dt*7));b.nvBell.rotation.z=_nvBA+Math.sin(FX.time.value*9)*.05*Math.min(1,Math.abs(P.v)/14)+Math.sin(performance.now()*.022)*.55*Math.max(0,1-(performance.now()-(NVX.ring||-1e5))/1300);b.nvBell.rotation.x=-.05*Math.min(6,P.v/9);}}
   for(const q of COOP.mates.values()){const s=q.s;nvDress(q.bk,num(s.raw&&s.raw.nk,0,31,0));if(q.bk.nvLens)q.bk.nvLens.color.setHex(s.light===2?0x5a4a26:0xffcf5a);}
   const fog=m&8&&!P.foot&&lit;hl.angle=fog?.52:.38;if(fog){hl.intensity*=1.25;FX.hlI.value*=1.35;}
   if(!live||(_nvT-=dt)>0)return;_nvT=3;
   /* Maud, once, the first time you ride up into the snow on ordinary tyres */
   if(MSG.told.snowtyre||MSG.step!==9||P.foot||!nvHere()||P.pos.y<210||NVX.own.has('tyre')||NVX.own.has('stud'))return;told('snowtyre');const s=nearestGarage();
   tell('dispatch',['It gets white up there. You\'ll manage if you take the bends gently, but the garage in Varnholt fits winter tyres, and they won\'t sell you those at home.'],[['Put it on my GPS',()=>{const w=garageWay(s);MSG.way=w;tell('dispatch',[s.name+', '+(routeDist(w)/1000).toFixed(1)+' km. Ask about the heated grips while you\'re in.']);},'snowtyre'],['I\'ll take it gently',null,'snowtyre']]);}
-addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'||e.repeat||!started||paused||boardOpen||phoneOpen||P.foot)return;if(gameKey(e)==='g'&&nvBits()&16)sfx(SFX['cow-bell']?'cow-bell':'shop-bell',.55);});
+/* G rings it: beep() in wear.js */
 
 /* ---- at the garage ---- */
 const nvGarageRow=()=>nvHere()||NVX.own.size?[{label:nvHere()?'Winter fittings':'Your winter fittings',sub:nvHere()?'Tyres, studs, heated grips, fog lamps, a bell. Only fitted up here':'Move what you bought in Norvale on or off this bike',price:nvHere()?'From £25':'Free',act:()=>nvMenu()}]:[];

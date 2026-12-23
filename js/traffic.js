@@ -14,7 +14,7 @@ for(let k=0;k<TRAFFIC_N;k++){
   const truck=k%6===0,rural=!truck&&k%9===1;
   const v={mesh:new THREE.Group(),truck,rural,on:false,e:null,dir:1,s:0,lane:0,speed:0,cruise:0,
     halfLen:truck?6.9:2.25,halfWid:truck?1.3:.95,next:null,wait:0,near:false,yaw:0,n:k,stuck:0};
-  v.mesh.visible=false;v.mesh.position.set(0,-500,0);scene.add(v.mesh);traffic.push(v);
+  v.mesh.rotation.order='YXZ';v.mesh.visible=false;v.mesh.position.set(0,-500,0);scene.add(v.mesh);traffic.push(v);
 }
 /* edges by 500 m cell, for finding roads near you */
 /* roads that go nowhere (car parks, the racetrack's drive, street ends): nothing drives up one just to queue at the bottom.
@@ -165,7 +165,8 @@ function updateTraffic(dt,live){
     const t=laneXYZ(v),k=1-Math.exp(-dt*7);
     mp.x+=(t.x-mp.x)*k;mp.z+=(t.z-mp.z)*k;mp.y+=(t.y-mp.y)*Math.min(1,k*1.5);
     const yaw=Math.atan2(-t.tx,-t.tz);let dy=yaw-v.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));v.yaw+=dy*Math.min(1,dt*6);v.mesh.rotation.y=v.yaw;
-    {const p2=roadPointAt(v.e.r,clamp(v.s+v.dir*3,0,v.e.r.len));v.mesh.rotation.x=lerp(v.mesh.rotation.x,Math.atan2(p2.y-t.y,3)*(1),Math.min(1,dt*5));}
+    /* nose and tail both on the road */
+    {const h=Math.max(1.5,v.halfLen*.72),a=clamp(v.s+v.dir*h,0,v.e.r.len),b=clamp(v.s-v.dir*h,0,v.e.r.len),l=Math.abs(a-b);if(l>1)v.mesh.rotation.x=lerp(v.mesh.rotation.x,Math.atan2(roadPointAt(v.e.r,a).y-roadPointAt(v.e.r,b).y,l),Math.min(1,dt*5));}
     }
     /* sounds and horns */
     if(live){const d=Math.hypot(px-mp.x,pz-mp.z);
