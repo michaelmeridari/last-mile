@@ -27,7 +27,8 @@ const GAMES={
       this.el+=dt;snek.score=Math.floor(this.el);this.t-=dt;if(this.t<=0){this.t=Math.max(.25,.9-this.el*.02);this.g.push({x:Math.random()*(GC-20)+10,y:-10,v:80+Math.random()*60+this.el*3});}
       for(const q of this.g){q.y+=q.v*dt;if(Math.abs(q.x-this.px)<16&&Math.abs(q.y-(GC-22))<12)return gameOver('Pasty stolen!');}this.g=this.g.filter(q=>q.y<GC+10);},
     draw(g){g.fillStyle='#ffb347';g.fillRect(this.px-10,GC-30,20,16);g.fillStyle='#c8643c';g.fillRect(this.px-6,GC-36,12,6);
-      g.fillStyle='#e8ecf4';for(const q of this.g){g.beginPath();g.moveTo(q.x-12,q.y-4);g.lineTo(q.x,q.y+4);g.lineTo(q.x+12,q.y-4);g.lineTo(q.x,q.y);g.fill();}}}
+      g.fillStyle='#e8ecf4';for(const q of this.g){g.beginPath();g.moveTo(q.x-12,q.y-4);g.lineTo(q.x,q.y+4);g.lineTo(q.x+12,q.y-4);g.lineTo(q.x,q.y);g.fill();}}},
+  ...NV_GAMES   /* nvgoods.js */
 };
 let OWNED=new Set(['snek']);try{JSON.parse(localStorage.getItem('lm-games')||'[]').forEach(x=>OWNED.add(x));}catch(_){}
 function saveOwned(){try{localStorage.setItem('lm-games',JSON.stringify([...OWNED]));}catch(_){}}

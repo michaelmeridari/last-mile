@@ -108,11 +108,11 @@ function makeMall(r){
   const seatB=(x,z,w,rot,c)=>{b.at(x,0,z,rot).st(0);b.box(-w/2,.36,-.24,w/2,.47,.24,c,true);b.st(9);for(const q of[-w/2+.12,w/2-.12])b.box(q-.03,0,-.2,q+.03,.36,.2,0x3a3d42);b.shade(0,0,w+.5,.9,.5);b.m=null;};
 
   /* ---- clothes ---- */
-  {const c0=JACKETS.length;
+  {const c0=JACKETS.filter(j=>!j.nv).length;
     rail(-16.15,7.6,5.4,Math.PI/2,Array.from({length:14},(_,k)=>k%c0));rail(-16.15,.6,5.6,Math.PI/2,Array.from({length:15},(_,k)=>(k*5+3)%c0));rail(-11.2,6.1,2.2,0,[3,3,4,4,6,6,9]);rail(-11.2,1.2,2.2,0,[2,10,10,12,12,11,1]);
     /* shelves of folded trousers along the back, and hooks of gloves */
     b.st(7);for(const y of[.45,.95,1.45,1.95]){b.box(-16.4,y,-5.95,-11.9,y+.04,-5.45,0x8a6040,true);}for(const x of[-16.4,-14.9,-13.4,-11.94])b.box(x,0,-5.96,x+.05,2.3,-5.45,0x7a5236);b.box(-16.45,2.28,-5.97,-11.85,2.34,-5.42,0x8a6040,true);b.shade(-14.2,-5.6,5.2,1.2,.5);b.solids.push([-16.6,-11.8,-6.1,-5.4]);
-    b.st(0);for(let q=0;q<4;q++)for(let k=0;k<9;k++){const x=-16.1+k*.485+(k>2?.06:0)+(k>5?.06:0),T_=TROUSERS[(k+q*2)%TROUSERS.length],n=2+Math.floor(rn()*3);for(let j=0;j<n;j++)b.box(x-.19,.49+q*.5+j*.075,-5.88,x+.19,.555+q*.5+j*.075,-5.50,j%2?T_.b:T_.b.clone().multiplyScalar(.9),true);}
+    b.st(0);for(let q=0;q<4;q++)for(let k=0;k<9;k++){const x=-16.1+k*.485+(k>2?.06:0)+(k>5?.06:0),T_=TROUSERS[(k+q*2)%7],n=2+Math.floor(rn()*3);for(let j=0;j<n;j++)b.box(x-.19,.49+q*.5+j*.075,-5.88,x+.19,.555+q*.5+j*.075,-5.50,j%2?T_.b:T_.b.clone().multiplyScalar(.9),true);}
     /* changing rooms */
     for(const x of[-10.6,-8.9]){b.st(4);b.box(x-.85,0,-5.98,x-.80,2.4,-4.6,0x6a3640);b.st(9);b.tube([x-.8,2.3,-4.65],[x+.8,2.3,-4.65],.015,.015,6,brass);b.st(0);for(let k=0;k<(x<-9?12:7);k++)b.tube([x-.76+k*.128,.12,-4.65+(k%2)*.04],[x-.76+k*.128,2.28,-4.65+(k%2)*.04],.062,.052,6,k%2?0xb0434f:0x9a3642);}b.st(4);b.box(-8.05,0,-5.98,-8.0,2.4,-4.6,0x6a3640);mirror(-8.9,-5.96,0,.7,1.7);b.solids.push([-11.5,-9.8,-6,-4.55],[-9.75,-9.7,-6,-4.6],[-8.05,-8,-6,-4.6]);
     mirror(-6.7,-5.95,0,1.0,1.9);mirror(-5.68,8.9,-Math.PI/2,1.1,1.9);
@@ -252,8 +252,8 @@ function mallTick(){if(!MALLS.length)return;const sh=MALLS[0];
     /* [sex, jacket, trousers, gloves, helmet] */
     M([1,1,4,2,0,0,0,0,0,0],-14.9,.16,10.8,Math.PI-.15);M([0,4,5,1,0,0,0,0,0,0],-13.4,.16,10.9,Math.PI+.1);M([1,11,2,0,5,0,0,0,0,0],-11.9,.16,10.8,Math.PI-.1,true);M([0,6,1,1,4,0,0,0,0,0],-10.4,.16,10.9,Math.PI+.2,true);
     M([0,13,2,2,2,0,0,0,0,0],-13.6,.03,-2.6,Math.PI+.5,true);M([1,3,6,5,0,0,0,0,0,0],-12.2,.03,-2.9,Math.PI-.1);
-    HELMETS.forEach((h,i)=>{L(i,7.0+(i%6)*1.68,i<6?1.03:1.67,-5.70,Math.PI);L((i*5+4)%HELMETS.length,7.8+(i%6)*1.62,i<6?2.31:.55,-5.70,Math.PI+.3);});
+    HELMETS.filter(h=>!h.nv).forEach((h,i,A)=>{L(i,7.0+(i%6)*1.68,i<6?1.03:1.67,-5.70,Math.PI);L((i*5+4)%A.length,7.8+(i%6)*1.62,i<6?2.31:.55,-5.70,Math.PI+.3);});
     [[9.8,2.2,9],[12.2,2.2,10],[9.8,5.6,3],[12.2,5.6,7],[11,3.9,11]].forEach(([x,z,i])=>L(i,x,1.03,z,Math.PI+.4*Math.sin(x*3+z)));[[8.6,0,.65],[10.2,5,.95],[11.8,2,.65],[13.4,8,.95],[14.8,6,.65]].forEach(([x,i])=>L(i,x,x%1<.5?.95:.65,10.82,.15*Math.sin(x*9)+0*i+Math.PI));
-    GLOVES.forEach((G,i)=>mallJobs.push(()=>{for(const s of[-1,1]){const g=courierGeo('mitt',[0,0,0,i,0,0,0,0,0,0]),m=new THREE.Matrix4().makeRotationZ(-Math.PI/2*.98).premultiply(new THREE.Matrix4().makeRotationY(Math.PI/2+s*.16)).setPosition(-9.0+(i%3)*.6+s*.075,.825,8.62+(i>2?.52:0));bakeInto(b,g,m);g.dispose();}}));
+    GLOVES.filter(G=>!G.nv).forEach((G,i)=>mallJobs.push(()=>{for(const s of[-1,1]){const g=courierGeo('mitt',[0,0,0,i,0,0,0,0,0,0]),m=new THREE.Matrix4().makeRotationZ(-Math.PI/2*.98).premultiply(new THREE.Matrix4().makeRotationY(Math.PI/2+s*.16)).setPosition(-9.0+(i%3)*.6+s*.075,.825,8.62+(i>2?.52:0));bakeInto(b,g,m);g.dispose();}}));
     mallJobs.push(()=>{const m=new THREE.Mesh(b.build(),mallMat);sh.inner.add(m);sh.stocked=true;sh.stk=null;});}
   const j=mallJobs.shift();if(j)j();}
