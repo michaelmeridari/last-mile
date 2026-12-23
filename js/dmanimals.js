@@ -287,7 +287,7 @@ function dmKerb(pl,n,a,b,k){const L=[],R=ROADS.filter(r=>!r.tunnel&&r.cls!=='mot
 /* open ground near a spot, away from roads: r0 to r1 metres off */
 function dmField(cx,cz,r0,r1,n,k,o){o=o||{};const L=[];for(let t=0;t<n*30&&L.length<n;t++){const a=hash2(t*3+k,Math.round(cx))*6.283,d=lerp(r0,r1,hash2(Math.round(cz),t*5+k)),x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d,y=groundH(x,z);if(y<4||nearRoad(x,z,o.road||7)||!dmZooClear(x,z,1.2)||typeof plotFree==='function'&&!plotFree(x,z,3))continue;const s=Math.hypot(groundH(x+3,z)-y,groundH(x,z+3)-y)/3;if(s>(o.max||.5)||L.some(q=>Math.hypot(q.x-x,q.z-z)<(o.apart||6)))continue;L.push({x,z,yaw:hash2(t,k)*6.283});}return L;}
 /* down the beach from a spot inland until the water's the right depth */
-function dmWade(x,z,dep,dx,dz){for(let t=0;t<1600;t+=1.5){const X=x+(dx||0)*t,Z=z+(dz??1)*t,g=groundH(X,Z);if(g<-dep)return{x:X,z:Z};}return null;}
+function dmWade(x,z,dep,dx,dz){for(let t=0;t<1600;t+=.5){const X=x+(dx||0)*t,Z=z+(dz??1)*t,g=groundH(X,Z);if(g<-dep)return{x:X,z:Z};}return null;}
 function*dmZooDefaults(){const T=n=>PLACES.find(p=>p.name===n&&p.land==='dalmalio'),S=typeof DMSITES!=='undefined'?DMSITES:{},towns=PLACES.filter(p=>p.land==='dalmalio');
   for(const p of towns){const big=p.name==='Portamare';dmCats(dmKerb(p,big?22:p.name==='Cala Serena'?14:11,.9,2.7,Math.round(p.x)%97));yield;dmSwifts({x:p.x,z:p.z,r:Math.min(60,p.R*.22+14),n:big?16:11,h:big?24:19});}
   /* geckos by the lamps outside the walk-in places */
@@ -301,7 +301,7 @@ function*dmZooDefaults(){const T=n=>PLACES.find(p=>p.name===n&&p.land==='dalmali
   dmTortoises([...near(V,.9,1.5,2,15,{road:4}),...near(O,.9,1.5,2,16,{road:4}),...(S.villa?dmField(S.villa.x,S.villa.z,12,60,2,17,{road:3}):[])]);yield;
   /* the shallows: the long beach either side of Festamar, and the harbour bay */
   for(const x of[42930,44620]){const w=dmWade(x,-8100,.25);if(w)dmFlamingos({...w,n:10,r:9});yield;}
-  if(A){const w=dmWade(A.x,A.z,.12);if(w)dmHerons(w);}if(Q){const w=dmWade(Q.x+900,Q.z-200,.12);if(w)dmHerons(w);}yield;
+  for(const p of[A&&[A.x,A.z],Q&&[Q.x+900,Q.z-200]])if(p)for(const d of[0,14,-14,30,-30,55,-55,90,-90]){const w=dmWade(p[0]+d,p[1],.10);if(w&&dmShoal(w.x,w.z,0,.5)!==null){dmHerons({...w,yaw:Math.PI+.6});break;}}yield;
   /* the pelican stands on the edge of the quay, as near the water as it can get without getting wet */
   if(Q){const h=S.harbour||{x:Q.x+90,z:Q.z+200};let b=null;for(let t=0;t<700;t+=1){const y=surfaceH(h.x,h.z+t);if(y<.6){b={x:h.x,z:h.z+t-1.3,yaw:Math.PI-.5};break;}}if(b&&dmZooClear(b.x,b.z,.4))dmPelicans(b);}
   if(S.marina)dmPelicans({x:S.marina.x,z:S.marina.z+(S.marina.hd||4)*.7,yaw:2.2,name:'Il Vice'});}
