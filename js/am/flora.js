@@ -150,7 +150,7 @@ function fillGrass(slot,ci,cj){if(cj*GCELL<NV_Z){alpGrass(slot,ci,cj);return;}co
 }
 /* dry winter grass low in Norvale's valleys, giving way to snow */
 function alpGrass(slot,ci,cj){const rand=mulberry(ci*7919+cj*104729),b=slot*GPER,col=_fc;for(let k=0;k<GPER;k++){const x=(ci+rand())*GCELL,z=(cj+rand())*GCELL;let y=meshH(x,z),s=0;const v=rand();
-    if(y!==null&&y<230&&v>smooth(45,190,y+(vnoise(x/21,z/21)-.5)*80)){const e=nvEdge(x,z);if(e>1.2&&!PADS_NEAR(x,z,1)){if(e<34)y=groundH(x,z);if(!NVI.ice&&plotFree(x,z,1)){s=.22+rand()*.3;col.setRGB(.44,.41,.24).multiplyScalar(.75+rand()*.45);}}}
+    if(y!==null&&y<230&&v>smooth(45,190,y+(vnoise(x/21,z/21)-.5)*80)){const e=nvEdge(x,z);if(e>1.2&&!PADS_NEAR(x,z,1)){let bank=false;if(e<34){y=groundH(x,z);bank=Math.abs(groundH(x+1.2,z)-y)+Math.abs(groundH(x,z+1.2)-y)>.95;}if(!bank&&!NVI.ice&&plotFree(x,z,1)){s=.22+rand()*.3;col.setRGB(.44,.41,.24).multiplyScalar(.75+rand()*.45);}}}
     _fo.position.set(x,y||0,z);_fo.rotation.set(0,rand()*6.28,0);_fo.scale.set(s*1.1,s,s*1.1);_fo.updateMatrix();grassIM.setMatrixAt(b+k,_fo.matrix);grassIM.setColorAt(b+k,col);}}
 let grassDirty=false;
 function updateGrass(x,z,budget){
