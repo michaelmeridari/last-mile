@@ -21,8 +21,8 @@ const DMR_AT=new Map(),DM_E=[-.7,.35,1.3,2.1,3.1,5.4,9,14.5,22,31,34];
 /* strips from two roads meet half way */
 function dmReach(x,z,nx,nz,half,max){for(let e=2;e<=max;e+=3){const px=x+nx*(half+e),pz=z+nz*(half+e),L=DMG.get(dmKey(Math.floor(px/60),Math.floor(pz/60)));if(!L)continue;for(let k=0;k<L.length;k++){const s=L[k];if(s.tun||s.br)continue;let t=((px-s.ax)*s.dx+(pz-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-px,ez=s.az+t*s.dz-pz;if(Math.sqrt(ex*ex+ez*ez)-s.half<e-.8)return Math.max(-.7,e-2.6);}}return max;}
 TILE_HOOKS.push({build(ti,tj){const L=DMR_AT.get(ti+','+tj);if(!L)return null;const pos=[],col=[],aF=[],idx=[],ox=ti*TILE,oz=tj*TILE,N=DM_E.length,C=new THREE.Color();
-  const rows=new Map(),row=(q,i,s)=>{const k=i*2+(s>0?1:0);let M=rows.get(q.P);if(!M)rows.set(q.P,M=new Map());if(M.has(k))return M.get(k);const p=q.P[i],nx=-p.tz*s,nz=p.tx*s,half=q.r.taper?lerp(q.r.taper[0],q.r.taper[1],p.s/q.r.len):q.half,R=dmReach(p.x,p.z,nx,nz,half,34),b=pos.length/3;let hp=p.y,ep=0;
-    for(let n=0;n<N;n++){const e=Math.min(DM_E[n],R),x=p.x+nx*(half+e),z=p.z+nz*(half+e);let h=n===0?p.y-.05:groundH(x,z);if(n===N-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);
+  const rows=new Map(),row=(q,i,s)=>{const k=i*2+(s>0?1:0);let M=rows.get(q.P);if(!M)rows.set(q.P,M=new Map());if(M.has(k))return M.get(k);const p=q.P[i],nx=-p.tz*s,nz=p.tx*s,half=q.r.taper?lerp(q.r.taper[0],q.r.taper[1],p.s/q.r.len):q.half,R=dmReach(p.x,p.z,nx,nz,half,34),b=pos.length/3;let hp=p.y,ep=0,le=null,lh=0;
+    for(let n=0;n<N;n++){const e=Math.min(DM_E[n],R),x=p.x+nx*(half+e),z=p.z+nz*(half+e);let h=n===0?p.y-.05:e===le?lh:groundH(x,z);le=e;lh=h;if(n===N-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);
       dmColour(x,z,h,n>3?Math.abs(h-hp)/Math.max(1,e-ep):0,C);if(e<4&&!/paved|street/.test(q.r.cls)){_c1.setRGB(.60,.53,.38);C.lerp(_c1,smooth(4,.6,e)*.7);}hp=h;ep=e;col.push(C.r,C.g,C.b);aF.push(-.3);}
     M.set(k,b);return b;};
   for(const q of L)for(const s of[-1,1]){const a=row(q,q.i-1,s),b=row(q,q.i,s);for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;s>0?idx.push(A,B,C,B,D,C):idx.push(A,C,B,B,C,D);}}

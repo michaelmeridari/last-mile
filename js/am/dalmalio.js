@@ -181,7 +181,7 @@ function dalmalioRoads(){
   for(const[name,cls,line,lim]of DMLINES){const st=cls==='street'||cls==='paved'||cls==='lane',step=st?6:NVSTEP,r=dmMake(name,cls,dmCurve(line,step));if(cls==='paved')r.noTraffic=true;dmBends(r,lim);
     dmHeights(r,cls==='a'?.065:cls==='b'?.08:cls==='street'?.09:.12,st?120:cls==='a'?210:170);dmAdd(r);}
   /* a side street begins at the kerb of the road it joins, not in the middle of it */
-  for(const r of DMROADS){if(r.cls!=='paved'&&r.cls!=='lane')continue;for(const e of[0,1]){const q=r.pts[e?r.n-1:0];let H=null;for(const o of DMROADS)if(o!==r&&['a','b','street'].includes(o.cls)){const m=nearestOn(o,q.x,q.z);if(m&&m.d<o.half&&(!H||m.d<H.m.d))H={o,m};}if(!H)continue;const lim=H.o.half-.5,d=p=>nearestOn(H.o,p.x,p.z).d;let k=0;const at=i=>r.pts[e?r.pts.length-1-i:i];while(k<5&&d(at(k+1))<lim)k++;const a=at(k),b=at(k+1),da=d(a),db=d(b);if(db<=lim)continue;const t=clamp((lim-da)/(db-da),0,1),n={...a,x:lerp(a.x,b.x,t),z:lerp(a.z,b.z,t),y:lerp(a.y,b.y,t)};
+  for(const r of DMROADS){if(r.cls!=='paved'&&r.cls!=='lane')continue;for(const e of[0,1]){const q=r.pts[e?r.n-1:0];let H=null;for(const o of DMROADS)if(o!==r&&['a','b','street'].includes(o.cls)){let bi=-1,bd=o.half;for(let i=1;i<o.n;i++){const a=o.pts[i-1],b=o.pts[i];if(Math.abs(a.x-q.x)>16||Math.abs(a.z-q.z)>16)continue;const e=segDist(q.x,q.z,[a.x,a.z],[b.x,b.z]).d;if(e<bd){bd=e;bi=i;}}if(bi>=0&&(!H||bd<H.bd))H={o,bi,bd};}if(!H)continue;const lim=H.o.half-.5,d=p=>{let m=1e9;for(let i=Math.max(1,H.bi-6);i<Math.min(H.o.n,H.bi+7);i++){const a=H.o.pts[i-1],b=H.o.pts[i];m=Math.min(m,segDist(p.x,p.z,[a.x,a.z],[b.x,b.z]).d);}return m;};let k=0;const at=i=>r.pts[e?r.pts.length-1-i:i];while(k<5&&d(at(k+1))<lim)k++;const a=at(k),b=at(k+1),da=d(a),db=d(b);if(db<=lim)continue;const t=clamp((lim-da)/(db-da),0,1),n={...a,x:lerp(a.x,b.x,t),z:lerp(a.z,b.z,t),y:lerp(a.y,b.y,t)};
       if(e)r.pts.splice(r.pts.length-1-k,k+1,n);else r.pts.splice(0,k+1,n);remeasure(r);}}
   /* through a spur: the stretch with 9 m or more of rock over it is a tunnel, a road of its own */
   for(const r of DMROADS.slice()){if(r.name!=='S2'&&r.name!=='S3')continue;let rr_=r;for(;;){const deep=rr_.pts.map(p=>dmRaw(p.x,p.z)-p.y>9);let i=deep.indexOf(true),j=i;const from=rr_.dmFrom||0;i=deep.indexOf(true,from);if(i<0)break;j=i;while(j<rr_.n-1&&deep[j+1])j++;
@@ -190,7 +190,7 @@ function dalmalioRoads(){
   /* over a gully on stone arches */
   for(const r of DMROADS){if(r.tunnel||!['a','b','motorway'].includes(r.cls))continue;let i=0;const up=p=>p.y-dmRaw(p.x,p.z);while(i<r.n){if(up(r.pts[i])<8){i++;continue;}let a=i,b=i;while(b<r.n-1&&up(r.pts[b+1])>=4.5)b++;while(a>0&&up(r.pts[a-1])>=4.5)a--;if(b-a>=5&&!r.pts.slice(a,b+1).some(p=>p.hp))for(let k=a;k<=b;k++)r.pts[k].br=true;i=b+1;}}
   /* S3 goes over the S1 on a bridge */
-  {const s=DMJ.s1;for(const r of DMROADS)if(r.name==='S3')for(let i=0;i<r.n;i++){const p=r.pts[i],q=nearestOn(s,p.x,p.z);if(q&&q.d<19)p.br=true;}}
+  {const s=DMJ.s1;for(const r of DMROADS)if(r.name==='S3')for(let i=0;i<r.n;i++){const p=r.pts[i],q=Math.abs(p.x-36200)<250&&Math.abs(p.z+12720)<250&&nearestOn(s,p.x,p.z);if(q&&q.d<19)p.br=true;}}
   for(const r of DMROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];dmCut(a,b,r.taper?lerp(r.taper[0],r.taper[1],a.s/r.len):r.half,r.tunnel,a.br&&b.br);}
   /* the last bit of the M1 and Saltby Lane, beyond the fence */
   for(const r of[m1,ROADS.find(r=>r.name==='Saltby Lane'&&r.pts[r.n-1].x>30900)])if(r)for(let i=1;i<r.n;i++)if(r.pts[i].x>DMB.x0-70)dmCut(r.pts[i-1],r.pts[i],r.half,false,r.pts[i-1].br&&r.pts[i].br);
@@ -257,6 +257,10 @@ function dmPlots(){
   scene.fog.far=lerp(scene.fog.far,lerp(11500,5200,n)*(1-rain*.6),k);scene.fog.near=lerp(scene.fog.near,lerp(380,120,n)*(1-rain*.7),k);
   sun.color.lerp(b.set(0xffe2b4),k*.5*day);sun.intensity*=1+.16*k*day*dry;hemi.groundColor.lerp(a.setRGB(.74,.62,.44),k*.6*day);skyU.sunC.value.copy(sun.color);return n;};}
 
+/* set down somewhere here, on foot beside the bike, with whatever you were up to put away (as nvDrop does in alps.js) */
+function dmDrop(x,z,yaw,y){MSG.later=null;if(P.job&&P.job.at==='hand')P.job.at=P.job.going?'bike':'bay';AB.bike=AB.foot=-1;P.v=P.rev=P.revHold=P.steer=P.lean=0;P.limiter=0;P.idx=-1;P.shake=P.crashT=0;P.fuel=Math.max(P.fuel,25);P.dmg=Math.min(P.dmg||0,88);P.pos.set(x,surfaceH(x,z,y),z);P.yaw=yaw;
+  Object.assign(DRY,{x,z,yaw,nx:x,nz:z,nyaw:yaw,t:.7});P.foot=true;P.inside=null;FT.x=x+Math.cos(yaw)*1.4;FT.z=z-Math.sin(yaw)*1.4;FT.y=undefined;FT.stair=FT.lx=FT.lz=undefined;FT.yaw=yaw;FT.pitch=0;lookYaw=lookPitch=0;trafficFill=true;return true;}
+
 /* ---- colours: baked grass, red earth, pale rock ---- */
 function dmColour(x,z,h,sl,C){
   if(h<0){const k=smooth(0,-14,h);C.setRGB(lerp(.66,.30,k),lerp(.61,.38,k),lerp(.48,.38,k));return;}
@@ -271,5 +275,7 @@ addLand({k:'dalmalio',name:'Dalmalio',...DMB,flag:[0x2f6fb0,0xf4f1e6,0xc8643c],r
   fw:-.3,farS:125,edge:dmEdge,
   /* the shore on the map, carried on round the outside of the sea; and the island */
   shore:DMC.filter(p=>p[0]>DMB.x0).map(p=>[p[0],p[1]]).concat([[DMB.x1,DMB.z0],[DMB.x1,16000]]),isles:[Array.from({length:24},(_,i)=>[DMFUMO.x+Math.cos(i/24*6.283)*DMFUMO.r,DMFUMO.z+Math.sin(i/24*6.283)*DMFUMO.r])],
+  /* put back on your feet at the depot in Portamare, with the bike in its yard */
+  stuck(){const l=LOCS.find(l=>l.depotName==='Portamare Depot'),c=l&&COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-l.x,c.cz-l.z)<60);return!!l&&dmDrop(c?c.cx:l.x,c?c.cz:l.z,c?Math.atan2(-c.s.ox,-c.s.oz):l.yaw,l.y);},
   plate:[0x2f6fb0,0xf4f1e6],roads:dalmalioRoads,plots:()=>dmPlots(),row:()=>null,
   files:['js/dmland.js','js/dmtown.js','js/dmsquare.js','js/dmcoast.js','js/dmsigns.js'],stubs:{updateDalmalio(){}}});
