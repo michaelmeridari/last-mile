@@ -131,7 +131,7 @@ function mrLay(s){const f=[-Math.sin(s.yaw),-Math.cos(s.yaw)],r=[Math.cos(s.yaw)
 const mrReach=1.62;
 
 /* ================= the person ================= */
-function mrPerson(T){const c=T.c;if(MR.cur===c.w)return;MR.cur=c.w;if(c.goat){if(MR.who)MR.who.g.visible=false;return;}const kit=MR.kit[c.w]||(MR.kit[c.w]=courierKit(c.l,[0xd8483a,0x3f7fc8,0xe8b04a,0x4a8a5a][c.w.length%4]));if(!MR.who){MR.who=makeCourier({kit,bag:false,seed:3});scene.add(MR.who.g);MR.pad=mrMesh((()=>{const g=new GB(),n=18,R=[[0,.02],[.7,.02],[1.05,-.03],[1.5,-.30],[1.9,-.75]];for(let j=1;j<R.length;j++)for(let i=0;i<n;i++){const p=(q,t)=>{const a=t/n*6.2832,w=1+.10*Math.sin(a*3+1)+.06*Math.sin(a*5);return[Math.cos(a)*q[0]*w*1.25,q[1],Math.sin(a)*q[0]*w];};g.quad(p(R[j-1],i+1),p(R[j-1],i),p(R[j],i),p(R[j],i+1),j>2?0xc3cddd:SNOWC);}const q=g.build(),N=q.attributes.normal;for(let i=0;i<N.count;i++)N.setXYZ(i,0,1,0);return q;})());MR.pad.castShadow=false;MR.pad.receiveShadow=true;scene.add(MR.pad);}else dressCourier(MR.who,kit);}
+function mrPerson(T){const c=T.c;if(MR.cur===c.w)return;MR.cur=c.w;if(c.goat){if(MR.who)MR.who.g.visible=false;return;}const kit=MR.kit[c.w]||(MR.kit[c.w]=courierKit(c.l,[0xd8483a,0x3f7fc8,0xe8b04a,0x4a8a5a][c.w.length%4]));if(!MR.who){MR.who=makeCourier({kit,bag:false,seed:3});scene.add(MR.who.g);MR.pad=new THREE.Mesh((()=>{const g=new GB(),n=18,R=[[0,.02],[.7,.02],[1.05,-.03],[1.5,-.30],[1.9,-.75]];for(let j=1;j<R.length;j++)for(let i=0;i<n;i++){const p=(q,t)=>{const a=t/n*6.2832,w=1+.10*Math.sin(a*3+1)+.06*Math.sin(a*5);return[Math.cos(a)*q[0]*w*1.25,q[1],Math.sin(a)*q[0]*w];};g.quad(p(R[j-1],i+1),p(R[j-1],i),p(R[j],i),p(R[j],i+1),j>2?0xc3cddd:SNOWC);}const q=g.build(),N=q.attributes.normal;for(let i=0;i<N.count;i++)N.setXYZ(i,0,1,0);return q;})(),furnMat);MR.pad.castShadow=false;MR.pad.receiveShadow=true;scene.add(MR.pad);}else dressCourier(MR.who,kit);}
 const _mrP=new THREE.Vector3();
 function mrArm(c,i,x,y,z){const s=i?1:-1;c.wr[i].set(x,y,z);c.mitt[i].visible=true;_mrP.set(s*.9,-.35,.35);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0],ARM[1],_mrP,c.j));}
 /* o: {sad 0 to 1, wave, cup: they're holding one, hug: arms round themselves, look: which way their head's turned} */
@@ -237,7 +237,9 @@ BRUNO.duty=function(dt,live){const S=mrShift(),b=BRUNO;if(!S){if(b.on){b.on=fals
       MR.scent=1;const q=Math.min(d,11),w=Math.sin(FX.time.value*.8)*Math.min(5,d*.12);tx=px+dx/d*q-dz/d*w;tz=pz+dz/d*q+dx/d*w;stop=.5;nose=1;vmax=Math.max(6,vmax*.8);if(Math.hypot(b.x-px,b.z-pz)>15){tx=b.x;tz=b.z;face=[px,pz];nose=0;}
       if(Math.hypot(b.x-T.p.x,b.z-T.p.z)<4){tx=T.p.x-Math.cos(T.p.yaw)*1.15;tz=T.p.z+Math.sin(T.p.yaw)*1.15;nose=0;}
       if(live&&(MR.bk=(MR.bk||2)-dt)<0){MR.bk=d<16?1.6:5+Math.random()*3;sfxAt('dog-bark',d<16?1.2:.7,b.x,b.y+.6,b.z,1);}}
-    else if(C.st>0&&C.st<3&&d<60){tx=T.p.x-Math.cos(T.p.yaw)*1.05;tz=T.p.z+Math.sin(T.p.yaw)*1.05;stop=.25;face=[T.p.x,T.p.z];}}
+    else if(C.st>0&&C.st<3&&d<60){tx=T.p.x-Math.cos(T.p.yaw)*1.05;tz=T.p.z+Math.sin(T.p.yaw)*1.05;stop=.25;face=[T.p.x,T.p.z];
+      /* round behind them, not over the top of whoever's kneeling there */
+      const c=Math.cos(T.p.yaw),s=Math.sin(T.p.yaw),ex=b.x-T.p.x,ez=b.z-T.p.z,a=ex*c-ez*s,q=ex*s+ez*c;if(a>-.45&&q<1.35&&Math.hypot(ex,ez)<6){const w=a>.5?1.9:.2;tx=T.p.x+w*c+1.7*s;tz=T.p.z-w*s+1.7*c;stop=.15;}}}
   if(T&&T.k===4&&C.st<4&&C.s>0){[tx,tz]=skW(20,34);stop=.4;}   /* he and the goat aren't speaking */
   const dx=tx-b.x,dz=tz-b.z,l=Math.hypot(dx,dz);if(l>(L.foot?75:110)&&dt>0){/* he knows a short cut */const a=L.yaw+Math.PI+.5,r=13;b.x=L.x-Math.sin(a)*r;b.z=L.z-Math.cos(a)*r;b.y=surfaceH(b.x,b.z,L.y);}
   let sp=l>stop+(b.v>.1?0:.6)?clamp(1.0+(l-stop)*1.5,0,vmax):0;if(sp&&dt>0){const k=Math.min(l,sp*dt),X=b.x+dx/l*k,Z=b.z+dz/l*k,c=collideWorld(X,Z,.35,b.y);b.x=c.x;b.z=c.z;}b.v=lerp(b.v||0,sp,Math.min(1,dt*6));
