@@ -35,7 +35,7 @@ for(const b of MAPDATA.borders){const[bx,bz]=WP(b.at),r=ROADS.find(r=>r.name===b
   for(let k=0;k<5;k++)for(const e of[-1,1])g.cbox(e*H/2,.055,-e*(26+k*1.6),H-1,.02,.35,0xe0c040);
   for(const e of[-1,1])for(let k=0;k<5;k++){const lx=e*(H+1.2),lz=-e*(9+k*3.4);g.cbox(lx,.35,lz,.5,.8,2.6,k%2?0xf4f1e6:0xc8322a);const[x,q]=W2(lx,lz);addRect(x,q,.3,1.35,rot);}
   /* flags */
-  const fl=[[0x243a5a,0xe8812a,0xefe8d6],{Westmark:[0x2f6a4a,0xf4f1e6,0x2f6a4a],Norvale:[0x8a2a3a,0xf0d060,0x8a2a3a],Eastmere:[0x2a6a8a,0xf4f1e6,0xd8503f]}[b.to]];
+  const fl=[[0x243a5a,0xe8812a,0xefe8d6],{Tortanya:[0x2f6a4a,0xf4f1e6,0x2f6a4a],Norvale:[0x8a2a3a,0xf0d060,0x8a2a3a],Dalmalio:[0x2a6a8a,0xf4f1e6,0xd8503f]}[b.to]];
   for(const e of[0,1]){const lx=(e?-1:1)*(H+7.5),lz=e?6:-6;g.tube([lx,-1,lz],[lx,9.5,lz],.09,.06,7,0xd8d8d4);for(let k=0;k<3;k++)g.box(lx+.1+k*.85,7.6,lz-.03,lx+.95+k*.85,9.3,lz+.03,fl[e][k]);}
   /* railings from the booths out to the fence, so there's no strolling round the end */
   if(b.to==='Norvale')for(const e of[-1,1]){const x0=e*(H+5.6),x1=e*(H+11),z1=(NZ-p.z+x1*tx)/tz,n=22,at=t=>[lerp(x0,x1,t),z1*t],h=t=>groundH(...W2(...at(t)))-p.y;for(let k=0;k<=n;k++){const[x,z]=at(k/n),y=h(k/n);g.tube([x,y-.3,z],[x,y+2.15,z],k%7?.022:.06,k%7?.022:.06,5,NAVY,true);}for(const q of[.25,1.95])for(let k=0;k<n;k+=2){const a=at(k/n),c=at((k+2)/n);g.tube([a[0],h(k/n)+q,a[1]],[c[0],h((k+2)/n)+q,c[1]],.035,.035,5,NAVY);}}
