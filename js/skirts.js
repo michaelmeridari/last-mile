@@ -228,30 +228,34 @@ function skirtDrape(K){const c=K.c,S=K.S,k=K.k,NA=k.NA,N1=k.N1,NR=k.NR,NH=32,L=S
   const l0=_skL[0],l1=_skL[1],Xp=[pe[0],pe[1],pe[2]],O=[(l0.H[0]+l1.H[0])/2,(l0.H[1]+l1.H[1])/2,(l0.H[2]+l1.H[2])/2];
   /* down is down, even on a slope */
   const gy=[-mw[1]/sc,-mw[5]/sc,-mw[9]/sc],dw=[0,-1,0];if(gy[1]<-.3){dw[0]=gy[0]*.6;dw[1]=-.4+gy[1]*.6;dw[2]=gy[2]*.6;skN(dw);}
-  const mt=skN([l0.t[0]+l1.t[0],l0.t[1]+l1.t[1],l0.t[2]+l1.t[2]]),ms=skN([l0.s[0]+l1.s[0],l0.s[1]+l1.s[1],l0.s[2]+l1.s[2]]),e=ast?1:smooth(.26,.78,1-Math.max(0,skDot(mt,dw)));
+  const mt=skN([l0.t[0]+l1.t[0],l0.t[1]+l1.t[1],l0.t[2]+l1.t[2]]),ms=skN([l0.s[0]+l1.s[0],l0.s[1]+l1.s[1],l0.s[2]+l1.s[2]]),e=ast?1:smooth(.26,.78,1-Math.max(0,skDot(l0.t,dw),skDot(l1.t,dw)));
+  /* over the knees and then straight down: it doesn't follow shins that go back underneath */
+  {const a=skDot(mt,dw),F=skN([mt[0]-dw[0]*a,mt[1]-dw[1]*a,mt[2]-dw[2]*a]),b=skDot(ms,F);if(b<0){for(let x=0;x<3;x++)ms[x]-=F[x]*b;skN(ms);}}
   const base=(j,rx,rz,y,f)=>{for(let i=0;i<=NA;i++){const a=(k.U[i]-.5)*6.283185,x=Math.sin(a)*rx,zz=-Math.cos(a)*(Math.cos(a)>0?rz:rz*1.03),o=(j*N1+i)*3;P[o]=te[0]*x+te[4]*y+te[8]*zz+te[12];P[o+1]=te[1]*x+te[5]*y+te[9]*zz+te[13];P[o+2]=te[2]*x+te[6]*y+te[10]*zz+te[14];}};
   base(0,.163,.120,-.012);base(1,.174,.130,-.041);
   if(ast)skirtAstride(K,P,lg,tm,Math.hypot(K.v[0],K.v[2]));
-  else{const C=[O[0],O[1]+.015,O[2]];let d0=0,r0=.18;const floor=.012,wx=SKD.wx||(SKD.wx=[0,0]);
+  else{const C=[O[0],O[1]+.015,O[2]];let d0=0,r0=.18;const floor=.012,C0=[0,0,0];
     for(let j=2;j<NR;j++){const s=k.d[j],g=clamp((s-.03)/(L-.03),0,1),kb=smooth(LT-.06,LT+.09,s),Dl=skN(skMix(mt,ms,kb)),D=skN(skMix(dw,Dl,e*smooth(-.03,.07,s))),bent=e*kb,g13=Math.pow(g,1.3);
       let ax=skProf(S,s),bz=lerp(.142,S.R*.90,Math.pow(g,.92));const rb0=(ax+bz)/2;ax=lerp(ax,Math.min(ax,.200+.02*g),e);bz=lerp(bz,.105,e*smooth(.04,.14,s));ax+=fl[0]*g13;bz+=fl[0]*g13*(1-e*.8);
-      const r=(ax+bz)/2,ds=s-d0,st=ds*Math.sqrt(1-Math.min(.75,((r-r0)/ds)*((r-r0)/ds)*(1-e)));d0=s;r0=r;for(let x=0;x<3;x++)C[x]+=D[x]*st;
+      const r=(ax+bz)/2,ds=s-d0,st=ds*Math.sqrt(1-Math.min(.75,((r-r0)/ds)*((r-r0)/ds)*(1-e)));d0=s;r0=r;for(let x=0;x<3;x++){C0[x]=C[x];C[x]+=D[x]*st;}
       if(e>0){/* sat down: keep to the middle of the legs */const m=[0,1,2].map(x=>(s<LT?l0.H[x]+l1.H[x]+(l0.t[x]+l1.t[x])*s:l0.K[x]+l1.K[x]+(l0.s[x]+l1.s[x])*(s-LT))/2-C[x]),a=skDot(m,D);for(let x=0;x<3;x++)C[x]+=(m[x]-D[x]*a)*e;}
       const X=skN([Xp[0]-D[0]*skDot(Xp,D),Xp[1]-D[1]*skDot(Xp,D),Xp[2]-D[2]*skDot(Xp,D)]),N=[X[1]*D[2]-X[2]*D[1],X[2]*D[0]-X[0]*D[2],X[0]*D[1]-X[1]*D[0]];
       const gq=Math.pow(g,1.4)*(1-e*.85),qX=(q[0]*X[0]+q[1]*X[2])*gq,qN=(q[0]*N[0]+q[1]*N[2])*gq,hs=K.hs,J=j*NH;
       for(let h=0;h<NH;h++){const sx=SKD.SH[h],cx=SKD.CH[h];_skHd[h]=Math.sqrt(ax*ax*sx*sx+bz*bz*cx*cx)+qX*sx+qN*cx;}
       let touch=0;
-      for(const l of _skL){/* where this leg goes through the plane of the ring */
+      for(const l of _skL){{/* the knee on its own, for a ring that only just catches it */const x=l.K[0]-C[0],y=l.K[1]-C[1],z=l.K[2]-C[2],f=x*D[0]+y*D[1]+z*D[2],q=.0056*lg*lg-f*f;if(q>0){const a=x*X[0]+y*X[1]+z*X[2],b=x*N[0]+y*N[1]+z*N[2],r=Math.sqrt(q)+.006;for(let h=0;h<NH;h++){const u=a*SKD.SH[h]+b*SKD.CH[h]+r;if(u>_skHd[h])_skHd[h]=u;}}}
+        /* where this leg goes through the plane of the ring */
         const f0=(l.H[0]-C[0])*D[0]+(l.H[1]-C[1])*D[1]+(l.H[2]-C[2])*D[2],f1=(l.K[0]-C[0])*D[0]+(l.K[1]-C[1])*D[1]+(l.K[2]-C[2])*D[2],f2=(l.A[0]-C[0])*D[0]+(l.A[1]-C[1])*D[1]+(l.A[2]-C[2])*D[2];let bs=99,p0=null,t=0,T=null,ss=0,w=1;
         if(f0*f1<=0&&f0!==f1){t=f0/(f0-f1);bs=Math.abs(t*LT-s);p0=l.H;T=l.t;ss=t*LT;}
         if(f1*f2<=0&&f1!==f2){const u=f1/(f1-f2),z=LT+u*(LS+.1);if(Math.abs(z-s)<bs){bs=Math.abs(z-s);t=u;p0=l.K;T=l.s;ss=z;}}
-        let x,y,z;if(p0){const n=ss-(p0===l.K?LT:0);x=p0[0]+T[0]*n;y=p0[1]+T[1]*n;z=p0[2]+T[2]*n;if(bs>.20)w=smooth(.42,.20,bs);}
+        let x,y,z;if(p0){const n=ss-(p0===l.K?LT:0);x=p0[0]+T[0]*n;y=p0[1]+T[1]*n;z=p0[2]+T[2]*n;if(bs>.32)w=smooth(.55,.32,bs);}
         else{const a=Math.abs(f0),b=Math.abs(f1),d=Math.abs(f2);let Q,m;if(a<b&&a<d){Q=l.H;m=a;T=l.t;ss=0;}else if(b<d){Q=l.K;m=b;T=l.t;ss=LT;}else{Q=l.A;m=d;T=l.s;ss=LT+LS+.1;}w=smooth(.20,0,m);x=Q[0];y=Q[1];z=Q[2];}
-        if(w<=0)continue;x-=C[0];y-=C[1];z-=C[2];const cX=x*X[0]+y*X[1]+z*X[2],cN=x*N[0]+y*N[1]+z*N[2],ct=Math.max(.42,Math.abs(skDot(T,D))),k2=1/(ct*ct)-1;let pX=skDot(T,X),pN=skDot(T,N);const pl=Math.hypot(pX,pN)||1;pX/=pl;pN/=pl;
+        if(w<=0)continue;x-=C[0];y-=C[1];z-=C[2];const cX=x*X[0]+y*X[1]+z*X[2],cN=x*N[0]+y*N[1]+z*N[2],ct=Math.max(.42,Math.abs(skDot(T,D))),k2=(1/(ct*ct)-1)*smooth(0,.13,Math.abs(ss-LT));   /* a knee's round, not a mitre */
+        let pX=skDot(T,X),pN=skDot(T,N);const pl=Math.hypot(pX,pN)||1;pX/=pl;pN/=pl;
         const rx=pkLin(ss,SKW)*lg+.009,rn=pkLin(ss,SKDP)*lg+.009;
         for(let h=0;h<NH;h++){const sx=SKD.SH[h],cx=SKD.CH[h],pn=pX*sx+pN*cx,v=cX*sx+cN*cx+Math.sqrt(rx*rx*sx*sx+rn*rn*cx*cx+rn*rn*k2*pn*pn),u=w<1?v*w:v;if(u>_skHd[h]){touch+=u-_skHd[h];_skHd[h]=u;}}}
       /* below a knee it hangs straight down, more or less, and doesn't tuck back in under it */
-      if(j>2){const dp=ds*(.22+e*.5);for(let h=0;h<NH;h++){const v=hs[J-NH+h]-dp;if(v>_skHd[h])_skHd[h]=v;}}
+      if(j>2){const dp=ds*(.22+e*.16),a=(C0[0]-C[0])*X[0]+(C0[1]-C[1])*X[1]+(C0[2]-C[2])*X[2],b=(C0[0]-C[0])*N[0]+(C0[1]-C[1])*N[1]+(C0[2]-C[2])*N[2];for(let h=0;h<NH;h++){const v=hs[J-NH+h]+a*SKD.SH[h]+b*SKD.CH[h]-dp;if(v>_skHd[h])_skHd[h]=v;}}
       /* pushed out at once, but it only falls back at its own pace */
       let pm=0;for(let h=0;h<NH;h++){const v=_skHd[h],o=hs[J+h];hs[J+h]=_skHd[h]=o>v&&rel?v+(o-v)*rel:v;pm+=_skHd[h];}pm/=NH;
       for(let h=0,i=0;h<NH;h++)for(let m=0;m<3;m++,i++){const Z=SKD.K[m];let v=9;for(let u=0;u<14;u++){const z=_skHd[(h+u-6+NH)%NH]*Z[u];if(z<v&&z>0)v=z;}_skRd[i]=v;}
@@ -267,6 +271,7 @@ function skirtDrape(K){const c=K.c,S=K.S,k=K.k,NA=k.NA,N1=k.N1,NR=k.NR,NH=32,L=S
   /* ---- last of all, nothing of a leg comes through ---- */
   const lo=2*N1*3,hi=NR*N1*3;
   for(const l of _skL)for(const[A,T,len,s0]of[[l.H,l.t,LT,0],[l.K,l.s,LS,LT]]){const ax=A[0],ay=A[1],az=A[2],tx=T[0],ty=T[1],tz=T[2];for(let o=lo;o<hi;o+=3){const x=P[o]-ax,y=P[o+1]-ay,z=P[o+2]-az,u=x*tx+y*ty+z*tz;if(u<-.02||u>len+.03)continue;const vx=x-tx*u,vy=y-ty*u,vz=z-tz*u,d2=vx*vx+vy*vy+vz*vz;if(d2>.0121)continue;const s=s0+u,R=(s<.45?s<.16?lerp(.096,.087,s/.16):lerp(.087,.0625,(s-.16)/.29):s<.665?.0665:.058)*lg+.007;if(d2<R*R){const d=Math.sqrt(d2)||1e-4,m=(R-d)/d;P[o]+=vx*m;P[o+1]+=vy*m;P[o+2]+=vz*m;}}}
+  for(const l of _skL){const R=.0715*lg+.006;for(let o=lo;o<hi;o+=3){const x=P[o]-l.K[0],y=P[o+1]-l.K[1],z=P[o+2]-l.K[2],d2=x*x+y*y+z*z;if(d2<R*R){const d=Math.sqrt(d2)||1e-4,m=(R-d)/d;P[o]+=x*m;P[o+1]+=y*m;P[o+2]+=z*m;}}}
   /* nor of what's being sat on */
   {const M=c.pelvis.matrix.elements;for(let o=lo;o<hi;o+=3){const x=P[o]-M[12],y=P[o+1]-M[13],z=P[o+2]-M[14],a=(x*M[0]+y*M[1]+z*M[2])/.180,b=(x*M[4]+y*M[5]+z*M[6]+.030)/.120,d=(x*M[8]+y*M[9]+z*M[10]-.006)/.138,q2=a*a+b*b+d*d;if(q2<1&&q2>.04){const m=1/Math.sqrt(q2)-1;P[o]+=(a*M[0]*.180+b*M[4]*.120+d*M[8]*.138)*m;P[o+1]+=(a*M[1]*.180+b*M[5]*.120+d*M[9]*.138)*m;P[o+2]+=(a*M[2]*.180+b*M[6]*.120+d*M[10]*.138)*m;}}}
   /* the hem's turned up inside, so it isn't as thin as paper */
@@ -291,9 +296,9 @@ function skirtAstride(K,P,lg,tm,v){const c=K.c,S=K.S,k=K.k,NA=k.NA,N1=k.N1,NR=k.
       if(fold)r+=(.004+.010*g)*(1+Math.cos(S.nf*(ph+.1*Math.sin(2*ph+1.3))+g*1.1))*.5*S.fu*(1-back)*(1-mid*.5)*(S.nf>8?1:.8);else r+=k.F[i]*.009*g*(1-back);
       /* the wind gets under the edge */
       if(fl>.02&&B0>.2)r+=fl*g*g*.012*(1+Math.sin(tm*21+ph*5-g*3))*smooth(.2,1.0,B0)*(1-back);
-      let x=cx+(X[0]*sg*sb+N[0]*cb)*r,y=cy+(X[1]*sg*sb+N[1]*cb)*r,z=cz+(X[2]*sg*sb+N[2]*cb)*r;
+      const sx=B0>1.5?lerp(sb,1,.85*(1-back)):sb;let x=cx+(X[0]*sg*sx+N[0]*cb)*r,y=cy+(X[1]*sg*sx+N[1]*cb)*r,z=cz+(X[2]*sg*sx+N[2]*cb)*r;
       /* the outside hangs a bit lower than the leg does */
-      y-=((bike?.034:.050)+.10*(S.fu-1))*smooth(.7,1.7,B0)*(1-back)*smooth(.08,.26,s)*(1-smooth(LT-.12,LT+.06,s));
+      y-=((bike?.060:.085)+.13*(S.fu-1))*smooth(.8,1.9,B0)*(1-back)*smooth(.08,.26,s)*(1-smooth(LT-.12,LT+.06,s));
       const w=smooth(.0,.15,k.d[j]),o=(j*N1+i)*3,o0=(N1+i)*3,h=smooth(.14,0,U);x=lerp(x,hx,h);if(back>0)x=lerp(x,hx,smooth(.93,1,U));
       P[o]=lerp(P[o0],x,w);P[o+1]=lerp(P[o0+1]-k.d[j]*.75,y,w);P[o+2]=lerp(P[o0+2],z,w);}}}
 /* for bakeInto (mall.js), which only knows about coloured corners: the cloth again, finer, with the picture's colours on it */
