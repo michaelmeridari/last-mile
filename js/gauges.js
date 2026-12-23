@@ -10,7 +10,7 @@ const GAUGES=[
   {id:'cafe',n:'Café racer',s:'White faces, and the revs matter most',p:130,face:'#f6f5f0',ink:'#17181b',needle:0xd8241c,cap:0x17181b,red:'#d8241c',rim:'brass',cup:0x9a7a3a,lit:[1,.90,.76],dials:[[92,146,88],[366,128,122]]},
   {id:'lcd',n:'Eighties LCD',s:'The future, as seen from 1985',p:70,modern:true},
   {id:'race',n:'Race screen',s:'Gear in the middle, revs all round it',p:150,modern:true},
-  {id:'glass',n:'Colour touchscreen',s:'Bright, round and very pleased with itself',p:180,modern:true}];
+  {id:'glass',n:'Colour touchscreen',s:'Bright, round and very pleased with itself',p:180,modern:true},...NVGAUGES];   /* nvkit.js */
 const GAUGE={per:{},on:0,own:[0],q:null,rev:0,spd:0,sets:[],mat:null};
 try{const o=JSON.parse(localStorage.getItem('lm-gauges')||'null');if(o&&Array.isArray(o.own)){GAUGE.own=GAUGES.map((g,i)=>i).filter(i=>!i||o.own.includes(GAUGES[i].id));const k=GAUGES.findIndex(g=>g.id===o.on);GAUGE.on=GAUGE.own.includes(k)?k:0;if(o.per&&typeof o.per==='object')for(const b in o.per){const i=GAUGES.findIndex(g=>g.id===o.per[b]);if(i>=0&&GAUGE.own.includes(i))GAUGE.per[b.slice(0,20)]=i;}}}catch(_){}
 const gaugeKeep=()=>{try{localStorage.setItem('lm-gauges',JSON.stringify({on:GAUGES[GAUGE.on].id,own:GAUGE.own.map(i=>GAUGES[i].id),per:Object.fromEntries(Object.entries(GAUGE.per).map(([b,i])=>[b,GAUGES[i].id]))}));}catch(_){}};
