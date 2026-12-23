@@ -241,7 +241,7 @@ function buildNvHall(){
   const gal=sd=>{const x0=sd*(PX+.1),x1=sd*11.2;flat(Math.min(x0,x1),Math.max(x0,x1),-IZ,IZ,.03,1,0x8a6242);
     b.st(7);b.box(sd*PX-.07,1.0,-IZ,sd*PX+.07,1.09,IZ,timD,true);b.box(sd*PX-.05,.06,-IZ,sd*PX+.05,.14,IZ,timD,true);for(let i=0;i<72;i++){const z=-IZ+.2+i*(2*IZ-.3)/72;b.box(sd*PX-.02,.1,z-.075,sd*PX+.02,1.0,z+.075,i%2?timL:tim);if(i%6===3){b.st(0);b.box(sd*PX-.028,.45,z-.05,sd*PX+.028,.65,z+.05,i%12===3?maroon:0x2f5a4a,true);b.st(7);}}};
   const up=(sd,z0,z1,fl,o)=>{const x0=sd*11.2,x1=sd*IX,a=Math.min(x0,x1),c=Math.max(x0,x1);flat(a,c,z0,z1,.032,...fl);wall('z',x1,-sd,z0,z1,2.75,o);const top=x=>hallRoof(x)-GY-.2;
-    for(const[z,s]of[[z0,1],[z1,-1]]){const fr=z===IZ&&s<0,H=fr?[[10.4,12.6,.94,2.64],[14.6,16.8,.94,2.64]].map(([p,q,y0,y1])=>[Math.min(sd*p,sd*q),Math.max(sd*p,sd*q),y0,y1]):[];wall('x',z,s,a,c,2.75,o,H.length?H:undefined);b.st(o.w[0]);const l=[a,2.75,z],r=[c,2.75,z],tr=[c,Math.max(2.75,top(c)),z],tl=[a,Math.max(2.75,top(a)),z];s>0?b.quad(l,r,tr,tl,o.w[1]):b.quad(r,l,tl,tr,o.w[1]);}
+    for(const[z,s]of[[z0,1],[z1,-1]]){const fr=z===IZ&&s<0,H=fr?[[10.4,12.6,.94,2.64],[14.6,16.8,.94,2.64]].map(([p,q,y0,y1])=>[Math.min(sd*p,sd*q),Math.max(sd*p,sd*q),y0,y1]):[];wall('x',z,s,a,c,2.75,o,H.length?H:undefined);b.st(4);const l=[a,2.75,z],r=[c,2.75,z],tr=[c,Math.max(2.75,top(c)),z],tl=[a,Math.max(2.75,top(a)),z];s>0?b.quad(l,r,tr,tl,tim):b.quad(r,l,tl,tr,tim);}
     /* a loft over the shop, so the roof timbers stay warm */
     flat(a,c,z0,z1,2.75,5,o.c||0xe6dcc6,true);b.st(7);for(let z=z0+1.2;z<z1;z+=2.2)b.box(a,2.6,z-.08,c,2.75,z+.08,timD,true);};
   const winU=s=>[[s*11.5,1.8,13.6,.9],[s*15.7,1.8,13.6,.9]];
