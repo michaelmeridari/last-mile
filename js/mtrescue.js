@@ -65,7 +65,7 @@ const MRT={};{[MRT.x,MRT.z]=skW(SKB.L+7,-20);MRT.y=skiY(MRT.x,MRT.z);MRT.yaw=SKB
    k: 0 a skier off the piste, 1 lost near the woods, 2 cold at the roadside view, 3 won't get off the chairlift, 4 a goat */
 const MR_K=[
  {par:210,wait:430,do:'SWB',sledge:1,name:'Off the piste',n:[
-  {w:'Lotte',l:[1,5,1,1,3,3,4,0,0,1,0],call:'"Lotte has gone off the side of the run after her hat. Her knee says no. Take the lift up, the sledge is by the red cross."',hi:'"I found the hat! I have lost the knee."',by:'"I would do it again for that hat."'},
+  {w:'Annika',l:[1,5,1,1,3,3,4,0,0,1,0],call:'"Annika has gone off the side of the run after her hat. Her knee says no. Take the lift up, the sledge is by the red cross."',hi:'"I found the hat! I have lost the knee."',by:'"I would do it again for that hat."'},
   {w:'Henrik',l:[0,3,2,1,2,0,4,1,0,1,0],call:'"Henrik took a short cut. It was not one. A sore knee, somewhere beside the piste. The sledge is at the top, by the red cross."',hi:'"In my head this was the quick way."',by:'"Next year, I think, chess."'}]},
  {par:185,wait:400,do:'RBC',sledge:1,name:'Lost near the woods',n:[
   {w:'Professor Amsel',l:[0,10,1,0,0,0,2,2,3,0,3],call:'"Professor Amsel went to look at lichen, and now he is looking at trees. All of them. Take Bruno and the sledge."',hi:'"Ah! Are you also here for the lichen?"',by:'"A wonderful specimen. I left it where it was, along with my glasses."'},
