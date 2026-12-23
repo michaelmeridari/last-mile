@@ -269,7 +269,7 @@ function dmColour(x,z,h,sl,C){
   _c1.setRGB(.33,.355,.19);C.lerp(_c1,smooth(.40,.75,m)*.85);                /* scrub */
   _c1.setRGB(.50,.32,.20);C.lerp(_c1,smooth(.58,.85,n)*.55);               /* red earth */
   _c1.setRGB(.58,.545,.455);C.lerp(_c1,Math.max(smooth(.38,.8,sl),smooth(.72,.9,q)*.35,smooth(420,760,h)*.8));   /* limestone */
-  if(h<6&&DMI.sd<130){_c1.setRGB(.70,.62,.46);C.lerp(_c1,smooth(130,70,DMI.sd)*smooth(6,4,h)*smooth(.75,.4,DMI.cl));}
+  if(h<6&&DMI.sd<130){_c1.setRGB(.56,.49,.355);C.lerp(_c1,smooth(130,70,DMI.sd)*smooth(6,4,h)*smooth(.75,.4,DMI.cl));}
   if(Math.hypot(x-DMFUMO.x,z-DMFUMO.z)<1300){_c1.setRGB(.24,.21,.20);C.lerp(_c1,.55+.4*smooth(120,300,h));}}
 
 addLand({k:'dalmalio',name:'Dalmalio',...DMB,flag:[0x2f6fb0,0xf4f1e6,0xc8643c],raw:dmRaw,ground:dmGround,sea:dmSea,colour:dmColour,top:1100,ownSigns:true,

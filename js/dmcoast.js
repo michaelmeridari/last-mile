@@ -66,6 +66,10 @@ dmLater(function*(){const S=DMSITES.harbour,y=S.y+.035,cx=38550,cz=-7520,s2=DMRO
 /* lamps, once everyone's asked for theirs */
 dmLater(()=>{const L=DMLAMPL,g=dmLampGeo(),im=new THREE.InstancedMesh(g,dmMat,L.length),pl=new THREE.InstancedMesh(poolG,poolMat,L.length);im.frustumCulled=pl.frustumCulled=false;pl.renderOrder=2;L.forEach(([x,z,y],i)=>{_dbO.position.set(x,y+.03,z);_dbO.rotation.set(0,0,0);_dbO.updateMatrix();im.setMatrixAt(i,_dbO.matrix);_dbO.position.y=y+.02;_dbO.updateMatrix();pl.setMatrixAt(i,_dbO.matrix);});scene.add(im);scene.add(pl);POOLS.add(pl);DMSTAT.push({m:im,x:39900,z:-6500,far:4200});});
 
+/* the glow of the lanterns on the walls, along every old street */
+dmLater(function*(){const P_=[];for(const r of DMROADS){if(r.cls!=='paved')continue;for(let s=8;s<r.len-6;s+=17){const p=roadAlong(r,s),t=PLACES.find(q=>q.land==='dalmalio'&&Math.hypot(q.x-p.x,q.z-p.z)<q.R);if(!t)continue;const g=(roadAlong(r,s+2).y-roadAlong(r,s-2).y)/4,e=Math.floor(s/17)%2?1:-1;P_.push([p.x-p.tz*e*1.2,p.y+.10,p.z+p.tx*e*1.2,Math.atan2(p.tx,p.tz),-Math.atan(g)]);}}
+  const im=new THREE.InstancedMesh(poolG,poolMat,P_.length);im.frustumCulled=false;im.renderOrder=2;P_.forEach(([x,y,z,a,b],i)=>{_dbO.position.set(x,y,z);_dbO.rotation.set(b,a,0,'YXZ');_dbO.updateMatrix();im.setMatrixAt(i,_dbO.matrix);});_dbO.rotation.set(0,0,0,'XYZ');scene.add(im);POOLS.add(im);yield;});
+
 /* ---- the lighthouse on Capo Lanterna ---- */
 dmLater(function*(){const S=DMSITES.light,x=S.x+2,z=S.z+4,y=S.y,b=new GB(true),W=0xf6f2e8,B=0x2f6fb0;b.m=null;b.tube([0,-3,0],[0,1.4,0],4.4,4.1,20,0xd8ccb0);b.tube([0,1.4,0],[0,1.41,0],4.1,3.3,20,0xe8dec8);for(let i=0;i<6;i++){const r0=3.1-i*.17,r1=3.1-(i+1)*.17;b.fd=[0,0,1,.95];b.tube([0,1.4+i*3.9,0],[0,1.4+(i+1)*3.9,0],r0,r1,24,i%2?B:W);}b.fd=null;const t=1.4+6*3.9;
   b.tube([0,t-.6,0],[0,t,0],2.1,3.0,24,W);b.tube([0,t,0],[0,t+.25,0],3.0,3.0,24,0xd8d0bc,true);for(let i=0;i<20;i++){const a=i/20*6.283,e=(i+1)/20*6.283,p=(q,v)=>[Math.sin(q)*2.85,t+v,Math.cos(q)*2.85];b.tube(p(a,.25),p(a,1.25),.025,.025,4,0x23262a);for(const v of[.75,1.25])b.tube(p(a,v),p(e,v),.022,.022,4,0x23262a);}
