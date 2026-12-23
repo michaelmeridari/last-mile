@@ -344,7 +344,7 @@ const TCAR={uCar:{value:new THREE.Vector4(0,-9e4,0,1)}},TCAR_GL='uniform vec4 uC
     const p=railP(clamp(T.s,0,RAIL.len)),l=6*Math.abs(T.v)*.9;x+=p.tx*d*Math.min(250,l);z+=p.tz*d*Math.min(250,l);}f(x,z,ms);};}
 /* where your eyes are: leaning with the carriage, sitting or standing. The seats near you go to sit.js as you pass them */
 {const f=updateSit;updateSit=(dt,live)=>{const T=P.foot&&aboardTrain();if(T)SITS.t=1;f(dt,live);if(!T||TRV.on.foot<0)return;
-  const s=CINE.sit,q=s?trainIn(T,s.x,s.z):trainIn(T,FT.x,FT.z),C=q[2],h=s?1.17:1.65+Math.sin(FT.bob)*.035+(FT.hop||0),y=s?s.yaw-C.yaw:0,p=carPoint(C,q[0]-(s?Math.sin(y)*.1:0),FL+h,q[1]-C.c.z-(s?Math.cos(y)*.1:0)),a=FT.yaw-C.yaw,c=Math.cos(a),n=Math.sin(a);
+  const s=CINE.sit,q=s?trainIn(T,s.x,s.z):trainIn(T,FT.x,FT.z),C=q[2],h=s?1.17:1.65+Math.sin(FT.bob)*.035*VIEWK.k+(FT.hop||0),y=s?s.yaw-C.yaw:0,p=carPoint(C,q[0]-(s?Math.sin(y)*.1:0),FL+h,q[1]-C.c.z-(s?Math.cos(y)*.1:0)),a=FT.yaw-C.yaw,c=Math.cos(a),n=Math.sin(a);
   rig.position.set(p[0],p[1],p[2]);leanG.rotation.x=C.pitch*c-C.roll*n;leanG.rotation.z=C.pitch*n+C.roll*c;
   SITS.list=[];if(!s)TSEATS.forEach((o,i)=>{if(Math.abs(o.z-q[1])<2.4&&!T.taken.has(i)){const w=trainOut(T,o.x,o.z);SITS.list.push({x:w[0],y:w[1],z:w[2],yaw:w[3].yaw+o.yaw,open:false});}});};}
 

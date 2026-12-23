@@ -252,7 +252,7 @@ function riderPose(c,q,wave){const H=q.H,o=H.o,sc=H.scale,F=c.fp?1:0,g=o.g,ph=o.
   courierLegs(c,.62);
   if(c.head){c.helmet.visible=true;c.face.visible=!!c.kit.open;c.head.rotation.set(lean*.55-.04,-st*.32+(q.rlook||0)*.8,0);}
   return hy;}
-function horseEye(q){/* your eyes: most of the bounce is taken out, and nearly all of the tipping */const H=q.H,sc=H.scale;const e=H.seat*sc+.80,b=(H.bob||0)*sc*.42;HO.cy=HO.cy?lerp(HO.cy,q.by,1-Math.exp(-(HO.dt||.016)*(HO.ja?18:11))):q.by;return HO.cy+e+b;}
+function horseEye(q){/* your eyes: most of the bounce is taken out, and nearly all of the tipping */const H=q.H,sc=H.scale;const e=H.seat*sc+.80,b=(H.bob||0)*sc*.42*VIEWK.k;HO.cy=HO.cy?lerp(HO.cy,q.by,1-Math.exp(-(HO.dt||.016)*(HO.ja?18:11))):q.by;return HO.cy+e+b;}
 
 /* ---- clods and sand thrown up behind ---- */
 const HCL={n:60,i:0,p:[],im:null,live:0};
