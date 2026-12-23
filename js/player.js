@@ -26,6 +26,7 @@ addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT'&&e.target.type==='text')return;const k=gameKey(e);if(rawKey(e)==='tab'&&started)e.preventDefault();if(!k)return;keys[k]=true;
   if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();
   if(!started)return;
+  if(e.repeat&&/^(e|b|p|n|x|h|c|k|tab|escape)$/.test(k))return;   /* holding one of these down is one press, not thirty */
   if(boardOpen){if(/^[1-9]$/.test(k))menuPick(+k-1);if(k==='escape'||k==='e')closeBoard();return;}
   if(snek.on&&['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)){snekKey(k);return;}
   if(k==='escape'&&phoneOpen){setPhone(false);return;}
@@ -34,6 +35,7 @@ addEventListener('keydown',e=>{
   if(k==='e'&&!e.repeat&&borderUse())return;
   if(k==='e'&&!P.foot&&!e.repeat)indicate(1);if(k==='q'&&!P.foot&&!e.repeat)indicate(-1);
   if(k==='e'&&P.foot){if(!(P.foot&&!P.inside&&!nearLoc()&&talk()))interact();}
+  if(POL.st==='ask'&&/^[1-3]$/.test(k))return;   /* that's an answer for the officer (police.js) */
   if(wearKey(k,e.repeat))return;
   if(k==='h'){W.horizon=!W.horizon;$('hz').textContent='Lean: '+(W.horizon?'locked':'on');toast(W.horizon?'Horizon locked':'Camera leans with the bike');}
   if(k==='c'){W.lookLock=!W.lookLock;toast(W.lookLock?'Free look locked':'Free look returns to centre');}

@@ -31,6 +31,8 @@ function polHeard(a){if(!Array.isArray(a)||a.length<10)return null;const n=a.map
 const onCircuit=()=>Math.hypot(P.pos.x-TRK.x,P.pos.z-TRK.z)<260;
 function offence(k,chance,over){POL.rec={k,over:over||0};if(POL.st||POL.cool>0||MSG.step!==9||AB.bike>=0||onCircuit()||Math.random()>chance*.5)return;startStop(k,over||0);}
 function polCrash(){bikeHurt(16);offence('crash',.55);}
+/* who ran into whom: v is the car. Yours if you were the one closing the gap; standing still, it never is */
+function crashMine(v){const m=v.mesh.position,dx=P.pos.x-m.x,dz=P.pos.z-m.z,l=Math.hypot(dx,dz)||1,you=P.v*(Math.sin(P.yaw)*dx+Math.cos(P.yaw)*dz)/l,car=v.speed*(-Math.sin(v.yaw)*dx-Math.cos(v.yaw)*dz)/l;return P.v>1.5&&you>Math.max(1.2,car);}
 function watchRiding(dt){
   const r=P.road,kmh=P.v*3.6;
   /* breadcrumbs, for the patrol car to follow */

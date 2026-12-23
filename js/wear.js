@@ -19,5 +19,15 @@ function wearShow(v){WEAR.on=v;WEAR.t=7;$('wearP').hidden=!v;if(v)wearDraw();}
 function wearPick(i){const[k,n]=WEAR_K[i],s=LOOKS_[k],on=wearHas(k);WEAR.t=7;if(on)WEAR.last[k]=LOOK[s];const v=on?wearOff(k):wearNext(k);if(v<0){toast('You don\'t own a scarf yet','Purl & Ply in Varnholt has a wall of them');return;}
   LOOK=LOOK.slice();LOOK[s]=v;saveStyle();try{localStorage.setItem('lm-worn',JSON.stringify(WEAR.last));}catch(_){}sfx('step-wood',.12);wearDraw();}
 /* true when the key was for this */
-function wearKey(k,rep){if(k==='h'&&P.foot){if(!rep)wearShow(!WEAR.on);return true;}if(WEAR.on&&/^[1-3]$/.test(k)){if(!rep)wearPick(+k-1);return true;}return false;}
+function wearKey(k,rep){if(k==='h'&&byBike()&&petFacing(P.pos.x,P.pos.z,.35)){if(!rep){wearShow(false);kitMenu();}return true;}if(k==='h'&&P.foot){if(!rep)wearShow(!WEAR.on);return true;}if(WEAR.on&&/^[1-3]$/.test(k)){if(!rep)wearPick(+k-1);return true;}return false;}
 function wearTick(dt){if(WEAR.on&&((WEAR.t-=dt)<0||!P.foot||boardOpen||phoneOpen||paused))wearShow(false);}
+
+/* ---------- H beside your bike: what's fitted, and what it says to people ----------
+   Winter fittings you own go on and off here as well as at a garage. Buying them is still done in Norvale. */
+const HORNS=[['coop-horn','The usual horn','Polite. Two notes'],['car-horn','Car horn','Off a saloon that didn\'t need it any more'],['truck-horn','Lorry horn','Bigger than the bike'],['ferry-horn','Ferry horn','They can hear you on the island'],['shop-bell','Shop bell','Ding. Customer'],['cow-bell','Cow bell','Traditional, in places'],['race-beep','Start beep','Three, two, one']];
+let HORN=0;try{HORN=clamp(Math.floor(+localStorage.getItem('lm-horn')||0),0,HORNS.length-1);}catch(_){}
+const hornOf=i=>SFX[(HORNS[i]||HORNS[0])[0]]?HORNS[i][0]:'coop-horn';
+function kitMenu(msg,at){const m=nvBits(),L=NVITEM.filter(q=>NVX.own.has(q.k)).map(q=>{const on=!!(m&NVBIT[q.k]);return{label:q.n,sub:q.s,price:on?'Take off':'Fit',act:()=>{const b=NVBIT[q.k];let n=m;if(on)n&=~b;else{if(b<3)n&=~3;n|=b;}NVX.fit[FLEET[FLT.on].id]=n;nvKeep();sfx('gear-up',.6);kitMenu(q.n+(on?' off':' on'),q.k);}};});
+  const h=HORNS[HORN];L.push({label:'Horn: '+h[1].toLowerCase(),sub:h[2],price:'Change',act:()=>hornMenu()});if(!NVX.own.size)L.push({label:'Winter fittings',sub:'Tyres, studs, heated grips, fog lamps, a bell. The garage in Varnholt sells them',price:'None yet',off:true,why:'',act:()=>{}});
+  L.push({label:'Done',sub:'',act:()=>closeBoard()});openMenu(msg||'Your bike',L);}
+function hornMenu(msg){const L=HORNS.map((h,i)=>({label:h[1],sub:h[2],price:i===HORN?'On the bike':'Fit',act:()=>{HORN=i;try{localStorage.setItem('lm-horn',i);}catch(_){}sfx(hornOf(i),.6);hornMenu(h[1]+' fitted');}}));L.push({label:'Back',sub:'',act:()=>kitMenu()});openMenu(msg||'Horn',L);}

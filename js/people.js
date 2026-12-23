@@ -29,6 +29,8 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
     else if(po>1.5&&po<2.5&&sd>0.){sh=.10;el=.10;ou=1.55;ez=1.25+.38*sin(uTime*8.5);in_=0.;}
     else if(po>3.5){if(sd<0.){sh=.34;el=1.30;in_=.85;}else{float g=smoothstep(.1,.8,sin(uTime*.9+f))*(.7+.3*sin(uTime*3.1));sh=.12+.22*g;el=.42+.95*g;in_=.35;}}
     else if(po>2.5){float g=sin(uTime*.7+f*2.+sd*.8);sh=.34+.07*g;el=.98+.10*sin(uTime*1.1+f+sd);in_=.50+.08*g;ou=.10;}
+    /* a hand holding a phone is palm up, with the phone lying in it */
+    if(sd>0.&&po>.5&&po<1.2&&o<39.5)ry(p,n,vec3(.214,0.,0.),-1.5708*smoothstep(.94,.895,y0));
     if(e>0.){vec3 E=vec3(sd*.206*b,1.13,0.);rx(p,n,E,el*e);rz(p,n,E,sd*ez*e);ry(p,n,E,sd*in_*e);}
     vec3 S=vec3(sd*.185*b,1.385,0.);rx(p,n,S,sh);rz(p,n,S,sd*ou);p.y+=br*.004;}
   else if(l>4.5&&l<8.5){float sd=l<6.5?-1.:1.,s1=sd*w,c1=sd*c,un=max(0.,-sd*ws);   /* s1: how far forward, c1>0 while swinging through */

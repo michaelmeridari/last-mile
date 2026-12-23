@@ -85,7 +85,7 @@ function myState(){
   s.$=homeState();
   s.SH=shedState();   /* petting and shearing: petting.js, shearing.js */
   s.B=FLT.on||null;   /* which bike: its place in FLEET, fleet.js */
-  s.V=borderState();s.nk=nvBits()||null;s.dk=dmBits()||null;s.N2=nvState();   /* winter fittings, nvextras.js; doors, curtains and taps in Varnholt, nvtown.js */
+  s.V=borderState();if(HORN)s.hk=HORN;s.nk=nvBits()||null;s.dk=dmBits()||null;s.N2=nvState();   /* winter fittings, nvextras.js; doors, curtains and taps in Varnholt, nvtown.js */
   trainState(s,r1);shiftState(s);
   s.SD=sledState();   /* out with the dogs: sledrun.js */
   s.HO=horseState();s.S=skiState();   /* on skis or the chairlift: ski.js */
@@ -170,7 +170,7 @@ function updateMates(dt,live){
     m.bk.steer.rotation.y=-s.steer*(.08+.22*Math.max(0,1-s.v/18));for(const w of[m.bk.front,m.bk.rear])w.rotation.x-=s.v*dt/m.bk.R;
     if(m.bk.standMesh)m.bk.standMesh.visible=s.foot;setBikeInd(m.bk,s.ind);bendBike(m.bk,s.dmg);fitTune(m.bk,s.tune);setBikeCargo(m.bk,s.job&&s.job.at==='bike'?s.job:null);m.hp.visible=!s.foot&&s.light!==2&&FX.night.value>.08;m.hp.scale.set(1,1,s.light===1?1.9:1);m.lens.color.setHex(s.light===2?0x59564c:0xfff6dc);
     m.wv=Math.max(0,m.wv-dt);
-    if(s.horn!==s.hornSeen){if(s.hornSeen!==undefined&&live)sfxAt('coop-horn',1.2,m.x,m.y+1,m.z);s.hornSeen=s.horn;}
+    if(s.horn!==s.hornSeen){if(s.hornSeen!==undefined&&live)sfxAt(hornOf(Math.floor(num(s.raw&&s.raw.hk,0,HORNS.length-1,0))),1.2,m.x,m.y+1,m.z);s.hornSeen=s.horn;}
     if(s.wave!==s.waveSeen){if(s.waveSeen!==undefined)m.wv=2.4;s.waveSeen=s.wave;}
     lidGoes(m.lid,s.foot,m.bk.g,s.inside&&s.room&&Math.hypot(s.fx-INN.x,s.fz-INN.z)<11?s.room:0);
     m.seat.g.visible=!s.foot;m.walk.g.visible=s.foot;for(const h of m.bk.hands)h.visible=!s.foot;
@@ -216,7 +216,7 @@ function jumpToMate(){
   P.foot=false;P.v=0;P.pos.set(m.x-(-Math.sin(m.yaw))*7,m.y,m.z-(-Math.cos(m.yaw))*7);P.pos.y=surfaceH(P.pos.x,P.pos.z,m.y);P.yaw=m.yaw;lookYaw=lookPitch=0;trafficFill=true;
 }
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'||e.repeat||!started||paused||boardOpen||phoneOpen)return;const k=gameKey(e);
-  if(k==='g'){if(P.foot){COOP.wave++;COOP.waveT=2.4;}else{COOP.horn++;sfx('coop-horn',.7);}}
+  if(k==='g'){if(P.foot){COOP.wave++;COOP.waveT=2.4;}else{COOP.horn++;sfx(hornOf(HORN),.7);}}
   if(k==='j')rideAlong();if(k==='u')jumpToMate();});
 
 /* ---- every frame ---- */

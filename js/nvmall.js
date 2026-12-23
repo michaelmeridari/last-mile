@@ -274,6 +274,8 @@ function*buildNvHall(){
   /* ---- upstairs ---- */
 /* the railing stops where the way across the back begins */
   const RZ=SZ1+.07,gal=sd=>{const x0=sd*(PX+.1),x1=sd*11.2;flat(Math.min(x0,x1),Math.max(x0,x1),-IZ,IZ,.03,1,0x8a6242);
+    /* the front end of it, floor to rafters */
+    {const a=Math.min(sd*PX,x1),c=Math.max(sd*PX,x1),T=x=>hallRoof(x)-GY-.02;b.st(4);b.quad([c,0,IZ],[a,0,IZ],[a,T(a),IZ],[c,T(c),IZ],tim);b.st(7);b.box(a,.03,IZ-.03,c,.17,IZ,timD,true);}
     b.st(7);b.box(sd*PX-.07,1.0,RZ-.14,sd*PX+.07,1.09,IZ,timD,true);b.box(sd*PX-.05,.06,RZ-.12,sd*PX+.05,.14,IZ,timD,true);b.box(sd*PX-.075,.06,SZ1-.075,sd*PX+.075,1.16,SZ1+.075,timD,true);const n=Math.round((IZ-RZ)/.42);for(let i=0;i<n;i++){const z=RZ+.2+i*(IZ-RZ-.3)/n;b.box(sd*PX-.02,.1,z-.075,sd*PX+.02,1.0,z+.075,i%2?timL:tim);if(i%6===3){b.st(0);b.box(sd*PX-.028,.45,z-.05,sd*PX+.028,.65,z+.05,i%12===3?maroon:0x2f5a4a,true);b.st(7);}}};
   const up=(sd,z0,z1,fl,o)=>{const x0=sd*11.2,x1=sd*IX,a=Math.min(x0,x1),c=Math.max(x0,x1);flat(a,c,z0,z1,.032,...fl);wall('z',x1,-sd,z0,z1,2.75,o);const top=x=>hallRoof(x)-GY-.2;
     for(const[z,s]of[[z0,1],[z1,-1]]){const fr=z===IZ&&s<0,H=fr?[[10.4,12.6,.94,2.64],[14.6,16.8,.94,2.64]].map(([p,q,y0,y1])=>[Math.min(sd*p,sd*q),Math.max(sd*p,sd*q),y0,y1]):[];wall('x',z,s,a,c,2.75,o,H.length?H:undefined);b.st(4);const l=[a,2.75,z],r=[c,2.75,z],tr=[c,Math.max(2.75,top(c)),z],tl=[a,Math.max(2.75,top(a)),z];s>0?b.quad(l,r,tr,tl,tim):b.quad(r,l,tl,tr,tim);}

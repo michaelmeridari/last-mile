@@ -121,7 +121,8 @@ function updateTraffic(dt,live){
       const gap=al-o.halfLen-v.halfLen;const ok=Math.max(0,o.speed*Math.max(0,Math.cos(o.yaw-v.yaw)));
       target=Math.min(target,gap<2.5?0:ok+(gap-8)*.45);}
     /* something parked at the side: move over and go round it, if there's room */
-    v.dg=undefined;if(v.e.r.cls!=='roundabout'&&v.e.r.cls!=='slip')for(const u of users){if(u.v>.4||Math.abs(u.y-mp.y)>3)continue;const rx=u.x-mp.x,rz=u.z-mp.z,al=rx*fx+rz*fz;if(al<-v.halfLen-(u.hl||1)-1||al>42)continue;
+    v.dg=undefined;const lightsAhead=(v.dir>0?v.e.b:v.e.a).sig&&(v.dir>0?v.e.s1-v.s:v.s-v.e.s0)<75;   /* that's a queue, not somebody parked */
+    if(!lightsAhead&&v.e.r.cls!=='roundabout'&&v.e.r.cls!=='slip')for(const u of users){if(u.v>.4||Math.abs(u.y-mp.y)>3)continue;const rx=u.x-mp.x,rz=u.z-mp.z,al=rx*fx+rz*fz;if(al<-v.halfLen-(u.hl||1)-1||al>42)continue;
       const U=v.lane+rx*lx+rz*lz,need=v.halfWid+(u.hw||.4)+.4;if(Math.abs(U-v.lt)<need&&v.lt-(U-need)<2.9&&U-need>(v.e.bwd?-.2:1.2))v.dg=Math.min(v.dg??99,U-need);}
     v.pb=false;for(const u of users){const rx=u.x-mp.x,rz=u.z-mp.z,al=rx*fx+rz*fz,lt=rx*lx+rz*lz;
       if(al>0&&al<40&&Math.abs(lt)<(u.v>.4?2.2:v.halfWid+(u.hw||.4)+.25)&&Math.abs(u.y-mp.y)<3){const gap=al-v.halfLen-(u.hl||1),pv=Math.max(0,u.v*(u.fx*fx+u.fz*fz));
@@ -157,7 +158,10 @@ function updateTraffic(dt,live){
     if(!v.on)continue;
     /* the lanes close up before a dual carriageway ends */
     if(v.e.r.cls==='dual'&&v.next&&v.next.e.r.cls!=='dual'&&(v.dir>0?v.e.s1-v.s:v.s-v.e.s0)<190)v.lt=LANES.dual[0];
-    {const L=v.dg??v.lt;v.lane+=clamp(L-v.lane,-2.4*dt,2.4*dt);}
+    /* sideways only as fast as the wheels allow, and never into somebody alongside */
+    {const L=v.dg??v.lt,m=Math.min(2.4,v.speed*.45)*dt;let k=clamp(L-v.lane,-m,m);
+      if(k)for(const u of users){const rx=u.x-mp.x,rz=u.z-mp.z,al=rx*fx+rz*fz,lt=rx*lx+rz*lz;if(Math.abs(al)<v.halfLen+(u.hl||1)+.8&&Math.abs(u.y-mp.y)<3&&lt*k>0&&Math.abs(lt)<v.halfWid+(u.hw||.4)+.7){k=0;break;}}
+      v.lane+=k;}
     const t=laneXYZ(v),k=1-Math.exp(-dt*7);
     mp.x+=(t.x-mp.x)*k;mp.z+=(t.z-mp.z)*k;mp.y+=(t.y-mp.y)*Math.min(1,k*1.5);
     const yaw=Math.atan2(-t.tx,-t.tz);let dy=yaw-v.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));v.yaw+=dy*Math.min(1,dt*6);v.mesh.rotation.y=v.yaw;
@@ -174,6 +178,7 @@ function updateTraffic(dt,live){
       if(P.crashT<=0&&!P.inside&&Math.abs(py-mp.y)<2.5){const fx2=-Math.sin(v.yaw),fz2=-Math.cos(v.yaw),rx=px-mp.x,rz=pz-mp.z,al=rx*fx2+rz*fz2,lt=rx*(-fz2)+rz*fx2;
         if(Math.abs(al)<v.halfLen+.9&&Math.abs(lt)<v.halfWid+.45){P.crashT=1.5;const push=Math.sign(lt)||1;
           if(P.foot){FT.x+=(-fz2)*push*2.2;FT.z+=fx2*push*2.2;P.shake=1;sfx('crash',.6);}
+          else if(!crashMine(v)){P.pos.x+=(-fz2)*push*.7;P.pos.z+=fx2*push*.7;P.shake=.5;sfx('crash',.35);toast('The driver holds a hand up','Their fault. No harm done');}
           else{polCrash();P.v=Math.min(P.v*.25,8);P.pos.x+=(-fz2)*push*1.6;P.pos.z+=fx2*push*1.6;P.shake=1;let dmg=0;if(bikeLoaded()){dmg=P.job.tier.fragile?30:15;P.job.cond=Math.max(0,P.job.cond-dmg);}
             sfx('crash',.9);$('flash').style.opacity=.45;setTimeout(()=>$('flash').style.opacity=0,120);}
           v.speed=0;}}}

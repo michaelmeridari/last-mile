@@ -2,7 +2,7 @@
    The game's own code always asks about the default key ('e', 'b' ...). gameKey(event) turns whatever was really
    pressed into that, so rebinding happens in one place. Arrow keys, Esc and the numbers in menus stay fixed. */
 const KEY_GROUPS=[
-  ['Riding',[['w','Throttle'],['s','Brake, or walk the bike back'],[' ','Handbrake (on foot: jump)'],['a','Steer left'],['d','Steer right'],['q','Indicate left'],['e','Indicate right (on foot: use)'],['l','Lights: dipped, full beam, off'],['x','Speed limiter off'],['h','Horizon lock (on foot: hat, scarf, gloves)'],['c','Lock free look'],['r','Ring recovery']]],
+  ['Riding',[['w','Throttle'],['s','Brake, or walk the bike back'],[' ','Handbrake (on foot: jump)'],['a','Steer left'],['d','Steer right'],['q','Indicate left'],['e','Indicate right (on foot: use)'],['l','Lights: dipped, full beam, off'],['x','Speed limiter off'],['h','Horizon lock (on foot: hat, scarf, gloves. By the bike: fittings, horn)'],['c','Lock free look'],['r','Ring recovery']]],
   ['Out and about',[['b','Get off or on the bike'],['f','Refuel (hold)'],['shift','Run'],['tab','Phone'],['m','Full map'],['v','See yourself while dancing']]],
   ['Sound',[['1','Radio dial (on foot: next station)'],['[','Radio quieter'],[']','Radio louder'],['n','Mute everything']]],
   ['With a mate',[['g','Beep, or wave on foot'],['j','Join their delivery'],['u','Hop to where they are']]],
