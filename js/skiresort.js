@@ -108,9 +108,9 @@ const skLampM=new THREE.MeshBasicMaterial({color:0xffe9c0}),skWinM=new THREE.Mes
 /* timber, steel and people under the floodlights: a little of that light on everything */
 const skFurn=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'skfurn',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,.84,.56)*uNight*.62;'});
 const SKGLOW=[];              /* {x,y,z,r,c:[r,g,b]} */
-const glowMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{n:FX.night,px:{value:600},rain:FX.rain},vertexShader:'attribute vec4 aC;uniform float px,n;varying vec3 c;varying float a;void main(){c=aC.rgb;vec4 v=viewMatrix*modelMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;float d=max(.4,-v.z);float s=px*aC.a/d;a=n*min(1.,s/2.2)*(1.-smoothstep(3500.,5200.,d))*smoothstep(1.2,5.,d);gl_PointSize=clamp(s,2.2,220.);}',
+const skGlowMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{n:FX.night,px:{value:600},rain:FX.rain},vertexShader:'attribute vec4 aC;uniform float px,n;varying vec3 c;varying float a;void main(){c=aC.rgb;vec4 v=viewMatrix*modelMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;float d=max(.4,-v.z);float s=px*aC.a/d;a=n*min(1.,s/2.2)*(1.-smoothstep(3500.,5200.,d))*smoothstep(1.2,5.,d);gl_PointSize=clamp(s,2.2,220.);}',
   fragmentShader:'uniform float rain;varying vec3 c;varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;float g=pow(max(0.,1.-d),2.6)*(.75+.5*rain)+smoothstep(.16,.05,d)*.8;if(g*a<.004)discard;gl_FragColor=vec4(c*g*a,1.);}'});
-function skGlows(list){const g=new THREE.BufferGeometry(),n=list.length,p=new Float32Array(n*3),c=new Float32Array(n*4);list.forEach((q,i)=>{p.set([q.x,q.y,q.z],i*3);c.set([...q.c,q.r],i*4);});g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aC',new THREE.BufferAttribute(c,4));const m=new THREE.Points(g,glowMat);m.frustumCulled=false;m.renderOrder=4;scene.add(m);return m;}
+function skGlows(list){const g=new THREE.BufferGeometry(),n=list.length,p=new Float32Array(n*3),c=new Float32Array(n*4);list.forEach((q,i)=>{p.set([q.x,q.y,q.z],i*3);c.set([...q.c,q.r],i*4);});g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aC',new THREE.BufferAttribute(c,4));const m=new THREE.Points(g,skGlowMat);m.frustumCulled=false;m.renderOrder=4;scene.add(m);return m;}
 /* everything fixed goes in one group per end, so it can be switched off when you're far away */
 const SKG=[new THREE.Group(),new THREE.Group()];for(const g of SKG){g.visible=false;scene.add(g);}
 const skMesh=(b,mat,end)=>{const m=new THREE.Mesh(b.build?b.build():b,mat);m.castShadow=m.receiveShadow=true;SKG[end].add(m);return m;};
@@ -315,6 +315,6 @@ const SKGLOWM=skGlows(SKGLOW);
 /* called every frame by skiTick: what's worth drawing, and how bright the lamps are */
 let _skcar=false;
 function resortTick(dt,cx,cz){const n=FX.night.value,a=Math.hypot(cx-SKB.x,cz-SKB.z),[tx,tz]=skW(SKB.L,0),b=Math.hypot(cx-tx,cz-tz);SKG[0].visible=a<1900;SKG[1].visible=b<1500;skLampM.color.setRGB(1,.90,.70).multiplyScalar(.62+.6*n);
-  SKGLOWM.visible=n>.04&&Math.min(a,b)<5200;glowMat.uniforms.px.value=renderer.domElement.height*.5;
+  SKGLOWM.visible=n>.04&&Math.min(a,b)<5200;skGlowMat.uniforms.px.value=renderer.domElement.height*.5;
   if(!_skcar&&a<700){_skcar=true;const s=seed;for(const c of SKB.cars){const v={mesh:new THREE.Group(),nv:true};makeOwnCar(v,['hatch','estate','van','hatch','estate'][SKB.cars.indexOf(c)]in CAR_TYPES?['hatch','estate','van','hatch','estate'][SKB.cars.indexOf(c)]:Object.keys(CAR_TYPES)[SKB.cars.indexOf(c)%4]);v.pool.visible=false;const y=skiY(c.x,c.z);v.mesh.position.set(c.x,y+.02,c.z);v.mesh.rotation.y=c.yaw;SKG[0].add(v.mesh);
       const g=new GB();g.box(-.62,1.50,-.2,.62,1.58,1.2,SK_ICE);v.mesh.add(new THREE.Mesh(g.build(),skFurn));}seed=s;}}
