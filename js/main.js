@@ -194,7 +194,7 @@ function frame(now){
   if(live&&(HM.cur||HM.spot))pr=homePrompt();
   if(live&&P.job){const c=cargoSpot();if(c)pr=cargoPrompt(c)+(c==='lift'?'  ·  B: Get on the bike':'');}
   if(live&&aboard()>=0)pr=ferryPrompt()||pr;
-  if(live)pr=bikesPrompt(pr);
+  pr=gdPrompt(pr,live);if(live)pr=bikesPrompt(pr);
   if(live)pr=borderPrompt()||pr;
   fireTick(dt);if(live){petTick(dt);pr=petPrompt(pr);}else PET.o=null;
   pr=sledPrompt(horsePrompt(shiftOver(skiPrompt(sitPrompt(shiftPrompt(pr,live),live),live),live),live),live);if(DMR.prompt)pr=DMR.prompt(pr,live);
