@@ -43,7 +43,7 @@ function visaCard(){const v=VISA,k=JSON.stringify(v)+(document.fonts&&document.f
   row('Number',v.no,28,446,38,420);g.strokeStyle='rgba(138,42,58,.25)';g.lineWidth=2;g.beginPath();g.moveTo(28,512);g.lineTo(w-28,512);g.stroke();
   row('Good for','Border posts and trains',28,544,27,424);
   /* the stamp */
-  g.save();g.translate(330,622);g.rotate(-.10);g.strokeStyle=g.fillStyle='rgba(138,42,58,.86)';g.lineWidth=5;g.strokeRect(-128,-34,256,68);g.textAlign='center';g.font='900 27px Rubik, sans-serif';g.fillText('MULTIPLE ENTRIES',0,10);g.restore();
+  g.save();g.translate(330,622);g.rotate(-.10);g.strokeStyle=g.fillStyle='rgba(138,42,58,.86)';g.lineWidth=5;g.strokeRect(-128,-34,256,68);g.textAlign='center';g.font='900 24px Rubik, sans-serif';g.fillText('MULTIPLE ENTRIES',0,9);g.restore();
   norvCrest(g,68,626,84);WALV.card=c;WALV.cardK=k;return c;}
 
 /* ---- the Wallet app ---- */
