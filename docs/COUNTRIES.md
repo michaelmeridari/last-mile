@@ -37,7 +37,8 @@ Nothing is taken down again but road surfaces, tiles and spare sounds, which com
 5. The heavy scripts go in `files`, not in index.html. They run in that order, in the same shared scope, so top-level names must still be unique
    across the game. Whatever the rest of the game calls before they've come needs a stand-in in `stubs`. Fetched files count towards the 512 file limit.
 6. In those, soon({land:'dalmalio'}, fn) for the whole country and soon({x, z}, fn) for one place. Make fn a function* with a yield between parts
-   for anything over about 10 ms. soon({land:'dalmalio'},()=>landFar(LANDS.dalmalio)) gives it its far hills.
+   for anything over about 10 ms. Its far hills go in the light script instead, as
+   soon({far:'dalmalio'},()=>landFar(LANDS.dalmalio)): they show on the horizon from 14 km, long before the rest is wanted.
 7. Rooms: build the shell at once and what's in it with roomLater (js/buildings.js). Whatever has a number that co-op sends (doors, curtains, homes)
    needs a number of its own that doesn't depend on what has been built: homes in Norvale do that with nvFinish and `nh`.
 8. The border: the posts are there. Without `open` anyone may cross. With open(){return ...} and closed:'"what the officer says"' you decide. For a desk

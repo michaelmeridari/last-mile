@@ -27,14 +27,15 @@
 
      soon(o,fn)       build something later. o.land: once you're within LAND_NEAR of that country, in the order they were asked for.
                       o.x,o.z: once you're within o.r (900 m) of the spot, and at the latest before you're within o.must (90 m) of it.
-                      Both together: the country first. Gives back the step: step.done, and step.then(fn) to do something after it
+                      Both together: the country first. o.far: once that country could show on the horizon, for its far hills only.
+                      Gives back the step: step.done, and step.then(fn) to do something after it
      landReady(k)     are its scripts and country-wide steps all done?
      landRoad(...)    one more road, met up with the ones already there
      landsAll()       build the lot, now (for tests); a promise
    Riding up to a border nobody waits: the barrier just stays down until the country behind it is there (border.js). Set down
    somewhere by any other means (a lift to your mate, the hotel, the train coming out of its tunnel) you see the cover until the
    things round you are ready, and only if they aren't already. */
-const LAND_NEAR=7500,LAND_FETCH=10500;
+const LAND_NEAR=7500,LAND_FETCH=10500,LAND_FAR=15000;      /* the last: from where its hills show on the horizon (the camera sees 14 km) */
 const LANDS={aldmoor:{k:'aldmoor',name:'Aldmoor',x0:WB.x0,x1:WB.x1,z0:NV_Z,z1:WB.z1,flag:[0x243a5a,0xe8812a,0xefe8d6]},
   norvale:{k:'norvale',name:'Norvale',x0:MAPDATA.norvale.bounds[0]*KM,x1:MAPDATA.norvale.bounds[2]*KM,z0:-MAPDATA.norvale.bounds[3]*KM,z1:NV_Z,flag:[0x8a2a3a,0xf0d060,0x8a2a3a]}};
 const LSTEP=[],LREADY=[];     /* steps still to come; ones whose turn it is */
@@ -55,7 +56,7 @@ function landRun(L){const i=L.at||0;if(L.txt[i]==null)return false;
   const s=document.createElement('script');s.textContent=L.txt[i]+'\n//# sourceURL='+L.files[i];document.head.appendChild(s);s.remove();L.txt[i]='';L.at=i+1;L.ran=L.at>=L.files.length;return true;}
 
 /* ---- the queue ---- */
-function soon(o,fn){const s={land:o.land||null,x:o.x,z:o.z,r:o.r||900,must:o.must||90,fn,it:null,done:false,after:[],then(f){if(s.done)f();else s.after.push(f);return s;}};
+function soon(o,fn){const s={land:o.land||null,far:o.far||null,x:o.x,z:o.z,r:o.r||900,must:o.must||90,fn,it:null,done:false,after:[],then(f){if(s.done)f();else s.after.push(f);return s;}};
   if(s.land&&s.x===undefined)LANDS[s.land].left++;LSTEP.push(s);LWT.scan=0;return s;}
 function stepRun(s,all){   /* one slice of it; true when it's finished */
   if(!s.it){const r=s.fn();if(r&&typeof r.next==='function')s.it=r;else return stepEnd(s);}
@@ -74,7 +75,7 @@ function updateLands(now){const x=bodyX(),z=bodyZ(),t0=performance.now();
   if(t0>LWT.scan){LWT.scan=t0+300;
     for(const k in LANDS){const L=LANDS[k];if(L.on&&L.ran)continue;const d=landDist(L,x,z);
       if(!L.txt&&L.files.length&&(d<LAND_FETCH||[...COOP.mates.values()].some(m=>landDist(L,m.x,m.z)<LAND_NEAR)))landFetch(L);if(d<LAND_NEAR)L.on=true;}
-    LREADY.length=0;for(const s of LSTEP)if((!s.land||LANDS[s.land].on&&LANDS[s.land].ran)&&(s.x===undefined||Math.abs(s.x-x)<s.r&&Math.abs(s.z-z)<s.r))LREADY.push(s);}
+    LREADY.length=0;for(const s of LSTEP)if((!s.far||landDist(LANDS[s.far],x,z)<LAND_FAR)&&(!s.land||LANDS[s.land].on&&LANDS[s.land].ran)&&(s.x===undefined||Math.abs(s.x-x)<s.r&&Math.abs(s.z-z)<s.r))LREADY.push(s);}
   const miss=landMissing(x,z),far=LWT.jump&&started&&groundMissing(x,z);if(!miss&&!far)LWT.jump=false;
   if(started){if(LWT.jump&&!LWT.on)landCover(true);else if(LWT.on&&!miss&&!far)landCover(false);else if(miss&&!LWT.on&&!landReady(landOf(x,z)))landCover(true);}
   /* a country's scripts first, one a frame; then whole steps, or slices of them */

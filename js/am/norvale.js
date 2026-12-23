@@ -148,7 +148,7 @@ function norvaleRoads(){
   for(const r of NVROADS)if(r.tunnel)for(const e of[0,1]){const p=r.pts[e?r.n-1:0],s=e?-1:1;PORTALS.push({x:p.x,z:p.z,y:p.y,tx:p.tx*s,tz:p.tz*s,hw:r.half+1.6,hh:r.half>8?8.6:6.6,road:r});}
   nvHomeLanes();      /* js/nvhomes.js: after every other road, so none of them moves */
   sledBed();          /* js/am/sledtrack.js: the sled dogs' track, which isn't a road */
-  railBed();soon({land:'norvale'},nvFar);
+  railBed();soon({far:'norvale'},nvFar);
 }
 /* ---- the railway's bed: {pts:[{x,y,z,s,tx,tz,tun}], len, half, tunnels:[[s0,s1]]}. No track is laid here ---- */
 const RAIL={pts:[],len:0,half:4.5,tunnels:[],bb:null};
