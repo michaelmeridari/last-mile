@@ -218,7 +218,7 @@ let _dmgV=null;
 Object.assign(DMGE,{
   close(){return Math.abs(DMW.gel.x-bodyX())<90&&Math.abs(DMW.gel.z-bodyZ())<90;},
   home(){return P.foot&&Math.hypot(DMW.gel.x-FT.x,DMW.gel.z-FT.z)<16;},
-  ticket:dmgTicket,gap:(i,c)=>(i>=7&&i<=9?8:i===6?18:i<3?24:20)*(c>1?.62:1),quit:()=>({q:0,pay:0}),
+  ticket:dmgTicket,gap:(i,c)=>i===1&&c>1?3.5:(i>=7&&i<=9?8:i===6?18:i<3?24:20)*(c>1?.62:1),quit:()=>({q:0,pay:0}),
   hold(T){const S=SHF.on,G=DMGE;return S.t-S.born[T.i]-T.wait<60&&(G.cur===T.i||dmgMates().some(o=>o.q.cur===T.i));},
   far(){const G=DMGE;G.spot=null;G.guests=[];if(G.crowd)for(const k in G.crowd)G.crowd[k].count=0;for(const V of[...(G.vw||[]),G.myV,G.maV])if(V)V.g.visible=false;for(const B of G.bub||[])if(B)B.m.visible=false;G.scoop[1].visible=G.ball[1].visible=false;wkHush(true);},
   tick(dt,live){const G=DMGE,S=dmgShift(),me=dmgOn();G.t+=dt;const nt=FX.night.value>.45;if(G.crowd&&nt!==G.nt){G.nt=nt;for(const m of[...Object.values(G.crowd),G.bossM])m.material=nt?pplInMat:pplMat;}
