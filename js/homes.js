@@ -513,7 +513,7 @@ function farmLand(B){const G=(x,z)=>groundH(x,z),L={sheep:[],cow:[]},p=new GB(),
         if(last)addRect((x+last[0])/2,(z+last[2])/2,.1,Math.hypot(x-last[0],z-last[2])/2,Math.atan2(x-last[0],z-last[2]),Math.min(y,last[1])-3,Math.min(y,last[1])+HOPOVER);last=[x,y,z,gate];}});
     for(let k=0;k<n;k++){const[x,z]=W(lerp(x0+2.5,x1-2.5,r()),lerp(z0+2.5,z1-2.5,r()));if(nearRoad(x,z,4)||waterAt(x,z)!==null)continue;L[kind].push([x,G(x,z)-.02,z,r()*6.28,(kind==='cow'?.92:.88)+r()*.2]);addCirc(x,z,kind==='cow'?.75:.4);}}
   const g=B.land=new THREE.Group();scene.add(g);const f=new THREE.Mesh(p.build(),furnMat);f.position.set(B.x,0,B.z);f.castShadow=true;g.add(f);
-  for(const k in L){const im=new THREE.InstancedMesh(k==='cow'?cowG:sheepG,k==='cow'?cowMat:sheepMat,L[k].length);im.frustumCulled=false;L[k].forEach((q,i)=>{_o.position.set(q[0],q[1],q[2]);_o.rotation.set(0,q[3],0);_o.scale.setScalar(q[4]);_o.updateMatrix();im.setMatrixAt(i,_o.matrix);});g.add(im);}
+  for(const k in L){const im=new THREE.InstancedMesh(k==='cow'?cowG:sheepG,k==='cow'?cowMat:sheepMat,L[k].length);im.frustumCulled=false;L[k].forEach((q,i)=>{_o.position.set(q[0],q[1],q[2]);_o.rotation.set(0,q[3],0);_o.scale.setScalar(q[4]);_o.updateMatrix();im.setMatrixAt(i,_o.matrix);});g.add(im);L[k].im=im;}
   HERDS.set('farm',L);   /* so they moo, and count for the wildlife book */
   {const t={mesh:new THREE.Group()};makeOwnCar(t,'tractor');if(t.pool)t.pool.visible=false;const[x,z]=W(19.6,2.4);t.mesh.position.set(x,B.y+.06,z);t.mesh.rotation.y=B.g.rotation.y+2.7;g.add(t.mesh);addRect(x,z,1.15,2.2,t.mesh.rotation.y);}}
 /* the lifts and everything else that only the tower has */

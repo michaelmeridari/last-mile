@@ -83,6 +83,7 @@ function myState(){
   s.a=LOOK;   /* what you're wearing: see style.js */
   if(P.job&&P.job.shift)s.j=shiftJobOut(P.job);else if(P.job){const t=TIERS.indexOf(P.job.tier);if(!P.job.key)P.job.key=Math.random().toString(36).slice(2,10);s.j=[P.job.key,t,TIERS[t].cargo.indexOf(P.job.cargo),towns.indexOf(P.job.dest),Math.round(P.job.left),Math.round(P.job.cond),P.job.pay,['bay','hand','bike','shelf'].indexOf(P.job.at),towns.indexOf(P.job.from)];}
   s.$=homeState();
+  s.SH=shedState();   /* petting and shearing: petting.js, shearing.js */
   s.B=FLT.on||null;   /* which bike: its place in FLEET, fleet.js */
   s.V=borderState();s.nk=nvBits()||null;s.N2=nvState();   /* winter fittings, nvextras.js; doors, curtains and taps in Varnholt, nvtown.js */
   trainState(s,r1);shiftState(s);

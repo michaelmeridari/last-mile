@@ -1581,5 +1581,40 @@
  "clock-tick": {
   "prompt": "One slow deep tick of a large old tower clock heard from the room behind it, wooden, soft, no music.",
   "seconds": 0.5
+ },
+ "shear-loop": {
+  "prompt": "Seamless loop of electric sheep shearing clippers running steadily, close up, warm low buzz, no voices, no music.",
+  "seconds": 5,
+  "loop": true
+ },
+ "fleece": {
+  "prompt": "A heavy soft wool fleece being gathered up in both arms, thick muffled rustle, no voices.",
+  "seconds": 1.5,
+  "takes": 2
+ },
+ "fleece-throw": {
+  "prompt": "A big wool fleece thrown out flat, a soft whoosh of air then a heavy muffled flop on wooden slats.",
+  "seconds": 1.5,
+  "takes": 2
+ },
+ "shed-sit": {
+  "prompt": "A sheep gently tipped to sit on wooden boards, hooves scuffing, a soft thump and a puff of breath.",
+  "seconds": 1.5,
+  "takes": 2
+ },
+ "shed-gate": {
+  "prompt": "A light metal sheep hurdle gate unlatched and swung on a farm, short clink and rattle.",
+  "seconds": 1.2,
+  "takes": 2
+ },
+ "alpaca": {
+  "prompt": "A single alpaca humming softly and curiously, close up, gentle nasal mmm, no other sounds.",
+  "seconds": 2,
+  "takes": 3
+ },
+ "canary": {
+  "prompt": "A pet canary in a small quiet room, a few bright chirps and a short trill.",
+  "seconds": 2,
+  "takes": 2
  }
 }

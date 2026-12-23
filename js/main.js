@@ -157,7 +157,7 @@ function frame(now){
   $('wet').style.opacity=(dry||snowy?0:W.rain*.85).toFixed(2);
   $('frost').style.opacity=cold.toFixed(2);
 
-  /* rings pulse */
+  petLate(dt,live);   /* petting.js, and through it shearing.js: hands, and where your eyes are while you're using them */
 
   const gear=Math.min(BT.gears,1+Math.floor(P.v/BT.gear));
   /* audio */
