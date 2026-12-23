@@ -66,11 +66,11 @@ function skiPose(c,o){const w=skiGear(c,o.kind),B=SKIKIT[o.kind].board,tm=FX.tim
       /* hands out in front, together when you tuck, planting and pushing when you pole along */
       const px=pu*(ps*.5+.5);c.wr[i].set(s*(lerp(.335,F?.245:.155,cr)+.06*pl+(o.air?.10:0)+dn*.22),lerp(F?1.06:1.02,F?.84:.80,cr)+(o.air?.10:0)-s*(o.st||0)*.07+pu*.10*ps-dn*.10+(o.wave&&i?.62:0),lerp(F?-.60:-.42,F?-.66:-.50,cr)+pu*(.10-.26*ps)+dn*.25);P1.set(s*.85,-.45,.35);const e=bend(c.sho[i],c.wr[i],ARM[0]*rc,ARM[1]*rc,P1,c.j);c.mitt[i].visible=false;_sv1.subVectors(c.wr[i],e).normalize();courierArm(c,i,e);
       _sv2.set(s*(lerp(.22,F?.10:.02,cr)+dn*.8),-lerp(.80,F?.80:.22,cr)+dn*.4-pu*.2,lerp(F?.30:.58,F?.45:.98,cr)-pu*(.25+.35*ps)).normalize();skHold(w,i,c.wr[i],_sv1,_sv2);}
-    courierLegs(c,.24);}
+    c.skA=-1;courierLegs(c,.24);}
   else{/* sideways on: the left foot leads, so your body faces the right of the way you're going */
     const hy=lerp(.80,.58,cr)-dn*.32,sw=(o.st||0);courierTrunk(c,-.02,hy,.05+sw*.05,lerp(.16,.50,cr)+sw*.12-dn*.5,.34+wob,-.05,.10,0);w.sk[0].position.set(0,0,0);w.sk[0].rotation.set(0,Math.PI/2,0);w.sk[0].scale.z=c.fp?1.45:1;
     for(const i of[0,1]){const s=i?1:-1;c.an[i].set(s*.27,.150+(o.air?.06:0)+dn*.12,0);c.boot[i].rotation.set(0,-s*.22,0,'YXZ');P1.set(s*.5,-.6,.6);c.wr[i].set(s*(.52-.10*cr)-.02,hy+(i?.14:.20)+(o.air?.14:0)+s*sw*.10+(o.wave&&!i?.42:0),-.16-(i?0:.10)+wob*2);const e=bend(c.sho[i],c.wr[i],ARM[0]*1.04,ARM[1]*1.04,P1,c.j);c.mitt[i].visible=true;courierArm(c,i,e);}
-    w.sk[0].position.y=c.an[0].y-.150;courierLegs(c,.42);}
+    w.sk[0].position.y=c.an[0].y-.150;c.skA=-1;courierLegs(c,.42);}
   if(c.head){c.helmet.visible=true;c.face.visible=true;c.head.rotation.set(B?-.05:-.30*cr+.02,B?1.15:-(o.st||0)*.25,0);if(c.helmet.visible)c.face.visible=!!c.kit.open;}}
 /* on the chair, with whatever's on your feet */
 function skiSitPose(c,kind){courierSit(c);if(c.head){c.helmet.visible=kind>=0;c.face.visible=kind<0||!!c.kit.open;}if(kind<0){if(c.ski)skiGearOff(c);return;}const w=skiGear(c,kind),B=SKIKIT[kind].board,tm=FX.time.value;
