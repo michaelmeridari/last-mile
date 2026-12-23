@@ -117,7 +117,7 @@ DMRD.kinds.b={n:4,eye:[0,1.20,-.06],ahead:()=>false,
   heard(s,i){if(i&1)return{};if(s.length<10)return null;return{x:30000+d3(s,0)/20,z:d3(s,3)/20-22000,yaw:d2(s,6)/1300,v:(d1(s,8)-12)/4,st:(d1(s,9)-45)/40};},
   mate(m,q){const s=m.s.shf;if(s&&s.hands&&s.hands.id==='P'){q.up=1;const b=DMBO.B[q.i>>1],[x,z]=toWorld(b.sh,DMBK.x-.40,DMBK.z);m.walk.sit=0;m.walk.g.position.set(x,b.sh.y,z);m.walk.g.rotation.set(0,b.yaw-Math.PI/2,0);m.fx=x;m.fz=z;m.fy=b.sh.y;m.fyaw=b.yaw-Math.PI/2;}else q.up=0;},
   gone(o){const b=DMBO.B[o.seat>>1];b.tie=null;if(!(o.seat&1)){b.by=[FT.x,FT.z];b.v=0;}DMBO.h=null;},
-  tick(dt,live){dmbTick(dt,live);},shut(){if(DMBO.ready&&DMBO.vis!==false){DMBO.vis=false;for(const b of DMBO.B)b.g.visible=b.wake.visible=false;}}};
+  tick(dt,live){dmbTick(dt,live);},shut(){DMBO.spot=null;if(DMBO.ready&&DMBO.vis!==false){DMBO.vis=false;for(const b of DMBO.B)b.g.visible=b.wake.visible=false;}}};
 /* a mate aboard who's busy with a pot */
 const dmbHand=b=>{const q=dmrdMates('b').find(q=>q.v.i>>1===b.i&&q.m.s.shf&&q.m.s.shf.bo);return q?q.m:null;};
 /* a landing within reach, going gently */

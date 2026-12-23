@@ -74,7 +74,7 @@ DMRD.kinds.k={n:4,eye:[0,.90,.20],tip:-.10,ahead:()=>true,near:()=>DMKA.ready&&M
   out(o){const D=DMKA,k=D.K[o.seat],R=D.R;return c2((k.x+150)*27)+c2((k.z+150)*27)+c2(((k.yaw%6.28319)+6.28319)%6.28319*1300)+c1(k.v*4+12)+c1(k.st*40+45)+(R?c3(Math.round(R.t0*20)%753571)+c1(R.pace-60)+c3(Math.max(0,D.q+100)*10)+c2(D.fin*20):'');},
   heard(s,i){if(s.length<8)return null;const h={x:d2(s,0)/27-150,z:d2(s,2)/27-150,yaw:d2(s,4)/1300,v:(d1(s,6)-12)/4,st:(d1(s,7)-45)/40,R:null,q:0,fin:0};if(s.length>=17){let t=d3(s,8);const n=TT()*20,M=753571;t+=Math.round((n-t)/M)*M;h.R=dmkRace(t/20,d1(s,11)+60);h.q=d3(s,12)/10-100;h.fin=d2(s,15)/20;}return h;},
   gone(o){const k=DMKA.K[o.seat];Object.assign(k,dmkNewKart(o.seat));DMKA.R=null;},
-  tick(dt,live){dmkTick(dt,live);},shut(){if(DMKA.ready&&DMKA.on!==false){DMKA.on=false;DMKA.g.visible=false;}}};
+  tick(dt,live){dmkTick(dt,live);},shut(){DMKA.spot=null;if(DMKA.ready&&DMKA.on!==false){DMKA.on=false;DMKA.g.visible=false;}}};
 
 /* ---------- what it looks like ---------- */
 /* a kart, nose at -z, on its wheels at 0. n: its number */
@@ -125,8 +125,8 @@ dmLater(function*(){const D=DMKA,K=DMKT,g=D.g=new THREE.Group();g.position.set(K
   yield;
   /* karts */
   D.wheel=new THREE.InstancedMesh(dmkWheelG(),dmbM,36);D.wheel.frustumCulled=false;D.wheel.castShadow=GFX.q>=2;g.add(D.wheel);
-  const mk=(col,num)=>{const m=new THREE.Mesh(dmkBody(col),dmbM);m.castShadow=GFX.q>=2;m.rotation.order='YXZ';const t=canTex(128,128,(q)=>{q.clearRect(0,0,128,128);q.fillStyle='#fff';q.beginPath();q.arc(64,64,58,0,7);q.fill();q.fillStyle='#17181c';q.font='900 78px Rubik, sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(num,64,69);}),M=new THREE.MeshLambertMaterial({map:t,transparent:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8});for(const[s,x,y,z,rx,ry]of[[.24,0,.255,-.88,-1.35,0],[.17,.655,.185,0,0,Math.PI/2],[.17,-.655,.185,0,0,-Math.PI/2]]){const q=new THREE.Mesh(new THREE.PlaneGeometry(s,s),M);q.position.set(x,y,z);q.rotation.set(rx,ry,0,'YXZ');m.add(q);}g.add(m);return m;};
-  for(const k of D.K)k.m=mk(K.col[k.i],k.i+1);for(const b of D.bots)b.m=mk(K.who[b.n][1],[81,3,12,7,22][b.n]);
+  yield;const mk=(col,num)=>{const m=new THREE.Mesh(dmkBody(col),dmbM);m.castShadow=GFX.q>=2;m.rotation.order='YXZ';const t=canTex(128,128,(q)=>{q.clearRect(0,0,128,128);q.fillStyle='#fff';q.beginPath();q.arc(64,64,58,0,7);q.fill();q.fillStyle='#17181c';q.font='900 78px Rubik, sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(num,64,69);}),M=new THREE.MeshLambertMaterial({map:t,transparent:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8});for(const[s,x,y,z,rx,ry]of[[.24,0,.255,-.88,-1.35,0],[.17,.655,.185,0,0,Math.PI/2],[.17,-.655,.185,0,0,-Math.PI/2]]){const q=new THREE.Mesh(new THREE.PlaneGeometry(s,s),M);q.position.set(x,y,z);q.rotation.set(rx,ry,0,'YXZ');m.add(q);}g.add(m);return m;};
+  for(const k of D.K)k.m=mk(K.col[k.i],k.i+1);yield;for(const b of D.bots)b.m=mk(K.who[b.n][1],[81,3,12,7,22][b.n]);yield;
   D.sw=[0,1,2,3].map(i=>{const w=dmbMesh(p=>{for(let k=0;k<18;k++){const a=k/18*6.283,e=(k+1)/18*6.283;p.tube([Math.cos(a)*.135,Math.sin(a)*.125,0],[Math.cos(e)*.135,Math.sin(e)*.125,0],.014,.014,7,0x1c1d20);}p.box(-.13,-.012,-.006,.13,.012,.006,0x9aa0a6,true);p.box(-.052,-.034,.004,.052,.042,.016,0x23252a,true);});w.position.set(0,.545,-.155);w.rotation.order='YXZ';w.rotation.x=-.52;D.K[i].m.add(w);return w;});
   /* a little screen up on the nose, clear of your hands */
   {const c=document.createElement('canvas');c.width=192;c.height=128;D.dc=c;D.dt=new THREE.CanvasTexture(c);D.dm=new THREE.Mesh(new THREE.PlaneGeometry(.21,.14),new THREE.MeshBasicMaterial({map:D.dt}));D.dm.position.set(0,.70,-.44);D.dm.rotation.x=-.18;D.dm.add(new THREE.Mesh(new THREE.BoxGeometry(.225,.155,.02).translate(0,0,-.012),new THREE.MeshLambertMaterial({color:0x17181c})));}

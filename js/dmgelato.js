@@ -91,9 +91,9 @@ dmLater(function*(){const G=DMGE,A=DMW.gel,y=DMSITES.harbour.y+.045,g=G.g=new TH
   for(const s of[-1,1]){B(Math.min(s*W2,s*(W2-.10)),0,-2.05,Math.max(s*W2,s*(W2-.10)),1.05,1.0,MI);B(Math.min(s*W2,s*(W2-.12))-.01,1.05,-2.05,Math.max(s*W2,s*(W2-.12))+.01,1.10,1.0,CR);}
   B(-W2,0,-2.05,1.15,2.55,-1.95,CR);B(-W2,0,-2.09,1.15,1.05,-2.05,MI);B(-W2,1.05,-2.10,1.15,1.12,-2.05,PK);B(2.30,0,-2.05,W2,2.55,-1.95,CR);
   for(const x of[-W2+.06,W2-.06])for(const z of[-2.0,.94])b.tube([x,0,z],[x,2.62,z],.05,.05,8,0xffffff);b.tube([0,Y,.93],[0,2.62,.93],.035,.035,8,0xffffff);
-  /* roof and fascia, bulbs along it */
+  yield;/* roof and fascia, bulbs along it */
   B(-W2-.18,2.58,-2.22,W2+.18,2.70,1.16,0xfff6ea,0,0,true);B(-W2-.22,2.70,-2.26,W2+.22,3.02,1.20,PK);B(-W2-.26,3.02,-2.30,W2+.26,3.08,1.24,0xfff6ea);for(let i=0;i<19;i++)for(const z of[1.27,-2.33])bl.geo(new THREE.SphereGeometry(.042,8,6),0xffe2a0,new THREE.Matrix4().setPosition(-W2+i*.283,2.66,z));bl.tube([-1.2,2.55,-.7],[1.2,2.55,-.7],.03,.03,6,0xfff0d0);{const m=new THREE.Mesh(bl.build(),new THREE.MeshBasicMaterial({vertexColors:true}));m.position.set(A.x,y,A.z);scene.add(m);DMSTAT.push({m,x:A.x,z:A.z,far:900});for(const[z,k]of[[1.6,.75],[-3.2,.45]]){const q=new THREE.Mesh(poolG,poolMat);q.position.set(A.x,y+.10,A.z+z);q.scale.set(k,1,k);q.renderOrder=2;q.updateMatrixWorld();scene.add(q);POOLS.add(q);}}
-  /* an awning in cream and pink on the sea side, with a scalloped edge */
+  yield;/* an awning in cream and pink on the sea side, with a scalloped edge */
   {const n=19,x0=-W2-.15,w=(W2+.15)*2/n;for(let i=0;i<n;i++){const a=x0+i*w,e=a+w,c=i%2?0xfff6ea:PK,z0=1.18,z1=2.35,y0=2.98,y1=2.44;b.quad([a,y1,z1],[e,y1,z1],[e,y0,z0],[a,y0,z0],c);b.quad([e,y1-.02,z1],[a,y1-.02,z1],[a,y0-.02,z0],[e,y0-.02,z0],i%2?0xe8dccc:0xd88a9c);const m=(a+e)/2;for(const s of[1,-1]){const P_=[[a,y1,z1+.002*s],[a,y1-.12,z1+.002*s],[m,y1-.20,z1+.002*s],[e,y1-.12,z1+.002*s],[e,y1,z1+.002*s]];for(let k=1;k<4;k++)s>0?b.tri(P_[0],P_[k],P_[k+1],c):b.tri(P_[0],P_[k+1],P_[k],c);}}}
   {const m=dmStatic(b,A.x,A.z,y,0,1500,dmgM),q=m.geometry.attributes.color.array;/* pale paint in full sun would burn out */for(let i=0;i<q.length;i++)q[i]*=.66;}yield;
   /* the big cone on the roof */
@@ -112,19 +112,19 @@ dmLater(function*(){const G=DMGE,A=DMW.gel,y=DMSITES.harbour.y+.045,g=G.g=new TH
       for(const[a,c]of[[[u-hu-.008,w-hw-.008,u+hu+.008,w-hw],0],[[u-hu-.008,w+hw,u+hu+.008,w+hw+.008],0],[[u-hu-.008,w-hw,u-hu,w+hw],0],[[u+hu,w-hw,u+hu+.008,w+hw],0]])Q(a[0],.045,a[1],a[2],.074,a[3],0xc8d0d4);
       const V=(a,e)=>[u-hu+a*hu*2,H(a,e),-(w-hw+e*hw*2)],col=(a,e)=>{const C=new THREE.Color(F.c[0]).lerp(_dmgA.setHex(F.c[1]),clamp(.5+.9*Math.sin((e*2-1)*17+(a*2-1)*4+i*2)*.5,0,1)*.8);if(i===4&&vnoise(a*17+3,e*15+3)>.72)C.setHex(0x3a2014);return C;};
       {const k0=p.k;for(let e=0;e<=M;e++)for(let a=0;a<=N;a++){const A=a/N,E_=e/M,q=V(A,E_),nx=-(H(Math.min(1,A+.02),E_)-H(Math.max(0,A-.02),E_))/(.04*hu*2),nz=(H(A,Math.min(1,E_+.02))-H(A,Math.max(0,E_-.02)))/(.04*hw*2),l=Math.hypot(nx,1,nz);p.v(q[0],q[1],q[2],nx/l,1/l,nz/l,col(A,E_));}for(let e=0;e<M;e++)for(let a=0;a<N;a++){const k=k0+e*(N+1)+a;p.i.push(k,k+1,k+N+2,k,k+N+2,k+N+1);}}
-      /* something on top of each, so you can tell what it is */
+      if(i%2)yield;/* something on top of each, so you can tell what it is */
       const gx=u+.075,gw=w+.055,top=.098;
       if(i===0||i===5)for(let k=0;k<3;k++)p.geo(new THREE.CylinderGeometry(.026,.026,.005,20),(C,x,yy,z)=>{const dx=x-(gx-k*.028),dz=z+gw,d=Math.hypot(dx,dz);C.setHex(d>.0225?(i?0xe06a1c:0xf0c820):(i?0xe8452a:0xfaf0a0));if(d<.022&&Math.abs(Math.sin(Math.atan2(dz,dx)*4))<.15)C.setHex(0xfff6d8);},new THREE.Matrix4().makeRotationX(-.5+k*.1).setPosition(gx-k*.028,top+k*.006,-gw));
       else if(i===1)for(let k=0;k<3;k++){const x=gx-k*.036,z=gw+(k%2)*.012;p.geo(new THREE.ConeGeometry(.017,.032,12).rotateX(Math.PI),(C,a,b_)=>C.setHex(Math.sin(a*900)*Math.sin(b_*700)>.6?0xf0c860:0xc8202c),new THREE.Matrix4().setPosition(x,top+.008,-z));p.tube([x,top+.024,-z],[x,top+.030,-z],.013,.004,7,0x4f8a34,true);}
       else if(i===2)for(let k=0;k<9;k++)ball(gx-.04+(r()-.5)*.09,top-.004,gw+(r()-.5)*.05,.008,k%2?0x7a9a3a:0xb89a6a,.7);
       else if(i===3)for(let k=0;k<4;k++){p.at(X-(gx-k*.026),Y+top+.004,gw+(k%2)*.02,k*.8);p.cbox(0,0,0,.034,.006,.022,k%2?0x3a1c0e:0xf0e2c4,true);p.m={x:X,y:Y,z:0,co:-1,si:0};}
       else for(let k=0;k<7;k++){p.at(X-(gx-.04+(r()-.5)*.09),Y+top,gw+(r()-.5)*.05,k);p.cbox(0,0,0,.022,.004,.010,0x3a2014,true);p.m={x:X,y:Y,z:0,co:-1,si:0};}}
-    /* a sheet of curved glass between them and it, its rail, and the ledge you hand things over */
+    yield;/* a sheet of curved glass between them and it, its rail, and the ledge you hand things over */
     for(const u of[-.50,.50])p.tube([u,.0,-.94],[u,.20,-.965],.006,.006,7,0xd8dde0);p.tube([-.50,.20,-.965],[.50,.20,-.965],.006,.006,7,0xd8dde0);
     /* cones on their side in a holder, cups in a stack, each on its own board */
     {const[u,w]=DMG_K.c.at;Q(u-.105,0,w-.075,u+.105,.012,w+.075,WD);Q(u-.105,.060,w-.075,u+.105,.070,w+.075,WD);for(const a of[-.1,.1])for(const e of[-.07,.07])p.tube([u+a*.97,0,-(w+e)],[u+a*.97,.062,-(w+e)],.006,.006,6,WD);const cg=dmgGeo().c;for(let k=0;k<6;k++){const mm=new THREE.Matrix4().setPosition(X-(u-.068+(k%3)*.068),Y+.022,w-.034+(k/3|0)*.068);const C0=cg.attributes.color;const q=p.m;p.m=null;p.geo(cg,(c,a,b_,d,i)=>{const j=cg.index?cg.index.getX(i):i;c.setRGB(C0.getX(j),C0.getY(j),C0.getZ(j));},mm);p.m=q;}}
     {const[u,w]=DMG_K.p.at,cg=dmgGeo().p,C0=cg.attributes.color;Q(u-.075,0,w-.075,u+.075,.012,w+.075,WD);for(let k=0;k<5;k++){const q=p.m;p.m=null;p.geo(cg,(c,a,b_,d,i)=>{const j=cg.index?cg.index.getX(i):i;c.setRGB(C0.getX(j),C0.getY(j),C0.getZ(j));},new THREE.Matrix4().setPosition(X-u,Y+.012+k*.014,w));p.m=q;}}
-    /* sprinkles, wafers, cherries */
+    yield;/* sprinkles, wafers, cherries */
     {const[u,w]=DMG_T.s.at;p.tube([u,0,-w],[u,.050,-w],.052,.056,22,0x58b8c8);p.tube([u,.040,-w],[u,.0405,-w],.050,.050,20,0xf6d8e4,true);for(let k=0;k<70;k++){const a=k*2.4,d=.046*Math.sqrt(k/70);p.at(X-(u+Math.cos(a)*d),Y+.043+r()*.004,w+Math.sin(a)*d,r()*6);p.cbox(0,0,0,.010,.003,.003,DMG_BITC[k%6]);}p.m={x:X,y:Y,z:0,co:-1,si:0};}
     {const[u,w]=DMG_T.w.at;p.tube([u,0,-w],[u,.075,-w],.046,.050,20,0xf0ead8);for(let k=0;k<7;k++){const a=k*.9;p.at(X-(u+Math.cos(a)*.022),Y+.03,w+Math.sin(a)*.022,a);p.cbox(0,.055,0,.034,.11,.005,k%2?0xe0aa62:0xd09a50,true);}p.m={x:X,y:Y,z:0,co:-1,si:0};}
     {const[u,w]=DMG_T.h.at;p.tube([u,0,-w],[u,.045,-w],.045,.056,22,0xffffff);for(let k=0;k<16;k++){const a=k*2.4,d=.040*Math.sqrt((k%10+.4)/10);ball(u+Math.cos(a)*d,.045+(k>9?.018:0),w+Math.sin(a)*d,.0135,k%3?0xc4122c:0xd83a48);}}
