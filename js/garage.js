@@ -27,6 +27,7 @@ function garageMenu(){const sh=P.inside,far=Math.hypot(P.pos.x-sh.x,P.pos.z-sh.z
     if(d>40)L.push({label:'Patch it up',sub:'Enough to get you home. It\'ll still look a state',price:'£'+p,off:P.cash<p,why:'You can\'t cover that either',act:work(30,p,'Bike patched up')});
     if(d>=65&&P.cash<p)L.push({label:'Bodge it, on the slate',sub:'We\'ll get it running. You owe us',price:'£'+Math.round(p*1.3),act:work(60,Math.round(p*1.3),'Bodged repair, on the slate')});}
   L.push({label:'Respray',sub:'Any colour you like, as long as we\'ve got it',price:'£60',off:P.cash<60,why:'Not enough cash',act:()=>openMenu('What colour?',BIKECOLS.map(([n,c],i)=>({label:n,sub:i===COOP.col?'That\'s what it is now':'',tag:' ',col:'#fff',off:i===COOP.col,act:()=>{P.cash-=60;ledger('Respray',-60);closeBoard();blackout(()=>{COOP.col=i;try{localStorage.setItem('lm-col',i);}catch(_){}paintOwnBike();note('Bank','£60 · Respray, '+n.toLowerCase());});}})))});
+  if(FLT.own.length>1)L.push({label:'Your bikes',sub:'Leave this one with us and take another',price:'Free',act:()=>myBikesMenu(garageMenu)});
   L.push({label:'Tune the bike',sub:'Acceleration, top speed, braking, handling, turning',price:'From £90',act:()=>tuneMenu()});
   L.push({label:'Change the gauges',sub:'Old clocks or modern screens. Fitted now: '+GAUGES[GAUGE.on].n.toLowerCase(),price:'From £70',act:()=>gaugeMenu()});
   openMenu(sh.name,L);}
@@ -43,8 +44,9 @@ function skint(){if(P.cash<0&&!P.loan&&MSG.step===9&&!told('bank'))tell('dispatc
 /* ---- bent bits: mirrors droop, the mudguard goes skew, the tank dents and the paint scuffs ---- */
 function bendBike(bk,d){const q=Math.round((d||0)/4);if(bk.bentQ===q)return;bk.bentQ=q;const s=bk.soft,k=smooth(12,95,d),k2=smooth(50,100,d);
   s.mirs.forEach((m,i)=>{m.rotation.z=(m.userData.rz??(m.userData.rz=m.rotation.z))+(i?-k2*.55:k*.75);m.position.y=(m.userData.py??(m.userData.py=m.position.y))-(i?k2*.02:k*.045);});
-  s.mg.rotation.y=Math.PI/2+k*.22;s.mg.position.x=k*.03;s.hl.rotation.y=-k*.30;s.hl.rotation.z=k2*.18;bk.yoke.rotation.z=k*.075;s.ex.rotation.z=k2*.35;s.ex.position.y=.52-k*.05;
-  for(const m of[s.tank,s.tail]){const P_=m.geometry.attributes.position,B=m.userData.base||(m.userData.base=P_.array.slice());for(let i=0;i<P_.count;i++){const x=B[i*3],y=B[i*3+1],z=B[i*3+2],n=vnoise(x*17+40,z*17+y*13+40),f=1-k*Math.max(0,n-.36)*1.35;P_.setXYZ(i,x*f,y*(1-k*Math.max(0,n-.45)*1.1),z*(1-k*Math.max(0,n-.6)*.3));}P_.needsUpdate=true;m.geometry.computeVertexNormals();}
+  s.mg.rotation.y=(s.mgY??Math.PI/2)+k*.22;s.mg.position.x=k*.03;s.hl.rotation.y=-k*.30;s.hl.rotation.z=k2*.18;bk.yoke.rotation.z=k*.075;s.ex.rotation.z=k2*.35;s.ex.position.y=(s.exY??.52)-k*.05;
+  const DF=s.exY===undefined?17:6,DA=s.exY===undefined?1.35:.9;   /* longer, shallower dents in the smooth old tanks */
+  for(const m of[s.tank,s.tail]){const P_=m.geometry.attributes.position,B=m.userData.base||(m.userData.base=P_.array.slice());for(let i=0;i<P_.count;i++){const x=B[i*3],y=B[i*3+1],z=B[i*3+2],n=vnoise(x*DF+40,z*DF+y*DF*.765+40),f=1-k*Math.max(0,n-.36)*DA;P_.setXYZ(i,x*f,y*(1-k*Math.max(0,n-.45)*1.1),z*(1-k*Math.max(0,n-.6)*.3));}P_.needsUpdate=true;m.geometry.computeVertexNormals();}
   const c=bk.baseCol===undefined?bk.bodyMat.color.getHex():bk.baseCol;bk.baseCol=c;bk.bodyMat.color.setHex(c).lerp(_scuff,k*.55);}
 const _scuff=new THREE.Color(0x3a3632);
 /* an amber engine light on the dash, then a cracked screen */

@@ -8,6 +8,7 @@ const STYLE={
   depot:{ext:0x4a5a7a,awn:0xffb347,signC:'#ffb347',floor:0x5a5d66,ceil:0xd0d4dc,back:0x8a9099,side:0x7a808a,front:0x747a84,counter:0x3a4a6a,top:0x22252e},
   garage:{ext:0x5a5f66,awn:0xb03a2a,signC:'#ffb347'},
   club:{ext:0x2a2433,awn:0x6a1f52,signC:'#ff7ac0'},
+  bikes:{ext:0x7d3b2e,awn:0x24443c,signC:'#ffd98a'},
   embassy:{ext:0xe8dcc2,awn:0x8a2a3a,signC:'#f0d060'},
   bank:{ext:0xb9b09a,awn:0x1f3a34,signC:'#ffd98a'},
   track:{ext:0x3a4452,awn:0xc4282a,signC:'#ffd84a'},
@@ -256,7 +257,8 @@ function furnishBank(b,g,r,rn){
   b.people.push(look(rn,{kind:'coat',x:-1.3+1.3,z:-2.75,yaw:0,pose:0}),look(rn,{x:7.75,y:-.01,z:.9,yaw:Math.PI/2,pose:10,kind:'staff',top:0x24443c}));
   b.plant(-8.1,5.8,1.3,rn);b.plant(8.1,5.8,1.3,rn);b.at(0,3.3,-6.6,0).st(0);b.m=null;for(const x of[-3.6,0,3.6])b.pendant(x,1.6,2.9,0xb08a4a);
 }
-const FURNISH={club:(...a)=>furnishClub(...a),embassy:(...a)=>furnishEmbassy(...a),
+const FURNISH={embassy:(...a)=>furnishEmbassy(...a),bikes:(...a)=>furnishBikes(...a),
+  club:(...a)=>furnishClub(...a),
   garage:furnishGarage,bank:furnishBank,track:furnishTrack,hotel:furnishHotel,depot:furnishDepot,
   cafe(b,g,r,rn){
     const zc=-4;
@@ -351,8 +353,10 @@ function parasol(g,x,z,c){const p=new GB();p.tube([0,0,0],[0,2.7,0],.04,.03,6,0x
 function cafeTerrace(g,r){
   g.updateMatrixWorld(true);const gy=g.rotation.y;
   const W=(x,z)=>g.localToWorld(new THREE.Vector3(x,0,z)),solid=(x,z,rad)=>{const p=W(x,z);addCirc(p.x,p.z,rad);},seat=(x,z,yaw,y)=>{const p=W(x,z);SEATS.push({open:true,x:p.x,z:p.z,y:p.y+y,yaw:yaw+gy});};
-  if(r.loc.type==='services'){
-    for(const[x,z]of[[-6,SD/2+4.5],[6,SD/2+4.5],[-6.5,SD/2+8.5],[6.5,SD/2+8.5]]){parasol(g,x,z,pick([0xc4523e,0x2f6a5a,0xd8a23a]));solid(x,z,.9);
+  /* picnic tables where there's a forecourt; a filling station right on a street has the little ones against its wall instead */
+  const PIC=[[-6,SD/2+4.5],[6,SD/2+4.5],[-6.5,SD/2+8.5],[6.5,SD/2+8.5]],roomy=PIC.every(([x,z])=>{const p=W(x,z);return!nearRoad(p.x,p.z,3.4);});
+  if(r.loc.type==='services'&&roomy){
+    for(const[x,z]of PIC){parasol(g,x,z,pick([0xc4523e,0x2f6a5a,0xd8a23a]));solid(x,z,.9);
       for(let k=0;k<3;k++){const a=k*2.1+.4;seat(x+Math.cos(a)*1.15,z+Math.sin(a)*1.15,Math.atan2(Math.cos(a),Math.sin(a)),-.02);}}
   } else {const p=new GB();
     for(const x of[-5.2,5.2]){const z=SD/2+1.55;p.tube([x,0,z],[x,.72,z],.035,.035,7,0x2e2e2e);p.tube([x,.72,z],[x,.75,z],.42,.42,18,0xd8d8d4,true);
@@ -360,13 +364,17 @@ function cafeTerrace(g,r){
       foodAt(g,pick(['mug','cup-saucer','cup-coffee']),x+.12,.76,z,.13,rr(0,6));solid(x,z,.5);}
     g.add(new THREE.Mesh(p.build(),furnMat));}
 }
-const LAMPSET={embassy:{amb:0x746a5e,lamp:0xffe2b8,lamps:[[-5.6,2.7,1.4,.9],[5.2,2.7,1.4,.9],[-2.6,2.4,-3.95,.7],[2.6,2.4,-3.95,.7],[0,3.6,-1,.9],[0,3.6,3.6,.9]]},club:{amb:0x9c9a98,lamp:0xf2f7ff,lamps:[[-5.6,4,-2.6,.8],[5.6,4,-2.6,.8],[-5.6,4,2.8,.8],[5.6,4,2.8,.8],[0,4,-1,.8],[0,4,4.6,.8]]},
+const LAMPSET={embassy:{amb:0x746a5e,lamp:0xffe2b8,lamps:[[-5.6,2.7,1.4,.9],[5.2,2.7,1.4,.9],[-2.6,2.4,-3.95,.7],[2.6,2.4,-3.95,.7],[0,3.6,-1,.9],[0,3.6,3.6,.9]]},
+  bikes:{amb:0x7e7a72,lamp:0xfff0d8,lamps:[[-5.8,4,-3.4,.95],[5.8,4,-3.4,.95],[-5.8,4,1.6,.95],[5.8,4,1.6,.95],[0,3.4,1.2,1.15],[0,4,-4.6,.85],[-5,4,5,.8],[5,4,5,.8]]},
+  club:{amb:0x9c9a98,lamp:0xf2f7ff,lamps:[[-5.6,4,-2.6,.8],[5.6,4,-2.6,.8],[-5.6,4,2.8,.8],[5.6,4,2.8,.8],[0,4,-1,.8],[0,4,4.6,.8]]},
   garage:{amb:0x74787c,lamp:0xf4f6ff,lamps:[[-5.4,4,-2,.9],[5.4,4,-2,.9],[-5.4,4,2.8,.9],[5.4,4,2.8,.9],[0,4,-5,.85],[0,4,0,.95],[0,4,4.4,.8]]},bank:{amb:0x7a7466,lamp:0xffe8c0,lamps:[[-5,3.8,-2.6,1],[5,3.8,-2.6,1],[-5,3.8,2.6,1],[5,3.8,2.6,1],[0,2.8,1.6,.9],[0,3.8,-5.2,.8]]},track:{amb:0x6a6660,lamp:0xffe4bc,lamps:[[-4.4,2.6,-3.6,1.1],[4.4,2.6,-3.6,1.1],[-4.4,2.6,2.6,1.1],[4.4,2.6,2.6,1.1],[0,3.4,-4.6,.9],[0,3.4,1,.9]]},hotel:{amb:0x6a6054,lamp:0xffdcae,lamps:[[-5,2.5,-4.69,1.05],[5,2.5,-4.69,1.05],[-5,2.5,-.6,1.05],[5,2.5,-.6,1.05],[0,3,-3.6,.8],[-5,3,3.6,1.05],[0,3.2,3.8,.9],[5,2.2,3.4,1.0]]},
   cafe:{amb:0x5e5448,lamp:0xffd9a4,lamps:[[-7.2,2.2,-1.5,0.78],[-7.2,2.2,2.2,0.78],[7.2,2.2,-1.5,0.78],[7.2,2.2,2.2,0.78],[-3.4,2.3,2.4,0.90],[3.4,2.3,2.4,0.90],[-2.4,2.2,-3.7,0.78],[2.4,2.2,-3.7,0.78],[0,3.6,-5.2,0.66]]},
   depot:{amb:0x7a8088,lamp:0xf0f4ff,lamps:[[-5.4,4,-3,0.88],[5.4,4,-3,0.88],[-5.4,4,2.6,0.88],[5.4,4,2.6,0.88],[0,4,-4.6,0.73],[0,4,0,0.99],[0,4,4.2,0.78]]},
   games:{amb:0x3c3458,lamp:0xc8b0ff,lamps:[[-6.4,3.4,-3,1.44],[-6.4,3.4,2.5,1.44],[6,3.2,-3.6,1.44],[6,3.2,0,1.44],[6,3.2,3.4,1.68],[0,3.6,-4.2,1.80],[0,3.7,1.4,2.04]]}};
 const ROOM_MATS={};for(const k in LAMPSET)ROOM_MATS[k]=roomMat(LAMPSET[k]);
-const FINISH={embassy:{floor:[1,0x8a6238],ceil:0xf3ecdd,wall:0xe9dcc0,dado:[4,0xa87444]},club:{floor:[2,0x4a4452],ceil:0x24202a,wall:0x4a3a58,dado:[4,0x2c2234]},
+const FINISH={embassy:{floor:[1,0x8a6238],ceil:0xf3ecdd,wall:0xe9dcc0,dado:[4,0xa87444]},
+  bikes:{floor:[1,0x8a6242],ceil:0xf1ead9,wall:0xdfd2b4,dado:[4,0x2c4a42]},
+  club:{floor:[2,0x4a4452],ceil:0x24202a,wall:0x4a3a58,dado:[4,0x2c2234]},
   garage:{floor:[2,0x7d8084],ceil:0xc4c8cc,wall:0xc2c4c0,dado:[0,0x4a4e54]},bank:{floor:[2,0xcfc8b8],ceil:0xf3ecdd,wall:0xded6c2,dado:[4,0x4a2f1f]},track:{floor:[1,0x6b5644],ceil:0xe9e6dd,wall:0xd2d0c6,dado:[4,0x3a4452]},hotel:{floor:[1,0x7a5236],ceil:0xf3ecdd,wall:0xd9cdb0,dado:[4,0x44605a]},cafe:{floor:[1,0x9a6b45],ceil:0xf1ead9,wall:0xe6d6b4,dado:[4,0x5b7c6e]},depot:{floor:[2,0x8d9094],ceil:0xc9ced4,wall:0xb9bec2,dado:[0,0x3d5a78]},games:{floor:[3,0x241c46],ceil:0x1a1433,wall:0x33275f,dado:[0,0x1f1840]}};
 const _extM={};
 function makeShell(r){
@@ -434,7 +442,9 @@ function shellAt(x,z){for(const sh of SHELLS){if(sh.unit)continue;if(sh.hw){cons
     if(Math.abs(sh.x-x)>12||Math.abs(sh.z-z)>12)continue;const[lx,lz]=toLocal(sh,x,z);if(Math.abs(lx)<SW/2-.3&&Math.abs(lz)<SD/2-.3)return sh;}return null;}
 function nearShellFront(x,z,r){let b=null,bd=r;for(const sh of SHELLS){const d=Math.hypot(sh.fx-x,sh.fz-z);if(d<bd){bd=d;b=sh;}}return b;}
 function roomSpot(){if(!P.inside)return null;const[lx,lz]=toLocal(P.inside,FT.x,FT.z);if(P.inside.type==='hotel')return hotelSpot(lx,lz);
-  if(P.inside.type==='club')return clubSpot(lx,lz);if(P.inside.type==='embassy')return Math.abs(lx)<4.4&&lz<-1.9&&lz>-3.6?'counter':null;
+  if(P.inside.type==='club')return clubSpot(lx,lz);
+  if(P.inside.type==='bikes')return bikesSpot(lx,lz);
+  if(P.inside.type==='embassy')return Math.abs(lx)<4.4&&lz<-1.9&&lz>-3.6?'counter':null;
   if(P.inside.type==='track')return lz<-1.4&&lz>-3.8&&Math.abs(Math.abs(lx)-4.4)<2.9?lx<0?'bets':'hire':null;if(P.inside.type==='bank')return Math.abs(lx)<5.2&&lz<-1.9?'counter':null;if(P.inside.type==='depot')return lx>-6.4&&lx<-.9&&lz>1.9&&lz<4.4?'counter':null;return Math.abs(lx)<4.5&&lz<.5?'counter':null;}
 
 /* ---------- parked bike (seen when on foot) ---------- */

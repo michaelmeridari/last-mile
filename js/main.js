@@ -49,7 +49,7 @@ function frame(now){
   const turn=tuneTurn(P.v,BT)*grip*Math.min(1,P.v/3);
   {const kick=hb&&P.v>4?P.steer*turn*dt*1.1:0;P.yaw-=kick;P.slide=clamp((P.slide||0)+kick,-.7,.7)*Math.exp(-dt*(hb?1.6:3.6));if(Math.abs(P.slide)<.002)P.slide=0;if(hb&&P.v<.5&&!P.rev)P.v=0;}
   P.yaw-=(P.steer+jitter)*turn*dt;
-  P.lean+=(P.steer*Math.min(P.v/18,1)*.42-P.lean)*Math.min(1,dt*6);
+  P.lean+=(P.steer*Math.min(P.v/18,1)*.42*BT.lean-P.lean)*Math.min(1,dt*6);
   /* walking the bike backwards: hold S while stopped */
   P.revHold=(brk&&!thr&&P.v<.3)?(P.revHold||0)+dt:0;
   P.rev=lerp(P.rev||0,P.revHold>.35?1.3:0,Math.min(1,dt*4));if(P.rev<.02)P.rev=0;
@@ -86,7 +86,7 @@ function frame(now){
   }
   if(FT.hop>0){FT.vy-=12.5*dt;FT.hop+=FT.vy*dt;if(FT.hop<=0||!P.foot){FT.hop=0;if(live&&P.foot){const[s,v]=footing();sfx(s,v*1.3);}}}
   if(live){
-    P.fuel=Math.max(0,P.fuel-(thr*.11+P.v*.00175)*dt);
+    P.fuel=Math.max(0,P.fuel-(thr*.11+P.v*.00175)*dt*BT.use);
     const drain=(night*.5+W.rain*.9)*(.2+P.v/45)*.55;
     const high=landOf(bodyX(),bodyZ())==='norvale'?(.06+.22*smooth(120,700,P.pos.y))*(.45+P.v/45)*.55:0;      /* the cold up a mountain */
     P.warm=clamp(P.warm-(drain+high)*dt+(drain+high<.08?.4*dt:0),0,100);
@@ -101,10 +101,11 @@ function frame(now){
   /* refuelling: park the bike by a pump, get off, hold F */
   const pumpHere=P.foot?nearPump(FT.x,FT.z,2.4):null,bikeAtPump=pumpHere&&Math.hypot(P.pos.x-pumpHere.x,P.pos.z-pumpHere.z)<5;
   if(live&&keys['f']&&bikeAtPump&&P.fuel<100){P.refuelling=true;
-    const add=Math.min(100-P.fuel,28*dt),cost=add*.9;if(P.cash>=cost){P.fuel+=add;P.cash-=cost;const lg=P.ledger&&P.ledger[P.ledger.length-1];if(lg&&lg[0]==='Fuel'&&P.fuelling)lg[1]-=cost;else ledger('Fuel',-cost);P.fuelling=true;}
+    const add=Math.min(100-P.fuel,28*dt),cost=add*.9*BT.litre;if(P.cash>=cost){P.fuel+=add;P.cash-=cost;const lg=P.ledger&&P.ledger[P.ledger.length-1];if(lg&&lg[0]==='Fuel'&&P.fuelling)lg[1]-=cost;else ledger('Fuel',-cost);P.fuelling=true;}
   }
 
   /* cargo condition */
+  const cond0=P.job?P.job.cond:0;
   if(P.job&&live){
     if(P.job.going&&P.job.at!=='shelf')P.job.left-=dt;
     if(P.job.tier.fragile&&bikeLoaded()&&!P.foot){
@@ -112,6 +113,7 @@ function frame(now){
       if(!onRoad&&P.v>6)P.job.cond-=dt*8*P.v/20;
       if(Math.abs(P.steer)>.8&&P.v>30)P.job.cond-=dt*2;
     }
+    if(BT.care!==1)P.job.cond=cond0-(cond0-P.job.cond)*BT.care;   /* some bikes shake things about more than others */
     P.job.cond=Math.max(0,P.job.cond);
   }
 
@@ -124,7 +126,7 @@ function frame(now){
   /* camera rig */
   const bump=(P.rev>.2?Math.abs(Math.sin(now*.008))*.025:0)+(!onRoad&&P.v>2?Math.sin(now*.05)*.03*Math.min(1,P.v/10):0)+P.shake*Math.sin(now*.09)*.06;
   bike.visible=!P.foot;parked.visible=P.foot;
-  if(P.foot){parked.position.set(P.pos.x,P.pos.y,P.pos.z);parked.rotation.set(0,P.yaw,.12);}
+  if(P.foot){parked.position.set(P.pos.x,P.pos.y,P.pos.z);parked.rotation.set(0,P.yaw,OWNBIKE?.pk.tilt??.12);}
   if(P.foot){rig.position.set(FT.x,(FT.y||0)+(FT.hop||0)+1.65+Math.sin(FT.bob)*.035+P.shake*Math.sin(now*.09)*.06,FT.z);rig.rotation.y=FT.yaw;leanG.rotation.z=0;leanG.rotation.x=0;}
   else{rig.position.set(P.pos.x,P.pos.y+1.25+bump,P.pos.z);rig.rotation.y=P.yaw;leanG.rotation.z=-P.lean;leanG.rotation.x=P.pitch||0;}
   if(!W.lookLock&&now-lastLook>700){lookYaw*=Math.exp(-dt*5);lookPitch*=Math.exp(-dt*5);}
@@ -142,6 +144,7 @@ function frame(now){
 
   updateTrafficAudio(camera);updateAmbience(dt,live);
   updateClub(dt,live);
+  updateBikes(dt,live);
   updateCinema(dt,live);updateSit(dt,live);
   /* rain particles */
   const snowy=landOf(cw.x,cw.z)==='norvale';updateSnow(dt,cw);
@@ -156,7 +159,7 @@ function frame(now){
 
   /* rings pulse */
 
-  const gear=Math.min(6,1+Math.floor(P.v/BT.gear));
+  const gear=Math.min(BT.gears,1+Math.floor(P.v/BT.gear));
   /* audio */
   {const lo=(gear-1)*BT.gear,frac=clamp((P.v-lo)/BT.gear,0,1);
    if(gear>P.lastGear&&thr)sfx('gear-up',.5,.3);P.lastGear=gear;
@@ -175,7 +178,7 @@ function frame(now){
   phoneT-=Math.max(dt,.016);if(phoneOpen&&phApp!=='games'&&phApp!=='msg'&&phoneT<=0){phoneT=.25;if(phApp==='gps')drawBigMap();else if(phApp==='crew')drawCrew();else if(phApp==='look')drawLook();else if(phApp==='wallet')drawWallet();else if(phApp==='bells')drawBells();else $('phC').innerHTML=phoneHTML(night);}
   let pr='';
   if(nl&&live){
-    if(nl.type==='services'&&P.foot)pr=pumpHere?(bikeAtPump?(P.fuel<100?'Hold F: Refuel the bike (£0.90 per %)':'Tank\'s full'):'Park the bike by this pump to refuel'):'The café is through the lit door';
+    if(nl.type==='services'&&P.foot)pr=pumpHere?(bikeAtPump?(P.fuel<100?'Hold F: Refuel the bike (£'+(.9*BT.litre).toFixed(2)+' per %)':'Tank\'s full'):'Park the bike by this pump to refuel'):'The café is through the lit door';
     else if(nl.type==='town')pr=P.foot?nl.name+' depot':'B: Get off. The desk is inside';
     else pr=nearPump(P.pos.x,P.pos.z,6)?'Get off (B) to refuel at the pump':'Pull up at a pump to refuel  ·  café inside';
     if(P.v>4)pr='Slow down to use '+nl.name;
@@ -188,6 +191,7 @@ function frame(now){
   if(live&&(HM.cur||HM.spot))pr=homePrompt();
   if(live&&P.job){const c=cargoSpot();if(c)pr=cargoPrompt(c)+(c==='lift'?'  ·  B: Get on the bike':'');}
   if(live&&aboard()>=0)pr=ferryPrompt()||pr;
+  if(live)pr=bikesPrompt(pr);
   if(live)pr=borderPrompt()||pr;
   pr=sitPrompt(pr,live);
   if(HINT.t>0){HINT.t-=Math.max(dt,.016);pr=HINT.s;}

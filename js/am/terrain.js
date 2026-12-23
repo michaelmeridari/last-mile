@@ -151,11 +151,11 @@ function colourAt(x,z,h,slope){
     /* bracken, heather and pale grass in drifts */
     const q=fbm(x/130,z/130,3)/.875,r=vnoise(x/46+9,z/46);_c1.setRGB(.46,.42,.24);if(q>.55)_c1.lerp(new THREE.Color(.36,.24,.27),smooth(.55,.68,q));if(r>.6)_c1.lerp(new THREE.Color(.45,.31,.17),smooth(.6,.8,r)*.7);groundCol.lerp(_c1,w*.92);}}
   for(const k of TER.hills){const u=(x-k.cx)/k.rx,v=(z-k.cz)/k.rz,w=smooth(1.15,.7,Math.sqrt(u*u+v*v));if(w>0){_c1.setRGB(.38,.40,.24);groundCol.lerp(_c1,w*.8);}}
-  for(const f of TER.forest){const w=smooth(-15,20,polySD(x,z,f.P));if(w>0){_c1.setRGB(.19,.22,.12);groundCol.lerp(_c1,w*.9);}}
+  for(const f of TER.forest){const w=smooth(-15,20,polySD(x,z,f.P))*(pastureAt?smooth(58,82,Math.hypot(x-pastureAt.x,z-pastureAt.z)):1);if(w>0){_c1.setRGB(.19,.22,.12);groundCol.lerp(_c1,w*.9);}}
   if(h<3){_c1.setRGB(.78,.70,.50);groundCol.lerp(_c1,smooth(3,1.1,h));}   /* sand by the sea */
   if(slope>.4){_c1.setRGB(.42,.39,.34);groundCol.lerp(_c1,smooth(.4,.85,slope));} /* rocky banks */
   if(TRK){const d=Math.hypot(x-TRK.x,z-TRK.z);if(d<265){_c1.setRGB(.25,.38,.16);groundCol.lerp(_c1,smooth(265,235,d));}}
-  for(const p of PLACES){const d=Math.hypot(x-p.x,z-p.z);if(d<p.R*1.02){const city=p.type==='city'||p.type==='town';_c1.setRGB(.28,.34,.18);if(city)_c1.lerp(new THREE.Color(.40,.40,.37),smooth(p.R*.62,p.R*.35,d));groundCol.lerp(_c1,smooth(p.R*1.02,p.R*.75,d)*.9);}}
+  for(const p of PLACES){const d=Math.hypot(x-p.x,z-p.z);if(d<p.R*1.02){const city=p.type==='city'||p.type==='town';_c1.setRGB(.28,.34,.18);if(city)_c1.lerp(new THREE.Color(.33,.38,.24),smooth(p.R*.62,p.R*.35,d));groundCol.lerp(_c1,smooth(p.R*1.02,p.R*.75,d)*.9);}}
   return groundCol;
 }
 

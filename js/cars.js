@@ -12,7 +12,7 @@ const WHITE=new THREE.Color(1,1,1),GLASS=new THREE.Color(.07,.085,.11),BLACK=new
 const PLATES=[],plateSpot=(z,y,back)=>new THREE.Matrix4().makeRotationY(back?0:Math.PI).setPosition(0,y,z+(back?.034:-.034));
 const plateOn=(o,geo,v)=>{const pl=geo.pl;if(pl&&pl.length)PLATES.push({o,pl,v:v||{}});};
 const plateGeo=nv=>{const p=new GB(),w=nv?0xf6f6f2:0xf2c230;p.cbox(0,0,0,.52,.115,.012,w,true);if(nv)p.box(-.26,-.0575,.006,-.17,.0575,.0075,0x8a2a3a);p.box(-.25,-.0505,.006,.25,-.0475,.0074,0x4a4438);p.box(-.25,.0475,.006,.25,.0505,.0074,0x4a4438);return p.build();};
-const PLATEM=[false,true].map(nv=>{const m=new THREE.InstancedMesh(plateGeo(nv),worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x1a1a1a}),{key:'plate',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*(.06+.10*uNight);'}),150);m.frustumCulled=false;m.count=0;scene.add(m);return m;});
+const PLATEM=[false,true].map(nv=>{const m=new THREE.InstancedMesh(plateGeo(nv),worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x1a1a1a}),{key:'plate',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*(.18-.04*uNight);'}),150);m.frustumCulled=false;m.count=0;scene.add(m);return m;});
 /* who's about: mostly locals, and a few visitors from over the border */
 const plateHome=(x,z)=>landOpen()&&(inNorvale(x,z)?Math.random()<.88:Math.random()<(Math.hypot(x-23500,z+20000)<3500?.22:.06));
 const _plM=new THREE.Matrix4(),_plC=new THREE.Vector3();

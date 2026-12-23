@@ -56,7 +56,7 @@ function embassyFront(g,r){const hx=SW/2,hz=SD/2,p=new GB(),CR=0xe8dcc2,ST=0xf6f
   const wm=new THREE.MeshBasicMaterial({color:0xffd98a});winMats.push(wm);g.add(new THREE.Mesh(W.build(),wm));
   const lm=new THREE.Mesh((q=>{for(const l of G)q.cbox(l,2.34,hz+.32,.15,.3,.15,0xffffff,true);return q.build();})(new GB()),lampHeadMat);g.add(lm);
   /* the name along the stone band, the crest over the door, and the brass plate */
-  const lit=t=>new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.22});
+  const lit=t=>new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.42});
   const nm=new THREE.Mesh(new THREE.PlaneGeometry(4.5,.36),lit(canTex(1024,82,(c,w,h)=>{c.fillStyle='#f6f1e4';c.fillRect(0,0,w,h);c.fillStyle=NVC.redS;c.font='800 58px Rubik, sans-serif';c.textAlign='center';c.textBaseline='middle';try{c.letterSpacing='6px';}catch(_){}c.fillText('EMBASSY OF NORVALE',w/2,h/2+4);})));nm.position.set(0,3.28,hz+1.965);g.add(nm);
   const cr=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.4),new THREE.MeshLambertMaterial({transparent:true,alphaTest:.4,map:canTex(256,312,(c,w,h)=>{c.clearRect(0,0,w,h);norvCrest(c,w/2,h/2,290);})}));cr.position.set(0,8.74,hz+.16);cr.scale.setScalar(.62);g.add(cr);
   const bp=new THREE.Mesh(new THREE.PlaneGeometry(.56,.74),lit(canTex(384,508,(c,w,h)=>{const q=c.createLinearGradient(0,0,w,h);q.addColorStop(0,'#e8c878');q.addColorStop(.45,'#c39a48');q.addColorStop(.6,'#f2dc9c');q.addColorStop(1,'#a87c32');c.fillStyle=q;c.fillRect(0,0,w,h);c.strokeStyle='#6a4a18';c.lineWidth=5;c.strokeRect(14,14,w-28,h-28);for(const[a,b]of[[30,30],[w-30,30],[30,h-30],[w-30,h-30]]){c.fillStyle='#7a5a24';c.beginPath();c.arc(a,b,7,0,7);c.fill();}

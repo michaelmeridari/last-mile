@@ -16,7 +16,7 @@ function borderHold(x,z,R,who){let hx=x,hz=z;const m=1.1+R;
   if(!landOpen()||!who){if(z<NZ+m)hz=NZ+m;}
   else{const p=norPost(),L=p&&Math.abs(x-p.x)<40?p.z:NZ,d=z-L;let s=BORD.side[who];
     if(!s||Math.abs(d)>14)s=d<0?'n':'a';   /* carried there some other way */
-    const sg=s==='a'?1:-1;if(d*sg<m){if(!postOpen(x,z))hz=L+sg*m;else if(d*sg<0)s=s==='a'?'n':'a';}
+    const sg=s==='a'?1:-1,M=L===NZ?m:m+1.9;if(d*sg<M){if(!postOpen(x,z))hz=L+sg*M;else if(d*sg<0)s=s==='a'?'n':'a';}
     BORD.side[who]=s;if(s==='n'){hx=clamp(hx,NV_BOX[0]+m,NV_BOX[1]-m);if(hz<NV_BOX[2]+m)hz=NV_BOX[2]+m;}}
   return{x:hx,z:hz,hit:hx!==x||hz!==z};}
 for(const b of MAPDATA.borders){const[bx,bz]=WP(b.at),r=ROADS.find(r=>r.name===b.road&&r.pts.some(p=>Math.hypot(p.x-bx,p.z-bz)<30))||ROADS.find(r=>r.pts.some(p=>Math.hypot(p.x-bx,p.z-bz)<20));if(!r)continue;
@@ -37,6 +37,8 @@ for(const b of MAPDATA.borders){const[bx,bz]=WP(b.at),r=ROADS.find(r=>r.name===b
   /* flags */
   const fl=[[0x243a5a,0xe8812a,0xefe8d6],{Westmark:[0x2f6a4a,0xf4f1e6,0x2f6a4a],Norvale:[0x8a2a3a,0xf0d060,0x8a2a3a],Eastmere:[0x2a6a8a,0xf4f1e6,0xd8503f]}[b.to]];
   for(const e of[0,1]){const lx=(e?-1:1)*(H+7.5),lz=e?6:-6;g.tube([lx,-1,lz],[lx,9.5,lz],.09,.06,7,0xd8d8d4);for(let k=0;k<3;k++)g.box(lx+.1+k*.85,7.6,lz-.03,lx+.95+k*.85,9.3,lz+.03,fl[e][k]);}
+  /* railings from the booths out to the fence, so there's no strolling round the end */
+  if(b.to==='Norvale')for(const e of[-1,1]){const x0=e*(H+5.6),x1=e*(H+11),z1=(NZ-p.z+x1*tx)/tz,n=22,at=t=>[lerp(x0,x1,t),z1*t],h=t=>groundH(...W2(...at(t)))-p.y;for(let k=0;k<=n;k++){const[x,z]=at(k/n),y=h(k/n);g.tube([x,y-.3,z],[x,y+2.15,z],k%7?.022:.06,k%7?.022:.06,5,NAVY,true);}for(const q of[.25,1.95])for(let k=0;k<n;k+=2){const a=at(k/n),c=at((k+2)/n);g.tube([a[0],h(k/n)+q,a[1]],[c[0],h((k+2)/n)+q,c[1]],.035,.035,5,NAVY);}}
   const m=new THREE.Mesh(g.build(),furnMat);m.castShadow=true;scene.add(m);
   const sign=(txt,col,bg,z,ry,w)=>{const t=new THREE.Mesh(new THREE.PlaneGeometry(w,w/6),(q=>new THREE.MeshLambertMaterial({map:q,emissiveMap:q,emissive:0xffffff,emissiveIntensity:.55}))(canTex(1024,170,(c,W_,H_)=>{c.fillStyle=bg;c.fillRect(0,0,W_,H_);c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';let s=96;c.font='900 '+s+'px Rubik, sans-serif';while(c.measureText(txt).width>W_-50)c.font='900 '+(--s)+'px Rubik, sans-serif';c.fillText(txt,W_/2,H_/2+5);})));const[x,q]=W2(0,z);t.position.set(x,p.y+8.15,q);t.rotation.y=rot+ry;scene.add(t);const back=new THREE.Mesh(new THREE.BoxGeometry(w+.2,w/6+.2,.08),furnDark);back.position.set(x-tx*Math.sign(z)*.06,p.y+8.15,q-tz*Math.sign(z)*.06);back.rotation.y=rot;scene.add(back);};
   const sw=Math.min(2*H+3,20);sign('LEAVING ALDMOOR · '+b.to.toUpperCase()+' AHEAD','#fff','#243a5a',-4.45,Math.PI,sw);sign('WELCOME TO ALDMOOR','#1b1230','#f3e6c8',4.45,0,sw);
@@ -44,7 +46,7 @@ for(const b of MAPDATA.borders){const[bx,bz]=WP(b.at),r=ROADS.find(r=>r.name===b
   const arms=[];for(const e of[1,-1]){const post=new THREE.Group(),q=new GB(),len=H-(big?1:.2);q.cbox(0,.55,0,.45,1.3,.45,ORG);post.add(new THREE.Mesh(q.build(),furnMat));const a=new GB(),n=Math.round(len/1.1);for(let k=0;k<n;k++)a.cbox(-(k+.5)*len/n,0,0,len/n,.15,.1,k%2?0xf4f1e6:0xc8322a);a.cbox(-len*.55,-.02,0,.7,.7,.06,0xc8322a);a.cbox(.5,0,0,.7,.35,.3,DARK);
     const arm=new THREE.Mesh(a.build(),furnMat);arm.position.y=1.12;post.add(arm);const[x,z]=W2(e*(H+.5),0);post.position.set(x,p.y,z);post.rotation.y=rot+(e>0?0:Math.PI);scene.add(post);addCirc(x,z,.3);arms.push({arm,e,k:0});}
   /* two officers on duty */
-  const cw=crowd(BODY.coat,pplMat,2);cw.count=2;const off=[];[[H+1.9,-5.2,2.6],[-H-1.9,4.6,-.5]].forEach(([lx,lz,y],i)=>{const[x,z]=W2(lx,lz),o={look:{kind:'coat',top:!i&&b.to==='Norvale'?0x7a2434:0x243a5a,leg:0x1c2230,hair:0x1c2230,skin:.2+i*.4,size:1,phase:i*2},x,y:groundH(x,z)+.05,z,yaw:rot+y,home:rot+y};off.push(o);putPerson(cw,i,o.look,x,o.y,z,o.yaw,0,3);});scene.add(cw);
+  const cw=crowd(BODY.coat,pplMat,2);cw.count=2;const off=[];(b.to==='Norvale'?[[H-.75,-1.0,2.6],[-H+.75,1.0,-.5]]:[[H+1.9,-5.2,2.6],[-H-1.9,4.6,-.5]]).forEach(([lx,lz,y],i)=>{const[x,z]=W2(lx,lz),o={look:{kind:'coat',top:!i&&b.to==='Norvale'?0x7a2434:0x243a5a,leg:0x1c2230,hair:0x1c2230,skin:.2+i*.4,size:1,phase:i*2},x,y:groundH(x,z)+.05,z,yaw:rot+y,home:rot+y};off.push(o);putPerson(cw,i,o.look,x,o.y,z,o.yaw,0,3);});scene.add(cw);
   POSTS.push({x:p.x,z:p.z,y:p.y,tx,tz,H,arms,to:b.to,cw,m,off,W2,rot});
   if(b.to==='Norvale')visaBoard(g=>scene.add(g),W2,p.y,rot,H);}
 /* the fence, streamed with the land */
@@ -63,8 +65,8 @@ TILE_HOOKS.push({build(ti,tj){
   return g;}});
 let borderSaid=0;
 function borderTold(x,z){const now=performance.now();if(now-borderSaid<7000||BORD.turn)return;const p=POSTS.find(p=>Math.hypot(p.x-x,p.z-z)<p.H+14);
-  if(p&&p===norPost()&&landOpen()){if(borderPrompt())return;borderSaid=now;toast('"One moment, please."',visaOk()?'Stop at the line and show him your visa':'Stop at the line for a word with him');return;}
-  borderSaid=now;if(landOpen()&&inNorvale(x,z-3)){if(Math.abs(z-NZ)>40)toast('Too steep','Nobody gets over those mountains');else toast('That\'s the fence','The way through is the border post on the A5');return;}
+  if(p&&p===norPost()&&landOpen()){if(borderAt()||BORD.pass||HOLD.on)return;borderSaid=now;toast('"One moment, please."',visaOk()?'Stop at the line and show him your visa':'Stop at the line for a word with him');return;}
+  borderSaid=now;if(landOpen()&&inNorvale(x,z-9)){if(Math.abs(z-NZ)>40)toast('Too steep','Nobody gets over those mountains');else toast('That\'s the fence','The way through is the border post on the A5');return;}
   if(p&&p===norPost()&&visaOk())toast('"Your visa\'s in order. The road isn\'t."','Norvale is still clearing the snow: turn round when you\'re ready');
   else if(p)toast('"Courier licence? Aldmoor only, sorry."',p.to+' is closed to you: turn round when you\'re ready');else if(!told('border'))tell('dispatch',['That\'s the border. We\'re not licensed past it, so turn round there.']);}
 
@@ -96,7 +98,7 @@ function tickPost(dt){const p=norPost();if(!p||!landOpen())return;const x=bodyX(
   /* the barrier comes down behind you, or when you've changed your mind */
   if(BORD.pass){const b=BORD.pass,lz=atLocal(p,x,z)[1]*b.e;b.t+=dt;if(lz>7||lz<-24||b.t>60||near>60)BORD.pass=null;}
   /* on the way home it's a glance and a wave: just slow down for the line */
-  const q=near<60&&borderIdle()&&borderAt();if(q&&!q.out&&q.lz>0&&(P.foot||P.v<5)&&dt>0){BORD.pass={e:q.lx>=0?1:-1,t:0};BORD.wave=2.8;say_(told('home1')?pick(['Home again? Through you go.','Evening. Or morning. Through you go.','Bring me any cheese? No? Next time.','Welcome back. It\'s flat from here.']):'Welcome home. Anything to declare? Only snow? Through you go.',3.6);}
+  const q=near<60&&borderIdle()&&borderAt();const yw=P.foot?FT.yaw:P.yaw,home=Math.sin(yw)*p.tx+Math.cos(yw)*p.tz>.25;if(q&&!q.out&&home&&q.lz>0&&(P.foot||P.v<5)&&dt>0){BORD.pass={e:q.lx>=0?1:-1,t:0};BORD.wave=2.8;say_(told('home1')?pick(['Home again? Through you go.','Evening. Or morning. Through you go.','Bring me any cheese? No? Next time.','Welcome back. It\'s flat from here.']):'Welcome home. Anything to declare? Only snow? Through you go.',3.6);}
   if(near>400)return;
   for(const v of traffic)if(v.on&&near<40)v.heldT=0;   /* nobody hoots at a border */
   for(const m of COOP.mates.values())if(m.s.vis&&m.s.vis.up)m.wv=Math.max(m.wv,.2);
@@ -104,7 +106,10 @@ function tickPost(dt){const p=norPost();if(!p||!landOpen())return;const x=bodyX(
   BORD.wave=Math.max(0,BORD.wave-dt);BORD.nod=Math.max(0,BORD.nod-dt);let ch=false;p.off.forEach((o,i)=>{const mine=near<17&&(BORD.side[P.foot?'foot':'bike']==='n')===(i===1),d=Math.atan2(-(x-o.x),-(z-o.z)),want=mine?d:o.home,a=turn_(o.yaw,want,Math.min(1,dt*5)),pose=i&&BORD.wave>0?2:!i&&BORD.pass?2:!i&&(HOLD.on||BORD.turn)?4:3,nod=!i&&BORD.nod>0?Math.sin((1.1-BORD.nod)/1.1*Math.PI*2)**2*.10:0;
     if(Math.abs(a-o.yaw)>.001||pose!==o.pose||nod!==o.nod){o.yaw=a;o.pose=pose;o.nod=nod;ch=true;putPerson(p.cw,i,o.look,o.x,o.y,o.z,a,0,pose);if(nod){p.cw.getMatrixAt(i,_bm);_bm.multiply(_bn.makeRotationX(-nod));p.cw.setMatrixAt(i,_bm);}}});
   if(ch){p.cw.instanceMatrix.needsUpdate=true;p.cw.geometry.attributes.iMisc.needsUpdate=true;}}
+/* somebody waiting at the line keeps it down for the cars behind them: how far back they are, or -99 */
+function postQueue(p,e){if(!landOpen())return -99;let w=-99;const one=(x,z,ok)=>{if(ok)return;const[lx,lz]=atLocal(p,x,z),l=lz*e;if(lx*e>-.4&&lx*e<p.H+1&&l>-16&&l<0)w=Math.max(w,l);};
+  one(bodyX(),bodyZ(),!!BORD.pass);for(const m of COOP.mates.values())one(m.s.foot?m.fx:m.x,m.s.foot?m.fz:m.z,m.s.vis&&m.s.vis.e);return w;}
 const _bm=new THREE.Matrix4(),_bn=new THREE.Matrix4();
 function updateBorder(dt){holdTick(dt||0);tickPost(dt||0);const px=bodyX(),pz=bodyZ();for(const p of POSTS){const near=Math.hypot(p.x-px,p.z-pz)<900;p.cw.visible=near;if(!near)continue;const nv=p===norPost();
-    for(const a of p.arms){let car=nv&&(BORD.pass&&BORD.pass.e===a.e||[...COOP.mates.values()].some(m=>m.s.vis&&m.s.vis.e===a.e&&Math.hypot(m.x-p.x,m.z-p.z)<80));if(!car)for(const v of traffic){if(!v.on)continue;const m=v.mesh.position,dx=m.x-p.x,dz=m.z-p.z,al=(dx*p.tx+dz*p.tz)*a.e,lt=(dx*p.tz-dz*p.tx)*a.e;if(lt>-.5&&lt<p.H+1&&al>-(v.halfLen+34)&&al<v.halfLen+3){car=true;break;}}
+    for(const a of p.arms){let car=nv&&(BORD.pass&&BORD.pass.e===a.e||[...COOP.mates.values()].some(m=>m.s.vis&&m.s.vis.e===a.e&&Math.hypot(m.x-p.x,m.z-p.z)<80));const w=nv?postQueue(p,a.e):-99;if(!car)for(const v of traffic){if(!v.on)continue;const m=v.mesh.position,dx=m.x-p.x,dz=m.z-p.z,al=(dx*p.tx+dz*p.tz)*a.e,lt=(dx*p.tz-dz*p.tx)*a.e;if(lt>-.5&&lt<p.H+1&&al>-(v.halfLen+34)&&al>w&&al<v.halfLen+3){car=true;break;}}
       a.k=lerp(a.k,car?1:0,Math.min(1,(dt||.1)*3.2));a.arm.rotation.z=-a.k*1.35;}}}

@@ -208,6 +208,17 @@ placeHomes();
   if(M)for(const r of ROADS){if(!(r.cls==='street'||r.cls==='a'||r.cls==='b'))continue;for(let i=3;i<r.n-3;i+=2){const q=r.pts[i],d=Math.hypot(q.x-M.x,q.z-M.z);if(d>50&&d<1100)c.push({r,i,d});}}
   c.sort((a,b)=>a.d-b.d);let s=null;for(const court of[true,false]){for(const q of c){for(const e of[1,-1]){const k=shellBeside(q.r,q.i,e,5,true);if(k&&free(k)&&(!court||addCourt(k,'embassy',true))){s=k;break;}}if(s)break;}if(s)break;}
   if(s){addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,'embassy',{name:'Aldbury',type:'shop'},'Norvale Embassy',s.y);addCourt(s,'embassy');}}
+/* the motorcycle shop (js/bikeshop.js): last of all, so nothing that's already there moves. A through street the GPS can get to, near the
+   middle of Aldbury, with parking, and well clear of the shopping centre, which runs a long way back */
+{const p=PLACES.find(p=>p.type==='city'),M=SHELL_REQ.find(s=>s.type==='mall')||p,c=[],near=p?ROADS.filter(r=>r.cls!=='motorway'&&r.cls!=='slip'&&r.pts.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<p.R*1.5)):[],cell=new Map(),ok=new Set(),todo=[];
+ /* some of the middle's streets don't join the rest: spread out from the ring road along whatever touches it */
+ for(const r of near)for(const q of r.pts){const k=Math.round(q.x/9)+','+Math.round(q.z/9);let l=cell.get(k);if(!l)cell.set(k,l=[]);l.push([r,q.y]);}
+ for(const r of near)if(r.cls==='ring'||r.cls==='dual'){ok.add(r);todo.push(r);}
+ while(todo.length){const r=todo.pop();for(const q of r.pts)for(const a of[-1,0,1])for(const b of[-1,0,1])for(const[o,y]of cell.get(Math.round(q.x/9+a)+','+Math.round(q.z/9+b))||[])if(!ok.has(o)&&Math.abs(y-q.y)<2){ok.add(o);todo.push(o);}}
+ const shopReach=r=>ok.has(r);
+ if(p)for(const r of ROADS){if(r.cls!=='street'&&r.cls!=='b'&&r.cls!=='a')continue;for(let i=3;i<r.n-3;i+=2){const q=r.pts[i],d=Math.hypot(q.x-M.x,q.z-M.z);if(d>95&&d<1100&&shopReach(r))c.push({r,i,d});}}
+ c.sort((a,b)=>a.d-b.d);let s=null;for(const q of c){for(const side of[1,-1]){const k=shellBeside(q.r,q.i,side,5,true);if(k&&addCourt(k,'bikes',true)){s=k;break;}}if(s)break;}
+ if(s){addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,'bikes',{name:p.name,type:'shop'},'Sprocket & Daughter',s.y);addCourt(s,'bikes');}}
 
 /* ---------- rows of buildings along every street in a place ---------- */
 const PADS_NEAR=(x,z,m)=>PADS.some(p=>!p.square&&Math.hypot(p.x-x,p.z-z)<p.r+m);
@@ -361,11 +372,17 @@ function natureItems(ti,tj){
     for(let k=0;k<4;k++){const x=x0+rand()*TILE,z=z0+rand()*TILE;if(cropAt(x,z)[5]==='grass')tryAt(x,z,'oak',11,7);}
     if(rand()<.09){const a=rand()*6.28,qx=cx,qz=cz;for(let t=-9;t<9;t++)tryAt(qx+Math.cos(a)*t*11,qz+Math.sin(a)*t*11,'poplar',16,6);}
   }
+  /* the wood closes in round Hawthorn Farm's clearing: more trees, planted from their own dice so nothing else moves */
+  if(pastureAt&&Math.hypot(cx-pastureAt.x,cz-pastureAt.z)<620){const r=mulberry(ti*31+tj*17+5);for(let k=0;k<2400;k++){const x=x0+r()*TILE,z=z0+r()*TILE,d=Math.hypot(x-pastureAt.x,z-pastureAt.z),q=r(),sz=r(),e=d<84;if(d>250||r()<smooth(170,250,d))continue;
+    tryAt(x,z,e?q<.4?'birch':q<.7?'oak':'bush':q<.62?'spruce':q<.82?'pine':'birch',e&&q>.7?2.4:9.5+sz*5,3.4);}}
   /* back gardens and the middles of town blocks: trees and shrubs behind the houses */
   for(const pl of PLACES){if(Math.hypot(cx-pl.x,cz-pl.z)>pl.R+TILE*.7)continue;const n=pl.type==='village'?26:80;
     for(let k=0;k<n;k++){const x=x0+rand()*TILE,z=z0+rand()*TILE,q=rand(),rot=rand()*6.28,sz=q<.3?8+rand()*3:q<.55?7+rand()*2:q<.7?6:1.8+rand();const d=Math.hypot(x-pl.x,z-pl.z);
       if(d>pl.R*.9||PARKS.some(pk=>inPoly(x,z,pk.P))||INDUS.some(a=>inPoly(x,z,a.P))||PADS.some(p=>Math.hypot(p.x-x,p.z-z)<p.r+5)||nearRoad(x,z,7)||!plotFree(x,z,5))continue;const y=groundH(x,z);if(y<2.4||waterLevelAt(x,z)!==null)continue;
       out.push({kind:q<.3?'oak':q<.55?'ash':q<.7?'birch':'bush',x,y:y-.15,z,rot,v:k%3,tint:rot/5-.6,size:sz});}}
+  /* the middles of the city's blocks are gardens, so they get shrubs, small trees and hedges from their own dice */
+  {const pl=PLACES.find(p=>p.type==='city'),R=pl?Math.hypot(cx-pl.x,cz-pl.z):1e9;if(pl&&R<pl.R*.8){const r=mulberry(ti*57+tj*91+3);for(let k=0;k<420;k++){const x=x0+r()*TILE,z=z0+r()*TILE,q=r(),s=r(),rot=r()*6.28;if(PARKS.some(pk=>inPoly(x,z,pk.P))||INDUS.some(a=>inPoly(x,z,a.P))||PADS.some(p=>Math.hypot(p.x-x,p.z-z)<p.r+3)||nearRoad(x,z,9)||!plotFree(x,z,3))continue;const y=groundH(x,z);if(y<2.4||waterLevelAt(x,z)!==null)continue;
+    out.push({kind:q<.62?'bush':q<.8?'birch':q<.92?'ash':'oak',x,y:y-.15,z,rot,v:k%3,tint:s*2-1,size:q<.62?1.3+s*1.3:6+s*3.5});}}}
   /* parks */
   for(const pk of PARKS){let bx=1e9,bz=1e9,ex=-1e9,ez=-1e9;for(const p of pk.P){bx=Math.min(bx,p[0]);bz=Math.min(bz,p[1]);ex=Math.max(ex,p[0]);ez=Math.max(ez,p[1]);}
     if(ex<x0||bx>x0+TILE||ez<z0||bz>z0+TILE)continue;

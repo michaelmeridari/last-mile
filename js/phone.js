@@ -84,6 +84,7 @@ function phoneHTML(night){
     h+=C('STATIONS',STATIONS.map(x=>`<div class="row"><span>${x.name}</span><span class="dim">${x.f.toFixed(1)}</span></div>`).join('')+'<div class="dim" style="margin-top:4px">'+keyLabel('m')+' tunes · '+keyLabel('[')+' '+keyLabel(']')+' volume</div>');}
   if(phApp==='bike'){const bd=Math.hypot(bodyX()-P.pos.x,bodyZ()-P.pos.z);
     h+=C('YOUR BIKE',`<div class="row"><span>Fuel</span><span>${Math.round(P.fuel)}%</span></div>${bar(P.fuel,'#ffb347')}<div class="row" style="margin-top:6px"><span>${P.foot?'Parked':'Riding'}</span><span class="dim">${P.foot?Math.round(bd)+' m away':''}</span></div><div class="row" style="margin-top:6px"><span>Condition</span><span>${Math.round(100-P.dmg)}%</span></div>${bar(100-P.dmg,P.dmg>70?'#ff5a5a':P.dmg>35?'#ffb347':'#7cf2a0')}<div class="dim" style="margin-top:5px">${dmgWord()}</div>`);}
+  if(phApp==='bike')h+=C('BIKES',bikesPhone());
   if(phApp==='bike')h+=C('TUNING',tunePhone());
   if(phApp==='me'){h+=C('COURIER',`<div class="row"><span>Reputation</span><b>${P.rep}</b></div><div class="row"><span>Deliveries</span><b>${P.done||0}</b></div><div class="row"><span>Warmth</span><b>${wl}</b></div>`);h+=C('WILDLIFE BOOK',wildBook());}
   return h;
@@ -110,23 +111,22 @@ const C=(h,body)=>`<div class="c">${h?`<div class="h">${h}</div>`:''}${body}</di
 
 /* ---------- full map in the phone's GPS app: north up, drag to pan, scroll to zoom ---------- */
 const MAPV={cx:0,cz:0,sc:10,follow:false,set:false};
-const MAPCOL={track:'#e8e4d8',motorway:'#4a7fd8',dual:'#e0704f',ring:'#c8604a',a:'#c8604a',bridge:'#c8604a',roundabout:'#c8604a',slip:'#4a7fd8',b:'#c89a4a',pad:'#5a6080',lane:'#5a6080',street:'#454a66',pedestrian:'#6a6250',promenade:'#6a6250'};
+const MAPCOL={track:'#e8e4d8',motorway:'#4a7fd8',dual:'#e0704f',ring:'#c8604a',a:'#c8604a',bridge:'#c8604a',roundabout:'#c8604a',slip:'#4a7fd8',b:'#c89a4a',pad:'#8a90a0',lane:'#a59a80',street:'#7a7f8c',pedestrian:'#6a6250',promenade:'#6a6250'};
 const MAPW={track:12,motorway:18,dual:15,ring:12,a:11,bridge:11,roundabout:9,slip:8,b:9,pad:20,lane:7,street:7,pedestrian:7,promenade:6};
 for(const r of ROADS){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of r.pts){a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.z);d=Math.max(d,p.z);}r.bb=[a,b,c,d];}
 const MAP_ORDER=['track','street','pedestrian','promenade','lane','pad','b','slip','roundabout','bridge','a','ring','dual','motorway'];
 /* roads, water and places drawn into any 2D view; T maps world x,z to canvas, view is [x0,x1,z0,z1] */
 function drawNet(g,T,sc,view,minPx){
-  for(const P0 of TER.sea){g.fillStyle='#173a55';g.beginPath();P0.forEach((p,i)=>{const[a,b]=T(p[0],p[1]);i?g.lineTo(a,b):g.moveTo(a,b);});g.closePath();g.fill();}
-  for(const l of TER.isle){g.fillStyle='#14231d';g.beginPath();l.P.forEach((p,i)=>{const[a,b]=T(p[0],p[1]);i?g.lineTo(a,b):g.moveTo(a,b);});g.closePath();g.fill();}
+  drawLand(g,T,sc,view);
   g.strokeStyle='#7fb8e0';g.lineWidth=2;g.setLineDash([7,6]);for(const r of FERRY_ROADS){const[a,b]=T(r.pts[0].x,r.pts[0].z),[c,d]=T(r.pts[r.n-1].x,r.pts[r.n-1].z);g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke();}g.setLineDash([]);
-  g.strokeStyle='#2a5a80';g.lineCap='round';g.lineJoin='round';
+  g.strokeStyle='#3f83b0';g.lineCap='round';g.lineJoin='round';
   for(const rv of RIVERS){g.lineWidth=Math.max(2,rv.hw*2/sc);g.beginPath();for(let i=0;i<rv.pts.length;i+=4){const[a,b]=T(rv.pts[i][0],rv.pts[i][1]);i?g.lineTo(a,b):g.moveTo(a,b);}g.stroke();}
-  for(const pl of PLACES){const[a,b]=T(pl.x,pl.z);g.fillStyle='rgba(255,255,255,.05)';g.beginPath();g.arc(a,b,pl.R/sc,0,7);g.fill();}
   const step=Math.max(1,Math.round(sc*2/8));
   for(const cls of MAP_ORDER)for(const r of ROADS){if(r.cls!==cls)continue;const bb=r.bb;if(bb[1]<view[0]||bb[0]>view[1]||bb[3]<view[2]||bb[2]>view[3])continue;
-    if(sc>12&&(cls==='street'||cls==='pedestrian'||cls==='lane'))continue;
-    g.strokeStyle=MAPCOL[cls];g.lineWidth=Math.max(minPx*({motorway:2,dual:1.8,a:1.45,ring:1.45}[cls]||1),MAPW[cls]/sc*1.6);g.beginPath();
+    const thin=cls==='street'||cls==='pedestrian'||cls==='promenade';if(sc>75&&thin)continue;
+    g.globalAlpha=thin&&sc>12?.55:1;g.strokeStyle=thin&&sc>12?'#8d8a84':MAPCOL[cls];g.lineWidth=thin&&sc>12?clamp(26/sc,.5,1.4):Math.max(minPx*({motorway:2,dual:1.8,a:1.45,ring:1.45,lane:.75,b:1.1}[cls]||1),MAPW[cls]/sc*1.6);g.beginPath();
     for(let i=0;i<r.n;i+=step){const[a,b]=T(r.pts[i].x,r.pts[i].z);i?g.lineTo(a,b):g.moveTo(a,b);}const[a,b]=T(r.pts[r.n-1].x,r.pts[r.n-1].z);g.lineTo(a,b);g.stroke();}
+  g.globalAlpha=1;mapNames(g,T,sc,view);
 }
 function mapWhole(){MAPV.cx=(WB.x0+WB.x1)/2;MAPV.cz=(WB.z0+WB.z1)/2;MAPV.sc=Math.max((WB.x1-WB.x0)/440,(WB.z1-WB.z0)/($('bigMap').height-20));MAPV.follow=false;MAPV.set=true;}
 function drawBigMap(){
