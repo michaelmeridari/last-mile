@@ -56,7 +56,7 @@ TILE_HOOKS.push({build(ti,tj){
   const x0=ti*TILE,z0=tj*TILE,runs=[];const inZ=z0>=NZ-1&&z0<0,inX=x0>=0&&x0<WB.x1;
   if(inZ&&(x0===WB.x0||x0===WB.x1))runs.push(t=>[x0,z0+t]);if(inX&&z0===NZ)runs.push(t=>[x0+t,z0]);if(inX&&z0===0&&x0<SOUTH_X)runs.push(t=>[x0+t,0]);if(!runs.length)return null;
   const p=new GB(),pos=[],uv=[],idx=[];
-  runs.forEach((f,ri)=>{let last=null;for(let t=0;t<=TILE;t+=4){const[x,z]=f(t),h=groundH(x,z),r=roadAt(x,z,h),ok=h>.9&&!(r&&!r.r.tunnel&&r.d<r.r.half+7)&&waterLevelAt(x,z)===null;
+  runs.forEach((f,ri)=>{let last=null;for(let t=0;t<=TILE;t+=4){const[x,z]=f(t),h=groundH(x,z),r=roadAt(x,z,h),ok=h>.9&&!(r&&!r.r.tunnel&&r.d<r.r.half+7)&&waterLevelAt(x,z)===null&&railDist(x,z)>6;
     if(!ok){last=null;continue;}p.box(x-.07,h-.4,z-.07,x+.07,h+2.5,z+.07,0x6f757b);if((t%100)===0)p.box(x-.35,h+1.1,z-.12,x+.35,h+1.75,z+.12,0xe0c040);
     if(last){const k=pos.length/3,u=t/1.1;pos.push(last[0],last[1]+.05,last[2],x,h+.05,z,x,h+2.35,z,last[0],last[1]+2.35,last[2]);uv.push(u-3.6,0,u,0,u,2.1,u-3.6,2.1);idx.push(k,k+1,k+2,k,k+2,k+3);p.tube([last[0],last[1]+2.42,last[2]],[x,h+2.42,z],.035,.035,4,0x565b60);}
     last=[x,h,z];}});

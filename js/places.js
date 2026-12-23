@@ -40,6 +40,9 @@ NEAR_ORDER.push('home','myhome');
 PLK.bikes={name:'Motorcycle shops',near:'Bike shop',col:'#24443c',fg:'#ffd98a',pri:3.2};
 PLG.bikes={s:'M8.6 15.6a3.4 3.4 0 1 1-6.800 0a3.400 3.400 0 1 1 6.800 0M22.200 15.600a3.400 3.400 0 1 1-6.800 0a3.400 3.400 0 1 1 6.800 0M5.200 15.600h6l4-5.400H9.400M18.800 15.600L15.800 7.200h-2.400',f:'M8.600 9.200h6.800l-2.200 3.400H9.800z'};
 NEAR_ORDER.splice(NEAR_ORDER.indexOf('garage')+1,0,'bikes');
+PLK.station={name:'Stations',near:'Station',col:'#7a1f2e',fg:'#f3e7c8',pri:6.5};
+PLG.station={f:'M8 3.600h8c1.700 0 2.800 1.100 2.800 2.800v8c0 1.700-1.100 2.800-2.800 2.800H8c-1.700 0-2.800-1.100-2.800-2.800v-8c0-1.700 1.100-2.800 2.800-2.800z',s:'M8.600 17.600L6.200 20.800M15.400 17.600l2.400 3.200',c:'M7.400 6.200h9.200v4.200H7.400zM7.600 13h2.200v2H7.600zM14.200 13h2.200v2h-2.200z'};
+NEAR_ORDER.splice(NEAR_ORDER.indexOf('harbour'),0,'station');
 const _pls=new Map();
 /* one icon as a little canvas, px across, kept for next time */
 function plcSprite(k,px){px=Math.round(px);const id=k+px;let c=_pls.get(id);if(c)return c;const K=PLK[k],G=PLG[k];c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d');g.scale(px/32,px/32);
@@ -62,6 +65,7 @@ function placeList(){
   for(const l of LOCS)if(l.type==='services')add('fuel',l.name,l.x,l.z,{name:l.name,type:'fuel',x:l.x,z:l.z,y:l.y},['fuel','cafe']);
   for(const p of PUMPS)if(!L.some(q=>q.k==='fuel'&&Math.hypot(q.x-p.x,q.z-p.z)<120)){const q=QUAYS.find(q=>Math.hypot(q.x-p.x,q.z0-p.z)<200),n=(q?q.name+' harbour':placeOf(p.x,p.z).name)+' pump';add('fuel',n,p.x,p.z,way(n,'fuel',p.x,p.z,surfaceH(p.x,p.z)));}
   for(const q of QUAYS){const n=q.name+' Harbour';add('harbour',n,q.x,q.z0,{name:n,type:'harbour',x:q.x,z:q.z0,y:QUAY_H});}
+  if(typeof STNS!=='undefined')for(const S of STNS)if(S.road){const p=S.road.pts[S.road.n-1];add('station',S.name+' Station',S.x,S.z,{name:S.name+' Station',type:'station',x:p.x,z:p.z,y:p.y});}
   homePlaces(add,way);nvPlaces(add,way);
   L.sort((a,b)=>PLK[b.k].pri-PLK[a.k].pri);return _plc=L;
 }

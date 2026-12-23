@@ -158,7 +158,9 @@ function railBed(){const R=MAPDATA.rail;if(!R)return;RAIL.half=R.half;const cv=n
   let a=raw.findIndex(v=>v>110),b=n-1-raw.slice().reverse().findIndex(v=>v>150);a-=4;const g=P_.map(()=>.026),t=P_.map((p,i)=>i<=a||i>=b?raw[i]:lerp(raw[a],y1+5,(i-a)/(b-a)));
   const h=nvProfile(P_.map((p,i)=>(p.t=t[i],p)),g,760,[{i:0,y:y0},{i:20,y:y0},{i:n-26,y:y1},{i:n-1,y:y1}],r.len/(n-1));P_.forEach((p,i)=>{p.y=h[i];p.tun=false;});
   let s=-1;for(let i=0;i<n;i++){const deep=raw[i]-P_[i].y>15;if(deep&&s<0)s=i;if(s>=0&&(!deep&&!raw.slice(i,i+60).some((v,k)=>v-P_[i+k].y>15)||i===n-1)){for(let k=s;k<=i;k++)P_[k].tun=true;RAIL.tunnels.push([P_[s].s,P_[i].s]);for(const e of[0,1]){const p=P_[e?i:s],q=e?-1:1;PORTALS.push({x:p.x,z:p.z,y:p.y,tx:p.tx*q,tz:p.tz*q,hw:4.4,hh:7.4,rail:true});}s=-1;}}
-  for(let i=1;i<n;i++)nvCut(P_[i-1],P_[i],RAIL.half,P_[i-1].tun&&P_[i].tun);
+  /* where it would stand on a high bank it goes over on a viaduct */
+  for(let i=0;i<n;i++){if(P_[i].tun||P_[i].br||P_[i].y-raw[i]<9)continue;let a=i,b=i;while(a>0&&P_[a-1].y-raw[a-1]>=5)a--;while(b<n-1&&!P_[b+1].tun&&P_[b+1].y-raw[b+1]>=5)b++;for(let k=a;k<=b;k++)P_[k].br=true;}
+  for(let i=1;i<n;i++)nvCut(P_[i-1],P_[i],RAIL.half,P_[i-1].tun&&P_[i].tun,P_[i-1].br&&P_[i].br);
   const X=P_.map(p=>p.x),Z=P_.map(p=>p.z);RAIL.bb=[Math.min(...X)-60,Math.max(...X)+60,Math.min(...Z)-60,Math.max(...Z)+60];}
 /* distance from the middle of the railway, or a big number: so nothing is planted or built on it */
 function railDist(x,z){const b=RAIL.bb;if(!b||x<b[0]||x>b[1]||z<b[2]||z>b[3])return 1e6;let m=1e12;for(let i=1;i<RAIL.pts.length;i++){const a=RAIL.pts[i-1],c=RAIL.pts[i];if(a.tun&&c.tun||Math.abs(a.z-z)>90)continue;const q=segDist(x,z,[a.x,a.z],[c.x,c.z]).d;if(q<m)m=q;}return m;}
