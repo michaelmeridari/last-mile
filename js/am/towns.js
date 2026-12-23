@@ -47,6 +47,11 @@ function norvaleTowns(){const P_=n=>PLACES.find(p=>p.name===n&&p.land);
   const shop=(n,type,name)=>{const p=P_(n),s=shopSpot(p,'street');if(!s)return;addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,type,{name:n,type:'shop'},name,s.y);addCourt(s,type);};
   shop('Varnholt','cafe','Café Varnholt');shop('Varnholt','garage','Varnholt Garage');shop('Edelfirn','cafe','The Alpenglow Café');shop('Klarsee','cafe','The Lakeside Café');shop('Tindal','cafe','The Pass Café');shop('Grubenau','cafe','The Miners\' Café');
   for(const n of['Varnholt','Edelfirn','Klarsee'])addFuel(P_(n),1);
+  /* landmarks: the nearest level ground to the middle of the place with room for them */
+  const big=(n,name,w,d,dmin)=>{const p=P_(n),c=[];for(const r of NVROADS){if(r.tunnel)continue;for(let i=4;i<r.n-4;i+=2){const q=r.pts[i],D=Math.hypot(q.x-p.x,q.z-p.z);if(q.br||q.hp||D>p.R)continue;for(const e of[1,-1]){const nx=-q.tz*e,nz=q.tx*e,o=r.half+6+d/2;c.push({x:q.x+nx*o,z:q.z+nz*o,ox:-nx,oz:-nz,y:q.y,d:Math.abs(D-dmin)});}}}
+    c.sort((a,b)=>a.d-b.d);const s=c.find(s=>footprintClear(s.x,s.z,s.ox,s.oz,w+3,d+3,3)&&Math.abs(rawH(s.x,s.z)-s.y)<2.5&&!PADS_NEAR(s.x,s.z,w/2+6)&&!SHELL_REQ.some(q=>Math.hypot(q.x-s.x,q.z-s.z)<30)&&nvClear(s.x,s.z,16));if(!s)return;
+    addPad(s.x,s.z,Math.max(w,d)*.55,s.y);const rot=Math.atan2(s.ox,s.oz);YARD_BITS.push({name,x:s.x,z:s.z,y:s.y-.1,rot});plotTake(s.x,s.z,Math.max(w,d)*.62);addRect(s.x,s.z,w/2,d/2,rot);};
+  big('Varnholt','church',9,19,120);big('Edelfirn','church',9,19,90);big('Tindal','church',9,19,60);big('Klarsee','church',9,19,80);big('Grubenau','minehead',14,15,150);
   for(const l of LOCS){l.land=landOf(l.x,l.z);if(l.type==='town'&&!towns.includes(l))towns.push(l);}}
 /* ---------- parking courts: a patch of tarmac with marked bays on one side of a building, where there's room ---------- */
 const COURTS=[],YARDS=[];
@@ -204,7 +209,6 @@ placeHomes();
   c.sort((a,b)=>a.d-b.d);let s=null;for(const court of[true,false]){for(const q of c){for(const e of[1,-1]){const k=shellBeside(q.r,q.i,e,5,true);if(k&&free(k)&&(!court||addCourt(k,'embassy',true))){s=k;break;}}if(s)break;}if(s)break;}
   if(s){addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,'embassy',{name:'Aldbury',type:'shop'},'Norvale Embassy',s.y);addCourt(s,'embassy');}}
 
-norvaleTowns();      /* just below: everything in Aldmoor has its plot by now */
 /* ---------- rows of buildings along every street in a place ---------- */
 const PADS_NEAR=(x,z,m)=>PADS.some(p=>!p.square&&Math.hypot(p.x-x,p.z-z)<p.r+m);
 const INDUS=MAPDATA.areas.filter(a=>a.type==='industrial'||a.type==='retail').map(a=>({type:a.type,P:polyW(a.poly)}));
@@ -212,6 +216,8 @@ const PARKS=MAPDATA.areas.filter(a=>a.type==='park').map(a=>({name:a.name,P:poly
 const BGRID=new Map();             /* plots already used, 30 m grid */
 function plotFree(x,z,rad){const a=Math.floor(x/30),b=Math.floor(z/30);for(let i=a-2;i<=a+2;i++)for(let j=b-2;j<=b+2;j++){const l=BGRID.get(i+','+j);if(l)for(const o of l)if(Math.hypot(o.x-x,o.z-z)<(o.r+rad)*.82)return false;}return true;}
 function plotTake(x,z,rad){const k=Math.floor(x/30)+','+Math.floor(z/30);let l=BGRID.get(k);if(!l)BGRID.set(k,l=[]);l.push({x,z,r:rad});}
+const YARD_BITS=[];
+norvaleTowns();      /* everything in Aldmoor has its plot by now */
 {
   const rand=mulberry(4242);const R=(a,b)=>a+(b-a)*rand();
   for(const r of ROADS){
@@ -258,7 +264,6 @@ function plotTake(x,z,rad){const k=Math.floor(x/30)+','+Math.floor(z/30);let l=B
   }
 }
 /* the industrial estates get yard clutter too: tanks and containers between the sheds */
-const YARD_BITS=[];
 for(const a of INDUS.filter(a=>a.type==='industrial')){
   const rand=mulberry(Math.floor(a.P[0][0]));let bx=1e9,bz=1e9,ex=-1e9,ez=-1e9;for(const p of a.P){bx=Math.min(bx,p[0]);bz=Math.min(bz,p[1]);ex=Math.max(ex,p[0]);ez=Math.max(ez,p[1]);}
   for(let k=0;k<160;k++){const x=bx+(ex-bx)*rand(),z=bz+(ez-bz)*rand();if(!inPoly(x,z,a.P)||nearRoad(x,z,4)||!plotFree(x,z,5)||(q=>q&&q.d<q.r.hw+14)(riverAt(x,z)))continue;
@@ -370,7 +375,7 @@ function natureItems(ti,tj){
 }
 /* street trees: a row of small ones along some town streets */
 const STREET_TREES=new Map();
-for(const r of ROADS){if(r.estate||!(r.cls==='street'||r.cls==='pedestrian')||ftab(ROADS.indexOf(r),3,2)<(r.cls==='pedestrian'?.0:.55))continue;
+for(const r of ROADS){if(r.nv||r.estate||!(r.cls==='street'||r.cls==='pedestrian')||ftab(ROADS.indexOf(r),3,2)<(r.cls==='pedestrian'?.0:.55))continue;
   for(let i=2;i<r.n-2;i+=3){const p=r.pts[i];if(p.br)continue;for(const s of[-1,1]){const o=r.half+(r.cls==='pedestrian'?-1.7:2.3),x=p.x-p.tz*s*o,z=p.z+p.tx*s*o;const q=roadAt(x,z);if(q&&q.r!==r&&q.d<q.r.half+3)continue;if(SHELL_REQ.some(h=>Math.hypot(h.x-x,h.z-z)<(h.hw?25:17)))continue;
     bucket(STREET_TREES,x,z,{kind:i%2?'ash':'birch',x,y:p.y+.1,z,rot:x,v:i%3,tint:.1,size:6.2+(i%4)*.4});addCirc(x,z,.22);}}}
 const _solidTiles=new Set();

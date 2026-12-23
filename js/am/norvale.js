@@ -32,11 +32,11 @@ function skiAt(x,z){const b=SKI&&SKI.bb;if(!b||x<b[0]||x>b[1]||z<b[2]||z>b[3])re
 let NVBARE=false;      /* true while roads work out their heights: a ridge they'll tunnel through isn't there yet */
 const NVR=NVD.ridges.map(g=>({a:WP(g.line[0]),b:WP(g.line[1]),h:g.h,w:g.w}));
 function nvAlp(x,z){
-  let V=1e9,e=0,st=0,T=-1e9;
+  let V=1e9,e=1e9,st=0,T=-1e9;
   for(let i=0;i<NVV.length;i++){const s=NVV[i];const T0=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2,t=T0<0?0:T0>1?1:T0;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,fl=s.h0+t*s.dh,D2=ex*ex+ez*ez;if(fl>=V&&D2>9e6)continue;
     const w=s.w0+t*s.dw,c=T0<0?s.c0:T0>1?s.c1:1;let d=Math.sqrt(D2)-w;if(c<1){const al=(T0<0?-T0:T0-1)*s.L,la=Math.sqrt(Math.max(0,D2-al*al));d=Math.hypot(Math.max(0,al-c*w),Math.max(0,la-w));}const T1=fl+120+.55*clamp(d,0,340)-.7*Math.max(0,d-560);if(T1>T)T=T1;let h=d<=0?fl:fl+(d<260?.0015*d*d:.78*(d-130));
-    if(d>60&&fl+(h-fl)*.68<V){d*=1+.2*smooth(60,300,d)*gnoise(x/760+i*3.7,z/760-i*1.9);h=fl+(d<260?.0015*d*d:.78*(d-130));}   /* no two sides of a valley alike */
-    if(h<V){V=h;e=d;st=s.st;}}
+    if(d>60&&fl+(h-fl)*.6<V){d*=1+.2*smooth(60,300,d)*gnoise(x/760+i*3.7,z/760-i*1.9);h=fl+(d<260?.0015*d*d:.78*(d-130));}   /* no two sides of a valley alike */
+    if(h<V)V=h;if(d<e){e=d;st=s.st;}}      /* e is to the nearest floor of any valley, so nothing jumps where two meet */
   NVI.e=e;NVI.st=st;
   const a=smooth(0,460,e);
   let h=V+(fbm(x/260+3,z/260,2)-.37)*11;
@@ -92,10 +92,26 @@ function nvGrade(t,ds,g,pins){const n=t.length,G=[0];for(let i=1;i<n;i++)G.push(
 function nvProfile(P_,g,L,pins,step){const ds=P_.map((p,i)=>i?p.s-P_[i-1].s:0);let h=nvGrade(P_.map(p=>p.t),ds,g,pins);const k=Math.pow(STEP/step,1);
   h=easeProfile(h,L*k,pins);return h;}
 const NVSTEP=5;
+/* the big road north: a dual carriageway from the motorway junction, round Larch Cross and over the border. The old A5 is cut
+   short north of the village and turned to join it */
+function layA5(){const D=NVD.a5,J=JUNCS.find(j=>j.n===4),old=ROADS.find(r=>r.name==='A5'&&r.pts[r.n-1].z<NV_Z);if(!D||!J||!old)return;
+  for(const l of DG.values())for(let k=l.length-2;k>=0;k-=2)if(l[k]===old)l.splice(k,2);DONE.splice(DONE.indexOf(old),1);
+  const curve=L=>{const cv=new THREE.CatmullRomCurve3(L.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal');return cv.getSpacedPoints(Math.ceil(cv.getLength()/STEP)).map(v=>({x:v.x,z:v.z}));};
+  const L=D.road.map(WP),side=(L[0][0]-J.P[0])*J.L[0]+(L[0][1]-J.P[1])*J.L[1]>=0?1:-1,c=J.C[side],l=Math.hypot(L[0][0]-c[0],L[0][1]-c[1]);L.unshift([c[0]+(L[0][0]-c[0])/l*J.RAD,c[1]+(L[0][1]-c[1])/l*J.RAD]);
+  const r={name:'A5',cls:'dual',pts:curve(L),half:RC.dual.half,pri:RC.dual.pri,express:true};remeasure(r);for(const p of r.pts){p.lim=110;p.ped=false;}
+  /* the old road, as it was as far as the cut, then round to the new one */
+  const[cx,cz]=WP(D.cut);let k=0,bd=1e12;old.pts.forEach((p,i)=>{const d=(p.x-cx)**2+(p.z-cz)**2;if(d<bd){bd=d;k=i;}});const a=old.pts[k-6],b=old.pts[k],T=curve([[a.x,a.z],[b.x,b.z],...D.join.map(WP)]).filter(p=>p.z<b.z-4);
+  old.pts=old.pts.slice(0,k+1).concat(T.map(p=>({...b,x:p.x,z:p.z,y:undefined})));remeasure(old);
+  const lay=(r,from,g,L0,pins)=>{const n=r.n,t=boxSmooth(r.pts.map((p,i)=>i<=from?p.y:rawH(p.x,p.z)),4),ds=r.pts.map((p,i)=>i?p.s-r.pts[i-1].s:0);let h=null;const lb=r.pts.map(p=>{const q=riverAt(p.x,p.z);return q&&q.d<q.r.hw+14?q.r.lev[q.i]+2.6:-1e9;}),held=new Set();
+    for(let it=0;it<20;it++){h=easeProfile(nvGrade(t,ds,r.pts.map(()=>g),pins),L0,pins);let w=-1,wd=.05;h.forEach((v,i)=>{if(lb[i]-v>wd&&!held.has(i)){wd=lb[i]-v;w=i;}});if(w<0)break;held.add(w);pins.push({i:w,y:lb[w]});}
+    r.pts.forEach((p,i)=>{if(i>from)p.y=h[i];});};
+  const m=heightOnDone(r.pts[0].x,r.pts[0].z,30),e=r.n-1;lay(r,-1,.045,700,m?[{i:0,y:m.y},{i:1,y:m.y}]:[]);markDone(r);ROADS.push(r);
+  const n=old.n-1,j=heightOnDone(old.pts[n].x,old.pts[n].z,30),pins=[];for(let i=0;i<=k-12;i++)pins.push({i,y:old.pts[i].y});if(j)for(let q=0;q<=Math.ceil((j.r.half+1)/STEP);q++)pins.push({i:n-q,y:j.y});lay(old,k-12,.06,300,pins);markDone(old);}
 const nvTunnelName=(r,p)=>p.z<-29000?'Tindal Tunnel':'Klarsee Tunnel';
 function norvaleRoads(){
   NVON=true;
   for(const p of NVD.places){const[x,z]=WP(p.at);PLACES.push({...p,x,z,R:p.r*KM,base:nvRaw(x,z)});}
+  layA5();
   for(const r of ROADS)if(r.name==='A5')for(let i=1;i<r.n;i++)if(r.pts[i].z<NV_Z+150)nvCut(r.pts[i-1],r.pts[i],r.half);
   for(const d of NVD.roads){
     const L=d.line.map(WP),rc=RC[d.class],st=d.class==='street',step=st?8:NVSTEP;let out=[];
@@ -115,18 +131,21 @@ function norvaleRoads(){
     NVBARE=true;for(const p of r.pts)p.t=nvRaw(p.x,p.z);NVBARE=false;
     r.pts.forEach((p,i)=>{const e=i===0||i===r.n-1,m=heightOnDone(p.x,p.z,e?25:st?9:4);if(m&&(e||m.d<m.r.half))pins.push({i,y:m.y});});
     if(r.tunnel){const a=pins.length?pins[0].y:r.pts[0].t,b=r.pts[r.n-1].t;r.pts.forEach(p=>p.t=lerp(a,b,p.s/r.len));}
-    const g=r.pts.map(p=>p.hp?.05:st?.09:r.cls==='a'?.062:.083),h=nvProfile(r.pts,g,st?160:190,pins,r.len/(r.n-1));
+    const g=r.pts.map(p=>p.hp?.05:st?.09:r.cls==='dual'?.05:r.cls==='a'?.062:.083),h=nvProfile(r.pts,g,st?160:190,pins,r.len/(r.n-1));
     r.pts.forEach((p,i)=>p.y=h[i]);markDone(r);}
   /* through a ridge: the stretch with 11 m or more of rock over it becomes a tunnel, a road of its own like the motorway's */
   for(const r of NVROADS.slice()){if(r.tunnel||r.cls==='street')continue;const deep=r.pts.map(p=>nvRaw(p.x,p.z)-p.y>11);let i=deep.indexOf(true);if(i<0)continue;let j=i,bad=0;for(let k=i;k<r.n&&bad<12;k++)if(deep[k]){j=k;bad=0;}else bad++;
-    if((j-i)*NVSTEP<70||i<8||j>r.n-9||r.pts.slice(i,j+1).some(p=>p.hp))continue;
+    if((j-i)*NVSTEP<70||Math.max(...r.pts.slice(i,j+1).map(p=>nvRaw(p.x,p.z)-p.y))<30||i<8||j>r.n-9||r.pts.slice(i,j+1).some(p=>p.hp))continue;
     const cut=(a,b,t)=>{const q={...r,pts:r.pts.slice(a,b+1).map(p=>({...p,lim:t?Math.min(p.lim,80):p.lim})),tunnel:t,name:t?r.name+' '+nvTunnelName(r,r.pts[(i+j)>>1]):r.name};remeasure(q);return q;},L=[cut(0,i,false),cut(i,j,true),cut(j,r.n-1,false)];
     ROADS.splice(ROADS.indexOf(r),1,...L);NVROADS.splice(NVROADS.indexOf(r),1,...L);}
   /* where the ground falls right away beneath it, a road goes over on a viaduct instead of a bank */
   for(const r of NVROADS){if(r.tunnel||r.cls==='street')continue;let i=0;while(i<r.n){if(r.pts[i].y-nvRaw(r.pts[i].x,r.pts[i].z)<9){i++;continue;}let a=i,b=i;while(b<r.n-1&&r.pts[b+1].y-nvRaw(r.pts[b+1].x,r.pts[b+1].z)>=5)b++;while(a>0&&r.pts[a-1].y-nvRaw(r.pts[a-1].x,r.pts[a-1].z)>=5)a--;
       if(b-a>=5&&!r.pts.slice(a,b+1).some(p=>p.hp))for(let k=a;k<=b;k++)r.pts[k].br=true;i=b+1;}}
-  for(const r of NVROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];if(a.br&&b.br)continue;nvCut(a,b,r.half,r.tunnel);}
-  for(const r of NVROADS)if(r.tunnel)for(const e of[0,1]){const p=r.pts[e?r.n-1:0],s=e?-1:1;PORTALS.push({x:p.x,z:p.z,y:p.y,tx:p.tx*s,tz:p.tz*s,hw:r.half+1.6,hh:6.6,road:r});}
+  /* a dual carriageway narrows to an ordinary road over its last 110 m (the same r.taper as in net.js) */
+  for(const r of NVROADS.slice()){if(r.cls!=='dual'||r.tunnel)continue;const q=r.pts[r.n-1],m=22;if(r.n<m*3||!NVROADS.some(o=>o.cls==='a'&&Math.hypot(o.pts[0].x-q.x,o.pts[0].z-q.z)<12))continue;
+    const t={...r,cls:'a',half:RC.a.half,pri:RC.a.pri,pts:r.pts.slice(r.n-1-m).map(p=>({...p,lim:80})),taper:[r.half,RC.a.half],wide:r.half};remeasure(t);r.pts=r.pts.slice(0,r.n-m);remeasure(r);ROADS.push(t);NVROADS.splice(NVROADS.indexOf(r)+1,0,t);}
+  for(const r of NVROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];if(a.br&&b.br)continue;nvCut(a,b,r.taper?halfAt(r,i,.5):r.half,r.tunnel);}
+  for(const r of NVROADS)if(r.tunnel)for(const e of[0,1]){const p=r.pts[e?r.n-1:0],s=e?-1:1;PORTALS.push({x:p.x,z:p.z,y:p.y,tx:p.tx*s,tz:p.tz*s,hw:r.half+1.6,hh:r.half>8?8.6:6.6,road:r});}
   railBed();nvFar();
 }
 /* ---- the railway's bed: {pts:[{x,y,z,s,tx,tz,tun}], len, half, tunnels:[[s0,s1]]}. No track is laid here ---- */

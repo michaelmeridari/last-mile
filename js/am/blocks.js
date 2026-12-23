@@ -138,7 +138,7 @@ const MAKE={
     /* balconies along the front, with a rail of flat boards, and posts down to the ground */
     for(let k=1;k<fl;k++){const y=2.75+(k-1)*2.55,x0=-w+.25,x1=w-.25;b.box(x0,y-.12,d,x1,y+.02,d+1.15,beam,true);b.box(x0,y+.92,d+1.06,x1,y+1.02,d+1.18,beam,true);const n=Math.round((x1-x0)/.24);for(let i=0;i<n;i++){const x=x0+(i+.5)*(x1-x0)/n;b.box(x-.085,y+.06,d+1.09,x+.085,y+.9,d+1.13,i%2?0x7d5633:0x6b4729,true);}
       for(const x of[x0,x1])b.box(x-.03,y+.02,d,x+.03,y+1,d+1.1,beam);b.box(x0,y+1.02,d+1.05,x1,y+1.1,d+1.19,sn);}
-    for(const x of[-w+.3,w-.3])b.box(x-.09,-f,d+.98,x+.09,yE+rise*.35,d+1.16,beam);
+    for(const x of[-w+.3,w-.3])b.box(x-.09,-f,d+.98,x+.09,H+rise*.3/w-.1,d+1.16,beam);
     b.box(-.75,-f,d,.75,.08,d+1.5,0x8a857b);chimney(b,(seed<.5?-1:1)*w*.45,-d*.3,H+rise*.42,1.9,0x857f75);
     /* a woodpile down one side */
     {const s=seed<.6?-1:1,z=-d*.4,c=[0x9a7550,0x86643f,0xa98560];for(let i=0;i<7;i++)for(let j=0;j<4;j++)b.cbox(s*(w+.35),.2+j*.26,z+i*.3,.6,.24,.27,c[(i*3+j)%3]);b.box(s*(w+.35)-.36,1.15,z-.25,s*(w+.35)+.36,1.36,z+2.1,sn);}},
@@ -196,6 +196,17 @@ function buildSkyline(){const b=new GB(true);for(const B of BLDS){b.ce=[(Math.fl
 
 /* ---- odds and ends in the same style: tanks, containers, chimneys, planters ---- */
 const BITS={
+  /* a village church: white, with a tall shingled spire; the door is at +z */
+  church(p,r){const W=0xe6e2d8,S=0xcfd8e6,D=0x54402f;p.box(-4.2,-3,-9,4.2,6,6,W);p.box(-4.35,-3,-9.15,4.35,.5,6.15,0x8a857b);for(const s of[-1,1]){const q=(a,b,c,d,k)=>s>0?p.quad(a,b,c,d,k):p.quad(b,a,d,c,k);q([s*5,5.6,6.6],[s*5,5.6,-9.6],[0,10.9,-9.6],[0,10.9,6.6],D);q([s*4.8,6.0,6.5],[s*4.8,6.0,-9.5],[0,11.3,-9.5],[0,11.3,6.5],S);
+      for(const z of[-6.5,-3,.5])p.box(s*4.2-(s<0?.06:0),1.8,z-.45,s*4.2+(s>0?.06:0),4.4,z+.45,0x3a4a5c);}
+    p.tri([-4.2,6,6],[4.2,6,6],[0,10.6,6],W);p.tri([4.2,6,-9],[-4.2,6,-9],[0,10.6,-9],W);
+    p.box(-2.1,-3,5.4,2.1,13.5,9.6,W);p.box(-2.25,-3,5.25,2.25,.6,9.75,0x8a857b);for(const y of[6.4,12.9])p.box(-2.3,y,5.2,2.3,y+.3,9.8,0xb8b2a4);
+    p.box(-.85,0,9.6,.85,2.6,9.68,0x5a3422);p.box(-.6,9.6,9.6,.6,11.7,9.66,0x2c3440);for(const s of[-1,1])p.box(s*2.1-(s<0?.06:0),9.6,6.9,s*2.1+(s>0?.06:0),11.7,8.1,0x2c3440);p.tube([0,8.4,9.55],[0,8.4,9.72],.8,.8,18,0xf4f0e2,true);p.box(-.04,8.4,9.72,.04,9,9.75,0x22242a);p.box(-.03,8.36,9.72,.42,8.44,9.75,0x22242a);
+    p.tube([0,13.6,7.5],[0,15.6,7.5],3.1,1.75,8,0x4a3a30);p.tube([0,15.6,7.5],[0,25,7.5],1.75,.06,8,0x57432f);p.tube([0,24.8,7.5],[0,26.6,7.5],.05,.04,5,0xd8b04a);p.box(-.45,25.7,7.46,.45,25.8,7.54,0xd8b04a);p.tube([0,13.75,7.5],[0,14.7,7.5],3.12,2.42,8,S);},
+  /* the old winding gear over Grubenau's shaft */
+  minehead(p,r){const I=0x4a3a30;for(const s of[-1,1]){p.tube([s*2.2,-2,2.4],[s*1.1,14,0],.24,.18,5,I);p.tube([s*2.2,-2,-2.4],[s*1.1,14,0],.24,.18,5,I);p.tube([s*1.2,-2,9.5],[s*.9,13.6,.6],.22,.17,5,I);for(const y of[4,8,11.5]){const u=1-y/16;p.box(s*(1.1+1.1*u)-.1,y-.1,-2.1*u,s*(1.1+1.1*u)+.1,y+.1,2.1*u,I,true);}}
+    for(const y of[4,8,11.5]){const u=1-y/16;for(const s of[-1,1])p.box(-(1.1+1.1*u),y-.1,s*2.1*u-.1,(1.1+1.1*u),y+.1,s*2.1*u+.1,I,true);}for(const s of[-.45,.45])p.tube([s-.07,14.6,0],[s+.07,14.6,0],1.7,1.7,20,0x33363c,true);p.box(-1.6,13.7,-1.4,1.6,13.95,1.4,I,true);p.box(-3.2,-2,-3,3.2,3.2,3,0x6b4529);p.quad([-3.6,3.2,3.4],[3.6,3.2,3.4],[3.6,5.2,0],[-3.6,5.2,0],0xcfd8e6);p.quad([3.6,3.2,-3.4],[-3.6,3.2,-3.4],[-3.6,5.2,0],[3.6,5.2,0],0xcfd8e6);
+    p.box(4.5,-2,2,10.5,3.6,12,0x5f4630);p.quad([4.2,3.6,12.4],[7.5,5.8,12.4],[7.5,5.8,1.6],[4.2,3.6,1.6],0xcfd8e6);p.quad([7.5,5.8,12.4],[10.8,3.6,12.4],[10.8,3.6,1.6],[7.5,5.8,1.6],0xcfd8e6);p.tri([4.5,3.6,12],[10.5,3.6,12],[7.5,5.7,12],0x5f4630);},
   'detail-tank'(p,r){p.tube([0,0,0],[0,4.4,0],2,2,14,0xb9bdbd,true);p.tube([0,4.4,0],[0,5,0],2,.4,14,0xa9adad,true);p.box(1.9,0,-.25,2.1,5,.25,0x6a6e70);},
   'detail-tank-large'(p,r){p.tube([0,0,0],[0,6.5,0],3.4,3.4,18,0xd2d0c6,true);p.tube([0,6.5,0],[0,7.2,0],3.4,1,18,0xc0beb4,true);p.tube([0,5.2,0],[0,5.6,0],3.45,3.45,18,0x3f6a86);},
   'shipping-container-a'(p,r){cont(p,0,0,0,0xa84a32);if(r()<.5)cont(p,0,2.6,0,0x3a6a8a);},
