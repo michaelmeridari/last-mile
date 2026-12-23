@@ -297,8 +297,19 @@ function skirtAstride(K,P,lg,tm,v){const c=K.c,S=K.S,k=K.k,NA=k.NA,N1=k.N1,NR=k.
       const w=smooth(.0,.15,k.d[j]),o=(j*N1+i)*3,o0=(N1+i)*3,h=smooth(.14,0,U);x=lerp(x,hx,h);if(back>0)x=lerp(x,hx,smooth(.93,1,U));
       P[o]=lerp(P[o0],x,w);P[o+1]=lerp(P[o0+1]-k.d[j]*.75,y,w);P[o+2]=lerp(P[o0+2],z,w);}}}
 /* for bakeInto (mall.js), which only knows about coloured corners: the cloth again, finer, with the picture's colours on it */
-function skirtBaked(c){const K=c.skirt;if(!K)return[];skirtNow(c);const k=K.k,g0=K.m.geometry,p=g0.attributes.position.array,n=g0.attributes.normal.array,cv=document.createElement('canvas'),w=384,h=128;cv.width=w;cv.height=h;const q=cv.getContext('2d');const big=document.createElement('canvas');big.width=1024;big.height=512;SKPAINT[K.S.k](big.getContext('2d'),1024,512,K.S);q.imageSmoothingQuality='high';q.drawImage(big,0,0,w,h);const D=q.getImageData(0,0,w,h).data;
+function skirtBaked(c){const K=c.skirt;if(!K)return[];skirtNow(c);const k=K.k,g0=K.m.geometry,p=g0.attributes.position.array,n=g0.attributes.normal.array,w=384,h=128,D=skShrunk(K.S,w,h);
   const V=[],N=[],C=[],I=[],m=3,NC=k.NA*2,rows=[];for(let j=0;j<k.NR-1;j++)for(let t=0;t<m;t++)rows.push([j,t/m]);rows.push([k.NR-2,1]);
   for(const[j,f]of rows)for(let i=0;i<=NC;i++){const a=Math.min(k.NA-1,i>>1),e=i/2-a,o=(j*k.N1+a)*3,r=k.N1*3,mix=(A,x)=>lerp(lerp(A[o+x],A[o+3+x],e),lerp(A[o+r+x],A[o+r+3+x],e),f);for(const x of[0,1,2]){V.push(mix(p,x));N.push(mix(n,x));}const u=lerp(k.U[a],k.U[a+1],e),d=lerp(k.d[j],k.d[j+1],f)/K.S.L,y=Math.min(h-1,Math.floor(d*h)),t=(y*w+Math.min(w-1,Math.floor(u*w)))*4;C.push(D[t]/255,D[t+1]/255,D[t+2]/255);}
   for(let j=0;j<rows.length-1;j++)for(let i=0;i<NC;i++){const a=j*(NC+1)+i;I.push(a,a+1,a+NC+1,a+1,a+NC+2,a+NC+1);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);const out=[g];if(K.b)out.push(K.b.geometry);return out;}
+
+/* ---- in the shops ---- */
+/* the tabs along the top: [slot, is it the skirts], leaving out any with nothing in */
+const stTabs=()=>{const sh=SHOPFRONT[ST.shop],any=sk=>{const t=ST.tab,s=ST.sk;ST.tab='trousers';ST.sk=sk;const n=stItems().length;ST.tab=t;ST.sk=s;return n>0;};return sh.tabs.flatMap(k=>k!=='trousers'?[[k,false]]:[false,true].filter(any).map(sk=>[k,sk]));};
+/* skirts on a rail, one job each: put a bare rail of the same size there first. list is places in TROUSERS */
+function skirtRail(job,b,list,x,y,z,w,rot){list.forEach((i,k)=>job(()=>{const u=lerp(-w/2+.16,w/2-.16,list.length>1?k/(list.length-1):.5);skirtHang(b,i,x+Math.cos(rot)*u,y,z-Math.sin(rot)*u,rot+Math.PI/2-.42);}));}
+const skShrunk=(S,w,h)=>{const big=document.createElement('canvas'),c=document.createElement('canvas');big.width=1024;big.height=512;SKPAINT[S.k](big.getContext('2d'),1024,512,S);c.width=w;c.height=h;const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(big,0,0,w,h);return q.getImageData(0,0,w,h).data;};
+function skirtHang(b,i,x,y,z,rot){const S=TROUSERS[i].skirt,n=64,m=Math.round(S.L/.024),D=skShrunk(S,n,m),K=new THREE.Color(),W=v=>lerp(.150,S.R*.86,Math.pow(v,.9)),row=(j)=>{const v=j/m,l=[];for(let q=0;q<=n;q++){const a=(q/n-.5)*6.28319,f=1+.10*v*Math.cos((S.nf||9)*a);l.push([Math.sin(a)*W(v)*f,-.10-v*S.L,Math.cos(a)*(.028+.050*v)*f]);}return l;};
+  b.at(x,y,z,rot).st(9);b.tube([0,.045,0],[0,-.03,0],.004,.004,4,0x9ea3a8);b.tube([-.155,-.035,0],[.155,-.035,0],.006,.006,5,0x9ea3a8);b.st(0);for(const s of[-1,1])b.box(s*.125-.010,-.115,-.032,s*.125+.010,-.028,.032,0x2c2a30,true);
+  for(let j=0;j<m;j++){const A=row(j),B=row(j+1);for(let q=0;q<n;q++){const o=(j*n+q)*4;K.setRGB(D[o]/255,D[o+1]/255,D[o+2]/255);b.quad(B[q],B[q+1],A[q+1],A[q],K);}}
+  const T=row(0);K.copy(S.c).multiplyScalar(.45);for(let q=1;q<n-1;q++)b.tri(T[0],T[q],T[q+1],K);b.m=null;}

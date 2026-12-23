@@ -97,7 +97,7 @@ function makeMall(r){
     R(a0,a1,3.0,3.95,.14,col);R(a0,a1,3.95,4.05,.22,CR);R(a0,a1,2.94,3.0,.18,CR);b.st(5);ax==='x'?box(at-.06,at+.06,4.05,IH2,a0,a1,CR,true):box(a0,a1,4.05,IH2,at-.06,at+.06,CR,true);for(const u of[o0,o1])R(u-.09,u+.09,0,3.0,.13,col);};
   front('x',-SF,-4.5,id,1.6,6.4,0x5a2430);front('x',SF,-4.5,id,1.6,6.4,0x2c323a);
   const board=(t,sub,bg,fg,w,x,y,z,ry,G_)=>picMesh(G_||inner,canTex(768,144,(c,W,H_)=>{c.fillStyle=bg;c.fillRect(0,0,W,H_);c.fillStyle=fg;c.textAlign='center';c.textBaseline='middle';c.font='italic 900 '+(sub?66:82)+'px Rubik, sans-serif';c.fillText(t,W/2,sub?56:H_/2+4);if(sub){c.font='600 27px Rubik, sans-serif';c.fillText(sub,W/2,114);}}),w,w*144/768,x,y,z,ry);
-  board('FETTLE & THREAD','Jackets, trousers, gloves','#5a2430','#f3e6c8',4.6,-SF+.16,3.48,4,Math.PI/2);board('LIDS','Helmets for heads of all kinds','#2c323a','#ffb347',4.6,SF-.16,3.48,4,-Math.PI/2);
+  board('FETTLE & THREAD','Jackets, trousers, skirts, gloves','#5a2430','#f3e6c8',4.6,-SF+.16,3.48,4,Math.PI/2);board('LIDS','Helmets for heads of all kinds','#2c323a','#ffb347',4.6,SF-.16,3.48,4,-Math.PI/2);
   /* pilasters and lanterns down the arcade */
   for(const s of[-1,1])for(const z of[-4.3,1.15,6.85,11.4]){b.st(5);box(s*(SF-.34),s*(SF-.05),0,H+.1,z-.2,z+.2,CR);box(s*(SF-.40),s*(SF-.05),0,.3,z-.26,z+.26,0xcfc4ae);box(s*(SF-.40),s*(SF-.05),4.1,4.32,z-.26,z+.26,0xcfc4ae,true);}
   for(const z of[-.6,4.6,9.6]){b.st(9);b.tube([0,4.55,z],[0,H+1.9,z],.014,.014,5,0x2b2b2e);b.tube([0,4.45,z],[0,4.58,z],.30,.08,10,brass);for(let k=0;k<6;k++){const a=k/6*6.283;b.tube([Math.cos(a)*.28,4.46,Math.sin(a)*.28],[Math.cos(a)*.19,3.95,Math.sin(a)*.19],.014,.014,4,brass);}b.tube([0,3.93,z],[0,3.97,z],.2,.2,10,brass,true);b.st(6);b.tube([0,3.98,z],[0,4.42,z],.13,.19,10,0xffe9c4,true);}
@@ -119,7 +119,7 @@ function makeMall(r){
   yield;
   /* ---- clothes ---- */
   {const c0=JACKETS.filter(j=>!j.nv).length;
-    rail(-16.15,7.6,5.4,Math.PI/2,Array.from({length:14},(_,k)=>k%c0));rail(-16.15,.6,5.6,Math.PI/2,Array.from({length:15},(_,k)=>(k*5+3)%c0));rail(-11.2,6.1,2.2,0,[3,3,4,4,6,6,9]);rail(-11.2,1.2,2.2,0,[2,10,10,12,12,11,1]);
+    rail(-16.15,7.6,5.4,Math.PI/2,Array.from({length:14},(_,k)=>k%c0));rail(-16.15,.6,5.6,Math.PI/2,Array.from({length:15},(_,k)=>(k*5+3)%c0));rail(-11.2,6.1,2.2,0,[3,3,4,4,6,6,9]);rail(-11.2,1.2,2.2,0,[2,10,10,12,12,11,1]);rail(-8.5,.9,2.0,0,[]);   /* skirts go on this one: skirtRail */
     /* shelves of folded trousers along the back, and hooks of gloves */
     b.st(7);for(const y of[.45,.95,1.45,1.95]){b.box(-16.4,y,-5.95,-11.9,y+.04,-5.45,0x8a6040,true);}for(const x of[-16.4,-14.9,-13.4,-11.94])b.box(x,0,-5.96,x+.05,2.3,-5.45,0x7a5236);b.box(-16.45,2.28,-5.97,-11.85,2.34,-5.42,0x8a6040,true);b.shade(-14.2,-5.6,5.2,1.2,.5);b.solids.push([-16.6,-11.8,-6.1,-5.4]);
     b.st(0);for(let q=0;q<4;q++)for(let k=0;k<9;k++){const x=-16.1+k*.485+(k>2?.06:0)+(k>5?.06:0),T_=TROUSERS[(k+q*2)%7],n=2+Math.floor(rn()*3);for(let j=0;j<n;j++)b.box(x-.19,.49+q*.5+j*.075,-5.88,x+.19,.555+q*.5+j*.075,-5.50,j%2?T_.b:T_.b.clone().multiplyScalar(.9),true);}
@@ -261,8 +261,9 @@ function mallTick(){if(!MALLS.length)return;const sh=MALLS[0];if(!sh.room.done)r
   if(sh.stocked||Math.hypot(sh.x-bodyX(),sh.z-bodyZ())>170)return;
   if(!sh.stk){const b=sh.stk=new Room();b.st(0);const M=(...a)=>mallJobs.push(()=>mannequin(b,...a)),L=(i,x,y,z,ry)=>mallJobs.push(()=>{const G=helmetGeo(i,BIKECOLS[(i*3+COOP.col)%8][1]);bakeInto(b,G,new THREE.Matrix4().makeRotationY(ry).setPosition(x,y+.142,z));G.dispose();});
     /* [sex, jacket, trousers, gloves, helmet] */
-    M([1,1,4,2,0,0,0,0,0,0],-14.9,.16,10.8,Math.PI-.15);M([0,4,5,1,0,0,0,0,0,0],-13.4,.16,10.9,Math.PI+.1);M([1,11,2,0,5,0,0,0,0,0],-11.9,.16,10.8,Math.PI-.1,true);M([0,6,1,1,4,0,0,0,0,0],-10.4,.16,10.9,Math.PI+.2,true);
-    M([0,13,2,2,2,0,0,0,0,0],-13.6,.03,-2.6,Math.PI+.5,true);M([1,3,6,5,0,0,0,0,0,0],-12.2,.03,-2.9,Math.PI-.1);
+    skirtRail(j=>mallJobs.push(j),b,skirtsFor(),-8.5,1.60,.9,2.0,0);
+    M([1,1,12,2,0,0,0,0,0,0],-14.9,.16,10.8,Math.PI-.15);M([0,4,5,1,0,0,0,0,0,0],-13.4,.16,10.9,Math.PI+.1);M([1,11,2,0,5,0,0,0,0,0],-11.9,.16,10.8,Math.PI-.1,true);M([0,6,1,1,4,0,0,0,0,0],-10.4,.16,10.9,Math.PI+.2,true);
+    M([0,13,2,2,2,0,0,0,0,0],-13.6,.03,-2.6,Math.PI+.5,true);M([1,3,17,5,0,0,0,0,0,0],-12.2,.03,-2.9,Math.PI-.1);
     HELMETS.filter(h=>!h.nv).forEach((h,i,A)=>{L(i,7.0+(i%6)*1.68,i<6?1.03:1.67,-5.70,Math.PI);L((i*5+4)%A.length,7.8+(i%6)*1.62,i<6?2.31:.55,-5.70,Math.PI+.3);});
     [[9.8,2.2,9],[12.2,2.2,10],[9.8,5.6,3],[12.2,5.6,7],[11,3.9,11]].forEach(([x,z,i])=>L(i,x,1.03,z,Math.PI+.4*Math.sin(x*3+z)));[[8.6,0,.65],[10.2,5,.95],[11.8,2,.65],[13.4,8,.95],[14.8,6,.65]].forEach(([x,i])=>L(i,x,x%1<.5?.95:.65,10.82,.15*Math.sin(x*9)+0*i+Math.PI));
     GLOVES.filter(G=>!G.nv).forEach((G,i)=>mallJobs.push(()=>{for(const s of[-1,1]){const g=courierGeo('mitt',[0,0,0,i,0,0,0,0,0,0]),m=new THREE.Matrix4().makeRotationZ(-Math.PI/2*.98).premultiply(new THREE.Matrix4().makeRotationY(Math.PI/2+s*.16)).setPosition(-9.0+(i%3)*.6+s*.075,.825,8.62+(i>2?.52:0));bakeInto(b,g,m);g.dispose();}}));
