@@ -457,6 +457,9 @@ function pzNext(K){const used=new Set([...K.items.values()].filter(i=>i.pl!=='x'
 const pzToast=(a,b)=>toast(a,b);
 function pzSay(K,l){toast(K.cook,l);}
 
+/* the kitchen's own sounds. Until they're recorded, the nearest thing the game already has: [clip, how loud beside the real one] */
+const PZ_SND={'pizza-dough':['ski-land',.55],'pizza-sauce':['bath-splash',.30],'pizza-sprinkle':['step-grass',.35],'pizza-peel':['step-wood',.60],'pizza-cut':['ticket-clip',.80],'pizza-box':['ticket-print',.75]};
+function pzSnd(n,v,cool){if(SFX[n])sfx(n,v,cool);else{const q=PZ_SND[n];sfx(q[0],v*q[1],cool);}}
 /* ---- at the marble ---- */
 const PZ_TOOLS={};
 function pzToolMesh(K,t){const k=K.nv+t;if(PZ_TOOLS[k])return PZ_TOOLS[k];let g;
@@ -469,13 +472,13 @@ function pzHoldTool(K,t,u,h,w,ry,W){if(K.tool&&K.tool.userData.t!==t)K.tool.visi
 function pzBench(K,k){const S=pzOn(K);let it=pzAt(K,k);const c=PZ_CDEEP,W=shiftWork({id:k,sh:K.sh,x:PZ_BENCH[k],z:-1.35,yaw:Math.PI,y:PZ_TOP,u:[-.76,.76],w:[-.02,.93],eye:[0,.74,-.27],look:[0,0,.475],fov:53,tool:null,
    leave(){pzHoldTool(K,null);},
    down(){it=pzAt(K,k);const u=W.cu,w=W.cw,near=(p,r)=>Math.hypot(u-p[0],w-p[1])<r;W.go=[u,w];W.bin=near(PZ_SCRAP,.075)?W.bin:0;
-     if(Math.abs(u-PZ_DGH[0])<.15&&Math.abs(w-PZ_DGH[1])<.19){W.tool=null;if(it){toast('There\'s one on the go already');return;}const T=pzNext(K);it=pzNew(K.tag+(K.n++%36).toString(36),T?T.i:90);it.r=it.r.map(()=>.056+Math.random()*.004);it.pl=k;it.since=S.t;K.items.set(it.id,it);pzTouch(K,it);sfx('pizza-dough',.7);if(!SFX['pizza-dough'])sfx('step-grass',.5);return;}
+     if(Math.abs(u-PZ_DGH[0])<.15&&Math.abs(w-PZ_DGH[1])<.19){W.tool=null;if(it){toast('There\'s one on the go already');return;}const T=pzNext(K);it=pzNew(K.tag+(K.n++%36).toString(36),T?T.i:90);it.r=it.r.map(()=>.056+Math.random()*.004);it.pl=k;it.since=S.t;K.items.set(it.id,it);pzTouch(K,it);pzSnd('pizza-dough',.7);return;}
      if(near(PZ_SCRAP,.075)){if(!it)return;if(!W.bin){W.bin=1;toast('Bin this one?','Click again if you\'re sure');return;}W.bin=0;pzTouch(K,it,{pl:'x'});it=null;W.tool=null;sfx('step-grass',.6);return;}
      for(let i=0;i<3;i++)if(near(PZ_POTS[i],.095)){W.tool='s'+K.sauces[i];sfx('step-grass',.25);return;}
      if(near(PZ_CHB,.135)){W.tool=K.cheese;sfx('step-grass',.2);return;}
      for(const[t,x,z]of pzTubs(K))if(Math.abs(u-x)<.103&&Math.abs(w-z)<.085){W.tool=W.tool===t?null:t;sfx('step-grass',.2);return;}
      if(!it)return;const[x,z]=loc(u,w),e=Math.hypot(x,z)/pzEdge(it,Math.atan2(z,x));
-     if(!W.tool){for(const h of it.holes)if(!h[1]){const R=pzEdge(it,h[0])*.56;if(Math.hypot(x-Math.cos(h[0])*R,z-Math.sin(h[0])*R)<.042){h[1]=true;pzTouch(K,it);sfx('pizza-dough',.5);return;}}if(e<1.15&&(it.sp.length||it.tp.length))toast('Too late to stretch it','It\'s got its clothes on');return;}
+     if(!W.tool){for(const h of it.holes)if(!h[1]){const R=pzEdge(it,h[0])*.56;if(Math.hypot(x-Math.cos(h[0])*R,z-Math.sin(h[0])*R)<.042){h[1]=true;pzTouch(K,it);pzSnd('pizza-dough',.5);return;}}if(e<1.15&&(it.sp.length||it.tp.length))toast('Too late to stretch it','It\'s got its clothes on');return;}
      if(e<1){W.last=null;put(0);}},
    up(){if(it&&it.pl===k)pzTouch(K,it);},
    drag(dt,du,dw){it=pzAt(K,k);if(!W.held||!it||!du&&!dw&&W.tool!==K.cheese)return;
@@ -491,13 +494,13 @@ function pzBench(K,k){const S=pzOn(K);let it=pzAt(K,k);const c=PZ_CDEEP,W=shiftW
     it.ro-=da*.45;const early=S.res.size<2?1.7:1,big=1/(1+Math.max(0,e-.10)*7),g=.0085*Math.abs(da)*big;
     for(let i=0;i<12;i++){const a=i/12*6.28319;for(const s of[0,Math.PI]){let q=a-th-s;q=Math.atan2(Math.sin(q),Math.cos(q));const m=Math.exp(-q*q*2.2);it.r[i]+=m*g*(fast>15?1+.9*pzHash(i,Math.floor(S.t*6)):1)+(s?0:m*Math.max(0,out)*.40*big);}}
     const R=it.r.slice();for(let i=0;i<12;i++)it.r[i]=clamp(R[i]+((R[(i+1)%12]+R[(i+11)%12])/2-R[i])*Math.min(.5,dt*2.6*early),.045,.215);
-    const A=pzAvg(it);for(let i=0;i<12;i++)if(it.holes.length<3&&(it.r[i]>.199||it.r[i]>.150&&it.r[i]>A*1.27)&&Math.random()<dt*(S.res.size<2?.5:1.1)){const a=((i/12*6.28319)%6.28319);if(!it.holes.some(h=>Math.abs(Math.atan2(Math.sin(h[0]-a),Math.cos(h[0]-a)))<.7)){it.holes.push([Math.round(a*14)/14,false]);sfx('pizza-dough',.9);toast('It\'s torn','Click the hole to pinch it shut');W.held=false;}}
-    if((W.snd=(W.snd||0)+Math.abs(da))>2.6){W.snd=0;sfx('pizza-dough',.28);if(!SFX['pizza-dough'])sfx('step-grass',.10);}
+    const A=pzAvg(it);for(let i=0;i<12;i++)if(it.holes.length<3&&(it.r[i]>.199||it.r[i]>.150&&it.r[i]>A*1.27)&&Math.random()<dt*(S.res.size<2?.5:1.1)){const a=((i/12*6.28319)%6.28319);if(!it.holes.some(h=>Math.abs(Math.atan2(Math.sin(h[0]-a),Math.cos(h[0]-a)))<.7)){it.holes.push([Math.round(a*14)/14,false]);pzSnd('pizza-dough',.9);toast('It\'s torn','Click the hole to pinch it shut');W.held=false;}}
+    if((W.snd=(W.snd||0)+Math.abs(da))>2.6){W.snd=0;pzSnd('pizza-dough',.28,.7);}
     pzTouch(K,it);}
   /* whatever's in your hand goes on where you're pointing */
   function put(dt){const u=W.cu,w=W.cw,[x,z]=loc(u,w),e=Math.hypot(x,z)/pzEdge(it,Math.atan2(z,x)),L=W.last,far=L?Math.hypot(u-L[0],w-L[1]):9,t=W.tool,ch=t===K.cheese;
-    if(t.length===2){if(e>.97||far<.026)return;if(it.sp.length&&it.sa!==t[1]){if(!W.mix){W.mix=1;toast('One sauce is plenty');}return;}if(it.sp.length>=42)return;it.sa=t[1];it.sp.push([pzq(x),pzq(z)]);W.last=[u,w];if(it.sp.length%4===1){sfx('pizza-sauce',.4);}pzTouch(K,it);return;}
-    W.ct=(W.ct||0)-dt;if(ch?far<.012&&W.ct>0:far<.046)return;if(e>1)return;if(it.tp.length>=48){toast('It won\'t hold any more');W.held=false;return;}W.last=[u,w];W.ct=.11;const j=ch?.017:.004;const px=x+(Math.random()-.5)*2*j,pz=z+(Math.random()-.5)*2*j;if(Math.hypot(px,pz)/pzEdge(it,Math.atan2(pz,px))>.97)return;it.tp.push([t,pzq(px),pzq(pz)]);sfx('pizza-sprinkle',.35);if(!SFX['pizza-sprinkle'])sfx('step-grass',.10);pzTouch(K,it);}
+    if(t.length===2){if(e>.97||far<.026)return;if(it.sp.length&&it.sa!==t[1]){if(!W.mix){W.mix=1;toast('One sauce is plenty');}return;}if(it.sp.length>=42)return;it.sa=t[1];it.sp.push([pzq(x),pzq(z)]);W.last=[u,w];if(it.sp.length%4===1){pzSnd('pizza-sauce',.4,1.2);}pzTouch(K,it);return;}
+    W.ct=(W.ct||0)-dt;if(ch?far<.012&&W.ct>0:far<.046)return;if(e>1)return;if(it.tp.length>=48){toast('It won\'t hold any more');W.held=false;return;}W.last=[u,w];W.ct=.11;const j=ch?.017:.004;const px=x+(Math.random()-.5)*2*j,pz=z+(Math.random()-.5)*2*j;if(Math.hypot(px,pz)/pzEdge(it,Math.atan2(pz,px))>.97)return;it.tp.push([t,pzq(px),pzq(pz)]);pzSnd('pizza-sprinkle',.35);pzTouch(K,it);}
 }
 /* what's still to do, in as few words as will do. Only what the ticket says and what you can see */
 function pzHint(K,it,W){const T=it&&it.tk<90?pzTk(K,it.tk):pzNext(K),up='  ·  E: ';if(!it)return T||S_open()?'Take a ball of dough from the box'+'  ·  E: Step back':'Nothing on the rail. You can make one anyway';
@@ -519,20 +522,20 @@ function pzOvenWork(K){const S=pzOn(K);let turned=0;const spot=(u,w,want)=>{let 
    up(){const it=W.on;W.on=null;if(it&&PZ_SPOT[it.pl]&&!pzMine(K)){if(turned<.12)turn(it,Math.PI/2);else pzTouch(K,it);}},
    drag(dt,du,dw){const it=W.on;if(!W.held||!it||!PZ_SPOT[it.pl]||pzMine(K))return;const x=W.cu-(PZ_SPOT[it.pl][0]-PZ_OV[0]),z=-(W.cw+2.99+PZ_SPOT[it.pl][1]);if(Math.hypot(x,z)<.02)return;let da=Math.atan2(z,x)-Math.atan2(z+dw,x-du);da=Math.atan2(Math.sin(da),Math.cos(da));turned+=Math.abs(da);if(Math.abs(da)>.002&&turned>.12)turn(it,-da,true);},
    hands(H){const u=W.cu,w=W.cw;H.r=[u*.45+.05,.105,-.02];H.l=[u*.62+.0,.075,.17];H.rt=.2;H.lt=.2;const h=pzMine(K);pzHoldTool(K,'peel',u,h?.012:.003,w-(h?0:.27),Math.atan2(-(u-(u*.45+.03)),(w+.02)),W);}});
-  function turn(it,a,quiet){pzTouch(K,it,{ck:pzCook(it,S.t),since:S.t,ro:it.ro+a});if(!quiet){sfx('pizza-peel',.5);if(!SFX['pizza-peel'])sfx('step-wood',.25);}}}
-function pzOvenIn(K,W){const it=pzMine(K),S=pzOn(K);if(!it)return;const c=W.spot(W.cu,W.cw,true)||pzFree(K,'123')[0];if(!c){toast('The oven\'s full');return;}pzTouch(K,it,{pl:c,since:S.t,out:0});sfx('pizza-peel',.7);if(!SFX['pizza-peel'])sfx('step-wood',.4);W.held=false;W.on=null;}
+  function turn(it,a,quiet){pzTouch(K,it,{ck:pzCook(it,S.t),since:S.t,ro:it.ro+a});if(!quiet){pzSnd('pizza-peel',.5);}}}
+function pzOvenIn(K,W){const it=pzMine(K),S=pzOn(K);if(!it)return;const c=W.spot(W.cu,W.cw,true)||pzFree(K,'123')[0];if(!c){toast('The oven\'s full');return;}pzTouch(K,it,{pl:c,since:S.t,out:0});pzSnd('pizza-peel',.7);W.held=false;W.on=null;}
 const pzLook=(it,ck)=>{const a=pzMean(ck),d=Math.max(...ck)-Math.min(...ck),w=a<30?'Still pale':a<62?'Coming on':a<82?'Lightly done':a<110?'Golden':a<135?'Well done':a<165?'Catching!':'On fire!';return w+(d>46&&a<135?', but one side\'s well ahead. Turn it':'');};
 function pzOvenHint(K,W){if(pzMine(K))return'Click: Slide it in'+'  ·  '+'W: Step back';const it=W.on||W.spot(W.cu,W.cw);if(!it)return pzFree(K,'123').length===3?'The fire\'s on the left  ·  E: Step back':'Point at a pizza  ·  E: Step back';return pzLook(it,pzCook(it,pzOn(K).t))+'  ·  Click or drag: Turn it  ·  E: Take it out';}
-function pzOvenUse(K){const W=SHF.work,S=pzOn(K);if(pzMine(K)){pzOvenIn(K,W);return;}const it=W.spot(W.cu,W.cw);if(!it){leaveWork();return;}pzTouch(K,it,{ck:pzCook(it,S.t).map(c=>Math.round(c/3)*3),pl:'h',hold:S.slot,since:S.t,out:S.t});leaveWork();sfx('pizza-peel',.7);if(!SFX['pizza-peel'])sfx('step-wood',.4);}
+function pzOvenUse(K){const W=SHF.work,S=pzOn(K);if(pzMine(K)){pzOvenIn(K,W);return;}const it=W.spot(W.cu,W.cw);if(!it){leaveWork();return;}pzTouch(K,it,{ck:pzCook(it,S.t).map(c=>Math.round(c/3)*3),pl:'h',hold:S.slot,since:S.t,out:S.t});leaveWork();pzSnd('pizza-peel',.7);}
 
 /* ---- at the boards ---- */
 function pzBoard(K,k){const c=PZ_CDEEP,W=shiftWork({id:k,sh:K.sh,x:PZ_BENCH[k],z:-1.35,yaw:Math.PI,y:PZ_TOP+.022,u:[-.30,.30],w:[.02,.68],eye:[0,.66,-.22],look:[0,0,.36],fov:50,cu:.2,cw:.55,leave(){pzHoldTool(K,null);},
    down(){W.a=[W.cu,W.cw];},up(){slice();},drag(){if(W.held&&W.a&&Math.hypot(W.cu-W.a[0],W.cw-W.a[1])>.42)slice();},
    hands(H){const u=W.cu,w=W.cw,d=W.held&&W.a?Math.atan2(W.a[0]-u,W.a[1]-w):0;W.dir=lerp(W.dir||0,Math.abs(d)>1.57?d-Math.sign(d)*Math.PI:d,.25);H.r=[u,.115,w-.055];H.rt=.75;H.l=[-.15,.03,c-.13];pzHoldTool(K,'wheel',u,.012,w,W.dir,W);}});
   function slice(){const it=pzAt(K,k),a=W.a;W.a=null;if(!it||!a)return;const du=W.cu-a[0],dw=W.cw-a[1],l=Math.hypot(du,dw),R=pzAvg(it);if(l<.10)return;const wx=a[0],wz=-(a[1]-c),dx=du/l,dz=-dw/l,s=Math.sin(it.ro),q=Math.cos(it.ro),lx=wx*q-wz*s,lz=wx*s+wz*q,ex=dx*q-dz*s,ez=dx*s+dz*q;let t=Math.atan2(ez,ex);if(t<0)t+=Math.PI;if(t>=Math.PI-.02)t=0;const o=-Math.sin(t)*lx+Math.cos(t)*lz;if(Math.abs(o)>Math.min(.095,R*.8)||l<R*.7||it.cuts.length>=6)return;
-    it.cuts.push([Math.round(t*28)/28,Math.round((o+.1)*450)/450-.1]);pzTouch(K,it);sfx('pizza-cut',.7);if(!SFX['pizza-cut'])sfx('step-wood',.35);}}
+    it.cuts.push([Math.round(t*28)/28,Math.round((o+.1)*450)/450-.1]);pzTouch(K,it);pzSnd('pizza-cut',.7);}}
 function pzBoardHint(K,k){const it=pzAt(K,k);if(!it)return'E: Step back';const T=it.tk<90&&pzTk(K,it.tk),n=it.cuts.length,to=T?T.k==='m'?'Plate it for table '+(T.tb+1):'Box it for '+T.who:'Box it';return(T&&T.cut<0?'Leave it whole, they said':n?n*2+' slices':'Hold and drag right across to cut')+'  ·  E: '+to;}
-function pzBoardUse(K,k){const it=pzAt(K,k);if(!it){leaveWork();return;}const T=it.tk<90&&pzTk(K,it.tk);pzTouch(K,it,{pl:'h',hold:pzOn(K).slot,box:T&&T.k==='m'?2:1});leaveWork();sfx('pizza-box',.6);if(!SFX['pizza-box'])sfx('step-wood',.3);}
+function pzBoardUse(K,k){const it=pzAt(K,k);if(!it){leaveWork();return;}const T=it.tk<90&&pzTk(K,it.tk);pzTouch(K,it,{pl:'h',hold:pzOn(K).slot,box:T&&T.k==='m'?2:1});leaveWork();pzSnd('pizza-box',.6);}
 
 /* ---------- walking about in there: what E would do where you're standing ---------- */
 function pzSpot(K){const S=pzOn(K),sh=K.sh;if(!P.foot||SHF.work||CINE.sit)return null;
@@ -689,7 +692,7 @@ function pzTick(K,dt,live){const sh=K.sh,me=pzOn(K),S=pzShift(K);K.t+=dt;
   pzGuests(K,S,dt);pzCookWalk(K,S,dt);if(S){pzPlace(K,S,dt);pzTickets(K,S,dt);}pzSteam(K,dt);K.clkT=(K.clkT||0)-dt;if(K.clkT<0){K.clkT=.25;pzClock(K,S);}
   if(K.meal){const M=K.meal,V=M.V;if(!inn){pzMealGone(K);pzSay(K,'"That plate\'s one of mine!"');}else{if(!M.at){if(MYSELF&&V.g.parent!==MYSELF.walk.g)MYSELF.walk.g.add(V.g);V.g.position.set(0,1.175,-.60);V.g.rotation.set(0,0,0);}else if(!CINE.sit){pzMealGone(K);}if(K.meal)pzDraw(M.it,V,M.it.ck,M.eat/8);}}
   /* a word as you come in */
-  if(inn&&live){if(!K.inside){K.inside=true;if(!S&&K.t-K.said>60){K.said=K.t;AMB.later.push([1.4,()=>{if(P.inside===sh&&!pzShift(K))pzSay(K,pick(K.hello));}]);}}}else K.inside=false;}
+  if(inn&&live){if(!K.inside){K.inside=true;if(!S&&K.t-K.said>60){K.said=K.t;AMB.later.push([1.4,()=>{if(P.inside===sh&&!pzShift(K))pzSay(K,pick(K.hello));}]);if(!K.nv&&!SFX['staff-pizza'])AMB.later.push([.8,()=>{if(P.inside===sh){const[x,z]=toWorld(sh,1.45,-1.95);sayAt('staff-cafe',x,sh.y+1.6,z,1.6);}}]);}}}else K.inside=false;}
 /* what the kitchen does by itself, and what I have to keep an eye on */
 function pzMind(K,S,dt){const h=pzMine(K);
   SHF.hand=P.job?null:h?{k:h.box===1?'bx':h.box===2?'pl':'pe',d:h.id}:null;pzRun(K);
@@ -737,7 +740,7 @@ addJob({len:360,more:110,pay:'£80 to £200',
   quit(T){return{q:0,pay:0};},
   /* they'll wait if it's nearly there: on its way, or boxed and in somebody's hands */
   hold(T){const K=this.K,S=SHF.on,over=S.t-S.born[T.i]-T.wait;for(const it of K.items.values())if(it.tk===T.i&&!'xt'.includes(it.pl)&&(it.box||it.out))return over<(T.k==='d'?240:35);return false;},
-  fresh(T){const K=this.K;if(P.inside!==K.sh&&!(P.job&&P.job.shift))return;if(P.inside===K.sh)pzDing(K);if(T.k==='d')note(K.name,'Phone order: '+T.n+' for '+T.who);else if(!SHF.work&&!K.spot&&T.i<3)toast(K.cook,'"'+T.who+(T.k==='m'?', table '+(T.tb+1):'')+'. '+T.n+'!"');},
+  fresh(T){const K=this.K;if(P.inside!==K.sh&&!(P.job&&P.job.shift))return;if(P.inside===K.sh){pzDing(K);sfx('ticket-print',.35);}if(T.k==='d')note(K.name,'Phone order: '+T.n+' for '+T.who);else if(!SHF.work&&!K.spot&&T.i<3)toast(K.cook,'"'+T.who+(T.k==='m'?', table '+(T.tb+1):'')+'. '+T.n+'!"');},
   mateDid(T,r,name){const K=this.K;if(r.lost){note(K.name,T.who+' gave up and went home');return;}note(K.name,name+(T.k==='d'?' got '+T.who+'\'s there: ':' served '+T.who+': ')+starTxt(r.q));pzHappy(K,T,r.q);},
   out(){return pzOut(this.K);},heard(s,str){pzHeard(this.K,str);},
   /* their hands, on the same bit of marble as they see them */
