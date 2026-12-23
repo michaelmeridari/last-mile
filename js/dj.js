@@ -101,7 +101,7 @@ function djText(T){const D=DJ.D,o=djOff(),W_=T?DJ_W[T.want]:null,bp=d=>d.tune<0?
 /* where you stand to ask for a go, in the club's own space */
 const djFront=(lx,lz)=>Math.abs(lx)<1.75&&lz>-3.6&&lz<-2.35;
 const djTk=()=>openTickets()[0]||null;
-const djFree=()=>{const D=DJ.D;return D.d[0].on&&!D.d[1].on?1:D.d[1].on&&!D.d[0].on?0:DJ.D.x.x>.5?0:1;};
+const djFree=()=>{const D=DJ.D,T=SHF.on&&djOn()?djTk():null;if(T&&T.from!==undefined&&D.d[0].on&&D.d[1].on)return 1-T.from;return D.d[0].on&&!D.d[1].on?1:D.d[1].on&&!D.d[0].on?0:DJ.D.x.x>.5?0:1;};
 function djWork(side){const s=CLUB.sh,F={x:s.x,z:s.z,y:s.y+.35,ox:s.ox,oz:s.oz,rx:s.rx,rz:s.rz,g:s.g,in:s};let sl=0;CLUB.dance&&clubStop();
   return shiftWork({id:'D',sh:F,x:0,z:-4.52,yaw:Math.PI,y:.97,back:.47,u:[-1.5,1.5],w:[0,.62],cu:side*.8,cw:.2,eye:[0,.70,-.36],look:[0,.02,.52],fov:63,speed:1.15,
    leave(){DJ.hold=null;DJ.ring.visible=false;for(const m of DJ.slC)m.visible=false;const x=side*-1.0||.6;[FT.x,FT.z]=toWorld(s,x,-2.95);FT.y=s.y;FT.yaw=s.g.rotation.y;},
@@ -112,7 +112,7 @@ function djWork(side){const s=CLUB.sh,F={x:s.x,z:s.z,y:s.y+.35,ox:s.ox,oz:s.oz,r
      else if(o&&o[0]==='s'){const x=djOff();if(x&&Math.abs(x.r)<.0065){const i=+o[1];djSet(i,{r:D.d[1-i].r});sfx('indicator-tick',.5);}}
      else if(o&&o[0]==='p'){const x=djOff();if(x&&Math.abs(x.r)<.0012&&Math.abs(x.f)<.045)djSnap(+o[1]);}
      else if(o&&o[0]==='b'){const i=+o[1],d=D.d[i],b=Math.abs(d.b-W.b0)<.12?W.b0>.5?0:1:d.b>.5?1:0;djBass(i,b);}},
-   drag(dt,du,dw){const W=SHF.work,D=DJ.D,o=W.on;W.eye[0]=lerp(W.eye[0],W.cu*.40,Math.min(1,dt*6));W.look[0]=lerp(W.look[0],W.cu*.52,Math.min(1,dt*6));if(DJ.hold)DJ.hold.t+=dt;if(!W.held||!o||!du&&!dw)return;
+   drag(dt,du,dw){const W=SHF.work,D=DJ.D,o=W.on;W.eye[0]=lerp(W.eye[0],W.cu*.40,Math.min(1,dt*6));W.look[0]=lerp(W.look[0],W.cu*.62,Math.min(1,dt*6));if(DJ.hold)DJ.hold.t+=dt;if(!W.held||!o||!du&&!dw)return;
      if(o==='x')djMixer({x:clamp(D.x.x+du/.36,0,1)});
      else if(o[0]==='s'){const i=+o[1],d=D.d[i];if(d.tune<0)return;djSet(i,{r:clamp(d.r-dw*.44,.925,1.075)});}   /* towards you is faster, as on the real thing */
      else if(o[0]==='p'){const i=+o[1],d=D.d[i];if(d.tune<0)return;/* round the disc one way pushes it on, the other holds it back */const x=W.cu-DJ_PL[i],z=W.cw-DJ_PW,q=x*dw-z*du;const l=Math.max(.05,Math.hypot(x,z)),k=clamp(-q/l*5.2,-1.2,1.2);djSet(i);D.d[i].p+=k;}
@@ -122,8 +122,8 @@ function djWork(side){const s=CLUB.sh,F={x:s.x,z:s.z,y:s.y+.35,ox:s.ox,oz:s.oz,r
      djSleeves(W);}});}
 const djFadeU=()=>lerp(-.18,.18,DJ.D.x.x),djSlW=i=>.38-(DJ.D.d[i].r-1)/.075*.17;
 /* the front sleeves in the crates, and the one you've picked up */
-function djSleeves(W){for(const i of[0,1]){const m=DJ.slC[i],near=Math.abs(W.cu-DJ_CR[i])<1.1;m.visible=near;if(!near)continue;const h=DJ.hold&&DJ.hold.from===i;djSleevePut(m,h?(DJ.crate[i]+1)%6:DJ.crate[i]);m.position.set(...djXY(DJ_CR[i],.105,.265));m.rotation.set(.55,Math.PI,0,'YXZ');}
-  const m=DJ.slC[2];m.visible=!!DJ.hold;if(DJ.hold){djSleevePut(m,DJ.hold.k);m.position.set(...djXY(W.cu,.22,W.cw+.03));m.rotation.set(.75,Math.PI,.06*Math.sin(DJ.t*5),'YXZ');}
+function djSleeves(W){for(const i of[0,1]){const m=DJ.slC[i],near=Math.abs(W.cu-DJ_CR[i])<1.1;m.visible=near;if(!near)continue;const h=DJ.hold&&DJ.hold.from===i;djSleevePut(m,h?(DJ.crate[i]+1)%6:DJ.crate[i]);m.position.set(...djXY(DJ_CR[i],.125,.265));m.rotation.set(-.62,Math.PI,0,'YXZ');}
+  const m=DJ.slC[2];m.visible=!!DJ.hold;if(DJ.hold){djSleevePut(m,DJ.hold.k);m.position.set(...djXY(W.cu,.24,W.cw+.04));m.rotation.set(-.80,Math.PI,.06*Math.sin(DJ.t*5),'YXZ');}
   /* what next */
   const D=DJ.D,T=djTk(),R=DJ.ring,f=djFree(),d=D.d[f],o=djOff();let g=null;if(T&&!W.held){if(d.tune<0)g=[DJ_CR[f],.24,.27,2.4];else if(!d.on)g=[DJ_SL[f],.115,.10,1];else if(o){if(Math.abs(o.r)>.0012)g=[DJ_SL[f],.12,djSlW(f),1];else if(Math.abs(o.f)>.045)g=[DJ_PL[f],.12,DJ_PW,4.3];else if(d.b>.5&&!DJ.dropd)g=[DJ_KN[f],.16,.335,1];else if((f?D.x.x:1-D.x.x)<.93)g=[djFadeU(),.155,.158,1];else if(d.b<.5)g=[DJ_KN[f],.16,.335,1.25];}}
   R.visible=!!g;if(g){R.position.set(...djXY(g[0],g[1],g[2]));R.scale.setScalar(g[3]*(1+.05*Math.sin(DJ.t*5)));}}
@@ -148,7 +148,7 @@ function djMind(S,dt){const D=DJ.D,T=djTk(),o=djOff(),x=D.x.x,g=[djGain(x,0)*D.d
   if(!g[0]&&!g[1]||g[0]+g[1]<.05){M.sil+=dt;DJ.msg='Silence. They\'ve noticed';if(iLead())D.x.m=Math.max(4,D.x.m-dt*7);}
   /* all the way over: the old one comes off, and that's a mix */
   if(T&&T.from===undefined)T.from=djLead();
-  if(T&&S===djOn()){const i=1-T.from,d=D.d[i];if(d.on&&d.tune>=0&&djGain(x,T.from)<.10&&djGain(x,i)>.9&&DJ.D.x.by===S.slot){DJ.ov=(DJ.ov||0)+dt;/* a moment to put the bass back */if(DJ.ov>(d.b>.5?.7:9)||DJ.dropd===1&&DJ.ov>1.2)djJudge(T,i);}else DJ.ov=0;}
+  if(T&&S===djOn()){const i=1-T.from,d=D.d[i];if(d.on&&d.tune>=0&&djGain(x,T.from)<.10&&djGain(x,i)>.9&&DJ.D.x.by===S.slot){DJ.ov=(DJ.ov||0)+dt;/* a moment to put the bass back */if(DJ.ov>(d.b>.5?.7:17)||DJ.dropd===1&&DJ.ov>1.2)djJudge(T,i);}else DJ.ov=0;}
   if((DJ.mt=(DJ.mt||0)-dt)<0){DJ.mt=2;if(iLead()){/* a tune outstays its welcome */const d=D.d[djLead()],p=djPos(d);if(d.on&&p>900)djMixer({m:Math.max(8,D.x.m-3)});else shiftDirty();}}}
 function djJudge(T,i){const S=djOn(),D=DJ.D,d=D.d[i],M=DJ.m||{e:0,t:0,sil:0,bb:0},W_=DJ_W[T.want],q=DJ_T[d.tune],match=M.t>.15?clamp(1-M.e/M.t*1.6,0,1):.55,pick_=W_.ok(q)?1:W_.near(q)?.55:.15,dr=DJ.dropd===1?[.35,.6,.85,1][DJ.drop||0]:d.b<.5?.1:.4,sm=clamp(1-Math.max(0,.8-M.t)*.6-M.sil*.25-M.bb*.12,0,1);
   const s=100*(.42*match+.24*pick_+.20*dr+.14*sm);if(D.d[1-i].on)djSet(1-i,{on:0,tune:-1});if(d.b<.5)djSet(i,{b:1});djMixer({m:lerp(D.x.m,s,.45)});DJ.m=null;DJ.dropd=0;DJ.ov=0;DJ.pads_=0;
@@ -183,12 +183,12 @@ function djLate(){if(!DJ.D||!DJ.g||!DJ.g.visible||DJ.flash<=0)return;const k=DJ.
 function djTop(){const S=djOn(),W=SHF.work,s=CLUB.sh;if(!s||P.inside!==s||!P.foot)return null;if(W&&W.id==='D')return[djHint(W),()=>{if(W.t>.25)leaveWork();}];if(CLUB.dance)return null;const[lx,lz]=toLocal(s,FT.x,FT.z);if(!djFront(lx,lz))return S?['Your decks are waiting: up at the stage',()=>{}]:null;
   if(!S)return[djShift()?'E: Get up there with them':'E: Ask Roz for a go on the decks',djMenu];return['E: Back to the decks',()=>djUp()];}
 function djUp(){const m=myCrew().find(m=>m.s.hands&&m.s.hands.id==='D');djWork(m?m.s.hands.u>0?-1:1:djFree()?1:-1);}
-function djHint(W){const D=DJ.D,T=djTk(),o=djOff(),f=djFree(),d=D.d[f],x=D.x.x,sd=f?'right':'left',up='  ·  E: Step down';if(DJ.hold)return'Drag it over to the '+sd+' deck and let go. Just click to flick to the next';if(!T)return'Let it play. They like this one'+up;
-  if(d.tune<0)return'They want '+DJ_W[T.want].t+'. Click the '+sd+' crate to flick through, or drag a sleeve to the deck';if(!d.on)return'Press the button by the '+sd+' deck, on the beat';if(!o)return'';
-  if(Math.abs(o.r)>.0012){const slow=f?o.r<0:o.r>0;return'The '+sd+' one\'s too '+(slow?'slow: pull its slider towards you':'fast: push its slider away')+' till the numbers match';}
+function djHint(W){const D=DJ.D,T=djTk(),o=djOff(),f=djFree(),d=D.d[f],x=D.x.x,sd=f?'right':'left',up='  ·  E: Step down';if(DJ.hold)return'On to the '+sd+' deck with it, and let go';if(!T)return'Let it play. They like this one'+up;
+  if(d.tune<0)return'They want '+DJ_W[T.want].t+'. Click to flick through the '+sd+' crate, drag to the deck';if(!d.on)return'Press the button by the '+sd+' deck, on the beat';if(!o)return'';
+  if(Math.abs(o.r)>.0012){const slow=f?o.r<0:o.r>0;return'The '+sd+' one\'s too '+(slow?'slow: pull its slider down':'fast: push its slider up');}
   if(Math.abs(o.f)>.045){const late=f?o.f>0:o.f<0;return'Hold the '+sd+' record and turn it '+(late?'forwards':'back')+' till the beats line up';}
   const g=djGain(x,f);if(d.b>.5&&DJ.dropd!==1&&g<.5)return'In step! Cut the '+sd+' bass, then bring the fader over';if(g<.93||djGain(x,1-f)>.09)return'Bring the fader over to the '+sd;
-  if(d.b<.5){const p=djPos(d),n=128-((p%128)+128)%128,s=n*CSTEP;return s<9.5?'Bass back in '+Math.ceil(s/(4*CSTEP))+'...  click the '+sd+' bass on the 1':'Wait for the bar along the bottom to fill, then click the '+sd+' bass back in';}return'That\'s the mix'+up;}
+  if(d.b<.5){const p=djPos(d),n=128-((p%128)+128)%128,s=n*CSTEP;return s<9.5?'Bass back in '+Math.ceil(s/(4*CSTEP))+'...  click the '+sd+' bass on the 1':'When the bar along the bottom fills, click the '+sd+' bass';}return'That\'s the mix'+up;}
 function djMenu(){const S=djOn(),v=djShift(),b=shiftBoard('dj'),R=[],C=(label,sub,act,price)=>R.push({label,sub,price,act:()=>{closeBoard();act&&act();}});
   if(!S)C(v?'Get up there with them':'Do a set',v?'A deck each. Or one on the lights':'Six records, about six minutes. Two decks, one floor',()=>{blackout(()=>{if(clockOn('dj'))djUp();});},shiftJob('dj').pay);
   if(b.length)C('Best sets',b.slice(0,4).map(r=>r[0]+' £'+r[1]).join(' · '));C('Just listening','"Suit yourself. Mind the cable"');openMenu('Roz, at the desk',R);}
