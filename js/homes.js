@@ -455,12 +455,12 @@ const hFit=(g,s,w,px,f)=>{do g.font=f.replace('#',px);while(g.measureText(s).wid
 function buildHomes(){
   const lampM=lampHeadMat;
   for(const k in HSITES){const s=HSITES[k],pl=HPLANS[k](),B={k,...s,rx:s.oz,rz:-s.ox,name:k==='tower'?'Skylark House':HOMES.find(h=>h.b===k).name,levels:pl.levels,stairs:pl.stairs||null,lifts:!!pl.lifts,seed:pl.seed,wallC:new THREE.Color(pl.wallC),wallS:pl.wallS,rail:[],g:new THREE.Group()};
-    if(B.stairs)B.stairs.rail=B.stairs.open?B.stairs.x0+.05:k==='farm'?B.stairs.x1+.02:B.stairs.x0-.0;HPLANS._s=B.stairs;Object.assign(HX,{lamps:[],solid:[],drive:null,path:null,gate:null,yard:null,sale:null,plate:null,steps:null,deck:null});
+    if(B.stairs)B.stairs.rail=B.stairs.open?B.stairs.x0+.05:k==='farm'?B.stairs.x1+.02:B.stairs.x0-.0;HPLANS._s=B.stairs;Object.assign(HX,{lamps:[],solid:[],drive:null,path:null,gate:null,yard:null,sale:null,plate:null,steps:null,deck:null,yc:0});
     B.g.position.set(B.x,B.y,B.z);B.g.rotation.y=Math.atan2(B.ox,B.oz);scene.add(B.g);HBLD.push(B);
     B.levels.forEach((L,i)=>buildLevel(B,i));
     const p=new GB(true),edge=B.edge=Math.hypot(B.x-B.front.x,B.z-B.front.z)+1.5-(B.pv?3:0);pl.outside(p,B);
-    if(HX.drive){const[x0,x1,z0,z1]=HX.drive;B.shed=HX.drive;B.flats=[[x0,x1,z0,z1],...(HX.yard||[[x0,x1,z1,edge+.2]])];const nv=k in NVPLANS,yc=nv?0xa9afb8:0x8d8674;p.box(x0,-.7,z0,x1,.06,z1,yc);
-      for(const[a,c,d,e]of B.flats.slice(1)){p.box(a,-.7,d,c,.06,e,yc);const n=Math.round((c-a)*(e-d)*1.1);for(let i=0;i<n;i++){const x=lerp(a+.1,c-.2,hash2(i,3)),z=lerp(d,e-.2,hash2(i,9));p.box(x,.055,z,x+.12,.068,z+.09,nv?i%2?0xb9c0ca:0x969ca6:i%2?0xa39c8a:0x746e60);}}}
+    if(HX.drive){const[x0,x1,z0,z1]=HX.drive;B.shed=HX.drive;B.flats=[[x0,x1,z0,z1],...(HX.yard||[[x0,x1,z1,edge+.2]])];const nv=k in NVPLANS,yc=HX.yc||(nv?0xa9afb8:0x8d8674);p.box(x0,-.7,z0,x1,.06,z1,yc);
+      for(const[a,c,d,e]of B.flats.slice(1)){p.box(a,-.7,d,c,.06,e,yc);const n=Math.round((c-a)*(e-d)*1.1);for(let i=0;i<n;i++){const x=lerp(a+.1,c-.2,hash2(i,3)),z=lerp(d,e-.2,hash2(i,9));p.box(x,.055,z,x+.12,.068,z+.09,nv&&!HX.yc?i%2?0xb9c0ca:0x969ca6:i%2?0xa39c8a:0x746e60);}}}
     if(HX.deck)B.flats.push(...HX.deck);
     if(HX.steps){const[a,c,d,e]=HX.steps;for(let z=d;z<e;z+=.62)p.box(a,-.4,z,c,.05,z+.56,0xa8a294);for(let x=c;x<3.2;x+=.62)p.box(x,-.4,d,x+.56,.05,d+.9,0x9a9486);}
     if(HX.path){const[a,c]=HX.path;for(let z=B.levels[0].zones[0][3]+.7;z<edge-.4;z+=.62)p.box(a+.05,-.4,z,c-.05,.05,z+.56,((z*7)|0)%2?0xa8a294:0x9a9486);}

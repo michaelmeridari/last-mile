@@ -344,6 +344,7 @@ function alpItems(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=
     const sl=Math.abs(nvRaw(x+6,z)-h)+Math.abs(nvRaw(x,z+6)-h);if(!rock&&sl>8.4)continue;const y=groundH(x,z);
     if(rock){const s=.6+u*u*2.6;out.push({kind:'srock',x,y:y-.2,z,rot,v,tint:0,size:s,sy:.6+u*.6,tilt:u*.2});continue;}
     const larch=h>300&&h<640&&u<.16+.3*smooth(420,600,h);out.push({kind:larch?'larch':h+u*70<165?'spruce':'sspruce',x,y:y-.3,z,rot,v,tint:(u-.5)*.5,size:(larch?10:12.5)*(.7+u*.65)*(1-.35*smooth(480,720,h)),sy:1+.15*q});}
+  for(const t of NVTREES)if(Math.floor(t.x/TILE)===ti&&Math.floor(t.z/TILE)===tj)out.push({...t,y:groundH(t.x,t.z)-.3});
   return out;}
 function natureItems(ti,tj){
   if(tj*TILE<NV_Z)return alpItems(ti,tj);
