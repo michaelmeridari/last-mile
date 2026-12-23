@@ -9,7 +9,13 @@ const WB={x0:MAPDATA.bounds[0]*KM,x1:MAPDATA.bounds[2]*KM,z0:-MAPDATA.bounds[3]*
 
 /* the border with Norvale (norvale.js), and which country a spot is in */
 const NV_Z=-20000;let NVON=false;
-const landOf=(x,z)=>z<NV_Z?'norvale':'aldmoor';
+/* countries east and west of the two (js/lands.js): each fills a box outside Aldmoor's x 0 to 30000, and has the land for
+   1500 m round that as well, for as far as you can see from inside it. WW: how far the world goes, all of them together */
+const LANDX=[],WW={...WB};
+let LXON=false;      /* set in net.js once every road at home has its heights: some of them run on a way past the fence, and mustn't feel new hills out there */
+function landX(x,z){if(x>=WB.x0&&x<WB.x1||!LXON)return null;for(const L of LANDX)if(x>=L.x0&&x<L.x1&&z>=L.z0&&z<L.z1)return L;
+  if(z<NV_Z)return null;for(const L of LANDX)if(x>=L.x0-1500&&x<L.x1+1500&&z>=L.z0-1500&&z<L.z1+1500)return L;return null;}
+const landOf=(x,z)=>{const L=LANDX.length&&landX(x,z);return L?L.k:z<NV_Z?'norvale':'aldmoor';};
 
 /* ---- noise ---- */
 function hash2(i,j){let h=(i*374761393+j*668265263)^0x5bd1e995;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296;}
@@ -54,6 +60,7 @@ for(const p of PLACES)p.base=Math.max(3,natH(p.x,p.z));
 /* the racetrack stands on one big level platform */
 const TRK=(()=>{const p=MAPDATA.pois.find(p=>p.type==='racetrack');if(!p)return null;const[x,z]=WP(p.at);return{x,z,R:238,base:natH(x,z)};})();
 function rawH(x,z){
+  if(LANDX.length){const L=landX(x,z);if(L){const d=L.side>0?x-WB.x1:WB.x0-x,h=L.raw(x,z);return d<1500?lerp(natH(x,z),h,smooth(0,1500,d)):h;}}
   if(NVON&&z<NV_Z)return nvRaw(x,z);
   let h=natH(x,z);
   if(TRK){const d=Math.hypot(x-TRK.x,z-TRK.z);if(d<460)h=lerp(h,TRK.base,smooth(460,TRK.R,d));}
@@ -90,10 +97,17 @@ function riverAt(x,z){let best=null,bd=1e9;const a=Math.floor(x/RG_S),b=Math.flo
 let roadFlatten=null;            /* function(x,z) -> {h, w, under} or null */
 const PADS=[];                   /* {x,z,r,h}: a level platform blended into the ground */
 function addPad(x,z,r,h){PADS.push({x,z,r,h});}
+/* the pads that could matter within 45 m of a spot, in the order they were laid (it counts, where two overlap) */
+const PADG=new Map(),PAD_S=64;let _padn=0,_padl=null;
+function padsAt(x,z){const n=PADS.length;if(n!==_padn||n&&PADS[n-1]!==_padl){let i=_padn;if(n<_padn||_padn&&PADS[_padn-1]!==_padl){PADG.clear();i=0;}
+    for(;i<n;i++){const p=PADS[i],q=p.r+45;for(let a=Math.floor((p.x-q)/PAD_S);a<=Math.floor((p.x+q)/PAD_S);a++)for(let b=Math.floor((p.z-q)/PAD_S);b<=Math.floor((p.z+q)/PAD_S);b++){const k=a*65536+b;let l=PADG.get(k);if(!l)PADG.set(k,l=[]);l.push(p);}}
+    _padn=n;_padl=PADS[n-1];}
+  return PADG.get(Math.floor(x/PAD_S)*65536+Math.floor(z/PAD_S))||NOPADS;}
+const NOPADS=[];
 if(TRK)addPad(TRK.x,TRK.z,TRK.R,TRK.base-.12);
 
 function groundH(x,z){
-  if(NVON&&z<NV_Z)return nvGround(x,z);
+  if(NVON&&z<NV_Z&&!(LANDX.length&&landX(x,z)))return nvGround(x,z);
   let h=rawH(x,z);
   /* a river: a bed two metres down, banks that rise just clear of the water, then back to the natural ground */
   const rv=h>-1?riverAt(x,z):null;let rw=0;
@@ -101,14 +115,14 @@ function groundH(x,z){
   let cap=1e9;if(roadFlatten){const f=roadFlatten(x,z);if(f){if(!f.tunnel)cap=f.cap;
     if(f.tunnel)h=Math.max(h,f.h+9);                 /* keep rock over the tunnel */
     else h=Math.min(cap,lerp(h,f.h,f.w*(1-rw)));}}
-  for(const p of PADS){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r+30)h=lerp(h,p.h,smooth(p.r+30,p.r,d)*(1-rw));}
+  for(const p of padsAt(x,z)){const dx=x-p.x,dz=z-p.z,q=p.r+30;if(dx*dx+dz*dz<q*q){const d=Math.hypot(dx,dz);if(d<q)h=lerp(h,p.h,smooth(q,p.r,d)*(1-rw));}}
   if(NVON&&roadFlatten&&z<-14800&&x>21900&&x<22400)h=nvHeld(x,z,h,2);      /* the railway */
   /* a platform beside a sloping road never comes up through the road */
   return Math.min(h,cap+.1);
 }
 /* the height a ground tile gets at a corner: coarser tiles are held down further out from every road, so that
    their bigger triangles don't cover it either */
-function tileH(x,z,res){if(NVON&&z<NV_Z)return nvGround(x,z,Math.min(49,res*1.4));const h=NVON&&z<-14800&&x>21900&&x<22400?nvHeld(x,z,groundH(x,z),Math.min(49,res*1.4)):groundH(x,z);if(res<=12.5||!roadFlatten)return h;const f=roadFlatten(x,z,Math.min(49,res*1.4));return f&&!f.tunnel?Math.min(h,f.cap):h;}
+function tileH(x,z,res){if(NVON&&z<NV_Z&&!(LANDX.length&&landX(x,z)))return nvGround(x,z,Math.min(49,res*1.4));const h=NVON&&z<-14800&&x>21900&&x<22400?nvHeld(x,z,groundH(x,z),Math.min(49,res*1.4)):groundH(x,z);if(res<=12.5||!roadFlatten)return h;const f=roadFlatten(x,z,Math.min(49,res*1.4));return f&&!f.tunnel?Math.min(h,f.cap):h;}
 /* the water surface at a spot, whatever kind it is: river, tarn or sea (null on dry land) */
 function waterAt(x,z){const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+5)return rv.r.lev[rv.i];for(const l of TER.lakes)if(inPoly(x,z,l.P))return l.lev??null;return seaSD(x,z)>0?0:null;}
 function waterLevelAt(x,z){const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+4)return rv.r.lev[rv.i];return null;}
@@ -133,7 +147,7 @@ const cropAt=(x,z)=>{const c=fieldCell(x,z);return CROPS.find(k=>c.kind<k[0])||C
 let turfAt=null,bareAt=null;   /* horseland.js: (x,z) -> how much of the woodland floor is left, and is there no grass here? */
 let pastureAt=null;            /* homes.js: a farm's paddocks are down to grass, whatever the patchwork says: {x,z,r} */
 function fieldW(x,z,h){
-  if(NVON&&z<NV_Z)return 0;
+  if(NVON&&z<NV_Z||LANDX.length&&landX(x,z))return 0;
   if(pastureAt&&Math.hypot(x-pastureAt.x,z-pastureAt.z)<pastureAt.r)return 0;
   if(h<3)return 0;let w=smooth(3,6,h);if(TRK){const d=Math.hypot(x-TRK.x,z-TRK.z);if(d<270)w*=smooth(TRK.R,265,d);}
   for(const m of TER.moor)w*=1-smooth(-40,60,polySD(x,z,m.P));
@@ -145,6 +159,7 @@ function fieldW(x,z,h){
 /* ---- ground colours by height and slope ---- */
 const groundCol=new THREE.Color(),_c1=new THREE.Color();
 function colourAt(x,z,h,slope){
+  if(LANDX.length){const L=landX(x,z);if(L){L.colour(x,z,h,slope,groundCol);return groundCol;}}
   if(NVON&&z<NV_Z)return groundCol.setRGB(.7,.74,.8);           /* the shader paints Norvale */
   groundCol.setRGB(.285,.36,.175);                                     /* meadow */
   const n=vnoise(x/90,z/90);groundCol.offsetHSL(0,0,(n-.5)*.05);
@@ -213,7 +228,7 @@ const GROUND_COLOR=`if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),lengt
 const terrainMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'ground',uniforms:{uF:{value:fieldTex},...BORE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG,color:'if(vFw<-.5&&inBore(vWP))discard;\n'+GROUND_COLOR});
 const TILES=new Map();
 function buildTile(ti,tj,res){
-  const n=Math.round(TILE/res)+1,x0=ti*TILE,z0=tj*TILE,nv=NVON&&(tj+1)*TILE<=NV_Z;
+  const n=Math.round(TILE/res)+1,x0=ti*TILE,z0=tj*TILE,nv=NVON&&(tj+1)*TILE<=NV_Z&&!(LANDX.length&&landX(x0+9,z0+9));
   /* (n+2)^2 grid with a skirt ring round the edge to hide seams between detail levels */
   const N2=n+2,pos=new Float32Array(N2*N2*3),col=new Float32Array(N2*N2*3),aF=new Float32Array(N2*N2);const H=new Float32Array(n*n);
   for(let j=0;j<n;j++)for(let i=0;i<n;i++)H[j*n+i]=tileH(x0+i*res,z0+j*res,res);
@@ -260,13 +275,14 @@ function updateTerrain(cx,cz,ms){
   const want=[];
   for(let tj=tj0;tj<=tj1;tj++)for(let ti=ti0;ti<=ti1;ti++){
     const mx=(ti+.5)*TILE,mz=(tj+.5)*TILE,d=Math.hypot(mx-cx,mz-cz);if(d>R)continue;
-    if(mx<WB.x0-1500||mx>WB.x1+1500||mz<WB.z0-1500||mz>WB.z1+1500)continue;
+    if((mx<WB.x0-1500||mx>WB.x1+1500||mz<WB.z0-1500||mz>WB.z1+1500)&&!(LANDX.length&&landX(mx,mz)))continue;
     const res=d<900?12.5:d<1700||mz<NV_Z?25:50;want.push([d,ti,tj,res]);}
   want.sort((a,b)=>a[0]-b[0]);const keep=new Set();
   let did=0;const over=()=>did>0&&performance.now()-t0>ms;
   for(const[d,ti,tj,res]of want){const k=ti+','+tj;keep.add(k);if(over())continue;let t=TILES.get(k);
     if(!t||t.res!==res){const m=buildTile(ti,tj,res);scene.add(m);if(t){scene.remove(t.m);t.m.geometry.dispose();t.m=m;t.res=res;}else{t={m,res,extras:[]};TILES.set(k,t);}did++;}
     /* what stands on the tile goes in one layer at a time, so no single frame has to build a whole town */
+    if(!landReady(landOf((ti+.5)*TILE,(tj+.5)*TILE)))continue;      /* nothing goes up on it before its country's there (js/lands.js) */
     while(t.extras.length<TILE_HOOKS.length&&!over()){const o=TILE_HOOKS[t.extras.length].build(ti,tj);if(o)scene.add(o);t.extras.push(o);did++;}}
   for(const[k,t]of TILES)if(!keep.has(k)){scene.remove(t.m);t.m.geometry.dispose();
     for(const o of t.extras||[])if(o){scene.remove(o);o.dispatchEvent({type:'removed'});o.traverse(c=>{if(c.isInstancedMesh)c.dispose&&c.dispose();if(c.userData.own)c.geometry.dispose();});}

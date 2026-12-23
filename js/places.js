@@ -164,7 +164,7 @@ $('phM').addEventListener('click',e=>{const n=e.target.closest('[data-near]');if
 const FM={open:false,busy:0,cx:0,cz:0,sc:0,follow:false,dirty:true,t:0,w:0,h:0,dpr:1,base:document.createElement('canvas'),bk:'',hide:new Set(),hits:[],pop:null,pk:''};
 try{JSON.parse(localStorage.getItem('lm-mapkey')||'[]').forEach(k=>FM.hide.add(k));}catch(_){}
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-function fmWhole(){FM.cx=(WB.x0+WB.x1)/2;FM.cz=(WB.z0+WB.z1)/2;FM.sc=Math.max((WB.x1-WB.x0)/(FM.w-30),(WB.z1-WB.z0)/(FM.h-30));FM.follow=false;FM.dirty=true;}
+function fmWhole(){FM.cx=(WW.x0+WW.x1)/2;FM.cz=(WW.z0+WW.z1)/2;FM.sc=Math.max((WW.x1-WW.x0)/(FM.w-30),(WW.z1-WW.z0)/(FM.h-30));FM.follow=false;FM.dirty=true;}
 function fmZoom(f,mx,my){const x=(mx??FM.w/2)-FM.w/2,y=(my??FM.h/2)-FM.h/2,wx=FM.cx+x*FM.sc,wz=FM.cz+y*FM.sc;FM.sc=clamp(FM.sc*f,.35,60);if(!FM.follow){FM.cx=wx-x*FM.sc;FM.cz=wz-y*FM.sc;}FM.dirty=true;}
 function fmSize(){const m=$('fmMap'),w=m.clientWidth,h=m.clientHeight,r=Math.min(2,devicePixelRatio||1);if(w===FM.w&&h===FM.h&&r===FM.dpr)return;const first=!FM.w;FM.w=w;FM.h=h;FM.dpr=r;for(const c of[$('fmC'),FM.base]){c.width=Math.round(w*r);c.height=Math.round(h*r);}FM.bk='';if(first||!FM.sc)fmWhole();FM.dirty=true;}
 /* where the phone was, as a transform of the big one: upright, and the same size */
@@ -207,7 +207,7 @@ function fmPick(p){FM.pop=p?{p}:null;$('fmPop').hidden=!p;$('fmShare').hidden=!p
   const over=(x,y)=>{let b=null,bd=18;for(const q of FM.hits){const d=Math.hypot(q[1]-x,q[2]-y);if(d<bd){bd=d;b=q[0];}}return b;};
   cv.addEventListener('pointerdown',e=>{if(e.button)return;FM.drag={x:e.clientX,y:e.clientY,go:false};cv.setPointerCapture(e.pointerId);});
   cv.addEventListener('pointermove',e=>{const d=FM.drag;if(!d){cv.style.cursor=over(...at(e))?'pointer':'grab';return;}const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.go&&Math.hypot(dx,dy)<5)return;d.go=true;cv.style.cursor='grabbing';
-    FM.cx=clamp(FM.cx-dx*FM.sc,WB.x0,WB.x1);FM.cz=clamp(FM.cz-dy*FM.sc,WB.z0,WB.z1);d.x=e.clientX;d.y=e.clientY;FM.follow=false;FM.dirty=true;});
+    FM.cx=clamp(FM.cx-dx*FM.sc,WW.x0,WW.x1);FM.cz=clamp(FM.cz-dy*FM.sc,WW.z0,WW.z1);d.x=e.clientX;d.y=e.clientY;FM.follow=false;FM.dirty=true;});
   cv.addEventListener('pointerup',e=>{const d=FM.drag;FM.drag=null;cv.style.cursor='grab';if(d&&!d.go){const q=at(e);fmPick(over(...q)||pinAt(FM.cx+(q[0]-FM.w/2)*FM.sc,FM.cz+(q[1]-FM.h/2)*FM.sc));}});cv.addEventListener('pointercancel',()=>{FM.drag=null;});
   $('fullMap').addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(e.target===cv)fmZoom(e.deltaY>0?1.2:1/1.2,...at(e));else $('fmSide').scrollTop+=e.deltaY;},{passive:false});
   $('fullMap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target===$('fullMap'))closeFull();return;}

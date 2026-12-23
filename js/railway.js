@@ -15,7 +15,7 @@ function trackRun(s0,s1,dir){const pos=[],nor=[],col=[],rd=[],idx=[],n=Math.max(
       if(i&&k%2){const b=pos.length/3-1,a=b-1,m=X.length;idx.push(a-m,b-m,a,b-m,b,a);}});}
   const g=new THREE.BufferGeometry();for(const[k,a,m]of[['position',pos,3],['normal',nor,3],['color',col,3],['rd',rd,2]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,m));g.setIndex(idx);const m=new THREE.Mesh(g,ballastMat);m.receiveShadow=true;return nvBig(m);}
 const LOOP=[RUN.meet-LOOP_L-112,RUN.meet+LOOP_L+112];
-{let s=4;while(s<RAIL.len-4){const e=Math.min(RAIL.len-4,s+350);trackRun(s,e,1);if(e>LOOP[0]&&s<LOOP[1])trackRun(Math.max(s,LOOP[0]),Math.min(e,LOOP[1]),-1);s=e;}}
+nvLater(function*(){{let s=4;while(s<RAIL.len-4){yield;const e=Math.min(RAIL.len-4,s+350);trackRun(s,e,1);if(e>LOOP[0]&&s<LOOP[1])trackRun(Math.max(s,LOOP[0]),Math.min(e,LOOP[1]),-1);s=e;}}});
 /* sleepers: only the ones near you are real, and they leapfrog along as you go */
 const SLP={N:330,W:.68,at:-1e9,m:null};
 {const g=new GB();g.box(-1.28,-.30,-.125,1.28,-.13,.125,0x4a3c31);for(const s of[-1,1])g.box(s*.7175-.13,-.13,-.09,s*.7175+.13,-.10,.09,0x5d5148);const m=SLP.m=new THREE.InstancedMesh(g.build(),furnMat,SLP.N*2);m.frustumCulled=false;m.receiveShadow=true;scene.add(m);}
@@ -31,16 +31,16 @@ const RTUN={glow:{value:[new THREE.Vector4(0,-9e3,0,0),new THREE.Vector4(0,-9e3,
 const railTunMat=worldFX(new THREE.MeshPhongMaterial({color:0x5b5550,specular:0,emissive:0x0b0908,side:THREE.DoubleSide,flatShading:true}),{key:'railtun',uniforms:{uGl:RTUN.glow},vert:'attribute vec2 rd;varying vec2 vRd;',vertMain:'vRd=rd;',frag:'uniform vec4 uGl[2];varying vec2 vRd;',
   color:'float rn=.62+.55*vn(vRd*vec2(.5,.35))+.25*vn(vRd*vec2(3.,6.));{vec2 a=fwidth(vRd),q=vec2(vRd.y/.5,vRd.x/.17);q.x+=.5*mod(floor(q.y),2.);vec2 e=abs(fract(q)-.5);rn*=1.-.35*smoothstep(.42,.5,max(e.x,e.y))*smoothstep(.12,.03,max(a.x,a.y));}diffuseColor.rgb*=rn*.35;',
   emissive:`{float L=exp(-pow(abs(mod(vRd.y+20.,40.)-20.)/6.5,2.))*.40;vec3 g=vec3(1.,.70,.38)*L;for(int i=0;i<2;i++){float d=distance(vWP,uGl[i].xyz);float w=.55+.45*smoothstep(.25,.6,abs(fract(vRd.y/1.88+uGl[i].w)-.5)*2.);g+=vec3(1.,.80,.52)*.42*smoothstep(50.,40.,d)*w*smoothstep(4.8,2.6,abs(vRd.x-2.9));}totalEmissiveRadiance+=vec3(.36,.33,.31)*rn*g;}`});
-for(const[a,b]of RAIL.tunnels){const I=RAIL.pts.map((p,i)=>p.s>=a-1&&p.s<=b+1?i:-1).filter(i=>i>=0);for(let k=0;k<I.length-1;k+=45){const L=RAIL.pts.slice(I[k],I[Math.min(I.length-1,k+45)]+1),m=boreMesh(L,4.4,7.4,2.3),n=m.geometry.attributes.position.count,M=n/L.length,rd=new Float32Array(n*2);
+nvLater(function*(){for(const[a,b]of RAIL.tunnels){const I=RAIL.pts.map((p,i)=>p.s>=a-1&&p.s<=b+1?i:-1).filter(i=>i>=0);for(let k=0;k<I.length-1;k+=45){const L=RAIL.pts.slice(I[k],I[Math.min(I.length-1,k+45)]+1),m=boreMesh(L,4.4,7.4,2.3),n=m.geometry.attributes.position.count,M=n/L.length,rd=new Float32Array(n*2);
     /* how far up the wall, and how far along */
     for(let i=0;i<L.length;i++)for(let j=0;j<M;j++){const q=(i*M+j)*3,P_=m.geometry.attributes.position.array;rd[(i*M+j)*2]=P_[q+1]-L[i].y;rd[(i*M+j)*2+1]=L[i].s;}
     m.geometry.setAttribute('rd',new THREE.BufferAttribute(rd,2));m.material=railTunMat;nvBig(m);}
   const g=new GB(),h=new GB();for(let s=Math.ceil(a/40)*40;s<b;s+=40){const p=railP(s),d=s/40%2?1:-1;for(const G of[g,h])G.at(p.x,p.y,p.z,Math.atan2(-p.tx,-p.tz));g.cbox(d*4.12,3.3,0,.22,.34,.30,0xffffff,true);h.cbox(d*4.22,3.55,0,.34,.08,.42,0x24282d,true);h.cbox(d*4.3,3.2,0,.1,.5,.1,0x24282d,true);
     if(s%200===0){h.box(-4.45,-.1,1.2,-3.7,2.2,2.4,0x15120f);}}
-  const lm=new THREE.Mesh(g.build(),tunnelLightMat);nvBig(lm);nvBig(new THREE.Mesh(h.build(),furnMat));}
+  const lm=new THREE.Mesh(g.build(),tunnelLightMat);nvBig(lm);nvBig(new THREE.Mesh(h.build(),furnMat));}});
 
 /* ---- the viaduct's deck and parapets (its arches are built with the road ones, in alps.js) ---- */
-{const L=RAIL.pts;let i=0;while(i<L.length){if(!L[i].br){i++;continue;}let j=i;while(j<L.length-1&&L[j+1].br)j++;
+nvLater(function*(){{const L=RAIL.pts;let i=0;while(i<L.length){if(!L[i].br){i++;continue;}let j=i;while(j<L.length-1&&L[j+1].br)j++;
   for(let a=i;a<j;a+=40){const b=Math.min(j,a+40),g=new GB(),at=(p,x,y)=>[p.x-p.tz*x,p.y+y,p.z+p.tx*x];
     for(let k=a+1;k<=b;k++){const p=L[k-1],q=L[k];g.quad(at(p,-4.9,-.26),at(p,4.9,-.26),at(q,4.9,-.26),at(q,-4.9,-.26),0x6a655d);
       for(const s of[-1,1]){const F=(A,B,C,D,c)=>s>0?g.quad(A,B,C,D,c):g.quad(B,A,D,C,c);F(at(p,s*4.95,-2.4),at(q,s*4.95,-2.4),at(q,s*4.95,.92),at(p,s*4.95,.92),STONE);F(at(q,s*4.6,-.26),at(p,s*4.6,-.26),at(p,s*4.6,.92),at(q,s*4.6,.92),STONE);
@@ -48,13 +48,13 @@ for(const[a,b]of RAIL.tunnels){const I=RAIL.pts.map((p,i)=>p.s>=a-1&&p.s<=b+1?i:
       /* refuges, where somebody out on the line can stand clear */
       if(k%6===0)for(const s of[-1,1]){g.at(q.x-q.tz*s*5.35,q.y,q.z+q.tx*s*5.35,Math.atan2(q.tx,q.tz));g.box(-.55,-1.4,-1.1,.55,.5,1.1,STONE);g.box(-.62,.5,-1.17,.62,.62,1.17,STONE2);g.m=null;}}
     const m=new THREE.Mesh(g.build(),stoneMat);m.castShadow=m.receiveShadow=true;nvBig(m);}
-  i=j+1;}}
+  i=j+1;}}});
 
 /* ---- poles and wires, fences, signals, huts, the ends of the line ---- */
 const wireMat=new THREE.LineBasicMaterial({color:0x33363c,transparent:true,opacity:.75}),RWOOD=0x6d5a46;
-{const runs=[];let s=30;while(s<RAIL.len-30){const e=Math.min(RAIL.len-30,s+500);runs.push([s,e]);s=e;}
+nvLater(function*(){{const runs=[];let s=30;while(s<RAIL.len-30){const e=Math.min(RAIL.len-30,s+500);runs.push([s,e]);s=e;}
  const off=(p,x)=>[p.x-p.tz*x,p.z+p.tx*x],bare=s=>{const q=railAt(s);return q.tun||RAIL.pts[Math.min(RAIL.pts.length-1,Math.round(s/RAIL.len*(RAIL.pts.length-1)))].br;};
- for(const[a,b]of runs){const g=new GB(),w=[];let last=null;
+ for(const[a,b]of runs){yield;const g=new GB(),w=[];let last=null;
    for(let s=Math.ceil(a/45)*45;s<b+45;s+=45){if(s>RAIL.len-30||bare(s)){last=null;continue;}const p=railP(s),[x,z]=off(p,-6.1),h=groundH(x,z),top=Math.max(h+4,p.y+5.4);
      if(s<b){g.at(x,0,z,Math.atan2(-p.tx,-p.tz));g.tube([0,h-.6,0],[0,top+.35,0],.11,.075,6,RWOOD,true);for(const y of[0,-.55]){g.cbox(0,top+y,0,1.5,.09,.09,RWOOD,true);for(const q of[-.62,-.25,.25,.62])g.cbox(q,top+y+.11,0,.06,.12,.06,0xdfe6e2);}}
      const P4=[-.62,-.25,.25,.62].flatMap(q=>[0,-.55].map(y=>[x-p.tz*q,top+y+.17,z+p.tx*q]));if(last)P4.forEach((c,k)=>{const d=last[k];for(let u=0;u<4;u++)for(const t of[u/4,(u+1)/4])w.push(lerp(d[0],c[0],t),lerp(d[1],c[1],t)-1.1*4*t*(1-t)*.5,lerp(d[2],c[2],t));});last=P4;}
@@ -81,7 +81,7 @@ const wireMat=new THREE.LineBasicMaterial({color:0x33363c,transparent:true,opaci
    g.box(-1.35,.75,-.45,1.35,1.25,-.1,0xc8322a,true);g.box(-1.36,.93,-.46,1.36,1.05,-.1,0xf4f1e6,true);g.box(-2.2,-.45,1.2,2.2,.5,3.2,0x59524a);g.cbox(0,1.5,-.25,.22,.26,.22,0x24282d);const m=new THREE.Mesh(g.build(),furnMat);m.castShadow=true;nvBig(m);}
  /* the border, up on the viaduct: a painted board on each parapet, with each country's colours */
  {let b=null;for(let s=4000;s<6000;s+=5)if(railP(s).z<NV_Z){b=s;break;}if(b){const p=railP(b),g=new GB();for(const e of[-1,1])for(const[d,cs]of[[1.1,[0x243a5a,0xe8812a,0xefe8d6]],[-1.1,[0x8a2a3a,0xf0d060,0x8a2a3a]]]){g.at(p.x-p.tz*e*4.78,p.y,p.z+p.tx*e*4.78,Math.atan2(-p.tx,-p.tz));g.tube([0,1.0,d],[0,3.1,d],.05,.05,6,0xd8d8d4);cs.forEach((c,k)=>g.box(-.04,2.95-k*.4,d-.65,.04,3.35-k*.4,d+.65,c,true));}nvBig(new THREE.Mesh(g.build(),furnMat));}}
-}
+}});
 
 /* ================= the stations ================= */
 /* brick with proper bonds, boards on timber, and stone flags underfoot: which one is told by the colour it's painted */
@@ -200,8 +200,8 @@ function railStation(S){const G=new THREE.Group(),AL=S.k===1,g=new GB(),b=new GB
   P_.push(look(r,{kind:'coat',top:AL?0x7a2434:0x2f3f63,leg:0x1c2230,hair:0x1c2230,skin:.4,size:1.02,x:7.3,z:-31,yaw:1.4,pose:3}));
   S.ppl=new THREE.Group();standing(P_,S.ppl,false);G.add(S.ppl);
   const o=S.off={look:{kind:'coat',top:AL?0x243a5a:0x7a2434,leg:0x1c2230,hair:0x1c2230,skin:.3+S.k*.3,size:1,phase:S.k*2},x:9.55,z:-3.05,home:-Math.PI/2-.0,yaw:-Math.PI/2,pose:3,nod:0};S.offM=crowd(BODY.coat,pplMat,1);S.offM.count=1;G.add(S.offM);o.x=9.35;o.z=-1.55;o.home=-2.2;o.yaw=o.home;
-  S.place={x:S.x,z:S.z};YARDS.push(...[[27,-26],[27,-6],[27,14]].map(([x,z])=>{const q=stW(S,x,z);return{x:q[0],z:q[1],r:13};}));}
-for(const S of STNS)if(S.tx!==undefined)railStation(S);
+  }
+for(const S of STNS)if(S.tx!==undefined){S.place={x:S.x,z:S.z};YARDS.push(...[[27,-26],[27,-6],[27,14]].map(([x,z])=>{const q=stW(S,x,z);return{x:q[0],z:q[1],r:13};}));nvLater(()=>railStation(S));}
 
 /* which level bit of a station is this: 'plat', 'yard' or null. d: a margin outwards */
 function stnAt(x,z,d){for(const S of STNS){if(S.tx===undefined||Math.abs(x-S.x)>75||Math.abs(z-S.z)>75)continue;const[a,b]=stL(S,x,z),m=d||0;if(a>PLAT.x0-m&&a<=PLAT.x1&&Math.abs(b)<=40+m)return{S,x:a,z:b,on:'plat'};if(a>PLAT.x1-m&&a<YARD_.x1+m&&b>YARD_.z0-m&&b<YARD_.z1+m)return{S,x:a,z:b,on:'yard'};}return null;}
@@ -216,7 +216,7 @@ const railClock=h=>{h=((h%24)+24)%24;const m=Math.floor(h*60);return String(Math
 function drawDepartures(S){const B=RW.boards[S.k],t=TRN.t,n=nextTrain(S.k,t),L=[];let go=n.go,bd=n.board;for(let i=0;i<3;i++){L.push([railClock(W.hour+go*.025),S.k?'Larch Cross':'Varnholt',i?mmss(go):bd<=0?'Boarding '+mmss(go-TRAIN_SHUT):mmss(go),!i&&bd<=0]);go+=RUN.H;bd+=RUN.H;}
   const s=JSON.stringify(L);if(s===B.s)return;B.s=s;const g=B.c.getContext('2d');g.fillStyle='#0b0f16';g.fillRect(0,0,768,320);g.textBaseline='middle';g.textAlign='left';g.fillStyle='#ffb347';g.font='800 40px Rubik, sans-serif';g.fillText('Departures',26,40);g.textAlign='right';g.fillStyle='#fff';g.font='700 38px Rubik, sans-serif';g.fillText(railClock(W.hour),742,40);
   L.forEach(([a,b,c,on],i)=>{const y=108+i*72;g.fillStyle=i%2?'#0b0f16':'#141b26';g.fillRect(14,y-32,740,64);g.fillStyle=on?'#7cf2a0':i?'#c8d0da':'#fff';g.font='800 40px Rubik, sans-serif';g.textAlign='left';g.fillText(a,28,y+2);g.fillText(b,170,y+2);g.textAlign='right';g.fillStyle=on?'#7cf2a0':'#5fe3ff';g.font='700 '+(on?34:38)+'px Rubik, sans-serif';g.fillText(c,740,y+2);});B.t.needsUpdate=true;}
-function updateRailway(dt){const x=camera.matrixWorld.elements[12],z=camera.matrixWorld.elements[14];layRail(x,z);
+function updateRailway(dt){const x=camera.matrixWorld.elements[12],z=camera.matrixWorld.elements[14];layRail(x,z);if(!STNS[1].G||!STNS[0].G)return;
   glowMat.color.setScalar(.55+.45*Math.min(1,FX.night.value*2));
   for(const q of RW.sig){const n=Math.hypot(q.x-x,q.z-z)<900;q.g.visible=n;if(!n)continue;let go=false;for(const T of TRN.L){const d=(q.s-T.s)*q.dir;if(T.dir===q.dir&&d>-6&&d<1250&&(T.st<0||T.left<14))go=true;}q.k=lerp(q.k,go?1:0,Math.min(1,(dt||.1)*3));q.a.rotation.z=q.k*.85;q.l.material.color.setHex(q.k>.5?0x40ff80:0xff3020);}
   RW.t-=Math.max(dt,.016);const slow=RW.t<0;if(slow)RW.t=.5;

@@ -1,18 +1,19 @@
 buildHomes();buildNvTown();
 gfxInit();
-drawLeaderboard();drawDepotMaps();
+drawLeaderboard();
 loadModels();
 /* ---------- main loop ---------- */
 let last=performance.now(),dashTimer=0,gIdx=0;
 const tmpV=new THREE.Vector3();
 /* second half of the loading bar: the land round the start being built, then a few frames so everything is ready to draw */
-let _lq=1,_lf=0;function loadWorld(busy){if(_lf>4||!window.LOAD)return;_lq=Math.max(_lq,terrainQueue);if(busy)LOAD(.5+.48*(1-terrainQueue/_lq),'Building Aldmoor');else if(++_lf>4)LOAD(1);}
+let _lq=1,_lf=0;function loadWorld(busy){if(_lf>4||!window.LOAD)return;_lq=Math.max(_lq,terrainQueue);if(busy)LOAD(.5+.48*(1-terrainQueue/_lq),landsSaid());else if(++_lf>4)LOAD(1);}
 function frame(now){
   requestAnimationFrame(frame);
   let dt=clamp((now-last)/1000,0,.05);last=now;
-  if(!started||paused||boardOpen)dt=boardOpen?dt:0;
-  const live=started&&!paused&&!boardOpen;
-  if(!started){const b=$('go');const busy=terrainQueue>0;loadWorld(busy);b.disabled=busy;b.textContent=busy?'Building Aldmoor… '+terrainQueue:'Click to ride';}
+  updateLands(!started);      /* js/lands.js: whatever's wanted where you are now is there before anything looks for it */
+  if(!started||paused||boardOpen||LWT.on)dt=boardOpen&&!LWT.on?dt:0;
+  const live=started&&!paused&&!boardOpen&&!LWT.on;
+  if(!started){const b=$('go');const busy=terrainQueue>0||roadsBusy()||landsBusy();loadWorld(busy);b.disabled=busy;b.textContent=busy?landsSaid()+'… '+terrainQueue:'Click to ride';}
 
   /* time & weather */
   W.hour+=dt*(keys['t']?0.5:0.025);if(W.hour>=24){W.hour-=24;W.day++;}
@@ -139,8 +140,8 @@ function frame(now){
   const cw=camera.getWorldPosition(tmpV);
   sky.position.copy(cw);FX.time.value+=dt;
   hl.updateWorldMatrix(true,false);hlT.updateWorldMatrix(true,false);hl.getWorldPosition(FX.hlP.value);hlT.getWorldPosition(FX.hlD.value).sub(FX.hlP.value).normalize();FX.hlI.value=lamp?(.12+night*1.5)*(W.light===1?1.25:1):0;
-  updateGrass(cw.x,cw.z,started?5:60);cullRoads(cw.x,cw.z);nvBores(cw.x,cw.z);poolTime(night);
-  updateTerrain(cw.x,cw.z,started?7:400);seaMesh.position.set(cw.x,0,cw.z);
+  updateGrass(cw.x,cw.z,started?5:60);cullRoads(cw.x,cw.z,started?LWT.on?30:3:60);nvBores(cw.x,cw.z);poolTime(night);
+  updateTerrain(cw.x,cw.z,started?LWT.on?60:7:400);seaMesh.position.set(cw.x,0,cw.z);
 
   updateTrafficAudio(camera);updateAmbience(dt,live);
   updateClub(dt,live);

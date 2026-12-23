@@ -192,10 +192,13 @@ const BUILDING_HOOK={build(ti,tj){
   return g;}};
 const avMat=new THREE.MeshBasicMaterial({color:0xff3322});
 /* every building in the kingdom as a plain block, for skylines beyond the streamed tiles */
-function buildSkyline(){const b=new GB(true);for(const B of BLDS){b.ce=[(Math.floor(B.x/500)+.5)*500,(Math.floor(B.z/500)+.5)*500];b.at(B.x,B.y+.2,B.z,B.rot);const m=makerOf(B);
+/* the far-off view of every building, in 2 km squares made as they come into sight (roadPiece in net.js) */
+function buildSkyline(){const G=new Map();for(const B of BLDS){const k=Math.floor(B.x/2000)+','+Math.floor(B.z/2000);let l=G.get(k);if(!l)G.set(k,l=[]);l.push({x:B.x,z:B.z,B});}
+  for(const l of G.values())roadPiece(l,0,l.length-1,40,()=>skylineBit(l),l[0].z<NV_Z?13500:8200);}
+function skylineBit(l){const b=new GB(true);for(const{B}of l){b.ce=[(Math.floor(B.x/500)+.5)*500,(Math.floor(B.z/500)+.5)*500];b.at(B.x,B.y+.2,B.z,B.rot);const m=makerOf(B);
     if(m==='house'){const r=rngFor(B);r();b.box(-B.w/2,0,-B.d/2,B.w/2,5,B.d/2,_p(r,WALLS.house));const c=_p(r,WALLS.roof),w=B.w/2,d=B.d/2;b.quad([-w,5,d],[w,5,d],[w,8.2,0],[-w,8.2,0],c);b.quad([w,5,-d],[-w,5,-d],[-w,8.2,0],[w,8.2,0],c);}
     else MAKE[m](b,B,rngFor(B),true);}
-  const m=new THREE.Mesh(b.build(),blockFarMat);m.frustumCulled=false;m.matrixAutoUpdate=false;scene.add(m);return m;}
+  const m=new THREE.Mesh(b.build(),blockFarMat);return m;}
 
 /* ---- odds and ends in the same style: tanks, containers, chimneys, planters ---- */
 const BITS={

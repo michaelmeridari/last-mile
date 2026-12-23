@@ -129,7 +129,7 @@ function drawNet(g,T,sc,view,minPx){
     for(let i=0;i<r.n;i+=step){const[a,b]=T(r.pts[i].x,r.pts[i].z);i?g.lineTo(a,b):g.moveTo(a,b);}const[a,b]=T(r.pts[r.n-1].x,r.pts[r.n-1].z);g.lineTo(a,b);g.stroke();}
   g.globalAlpha=1;mapNames(g,T,sc,view);
 }
-function mapWhole(){MAPV.cx=(WB.x0+WB.x1)/2;MAPV.cz=(WB.z0+WB.z1)/2;MAPV.sc=Math.max((WB.x1-WB.x0)/440,(WB.z1-WB.z0)/($('bigMap').height-20));MAPV.follow=false;MAPV.set=true;}
+function mapWhole(){MAPV.cx=(WW.x0+WW.x1)/2;MAPV.cz=(WW.z0+WW.z1)/2;MAPV.sc=Math.max((WW.x1-WW.x0)/440,(WW.z1-WW.z0)/($('bigMap').height-20));MAPV.follow=false;MAPV.set=true;}
 function drawBigMap(){
   const cv=$('bigMap'),g=cv.getContext('2d'),Wd=480;{const h=cv.clientWidth?Math.round(480*cv.clientHeight/cv.clientWidth):400;if(Math.abs(h-cv.height)>2)cv.height=h;}const Ht=cv.height;
   if(MAPV.follow){MAPV.cx=bodyX();MAPV.cz=bodyZ();}

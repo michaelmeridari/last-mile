@@ -12,13 +12,15 @@ const WHITE=new THREE.Color(1,1,1),GLASS=new THREE.Color(.07,.085,.11),BLACK=new
 const PLATES=[],plateSpot=(z,y,back)=>new THREE.Matrix4().makeRotationY(back?0:Math.PI).setPosition(0,y,z+(back?.034:-.034));
 const plateOn=(o,geo,v)=>{const pl=geo.pl;if(pl&&pl.length)PLATES.push({o,pl,v:v||{}});};
 const plateGeo=nv=>{const p=new GB(),w=nv?0xf6f6f2:0xf2c230;p.cbox(0,0,0,.52,.115,.012,w,true);if(nv)p.box(-.26,-.0575,.006,-.17,.0575,.0075,0x8a2a3a);p.box(-.25,-.0505,.006,.25,-.0475,.0074,0x4a4438);p.box(-.25,.0475,.006,.25,.0505,.0074,0x4a4438);return p.build();};
-const PLATEM=[false,true].map(nv=>{const m=new THREE.InstancedMesh(plateGeo(nv),worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x1a1a1a}),{key:'plate',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*(.18-.04*uNight);'}),150);m.frustumCulled=false;m.count=0;scene.add(m);return m;});
+/* a country to come (js/lands.js) can have plates of its own: plate:[the plate's colour, a band down the left or null]. v.nv is then 2 or more */
+const plateOf=([c,band])=>{const p=new GB();p.cbox(0,0,0,.52,.115,.012,c,true);if(band!=null)p.box(-.26,-.0575,.006,-.17,.0575,.0075,band);p.box(-.25,-.0505,.006,.25,-.0475,.0074,0x4a4438);p.box(-.25,.0475,.006,.25,.0505,.0074,0x4a4438);return p.build();};
+const PLATEM=[false,true,...LANDX].map(nv=>{const m=new THREE.InstancedMesh(nv.k?plateOf(nv.plate||[0xf6f6f2]):plateGeo(nv),worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x1a1a1a}),{key:'plate',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*(.18-.04*uNight);'}),150);m.frustumCulled=false;m.count=0;scene.add(m);return m;});
 /* who's about: mostly locals, and a few visitors from over the border */
-const plateHome=(x,z)=>landOpen()&&(inNorvale(x,z)?Math.random()<.88:Math.random()<(Math.hypot(x-23500,z+20000)<3500?.22:.06));
+const plateHome=(x,z)=>LANDX.length&&landX(x,z)?Math.random()<.9&&2+LANDX.indexOf(landX(x,z)):landOpen()&&(inNorvale(x,z)?Math.random()<.88:Math.random()<(Math.hypot(x-23500,z+20000)<3500?.22:.06));
 const _plM=new THREE.Matrix4(),_plC=new THREE.Vector3();
-function platesTick(){const c=camera.getWorldPosition(_plC),n=[0,0];
+function platesTick(){const c=camera.getWorldPosition(_plC),n=PLATEM.map(()=>0);
   for(const{o,pl,v}of PLATES){if(v.on===false||!o.visible)continue;if(!o.parent||o.parent===scene){if(Math.abs(o.position.x-c.x)>190||Math.abs(o.position.z-c.z)>190)continue;}
-    o.updateWorldMatrix(true,false);const e=o.matrixWorld.elements;if(Math.abs(e[12]-c.x)>190||Math.abs(e[14]-c.z)>190)continue;const k=v.nv?1:0;
+    o.updateWorldMatrix(true,false);const e=o.matrixWorld.elements;if(Math.abs(e[12]-c.x)>190||Math.abs(e[14]-c.z)>190)continue;const k=+v.nv||0;
     for(const q of pl)if(n[k]<150)PLATEM[k].setMatrixAt(n[k]++,_plM.multiplyMatrices(o.matrixWorld,q));}
   PLATEM.forEach((m,k)=>{m.count=n[k];m.visible=n[k]>0;m.instanceMatrix.needsUpdate=true;});}
 class Car extends GB{

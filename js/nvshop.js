@@ -59,7 +59,14 @@ function makeNvShop(r){
   {const m=new THREE.Mesh(new THREE.PlaneGeometry(20,9),poolMat);m.rotation.x=-Math.PI/2;m.position.set(0,.2,hz+3);m.renderOrder=2;g.add(m);POOLS.add(m);}
 
   /* ---- inside: open to the rafters ---- */
-  const inner=new THREE.Group();g.add(inner);const ix=hx-.32,iz=hz-.32,b=new Room(),rn=mulberry(77),IR=H+rise*.90,IE=H-.10,PL=0xe6dcc6,WD=0x8a5c36,DK=0x5a3822;
+  const inner=new THREE.Group();g.add(inner);inner.visible=false;
+  const rx=r.oz,rz=-r.ox,rot=Math.atan2(r.ox,r.oz),RE=[[-SW/2,SW/2,-SD/2,-SD/2+.35],[-SW/2,-SW/2+.35,-SD/2,SD/2],[SW/2-.35,SW/2,-SD/2,SD/2],[-SW/2,-1.2,SD/2-.35,SD/2],[1.2,SW/2,SD/2-.35,SD/2]];
+  for(const[x0,x1,z0,z1]of RE){const lx=(x0+x1)/2,lz=(z0+z1)/2;addRect(r.x+lx*rx+lz*r.ox,r.z+lx*rz+lz*r.oz,(x1-x0)/2,(z1-z0)/2,rot);}
+  for(const[x,z,a,d]of[[-hx-.5,-1.4,.55,3.1],[-hx+.1,hz+1.95,.24,.24],[hx-.1,hz+1.95,.24,.24],[7.05,hz+.55,.9,.3]])addRect(r.x+x*rx+z*r.ox,r.z+x*rz+z*r.oz,a,d,rot);
+  addRoof(r.x,r.z,SW/2,SD/2,rot);{const az=SD/2+1.15;addRoof(r.x+az*r.ox,r.z+az*r.oz,SW/2,1.15,rot);}
+  SHELLS.push({...r,g,inner,farW,rx,rz,rects:RE,fx:r.x+r.ox*(SD/2+1.5),fz:r.z+r.oz*(SD/2+1.5)});NVSHOP.sh=SHELLS[SHELLS.length-1];NVSHOP.g=inner;
+  roomLater(NVSHOP.sh,170,function*(){
+  const ix=hx-.32,iz=hz-.32,b=new Room(),rn=mulberry(77),IR=H+rise*.90,IE=H-.10,PL=0xe6dcc6,WD=0x8a5c36,DK=0x5a3822;
   b.st(1);b.quad([-ix,.03,iz],[ix,.03,iz],[ix,.03,-iz],[-ix,.03,-iz],0x94683f);
   const dh=1.15,wall=(a,c)=>{b.st(4);b.quad([a[0],0,a[1]],[c[0],0,c[1]],[c[0],dh,c[1]],[a[0],dh,a[1]],WD);b.st(5);b.quad([a[0],dh,a[1]],[c[0],dh,c[1]],[c[0],IE,c[1]],[a[0],IE,a[1]],PL);b.st(7);const L=Math.abs(a[0]-c[0])>1;L?b.box(Math.min(a[0],c[0]),dh,a[1],Math.max(a[0],c[0]),dh+.07,a[1]+.05,DK,true):b.box(a[0]<0?a[0]:a[0]-.05,dh,-iz,a[0]<0?a[0]+.05:a[0],dh+.07,iz,DK,true);};wall([-ix,-iz],[ix,-iz]);wall([-ix,iz],[-ix,-iz]);wall([ix,-iz],[ix,iz]);
   b.st(4);b.tri([-ix,IE,-iz],[ix,IE,-iz],[0,IR,-iz],0x9c6c42);b.tri([ix,IE,iz],[-ix,IE,iz],[0,IR,iz],0x9c6c42);
@@ -67,15 +74,12 @@ function makeNvShop(r){
   for(const s of[-1,1]){const P_=(a,c,y0,y1,q)=>{b.st(q?4:5);const X0=Math.max(s*a,s*c),X1=Math.min(s*a,s*c);b.quad([X0,y0,iz],[X1,y0,iz],[X1,y1,iz],[X0,y1,iz],q?WD:PL);};P_(1.2,ix,0,wy0,1);P_(1.2,ix,wy1,IE);P_(1.2,wx0,wy0,wy1);P_(wx1,ix,wy0,wy1);b.st(7);b.box(Math.min(s*wx0,s*wx1)-.06,wy0-.05,iz-.18,Math.max(s*wx0,s*wx1)+.06,wy0+.01,iz+.12,WD,true);}
   b.st(5);b.quad([1.2,2.8,iz],[-1.2,2.8,iz],[-1.2,IE,iz],[1.2,IE,iz],PL);b.st(7);b.box(1.24,.04,iz-1.08,1.29,2.7,iz-.02,0x6e4226);b.st(9);b.ball(1.34,1.1,iz-.95,.035,0xc9b26a);
   b.st(7);for(const z of[-3.6,0,3.6]){b.box(-ix,IE-.16,z-.11,ix,IE+.08,z+.11,DK,true);b.box(-.10,IE+.08,z-.10,.10,IR-.05,z+.10,DK);for(const s of[-1,1]){b.tube([s*ix,IE+.02,z],[0,IR-.10,z],.09,.09,4,DK);b.tube([s*3.6,IE,z],[s*.1,IE+1.5,z],.07,.07,4,DK);}}b.box(-.12,IR-.22,-iz,.12,IR-.04,iz,DK,true);
+  yield;
   NVSHOP.furnish(b,inner,rn,{ix,iz,IE,IR,WD,DK});
+  yield;
   inner.add(new THREE.Mesh(b.build(),roomMat({amb:0x6c6258,lamp:0xffd6a0,lamps:[[-5.8,3.1,-1.2,1.0],[-5.0,3.1,2.8,1.0],[5.9,3.1,2.4,1.0],[5.9,3.1,-.8,.95],[0,3.2,1.2,1.15],[-1.2,2.7,-4.2,.95],[6.7,.75,-4.6,.75],[0,5.4,-1,.7]]})));
   {const p=[],uv=[],idx=[];b.sh.forEach(([x,z,w,d],k)=>{const y=.042+k*.0004;p.push(x-w/2,y,z+d/2,x+w/2,y,z+d/2,x+w/2,y,z-d/2,x-w/2,y,z-d/2);uv.push(0,0,1,0,1,1,0,1);const q=k*4;idx.push(q,q+1,q+2,q,q+2,q+3);});const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(idx);const m=new THREE.Mesh(G,roomShade);m.renderOrder=1;inner.add(m);}
-  standing(b.people,inner,true);inner.visible=false;
-  const rx=r.oz,rz=-r.ox,rot=Math.atan2(r.ox,r.oz),RE=[[-SW/2,SW/2,-SD/2,-SD/2+.35],[-SW/2,-SW/2+.35,-SD/2,SD/2],[SW/2-.35,SW/2,-SD/2,SD/2],[-SW/2,-1.2,SD/2-.35,SD/2],[1.2,SW/2,SD/2-.35,SD/2]].concat(b.solids);
-  for(const[x0,x1,z0,z1]of RE){const lx=(x0+x1)/2,lz=(z0+z1)/2;addRect(r.x+lx*rx+lz*r.ox,r.z+lx*rz+lz*r.oz,(x1-x0)/2,(z1-z0)/2,rot);}
-  for(const[x,z,a,d]of[[-hx-.5,-1.4,.55,3.1],[-hx+.1,hz+1.95,.24,.24],[hx-.1,hz+1.95,.24,.24],[7.05,hz+.55,.9,.3]])addRect(r.x+x*rx+z*r.ox,r.z+x*rz+z*r.oz,a,d,rot);
-  addRoof(r.x,r.z,SW/2,SD/2,rot);{const az=SD/2+1.15;addRoof(r.x+az*r.ox,r.z+az*r.oz,SW/2,1.15,rot);}
-  SHELLS.push({...r,g,inner,farW,rx,rz,rects:RE,fx:r.x+r.ox*(SD/2+1.5),fz:r.z+r.oz*(SD/2+1.5)});NVSHOP.sh=SHELLS[SHELLS.length-1];NVSHOP.g=inner;}
+  standing(b.people,inner,true);return b.solids;});}
 let _nvw=null,_nvo=null;const nvShopWood=()=>_nvw||(_nvw=new THREE.MeshLambertMaterial({color:0x4a2c18})),nvShopMat=()=>_nvo||(_nvo=fleetMat(0xffffff));
 
 /* ---- what's in it ---- */

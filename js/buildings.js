@@ -1,8 +1,8 @@
 /* ---------- walk-in buildings: café, depot, games shop ----------
    Hollow shells with a doorway; the room inside is flat unlit colours and only drawn when you're near. */
 const SHELLS=[];const SW=18,SD=14,SH=5,ID=12,IH=4.2;
-function boardTex(lines,bg,fg,w=512,h=160){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
-  lines.forEach((l,i)=>{g.font=(i?'700 30px':'italic 900 46px')+' Rubik, sans-serif';g.fillText(l,w/2,h*(i+1)/(lines.length+1));});return new THREE.CanvasTexture(c);}
+function boardTex(lines,bg,fg,w=512,h=160){return lazyTex(w,h,g=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
+  lines.forEach((l,i)=>{g.font=(i?'700 30px':'italic 900 46px')+' Rubik, sans-serif';g.fillText(l,w/2,h*(i+1)/(lines.length+1));});});}
 const STYLE={
   cafe:{ext:0xc8643c,awn:0xf3e6c8,signC:'#ffd98a',floor:0x6b4a33,ceil:0xf0e6d6,back:0xe8d6b8,side:0xd8c4a4,front:0xcbb796,counter:0x5a3a28,top:0x2e2e2e},
   depot:{ext:0x4a5a7a,awn:0xffb347,signC:'#ffb347',floor:0x5a5d66,ceil:0xd0d4dc,back:0x8a9099,side:0x7a808a,front:0x747a84,counter:0x3a4a6a,top:0x22252e},
@@ -82,7 +82,7 @@ class Room extends GB{
   /* something flat with a picture on it goes in as its own little mesh */
 }
 const picMesh=(g,tex,w,h,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex}));m.position.set(x,y,z);m.rotation.y=ry||0;g.add(m);return m;};
-const canTex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');f(g,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=8;if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{f(g,w,h);t.needsUpdate=true;});return t;};
+const canTex=lazyTex;      /* core.js */
 /* small framed views of Aldmoor for the café walls */
 const _pics={};
 function landscapeTex(k){return _pics[k]||(_pics[k]=canTex(256,192,(g,w,h)=>{const r=mulberry(k*31+4),S=[['#f0b48a','#7a86b8'],['#a9cbe0','#e8e2cf'],['#3a3560','#d98a6a'],['#d6dfe0','#8fb0c4']][k%4],gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,S[1]);gr.addColorStop(.7,S[0]);g.fillStyle=gr;g.fillRect(0,0,w,h);
@@ -324,22 +324,20 @@ const FURNISH={embassy:(...a)=>furnishEmbassy(...a),bikes:(...a)=>furnishBikes(.
     b.people.push(look(rn,{kind:'staff',top:0x47d6ff,leg:0x2a2150,hair:0xff5fa8,x:.3,z:-5.15,yaw:Math.PI,pose:3}));
     drawLeaderboard();
   }};
-Room.prototype.ball=function(x,y,z,r,c,ry){const g=new THREE.SphereGeometry(1,12,8);this.geo(g,C=>C.copy(_bc.set(c)),new THREE.Matrix4().makeScale(r,ry||r,r).setPosition(x,y,z));};
-const _bc=new THREE.Color();
+Room.prototype.ball=function(x,y,z,r,c,ry){this.geo(_ballG,C=>C.copy(_bc.set(c)),new THREE.Matrix4().makeScale(r,ry||r,r).setPosition(x,y,z));};
+const _bc=new THREE.Color(),_ballG=new THREE.SphereGeometry(1,12,8).toNonIndexed();
 const boardTexC=l=>canTex(384,336,(g,w,h)=>{g.fillStyle='#4a3020';g.fillRect(0,0,w,h);g.fillStyle='#202824';g.fillRect(12,12,w-24,h-24);g.textAlign='center';g.textBaseline='middle';l.forEach((t,i)=>{g.fillStyle=i?'#e9e4d2':'#f2b95a';g.font=(i?'600 34px':'italic 800 50px')+' Rubik, sans-serif';g.fillText(t,w/2,64+i*68);});g.strokeStyle='#f2b95a';g.lineWidth=3;g.beginPath();g.moveTo(w*.3,94);g.lineTo(w*.7,94);g.stroke();});
 const posterTex=(t,k)=>canTex(256,360,(g,w,h)=>{const C=[['#d8352a','#f7c948'],['#1f6fb0','#f58a3a'],['#3c2a6a','#7cf2a0'],['#0c1230','#ff5fa8']][k];const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,C[0]);gr.addColorStop(1,C[1]);g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.16)';for(let q=0;q<12;q++){g.beginPath();g.moveTo(w/2,h*.45);g.arc(w/2,h*.45,400,q*.5236,q*.5236+.26);g.fill();}g.fillStyle=C[1];g.beginPath();g.arc(w/2,h*.45,70,0,7);g.fill();g.fillStyle=C[0];g.beginPath();if(k===1){g.arc(w*.38,h*.5,24,0,7);g.arc(w*.64,h*.5,24,0,7);}else if(k===3){g.moveTo(w/2,h*.33);g.lineTo(w*.62,h*.54);g.lineTo(w*.38,h*.54);}else{g.arc(w/2,h*.42,34,0,7);}g.fill();g.fillStyle='#fff';g.font='italic 900 '+(t.length>5?46:58)+'px Rubik, sans-serif';g.textAlign='center';g.fillText(t,w/2,h*.86);});
 const noticeTex=r=>canTex(512,320,(g,w,h)=>{const q=mulberry(r.name.length*7);g.fillStyle='#b98d5e';g.fillRect(0,0,w,h);for(let k=0;k<900;k++){g.fillStyle=q()<.5?'rgba(90,60,30,.18)':'rgba(255,230,190,.16)';g.fillRect(q()*w,q()*h,2,2);}
   [['TYRES','Check them','before you go'],['LOST','One glove','(left)'],['ROTA','Mon  Jools','Tue  Kofi'],['DRIVERS!','Tea fund','is overdue'],['J4','Mind the','roundabout'],['WANTED','Quiz team','Thursdays']].forEach((t,k)=>{const x=86+(k%3)*170,y=84+Math.floor(k/3)*152;g.save();g.translate(x,y);g.rotate((q()-.5)*.16);g.fillStyle=['#f6f2e6','#ffe98a','#dff0f4','#f7d6d6'][k%4];g.fillRect(-66,-58,132,116);g.fillStyle='#c02a22';g.beginPath();g.arc(0,-50,6,0,7);g.fill();g.fillStyle='#22242a';g.textAlign='center';g.font='800 24px Rubik, sans-serif';g.fillText(t[0],0,-18);g.font='500 19px Rubik, sans-serif';g.fillText(t[1],0,12);g.fillText(t[2],0,36);g.restore();});});
 /* the wall map: the real roads, with a pin where you are */
-const _dm=new Map();
-function depotMap(r){const c=document.createElement('canvas');c.width=1020;c.height=570;const t=new THREE.CanvasTexture(c);t.anisotropy=8;_dm.set(c,[t,r]);return t;}
-function drawDepotMaps(){for(const[c,[t,r]]of _dm){const g=c.getContext('2d'),w=c.width,h=c.height,sc=Math.max((WB.x1-WB.x0)/(w-60),(WB.z1-WB.z0)/(h-40)),cx=(WB.x0+WB.x1)/2,cz=(WB.z0+WB.z1)/2,T=(x,z)=>[(x-cx)/sc+w/2,(z-cz)/sc+h/2];
+function depotMap(r){return lazyTex(1020,570,(g,w,h)=>{const sc=Math.max((WB.x1-WB.x0)/(w-60),(WB.z1-WB.z0)/(h-40)),cx=(WB.x0+WB.x1)/2,cz=(WB.z0+WB.z1)/2,T=(x,z)=>[(x-cx)/sc+w/2,(z-cz)/sc+h/2];
   g.fillStyle='#e9e2cc';g.fillRect(0,0,w,h);g.save();for(const m of TER.moor){g.fillStyle='#d8c59a';g.beginPath();m.P.forEach((p,i)=>{const[a,b]=T(...p);i?g.lineTo(a,b):g.moveTo(a,b);});g.fill();}for(const m of TER.forest){g.fillStyle='#b9cc9c';g.beginPath();m.P.forEach((p,i)=>{const[a,b]=T(...p);i?g.lineTo(a,b):g.moveTo(a,b);});g.fill();}for(const P0 of TER.sea){g.fillStyle='#a9cbd8';g.beginPath();P0.forEach((p,i)=>{const[a,b]=T(...p);i?g.lineTo(a,b):g.moveTo(a,b);});g.fill();}
   for(const l of TER.isle){g.fillStyle='#e9e2cc';g.beginPath();l.P.forEach((p,i)=>{const[a,b]=T(...p);i?g.lineTo(a,b):g.moveTo(a,b);});g.fill();}g.strokeStyle='#3a6f8a';g.lineWidth=3;g.setLineDash([8,7]);for(const f of FERRY_ROADS){g.beginPath();g.moveTo(...T(f.pts[0].x,f.pts[0].z));g.lineTo(...T(f.pts[f.n-1].x,f.pts[f.n-1].z));g.stroke();}g.setLineDash([]);
   g.lineCap=g.lineJoin='round';for(const[cls,col,lw]of[['lane','#b0a88e',2],['b','#c98a3a',3],['a','#3f7a4f',4.5],['dual','#3f7a4f',6],['ring','#3f7a4f',5],['motorway','#2a5fa8',7]])for(const q of ROADS){if(q.cls!==cls)continue;g.strokeStyle=col;g.lineWidth=lw;g.beginPath();for(let i=0;i<q.n;i+=10){const[a,b]=T(q.pts[i].x,q.pts[i].z);i?g.lineTo(a,b):g.moveTo(a,b);}g.stroke();}
   g.textAlign='center';for(const p of PLACES){const[a,b]=T(p.x,p.z);g.fillStyle='rgba(120,90,70,.28)';g.beginPath();g.arc(a,b,p.R/sc,0,7);g.fill();g.font=(p.type==='village'?'600 19px':'800 27px')+' Rubik, sans-serif';g.lineWidth=5;g.strokeStyle='#f4efdf';g.strokeText(p.name,a,b-p.R/sc-7);g.fillStyle='#2a2a33';g.fillText(p.name,a,b-p.R/sc-7);}
   const[a,b]=T(r.x,r.z);g.fillStyle='#d8282a';g.beginPath();g.moveTo(a,b);g.lineTo(a-11,b-26);g.arc(a,b-30,12,Math.PI*.9,Math.PI*2.1);g.closePath();g.fill();g.fillStyle='#fff';g.beginPath();g.arc(a,b-30,5,0,7);g.fill();g.restore();
-  g.font='italic 900 34px Rubik, sans-serif';g.textAlign='left';g.fillStyle='#2a2a33';g.fillText('KINGDOM OF ALDMOOR',24,46);t.needsUpdate=true;}}
+  g.font='italic 900 34px Rubik, sans-serif';g.textAlign='left';g.fillStyle='#2a2a33';g.fillText('KINGDOM OF ALDMOOR',24,46);});}
 /* panes you can see through */
 const paneMat=new THREE.MeshBasicMaterial({color:0xcfe4ee,transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide});
 function glassMesh(w,h,x,y,z,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),paneMat);m.position.set(x,y,z);m.rotation.y=ry||0;return m;}
@@ -377,6 +375,12 @@ const FINISH={embassy:{floor:[1,0x8a6238],ceil:0xf3ecdd,wall:0xe9dcc0,dado:[4,0x
   club:{floor:[2,0x4a4452],ceil:0x24202a,wall:0x4a3a58,dado:[4,0x2c2234]},
   garage:{floor:[2,0x7d8084],ceil:0xc4c8cc,wall:0xc2c4c0,dado:[0,0x4a4e54]},bank:{floor:[2,0xcfc8b8],ceil:0xf3ecdd,wall:0xded6c2,dado:[4,0x4a2f1f]},track:{floor:[1,0x6b5644],ceil:0xe9e6dd,wall:0xd2d0c6,dado:[4,0x3a4452]},hotel:{floor:[1,0x7a5236],ceil:0xf3ecdd,wall:0xd9cdb0,dado:[4,0x44605a]},cafe:{floor:[1,0x9a6b45],ceil:0xf1ead9,wall:0xe6d6b4,dado:[4,0x5b7c6e]},depot:{floor:[2,0x8d9094],ceil:0xc9ced4,wall:0xb9bec2,dado:[0,0x3d5a78]},games:{floor:[3,0x241c46],ceil:0x1a1433,wall:0x33275f,dado:[0,0x1f1840]}};
 const _extM={};
+/* what you bump into in a walk-in building: [x0,x1,z0,z1] in its own space */
+function shellSolid(sh,[x0,x1,z0,z1]){const x=(x0+x1)/2,z=(z0+z1)/2;addRect(sh.x+x*sh.rx+z*sh.ox,sh.z+x*sh.rz+z*sh.oz,(x1-x0)/2,(z1-z0)/2,Math.atan2(sh.ox,sh.oz));}
+/* the inside of one is built when you're in the neighbourhood (js/lands.js), and always before you're within `must` metres of it. fn, which
+   may be a generator, fills sh.inner and gives back a list of what's solid in there. sh.room.then(f) for whatever's done to the room after
+   that; sh.room.done tells you if it's there. Only the room waits: the building, its walls and its place in SHELLS are there from the start */
+function roomLater(sh,must,fn){sh.room=soon({x:sh.x,z:sh.z,must},function*(){let L=fn();if(L&&L.next)L=yield*L;for(const q of L||[]){sh.rects.push(q);shellSolid(sh,q);}});}
 function makeShell(r){
   const st=STYLE[r.type],g=new THREE.Group();if(r.y===undefined)r.y=typeof groundH==='function'?groundH(r.x,r.z):0;g.position.set(r.x,r.y,r.z);g.rotation.y=Math.atan2(r.ox,r.oz);scene.add(g);
   const ext=_extM[r.type]||(_extM[r.type]=worldFX(new THREE.MeshPhongMaterial({color:st.ext,vertexColors:true,specular:0x0c0c0c}),{key:'shellx',color:`if(vColor.g>.97){float u=vWP.x*.77+vWP.z*.64,a=fwidth(u);float f=smoothstep(.12,.03,a),b=abs(fract(u/.42)-.5);
@@ -402,7 +406,13 @@ function makeShell(r){
   if(r.type==='cafe')cafeTerrace(g,r);
   /* light from the room falling on the pavement after dark */
   {const m=new THREE.Mesh(new THREE.PlaneGeometry(20,9),poolMat);m.rotation.x=-Math.PI/2;m.position.set(0,.2,hz+3);m.renderOrder=2;g.add(m);POOLS.add(m);}
-  const inner=new THREE.Group();g.add(inner);const F=FINISH[r.type],ix=hx-.32,iz=hz-.32,b=new Room(),rn=mulberry(Math.floor(Math.abs(r.x*3+r.z*7)));
+  const rx=r.oz,rz=-r.ox,rot=Math.atan2(r.ox,r.oz);
+  const RE=[[-SW/2,SW/2,-SD/2,-SD/2+.35],[-SW/2,-SW/2+.35,-SD/2,SD/2],[SW/2-.35,SW/2,-SD/2,SD/2],[-SW/2,-1.2,SD/2-.35,SD/2],[1.2,SW/2,SD/2-.35,SD/2],...(r.type==='hotel'||r.type==='depot'||r.type==='track'||r.type==='bank'?[]:[[-4.1,4.1,-ID/2+1.5,-ID/2+2.5]])];
+  addRoof(r.x,r.z,SW/2,SD/2,rot);{const az=SD/2+1.2;addRoof(r.x+az*r.ox,r.z+az*r.oz,SW/2-1,1.2,rot);}
+  const inner=new THREE.Group();g.add(inner);inner.visible=false;const sh={...r,g,inner,farW,rx,rz,rects:RE,fx:r.x+r.ox*(SD/2+1.5),fz:r.z+r.oz*(SD/2+1.5)};SHELLS.push(sh);
+  for(const q of RE)shellSolid(sh,q);
+  roomLater(sh,r.type==='club'?200:120,()=>{
+  const F=FINISH[r.type],ix=hx-.32,iz=hz-.32,b=new Room(),rn=mulberry(Math.floor(Math.abs(r.x*3+r.z*7)));
   b.st(F.floor[0]);b.quad([-ix,.03,iz],[ix,.03,iz],[ix,.03,-iz],[-ix,.03,-iz],F.floor[1]);b.st(5);b.quad([-ix,IH,-iz],[ix,IH,-iz],[ix,IH,iz],[-ix,IH,iz],F.ceil);
   const dh=1.05,wall=(a,c)=>{b.st(F.dado[0]);b.quad([a[0],0,a[1]],[c[0],0,c[1]],[c[0],dh,c[1]],[a[0],dh,a[1]],F.dado[1]);b.st(5);b.quad([a[0],dh,a[1]],[c[0],dh,c[1]],[c[0],IH,c[1]],[a[0],IH,a[1]],F.wall);};
   wall([-ix,-iz],[ix,-iz]);
@@ -419,12 +429,8 @@ function makeShell(r){
   FURNISH[r.type](b,inner,r,rn);
   inner.add(new THREE.Mesh(b.build(),ROOM_MATS[r.type]));
   {const p=[],uv=[],idx=[];b.sh.forEach(([x,z,w,d],k)=>{const y=.042+k*.0004;p.push(x-w/2,y,z+d/2,x+w/2,y,z+d/2,x+w/2,y,z-d/2,x-w/2,y,z-d/2);uv.push(0,0,1,0,1,1,0,1);const q=k*4;idx.push(q,q+1,q+2,q,q+2,q+3);});const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(idx);const m=new THREE.Mesh(G,roomShade);m.renderOrder=1;inner.add(m);}
-  standing(b.people,inner,true);inner.visible=false;
-  const rx=r.oz,rz=-r.ox,rot=Math.atan2(r.ox,r.oz);
-  const RE=[[-SW/2,SW/2,-SD/2,-SD/2+.35],[-SW/2,-SW/2+.35,-SD/2,SD/2],[SW/2-.35,SW/2,-SD/2,SD/2],[-SW/2,-1.2,SD/2-.35,SD/2],[1.2,SW/2,SD/2-.35,SD/2],...(r.type==='hotel'||r.type==='depot'||r.type==='track'||r.type==='bank'?[]:[[-4.1,4.1,-ID/2+1.5,-ID/2+2.5]])].concat(b.solids);
-  for(const[x0,x1,z0,z1]of RE){const lx=(x0+x1)/2,lz=(z0+z1)/2;addRect(r.x+lx*rx+lz*r.ox,r.z+lx*rz+lz*r.oz,(x1-x0)/2,(z1-z0)/2,rot);}
-  addRoof(r.x,r.z,SW/2,SD/2,rot);{const az=SD/2+1.2;addRoof(r.x+az*r.ox,r.z+az*r.oz,SW/2-1,1.2,rot);}
-  SHELLS.push({...r,g,inner,farW,rx,rz,rects:RE,fx:r.x+r.ox*(SD/2+1.5),fz:r.z+r.oz*(SD/2+1.5)});
+  standing(b.people,inner,true);
+  return b.solids;});if(r.type==='hotel')stepRun(sh.room,true);      /* that one's needed from the start */
 }
 for(const r of SHELL_REQ)if(r.type!=='mall'&&r.type!=='home'&&!r.nvs)makeShell(r);   /* mall.js builds its own */
 const toLocal=(sh,x,z)=>{const dx=x-sh.x,dz=z-sh.z;return[dx*sh.rx+dz*sh.rz,dx*sh.ox+dz*sh.oz];};

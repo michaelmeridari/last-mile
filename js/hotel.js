@@ -15,6 +15,7 @@ function hotelSpot(lx,lz){
   return null;}
 function hotelPrompt(sp){return sp==='wardrobe'?'E: Open the wardrobe':sp==='door'?(HDOORS[P.room].shut?'E: Open your door':'E: Shut your door'):sp==='desk'?'E: Ask at reception':sp==='bed'?'E: Sleep until morning':'';}
 function toHotel(){
+  {const L=LANDS[landOf(bodyX(),bodyZ())];if(L.stuck&&L.stuck())return;}      /* js/lands.js: a country to come has somewhere of its own */
   if(landOf(bodyX(),bodyZ())==='norvale'&&!homeNear()&&(nvInn()||nvDrop()))return;      /* alps.js: no crossing the border just to be put to bed */
   MSG.later=null;const o=myRoom(),bay=hotelBay(o.n-1);P.room=o.n;if(P.job&&P.job.at==='hand')P.job.at=P.job.going?'bike':'bay';AB.bike=AB.foot=-1;
   P.v=P.rev=P.revHold=P.steer=P.lean=0;P.limiter=0;P.idx=-1;P.shake=P.crashT=0;P.fuel=Math.max(P.fuel,25);P.dmg=Math.min(P.dmg||0,88);P.pos.set(bay.x,surfaceH(bay.x,bay.z),bay.z);P.yaw=bay.yaw;

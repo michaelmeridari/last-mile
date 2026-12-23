@@ -168,7 +168,7 @@ function cineLit(g,on){if(!on&&!g.userData.cine)return;g.userData.cine=on;g.trav
 /* ================= every frame, after the camera's been put where you're looking from ================= */
 let _cineAt=0;
 function updateCinema(dt,live){
-  const sh=CINE.sh||(CINE.sh=MALLS[0]||null);if(!sh)return;const T=TT(),x=bodyX(),z=bodyZ(),[lx,lz]=toLocal(sh,x,z),here=P.inside===sh&&P.foot,deep=here&&lz<-37.5;
+  const sh=CINE.sh||(CINE.sh=MALLS[0]||null);if(!sh||!sh.room.done)return;const T=TT(),x=bodyX(),z=bodyZ(),[lx,lz]=toLocal(sh,x,z),here=P.inside===sh&&P.foot,deep=here&&lz<-37.5;
   if(CINE.sit&&!CINE.sit.chair){CINE.sit.t+=dt;if(!here||live&&CINE.sit.t>.3&&(keys['w']||keys['a']||keys['s']||keys['d']||keys['arrowup']||keys['arrowdown']||keys['arrowleft']||keys['arrowright']||keys[' '])){if(here)cineUp();else CINE.sit=null;}}
   CINE.on=deep;CINE.board.m.color.setScalar(1-.42*FX.night.value);cineSound(deep,T);if(!deep&&CINE.pop&&P.inside!==sh)CINE.pop=false;
   const p=filmAt(T);CINE.p=p;

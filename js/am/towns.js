@@ -222,7 +222,7 @@ placeHomes();
  if(s){addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,'bikes',{name:p.name,type:'shop'},'Sprocket & Daughter',s.y);addCourt(s,'bikes');}}
 
 /* ---------- rows of buildings along every street in a place ---------- */
-const PADS_NEAR=(x,z,m)=>PADS.some(p=>!p.square&&!(p.sl&&SLOFF)&&Math.hypot(p.x-x,p.z-z)<p.r+m);
+const PADS_NEAR=(x,z,m)=>(m>45?PADS:padsAt(x,z)).some(p=>!p.square&&!(p.sl&&SLOFF)&&Math.hypot(p.x-x,p.z-z)<p.r+m);
 const INDUS=MAPDATA.areas.filter(a=>a.type==='industrial'||a.type==='retail').map(a=>({type:a.type,P:polyW(a.poly)}));
 const PARKS=MAPDATA.areas.filter(a=>a.type==='park').map(a=>({name:a.name,P:polyW(a.poly)}));
 const BGRID=new Map();             /* plots already used, 30 m grid */
@@ -232,6 +232,8 @@ const YARD_BITS=[];
 norvaleTowns();      /* everything in Aldmoor has its plot by now */
 nvBikePlot();        /* Kolb & Hound, nvbikes.js */
 placeNvHomes();      /* js/nvhomes.js: keep it last of the walk-in places, just before the rows of chalets */
+for(const L of LANDX)if(L.plots)L.plots();      /* js/lands.js: well, last but for the countries to come */
+if(LANDX.length)for(const l of LOCS){l.land=landOf(l.x,l.z);if(l.type==='town'&&!towns.includes(l))towns.push(l);}
 {
   const rand=mulberry(4242);const R=(a,b)=>a+(b-a)*rand();
   for(const r of ROADS){
@@ -246,6 +248,7 @@ placeNvHomes();      /* js/nvhomes.js: keep it last of the walk-in places, just 
       if(dc>pl.R*reach&&!ind){next=p.s+20;continue;}
       /* what kind of building belongs here */
       let kind,w,d,h,step;const u=dc/pl.R;
+      if(pl.land&&LANDX.length&&LANDS[pl.land].row){const q=LANDS[pl.land].row(pl,u,R,rand);if(!q){next=p.s+20;continue;}({kind,w,d,h,step}=q);}else
       if(pl.land){const big=pl.type==='town'&&u<.55||pl.name==='Edelfirn'&&rand()<.35;kind='chalet';w=big?R(14,19):R(10,13.5);d=big?R(12,15):R(9.5,12);h=big?R(10.5,14):R(6.5,9.5);step=w+(big?R(4,7):R(7,16));if(rand()<(big?.06:.16)){next=p.s+step;continue;}}else
       if(ind){kind=ind.type==='industrial'?'ind':'retail';w=R(26,38);d=R(22,32);h=R(10,14);step=45;}
       else if(pl.type==='city'&&u<.36){kind='tall';w=R(24,31);d=R(20,27);h=rand()<.2?R(46,95):R(16,34);step=33;}
@@ -349,6 +352,7 @@ function alpItems(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=
   for(const t of NVTREES)if(Math.floor(t.x/TILE)===ti&&Math.floor(t.z/TILE)===tj)out.push({...t,y:groundH(t.x,t.z)-.3});
   return out;}
 function natureItems(ti,tj){
+  {const L=LANDX.length&&landX(ti*TILE+9,tj*TILE+9);if(L)return L.items?L.items(ti,tj):[];}
   if(tj*TILE<NV_Z)return alpItems(ti,tj);
   const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*TILE,out=[];
   const tryAt=(x,z,kind,size,margin)=>{
@@ -382,10 +386,10 @@ function natureItems(ti,tj){
   /* back gardens and the middles of town blocks: trees and shrubs behind the houses */
   for(const pl of PLACES){if(Math.hypot(cx-pl.x,cz-pl.z)>pl.R+TILE*.7)continue;const n=pl.type==='village'?26:80;
     for(let k=0;k<n;k++){const x=x0+rand()*TILE,z=z0+rand()*TILE,q=rand(),rot=rand()*6.28,sz=q<.3?8+rand()*3:q<.55?7+rand()*2:q<.7?6:1.8+rand();const d=Math.hypot(x-pl.x,z-pl.z);
-      if(d>pl.R*.9||PARKS.some(pk=>inPoly(x,z,pk.P))||INDUS.some(a=>inPoly(x,z,a.P))||PADS.some(p=>Math.hypot(p.x-x,p.z-z)<p.r+5)||nearRoad(x,z,7)||!plotFree(x,z,5))continue;const y=groundH(x,z);if(y<2.4||waterLevelAt(x,z)!==null)continue;
+      if(d>pl.R*.9||PARKS.some(pk=>inPoly(x,z,pk.P))||INDUS.some(a=>inPoly(x,z,a.P))||padsAt(x,z).some(p=>Math.hypot(p.x-x,p.z-z)<p.r+5)||nearRoad(x,z,7)||!plotFree(x,z,5))continue;const y=groundH(x,z);if(y<2.4||waterLevelAt(x,z)!==null)continue;
       out.push({kind:q<.3?'oak':q<.55?'ash':q<.7?'birch':'bush',x,y:y-.15,z,rot,v:k%3,tint:rot/5-.6,size:sz});}}
   /* the middles of the city's blocks are gardens, so they get shrubs, small trees and hedges from their own dice */
-  {const pl=PLACES.find(p=>p.type==='city'),R=pl?Math.hypot(cx-pl.x,cz-pl.z):1e9;if(pl&&R<pl.R*.8){const r=mulberry(ti*57+tj*91+3);for(let k=0;k<420;k++){const x=x0+r()*TILE,z=z0+r()*TILE,q=r(),s=r(),rot=r()*6.28;if(PARKS.some(pk=>inPoly(x,z,pk.P))||INDUS.some(a=>inPoly(x,z,a.P))||PADS.some(p=>Math.hypot(p.x-x,p.z-z)<p.r+3)||nearRoad(x,z,9)||!plotFree(x,z,3))continue;const y=groundH(x,z);if(y<2.4||waterLevelAt(x,z)!==null)continue;
+  {const pl=PLACES.find(p=>p.type==='city'),R=pl?Math.hypot(cx-pl.x,cz-pl.z):1e9;if(pl&&R<pl.R*.8){const r=mulberry(ti*57+tj*91+3);for(let k=0;k<420;k++){const x=x0+r()*TILE,z=z0+r()*TILE,q=r(),s=r(),rot=r()*6.28;if(PARKS.some(pk=>inPoly(x,z,pk.P))||INDUS.some(a=>inPoly(x,z,a.P))||padsAt(x,z).some(p=>Math.hypot(p.x-x,p.z-z)<p.r+3)||nearRoad(x,z,9)||!plotFree(x,z,3))continue;const y=groundH(x,z);if(y<2.4||waterLevelAt(x,z)!==null)continue;
     out.push({kind:q<.62?'bush':q<.8?'birch':q<.92?'ash':'oak',x,y:y-.15,z,rot,v:k%3,tint:s*2-1,size:q<.62?1.3+s*1.3:6+s*3.5});}}}
   /* parks */
   for(const pk of PARKS){let bx=1e9,bz=1e9,ex=-1e9,ez=-1e9;for(const p of pk.P){bx=Math.min(bx,p[0]);bz=Math.min(bz,p[1]);ex=Math.max(ex,p[0]);ez=Math.max(ez,p[1]);}
@@ -436,7 +440,7 @@ const _cwp=new THREE.Vector3();
 function cullTileExtras(cam){
   cam.updateMatrixWorld();_pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_frus.setFromProjectionMatrix(_pm);const cp=cam.getWorldPosition(_cwp);
   for(const[k,t]of TILES){if(!t.extras)continue;const[ti,tj]=k.split(',').map(Number);
-    _tb.min.set(ti*TILE-40,-50,tj*TILE-40);_tb.max.set((ti+1)*TILE+40,tj*TILE<NV_Z?1500:330,(tj+1)*TILE+40);
+    _tb.min.set(ti*TILE-40,-50,tj*TILE-40);_tb.max.set((ti+1)*TILE+40,tj*TILE<NV_Z?1500:LANDX.length&&landX(ti*TILE+9,tj*TILE+9)?LANDS[landOf(ti*TILE+9,tj*TILE+9)].top:330,(tj+1)*TILE+40);
     /* buildings fade into the fog beyond ~1.7 km, trees and lamps sooner, so don't draw them */
     const d=Math.hypot((ti+.5)*TILE-cp.x,(tj+.5)*TILE-cp.z),inView=_frus.intersectsBox(_tb);
     t.extras.forEach((o,i)=>{if(!o)return;o.visible=inView&&(TILE_HOOKS[i]===BUILDING_HOOK||o.userData.flora&&(d<2050||tj*TILE>=NV_Z)||o.userData.long||d<1500);if(o.userData.flora&&o.visible)floraLod(o,d);});}
@@ -444,12 +448,11 @@ function cullTileExtras(cam){
 
 /* ---------- blue motorway signs: junctions a kilometre and half a kilometre ahead, and services ---------- */
 {
-  const mwSign=(lines,sub,badge)=>{const c=document.createElement('canvas');c.width=640;c.height=400;const g=c.getContext('2d');
-    const draw=()=>{g.fillStyle='#0f4f9e';g.fillRect(0,0,640,400);g.strokeStyle='#fff';g.lineWidth=8;g.beginPath();g.rect(14,14,612,372);g.stroke();
+  const mwSign=(lines,sub,badge)=>{const t=lazyTex(640,400,g=>{
+    g.fillStyle='#0f4f9e';g.fillRect(0,0,640,400);g.strokeStyle='#fff';g.lineWidth=8;g.beginPath();g.rect(14,14,612,372);g.stroke();
       g.fillStyle='#fff';g.textBaseline='middle';g.textAlign='left';if(badge){g.fillStyle='#000';g.fillRect(40,40,120,76);g.fillStyle='#fff';g.font='700 56px Rubik, sans-serif';g.textAlign='center';g.fillText(badge,100,82);g.textAlign='left';}
       lines.forEach((l,i)=>{let s=66;g.font='600 '+s+'px Rubik, sans-serif';while(g.measureText(l).width>550)g.font='600 '+(--s)+'px Rubik, sans-serif';g.fillText(l,44,(badge?178:96)+i*78);});
-      g.font='600 54px Rubik, sans-serif';g.textAlign='right';g.fillText(sub,596,badge?82:340);};
-    draw();const t=new THREE.CanvasTexture(c);t.anisotropy=8;if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{draw();t.needsUpdate=true;});
+      g.font='600 54px Rubik, sans-serif';g.textAlign='right';g.fillText(sub,596,badge?82:340);});
     const G=new THREE.Group(),p=new GB();for(const x of[-2.2,2.2])p.box(x-.09,-1,-.12,x+.09,6.1,.02,0x8a8f94);p.box(-3.25,2,-.02,3.25,6.1,.03,0x8a8f94);G.add(new THREE.Mesh(p.build(),furnMat));
     const f=new THREE.Mesh(new THREE.PlaneGeometry(6.4,4),new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.18}));f.position.set(0,4.05,.045);G.add(f);return G;};
   /* the motorway as one long run of samples, so a sign can be found so many metres back */
@@ -464,10 +467,11 @@ function cullTileExtras(cam){
 const wallMat2=portalMat.clone();wallMat2.onBeforeCompile=portalMat.onBeforeCompile;wallMat2.customProgramCacheKey=portalMat.customProgramCacheKey;wallMat2.side=THREE.DoubleSide;
 /* ---------- retaining walls: wherever a road stands proud of the ground beside it ---------- */
 for(const r of ROADS){if(r.tunnel||r.cls==='pad'||r.cls==='track')continue;
-  const gap=r.pts.map(p=>p.br?0:p.y-groundH(p.x,p.z));
-  for(let i=0;i<r.n;i++){if(gap[i]<.75)continue;let j=i;while(j<r.n-1&&gap[j+1]>=.75)j++;const a=Math.max(0,i-1),b=Math.min(r.n-1,j+1);
-    for(const s of[-1,1]){const pos=[],idx=[];for(let k=a;k<=b;k++){const p=r.pts[k],o=s*(r.half+.12),x=p.x-p.tz*o,z=p.z+p.tx*o,lo=Math.min(groundH(x,z),groundH(p.x,p.z))-.6;pos.push(x,p.y+.02,z,x,Math.min(lo,p.y-.3),z);
-        const q=(k-a)*2;if(k>a)s>0?idx.push(q-2,q-1,q,q-1,q+1,q):idx.push(q-2,q,q-1,q-1,q,q+1);}
-      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,wallMat2);g.computeBoundingSphere();m.matrixAutoUpdate=false;scene.add(m);ROADMESHES.push(m);}
-    i=j;}}
-const skyline=buildSkyline();
+  for(let i0=0;i0<r.n-1;i0+=60){const i1=Math.min(r.n-1,i0+60);roadPiece(r.pts,i0,i1,r.half+1,()=>{
+    /* a stretch between two samples has a wall if the road's proud at either of them */
+    const hi=[];for(let i=i0;i<=i1;i++){const p=r.pts[i];hi.push(!p.br&&p.y-groundH(p.x,p.z)>=.75);}if(!hi.includes(true))return null;
+    const pos=[],idx=[];for(const s of[-1,1])for(let k=i0,was=false;k<=i1;k++){const on=hi[k-i0]||hi[k-i0+1]||k>i0&&hi[k-i0-1];if(!on){was=false;continue;}
+        const p=r.pts[k],o=s*(r.half+.12),x=p.x-p.tz*o,z=p.z+p.tx*o,lo=Math.min(groundH(x,z),groundH(p.x,p.z))-.6,q=pos.length/3;pos.push(x,p.y+.02,z,x,Math.min(lo,p.y-.3),z);
+        if(was&&(hi[k-i0]||hi[k-i0-1]))s>0?idx.push(q-2,q-1,q,q-1,q+1,q):idx.push(q-2,q,q-1,q-1,q,q+1);was=true;}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,wallMat2);});}}
+buildSkyline();

@@ -94,6 +94,7 @@ function fenceRun(p,pts){for(let i=0;i<pts.length;i++){const q=pts[i];p.m=null;p
 /* where the lines go: field edges, and the sides of country roads. Built per tile. */
 const RVERGE=new Map();   /* road samples by tile, for roadside hedges */
 function hedgeLines(ti,tj){
+  {const L=LANDX.length&&landX(ti*TILE+9,tj*TILE+9);if(L)return L.hedges?L.hedges(ti,tj):[];}
   if(tj*TILE<NV_Z)return[];const x0=ti*TILE,z0=tj*TILE,out=[];const rand=mulberry(ti*7717+tj*3331+11);
   const ok=(x,z,m)=>{if(x<WB.x0-1200||x>WB.x1+1200||z<WB.z0-1200||z>WB.z1)return false;const r=roadAt(x,z);if(r&&r.d<r.r.half+m)return false;const pl=placeOf(x,z);if(pl&&Math.hypot(x-pl.x,z-pl.z)<pl.R*1.03)return false;
     if(waterLevelAt(x,z)!==null||PADS_NEAR(x,z,14)||!plotFree(x,z,2)||railDist(x,z)<9)return false;return true;};
@@ -134,7 +135,7 @@ const tuftG=(()=>{const p=new GB(),r=mulberry(8);for(let k=0;k<9;k++){const a=k*
 const grassIM=new THREE.InstancedMesh(tuftG,grassMat,GCN*GCN*GPER);grassIM.frustumCulled=false;grassIM.count=GCN*GCN*GPER;grassIM.setColorAt(0,new THREE.Color(1,1,1));scene.add(grassIM);
 {const z=new THREE.Matrix4().makeScale(0,0,0);for(let i=0;i<grassIM.count;i++)grassIM.setMatrixAt(i,z);}
 const grassCells=new Array(GCN*GCN).fill(null);
-function fillGrass(slot,ci,cj){if(cj*GCELL<NV_Z){alpGrass(slot,ci,cj);return;}const rand=mulberry(ci*7919+cj*104729),b=slot*GPER,col=_fc;
+function fillGrass(slot,ci,cj){{const L=LANDX.length&&landX((ci+.5)*GCELL,(cj+.5)*GCELL);if(L){landGrass(L,slot,ci,cj);return;}}if(cj*GCELL<NV_Z){alpGrass(slot,ci,cj);return;}const rand=mulberry(ci*7919+cj*104729),b=slot*GPER,col=_fc;
   const cx=(ci+.5)*GCELL,cz=(cj+.5)*GCELL,pl=placeOf(cx,cz),inTown=pl&&Math.hypot(cx-pl.x,cz-pl.z)<pl.R*.7&&pl.type!=='village';
   const near=roadAt(cx,cz);
   for(let k=0;k<GPER;k++){let s=0,x=cx,z=cz,y=0;
@@ -151,6 +152,9 @@ function fillGrass(slot,ci,cj){if(cj*GCELL<NV_Z){alpGrass(slot,ci,cj);return;}co
 /* dry winter grass low in Norvale's valleys, giving way to snow */
 function alpGrass(slot,ci,cj){const rand=mulberry(ci*7919+cj*104729),b=slot*GPER,col=_fc;for(let k=0;k<GPER;k++){const x=(ci+rand())*GCELL,z=(cj+rand())*GCELL;let y=meshH(x,z),s=0;const v=rand();
     if(y!==null&&y<230&&v>smooth(45,190,y+(vnoise(x/21,z/21)-.5)*80)){const e=nvEdge(x,z);if(e>1.2&&!PADS_NEAR(x,z,1)){let bank=false;if(e<34){y=groundH(x,z);bank=Math.abs(groundH(x+1.2,z)-y)+Math.abs(groundH(x,z+1.2)-y)>.95;}if(!bank&&!NVI.ice&&plotFree(x,z,1)){s=.22+rand()*.3;col.setRGB(.44,.41,.24).multiplyScalar(.75+rand()*.45);}}}
+    _fo.position.set(x,y||0,z);_fo.rotation.set(0,rand()*6.28,0);_fo.scale.set(s*1.1,s,s*1.1);_fo.updateMatrix();grassIM.setMatrixAt(b+k,_fo.matrix);grassIM.setColorAt(b+k,col);}}
+/* a country to come (js/lands.js) says how tall it grows at a spot, 0 for none, and paints it: grass(x,y,z,rand,col) */
+function landGrass(L,slot,ci,cj){const rand=mulberry(ci*7919+cj*104729),b=slot*GPER,col=_fc;for(let k=0;k<GPER;k++){const x=(ci+rand())*GCELL,z=(cj+rand())*GCELL,y=L.grass?meshH(x,z):null,q=y===null?null:roadAt(x,z),s=y===null||q&&q.d<q.r.half+1||PADS_NEAR(x,z,1)?0:L.grass(x,y,z,rand,col);
     _fo.position.set(x,y||0,z);_fo.rotation.set(0,rand()*6.28,0);_fo.scale.set(s*1.1,s,s*1.1);_fo.updateMatrix();grassIM.setMatrixAt(b+k,_fo.matrix);grassIM.setColorAt(b+k,col);}}
 let grassDirty=false;
 function updateGrass(x,z,budget){

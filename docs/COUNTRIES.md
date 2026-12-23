@@ -15,3 +15,42 @@ paths through forest and jungle. Kenya / Mesoamerica in feel, but its peoples an
 - Own bikes, cars, animals, customisation and games.
 Each new thing in stages: land and safari, river, pyramid.
 Dalmalio plates: sea blue with white.
+
+# How countries load (js/lands.js)
+At the start the game works out the light things for every country: roads, plots, place names, borders. That is sums and short lists, always in
+the same order, so everybody in a co-op game gets the same positions and the same numbers. The heavy things (meshes, rooms, animals, whole scripts) are
+built a few milliseconds a frame once you're within 7.5 km of the country; its scripts are fetched from 10.5 km. A mate over there fetches them too.
+Riding up to a border, the barrier stays down until the country behind it is ready. Set down there any other way (U, the train, the hotel, a saved
+home), you see a short cover with its flag until it is. Nothing needs doing for a new way of arriving: updateLands() looks at where you are.
+Nothing is taken down again but road surfaces, tiles and spare sounds, which come and go with distance everywhere.
+
+## Adding one
+1. Make js/dalmalio.js and put it in index.html after js/am/norvale.js and before js/am/net.js; raise `tot=` by one. Keep it light: no meshes, no
+   canvases, no rnd() (the shared dice: one more throw moves things in Aldmoor. Use mulberry(some number) instead). It calls addLand({...}); every
+   field is listed at the top of js/lands.js. Only k, name, the box, raw and colour are needed.
+2. The box is in metres and lies wholly outside x 0 to 30000: Dalmalio from x 30000 up, Tortanya from x 0 down. North is minus z. Don't change the
+   box once people have houses there.
+3. roads(): landRoad(name, class, [[km east, km north], ...], {land, lim}). The M1 and the A2 already run about 1 km past the fence, so begin at the
+   last point of the road that's there (look it up in ROADS, by its end, not by its name alone: there are several stretches of A2). Its height is
+   matched for you. Push your PLACES first, with land set, so that streets get their speed limit.
+4. plots(): addShell, addDepot and so on, as in js/nvtown.js. They come after every plot that exists, which is what keeps the old ones in place.
+5. The heavy scripts go in `files`, not in index.html. They run in that order, in the same shared scope, so top-level names must still be unique
+   across the game. Whatever the rest of the game calls before they've come needs a stand-in in `stubs`. Fetched files count towards the 512 file limit.
+6. In those, soon({land:'dalmalio'}, fn) for the whole country and soon({x, z}, fn) for one place. Make fn a function* with a yield between parts
+   for anything over about 10 ms. Its far hills go in the light script instead, as
+   soon({far:'dalmalio'},()=>landFar(LANDS.dalmalio)): they show on the horizon from 14 km, long before the rest is wanted.
+7. Rooms: build the shell at once and what's in it with roomLater (js/buildings.js). Whatever has a number that co-op sends (doors, curtains, homes)
+   needs a number of its own that doesn't depend on what has been built: homes in Norvale do that with nvFinish and `nh`.
+8. The border: the posts are there. Without `open` anyone may cross. With open(){return ...} and closed:'"what the officer says"' you decide. For a desk
+   with an officer and papers, as at Varnholt, look at js/border.js and js/visa.js. GPS, jobs and U all ask the same open().
+9. plate gives its cars their colours. Money is pounds everywhere, so there is nothing to declare for it. A country with its own would be new work.
+10. On the map its name and ground colour come by themselves. The old TORTANYA and DALMALIO labels at the edge step aside for it.
+
+## Before it goes out
+- Nothing that existed may have moved: compare ROADS, LOCS, BLDS, SHELL_REQ and HOMES with and without the new script. The old list must be the
+  beginning of the new one.
+- `await landsAll()` in the console builds everything at once, for errors and for counting. Duplicate-name check over all scripts, fetched ones too.
+- Arrive by road at full speed, by U to a mate, by Stuck?, from a saved home there; once with the network slowed to 5 KB/s and once with a file
+  missing (it asks again, and says so).
+- Two riders, one on each side, then together.
+- LWT.longest is the longest slice in ms since the start. Under 25 is good.

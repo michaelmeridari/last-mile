@@ -6,7 +6,6 @@
    nvGround(x,z)  the ground as you stand on it: cuttings, banks and platforms included
    norvaleRoads() called by net.js once Aldmoor's own roads have their heights */
 const NVD=MAPDATA.norvale;
-const LANDS={aldmoor:{name:'Aldmoor',x0:WB.x0,x1:WB.x1,z0:NV_Z,z1:WB.z1},norvale:{name:'Norvale',x0:NVD.bounds[0]*KM,x1:NVD.bounds[2]*KM,z0:-NVD.bounds[3]*KM,z1:NV_Z}};
 /* ---- valleys ---- */
 const nvUp=(a,b)=>(b[2]-a[2])/(Math.hypot(b[0]-a[0],b[1]-a[1])*KM)>.12?0:1;
 const NVV=[];for(const v of NVD.valleys)for(let i=1;i<v.length;i++){const a=v[i-1],b=v[i],ax=a[0]*KM,az=-a[1]*KM,dx=b[0]*KM-ax,dz=-b[1]*KM-az,l2=dx*dx+dz*dz;NVV.push({ax,az,dx,dz,l2,h0:a[2],dh:b[2]-a[2],w0:a[3],dw:b[3]-a[3],L:Math.sqrt(l2),st:Math.abs(b[2]-a[2])/Math.sqrt(l2),
@@ -149,7 +148,7 @@ function norvaleRoads(){
   for(const r of NVROADS)if(r.tunnel)for(const e of[0,1]){const p=r.pts[e?r.n-1:0],s=e?-1:1;PORTALS.push({x:p.x,z:p.z,y:p.y,tx:p.tx*s,tz:p.tz*s,hw:r.half+1.6,hh:r.half>8?8.6:6.6,road:r});}
   nvHomeLanes();      /* js/nvhomes.js: after every other road, so none of them moves */
   sledBed();          /* js/am/sledtrack.js: the sled dogs' track, which isn't a road */
-  railBed();nvFar();
+  railBed();soon({far:'norvale'},nvFar);
 }
 /* ---- the railway's bed: {pts:[{x,y,z,s,tx,tz,tun}], len, half, tunnels:[[s0,s1]]}. No track is laid here ---- */
 const RAIL={pts:[],len:0,half:4.5,tunnels:[],bb:null};
@@ -171,9 +170,9 @@ function railAt(s){let i=clamp(Math.floor(s/RAIL.len*(RAIL.pts.length-1)),0,RAIL
 function nvClear(x,z,m){if(railDist(x,z)<RAIL.half+m)return false;if(!SKI)return true;const s=skiAt(x,z);if(s&&s.d<SKI.half+m)return false;const[a,b]=SKI.lift;return segDist(x,z,a,b).d>7+m;}
 
 /* ---- the mountains beyond the streamed tiles, on one finer sheet than Aldmoor's ---- */
-function nvFar(){const S=110,x0=WB.x0-3300,z1=NV_Z+S,nx=Math.ceil((WB.x1-WB.x0+6600)/S)+1,nz=Math.ceil((NV_Z-WB.z0+3300+S)/S)+1,N=nx*nz,pos=new Float32Array(N*3),col=new Float32Array(N*3).fill(.7),aF=new Float32Array(N),nor=new Float32Array(N*3),H=new Float32Array(N),idx=new Uint32Array((nx-1)*(nz-1)*6);let q=0;
-  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*S,z=z1-j*S,k=j*nx+i;H[k]=z>=NV_Z?rawH(x,z)-4:nvRaw(x,z);pos[k*3]=x;pos[k*3+2]=z;if(z<NV_Z&&x>12000)aF[k]=-1-nvTree(x,z,H[k],.5);else aF[k]=-1;}
-  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i,a=H[j*nx+Math.max(0,i-1)],b=H[j*nx+Math.min(nx-1,i+1)],c=H[Math.max(0,j-1)*nx+i],d=H[Math.min(nz-1,j+1)*nx+i];const X=a-b,Y=2*S,Z=d-c,l=Math.hypot(X,Y,Z);nor[k*3]=X/l;nor[k*3+1]=Y/l;nor[k*3+2]=Z/l;
+function*nvFar(){const S=110,x0=WB.x0-3300,z1=NV_Z+S,nx=Math.ceil((WB.x1-WB.x0+6600)/S)+1,nz=Math.ceil((NV_Z-WB.z0+3300+S)/S)+1,N=nx*nz,pos=new Float32Array(N*3),col=new Float32Array(N*3).fill(.7),aF=new Float32Array(N),nor=new Float32Array(N*3),H=new Float32Array(N),idx=new Uint32Array((nx-1)*(nz-1)*6);let q=0;
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*S,z=z1-j*S,k=j*nx+i;H[k]=z>=NV_Z?rawH(x,z)-4:nvRaw(x,z);pos[k*3]=x;pos[k*3+2]=z;if(z<NV_Z&&x>12000)aF[k]=-1-nvTree(x,z,H[k],.5);else aF[k]=-1;if(!i&&j%12===0)yield;}
+  yield;for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(!i&&j%30===29)yield;const k=j*nx+i,a=H[j*nx+Math.max(0,i-1)],b=H[j*nx+Math.min(nx-1,i+1)],c=H[Math.max(0,j-1)*nx+i],d=H[Math.min(nz-1,j+1)*nx+i];const X=a-b,Y=2*S,Z=d-c,l=Math.hypot(X,Y,Z);nor[k*3]=X/l;nor[k*3+1]=Y/l;nor[k*3+2]=Z/l;
     pos[k*3+1]=H[k]+(aF[k]<-1.45?7:0)-2.5;if(i&&j){idx[q++]=k-nx-1;idx[q++]=k-nx;idx[q++]=k-1;idx[q++]=k-nx;idx[q++]=k;idx[q++]=k-1;}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));g.setIndex(new THREE.BufferAttribute(idx,1));
   const m=new THREE.Mesh(g,farMat);m.frustumCulled=false;m.matrixAutoUpdate=false;scene.add(m);}

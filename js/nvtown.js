@@ -51,8 +51,12 @@ function nvFinish(B,solid,fx,fz,roof){const rot=B.g.rotation.y;
   for(const[x0,x1,z0,z1]of B.levels[0].rects.concat(solid)){const[x,z]=toWorld(B,(x0+x1)/2,(z0+z1)/2);addRect(x,z,(x1-x0)/2,(z1-z0)/2,rot);}
   for(const[x0,x1,z0,z1]of roof){const[x,z]=toWorld(B,(x0+x1)/2,(z0+z1)/2);addRoof(x,z,(x1-x0)/2,(z1-z0)/2,rot);}
   B.in={type:'home',name:B.name,loc:null,home:B,x:B.x,z:B.z,ox:B.ox,oz:B.oz,rx:B.rx,rz:B.rz,y:B.y};[B.in.fx,B.in.fz]=toWorld(B,fx,fz);HBLD.push(B);}
-function buildNvTown(){if(NVSITES.nvhall)NVIN.hall=buildNvHall();if(NVSITES.nvinn)NVIN.inn=buildNvInn();
-  if(NVIN.inn&&NVIN.pick&&!myHome()&&visaOk()){const b=nvBay(((P.room||1)-1)%4);P.pos.set(b.x,surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw});}}
+/* both are big, so they're only fetched and put up once you're anywhere near Norvale (js/lands.js) */
+landFiles('norvale',['js/nvmall.js','js/nvhotel.js'],{nvInn:()=>false});
+/* one of the bays outside the hotel */
+function nvBay(k){const S=NVSITES.nvinn,s=S&&S.court;if(!s)return S?{x:S.front.x,z:S.front.z,yaw:Math.atan2(-S.ox,-S.oz)}:hotelBay(k);const u=s.sd*(12.2+(k%4)*2.1),v=.9;return{x:s.x+s.oz*u+s.ox*v,z:s.z-s.ox*u+s.oz*v,yaw:Math.atan2(-s.ox,-s.oz)};}
+function buildNvTown(){if(NVSITES.nvhall)soon({land:'norvale'},function*(){NVIN.hall=yield*buildNvHall();});if(NVSITES.nvinn)soon({land:'norvale'},function*(){NVIN.inn=yield*buildNvInn();});
+  if(NVSITES.nvinn&&NVIN.pick&&!myHome()&&visaOk()){const b=nvBay(((P.room||1)-1)%4);P.pos.set(b.x,surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw});}}
 
 /* a carved, painted board: cream or gold letters on a dark ground with a border */
 const nvPaint=(t,sub,bg,fg,w,h,ed)=>canTex(1024,Math.round(1024*h/w),(c,W_,H_)=>{c.fillStyle=bg;c.fillRect(0,0,W_,H_);c.strokeStyle=ed||fg;c.lineWidth=H_*.035;c.strokeRect(H_*.06,H_*.06,W_-H_*.12,H_*.88);c.lineWidth=H_*.012;c.strokeRect(H_*.12,H_*.12,W_-H_*.24,H_*.76);
@@ -74,7 +78,7 @@ const nvState=()=>NVIN.n?[NVIN.n,...NVIN.m]:null;
 function nvHeard(a){if(!Array.isArray(a)||a.length<4)return;const it=(v,m)=>Math.floor(num(v,0,m,0)),n=it(a[0],1e9),m=[it(a[1],2**30-1),it(a[2],2**30-1),it(a[3],2**30-1)],s=m[0]+m[1]*7+m[2]*31,o=NVIN.m[0]+NVIN.m[1]*7+NVIN.m[2]*31;if(n>NVIN.n||n===NVIN.n&&s>o){NVIN.n=n;NVIN.m=m;}}
 
 /* ---- the map ---- */
-function nvPlaces(add,way){const B=NVIN.hall,H=NVIN.inn;
+function nvPlaces(add,way){const B=NVSITES.nvhall,H=NVSITES.nvinn;
   if(B){const n='Varnholt Market Hall';add('mall',n,B.x,B.z,way(n,'mall',B.front.x,B.front.z,B.y),['mall','cafe','bank','games']);}
   if(H){const n='The Golden Chamois, Varnholt';add('hotel',n,H.x,H.z,way(n,'hotel',H.front.x,H.front.z,H.y));}}
 /* ---- Maud, once, when you're over there in the wrong clothes ---- */

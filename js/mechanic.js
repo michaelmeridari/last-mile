@@ -169,12 +169,12 @@ const ME_DGEO={duck:p=>{const S=(x,y,z,r,c,sx)=>p.geo(new THREE.SphereGeometry(r
 /* ---------- the workshop ---------- */
 const ME_BAY=[{x:5.6,y:.52,z:.05},{x:-5.6,y:.52,z:.05},{x:0,y:.03,z:1.10}];
 CARRY.tl={w:.05,y:1.05};
-for(const K of MEK){K.sh=SHELLS.find(s=>s.type==='garage'&&s.name===K.shell);Object.assign(K,{inner:K.sh&&K.sh.inner,objs:new Map(),q:[],guests:[],tkt:new Map(),veh:[],sl:0,t:0,said:-99,spot:null,spec:null});if(!K.sh)continue;const sh=K.sh,g=K.inner;
+for(const K of MEK){K.sh=SHELLS.find(s=>s.type==='garage'&&s.name===K.shell);Object.assign(K,{inner:K.sh&&K.sh.inner,objs:new Map(),q:[],guests:[],tkt:new Map(),veh:[],sl:0,t:0,said:-99,spot:null,spec:null});if(!K.sh)continue;const sh=K.sh;K.way={name:sh.name+(sh.name.includes(K.place)?'':', '+K.place),type:'garage',x:sh.x+sh.ox*9.4,z:sh.z+sh.oz*9.4,y:sh.y};
+  sh.room.then(()=>{const g=K.inner;
   /* the ramps are wanted: whatever was standing on them, and whoever was leaning on it */
   wkCarve(sh,[[5.25,5.95,.515,1.05,-.50,.50]]);wkHide(sh,4.55,.2,.4);wkHide(sh,.4,-5.1,.4);for(const c of g.children)if(c.isGroup&&Math.abs(c.position.x+5.6)<.01&&Math.abs(c.position.y-.52)<.01)c.visible=false;
   const b=new Room();K.best=canTex(420,300,()=>{});K.clock=canTex(420,260,()=>{});wkBoard(b,g,K.best,.98,.70,-6.4,2.55,-6.60,0);wkBoard(b,g,K.clock,.92,.57,6.4,2.50,-6.60,0);
-  /* a rail along the counter for the job cards */b.st(9);b.box(-3.9,1.62,-3.62,-1.9,1.64,-3.58,0x9ea3a8,true);for(const x of[-3.85,-1.95])b.tube([x,1.07,-3.60],[x,1.63,-3.60],.012,.012,6,0x9ea3a8);g.add(new THREE.Mesh(b.build(),ROOM_MATS.garage));
-  K.way={name:sh.name+(sh.name.includes(K.place)?'':', '+K.place),type:'garage',x:sh.x+sh.ox*9.4,z:sh.z+sh.oz*9.4,y:sh.y};}
+  /* a rail along the counter for the job cards */b.st(9);b.box(-3.9,1.62,-3.62,-1.9,1.64,-3.58,0x9ea3a8,true);for(const x of[-3.85,-1.95])b.tube([x,1.07,-3.60],[x,1.63,-3.60],.012,.012,6,0x9ea3a8);g.add(new THREE.Mesh(b.build(),ROOM_MATS.garage));});}
 const meOb=(K,i)=>K.objs.get('v'+i),meIn=(K,i)=>{const o=meOb(K,i);return o&&o.pl==='i'?o:null;};
 const meTk=(K,o)=>{const S=wkShift(K);return S&&o.tk<S.born.length?shiftTicket(S,o.tk):null;};
 const meVid=(i,v)=>String.fromCharCode(48+i*12+ME_VK.indexOf(v));
@@ -439,7 +439,7 @@ function meInvite(K){if(MSG.told[K.id]||MSG.step!==9||!P.done||P.job||SHF.on||MS
 let _meI=14;
 addJob({flour:false,len:420,more:110,pay:'£80 to £180',
   ticket(i,r){return meTicket(this.K,i,r);},gap(i,crew){return[0,34,56,58,56,54,52,50][Math.min(7,i)]*(crew>1?.66:1);},
-  near(){const K=this.K;if(!K.sh)return false;if(K===MEK[0]&&(_meI-=.016)<0){if(!K.plc){K.plc=1;for(const q of MEK)if(q.sh)wkPlace(q.sh,'mechanic');}_meI=5;for(const q of MEK)meInvite(q);}return SHF.on&&SHF.on.job===this||Math.abs(K.sh.x-bodyX())<80&&Math.abs(K.sh.z-bodyZ())<80;},
+  near(){const K=this.K;if(!K.sh)return false;if(K===MEK[0]&&(_meI-=.016)<0){if(!K.plc){K.plc=1;for(const q of MEK)if(q.sh)wkPlace(q.sh,'mechanic');}_meI=5;for(const q of MEK)meInvite(q);}return K.sh.room.done&&(SHF.on&&SHF.on.job===this||Math.abs(K.sh.x-bodyX())<80&&Math.abs(K.sh.z-bodyZ())<80);},
   far(){const K=this.K;K.inside=false;K.spot=null;for(const q of WKP){q.t=9;q.s.visible=false;}wkHush(true);if(K.rec){const i=K.sh.rects.indexOf(K.rec);if(i>=0)K.sh.rects.splice(i,1);K.rec=null;}},
   at(){return this.K.sh;},way(){return this.K.way;},home(){return P.inside===this.K.sh||P.foot&&Math.hypot(this.K.sh.x-bodyX(),this.K.sh.z-bodyZ())<14;},
   tick(dt,live){meTick(this.K,dt,live);},

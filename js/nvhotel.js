@@ -5,7 +5,6 @@
    Rooms go with the ones at the Lantern: whoever has room 2 there has room 2 here, so two riders never get the same one. */
 const INN2={rooms:[0,1,2,3].map(i=>{const a=[-12.7,-6.29,.06,6.41][i],c=[-6.41,-.06,6.29,12.7][i],o=i%2?1:-1;return{n:i+1,a,c,o,m:(a+c)/2,bx0:o>0?a:c-2.9,bx1:o>0?a+2.9:c,bw:o>0?a+2.9:c-2.9,s:o>0?c:a};})};
 /* a,c: walls either side; o: which side the bed is on (1 right, -1 left), with the bathroom on the other; bw: the bathroom's inside wall */
-function nvBay(k){const B=NVIN.inn,s=B&&B.site.court;if(!s)return B?{x:B.front.x,z:B.front.z,yaw:Math.atan2(-B.site.ox,-B.site.oz)}:hotelBay(k);const u=s.sd*(12.2+(k%4)*2.1),v=.9;return{x:s.x+s.oz*u+s.ox*v,z:s.z-s.ox*u+s.oz*v,yaw:Math.atan2(-s.ox,-s.oz)};}
 function nvInn(){const B=NVIN.inn;if(!B)return false;MSG.later=null;P.room=myRoom().n;const n=P.room,o=INN2.rooms[n-1],b=nvBay(n-1);
   if(P.job&&P.job.at==='hand')P.job.at=P.job.going?'bike':'bay';AB.bike=AB.foot=-1;P.v=P.rev=P.revHold=P.steer=P.lean=0;P.limiter=0;P.idx=-1;P.shake=P.crashT=0;P.fuel=Math.max(P.fuel,25);P.dmg=Math.min(P.dmg||0,88);
   P.pos.set(b.x,surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw,nx:b.x,nz:b.z,nyaw:b.yaw,t:.7});
@@ -20,7 +19,7 @@ function innDesk(){const here=!!NVIN.pick,own=myHome();openMenu('The Golden Cham
 function innPick(p){NVIN.pick=p;try{p?localStorage.setItem('lm-inn',p):localStorage.removeItem('lm-inn');}catch(_){}note('The Golden Chamois',p?'You\'ll wake up here next time':'You\'ll wake up at the Lantern next time');}
 const innBar=()=>openMenu('The Antler Bar',[{label:'Hot chocolate',sub:'With a hat of cream',price:'£5',act:hallBuy('Hot chocolate',5,100)},{label:'Breakfast',sub:'All day. It\'s that sort of place',price:'£8',act:hallBuy('Breakfast at the Chamois',8,100)},{label:'Spiced apple',sub:'Steaming, no alcohol, two wheels remember',price:'£4',act:hallBuy('Hot spiced apple',4,70)},{label:'A bowl of nuts',sub:'On the house. Don\'t take the bowl',price:'Free',act:closeBoard}]);
 
-function buildNvInn(){
+function*buildNvInn(){
   const B=nvBuilding('nvinn','The Golden Chamois',true),g=B.g,C=h=>new THREE.Color(h),X=12.7,Z=8.7,CR=0xe9d8ac,MA=0x7a2434,GR=0x2f5a4a,GO=0xc99a3a,timD=0x4a2f1c,timL=0x8a6038;
   B.wallU={value:new THREE.Color(0xe6d9bd)};B.seed=.52;B.wallC=new THREE.Color(1.12,.99,.72);B.wallS=0;B.stairs={x0:9.6,x1:12.0,z0:-.9,z1:-7.15,ya:.12,yb:4.3,rail:9.6};
   const R=INN2.rooms,EW={out:1,t:.3,y0:-1},wood=0x5a3822,door={c:0x5a2f1c},ti=0xe9dfca;
@@ -48,9 +47,9 @@ function buildNvInn(){
     zones:[[-X,X,-Z,Z],[-12.8,12.8,8.6,10.9]],
     lamps:[...R.map(o=>[o.m+o.o*.9,2.3,6.3,1.35]),...R.map(o=>[(o.bx0+o.bx1)/2,2.3,2.4,1.1]),[-7.5,2.0,-4.2,2.6],[2.4,2.0,-3.6,2.8]],
     nv:R.flatMap(o=>[{x:o.s-o.o*1.1,z:6.15,r:2.0,on:()=>P.room===o.n,p:()=>W.hour>18||W.hour<5?'E: Sleep until morning':'E: Nap until this evening',f:()=>W.hour>18||W.hour<5?sleepIn():napHome()},{x:o.s-o.o*.35,z:2.7,r:1.5,on:()=>P.room===o.n,p:'E: Open the wardrobe',f:()=>openStyle('wardrobe')}]),furnish:innUpper}];
-  B.levels.forEach((L,i)=>buildLevel(B,i));B.levels[1].start=[R[0].m,5,0];
+  yield;for(let i=0;i<B.levels.length;i++){buildLevel(B,i);yield;}B.levels[1].start=[R[0].m,5,0];
   for(const d of HDRS)if(d.B===B&&d.lv===1&&d.n==='your door'){const o=R.reduce((a,o)=>Math.abs((o.bw+o.s)/2-d.x)<Math.abs((a.bw+a.s)/2-d.x)?o:a);d.room=o.n;}
-  innOutside(B);B.levels.forEach(L=>L.inner.visible=false);return B;}
+  yield*innOutside(B);B.levels.forEach(L=>L.inner.visible=false);return B;}
 
 /* ---- the ground floor ---- */
 function innGround(b,g,e,r){const X=12.7,Z=8.7,MA=0x7a2434,GR=0x2f5a4a,GO=0xc99a3a,timD=0x4a2f1c,timL=0x8a6038,pic=(t,w,h,x,y,z,ry)=>picMesh(g,t,w,h,x,y,z,ry),lamp=(x,y,z,s)=>NF.lantern(b,x,y,z,3.85,s||1.2);
@@ -128,7 +127,7 @@ function innUpper(b,g,e,r){const X=12.7,Z=8.7,MA=0x7a2434,GR=0x2f5a4a,GO=0xc99a3
 }
 
 /* ---- the outside ---- */
-function innOutside(B){const p=new GB(true),g=B.g,C=h=>new THREE.Color(h),W=13,D=9,CR=new THREE.Color(1.12,.99,.72),ST=0xf0e8d4,MA=0x7a2434,GR=0x2f5a4a,GO=0xc99a3a,timD=0x4a2f1c,timL=0x7a5230,sn=new THREE.Color(.70,.745,.82),T1=7.3,T2=10.4,seed=.52,W2=new GB(),out=[],lampsQ=new GB();
+function*innOutside(B){const p=new GB(true),g=B.g,C=h=>new THREE.Color(h),W=13,D=9,CR=new THREE.Color(1.12,.99,.72),ST=0xf0e8d4,MA=0x7a2434,GR=0x2f5a4a,GO=0xc99a3a,timD=0x4a2f1c,timL=0x7a5230,sn=new THREE.Color(.70,.745,.82),T1=7.3,T2=10.4,seed=.52,W2=new GB(),out=[],lampsQ=new GB();
   /* the two floors above, plain painted plaster like the ones below, with windows that light up */
   wallQ(p,W,-D,-W,-D,T1,T2-T1,CR,0,seed);wallQ(p,-W,D,W,D,T1,T2-T1,CR,0,seed);wallQ(p,-W,-D,-W,D,T1,T2-T1,CR,0,seed);wallQ(p,W,D,W,-D,T1,T2-T1,CR,0,seed);
   for(const s of[-1,1]){p.box(s>0?1.45:-W-.1,-1.4,-D-.12,s>0?W+.1:-1.45,.42,-D+.02,0x9a917f,true);p.box(s>0?W-.02:-W-.1,-1.4,-D,s>0?W+.1:-W+.02,.42,D,0x9a917f,true);}p.box(-W-.1,-1.4,D-.02,W+.1,.42,D+.1,0x9a917f,true);p.box(-W,-1.4,-D,W,.02,D,0x9a917f);
@@ -145,6 +144,7 @@ function innOutside(B){const p=new GB(true),g=B.g,C=h=>new THREE.Color(h),W=13,D
   for(const x of[-11.2,-8,-4.8,-1.6,1.6,4.8,8,11.2])trim('f',x,8.0,1.3,1.7,true);
   /* bands and corner stones */
   for(const y of[4.15,7.15])for(const f of['b','f'])put(f,-W-.08,y,W+.08,y+.2,-.05,.10,ST);for(const s of[-1,1])for(const y of[4.15,7.15])p.box(s>0?W-.05:-W-.1,y,-D,s>0?W+.1:-W+.05,y+.2,D,ST,true);
+  yield;
   /* the painting: a sun with a golden chamois on a crag between the windows, garlands either side */
   const lit=(t,k)=>new THREE.MeshLambertMaterial({map:t,transparent:true,emissive:0xffffff,emissiveMap:t,emissiveIntensity:k===undefined?.14:k}),pl=(t,w,h,x,y,z,ry,k)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),lit(t,k));m.position.set(x,y,z);m.rotation.y=ry||0;g.add(m);return m;};
   const mural=canTex(1024,560,(c,w,h)=>{c.clearRect(0,0,w,h);c.save();c.beginPath();c.moveTo(60,h-30);c.lineTo(60,190);c.bezierCurveTo(60,40,300,20,512,20);c.bezierCurveTo(724,20,964,40,964,190);c.lineTo(964,h-30);c.closePath();c.save();c.clip();alps(c,w,h,mulberry(12),{rows:3,y:.66,sky:['#4a86b8','#a8d0e0','#f8e2b0']});c.fillStyle='#f0c850';c.beginPath();c.arc(512,190,92,0,7);c.fill();c.strokeStyle='#f0c850';c.lineWidth=7;for(let k=0;k<24;k++){const a=k/24*6.283;c.beginPath();c.moveTo(512+Math.cos(a)*106,190+Math.sin(a)*106);c.lineTo(512+Math.cos(a)*(k%2?132:150),190+Math.sin(a)*(k%2?132:150));c.stroke();}
@@ -164,6 +164,7 @@ function innOutside(B){const p=new GB(true),g=B.g,C=h=>new THREE.Color(h),W=13,D
   for(const s of[-1,1]){const x=s*W,z=-D,n=20;p.tube([x,-1.4,z],[x,T2+1.6,z],2.0,2.0,n,CR);p.tube([x,-1.4,z],[x,.45,z],2.12,2.08,n,0x9a917f,true);for(const y of[4.15,7.15,10.3,11.8])p.tube([x,y,z],[x,y+.22,z],2.1,2.1,n,ST,true);
     for(let f=0;f<4;f++)for(const a of[-.62,.12,.86]){const q=s*Math.PI*.75+a*s,dx=Math.sin(q+0),dz=Math.cos(q);const X0=x+dx*2.02,Z0=z+dz*2.02,tx=dz,tz=-dx,y=[1.2,5.0,8.1,10.75][f],h=[1.7,1.6,1.6,.8][f],w=.42;W2.quad([X0-tx*w,y,Z0-tz*w],[X0+tx*w,y,Z0+tz*w],[X0+tx*w,y+h,Z0+tz*w],[X0-tx*w,y+h,Z0-tz*w],0xffffff);p.at(X0,0,Z0,q);for(const e of[-w,0,w])p.box(e-.04,y,-.05,e+.04,y+h,.06,ST);for(const yy of[y-.06,y+h-.02])p.box(-w-.1,yy,-.05,w+.1,yy+.1,.12,ST,true);if(f<3)p.box(-w-.14,y+h+.1,-.05,w+.14,y+h+.2,.10,0xc48a4a,true);p.m=null;}
     const O=[[2.35,12.0],[2.45,12.3],[2.3,12.9],[1.95,13.5],[1.45,14.0],[1.0,14.5],[.72,15.0],[.55,15.6],[.40,16.3]];for(let i=1;i<O.length;i++)p.tube([x,O[i-1][1],z],[x,O[i][1],z],O[i-1][0],O[i][0],n,i<4?new THREE.Color(.70,.745,.82):0x3f6f64);p.tube([x,16.3,z],[x,18.2,z],.10,.03,6,GO);p.geo(new THREE.SphereGeometry(.24,10,8),K=>K.set(0xe0b850),new THREE.Matrix4().setPosition(x,16.7,z));out.push([x-1.7,x+1.7,z-1.9,z+.6]);}
+  yield;
   /* the roof: steep, under snow, with dormers in it and a big gable over the painting */
   {const yE=T2,rise=4.4,X=W+.5,zz=D+1.1,H=yE+rise,rx=X-3.6,E=(a,b,c,d,col)=>p.quad(a,b,c,d,col||sn,[[0,0,8,seed],[24,0,8,seed],[24,9,8,seed],[0,9,8,seed]]);
    p.box(-X,yE-.12,-zz,X,yE+.1,zz,timD,true);p.box(-X+.05,yE+.1,-zz+.05,X-.05,yE+.45,zz-.05,sn,true);const y0=yE+.42;E([X,y0,-zz],[-X,y0,-zz],[-rx,H,0],[rx,H,0]);E([-X,y0,zz],[X,y0,zz],[rx,H,0],[-rx,H,0]);p.tri([-X,y0,-zz],[-X,y0,zz],[-rx,H,0],sn);p.tri([X,y0,zz],[X,y0,-zz],[rx,H,0],sn);
@@ -177,6 +178,7 @@ function innOutside(B){const p=new GB(true),g=B.g,C=h=>new THREE.Color(h),W=13,D
    for(const x of[-7,7]){p.box(x-.55,yE+2.4,.4,x+.55,H+1.5,1.5,0x9a7a62);p.box(x-.68,H+1.5,.27,x+.68,H+1.72,1.63,0xc4d0e0,true);}
    /* flags */
    for(const s of[-1,1]){const x=s*(rx-.6);p.tube([x,H-.3,0],[x,H+3.6,0],.05,.03,6,0xf0ece0);for(let k=0;k<3;k++)for(const f of[1,-1]){const a=[x+.05+k*.42,H+2.4,.02*k],b=[x+.47+k*.42,H+2.4,.02*k+.03],c=[x+.47+k*.42,H+3.5,.02*k+.03],d=[x+.05+k*.42,H+3.5,.02*k];f>0?p.quad(a,b,c,d,[MA,0xf0d060,MA][k]):p.quad(b,a,d,c,[MA,0xf0d060,MA][k]);}}}
+  yield;
   /* balconies over the lake: the bedrooms' own on the first floor, and the same again above */
   for(const y of[4.3,T1]){p.box(-W,y-.26,D,W,y-.02,D+2.15,timD,true);for(let x=-W;x<W;x+=.3)p.box(x,y-.02,D,x+.285,y+.03,D+2.1,Math.round(x/.3)%2?0x7a5a3c:0x84623f);
     for(let i=0;i<130;i++){const x=-W+.1+i*(2*W-.2)/130;p.box(x-.075,y+.10,D+2.03,x+.075,y+1.0,D+2.09,i%2?timL:0x6e4a2c);}p.box(-W,y+1.0,D+1.98,W,y+1.09,D+2.16,timD,true);p.box(-W,y+1.09,D+2.0,W,y+1.15,D+2.14,0xc4d0e0,true);for(const x of[-W+.05,W-.05])for(let i=0;i<10;i++)p.box(x-.03,y+.1,D+.1+i*.2,x+.03,y+1.0,D+.24+i*.2,i%2?timL:0x6e4a2c);
@@ -187,6 +189,7 @@ function innOutside(B){const p=new GB(true),g=B.g,C=h=>new THREE.Color(h),W=13,D
   p.box(-W,-.8,D,W,.03,D+2.6,0x8f897d,true);{const F=B.site.gap-.2;p.box(-W,-.6,-D-F,W,.045,-D,0x8f897d,true);for(let x=-W+1.5;x<W;x+=1.5)p.box(x-.015,.045,-D-F,x+.015,.048,-D-.2,0x767064);for(let z=-D-1.2;z>-D-F;z-=1.2)p.box(-W,.045,z-.015,W,.048,z+.015,0x767064);
    for(const s of[-1,1]){for(const X of[4.6,9.2]){const x=s*X,z=-D-3.1;p.box(x-.4,0,z-.4,x+.4,.6,z+.4,MA);NF.spruce(p,x,.5,z,2.4,.75,{n:7,snow:1});out.push([x-.45,x+.45,z-.45,z+.45]);for(let k=0;k<22;k++){const t=k/22,a=k*2.4,r=.72*(1-t)+.05;lampsQ.cbox(x+Math.cos(a)*r,.92+t*1.8,z+Math.sin(a)*r,.05,.05,.05,0xffffff,true);}}
      const x=s*6.9,z=-D-2.0;p.box(x-.95,.40,z-.22,x+.95,.47,z+.24,timL,true);p.box(x-.95,.62,z+.22,x+.95,.95,z+.28,timL,true);for(const q of[-.8,.8])p.box(x+q-.05,0,z-.2,x+q+.05,.62,z+.26,timD);for(const q of[-.45,.45])p.seat(x+q,z,0,.47);out.push([x-.95,x+.95,z-.24,z+.3]);}}
+  yield;
   const m=new THREE.Mesh(p.build(),blockMat);m.castShadow=m.receiveShadow=true;g.add(m);B.ext=m;
   {const wm=new THREE.MeshBasicMaterial({color:0xffd98a});winMats.push(wm);g.add(new THREE.Mesh(W2.build(),wm));}
   /* lanterns in the porch, a string of lights along the eaves and the balconies */

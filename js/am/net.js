@@ -268,6 +268,7 @@ for(const[name,l]of HOMELANES){const cv=new THREE.CatmullRomCurve3(l.map(WP).map
   const m=heightOnDone(r.pts[0].x,r.pts[0].z,30),pins=[];if(m)for(let i=0;i<4;i++)pins.push({i,y:m.y});const h=easeProfile(gradeLimit(r.pts.map(p=>rawH(p.x,p.z)),4,.09),110,pins);r.pts.forEach((p,i)=>p.y=h[i]);markDone(r);ROADS.push(r);}
 norvaleRoads();     /* js/am/norvale.js */
 railSites();        /* js/am/rail.js: the station lanes, last of all */
+LXON=true;for(const L of LANDX)if(L.roads)L.roads();      /* js/lands.js: the countries to come, after all that */
 /* ---------- 7. spatial index, flattening and roadAt ---------- */
 const NG=new Map(),NG_S=60;
 for(const r of ROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];const pad=r.half+50;
@@ -404,6 +405,18 @@ function boxRun(pts,i0,i1,l0,l1,y0,y1,mat){
   return new THREE.Mesh(g,mat);
 }
 const ROADMESHES=[];
+/* Road surfaces, pavements, barriers, bridges and walls are only made as you come near them, nearest first and a few
+   milliseconds' worth a frame, and thrown away again a kilometre further out. Everything they need to know about the
+   roads is worked out at the start, so where things are never depends on what has been built.
+   roadPiece(pts,i0,i1,w,make,far)  samples i0 to i1 of a road, w metres to either side. make() gives the mesh, or a list
+   of them, and has to give the same one every time. far: how far off it can be seen from, 2250 m if you don't say */
+const ROADP=[],ROADQ=[];let _rcx=1e9,_rcz=1e9;
+function roadPiece(pts,i0,i1,w,make,far){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=i0;i<=i1;i++){const p=pts[i];if(p.x<a)a=p.x;if(p.x>b)b=p.x;if(p.z<c)c=p.z;if(p.z>d)d=p.z;}
+  ROADP.push({x:(a+b)/2,z:(c+d)/2,r:Math.hypot(b-a,d-c)/2+w,far:far||2250,make,m:null,d:0});}
+/* is there anything still to be made that you'd miss from where you are? */
+const roadsBusy=()=>ROADQ.length>0&&ROADQ[ROADQ.length-1].d-ROADQ[ROADQ.length-1].r<2300;
+function roadMake(p){p.m=[].concat(p.make()||[]);for(const m of p.m){m.updateMatrix();m.matrixAutoUpdate=false;scene.add(m);}}
+function roadDrop(p){for(const m of p.m){scene.remove(m);m.geometry.dispose();}p.m=null;}
 /* cut the convex shape Q (corners [x,z]) out of convex polygons. A corner is [x,y,z,u,s,f]: f=1 when the edge from
    it to the next corner is an outside edge that needs an upright face. New edges get the flag nf */
 function cutOut(polys,Q,nf){const out=[];let ar=0;for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];ar+=a[0]*b[1]-b[0]*a[1];}const sg=ar>0?1:-1;
@@ -420,7 +433,7 @@ function cutOut(polys,Q,nf){const out=[];let ar=0;for(let i=0;i<Q.length;i++){co
   return out;}
 /* the pavements along one piece of road, both sides: trimmed off wherever another road's carriageway runs, sharing the
    corners with other pavements, with upright faces along the kerb and round every cut end */
-const PAVEMESH=[],PV=3,KB=.2;ROADS.forEach((r,i)=>r.ix=i);
+const PV=3,KB=.2;ROADS.forEach((r,i)=>r.ix=i);
 function pavePiece(r,i0,i1){
   const P=r.pts,top=[],rd=[],face=[],at=(p,l)=>[p.x-p.tz*l,p.z+p.tx*l];
   for(let i=i0+1;i<=i1;i++){const a=P[i-1],b=P[i],my=(a.y+b.y)/2,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,R=r.half+PV+6,cars=[],pavs=[];
@@ -435,44 +448,46 @@ function pavePiece(r,i0,i1){
       for(const G of L){let ar=0;for(let k=0;k<G.length;k++){const p=G[k],q=G[(k+1)%G.length];ar+=p[0]*q[2]-q[0]*p[2];}
         for(let k=0;k<G.length;k++){let p=G[k],q=G[(k+1)%G.length];if(p[5]!==1)continue;if(ar<0)[p,q]=[q,p];if(Math.abs(p[0]-q[0])+Math.abs(p[2]-q[2])>.02)face.push(p[0],p[1]-.002,p[2],q[0],q[1]-.002,q[2],q[0],q[1]-.62,q[2],p[0],p[1]-.002,p[2],q[0],q[1]-.62,q[2],p[0],p[1]-.62,p[2]);}
         if(Math.abs(ar)<.01)continue;for(let k=2;k<G.length;k++)for(const p of ar>0?[G[0],G[k],G[k-1]]:[G[0],G[k-1],G[k]]){top.push(p[0],p[1],p[2]);rd.push(p[3],p[4]);}}}}
-  const add=(pos,mat,uv)=>{if(!pos.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(uv)g.setAttribute('rd',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.receiveShadow=!!uv;scene.add(m);ROADMESHES.push(m);return m;};
-  const m=add(top,kerbMat,rd);if(m)PAVEMESH.push(m);add(face,kerbFace);
+  const out=[],add=(pos,mat,uv)=>{if(!pos.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(uv)g.setAttribute('rd',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.receiveShadow=!!uv;out.push(m);};
+  add(top,kerbMat,rd);add(face,kerbFace);return out;
 }
 /* painted-by-corner material for hand-built road furniture */
 const furnMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'furn'});
 for(const r of ROADS){
   const P=r.pts,CH=60;     /* pieces of ~500 m so the camera can skip what's behind it */
   for(let i0=0;i0<r.n-1;i0+=CH){const i1=Math.min(r.n-1,i0+CH);
-    const m=ribbon(P,i0,i1,-r.half,r.half,.04,ROADMATS[r.cls],true);m.receiveShadow=true;scene.add(m);ROADMESHES.push(m);
+    roadPiece(P,i0,i1,r.half,()=>{const m=ribbon(P,i0,i1,-r.half,r.half,.04,ROADMATS[r.cls],true);m.receiveShadow=true;return m;});
     /* pavements with kerbs in town */
     if(r.cls==='street'||((r.cls==='a'||r.cls==='b'||r.cls==='ring'||r.cls==='dual')&&PLACES.some(pl=>pl.type!=='village'&&Math.hypot(P[i0].x-pl.x,P[i0].z-pl.z)<pl.R*.9))){
       (r.pave=r.pave||[])[i0/CH]=1;}
   }
   /* bridges: deck, parapets and piers wherever the road is well above the ground */
   let i=0;while(i<r.n){if(!P[i].br){i++;continue;}let j=i;while(j<r.n-1&&P[j+1].br)j++;
-    const a=Math.max(0,i-1),b=Math.min(r.n-1,j+1);
-    scene.add(boxRun(P,a,b,-r.half-.6,r.half+.6,-1.4,0,deckMat));
+    const a=Math.max(0,i-1),b=Math.min(r.n-1,j+1),par=[];
     /* parapets (and their collision) stop wherever another road joins at deck level, e.g. a roundabout */
     for(const s of[-1,1]){let k0=-1;
       for(let k=a;k<=b+1;k++){const open=k<=b&&!onOtherRoad(P[k].x-P[k].tz*s*(r.half+.4),P[k].z+P[k].tx*s*(r.half+.4),P[k].y,r);
         if(open&&k0<0)k0=k;
-        if(!open&&k0>=0){if(k-1>k0){scene.add(boxRun(P,k0,k-1,s*(r.half+.2),s*(r.half+.6),0,1,deckMat));
+        if(!open&&k0>=0){if(k-1>k0){par.push([k0,k-1,s]);
           for(let q=k0;q<k;q++)addRect(P[q].x-P[q].tz*s*(r.half+.4),P[q].z+P[q].tx*s*(r.half+.4),.3,4.5,Math.atan2(P[q].tx,P[q].tz),P[q].y-2.2,P[q].y+3);}k0=-1;}}}
-    for(let k=a;k<=b;k+=4){const p=P[k],gh=baseH(p.x,p.z);if(!r.nv&&p.y-gh>3&&!roadBelow(p.x,p.z,p.y,r)){const pier=new THREE.Mesh(new THREE.BoxGeometry(r.half*1.2,p.y-gh,1.6),deckMat);pier.position.set(p.x,(p.y+gh)/2-1.4,p.z);pier.rotation.y=Math.atan2(p.tx,p.tz);scene.add(pier);}}
+    roadPiece(P,a,b,r.half+1,()=>{const out=[boxRun(P,a,b,-r.half-.6,r.half+.6,-1.4,0,deckMat)];for(const[k0,k1,s]of par)out.push(boxRun(P,k0,k1,s*(r.half+.2),s*(r.half+.6),0,1,deckMat));
+     for(let k=a;k<=b;k+=4){const p=P[k],gh=baseH(p.x,p.z);if(!r.nv&&p.y-gh>3&&!roadBelow(p.x,p.z,p.y,r)){const pier=new THREE.Mesh(new THREE.BoxGeometry(r.half*1.2,p.y-gh,1.6),deckMat);pier.position.set(p.x,(p.y+gh)/2-1.4,p.z);pier.rotation.y=Math.atan2(p.tx,p.tz);out.push(pier);}}
+     return out;},6000);
     i=j+1;}
   /* the tunnel: walls, roof and a line of lights */
-  if(r.tunnel&&!r.nv){scene.add(boxRun(P,0,r.n-1,-r.half-1,r.half+1,0,7.5,tunnelMat));
-    for(let k=0;k<r.n;k+=3){const p=P[k];for(const s of[-1,1]){const lt=new THREE.Mesh(new THREE.BoxGeometry(.3,.15,2.4),tunnelLightMat);lt.position.set(p.x-p.tz*s*6,p.y+7.3,p.z+p.tx*s*6);lt.rotation.y=Math.atan2(p.tx,p.tz);scene.add(lt);}}
+  if(r.tunnel&&!r.nv){roadPiece(P,0,r.n-1,40,()=>{const out=[boxRun(P,0,r.n-1,-r.half-1,r.half+1,0,7.5,tunnelMat)];
+    for(let k=0;k<r.n;k+=3){const p=P[k];for(const s of[-1,1]){const lt=new THREE.Mesh(new THREE.BoxGeometry(.3,.15,2.4),tunnelLightMat);lt.position.set(p.x-p.tz*s*6,p.y+7.3,p.z+p.tx*s*6);lt.rotation.y=Math.atan2(p.tx,p.tz);out.push(lt);}}
     /* portals: a tall headwall over the mouth and wide wing walls that hold back the cutting either side */
     for(const e of[0,r.n-1]){const p=P[e],yaw=Math.atan2(p.tx,p.tz);
-      const f=new THREE.Mesh(new THREE.BoxGeometry(2*r.half+4,26,4),portalMat);f.position.set(p.x,p.y+20.5,p.z);f.rotation.y=yaw;scene.add(f);
-      const lip=new THREE.Mesh(new THREE.BoxGeometry(2*r.half+6,1.2,5),deckMat);lip.position.set(p.x,p.y+8.1,p.z);lip.rotation.y=yaw;scene.add(lip);
+      const f=new THREE.Mesh(new THREE.BoxGeometry(2*r.half+4,26,4),portalMat);f.position.set(p.x,p.y+20.5,p.z);f.rotation.y=yaw;out.push(f);
+      const lip=new THREE.Mesh(new THREE.BoxGeometry(2*r.half+6,1.2,5),deckMat);lip.position.set(p.x,p.y+8.1,p.z);lip.rotation.y=yaw;out.push(lip);
       for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.BoxGeometry(38,34,4),portalMat);const o=r.half+2+19;
-        w.position.set(p.x-p.tz*s*o,p.y+16,p.z+p.tx*s*o);w.rotation.y=yaw;scene.add(w);}}
+        w.position.set(p.x-p.tz*s*o,p.y+16,p.z+p.tx*s*o);w.rotation.y=yaw;out.push(w);}}
+    return out;},6000);
     for(let k=0;k<r.n;k++)for(const s of[-1,1])addRect(P[k].x-P[k].tz*s*(r.half+1),P[k].z+P[k].tx*s*(r.half+1),.4,4.5,Math.atan2(P[k].tx,P[k].tz),P[k].y-2,P[k].y+8);}
 }
 /* pavements go down once every road knows which pieces have them */
-for(const r of ROADS)if(r.pave)for(let i0=0;i0<r.n-1;i0+=60)if(r.pave[i0/60])pavePiece(r,i0,Math.min(r.n-1,i0+60));
+for(const r of ROADS)if(r.pave)for(let i0=0;i0<r.n-1;i0+=60)if(r.pave[i0/60]){const i1=Math.min(r.n-1,i0+60);roadPiece(r.pts,i0,i1,r.half+PV,()=>pavePiece(r,i0,i1));}
 /* steel crash barrier down the motorway's central reservation: a ribbed beam on posts each side */
 {const barM=new THREE.MeshPhongMaterial({color:0xa9afb5,specular:0x333333,shininess:30,side:THREE.DoubleSide,flatShading:true});
  /* on a dual carriageway it stops for every side road and short of both ends, leaving a gap paved right across */
@@ -480,20 +495,19 @@ for(const r of ROADS)if(r.pave)for(let i0=0;i0<r.n-1;i0+=60)if(r.pave[i0/60])pav
  for(const r of ROADS){if(r.cls!=='dual')continue;const gap=r.pts.map((p,i)=>i<3||i>r.n-4||[0,-r.half,r.half].some(l=>onOtherRoad(p.x-p.tz*l,p.z+p.tx*l,p.y,r))),open=gap.map((g,i)=>g||gap[i-1]||gap[i+1]);
    /* the piece from sample k-1 to k is open if either end is */
    for(let k=1;k<r.n;){const o=open[k-1]||open[k];let j=k;while(j<r.n-1&&(open[j]||open[j+1])===o&&(o||j-k<59))j++;
-     if(o){const m=ribbon(r.pts,k-1,j,-2.2,2.2,.055,ROADMATS.ring,true),u=m.geometry.attributes.rd;for(let q=0;q<u.count;q++)u.setX(q,1.4+(q&1));m.receiveShadow=true;scene.add(m);ROADMESHES.push(m);}
+     if(o){const k0=k-1,k1=j;roadPiece(r.pts,k0,k1,3,()=>{const m=ribbon(r.pts,k0,k1,-2.2,2.2,.055,ROADMATS.ring,true),u=m.geometry.attributes.rd;for(let q=0;q<u.count;q++)u.setX(q,1.4+(q&1));m.receiveShadow=true;return m;});}
      else{runs.push([r,k-1,j]);for(let q=k;q<=j;q++){const a=r.pts[q-1],b=r.pts[q];addRect((a.x+b.x)/2,(a.z+b.z)/2,.45,(b.s-a.s)/2,Math.atan2(b.x-a.x,b.z-a.z));}}
      k=j+1;}}
- for(const[r,i0,i1]of runs){
-   for(const s of[-1,1]){const m=boxRun(r.pts,i0,i1,s*.36,s*.42,.48,.8,barM);scene.add(m);ROADMESHES.push(m);}
+ for(const[r,i0,i1]of runs)roadPiece(r.pts,i0,i1,1,()=>{const out=[-1,1].map(s=>boxRun(r.pts,i0,i1,s*.36,s*.42,.48,.8,barM));
    const gb=new GB();for(let i=i0;i<i1;i++)for(const t of[0,.5]){const a=r.pts[i],b=r.pts[i+1];gb.at(lerp(a.x,b.x,t),lerp(a.y,b.y,t),lerp(a.z,b.z,t),Math.atan2(a.tx,a.tz));gb.box(-.36,-.1,-.05,.36,.62,.05,0x868c92);}
-   const pm=new THREE.Mesh(gb.build(),furnMat);scene.add(pm);ROADMESHES.push(pm);}}
+   out.push(new THREE.Mesh(gb.build(),furnMat));return out;});}
 /* the tarmac either side of a taper, with white hatching */
 {const W=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-40});
- for(const r of ROADS){if(!r.taper)continue;for(const s of[-1,1]){const pos=[],rd=[],idx=[],g=new GB(),P=r.pts,w=i=>lerp(r.taper[0],r.taper[1],P[i].s/r.len);
+ for(const r of ROADS)if(r.taper)for(const s of[-1,1])roadPiece(r.pts,0,r.n-1,r.wide||r.half,()=>{const pos=[],rd=[],idx=[],g=new GB(),P=r.pts,w=i=>lerp(r.taper[0],r.taper[1],P[i].s/r.len);
    P.forEach((p,i)=>{for(const l of s>0?[r.half,w(i)]:[-w(i),-r.half]){pos.push(p.x-p.tz*l,p.y+.04,p.z+p.tx*l);rd.push(rd.length%4?2.4:1.4,p.s);}if(i){const k=i*2;idx.push(k-2,k-1,k,k-1,k+1,k);}});
-   const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setAttribute('rd',new THREE.Float32BufferAttribute(rd,2));q.setIndex(idx);q.computeVertexNormals();const m=new THREE.Mesh(q,ROADMATS.a);m.receiveShadow=true;scene.add(m);ROADMESHES.push(m);
+   const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setAttribute('rd',new THREE.Float32BufferAttribute(rd,2));q.setIndex(idx);q.computeVertexNormals();const m=new THREE.Mesh(q,ROADMATS.a);m.receiveShadow=true;
    for(let i=1;i<r.n-1;i++){const u=w(i)-r.half-.7;if(u<.5)continue;const p=P[i],d=r.taper[0]>r.taper[1]?1:-1,l0=r.half+.35,at=(l,f)=>[p.x-p.tz*s*l+p.tx*f,p.y+.06,p.z+p.tx*s*l+p.tz*f];g.quad(at(l0,d*u*.7),at(l0+u,0),at(l0+u,.5),at(l0,d*u*.7+.5),0xdcdcd6);}
-   const h=new THREE.Mesh(g.build(),W);scene.add(h);ROADMESHES.push(h);}}}
+   return g.k?[m,new THREE.Mesh(g.build(),W)]:m;});}
 /* pedestrian squares: a level paved area over the whole of each one */
 {const mat=roadMatFor('pedestrian');mat.polygonOffset=true;mat.polygonOffsetFactor=-1;mat.polygonOffsetUnits=-3;ROADMATS.square=mat;
  for(const P0 of PEDS){let cx=0,cz=0,r=0;for(const p of P0){cx+=p[0]/P0.length;cz+=p[1]/P0.length;}for(const p of P0)r=Math.max(r,Math.hypot(p[0]-cx,p[1]-cz));
@@ -503,6 +517,12 @@ for(const r of ROADS)if(r.pave)for(let i0=0;i0<r.n-1;i0+=60)if(r.pave[i0/60])pav
    const m=new THREE.Mesh(g,mat);m.position.y=h+.02;m.receiveShadow=true;scene.add(m);}}
 const NET_LEN=ROADS.reduce((s,r)=>s+r.len,0);
 
-/* road meshes further off than the streamed land would hang in the air over the distant view, so only draw the near ones */
-for(const m of ROADMESHES){m.geometry.computeBoundingSphere();m.matrixAutoUpdate=false;}
-function cullRoads(cx,cz){for(const m of ROADMESHES){const b=m.geometry.boundingSphere;m.visible=Math.hypot(b.center.x-cx,b.center.z-cz)<2250+b.radius*.3;}}
+/* road meshes further off than the streamed land would hang in the air over the distant view, so only the near ones are drawn.
+   ROADMESHES are the ones that were made at once (nvBig in alps.js), ROADP the ones made on the way. ms: time to spend on making */
+function cullRoads(cx,cz,ms){
+  if(Math.hypot(cx-_rcx,cz-_rcz)>25){_rcx=cx;_rcz=cz;ROADQ.length=0;
+    for(const m of ROADMESHES){const b=m.geometry.boundingSphere;m.visible=Math.hypot(b.center.x-cx,b.center.z-cz)<2250+b.radius*.3;}
+    for(const p of ROADP){const d=p.d=Math.hypot(p.x-cx,p.z-cz),on=d<p.far+p.r*.3;if(!p.m){if(on)ROADQ.push(p);continue;}if(d>p.far+1000+p.r)roadDrop(p);else for(const m of p.m)m.visible=on;}
+    ROADQ.sort((a,b)=>b.d-b.r-a.d+a.r);}
+  if(!ROADQ.length)return;const t0=performance.now();const q=ROADQ[ROADQ.length-1];if(q.d-q.r<900)ms=Math.max(ms,14);      /* right on top of you: you've just been set down here */
+  do roadMake(ROADQ.pop());while(ROADQ.length&&performance.now()-t0<ms);}
