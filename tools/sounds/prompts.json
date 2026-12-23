@@ -1457,5 +1457,24 @@
   "prompt": "Heavy fabric curtains pulled along a metal rail in one smooth movement, rings sliding, indoors, close.",
   "seconds": 1.5,
   "takes": 2
+ },
+ "cow-bell": {
+  "prompt": "A single brass cow bell on a motorcycle handlebar shaken twice, warm hollow clonk, close, dry, no music.",
+  "seconds": 1.5
+ },
+ "dog-snore-loop": {
+  "prompt": "Seamless loop of a very large dog asleep by a stove, slow deep breathing with a soft snore, close, quiet room, no music.",
+  "seconds": 8,
+  "loop": true
+ },
+ "stove-loop": {
+  "prompt": "Seamless loop of a small cast iron wood stove crackling softly in a wooden workshop, no voices, no music.",
+  "seconds": 8,
+  "loop": true
+ },
+ "studs-loop": {
+  "prompt": "Seamless loop of studded motorcycle tyres humming and ticking on hard packed snow and tarmac at steady speed, no engine, no music.",
+  "seconds": 5,
+  "loop": true
  }
 }

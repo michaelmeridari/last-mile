@@ -80,11 +80,29 @@ const borderWay=()=>{const p=norPost();if(!p)return null;return p.way||(p.way={n
 function borderAt(){if(!landOpen())return null;const p=norPost();if(!p||P.inside||AB.bike>=0&&!P.foot)return null;const x=bodyX(),z=bodyZ();if(Math.abs(x-p.x)>40||Math.abs(z-p.z)>40)return null;const[lx,lz]=atLocal(p,x,z),s=BORD.side[P.foot?'foot':'bike']||(z<p.z?'n':'a');
   if(Math.abs(lx)>p.H+1.4||s==='a'&&(lz<-13||lz>1)||s==='n'&&(lz>16||lz<-1))return null;return{p,lx,lz,out:s==='a'};}
 const borderIdle=()=>!BORD.pass&&!BORD.turn&&!HOLD.on;
-function borderPrompt(){const q=borderAt();if(!q||!q.out||!borderIdle()||!P.foot&&P.v>1.2||P.foot&&byBike()&&q.lz<-9)return'';return visaOk()?'E: Show your visa':'E: Speak to the officer';}
+/* showing your visa: look at the officer (or his booth) and hold the right mouse button while he checks it, five seconds */
+const CHK={up:false,off:0,t:0,held:false,said:0,tick:0},CHKT=5,_chA=new THREE.Vector3(),_chB=new THREE.Vector3();
+const chkDown=()=>zoomHeld||!!keys['e'];
+function chkAim(){const p=norPost(),o=p&&p.off[0];if(!o)return false;camera.getWorldPosition(_chA);camera.getWorldDirection(_chB);const e=o.x===undefined?0:Math.sign(atLocal(p,o.x,o.z)[0])||1,b=p.W2(e*(p.H+4.2),0);
+  for(const[x,y,z,c]of[[o.x,o.y+1.45,o.z,.955],[o.x,o.y+.8,o.z,.965],[b[0],p.y+1.6,b[1],.93]]){const dx=x-_chA.x,dy=y-_chA.y,dz=z-_chA.z,l=Math.hypot(dx,dy,dz)||1;if((dx*_chB.x+dy*_chB.y+dz*_chB.z)/l>(CHK.held?c-.06:c))return true;}return false;}
+function borderReady(){const q=borderAt();return!(!q||!q.out||!borderIdle()&&!CHK.held&&!CHK.up||!P.foot&&P.v>1.2||P.foot&&byBike()&&q.lz<-9)&&q;}
+function borderPrompt(){if(!borderReady())return'';if(!visaOk())return'E: Speak to the officer';
+  if(CHK.held)return'He\'s checking your visa  '+'●'.repeat(Math.min(5,Math.floor(CHK.t/CHKT*5+.001)))+'○'.repeat(5-Math.min(5,Math.floor(CHK.t/CHKT*5+.001)));
+  return CHK.up?'Hold the right mouse button: turn your phone to him':'Look at the officer to get your visa out';}
+/* CHK.up: the phone's out, facing you. CHK.held: turned round to him, and he's reading it */
+function chkTick(dt){const q=started&&!paused&&visaOk()&&!phoneOpen&&borderReady(),aim=!!q&&(CHK.up||borderIdle())&&chkAim(),on=aim&&CHK.up&&chkDown();
+  if(aim){CHK.off=0;if(!CHK.up&&showVisa(null)){CHK.up=true;HOLD.keep=true;HOLD.face=false;}}else if(CHK.up&&(!q||(CHK.off+=dt)>.7)){CHK.up=false;HOLD.keep=false;HOLD.face=false;}
+  CHK.near=!!q;
+  if(on&&!CHK.held){CHK.held=true;CHK.t=0;CHK.tick=0;HOLD.face=true;if(!P.foot)P.v=0;}
+  if(!CHK.held)return;lastLook=performance.now();   /* your head stays where you put it */
+  if(!on){CHK.held=false;HOLD.face=false;if(CHK.t>.6&&q&&performance.now()-CHK.said>3000){CHK.said=performance.now();say_(pick(['Hold it up a moment longer, please.','I hadn\'t finished reading.','Nearly. Keep it still for me.']),2.6);}return;}
+  CHK.t+=dt;if(Math.floor(CHK.t)>CHK.tick){CHK.tick=Math.floor(CHK.t);sfx('indicator-tick',.45);}
+  if(CHK.t<CHKT)return;CHK.held=CHK.up=false;HOLD.keep=false;BORD.nod=1.1;BORD.pass={e:q.lx>=0?1:-1,t:0};sfx('phone-pop',.5);const first=!told('norvale');
+  say_(first?'First time? '+['Parcels. Good. We like parcels.','Look at the mountains from the lay-by, please, not the bends.','Skiing! Bend your knees.','For the cheese? A sensible answer.'][VISA.p]+' Welcome to Norvale.':pick(['That\'s all in order. Safe travels.','You again! Through you go.','Lovely photo. Mind the hairpins.','Thank you. Snow higher up, so go gently.','All good. Give my love to the cows.']),4.6);}
 const say_=(s,t)=>{toast('Officer','"'+s+'"');HINT.t=t||4;};
 /* E at the line, on the bike or on foot. true if it was for the border */
 function borderUse(){if(!started||!borderPrompt())return false;const q=borderAt(),e=q.lx>=0?1:-1;if(!P.foot)P.v=0;
-  if(visaOk())return showVisa(()=>{BORD.nod=1.1;BORD.pass={e,t:0};const first=!told('norvale');say_(first?'First time? '+['Parcels. Good. We like parcels.','Look at the mountains from the lay-by, please, not the bends.','Skiing! Bend your knees.','For the cheese? A sensible answer.'][VISA.p]+' Welcome to Norvale.':pick(['That\'s all in order. Safe travels.','You again! Through you go.','Lovely photo. Mind the hairpins.','Thank you. Snow higher up, so go gently.','All good. Give my love to the cows.']),4.6);});
+  if(visaOk())return true;   /* held up to him instead: chkTick */
   say_('No visa? Then I can\'t let you through. The embassy\'s in the middle of Aldbury.',4.8);BORD.turn=3;
   if(!told('novisa')){const go=()=>{visaWay();tell('dispatch',['Done. Middle of Aldbury, big flag on the roof. It\'s £'+VISA_FEE+'.']);};tell('dispatch',['The border post\'s just been on. You need a visa for Norvale, and the embassy in Aldbury does them while you wait.'],[['Put the embassy on my GPS',go,'visa'],['Maybe another day',null,'visa']]);told('visa');}
   return true;}
@@ -110,6 +128,6 @@ function tickPost(dt){const p=norPost();if(!p||!landOpen())return;const x=bodyX(
 function postQueue(p,e){if(!landOpen())return -99;let w=-99;const one=(x,z,ok)=>{if(ok)return;const[lx,lz]=atLocal(p,x,z),l=lz*e;if(lx*e>-.4&&lx*e<p.H+1&&l>-16&&l<0)w=Math.max(w,l);};
   one(bodyX(),bodyZ(),!!BORD.pass);for(const m of COOP.mates.values())one(m.s.foot?m.fx:m.x,m.s.foot?m.fz:m.z,m.s.vis&&m.s.vis.e);return w;}
 const _bm=new THREE.Matrix4(),_bn=new THREE.Matrix4();
-function updateBorder(dt){holdTick(dt||0);tickPost(dt||0);const px=bodyX(),pz=bodyZ();for(const p of POSTS){const near=Math.hypot(p.x-px,p.z-pz)<900;p.cw.visible=near;if(!near)continue;const nv=p===norPost();
+function updateBorder(dt){chkTick(dt||0);holdTick(dt||0);tickPost(dt||0);const px=bodyX(),pz=bodyZ();for(const p of POSTS){const near=Math.hypot(p.x-px,p.z-pz)<900;p.cw.visible=near;if(!near)continue;const nv=p===norPost();
     for(const a of p.arms){let car=nv&&(BORD.pass&&BORD.pass.e===a.e||[...COOP.mates.values()].some(m=>m.s.vis&&m.s.vis.e===a.e&&Math.hypot(m.x-p.x,m.z-p.z)<80));const w=nv?postQueue(p,a.e):-99;if(!car)for(const v of traffic){if(!v.on)continue;const m=v.mesh.position,dx=m.x-p.x,dz=m.z-p.z,al=(dx*p.tx+dz*p.tz)*a.e,lt=(dx*p.tz-dz*p.tx)*a.e;if(lt>-.5&&lt<p.H+1&&al>-(v.halfLen+34)&&al>w&&al<v.halfLen+3){car=true;break;}}
       a.k=lerp(a.k,car?1:0,Math.min(1,(dt||.1)*3.2));a.arm.rotation.z=-a.k*1.35;}}}
