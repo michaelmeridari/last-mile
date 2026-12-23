@@ -324,8 +324,8 @@ const FURNISH={embassy:(...a)=>furnishEmbassy(...a),bikes:(...a)=>furnishBikes(.
     b.people.push(look(rn,{kind:'staff',top:0x47d6ff,leg:0x2a2150,hair:0xff5fa8,x:.3,z:-5.15,yaw:Math.PI,pose:3}));
     drawLeaderboard();
   }};
-Room.prototype.ball=function(x,y,z,r,c,ry){const g=new THREE.SphereGeometry(1,12,8);this.geo(g,C=>C.copy(_bc.set(c)),new THREE.Matrix4().makeScale(r,ry||r,r).setPosition(x,y,z));};
-const _bc=new THREE.Color();
+Room.prototype.ball=function(x,y,z,r,c,ry){this.geo(_ballG,C=>C.copy(_bc.set(c)),new THREE.Matrix4().makeScale(r,ry||r,r).setPosition(x,y,z));};
+const _bc=new THREE.Color(),_ballG=new THREE.SphereGeometry(1,12,8).toNonIndexed();
 const boardTexC=l=>canTex(384,336,(g,w,h)=>{g.fillStyle='#4a3020';g.fillRect(0,0,w,h);g.fillStyle='#202824';g.fillRect(12,12,w-24,h-24);g.textAlign='center';g.textBaseline='middle';l.forEach((t,i)=>{g.fillStyle=i?'#e9e4d2':'#f2b95a';g.font=(i?'600 34px':'italic 800 50px')+' Rubik, sans-serif';g.fillText(t,w/2,64+i*68);});g.strokeStyle='#f2b95a';g.lineWidth=3;g.beginPath();g.moveTo(w*.3,94);g.lineTo(w*.7,94);g.stroke();});
 const posterTex=(t,k)=>canTex(256,360,(g,w,h)=>{const C=[['#d8352a','#f7c948'],['#1f6fb0','#f58a3a'],['#3c2a6a','#7cf2a0'],['#0c1230','#ff5fa8']][k];const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,C[0]);gr.addColorStop(1,C[1]);g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.16)';for(let q=0;q<12;q++){g.beginPath();g.moveTo(w/2,h*.45);g.arc(w/2,h*.45,400,q*.5236,q*.5236+.26);g.fill();}g.fillStyle=C[1];g.beginPath();g.arc(w/2,h*.45,70,0,7);g.fill();g.fillStyle=C[0];g.beginPath();if(k===1){g.arc(w*.38,h*.5,24,0,7);g.arc(w*.64,h*.5,24,0,7);}else if(k===3){g.moveTo(w/2,h*.33);g.lineTo(w*.62,h*.54);g.lineTo(w*.38,h*.54);}else{g.arc(w/2,h*.42,34,0,7);}g.fill();g.fillStyle='#fff';g.font='italic 900 '+(t.length>5?46:58)+'px Rubik, sans-serif';g.textAlign='center';g.fillText(t,w/2,h*.86);});
 const noticeTex=r=>canTex(512,320,(g,w,h)=>{const q=mulberry(r.name.length*7);g.fillStyle='#b98d5e';g.fillRect(0,0,w,h);for(let k=0;k<900;k++){g.fillStyle=q()<.5?'rgba(90,60,30,.18)':'rgba(255,230,190,.16)';g.fillRect(q()*w,q()*h,2,2);}

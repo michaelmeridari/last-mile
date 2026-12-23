@@ -463,10 +463,11 @@ function cullTileExtras(cam){
 const wallMat2=portalMat.clone();wallMat2.onBeforeCompile=portalMat.onBeforeCompile;wallMat2.customProgramCacheKey=portalMat.customProgramCacheKey;wallMat2.side=THREE.DoubleSide;
 /* ---------- retaining walls: wherever a road stands proud of the ground beside it ---------- */
 for(const r of ROADS){if(r.tunnel||r.cls==='pad'||r.cls==='track')continue;
-  const gap=r.pts.map(p=>p.br?0:p.y-groundH(p.x,p.z));
-  for(let i=0;i<r.n;i++){if(gap[i]<.75)continue;let j=i;while(j<r.n-1&&gap[j+1]>=.75)j++;const a=Math.max(0,i-1),b=Math.min(r.n-1,j+1);
-    for(const s of[-1,1]){const pos=[],idx=[];for(let k=a;k<=b;k++){const p=r.pts[k],o=s*(r.half+.12),x=p.x-p.tz*o,z=p.z+p.tx*o,lo=Math.min(groundH(x,z),groundH(p.x,p.z))-.6;pos.push(x,p.y+.02,z,x,Math.min(lo,p.y-.3),z);
-        const q=(k-a)*2;if(k>a)s>0?idx.push(q-2,q-1,q,q-1,q+1,q):idx.push(q-2,q,q-1,q-1,q,q+1);}
-      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,wallMat2);g.computeBoundingSphere();m.matrixAutoUpdate=false;scene.add(m);ROADMESHES.push(m);}
-    i=j;}}
+  for(let i0=0;i0<r.n-1;i0+=60){const i1=Math.min(r.n-1,i0+60);roadPiece(r.pts,i0,i1,r.half+1,()=>{
+    /* a stretch between two samples has a wall if the road's proud at either of them */
+    const hi=[];for(let i=i0;i<=i1;i++){const p=r.pts[i];hi.push(!p.br&&p.y-groundH(p.x,p.z)>=.75);}if(!hi.includes(true))return null;
+    const pos=[],idx=[];for(const s of[-1,1])for(let k=i0,was=false;k<=i1;k++){const on=hi[k-i0]||hi[k-i0+1]||k>i0&&hi[k-i0-1];if(!on){was=false;continue;}
+        const p=r.pts[k],o=s*(r.half+.12),x=p.x-p.tz*o,z=p.z+p.tx*o,lo=Math.min(groundH(x,z),groundH(p.x,p.z))-.6,q=pos.length/3;pos.push(x,p.y+.02,z,x,Math.min(lo,p.y-.3),z);
+        if(was&&(hi[k-i0]||hi[k-i0-1]))s>0?idx.push(q-2,q-1,q,q-1,q+1,q):idx.push(q-2,q,q-1,q-1,q,q+1);was=true;}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,wallMat2);});}}
 const skyline=buildSkyline();

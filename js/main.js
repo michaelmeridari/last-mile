@@ -12,7 +12,7 @@ function frame(now){
   let dt=clamp((now-last)/1000,0,.05);last=now;
   if(!started||paused||boardOpen)dt=boardOpen?dt:0;
   const live=started&&!paused&&!boardOpen;
-  if(!started){const b=$('go');const busy=terrainQueue>0;loadWorld(busy);b.disabled=busy;b.textContent=busy?'Building Aldmoor… '+terrainQueue:'Click to ride';}
+  if(!started){const b=$('go');const busy=terrainQueue>0||ROADQ.length>0;loadWorld(busy);b.disabled=busy;b.textContent=busy?'Building Aldmoor… '+terrainQueue:'Click to ride';}
 
   /* time & weather */
   W.hour+=dt*(keys['t']?0.5:0.025);if(W.hour>=24){W.hour-=24;W.day++;}
@@ -139,7 +139,7 @@ function frame(now){
   const cw=camera.getWorldPosition(tmpV);
   sky.position.copy(cw);FX.time.value+=dt;
   hl.updateWorldMatrix(true,false);hlT.updateWorldMatrix(true,false);hl.getWorldPosition(FX.hlP.value);hlT.getWorldPosition(FX.hlD.value).sub(FX.hlP.value).normalize();FX.hlI.value=lamp?(.12+night*1.5)*(W.light===1?1.25:1):0;
-  updateGrass(cw.x,cw.z,started?5:60);cullRoads(cw.x,cw.z);nvBores(cw.x,cw.z);poolTime(night);
+  updateGrass(cw.x,cw.z,started?5:60);cullRoads(cw.x,cw.z,started?3:60);nvBores(cw.x,cw.z);poolTime(night);
   updateTerrain(cw.x,cw.z,started?7:400);seaMesh.position.set(cw.x,0,cw.z);
 
   updateTrafficAudio(camera);updateAmbience(dt,live);
