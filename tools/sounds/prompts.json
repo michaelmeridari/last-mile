@@ -2055,5 +2055,45 @@
   "prompt": "Somebody settling into a leather saddle, a creak of leather and a small jingle of a stirrup",
   "seconds": 1.5,
   "takes": 1
+ },
+ "husky-howl": {
+  "prompt": "A single husky howl, rising then falling, across a snowy valley with a faint echo, no other sounds.",
+  "seconds": 3,
+  "takes": 3
+ },
+ "husky-yip": {
+  "prompt": "Excited short yips from a team of sled dogs eager to run, close, outdoors, no voices.",
+  "seconds": 1,
+  "takes": 3
+ },
+ "sled-clip": {
+  "prompt": "Brass snap clips fastened on dog harness webbing and a metal snow hook set down, close.",
+  "seconds": 1,
+  "takes": 2
+ },
+ "sled-glide-loop": {
+  "prompt": "Seamless loop of wooden sled runners gliding over packed snow with soft creaks of wood, no voices, no music.",
+  "seconds": 6,
+  "loop": true
+ },
+ "sled-paws-loop": {
+  "prompt": "Seamless loop of many dogs' paws galloping on packed snow, soft quick patter and light panting, no music.",
+  "seconds": 5,
+  "loop": true
+ },
+ "rig-wheels-loop": {
+  "prompt": "Seamless loop of bicycle type wheels rolling fast on a gritty forest trail, no engine, no voices, no music.",
+  "seconds": 6,
+  "loop": true
+ },
+ "sled-hike": {
+  "tts": true,
+  "voice": [
+   "Alice",
+   "Lily",
+   "Charlotte"
+  ],
+  "text": "Hike! Hike!",
+  "takes": 1
  }
 }
