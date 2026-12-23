@@ -13,11 +13,13 @@ function dmPort(p,x0,x1,z0,z1,o){o=o||{};const h=o.h||2.55,wc=o.c||0xe4d2a8,S=HX
   p.box(x0+.4,.80,z0+.26,x1-.4,.86,z0+.78,0x9a7048,true);for(const q of[x0+.5,x1-.5])p.box(q-.05,0,z0+.3,q+.05,.80,z0+.72,0x6a4a30);p.box(x0+.7,.86,z0+.36,x0+1.15,1.08,z0+.62,0xb03a2a,true);for(const y of[.10,.26])p.geo(new THREE.TorusGeometry(.25,.075,8,18),C=>C.set(0x1c1d20),new THREE.Matrix4().makeRotationX(Math.PI/2).setPosition(x1-.9,y,z0+1.1));S.push([x0,x1,z0,z0+.8]);HX.lamps.push([(x0+x1)/2,h-.10,(z0+z1)/2]);}
 const dmHomeLamp=(p,x,y,z,s)=>{p.box(x-.03,y+.10,z,x+.03,y+.14,z+(s||1)*.22,0x2a2620,true);p.tube([x,y-.10,z+(s||1)*.20],[x,y+.08,z+(s||1)*.20],.06,.09,6,0x2a2620);p.tube([x,y+.08,z+(s||1)*.20],[x,y+.18,z+(s||1)*.20],.12,.02,6,0x2a2620);HX.lamps.push([x,y-.02,z+(s||1)*.20]);};
 
+/* the foot of the walls: a course of stone round the outside, broken for the doors in the front */
+function dmPlinth(p,x0,x1,z0,z1,h,c,gaps,k){const Q=(a,b,d,e)=>DMK.box(p,a,-.7,d,b,h,e,c,k||6,.4);let u=x0-.05;for(const[a,b]of(gaps||[]).slice().sort((p,q)=>p[0]-q[0])){Q(u,a,z1,z1+.05);u=b;}Q(u,x1+.05,z1,z1+.05);Q(x0-.05,x1+.05,z0-.05,z0);Q(x0-.05,x0,z0,z1);Q(x1,x1+.05,z0,z1);DMK.box(p,x0+.02,-.8,z0+.02,x1-.02,-.02,z1-.02,c);}
 const DMPLANS={
   /* ================= over the boatbuilder's =================
      the stairs up from a tiled hall; upstairs one long room on the promenade, a bedroom at the back, and a balcony with the masts in your face */
   dmflat(){const TL=[2,0xc4805a],BD=[1,0xa87a50],PL=[5,0xf2ead8],BLU=[4,0x5f8fa8],T=[8,0xe4ece8];
-    return{seed:.62,wallC:0xe0a48c,roofs:[[-5.3,5.3,-6.3,4.3],[5.7,9.6,-5.6,.4]],stairs:{x0:3.92,x1:4.86,z0:2.2,z1:-1.6,ya:.12,yb:3.5,rail:3.90},levels:[{y:.12,fy:.12,ch:3.0,trim:0xe9dfca,amb:0x7a6c58,
+    return{seed:.62,wallC:0xe8b49c,roofs:[[-5.3,5.3,-6.3,4.3],[5.7,9.6,-5.6,.4]],stairs:{x0:3.92,x1:4.86,z0:2.2,z1:-1.6,ya:.12,yb:3.5,rail:3.90},levels:[{y:.12,fy:.12,ch:3.0,trim:0xe9dfca,amb:0x7a6c58,
     rooms:[{x0:2.6,x1:5,z0:-6,z1:4,floor:TL,wall:PL,dado:BLU},{x0:-5,x1:2.6,z0:-6,z1:4,floor:BD,wall:[5,0xe0d0b0],ceil:0xcdb48c}],
     walls:[{ax:'x',at:4.15,a:-5,b:5,ea:.3,eb:.3,out:1,y0:-.6,top:3.38,h:[hDoor(2.98,3.84,{hi:'a',s:-1,c:0x2f5f94,n:'the front door',k:'front',top:1}),hWin(-4.4,-1.2,.62,2.5,{bar:false,n:3}),{a:-.7,b:.7,y0:.02,y1:2.45,k:'glass',fc:0x2f5f94}]},{ax:'x',at:-6.15,a:-5,b:5,ea:.3,eb:.3,out:-1,y0:-.6,top:3.38,h:[hWin(3.2,4.2,1.1,2.2)]},{ax:'z',at:-5.15,a:-6,b:4,out:-1,y0:-.6,top:3.38},{ax:'z',at:5.15,a:-6,b:4,out:1,y0:-.6,top:3.38},{ax:'z',at:2.6,a:-6,b:4},{ax:'z',at:3.86,t:.1,a:-1.6,b:1.9,fin:[4,0x5f8fa8],ghost:1}],
     solid:[[3.81,3.91,-1.7,1.9],[3.81,5,-1.75,-1.65]],zones:[[2.6,5,-6,4.32]],lamps:[[3.2,2.3,1.6,1.0],[3.6,2.3,-3.8,.9],[-2.4,2.4,1.6,1.3],[-2.6,2.4,-2.4,1.2],[.6,2.2,-1,.8]],spots:[],
@@ -52,8 +54,8 @@ const DMPLANS={
       HF.bath(b,2.8,-5.98,0,true);HFD.basin(b,g,4.98,-4.2,-Math.PI/2,0);HF.loo(b,.75,-4.5,Math.PI/2);HFD.tiles(g,0,4.38,.8,2.8,.62,-5.985,0);HFD.tiles(g,0,1.4,.8,4.985,.62,-5.2,-Math.PI/2);HF.lamp(b,2.8,-4.2,2.1,2.8,0xe8e2d4);b.plant(1.0,-5.6,.8,r);HF.rug(b,2.0,3.6,-4.7,-3.8,0xf4eee0,0x4f86a0);
       /* the balcony: a tiled floor, an iron rail (the rail's outside), two chairs */
       e.box(-5.0,-.16,4.3,3.4,.0,5.85,0xe6dcc6,true);for(let x=-4.95;x<3.35;x+=.42)for(let z=4.34;z<5.7;z+=.42)e.box(x,.0,z,x+.40,.012,Math.min(z+.40,5.8),(Math.round((x+z)/.42)&1)?0xc4805a:0xe0c8a0,true);HFD.cafe(e,1.6,5.0,DMBL,0,b);for(const s of[-1,1]){const X=1.6+s*.78;e.at(X,0,5.0,s*Math.PI/2);for(const u of[-.17,.17])for(const v of[-.17,.17])e.tube([u,.02,v],[u,.44,v],.013,.013,4,0x2a2c2e);e.cbox(0,.455,0,.40,.035,.40,DMBL,true);for(const u of[-.17,.17])e.tube([u,.45,.17],[u,.88,.21],.014,.014,4,0x2a2c2e);e.box(-.19,.66,.185,.19,.86,.215,DMBL,true);e.seat(0,-.02,0,.475,true);e.m=null;b.solids.push([X-.2,X+.2,4.8,5.2]);}}}],
-    outside(p,B,f){const W=5.3,F=4.3,K=-6.3,r=mulberry(1201),WC=0xe0a48c,T=0xf0e4cc,SH=0x3f7088,y1=6.5,y2=9.7;
-      DMK.box(p,-W-.04,-.6,K-.04,W+.04,.42,F+.04,0xb8a888,6,.4);p.box(-W+.1,.40,K+.1,W-.1,.43,F-.1,0xb8a888);
+    outside(p,B,f){const W=5.3,F=4.3,K=-6.3,r=mulberry(1201),WC=0xe8b49c,T=0xf0e4cc,SH=0x3f7088,y1=6.5,y2=9.7;
+      dmPlinth(p,-W,W,K,F,.42,0xb8a888,[[2.85,4.0],[-.75,.75]]);
       /* the floor above, let to somebody who's never in */
       const c={shut:SH,trim:T,sur:1,fr:0xf0e8d8},win=(L,n)=>Array.from({length:n},(_,i)=>({x:L*(i+.5)/n,y:y1+.75,w:1.0,h:1.55,d:.2}));for(const[A,E,n]of[[[-W,F],[W,F],4],[[W,K],[-W,K],3],[[W,F],[W,K],3],[[-W,K],[-W,F],3]]){const L=Math.hypot(E[0]-A[0],E[1]-A[1]);DMK.face(p,A,E,y1,y2,WC,1,.62,win(L,n),(o,at,d)=>DMK.window(p,at,o,d,c,.4,()=>.3));}
       DMK.hip(p,-W,W,K,F,y2,1.7,0xb8694a,.4,.55);for(const y of[3.44,y1-.06,y2-.18]){DMK.box(p,-W-.10,y,F-.02,W+.10,y+.18,F+.12,T,0,0,true);DMK.box(p,-W-.10,y,K-.12,W+.10,y+.18,K+.02,T,0,0,true);for(const s of[-1,1])DMK.box(p,s>0?W-.02:-W-.12,y,K,s>0?W+.12:-W+.02,y+.18,F,T,0,0,true);}
