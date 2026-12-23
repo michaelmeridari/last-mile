@@ -114,18 +114,19 @@ function clubSound(dt,live,d,inside){
   if(!q){const inn=ac.createGain(),fi=ac.createBiquadFilter(),f1=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),og=ac.createGain(),pan=makePanner(),bus=ac.createGain();inn.gain.value=og.gain.value=0;fi.type=f1.type=f2.type='lowpass';fi.frequency.value=16000;f1.frequency.value=f2.frequency.value=200;
     q=CLUB.snd={R:clubDesk(ac,bus),in:inn,fi,f1,f2,og,pan,all:[bus,inn,fi,f1,f2,og,pan],at:0};bus.connect(fi);fi.connect(inn);inn.connect(audio.master);bus.connect(f1);f1.connect(f2);f2.connect(og);og.connect(pan);pan.connect(audio.master);const s=CLUB.sh;setPos(pan,s.fx-s.ox*1.2,s.y+1.7,s.fz-s.oz*1.2);}
   q.idle=0;
+  const own=djMix(q,now);   /* somebody's doing a set: dj.js plays the records */
   /* the next step to play, and when. After a pause, or a hitch longer than what was lined up, start again from the clock */
   if(!q.at||q.at<now-.25){q.n=Math.ceil(want/CSTEP+.3);q.at=now+.03+Math.max(0,q.n*CSTEP-want);q.rate=1;q.err=0;}
   const pos=q.n*CSTEP-(q.at-now)*q.rate,mate=mateNear(bodyX(),bodyZ(),110);q.err+=((want-pos)-q.err)*Math.min(1,(dt||.016)*3);
   q.rate=mate?1+clamp(q.err*.25,-.03,.03):1;
-  for(let k=0;k<8&&q.at<now+.32;k++){
+  for(let k=0;k<8&&!own&&q.at<now+.32;k++){
     if((q.n&15)===0&&Math.abs(want-pos)>(mate?1.1:12)){q.n+=Math.round((want-pos)/(16*CSTEP))*16;q.err=0;q.at=Math.max(q.at,now+.01);clubStep(q.R,q.n,q.at);q.n++;q.at+=CSTEP/q.rate;break;}
     clubStep(q.R,q.n,Math.max(q.at,now+.002));q.n++;q.at+=CSTEP/q.rate;}
   /* full inside, loudest on the floor; thumping through the wall outside */
   const p=CLUB.party,vol=VOL.radio*lerp(.26,1,p),[lx,lz]=toLocal(CLUB.sh,bodyX(),bodyZ()),fd=Math.hypot(Math.max(0,Math.abs(lx)-3.3),Math.max(0,Math.abs(lz+.6)-2.7));
   q.in.gain.setTargetAtTime(inside?vol*lerp(1.05,.66,clamp(fd/5,0,1)):0,now,.12);q.fi.frequency.setTargetAtTime(lerp(2600,16000,p),now,.3);
   const w=clamp((d-1)/26,0,1);q.og.gain.setTargetAtTime(inside?0:vol*.75*(1-smooth(35,72,d)),now,.15);for(const f of[q.f1,q.f2])f.frequency.setTargetAtTime(lerp(620,170,Math.sqrt(w)),now,.12);
-  CLUB.heard=pos-(ac.outputLatency||0);
+  CLUB.heard=own?djClock():pos-(ac.outputLatency||0);
 }
 /* what to leave of the bike's radio: nothing in the club, less at the door */
 function clubHush(){if(!CLUB.sh||!CLUB.snd)return 1;if(P.inside===CLUB.sh)return 0;return lerp(.25,1,smooth(4,32,Math.hypot(CLUB.sh.fx-bodyX(),CLUB.sh.fz-bodyZ())));}
@@ -327,8 +328,8 @@ function updateClub(dt,live){
   if(d>190){if(CLUB.dyn)CLUB.dyn.visible=CLUB.ext.visible=false;clubFigure(0);return;}
   if(!CLUB.dyn)clubOpen();
   /* the beat, from what's coming out of the speakers if anything is */
-  const pos=CLUB.heard!==null?CLUB.heard:TT(),n=Math.floor(pos/CSTEP),pl=clubPlaying(n);CLUB.beat=(pos/CSTEP/4)%4096;
-  const h=W.hour,pt=CLUB.party=clubParty(h),lv=CLUB.level=clubLevel(h),nt=FX.night.value;
+  const pos=CLUB.heard!==null?CLUB.heard:djClock()??TT(),n=Math.floor(pos/CSTEP),pl=clubPlaying(n);CLUB.beat=(pos/CSTEP/4)%4096;
+  const h=W.hour,pt=CLUB.party=Math.max(clubParty(h),djNight()),lv=CLUB.level=djCrowd(clubLevel(h)),nt=FX.night.value;
   CLUB.ext.visible=true;CLUB.neon.color.setScalar(lerp(.45,1,Math.max(nt,pt)));for(const m of CLUB.tubes)m.color.copy(m.userData.c).multiplyScalar(lerp(.35,1,Math.max(nt,pt)));
   CLUB.door.visible=pt>.05;CLUB.queue.forEach((q,k)=>q.visible=lv>.3+k*.16&&W.rain<.7);
   const seen=inside||d<34;CLUB.dyn.visible=seen;if(!seen){clubFigure(0);return;}

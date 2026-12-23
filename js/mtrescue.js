@@ -109,8 +109,9 @@ const mrSledG=(()=>{const g=new GB(),R=0xd8331e,Y=0xf0c23a,D=0x2b2f36,S=[[-1.44,
   /* a tray on the bar for the cocoa */
   g.box(-.09,1.005,1.00,.09,1.02,1.17,SK_PINE,true);g.tube([0,1.02,1.085],[0,1.045,1.085],.050,.050,14,0xb9bec6);
   g.box(-.10,.30,1.035,.10,.50,1.045,0xf4f1e6,true);g.box(-.025,.32,1.046,.025,.48,1.05,0xc4281e,true);g.box(-.08,.375,1.046,.08,.425,1.05,0xc4281e,true);return g.build();})();
-const mrMugG=(()=>{const g=new GB(),W_=0xf4f1e6;g.tube([0,0,0],[0,.095,0],.036,.041,18,W_);g.tube([0,.095,0],[0,.004,0],.036,.032,18,0xd8d2c4);g.tube([0,0,0],[0,.002,0],.001,.036,14,W_);for(const y of[.02,.07])g.tube([.040,y,0],[.066,.045+(y>.05?.012:-.012),0],.006,.006,6,W_);g.tube([.066,.033,0],[.066,.057,0],.006,.006,6,W_);g.tube([0,.045,0],[0,.056,0],.0392,.0400,18,0xc4281e);return g.build();})();
-const mrDiscG=new THREE.CircleGeometry(1,20);mrDiscG.rotateX(-Math.PI/2);const mrCocoaM=new THREE.MeshLambertMaterial({color:0x5a3018,emissive:0x2a140a});
+/* a glass mug, so you can see from behind how much is left */
+const mrMugG=(()=>{const g=new GB(),W_=0xdfe8ee;g.tube([0,0,0],[0,.008,0],.040,.041,20,0xc4281e,true);for(const y of[.022,.076])g.tube([.043,y,0],[.070,.049+(y>.05?.013:-.013),0],.006,.006,6,W_);g.tube([.070,.036,0],[.070,.062,0],.006,.006,6,W_);g.tube([0,.100,0],[0,.106,0],.0432,.0432,20,W_);return g.build();})(),mrGlassG=(()=>{const g=new GB();g.tube([0,.006,0],[0,.106,0],.040,.043,20,0xffffff);return g.build();})(),mrGlassM=new THREE.MeshPhongMaterial({color:0xcfe4ee,transparent:true,opacity:.26,shininess:90,specular:0xffffff,depthWrite:false,side:THREE.DoubleSide}),mrLiqG=(()=>{const g=new THREE.CylinderGeometry(.0405,.0385,1,20);g.translate(0,.5,0);return g;})();
+const mrCocoaM=new THREE.MeshLambertMaterial({color:0x5a3018,emissive:0x2a140a});
 /* a blanket over somebody's legs, from their feet (0) up to their waist (1): unrolls along z */
 const mrBlankG=(()=>{const g=new GB(),n=14,m=10,P_=(i,j)=>{const t=i/n,a=(j/m-.5)*3.0,f=1+.05*Math.sin(t*31)*Math.cos(a*3),h=lerp(.17,.30,smooth(.1,.9,t)),w=lerp(.24,.33,t);return[Math.sin(a)*w*f,Math.max(.005,Math.cos(a)*h*f+.02),lerp(-1.02,.10,t)];};
   for(let i=0;i<n;i++)for(let j=0;j<m;j++){const c=i%5===1?0xf0d060:i%5===3?0x6a1c2a:0x9a2a3c;mrTwo(g,P_(i,j),P_(i,j+1),P_(i+1,j+1),P_(i+1,j),j%4===1?new THREE.Color(c).multiplyScalar(.82):c);}return g.build();})();
@@ -121,7 +122,7 @@ const mrFlaskG=(()=>{const g=new GB();g.tube([0,0,0],[0,.23,0],.042,.042,16,0xb0
 const mrRollsG=(()=>{const g=new GB();for(const[x,z]of[[-.045,0],[.045,.01],[0,-.075]])g.tube([x,0,z],[x,.045,z],.040,.040,14,0xf0c23a,true);return g.build();})();
 const mrMatG=(()=>{const g=new GB();g.box(-.36,.0,-.17,.36,.012,.17,0xc4281e,true);g.box(-.335,.0125,-.145,.335,.0135,.145,0xa8221a,true);return g.build();})();
 const mrMesh=(g,m)=>{const q=new THREE.Mesh(g,m||skFurn);q.castShadow=true;q.frustumCulled=false;return q;};
-function mrMug(){const g=new THREE.Group(),m=mrMesh(mrMugG),l=mrMesh(mrDiscG,mrCocoaM);l.castShadow=false;g.add(m,l);g.l=l;g.set=(k,tx,tz)=>{l.visible=k>.02;l.position.y=lerp(.008,.084,k);l.scale.setScalar(lerp(.031,.0355,k));l.rotation.set(tx||0,0,tz||0);};return g;}
+function mrMug(){const g=new THREE.Group(),l=mrMesh(mrLiqG,mrCocoaM),c=mrMesh(mrGlassG,mrGlassM);c.castShadow=l.castShadow=false;c.renderOrder=2;g.add(mrMesh(mrMugG),l,c);g.set=(k,tx,tz)=>{l.visible=k>.02;l.position.y=.009;l.scale.set(1,lerp(.004,.086,k),1);l.rotation.set((tx||0)*.35,0,(tz||0)*.35);};return g;}
 /* two of them: 0 lives by the hut, 1 at the top of the lift */
 for(let i=0;i<2;i++){const g=new THREE.Group(),b=mrMesh(mrBlankG),mug=mrMug();g.rotation.order='YXZ';g.add(mrMesh(mrSledG),b,mug);b.visible=false;b.position.set(0,.15,.12);mug.position.set(0,1.02,1.085);mug.set(.9);scene.add(g);g.visible=false;
   const home=i?[MRT.x,MRT.z,MRT.yaw]:(([a,b])=>[a,b,MRP.yaw+.25])(MRP.W(-2.0,-5.6));MR.sl.push({g,b,mug,home,x:home[0],z:home[1],y:0,yaw:home[2],vx:0,vz:0,vy:0,fx:0,fz:0,tx:0,tz:0,k:0,held:false});}
@@ -130,7 +131,7 @@ function mrLay(s){const f=[-Math.sin(s.yaw),-Math.cos(s.yaw)],r=[Math.cos(s.yaw)
 const mrReach=1.62;
 
 /* ================= the person ================= */
-function mrPerson(T){const c=T.c;if(MR.cur===c.w)return;MR.cur=c.w;if(c.goat){if(MR.who)MR.who.g.visible=false;return;}const kit=MR.kit[c.w]||(MR.kit[c.w]=courierKit(c.l,[0xd8483a,0x3f7fc8,0xe8b04a,0x4a8a5a][c.w.length%4]));if(!MR.who){MR.who=makeCourier({kit,bag:false,seed:3});scene.add(MR.who.g);MR.pad=mrMesh((()=>{const g=new GB(),n=18,R=[[0,.02],[.7,.02],[1.05,-.03],[1.5,-.30],[1.9,-.75]];for(let j=1;j<R.length;j++)for(let i=0;i<n;i++){const p=(q,t)=>{const a=t/n*6.2832,w=1+.10*Math.sin(a*3+1)+.06*Math.sin(a*5);return[Math.cos(a)*q[0]*w*1.25,q[1],Math.sin(a)*q[0]*w];};g.quad(p(R[j-1],i+1),p(R[j-1],i),p(R[j],i),p(R[j],i+1),j>2?0xc3cddd:SNOWC);}return g.build();})());scene.add(MR.pad);}else dressCourier(MR.who,kit);}
+function mrPerson(T){const c=T.c;if(MR.cur===c.w)return;MR.cur=c.w;if(c.goat){if(MR.who)MR.who.g.visible=false;return;}const kit=MR.kit[c.w]||(MR.kit[c.w]=courierKit(c.l,[0xd8483a,0x3f7fc8,0xe8b04a,0x4a8a5a][c.w.length%4]));if(!MR.who){MR.who=makeCourier({kit,bag:false,seed:3});scene.add(MR.who.g);MR.pad=mrMesh((()=>{const g=new GB(),n=18,R=[[0,.02],[.7,.02],[1.05,-.03],[1.5,-.30],[1.9,-.75]];for(let j=1;j<R.length;j++)for(let i=0;i<n;i++){const p=(q,t)=>{const a=t/n*6.2832,w=1+.10*Math.sin(a*3+1)+.06*Math.sin(a*5);return[Math.cos(a)*q[0]*w*1.25,q[1],Math.sin(a)*q[0]*w];};g.quad(p(R[j-1],i+1),p(R[j-1],i),p(R[j],i),p(R[j],i+1),j>2?0xc3cddd:SNOWC);}const q=g.build(),N=q.attributes.normal;for(let i=0;i<N.count;i++)N.setXYZ(i,0,1,0);return q;})());MR.pad.castShadow=false;MR.pad.receiveShadow=true;scene.add(MR.pad);}else dressCourier(MR.who,kit);}
 const _mrP=new THREE.Vector3();
 function mrArm(c,i,x,y,z){const s=i?1:-1;c.wr[i].set(x,y,z);c.mitt[i].visible=true;_mrP.set(s*.9,-.35,.35);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0],ARM[1],_mrP,c.j));}
 /* o: {sad 0 to 1, wave, cup: they're holding one, hug: arms round themselves, look: which way their head's turned} */
@@ -192,7 +193,7 @@ const mrTool={};
 {for(const[k,g,m]of[['S',mrSplintG],['W',mrRollsG],['B',mrRollG],['C',mrFlaskG],['X',mrStrapG]])mrTool[k]=mrMesh(g,m);MR.mat=mrMesh(mrMatG);MR.spl=mrMesh(mrSplintG);MR.str=[0,1,2].map(()=>mrMesh(mrStrapG));MR.bl=mrMesh(mrBlankG);MR.mug=mrMug();MR.ring=new THREE.Mesh(new THREE.RingGeometry(.055,.072,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.9,depthTest:false}));MR.ring.renderOrder=6;
  for(const m of[...Object.values(mrTool),MR.mat,MR.spl,...MR.str,MR.bl,MR.mug,MR.ring]){m.visible=false;scene.add(m);}}
 function mrWork(T){const F=MR.fr,o=T.p;if(SK.on)skiOff();let tie=null;
-  const W=shiftWork({id:'R',sh:F,x:.62,z:-.35,yaw:Math.PI/2,y:0,back:.42,u:[-.62,.72],w:[-.06,.86],cu:.05,cw:.22,eye:[.02,1.02,-.34],look:[.0,.17,.50],fov:57,tool:null,sp:0,
+  const W=shiftWork({id:'R',sh:F,x:.62,z:-.35,yaw:Math.PI/2,y:0,back:.42,u:[-.62,.72],w:[-.06,.86],cu:.05,cw:.22,eye:[.02,1.04,-.38],look:[-.02,.24,.50],fov:60,tool:null,sp:0,
    leave(){for(const k in mrTool)mrTool[k].visible=false;MR.ring.visible=false;},
    down(){const C=MR.C,k=mrDo(T)[C.s],u=W.cu,w=W.cw;W.pu=W.pw=0;if(w<.19)for(const q in MR_IT)if(Math.abs(u-MR_IT[q])<.10&&mrDo(T).includes(q)){W.tool=W.tool===q?null:q;sfx('step-grass',.25);return;}
      if(k==='S'&&W.tool==='S'&&Math.hypot(u-.23,w-MR_LEG)<.10){if(W.sp>.55)mrOw();sfx('step-wood',.3);W.tool=null;mrTouch({s:C.s+1,p:0});return;}
@@ -201,10 +202,10 @@ function mrWork(T){const F=MR.fr,o=T.p;if(SK.on)skiOff();let tie=null;
    drag(dt,du,dw){const C=MR.C,k=mrDo(T)[C.s];const v=Math.hypot(du,dw)/Math.max(dt,.01);W.sp+=(v-W.sp)*Math.min(1,dt*9);if(!W.held)return;
      if(k==='W'&&tie){tie.top=Math.max(tie.top,W.sp);if(W.cw>MR_LEG+.10){const n=tie.n+1;if(tie.top>1.25)mrOw();tie=null;W.held=false;sfx('curtain',.4);n>=3?(W.tool=null,mrTouch({s:C.s+1,p:0})):mrTouch({p:n/3});}}
      else if(k==='B'&&W.tool==='B'&&Math.abs(W.cw-.55)<.30){const at=clamp((.56-W.cu)/.92,0,1);if(at>C.p&&at<C.p+.22){if(W.sp>1.5&&!(W.ht>0)){W.ht=1.2;mrOw();mrTouch({p:Math.max(0,C.p-.25)});return;}C.p=at;C.v++;C.by=mrOn().slot;if((W.pu+=Math.abs(du))>.16){W.pu=0;sfx('curtain',.25);}if(C.p>.96){W.tool=null;mrTouch({s:C.s+1,p:0});}}}
-     else if(k==='R'&&!W.tool&&Math.hypot(W.cu+.07,W.cw-.62)<.17){C.p=Math.min(1,C.p+Math.min(.05,Math.hypot(du,dw)*.30));C.v++;C.by=mrOn().slot;if((W.pw+=Math.hypot(du,dw))>.35){W.pw=0;sfx('step-grass',.16);}if(C.p>=1){W.held=false;mrTouch({s:C.s+1,p:0});mrSay(T.c.w,'"Ooh. I remember fingers."');}}
+     else if(k==='R'&&!W.tool&&Math.hypot(W.cu+.07,W.cw-.62)<.17){C.p=Math.min(1,C.p+Math.min(.06,Math.hypot(du,dw)*.42));C.v++;C.by=mrOn().slot;if((W.pw+=Math.hypot(du,dw))>.35){W.pw=0;sfx('step-grass',.16);}if(C.p>=1){W.held=false;mrTouch({s:C.s+1,p:0});mrSay(T.c.w,'"Ooh. I remember fingers."');}}
      else if(k==='C'&&W.tool==='C'&&Math.hypot(W.cu-.01,W.cw-.58)<.16){C.p+=dt*.40;C.v++;C.by=mrOn().slot;if(!(W.pt>0)){W.pt=.5;sfx('bath-splash',.10);}W.pt-=dt;if(C.p>1.04){W.held=false;W.tool=null;C.p=1;mrOw();mrTouch({s:C.s+1,p:0});}}
      W.ht=(W.ht||0)-dt;},
-   hands(H){const C=MR.C,k=mrDo(T)[C.s],u=W.cu,w=W.cw,h=mrTop(u,w)+(W.held?.02:.055),t=W.tool,yw=F.g.rotation.y+Math.PI/2;for(const q in mrTool)mrTool[q].visible=false;H.r=[u,h,w];H.rt=.65;H.l=[-.36,.30,.42];H.lt=.5;
+   hands(H){const C=MR.C,k=mrDo(T)[C.s],u=W.cu,w=W.cw,h=mrTop(u,w)+(W.held?.02:.055),t=W.tool,yw=F.g.rotation.y+Math.PI/2;mrTool.X.visible=false;H.r=[u,h,w];H.rt=.65;H.l=[-.36,.30,.42];H.lt=.5;
      const put=(m,a,b,c,ry,rz)=>{m.visible=true;m.position.set(...W.at(a,b,c));m.rotation.set(0,yw+(ry||0),rz||0);};
      if(t==='S'){put(mrTool.S,u,h-.03,w);H.r=[u+.12,h+.03,w-.03];H.l=[u-.12,h+.03,w-.03];}
      else if(t==='W'){if(tie){put(mrTool.X,MR_MARK[tie.n],.095,MR_LEG);H.l=[MR_MARK[tie.n]-.03,.14,MR_LEG-.13];}else put(mrTool.W,u,h-.01,w);}
@@ -227,7 +228,7 @@ BRUNO.duty=function(dt,live){const S=mrShift(),b=BRUNO;if(!S){if(b.on){b.on=fals
   if(T&&T.k<3&&C.st<2)for(const s of sl){const w=mrWhere(s);if(w&&Math.hypot(w.x-T.p.x,w.z-T.p.z)<Math.hypot(px-T.p.x,pz-T.p.z)){px=w.x;pz=w.z;}}
   const near=Math.hypot(b.x-bodyX(),b.z-bodyZ())<320;b.im.visible=near;b.pat=Math.max(0,b.pat-dt);
   /* on the sledge, across their feet; on the chair beside you */
-  if(T&&C.st===3){const s=mrSl(T),f=.92;b.x=s.x-Math.sin(s.yaw)*f;b.z=s.z-Math.cos(s.yaw)*f;b.y=s.y+.30-Math.sin(s.g.rotation.x)*-f;b.yaw=s.yaw+Math.PI;b.v=0;mrBr(b,0,0,.35*Math.sin(FX.time.value*.7),s.g.rotation.x*-1);return true;}
+  if(T&&C.st===3){const s=mrSl(T),f=.92;b.x=s.x-Math.sin(s.yaw)*f;b.z=s.z-Math.cos(s.yaw)*f;b.y=s.y+.10-Math.sin(s.g.rotation.x)*-f;b.yaw=s.yaw+Math.PI;b.v=0;mrBr(b,0,0,.35*Math.sin(FX.time.value*.7),s.g.rotation.x*-1);return true;}
   if(L.lift&&!L.m||L.lift&&L.m){const k=L.lift.k,seat=1-L.lift.seat,o=liftSeat(k,seat,{});b.x=o.sx;b.z=o.sz;b.y=o.sy+.02;b.yaw=o.yaw;b.v=0;const full=shiftMates(shiftJob('rescue')).some(m=>m.st.ski&&m.st.ski.mode===3&&m.st.ski.k===k&&m.st.ski.seat===seat)||SK.lift&&L.m&&SK.lift.k===k&&SK.lift.seat===seat;b.im.visible=!full;mrBr(b,0,0,.7*Math.sin(FX.time.value*.5));return true;}
   if(!L.foot)vmax=15;else if(L.me?SK.on:L.m&&L.m.s&&L.m.s.ski)vmax=15;
   tx=px;tz=pz;let nose=0;MR.scent=0;
@@ -246,7 +247,7 @@ function mrBr(b,amp,gz,turn,pitch){b.im.count=0;awPut({im:b.im,n:1,size:1.12},b,
 
 /* ================= drawing whoever it is, where they are ================= */
 function mrDraw(T,C,dt){const c=MR.who,p=T.p,near=Math.hypot(p.x-bodyX(),p.z-bodyZ())<260,W=SHF.work,mine=W&&W.id==='R',do_=mrDo(T);mrPerson(T);
-  for(const m of[MR.mat,MR.spl,...MR.str,MR.bl,MR.mug])m.visible=false;if(MR.pad)MR.pad.visible=false;for(const s of MR.sl){s.b.visible=false;}
+  for(const m of[MR.mat,MR.spl,...MR.str,MR.bl,MR.mug,...Object.values(mrTool)])m.visible=false;if(MR.pad)MR.pad.visible=false;for(const s of MR.sl){s.b.visible=false;}
   if(T.k===4||!c)return;const g=c.g,F=MR.fr;g.visible=false;if(c.g.rotation.order!=='YXZ')c.g.rotation.order='YXZ';
   if(T.k===3){mrChairDraw(T,C,c,dt);return;}
   if(C.st===4){/* at the hut, with something hot; or on their feet at the view, waving you off */
@@ -300,6 +301,10 @@ const MRPEN_z=G=>{const a=G.x-MRPEN.x,b=G.z-MRPEN.z;return a*Math.sin(MRPEN.yaw)
 /* ================= pushing the sledge ================= */
 const MR_SKT={turn:SKT.turn,carve:SKT.carve,drag:SKT.drag,tuck:SKT.tuck,plough:SKT.plough,glide:SKT.glide,hop:SKT.hop,push:SKT.push};
 function mrLetGo(quiet){const C=MR.C,S=mrOn(),T=mrT();Object.assign(SKT,MR_SKT);if(!C||!S||!T)return;const s=mrSl(T);if(C.hold===S.slot&&T.k!==4)mrTouch({hold:-1,x:s.x,z:s.z,yaw:s.yaw});if(C.brk===S.slot)mrTouch({brk:-1});if(!quiet)sfx('step-wood',.4);}
+/* on skis: hands off the poles and on to the bar */
+const _mrM=new THREE.Matrix4(),_mrV=new THREE.Vector3();
+function mrGrip(c,s){if(!c.ski)return;s.g.updateMatrixWorld();c.g.updateMatrixWorld();_mrM.copy(c.g.matrixWorld).invert();for(const m of[...c.ski.po,...c.ski.fi])m.visible=false;c.gripped=true;for(const i of[0,1]){const q=i?1:-1;_mrV.set(q*.235,1.03,1.20).applyMatrix4(s.g.matrixWorld).applyMatrix4(_mrM);c.wr[i].copy(_mrV);c.mitt[i].visible=true;_mrP.set(q*.9,-.5,.4);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*1.25,ARM[1]*1.25,_mrP,c.j));}}
+function mrUngrip(c){if(!c.gripped)return;c.gripped=false;if(c.ski)for(const m of[...c.ski.po,...c.ski.fi])m.visible=true;}
 /* after everybody has moved: the sledge out in front of whoever's pushing, and whoever's on the front in front of that */
 function mrSledge(T,C,dt,live){const s=mrSl(T),S=mrOn(),me=S&&C.hold===S.slot,fr=S&&C.brk===S.slot,H=C.hold>=0?mrWhere(C.hold):null;
   if(!H||!H.foot){if(C.v>0&&(C.x||C.z)){s.x=C.x;s.z=C.z;s.yaw=C.yaw;}else{s.x=s.home[0];s.z=s.home[1];s.yaw=s.home[2];}s.k=0;s.vx=s.vz=s.vy=0;s.held=false;s.sh=0;mrLay(s);s.mug.set(C.cup);return;}
@@ -308,7 +313,7 @@ function mrSledge(T,C,dt,live){const s=mrSl(T),S=mrOn(),me=S&&C.hold===S.slot,fr
   /* what it's like to be on it, in m/s²: sideways, back and forth, up and down */
   if(dt>0&&e>=1){const K=Math.min(1,dt*9),vx=(s.x-ox)/dt,vz=(s.z-oz)/dt,vy=(s.y-oy)/dt,X=s.vx,Z=s.vz,Y=s.vy;s.vx+=(vx-s.vx)*K;s.vz+=(vz-s.vz)*K;s.vy+=(vy-s.vy)*K;const ax=(s.vx-X)/dt,az=(s.vz-Z)/dt,ay=(s.vy-Y)/dt,f=[-Math.sin(s.yaw),-Math.cos(s.yaw)],lat=ax*-f[1]+az*f[0],lon=ax*f[0]+az*f[1],kk=Math.min(1,dt*8);s.tx=lerp(s.tx,clamp(-lon*.045,-.5,.5),kk);s.tz=lerp(s.tz,clamp(-lat*.045,-.5,.5),kk);
     const v=Math.hypot(s.vx,s.vz);let j=Math.max(0,Math.abs(lat)-3.0)*.045+Math.max(0,Math.abs(lon)-3.2)*.05+Math.max(0,Math.abs(ay)-7)*.012+(me&&SK.tum>0?.5:0)+(me&&!SK.on&&v>3.4?.03:0);if(b||C.brk>=0)j*=.6;s.j=j;s.sh=lerp(s.sh||0,Math.min(1,j*3),Math.min(1,dt*10));
-    if(me&&L&&live&&j>0){C.cup=Math.max(0,C.cup-Math.min(.6,j)*dt*.85);MR.jt=(MR.jt||0)+Math.min(1,j)*dt;if(MR.jt>.16){MR.jt=0;mrSay(T.c.w,C.cup<.05&&!MR.dry?(MR.dry=1,'"Well. That was the cocoa."'):pick(MR_BUMP));sfx('bath-splash',.12,1);shiftDirty();}}else if(MR.jt)MR.jt=Math.max(0,MR.jt-dt*.02);
+    if(me&&L&&live&&j>0){C.cup=Math.max(0,C.cup-Math.min(.6,j)*dt*(SK.on?.62:.34));MR.jt=(MR.jt||0)+Math.min(1,j)*dt;if(MR.jt>.16){MR.jt=0;mrSay(T.c.w,C.cup<.05&&!MR.dry?(MR.dry=1,'"Well. That was the cocoa."'):pick(MR_BUMP));sfx('bath-splash',.12,1);shiftDirty();}}else if(MR.jt)MR.jt=Math.max(0,MR.jt-dt*.02);
     if(me&&L&&live&&v>4&&j<=0&&(MR.nice=(MR.nice||0)+dt)>26){MR.nice=0;mrSay(T.c.w,pick(MR_NICE));}}
   s.mug.set(C.cup,s.tx,s.tz);
   if(me){/* it has a mind of its own on a slope: slower to turn, longer to stop. Somebody on the front takes the weight */
@@ -316,7 +321,7 @@ function mrSledge(T,C,dt,live){const s=mrSl(T),S=mrOn(),me=S&&C.hold===S.slot,fr
     const nx=s.x-Math.sin(s.yaw)*1.3,nz=s.z-Math.cos(s.yaw)*1.3,c=collideWorld(nx,nz,.25,s.y+.3);if(c.hit&&SK.on&&SK.v>.5){SK.x+=c.x-nx;SK.z+=c.z-nz;const n=c.hit,i=-(SK.vx*n.nx+SK.vz*n.nz);if(i>0){SK.vx+=n.nx*i*1.1;SK.vz+=n.nz*i*1.1;}}
     if(live&&(MR.sd=(MR.sd||0)-dt)<0){MR.sd=.4;C.x=s.x;C.z=s.z;C.yaw=s.yaw;C.v++;C.by=S.slot;}
     /* your hands are on the bar */
-    if(MYSELF&&!SK.on)MYSELF.walk.grab=[[-.22,.98,-.50],[.22,.98,-.50]];}
+    if(MYSELF&&!SK.on)MYSELF.walk.grab=[[-.22,.98,-.50],[.22,.98,-.50]];else if(MYSELF)mrGrip(MYSELF.walk,s);}
   const FX_=s.x-Math.sin(s.yaw)*1.98,FZ_=s.z-Math.cos(s.yaw)*1.98;
   if(fr){if(!P.foot||P.inside||SK.lift){mrTouch({brk:-1});return;}const y=surfaceH(FX_,FZ_,s.y),dx=FX_-FT.x,dy=y-(FT.y||0),dz=FZ_-FT.z,k=Math.min(1,dt*9);const ex=dx*k,ey=dy*k,ez=dz*k;FT.x+=ex;FT.z+=ez;FT.y=(FT.y||0)+ey;rig.position.x+=ex;rig.position.y+=ey;rig.position.z+=ez;if(MYSELF){MYSELF.walk.g.position.x+=ex;MYSELF.walk.g.position.y+=ey;MYSELF.walk.g.position.z+=ez;}
     MR.brake=lerp(MR.brake,live&&(keys['s']||keys['arrowdown'])?1:0,Math.min(1,dt*6));if(Math.abs(MR.brake-(MR.bs||0))>.15){MR.bs=MR.brake;shiftDirty();}
@@ -380,6 +385,7 @@ function mrTick(dt,live){const S=mrShift(),me=mrOn();MR.t+=dt;MR.sayT=(MR.sayT||
   if(C.hold===me.slot&&T.k!==4&&(!P.foot||P.inside||SK.lift||SHF.work))mrLetGo(true);}
 /* once everybody's been moved and the camera's placed */
 function mrLate(dt,live){const S=mrShift(),C=MR.C,T=mrT(),on=!!(S&&C&&T);const fa=Math.hypot(bodyX()-SKB.x,bodyZ()-SKB.z);
+  const me_=mrOn();if(MYSELF&&!(on&&me_&&C.hold===me_.slot&&T.k!==4&&C.st<4))mrUngrip(MYSELF.walk);
   if(!on){for(const s of MR.sl){s.x=s.home[0];s.z=s.home[1];s.yaw=s.home[2];s.g.visible=Math.hypot(s.x-bodyX(),s.z-bodyZ())<340;if(s.g.visible){if(s.lx!==s.x){s.lx=s.x;mrLay(s);}s.mug.set(.9);s.b.visible=false;}}if(MR.who)MR.who.g.visible=false;if(MR.pad)MR.pad.visible=false;for(const m of[MR.mat,MR.spl,...MR.str,MR.bl,MR.mug,...Object.values(mrTool)])m.visible=false;MRL.g.visible=false;MR.C&&(MR.C=null);
     const G=mrGoat,near=fa<420;if(near){const[a,b]=MRPEN.at(-.6,.9);G.x=a;G.z=b;if(G.set!==1){G.set=1;G.y=skiY(a,b);}G.yaw=MRPEN.yaw+Math.PI+.2*Math.sin(FX.time.value*.1);G.v=0;G.hop=0;G.gz=smooth(-.2,.4,Math.sin(FX.time.value*.23));G.tn=0;}mrGoatDraw(near,dt);return;}
   const other=MR.sl[T.k===0?0:1];if(MRK(T).sledge&&C.st<4)mrSledge(T,C,dt,live);else other.x=other.home[0];for(const s of MR.sl){if(s===mrSl(T)&&MRK(T).sledge&&C.st<4){s.g.visible=true;s.lx=undefined;continue;}s.x=s.home[0];s.z=s.home[1];s.yaw=s.home[2];s.held=false;if(s.lx!==s.x){s.lx=s.x;mrLay(s);}s.mug.set(.9);s.b.visible=false;s.g.visible=Math.hypot(s.x-bodyX(),s.z-bodyZ())<340;}

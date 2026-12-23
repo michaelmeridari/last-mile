@@ -165,7 +165,7 @@ function shiftRules(S,dt){const j=S.job,c=j.at(),d=Math.hypot(bodyX()-c.x,bodyZ(
 function shiftEye(dt){for(const j of JOBS_)if(j.close&&j.late)j.late(dt);const W=SHF.work;if(!!W!==SHF.low){SHF.low=!!W;$('prompt').classList.toggle('low',SHF.low);}if(fpHands&&!W&&fpHands[0].visible){for(const m of fpHands)m.visible=false;for(const m of[...MYSELF.walk.ua,...MYSELF.walk.fa])m.material=courierMat;}
   for(const m of COOP.mates.values())shiftApron(m.walk,!!(m.s.shf&&m.s.foot&&m.s.shf.job.apron!==false));if(MYSELF)shiftApron(MYSELF.walk,!!SHF.on&&P.foot&&SHF.on.job.apron!==false);
   if(!W)return;
-  if(!P.foot||!SHF.on||(W.sh.open?!!P.inside:P.inside!==W.sh)||CINE.sit||W.t>.35&&!paused&&!boardOpen&&!phoneOpen&&['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k])){leaveWork();return;}
+  if(!P.foot||!SHF.on||(W.sh.open?!!P.inside:P.inside!==(W.sh.in||W.sh))||CINE.sit||W.t>.35&&!paused&&!boardOpen&&!phoneOpen&&['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k])){leaveWork();return;}
   W.t+=dt;const k=smooth(0,.38,W.t);{const f=W.at(0,0,-(W.back||.38));FT.x=f[0];FT.z=f[2];}FT.hop=0;FT.y=W.sh.y;FT.yaw=W.sh.g.rotation.y+W.yaw;
   const e=W.at(W.eye[0]+W.cu*.10,W.eye[1],W.eye[2]),l=W.at(W.look[0]+W.cu*.10,W.look[1],W.look[2]+(W.cw-W.look[2])*.10),dx=l[0]-e[0],dy=l[1]-e[1],dz=l[2]-e[2];
   rig.position.set(lerp(rig.position.x,e[0],k),lerp(rig.position.y,e[1],k),lerp(rig.position.z,e[2],k));
