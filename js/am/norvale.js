@@ -55,7 +55,7 @@ if(SKI){const P_=SKI.pts;for(const p of P_)p.y=nvAlp(p.x,p.z);
 
 /* ---- what's cut into it: every stretch of road and railway in the open, by 60 m cell ---- */
 const NVG=new Map(),NVS=[],NV_C=60,nvKey=(a,b)=>(a+400)*4096+b+1200;
-function nvCut(a,b,half,tun,br){const s={ax:a.x,az:a.z,ay:a.y,dx:b.x-a.x,dz:b.z-a.z,dy:b.y-a.y,half,tun:!!tun,br:!!br};s.l2=s.dx*s.dx+s.dz*s.dz||1;NVS.push(s);const pad=half+58;
+function nvCut(a,b,half,tun,br){const s={ax:a.x,az:a.z,ay:a.y,dx:b.x-a.x,dz:b.z-a.z,dy:b.y-a.y,half,tun:!!tun,br:!!br};s.l2=s.dx*s.dx+s.dz*s.dz||1;{const q=NVS[NVS.length-1];if(q&&!q.br&&!q.tun&&!s.br&&!s.tun&&Math.abs(q.ax+q.dx-a.x)+Math.abs(q.az+q.dz-a.z)<.1)s.j0=q.j1=true;}NVS.push(s);const pad=half+58;
   for(let i=Math.floor((Math.min(a.x,b.x)-pad)/NV_C);i<=Math.floor((Math.max(a.x,b.x)+pad)/NV_C);i++)for(let j=Math.floor((Math.min(a.z,b.z)-pad)/NV_C);j<=Math.floor((Math.max(a.z,b.z)+pad)/NV_C);j++){const k=nvKey(i,j);let l=NVG.get(k);if(!l)NVG.set(k,l=[]);l.push(s);}}
 /* the ground is held between a bank falling away and a cutting rising from every road near by. m: how far out from the edge it's
    kept down under the road: 2 m to stand on, more for the ground mesh, whose big triangles would otherwise come up through it */
@@ -72,8 +72,9 @@ function nvHeld(x,z,h,m){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/N
   return h;}
 /* how far it is to the edge of the nearest road or railway in Norvale (negative on it), or 60 */
 function nvEdge(x,z){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));let m=60;if(l)for(let i=0;i<l.length;i++){const s=l[i];if(s.tun||s.sl&&SLOFF)continue;let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,e=Math.sqrt(ex*ex+ez*ez)-s.half;if(e<m)m=e;}return m;}
-/* is it well inside the strips of ground drawn beside the roads (alps.js)? They reach 34 m from the edge */
-function nvStrip(x,z){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));if(l)for(let i=0;i<l.length;i++){const s=l[i];if(s.tun||s.br)continue;let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,R=s.half+30;if(ex*ex+ez*ez<R*R)return true;}return false;}
+/* is it well inside the strips of ground drawn beside the roads (alps.js)? They reach 34 m from the edge, and stop
+   square across it where a road ends, or goes into a tunnel or on to a viaduct (j0, j1: another piece carries on from this end) */
+function nvStrip(x,z){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));if(l)for(let i=0;i<l.length;i++){const s=l[i];if(s.tun||s.br)continue;let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;if(t<0&&!s.j0||t>1&&!s.j1)continue;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,R=s.half+30;if(ex*ex+ez*ez<R*R)return true;}return false;}
 let _nvp=[],_nvpn=-1;
 function nvGround(x,z,m){
   let h=nvRaw(x,z);const ice=NVI.ice;if(roadFlatten===null)return h;
