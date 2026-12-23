@@ -72,7 +72,7 @@ function plantAll(list,g,ox,oz){
       const t=it.tint||0;_fc.setRGB(1+t*.22,1+t*.05,1-t*.18);im.setColorAt(i,_fc);});
     g.add(im);}
 }
-function floraLod(g,d){const near=d<620;if(g.userData.near===near)return;g.userData.near=near;g.traverse(o=>{if(o.userData.lod)o.geometry=near?o.userData.lod.hi:o.userData.lod.lo;});}
+function floraLod(g,d){const near=d<(FX.dm?380:620);if(g.userData.near===near)return;g.userData.near=near;g.traverse(o=>{if(o.userData.lod)o.geometry=near?o.userData.lod.hi:o.userData.lod.lo;});}
 
 /* ---- hedges, walls and fences run along lines of points ---- */
 /* pts: [[x,y,z],...] in tile space */

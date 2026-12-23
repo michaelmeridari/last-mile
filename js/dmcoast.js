@@ -1,6 +1,10 @@
 /* ---------- Dalmalio: the water's edge ----------
    The harbour front at Portamare (quay, promenade, fish market, boats), the little quay at Cala Serena, the lighthouse on
    Capo Lanterna and Monte Fumo's smoke. Quays and jetties are ground you can stand on: DMPIERS and dmRaw in js/am/dalmalio.js. */
+/* the gardens on the front, [x0, x1] each, between z -7548 and -7494 */
+const DMGARD=[[37985,38060],[38072,38146],[38158,38236],[38452,38530],[38542,38620],[38632,38704],[38890,38962],[38974,39046],[39058,39132]];
+{const r=mulberry(1212),put=(x,z,kind,size)=>dmTile(DMAV,x,z,{kind,x,y:DMSITES.harbour.y+.08,z,rot:r()*6.28,v:Math.floor(r()*3),tint:r()-.5,size:size*(.85+r()*.3)});
+ for(const[x0,x1]of DMGARD){const mx=(x0+x1)/2,mz=-7521;put(mx,mz,'palm',11);for(let i=0;i<7;i++){const a=i/7*6.283;put(mx+Math.sin(a)*2.4,mz+Math.cos(a)*2.4,'lavender',.9);}for(const sx of[-1,1])for(const sz of[-1,1])for(let k=0;k<4;k++){const u=11+r()*((x1-x0)/2-15),w=6+r()*17,q=r();put(mx+sx*u,mz+sz*w,q<.3?'upine':q<.5?'palm':q<.62?'cypress':q<.85?'oleander':'olive',q<.3?11:q<.5?9:q<.62?9:q<.85?2.4:4.6);}for(let x=x0+3;x<x1-2;x+=2.1)for(const z of[-7545.5,-7496.5])if(Math.abs(x-mx)>3)put(x,z,'lavender',.8);}}
 const DMCO={boats:[],beam:null,smoke:[],t:0};
 /* a hull, bow at -z, floating at y 0 */
 function dmHull(b,L,W,F,col,band,deck){const S=[[-.5,.02,1.25],[-.42,.38,1.12],[-.25,.80,1.02],[0,1,.94],[.28,.92,.96],[.5,.70,1.06]],ring=([t,w,h])=>{const z=t*L,x=w*W/2,y=F*h;return[[-x,y,z],[-x*.94,y*.55,z],[-x*.62,-F*.35,z],[0,-F*.55,z],[x*.62,-F*.35,z],[x*.94,y*.55,z],[x,y,z]];};let p=null;for(const s of S){const r=ring(s);if(p)for(let i=1;i<7;i++){const c=i===1||i===6?band:col;b.quad(p[i-1],r[i-1],r[i],p[i],c);b.quad(r[i-1],p[i-1],p[i],r[i],0x8a7458);}p=r;}
@@ -16,9 +20,10 @@ dmLater(function*(){const R=mulberry(88),L={gozzo:[],fisher:[],yacht:[]},H=[0xff
   for(let x=37968;x<38880;x+=6.2+R()*4){if(Math.abs(x-38200)<7||R()<.22)continue;const k=R()<.24?'fisher':'gozzo';L[k].push([x,k==='fisher'?-7432.6:-7435.6,(R()-.5)*.14,R()]);}
   for(let i=0;i<9;i++)for(const s of[-1,1])if(R()<.84)L.yacht.push([38900+s*11,-7428+i*11.5,s>0?-Math.PI/2:Math.PI/2,R()]);for(let i=0;i<12;i++)for(const s of[-1,1])if(R()<.8)L.gozzo.push([38199.5+s*6,-7430+i*6.5,s>0?-Math.PI/2:Math.PI/2,R()]);
   for(let x=38950;x<39130;x+=9)if(R()<.8)L.yacht.push([x,-7431.5,(R()-.5)*.08,R()]);for(let x=41566;x<41836;x+=7.4+R()*5)if(Math.abs(x-41607)>7&&R()<.8)L.gozzo.push([x,-5046.4,(R()-.5)*.2,R()]);for(const[x,z]of[[41650,-5010],[41700,-4985],[41752,-5005],[41790,-4970],[38500,-7280],[38620,-7230],[38380,-7180]])L.gozzo.push([x,z,R()*6,R()]);
-  const C=new THREE.Color();for(const k in L){const b=new GB();DMBOATS[k](b);const im=new THREE.InstancedMesh(b.build(),furnMat,L[k].length);im.frustumCulled=false;im.castShadow=GFX.q>=2;L[k].forEach((q,i)=>{im.setColorAt(i,C.setHex(H[Math.floor(q[3]*H.length)]));});scene.add(im);DMCO.boats.push({im,L:L[k],big:k!=='gozzo'});yield;}
+  const C=new THREE.Color();for(const k in L){const b=new GB();DMBOATS[k](b);const im=new THREE.InstancedMesh(b.build(),dmBoatM,L[k].length);im.frustumCulled=false;im.castShadow=GFX.q>=2;L[k].forEach((q,i)=>{im.setColorAt(i,C.setHex(H[Math.floor(q[3]*H.length)]));});scene.add(im);DMCO.boats.push({im,L:L[k],big:k!=='gozzo'});yield;}
   dmBoatsRock(true);});
-const _dbO=new THREE.Object3D();
+/* tinted one by one, so they can't share a material with stamped things that aren't: three.js r128 would come to grief */
+const dmBoatM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x222222}),{key:'dmboat'}),_dbO=new THREE.Object3D();
 function dmBoatsRock(all){const x=bodyX(),z=bodyZ(),t=FX.time.value;for(const B of DMCO.boats){const near=Math.hypot(x-38500,z+7430)<1800||Math.hypot(x-41700,z+5000)<1500;B.im.visible=near;if(!near&&!all)continue;const k=B.big?.6:1;B.L.forEach(([bx,bz,r,s],i)=>{const p=s*40;_dbO.position.set(bx,.05+Math.sin(t*1.1+p)*.07*k,bz);_dbO.rotation.set(Math.sin(t*.9+p*1.3)*.022*k,r+Math.sin(t*.23+p)*.03,Math.sin(t*1.25+p*.7)*.045*k);_dbO.updateMatrix();B.im.setMatrixAt(i,_dbO.matrix);});B.im.instanceMatrix.needsUpdate=true;}}
 
 /* a quay: its face, its coping, its paving, rings and bollards. x0..x1 along z0 (the water's side), back to z1 */
@@ -44,6 +49,14 @@ dmLater(function*(){const S=DMSITES.harbour,y=S.y+.035,cx=38550,cz=-7520,s2=DMRO
     /* benches looking at the boats */
     for(let x=37990;x<39130;x+=45){if(Math.abs(x-38400)<30&&0)continue;const X=x-cx,Z=-7458-cz;DMK.box(g,X-1,.42,Z-.22,X+1,.5,Z+.22,0xb08a5a);DMK.box(g,X-1,.55,Z-.28,X+1,.95,Z-.22,0xb08a5a);for(const s of[-.8,.8])DMK.box(g,X+s-.05,0,Z-.24,X+s+.05,.42,Z+.2,0x2c3034);addRect(x,-7458,1,.28,0);}
     f.m=null;const G=dmCellMesh({x:cx,z:cz},g,f,true);G.position.y=y;G.traverse(o=>{o.updateMatrix();});G.updateMatrixWorld(true);DMSTAT.push({m:G,x:cx,z:cz,far:1300});const pg=new THREE.Group();pg.position.set(cx,y,cz);standing(P,pg,false);scene.add(pg);DMSTAT.push({m:pg,x:38330,z:-7520,far:300});}
+  /* gardens between the promenade and the road: lawns with a stone edge, pines, palms, oleanders and beds of lavender */
+  {const g=new GB(true),r=mulberry(616);g.m=null;for(const[x0,x1]of DMGARD){const a=x0-cx,c=x1-cx,z0=-7548-cz,z1=-7494-cz,R=6;g.quad([a,.14,z1],[c,.14,z1],[c,.14,z0],[a,.14,z0],0x5f6f34,[[a,z1,0,0],[c,z1,0,0],[c,z0,0,0],[a,z0,0,0]]);for(const[u0,u1,w0,w1]of[[a-.3,c+.3,z1,z1+.3],[a-.3,c+.3,z0-.3,z0],[a-.3,a,z0,z1],[c,c+.3,z0,z1]])DMK.box(g,u0,0,w0,u1,.26,w1,0xb8ab8c);
+      const mx=(a+c)/2,mz=(z0+z1)/2;/* a path across, a round bed in the middle */
+      dmFloor(g,mx-1.6,mx+1.6,z0,z1,.19,0xcdbd98,0);dmFloor(g,a,c,mz-1.4,mz+1.4,.185,0xcdbd98,0);const n=20;for(let i=0;i<n;i++){const t=i/n*6.283,e=(i+1)/n*6.283,P_=(q,rr,v)=>[mx+Math.sin(q)*rr,v,mz+Math.cos(q)*rr];g.tri(P_(t,8,.2),P_(e,8,.2),[mx,.2,mz],0xcdbd98,[[P_(t,8,0)[0],P_(t,8,0)[2],7,0],[P_(e,8,0)[0],P_(e,8,0)[2],7,0],[mx,mz,7,0]]);g.quad(P_(t,3.4,0),P_(e,3.4,0),P_(e,3.4,.42),P_(t,3.4,.42),0xb8ab8c);g.quad(P_(t,3.4,.42),P_(e,3.4,.42),P_(e,3.1,.42),P_(t,3.1,.42),0xc8bb9c);g.tri(P_(t,3.1,.36),P_(e,3.1,.36),[mx,.5,mz],0x6a4a30);}addCirc(mx+cx,mz+cz,3.4);
+      for(const[u,w]of[[mx-5.6,mz],[mx+5.6,mz]]){DMK.box(g,u-.22,.42,w-.95,u+.22,.5,w+.95,0xb08a5a);for(const s of[-.7,.7])DMK.box(g,u-.18,0,w+s-.05,u+.18,.42,w+s+.05,0x2c3034);addRect(u+cx,w+cz,.25,.95,0);}}
+    dmStatic(g,cx,cz,y,0,1600);}yield;
+  /* a car park with a few coaches' worth of room */
+  {const g=new GB(true);g.m=null;const a=38716-cx,c=38872-cx,z0=-7552-cz,z1=-7488-cz;g.quad([a,.07,z1],[c,.07,z1],[c,.07,z0],[a,.07,z0],0x4a4a4c);for(const zz of[z0+5,z1-5])for(let x=a+3;x<c-2;x+=2.7)g.quad([x-.05,.10,zz+4.6],[x+.05,.10,zz+4.6],[x+.05,.10,zz-4.6],[x-.05,.10,zz-4.6],0xd8d8d0);dmStatic(g,cx,cz,y,0,1600);}
   for(let x=37968;x<39150;x+=30)dmLamp(x,-7474,S.y);for(let x=37983;x<39150;x+=30)dmLamp(x,-7560,S.y);yield;
   /* Cala Serena */
   {const C=DMSITES.cala,g=new GB(true),f=new DmLeaf(),r=mulberry(77),y=C.y+.035;g.m=null;dmQuay(g,-140,140,28-10+0,-10,y,false);const q=(x0,x1,z0,z1,c)=>g.quad([x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],c,[[x0,z1,7,0],[x1,z1,7,0],[x1,z0,7,0],[x0,z0,7,0]]);q(-140,140,3,17.4,0xd8caa8);q(-140,140,-3.4,3,0xcbb890);const p=DMPIERS[4];dmPierMesh(g,p[0]-41700,p[1]-41700,p[2]+5068,p[3]+5068,p[4],true);
@@ -67,5 +80,5 @@ dmLater(function*(){const S=DMSITES.light,x=S.x+2,z=S.z+4,y=S.y,b=new GB(true),W
 dmLater(()=>{const t=lazyTex(128,128,(g,w,h)=>{const r=mulberry(5);g.clearRect(0,0,w,h);for(let i=0;i<40;i++){const a=r()*6.283,q=r()*30,x=64+Math.cos(a)*q,y=64+Math.sin(a)*q,R=14+r()*18,G=g.createRadialGradient(x,y,0,x,y,R);G.addColorStop(0,'rgba(255,255,255,.16)');G.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=G;g.fillRect(0,0,w,h);}});
   for(let i=0;i<16;i++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,opacity:.6,fog:true}));m.renderOrder=1;scene.add(m);DMCO.smoke.push(m);}});
 const _dsC=new THREE.Color();
-DMTICKS.push(dt=>{const x=bodyX(),z=bodyZ(),n=FX.night.value;DMCO.t+=dt;dmBoatsRock();if(DMCO.beam){DMCO.beam.visible=n>.05&&Math.hypot(x-36050,z+3020)<9000;DMCO.beam.rotation.y=DMCO.t*.55;}
+DMTICKS.push(dt=>{const x=bodyX(),z=bodyZ(),n=FX.night.value;DMCO.t+=dt;dmBoatsRock();if(DMCO.beam){DMCO.beam.visible=n>.3&&Math.hypot(x-36050,z+3020)<9000;DMCO.beam.rotation.y=DMCO.t*.55;}
   if(DMCO.smoke.length){const d=Math.hypot(x-DMFUMO.x,z-DMFUMO.z),on=d<13500;DMCO.smoke.forEach((s,i)=>{s.visible=on;if(!on)return;const u=(DMCO.t*.0045+i/DMCO.smoke.length)%1;s.position.set(DMFUMO.x+Math.pow(u,1.5)*1500+Math.sin(i*2.1+DMCO.t*.02)*40*u,DMFUMO.h-20+Math.pow(u,.62)*560,DMFUMO.z-u*u*420+Math.cos(i*1.7)*40*u);const k=90+u*560;s.scale.set(k*1.25,k,1);s.material.rotation=i*1.3+u*.8;s.material.opacity=.62*smooth(0,.07,u)*Math.pow(1-u,1.1);s.material.color.copy(_dsC.setRGB(.70,.66,.64)).lerp(_dsC.setRGB(.95,.93,.90),u).multiplyScalar(1-n*.80);if(n>.3&&u<.12)s.material.color.r+=.5*(1-u/.12)*n;});}});

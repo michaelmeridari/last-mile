@@ -92,7 +92,8 @@ function dmEdge(x,z){const l=DMG.get(dmKey(Math.floor(x/60),Math.floor(z/60)));l
 const DMPIERS=[[38897,38903,-7441,-7320,1.5],[38872,38928,-7322,-7317,1.5],[38197,38202,-7441,-7352,1.5],[39143,39160,-7441,-7230,2.6],[41605,41609,-5051,-4995,1.3]];
 function dmGround(x,z,m){if((m||2)<=2&&z>-7442&&z<-4900)for(const p of DMPIERS)if(x>p[0]&&x<p[1]&&z>p[2]&&z<p[3])return p[4];let h=dmRaw(x,z);const join=x<DMB.x0+1500?smooth(0,1500,x-DMB.x0):1;if(join<1)h=lerp(NVON&&z<NV_Z?nvRaw(x,z):natH(x,z),h,join);if(roadFlatten===null)return h;
   for(const p of padsAt(x,z)){const dx=x-p.x,dz=z-p.z,d2=dx*dx+dz*dz;if(d2>(p.r+45)*(p.r+45))continue;const e=Math.max(0,Math.sqrt(d2)-p.r);h=clamp(h,p.h-e*1.1,p.h+e*1.3);}
-  return dmHeld(x,z,h,m||2);}
+  h=dmHeld(x,z,h,m||2);if(m>2)for(const k of DMPAVED){const s=DMSITES[k];if(Math.abs(x-s.x)<s.hw-(k==='castle'?14:1)&&Math.abs(z-s.z)<s.hd-(k==='castle'?14:1))return h-.5;}return h;}
+const DMPAVED=['harbour','piazza','cala','castle'];      /* paved over: the ground as drawn keeps well below */
 
 /* ---- places ---- */
 const DMPLACES=[['Portamare','town',38.46,7.84,.47],['Castelvento','village',35.4,12.4,.28],['Cala Serena','village',41.69,5.25,.3],['Rocca Bianca','village',41,14.22,.25],['Vignola','village',37.4,15.4,.27],['Oliveto','village',33.02,13.2,.26]];
@@ -235,7 +236,10 @@ function dmPlots(){
           let bad=PADS_NEAR(b.x,b.z,Math.max(w,d)/2+1.5)||SHELL_REQ.some(h=>Math.hypot(h.x-b.x,h.z-b.z)<11+Math.hypot(w,d)/2),lo=1e9,hi=-1e9;const cs=Math.cos(b.rot),sn=Math.sin(b.rot);
           for(const a of[-.5,-.17,.17,.5])for(const e of[-.5,0,.5]){if(bad)break;const lx=a*w,lz=e*d,x=b.x+lx*cs+lz*sn,z=b.z-lx*sn+lz*cs,o=roadAt(x,z,q.y);if(o&&(o.r!==r&&o.d<o.r.half+(o.r.cls==='street'?3:.2)||o.d<o.r.half+.15)||dmSiteAt(x,z,1)&&T.name!=='Castelvento'){bad=true;break;}const g=groundH(x,z);lo=Math.min(lo,g);hi=Math.max(hi,g);}
           if(bad||lo<1.4||hi-lo>(T.type==='town'?6:10)||hi>q.y+7){s+=2.2;continue;}
-          b.y=q.y+(r.cls==='street'?.2:.1);b.fl=fl;b.h=(fl>1||T.name!=='Rocca Bianca'?3.5:3.3)+(fl-1)*3.05;b.town=T.name;b.st=c.st;b.seed=sd;b.fd=Math.max(.6,b.y-lo+1.2);b.villa=c.villa||0;b.end=gap>0;b.rd=r.cls;add(b);ok=true;s+=w+gap+.02;}
+          b.y=q.y+(r.cls==='street'?.2:.1);b.fl=fl;b.h=(fl>1||T.name!=='Rocca Bianca'?3.5:3.3)+(fl-1)*3.05;b.town=T.name;b.st=c.st;b.seed=sd;b.fd=Math.max(.6,b.y-lo+1.2);b.villa=c.villa||0;b.end=gap>0;b.rd=r.cls;add(b);ok=true;s+=w+gap+.02;
+          /* in the steep villages there's another row up behind, looking out over the roofs */
+          if((c.st===2||c.st===3)&&rand()<(c.st===2?.72:.4)){const e=set+d+R(3.6,7)+d/2,b2={...b,x:q.x+nx*e,z:q.z+nz*e,seed:rand(),end:true,rd:'back'};delete b2.i;let lo=1e9,hi=-1e9,fr=-1e9,bad=dmBldAt(b2.x,b2.z).some(o=>dmClash(o,b2,-1.2))||PADS_NEAR(b2.x,b2.z,7)||SHELL_REQ.some(h=>Math.hypot(h.x-b2.x,h.z-b2.z)<17)||!!dmSiteAt(b2.x,b2.z,6);for(const a of[-.5,0,.5])for(const v of[-.5,0,.5]){if(bad)break;const lx=a*w,lz=v*d,x=b2.x+lx*cs+lz*sn,z=b2.z-lx*sn+lz*cs,o=roadAt(x,z);if(o&&o.d<o.r.half+1.2){bad=true;break;}const g=groundH(x,z);lo=Math.min(lo,g);hi=Math.max(hi,g);if(v>0)fr=Math.max(fr,g);}
+            if(!bad&&lo>2.5&&hi-lo<8){b2.y=Math.max(fr,hi-3.2)+.15;b2.fl=Math.max(1,fl-(rand()<.4?1:0));b2.h=3.4+(b2.fl-1)*3.05;b2.fd=Math.max(.6,b2.y-lo+1.2);add(b2);}}}
         if(!ok)s+=1.5;}}}
 }
 
@@ -260,4 +264,4 @@ addLand({k:'dalmalio',name:'Dalmalio',...DMB,flag:[0x2f6fb0,0xf4f1e6,0xc8643c],r
   /* the shore on the map, carried on round the outside of the sea; and the island */
   shore:DMC.filter(p=>p[0]>DMB.x0).map(p=>[p[0],p[1]]).concat([[DMB.x1,DMB.z0],[DMB.x1,16000]]),isles:[Array.from({length:24},(_,i)=>[DMFUMO.x+Math.cos(i/24*6.283)*DMFUMO.r,DMFUMO.z+Math.sin(i/24*6.283)*DMFUMO.r])],
   plate:[0x2f6fb0,0xf4f1e6],roads:dalmalioRoads,plots:()=>dmPlots(),row:()=>null,
-  files:['js/dmland.js','js/dmtown.js','js/dmsquare.js','js/dmcoast.js'],stubs:{updateDalmalio(){}}});
+  files:['js/dmland.js','js/dmtown.js','js/dmsquare.js','js/dmcoast.js','js/dmsigns.js'],stubs:{updateDalmalio(){}}});

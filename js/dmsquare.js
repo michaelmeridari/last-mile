@@ -74,7 +74,8 @@ dmLater(function*(){const S=DMSQ.S,Y=S.y;
   for(const k of['n1','n2','w','e']){const B=DMBIG[k],b=new GB(true),f=new DmLeaf(),c={x:B.x,z:B.z};b.at(0,B.y,0,B.rot);f.m=b.m;const P0=dmPalace(b,f,B),g=dmCellMesh(c,b,f,true);DMSTAT.push({m:g,x:B.x,z:B.z,far:6000});const cs=Math.cos(B.rot),sn=Math.sin(B.rot);for(const u of P0){const lx=u-B.w/2,lz=B.d/2-.3;addRect(B.x+lx*cs+lz*sn,B.z-lx*sn+lz*cs,.5,.32,B.rot,B.y-1,B.y+5);}yield;}
   {const B=DMBIG.church,b=new GB(true),f=new DmLeaf();b.at(0,0,0,B.rot);dmChurch(b,f,B);dmStatic(b,B.x,B.z,B.y,0,9000);yield;}
   dmBellTower();yield;dmFountain();yield;
-  {const b=new GB(true),f=new DmLeaf(),r=mulberry(9),y=Y+.035;b.m=null;dmFloor(b,-62,62,-30,46,0,0xd9cbaa,0);
+  {const b=new GB(true),f=new DmLeaf(),r=mulberry(9),y=Y+.035;b.m=null;dmFloor(b,-62,62,-30,38,0,0xd9cbaa,0);
+    {const s2=DMROADS.filter(r=>r.name==='S2'&&!r.tunnel).find(r=>r.pts.some(p=>p.x>38300&&p.x<38500&&p.z<-7500));let q=null;for(const p of s2.pts){if(p.x<38330||p.x>38470)continue;const x=clamp(p.x-38400,-62,62),z=p.z+7674-(s2.half+3)*Math.sign(p.tx)*p.tx,h=p.y+.17-S.y-.035;if(q&&x>q[0])b.quad([q[0],q[2],q[1]],[x,h,z],[x,0,38],[q[0],0,38],0xd9cbaa,[[q[0],q[1],7,0],[x,z,7,0],[x,38,7,0],[q[0],38,7,0]]);q=[x,z,h];}}
     /* a star of darker stone round the fountain, and a border */
     for(let i=0;i<16;i++){const a=i/16*6.283,R=i%2?17:24,w=.55,p=(q,u)=>[Math.sin(a)*q+Math.cos(a)*u,.012,8+Math.cos(a)*q-Math.sin(a)*u];b.quad(p(6.2,-w),p(6.2,w),p(R,w*.3),p(R,-w*.3),0x9a8468);}for(const R of[12,24.3]){const n=48;for(let i=0;i<n;i++){const a=i/n*6.283,e=(i+1)/n*6.283,p=(q,rr)=>[Math.sin(q)*rr,.014,8+Math.cos(q)*rr];b.quad(p(a,R+.35),p(e,R+.35),p(e,R-.35),p(a,R-.35),0xa8926e);}}
     const P=[];for(const[cx,cz,col,n]of[[-33,-10,0xb8442f,7],[-34,22,0x2f5f94,6],[34,18,0x2f6a58,7]])for(let i=0;i<n;i++){const x=cx+(i%4)*3.5-4.5,z=cz+(i>>2)*3.6,t=dmTable(b,x,z,0,r,col);for(let j=0;j<t.k;j++)if(r()<.45){const a=t.a0+j*6.283/t.k;P.push(look(r,{x:x+Math.sin(a)*.85,z:z+Math.cos(a)*.85,yaw:a,pose:10}));}addCirc(38400+x,-7674+z,.35);}
@@ -97,7 +98,7 @@ dmLater(function*(){const T=PLACES.find(p=>p.name==='Castelvento'),L=DMROADS.fin
   const put=(x,z)=>{const a=Math.atan2(x-cx,z-cz),d=Math.hypot(x-cx,z-cz);if(d>135)return;for(let i=0;i<N;i++){let e=Math.abs(i/N*6.2832-((a+6.2832)%6.2832));e=Math.min(e,6.2832-e);if(e<.13)R[i]=Math.max(R[i],d+2.6);}};
   for(const B of DMBLD)if(B.town==='Castelvento'&&!B.k&&!B.out){const c=Math.cos(B.rot),s=Math.sin(B.rot);for(const u of[-.5,.5])for(const v of[-.5,.5])put(B.x+u*B.w*c+v*B.d*s,B.z-u*B.w*s+v*B.d*c);}
   for(let k=0;k<3;k++){const o=R.slice();for(let i=0;i<N;i++)R[i]=Math.max(o[i],(o[(i+1)%N]+o[(i+N-1)%N])/2);}
-  const V=R.map((r,i)=>{const a=i/N*6.2832,x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;return[x,groundH(x,z),z];}),b=new GB(true),TOP=V.map((v,i)=>Math.max(...[-2,-1,0,1,2].map(k=>V[(i+k+N)%N][1]))+6.4);for(let k=0;k<2;k++){const o=TOP.slice();for(let i=0;i<N;i++)TOP[i]=(o[i]*2+o[(i+1)%N]+o[(i+N-1)%N])/4;}
+  const V=R.map((r,i)=>{const a=i/N*6.2832,x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;return[x,groundH(x,z),z];}),b=new GB(true),TOP=V.map((v,i)=>Math.max(...[-2,-1,0,1,2].map(k=>V[(i+k+N)%N][1]))+7.6);for(let k=0;k<2;k++){const o=TOP.slice();for(let i=0;i<N;i++)TOP[i]=(o[i]*2+o[(i+1)%N]+o[(i+N-1)%N])/4;}
   /* where the streets go through */
   const gates=[];for(const r of[L,E])for(let k=1;k<r.n;k++){const p=r.pts[k-1],q=r.pts[k];for(let i=0;i<N;i++){const A=V[i],C=V[(i+1)%N],den=(q.x-p.x)*(C[2]-A[2])-(q.z-p.z)*(C[0]-A[0]);if(Math.abs(den)<1e-6)continue;const t=((A[0]-p.x)*(C[2]-A[2])-(A[2]-p.z)*(C[0]-A[0]))/den,u=((A[0]-p.x)*(q.z-p.z)-(A[2]-p.z)*(q.x-p.x))/den;if(t>=0&&t<=1&&u>=0&&u<=1&&!gates.some(g=>g.i===i))gates.push({i,x:lerp(p.x,q.x,t),z:lerp(p.z,q.z,t),y:lerp(p.y,q.y,t),tx:p.tx,tz:p.tz});}}
   DMSQ.wall={V,TOP,gates};b.m=null;const W=0xc9b48a;
@@ -113,11 +114,11 @@ dmLater(function*(){const T=PLACES.find(p=>p.name==='Castelvento'),L=DMROADS.fin
   dmStatic(b,cx,cz,T.base,0,9000);yield;
   /* the keep */
   {const B=DMBIG.keep,k=new GB(true);k.m=null;const s=.7,w=B.w/2,d=B.d/2,y0=-4;DMK.box(k,-w,y0,-d,w,11,d,W,6,s);DMK.box(k,-w-.35,10.2,-d-.35,w+.35,11.3,d+.35,0xd8c8a0,6,s);const rim=(x0,x1,z0,z1,y)=>{for(const[A,C]of[[[x0,y,z1],[x1,y,z1]],[[x1,y,z1],[x1,y,z0]],[[x1,y,z0],[x0,y,z0]],[[x0,y,z0],[x0,y,z1]]])dmMerlons(k,A,C,0,1.2,1);};rim(-w-.35,w+.35,-d-.35,d+.35,11.3);
-    DMK.box(k,-w+1,11,-d+1,-w+11.5,27,-d+11.5,W,6,s);DMK.box(k,-w+.6,25.8,-d+.6,-w+11.9,27.2,-d+11.9,0xd8c8a0,6,s);rim(-w+.6,-w+11.9,-d+.6,-d+11.9,27.2);dmTower(k,w-1,y0,d-1,3.2,17,.2);dmTower(k,-w+1,y0,d-1,2.6,15,.4);
+    DMK.box(k,-w+1,11,-d+1,-w+11.5,38,-d+11.5,W,6,s);DMK.box(k,-w+.6,36.8,-d+.6,-w+11.9,38.2,-d+11.9,0xd8c8a0,6,s);rim(-w+.6,-w+11.9,-d+.6,-d+11.9,38.2);dmTower(k,w-1,y0,d-1,3.2,17,.2);dmTower(k,-w+1,y0,d-1,2.6,15,.4);
     /* windows, the big door, a flag */
     for(const[x,y,wd,h]of[[-5,5,1.1,2.2],[0,5,1.1,2.2],[4.4,5,1.1,2.2]]){DMK.box(k,x-wd/2-.18,y-.18,d-.02,x+wd/2+.18,y+h+.2,d+.10,0xd8c8a0);DMK.box(k,x-wd/2,y,d-.02,x+wd/2,y+h,d+.13,0x8a9098,4,.3+x*.02);}DMK.box(k,-1.7,0,d-.02,1.7,3.6,d+.3,0xd8c8a0,6,.2);DMK.box(k,-1.3,0,d-.02,1.3,3.2,d+.34,0x4a2f1e);
-    for(const y of[14.5,19.5])for(const u of[-w+4.2,-w+8.4]){DMK.box(k,u-.45,y,-d+11.45,u+.45,y+1.9,-d+11.62,0x8a9098,4,.6);DMK.box(k,-w+11.45,y,-d+(u+w)-.45,-w+11.62,y+1.9,-d+(u+w)+.45,0x8a9098,4,.3);}
-    const fx=-w+6.2,fz=-d+6.2;k.tube([fx,27,fz],[fx,36,fz],.09,.05,6,0xd8d4c8);for(let q=0;q<3;q++)for(const e of[1,-1]){const P_=[[fx+.1+q*1.2,33.2,fz],[fx+1.3+q*1.2,33.2,fz],[fx+1.3+q*1.2,35.6,fz],[fx+.1+q*1.2,35.6,fz]];k.quad(...(e>0?P_:[P_[1],P_[0],P_[3],P_[2]]),[0x2f6fb0,0xf4f1e6,0xc8643c][q]);}
+    for(const y of[14.5,21,28])for(const u of[-w+4.2,-w+8.4]){DMK.box(k,u-.45,y,-d+11.45,u+.45,y+1.9,-d+11.62,0x8a9098,4,.6);DMK.box(k,-w+11.45,y,-d+(u+w)-.45,-w+11.62,y+1.9,-d+(u+w)+.45,0x8a9098,4,.3);}
+    const fx=-w+6.2,fz=-d+6.2;k.tube([fx,38,fz],[fx,47,fz],.09,.05,6,0xd8d4c8);for(let q=0;q<3;q++)for(const e of[1,-1]){const P_=[[fx+.1+q*1.2,44.2,fz],[fx+1.3+q*1.2,44.2,fz],[fx+1.3+q*1.2,46.6,fz],[fx+.1+q*1.2,46.6,fz]];k.quad(...(e>0?P_:[P_[1],P_[0],P_[3],P_[2]]),[0x2f6fb0,0xf4f1e6,0xc8643c][q]);}
     dmStatic(k,B.x,B.z,B.y,B.rot,9000);const g=new GB(true),S=DMSITES.castle;g.m=null;dmFloor(g,-34,34,-26,28,0,0xcdbd98,0);dmStatic(g,S.x,S.z,S.y+.035,0,900);}});
 
 /* ---- the chapels: a white or honey coloured front, a bell in the gable, and in Rocca Bianca a blue dome ---- */

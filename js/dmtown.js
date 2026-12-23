@@ -27,7 +27,7 @@ vec3 stones(vec3 c,vec2 p,float sd,vec2 a){float row=floor(p.y/.29+vn(vec2(p.x*.
   else if(st<4.5){vec3 pn=pane(V,N,sd*97.+floor(vWP.y/3.),.52,p.y);c=pn*mix(1.,.9,vn(p*3.));float cur=smoothstep(.30,.36,abs(p.x-.5))*step(.35,fract(sd*31.));c=mix(c,vec3(.78,.74,.66)*(.35+.5*(1.-uNight)),cur*.55);gE*=1.-.4*cur;}
   else if(st<5.5){float s=fract(p.y/.075),f=smoothstep(.05,.015,a.y);c*=.92+.12*vn(p*vec2(9.,2.)+sd*9.);c*=1.+f*(.30*s-.38*smoothstep(.75,1.,s));float ed=min(min(p.x,B.x-p.x),min(p.y,B.y-p.y));c=mix(c,diffuseColor.rgb*.95,smoothstep(.075,.06,ed));}
   else if(st<6.5)c=stones(c,p,sd,a);
-  else if(st<7.5){vec2 q=p/vec2(.62,.62);q.x+=.5*mod(floor(q.y),2.);float f=smoothstep(.5,.1,max(a.x,a.y)/.62);vec2 e=abs(fract(q)-.5);c*=(.90+.14*vn(p*.23))*(1.+f*((h21(floor(q)+3.)-.5)*.20-.22*smoothstep(.455,.5,max(e.x,e.y))));gE+=c*vec3(1.,.74,.45)*uNight*.10;}
+  else if(st<7.5){c*=.60;vec2 q=p/vec2(.62,.62);q.x+=.5*mod(floor(q.y),2.);float f=smoothstep(.5,.1,max(a.x,a.y)/.62);vec2 e=abs(fract(q)-.5);c*=(.90+.14*vn(p*.23))*(1.+f*((h21(floor(q)+3.)-.5)*.20-.22*smoothstep(.455,.5,max(e.x,e.y))));gE+=c*vec3(1.,.74,.45)*uNight*.10;}
   else if(st<9.5){gE+=vec3(1.,.80,.50)*(.25+1.0*uNight)*c;}
   else{   /* a room behind an opening: shelves and a warm light */
     vec2 it=vec2(p.x/.5,p.y/.55);it.x+=h21(vec2(floor(it.y),sd*61.))*3.;vec2 ii=floor(it),iq=fract(it)-vec2(.5,0.);float ob=step(abs(iq.x),.20+.2*h21(ii+sd))*step(iq.y,.35+.5*h21(ii*1.7+sd))*step(.25,h21(ii+sd*5.));vec3 r=vec3(1.,.80,.54)*(.36+.32*vn(p+sd*20.));r=mix(r,hue(h21(ii+sd*9.))*.4+.1,ob*.75);c=c*r*(.5+.2*p.y);gE+=r*uNight*step(.3,fract(sd*91.))*.75;}
