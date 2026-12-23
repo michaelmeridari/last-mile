@@ -115,7 +115,7 @@ DMRD.kinds.b={n:4,eye:[0,1.20,-.06],ahead:()=>false,
   heard(s,i){if(i&1)return{};if(s.length<10)return null;return{x:30000+d3(s,0)/20,z:d3(s,3)/20-22000,yaw:d2(s,6)/1300,v:(d1(s,8)-12)/4,st:(d1(s,9)-45)/40};},
   mate(m,q){const s=m.s.shf;if(s&&s.hands&&s.hands.id==='P'){q.up=1;const b=DMBO.B[q.i>>1],[x,z]=toWorld(b.sh,DMBK.x-.40,DMBK.z);m.walk.sit=0;m.walk.g.position.set(x,b.sh.y,z);m.walk.g.rotation.set(0,b.yaw-Math.PI/2,0);m.fx=x;m.fz=z;m.fy=b.sh.y;m.fyaw=b.yaw-Math.PI/2;}else q.up=0;},
   gone(o){const b=DMBO.B[o.seat>>1];b.tie=null;if(!(o.seat&1)){b.by=[FT.x,FT.z];b.v=0;}DMBO.h=null;},
-  tick(dt,live){dmbTick(dt,live);},shut(){if(DMBO.vis!==false){DMBO.vis=false;for(const b of DMBO.B)b.g.visible=b.wake.visible=false;}}};
+  tick(dt,live){dmbTick(dt,live);},shut(){if(DMBO.ready&&DMBO.vis!==false){DMBO.vis=false;for(const b of DMBO.B)b.g.visible=b.wake.visible=false;}}};
 /* a landing within reach, going gently */
 function dmbLanding(b){if(Math.abs(b.v)>6)return null;for(const[x,z,yaw]of DMBT.berth){const i=DMBT.berth.findIndex(q=>q[0]===x),o=DMBO.B[1-b.i];if(Math.hypot(b.x-x,b.z-z)<15&&!(o.home&&i===o.i&&i!==b.i&&!dmbIn(o))){const[X,Z,Y]=DMBT.berth[b.i];return{x:X,z:Z,yaw:Y,sx:X-1,sz:-7318.6,sy:0,home:true};}}
   for(const[x,z,yaw,sx,sz,n]of DMBT.land)if(Math.hypot(b.x-x,b.z-z)<16)return{x,z:z+(b.i?.1:0),yaw,sx,sz,sy:0,n};return null;}
