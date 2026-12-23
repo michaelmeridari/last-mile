@@ -9,7 +9,7 @@
      S.hall         its entry in SHELLS, so P.inside and all that goes with it work as in any shop */
 const STHALL={X0:8.6,X1:15,Z0:-2,Z1:22,CX:11.8,CZ:10,CH:3.9,DZ:10.95,DW:.95,TZ:2.62,AZ:13.05,KZ:19.55,
   names:['The Branch Line Café','The Warm Mitten'],
-  front:k=>{const t=k?2.35:2.8,w=k?.62:.8;return[[0,.62,.95,t],[3.95,w,.95,t],[8.6,k?.62:.7,.95,t],[10.95,.95,-.1,k?2.35:2.45],[13.4,.7,.95,t],...(k?[]:[[15.75,.8,.95,t]]),[18,w,.95,t],[20.4,.5,.95,t]];},
+  front:k=>{const t=k?2.35:2.8,w=k?.62:.8;return[[0,.62,.95,t],[3.95,w,.95,t],[8.6,k?.62:.7,.95,t],[10.95,.95,-.1,k?2.35:2.45],[13.95,.7,.95,t],...(k?[]:[[15.75,.8,.95,t]]),[18,w,.95,t],[20.4,.5,.95,t]];},
   back:k=>[[-.4,.5,.95,2.35],[7.75,4.55,.78,2.62],[15.3,.8,.95,2.4],[17.9,.8,.95,2.4]]};
 function hallPieces(ops,z0,z1,y0,y1){const L=[];let z=z0;for(const[c,w,a,b]of ops){L.push([z,c-w,y0,y1]);if(a>y0)L.push([c-w,c+w,y0,a]);L.push([c-w,c+w,b,y1]);z=c+w;}L.push([z,z1,y0,y1]);return L;}
 /* the glazing bars of one opening: far apart in the great window, one down the middle of the others */
@@ -149,7 +149,7 @@ function*hallInside(S,sh){const k=S.k,AL=k===1,g=sh.inner,b=new Room(),gl=new GB
   for(const z of[5.2,9.1]){b.st(9);b.tube([XM,CH,z],[XM,3.02,z],.012,.012,5,DARK);if(AL){for(let i=0;i<18;i++){const a=i/18*6.2832,c=(i+1)/18*6.2832;b.tube([XM+Math.cos(a)*.42,3.0,z+Math.sin(a)*.42],[XM+Math.cos(c)*.42,3.0,z+Math.sin(c)*.42],.028,.028,5,L.beam);}for(let i=0;i<6;i++){const a=i/6*6.2832,x=XM+Math.cos(a)*.42,w=z+Math.sin(a)*.42;b.tube([XM,3.42,z],[x,3.02,w],.008,.008,4,DARK);b.st(0);b.tube([x,3.02,w],[x,3.12,w],.022,.022,7,0xf4ecd8);b.st(6);b.ball(x,3.155,w,.026,0xffd88a,.042);b.st(9);}}else{b.tube([XM,3.02,z],[XM,2.96,z],.05,.09,12,L.brass);b.st(6);b.ball(XM,2.84,z,.155,0xffeac0);}}
   /* ---- each to its own ---- */
   if(AL){picMesh(g,canTex(220,260,(c,w,h)=>{c.fillStyle='#e9e0ca';c.fillRect(0,0,w,h);norvCrest(c,w/2,h/2,200);}),.62,.73,I1-.012,2.55,12.35,-Math.PI/2);
-    b.st(7);for(const s of[-1,1]){const P=t=>[I1-.045+s*.012,lerp(1.25,3.0,t),15.6+s*lerp(.30,-.24,t)],w=(a,c,h,q)=>{const A=P(a),C=P(c),x=I1-.06+s*.012;b.quad([x,A[1],A[2]-h],[x,A[1],A[2]+h],[x,C[1],C[2]+h*q],[x,C[1],C[2]-h*q],0xc8322a);};b.tube(P(0),P(1),.03,.03,4,0xf0d060);w(0,.92,.05,1);w(.92,1,.05,.2);{const c=P(.45);b.box(c[0]-.06,c[1]-.13,c[2]-.045,c[0],c[1]+.13,c[2]+.045,DARK,true);}b.tube([I0+.06,2.72,13.75+s*.02],[I0+.06,2.9,13.75+s*.2],.012,.01,5,0xe8dcc0);}
+    b.st(7);for(const s of[-1,1]){const P=t=>[I1-.045+s*.012,lerp(1.25,3.0,t),16.65+s*lerp(.30,-.24,t)],w=(a,c,h,q)=>{const A=P(a),C=P(c),x=I1-.06+s*.012;b.quad([x,A[1],A[2]-h],[x,A[1],A[2]+h],[x,C[1],C[2]+h*q],[x,C[1],C[2]-h*q],0xc8322a);};b.tube(P(0),P(1),.03,.03,4,0xf0d060);w(0,.92,.05,1);w(.92,1,.05,.2);{const c=P(.45);b.box(c[0]-.06,c[1]-.13,c[2]-.045,c[0],c[1]+.13,c[2]+.045,DARK,true);}b.tube([I0+.06,2.72,13.75+s*.02],[I0+.06,2.9,13.75+s*.2],.012,.01,5,0xe8dcc0);}
     b.st(9);for(let i=0;i<4;i++){const z=AZ+.16,x=I0+.28+i*.24;b.tube([x,2.45,z],[x,2.36,z],.006,.006,4,L.dk);b.tube([x,2.36,z],[x,2.20-i*.015,z],.035,.075+i*.008,12,L.brass);}pic(landscapeTex(1),.86,.64,I1-.62,1.95,AZ+.135,0);
     b.st(3);b.box(XM-.95,.013,13.7,XM+.95,.018,17.9,0x7a2434,true);b.box(XM-.80,.018,13.9,XM+.80,.020,17.7,0xe6dcc6,true);b.box(XM-.68,.020,14.05,XM+.68,.022,17.55,0x8a3040,true);
     /* sledges and a spruce in a tub */
