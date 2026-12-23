@@ -9,6 +9,8 @@
 const NVSITES={};
 /* n: goes up with every change; m: one bit each for the doors, curtains and taps in these two buildings */
 const NVIN={n:0,m:[0,0,0],inn:null,hall:null,pick:'',t:0,spin:0,sv:0,cold:0};
+/* which hotel you wake up in: '' the Lantern, 'norvale' or 'dalmalio'. at: whose desk is asking */
+function innPick(p,at){NVIN.pick=p;try{p?localStorage.setItem('lm-inn',p):localStorage.removeItem('lm-inn');}catch(_){}note(at||'The Golden Chamois',p?'You\'ll wake up here next time':'You\'ll wake up at the Lantern next time');}
 try{const v=localStorage.getItem('lm-inn');NVIN.pick=v==='norvale'||v==='dalmalio'?v:'';}catch(_){}
 const nvFlip=(k,i)=>{NVIN.n=Math.min(1e9,NVIN.n+1);NVIN.m[k]^=1<<i;};
 /* a plot w by d (half sizes) beside a street, as near (tx,tz) as there's room for one */
