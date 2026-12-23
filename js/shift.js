@@ -35,7 +35,7 @@
    In co-op it all travels as one key, PZ, whichever job it is: [job, key, slot, tenths of a second, when each ticket came in,
    my results, what I'm holding, where my hands are, the job's own string]. */
 const JOBS_=[],CARRY={};
-const SHF={on:null,hand:null,work:null,sent:0,dirty:true,best:{},rival:{},last:null};
+const SHF={on:null,hand:null,work:null,sent:0,dirty:true,best:{},rival:{},last:null,low:false};
 function addJob(job,...places){for(const p of places){const j=Object.assign(Object.create(job),p);j.n=JOBS_.length;JOBS_.push(j);}}
 const shiftJob=id=>JOBS_.find(j=>j.id===id);
 try{const b=JSON.parse(localStorage.getItem('lm-shifts')||'{}');for(const k in b.best||{})SHF.best[k]=num(b.best[k],0,9999,0);for(const n of Object.keys(b.rival||{}).slice(0,12)){const c=cleanRival(n);if(c){SHF.rival[c]={};for(const k in b.rival[n])SHF.rival[c][k]=num(b.rival[n][k],0,9999,0);}}}catch(_){}
@@ -106,12 +106,12 @@ const HANDS={l:[0,0,0],r:[0,0,0],lt:0,rt:0};
 function poseHands(W){const c=MYSELF&&MYSELF.walk;if(!c)return;if(!fpHands||fpHands.build!==LOOK[0]){if(fpHands)for(const m of fpHands){scene.remove(m);m.geometry.dispose();}makeFpHands();}
   HANDS.lt=HANDS.rt=.55;HANDS.l=[-.24,.04,.16];HANDS.r=[W.cu,.045,W.cw];W.hands&&W.hands(HANDS);c.g.updateMatrixWorld();_hm.copy(c.g.matrixWorld).invert();
   for(const i of[0,1]){const s=i?1:-1,H=i?HANDS.r:HANDS.l,tilt=i?HANDS.rt:HANDS.lt,e=W.eye,ct=Math.cos(tilt),st=Math.sin(tilt);
-    _h0.set(...W.at(e[0]+s*.23,e[1]-.36,e[2]-.10));_h1.set(...W.at(...H));
+    _h0.set(...W.at(e[0]+s*.27,e[1]-.40,e[2]-.10));_h1.set(...W.at(...H));{const d=_h0.distanceTo(_h1);if(d>.58)_h0.lerp(_h1,(d-.58)/d*.92);}   /* leaning in for the far things */
     /* the hand points from the shoulder to what it's doing, tipped down by `tilt` */
     _hF.subVectors(_h1,_h0);_hF.y=0;_hF.normalize();_h2.copy(_hF).multiplyScalar(ct);_h2.y-=st;_hU.copy(_hF).multiplyScalar(st);_hU.y+=ct;
     /* fingertips on the spot: the wrist is a hand's length back */
     _h1.addScaledVector(_h2,-.135);const m=fpHands[i];_cX.copy(_hU).multiplyScalar(s);_cY.copy(_h2).negate();_cZ.crossVectors(_cX,_cY);_cm.makeBasis(_cX,_cY,_cZ);m.quaternion.setFromRotationMatrix(_cm);m.position.copy(_h1);m.visible=true;
-    _h1.addScaledVector(_h2,-.015);c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);c.mitt[i].visible=false;_hP.set(s*.8,-.55,.3);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*1.12,ARM[1]*1.12,_hP,c.j));}}
+    _h1.addScaledVector(_h2,.010);c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);c.mitt[i].visible=false;_hP.set(s*.8,-.55,.3);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*1.12,ARM[1]*1.12,_hP,c.j));for(const m of[c.ua[i],c.fa[i]]){m.scale.x*=.80;m.scale.z*=.80;}}}
 
 /* ---- every frame. First, straight after the parcels, so what you're holding is in your arms ---- */
 function updateShift(dt,live){
@@ -147,7 +147,7 @@ function shiftRules(S,dt){const j=S.job,c=j.at(),d=Math.hypot(bodyX()-c.x,bodyZ(
   else{const far=d>260;if(!S.warn&&!far)toast(j.who,'"Oi! Shift\'s not over."');S.warn+=dt;if(far||S.warn>22){clockOff('left');return;}}
   if(S.t>j.len&&(!openTickets().length||S.t>j.len+j.more))clockOff('done');}
 /* then, once the camera's been placed: the view from the bench */
-function shiftEye(dt){const W=SHF.work;if(fpHands&&!W&&fpHands[0].visible)for(const m of fpHands)m.visible=false;
+function shiftEye(dt){const W=SHF.work;if(!!W!==SHF.low){SHF.low=!!W;$('prompt').classList.toggle('low',SHF.low);}if(fpHands&&!W&&fpHands[0].visible)for(const m of fpHands)m.visible=false;
   for(const m of COOP.mates.values())shiftApron(m.walk,!!(m.s.shf&&m.s.foot));if(MYSELF)shiftApron(MYSELF.walk,!!SHF.on&&P.foot);
   if(!W)return;
   if(!P.foot||!SHF.on||P.inside!==W.sh||CINE.sit||W.t>.35&&!paused&&!boardOpen&&!phoneOpen&&['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k])){leaveWork();for(const m of fpHands||[])m.visible=false;return;}
