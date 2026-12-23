@@ -1514,5 +1514,48 @@
  "ticket-print": {
   "prompt": "An old station ticket machine stamping and handing out a card ticket.",
   "seconds": 1
+ },
+ "ski-glide-loop": {
+  "prompt": "Seamless loop of skis gliding fast over smooth groomed snow, soft steady hiss, heard from the skier, no wind, no voices, no music.",
+  "seconds": 6,
+  "loop": true
+ },
+ "ski-carve-loop": {
+  "prompt": "Seamless loop of ski edges carving and scraping hard-packed snow, crisp gritty scrape, close up, no voices, no music.",
+  "seconds": 5,
+  "loop": true
+ },
+ "lift-chair-loop": {
+  "prompt": "Seamless loop of riding an open chairlift high over snow: faint cable hum, light mountain breeze, an occasional soft creak, no voices, no music.",
+  "seconds": 10,
+  "loop": true
+ },
+ "lift-seat": {
+  "prompt": "A chairlift chair scooping up a skier: soft thump on a wooden slatted seat and a metal creak.",
+  "seconds": 1.5
+ },
+ "ski-clip": {
+  "prompt": "A ski boot stepping into a ski binding: one firm mechanical double click on snow.",
+  "seconds": 1
+ },
+ "ski-land": {
+  "prompt": "Skis landing from a small jump on packed snow: a soft whump and a short slide.",
+  "seconds": 1.2
+ },
+ "ski-fall": {
+  "prompt": "A skier tumbling harmlessly into soft snow: muffled thumps, skis clattering, snow spraying, no voice.",
+  "seconds": 2
+ },
+ "ski-laugh": {
+  "prompt": "A person laughing breathlessly after falling over in the snow, good humoured, outdoors, no words.",
+  "seconds": 2
+ },
+ "ski-gate": {
+  "prompt": "A quick whoosh of a skier passing close by a slalom pole.",
+  "seconds": 0.6
+ },
+ "ski-go": {
+  "prompt": "A ski race start signal: one long bright electronic beep, outdoors.",
+  "seconds": 1
  }
 }
