@@ -35,7 +35,7 @@ const nvWarm=()=>P.foot?1:BT.cosy*(nvBits()&4?.5:1);
 /* tyre sizes, front then back: radius and half width */
 const NVTR={hack:[.320,.070,.320,.070],lapwing:[.345,.040,.345,.043],pippin:[.228,.052,.228,.052],nightjar:[.335,.050,.335,.054],firecrest:[.330,.050,.330,.055],packhorse:[.340,.050,.340,.054],wayfarer:[.340,.062,.340,.066],corvane:[.310,.060,.315,.080],
   postillion:[.345,.050,.345,.054],silberdistel:[.335,.054,.335,.058],murmel:[.350,.036,.350,.038],bernhard:[.340,.054,.340,.060],ibex:[.350,.056,.335,.072]};
-const _nvg=new Map();let _nvm=null;const nvMat=()=>_nvm||(_nvm=fleetMat(0xffffff));
+const _nvg=new Map();let _nvm=null;const nvMat=()=>{if(!_nvm){_nvm=fleetMat(0xffffff);_nvm.specular.setHex(0x0c0c0c);}return _nvm;};
 const nvGeo=(k,f)=>{let g=_nvg.get(k);if(!g){const b=new BB();f(b);g=b.build();g.userData.keep=true;_nvg.set(k,g);}return g;};
 function nvTread(R,t,stud){return nvGeo('t'+[R,t,stud],b=>{const n=stud?26:30,ry=x=>R-t+Math.sqrt(Math.max(0,1-x*x*.86))*t;for(let k=0;k<n;k++){const a=k/n*6.28319;b.in(new THREE.Matrix4().makeRotationX(a),()=>{
   b.ink('mat');for(const x of k%2?[-.62,0,.62]:[-.34,.34])b.cube(x*t,ry(x)+.001,0,t*(k%2&&!x?.30:.44),.014,R*.135,0,0,-x*.95);

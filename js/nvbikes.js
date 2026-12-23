@@ -67,7 +67,7 @@ postillion(S){const{B,F,T,A,G,X,Y}=S,R=.345,rz=.70,fz=-.775;Object.assign(S.cfg,
   /* leather cuffs in front of your hands */
   for(const s of[-1,1])Y.in(gripMat(s,S.cfg.grip.at,S.cfg.grip.dir,0),()=>{Y.ink('tan');const Q=[];for(let j=0;j<=6;j++){const a=lerp(-1.2,1.15,j/6),l=[];for(let i=0;i<=6;i++){const u=i/6,r=.092*(1-.18*Math.pow(u*2-1,2));l.push([s*lerp(.262,.480,u),.100+Math.sin(a)*r,.070-Math.cos(a)*r*.62+u*.028]);}Q.push(l);}Y.loft(Q,{open:true});Y.ink('lea');Y.pipe(Q[6].filter((_,i)=>i%2===0),.0045,5,12);Y.pipe(Q.map(r=>r[6]),.0045,5,14);});
   flPlate(S,.525,1.065,.12);B.ink('blk').turn([0,.655,.985],[0,.06,1],[[-.05,.030],[.008,.034],[.010,.026]],14);flTailLamp(B.ink('tail'),0,.655,.993,.026);flInds(S,{f:[.190,.985,-.630],r:[.150,.655,.985],in:.55,stalk:'blk',cup:'nic'});B.ink('blk').rod([-.09,.655,.98],[.09,.655,.98],.006);
-  S.tune={ex:[[[.168,.248,.30],[.168,.256,.56],.0495]],spr:[[[.0,.80,-.60],[.0,.79,-.86],.034,'F']],fork:[-1,1].map(s=>[[s*.088,.72,-.585],[s*.0905,.56,-.628],.0205]),drum:[.100,.055,-1],scr:[.125,.095],pod:[.028,.648,-.135,.040]};},
+  S.tune={ex:[[[.168,.248,.30],[.168,.256,.56],.0495]],spr:[-1,1].map(s=>[[s*.090,.742,.495],[s*.090,.826,.495],.0275]),fork:[-1,1].map(s=>[[s*.088,.72,-.585],[s*.0905,.56,-.628],.0205]),drum:[.100,.055,-1],scr:[.125,.095],pod:[.028,.648,-.135,.040]};},
 
 /* 1952: the flat twin. Shaft drive on the right, whitewalls, deep snow-white mudguards */
 silberdistel(S){const{B,F,T,A,G,X,Y}=S,R=.335,rz=.71,fz=-.745;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.98,-.44],rake:.45,hip:[.925,.41],lean:.14,fpl:-.02,foot:[.225,.415,.14],down:[-.37,.10,.17],grip:{at:[.390,1.140,-.300],dir:[.92,.0,.37]},dash:[1.215,-.425],
