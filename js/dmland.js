@@ -34,7 +34,7 @@ const DMBARR=new Map(),DMGAL=[];      /* DMGAL: the galleries, {r,i,n,s} */
 const dmInGal=(r,i)=>DMGAL.some(g=>g.r===r&&i>=g.i-1&&i<=g.i+g.n+1);
 dmLater(function*(){dmGalFind();yield;for(const r of DMROADS){if(r.tunnel||r.cls==='street'||r.cls==='roundabout'||r.cls==='pad')continue;for(const s of[-1,1]){yield;const town=r.cls==='paved';
     const need=r.pts.map((p,i)=>{if(p.br||dmInGal(r,i))return false;const at=e=>groundH(p.x-p.tz*s*(r.half+e),p.z+p.tx*s*(r.half+e));return p.y-at(6)>1.9||p.y-at(11)>(town?3.2:4);});
-    const open=r.pts.map((p,i)=>{const x=p.x-p.tz*s*(r.half+1.4),z=p.z+p.tx*s*(r.half+1.4),q=roadAt(x,z,p.y);if(q&&q.d<q.r.half+1.2&&Math.abs(q.y-p.y)<3)return false;return!DMBLD.some(b=>Math.abs(b.x-x)<12&&Math.abs(b.z-z)<12&&dmInside(b,x,z,.5));});
+    const open=r.pts.map((p,i)=>{const x=p.x-p.tz*s*(r.half+1.4),z=p.z+p.tx*s*(r.half+1.4),q=roadAt(x,z,p.y);if(q&&q.d<q.r.half+1.2&&Math.abs(q.y-p.y)<3)return false;return!dmBldAt(x,z).some(b=>dmInside(b,x,z,.5));});
     const f=need.map((_,i)=>open[i]&&(need[i]||need[i-1]||need[i+1]||need[i-2]||need[i+2]||need[i-3]||need[i+3]));
     for(let i=0;i<r.n;i++){if(!f[i])continue;let j=i;while(j<r.n-1&&f[j+1])j++;if(j-i>=3)for(let k=i+1;k<=j;k++){const a=r.pts[k-1],b=r.pts[k];dmTile(DMBARR,(a.x+b.x)/2,(a.z+b.z)/2,{r,k,s,a:k===i+1,z:k===j,rail:r.cls==='motorway'||r.cls==='slip'});
           const o=r.half+.95;addRect((a.x+b.x)/2-(a.tz+b.tz)/2*s*o,(a.z+b.z)/2+(a.tx+b.tx)/2*s*o,.3,(b.s-a.s)/2+.3,Math.atan2(b.x-a.x,b.z-a.z),a.y-2.5,a.y+3);}
@@ -137,13 +137,13 @@ function dmFieldsIn(ti,tj){const out=[],x0=ti*TILE,z0=tj*TILE,R=TILE/2+100,c=[x0
 /* a field's heights on a coarse grid, read in between */
 function dmFieldH(f){if(f.H)return f.H;const n=11,m=9,H=new Float32Array(n*m);for(let b=0;b<m;b++)for(let a=0;a<n;a++){const[x,z]=dmFieldXZ((f.i+a/(n-1))*DMFW,(f.j+b/(m-1))*DMFH);H[b*n+a]=groundH(x,z);}
   return f.H=(u,v)=>{const a=clamp(u/DMFW*(n-1),0,n-1.001),b=clamp(v/DMFH*(m-1),0,m-1.001),i=Math.floor(a),j=Math.floor(b),p=a-i,q=b-j;return lerp(lerp(H[j*n+i],H[j*n+i+1],p),lerp(H[(j+1)*n+i],H[(j+1)*n+i+1],p),q);};}
-const dmClear=(x,z,m)=>dmEdge(x,z)>m&&plotFree(x,z,1)&&!PADS_NEAR(x,z,4)&&!DMBLD.some(b=>Math.abs(b.x-x)<11&&Math.abs(b.z-z)<11);
+const dmClear=(x,z,m)=>dmEdge(x,z)>m&&plotFree(x,z,1)&&!PADS_NEAR(x,z,4)&&!dmBldAt(x,z).some(b=>dmInside(b,x,z,2.2));
 /* red earth under the vines and olives, gold under the corn: worked into the ground colours */
 {const was=dmColour;DML_.colour=(x,z,h,sl,C)=>{was(x,z,h,sl,C);if(h<4)return;const f=dmFieldOf(x,z);if(f){const dx=x-DMB.x0,dz=z-DMB.z0,u=(dx*DMF_C+dz*DMF_S)/DMFW-f.i,v=(-dx*DMF_S+dz*DMF_C)/DMFH-f.j,e=Math.min(u,1-u,v,1-v),w=smooth(.02,.09,e)*(sl>.45?.3:1);if(f.kind==='wheat')_c1.setRGB(.74,.60,.31);else if(f.kind==='olive')_c1.setRGB(.60,.47,.29);else if(f.kind==='lav')_c1.setRGB(.52,.44,.38);else _c1.setRGB(.59,.40,.25);C.lerp(_c1,w*.72);}};}
 
 /* rows along the roads: cypresses up the lanes, palms on the front, oleanders by the S1 */
 const DMAV=new Map();
-dmLater(function*(){const rnd_=mulberry(515),row=(r,s0,s1,gap,off,kind,size,both,skip)=>{for(let s=s0;s<s1;s+=gap)for(const e of both?[-1,1]:[1]){const p=roadAlong(r,s),x=p.x-p.tz*e*(r.half+off),z=p.z+p.tx*e*(r.half+off);if(rnd_()<(skip||0)||p.br)continue;const y=groundH(x,z);if(Math.abs(y-p.y)>3.2||dmEdge(x,z)<1.2||doorway(x,z)||SHELL_REQ.some(h=>Math.hypot(h.x-x,h.z-z)<17)||COURTS.some(c=>Math.hypot(c.cx-x,c.cz-z)<15)||DMBLD.some(b=>Math.abs(b.x-x)<12&&Math.abs(b.z-z)<12&&dmInside(b,x,z,1.3)))continue;
+dmLater(function*(){const rnd_=mulberry(515),row=(r,s0,s1,gap,off,kind,size,both,skip)=>{for(let s=s0;s<s1;s+=gap)for(const e of both?[-1,1]:[1]){const p=roadAlong(r,s),x=p.x-p.tz*e*(r.half+off),z=p.z+p.tx*e*(r.half+off);if(rnd_()<(skip||0)||p.br)continue;const y=groundH(x,z);if(Math.abs(y-p.y)>3.2||dmEdge(x,z)<1.2||doorway(x,z)||SHELL_REQ.some(h=>Math.hypot(h.x-x,h.z-z)<17)||COURTS.some(c=>Math.hypot(c.cx-x,c.cz-z)<15)||dmBldAt(x,z).some(b=>dmInside(b,x,z,1.3)))continue;
       dmTile(DMAV,x,z,{kind,x,y:y-.1,z,rot:rnd_()*6.28,v:Math.floor(rnd_()*3),tint:rnd_()-.5,size:size*(.86+rnd_()*.28)});}},R=(n,k)=>DMROADS.filter(r=>r.name===n&&!r.tunnel)[k||0],near=(r,e,n)=>{const[x,z]=dmP(e,n);let b=0,bd=1e12;for(const p of r.pts){const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=p.s;}}return b;};
   for(const n of['Olive Lane','Winery Lane'])row(R(n),16,R(n).len-8,8,2.3,'cypress',9.5,true);row(R('White Lane'),14,R('White Lane').len,9,2.1,'lavender',.8,true);row(R('Festamar Drive'),12,R('Festamar Drive').len-20,14,3,'palm',9.5,true);yield;
   {const r=R('S3',0),a=near(r,36.95,14.4),b=near(r,37.24,15.12);row(r,a,b,13,3,'cypress',11.5,true,.05);row(r,near(r,33.2,13.62),near(r,33.12,13.48),12,3,'cypress',10,true);}{const r=R('S4',1);row(r,near(r,37.8,14.25),near(r,37.47,15.02),14,3,'cypress',11.5,true,.05);row(r,40,near(r,38.24,11.2),24,3.6,'upine',11,true,.15);}yield;
@@ -180,7 +180,7 @@ TILE_HOOKS.push({build(ti,tj){if(landOf(ti*TILE+9,tj*TILE+9)!=='dalmalio')return
           const W_=X.map(([u,v])=>{const[x,z]=dmFieldXZ(f.i*DMFW+u,f.j*DMFH+v);return[x-ox,y-.35,z-oz];}),mx=(W_[0][0]+W_[1][0])/2+ox,mz=(W_[0][2]+W_[1][2])/2+oz;if(mx<ox||mx>=ox+TILE||mz<oz||mz>=oz+TILE||dmEdge(mx,mz)<9||PADS_NEAR(mx,mz,6))continue;wallRun(p,W_,rand);}}}}
   if(!p.k)return null;const g=new THREE.Group();g.position.set(ox,0,oz);const m=new THREE.Mesh(p.build(),floraMat);m.userData.own=true;m.castShadow=GFX.q>=2;m.receiveShadow=true;g.add(m);g.userData.flora=true;return g;}});
 /* dry grass, thicker by the road, with poppies and daisies in it */
-DML_.grass=(x,y,z,r,col)=>{if(y<3)return 0;const e=dmEdge(x,z);if(e<1.1)return 0;if(e<30){const a=groundH(x+1.2,z);if(Math.abs(a-y)>1.1)return 0;}const f=dmFieldOf(x,z);if(!plotFree(x,z,1)||DMBLD.some(b=>Math.abs(b.x-x)<9&&Math.abs(b.z-z)<9))return 0;const q=r();
+DML_.grass=(x,y,z,r,col)=>{if(y<3)return 0;const e=dmEdge(x,z);if(e<1.1)return 0;if(e<30){const a=groundH(x+1.2,z);if(Math.abs(a-y)>1.1)return 0;}const f=dmFieldOf(x,z);if(!plotFree(x,z,1)||dmSiteAt(x,z,2)||dmBldAt(x,z).some(b=>dmInside(b,x,z,.6)))return 0;const q=r();
   if(f&&f.kind==='wheat'){col.setRGB(.82,.66,.33).multiplyScalar(.85+r()*.3);return .75+q*.25;}if(f&&f.kind==='vine'&&q<.7)return 0;if(q>(vnoise(x/13,z/13)>.4?.8:.34))return 0;
   col.setRGB(.70,.60,.33).multiplyScalar(.78+r()*.42);const s=r();if(s<.05)col.setRGB(.86,.20,.12);else if(s<.08)col.setRGB(.95,.93,.85);else if(s<.11)col.setRGB(.92,.74,.18);else if(s<.3)col.setRGB(.50,.52,.26);return(.22+r()*.34)*(e<7?1.15:1);};
 

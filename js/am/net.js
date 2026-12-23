@@ -351,7 +351,7 @@ const LINES={
   pedestrian:'tar=vec3(.50,.46,.40)*(.86+.2*h21(floor(vec2(m/.6,vRd.y/.9+floor(m/.6)*.5))));vec2 sl=abs(fract(vec2(m/.6,vRd.y/.9+floor(m/.6)*.5))-.5);float ga=fwidth(m)*1.6;tar*=1.-.3*max(smoothstep(.5-.03-ga,.5,sl.x),smoothstep(.5-.02-ga,.5,sl.y))*smoothstep(.5,.05,ga);',
   pad:'w+=(ln(abs(am-17.5),0.,2.6)>.5?ln(mod(vRd.y,2.7),1.35,.05):0.)+ln(am,14.9,.04);'};
 LINES.track='tar*=.86;float kb=smoothstep(H-.95,H-.85,am);tar=mix(tar,mix(vec3(.72,.12,.10),vec3(.86,.85,.82),step(.5,fract(vRd.y/3.))),kb);w+=ln(am,H-1.1,.06);';
-LINES.paved='vec2 st=vec2(m/.23,vRd.y/.17);st.y+=.5*mod(floor(st.x),2.);float sg=h21(floor(st)),sf=smoothstep(.45,.08,max(fwidth(st.x),fwidth(st.y))*.45);vec2 se=abs(fract(st)-.5);tar=mix(vec3(.40,.365,.31),vec3(.56,.52,.45),n1*.6+.2)*(1.+sf*((sg-.5)*.34-.42*smoothstep(.36,.5,max(se.x,se.y))));tar=mix(tar,vec3(.62,.585,.51)*(.9+.2*h21(vec2(floor(vRd.y/.8),2.))),smoothstep(H-.42,H-.38,am));tar*=1.-.12*smoothstep(.45,.0,abs(am-.0))*sf;';      /* setts with a flat kerb: Dalmalio's old streets */
+LINES.paved='vec2 st=vec2(m/.23,vRd.y/.17);st.y+=.5*mod(floor(st.x),2.);float sg=h21(floor(st)),sf=smoothstep(.45,.08,max(fwidth(st.x),fwidth(st.y))*.45);vec2 se=abs(fract(st)-.5);tar=mix(vec3(.46,.41,.33),vec3(.60,.545,.45),n1*.6+.2)*(1.+sf*((sg-.5)*.34-.42*smoothstep(.36,.5,max(se.x,se.y))));tar=mix(tar,vec3(.62,.585,.51)*(.9+.2*h21(vec2(floor(vRd.y/.8),2.))),smoothstep(H-.42,H-.38,am));tar*=1.-.12*smoothstep(.45,.0,abs(am-.0))*sf;';      /* setts with a flat kerb: Dalmalio's old streets */
 LINES.bridge=LINES.a;LINES.promenade=LINES.pedestrian;
 function roadMatFor(cls){
   const m=new THREE.MeshPhongMaterial({color:0xffffff,specular:0x111111,shininess:20});
