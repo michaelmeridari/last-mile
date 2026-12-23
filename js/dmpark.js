@@ -26,8 +26,10 @@ const dmLamp=(x,z,r,c)=>DMP.lamps.push([x,z,r,c]);
 function dmPaint(){const g=dmLC.getContext('2d');g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,520,380);g.globalCompositeOperation='lighter';
   for(const[x,z,r,c]of DMP.lamps){const X=x+260,Z=z+190,q=g.createRadialGradient(X,Z,0,X,Z,r),k=a=>`rgba(${c.map(v=>Math.round(clamp(v,0,1)*255)).join()},${a})`;q.addColorStop(0,k(.72));q.addColorStop(.25,k(.46));q.addColorStop(.6,k(.15));q.addColorStop(1,k(0));g.fillStyle=q;g.fillRect(X-r,Z-r,r*2,r*2);}
   dmLT.needsUpdate=true;DMP.lampN=DMP.lamps.length;}
-const DM_EM='totalEmissiveRadiance+=diffuseColor.rgb*(dmLit(vWP)*2.1+vec3(.17,.14,.18))*uNight;';
-const dmMake=(key,o,x)=>worldFX(new THREE.MeshPhongMaterial(Object.assign({vertexColors:true,specular:0x141414,shininess:22},o)),Object.assign({key,uniforms:DMU,frag:DM_GL,color:'diffuseColor.rgb*=.86;',emissive:DM_EM},x||{}));
+/* indoors at Nonna's Attic (dmghost.js) the sun doesn't reach: x0,z0,x1,z1 in the park's space */
+DMU.uGh={value:new THREE.Vector4(-191.6,-8.6,-142.4,33.6)};const DM_GH='uniform vec4 uGh;float dmIn(vec3 w){vec3 p=w-uPk;return step(uGh.x,p.x)*step(p.x,uGh.z)*step(uGh.y,p.z)*step(p.z,uGh.w)*step(p.y,6.4);}\n';
+const DM_EM='totalEmissiveRadiance+=diffuseColor.rgb*(dmLit(vWP)*2.1+vec3(.17,.14,.18))*max(uNight,dmIn(vWP)*.8);';
+const dmMake=(key,o,x)=>worldFX(new THREE.MeshPhongMaterial(Object.assign({vertexColors:true,specular:0x141414,shininess:22},o)),Object.assign({key,uniforms:DMU,frag:DM_GL+DM_GH,color:'diffuseColor.rgb*=.86*(1.-.75*dmIn(vWP));',emissive:DM_EM},x||{}));
 /* each with a twin for instanced meshes (three.js works a shared one out afresh every time it changes over), which always have a colour each */
 const dmPair=(...a)=>{const m=dmMake(...a);m.userData.I=dmMake(...a);return m;};
 const dmMat=dmPair('dmm',{}),dmGloss=dmPair('dmg',{specular:0x666666,shininess:70}),dmTwo=dmPair('dm2',{side:THREE.DoubleSide,specular:0});
@@ -37,7 +39,7 @@ const dmCloth=dmPair('dmc',{side:THREE.DoubleSide,specular:0},{vert:'attribute f
 /* lit from inside: globes, tubes and the like */
 const dmGlowM=worldFX(new THREE.MeshBasicMaterial({vertexColors:true}),{key:'dmglow',beam:false,color:'diffuseColor.rgb*=mix(.78,1.25,uNight);'});dmGlowM.userData.I=worldFX(new THREE.MeshBasicMaterial({vertexColors:true}),{key:'dmglow',beam:false,color:'diffuseColor.rgb*=mix(.78,1.25,uNight);'});
 /* people under the same lights */
-const dmPpl=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0}),{key:'dmppl',vert:PPL_VERT,vertMain:PPL_MAIN,noFlip:true,uniforms:DMU,frag:'varying vec3 vPC,vWN;varying float vAcc;'+DM_GL,color:'diffuseColor.rgb=vPC*(.93+.12*vn(vWP.xz*30.+vWP.y*40.));',emissive:DM_EM});
+const dmPpl=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0}),{key:'dmppl',vert:PPL_VERT,vertMain:PPL_MAIN,noFlip:true,uniforms:DMU,frag:'varying vec3 vPC,vWN;varying float vAcc;'+DM_GL+DM_GH,color:'diffuseColor.rgb=vPC*(.93+.12*vn(vWP.xz*30.+vWP.y*40.))*(1.-.75*dmIn(vWP));',emissive:DM_EM});
 
 /* ================= bulbs: hundreds of little coloured lamps in one go =================
    [x,y,z,colour,size,ph]: ph -1 steady, 0 to 3.99 running along in fours, 10 and up twinkling */
@@ -139,7 +141,7 @@ const dmPathD=(x,z)=>{let d=99;for(const p of DMPATH){const dx=p[2]-p[0],dz=p[3]
 dmSoon(function*(){const N=520,M=380,D=new Uint8Array(N*M*4);for(let j=0;j<M;j++){for(let i=0;i<N;i++){const x=i+.5-260,z=j+.5-190,k=(j*N+i)*4;D[k]=clamp(128-dmPathD(x,z)*16,0,255);D[k+1]=clamp(128-(118-z+Math.sin(x*.05)*2.4+Math.sin(x*.017+2)*3)*10,0,255);D[k+3]=255;}if(j%24===23)yield;}
   const T=new THREE.DataTexture(D,N,M,THREE.RGBAFormat);T.magFilter=T.minFilter=THREE.LinearFilter;T.needsUpdate=true;
   const g=new THREE.PlaneGeometry(506,372,46,34);g.rotateX(-Math.PI/2);const mat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-30}),{key:'dmground',uniforms:Object.assign({uZn:{value:T}},DMU),
-    frag:DM_GL+`uniform sampler2D uZn;
+    frag:DM_GL+DM_GH+`uniform sampler2D uZn;
     vec3 dmFloor(vec2 p,float dist){vec4 q=texture2D(uZn,p/vec2(520.,380.)+.5);float d=(.50196-q.r)*15.94,sa=(q.g-.50196)*25.5,far=smoothstep(30.,140.,dist);
       float n1=vn(p*.33),n2=vn(p*2.3),n3=vn(p*11.);
       vec3 grass=mix(vec3(.30,.43,.16),vec3(.40,.50,.20),n1);grass*=.94+.10*step(.5,fract(p.x/7.));grass*=mix(.80+.40*n3,1.,far)*(.9+.2*n2);grass=mix(grass,vec3(.56,.52,.28),smoothstep(.62,.9,vn(p*.09+7.))*.45);
@@ -166,6 +168,7 @@ function dmFrond(g,x,y,z,a,l,w,up,drop,col,S){const n=6,ca=Math.cos(a),sa=Math.s
 {/* a cypress */const g=new GB(),r=mulberry(33);g.tube([0,-.2,0],[0,1,0],.13,.12,6,0x6a4a34);const R_=[[.02,.5],[.62,.9],[.80,1.8],[.78,3.2],[.62,5],[.36,6.8],[.02,8.2]];dmPot(g,0,0,0,R_.map(([a,b])=>[a*.8,b]),9,(j,i)=>new THREE.Color(.13,.24,.11).multiplyScalar(.85+.4*r()+.04*j));DMG.cyp=g.build();}
 {/* an oleander or bougainvillea bush in flower */const mk=(c1,c2,sd)=>{const g=new GB(),r=mulberry(sd);for(let i=0;i<9;i++){const a=i*2.4,q=.55*Math.sqrt(i/9);g.geo(new THREE.IcosahedronGeometry(.42+r()*.14,1),(C)=>C.setRGB(.24,.38,.15).multiplyScalar(.75+.5*r()),new THREE.Matrix4().setPosition(Math.cos(a)*q,.36+.34*(1-q)+r()*.1,Math.sin(a)*q));}
    for(let i=0;i<70;i++){const a=r()*6.28,e=r()*1.4,R=.86,x=Math.cos(a)*Math.cos(e)*R,y=.42+Math.sin(e)*.62,z=Math.sin(a)*Math.cos(e)*R,s=.05+.03*r();g.quad([x-s,y-s,z+s],[x+s,y-s,z-s],[x+s,y+s,z-s],[x-s,y+s,z+s],r()<.7?c1:c2);}return g.build();};DMG.bush=[mk(0xe0408a,0xf28ab8,34),mk(0xf4ead2,0xe79aa6,35),mk(0xe8742e,0xf2b632,36)];}
+{/* a clump of bedding: leaves and a dozen flowers */DMG.bed=[[0xf0d048,0xe8742e],[0xe0408a,0xf6f2e8],[0x7a6ad8,0xb0a0f0]].map(([a,b],k)=>{const g=new GB(),r=mulberry(40+k);for(let i=0;i<9;i++)dmFrond(g,0,.02,0,i*2.4+r(),.42,.10,.85,.6,i%2?0x4d7a35:0x5f8a3a);for(let i=0;i<13;i++){const t=i*2.4,q=.46*Math.sqrt(i/13),x=Math.cos(t)*q,z=Math.sin(t)*q,y=.30+.16*r(),s=.062,c=r()<.65?a:b;g.quad([x-s,y,z+s],[x+s,y,z+s],[x+s,y+.02,z-s],[x-s,y+.02,z-s],c);g.quad([x-s,y-.05,z],[x+s,y-.05,z],[x+s,y+.06,z],[x-s,y+.06,z],c);}return g.build();});}
 {/* a round terracotta tub with an agave, and one with geraniums */const g=new GB();dmPot(g,0,0,0,[[.34,0],[.50,.62],[.56,.62],[.56,.74],[.46,.74],[.44,.66],[0,.66]],14,[DMC.terra,0xb4552f,0xb4552f,0xd07a50,0x9a4a2a,0x5a3a26]);for(let i=0;i<16;i++)dmFrond(g,0,.66,0,i*2.4,.62+.1*(i%3),.085,1.5-i*.07,.5,i%2?0x7fa08a:0x6a917c);DMG.agave=g.build();
  const h=new GB(),r=mulberry(38);dmPot(h,0,0,0,[[.34,0],[.50,.62],[.56,.62],[.56,.74],[.46,.74],[.44,.66],[0,.66]],14,[DMC.sea,DMC.sea,0xf4ead2,DMC.sea,0x23406e,0x5a3a26]);for(let i=0;i<9;i++){const a=i*2.4,q=.30*Math.sqrt(i/9);h.geo(new THREE.IcosahedronGeometry(.20,0),C=>C.setRGB(.26,.42,.17).multiplyScalar(.8+.4*r()),new THREE.Matrix4().setPosition(Math.cos(a)*q,.80,Math.sin(a)*q));}for(let i=0;i<26;i++){const a=r()*6.28,q=.46*Math.sqrt(r());h.geo(new THREE.IcosahedronGeometry(.065,0),i%5?0xe0352f:0xf28ab8,new THREE.Matrix4().setPosition(Math.cos(a)*q,.98+.12*(1-q)+r()*.06,Math.sin(a)*q));}DMG.pot=h.build();}
 {/* bench, bin, lamp with three globes */const g=new GB();for(const s of[-1,1]){g.box(s*.78-.03,0,-.22,s*.78+.03,.42,.22,DMC.navy,true);g.tube([s*.78,.42,.20],[s*.78,.92,.32],.025,.025,6,DMC.navy);g.tube([s*.78,.62,-.20],[s*.78,.62,.22],.022,.022,6,DMC.navy);g.tube([s*.78,.42,-.20],[s*.78,.62,-.20],.02,.02,6,DMC.navy);}
@@ -219,7 +222,7 @@ dmSoon(function*(){const g=new GB(),r=mulberry(909),W=DMC;
   wall(-250,-180,-19,-180);wall(19,-180,250,-180);yield;wall(-250,-180,-250,183);wall(250,-180,250,183);yield;wall(-250,183,250,183);dmMesh(g);yield;
   const list=(k,a)=>a;const free=(x,z,m)=>dmPathD(x,z)>m&&!DMP.keep.some(q=>Math.abs(x-q[0])<q[2]+m&&Math.abs(z-q[1])<q[3]+m);
   /* ground wanted by rides and stalls: [x,z,half,half] */
-  DMP.keep=[[0,-176,20,10],[-168,14,34,30],[72,12,22,14],[-72,14,14,14],[0,50,20,14],[180,20,58,42],[0,148,250,36],[0,-55,12,12],[-11,-127,4,44],[11,-127,4,44],[-85,-66,40,6],[85,-66,34,6],[-85,-44,40,6],[162,-66,16,12],[-176,-66,14,10]];
+  DMP.keep=[[0,-176,20,10],[-166,12,32,26],[72,12,22,14],[-72,14,14,14],[0,50,20,14],[142,20,14,22],[188,48,24,9],[190,-12,34,6],[224,18,8,34],[214,20,3,3],[0,148,250,36],[0,-55,12,12],[-11,-127,4,44],[11,-127,4,44],[-85,-66,40,6],[85,-66,34,6],[-85,-44,40,6],[162,-66,16,12],[-176,-66,14,10]];
   /* trees: avenues where they were meant, the rest where there's room */
   const palms=[],pines=[],cyps=[],bush=[[],[],[]],pots=[],agv=[],put=(L,x,z,s,rad)=>{L.push([x,z,r()*6.28,s||1]);if(rad)dmPost(x,z,rad);};
   for(let z=-168;z<-88;z+=16)for(const s of[-1,1])put(palms,s*17.5,z,.95+r()*.2,.28);
@@ -228,9 +231,11 @@ dmSoon(function*(){const g=new GB(),r=mulberry(909),W=DMC;
   for(let x=-240;x<=240;x+=7.5)if(Math.abs(x)>26)put(cyps,x,-172-r()*1.5,.85+r()*.4,.45);for(let z=-164;z<104;z+=8)for(const s of[-1,1])put(cyps,s*(243+r()*2),z,.85+r()*.4,.45);yield;
   for(let i=0,n=0;i<900&&n<46;i++){const x=(r()-.5)*470,z=-168+r()*270;if(!free(x,z,5)||pines.some(q=>Math.hypot(q[0]-x,q[1]-z)<13))continue;put(pines,x,z,.8+r()*.45,.42);n++;}
   for(let i=0,n=0;i<4000&&n<330;i++){const x=(r()-.5)*480,z=-172+r()*278,d=dmPathD(x,z);if(!free(x,z,.9)||d>9&&r()<.86)continue;bush[Math.floor(vnoise(x/16,z/16)*2.99)].push([x,z,r()*6.28,.7+r()*.7]);n++;}yield;
+  /* borders of flowers along the paths, in runs of one kind */
+  const beds=[[],[],[]];for(let x=-240;x<242;x+=1.05)for(let z=-172;z<106;z+=1.05){const X=x+(r()-.5)*.5,Z=z+(r()-.5)*.5,d=dmPathD(X,Z);if(d<.75||d>2.3||vnoise(X/13+5,Z/13)<.46||!free(X,Z,.6))continue;beds[Math.floor(vnoise(X/22+40,Z/22)*2.99)].push([X,Z,r()*6.28,.85+r()*.4]);}yield;
   for(let i=0;i<8;i++){const a=i/8*6.283+.39;pots.push([Math.cos(a)*16,-55+Math.sin(a)*16,0,1.15]);}for(const s of[-1,1]){for(const z of[-160,-100])agv.push([s*6.3,z,0,1.1]);for(let i=0;i<9;i++)(i%2?pots:agv).push([s*(24+i*22),92.9,0,1.05]);for(const z of[-40,8,60,84])pots.push([s*(z<20?115:122.5)+(s<0?-4:0),z,0,1]);}
   for(const[x,z]of[...pots,...agv])dmPost(x,z,.55);
-  dmMany(DMG.palmT,dmMat,palms);const F=dmMany(DMG.palmF,dmCloth,palms);dmMany(DMG.pine,dmMat,pines);dmMany(DMG.cyp,dmMat,cyps);bush.forEach((l,i)=>dmMany(DMG.bush[i],dmTwo,l));dmMany(DMG.pot,dmMat,pots);dmMany(DMG.agave,dmTwo,agv);yield;
+  dmMany(DMG.palmT,dmMat,palms);const F=dmMany(DMG.palmF,dmCloth,palms);dmMany(DMG.pine,dmMat,pines);dmMany(DMG.cyp,dmMat,cyps);bush.forEach((l,i)=>dmMany(DMG.bush[i],dmTwo,l));beds.forEach((l,i)=>dmMany(DMG.bed[i],dmTwo,l));dmMany(DMG.pot,dmMat,pots);dmMany(DMG.agave,dmTwo,agv);yield;
   /* benches (you can sit on them: SEATS, people.js), bins and lamps */
   const bn=[],bins=[],lam=[],bench=(x,z,a)=>{bn.push([x,z,a]);for(const o of[-.45,.45]){const[X,Z]=dmW(x+Math.cos(a)*o,z-Math.sin(a)*o);SEATS.push({x:X,y:DMP.Y+.005,z:Z,yaw:a});}dmSolid(x,z,.9,.18,a,-1,.8);};
   for(let i=0;i<8;i++){const a=i/8*6.283+.196;if(Math.abs(Math.cos(a))>.9||Math.abs(Math.sin(a))>.9)continue;bench(Math.cos(a)*28.4,-55+Math.sin(a)*28.4,Math.atan2(Math.cos(a),Math.sin(a)));}
