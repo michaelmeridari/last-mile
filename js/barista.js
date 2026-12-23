@@ -100,12 +100,12 @@ const BAK=[
   end:['"You can come again. You can come tomorrow, if I\'m honest."','"My feet are singing. Not a nice song."','"Nobody\'s been scalded and the biscuits balanced. That\'s a good day."'],
   poor:['"Well, the cups are clean."','"I\'ve had worse shifts. There was the time with the seagull."'],
   text:['Hello, it\'s Bev at the Kestrel Bay Café, by the harbour. Maud gave me your number, I hope that\'s all right.','My barista\'s run off with a trawlerman. Six minutes on the machine, cash at the end, and there\'s room for two if you\'ve got your mate with you.','No experience needed. I can tell you haven\'t got any, I\'ve seen you ride.'],
-  reg:[{n:'Old Terry',d:'te',st:1,s:3,ask:'"The usual. And don\'t be shy with the bag."',ok:'"You could creosote a fence with that. Lovely."',no:'"This isn\'t my tea. This is somebody\'s bath."'},
-   {n:'Skipper Nan',d:'am',v:'p',b:1,ask:'"Usual, please. The tide won\'t wait and nor will the crabs."',ok:'"Hot, black and quick. Like my first boat."',no:'"I\'ll drink it. I\'ve drunk seawater."'},
-   {n:'The Vicar',d:'mo',m:1,ask:'"The usual. He sees everything, so I may as well have the big one."',ok:'"Bless you. No, really. That\'s an actual blessing."',no:'"I forgive you. It\'s more or less my job."'},
-   {n:'Priya',d:'fw',oat:1,art:'leaf',ask:'"My usual, with the leaf. I send them to my mum."',ok:'"She\'s going to frame this one."',no:'"Mum\'s going to ring me about this."'},
-   {n:'Big Alan',d:'es',b:1,ask:'"The usual. Yes, the little one. I like to feel enormous."',ok:'"Look at it in my hand. Look at it! Magnificent."',no:'"Normally I feel like a giant. Today I just feel tall."'},
-   {n:'Dilys',d:'la',vv:1,art:'heart',ask:'"Usual, with the heart on. Somebody has to."',ok:'"Oh, that\'s the nicest thing anybody\'s done since the bins got emptied."',no:'"It\'s all right. I\'ve been let down by better."'}],
+  reg:[{n:'Old Terry',lk:{kind:'casual',top:0x5a6a4a,hair:0xc9c4bd,skin:.1},d:'te',st:1,s:3,ask:'"The usual. And don\'t be shy with the bag."',ok:'"You could creosote a fence with that. Lovely."',no:'"This isn\'t my tea. This is somebody\'s bath."'},
+   {n:'Skipper Nan',lk:{kind:'hood',top:0xd8b23a,hair:0xf4f1e6,skin:.2},d:'am',v:'p',b:1,ask:'"Usual, please. The tide won\'t wait and nor will the crabs."',ok:'"Hot, black and quick. Like my first boat."',no:'"I\'ll drink it. I\'ve drunk seawater."'},
+   {n:'The Vicar',lk:{kind:'casual',top:0x1c1d22,leg:0x1c1d22,hair:0x8e8a86,skin:.75},d:'mo',m:1,ask:'"The usual. He sees everything, so I may as well have the big one."',ok:'"Bless you. No, really. That\'s an actual blessing."',no:'"I forgive you. It\'s more or less my job."'},
+   {n:'Priya',lk:{kind:'coat',top:0x7a3a6a,hair:0x17120f,skin:.52},d:'fw',oat:1,art:'leaf',ask:'"My usual, with the leaf. I send them to my mum."',ok:'"She\'s going to frame this one."',no:'"Mum\'s going to ring me about this."'},
+   {n:'Big Alan',lk:{kind:'casual',top:0xc4523e,hair:0x3a2414,skin:.15,size:1.10},d:'es',b:1,ask:'"The usual. Yes, the little one. I like to feel enormous."',ok:'"Look at it in my hand. Look at it! Magnificent."',no:'"Normally I feel like a giant. Today I just feel tall."'},
+   {n:'Dilys',lk:{kind:'coat',top:0x6a8aa8,hair:0xc9c4bd,skin:.08},d:'la',vv:1,art:'heart',ask:'"Usual, with the heart on. Somebody has to."',ok:'"Oh, that\'s the nicest thing anybody\'s done since the bins got emptied."',no:'"It\'s all right. I\'ve been let down by better."'}],
   lads:[['Bev',152],['The trawlerman',118],['Bev\'s nephew, once',31]]},
  {id:'barista-nv',nv:1,place:'Edelfirn',shell:'The Alpenglow Café',cook:'Lotte',pal:'lotte',tint:0xa87444,
   easy:['sb','pu','lb'],menu:['al','me','pu','sp','mi','af','lb','al','pu','me'],
@@ -115,19 +115,19 @@ const BAK=[
   end:['"Good. The mountain has been warmed."','"You did not boil my punch. I am moved."','"That was very nearly Edelfirn standard."'],
   poor:['"Today the snow was warmer."','"We will say the altitude did it."'],
   text:['Good day. Lotte, from the Alpenglow Café in Edelfirn. You passed my window, looking cold.','I need hands behind the counter. Six minutes: coffee, chocolate with cream, and the punch, which must not boil. Paid in cash. Two people may work.','Bring your own hands. Warm ones.'],
-  reg:[{n:'Sepp from the lift',d:'pu',s:1,ask:'"The usual. I have been up and down four hundred times today."',ok:'"Now I can feel my moustache."',no:'"This went down. I would like it to go back up."'},
-   {n:'Frau Winkler',d:'al',b:1,ask:'"As always. And do not be careful with the cream."',ok:'"I cannot see over it. Correct."',no:'"At my age one has no time for this chocolate."'},
-   {n:'Matthias',d:'sp',ask:'"The usual, quickly. Somebody is upside down in a tree."',ok:'"Good. He can hang on another minute."',no:'"I have dug people out of better coffee."'},
-   {n:'Dr Lang',d:'sb',s:2,ask:'"The usual. It is medicinal. I am a doctor."',ok:'"My pulse has returned. Excellent work."',no:'"I would not prescribe this."'},
-   {n:'Little Jakob',d:'al',b:1,cool:1,ask:'"The usual! Not too hot. I have a very important tongue."',ok:'"THE BEST. I\'m telling everyone at school."',no:'"It\'s fine. I\'m six. I\'ll get over it."'},
-   {n:'The Postman',d:'mi',v:'p',ask:'"The usual, to take with me. Eleven letters, nine hundred steps."',ok:'"For this I would deliver bills with a smile."',no:'"I will be thinking about this on every step."'}],
+  reg:[{n:'Sepp from the lift',lk:{kind:'hood',top:0xc42a1e,hair:0x8e8a86,skin:.2},d:'pu',s:1,ask:'"The usual. I have been up and down four hundred times today."',ok:'"Now I can feel my moustache."',no:'"This went down. I would like it to go back up."'},
+   {n:'Frau Winkler',lk:{kind:'coat',top:0x5a2438,hair:0xf4f1e6,skin:.06},d:'al',b:1,ask:'"As always. And do not be careful with the cream."',ok:'"I cannot see over it. Correct."',no:'"At my age one has no time for this chocolate."'},
+   {n:'Matthias',lk:{kind:'hood',top:0xe0601c,hair:0x3a2414,skin:.24},d:'sp',ask:'"The usual, quickly. Somebody is upside down in a tree."',ok:'"Good. He can hang on another minute."',no:'"I have dug people out of better coffee."'},
+   {n:'Dr Lang',lk:{kind:'casual',top:0xe8e4da,hair:0x17120f,skin:.8},d:'sb',s:2,ask:'"The usual. It is medicinal. I am a doctor."',ok:'"My pulse has returned. Excellent work."',no:'"I would not prescribe this."'},
+   {n:'Little Jakob',lk:{kind:'hood',top:0x3a8ac4,hair:0xb07a3a,skin:.05,size:.70},d:'al',b:1,cool:1,ask:'"The usual! Not too hot. I have a very important tongue."',ok:'"THE BEST. I\'m telling everyone at school."',no:'"It\'s fine. I\'m six. I\'ll get over it."'},
+   {n:'The Postman',lk:{kind:'casual',top:0x2a4a8a,leg:0x22304a,hair:0x5a3418,skin:.18},d:'mi',v:'p',ask:'"The usual, to take with me. Eleven letters, nine hundred steps."',ok:'"For this I would deliver bills with a smile."',no:'"I will be thinking about this on every step."'}],
   lads:[['Lotte',161],['Lotte\'s grandmother',149],['A ski instructor',22]]}];
 const BA_ODD=[['art','heart','A heart on it, please. It\'s our anniversary. Of what, we disagree'],['art','heart','Could you do a heart? It\'s a first date. They\'re late'],['art','leaf','One of those leaf ones. I\'ve got a new phone'],['hot',1,'Extra hot. I talk a lot'],['cool',1,'Not too hot. I\'ve things to say'],['oat',1,'Oat milk. The cow and I have an understanding'],['s',2,'Two sugars'],['s',4,'Four sugars. FOUR. Don\'t look at me'],['b',1,'And a biscuit'],['v',1,'With vanilla, and don\'t tell the others']];
 const BA_FOLK=[['Mr Fenn','Nesta','Hamish','Kofi','Bea','Wren','Callum','Ada','Ravi','Jools','Marguerite','A man with a kite','Two Coats','Gwyn'],['Liesl','Anton','Greta','Hanna','Vroni','Klara','Emil','Benno','Ida','A lost snowboarder','Herr Pohl','The Bobsleigh Aunt']];
 /* a ticket. d which drink, v which cup, x what goes on it as {letter: how many}; art, oat, hot, cool, st how strong the tea is. reg: which regular */
 function baTicket(K,i,r){const pk=a=>a[Math.floor(r()*a.length)%a.length],T={k:'cctcmccmtccmctcc'[i%16],seed:r(),x:{},st:0};const isReg=i>0&&i%3===1;
   if(isReg){const R=K.reg[2*(Math.floor(i/3)%3)+(r()<.5?1:0)];   /* a different one each time, and not always the same ones */
-    Object.assign(T,{reg:K.reg.indexOf(R),who:R.n,d:R.d,art:R.art||'',oat:R.oat,cool:R.cool,st:R.st||0,k:R.v==='p'?'t':T.k==='t'?'c':T.k});if(R.s)T.x.s=R.s;if(R.b)T.x.b=1;if(R.m)T.x.m=3;if(R.vv)T.x.v=1;}
+    Object.assign(T,{folk:look(mulberry(shiftHash(R.n)),R.lk),reg:K.reg.indexOf(R),who:R.n,d:R.d,art:R.art||'',oat:R.oat,cool:R.cool,st:R.st||0,k:R.v==='p'?'t':T.k==='t'?'c':T.k});if(R.s)T.x.s=R.s;if(R.b)T.x.b=1;if(R.m)T.x.m=3;if(R.vv)T.x.v=1;}
   else{T.d=i<3?K.easy[i===0?0:i===2?1:2]:pk(K.menu);T.who=pk(BA_FOLK[K.nv]);T.st=r()<.5?1:0;
     if(i>2&&r()<.62){const D=BA_DR[T.d],o=pk(BA_ODD.filter(o=>o[0]==='art'?D.art:o[0]==='oat'||o[0]==='hot'||o[0]==='cool'?D.mi:o[0]==='s'?1:o[0]==='v'?D.es&&!K.nv:1));T.odd=o[2];if('svb'.includes(o[0]))T.x[o[0]]=o[1];else T[o[0]]=o[1];}}
   const D=BA_DR[T.d];for(const c of D.x||'')T.x[c]=c==='m'?3:1;T.v=T.k==='t'?'p':K.nv&&D.v==='m'?'g':D.v;T.wait=(i<2?170:i<5?140:120)+(T.k==='m'?25:0);if(T.k==='m')T.tb=Math.floor(i/3)%2;return T;}
@@ -413,7 +413,7 @@ const BA_GU={1:-.42,2:-.12},BA_REST={h1:[.215,.05],h2:[.305,.05]};
 function baZoneE(u,w){if(u<.12){const g=Math.abs(u+.42)<Math.abs(u+.12)?'1':'2';return w<.09?{k:'han',g}:w<.27?{k:'cup',g}:w<.50?{k:'but',g}:{k:'stk',i:clamp(Math.floor((u+.625)/.178),0,3)};}
   if(u<.40)return{k:w<.34?'mat':'knock'};return{k:'gri'};}
 const BA_KINDS=K=>['s','c',K.nv?'g':'m','p'];
-function baBenchE(K){const S=wkOn(K);const W=shiftWork({id:'E',sh:K.sh,x:BA_X.E,z:BA_Z,yaw:Math.PI,y:BA_T,u:[-.62,.70],w:[.02,.72],eye:[-.02,.74,-.36],look:[-.03,.11,.32],fov:55,zm:0,cu:.05,cw:.18,hh:[.05,.05,.18],cup:null,
+function baBenchE(K){const S=wkOn(K);const W=shiftWork({id:'E',reach:.80,sh:K.sh,x:BA_X.E,z:BA_Z,yaw:Math.PI,y:BA_T,u:[-.62,.70],w:[.02,.72],eye:[-.02,.74,-.36],look:[-.03,.11,.32],fov:55,zm:0,cu:.05,cw:.18,hh:[.05,.05,.18],cup:null,
    leave(){const h=baHeld(K);if(h)wkTouch(K,h,{pl:'r',hold:0});baTool(K,'tam').visible=false;K.tcup&&(K.tcup.visible=false);},
    down(){const z=baZoneE(W.cu,W.cw),h=baHeld(K);W.z0=z;
      if(h){if(z.k==='knock'){if(h.d>0){wkTouch(K,h,{d:0,p:0,tl:0,used:0});wkSnd('coffee-knock',.8);}return;}
@@ -463,7 +463,7 @@ function baHintE(K,W){const S=wkOn(K),h=baHeld(K),z=baZoneE(W.cu,W.cw),tail='  �
 function baZoneL(K,u,w){if(w>.71){let b=null;for(const[k,x]of BA_STK)if(Math.abs(u-x)<.06)b=k;return b?{k:'stk',v:b==='M'?K.nv?'g':'m':b}:{k:'led'};}
   if(Math.abs(u-BA_WAND[0])<.13&&w>.10&&w<.52)return{k:'wand'};let b={k:''},bd=1;const L=BA_LAY[K.nv];for(const k in L){const[x,z,r]=L[k],d=Math.hypot(u-x,w-z)/r;if(d<bd){bd=d;b={k};}}for(const c in BA_PASS){const[x,z]=BA_PASS[c],d=Math.hypot(u-x,w-z)/.062;if(d<bd){bd=d;b={k:'pass',c};}}return b;}
 const BA_MATU=0,BA_MATW=.22;
-function baBenchL(K){const S=wkOn(K);const eye0=[-.02,.72,-.28],look0=[-.02,.02,.36];const W=shiftWork({id:'L',sh:K.sh,x:BA_X.L,z:BA_Z,yaw:Math.PI,y:BA_T,u:[-.76,.76],w:[.0,.86],eye:eye0.slice(),look:look0.slice(),fov:55,cu:.12,cw:.25,hh:[.1,.05,.2],zm:0,tool:null,
+function baBenchL(K){const S=wkOn(K);const eye0=[-.02,.72,-.28],look0=[-.02,.02,.36];const W=shiftWork({id:'L',sh:K.sh,x:BA_X.L,z:BA_Z,yaw:Math.PI,y:BA_T,u:[-.76,.76],w:[.0,.86],reach:.80,eye:eye0.slice(),look:look0.slice(),fov:55,cu:.12,cw:.25,hh:[.1,.05,.2],zm:0,tool:null,
    leave(){const j=baObj(K,'jg');if(j&&j.pl==='h'&&j.hold===S.slot)wkTouch(K,j,{pl:'r',hold:0});W.tool=null;for(const t of BA_RIGHT){const m=(K.tools||{})['R'+t];if(m)m.visible=false;}if(K.pourM)K.pourM.visible=false;},
    down(){const z=baZoneL(K,W.cu,W.cw),j=baObj(K,'jg'),mine=j&&j.pl==='h'&&j.hold===S.slot,c=baAt(K,'m'),L=BA_LAY[K.nv];W.last=null;W.ct=0;
      if(mine){if(z.k==='jug'){wkTouch(K,j,{pl:'r',hold:0});wkTick(1200,.10,.06,'sine');return;}if(z.k==='sink'){wkTouch(K,j,{mi:0,fo:0,T:8});sfx('bath-splash',.22);return;}if(z.k==='wand'||z.k==='mat')return;if(L[z.k]||z.k==='pass'||z.k==='stk'){wkTouch(K,j,{pl:'r',hold:0});}else return;}
