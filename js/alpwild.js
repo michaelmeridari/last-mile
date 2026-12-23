@@ -5,7 +5,8 @@
    near enough to see; legs, grazing heads and Bruno's tail move in the shader. Aldmoor's own are in wildlife.js and birds.js. */
 Object.assign(WILD_SEEN,{ibex:['Ibex',280],reddeer:['Red deer',240],marmot:['Marmots',75],whitehare:['A mountain hare',60],alpcow:['Alpine cows',110],eagle:['A golden eagle',420],chough:['Alpine choughs',95],bruno:['Bruno, the mountain rescue dog',35]});
 /* the same as blob() in courier.js, with fewer corners: there can be a whole herd of them */
-const awBlob=(p,c,r,col,rx,ry,rz)=>p.geo(new THREE.SphereGeometry(1,10,7),C=>C.copy(col),new THREE.Matrix4().compose(new THREE.Vector3(...c),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new THREE.Vector3(...r)));
+let awFine=1;   /* 2 while making the ones you can go right up to (petting.js) */
+const awBlob=(p,c,r,col,rx,ry,rz)=>p.geo(new THREE.SphereGeometry(1,10*awFine,7*awFine),C=>C.copy(col),new THREE.Matrix4().compose(new THREE.Vector3(...c),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new THREE.Vector3(...r)));
 /* ---- modelling: a GB that remembers which leg, or how much of the neck, each corner belongs to ---- */
 class Beast{constructor(){this.p=new GB();this.L=[];this.H=[];this.l=[0,0,0];this.h=0;}
   /* l: [which pair of legs swings it (1 or -1, 2 for a tail), the hip's height, the hip's z]; h: how much of the head's nod it takes, or a function of y and z */
@@ -14,16 +15,16 @@ class Beast{constructor(){this.p=new GB();this.L=[];this.H=[];this.l=[0,0,0];thi
   build(){this.sync();const g=this.p.build();g.setAttribute('aL',new THREE.Float32BufferAttribute(this.L,3));g.setAttribute('aH',new THREE.Float32BufferAttribute(this.H,1));return g;}}
 /* four legs, a body, a neck and a head. h: hip height, len, w and d the body's half width and depth, neck: [y,z] base then [y,z] top */
 function awBeast(o){const b=new Beast(),C=new THREE.Color(o.c),D=new THREE.Color(o.belly),K=new THREE.Color(o.sock),N=o.neck,h=o.h,L=o.len,r=mulberry(o.seed||3),fur=(C_,x,y,z,k)=>C_.multiplyScalar(.86+.26*vnoise(x*17+z*11+40,y*15+k));
-  body(b.part(),L,[[0,.03,.03,h+o.d*.35],[.05,o.w*.55,o.d*.65,h+o.d*.30],[.22,o.w*.95,o.d*1.04,h+o.d*.08],[.5,o.w,o.d,h],[.78,o.w*.96,o.d*.95,h+o.d*.10],[.94,o.w*.62,o.d*.62,h+o.d*.20],[1,.03,.04,h+o.d*.28]],(C_,t,a,x,y)=>{C_.copy(C).lerp(D,smooth(.60,.86,a));if(o.paint)o.paint(C_,t,a,x);fur(C_,x,y,t*5,3);},16,20);
+  body(b.part(),L,[[0,.03,.03,h+o.d*.35],[.05,o.w*.55,o.d*.65,h+o.d*.30],[.22,o.w*.95,o.d*1.04,h+o.d*.08],[.5,o.w,o.d,h],[.78,o.w*.96,o.d*.95,h+o.d*.10],[.94,o.w*.62,o.d*.62,h+o.d*.20],[1,.03,.04,h+o.d*.28]],(C_,t,a,x,y)=>{C_.copy(C).lerp(D,smooth(.60,.86,a));if(o.paint)o.paint(C_,t,a,x);fur(C_,x,y,t*5,3);},16*awFine,20*awFine);
   const w=(y,z)=>clamp((N[0][1]-z)/(N[0][1]-N[1][1])*1.15-.05,0,1),p=b.part(null,w),m=[lerp(N[0][0],N[1][0],.5)+.02,lerp(N[0][1],N[1][1],.5)];
-  {const n0=b.part(null,0);awBlob(n0,[0,N[0][0]-.05,N[0][1]+.05],[o.nk*1.22,o.nk*1.5,o.nk*1.75],C,-.5);b.part(null,w);}p.tube([0,N[0][0]-.05,N[0][1]+.10],[0,m[0],m[1]],o.nk*1.22,o.nk*1.0,14,C);p.tube([0,m[0],m[1]],[0,N[1][0],N[1][1]],o.nk*1.0,o.nk*.80,14,C);
+  {const n0=b.part(null,0);awBlob(n0,[0,N[0][0]-.05,N[0][1]+.05],[o.nk*1.22,o.nk*1.5,o.nk*1.75],C,-.5);b.part(null,w);}p.tube([0,N[0][0]-.05,N[0][1]+.10],[0,m[0],m[1]],o.nk*1.22,o.nk*1.0,14,C);p.tube([0,m[0],m[1]],[0,N[1][0],N[1][1]],o.nk*1.0,o.nk*.80,14,C);if(awFine>1)awBlob(p,[0,m[0],m[1]],[o.nk*1.03,o.nk*1.03,o.nk*1.03],C);
   const q=b.part(null,1),s=o.hs,sn=o.sn||1,y=N[1][0]+.05*s,z=N[1][1]-.10*s,F=new THREE.Color(o.face||o.c),M=new THREE.Color(o.muz||o.belly);
   awBlob(q,[0,N[1][0],N[1][1]+.01],[o.nk*.84,o.nk*.92,o.nk*1.05],C);awBlob(q,[0,y+.02*s,z+.02*s],[.088*s,.105*s,.14*s],F,-.32);awBlob(q,[0,y-.035*s,z-.15*s*sn],[.056*s,.064*s,.15*s*sn],F,-.32);awBlob(q,[0,y-.075*s,z-.26*s*sn],[.050*s,.048*s,.052*s],M);awBlob(q,[0,y-.060*s,z-.302*s*(sn*.95+.05)],[.024*s,.018*s,.012*s],new THREE.Color(.05,.045,.045));
   for(const e of[-1,1]){awBlob(q,[e*.077*s,y+.035*s,z-.055*s],[.013*s,.017*s,.017*s],new THREE.Color(.03,.03,.03));awBlob(q,[e*(.12+.02*(o.ear||0))*s,y+.095*s,z+.07*s],[.065*s,.03*s,.032*s],F,0,e*.4,e*(o.ear??.5));}
   if(o.head)o.head(q,y,z,s);
   for(const f of[-1,1])for(const e of[-1,1]){const zz=f<0?-L*.32:L*.36,g=b.part([f*e,h-.02,zz]),X=e*o.w*.60,k=o.lt;awBlob(g,[X*.74,h-.02,zz],[k*1.12,o.d*.80,k*(f>0?2.2:1.8)],C,f*.12);g.tube([X*.9,h-.02,zz],[X,h*.47,zz+(f>0?.05:-.01)*h],k*1.02,k*.64,8,C);awBlob(g,[X,h*.47,zz+(f>0?.05:-.01)*h],[k*.66,k*.8,k*.68],K);g.tube([X,h*.47,zz+(f>0?.05:-.01)*h],[X,.05*h,zz+(f>0?.01:0)],k*.62,k*.46,8,K);g.tube([X,.06*h,zz+(f>0?.01:0)],[X,0,zz-.01],k*.55,k*.66,8,0x1a1614,true);}
   if(o.tail)o.tail(b.part([2,h+.1,L*.48]),h,L);
-  return b.build();}
+  const g_=b.build();g_.o=o;return g_;}
 /* ---- one material for each sort, since each has its own neck to bend ---- */
 const awMat=(k,y0,z0,gr,wag)=>worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0}),{key:'aw'+k,vert:'attribute vec3 aL;attribute float aH;attribute vec4 iA;',vertMain:`{float amp=iA.x,ph=iA.y,gz=iA.z;
    if(aL.x!=0.&&aL.x<1.5){float a=sin(ph+(aL.x>0.?0.:3.1416))*amp*.62,l=max(0.,aL.y-transformed.y);vec2 d=vec2(transformed.y-aL.y,transformed.z-aL.z);transformed.y=aL.y+d.x*cos(a)-d.y*sin(a)+max(0.,cos(ph+(aL.x>0.?0.:3.1416)))*amp*l*.10;transformed.z=aL.z+d.x*sin(a)+d.y*cos(a);}
@@ -32,7 +33,7 @@ const awMat=(k,y0,z0,gr,wag)=>worldFX(new THREE.MeshPhongMaterial({vertexColors:
    transformed.y+=abs(sin(ph))*amp*.05;}`});
 const awInst=(g,m,n)=>{const i=new THREE.InstancedMesh(g,m,n);i.geometry.setAttribute('iA',new THREE.InstancedBufferAttribute(new Float32Array(n*4),4));i.frustumCulled=false;i.count=0;i.visible=false;scene.add(i);return i;};
 /* ---- the beasts ---- */
-const _horn=(q,P_,r0,r1,c)=>{for(let k=1;k<P_.length;k++)q.tube(P_[k-1],P_[k],lerp(r0,r1,(k-1)/(P_.length-1)),lerp(r0,r1,k/(P_.length-1)),7,c,k===P_.length-1);};
+const _horn=(q,P_,r0,r1,c)=>{for(let k=1;k<P_.length;k++)q.tube(P_[k-1],P_[k],lerp(r0,r1,(k-1)/(P_.length-1)),lerp(r0,r1,k/(P_.length-1)),6*awFine+1,c,k===P_.length-1);};
 const ibexG=awBeast({c:0x7a6350,belly:0xcfc4b0,sock:0x3a2c24,h:.66,len:1.16,w:.21,d:.25,lt:.062,nk:.115,neck:[[.82,-.42],[1.05,-.66]],hs:.86,ear:.3,face:0x6a5442,muz:0xb8a890,paint:(C,t,a)=>{if(a>.44&&a<.60)C.multiplyScalar(.62);},
   head(q,y,z,s){for(const e of[-1,1]){const P_=[];for(let k=0;k<=9;k++){const a=k/9*2.25;P_.push([e*(.045+.11*k/9),y+.08+Math.sin(a)*.46,z+.06+(1-Math.cos(a))*.40]);}_horn(q,P_,.046,.012,0x5a4a3a);for(let k=1;k<8;k++)awBlob(q,P_[k],[.050-.003*k,.018,.050-.003*k],new THREE.Color(0x463828),-k*.25);}q.tube([0,y-.10,z-.17],[0,y-.24,z-.13],.028,.006,6,0x4a3a2c,true);},
   tail(p,h,L){awBlob(p,[0,h+.10,L*.52],[.03,.06,.04],new THREE.Color(0x2f241c));}});
@@ -86,18 +87,20 @@ const AWS=[];
 /* the ground as it's drawn: fine strips beside the roads, the big tiles beyond them */
 const awY=(x,z)=>{const g=groundH(x,z);if(nvEdge(x,z)<33)return g;return meshH(x,z)??g;};
 const _awRiders=()=>{const l=[[bodyX(),bodyZ(),P.foot?0:1,P.foot?0:P.v]];for(const m of COOP.mates.values())l.push([m.s.foot?m.fx:m.x,m.s.foot?m.fz:m.z,m.s.foot?0:1,Math.abs(m.s.v)]);return l;};
-function awPut(K,a,amp,gz,turn,dy,pitch){const im=K.im,i=im.count;if(i>=K.n)return;_gp.set(a.x,a.y+(dy||0),a.z);_ge.set(pitch||0,a.yaw,0);_gq.setFromEuler(_ge);_gm.compose(_gp,_gq,_gs.setScalar(a.s*K.size));im.setMatrixAt(i,_gm);im.geometry.attributes.iA.setXYZW(i,amp,a.ph,gz,turn);im.count++;}
+function awPut(K,a,amp,gz,turn,dy,pitch){const im=a.fine||K.im,i=im.count;if(i>=(a.fine?2:K.n))return;_gp.set(a.x,a.y+(dy||0),a.z);_ge.set(pitch||0,a.yaw,a.roll||0);_gq.setFromEuler(_ge);_gm.compose(_gp,_gq,_gs.setScalar(a.s*K.size));im.setMatrixAt(i,_gm);im.geometry.attributes.iA.setXYZW(i,amp,a.ph,gz,turn);im.count++;}
 let _awX=0,_awZ=0,_awOn=false,_awNear=[],_awT=0;
 function updateAlps(dt,live){const px=bodyX(),pz=bodyZ(),on=pz<NV_Z+400;if(!on){if(_awOn){_awOn=false;for(const k in AWK){AWK[k].im.count=0;AWK[k].im.visible=false;}burrows.count=0;burrows.visible=false;eagles.count=0;eagles.visible=false;choughs.hide();BRUNO.im.visible=false;}return;}
-  _awOn=true;const T=FX.time.value,h=W.hour,day=h>5.2&&h<20.8,R=_awRiders();for(const k in AWK)AWK[k].im.count=0;burrows.count=0;
+  _awOn=true;const T=FX.time.value,h=W.hour,day=h>5.2&&h<20.8,R=_awRiders();for(const k in AWK)AWK[k].im.count=0;burrows.count=0;beastFine();
   if((_awT-=dt)<0||dt===0||Math.abs(px-_awX)+Math.abs(pz-_awZ)>60){_awX=px;_awZ=pz;_awT=.5;_awNear=AWS.filter(S=>Math.hypot(S.x-px,S.z-pz)<AWK[S.k].far);}
   for(const S of _awNear){const K0=AWK[S.k],D=Math.hypot(S.x-px,S.z-pz);
     /* how close is anybody? */
     let nd=1e9,nx=0,nz=0;if(D<220)for(const[x,z,b,v]of R){for(const a of S.a){const d=Math.hypot(a.x-x,a.z-z)/(b?v>1?1:.7:1)*(K0.shy[0]/(b?K0.shy[1]:K0.shy[0])||1);if(d<nd){nd=d;nx=x;nz=z;}}}
+    if(S.tame)nd/=1-S.tame;   /* petting.js: they've had a good look at you */
     const fear=K0.shy[0]>0&&nd<K0.shy[0];if(fear){if(!(S.calm>0)&&live){if(S.k==='marmot')sfxAt('marmot-whistle',1.1,S.x,S.a[0].y+.4,S.z,2);else if(S.k==='reddeer')sfxAt('deer-bark',1.2,S.x,S.a[0].y+1,S.z,4);}S.calm=S.k==='marmot'?9:16;S.fx=nx;S.fz=nz;}else if(S.calm>0)S.calm-=dt;
     const out=S.calm>0;let seen=null,moved=false;
     for(const a of S.a){const K=AWK[a.k];if((a.yt-=dt)<0){a.yt=.8+a.q*.6;a.y=awY(a.x,a.z);if(S.k==='marmot'||a.y===undefined)a.gy=a.y;}
-      if(S.k==='alpcow'){awPut(K,a,0,-1,Math.sin(T*.21+a.ph)*.5);}
+      if(a.pet&&S.k!=='marmot'){awPut(K,a,a.pet.amp||0,a.pet.gz||0,a.pet.turn||0,0,a.pet.pitch||0);seen=a;}
+      else if(S.k==='alpcow'){awPut(K,a,0,-1,Math.sin(T*.21+a.ph)*.5);}
       else if(S.k==='marmot'){/* up, looking about; down the hole and out again one at a time */
         const w=out||!day||Math.sin(T*.07+a.ph)>.86?0:1;a.up=clamp(a.up+(w?dt*(.35+a.q*.25)*(S.calm>0?0:1):-dt*(3.2+a.q*2)),0,1);if(burrows.count<22){_gp.set(a.x,a.y-.02,a.z);_ge.set(0,a.q*6,0);_gq.setFromEuler(_ge);_gm.compose(_gp,_gq,_gs.setScalar(1));burrows.setMatrixAt(burrows.count++,_gm);}
         if(a.up>.01){awPut(K,a,0,0,Math.sin(T*.6+a.ph)*Math.sin(T*.23+a.q*9)*1.1,-(1-a.up)*.62);if(a.up>.7)seen=a;}continue;}

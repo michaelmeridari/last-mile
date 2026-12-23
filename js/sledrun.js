@@ -40,9 +40,14 @@ for(const S of SLSITES)if(S.k==='nv'){S.gy=(x,z)=>groundH(x,z);slYard(S);slTrail
 {const S=SLSITES[0],r=ROADS.find(r=>r.name==='Abendrot Lane');if(r){let b=1,bd=1e9;r.pts.forEach((p,i)=>{const d=Math.hypot(p.x-(SLK.x+20),p.z-SLK.z);if(d<bd){bd=d;b=i;}});const p=r.pts[b],sd=((SLK.x-p.x)*-p.tz+(SLK.z-p.z)*p.tx)>0?1:-1,o=r.half+1.9;nvSign(p.x-p.tz*sd*o,p.z+p.tx*sd*o,Math.atan2(-p.tx,-p.tz)+Math.PI*0,nvBoard([['SLED DOGS','',.60],['Have a go. Ask the dogs','',.40]],1.9,.86),1.9,.86,1.15);S.way=[p.x,p.z,p.y];}}
 
 /* ================= teams ================= */
+/* in the wildlife book they go by what they're like, so a new name doesn't make a stranger of them */
+const SLBOOK={aldo:'the old leader',juno:'the clever one',pocket:'the clown',fennel:'the quiet one',wolfgang:'the singer',biscuit:'the hungry one',scraps:'the small boss',bess:'the sheepdog',whisper:'the fast one',rhubarb:'the singer',tank:'the one who wags all over',mungo:'the tractor'};
 const slBuilt={t:0};
 function slTeams(S){if(S.teams)return S.teams;const mk=(L,guest)=>({guest,dogs:L.map((o,i)=>{const d=new Dog({breed:S.breed,...o});d.boots=S.boots?S.boots[i%S.boots.length]:0;Object.assign(d,{def:o,i,mode:'idle',lat:0,px:0,pz:0,tgt:null,pet:null,puff:i*.3});const p=guest?[0,0]:slSpot(S,i,0);d.x=p[0];d.z=p[1];d.y=surfaceH(d.x,d.z);d.yaw=i;return d;}),V:null,lines:null,who:null,st:null,ph:0});
-  S.teams=[mk(S.dogs,false),mk(S.guests,true)];S.dogs.forEach((o,i)=>{const d=S.teams[0].dogs[i];petAdd({get name(){return sledDogName(o);},get verb(){return'Make a fuss of '+sledDogName(o);},r:1.55,at:()=>!P.inside&&!SLD.held&&d.g.visible&&!(S.teams[0].who&&S.teams[0].st&&S.teams[0].st.v>.3)?[d.x,d.y,d.z]:null,busy:()=>!!d.pet,pat(q){slPet(S,d,q.n);}});});return S.teams;}
+  S.teams=[mk(S.dogs,false),mk(S.guests,true)];S.dogs.forEach((o,i)=>{const d=S.teams[0].dogs[i];petAdd({get name(){return sledDogName(o);},get verb(){return'Make a fuss of '+sledDogName(o);},book:(S.cold?'A sled dog: ':'A rig dog: ')+(SLBOOK[o.id]||o.n),r:1.6,len:4.2,gap:.50,at:()=>!P.inside&&!SLD.held&&d.g.visible&&!(S.teams[0].who&&S.teams[0].st&&S.teams[0].st.v>.3)?[d.x,d.y+.5*d.size,d.z]:null,busy:()=>!!d.pet,pat(q){slPet(S,d,q.n);},
+    /* your hand goes from behind the ears down to the middle of the back, or the tummy if that's what's uppermost */
+    touch(h,T,u){const a=_slV.setFromMatrixPosition(d.b.neck.matrixWorld).applyMatrix4(d.g.matrix),b=_slV2.setFromMatrixPosition(d.b.spine.matrixWorld).applyMatrix4(d.g.matrix);T.p.lerpVectors(a,b,.10+u*.85);T.p.y+=(d.pose==='belly'?.105:.125)*d.size*(d.B.girth||1)+.01;T.n.set(0,1,0);T.f=null;return true;},
+    react(){if(d.pet)d.pet.t=Math.max(d.pet.t,.5);}});});return S.teams;}
 /* the order on the line: two in lead, two behind them, two by the sled. The one you like best goes in front */
 function slOrder(S,fav){const o=[0,1,2,3,4,5];const i=S.dogs.findIndex(d=>d.id===fav);if(i>1){o[i]=1;o[1]=i;}return o;}
 const SLPL=[[7.15,-.44],[7.15,.44],[5.25,-.46],[5.25,.46],[3.35,-.46],[3.35,.46]];   /* how far in front of the middle of the sled, and which side */
@@ -243,10 +248,10 @@ function slSpotE(){if(!P.foot||P.inside||AB.foot>=0)return'';if(SLD.held){if(SLD
   return'';}
 function sledPrompt(pr,live){if(!live||!P.foot||P.inside)return pr;const s=slSpotE();if(SLD.held){const S=SLD.S,r=SLD.run;if(SLD.mode===2)return s==='out'?'E: Climb out':'';if(r&&r.stage==='set')return r.t0?'':r.kind==='d'?'E: Stop waiting':(slTeams(S)[SLD.tm].here<6?'They\'re coming':'');if(!SLD.going&&!SLD.tum&&SLD.v<.1){const h=slTeams(S)[SLD.tm].here<6;return(h?'They\'re coming  \u00b7  ':'W: '+(SLD.got?'Off again':'Call them on')+'  \u00b7  ')+(s==='home'?'E: '+(S.words.done||'Unhitch the team'):'E: Step off');}return'';}
   if(s==='name')return/E: /.test(pr)?pr:(pr.startsWith('B:')?pr.split('  \u00b7  ')[0]+'  \u00b7  ':'')+'E: Rename '+sledDogName(SLD.nd);
-  const q={menu:()=>'E: '+SLD.near.words.fetch,back:()=>'E: Back '+SLD.S.words.on,ride:()=>'E: Ride in '+(COOP.mates.get(SLD.near)||{}).name+'\'s sled'}[s];return q&&!(s==='menu'&&PET.o&&/E: Make a fuss/.test(pr))?q():pr;}
+  const q={menu:()=>'E: '+SLD.near.words.fetch,back:()=>'E: Back '+SLD.S.words.on,ride:()=>'E: Ride in '+(COOP.mates.get(SLD.near)||{}).name+'\'s sled'}[s];return q&&!(s==='menu'&&PET.show)?q():pr;}
 /* called first by interact(): true if E was for us */
 function sledUse(){if(!P.foot||P.inside)return false;const s=slSpotE();if(SLD.held){if(s==='home')slDown(true);else if(s==='down')slDown(false);else if(s==='quit'){slDown(true);}else if(s==='out'){const m=COOP.mates.get(SLD.pas),c=Math.cos(SLD.yaw),n=Math.sin(SLD.yaw);slAway();FT.x+=c*1.0;FT.z-=n*1.0;FT.y=undefined;}return true;}
-  if(PET.o&&$('prompt').textContent.includes('Make a fuss'))return false;
+  if(PET.show&&s!=='back'&&s!=='ride')return false;
   if(s==='menu'){slMenu(SLD.near);return true;}if(s==='name'&&$('prompt').textContent.includes('Rename')){slRename(SLD.nd);return true;}
   if(s==='back'){Object.assign(SLD,{on:true,held:true,mode:1,v:0,vx:0,vz:0,going:false,hook:true,look:0,lookP:0});FT.x=SLD.fx=SLD.x;FT.z=SLD.fz=SLD.z;FT.yaw=SLD.sy=SLD.yaw;FT.pitch=SLD.sp=0;return true;}
   if(s==='ride'){const m=COOP.mates.get(SLD.near);if(!m||!m.sl)return false;if(P.job&&P.job.at==='hand'){toast('Put the parcel down first');return true;}if(SLD.mode===3)slAway();if(SK.on)skiOff(true);Object.assign(SLD,{on:false,held:true,mode:2,S:SLSITES[m.sl.site],pas:SLD.near,pt0:m.s.t0,look:0,lookP:0,run:null,lost:0,x:m.sl.x,z:m.sl.z,y:m.sl.y,fx:FT.x,fz:FT.z,sy:FT.yaw,sp:FT.pitch});sfx('step-grass',.6);toast('Tucked in','There\'s a blanket. Hold on to your hat');return true;}

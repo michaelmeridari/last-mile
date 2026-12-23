@@ -107,9 +107,9 @@ function dogCoat(B,J,K,seed){const top=new THREE.Color(...K.top),mid=new THREE.C
     if(K.rough)C.multiplyScalar(.82+.36*n3(x,y,z,70));C.multiplyScalar(.93+.14*n3(x,y,z,34));
     return C;};}
 /* one shape in one coat: a ready-made geometry. lo: the rough copy for further off */
-const _dogG=new Map(),_dogW=new Map(),_dogN=new Map(),dogNetOf=(id,f)=>{let n=_dogN.get(id);if(!n)_dogN.set(id,n=f());return n;};   /* the skins are the same for every dog of a build */
+const _dogG=new Map(),_dogWts=new Map(),_dogN=new Map(),dogNetOf=(id,f)=>{let n=_dogN.get(id);if(!n)_dogN.set(id,n=f());return n;};   /* the skins are the same for every dog of a build */
 function dogGeo(bk,ck,eyes,seed,lo){const id=[bk,ck,eyes,seed,lo?1:0].join();let g=_dogG.get(id);if(g)return g;const B=DOGBUILD[bk],J=dogSkeleton(bk).J,K=DOGCOATS[ck],S=lo?.036:.0165,Sh=lo?.024:.0095,paint=dogCoat(B,J,K,seed||0);
-  const wk=bk+(lo?1:0),wc=_dogW.get(wk)||[],wn=wc.length;let wi=0;if(!wn)_dogW.set(wk,wc);
+  const wk=bk+(lo?1:0),wc=_dogWts.get(wk)||[],wn=wc.length;let wi=0;if(!wn)_dogWts.set(wk,wc);
   const P_=[],N=[],C=[],I=[],Q=[],W=[],F=[],bone=(p,where)=>{if(wn)return wc[wi++];const b=boneOf(p,where);wc.push(b);return b;},boneOf=(p,where)=>{   /* the four nearest bones, softly */
       const L=[],seg=(n,a,b,r)=>L.push([dogBi[n],Math.max(0,dogSeg(p,a,b)-r)]),k=p[0]<0?'L':'R';
       if(where!=='leg'){seg('root',J.root,J.spine,.09);seg('spine',J.spine,J.chest,.10);seg('chest',J.chest,J.neck,.10);seg('neck',J.neck,J.head,.08);seg('tail0',J.tail0,J.tail1,.02);if(where==='tail'){seg('tail1',J.tail1,J.tail2,.03);seg('tail2',J.tail2,J.tail3,.03);seg('tail3',J.tail3,J.tail4,.02);}}
