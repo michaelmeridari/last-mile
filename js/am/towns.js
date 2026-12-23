@@ -52,6 +52,7 @@ function norvaleTowns(){const P_=n=>PLACES.find(p=>p.name===n&&p.land);
     c.sort((a,b)=>a.d-b.d);const s=c.find(s=>footprintClear(s.x,s.z,s.ox,s.oz,w+3,d+3,3)&&Math.abs(rawH(s.x,s.z)-s.y)<2.5&&!PADS_NEAR(s.x,s.z,w/2+6)&&!SHELL_REQ.some(q=>Math.hypot(q.x-s.x,q.z-s.z)<30)&&nvClear(s.x,s.z,16));if(!s)return;
     addPad(s.x,s.z,Math.max(w,d)*.55,s.y);const rot=Math.atan2(s.ox,s.oz);YARD_BITS.push({name,x:s.x,z:s.z,y:s.y-.1,rot});plotTake(s.x,s.z,Math.max(w,d)*.62);addRect(s.x,s.z,w/2,d/2,rot);};
   big('Varnholt','church',9,19,120);big('Edelfirn','church',9,19,90);big('Tindal','church',9,19,60);big('Klarsee','church',9,19,80);big('Grubenau','minehead',14,15,150);
+  placeNvTown();
   for(const l of LOCS){l.land=landOf(l.x,l.z);if(l.type==='town'&&!towns.includes(l))towns.push(l);}}
 /* ---------- parking courts: a patch of tarmac with marked bays on one side of a building, where there's room ---------- */
 const COURTS=[],YARDS=[];

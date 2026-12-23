@@ -48,10 +48,10 @@ function wearLook(){const r=document.documentElement.style;r.setProperty('--case
   try{localStorage.setItem('lm-looks',JSON.stringify({case:LOOKS.case,wall:LOOKS.wall,charm:LOOKS.charm,own:[...LOOKS.own]}));}catch(_){}}
 wearLook();
 /* at the counter */
-function lookShelf(kind){const[,title,,L]=LOOK_KINDS.find(q=>q[0]===kind);
-  openMenu('Pixel Pit: '+title.toLowerCase(),[...Object.entries(L).filter(([,v])=>v[1]).map(([id,v])=>{const own=hasLook(kind,id),on=LOOKS[kind]===id;
+function lookShelf(kind,nv){const[,title,,L]=LOOK_KINDS.find(q=>q[0]===kind);
+  openMenu((nv?'Edel & Weiss: ':'Pixel Pit: ')+title.toLowerCase(),[...Object.entries(L).filter(([,v])=>v[1]&&(nv||'')===(v[4]||'')).map(([id,v])=>{const own=hasLook(kind,id),on=LOOKS[kind]===id;
     return{label:v[0],sub:v[2],price:on?'In use':own?'Yours':'£'+v[1],pic:kind==='wall'?wallCSS(id):kind==='charm'?closeUp(v[3]):v[3],svg:kind==='charm',tall:kind==='wall',
-      act:()=>{if(!own){if(P.cash<v[1]){toast('Not enough cash','£'+v[1]+' needed');return;}P.cash-=v[1];ledger(v[0],-v[1]);LOOKS.own.add(kind+':'+id);note('Pixel Pit',v[0]+' is on your phone. Swap in the Style app any time');}LOOKS[kind]=id;wearLook();lookShelf(kind);}};}),{label:'Back',sub:'See everything else',act:gamesMenu}]);}
+      act:()=>{if(!own){if(P.cash<v[1]){toast('Not enough cash','£'+v[1]+' needed');return;}P.cash-=v[1];ledger(v[0],-v[1]);LOOKS.own.add(kind+':'+id);note(nv?'Edel & Weiss':'Pixel Pit',v[0]+' is on your phone. Swap in the Style app any time');}LOOKS[kind]=id;wearLook();lookShelf(kind,nv);}};}),{label:'Back',sub:'See everything else',act:nv?edelMenu:gamesMenu}]);}
 /* the Style app: swap between the ones you own */
 function drawLook(){const sig=[LOOKS.case,LOOKS.wall,LOOKS.charm,LOOKS.own.size].join();if(sig===LOOKS.sig)return;LOOKS.sig=sig;const el=$('phK');el.innerHTML=BACK;let short=false;
   for(const[kind,title,,L]of LOOK_KINDS){const c=document.createElement('div');c.className='c';c.innerHTML='<div class="h">'+title.toUpperCase()+'</div>';const g=document.createElement('div');g.className='sw'+(kind==='wall'?' tall':'');

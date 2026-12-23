@@ -114,7 +114,9 @@ const SHOPFRONT={
   wardrobe:{name:'Your wardrobe',tabs:['jacket','trousers','gloves','scarf','helmet','cut','hue','beard','cap'],mine:true},
   outdoor:{name:'Firn & Fjell',tabs:['jacket','trousers','gloves','cap','scarf'],by:'Clothes',nv:'o'},
   knits:{name:'Purl & Ply',tabs:['cap','scarf','gloves','jacket'],by:'Knitwear',nv:'k'},
-  skiwear:{name:'Edge & Wedge',tabs:['jacket','trousers','gloves','cap'],by:'Ski wear',nv:'s'}};
+  skiwear:{name:'Edge & Wedge',tabs:['jacket','trousers','gloves','cap'],by:'Ski wear',nv:'s'},
+  nvbarber:{name:'The Tidy Marmot',tabs:['cut','hue','beard'],by:'Hair',nv:'b'},
+  nvlids:{name:'Dome Sweet Dome',tabs:['helmet'],by:'Helmet',nv:'h'}};
 const TABNAME={jacket:'Jackets',trousers:'Trousers',gloves:'Gloves',helmet:'Helmets',cut:'Hair',hue:'Colour',beard:'Beard',cap:'Hats',scarf:'Scarves'};
 /* where the camera looks for each: height, how far off, how wide */
 const STVIEW={jacket:[1.20,2.35,30],trousers:[.56,2.25,30],gloves:[.86,1.5,15],helmet:[1.60,1.75,20],cut:[1.62,1.55,20],hue:[1.62,1.55,20],beard:[1.60,1.35,18],cap:[1.62,1.55,20],scarf:[1.36,1.75,21]};
@@ -166,7 +168,7 @@ function styleList(){const tb=$('stTabs'),g=$('stGrid');tb.innerHTML='';g.innerH
   menu=L.map(i=>({act:()=>stylePick(i)}));g.scrollTop=0;styleMark();}
 function styleMark(){const s=LOOKS_[ST.tab],cap=ST.tab;for(const b of $('stGrid').children){const i=+b.dataset.i,o=owns(cap,i),worn=LOOK[s]===i,it=STOCK[cap][i];b.classList.toggle('own',o);b.classList.toggle('worn',worn);b.classList.toggle('try',ST.look[s]===i&&!worn);b.lastChild.textContent=worn?'On now':!it.p?'Free':o?'Yours':'£'+it.p;}
   $('stCash').textContent='£'+Math.floor(P.cash);const bill=stBill(),sum=bill.reduce((a,b)=>a+b.it.p,0),it=STOCK[cap][ST.look[s]],say=$('stSay'),buy=$('stBuy');say.innerHTML='';const h=document.createElement('b'),d=document.createElement('span');const many=bill.length>1||bill.length&&bill[0].k!==cap;h.textContent=many?bill.map(b=>b.it.n).join(', '):it.n;d.textContent=many?'On you now. Not paid for yet':it.d||'';say.append(h,d);if(WARM_AT[cap]){const q=document.createElement('div');q.innerHTML='Warmth of the lot '+warmPips(Math.round(dressW(ST.look)*2)/2);say.append(q);}
-  buy.hidden=!bill.length;buy.disabled=P.cash<sum;buy.textContent=P.cash<sum?'£'+sum+': not enough cash':(ST.shop==='barber'?'Go on then, £':'Buy, £')+sum;}
+  buy.hidden=!bill.length;buy.disabled=P.cash<sum;buy.textContent=P.cash<sum?'£'+sum+': not enough cash':(/barber/.test(ST.shop)?'Go on then, £':'Buy, £')+sum;}
 function stylePick(i){const k=ST.tab,s=LOOKS_[k];ST.look=ST.look.slice();ST.look[s]=i;
   /* no use choosing hair you can't see */
   if((k==='cut'||k==='hue')&&ST.look[8]){ST.look[8]=0;LOOK=LOOK.slice();LOOK[8]=0;}

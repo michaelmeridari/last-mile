@@ -1,4 +1,4 @@
-buildHomes();
+buildHomes();buildNvTown();
 gfxInit();
 drawLeaderboard();drawDepotMaps();
 loadModels();
@@ -120,7 +120,7 @@ function frame(now){
   const limNow=P.lastLim||30;
 
   updateMessages(dt,live);updateCoop(dt,live);updateCargo();updateMyself(dt||0);updateTraffic(dt,live);updatePeople(dt,live);
-  updateHomes(dt,live);
+  updateHomes(dt,live);updateNvTown(dt,live);
   P.crashT-=dt;P.shake=Math.max(0,P.shake-dt*1.5);
 
   /* camera rig */
