@@ -3,7 +3,7 @@
    The relief is worked out a few rows at a time once you're playing, coarse first, so it never holds anything up. */
 const LMAP={c:null,k:80,w:0,h:0,at:0,pass:0,hs:null,x0:0,z0:0,done:false,n:0};
 function lmapCol(x,z,h,s){let r=74,g=98,b=62;const f=vnoise(x/420,z/420),q=ftab(Math.floor(x/260),Math.floor(z/210),1);
-  r+=(q-.5)*26;g+=(q-.5)*18;b+=(f-.5)*10;                                                  /* a patchwork of fields */
+  r+=(q-.5)*9+(f-.5)*16;g+=(q-.5)*6+(f-.5)*12;b+=(f-.5)*8;                                                  /* a patchwork of fields */
   for(const m of TER.moor){const w=smooth(-150,250,polySD(x,z,m.P));if(w>0){r=lerp(r,118,w);g=lerp(g,102,w);b=lerp(b,72,w);}}
   for(const k of TER.hills){const u=(x-k.cx)/k.rx,v=(z-k.cz)/k.rz,w=smooth(1.2,.6,Math.hypot(u,v));r=lerp(r,112,w*.8);g=lerp(g,116,w*.8);b=lerp(b,76,w*.8);}
   if(typeof landOf==='function'&&landOf(x,z)==='norvale'){const w=smooth(140,330,h);r=lerp(88,232,w);g=lerp(108,238,w);b=lerp(84,246,w);}

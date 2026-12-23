@@ -10,7 +10,7 @@ const condOf=k=>k===FLT.on?{f:P.fuel,d:P.dmg}:{f:num(FLT.b[k]&&FLT.b[k].f,0,100,
 
 /* ---- changing bikes ---- */
 function rideBike(k){if(k===FLT.on||!FLT.own.includes(k))return;const old=OWNBIKE;FLT.b[FLT.on]={t:TUNELV,f:Math.round(P.fuel*10)/10,d:Math.round(P.dmg*10)/10};const t=tuneOf(k),c=condOf(k);
-  FLT.on=k;TUNELV=t;BT=bikeNums(TUNELV);P.fuel=c.f;P.dmg=c.d;P.v=P.rev=P.revHold=0;if(P.limiter>=BT.limTop)P.limiter=0;saveBikes();
+  gaugeSwap(FLEET[FLT.on].id,FLEET[k].id);FLT.on=k;TUNELV=t;BT=bikeNums(TUNELV);P.fuel=c.f;P.dmg=c.d;P.v=P.rev=P.revHold=0;if(P.limiter>=BT.limTop)P.limiter=0;saveBikes();
   if(old){if(MYSELF){unhang(MYSELF.ride.g);unhang(MYSELF.lid);}useOwnBike();if(MYSELF){OWNBIKE.fp.g.add(MYSELF.ride.g);gloveBike(OWNBIKE.fp,LOOK[3]);}paintOwnBike();GAUGE.sets=GAUGE.sets.filter(q=>q.g!==old.pk.dash&&q.g!==old.fp.dash);for(const q of[old.pk,old.fp])dropBike(q);old.lens.dispose();}
   engineTone();radio.dirty=true;}
 /* off with the old, on with the new, behind a blink */
