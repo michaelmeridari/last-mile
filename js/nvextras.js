@@ -51,19 +51,25 @@ function nvDress(bk,m){m=nvTidy(m);if(bk.nvQ===m||bk.nvQ===undefined&&!m)return;
 
 /* ---- every frame, from updateBikes in stable.js ---- */
 let _nvT=5,_nvBA=0;
-function nvTick(dt,live){nvFloor(dt);const m=nvBits(),lit=W.light!==2;if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp]){nvDress(b,m);if(b.nvLens)b.nvLens.color.setHex(lit?0xffcf5a:0x5a4a26);if(b.nvBell){_nvBA=P.foot?_nvBA*.98:lerp(_nvBA,P.lean*.8,Math.min(1,dt*7));b.nvBell.rotation.z=_nvBA+Math.sin(FX.time.value*9)*.05*Math.min(1,Math.abs(P.v)/14);b.nvBell.rotation.x=-.05*Math.min(6,P.v/9);}}
+/* the stove and the dog in the shop, and studs on the road */
+const NVSND={};
+function nvSound(m){if(!audio||!audio.L)return;const v={};
+  if(m&2&&!P.foot&&!paused)v['studs-loop']=.30*clamp(Math.abs(P.v)/22,0,1);
+  if(nvShopIn()&&NVSHOP.dog){const p=NVSHOP.dog.getWorldPosition(new THREE.Vector3()),d=Math.hypot(p.x-FT.x,p.z-FT.z);v['dog-snore-loop']=.55*clamp(1.1-d/6,0,1);v['stove-loop']=.45*clamp(1.15-d/11,.12,1);}
+  for(const n of['studs-loop','dog-snore-loop','stove-loop']){let l=NVSND[n];if(!l){if(!v[n]||!SFX[n])continue;l=NVSND[n]=loopLayer(n);if(!l)continue;}l.g.gain.setTargetAtTime(W.mute?0:v[n]||0,audio.ac.currentTime,.15);}}
+function nvTick(dt,live){nvFloor(dt);nvSound(nvBits());const m=nvBits(),lit=W.light!==2;if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp]){nvDress(b,m);if(b.nvLens)b.nvLens.color.setHex(lit?0xffcf5a:0x5a4a26);if(b.nvBell){_nvBA=P.foot?_nvBA*.98:lerp(_nvBA,P.lean*.8,Math.min(1,dt*7));b.nvBell.rotation.z=_nvBA+Math.sin(FX.time.value*9)*.05*Math.min(1,Math.abs(P.v)/14);b.nvBell.rotation.x=-.05*Math.min(6,P.v/9);}}
   for(const q of COOP.mates.values()){const s=q.s;nvDress(q.bk,num(s.raw&&s.raw.nk,0,31,0));if(q.bk.nvLens)q.bk.nvLens.color.setHex(s.light===2?0x5a4a26:0xffcf5a);}
   const fog=m&8&&!P.foot&&lit;hl.angle=fog?.52:.38;if(fog){hl.intensity*=1.25;FX.hlI.value*=1.35;}
   if(!live||(_nvT-=dt)>0)return;_nvT=3;
   /* Maud, once, the first time you ride up into the snow on ordinary tyres */
   if(MSG.told.snowtyre||MSG.step!==9||P.foot||!nvHere()||P.pos.y<210||NVX.own.has('tyre')||NVX.own.has('stud'))return;told('snowtyre');const s=nearestGarage();
   tell('dispatch',['It gets white up there. You\'ll manage if you take the bends gently, but the garage in Varnholt fits winter tyres, and they won\'t sell you those at home.'],[['Put it on my GPS',()=>{const w=garageWay(s);MSG.way=w;tell('dispatch',[s.name+', '+(routeDist(w)/1000).toFixed(1)+' km. Ask about the heated grips while you\'re in.']);},'snowtyre'],['I\'ll take it gently',null,'snowtyre']]);}
-addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'||e.repeat||!started||paused||boardOpen||phoneOpen||P.foot)return;if(gameKey(e)==='g'&&nvBits()&16)sfx('shop-bell',.55);});
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'||e.repeat||!started||paused||boardOpen||phoneOpen||P.foot)return;if(gameKey(e)==='g'&&nvBits()&16)sfx(SFX['cow-bell']?'cow-bell':'shop-bell',.55);});
 
 /* ---- at the garage ---- */
 const nvGarageRow=()=>nvHere()||NVX.own.size?[{label:nvHere()?'Winter fittings':'Your winter fittings',sub:nvHere()?'Tyres, studs, heated grips, fog lamps, a bell. Only fitted up here':'Move what you bought in Norvale on or off this bike',price:nvHere()?'From £25':'Free',act:()=>nvMenu()}]:[];
 function nvMenu(msg,at){const m=nvBits(),here=nvHere(),L=NVITEM.filter(q=>here||NVX.own.has(q.k)).map(q=>{const on=!!(m&NVBIT[q.k]),own=NVX.own.has(q.k);return{label:q.n,sub:q.s,price:on?'Take off':own?'Fit it':'£'+q.p,off:!own&&P.cash<q.p,why:'Not enough cash',act:()=>{
-    if(!own){P.cash-=q.p;ledger(q.n,-q.p);NVX.own.add(q.k);}const b=NVBIT[q.k],id=FLEET[FLT.on].id;let n=m;if(on)n&=~b;else{if(b<3)n&=~3;n|=b;}NVX.fit[id]=n;nvKeep();sfx(q.k==='bell'&&!on?'shop-bell':'gear-up',.6);nvMenu(q.n+(on?' off again. We\'ll keep hold of '+(q.k==='bell'?'it':'them')+' for you':' fitted'),q.k);}};});
+    if(!own){P.cash-=q.p;ledger(q.n,-q.p);NVX.own.add(q.k);}const b=NVBIT[q.k],id=FLEET[FLT.on].id;let n=m;if(on)n&=~b;else{if(b<3)n&=~3;n|=b;}NVX.fit[id]=n;nvKeep();sfx(q.k==='bell'&&!on?(SFX['cow-bell']?'cow-bell':'shop-bell'):'gear-up',.6);nvMenu(q.n+(on?' off again. We\'ll keep hold of '+(q.k==='bell'?'it':'them')+' for you':' fitted'),q.k);}};});
   L.push({label:'Back',sub:'',act:()=>garageMenu()});openMenu(msg||'Winter fittings',L);if(at){const i=NVITEM.filter(q=>here||NVX.own.has(q.k)).findIndex(q=>q.k===at),r=$('jobs').children[i];if(r)r.scrollIntoView({block:'nearest'});}}
 /* the respray list: Norvale's paints are mixed at Norvale's garage. Once you've had one, anybody can put it on again */
 const nvPaints=L=>L.map((q,i)=>{if(i<8)return q;const own=NVX.cols.has(i),p=own?60:140;return own||nvHere()?{...q,sub:q.sub||(own?'You\'ve had this one before':['','Like the inside of a shell','With a sparkle in it','Green, then violet, depending where you stand'][BIKECOLS[i][2]||0]||'Only mixed up here'),price:'£'+p,off:q.off||P.cash<p,why:i===COOP.col?'':'Not enough cash',act:()=>{P.cash-=p;ledger('Respray',-p);NVX.cols.add(i);nvKeep();closeBoard();blackout(()=>{COOP.col=i;try{localStorage.setItem('lm-col',i);}catch(_){}paintOwnBike();note('Bank','£'+p+' · Respray, '+BIKECOLS[i][0]);});}}:null;}).filter(Boolean);
