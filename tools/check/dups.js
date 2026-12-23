@@ -1,0 +1,4 @@
+const a=require('/tmp/ac/node_modules/acorn'),fs=require('fs'),path=require('path');const R='/home/claude/lm-repo/js';const L=[];(function w(d){for(const f of fs.readdirSync(d)){const p=path.join(d,f);fs.statSync(p).isDirectory()?w(p):p.endsWith('.js')&&L.push(p);}})(R);
+const D={};const ids=n=>!n?[]:n.type==='Identifier'?[n.name]:n.type==='ObjectPattern'?n.properties.flatMap(p=>ids(p.value||p.argument)):n.type==='ArrayPattern'?n.elements.flatMap(ids):n.type==='AssignmentPattern'?ids(n.left):n.type==='RestElement'?ids(n.argument):[];
+for(const f of L){const t=a.parse(fs.readFileSync(f,'utf8'),{ecmaVersion:2022,sourceType:'script'});for(const s of t.body){const n=s.type==='VariableDeclaration'?s.declarations.flatMap(d=>ids(d.id)):/Function|Class/.test(s.type)&&s.id?[s.id.name]:[];for(const k of n)(D[k]=D[k]||[]).push(f.slice(R.length+1));}}
+const O=Object.entries(D).filter(([k,v])=>v.length>1);console.log(process.argv[2]?O.map(o=>o[0]).join(' '):O);
