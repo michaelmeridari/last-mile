@@ -98,7 +98,7 @@ let made = 0, failed = 0;
 for (const [name, p] of Object.entries(prompts)) {
   if (only && !only.includes(name)) continue;
   const entry = manifest[name] || (manifest[name] = { files: [], loop: !!p.loop, group: 'later' });
-  const n = takesArg || p.takes || entry.files.length || 4;
+  const n = takesArg || p.takes || entry.files.length || (p.loop ? 1 : 3);
   const stem = p.loop ? `${name}-loop` : name;
   if (entry.files.length < n) entry.files = Array.from({ length: n }, (_, i) => `${stem}-${i + 1}.mp3`);
   for (const f of entry.files) {
