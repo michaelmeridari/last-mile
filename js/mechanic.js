@@ -43,7 +43,7 @@ const ME_HIDE=['la','ba','se','ex','en'];
 
 /* a ticket. f what's wrong; hide and daft for a rattle; w which wheel (0 front, 1 back); car */
 function meTicket(K,i,r){const pk=a=>a[Math.floor(r()*a.length)%a.length],T={seed:r(),who:pk(ME_FOLK[K.nv]),car:0,hide:'',daft:0,w:r()<.5?0:1,paint:Math.floor(r()*8)};
-  T.f=i===0?pk(['pu','bu']):i===1?pk(['sl','dr']):i===2?pk(['ra','oi']):null;if(!T.f){const L=['br','ba','ra','oi','sl','bu','pu','dr'],k=Math.floor(r()*3);T.f=L[(i*3+k)%8];}
+  T.f=i===0?pk(['pu','bu']):i===1?pk(['sl','dr']):i===2?pk(['ra','oi']):null;if(!T.f){const L=['br','ba','ra','oi','sl','bu','pu','dr'],k=Math.floor(r()*2);T.f=L[(i*3+k)%8];}
   if(i%5===4){T.car=1;T.f=r()<.55?'pu':'ra';}T.say=pk(ME_FAULT[T.f].say);if(T.f==='ra'){T.hide=T.car?'ex':pk(ME_HIDE);T.daft=Math.floor(r()*5);}T.wait=(i<2?250:215)+(T.f==='br'?35:0);T.nail=r()*6.28;return T;}
 
 /* ---------- a vehicle, and what can be done to it ---------- */
@@ -84,11 +84,11 @@ function meJudge(K,o,T,waited){const n=o.n,fx=meFixed(o,T),B=meBolts(o),F=ME_FAU
   let q=54*fx+20*B.v+12*tidy+7*(n.te>.5?1:fx>.5?.35:0)+7*clamp(1-(waited/T.wait-.55)/.5,0,1)-9*wr-(n.bk>.5?16:0);if(fx<.3)q=Math.min(q,24);if(B.loose&&fx>.3)q=Math.min(q,58);q=Math.round(clamp(q,3,100));const D=T.f==='ra'&&n.rt>.9?ME_DAFT[K.nv][T.daft]:null,pk=a=>a[Math.floor(T.seed*997+q)%a.length];
   const s=fx<.3?F.bad:B.loose?({ax:'"The back wheel\'s got ideas of its own."',su:'"It\'s left a lovely black line all the way down the road."',c1:'"There\'s a bit hanging off by the wheel. Is that new?"',c2:'"There\'s a bit hanging off by the wheel. Is that new?"',nb:'"It\'s crying. The brake\'s crying."',tn:'"It keeps cutting out on corners. I like corners."',tp:'"It keeps cutting out on corners. I like corners."',sc:'"The light fell off. I caught it, though."'})[B.loose]:D&&q>=50?D[2]:B.tight||n.bk>.5?'"Who did these up, a crane?"':wr?'"You\'ve charged me for a thing I didn\'t know I had. Two of them."'.replace('Two of them',wr>1?'Several, in fact':'Is it nice?'):tidy<.55?'"It goes beautifully. It\'s also filthy. There\'s a handprint. On my SEAT."':waited>T.wait*.9?'"Well worth the wait. I\'ve read all your calendars."':pk(F.good);
   return{q,say:s,fx,B,tidy};}
-const mePay=q=>q<30?4:9+q*.15,meTip=q=>q>=90?6:q>=76?4:q>=58?2:0;
+const mePay=q=>q<30?3:7+q*.11,meTip=q=>q>=90?5:q>=76?3:q>=58?1:0;
 /* once you've got the hang of it, any garage takes a bit off. garage.js asks */
 let _meSk={n:0};try{_meSk=Object.assign(_meSk,JSON.parse(localStorage.getItem('lm-spanner')||'{}'));}catch(_){}
-const ME_NEED=6;function mePerk(){return _meSk.n>=ME_NEED?.75:1;}
-function meLearn(K,q){if(q<70)return;_meSk.n=Math.min(999,num(_meSk.n,0,999,0)+1);try{localStorage.setItem('lm-spanner',JSON.stringify(_meSk));}catch(_){}if(_meSk.n===ME_NEED)tell(K.pal,[K.nv?'Six good jobs. You understand what you are paying for now, so you pay less. A quarter off repairs, here and in Aldmoor. Tell nobody.':'That\'s six good jobs you\'ve done. You know what the work\'s worth now, so I\'m knocking a quarter off your repairs. Any garage, both sides of the border. I\'ve rung round.']);}
+const ME_NEED=10;function mePerk(){return _meSk.n>=ME_NEED?.75:1;}
+function meLearn(K,q){if(q<70)return;_meSk.n=Math.min(999,num(_meSk.n,0,999,0)+1);try{localStorage.setItem('lm-spanner',JSON.stringify(_meSk));}catch(_){}if(_meSk.n===ME_NEED)tell(K.pal,[K.nv?'Ten good jobs. You understand what you are paying for now, so you pay less. A quarter off repairs, here and in Aldmoor. Tell nobody.':'That\'s ten good jobs you\'ve done. You know what the work\'s worth now, so I\'m knocking a quarter off your repairs. Any garage, both sides of the border. I\'ve rung round.']);}
 
 /* ---------- what it all looks like ---------- */
 const ME_R=.33,ME_FA=[-.72,.33],ME_RA=[.72,.33],ME_SP0=[.02,.345,.046],ME_SP1=[.72,.33,.082],ME_CZ=.112,ME_PAINT=[0x8a2a24,0x24506b,0x2f5f48,0xd8a23a,0x1c1d22,0xe6dcc0,0x5b4a6e,0xb8562a];
