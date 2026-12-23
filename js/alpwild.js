@@ -111,7 +111,7 @@ function updateAlps(dt,live){const px=bodyX(),pz=bodyZ(),on=pz<NV_Z+400;if(!on){
         else{/* heads up when somebody's getting close, all looking the same way */const wary=out||nd<K0.shy[0]*2.2;let tn=0;if(wary&&!out){const w=Math.atan2(-(nx-a.x),-(nz-a.z));tn=clamp(Math.atan2(Math.sin(w-a.yaw),Math.cos(w-a.yaw)),-1.2,1.2);}a.tn=lerp(a.tn||0,tn,Math.min(1,dt*3));a.gz=lerp(a.gz??0,wary||a.v>.3?0:Math.sin(T*.15+a.ph*.0+a.q*20)>-.2?1:0,Math.min(1,dt*2.2));awPut(K,a,clamp(a.v/1.6,0,a.v>3?1.25:.8),a.gz,a.tn);}}
       seen=a;}
     if(live&&seen&&D<WILD_SEEN[S.k][1]*1.2)sighting(S.k,seen.x,seen.y+.6,seen.z,dt);
-    if(live&&S.k==='alpcow'&&D<110&&(S.call-=dt)<0){S.call=2.5+Math.random()*6;const a=S.a[Math.floor(Math.random()*S.a.length)];sfxAt('cowbell',.8,a.x,a.y+1,a.z,1.2);if(Math.random()<.12)sfxAt('cow',1.0,a.x,a.y+1,a.z,14);}
+    if(live&&S.k==='alpcow'&&D<110&&(S.call-=dt)<0){S.call=2.5+Math.random()*6;const a=S.a[Math.floor(Math.random()*S.a.length)];sfxAt('cow-bell',.8,a.x,a.y+1,a.z,1.2);if(Math.random()<.12)sfxAt('cow',1.0,a.x,a.y+1,a.z,14);}
     if(live&&S.k==='marmot'&&!out&&day&&D<130&&(S.call-=dt)<0){S.call=14+Math.random()*30;sfxAt('marmot-whistle',.6,S.x,S.a[0].y+.4,S.z,5);}}
   for(const k in AWK){const im=AWK[k].im;im.visible=im.count>0;if(im.count){im.instanceMatrix.needsUpdate=true;im.geometry.attributes.iA.needsUpdate=true;}}burrows.visible=burrows.count>0;if(burrows.count)burrows.instanceMatrix.needsUpdate=true;
   updateEagles(dt,live,px,pz,T,day);
