@@ -71,7 +71,7 @@ function frame(now){
    const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),ha=surfaceH(P.pos.x+fx*1.2,P.pos.z+fz*1.2,P.pos.y),hb=surfaceH(P.pos.x-fx*1.2,P.pos.z-fz*1.2,P.pos.y);
    P.pitch=lerp(P.pitch||0,clamp(Math.atan2(ha-hb,2.4),-.35,.35),Math.min(1,(dt||.016)*8));}
   /* on foot: walk relative to where you look */
-  if(P.foot&&live&&!snek.on&&!CINE.sit){
+  if(P.foot&&live&&!snek.on&&!CINE.sit&&!SK.held){
     const f=(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0),sd=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0);
     const sp=keys['shift']?5:1.9,mag=Math.hypot(f,sd)||1;
     const fx=-Math.sin(FT.yaw),fz=-Math.cos(FT.yaw),rx=Math.cos(FT.yaw),rz=-Math.sin(FT.yaw);
@@ -93,7 +93,7 @@ function frame(now){
   }
 
   P.inside=P.foot?homeAt()||(HM.cur?null:shellAt(FT.x,FT.z)):null;
-  if(P.foot){const ty=P.inside?(P.inside.y??groundH(P.inside.x,P.inside.z))+(P.inside.type==='mall'?cineFloor(P.inside,FT.x,FT.z):0):surfaceH(FT.x,FT.z,FT.y??P.pos.y);FT.y=FT.y===undefined||Math.abs(ty-FT.y)>4?ty:lerp(FT.y,ty,Math.min(1,(dt||.016)*12));}if(P.inside&&live)P.warm=Math.min(100,P.warm+dt*.6);
+  if(P.foot&&!SK.held){const ty=P.inside?(P.inside.y??groundH(P.inside.x,P.inside.z))+(P.inside.type==='mall'?cineFloor(P.inside,FT.x,FT.z):0):surfaceH(FT.x,FT.z,FT.y??P.pos.y);FT.y=FT.y===undefined||Math.abs(ty-FT.y)>4?ty:lerp(FT.y,ty,Math.min(1,(dt||.016)*12));}if(P.inside&&live)P.warm=Math.min(100,P.warm+dt*.6);
   for(const sh of SHELLS){const v=Math.abs(sh.x-bodyX())<120&&Math.abs(sh.z-bodyZ())<120;sh.inner.visible=v;sh.farW.visible=!v;}
   /* refuel */
   const nl=nearLoc();
@@ -145,7 +145,7 @@ function frame(now){
   updateTrafficAudio(camera);updateAmbience(dt,live);
   updateClub(dt,live);
   updateBikes(dt,live);
-  updateCinema(dt,live);updateSit(dt,live);
+  updateCinema(dt,live);updateSit(dt,live);updateSki(dt,live);
   /* rain particles */
   const snowy=landOf(cw.x,cw.z)==='norvale';updateSnow(dt,cw);
   rainMat.opacity=W.rain*.55;rainL.visible=W.rain>.02&&!snowy;RAIN_Y=cw.y-3;
@@ -193,7 +193,7 @@ function frame(now){
   if(live&&aboard()>=0)pr=ferryPrompt()||pr;
   if(live)pr=bikesPrompt(pr);
   if(live)pr=borderPrompt()||pr;
-  pr=sitPrompt(pr,live);
+  pr=skiPrompt(sitPrompt(pr,live),live);
   if(HINT.t>0){HINT.t-=Math.max(dt,.016);pr=HINT.s;}
   $('prompt').style.display=pr?'block':'none';$('prompt').textContent=keyText(pr);
   P.gpsT=(P.gpsT||0)-Math.max(dt,.016);
