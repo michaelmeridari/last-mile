@@ -39,6 +39,7 @@ function dmwTick(){const n=performance.now();if(n<(DMW.at||0))return;DMW.at=n+10
  addJob({},J('gel',{id:'gelato',who:'Pia',name:'Scooping at Gelateria Pia',what:'Portamare, on the front. Cones, cups, sprinkles and small children who know their rights',pay:'£70 to £170',len:300,more:60,apron:true,
    H:()=>typeof DMGE==='undefined'?null:DMGE,at:()=>DMW.gel,way:()=>DMW.gel.way,place(add){add('gelato','Gelateria Pia',DMW.gel.x,DMW.gel.z,DMW.gel.way);}}),
   J('boat',{id:'pots',who:'Nino',name:'Nino\'s lobster pots',what:'Portamare marina. A small boat, eight pots, and the whole coast to look at',pay:'£110 to £200',len:900,more:300,
+   /* two flags out at a time, eight in all */due:n=>n<8&&openTickets().filter(T=>T.i<8).length<2,
    H:()=>typeof DMBO==='undefined'?null:DMBO,at:()=>DMW.boat,way:()=>DMW.boat.way,place(add){add('boats','Nino\'s boats',DMW.boat.x,DMW.boat.z,DMW.boat.way);add('kart','Pista Portamare',DMW.kart.x,DMW.kart.z,DMW.kart.way);}}));}
 /* the karts are on the Jobs page too, under their own heading */
 {const f=shiftsPhone;shiftsPhone=function(){if(visaBars(DMW.kart.x,DMW.kart.z))return f();const w=DMW.kart.way,b=typeof DMKA!=='undefined'&&DMKA.best?' · your best lap '+DMKA.best.toFixed(1)+' s':'';
