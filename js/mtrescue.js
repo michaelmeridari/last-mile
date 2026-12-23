@@ -346,8 +346,10 @@ function mrTop1(){const S=mrOn(),W=SHF.work,[lx,lz]=MRP.L(bodyX(),bodyZ());
     if(C.st===2&&Math.hypot(s.x-p.x,s.z-p.z)<4.2&&v<1.5)return['E: Lift '+T.c.w+' on to the sledge',mrLoad];return v<1.2&&(SK.on||(MR.pv||0)<.35)?['E: Let go of the sledge',()=>mrLetGo()]:null;}
   if(C.st===1&&d<2.6&&slow){const m=myCrew().find(m=>m.s.hands&&m.s.hands.id==='R');return m?[m.name+' is seeing to '+T.c.w,()=>{}]:['E: See to '+T.c.w,()=>mrStart(T)];}
   if(C.st===2&&K.sledge&&d<3){const n=Math.hypot(s.x-p.x,s.z-p.z)<4.2;return n?['E: Lift '+T.c.w+' on to the sledge',mrLoad]:['Bring the sledge alongside',()=>{}];}
-  if(K.sledge&&slow){if(C.hold<0&&dr<1.5)return['E: Take the sledge',()=>{if(SK.on&&SK.run)runOver();mrTouch({hold:me});MR.nice=0;MR.dry=0;mrTold(T);sfx('step-wood',.5);}];if(C.hold>=0&&C.brk<0&&df<1.9)return['E: Take the front, and be the brake',()=>{MR.onF=true;MR.brake=0;C.brk=me;shiftDirty();sfx('step-wood',.5);}];}
+  if(K.sledge&&slow){if(C.hold<0&&dr<1.5)return['E: Take the sledge',()=>{if(SK.on&&SK.run)runOver();mrSkis(T,s);mrTouch({hold:me});MR.nice=0;MR.dry=0;mrTold(T);sfx('step-wood',.5);}];if(C.hold>=0&&C.brk<0&&df<1.9)return['E: Take the front, and be the brake',()=>{mrSkis(T,s);MR.onF=true;MR.brake=0;C.brk=me;shiftDirty();sfx('step-wood',.5);}];}
   return desk;}
+/* off the piste it's a job for skis: they go on as you take hold */
+function mrSkis(T,s){if(T.k||SK.on||SK.kit<0||!P.foot)return;FT.yaw=s.yaw;FT.pitch=0;skiOn();}
 /* the first time you take it: how it handles */
 function mrTold(T){if(T.k===0)setWay({...T.way,x:T.gx,z:T.gz,name:'Somewhere near '+T.c.w});if(told('mrsledge'))return;tell('hedda',['The sledge goes in front of you. Big slow turns, {s} to brake, and begin before you need to.','There is a mug of cocoa on the bar. Whatever happens to the cocoa is happening to your passenger.']);}
 function mrStart(T){const p=T.p;if(SK.on&&SK.v>2.2)return;MR.fr=mrFrame(p.x,p.y,p.z,p.yaw);MR.fr.i=T.i;if(SHF.hand)SHF.hand=null;mrWork(T);}
