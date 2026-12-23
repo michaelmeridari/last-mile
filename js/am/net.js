@@ -267,6 +267,7 @@ const HOMELANES=[['Hawthorn Lane',[[21.651,14.941],[21.672,15.02],[21.733,15.11]
 for(const[name,l]of HOMELANES){const cv=new THREE.CatmullRomCurve3(l.map(WP).map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal'),n=Math.ceil(cv.getLength()/4),r={name,cls:'lane',half:2.7,pri:RC.lane.pri-.5,home:true,pts:cv.getSpacedPoints(n).map(v=>({x:v.x,z:v.z,lim:30,ped:false,br:false}))};remeasure(r);
   const m=heightOnDone(r.pts[0].x,r.pts[0].z,30),pins=[];if(m)for(let i=0;i<4;i++)pins.push({i,y:m.y});const h=easeProfile(gradeLimit(r.pts.map(p=>rawH(p.x,p.z)),4,.09),110,pins);r.pts.forEach((p,i)=>p.y=h[i]);markDone(r);ROADS.push(r);}
 norvaleRoads();     /* js/am/norvale.js */
+railSites();        /* js/am/rail.js: the station lanes, last of all */
 /* ---------- 7. spatial index, flattening and roadAt ---------- */
 const NG=new Map(),NG_S=60;
 for(const r of ROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];const pad=r.half+50;

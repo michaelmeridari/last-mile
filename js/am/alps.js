@@ -10,7 +10,7 @@ function nvBig(m){m.geometry.computeBoundingSphere();m.matrixAutoUpdate=false;sc
 const STONE=0x7d7870,STONE2=0x8d877c,SNOWC=0xcfd8e6;
 /* ---- 1. the ground beside the roads and the railway ---- */
 const ST_E=[-.7,.35,1.3,2.1,3.1,5,8,12.5,18,25,32,34];
-{const add=(P_,half,rail,r)=>{for(let i=1;i<P_.length;i++){const a=P_[i-1],b=P_[i];if(r&&(r.tunnel||a.br&&b.br)||a.tun&&b.tun)continue;if(!rail&&b.z>NV_Z&&a.z>NV_Z)continue;nvPut(NVR_AT,(a.x+b.x)/2,(a.z+b.z)/2,{P:P_,i,half,rail,r});}};
+{const add=(P_,half,rail,r)=>{for(let i=1;i<P_.length;i++){const a=P_[i-1],b=P_[i];if(r&&r.tunnel||a.br&&b.br||a.tun&&b.tun)continue;if(!rail&&b.z>NV_Z&&a.z>NV_Z)continue;nvPut(NVR_AT,(a.x+b.x)/2,(a.z+b.z)/2,{P:P_,i,half,rail,r});}};
  for(const r of NVROADS)add(r.pts,r.wide||r.half,false,r);add(RAIL.pts,RAIL.half,true,null);for(const r of ROADS)if(r.name==='A5'&&r.pts[r.n-1].z<NV_Z)add(r.pts,r.half,false,r);}
 /* how far out from the edge the ground is still nearer to this bit of road than to any other: strips meet half way */
 function stripReach(x,z,nx,nz,half,max){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));if(!l)return max;let R=max;
@@ -77,7 +77,7 @@ for(const q of PORTALS){const rot=Math.atan2(q.tx,q.tz),g=new GB(),hw=q.hw,hh=q.
 function nvBores(x,z){const L=PORTALS.map(p=>[Math.hypot(p.x-x,p.z-z),p]).sort((a,b)=>a[0]-b[0]);for(let i=0;i<2;i++){const p=L[i]&&L[i][1];if(!p)continue;BORE.uClipA.value[i].set(p.x+p.tx*36,p.y,p.z+p.tz*36,37.2);BORE.uClipB.value[i].set(p.tx,p.tz,p.hw+.15,p.hh+.5);}}
 
 /* ---- 4. viaducts: stone arches under every stretch that leaves the ground ---- */
-for(const r of NVROADS){let i=0;while(i<r.n){if(!r.pts[i].br){i++;continue;}let j=i;while(j<r.n-1&&r.pts[j+1].br)j++;
+for(const r of NVROADS.concat({pts:RAIL.pts,n:RAIL.pts.length,half:RAIL.half+1.1})){let i=0;while(i<r.n){if(!r.pts[i].br){i++;continue;}let j=i;while(j<r.n-1&&r.pts[j+1].br)j++;
     const s0=r.pts[i].s,s1=r.pts[j].s,n=Math.max(1,Math.round((s1-s0)/17)),sp=(s1-s0)/n,g=new GB(),w=r.half*.86,gy=(x,z)=>nvRaw(x,z)-2.5,at=(s,l,y)=>{const p=roadPointAt2(r,s);return[p.x-p.tz*l,y,p.z+p.tx*l,p.y];};
     for(let k=0;k<=n;k++){const s=s0+k*sp,p=roadPointAt2(r,s),b=Math.min(gy(p.x,p.z),gy(p.x-p.tz*w,p.z+p.tx*w),gy(p.x+p.tz*w,p.z-p.tx*w)),t=p.y-1.3,H=t-b;g.at(p.x,b,p.z,Math.atan2(p.tx,p.tz));const f=Math.min(.9,H*.022);
       for(const[A,B,C,D]of[[[-1,1],[1,1]],[[1,-1],[-1,-1]],[[1,1],[1,-1]],[[-1,-1],[-1,1]]].map(([a,b])=>[a,b])){const o=(q,e)=>[q[0]*(w+e),0,q[1]*(1.25+e*.6)];const a0=o(A,f),b0=o(B,f),a1=o(A,0),b1=o(B,0);a1[1]=b1[1]=H;g.quad(a0,b0,b1,a1,STONE);}
