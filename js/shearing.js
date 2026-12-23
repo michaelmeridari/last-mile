@@ -65,7 +65,7 @@ function shedAdd(S){S.i=SHEDS.length;SHEDS.push(S);S.rx=S.oz;S.rz=-S.ox;S.rot=Ma
   /* the flaps they go out by, one behind each stand */
   S.flaps=S.stands.map(q=>{const p=new GB();for(let k=0;k<5;k++)p.box(-.46+k*.186,-1.02,-.02,-.46+k*.186+.176,0,.02,k%2?S.wood[0]:S.wood[1],true);p.box(-.47,-.30,.02,.47,-.20,.045,S.wood[2],true);p.box(-.47,-.86,.02,.47,-.76,.045,S.wood[2],true);const f=new THREE.Mesh(p.build(),shMat);f.position.set(q[0],1.12,S.back+.03);f.castShadow=true;g.add(f);return{f,a:0,v:0};});
   /* lamps */
-  {const q=new GB();for(const[x,y,z]of S.lamps)q.geo(new THREE.SphereGeometry(.055,10,8),0xffffff,new THREE.Matrix4().setPosition(x,y,z));g.add(new THREE.Mesh(q.build(),lampHeadMat));for(const[x,,z]of S.lamps){const o=new THREE.Mesh(new THREE.PlaneGeometry(4.4,4.0),poolMat);o.rotation.x=-Math.PI/2;o.position.set(x,.03,z);o.renderOrder=2;g.add(o);POOLS.add(o);}}
+  {const q=new GB();for(const[x,y,z]of S.lamps)q.geo(new THREE.SphereGeometry(.055,10,8),0xffffff,new THREE.Matrix4().setPosition(x,y,z));g.add(new THREE.Mesh(q.build(),lampHeadMat));}
   /* whoever runs it */
   standing([{...S.boss.look,x:S.boss.at[0],z:S.boss.at[1],yaw:S.boss.at[2],pose:0}],g,false);S.bossM=g.children[g.children.length-1];{const[x,z]=shW(S,...S.boss.at);addCirc(x,z,.30);}
   /* the board */
@@ -143,7 +143,7 @@ addEventListener('keydown',e=>{if(!shSeated()||!started||paused||boardOpen||phon
 addEventListener('keyup',e=>{if(gameKey(e)===' ')SHR.spc=false;});
 function shTurn(){const H=SHR;if(H.stage!=='shear'||H.wr>0)return;H.stage='turn';H.t=0;H.p0=H.rig.g.position.clone();H.q0=H.rig.g.quaternion.clone();H.side=-H.side;H.lift=1;sfx('shed-sit',.4);if(Math.random()<.4)sfx('sheep',.5);}
 function shUp(){const H=SHR,S=H.S;H.stage='up';H.t=0;H.p0=H.rig.g.position.clone();H.q0=H.rig.g.quaternion.clone();H.lift=1;H.fl.off=true;{/* what's come off settles in a heap where it was sat */const f=H.fl,q=S.stands[H.st],w=2*FL_A*f.C.mid;f.A.set(f.P);f.shape(f.B,(u,v,k,o)=>{const n1=vnoise(u*2.6+5,v*4.1+2),n2=vnoise(u*6+1,v*8+7);o[0]=q[0]+(v-.5)*f.C.len*.86+.13*(n1-.5);o[1]=.035+.15*n1*(1-u*u*.7)+.05*n2;o[2]=q[1]-.62+u*w*.36+.12*(n2-.5);});}
-  const c=shDone(H.fl.cut,0),q=H.q_=Math.round(clamp(100*clamp((c-.50)/.485,0,1)-H.wrN*5-Math.min(12,H.rough*3),5,100));H.cutA=H.fl.cut.array.slice();sfx('sheep',.9);
+  const c=shDone(H.fl.cut,0),q=H.q_=Math.round(clamp(100*clamp((c-.62)/.365,0,1)-H.wrN*5-Math.min(12,H.rough*3),5,100));H.cutA=H.fl.cut.array.slice();sfx('sheep',.9);
   /* where it'll stand about afterwards */H.out=[...S.done.gone][0];if(H.out===undefined){H.out=(S.nOut||0)%S.done.length;S.nOut=(S.nOut||0)+1;standFree(S.done,H.out);herdShow(S.done,H.out,false);S.done.gone.add(H.out);}
   S.done.shorn.set(H.out,H.cutA);H.sh.q.push(q);const pay=Math.max(3,Math.round(SH_PAY*q/100));H.sh.pay+=pay;S.tally=[...(S.tally||[]),q];shBoard(S);
   const L=q>=96?S.says.top:q>=82?S.says.good:q>=60?S.says.fair:S.says.daft;setTimeout(()=>shSay(S,L),900);}
