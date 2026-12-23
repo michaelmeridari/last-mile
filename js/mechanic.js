@@ -50,17 +50,17 @@ const ME_WA=.855;   /* how the wheels stand to start with: the valve's where you
 const ME_N0={nl:1,pr:1,sk:.45,lu:.75,cb:0,pd:1,bl:1,lp:0,pa:0,bt:1,pn:0,od:0,ol:.75,wa:ME_WA,lit:0,fa:1,got:1,...Object.fromEntries(Object.keys(ME_BOLT).map(k=>[k,0]))};
 const ME_BAD={pu:{nl:0,pr:.22},sl:{sk:1.12},dr:{lu:.04,sk:.52},br:{pd:0},bu:{bl:0},ba:{bt:0},oi:{od:1,ol:.42},ra:{fa:0,got:0}};
 const ME_KNOCK={la:['ca',-.66,.90],ba:['ba',.22,.60],se:['se',.40,.86],ex:['ex',.80,.69],en:['en',-.08,.31],bo:['bo',-1.18,.80],do:['do',.05,.62],bu:['bu',1.28,.62]};
-function meActs(T){const A=[],U=(k,b,s)=>({k,g:'hold',b_:b,v:ME_BOLT[b].v,x:ME_BOLT[b].x,y:ME_BOLT[b].y,z:ME_BOLT[b].z,t:ME_BOLT[b].s?'s'+ME_BOLT[b].s:'sd',s:s||1.5,dir:1,h:{[b]:[0,1]},say:'Hold to undo',snd:'tool-tray'}),D=(k,b,s)=>({...U(k,b,s),dir:-1,h:{[b]:[1,0]},say:'Hold to do up',snd:'wrench-tight'}),
-  C=(k,v,x,y,c,say,o)=>({k,v,x,y,g:'click',c,say:'Click: '+say,snd:'part-click',a:.45,...o}),S=(k,w,w0,car)=>C(k,w?'rw':'fw',car?(w?1.45:-1.47):w?.94:-.94,car?.50:.53,{wa:[w0,w0+4.5]},'spin it',{a:1.7,spin:1,snd:'chain-spin'}),go=k=>C(k,'lv',-.405,1.062,{},'start it',{r:[-.405,1.056,-.245],a:.3});
+function meActs(T){const A=[],U=(k,b,s)=>({k,g:'hold',b_:b,v:ME_BOLT[b].v,x:ME_BOLT[b].x,y:ME_BOLT[b].y,z:ME_BOLT[b].z,t:ME_BOLT[b].s?'s'+ME_BOLT[b].s:'sd',s:s||2,dir:1,h:{[b]:[0,1]},say:'Hold to undo',snd:'tool-tray'}),D=(k,b,s)=>({...U(k,b,s),dir:-1,h:{[b]:[1,0]},say:'Hold to do up',snd:'wrench-tight'}),
+  C=(k,v,x,y,c,say,o)=>({k,v,x,y,g:'click',c,say:'Click: '+say,snd:'part-click',a:.45,...o}),S=(k,w,w0,car)=>C(k,w?'rw':'fw',car?(w?1.45:-1.47):w?.94:-.94,car?.50:.53,{wa:[w0,w0+4.5]},'spin it',{a:2,spin:1,snd:'chain-spin'}),go=k=>C(k,'lv',-.405,1.062,{},'start it',{r:[-.405,1.056,-.245],a:.3});
   const w=T.w,V=w?'rw':'fw',cx=T.car?(w?1.26:-1.28):w?.72:-.72,cy=T.car?.31:.33,rr=cy-.012,a=T.nail,z=T.car?.93:.05,vr=T.car?.150:.208,va=2.1+ME_WA*4.18879;
-  return({pu:()=>({s:['Take the nail out','Plug the hole','Pump it up','Give it a spin'],acts:[{k:0,v:V,x:cx+Math.cos(a)*rr,y:cy+Math.sin(a)*rr-.02,z,g:'hold',t:'pl',s:1.6,h:{nl:[0,.499]},c:{nl:[.5,.5]},a:.2,say:'Hold to pull',snd:'tool-tray',pop:1},C(1,V,cx+Math.cos(a)*rr,cy+Math.sin(a)*rr-.02,{nl:[.5,1]},'plug it',{t:'plug',z}),{k:2,v:V,x:cx+Math.cos(va)*vr,y:cy+Math.sin(va)*vr,z,g:'band',b:[.52,.84],t:'pm',s:5.5,h:{pr:[.2,1.4]},say:'Hold for air',snd:'part-click'},S(3,w,ME_WA,T.car)]}),
-   sl:()=>({s:['Loosen the wheel nut','Wind the chain tight','Nut back tight','Give it a spin'],acts:[{...U(0,'ax',2),h:{ax:[0,.3]}},{...D(1,'aj',3.2),h:{sk:[1.12,.45]},say:'Hold to tighten'},{...D(2,'ax',2),h:{ax:[.3,0]}},S(3,1,ME_WA)]}),
-   dr:()=>({s:['Wipe the muck off','Oil it','Give it a spin'],acts:[{k:0,v:'ch',x:.48,y:.405,g:'hold',t:'rg',s:3,h:{},say:'Hold to wipe',snd:'part-click'},{k:1,v:'ch',x:.48,y:.405,g:'hold',t:'oc',s:4.5,h:{lu:[.04,.8],wa:[ME_WA,ME_WA-1.5]},say:'Hold to oil it',snd:'part-click'},S(2,1,ME_WA-1.5)]}),
-   br:()=>({s:['Undo the two bolts','Swap the pads','Bolt it back on','Squeeze the brake'],acts:[U(0,'c1'),U(0,'c2'),C(1,'ca',-.575,.39,{cb:[0,1]},'lift it off'),C(1,'ca',-.425,.305,{pd:[0,.5]},'old pads out'),C(1,'ca',-.425,.305,{pd:[.5,1]},'new pads',{t:'pads'}),C(2,'ca',-.425,.305,{cb:[1,0]},'put it back'),D(2,'c1'),D(2,'c2'),{k:3,v:'lv',x:-.468,y:1.087,z:.30,g:'hold',s:2.4,h:{},lever:1,r:[-.468,1.085,-.300],say:'Hold to squeeze',snd:'part-click'}]}),
+  return({pu:()=>({s:['Take the nail out','Plug the hole','Pump it up','Give it a spin'],acts:[{k:0,v:V,x:cx+Math.cos(a)*rr,y:cy+Math.sin(a)*rr-.02,z,g:'hold',t:'pl',s:2.4,h:{nl:[0,.499]},c:{nl:[.5,.5]},a:.2,say:'Hold to pull',snd:'tool-tray',pop:1},C(1,V,cx+Math.cos(a)*rr,cy+Math.sin(a)*rr-.02,{nl:[.5,1]},'plug it',{t:'plug',z}),{k:2,v:V,x:cx+Math.cos(va)*vr,y:cy+Math.sin(va)*vr,z,g:'band',b:[.52,.84],t:'pm',s:6.5,h:{pr:[.2,1.4]},say:'Hold for air',snd:'part-click'},S(3,w,ME_WA,T.car)]}),
+   sl:()=>({s:['Loosen the wheel nut','Wind the chain tight','Nut back tight','Give it a spin'],acts:[{...U(0,'ax',2.6),h:{ax:[0,.3]}},{...D(1,'aj',4),h:{sk:[1.12,.45]},say:'Hold to tighten'},{...D(2,'ax',2.6),h:{ax:[.3,0]}},S(3,1,ME_WA)]}),
+   dr:()=>({s:['Wipe the muck off','Oil it','Give it a spin'],acts:[{k:0,v:'ch',x:.48,y:.405,g:'hold',t:'rg',s:3.6,h:{},say:'Hold to wipe',snd:'part-click'},{k:1,v:'ch',x:.48,y:.405,g:'hold',t:'oc',s:5.5,h:{lu:[.04,.8],wa:[ME_WA,ME_WA-1.5]},say:'Hold to oil it',snd:'part-click'},S(2,1,ME_WA-1.5)]}),
+   br:()=>({s:['Undo the two bolts','Swap the pads','Bolt it back on','Squeeze the brake'],acts:[U(0,'c1'),U(0,'c2'),C(1,'ca',-.575,.39,{cb:[0,1]},'lift it off'),C(1,'ca',-.425,.305,{pd:[0,.5]},'old pads out'),C(1,'ca',-.425,.305,{pd:[.5,1]},'new pads',{t:'pads'}),C(2,'ca',-.425,.305,{cb:[1,0]},'put it back'),D(2,'c1'),D(2,'c2'),{k:3,v:'lv',x:-.468,y:1.087,z:.30,g:'hold',s:3,h:{},lever:1,r:[-.468,1.085,-.300],say:'Hold to squeeze',snd:'part-click'}]}),
    bu:()=>({s:['Undo the screw','Swap the bulb','Close it up','Light on'],acts:[U(0,'sc'),C(1,'la',-.655,.90,{lp:[0,1]},'open it'),C(1,'la',-.595,.90,{bl:[0,.5]},'old bulb out',{z:.2}),C(1,'la',-.595,.90,{bl:[.5,1]},'new bulb',{t:'bulb',z:.2}),C(2,'la',-.595,.90,{lp:[1,0]},'shut it',{z:.2}),D(2,'sc'),C(3,'lv',-.44,1.108,{lit:[1,1]},'light on',{r:[-.44,1.120,-.215],a:.3})]}),
-   ba:()=>({s:['Panel off','Old battery out','New battery in','Start it up'],acts:[C(0,'ba',.22,.60,{pa:[0,1]},'panel off'),U(1,'tn',1.1),U(1,'tp',1.1),C(1,'ba',.22,.58,{bt:[0,.5]},'lift it out'),C(2,'ba',.22,.58,{bt:[.5,1]},'new battery',{t:'bat'}),D(2,'tn',1.1),D(2,'tp',1.1),C(3,'ba',.045,.52,{pa:[1,0]},'panel on',{z:.2}),go(3)]}),
-   oi:()=>({s:['Let the old oil out','Plug back in','Fresh oil, to the green','Start it up'],acts:[C(0,'en',-.03,.05,{pn:[0,1]},'pan under'),{...U(0,'su',1.8),c:{od:[1,0],ol:[.42,0]},a:2.2},D(1,'su',1.8),C(1,'en',-.03,.05,{pn:[1,0]},'pan away'),{k:2,v:'of',x:.10,y:.475,z:.10,g:'band',b:[.44,.74],t:'oil',s:5.5,h:{ol:[0,1.3]},say:'Hold to pour',snd:'part-click'},go(3)]}),
-   ra:()=>({s:['Knock it loose','Pick it up','Shake it to make sure'],acts:[{k:0,v:'all',g:'tap',spots:T.spots.map(k=>ME_KNOCK[k].slice(1)),x:0,y:.6,say:'Click: knock on it',c:{fa:[0,1]},a:1.1,snd:'tool-tray'},C(1,'it',0,.03,{got:[0,1]},'pick it up',{z:.28+(T.car?.9:0),a:2.2}),{k:2,v:'all',x:T.car?-.1:.0,y:T.car?.75:.80,g:'hold',s:1.8,shake:1,h:{},say:'Hold to shake',snd:'part-click'}]})})[T.f]();}
+   ba:()=>({s:['Panel off','Old battery out','New battery in','Start it up'],acts:[C(0,'ba',.22,.60,{pa:[0,1]},'panel off'),U(1,'tn',1.6),U(1,'tp',1.6),C(1,'ba',.22,.58,{bt:[0,.5]},'lift it out'),C(2,'ba',.22,.58,{bt:[.5,1]},'new battery',{t:'bat'}),D(2,'tn',1.6),D(2,'tp',1.6),C(3,'ba',.045,.52,{pa:[1,0]},'panel on',{z:.2}),go(3)]}),
+   oi:()=>({s:['Let the old oil out','Plug back in','Fresh oil, to the green','Start it up'],acts:[C(0,'en',-.03,.05,{pn:[0,1]},'pan under'),{...U(0,'su',2.5),c:{od:[1,0],ol:[.42,0]},a:2.2},D(1,'su',2.5),C(1,'en',-.03,.05,{pn:[1,0]},'pan away'),{k:2,v:'of',x:.10,y:.475,z:.10,g:'band',b:[.44,.74],t:'oil',s:6.5,h:{ol:[0,1.3]},say:'Hold to pour',snd:'part-click'},go(3)]}),
+   ra:()=>({s:['Knock it loose','Pick it up','Shake it to make sure'],acts:[{k:0,v:'all',g:'tap',spots:T.spots.map(k=>ME_KNOCK[k].slice(1)),x:0,y:.6,say:'Click: knock on it',c:{fa:[0,1]},a:1.1,snd:'tool-tray'},C(1,'it',0,.03,{got:[0,1]},'pick it up',{z:.28+(T.car?.9:0),a:2.2}),{k:2,v:'all',x:T.car?-.1:.0,y:T.car?.75:.80,g:'hold',s:2.6,shake:1,h:{},say:'Hold to shake',snd:'part-click'}]})})[T.f]();}
 const meTitle=T=>T.f==='pu'?'Flat '+(T.w?'back':'front')+' tyre':ME_FAULT[T.f].n;
 
 /* a ticket. f what's wrong; daft and spots for a rattle, and how many knocks it takes; w which wheel (0 front, 1 back); car */
@@ -91,9 +91,9 @@ const MEVC={all:{x:-.05,y:.72,d:3.0,h:.55,fov:48,u:[-1.9,1.9],w:[-.1,1.35]},fw:{
 const meCar=o=>o.id==='v2',ME_ZP=o=>meCar(o)?.90:0,meV=(o,k)=>{const q=meCar(o)?MEVC:MEV;return q[k]||q.all;};
 
 /* ---------- how it went. Quick is good, and so is the green, but nobody goes home with less than 60 ---------- */
-function meScore(K,o,T,S){const took=o.on?Math.max(0,S.t-o.on/10):0,q=Math.round(clamp(100-clamp((took-T.par*1.3)/(T.par*2.2),0,1)*24-Math.min(16,o.ms),60,100)),L=ME_FAULT[T.f].good;
+function meScore(K,o,T,S){const took=o.on?Math.max(0,S.t-o.on/10):0,q=Math.round(clamp(100-clamp((took-T.par)/(T.par*2),0,1)*28-Math.min(16,o.ms),60,100)),L=ME_FAULT[T.f].good;
   return{q,say:T.f==='ra'?ME_DAFT[K.nv][T.daft][2]:S.t-S.born[T.i]>T.wait*.9?'"Well worth the wait. I\'ve read all your calendars."':L[Math.floor(T.seed*997)%L.length]};}
-const mePay=q=>4+q*.08,meTip=q=>q>=90?4:q>=76?2:1;
+const mePay=q=>4+q*.06,meTip=q=>q>=90?3:q>=76?2:1;
 /* once you've got the hang of it, any garage takes a bit off. garage.js asks */
 let _meSk={n:0};try{_meSk=Object.assign(_meSk,JSON.parse(localStorage.getItem('lm-spanner')||'{}'));}catch(_){}
 const ME_NEED=10;function mePerk(){return _meSk.n>=ME_NEED?.75:1;}
@@ -211,8 +211,8 @@ function meBench(K,i){const S=wkOn(K),o=meIn(K,i),T=o&&meTk(K,o);if(!S||!T||o.st
 /* whether your hand's on it. Generous. For knocking, which of the places it's on */
 function meNear(W,a){W.sp=-1;if(!a)return false;const r=W.view==='all'?meCar(W.o)?.34:.20:.085;if(!a.spots)return Math.hypot(W.cu-a.x,W.cw-a.y)<r;let b=r;a.spots.forEach((q,i)=>{const d=Math.hypot(W.cu-q[0],W.cw-q[1]);if(!(W.o.m>>i&1)&&d<b){b=d;W.sp=i;}});return W.sp>=0;}
 function meDown(K,W){const o=W.o,T=meTk(K,o),a=T&&meReady(K,o,T);W.held=false;if(!a||W.vt<.5||!meNear(W,a))return;W.held=true;W.kn=1;
-  if(a.g==='click')meDid(K,o);
-  else if(a.g==='tap'){const m=o.m&7|1<<W.sp,k=[0,1,2].filter(i=>m>>i&1).length;wkTick(190,.09,.4,'sine',90);wkTick(1900+Math.random()*500,.04,.22,'square',900);if(k>=T.taps)meDid(K,o,{m:m|W.sp<<3});else{wkTouch(K,o,{m});toast(['Clunk. Something moved','Rattle rattle. Not there','A spider, rather put out'][Math.floor(T.seed*91+k)%3]);}}
+  if(a.g==='click'){W.held=false;meDid(K,o);}
+  else if(a.g==='tap'){W.held=false;const m=o.m&7|1<<W.sp,k=[0,1,2].filter(i=>m>>i&1).length;wkTick(190,.09,.4,'sine',90);wkTick(1900+Math.random()*500,.04,.22,'square',900);if(k>=T.taps)meDid(K,o,{m:m|W.sp<<3});else{wkTouch(K,o,{m});toast(['Clunk. Something moved','Rattle rattle. Not there','A spider, rather put out'][Math.floor(T.seed*91+k)%3]);}}
   else{W.grip=a;W.out=a.b&&o.p>a.b[1];}}
 /* the two of you on one thing: whoever's got the lower place on the shift counts for both, at twice the speed */
 const meHelp=W=>meWith(W.o).filter(m=>m.s.hands.held&&m.s.hands.id===W.id);
@@ -221,11 +221,12 @@ function meUp(K,W){const o=W.o,a=W.grip;W.grip=null;if(!a||!a.b||meHelp(W).lengt
 function meDrag(K,W,dt){const o=W.o,T=meTk(K,o),S=wkOn(K);if(!S||!T||o.pl!=='i'||S.res.has(T.i)){leaveWork();return;}const V=K.veh[+o.id[1]],a=W.act=meReady(K,o,T),v=meV(o,W.view),L=meWith(o),two=L.some(m=>m.s.slot<S.slot);
   /* side by side if there are two of you */{const f=W.at(v.x*.55+(L.length?two?.42:-.30:0),0,-W.back);FT.x=f[0];FT.z=f[2];}
   const want=a?a.v:o.st>=T.acts.length&&V&&V.st===o.st&&V.t>(T.acts[o.st-1].a||.2)?'all':W.view;if(want!==W.view)meView(o,W,want,a);
-  W.kn=Math.max(0,W.kn-dt*4);W.near=meNear(W,a);if(W.grip&&W.grip!==a)W.grip=null;if(a&&a.g==='hold'&&W.held&&W.near&&!W.grip&&W.vt>.6)W.grip=a;if(!W.held)W.grip=null;
+  W.kn=Math.max(0,W.kn-dt*4);W.near=meNear(W,a);if(W.grip&&W.grip!==a)W.grip=null;if(!W.grip)W.held=false;if(!W.held)W.grip=null;   /* so `held`, which your mate gets, always means you've really got hold of it */
+ 
   if(T.f==='pu'&&o.st<2&&V)wkTone('hiss',V.n.nl<.4?.02:.05,4600,1.3);if(!W.grip)return;
   W.sw+=dt;const H=meHelp(W),n=Math.floor(W.sw*1.9);if(a.dir&&n!==W.swn){W.swn=n;wkSnd('wrench-turn',.7);}if(a.t==='pm')wkSnd('tyre-air',.8);if(a.t==='oil')wkTone('milk',.05,420,.9);if(a.t==='rg')wkTone('rub',.05,1800,.8);if(a.t==='oc'&&n!==W.swn){W.swn=n;wkSnd('chain-spin',.8);}if(a.shake&&n!==W.swn){W.swn=n;wkTick(240,.06,.12,'sine',120);}
-  if(H.some(m=>m.s.slot<S.slot))return;
-  const f=dt/a.s*(1+(a.b&&o.p>a.b[0]-.12?0:H.length)),p0=o.p;o.p=clamp(o.p+(W.out?-f:f),0,1);if(!a.b&&o.p>=1){W.grip=null;meDid(K,o);return;}
+  if(H.some(m=>m.s.slot<S.slot)){W.df=V.pm>0?0:(W.df||0)+dt;if(W.df<.6)return;}
+  const f=dt/a.s*(1+(a.b&&o.p>a.b[0]-.12?0:H.length)),p0=o.p;o.p=clamp(o.p+(W.out?-f:f),0,1);if(!a.b&&o.p>=1){W.grip=null;W.held=false;meDid(K,o);return;}
   if((K.pT=(K.pT||0)-dt)<0&&o.p!==p0){K.pT=.12;wkTouch(K,o);}}
 
 /* ---- your hands, and what's in them ---- */
@@ -378,7 +379,7 @@ function meInvite(K){if(MSG.told[K.id]||MSG.step!==9||!P.done||P.job||SHF.on||MS
 let _meI=14;
 addJob({flour:false,len:420,more:110,pay:'£80 to £180',
   ticket(i,r){return meTicket(this.K,i,r);},/* there's always one waiting, and never a queue */
-  due(i){const S=SHF.on,crew=1+myCrew().length;return i?S.t-S.born[i-1]>(crew>1?26:20)&&openTickets().length<=crew:S.t>1.5;},
+  due(i){const S=SHF.on,crew=1+myCrew().length;return i?S.t-S.born[i-1]>(crew>1?24:30)&&openTickets().length<=crew:S.t>1.5;},
   near(){const K=this.K;if(!K.sh)return false;if(K===MEK[0]&&(_meI-=.016)<0){if(!K.plc){K.plc=1;for(const q of MEK)if(q.sh)wkPlace(q.sh,'mechanic');}_meI=5;for(const q of MEK)meInvite(q);}return K.sh.room.done&&(SHF.on&&SHF.on.job===this||Math.abs(K.sh.x-bodyX())<80&&Math.abs(K.sh.z-bodyZ())<80);},
   far(){const K=this.K;K.inside=false;K.spot=null;for(const q of WKP){q.t=9;q.s.visible=false;}wkHush(true);if(K.rec){const i=K.sh.rects.indexOf(K.rec);if(i>=0)K.sh.rects.splice(i,1);K.rec=null;}},
   at(){return this.K.sh;},way(){return this.K.way;},home(){return P.inside===this.K.sh||P.foot&&Math.hypot(this.K.sh.x-bodyX(),this.K.sh.z-bodyZ())<14;},
