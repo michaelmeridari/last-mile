@@ -281,9 +281,9 @@ const NVPLANS={
     furnish(b,g,e,r){
       HF.kitchen(b,-1.05,-3.2,0,1.2,{c:0x4a5f6a,sink:.1,kettle:-.55,up:false,gap:[-.36,.92],tile:0xe6dcc0,top:0x8a5c36,fr:1,frc:0xe6dcc0});
       /* the range takes up most of one wall, with the tin bath pulled up to it */
-      HF.hearth(b,1.9,-.75,-Math.PI/2,2.3,true);nvFire(g,1.9-.70,.26,-.75-.34,-Math.PI/2,.34,.22);b.st(6);b.box(1.9-.668,.26,-.75-.56,1.9-.655,.52,-.75-.12,0xff7a2a,true);HFN.tin(b,.42,-.75,-Math.PI/2);HFN.lampM(b,1.62,1.54,-1.5);HFN.lampM(b,1.62,1.54,.0);
+      HF.hearth(b,1.9,-.75,-Math.PI/2,2.3,true);nvFire(g,1.9-.70,.26,-.75-.34,-Math.PI/2,.34,.22);b.st(6);b.box(1.9-.668,.26,-.75-.56,1.9-.655,.52,-.75-.12,0xff7a2a,true);HFN.tin(b,.62,-.75,-Math.PI/2);HFN.lampM(b,1.62,1.54,-1.5);HFN.lampM(b,1.62,1.54,.0);
       b.st(7);for(let x=-2.1;x<1.9;x+=1.0)b.box(x-.10,2.08,-3.2,x+.10,2.3,2.7,0x4a3424,true);for(const x of[-5.6,-4.4,-3.2])b.box(x-.10,2.08,-.7,x+.10,2.3,2.7,0x4a3424,true);
-      HF.sofa(b,-1.62,.0,Math.PI/2*0+0,0x7a4a38,.62);HF.rug(b,-1.9,.0,.95,2.4,0x6a2c38,0xc9a96a);HF.table(b,1.15,1.95,.55,.40,0x8a5f3a,[[-.75,0,-Math.PI/2],[0,-.68,Math.PI]]);hSet(g,1.15,.80,1.95);HF.pegs(b,-2.4,.75,Math.PI/2,0x2a2c30);HF.curtain(b,'x',2.68,-.3,1.2,.7,2.05,-1,0xd8a23a);HF.curtain(b,'x',2.68,-5.2,-3.8,.7,2.05,-1,0xd8a23a);
+      HF.sofa(b,-1.72,.0,0,0x7a4a38,.62);HF.rug(b,-1.9,.0,.95,2.4,0x6a2c38,0xc9a96a);HF.table(b,1.15,1.95,.55,.40,0x8a5f3a,[[-.75,0,-Math.PI/2],[0,-.68,Math.PI]]);hSet(g,1.15,.80,1.95);HF.pegs(b,-2.4,.75,Math.PI/2,0x2a2c30);HF.curtain(b,'x',2.68,-.3,1.2,.7,2.05,-1,0xd8a23a);HF.curtain(b,'x',2.68,-5.2,-3.8,.7,2.05,-1,0xd8a23a);
       /* what the house was built on: picks, helmets with lamps, a lump of what they were after, and the canary */
       b.at(1.88,1.6,1.35,-Math.PI/2);for(const s of[-1,1]){b.st(7);b.tube([-.36*s,-.42,.04],[.30*s,.34,.04],.018,.016,6,0x9a7048);b.st(9);b.tube([.30*s-.24,.34-.20*s*0+.12,.05],[.30*s,.38,.05],.008,.022,5,0x4a5056);b.tube([.30*s,.38,.05],[.30*s+.24,.30,.05],.022,.008,5,0x4a5056);}b.m=null;
       b.st(7);b.box(-2.42,1.55,-.55,-2.2,1.59,.25,0x5a4028,true);for(const[z,c]of[[-.35,0xd8a23a],[.02,0xb03a2a]]){b.st(0);b.ball(-2.27,1.60,z,.12,c,.12);b.tube([-2.27,1.60,z],[-2.27,1.615,z],.155,.155,14,c,true);b.st(6);b.ball(-2.15,1.68,z,.028,0xfff0c0);}
