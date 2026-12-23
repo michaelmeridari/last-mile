@@ -80,6 +80,8 @@ function grubTown(){const P=PLACES.find(p=>p.name==='Grubenau'&&p.land);if(!P)re
   {const c=(k,u,v,w,d,h,turn,b)=>{const[x,z]=M.W(u,v),a=turn||0,f=grFrame(x,z,M.ox*Math.cos(a)+M.rx*Math.sin(a),M.oz*Math.cos(a)+M.rz*Math.sin(a));return put(k,f,w,d,h,{b});};
     GR.engine=c('meng',45,-9,8.6,12.5,11,-Math.PI/2);GR.lampr=c('mlamp',-15,17,8,5.4,4,Math.PI/2);
     {const[a,b]=M.W(50.4,-17.4);GR.stack=[a,b,groundH(a,b)];addCirc(a,b,1.6);GR.smoke.push([a,GR.stack[2]+18.4,b,2]);}}
+  /* nothing planted on the two signs */
+  plotTake(e.x+e.tx*9+e.tz*9.5,e.z+e.tz*9-e.tx*9.5,6);
   for(const l of[-20,0,20])for(const v of[-30,-10,10])plotTake(...M.W(l,v),11);plotTake(...M.W(43,-9),20);plotTake(...M.W(-38,-14),22);
 }
 /* how far the coarse ground tiles are held down under the mine's own finer ground (norvale.js): the cutting and the tunnel are too small for them */
@@ -124,9 +126,12 @@ function grGable(b,x,s,hw,H,rise,col,sd,c,ax){c=c||0;const q=[[x,H,c+hw],[x,H,c-
 function grChim(b,x,z,y,h,w,d,col,sd,far){grS(b,x-w,z-d,x+w,z+d,y,h,col,sd);flatTop(b,x-w,z-d,x+w,z+d,y+h,0x3a3733);if(far)return;b.box(x-w-.07,y+h-.24,z-d-.07,x+w+.07,y+h-.08,z+d+.07,GRC.trim,true);for(const s of w>d?[-.45,.45]:[0]){b.box(x+s*w-.12,y+h,z-.12,x+s*w+.12,y+h+.34,z+.12,0x7a5140);}b.box(x-w-.05,y+h-.08,z-d-.05,x+w+.05,y+h+.03,z-d*.2,GRC.snow);}
 
 /* a row of miners' cottages: walls a yard thick, one room and a loft, a porch, a big chimney between each two */
-MAKE.mcot=function(b,B,r,far){const n=B.u.length,uw=B.w/n,d=B.d/2;B.u.forEach((q,k)=>{const x0=-B.w/2+k*uw,x1=x0+uw,H=q.two?4.75:2.5,rise=q.two?1.9:2.05,Y=q.dy,st=new THREE.Color(q.st),xm=(x0+x1)/2,dx=xm+q.door*(uw/2-1.25),wx=xm-q.door*(uw/2-(uw>7?2.3:1.75)),prev=B.u[k-1],next=B.u[k+1],same=o=>o&&o.two===q.two&&Math.abs(o.dy-Y)<.01;
+MAKE.mcot=function(b,B,r,far){const n=B.u.length,uw=B.w/n,d=B.d/2;
+  /* miles off, a row that's more or less level is one long house */
+  if(far&&B.u.every(q=>Math.abs(q.dy-B.u[0].dy)<.7&&q.two===B.u[0].two)){const q=B.u[0],H=(q.two?4.75:2.5)+q.dy,rise=q.two?1.9:2.05,st=new THREE.Color(q.st),w=B.w/2;grS(b,-w,-d,w,d,-1,H+1,st,q.sd);for(const s of[-1,1])grGable(b,s*w,s,d,H,rise,st,q.sd);grRoof(b,{x0:-w,x1:w,hw:d,H,rise,e0:1,e1:1,sd:q.sd,far:1});B.u.forEach((o,k)=>grW(b,'x',d+.04,1,-w+(k+.5)*uw-.5,-w+(k+.5)*uw+.5,q.dy+.9,q.dy+1.9,0xb8b09c,12,o.sd));return;}
+  B.u.forEach((q,k)=>{const x0=-B.w/2+k*uw,x1=x0+uw,H=q.two?4.75:2.5,rise=q.two?1.9:2.05,Y=q.dy,st=new THREE.Color(q.st),xm=(x0+x1)/2,dx=xm+q.door*(uw/2-1.25),wx=xm-q.door*(uw/2-(uw>7?2.3:1.75)),prev=B.u[k-1],next=B.u[k+1],same=o=>o&&o.two===q.two&&Math.abs(o.dy-Y)<.01;
     const m=b.m,y0=m.y;m.y=y0+Y;
-    if(!far){b.box(x0-(k?0:.09),-(B.fd+Y),-d-.09,x1+(k<n-1?0:.09),.14,d+.09,GRC.plinth);}grS(b,x0,-d,x1,d,far?-1:0,far?H+1:H,st,q.sd);grGable(b,x0,-1,d,H,rise,st,q.sd);grGable(b,x1,1,d,H,rise,st,q.sd);
+    if(!far){{const a=x0-(k?0:.09),e=x1+(k<n-1?0:.09),c=new THREE.Color(GRC.plinth);m.y-=6;boxB(b,a,-d-.09,e,d+.09,6-(B.fd+Y),B.fd+Y+.14,c,13,13,13,q.sd);m.y+=6;flatTop(b,a,-d-.09,e,d+.09,.14,c);}}grS(b,x0,-d,x1,d,far?-1:0,far?H+1:H,st,q.sd);grGable(b,x0,-1,d,H,rise,st,q.sd);grGable(b,x1,1,d,H,rise,st,q.sd);
     grRoof(b,{x0,x1,hw:d,H,rise,e0:!prev||!same(prev)&&(prev.dy+(prev.two?2.2:0)<Y+(q.two?2.2:0)),e1:!next||!same(next)&&(next.dy+(next.two?2.2:0)<Y+(q.two?2.2:0)),eo:prev&&next?.12:.32,sd:q.sd,far});
     if(q.ch){const s=k===n-1?1:-1;grChim(b,xm+s*(uw/2-.55),0,H+rise*.72,rise*.28+1.45,.46,.36,st,q.sd,far);}
     grWin(b,'x',d,1,wx,.92,.95,.98,q.c,q.sd,far);if(q.two){grWin(b,'x',d,1,wx,3.1,.85,.9,q.c,q.sd*.7,far);grWin(b,'x',d,1,dx,3.1,.75,.9,q.c,q.sd*.45,far);}
@@ -187,3 +192,7 @@ MAKE.mlamp=function(b,B,r,far){const w=B.w/2,d=B.d/2,H=2.7,rise=1.6,st=new THREE
   grWin(b,'x',d,1,1.35,.95,2.6,1.15,0xd8a23a,.985,far);grWin(b,'x',-d,-1,1,.95,.9,.95,null,.985,far);if(far)return;grDoor(b,'x',d,1,-2.3,.06,.95,2.0,0xd8a23a);
   /* the shelf under the window, and lamps on it that wanted cleaning */
   b.box(.0,.62,d,2.7,.70,d+.34,0x6a5038,true);for(let k=0;k<6;k++){const x=.25+k*.44;b.box(x-.06,.70,d+.1,x+.06,.74,d+.22,0xb08a4a);b.box(x-.045,.74,d+.115,x+.045,.88,d+.205,k%3?0xffcf7a:0x5a5a58);b.box(x-.06,.88,d+.1,x+.06,.93,d+.22,0xb08a4a);}};
+
+/* A whole town of these is too much to build in one frame when its tile streams in. So the tiles leave them out (BUILDING_HOOK gets nothing
+   from these), and js/grubmine.js puts them up once, a few at a time, in handfuls that can be culled. Far off they're in the skyline like the rest */
+for(const k of['mcot','mman','mchap','meng','mlamp']){const f=MAKE[k];MAKE[k]=(b,B,r,far)=>{if(far||b.gr)f(b,B,r,far);};}

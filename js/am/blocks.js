@@ -91,7 +91,7 @@ const FACADE_COLOR=`{gE=vec3(0.);float st=floor(vA.z+.01),sub=fract(vA.z+.005),s
   else if(st<12.5&&st>11.5){vec2 h=B*.5;float w=rc(p,h,h-.055,a);float mu=max(rc(p,h,vec2(.02,h.y),a),h.y>.7?max(rc(p,vec2(h.x,B.y*.33),vec2(h.x,.018),a),rc(p,vec2(h.x,B.y*.67),vec2(h.x,.018),a)):rc(p,h,vec2(h.x,.018),a));c*=grime;
     vec3 k=gE;vec3 pn=sd>.98?pane(V,N,3.,2.,p.y/B.y):pane(V,N,sd*977.+floor(vA.w*51.),.70,p.y/B.y);vec3 l=(gE-k)*vec3(1.15,.95,.66);if(sd<.97&&fract(sd*61.)<.6){float cu=smoothstep(h.x*.55,h.x*.62,abs(p.x-h.x));pn=mix(pn,vec3(.62,.52,.42)*(.4+.4*(1.-uNight)),cu*.75);l*=1.-.4*cu;}w*=1.-mu*.95;c=mix(c,pn,w);gE=k+l*w*1.2;}
   else if(st>12.5){vec2 q=vec2(p.x/.62,p.y/.31);q.x+=.5*mod(floor(q.y),2.)+h21(vec2(floor(q.y),sd*9.))*.35;float f=smoothstep(.8,.15,max(a.x/.62,a.y/.31));vec2 e=abs(fract(q)-.5);float r=h21(floor(q)+3.);c*=mix(1.,.72+.56*r,f)*(.86+.22*vn(p*3.1+sd*17.))*(.84+.26*vn(p*.42+sd*5.));c*=1.-.38*f*max(smoothstep(.45,.49,e.x),smoothstep(.40,.48,e.y));
-    /* damp near the ground, and snow blown into the joints */c*=.80+.20*smoothstep(0.,1.1,p.y);c=mix(c,vec3(.62,.67,.74),.5*f*step(.90,h21(floor(q)+sd*40.))*smoothstep(.34,.5,-(fract(q.y)-.5)+.3));}
+    /* damp near the ground */c*=.80+.20*smoothstep(0.,1.1,p.y);}
   /* street light washing up the lowest few metres after dark */
   if(st<5.5||st>6.5&&st<7.5||st>9.5)gE+=c*vec3(1.,.74,.44)*uNight*.34*smoothstep(7.5,1.,p.y);
   diffuseColor.rgb=c*(1.-uRain*.16);}`;
@@ -191,7 +191,7 @@ let BLDT=null;
 function bldTiles(){if(BLDT)return BLDT;BLDT=new Map();for(const b of BLDS){const k=tileKey(b.x,b.z);let l=BLDT.get(k);if(!l)BLDT.set(k,l=[]);l.push(b);}return BLDT;}
 const BUILDING_HOOK={build(ti,tj){
   const l=bldTiles().get(ti+','+tj);if(!l)return null;const ox=ti*500,oz=tj*500,b=new GB(true);AVLIGHTS.length=0;
-  for(const B of l){b.at(B.x-ox,B.y+.2,B.z-oz,B.rot);MAKE[makerOf(B)](b,B,rngFor(B),false);}
+  for(const B of l){b.at(B.x-ox,B.y+.2,B.z-oz,B.rot);MAKE[makerOf(B)](b,B,rngFor(B),false);}if(!b.k)return null;
   const g=new THREE.Group();g.position.set(ox,0,oz);const m=new THREE.Mesh(b.build(),blockMat);m.castShadow=GFX.q>=2;m.receiveShadow=GFX.q>=2;m.userData.own=true;g.add(m);
   if(AVLIGHTS.length){const a=new GB();for(const[B,y]of AVLIGHTS){a.at(B.x-ox,B.y+y,B.z-oz,0);a.cbox(0,0,0,.5,.5,.5,0xffffff);}const q=new THREE.Mesh(a.build(),avMat);q.userData.own=true;g.add(q);}
   return g;}};
