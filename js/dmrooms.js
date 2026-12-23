@@ -23,7 +23,7 @@ function dmHangShut(B,li,d){const L=B.levels[li],W=(d.e-d.a)/2,H=d.y1-d.y0,h=[],
   DRAPES.push({i:DRAPES.length,B,lv:li,h,op:1,k:0,sh:1,wins:near.filter(i=>i<8).map(i=>[i,L.wins[i][3]]),L,x:d.ax==='x'?c:d.at+d.s*.1,z:d.ax==='x'?d.at+d.s*.1:c});}
 
 /* ---- a building, from its plan ---- */
-function*dmRaise(k,plan,o){o=o||{};const s=DMHOUSE[k];HPLANS._s=null;const pl=plan(),B={...s,b:k,name:s.name,levels:pl.levels,stairs:pl.stairs||null,lifts:false,seed:pl.seed,wallC:new THREE.Color(pl.wallC),wallS:pl.wallS??1,rail:[],dm:true,dmx:!!o.shop,flats:pl.flats||null,g:new THREE.Group()};
+function*dmRaise(k,plan,o){o=o||{};const s=DMHOUSE[k];HPLANS._s=null;const pl=plan(),B={...s,b:k,name:s.name,levels:pl.levels,stairs:pl.stairs||null,lifts:false,seed:pl.seed,wallC:new THREE.Color(pl.wallC),wallS:pl.wallS??1,rail:[],dm:true,dmx:!!o.shop,flats:pl.flats||null,far:pl.far,g:new THREE.Group()};
   B.rx=B.oz;B.rz=-B.ox;if(o.shop)B.wallU={value:new THREE.Color(pl.wallU||0xf0e8d8)};
   B.g.position.set(B.x,B.y,B.z);B.g.rotation.y=Math.atan2(B.ox,B.oz);const own=[];
   const n0=[HDRS.length,DRAPES.length,WASH.length];
@@ -87,7 +87,7 @@ const HFD={
   /* a tree in a pot, with fruit on: c the fruit */
   tree(b,x,z,h,c,r){b.at(x,0,z,0).st(5);b.tube([0,0,0],[0,.42,0],.19,.26,14,0xc07a4c);b.tube([0,.42,0],[0,.48,0],.29,.29,14,0xb06a40);b.st(0);b.tube([0,.44,0],[0,.45,0],.24,.24,12,0x33251b,true);b.st(7);b.tube([0,.44,0],[.03,h*.62,0],.03,.022,7,0x6a4a30);b.st(3);const y=h*.78;for(let k=0;k<13;k++){const a=k*2.4,q=.24*Math.sqrt(k/13)*h*.62;b.ball(Math.cos(a)*q,y+(.13*Math.sin(k*1.7)-.02)*h*.6,Math.sin(a)*q,.145*h*.62,[0x3f7a3c,0x4f8a44,0x35692f][k%3]);}b.st(0);for(let k=0;k<11;k++){const a=k*2.1+.6,q=h*.235;b.ball(Math.cos(a)*q,y+Math.sin(k*2.6)*h*.15,Math.sin(a)*q,.036,c,.032);}b.shade(0,0,1,1,.5);b.m=null;b.solid(x,z,.24,.24);},
   /* a trailing thing on a wall or a beam: n strands down from y */
-  trail(b,x,y,z,w,n,l,r,c){b.st(3);for(let k=0;k<n;k++){const X=x+(k/(n-1||1)-.5)*w,L=l*(.5+.5*r());for(let j=0;j*.09<L;j++)b.ball(X+Math.sin(j*1.3+k)*.04,y-j*.09,z+Math.cos(j*1.7+k)*.03,.055,(j*k)%5===3?c||0x5a8a48:[0x4a7a40,0x5a8a48,0x3f6c38][(j+k)%3],.04);}},
+  trail(b,x,y,z,w,n,l,r,c){b.st(3);for(let k=0;k<n;k++){const X=x+(k/(n-1||1)-.5)*w,L=l*(.5+.5*r());for(let j=0;j*.05<L;j++)b.ball(X+Math.sin(j*1.9+k)*.045,y-j*.05,z+Math.cos(j*2.3+k)*.035,.030,(j*3+k)%7===3?c||0x5a8a48:[0x4a7a40,0x5a8a48,0x3f6c38][(j+k)%3],.020);}},
   /* painted plates on a wall, in a loose cluster */
   plates(b,x,y,z,rot,n,sd){b.at(x,y,z,rot);const r=mulberry(sd||5),C=[0x2a5aa0,0xe0a42c,0xc0522e,0x3a7a5a];for(let k=0;k<n;k++){const a=k*2.4,q=.30*Math.sqrt(k),X=Math.cos(a)*q*1.25,Y=Math.sin(a)*q,R=.105+.04*r(),c=C[k%4];b.st(0);b.tube([X,Y,.005],[X,Y,.03],R*.8,R,20,0xf6f1e2,true);b.tube([X,Y,.031],[X,Y,.032],R*.90,R*.90,20,c,true);b.tube([X,Y,.033],[X,Y,.034],R*.72,R*.72,20,0xf6f1e2,true);b.tube([X,Y,.035],[X,Y,.036],R*.34,R*.34,12,C[(k+1)%4],true);for(let j=0;j<6;j++){const t=j*1.047;b.ball(X+Math.cos(t)*R*.52,Y+Math.sin(t)*R*.52,.034,.012,c,.012);}}b.m=null;},
   /* a mirror with a round head in a tiled or gilt frame */
