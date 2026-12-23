@@ -8,7 +8,7 @@ const DMFLEET=[
     n:{pow:.90,top:.66,brake:.86,nim:1.26,quick:1.32,hold:.86,care:.70,use:.34,tank:10,gears:4,lean:.94,climb:.9},snd:{p:1.30,cut:2500,q:4,beat:31,deep:.30,vol:.74}},
   {id:'fulmine',dm:1,disc:1,col:17,mk:'Corsari',n_:'Fulmine 750',yr:'1974',p:6200,d:'Red, naturally. Two big pots set at right angles, half a fairing and no patience whatsoever.',
     n:{pow:1.30,top:1.17,brake:1.20,nim:1.10,quick:1.32,hold:1.02,care:1.28,use:1.26,tank:18,gears:5,lean:1.12},snd:{p:.88,cut:4200,q:1.8,beat:17,deep:.26,vol:1.2}},
-  {id:'balestra',dm:1,col:9,mk:'Bellandi',n_:'Balestra 500',yr:'1967',p:3100,d:'One pot lying flat on its back, a flywheel out in the wind, and a saddle stitched by somebody\'s aunt.',
+  {id:'balestra',dm:1,col:16,mk:'Bellandi',n_:'Balestra 500',yr:'1967',p:3100,d:'One pot lying flat on its back, a flywheel out in the wind, and a saddle stitched by somebody\'s aunt.',
     n:{pow:.90,top:1.02,brake:.92,nim:1.16,quick:1.28,hold:.98,care:1.16,use:.88,tank:16,gears:5,lean:1.08},snd:{p:.72,cut:2100,q:2.8,beat:8.8,deep:.42,vol:1.15}},
   {id:'formica',dm:1,col:15,mk:'Zefiro',n_:'Formica 200',yr:'1956',p:2300,d:'The front half of a scooter, the back half of a market. Named after the ant, for what it can carry.',
     n:{pow:.60,top:.56,brake:.76,nim:.90,quick:.80,hold:1.40,care:.42,use:.62,tank:12,gears:4,lean:.05,climb:.8},snd:{p:1.10,cut:1900,q:4.5,beat:24,deep:.38,vol:.82}}];
