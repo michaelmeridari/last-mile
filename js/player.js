@@ -34,6 +34,7 @@ addEventListener('keydown',e=>{
   if(k==='e'&&!e.repeat&&borderUse())return;
   if(k==='e'&&!P.foot&&!e.repeat)indicate(1);if(k==='q'&&!P.foot&&!e.repeat)indicate(-1);
   if(k==='e'&&P.foot){if(!(P.foot&&!P.inside&&!nearLoc()&&talk()))interact();}
+  if(wearKey(k,e.repeat))return;
   if(k==='h'){W.horizon=!W.horizon;$('hz').textContent='Lean: '+(W.horizon?'locked':'on');toast(W.horizon?'Horizon locked':'Camera leans with the bike');}
   if(k==='c'){W.lookLock=!W.lookLock;toast(W.lookLock?'Free look locked':'Free look returns to centre');}
   if(k==='k'&&coopGuest())toast(coopGuest().name+' keeps the weather');else if(k==='k'){W.rainT=W.rainT>.3?0:1;W.wxTimer=240;toast(W.rainT?'Rain rolling in':'Rain clearing');}

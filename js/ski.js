@@ -45,7 +45,7 @@ const _skF=[];function skFist(id){if(_skF[id])return _skF[id];const G=GLOVES[id]
   for(let k=0;k<4;k++){const y=.033-k*.0225,q=k===3?.90:1;run([[.026,y,.030],[.036*q,y,-.008],[.016,y-.002,-.036*q],[-.016,y-.003,-.034*q],[-.030,y-.002,-.010]],.0122*q,k%2?A:A);}
   run([[-.014,.030,.040],[-.034,.044,.012],[-.026,.050,-.018],[-.004,.049,-.036]],.0125,A);
   g.geo(new THREE.SphereGeometry(1,12,9),C=>C.copy(A),new THREE.Matrix4().makeScale(.036,.050,.034).setPosition(.002,0,.036));g.geo(new THREE.SphereGeometry(1,10,7),C=>C.copy(B),new THREE.Matrix4().makeScale(.014,.036,.026).setPosition(.032,.004,.034));
-  g.tube([.002,-.002,.055],[.002,-.006,.100],.033,.037,12,A);g.tube([.002,-.006,.098],[.002,-.010,.150],.043,.047,12,B,true);return _skF[id]=g.build();}
+  g.tube([.002,-.002,.055],[.002,-.006,.100],.033,G.bare?.034:.037,12,A);if(G.bare)g.tube([.002,-.006,.098],[.002,-.010,.150],.034,.036,12,A,true);else g.tube([.002,-.006,.098],[.002,-.010,.150],.043,.047,12,B,true);return _skF[id]=g.build();}
 const _sM=new THREE.Matrix4(),_sX=new THREE.Vector3(),_sZ=new THREE.Vector3();
 /* put pole and fist i at the end of an arm that points along `a`, the pole running down along `d` */
 function skHold(w,i,at,a,d,fp){const p=w.po[i],f=w.fi[i];p.position.copy(at).addScaledVector(a,.10);p.quaternion.setFromUnitVectors(_sDn,d);_sZ.copy(a).multiplyScalar(-1);_sX.crossVectors(_sv3.copy(d).multiplyScalar(-1),_sZ).normalize();_sv3.crossVectors(_sZ,_sX);_sM.makeBasis(_sX,_sv3,_sZ);f.position.copy(p.position);f.quaternion.setFromRotationMatrix(_sM);f.scale.set(i?1:-1,1,1);}

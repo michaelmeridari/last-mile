@@ -108,6 +108,7 @@ function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=JACKETS[look[1]
       for(const[w,o,c]of[[W,0,C_LEA2],[W*.62,.0035,C_LEA]])pkSheet(p,all.map(([q,b],i)=>[-1,1].map(u=>{const e=Math.min(1,Math.max(0,(i-4)/3)),up=o*e,fw=o*(i<6?1-e:i>9?-1:0);return[q[0]+u*w,q[1]+up-(e>.9?Math.abs(s*q[0]+s*u*w-.075)*.22-.006:0),q[2]-fw];})),c,{open:true});
       const e=f?.93:1;p.cbox(s*.125*e,.170,on(s*.125*e,.170,.013)[2],.044,.020,.008,M2,true);p.tube([s*.140*e,.050,on(s*.140*e,.050,.006)[2]],[s*.176,.045,.0],.008,.008,5,C_LEA);p.tube([s*.176,.045,0],[s*.140,.055,.14],.008,.008,5,C_LEA);}
     pkPatch(p,(u,v)=>on(u*.108*(f?.93:1),.262+v*.016,.0105),8,1,C_LEA);p.cbox(0,.270,on(0,.270,.015)[2],.030,.024,.010,C_LEA2,true);}
+  if(k==='mitt'&&G.bare){const h=B.hand;pkHand(p,-1,0,.012,0,1.06*h,C_SKIN,C_SKIN.clone().multiplyScalar(.93),true);pkSheet(p,[[-.040,.0200,.0290],[-.010,.0225,.0290],[.020,.0245,.0285],[.050,.0270,.0300]].map(([y,w,d])=>pkRing(14,y*h,w*h,d*h,d*h)),C_SKIN);return p.build();}
   if(k==='mitt'){const h=B.hand,main=G.t?(x,y)=>y<-.113*h?C_SKIN:G.k===2?(Math.floor(y/.011)&1?G.b:G.a):G.a:G.k===2?(x,y)=>Math.floor(y/.011)&1?G.b:G.a:G.a,W=r=>r.map((q,i)=>i?q*h:q);
     if(G.gl)winterGaunt(p,G,h);if(G.mt){winterMitt(p,-1,0,.012,0,1.06*h,G);if(G.fur)return p.build();}else pkHand(p,-1,0,.012,0,1.06*h,main,G.k===2?undefined:G.c,true);pkSheet(p,[[-.034,.0215,.0310],[-.018,.0290,.0330],[.012,.0365,.0385],[.034,.0385,.0405]].map(W).map(([y,w,d])=>pkRing(14,y,w,d,d)),G.k===2?[G.b,G.a,G.b]:[G.b,G.b,G.b]);pkSheet(p,[[-.004,.0350,.0375],[.010,.0385,.0405]].map(W).map(([y,w,d])=>pkRing(14,y,w,d,d)),G.c);if(G.k!==2)p.cbox(-.018,-.050,0,.006,.034,.044*h,G.b,true);}
   return p.build();}
@@ -342,7 +343,7 @@ function lidGoes(m,foot,bikeG,room){m.visible=foot;if(!foot)return;const inn=roo
   if(o){m.position.set(o.s*5.0+.45*(o.q<0?-1:1),.904,o.zo+o.q*.30);m.rotation.set(0,(o.q<0?Math.PI:0)+Math.PI-.25,0);}else{m.position.set(...(bikeG.userData.lid||[0,1.045,.27]));m.rotation.set(-.05,.45,0);}}
 const newLid=kit=>{const m=new THREE.Mesh(kit.G.lid,helmMat);m.visible=false;return m;};
 function updateMyself(dt){
-  styleTick(dt);if(!OWNBIKE)return;
+  styleTick(dt);wearTick(dt);if(!OWNBIKE)return;
   if(!MYSELF){const kit=courierKit(LOOK,BIKECOLS[COOP.col][1],true);MYSELF={kit,key:'',ride:makeCourier({fp:true,kit}),walk:makeCourier({fp:true,kit}),lid:newLid(kit)};OWNBIKE.fp.g.add(MYSELF.ride.g);scene.add(MYSELF.walk.g);dressMyself();}
   if(MYSELF.key!==LOOK.join()+COOP.col)dressMyself();
   lidGoes(MYSELF.lid,P.foot,OWNBIKE.pk.g,P.inside&&P.inside===INN?P.room:0);

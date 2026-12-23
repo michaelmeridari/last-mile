@@ -23,12 +23,12 @@ function riderHand(s,G){
     ell([c[0],c[1]+.053,c[2]+.014],[.0145,.0125,.019],org);}
   /* back of the hand sloping up from the wrist to the knuckles, palm heel behind the grip */
   const m=at(.5);ell([m[0],m[1]+.034,m[2]+.050],[.054,.024,.050],lea,.42);ell([m[0],m[1]+.004,m[2]+.046],[.050,.030,.030],lea2,.3);
-  p.cbox(m[0],m[1]+.058,m[2]+.048,.062,.004,.040,lea2);
+  if(!(G&&G.bare))p.cbox(m[0],m[1]+.058,m[2]+.048,.062,.004,.040,lea2);
   /* thumb round the inside end */
   const t=at(-.02);p.tube([t[0]+s*.012,t[1]+.022,t[2]+.046],[t[0]-s*.004,t[1]+.006,t[2]+.012],.0155,.0145,8,lea);p.tube([t[0]-s*.004,t[1]+.006,t[2]+.012],[t[0]+s*.004,t[1]-.022,t[2]-.018],.0142,.0115,8,tip||lea2);
   /* cuff and strap; the sleeve is the courier's (courier.js) */
   const w0=[m[0]+s*.004,m[1]+.020,m[2]+.088],w1=[m[0]+s*.020,m[1]+.006,m[2]+.150];
-  if(G&&G.gl)p.tube(w0,[w1[0]+s*.012*G.gl,w1[1]-.008*G.gl,w1[2]+.075*G.gl],.040,.060,14,lea2);p.tube(w0,w1,.036,.047,14,lea);p.tube([lerp(w0[0],w1[0],.35),lerp(w0[1],w1[1],.35),lerp(w0[2],w1[2],.35)],[lerp(w0[0],w1[0],.62),lerp(w0[1],w1[1],.62),lerp(w0[2],w1[2],.62)],.0425,.0455,14,org);
+  if(G&&G.gl)p.tube(w0,[w1[0]+s*.012*G.gl,w1[1]-.008*G.gl,w1[2]+.075*G.gl],.040,.060,14,lea2);if(G&&G.bare)p.tube(w0,w1,.031,.034,14,lea);else p.tube(w0,w1,.036,.047,14,lea);if(!(G&&G.bare))p.tube([lerp(w0[0],w1[0],.35),lerp(w0[1],w1[1],.35),lerp(w0[2],w1[2],.35)],[lerp(w0[0],w1[0],.62),lerp(w0[1],w1[1],.62),lerp(w0[2],w1[2],.62)],.0425,.0455,14,org);
   const g=new THREE.Mesh(p.build(),new THREE.MeshPhongMaterial({vertexColors:true,specular:0x1a1a1a,shininess:18,side:THREE.DoubleSide}));return g;
 }
 function makeCourierBike(opts){

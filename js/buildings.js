@@ -81,7 +81,9 @@ class Room extends GB{
     for(let k=0;k<13;k++){const a=k*2.4,q=.12+.28*r(),H=h*(.6+.4*r()),tip=[Math.cos(a)*q*1.6,.38+H,Math.sin(a)*q*1.6],mid=[Math.cos(a)*q*.8,.38+H*.62,Math.sin(a)*q*.8],w=.05+.03*r(),wx=-Math.sin(a)*w,wz=Math.cos(a)*w,c=_gc.setRGB(.20+.10*r(),.38+.14*r(),.17).clone();this.quad([0,.36,0],[mid[0]+wx,mid[1],mid[2]+wz],tip,[mid[0]-wx,mid[1],mid[2]-wz],c);}this.shade(0,0,.9,.9,.5);this.m=null;}
   /* something flat with a picture on it goes in as its own little mesh */
 }
-const picMesh=(g,tex,w,h,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex}));m.position.set(x,y,z);m.rotation.y=ry||0;g.add(m);return m;};
+/* paper isn't a lamp: the palest parts of a picture are held just under where the night's glow begins */
+const picSoft=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float pm=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));if(pm>.52)diffuseColor.rgb*=(.52+(pm-.52)*.44)/pm;}');};
+const picMesh=(g,tex,w,h,x,y,z,ry)=>{const M=new THREE.MeshBasicMaterial({map:tex});M.onBeforeCompile=picSoft;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),M);m.position.set(x,y,z);m.rotation.y=ry||0;g.add(m);return m;};
 const canTex=lazyTex;      /* core.js */
 /* small framed views of Aldmoor for the café walls */
 const _pics={};

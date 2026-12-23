@@ -48,13 +48,15 @@ const TROUSERS=(()=>{const C=stC,T=(n,p,d,o)=>({n,p,d,...o});return[
   T('Moorland cords',50,'Brown, baggy, faintly geography teacher',{b:C(.36,.25,.15),d:C(.30,.205,.12),sg:44,f:(t,x,z,A)=>Math.floor((A+9.4248)/(6.28319/44))&1?C(.40,.285,.175):null}),
   T('Tartan trews',55,'Bold. Very bold',{b:C(.55,.11,.11),d:C(.55,.11,.11),wide:.0004,sg:32,ts:stStepsS(-.07,.63,.012),f:(t,x,z,A)=>{const q=(((A+9.4248)/6.28319*6)%1)*.074,v=(t+1)%.074,g=C(.07,.22,.16),y=C(.88,.74,.28);const a=q>.046,b=v>.048;return Math.abs(v-.024)<.0061?y:a&&b?C(.05,.10,.12):a||b?g:null;}}),...winterTrousers(T)];})();
 /* gloves. a: leather, b: second colour, c: knuckles and strap; t: no fingertips; k 2: knitted */
+const C_BARE=new THREE.Color(.86,.64,.50);
 const GLOVES=(()=>{const C=stC,G=(n,p,d,a,b,c,o)=>({n,p,d,a,b,c,...(o||{})});return[
   G('Courier gloves',0,'Black, with orange knuckles',C(.105,.098,.10),C(.16,.15,.15),C(.82,.42,.12)),
   G('Tan leather',30,'Soft as butter, about as waterproof',C(.62,.41,.22),C(.50,.32,.16),C(.36,.22,.11)),
   G('Race gloves',55,'White and red, with hard knuckles',C(.86,.85,.82),C(.68,.11,.10),C(.09,.09,.10)),
   G('Hi-vis gloves',20,'So they can see you wave',C(.80,.90,.10),C(.13,.14,.17),C(.95,.42,.08)),
   G('Fingerless',18,'All the grip, none of the warmth',C(.12,.115,.12),C(.18,.17,.17),C(.55,.56,.58),{t:1}),
-  G('Nan\'s knits',12,'Stripy. She worries about you',C(.70,.20,.22),C(.90,.84,.70),C(.90,.84,.70),{k:2}),...winterGloves(G)];})();
+  G('Nan\'s knits',12,'Stripy. She worries about you',C(.70,.20,.22),C(.90,.84,.70),C(.90,.84,.70),{k:2}),...winterGloves(G),
+  G('Bare hands',0,'Your own. Mind the weather',C_BARE,C_BARE.clone().multiplyScalar(.93),C_BARE,{bare:1,w:0,nv:'x'})];})();
 /* helmets. c: shell (your bike's colour if left out), f(a,y): bands of colour, with their edges in ys, bands: stripes front to back [from, to, colour],
    x(lay): anything drawn on top, v: visor. Shapes are explained at helmetGeo */
 const HELMETS=(()=>{const C=stC,H=(n,p,d,o)=>({n,p,d,shape:'full',...o}),crm=C(.80,.76,.66),blk=C(.075,.075,.085),wht=C(.90,.89,.85),
