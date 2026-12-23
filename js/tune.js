@@ -12,13 +12,13 @@ const tuneClean=a=>TUNES.map((_,i)=>{const v=Array.isArray(a)?+a[i]:0;return v>0
 const DRAG0=.35,DRAG2=.0012;   /* rolling and wind, as in main.js */
 /* where 15 of pull against the wind levels out: the standard bike flat out, in m/s */
 const STOCKTOP=(()=>{const b=15/58,c=15-DRAG0;return(-b+Math.sqrt(b*b+4*DRAG2*c))/(2*DRAG2);})();
-function bikeNums(l,k){const B=bikeN(k),[a,s,b,h,u]=l,pow=15*[1,1.12,1.25,1.39,1.55,1.72][a]*B.pow,top=STOCKTOP*[1,1.055,1.11,1.165,1.22,1.28][s]*B.top,H=h/5,U=u/5;
+function bikeNums(l,k){const B=bikeN(k),[a,s,b,h,u]=l,pow=15*[1,1.045,1.09,1.14,1.19,1.25][a]*B.pow,top=STOCKTOP*[1,1.025,1.05,1.075,1.10,1.13][s]*B.top,H=h/5,U=u/5;
   return{pow,top,
     vm:a||s||B!==FL0?top/(1-(DRAG0+DRAG2*top*top)/pow):58,             /* more pull alone doesn't raise the top speed */
-    brake:20*[1,1.09,1.19,1.30,1.42,1.55][b]*B.brake,
-    wet:(.33-.21*H)/B.hold,wetB:(.25-.13*H)/B.hold,off:(13+9*H)*Math.min(1,.4+.6*B.pow),mud:(.6-.25*H)/B.hold,      /* lost in the rain, turning and braking; off the road */
-    fade:(.43-.09*H)/B.hold,settle:(1+.6*H)*(1+.3*U),                    /* turning lost at speed; how soon it's straight again */
-    turn:.34*U,quick:(1+.7*U)*B.quick,nim:B.nim,gears:B.gears,lean:B.lean,care:B.care,climb:B.climb,snow:B.snow,cosy:B.cosy,use:B.use*15/B.tank,litre:B.tank/15,
+    brake:20*[1,1.045,1.09,1.14,1.19,1.25][b]*B.brake,
+    wet:(.33-.13*H)/B.hold,wetB:(.25-.09*H)/B.hold,off:(13+5*H)*Math.min(1,.4+.6*B.pow),mud:(.6-.15*H)/B.hold,      /* lost in the rain, turning and braking; off the road */
+    fade:(.43-.05*H)/B.hold,settle:(1+.4*H)*(1+.2*U),                    /* turning lost at speed; how soon it's straight again */
+    turn:.17*U,quick:(1+.35*U)*B.quick,nim:B.nim,gears:B.gears,lean:B.lean,care:B.care,climb:B.climb,snow:B.snow,cosy:B.cosy,use:B.use*15/B.tank,litre:B.tank/15,
     gear:Math.max(10,top*1.08/B.gears),rev:58*top/STOCKTOP,limTop:Math.max(B!==FL0?100:200,Math.ceil(top*.36)*10+10)};}
 let TUNELV=tuneClean(FLT.on?FLT.b[FLT.on]&&FLT.b[FLT.on].t:(()=>{try{return JSON.parse(localStorage.getItem('lm-tune')||'null');}catch(_){return null;}})()),BT=bikeNums(TUNELV);
 const tuned=()=>TUNELV.some(v=>v>0);
@@ -34,8 +34,8 @@ function tuneFacts(l,k){const n=bikeNums(l,k),D=1/60,pull=v=>n.pow*Math.max(0,1-
   v=V;while(v>0){v=Math.max(0,v-(n.brake+DRAG0+v*v*DRAG2)*D);d+=v*D;}
   let g=0;for(let i=0;i<900;i++)g=Math.max(0,g+(n.pow*Math.max(0,1-g/n.off)-DRAG0-g*g*DRAG2-g*n.mud)*D);
   return{t100:t,top:n.top*3.6,stop:d,bend:V/(tuneTurn(V,n)*(1-n.wet)),grass:g*3.6,circle:2*(30/3.6)/tuneTurn(30/3.6,n)};}
-const TUNESAY=[(a,b,w)=>`0 to 100 in ${a.t100.toFixed(1)} s, ${w} ${b.t100.toFixed(1)} s`,(a,b,w)=>`${Math.round(a.top)} km/h flat out, ${w} ${Math.round(b.top)}`,(a,b,w)=>`100 to nothing in ${a.stop.toFixed(1)} m, ${w} ${b.stop.toFixed(1)} m`,
-  (a,b,w)=>`Wet bend at 100: ${Math.round(a.bend)} m, ${w} ${Math.round(b.bend)}. Grass: ${Math.round(a.grass)} km/h, ${w} ${Math.round(b.grass)}`,(a,b,w)=>`Turns round in ${a.circle.toFixed(1)} m at 30 km/h, ${w} ${b.circle.toFixed(1)} m`];
+const TUNESAY=[(a,b,w)=>`0 to ${uSpd(100)} in ${a.t100.toFixed(1)} s, ${w} ${b.t100.toFixed(1)} s`,(a,b,w)=>`${uSpd(a.top)} ${uName()} flat out, ${w} ${uSpd(b.top)}`,(a,b,w)=>`${uSpd(100)} to nothing in ${a.stop.toFixed(1)} m, ${w} ${b.stop.toFixed(1)} m`,
+  (a,b,w)=>`Wet bend at ${uSpd(100)}: ${Math.round(a.bend)} m, ${w} ${Math.round(b.bend)}. Grass: ${uSpd(a.grass)} ${uName()}, ${w} ${uSpd(b.grass)}`,(a,b,w)=>`Turns round in ${a.circle.toFixed(1)} m at ${uSpd(30)} ${uName()}, ${w} ${b.circle.toFixed(1)} m`];
 const tunePips=n=>'<span class="pips" role="img" aria-label="Level '+n+' of 5">'+[0,1,2,3,4].map(i=>'<i'+(i<n?' class="on"':'')+'></i>').join('')+'</span>';
 
 /* ---- the panel ---- */
@@ -61,7 +61,7 @@ function tuneMenu(msg,focus){
     if(focus&&focus[0]===i){const b=focus[1]<0&&go.querySelector('.less')||(f.disabled?null:f);if(b)b.focus({preventScroll:true});}});
 }
 /* the phone's Bike app */
-const tunePhone=()=>TUNES.map((T,i)=>'<div class="row" style="align-items:center"><span>'+T.n+'</span>'+tunePips(TUNELV[i])+'</div>').join('')+'<div class="dim" style="margin-top:5px">'+(tuned()?Math.round(BT.top*3.6)+' km/h flat out':'Standard. Any garage can tune it')+'</div>';
+const tunePhone=()=>TUNES.map((T,i)=>'<div class="row" style="align-items:center"><span>'+T.n+'</span>'+tunePips(TUNELV[i])+'</div>').join('')+'<div class="dim" style="margin-top:5px">'+(tuned()?uSpd(BT.top*3.6)+' '+uName()+' flat out':'Standard. Any garage can tune it')+'</div>'+'<div class="row" style="align-items:center;margin-top:8px"><span>Speeds in</span><span class="un"><button type="button" data-unit="kmh" class="'+(UNIT.mph?'':'on')+'">km/h</button><button type="button" data-unit="mph" class="'+(UNIT.mph?'on':'')+'">mph</button></span></div>';
 
 /* ---- Maud mentions it once, the first time you've been paid and could buy something ---- */
 function tuneTip(){if(MSG.told.tune||MSG.step!==9||!P.done||P.job||P.cash<TUNES[2].p[0])return;told('tune');if(!tuned())tell('dispatch',['You can afford to treat that bike. Any garage will tune it, from £'+TUNES[2].p[0]+' a go.'],[['Where\'s the nearest garage?',()=>{const s=nearestGarage(),w=garageWay(s);MSG.way=w;tell('dispatch',[s.name+', '+(routeDist(w)/1000).toFixed(1)+' km. It\'s on your GPS.']);},'tune'],['Maybe later',null,'tune']]);}

@@ -14,6 +14,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 #c{display:block;position:fixed;inset:0;width:100%;height:100%}
 .hud{position:fixed;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.55)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.un{display:inline-flex;gap:6px}.un button{border:0;border-radius:9px;min-height:32px;padding:0 14px;font:700 14px Rubik,sans-serif;color:#fff;background:rgba(255,255,255,.14);cursor:pointer}.un button.on{background:var(--acc);color:#1b1230}.un button:focus-visible{outline:2px solid #fff}
 </style>
 </head>
 <body>
@@ -30,7 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </style>
 <script>
 /* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
-(function(){var o=document.getElementById('loadOv'),n=0,tot=75,p=0,done=false;
+(function(){var o=document.getElementById('loadOv'),n=0,tot=76,p=0,done=false;
 window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
 document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done)document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
@@ -243,6 +244,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <div class="vol"><label for="vMaster">Master</label><input type="range" id="vMaster" min="0" max="100"><span id="vMasterN"></span></div>
 <div class="vol"><label for="vRadio">Radio</label><input type="range" id="vRadio" min="0" max="100"><span id="vRadioN"></span></div>
 <div class="vol"><label for="vSfx">Bike and traffic</label><input type="range" id="vSfx" min="0" max="100"><span id="vSfxN"></span></div>
+<div class="vol"><span>Speeds in</span><div class="un" style="grid-column:span 2"><button type="button" data-unit="kmh">km/h</button><button type="button" data-unit="mph">mph</button></div></div>
 <div class="vol"><span>Graphics</span><div id="gfxBtns" style="display:flex;gap:6px;grid-column:span 2"><button data-q="0">Low</button><button data-q="1">Medium</button><button data-q="2">High</button></div></div>
 <div id="credits" style="font-size:11px;opacity:.55;margin-top:10px;text-align:center"></div>
 <p style="margin:14px 0 4px"><button type="button" class="lnk" id="fullB">Full screen: off</button></p>
@@ -268,6 +270,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/keys.js"></script>
 <script src="js/geo.js"></script>
 <script src="js/models.js"></script>
+<script src="js/units.js"></script>
 <script src="js/nvkit.js"></script>
 <script src="js/gauges.js"></script>
 <script src="js/mybike.js"></script>

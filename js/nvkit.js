@@ -10,11 +10,11 @@ const NVFLEET=[
   {id:'silberdistel',nv:1,col:8,mk:'Lindar',n_:'Silberdistel 500',yr:'1952',p:3900,d:'A flat twin and a shaft where the chain should be. Snow white and maroon, and quiet enough to hear the cowbells.',
     n:{pow:.82,top:.94,brake:.90,nim:1.03,quick:1.02,hold:1.04,care:.68,use:.76,tank:19,gears:4,climb:.8,snow:.6,cosy:.9},snd:{p:.76,cut:1250,q:1.8,beat:11,deep:.28,vol:.9}},
   {id:'murmel',nv:1,col:11,mk:'Zwick',n_:'Murmel 150',yr:'1963',p:1350,d:'A tiny two-stroke on great big wheels. Named after the marmot: small, round and always halfway up something.',
-    n:{pow:.86,top:.63,brake:.84,nim:1.20,quick:1.28,hold:.88,care:.98,use:.40,tank:9,gears:4,climb:.45,snow:.6,lean:.96},snd:{p:1.34,cut:2900,q:5,beat:30,deep:.34,vol:.78}},
+    n:{pow:.86,top:.63,brake:.84,nim:1.20,quick:1.28,hold:.88,care:.98,use:.40,tank:9,gears:4,climb:.55,snow:.6,lean:.96},snd:{p:1.34,cut:2900,q:5,beat:30,deep:.34,vol:.78}},
   {id:'bernhard',nv:1,col:12,mk:'Brannhof',n_:'Bernhard & Sledge',yr:'1938',p:3400,d:'The mountain rescue\'s own: a vee-twin with a sledge on the left, a ski under it, and a seat made for a very large dog.',
     n:{pow:.62,top:.67,brake:.74,nim:.80,quick:.72,hold:1.60,care:.40,use:1.12,tank:22,gears:4,lean:.05,climb:.6,snow:.1,cosy:.85},snd:{p:.58,cut:1050,q:2.6,beat:7.6,deep:.5,vol:1.2}},
   {id:'ibex',nv:1,col:9,disc:1,mk:'Torvik',n_:'Ibex 900',yr:'New',p:6900,d:'Tall, spoked and wrapped in crash bars. Built to go over the pass whether or not the road has been ploughed.',
-    n:{pow:1.16,top:1.08,brake:1.16,nim:1.08,quick:1.15,hold:1.18,care:.88,use:1.12,tank:24,gears:6,climb:.55,snow:.25,cosy:.75},snd:{p:1.02,cut:4600,q:1.6,beat:27,deep:.2,vol:1.1}}];
+    n:{pow:1.08,top:1.04,brake:1.10,nim:1.08,quick:1.15,hold:1.18,care:.88,use:1.12,tank:24,gears:6,climb:.65,snow:.25,cosy:.75},snd:{p:1.02,cut:4600,q:1.6,beat:27,deep:.2,vol:1.1}}];
 
 /* two old sets and a new one. alt: the second needle is an altimeter, in metres above the sea */
 const NVGAUGES=[

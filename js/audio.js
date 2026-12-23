@@ -20,7 +20,7 @@ function buildLoops(){
   engineTone();   /* each bike's own voice: stable.js */
   audio.clipEngine=!!(audio.L['engine-low']||audio.L['engine-mid']);
   if(audio.clipEngine)audio.g.gain.value=0;
-  sfx('engine-start',.8);
+  if(!P.foot)sfx('engine-start',.8);
   audio.voices=[];
   for(const[type,n]of[['car-engine',4],['truck-engine',2]])for(let i=0;i<n;i++){
     if(!SFX[type])continue;const ac=audio.ac;

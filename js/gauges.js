@@ -15,7 +15,7 @@ const GAUGE={per:{},on:0,own:[0],q:null,rev:0,spd:0,sets:[],mat:null};
 try{const o=JSON.parse(localStorage.getItem('lm-gauges')||'null');if(o&&Array.isArray(o.own)){GAUGE.own=GAUGES.map((g,i)=>i).filter(i=>!i||o.own.includes(GAUGES[i].id));const k=GAUGES.findIndex(g=>g.id===o.on);GAUGE.on=GAUGE.own.includes(k)?k:0;if(o.per&&typeof o.per==='object')for(const b in o.per){const i=GAUGES.findIndex(g=>g.id===o.per[b]);if(i>=0&&GAUGE.own.includes(i))GAUGE.per[b.slice(0,20)]=i;}}}catch(_){}
 const gaugeKeep=()=>{try{localStorage.setItem('lm-gauges',JSON.stringify({on:GAUGES[GAUGE.on].id,own:GAUGE.own.map(i=>GAUGES[i].id),per:Object.fromEntries(Object.entries(GAUGE.per).map(([b,i])=>[b,GAUGES[i].id]))}));}catch(_){}};
 const A0=-Math.PI*1.25,ASW=Math.PI*1.5;            /* needles start bottom left and sweep three quarters of the way round */
-const speedoMax=()=>Math.max(220,Math.ceil(BT.top*3.6/20)*20+20);
+const speedoMax=()=>Math.max(UNIT.mph?140:220,Math.ceil(BT.top*3.6*uF()/20)*20+20);
 
 /* ---------- small things every face needs ---------- */
 const gF=(D,w,sz,serif)=>{D.font=w+' '+sz+'px '+(serif?'Georgia, "Times New Roman", serif':'Rubik, sans-serif');};
@@ -46,7 +46,7 @@ const gHex=c=>'#'+c.toString(16).padStart(6,'0');
 
 /* ---------- the faces ---------- */
 const _gStat={};   /* the parts of the old faces that never change, drawn once */
-function gStatic(S,max){const k=S.id+max;if(_gStat[k])return _gStat[k];const c=document.createElement('canvas');c.width=1024;c.height=512;const D=c.getContext('2d');D.scale(2,2);
+function gStatic(S,max){const k=S.id+max+uName();if(_gStat[k])return _gStat[k];const c=document.createElement('canvas');c.width=1024;c.height=512;const D=c.getContext('2d');D.scale(2,2);
   if(S.plate){const g=D.createLinearGradient(0,40,0,256);g.addColorStop(0,'#34302c');g.addColorStop(1,'#191715');D.fillStyle=g;gRound(D,4,78,504,132,60);D.fill();}
   const[a,b,d]=S.dials;gDial(D,S,...a,{max:max,big:S.id==='cream'?20:a[2]<100?40:20,small:a[2]<100?20:S.id==='cream'?5:10,k:a[2]<100?.2:.19,fmt:v=>v%40&&a[2]>=100?'':Math.round(v)});
   if(d){gDial(D,S,...b,{max:4,big:2,small:1,k:.34,fmt:v=>['E','','½','','F'][v]});   /* the clock */
@@ -54,14 +54,14 @@ function gStatic(S,max){const k=S.id+max;if(_gStat[k])return _gStat[k];const c=d
     gText(D,'FUEL',b[0],b[1]+b[2]*.74,9.5,S.ink,{serif:1});}
   else if(S.alt)gDial(D,S,...b,{max:S.alt,big:200,small:50,k:.165});
   else{gDial(D,S,...b,{max:9,big:1,small:b[2]>115?.2:.5,red:7.4,k:.2});gText(D,'x1000 RPM',b[0],b[1]-b[2]*.34,b[2]*.095,S.ink);}
-  gText(D,'km/h',a[0],a[1]-a[2]*.32,a[2]*.12,S.ink,{serif:S.serif,w:S.serif?'italic 700':'700'});
+  gText(D,uName(),a[0],a[1]-a[2]*.32,a[2]*.12,S.ink,{serif:S.serif,w:S.serif?'italic 700':'700'});
   if(S.id==='cream')gText(D,'Aldmoor',a[0],a[1]+a[2]*.30,a[2]*.115,S.ink,{serif:1,w:'italic 700'});
   if(NVDECO[S.id])NVDECO[S.id](D,S);   /* nvbikes.js */
   return _gStat[k]=c;}
 function gRound(D,x,y,w,h,r){D.beginPath();D.moveTo(x+r,y);D.arcTo(x+w,y,x+w,y+h,r);D.arcTo(x+w,y+h,x,y+h,r);D.arcTo(x,y+h,x,y,r);D.arcTo(x,y,x+w,y,r);D.closePath();}
-const OLD=(D,S,q,flat)=>{const max=q.max||speedoMax(),[a,b,d]=S.dials,hot=q.kmh>q.lim+8,at=v=>A0+ASW*v/max;D.clearRect(0,0,512,256);D.drawImage(gStatic(S,max),0,0,512,256);
+const OLD=(D,S,q,flat)=>{const max=q.max||speedoMax(),[a,b,d]=S.dials,hot=q.hot,at=v=>A0+ASW*v/max;D.clearRect(0,0,512,256);D.drawImage(gStatic(S,max),0,0,512,256);
   /* the limiter is a brass tab on the rim of the speedometer */
-  if(P.limiter&&P.limiter<=max){const t=at(P.limiter),R=a[2]*.95;D.fillStyle='#3fd07a';D.beginPath();D.moveTo(a[0]+Math.cos(t)*R*.86,a[1]+Math.sin(t)*R*.86);for(const s of[-.06,.06])D.lineTo(a[0]+Math.cos(t+s)*R,a[1]+Math.sin(t+s)*R);D.fill();}
+  if(P.limiter&&P.limiter*uF()<=max){const t=at(P.limiter*uF()),R=a[2]*.95;D.fillStyle='#3fd07a';D.beginPath();D.moveTo(a[0]+Math.cos(t)*R*.86,a[1]+Math.sin(t)*R*.86);for(const s of[-.06,.06])D.lineTo(a[0]+Math.cos(t+s)*R,a[1]+Math.sin(t+s)*R);D.fill();}
   const fa=v=>A0+ASW*v;
   if(d){gHand(D,b[0],b[1],fa(P.fuel/100),b[2]*.72,3.5,P.fuel<20?'#d8382e':gHex(S.needle));D.fillStyle=gHex(S.cap);D.beginPath();D.arc(b[0],b[1],5,0,7);D.fill();
     gHand(D,d[0],d[1],(q.hh%12+q.mm/60)/6*Math.PI-Math.PI/2,d[2]*.46,4.5,S.ink);gHand(D,d[0],d[1],q.mm/30*Math.PI-Math.PI/2,d[2]*.76,3,S.ink);D.fillStyle=gHex(S.cap);D.beginPath();D.arc(d[0],d[1],4,0,7);D.fill();gGlass(D,...b);gGlass(D,...d);
@@ -86,10 +86,10 @@ const FACES={
   courier(D,q){const F=(w,sz)=>w+' '+sz+'px Rubik, sans-serif';
     D.fillStyle='#05070d';D.fillRect(0,0,512,256);D.strokeStyle='#1c2433';D.lineWidth=4;D.strokeRect(2,2,508,252);
     const segs=32;for(let i=0;i<segs;i++){D.fillStyle=i<q.bar*segs?(i>26?'#ff5a5a':'#5fe3ff'):'#1c2433';D.fillRect(20+i*14.8,16,10,16);}
-    D.textAlign='center';D.fillStyle=q.kmh>q.lim+8?'#ff6a5a':'#fff';D.font=F('italic 900',118);D.fillText(q.kmh,190,152);
+    D.textAlign='center';D.fillStyle=q.hot?'#ff6a5a':'#fff';D.font=F('italic 900',118);D.fillText(q.kmh,190,152);
     D.fillStyle=q.rev?'#ff5fa8':'#ffb347';D.font=F('italic 900',52);D.fillText(q.rev?'R':q.gear,330,100);
-    D.fillStyle='#5fe3ff';D.font=F('700',28);D.fillText('km/h',330,152);gSign(D,446,92,44,q.lim);
-    D.textAlign='center';D.font=F('800',25);D.fillStyle=P.limiter?'#7cf2a0':'#6a7488';D.fillText(P.limiter?'LIM '+P.limiter:'LIM OFF',446,166);
+    D.fillStyle='#5fe3ff';D.font=F('700',28);D.fillText(uName(),330,152);gSign(D,446,92,44,q.lim);
+    D.textAlign='center';D.font=F('800',25);D.fillStyle=P.limiter?'#7cf2a0':'#6a7488';D.fillText(P.limiter?'LIM '+uSpd(P.limiter):'LIM OFF',446,166);
     gLamp(D,45,72,1,lampCol('#39435a'));
     if(W.ind&&blinkOn(W.ind)){const s=W.ind,x=s<0?30:482;D.fillStyle='#05070d';D.fillRect(x-28,6,56,40);gArrow(D,x,25,s,1,'#4aff7a');}
     D.textAlign='left';D.fillStyle='#fff';D.font=F('italic 800',36);D.fillText(gTime(q),22,206);
@@ -101,8 +101,8 @@ const FACES={
   lcd(D,q){const on='#1d2a22',off='rgba(29,42,34,.08)';D.fillStyle='#17181b';D.fillRect(0,0,512,256);const g=D.createLinearGradient(0,14,0,242);g.addColorStop(0,'#a9bf9a');g.addColorStop(1,'#93ab88');D.fillStyle=g;D.fillRect(14,14,484,228);
     /* the revs climb like a hill */
     for(let i=0;i<30;i++){const h=16+i*1.55;D.fillStyle=i<q.rpm*30?(i>24?'#a02a1e':on):off;D.fillRect(28+i*11.6,76-h,8.6,h);}
-    gSeg(D,String(q.kmh).padStart(3,' '),28,92,100,on,off);gText(D,'km/h',246,182,24,on,{al:'left',w:'800'});gText(D,'GEAR',262,102,15,on,{al:'left',w:'800'});gSeg(D,String(q.rev?'R':q.gear),266,114,48,on,off);
-    gSeg(D,gTime(q),28,206,27,on,off);gSign(D,444,64,38,q.lim,q.kmh>q.lim+8);gText(D,P.limiter?'LIM '+P.limiter:'LIM OFF',444,122,20,P.limiter?on:'rgba(29,42,34,.4)',{w:'800'});
+    gSeg(D,String(q.kmh).padStart(3,' '),28,92,100,on,off);gText(D,uName(),246,182,24,on,{al:'left',w:'800'});gText(D,'GEAR',262,102,15,on,{al:'left',w:'800'});gSeg(D,String(q.rev?'R':q.gear),266,114,48,on,off);
+    gSeg(D,gTime(q),28,206,27,on,off);gSign(D,444,64,38,q.lim,q.hot);gText(D,P.limiter?'LIM '+uSpd(P.limiter):'LIM OFF',444,122,20,P.limiter?on:'rgba(29,42,34,.4)',{w:'800'});
     if(blinkOn(-1))gArrow(D,338,120,-1,.8,on);if(blinkOn(1))gArrow(D,378,120,1,.8,on);if(W.light!==2)gLamp(D,356,160,.8,on);
     gCrate(D,410,160,.8,off.replace('.08','.25'));if(bikeLoaded())gText(D,Math.round(P.job.cond)+'%',433,162,20,on,{al:'left',w:'800'});
     gText(D,radioLabel(),484,192,19,on,{al:'right'});gText(D,'F',150,220,20,on,{w:'900'});for(let i=0;i<20;i++){D.fillStyle=i<P.fuel/5?(P.fuel<20?'#a02a1e':on):off;D.fillRect(166+i*16,210,12,20);}gEngine(D,320,182);},
@@ -111,15 +111,15 @@ const FACES={
     for(let i=0;i<10;i++){const f=q.rpm>.62+i*.03;D.fillStyle=f?i<4?'#3fe07a':i<8?'#ffd23a':'#ff3a3a':'#202126';D.beginPath();D.arc(112+i*32,18,9,0,7);D.fill();}
     const x=256,y=196,R=140;D.lineWidth=26;for(let i=0;i<40;i++){const a=Math.PI*(1+i/40),b=a+Math.PI/40*.72;D.strokeStyle=i<q.rpm*40?i>32?'#ff3a3a':'#ffd23a':'#1d1e23';D.beginPath();D.arc(x,y,R,a,b);D.stroke();}
     gText(D,q.rev?'R':q.gear,x,y-54,124,q.rev?'#ff5fa8':'#fff',{w:'italic 900'});
-    gText(D,q.kmh,x,y+32,62,q.kmh>q.lim+8?'#ff5a4a':'#ffd23a',{w:'italic 900'});gText(D,'km/h',x+82,y+38,20,'#9a9ca4');
-    gSign(D,52,66,38,q.lim);gText(D,P.limiter?'LIM '+P.limiter:'LIM OFF',52,122,20,P.limiter?'#7cf2a0':'#6a6c74',{w:'800'});gText(D,gTime(q),54,226,30,'#fff',{w:'800'});if(W.light!==2)gLamp(D,52,170,1,lampCol('#444'));
+    gText(D,q.kmh,x,y+32,62,q.hot?'#ff5a4a':'#ffd23a',{w:'italic 900'});gText(D,uName(),x+82,y+38,20,'#9a9ca4');
+    gSign(D,52,66,38,q.lim);gText(D,P.limiter?'LIM '+uSpd(P.limiter):'LIM OFF',52,122,20,P.limiter?'#7cf2a0':'#6a6c74',{w:'800'});gText(D,gTime(q),54,226,30,'#fff',{w:'800'});if(W.light!==2)gLamp(D,52,170,1,lampCol('#444'));
     if(blinkOn(-1))gArrow(D,126,226,-1,1,'#4aff7a');if(blinkOn(1))gArrow(D,390,226,1,1,'#4aff7a');
     D.fillStyle='#1d1e23';D.fillRect(446,44,40,130);D.fillStyle=P.fuel<20?'#ff3a3a':'#3fb4ff';D.fillRect(446,174-1.3*P.fuel,40,1.3*P.fuel);gText(D,'FUEL',466,190,17,'#9a9ca4',{w:'800'});gCrate(D,464,216,.8,'#33343a','#fff');gEngine(D,138,176);},
-  glass(D,q){const g=D.createLinearGradient(0,0,0,256);g.addColorStop(0,'#f7f9fc');g.addColorStop(1,'#dfe6ef');D.fillStyle=g;D.fillRect(0,0,512,256);const I='#1b2536',M='#5d6a80',x=186,y=128,R=98,hot=q.kmh>q.lim+8;
+  glass(D,q){const g=D.createLinearGradient(0,0,0,256);g.addColorStop(0,'#f7f9fc');g.addColorStop(1,'#dfe6ef');D.fillStyle=g;D.fillRect(0,0,512,256);const I='#1b2536',M='#5d6a80',x=186,y=128,R=98,hot=q.hot;
     D.lineCap='round';D.lineWidth=18;D.strokeStyle='#cdd6e2';D.beginPath();D.arc(x,y,R,A0,A0+ASW);D.stroke();const c=D.createLinearGradient(x-R,0,x+R,0);c.addColorStop(0,'#2fb7c4');c.addColorStop(1,hot?'#e0352c':'#7a4ae0');D.strokeStyle=c;D.beginPath();D.arc(x,y,R,A0,A0+Math.max(.01,ASW*q.rpm));D.stroke();D.lineCap='butt';
-    gText(D,q.kmh,x,y-2,84,hot?'#d0271f':I,{w:'800'});gText(D,'km/h',x,y+46,20,M);D.fillStyle='#1b2536';gRound(D,x-22,y+70,44,40,12);D.fill();gText(D,q.rev?'R':q.gear,x,y+91,30,'#fff',{w:'800'});
+    gText(D,q.kmh,x,y-2,84,hot?'#d0271f':I,{w:'800'});gText(D,uName(),x,y+46,20,M);D.fillStyle='#1b2536';gRound(D,x-22,y+70,44,40,12);D.fill();gText(D,q.rev?'R':q.gear,x,y+91,30,'#fff',{w:'800'});
     if(blinkOn(-1))gArrow(D,40,34,-1,1,'#18a558');if(blinkOn(1))gArrow(D,332,34,1,1,'#18a558');if(W.light!==2)gLamp(D,38,214,.9,W.light?'#1f6fe0':'#18a558');
-    D.fillStyle='#fff';gRound(D,350,10,152,236,16);D.fill();gSign(D,392,52,32,q.lim);gText(D,P.limiter||'Off',462,46,25,P.limiter?'#128a48':M,{w:'800'});gText(D,'limiter',462,68,15,M);
+    D.fillStyle='#fff';gRound(D,350,10,152,236,16);D.fill();gSign(D,392,52,32,q.lim);gText(D,P.limiter?uSpd(P.limiter):'Off',462,46,25,P.limiter?'#128a48':M,{w:'800'});gText(D,'limiter',462,68,15,M);
     gText(D,gTime(q),426,112,34,I,{w:'800'});gText(D,radioLabel(),426,144,18,radio.st>=0?'#7a4ae0':M);
     D.fillStyle='#dfe6ef';gRound(D,364,162,124,18,9);D.fill();D.fillStyle=P.fuel<20?'#e0352c':'#2fb7c4';gRound(D,364,162,Math.max(18,1.24*P.fuel),18,9);D.fill();gText(D,'Fuel '+Math.round(P.fuel)+'%',364,196,17,I,{al:'left'});
     gCrate(D,390,224,.7,'#b9c4d2');if(bikeLoaded())gText(D,Math.round(P.job.cond)+'%',412,226,18,I,{al:'left',w:'800'});gEngine(D,316,214);}};
@@ -132,7 +132,7 @@ let _gAt=0;
 function drawDash(q){GAUGE.q=q;q.rpm=GAUGE.rev;gFace(dctx,GAUGE.on,q);gCracks(dctx);dashT.needsUpdate=true;}
 /* every frame: the needles. The old ones shiver a little, as they should */
 function gaugeTick(dt){dt=Math.min(.1,dt||.016);const v=P.foot?0:Math.abs(P.v),g=Math.min(BT.gears,1+Math.floor(v/BT.gear)),run=P.foot||P.fuel<=0?0:Math.max(.125,Math.min(.97,v/(g*BT.gear)*.86));
-  GAUGE.rev+=(run-GAUGE.rev)*Math.min(1,dt*9);GAUGE.spd+=(v*3.6-GAUGE.spd)*Math.min(1,dt*8);
+  GAUGE.rev+=(run-GAUGE.rev)*Math.min(1,dt*9);GAUGE.spd+=(v*3.6*uF()-GAUGE.spd)*Math.min(1,dt*8);
   const S=GAUGES[GAUGE.on],t=FX.time.value,sh=(Math.sin(t*41)+Math.sin(t*67))*.0045*Math.min(1,v/12),n=FX.night.value*.92,mx=speedoMax();
   if(GAUGE.mat){if(S.lit)GAUGE.mat.color.setRGB(...S.lit.map(c=>lerp(1,c*.62,n)));else GAUGE.mat.color.setScalar(S.id==='glass'?lerp(.80,.42,n):S.id==='lcd'?lerp(.95,.55,n):1);}
   for(const s of GAUGE.sets){if(s.on!==GAUGE.on)gHouse(s,GAUGE.on);if(!s.hands)continue;s.hands[0].rotation.z=-(A0+ASW*(Math.min(GAUGE.spd,mx)/mx+sh));if(s.hands[1])s.hands[1].rotation.z=-(A0+ASW*(S.alt?clamp(P.pos.y/S.alt,0,1.02)+sh*.3:GAUGE.rev+sh*1.3));s.hm.color.setHex(S.needle).multiplyScalar(1-.35*n);}}
@@ -176,7 +176,7 @@ function gaugeMenu(msg,at){
   const pick=i=>()=>{const S=GAUGES[i];if(i===GAUGE.on)return;if(!GAUGE.own.includes(i)){if(P.cash<S.p)return;P.cash-=S.p;ledger(S.n+' gauges',-S.p);GAUGE.own.push(i);}GAUGE.on=i;GAUGE.per[FLEET[FLT.on].id]=i;gaugeKeep();sfx('gear-up',.6);if(GAUGE.q)drawDash(GAUGE.q);gaugeMenu(S.n+' fitted.',i);};
   const nv=NVGAUGES.map((g,i)=>i+8).filter(i=>GAUGE.own.includes(i)||nvHere()),old=nv.filter(i=>!GAUGES[i].modern),order=[...old,1,2,3,4,0,5,6,7,...nv.filter(i=>GAUGES[i].modern)];openMenu('Gauges',order.map(i=>({label:GAUGES[i].n,act:pick(i)})));
   const J=$('jobs');J.innerHTML='';const H=document.createElement('div');H.className='tnh';const a=document.createElement('span'),b=document.createElement('b');a.setAttribute('role','status');a.textContent=msg||'What you buy stays yours. Swap back for nothing.';b.textContent='You have £'+Math.floor(P.cash).toLocaleString('en-GB');H.append(a,b);
-  const G=document.createElement('div');G.className='gg';const q={alt:640,kmh:68,lim:80,gear:3,rev:false,hh:10,mm:9,bar:.4,rpm:.62,max:220};
+  const G=document.createElement('div');G.className='gg';const q={alt:640,kmh:UNIT.mph?42:68,lim:uLim(80),gear:3,rev:false,hh:10,mm:9,bar:.4,rpm:.62,max:UNIT.mph?140:220};
   order.forEach((i,k)=>{const S=GAUGES[i],on=i===GAUGE.on,own=GAUGE.own.includes(i);if(k===0||i===0){const h=document.createElement('h3');h.textContent=k?'Modern':'Old style';G.append(h);}
     const B=document.createElement('button'),c=document.createElement('canvas'),t=document.createElement('div'),n=document.createElement('span'),p=document.createElement('b'),s=document.createElement('small');B.type='button';if(on)B.className='on';c.width=512;c.height=256;gFace(c.getContext('2d'),i,q,true);
     t.className='t';n.textContent=(k+1)+'. '+S.n;p.textContent=on?'Fitted':own?'Fit it':'£'+S.p;s.textContent=S.s;t.append(n,p);B.append(c,t,s);B.disabled=!on&&!own&&P.cash<S.p;B.onclick=pick(i);G.append(B);if(at===i)setTimeout(()=>B.focus({preventScroll:true}),0);});

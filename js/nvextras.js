@@ -27,7 +27,7 @@ const nvBits=()=>NVX.fit[FLEET[FLT.on].id]||0,nvHere=()=>landOf(bodyX(),bodyZ())
 const NVR_={s:0,g:1,b:1,w:1,v:1,o:1,m:1};
 function nvSlick(){if(landOf(P.pos.x,P.pos.z)!=='norvale')return 0;const r=P.road;if(r&&r.on&&r.r.tunnel||underRoof(P.pos.x,P.pos.z))return 0;return clamp(.55*smooth(180,620,P.pos.y)+.45*W.rain*smooth(20,120,P.pos.y),0,1);}
 function nvRoad(){const R=NVR_,m=nvBits(),t=m&2?2:m&1,s=nvSlick(),nv=landOf(P.pos.x,P.pos.z)==='norvale',k=s*BT.snow*[1,.3,.08][t];
-  R.s=s;R.g=1-.14*k-(t===2?.02*(1-s):0);R.b=1-.12*k;R.w=nv?[1,.6,.35][t]:1;R.v=t?1-[0,.015,.045][t]*(1-s):1;R.o=nv?[1,1.2,1.4][t]:1;R.m=nv?[1,.8,.62][t]:1;return R;}
+  R.s=s;R.g=1-.14*k-(t===2?.02*(1-s):0);R.b=1-.12*k;R.w=nv?[1,.75,.55][t]:1;R.v=t?1-[0,.015,.045][t]*(1-s):1;R.o=nv?[1,1.1,1.2][t]:1;R.m=nv?[1,.9,.8][t]:1;return R;}
 /* how much of the cold gets to you */
 const nvWarm=()=>P.foot?1:BT.cosy*(nvBits()&4?.5:1);
 

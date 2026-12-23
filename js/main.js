@@ -131,7 +131,7 @@ function frame(now){
   else{rig.position.set(P.pos.x,P.pos.y+1.25+bump,P.pos.z);rig.rotation.y=P.yaw;leanG.rotation.z=-P.lean;leanG.rotation.x=P.pitch||0;}
   if(!W.lookLock&&now-lastLook>700){lookYaw*=Math.exp(-dt*5);lookPitch*=Math.exp(-dt*5);}
   if(P.foot){head.rotation.set(FT.pitch,0,0);}else{head.rotation.y=lookYaw;head.rotation.x=lookPitch-.03;head.rotation.z=W.horizon?P.lean*.85:P.lean*.25;}
-  zoomF=lerp(zoomF,zoomHeld&&live?1:0,Math.min(1,(dt||.016)*10));
+  zoomF=lerp(zoomF,zoomHeld&&live&&!CHK.near&&!HOLD.on?1:0,Math.min(1,(dt||.016)*10));
   camera.fov=lerp(72+Math.min(P.v/58,1)*8,30,zoomF);camera.updateProjectionMatrix();
   const lamp=P.foot||W.light===2?0:W.light===1?1:.62;hl.intensity=lamp?(.08+night*.72)*(W.light===1?1.5:1):0;hl.distance=W.light===1?330:170;hlT.position.y=lerp(hlT.position.y,W.light===1?-.95:-1.6,Math.min(1,(dt||.016)*9));FX.hlL.value=lerp(FX.hlL.value,W.light===1?120:42,Math.min(1,(dt||.016)*9));
   if(OWNBIKE)OWNBIKE.lens.color.setHex(W.light===2?0x59564c:0xfff6dc);
@@ -168,9 +168,9 @@ function frame(now){
 
   /* HUD */
   const kmh=Math.round(P.v*3.6);
-  $('spd').firstChild.nodeValue=kmh;
+  $('spd').firstChild.nodeValue=uSpd(P.v*3.6);
   const hh=Math.floor(W.hour),mm=Math.floor((W.hour-hh)*60);$('clk').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
-  $('sign').textContent=limNow;$('limv').textContent=P.limiter?'Limiter '+P.limiter:'Limiter off';$('spd').style.color=kmh>limNow+8?'#ff8a7a':'#fff';
+  $('sign').textContent=uLim(limNow);$('limv').textContent=P.limiter?'Limiter '+uSpd(P.limiter):'Limiter off';$('spd').style.color=kmh>limNow+8?'#ff8a7a':'#fff';
   $('cash').textContent='£'+Math.floor(P.cash);$('rep').textContent='Reputation '+P.rep;
   $('wx').textContent=snowy&&W.rain>.1?(W.rain>.5?'Heavy snow':'Light snow'):W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':'Clear';
   snekTick(Math.max(dt,.016)*(phoneOpen?1:0));
@@ -201,7 +201,7 @@ function frame(now){
   if(W.gps&&P.gpsT<=0){P.gpsT=.16;drawGPS();if(P.foot)$('gpsHud').getContext('2d').drawImage(gpsC,0,0);else gpsT.needsUpdate=true;}
   dashTimer-=Math.max(dt,.016);
   if(dashTimer<=0){dashTimer=.1;
-    drawDash({kmh,lim:limNow,gear,rev:P.rev>.2,hh,mm,bar:P.v/BT.rev});}
+    drawDash({kmh:uSpd(P.v*3.6),lim:uLim(limNow),hot:kmh>limNow+8,gear,rev:P.rev>.2,hh,mm,bar:P.v/BT.rev});}
   gaugeTick(dt);
   if(!P.foot&&(P.mirF=(P.mirF||0)+1)%2===0){const sv=rainL.visible;renderer.setRenderTarget(mirRT);renderer.render(scene,rearCam);renderer.setRenderTarget(null);rainL.visible=sv;}
   if(window.spinWheels)spinWheels(dt);animOwnBike(dt);

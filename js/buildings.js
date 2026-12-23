@@ -480,6 +480,6 @@ function toggleFoot(){
     FT.x=P.pos.x-rx*1.1;FT.z=P.pos.z-rz*1.1;FT.yaw=P.yaw+lookYaw;FT.pitch=lookPitch;AB.foot=AB.bike;FT.y=P.pos.y;FT.stair=FT.lx=FT.lz=undefined;
   } else {
     if(Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)>3.2||Math.abs((FT.y||0)-P.pos.y)>2){toast('Your bike\'s further off: the pink dot on the map');return;}
-    P.foot=false;lookYaw=0;lookPitch=0;
+    P.foot=false;sfx('engine-start',.6,1.5);lookYaw=0;lookPitch=0;
   }
 }
