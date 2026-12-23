@@ -244,7 +244,7 @@ PALS.morag={name:'Morag',sub:'Selkie Ferry',col:'#213f5e',i:'M',opts:()=>[['Wher
 MSG.th.morag=[];MSG.opt.morag=[];MSG.q.morag=[];MSG.un.morag=0;
 let _fcI=11;
 function fcInvite(){if(MSG.told.ferrycrew||MSG.step!==9||!P.done||P.job||SHF.on||MSG.q.dispatch.length||landOf(bodyX(),bodyZ())!=='aldmoor'||Math.hypot(FCH.x-bodyX(),FCH.z-bodyZ())>2300)return;told('ferrycrew');tell('morag',['Hello there. Morag, mate on the Selkie ferry. I\'m two hands short, and Maud says you\'ve got two.','There and back. Wave the cars on, see to the ropes, sound the horn. You\'d be surprised how many people cry at the horn.'],[['On my way',()=>{setWay(FCH.way);tell('morag',['Grand. I\'m the one by the hut with the clipboard.']);},'fc'],['Maybe later',()=>tell('morag',['We go every couple of minutes. We\'ve never once managed not to.']),'fc']]);}
-addJob({},{id:'ferry',who:'Morag',name:'Ferry crew at Kestrel Bay',what:'Kestrel Bay. Cars, ropes, the horn, and orcas if they\'re in',pay:'£90 to £210',apron:false,flour:false,len:600,more:60,
+addJob({},{id:'ferry',who:'Morag',name:'Ferry crew at Kestrel Bay',what:'Kestrel Bay. Cars, ropes, the horn, and orcas if they\'re in',pay:'£900 to £2,100',apron:false,flour:false,len:600,more:60,
   at:()=>FCH,way:()=>FCH.way,ticket(i){return{wait:1e5,k:FC_DO[Math.min(i,FC_DO.length-1)].k};},gap:()=>1e9,due(i){return i<FC_DO.length&&!!FC.D&&fcU(FC.D)>=FC_DO[i].at;},
   near(){if((_fcI-=.016)<0){_fcI=5;fcInvite();}return SHF.on&&SHF.on.job===this||Math.abs(bodyX()-FC_Q.x)<420&&bodyZ()>Math.min(FC_Q.z0,FC_B.z0)-260&&bodyZ()<Math.max(FC_Q.z0,FC_B.z0)+260;},
   far(){fcCarsHide();for(const p of FC.pod)p.m.visible=false;for(const m of FC.things)m.visible=false;FC.pax.visible=false;FCH.crew.visible=false;FC.D=null;},

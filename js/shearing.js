@@ -3,7 +3,7 @@
    long smooth strokes, let it go, throw the fleece on the table. Nobody's hurt: the worst that happens is a daft haircut.
    Everything that belongs to one place is in its entry in SHEDS (built by shedAdd), so there can be more than one of them.
    Shed space: x to the right and z towards you as you stand looking in; y 0 is the boards. */
-const SHEDS=[],SH_T=240,SH_PAY=34;                       /* a shift in seconds, and what a perfect fleece is worth */
+const SHEDS=[],SH_T=240,SH_PAY=340;                       /* a shift in seconds, and what a perfect fleece is worth */
 const SHBEST={};try{Object.assign(SHBEST,JSON.parse(localStorage.getItem('lm-shear')||'{}')||{});}catch(_){}
 const SHRIV={};try{const o=JSON.parse(localStorage.getItem('lm-shear-rivals')||'{}')||{};for(const n of Object.keys(o).slice(0,12)){const k=cleanRival(n);if(k)SHRIV[k]=o[n];}}catch(_){}
 const shSave=()=>{try{localStorage.setItem('lm-shear',JSON.stringify(SHBEST));}catch(_){}};
@@ -180,7 +180,7 @@ function shTurn(){const H=SHR;if(H.stage!=='shear'||H.wr>0)return;H.stage='turn'
 function shUp(){const H=SHR,S=H.S;H.stage='up';H.t=0;H.p0=H.rig.g.position.clone();H.q0=H.rig.g.quaternion.clone();H.lift=1;H.fl.off=true;{/* what's come off settles in a heap where it was sat */const f=H.fl,q=S.stands[H.st],w=2*FL_A*f.C.mid;f.A.set(f.P);f.shape(f.B,(u,v,k,o)=>{const n1=vnoise(u*2.6+5,v*4.1+2),n2=vnoise(u*6+1,v*8+7);o[0]=q[0]+(v-.5)*f.C.len*.86+.13*(n1-.5);o[1]=.035+.15*n1*(1-u*u*.7)+.05*n2;o[2]=q[1]-.62+u*w*.36+.12*(n2-.5);});}
   const c=shDone(H.fl.cut,0),q=H.q_=Math.round(clamp(100*clamp((c-.62)/.365,0,1)-H.wrN*5-Math.min(12,H.rough*3),5,100));H.cutA=H.fl.cut.array.slice();sfx('sheep',.9);
   /* where it'll stand about afterwards */H.out=[...S.done.gone][0];if(H.out===undefined){H.out=(S.nOut||0)%S.done.length;S.nOut=(S.nOut||0)+1;standFree(S.done,H.out);herdShow(S.done,H.out,false);S.done.gone.add(H.out);}
-  S.done.shorn.set(H.out,H.cutA);H.sh.q.push(q);const pay=Math.max(3,Math.round(SH_PAY*q/100));H.sh.pay+=pay;S.tally=[...(S.tally||[]),q];shBoard(S);
+  S.done.shorn.set(H.out,H.cutA);H.sh.q.push(q);const pay=Math.max(30,Math.round(SH_PAY*q/100));H.sh.pay+=pay;S.tally=[...(S.tally||[]),q];shBoard(S);
   const L=q>=96?S.says.top:q>=82?S.says.good:q>=60?S.says.fair:S.says.daft;setTimeout(()=>shSay(S,L),900);}
 function shGather(S){const H=SHR,f=H.fl;H.stage='carry';H.t=0;f.mode='bundle';f.A.set(f.P);H.bk=0;sfx('fleece',.7);}
 function shThrow(S){const H=SHR,f=H.fl;H.stage='throw';H.t=0;f.mode='throw';f.busy=true;f.A.set(f.P);const T=S.table,n=f.C.len,w=2*FL_A*f.C.mid;f.shape(f.B,(u,v,k,o)=>{o[0]=T[0]+(v-.5)*n*1.12*T[5]+.02*Math.sin(u*9);o[1]=T[4]+.035+.035*vnoise(u*4+9,v*6)+.02*Math.sin(v*12+u*7);o[2]=T[1]+u*w*.5*1.06*T[5];});H.thr={f,t:0,S};S.on=H.thr;H.thr.roll=0;sfx('fleece-throw',.9);if(!SFX['fleece-throw'])sfx('step-grass',.8);}

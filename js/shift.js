@@ -41,8 +41,8 @@ const JOBS_=[],CARRY={};
 const SHF={on:null,hand:null,work:null,sent:0,dirty:true,best:{},rival:{},last:null,low:false};
 function addJob(job,...places){for(const p of places){const j=Object.assign(Object.create(job),p);j.n=JOBS_.length;JOBS_.push(j);}}
 const shiftJob=id=>JOBS_.find(j=>j.id===id);
-try{const b=JSON.parse(localStorage.getItem('lm-shifts')||'{}');for(const k in b.best||{})SHF.best[k]=num(b.best[k],0,9999,0);for(const n of Object.keys(b.rival||{}).slice(0,12)){const c=cleanRival(n);if(c){SHF.rival[c]={};for(const k in b.rival[n])SHF.rival[c][k]=num(b.rival[n][k],0,9999,0);}}}catch(_){}
-const saveShifts=()=>{try{localStorage.setItem('lm-shifts',JSON.stringify({best:SHF.best,rival:SHF.rival}));}catch(_){}};
+try{const b=JSON.parse(localStorage.getItem('lm-shifts')||'{}');for(const k in b.best||{})SHF.best[k]=num(b.best[k],0,99999,0)*(b.x?1:10);for(const n of Object.keys(b.rival||{}).slice(0,12)){const c=cleanRival(n);if(c){SHF.rival[c]={};for(const k in b.rival[n])SHF.rival[c][k]=num(b.rival[n][k],0,99999,0)*(b.x?1:10);}}}catch(_){}
+const saveShifts=()=>{try{localStorage.setItem('lm-shifts',JSON.stringify({x:10,best:SHF.best,rival:SHF.rival}));}catch(_){}};
 
 /* ---- small numbers as single characters: 0 to 90, none of them a quote or a backslash ---- */
 const C91=(()=>{let s='';for(let i=35;i<127;i++)if(i!==92)s+=String.fromCharCode(i);return s;})();
@@ -75,8 +75,10 @@ function clockOff(why){const S=SHF.on;if(!S)return;const j=S.job;leaveWork();con
 /* money comes in the same way as for a delivery */
 function shiftPay(what,pay){P.cash+=pay;ledger(what,pay);loanCut(pay);note('Bank','£'+pay+' · '+what);sfx('delivery-done',.7);}
 /* everything the crew did while you were on. You each get all of it: it's no worse working with somebody */
+/* what a job in the world is worth against the little numbers it's scored in (those stay small, so they fit in what's sent to your mate) */
+const SHIFT_X=10;
 function shiftSum(S){let n=0,q=0,pay=0,tip=0,lost=0,top=null;for(const[i,r]of S.res){if((S.born[i]||0)<S.since-60)continue;if(r.lost)lost++;else{n++;q+=r.q;if(!top||r.q>top.q)top={i,q:r.q};}pay+=r.pay;tip+=r.tip;}
-  return{n,lost,pay:Math.round(pay+tip),tip:Math.round(tip),q:n+lost?q/(n+lost):0,top:top?shiftTicket(S,top.i):null};}
+  return{n,lost,pay:Math.round((pay+tip)*SHIFT_X),tip:Math.round(tip*SHIFT_X),q:n+lost?q/(n+lost):0,top:top?shiftTicket(S,top.i):null};}
 const starTxt=q=>{const s=clamp(Math.round(q/20),1,5);return'★★★★★'.slice(0,s)+'☆☆☆☆☆'.slice(s);};
 /* a ticket's dealt with. lost: they gave up, or it never got there */
 function shiftDone(i,q,pay,tip,lost){const S=SHF.on;if(!S||S.res.has(i))return false;const r={q:Math.round(clamp(q,0,100)),pay:Math.round(pay||0),tip:clamp(Math.round(tip||0),0,89),lost:!!lost,by:'me',at:S.t};S.res.set(i,r);S.mine.set(i,r);shiftDirty();return true;}
@@ -213,7 +215,7 @@ function shiftJobIn(a){if(!Array.isArray(a)||a[1]!=='S')return null;const J=JOBS
 /* ---- best takings, kept here and swapped with your mates along with the other high scores ---- */
 function shiftBests(a){return Object.keys(SHF.best).length?[...(a||Object.keys(GAMES).map(()=>0)),{J:SHF.best}]:a;}
 function shiftHeardBest(n,a){const q=a.find(v=>v&&typeof v==='object'&&v.J&&typeof v.J==='object');if(!q)return;const m=SHF.rival[n]||(Object.keys(SHF.rival).length<12?SHF.rival[n]={}:null);if(!m)return;let ch=false;
-  for(const j of JOBS_){const v=Math.floor(num(q.J[j.id],0,9999,0)),was=m[j.id]||0,me=SHF.best[j.id]||0;if(v<=was)continue;m[j.id]=v;ch=true;if(was&&me&&v>me&&was<=me)note(j.who,n+' has beaten your best shift: £'+v);j.board&&j.board();}
+  for(const j of JOBS_){const v=Math.floor(num(q.J[j.id],0,99999,0)),was=m[j.id]||0,me=SHF.best[j.id]||0;if(v<=was)continue;m[j.id]=v;ch=true;if(was&&me&&v>me&&was<=me)note(j.who,n+' has beaten your best shift: £'+v);j.board&&j.board();}
   if(ch)saveShifts();}
 function shiftBoard(id){const L=[];if(SHF.best[id])L.push([COOP.name||'You',SHF.best[id],true]);for(const n in SHF.rival)if(n!==COOP.name&&SHF.rival[n][id])L.push([n,SHF.rival[n][id],false]);return L.sort((a,b)=>b[1]-a[1]);}
 

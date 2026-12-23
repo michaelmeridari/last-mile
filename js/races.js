@@ -66,7 +66,7 @@ function hireMenu(){
   const mate=[...COOP.mates.values()][0],go=(kind,fee)=>()=>{if(P.cash<fee){toast('Not enough cash');return;}P.cash-=fee;ledger('Track hire',-fee);const stamp=Date.now()%1e9;
     HIRE.mine={stamp,kind,by:COOP.name||'Rider',t0:0,until:TT()+300,pace:clamp(HIRE.base?REFLAP/(HIRE.base*1.03):1.08,1,1.5)};closeBoard();note('Wethercote Park','The track\'s yours. Ride in through the gate by the café and stop on the grid');};
   openMenu('Hire the circuit',[{label:'Time trial',sub:LAPS+' laps on your own'+(HIRE.best?'. Your best is '+lapTxt(HIRE.best):''),price:'£15',act:go('solo',15)},
-    {label:'Race the club cars',sub:LAPS+' laps against five of them. £150 for winning, £70 for second, £40 for third',price:'£30',act:go('cars',30)},
+    {label:'Race the club cars',sub:LAPS+' laps against five of them. £1,500 for winning, £700 for second, £400 for third',price:'£30',act:go('cars',30)},
     {label:mate?'Race '+mate.name:'Race your mate',sub:mate?LAPS+' laps, and the loser buys the tea':'You\'ll need somebody riding with you',price:'£20',off:!mate,why:'Nobody\'s riding with you yet',act:go('mates',20)}]);}
 const lapTxt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 
@@ -90,7 +90,7 @@ const rivals=(h,t)=>{const l=[];if(h.kind==='cars')for(const c of getRace(h.stam
 function racePos(h,r,t){return 1+rivals(h,t).filter(o=>r.fin?o.fin&&o.fin<r.fin:o.fin||o.q>r.q).length;}
 function raceDone(h,r){const t=TT()-h.t0,p=racePos(h,r,t),best=Math.min(...r.laps);sfx('race-cheer',.7);
   if(h.kind==='solo')note('Wethercote Park',LAPS+' laps in '+lapTxt(r.fin)+'. Best lap '+lapTxt(best)+(r.pb?', and that\'s your record':''));
-  else{const prize=h.kind==='cars'?[0,150,70,40][p]||0:0;if(prize){P.cash+=prize;ledger('Race prize',prize);}
+  else{const prize=h.kind==='cars'?[0,1500,700,400][p]||0:0;if(prize){P.cash+=prize;ledger('Race prize',prize);}
     note('Wethercote Park',(p===1?'You won it!':'You came '+['','first','second','third','fourth','fifth','last'][Math.min(p,6)]+'.')+(prize?' £'+prize+' prize money.':'')+' Best lap '+lapTxt(best));}}
 /* while you're racing, the GPS becomes a lap timer. Returns true if it drew */
 function raceScreen(g){const h=hired(),r=HIRE.run;if(!h||!r||r.stamp!==h.stamp||P.foot)return false;const t=TT()-h.t0;

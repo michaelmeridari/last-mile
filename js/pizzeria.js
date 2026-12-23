@@ -611,7 +611,7 @@ function pzArrive(K){const j=P.job,S=pzOn(K),it=K.items.get(j.it),T=pzTk(K,j.tk)
   /* a rough ride: everything has slid to one side */
   if(j.cond<88){const k=(100-j.cond)/100*.13;it.tp=it.tp.map(([t,x,z])=>[t,pzq(clamp(x+k,-.16,.16)),z]);}
   const h=j.heat||50,r=pzJudge(K,it,T,(S.t-S.born[T.i])*.8,h),pay=pzPay(r.q),tip=pzTip(r.q,h,true);let s=r.say;if(j.cond<55)s='"Did you play football with it?"';else if(h>=66&&r.q>=60&&r.why!=='top')s=K.nv?'"Still steaming! In this weather!"':'"It\'s HOT! It\'s actually hot!"';
-  if(shiftDone(T.i,j.cond<55?Math.min(r.q,45):r.q,pay,tip)){toast(starTxt(r.q)+'  '+T.who,s);note(K.name,heatWord(h)+' on arrival. £'+pay+(tip?' and a £'+tip+' tip':''));sfx('delivery-done',.5);}pzTouch(K,it,{pl:'x'});setWay(K.way);}
+  if(shiftDone(T.i,j.cond<55?Math.min(r.q,45):r.q,pay,tip)){toast(starTxt(r.q)+'  '+T.who,s);note(K.name,heatWord(h)+' on arrival. £'+pay*SHIFT_X+(tip?' and a £'+tip*SHIFT_X+' tip':''));sfx('delivery-done',.5);}pzTouch(K,it,{pl:'x'});setWay(K.way);}
 
 /* ---------- the customers ---------- */
 const PZ_DOORP=[3.0,6.9],pzSlot=k=>[1.02-k*.72,.20];
@@ -729,7 +729,7 @@ function pzChat(K){const p=K.job.pal;return[['Where are you?',()=>{setWay(K.way)
 /* the first time, once you've a delivery or two behind you and you're in the area */
 function pzInvite(K){if(MSG.told[K.id]||MSG.step!==9||!P.done||P.job||SHF.on||MSG.q.dispatch.length||Math.hypot(K.s.x-bodyX(),K.s.z-bodyZ())>(K.nv?1500:2600))return;told(K.id);tell(K.job.pal,K.text,[['On my way',()=>{setWay(K.way);tell(K.job.pal,[K.nv?'Good. It is on your GPS. Wipe your boots.':'Lovely. It\'s on your GPS. Bring an appetite.']);},'pz'],['Maybe later',()=>tell(K.job.pal,[K.nv?'The oven is always lit.':'Door\'s always open. Well, it\'s swung back against the wall.']),'pz']]);}
 let _pzI=8;
-addJob({len:360,more:110,pay:'£80 to £200',
+addJob({len:360,more:110,pay:'£800 to £2,000',
   ticket(i,r){return pzTicket(this.K,i,r);},
   gap(i,crew){return[0,60,56,52,49,46,43,40][Math.min(7,i)]*(crew>1?.64:1);},
   near(){const K=this.K;if(!K.sh)return false;if(K===PZK[0]&&(_pzI-=.016)<0){_pzI=5;for(const q of PZK)if(q.s)pzInvite(q);}return K.sh.room.done&&(SHF.on&&SHF.on.job===this||Math.abs(K.s.x-bodyX())<110&&Math.abs(K.s.z-bodyZ())<110||K.meal);},
