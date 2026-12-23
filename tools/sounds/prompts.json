@@ -2096,6 +2096,31 @@
   "text": "Hike! Hike!",
   "takes": 1
  },
+ "rescue-radio": {
+  "prompt": "Short two way radio squawk: a burst of static, two quick beeps, then a click, outdoors in the cold, no voices.",
+  "seconds": 1,
+  "takes": 1
+ },
+ "rescue-whistle": {
+  "prompt": "A plastic emergency whistle blown three times, evenly spaced, some distance away across a snowy valley, slight echo, no voices.",
+  "seconds": 3,
+  "takes": 2
+ },
+ "goat-bleat": {
+  "prompt": "One short, unimpressed bleat from a single adult goat with a small bell on its collar, close, outdoors, no other animals.",
+  "seconds": 1.5,
+  "takes": 3
+ },
+ "ferry-chime": {
+  "prompt": "Soft two note chime of a ship's public address system before an announcement, through small deck loudspeakers, no voices.",
+  "seconds": 1.5,
+  "takes": 1
+ },
+ "club-cheer": {
+  "prompt": "A small nightclub crowd of about forty people cheering and whooping for a moment, indoors, no music.",
+  "seconds": 3,
+  "takes": 2
+ },
   "coffee-grind": {"prompt": "An electric coffee grinder running steadily, close, in a small café, no voices.", "seconds": 3, "loop": true, "takes": 1},
   "coffee-drip": {"prompt": "Espresso trickling from a machine into a china cup, thin soft stream with a faint pump hum, close.", "seconds": 4, "loop": true, "takes": 1},
   "coffee-tamp": {"prompt": "Ground coffee pressed firmly with a metal tamper, one soft crunch and a dull knock on a rubber mat.", "seconds": 0.7, "takes": 2},
