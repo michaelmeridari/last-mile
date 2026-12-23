@@ -95,12 +95,24 @@ addEventListener('mousedown',e=>{if(!working()||e.button||e.target!==canvas)retu
 const letGo=e=>{const W=SHF.work;if(!W||e.button||!W.held)return;W.held=false;W.up&&W.up(W);SHF.dirty=true;};
 addEventListener('mouseup',letGo,true);addEventListener('blur',letGo);
 
+/* for anything handled at a bench, indoors: a warm light from above whatever the hour outside, and a shine on what's wet and red.
+   {map: a picture, gl: how shiny}. The geometry needs colours, and uv if there's a map */
+const warmMat=o=>new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,defines:o.map?{PIC:1}:{},uniforms:{map:{value:o.map||null},uGl:{value:o.gl===undefined?.5:o.gl},uN:FX.night},
+  vertexShader:'varying vec3 vN,vC,vW;varying vec2 vU;void main(){vU=uv;vC=color;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform sampler2D map;uniform float uGl,uN;varying vec3 vN,vC,vW;varying vec2 vU;void main(){vec3 c=vC;
+   #ifdef PIC
+   vec4 t=texture2D(map,vU);if(t.a<.5)discard;c*=t.rgb;
+   #endif
+   vec3 n=normalize(vN),v=normalize(cameraPosition-vW);if(dot(n,v)<0.)n=-n;vec3 l=normalize(vec3(.35,1.,.25)),l2=normalize(vec3(-.6,.7,-.45));
+   float d=.50+.42*max(0.,dot(n,l))+.16*max(0.,dot(n,l2));float wet=smoothstep(.12,.42,c.r-c.b)*uGl;
+   float s=pow(max(0.,dot(n,normalize(l+v))),42.)*.55+pow(max(0.,dot(n,normalize(l2+v))),24.)*.22;vec3 o=(c*vec3(1.05,.99,.90)*d+vec3(1.,.93,.8)*s*wet)*mix(1.,.92,uN);o=mix(o,1.-exp(-o*1.5),smoothstep(.45,1.,max(o.r,max(o.g,o.b))));gl_FragColor=vec4(o,1.);}`});
+let _hMat=null;const handMat=()=>_hMat||(_hMat=warmMat({gl:0}));
 /* your own two hands, bare, for close work. fpHands is made the first time you need it */
 let fpHands=null;const _hm=new THREE.Matrix4(),_h0=new THREE.Vector3(),_h1=new THREE.Vector3(),_h2=new THREE.Vector3(),_hF=new THREE.Vector3(),_hU=new THREE.Vector3(),_hP=new THREE.Vector3();
 function makeFpHands(){fpHands=[0,1].map(i=>{const s=i?1:-1,p=new Tint([C_SKIN,C_SKIN.clone().multiplyScalar(.93)]);pkHand(p,s,0,0,0,BUILDS[LOOK[0]].hand*1.04,0,1,true);
     /* a dusting of flour on the fingers */
     const g=p.build(),C_=g.attributes.color,Q=g.attributes.position;for(let q=0;q<C_.count;q++){const y=Q.getY(q),n=.30*smooth(-.055,-.15,y)+.10*Math.max(0,vnoise(Q.getX(q)*170+4,Q.getZ(q)*170+y*90)-.4);C_.setXYZ(q,lerp(C_.getX(q),.95,n),lerp(C_.getY(q),.92,n),lerp(C_.getZ(q),.87,n));}
-    const m=new THREE.Mesh(g,courierMat);m.frustumCulled=false;m.visible=false;scene.add(m);return m;});fpHands.build=LOOK[0];}
+    const m=new THREE.Mesh(g,handMat());m.frustumCulled=false;m.visible=false;scene.add(m);return m;});fpHands.build=LOOK[0];}
 const HANDS={l:[0,0,0],r:[0,0,0],lt:0,rt:0};
 /* put the forearms and hands where the bench wants them; called once the camera's in place */
 function poseHands(W){const c=MYSELF&&MYSELF.walk;if(!c)return;if(!fpHands||fpHands.build!==LOOK[0]){if(fpHands)for(const m of fpHands){scene.remove(m);m.geometry.dispose();}makeFpHands();}
@@ -111,7 +123,7 @@ function poseHands(W){const c=MYSELF&&MYSELF.walk;if(!c)return;if(!fpHands||fpHa
     _hF.subVectors(_h1,_h0);_hF.y=0;_hF.normalize();_h2.copy(_hF).multiplyScalar(ct);_h2.y-=st;_hU.copy(_hF).multiplyScalar(st);_hU.y+=ct;
     /* fingertips on the spot: the wrist is a hand's length back */
     _h1.addScaledVector(_h2,-.135);const m=fpHands[i];_cX.copy(_hU).multiplyScalar(s);_cY.copy(_h2).negate();_cZ.crossVectors(_cX,_cY);_cm.makeBasis(_cX,_cY,_cZ);m.quaternion.setFromRotationMatrix(_cm);m.position.copy(_h1);m.visible=true;
-    _h1.addScaledVector(_h2,.010);c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);c.mitt[i].visible=false;_hP.set(s*.8,-.55,.3);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*1.12,ARM[1]*1.12,_hP,c.j));for(const m of[c.ua[i],c.fa[i]]){m.scale.x*=.80;m.scale.z*=.80;}}}
+    _h1.addScaledVector(_h2,.010);c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);c.mitt[i].visible=false;_hP.set(s*.8,-.55,.3);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*1.12,ARM[1]*1.12,_hP,c.j));for(const m of[c.ua[i],c.fa[i]]){m.material=handMat();m.scale.x*=.80;m.scale.z*=.80;}}}
 
 /* ---- every frame. First, straight after the parcels, so what you're holding is in your arms ---- */
 function updateShift(dt,live){
@@ -147,10 +159,10 @@ function shiftRules(S,dt){const j=S.job,c=j.at(),d=Math.hypot(bodyX()-c.x,bodyZ(
   else{const far=d>260;if(!S.warn&&!far)toast(j.who,'"Oi! Shift\'s not over."');S.warn+=dt;if(far||S.warn>22){clockOff('left');return;}}
   if(S.t>j.len&&(!openTickets().length||S.t>j.len+j.more))clockOff('done');}
 /* then, once the camera's been placed: the view from the bench */
-function shiftEye(dt){const W=SHF.work;if(!!W!==SHF.low){SHF.low=!!W;$('prompt').classList.toggle('low',SHF.low);}if(fpHands&&!W&&fpHands[0].visible)for(const m of fpHands)m.visible=false;
+function shiftEye(dt){const W=SHF.work;if(!!W!==SHF.low){SHF.low=!!W;$('prompt').classList.toggle('low',SHF.low);}if(fpHands&&!W&&fpHands[0].visible){for(const m of fpHands)m.visible=false;for(const m of[...MYSELF.walk.ua,...MYSELF.walk.fa])m.material=courierMat;}
   for(const m of COOP.mates.values())shiftApron(m.walk,!!(m.s.shf&&m.s.foot));if(MYSELF)shiftApron(MYSELF.walk,!!SHF.on&&P.foot);
   if(!W)return;
-  if(!P.foot||!SHF.on||P.inside!==W.sh||CINE.sit||W.t>.35&&!paused&&!boardOpen&&!phoneOpen&&['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k])){leaveWork();for(const m of fpHands||[])m.visible=false;return;}
+  if(!P.foot||!SHF.on||P.inside!==W.sh||CINE.sit||W.t>.35&&!paused&&!boardOpen&&!phoneOpen&&['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k])){leaveWork();return;}
   W.t+=dt;const k=smooth(0,.38,W.t);{const f=W.at(0,0,-(W.back||.38));FT.x=f[0];FT.z=f[2];}FT.hop=0;FT.y=W.sh.y;FT.yaw=W.sh.g.rotation.y+W.yaw;
   const e=W.at(W.eye[0]+W.cu*.10,W.eye[1],W.eye[2]),l=W.at(W.look[0]+W.cu*.10,W.look[1],W.look[2]+(W.cw-W.look[2])*.10),dx=l[0]-e[0],dy=l[1]-e[1],dz=l[2]-e[2];
   rig.position.set(lerp(rig.position.x,e[0],k),lerp(rig.position.y,e[1],k),lerp(rig.position.z,e[2],k));

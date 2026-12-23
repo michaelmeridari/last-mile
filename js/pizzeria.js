@@ -50,16 +50,7 @@ const PZK=[
   if(K.s){const s=K.s;addPad(s.x,s.z,8,s.y-.12);plotTake(s.x,s.z,10);YARDS.push({x:s.x+s.ox*(D2+s.gap/2),z:s.z+s.oz*(D2+s.gap/2),r:8});}}}
 
 /* ---------- the food ---------- */
-/* lit by the room's own warm light wherever it is, with a shine on anything wet: sauce, oil, melted cheese */
-const PZ_FOODM=o=>new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,defines:o.map?{PIC:1}:{},uniforms:{map:{value:o.map||null},uGl:{value:o.gl===undefined?.5:o.gl},uN:FX.night},
-  vertexShader:'varying vec3 vN,vC,vW;varying vec2 vU;void main(){vU=uv;vC=color;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform sampler2D map;uniform float uGl,uN;varying vec3 vN,vC,vW;varying vec2 vU;void main(){vec3 c=vC;
-   #ifdef PIC
-   vec4 t=texture2D(map,vU);if(t.a<.5)discard;c*=t.rgb;
-   #endif
-   vec3 n=normalize(vN),v=normalize(cameraPosition-vW);if(dot(n,v)<0.)n=-n;vec3 l=normalize(vec3(.35,1.,.25)),l2=normalize(vec3(-.6,.7,-.45));
-   float d=.50+.42*max(0.,dot(n,l))+.16*max(0.,dot(n,l2));float wet=smoothstep(.12,.42,c.r-c.b)*uGl;
-   float s=pow(max(0.,dot(n,normalize(l+v))),42.)*.55+pow(max(0.,dot(n,normalize(l2+v))),24.)*.22;vec3 o=(c*vec3(1.05,.99,.90)*d+vec3(1.,.93,.8)*s*wet)*mix(1.,.86,uN);o=mix(o,1.-exp(-o*1.42),smoothstep(.45,1.,max(o.r,max(o.g,o.b))));gl_FragColor=vec4(o,1.);}`});
+const PZ_FOODM=warmMat;   /* shift.js: lit by the room's own warm light, with a shine on anything wet */
 let _pzTopM=null;const pzTopMat=()=>_pzTopM||(_pzTopM=PZ_FOODM({gl:.55}));
 const _pzc=new THREE.Color(),_pzd=new THREE.Color();
 const PZ_RAMP=[[0,[.955,.90,.775]],[45,[.945,.85,.655]],[78,[.90,.69,.385]],[104,[.82,.52,.215]],[132,[.60,.325,.12]],[165,[.27,.14,.07]],[205,[.075,.06,.05]],[400,[.05,.045,.04]]];
@@ -122,12 +113,15 @@ const heatWord=h=>h>=80?'Piping hot':h>=62?'Hot':h>=45?'Warm':h>=28?'Lukewarm':'
 const PZ_PX=512,PZ_SC=PZ_PX/.44,PZ_NA=48,PZ_RINGS=[0,.30,.58,.80,.865,.91,.95,.98,1,.965];
 let _pzid=null;function pzCanvas(){const c=document.createElement('canvas');c.width=c.height=PZ_PX;return c;}
 const pzHash=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v);};
-function pzPaint(it,V,ck){const g=V.c.getContext('2d'),N=96,av=pzMean(ck),R=pzAvg(it),sd=(it.id.charCodeAt(0)*7+it.id.charCodeAt(1)*13+it.id.charCodeAt(2))%97;
+const _pzE=new Float32Array(PZ_NA*2);let _pzN=null;
+/* direction, distance and a bit of noise for every cell of the little picture the dough starts as, worked out once */
+function pzNoise(N){if(_pzN)return _pzN;const a=new Float32Array(N*N),r=new Float32Array(N*N),n=new Float32Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i+.5)/N*.44-.22,z=(j+.5)/N*.44-.22,m=j*N+i;a[m]=((Math.atan2(z,x)/6.28319)%1+1)%1;r[m]=Math.hypot(x,z);n[m]=vnoise(x*52+9,z*52)*.6+vnoise(x*130+5,z*130)*.4;}return _pzN={a,r,n};}
+function pzPaint(it,V,ck){const g=V.c.getContext('2d'),N=80,av=pzMean(ck),R=pzAvg(it),sd=(it.id.charCodeAt(0)*7+it.id.charCodeAt(1)*13+it.id.charCodeAt(2))%97;
   /* the dough: coloured by how cooked that side is, more at the rim */
   if(!_pzid){const c=document.createElement('canvas');c.width=c.height=N;_pzid={c,g:c.getContext('2d')};_pzid.d=_pzid.g.createImageData(N,N);}
-  const D=_pzid.d.data;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i+.5)/N*.44-.22,z=(j+.5)/N*.44-.22,a=Math.atan2(z,x),rr_=Math.hypot(x,z),e=rr_/pzEdge(it,a),q=((a/6.28319%1)+1)%1*8,k=Math.floor(q),c=lerp(ck[k%8],ck[(k+1)%8],q-k),n=vnoise(x*52+sd,z*52)*.6+vnoise(x*130+sd,z*130)*.4,rim=smooth(.80,.93,e);
-    pzBake(Math.max(0,c*(lerp(.62,1.10,rim)+(n-.5)*lerp(.25,.7,rim))),_pzc);const o=(j*N+i)*4,s=lerp(1,.88+.16*n,1-smooth(30,90,c));D[o]=255*Math.min(1,_pzc.r*s);D[o+1]=255*Math.min(1,_pzc.g*s);D[o+2]=255*Math.min(1,_pzc.b*s);D[o+3]=255;}
-  _pzid.g.putImageData(_pzid.d,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.imageSmoothingEnabled=true;g.drawImage(_pzid.c,0,0,PZ_PX,PZ_PX);
+  const D=_pzid.d.data,nz=pzNoise(N),off=(sd*37)%(N*N);for(let a=0;a<PZ_NA*2;a++)_pzE[a]=pzEdge(it,a/(PZ_NA*2)*6.28319);for(let m=0;m<N*N;m++){const a=nz.a[m],e=nz.r[m]/_pzE[Math.floor(a*PZ_NA*2)%(PZ_NA*2)];if(e>1.12){D[m*4+3]=0;continue;}const q=a*8,k=Math.floor(q),c=lerp(ck[k%8],ck[(k+1)%8],q-k),n=nz.n[(m+off)%(N*N)],rim=smooth(.80,.93,e);
+    pzBake(Math.max(0,c*(lerp(.62,1.10,rim)+(n-.5)*lerp(.25,.7,rim))),_pzc);const o=m*4,s=lerp(1,.88+.16*n,1-smooth(30,90,c));D[o]=255*Math.min(1,_pzc.r*s);D[o+1]=255*Math.min(1,_pzc.g*s);D[o+2]=255*Math.min(1,_pzc.b*s);D[o+3]=255;}
+  _pzid.g.putImageData(_pzid.d,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,PZ_PX,PZ_PX);g.imageSmoothingEnabled=true;g.drawImage(_pzid.c,0,0,PZ_PX,PZ_PX);
   const X=v=>PZ_PX/2+v*PZ_SC;
   /* leopard spots along the crust once it's getting there */
   for(let i=0;i<70;i++){const a=pzHash(i,sd)*6.283,c=ck[Math.floor(a/6.28319*8)%8],o=smooth(62,125,c)*(.35+.65*pzHash(i,3));if(o<.05)continue;const R1=pzEdge(it,a)*(.885+.10*pzHash(i,5));g.fillStyle='rgba(52,24,10,'+(o*.62).toFixed(2)+')';g.beginPath();g.ellipse(X(Math.cos(a)*R1),X(Math.sin(a)*R1),2+pzHash(i,7)*6.5,1.5+pzHash(i,8)*4,a,0,7);g.fill();}
@@ -143,7 +137,7 @@ function pzPaint(it,V,ck){const g=V.c.getContext('2d'),N=96,av=pzMean(ck),R=pzAv
       for(let q=0;q<4;q++){const a=pzHash(x*999,q+z*777)*6.28,d=q?B*.55:0,px=X(x)+Math.cos(a)*d,pz=X(z)+Math.sin(a)*d,b=B*(q?.62:.9);if(pass<2){g.fillStyle=pass?f(1,melt):f(.78*y,melt*.8);g.beginPath();g.arc(px,pz,pass?b:b*1.09,0,7);g.fill();}else{const s=g.createRadialGradient(px-b*.25,pz-b*.25,0,px,pz,b*.8);s.addColorStop(0,'rgba(255,252,236,'+(.30*melt).toFixed(2)+')');s.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=s;g.beginPath();g.arc(px,pz,b*.8,0,7);g.fill();}}
       if(pass>1&&br>.05)for(let q=0;q<4;q++){const a=pzHash(x*333,q)*6.28,d=pzHash(z*333,q)*B*.8;g.fillStyle='rgba(120,58,16,'+(br*.55).toFixed(2)+')';g.beginPath();g.ellipse(X(x)+Math.cos(a)*d,X(z)+Math.sin(a)*d,2+pzHash(q,x)*5,2+pzHash(q,z)*3.4,a,0,7);g.fill();}}}
   /* oil and shadow under the toppings */
-  for(const[t,x,z]of it.tp)if(t!=='z'&&t!=='Z'){g.fillStyle='rgba(60,20,6,.20)';g.beginPath();g.arc(X(x)+2,X(z)+2,t==='p'||t==='t'?26:19,0,7);g.fill();}
+  for(const p of it.tp)pzShade(g,p);
   /* cuts */
   for(const[a,o]of it.cuts){const nx=-Math.sin(a),nz=Math.cos(a),dx=Math.cos(a),dz=Math.sin(a),L=.21;for(const[w,c]of[[7,'rgba(248,226,170,.75)'],[3.6,'rgba(48,26,14,.95)']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(X(nx*o-dx*L),X(nz*o-dz*L));g.lineTo(X(nx*o+dx*L),X(nz*o+dz*L));g.stroke();}}
   /* holes go right through; patches are a lump with a crease round it */
@@ -168,10 +162,17 @@ const _pzFree=[];   /* pictures to use again */
 function pzView(){const q=_pzFree.pop(),c=q?q.c:pzCanvas(),t=q?q.t:new THREE.CanvasTexture(c);t.anisotropy=4;const V={c,t,g:new THREE.Group(),h:.01,key:''};V.mat=PZ_FOODM({map:t,gl:.62});V.base=new THREE.Mesh(new THREE.BufferGeometry(),V.mat);V.tops=new THREE.Mesh(new THREE.BufferGeometry(),pzTopMat());V.base.frustumCulled=V.tops.frustumCulled=false;V.p=new THREE.Group();V.sh=new THREE.Mesh(PZ_SHG,PZ_SHM);V.sh.position.y=.0012;V.sh.renderOrder=1;V.p.add(V.base,V.tops,V.sh);V.g.add(V.p);return V;}
 function pzDrop(V){if(V.g.parent)V.g.parent.remove(V.g);V.base.geometry.dispose();V.tops.geometry.dispose();V.mat.dispose();_pzFree.push({c:V.c,t:V.t});}
 /* redraw whatever has changed, and nothing else */
-function pzDraw(it,V,ck,eat){const st=Math.round(pzMean(ck)/3.5)+','+Math.round(ck[0]/14)+','+Math.round(ck[2]/14)+','+Math.round(ck[4]/14)+','+Math.round(ck[6]/14),sh=it.r.map(r=>Math.round(r*900)).join()+'|'+it.holes.join()+'|'+(eat||0),a=sh+st+it.sa+it.sp.length+'|'+it.tp.length+'|'+it.cuts.length+'|'+(it.rev||0);if(a===V.key)return;const Q=V.q||{};V.key=a;
-  if(Q.sh!==sh||Q.st!==st)pzShape(it,V,ck,eat);
-  if(!Q.a||Q.tp!==it.tp.length||Q.st!==st||Q.sh!==sh)pzTops(it,V,ck,eat);
-  pzPaint(it,V,ck);V.q={a,sh,st,tp:it.tp.length};}
+let _pzB=0;   /* one pizza a frame gets repainted for having cooked a bit more; anything you're doing to it shows straight away */
+function pzDraw(it,V,ck,eat){const st=Math.round(pzMean(ck)/5)+','+Math.round((ck[0]-ck[4])/16)+','+Math.round((ck[2]-ck[6])/16),Q=V.q||{},rs=pzSum(it.r),hs=it.holes.length*4+it.holes.filter(h=>h[1]).length,rev=it.rev||0,n=it.tp.length,sp=it.sp.length,shape=Q.rs!==rs||Q.hs!==hs||Q.eat!==eat,cooked=Q.st!==st;
+  if(!shape&&!cooked&&Q.n===n&&Q.sp===sp&&Q.sa===it.sa&&Q.cut===it.cuts.length&&Q.rev===rev)return;
+  const only=cooked&&!shape&&Q.n===n&&Q.sp===sp&&Q.rev===rev&&Q.cut===it.cuts.length;if(only){if(_pzB===FX.time.value)return;_pzB=FX.time.value;}
+  if(shape||cooked)pzShape(it,V,ck,eat);if(shape||cooked||Q.n!==n||Q.rev!==rev)pzTops(it,V,ck,eat);
+  /* another topping on raw dough needs only its own shadow painting */
+  if(Q.n<n&&!shape&&!cooked&&Q.sp===sp&&Q.rev===rev&&Q.cut===it.cuts.length&&pzMean(ck)<20){if(it.tp.slice(Q.n).some(p=>p[0]!=='z'&&p[0]!=='Z')){const g=V.c.getContext('2d');for(const p of it.tp.slice(Q.n))pzShade(g,p);V.t.needsUpdate=true;}}
+  else pzPaint(it,V,ck);
+  V.q={rs,hs,eat,st,n,sp,sa:it.sa,cut:it.cuts.length,rev};}
+const pzSum=r=>{let a=0;for(let i=0;i<12;i++)a+=r[i]*(i+1.37);return Math.round(a*2e4);};
+const pzShade=(g,[t,x,z])=>{if(t==='z'||t==='Z')return;g.fillStyle='rgba(60,20,6,.20)';g.beginPath();g.arc(PZ_PX/2+x*PZ_SC+2,PZ_PX/2+z*PZ_SC+2,t==='p'||t==='t'?26:19,0,7);g.fill();};
 
 /* ---------- the buildings ----------
    The same room twice: brick, plaster and green tiles under a terracotta roof in Aldbury; stone, pine and snow in Varnholt */
@@ -254,10 +255,11 @@ function pzOven(b,g,K){const[x0,z0]=PZ_OV,L=PZ_LOOK[K.nv],Y=PZ_HEARTH,R=1.08,r=m
   b.st(5);b.box(-4.78,Y-.10,-5.2,-2.02,Y,-2.98,K.nv?0x7d7a72:0x6a625a,true);
   /* the dome: courses of brick, each a little proud of the mortar */
   b.st(0);const P_=(la,lo,R_)=>[x0+Math.cos(la)*Math.sin(lo)*R_,Y+Math.sin(la)*R_*.94,z0+Math.cos(la)*Math.cos(lo)*R_],inMouth=(la,lo,k)=>Math.abs(Math.sin(lo)*Math.cos(la)*R)<(k||.52)&&Math.sin(la)*R*.94<(k||.52)+(k?.06:0)&&Math.cos(lo)>0;
-  const nl=12;for(let j=0;j<nl;j++){const l0=j/nl*1.5,l1=(j+1)/nl*1.5,m=Math.max(7,Math.round(30*Math.cos((l0+l1)/2)));for(let i=0;i<m;i++){const a=(i+(j%2)*.5)/m*6.2832,c=(i+1+(j%2)*.5)/m*6.2832,mid=(a+c)/2;if(inMouth((l0+l1)/2,mid>Math.PI?mid-6.2832:mid,.60))continue;b.quad(P_(l0,a,R-.02),P_(l0,c,R-.02),P_(l1,c,R-.02),P_(l1,a,R-.02),L.mortar);const g1=.012,q=[P_(l0+g1,a+g1/Math.cos(l0),R),P_(l0+g1,c-g1/Math.cos(l0),R),P_(l1-g1,c-g1/Math.cos(l1),R),P_(l1-g1,a+g1/Math.cos(l1),R)];b.quad(...q,bc());}}
+  const nl=12;for(let j=0;j<nl;j++){const l0=j/nl*1.5,l1=(j+1)/nl*1.5,m=Math.max(7,Math.round(30*Math.cos((l0+l1)/2)));for(let i=0;i<m;i++){const a=(i+(j%2)*.5)/m*6.2832,c=(i+1+(j%2)*.5)/m*6.2832,mid=(a+c)/2;if(inMouth((l0+l1)/2,mid>Math.PI?mid-6.2832:mid,.60)){if(Math.sin((l0+l1)/2)*R>.50)b.quad(P_(l0,a,R-.02),P_(l0,c,R-.02),P_(l1,c,R-.02),P_(l1,a,R-.02),L.mortar);continue;}b.quad(P_(l0,a,R-.02),P_(l0,c,R-.02),P_(l1,c,R-.02),P_(l1,a,R-.02),L.mortar);const g1=.012,q=[P_(l0+g1,a+g1/Math.cos(l0),R),P_(l0+g1,c-g1/Math.cos(l0),R),P_(l1-g1,c-g1/Math.cos(l1),R),P_(l1-g1,a+g1/Math.cos(l1),R)];b.quad(...q,bc());}}
   /* the mouth: a ring of wedges round a short tunnel, a slate sill, a brass-topped hood into the flue */
-  const mw=.50,mh=.26,ar=q=>[x0+Math.cos(q)*mw,Y+mh+Math.sin(q)*.27],ar2=q=>[x0+Math.cos(q)*(mw+.17),Y+mh+Math.sin(q)*.45],zf=-2.99;for(let k=0;k<15;k++){const q0=k/15*Math.PI,q1=(k+1)/15*Math.PI,g1=.02,a=ar(q0+g1),c=ar(q1-g1),d=ar2(q1-g1*.7),e=ar2(q0+g1*.7),C=bc();b.quad([a[0],a[1],zf],[e[0],e[1],zf],[d[0],d[1],zf],[c[0],c[1],zf],C);b.quad([ar2(q0)[0],ar2(q0)[1],zf-.02],[ar2(q0)[0],ar2(q0)[1],-3.42],[ar2(q1)[0],ar2(q1)[1],-3.42],[ar2(q1)[0],ar2(q1)[1],zf-.02],L.mortar);}
+  const mw=.50,mh=.26,ar=q=>[x0+Math.cos(q)*mw,Y+mh+Math.sin(q)*.27],ar2=q=>[x0+Math.cos(q)*(mw+.17),Y+mh+Math.sin(q)*.45],zf=-2.99;for(let k=0;k<15;k++){const q0=k/15*Math.PI,q1=(k+1)/15*Math.PI,g1=.02,a=ar(q0+g1),c=ar(q1-g1),d=ar2(q1-g1*.7),e=ar2(q0+g1*.7),C=bc();b.quad([a[0],a[1],zf],[e[0],e[1],zf],[d[0],d[1],zf],[c[0],c[1],zf],C);b.quad([ar2(q0)[0],ar2(q0)[1],zf-.02],[ar2(q0)[0],ar2(q0)[1],-3.80],[ar2(q1)[0],ar2(q1)[1],-3.80],[ar2(q1)[0],ar2(q1)[1],zf-.02],L.mortar);}
   for(const s of[-1,1]){for(let k=0;k<3;k++)b.box(x0+s*(mw+.085)-.085,Y+k*.087+.004,-3.42,x0+s*(mw+.085)+.085,Y+k*.087+.083,zf,bc());}
+  for(const s of[-1,1])b.box(x0+s*(mw+.135)-.035,Y,-3.80,x0+s*(mw+.135)+.035,Y+mh+.02,-3.42,L.mortar);
   {const q=[];for(let k=0;k<=15;k++)q.push([ar(k/15*Math.PI),ar2(k/15*Math.PI)]);for(let k=0;k<15;k++)b.quad([q[k][0][0],q[k][0][1],zf-.015],[q[k][1][0],q[k][1][1],zf-.015],[q[k+1][1][0],q[k+1][1][1],zf-.015],[q[k+1][0][0],q[k+1][0][1],zf-.015],L.mortar);}
   b.st(9);b.box(x0-.30,Y+.70,-3.42,x0+.30,PZ_CH,-3.10,0x2a2826);b.box(x0-.33,Y+.68,-3.45,x0+.33,Y+.74,-3.07,0xb08a4a,true);b.tube([x0,Y+.95,z0],[x0,PZ_CH,z0],.17,.17,14,0x2a2826);
   b.shade(x0,-3.3,3.2,2.4,.5);b.solids.push([-4.78,-2.02,-5.2,-3.02]);
@@ -280,7 +282,7 @@ function pzInside(K,g){const v=K.nv,L=PZ_LOOK[v],b=new Room(),rn=mulberry(91+v),
   if(v){b.st(1);b.quad([-ix,.03,iz],[ix,.03,iz],[ix,.03,-iz],[-ix,.03,-iz],0x94683f);b.st(2);b.box(-ix,.031,-iz,1.9,.036,-1.35,0x8a867c,true);}else{b.st(0);for(let i=0;i<26;i++)for(let j=0;j<22;j++){const s=12.4/26,q=10.4/22,x=-ix+i*s,z=-iz+j*q,k=(i+j)%2,c=new THREE.Color(L.chk[k]).multiplyScalar(.90+.16*rn());b.quad([x,.03,z+q],[x+s,.03,z+q],[x+s,.03,z],[x,.03,z],c);}}
   b.st(v?4:5);b.quad([-ix,CH,-iz],[ix,CH,-iz],[ix,CH,iz],[-ix,CH,iz],L.ceil);
   /* walls: tiles behind the kitchen, plaster and panelling round the tables */
-  const wall=(a,c,kit)=>{const Q=(y0,y1,s,k)=>{b.st(s);b.quad([a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]],k);};if(kit){Q(0,1.95,8,v?0xb9beba:0xd2d4c0);b.st(8);Q(1.95,2.06,8,L.tile);Q(2.06,CH,5,L.wall);}else{Q(0,dh,4,L.dado);Q(dh,CH,5,L.wall);}};
+  const wall=(a,c,kit)=>{const Q=(y0,y1,s,k)=>{b.st(s);b.quad([a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]],k);};if(kit){Q(0,1.95,8,v?0xb9beba:0xd2d4c0);b.st(8);Q(1.95,2.06,8,L.tile);Q(2.06,CH,5,_gc.set(L.wall).multiplyScalar(.86).clone());}else{Q(0,dh,4,L.dado);Q(dh,CH,5,L.wall);}};
   wall([-ix,-iz],[2.2,-iz],1);wall([2.2,-iz],[ix,-iz]);wall([-ix,-1.35],[-ix,-iz],1);wall([-ix,iz],[-ix,-1.35]);wall([ix,-iz],[ix,iz]);b.st(0);const trim=v?L.dk:0xe6d8bc;b.box(2.2,dh,-iz,ix,dh+.05,-iz+.03,trim);b.box(ix-.03,dh,-iz,ix,dh+.05,iz,trim);b.box(-ix,dh,-1.35,-ix+.03,dh+.05,iz,trim);
   {const P_=(x0,x1,y0,y1)=>{if(x1-x0<.01||y1-y0<.01)return;for(const[p,q,s,k]of[[y0,Math.min(y1,dh),4,L.dado],[Math.max(y0,dh),y1,5,L.wall]])if(q>p){b.st(s);b.quad([x1,p,iz],[x0,p,iz],[x0,q,iz],[x1,q,iz],k);}},c=[-ix,PZ_WINS[0][0],PZ_WINS[0][1],PZ_DOOR[0],PZ_DOOR[1],PZ_WINS[1][0],PZ_WINS[1][1],ix];P_(c[0],c[1],0,CH);P_(c[2],c[3],0,CH);P_(c[4],c[5],0,CH);P_(c[6],c[7],0,CH);for(const[p,q,y0,y1]of PZ_WINS){P_(p,q,0,y0);P_(p,q,y1,CH);b.st(7);b.box(p-.06,y0-.05,iz-.20,q+.06,y0+.005,iz+.1,L.oak,true);}P_(PZ_DOOR[0],PZ_DOOR[1],PZ_DOOR[2],CH);}
   /* the door, swung back; beams */
@@ -337,7 +339,7 @@ function pzInside(K,g){const v=K.nv,L=PZ_LOOK[v],b=new Room(),rn=mulberry(91+v),
   const lampC=v?0x8a2436:0x2f5a44;for(const[x,z]of[...PZ_TABLES,[4.75,-2.55],[-3.0,4.15]])b.pendant(x,z,2.15,lampC);for(const x of[-5.2,-3.4,-1.45,.9])b.pendant(x,-1.0,2.42,lampC);
   b.people.push(look(rn,{kind:'coat',x:4.75,z:-1.80,yaw:0,pose:10}),look(rn,{kind:'casual',x:4.75,z:-3.30,yaw:Math.PI,pose:10}));
   /* everybody's lamps, plus one for the fire that K.mat's tick makes flicker */
-  K.fireL=new THREE.Vector4(-3.5,1.30,-2.75,1.1);const mat=K.mat=roomMat({amb:L.amb,lamp:L.lamp,lamps:[[-4.9,2.3,-1.0,.50],[-3.4,2.3,-1.0,.52],[-1.45,2.3,-1.0,.56],[.9,2.3,-1.0,.62],[-4.35,2.0,2.35,.72],[-1.35,2.0,2.75,.72],[4.75,2.0,.1,.72],[4.75,2.0,-2.6,.70],[2.6,2.9,3.4,.6],[-3.5,1.3,-2.75,1.1]]});mat.uniforms.uL.value[9]=K.fireL;
+  K.fireL=new THREE.Vector4(-3.5,1.30,-2.75,1.1);const mat=K.mat=roomMat({amb:L.amb,lamp:L.lamp,lamps:[[-4.7,2.3,-1.0,.34],[-3.4,2.3,-1.0,.40],[-1.45,2.3,-1.0,.50],[.9,2.3,-1.0,.56],[-4.2,2.0,2.35,.58],[-1.35,2.0,2.75,.62],[4.6,2.0,.1,.58],[4.6,2.0,-2.6,.56],[2.6,2.9,3.4,.6],[-3.5,1.3,-2.75,1.1]]});mat.uniforms.uL.value[9]=K.fireL;
   g.add(new THREE.Mesh(b.build(),mat));{const G=food.build();G.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(food.k*2),2));g.add(new THREE.Mesh(G,pzTopMat()));}
   {const p=[],uv=[],idx=[];b.sh.forEach(([x,z,w,d],k)=>{const y=.046+k*.0004;p.push(x-w/2,y,z+d/2,x+w/2,y,z+d/2,x+w/2,y,z-d/2,x-w/2,y,z-d/2);uv.push(0,0,1,0,1,1,0,1);const q=k*4;idx.push(q,q+1,q+2,q,q+2,q+3);});const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(idx);const m=new THREE.Mesh(G,roomShade);m.renderOrder=1;g.add(m);}
   standing(b.people,g,true);return b.solids;}
@@ -661,7 +663,7 @@ function pzTickets(K,S,dt){const open=[];for(let i=0;i<S.born.length;i++)if(S.bo
     o.x=lerp(o.x,-1.05-k*.205,Math.min(1,dt*5));o.m.position.x=o.x;o.m.rotation.z=.02*Math.sin(i*2.7);k++;
     const it=[...K.items.values()].find(q=>q.tk===i&&q.pl!=='x'),left=1-(S.t-S.born[i])/T.wait,who=it?it.pl==='h'||'ABCD'.includes(it.pl)?it.by===(pzOn(K)?pzOn(K).slot:-1)?'You':(shiftMates(K.job).find(m=>m.s.slot===it.by)||{name:''}).name:PZ_SPOT[it.pl]?'In the oven':PZ_RACK[it.pl]?'On the shelf':'':'',sig=Math.ceil(left*24)+who;
     if(sig!==o.sig&&!(K.tkD>0)){o.sig=sig;K.tkD=.07;pzTicketDraw(o.c.getContext('2d'),300,390,T,{left,by:who});o.m.material.map.needsUpdate=true;}}
-  K.tkD=(K.tkD||0)-dt;
+  for(const o of K.tkt.values())o.m.material.color.setScalar(lerp(.84,.60,FX.night.value));K.tkD=(K.tkD||0)-dt;
   /* the one in front of you */
   const W=SHF.work,on=W&&W.sh===K.sh&&'ABCD'.includes(W.id)?(q=>q&&q.tk<90?q.tk:(T=>T?T.i:-1)(pzNext(K)))(pzAt(K,W.id)):-1,o=K.tkt.get(on);if(!K.prop){K.prop=new THREE.Mesh(PZ_TG,new THREE.MeshBasicMaterial());K.prop.scale.set(.215,.28,1);K.prop.rotation.order='YXZ';K.inner.add(K.prop);}
   K.prop.visible=!!o;if(o){if(K.prop.material!==o.m.material)K.prop.material=o.m.material;const b='CD'.includes(W.id),[x,z]=pzB(W.id,b?-.36:-.655,b?.56:.735);K.prop.position.set(x,PZ_TOP+(b?.13:.190),z);K.prop.rotation.set(b?-.62:-.35,Math.PI-(b?-.18:-.26),0);}}
@@ -717,7 +719,7 @@ function pzInvite(K){if(MSG.told[K.id]||MSG.step!==9||!P.done||P.job||SHF.on||MS
 let _pzI=8;
 addJob({len:360,more:110,pay:'£80 to £200',
   ticket(i,r){return pzTicket(this.K,i,r);},
-  gap(i,crew){return[0,52,50,47,44,41,39,37][Math.min(7,i)]*(crew>1?.64:1);},
+  gap(i,crew){return[0,60,56,52,49,46,43,40][Math.min(7,i)]*(crew>1?.64:1);},
   near(){const K=this.K;if(!K.sh)return false;if(K===PZK[0]&&(_pzI-=.016)<0){_pzI=5;for(const q of PZK)if(q.s)pzInvite(q);}return SHF.on&&SHF.on.job===this||Math.abs(K.s.x-bodyX())<110&&Math.abs(K.s.z-bodyZ())<110||K.meal;},
   far(){const K=this.K;K.inside=false;K.spot=null;if(K.steps){for(const g of K.steps.values())scene.remove(g);K.steps.clear();}for(const q of K.steam||[]){q.t=9;q.s.visible=false;}},
   at(){return this.K.s;},way(){return this.K.way;},
