@@ -154,7 +154,7 @@ dmSoon(function*(){const N=520,M=380,D=new Uint8Array(N*M*4);for(let j=0;j<M;j++
       else if(abs(p.x)<7.&&p.y<-84.){float q=abs(p.x);pv=mix(pv,vec3(.76,.40,.26)*(.9+.2*n2),smoothstep(.04+aa,0.,abs(q-3.2)-.22));}
       pv*=.93+.12*n2;float kb=smoothstep(.42+aa,.38,abs(d+.35));pv=mix(pv,vec3(.72,.37,.24)*(.86+.2*h21(floor(p*2.))),kb*step(-.8,d));
       vec3 o=mix(pv,grass,smoothstep(-aa*2.,aa*2.,d));o*=1.-.22*smoothstep(1.1,0.,d)*step(0.,d);return o;}`,
-    color:'diffuseColor.rgb=.84*dmFloor(vWP.xz-uPk.xz,distance(vWP,cameraPosition));',emissive:DM_EM});
+    color:'if(dmIn(vWP)>.5)discard;diffuseColor.rgb=.84*dmFloor(vWP.xz-uPk.xz,distance(vWP,cameraPosition));',emissive:DM_EM});
   const m=new THREE.Mesh(g,mat);m.position.y=.035;m.receiveShadow=true;DMP.far.add(m);DMP.floor=m;});
 
 /* ---- planting ---- */
