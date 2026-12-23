@@ -56,7 +56,7 @@ if(SKI){const P_=SKI.pts;for(const p of P_)p.y=nvAlp(p.x,p.z);
 
 /* ---- what's cut into it: every stretch of road and railway in the open, by 60 m cell ---- */
 const NVG=new Map(),NVS=[],NV_C=60,nvKey=(a,b)=>(a+400)*4096+b+1200;
-function nvCut(a,b,half,tun){const s={ax:a.x,az:a.z,ay:a.y,dx:b.x-a.x,dz:b.z-a.z,dy:b.y-a.y,half,tun:!!tun};s.l2=s.dx*s.dx+s.dz*s.dz||1;NVS.push(s);const pad=half+58;
+function nvCut(a,b,half,tun,br){const s={ax:a.x,az:a.z,ay:a.y,dx:b.x-a.x,dz:b.z-a.z,dy:b.y-a.y,half,tun:!!tun,br:!!br};s.l2=s.dx*s.dx+s.dz*s.dz||1;NVS.push(s);const pad=half+58;
   for(let i=Math.floor((Math.min(a.x,b.x)-pad)/NV_C);i<=Math.floor((Math.max(a.x,b.x)+pad)/NV_C);i++)for(let j=Math.floor((Math.min(a.z,b.z)-pad)/NV_C);j<=Math.floor((Math.max(a.z,b.z)+pad)/NV_C);j++){const k=nvKey(i,j);let l=NVG.get(k);if(!l)NVG.set(k,l=[]);l.push(s);}}
 /* the ground is held between a bank falling away and a cutting rising from every road near by. m: how far out from the edge it's
    kept down under the road: 2 m to stand on, more for the ground mesh, whose big triangles would otherwise come up through it */
@@ -64,8 +64,9 @@ const NV_UP=1.25,NV_DN=1.05;
 const nvSnowy=y=>smooth(100,240,y);
 function nvHeld(x,z,h,m){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));if(!l)return h;let hi=1e9,lo=-1e9,cap=1e9,near=1e9,ny=0,nb=0;
   for(let i=0;i<l.length;i++){const s=l[i];let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,d2=ex*ex+ez*ez,R=s.half+58;if(d2>R*R)continue;const e=Math.sqrt(d2)-s.half,y=s.ay+t*s.dy-.24;
+    if(s.br){if(e<1.2&&y+.14<cap)cap=y+.14;continue;}      /* under a viaduct the ground is left alone, short of coming through the deck */
     if(s.tun){if(e<3)lo=Math.max(lo,y+8.6);continue;}
-    if(e<near){near=e;ny=y;nb=s.half;}const u=y+NV_UP*Math.max(0,e-m);if(u<hi)hi=u;const b=y-NV_DN*Math.max(0,e-1.6);if(b>lo&&e<50)lo=b;if(e<m&&y<cap)cap=y;}
+    if(e<near){near=e;ny=y;nb=s.half;}const u=e<m?y:y+NV_UP*(e-2);if(u<hi)hi=u;const b=y-NV_DN*Math.max(0,e-1.6);if(b>lo&&e<50)lo=b;if(e<m&&y<cap)cap=y;}
   h=Math.min(Math.max(lo,Math.min(h,hi)),cap);if(m>5&&near<m+7)h-=2.4*smooth(m+7,m-3,near);
   /* beside the road, the snow the plough has pushed up */
   else if(m<5&&near<3)h=lerp(ny+.2+.5*nvSnowy(ny)*smooth(.7,1.35,near)*smooth(2.9,1.8,near),h,smooth(2,3,near));
@@ -129,7 +130,7 @@ function norvaleRoads(){
   /* heights: each meets the ones already done */
   for(const r of NVROADS.slice().sort((a,b)=>b.pri-a.pri)){const st=r.cls==='street',pins=[];
     NVBARE=true;for(const p of r.pts)p.t=nvRaw(p.x,p.z);NVBARE=false;
-    r.pts.forEach((p,i)=>{const e=i===0||i===r.n-1,m=heightOnDone(p.x,p.z,e?25:st?9:4);if(m&&(e||m.d<m.r.half))pins.push({i,y:m.y});});
+    r.pts.forEach((p,i)=>{const e=i===0||i===r.n-1,m=heightOnDone(p.x,p.z,e?25:st?9:4);if(m&&(e||m.d<m.r.half+(st?3:0)))pins.push({i,y:m.y});});
     if(r.tunnel){const a=pins.length?pins[0].y:r.pts[0].t,b=r.pts[r.n-1].t;r.pts.forEach(p=>p.t=lerp(a,b,p.s/r.len));}
     const g=r.pts.map(p=>p.hp?.05:st?.09:r.cls==='dual'?.05:r.cls==='a'?.062:.083),h=nvProfile(r.pts,g,st?160:190,pins,r.len/(r.n-1));
     r.pts.forEach((p,i)=>p.y=h[i]);markDone(r);}
@@ -144,7 +145,7 @@ function norvaleRoads(){
   /* a dual carriageway narrows to an ordinary road over its last 110 m (the same r.taper as in net.js) */
   for(const r of NVROADS.slice()){if(r.cls!=='dual'||r.tunnel)continue;const q=r.pts[r.n-1],m=22;if(r.n<m*3||!NVROADS.some(o=>o.cls==='a'&&Math.hypot(o.pts[0].x-q.x,o.pts[0].z-q.z)<12))continue;
     const t={...r,cls:'a',half:RC.a.half,pri:RC.a.pri,pts:r.pts.slice(r.n-1-m).map(p=>({...p,lim:80})),taper:[r.half,RC.a.half],wide:r.half};remeasure(t);r.pts=r.pts.slice(0,r.n-m);remeasure(r);ROADS.push(t);NVROADS.splice(NVROADS.indexOf(r)+1,0,t);}
-  for(const r of NVROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];if(a.br&&b.br)continue;nvCut(a,b,r.taper?halfAt(r,i,.5):r.half,r.tunnel);}
+  for(const r of NVROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];nvCut(a,b,r.taper?halfAt(r,i,.5):r.half,r.tunnel,a.br&&b.br);}
   for(const r of NVROADS)if(r.tunnel)for(const e of[0,1]){const p=r.pts[e?r.n-1:0],s=e?-1:1;PORTALS.push({x:p.x,z:p.z,y:p.y,tx:p.tx*s,tz:p.tz*s,hw:r.half+1.6,hh:r.half>8?8.6:6.6,road:r});}
   railBed();nvFar();
 }

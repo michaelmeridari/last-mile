@@ -103,3 +103,6 @@ function netDist(a,b){const k=a.name+'>'+b.name;if(NETD.has(k))return NETD.get(k
 /* is there a sea crossing on the way? */
 const NETSEA=new Map();
 function netSea(a,b){const k=a.name+'>'+b.name;if(!NETSEA.has(k)){const r=findRoute(LOC_ON_NET.get(a),LOC_ON_NET.get(b));NETSEA.set(k,!!r&&r.segs.some(g=>g.r.cls==='ferry'));}return NETSEA.get(k);}
+/* metres of mountain road on the way: slower going, and better paid */
+const NETHILL=new Map();
+function netHill(a,b){const k=a.name+'>'+b.name;if(!NETHILL.has(k)){const r=findRoute(LOC_ON_NET.get(a),LOC_ON_NET.get(b));NETHILL.set(k,r?r.segs.reduce((s,g)=>s+(g.r.nv&&g.r.cls!=='dual'?Math.abs(g.s1-g.s0):0),0):0);}return NETHILL.get(k);}

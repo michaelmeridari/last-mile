@@ -46,7 +46,7 @@ function truck(){if(P.cash<40){tell('recovery',['It\'s £40 for the truck, and y
   if(callTruck()){tell('recovery',['On our way. Stay by the bike and look out for the orange lights.']);if(phoneOpen)MSG.later=[1.8,()=>setPhone(false)];return;}
   tell('recovery',['We can\'t get the truck in there, so we\'ll come and fetch you.']);MSG.later=[1.6,()=>blackout(()=>{const l=recover();tell('recovery',['That\'s you at '+l.name+', with enough in the tank to be going on with. £40 on your account.']);})];}
 function lift(){tell('recovery',['No bother. Hop in.']);MSG.later=[1.6,goHotel];}
-function goHotel(){blackout(()=>{if(RES.car){RES.car=null;RES.st=null;}toHotel();if(phoneOpen)setPhone(false);tell('recovery',['Back at '+(homeNick()||'the Lantern')+'. Your bike\'s outside'+(bikeLoaded()?', and your parcel\'s still on it.':'.')]);});}
+function goHotel(){blackout(()=>{const nv=landOf(bodyX(),bodyZ())==='norvale';if(RES.car){RES.car=null;RES.st=null;}toHotel();if(nv){if(phoneOpen)setPhone(false);tell('recovery',['That\'s you at Varnholt, by our depot. Your bike\'s next to you and there\'s a café round the corner.']);return;}if(phoneOpen)setPhone(false);tell('recovery',['Back at '+(homeNick()||'the Lantern')+'. Your bike\'s outside'+(bikeLoaded()?', and your parcel\'s still on it.':'.')]);});}
 function ringRecovery(){setPhone(true);openApp('msg');MSG.view='recovery';MSG.un.recovery=0;MSG.dirty=true;if(!MSG.th.recovery.length)tell('recovery',['Aldmoor Recovery. What do you need?']);}
 
 /* ---- the first shift ---- */
@@ -104,7 +104,7 @@ function watchThings(dt){
   if(!busy&&!P.job&&!COOP.ride&&!M.held&&M.step===9&&!M.q.dispatch.length&&!M.opt.dispatch.length)M.idle+=dt;
   if(M.idle>50){M.idle=-60;offer();M.soon=0;}
 }
-function nearServices(){let b=null,bd=1e12;for(const l of LOCS){if(l.type!=='services'||visaBars(l.x,l.z))continue;const d=Math.hypot(l.x-P.pos.x,l.z-P.pos.z);if(d<bd){bd=d;b=l;}}return b;}
+function nearServices(){let b=null,bd=1e12;for(const l of LOCS){if(l.type!=='services'||visaBars(l.x,l.z))continue;const d=Math.hypot(l.x-P.pos.x,l.z-P.pos.z)+(landOf(l.x,l.z)!==landOf(P.pos.x,P.pos.z)?3e4:0);if(d<bd){bd=d;b=l;}}return b;}
 function needHelp(s){MSG.opt.recovery=[];tell('recovery',[s],[['Send the truck, please (£40)',()=>truck()],[homeNick()?'Take me home (free)':'Take me back to the hotel (free)',()=>lift()],['I\'m all right, thanks',()=>tell('recovery',['Right you are. Ring if you need us.'])]]);}
 
 /* ---- the phone in the corner ---- */

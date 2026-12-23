@@ -9,17 +9,17 @@ const stoneMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,si
 function nvBig(m){m.geometry.computeBoundingSphere();m.matrixAutoUpdate=false;scene.add(m);ROADMESHES.push(m);return m;}
 const STONE=0x7d7870,STONE2=0x8d877c,SNOWC=0xcfd8e6;
 /* ---- 1. the ground beside the roads and the railway ---- */
-const ST_E=[-.7,.35,1.3,2.1,3.1,5,8,12.5,18,25];
+const ST_E=[-.7,.35,1.3,2.1,3.1,5,8,12.5,18,25,27];
 {const add=(P_,half,rail,r)=>{for(let i=1;i<P_.length;i++){const a=P_[i-1],b=P_[i];if(r&&(r.tunnel||a.br&&b.br)||a.tun&&b.tun)continue;if(!rail&&b.z>NV_Z&&a.z>NV_Z)continue;nvPut(NVR_AT,(a.x+b.x)/2,(a.z+b.z)/2,{P:P_,i,half,rail,r});}};
  for(const r of NVROADS)add(r.pts,r.wide||r.half,false,r);add(RAIL.pts,RAIL.half,true,null);for(const r of ROADS)if(r.name==='A5'&&r.pts[r.n-1].z<NV_Z)add(r.pts,r.half,false,r);}
 /* how far out from the edge the ground is still nearer to this bit of road than to any other: strips meet half way */
 function stripReach(x,z,nx,nz,half,max){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));if(!l)return max;let R=max;
-  for(let e=2;e<=max;e+=3){const px=x+nx*(half+e),pz=z+nz*(half+e),L=NVG.get(nvKey(Math.floor(px/NV_C),Math.floor(pz/NV_C)));if(!L)continue;for(let k=0;k<L.length;k++){const s=L[k];if(s.tun)continue;let t=((px-s.ax)*s.dx+(pz-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-px,ez=s.az+t*s.dz-pz;if(Math.sqrt(ex*ex+ez*ez)-s.half<e-.8)return Math.max(-.7,e-2.6);}}
+  for(let e=2;e<=max;e+=3){const px=x+nx*(half+e),pz=z+nz*(half+e),L=NVG.get(nvKey(Math.floor(px/NV_C),Math.floor(pz/NV_C)));if(!L)continue;for(let k=0;k<L.length;k++){const s=L[k];if(s.tun||s.br)continue;let t=((px-s.ax)*s.dx+(pz-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-px,ez=s.az+t*s.dz-pz;if(Math.sqrt(ex*ex+ez*ez)-s.half<e-.8)return Math.max(-.7,e-2.6);}}
   return R;}
 TILE_HOOKS.push({build(ti,tj){const L=NVR_AT.get(ti+','+tj);if(!L)return null;const pos=[],col=[],aF=[],idx=[],ox=ti*TILE,oz=tj*TILE,N=ST_E.length;
   /* one row of corners across each side of the road at every sample, shared by the pieces either side of it */
   const rows=new Map(),row=(q,i,s)=>{const k=i*2+(s>0?1:0);let M=rows.get(q.P);if(!M)rows.set(q.P,M=new Map());if(M.has(k))return M.get(k);const p=q.P[i],nx=-p.tz*s,nz=p.tx*s,R=stripReach(p.x,p.z,nx,nz,q.half,26),b=pos.length/3;
-    for(let n=0;n<N;n++){const e=Math.min(ST_E[n],R),x=p.x+nx*(q.half+e),z=p.z+nz*(q.half+e);let h=n===0?p.y-.05:groundH(x,z);if(q.rail&&n<2)h=p.y-.24;if(n===N-1&&R>=25)h-=2.2;pos.push(x-ox,h,z-oz);
+    for(let n=0;n<N;n++){const e=Math.min(ST_E[n],R),x=p.x+nx*(q.half+e),z=p.z+nz*(q.half+e);let h=n===0?p.y-.05:groundH(x,z);if(q.rail&&n<2)h=p.y-.24;if(n===N-1&&R>=25)h-=9;pos.push(x-ox,h,z-oz);
       if(z<NV_Z){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,0);col.push(c.r,c.g,c.b);aF.push(0);}}
     M.set(k,b);return b;};
   for(const q of L){for(const s of[-1,1]){const a=row(q,q.i-1,s),b=row(q,q.i,s);for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;s>0?idx.push(A,B,C,B,D,C):idx.push(A,C,B,B,C,D);}}
@@ -71,7 +71,7 @@ for(const q of PORTALS){const rot=Math.atan2(q.tx,q.tz),g=new GB(),hw=q.hw,hh=q.
   for(const s of[-1,1]){const x0=s*W,x1=s*(W+13),z0=F,z1=F-5;const a=[x0,-2,z0],b=[x1,-2,z1],c=[x1,2.6,z1],d=[x0,T-.4,z0];s>0?g.quad(b,a,d,c,STONE):g.quad(a,b,c,d,STONE);const e=[x1,2.6,z1+1.4],f=[x0,T-.4,z0+1.4];s>0?g.quad(c,d,f,e,SNOWC):g.quad(d,c,e,f,SNOWC);}
   const m=new THREE.Mesh(g.build(),stoneMat);m.castShadow=m.receiveShadow=true;nvBig(m);
   /* snow over the first stretch, where the ground tiles are held back from the mouth */
-  {const pos=[],idx=[],aF=[],col=[],U=[-hw-17,-hw-12,-hw-7,-hw-1.5,-hw*.5,0,hw*.5,hw+1.5,hw+7,hw+12,hw+17],V=[.9,3,6,10,15,21,28,34],n=U.length;V.forEach((v,j)=>U.forEach((u,i)=>{const x=q.x+q.tx*v-q.tz*u,z=q.z+q.tz*v+q.tx*u;let h=Math.max(groundH(x,z),q.y+hh+1.2-1.15*Math.max(0,Math.abs(u)-hw-1.6));if(j===V.length-1||!i||i===n-1)h-=4;pos.push(x,h,z);aF.push(z<NV_Z?-1:0);const c=z<NV_Z?groundCol.setRGB(.7,.74,.8):colourAt(x,z,h,0);col.push(c.r,c.g,c.b);if(i&&j){const k=j*n+i;idx.push(k-n-1,k-n,k-1,k-n,k,k-1);}}));
+  {const pos=[],idx=[],aF=[],col=[],U=[-hw-17,-hw-12,-hw-7,-hw-1.5,-hw*.5,0,hw*.5,hw+1.5,hw+7,hw+12,hw+17],V=[.9,3,6,10,15,21,28,34],n=U.length;V.forEach((v,j)=>U.forEach((u,i)=>{const x=q.x+q.tx*v-q.tz*u,z=q.z+q.tz*v+q.tx*u;let h=Math.max(groundH(x,z),q.y+hh+1.2-1.15*Math.max(0,Math.abs(u)-hw-1.6));if(j===V.length-1||!i||i===n-1)h-=7;pos.push(x,h,z);aF.push(z<NV_Z?-1:0);const c=z<NV_Z?groundCol.setRGB(.7,.74,.8):colourAt(x,z,h,0);col.push(c.r,c.g,c.b);if(i&&j){const k=j*n+i;idx.push(k-n-1,k-n,k-1,k-n,k,k-1);}}));
    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('color',new THREE.Float32BufferAttribute(col,3));G.setAttribute('aF',new THREE.Float32BufferAttribute(aF,1));G.setIndex(idx);G.computeVertexNormals();const m=new THREE.Mesh(G,terrainMat);m.receiveShadow=true;nvBig(m);}}
 /* tell the ground shader where the two nearest mouths are */
 function nvBores(x,z){const L=PORTALS.map(p=>[Math.hypot(p.x-x,p.z-z),p]).sort((a,b)=>a[0]-b[0]);for(let i=0;i<2;i++){const p=L[i]&&L[i][1];if(!p)continue;BORE.uClipA.value[i].set(p.x+p.tx*36,p.y,p.z+p.tz*36,37.2);BORE.uClipB.value[i].set(p.tx,p.tz,p.hw+.15,p.hh+.5);}}
@@ -171,3 +171,8 @@ function updateSnow(dt,cw){const nv=landOf(cw.x,cw.z)==='norvale',u=SNOWF.materi
 /* ---- 11. street lamps in the villages: warm light on the snow ---- */
 for(const r of NVROADS){if(r.tunnel)continue;let next=0;for(let i=2;i<r.n-2;i++){const p=r.pts[i];if(p.s<next||p.br)continue;const pl=placeOf(p.x,p.z);if(!pl.land||pl.type!=='village'||Math.hypot(p.x-pl.x,p.z-pl.z)>pl.R*.8)continue;next=p.s+36;const s=Math.floor(p.s/36)%2?1:-1,o=r.half+1.7,x=p.x-p.tz*s*o,z=p.z+p.tx*s*o;
     if(nearRoad(x,z,.6)&&roadAt(x,z).r!==r||doorway(x,z))continue;bucket(LAMPS,x,z,{x,z,y:p.y,rot:Math.atan2(p.tz*s,-p.tx*s)});addCirc(x,z,.25);}}
+
+/* set down in Varnholt, by the depot, with the bike in its yard: the reset button and a lift from Recovery, while you're in Norvale */
+function nvDrop(){const l=LOCS.find(l=>l.depotName==='Varnholt Depot'),c=l&&COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-l.x,c.cz-l.z)<60);if(!l)return false;const s=c?c.s:null,x=c?c.cx:l.x,z=c?c.cz:l.z,yaw=s?Math.atan2(-s.ox,-s.oz):l.yaw;
+  MSG.later=null;if(P.job&&P.job.at==='hand')P.job.at=P.job.going?'bike':'bay';AB.bike=AB.foot=-1;P.v=P.rev=P.revHold=P.steer=P.lean=0;P.limiter=0;P.idx=-1;P.shake=P.crashT=0;P.fuel=Math.max(P.fuel,25);P.dmg=Math.min(P.dmg||0,88);P.pos.set(x,surfaceH(x,z,l.y),z);P.yaw=yaw;
+  Object.assign(DRY,{x,z,yaw,nx:x,nz:z,nyaw:yaw,t:.7});P.foot=true;P.inside=null;FT.x=x+Math.cos(yaw)*1.4;FT.z=z-Math.sin(yaw)*1.4;FT.y=undefined;FT.stair=FT.lx=FT.lz=undefined;FT.yaw=yaw;FT.pitch=0;lookYaw=lookPitch=0;trafficFill=true;return true;}
