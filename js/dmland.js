@@ -172,7 +172,7 @@ DML_.items=(ti,tj)=>{const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*T
 /* the vines and the lavender run in rows, and the steeper groves stand on terraces, all as strips */
 TILE_HOOKS.push({build(ti,tj){if(landOf(ti*TILE+9,tj*TILE+9)!=='dalmalio')return null;const F=dmFieldsIn(ti,tj);if(!F.length)return null;const p=new Plant(),ox=ti*TILE,oz=tj*TILE,rand=mulberry(ti*31+tj*877);
   for(const f of F){const H=dmFieldH(f);if(f.kind==='vine'||f.kind==='lav'){const vine=f.kind==='vine',L=f.turn?DMFW:DMFH,W=f.turn?DMFH:DMFW,gap=vine?3.1:2.5,st=vine?7.5:9,xz=(a,b)=>{const u=f.turn?a:b,v=f.turn?b:a,[x,z]=dmFieldXZ(f.i*DMFW+u,f.j*DMFH+v);return[x,z,u,v];};
-      for(let b=7;b<W-6;b+=gap){let cur=[];const col=vine?(rand()<.5?0x5f7c34:0x6d8a3c):(rand()<.5?0x8468b8:0x9478c6),flush=()=>{if(cur.length>1){hedgeRun(p,cur,vine?1.45:.62,vine?.66:.95,col,rand);if(vine)for(const q of[cur[0],cur[cur.length-1]]){p.m=null;p.cbox(q[0],q[1]+.75,q[2],.09,1.7,.09,0x8a7758);p.mark(0);}}cur=[];};
+      for(let b=7;b<W-6;b+=gap){let cur=[];const col=vine?(rand()<.5?0x5f7c34:0x6d8a3c):(rand()<.5?0x8468b8:0x9478c6),flush=()=>{if(cur.length>1){hedgeRun(p,vine?cur.map(q=>[q[0],q[1]+.62,q[2]]):cur,vine?.98:.62,vine?.62:.95,col,rand);if(vine)for(const q of cur){p.m=null;p.cbox(q[0],q[1]+.7,q[2],.08,1.7,.08,0x8a7758);p.mark(0);}}cur=[];};
         for(let a=6;a<=L-5;a+=st){const[x,z,u,v]=xz(a,b);if(x<ox||x>=ox+TILE||z<oz||z>=oz+TILE||!dmClear(x,z,4)){flush();continue;}cur.push([x-ox,H(u,v)-.04,z-oz]);}flush();}}
     else if(f.kind==='olive'&&f.sl>.10){   /* dry stone walls along the contours, 2.6 m of climb apart */
       const n=11,m=9,G=[],gx=DMFW/(n-1),gz=DMFH/(m-1),D=f.sl>.24?4.4:2.8;for(let b=0;b<m;b++)for(let a=0;a<n;a++)G.push(H(a*gx*.999,b*gz*.999));

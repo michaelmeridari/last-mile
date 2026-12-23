@@ -365,6 +365,7 @@ function roadMatFor(cls){
       tar=mix(tar,vec3(.86,.86,.84),clamp(w,0.,1.)*.92);tar=mix(tar,vec3(.86,.66,.16),clamp(y,0.,1.)*.85);
       tar=mix(tar,vec3(.24,.32,.17)*(.8+.5*n2),grass);
       if(vWP.z<-20000.)tar=mix(tar,vec3(.36,.34,.21)*(.8+.4*n2),grass*.75);
+      if(vWP.x>30000.)tar=mix(tar,vec3(.40,.345,.20)*(.75+.5*n2),grass*.9);      /* and a dry one in Dalmalio */
       /* Norvale: ploughed snow along the edges, and a dusting between the wheel tracks higher up */
       if(vWP.z<-20000.){float sy=smoothstep(110.,300.,vWP.y+(n1-.5)*70.),sn=max(smoothstep(H-1.05,H-.1,am+(n2-.5)*.7)*smoothstep(80.,200.,vWP.y),smoothstep(.62,.9,vn(vWP.xz*.16)*.6+n2*.4+.10*sy)*sy*.55*smoothstep(.1,.9,abs(abs(am-H*.5)-.75)));tar=mix(tar,vec3(.66,.70,.77)*(.94+.1*n2),sn);}
       tar*=1.-uRain*.34;
