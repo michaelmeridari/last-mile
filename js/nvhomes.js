@@ -36,7 +36,7 @@ function placeNvHomes(){const take=(k,s,w,pads,name)=>{HSITES[k]=s;for(const[u,v
   own('abendrot','Abendrot Lane',[22.7035,27.6400],[-.47,-.88],0,24,[[0,-4,15],[11,-6,12],[18,0,12],[21,-8,8],[0,3,11]],'Chalet Abendrot');nvTrees();}
 /* ---- 3. shapes they share ---- */
 /* one face of a wall with a slanting top or bottom: from u0 to u1 along ax at p, looking towards s; a the heights at the bottom, t at the top */
-function nvTrap(b,ax,p,s,u0,u1,a0,a1,t0,t1,c,fa,fb){const A=(u,y)=>ax==='x'?[u,y,p]:[p,y,u],fl=(ax==='x')===(s>0),q=fl?[[u0,a0],[u1,a1],[u1,t1],[u0,t0]]:[[u1,a1],[u0,a0],[u0,t0],[u1,t1]];b.quad(...q.map(k=>A(...k)),c,fa&&q.map(([u,y])=>[u+40,y+(fa[2]||0),fa[0],fa[1]]),fb||[60,99]);}
+function nvTrap(b,ax,p,s,u0,u1,a0,a1,t0,t1,c,fa,fb){t0=Math.max(t0,a0+.002);t1=Math.max(t1,a1+.002);const A=(u,y)=>ax==='x'?[u,y,p]:[p,y,u],fl=(ax==='x')===(s>0),q=fl?[[u0,a0],[u1,a1],[u1,t1],[u0,t0]]:[[u1,a1],[u0,a0],[u0,t0],[u1,t1]];b.quad(...q.map(k=>A(...k)),c,fa&&q.map(([u,y])=>[u+40,y+(fa[2]||0),fa[0],fa[1]]),fb||[60,99]);}
 const NVH={tim:0x6b4529,tim2:0x5a3a26,beam:0x3c2718,trim:0x7a5230,stone:0x77726a,snow:new THREE.Color(.70,.745,.82)};
 /* a broad low roof with a foot of snow on it, deep eaves, rafters showing and icicles. The ridge runs front to back, or along x with o.ax */
 function nvRoof(p,o){const{w,H,rise}=o,ov=o.ov??1.2,yR=H+rise,X=w+ov,yE=H-rise*ov/w,T=o.T??.42,z0=o.z0,z1=o.z1,cx=o.cx||0,cz=o.cz||0,sn=NVH.snow,bm=NVH.beam,sd=o.seed||.4,L=z1-z0,M=o.ax==='x'?(q=>[cx+q[2],q[1],cz-q[0]]):(q=>[cx+q[0],q[1],cz+q[2]]),r=mulberry(sd*9999|0),Q=(f,a,c,e,g,col,fa)=>f?p.quad(M(a),M(c),M(e),M(g),col,fa):p.quad(M(c),M(a),M(g),M(e),col,fa),sf=[[0,0,8,sd],[X,0,8,sd],[X,L,8,sd],[0,L,8,sd]];
@@ -244,7 +244,7 @@ const NVPLANS={
       b.st(7);b.box(-1.95,0,2.18,1.05,.42,2.8,0x9a7048);for(const x of[-1.2,-.45,.3])b.box(x-.3,.08,2.165,x+.3,.36,2.18,0x8a6038,true);b.st(3);b.box(-1.93,.42,2.18,1.03,.52,2.78,0x3f6f86,true);b.ball(-1.65,.68,2.55,.19,0xc4523e,.17);b.ball(.75,.68,2.55,.19,0xf0ece2,.17);b.ball(.45,.66,2.6,.16,0xd8b45a,.15);for(const x of[-1.35,-.45,.35])b.seat(x,2.42,0,.52,true);b.solids.push([-1.95,1.05,2.2,2.8]);
       HF.sofa(b,-1.2,-.85,Math.PI/2*0+0,0x6a7a5a,.8);HFN.skin(b,-.95,-.45,0,.52,.36,.3);HF.rug(b,-1.75,1.5,-.2,1.7,0x9a3f34,0xe0d2ac);HF.low(b,-.4,.75,.40,0x7a5636);hSet(g,-.4,.46,.72);
       HF.table(b,2.12,-.25,.42,.55,0xa87c4e,[[-.05,.92,0]]);HFN.lampM(b,2.2,.77,-.3);foodAt(g,'mug',1.95,.77,-.05,.12);HF.pegs(b,2.6,1.05,-Math.PI/2,0x2f5a4a);HF.lamp(b,.4,.9,1.95,top(.4),0x9a3f34);HF.lamp(b,-.4,-2.2,1.95,top(-.4),0x9a3f34);HF.curtain(b,'x',2.78,-1.95,1.05,.45,2.28,-1,0x9a3f34);
-      HFN.skis(b,-2.13,2.9,-.4,Math.PI/2,0x9a5a34);HFN.antlers(b,-2.13,2.0,.2,Math.PI/2);HFN.skates(b,2.5,1.85,.35,-Math.PI/2);HFN.cuckoo(b,-2.12,1.7,-2.35,Math.PI/2);
+      HFN.skis(b,-2.13,2.9,-.4,Math.PI/2,0x9a5a34);HFN.antlers(b,-2.13,2.0,.2,Math.PI/2);HFN.skates(b,-2.13,1.85,1.15,Math.PI/2);HFN.cuckoo(b,-2.12,1.7,-2.35,Math.PI/2);
       /* bedroom, with the lake at the foot of the bed */
       HF.bed(b,-6.38,1.15,Math.PI/2,0xa83a30,{w:.78,wood:0xa87c4e});HFN.skin(b,-4.75,1.15,0,.64,.6,.34);HF.wardrobe(b,-3.4,-.52,0,0xa87c4e,.6);HF.rug(b,-4.2,-2.6,.2,2.2,0xe6dcc6,0x3f6f86);HF.curtain(b,'x',2.78,-5.8,-2.9,.45,2.28,-1,0x3f6f86);HF.curtain(b,'z',-6.38,.6,1.8,.7,2.2,1,0x3f6f86);HF.lamp(b,-4.2,1.1,1.85,2.42,0xe6dcc6);HF.pic(b,g,1,.7,-2.27,1.55,.85,-Math.PI/2);
       /* bathroom: a claw-foot bath under the window */
