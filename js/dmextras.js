@@ -77,7 +77,7 @@ function dmDress(bk,m){m=dmTidy(m);if(bk.dmQ===m||bk.dmQ===undefined&&!m)return;
 
 /* ---- every frame, from updateBikes in stable.js ---- */
 let _dmA=0;
-function dmTick(dt,live){const m=dmBits();if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp]){dmDress(b,m);if(b.dmEye){_dmA=P.foot?_dmA*.98:lerp(_dmA,P.lean*.8,Math.min(1,dt*6));b.dmEye.rotation.z=_dmA+Math.sin(FX.time.value*8.3)*.06*Math.min(1,Math.abs(P.v)/14);b.dmEye.rotation.x=-.05*Math.min(6,P.v/9);}}
+function dmFitTick(dt,live){const m=dmBits();if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp]){dmDress(b,m);if(b.dmEye){_dmA=P.foot?_dmA*.98:lerp(_dmA,P.lean*.8,Math.min(1,dt*6));b.dmEye.rotation.z=_dmA+Math.sin(FX.time.value*8.3)*.06*Math.min(1,Math.abs(P.v)/14);b.dmEye.rotation.x=-.05*Math.min(6,P.v/9);}}
   for(const q of COOP.mates.values())dmDress(q.bk,num(q.s.raw&&q.s.raw.dk,0,2047,0));}
 
 /* ---- at the garage, and in the shop ---- */
