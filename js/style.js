@@ -39,7 +39,7 @@ const JACKETS=(()=>{const steel=stC(.52,.53,.55),brass=stC(.72,.56,.26),C=stC,in
   winterJackets(J);return L;})();
 function stStepsS(a,b,d){const l=[];for(let y=a;y<b;y+=d)l.push(y);return l;}
 /* trousers. f(t,x,z): t metres down from the hip (knee .45, boots from .63); knee: pads; cargo: side pockets */
-const TROUSERS=(()=>{const C=stC,T=(n,p,d,o)=>({n,p,d,...o});return[
+const TROUSERS=(()=>{const C=stC,T=(n,p,d,o)=>({n,p,say:d,...o});   /* d is taken here: the colour of the seams */return[
   T('Riding jeans',0,'Charcoal, with the knees done',{b:C(.17,.19,.225),d:C(.12,.135,.165),knee:C(.16,.15,.15)}),
   T('Blue jeans',35,'Faded by somebody else, for a fee',{b:C(.23,.33,.49),d:C(.72,.50,.26),wide:.0016,belt:C(.30,.18,.10),ts:[.10,.16,.24],f:(t,x,z)=>z<-.03&&t>.10&&t<.24&&Math.abs(x)<.045?C(.31,.42,.58):null,sg:24}),
   T('Black leathers',95,'They squeak. It passes',{b:C(.085,.082,.088),d:C(.15,.145,.15),knee:C(.13,.125,.13),buckle:C(.66,.67,.69)}),
@@ -169,7 +169,7 @@ function styleList(){const tb=$('stTabs'),g=$('stGrid');tb.innerHTML='';g.innerH
   const L=stItems();L.forEach((i,n)=>{const it=STOCK[ST.tab][i],b=document.createElement('button'),c=document.createElement('canvas'),t=document.createElement('span'),s=document.createElement('small');b.type='button';b.dataset.i=i;c.width=168;c.height=150;t.textContent=it.n;b.append(c,t);if(WARM_AT[ST.tab])b.insertAdjacentHTML('beforeend',warmPips(garmentW(ST.tab,i)));b.append(s);b.onclick=()=>stylePick(i);g.append(b);ST.jobs.push({c,k:ST.tab,i});});
   menu=L.map(i=>({act:()=>stylePick(i)}));g.scrollTop=0;styleMark();}
 function styleMark(){const s=LOOKS_[ST.tab],cap=ST.tab;for(const b of $('stGrid').children){const i=+b.dataset.i,o=owns(cap,i),worn=LOOK[s]===i,it=STOCK[cap][i];b.classList.toggle('own',o);b.classList.toggle('worn',worn);b.classList.toggle('try',ST.look[s]===i&&!worn);b.lastChild.textContent=worn?'On now':!it.p?'Free':o?'Yours':'£'+it.p;}
-  $('stCash').textContent='£'+Math.floor(P.cash);const bill=stBill(),sum=bill.reduce((a,b)=>a+b.it.p,0),it=STOCK[cap][ST.look[s]],say=$('stSay'),buy=$('stBuy');say.innerHTML='';const h=document.createElement('b'),d=document.createElement('span');const many=bill.length>1||bill.length&&bill[0].k!==cap;h.textContent=many?bill.map(b=>b.it.n).join(', '):it.n;d.textContent=many?'On you now. Not paid for yet':it.d||'';say.append(h,d);if(WARM_AT[cap]){const q=document.createElement('div');q.innerHTML='Warmth of the lot '+warmPips(Math.round(dressW(ST.look)*2)/2);say.append(q);}
+  $('stCash').textContent='£'+Math.floor(P.cash);const bill=stBill(),sum=bill.reduce((a,b)=>a+b.it.p,0),it=STOCK[cap][ST.look[s]],say=$('stSay'),buy=$('stBuy');say.innerHTML='';const h=document.createElement('b'),d=document.createElement('span');const many=bill.length>1||bill.length&&bill[0].k!==cap;h.textContent=many?bill.map(b=>b.it.n).join(', '):it.n;d.textContent=many?'On you now. Not paid for yet':it.say||it.d||'';say.append(h,d);if(WARM_AT[cap]){const q=document.createElement('div');q.innerHTML='Warmth of the lot '+warmPips(Math.round(dressW(ST.look)*2)/2);say.append(q);}
   buy.hidden=!bill.length;buy.disabled=P.cash<sum;buy.textContent=P.cash<sum?'£'+sum+': not enough cash':(/barber/.test(ST.shop)?'Go on then, £':'Buy, £')+sum;}
 function stylePick(i){const k=ST.tab,s=LOOKS_[k];ST.look=ST.look.slice();ST.look[s]=i;
   /* no use choosing hair you can't see */

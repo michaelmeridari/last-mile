@@ -228,7 +228,7 @@ function skirtDrape(K){const c=K.c,S=K.S,k=K.k,NA=k.NA,N1=k.N1,NR=k.NR,NH=32,L=S
   const l0=_skL[0],l1=_skL[1],Xp=[pe[0],pe[1],pe[2]],O=[(l0.H[0]+l1.H[0])/2,(l0.H[1]+l1.H[1])/2,(l0.H[2]+l1.H[2])/2];
   /* down is down, even on a slope */
   const gy=[-mw[1]/sc,-mw[5]/sc,-mw[9]/sc],dw=[0,-1,0];if(gy[1]<-.3){dw[0]=gy[0]*.6;dw[1]=-.4+gy[1]*.6;dw[2]=gy[2]*.6;skN(dw);}
-  const mt=skN([l0.t[0]+l1.t[0],l0.t[1]+l1.t[1],l0.t[2]+l1.t[2]]),ms=skN([l0.s[0]+l1.s[0],l0.s[1]+l1.s[1],l0.s[2]+l1.s[2]]),e=ast?1:smooth(.26,.78,1-Math.max(0,skDot(l0.t,dw),skDot(l1.t,dw)));
+  const mt=skN([l0.t[0]+l1.t[0],l0.t[1]+l1.t[1],l0.t[2]+l1.t[2]]),ms=skN([l0.s[0]+l1.s[0],l0.s[1]+l1.s[1],l0.s[2]+l1.s[2]]),e=ast?1:smooth(.48,.86,1-Math.max(0,skDot(l0.t,dw),skDot(l1.t,dw)));
   /* over the knees and then straight down: it doesn't follow shins that go back underneath */
   {const a=skDot(mt,dw),F=skN([mt[0]-dw[0]*a,mt[1]-dw[1]*a,mt[2]-dw[2]*a]),b=skDot(ms,F);if(b<0){for(let x=0;x<3;x++)ms[x]-=F[x]*b;skN(ms);}}
   const base=(j,rx,rz,y,f)=>{for(let i=0;i<=NA;i++){const a=(k.U[i]-.5)*6.283185,x=Math.sin(a)*rx,zz=-Math.cos(a)*(Math.cos(a)>0?rz:rz*1.03),o=(j*N1+i)*3;P[o]=te[0]*x+te[4]*y+te[8]*zz+te[12];P[o+1]=te[1]*x+te[5]*y+te[9]*zz+te[13];P[o+2]=te[2]*x+te[6]*y+te[10]*zz+te[14];}};
@@ -236,7 +236,7 @@ function skirtDrape(K){const c=K.c,S=K.S,k=K.k,NA=k.NA,N1=k.N1,NR=k.NR,NH=32,L=S
   if(ast)skirtAstride(K,P,lg,tm,Math.hypot(K.v[0],K.v[2]));
   else{const C=[O[0],O[1]+.015,O[2]];let d0=0,r0=.18;const floor=.012,C0=[0,0,0];
     for(let j=2;j<NR;j++){const s=k.d[j],g=clamp((s-.03)/(L-.03),0,1),kb=smooth(LT-.06,LT+.09,s),Dl=skN(skMix(mt,ms,kb)),D=skN(skMix(dw,Dl,e*smooth(-.03,.07,s))),bent=e*kb,g13=Math.pow(g,1.3);
-      let ax=skProf(S,s),bz=lerp(.142,S.R*.90,Math.pow(g,.92));const rb0=(ax+bz)/2;ax=lerp(ax,Math.min(ax,.200+.02*g),e);bz=lerp(bz,.105,e*smooth(.04,.14,s));ax+=fl[0]*g13;bz+=fl[0]*g13*(1-e*.8);
+      let ax=skProf(S,s),bz=lerp(.142,S.R*.90,Math.pow(g,.92));const rb0=(ax+bz)/2;ax=lerp(ax,Math.min(ax,.200+.02*g),e);bz=lerp(bz,pkLin(s,SKDP)*lg+.016,e*smooth(.04,.14,s));ax+=fl[0]*g13;bz+=fl[0]*g13*(1-e*.8);
       const r=(ax+bz)/2,ds=s-d0,st=ds*Math.sqrt(1-Math.min(.75,((r-r0)/ds)*((r-r0)/ds)*(1-e)));d0=s;r0=r;for(let x=0;x<3;x++){C0[x]=C[x];C[x]+=D[x]*st;}
       if(e>0){/* sat down: keep to the middle of the legs */const m=[0,1,2].map(x=>(s<LT?l0.H[x]+l1.H[x]+(l0.t[x]+l1.t[x])*s:l0.K[x]+l1.K[x]+(l0.s[x]+l1.s[x])*(s-LT))/2-C[x]),a=skDot(m,D);for(let x=0;x<3;x++)C[x]+=(m[x]-D[x]*a)*e;}
       const X=skN([Xp[0]-D[0]*skDot(Xp,D),Xp[1]-D[1]*skDot(Xp,D),Xp[2]-D[2]*skDot(Xp,D)]),N=[X[1]*D[2]-X[2]*D[1],X[2]*D[0]-X[0]*D[2],X[0]*D[1]-X[1]*D[0]];
@@ -250,7 +250,7 @@ function skirtDrape(K){const c=K.c,S=K.S,k=K.k,NA=k.NA,N1=k.N1,NR=k.NR,NH=32,L=S
         if(f1*f2<=0&&f1!==f2){const u=f1/(f1-f2),z=LT+u*(LS+.1);if(Math.abs(z-s)<bs){bs=Math.abs(z-s);t=u;p0=l.K;T=l.s;ss=z;}}
         let x,y,z;if(p0){const n=ss-(p0===l.K?LT:0);x=p0[0]+T[0]*n;y=p0[1]+T[1]*n;z=p0[2]+T[2]*n;if(bs>.32)w=smooth(.55,.32,bs);}
         else{const a=Math.abs(f0),b=Math.abs(f1),d=Math.abs(f2);let Q,m;if(a<b&&a<d){Q=l.H;m=a;T=l.t;ss=0;}else if(b<d){Q=l.K;m=b;T=l.t;ss=LT;}else{Q=l.A;m=d;T=l.s;ss=LT+LS+.1;}w=smooth(.20,0,m);x=Q[0];y=Q[1];z=Q[2];}
-        if(w<=0)continue;x-=C[0];y-=C[1];z-=C[2];const cX=x*X[0]+y*X[1]+z*X[2],cN=x*N[0]+y*N[1]+z*N[2],ct=Math.max(.42,Math.abs(skDot(T,D))),k2=(1/(ct*ct)-1)*smooth(0,.13,Math.abs(ss-LT));   /* a knee's round, not a mitre */
+        if(w<=0)continue;x-=C[0];y-=C[1];z-=C[2];const cX=x*X[0]+y*X[1]+z*X[2],cN=x*N[0]+y*N[1]+z*N[2],ct=Math.max(.32,Math.abs(skDot(T,D))),k2=(1/(ct*ct)-1)*smooth(0,.13,Math.abs(ss-LT));   /* a knee's round, not a mitre */
         let pX=skDot(T,X),pN=skDot(T,N);const pl=Math.hypot(pX,pN)||1;pX/=pl;pN/=pl;
         const rx=pkLin(ss,SKW)*lg+.009,rn=pkLin(ss,SKDP)*lg+.009;
         for(let h=0;h<NH;h++){const sx=SKD.SH[h],cx=SKD.CH[h],pn=pX*sx+pN*cx,v=cX*sx+cN*cx+Math.sqrt(rx*rx*sx*sx+rn*rn*cx*cx+rn*rn*k2*pn*pn),u=w<1?v*w:v;if(u>_skHd[h]){touch+=u-_skHd[h];_skHd[h]=u;}}}
@@ -267,10 +267,10 @@ function skirtDrape(K){const c=K.c,S=K.S,k=K.k,NA=k.NA,N1=k.N1,NR=k.NR,NH=32,L=S
         /* a lap: it dips between the legs */
         if(e>.05&&ca>0){const x=sa*v;v-=e*(1-kb)*.022*smooth(.05,.16,s)*Math.exp(-x*x/.0022)*clamp(slack*4+.35,0,1);}
         const li=Math.min(.12,.48*Math.max(0,R-r-.015))*g*(1-e),o=(j*N1+i)*3;P[o]=C[0]+X[0]*sa*v+N[0]*ca*v-D[0]*li;P[o+1]=C[1]+X[1]*sa*v+N[1]*ca*v-D[1]*li;P[o+2]=C[2]+X[2]*sa*v+N[2]*ca*v-D[2]*li;
-        if(P[o+1]<floor){/* it's reached the ground: the rest lies round about */const m=Math.min(.10,floor-P[o+1])*.55,cl=Math.hypot(P[o]-C[0],P[o+2]-C[2])||1;P[o]+=(P[o]-C[0])/cl*m;P[o+2]+=(P[o+2]-C[2])/cl*m;P[o+1]=floor+.006*Math.sin(i*1.3+j);}}}}
+        if(P[o+1]<floor){/* it's reached the ground: the rest lies round about */const m=Math.min(.10,floor-P[o+1])*.55,cl=Math.hypot(P[o]-C[0],P[o+2]-C[2])||1;P[o]+=(P[o]-C[0])/cl*m;P[o+2]+=(P[o+2]-C[2])/cl*m;P[o+1]=floor+.004*Math.sin(i*.5+j);}}}}
   /* ---- last of all, nothing of a leg comes through ---- */
   const lo=2*N1*3,hi=NR*N1*3;
-  for(const l of _skL)for(const[A,T,len,s0]of[[l.H,l.t,LT,0],[l.K,l.s,LS,LT]]){const ax=A[0],ay=A[1],az=A[2],tx=T[0],ty=T[1],tz=T[2];for(let o=lo;o<hi;o+=3){const x=P[o]-ax,y=P[o+1]-ay,z=P[o+2]-az,u=x*tx+y*ty+z*tz;if(u<-.02||u>len+.03)continue;const vx=x-tx*u,vy=y-ty*u,vz=z-tz*u,d2=vx*vx+vy*vy+vz*vz;if(d2>.0121)continue;const s=s0+u,R=(s<.45?s<.16?lerp(.096,.087,s/.16):lerp(.087,.0625,(s-.16)/.29):s<.665?.0665:.058)*lg+.007;if(d2<R*R){const d=Math.sqrt(d2)||1e-4,m=(R-d)/d;P[o]+=vx*m;P[o+1]+=vy*m;P[o+2]+=vz*m;}}}
+  for(const l of _skL)for(const[A,T,len,s0]of[[l.H,l.t,LT,0],[l.K,l.s,LS,LT]]){const ax=A[0],ay=A[1],az=A[2],tx=T[0],ty=T[1],tz=T[2];for(let o=s0?lo:N1*3;o<hi;o+=3){const x=P[o]-ax,y=P[o+1]-ay,z=P[o+2]-az,u=x*tx+y*ty+z*tz;if(u<-.02||u>len+.03)continue;const vx=x-tx*u,vy=y-ty*u,vz=z-tz*u,d2=vx*vx+vy*vy+vz*vz;if(d2>.0121)continue;const s=s0+u,R=(s<.45?s<.16?lerp(.096,.087,s/.16):lerp(.087,.0625,(s-.16)/.29):s<.665?.0665:.058)*lg+.007;if(d2<R*R){const d=Math.sqrt(d2)||1e-4,m=(R-d)/d;P[o]+=vx*m;P[o+1]+=vy*m;P[o+2]+=vz*m;}}}
   for(const l of _skL){const R=.0715*lg+.006;for(let o=lo;o<hi;o+=3){const x=P[o]-l.K[0],y=P[o+1]-l.K[1],z=P[o+2]-l.K[2],d2=x*x+y*y+z*z;if(d2<R*R){const d=Math.sqrt(d2)||1e-4,m=(R-d)/d;P[o]+=x*m;P[o+1]+=y*m;P[o+2]+=z*m;}}}
   /* nor of what's being sat on */
   {const M=c.pelvis.matrix.elements;for(let o=lo;o<hi;o+=3){const x=P[o]-M[12],y=P[o+1]-M[13],z=P[o+2]-M[14],a=(x*M[0]+y*M[1]+z*M[2])/.180,b=(x*M[4]+y*M[5]+z*M[6]+.030)/.120,d=(x*M[8]+y*M[9]+z*M[10]-.006)/.138,q2=a*a+b*b+d*d;if(q2<1&&q2>.04){const m=1/Math.sqrt(q2)-1;P[o]+=(a*M[0]*.180+b*M[4]*.120+d*M[8]*.138)*m;P[o+1]+=(a*M[1]*.180+b*M[5]*.120+d*M[9]*.138)*m;P[o+2]+=(a*M[2]*.180+b*M[6]*.120+d*M[10]*.138)*m;}}}
@@ -285,14 +285,14 @@ function skirtDrape(K){const c=K.c,S=K.S,k=K.k,NA=k.NA,N1=k.N1,NR=k.NR,NH=32,L=S
       a[v*3]=S3(pp,0)+X*h;a[v*3+1]=S3(pp,1)+Y*h;a[v*3+2]=S3(pp,2)+Z*h;m[v*3]=lx*n0+ux*n1+X*n2;m[v*3+1]=ly*n0+uy*n1+Y*n2;m[v*3+2]=lz*n0+uz*n1+Z*n2;}q0.needsUpdate=q1.needsUpdate=true;}}
 /* a leg either side of something. The skirt is as good as split: each half goes over the top of its own thigh and hangs down
    outside, the middle of the front is gathered in the lap and the middle of the back is sat on */
-function skirtAstride(K,P,lg,tm,v){const c=K.c,S=K.S,k=K.k,NA=k.NA,N1=k.N1,NR=k.NR,LT=LEG[0],pe=c.pelvis.matrix.elements,bike=K.ast===1,L=Math.min(S.L,LT+(bike?.11:K.ast===2?.27:.16)),fl=Math.min(1,v/16)*(1-S.st*.6);
+function skirtAstride(K,P,lg,tm,v){const c=K.c,S=K.S,k=K.k,NA=k.NA,N1=k.N1,NR=k.NR,LT=LEG[0],pe=c.pelvis.matrix.elements,bike=K.ast===1,L=Math.min(S.L,LT+(bike?.065:K.ast===2?.27:.16)),fl=Math.min(1,v/16)*(1-S.st*.6);
   const Xp=[pe[0],pe[1],pe[2]],fr=_skL.map((l,i)=>{const F=[];for(let j=2;j<NR;j++){const s=k.d[j]/S.L*L;F.push(s);}return F;}),up=[0,1,0];
   const fold=S.pl?0:1,hx=(_skL[0].H[0]+_skL[1].H[0])/2;
   for(let i=0;i<=NA;i++){const u=k.U[i]-.5,sd=u>0?1:0,l=_skL[sd],sg=sd?1:-1,U=Math.abs(u)*2,mid=1-smooth(0,.17,U),back=smooth(.80,1,U),B0=lerp(-1.02,2.75,U),reach=lerp(lerp(1,.20,Math.pow(mid,.8)),.30,back),ph=u*6.283185;
     for(let j=2;j<NR;j++){const s=fr[0][j-2]*reach,g=(k.d[j]-.03)/(S.L-.03),kb=smooth(LT-.075,LT+.075,s);
       const T=skN(skMix(l.t,l.s,kb)),dx=skDot(Xp,T),X=skN([Xp[0]-T[0]*dx,Xp[1]-T[1]*dx,Xp[2]-T[2]*dx]),N=[X[1]*T[2]-X[2]*T[1],X[2]*T[0]-X[0]*T[2],X[0]*T[1]-X[1]*T[0]];
       const n=s<LT?s:LT,m=s<LT?0:s-LT,cx=l.H[0]+l.t[0]*n+l.s[0]*m,cy=l.H[1]+l.t[1]*n+l.s[1]*m,cz=l.H[2]+l.t[2]*n+l.s[2]*m,sb=Math.sin(B0),cb=Math.cos(B0),rx=pkLin(s,SKW)*lg,rn=pkLin(s,SKDP)*lg;
-      let r=Math.sqrt(rx*rx*sb*sb+rn*rn*cb*cb)+.010+.012*g*smooth(-.4,.8,B0)+k.o[j]*.7;
+      let r=Math.sqrt(rx*rx*sb*sb+rn*rn*cb*cb)+.010+(bike?.032:.024)*g*smooth(-.4,.9,B0)+k.o[j]*.7;
       if(fold)r+=(.004+.010*g)*(1+Math.cos(S.nf*(ph+.1*Math.sin(2*ph+1.3))+g*1.1))*.5*S.fu*(1-back)*(1-mid*.5)*(S.nf>8?1:.8);else r+=k.F[i]*.009*g*(1-back);
       /* the wind gets under the edge */
       if(fl>.02&&B0>.2)r+=fl*g*g*.012*(1+Math.sin(tm*21+ph*5-g*3))*smooth(.2,1.0,B0)*(1-back);
