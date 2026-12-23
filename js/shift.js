@@ -118,7 +118,7 @@ const HANDS={l:[0,0,0],r:[0,0,0],lt:0,rt:0};
 function poseHands(W){const c=MYSELF&&MYSELF.walk;if(!c)return;if(!fpHands||fpHands.build!==LOOK[0]){if(fpHands)for(const m of fpHands){scene.remove(m);m.geometry.dispose();}makeFpHands();}
   HANDS.lt=HANDS.rt=.55;HANDS.l=[-.24,.04,.16];HANDS.r=[W.cu,.045,W.cw];W.hands&&W.hands(HANDS);c.g.updateMatrixWorld();_hm.copy(c.g.matrixWorld).invert();
   for(const i of[0,1]){const s=i?1:-1,H=i?HANDS.r:HANDS.l,tilt=i?HANDS.rt:HANDS.lt,e=W.eye,ct=Math.cos(tilt),st=Math.sin(tilt);
-    _h0.set(...W.at(e[0]+s*.27,e[1]-.40,e[2]-.10));_h1.set(...W.at(...H));{const d=_h0.distanceTo(_h1);if(d>.58)_h0.lerp(_h1,(d-.58)/d*.92);}   /* leaning in for the far things */
+    _h0.set(...W.at(e[0]+s*.27,e[1]-.40,e[2]-.10));_h1.set(...W.at(...H));{const d=_h0.distanceTo(_h1);const r=W.reach||.58;if(d>r)_h0.lerp(_h1,(d-r)/d*.92);}   /* leaning in for the far things */
     /* the hand points from the shoulder to what it's doing, tipped down by `tilt` */
     _hF.subVectors(_h1,_h0);_hF.y=0;_hF.normalize();_h2.copy(_hF).multiplyScalar(ct);_h2.y-=st;_hU.copy(_hF).multiplyScalar(st);_hU.y+=ct;
     /* fingertips on the spot: the wrist is a hand's length back */

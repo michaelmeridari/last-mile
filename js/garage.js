@@ -18,7 +18,7 @@ function towToGarage(){const s=nearestGarage(),c=COURTS.find(c=>c.s.x===s.x&&c.s
   P.cash-=40;ledger('Recovery truck',-40);AB.bike=AB.foot=-1;P.foot=false;lookYaw=lookPitch=0;const x=c?c.cx+s.ox*2:s.fx+s.ox*2.2,z=c?c.cz+s.oz*2:s.fz+s.oz*2.2;P.pos.set(x,surfaceH(x,z,s.y),z);P.yaw=Math.atan2(-s.ox,-s.oz);P.v=0;P.fuel=Math.max(P.fuel,25);P.idx=-1;FT.stair=FT.lx=FT.lz=undefined;trafficFill=true;return s;}
 
 /* ---- the mechanic ---- */
-const repairCost=()=>Math.max(10,Math.round((8+P.dmg*1.9)/5)*5);
+const repairCost=()=>Math.max(10,Math.round((8+P.dmg*1.9)*mePerk()/5)*5);
 function garageMenu(){const sh=P.inside,far=Math.hypot(P.pos.x-sh.x,P.pos.z-sh.z)>55,L=[],d=P.dmg;
   if(far){toast('Bring the bike round first. It\'s no good to me over there');return;}
   const work=(to,cost,msg)=>()=>{P.cash-=cost;ledger(msg,-cost);closeBoard();blackout(()=>{P.dmg=to;W.hour+=.35;if(W.hour>=24){W.hour-=24;W.day++;}sfx('step-wood',.8);note('Bank','£'+cost+' · '+msg);});};
