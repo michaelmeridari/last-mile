@@ -138,7 +138,7 @@ function fillGrass(slot,ci,cj){if(cj*GCELL<NV_Z){alpGrass(slot,ci,cj);return;}co
   const cx=(ci+.5)*GCELL,cz=(cj+.5)*GCELL,pl=placeOf(cx,cz),inTown=pl&&Math.hypot(cx-pl.x,cz-pl.z)<pl.R*.7&&pl.type!=='village';
   const near=roadAt(cx,cz);
   for(let k=0;k<GPER;k++){let s=0,x=cx,z=cz,y=0;
-    if(!inTown){x=(ci+rand())*GCELL;z=(cj+rand())*GCELL;const h=meshH(x,z);
+    if(!inTown){x=(ci+rand())*GCELL;z=(cj+rand())*GCELL;const h=shedFloor(x,z)===null?meshH(x,z):null;
       if(h!==null&&h>2.6&&!(near&&near.d<near.r.half+12&&(()=>{const q=roadAt(x,z);return q&&(q.d<q.r.half+.35||q.d<q.r.half+3.3&&pavedAt(x,z,q.y)!==null);})())&&waterLevelAt(x,z)===null&&!(PADS_NEAR(x,z,1))){
         y=h;const fw=fieldW(x,z,h),crop=fw>.5?cropAt(x,z):null,edge=near&&roadAt(x,z);const verge=edge&&edge.d<edge.r.half+5;
         s=.3+rand()*.3;
