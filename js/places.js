@@ -177,6 +177,8 @@ function openFull(){
   q.style.transition='none';if(!calm())q.style.transform=fmFromPhone();$('phone').classList.add('lift');void q.offsetWidth;q.style.transition='';q.style.transform='none';el.classList.add('on');q.focus({preventScroll:true});sfx('phone-pop',.3);
 }
 /* away: put the phone away as well, rather than going back to it */
+/* M: straight to the full map and back again. On the move it's only the one on the phone */
+function mapKey(){if(!started||paused||boardOpen||SHF.work||isTyping())return;if(FM.open){closeFull(true);return;}if(phoneOpen&&phApp==='gps'&&!P.foot&&P.v>1.5){setPhone(false);return;}if(!phoneOpen)setPhone(true);openApp('gps');if(P.foot||P.v<=1.5)openFull();}
 function closeFull(away){if(!FM.open)return;FM.open=false;FM.drag=null;const el=$('fullMap'),q=$('fmPhone'),done=()=>{el.hidden=true;q.style.transform='none';$('phone').classList.remove('lift');};
   if(document.activeElement&&el.contains(document.activeElement))document.activeElement.blur();el.classList.remove('on');clearTimeout(FM.busy);
   if(calm()||away){done();if(away&&phoneOpen)setPhone(false);}else{q.style.transform=fmFromPhone();FM.busy=setTimeout(done,380);}}
@@ -218,6 +220,6 @@ function fmPick(p){FM.pop=p?{p}:null;$('fmPop').hidden=!p;$('fmShare').hidden=!p
   addEventListener('keydown',e=>{if(!FM.open)return;const k=gameKey(e),go=k==='w'||k==='arrowup'||P.foot&&/^([asd]|arrow(down|left|right))$/.test(k);
     if(go&&!FM.drag){closeFull(true);return;}
     e.stopImmediatePropagation();if(k==='tab'||k.startsWith('arrow'))e.preventDefault();if(FM.drag)return;
-    if(k==='escape')closeFull();else if(k==='tab'){if(!e.repeat)closeFull(true);}else if(k==='='||e.key==='+')fmZoom(1/1.5);else if(k==='-')fmZoom(1.5);},true);
+    if(k==='escape')closeFull();else if(k==='tab'||k==='m'){if(!e.repeat)closeFull(true);}else if(k==='='||e.key==='+')fmZoom(1/1.5);else if(k==='-')fmZoom(1.5);},true);
   addEventListener('resize',()=>{if(FM.open)FM.dirty=true;});
 }
