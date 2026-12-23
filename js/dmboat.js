@@ -11,10 +11,10 @@ const dmrdMine=()=>DMR.on&&DMR.on.dmv?DMR.on:null;
 /* three characters, for places: 0 to 753570 */
 const c3=v=>{v=clamp(Math.round(v)||0,0,753570);return C91[Math.floor(v/8281)]+c2(v%8281);},d3=(s,i)=>d1(s,i)*8281+d2(s,i+1);
 function dmrdOn(k,seat,x){if(P.job&&P.job.at==='hand'){toast('Put the parcel down first');return false;}const c=camera.getWorldPosition(_dvV);CINE.sit=null;if(SHF.work)leaveWork();
-  DMR.on={dmv:DMRD.kinds[k],k,seat,t:0,look:0,lookP:0,sy:FT.yaw,sp:FT.pitch,b:[c.x,c.y,c.z,FT.yaw,FT.pitch],...x};FT.hop=0;for(const q in keys)keys[q]=false;sfx('step-wood',.5);return true;}
+  DMR.on={dmv:DMRD.kinds[k],k,seat,t:0,look:0,lookP:0,sy:FT.yaw,sp:FT.pitch,b:[c.x,c.y,c.z,FT.yaw,FT.pitch],...x};FT.hop=0;for(const q in keys)keys[q]=false;sfx('step-wood',.5);$('prompt').classList.toggle('low',k!=='b');return true;}
 /* out of it, to x,z facing yaw */
 function dmrdOff(x,z,yaw,y){const o=dmrdMine();if(!o)return;const p=rig.position.clone(),a=rig.rotation.y+head.rotation.y;dmrdLeave();FT.x=x;FT.z=z;FT.yaw=yaw;FT.pitch=0;FT.y=surfaceH(x,z,y===undefined?99:y);FT.stair=FT.lx=FT.lz=undefined;DMRD.land={p,a,t:0};sfx('step-wood',.45);}
-function dmrdLeave(){const o=dmrdMine();if(!o)return;DMR.on=null;rig.rotation.x=rig.rotation.z=0;leanG.rotation.set(0,0,0);if(MYSELF){MYSELF.walk.sit=false;MYSELF.walk.g.rotation.set(0,FT.yaw,0);}if(o.dmv.gone)o.dmv.gone(o);}
+function dmrdLeave(){const o=dmrdMine();if(!o)return;DMR.on=null;$('prompt').classList.remove('low');rig.rotation.x=rig.rotation.z=0;leanG.rotation.set(0,0,0);if(MYSELF){MYSELF.walk.sit=false;MYSELF.walk.g.rotation.set(0,FT.yaw,0);}if(o.dmv.gone)o.dmv.gone(o);}
 {const R={tick:DMR.tick,prompt:DMR.prompt,use:DMR.use,b:DMR.b,out:DMR.out,heard:DMR.heard};Object.assign(DMR,{
   tick(dt,live){const o=dmrdMine();if(o){DMR.on=null;R.tick(dt,live);DMR.on=o;}else R.tick(dt,live);dmrdTick(dt,live);},
   prompt(pr,live){const o=dmrdMine();if(!o)return R.prompt(pr,live);if(!live)return'';const s=o.dmv.say(o);return s===undefined?pr:s;},
@@ -110,7 +110,7 @@ DMRD.kinds.b={n:4,eye:[0,1.20,-.06],ahead:()=>false,
     if(b.tie&&(b.tieT-=dt)<0){const L=b.tie;b.tie=null;b.v=0;dmrdOff(L.sx,L.sz,L.sy,2);if(L.home)dmbHomeDone(b);}
     /* E held: she takes you home */const far=!dmbLanding(b)&&!SHF.work&&!dmbNear(b);o.hold=live&&far&&!b.tie&&keys['e']?(o.hold||0)+dt:0;if(o.hold>1){o.hold=0;keys['e']=false;dmbTakeHome(b);}
     if(!(o.seat&1)&&live)dmbSea(b,dt);},
-  say(o){const b=DMBO.B[o.seat>>1];if(SHF.work)return undefined;if(b.tie)return'';const n=dmbNear(b);if(n)return Math.abs(b.v)>4?'Slow down':'E: Grab the rope';const L=dmbLanding(b);if(L&&!b.went)return o.seat&1?'E: Get out':'W: Go  ·  E: Get out';if(L)return o.seat&1?'':'E: Tie up'+(L.home?'':' at '+L.n);if(o.hold>.15)return'Keep holding: home';
+  say(o){const b=DMBO.B[o.seat>>1];if(SHF.work)return undefined;if(b.tie)return'';{const m=dmbHand(b);if(m)return m.name+' has the rope';}const n=dmbNear(b);if(n)return Math.abs(b.v)>4?'Slow down':'E: Grab the rope';const L=dmbLanding(b);if(L&&!b.went)return o.seat&1?'E: Get out':'W: Go  ·  E: Get out';if(L)return o.seat&1?'':'E: Tie up'+(L.home?'':' at '+L.n);if(o.hold>.15)return'Keep holding: home';
     if(o.seat&1)return o.age<5?'You\'re on lookout':'';const S=dmbOn();if(S&&S.res.size>=8)return'Hold E: Home with the catch';if(o.age<9)return(keyText('W: Go')+'  ·  '+keyText('A: Left')+'  ·  '+keyText('D: Right'));if(o.age<15&&!S)return'Hold E: Back to the jetty';const q=S&&dmbNext(b);return q&&o.age<24?'Follow the orange flag':'';},
   use(o){const b=DMBO.B[o.seat>>1];if(SHF.work)return false;if(b.tie)return true;const n=dmbNear(b);if(n){if(Math.abs(b.v)<=4)dmbHaul(b,n.T);return true;}const L=dmbLanding(b);if(L&&!b.went&&!dmbIsUnder(b)){dmrdOff(L.sx-(o.seat&1)*1.4,L.sz,L.sy,2);return true;}if(L&&!(o.seat&1)){b.tie={...L};b.tieT=1.1;sfx('step-wood',.4);}return true;},
   out(o){const b=DMBO.B[o.seat>>1];return o.seat&1?'-':c3((b.x-30000)*20)+c3((b.z+22000)*20)+c2(((b.yaw%6.28319)+6.28319)%6.28319*1300)+c1(b.v*4+12)+c1(b.st*40+45);},
@@ -118,6 +118,8 @@ DMRD.kinds.b={n:4,eye:[0,1.20,-.06],ahead:()=>false,
   mate(m,q){const s=m.s.shf;if(s&&s.hands&&s.hands.id==='P'){q.up=1;const b=DMBO.B[q.i>>1],[x,z]=toWorld(b.sh,DMBK.x-.40,DMBK.z);m.walk.sit=0;m.walk.g.position.set(x,b.sh.y,z);m.walk.g.rotation.set(0,b.yaw-Math.PI/2,0);m.fx=x;m.fz=z;m.fy=b.sh.y;m.fyaw=b.yaw-Math.PI/2;}else q.up=0;},
   gone(o){const b=DMBO.B[o.seat>>1];b.tie=null;if(!(o.seat&1)){b.by=[FT.x,FT.z];b.v=0;}DMBO.h=null;},
   tick(dt,live){dmbTick(dt,live);},shut(){if(DMBO.ready&&DMBO.vis!==false){DMBO.vis=false;for(const b of DMBO.B)b.g.visible=b.wake.visible=false;}}};
+/* a mate aboard who's busy with a pot */
+const dmbHand=b=>{const q=dmrdMates('b').find(q=>q.v.i>>1===b.i&&q.m.s.shf&&q.m.s.shf.bo);return q?q.m:null;};
 /* a landing within reach, going gently */
 function dmbLanding(b){if(Math.abs(b.v)>6)return null;for(const[x,z,yaw]of DMBT.berth){const i=DMBT.berth.findIndex(q=>q[0]===x),o=DMBO.B[1-b.i];if(Math.hypot(b.x-x,b.z-z)<15&&!(o.home&&i===o.i&&i!==b.i&&!dmbIn(o))){const[X,Z,Y]=DMBT.berth[b.i];return{x:X,z:Z,yaw:Y,sx:X-1,sz:-7318.6,sy:0,home:true};}}
   for(const[x,z,yaw,sx,sz,n]of DMBT.land)if(Math.hypot(b.x-x,b.z-z)<16)return{x,z:z+(b.i?.1:0),yaw,sx,sz,sy:0,n};return null;}
@@ -236,7 +238,7 @@ function dmbTick(dt,live){const D=DMBO,S=dmbShift(),me=dmbOn(),mine=dmbMine();D.
   dmbDolphins(mine,dt,live);
   /* the flags */
   const F=D.flag;F[0].visible=F[1].visible=false;let nx=null;if(S){const side=dmbSide(S);let k=0;for(let i=0;i<8&&k<2;i++){if(S.born[i]===undefined||S.res.has(i))continue;const p=dmbPots(side)[i],t=D.t*1.2+i;const taken=D.h&&D.h.T.i===i||shiftMates(D.job).some(m=>m.s.bo&&m.s.bo.i===i);const m=F[k++];m.visible=true;m.position.set(p.x+(taken?-1.8:0),.05+Math.sin(t)*.10,p.z+(taken?2:0));m.rotation.set(Math.sin(t*.8)*.10,i*1.3+Math.sin(t*.3)*.3,Math.sin(t*.9+1)*.10);}
-    if(me&&mine&&!D.h)nx=dmbNext(mine);}
+    if(me&&mine&&!D.h&&!dmbHeld(mine))nx=dmbNext(mine);}
   D.mark.visible=!!nx&&nx.d>14;if(D.mark.visible){D.mark.position.set(nx.p.x,4.6,nx.p.z);const s=.105*(1+.06*Math.sin(D.t*4));D.mark.scale.set(s,s,1);const tx=nx.d<100?Math.round(nx.d/5)*5+' m':Math.round(nx.d/20)*20+' m';if(D.mk!==tx){D.mk=tx;const g=D.mc.getContext('2d');g.clearRect(0,0,128,128);g.font='900 32px Rubik, sans-serif';g.textAlign='center';g.lineWidth=8;g.lineJoin='round';g.strokeStyle='#3a1a08';g.strokeText(tx,64,38);g.fillStyle='#fff';g.fillText(tx,64,38);g.beginPath();g.moveTo(34,58);g.lineTo(94,58);g.lineTo(64,104);g.closePath();g.stroke();g.fillStyle='#ffb02a';g.fill();D.mt.needsUpdate=true;}}
   if(nx&&nx.d<60)dmgRing('pot',nx.p.x,.35,nx.p.z,2.2);
   /* on the jetty */
