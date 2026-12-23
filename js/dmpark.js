@@ -7,8 +7,8 @@
      dmghost.js   Nonna's Attic, the ghost train
      dmshows.js   the sideshows, prizes, the ride photograph, sound, and the last touches
    Rides go by the shared clock TT(), so everybody sees the same train in the same place. DMR (sit.js) is what the rest of the game calls. */
-const DMP={X:43600,Z:-8300,W:260,D:190,Y:groundH(43600,-8300),lamps:[],lampN:-1,bulbs:[],signs:[],day:-1,price:18,left:0,near:false,rides:[],decks:[],shows:[],ticks:[],walk:[],still:[]};
-const DMC={cream:0xf4ead2,terra:0xc8643c,sea:0x2f6fb0,sun:0xf2b632,coral:0xe8645a,mint:0x86cbb2,rose:0xe79aa6,sky:0x8cc4dc,wood:0x8a5c36,wood2:0x6a4427,white:0xf6f2e8,steel:0x8d949c,dark:0x2c2f38,leaf:0x4d7a35,gold:0xd9a63c,red:0xc8352f,navy:0x23406e,plum:0x7a3f78};
+const DMP={X:43600,Z:-8300,W:260,D:190,Y:groundH(43600,-8300),lamps:[],lampN:-1,bulbs:[],signs:[],until:-1,price:18,left:0,near:false,rides:[],decks:[],shows:[],ticks:[],walk:[],still:[]};
+const DMC={cream:0xf4ead2,terra:0xc8643c,sea:0x2f6fb0,sun:0xf2b632,coral:0xe8645a,mint:0x86cbb2,rose:0xe79aa6,sky:0x8cc4dc,wood:0x8a5c36,wood2:0x6a4427,white:0xece6d8,steel:0x8d949c,dark:0x2c2f38,leaf:0x4d7a35,gold:0xd9a63c,red:0xc8352f,navy:0x23406e,plum:0x7a3f78};
 const dmW=(x,z)=>[DMP.X+x,DMP.Z+z];
 const dmLX=()=>bodyX()-DMP.X,dmLZ=()=>bodyZ()-DMP.Z;
 /* far: what you see of it from miles off. near: everything else */
@@ -20,7 +20,7 @@ const dmSoon=fn=>{DMP.left++;soon({land:'dalmalio',x:DMP.X,z:DMP.Z,r:3600,must:4
 const dmLC=document.createElement('canvas');dmLC.width=520;dmLC.height=380;
 const dmLT=new THREE.CanvasTexture(dmLC);dmLT.flipY=false;dmLT.generateMipmaps=false;dmLT.minFilter=THREE.LinearFilter;
 const DMU={uPL:{value:dmLT},uPk:{value:new THREE.Vector3(DMP.X,DMP.Y,DMP.Z)}};
-const DM_GL='uniform sampler2D uPL;uniform vec3 uPk;vec3 dmLit(vec3 p){vec2 q=(p.xz-uPk.xz)/vec2(520.,380.)+.5;vec2 e=step(vec2(0.),q)*step(q,vec2(1.));vec3 l=texture2D(uPL,q).rgb*e.x*e.y*exp(-max(0.,p.y-uPk.y-3.)*.055);return l/(1.+.9*max(l.r,max(l.g,l.b)));}\n';
+const DM_GL='uniform sampler2D uPL;uniform vec3 uPk;vec3 dmLit(vec3 p){vec2 q=(p.xz-uPk.xz)/vec2(520.,380.)+.5;vec2 e=step(vec2(0.),q)*step(q,vec2(1.));vec3 l=texture2D(uPL,q).rgb*e.x*e.y*exp(-max(0.,p.y-uPk.y-3.)*.055);return l*2.6/(1.+2.*max(l.r,max(l.g,l.b)));}\n';
 /* an electric light: c red, green, blue; r how far it reaches */
 const dmLamp=(x,z,r,c)=>DMP.lamps.push([x,z,r,c]);
 function dmPaint(){const g=dmLC.getContext('2d');g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,520,380);g.globalCompositeOperation='lighter';
@@ -28,11 +28,11 @@ function dmPaint(){const g=dmLC.getContext('2d');g.globalCompositeOperation='sou
   dmLT.needsUpdate=true;DMP.lampN=DMP.lamps.length;}
 /* indoors at Nonna's Attic (dmghost.js) the sun doesn't reach: x0,z0,x1,z1 in the park's space */
 DMU.uGh={value:new THREE.Vector4(-191.6,-8.6,-142.4,33.6)};const DM_GH='uniform vec4 uGh;float dmIn(vec3 w){vec3 p=w-uPk;return step(uGh.x,p.x)*step(p.x,uGh.z)*step(uGh.y,p.z)*step(p.z,uGh.w)*step(p.y,6.4);}\n';
-const DM_EM='totalEmissiveRadiance+=diffuseColor.rgb*(dmLit(vWP)*2.1+vec3(.17,.14,.18))*max(uNight,dmIn(vWP)*.8);';
+const DM_EM='totalEmissiveRadiance+=diffuseColor.rgb*(dmLit(vWP)+vec3(.17,.14,.18))*max(uNight,dmIn(vWP)*.8);';
 const dmMake=(key,o,x)=>worldFX(new THREE.MeshPhongMaterial(Object.assign({vertexColors:true,specular:0x141414,shininess:22},o)),Object.assign({key,uniforms:DMU,frag:DM_GL+DM_GH,color:'diffuseColor.rgb*=.86*(1.-.75*dmIn(vWP));',emissive:DM_EM},x||{}));
 /* each with a twin for instanced meshes (three.js works a shared one out afresh every time it changes over), which always have a colour each */
 const dmPair=(...a)=>{const m=dmMake(...a);m.userData.I=dmMake(...a);return m;};
-const dmMat=dmPair('dmm',{}),dmGloss=dmPair('dmg',{specular:0x666666,shininess:70}),dmTwo=dmPair('dm2',{side:THREE.DoubleSide,specular:0});
+const dmMat=dmPair('dmm',{}),dmGloss=dmPair('dmg',{specular:0x2c2c2c,shininess:60}),dmTwo=dmPair('dm2',{side:THREE.DoubleSide,specular:0});
 function dmInst(geo,mat,n,par){const m=new THREE.InstancedMesh(geo,mat.userData.I||mat,n);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3).fill(1),3);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;(par||DMP.nr).add(m);return m;}
 /* cloth and leaves that stir: the further from where they're held, the more (held in the green of a second colour: aS) */
 const dmCloth=dmPair('dmc',{side:THREE.DoubleSide,specular:0},{vert:'attribute float aS;',vertMain:'{float w=sin(uTime*2.3+position.x*1.7+position.z*1.3)+.6*sin(uTime*3.7+position.x*.9-position.z*2.1);transformed+=vec3(.05,.02,.06)*w*aS;}'});
@@ -136,7 +136,7 @@ function dmPeople(t,dt){const c=camera.getWorldPosition(_dmv),f=camera.getWorldD
 /* ================= the grounds ================= */
 /* paths as fat lines: [x0,z0,x1,z1,half width]. Same ends for a round place */
 const DMPATH=[[0,-190,0,-85,6.4],[0,-55,0,-55,31],[-28,-55,-122,-55,5],[28,-55,118,-55,5],[-122,-55,-120,-12,4.4],[-120,-12,-118,30,4.4],[-118,30,-122,98,4.4],[118,-55,117,-12,4.4],[117,-12,116,30,4.4],[116,30,120,98,4.4],[-120,-10,118,-10,4],[0,-28,0,14,5.6],[0,22,0,22,17],[-14,26,-27,54,4],[-27,54,-24,96,4],[14,26,27,54,4],[27,54,24,96,4],[-214,99,214,99,6.6],
- [-176,99,-176,112,5],[-122,-55,-150,-62,4],[118,-55,150,-60,4],[-118,20,-134,20,6],[116,20,132,20,4],[72,-10,72,2,4],[-72,-10,-72,4,5],[-72,12,-72,12,11],[-176,-60,-150,-62,4],[-60,-55,-60,-55,8],[60,-55,60,-55,8]];
+ [-176,99,-176,112,5],[-122,-55,-150,-62,4],[118,-55,150,-60,4],[-118,20,-134,20,6],[116,20,132,20,4],[72,-10,72,2,4],[-72,-10,-72,4,5],[-72,12,-72,12,11],[-176,-60,-150,-62,4],[-60,-55,-60,-55,8],[60,-55,60,-55,8],[-100,-61.2,-46,-61.2,2.4],[42,-61.2,108,-61.2,2.4],[57,-66,91,-66,5.4],[-138.6,-3,-138.6,29,1.9]];
 const dmPathD=(x,z)=>{let d=99;for(const p of DMPATH){const dx=p[2]-p[0],dz=p[3]-p[1],l=dx*dx+dz*dz,t=l?clamp(((x-p[0])*dx+(z-p[1])*dz)/l,0,1):0,q=Math.hypot(x-p[0]-dx*t,z-p[1]-dz*t)-p[4];if(q<d)d=q;}return d;};
 dmSoon(function*(){const N=520,M=380,D=new Uint8Array(N*M*4);for(let j=0;j<M;j++){for(let i=0;i<N;i++){const x=i+.5-260,z=j+.5-190,k=(j*N+i)*4;D[k]=clamp(128-dmPathD(x,z)*16,0,255);D[k+1]=clamp(128-(118-z+Math.sin(x*.05)*2.4+Math.sin(x*.017+2)*3)*10,0,255);D[k+3]=255;}if(j%24===23)yield;}
   const T=new THREE.DataTexture(D,N,M,THREE.RGBAFormat);T.magFilter=T.minFilter=THREE.LinearFilter;T.needsUpdate=true;
@@ -231,6 +231,7 @@ dmSoon(function*(){const g=new GB(),r=mulberry(909),W=DMC;
   for(let x=-240;x<=240;x+=7.5)if(Math.abs(x)>26)put(cyps,x,-172-r()*1.5,.85+r()*.4,.45);for(let z=-164;z<104;z+=8)for(const s of[-1,1])put(cyps,s*(243+r()*2),z,.85+r()*.4,.45);yield;
   for(let i=0,n=0;i<900&&n<46;i++){const x=(r()-.5)*470,z=-168+r()*270;if(!free(x,z,5)||pines.some(q=>Math.hypot(q[0]-x,q[1]-z)<13))continue;put(pines,x,z,.8+r()*.45,.42);n++;}
   for(let i=0,n=0;i<4000&&n<330;i++){const x=(r()-.5)*480,z=-172+r()*278,d=dmPathD(x,z);if(!free(x,z,.9)||d>9&&r()<.86)continue;bush[Math.floor(vnoise(x/16,z/16)*2.99)].push([x,z,r()*6.28,.7+r()*.7]);n++;}yield;
+  /* a hedge in flower behind the stalls */for(let x=-108;x<112;x+=1.7)if(Math.abs(x)>40&&(x<54||x>95))bush[Math.floor(vnoise(x/9,3)*2.99)].push([x,-70+r()*.8,r()*6.28,1.7+r()*.6]);for(let x=54;x<96;x+=1.7)bush[0].push([x,-73.6+r()*.6,r()*6.28,1.6+r()*.5]);
   /* borders of flowers along the paths, in runs of one kind */
   const beds=[[],[],[]];for(let x=-240;x<242;x+=1.05)for(let z=-172;z<106;z+=1.05){const X=x+(r()-.5)*.5,Z=z+(r()-.5)*.5,d=dmPathD(X,Z);if(d<.75||d>2.3||vnoise(X/13+5,Z/13)<.46||!free(X,Z,.6))continue;beds[Math.floor(vnoise(X/22+40,Z/22)*2.99)].push([X,Z,r()*6.28,.85+r()*.4]);}yield;
   for(let i=0;i<8;i++){const a=i/8*6.283+.39;pots.push([Math.cos(a)*16,-55+Math.sin(a)*16,0,1.15]);}for(const s of[-1,1]){for(const z of[-160,-100])agv.push([s*6.3,z,0,1.1]);for(let i=0;i<9;i++)(i%2?pots:agv).push([s*(24+i*22),92.9,0,1.05]);for(const z of[-40,8,60,84])pots.push([s*(z<20?115:122.5)+(s<0?-4:0),z,0,1]);}
@@ -301,13 +302,13 @@ dmSoon(function*(){const g=new GB(),W=DMC,T='Dalmalian lemon';
   const G=b.build();G.setAttribute('aS',new THREE.Float32BufferAttribute(B,1));const m=dmMesh(G,dmCloth);m.castShadow=false;});
 
 /* ================= the gate, and every frame ================= */
-const dmTicket=()=>DMP.day===W.day||DMP.day===W.day-1&&W.hour<6;
-function dmTickets(){const c=[...COOP.mates.values()].filter(m=>awake(m.s)&&Math.hypot(m.fx-bodyX(),m.fz-bodyZ())<250)[0],buy=(n,cost,l)=>({label:n,sub:l,price:'£'+cost,act:()=>{if(P.cash<cost){toast('Not enough cash');return;}P.cash-=cost;ledger('Festamar day ticket',-cost);DMP.day=W.day;if(cost>DMP.price)DMP.treat=[W.day,(DMP.treat?DMP.treat[1]:0)+1];closeBoard();sfx('ticket-print',.8);toast('Enjoy yourself!','Good for every ride until the small hours');}});
-  openMenu('Festamar tickets',[buy('Day ticket',DMP.price,'Every ride, as often as you like, till the small hours'),...(c?[buy('Two day tickets',DMP.price*2-4,'One for you and one for '+c.name+'. A bit cheaper together')]:[]),{label:'Maybe later',sub:'The wall\'s free to look at',act:closeBoard}]);}
+const dmTicket=()=>DMP.until>W.day*24+W.hour;
+function dmTickets(){const c=[...COOP.mates.values()].filter(m=>awake(m.s)&&Math.hypot(m.fx-bodyX(),m.fz-bodyZ())<250)[0],buy=(n,cost,l)=>({label:n,sub:l,price:'£'+cost,act:()=>{if(P.cash<cost){toast('Not enough cash');return;}P.cash-=cost;ledger('Festamar day ticket',-cost);DMP.until=Math.round((W.day*24+W.hour+24)*10)/10;if(cost>DMP.price)DMP.treat=[DMP.until,(DMP.treat?DMP.treat[1]:0)+1];closeBoard();sfx('ticket-print',.8);toast('Enjoy yourself!','Good for every ride, as often as you like');}});
+  openMenu('Festamar tickets',[buy('Day ticket',DMP.price,'Every ride, as often as you like. Stay as long as you want'),...(c?[buy('Two day tickets',DMP.price*2-4,'One for you and one for '+c.name+'. A bit cheaper together')]:[]),{label:'Maybe later',sub:'The wall\'s free to look at',act:closeBoard}]);}
 function dmGateNear(){const x=dmLX(),z=dmLZ();return!dmTicket()&&z>-181&&z<-175.8&&Math.abs(x)<11.5;}
 DMP.ticks.push((t,dt,live)=>{const ok=dmTicket(),x=dmLX(),z=dmLZ(),M=DMP.barM;if(!M)return;let ch=false;
   DMP.bars.forEach((b,i)=>{const near=P.foot&&Math.abs(x-b.x)<b.w*.5&&Math.abs(z+175.5)<1.0;b.c.y0=ok||z>-175.4?1e9:DMP.Y-2;if(near&&ok&&!b.go){b.go=true;b.v=2.094;sfx('ticket-clip',.5,.4);}if(!near)b.go=false;if(b.v>0){const d=Math.min(b.v,dt*4.2);b.v-=d;b.a+=d;ch=true;_dmm.makeRotationX(b.a);_dmm.setPosition(b.x-b.w*.32,.78,-175.5);M.setMatrixAt(i,_dmm);}});if(ch)M.instanceMatrix.needsUpdate=true;});
 /* what you're near, for the line at the bottom and the E key: [what it says, what it does] */
 function dmSpot(){const x=dmLX(),z=dmLZ();if(!P.foot||Math.abs(x)>DMP.W||Math.abs(z)>DMP.D+6)return null;if(dmGateNear())return['E: Buy a ticket',dmTickets];
-  for(const s of DMP.stalls){const dx=x-s.x,dz=z-s.z,c=Math.cos(s.yaw),q=Math.sin(s.yaw);if(Math.abs(dx*c-dz*q)<s.w&&Math.abs(dx*q+dz*c)<1.3)return['E: '+(s.verb||'See what they\'ve got'),()=>s.use?s.use():openMenu(s.name.charAt(0)+s.name.slice(1).toLowerCase(),[...s.menu(),{label:'Just looking',sub:'They don\'t mind',act:closeBoard}])];}
+  for(const s of DMP.stalls){const dx=x-s.x,dz=z-s.z,c=Math.cos(s.yaw),q=Math.sin(s.yaw);if(Math.abs(dx*c-dz*q)<s.w&&Math.abs(dx*q+dz*c)<1.5)return['E: '+(s.verb||'See what they\'ve got'),()=>s.use?s.use():openMenu(s.name.charAt(0)+s.name.slice(1).toLowerCase(),[...s.menu(),{label:'Just looking',sub:'They don\'t mind',act:closeBoard}])];}
   return null;}
