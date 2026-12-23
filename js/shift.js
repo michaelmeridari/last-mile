@@ -47,7 +47,7 @@ const c1=v=>C91[clamp(Math.round(v)||0,0,90)],c2=v=>{v=clamp(Math.round(v)||0,0,
 const d1=(s,i)=>{const k=s[i]===undefined?0:C91.indexOf(s[i]);return k<0?0:k;},d2=(s,i)=>d1(s,i)*91+d1(s,i+1);
 
 /* ---- who else is on it ---- */
-const shiftMates=j=>{const out=[];for(const[id,s]of COOP.peers)if(s.shf&&awake(s)&&(!j||s.shf.job===j))out.push({id,s:s.shf,st:s,name:s.name,m:COOP.mates.get(id)});return out;};
+const shiftMates=j=>{const out=[];for(const[id,s]of COOP.peers)if(s.shf&&awake(s)&&performance.now()/1000-s.shf.stamp<4&&(!j||s.shf.job===j))out.push({id,s:s.shf,st:s,name:s.name,m:COOP.mates.get(id)});return out;};
 const myCrew=()=>SHF.on?shiftMates(SHF.on.job).filter(m=>m.s.key===SHF.on.key):[];
 /* the lowest slot keeps the clock and lets the next ticket in */
 const iLead=()=>!!SHF.on&&!myCrew().some(m=>m.s.slot<SHF.on.slot);
@@ -170,9 +170,9 @@ function shiftEye(dt){const W=SHF.work;if(!!W!==SHF.low){SHF.low=!!W;$('prompt')
   camera.fov=lerp(72,W.fov||52,k)*(innerWidth<innerHeight?1.35:1);camera.updateProjectionMatrix();rig.updateMatrixWorld();
   if(dt>0){W.drag&&W.drag(dt,W.mu,W.mw);W.mu=W.mw=0;}
   if(SHF.work)poseHands(W);}
-/* a bib apron over whatever you're wearing */
+/* a bib apron over whatever you're wearing, and the delivery bag on its hook */
 const _apr={};
-function shiftApron(c,on){if(!on){if(c.apron)c.apron.visible=false;return;}const f=c.kit.look[0];
+function shiftApron(c,on){if(!on){if(c.apron&&c.apron.visible){c.apron.visible=false;if(c.bag)c.bag.visible=true;}return;}if(c.bag)c.bag.visible=false;const f=c.kit.look[0];
   if(!c.apron||c.apron.userData.f!==f){if(c.apron)c.torso.remove(c.apron);let g=_apr[f];if(!g){const p=new Tint(),T=BUILDS[f].T,A=new THREE.Color(0x8f2f24),B=new THREE.Color(0xf0e6d0),on=(x,y,o)=>pkOn(T,x,y,o);
       pkPatch(p,(u,v)=>on(u*lerp(.150,.085,smooth(.42,.80,v)),lerp(-.045,.345,v),.016),10,10,A);pkPatch(p,(u,v)=>{const y=lerp(-.36,-.045,v);return[u*lerp(.185,.150,v),y,-lerp(.178,.150,v)*Math.sqrt(1-.30*u*u)];},10,4,A);
       pkPatch(p,(u,v)=>on(u*.085,lerp(.333,.346,v),.0175),6,1,B);pkPatch(p,(u,v)=>on(u*.040*(.08+.92*v),lerp(.185,.258,v),.0185),4,4,new THREE.Color(0xe8b04a));pkPatch(p,(u,v)=>on(u*.042,lerp(.252,.270,v),.0195),4,1,new THREE.Color(0xb87a34));for(const[x,y]of[[-.014,.243],[.016,.238],[.0,.218]])pkPatch(p,(u,v)=>on(x+u*.0055,y+(v-.5)*.011,.0205),1,1,A);
@@ -185,7 +185,7 @@ function shiftPrompt(pr,live){if(live)for(const j of JOBS_)if(j.close){const q=j
 function shiftUse(){for(const j of JOBS_)if(j.close&&j.use())return true;return false;}
 
 /* ---- co-op ---- */
-function shiftState(s){const S=SHF.on;if(!S){s.PZ=null;return;}
+function shiftState(s){const S=SHF.on;if(!S){s.PZ=SHF.sent?0:null;return;}   /* 0: I was, but I'm not now. null would only mean there's nothing new */
   /* left out altogether when there's nothing new: whoever's listening keeps what they had */
   const now=performance.now(),ago=now-SHF.sent;if(ago<(SHF.dirty?90:480))return;SHF.sent=now;SHF.dirty=false;const W=SHF.work,h=SHF.hand;
   s.PZ=[S.job.n,S.key,S.slot,Math.round(S.t*10),S.born.map(b=>c2(b*10)).join(''),[...S.mine].map(([i,r])=>c1(i)+c1(r.q*.9)+c1(r.pay)+c1(r.lost?90:r.tip)).join(''),h?h.k+':'+h.d:0,W?W.id+c1((W.cu+1)*45)+c1((W.cw+.5)*45)+(W.held?1:0):0,S.job.out?S.job.out()||0:0];}

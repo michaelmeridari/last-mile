@@ -683,6 +683,7 @@ function pzTick(K,dt,live){const sh=K.sh,me=pzOn(K),S=pzShift(K);K.t+=dt;
   pzDoorstep(K);
   const d=Math.hypot(sh.x-bodyX(),sh.z-bodyZ());K.scoot.visible=!(K.out>0);if(K.out>0)K.out-=dt;
   const inn=P.inside===sh;K.spot=live&&(inn||P.job)?pzSpot(K):null;
+  if(!K.snd&&audio&&audio.L&&d<60){K.snd=ambLoop('stove-loop',true);if(K.snd){const[a,b]=toWorld(sh,PZ_FIRE[0],-3.2);setPos(K.snd.pan,a,sh.y+1.1,b);}}if(K.snd)K.snd.g.gain.setTargetAtTime(live&&inn?.55:0,audio.ac.currentTime,.3);
   if(d>60)return;
   /* the fire breathes */
   {const t=FX.time.value,f=.86+.10*Math.sin(t*7.3)+.07*Math.sin(t*13.1+1.7)+.05*Math.sin(t*23.7);K.glow.color.setScalar(.90+.14*(f-.86)*3);K.fireL.w=1.05*f;}
@@ -721,7 +722,7 @@ addJob({len:360,more:110,pay:'£80 to £200',
   ticket(i,r){return pzTicket(this.K,i,r);},
   gap(i,crew){return[0,60,56,52,49,46,43,40][Math.min(7,i)]*(crew>1?.64:1);},
   near(){const K=this.K;if(!K.sh)return false;if(K===PZK[0]&&(_pzI-=.016)<0){_pzI=5;for(const q of PZK)if(q.s)pzInvite(q);}return SHF.on&&SHF.on.job===this||Math.abs(K.s.x-bodyX())<110&&Math.abs(K.s.z-bodyZ())<110||K.meal;},
-  far(){const K=this.K;K.inside=false;K.spot=null;if(K.steps){for(const g of K.steps.values())scene.remove(g);K.steps.clear();}for(const q of K.steam||[]){q.t=9;q.s.visible=false;}},
+  far(){const K=this.K;K.inside=false;if(K.snd)K.snd.g.gain.value=0;K.spot=null;if(K.steps){for(const g of K.steps.values())scene.remove(g);K.steps.clear();}for(const q of K.steam||[]){q.t=9;q.s.visible=false;}},
   at(){return this.K.s;},way(){return this.K.way;},
   /* in the shop or just outside it, out on a delivery, or on the way back from one */
   home(){const K=this.K,out=P.job&&P.job.shift===K.id;if(P.inside)return P.inside===K.sh;if(aboard()>=0)return false;const d=Math.hypot(K.s.x-bodyX(),K.s.z-bodyZ());return d<15||(out||K.back>0)&&d<3000;},
