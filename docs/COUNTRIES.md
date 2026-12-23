@@ -14,3 +14,4 @@ paths through forest and jungle. Kenya / Mesoamerica in feel, but its peoples an
 - Big waterfalls, canyons, a canyon bridge.
 - Own bikes, cars, animals, customisation and games.
 Each new thing in stages: land and safari, river, pyramid.
+Dalmalio plates: sea blue with white.
