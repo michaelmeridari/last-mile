@@ -6,7 +6,6 @@
    nvGround(x,z)  the ground as you stand on it: cuttings, banks and platforms included
    norvaleRoads() called by net.js once Aldmoor's own roads have their heights */
 const NVD=MAPDATA.norvale;
-const LANDS={aldmoor:{name:'Aldmoor',x0:WB.x0,x1:WB.x1,z0:NV_Z,z1:WB.z1},norvale:{name:'Norvale',x0:NVD.bounds[0]*KM,x1:NVD.bounds[2]*KM,z0:-NVD.bounds[3]*KM,z1:NV_Z}};
 /* ---- valleys ---- */
 const nvUp=(a,b)=>(b[2]-a[2])/(Math.hypot(b[0]-a[0],b[1]-a[1])*KM)>.12?0:1;
 const NVV=[];for(const v of NVD.valleys)for(let i=1;i<v.length;i++){const a=v[i-1],b=v[i],ax=a[0]*KM,az=-a[1]*KM,dx=b[0]*KM-ax,dz=-b[1]*KM-az,l2=dx*dx+dz*dz;NVV.push({ax,az,dx,dz,l2,h0:a[2],dh:b[2]-a[2],w0:a[3],dw:b[3]-a[3],L:Math.sqrt(l2),st:Math.abs(b[2]-a[2])/Math.sqrt(l2),

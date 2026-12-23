@@ -359,8 +359,9 @@ function baTicketDraw(K,g,w,h,T,o){const D=BA_DR[T.d],kn=baKnows(K,T);g.fillStyl
 
 /* ---------- at work ---------- */
 for(const K of BAK){K.sh=SHELLS.find(s=>s.type==='cafe'&&s.name===K.shell);Object.assign(K,{inner:K.sh&&K.sh.inner,objs:new Map(),views:new Map(),q:[],guests:[],tkt:new Map(),taken:new Set(),n:0,sl:0,t:0,said:-99,spot:null,spec:null,arr:new Map()});
-  if(!K.sh)continue;const sh=K.sh;wkCarve(sh,[[-4.2,4.2,-.1,1.121,-4.6,-3.4],[-3.3,-.4,1.1,1.95,-4.55,-3.4]]);wkCarve(sh,[[.2,1.0,1.1,1.5,-4.5,-3.5]]);wkHide(sh,-.8,-5.15,.4);wkHide(sh,-2.1,-2.6,.5);for(const s of[-1,1]){wkHide(sh,s*3.3,.6,1.0);wkNoSeat(sh,s*(3.3+.72),.6,.45);}
-  baFit(K,K.inner);K.way={name:sh.name+(sh.name.includes(K.place)?'':', '+K.place),type:'cafe',x:sh.x+sh.ox*(sh.hd||9.4),z:sh.z+sh.oz*(sh.hd||9.4),y:sh.y};}
+  if(!K.sh)continue;const sh=K.sh;K.way={name:sh.name+(sh.name.includes(K.place)?'':', '+K.place),type:'cafe',x:sh.x+sh.ox*(sh.hd||9.4),z:sh.z+sh.oz*(sh.hd||9.4),y:sh.y};
+  sh.room.then(()=>{wkCarve(sh,[[-4.2,4.2,-.1,1.121,-4.6,-3.4],[-3.3,-.4,1.1,1.95,-4.55,-3.4]]);wkCarve(sh,[[.2,1.0,1.1,1.5,-4.5,-3.5]]);wkHide(sh,-.8,-5.15,.4);wkHide(sh,-2.1,-2.6,.5);for(const s of[-1,1]){wkHide(sh,s*3.3,.6,1.0);wkNoSeat(sh,s*(3.3+.72),.6,.45);}
+  baFit(K,K.inner);});}
 CARRY.cu={w:.075,y:1.17};
 const baObj=(K,id)=>K.objs.get(id),baAt=(K,pl)=>{for(const o of K.objs.values())if(o.ves&&o.pl===pl)return o;return null;};
 const baMineCup=K=>{const S=wkOn(K);if(S)for(const o of K.objs.values())if(o.ves&&o.pl==='h'&&o.hold===S.slot)return o;return null;};
@@ -668,7 +669,7 @@ function baInvite(K){if(MSG.told[K.id]||MSG.step!==9||!P.done||P.job||SHF.on||MS
 let _baI=11;
 addJob({flour:false,len:360,more:80,pay:'£70 to £180',
   ticket(i,r){return baTicket(this.K,i,r);},gap(i,crew){return[0,40,42,40,37,35,33,31][Math.min(7,i)]*(crew>1?.64:1);},
-  near(){const K=this.K;if(!K.sh)return false;if(K===BAK[0]&&(_baI-=.016)<0){if(_baI>-1){for(const q of BAK)if(q.sh)wkPlace(q.sh,'barista');}_baI=5;for(const q of BAK)baInvite(q);}return SHF.on&&SHF.on.job===this||Math.abs(K.sh.x-bodyX())<80&&Math.abs(K.sh.z-bodyZ())<80;},
+  near(){const K=this.K;if(!K.sh)return false;if(K===BAK[0]&&(_baI-=.016)<0){if(_baI>-1){for(const q of BAK)if(q.sh)wkPlace(q.sh,'barista');}_baI=5;for(const q of BAK)baInvite(q);}return K.sh.room.done&&(SHF.on&&SHF.on.job===this||Math.abs(K.sh.x-bodyX())<80&&Math.abs(K.sh.z-bodyZ())<80);},
   far(){const K=this.K;K.inside=false;K.spot=null;for(const q of WKP){q.t=9;q.s.visible=false;}wkHush(true);},
   at(){return this.K.sh;},way(){return this.K.way;},home(){return P.inside===this.K.sh||P.foot&&Math.hypot(this.K.sh.x-bodyX(),this.K.sh.z-bodyZ())<14;},
   tick(dt,live){baTick(this.K,dt,live);},

@@ -66,8 +66,17 @@ function makeMall(r){
   {const m=new THREE.Mesh(aw.build(),furnMat);m.castShadow=m.receiveShadow=true;g.add(m);}
   for(const x of[-11,0,11]){const m=new THREE.Mesh(new THREE.PlaneGeometry(14,8),poolMat);m.rotation.x=-Math.PI/2;m.position.set(x,.1,HD+3);m.renderOrder=2;g.add(m);POOLS.add(m);}
 
+  const inner=new THREE.Group();g.add(inner);inner.visible=false;
+  /* ---- what you can't walk through ---- */
+  const rx=r.oz,rz=-r.ox,rot=Math.atan2(r.ox,r.oz),RE=[[-HW,HW,-HB,-HB+.35],[-HW,-HW+.35,-HB,HD],[HW-.35,HW,-HB,HD],[-HW,-1.6,HD-.35,HD],[1.6,HW,HD-.35,HD],[-HW,-SF,-6.25,-5.98],[SF,HW,-6.25,-5.98],[-HW,-SF,-17.75,-17.2],[SF,HW,-17.75,-17.2],[-HW,-SF,-29.2,-28.6],[SF,HW,-29.2,-28.6],[-SF-.12,-SF+.05,-6.25,-4.5],[SF-.05,SF+.12,-6.25,-4.5]].concat(rects);
+  for(const[x0,x1,z0,z1]of RE){const lx=(x0+x1)/2,lz=(z0+z1)/2;addRect(r.x+lx*rx+lz*r.ox,r.z+lx*rz+lz*r.oz,(x1-x0)/2,(z1-z0)/2,rot);}
+  for(const[z0,z1]of[[-HD,HD],[-34,-HD],[-HB,-34]]){const v=(z0+z1)/2;addRoof(r.x+v*r.ox,r.z+v*r.oz,HW,(z1-z0)/2,rot);}for(const s of[-1,1])addRoof(r.x+(HD+.8)*r.ox+s*11*rx,r.z+(HD+.8)*r.oz+s*11*rz,5,.8,rot);
+  const sh={...r,g,inner,farW,rx,rz,rects:RE,fx:r.x+r.ox*(HD+1.5),fz:r.z+r.oz*(HD+1.5)};SHELLS.push(sh);MALLS.push(sh);
+  /* the shops that other parts of the game look for by type: found by the map, the GPS and Maud, but the way in is through here */
+  const dot=()=>new THREE.Object3D();for(const[type,name,u,v]of[['cafe','Aldbury Café',-10,-23.2],['games','Pixel Pit Games',10,-23.2],['bank','Aldmoor Bank',10,-11.7]])SHELLS.push({type,name,loc:r.loc,unit:sh,x:r.x+u*rx+v*r.ox,z:r.z+u*rz+v*r.oz,y:r.y,ox:r.ox,oz:r.oz,rx,rz,g:dot(),inner:dot(),farW:dot(),rects:[],fx:sh.fx,fz:sh.fz});
+  roomLater(sh,150,function*(){const rects=[];
   /* ---- inside ---- */
-  const inner=new THREE.Group();g.add(inner);let b=new Room();const box=(a,c,y0,y1,z0,z1,col,o)=>b.box(Math.min(a,c),y0,Math.min(z0,z1),Math.max(a,c),y1,Math.max(z0,z1),col,o),Q=(x0,z0,x1,z1,y0,y1,c)=>b.quad([x0,y0,z0],[x1,y0,z1],[x1,y1,z1],[x0,y1,z0],c),CR=0xf0e8d8;
+  let b=new Room();const box=(a,c,y0,y1,z0,z1,col,o)=>b.box(Math.min(a,c),y0,Math.min(z0,z1),Math.max(a,c),y1,Math.max(z0,z1),col,o),Q=(x0,z0,x1,z1,y0,y1,c)=>b.quad([x0,y0,z0],[x1,y0,z1],[x1,y1,z1],[x0,y1,z0],c),CR=0xf0e8d8;
   /* floors: pale stone with dark diamonds in the arcade, boards for the clothes, rubber for the helmets, chequers for the barber */
   const floor=(x0,x1,z0,z1,c,y)=>b.quad([x0,y||.03,z1],[x1,y||.03,z1],[x1,y||.03,z0],[x0,y||.03,z0],c);
   b.st(2);floor(-SF,SF,-4.5,id,0xd8d0c0);b.st(1);floor(-iw,-SF,-6,id,0xa87c52);b.st(2);floor(SF,iw,-6,id,0x6c7078);
@@ -107,6 +116,7 @@ function makeMall(r){
   const mirror=(x,z,rot,w,h,y)=>{b.at(x,y||.25,z,rot).st(7);b.box(-w/2-.07,-.07,0,w/2+.07,h+.07,.05,0x7a5230,true);b.st(6);const a=C(0xa9bcc4),d=C(0xdce8ea);for(let k=0;k<6;k++){const y0=h*k/6,y1=h*(k+1)/6;b.quad([-w/2,y0,.052],[w/2,y0,.052],[w/2,y1,.052],[-w/2,y1,.052],a.clone().lerp(d,k/5));}for(const q of[-.22,.12])b.quad([q*w,0,.054],[(q+.07)*w,0,.054],[(q+.27)*w,h,.054],[(q+.20)*w,h,.054],0xe8f2f4);b.m=null;};
   const seatB=(x,z,w,rot,c)=>{b.at(x,0,z,rot).st(0);b.box(-w/2,.36,-.24,w/2,.47,.24,c,true);b.st(9);for(const q of[-w/2+.12,w/2-.12])b.box(q-.03,0,-.2,q+.03,.36,.2,0x3a3d42);b.shade(0,0,w+.5,.9,.5);b.m=null;};
 
+  yield;
   /* ---- clothes ---- */
   {const c0=JACKETS.filter(j=>!j.nv).length;
     rail(-16.15,7.6,5.4,Math.PI/2,Array.from({length:14},(_,k)=>k%c0));rail(-16.15,.6,5.6,Math.PI/2,Array.from({length:15},(_,k)=>(k*5+3)%c0));rail(-11.2,6.1,2.2,0,[3,3,4,4,6,6,9]);rail(-11.2,1.2,2.2,0,[2,10,10,12,12,11,1]);
@@ -124,6 +134,7 @@ function makeMall(r){
     /* the floor of the window */
     b.st(7);b.box(-15.9,.031,9.95,-9.7,.16,11.6,0xd8c8a8,true);b.solids.push([-16,-9.6,9.9,11.7]);
     picMesh(inner,canTex(300,400,(c,w,h)=>{const q=c.createLinearGradient(0,0,0,h);q.addColorStop(0,'#3a2a5a');q.addColorStop(.6,'#e8812a');q.addColorStop(1,'#ffd98a');c.fillStyle=q;c.fillRect(0,0,w,h);c.fillStyle='#1b1230';c.beginPath();c.moveTo(0,h);c.lineTo(0,300);c.quadraticCurveTo(150,250,300,312);c.lineTo(300,h);c.fill();c.font='italic 900 52px Rubik, sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText('DRESS',w/2,92);c.fillText('FOR THE',w/2,146);c.fillText('SLIDE',w/2,200);}),1.35,1.8,-iw+.03,2.75,4.1,Math.PI/2);}
+  yield;
   /* ---- helmets ---- */
   {/* the wall of lids */
     b.st(7);b.box(6.2,.0,-5.98,16.2,.55,-5.35,0x2a2e35);for(const y of[.98,1.62,2.26]){b.st(7);b.box(6.2,y,-5.98,16.2,y+.05,-5.45,0x3a3f48,true);b.st(6);b.box(6.2,y-.02,-5.47,16.2,y,-5.445,0xffe2ae,true);}b.shade(11.2,-5.5,10.6,1.4,.5);b.solids.push([6.1,16.3,-6.1,-5.3]);
@@ -138,6 +149,7 @@ function makeMall(r){
     b.st(0);for(const s of[7.6,14.4])b.box(s-.05,.031,-1,s+.05,.036,9,0xffb347,true);b.plant(6.3,11,1.2,rn);b.plant(16.0,10.9,1.3,rn);b.st(7);b.box(7.6,.031,9.95,15.6,.16,11.6,0x2a2e35,true);b.solids.push([7.5,15.7,9.9,11.7]);
     for(const x of[8.6,10.2,11.8,13.4,14.8]){b.st(5);b.box(x-.22,.16,10.6,x+.22,x%1<.5?.95:.65,11.04,0xe6e8ea);}
     picMesh(inner,posterTex('MOTO 88',0),.95,1.35,iw-.03,2.75,-1.3,-Math.PI/2);picMesh(inner,posterTex('TT 1974',1),.95,1.35,iw-.03,2.75,-2.6,-Math.PI/2);}
+  yield;
   /* ---- who's about ---- */
   const who=(o,s)=>{b.people.push(look(rn,o));if(s)b.solid(o.x,o.z,.16,.16);};
   who({kind:'staff',top:0x7a2e3c,leg:0x2a2430,x:-7.3,z:-2.75,yaw:Math.PI,pose:3});who({kind:'staff',top:0x2c323a,leg:0x22252c,x:7.5,z:-2.85,yaw:Math.PI,pose:3});
@@ -161,6 +173,7 @@ function makeMall(r){
   front('x',-SF,-17.2,-6.25,-13.4,-10.0,0x1f4a44);front('x',SF,-17.2,-6.25,-13.6,-9.8,0x2f3a36);front('x',-SF,-28.6,-17.75,-26,-20.4,0x3f6054);front('x',SF,-28.6,-17.75,-25.6,-20.8,0x2a1f4a);
   const lights=(L,c)=>{for(const[x,z]of L){b.st(9);b.box(x-.95,IH2-.1,z-.17,x+.95,IH2,z+.17,0xd8dadc,true);b.st(6);b.box(x-.9,IH2-.115,z-.12,x+.9,IH2-.1,z+.12,c||0xfff6e6,true);}};
   const cashpoint=(x,z,rot)=>{b.at(x,0,z,rot).st(9);b.box(-.42,0,0,.42,1.95,.30,0x24443c,true);b.box(-.36,.95,.30,.36,1.05,.44,0x9ea3a8,true);b.st(6);b.quad([-.24,1.15,.305],[.24,1.15,.305],[.24,1.52,.302],[-.24,1.52,.302],0x7ab8d8);b.quad([-.40,1.62,.306],[.40,1.62,.306],[.40,1.90,.306],[-.40,1.90,.306],0x2a9a6a);b.st(0);for(let i=0;i<9;i++)b.cbox(-.09+(i%3)*.06,1.056,.33+Math.floor(i/3)*.035,.04,.01,.024,0x2a2c30);b.box(.12,1.05,.32,.28,1.062,.36,0x15171c);b.m=null;};
+  yield;
   /* the barber, moved round from the end of the arcade */
   unit(-.95,-11.72,Math.PI/2,U=>{b.st(0);floor(-SF+.03,SF-.03,-id,-4.63,0xe6e2d8);for(let i=0;i<14;i++)for(let j=0;j<9;j++)if((i+j)%2){const w=2*SF/14,d=(id-4.5)/9;floor(-SF+i*w,-SF+(i+1)*w,-id+j*d,-id+(j+1)*d,0x26282c,.032);}
     b.st(5);b.quad([-SF,IH2,-id],[SF,IH2,-id],[SF,IH2,-4.6],[-SF,IH2,-4.6],0xf3efe6);wall(-SF+.03,-id,SF-.03,-id,WB,0x1f4a44,8);wall(-SF+.03,-4.6,-SF+.03,-id,WB,0x1f4a44,8);wall(SF-.03,-id,SF-.03,-4.6,WB,0x1f4a44,8);lights([[-3,-8.2],[3,-8.2]]);
@@ -179,6 +192,7 @@ function makeMall(r){
     for(const s of[-1,1]){const x=s*2.35,z=-4.22;b.st(9);b.tube([x,1.45,z],[x,1.55,z],.10,.10,14,0xc8ccd0,true);b.tube([x,2.45,z],[x,2.55,z],.10,.07,14,0xc8ccd0,true);b.ball(x,2.60,z,.075,0xc8ccd0);b.box(x-.03,1.9,z-.3,x+.03,2.0,z,0x8a8f96);b.st(0);for(let j=0;j<20;j++)for(let i=0;i<12;i++){const a=i/12*6.2832,d=(i+1)/12*6.2832,y0=1.55+j*.045,y1=y0+.045,w=((i/12*2+j/10)%1+1)%1,c=w<.25?0xc4282a:w<.5?0xf4f0e6:w<.75?0x2f5fa8:0xf4f0e6;b.quad([x+Math.cos(d)*.075,y0,z+Math.sin(d)*.075],[x+Math.cos(a)*.075,y0,z+Math.sin(a)*.075],[x+Math.cos(a)*.075,y1,z+Math.sin(a)*.075],[x+Math.cos(d)*.075,y1,z+Math.sin(d)*.075],c);}}
 who({kind:'staff',top:0xe8e4d8,leg:0x1f4a44,x:-3.2,z:-8.42,yaw:0,pose:3},1);who({kind:'staff',top:0xe8e4d8,leg:0x1f4a44,x:1.5,z:-7.4,yaw:2.6,pose:0},1);
   who({kind:'hood',x:-3.2,y:.03,z:-9.35,yaw:0,pose:10.3});who({kind:'casual',x:-4.98,y:.0,z:-7.2,yaw:-Math.PI/2,pose:11});});
+  yield;
   /* ---- Aldmoor Bank ---- */
   unit(SF,-11.72,-Math.PI/2,U=>{shop(2,0xcfc8b8,0xe2dac6,0x4a2f1f,4,11.05);lights([[-3,-3.2],[3,-3.2],[0,-8.8]]);
     board('ALDMOOR BANK','Minding your pennies since 1871','#1f3a34','#ffd98a',4.7,0,3.48,.17,0,U);
@@ -191,6 +205,7 @@ who({kind:'staff',top:0xe8e4d8,leg:0x1f4a44,x:-3.2,z:-8.42,yaw:0,pose:3},1);who(
     for(const x of[-4.6,4.6]){b.st(5);b.tube([x,0,-4.6],[x,IH2,-4.6],.25,.22,18,0xe4e0d4);b.box(x-.33,0,-4.93,x+.33,.22,-4.27,0xd6d0c0,true);b.box(x-.31,IH2-.22,-4.91,x+.31,IH2,-4.29,0xd6d0c0);b.solid(x,-4.6,.3,.3);}
     b.st(7);b.box(2.4,.72,-3.0,4.6,.77,-2.0,0x5a3822,true);for(const x of[2.5,4.5])b.box(x-.05,0,-2.95,x+.05,.72,-2.05,0x4a2f1f);b.shade(3.5,-2.5,2.8,1.8,.5);b.solid(3.5,-2.5,1.1,.5);b.st(0);b.box(3.1,.77,-2.7,3.4,.785,-2.3,0xf0ece2);b.chair(3.5,-3.5,Math.PI,0x24443c);b.chair(3.2,-1.5,0,0x24443c);b.people.push(look(rn,{x:3.5,y:-.01,z:-3.45,yaw:Math.PI,pose:10,kind:'staff',top:0x24443c}),look(rn,{kind:'coat',x:-1.0,z:-6.1,yaw:0,pose:0}));b.solid(-1,-6.1,.16,.16);
     cashpoint(-4.7,-1.2,Math.PI/2);cashpoint(-4.7,-2.5,Math.PI/2);b.solids.push([-5.5,-4.35,-3,-.7]);picMesh(U,landscapeTex(0),1.5,1.05,5.44,2.3,-2.5,-Math.PI/2);b.plant(4.8,-1.0,1.1,rn);b.plant(-4.8,-6.1,1.0,rn);});
+  yield;
   /* ---- the Aldbury Café, with half its tables out in the arcade ---- */
   const cafeSet=(U,x,z,n)=>{b.roundTable(x,z,.43);for(let k=0;k<n;k++){const a=k/n*6.283+.4,cx=x+Math.cos(a)*.74,cz=z+Math.sin(a)*.74;b.chair(cx,cz,Math.atan2(Math.cos(a),Math.sin(a)));if(rn()<.42)b.people.push(look(rn,{x:x+Math.cos(a)*.70,y:-.01,z:z+Math.sin(a)*.70,yaw:Math.atan2(Math.cos(a),Math.sin(a)),pose:rn()<.3?11:10}));}foodAt(U,rn()<.5?'mug':'cup-coffee',x+.14,.77,z+.1,.12,rn()*6);foodAt(U,['cookie-chocolate','muffin','croissant','cake'][Math.floor(rn()*4)],x-.12,.77,z-.08,.13,rn()*6);};
   unit(-SF,-23.2,Math.PI/2,U=>{shop(1,0x9a6b45,0xe6d6b4,0x5b7c6e,4,11.05);board('ALDBURY CAFÉ','Bacon rolls, proper tea, no rush','#3f6054','#f3e6c8',4.7,0,3.48,.17,0,U);
@@ -204,6 +219,7 @@ who({kind:'staff',top:0xe8e4d8,leg:0x1f4a44,x:-3.2,z:-8.42,yaw:0,pose:3},1);who(
     b.st(4);b.box(4.75,0,-6.4,5.45,.42,-1.2,0x5a3b28);b.st(0);b.box(4.72,.42,-6.4,5.45,.52,-1.2,0x8a3b32,true);b.box(5.3,.52,-6.4,5.45,1.1,-1.2,0x8a3b32);b.solids.push([4.72,5.5,-6.4,-1.2]);
     for(const x of[-3.6,-.6,3.6]){b.st(0);b.tube([x,2.8,-4.2],[x,IH2,-4.2],.007,.007,4,0x1c1c1c);b.st(9);b.tube([x,2.55,-4.2],[x,2.8,-4.2],.24,.05,16,0xc48a35);b.st(6);b.quadDisc(x,2.58,-4.2,.18,0xffd08a);}lights([[-2,-9.0],[2.4,-9.0]]);b.plant(-4.8,-1.0,1.2,rn);picMesh(U,landscapeTex(1),1.4,1.05,-5.43,2.2,-4,Math.PI/2);});
   for(const[x,z]of[[-3.35,-19.4],[-3.35,-22.4],[-3.35,-25.3]])cafeSet(inner,x,z,3);
+  yield;
   /* ---- Pixel Pit Games ---- */
   unit(SF,-23.2,-Math.PI/2,U=>{const N=[0xff4f9a,0x47d6ff,0xffb347,0x7cf2a0,0xb98aff];shop(3,0x241c46,0x33275f,0x1f1840,0,11.05,0x1a1433);board('PIXEL PIT GAMES','New games for your phone','#120c26','#ff5fa8',4.7,0,3.48,.17,0,U);lights([[-3,-3.6],[3,-8.4]],0xcdb6ff);
     /* cabinets down the left, screens alive */
@@ -219,22 +235,17 @@ who({kind:'staff',top:0xe8e4d8,leg:0x1f4a44,x:-3.2,z:-8.42,yaw:0,pose:3},1);who(
     b.at(1.2,0,-4.6,0).st(0);b.box(-1.0,0,-.3,1.0,.55,.3,0x2a2150);b.box(-.85,.55,-.08,.85,1.55,.02,0x101014);b.st(10,75);b.quad([-.78,.62,.025],[.78,.62,.025],[.78,1.48,.025],[-.78,1.48,.025],0xffffff);b.shade(0,0,2.8,1.4,.55);b.m=null;b.solid(1.2,-4.6,1.0,.3);for(const[x,c]of[[.6,0xff4f9a],[1.9,0x47d6ff]]){b.st(0);b.ball(x,.24,-2.9,.46,_gc.set(c).multiplyScalar(.72).clone(),.27);b.ball(x,.42,-2.63,.36,_gc.set(c).multiplyScalar(.66).clone(),.26);b.shade(x,-2.85,1.5,1.5,.6);b.solid(x,-2.85,.32,.32);}b.people.push(look(rn,{kind:'hood',x:1.9,y:-.20,z:-3.1,yaw:0,pose:10}));
     picMesh(U,lbT,2.1,2.62,5.42,2.15,-3.4,-Math.PI/2);b.st(6);b.box(5.40,.80,-4.55,5.46,.85,-2.25,0x47d6ff);b.box(5.40,3.45,-4.55,5.46,3.50,-2.25,0x47d6ff);for(const z of[-4.55,-2.30])b.box(5.40,.80,z,5.46,3.50,z+.05,0x47d6ff);
     ['BRAWL','DRAGON','SPACE'].forEach((t,k)=>picMesh(U,posterTex(t,[0,2,3][k]),.85,1.2,5.42,2.4,-5.4-k*1.1,-Math.PI/2));b.st(6);for(const s of[-1,1])b.box(s*5.38-.03,4.3,-10.9,s*5.38+.03,4.35,-.3,0xff5fa8);b.box(-5.4,4.3,-11.0,5.4,4.35,-10.95,0x47d6ff);});
+  yield;
   /* a cash machine on the corner of the bank, for people in a hurry, and a bench opposite */
   cashpoint(SF-.05,-5.35,-Math.PI/2);b.solids.push([5.05,5.6,-5.9,-4.8]);b.st(7);b.box(-5.35,.38,-6.1,-4.85,.46,-4.7,0x7a4c2c,true);for(const z of[-5.75,-5.05])b.seat(-5.07,z,-Math.PI/2,.46);b.st(9);for(const z of[-6,-4.8])b.box(-5.3,0,z-.03,-4.9,.38,z+.03,0x3a3d42);b.solids.push([-5.4,-4.8,-6.15,-4.65]);
   /* out in the arcade: planters low enough to see over, shoppers */
   for(const z of[-9.2,-15]){b.st(8);b.box(-.95,0,z-.42,.95,.46,z+.42,0x8fb0a8);b.st(0);b.box(-.88,.45,z-.35,.88,.465,z+.35,0x33251b,true);for(let k=0;k<26;k++){const x=(rn()-.5)*1.6,Z=z+(rn()-.5)*.55,y=.5+rn()*.16;b.cbox(x,y,Z,.13,.18,.13,[0x4c6b32,0x5c7a34,0x3f5c2c,0xd8503f,0xf0c23a,0xe8e4d8][k%6]);}b.shade(0,z,2.7,1.6,.5);b.solids.push([-.95,.95,z-.42,z+.42]);}
   who({kind:'coat',x:2.8,z:-9.4,yaw:-2.0,pose:0},1);who({kind:'casual',x:2.2,z:-10.1,yaw:.9,pose:0},1);who({kind:'hood',x:3.4,z:-20.3,yaw:-1.7,pose:1},1);who({kind:'casual',x:-2.6,z:-13.9,yaw:1.2,pose:0},1);who({kind:'coat',x:1.5,z:-26.8,yaw:.2,pose:0},1);
   finish(b,mallMat2);
+  yield;
   /* ---- the cinema across the end ---- */
   cineBuild({g,inner,r,rects,solids,SF,HW,HB,IH2,H,CR,who:null});
-  inner.visible=false;
-  /* ---- what you can't walk through ---- */
-  const rx=r.oz,rz=-r.ox,rot=Math.atan2(r.ox,r.oz),RE=[[-HW,HW,-HB,-HB+.35],[-HW,-HW+.35,-HB,HD],[HW-.35,HW,-HB,HD],[-HW,-1.6,HD-.35,HD],[1.6,HW,HD-.35,HD],[-HW,-SF,-6.25,-5.98],[SF,HW,-6.25,-5.98],[-HW,-SF,-17.75,-17.2],[SF,HW,-17.75,-17.2],[-HW,-SF,-29.2,-28.6],[SF,HW,-29.2,-28.6],[-SF-.12,-SF+.05,-6.25,-4.5],[SF-.05,SF+.12,-6.25,-4.5]].concat(rects,solids);
-  for(const[x0,x1,z0,z1]of RE){const lx=(x0+x1)/2,lz=(z0+z1)/2;addRect(r.x+lx*rx+lz*r.ox,r.z+lx*rz+lz*r.oz,(x1-x0)/2,(z1-z0)/2,rot);}
-  for(const[z0,z1]of[[-HD,HD],[-34,-HD],[-HB,-34]]){const v=(z0+z1)/2;addRoof(r.x+v*r.ox,r.z+v*r.oz,HW,(z1-z0)/2,rot);}for(const s of[-1,1])addRoof(r.x+(HD+.8)*r.ox+s*11*rx,r.z+(HD+.8)*r.oz+s*11*rz,5,.8,rot);
-  const sh={...r,g,inner,farW,rx,rz,rects:RE,fx:r.x+r.ox*(HD+1.5),fz:r.z+r.oz*(HD+1.5)};SHELLS.push(sh);MALLS.push(sh);
-  /* the shops that other parts of the game look for by type: found by the map, the GPS and Maud, but the way in is through here */
-  const dot=()=>new THREE.Object3D();for(const[type,name,u,v]of[['cafe','Aldbury Café',-10,-23.2],['games','Pixel Pit Games',10,-23.2],['bank','Aldmoor Bank',10,-11.7]])SHELLS.push({type,name,loc:r.loc,unit:sh,x:r.x+u*rx+v*r.ox,z:r.z+u*rz+v*r.oz,y:r.y,ox:r.ox,oz:r.oz,rx,rz,g:dot(),inner:dot(),farW:dot(),rects:[],fx:sh.fx,fz:sh.fz});
+  return rects.concat(solids);});
 }
 for(const r of SHELL_REQ)if(r.type==='mall')makeMall(r);
 
@@ -245,7 +256,7 @@ function bakeInto(b,geo,mx){const P_=geo.attributes.position,N=geo.attributes.no
 function mannequin(b,look,x,y,z,yaw,lid){const kit=courierKit(look,BIKE_COL,true),c=makeCourier({fp:true,kit});c.back=false;c.seed=2;courierWalk(c,0,0,false);c.g.position.set(x,y,z);c.g.rotation.y=yaw;c.g.scale.setScalar(BUILDS[look[0]].h);c.g.updateMatrixWorld(true);c.g.traverse(m=>{if(m.isMesh)bakeInto(b,m.geometry,m.matrixWorld);});
   const h=new THREE.Matrix4().makeTranslation(0,1.6355,-.02).premultiply(c.g.matrixWorld);if(lid)bakeInto(b,kit.G.lid,h);{const p=new Tint(),W=new THREE.Color(.90,.87,.80);pkSheet(p,[[-.215,.050],[-.10,.044],[-.098,.044]].map(([q,w])=>pkRing(14,q,w,w,w,0,.006)),W);if(!lid)pkSheet(p,HEADT.map(r=>pkRing(20,r[0],Math.max(0,r[1]-.004),r[2]*.92,r[3]>0?r[3]*.96:r[3])),W);else pkSheet(p,[[-.21,.06],[-.10,.05]].map(([q,w])=>pkRing(14,q,w,w,w)),W);const G=p.build();bakeInto(b,G,h);G.dispose();}
   b.st(9);b.tube([x,y,z],[x,y+.02,z],.24,.24,20,0x9ea3a8,true);b.st(0);kit.dispose();}
-function mallTick(){if(!MALLS.length)return;const sh=MALLS[0];
+function mallTick(){if(!MALLS.length)return;const sh=MALLS[0];if(!sh.room.done)return;
   if(sh.vault)sh.vault.emissiveIntensity=FX.night.value*.75;
   if(sh.stocked||Math.hypot(sh.x-bodyX(),sh.z-bodyZ())>170)return;
   if(!sh.stk){const b=sh.stk=new Room();b.st(0);const M=(...a)=>mallJobs.push(()=>mannequin(b,...a)),L=(i,x,y,z,ry)=>mallJobs.push(()=>{const G=helmetGeo(i,BIKECOLS[(i*3+COOP.col)%8][1]);bakeInto(b,G,new THREE.Matrix4().makeRotationY(ry).setPosition(x,y+.142,z));G.dispose();});

@@ -232,6 +232,8 @@ const YARD_BITS=[];
 norvaleTowns();      /* everything in Aldmoor has its plot by now */
 nvBikePlot();        /* Kolb & Hound, nvbikes.js */
 placeNvHomes();      /* js/nvhomes.js: keep it last of the walk-in places, just before the rows of chalets */
+for(const L of LANDX)if(L.plots)L.plots();      /* js/lands.js: well, last but for the countries to come */
+if(LANDX.length)for(const l of LOCS){l.land=landOf(l.x,l.z);if(l.type==='town'&&!towns.includes(l))towns.push(l);}
 {
   const rand=mulberry(4242);const R=(a,b)=>a+(b-a)*rand();
   for(const r of ROADS){
@@ -246,6 +248,7 @@ placeNvHomes();      /* js/nvhomes.js: keep it last of the walk-in places, just 
       if(dc>pl.R*reach&&!ind){next=p.s+20;continue;}
       /* what kind of building belongs here */
       let kind,w,d,h,step;const u=dc/pl.R;
+      if(pl.land&&LANDX.length&&LANDS[pl.land].row){const q=LANDS[pl.land].row(pl,u,R,rand);if(!q){next=p.s+20;continue;}({kind,w,d,h,step}=q);}else
       if(pl.land){const big=pl.type==='town'&&u<.55||pl.name==='Edelfirn'&&rand()<.35;kind='chalet';w=big?R(14,19):R(10,13.5);d=big?R(12,15):R(9.5,12);h=big?R(10.5,14):R(6.5,9.5);step=w+(big?R(4,7):R(7,16));if(rand()<(big?.06:.16)){next=p.s+step;continue;}}else
       if(ind){kind=ind.type==='industrial'?'ind':'retail';w=R(26,38);d=R(22,32);h=R(10,14);step=45;}
       else if(pl.type==='city'&&u<.36){kind='tall';w=R(24,31);d=R(20,27);h=rand()<.2?R(46,95):R(16,34);step=33;}
@@ -349,6 +352,7 @@ function alpItems(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=
   for(const t of NVTREES)if(Math.floor(t.x/TILE)===ti&&Math.floor(t.z/TILE)===tj)out.push({...t,y:groundH(t.x,t.z)-.3});
   return out;}
 function natureItems(ti,tj){
+  {const L=LANDX.length&&landX(ti*TILE+9,tj*TILE+9);if(L)return L.items?L.items(ti,tj):[];}
   if(tj*TILE<NV_Z)return alpItems(ti,tj);
   const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*TILE,out=[];
   const tryAt=(x,z,kind,size,margin)=>{
@@ -436,7 +440,7 @@ const _cwp=new THREE.Vector3();
 function cullTileExtras(cam){
   cam.updateMatrixWorld();_pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_frus.setFromProjectionMatrix(_pm);const cp=cam.getWorldPosition(_cwp);
   for(const[k,t]of TILES){if(!t.extras)continue;const[ti,tj]=k.split(',').map(Number);
-    _tb.min.set(ti*TILE-40,-50,tj*TILE-40);_tb.max.set((ti+1)*TILE+40,tj*TILE<NV_Z?1500:330,(tj+1)*TILE+40);
+    _tb.min.set(ti*TILE-40,-50,tj*TILE-40);_tb.max.set((ti+1)*TILE+40,tj*TILE<NV_Z?1500:LANDX.length&&landX(ti*TILE+9,tj*TILE+9)?LANDS[landOf(ti*TILE+9,tj*TILE+9)].top:330,(tj+1)*TILE+40);
     /* buildings fade into the fog beyond ~1.7 km, trees and lamps sooner, so don't draw them */
     const d=Math.hypot((ti+.5)*TILE-cp.x,(tj+.5)*TILE-cp.z),inView=_frus.intersectsBox(_tb);
     t.extras.forEach((o,i)=>{if(!o)return;o.visible=inView&&(TILE_HOOKS[i]===BUILDING_HOOK||o.userData.flora&&(d<2050||tj*TILE>=NV_Z)||o.userData.long||d<1500);if(o.userData.flora&&o.visible)floraLod(o,d);});}

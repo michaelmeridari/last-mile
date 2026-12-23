@@ -38,7 +38,7 @@ function cocoaMenu(){openMenu('Crumb & Cocoa',[
   {label:'A box of chocolates',sub:'For somebody at home, you tell yourself',price:'£9',act:hallBuy('A box of chocolates',9,10,'You\'ve eaten the first layer already')}]);}
 const chestnuts=()=>openMenu('Hot chestnuts',[{label:'A bag of chestnuts',sub:'Hot in your pockets, hot in your mouth',price:'£3',act:hallBuy('Bag of hot chestnuts',3,45,'Mind, they\'re hot')},{label:'Just warming my hands',sub:'Nobody minds',act:()=>{P.warm=Math.min(100,P.warm+6);closeBoard();}}]);
 
-function buildNvHall(){
+function*buildNvHall(){
   const{W,D,PX,GY,z0:SZ0,z1:SZ1}=HALL,s0=NVSITES.nvhall,B=nvBuilding('nvhall','Varnholt Market Hall'),g=B.g,rn=mulberry(2505),C=h=>new THREE.Color(h),IX=W-.35,IZ=D-.35,FX_=PX+.32,CH=3.66;
   B.stairs={x0:-1.7,x1:1.7,z0:SZ0,z1:SZ1,ya:.06,yb:GY+.06};
   const tim=0x6e4a2c,timD=0x4a2f1c,timL=0x8a6038,sn=0xb9c4d4,stone=0xa09684,maroon=0x7a2434;
@@ -54,6 +54,7 @@ function buildNvHall(){
   /* a base of big stones, corner posts, and a beam along the first floor */
   for(const s of[-1,1]){e.box(Math.min(s*W,s*(W+.18)),-1.4,-D-.18,Math.max(s*W,s*(W+.18)),.55,D+.18,0x8b857a,true);for(const z of[-D,D-.45])e.box(s>0?W-.4:-W-.12,0,z-.12,s>0?W+.12:-W+.4,HALL.EV,z+.57,timD);e.box(Math.min(s*2.4,s*W),-1.4,D-.1,Math.max(s*2.4,s*W),.55,D+.18,0x8b857a,true);e.box(Math.min(s*2.4,s*W),3.42,D,Math.max(s*2.4,s*W),3.72,D+.14,timD,true);}
   e.box(-W-.18,-1.4,-D-.2,W+.18,.55,-D+.1,0x8b857a,true);
+  yield;
   /* frames, bars and glass */
   const pane=(a,c,y0,y1,n,zz)=>{const z=zz||D;for(const[p,q,r,t]of[[a-.1,a+.03,y0-.1,y1+.1],[c-.03,c+.1,y0-.1,y1+.1],[a,c,y0-.12,y0+.03],[a,c,y1-.03,y1+.12]])e.box(p,r,z-.28,q,t,z+.09,0xe6dfcc,true);for(let i=1;i<n;i++){const x=lerp(a,c,i/n);e.box(x-.03,y0,z-.2,x+.03,y1,z-.06,0xe6dfcc);}e.box(a,lerp(y0,y1,.72)-.025,z-.2,c,lerp(y0,y1,.72)+.025,z-.06,0xe6dfcc);
     gl.quad([a,y0,z-.13],[c,y0,z-.13],[c,y1,z-.13],[a,y1,z-.13],0xffffff);far.quad([a,y0,z-.11],[c,y0,z-.11],[c,y1,z-.11],[a,y1,z-.11],0xffffff);};
@@ -76,6 +77,7 @@ function buildNvHall(){
     const c0=s>0?3.5:-19.6,c1=s>0?19.6:-3.5;e.quad([c0,3.12,D+2.1],[c1,3.12,D+2.1],[c1,3.82,D],[c0,3.82,D],sC,[[0,0,8,seed],[16,0,8,seed],[16,2,8,seed],[0,2,8,seed]]);e.quad([c1,2.96,D+2.1],[c0,2.96,D+2.1],[c0,3.62,D],[c1,3.62,D],timL);e.quad([c0,2.94,D+2.12],[c1,2.94,D+2.12],[c1,3.14,D+2.12],[c0,3.14,D+2.12],0x7a4c2c);for(const z of[c0,c1])for(const f of[1,-1]){const a=[z,2.96,D+2.1],b=[z,3.1,D+2.1],c=[z,3.82,D],d=[z,3.62,D];f>0?e.quad(a,d,c,b,0x7a4c2c):e.quad(a,b,c,d,0x7a4c2c);}
     for(let i=0;i<26;i++){const x=lerp(c0+.2,c1-.2,(i+rn()*.6)/26),l=.08+.34*rn()*rn();e.tube([x,2.95,D+2.1],[x,2.95-l,D+2.1],.03,.003,4,0xc8d8e6);}
     for(const x of[4.0,8.0,13.8,19.2]){e.box(s*x-.09,0,D+1.86,s*x+.09,2.98,D+2.04,timD);e.tube([s*x,2.3,D+1.95],[s*x+(x>19?-1:1)*s*.6,2.95,D+1.95],.05,.05,5,timD);}}
+  yield;
   /* the way in: a stone arch with two great doors standing open */
   for(const s of[-1,1]){e.box(s*2.4-(s>0?0:.55),-1,D-.35,s*2.4+(s>0?.55:0),3.35,D+.42,0xb4ab9a);for(let k=0;k<7;k++)e.box(s*2.4-(s>0?.03:.62),k*.48,D-.36,s*2.4+(s>0?.62:.03),k*.48+.44,D+.46,k%2?0xbdb4a2:0xa89f8e);
     {const x=s*2.42,L=[];e.at(x,0,D+.42,s>0?-1.25:1.25+Math.PI);for(let k=0;k<6;k++)e.box(.05+k*.38,.05,-.05,.05+k*.38+.36,3.15,.05,k%2?0x7a4c2c:0x6e4326);for(const y of[.5,1.6,2.7]){e.box(.05,y,-.075,2.3,y+.14,.075,0x24201c,true);}for(const f of[-1,1])e.tube([1.98,1.45,f*.07],[1.98,1.15,f*.10],.02,.02,6,0xc9a45a);e.m=null;}}
@@ -90,7 +92,9 @@ function buildNvHall(){
   /* the forecourt: flagstones, spruces with lights on, benches and lamps */
   const F1=D+s0.gap-.2,out=[];e.box(-W,-.6,D-.1,W,.045,F1,0x8f897d,true);for(let x=-W+1.6;x<W;x+=1.6)e.box(x-.015,.045,D+.2,x+.015,.048,F1,0x767064);for(let z=D+1.2;z<F1;z+=1.2)e.box(-W,.045,z-.015,W,.048,z+.015,0x767064);
   for(const s of[-1,1]){const x=s*3.15,z=D+3.1;e.box(x-.42,0,z-.42,x+.42,.62,z+.42,0x6a4529);out.push([x-.5,x+.5,z-.5,z+.5]);NF.spruce(e,x,.5,z,2.7,.85,{n:7,snow:1});for(const X0 of[10.9,16.4]){const x=s*X0,z=D+3.3;e.box(x-.95,.40,z-.24,x+.95,.47,z+.22,0x7a4c2c,true);e.box(x-.95,.62,z-.28,x+.95,.95,z-.22,0x7a4c2c,true);for(const q of[-.8,.8])e.box(x+q-.05,0,z-.26,x+q+.05,.62,z+.2,timD);for(const q of[-.45,.45])e.seat(x+q,z,Math.PI,.47);out.push([x-.95,x+.95,z-.3,z+.24]);}for(const x of[4.0,8.0,13.8,19.2])out.push([s*x-.1,s*x+.1,D+1.85,D+2.05]);}
+  yield;
   const em=new THREE.Mesh(e.build(),blockMat);em.castShadow=em.receiveShadow=true;g.add(em);B.ext=em;
+  yield;
   /* lamps that come on after dark, and the light on the snow */
   {const q=new GB();for(const s of[-1,1]){for(const x of[4.0,8.0,13.8,19.2])q.cbox(s*x,2.55,D+2.16,.16,.26,.16,0xffffff,true);for(let i=0;i<44;i++){const x=X*(i+.5)/44;q.cbox(s*x,hallRoof(x)-.72+.10*Math.sin(i*1.5),zf+.02,.07,.09,.07,0xffffff,true);}{const x=s*3.15,z=D+3.1;for(let k=0;k<26;k++){const t=k/26,a=k*2.4,r=.80*(1-t)+.05;q.cbox(x+Math.cos(a)*r,.95+t*2.1,z+Math.sin(a)*r,.05,.05,.05,0xffffff,true);}}}g.add(new THREE.Mesh(q.build(),lampHeadMat));
    for(const x of[-13,0,13]){const m=new THREE.Mesh(new THREE.PlaneGeometry(16,10),poolMat);m.rotation.x=-Math.PI/2;m.position.set(x,.1,D+3.4);m.renderOrder=2;g.add(m);POOLS.add(m);}}
@@ -99,6 +103,7 @@ function buildNvHall(){
   for(const[s,t,sub,c]of[[-1,'Firn & Fjell','Proper cold weather clothes','#1f3f46'],[1,'Crumb & Cocoa','Bread, chocolate, a sit down','#6a3420']])sign(nvPaint(t,sub,c,'#f4e6c4',5.2,.78),5.2,.78,s*13.8,4.32,D+.05);
   const farM=new THREE.Mesh(far.build(),hGlow);g.add(farM);
 
+  yield;
   /* ---- 2. inside: levels, with a mesh for each stretch ---- */
   const LV=(y,ch)=>{const L={y,ch,g:new THREE.Group(),inner:new THREE.Group(),rects:[],wins:[],nv:[],areas:[]};L.g.position.y=y;L.g.add(L.inner);g.add(L.g);B.levels.push(L);return L;},L0=LV(.06,CH),L1=LV(GY+.06,3);
   L0.glass=new THREE.Mesh(gl.build(),paneMat);L0.glass.renderOrder=3;g.add(L0.glass);L0.far=farM;
@@ -117,6 +122,7 @@ function buildNvHall(){
   const who=(o,s)=>{b.people.push(look(rn,o));if(s)b.solid(o.x,o.z,.17,.17);};
   const lamp=(x,y,z,top,s)=>NF.lantern(b,x,y,z,top,s);
 
+  yield;
   /* ---- the middle ---- */
   part(0,[[0,2.2,6.2,1.9],[0,5.2,6.2,1.5],[0,5.4,-1,1.3],[-5.4,5,10.4,1.4],[5.4,5,10.4,1.4],[-5.4,5,2,1.3],[5.4,5,2,1.3],[-5.4,5,-6.4,1.3],[5.4,5,-6.4,1.3],[0,5,-12.6,1.3]],[[0,7.2,13.8,1.25],[-3.6,6.4,13.6,1.2],[3.6,6.4,13.6,1.2],[0,1.7,13.4,.9]],16,()=>{
     flat(-PX-.3,PX+.3,-IZ,IZ,.03,2,0xb0a591);
@@ -165,6 +171,7 @@ function buildNvHall(){
     pic(canTex(1024,384,(c,w,h)=>{const r=mulberry(99),tree=alps(c,w,h,r,{rows:3,y:.62,sky:['#24508a','#8cbcd8','#f6d2a0']});c.fillStyle='#f4f8fb';c.fillRect(0,h*.86,w,h);c.strokeStyle='#c9a45a';c.lineWidth=16;c.strokeRect(8,8,w-16,h-16);}),7.2,2.7,0,7.0,-IZ+.05,0);
   },0x84765f);
 
+  yield;
   /* ---- downstairs, on the left: Firn & Fjell, then Edge & Wedge ---- */
   const winF=[[9.2,13.2,.72,3.1],[14.4,18.6,.72,3.1]];
   const shell=(sd,z0,z1,fl,o,h,fr)=>{const x0=sd*FX_,x1=sd*IX,a=Math.min(x0,x1),c=Math.max(x0,x1);flat(a,c,z0,z1,.03,...fl);flat(a,c,z0,z1,h,5,o.c||0xeae0ca,true);wall('z',x1,-sd,z0,z1,h,o);
@@ -199,6 +206,7 @@ function buildNvHall(){
     L.areas.push({a:[-19.7,-8.4,-IZ,.8],p:'E: Try on ski wear',f:()=>openStyle('skiwear')});
   });
 
+  yield;
   /* ---- downstairs, on the right: the bakery, the hairdresser, the bank ---- */
   part(0,[[11,2.7,12.2,1.2],[16.4,2.7,12.2,1.2],[11,2.7,7.8,1.2],[16.4,2.7,8.4,1.3],[11,2.6,2.6,1.2],[16.4,2.6,2.6,1.2],[13.6,2.6,-1.4,1.1],[11,2.7,-7,1.15],[16.4,2.7,-7,1.15],[13.6,2.7,-12,1.15]],[[11.2,1.9,13.6,1.2],[16.5,1.9,13.6,1.2]],CH,()=>{
     shell(1,5.0,IZ,[2,0xb59a7a],{w:[5,0xecdcb8],d:[4,0x7a4a2c]},CH,true);front(1,5.0,IZ,5.6,8.9,0x6a3420,'Crumb & Cocoa','Bread, chocolate, a sit down');
@@ -235,6 +243,7 @@ function buildNvHall(){
     pic(canTex(256,312,(c,w,h)=>{c.fillStyle='#e6dcc6';c.fillRect(0,0,w,h);norvCrest(c,w/2,h/2,270);}),1.1,1.35,IX-.03,2.4,-10.6,-Math.PI/2);for(const[x,z]of[[11,-7],[17.4,-8],[13.2,-12]])lamp(x,2.75,z,CH,1);
     L.nv.push({x:14.7,z:-9.6,r:2.6,p:'E: Speak to the bank',f:()=>bankMenu('Bank of Norvale')});
   });
+  yield;
   L0.zones=[[-IX,IX,-IZ,IZ],[-2.35,2.35,IZ-.1,D+.3]];L0.ok=(x,z)=>L0.zones.some(q=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3]);
   L0.rects.push([-W,-2.4,IZ,D],[2.4,W,IZ,D],[-W,W,-D,-IZ],[-W,-IX,-D,D],[IX,W,-D,D],[-IX,-FX_,.8,.95],[-IX,-FX_,-IZ-.1,-IZ],[FX_,IX,4.85,5.0],[FX_,IX,-3.55,-3.4]);
 
@@ -271,6 +280,7 @@ function buildNvHall(){
      for(const z of[-2.4,-7,-12])lamp(-15.4,2.1,z,2.75,.9);L.areas.push({a:[-IX,-11.2,-IZ,.5],p:'E: Things for your phone',f:()=>edelMenu()});}
     who({kind:'coat',x:-9.0,z:3.0,yaw:-Math.PI/2,pose:0},1);
   });
+  yield;
   part(1,[[15.4,2.3,12,1.1],[15.4,2.3,8,1.1],[15.4,2.3,3.4,1.1],[15.4,2.3,-2.4,1.2],[15.4,2.3,-7,1.2],[15.4,2.3,-12,1.2],[9.6,2.6,9,1.1],[9.6,2.6,0,1.1],[9.6,2.6,-9,1.1]],winU(1),3.4,()=>{gal(1);
     /* Pixel Peak */
     const N=[0x5fe3ff,0xff7ac0,0xffd84a,0x7cf2a0,0xb98aff];up(1,.65,IZ,[3,0x24304a],{w:[5,0x35456a],d:[4,0x1c2440],c:0x2a3452});upFront(1,.65,IZ,6.2,9.2,0x1c2440,'Pixel Peak','Games you can\'t get at home','#5fe3ff');
@@ -289,6 +299,7 @@ function buildNvHall(){
     for(const z of[-2.4,-7,-12])lamp(15.4,2.1,z,2.75,.9);L.areas.push({a:[11.2,IX,-IZ,.5],p:'E: Try on a helmet',f:()=>openStyle('nvlids')});
     who({kind:'casual',x:8.9,z:-3.2,yaw:Math.PI/2,pose:0},1);who({kind:'hood',x:9.0,z:-4.0,yaw:Math.PI/2+.3,pose:0},1);
   });
+  yield;
   L1.zones=[[-IX,-PX-.38,-IZ,IZ],[PX+.38,IX,-IZ,IZ],[-PX-.5,PX+.5,-IZ,SZ1-.36],[-1.45,1.45,SZ1-.5,SZ1+.05]];L1.ok=(x,z)=>L1.zones.some(q=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3]);
   L1.rects.push([-IX,-11.2,.5,.65],[11.2,IX,.5,.65],[-IX,-11.2,-IZ-.1,-IZ+.05],[-IX,-11.2,IZ-.05,IZ+.1],[11.2,IX,-IZ-.1,-IZ+.05],[11.2,IX,IZ-.05,IZ+.1]);
   ig.forEach((q,i)=>{const m=new THREE.Mesh(q.build(),paneMat);m.renderOrder=3;B.levels[i].inner.add(m);});

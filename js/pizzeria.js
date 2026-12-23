@@ -342,13 +342,13 @@ function pzInside(K,g){const v=K.nv,L=PZ_LOOK[v],b=new Room(),rn=mulberry(91+v),
   g.add(new THREE.Mesh(b.build(),mat));{const G=food.build();G.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(food.k*2),2));g.add(new THREE.Mesh(G,pzTopMat()));}
   {const p=[],uv=[],idx=[];b.sh.forEach(([x,z,w,d],k)=>{const y=.046+k*.0004;p.push(x-w/2,y,z+d/2,x+w/2,y,z+d/2,x+w/2,y,z-d/2,x-w/2,y,z-d/2);uv.push(0,0,1,0,1,1,0,1);const q=k*4;idx.push(q,q+1,q+2,q,q+2,q+3);});const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(idx);const m=new THREE.Mesh(G,roomShade);m.renderOrder=1;g.add(m);}
   standing(b.people,g,true);return b.solids;}
-function pzBuild(K){const s=K.s;if(!s)return;const g=new THREE.Group(),rot=Math.atan2(s.ox,s.oz),rx=s.oz,rz=-s.ox;g.position.set(s.x,s.y,s.z);g.rotation.y=rot;scene.add(g);K.g=g;const farW=pzOutside(K,g),inner=new THREE.Group();g.add(inner);const solids=pzInside(K,inner);inner.visible=false;K.inner=inner;
-  const hx=PZ_HX,hz=PZ_HZ,RE=[[-hx,hx,-hz,-hz+.32],[-hx,-hx+.32,-hz,hz],[hx-.32,hx,-hz,hz],[-hx,PZ_DOOR[0],hz-.32,hz],[PZ_DOOR[1],hx,hz-.32,hz]].concat(solids);
+function pzBuild(K){const s=K.s;if(!s)return;const g=new THREE.Group(),rot=Math.atan2(s.ox,s.oz),rx=s.oz,rz=-s.ox;g.position.set(s.x,s.y,s.z);g.rotation.y=rot;scene.add(g);K.g=g;const farW=pzOutside(K,g),inner=new THREE.Group();g.add(inner);inner.visible=false;K.inner=inner;
+  const hx=PZ_HX,hz=PZ_HZ,RE=[[-hx,hx,-hz,-hz+.32],[-hx,-hx+.32,-hz,hz],[hx-.32,hx,-hz,hz],[-hx,PZ_DOOR[0],hz-.32,hz],[PZ_DOOR[1],hx,hz-.32,hz]];
   const rect=(x0,x1,z0,z1)=>addRect(s.x+(x0+x1)/2*rx+(z0+z1)/2*s.ox,s.z+(x0+x1)/2*rz+(z0+z1)/2*s.oz,(x1-x0)/2,(z1-z0)/2,rot);
   for(const r of RE)rect(...r);if(K.nv){for(const e of[-1,1])rect(e*(hx-.15)-.12,e*(hx-.15)+.12,hz+1.0,hz+1.26);rect(-4.9,.4,hz,hz+.42);}
   addRoof(s.x,s.z,hx,hz,rot);{const q=K.nv?[0,hz+.7,hx,.7]:[-2.15,hz+.6,3.2,.6];addRoof(s.x+q[0]*rx+q[1]*s.ox,s.z+q[0]*rz+q[1]*s.oz,q[2],q[3],rot);}
   K.scoot=new THREE.Mesh(pzScooter(K),furnMat);K.scoot.position.set(5.35,0,hz+(K.nv?2.1:1.35));K.scoot.rotation.set(0,Math.PI/2,.09,'YXZ');g.add(K.scoot);{const y=surfaceH(s.x+5.35*rx+(hz+1.35)*s.ox,s.z+5.35*rz+(hz+1.35)*s.oz)-s.y;K.scoot.position.y=y;}
-  SHELLS.push({type:'pizza',name:K.name,loc:{name:K.place,type:'shop'},x:s.x,z:s.z,y:s.y,ox:s.ox,oz:s.oz,hw:hx,hd:hz,g,inner,farW,rx,rz,rects:RE,fx:s.x+3*rx+s.ox*(hz+1.2),fz:s.z+3*rz+s.oz*(hz+1.2),K});K.sh=SHELLS[SHELLS.length-1];
+  SHELLS.push({type:'pizza',name:K.name,loc:{name:K.place,type:'shop'},x:s.x,z:s.z,y:s.y,ox:s.ox,oz:s.oz,hw:hx,hd:hz,g,inner,farW,rx,rz,rects:RE,fx:s.x+3*rx+s.ox*(hz+1.2),fz:s.z+3*rz+s.oz*(hz+1.2),K});K.sh=SHELLS[SHELLS.length-1];roomLater(K.sh,170,()=>pzInside(K,inner));
   g.updateMatrixWorld(true);K.way={name:K.name+', '+K.place,type:'pizza',x:s.x+s.ox*(hz+s.gap+1.5),z:s.z+s.oz*(hz+s.gap+1.5),y:s.y};}
 PZK.forEach(pzBuild);
 PLK.pizza={name:'Pizzerias',near:'Pizza',col:'#d8502a',fg:'#fff0d0',pri:3.4};
@@ -722,7 +722,7 @@ let _pzI=8;
 addJob({len:360,more:110,pay:'£80 to £200',
   ticket(i,r){return pzTicket(this.K,i,r);},
   gap(i,crew){return[0,60,56,52,49,46,43,40][Math.min(7,i)]*(crew>1?.64:1);},
-  near(){const K=this.K;if(!K.sh)return false;if(K===PZK[0]&&(_pzI-=.016)<0){_pzI=5;for(const q of PZK)if(q.s)pzInvite(q);}return SHF.on&&SHF.on.job===this||Math.abs(K.s.x-bodyX())<110&&Math.abs(K.s.z-bodyZ())<110||K.meal;},
+  near(){const K=this.K;if(!K.sh)return false;if(K===PZK[0]&&(_pzI-=.016)<0){_pzI=5;for(const q of PZK)if(q.s)pzInvite(q);}return K.sh.room.done&&(SHF.on&&SHF.on.job===this||Math.abs(K.s.x-bodyX())<110&&Math.abs(K.s.z-bodyZ())<110||K.meal);},
   far(){const K=this.K;K.inside=false;K.spot=null;if(K.steps){for(const g of K.steps.values())scene.remove(g);K.steps.clear();}for(const q of K.steam||[]){q.t=9;q.s.visible=false;}},
   at(){return this.K.s;},way(){return this.K.way;},
   /* in the shop or just outside it, out on a delivery, or on the way back from one */
