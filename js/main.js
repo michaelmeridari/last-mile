@@ -88,7 +88,7 @@ function frame(now){
   if(live){
     P.fuel=Math.max(0,P.fuel-(thr*.11+P.v*.00175)*dt);
     const drain=(night*.5+W.rain*.9)*(.2+P.v/45)*.55;
-    const high=landOf(bodyX(),bodyZ())==='norvale'?(.10+.34*smooth(120,700,P.pos.y))*(.45+P.v/45)*.55:0;      /* the cold up a mountain */
+    const high=landOf(bodyX(),bodyZ())==='norvale'?(.06+.22*smooth(120,700,P.pos.y))*(.45+P.v/45)*.55:0;      /* the cold up a mountain */
     P.warm=clamp(P.warm-(drain+high)*dt+(drain+high<.08?.4*dt:0),0,100);
   }
 

@@ -93,10 +93,10 @@ function updateTraffic(dt,live){
   /* with a riding mate who keeps the traffic, their cars are the ones on the road */
   const net=followTraffic(),users=roadUsers();
   /* keep the pool topped up and nearby */
-  let spawned=0;
+  let spawned=0;const cap=landOf(px,pz)==='norvale'?clamp(nearEdges.length,12,TRAFFIC_N):TRAFFIC_N;      /* one mountain road doesn't get a whole city's cars */
   if(!net)for(const v of traffic){
     if(v.on&&Math.hypot(v.mesh.position.x-px,v.mesh.position.z-pz)>T_FAR)despawn(v);v.net=null;
-    if(!v.on&&spawned<(trafficFill?TRAFFIC_N:2)){if(spawnOne(v,trafficFill?40:280,px,pz))spawned++;}}
+    if(!v.on&&v.n<cap&&spawned<(trafficFill?TRAFFIC_N:2)){if(spawnOne(v,trafficFill?40:280,px,pz))spawned++;}}
   if(!net&&trafficFill&&nearEdges.length)trafficFill=false;
   const pfx=-Math.sin(P.foot?FT.yaw:P.yaw),pfz=-Math.cos(P.foot?FT.yaw:P.yaw),py=P.foot?(FT.y??P.pos.y):P.pos.y;
   for(const v of traffic){if(!v.on)continue;const mp=v.mesh.position;

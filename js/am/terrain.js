@@ -171,7 +171,7 @@ vec3 alpine(vec2 w,float y,vec3 N,float t,float far,float px){
   float sn=smoothstep(70.,235.,y+(a1-.5)*120.+(a2-.5)*70.+(a3-.5)*34.-st*190.+uRain*45.);
   float rk=smoothstep(.215,.31,st+(a2-.5)*.13+(a3-.5)*.10+(a4-.5)*.05);
   vec3 grass=mix(vec3(.27,.31,.16),vec3(.40,.37,.23),a2*.6+a3*.4)*(.78+.3*a4+.2*a5);
-  vec3 snow=mix(vec3(.585,.64,.745),vec3(.685,.72,.775),smoothstep(.25,.75,a2*.55+a3*.45))*(.965+.05*a4+.03*a5);
+  vec3 snow=mix(vec3(.585,.64,.745),vec3(.685,.72,.775),smoothstep(.25,.75,a2*.55+a3*.45))*(.965+.05*a4+.03*a5)*mix(1.,.87,N.y*N.y);
   float band=vn(vec2(y*.085+a1*5.+(w.x+w.y)*.004,a2*2.)),crack=vn(vec2((w.x-w.y)*.11,y*.035+a3));
   vec3 rock=mix(vec3(.27,.265,.275),vec3(.42,.405,.39),band*.7+a4*.3)*(.62+.55*crack)*(.86+.24*a5);
   vec3 c=mix(grass,snow,sn);

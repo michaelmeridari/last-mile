@@ -81,6 +81,9 @@ const FACADE_COLOR=`{gE=vec3(0.);float st=floor(vA.z+.01),sub=fract(vA.z+.005),s
         /* window boxes, and snow along the sill */
         c=mix(c,vec3(.74,.78,.85),rc(q,wc-vec2(0.,wh.y+.10),vec2(wh.x+.10,.05),a)*on);}}
     c=mix(c,vec3(.23,.15,.09),fl>.5?rc(vec2(0.,p.y),vec2(0.,2.75),vec2(9.,.12),a):0.);}
+  else if(st<11.5&&st>10.5){if(sub<.5){   /* balcony boards, and the ends of stacked logs */
+      float k=floor(p.x/.24);c*=(.78+.42*h21(vec2(k,sd*9.)))*(1.-.8*smoothstep(.40,.46,abs(fract(p.x/.24)-.5))*smoothstep(.2,.05,a.x));}
+    else{vec2 q=vec2(p.x/.25,p.y/.22);q.x+=.5*mod(floor(q.y),2.);float r=length(fract(q)-.5);c*=(.75+.5*h21(floor(q)+sd*20.))*(1.-.75*smoothstep(.38,.48,r)*smoothstep(.3,.05,a.x));}}
   else if(st<9.5&&st>8.5){   /* retail park: glass front, big sign */
     float w=rc(vec2(mod(p.x,2.4)-1.2,p.y),vec2(0.,1.7),vec2(1.12,1.55),a)*step(B.x*.2,p.x)*step(p.x,B.x*.8);vec3 r=vec3(.95,.97,1.)*(.5+.5*h21(floor(p*1.3)));c*=grime;c=mix(c,mix(r*.3,uSky*.7,.3),w);gE+=r*w*mix(.1,.8,uNight);
     float k=floor(sd*31.99);vec2 tuv=vec2((p.x-B.x*.5)/15.+.5,(p.y-4.3)/1.9);float tx=(tuv.x>0.&&tuv.x<1.&&tuv.y>0.&&tuv.y<1.)?texture2D(uNames,vec2(tuv.x,1.-(k+1.-tuv.y)/32.)).r:0.;vec3 bg=hue(fract(sd*13.))*.5+.05;float s=rc(p,vec2(B.x*.5,5.25),vec2(8.2,1.15),a);c=mix(c,mix(bg,vec3(1.),tx),s);gE+=mix(bg*.35,vec3(1.),tx)*s*uNight*.7;}
@@ -136,12 +139,12 @@ const MAKE={
       for(const[z,k]of[[z1,1],[z0,-1]]){const a=[s*X,yE-.14,z],c=[0,yR-.12,z],e=[0,yR+.05,z],g=[s*X,yE+.05,z],zz=z-k*.1,h1=[s*(X-.2),yE+T,zz],h2=[0,yR+T+.06,zz];s*k>0?(b.quad(a,g,e,c,0x6e4a2c),b.quad(g,h1,h2,e,sn)):(b.quad(g,a,c,e,0x6e4a2c),b.quad(h1,g,e,h2,sn));}}
     if(far)return;
     /* balconies along the front, with a rail of flat boards, and posts down to the ground */
-    for(let k=1;k<fl;k++){const y=2.75+(k-1)*2.55,x0=-w+.25,x1=w-.25;b.box(x0,y-.12,d,x1,y+.02,d+1.15,beam,true);b.box(x0,y+.92,d+1.06,x1,y+1.02,d+1.18,beam,true);const n=Math.round((x1-x0)/.24);for(let i=0;i<n;i++){const x=x0+(i+.5)*(x1-x0)/n;b.box(x-.085,y+.06,d+1.09,x+.085,y+.9,d+1.13,i%2?0x7d5633:0x6b4729,true);}
+    for(let k=1;k<fl;k++){const y=2.75+(k-1)*2.55,x0=-w+.25,x1=w-.25;b.box(x0,y-.12,d,x1,y+.02,d+1.15,beam,true);b.box(x0,y+.92,d+1.06,x1,y+1.02,d+1.18,beam,true);for(const[z,a,c]of[[d+1.13,x0,x1],[d+1.09,x1,x0]])wallQ(b,a,z,c,z,y+.06,.84,0x74502f,11,seed);
       for(const x of[x0,x1])b.box(x-.03,y+.02,d,x+.03,y+1,d+1.1,beam);b.box(x0,y+1.02,d+1.05,x1,y+1.1,d+1.19,sn);}
     for(const x of[-w+.3,w-.3])b.box(x-.09,-f,d+.98,x+.09,H+rise*.3/w-.1,d+1.16,beam);
     b.box(-.75,-f,d,.75,.08,d+1.5,0x8a857b);chimney(b,(seed<.5?-1:1)*w*.45,-d*.3,H+rise*.42,1.9,0x857f75);
     /* a woodpile down one side */
-    {const s=seed<.6?-1:1,z=-d*.4,c=[0x9a7550,0x86643f,0xa98560];for(let i=0;i<7;i++)for(let j=0;j<4;j++)b.cbox(s*(w+.35),.2+j*.26,z+i*.3,.6,.24,.27,c[(i*3+j)%3]);b.box(s*(w+.35)-.36,1.15,z-.25,s*(w+.35)+.36,1.36,z+2.1,sn);}},
+    {const s=seed<.6?-1:1,z=-d*.4,X0=s*(w+.35);boxB(b,X0-.3,z-.15,X0+.3,z+1.95,0,1.16,0x93704c,11.7,11.7,11.7,seed);b.box(s*(w+.35)-.36,1.15,z-.25,s*(w+.35)+.36,1.36,z+2.1,sn);}},
   low(b,B,r,far){   /* a stretch of terrace, two to four storeys, shops below */
     const n=far?1:Math.max(2,Math.round(B.w/7)),uw=B.w/n,d=B.d/2,st0=B.h>18?3:B.h>13?2:1.6,shops=!B.res;let x=-B.w/2;
     for(let k=0;k<n;k++,x+=uw){const seed=r(),fl=Math.max(1,Math.round(st0+(r()-.35)*1.1)),H=3.7+fl*3.05+.35,wall=new THREE.Color(_p(r,WALLS.terrace)),roof=new THREE.Color(_p(r,WALLS.roof)),st=2;
