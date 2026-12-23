@@ -56,6 +56,7 @@ function heard(id,s){
   st.fer=s.f===0||s.f===1?s.f:-1;st.ffer=s.ff===0||s.ff===1?s.ff:-1;if(st.fer>=0){st.lx=clamp(st.x,-12,12);st.lz=clamp(st.z,-45,45);}if(st.ffer>=0){st.lfx=clamp(st.fx,-12,12);st.lfz=clamp(st.fz,-45,45);}
   st.sit=[1,2,3,4].includes(s.Z);st.lie=s.Z===3?'bath':s.Z===4?'lounge':0;st.pop=s.Z===2;   /* in the cinema: see cinema.js */
   st.dance=Math.round(num(s.e,0,8,0));
+  st.bike=Math.round(num(s.B,0,FLEET.length-1,0));
   st.look=lookOk(s.a,st.hair);st.lk=st.look.join();
   st.dmg=num(s.m,0,100,0);st.tune=tuneClean(s.i);st.gau=Math.round(num(s.G,0,GAUGES.length-1,0));st.pol=polHeard(s.v);st.tow=resHeard(s.T);st.ind=s.y===1||s.y===-1?s.y:0;st.hire=Array.isArray(s.q)&&['solo','cars','mates'].includes(s.q[1])?{stamp:Math.floor(num(s.q[0],0,1e9,0)),kind:s.q[1],by:st.name,t0:num(s.q[2],0,1e10,0),until:num(s.q[3],0,1e10,0),pace:num(s.q[4],.8,1.6,1)}:null;st.run=Array.isArray(s.x)?[num(s.x[0],0,1e9,0),num(s.x[1],-1e3,1e5,0),num(s.x[2],0,1e4,0)]:null;
   st.room=Array.isArray(s.b)?Math.round(num(s.b[0],0,4,0)):0;st.shut=st.room&&!!s.b[2];st.inAt=st.room?num(s.b[1],0,1e15,0):0;onDeck(st);st.$=homeHeard(s.$);COOP.peers.set(id,st);
@@ -80,6 +81,7 @@ function myState(){
   s.a=LOOK;   /* what you're wearing: see style.js */
   if(P.job){const t=TIERS.indexOf(P.job.tier);if(!P.job.key)P.job.key=Math.random().toString(36).slice(2,10);s.j=[P.job.key,t,TIERS[t].cargo.indexOf(P.job.cargo),towns.indexOf(P.job.dest),Math.round(P.job.left),Math.round(P.job.cond),P.job.pay,['bay','hand','bike','shelf'].indexOf(P.job.at),towns.indexOf(P.job.from)];}
   s.$=homeState();
+  s.B=FLT.on||null;   /* which bike: its place in FLEET, fleet.js */
   s.k=trafficList();return s;
 }
 /* the keeper tells the others where the nearby vehicles are: [ox,oz, then index,dx,y,dz,yaw,speed ...] */
@@ -127,17 +129,18 @@ function roadUsers(){const a=[{x:bodyX(),z:bodyZ(),y:P.foot?(FT.y??P.pos.y):P.po
 
 /* ---- your mates in the world ---- */
 function makeMate(s){
-  const g=new THREE.Group(),tilt=new THREE.Group();g.add(tilt);const col=BIKECOLS[s.col][1],lens=headM.clone(),bk=makeCourierBike({head:lens,tail:tailM,stand:true,gloves:true,col,dash:'still'});tilt.add(bk.g);gloveBike(bk,s.look[3]);
+  const g=new THREE.Group(),tilt=new THREE.Group();g.add(tilt);const col=BIKECOLS[s.col][1],lens=headM.clone(),bk=bikeOf(s.bike,{head:lens,tail:tailM,stand:true,gloves:true,col,dash:'still'});tilt.add(bk.g);gloveBike(bk,s.look[3]);
   /* their name is on the number plate */
   const t=canTex(256,170,(c,w,h)=>{c.fillStyle='#f2c230';c.fillRect(0,0,w,h);c.fillStyle='#111';c.textAlign='center';c.textBaseline='middle';let q=92;const n=s.name.toUpperCase();c.font='900 '+q+'px Rubik, sans-serif';while(c.measureText(n).width>232)c.font='900 '+(--q)+'px Rubik, sans-serif';c.fillText(n,w/2,h/2+4);});
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(.18,.12),new THREE.MeshBasicMaterial({map:t}));pl.position.set(0,.571,1.021);pl.rotation.x=-.2;tilt.add(pl);
+  matePlate(pl,bk);
   const hp=new THREE.Mesh(hpG,hpMat);hp.position.z=-.8;hp.renderOrder=2;g.add(hp);
   const kit=courierKit(s.look,col),seat=makeCourier({kit,seed:s.hair}),walk=makeCourier({kit,seed:s.hair}),lid=newLid(kit);walk.g.scale.setScalar(BUILDS[s.look[0]].h);tilt.add(seat.g);scene.add(g,walk.g);for(const q of[g,walk.g])q.traverse(o=>{if(o.isMesh&&o!==hp)o.castShadow=GFX.q>=2;});
-  return{kit,lid,lk:s.lk,g,tilt,bk,lens,hp,seat,walk,ph:0,amp:0,s,name:s.name,hair:s.hair,col:s.col,x:s.x,y:s.y,z:s.z,yaw:s.yaw,fx:s.fx,fy:s.fy,fz:s.fz,fyaw:s.fyaw,lean:0,wv:0,eng:null};
+  return{pl,bike:s.bike,kit,lid,lk:s.lk,g,tilt,bk,lens,hp,seat,walk,ph:0,amp:0,s,name:s.name,hair:s.hair,col:s.col,x:s.x,y:s.y,z:s.z,yaw:s.yaw,fx:s.fx,fy:s.fy,fz:s.fz,fyaw:s.fyaw,lean:0,wv:0,eng:null};
 }
 /* they've changed: new clothes on the same bones, and the old ones thrown away */
 function dressMate(m,s){const old=m.kit,kit=m.kit=courierKit(s.look,BIKECOLS[m.col][1]);m.lk=s.lk;dressCourier(m.seat,kit);dressCourier(m.walk,kit);m.walk.g.scale.setScalar(BUILDS[s.look[0]].h);m.lid.geometry=kit.G.lid;gloveBike(m.bk,s.look[3]);old.dispose();}
-const undressMate=m=>{if(m.lid.parent)m.lid.parent.remove(m.lid);m.kit.dispose();};
+const undressMate=m=>{if(m.lid.parent)m.lid.parent.remove(m.lid);m.kit.dispose();dropBike(m.bk);};
 const turn_=(a,b,k)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*k;};
 function updateMates(dt,live){
   const now=performance.now()/1000;
@@ -145,14 +148,16 @@ function updateMates(dt,live){
     let m=COOP.mates.get(id);
     if(m&&(m.col!==s.col||m.name!==s.name)){scene.remove(m.g,m.walk.g);undressMate(m);if(m.eng)try{m.eng.src.stop();}catch(_){}COOP.mates.delete(id);m=null;}
     if(!m){const fresh=!s.met;m=makeMate(s);COOP.mates.set(id,m);if(started&&!s.gig){crewIn(s.name);}s.gig=true;setStatus('Riding with '+[...COOP.peers.values()].map(q=>q.name).join(', '));}
-    if(m.lk!==s.lk)dressMate(m,s);mateDash(m.bk.dash,s.gau);
+    if(m.lk!==s.lk)dressMate(m,s);
+    if(m.bike!==s.bike)rebikeMate(m,s);   /* stable.js */
+    mateDash(m.bk.dash,s.gau);
     onDeck(s);if(s.fer>=0){m.x+=BOATS[s.fer].dx;m.z+=BOATS[s.fer].dz;}if(s.ffer>=0){m.fx+=BOATS[s.ffer].dx;m.fz+=BOATS[s.ffer].dz;}
     const age=Math.min(now-s.at,.6),nv=m.s!==s;m.s=s;
     /* where they are now: last word plus how far they'll have gone since */
     const vx=-Math.sin(s.yaw)*s.v,vz=-Math.cos(s.yaw)*s.v,tx=s.x+vx*(age+.05),tz=s.z+vz*(age+.05),k=1-Math.exp(-dt*9);
     if(Math.hypot(tx-m.x,tz-m.z)>40){m.x=tx;m.z=tz;m.y=s.y;m.yaw=s.yaw;}
     m.x+=vx*dt;m.z+=vz*dt;m.x+=(tx-m.x)*k;m.z+=(tz-m.z)*k;m.y+=(s.y-m.y)*k;m.yaw=turn_(m.yaw,s.yaw,k);m.lean+=(s.lean-m.lean)*k;
-    m.g.position.set(m.x,m.y,m.z);m.g.rotation.y=m.yaw;m.tilt.rotation.z=s.foot?.12:-m.lean;m.tilt.rotation.x=s.foot?0:s.pitch;
+    m.g.position.set(m.x,m.y,m.z);m.g.rotation.y=m.yaw;m.tilt.rotation.z=s.foot?m.bk.tilt??.12:-m.lean;m.tilt.rotation.x=s.foot?0:s.pitch;
     m.bk.steer.rotation.y=-s.steer*(.08+.22*Math.max(0,1-s.v/18));for(const w of[m.bk.front,m.bk.rear])w.rotation.x-=s.v*dt/m.bk.R;
     if(m.bk.standMesh)m.bk.standMesh.visible=s.foot;setBikeInd(m.bk,s.ind);bendBike(m.bk,s.dmg);fitTune(m.bk,s.tune);setBikeCargo(m.bk,s.job&&s.job.at==='bike'?s.job:null);m.hp.visible=!s.foot&&s.light!==2&&FX.night.value>.08;m.hp.scale.set(1,1,s.light===1?1.9:1);m.lens.color.setHex(s.light===2?0x59564c:0xfff6dc);
     m.wv=Math.max(0,m.wv-dt);
@@ -166,7 +171,7 @@ function updateMates(dt,live){
       courierWalk(m.walk,m.ph,m.amp,m.wv>0);m.walk.g.position.set(m.fx,m.fy,m.fz);m.walk.g.rotation.y=m.fyaw;}
     /* their engine */
     if(audio&&audio.L&&SFX['engine-mid']){if(!m.eng)m.eng=ambLoop('engine-mid',true);if(m.eng){const t=audio.ac.currentTime,d=Math.hypot(m.x-bodyX(),m.z-bodyZ());setPos(m.eng.pan,m.x,m.y+.6,m.z);
-      m.eng.g.gain.setTargetAtTime(live&&!s.foot&&!s.pz&&d<260?.25+.45*clamp(Math.abs(s.v)/40,0,1):0,t,.15);m.eng.src.playbackRate.setTargetAtTime(.62+.62*clamp(Math.abs(s.v)/50,0,1),t,.12);m.eng.f.frequency.setTargetAtTime(P.inside?700:9000,t,.2);}}
+      m.eng.g.gain.setTargetAtTime(live&&!s.foot&&!s.pz&&d<260?.25+.45*clamp(Math.abs(s.v)/40,0,1):0,t,.15);m.eng.src.playbackRate.setTargetAtTime((.62+.62*clamp(Math.abs(s.v)/50,0,1))*(FLEET[s.bike].snd.p||1),t,.12);m.eng.f.frequency.setTargetAtTime(P.inside?700:9000,t,.2);}}
   }
 }
 

@@ -34,6 +34,9 @@ PLK.myhome={name:'Your home',near:'Home',col:'#ffd84a',fg:'#7c2f2a',pri:8.5};
 PLG.home={f:'M12 3.6l9 7.6-1.500 1.800-1.700-1.400V20H6.200v-8.400l-1.700 1.400L3 11.200z',c:'M10.200 14h3.600v6h-3.600z'};
 PLG.myhome={f:'M12 20.600C5.600 16.200 3.200 12.800 3.200 9.300a4.500 4.500 0 0 1 8.800-1.400a4.500 4.500 0 0 1 8.800 1.400c0 3.500-2.400 6.900-8.800 11.300z'};
 NEAR_ORDER.push('home','myhome');
+PLK.bikes={name:'Motorcycle shop',near:'Bike shop',col:'#24443c',fg:'#ffd98a',pri:3.2};
+PLG.bikes={s:'M8.6 15.6a3.4 3.4 0 1 1-6.800 0a3.400 3.400 0 1 1 6.800 0M22.200 15.600a3.400 3.400 0 1 1-6.800 0a3.400 3.400 0 1 1 6.800 0M5.200 15.600h6l4-5.400H9.400M18.800 15.600L15.800 7.200h-2.400',f:'M8.600 9.200h6.800l-2.200 3.400H9.800z'};
+NEAR_ORDER.splice(NEAR_ORDER.indexOf('garage')+1,0,'bikes');
 const _pls=new Map();
 /* one icon as a little canvas, px across, kept for next time */
 function plcSprite(k,px){px=Math.round(px);const id=k+px;let c=_pls.get(id);if(c)return c;const K=PLK[k],G=PLG[k];c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d');g.scale(px/32,px/32);

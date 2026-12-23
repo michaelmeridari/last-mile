@@ -128,7 +128,7 @@ function gCracks(D){const d=P.dmg;if(d<50)return;D.save();D.globalCompositeOpera
 let _gAt=0;
 function drawDash(q){GAUGE.q=q;q.rpm=GAUGE.rev;gFace(dctx,GAUGE.on,q);gCracks(dctx);dashT.needsUpdate=true;}
 /* every frame: the needles. The old ones shiver a little, as they should */
-function gaugeTick(dt){dt=Math.min(.1,dt||.016);const v=P.foot?0:Math.abs(P.v),g=Math.min(6,1+Math.floor(v/BT.gear)),run=P.foot||P.fuel<=0?0:Math.max(.125,Math.min(.97,v/(g*BT.gear)*.86));
+function gaugeTick(dt){dt=Math.min(.1,dt||.016);const v=P.foot?0:Math.abs(P.v),g=Math.min(BT.gears,1+Math.floor(v/BT.gear)),run=P.foot||P.fuel<=0?0:Math.max(.125,Math.min(.97,v/(g*BT.gear)*.86));
   GAUGE.rev+=(run-GAUGE.rev)*Math.min(1,dt*9);GAUGE.spd+=(v*3.6-GAUGE.spd)*Math.min(1,dt*8);
   const S=GAUGES[GAUGE.on],t=FX.time.value,sh=(Math.sin(t*41)+Math.sin(t*67))*.0045*Math.min(1,v/12),n=FX.night.value*.92,mx=speedoMax();
   if(GAUGE.mat){if(S.lit)GAUGE.mat.color.setRGB(...S.lit.map(c=>lerp(1,c*.62,n)));else GAUGE.mat.color.setScalar(S.id==='glass'?lerp(.80,.42,n):S.id==='lcd'?lerp(.95,.55,n):1);}

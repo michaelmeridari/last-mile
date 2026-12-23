@@ -266,12 +266,13 @@ function courierLegs(c,out){const P1=c.pole2||(c.pole2=_V(0,0,0));for(const i of
 /* on the bike: c.g is a child of bk.g. stop: 0 rolling, 1 at a standstill with a foot down */
 function courierRide(c,bk,dt,stop,wave){c.onFoot=false;c.tm=undefined;
   c.down+=((stop?1:0)-c.down)*Math.min(1,dt*7);const d=c.down,tm=FX.time.value;
-  courierTrunk(c,0,.965,.44,(c.fp?RIDE_LEAN:.24)+.012*Math.sin(tm*1.4),0);
+  const Q=bk.ride;courierTrunk(c,0,Q?Q.hip[0]:.965,Q?Q.hip[1]:.44,(Q?c.fp?Q.fpl:Q.lean:c.fp?RIDE_LEAN:.24)+.012*Math.sin(tm*1.4),0);
   for(const p of[bk.yoke,bk.steer,bk.yoke.parent.parent])p.updateMatrix();
-  for(const i of[0,1]){const s=i?1:-1;c.wr[i].copy(wristOnBar(s)).applyMatrix4(bk.yoke.matrix).applyMatrix4(bk.steer.matrix).applyMatrix4(bk.yoke.parent.parent.matrix);c.mitt[i].visible=false;}
+  for(const i of[0,1]){const s=i?1:-1;c.wr[i].copy(wristOnBar(s));if(bk.gripM)c.wr[i].applyMatrix4(bk.gripM[i]);c.wr[i].applyMatrix4(bk.yoke.matrix).applyMatrix4(bk.steer.matrix).applyMatrix4(bk.yoke.parent.parent.matrix);c.mitt[i].visible=false;}
   if(wave){c.wr[0].set(-.44+.07*Math.sin(tm*9),1.80,.24);c.mitt[0].visible=true;}if(bk.hands)bk.hands[0].visible=!wave;
   courierArms(c,wave?[1,0]:null);
   c.an[0].set(lerp(-.215,-.36,d),lerp(.415,.10,d),lerp(.13,.20,d));c.an[1].set(.215,.415,.13);
+  if(Q){const f=Q.foot,w=Q.down||[-f[0],f[1],f[2]];c.an[0].set(lerp(-f[0],w[0],d),lerp(f[1],w[1],d),lerp(f[2],w[2],d));c.an[1].set(f[0],f[1],f[2]);}
   courierLegs(c,.42);c.boot[0].rotation.set(0,lerp(.12,.25,d),0);c.boot[1].rotation.set(-.05,-.12,0);
   if(c.head){c.helmet.visible=true;c.face.visible=false;c.head.rotation.set(0,-(bk.steer.rotation.y||0)*-1.2+d*.35*Math.sin(tm*.43+c.seed)*Math.sin(tm*.17),0);}
 }
@@ -319,7 +320,7 @@ function dressMyself(){if(!MYSELF)return;const old=MYSELF.kit,kit=courierKit(LOO
 function gloveBike(bk,id){(bk.hands||[]).forEach((h,i)=>{const n=riderHand(i?1:-1,GLOVES[id]);h.geometry.dispose();n.material.dispose();h.geometry=n.geometry;});}
 /* a helmet that's off is on the seat of the bike, or on the desk in the hotel room */
 function lidGoes(m,foot,bikeG,room){m.visible=foot;if(!foot)return;const inn=room>0&&typeof INN!=='undefined'&&INN,o=inn&&HROOMS[room-1],par=o?INN.inner:bikeG;if(m.parent!==par)par.add(m);
-  if(o){m.position.set(o.s*5.0+.45*(o.q<0?-1:1),.904,o.zo+o.q*.30);m.rotation.set(0,(o.q<0?Math.PI:0)+Math.PI-.25,0);}else{m.position.set(0,1.045,.27);m.rotation.set(-.05,.45,0);}}
+  if(o){m.position.set(o.s*5.0+.45*(o.q<0?-1:1),.904,o.zo+o.q*.30);m.rotation.set(0,(o.q<0?Math.PI:0)+Math.PI-.25,0);}else{m.position.set(...(bikeG.userData.lid||[0,1.045,.27]));m.rotation.set(-.05,.45,0);}}
 const newLid=kit=>{const m=new THREE.Mesh(kit.G.lid,helmMat);m.visible=false;return m;};
 function updateMyself(dt){
   styleTick(dt);if(!OWNBIKE)return;

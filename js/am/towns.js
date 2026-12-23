@@ -187,6 +187,18 @@ placeHomes();
  for(const t of['cafe','games','bank']){const s=SHELL_REQ.find(s=>s.type===t&&s.loc&&s.loc.type==='shop'&&s.loc.name==='Aldbury');if(!s)continue;drop(SHELL_REQ,q=>q===s);drop(PADS,p=>p.x===s.x&&p.z===s.z);
   const c=COURTS.find(c=>c.s.x===s.x&&c.s.z===s.z);if(c){drop(COURTS,q=>q===c);drop(PADS,p=>p.x===c.cx&&p.z===c.cz);drop(YARDS,p=>p.x===c.cx&&p.z===c.cz);}}}}
 
+/* the motorcycle shop (js/bikeshop.js): last of all, so nothing that's already there moves. A through street the GPS can get to, near the
+   middle of Aldbury, with parking, and well clear of the shopping centre, which runs a long way back */
+{const p=PLACES.find(p=>p.type==='city'),M=SHELL_REQ.find(s=>s.type==='mall')||p,c=[],near=p?ROADS.filter(r=>r.cls!=='motorway'&&r.cls!=='slip'&&r.pts.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<p.R*1.5)):[],cell=new Map(),ok=new Set(),todo=[];
+ /* some of the middle's streets don't join the rest: spread out from the ring road along whatever touches it */
+ for(const r of near)for(const q of r.pts){const k=Math.round(q.x/9)+','+Math.round(q.z/9);let l=cell.get(k);if(!l)cell.set(k,l=[]);l.push([r,q.y]);}
+ for(const r of near)if(r.cls==='ring'||r.cls==='dual'){ok.add(r);todo.push(r);}
+ while(todo.length){const r=todo.pop();for(const q of r.pts)for(const a of[-1,0,1])for(const b of[-1,0,1])for(const[o,y]of cell.get(Math.round(q.x/9+a)+','+Math.round(q.z/9+b))||[])if(!ok.has(o)&&Math.abs(y-q.y)<2){ok.add(o);todo.push(o);}}
+ const shopReach=r=>ok.has(r);
+ if(p)for(const r of ROADS){if(r.cls!=='street'&&r.cls!=='b'&&r.cls!=='a')continue;for(let i=3;i<r.n-3;i+=2){const q=r.pts[i],d=Math.hypot(q.x-M.x,q.z-M.z);if(d>95&&d<1100&&shopReach(r))c.push({r,i,d});}}
+ c.sort((a,b)=>a.d-b.d);let s=null;for(const q of c){for(const side of[1,-1]){const k=shellBeside(q.r,q.i,side,5,true);if(k&&addCourt(k,'bikes',true)){s=k;break;}}if(s)break;}
+ if(s){addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,'bikes',{name:p.name,type:'shop'},'Sprocket & Daughter',s.y);addCourt(s,'bikes');}}
+
 /* ---------- rows of buildings along every street in a place ---------- */
 const PADS_NEAR=(x,z,m)=>PADS.some(p=>!p.square&&Math.hypot(p.x-x,p.z-z)<p.r+m);
 const INDUS=MAPDATA.areas.filter(a=>a.type==='industrial'||a.type==='retail').map(a=>({type:a.type,P:polyW(a.poly)}));

@@ -30,12 +30,12 @@ function setFood(){for(const f of FOOD_SPOTS)placeFood(f);}
 /* our own courier bike (js/mybike.js): parked copy plus a first-person copy whose bars steer */
 let OWNBIKE=null;const FP_OFF={y:-1.54,z:-.28};
 function useOwnBike(){
-  const lens=headM.clone(),pk=makeCourierBike({head:lens,tail:tailM,dash:dashT,stand:true});
+  const lens=headM.clone(),makeOne=o=>bikeOf(FLT.on,o),pk=makeOne({head:lens,tail:tailM,dash:dashT,stand:true});
   pk.g.traverse(o=>{if(o.isMesh)o.castShadow=GFX.q>=2;});
   for(const c of parked.children)c.visible=false;parked.add(pk.g);
   /* first person: the bike's own mirrors carry the working mirror view; the GPS rides on the bars */
-  const fp=makeCourierBike({head:lens,tail:tailM,dash:dashT,gloves:true,mirrorGlass:s=>new THREE.Mesh(s<0?mirGeo(1,.5):mirGeo(.5,0),mirMat)});
-  fp.g.position.set(0,FP_OFF.y,FP_OFF.z);bike.add(fp.g);dash.visible=false;
+  const fp=makeOne({head:lens,tail:tailM,dash:dashT,gloves:true,mirrorGlass:s=>new THREE.Mesh(s<0?mirGeo(1,.5):mirGeo(.5,0),mirMat)});
+  fp.g.position.set(0,FP_OFF.y,FP_OFF.z);if(fp.ride)seatFP(fp);bike.add(fp.g);dash.visible=false;
   fp.yoke.add(gpsScr);gpsScr.position.set(-.27,.2,.12);gpsScr.rotation.set(-.45,.2,0);gpsScr.scale.setScalar(.85);
   /* the radio dial pops up on the other side of the dash, in front of the mirror stalk */
   fp.yoke.add(dial);dial.position.set(.262,.205,.145);dial.rotation.set(-.45,-.2,0);
