@@ -45,15 +45,15 @@ function wkPuff(x,y,z,o){let q=WKP.find(q=>q.t>=1);if(!q){if(WKP.length>=22)retu
   Object.assign(q,{x,y,z,vx:0,vy:.25,vz:0,s0:.05,s1:.18,op:.10,l:1.2,c:0xffffff},o||{});q.t=0;q.s.material.color.setHex(q.c);}
 function wkPuffs(dt){for(const q of WKP){if(q.t>=1){q.s.visible=false;continue;}q.t+=dt/q.l;const a=Math.sin(Math.min(1,q.t)*Math.PI),e=q.t*q.l;q.s.visible=true;q.s.position.set(q.x+q.vx*e+Math.sin(e*4+q.x*9)*.012,q.y+q.vy*e,q.z+q.vz*e);q.s.scale.setScalar(lerp(q.s0,q.s1,q.t));q.s.material.opacity=a*q.op;}}
 const wkGeo=f=>{const p=new GB();f(p);const g=p.build();g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(p.k*2),2));return g;};
-let _wkM=null,_wkS=null;const wkMat=()=>_wkM||(_wkM=warmMat({gl:0}));
+let _wkM=null,_wkS=null;const wkBright=f=>f.replace('float d=.50+.42*','float d=.68+.36*'),wkMat=()=>{if(!_wkM){_wkM=warmMat({gl:0});_wkM.fragmentShader=wkBright(_wkM.fragmentShader);}return _wkM;};
 /* bright metal and glaze: the same warm light with a hard shine whatever the colour */
-const wkShine=()=>{if(_wkS)return _wkS;_wkS=warmMat({gl:0});_wkS.fragmentShader=_wkS.fragmentShader.replace('float wet=smoothstep(.12,.42,c.r-c.b)*uGl;','float wet=.85;');return _wkS;};
+const wkShine=()=>{if(_wkS)return _wkS;_wkS=warmMat({gl:0});_wkS.fragmentShader=wkBright(_wkS.fragmentShader).replace('float wet=smoothstep(.12,.42,c.r-c.b)*uGl;','float wet=.85;');return _wkS;};
 const wkLathe=(p,pts,c,seg)=>p.geo(new THREE.LatheGeometry(pts.map(q=>new THREE.Vector2(q[0],q[1])),seg||28),c);
 /* the shift's place on the map: a badge of its own for the building it's in */
 function wkPlace(sh,k){for(const p of placeList())if(Math.hypot(p.x-sh.x,p.z-sh.z)<1&&!p.kinds.includes(k)){p.kinds=[...p.kinds,k];p.k=k;}_plc.sort((a,b)=>PLK[b.k].pri-PLK[a.k].pri);}
 /* people coming in for something. K.guests; route(T,k) gives {path, yaw, sit}. g.st: in, wait, stay (being pleased, or sitting with it), out */
 function wkGuests(K,S,dt,route){const now=S?S.t:0;
-  if(S)S.born.forEach((b,i)=>{if(b>now||K.guests.some(g=>g.T.i===i&&g.key===S.key)||S.res.has(i))return;const T=shiftTicket(S,i);if(!T||T.nobody)return;const g=Object.assign({T,key:S.key,d:0,st:'in',a:0,ph:0,hi:0},route(T)),P_=g.path;g.p=T.folk||look(mulberry(Math.floor(T.seed*1e6)),{});g.x=P_[0][0];g.z=P_[0][1];g.len=P_.slice(1).reduce((q,p,i)=>q+Math.hypot(p[0]-P_[i][0],p[1]-P_[i][1]),0);if(now-b>9){g.d=g.len;g.st='wait';}K.guests.push(g);});
+  if(S)S.born.forEach((b0,i)=>{const b=K.began?K.began(i):b0;if(b===undefined||b>now||K.guests.some(g=>g.T.i===i&&g.key===S.key)||S.res.has(i))return;const T=shiftTicket(S,i);if(!T||T.nobody)return;const g=Object.assign({T,key:S.key,d:0,st:'in',a:0,ph:0,hi:0},route(T)),P_=g.path;g.p=T.folk||look(mulberry(Math.floor(T.seed*1e6)),{});g.x=P_[0][0];g.z=P_[0][1];g.len=P_.slice(1).reduce((q,p,i)=>q+Math.hypot(p[0]-P_[i][0],p[1]-P_[i][1]),0);if(now-b>9){g.d=g.len;g.st='wait';}K.guests.push(g);});
   for(const g of K.guests){const r=S&&S.key===g.key?S.res.get(g.T.i):S?null:{lost:true};
     if(g.st==='in'){g.d+=dt*1.5;g.ph+=dt*6.3;if(g.d>=g.len){g.d=g.len;g.st='wait';}if(r&&r.lost)g.st='out';}
     else if(g.st==='wait'){if(r){g.st='stay';g.w=r.lost?.2:g.sit?44:1.9;}}
@@ -157,7 +157,7 @@ function baLooks(art){if(art.length<4)return{k:'none',q:0};if(!_baC){_baC=docume
   const W_=k=>{const u=lerp(lo,hi,k),q=wd.reduce((a,b)=>Math.abs(b[0]-u)<Math.abs(a[0]-u)?b:a);return q[1];},a=W_(.14)+W_(.24),b=W_(.76)+W_(.86),taper=Math.max(a,b)/Math.max(1,Math.min(a,b));
   let off=0;for(let u=lo;u<hi;u+=.05){let r_=0,o=0;for(let v=-.9;v<=.9;v+=.05){const q=at(cx+u*c-v*s,cy+u*s+v*c);if(q&&!o)r_++;o=q;}off=Math.max(off,r_);}
   const mid=1-clamp((Math.hypot(cx,cy)-.12)/.45,0,1),stripes=Math.max(runs,Math.floor(off/2)+1);
-  const k=stripes>=4&&sym>.60?'leaf':stripes>=2&&stripes<4&&sym>.66?'tulip':sym>.70&&taper>1.42&&f<.72?'heart':sym>.83&&f<.7?'moon':'blob';
+  const k=stripes>=4&&sym>.48?'leaf':stripes>=2&&stripes<4&&sym>.62?'tulip':sym>.70&&taper>1.42&&f<.72?'heart':sym>.83&&f<.7?'moon':'blob';
   const q=Math.round(clamp({leaf:40,tulip:34,heart:36,moon:18,blob:4}[k]+sym*38+mid*14+(f>.14&&f<.62?10:0),0,100));return{k,q,f,sym,stripes,taper,seed:Math.floor((cx*7+cy*13+f*31)*97)};}
 const BA_BLOB=['a potato','a map of somewhere wet','a startled sheep','a mitten','the ghost of a mushroom','a very small island','a hat, possibly','a cow from above'];
 const baSees=L=>({none:'nothing at all',flood:'fog',leaf:'a leaf',tulip:'a tulip',heart:'a heart',moon:'a full moon'}[L.k]||BA_BLOB[Math.abs(L.seed||0)%BA_BLOB.length]);
@@ -234,7 +234,7 @@ let _baG=null;const baGeos=()=>{if(_baG)return _baG;const G=_baG={},W0=0xf4f1ea;
   G.lid=wkGeo(p=>{const R=BA_VES.p.R;p.tube([0,-.004,0],[0,.004,0],R+.003,R+.003,28,0x3a2a22);p.tube([0,.004,0],[0,.011,0],R-.002,R-.007,28,0x3a2a22,true);p.box(-.006,.0112,-R+.010,.006,.0122,-R+.018,0x120c0a);});
   return G;};
 let _baGl=null;const baGlass=()=>_baGl||(_baGl=new THREE.MeshPhongMaterial({color:0xdfeaf0,transparent:true,opacity:.20,side:THREE.DoubleSide,depthWrite:false,shininess:90,specular:0xffffff,emissive:0x30383c}));
-function baView(ves){const G=baGeos(),q=_baFree.pop(),c=q?q.c:document.createElement('canvas');if(!q)c.width=c.height=BA_PX;const V={c,t:q?q.t:new THREE.CanvasTexture(c),ves,g:new THREE.Group(),sig:''};V.t.anisotropy=4;V.cup=new THREE.Mesh(G[ves],wkShine());V.sm=warmMat({map:V.t,gl:0});V.surf=new THREE.Mesh(G.disc,V.sm);{const g=V.surf.geometry;if(!g.attributes.color)g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3));}V.bits=new THREE.Mesh(new THREE.BufferGeometry(),wkMat());V.g.add(V.cup,V.surf,V.bits);
+function baView(ves){const G=baGeos(),q=_baFree.pop(),c=q?q.c:document.createElement('canvas');if(!q)c.width=c.height=BA_PX;const V={c,t:q?q.t:new THREE.CanvasTexture(c),ves,g:new THREE.Group(),sig:''};V.t.anisotropy=4;V.cup=new THREE.Mesh(G[ves],wkShine());V.sm=warmMat({map:V.t,gl:0});V.sm.fragmentShader=wkBright(V.sm.fragmentShader);V.surf=new THREE.Mesh(G.disc,V.sm);{const g=V.surf.geometry;if(!g.attributes.color)g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3));}V.bits=new THREE.Mesh(new THREE.BufferGeometry(),wkMat());V.g.add(V.cup,V.surf,V.bits);
   if(ves==='g'){V.colM=new THREE.MeshBasicMaterial({color:0x6e1522});V.col=new THREE.Mesh(G.col,V.colM);V.gl=new THREE.Mesh(G.glass,baGlass());V.gl.renderOrder=3;V.g.add(V.col,V.gl);}
   if(ves==='s'||ves==='c'){V.sau=new THREE.Mesh(G.sau,wkShine());V.g.add(V.sau);}if(ves==='p'){V.lid=new THREE.Mesh(G.lid,wkMat());V.lid.visible=false;V.g.add(V.lid);}
   V.sh=new THREE.Mesh(PZ_SHG,PZ_SHM);V.sh.position.y=.0010;V.sh.scale.setScalar(BA_VES[ves].R*4.6);V.sh.renderOrder=1;V.g.add(V.sh);for(const m of[V.cup,V.surf,V.bits])m.frustumCulled=false;return V;}
@@ -256,7 +256,7 @@ function baPaint(o,V,t){const g=V.c.getContext('2d'),N=BA_PX,h=N/2,cs=c=>'#'+c.g
 /* what's floating, sticking out or lying beside it */
 function baBits(o,V,y,R){const p=new GB(),sd=o.id.charCodeAt(1)*3+o.id.charCodeAt(2),x=o.x,W0=new THREE.Color(0xfbf6ea),ball=(X,Y,Z,r,c,sy)=>p.geo(new THREE.SphereGeometry(1,10,7),c,new THREE.Matrix4().makeScale(r,r*(sy||1),r).setPosition(X,Y,Z));
   const cream=Math.min(26,x.w||0),top=y+cream*.0016;if(cream){for(let i=0;i<cream;i++){const f=i/22,q=R*.62*(1-f*.86),a=i*.95,r=R*.40*(1-f*.52);ball(Math.cos(a)*q,y+.004+i*.0020,Math.sin(a)*q,r,(C,X,Y,Z)=>C.copy(W0).multiplyScalar(.86+.14*clamp((Y-y)/.03+.3*Math.sin(Math.atan2(Z,X)*9+i),0,1)),.72);}
-    if(x.c)for(let i=0;i<x.c*5;i++){const a=pzHash(i,sd)*6.283,q=Math.sqrt(pzHash(i,8))*R*.9,Y=y+.008+cream*.0021*(1-q/R*.75)+.004;p.cbox(Math.cos(a)*q,Y,Math.sin(a)*q,.0022,.0010,.0022,0x3a1c0c);}}
+    if(x.c)for(let i=0;i<x.c*5;i++){const a=pzHash(i,sd)*6.283,q=Math.sqrt(pzHash(i,8))*R*.9,Y=y+.008+cream*.0021*(1-q/R*.75)+.004;p.cbox(Math.cos(a)*q,Y,Math.sin(a)*q,.0017,.0009,.0017,0x3a1c0c);}}
   for(let i=0;i<Math.min(9,x.m||0);i++){const a=i*2.4+sd,q=R*.55*Math.sqrt((i+.4)/5);p.tube([Math.cos(a)*q,top-.004,Math.sin(a)*q],[Math.cos(a)*q+.002,top+.008+(i>4?.008:0),Math.sin(a)*q],.0078,.0074,10,i%3===1?0xf2c6cc:0xfaf5ee,true);}
   if(x.o)for(let i=0;i<Math.min(3,x.o);i++){const M=new THREE.Matrix4().makeRotationZ(.25).setPosition(-R*.92,V.h+.006,-.004+i*.006);p.geo(new THREE.CylinderGeometry(.024,.024,.0045,22).rotateX(Math.PI/2),(C,X,Y,Z)=>{const d=Math.hypot(X+R*.92,Y-V.h-.006);C.set(d>.021?0xe87a1c:0xf6a83a);if(d<.0205&&Math.abs(Math.sin(Math.atan2(Y-V.h-.006,X+R*.92)*4))<.12)C.set(0xffe2a8);void Z;},M);}
   if(x.k)for(let i=0;i<Math.min(3,x.k);i++){const a=.5+i*.5;p.tube([Math.cos(a)*R*.5,.012,Math.sin(a)*R*.5],[-Math.cos(a)*R*.96,V.h+.042,-Math.sin(a)*R*.8],.0046,.0046,9,0x7a4020,true);p.tube([Math.cos(a)*R*.5+.004,.012,Math.sin(a)*R*.5+.004],[-Math.cos(a)*R*.96+.004,V.h+.042,-Math.sin(a)*R*.8+.003],.0036,.0036,8,0x8f5230,true);}
@@ -285,19 +285,19 @@ function baFit(K,g){const v=K.nv,L=BA_LOOK[v],b=new Room(),T=BA_T,p=new GB(),q=m
   b.st(8);b.quad([1.10,T,-3.865],[-4.05,T,-3.865],[-4.05,1.04,-3.865],[1.10,1.04,-3.865],v?0xd8cbb0:0xe2e4da);
   /* the machine */
   const E=()=>{b.at(BA_X.E,T,BA_Z,Math.PI);p.at(BA_X.E,T,BA_Z,Math.PI);},x0=-.62,x1=.09,xc=(x0+x1)/2;E();
-  p.box(x0,.012,-.66,x1,.055,-.09,0x5a5f63,true);p.box(x0+.02,.055,-.36,x1-.02,.059,-.105,0x24272a);for(let k=0;k<22;k++)p.box(x0+.035+k*.030,.059,-.35,x0+.045+k*.030,.063,-.115,0xb8bec2);for(const s of[x0+.05,x1-.05])for(const z of[-.60,-.15])p.tube([s,0,z],[s,.014,z],.018,.018,10,0x24272a);
+  p.box(x0,.012,-.66,x1,.055,-.045,0x5a5f63,true);p.box(x0+.02,.055,-.37,x1-.02,.059,-.060,0x24272a);for(let k=0;k<22;k++)p.box(x0+.035+k*.030,.059,-.36,x0+.045+k*.030,.063,-.070,0xb8bec2);for(const s of[x0+.05,x1-.05])for(const z of[-.60,-.15])p.tube([s,0,z],[s,.014,z],.018,.018,10,0x24272a);
   p.box(x0+.03,.055,-.66,x1-.03,.27,-.37,L.mt,true);
   /* its top half, with rounded ends */
-  {const prof=[[-.66,.262],[-.17,.262],[-.135,.285],[-.125,.330],[-.140,.395],[-.175,.425],[-.66,.425]];for(let i=0;i<prof.length;i++){const a=prof[i],c=prof[(i+1)%prof.length];p.quad([x0,a[1],a[0]],[x1,a[1],a[0]],[x1,c[1],c[0]],[x0,c[1],c[0]],i===0?0x3a3e42:i<5?L.mc:0x8a9094);}for(const s of[x0,x1])for(let i=1;i<prof.length-1;i++){const A=[s,prof[0][1],prof[0][0]],B=[s,prof[i][1],prof[i][0]],D=[s,prof[i+1][1],prof[i+1][0]];s===x1?p.tri(A,D,B,L.mt):p.tri(A,B,D,L.mt);}}
-  p.box(x0-.004,.418,-.655,x1+.004,.430,-.165,L.br,true);for(const s of[x0+.01,x1-.01])p.tube([s,.46,-.62],[s,.46,-.20],.006,.006,7,L.br);p.tube([x0+.01,.46,-.20],[x1-.01,.46,-.20],.006,.006,7,L.br);for(const s of[x0+.01,xc,x1-.01])p.tube([s,.43,-.20],[s,.46,-.20],.005,.005,6,L.br);
-  for(const u of[-.42,-.12]){p.tube([u,.262,-.24],[u,.236,-.24],.044,.047,24,L.br);p.tube([u,.236,-.24],[u,.226,-.24],.047,.047,24,0x8a9094);p.tube([u,.300,-.28],[u,.262,-.24],.05,.05,18,L.br);
-    p.tube([u,.345,-.128],[u,.347,-.112],.021,.021,18,L.br,true);p.tube([u,.347,-.112],[u,.348,-.106],.014,.013,16,v?0xf0d8a8:0xf4f1ea,true);}
+  {const prof=[[-.66,.262],[-.24,.262],[-.205,.285],[-.195,.330],[-.210,.395],[-.245,.425],[-.66,.425]];for(let i=0;i<prof.length;i++){const a=prof[i],c=prof[(i+1)%prof.length];p.quad([x0,a[1],a[0]],[x1,a[1],a[0]],[x1,c[1],c[0]],[x0,c[1],c[0]],i===0?0x3a3e42:i<5?L.mc:0x8a9094);}for(const s of[x0,x1])for(let i=1;i<prof.length-1;i++){const A=[s,prof[0][1],prof[0][0]],B=[s,prof[i][1],prof[i][0]],D=[s,prof[i+1][1],prof[i+1][0]];s===x1?p.tri(A,D,B,L.mt):p.tri(A,B,D,L.mt);}}
+  p.box(x0-.004,.418,-.655,x1+.004,.430,-.235,L.br,true);for(const s of[x0+.01,x1-.01])p.tube([s,.46,-.62],[s,.46,-.27],.006,.006,7,L.br);p.tube([x0+.01,.46,-.27],[x1-.01,.46,-.27],.006,.006,7,L.br);for(const s of[x0+.01,xc,x1-.01])p.tube([s,.43,-.27],[s,.46,-.27],.005,.005,6,L.br);
+  for(const u of[-.42,-.12]){p.tube([u,.275,-.17],[u,.236,-.17],.040,.047,24,L.br);p.tube([u,.236,-.17],[u,.226,-.17],.047,.047,24,0x8a9094);p.tube([u,.2751,-.17],[u,.2752,-.17],.040,.036,24,L.mt,true);p.tube([u,.258,-.25],[u,.256,-.17],.030,.030,16,L.br);
+    p.tube([u,.345,-.198],[u,.347,-.182],.021,.021,18,L.br,true);p.tube([u,.347,-.182],[u,.348,-.176],.014,.013,16,v?0xf0d8a8:0xf4f1ea,true);}
   /* the pressure gauge and the maker's name */
-  {const t=picMesh(g,canTex(128,128,(c,w,h)=>{c.fillStyle='#f6f2e4';c.beginPath();c.arc(64,64,60,0,7);c.fill();c.strokeStyle='#3a3228';c.lineWidth=6;c.stroke();for(let i=0;i<9;i++){const a=2.4+i*.55;c.lineWidth=3;c.beginPath();c.moveTo(64+Math.cos(a)*46,64+Math.sin(a)*46);c.lineTo(64+Math.cos(a)*54,64+Math.sin(a)*54);c.stroke();}c.strokeStyle='#c42a1e';c.lineWidth=5;c.beginPath();c.moveTo(64,64);c.lineTo(64+Math.cos(5.0)*42,64+Math.sin(5.0)*42);c.stroke();}),.050,.050,0,0,0,0);t.position.set(BA_X.E+.27,T+.345,BA_Z+.1235);t.rotation.y=Math.PI;t.material.transparent=true;p.tube([-.27,.345,-.135],[-.27,.345,-.1245],.029,.029,24,L.br,true);
+  {const t=picMesh(g,canTex(128,128,(c,w,h)=>{c.fillStyle='#f6f2e4';c.beginPath();c.arc(64,64,60,0,7);c.fill();c.strokeStyle='#3a3228';c.lineWidth=6;c.stroke();for(let i=0;i<9;i++){const a=2.4+i*.55;c.lineWidth=3;c.beginPath();c.moveTo(64+Math.cos(a)*46,64+Math.sin(a)*46);c.lineTo(64+Math.cos(a)*54,64+Math.sin(a)*54);c.stroke();}c.strokeStyle='#c42a1e';c.lineWidth=5;c.beginPath();c.moveTo(64,64);c.lineTo(64+Math.cos(5.0)*42,64+Math.sin(5.0)*42);c.stroke();}),.050,.050,0,0,0,0);t.position.set(BA_X.E+.27,T+.345,BA_Z+.1935);t.rotation.y=Math.PI;t.material.transparent=true;p.tube([-.27,.345,-.205],[-.27,.345,-.1945],.029,.029,24,L.br,true);
    const n=picMesh(g,canTex(512,96,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle=L.plate[1];c.font='italic 900 62px Georgia, serif';c.textAlign='center';c.textBaseline='middle';c.fillText(L.plate[0],w/2,h/2+3);}),.26,.049,BA_X.E-xc,T+.312,BA_Z+.6635,0);n.material.transparent=true;}
   /* cups stacked on top, keeping warm */
   const G=baGeos(),Mi=(x,y,z,s)=>new THREE.Matrix4().makeScale(s||1,s||1,s||1).setPosition(...(m=>[x*m.co+z*m.si+m.x,y+m.y,-x*m.si+z*m.co+m.z])(p.m)),stamp=(k,x,y,z)=>{const m=p.m;p.m=null;const gg=G[k].clone(),C=gg.attributes.color;p.m=m;const M=Mi(x,y,z);p.m=null;p.geo(gg,(c,X,Y,Z,i)=>{const I=G[k].index;c.setRGB(C.getX(I?I.getX(i):i),C.getY(I?I.getX(i):i),C.getZ(I?I.getX(i):i));},M);p.m=m;};
-  const kinds=['s','c',v?'g':'m','p'];kinds.forEach((k,i)=>{const u=x0+.085+i*.178;for(let a=0;a<2;a++)for(let c=0;c<(k==='s'?3:2);c++){const B=BA_VES[k];if(k==='g'&&c>1)continue;for(let y=0;y<(k==='g'?1:k==='p'?3:2);y++)stamp(k,u-.034+a*(k==='s'?.062:.076),.432+y*(k==='p'?.018:B.h*.62),-.27-c*(k==='s'?.068:.098));}});
+  const kinds=['s','c',v?'g':'m','p'];kinds.forEach((k,i)=>{const u=x0+.085+i*.178;for(let a=0;a<2;a++)for(let c=0;c<(k==='s'?3:2);c++){const B=BA_VES[k];if(k==='g'&&c>1)continue;for(let y=0;y<(k==='g'||k==='m'?1:k==='p'?3:2);y++)stamp(k,u-.034+a*(k==='s'?.062:.076),.432+y*(k==='p'?.018:B.h*.62),-.36-c*(k==='s'?.068:.098));}});
   /* the grinder, the tamping mat, the knock box */
   p.box(.47,0,-.56,.65,.045,-.24,0x3a3e42,true);p.box(.495,.045,-.55,.625,.36,-.42,L.mc,true);p.box(.485,.255,-.47,.635,.40,-.335,L.mc,true);p.tube([.56,.255,-.37],[.56,.215,-.345],.024,.018,14,0x24272a);for(const s of[-1,1])p.box(.56+s*.034-.006,.150,-.42,.56+s*.034+.006,.163,-.30,0x8a9094,true);p.tube([.56,.40,-.45],[.56,.43,-.45],.050,.055,20,0x24272a);
   p.tube([.56,.43,-.45],[.56,.47,-.45],.040,.075,22,0x5a3418);p.tube([.56,.47,-.45],[.56,.56,-.45],.075,.085,22,0x4a2a14,true);for(let i=0;i<46;i++){const a=q()*6.28,d=Math.sqrt(q())*.075;p.geo(new THREE.SphereGeometry(1,6,5),i%3?0x3a1e0e:0x52301a,Mi(.56+Math.cos(a)*d,.560,-.45+Math.sin(a)*d).multiply(new THREE.Matrix4().makeScale(.008,.0055,.0055)));}
@@ -405,13 +405,15 @@ function baTool(K,id,geo){const k=id+(geo?'':'');const o=K.tools||(K.tools={});l
 function baPut(K,m,k,u,h,w,rz,ry,rx){const[x,z]=baRoom(k,u,w);m.visible=true;m.position.set(x,BA_T+h,z);m.rotation.set(rx||0,Math.PI+(ry||0),rz||0);return m;}
 const BA_RIGHT=['m0','m1','ket','coc','van','cre','cho','lad','sug','mar','tea','ora','cin','bis'];
 
+/* things over on the left are for your left hand */
+function baOther(W,H,on){W.lh=on;W.lk=clamp((W.lk||0)+(on?.12:-.12),0,1);if(!W.lk)return;const k=smooth(0,1,W.lk),r=H.r,l=H.l,rest=[.16,.035,.06];H.l=[0,1,2].map(i=>lerp(l[i],r[i],k));H.r=[0,1,2].map(i=>lerp(r[i],rest[i],k));H.lt=lerp(H.lt,H.rt,k);H.rt=lerp(H.rt,.6,k);}
 /* ---- bench E: the machine ---- */
 const BA_GU={1:-.42,2:-.12},BA_REST={h1:[.215,.05],h2:[.305,.05]};
 /* what you're pointing at. Over the machine, further away means further up its face: handles, cups, buttons, then the cups on top */
-function baZoneE(u,w){if(u<.12){const g=Math.abs(u+.42)<Math.abs(u+.12)?'1':'2';return w<.13?{k:'han',g}:w<.32?{k:'cup',g}:w<.54?{k:'but',g}:{k:'stk',i:clamp(Math.floor((u+.625)/.178),0,3)};}
+function baZoneE(u,w){if(u<.12){const g=Math.abs(u+.42)<Math.abs(u+.12)?'1':'2';return w<.09?{k:'han',g}:w<.27?{k:'cup',g}:w<.50?{k:'but',g}:{k:'stk',i:clamp(Math.floor((u+.625)/.178),0,3)};}
   if(u<.40)return{k:w<.34?'mat':'knock'};return{k:'gri'};}
 const BA_KINDS=K=>['s','c',K.nv?'g':'m','p'];
-function baBenchE(K){const S=wkOn(K);const W=shiftWork({id:'E',sh:K.sh,x:BA_X.E,z:BA_Z,yaw:Math.PI,y:BA_T,u:[-.62,.70],w:[.02,.72],eye:[-.02,.75,-.30],look:[-.03,.10,.33],fov:56,cu:.05,cw:.18,hh:[.05,.05,.18],cup:null,
+function baBenchE(K){const S=wkOn(K);const W=shiftWork({id:'E',sh:K.sh,x:BA_X.E,z:BA_Z,yaw:Math.PI,y:BA_T,u:[-.62,.70],w:[.02,.72],eye:[-.02,.74,-.36],look:[-.03,.11,.32],fov:55,zm:0,cu:.05,cw:.18,hh:[.05,.05,.18],cup:null,
    leave(){const h=baHeld(K);if(h)wkTouch(K,h,{pl:'r',hold:0});baTool(K,'tam').visible=false;K.tcup&&(K.tcup.visible=false);},
    down(){const z=baZoneE(W.cu,W.cw),h=baHeld(K);W.z0=z;
      if(h){if(z.k==='knock'){if(h.d>0){wkTouch(K,h,{d:0,p:0,tl:0,used:0});wkSnd('coffee-knock',.8);}return;}
@@ -426,16 +428,18 @@ function baBenchE(K){const S=wkOn(K);const W=shiftWork({id:'E',sh:K.sh,x:BA_X.E,
      if(z.k==='but')baButton(K,z.g);},
    up(){if(W.tamp!==undefined){const h=baHeld(K);W.tamp=undefined;if(h&&h.p>.2){wkTouch(K,h);wkSnd('coffee-tamp',.8);}else if(h)h.p=0;}
      if(W.lock){const h=W.lock;W.lock=null;if(h.lk<.72&&h.lk>.02)toast('That\'s not in all the way','It\'ll leak. Hold it and swing it further');wkTouch(K,h);}},
-   drag(dt,du,dw){const h=baHeld(K),z=baZoneE(W.cu,W.cw);W.grd=0;if(!W.held)return;
+   drag(dt,du,dw){const h=baHeld(K),z=baZoneE(W.cu,W.cw);W.grd=0;
+     /* down for a proper look while it's pouring */
+     {const r=z.g&&baHandle(K,z.g),on=r&&r.run&&S.t-r.run>.5&&(z.k==='but'||z.k==='cup');if(on)W.zg=BA_GU[z.g];W.zm=clamp(W.zm+(on?dt*1.7:-dt*3),0,1);const s=smooth(0,1,W.zm),g=W.zg||0;for(let i=0;i<3;i++){W.eye[i]=lerp([-.02,.74,-.36][i],[g+.20,.40,-.26][i],s);W.look[i]=lerp([-.03,.11,.32][i],[g+.01,.150,.17][i],s);}W.fov=lerp(55,40,s);}if(!W.held)return;
      if(h&&z.k==='gri'&&!h.used){if(h.d<27){h.d+=dt*5.4;h.p=0;W.grd=1;wkSnd('coffee-grind',1);wkTouch(K,h);}return;}
      if(h&&W.tamp!==undefined){W.cw=clamp(W.cw,.06,.30);const p0=h.p;h.p=clamp(h.p+Math.max(0,-dw)*9*(1-.55*h.p)+dt*.05,0,1.4);h.tl=clamp(Math.abs(W.cu-W.tamp)*11,0,1);W.shk=h.p>.95?(h.p-.95)*.02:0;if(p0<.62&&h.p>=.62)wkTick(240,.05,.12,'square',180);if(p0<1.02&&h.p>=1.02)wkTick(150,.10,.14,'sawtooth',90);wkTouch(K,h);return;}
      if(W.lock){const q=W.lock,l0=q.lk;q.lk=clamp(q.lk+du*(q.lk>.62?2.6:5.2),0,1);if(l0<.72&&q.lk>=.72)wkTick(300,.05,.10,'square',220);if(l0<1&&q.lk>=1)wkSnd('coffee-lock',.9);if(q.lk!==l0)wkTouch(K,q);}},
    hands(H){const h=baHeld(K),z=baZoneE(W.cu,W.cw),u=W.cu,w=W.cw;let R=[u,.040,w-.01],L=[-.30,.04,.03],rt=.6,lt=.5;
-     if(W.lock){const a=lerp(-1.0,0,W.lock.lk),g=BA_GU[W.lock.pl]||0;R=[g+Math.sin(a)*.165,.205,.24-Math.cos(a)*.165];rt=.10;L=[g-.13,.30,.10];lt=.1;}
-     else if(z.k==='han')R=[u,.225,.055+w*.3];else if(z.k==='cup'){const c=baAt(K,z.g);R=[c||W.cup?BA_GU[z.g]+.055:u,.115,.155];rt=.35;}else if(z.k==='but'){R=[BA_GU[z.g],.350,.118];rt=.05;L=[-.62,.05,.06];}else if(z.k==='stk'){R=[u,.530,.24];rt=.15;}
+     if(W.lock){const a=lerp(-1.0,0,W.lock.lk),g=BA_GU[W.lock.pl]||0;R=[g+Math.sin(a)*.165,.205,.17-Math.cos(a)*.165];rt=.10;L=[g-.14,.30,.15];lt=.1;}
+     else if(z.k==='han')R=[u,.220,.005+w*.3];else if(z.k==='cup'){const c=baAt(K,z.g);R=[c||W.cup?BA_GU[z.g]+.055:u,.115,.100];rt=.35;}else if(z.k==='but'){R=[BA_GU[z.g],.350,.185];rt=.05;L=[-.62,.05,.06];}else if(z.k==='stk'){R=[u,.530,.33];rt=.15;}
      if(h&&!W.lock){if(z.k==='gri'){R=[.56,.160,.165];rt=.12;}else if(z.k==='mat'){R=[.255+(W.tamp!==undefined?0:(u-.255)*.4),.030,W.tamp!==undefined?.02:w-.13];rt=.12;}else if(z.k==='knock'){R=[.26,.150-(W.held?.02:0),.33];rt=.25;}else R=[u,(z.k==='han'||z.k==='cup'?.205:z.k==='but'?.25:.40),Math.min(w,.24)-.17];rt=.12;
        if(z.k==='mat'){const p=W.tamp!==undefined?h.p:0,s=(W.shk||0)*(Math.random()-.5);L=[.255+s+(W.tamp!==undefined?(u-W.tamp)*.35:.0),W.tamp!==undefined?.112-p*.012:.17,.15+s];lt=1.15;}}
-     const q=W.hh,k=.32;for(let i=0;i<3;i++)q[i]+=(R[i]-q[i])*k;H.r=[q[0],q[1],q[2]];H.rt=W.rt=lerp(W.rt===undefined?rt:W.rt,rt,.3);H.l=L;H.lt=lt;
+     const q=W.hh,k=.32;for(let i=0;i<3;i++)q[i]+=(R[i]-q[i])*k;H.r=[q[0],q[1],q[2]];H.rt=W.rt=lerp(W.rt===undefined?rt:W.rt,rt,.3);H.l=L;H.lt=lt;if(!h&&!W.lock&&!W.cup)baOther(W,H,u<(W.lh?-.18:-.30));
      /* the tamper, and an empty cup on its way */
      const tm=baTool(K,'tam');if(h&&z.k==='mat'){baPut(K,tm,'E',.255+(W.tamp!==undefined?(u-W.tamp)*.25:0),W.tamp!==undefined?.046-h.p*.010+Math.max(0,.012*(1-h.p*3)):.095,.165,W.tamp!==undefined?(u-W.tamp)*2.2:0);}else baPut(K,tm,'E',.325,.012,.10);
      if(K.tcup)K.tcup.visible=false;if(W.cup){const g=baGeos();if(!K.tcup){K.tcup=new THREE.Mesh(g.c,wkShine());K.tcup.frustumCulled=false;K.inner.add(K.tcup);}K.tcup.geometry=g[W.cup];baPut(K,K.tcup,'E',q[0]-.050,q[1]-.045,q[2]+.012);}}});}
@@ -476,6 +480,7 @@ function baBenchL(K){const S=wkOn(K);const eye0=[-.02,.72,-.28],look0=[-.02,.02,
    drag(dt,du,dw){const z=baZoneL(K,W.cu,W.cw),j=baObj(K,'jg'),mine=j&&j.pl==='h'&&j.hold===S.slot,c=baAt(K,'m'),u=W.cu-BA_MATU,w=W.cw-BA_MATW,over=c&&Math.hypot(u,w)<BA_VES[c.ves].R*1.25+(W.pour?.03:.012);
      /* closer in to pour */
      W.near=mine&&c&&(over||W.pour&&Math.hypot(u,w)<.12)||W.tool&&c&&over&&W.held?1:0;W.zm=clamp(W.zm+(W.near&&(W.held||mine)?dt*2.6:-dt*3.2),0,1);const s=smooth(0,1,W.zm);for(let i=0;i<3;i++){W.eye[i]=lerp(eye0[i],[-.015,.40,-.055][i],s);W.look[i]=lerp(look0[i],[0,.055,.215][i],s);}W.fov=lerp(55,37,s);W.speed=lerp(1,.40,s);
+     /* and round to the steam arm */{const on=mine&&z.k==='wand'&&!W.near;W.zs=clamp((W.zs||0)+(on?dt*2.2:-dt*2.6),0,1);const q=smooth(0,1,W.zs);for(let i=0;i<3;i++){W.eye[i]=lerp(W.eye[i],[.34,.50,-.18][i],q);W.look[i]=lerp(W.look[i],[.515,.085,.24][i],q);}W.fov=lerp(W.fov,46,q);}
      W.stm=0;W.flow=0;if(!W.held){W.pour=0;return;}
      if(mine&&z.k==='wand'){if(j.mi<15){toast('There\'s no milk in it');W.held=false;return;}baSteam(K,W,j,dt);return;}
      if(mine&&c&&over){baPour(K,W,j,c,u,w,dt);return;}
@@ -521,7 +526,7 @@ function baHandsL(K,W,H){const S=wkOn(K);if(!S)return;const z=baZoneL(K,W.cu,W.c
     else if(t==='van'){hx=.030;hy=-.05;h=over?top+.035:.165;}else if(t==='cre'){hx=.0;hy=.10;h=over?top+.012+(c.x.w||0)*.0016:.10;}else if(t==='cho'){hx=0;hy=.09;h=over?top+.030:.10;}else if(t==='lad'){hx=.088;hy=.185;h=over?top+.03+(W.pmp>.02?.0:.02):z.k==='pan'?(W.held?.085:.135):.13;rz=W.pmp>.02&&over?1.0:0;}
     else if(t==='sug'){hx=.012;hy=.080;h=over?top+.03:.08;}else if(t==='tea'){hx=0;hy=.10;h=over?top+.0:.06;}else if(t==='cin'){hx=.006;hy=.09;h=over?top+.02:.06;}else if(t==='ora'){hx=0;hy=.045;h=over?top+.01:.06;}else if(t==='bis'){hx=.012;hy=.012;h=over?.05:.05;}else{hx=.004;hy=.014;h=over?top+.02:.06;}
     baPut(K,m,'L',U,h,V,rz,0,0);const ct=Math.cos(rz),st=Math.sin(rz);R=[U+hx*ct-hy*st,h+hx*st+hy*ct,V-.012];rt=t==='lad'||t==='sug'||t==='tea'||t==='cin'?.7:.18;}
-  const q=W.hh,k=mine||W.tool?.75:.35;for(let i=0;i<3;i++)q[i]+=(R[i]-q[i])*k;H.r=[q[0],q[1],q[2]];H.rt=W.rt=lerp(W.rt===undefined?rt:W.rt,rt,.3);H.l=L;H.lt=lt;
+  const q=W.hh,k=mine||W.tool?.75:.35;for(let i=0;i<3;i++)q[i]+=(R[i]-q[i])*k;H.r=[q[0],q[1],q[2]];H.rt=W.rt=lerp(W.rt===undefined?rt:W.rt,rt,.3);H.l=L;H.lt=lt;if(!mine&&!W.tool)baOther(W,H,u<(W.lh?-.10:-.20));
   /* whatever's pouring */
   if(!K.pourM){K.pourM=new THREE.Mesh(baToolGeo(K,'str'),new THREE.MeshBasicMaterial({color:0xffffff}));K.pourM.frustumCulled=false;K.inner.add(K.pourM);}K.pourM.visible=false;
   if(W.flow&&W.held){let a=null,b=0,col=0xf8f2e4,r=1;if(mine&&near&&c){a=K.jgp;b=(baView_(K,c)||{y:.03}).y;r=W.flow===2?1.5:.9;}else if(W.tool&&K.tools['R'+W.tool]){const m=K.tools['R'+W.tool];a=[u,m.position.y-BA_T,w];b=near&&c?(baView_(K,c)||{y:.03}).y:.02;col=W.tool==='ket'?0xc8dce4:W.tool==='cho'?0x35190d:0xf8f2e4;if(W.tool==='cre')a=null;}
@@ -576,17 +581,17 @@ let _baTh=null;function baThermo(K,j,x,y,z){if(!K.thm){const c=document.createEl
   const m=K.thm,s=Math.round(j.T);m.visible=true;m.position.set(x,y,z);m.rotation.set(-.75,Math.PI,0,'YXZ');if(m.sig===s)return;m.sig=s;const g=m.c.getContext('2d'),A=t=>2.36+(t/100)*4.71;g.fillStyle='#fbf8ee';g.fillRect(0,0,128,128);g.lineWidth=13;for(const[a,b,c]of[[0,52,'#8ab8d8'],[52,58,'#e8d060'],[58,71,'#5aa04a'],[71,79,'#e89a30'],[79,100,'#d03a24']]){g.strokeStyle=c;g.beginPath();g.arc(64,64,50,A(a),A(b));g.stroke();}g.strokeStyle='#1c1d20';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(64,64);g.lineTo(64+Math.cos(A(j.T))*44,64+Math.sin(A(j.T))*44);g.stroke();g.fillStyle='#c42a1e';g.beginPath();g.arc(64,64,8,0,7);g.fill();m.material.map.needsUpdate=true;void _baTh;}
 function baPlace(K,S,dt){const t=S.t,me=wkOn(K),v=K.nv;
   /* the handles, what's in them and what's coming out */
-  if(!K.str){K.str=['1','2'].map(()=>{const m=new THREE.Mesh(baToolGeo(K,'str'),new THREE.MeshBasicMaterial({color:0}));m.frustumCulled=false;K.inner.add(m);return m;});K.lampM=['1','2'].map((g,i)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(.007,12),new THREE.MeshBasicMaterial({color:0x5a2a1a}));const[x,z]=baRoom('E',BA_GU[g]+.045,.121);m.position.set(x,BA_T+.345,z);m.rotation.y=Math.PI;K.inner.add(m);void i;return m;});}
+  if(!K.str){K.str=['1','2'].map(()=>{const m=new THREE.Mesh(baToolGeo(K,'str'),new THREE.MeshBasicMaterial({color:0}));m.frustumCulled=false;K.inner.add(m);return m;});K.lampM=['1','2'].map((g,i)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(.007,12),new THREE.MeshBasicMaterial({color:0x5a2a1a}));const[x,z]=baRoom('E',BA_GU[g]+.045,.191);m.position.set(x,BA_T+.345,z);m.rotation.y=Math.PI;K.inner.add(m);void i;return m;});}
   for(const m of K.str)m.visible=false;
   ['h1','h2'].forEach(id=>{const h=baObj(K,id),m=baTool(K,'M'+id,'han'),pk=baTool(K,'P'+id,'dot');if(!h){m.visible=pk.visible=false;return;}let u=0,y=0,w=0,ry=0,rz=0;
-    if(BA_GU[h.pl]!==undefined){u=BA_GU[h.pl];y=.212;w=.24;ry=lerp(-1.0,0,h.lk);y-=(1-Math.min(1,h.lk*1.5))*.006;}
+    if(BA_GU[h.pl]!==undefined){u=BA_GU[h.pl];y=.212;w=.17;ry=lerp(-1.0,0,h.lk);y-=(1-Math.min(1,h.lk*1.5))*.006;}
     else if(h.pl==='r'){u=BA_REST[id][0];y=.030;w=BA_REST[id][1]+.12;}
     else{const mine=me&&h.hold===me.slot,W=SHF.work;if(mine&&W&&W.id==='E'){const q=W.hh;u=q[0];y=q[1]+.006;w=q[2]+.155;const z=baZoneE(W.cu,W.cw);if(z.k==='gri'){u=.56;y=.166;w=.335;}else if(z.k==='mat'&&W.tamp!==undefined){u=.255;y=.030;w=.165;}else if(z.k==='knock')rz=0;}
       else{const q=shiftMates(K.job).find(q=>q.s.slot===h.hold),a=q&&q.s.hands;if(a&&a.id==='E'){const z=baZoneE(a.u,a.w);[u,y,w]=z.k==='gri'?[.56,.166,.335]:z.k==='mat'?[.255,.030,.165]:[a.u,.22,Math.min(.24,a.w)+.02];}else{m.visible=pk.visible=false;return;}}}
     baPut(K,m,'E',u,y,w,rz,ry);
     /* coffee in the basket: a heap till it's pressed, then flat, then a wet puck */
     const f=Math.min(1.3,h.d/18);pk.visible=f>.05&&BA_GU[h.pl]===undefined;if(pk.visible){const s=h.p>.15,k=s?.0345:.020+.014*Math.min(1,f);if(!pk.heap){pk.heap=wkGeo(p=>p.geo(new THREE.ConeGeometry(1,1,22,3),(C,X,Y,Z)=>{const n=.75+.5*pzHash(Math.round(X*20),Math.round(Z*20+Y*9));C.setRGB(.24*n,.125*n,.06*n);},new THREE.Matrix4().setPosition(0,.5,0)));pk.flat=wkGeo(p=>{p.tube([0,0,0],[0,1,0],1,1,24,0x3e2010,true);});pk.geometry.dispose();}pk.geometry=s?pk.flat:pk.heap;baPut(K,pk,'E',u,y+.012,w,s&&h.tl>.2?h.tl*.16:0);pk.scale.set(k,s?.0098-h.p*.002:.010+.030*f*f,k);}
-    if(h.run&&BA_GU[h.pl]!==undefined){const i=+h.pl-1,ml=baFlow(h,t-h.run),s=K.str[i],c=baAt(K,h.pl),V=c&&K.views.get(c.id),b=V?V.g.position.y-BA_T+V.y:.07,on=t-h.run>BA_PRE;if(on){const C=baStream(ml);s.visible=true;baPut(K,s,'E',u,b,w-.004);const R=baRes(h),k=clamp(1/R,.4,1.7)*(ml<3?.5:1);s.scale.set(k*(.85+.15*Math.sin(S_t()*31)),y-.026-b,k);s.material.color.setRGB(...C);if(P.inside===K.sh)wkSnd('coffee-drip',1);if(h.lk<.72&&Math.random()<dt*9){const[x,z]=toWorld(K.sh,...baRoom('E',u+(Math.random()-.5)*.1,.24));wkPuff(x,K.sh.y+BA_T+.21,z,{c:0x5a2f14,op:.5,s0:.012,s1:.016,vy:-.35,l:.35});}if(Math.random()<dt*2){const[x,z]=toWorld(K.sh,...baRoom('E',u,.20));wkPuff(x,K.sh.y+BA_T+.12,z,{op:.06});}}}});
+    if(h.run&&BA_GU[h.pl]!==undefined){const i=+h.pl-1,ml=baFlow(h,t-h.run),s=K.str[i],c=baAt(K,h.pl),V=c&&K.views.get(c.id),b=V?V.g.position.y-BA_T+V.y:.07,on=t-h.run>BA_PRE;if(on){const C=baStream(ml);s.visible=true;baPut(K,s,'E',u,b,w-.004);const R=baRes(h),k=clamp(1/R,.4,1.7)*(ml<3?.5:1);s.scale.set(k*(.85+.15*Math.sin(S_t()*31)),y-.026-b,k);s.material.color.setRGB(...C);if(P.inside===K.sh)wkSnd('coffee-drip',1);if(h.lk<.72&&Math.random()<dt*9){const[x,z]=toWorld(K.sh,...baRoom('E',u+(Math.random()-.5)*.1,.17));wkPuff(x,K.sh.y+BA_T+.21,z,{c:0x5a2f14,op:.5,s0:.012,s1:.016,vy:-.35,l:.35});}if(Math.random()<dt*2){const[x,z]=toWorld(K.sh,...baRoom('E',u,.13));wkPuff(x,K.sh.y+BA_T+.12,z,{op:.06});}}}});
   for(const g of'12'){const H=baHandle(K,g);K.lampM[+g-1].material.color.setHex(H&&H.run?0xff8a30:H&&H.d>4&&!H.used&&H.lk>.7?0x7cf2a0:0x4a2a1a);}
   /* the jug */
   {const j=baObj(K,'jg'),m=baTool(K,'Mjug','jug'),q=baTool(K,'Pjug','dot');if(j){const mine=me&&j.pl==='h'&&j.hold===me.slot,W=SHF.work,J=BA_LAY[v].jug;let u=J[0],y=.004,w=J[1],rz=0;if(!q.fr){q.fr=1;q.material=warmMat({gl:0});}
@@ -602,7 +607,7 @@ function baPlace(K,S,dt){const t=S.t,me=wkOn(K),v=K.nv;
   /* cups */
   for(const o of K.objs.values()){if(!o.ves)continue;let V=K.views.get(o.id);if(o.pl==='x'){if(V){baDropView(V);K.views.delete(o.id);}if(t-(o.goneT||(o.goneT=t))>14)K.objs.delete(o.id);continue;}
     if(V&&V.ves!==o.ves){baDropView(V);V=null;}if(!V){V=baView(o.ves);K.views.set(o.id,V);}let k='L',u=0,y=0,w=0,off=false,par=K.inner,room=null,live=0;const c=o.pl;
-    if(BA_GU[c]!==undefined){k='E';u=BA_GU[c];y=.063;w=.236;const H=baHandle(K,c);if(H&&H.run)live=baFlow(H,t-H.run);}
+    if(BA_GU[c]!==undefined){k='E';u=BA_GU[c];y=.063;w=.166;const H=baHandle(K,c);if(H&&H.run)live=baFlow(H,t-H.run);}
     else if(c==='m'){y=.0045;u=BA_MATU;w=BA_MATW;}else if(BA_PASS[c]){[u,w]=BA_PASS[c];y=.003;}
     else if(c==='l'){const T=o.tk<90&&baTk(K,o.tk),g=T&&K.guests.find(g=>g.T.i===T.i);room=[g?g.x+.16:-.2,-3.62];y=BA_LEDGE;if(t-o.since>1.5)off=true;}
     else if(c==='t'){const T=o.tk<90&&baTk(K,o.tk),b=T&&T.k==='m'?BA_TB[T.tb]:null;if(b){room=[b[0]+b[2]*.20,b[1]+.02];y=.772-BA_T;}else off=true;}
@@ -619,7 +624,7 @@ function baTickets(K,S,dt){const open=[];for(let i=0;i<S.born.length;i++)if(S.bo
     o.x=lerp(o.x,-.55-k*.215,Math.min(1,dt*5));o.m.position.x=o.x;o.m.rotation.z=.02*Math.sin(i*2.7);k++;const it=[...K.objs.values()].find(q=>q.ves&&q.tk===i&&q.pl!=='x'),left=1-(S.t-S.born[i])/T.wait,who=it?it.by===(wkOn(K)?wkOn(K).slot:-1)?'You':(shiftMates(K.job).find(m=>m.s.slot===it.by)||{name:''}).name:'',sig=Math.ceil(left*24)+who+(baKnows(K,T)?1:0);
     if(sig!==o.sig&&!(K.tkD>0)){o.sig=sig;K.tkD=.07;baTicketDraw(K,o.c.getContext('2d'),300,390,T,{left,by:who});o.m.material.map.needsUpdate=true;}o.m.material.color.setScalar(lerp(.86,.62,FX.night.value));}
   K.tkD=(K.tkD||0)-dt;const W=SHF.work;let on=-1;if(W&&W.sh===K.sh){const c=W.id==='L'?baAt(K,'m'):baAt(K,'1')&&baAt(K,'1').es<4?baAt(K,'1'):baAt(K,'2')&&baAt(K,'2').es<4?baAt(K,'2'):null;const T=c&&c.tk<90&&!S.res.has(c.tk)?{i:c.tk}:baNext(K,null,W.id==='E')||(W.id==='L'?null:null);on=T?T.i:-1;}
-  const o=K.tkt.get(on);if(!K.prop){K.prop=new THREE.Mesh(PZ_TG,new THREE.MeshBasicMaterial());K.prop.scale.set(.200,.26,1);K.inner.add(K.prop);}K.prop.visible=!!o&&!(W&&W.zm>.4);if(K.prop.visible){if(K.prop.material!==o.m.material)K.prop.material=o.m.material;const L=W.id==='L',[x,z]=baRoom(W.id,L?.63:.36,L?.66:.68);K.prop.position.set(x,BA_T+(L?.245:.245),z);K.prop.rotation.set(-.30,Math.PI+(L?-.20:-.16)*-1*-1,0,'YXZ');}}
+  const o=K.tkt.get(on);if(!K.prop){K.prop=new THREE.Mesh(PZ_TG,new THREE.MeshBasicMaterial());K.prop.scale.set(.200,.26,1);K.inner.add(K.prop);}K.prop.visible=!!o&&!(W&&W.zm>.4);if(K.prop.visible){if(K.prop.material!==o.m.material)K.prop.material=o.m.material;const L=W.id==='L',[x,z]=baRoom(W.id,L?.575:.36,L?.66:.68);K.prop.position.set(x,BA_T+(L?.165:.245),z);K.prop.rotation.set(-.30,Math.PI+(L?-.30:-.16),0,'YXZ');}}
 
 /* ---------- every frame, when you're near ---------- */
 function baTick(K,dt,live){const sh=K.sh,me=wkOn(K),S=wkShift(K);K.t+=dt;if(!K.set){K.set=1;wkBest(K.best,K.id,K.lads);baRegBoard(K);K.job.board=()=>wkBest(K.best,K.id,K.lads);}
@@ -634,7 +639,7 @@ function baTick(K,dt,live){const sh=K.sh,me=wkOn(K),S=wkShift(K);K.t+=dt;if(!K.s
   if(!S)baIdle(K);wkPuffs(dt);wkHush();K.clkT=(K.clkT||0)-dt;if(K.clkT<0){K.clkT=.25;wkClock(K,S,!!me,K.job,['Closing in','Last orders','served']);}
   if(inn&&live){if(!K.inside){K.inside=true;if(!S&&K.t-K.said>60){K.said=K.t;AMB.later.push([2.2,()=>{if(P.inside===sh&&!wkShift(K))toast(K.cook,pick(K.hello));}]);}}}else K.inside=false;}
 /* tidy between shifts: handles in, jug on its mat */
-function baIdle(K){const m1=baTool(K,'Mh1','han'),m2=baTool(K,'Mh2','han'),j=baTool(K,'Mjug','jug'),t=baTool(K,'tam');if(m1.visible&&m1.idle)return;baPut(K,m1,'E',BA_GU[1],.212,.24);baPut(K,m2,'E',BA_GU[2],.212,.24);const J=BA_LAY[K.nv].jug;baPut(K,j,'L',J[0],.004,J[1]);baPut(K,t,'E',.325,.012,.10);
+function baIdle(K){const m1=baTool(K,'Mh1','han'),m2=baTool(K,'Mh2','han'),j=baTool(K,'Mjug','jug'),t=baTool(K,'tam');if(m1.visible&&m1.idle)return;baPut(K,m1,'E',BA_GU[1],.212,.17);baPut(K,m2,'E',BA_GU[2],.212,.17);const J=BA_LAY[K.nv].jug;baPut(K,j,'L',J[0],.004,J[1]);baPut(K,t,'E',.325,.012,.10);
   /* where the things you pick up live when you're not holding them */baShelf(K);}
 /* the bottles and shakers standing in their places. Whatever's in your hand isn't there as well */
 function baShelf(K){const L=BA_LAY[K.nv],W=SHF.work,mine=W&&W.sh===K.sh&&W.id==='L'?W.tool:null;for(const t of['ket','coc','van','cre','cho']){if(!L[t])continue;const m=baTool(K,'S'+t,t),h=t==='ket'?.062:t==='van'?.135:0;baPut(K,m,'L',L[t][0]-(t==='ket'?.10:t==='van'?.03:0),h,L[t][1],0,0,t==='cre'?0:0);m.visible=mine!==t;}}
