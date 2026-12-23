@@ -10,16 +10,16 @@ const NVHOMES=[
   {k:'clock',b:'clock',lv:0,nv:1,name:'The Clock Loft',where:'Varnholt',price:6400,wall:6,about:'Over the clockmaker\'s, behind the big clock. Handy for everything, and never late'},
   {k:'stillwater',b:'stillwater',lv:0,nv:1,name:'Stillwater Cabin',where:'Klarsee',price:8900,wall:0,about:'Logs, a stove and a jetty, at the end of a lane with the whole lake out front'},
   {k:'abendrot',b:'abendrot',lv:0,nv:1,name:'Chalet Abendrot',where:'Above Edelfirn',price:19500,wall:0,about:'The big one. Out on its own shoulder of the mountain, 640 metres up, with an open fire, a hot tub for two and the whole valley below'}];
-/* ---- 1. their lanes: [name, where it leaves the road, the way it goes] in map kilometres ---- */
-const NVLANES=[['Abendrot Lane',[[23.955,27.44],[23.87,27.565],[23.76,27.665],[23.63,27.76],[23.49,27.80],[23.35,27.765],[23.2,27.735],[23.06,27.712],[22.94,27.70],[22.85,27.685],[22.765,27.655],[22.728,27.647]],.085,'N2'],
-  ['Stillwater Lane',[[17.25,25.37],[17.17,25.385],[17.08,25.41],[17.0,25.406],[16.95,25.414],[16.926,25.420]],.06,'N3']];
-function nvHomeLanes(){for(const[name,l,g,from]of NVLANES){const W_=l.map(WP);
+/* ---- 1. their lanes: [name, where it leaves the road, the way it goes] in map kilometres, how steep, which road, and how high it ends ---- */
+const NVLANES=[['Abendrot Lane',[[23.955,27.44],[23.87,27.565],[23.76,27.665],[23.63,27.76],[23.49,27.80],[23.35,27.765],[23.2,27.735],[23.06,27.712],[22.94,27.70],[22.86,27.692],[22.79,27.677],[22.746,27.656],[22.7268,27.636]],.085,'N2',643],
+  ['Stillwater Lane',[[17.25,25.37],[17.17,25.385],[17.08,25.41],[17.0,25.406],[16.95,25.414],[16.926,25.420]],.06,'N3',119.15]];
+function nvHomeLanes(){for(const[name,l,g,from,up]of NVLANES){const W_=l.map(WP);
     /* leave the big road exactly where it runs */
     {let b=null,bd=1e12;for(const r of NVROADS)if(r.name===from&&!r.tunnel)for(const p of r.pts){const d=(p.x-W_[0][0])**2+(p.z-W_[0][1])**2;if(d<bd){bd=d;b=p;}}if(!b)continue;W_[0]=[b.x,b.z];}
     const cv=new THREE.CatmullRomCurve3(W_.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal'),n=Math.ceil(cv.getLength()/NVSTEP);
     const r={name,cls:'lane',half:2.7,pri:RC.lane.pri-.5,home:true,nv:true,land:'norvale',tunnel:false,pts:cv.getSpacedPoints(n).map(v=>({x:v.x,z:v.z,lim:30,ped:false,br:false,hp:false}))};remeasure(r);
     r.pts.forEach((p,i)=>{const a=r.pts[Math.max(0,i-3)],b=r.pts[Math.min(r.n-1,i+3)];p.k=Math.acos(clamp(a.tx*b.tx+a.tz*b.tz,-1,1))/Math.max(1,b.s-a.s);p.cv=Math.sign(a.tx*b.tz-a.tz*b.tx);p.t=nvRaw(p.x,p.z);});
-    const m=heightOnDone(r.pts[0].x,r.pts[0].z,25),pins=m?[0,1,2].map(i=>({i,y:m.y})):[],h=nvProfile(r.pts,r.pts.map(()=>g),130,pins,r.len/(r.n-1));r.pts.forEach((p,i)=>p.y=h[i]);
+    const m=heightOnDone(r.pts[0].x,r.pts[0].z,25),pins=m?[0,1,2].map(i=>({i,y:m.y})):[];for(let i=1;i<4;i++)pins.push({i:r.n-i,y:up});const h=nvProfile(r.pts,r.pts.map(()=>g),130,pins,r.len/(r.n-1));r.pts.forEach((p,i)=>p.y=h[i]);
     markDone(r);ROADS.push(r);NVROADS.push(r);for(let i=1;i<r.n;i++)nvCut(r.pts[i-1],r.pts[i],r.half,false,false);}}
 /* ---- 2. their plots ---- */
 function placeNvHomes(){const take=(k,s,w,pads,name)=>{HSITES[k]=s;for(const[u,v,r]of pads)addPad(s.x+s.oz*u+s.ox*v,s.z-s.ox*u+s.oz*v,r,s.y);YARDS.push({x:s.front.x,z:s.front.z,r:12},{x:s.x,z:s.z,r:w/2+4});SHELL_REQ.push({x:s.x,z:s.z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:k,name,drv:w/2});plotTake(s.x,s.z,w*.7);};
@@ -33,7 +33,7 @@ function placeNvHomes(){const take=(k,s,w,pads,name)=>{HSITES[k]=s;for(const[u,v
   {const s=plot('Grubenau',['street','b'],19,15,4,13,D=>Math.abs(D-190));if(s)take('canary',s,18,[[0,0,13],[0,8,9]],'Canary Cottage');}
   {const s=plot('Varnholt',['street'],17,15,2.6,12,D=>Math.abs(D-210));if(s)take('clock',s,16,[[0,0,12],[0,8,8]],'The Clock Loft');}
   own('stillwater','Stillwater Lane',[16.9085,25.4405],[-.97,.22],.12,17,[[0,-1,12],[11,0,9],[-3,5,7]],'Stillwater Cabin');
-  own('abendrot','Abendrot Lane',[22.7065,27.6545],[-.47,-.88],0,24,[[0,-4,15],[11,-6,12],[16,1,9],[0,3,11]],'Chalet Abendrot');}
+  own('abendrot','Abendrot Lane',[22.7035,27.6400],[-.47,-.88],0,24,[[0,-4,15],[11,-6,12],[18,0,12],[21,-8,8],[0,3,11]],'Chalet Abendrot');}
 /* ---- 3. shapes they share ---- */
 /* one face of a wall with a slanting top or bottom: from u0 to u1 along ax at p, looking towards s; a the heights at the bottom, t at the top */
 function nvTrap(b,ax,p,s,u0,u1,a0,a1,t0,t1,c,fa,fb){const A=(u,y)=>ax==='x'?[u,y,p]:[p,y,u],fl=(ax==='x')===(s>0),q=fl?[[u0,a0],[u1,a1],[u1,t1],[u0,t0]]:[[u1,a1],[u0,a0],[u0,t0],[u1,t1]];b.quad(...q.map(k=>A(...k)),c,fa&&q.map(([u,y])=>[u+40,y+(fa[2]||0),fa[0],fa[1]]),fb||[60,99]);}
@@ -80,7 +80,7 @@ const HFN={
   /* a fleece: a ragged oval in two layers, y how high it lies */
   skin(b,x,z,rot,y,l,w,c){HF.at(b,x,z,rot);b.st(3);const C=new THREE.Color(c||0xf1ece0),D=C.clone().multiplyScalar(.86),N=26,ring=(k,Y,col)=>{const pt=i=>{const a=i/N*Math.PI*2,r=(1+.10*Math.sin(a*3+1)+.07*Math.sin(a*7)+.05*(i%2))*k;return[Math.sin(a)*w*r,Y,Math.cos(a)*l*r*(1+.08*Math.cos(a*2))];};for(let i=0;i<N;i++)b.tri([0,Y+.012,0],pt(i),pt(i+1),col);};ring(1,y+.012,D);ring(.84,y+.03,C);ring(.5,y+.042,C);HF.end(b);},
   /* the big open fire: a chimney breast of stone as wide as a car, going up through the house. h: how high it's built in here */
-  hearth(b,g,x,z,rot,h,o){o=o||{};HF.at(b,x,z,rot);const S=0x9c9484,W=o.w||1.7,m=.86;b.st(10);b.box(-W,0,0,-m,1.45,.85,S);b.box(m,0,0,W,1.45,.85,S);b.box(-W,1.45,0,W,h,.85,S);b.st(0);b.box(-m,0,0,m,1.45,.05,0x1e1815);for(const s of[-1,1])b.quad(...(s>0?[[m,0,.85],[m,0,.05],[m,1.45,.05],[m,1.45,.85]]:[[-m,0,.05],[-m,0,.85],[-m,1.45,.85],[-m,1.45,.05]]),0x2a221d);b.quad([-m,1.45,.05],[m,1.45,.05],[m,1.45,.85],[-m,1.45,.85],0x1e1815);
+  hearth(b,g,x,z,rot,h,o){o=o||{};HF.at(b,x,z,rot);const S=0x9c9484,W=o.w||1.7,m=.86;b.st(10);b.box(-W,0,0,-m,1.45,.85,S);b.box(m,0,0,W,1.45,.85,S);b.box(-W,1.45,0,W,h,.85,S);b.st(0);b.box(-m,0,0,m,1.45,.05,0x1e1815);for(const s of[-1,1])b.quad(...(s>0?[[m-.01,0,.85],[m-.01,0,.05],[m-.01,1.45,.05],[m-.01,1.45,.85]]:[[-m+.01,0,.05],[-m+.01,0,.85],[-m+.01,1.45,.85],[-m+.01,1.45,.05]]),0x2a221d);b.quad([-m,1.44,.05],[m,1.44,.05],[m,1.44,.85],[-m,1.44,.85],0x1e1815);
     b.st(10);b.box(-W,0,.85,W,.30,1.45,0x8a8375,true);b.st(2);b.box(-W-.05,.30,.0,W+.05,.35,1.5,0x4a4d50,true);b.st(7);b.box(-W-.12,1.42,-.0,W+.12,1.62,1.02,0x4a2f1f,true);
     /* logs and a grate */
     b.st(9);for(const s of[-.42,.42]){b.tube([s,.35,.62],[s,.62,.62],.018,.018,6,0x22242a);b.tube([s,.44,.2],[s,.44,.62],.016,.016,6,0x22242a);}b.st(7);for(let k=0;k<5;k++)b.tube([-.5+k*.03,.50+(k>2?.13:0),.24+(k%3)*.13],[.5-k*.04,.50+(k>2?.13:0),.28+(k%3)*.12],.065,.06,8,k%2?0x3a2418:0x5a3a24,true);b.st(6);b.box(-.45,.37,.2,.45,.42,.56,0xff7a2a,true);
@@ -186,6 +186,8 @@ const NVPLANS={
       for(const z of[.55,4.65])b.box(-8,h0+.18,z-.12,2.9,h0+.44,z+.12,0x4a2f1f,true);b.box(-3.52,h0+.44,.45,-3.32,h0+.5,4.75,0x4a2f1f,true);b.tube([-3.42,h0+.5,2.4],[-3.42,h0+.2,2.4],.03,.03,6,0x24221f);HFN.wheel(b,-3.42,.95,2.4,.85,h0+.3);
       /* the chimney breast going on up through the roof */
       b.st(10);{const z0=.55,z1=3.25,y=top(7.15)+.1;b.box(-8,-.12,z0,-7.15,y,z1,0x9c9484);}
+      /* something to look at on the tall walls: a woven hanging, old skis, a painting of the view */
+      b.st(3);for(let k=0;k<9;k++){const y=.55+k*.24,C=[0x8a2a3a,0xf0d9a0,0x2c4a68,0x8a2a3a,0xe6dcc6,0x8a2a3a,0x2c4a68,0xf0d9a0,0x8a2a3a][k];b.box(2.80,y,1.2,2.835,y+.24,3.0,C,true);for(let q=0;q<9;q++){const z=1.3+q*.2;b.quad([2.795,y+.12,z-.07],[2.795,y+.04,z],[2.795,y+.12,z+.07],[2.795,y+.20,z],k%2?0x8a2a3a:0xe6dcc6);}}b.st(7);b.tube([2.80,2.75,1.05],[2.80,2.75,3.15],.025,.025,6,0x4a2f1f);HFN.skis(b,-5.2,1.35,-1.53,0,0x9a5a34);HFN.antlers(b,-3.2,1.55,-1.53,0);
       /* the edge of the gallery */
       b.st(7);b.box(-8,-.14,-1.62,2.9,.10,-1.46,0x4a2f1f,true);const R0=-2.14,R1=1.90;b.box(R0,.98,-1.62,R1,1.06,-1.52,0x5a3a26,true);b.box(R0,.14,-1.60,R1,.18,-1.54,0x5a3a26,true);for(let x=R0+.12;x<R1;x+=.17){const f=k=>.055+.02*Math.sin(k);b.box(x-.05,.18,-1.585,x+.05,.98,-1.555,0x9a7048);}for(const x of[R0+.05,R1-.04])b.box(x-.06,.0,-1.63,x+.06,1.12,-1.51,0x4a2f1f,true);
       /* the gallery: books, a chair, a brass telescope looking over the hall and out through the glass */
@@ -216,11 +218,11 @@ const NVPLANS={
       boxB(p,8.34,-1.9,8.78,.9,0,1.25,new THREE.Color(0x93704c),11.7,11.7,11.7,.37);p.box(8.32,1.25,-1.95,8.84,1.42,.95,NVH.snow);HX.solid.push([8.34,8.78,-1.9,.9]);
       /* steps from the terrace to the yard */
       p.box(8.45,-.5,6.5,9.3,-.02,8.6,0x8a857b);
-      HX.yard=[[8.7,22.5,-4.5,5.2]];HX.sale=[17.8,4.4,-.5];HX.plate=[9.56,1.75,-2.36,0];HX.lamps.push([-8.0,2.6,5.95],[-1.8,2.62,5.95],[2.6,2.62,5.95],[8.0,2.6,5.95]);
+      HX.yard=[[8.7,24,-4.5,5.2],[14.6,25.5,-11,-4.5]];HX.sale=[17.8,4.4,-.5];HX.plate=[9.56,1.75,-2.36,0];HX.lamps.push([-8.0,2.6,5.95],[-1.8,2.62,5.95],[2.6,2.62,5.95],[8.0,2.6,5.95]);
       nvLights(B,[[-9.3,5.35,8.1],[-4.7,7.1,8.1],[0,8.95,8.1],[4.7,7.1,8.1],[9.3,5.35,8.1]],.0);nvLights(B,[[9.4,2.4,-4.55],[13.4,2.4,-4.55]],.05);
       /* a wall on the drop side of the yard, two little firs with lights in, a pair of skis stuck in the snow */
-      for(const[a,c,d,e]of[[9.4,22.5,5.2,5.6]]){boxB(p,a,d,c,e,-4,4.7,new THREE.Color(0x8d8578),8,8,8,.31);p.box(a-.05,.7,d-.05,c+.05,.86,e+.05,NVH.snow);HX.solid.push([a,c,d,e,1]);}
-      for(const[x,z]of[[10.0,4.4],[21.6,-5.3]]){for(let k=0;k<4;k++)p.tube([x,.25+k*.55,z],[x,1.15+k*.55,z],.72-k*.16,.06,9,k%2?0x2f4a36:0x36543c);p.tube([x,0,z],[x,.4,z],.08,.08,6,0x4a3020);p.tube([x,2.55,z],[x,2.8,z],.10,.02,7,NVH.snow);const L=[];for(let k=0;k<=22;k++){const a=k*1.1,y=.45+k*.10,R=.74-k*.03;L.push([x+Math.cos(a)*R,y,z+Math.sin(a)*R]);}nvLights(B,L,.0);HX.solid.push([x-.3,x+.3,z-.3,z+.3]);}
+      for(const[a,c,d,e]of[[9.4,24,5.2,5.6]]){boxB(p,a,d,c,e,-4,4.7,new THREE.Color(0x8d8578),8,8,8,.31);p.box(a-.05,.7,d-.05,c+.05,.86,e+.05,NVH.snow);HX.solid.push([a,c,d,e,1]);}
+      for(const[x,z]of[[10.0,4.4],[23.2,4.4]]){for(let k=0;k<4;k++)p.tube([x,.25+k*.55,z],[x,1.15+k*.55,z],.72-k*.16,.06,9,k%2?0x2f4a36:0x36543c);p.tube([x,0,z],[x,.4,z],.08,.08,6,0x4a3020);p.tube([x,2.55,z],[x,2.8,z],.10,.02,7,NVH.snow);const L=[];for(let k=0;k<=22;k++){const a=k*1.1,y=.45+k*.10,R=.74-k*.03;L.push([x+Math.cos(a)*R,y,z+Math.sin(a)*R]);}nvLights(B,L,.0);HX.solid.push([x-.3,x+.3,z-.3,z+.3]);}
       for(const s of[0,.16])p.quad([10.9+s,-.2,-4.75],[10.98+s,-.2,-4.75],[11.05+s,1.7,-4.95],[10.97+s,1.7,-4.95],0xc4322c);}};},
   /* a log cabin with its porch to the ice */
   stillwater(){const W=[11,0],LG=[13,0xb08452],T=[8,0xe2e8e2],FL=[1,0x9a7048],RF={w:4.8,H:2.62,rise:2.15,cx:-1.9},ry=u=>nvRoofY(RF,u+1.9);
