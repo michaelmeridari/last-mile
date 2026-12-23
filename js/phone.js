@@ -76,7 +76,7 @@ function phoneHTML(night){
       const lo=payFor(avail.reduce((a,b)=>a.rate<b.rate?a:b),Math.min(...others)),hi=payFor(avail.reduce((a,b)=>a.rate>b.rate?a:b),Math.max(...others));
       return `<div class="row"><span>${t.name} <span class="dim">${(d/1000).toFixed(1)} km</span></span><span>£${lo} to £${hi}</span></div>`;}).join('')+`<div class="dim" style="margin-top:4px">${TIERS.filter(ti=>!ti.rep||P.rep>=ti.rep).length} jobs at each depot${P.rep<3?' · Priority at rep 3':''}</div>`);}
   if(phApp==='weather'){h+=C('NOW',`<div class="row"><span class="big">${temp}°C</span><span style="text-align:right">${wx}<br><span class="dim">${wn}</span></span></div>`);
-    h+=C('YOU',`<div class="row"><b>${wl}</b><span>${Math.round(w)}%</span></div>${bar(w,wc)}${w<45?'<div class="dim" style="margin-top:5px">A café stop will warm you up</div>':''}`);}
+    h+=C('YOU',`<div class="row"><b>${wl}</b><span>${Math.round(w)}%</span></div>${bar(w,wc)}${w<45?'<div class="dim" style="margin-top:5px">A café stop will warm you up</div>':''}${dressPhone()}`);}
   if(phApp==='gps'){h+=C('GPS',`<div class="row"><span>${W.gps?'On: shown on the bike, top right on foot':'Off'}</span><button data-act="gps" style="min-height:36px;min-width:64px;border:0;border-radius:10px;font:800 13px Rubik,sans-serif;cursor:pointer;background:${W.gps?'#7cf2a0':'#3a3f58'};color:#1b1230">${W.gps?'ON':'OFF'}</button></div>`);
     const d=gpsDest();h+=C('ROUTE',d?`<b>${d.name}</b><div class="dim">${(routeDist(d)/1000).toFixed(1)} km by road</div>`:'<div class="dim">No active job. Pick one up at a depot.</div>');}
   if(phApp==='radio'){const st=radio.st>=0?STATIONS[radio.st]:null,fq=radio.freq<OFF_BELOW?'Off':radio.freq.toFixed(1)+' FM';
@@ -86,7 +86,7 @@ function phoneHTML(night){
     h+=C('YOUR BIKE',`<div class="row"><span>Fuel</span><span>${Math.round(P.fuel)}%</span></div>${bar(P.fuel,'#ffb347')}<div class="row" style="margin-top:6px"><span>${P.foot?'Parked':'Riding'}</span><span class="dim">${P.foot?Math.round(bd)+' m away':''}</span></div><div class="row" style="margin-top:6px"><span>Condition</span><span>${Math.round(100-P.dmg)}%</span></div>${bar(100-P.dmg,P.dmg>70?'#ff5a5a':P.dmg>35?'#ffb347':'#7cf2a0')}<div class="dim" style="margin-top:5px">${dmgWord()}</div>`);}
   if(phApp==='bike')h+=C('BIKES',bikesPhone());
   if(phApp==='bike')h+=C('TUNING',tunePhone());
-  if(phApp==='me'){h+=C('COURIER',`<div class="row"><span>Reputation</span><b>${P.rep}</b></div><div class="row"><span>Deliveries</span><b>${P.done||0}</b></div><div class="row"><span>Warmth</span><b>${wl}</b></div>`);h+=C('WILDLIFE BOOK',wildBook());}
+  if(phApp==='me'){h+=C('COURIER',`<div class="row"><span>Reputation</span><b>${P.rep}</b></div><div class="row"><span>Deliveries</span><b>${P.done||0}</b></div><div class="row"><span>Warmth</span><b>${wl}</b></div>${dressPhone()}`);h+=C('WILDLIFE BOOK',wildBook());}
   return h;
 }
 

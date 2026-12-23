@@ -46,9 +46,10 @@ function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=JACKETS[look[1]
     if(J.ep)p.cbox(0,.030,-.004,.050,.008,.075,dk,true);}
   if(k==='fore'){limb([[.042,.022,.026,.028],[.022,.044,.047,.050],[-.01,.0485,.0510,.0530],[-.05,.0490,.0520,.0530],[-.105,.0475,.0505,.0500],[-.134,.0460,.0490,.0485],[-.20,.0410,.0440,.0430],[-.236,.0390,.0420,.0410],[-.238,.0420,.0450,.0440],[-.268,.0410,.0435,.0425],[-.272,.034,.036,.036]],B.arm,(t,x,z,A)=>t>.300+.237?J.r:J.s(t,x,z,A),J.ts,.300,J.sg||18,J.puff);
     /* a padded elbow */
-    if(J.elbow){const a=B.arm;pkSheet(p,[[-.052,.012,.004],[-.040,.030,.016],[0,.036,.021],[.028,.027,.016],[.040,.010,.004]].map(([y,w,d])=>[-1,-.6,0,.6,1].map(u=>[-u*w*a,y,(.0525+d*(1-u*u)-.010-.016*u*u)*a])),J.elbow,{open:true});}}
-  const T1=(t,x,z,A)=>(Q.f&&Q.f(t,x,z,A))||Q.b,LG=B.leg;
-  if(k==='thigh'){const H=B.hip,w=y=>y>-.06?LG*H:LG;let R=stRows([[.075,.030,.045,.045,.006],[.058,.066,.080,.085,.006],[.02,.0840,.0960,.1040,.004],[-.06,.0855,.0980,.1030,.002],[-.16,.0800,.0930,.0910,-.002],[-.27,.0700,.0810,.0760,-.004],[-.37,.0625,.0700,.0680,-.004],[-.43,.0590,.0640,.0660,-.002],[-.475,.0540,.0560,.0620,.000],[-.500,.030,.030,.036,.004]],(Q.ts||[]).map(t=>-t)).map(r=>[r[0],r[1]*w(r[0]),r[2]*w(r[0]),r[3]*w(r[0]),r[4]]).reverse();
+    if(J.elbow){const a=B.arm;pkSheet(p,[[-.052,.012,.004],[-.040,.030,.016],[0,.036,.021],[.028,.027,.016],[.040,.010,.004]].map(([y,w,d])=>[-1,-.6,0,.6,1].map(u=>[-u*w*a,y,(.0525+d*(1-u*u)-.010-.016*u*u)*a])),J.elbow,{open:true});}
+    if(J.fcuff)winterCuff(p,J,B.arm);}
+  const T1=(t,x,z,A)=>(Q.f&&Q.f(t,x,z,A))||Q.b,LG0=B.leg,LG=LG0*(Q.fat||1);
+  if(k==='thigh'){const H=B.hip,w=y=>y>-.06?LG0*H:lerp(LG0,LG,smooth(-.08,-.18,y));let R=stRows([[.075,.030,.045,.045,.006],[.058,.066,.080,.085,.006],[.02,.0840,.0960,.1040,.004],[-.06,.0855,.0980,.1030,.002],[-.16,.0800,.0930,.0910,-.002],[-.27,.0700,.0810,.0760,-.004],[-.37,.0625,.0700,.0680,-.004],[-.43,.0590,.0640,.0660,-.002],[-.475,.0540,.0560,.0620,.000],[-.500,.030,.030,.036,.004]],(Q.ts||[]).map(t=>-t)).map(r=>[r[0],r[1]*w(r[0]),r[2]*w(r[0]),r[3]*w(r[0]),r[4]]).reverse();
     const E=r=>[r[0],0,0,0,r[4]];stPat(p,[E(R[0]),...R,E(R[R.length-1])].map(r=>pkRing(Q.sg||16,r[0],r[1],r[2],r[3],0,r[4]||0,.95)),(x,y,z,A)=>T1(-y,x,z,A));
     for(const s of Q.wide>.005?[1]:[-1,1])pkPatch(p,(u,v)=>{const y=lerp(-.40,.01,v),q=pkLin(-y,[[0,.0845*H],[.06,.0855*H],[.0601,.0855],[.16,.0800],[.27,.0700],[.40,.0607]])*LG;return[s*(q+.0014),y,-u*s*(Q.wide||.0022)];},1,6,Q.d);
     if(Q.cargo){const at=(u,v,o)=>{const y=lerp(-.335,-.185,v),A=u*.66,W=pkLin(-y,[[.16,.0800],[.27,.0700],[.37,.0625]])*LG,D=pkLin(-y,[[.16,.092],[.27,.0785],[.37,.069]])*LG;return[Math.cos(A)*(W+o),y,Math.sin(A)*(D+o)];};pkPatch(p,(u,v)=>at(u,v,Math.abs(u)>.99||v<.01||v>.99?.001:.012),10,8,Q.b,{flip:true});pkPatch(p,(u,v)=>at(u*1.04,lerp(.72,1.04,v),Math.abs(u)>.99||v<.01||v>.99?.004:.0165),10,4,Q.d,{flip:true});p.geo(new THREE.SphereGeometry(.006,8,6),C=>C.copy(MET),new THREE.Matrix4().setPosition(...at(0,.79,.017)));}}
@@ -72,8 +73,10 @@ function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=JACKETS[look[1]
     const ring=(L,t,tip,n)=>pkSheet(p,L.map(([y,w,q,b])=>pkRing(n||20,y,w*(f?.95:1),q*(f?.97:1),b*(f?.96:1),0,.004,1,tip===undefined?-.12:tip)),t);
     if(J.col==='hood'){ring([[.385,.128,.060,.150],[.430,.130,.074,.176],[.480,.112,.082,.164],[.522,.092,.076,.124],[.505,.072,.060,.086],[.46,.060,.052,.070]],[k1,k1,k1,J.c[1],J.c[1]],-.02);for(const s of[-1,1])pkTube(p,[s*.030,.455,-.086],[s*.034,.315,on(s*.034,.315,.004)[2]],.0036,.0036,4,J.c[1],true);}
     else if(J.col==='fold'){ring([[.440,.098,.078,.086],[.492,.078,.072,.078],[.500,.074,.068,.074],[.496,.080,.075,.080],[.470,.100,.089,.096],[.448,.117,.098,.104],[.452,.112,.090,.098]],[J.c[0],J.c[0],J.c[0],J.c[0],J.c[0],J.c[1]],-.13);}
+    else if(J.col==='roll'||J.col==='fleece');   /* winterTorso */
     else if(J.col==='knit')ring([[.434,.100,.078,.088],[.470,.086,.075,.082],[.486,.080,.070,.076],[.482,.070,.061,.067],[.45,.03,.03,.03]],[J.c[0],J.c[0],J.c[0],J.c[1]]);
     else ring([[.436,.100,.078,.088],[.480,.082,.072,.078],[.506,.075,.068,.074],[.503,.067,.060,.066],[.470,.062,.055,.062],[.44,.02,.02,.02]],[J.c[0],J.c[0],J.c[1],J.c[1],J.c[1]]);
+    winterTorso(p,J,look,on,ring,f);if(look[10])winterScarf(p,look,on,f);
     /* fastenings: a zip in its placket, a zip across the chest, or buttons */
     if(J.z==='zip'){line(0,0,-.040,.446,.0020,J.pl||dk,.0165,18);line(0,0,-.038,.446,.0045,MET,.0042,18);for(const s of[-1,1])line(s*.0165,s*.0165,-.040,.446,.0040,dk,.0011,18);p.cbox(0,.418,on(0,.418,.008)[2],.010,.024,.004,J.c[1],true);}
     if(J.z==='cross'){pkPatch(p,(u,v)=>{const y=lerp(-.04,.44,v),c=-lerp(.018,.092,smooth(.05,.36,y));return on(c+u*.0045,y,.0052);},1,18,MET);
@@ -106,7 +109,7 @@ function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=JACKETS[look[1]
       const e=f?.93:1;p.cbox(s*.125*e,.170,on(s*.125*e,.170,.013)[2],.044,.020,.008,M2,true);p.tube([s*.140*e,.050,on(s*.140*e,.050,.006)[2]],[s*.176,.045,.0],.008,.008,5,C_LEA);p.tube([s*.176,.045,0],[s*.140,.055,.14],.008,.008,5,C_LEA);}
     pkPatch(p,(u,v)=>on(u*.108*(f?.93:1),.262+v*.016,.0105),8,1,C_LEA);p.cbox(0,.270,on(0,.270,.015)[2],.030,.024,.010,C_LEA2,true);}
   if(k==='mitt'){const h=B.hand,main=G.t?(x,y)=>y<-.113*h?C_SKIN:G.k===2?(Math.floor(y/.011)&1?G.b:G.a):G.a:G.k===2?(x,y)=>Math.floor(y/.011)&1?G.b:G.a:G.a,W=r=>r.map((q,i)=>i?q*h:q);
-    pkHand(p,-1,0,.012,0,1.06*h,main,G.k===2?undefined:G.c,true);pkSheet(p,[[-.034,.0215,.0310],[-.018,.0290,.0330],[.012,.0365,.0385],[.034,.0385,.0405]].map(W).map(([y,w,d])=>pkRing(14,y,w,d,d)),G.k===2?[G.b,G.a,G.b]:[G.b,G.b,G.b]);pkSheet(p,[[-.004,.0350,.0375],[.010,.0385,.0405]].map(W).map(([y,w,d])=>pkRing(14,y,w,d,d)),G.c);if(G.k!==2)p.cbox(-.018,-.050,0,.006,.034,.044*h,G.b,true);}
+    if(G.gl)winterGaunt(p,G,h);if(G.mt){winterMitt(p,-1,0,.012,0,1.06*h,G);if(G.fur)return p.build();}else pkHand(p,-1,0,.012,0,1.06*h,main,G.k===2?undefined:G.c,true);pkSheet(p,[[-.034,.0215,.0310],[-.018,.0290,.0330],[.012,.0365,.0385],[.034,.0385,.0405]].map(W).map(([y,w,d])=>pkRing(14,y,w,d,d)),G.k===2?[G.b,G.a,G.b]:[G.b,G.b,G.b]);pkSheet(p,[[-.004,.0350,.0375],[.010,.0385,.0405]].map(W).map(([y,w,d])=>pkRing(14,y,w,d,d)),G.c);if(G.k!==2)p.cbox(-.018,-.050,0,.006,.034,.044*h,G.b,true);}
   return p.build();}
 /* ---- helmets ----
    shell: 'full', 'open' (a face under it, and goggles or a bubble visor) or 'moto' (a chin bar, a port for goggles, and a peak).
@@ -169,6 +172,7 @@ function headGeo(look,capC,mode){const fem=look[0]===1,cut=CUTS[look[5]].k,hue=H
   cLimb(p,[[-.062,.044,.036,.044,.004],[-.10,.046,.043,.050,.006],[-.15,.049,.048,.055,.008],[-.215,.058,.054,.064,.010]].map(r=>fem?[r[0],r[1]*.90,r[2]*.92,r[3]*.93,r[4],1]:r),16,[shade,C_SKIN,C_SKIN]);
   beardOn(p,look[7],H,jaw);
   hairOn(p,cut,H,fem,mode);
+  if(look[8]>1&&mode!=='lid')winterHat(p,look);else
   if(mode==='cap'){ /* the cap: panels, button, badge, and a curved peak */
     const B=new THREE.Color(capC),B2=B.clone().multiplyScalar(.62),L=[[0,.066],[1.0,.051],[1.57,.034],[3.2,.014]];pkCap(p,L,.0165,.0235,32,8,B,(i,j,A,v)=>i%8===4?-.0012:0);
     pkSheet(p,[[-.001,.0135],[.000,.0180],[.010,.0190],[.0115,.0165]].map(([d,g])=>{const r=[];for(let i=0;i<=32;i++){const a=(i%32)/32*6.28319;r.push(pkHead(a,pkLin(pkAng(a),L)+d,g));}return r;}),B2);
@@ -223,7 +227,7 @@ function hairOn(p,cut,H,fem,mode){const bare=mode==='bare',lid=mode==='lid',L=fe
 const helmMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x777777,shininess:70,side:THREE.DoubleSide}),{key:'helm',beam:false,emissive:BEAM_SOFT}),bubbleMat=new THREE.MeshPhongMaterial({color:0xffb850,specular:0xffffff,shininess:90,transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false});
 let bubbleG=null;
 function courierKit(look,col,fp){const G={};for(const k of['upper','fore','thigh','shin','boot','pelvis','torso','mitt'])G[k]=courierGeo(k,look);const H=HELMETS[look[4]];G.lid=helmetGeo(look[4],col);
-  if(!fp){G.face=headGeo(look,col,look[8]?'cap':'bare');G.shut=headGeo(look,col,'shut');if(H.shape==='open')G.under=headGeo(look,col,'lid');
+  if(!fp){G.face=headGeo(look,col,look[8]&&!CAPS[look[8]].bare?'cap':'bare');G.shut=headGeo(look,col,'shut');if(H.shape==='open')G.under=headGeo(look,col,'lid');
     else{const p=new Tint();cLimb(p,[[-.112,.066,.070,.072],[-.160,.068,.072,.076],[-.20,.076,.074,.084]],16,JACKETS[look[1]].k);if(!HELMETS[look[4]].nohair)hairOn(p,CUTS[look[5]].k,new THREE.Color(HUES[look[6]].c),look[0]===1,'lid');G.under=p.build();}}
   return{G,look:look.slice(),open:H.shape==='open',bubble:!!H.bubble,dispose(){for(const k in G)G[k].dispose();}};}
 const bagGeo=f=>_cBag[f]||(_cBag[f]=courierGeo('bag',[f,0,0,0,0,0,0,0,0,0]));
