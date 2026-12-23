@@ -343,7 +343,7 @@ function updateClub(dt,live){
   {const im=CLUB.beams,q=CLUB.beat*(CLUB.calm?.12:.3927);im.visible=pt>.02;for(let k=0;k<4;k++){const O=U.uBO.value[k],T=U.uBT.value[k],a=q*(k%2?1:-1)+k*1.7;T.set(Math.sin(a)*3.6,.05,-.6+Math.cos(a*.75+k)*2.9);_pv.subVectors(O,T);const l=_pv.length();_pv.divideScalar(l);_pq.setFromUnitVectors(_pY,_pv);_pm4.compose(_pv.copy(O),_pq,_ps.set(1,l,1));im.setMatrixAt(k,_pm4);im.setColorAt(k,U.uP.value[k]);}im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;}
   if(CLUB.nowN!==pl.T.name){CLUB.nowN=pl.T.name;const c=CLUB.nowT.image.getContext('2d');c.fillStyle='#0a080e';c.fillRect(0,0,1024,96);c.fillStyle='#ff8ac0';c.font='800 44px Rubik, sans-serif';c.textBaseline='middle';c.textAlign='center';c.fillText('NOW PLAYING: '+pl.T.name.toUpperCase(),512,50);CLUB.nowT.needsUpdate=true;}
   clubFolk(dt,s,inside,pt,lv);clubFigure(dt);
-  if(CLUB.dance&&!CLUB.calm&&!CLUB.third&&live){const q=CLUB.beat*Math.PI;rig.position.y-=.022*(.5+.5*Math.cos(q*2));rig.position.x+=Math.cos(FT.yaw)*.016*Math.sin(q);rig.position.z-=Math.sin(FT.yaw)*.016*Math.sin(q);leanG.rotation.z=.006*Math.sin(q);}
+  if(CLUB.dance&&!CLUB.calm&&!CLUB.third&&live){const q=CLUB.beat*Math.PI;rig.position.y-=VIEWK.k*.022*(.5+.5*Math.cos(q*2));rig.position.x+=VIEWK.k*Math.cos(FT.yaw)*.016*Math.sin(q);rig.position.z-=VIEWK.k*Math.sin(FT.yaw)*.016*Math.sin(q);leanG.rotation.z=VIEWK.k*.006*Math.sin(q);}
   /* a quiet word when you've danced with your mate a while */
   if(CLUB.dance&&live){let m=null;for(const q of COOP.mates.values())if(q.s.dance&&Math.hypot(q.fx-FT.x,q.fz-FT.z)<3)m=q;CLUB.pals=m?CLUB.pals+dt:0;if(CLUB.pals>8&&!told('dancefloor'))note('Crew','You and '+m.name+' own that floor');}
 }

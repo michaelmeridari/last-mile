@@ -2120,5 +2120,21 @@
   "prompt": "A small nightclub crowd of about forty people cheering and whooping for a moment, indoors, no music.",
   "seconds": 3,
   "takes": 2
- }
+ },
+  "coffee-grind": {"prompt": "An electric coffee grinder running steadily, close, in a small café, no voices.", "seconds": 3, "loop": true, "takes": 1},
+  "coffee-drip": {"prompt": "Espresso trickling from a machine into a china cup, thin soft stream with a faint pump hum, close.", "seconds": 4, "loop": true, "takes": 1},
+  "coffee-tamp": {"prompt": "Ground coffee pressed firmly with a metal tamper, one soft crunch and a dull knock on a rubber mat.", "seconds": 0.7, "takes": 2},
+  "coffee-lock": {"prompt": "A metal coffee machine handle swung and locked into place, one solid clunk.", "seconds": 0.7, "takes": 2},
+  "coffee-knock": {"prompt": "A coffee puck knocked out against a wooden bar into a box, one heavy thump.", "seconds": 0.7, "takes": 2},
+  "milk-steam": {"prompt": "A café steam wand heating milk in a metal jug, steady airy hiss with a low rumble under it.", "seconds": 4, "loop": true, "takes": 1},
+  "cup-saucer": {"prompt": "A china cup set down on a saucer, one small clink.", "seconds": 0.6, "takes": 3},
+  "cream-whip": {"prompt": "Whipped cream coming out of a pressurised canister, soft steady splutter.", "seconds": 2, "loop": true, "takes": 1},
+  "wrench-turn": {"prompt": "One click of a small ratchet spanner on a bolt, close, dry workshop.", "seconds": 0.5, "takes": 3},
+  "wrench-tight": {"prompt": "A steel bolt creaking as it is tightened the last little bit with a spanner.", "seconds": 0.8, "takes": 2},
+  "bolt-snap": {"prompt": "A steel bolt snapping under a spanner, one sharp crack and a small rattle of metal.", "seconds": 1, "takes": 1},
+  "part-click": {"prompt": "A motorcycle part pushed into place by hand, one solid mechanical click.", "seconds": 0.6, "takes": 3},
+  "tyre-air": {"prompt": "Compressed air going into a motorcycle tyre from a workshop air line, steady hiss.", "seconds": 3, "loop": true, "takes": 1},
+  "tyre-bang": {"prompt": "A tyre bursting in a workshop, one loud bang then a rush of air.", "seconds": 1.6, "takes": 1},
+  "chain-spin": {"prompt": "A few links of a motorcycle chain running over a sprocket, tiny quick metal ticks.", "seconds": 0.5, "takes": 2},
+  "tool-tray": {"prompt": "A spanner put down in a metal tray, one light clatter.", "seconds": 0.6, "takes": 3}
 }

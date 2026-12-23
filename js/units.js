@@ -10,3 +10,7 @@ function showUnits(){for(const b of document.querySelectorAll('[data-unit]')){co
 /* on the press, because the phone's page is drawn again four times a second */
 for(const n of['pointerdown','click'])document.addEventListener(n,e=>{const b=e.target.closest&&e.target.closest('[data-unit]');if(!b||n==='click'&&e.detail)return;e.stopPropagation();setUnits(b.dataset.unit==='mph');},true);
 showUnits();
+/* ---- how much the view moves about: walking, engine, rough ground, horses, skis, sleds, knocks. 1 as built, 0 perfectly steady; each player's own */
+const VIEWK={k:1};try{const v=localStorage.getItem('lm-bob');if(v!==null&&v!==''&&isFinite(+v))VIEWK.k=Math.min(1,Math.max(0,+v));}catch(_){}
+{const i=document.querySelector('#vBob'),n=document.querySelector('#vBobN');if(i&&n){const show=()=>n.textContent=i.value==='0'?'Off':i.value+'%';i.value=Math.round(VIEWK.k*100);show();
+  i.addEventListener('input',()=>{VIEWK.k=i.value/100;show();try{localStorage.setItem('lm-bob',VIEWK.k);}catch(_){}});}}

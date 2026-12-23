@@ -311,7 +311,7 @@ function updateSki(dt,live){
       else{const roll=SK.lean+(SK.air?0:SK.cross*.35)*(1-Math.min(1,SK.v/9)*.6);
         if(kind>=0){skiPose(w,{kind,cr:SK.cr,roll,plough:SK.pl,st:SK.st,push:SK.push,ph:SK.ph,air:SK.air,tum:SK.tum/1.75,wave:COOP.waveT>0});skiPlace(w,SK.x,SK.y+.012,SK.z,SK.yaw,SK.pitch,roll,kind,SK.tum/1.75);for(const m of[w.torso,w.pelvis,...w.ua,...w.fa,...w.th])m.visible=!(SK.tum>0);
           /* your eyes are where your head would be */
-          w.g.updateMatrix();const B=SKIKIT[kind].board;_sv1.set(0,.60,B?-.02:-.06).applyMatrix4(w.torso.matrix).applyMatrix4(w.g.matrix);const T=SK.tum/1.75;rig.position.copy(_sv1);if(T>0)rig.position.y=Math.max(rig.position.y,SK.y+.45);const vb=SK.air?0:Math.min(1,SK.v/22)*(SK.deep?.030:.012);rig.position.y+=Math.sin(FX.time.value*31)*vb*.5+Math.sin(FX.time.value*47)*vb*.5;
+          w.g.updateMatrix();const B=SKIKIT[kind].board;_sv1.set(0,.60,B?-.02:-.06).applyMatrix4(w.torso.matrix).applyMatrix4(w.g.matrix);const T=SK.tum/1.75;rig.position.copy(_sv1);if(T>0)rig.position.y=Math.max(rig.position.y,SK.y+.45);const vb=SK.air?0:VIEWK.k*Math.min(1,SK.v/22)*(SK.deep?.030:.012);rig.position.y+=Math.sin(FX.time.value*31)*vb*.5+Math.sin(FX.time.value*47)*vb*.5;
           rig.rotation.y=SK.yaw;leanG.rotation.x=SK.pitch*.86;leanG.rotation.z=roll*SKT.roll+(T>0?Math.sin(T*6.28)*.9*Math.min(1,T*3):0);head.rotation.set(clamp(SKT.look*(1-SK.cr*.25)+SK.lookP+(SK.cr>.6?.10:0)+(T>0?Math.sin(T*9)*.35:0),-1.3,1),SK.look,0);
           camera.fov+=clamp((SK.v-8)/24,0,1)*13;camera.updateProjectionMatrix();}
         else{rig.position.set(FT.x,FT.y+1.65,FT.z);w.g.rotation.set(0,FT.yaw,0);}
