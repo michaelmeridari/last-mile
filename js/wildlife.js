@@ -10,7 +10,8 @@ const wildMatFor=(len,beat)=>worldFX(new THREE.MeshPhongMaterial({vertexColors:t
 function body(p,len,st,col,seg,N){N=N||46;const S=seg||22,k0=p.k,C=new THREE.Color(),at=t=>{let i=1;while(i<st.length-1&&st[i][0]<t)i++;const a=st[i-1],b=st[i],u=clamp((t-a[0])/(b[0]-a[0]),0,1),e=u*u*(3-2*u);return[lerp(a[1],b[1],e),lerp(a[2],b[2],e),lerp(a[3]||0,b[3]||0,e)];};
   for(let j=0;j<=N;j++){const t=j/N,[rx,ry,cy]=at(t),q=at(Math.min(1,t+.01)),w=at(Math.max(0,t-.01)),sl=((q[0]+q[1])-(w[0]+w[1]))/2/(.02*len);
     for(let i=0;i<=S;i++){const a=i/S*Math.PI*2,x=Math.sin(a),y=Math.cos(a);C.setRGB(0,0,0);col(C,t,(1-y)/2,x,y);const n=Math.hypot(x/rx,y/ry)||1,nx=x/rx/n,ny=y/ry/n,m=Math.hypot(1,sl);p.v(x*rx,cy+y*ry,(t-.5)*len,nx/m,ny/m,-sl/m,C);
-      if(i&&j){const o=k0+j*(S+1)+i;p.i.push(o-S-2,o-1,o-S-1,o-S-1,o-1,o);}}}}
+      if(i&&j){const o=k0+j*(S+1)+i;p.i.push(o-S-2,o-1,o-S-1,o-S-1,o-1,o);}}}
+  /* close the ends */for(const t of[0,1]){const[rx,ry,cy]=at(t);if(rx<.03)continue;C.setRGB(0,0,0);col(C,t?.999:.001,.5,1,0);const k=p.v(0,cy,(t-.5)*len*(1+(t?1:1)*rx*.25/len),0,0,t?1:-1,C),r=k0+t*N*(S+1);for(let i=1;i<=S;i++)t?p.i.push(k,r+i,r+i-1):p.i.push(k,r+i-1,r+i);}}
 /* a flat fin: outline in its own plane, thickened, then put in place */
 function fin(p,pts,th,col,mx){const s=new THREE.Shape(pts.map(q=>new THREE.Vector2(q[0],q[1])));const g=new THREE.ExtrudeGeometry(s,{depth:th,bevelEnabled:true,bevelThickness:th*.5,bevelSize:th*.6,bevelSegments:1,curveSegments:4});g.translate(0,0,-th/2);const i0=p.i.length;p.geo(g,(C,x,y,z)=>typeof col==='function'?col(C,x,y,z):C.set(col),mx);
   if(mx&&mx.determinant()<0)for(let i=i0;i<p.i.length;i+=3){const t=p.i[i];p.i[i]=p.i[i+1];p.i[i+1]=t;}}   /* a mirrored fin still faces outwards */
