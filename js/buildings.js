@@ -2,7 +2,7 @@
    Hollow shells with a doorway; the room inside is flat unlit colours and only drawn when you're near. */
 const SHELLS=[];const SW=18,SD=14,SH=5,ID=12,IH=4.2;
 function boardTex(lines,bg,fg,w=512,h=160){return lazyTex(w,h,g=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
-  lines.forEach((l,i)=>{g.font=(i?'700 30px':'italic 900 46px')+' Rubik, sans-serif';g.fillText(l,w/2,h*(i+1)/(lines.length+1));});});}
+  lines.forEach((l,i)=>{let z=i?30:46;do g.font=(i?'700 ':'italic 900 ')+z+'px Rubik, sans-serif';while(g.measureText(l).width>w*.90&&--z>12);g.fillText(l,w/2,h*(i+1)/(lines.length+1));});});}
 const STYLE={
   cafe:{ext:0xc8643c,awn:0xf3e6c8,signC:'#ffd98a',floor:0x6b4a33,ceil:0xf0e6d6,back:0xe8d6b8,side:0xd8c4a4,front:0xcbb796,counter:0x5a3a28,top:0x2e2e2e},
   depot:{ext:0x4a5a7a,awn:0xffb347,signC:'#ffb347',floor:0x5a5d66,ceil:0xd0d4dc,back:0x8a9099,side:0x7a808a,front:0x747a84,counter:0x3a4a6a,top:0x22252e},

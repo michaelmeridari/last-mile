@@ -39,7 +39,8 @@ addEventListener('keydown',e=>{
   if(k==='k'&&coopGuest())toast(coopGuest().name+' keeps the weather');else if(k==='k'){W.rainT=W.rainT>.3?0:1;W.wxTimer=240;toast(W.rainT?'Rain rolling in':'Rain clearing');}
   if(k==='n'){W.mute=!W.mute;}
   if(k==='r'&&!e.repeat)ringRecovery();
-  if(k==='m'){if(P.foot)radioHop();else{radio.dialOpen=!radio.dialOpen;radio.dirty=true;}}
+  if(k==='1'&&!e.repeat&&!phoneOpen){if(P.foot)radioHop();else{radio.dialOpen=!radio.dialOpen;radio.dirty=true;}}
+  if(k==='m'&&!e.repeat)mapKey();
   if(k==='['||k===']'){VOL.radio=clamp(VOL.radio+(k===']'?.1:-.1),0,1);saveVol();$('vRadio').value=Math.round(VOL.radio*100);$('vRadioN').textContent=$('vRadio').value;toast('Radio volume '+Math.round(VOL.radio*100)+'%');}
   if(k==='tab'){e.preventDefault();setPhone(!phoneOpen);}
   if(k==='b')toggleFoot();

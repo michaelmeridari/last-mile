@@ -108,7 +108,11 @@ function railStation(S){const G=new THREE.Group(),AL=S.k===1,g=new GB(),b=new GB
   f.quad([8.6,0,-2],[15,0,-2],[15,0,-12],[8.6,0,-12],FLAG);f.quad([15,0,YARD_.z1],[17.4,0,YARD_.z1],[17.4,0,-12],[15,0,-12],FLAG);f.quad([17.4,0,YARD_.z1],[39,0,YARD_.z1],[39,0,YARD_.z0],[17.4,0,YARD_.z0],TAR);f.quad([8.6,0,-12],[17.4,0,-12],[17.4,0,YARD_.z0],[8.6,0,YARD_.z0],AL?0x9aa2ae:0x5d6b3a);
   for(const[x0,x1,z0,z1]of[[8.7,39,YARD_.z1,YARD_.z1],[8.7,39,YARD_.z0,YARD_.z0]])f.quad(...(z0>0?[[x0,-1.2,z0+1.5],[x1,-1.2,z0+1.5],[x1,0,z0],[x0,0,z0]]:[[x1,-1.2,z0-1.5],[x0,-1.2,z0-1.5],[x0,0,z0],[x1,0,z0]]),AL?0x9aa2ae:0x5d6b3a);f.quad([40.5,-1.2,YARD_.z1],[40.5,-1.2,YARD_.z0],[39,0,YARD_.z0],[39,0,YARD_.z1],AL?0x9aa2ae:0x5d6b3a);
   const PT=0xd9d6cc,ln=(x0,z0,x1,z1)=>f.quad([x0,.012,z1],[x1,.012,z1],[x1,.012,z0],[x0,.012,z0],PT);for(let k=0;k<=7;k++)ln(33.6,-34+k*3-.06,38.6,-34+k*3+.06);for(let k=0;k<=6;k++)ln(17.8,-31+k*1.4-.05,20.4,-31+k*1.4+.05);ln(17.75,-31.05,17.85,-22.5);
-  {const m=rSign(2.2,1.1,256,128,(c,W_,H_)=>{c.clearRect(0,0,W_,H_);c.fillStyle='#d9d6cc';c.textAlign='center';c.textBaseline='middle';c.font='900 74px Rubik, sans-serif';c.fillText('BIKES',W_/2,H_/2+4);});m.material.transparent=true;m.rotation.set(-Math.PI/2,0,-Math.PI/2);m.position.set(21.8,.016,-26.8);G.add(m);}
+  {const m=rSign(2.2,1.1,256,128,(c,W_,H_)=>{c.clearRect(0,0,W_,H_);c.fillStyle='#d9d6cc';c.textAlign='center';c.textBaseline='middle';c.font='900 74px Rubik, sans-serif';c.fillText('BIKES',W_/2,H_/2+4);});m.material.transparent=true;m.rotation.set(-Math.PI/2,0,-Math.PI/2);m.position.set(21.8,.016,-26.8);G.add(m);
+   /* and on the platform: arrows from the gate to where the van's doors stop */
+   const v=rSign(2.0,2.6,256,332,(c,W_,H_)=>{c.clearRect(0,0,W_,H_);c.fillStyle='#e6c23a';c.textAlign='center';c.textBaseline='middle';c.font='900 78px Rubik, sans-serif';c.fillText('BIKES',W_/2,H_*.80);c.beginPath();c.moveTo(W_/2,H_*.06);c.lineTo(W_*.80,H_*.36);c.lineTo(W_*.61,H_*.36);c.lineTo(W_*.61,H_*.62);c.lineTo(W_*.39,H_*.62);c.lineTo(W_*.39,H_*.36);c.lineTo(W_*.20,H_*.36);c.fill();});
+   v.material.transparent=true;v.rotation.set(-Math.PI/2,0,Math.PI/2);v.position.set(3.6,.018,-28.5);G.add(v);
+   for(const z of[-10,-16,-22]){const a=rSign(.9,1.5,96,160,(c,W_,H_)=>{c.clearRect(0,0,W_,H_);c.fillStyle='#e6c23a';c.beginPath();c.moveTo(W_/2,6);c.lineTo(W_-6,H_*.5);c.lineTo(W_*.66,H_*.5);c.lineTo(W_*.66,H_-4);c.lineTo(W_*.34,H_-4);c.lineTo(W_*.34,H_*.5);c.lineTo(6,H_*.5);c.fill();});a.material.transparent=true;a.rotation.set(-Math.PI/2,0,0);a.position.set(5.0,.018,z);G.add(a);}}
   /* ---- the building: x 8.6 to 15, z -2 to 22. An opening in the front wall is the ticket window ---- */
   const X0=8.6,X1=15,Z0=-2,Z1=22,H=AL?3.0:4.3,TW=[3.0,4.8,1.02,2.3];   /* z from, to; sill, head */
   const WALL=AL?b:b,wc=AL?0x7d7870:RED,front=(z0,z1,y0,y1)=>WALL.box(X1-.3,y0,z0,X1,y1,z1,wc,true);
@@ -199,7 +203,7 @@ function railStation(S){const G=new THREE.Group(),AL=S.k===1,g=new GB(),b=new GB
   for(const[x,z,yaw,pose,y]of[[7.0,-17,1.9,1],[6.4,-17.7,-1.2,4],[8.05,AL?7.4:7.4,Math.PI/2,11],[8.05,-24.5,Math.PI/2,10.3],[6.9,17,1.4,0],[7.2,28,1.8,1],[24,9,2.2,1]])P_.push(look(r,{x,z,yaw,pose,y:pose>=10?-.0:0}));
   P_.push(look(r,{kind:'coat',top:AL?0x7a2434:0x2f3f63,leg:0x1c2230,hair:0x1c2230,skin:.4,size:1.02,x:7.3,z:-31,yaw:1.4,pose:3}));
   S.ppl=new THREE.Group();standing(P_,S.ppl,false);G.add(S.ppl);
-  const o=S.off={look:{kind:'coat',top:AL?0x243a5a:0x7a2434,leg:0x1c2230,hair:0x1c2230,skin:.3+S.k*.3,size:1,phase:S.k*2},x:9.55,z:-3.05,home:-Math.PI/2-.0,yaw:-Math.PI/2,pose:3,nod:0};S.offM=crowd(BODY.coat,pplMat,1);S.offM.count=1;G.add(S.offM);o.x=9.35;o.z=-1.55;o.home=-2.2;o.yaw=o.home;
+  const o=S.off={look:{kind:'coat',top:AL?0x243a5a:0x7a2434,leg:0x1c2230,hair:0x1c2230,skin:.3+S.k*.3,size:1,phase:S.k*2},x:9.55,z:-3.05,home:-Math.PI/2-.0,yaw:-Math.PI/2,pose:3,nod:0};S.offM=crowd(BODY.coat,pplMat,1);S.offM.count=1;G.add(S.offM);o.x=9.75;o.z=-2.55;o.home=-.9;o.yaw=o.home;      /* behind his desk, clear of the corner of the building (z -2) */
   }
 for(const S of STNS)if(S.tx!==undefined){S.place={x:S.x,z:S.z};YARDS.push(...[[27,-26],[27,-6],[27,14]].map(([x,z])=>{const q=stW(S,x,z);return{x:q[0],z:q[1],r:13};}));nvLater(()=>railStation(S));}
 

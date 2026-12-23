@@ -3,8 +3,8 @@
    pressed into that, so rebinding happens in one place. Arrow keys, Esc and the numbers in menus stay fixed. */
 const KEY_GROUPS=[
   ['Riding',[['w','Throttle'],['s','Brake, or walk the bike back'],[' ','Handbrake (on foot: jump)'],['a','Steer left'],['d','Steer right'],['q','Indicate left'],['e','Indicate right (on foot: use)'],['l','Lights: dipped, full beam, off'],['x','Speed limiter off'],['h','Horizon lock'],['c','Lock free look'],['r','Ring recovery']]],
-  ['Out and about',[['b','Get off or on the bike'],['f','Refuel (hold)'],['shift','Run'],['tab','Phone'],['v','See yourself while dancing']]],
-  ['Sound',[['m','Radio dial'],['[','Radio quieter'],[']','Radio louder'],['n','Mute everything']]],
+  ['Out and about',[['b','Get off or on the bike'],['f','Refuel (hold)'],['shift','Run'],['tab','Phone'],['m','Full map'],['v','See yourself while dancing']]],
+  ['Sound',[['1','Radio dial (on foot: next station)'],['[','Radio quieter'],[']','Radio louder'],['n','Mute everything']]],
   ['With a mate',[['g','Beep, or wave on foot'],['j','Join their delivery'],['u','Hop to where they are']]],
   ['Game',[['p','Pause'],['t','Test: speed up time (hold)'],['k','Test: rain on or off']]]];
 const KEY_IDS=KEY_GROUPS.flatMap(g=>g[1].map(r=>r[0])),BIND={};let UNBIND={};
@@ -12,7 +12,7 @@ const resetBinds=()=>{for(const k of KEY_IDS)BIND[k]=k;};resetBinds();
 const CODES={BracketLeft:'[',BracketRight:']',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",Backslash:'\\',Minus:'-',Equal:'=',Backquote:'`',IntlBackslash:'\\',Space:' '};
 /* the key pressed, the same whether or not Shift is held */
 function rawKey(e){const c=e.code||'';if(CODES[c])return CODES[c];if(/^Digit\d$/.test(c))return c[5];return(e.key||'').toLowerCase();}
-const canBind=k=>k&&!/^(escape|arrow.*|enter|control|alt|altgraph|meta|contextmenu|capslock|dead|process|unidentified|f\d+|\d)$/.test(k);
+const canBind=k=>k&&!/^(escape|arrow.*|enter|control|alt|altgraph|meta|contextmenu|capslock|dead|process|unidentified|f\d+|[2-9]|0)$/.test(k);
 try{const d=JSON.parse(localStorage.getItem('lm-keys')||'{}'),seen=new Set();for(const k of KEY_IDS)if(typeof d[k]==='string'&&canBind(d[k]))BIND[k]=d[k];
   if(KEY_IDS.some(k=>seen.has(BIND[k])||!seen.add(BIND[k])))resetBinds();}catch(_){resetBinds();}
 const reindex=()=>{UNBIND={};for(const k of KEY_IDS)UNBIND[BIND[k]]=k;};reindex();
