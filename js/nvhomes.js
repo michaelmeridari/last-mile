@@ -230,7 +230,7 @@ const NVPLANS={
     rooms:[{x0:-2.2,x1:2.6,z0:-3.4,z1:2.8,floor:FL,wall:LG,open:2.42},{x0:-6.4,x1:-2.2,z0:-.6,z1:2.8,floor:FL,wall:W,ceil:0xc9a678},{x0:-6.4,x1:-2.2,z0:-3.4,z1:-.6,floor:[2,0x7f8c8c],wall:T,ceil:0xd9c9a8}],
     walls:[{ax:'x',at:2.95,a:-6.4,b:2.6,ea:.3,eb:.3,out:1,y0:-1.2,top:2.5,h:[hDoor(1.5,2.4,{hi:'b',s:-1,c:0x2f5a4a,n:'the front door',k:'front',top:1}),hWin(-1.95,1.05,.55,2.2,{bar:false,n:2}),hWin(-5.8,-2.9,.55,2.2,{bar:false,n:2})]},{ax:'x',at:-3.55,a:-6.4,b:2.6,ea:.3,eb:.3,out:-1,y0:-1.2,top:2.5,h:[hWin(-1.2,.4,1.1,2.1),hWin(-3.4,-2.7,1.3,2.1)]},
       {ax:'z',at:-6.55,a:-3.4,b:2.8,out:-1,y0:-1.2,top:2.5,h:[hWin(-2.6,-1.3,.95,2.1),hWin(.6,1.8,.85,2.1)]},{ax:'z',at:2.75,a:-3.4,b:2.8,out:1,y0:-1.2,top:2.5,h:[hWin(-1.1,.7,.8,2.1)]},
-      {ax:'z',at:-2.2,a:-3.4,b:2.8,h:[hDoor(1.75,2.6,{hi:'b',s:-1,c:0x8a6440,n:'the bedroom door'}),hDoor(-1.75,-.9,{hi:'a',s:-1,c:0x8a6440,n:'the bathroom door'})]},{ax:'x',at:-.6,a:-6.4,b:-2.2}],
+      {ax:'z',at:-2.2,a:-3.4,b:2.8,h:[hDoor(.92,1.8,{hi:'b',s:-1,c:0x8a6440,n:'the bedroom door'}),hDoor(-1.75,-.9,{hi:'a',s:-1,c:0x8a6440,n:'the bathroom door'})]},{ax:'x',at:-.6,a:-6.4,b:-2.2}],
     zones:[[-6.4,2.6,-3.4,3.12],[-6.7,2.9,3.05,5.55]],solid:[[-6.8,.95,5.45,5.65],[2.45,3.0,5.45,5.65],[-6.95,-6.7,3.1,5.6],[2.85,3.05,3.1,5.6]],
     lamps:[[-.3,1.9,-2.1,1.1],[.4,2.2,1.0,1.2],[2.0,.9,-2.2,.9],[-1.6,1.7,2.3,.6],[-5.9,.95,2.3,.8],[-4.2,1.9,1.0,.9],[-4.3,2.0,-2.0,1.1]],
     spots:[{k:'bed',x:-5.2,z:1.15,r:1.75},{k:'kettle',x:-1.25,z:-2.9,r:1.3},{k:'keys',x:2.2,z:1.05,r:1.0},{k:'wardrobe',x:-3.3,z:-.2,r:1.1}],start:[-3.3,1.1,Math.PI-.5],
@@ -244,9 +244,9 @@ const NVPLANS={
       b.st(7);b.box(-1.95,0,2.18,1.05,.42,2.8,0x9a7048);for(const x of[-1.2,-.45,.3])b.box(x-.3,.08,2.165,x+.3,.36,2.18,0x8a6038,true);b.st(3);b.box(-1.93,.42,2.18,1.03,.52,2.78,0x3f6f86,true);b.ball(-1.65,.68,2.55,.19,0xc4523e,.17);b.ball(.75,.68,2.55,.19,0xf0ece2,.17);b.ball(.45,.66,2.6,.16,0xd8b45a,.15);for(const x of[-1.35,-.45,.35])b.seat(x,2.42,0,.52,true);b.solids.push([-1.95,1.05,2.2,2.8]);
       HF.sofa(b,-1.2,-.85,Math.PI/2*0+0,0x6a7a5a,.8);HFN.skin(b,-.95,-.45,0,.52,.36,.3);HF.rug(b,-1.75,1.5,-.2,1.7,0x9a3f34,0xe0d2ac);HF.low(b,-.4,.75,.40,0x7a5636);hSet(g,-.4,.46,.72);
       HF.table(b,2.12,-.25,.42,.55,0xa87c4e,[[-.05,.92,0]]);HFN.lampM(b,2.2,.77,-.3);foodAt(g,'mug',1.95,.77,-.05,.12);HF.pegs(b,2.6,1.05,-Math.PI/2,0x2f5a4a);HF.lamp(b,.4,.9,1.95,top(.4),0x9a3f34);HF.lamp(b,-.4,-2.2,1.95,top(-.4),0x9a3f34);HF.curtain(b,'x',2.78,-1.95,1.05,.45,2.28,-1,0x9a3f34);
-      HFN.skis(b,-2.13,2.9,-.4,Math.PI/2,0x9a5a34);HFN.antlers(b,-2.13,2.0,.2,Math.PI/2);HFN.skates(b,-2.13,1.85,1.15,Math.PI/2);HFN.cuckoo(b,-2.12,1.7,-2.35,Math.PI/2);
+      HFN.skis(b,-2.13,2.9,-.4,Math.PI/2,0x9a5a34);HFN.antlers(b,-2.13,2.0,.2,Math.PI/2);HFN.skates(b,-2.13,1.85,2.3,Math.PI/2);HFN.cuckoo(b,-2.12,1.7,-2.35,Math.PI/2);
       /* bedroom, with the lake at the foot of the bed */
-      HF.bed(b,-6.38,1.15,Math.PI/2,0xa83a30,{w:.78,wood:0xa87c4e});HFN.skin(b,-4.75,1.15,0,.64,.6,.34);HF.wardrobe(b,-3.4,-.52,0,0xa87c4e,.6);HF.rug(b,-4.2,-2.6,.2,2.2,0xe6dcc6,0x3f6f86);HF.curtain(b,'x',2.78,-5.8,-2.9,.45,2.28,-1,0x3f6f86);HF.curtain(b,'z',-6.38,.6,1.8,.7,2.2,1,0x3f6f86);HF.lamp(b,-4.2,1.1,1.85,2.42,0xe6dcc6);HF.pic(b,g,1,.7,-2.27,1.55,.85,-Math.PI/2);
+      HF.bed(b,-6.38,1.15,Math.PI/2,0xa83a30,{w:.78,wood:0xa87c4e});HFN.skin(b,-4.75,1.15,0,.64,.6,.34);HF.wardrobe(b,-3.4,-.52,0,0xa87c4e,.6);HF.rug(b,-4.2,-2.6,.2,2.2,0xe6dcc6,0x3f6f86);HF.curtain(b,'x',2.78,-5.8,-2.9,.45,2.28,-1,0x3f6f86);HF.curtain(b,'z',-6.38,.6,1.8,.7,2.2,1,0x3f6f86);HF.lamp(b,-4.2,1.1,1.85,2.42,0xe6dcc6);HF.pic(b,g,1,.6,-2.27,1.55,.4,-Math.PI/2);
       /* bathroom: a claw-foot bath under the window */
       HF.bath(b,-6.38,-1.95,Math.PI/2,true);HF.basin(b,-4.5,-3.38,0,0x7a5636);HF.loo(b,-3.05,-3.38,0);HF.lamp(b,-4.3,-2.0,1.85,2.42,0xb8bcc2);HFN.skin(b,-5.0,-1.95,0,.05,.5,.34);
       /* the porch: boards, peeled rails, a rocking chair or two and a bench */
