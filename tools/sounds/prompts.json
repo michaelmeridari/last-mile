@@ -1980,5 +1980,40 @@
   ],
   "text": "[strong Bavarian German accent] Grubenau Brass. My doctor says I should listen to something calm. I said, Herr Doctor, this is calm. You should hear us on a Saturday. Trombones, please!",
   "takes": 1
+ },
+ "pizza-dough": {
+  "prompt": "A ball of soft pizza dough slapped and pressed on a floured marble counter, close, dry, no voices.",
+  "seconds": 0.8,
+  "takes": 3
+ },
+ "pizza-sauce": {
+  "prompt": "A metal ladle spreading thick tomato sauce in a slow circle over dough, soft wet scrape, close.",
+  "seconds": 1.2,
+  "takes": 2
+ },
+ "pizza-sprinkle": {
+  "prompt": "A small handful of grated cheese dropped lightly on to dough, very soft, close.",
+  "seconds": 0.5,
+  "takes": 3
+ },
+ "pizza-peel": {
+  "prompt": "A metal pizza peel sliding across a stone oven floor, short gritty scrape.",
+  "seconds": 0.9,
+  "takes": 3
+ },
+ "pizza-cut": {
+  "prompt": "A pizza wheel rolling once through a crisp crust on a wooden board, short crunch.",
+  "seconds": 0.8,
+  "takes": 3
+ },
+ "pizza-box": {
+  "prompt": "A cardboard pizza box folded shut, two soft flaps and a tap.",
+  "seconds": 0.9,
+  "takes": 2
+ },
+ "order-bell": {
+  "prompt": "A brass counter service bell struck once in a small restaurant, bright ding, short ring.",
+  "seconds": 1.2,
+  "takes": 1
  }
 }
