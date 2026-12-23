@@ -3792,7 +3792,7 @@
     0,
     9.4
    ],
-   "to": "Westmark"
+   "to": "Tortanya"
   },
   {
    "road": "A2",
@@ -3800,7 +3800,7 @@
     0,
     6.4
    ],
-   "to": "Westmark"
+   "to": "Tortanya"
   },
   {
    "road": "A5",
@@ -3816,7 +3816,7 @@
     30,
     13.8
    ],
-   "to": "Eastmere"
+   "to": "Dalmalio"
   },
   {
    "road": "Saltby Lane",
@@ -3824,7 +3824,7 @@
     30,
     10.4
    ],
-   "to": "Eastmere"
+   "to": "Dalmalio"
   }
  ],
  "norvale": {
