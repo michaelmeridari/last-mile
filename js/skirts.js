@@ -36,7 +36,7 @@ const SKIRTS=(()=>{const C=skC,blk=C(.070,.068,.078),skin=()=>C_SKIN,sock=(c,c2)
   {n:'Lemon sundress skirt',p:34,d:'Smells of summer. Wasps agree',w:0,nv:'d',b:C(.93,.92,.88),f:bare(C(.93,.92,.88)),ts:[.27],skirt:{k:'lemon',L:.66,R:.325,fu:1.40,nf:11,st:0,c:C(.93,.94,.90)}},
   {n:'Striped linen wrap',p:40,d:'Creases if you so much as look at it',w:0,nv:'d',b:C(.88,.85,.77),f:bare(C(.88,.85,.77)),ts:[.27],skirt:{k:'wrap',L:.70,R:.275,fu:1.16,nf:7,st:.35,c:C(.90,.87,.78)}},
   {n:'White broderie skirt',p:46,d:'Mostly holes, beautifully arranged',w:0,nv:'d',b:C(.95,.94,.91),f:bare(C(.95,.94,.91)),ts:[.27],skirt:{k:'brod',L:.60,R:.300,fu:1.34,nf:11,st:.15,c:C(.95,.945,.92)}},
-  {n:'Terracotta maxi',p:44,d:'Same colour as the roofs, and nearly as long',w:1,nv:'d',b:C(.55,.27,.17),f:bare(C(.55,.27,.17)),ts:[.27],skirt:{k:'terra',L:.83,R:.355,fu:1.44,nf:14,st:.1,tier:[.27,.55],c:C(.74,.36,.21)}},
+  {n:'Terracotta maxi',p:44,d:'Same colour as the roofs, and nearly as long',w:1,nv:'d',b:C(.55,.27,.17),f:bare(C(.55,.27,.17)),ts:[.27],skirt:{k:'terra',L:.78,R:.345,fu:1.44,nf:14,st:.1,tier:[.25,.51],c:C(.74,.36,.21)}},
   {n:'Blue tile skirt',p:52,d:'Do not grout',w:0,nv:'d',b:C(.92,.92,.92),f:bare(C(.92,.92,.92)),ts:[.27],skirt:{k:'tile',L:.68,R:.305,fu:1.28,nf:10,st:.2,c:C(.90,.92,.94)}}];})();
 /* what style.js adds to the end of its list */
 const skirtTrousers=T=>SKIRTS.map(({n,p,d,...o})=>T(n,p,d,{fat:.90,d:o.b,belt:o.skirt.c,...o,ts:[.16,...o.ts]}));
@@ -194,7 +194,7 @@ function skirtOn(c){const Q=TROUSERS[c.kit.look[2]],S=Q&&Q.skirt;let K=c.skirt;i
   K=c.skirt={k,S,c,m:mk(g,k.mat),b:null,kn:[new THREE.Vector3(),new THREE.Vector3()],ast:0,todo:false,on:false,seen:0,tm:-99,hs:new Float32Array(k.NR*SKD.NH),A:[0,0,0],v:[0,0,0],yaw:0,om:0,q:[0,0,0,0],tw:[0,0],fl:[0,0]};
   if(k.bit){const b=new THREE.BufferGeometry();b.setAttribute('position',dyn(k.bit.at*3,3));b.setAttribute('normal',dyn(k.bit.at*3,3));b.setAttribute('color',k.bit.c.clone());b.setIndex(k.bit.ix.clone());K.b=mk(b,courierMat);}}
 /* from the end of courierLegs: they've been posed */
-function skirtMark(c){const K=c.skirt;K.ast=Math.max(0,c.skA||0);K.sq=c.skA===-1;c.skA=0;K.todo=true;K.seen=SKD.frame;if(!K.on){K.on=true;SKD.list.push(K);}}
+function skirtMark(c){const K=c.skirt;K.ast=Math.max(0,c.skA||0);K.sq=c.skA===-1;c.skA=0;if(K.sq)for(const m of[...c.th,...c.sh]){m.scale.x*=.86;m.scale.z=.86;}K.todo=true;K.seen=SKD.frame;if(!K.on){K.on=true;SKD.list.push(K);}}
 const _skFr=new THREE.Frustum(),_skM=new THREE.Matrix4(),_skS=new THREE.Sphere(),_skV=new THREE.Vector3();
 scene.onBeforeRender=(r,s,cam)=>{const L=SKD.list;if(!L.length)return;SKD.frame++;let set=false;
   for(let i=L.length-1;i>=0;i--){const K=L[i];if(SKD.frame-K.seen>900){K.on=false;L.splice(i,1);K.m.geometry.dispose();if(K.b)K.b.geometry.dispose();continue;}   /* gone home, or put away: it's made again if it's wanted */if(!K.todo)continue;const c=K.c;let o=c.g,ok=true;while(o&&ok){ok=o.visible;if(!o.parent)ok=ok&&o===scene;o=o.parent;}if(!ok||c.skirt!==K)continue;
@@ -250,8 +250,6 @@ function skirtDrape(K){const c=K.c,S=K.S,k=K.k,NA=k.NA,N1=k.N1,NR=k.NR,NH=32,L=S
         for(let n=Math.abs(df)>.93&&t1<len&&t0>0?2:0;n<3;n++){const t=n===0?t0:n===1?t1:clamp(Math.abs(df)>1e-4?-f0/df:(t0+t1)/2,t0,t1),ss=s0+t,f=f0+df*t,k=Math.sqrt(Math.max(0,1-f*f/(.0043*lg*lg)));let w=1;if(e>0){const bs=Math.abs(ss-s);if(bs>.12)w=lerp(1,smooth(.28,.12,bs),Math.min(1,e*1.6));if(w<=0)continue;}
           const x=A[0]+T[0]*t-C[0],y=A[1]+T[1]*t-C[1],z=A[2]+T[2]*t-C[2],cX=x*X[0]+y*X[1]+z*X[2],cN=x*N[0]+y*N[1]+z*N[2],mg=.009+.011*Math.max(0,1-Math.abs(ss-LT)/.08),rx=skWid(SKWT,ss)*lg*k+mg,rn=skWid(SKDT,ss)*lg*k+mg;
           for(let h=0;h<NH;h++){const sx=SKD.SH[h],cx=SKD.CH[h],v=(cX*sx+cN*cx+Math.sqrt(rx*rx*sx*sx+rn*rn*cx*cx))*w;if(v>_skHd[h])_skHd[h]=v;}}}
-      /* boots, for the long ones */
-      if(s>.66&&e<.5)for(let n=0;n<2;n++){_skV.set(0,-.045,-.105).applyEuler(c.boot[n].rotation).add(c.an[n]);const x=_skV.x-C[0],y=_skV.y-C[1],z=_skV.z-C[2],f=x*D[0]+y*D[1]+z*D[2];if(f*f<.0036){const a=x*X[0]+y*X[1]+z*X[2],b=x*N[0]+y*N[1]+z*N[2],r=Math.sqrt(.0036-f*f)+.012;for(let h=0;h<NH;h++){const v=a*SKD.SH[h]+b*SKD.CH[h]+r;if(v>_skHd[h])_skHd[h]=v;}}}
       /* below a knee it hangs straight down, more or less, and doesn't tuck back in under it */
       if(j>2){const dp=ds*(.22+e*.16),a=(C0[0]-C[0])*X[0]+(C0[1]-C[1])*X[1]+(C0[2]-C[2])*X[2],b=(C0[0]-C[0])*N[0]+(C0[1]-C[1])*N[1]+(C0[2]-C[2])*N[2];for(let h=0;h<NH;h++){const v=hs[J-NH+h]+a*SKD.SH[h]+b*SKD.CH[h]-dp;if(v>_skHd[h])_skHd[h]=v;}}
       /* pushed out at once, but it only falls back at its own pace */
@@ -307,8 +305,8 @@ function skirtAstride(K,P,lg,tm,v){const c=K.c,S=K.S,k=K.k,NA=k.NA,N1=k.N1,NR=k.
    wherever it left the leg, like a curtain, outside the leg and well clear of the ribs */
 function skirtCurtain(K,P,lg,tm,fl){const c=K.c,S=K.S,k=K.k,N1=k.N1,NR=k.NR,LT=LEG[0],pe=c.pelvis.matrix.elements,Xp=[pe[0],pe[1],pe[2]],hx=(_skL[0].H[0]+_skL[1].H[0])/2,
     Q=_skL.map((l,n)=>{const sg=n?1:-1,T=l.t,dx=skDot(Xp,T),X=skN([Xp[0]-T[0]*dx,Xp[1]-T[1]*dx,Xp[2]-T[2]*dx]),N=[X[1]*T[2]-X[2]*T[1],X[2]*T[0]-X[0]*T[2],X[0]*T[1]-X[1]*T[0]],f=skN([T[0],0,T[2]]),o=skN([sg*Xp[0],0,sg*Xp[2]]);return{l,sg,T,X,N,f,o,kl:Math.abs(l.K[0]-hx)+.075*lg};});
-  for(let i=0;i<=k.NA;i++){const u=k.U[i]-.5,U=Math.abs(u)*2,{l,sg,T,X,N,f,o,kl}=Q[u>0?1:0],back=smooth(.84,1,U),sA=LT*(1-clamp((U-.20)/.62,0,1)),b0=lerp(-1.30,1.05,Math.min(1,U/.30)),lap=smooth(.11,0,U),sb=Math.sin(b0),cb=Math.cos(b0),q=clamp((U-.05)/.36,0,1),ox=lerp(f[0],o[0],q),oz=lerp(f[2],o[2],q),ol=Math.hypot(ox,oz)||1;
-    for(let j=2;j<NR;j++){const d=k.d[j]*lerp(1,.30,back)*lerp(1,.22,lap),g=(k.d[j]-.03)/(S.L-.03),s=Math.min(d,sA),rest=d-s,rx=skWid(SKWT,s)*lg,rn=skWid(SKDT,s)*lg,r=Math.sqrt(rx*rx*sb*sb+rn*rn*cb*cb)+.011+k.o[j]*.7,w1=Math.min(1,rest/(r*1.2)),dn=Math.max(0,rest-r*.9);
+  for(let i=0;i<=k.NA;i++){const u=k.U[i]-.5,U=Math.abs(u)*2,{l,sg,T,X,N,f,o,kl}=Q[u>0?1:0],back=smooth(.84,1,U),sA=LT*(1-clamp((U-.20)/.62,0,1)),b0=lerp(-1.30,1.05,Math.min(1,U/.30)),lap=smooth(.08,0,U),sb=Math.sin(b0),cb=Math.cos(b0),q=clamp((U-.05)/.36,0,1),ox=lerp(f[0],o[0],q),oz=lerp(f[2],o[2],q),ol=Math.hypot(ox,oz)||1;
+    for(let j=2;j<NR;j++){const d=k.d[j]*lerp(1,.30,back)*lerp(1,.22,lap)*lerp(1,.80,smooth(.52,.84,U)),g=(k.d[j]-.03)/(S.L-.03),s=d<sA-.07?d:d>sA+.07?sA:d-(d-sA+.07)*(d-sA+.07)/.28,rest=d-s,rx=skWid(SKWT,s)*lg,rn=skWid(SKDT,s)*lg,r=Math.sqrt(rx*rx*sb*sb+rn*rn*cb*cb)+.011+k.o[j]*.7,w1=Math.min(1,rest/(r*1.2)),dx=rest-r*.9,dn=dx<-.05?0:dx>.05?dx:(dx+.05)*(dx+.05)/.2;
       let vx=lerp(X[0]*sg*sb+N[0]*cb,ox/ol,w1),vy=lerp(X[1]*sg*sb+N[1]*cb,0,w1),vz=lerp(X[2]*sg*sb+N[2]*cb,oz/ol,w1);const vl=Math.hypot(vx,vy,vz)||1;
       const fd=(S.nf?k.fo[j*N1+i]*.5*(.005+.026*g*(S.fu-1)/.4+.006*g):k.F[i]*.010*g)*(1-back),wv=fl>.02?fl*g*g*.05*(.6+Math.sin(tm*13+u*24-g*3))*w1*(1-back):0,R=r+fd+.05*dn+wv;
       let x=l.H[0]+T[0]*s+vx/vl*R,y=l.H[1]+T[1]*s+vy/vl*R-dn,z=l.H[2]+T[2]*s+vz/vl*R;
@@ -327,7 +325,7 @@ const stTabs=()=>{const sh=SHOPFRONT[ST.shop],any=sk=>{const t=ST.tab,s=ST.sk;ST
 /* skirts on a rail, one job each: put a bare rail of the same size there first. list is places in TROUSERS */
 function skirtRail(job,b,list,x,y,z,w,rot){list.forEach((i,k)=>job(()=>{const u=lerp(-w/2+.16,w/2-.16,list.length>1?k/(list.length-1):.5);skirtHang(b,i,x+Math.cos(rot)*u,y,z-Math.sin(rot)*u,rot+Math.PI/2-.42);}));}
 const skShrunk=(S,w,h)=>{const big=document.createElement('canvas'),c=document.createElement('canvas');big.width=1024;big.height=512;SKPAINT[S.k](big.getContext('2d'),1024,512,S);c.width=w;c.height=h;const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(big,0,0,w,h);return q.getImageData(0,0,w,h).data;};
-function skirtHang(b,i,x,y,z,rot){const S=TROUSERS[i].skirt,n=64,m=Math.round(S.L/.024),D=skShrunk(S,n,m),K=new THREE.Color(),W=v=>lerp(.150,S.R*.86,Math.pow(v,.9)),row=(j)=>{const v=j/m,l=[];for(let q=0;q<=n;q++){const a=(q/n-.5)*6.28319,f=1+.10*v*Math.cos((S.nf||9)*a);l.push([Math.sin(a)*W(v)*f,-.10-v*S.L,Math.cos(a)*(.028+.050*v)*f]);}return l;};
+function skirtHang(b,i,x,y,z,rot){const S=TROUSERS[i].skirt,n=112,m=Math.round(S.L/.015),D=skShrunk(S,n,m),K=new THREE.Color(),W=v=>lerp(.150,S.R*.86,Math.pow(v,.9)),row=j=>{const v=j/m,l=[];for(let q=0;q<=n;q++){const a=(q/n-.5)*6.28319,f=1+.10*v*Math.cos((S.nf||9)*a);l.push([Math.sin(a)*W(v)*f,-.10-v*S.L,Math.cos(a)*(.028+.050*v)*f]);}return l;};
   b.at(x,y,z,rot).st(9);b.tube([0,.045,0],[0,-.03,0],.004,.004,4,0x9ea3a8);b.tube([-.155,-.035,0],[.155,-.035,0],.006,.006,5,0x9ea3a8);b.st(0);for(const s of[-1,1])b.box(s*.125-.010,-.115,-.032,s*.125+.010,-.028,.032,0x2c2a30,true);
-  for(let j=0;j<m;j++){const A=row(j),B=row(j+1);for(let q=0;q<n;q++){const o=(j*n+q)*4;K.setRGB(D[o]/255,D[o+1]/255,D[o+2]/255);b.quad(B[q],B[q+1],A[q+1],A[q],K);}}
-  const T=row(0);K.copy(S.c).multiplyScalar(.45);for(let q=1;q<n-1;q++)b.tri(T[0],T[q],T[q+1],K);b.m=null;}
+  const k0=b.k;for(let j=0;j<=m;j++)row(j).forEach((p,q)=>{const a=(q/n-.5)*6.28319,f=(S.nf||9)*a,o=(Math.min(m-1,j)*n+q%n)*4,h=1+.10*j/m*Math.cos(f)*2.2-.12*(j/m);K.setRGB(D[o]/255*h,D[o+1]/255*h,D[o+2]/255*h);b.v(p[0],p[1],p[2],Math.sin(a)*.4,0,Math.cos(a),K);});for(let j=0;j<m;j++)for(let q=0;q<n;q++){const a=k0+j*(n+1)+q,c=a+n+1;b.i.push(c,c+1,a+1,c,a+1,a);}
+  const T=row(0);K.copy(S.c).multiplyScalar(.45);for(let q=1;q<n-1;q+=2)b.tri(T[0],T[q],T[q+2],K);b.m=null;}
