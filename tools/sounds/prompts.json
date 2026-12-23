@@ -1476,5 +1476,43 @@
   "prompt": "Seamless loop of studded motorcycle tyres humming and ticking on hard packed snow and tarmac at steady speed, no engine, no music.",
   "seconds": 5,
   "loop": true
+ },
+ "train-whistle": {
+  "prompt": "A steam locomotive whistle, two warm chime notes echoing down a valley, no music.",
+  "seconds": 3
+ },
+ "train-brake": {
+  "prompt": "A steam train easing to a stop at a platform, soft brake squeal then a long hiss of steam, no voices.",
+  "seconds": 4
+ },
+ "guard-whistle": {
+  "prompt": "One sharp blast on a railway guard's pea whistle on an open platform.",
+  "seconds": 1.2
+ },
+ "train-door": {
+  "prompt": "Old wooden railway carriage doors shutting, solid clunks, one after another.",
+  "seconds": 1.5
+ },
+ "train-steam": {
+  "prompt": "Seamless loop of a steam locomotive working steadily, even chuffing, no whistle, no music.",
+  "seconds": 6,
+  "loop": true
+ },
+ "train-inside": {
+  "prompt": "Seamless loop inside an old railway carriage at speed, low rumble and gentle creaking wood, no rail clacks, no voices.",
+  "seconds": 8,
+  "loop": true
+ },
+ "rail-clack": {
+  "prompt": "One double clack of train wheels crossing a rail joint, heard from inside the carriage.",
+  "seconds": 0.7
+ },
+ "ticket-clip": {
+  "prompt": "A conductor's metal ticket punch clipping a card ticket, one crisp click.",
+  "seconds": 0.5
+ },
+ "ticket-print": {
+  "prompt": "An old station ticket machine stamping and handing out a card ticket.",
+  "seconds": 1
  }
 }

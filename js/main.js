@@ -16,7 +16,7 @@ function frame(now){
 
   /* time & weather */
   W.hour+=dt*(keys['t']?0.5:0.025);if(W.hour>=24){W.hour-=24;W.day++;}
-  updateFerries(dt,live);updateBorder(dt);updateWildlife(dt,live);updateTrack(dt,live);updateDoors(dt);updateInd(dt);updatePolice(dt,live);updateRescue(dt,live);updateDamage(dt,live);
+  updateFerries(dt,live);updateTrain(dt,live);updateBorder(dt);updateWildlife(dt,live);updateTrack(dt,live);updateDoors(dt);updateInd(dt);updatePolice(dt,live);updateRescue(dt,live);updateDamage(dt,live);
   W.wxTimer-=dt;if(W.wxTimer<0){W.rainT=rnd()<.35?rr(.6,1):0;W.wxTimer=rr(80,170);}
   W.rain+=clamp(W.rainT-W.rain,-dt*.06,dt*.06);
   const night=applyTime(W.hour,W.rain);
