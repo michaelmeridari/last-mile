@@ -126,7 +126,7 @@ const NVPLANS={
     return{seed:.14,wallC:0x6b4529,wallS:10.9,stairs:{x0:1.92,x1:2.84,z0:2.5,z1:-1.6,ya:.12,yb:3.12,open:1},levels:[{y:.12,fy:.12,ch:2.8,trim:0x8a6440,amb:0x6a5c4a,lampC:0xffd49c,bal:5.82,
     rooms:[{x0:-8,x1:2.9,z0:-1.6,z1:5.5,floor:OAK,wall:W,open:3.0},{x0:-8,x1:2.9,z0:-5.5,z1:-1.6,floor:SL,wall:PT,ceil:0xb28c60},{x0:2.9,x1:8,z0:-5.5,z1:-1.9,floor:SL,wall:BD,ceil:0xe6dcc4},{x0:2.9,x1:8,z0:-1.9,z1:.6,floor:[2,0x9aa6a8],wall:T,ceil:0xf0ece2},{x0:2.9,x1:8,z0:.6,z1:5.5,floor:OAK,wall:W,dado:[4,0x8a6440],ceil:0xe6dcc4}],
     walls:[{ax:'x',at:5.65,a:-8,b:8,ea:.3,eb:.3,out:1,y0:-1.4,top:3,h:[hDoor(-2.35,-1.25,{hi:'a',s:-1,c:0x4a3020,n:'the terrace door',glass:1},{y1:2.45,k:'glass'}),hWin(-7.6,-5.2,.18,2.6,{bar:false,n:1}),hWin(-4.95,-2.6,.18,2.6,{bar:false,n:1}),hWin(-1.0,1.35,.18,2.6,{bar:false,n:1}),hWin(3.4,7.4,.45,2.5,{bar:false,n:2})]},
-      {ax:'x',at:-5.65,a:-8,b:8,ea:.3,eb:.3,out:-1,y0:-1.4,top:3,h:[hWin(-4.3,-2.2,1.08,2.2,{n:2}),hWin(-7.3,-5.9,.95,2.2),hWin(6.1,7.2,1.25,2.2)]},
+      {ax:'x',at:-5.65,a:-8,b:8,ea:.3,eb:.3,out:-1,y0:-1.4,top:3,h:[hWin(-4.3,-2.2,1.08,2.2,{n:2}),hWin(-7.3,-5.9,.95,2.2)]},
       {ax:'z',at:-8.15,a:-5.5,b:5.5,out:-1,y0:-1.4,top:3,h:[hWin(-4.9,-3.1,.95,2.2)]},{ax:'z',at:8.15,a:-5.5,b:5.5,out:1,y0:-1.4,top:3,h:[hDoor(-3.75,-2.75,{hi:'a',s:-1,c:0x8a2a3a,n:'the front door',k:'front',top:1}),hWin(1.6,3.6,.8,2.2)]},
       {ax:'z',at:2.9,a:-5.5,b:5.5,h:[hDoor(-4.75,-3.85,{hi:'a',s:-1,c:0x8a6440,n:'the boot room door'}),hDoor(3.3,4.2,{hi:'a',s:1,c:0x8a6440,n:'the den door'})]},{ax:'x',at:-1.9,a:2.9,b:8,h:[hDoor(6.7,7.55,{hi:'b',s:1,c:0x8a6440,n:'the shower room door'})]},{ax:'x',at:.6,a:2.9,b:8}],
     zones:[[-8,8,-5.5,5.85],[7.9,8.55,-3.75,-2.75],[-8.2,8.3,5.8,10.15]],solid:[[1.84,1.92,-1.6,2.3],[1.84,2.9,-1.68,-1.6],[-8.5,8.5,10.15,10.4],[-8.5,-8.2,5.85,10.3],[8.2,8.5,8.6,10.3],[8.2,8.5,5.85,6.5]],
@@ -152,7 +152,7 @@ const NVPLANS={
       /* the den */
       HF.sofa(b,5.7,.74,0,0x3a5a54,1.15);HF.tv(b,7.98,4.3,-Math.PI/2,.62,0x5a4028);HF.shelf(b,4.0,.72,0,.55,2.2,r);HF.rug(b,4.4,7.0,1.7,4.2,0x2c4a68,0xd9c9a0);HF.low(b,5.7,2.6,.42,0x6a4529);HFN.skin(b,5.3,1.1,0,.52,.36,.3);HF.floorlamp(b,7.6,1.0);HF.lamp(b,4.4,3.6,2.05,2.8,0xb03a2a);
       HF.curtain(b,'x',5.48,3.4,7.4,.3,2.6,-1,0x8a2a3a);HF.curtain(b,'z',7.98,1.6,3.6,.65,2.3,-1,0x8a2a3a);
-      HF.pic(b,g,2,1.3,-4.6,1.95,-1.0+-.47,Math.PI);HF.pic(b,g,racePic(2),.8,3.02,1.7,2.1,Math.PI/2);
+      HF.pic(b,g,racePic(2),.8,3.02,1.7,2.1,Math.PI/2);
       hStair(b,g,2.8);b.st(4);nvTrap(b,'z',1.915,-1,-1.6,2.5,0,0,3.0,0,0x8a6440);nvTrap(b,'x',-1.605,-1,1.84,2.9,0,0,2.6,2.6,0x8a6440);
       /* ---- the terrace: larch boards, a glass rail so nothing's in the way, the tub, a table */
       for(let x=-8.45;x<8.4;x+=.30)e.box(x,-.05,5.8,Math.min(x+.285,8.45),.0,10.3,(Math.round(x/.3)%2)?0x7a5c40:0x84664a,true);const rail=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/1.7));for(let i=0;i<=n;i++){const x=lerp(x0,x1,i/n),z=lerp(z0,z1,i/n);e.box(x-.04,0,z-.04,x+.04,1.02,z+.04,0x4a3020);}e.box(Math.min(x0,x1)-.05,1.0,Math.min(z0,z1)-.05,Math.max(x0,x1)+.05,1.06,Math.max(z0,z1)+.05,0x5a3a26,true);b.gl.push([x0,z0,Math.atan2(-(z1-z0),x1-x0),0,L,.08,.98,0]);};
@@ -260,7 +260,7 @@ const NVPLANS={
       for(const x of[-6.75,-3.4,.95,2.95]){p.tube([x,-.4,5.55],[x,ry(x)-.1,5.55],.10,.09,8,0x8a6a48);}p.tube([-6.9,2.45,5.55],[3.1,2.45,5.55],.10,.10,8,0x8a6a48);
       /* the ends of the logs, crossed at the corners */
       for(const x of[-6.72,2.92])for(const z of[-3.72,3.12])for(let k=0;k<11;k++){const y=.10+k*.235;p.tube([x-.30,y,z],[x+.30,y,z],.10,.10,7,k%2?0x8a6038:0x7a5232,true);p.tube([x,y+.117,z-.30],[x,y+.117,z+.30],.10,.10,7,k%2?0x7a5232:0x8a6038,true);}
-      nvChim(p,B,2.05,-1.75,3.0,1.9,.34);for(const x of[-6.2,-2.42,1.2,-2.42]){}
+      nvChim(p,B,2.05,-1.75,3.0,1.9,.34);
       for(const[a,c]of[[-5.8,-2.9],[-1.95,1.05]])for(const[x0,x1]of[[a-.50,a-.08],[c+.08,c+.50]])if(x1<1.4&&!(x0>-3&&x0<-2))p.box(x0,.55,3.1,x1,2.3,3.16,0x2f5a4a);
       HX.lantern(p,1.32,1.95,3.12);HX.lantern(p,2.95,2.2,5.62);nvLogs(p,3.0,3.42,-3.2,1.2);
       nvGarage(p,5.0,8.7,-6.8,-2.6,2.5,1.2,{c:0x7a5232,door:0x2f5a4a,wood:1});HX.yc=0x8d8674;HX.yard=[[4.6,12.6,-2.6,3.6],[12.6,18.4,-23,3.6]];HX.sale=[11.5,4.6,-.5];HX.plate=[.7,1.62,3.13];
