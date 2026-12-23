@@ -30,7 +30,7 @@ function garageMenu(){const sh=P.inside,far=Math.hypot(P.pos.x-sh.x,P.pos.z-sh.z
   if(FLT.own.length>1)L.push({label:'Your bikes',sub:'Leave this one with us and take another',price:'Free',act:()=>myBikesMenu(garageMenu)});
   L.push({label:'Tune the bike',sub:'Acceleration, top speed, braking, handling, turning',price:'From £90',act:()=>tuneMenu()});
   L.push({label:'Change the gauges',sub:'Old clocks or modern screens. Fitted now: '+GAUGES[GAUGE.on].n.toLowerCase(),price:'From £70',act:()=>gaugeMenu()});
-  L.push(...nvGarageRow());   /* nvextras.js */
+  L.push(...nvGarageRow(),...dmGarageRow());   /* nvextras.js, dmextras.js */
   openMenu(sh.name,L);}
 
 /* ---- the bank: borrow a bit, and a quarter of each delivery goes back until it's cleared ---- */
