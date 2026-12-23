@@ -31,7 +31,7 @@
    Riding up to a border nobody waits: the barrier just stays down until the country behind it is there (border.js). Set down
    somewhere by any other means (a lift to your mate, the hotel, the train coming out of its tunnel) you see the cover until the
    things round you are ready, and only if they aren't already. */
-const LAND_NEAR=6000,LAND_FETCH=9000;
+const LAND_NEAR=7500,LAND_FETCH=10500;
 const LANDS={aldmoor:{k:'aldmoor',name:'Aldmoor',x0:WB.x0,x1:WB.x1,z0:NV_Z,z1:WB.z1,flag:[0x243a5a,0xe8812a,0xefe8d6]},
   norvale:{k:'norvale',name:'Norvale',x0:MAPDATA.norvale.bounds[0]*KM,x1:MAPDATA.norvale.bounds[2]*KM,z0:-MAPDATA.norvale.bounds[3]*KM,z1:NV_Z,flag:[0x8a2a3a,0xf0d060,0x8a2a3a]}};
 const LSTEP=[],LREADY=[];     /* steps still to come; ones whose turn it is */

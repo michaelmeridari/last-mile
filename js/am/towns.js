@@ -474,4 +474,4 @@ for(const r of ROADS){if(r.tunnel||r.cls==='pad'||r.cls==='track')continue;
         const p=r.pts[k],o=s*(r.half+.12),x=p.x-p.tz*o,z=p.z+p.tx*o,lo=Math.min(groundH(x,z),groundH(p.x,p.z))-.6,q=pos.length/3;pos.push(x,p.y+.02,z,x,Math.min(lo,p.y-.3),z);
         if(was&&(hi[k-i0]||hi[k-i0-1]))s>0?idx.push(q-2,q-1,q,q-1,q+1,q):idx.push(q-2,q,q-1,q-1,q,q+1);was=true;}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,wallMat2);});}}
-const skyline=buildSkyline();
+buildSkyline();

@@ -13,7 +13,7 @@ function frame(now){
   updateLands(!started);      /* js/lands.js: whatever's wanted where you are now is there before anything looks for it */
   if(!started||paused||boardOpen||LWT.on)dt=boardOpen&&!LWT.on?dt:0;
   const live=started&&!paused&&!boardOpen&&!LWT.on;
-  if(!started){const b=$('go');const busy=terrainQueue>0||ROADQ.length>0||landsBusy();loadWorld(busy);b.disabled=busy;b.textContent=busy?'Building Aldmoor… '+terrainQueue:'Click to ride';}
+  if(!started){const b=$('go');const busy=terrainQueue>0||roadsBusy()||landsBusy();loadWorld(busy);b.disabled=busy;b.textContent=busy?'Building Aldmoor… '+terrainQueue:'Click to ride';}
 
   /* time & weather */
   W.hour+=dt*(keys['t']?0.5:0.025);if(W.hour>=24){W.hour-=24;W.day++;}

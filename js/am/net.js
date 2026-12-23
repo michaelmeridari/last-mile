@@ -413,6 +413,8 @@ const ROADMESHES=[];
 const ROADP=[],ROADQ=[];let _rcx=1e9,_rcz=1e9;
 function roadPiece(pts,i0,i1,w,make,far){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=i0;i<=i1;i++){const p=pts[i];if(p.x<a)a=p.x;if(p.x>b)b=p.x;if(p.z<c)c=p.z;if(p.z>d)d=p.z;}
   ROADP.push({x:(a+b)/2,z:(c+d)/2,r:Math.hypot(b-a,d-c)/2+w,far:far||2250,make,m:null,d:0});}
+/* is there anything still to be made that you'd miss from where you are? */
+const roadsBusy=()=>ROADQ.length>0&&ROADQ[ROADQ.length-1].d-ROADQ[ROADQ.length-1].r<2300;
 function roadMake(p){p.m=[].concat(p.make()||[]);for(const m of p.m){m.updateMatrix();m.matrixAutoUpdate=false;scene.add(m);}}
 function roadDrop(p){for(const m of p.m){scene.remove(m);m.geometry.dispose();}p.m=null;}
 /* cut the convex shape Q (corners [x,z]) out of convex polygons. A corner is [x,y,z,u,s,f]: f=1 when the edge from
