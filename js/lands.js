@@ -65,7 +65,7 @@ const LWT={on:false,t:0,scan:0,x:1e9,z:1e9,jump:false,el:null,since:0,longest:0}
 function landMissing(x,z){if(!landReady(landOf(x,z)))return true;
   for(const s of LSTEP)if(s.x!==undefined&&Math.abs(s.x-x)<s.must&&Math.abs(s.z-z)<s.must)return true;return false;}
 /* after being set down somewhere: the ground, the roads and what stands on them for the first few hundred metres */
-function groundMissing(x,z){for(const a of[-250,0,250])for(const b of[-250,0,250]){const t=TILES.get(Math.floor((x+a)/TILE)+','+Math.floor((z+b)/TILE));if(!t||t.extras.length<TILE_HOOKS.length)return true;}
+function groundMissing(x,z){for(const a of[-250,0,250])for(const b of[-250,0,250]){if(!landReady(landOf(x+a,z+b)))continue;const t=TILES.get(Math.floor((x+a)/TILE)+','+Math.floor((z+b)/TILE));if(!t||t.extras.length<TILE_HOOKS.length)return true;}
   return ROADQ.length>0&&ROADQ[ROADQ.length-1].d-ROADQ[ROADQ.length-1].r<350;}
 /* every frame, before the ground is streamed. now: your scene hasn't started yet, so take all the time there is */
 function updateLands(now){const x=bodyX(),z=bodyZ(),t0=performance.now();
@@ -98,15 +98,15 @@ function landCoverTick(){const L=LANDS[landOf(bodyX(),bodyZ())],n=(L.files.lengt
 
 /* ---- the borders of the countries to come. Norvale's own is in border.js, with its officer and his visas ---- */
 const LSIDE={};      /* which side of each line your bike and you are on: LSIDE['bike dalmalio'] is true over there */
-const landPost=L=>L.post===undefined?L.post=POSTS.find(p=>p.land===L)||null:L.post;
+const landPost=(L,x,z)=>POSTS.filter(p=>p.land===L).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]||null;      /* the nearest of its posts */
 const landOpenTo=L=>!L.open||!!L.open();
-/* is a barrier up for somebody of ours in lane e (1 going out, -1 coming home)? It lifts as you come up to the line, once the country's there */
+/* is a barrier up for somebody of ours in lane e (1 going out, -1 coming home)? It lifts once you've slowed down for the line, and the country's there */
 function landPass(p,e){const L=p.land,on=(x,z)=>{const[lx,lz]=atLocal(p,x,z);return lx*e>-.4&&lx*e<p.H+1&&lz*e>-19&&lz*e<9;};
-  return on(bodyX(),bodyZ())&&(e<0||landOpenTo(L)&&landReady(L.k))||[...COOP.mates.values()].some(m=>on(m.s.foot?m.fx:m.x,m.s.foot?m.fz:m.z));}
+  return on(bodyX(),bodyZ())&&(P.foot||P.v<12)&&(e<0||landOpenTo(L)&&landReady(L.k))||[...COOP.mates.values()].some(m=>on(m.s.foot?m.fx:m.x,m.s.foot?m.fz:m.z));}
 /* like borderHold: where you end up. null if none of this concerns you */
 function landHold(x,z,m,who){for(const L of LANDX){const line=L.side>0?WB.x1:WB.x0,d=(x-line)*L.side,key=(who||'')+' '+L.k;if(who&&d<-30){LSIDE[key]=false;continue;}
     const over=who&&Math.abs(d)<=14&&LSIDE[key]!==undefined?LSIDE[key]:d>0;if(!over&&z<L.z0-40||!over&&z>L.z1+40)continue;let hx=x,hz=z,s=over;
-    if(who){const p=landPost(L),sg=over?1:-1,near=p&&Math.hypot(x-p.x,z-p.z)<p.H+30,M=near?m+1.9:m;
+    if(who){const p=landPost(L,x,z),sg=over?1:-1,near=p&&Math.hypot(x-p.x,z-p.z)<p.H+30,M=near?m+1.9:m;
       if(d*sg<M){const a=near&&p.arms.find(a=>a.e===(over?-1:1)),[lx]=near?atLocal(p,x,z):[0];if(a&&a.k>.55&&lx*a.e>-.4&&Math.abs(lx)<p.H+.6){if(d*sg<0)s=!over;}else hx=line+L.side*sg*M;}
       LSIDE[key]=s;}
     if(s){hx=clamp(hx,L.side>0?-1e9:L.x0+m,L.side>0?L.x1-m:1e9);hz=clamp(z,L.z0+m,L.z1-m);}
@@ -120,10 +120,13 @@ function landTold(p,x,z){const L=p&&p.land;if(L&&LANDX.includes(L)){if(!landOpen
 const landBars=(x,z)=>{const L=landX(x,z);return!!L&&!landOpenTo(L)&&landOf(bodyX(),bodyZ())!==L.k;};
 
 /* ---- for countries to come: a road, met up with the others, and the far-off view ---- */
+/* the nearest finished road to a spot. heightOnDone (net.js) is quicker, but loses count on roads that were shortened after they were finished */
+function roadEnd(x,z,max){let b=null,bd=max;for(const r of ROADS)if(r.pts[0].y!==undefined&&r.cls!=='motorway')for(let i=1;i<r.n;i++){const a=r.pts[i-1],c=r.pts[i];if(Math.abs(a.x-x)>max+60||Math.abs(a.z-z)>max+60)continue;const q=segDist(x,z,[a.x,a.z],[c.x,c.z]);if(q.d<bd){bd=q.d;b={r,y:lerp(a.y,c.y,q.t),d:q.d};}}
+  if(b)return b;for(const r of MW)for(const e of[0,r.n-1]){const p=r.pts[e],d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;b={r,y:p.y,d};}}return b;}
 /* pts: map points in km, as in MAPDATA. o: {lim, land, step}. Its ends meet whatever finished road is within 30 m of them */
 function landRoad(name,cls,line,o){o=o||{};const rc=RC[cls],L=line.map(WP),st=o.step||STEP,cv=L.length>2?new THREE.CatmullRomCurve3(L.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal'):new THREE.LineCurve3(new THREE.Vector3(L[0][0],0,L[0][1]),new THREE.Vector3(L[1][0],0,L[1][1])),n=Math.max(8,Math.ceil(cv.getLength()/st));
   const r={name,cls,half:rc.half,pri:rc.pri,land:o.land,pts:cv.getSpacedPoints(n).map(v=>{const pl=PLACES.find(q=>Math.hypot(v.x-q.x,v.z-q.z)<q.R);return{x:v.x,z:v.z,lim:pl?Math.min(50,o.lim||rc.lim):o.lim||rc.lim,ped:false,br:false};})};remeasure(r);
-  const pins=[];for(const e of[0,1]){const p=r.pts[e?n:0],m=heightOnDone(p.x,p.z,30);if(m)for(let i=0;i<=Math.ceil((m.r.half+1)/st);i++)pins.push({i:e?n-i:i,y:m.y});}
+  const pins=[];for(const e of[0,1]){const p=r.pts[e?n:0],m=roadEnd(p.x,p.z,30);if(m)for(let i=0;i<=Math.ceil((m.r.half+1)/st);i++)pins.push({i:e?n-i:i,y:m.y});}
   const h=easeProfile(gradeLimit(boxSmooth(r.pts.map(p=>rawH(p.x,p.z)),4),st,rc.grade),EASE[cls]||160,pins);r.pts.forEach((p,i)=>p.y=h[i]);markDone(r);ROADS.push(r);return r;}
 /* its hills as seen from beyond the streamed tiles: a sheet like Aldmoor's, one strip at a time */
 function*landFar(L){const S=160,x0=L.x0-(L.side<0?3200:0),nx=Math.ceil((L.x1-L.x0+3200)/S)+1,z0=L.z0-3200,nz=Math.ceil((L.z1-L.z0+6400)/S)+1,pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),aF=new Float32Array(nx*nz),idx=[];
