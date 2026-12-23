@@ -12,7 +12,8 @@ const atLocal=(p,x,z)=>{const dx=x-p.x,dz=z-p.z;return[dx*p.tz-dz*p.tx,dx*p.tx+d
 /* through the lane whose barrier is up for you, and nowhere else */
 function postOpen(x,z){const p=norPost(),q=BORD.pass;if(!p||!q)return false;const[lx]=atLocal(p,x,z);if(Math.abs(lx)>p.H+.6)return false;const a=p.arms.find(a=>a.e===q.e);return lx*q.e>-.4&&a.k>.55;}
 function borderHold(x,z,R,who){let hx=x,hz=z;const m=1.1+R;
-  if(x<WB.x0+m)hx=WB.x0+m;if(x>WB.x1-m)hx=WB.x1-m;if(z>-m&&x<SOUTH_X)hz=-m;if(z>WB.z1-m)hz=WB.z1-m;
+  const h=LANDX.length&&(x>WB.x1-m-8||x<WB.x0+m+8)&&landHold(x,z,m,who);if(h&&h.over)return h;      /* the countries to come: js/lands.js */
+  if(h)hx=h.x;else if(x<WB.x0+m)hx=WB.x0+m;else if(x>WB.x1-m)hx=WB.x1-m;if(z>-m&&x<SOUTH_X)hz=-m;if(z>WB.z1-m)hz=WB.z1-m;
   if(!landOpen()||!who){if(z<NZ+m)hz=NZ+m;}
   else{const p=norPost(),L=p&&Math.abs(x-p.x)<40?p.z:NZ,d=z-L;let s=BORD.side[who];
     if(!s||Math.abs(d)>14)s=d<0?'n':'a';   /* carried there some other way */
@@ -47,7 +48,7 @@ for(const b of MAPDATA.borders){const[bx,bz]=WP(b.at),r=ROADS.find(r=>r.name===b
     const arm=new THREE.Mesh(a.build(),furnMat);arm.position.y=1.12;post.add(arm);const[x,z]=W2(e*(H+.5),0);post.position.set(x,p.y,z);post.rotation.y=rot+(e>0?0:Math.PI);scene.add(post);addCirc(x,z,.3);arms.push({arm,e,k:0});}
   /* two officers on duty */
   const cw=crowd(BODY.coat,pplMat,2);cw.count=2;const off=[];(b.to==='Norvale'?[[H-.75,-1.0,2.6],[-H+.75,1.0,-.5]]:[[H+1.9,-5.2,2.6],[-H-1.9,4.6,-.5]]).forEach(([lx,lz,y],i)=>{const[x,z]=W2(lx,lz),o={look:{kind:'coat',top:!i&&b.to==='Norvale'?0x7a2434:0x243a5a,leg:0x1c2230,hair:0x1c2230,skin:.2+i*.4,size:1,phase:i*2},x,y:groundH(x,z)+.05,z,yaw:rot+y,home:rot+y};off.push(o);putPerson(cw,i,o.look,x,o.y,z,o.yaw,0,3);});scene.add(cw);
-  POSTS.push({x:p.x,z:p.z,y:p.y,tx,tz,H,arms,to:b.to,cw,m,off,W2,rot});
+  POSTS.push({land:Object.values(LANDS).find(L=>L.name===b.to)||null,x:p.x,z:p.z,y:p.y,tx,tz,H,arms,to:b.to,cw,m,off,W2,rot});
   if(b.to==='Norvale')visaBoard(g=>scene.add(g),W2,p.y,rot,H);}
 /* the fence, streamed with the land */
 const fenceWireMat=new THREE.MeshLambertMaterial({color:0x8d939a,transparent:true,alphaTest:.35,side:THREE.DoubleSide,map:canTex(64,64,(c,w,h)=>{c.clearRect(0,0,w,h);c.strokeStyle='#fff';c.lineWidth=5;c.beginPath();c.moveTo(0,0);c.lineTo(w,h);c.moveTo(w,0);c.lineTo(0,h);c.stroke();})});
@@ -65,6 +66,7 @@ TILE_HOOKS.push({build(ti,tj){
   return g;}});
 let borderSaid=0;
 function borderTold(x,z){const now=performance.now();if(now-borderSaid<7000||BORD.turn)return;const p=POSTS.find(p=>Math.hypot(p.x-x,p.z-z)<p.H+14);
+  if(LANDX.length&&landTold(p,x,z)){borderSaid=now;return;}
   if(p&&p===norPost()&&landOpen()){if(borderAt()||BORD.pass||HOLD.on)return;borderSaid=now;toast('"One moment, please."',visaOk()?'Stop at the line and show him your visa':'Stop at the line for a word with him');return;}
   borderSaid=now;if(landOpen()&&inNorvale(x,z-9)){if(Math.abs(z-NZ)>40)toast('Too steep','Nobody gets over those mountains');else toast('That\'s the fence','The way through is the border post on the A5');return;}
   if(p&&p===norPost()&&visaOk())toast('"Your visa\'s in order. The road isn\'t."','Norvale is still clearing the snow: turn round when you\'re ready');
@@ -97,7 +99,9 @@ function chkTick(dt){const q=started&&!paused&&visaOk()&&!phoneOpen&&borderReady
   if(!CHK.held)return;lastLook=performance.now();   /* your head stays where you put it */
   if(!on){CHK.held=false;HOLD.face=false;if(CHK.t>.6&&q&&performance.now()-CHK.said>3000){CHK.said=performance.now();say_(pick(['Hold it up a moment longer, please.','I hadn\'t finished reading.','Nearly. Keep it still for me.']),2.6);}return;}
   CHK.t+=dt;if(Math.floor(CHK.t)>CHK.tick){CHK.tick=Math.floor(CHK.t);sfx('indicator-tick',.45);}
-  if(CHK.t<CHKT)return;CHK.held=CHK.up=false;HOLD.keep=false;BORD.nod=1.1;BORD.pass={e:q.lx>=0?1:-1,t:0};sfx('phone-pop',.5);const first=!told('norvale');
+  if(CHK.t<CHKT)return;
+  /* he doesn't lift the barrier on a country that isn't there yet (js/lands.js) */
+  if(!landReady('norvale')){if(performance.now()-CHK.said>6000){CHK.said=performance.now();say_(pick(['All in order. They\'re just sweeping the snow off the road for you. One moment.','Fine. I\'m waiting for the all clear from the other side.']),4);}return;}CHK.held=CHK.up=false;HOLD.keep=false;BORD.nod=1.1;BORD.pass={e:q.lx>=0?1:-1,t:0};sfx('phone-pop',.5);const first=!told('norvale');
   say_(first?'First time? '+['Parcels. Good. We like parcels.','Look at the mountains from the lay-by, please, not the bends.','Skiing! Bend your knees.','For the cheese? A sensible answer.'][VISA.p]+' Welcome to Norvale.':pick(['That\'s all in order. Safe travels.','You again! Through you go.','Lovely photo. Mind the hairpins.','Thank you. Snow higher up, so go gently.','All good. Give my love to the cows.']),4.6);}
 const say_=(s,t)=>{toast('Officer','"'+s+'"');HINT.t=t||4;};
 /* E at the line, on the bike or on foot. true if it was for the border */
@@ -129,5 +133,5 @@ function postQueue(p,e){if(!landOpen())return -99;let w=-99;const one=(x,z,ok)=>
   one(bodyX(),bodyZ(),!!BORD.pass);for(const m of COOP.mates.values())one(m.s.foot?m.fx:m.x,m.s.foot?m.fz:m.z,m.s.vis&&m.s.vis.e);return w;}
 const _bm=new THREE.Matrix4(),_bn=new THREE.Matrix4();
 function updateBorder(dt){chkTick(dt||0);holdTick(dt||0);tickPost(dt||0);const px=bodyX(),pz=bodyZ();for(const p of POSTS){const near=Math.hypot(p.x-px,p.z-pz)<900;p.cw.visible=near;if(!near)continue;const nv=p===norPost();
-    for(const a of p.arms){let car=nv&&(BORD.pass&&BORD.pass.e===a.e||[...COOP.mates.values()].some(m=>m.s.vis&&m.s.vis.e===a.e&&Math.hypot(m.x-p.x,m.z-p.z)<80));const w=nv?postQueue(p,a.e):-99;if(!car)for(const v of traffic){if(!v.on)continue;const m=v.mesh.position,dx=m.x-p.x,dz=m.z-p.z,al=(dx*p.tx+dz*p.tz)*a.e,lt=(dx*p.tz-dz*p.tx)*a.e;if(lt>-.5&&lt<p.H+1&&al>-(v.halfLen+34)&&al>w&&al<v.halfLen+3){car=true;break;}}
+    for(const a of p.arms){let car=nv&&(BORD.pass&&BORD.pass.e===a.e||[...COOP.mates.values()].some(m=>m.s.vis&&m.s.vis.e===a.e&&Math.hypot(m.x-p.x,m.z-p.z)<80));const w=nv?postQueue(p,a.e):-99;if(p.land&&!nv&&LANDX.length&&landPass(p,a.e))car=true;if(!car)for(const v of traffic){if(!v.on)continue;const m=v.mesh.position,dx=m.x-p.x,dz=m.z-p.z,al=(dx*p.tx+dz*p.tz)*a.e,lt=(dx*p.tz-dz*p.tx)*a.e;if(lt>-.5&&lt<p.H+1&&al>-(v.halfLen+34)&&al>w&&al<v.halfLen+3){car=true;break;}}
       a.k=lerp(a.k,car?1:0,Math.min(1,(dt||.1)*3.2));a.arm.rotation.z=-a.k*1.35;}}}
