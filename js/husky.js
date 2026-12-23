@@ -96,7 +96,7 @@ function dogCoat(B,J,K,seed){const top=new THREE.Color(...K.top),mid=new THREE.C
     if(where==='ear')q=1;
     if(where==='head'){const X=s/HS,Y=(y-H[1])/HS,Z=(z-H[2])/HS,M=K.mask;
       /* pale: muzzle, cheeks and a patch over each eye. dark: the crown, coming down between the eyes to a point */
-      const crown=smooth(.018,.050,Y+w*.018+(-Z-.05)*.10-.006),cheek=smooth(-.045,.01,Z+w*.02)*smooth(-.02,.03,Y+w*.02),brow=smooth(.016,.008,Math.hypot((X-.025)*.8,(Y-.055))+w2*.004),bar=smooth(.015,.006,X+w2*.006)*smooth(-.115,-.07,Z)*smooth(-.01,.01,Y),face=smooth(-.055,-.10,Z);
+      const crown=smooth(.018,.050,Y+w*.018+(-Z-.05)*.10-.006),cheek=smooth(-.045,.01,Z+w*.02)*smooth(-.02,.03,Y+w*.02),brow=smooth(.016,.008,Math.hypot((X-.025)*.8,(Y-.055))+w2*.004)*smooth(-.02,-.05,Z),bar=smooth(.015,.006,X+w2*.006)*smooth(-.115,-.07,Z)*smooth(-.01,.01,Y),face=smooth(-.055,-.10,Z);
       q=Math.max(crown*(1-face*.75),cheek*.9,bar*.9*smooth(.05,.3,M))*(1-brow);q=Math.max(q,smooth(.032,.020,Math.hypot(X-.036,(Y-.030)*1.1))*smooth(.45,.75,M));if(M<.1)q*=.6;
       if(K.blaze){q=1-smooth(.030,.012,X-.014*face-.012*smooth(0,-.05,Y)*face+w2*.006)*smooth(.06,.0,Z);if(Z<-.10&&Y<.02)q=Math.min(q,smooth(.022,.034,X));}
       if(K.saddle)q=Math.max(face*.95,q*.55);if(M===1)q=1;}
@@ -173,7 +173,7 @@ function dogCoatMat(depth,hair){const k=depth+(hair?'h':'');let m=dogMats.get(k)
     frag:'varying vec2 vFu;varying vec3 vRP;float h31(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}\n',
     color:hair?`{float px=max(length(dFdx(vRP)),length(dFdy(vRP))),fq=exp2(floor(log2(clamp(.95/px,110.,1100.))));vec3 q=vRP*fq;float h=h31(floor(q)+1007.),cl=vn(vRP.xz*62.+vRP.y*41.+40.),len=(.30+.70*h)*(.55+.6*cl);float t=vFu.y;if(t>len)discard;diffuseColor.rgb*=mix(.70,1.12,t)*(.94+.12*h);}`
       :`if(vFu.x>0.){float a=clamp(fwidth(vRP.z)*160.,0.,1.);float s=vn(vec2(vRP.x*210.+vRP.y*150.,vRP.z*36.+vRP.y*30.)+90.)*.6+vn(vec2(vRP.y*230.,vRP.z*60.+vRP.x*120.)+90.)*.4;diffuseColor.rgb*=mix(.78+.40*s,.97,a);}`,
-    emissive:BEAM_SOFT+'if(vFu.x<-.5)totalEmissiveRadiance+=diffuseColor.rgb*(.10+.12*(1.-uNight));'});m.skinning=true;dogMats.set(k,m);return m;}
+    emissive:BEAM_SOFT+'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.05,.82,.58)*uNight*.26;if(vFu.x<-.5)totalEmissiveRadiance+=diffuseColor.rgb*(.10+.12*(1.-uNight));'});m.skinning=true;dogMats.set(k,m);return m;}
 
 /* ---- a harness: webbing, the same few straps for every dog, wrapped round its own barrel ---- */
 const _dogH=new Map();
