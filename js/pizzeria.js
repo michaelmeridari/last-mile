@@ -21,15 +21,17 @@ const PZK=[
   easy:[['Margherita','t','zb'],['Pepperoni','t','zp'],['Funghi','t','zm']],
   menu:[['Margherita','t','zb'],['Pepperoni','t','zp'],['The Hawaiian Shirt','t','zha'],['The Allotment','t','zmgn'],['The Red Light','t','zpc'],['Harbour Wall','t','zyo'],['Moor Mist','w','zmh'],['Green Lane','e','zmo'],['The Long Weekend','t','zpgo'],['B Road','w','zhn']],
   hello:['"In you come, mind the step. There isn\'t one. Everyone minds it anyway."','"Sit, sit. Or work. I\'m not fussy."','"If you can smell burning, that\'s ambience."','"I was named after a volcano. I\'ve tried to live up to it."'],
-  start:'"Apron on! Read the ticket, stretch it, sauce it, feed it to the fire. If it falls on the floor, it was never there."',
+  start:'"Apron on! Read the ticket, start with the dough. The fire does the rest."',
   end:['"Not bad. I\'d eat here."','"My feet hurt just watching you."','"You\'ve flour on your nose. Suits you."'],
+  poor:['"We all have days. That was several of them."','"Well. Nobody was hurt. Badly."'],
   text:['Hello! Vee here, from Vesuvia\'s, the pizza place by the shopping centre. Maud says you\'re good with your hands.','I\'m two pairs short in the kitchen. Six minutes, wood fire, real customers, cash at the end. Bring your mate if you\'ve got one, there\'s room for two at the marble.','Or just come in and eat. I won\'t be offended.']},
  {id:'pizza-nv',nv:1,name:'Otti\'s Oven',cook:'Otti',place:'Varnholt',cheese:'Z',sauces:'tvq',tubs:'smtnurdifl',tint:0x8a5c36,
   easy:[['Plain Alm','t','Zr'],['The Abendrot','t','Zs'],['The Forester','v','Zm']],
   menu:[['The Abendrot','t','Zs'],['The Miner','v','Ztn'],['The Forester','v','Zmr'],['The Woodcutter','t','Zud'],['Two Goats','v','Zml'],['The Night Train','t','Zsmn'],['The Bobsleigh','t','Zsu'],['The Customs Officer','v','Ztsr'],['The Avalanche','q','fl'],['Granny\'s Sledge','q','fil']],
   hello:['"Shut the door. The mountain is outside, it can stay there."','"Boots are fine. Skis are not."','"I was a brakewoman in the bobsleigh. I do not rush, and I do not stop."','"The sweet one is a real pizza. I will not discuss it."'],
-  start:'"So. Ticket, dough, sauce, fire. My mother did it in the dark, in a blizzard, with one arm. You have two."',
+  start:'"So. Ticket, dough, sauce, fire. My mother did it in the dark, with one arm."',
   end:['"Acceptable. From me, this is singing."','"The oven likes you. I am still deciding."','"Good. Now drink something hot."'],
+  poor:['"I have seen avalanches better organised."','"Tomorrow is also a day."'],
   text:['Good day. Otti, from Otti\'s Oven in Varnholt. The depot gave me your number.','I need hands for the pizza kitchen. Six minutes, wood fire, paid in cash. Two people can work, if they do not argue.','If it goes out for delivery, ride quickly. Up here it is cold before you have said sorry.']}];
 
 /* ---------- plots ----------
@@ -49,15 +51,15 @@ const PZK=[
 
 /* ---------- the food ---------- */
 /* lit by the room's own warm light wherever it is, with a shine on anything wet: sauce, oil, melted cheese */
-const PZ_FOODM=o=>new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,defines:o.map?{PIC:1}:{},uniforms:{map:{value:o.map||null},uGl:{value:o.gl===undefined?.5:o.gl},uDay:{value:1}},
+const PZ_FOODM=o=>new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,defines:o.map?{PIC:1}:{},uniforms:{map:{value:o.map||null},uGl:{value:o.gl===undefined?.5:o.gl},uN:FX.night},
   vertexShader:'varying vec3 vN,vC,vW;varying vec2 vU;void main(){vU=uv;vC=color;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform sampler2D map;uniform float uGl,uDay;varying vec3 vN,vC,vW;varying vec2 vU;void main(){vec3 c=vC;
+  fragmentShader:`uniform sampler2D map;uniform float uGl,uN;varying vec3 vN,vC,vW;varying vec2 vU;void main(){vec3 c=vC;
    #ifdef PIC
    vec4 t=texture2D(map,vU);if(t.a<.5)discard;c*=t.rgb;
    #endif
    vec3 n=normalize(vN),v=normalize(cameraPosition-vW);if(dot(n,v)<0.)n=-n;vec3 l=normalize(vec3(.35,1.,.25)),l2=normalize(vec3(-.6,.7,-.45));
    float d=.50+.42*max(0.,dot(n,l))+.16*max(0.,dot(n,l2));float wet=smoothstep(.12,.42,c.r-c.b)*uGl;
-   float s=pow(max(0.,dot(n,normalize(l+v))),42.)*.55+pow(max(0.,dot(n,normalize(l2+v))),24.)*.22;gl_FragColor=vec4(c*vec3(1.05,.99,.90)*d*uDay+vec3(1.,.93,.8)*s*wet,1.);}`});
+   float s=pow(max(0.,dot(n,normalize(l+v))),42.)*.55+pow(max(0.,dot(n,normalize(l2+v))),24.)*.22;vec3 o=(c*vec3(1.05,.99,.90)*d+vec3(1.,.93,.8)*s*wet)*mix(1.,.86,uN);o=mix(o,1.-exp(-o*1.42),smoothstep(.45,1.,max(o.r,max(o.g,o.b))));gl_FragColor=vec4(o,1.);}`});
 let _pzTopM=null;const pzTopMat=()=>_pzTopM||(_pzTopM=PZ_FOODM({gl:.55}));
 const _pzc=new THREE.Color(),_pzd=new THREE.Color();
 const PZ_RAMP=[[0,[.955,.90,.775]],[45,[.945,.85,.655]],[78,[.90,.69,.385]],[104,[.82,.52,.215]],[132,[.60,.325,.12]],[165,[.27,.14,.07]],[205,[.075,.06,.05]],[400,[.05,.045,.04]]];
@@ -99,7 +101,7 @@ const PZ_R=.26,PZ_S=.205,pzq=v=>Math.round((clamp(v,-PZ_S,PZ_S)+PZ_S)/(2*PZ_S)*9
 function pzNew(id,tk){return{id,v:0,by:0,pl:'A',hold:0,tk,ro:0,since:0,out:0,box:0,r:new Array(12).fill(.058),holes:[],sa:'',sp:[],tp:[],ck:new Array(8).fill(0),cuts:[]};}
 const pzP=v=>c1((v+PZ_S)/(2*PZ_S)*90),pzU=(s,i)=>d1(s,i)/90*2*PZ_S-PZ_S;
 const pzPack=it=>it.id+c2(it.v)+c1(it.by)+it.pl+c1(it.hold)+c1(it.tk)+c2((((it.ro%6.28319)+6.28319)%6.28319)*1000)+c2(it.since*10)+c2(it.out*10)+c1(it.box)+it.r.map(r=>c1(r/PZ_R*90)).join('')+'!'+it.holes.map(h=>c1(h[0]*14)+c1(h[1]?1:0)).join('')+'!'+it.sa+it.sp.map(p=>pzP(p[0])+pzP(p[1])).join('')+'!'+it.tp.map(p=>p[0]+pzP(p[1])+pzP(p[2])).join('')+'!'+it.ck.map(c=>c1(c/3)).join('')+'!'+it.cuts.map(c=>c1(c[0]*28)+c1((c[1]+.1)*450)).join('');
-function pzUnpack(s){const f=s.split('!'),h=f[0];if(f.length!==6||h.length!==29||!/^[a-z0-9]{3}$/.test(h.slice(0,3))||!/^[ABCDFGH123htx]$/.test(h[6]))return null;
+function pzUnpack(s){const f=s.split('!'),h=f[0];if(f.length!==6||h.length!==28||!/^[a-z0-9]{3}$/.test(h.slice(0,3))||!/^[ABCDFGH123htx]$/.test(h[6]))return null;
   const it=pzNew(h.slice(0,3),d1(h,8));Object.assign(it,{v:d2(h,3),by:d1(h,5),pl:h[6],hold:d1(h,7),ro:d2(h,9)/1000,since:d2(h,11)/10,out:d2(h,13)/10,box:Math.min(2,d1(h,15))});
   for(let i=0;i<12;i++)it.r[i]=Math.max(.03,d1(h,16+i)/90*PZ_R);for(let i=0;i+1<f[1].length&&i<8;i+=2)it.holes.push([d1(f[1],i)/14,d1(f[1],i+1)>0]);
   if(PZ_SAUCE[f[2][0]]){it.sa=f[2][0];for(let i=1;i+1<f[2].length&&i<86;i+=2)it.sp.push([pzU(f[2],i),pzU(f[2],i+1)]);}
@@ -135,7 +137,7 @@ function pzPaint(it,V,ck){const g=V.c.getContext('2d'),N=96,av=pzMean(ck),R=pzAv
     /* the track of the ladle, going round */
     for(const[w,o,c]of[[15,0,pale?'rgba(196,172,122,.20)':'rgba(70,6,2,.16)'],[6,-5,pale?'rgba(255,253,244,.55)':'rgba(255,150,96,.20)']]){g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();it.sp.forEach(([x,z],i)=>{const q=it.sp[i-1];g[q&&Math.hypot(q[0]-x,q[1]-z)<.06?'lineTo':'moveTo'](X(x)+o,X(z)+o);});g.stroke();}
     for(let i=0;i<it.sp.length;i++){const[x,z]=it.sp[i];for(let q=0;q<5;q++){const a=pzHash(i,q)*6.28,d=pzHash(i,q+9)*B*.8;g.fillStyle=it.sa==='t'?q>2?'rgba(110,16,6,.40)':'rgba(70,90,30,.55)':it.sa==='e'?'rgba(214,224,150,.6)':it.sa==='q'?'rgba(150,50,90,.5)':'rgba(120,130,70,.4)';g.fillRect(X(x)+Math.cos(a)*d,X(z)+Math.sin(a)*d,2.6,2);}}
-    if(dk>.02){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(40,16,6,'+(dk*.55).toFixed(2)+')';g.beginPath();for(const[x,z]of it.sp){g.moveTo(X(x)+B*.9,X(z));g.arc(X(x),X(z),B*.9,0,7);}g.fill();g.globalCompositeOperation='source-over';}}
+    if(dk>.02){g.globalCompositeOperation='source-atop';g.fillStyle=(pale?'rgba(196,140,62,':'rgba(40,16,6,')+(dk*(pale?.34:.55)).toFixed(2)+')';g.beginPath();for(const[x,z]of it.sp){g.moveTo(X(x)+B*.9,X(z));g.arc(X(x),X(z),B*.9,0,7);}g.fill();g.globalCompositeOperation='source-over';}}
   /* cheese that has melted runs together, blisters and browns */
   const melt=smooth(24,58,av);if(melt>.02){const Ch=it.tp.filter(p=>p[0]==='z'||p[0]==='Z');for(const pass of[0,1,2])for(const[t,x,z]of Ch){const c=ck[Math.floor((((Math.atan2(z,x)/6.28319)%1)+1)%1*8)%8],br=smooth(88,150,c),B=(.020+.013*melt)*PZ_SC;pzBake(lerp(26,118,br),_pzc);const y=t==='Z'?.90:1,f=(q,al)=>'rgba('+[_pzc.r*q*255,_pzc.g*q*(t==='Z'?.94:1)*255,_pzc.b*q*(t==='Z'?.70:1.02)*255].map(v=>Math.round(Math.min(255,v))).join()+','+al.toFixed(2)+')';
       for(let q=0;q<4;q++){const a=pzHash(x*999,q+z*777)*6.28,d=q?B*.55:0,px=X(x)+Math.cos(a)*d,pz=X(z)+Math.sin(a)*d,b=B*(q?.62:.9);if(pass<2){g.fillStyle=pass?f(1,melt):f(.78*y,melt*.8);g.beginPath();g.arc(px,pz,pass?b:b*1.09,0,7);g.fill();}else{const s=g.createRadialGradient(px-b*.25,pz-b*.25,0,px,pz,b*.8);s.addColorStop(0,'rgba(255,252,236,'+(.30*melt).toFixed(2)+')');s.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=s;g.beginPath();g.arc(px,pz,b*.8,0,7);g.fill();}}
@@ -251,8 +253,8 @@ function pzOven(b,g,K){const[x0,z0]=PZ_OV,L=PZ_LOOK[K.nv],Y=PZ_HEARTH,R=1.08,r=m
   b.st(0);for(const s of[-1,1])for(let k=0;k<9;k++)b.box(s>0?-2.12:-4.72,.01+k*.086,-5.2,s>0?-2.08:-4.68,.085+k*.086-.01,-3.12,bc(),true);
   b.st(5);b.box(-4.78,Y-.10,-5.2,-2.02,Y,-2.98,K.nv?0x7d7a72:0x6a625a,true);
   /* the dome: courses of brick, each a little proud of the mortar */
-  b.st(0);const P_=(la,lo,R_)=>[x0+Math.cos(la)*Math.sin(lo)*R_,Y+Math.sin(la)*R_*.94,z0+Math.cos(la)*Math.cos(lo)*R_],inMouth=(la,lo)=>Math.abs(Math.sin(lo)*Math.cos(la)*R)<.52&&Math.sin(la)*R*.94<.52&&Math.cos(lo)>0;
-  const nl=12;for(let j=0;j<nl;j++){const l0=j/nl*1.5,l1=(j+1)/nl*1.5,m=Math.max(7,Math.round(30*Math.cos((l0+l1)/2)));for(let i=0;i<m;i++){const a=(i+(j%2)*.5)/m*6.2832,c=(i+1+(j%2)*.5)/m*6.2832,mid=(a+c)/2;if(inMouth((l0+l1)/2,mid>Math.PI?mid-6.2832:mid))continue;b.quad(P_(l0,a,R-.02),P_(l0,c,R-.02),P_(l1,c,R-.02),P_(l1,a,R-.02),L.mortar);const g1=.012,q=[P_(l0+g1,a+g1/Math.cos(l0),R),P_(l0+g1,c-g1/Math.cos(l0),R),P_(l1-g1,c-g1/Math.cos(l1),R),P_(l1-g1,a+g1/Math.cos(l1),R)];b.quad(...q,bc());}}
+  b.st(0);const P_=(la,lo,R_)=>[x0+Math.cos(la)*Math.sin(lo)*R_,Y+Math.sin(la)*R_*.94,z0+Math.cos(la)*Math.cos(lo)*R_],inMouth=(la,lo,k)=>Math.abs(Math.sin(lo)*Math.cos(la)*R)<(k||.52)&&Math.sin(la)*R*.94<(k||.52)+(k?.06:0)&&Math.cos(lo)>0;
+  const nl=12;for(let j=0;j<nl;j++){const l0=j/nl*1.5,l1=(j+1)/nl*1.5,m=Math.max(7,Math.round(30*Math.cos((l0+l1)/2)));for(let i=0;i<m;i++){const a=(i+(j%2)*.5)/m*6.2832,c=(i+1+(j%2)*.5)/m*6.2832,mid=(a+c)/2;if(inMouth((l0+l1)/2,mid>Math.PI?mid-6.2832:mid,.60))continue;b.quad(P_(l0,a,R-.02),P_(l0,c,R-.02),P_(l1,c,R-.02),P_(l1,a,R-.02),L.mortar);const g1=.012,q=[P_(l0+g1,a+g1/Math.cos(l0),R),P_(l0+g1,c-g1/Math.cos(l0),R),P_(l1-g1,c-g1/Math.cos(l1),R),P_(l1-g1,a+g1/Math.cos(l1),R)];b.quad(...q,bc());}}
   /* the mouth: a ring of wedges round a short tunnel, a slate sill, a brass-topped hood into the flue */
   const mw=.50,mh=.26,ar=q=>[x0+Math.cos(q)*mw,Y+mh+Math.sin(q)*.27],ar2=q=>[x0+Math.cos(q)*(mw+.17),Y+mh+Math.sin(q)*.45],zf=-2.99;for(let k=0;k<15;k++){const q0=k/15*Math.PI,q1=(k+1)/15*Math.PI,g1=.02,a=ar(q0+g1),c=ar(q1-g1),d=ar2(q1-g1*.7),e=ar2(q0+g1*.7),C=bc();b.quad([a[0],a[1],zf],[e[0],e[1],zf],[d[0],d[1],zf],[c[0],c[1],zf],C);b.quad([ar2(q0)[0],ar2(q0)[1],zf-.02],[ar2(q0)[0],ar2(q0)[1],-3.42],[ar2(q1)[0],ar2(q1)[1],-3.42],[ar2(q1)[0],ar2(q1)[1],zf-.02],L.mortar);}
   for(const s of[-1,1]){for(let k=0;k<3;k++)b.box(x0+s*(mw+.085)-.085,Y+k*.087+.004,-3.42,x0+s*(mw+.085)+.085,Y+k*.087+.083,zf,bc());}
@@ -278,7 +280,7 @@ function pzInside(K,g){const v=K.nv,L=PZ_LOOK[v],b=new Room(),rn=mulberry(91+v),
   if(v){b.st(1);b.quad([-ix,.03,iz],[ix,.03,iz],[ix,.03,-iz],[-ix,.03,-iz],0x94683f);b.st(2);b.box(-ix,.031,-iz,1.9,.036,-1.35,0x8a867c,true);}else{b.st(0);for(let i=0;i<26;i++)for(let j=0;j<22;j++){const s=12.4/26,q=10.4/22,x=-ix+i*s,z=-iz+j*q,k=(i+j)%2,c=new THREE.Color(L.chk[k]).multiplyScalar(.90+.16*rn());b.quad([x,.03,z+q],[x+s,.03,z+q],[x+s,.03,z],[x,.03,z],c);}}
   b.st(v?4:5);b.quad([-ix,CH,-iz],[ix,CH,-iz],[ix,CH,iz],[-ix,CH,iz],L.ceil);
   /* walls: tiles behind the kitchen, plaster and panelling round the tables */
-  const wall=(a,c,kit)=>{const Q=(y0,y1,s,k)=>{b.st(s);b.quad([a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]],k);};if(kit){Q(0,1.95,8,v?0xcfd3d0:0xe8ead8);b.st(8);Q(1.95,2.06,8,L.tile);Q(2.06,CH,5,L.wall);}else{Q(0,dh,4,L.dado);Q(dh,CH,5,L.wall);}};
+  const wall=(a,c,kit)=>{const Q=(y0,y1,s,k)=>{b.st(s);b.quad([a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]],k);};if(kit){Q(0,1.95,8,v?0xb9beba:0xd2d4c0);b.st(8);Q(1.95,2.06,8,L.tile);Q(2.06,CH,5,L.wall);}else{Q(0,dh,4,L.dado);Q(dh,CH,5,L.wall);}};
   wall([-ix,-iz],[2.2,-iz],1);wall([2.2,-iz],[ix,-iz]);wall([-ix,-1.35],[-ix,-iz],1);wall([-ix,iz],[-ix,-1.35]);wall([ix,-iz],[ix,iz]);b.st(0);const trim=v?L.dk:0xe6d8bc;b.box(2.2,dh,-iz,ix,dh+.05,-iz+.03,trim);b.box(ix-.03,dh,-iz,ix,dh+.05,iz,trim);b.box(-ix,dh,-1.35,-ix+.03,dh+.05,iz,trim);
   {const P_=(x0,x1,y0,y1)=>{if(x1-x0<.01||y1-y0<.01)return;for(const[p,q,s,k]of[[y0,Math.min(y1,dh),4,L.dado],[Math.max(y0,dh),y1,5,L.wall]])if(q>p){b.st(s);b.quad([x1,p,iz],[x0,p,iz],[x0,q,iz],[x1,q,iz],k);}},c=[-ix,PZ_WINS[0][0],PZ_WINS[0][1],PZ_DOOR[0],PZ_DOOR[1],PZ_WINS[1][0],PZ_WINS[1][1],ix];P_(c[0],c[1],0,CH);P_(c[2],c[3],0,CH);P_(c[4],c[5],0,CH);P_(c[6],c[7],0,CH);for(const[p,q,y0,y1]of PZ_WINS){P_(p,q,0,y0);P_(p,q,y1,CH);b.st(7);b.box(p-.06,y0-.05,iz-.20,q+.06,y0+.005,iz+.1,L.oak,true);}P_(PZ_DOOR[0],PZ_DOOR[1],PZ_DOOR[2],CH);}
   /* the door, swung back; beams */
@@ -335,7 +337,7 @@ function pzInside(K,g){const v=K.nv,L=PZ_LOOK[v],b=new Room(),rn=mulberry(91+v),
   const lampC=v?0x8a2436:0x2f5a44;for(const[x,z]of[...PZ_TABLES,[4.75,-2.55],[-3.0,4.15]])b.pendant(x,z,2.15,lampC);for(const x of[-5.2,-3.4,-1.45,.9])b.pendant(x,-1.0,2.42,lampC);
   b.people.push(look(rn,{kind:'coat',x:4.75,z:-1.80,yaw:0,pose:10}),look(rn,{kind:'casual',x:4.75,z:-3.30,yaw:Math.PI,pose:10}));
   /* everybody's lamps, plus one for the fire that K.mat's tick makes flicker */
-  K.fireL=new THREE.Vector4(-3.5,1.30,-2.75,1.1);const mat=K.mat=roomMat({amb:L.amb,lamp:L.lamp,lamps:[[-5.2,2.3,-1.0,.72],[-3.4,2.3,-1.0,.72],[-1.45,2.3,-1.0,.72],[.9,2.3,-1.0,.72],[-4.35,2.0,2.35,.72],[-1.35,2.0,2.75,.72],[4.75,2.0,.1,.72],[4.75,2.0,-2.6,.70],[2.6,2.9,3.4,.6],[-3.5,1.3,-2.75,1.1]]});mat.uniforms.uL.value[9]=K.fireL;
+  K.fireL=new THREE.Vector4(-3.5,1.30,-2.75,1.1);const mat=K.mat=roomMat({amb:L.amb,lamp:L.lamp,lamps:[[-4.9,2.3,-1.0,.50],[-3.4,2.3,-1.0,.52],[-1.45,2.3,-1.0,.56],[.9,2.3,-1.0,.62],[-4.35,2.0,2.35,.72],[-1.35,2.0,2.75,.72],[4.75,2.0,.1,.72],[4.75,2.0,-2.6,.70],[2.6,2.9,3.4,.6],[-3.5,1.3,-2.75,1.1]]});mat.uniforms.uL.value[9]=K.fireL;
   g.add(new THREE.Mesh(b.build(),mat));{const G=food.build();G.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(food.k*2),2));g.add(new THREE.Mesh(G,pzTopMat()));}
   {const p=[],uv=[],idx=[];b.sh.forEach(([x,z,w,d],k)=>{const y=.046+k*.0004;p.push(x-w/2,y,z+d/2,x+w/2,y,z+d/2,x+w/2,y,z-d/2,x-w/2,y,z-d/2);uv.push(0,0,1,0,1,1,0,1);const q=k*4;idx.push(q,q+1,q+2,q,q+2,q+3);});const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(idx);const m=new THREE.Mesh(G,roomShade);m.renderOrder=1;g.add(m);}
   standing(b.people,g,true);return b.solids;}
@@ -580,8 +582,8 @@ const PZ_TIER={name:'Pizza',ref:16,slack:0,rate:0,cargo:['Hot pizza'],col:'#ff8a
  _kg.set('Hot pizza',{geo:p.build(),w:.40,h:.05,hold:1.13});}
 const PZ_STREET=['Cobbler Row','Lantern Lane','Tannery Street','Weighbridge Road','Sixpenny Hill','Old Gasworks Road','Larder Street','Ribbon Yard','Spanner Street','Magistrate\'s Walk','Duck Lane','Clement Street'],PZ_STREETN=['Church Rise','Cowbell Lane','Miners\' Steps','Sledge Road','Larch Row','Spring Street','Station Terrace','Goat Path'];
 /* front doors a short ride away, worked out the first time somebody rings */
-function pzAddrs(K){if(K.addr)return K.addr;const s=K.s,main=new Set(mainRoads()),L=[],r=mulberry(77+K.nv);const near=BLDS.filter(B=>{const d=Math.hypot(B.x-s.x,B.z-s.z);return d>(K.nv?150:240)&&d<(K.nv?620:900)&&landOf(B.x,B.z)===landOf(s.x,s.z)&&/house|low|tall|chalet/.test(B.kind);});
-  for(let t=0;t<900&&L.length<(K.nv?14:22);t++){const B=near[Math.floor(r()*near.length)];if(!B)break;const q=roadAt(B.x+Math.sin(B.rot)*(B.d/2+4),B.z+Math.cos(B.rot)*(B.d/2+4));if(!q||!q.r||!main.has(q.r))continue;const x=B.x+Math.sin(B.rot)*(B.d/2+1.1),z=B.z+Math.cos(B.rot)*(B.d/2+1.1);if(collideWorld(x,z,.45,q.y+1).hit||q.d>16||L.some(a=>Math.hypot(a.x-x,a.z-z)<60))continue;
+function pzAddrs(K){if(K.addr)return K.addr;const s=K.s,main=new Set(mainRoads()),L=[],r=mulberry(77+K.nv);const near=BLDS.filter(B=>{const d=Math.hypot(B.x-s.x,B.z-s.z);return d>(K.nv?120:190)&&d<(K.nv?430:560)&&landOf(B.x,B.z)===landOf(s.x,s.z)&&/house|low|tall|chalet/.test(B.kind);});
+  for(let t=0;t<900&&L.length<(K.nv?14:22);t++){const B=near[Math.floor(r()*near.length)];if(!B)break;const q=roadAt(B.x+Math.sin(B.rot)*(B.d/2+4),B.z+Math.cos(B.rot)*(B.d/2+4));if(!q||!q.r||!main.has(q.r))continue;const x=B.x+Math.sin(B.rot)*(B.d/2+1.1),z=B.z+Math.cos(B.rot)*(B.d/2+1.1);if(collideWorld(x,z,.45,q.y+1).hit||q.d>16||L.some(a=>Math.hypot(a.x-x,a.z-z)<38))continue;
     const S=K.nv?PZ_STREETN:PZ_STREET,n=1+Math.floor(r()*88)+(B.kind==='tall'?', flat '+(1+Math.floor(r()*9)):'')+' '+S[(L.length*5+Math.floor(r()*2))%S.length];const st=n.replace(/^(\d+)(, flat \d+)? (.*)$/,(m,a,f,q)=>(f?'Flat '+f.slice(7)+', ':'')+a+' '+q);const a={name:st,type:'address',x,z,y:surfaceH(x,z),yaw:B.rot+Math.PI};LOC_ON_NET.set(a,locate(x+Math.sin(B.rot)*3,z+Math.cos(B.rot)*3));L.push(a);}
   if(!L.length)L.push({...K.way,name:'the bench outside',yaw:0});return K.addr=L;}
 const pzAddr=(K,n)=>{const L=pzAddrs(K);return L[n%L.length];};
@@ -678,15 +680,15 @@ function pzTick(K,dt,live){const sh=K.sh,me=pzOn(K),S=pzShift(K);K.t+=dt;
   if(me&&live)pzMind(K,me,dt);
   pzDoorstep(K);
   const d=Math.hypot(sh.x-bodyX(),sh.z-bodyZ());K.scoot.visible=!(K.out>0);if(K.out>0)K.out-=dt;
+  const inn=P.inside===sh;K.spot=live&&(inn||P.job)?pzSpot(K):null;
   if(d>60)return;
   /* the fire breathes */
   {const t=FX.time.value,f=.86+.10*Math.sin(t*7.3)+.07*Math.sin(t*13.1+1.7)+.05*Math.sin(t*23.7);K.glow.color.setScalar(.90+.14*(f-.86)*3);K.fireL.w=1.05*f;}
-  const inn=P.inside===sh;if(!inn&&d>34&&!S)return;
+  if(!inn&&d>34&&!S)return;
   pzGuests(K,S,dt);pzCookWalk(K,S,dt);if(S){pzPlace(K,S,dt);pzTickets(K,S,dt);}pzSteam(K,dt);K.clkT=(K.clkT||0)-dt;if(K.clkT<0){K.clkT=.25;pzClock(K,S);}
   if(K.meal){const M=K.meal,V=M.V;if(!inn){pzMealGone(K);pzSay(K,'"That plate\'s one of mine!"');}else{if(!M.at){if(MYSELF&&V.g.parent!==MYSELF.walk.g)MYSELF.walk.g.add(V.g);V.g.position.set(0,1.175,-.60);V.g.rotation.set(0,0,0);}else if(!CINE.sit){pzMealGone(K);}if(K.meal)pzDraw(M.it,V,M.it.ck,M.eat/8);}}
   /* a word as you come in */
-  if(inn&&live){if(!K.inside){K.inside=true;if(!S&&K.t-K.said>60){K.said=K.t;AMB.later.push([1.4,()=>{if(P.inside===sh&&!pzShift(K))pzSay(K,pick(K.hello));}]);}}}else K.inside=false;
-  K.spot=live&&inn||live&&P.job?pzSpot(K):null;}
+  if(inn&&live){if(!K.inside){K.inside=true;if(!S&&K.t-K.said>60){K.said=K.t;AMB.later.push([1.4,()=>{if(P.inside===sh&&!pzShift(K))pzSay(K,pick(K.hello));}]);}}}else K.inside=false;}
 /* what the kitchen does by itself, and what I have to keep an eye on */
 function pzMind(K,S,dt){const h=pzMine(K);
   SHF.hand=P.job?null:h?{k:h.box===1?'bx':h.box===2?'pl':'pe',d:h.id}:null;pzRun(K);
@@ -729,12 +731,12 @@ addJob({len:360,more:110,pay:'£80 to £200',
   start(joined){const K=this.K;if(!joined)K.items.clear();K.q.length=0;K.tag=Math.floor(Math.random()*1296).toString(36).padStart(2,'0');K.n=0;K.run=null;K.back=0;K.out=0;K.told=0;pzMealGone(K);pzSay(K,joined?K.nv?'"Another one. Good. Do not bump."':'"Two of you! Budge up, plenty of marble."':K.start);},
   stop(why,R){const K=this.K;K.run=null;K.back=0;SHF.hand=null;
     if(why==='left'){note(K.name,'Your shift\'s over. '+K.cook+' has hung your apron up');return;}
-    const inn=P.inside===K.sh,bits=[{label:starTxt(R.q)+'  '+(R.q>=88?'Superb':R.q>=72?'Very good':R.q>=55?'Decent':R.n?'Room to improve':'Oh dear'),sub:pick(K.end),act:closeBoard},{label:R.n+(R.n===1?' pizza':' pizzas')+' out',sub:(R.lost?R.lost+' gave up waiting':'Nobody left hungry')+(R.top?'. Best one: '+R.top.n+' for '+R.top.who:''),act:closeBoard},{label:R.best?'Your best shift yet':'Takings',sub:'£'+(R.pay-R.tip)+' and £'+R.tip+' in tips',price:'£'+R.pay,act:closeBoard}];
+    const inn=P.inside===K.sh,bits=[{label:starTxt(R.q)+'  '+(R.q>=88?'Superb':R.q>=72?'Very good':R.q>=55?'Decent':R.n?'Room to improve':'Oh dear'),sub:pick(R.q>=55?K.end:K.poor),act:closeBoard},{label:R.n+(R.n===1?' pizza':' pizzas')+' out',sub:(R.lost?R.lost+' gave up waiting':'Nobody left hungry')+(R.top?'. Best one: '+R.top.n+' for '+R.top.who:''),act:closeBoard},{label:R.best?'Your best shift yet':'Takings',sub:'£'+(R.pay-R.tip)+' and £'+R.tip+' in tips',price:'£'+R.pay,act:closeBoard}];
     if(inn&&!phoneOpen&&why==='done')openMenu('That\'s the shift done',bits);else note(K.name,'Shift done: '+starTxt(R.q)+', '+R.n+' out, £'+R.pay);},
   quit(T){return{q:0,pay:0};},
   /* they'll wait if it's nearly there: on its way, or boxed and in somebody's hands */
   hold(T){const K=this.K,S=SHF.on,over=S.t-S.born[T.i]-T.wait;for(const it of K.items.values())if(it.tk===T.i&&!'xt'.includes(it.pl)&&(it.box||it.out))return over<(T.k==='d'?240:35);return false;},
-  fresh(T){const K=this.K;if(P.inside!==K.sh&&!(P.job&&P.job.shift))return;if(P.inside===K.sh)pzDing(K);if(T.k==='d')note(K.name,'Phone order: '+T.n+' for '+T.who);else if(!SHF.work&&T.i<3)toast(K.cook,'"'+T.who+(T.k==='m'?', table '+(T.tb+1):'')+'. '+T.n+'!"');},
+  fresh(T){const K=this.K;if(P.inside!==K.sh&&!(P.job&&P.job.shift))return;if(P.inside===K.sh)pzDing(K);if(T.k==='d')note(K.name,'Phone order: '+T.n+' for '+T.who);else if(!SHF.work&&!K.spot&&T.i<3)toast(K.cook,'"'+T.who+(T.k==='m'?', table '+(T.tb+1):'')+'. '+T.n+'!"');},
   mateDid(T,r,name){const K=this.K;if(r.lost){note(K.name,T.who+' gave up and went home');return;}note(K.name,name+(T.k==='d'?' got '+T.who+'\'s there: ':' served '+T.who+': ')+starTxt(r.q));pzHappy(K,T,r.q);},
   out(){return pzOut(this.K);},heard(s,str){pzHeard(this.K,str);},
   /* their hands, on the same bit of marble as they see them */

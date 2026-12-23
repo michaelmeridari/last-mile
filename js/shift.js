@@ -163,7 +163,7 @@ const _apr={};
 function shiftApron(c,on){if(!on){if(c.apron)c.apron.visible=false;return;}const f=c.kit.look[0];
   if(!c.apron||c.apron.userData.f!==f){if(c.apron)c.torso.remove(c.apron);let g=_apr[f];if(!g){const p=new Tint(),T=BUILDS[f].T,A=new THREE.Color(0x8f2f24),B=new THREE.Color(0xf0e6d0),on=(x,y,o)=>pkOn(T,x,y,o);
       pkPatch(p,(u,v)=>on(u*lerp(.150,.085,smooth(.42,.80,v)),lerp(-.045,.345,v),.016),10,10,A);pkPatch(p,(u,v)=>{const y=lerp(-.36,-.045,v);return[u*lerp(.185,.150,v),y,-lerp(.178,.150,v)*Math.sqrt(1-.30*u*u)];},10,4,A);
-      pkPatch(p,(u,v)=>on(u*.085,lerp(.333,.346,v),.0175),6,1,B);pkPatch(p,(u,v)=>on(u*.034*(1-v*.9),lerp(.200,.262,v),.0185),4,4,B);
+      pkPatch(p,(u,v)=>on(u*.085,lerp(.333,.346,v),.0175),6,1,B);pkPatch(p,(u,v)=>on(u*.040*(.08+.92*v),lerp(.185,.258,v),.0185),4,4,new THREE.Color(0xe8b04a));pkPatch(p,(u,v)=>on(u*.042,lerp(.252,.270,v),.0195),4,1,new THREE.Color(0xb87a34));for(const[x,y]of[[-.014,.243],[.016,.238],[.0,.218]])pkPatch(p,(u,v)=>on(x+u*.0055,y+(v-.5)*.011,.0205),1,1,A);
       for(const s of[-1,1])pkPatch(p,(u,v)=>on(s*lerp(.078,.060,v)+u*.009,lerp(.338,.432,v),.0165),1,6,A);g=_apr[f]=p.build();}
     c.apron=new THREE.Mesh(g,courierMat);c.apron.frustumCulled=false;c.apron.userData.f=f;c.torso.add(c.apron);}
   c.apron.visible=true;}
