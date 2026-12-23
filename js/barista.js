@@ -38,7 +38,9 @@ function wkHush(all){if(!audio)return;const n=performance.now();for(const k in W
 function wkTick(f,d,v,type,f2){if(!audio||!audio.sfxBus||W.mute)return;const ac=audio.ac,t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(audio.sfxBus);o.start(t);o.stop(t+d+.02);}
 /* a clip if there is one, or something else that's near enough: [clip, volume] or a function */
 const WK_SND={};
-function wkSnd(n,v,cool){if(SFX[n]){sfx(n,v,cool);return;}const q=WK_SND[n];if(!q)return;if(typeof q==='function'){const t=performance.now();if(cool&&t-(WK_SND['_'+n]||0)<cool*1000)return;WK_SND['_'+n]=t;q(v);}else sfx(q[0],v*q[1],cool);}
+const WK_HOLD=new Set(['coffee-grind','coffee-drip','cream-whip','tyre-air']);   /* these go on for as long as you do */
+function wkHold(n,v,rate){if(!audio||W.mute||!SFX[n])return;let L=WKN.L['~'+n];if(!L){const l=loopLayer(n);if(!l)return;L=WKN.L['~'+n]={g:l.g,src:l.src};}const t=audio.ac.currentTime;L.g.gain.setTargetAtTime(v,t,.03);L.src.playbackRate.setTargetAtTime(rate||1,t,.05);L.at=performance.now();}
+function wkSnd(n,v,cool){if(SFX[n]&&WK_HOLD.has(n)){wkHold(n,v*.6);return;}if(SFX[n]){sfx(n,v,cool);return;}const q=WK_SND[n];if(!q)return;if(typeof q==='function'){const t=performance.now();if(cool&&t-(WK_SND['_'+n]||0)<cool*1000)return;WK_SND['_'+n]=t;q(v);}else sfx(q[0],v*q[1],cool);}
 /* puffs of steam, smoke or spray in the room: a few sprites used over and over */
 const WKP=[];
 function wkPuff(x,y,z,o){let q=WKP.find(q=>q.t>=1);if(!q){if(WKP.length>=22)return;q={s:new THREE.Sprite(new THREE.SpriteMaterial({map:poolT,transparent:true,depthWrite:false,opacity:0,fog:false})),t:9};scene.add(q.s);WKP.push(q);}
@@ -376,7 +378,7 @@ function baTake(K,i,mine){const S=wkOn(K);if(!S||K.taken.has(i))return;K.taken.a
 
 /* sounds: clips when there are any, something near enough until then */
 Object.assign(WK_SND,{'coffee-grind':v=>{wkTone('grind',.16*v,900,.8,118);},'coffee-tamp':()=>{wkTick(150,.12,.30,'sine',70);wkTick(900,.03,.05,'square');},'coffee-lock':()=>{wkTick(420,.05,.14,'square',260);wkTick(120,.14,.26,'sine',80);},'coffee-knock':()=>{wkTick(110,.16,.5,'sine',55);wkTick(260,.06,.2,'triangle',140);},
-  'coffee-drip':v=>{wkTone('drip',.030*v,1500,.8);},'milk-steam':v=>{wkTone('steam',.10*v,3200,.7);},'cup-saucer':v=>{wkTick(2300+Math.random()*500,.16,.07*v*2,'sine');wkTick(3600+Math.random()*600,.10,.04*v*2,'sine');},'cream-whip':v=>{wkTone('cream',.09*v,5200,.6);}});
+  'coffee-drip':v=>{wkTone('drip',.030*v,1500,.8);},'cup-saucer':v=>{wkTick(2300+Math.random()*500,.16,.07*v*2,'sine');wkTick(3600+Math.random()*600,.10,.04*v*2,'sine');},'cream-whip':v=>{wkTone('cream',.09*v,5200,.6);}});
 
 /* ---- tools, held the way they're used: the working end is at 0,0,0 ---- */
 const BA_TOOLS={};
@@ -501,7 +503,7 @@ function baWisp(K,W,u,w,c){const[x,y,z]=W.at(BA_MATU+u,.12,BA_MATW+w);wkPuff(x,y
 /* ---- steam. The tip just under the top pulls air in and makes froth; deeper only heats it. You can hear which ---- */
 function baSteam(K,W,j,dt){const d=W.cw,out=d<.175,air=!out&&d<.275,t=S_t();W.stm=out?3:air?1:2;const hot=smooth(25,72,j.T);
   if(out){wkTone('steam',.15,4200+Math.random()*1500,.5);j.mi=Math.max(0,j.mi-dt*9);if(Math.random()<dt*26){const[x,y,z]=W.at(BA_WAND[0]+(Math.random()-.5)*.05,.12,BA_WAND[1]);wkPuff(x,y,z,{op:.22,s0:.03,s1:.16,vx:(Math.random()-.5)*.5,vz:(Math.random()-.5)*.5,l:.5});}}
-  else{const chirp=air?.5+.5*Math.sin(t*46):1;wkTone('steam',(air?.055+.075*chirp:.070)*(1+hot*.3),air?5200-900*hot:lerp(2600,900,hot),air?.8:1.6);if(j.T>70)wkTone('boil',.10*smooth(70,84,j.T),190,1.2,48);
+  else{if(SFX['milk-steam'])wkHold('milk-steam',.5+.3*hot,air?1.18-.1*hot:lerp(.92,.62,hot));const chirp=air?.5+.5*Math.sin(t*46):1;wkTone('steam',(SFX['milk-steam']?.3:1)*(air?.055+.075*chirp:.070)*(1+hot*.3),air?5200-900*hot:lerp(2600,900,hot),air?.8:1.6);if(j.T>70)wkTone('boil',.10*smooth(70,84,j.T),190,1.2,48);
     j.T=Math.min(98,j.T+dt*1320/(j.mi+34));if(air)j.fo=Math.min(.70,j.fo+dt*(j.T<46?.082:.030)*Math.sqrt(150/(j.mi+20)));if(Math.random()<dt*(2+9*hot)){const[x,y,z]=W.at(BA_WAND[0],.17,BA_WAND[1]-.02);wkPuff(x+(Math.random()-.5)*.05,y,z,{op:.05+.10*hot,s1:.20,vy:.22+.2*hot});}}
   if(j.T>84&&!W.scald){W.scald=1;toast('That\'s boiling!','Start again with fresh, or serve somebody with a cold');}if(j.T<60)W.scald=0;wkTouch(K,j);}
 const S_t=()=>FX.time.value;
