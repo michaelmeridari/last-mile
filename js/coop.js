@@ -7,7 +7,7 @@
    The rider who arrived first keeps the clock and the weather, and runs the traffic for anyone near.
    Nothing here is trusted: every number is checked and every name is only ever shown as text. */
 const COOP={me:{},peers:new Map(),mates:new Map(),t0:Date.now(),link:null,status:'Riding solo',name:'',col:0,sent:0,key:'',ride:null,done:null,horn:0,wave:0,follow:null,lastList:0,far:new Map()};
-const BIKECOLS=[['Orange',0xe8812a],['Teal',0x1f8f8a],['Red',0xc4322c],['Blue',0x2f66b8],['Green',0x4a8a3c],['Purple',0x7a4aa8],['Cream',0xe6dcc0],['Black',0x2b2d33]];
+const BIKECOLS=[['Orange',0xe8812a],['Teal',0x1f8f8a],['Red',0xc4322c],['Blue',0x2f66b8],['Green',0x4a8a3c],['Purple',0x7a4aa8],['Cream',0xe6dcc0],['Black',0x2b2d33],...NVCOLS];
 try{COOP.name=localStorage.getItem('lm-name')||'';COOP.hair=clamp(+localStorage.getItem('lm-hair')||0,0,HAIRDOS.length-1);COOP.col=clamp(+localStorage.getItem('lm-col')||0,0,BIKECOLS.length-1);}catch(_){}
 /* Norvale runs on north of the border, and a good deal higher */
 const FAR_Z=Math.min(WB.z0,-33000),FAR_Y=2000;
@@ -71,7 +71,7 @@ function clockKeeper(){let b=null;for(const s of COOP.peers.values())if(awake(s)
 const coopGuest=()=>clockKeeper();
 
 /* ---- what you look like to the others ---- */
-function paintOwnBike(){const c=BIKECOLS[COOP.col][1];if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp]){b.baseCol=c;b.bentQ=-1;b.bodyMat.color.set(c);}}
+function paintOwnBike(){const c=BIKECOLS[COOP.col][1];if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp]){b.baseCol=c;b.bentQ=-1;b.bodyMat.color.set(c);if(b.bodyMat.userData.fin)b.bodyMat.userData.fin.value=BIKECOLS[COOP.col][2]||0;}}
 function myState(){
   const r1=(v,k)=>Math.round(v*k)/k,s={u:CREW.text&&performance.now()-CREW.textAt<5000?[CREW.me,CREW.say[0],CREW.say[1],CREW.text]:[CREW.me,CREW.say[0],CREW.say[1]],n:COOP.name||'Rider',i:tuneState(),G:GAUGE.on||null,T:resState(),H:bestState(),y:W.ind||null,v:polState(),m:Math.round(P.dmg||0)||null,b:[P.room||0,COOP.inAt||0,P.room&&HDOORS[P.room].shut?1:0],l:W.light,c:COOP.col,o:COOP.hair,t0:COOP.t0,t:Math.round(performance.now()),
     p:[r1(P.pos.x,100),r1(P.pos.y,100),r1(P.pos.z,100),r1(P.yaw%6.28319,1000),r1(P.lean,100),r1(P.pitch||0,100),r1(P.steer,100),r1(P.v-(P.rev||0),10),P.foot?1:0,r1(FT.x,100),r1((FT.y||0)+(FT.hop||0),100),r1(FT.z,100),r1(FT.yaw%6.28319,100),r1(COOP.walk||0,100),P.inside?1:0],
@@ -84,7 +84,7 @@ function myState(){
   if(P.job){const t=TIERS.indexOf(P.job.tier);if(!P.job.key)P.job.key=Math.random().toString(36).slice(2,10);s.j=[P.job.key,t,TIERS[t].cargo.indexOf(P.job.cargo),towns.indexOf(P.job.dest),Math.round(P.job.left),Math.round(P.job.cond),P.job.pay,['bay','hand','bike','shelf'].indexOf(P.job.at),towns.indexOf(P.job.from)];}
   s.$=homeState();
   s.B=FLT.on||null;   /* which bike: its place in FLEET, fleet.js */
-  s.V=borderState();
+  s.V=borderState();s.nk=nvBits()||null;   /* winter fittings, nvextras.js */
   trainState(s,r1);
   s.k=trafficList();return s;
 }
@@ -238,7 +238,7 @@ function drawMates(g,T,w,h,big){for(const m of COOP.mates.values()){const x=m.s.
 /* ---- the start card: your name, your colour ---- */
 {const nm=$('coopName'),sw=$('coopCols');nm.value=COOP.name;
  nm.oninput=()=>{COOP.name=cleanName(nm.value);try{localStorage.setItem('lm-name',COOP.name);}catch(_){}};
- BIKECOLS.forEach(([n,c],i)=>{const b=document.createElement('button');b.type='button';b.title=n;b.setAttribute('aria-label',n+' bike');b.style.background='#'+c.toString(16).padStart(6,'0');b.onclick=()=>{COOP.col=i;try{localStorage.setItem('lm-col',i);}catch(_){}paintOwnBike();[...sw.children].forEach((q,k)=>q.classList.toggle('on',k===i));};b.classList.toggle('on',i===COOP.col);sw.appendChild(b);});
+ BIKECOLS.forEach(([n,c],i)=>{const b=document.createElement('button');b.type='button';b.title=n;b.setAttribute('aria-label',n+' bike');b.style.background='#'+c.toString(16).padStart(6,'0');b.onclick=()=>{COOP.col=i;try{localStorage.setItem('lm-col',i);}catch(_){}paintOwnBike();[...sw.children].forEach((q,k)=>q.classList.toggle('on',k===i));};b.classList.toggle('on',i===COOP.col);if(i<8)sw.appendChild(b);});   /* Norvale's paints: nvextras.js */
  const hw=$('coopHair');HAIRDOS.forEach(([n,c,l],i)=>{const b=document.createElement('button');b.type='button';b.title=n;b.setAttribute('aria-label',n+' hair');b.style.background='#'+c.toString(16).padStart(6,'0');if(l)b.className='long';b.onclick=()=>{COOP.hair=i;pickHair(i);try{localStorage.setItem('lm-hair',i);}catch(_){}[...hw.children].forEach((q,k)=>q.classList.toggle('on',k===i));};b.classList.toggle('on',hairIs(i));hw.appendChild(b);});
  {const xw=$('coopSex');['Man','Woman'].forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;const on=()=>[...xw.children].forEach((q,k)=>{q.classList.toggle('on',k===LOOK[0]);q.setAttribute('aria-pressed',k===LOOK[0]);});b.onclick=()=>{pickSex(i);on();};xw.appendChild(b);on();});}
  nm.addEventListener('keydown',e=>e.stopPropagation());
