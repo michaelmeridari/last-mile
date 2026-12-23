@@ -58,7 +58,7 @@ const SKP={hut:{d:-27,e:21,t:0,hw:4.6,hd:2.9},cafe:{d:24,e:45,t:Math.PI/2,hw:7.2
 for(const k in SKP){const q=SKP[k];if(q.s!==undefined){const p=pistePt(q.s,q.lat);q.x=p.x;q.z=p.z;q.yaw=Math.atan2(p.tz,-p.tx);}else{[q.x,q.z]=skW(q.d,q.e);q.yaw=SKB.yaw+q.t;}
   const co=Math.cos(q.yaw),si=Math.sin(q.yaw);q.W=(x,z)=>[q.x+x*co+z*si,q.z-x*si+z*co];q.L=(x,z)=>{const a=x-q.x,b=z-q.z;return[a*co-b*si,a*si+b*co];};
   if(q.hw){const f=k==='cafe'?6.5:k==='hut'?2.4:1.2;let m=-1e9;for(let a=-q.hw;a<=q.hw;a+=1.5)for(let b=-q.hd-f;b<=q.hd;b+=1.5)m=Math.max(m,skiY(...q.W(a,b)));q.y=m+.08;const[cx,cz]=q.W(0,-f/2);skDeck(cx,cz,q.yaw,q.hw+.5,q.hd+f/2+.4,q.y,.22);plotTake(q.x,q.z,14);}
-  else{q.y=skiY(q.x,q.z)+.25;skDeck(q.x,q.z,q.yaw,3.4,2.4,q.y,.2);plotTake(q.x,q.z,10);}}
+  else{q.y=-1e9;for(let a=-4;a<=4;a+=1)for(let b=-3.5;b<=3.5;b+=1)q.y=Math.max(q.y,skiY(...q.W(a,b)));q.y+=.12;skDeck(q.x,q.z,q.yaw,3.4,2.4,q.y,.2);plotTake(q.x,q.z,10);}}
 /* no trees where people stand about, queue or stop */
 for(const[d,e,r]of[[0,0,24],[-26,-12,24],[0,-32,24],[-14,26,24],[12,30,24],[34,28,22],[14,-56,26],[SKB.L,0,26],[SKB.L-14,-34,26],[SKB.L-18,-62,24],[SKB.L-40,-26,22]]){const[x,z]=skW(d,e);plotTake(x,z,r);}
 
@@ -295,7 +295,7 @@ const SKNETS=[];
   /* two gates out of the start, for racing side by side */
   const w=new GB();for(const lat of[-6,-1.5,1.5,6]){const p=pistePt(SK_START,lat),y=skiY(p.x,p.z);w.tube([p.x,y-.3,p.z],[p.x,y+1.15,p.z],.045,.045,7,0xc4282a,true);}skMesh(w,skFurn,1);}
  /* the viewpoint: a bench, a rail, a board that names the hills, and a telescope */
- {const q=SKP.view,g=new GB();g.at(q.x,q.y,q.z,q.yaw);for(let k=0;k<16;k++)g.box(-3.4,-.1,-2.3+k*.29,3.4,.075,-2.3+k*.29+.27,[0x8a6440,0x80593a,0x946c46][k%3]);for(let x=-3.4;x<=3.41;x+=1.7)g.cbox(x,.5,-2.3,.09,1.05,.09,SK_WOOD2);for(const y of[.5,1.0])g.box(-3.4,y,-2.33,3.4,y+.06,-2.27,SK_PINE,true);g.box(-3.45,1.06,-2.36,3.45,1.12,-2.24,SK_ICE);
+ {const q=SKP.view,g=new GB();g.at(q.x,q.y,q.z,q.yaw);for(let k=0;k<16;k++)g.box(-3.4,-.9,-2.3+k*.29,3.4,.075,-2.3+k*.29+.27,[0x8a6440,0x80593a,0x946c46][k%3]);for(let x=-3.4;x<=3.41;x+=1.7)g.cbox(x,.5,-2.3,.09,1.05,.09,SK_WOOD2);for(const y of[.5,1.0])g.box(-3.4,y,-2.33,3.4,y+.06,-2.27,SK_PINE,true);g.box(-3.45,1.06,-2.36,3.45,1.12,-2.24,SK_ICE);
   g.tube([2.3,0,-1.7],[2.3,1.15,-1.7],.05,.04,8,0x2f5a4a);g.tube([2.3,1.28,-1.45],[2.3,1.22,-2.05],.055,.075,10,0x2f5a4a,true);g.box(-1.5,.62,-2.28,1.5,.66,-1.85,SK_WOOD2,true);skMesh(g,skFurn,1);
   const T=canTex(1024,200,(c,W_,H_)=>{c.fillStyle='#23303a';c.fillRect(0,0,W_,H_);c.fillStyle='#cfe0ee';c.beginPath();c.moveTo(0,150);[[80,90],[170,120],[280,44],[380,104],[500,70],[620,112],[740,38],[850,100],[950,66],[1024,110]].forEach(p=>c.lineTo(...p));c.lineTo(1024,150);c.fill();c.fillStyle='#f4f1e6';c.textAlign='center';c.font='700 24px Rubik, sans-serif';for(const[t,x]of[['Old Grubena',170],['The Anvil',400],['Edelfirn',560],['Klarsee',740],['Aldmoor, on a clear day',900]])c.fillText(t,x,182);});
   const m=new THREE.Mesh(new THREE.PlaneGeometry(2.9,.56),new THREE.MeshLambertMaterial({map:T,emissive:0xffffff,emissiveMap:T,emissiveIntensity:.2}));const[a,b]=q.W(0,-2.06);m.position.set(a,q.y+.80,b);m.rotation.set(-.62,q.yaw,0,'YXZ');SKG[1].add(m);
