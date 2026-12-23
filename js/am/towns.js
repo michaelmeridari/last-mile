@@ -423,7 +423,7 @@ TILE_HOOKS.push({build(ti,tj){const l=YARDT.get(ti+','+tj);if(!l)return null;con
   const m=new THREE.Mesh(p.build(),furnMat);m.userData.own=true;m.castShadow=GFX.q>=2;g.add(m);return g;}});
 
 /* ---------- town name signs where roads come into a place ---------- */
-for(const p of PLACES){
+for(const p of PLACES){if(p.land&&LANDS[p.land].ownSigns)continue;
   const seen=[];
   for(const r of ROADS){if(!(r.cls==='a'||r.cls==='dual'||r.cls==='b'||r.cls==='lane'))continue;
     for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i],da=Math.hypot(a.x-p.x,a.z-p.z),db=Math.hypot(b.x-p.x,b.z-p.z),edge=p.R*(p.type==='village'?.9:1.02);

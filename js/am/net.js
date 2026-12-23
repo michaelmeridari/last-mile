@@ -353,6 +353,7 @@ const LINES={
   pedestrian:'tar=vec3(.50,.46,.40)*(.86+.2*h21(floor(vec2(m/.6,vRd.y/.9+floor(m/.6)*.5))));vec2 sl=abs(fract(vec2(m/.6,vRd.y/.9+floor(m/.6)*.5))-.5);float ga=fwidth(m)*1.6;tar*=1.-.3*max(smoothstep(.5-.03-ga,.5,sl.x),smoothstep(.5-.02-ga,.5,sl.y))*smoothstep(.5,.05,ga);',
   pad:'w+=(ln(abs(am-17.5),0.,2.6)>.5?ln(mod(vRd.y,2.7),1.35,.05):0.)+ln(am,14.9,.04);'};
 LINES.track='tar*=.86;float kb=smoothstep(H-.95,H-.85,am);tar=mix(tar,mix(vec3(.72,.12,.10),vec3(.86,.85,.82),step(.5,fract(vRd.y/3.))),kb);w+=ln(am,H-1.1,.06);';
+LINES.paved='vec2 st=vec2(m/.23,vRd.y/.17);st.y+=.5*mod(floor(st.x),2.);float sg=h21(floor(st)),sf=smoothstep(.45,.08,max(fwidth(st.x),fwidth(st.y))*.45);vec2 se=abs(fract(st)-.5);tar=mix(vec3(.46,.41,.33),vec3(.60,.545,.45),n1*.6+.2)*(1.+sf*((sg-.5)*.34-.42*smoothstep(.36,.5,max(se.x,se.y))));tar=mix(tar,vec3(.62,.585,.51)*(.9+.2*h21(vec2(floor(vRd.y/.8),2.))),smoothstep(H-.42,H-.38,am));tar*=1.-.12*smoothstep(.45,.0,abs(am-.0))*sf;';      /* setts with a flat kerb: Dalmalio's old streets */
 LINES.bridge=LINES.a;LINES.promenade=LINES.pedestrian;
 function roadMatFor(cls){
   const m=new THREE.MeshPhongMaterial({color:0xffffff,specular:0x111111,shininess:20});
@@ -366,6 +367,7 @@ function roadMatFor(cls){
       tar=mix(tar,vec3(.86,.86,.84),clamp(w,0.,1.)*.92);tar=mix(tar,vec3(.86,.66,.16),clamp(y,0.,1.)*.85);
       tar=mix(tar,vec3(.24,.32,.17)*(.8+.5*n2),grass);
       if(vWP.z<-20000.)tar=mix(tar,vec3(.36,.34,.21)*(.8+.4*n2),grass*.75);
+      if(vWP.x>30000.)tar=mix(tar,vec3(.40,.345,.20)*(.75+.5*n2),grass*.9);      /* and a dry one in Dalmalio */
       /* Norvale: ploughed snow along the edges, and a dusting between the wheel tracks higher up */
       if(vWP.z<-20000.){float sy=smoothstep(110.,300.,vWP.y+(n1-.5)*70.),sn=max(smoothstep(H-1.05,H-.1,am+(n2-.5)*.7)*smoothstep(80.,200.,vWP.y),smoothstep(.62,.9,vn(vWP.xz*.16)*.6+n2*.4+.10*sy)*sy*.55*smoothstep(.1,.9,abs(abs(am-H*.5)-.75)));tar=mix(tar,vec3(.66,.70,.77)*(.94+.1*n2),sn);}
       tar*=1.-uRain*.34;

@@ -72,7 +72,7 @@ function plantAll(list,g,ox,oz){
       const t=it.tint||0;_fc.setRGB(1+t*.22,1+t*.05,1-t*.18);im.setColorAt(i,_fc);});
     g.add(im);}
 }
-function floraLod(g,d){const near=d<620;if(g.userData.near===near)return;g.userData.near=near;g.traverse(o=>{if(o.userData.lod)o.geometry=near?o.userData.lod.hi:o.userData.lod.lo;});}
+function floraLod(g,d){const near=d<(FX.dm?380:620);if(g.userData.near===near)return;g.userData.near=near;g.traverse(o=>{if(o.userData.lod)o.geometry=near?o.userData.lod.hi:o.userData.lod.lo;});}
 
 /* ---- hedges, walls and fences run along lines of points ---- */
 /* pts: [[x,y,z],...] in tile space */
@@ -154,7 +154,7 @@ function alpGrass(slot,ci,cj){const rand=mulberry(ci*7919+cj*104729),b=slot*GPER
     if(y!==null&&y<230&&v>smooth(45,190,y+(vnoise(x/21,z/21)-.5)*80)){const e=nvEdge(x,z);if(e>1.2&&!PADS_NEAR(x,z,1)){let bank=false;if(e<34){y=groundH(x,z);bank=Math.abs(groundH(x+1.2,z)-y)+Math.abs(groundH(x,z+1.2)-y)>.95;}if(!bank&&!NVI.ice&&plotFree(x,z,1)){s=.22+rand()*.3;col.setRGB(.44,.41,.24).multiplyScalar(.75+rand()*.45);}}}
     _fo.position.set(x,y||0,z);_fo.rotation.set(0,rand()*6.28,0);_fo.scale.set(s*1.1,s,s*1.1);_fo.updateMatrix();grassIM.setMatrixAt(b+k,_fo.matrix);grassIM.setColorAt(b+k,col);}}
 /* a country to come (js/lands.js) says how tall it grows at a spot, 0 for none, and paints it: grass(x,y,z,rand,col) */
-function landGrass(L,slot,ci,cj){const rand=mulberry(ci*7919+cj*104729),b=slot*GPER,col=_fc;for(let k=0;k<GPER;k++){const x=(ci+rand())*GCELL,z=(cj+rand())*GCELL,y=L.grass?meshH(x,z):null,q=y===null?null:roadAt(x,z),s=y===null||q&&q.d<q.r.half+1||PADS_NEAR(x,z,1)?0:L.grass(x,y,z,rand,col);
+function landGrass(L,slot,ci,cj){const rand=mulberry(ci*7919+cj*104729),b=slot*GPER,col=_fc;for(let k=0;k<GPER;k++){const x=(ci+rand())*GCELL,z=(cj+rand())*GCELL,y=!L.grass?null:L.ground&&L.edge&&L.edge(x,z)<34&&meshH(x,z)!==null?groundH(x,z):meshH(x,z),q=y===null?null:roadAt(x,z),s=y===null||q&&q.d<q.r.half+1||PADS_NEAR(x,z,1)?0:L.grass(x,y,z,rand,col);
     _fo.position.set(x,y||0,z);_fo.rotation.set(0,rand()*6.28,0);_fo.scale.set(s*1.1,s,s*1.1);_fo.updateMatrix();grassIM.setMatrixAt(b+k,_fo.matrix);grassIM.setColorAt(b+k,col);}}
 let grassDirty=false;
 function updateGrass(x,z,budget){

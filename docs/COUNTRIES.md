@@ -54,3 +54,13 @@ Nothing is taken down again but road surfaces, tiles and spare sounds, which com
   missing (it asks again, and says so).
 - Two riders, one on each side, then together.
 - LWT.longest is the longest slice in ms since the start. Under 25 is good.
+
+# Dalmalio, as built
+js/am/dalmalio.js (light: land, coast, roads, plots) and, fetched: js/dmland.js (banks, parapets, tunnels, galleries, viaducts, plants, fields, sea
+depth, cicadas), js/dmtown.js (houses and the kit DMK), js/dmsquare.js (piazza, bell tower, castle, chapels), js/dmcoast.js (harbour, boats,
+lighthouse, Monte Fumo), js/dmsigns.js (signs, border, roundabouts, shop fronts). To add a script put it in `files` in addLand, after those.
+- DMSITES has the level ground kept clear for later: {x,z,y,hw,hd}. Building over one: dmGround(x,z) is its height, and nothing grows on it.
+- A plot in a town: DMBLD, laid by dmPlots(). Add yours at the end of dmPlots() and nobody's house moves.
+- A street narrower than a street: class 'paved'. dmBldAt(x,z) gives the houses near a spot, dmEdge(x,z) metres to the nearest road's edge.
+- Never tint one InstancedMesh (setColorAt) that shares its material with an untinted one: three.js r128 throws, and the game stops.
+- Things lying flat on something flat want dmMatO or at least 15 cm: the picture is drawn with a 16 bit depth buffer.
