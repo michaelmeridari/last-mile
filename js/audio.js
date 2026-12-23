@@ -2,33 +2,48 @@
    Clips come from sounds/manifest.json (made by tools/sounds/make_sounds.mjs with ElevenLabs).
    Any clip that is missing falls back to a simple synth engine, so the game always has sound. */
 let audio=null;const SFX={};const lastPlay={};
+/* The short clips are fetched and unpacked when they're first wanted, not at the start: unpacked, all of them together come to
+   over 200 MB. SFX[name] is there from the start for every clip there is, as a list that's empty until then, so if(SFX[name]) still
+   means "is there a recording of this?". CLIP_FIRST are the ones you'd notice being a moment late. When a lot has been unpacked, the
+   ones nobody has asked for in a while go again. */
+const CLIP_FIRST=['engine-idle','engine-low','engine-mid','engine-high','engine-start','gear-up','brake-skid','wind-loop','step-pave','step-wood','step-grass','shop-bell','phone-buzz','phone-pop','indicator-tick','crash','car-engine','truck-engine','splash','delivery-done','fuel-pump'];
+const CLIPS={get:null,bytes:0,max:90e6};
 async function loadClips(ac){
   let man;try{const r=await fetch('sounds/manifest.json');if(!r.ok)return;man=await r.json();}catch(_){return;}
   /* the Claude copy keeps its short clips together in a few big files (tools/sounds/pack.py): _pack says where each one is */
   const pk=man._pack||{},PB={};delete man._pack;audio.man=man;
-  const clip=async f=>{const p=pk[f];if(p){const b=await(PB[p[0]]||(PB[p[0]]=fetch('sounds/'+p[0]).then(r=>r.arrayBuffer())));return b.slice(p[1],p[1]+p[2]);}const r=await fetch('sounds/'+f);return r.ok?r.arrayBuffer():null;};
-  await Promise.all(Object.entries(man).filter(([n])=>!n.startsWith('radio-')).map(async([name,e])=>{
-    const bufs=[];await Promise.all((e.files||[]).map(async f=>{try{const d=await clip(f);if(d)bufs.push(await ac.decodeAudioData(d));}catch(_){}}));
-    if(bufs.length)SFX[name]=bufs;}));
-  if(audio)buildLoops();
+  CLIPS.get=async f=>{const p=pk[f];if(p){const b=await(PB[p[0]]||(PB[p[0]]=fetch('sounds/'+p[0]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).catch(e=>{PB[p[0]]=null;throw e;})));return b.slice(p[1],p[1]+p[2]);}const r=await fetch('sounds/'+f);if(!r.ok)throw r.status;return r.arrayBuffer();};
+  for(const n in man)if(!n.startsWith('radio-')&&(man[n].files||[]).length)SFX[n]=Object.assign([],{name:n,files:man[n].files,job:null,held:0,at:0});
+  if(audio){buildLoops();CLIP_FIRST.forEach(clipWant);}
 }
+/* have this clip's recordings ready: a promise of the list, empty if they couldn't be had. Asked for again later, it tries again */
+function clipWant(name){const b=SFX[name];if(!b)return Promise.resolve([]);b.at=performance.now();if(b.length||!b.files)return Promise.resolve(b);if(b.job)return b.job;
+  return b.job=Promise.all(b.files.map(async f=>{try{return await audio.ac.decodeAudioData(await CLIPS.get(f));}catch(e){if(e===404)b.gone=(b.gone||0)+1;return null;}})).then(l=>{l=l.filter(Boolean);b.push(...l);for(const q of l)CLIPS.bytes+=q.length*q.numberOfChannels*4;
+    if(!l.length&&b.gone===b.files.length)delete SFX[name];if(CLIPS.bytes>CLIPS.max)clipTidy();if(!l.length)setTimeout(()=>b.job=null,8000);else b.job=null;return b;});}
+/* the longest unused go first, but nothing from the last two minutes and nothing that's part of a loop */
+function clipTidy(){const now=performance.now();for(const b of Object.values(SFX).filter(b=>b.files&&b.length&&!b.held&&now-b.at>12e4&&!CLIP_FIRST.includes(b.name)).sort((a,b)=>a.at-b.at)){if(CLIPS.bytes<CLIPS.max*.7)break;for(const q of b)CLIPS.bytes-=q.length*q.numberOfChannels*4;b.length=0;}}
+const clipPick=b=>b[Math.floor(Math.random()*b.length)];
+/* a loop that only sends for its clip when it's first turned up. on(src): once it's there, before it starts; gives back where to start it */
+function clipLoop(name,l,on){const b=SFX[name],{src,g}=l;let st=0;src.loop=true;src.stop=()=>{if(st===2){delete src.stop;src.stop();b.held--;}st=3;};
+  const go=()=>{if(st)return;st=1;clipWant(name).then(()=>{if(st===3)return;if(!b.length){st=0;return;}b.held++;src.buffer=clipPick(b);const at=on?on(src):0;src.start(0,at);st=2;});};
+  if(b.length)go();else{const P_=l.gain=g.gain,f=P_.setTargetAtTime;P_.setTargetAtTime=function(v,t,c){if(v>.0008&&!st)go();return f.call(P_,v,t,c);};}
+  return l;}
 function loopLayer(name){
-  const ac=audio.ac,b=SFX[name];if(!b)return null;
-  const src=ac.createBufferSource();src.buffer=b[Math.floor(Math.random()*b.length)];src.loop=true;
-  const g=ac.createGain();g.gain.value=0;src.connect(g);g.connect(audio.sfxBus);src.start();return{src,g};
+  const ac=audio.ac;if(!SFX[name])return null;
+  const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=0;src.connect(g);g.connect(audio.sfxBus);return clipLoop(name,{src,g});
 }
 function buildLoops(){
   audio.L={};for(const n of['engine-idle','engine-low','engine-mid','engine-high','wind-loop','rain-loop','fuel-pump'])audio.L[n]=loopLayer(n);
   engineTone();   /* each bike's own voice: stable.js */
   audio.clipEngine=!!(audio.L['engine-low']||audio.L['engine-mid']);
   if(audio.clipEngine)audio.g.gain.value=0;
-  if(!P.foot)sfx('engine-start',.8);
+  if(!P.foot)sfx('engine-start',.8,0,5);
   audio.voices=[];
   for(const[type,n]of[['car-engine',4],['truck-engine',2]])for(let i=0;i<n;i++){
     if(!SFX[type])continue;const ac=audio.ac;
-    const src=ac.createBufferSource();src.buffer=SFX[type][i%SFX[type].length];src.loop=true;src.loopStart=0;
+    const src=ac.createBufferSource();src.loop=true;src.loopStart=0;
     const g=ac.createGain();g.gain.value=0;const pan=makePanner();
-    src.connect(g);g.connect(pan);pan.connect(audio.sfxBus);src.start(0,Math.random()*src.buffer.duration);
+    src.connect(g);g.connect(pan);pan.connect(audio.sfxBus);{const b=SFX[type];clipWant(type).then(()=>{if(!b.length)return;b.held++;src.buffer=b[i%b.length];src.start(0,Math.random()*src.buffer.duration);});}
     audio.voices.push({type,src,g,pan,veh:null,lastD:0});
   }
 }
@@ -37,10 +52,12 @@ function setPos(node,x,y,z){if(node.positionX){node.positionX.value=x;node.posit
 function sfxAt(name,vol,x,y,z,cool){
   if(!audio||W.mute||!SFX[name])return;const now=audio.ac.currentTime;
   if(cool&&lastPlay[name]&&now-lastPlay[name]<cool)return;lastPlay[name]=now;
-  const b=SFX[name],src=audio.ac.createBufferSource();src.buffer=b[Math.floor(Math.random()*b.length)];
-  const g=audio.ac.createGain();g.gain.value=vol;const pan=makePanner();setPos(pan,x,y,z);
-  src.connect(g);g.connect(pan);pan.connect(audio.sfxBus);src.start();
+  clipPlay(name,.5,src=>{const g=audio.ac.createGain();g.gain.value=vol;const pan=makePanner();setPos(pan,x,y,z);
+    src.connect(g);g.connect(pan);pan.connect(audio.sfxBus);});
 }
+/* play one of a clip's recordings, now or as soon as it's come, if that's within `late` seconds: any later and the moment has gone */
+function clipPlay(name,late,wire){const b=SFX[name],go=()=>{const src=audio.ac.createBufferSource();src.buffer=clipPick(b);wire(src);src.start();};
+  if(b.length){b.at=performance.now();go();return;}const t=performance.now();clipWant(name).then(()=>{if(b.length&&performance.now()-t<late*1000)go();});}
 const _f=new THREE.Vector3(),_u=new THREE.Vector3();
 function updateTrafficAudio(cam){
   if(!audio||!audio.voices)return;const L2=audio.ac.listener,t=audio.ac.currentTime;
@@ -145,11 +162,10 @@ function radioLabel(){
 /* on foot there's no dial: Q hops to the next station */
 function radioHop(){const n=nearestStation(radio.freq);const i=radio.freq<OFF_BELOW?0:(radio.st>=0?radio.st+1:n.i);
   if(i>=STATIONS.length){radio.freq=FMIN;toast('Radio off');}else{radio.freq=STATIONS[i].f;}radio.dirty=true;}
-function sfx(name,vol=1,cool=0){
+function sfx(name,vol=1,cool=0,late=.5){
   if(!audio||W.mute||!SFX[name])return;const now=audio.ac.currentTime;
   if(cool&&lastPlay[name]&&now-lastPlay[name]<cool)return;lastPlay[name]=now;
-  const b=SFX[name],src=audio.ac.createBufferSource();src.buffer=b[Math.floor(Math.random()*b.length)];
-  const g=audio.ac.createGain();g.gain.value=vol;src.connect(g);g.connect(audio.sfxBus);src.start();
+  clipPlay(name,late,src=>{const g=audio.ac.createGain();g.gain.value=vol;src.connect(g);g.connect(audio.sfxBus);});
 }
 function initAudio(){
   try{const ac=new (window.AudioContext||window.webkitAudioContext)();

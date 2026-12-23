@@ -3,12 +3,11 @@
    Clips are made by tools/sounds; anything missing is simply silent. */
 const AMB={street:null,rooms:{},step:0,was:null,espT:9,sayT:0,later:[]};
 function ambLoop(name,panned){
-  if(!audio||!SFX[name])return null;const ac=audio.ac,b=SFX[name],src=ac.createBufferSource();src.buffer=b[Math.floor(Math.random()*b.length)];src.loop=true;
-  /* mp3s carry a sliver of silence at each end: loop just inside it */
-  src.loopStart=.06;src.loopEnd=Math.max(.5,src.buffer.duration-.06);
+  if(!audio||!SFX[name])return null;const ac=audio.ac,src=ac.createBufferSource();
   const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=16000;const g=ac.createGain();g.gain.value=0;src.connect(f);f.connect(g);let pan=null;
   if(panned){pan=makePanner();g.connect(pan);pan.connect(audio.sfxBus);}else g.connect(audio.sfxBus);
-  src.start(0,Math.random()*src.buffer.duration);return{src,f,g,pan};}
+  /* mp3s carry a sliver of silence at each end: loop just inside it */
+  return clipLoop(name,{src,f,g,pan},()=>{const d=src.buffer.duration;src.loopStart=.06;src.loopEnd=Math.max(.5,d-.06);return Math.random()*d;});}
 const ROOM_LOOP={mall:['cafe-room',.5],track:['cafe-room',.6],cafe:['cafe-room',.9],games:['arcade-room',.55],depot:['depot-room',.6]};
 /* who somebody is by ear: voice and name go with how they look, and stay theirs */
 const FOLK={f:['Maud','Priya','Bea','Nesta','Ada','Dilys','Wren','Jools'],m:['Old Terry','Callum','Mr Fenn','Hamish','Kofi','Sid','Gwyn','Ravi']};
