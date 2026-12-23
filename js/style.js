@@ -36,7 +36,7 @@ const JACKETS=(()=>{const steel=stC(.52,.53,.55),brass=stC(.72,.56,.26),C=stC,in
   {const b=C(.50,.52,.55);J('Hoodie',40,'Not strictly motorcycle clothing',{b,k:C(.42,.44,.47),r:C(.42,.44,.47),z:'none',col:'hood',c:[b,C(.82,.82,.80)],pk:'pouch',ty:[],elbow:0});}
   {const b=C(.86,.86,.84),n=C(.10,.19,.42),r=C(.75,.12,.13);
    J('Grand Prix',180,'White leather. Do not eat anything',{b,k:n,c:[n,r],seam:C(.66,.66,.66),elbow:n,nt:72,sg:30,ts:[.16,.19,.21,.24],ty:[.215,.245,.258,.300,.05],t:(x,y,z,A)=>in_(y,.215,.245)?r:in_(y,.258,.300)?n:y<.215&&in_(Math.abs(A),.95,2.2)?n:null,s:t=>in_(t,.16,.19)?r:in_(t,.21,.24)?n:null,pk:'none'});}
-  winterJackets(J);return L;})();
+  winterJackets(J);dmJackets(J);return L;})();
 function stStepsS(a,b,d){const l=[];for(let y=a;y<b;y+=d)l.push(y);return l;}
 /* trousers. f(t,x,z): t metres down from the hip (knee .45, boots from .63); knee: pads; cargo: side pockets */
 const TROUSERS=(()=>{const C=stC,T=(n,p,d,o)=>({n,p,d,...o});return[
@@ -46,7 +46,7 @@ const TROUSERS=(()=>{const C=stC,T=(n,p,d,o)=>({n,p,d,...o});return[
   T('Cargo trousers',45,'Six pockets, two of them useful',{b:C(.42,.36,.24),d:C(.33,.28,.18),cargo:1,belt:C(.20,.22,.15)}),
   T('Track leathers',120,'White stripe, for speed',{b:C(.62,.10,.09),d:C(.90,.88,.82),wide:.017,knee:C(.12,.115,.12),belt:C(.12,.05,.05),buckle:C(.66,.67,.69)}),
   T('Moorland cords',50,'Brown, baggy, faintly geography teacher',{b:C(.36,.25,.15),d:C(.30,.205,.12),sg:44,f:(t,x,z,A)=>Math.floor((A+9.4248)/(6.28319/44))&1?C(.40,.285,.175):null}),
-  T('Tartan trews',55,'Bold. Very bold',{b:C(.55,.11,.11),d:C(.55,.11,.11),wide:.0004,sg:32,ts:stStepsS(-.07,.63,.012),f:(t,x,z,A)=>{const q=(((A+9.4248)/6.28319*6)%1)*.074,v=(t+1)%.074,g=C(.07,.22,.16),y=C(.88,.74,.28);const a=q>.046,b=v>.048;return Math.abs(v-.024)<.0061?y:a&&b?C(.05,.10,.12):a||b?g:null;}}),...winterTrousers(T)];})();
+  T('Tartan trews',55,'Bold. Very bold',{b:C(.55,.11,.11),d:C(.55,.11,.11),wide:.0004,sg:32,ts:stStepsS(-.07,.63,.012),f:(t,x,z,A)=>{const q=(((A+9.4248)/6.28319*6)%1)*.074,v=(t+1)%.074,g=C(.07,.22,.16),y=C(.88,.74,.28);const a=q>.046,b=v>.048;return Math.abs(v-.024)<.0061?y:a&&b?C(.05,.10,.12):a||b?g:null;}}),...winterTrousers(T),...dmTrousers(T)];})();
 /* gloves. a: leather, b: second colour, c: knuckles and strap; t: no fingertips; k 2: knitted */
 const GLOVES=(()=>{const C=stC,G=(n,p,d,a,b,c,o)=>({n,p,d,a,b,c,...(o||{})});return[
   G('Courier gloves',0,'Black, with orange knuckles',C(.105,.098,.10),C(.16,.15,.15),C(.82,.42,.12)),
@@ -54,7 +54,7 @@ const GLOVES=(()=>{const C=stC,G=(n,p,d,a,b,c,o)=>({n,p,d,a,b,c,...(o||{})});ret
   G('Race gloves',55,'White and red, with hard knuckles',C(.86,.85,.82),C(.68,.11,.10),C(.09,.09,.10)),
   G('Hi-vis gloves',20,'So they can see you wave',C(.80,.90,.10),C(.13,.14,.17),C(.95,.42,.08)),
   G('Fingerless',18,'All the grip, none of the warmth',C(.12,.115,.12),C(.18,.17,.17),C(.55,.56,.58),{t:1}),
-  G('Nan\'s knits',12,'Stripy. She worries about you',C(.70,.20,.22),C(.90,.84,.70),C(.90,.84,.70),{k:2}),...winterGloves(G)];})();
+  G('Nan\'s knits',12,'Stripy. She worries about you',C(.70,.20,.22),C(.90,.84,.70),C(.90,.84,.70),{k:2}),...winterGloves(G),...dmGloves(G)];})();
 /* helmets. c: shell (your bike's colour if left out), f(a,y): bands of colour, with their edges in ys, bands: stripes front to back [from, to, colour],
    x(lay): anything drawn on top, v: visor. Shapes are explained at helmetGeo */
 const HELMETS=(()=>{const C=stC,H=(n,p,d,o)=>({n,p,d,shape:'full',...o}),crm=C(.80,.76,.66),blk=C(.075,.075,.085),wht=C(.90,.89,.85),
@@ -82,7 +82,7 @@ const CUTS=[{k:'crop',n:'Crop',p:0,d:'Short back and sides'},{k:'swept',n:'Side 
 const HUES=[{n:'Brown',c:0x4a3222,p:0},{n:'Black',c:0x1c1a1c,p:0},{n:'Grey',c:0x9a9690,p:0,l:1},{n:'Chestnut',c:0x5a3a24,p:0},{n:'Red',c:0x9a3c1c,p:0},{n:'Fair',c:0xd0a860,p:0,l:1},
   {n:'Platinum',c:0xe4dcc4,p:15,w:0x8a7450},{n:'Auburn',c:0x6e2a1a,p:12},{n:'Pink',c:0xe0709c,p:18,w:0x5a3a2c},{n:'Teal',c:0x1f8f90,p:18,w:0x3a2a22},{n:'Violet',c:0x6a48a8,p:18,w:0x34262a},{n:'Blue',c:0x2f62b8,p:18,w:0x2c2624},{n:'Post box',c:0xc02a24,p:18,w:0x4a2820},...WINTER_HUES];
 const BEARDS=[{n:'Clean shaven',p:0},{n:'Stubble',p:0,d:'Two days, on purpose'},{n:'Moustache',p:12,d:'Makes a statement'},{n:'Short beard',p:12,d:'Trimmed'},{n:'Big beard',p:14,d:'Birds may enquire'},{n:'Goatee',p:12,d:'Someone has to'},...WINTER_BEARDS];
-const CAPS=[{n:'No cap',p:0},{n:'Courier cap',p:0,d:'In your bike\'s colour'},...WINTER_CAPS];
+const CAPS=[{n:'No cap',p:0},{n:'Courier cap',p:0,d:'In your bike\'s colour'},...WINTER_CAPS,...DM_CAPS];
 const SEXES=['m','w'],LOOK_N=[2,JACKETS.length,TROUSERS.length,GLOVES.length,HELMETS.length,CUTS.length,HUES.length,BEARDS.length,CAPS.length,4,SCARVES.length];
 /* the hair you could pick before there was a barber (HAIRDOS in courier.js): cut, colour, eyes, and who it was drawn for */
 const OLDHAIR=[[0,0,0,0],[1,1,0,0],[0,2,1,0],[2,3,2,1],[3,4,2,1],[4,5,1,1],[5,1,3,1]];
@@ -117,6 +117,7 @@ const SHOPFRONT={
   knits:{name:'Purl & Ply',tabs:['cap','scarf','gloves','jacket'],by:'Knitwear',nv:'k'},
   skiwear:{name:'Edge & Wedge',tabs:['jacket','trousers','gloves','cap'],by:'Ski wear',nv:'s'},
   nvbarber:{name:'The Tidy Marmot',tabs:['cut','hue','beard'],by:'Hair',nv:'b'},
+  dmwear:{name:'Lino & Limone',tabs:['jacket','trousers','gloves','cap','scarf'],by:'Clothes',nv:'m'},      /* in Portamare. Sells whatever has an m in its nv (dmlife.js) */
   nvlids:{name:'Dome Sweet Dome',tabs:['helmet'],by:'Helmet',nv:'h'}};
 const TABNAME={jacket:'Jackets',trousers:'Trousers',gloves:'Gloves',helmet:'Helmets',cut:'Hair',hue:'Colour',beard:'Beard',cap:'Hats',scarf:'Scarves'};
 /* where the camera looks for each: height, how far off, how wide */

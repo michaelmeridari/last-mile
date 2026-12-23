@@ -12,7 +12,7 @@ const HOMES=[
   {k:'kestrel',b:'kestrel',lv:0,name:'The Net Loft',where:'Kestrel Bay',price:5500,wall:2,about:'Harbour cottage with a blue door, close to the ferry'},
   {k:'farm',b:'farm',lv:0,name:'Hawthorn Farm',where:'Larchwood',price:7800,wall:3,about:'Hidden in the woods at the end of its own lane, with a yard, a barn, sheep, Highland cows and a tractor'},
   {k:'flat10',b:'tower',lv:1,name:'Flat 10A, Skylark House',where:'Aldbury',price:8500,wall:4,about:'One bedroom and a balcony, ten floors up'},
-  {k:'flat24',b:'tower',lv:2,name:'The top flat, Skylark House',where:'Aldbury',price:14500,wall:0,about:'The whole of the 24th floor, and all of Aldmoor to look at'},...NVHOMES];   /* only ever add to the end: riders' bits are counted along this list */
+  {k:'flat24',b:'tower',lv:2,name:'The top flat, Skylark House',where:'Aldbury',price:14500,wall:0,about:'The whole of the 24th floor, and all of Aldmoor to look at'},...NVHOMES,...DMHOMES];   /* only ever add to the end: riders' bits are counted along this list */
 const HWALLS=[['Chalk white',0xe9e3d4],['Sage',0xa9b79a],['Duck egg',0xa8c4c2],['Mustard',0xd3a94c],['Terracotta',0xc98463],['Blush',0xdcb3a4],['Slate blue',0x6f8499],['Forest',0x4c6a55]];
 const HBLD=[],HDRS=[];   /* the buildings; every door leaf in all of them */
 /* what's yours, kept in this browser: {own:Set of k, home:k or '', walls:{k:i}, owe: what's left on a mortgage} */
@@ -20,7 +20,7 @@ const HOWN={own:new Set(),home:'',walls:{},owe:0,sig:''};
 try{const d=JSON.parse(localStorage.getItem('lm-homes')||'{}');for(const h of HOMES){if(Array.isArray(d.own)&&d.own.includes(h.k))HOWN.own.add(h.k);const w=d.walls&&d.walls[h.k];if(Number.isInteger(w)&&HWALLS[w])HOWN.walls[h.k]=w;}
   if(HOWN.own.has(d.home))HOWN.home=d.home;if(typeof d.owe==='number'&&d.owe>0&&d.owe<1e6)HOWN.owe=d.owe;}catch(_){}
 function saveHomes(){try{localStorage.setItem('lm-homes',JSON.stringify({own:[...HOWN.own],home:HOWN.home,walls:HOWN.walls,owe:Math.round(HOWN.owe)}));}catch(_){}HOWN.sig='';}
-const homeOf=k=>HOMES.find(h=>h.k===k),myHome=()=>HOWN.home?homeOf(HOWN.home):null,hbOf=h=>HBLD.find(b=>b.k===h.b);
+const homeOf=k=>HOMES.find(h=>h.k===k),myHome=()=>HOWN.home?homeOf(HOWN.home):null,hbOf=h=>HBLD.find(b=>b.k===h.b)||DMHS[h.b];   /* DMHS: Dalmalio's, before they're built (dmlife.js) */
 
 /* ================= 1. finding the plots ================= */
 const HSITES={};
@@ -210,7 +210,7 @@ const hGlow=new THREE.MeshBasicMaterial({color:0x26303a});
 /* ---- curtains: two halves of pleated cloth that bunch up at the ends of the pole. Everybody's are kept in one number, like the doors */
 /* these switches are sums, not bitwise, so there can be up to 52 of each: & and ^ stop at 32 */
 const hBit=(m,i)=>Math.floor(m/2**i)%2===1,hFlip=(m,i)=>hBit(m,i)?m-2**i:m+2**i;
-const DRAPES=[],DRP={n:0,mask:0},drapeShut=q=>hBit(q.nh?NVIN.m[1]:DRP.mask,q.i),drapeFlip=q=>{if(q.nh){nvFlip(1,q.i);return;}DRP.n=Math.min(1e9,DRP.n+1);DRP.mask=hFlip(DRP.mask,q.i);};
+const DRAPES=[],DRP={n:0,mask:0},drapeShut=q=>q.nh==='dm'?dmOn(1,q):hBit(q.nh?NVIN.m[1]:DRP.mask,q.i),drapeFlip=q=>{if(q.nh){q.nh==='dm'?dmFlip(1,q):nvFlip(1,q.i);return;}DRP.n=Math.min(1e9,DRP.n+1);DRP.mask=hFlip(DRP.mask,q.i);};
 function hangDrapes(B,li,d){const L=B.levels[li],W=(d.e-d.a)/2+.19,C=new THREE.Color(d.c),h=[];
   for(const k of[0,1]){const p=new GB(),n=Math.max(16,Math.round(W/.045)),u=k?-1:1,z=i=>.028*Math.sin(i*1.35)+.009*Math.sin(i*.53+k*2),dz=i=>.028*1.35*Math.cos(i*1.35);
     for(let i=0;i<=n;i++){const x=u*W*i/n,q=C.clone().multiplyScalar(.80+.22*(z(i)/.037+1)/2),f=.03*Math.sin(i*.9);for(const y of[d.y0,d.y1]){const s=dz(i)/(W/n),l=Math.hypot(s,1);p.v(x,y,z(i)*(y===d.y0?1.35:.8)+(y===d.y0?f*.2:0),-u*s/l,0,1/l,q);}if(i){const a=(i-1)*2;p.i.push(a,a+2,a+3,a,a+3,a+1);}}
@@ -221,7 +221,7 @@ function hangDrapes(B,li,d){const L=B.levels[li],W=(d.e-d.a)/2+.19,C=new THREE.C
   DRAPES.push({i:DRAPES.length,B,lv:li,h,op:.26/W,k:0,wins:near.filter(i=>i<8).map(i=>[i,L.wins[i][3]]),L,x:d.ax==='x'?c:d.at+d.s*.1,z:d.ax==='x'?d.at+d.s*.1:c});}
 let _drape=null;const drapeMat=()=>_drape||(_drape=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,side:THREE.DoubleSide}),{key:'drape',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.95,.86)*mix(.42,.34,uNight);'}));
 /* sliding along, and the daylight going with them */
-function moveDrapes(B,dt){for(const q of DRAPES){if(q.B!==B)continue;const t=drapeShut(q)?1:0;if(q.k===t&&q.set)continue;q.k=Math.abs(q.k-t)<.004?t:lerp(q.k,t,1-Math.exp(-dt*4.5));q.set=true;for(const m of q.h)m.scale.x=lerp(q.op,1,q.k);for(const[i,w]of q.wins)q.L.mat.uniforms.uW.value[i].w=w*lerp(1,.09,q.k);}}
+function moveDrapes(B,dt){for(const q of DRAPES){if(q.B!==B)continue;const t=drapeShut(q)?1:0;if(q.k===t&&q.set)continue;q.k=Math.abs(q.k-t)<.004?t:lerp(q.k,t,1-Math.exp(-dt*4.5));q.set=true;for(const m of q.h)if(q.sh)m.rotation.y=lerp(m.userData.op,m.userData.cl,q.k);else m.scale.x=lerp(q.op,1,q.k);for(const[i,w]of q.wins)q.L.mat.uniforms.uW.value[i].w=w*lerp(1,.09,q.k);}}
 /* a door you can open and shut: the leaf hangs in its own little group on the hinge */
 function doorLeaf(B,li,w,h){const L=B.levels[li],f=h.leaf,W=h.b-h.a-.02,H=h.y1-.02,p=new GB(),C=new THREE.Color(f.c||0xe6dfce),D=C.clone().multiplyScalar(.82),K=0xc9b26a;
   if(f.glass){p.box(0,.02,-.025,.09,H,.025,C,true);p.box(W-.09,.02,-.025,W,H,.025,C,true);p.box(.09,.02,-.025,W-.09,.14,.025,C,true);p.box(.09,H-.1,-.025,W-.09,H,.025,C,true);}
@@ -234,7 +234,7 @@ function doorLeaf(B,li,w,h){const L=B.levels[li],f=h.leaf,W=h.b-h.a-.02,H=h.y1-.
   m.rotation.y=cl;L.g.add(m);const c=(h.a+h.b)/2;HDRS.push({i:HDRS.length,B,lv:li,m,cl,op,ax:w.ax,a:h.a,b:h.b,at:w.at,x:w.ax==='x'?c:w.at,z:w.ax==='x'?w.at:c,n:f.n||'the door',k:f.k||''});}
 /* doors hang indoors as much as out, so they glow a little with the light of the room */
 let _hLeaf=null;function hLeafMat(){return _hLeaf||(_hLeaf=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'hleaf',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.95,.86)*mix(.42,.34,uNight);'}));}
-const doorShut=d=>!hBit(d.nh?NVIN.m[0]:HM.mask,d.i);   /* nh: in Varnholt, see nvtown.js */
+const doorShut=d=>d.nh==='dm'?!dmOn(0,d):!hBit(d.nh?NVIN.m[0]:HM.mask,d.i);   /* nh: in Varnholt, see nvtown.js */
 
 /* ---- the plans ---- */
 const hWin=(a,b,y0,y1,o)=>({a,b,y0,y1,k:'win',bar:true,...o}),hDoor=(a,b,leaf,o)=>({a,b,y0:0,y1:2.05,k:'door',leaf,...o}),hGap=(a,b,y1)=>({a,b,y0:0,y1:y1||2.1,k:'gap'});
@@ -553,7 +553,7 @@ const homeOwners=h=>[...(HOWN.own.has(h.k)?[COOP.name||'You']:[]),...[...COOP.pe
 const homeMine=h=>HOWN.own.has(h.k),homeOurs=h=>homeMine(h)||[...COOP.peers.values()].some(s=>s.$&&s.$.own.has(h.k));
 function paintBoards(){for(const h of HOMES){const own=homeOwners(h),sig=own.join('|')+HOWN.walls[h.k];if(h.sig===sig||!h.pl)continue;h.sig=sig;const who=own.join(' & '),R='Rubik, sans-serif';
     {const{c,g,t}=h.pl,w=c.width,H=c.height;g.textAlign='center';g.textBaseline='middle';if(h.sign)h.sign.visible=!own.length;
-      if(!own.length){g.fillStyle='#f4efe2';g.fillRect(0,0,w,H);g.fillStyle=h.nv?'#7a2434':'#b5402c';g.fillRect(0,0,w,H*.36);g.fillStyle='#fff';hFit(g,'FOR SALE',w-40,64,'900 #px '+R);g.fillText('FOR SALE',w/2,H*.19);g.fillStyle='#22262e';hFit(g,h.name,w-30,34,'800 #px '+R);g.fillText(h.name.split(',')[0],w/2,H*.52);g.fillStyle='#b5402c';g.font='900 58px '+R;g.fillText('£'+h.price.toLocaleString('en-GB'),w/2,H*.75);g.fillStyle='#5a5a5a';g.font='600 19px '+R;g.fillText((h.nv?'Norvale':'Aldmoor')+' Homes · walk in, it\'s open',w/2,H*.92);}
+      if(!own.length){g.fillStyle='#f4efe2';g.fillRect(0,0,w,H);g.fillStyle=h.nv?'#7a2434':h.dm?'#2f6fb0':'#b5402c';g.fillRect(0,0,w,H*.36);g.fillStyle='#fff';hFit(g,'FOR SALE',w-40,64,'900 #px '+R);g.fillText('FOR SALE',w/2,H*.19);g.fillStyle='#22262e';hFit(g,h.name,w-30,34,'800 #px '+R);g.fillText(h.name.split(',')[0],w/2,H*.52);g.fillStyle='#b5402c';g.font='900 58px '+R;g.fillText('£'+h.price.toLocaleString('en-GB'),w/2,H*.75);g.fillStyle='#5a5a5a';g.font='600 19px '+R;g.fillText((h.nv?'Norvale':h.dm?'Dalmalio':'Aldmoor')+' Homes · walk in, it\'s open',w/2,H*.92);}
       else if(!h.sign){g.fillStyle='#22343e';g.fillRect(0,0,w,H);g.strokeStyle='#ffd98a';g.lineWidth=6;g.strokeRect(12,12,w-24,H-24);g.fillStyle='#ffd98a';hFit(g,who,w-60,64,'900 #px '+R);g.fillText(who,w/2,H*.45);g.font='600 26px '+R;g.fillText(h.name.split(',')[0],w/2,H*.74);}
       t.needsUpdate=true;}
     if(h.nm){const{c,g,t}=h.nm,w=c.width,H=c.height;h.plate.visible=true;g.fillStyle=own.length?'#22343e':'#4a4438';g.fillRect(0,0,w,H);g.strokeStyle='#e6dcc0';g.lineWidth=5;g.strokeRect(9,9,w-18,H-18);g.fillStyle='#f4ecd4';g.textAlign='center';g.textBaseline='middle';hFit(g,h.name,w-50,46,'700 #px Georgia, serif');g.fillText(h.name,w/2,own.length?H*.34:H*.52);if(own.length){g.fillStyle='#ffd98a';hFit(g,who,w-60,50,'900 #px '+R);g.fillText(who,w/2,H*.70);}t.needsUpdate=true;}}}
@@ -565,7 +565,7 @@ function homeBay(h){const B=hbOf(h);if(!B)return null;const n=((P.room||1)-1)%4,
   if(B.shed)[x,z]=toWorld(B,(B.shed[0]+B.shed[1])/2+(n%2?.95:-.95),B.shed[2]+2.9);else if(B.court){const v=B.court,u=v.sd*(12.2+n*2.1),w=.9;x=v.x+v.oz*u+v.ox*w;z=v.z-v.ox*u+v.oz*w;}else{x=B.front.x;z=B.front.z;}
   return{x,z,yaw};}
 /* called at the end of toHotel(): if somewhere else is home, that's where you end up */
-function homeStart(){const h=myHome(),B=h&&hbOf(h);if(!B)return false;const b=homeBay(h),li=B.k==='tower'?h.lv:B.levels.findIndex(L=>L.start),L=B.levels[li],[sx,sz,sy]=L.start;
+function homeStart(){const h=myHome(),B=h&&hbOf(h);if(!B)return false;if(B.dm&&!B.g)return dmWait(B.k,homeBay(h),homeStart);const b=homeBay(h),li=B.k==='tower'?h.lv:B.levels.findIndex(L=>L.start),L=B.levels[li],[sx,sz,sy]=L.start;
   P.pos.set(b.x,surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw,nx:b.x,nz:b.z,nyaw:b.yaw,t:.7});
   const k=((P.room||1)-1)%2;[FT.x,FT.z]=toWorld(B,sx,sz+(k?.7:0));FT.y=B.y+L.y;FT.yaw=sy+B.g.rotation.y;FT.pitch=-.05;FT.stair=FT.lx=FT.lz=undefined;
   Object.assign(HM,{cur:B,lv:li,st:0,car:-1,bal:false,y:FT.y,wx:FT.x,wz:FT.z});B.in.y=FT.y;P.inside=B.in;lookYaw=lookPitch=0;trafficFill=true;
@@ -614,7 +614,7 @@ function homeWalk(x,z,px,pz){const R=.35;
   /* wherever that ended up has to be floor: if it isn't, stay where you were. Downstairs you can walk out of the door */
   const hole=S&&HM.lv&&lx>S.x0&&lx<S.x1&&lz>S.z1&&lz<S.z0;
   if(hole||!L.ok(lx,lz)){if(!HM.lv&&HM.car<0){homeLeave();const c=collideWorld(...toWorld(B,lx,lz),R,FT.y===undefined?FT.y:FT.y+(FT.hop||0));HM.wx=c.x;HM.wz=c.z;return{x:c.x,z:c.z};}lx=ox;lz=oz;if(!L.ok(lx,lz)&&L.start){lx=L.start[0];lz=L.start[1];}}
-  HM.bal=!!L.bal&&lz>L.bal;return hDone(B,lx,lz,B.y+L.y);}
+  HM.bal=typeof L.bal==='function'?L.bal(lx,lz):!!L.bal&&lz>L.bal;return hDone(B,lx,lz,B.y+L.y);}
 function hDone(B,lx,lz,y){const[x,z]=toWorld(B,lx,lz);HM.wx=x;HM.wz=z;HM.y=y;return{x,z};}
 /* the building you're in, for P.inside: its floor is wherever yours is. On a balcony you're outdoors */
 function homeAt(){const B=HM.cur;if(!B)return null;if(Math.hypot(FT.x-HM.wx,FT.z-HM.wz)>1.5){homeLeave();return null;}
@@ -626,7 +626,7 @@ function homeSpot(){if(!P.foot)return null;const B=HM.cur,fx=-Math.sin(FT.yaw),f
   let best=null,bs=9;const see=(b,k,x,z,r,o)=>{const[lx,lz]=toLocal(b,FT.x,FT.z),dx=x-lx,dz=z-lz,d=Math.hypot(dx,dz);if(d>r)return;const u=fx*b.rx+fz*b.rz,v=fx*b.ox+fz*b.oz,f=d>.05?(dx*u+dz*v)/d:1;if(f<.15&&d>.45)return;const q=d-f*.8;if(q<bs){bs=q;best={k,...o};}};
   if(!B){for(const d of HDRS)if(!d.lv&&Math.abs(d.B.x-FT.x)<20&&Math.abs(d.B.z-FT.z)<20)see(d.B,'door',d.x,d.z,1.5,{d});return best;}
   if(HM.st)return null;const L=B.levels[HM.lv],h=L.home||null;
-  if(HM.car>=0)return liftIdle(LIFTS[HM.car])?{k:'panel'}:{k:'ride'};if(B.nv){nvSees(B,L,see);return best||nvArea(B,L);}
+  if(HM.car>=0)return liftIdle(LIFTS[HM.car])?{k:'panel'}:{k:'ride'};if(B.nv||B.dmx){nvSees(B,L,see);return best||nvArea(B,L);}
   for(const d of HDRS)if(d.B===B&&d.lv===HM.lv)see(B,'door',d.x,d.z,1.3,{d});
   washSee(B,see);
   for(const d of DRAPES)if(d.B===B&&d.lv===HM.lv)see(B,'drape',d.x,d.z,1.45,{d});
@@ -634,10 +634,10 @@ function homeSpot(){if(!P.foot)return null;const B=HM.cur,fx=-Math.sin(FT.yaw),f
   for(const s of L.spots||[]){if(s.k==='bed'&&!homeOurs(h)){see(B,'nobed',s.x,s.z,s.r,{h});continue;}if(s.k==='kettle'&&!homeOurs(h)||s.k==='sale'&&homeMine(h)||s.k==='wardrobe'&&(!homeOurs(h)||typeof openStyle!=='function'))continue;see(B,s.k,s.x,s.z,s.r,{h});}
   return best;}
 function homePrompt(){const s=HM.spot;if(!s)return'';const h=s.h;
-  switch(s.k){case'nv':return nvPrompt(s);case'door':return'E: '+(doorShut(s.d)?'Open ':'Shut ')+s.d.n;case'panel':return'E: Choose a floor';case'drape':return'E: '+(drapeShut(s.d)?'Open':'Draw')+' the curtains';case'wash':return washPrompt(s.w,s.act);case'nobed':return'Buy the place and this bed\'s yours';case'call':return'E: Call the lift';case'bed':return W.hour>18||W.hour<5?'E: Sleep until morning':'E: Nap until this evening';case'kettle':return'E: Put the kettle on';case'wardrobe':return'E: Open the wardrobe';
+  switch(s.k){case'nv':return nvPrompt(s);case'door':return'E: '+(doorShut(s.d)?'Open ':'Shut ')+s.d.n;case'panel':return'E: Choose a floor';case'drape':return'E: '+(drapeShut(s.d)?'Open':s.d.sh?'Close':'Draw')+(s.d.sh?' the shutters':' the curtains');case'wash':return washPrompt(s.w,s.act);case'nobed':return'Buy the place and this bed\'s yours';case'call':return'E: Call the lift';case'bed':return W.hour>18||W.hour<5?'E: Sleep until morning':'E: Nap until this evening';case'kettle':return'E: Put the kettle on';case'wardrobe':return'E: Open the wardrobe';
     case'keys':return homeMine(h)?'E: Keys and paint':'E: Ask about buying '+h.name.split(',')[0];case'sale':return'E: '+h.name.split(',')[0]+', for sale at £'+h.price.toLocaleString('en-GB');case'concierge':return'E: Talk to the concierge';}return'';}
 function homeUse(){const s=homeSpot();if(!s)return!!HM.cur;const h=s.h;if(s.k==='nv'){s.nv.f();return true;}
-  if(s.k==='door'){const d=s.d;if(d.nh)nvFlip(0,d.i);else{HM.dn=Math.min(1e9,HM.dn+1);HM.mask=hFlip(HM.mask,d.i);}const[x,z]=toWorld(d.B,d.x,d.z);sfxAt('step-wood',1.2,x,FT.y+1,z);}
+  if(s.k==='door'){const d=s.d;if(d.nh)d.nh==='dm'?dmFlip(0,d):nvFlip(0,d.i);else{HM.dn=Math.min(1e9,HM.dn+1);HM.mask=hFlip(HM.mask,d.i);}const[x,z]=toWorld(d.B,d.x,d.z);sfxAt('step-wood',1.2,x,FT.y+1,z);}
   else if(s.k==='panel')liftMenu();else if(s.k==='call')callLift(HM.lv);else if(s.k==='drape'){drapeFlip(s.d);const[x,z]=toWorld(s.d.B,s.d.x,s.d.z);sfxAt('curtain',.9,x,FT.y+1,z);}else if(s.k==='wash')washUse(s.w,s.act);else if(s.k==='nobed')return true;else if(s.k==='bed')W.hour>18||W.hour<5?sleepIn():napHome();else if(s.k==='kettle')brewMenu();else if(s.k==='wardrobe')openStyle('wardrobe');
   else if(s.k==='keys')homeMine(h)?keysMenu(h):buyHome(h);else if(s.k==='sale')buyHome(h);
   else if(s.k==='concierge')openMenu('Skylark House',[...HOMES.filter(h=>h.b==='tower').map(h=>({label:h.name.split(',')[0]+(homeMine(h)?', all yours':''),sub:h.about,price:homeMine(h)?'Yours':'£'+h.price.toLocaleString('en-GB'),off:homeMine(h),why:'You\'ve got the keys already. Lift\'s behind you',act:()=>buyHome(h)})),{label:'Just looking, thanks',sub:'The flats for sale are open. Take either lift',act:closeBoard}]);
@@ -656,8 +656,8 @@ function buyHome(h){const pr='£'+h.price.toLocaleString('en-GB'),dep=homeDep(h)
   openMenu(h.name,[{label:'Buy it outright',sub:h.about,price:pr,off:P.cash<h.price,why:short(h.price),act:done(h.price,false)},
     {label:'Pay a deposit',sub:'Aldmoor Bank lends the rest. £'+owe.toLocaleString('en-GB')+' to pay back, a quarter of each delivery at a time',price:'£'+dep.toLocaleString('en-GB'),off:P.loan>0||P.cash<dep,why:P.loan>0?'The bank would like its other loan back first':short(dep),act:done(dep,true)},
     {label:'Have a look round first',sub:'It\'s open. Walk in, nobody minds',act:closeBoard}]);}
-function setHome(h){HOWN.home=h?h.k:'';saveHomes();homesChanged();note('Homes',h?h.name.split(',')[0]+' is home now':NVIN.pick?'You\'ll wake up at the Golden Chamois':'You\'ll wake up at the Lantern again');}
-function keysMenu(h){const here=HOWN.home===h.k;openMenu(h.name,[here?{label:'Go back to starting at the Lantern',sub:'It stays yours either way',act:()=>{closeBoard();setHome(null);}}:{label:'Make this your home',sub:'You\'ll wake up here, and Recovery will bring you here',act:()=>{closeBoard();setHome(h);}},
+function setHome(h){HOWN.home=h?h.k:'';saveHomes();homesChanged();note('Homes',h?h.name.split(',')[0]+' is home now':NVIN.pick?'You\'ll wake up at '+innName():'You\'ll wake up at the Lantern again');}
+function keysMenu(h){const here=HOWN.home===h.k;openMenu(h.name,[here?{label:'Go back to starting at '+innName(),sub:'It stays yours either way',act:()=>{closeBoard();setHome(null);}}:{label:'Make this your home',sub:'You\'ll wake up here, and Recovery will bring you here',act:()=>{closeBoard();setHome(h);}},
     {label:'Paint the walls',sub:'It\'s '+HWALLS[HOWN.walls[h.k]??h.wall][0].toLowerCase()+' at the moment',price:'£20',act:()=>openMenu('What colour?',HWALLS.map(([n,c],i)=>({label:n,sub:i===(HOWN.walls[h.k]??h.wall)?'That\'s what it is now':'',pic:'#'+c.toString(16).padStart(6,'0'),off:i===(HOWN.walls[h.k]??h.wall)||P.cash<20,why:P.cash<20?'Not enough cash':'That\'s what it is now',act:()=>{P.cash-=20;ledger('Paint, '+n.toLowerCase(),-20);HOWN.walls[h.k]=i;saveHomes();closeBoard();blackout(()=>{paintWalls();note('Bank','£20 · '+n+' paint');});}})))},
     {label:'Leave it as it is',sub:'',act:closeBoard}]);}
 /* boards, walls, the map and the pause button, after anything changes hands */

@@ -12,11 +12,11 @@ function nvInn(){const B=NVIN.inn;if(!B)return false;MSG.later=null;P.room=myRoo
   Object.assign(HM,{cur:B,lv:1,st:0,car:-1,bal:false,y:FT.y,wx:FT.x,wz:FT.z});B.in.y=FT.y;P.inside=B.in;lookYaw=lookPitch=0;trafficFill=true;
   /* your own door shut behind you */
   const d=HDRS.find(d=>d.B===B&&d.room===n);if(d&&!doorShut(d))nvFlip(0,d.i);return true;}
-function innDesk(){const here=!!NVIN.pick,own=myHome();openMenu('The Golden Chamois',[
+function innDesk(){const here=NVIN.pick==='norvale',own=myHome();openMenu('The Golden Chamois',[
   {label:'Which room am I in?',sub:'Room '+(P.room||1)+', up the stairs, over the lake',act:closeBoard},
   here?{label:'Go back to starting at the Lantern',sub:'In Aldbury, where it\'s flat',act:()=>{closeBoard();innPick('');}}:{label:'Stay on. Wake up here next time',sub:own?'You\'ve made '+own.name.split(',')[0]+' your home, so that still comes first':'You\'ll start here when you come back to the game',act:()=>{closeBoard();innPick('norvale');}},
   {label:'Breakfast',sub:'Eggs, rye bread, four sorts of cheese. Warms you right through',price:'£8',act:hallBuy('Breakfast at the Chamois',8,100,'Through the arch, sit anywhere')}]);}
-function innPick(p){NVIN.pick=p;try{p?localStorage.setItem('lm-inn',p):localStorage.removeItem('lm-inn');}catch(_){}note('The Golden Chamois',p?'You\'ll wake up here next time':'You\'ll wake up at the Lantern next time');}
+function innPick(p,at){NVIN.pick=p;try{p?localStorage.setItem('lm-inn',p):localStorage.removeItem('lm-inn');}catch(_){}note(at||'The Golden Chamois',p?'You\'ll wake up here next time':'You\'ll wake up at the Lantern next time');}
 const innBar=()=>openMenu('The Antler Bar',[{label:'Hot chocolate',sub:'With a hat of cream',price:'£5',act:hallBuy('Hot chocolate',5,100)},{label:'Breakfast',sub:'All day. It\'s that sort of place',price:'£8',act:hallBuy('Breakfast at the Chamois',8,100)},{label:'Spiced apple',sub:'Steaming, no alcohol, two wheels remember',price:'£4',act:hallBuy('Hot spiced apple',4,70)},{label:'A bowl of nuts',sub:'On the house. Don\'t take the bowl',price:'Free',act:closeBoard}]);
 
 function*buildNvInn(){

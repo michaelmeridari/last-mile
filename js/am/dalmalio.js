@@ -42,7 +42,7 @@ function dmLeant(x,z){const D=DML;if(!D.C)return 0;if(D.dirty){D.dirty=false;for
   const u=(x-DMB.x0)/D.s+.5,v=(z-DMB.z0)/D.s+.5,i=Math.floor(u),j=Math.floor(v);if(i<1||j<1||i>=D.n-1||j>=D.m-1)return 0;const f=u-i,g=v-j,a0=.5*(1-f)*(1-f),a2=.5*f*f,a1=1-a0-a2,b0=.5*(1-g)*(1-g),b2=.5*g*g,b1=1-b0-b2,C=D.C,k=j*D.n+i,p=k-D.n,q=k+D.n;
   return b0*(a0*C[p-1]+a1*C[p]+a2*C[p+1])+b1*(a0*C[k-1]+a1*C[k]+a2*C[k+1])+b2*(a0*C[q-1]+a1*C[q]+a2*C[q+1]);}
 /* ---- sites kept level: [key, east, north, height, half sizes, how far it takes to blend out] ---- */
-const DMSITES={};for(const[k,e,n,y,hw,hd,b]of[['festamar',43.6,8.3,9,260,190,60],['villa',35.9,4.4,50,45,45,40],['trullo',33.7,12.3,94,60,60,50],['whitehouse',41.4,14,412,30,30,40],['kart',39.9,10.6,48,130,90,60],['winery',37.9,15,184,80,80,50],
+const DMSITES={};for(const[k,e,n,y,hw,hd,b]of[['festamar',43.6,8.3,9,260,190,60],['villa',36.12,4.4,51,36,36,16],['trullo',33.7,12.3,94,60,60,50],['whitehouse',41.4,14,412,30,30,40],['kart',39.9,10.6,48,130,90,60],['winery',37.9,15,184,80,80,50],
     ['harbour',38.55,7.521,3.4,600,81,60],['piazza',38.4,7.674,4.6,62,56,40],['marina',38.9,7.38,1.5,3,60,0],['castle',35.4,12.42,262,46,40,60],['light',36.05,3.02,44,26,26,40],['cala',41.7,5.068,2.7,140,18,40]]){
   const[x,z]=dmP(e,n);DMSITES[k]={x,z,y,hw,hd,b};}
 const DMI={sd:0,cl:0};
@@ -115,7 +115,7 @@ const DMLINES=[
   ['Lighthouse Lane','lane',[[35.95,4.83],[35.97,4.65],[35.98,4.5],[36.02,4.2],[36,3.8],[36,3.45],[36.05,3.1]],50],
   /* the way down through Cala Serena to the quay */
   ['Via Serena','paved',[[41.16,5.445],[41.3,5.4],[41.52,5.375],[41.78,5.4],[41.93,5.37],[41.975,5.305],[41.9,5.255],[41.72,5.24],[41.52,5.235],[41.43,5.2],[41.42,5.14],[41.5,5.1],[41.62,5.086],[41.74,5.084],[41.82,5.082]],30],
-  ['Kart Lane','lane',[[39.72,10.22],[39.75,10.36],[39.78,10.5]],30],['Olive Lane','lane',[[33.52,12.61],[33.6,12.46],[33.655,12.37]],30],['Winery Lane','lane',[[37.52,14.88],[37.66,14.92],[37.81,14.975]],30],['White Lane','lane',[[41.2,13.955],[41.29,13.985],[41.37,13.995]],30],
+  ['Kart Lane','lane',[[39.72,10.22],[39.75,10.36],[39.78,10.5]],30],['Olive Lane','lane',[[33.52,12.61],[33.6,12.46],[33.655,12.37]],30],['Winery Lane','lane',[[37.52,14.88],[37.66,14.92],[37.81,14.975]],30],['White Lane','lane',[[41.2,13.955],[41.29,13.985],[41.37,13.995]],30],['Villa Lane','lane',[[35.992,4.42],[36.03,4.408],[36.065,4.401],[36.1,4.4]],30],
   /* Portamare: a loose grid up the hill, and the old quarter's paved streets round the piazza */
   ['Via Roma','street',[[37.98,7.877],[38.1,7.868],[38.56,7.87],[38.99,7.885]],30],['Via dei Pini','street',[[38.02,7.996],[38.25,7.975],[38.555,7.985],[38.94,7.99]],30],['Via del Colle','street',[[38.12,8.118],[38.5,8.11],[38.85,8.1]],30],
   ['Via Garibaldi','street',[[38.08,7.596],[38.1,7.868],[38.13,7.985],[38.16,8.115]],30],['Via Marina','street',[[38.9,7.606],[38.88,7.88],[38.85,7.988],[38.8,8.102]],30],
@@ -250,6 +250,7 @@ function dmPlots(){
           if((c.st===2||c.st===3)&&rand()<(c.st===2?.92:.4)){const e=set+d+R(3.6,7)+d/2,b2={...b,x:q.x+nx*e,z:q.z+nz*e,seed:rand(),end:true,rd:'back'};delete b2.i;let lo=1e9,hi=-1e9,fr=-1e9,bad=dmBldAt(b2.x,b2.z).some(o=>dmClash(o,b2,-1.2))||PADS_NEAR(b2.x,b2.z,7)||SHELL_REQ.some(h=>Math.hypot(h.x-b2.x,h.z-b2.z)<17)||!!dmSiteAt(b2.x,b2.z,6);for(const a of[-.5,0,.5])for(const v of[-.5,0,.5]){if(bad)break;const lx=a*w,lz=v*d,x=b2.x+lx*cs+lz*sn,z=b2.z-lx*sn+lz*cs,o=roadAt(x,z);if(o&&o.d<o.r.half+1.2){bad=true;break;}const g=groundH(x,z);lo=Math.min(lo,g);hi=Math.max(hi,g);if(v>0)fr=Math.max(fr,g);}
             if(!bad&&lo>2.5&&hi-lo<8){b2.y=Math.max(fr,hi-3.2)+.15;b2.fl=Math.max(1,fl-(rand()<.4?1:0));b2.h=3.4+(b2.fl-1)*3.05;b2.fd=Math.max(.6,b2.y-lo+1.2);add(b2);}}}
         if(!ok)s+=1.5;}}}
+  dmLifePlots();      /* homes, the hotel and the shops: js/dmlife.js */
 }
 
 /* ---- warmer light and a little haze, by how far over the border you are ---- */
@@ -277,6 +278,6 @@ addLand({k:'dalmalio',name:'Dalmalio',...DMB,flag:[0x2f6fb0,0xf4f1e6,0xc8643c],r
   /* the shore on the map, carried on round the outside of the sea; and the island */
   shore:DMC.filter(p=>p[0]>DMB.x0).map(p=>[p[0],p[1]]).concat([[DMB.x1+9000,DMB.z0],[DMB.x1+9000,16000]]),isles:[Array.from({length:24},(_,i)=>[DMFUMO.x+Math.cos(i/24*6.283)*DMFUMO.r,DMFUMO.z+Math.sin(i/24*6.283)*DMFUMO.r])],
   /* put back on your feet at the depot in Portamare, with the bike in its yard */
-  stuck(){const l=LOCS.find(l=>l.depotName==='Portamare Depot'),c=l&&COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-l.x,c.cz-l.z)<60);return!!l&&dmDrop(c?c.cx:l.x,c?c.cz:l.z,c?Math.atan2(-c.s.ox,-c.s.oz):l.yaw,l.y);},
+  stuck(){if(dmHomeHere())return false;if(dmStuck())return true;const l=LOCS.find(l=>l.depotName==='Portamare Depot'),c=l&&COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-l.x,c.cz-l.z)<60);return!!l&&dmDrop(c?c.cx:l.x,c?c.cz:l.z,c?Math.atan2(-c.s.ox,-c.s.oz):l.yaw,l.y);},
   plate:[0x2f6fb0,0xf4f1e6],roads:dalmalioRoads,plots:()=>dmPlots(),row:()=>null,
-  files:['js/dmland.js','js/dmtown.js','js/dmsquare.js','js/dmcoast.js','js/dmsigns.js','js/dmpark.js','js/dmrides.js','js/dmfun.js','js/dmghost.js','js/dmshows.js','js/dmcars.js','js/dmanimals.js'],stubs:{updateDalmalio(){}}});
+  files:['js/dmland.js','js/dmtown.js','js/dmsquare.js','js/dmcoast.js','js/dmsigns.js','js/dmpark.js','js/dmrides.js','js/dmfun.js','js/dmghost.js','js/dmshows.js','js/dmcars.js','js/dmanimals.js','js/dmrooms.js','js/dmhomes.js','js/dmhotel.js','js/dmshops.js'],stubs:{updateDalmalio(){}}});

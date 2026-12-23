@@ -1,7 +1,7 @@
 /* ================= baths and showers =================
    Every bath can be run, got into and let out; every shower turned on and stood under. What's on is one number that both riders
    share, like the doors and the curtains; how full a bath is follows from that. Placed by HF.bath and HF.shower in homes.js. */
-const WASH=[],WSH={n:0,mask:0,at:0,snd:{}},washOn=w=>w.nh?!!(NVIN.m[2]>>w.i&1):hBit(WSH.mask,w.i);
+const WASH=[],WSH={n:0,mask:0,at:0,snd:{}},washOn=w=>w.nh==='dm'?dmOn(2,w):w.nh?!!(NVIN.m[2]>>w.i&1):hBit(WSH.mask,w.i);
 const tubMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uT:{value:0},uN:{value:0}},vertexShader:'varying vec2 vU;varying vec3 vE;void main(){vU=position.xz;vec4 e=modelViewMatrix*vec4(position,1.);vE=e.xyz;gl_Position=projectionMatrix*e;}',
   fragmentShader:`varying vec2 vU;varying vec3 vE;uniform float uT,uN;float h(vec2 p){return sin(p.x*17.+uT*1.7+sin(p.y*9.+uT))*.5+sin(p.y*21.-uT*1.3+sin(p.x*13.-uT*.8))*.5;}
   void main(){float e=.02,a=h(vU),dx=h(vU+vec2(e,0.))-a,dz=h(vU+vec2(0.,e))-a;vec3 n=normalize(vec3(-dx*.55,1.,-dz*.55));n=normalize((viewMatrix*vec4(n,0.)).xyz);vec3 v=normalize(-vE);float f=pow(1.-clamp(dot(n,v),0.,1.),3.);
@@ -29,7 +29,7 @@ function washSee(B,see){for(const w of WASH){if(w.B!==B||w.lv!==HM.lv)continue;i
 const washPrompt=(w,a)=>w.tub2?a==='in'?'E: Get in the hot tub':washOn(w)?w.full>.97?'E: Let the hot tub out':'E: Turn it off and let it out':'E: Fill the hot tub':w.k==='shower'?washOn(w)?'E: Turn the shower off':'E: Turn the shower on':a==='in'?'E: Get in':washOn(w)?w.full>.97?'E: Let the water out':'E: Turn the tap off and let it out':'E: Run a bath';
 function washUse(w,a){if(a==='in'){const L=w.B.levels[w.lv],S=(w.seats||[w.seat]).map(q=>toWorld(w.B,...q)),Q=S.find(q=>!satOn(...q));if(!Q){toast('It\'s taken',w.seats?'Both seats are':'There\'s only room for one');return;}const[x,z]=Q;if(P.job&&P.job.at==='hand'){toast('Not with a parcel in your arms');return;}
     const yaw=w.B.g.rotation.y+w.rot+(w.tub2?Math.PI:-Math.PI/2);CINE.sit={x,y:w.B.y+L.y+w.f-.075-.12,z,yaw,t:0,chair:true,lie:'bath',from:[FT.x,FT.z]};FT.x=x;FT.z=z;FT.yaw=yaw;FT.pitch=-.05;sfx('bath-splash',.7);return;}
-  if(w.nh)nvFlip(2,w.i);else{WSH.n=Math.min(1e9,WSH.n+1);WSH.mask=hFlip(WSH.mask,w.i);}const[x,z]=toWorld(w.B,...w.tap);sfxAt('indicator-tick',.8,x,FT.y+1,z);}
+  if(w.nh)w.nh==='dm'?dmFlip(2,w):nvFlip(2,w.i);else{WSH.n=Math.min(1e9,WSH.n+1);WSH.mask=hFlip(WSH.mask,w.i);}const[x,z]=toWorld(w.B,...w.tap);sfxAt('indicator-tick',.8,x,FT.y+1,z);}
 /* filling, emptying, steaming */
 function runWater(B,dt){const T=FX.time.value;for(const w of WASH){if(w.B!==B)continue;const on=washOn(w);w.full=clamp(w.full+(on?dt/16:-dt/9),0,1);let hot=0;
     if(w.k==='bath'){const y=lerp(w.f,w.top,Math.pow(w.full,.9)),v=w.full>.004;w.water.visible=v;w.foam.visible=w.full>.12;w.water.position.y=y;w.foam.position.y=y+.004+.004*Math.sin(T*1.3);w.foam.scale.setScalar(clamp(w.full*1.25-.12,.05,1));w.fall.visible=on&&w.full<1;w.fall.scale.y=w.o_=Math.max(.05,w.g.position.y+w.fall.position.y-y);hot=w.full;}
