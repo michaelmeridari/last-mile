@@ -1,0 +1,22 @@
+# Print what riders have handed in at the town halls: Actions › Read requests › Run workflow, then open the log.
+# It only reads. Names aren't given out here. What people wrote is printed as data: every line of it is indented
+# and starts with a bar, so nothing in it can be taken for a command to GitHub.
+name: Read requests
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and print them
+        run: |
+          curl -fsS --retry 3 --max-time 30 https://last-mile.michael-meridari.workers.dev/hall -o "$RUNNER_TEMP/hall.json"
+          jq -r '
+            def line: tostring | gsub("[[:cntrl:]]"; " ");
+            (.slips | length) as $n
+            | "\($n) of \(.max) slips, newest first", "",
+              (.slips[] | "  | \(.k | line) · \(.c | line) · \(.t / 1000 | floor | strftime("%Y-%m-%d %H:%M")) UTC · id \(.i | line)\(if (.p // "") != "" then " · " + (.p | line) else "" end)",
+                          "  |   \(.s | line)", "")
+          ' "$RUNNER_TEMP/hall.json"
