@@ -155,7 +155,7 @@ function applyTime(h,rain){
   const night=1-smooth(.3,.75,amb);
   scene.fog.far=lerp(7200,3600,night)*(1-rain*.6);scene.fog.near=lerp(220,60,night)*(1-rain*.7);
   /* thin mountain air: from the last couple of kilometres before the border you can see right across Norvale */
-  const nv=FX.nv=smooth(-17600,-20400,P.pos.z);if(nv){scene.fog.far=lerp(scene.fog.far,lerp(15500,9000,night)*(1-rain*.72),nv);scene.fog.near=lerp(scene.fog.near,lerp(500,250,night)*(1-rain*.8),nv);hemi.groundColor.lerp(cA.setRGB(.62,.66,.74),nv*smooth(.3,.6,amb));}
+  const nv=FX.nv=smooth(-17600,-20400,bodyZ());if(nv){scene.fog.far=lerp(scene.fog.far,lerp(15500,9000,night)*(1-rain*.72),nv);scene.fog.near=lerp(scene.fog.near,lerp(500,250,night)*(1-rain*.8),nv);hemi.groundColor.lerp(cA.setRGB(.62,.66,.74),nv*smooth(.3,.6,amb));}
   FX.night.value=night;FX.rain.value=rain;
   const ang=(h-6)/12*Math.PI;
   const sd=new THREE.Vector3(Math.cos(ang)*.8,Math.sin(ang),-.45).normalize();

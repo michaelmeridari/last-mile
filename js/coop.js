@@ -61,7 +61,7 @@ function heard(id,s){
   st.bike=Math.round(num(s.B,0,FLEET.length-1,0));
   st.look=lookOk(s.a,st.hair);st.lk=st.look.join();
   st.dmg=num(s.m,0,100,0);st.tune=tuneClean(s.i);st.gau=Math.round(num(s.G,0,GAUGES.length-1,0));st.pol=polHeard(s.v);st.tow=resHeard(s.T);st.ind=s.y===1||s.y===-1?s.y:0;st.hire=Array.isArray(s.q)&&['solo','cars','mates'].includes(s.q[1])?{stamp:Math.floor(num(s.q[0],0,1e9,0)),kind:s.q[1],by:st.name,t0:num(s.q[2],0,1e10,0),until:num(s.q[3],0,1e10,0),pace:num(s.q[4],.8,1.6,1)}:null;st.run=Array.isArray(s.x)?[num(s.x[0],0,1e9,0),num(s.x[1],-1e3,1e5,0),num(s.x[2],0,1e4,0)]:null;
-  st.room=Array.isArray(s.b)?Math.round(num(s.b[0],0,4,0)):0;st.shut=st.room&&!!s.b[2];st.inAt=st.room?num(s.b[1],0,1e15,0):0;onDeck(st);st.$=homeHeard(s.$);st.vis=borderHeard(s.V);COOP.peers.set(id,st);
+  st.room=Array.isArray(s.b)?Math.round(num(s.b[0],0,4,0)):0;st.shut=st.room&&!!s.b[2];st.inAt=st.room?num(s.b[1],0,1e15,0):0;onDeck(st);st.$=homeHeard(s.$);st.vis=borderHeard(s.V);trainHeard(st,s.R);trainDeck(st);COOP.peers.set(id,st);
   crewHeard(st,P0);if(JSON.stringify(s.H)!==P0.bk){heardBest(st.name,s.H);}st.bk=JSON.stringify(s.H);
 }
 function onDeck(s){if(s.fer>=0){const b=BOATS[s.fer];s.x=b.x+s.lx;s.z=b.z+s.lz;}if(s.ffer>=0){const b=BOATS[s.ffer];s.fx=b.x+s.lfx;s.fz=b.z+s.lfz;}}
@@ -85,6 +85,7 @@ function myState(){
   s.$=homeState();
   s.B=FLT.on||null;   /* which bike: its place in FLEET, fleet.js */
   s.V=borderState();s.nk=nvBits()||null;   /* winter fittings, nvextras.js */
+  trainState(s,r1);
   s.k=trafficList();return s;
 }
 /* the keeper tells the others where the nearby vehicles are: [ox,oz, then index,dx,y,dz,yaw,speed ...] */
@@ -154,7 +155,7 @@ function updateMates(dt,live){
     if(m.lk!==s.lk)dressMate(m,s);
     if(m.bike!==s.bike)rebikeMate(m,s);   /* stable.js */
     mateDash(m.bk.dash,s.gau);
-    onDeck(s);if(s.fer>=0){m.x+=BOATS[s.fer].dx;m.z+=BOATS[s.fer].dz;}if(s.ffer>=0){m.fx+=BOATS[s.ffer].dx;m.fz+=BOATS[s.ffer].dz;}
+    onDeck(s);if(s.fer>=0){m.x+=BOATS[s.fer].dx;m.z+=BOATS[s.fer].dz;}if(s.ffer>=0){m.fx+=BOATS[s.ffer].dx;m.fz+=BOATS[s.ffer].dz;}trainDeck(s);trainMate(m,s);
     const age=Math.min(now-s.at,.6),nv=m.s!==s;m.s=s;
     /* where they are now: last word plus how far they'll have gone since */
     const vx=-Math.sin(s.yaw)*s.v,vz=-Math.cos(s.yaw)*s.v,tx=s.x+vx*(age+.05),tz=s.z+vz*(age+.05),k=1-Math.exp(-dt*9);
@@ -172,6 +173,7 @@ function updateMates(dt,live){
     else{if(Math.hypot(s.fx-m.fx,s.fz-m.fz)>15){m.fx=s.fx;m.fy=s.fy;m.fz=s.fz;}const f=1-Math.exp(-dt*10);m.fx+=(s.fx-m.fx)*f;m.fy+=(s.fy-m.fy)*f;m.fz+=(s.fz-m.fz)*f;m.fyaw=turn_(m.fyaw,s.fyaw,f);m.ph+=dt*6.4*Math.max(.001,s.walk);m.amp=lerp(m.amp,Math.min(1.35,s.walk*1.15),Math.min(1,dt*8));
       m.walk.dance=s.dance;m.walk.sit=s.sit;m.walk.lie=s.lie;
       courierWalk(m.walk,m.ph,m.amp,m.wv>0);m.walk.g.position.set(m.fx,m.fy,m.fz);m.walk.g.rotation.y=m.fyaw;}
+    trainMateEnd(m);
     /* their engine */
     if(audio&&audio.L&&SFX['engine-mid']){if(!m.eng)m.eng=ambLoop('engine-mid',true);if(m.eng){const t=audio.ac.currentTime,d=Math.hypot(m.x-bodyX(),m.z-bodyZ());setPos(m.eng.pan,m.x,m.y+.6,m.z);
       m.eng.g.gain.setTargetAtTime(live&&!s.foot&&!s.pz&&d<260?.25+.45*clamp(Math.abs(s.v)/40,0,1):0,t,.15);m.eng.src.playbackRate.setTargetAtTime((.62+.62*clamp(Math.abs(s.v)/50,0,1))*(FLEET[s.bike].snd.p||1),t,.12);m.eng.f.frequency.setTargetAtTime(P.inside?700:9000,t,.2);}}
