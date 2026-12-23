@@ -7,7 +7,7 @@
    FC.D is what the two of you share: which boat, when, and where every car has got to. Only whoever's waving changes it. */
 const FC={D:null,sh:mrFrame(0,0,0,0),cars:[],t:0,rope:0,ask:null,tone:null,pax:null,seen:0};
 /* k what, at and till in seconds of u, n what it's called, leg which way we're going */
-const FC_LEG=[{k:'load',at:.5,till:33,n:'Wave them aboard'},{k:'ramp',at:26,till:39,n:'Close the ramp'},{k:'call',at:41,till:67,n:'Make the announcement'},{k:'look',at:67,till:126,n:'Watch for orcas'},{k:'horn',at:90,till:109,n:'Greet the other boat'},{k:'moor',at:147,till:176,n:'Throw the line and make fast'},{k:'off',at:160.4,till:183,n:'Wave them off'}];
+const FC_LEG=[{k:'load',at:.5,till:33,n:'Wave them aboard'},{k:'ramp',at:21,till:39,n:'Close the ramp'},{k:'call',at:41,till:67,n:'Make the announcement'},{k:'look',at:67,till:126,n:'Watch for orcas'},{k:'horn',at:90,till:109,n:'Greet the other boat'},{k:'moor',at:147,till:176,n:'Throw the line and make fast'},{k:'off',at:160.4,till:183,n:'Wave them off'}];
 const FC_DO=[{k:'tix',at:-999,till:.5,n:'Check the tickets in the queue',leg:0},...FC_LEG.map(q=>({...q,leg:0})),...FC_LEG.map(q=>({...q,leg:1,at:q.at+160+(q.k==='load'?17:0),till:q.till+160}))];
 const FC_END=346,FC_Q=BOATS[0].A,FC_B=BOATS[0].B;
 const fcOn=()=>SHF.on&&SHF.on.job.id==='ferry'?SHF.on:null;
@@ -118,7 +118,7 @@ const fcPut=(W,m,u,h,w,rx,ry,rz)=>{m.visible=true;m.position.set(...W.at(u,h,w))
 /* ---- waving them on, or off: point to a side, and click for the next one ---- */
 function fcWave(x,z,yaw,off){FC.early=0;return shiftWork({id:off?'O':'M',sh:FC.sh,x,z,yaw,y:0,back:.15,u:[-.85,.85],w:[.12,.62],cu:0,cw:.34,eye:[0,1.62,-.10],look:[0,1.40,3.2],fov:64,speed:1.25,wv:0,leave:fcOff,
    down(W){W.wv=.7;fcSend(W,off);},drag(dt){this.wv=Math.max(0,this.wv-dt);},
-   hands(H){const W=SHF.work,u=W.cu,a=clamp(u*1.5,-1,1),k=W.wv>0?Math.sin(W.wv*16)*.09:0;H.r=[.24+a*.42,1.40+(W.cw-.34)*.5+k-.10*Math.abs(a),.50-.20*Math.abs(a)];H.rt=-.15;H.l=[-.24,1.13,.40];H.lt=.25;fcPut(W,FC.wand,H.r[0],H.r[1]+.02,H.r[2]+.03,-.35,0,-a*1.25);fcPut(W,FC.clip,-.16,1.24,.42,-.62,.12);fcClip(FC.D);}});}
+   hands(H){const W=SHF.work,u=W.cu,a=clamp(u*1.5,-1,1),k=W.wv>0?Math.sin(W.wv*16)*.09:0;H.r=[.24+a*.42,1.40+(W.cw-.34)*.5+k-.10*Math.abs(a),.50-.20*Math.abs(a)];H.rt=-.15;H.l=[-.24,1.20,.44];H.lt=.25;fcPut(W,FC.wand,H.r[0],H.r[1]+.02,H.r[2]+.03,-.35,0,-a*1.25);fcPut(W,FC.clip,-.16,1.32,.47,-.50,.12);fcClip(FC.D);}});}
 function fcSend(W,off){const D=FC.D,u=fcU(D),b=BOATS[D.b],T=fcTask(off?'off':'load');if(!T){toast('Nobody to wave at just now');return;}const leg=FC_DO[T.i].leg;if(Math.abs(W.cu)<.16){toast('Point to a side first','Then click');return;}
   if(!b.open||b.left<2.6){toast('The ramp\'s not down');return;}const side=Math.cos(W.yaw)*W.cu>0?1:-1;
   if(fcBusy(D,u,off)||!off&&D.cars.some(c=>c.st===2&&u-c.t<7&&u>=c.t)){FC.early++;synTone(410,400,.22,.10,'square');toast('Steady!','Let that one get clear');return;}
@@ -130,14 +130,14 @@ function fcBestTilt(D,leg){const w=fcMine(D,leg).map(i=>FC_CARS[D.cars[i].n][1])
 
 /* ---- the line: swing it, throw it, haul in, and three turns round the cleat ---- */
 function fcRope(x,z,yaw,e){const c=[FCP.cleat[0],e*FCP.cleat[1]],dx=c[0]-x,dz=c[1]-z,cu=Math.cos(yaw)*dx-Math.sin(yaw)*dz,cw=-Math.sin(yaw)*dx-Math.cos(yaw)*dz;let last=null;
-  const W=shiftWork({id:'L',sh:FC.sh,x,z,yaw,y:0,back:.30,u:[-.7,.8],w:[.05,1.0],cu:.2,cw:.4,eye:[0,1.60,-.12],look:[.05,1.05,2.6],fov:62,g:0,ph:0,bad:0,sl:1,tn:0,t0:fcU(FC.D),fly:0,cl:[cu,cw],leave:fcOff,
+  const W=shiftWork({id:'L',sh:FC.sh,x,z,yaw,y:0,back:.30,u:[-.7,.8],w:[.05,1.0],cu:.2,cw:.4,eye:[0,1.60,-.12],look:[.05,.90,1.9],fov:66,g:0,ph:0,bad:0,sl:1,tn:0,t0:fcU(FC.D),fly:0,cl:[cu,cw],leave:fcOff,
    down(){},up(){if(W.g===0&&W.ph>1){if(!fcClose_()){toast('Not yet','Wait till she\'s nearly in');W.ph=0;return;}const k=Math.cos(W.ph%6.2832-.6);W.fly=.01;W.good=k>.55;if(!W.good)W.bad++;synNoise(900,1,.25,.25);}},
-   drag(dt,du,dw){if(W.g===0){if(W.fly>0){W.fly+=dt*1.5;if(W.fly>=1){W.fly=0;W.ph=0;if(W.good){W.g=1;W.sl=1;sfx('step-wood',.5);toast('Got it!','Now haul in the slack');}else{sfx('splash',.45);toast('Splash!','Let go as the coil comes up and forward');}}}else if(W.held)W.ph+=dt*5.2;else W.ph=0;return;}
+   drag(dt,du,dw){{const k=Math.min(1,dt*3.5),L=W.g===2?[W.cl[0]*.75,.30,W.cl[1]+.12]:W.g===1?[.05,1.0,2.0]:[.05,.90,1.9];for(let i=0;i<3;i++)W.look[i]=lerp(W.look[i],L[i],k);}if(W.g===0){if(W.fly>0){W.fly+=dt*1.5;if(W.fly>=1){W.fly=0;W.ph=0;if(W.good){W.g=1;W.sl=1;sfx('step-wood',.5);toast('Got it!','Now haul in the slack');}else{sfx('splash',.45);toast('Splash!','Let go as the coil comes up and forward');}}}else if(W.held)W.ph+=dt*5.2;else W.ph=0;return;}
      if(W.g===1){if(W.held&&dw<0){W.sl=Math.max(0,W.sl+dw*.52);if((W.hs=(W.hs||0)-dw)>.22){W.hs=0;sfx('curtain',.22);}}if(W.sl<=.02){W.g=2;last=null;sfx('step-wood',.4);}return;}
      if(W.g===2&&W.held){const a=Math.atan2(W.cw-W.cl[1],W.cu-W.cl[0]),d=Math.hypot(W.cw-W.cl[1],W.cu-W.cl[0]);if(d>.03&&d<.42){if(last!==null){const q=Math.atan2(Math.sin(a-last),Math.cos(a-last));W.tn+=Math.abs(q)<1.2?q:0;}last=a;}if(Math.floor(Math.abs(W.tn)/6.2832)>(W.tk||0)){W.tk=(W.tk||0)+1;sfx('curtain',.3);}if(Math.abs(W.tn)>18){const T=fcTask('moor');if(T){FC.rope=e;FC.rq=100-W.bad*18-Math.max(0,fcU(FC.D)-(FC_DO[T.i].leg?326:166))*2.2;fcDone(T.i);}leaveWork();}}},
-   hands(H){const u=W.cu,w=W.cw;if(W.g===0){const a=W.ph,sw=W.held&&!W.fly,R=.26,cy=1.02+(sw?-Math.cos(a)*R:0),cz=.34+(sw?Math.sin(a)*R:0);H.r=[.36,cy,cz];H.l=[-.10,.98,.30];H.rt=.1;H.lt=.5;if(W.fly>0){H.r=[.30,1.36,.62];const t=W.fly,B=fcBoll(),A=W.at(.30,1.4,.6),y=lerp(A[1],W.good?B[1]:.1,t)+Math.sin(t*Math.PI)*1.8;FC.coil.visible=true;FC.coil.position.set(lerp(A[0],B[0]+(W.good?0:1.6),t),y,lerp(A[2],B[2],W.good?t:t*.72));FC.coil.rotation.set(t*7,0,t*3);}else fcPut(W,FC.coil,.36,cy-.02,cz+.02,sw?Math.sin(a)*.5:0);
-       FC.ringM.visible=sw&&W.ph>.6;if(sw){const ok=Math.cos(a%6.2832-.6)>.55;FC.ringM.material.color.setHex(ok?0x6af08a:0xffb347);fcPut(W,FC.ringM,.36,1.02-Math.cos(.6)*R-.02+.46,.34+Math.sin(.6)*R+.18);FC.ringM.scale.setScalar(ok?1.6:1.1);}}
-     else if(W.g===1){H.r=[.06,1.02,clamp(w,.12,.75)];H.l=[-.04,1.06,clamp(1.0-w,.18,.62)];H.rt=H.lt=.25;FC.ringM.visible=false;FC.coil.visible=false;}
+   hands(H){const u=W.cu,w=W.cw;if(W.g===0){const a=W.ph,sw=W.held&&!W.fly,R=.26,cy=1.16+(sw?-Math.cos(a)*R:0),cz=.62+(sw?Math.sin(a)*R:0);H.r=[.36,cy,cz];H.l=[-.12,1.10,.56];H.rt=.1;H.lt=.5;if(W.fly>0){H.r=[.30,1.36,.62];const t=W.fly,B=fcBoll(),A=W.at(.30,1.4,.6),y=lerp(A[1],W.good?B[1]:.1,t)+Math.sin(t*Math.PI)*1.8;FC.coil.visible=true;FC.coil.position.set(lerp(A[0],B[0]+(W.good?0:1.6),t),y,lerp(A[2],B[2],W.good?t:t*.72));FC.coil.rotation.set(t*7,0,t*3);}else fcPut(W,FC.coil,.36,cy-.02,cz+.02,sw?Math.sin(a)*.5:0);
+       FC.ringM.visible=sw&&W.ph>.6;if(sw){const ok=Math.cos(a%6.2832-.6)>.55;FC.ringM.material.color.setHex(ok?0x6af08a:0xffb347);fcPut(W,FC.ringM,.36,1.16-Math.cos(.6)*R-.14,.62+Math.sin(.6)*R);FC.ringM.scale.setScalar(ok?1.6:1.1);}}
+     else if(W.g===1){H.r=[.07,1.10,clamp(w+.18,.32,.86)];H.l=[-.05,1.13,clamp(1.05-w*.8,.36,.82)];H.rt=H.lt=.25;FC.ringM.visible=false;FC.coil.visible=false;}
      else{H.r=[u,.34,w];H.l=[W.cl[0]-.12,.36,W.cl[1]-.30];H.rt=.7;FC.ringM.visible=true;FC.ringM.material.color.setHex(0xffb347);fcPut(W,FC.ringM,W.cl[0],.26,W.cl[1],-Math.PI/2);FC.ringM.scale.setScalar(2.9);}}});
   return W;}
 const fcClose_=()=>{const D=FC.D,b=BOATS[D.b],q=fcAt(fcU(D),D);return Math.abs(b.z-(q.z1+q.dir*(BOAT.L+BOAT.ramp)))<13;};
@@ -170,11 +170,18 @@ function fcAskPick(i){const A=FC.ask;if(!A)return;const L=A.L[A.n],p=L[i];if(!p)
   /* which side they're on */
   FC.ask=null;const ok=p.i===A.side;FC.oq=(ok?100:48)-Math.max(0,A.late)*.5;FC.paxS=ok?A.wx:-A.wx;FC.paxT=26;toast(ok?'Everybody rushes to the rail':'Everybody rushes to the wrong rail',ok?'"Look! LOOK!"':'Nice view of nothing, mind');sfx('race-cheer',ok?.28:.10);fcDone(A.T.i);}
 addEventListener('keydown',e=>{if(!FC.ask||e.repeat||!started||paused||boardOpen||phoneOpen||!/^[1-3]$/.test(e.key))return;e.stopImmediatePropagation();e.preventDefault();fcAskPick(+e.key-1);},true);
-const fcAskText=()=>{const A=FC.ask;return(A.k==='call'?'Say:  ':'Where?  ')+A.L[A.n].map((p,i)=>(i+1)+': '+p.s).join('   ');};
+const fcAskText=()=>{const A=FC.ask;return(A.k==='call'?'Say, with 1, 2 or 3:\n':'Where? 1, 2 or 3:\n')+A.L[A.n].map((p,i)=>(i+1)+': '+p.s).join('\n');};
+
+/* the orcas keep their own hours (wildlife.js) and are often miles off, so on a crossing with crew aboard three more come by to
+   have a look at the boat: down one side of her, then under and away. The same three for both of you */
+FC.pod=[];
+function fcPod(D,u,live){const leg=fcLeg(u),t=u-leg*160,on=t>66&&t<124;if(!on){for(const p of FC.pod)p.m.visible=false;return;}if(!FC.pod.length)for(const s of SWIM.filter(s=>s.kind==='orca').slice(0,3)){const m=s.m.clone();scene.add(m);FC.pod.push({m,kind:'orca',lc:0});}
+  const b=BOATS[D.b],h=fcHead(leg),sd=(Math.floor(D.u0*8)+leg*3)%2?1:-1;FC.pod.forEach((p,i)=>{const e=smooth(66,78,t)*smooth(124,112,t),C0=9.5,f=(t+i*1.6)/C0,n=Math.floor(f),c=f-n,br=i===0&&n===9,k=br?bump(c,.30,.52):bump(c,.16,.64),x=b.x+sd*(50+i*12+(1-e)*160),z=b.z+h*(52-(t-66)*1.5-i*11),y=br?-3.2+6.4*k:-2.3+2.35*k*p.m.scale.x-(1-e)*1.5;p.m.visible=y>-2.9;p.m.position.set(x,y,z);p.m.rotation.order='YXZ';p.m.rotation.set(br?(c<.30?0:c<.52?lerp(1.05,-.75,(c-.30)/.22):0):c>.16&&c<.64?Math.cos((c-.16)/.48*Math.PI)*.26:0,Math.atan2(0,-h)+0,br?k*1.2:0);
+    if(live){if(!br&&p.lc<.26&&c>=.26){blowAt(x,.8,z+h*2.3,1.9);sfxAt('whale-blow',1,x,1,z,.8);}if(br&&p.lc<.5&&c>=.5){splashAt(x,z+h*3,5);sfxAt('splash',1.6,x,1,z);}}p.lc=c;if(live&&y>-.9)sighting('orca',x,Math.max(.4,y),z,.016);});}
 
 /* ---- the lookout: anything alive, near the middle of what you're looking at ---- */
 const FC_BEAST={orca:'orcas',whale:'a whale',dolphin:'dolphins'},_fcv=new THREE.Vector3();
-function fcSpy(){let b=null,bs=.30;for(const s of SWIM){const m=s.m;if(!m.visible||!FC_BEAST[s.kind])continue;const d=Math.hypot(m.position.x-FT.x,m.position.z-FT.z);if(d>(s.kind==='dolphin'?300:1500))continue;_fcv.set(m.position.x,1,m.position.z).project(camera);if(_fcv.z>1)continue;const q=Math.hypot(_fcv.x*.9,_fcv.y*.6)+(s.kind==='dolphin'?.05:0);if(q<bs){bs=q;b={k:s.kind,x:m.position.x,z:m.position.z,d};}}return b;}
+function fcSpy(){let b=null,bs=.30;for(const s of FC.pod.concat(SWIM)){const m=s.m;if(!m.visible||!FC_BEAST[s.kind])continue;const d=Math.hypot(m.position.x-FT.x,m.position.z-FT.z);if(d>(s.kind==='dolphin'?300:850))continue;_fcv.set(m.position.x,1,m.position.z).project(camera);if(_fcv.z>1)continue;const q=Math.hypot(_fcv.x*.9,_fcv.y*.6)+(s.kind==='dolphin'?.05:0);if(q<bs){bs=q;b={k:s.kind,x:m.position.x,z:m.position.z,d};}}return b;}
 function fcFound(T,s){const D=FC.D,u=fcU(D),leg=FC_DO[T.i].leg,h=fcHead(leg),b=BOATS[D.b],dx=s.x-b.x,dz=(s.z-b.z)*h,wx=Math.sign(dx)||1;
   /* going +z, port (left) is +x; going -z it's -x */
   const port=wx*h>0,ahead=Math.abs(dx)<dz*.42;synTone(660,660,.3,.08);FC.ask={T,k:'look',n:0,side:ahead?2:port?0:1,wx,late:u-FC_DO[T.i].at-45,L:[[{s:'To port, that\'s left',i:0},{s:'To starboard, that\'s right',i:1},{s:'Dead ahead',i:2}]]};sfx('phone-pop',.2);toast(s.k==='orca'?'Orcas!':s.k==='whale'?'A whale!':'Dolphins!','Now, which side do you tell them?');}
@@ -192,11 +199,11 @@ function fcDone(i,late){const S=fcOn(),D=FC.D;if(!S||S.res.has(i))return;const Q
   q=clamp(q,0,100);shiftDone(i,q,q<15?0:3+q*.09,q>=92?4:q>=76?2:0,q<15);toast(q<15?'Morag':starTxt(q)+'  Morag',say);if(q>=15)sfx('delivery-done',.25);FC.early=0;}
 
 /* ================= every frame ================= */
-function fcTick(dt,live){const S=fcShift(),me=fcOn();FC.t+=dt;const h=Math.hypot(FCH.mx-bodyX(),FCH.mz-bodyZ());FCH.crew.visible=h<220;FCH.dock.visible=true;
-  if(!S||!FC.D){if(!S)FC.D=null;fcCarsHide();FC.line.visible=FC.pax.visible=false;return;}
+function fcTick(dt,live){if(!!FC.ask!==!!FC.askW){FC.askW=!!FC.ask;$('prompt').style.whiteSpace=FC.askW?'pre-line':'';}const S=fcShift(),me=fcOn();FC.t+=dt;const h=Math.hypot(FCH.mx-bodyX(),FCH.mz-bodyZ());FCH.crew.visible=h<220;FCH.dock.visible=true;
+  if(!S||!FC.D){if(!S)FC.D=null;fcCarsHide();FC.line.visible=FC.pax.visible=false;for(const p of FC.pod)p.m.visible=false;return;}
   const D=FC.D,u=fcU(D),b=BOATS[D.b];fcFrame(b);fcCarsDraw(D,u,dt);
   if(FC.paxT>0){FC.paxT-=dt;const m=FC.pax;m.visible=true;FC.paxL.forEach((p,i)=>{const z=[-22,-16.5,-13.5,13.5,16.2,21][i],s=FC.paxS||1;p.phase=FX.time.value*2+i;putPerson(m,i,p,b.x+s*(boatHW(z)-.95),QUAY_H+b.y,b.z+z,s>0?-Math.PI/2:Math.PI/2,0,i%2?2:FC.paxT%6<3?2:0);});m.count=6;m.instanceMatrix.needsUpdate=true;for(const n of['iTop','iLeg','iHair','iMisc','iVar'])m.geometry.attributes[n].needsUpdate=true;}else FC.pax.visible=false;
-  fcLine(D,u,b);
+  fcLine(D,u,b);fcPod(D,u,live);
   if(!me||!live)return;
   FC.spy=fcTask('look')&&P.foot&&aboard()===D.b?fcSpy():null;if(FC.spy)FC.seen=1;
   if(!iLead())return;
@@ -204,7 +211,7 @@ function fcTick(dt,live){const S=fcShift(),me=fcOn();FC.t+=dt;const h=Math.hypot
   for(const T of openTickets()){const Q=FC_DO[T.i];if(Q&&u>Q.till&&!(FC.ask&&FC.ask.T===T)&&!(SHF.work&&SHF.work.id==='L'&&Q.k==='moor'&&u<Q.till+14)){fcDone(T.i,true);if(FC.ask&&FC.ask.T===T)FC.ask=null;}}
   if(S.res.size>=FC_DO.length&&u>FC_END)clockOff('done');}
 /* the line itself: from your hands or the cleat to the bollard. It belongs to whoever threw it, so only they see it */
-function fcLine(D,u,b){const W=SHF.work,L=FC.line,q=fcAt(u,D),B=fcBoll();if(W&&W.id==='L'&&(W.g>0||W.fly>0&&W.good)){L.visible=true;const A=W.g===2?[b.x+FCP.cleat[0],QUAY_H+b.y+.2,b.z+W.sh.z*0+(b.open||1?FC.e*FCP.cleat[1]:0)]:W.at(.05,1.0,.4),T=W.fly>0?[FC.coil.position.x,FC.coil.position.y,FC.coil.position.z]:B;L.put(A,T,W.g===1?.15+W.sl*1.1:W.g===2?.12:.2);return;}
+function fcLine(D,u,b){const W=SHF.work,L=FC.line,q=fcAt(u,D),B=fcBoll();if(W&&W.id==='L'&&(W.g>0||W.fly>0&&W.good)){L.visible=true;const A=W.g===2?[b.x+FCP.cleat[0],QUAY_H+b.y+.2,b.z+W.sh.z*0+(b.open||1?FC.e*FCP.cleat[1]:0)]:W.at(.01,1.13,.40),T=W.fly>0?[FC.coil.position.x,FC.coil.position.y,FC.coil.position.z]:B;L.put(A,T,W.g===1?.15+W.sl*1.1:W.g===2?.12:.2);return;}
   if(FC.rope&&b.open===q){L.visible=true;L.put([b.x+FCP.cleat[0],QUAY_H+b.y+.2,b.z+FC.rope*FCP.cleat[1]],B,.14);}else{L.visible=false;if(!b.open)FC.rope=0;}}
 
 /* ================= what E does ================= */
@@ -240,7 +247,7 @@ function fcInvite(){if(MSG.told.ferrycrew||MSG.step!==9||!P.done||P.job||SHF.on|
 addJob({},{id:'ferry',who:'Morag',name:'Ferry crew at Kestrel Bay',what:'Kestrel Bay. Cars, ropes, the horn, and orcas if they\'re in',pay:'£90 to £210',apron:false,flour:false,len:600,more:60,
   at:()=>FCH,way:()=>FCH.way,ticket(i){return{wait:1e5,k:FC_DO[Math.min(i,FC_DO.length-1)].k};},gap:()=>1e9,due(i){return i<FC_DO.length&&!!FC.D&&fcU(FC.D)>=FC_DO[i].at;},
   near(){if((_fcI-=.016)<0){_fcI=5;fcInvite();}return SHF.on&&SHF.on.job===this||Math.abs(bodyX()-FC_Q.x)<420&&bodyZ()>Math.min(FC_Q.z0,FC_B.z0)-260&&bodyZ()<Math.max(FC_Q.z0,FC_B.z0)+260;},
-  far(){fcCarsHide();for(const m of FC.things)m.visible=false;FC.pax.visible=false;FCH.crew.visible=false;FC.D=null;},
+  far(){fcCarsHide();for(const p of FC.pod)p.m.visible=false;for(const m of FC.things)m.visible=false;FC.pax.visible=false;FCH.crew.visible=false;FC.D=null;},
   tick:fcTick,top:fcTop,prompt:()=>undefined,use:()=>false,
   home(){const D=FC.D;if(!D)return true;const on=aboard()===D.b,u=fcU(D);if(on)return true;if(P.inside||aboard()>=0)return false;return[FC_Q,FC_B].some(q=>Math.hypot(q.x-bodyX(),(q.z0+q.z1)/2-bodyZ())<190)&&!(u>37&&u<150||u>197&&u<310);},
   start(joined){FC.D=null;FC.ask=null;FC.early=0;FC.rope=0;FC.seen=0;FC.paxT=0;if(!joined){fcStart();fcSay('"Tickets first, down the queue. She\'s in '+mmss(-FC.D.s0)+' from now."');}else{FC.D=fcUnpack(FC.sent)||FC.D;fcSay('"Two of you! Port and starboard. I\'ll let you argue which."');}
