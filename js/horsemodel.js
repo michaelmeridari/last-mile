@@ -213,7 +213,7 @@ const HCOAT_C=`{vec3 p=vRP;float kd=floor(vK.x+.5),fb=vn(vec2(p.z*46.,p.y*150.))
   if(hd){float mz=smoothstep(.40,.565,al+(n2-.5)*.03);vec3 mc=mix(uPt,vec3(.085,.078,.078),.45);c=mix(c,mc,mz*uMz.x);{vec2 nq=vec2(p.y-uEy.z-.055*uHd.z,p.z-uEy.w+.008);c*=1.-.8*smoothstep(1.25,.55,length(nq/vec2(.021,.0145)))*step(.035,abs(p.x));}
     float w=0.,ab=abs(p.x+(n2-.5)*.006);if(uMk.x>.5&&uMk.x<1.5)w=smoothstep(1.06,.92,length(vec2(ab/.021,(al-.135)/.034))+(vn(vec2(p.x*70.+uPat.w,al*60.))-.5)*.75)*step(.0,pf);
     if(uMk.x>1.5)w=smoothstep(.003,-.003,ab-uMz.y*(.75+.5*vn(vec2(al*9.,uPat.w)))*mix(1.,.62,smoothstep(.12,.42,al)))*smoothstep(.03,.07,al)*smoothstep(uMz.z,uMz.z-.03,al)*smoothstep(-.02,.02,pf);
-    vec3 wh=mix(vec3(.82,.79,.75),vec3(.72,.50,.46),smoothstep(.50,.56,al)*.75);c=mix(c,wh,w);
+    vec3 wh=mix(vec3(.70,.675,.64),vec3(.72,.50,.46),smoothstep(.50,.56,al)*.75);c=mix(c,wh,w);
     float e=length(vec2(p.y-uEy.x,(p.z-uEy.y)*.8))/uHd.z;c=mix(c,uPt*.8,smoothstep(.032,.021,e)*uMz.x*.85);
     /* the line of the mouth */
     c*=1.-.6*smoothstep(.0045,.0015,abs(p.y-uEy.z-(p.z-uEy.w)*-.35))*step(p.z,uEy.w+.02);}

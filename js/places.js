@@ -69,7 +69,7 @@ function placeList(){
   for(const p of PUMPS)if(!L.some(q=>q.k==='fuel'&&Math.hypot(q.x-p.x,q.z-p.z)<120)){const q=QUAYS.find(q=>Math.hypot(q.x-p.x,q.z0-p.z)<200),n=(q?q.name+' harbour':placeOf(p.x,p.z).name)+' pump';add('fuel',n,p.x,p.z,way(n,'fuel',p.x,p.z,surfaceH(p.x,p.z)));}
   for(const q of QUAYS){const n=q.name+' Harbour';add('harbour',n,q.x,q.z0,{name:n,type:'harbour',x:q.x,z:q.z0,y:QUAY_H});}
   if(typeof STNS!=='undefined')for(const S of STNS)if(S.road){const p=S.road.pts[S.road.n-1];add('station',S.name+' Station',S.x,S.z,{name:S.name+' Station',type:'station',x:p.x,z:p.z,y:p.y});}
-  homePlaces(add,way);skiPlaces(add,way);horsePlaces(add,way);nvPlaces(add,way);
+  homePlaces(add,way);skiPlaces(add,way);horsePlaces(add,way);nvPlaces(add,way);shearPlaces(add,way);
   L.sort((a,b)=>PLK[b.k].pri-PLK[a.k].pri);return _plc=L;
 }
 const destPlace=d=>d?placeList().find(p=>p.way===d)||placeList().find(p=>Math.hypot(p.way.x-d.x,p.way.z-d.z)<3)||null:null;

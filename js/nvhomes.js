@@ -70,11 +70,8 @@ const NVBULB=[];
 function nvLights(B,pts,sag){const p=new GB();for(let k=1;k<pts.length;k++){const a=pts[k-1],c=pts[k],l=Math.hypot(c[0]-a[0],c[1]-a[1],c[2]-a[2]),n=Math.max(2,Math.round(l/.42)),at=t=>[lerp(a[0],c[0],t),lerp(a[1],c[1],t)-Math.sin(t*Math.PI)*(sag??.12),lerp(a[2],c[2],t)];for(let i=0;i<n;i++){const u=at(i/n),v=at((i+1)/n);p.tube(u,v,.008,.008,3,0x222018);p.cbox(u[0],u[1]-.05,u[2],.055,.075,.055,0xffd9a0,true);}}
   const m=new THREE.Mesh(p.build(),nvBulbMat);B.g.add(m);}
 const nvBulbMat=new THREE.MeshBasicMaterial({vertexColors:true,color:0x8a7a60});
-/* fire you can watch: a few tongues that lick about in the shader. Hung in a group so it can stand anywhere */
-let _nvFire=null;const nvFireMat=()=>_nvFire||(_nvFire=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uT:FX.time},vertexShader:'attribute vec3 aF;uniform float uT;varying vec2 vU;varying float vK;void main(){vec3 p=position;float t=uT*(2.2+aF.y)+aF.x*9.;float h=.72+.28*sin(t*2.3)+.16*sin(t*5.1+1.);vU=vec2(aF.z,uv.y);vK=.82+.18*sin(uT*9.+aF.x*5.);p.y*=h;p.x+=sin(t*3.+uv.y*3.)*.045*uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
-  fragmentShader:'varying vec2 vU;varying float vK;void main(){float y=vU.y,x=abs(vU.x);float w=(1.-y)*(.35+.65*sin(min(1.,y*2.6+.35)*1.57));float a=smoothstep(w,w*.35,x);vec3 c=mix(vec3(1.,.36,.06),vec3(1.,.84,.38),smoothstep(w*.9,0.,x)*(1.-y*.7));gl_FragColor=vec4(c*vK,a*(1.-y*y));}'}));
-function nvFire(g,x,y,z,rot,w,h){const n=7,P_=[],U=[],F=[],I=[];for(let i=0;i<n;i++){const c=((i+.5)/n-.5)*w,hw=w*.13*(1+.4*hash2(i,3)),hh=h*(.55+.45*hash2(i,8))*(1-Math.abs(c/w)*.7),d=(hash2(i,5)-.5)*.14,k=P_.length/3;for(const[a,b]of[[-1,0],[1,0],[1,1],[-1,1]]){P_.push(c+a*hw,b*hh,d);U.push(a,b);F.push(i*.37,hash2(i,1)*1.4,a);}I.push(k,k+1,k+2,k,k+2,k+3);}
-  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setAttribute('aF',new THREE.Float32BufferAttribute(F,3));G.setIndex(I);const m=new THREE.Mesh(G,nvFireMat());m.position.set(x,y,z);m.rotation.y=rot||0;m.renderOrder=2;g.add(m);return m;}
+/* fire you can watch (fire.js) */
+const nvFire=(g,x,y,z,rot,w,h,o)=>fireAt(g,x,y,z,rot,w,h,o);
 /* ---- furniture that only Norvale has, in the manner of HF ---- */
 const HFN={
   /* a fleece: a ragged oval in two layers, y how high it lies */
@@ -84,7 +81,7 @@ const HFN={
     b.st(10);b.box(-W,0,.85,W,.30,1.45,0x8a8375,true);b.st(2);b.box(-W-.05,.30,.0,W+.05,.35,1.5,0x4a4d50,true);b.st(7);b.box(-W-.12,1.42,-.0,W+.12,1.62,1.02,0x4a2f1f,true);
     /* logs and a grate */
     b.st(9);for(const s of[-.42,.42]){b.tube([s,.35,.62],[s,.62,.62],.018,.018,6,0x22242a);b.tube([s,.44,.2],[s,.44,.62],.016,.016,6,0x22242a);}b.st(7);for(let k=0;k<5;k++)b.tube([-.5+k*.03,.50+(k>2?.13:0),.24+(k%3)*.13],[.5-k*.04,.50+(k>2?.13:0),.28+(k%3)*.12],.065,.06,8,k%2?0x3a2418:0x5a3a24,true);b.st(6);b.box(-.45,.37,.2,.45,.42,.56,0xff7a2a,true);
-    HF.sol(b,-W,W,0,1.45);HF.end(b);const c=Math.cos(rot),s=Math.sin(rot);nvFire(g,x+.42*s,.42,z+.42*c,rot,.95,.85);if(b.seat)for(const q of[-W+.35,W-.35]){b.at(x,0,z,rot);b.seat(q,1.2,Math.PI,.37);b.m=null;}},
+    HF.sol(b,-W,W,0,1.45);HF.end(b);const c=Math.cos(rot),s=Math.sin(rot);nvFire(g,x+.40*s,.42,z+.40*c,rot,1.15,.95,{floor:.36});if(b.seat)for(const q of[-W+.35,W-.35]){b.at(x,0,z,rot);b.seat(q,1.2,Math.PI,.37);b.m=null;}},
   /* a stack of split logs in a niche or against a wall */
   logs(b,x,z,rot,w,h){HF.at(b,x,z,rot);b.st(7);const r=mulberry(Math.abs(x*977+z*31)|0);for(let y=.07;y<h;y+=.125)for(let q=-w+.07;q<w;q+=.13)b.tube([q+(Math.round(y/.125)%2)*.06,y,.03],[q+(Math.round(y/.125)%2)*.06,y,.40+r()*.04],.062,.06,6,_gc.set(0x9a7450).multiplyScalar(.7+r()*.5).clone(),true);HF.sol(b,-w,w,0,.44);HF.end(b);},
   /* a corner bench in pine with a table: two sides against walls */
@@ -159,7 +156,7 @@ const NVPLANS={
       rail(-8.35,10.25,8.35,10.25);rail(-8.35,5.9,-8.35,10.25);rail(8.35,8.6,8.35,10.25);
       HFN.tub(b,e,-5.6,7.6,0);HX.bistro(e,3.6,8.4,b);HX.lounger(e,-1.2,8.6,b);{const k=b.solids.length;HX.lounger(e,.9,8.6,b);}
       /* a brazier, and snow left lying in the corners */
-      e.tube([6.6,.0,9.2],[6.6,.42,9.2],.30,.40,12,0x26282c);e.tube([6.6,.40,9.2],[6.6,.41,9.2],.36,.36,12,0x3a1a10,true);nvFire(g,6.6,.36,9.2,0,.5,.5);b.solids.push([6.25,6.95,8.85,9.55]);for(const q of[-8.05,8.0])e.box(q-.25,0,9.6,q+.3,.16,10.15,NVH.snow);}},
+      e.tube([6.6,.0,9.2],[6.6,.42,9.2],.30,.40,12,0x26282c);e.tube([6.6,.40,9.2],[6.6,.41,9.2],.36,.36,12,0x3a1a10,true);nvFire(g,6.6,.40,9.2,0,.62,.62,{round:4});b.solids.push([6.25,6.95,8.85,9.55]);for(const q of[-8.05,8.0])e.box(q-.25,0,9.6,q+.3,.16,10.15,NVH.snow);}},
    {y:3.12,fy:3.12,ch:2.45,trim:0x8a6440,amb:0x6e604c,lampC:0xffd6a0,bal:5.82,
     rooms:[{x0:-8,x1:2.9,z0:-1.6,z1:5.5,void:1,wall:W},{x0:-2.2,x1:2.9,z0:-5.5,z1:-1.6,floor:OAK,wall:W,open:2.45},{x0:-8,x1:-2.2,z0:-5.5,z1:-1.6,floor:OAK,wall:W,ceil:0xc9a678},{x0:2.9,x1:8,z0:-5.5,z1:-2.9,floor:[2,0x8f9ca0],wall:T,ceil:0xf0ece2},{x0:2.9,x1:8,z0:-2.9,z1:5.5,floor:OAK,wall:W,ceil:0xc9a678}],
     walls:[{ax:'x',at:5.65,a:-8,b:8,ea:.3,eb:.3,out:1,top:2.6,h:[hWin(-7.4,-5.2,.35,2.2,{bar:false,n:1}),hWin(-4.95,-2.6,.35,2.25,{bar:false,n:1}),hWin(-2.35,-.12,.35,2.25,{bar:false,n:1}),hWin(.12,2.35,.35,2.25,{bar:false,n:1}),hWin(3.4,5.8,.3,2.2,{bar:false,n:1}),hDoor(6.2,7.3,{hi:'b',s:-1,c:0x4a3020,n:'the balcony door',glass:1},{y1:2.15,k:'glass'})]},
@@ -239,7 +236,7 @@ const NVPLANS={
       b.st(7);for(const z of[-1.8,.0,1.8]){b.tube([-2.1,h0-.05,z],[2.58,h0-.05,z],.10,.10,8,0x7a5636);b.tube([-1.9,top(-1.9)-.1,z],[2.6,top(2.6)-.08,z],.07,.07,6,0x7a5636);}b.tube([-1.95,top(-1.9)-.12,-3.4],[-1.95,top(-1.9)-.12,2.8],.11,.11,8,0x7a5636);
       /* kitchen end */
       HF.kitchen(b,-.4,-3.4,0,1.45,{c:0x9a4a3a,sink:.05,hob:.95,kettle:-.85,up:false,gap:[-.86,.86],tile:0xe9e2cc,top:0xb08450,fr:1,frc:0xd8d2be});HFN.bells(b,-1.65,1.62,-3.38,0,3);
-      HF.stove(b,2.58,-1.75,-Math.PI/2,3.4);nvFire(g,2.58-.55,.34,-1.75,-Math.PI/2,.40,.32);
+      HF.stove(b,2.58,-1.75,-Math.PI/2,3.4);
       /* the window seat, long enough to lie on, looking at the lake */
       b.st(7);b.box(-1.95,0,2.18,1.05,.42,2.8,0x9a7048);for(const x of[-1.2,-.45,.3])b.box(x-.3,.08,2.165,x+.3,.36,2.18,0x8a6038,true);b.st(3);b.box(-1.93,.42,2.18,1.03,.52,2.78,0x3f6f86,true);b.ball(-1.65,.68,2.55,.19,0xc4523e,.17);b.ball(.75,.68,2.55,.19,0xf0ece2,.17);b.ball(.45,.66,2.6,.16,0xd8b45a,.15);for(const x of[-1.35,-.45,.35])b.seat(x,2.42,0,.52,true);b.solids.push([-1.95,1.05,2.2,2.8]);
       HF.sofa(b,-1.2,-.85,Math.PI/2*0+0,0x6a7a5a,.8);HFN.skin(b,-.95,-.45,0,.52,.36,.3);HF.rug(b,-1.75,1.5,-.2,1.7,0x9a3f34,0xe0d2ac);HF.low(b,-.4,.75,.40,0x7a5636);hSet(g,-.4,.46,.72);
@@ -281,7 +278,7 @@ const NVPLANS={
     furnish(b,g,e,r){
       HF.kitchen(b,-1.05,-3.2,0,1.2,{c:0x4a5f6a,sink:.1,kettle:-.55,up:false,gap:[-.36,.92],tile:0xe6dcc0,top:0x8a5c36,fr:1,frc:0xe6dcc0});
       /* the range takes up most of one wall, with the tin bath pulled up to it */
-      HF.hearth(b,1.9,-.75,-Math.PI/2,2.3,true);nvFire(g,1.9-.70,.26,-.75-.34,-Math.PI/2,.34,.22);b.st(6);b.box(1.9-.668,.26,-.75-.56,1.9-.655,.52,-.75-.12,0xff7a2a,true);HFN.tin(b,.62,-.75,-Math.PI/2);HFN.lampM(b,1.62,1.54,-1.5);HFN.lampM(b,1.62,1.54,.0);
+      HF.hearth(b,1.9,-.75,-Math.PI/2,2.3,true);nvFire(g,1.9-.70,.26,-.75-.34,-Math.PI/2,.34,.22,{glow:0,noEmbers:true});b.st(6);b.box(1.9-.668,.26,-.75-.56,1.9-.655,.52,-.75-.12,0xff7a2a,true);HFN.tin(b,.62,-.75,-Math.PI/2);HFN.lampM(b,1.62,1.54,-1.5);HFN.lampM(b,1.62,1.54,.0);
       b.st(7);for(let x=-2.1;x<1.9;x+=1.0)b.box(x-.10,2.08,-3.2,x+.10,2.3,2.7,0x4a3424,true);for(const x of[-5.6,-4.4,-3.2])b.box(x-.10,2.08,-.7,x+.10,2.3,2.7,0x4a3424,true);
       HF.sofa(b,-1.72,.0,0,0x7a4a38,.62);HF.rug(b,-1.9,.0,.95,2.4,0x6a2c38,0xc9a96a);HF.table(b,1.15,1.95,.55,.40,0x8a5f3a,[[-.75,0,-Math.PI/2],[0,-.68,Math.PI]]);hSet(g,1.15,.80,1.95);HF.pegs(b,-2.4,.75,Math.PI/2,0x2a2c30);HF.curtain(b,'x',2.68,-.3,1.2,.7,2.05,-1,0xd8a23a);HF.curtain(b,'x',2.68,-5.2,-3.8,.7,2.05,-1,0xd8a23a);
       /* what the house was built on: picks, helmets with lamps, a lump of what they were after, and the canary */
