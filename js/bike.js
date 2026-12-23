@@ -23,7 +23,7 @@ function mirGeo(u0,u1){const g=new THREE.PlaneGeometry(.12,.046);const uv=g.attr
   const arc=new THREE.Mesh(new THREE.TorusGeometry(.26,.008,6,40,Math.PI),new THREE.MeshBasicMaterial({color:0x0a0a10}));arc.position.set(0,-.42,-.98);bike.add(arc);arc.userData.proxy=1;
   const scr=new THREE.Mesh(new THREE.PlaneGeometry(.6,.3),new THREE.MeshBasicMaterial({color:0x8899cc,transparent:true,opacity:.08,side:THREE.DoubleSide}));scr.position.set(0,-.55,-.95);scr.rotation.x=-.5;bike.add(scr);scr.userData.proxy=1;
 }
-const dashC=document.createElement('canvas');dashC.width=512;dashC.height=256;const dctx=dashC.getContext('2d');
+const dashC=document.createElement('canvas');dashC.width=1024;dashC.height=512;const dctx=dashC.getContext('2d');dctx.scale(2,2);
 const dashT=new THREE.CanvasTexture(dashC);dashT.anisotropy=renderer.capabilities.getMaxAnisotropy();
 const dash=new THREE.Mesh(new THREE.PlaneGeometry(.4,.2),new THREE.MeshBasicMaterial({map:dashT}));dash.position.set(0,-.51,-.8);dash.rotation.x=-.5;bike.add(dash);
 bike.position.set(0,-.06,-.12);bike.scale.setScalar(.85);

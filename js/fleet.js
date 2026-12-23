@@ -154,7 +154,7 @@ const flScrews=(b,x,s,L)=>{b.ink('chr');for(const[z,y]of L)b.rod([x,y,z],[x+s*.0
 
 const FLSPEC={
 /* 1931: a tank like a shoebox slung between two rails, no springs at the back, girders at the front */
-lapwing(S){const{B,F,T,A,G,X,Y}=S,R=.345,rz=.66,fz=-.76;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.98,-.445],rake:.44,hip:[.905,.40],lean:.10,fpl:-.03,foot:[.20,.385,.02],down:[-.36,.10,.12],grip:{at:[.385,1.12,-.30],dir:[.90,-.03,.42],inv:1},dash:[1.200,-.440],gps:[-.262,1.225,-.41,.28],
+lapwing(S){const{B,F,T,A,G,X,Y}=S,R=.345,rz=.66,fz=-.76;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.98,-.445],rake:.44,hip:[.905,.40],lean:.10,fpl:-.03,foot:[.20,.385,.02],down:[-.36,.10,.12],grip:{at:[.385,1.12,-.30],dir:[.90,-.03,.42],inv:1},dash:[1.200,-.440],
     mir:{at:[.40,1.33,-.42],w:.062,h:.062,p:2,from:[.335,1.13,-.36]},lid:[0,.965,.36],box:[0,.865,.72],tilt:.11,rim:'blk'});
   S.WF=flWheel(R,.040,{rim:'blk',n:20,drum:.070,ds:-1,hub:.034,hw:.045});S.WR=flWheel(R,.043,{rim:'blk',n:20,drum:.080,ds:-1,hub:.036,hw:.05});
   /* frame: a bicycle that ate its greens */
@@ -198,7 +198,7 @@ lapwing(S){const{B,F,T,A,G,X,Y}=S,R=.345,rz=.66,fz=-.76;Object.assign(S.cfg,{R,R
   S.tune={ex:[[[.135,.257,.24],[.135,.262,.50],.0455]],spr:[[[0,.70,-.600],[0,.935,-.545],.041,'F']],fork:[[[.074,.56,-.655],[.074,.42,-.715],.0155],[[-.074,.56,-.655],[-.074,.42,-.715],.0155]],drum:[.075,.05,-1],scr:[.10,.075],pod:[.02,.625,.13,.038]};},
 
 /* 1959: the scooter */
-pippin(S){const{B,F,T,A,G,X,Y}=S,R=.228,rz=.56,fz=-.66;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.86,-.47],rake:.42,hip:[.855,.34],lean:.03,fpl:-.05,foot:[.13,.395,-.13],down:[-.37,.10,.08],grip:{at:[.345,1.085,-.36],dir:[.95,.0,.30]},dash:[1.225,-.440],gps:[-.258,1.215,-.39,.28],
+pippin(S){const{B,F,T,A,G,X,Y}=S,R=.228,rz=.56,fz=-.66;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.86,-.47],rake:.42,hip:[.855,.34],lean:.03,fpl:-.05,foot:[.13,.395,-.13],down:[-.37,.10,.08],grip:{at:[.345,1.085,-.36],dir:[.95,.0,.30]},dash:[1.225,-.440],
     mir:{at:[.40,1.31,-.44],w:.058,h:.058,p:2,from:[.27,1.09,-.42]},lid:[0,.905,.30],box:[0,.835,.76],tilt:.03,centre:1});
   S.WF=flWheel(R,.052,{rim:'crm',disc:1,wall:1,hw:.05});S.WR=flWheel(R,.052,{rim:'crm',disc:1,wall:1,hw:.05});
   /* floor, with runners */
@@ -235,7 +235,7 @@ pippin(S){const{B,F,T,A,G,X,Y}=S,R=.228,rz=.56,fz=-.66;Object.assign(S.cfg,{R,Rf
   S.tune={ex:[[[.103,.175,.36],[.115,.175,.52],.0475]],spr:[[[.072,.30,-.585],[.072,.45,-.59],.0215,'F'],[[-.072,.30,-.585],[-.072,.45,-.59],.0215,'F']],fork:[[[0,.52,-.592],[0,.64,-.545],.0375]],drum:[.10,.052,-1],scr:[.10,.090],pod:[-.128,.32,.40,.040]};},
 
 /* 1954: the twin everybody's uncle had */
-nightjar(S){const{B,F,T,A,G,X,Y}=S,R=.335,rz=.69,fz=-.735;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.98,-.44],rake:.45,hip:[.93,.41],lean:.17,fpl:-.02,foot:[.215,.405,.09],down:[-.37,.10,.17],grip:{at:[.385,1.145,-.305],dir:[.93,.01,.34]},dash:[1.220,-.420],gps:[-.262,1.245,-.38,.28],
+nightjar(S){const{B,F,T,A,G,X,Y}=S,R=.335,rz=.69,fz=-.735;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.98,-.44],rake:.45,hip:[.93,.41],lean:.17,fpl:-.02,foot:[.215,.405,.09],down:[-.37,.10,.17],grip:{at:[.385,1.145,-.305],dir:[.93,.01,.34]},dash:[1.220,-.420],
     mir:{at:[.42,1.355,-.40],w:.066,h:.066,p:2,from:[.33,1.155,-.36]},lid:[0,1.0,.34],box:[0,.90,.76],tilt:.12});
   S.WF=flWheel(R,.050,{n:20,drum:.092,ds:-1,dc:'alu'});S.WR=flWheel(R,.054,{n:20,drum:.092,ds:-1});
   B.ink('blk');B.rod([0,.985,-.43],[0,.86,.18],.020);B.rod([0,.80,-.40],[0,.36,-.30],.019);B.rod([0,.86,.16],[0,.36,.17],.019);B.turn([0,.76,-.375],[0,.90,-.435],[[0,.030],[.21,.030]],14);
@@ -274,7 +274,7 @@ nightjar(S){const{B,F,T,A,G,X,Y}=S,R=.335,rz=.69,fz=-.735;Object.assign(S.cfg,{R
   S.tune={ex:[-1,1].map(s=>[[s*.1615,.292,.41],[s*.165,.306,.67],.050]),spr:[-1,1].map(s=>[[s*.120,.57,.592],[s*.1185,.78,.529],.0345]),fork:[-1,1].map(s=>[[s*.095,.563,-.638],[s*.095,.42,-.700],.0295]),drum:[.105,.055,-1],scr:[.16,.13],pod:[.05,.695,.10,.040],two:1};},
 
 /* 1964: long, low and in a rush */
-firecrest(S){const{B,F,T,A,G,X,Y}=S,R=.330,rz=.70,fz=-.715;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.93,-.455],rake:.42,hip:[.905,.50],lean:.62,fpl:.33,foot:[.205,.475,.36],down:[-.36,.10,.30],grip:{at:[.335,1.040,-.475],dir:[.93,-.10,.28],pitch:-.06},dash:[1.125,-.520],gps:[-.268,1.135,-.485,.26],
+firecrest(S){const{B,F,T,A,G,X,Y}=S,R=.330,rz=.70,fz=-.715;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.93,-.455],rake:.42,hip:[.905,.50],lean:.62,fpl:.33,foot:[.205,.475,.36],down:[-.36,.10,.30],grip:{at:[.335,1.040,-.475],dir:[.93,-.10,.28],pitch:-.06},dash:[1.125,-.520],
     mir:{at:[.41,1.265,-.555],w:.060,h:.060,p:2,from:[.30,1.045,-.50]},lid:[0,.965,.42],box:[0,.955,.80],tilt:.12});
   S.WF=flWheel(R,.050,{n:20,rim:'sil',drum:.112,ds:-1,dc:'alu'});S.WR=flWheel(R,.055,{n:20,rim:'sil',drum:.092,ds:-1,dc:'alu'});
   /* featherweight frame: two loops */
@@ -308,7 +308,7 @@ firecrest(S){const{B,F,T,A,G,X,Y}=S,R=.330,rz=.70,fz=-.715;Object.assign(S.cfg,{
   S.tune={ex:[-1,1].map(s=>[[s*.1745,.340,.44],[s*.180,.362,.70],.053]),spr:[-1,1].map(s=>[[s*.1275,.46,.645],[s*.1235,.68,.578],.0335]),fork:[-1,1].map(s=>[[s*.098,.60,-.618],[s*.098,.44,-.677],.0305]),drum:[.122,.055,-1],scr:[.12,.095],pod:[.062,.705,.135,.044],two:1};},
 
 /* 1938: the big single with a chair on the left */
-packhorse(S){const{B,F,T,A,G,X,Y}=S,R=.340,rz=.69,fz=-.755;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.97,-.45],rake:.42,hip:[.915,.40],lean:.12,fpl:-.02,foot:[.21,.395,.05],down:null,grip:{at:[.395,1.140,-.300],dir:[.92,-.01,.38]},dash:[1.205,-.440],gps:[-.262,1.235,-.40,.28],
+packhorse(S){const{B,F,T,A,G,X,Y}=S,R=.340,rz=.69,fz=-.755;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.97,-.45],rake:.42,hip:[.915,.40],lean:.12,fpl:-.02,foot:[.21,.395,.05],down:null,grip:{at:[.395,1.140,-.300],dir:[.92,-.01,.38]},dash:[1.205,-.440],
     mir:{at:[.42,1.345,-.41],w:.064,h:.064,p:2,from:[.33,1.15,-.36]},lid:[0,.975,.36],box:[-.90,.595,.30],tilt:0,chair:1});
   S.WF=flWheel(R,.050,{rim:'blk',n:20,drum:.085,ds:-1});S.WR=flWheel(R,.054,{rim:'blk',n:20,drum:.092,ds:-1});
   B.ink('blk');B.rod([0,.98,-.43],[0,.83,.24],.020);B.rod([0,.78,-.40],[0,.33,-.31],.019);B.rod([0,.84,.23],[0,.33,.16],.018);B.turn([0,.74,-.375],[0,.90,-.43],[[0,.030],[.23,.030]],14);
@@ -352,7 +352,7 @@ packhorse(S){const{B,F,T,A,G,X,Y}=S,R=.340,rz=.69,fz=-.755;Object.assign(S.cfg,{
   S.tune={ex:[[[.155,.273,.32],[.155,.281,.58],.053]],spr:[-1,1].map(s=>[[s*.097,.40,-.710],[s*.093,.60,-.645],.0305,'F']),fork:[-1,1].map(s=>[[s*.086,.70,-.585],[s*.0885,.55,-.624],.0205]),drum:[.095,.055,-1],scr:[.12,.085],pod:[0,.65,.12,.044]};},
 
 /* 1949: the armchair */
-wayfarer(S){const{B,F,T,A,G,X,Y}=S,R=.340,rz=.80,fz=-.83;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.98,-.47],rake:.50,hip:[.900,.45],lean:.02,fpl:-.06,foot:[.27,.355,-.16],down:[-.40,.10,.10],grip:{at:[.425,1.155,-.245],dir:[.86,-.04,.50]},dash:[1.195,-.400],gps:[-.285,1.225,-.34,.30],
+wayfarer(S){const{B,F,T,A,G,X,Y}=S,R=.340,rz=.80,fz=-.83;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.98,-.47],rake:.50,hip:[.900,.45],lean:.02,fpl:-.06,foot:[.27,.355,-.16],down:[-.40,.10,.10],grip:{at:[.425,1.155,-.245],dir:[.86,-.04,.50]},dash:[1.195,-.400],
     mir:{at:[.45,1.345,-.36],w:.072,h:.060,p:2.4,from:[.36,1.165,-.33]},lid:[0,.955,.42],box:[0,.905,.90],tilt:.11});
   S.WF=flWheel(R,.062,{n:20,wall:1,drum:.105,ds:-1,dc:'blk'});S.WR=flWheel(R,.066,{n:20,wall:1,drum:.105,ds:-1,dc:'blk'});
   B.ink('blk');B.rod([0,.98,-.45],[0,.80,.26],.022);for(const s of[-1,1]){B.pipe([[s*.02,.80,-.42],[s*.07,.55,-.40],[s*.085,.27,-.30],[s*.09,.235,.0],[s*.095,.26,.28],[s*.11,R,rz]],.018,8,30);B.rod([s*.04,.80,.26],[s*.11,R+.03,rz],.016);B.ink('nic').rod([s*.10,R,rz],[s*.155,R,rz],.022,.018,8);B.ink('blk');B.turn([s*.125,.46,rz-.03],[0,1,-.10],[[0,.034],[.01,.038],[.22,.038],[.24,.026]],16);B.ink('chr');B.rod([s*.125,.36,rz-.02],[s*.125,.50,rz-.035],.020,.020,12);B.ink('blk');}B.rod([0,.80,.25],[0,.30,.20],.018);B.turn([0,.74,-.375],[0,.90,-.45],[[0,.033],[.25,.033]],14);
@@ -388,7 +388,7 @@ wayfarer(S){const{B,F,T,A,G,X,Y}=S,R=.340,rz=.80,fz=-.83;Object.assign(S.cfg,{R,
   S.tune={ex:[[[.176,.245,.37],[.176,.245,.52],.050],[[.178,.370,.37],[.178,.370,.52],.050]],spr:[-1,1].map(s=>[[s*.125,.49,rz-.033],[s*.125,.67,rz-.051],.0405]),fork:[-1,1].map(s=>[[s*.115,.57,-.707],[s*.115,.42,-.787],.0365]),drum:[.115,.060,-1],pod:[.137,.625,-.09,.056,1],top:1};},
 
 /* new: the odd one out */
-corvane(S){const{B,F,T,A,G,X,Y}=S,R=.315,Rf=.31,rz=.70,fz=-.72;Object.assign(S.cfg,{R,Rf,rz,fz,hp:[.97,-.43],rake:.40,hip:[.965,.44],lean:.50,fpl:.24,foot:[.205,.485,.31],down:[-.38,.10,.24],grip:{at:[.360,1.155,-.405],dir:[.95,-.03,.26],end:'blk',lev:'blk',clamp:'blk',pitch:-.03},dash:[1.195,-.495],gps:[-.268,1.215,-.445,.26],
+corvane(S){const{B,F,T,A,G,X,Y}=S,R=.315,Rf=.31,rz=.70,fz=-.72;Object.assign(S.cfg,{R,Rf,rz,fz,hp:[.97,-.43],rake:.40,hip:[.965,.44],lean:.50,fpl:.24,foot:[.205,.485,.31],down:[-.38,.10,.24],grip:{at:[.360,1.155,-.405],dir:[.95,-.03,.26],end:'blk',lev:'blk',clamp:'blk',pitch:-.03},dash:[1.195,-.495],
     mir:{at:[.445,1.365,-.52],w:.092,h:.050,p:3.2,from:[.30,1.150,-.43],col:'mat'},lid:[0,1.040,.34],box:[0,1.045,.76],tilt:.13});
   S.WF=flWheel(Rf,.060,{cast:1,rim:'mat',big:1,hw:.05,sq:.98});S.WR=flWheel(R,.080,{cast:1,rim:'mat',hw:.07,sq:1.12});S.WR.ink('ti').turn([.085,0,0],[1,0,0],[[0,.075],[0,.110],[.006,.110],[.006,.075]],26);
   /* a flat-sided panel from [x,y,z] corners */
@@ -456,16 +456,15 @@ function makeFleetBike(opts){const k=opts.kind,G=fleetGeo(k),c=G.c,g=new THREE.G
   for(const s of[-1,1]){const M=gripMat(s,c.grip.at,c.grip.dir,c.grip.pitch);M.premultiply(new THREE.Matrix4().setPosition(-c.Y0[0],-c.Y0[1],-c.Y0[2]));gripM.push(M);
     if(opts.gloves){const h=riderHand(s);M.decompose(h.position,h.quaternion,h.scale);hands.push(h);yoke.add(h);}
     const m=c.mir,q=add(yoke,G.mir,mat,m.at[0]*s,m.at[1]-c.Y0[1],m.at[2]-c.Y0[2]);q.rotation.y=s*-.16;soft.mirs.push(q);const gl=new THREE.Mesh(flMirrorGlass(s,m.w,m.h,m.p),opts.mirrorGlass?mirMat:flMirF);gl.position.z=.0065;q.add(gl);}
-  if(opts.dash){/* the same bracket and dash as the starter (mybike.js), and js/gauges.js if it's there */
-    const V=(x,y,z)=>new THREE.Vector3(x,y,z),a=V(0,.05,.05),b=V(0,.14,.11),st=add(yoke,new THREE.CylinderGeometry(.016,.016,a.distanceTo(b),8),new THREE.MeshLambertMaterial({color:0x1b1c22}));st.position.copy(a).add(b).multiplyScalar(.5);st.quaternion.setFromUnitVectors(V(0,1,0),b.sub(a).normalize());
-    let dg;if(typeof makeDash==='function')dg=makeDash(opts);else{dg=new THREE.Group();add(dg,new THREE.BoxGeometry(.33,.18,.03),new THREE.MeshLambertMaterial({color:0x55596a}),0,0,-.017);add(dg,new THREE.PlaneGeometry(.3,.15),new THREE.MeshBasicMaterial({map:opts.dash}),0,0,.001);}
-    dg.position.set(0,.17,.12);dg.rotation.x=-.45;yoke.add(dg);}
+  /* the same bracket as the starter, and whatever gauges are fitted (gauges.js) */
+  let dg=null;if(opts.dash){const a=new THREE.Vector3(0,.05,.05),b=new THREE.Vector3(0,.14,.11),st=add(yoke,new THREE.CylinderGeometry(.016,.016,a.distanceTo(b),8),new THREE.MeshLambertMaterial({color:0x1b1c22}));st.position.copy(a).add(b).multiplyScalar(.5);st.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.sub(a).normalize());
+    dg=makeDash({dash:opts.dash,grey:new THREE.MeshLambertMaterial({color:0x55596a})});dg.position.set(0,.17,.12);dg.rotation.x=-.45;yoke.add(dg);}
   /* the parcel: a wicker hamper with straps on the carrier, or down in the chair */
   const box=new THREE.Group();box.position.set(...c.box);g.add(box);const crate=add(box,c.chair?flHamper(.36,.30,.34):flHamper(.40,.31,.36)),labelC=document.createElement('canvas');labelC.width=256;labelC.height=128;const labelT=new THREE.CanvasTexture(labelC),dm=new THREE.MeshLambertMaterial({map:labelT}),bw=c.chair?.36:.40,bd=c.chair?.34:.36;
   for(const s of[-1,1]){const q=add(box,flLabelG,dm,s*(bw/2+.006),.165,0);q.rotation.y=s*Math.PI/2;}add(box,flLabelG,dm,0,.165,bd/2+.006);box.visible=false;
   let standMesh=null;if(opts.stand&&!c.chair){const b=new BB();b.ink('blk');if(c.centre)for(const s of[-1,1])b.rod([s*.06,.20,.22],[s*.14,.006,.10],.011);else{b.rod([-.10,.30,.10],[-.27,.030,.17],.012);b.cube(-.275,.026,.172,.05,.008,.03);}standMesh=add(g,b.build());}
   g.userData.lid=c.lid;
-  return{g,kind:k,soft,fh,ind,hands,gripM,bodyMat:mat,standMesh,steer,front,rear,R:c.R,crate,yoke,rake,fs,box,labelC,labelT,cargo:null,tilt:c.tilt,plate:c.plate,ride:{hip:c.hip,lean:c.lean,fpl:c.fpl,foot:c.foot,down:c.down},gps:c.gps,tunePts:G.tune};}
+  return{g,kind:k,soft,fh,ind,hands,gripM,bodyMat:mat,standMesh,steer,front,rear,R:c.R,crate,yoke,rake,fs,dash:dg,box,labelC,labelT,cargo:null,tilt:c.tilt,plate:c.plate,ride:{hip:c.hip,lean:c.lean,fpl:c.fpl,foot:c.foot,down:c.down},tunePts:G.tune};}
 const flMirF=new THREE.MeshBasicMaterial({color:0x8fa3b8}),flLabelG=new THREE.PlaneGeometry(.26,.13);flLabelG.userData.keep=true;
 const fleetH0=k=>({lapwing:[0,.985,-.655],pippin:[0,1.055,-.565],nightjar:[0,1.02,-.655],firecrest:[0,.985,-.650],packhorse:[0,.995,-.645],wayfarer:[0,.985,-.690]})[FLEET[k].id];
 const _fham=new Map();

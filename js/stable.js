@@ -11,7 +11,7 @@ const condOf=k=>k===FLT.on?{f:P.fuel,d:P.dmg}:{f:num(FLT.b[k]&&FLT.b[k].f,0,100,
 /* ---- changing bikes ---- */
 function rideBike(k){if(k===FLT.on||!FLT.own.includes(k))return;const old=OWNBIKE;FLT.b[FLT.on]={t:TUNELV,f:Math.round(P.fuel*10)/10,d:Math.round(P.dmg*10)/10};const t=tuneOf(k),c=condOf(k);
   FLT.on=k;TUNELV=t;BT=bikeNums(TUNELV);P.fuel=c.f;P.dmg=c.d;P.v=P.rev=P.revHold=0;if(P.limiter>=BT.limTop)P.limiter=0;saveBikes();
-  if(old){if(MYSELF){unhang(MYSELF.ride.g);unhang(MYSELF.lid);}useOwnBike();if(MYSELF){OWNBIKE.fp.g.add(MYSELF.ride.g);gloveBike(OWNBIKE.fp,LOOK[3]);}paintOwnBike();for(const q of[old.pk,old.fp])dropBike(q);old.lens.dispose();}
+  if(old){if(MYSELF){unhang(MYSELF.ride.g);unhang(MYSELF.lid);}useOwnBike();if(MYSELF){OWNBIKE.fp.g.add(MYSELF.ride.g);gloveBike(OWNBIKE.fp,LOOK[3]);}paintOwnBike();GAUGE.sets=GAUGE.sets.filter(q=>q.g!==old.pk.dash&&q.g!==old.fp.dash);for(const q of[old.pk,old.fp])dropBike(q);old.lens.dispose();}
   engineTone();radio.dirty=true;}
 /* off with the old, on with the new, behind a blink */
 function takeBike(k,at){closeBoard();blackout(()=>{if(at){AB.bike=-1;P.pos.set(at.x,surfaceH(at.x,at.z,at.y),at.z);P.yaw=at.yaw;}rideBike(k);sfx('gear-up',.6);note('Bike',bikeName(k)+(at?'. It\'s in the shop\'s parking':FLT.own.length>1?'. It\'s where the other one was':''));});}
@@ -61,7 +61,7 @@ let _bkT=6;function updateBikes(dt,live){shopFloor(dt);if(!live||(_bkT-=dt)>0)re
 
 /* ---- your mate's: a new one only when they change ---- */
 function matePlate(pl,bk){if(bk.plate){pl.position.set(0,bk.plate[0],bk.plate[1]+.002);pl.rotation.x=bk.plate[2];}else{pl.position.set(0,.571,1.021);pl.rotation.x=-.2;}}
-function rebikeMate(m,s){m.bike=s.bike;if(m.lid.parent)m.lid.parent.remove(m.lid);dropBike(m.bk);m.bk=bikeOf(s.bike,{head:m.lens,tail:tailM,stand:true,gloves:true,col:BIKECOLS[m.col][1]});gloveBike(m.bk,s.look[3]);m.bk.g.traverse(o=>{if(o.isMesh)o.castShadow=GFX.q>=2;});m.tilt.add(m.bk.g);matePlate(m.pl,m.bk);}
+function rebikeMate(m,s){m.bike=s.bike;if(m.lid.parent)m.lid.parent.remove(m.lid);dropBike(m.bk);m.bk=bikeOf(s.bike,{head:m.lens,tail:tailM,stand:true,gloves:true,col:BIKECOLS[m.col][1],dash:'still'});gloveBike(m.bk,s.look[3]);m.bk.g.traverse(o=>{if(o.isMesh)o.castShadow=GFX.q>=2;});m.tilt.add(m.bk.g);matePlate(m.pl,m.bk);}
 
 /* ---- what it sounds like: the same engine recordings, slowed or hurried, muffled, and given a beat for each bang ----
    The starter's go straight through, untouched. */

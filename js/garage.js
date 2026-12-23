@@ -29,6 +29,7 @@ function garageMenu(){const sh=P.inside,far=Math.hypot(P.pos.x-sh.x,P.pos.z-sh.z
   L.push({label:'Respray',sub:'Any colour you like, as long as we\'ve got it',price:'£60',off:P.cash<60,why:'Not enough cash',act:()=>openMenu('What colour?',BIKECOLS.map(([n,c],i)=>({label:n,sub:i===COOP.col?'That\'s what it is now':'',tag:' ',col:'#fff',off:i===COOP.col,act:()=>{P.cash-=60;ledger('Respray',-60);closeBoard();blackout(()=>{COOP.col=i;try{localStorage.setItem('lm-col',i);}catch(_){}paintOwnBike();note('Bank','£60 · Respray, '+n.toLowerCase());});}})))});
   if(FLT.own.length>1)L.push({label:'Your bikes',sub:'Leave this one with us and take another',price:'Free',act:()=>myBikesMenu(garageMenu)});
   L.push({label:'Tune the bike',sub:'Acceleration, top speed, braking, handling, turning',price:'From £90',act:()=>tuneMenu()});
+  L.push({label:'Change the gauges',sub:'Old clocks or modern screens. Fitted now: '+GAUGES[GAUGE.on].n.toLowerCase(),price:'From £70',act:()=>gaugeMenu()});
   openMenu(sh.name,L);}
 
 /* ---- the bank: borrow a bit, and a quarter of each delivery goes back until it's cleared ---- */
@@ -49,7 +50,7 @@ function bendBike(bk,d){const q=Math.round((d||0)/4);if(bk.bentQ===q)return;bk.b
   const c=bk.baseCol===undefined?bk.bodyMat.color.getHex():bk.baseCol;bk.baseCol=c;bk.bodyMat.color.setHex(c).lerp(_scuff,k*.55);}
 const _scuff=new THREE.Color(0x3a3632);
 /* an amber engine light on the dash, then a cracked screen */
-function dashDamage(D){const d=P.dmg;if(d>=35&&(d<65||(FX.time.value*2)%1<.6)){const x=296,y=180,c=d>=65?'#ff4a3a':'#ffb347';D.strokeStyle=D.fillStyle=c;D.lineWidth=4;D.strokeRect(x-15,y-9,28,19);D.fillRect(x-8,y-16,14,5);D.fillRect(x+13,y-4,7,10);D.fillRect(x-22,y-3,6,9);D.fillRect(x-1.5,y-5,4,8);D.fillRect(x-1.5,y+5,4,3);}
+function dashCracks(D){const d=P.dmg;
   if(d>=50){const r=mulberry(12);D.strokeStyle='rgba(220,230,240,.55)';D.lineWidth=1.6;const n=Math.floor((d-45)/9)+1;for(let i=0;i<n;i++){let x=400+r()*40,y=60+r()*20,a=r()*6.28;D.beginPath();D.moveTo(x,y);for(let k=0;k<6;k++){a+=(r()-.5)*.9;x+=Math.cos(a)*(18+r()*26);y+=Math.sin(a)*(12+r()*20);D.lineTo(x,y);}D.stroke();}}}
 
 /* ---- smoke ---- */

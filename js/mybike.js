@@ -125,13 +125,11 @@ function makeCourierBike(opts){
       else add(mir,new THREE.PlaneGeometry(.16,.085),mirFace,0,0,.017);
     }
   }
-  if(opts.dash){
+  let dg=null;if(opts.dash){
     tube(yoke,V(0,.08,.08),V(0,.14,.11),.016,black);
-    const dg=new THREE.Group();dg.position.set(0,.17,.12);dg.rotation.x=-.45;yoke.add(dg);
-    add(dg,new THREE.BoxGeometry(.33,.18,.03),grey,0,0,-.017);
-    add(dg,new THREE.PlaneGeometry(.3,.15),new THREE.MeshBasicMaterial({map:opts.dash}),0,0,.001);
+    dg=makeDash({dash:opts.dash,grey});dg.position.set(0,.17,.12);dg.rotation.x=-.45;yoke.add(dg);   /* gauges.js */
   }
-  return{g,soft,fh,ind,hands,bodyMat:body,standMesh,steer,front,rear,R,crate,yoke,box,labelC,labelT,cargo:null};
+  return{g,soft,fh,ind,hands,bodyMat:body,standMesh,steer,front,rear,R,crate,yoke,dash:dg,box,labelC,labelT,cargo:null};
 }
 
 /* what tuning adds (levels from js/tune.js): front discs, sports exhaust, screen, springs and forks, bar brace.

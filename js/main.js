@@ -198,33 +198,8 @@ function frame(now){
   if(W.gps&&P.gpsT<=0){P.gpsT=.16;drawGPS();if(P.foot)$('gpsHud').getContext('2d').drawImage(gpsC,0,0);else gpsT.needsUpdate=true;}
   dashTimer-=Math.max(dt,.016);
   if(dashTimer<=0){dashTimer=.1;
-    const D=dctx,F=(w,sz)=>w+' '+sz+'px Rubik, sans-serif';
-    D.fillStyle='#05070d';D.fillRect(0,0,512,256);D.strokeStyle='#1c2433';D.lineWidth=4;D.strokeRect(2,2,508,252);
-    const segs=32;for(let i=0;i<segs;i++){D.fillStyle=i<P.v/BT.rev*segs?(i>26?'#ff5a5a':'#5fe3ff'):'#1c2433';D.fillRect(20+i*14.8,16,10,16);}
-    const over=kmh>limNow+8;
-    D.textAlign='center';D.fillStyle=over?'#ff6a5a':'#fff';D.font=F('italic 900',118);D.fillText(kmh,190,152);
-    D.fillStyle=P.rev>.2?'#ff5fa8':'#ffb347';D.font=F('italic 900',52);D.fillText(P.rev>.2?'R':gear,330,100);
-    D.fillStyle='#5fe3ff';D.font=F('700',28);D.fillText('km/h',330,152);
-    D.fillStyle='#d8282a';D.beginPath();D.arc(446,92,44,0,7);D.fill();D.fillStyle='#fff';D.beginPath();D.arc(446,92,33,0,7);D.fill();
-    D.fillStyle='#111';D.font=F('900',limNow>99?28:34);D.fillText(limNow,446,104);
-    D.font=F('800',25);D.fillStyle=P.limiter?'#7cf2a0':'#6a7488';D.fillText(P.limiter?'LIM '+P.limiter:'LIM OFF',446,166);
-    /* headlight tell-tale: green dipped, blue full beam */
-    {const c=W.light===2?'#39435a':W.light?'#4a9dff':'#7cf2a0';D.strokeStyle=D.fillStyle=c;D.lineWidth=5;D.beginPath();D.arc(52,72,17,-Math.PI/2,Math.PI/2);D.closePath();W.light===2?D.stroke():D.fill();for(let k=0;k<4;k++){const y=59+k*8.6;D.beginPath();D.moveTo(42,y);D.lineTo(22,y+(W.light===1?0:6));D.stroke();}}
-    /* indicator tell-tales either side of the rev bar */
-    if(W.ind&&(FX.time.value*1.45)%1<.5){const s=W.ind,x=s<0?30:482;D.fillStyle='#05070d';D.fillRect(x-28,6,56,40);D.fillStyle='#4aff7a';D.beginPath();D.moveTo(x+s*24,25);D.lineTo(x,8);D.lineTo(x,17);D.lineTo(x-s*20,17);D.lineTo(x-s*20,33);D.lineTo(x,33);D.lineTo(x,42);D.fill();}
-    D.textAlign='left';D.fillStyle='#fff';D.font=F('italic 800',36);D.fillText(String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'),22,206);
-    /* cargo: an open crate, empty or with a parcel in it, coloured by condition */
-    {const x=140,y=184;const c=bikeLoaded()?(P.job.cond>70?'#7cf2a0':P.job.cond>40?'#ffd36a':'#ff6a5a'):'#4a5468';
-     D.strokeStyle=c;D.lineWidth=4;D.beginPath();D.moveTo(x,y);D.lineTo(x+6,y+24);D.lineTo(x+38,y+24);D.lineTo(x+44,y);D.stroke();
-     if(bikeLoaded()){D.fillStyle=c;D.fillRect(x+11,y-2,22,20);D.fillStyle='#05070d';D.fillRect(x+20,y-2,4,20);
-       D.fillStyle=c;D.font=F('800',20);D.textAlign='left';D.fillText(Math.round(P.job.cond)+'%',x+52,y+22);}}
-    D.textAlign='right';D.font=F('700',28);D.fillStyle=radio.st>=0?'#5fe3ff':'#6a7488';D.fillText(radioLabel(),490,206);
-    /* fuel gauge */
-    D.textAlign='left';D.font=F('800',22);D.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';D.fillText('FUEL',18,243);
-    D.fillStyle='#1c2433';D.fillRect(88,226,322,16);D.fillStyle=P.fuel<20?'#ff5a5a':'#ffb347';D.fillRect(88,226,322*P.fuel/100,16);
-    D.textAlign='right';D.fillText(Math.round(P.fuel)+'%',490,240);
-    dashDamage(D);
-    dashT.needsUpdate=true;}
+    drawDash({kmh,lim:limNow,gear,rev:P.rev>.2,hh,mm,bar:P.v/BT.rev});}
+  gaugeTick(dt);
   if(!P.foot&&(P.mirF=(P.mirF||0)+1)%2===0){const sv=rainL.visible;renderer.setRenderTarget(mirRT);renderer.render(scene,rearCam);renderer.setRenderTarget(null);rainL.visible=sv;}
   if(window.spinWheels)spinWheels(dt);animOwnBike(dt);
   cullTileExtras(camera);
