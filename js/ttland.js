@@ -70,9 +70,7 @@ ttLater(function*(){
   /* the river itself, below the big falls, is in js/ttkayak.js */
   const disc=(x,z,y,rx,rz,far,f)=>{const pos=[0,y,0],aw=[0,0,0],idx=[],n=48;for(let r=1;r<=4;r++)for(let k=0;k<n;k++){const a=k/n*6.2832,q=r/4;pos.push(Math.cos(a)*rx*q,y,Math.sin(a)*rz*q);aw.push(Math.cos(a)*q*.6,Math.sin(a)*q*rz*.15,f?f(Math.cos(a)*rx*q,Math.sin(a)*rz*q):0);if(r===1)idx.push(0,1+(k+1)%n,1+k);else{const o=1+(r-2)*n,i=1+(r-1)*n,m=(k+1)%n;idx.push(o+k,o+m,i+k,o+m,i+m,i+k);}}ttWaterMesh(pos,aw,idx,x,z,far);};
   disc(TTLAKE.x,TTLAKE.z,TTLAKE.y,TTLAKE.rx*1.12,TTLAKE.rz*1.14,4200);for(const w of TTHOLES)disc(w.x,w.z,w.y,w.rx*1.15,w.rz*1.15,2200);
-  disc(TTCUR.x,TTCUR.z+10,TTCUR.y,TTCUR.r+7,TTCUR.r+3,1400,(x,z)=>smooth(13,2,Math.hypot(x*.7,z+15)));
-  /* the big pool is a circle, whatever the ribbon does there */
-  disc(TTRIV[0].x,TTRIV[0].z,TTRIV[0].y+.02,39,39,2700,(x,z)=>smooth(46,8,Math.hypot(x*.8,z+28)));});
+  disc(TTCUR.x,TTCUR.z+10,TTCUR.y,TTCUR.r+7,TTCUR.r+3,1400,(x,z)=>smooth(13,2,Math.hypot(x*.7,z+15)));});
 
 /* ---- 5. the falls. Falling water is a curved sheet, streaked by the shader and torn at the edges. aW: [across, metres fallen, how thick] ---- */
 const TTFALLM=worldFX(new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,side:THREE.DoubleSide,depthWrite:false}),{key:'ttfall',vert:'attribute vec3 aW;varying vec3 vW;',vertMain:`vW=aW;transformed.x+=sin(uTime*1.7+aW.y*.11)*.012*aW.y;`,frag:'varying vec3 vW;',
@@ -95,7 +93,7 @@ ttLater(function*(){
   const L=TTLIP,P=TTRIV[0],drop=L.y-P.y;for(const[w0,w1,o,th,dy,ph]of[[12.6,15.5,25,1,0,0],[10.5,13,27.5,.8,-.1,2],[13.4,19,22,.45,-.2,4]])ttStat(ttSheet(L.x,L.y+dy,L.z+3.5,w0,w1,drop,o,th,16,26,ph),L.x,L.z,5200);yield;
   /* rock on either side of the lip, and teeth in the middle of it */
   {const g=new GB();for(const[x0,x1,y0,y1,z0,z1,s]of[[-31,-12.6,-16,2.2,-9,8.5,1],[12.9,32,-19,2.6,-9,8,5],[-2.6,-.4,-6,.9,1,6,9],[3.6,5.2,-5,.7,1,5.6,13],[-26,-15,-46,-18,-2,9.5,17],[16,27,-60,-22,-2,10,21]]){ttSlab(g,x0,x1,y0,y1,z0,z1,0xa85a34,s);yield;}
-    const r=mulberry(99);for(let i=0;i<34;i++){const a=(r()*.94+.53)*Math.PI*2*(i%2?1:-1),d=30+r()*11,s=.8+r()*2.6;if(Math.cos(a)<-.55&&i%3)continue;const q=new THREE.IcosahedronGeometry(s,1),M=new THREE.Matrix4().makeRotationY(r()*6).setPosition(P.x+Math.sin(a)*d-L.x,P.y-L.y-.2+s*.15,P.z+Math.cos(a)*d-L.z);q.scale(1.2,.8,1);g.geo(q,(c,x,y,z)=>c.set(0x8a4e32).multiplyScalar(.7+.4*vnoise(x,z+y)),M);}
+    const r=mulberry(99);for(let i=0;i<34;i++){const a=(r()*.94+.53)*Math.PI*2*(i%2?1:-1),d=30+r()*11,s=.8+r()*2.6;if(Math.cos(a)<-.55&&i%3)continue;if(Math.cos(a)>.70){/* the way out, for kayaks (the same line's in ttkayak.js) */r();continue;}const q=new THREE.IcosahedronGeometry(s,1),M=new THREE.Matrix4().makeRotationY(r()*6).setPosition(P.x+Math.sin(a)*d-L.x,P.y-L.y-.2+s*.15,P.z+Math.cos(a)*d-L.z);q.scale(1.2,.8,1);g.geo(q,(c,x,y,z)=>c.set(0x8a4e32).multiplyScalar(.7+.4*vnoise(x,z+y)),M);}
     const m=new THREE.Mesh(g.build(),TTROCKM);m.castShadow=m.receiveShadow=true;m.position.set(L.x,L.y,L.z);ttStat(m,L.x,L.z,4200);}yield;
   TTMIST.big=ttSpray(110,P.x,P.y-1,P.z-26,26,15,62,32,.115);
   /* the rainbow: seven thin rings, stood facing you */
