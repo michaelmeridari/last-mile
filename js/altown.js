@@ -173,7 +173,7 @@ alLater(function*(){const p=POSTS.find(p=>p.to==='Yunhai');if(!p)return;p.m.visi
   ALK.box(b,-1.1,12.3,-1.1,1.1,14.1,1.1,0xc88f38,1,.3);for(const s of[0,1,2,3])ALK.side(b,s*Math.PI/2,()=>ALK.hole(b,0,12.95,1.1,.8,.75,ALC.trim[0],.77));ALK.gable(b,1.1,1.1,14.1,.9,.35,0x86402f,10,.7,0xc88f38,1);
   for(const e of[-1,1]){ALK.box(b,Math.min(e*.35,e*(H-.3)),.03,-e*4.8-.25,Math.max(e*.35,e*(H-.3)),.06,-e*4.8+.25,0xf0eee4);b.tube([e*(W+2.2),-1,-7],[e*(W+2.2),10.5,-7],.10,.06,7,0xe8dcc0,true);}
   const m=new THREE.Mesh(b.build(),alMat);m.castShadow=GFX.q>=1;m.receiveShadow=true;m.position.set(p.x,p.y,p.z);m.rotation.y=p.rot;alStat(m,p.x,p.z,4200);yield;
-  {const L=[];for(const e of[-1,1]){const[x,z]=p.W2(e*(W+2.2),-7);[0,1,2].forEach(k=>L.push([x-p.x,10.2-k*.62,z-p.z,3.6,.6,[0x2f4fa8,0xd9a441,0x2f4fa8][k],.2]));}alStreamers(L,.86,.51,p.x,p.y,p.z,2600);}
+  {const L=[];for(const e of[-1,1]){const[x,z]=p.W2(e*(W+2.2),-7);[0,1,2].forEach(k=>L.push([x-p.x,10.2-k*.62,z-p.z,3.6,.6,[0x1c2c5c,0xf4f2ea,0x1c2c5c][k],.2]));}alStreamers(L,.86,.51,p.x,p.y,p.z,2600);}
   /* the turning place, with a larch in the middle to go round */
   const S=ALSITES.gate,q=new GB(true),X0=55852,X1=55944,Z0=p.z+H-.1,Z1=S.z+24,n=8;q.fd=[0,0,11,.5];const cx=(X0+X1)/2,cz=(Z0+Z1)/2,hw=(X1-X0)/2,hd=(Z1-Z0)/2,R=16,P_=[];for(const[a,c,t]of[[1,1,0],[-1,1,1]])for(let k=0;k<=n;k++){const u=(t+k/n)*Math.PI/2;P_.push([a*(hw-R)+Math.cos(u)*R,c*(hd-R)+Math.sin(u)*R]);}P_.push([-hw,-hd],[hw,-hd]);
   for(let i=0;i<P_.length;i++){const A=P_[i],B=P_[(i+1)%P_.length],f=v=>[v[0],v[1],11,.5];q.tri([0,0,0],[B[0],0,B[1]],[A[0],0,A[1]],0xa89a7c,[f([0,0]),f(B),f(A)]);}

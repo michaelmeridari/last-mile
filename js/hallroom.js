@@ -130,7 +130,7 @@ function*hallRoom(H){const k=H.k,s=H.s,S=HALLSTY[k],A=k==='aldmoor',N=k==='norva
     b.plant(-s*4.0,7.05,1.35,rn);b.plant(s*3.1,7.1,1.35,rn);b.plant(s*9.9,.35,.9,rn);
     for(const e of[-1,1])for(const z of[-2.8,4.8]){b.st(9);const x=e*4.7;b.tube([x-e*.2,2.55,z],[x-e*.42,2.68,z],.014,.014,5,DARK);b.st(6);b.ball(x-e*.42,2.56,z,.09,0xffe6b4,.12);}}
   /* the flag on its stand, and the mat */
-  {const x=s*2.6,F=LANDS[k].flag,z=-6.1;b.st(7);b.tube([x*1.32,0,z],[x*1.32,.06,z],.22,.18,16,S.dk,true);b.st(9);b.tube([x*1.32,.06,z],[x*1.32,2.75,z],.02,.018,7,S.brass);b.ball(x*1.32,2.79,z,.05,S.brass);b.st(3);F.forEach((c,i)=>{for(let q=0;q<3;q++){const y1=2.68-(i*3+q)*.0,u0=(i*3+q)*.085,u1=u0+.085,w=v=>.05*Math.sin(v*22);b.quad([x*1.32+u0*s,y1-1.15-u0*.5,z+w(u0)],[x*1.32+u1*s,y1-1.15-u1*.5,z+w(u1)],[x*1.32+u1*s,y1-u1*.55,z+w(u1)],[x*1.32+u0*s,y1-u0*.55,z+w(u0)],c);}});b.solid(x*1.32,z,.16,.16);}
+  {const x=s*2.6,F=LANDS[k].flag,z=-6.1;b.st(7);b.tube([x*1.32,0,z],[x*1.32,.06,z],.22,.18,16,S.dk,true);b.st(9);b.tube([x*1.32,.06,z],[x*1.32,2.75,z],.02,.018,7,S.brass);b.ball(x*1.32,2.79,z,.05,S.brass);b.st(3);flagCloth(b,k,(u,v)=>{const w=u*.765,t=2.68-w*.55,o=2.68-1.15-w*.5;return[x*1.32+w*s,lerp(t,o,v),z+.05*Math.sin(w*22)];});b.solid(x*1.32,z,.16,.16);}
   yield;
   const mat=homeMat({ch:CH,amb:S.amb,lamp:A?0xffe4bc:N?0xffd8a2:0xffe8c6,lamps:[[-1.6,2.9,-4.3,.62],[1.6,2.9,-4.3,.62],[0,3.5,1.2,1.15],[-s*7.0,3.1,-6.4,.8],[s*7.2,3.0,-6.0,.75],[-s*8.3,2.9,0,.95],[s*9.0,3.0,-1.7,.95],[s*8.3,2.7,4.9,.85],[-s*8.0,3.0,5.4,.8],[0,3.4,6.4,.6]],
     win:[[-8.2,2.1,7.2,1],[-4.1,2.1,7.2,1],[0,1.6,7.3,1.1],[4.1,2.1,7.2,1],[8.2,2.1,7.2,1]]});

@@ -15,7 +15,7 @@ const NATS=[
   {k:'yunhai',say:'Tea, stone and cloud. You can\'t see it yet, but it\'s a lovely view.',inn:'The Unhurried Crane',town:'Lanshu',pick:'yunhai'}];   /* ask: nobody starts there. You go, and ask at the town hall */
 const natOf=k=>NATS.find(n=>n.k===k)||NATS[0],NATKEY=[null,'norvale','dalmalio','tortanya','yunhai'];
 const natSay=s=>{const k=s&&NATKEY[s.na];return k?LANDS[k].name+' · ':'';};
-const natFlag=k=>{const c=LANDS[k].flag.map(q=>'#'+q.toString(16).padStart(6,'0'));return`linear-gradient(90deg,${c[0]} 33.3%,${c[1]} 33.3% 66.6%,${c[2]} 66.6%)`;};
+const natFlag=k=>flagCSS(k);
 const MKR={on:false,mode:'card',d:null,view:'jacket',yaw:.35,goal:undefined,spin:true,t:0,box:null,fresh:false,calm:!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)};
 try{MKR.fresh=!['lm-name','lm-style','lm-sex','lm-hair','lm-col','lm-told','lm-purse','lm-career','lm-visa','lm-nation','lm-inn'].some(k=>localStorage.getItem(k)!==null);}catch(_){}
 const mkeep=(k,v)=>{try{localStorage.setItem(k,v);}catch(_){}};

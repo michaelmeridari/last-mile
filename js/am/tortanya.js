@@ -254,7 +254,7 @@ function ttColour(x,z,h,sl,C){const n=vnoise(x/95,z/95),m=vnoise(x/330+4,z/330),
   if(lake>-14){_ttc.setRGB(.46,.38,.24);C.lerp(_ttc,smooth(-14,-3,lake)*.85);}
   if(h>430){_ttc.setRGB(.30,.25,.21);C.lerp(_ttc,smooth(430,900,h));}}
 
-addLand({k:'tortanya',name:'Tortanya',...TTB,flag:[0x1d6f74,0xf0c04a,0xb24a2a],raw:ttRaw,ground:ttGround,colour:ttColour,top:2300,ownSigns:true,fw:-.3,farS:150,
+addLand({k:'tortanya',name:'Tortanya',...TTB,flag:[0x1d6f74,0x5a9a48,0xb24a2a],tint:[0x1d6f74,0xf0c04a,0xb24a2a],raw:ttRaw,ground:ttGround,colour:ttColour,top:2300,ownSigns:true,fw:-.3,farS:150,
   edge:(x,z)=>{const e=ttEdge(x,z);if(e<34)return e;ttRaw(x,z);return TTF.e<14?0:e;},water:ttWater,
   /* back on your feet: in the yard at Halumeca, or on the nearest trail if you're a long way out */
   stuck(){if(thHomeHere())return false;if(bodyX()>-5200&&thInn())return true;const x=bodyX(),z=bodyZ();if(x<-5200){let b=null,bd=1e12;for(const r of TTROADS)if(!r.rope)for(let i=4;i<r.n-4;i+=3){const p=r.pts[i],d=(p.x-x)**2+(p.z-z)**2;if(d<bd&&!p.ford){bd=d;b=p;}}return!!b&&dmDrop(b.x,b.z,Math.atan2(-b.tx,-b.tz),b.y);}
