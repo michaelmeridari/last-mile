@@ -201,6 +201,7 @@ const yuAdd=r=>{markDone(r);ROADS.push(r);YUROADS.push(r);return r;};
 /* over water, or a drop: how high the road has to be there, or null */
 function yuOver(x,z){const l=YULG.get(yuLk(x,z));let y=null;if(l)for(const e of l){const q=yuNear(e,x,z),P=e.L.pts,a=P[q.i-1],b=P[q.i],hw=lerp(a.hw,b.hw,q.t);if(e.L.k==='river'&&q.d<hw+5)y=lerp(a.y,b.y,q.t)+6.6;else if(e.L.k==='gorge'&&q.d<hw+3)y=lerp(a.y,b.y,q.t)+3.2;}return y;}
 function yuHeights(r,g,L){const pins=[],OV=[];YUBARE=true;for(const p of r.pts){yuRaw(p.x,p.z);const lk=YUF.lake;p.t=yuRaw(p.x,p.z)+.24+yuLeant(p.x,p.z)*YUF.lean;const o=yuOver(p.x,p.z);if(o!==null)p.t=Math.max(p.t,o);if(lk>-6)p.t=Math.max(p.t,YULAKE.y+2.6);if(yuCutAt(p.x,p.z)<8)p.t=YUC.top+.24;}YUBARE=false;
+  if(r.name==='Garden Lane')r.pts.forEach((p,i)=>{if(p.z>-27948)pins.push({i,y:YUSITES.zoocars.y+.2});});      /* level with the car park beside it */
   if(r.name==='Y1')r.pts.forEach((p,i)=>{if(p.x<56225)pins.push({i,y:1080});});
   r.pts.forEach((p,i)=>{const e=i===0||i===r.n-1,m=heightOnDone(p.x,p.z,e?25:9);if(m&&(e||m.d<m.r.half+1.5))pins.push({i,y:m.y});});
   /* a bridge over the river is level from bank to bank */

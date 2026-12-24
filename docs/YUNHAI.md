@@ -54,7 +54,7 @@ houses, peaks and fields all keep off) and the ground is flat to the edge. Use t
 - A dry hollow winds through it from the north west corner to the south east, 6 to 8 m wide and 1.3 m deep, and opens out to a pond about 34 m across round (65716, -27882). YUZOO is its line ([x, z, half width]);
   water lies right at YUZOOY = 492.35. It has no water in it yet. To give it some, make yuWater() answer YUZOOY there and lay a mesh with yuWaterMesh. Bridges: YUDECK.
 - The gate goes in the **east** side, about (65820, -27880), facing the car park. The car park is x 65823 to 65861, z -27910 to -27850, level at 493, bare ground: surface, bays and fence are for whoever builds it.
-  Its way in is on its east side from **Garden Lane** (x 65868, z -27940 to -27810), 265 m from the Y1 at (65880, -28080). There's a sign on the Y1. The lane carries traffic.
+  Its way in is on its east side from **Garden Lane** (x 65868, z -27940 to -27810), 265 m from the Y1 at (65880, -28080), level with the car park (493.2) all along it, with no rail between. There's a sign on the Y1. The lane carries traffic.
 - A belt of tall bamboo stands 2 to 30 m outside the garden on the other three sides (yuZooRim). No other trees, fields, houses or roads inside.
 ### The house on the mountain: YUSITES.peakhome
 - x 64117.5 to 64162.5, z -33787.5 to -33752.5, level at 846, clear and flat. **It faces south (YUS)**: the ground stops 2.5 m past the south edge (z -33752.5) and drops 40 m in the next 40, with the plain, the peaks and
