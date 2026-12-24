@@ -191,7 +191,8 @@ const HUSH=filmMake({id:'hush',kind:'card',title:'A word from the management',fi
    Between two of them: the house lights and a card with the time of the next one, then adverts, sometimes a trailer, a word from the
    management, and the film starts on the minute. */
 const SHOWS=[1,6,11,15.5,20],SHOWN=FILM.filter(f=>f.kind==='film'),filmHHMM=h=>{h=((h%24)+24)%24;const m=Math.round(h*60)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
-function showing(N){const n=SHOWS.length,d=Math.floor(N/n),k=N-d*n,q=SHOWN.length,f=SHOWN[(((d*7+k)%q)+q)%q],T=(d*24+SHOWS[k])*40;return{N,f,T,end:T+f.dur,day:d,at:filmHHMM(SHOWS[k])};}
+/* at Christmas the last showing of the day is always the Christmas film, and the others take turns */
+function showing(N){const n=SHOWS.length,d=Math.floor(N/n),k=N-d*n,X=XMASON&&SHOWN.find(f=>f.id==='xmas'),R=X?SHOWN.filter(f=>f!==X):SHOWN,q=R.length,f=X&&k===n-1?X:R[(((d*(X?n-1:7)+k)%q)+q)%q],T=(d*24+SHOWS[k])*40;return{N,f,T,end:T+f.dur,day:d,at:filmHHMM(SHOWS[k])};}
 /* everything showing on a day: for boards, and for the web */
 const filmDay=d=>SHOWS.map((_,k)=>showing(Math.floor(d)*SHOWS.length+k));
 /* a trailer for the one after, made out of itself */
