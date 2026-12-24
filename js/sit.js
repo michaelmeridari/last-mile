@@ -25,16 +25,18 @@ function seatNear(){let best=null,bs=1.15;const y=FT.y||0,fx=-Math.sin(FT.yaw),f
   for(const q of SITS.list){const dx=q.x-FT.x,dz=q.z-FT.z,d=Math.hypot(dx,dz);if(d>1.35||Math.abs(q.y-y)>.6||dx*Math.sin(q.yaw)+dz*Math.cos(q.yaw)<-.4&&!(q.open&&d<.95))continue;
     const s=d-.35*(dx*fx+dz*fz)/(d||1);if(s>=bs||satOn(q.x,q.z)||!P.inside&&sitters.some(o=>o.on&&Math.hypot(o.x-q.x,o.z-q.z)<.45))continue;bs=s;best=q;}
   return best;}
+/* a shop's own prompt covers half the room: a chair you're looking at comes first */
+const SITSOFT=/^E: (Order at|Browse games|Speak to|Talk to the mechanic|Try on|Ask at)/;
 function sitPrompt(pr,live){SITS.near=null;const s=CINE.sit;if(s&&s.chair)return live&&s.t<5?s.lie==='bath'?'E: Get out':'E: Stand up':'';
-  if(!live||s||!P.foot||AB.foot>=0||FT.hop>0||CLUB.dance||/E: |Hold /.test(pr)||P.job&&P.job.at==='hand')return pr;
-  const q=SITS.near=seatNear();return q?(pr.startsWith('B:')?pr.split('  ·  ')[0]+'  ·  ':'')+'E: Sit down':pr;}
+  if(!live||s||!P.foot||AB.foot>=0||FT.hop>0||CLUB.dance||/E: |Hold /.test(pr)&&!(P.inside&&SITSOFT.test(pr))||P.job&&P.job.at==='hand')return pr;
+  const q=SITS.near=seatNear();return q?(/^E: /.test(pr)?'':pr.startsWith('B:')?pr.split('  ·  ')[0]+'  ·  ':'')+'E: Sit down':pr;}
 function sitUse(){if(CINE.sit&&CINE.sit.chair){sitUp();return true;}const q=SITS.near;if(!q||!P.foot||CINE.sit||satOn(q.x,q.z))return false;
   CINE.sit={x:q.x,y:q.y,z:q.z,yaw:q.yaw,t:0,chair:true,lie:q.lie||(q.open==='lounge'?'lounge':0),from:[FT.x,FT.z]};SITS.near=null;FT.x=q.x;FT.z=q.z;FT.yaw=q.yaw;FT.pitch=0;sfx('step-wood',.35);return true;}
 function sitUp(){const s=CINE.sit;CINE.sit=null;[FT.x,FT.z]=s.from;}
 function updateSit(dt,live){SITS.t-=dt;if(P.foot&&SITS.t<=0){SITS.t=.5;findSeats();}
   const s=CINE.sit;if(!s||!s.chair)return;s.t+=dt;
   if(!P.foot||Math.hypot(FT.x-s.x,FT.z-s.z)>.3){CINE.sit=null;return;}   /* taken somewhere else, or on the bike */
-  if(live&&s.t>.3&&['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k])){sitUp();return;}
+  if(live&&s.t>.3&&!LT.on&&!(phoneOpen&&snek.on)&&['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k])){sitUp();return;}
   if(s.lie){const L=LIES[s.lie],b=L.back;rig.position.set(s.x+Math.sin(s.yaw)*b,s.y+L.eye,s.z+Math.cos(s.yaw)*b);}else rig.position.set(s.x-Math.sin(s.yaw)*.10,s.y+1.17,s.z-Math.cos(s.yaw)*.10);}
 /* lying back: hips, how far you lean, where your heels go (height, how far in front) and your hands, and where your eyes end up */
 const LIES={lounge:{hip:.47,lean:-.62,heel:[.47,-.80],hand:[.50,-.10],eye:.97,back:.30},bath:{hip:.32,lean:-.40,heel:[.24,-.80],hand:[.60,-.16,.24],eye:.88,back:.18}};

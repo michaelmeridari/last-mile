@@ -74,7 +74,7 @@ function frame(now){
   /* on foot: walk relative to where you look */
   if(P.foot&&live&&!snek.on&&!CINE.sit&&!DMR.on&&!TKV.on&&!SHF.work&&!SK.held&&!SLD.held&&HO.me<0){
     const f=(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0),sd=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0);
-    const sp=keys['shift']&&!supWeak()?5:1.9,mag=Math.hypot(f,sd)||1;
+    const sp=keys['shift']?5:1.9,mag=Math.hypot(f,sd)||1;
     const fx=-Math.sin(FT.yaw),fz=-Math.cos(FT.yaw),rx=Math.cos(FT.yaw),rz=-Math.sin(FT.yaw);
     const wasX=FT.x,wasZ=FT.z;FT.x+=(fx*f+rx*sd)/mag*sp*dt;FT.z+=(fz*f+rz*sd)/mag*sp*dt;
     if(!FT.hop)FT.bob+=(f||sd)?dt*sp*3.2:0;
@@ -194,6 +194,7 @@ function frame(now){
   if(live&&P.inside&&P.inside.type==='mall')pr=mallPrompt(mallSpot());
   if(live&&(HM.cur||HM.spot))pr=homePrompt();
   if(live&&P.job){const c=cargoSpot();if(c)pr=cargoPrompt(c)+(c==='lift'?'  ·  B: Get on the bike':'');}
+  pr=supPrompt(pr,live);
   if(live&&aboard()>=0)pr=ferryPrompt()||pr;
   pr=trPrompt(gdPrompt(pr,live),live);if(live)pr=bikesPrompt(pr);
   if(live)pr=borderPrompt()||pr;

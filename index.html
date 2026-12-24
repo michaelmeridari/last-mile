@@ -203,6 +203,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 .btn:focus-visible{outline:3px solid #fff}
 .job{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);margin-top:8px}
 .job .k{font:italic 900 20px Rubik,sans-serif;color:var(--acc);text-align:center}
+.card:has(.askn) #boardX{display:none}#boardX{display:block;margin:12px auto 0;padding:11px 34px;border:0;border-radius:12px;background:var(--acc);color:#1b1230;font:800 15px Rubik,sans-serif;cursor:pointer}#boardX:hover{filter:brightness(1.1)}#boardX:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .job .t{font-weight:700}.job .s{font-size:13px;opacity:.8}
 .job .p{font:italic 900 20px Rubik,sans-serif}
 .job.lock{opacity:.4}
@@ -254,7 +255,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <p style="margin:10px 0 4px"><button type="button" class="lnk" id="keysB">Controls</button></p>
 <p style="margin:10px 0 4px"><button type="button" class="lnk" id="toHotel">Stuck? Back to the hotel</button></p>
 <button class="btn" id="resume">Click to ride</button></div></div>
-<div class="ov" id="boardOv" hidden><div class="card"><h2 id="boardH">Depot</h2><div id="jobs"></div><p class="note" id="boardNote">Press a number or click to choose · Esc or E to close</p></div></div>
+<div class="ov" id="boardOv" hidden><div class="card"><h2 id="boardH">Depot</h2><div id="jobs"></div><p class="note" id="boardNote">Press a number or click to choose · Esc or E to close</p><button type="button" id="boardX">Close</button></div></div>
 
 <div class="ov" id="keysOv" role="dialog" aria-modal="true" aria-labelledby="keysH" hidden><div class="card"><h2 id="keysH">Controls</h2>
 <p class="note" id="keyNote" aria-live="polite"></p>
