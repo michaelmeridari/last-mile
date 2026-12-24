@@ -99,6 +99,8 @@ function yuRaw(x,z){let h=yuLand(x,z);YUF.e=1e9;YUF.dr=0;YUF.lean=1;YUF.lake=-1e
   for(const k in YUSITES){const s=YUSITES[k],dx=Math.abs(x-s.x)-s.hw,dz=Math.abs(z-s.z)-s.hd;if(s.y===undefined||dx>=s.b||dz>=s.b)continue;const d=dx>0&&dz>0?Math.hypot(dx,dz):Math.max(dx,dz,0);if(d<s.b){h=lerp(h,s.y,smooth(s.b,0,d));YUF.lean*=smooth(0,18,d);if(k==='zoo'&&d<=0)h+=yuZoo(x,z);}}
   /* Rose's house on the mountain: the ground stops at the end of the terrace, and starts again a good way down */
   {const s=YUSITES.peakhome,dz=z-s.z-s.hd-2.5,dx=Math.abs(x-s.x);if(dz>0&&dz<420&&dx<150){const c=s.y-52*smooth(0,30,dz)-.17*dz+7*gnoise(x/22,z/22)*smooth(4,24,dz)+3*gnoise(x/8,z/8)*smooth(4,14,dz),k=smooth(150,52,dx+14*gnoise(z/30,x/30));if(c<h){h=lerp(h,c,k);yuFine(dz<60?(k>.02?-1:14):dz-60,1.6);YUF.lean*=1-k;}}}
+  /* a bite out of the shore in front of the boathouse, for the boat */
+  {const s=YUSITES.boathouse,d=s.x-7.6-x,w=Math.abs(z-s.z);if(d>0&&d<44&&w<30){const c=lerp(h,Math.min(h,YULAKE.y-1.5),smooth(0,3.2,d)*smooth(27,13,w+2*gnoise(x/9,z/9)));if(c<h){h=c;yuFine(-1,1.2);YUF.lean=0;YUF.wet=1;}}}
   /* the Held Breath, on Monastery Road: the ground goes from under its balcony, and comes back sixty metres down */
   {const s=YUSITES.cliffhouse,dx=x-s.x,dz=z-s.z;if(dx<130&&dx>-330&&dz>-130&&dz<330){const v=dx*YUCLF[0]+dz*YUCLF[1]-9,u=Math.abs(dx*YUCLF[1]-dz*YUCLF[0]);if(v>0&&v<300&&u<120){const c=s.y-44*smooth(0,22,v)-.13*v+6*gnoise(x/19,z/19)*smooth(4,20,v)+2.5*gnoise(x/7,z/7)*smooth(3,12,v),k=smooth(120,34,u+12*gnoise(z/26,x/26));if(c<h){h=lerp(h,c,k);yuFine(v<60?(k>.02?-1:14):v-60,1.6);YUF.lean*=1-k;}}}}
   if(!YUBARE&&YUF.lean>0)h+=yuLeant(x,z)*YUF.lean;
@@ -197,7 +199,7 @@ const YULINESR=[
   ['Heron Walk','yupath',[[69.93,27.36],[70.1,27.0],[70.17,26.5],[70.16,26.0],[70.25,25.4],[70.32,24.9],[70.52,24.45],[70.78,24.05],[70.96,23.56]],20],
   ['Reserve Walk','yupath',[[64.6,26.95],[64.67,26.99],[64.76,26.985],[64.79,26.94],[64.74,26.905],[64.65,26.91],[64.6,26.95]],20],['Reserve Path','yupath',[[64.47,26.95],[64.53,26.955],[64.6,26.95]],20],
   /* to the doors of homes. q: laid through what's there already: any house in the way isn't built, and no other moves */
-  ['Persimmon Lane','yustone',[[66.755,28.838],[66.72,28.838],[66.655,28.838]],20,'q'],['Kettle Lane','lane',[[63.124,34.25],[63.25,34.33],[63.4,34.41],[63.49,34.44],[63.531,34.4305]],30,'q'],['Oar Lane','lane',[[71.692,25.315],[71.662,25.36],[71.628,25.415],[71.588,25.442]],20,'q']];
+  ['Persimmon Lane','yustone',[[66.755,28.838],[66.72,28.838],[66.655,28.838]],20,'q'],['Kettle Lane','lane',[[63.124,34.25],[63.25,34.33],[63.4,34.405],[63.45,34.4195],[63.495,34.4195],[63.521,34.4205],[63.534,34.429]],30,'q'],['Oar Lane','lane',[[71.692,25.315],[71.662,25.36],[71.628,25.415],[71.588,25.442]],20,'q']];
 function yuMake(name,cls,pts,o){const rc=RC[cls],r=Object.assign({name,cls,pts,nv:true,land:'yunhai',half:rc.half,pri:rc.pri},o);remeasure(r);return r;}
 const yuAdd=r=>{markDone(r);ROADS.push(r);YUROADS.push(r);return r;};
 /* over water, or a drop: how high the road has to be there, or null */
@@ -208,6 +210,8 @@ function yuHeights(r,g,L){const pins=[],OV=[];YUBARE=true;for(const p of r.pts){
   /* a bridge over the river is level from bank to bank */
   {const O=r.pts.map(p=>{const y=yuOver(p.x,p.z);return y!==null&&y-YUPLAIN(p.z)>0&&YULG.get(yuLk(p.x,p.z)).some(e=>e.L.k==='river'&&yuNear(e,p.x,p.z).d<60)?y:0;});for(let i=0;i<r.n;i++)if(O[i]){let j=i;while(j<r.n-1&&O[j+1])j++;const y=Math.max(...O.slice(i,j+1));for(let q=Math.max(0,i-3);q<=Math.min(r.n-1,j+3);q++)pins.push({i:q,y});OV.push([Math.max(0,i-3),Math.min(r.n-1,j+3),y]);i=j;}}
   for(const k in YUSITES){const s=YUSITES[k];if(k==='palace'||k==='pandas'&&r.cls!=='yupath')continue;r.pts.forEach((p,i)=>{if(Math.abs(p.x-s.x)<s.hw+1&&Math.abs(p.z-s.z)<s.hd+1&&!pins.some(q=>q.i===i))pins.push({i,y:s.y+.2});});}
+  /* Monastery Road was laid round where the Held Breath first stood, and keeps to that */
+  if(r.name==='Monastery Road')r.pts.forEach((p,i)=>{if(Math.abs(p.x-69330)<18&&Math.abs(p.z+33860)<16&&!pins.some(q=>q.i===i))pins.push({i,y:678.1});});
   pins.sort((a,b)=>a.i-b.i);let h;
   if(r.cls==='yustair'){/* eight flights, with a landing after each fifty steps */
     const a=YUSITES.stairfoot.y+.2,b=YUSITES.monastery.y+.2,F=8,lead=8,land=5,run=(r.len-2*lead-(F-1)*land)/F;r.flights=[];for(let k=0;k<F;k++){const s=lead+k*(run+land);r.flights.push({s0:s,s1:s+run,y0:lerp(a,b,k/F),y1:lerp(a,b,(k+1)/F),n:50});}

@@ -25,7 +25,7 @@ const ltBtn=(s,f,c)=>{const b=ltEl('button',c||'',s);b.type='button';b.onclick=e
 /* hotels: [key, the building (or null until it's there), which room a spot is in: local x, z and height]. Only add to the end */
 const ltRoomOf=(L,x)=>{const o=L.find(o=>x>o.a&&x<o.c);return o?o.n:0;};
 const LTINN=[['aldmoor',()=>INN,(x,z)=>{const o=HROOMS.reduce((a,o)=>Math.hypot(o.s*5-x,o.zo-z)<Math.hypot(a.s*5-x,a.zo-z)?o:a);return Math.abs(o.zo-z)<1.4&&Math.abs(o.s*5-x)<2?o.n:0;}],
-  ['norvale',()=>NVIN.inn,(x,z,y)=>y>3&&z>.5?ltRoomOf(INN2.rooms,x):0],['dalmalio',()=>DMSW.inn,(x,z,y)=>y>3&&z>.5?ltRoomOf(DMINN,x):0],['tortanya',()=>DMSW.tinn,(x,z)=>z<3.2&&typeof THINN!=='undefined'?ltRoomOf(THINN,x):0]];
+  ['norvale',()=>NVIN.inn,(x,z,y)=>y>3&&z>.5?ltRoomOf(INN2.rooms,x):0],['dalmalio',()=>DMSW.inn,(x,z,y)=>y>3&&z>.5?ltRoomOf(DMINN,x):0],['tortanya',()=>DMSW.tinn,(x,z)=>z<3.2&&typeof THINN!=='undefined'?ltRoomOf(THINN,x):0],['yunhai',()=>DMSW.yinn,(x,z,y)=>y>3&&z>0?ltRoomOf(YUINN,x):0]];
 
 /* ---- the thing itself: a clamshell in dark green with a moorhen on the lid. Origin at the hinge's foot, the user on the +z side ---- */
 const LTM={};
