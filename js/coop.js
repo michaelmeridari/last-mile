@@ -210,9 +210,12 @@ function updateRide(){
 /* hop to your mate, when you're stopped with nothing on */
 function jumpToMate(){
   const m=[...COOP.mates.values()][0];if(!m){toast('No riding mate here yet');return;}
-  if(visaBars(m.x,m.z)){const L=LANDS[landOf(m.x,m.z)];toast(m.name+' is over in '+L.name,L.closed||'You need a visa of your own. The embassy\'s in Aldbury');return;}
+  const w=!!m.s.foot&&isFinite(m.fx)&&Math.hypot(m.fx-m.x,m.fz-m.z)>80,X=w?m.fx:m.x,Z=w?m.fz:m.z;   /* walked, paddled or been driven off from their bike: it's them you're after */
+  if(visaBars(X,Z)){const L=LANDS[landOf(X,Z)];toast(m.name+' is over in '+L.name,L.closed||'You need a visa of your own. The embassy\'s in Aldbury');return;}
   if(P.job){toast('Not with a parcel on board','Deliver it first');return;}if(P.v>2){toast('Stop first');return;}
-  const d=Math.hypot(m.x-bodyX(),m.z-bodyZ());if(d<60){toast(m.name+' is right here');return;}
+  const d=Math.hypot(X-bodyX(),Z-bodyZ());if(d<60){toast(m.name+' is right here');return;}
+  if(w){let b=null,bd=1e12;for(const r of ROADS){if(r.rope||r.tunnel||r.cls==='pad'||r.noride)continue;const p0=r.pts[r.n>>1];if(Math.hypot(p0.x-X,p0.z-Z)-r.len>Math.sqrt(bd))continue;for(let i=2;i<r.n-2;i+=2){const p=r.pts[i],q=(p.x-X)**2+(p.z-Z)**2;if(q<bd){bd=q;b=p;}}}
+    if(b){AB.foot=AB.bike=-1;P.foot=false;P.v=0;P.pos.set(b.x+b.tz*-1.6,b.y,b.z+b.tx*1.6);P.pos.y=surfaceH(P.pos.x,P.pos.z,b.y);P.yaw=Math.atan2(-b.tx,-b.tz);lookYaw=lookPitch=0;trafficFill=true;const k=Math.sqrt(bd);if(k>90)toast(m.name+' is '+kmText(k)+' from here','This is as near as the road goes. The rest is on foot');return;}}
   const r=roadAt(m.x,m.z,m.y),tx=r&&r.on?r.tx:-Math.sin(m.yaw),tz=r&&r.on?r.tz:-Math.cos(m.yaw);AB.foot=-1;AB.bike=m.s.fer;if(m.s.fer>=0){P.foot=false;P.v=0;P.pos.set(BOATS[m.s.fer].x-1.5,QUAY_H,m.z);P.yaw=m.yaw;lookYaw=lookPitch=0;trafficFill=true;return;}
   P.foot=false;P.v=0;P.pos.set(m.x-(-Math.sin(m.yaw))*7,m.y,m.z-(-Math.cos(m.yaw))*7);P.pos.y=surfaceH(P.pos.x,P.pos.z,m.y);P.yaw=m.yaw;lookYaw=lookPitch=0;trafficFill=true;
 }
