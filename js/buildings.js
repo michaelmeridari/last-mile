@@ -174,7 +174,7 @@ function furnishDepot(b,g,r,rn){
   /* somewhere to wait: a bench, a water cooler, a plant, a trolley of parcels */
   b.at(8.1,0,3.2,-Math.PI/2).st(7);b.box(-1.1,.42,-.25,1.1,.47,.25,0x8a6a48,true);b.st(9);for(const x of[-.95,.95])b.box(x-.03,0,-.2,x+.03,.42,.2,0x55585c);b.shade(0,0,2.8,1.1,.5);b.m=null;b.solid(8.1,3.2,.3,1.1);
   b.at(8.2,0,.3,0).st(0);b.box(-.17,0,-.17,.17,1.0,.17,0xe8e6de);b.tube([0,1.0,0],[0,1.42,0],.14,.14,14,0x8fc0d8,true);b.shade(0,0,.9,.9,.5);b.m=null;b.solid(8.2,.3,.2,.2);b.plant(-8.05,6.0,1.2,rn);b.plant(2.4,.1,1.1,rn);
-  b.at(-7.7,0,2.6,.1).st(9);for(const q of[-.42,.42])for(let k=0;k<6;k++)b.tube([q,.15,-.36+k*.145],[q,1.5,-.36+k*.145],.011,.011,4,0xa9afb5);b.box(-.45,.12,-.4,.45,.17,.4,0x55585c);b.shade(0,0,1.4,1.4,.5);b.m=null;{let y=.17;for(let k=0;k<3;k++){const h=.28+rn()*.14;b.parcel(-7.7+(rn()-.5)*.1,y,2.6,.62,h,.52,(rn()-.5)*.1,_p(rn,C));y+=h;}}b.solid(-7.7,2.6,.5,.45);
+  b.at(-7.7,0,2.6,.1).st(9);for(const q of[-.42,.42])for(let k=0;k<6;k++)b.tube([q,.15,-.36+k*.145],[q,1.5,-.36+k*.145],.011,.011,4,0xa9afb5);b.box(-.45,.12,-.4,.45,.17,.4,0x55585c);for(const q of[-.36,.36])for(const w of[-.31,.31])b.tube([q-.025,.055,w],[q+.025,.055,w],.055,.055,9,0x1c1d20,true),b.box(q-.012,.05,w-.012,q+.012,.13,w+.012,0x6a6e74);b.shade(0,0,1.4,1.4,.5);b.m=null;{let y=.17;for(let k=0;k<3;k++){const h=.28+rn()*.14;b.parcel(-7.7+(rn()-.5)*.1,y,2.6,.62,h,.52,(rn()-.5)*.1,_p(rn,C));y+=h;}}b.solid(-7.7,2.6,.5,.45);
   b.st(0);for(const x of[3.6,6.2])b.box(x-.05,.03,-.4,x+.05,.038,6.2,0xd9b13a);
   /* ---- the back store: racking at both ends ---- */
   for(const s of[-1,1]){const x=s*8.1;for(let z=-6.3;z<=-.9;z+=1.75){b.st(9);for(const q of[-.45,.45])b.box(x+q-.04,0,z-.04,x+q+.04,3.5,z+.04,0x2f5f9a);}
@@ -235,7 +235,7 @@ function furnishGarage(b,g,r,rn){
   /* tyres, drums, tool chests, a bench */
   for(let k=0;k<4;k++)for(let j=0;j<5;j++){if(rn()<.12)continue;b.st(0);const z=3.2+j*.62,y=.55+k*.72;b.at(-8.2,y,z,0);b.tube([-.10,0,0],[.10,0,0],.31,.31,18,0x1c1d20,true);b.st(9);b.tube([-.105,0,0],[.105,0,0],.17,.17,14,0x6a6e74,true);b.m=null;}b.st(9);for(const z of[2.85,6.0])b.box(-8.55,0,z-.03,-7.85,3.1,z+.03,0x2f5f9a);for(let k=0;k<4;k++)b.box(-8.5,.20+k*.72,2.85,-7.9,.24+k*.72,6.0,0xe07a2a);b.shade(-8.1,4.4,1.6,3.8,.6);b.solids.push([-8.68,-7.8,2.8,6.1]);
   b.st(9);for(const[x,z,c]of[[-8.1,-1.2,0x2f5f9a],[-8.1,-.5,0xc4282a]]){b.tube([x,0,z],[x,.88,z],.29,.29,18,c,true);for(const y of[.28,.58])b.tube([x,y,z],[x,y+.03,z],.30,.30,18,c);b.solid(x,z,.3,.3);}
-  for(const z of[2.2,3.4]){b.box(7.9,.12,z-.5,8.5,1.05,z+.5,0xc4282a,true);for(let k=0;k<5;k++)b.box(7.885,.2+k*.17,z-.45,7.9,.32+k*.17,z+.45,0x8a2018);b.box(7.87,.12,z-.5,7.9,.16,z+.5,0x1c1d20);b.solid(8.2,z,.35,.5);}b.shade(8.1,2.8,1.5,2.8,.5);
+  for(const z of[2.2,3.4]){b.box(7.9,.12,z-.5,8.5,1.05,z+.5,0xc4282a,true);for(let k=0;k<5;k++)b.box(7.885,.2+k*.17,z-.45,7.9,.32+k*.17,z+.45,0x8a2018);b.box(7.87,.12,z-.5,7.9,.16,z+.5,0x1c1d20);for(const x of[7.99,8.41])for(const q of[-.4,.4])b.tube([x,.06,z+q-.03],[x,.06,z+q+.03],.06,.06,9,0x1c1d20,true);b.solid(8.2,z,.35,.5);}b.shade(8.1,2.8,1.5,2.8,.5);
   b.st(7);b.box(7.7,.86,-2.6,8.6,.93,.4,0x8a6a48,true);for(const z of[-2.5,.3])b.box(7.8,0,z-.05,8.5,.86,z+.05,0x5a3b28);b.st(9);b.box(8.0,.93,-1.4,8.35,1.12,-1.1,0x3a5f8a,true);b.box(7.95,1.05,-1.33,8.4,1.15,-1.17,0x55585c);b.solids.push([7.7,8.68,-2.6,.4]);b.shade(8.1,-1.1,1.6,3.6,.5);
   /* oil on the floor, yellow bay lines, posters */
   b.st(0);for(const s of[-1,1])for(const x of[4.6,6.6])b.box(s*x-.04,.031,-2.2,s*x+.04,.036,3.0,0xe8b23a,true);
@@ -347,23 +347,25 @@ const paneMat=new THREE.MeshBasicMaterial({color:0xcfe4ee,transparent:true,opaci
 function glassMesh(w,h,x,y,z,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),paneMat);m.position.set(x,y,z);m.rotation.y=ry||0;return m;}
 const roomShade=new THREE.MeshBasicMaterial({map:poolT,color:0x000000,vertexColors:false,transparent:true,opacity:.55,depthWrite:false});
 
-function parasol(g,x,z,c){const p=new GB();p.tube([0,0,0],[0,2.7,0],.04,.03,6,0xd8d4c8);p.tube([0,.72,0],[0,.78,0],.62,.62,16,0x8a6a4a,true);
+function parasol(g,x,z,c,y){const p=new GB();p.tube([0,0,0],[0,2.7,0],.04,.03,6,0xd8d4c8);p.tube([0,.72,0],[0,.78,0],.62,.62,16,0x8a6a4a,true);
   for(let k=0;k<8;k++){const a=k*Math.PI/4,b=a+Math.PI/4,C=k%2?0xefe8d8:c,A=[Math.cos(a)*1.5,2.2,Math.sin(a)*1.5],B=[Math.cos(b)*1.5,2.2,Math.sin(b)*1.5];p.tri(B,A,[0,2.75,0],C);p.tri(A,B,[0,2.72,0],0x8a8478);p.quad([B[0],2.02,B[2]],[A[0],2.02,A[2]],A,B,C);}
   for(let k=0;k<3;k++){const a=k*2.1+.4;p.cbox(Math.cos(a)*1.15,.45,Math.sin(a)*1.15,.4,.06,.4,0x8a6a4a);p.cbox(Math.cos(a)*1.15,.22,Math.sin(a)*1.15,.08,.44,.08,0x3a3a3a);}
-  const m=new THREE.Mesh(p.build(),furnMat);m.position.set(x,0,z);g.add(m);}
+  const m=new THREE.Mesh(p.build(),furnMat);m.position.set(x,y||0,z);g.add(m);}
 /* outside seating: parasol tables on the services forecourt, bistro tables under the awning in town */
 function cafeTerrace(g,r){
   g.updateMatrixWorld(true);const gy=g.rotation.y;
-  const W=(x,z)=>g.localToWorld(new THREE.Vector3(x,0,z)),solid=(x,z,rad)=>{const p=W(x,z);addCirc(p.x,p.z,rad);},seat=(x,z,yaw,y)=>{const p=W(x,z);SEATS.push({open:true,x:p.x,z:p.z,y:p.y+y,yaw:yaw+gy});};
+  const W=(x,z)=>g.localToWorld(new THREE.Vector3(x,0,z)),solid=(x,z,rad)=>{const p=W(x,z);addCirc(p.x,p.z,rad);},seat=(x,z,yaw,y)=>{const p=W(x,z);SEATS.push({open:true,x:p.x,z:p.z,y:p.y+y,yaw:yaw+gy});},
+    /* the ground outside is a step or more below the shop's floor: that's what tables stand on, not on the air at floor height */
+    down=(x,z)=>{const p=W(x,z);return clamp(surfaceH(p.x,p.z)-r.y,-1,.3);};
   /* picnic tables where there's a forecourt; a filling station right on a street has the little ones against its wall instead */
   const PIC=[[-6,SD/2+4.5],[6,SD/2+4.5],[-6.5,SD/2+8.5],[6.5,SD/2+8.5]],roomy=PIC.every(([x,z])=>{const p=W(x,z);return!nearRoad(p.x,p.z,3.4);});
   if(r.loc.type==='services'&&roomy){
-    for(const[x,z]of PIC){parasol(g,x,z,pick([0xc4523e,0x2f6a5a,0xd8a23a]));solid(x,z,.9);
-      for(let k=0;k<3;k++){const a=k*2.1+.4;seat(x+Math.cos(a)*1.15,z+Math.sin(a)*1.15,Math.atan2(Math.cos(a),Math.sin(a)),-.02);}}
+    for(const[x,z]of PIC){const y=down(x,z);parasol(g,x,z,pick([0xc4523e,0x2f6a5a,0xd8a23a]),y);solid(x,z,.9);
+      for(let k=0;k<3;k++){const a=k*2.1+.4;seat(x+Math.cos(a)*1.15,z+Math.sin(a)*1.15,Math.atan2(Math.cos(a),Math.sin(a)),y-.02);}}
   } else {const p=new GB();
-    for(const x of[-5.2,5.2]){const z=SD/2+1.55;p.tube([x,0,z],[x,.72,z],.035,.035,7,0x2e2e2e);p.tube([x,.72,z],[x,.75,z],.42,.42,18,0xd8d8d4,true);
-      for(const s of[-1,1]){const X=x+s*.78;for(const a of[-.17,.17])for(const b of[-.17,.17])p.tube([X+a,0,z+b],[X+a*.9,.45,z+b*.9],.013,.013,4,0x2e2e2e);p.cbox(X,.46,z,.4,.03,.4,0x8a6a4a,true);p.cbox(X+s*.19,.76,z,.03,.18,.38,0x8a6a4a,true);for(const b of[-.17,.17])p.tube([X+s*.18,.45,z+b],[X+s*.19,.86,z+b],.013,.013,4,0x2e2e2e);seat(X-s*.03,z,s*Math.PI/2,-.02);}
-      foodAt(g,pick(['mug','cup-saucer','cup-coffee']),x+.12,.76,z,.13,rr(0,6));solid(x,z,.5);}
+    for(const x of[-5.2,5.2]){const z=SD/2+1.55,y=down(x,z);p.at(0,y,0,0);p.tube([x,0,z],[x,.72,z],.035,.035,7,0x2e2e2e);p.tube([x,.72,z],[x,.75,z],.42,.42,18,0xd8d8d4,true);
+      for(const s of[-1,1]){const X=x+s*.78;for(const a of[-.17,.17])for(const b of[-.17,.17])p.tube([X+a,0,z+b],[X+a*.9,.45,z+b*.9],.013,.013,4,0x2e2e2e);p.cbox(X,.46,z,.4,.03,.4,0x8a6a4a,true);p.cbox(X+s*.19,.76,z,.03,.18,.38,0x8a6a4a,true);for(const b of[-.17,.17])p.tube([X+s*.18,.45,z+b],[X+s*.19,.86,z+b],.013,.013,4,0x2e2e2e);seat(X-s*.03,z,s*Math.PI/2,y-.02);}p.m=null;
+      foodAt(g,pick(['mug','cup-saucer','cup-coffee']),x+.12,.76+y,z,.13,rr(0,6));solid(x,z,.5);}
     g.add(new THREE.Mesh(p.build(),furnMat));}
 }
 const LAMPSET={embassy:{amb:0x746a5e,lamp:0xffe2b8,lamps:[[-5.6,2.7,1.4,.9],[5.2,2.7,1.4,.9],[-2.6,2.4,-3.95,.7],[2.6,2.4,-3.95,.7],[0,3.6,-1,.9],[0,3.6,3.6,.9]]},

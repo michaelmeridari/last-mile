@@ -101,7 +101,7 @@ const HALLFRONT={
    p.bx(-1.62,-1.12,0,3.25,HD,HD+.16,ST2);p.bx(1.12,1.62,0,3.25,HD,HD+.16,ST2);p.bx(-1.85,1.85,3.25,3.55,HD,HD+.34,ST2);p.bx(-1.70,1.70,2.97,3.25,HD,HD+.12,ST2);
    /* lanterns, bay trees, a flag from the balcony that isn't there */
    for(const s of[-1,1]){p.bx(s*2.6-.03,s*2.6+.03,2.5,2.56,HD,HD+.4,0x22262a);p.bx(s*2.6-.17,s*2.6+.17,2.44,2.5,HD+.2,HD+.54,0x22262a);p.bx(s*2.6-.13,s*2.6+.13,1.96,2.0,HD+.24,HD+.5,0x22262a);l.bx(s*2.6-.11,s*2.6+.11,2.0,2.44,HD+.26,HD+.48,0xffffff);
-    const x=s*3.72,z=HD+2.7;p.tube([x,0,z],[x,.55,z],.30,.38,8,0x2f3a44);p.turn(x,z,[[.5,.05],[1.35,.05]],6,0x5a4030);for(const[y,r]of[[1.62,.46],[2.25,.32]])p.geo(new THREE.SphereGeometry(r,12,9),C=>C.setRGB(.17,.30+.05*Math.sin(p.k*7.7),.15),new THREE.Matrix4().setPosition(x,y,z));addCirc(...hallW(H,x,z),.42);}
+    const x=s*3.72,z=HD+2.7;p.tube([x,0,z],[x,.55,z],.30,.38,8,0x2f3a44);p.tube([x,.5,z],[x,.52,z],.36,.36,8,0x3a2c22,true);p.turn(x,z,[[.5,.05],[1.35,.05]],6,0x5a4030);for(const[y,r]of[[1.62,.46],[2.25,.32]])p.geo(new THREE.SphereGeometry(r,12,9),C=>C.setRGB(.17,.30+.05*Math.sin(p.k*7.7),.15),new THREE.Matrix4().setPosition(x,y,z));addCirc(...hallW(H,x,z),.42);}
    hallMast(p,0,ap+.1,ap+3.3,Z+.1,[0x243a5a,0xe8812a,0xefe8d6],2.0,1.15);}},
 
  norvale(H,g,p,W,l){const{HW,HD,WX,WW,W0,W1,DW,DH}=TH,OC=0xe9cb92,WD=0x6a4128,WD2=0x8a5a34,DK=0x4a2c1a,ST=0xb8b0a2,RF=0x74402f,T=6.9,PK=.86,RY=T+(HW)*PK;
