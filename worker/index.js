@@ -74,7 +74,7 @@ export class World extends DurableObject {
     const seen = this.recent || (this.recent = new Map()), times = (seen.get(a.ip) || []).filter(t => now - t < 20000);
     if (times.length >= 6 || times.some(t => now - t < 1000)) { ws.send('{"no":"fast"}'); return; }
     if (seen.size > 500) seen.clear(); seen.set(a.ip, [...times, now]);
-    const m = { n, w: q.w, s, t: now }; this.send({ m });
+    const m = { n, w: q.w, s, t: now, c: /^[a-z]{3,12}$/.test(q.c || '') ? q.c : 'aldmoor' }; this.send({ m });
     const l = await this.log(); l.push(m); await this.ctx.storage.put('log', l.slice(-40));
   }
   /* ---- the town halls. GET /hall: every slip, newest first. POST /hall {i,k,s,n,c,p}: hand one in.

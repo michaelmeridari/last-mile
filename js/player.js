@@ -30,6 +30,7 @@ addEventListener('keydown',e=>{
   if(boardOpen){if(/^[1-9]$/.test(k))menuPick(+k-1);if(k==='escape'||k==='e')closeBoard();return;}
   if(snek.on&&['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)){snekKey(k);return;}
   if(k==='escape'&&phoneOpen){setPhone(false);return;}
+  if(k==='escape'&&CBR.on){cbUp(false);return;}
   if(k==='p'||(k==='escape'&&!locked)){setPause(!paused);return;}
   if(paused)return;
   if(k==='e'&&!e.repeat&&borderUse())return;
@@ -37,7 +38,7 @@ addEventListener('keydown',e=>{
   if(k==='e'&&!P.foot&&!e.repeat)indicate(1);if(k==='q'&&!P.foot&&!e.repeat)indicate(-1);
   if(k==='e'&&P.foot){if(!(P.foot&&!P.inside&&!nearLoc()&&talk()))interact();}
   if(POL.st==='ask'&&/^[1-3]$/.test(k))return;   /* that's an answer for the officer (police.js) */
-  if(wearKey(k,e.repeat))return;
+  if(cbKey(k,e.repeat)||wearKey(k,e.repeat))return;
   if(k==='h'){W.horizon=!W.horizon;$('hz').textContent='Lean: '+(W.horizon?'locked':'on');toast(W.horizon?'Horizon locked':'Camera leans with the bike');}
   if(k==='c'){W.lookLock=!W.lookLock;toast(W.lookLock?'Free look locked':'Free look returns to centre');}
   if(k==='k'&&coopGuest())toast(coopGuest().name+' keeps the weather');else if(k==='k'){W.rainT=W.rainT>.3?0:1;W.wxTimer=240;toast(W.rainT?'Rain rolling in':'Rain clearing');}
