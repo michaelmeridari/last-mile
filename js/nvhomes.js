@@ -72,6 +72,18 @@ function nvLights(B,pts,sag){const p=new GB();for(let k=1;k<pts.length;k++){cons
 const nvBulbMat=new THREE.MeshBasicMaterial({vertexColors:true,color:0x8a7a60});
 /* fire you can watch (fire.js) */
 const nvFire=(g,x,y,z,rot,w,h,o)=>fireAt(g,x,y,z,rot,w,h,o);
+/* a low wall of dry stone with snow lying along it and a stouter pillar every few metres, through points [x,z] on the ground beside a house. Nobody goes over it.
+   way runs with the drop on its left; what's solid is a block to each bay, going on 4 m beyond the wall that way, so a fast bike can't skip through between two frames */
+function nvParapet(B,way){const cv=new THREE.CatmullRomCurve3(way.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal'),n=Math.max(3,Math.round(cv.getLength()/3.6))*3,P_=cv.getSpacedPoints(n),g=new GB(),W=.21,H=.74,c=new THREE.Color(),
+    N=P_.map((_,i)=>{const a=P_[Math.max(0,i-1)],b=P_[Math.min(n,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z);return[-(b.z-a.z)/l,(b.x-a.x)/l];}),at=(i,o,y)=>[P_[i].x+N[i][0]*o,y,P_[i].z+N[i][1]*o];
+  for(let i=1;i<=n;i++){const Q=(o0,y0,o1,y1,col)=>g.quad(at(i-1,o0,y0),at(i,o0,y0),at(i,o1,y1),at(i-1,o1,y1),col);c.set(STONE).multiplyScalar(.93+.14*hash2(i,way.length));
+    Q(W,-3.4,W,H,c);Q(-W,H,-W,-3.4,c);                                                                        /* both faces */
+    Q(W+.06,H,W+.06,H+.09,STONE2);Q(-W-.06,H+.09,-W-.06,H,STONE2);Q(W,H,W+.06,H,STONE2);Q(-W-.06,H,-W,H,STONE2); /* flat stones along the top */
+    const t=.13+.05*hash2(i>>1,7),u=.13+.05*hash2((i-1)>>1,7),q=[[W+.08,H+.07,0],[W-.02,H+.09,1],[-W+.02,H+.09,1],[-W-.08,H+.07,0]];for(let k=1;k<4;k++){const A=q[k-1],D=q[k];g.quad(at(i-1,A[0],A[1]+u*A[2]),at(i,A[0],A[1]+t*A[2]),at(i,D[0],D[1]+t*D[2]),at(i-1,D[0],D[1]+u*D[2]),SNOWC);}
+    if(i%3===0){const a=P_[i-3],b=P_[i],D=2.1,l=Math.hypot(b.x-a.x,b.z-a.z),ux=(b.x-a.x)/l,uz=(b.z-a.z)/l,o=D-.36,[x,z]=toWorld(B,(a.x+b.x)/2+uz*o,(a.z+b.z)/2-ux*o),[x0,z0]=toWorld(B,a.x,a.z),[x1,z1]=toWorld(B,b.x,b.z);addRect(x,z,D,l/2+.12,Math.atan2(x1-x0,z1-z0),B.y-4,B.y+4);}}
+  for(let i=0;i<=n;i+=3){g.at(P_[i].x,0,P_[i].z,Math.atan2(N[i][0],N[i][1]));g.box(-.30,-3.4,-.30,.30,1.0,.30,STONE);g.box(-.36,1.0,-.36,.36,1.09,.36,STONE2,true);
+    g.quad([-.35,1.09,.35],[.35,1.09,.35],[.22,1.27,.22],[-.22,1.27,.22],SNOWC);g.quad([.35,1.09,-.35],[-.35,1.09,-.35],[-.22,1.27,-.22],[.22,1.27,-.22],SNOWC);g.quad([.35,1.09,.35],[.35,1.09,-.35],[.22,1.27,-.22],[.22,1.27,.22],SNOWC);g.quad([-.35,1.09,-.35],[-.35,1.09,.35],[-.22,1.27,.22],[-.22,1.27,-.22],SNOWC);g.quad([-.22,1.27,.22],[.22,1.27,.22],[.22,1.27,-.22],[-.22,1.27,-.22],SNOWC);}
+  const m=new THREE.Mesh(g.build(),stoneMat);m.castShadow=m.receiveShadow=true;B.g.add(m);}
 /* ---- furniture that only Norvale has, in the manner of HF ---- */
 const HFN={
   /* a fleece: a ragged oval in two layers, y how high it lies */
@@ -215,10 +227,12 @@ const NVPLANS={
       boxB(p,8.34,-1.9,8.78,.9,0,1.25,new THREE.Color(0x93704c),11.7,11.7,11.7,.37);p.box(8.32,1.25,-1.95,8.84,1.42,.95,NVH.snow);HX.solid.push([8.34,8.78,-1.9,.9]);
       /* steps from the terrace to the yard */
       p.box(8.45,-.5,6.5,9.3,-.02,8.6,0x8a857b);
-      HX.yard=[[8.7,24,-4.5,5.2],[14.6,25.5,-11,-4.5]];HX.sale=[17.8,4.4,-.5];HX.plate=[9.56,1.75,-2.36,0];HX.lamps.push([-8.0,2.6,5.95],[-1.8,2.62,5.95],[2.6,2.62,5.95],[8.0,2.6,5.95]);
+      HX.yard=[[8.7,24,-4.5,5.2],[14.6,25.5,-5.3,-4.5]];HX.sale=[17.8,4.4,-.5];HX.plate=[9.56,1.75,-2.36,0];HX.lamps.push([-8.0,2.6,5.95],[-1.8,2.62,5.95],[2.6,2.62,5.95],[8.0,2.6,5.95]);
       nvLights(B,[[-9.3,5.35,8.1],[-4.7,7.1,8.1],[0,8.95,8.1],[4.7,7.1,8.1],[9.3,5.35,8.1]],.0);nvLights(B,[[9.4,2.4,-4.55],[13.4,2.4,-4.55]],.05);
-      /* a wall on the drop side of the yard, two little firs with lights in, a pair of skis stuck in the snow */
-      for(const[a,c,d,e]of[[9.4,24,5.2,5.6]]){boxB(p,a,d,c,e,-4,4.7,new THREE.Color(0x8d8578),8,8,8,.31);p.box(a-.05,.7,d-.05,c+.05,.86,e+.05,NVH.snow);HX.solid.push([a,c,d,e,1]);}
+      /* a wall along every edge with a drop beyond it, two little firs with lights in, a pair of skis stuck in the snow */
+      /* from the end of the lane's own wall right round the edge to the corner of the terrace, and from its other corner back to where the hill rises */
+      soon({land:'norvale'},()=>{nvParapet(B,[[26.0,-7.2],[27.0,-5.4],[28.2,-3.2],[28.8,0],[28.4,3.2],[27.1,6.2],[24.9,8.7],[21.8,10.3],[18,10.8],[13.6,10.6],[10.6,10.35],[8.62,10.2]]);
+        nvParapet(B,[[-8.62,7.4],[-9.8,4.9],[-11.7,2.2],[-13.2,-1.2],[-13.6,-5.2],[-12.6,-8.6],[-11.7,-11],[-12.0,-13.4],[-14.4,-15.8],[-17.2,-17.6],[-19.6,-19.6]]);});
       for(const[x,z]of[[10.0,4.4],[23.2,4.4]]){for(let k=0;k<4;k++)p.tube([x,.25+k*.55,z],[x,1.15+k*.55,z],.72-k*.16,.06,9,k%2?0x2f4a36:0x36543c);p.tube([x,0,z],[x,.4,z],.08,.08,6,0x4a3020);p.tube([x,2.55,z],[x,2.8,z],.10,.02,7,NVH.snow);const L=[];for(let k=0;k<=22;k++){const a=k*1.1,y=.45+k*.10,R=.74-k*.03;L.push([x+Math.cos(a)*R,y,z+Math.sin(a)*R]);}nvLights(B,L,.0);HX.solid.push([x-.3,x+.3,z-.3,z+.3]);}
       for(const s of[0,.16])p.quad([10.9+s,-.2,-4.75],[10.98+s,-.2,-4.75],[11.05+s,1.7,-4.95],[10.97+s,1.7,-4.95],0xc4322c);}};},
   /* a log cabin with its porch to the ice */

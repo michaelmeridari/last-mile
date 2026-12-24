@@ -253,14 +253,22 @@ function buildTile(ti,tj,res){
     const hx=H[jj*n+Math.min(n-1,ii+1)]-H[jj*n+Math.max(0,ii-1)],hz=H[Math.min(n-1,jj+1)*n+ii]-H[Math.max(0,jj-1)*n+ii];
     if(nv){if(!edge){nvRaw(x,z);aF[j*N2+i]=-1-nvTree(x,z,h,Math.hypot(hx,hz)/(2*res));}else aF[j*N2+i]=-1.3;continue;}
     const c=colourAt(x,z,H[jj*n+ii],Math.hypot(hx,hz)/(2*res));col[k]=c.r;col[k+1]=c.g;col[k+2]=c.b;{let w=LANDX.length&&landX(x,z)?landX(x,z).fw||0:fieldW(x,z,H[jj*n+ii]);if(w>0){const r=roadAt(x,z);if(r)w*=smooth(r.r.half+2,r.r.half+11,r.d);}aF[j*N2+i]=w;}}
-  const idx=[];for(let j=0;j<N2-1;j++)for(let i=0;i<N2-1;i++){const a=j*N2+i,b=a+1,c=a+N2,d=c+1;idx.push(a,c,b,b,c,d);}
+  /* close to you, Norvale's ground beside its roads is all in the fine strips (alps.js). The big squares under them hang well down, on corners of their
+     own, or they'd come up through every ditch */
+  const own=nv&&res<=12.5?new Uint8Array(N2*N2):null,low=new Map();if(own)for(let j=0;j<N2;j++)for(let i=0;i<N2;i++)own[j*N2+i]=nvStrip(x0+clamp(i-1,0,n-1)*res,z0+clamp(j-1,0,n-1)*res)?1:0;
+  const sunk=k=>{let q=low.get(k);if(q===undefined)low.set(k,q=N2*N2+low.size);return q;};
+  const idx=[];for(let j=0;j<N2-1;j++)for(let i=0;i<N2-1;i++){const a=j*N2+i,b=a+1,c=a+N2,d=c+1;if(own&&own[a]&&own[b]&&own[c]&&own[d]){const A=sunk(a),B=sunk(b),C=sunk(c),D=sunk(d);idx.push(A,C,B,B,C,D);continue;}idx.push(a,c,b,b,c,d);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));
   g.setIndex(idx);
   const nor=new Float32Array(N2*N2*3);
   for(let j=0;j<N2;j++)for(let i=0;i<N2;i++){const ii=clamp(i-1,0,n-1),jj=clamp(j-1,0,n-1),x=x0+ii*res,z=z0+jj*res;
     const G=nv?nvRaw:groundH,hl=ii>0?H[jj*n+ii-1]:G(x-res,z),hr=ii<n-1?H[jj*n+ii+1]:G(x+res,z),hd=jj>0?H[(jj-1)*n+ii]:G(x,z-res),hu=jj<n-1?H[(jj+1)*n+ii]:G(x,z+res);
     let nx=hl-hr,ny=2*res,nz=hd-hu;const l=Math.hypot(nx,ny,nz);const k=(j*N2+i)*3;nor[k]=nx/l;nor[k+1]=ny/l;nor[k+2]=nz/l;}
-  g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.computeBoundingSphere();
+  if(low.size){const L=N2*N2+low.size,grow=(A,w)=>{const B=new Float32Array(L*w);B.set(A);for(const[k,q]of low)for(let c=0;c<w;c++)B[q*w+c]=A[k*w+c];return B;},P2=grow(pos,3);
+    for(const[k,q]of low){const i=k%N2,j=(k-i)/N2,ii=clamp(i-1,0,n-1),jj=clamp(j-1,0,n-1);let v=1e9;for(let b=Math.max(0,jj-1);b<=Math.min(n-1,jj+1);b++)for(let a=Math.max(0,ii-1);a<=Math.min(n-1,ii+1);a++)v=Math.min(v,H[b*n+a]);P2[q*3+1]=Math.min(pos[k*3+1],v)-.5;}
+    g.setAttribute('position',new THREE.BufferAttribute(P2,3));g.setAttribute('color',new THREE.BufferAttribute(grow(col,3),3));g.setAttribute('aF',new THREE.BufferAttribute(grow(aF,1),1));g.setAttribute('normal',new THREE.BufferAttribute(grow(nor,3),3));}
+  else g.setAttribute('normal',new THREE.BufferAttribute(nor,3));
+  g.computeBoundingSphere();
   const m=new THREE.Mesh(g,terrainMat);m.receiveShadow=true;m.matrixAutoUpdate=false;m.userData={H,n,res,x0,z0};return m;
 }
 /* height of the ground as drawn (the mesh, not the sums behind it), so grass sits on it exactly */

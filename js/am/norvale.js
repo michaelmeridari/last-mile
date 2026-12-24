@@ -55,7 +55,7 @@ if(SKI){const P_=SKI.pts;for(const p of P_)p.y=nvAlp(p.x,p.z);
 
 /* ---- what's cut into it: every stretch of road and railway in the open, by 60 m cell ---- */
 const NVG=new Map(),NVS=[],NV_C=60,nvKey=(a,b)=>(a+400)*4096+b+1200;
-function nvCut(a,b,half,tun,br){const s={ax:a.x,az:a.z,ay:a.y,dx:b.x-a.x,dz:b.z-a.z,dy:b.y-a.y,half,tun:!!tun,br:!!br};s.l2=s.dx*s.dx+s.dz*s.dz||1;NVS.push(s);const pad=half+58;
+function nvCut(a,b,half,tun,br){const s={ax:a.x,az:a.z,ay:a.y,dx:b.x-a.x,dz:b.z-a.z,dy:b.y-a.y,half,tun:!!tun,br:!!br};s.l2=s.dx*s.dx+s.dz*s.dz||1;{const q=NVS[NVS.length-1];if(q&&!q.br&&!q.tun&&!s.br&&!s.tun&&Math.abs(q.ax+q.dx-a.x)+Math.abs(q.az+q.dz-a.z)<.1)s.j0=q.j1=true;}NVS.push(s);const pad=half+58;
   for(let i=Math.floor((Math.min(a.x,b.x)-pad)/NV_C);i<=Math.floor((Math.max(a.x,b.x)+pad)/NV_C);i++)for(let j=Math.floor((Math.min(a.z,b.z)-pad)/NV_C);j<=Math.floor((Math.max(a.z,b.z)+pad)/NV_C);j++){const k=nvKey(i,j);let l=NVG.get(k);if(!l)NVG.set(k,l=[]);l.push(s);}}
 /* the ground is held between a bank falling away and a cutting rising from every road near by. m: how far out from the edge it's
    kept down under the road: 2 m to stand on, more for the ground mesh, whose big triangles would otherwise come up through it */
@@ -74,6 +74,9 @@ function nvHeld(x,z,h,m){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/N
 function nvTunTop(x,z,m){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));let top=-1e9;if(l)for(const s of l){if(!s.tun)continue;let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;if(Math.hypot(s.ax+t*s.dx-x,s.az+t*s.dz-z)-s.half<m)top=Math.max(top,s.ay+t*s.dy+8.2);}return top;}
 /* how far it is to the edge of the nearest road or railway in Norvale (negative on it), or 60 */
 function nvEdge(x,z){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));let m=60;if(l)for(let i=0;i<l.length;i++){const s=l[i];if(s.tun||s.sl&&SLOFF)continue;let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,e=Math.sqrt(ex*ex+ez*ez)-s.half;if(e<m)m=e;}return m;}
+/* is it well inside the strips of ground drawn beside the roads (alps.js)? They reach 34 m from the edge, and stop
+   square across it where a road ends, or goes into a tunnel or on to a viaduct (j0, j1: another piece carries on from this end) */
+function nvStrip(x,z){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));if(l)for(let i=0;i<l.length;i++){const s=l[i];if(s.tun||s.br)continue;let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;if(t<0&&!s.j0||t>1&&!s.j1)continue;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,R=s.half+30;if(ex*ex+ez*ez<R*R)return true;}return false;}
 let _nvp=[],_nvpn=-1;
 function nvGround(x,z,m){
   let h=nvRaw(x,z);const ice=NVI.ice;if(roadFlatten===null)return h;
@@ -109,6 +112,20 @@ function layA5(){const D=NVD.a5,J=JUNCS.find(j=>j.n===4),old=ROADS.find(r=>r.nam
     r.pts.forEach((p,i)=>{if(i>from)p.y=h[i];});};
   const m=heightOnDone(r.pts[0].x,r.pts[0].z,30),e=r.n-1;lay(r,-1,.045,700,m?[{i:0,y:m.y},{i:1,y:m.y}]:[]);markDone(r);ROADS.push(r);
   const n=old.n-1,j=heightOnDone(old.pts[n].x,old.pts[n].z,30),pins=[];for(let i=0;i<=k-12;i++)pins.push({i,y:old.pts[i].y});if(j)for(let q=0;q<=Math.ceil((j.r.half+1)/STEP);q++)pins.push({i:n-q,y:j.y});lay(old,k-12,.06,300,pins);markDone(old);}
+/* a stretch of road laid again another way, [km east, km north, height] every 20 m, from one of its points to another. Every point outside
+   that stays exactly as it was, and with it the lanes, houses and kennels further up */
+const NVWAS=[];      /* [road, its points as they were, as they are, where the change begins, where it ended, where it ends] */
+function nvClimb(r,C){const was=r.pts.slice(),near=c=>{const[x,z]=WP(c);let b=0,bd=1e12;r.pts.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=i;}});return b;},a=near(C[0]),b=near(C[C.length-1]),
+    cv=new THREE.CatmullRomCurve3(C.map(c=>{const[x,z]=WP(c);return new THREE.Vector3(x,c[2],z);}),false,'centripetal'),n=(C.length-1)*4;cv.arcLengthDivisions=C.length*12;
+  for(const l of DG.values())for(let k=l.length-2;k>=0;k-=2)if(l[k]===r)l.splice(k,2);DONE.splice(DONE.indexOf(r),1);
+  r.pts.splice(a+1,b-a-1,...cv.getSpacedPoints(n).slice(1,n).map(v=>({x:v.x,y:v.y,z:v.z,ped:false,br:false,hp:false})));remeasure(r);const e=a+n,P_=r.pts;
+  for(let i=a-2;i<=e+2;i++){const p=P_[i],f=P_[i-3],g=P_[i+3];p.k=Math.acos(clamp(f.tx*g.tx+f.tz*g.tz,-1,1))/(g.s-f.s);p.cv=Math.sign(f.tx*g.tz-f.tz*g.tx);p.t=nvRaw(p.x,p.z);}
+  for(let i=a+1;i<e;i++){if(P_[i].k<.022)continue;let j=i,t=0;while(j<e&&P_[j].k>.016){t+=P_[j].k*NVSTEP;j++;}if(t>1.9)for(let q=i;q<=j;q++)P_[q].hp=true;i=j;}
+  for(let i=a+1;i<e;i++)P_[i].lim=P_.slice(i-10,i+11).some(p=>p.hp||p.k>.012)?50:80;markDone(r);NVWAS.push([r,was,P_,a,b,e]);}
+/* the wild animals chose their places before that, and stay in them: the land and the road as they were, for as long as this is on (alpwild.js) */
+function nvWas(on){SLOFF=on;for(const w of NVWAS){const[r,was,now,a,b,e]=w;r.pts=on?was:now;r.n=r.pts.length;
+    if(on){w.g=[];for(let i=a+1;i<=b;i++){nvCut(was[i-1],was[i],r.half,false,false);w.g.push(NVS.pop());}}
+    else{const G=new Set(w.g);for(const[k,l]of NVG){const q=l.filter(s=>!G.has(s));if(q.length<l.length){if(q.length)NVG.set(k,q);else NVG.delete(k);}}}}}
 const nvTunnelName=(r,p)=>p.z<-29000?'Tindal Tunnel':'Klarsee Tunnel';
 function norvaleRoads(){
   NVON=true;
@@ -116,7 +133,7 @@ function norvaleRoads(){
   layA5();
   for(const r of ROADS)if(r.name==='A5')for(let i=1;i<r.n;i++)if(r.pts[i].z<NV_Z+150)nvCut(r.pts[i-1],r.pts[i],r.half);
   for(const d of NVD.roads){
-    const L=d.line.map(WP),rc=RC[d.class],st=d.class==='street',step=st?8:NVSTEP;let out=[];
+    const L=(d.laid||d.line).map(WP),rc=RC[d.class],st=d.class==='street',step=st?8:NVSTEP;let out=[];
     if(L.length<3){const[a,b]=L,n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/step);for(let k=0;k<=n;k++)out.push({x:lerp(a[0],b[0],k/n),z:lerp(a[1],b[1],k/n)});}
     else{const cv=new THREE.CatmullRomCurve3(L.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal');cv.arcLengthDivisions=L.length*24;out=cv.getSpacedPoints(Math.ceil(cv.getLength()/step)).map(v=>({x:v.x,z:v.z}));}
     const r={name:d.name,cls:d.class,pts:out,nv:true,half:rc.half,pri:rc.pri,tunnel:!!d.tunnel,town:d.town,land:'norvale'};remeasure(r);
@@ -148,6 +165,7 @@ function norvaleRoads(){
     for(const[s0,w]of joins.get(r)||[]){const at=s=>{let k=1;while(k<r.n-1&&r.pts[k].s<s)k++;const a=r.pts[k-1],b=r.pts[k];return[lerp(h[k-1],h[k],(s-a.s)/(b.s-a.s)),(b.y-a.y)/(b.s-a.s)];},[y0,g0]=at(s0),i0=w+7;let R=70;for(const p of pins)R=Math.min(R,Math.abs(r.pts[p.i].s-s0)-1);if(R<i0+14||Math.abs(g0)<.02)continue;
       const g1=Math.sign(g0)*.015;for(const p of r.pts){const d=p.s-s0;if(Math.abs(d)<R)p.y=lerp(y0+g1*d,p.y,smooth(i0,R,Math.abs(d)));}}
     markDone(r);}
+  for(const d of NVD.roads)if(d.climb)nvClimb(NVROADS.find(r=>r.name===d.name),d.climb);
   /* through a ridge: the stretch with 11 m or more of rock over it becomes a tunnel, a road of its own like the motorway's */
   for(const r of NVROADS.slice()){if(r.tunnel||r.cls==='street')continue;const deep=r.pts.map(p=>nvRaw(p.x,p.z)-p.y>11);let i=deep.indexOf(true);if(i<0)continue;let j=i,bad=0;for(let k=i;k<r.n&&bad<12;k++)if(deep[k]){j=k;bad=0;}else bad++;
     if((j-i)*NVSTEP<70||Math.max(...r.pts.slice(i,j+1).map(p=>nvRaw(p.x,p.z)-p.y))<30||i<8||j>r.n-9||r.pts.slice(i,j+1).some(p=>p.hp))continue;
@@ -159,7 +177,7 @@ function norvaleRoads(){
   /* a dual carriageway narrows to an ordinary road over its last 110 m (the same r.taper as in net.js) */
   for(const r of NVROADS.slice()){if(r.cls!=='dual'||r.tunnel)continue;const q=r.pts[r.n-1],m=22;if(r.n<m*3||!NVROADS.some(o=>o.cls==='a'&&Math.hypot(o.pts[0].x-q.x,o.pts[0].z-q.z)<12))continue;
     const t={...r,cls:'a',half:RC.a.half,pri:RC.a.pri,pts:r.pts.slice(r.n-1-m).map(p=>({...p,lim:80})),taper:[r.half,RC.a.half],wide:r.half};remeasure(t);r.pts=r.pts.slice(0,r.n-m);remeasure(r);ROADS.push(t);NVROADS.splice(NVROADS.indexOf(r)+1,0,t);}
-  for(const r of NVROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];nvCut(a,b,r.taper?halfAt(r,i,.5):r.half,r.tunnel,a.br&&b.br);}
+  for(const r of NVROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];nvCut(a,b,r.taper?halfAt(r,i,.5):r.half,r.tunnel,a.br&&b.br);if(NVWAS.some(w=>w[0]===r&&i>w[3]&&i<=w[5]))NVS[NVS.length-1].sl=true;}
   for(const r of NVROADS)if(r.tunnel)for(const e of[0,1]){const p=r.pts[e?r.n-1:0],s=e?-1:1;PORTALS.push({x:p.x,z:p.z,y:p.y,tx:p.tx*s,tz:p.tz*s,hw:r.half+1.6,hh:r.half>8?8.6:6.6,road:r});}
   nvHomeLanes();      /* js/nvhomes.js: after every other road, so none of them moves */
   sledBed();          /* js/am/sledtrack.js: the sled dogs' track, which isn't a road */
