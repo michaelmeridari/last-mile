@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </style>
 <script>
 /* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
-(function(){var o=document.getElementById('loadOv'),n=0,tot=159,p=0,done=false;
+(function(){var o=document.getElementById('loadOv'),n=0,tot=160,p=0,done=false;
 window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
 document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done&&document.getElementById('ldTxt'))document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
@@ -205,7 +205,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 .job{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);margin-top:8px}
 .job .k{font:italic 900 20px Rubik,sans-serif;color:var(--acc);text-align:center}
 .card:has(.askn) #boardX{display:none}#boardX{display:block;margin:12px auto 0;padding:11px 34px;border:0;border-radius:12px;background:var(--acc);color:#1b1230;font:800 15px Rubik,sans-serif;cursor:pointer}#boardX:hover{filter:brightness(1.1)}#boardX:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.job .t{font-weight:700}.job .s{font-size:13px;opacity:.8}
+.jh{margin:14px 2px 0;font:800 13px Rubik,sans-serif;letter-spacing:.06em;color:var(--acc)}.jh span{margin-left:10px;font-weight:500;letter-spacing:0;color:#fff;opacity:.75}.jh+.job{margin-top:6px}.job .t{font-weight:700}.job .s{font-size:13px;opacity:.8}
 .job .p{font:italic 900 20px Rubik,sans-serif}
 .job.lock{opacity:.4}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;margin-right:6px;background:rgba(255,255,255,.14)}
@@ -369,6 +369,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/sledlarch.js"></script>
 <script src="js/hotel.js"></script>
 <script src="js/cargo.js"></script>
+<script src="js/doors.js"></script>
 <script src="js/messages.js"></script>
 <script src="js/crew.js"></script>
 <script src="js/chat.js"></script>
