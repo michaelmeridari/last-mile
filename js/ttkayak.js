@@ -49,9 +49,10 @@ const tkWay=s=>{let c=0;for(let k=0;k<TKRAP.length;k++){const r=TKRAP[k];if(s>r.
   /* the boulders round the plunge pool are ttland.js's: the same dice, so a boat knows where they are */
   {const P=TTRIV[0],r=mulberry(99);for(let i=0;i<34;i++){const a=(r()*.94+.53)*Math.PI*2*(i%2?1:-1),d=30+r()*11,s=.8+r()*2.6;if(Math.cos(a)<-.55&&i%3)continue;r();if(Math.cos(a)<=.70)tkRock(P.x+Math.sin(a)*d,P.z+Math.cos(a)*d,s*1.12,s*.8,{old:1});}}}
 /* the way the water's going. c: how much room there is, if you know */
+let tkFlat=false;      /* no eddies for somebody who's been stuck in one */
 function tkFlow(x,z,h,c){const q=tkAt(x,z,h),v0=tkSp(q.s),u=clamp(Math.abs(q.d)/q.hw,0,1);let v=v0*(1-.62*u*u),l=0;
   if(q.e>q.hw)v*=smooth(3.5,0,q.e-q.hw);
-  for(let i=q.i-1;i<=q.i+1;i++){const L=TKRB[i];if(L)for(const R of L){if(R.old)continue;const g=(q.s-R.s)/R.r,b=(q.d-R.d)/R.r;if(g>-3.2&&g<=.2){const k=smooth(-3.2,-.8,g)*smooth(1.9,.3,Math.abs(b));l+=(b>=0?1:-1)*v0*.62*k;v*=1-.3*k;}else if(g>.2&&g<7.5){const w=1.15+.10*g,k=smooth(7.5,2,g)*Math.max(0,1-(b/w)*(b/w));v=lerp(v,-.38*v0,k);if(Math.abs(b)<w*1.3)l-=b*.10*v0*k;}}}
+  if(!tkFlat)for(let i=q.i-1;i<=q.i+1;i++){const L=TKRB[i];if(L)for(const R of L){if(R.old)continue;const g=(q.s-R.s)/R.r,b=(q.d-R.d)/R.r;if(g>-3.2&&g<=.2){const k=smooth(-3.2,-.8,g)*smooth(1.9,.3,Math.abs(b));l+=(b>=0?1:-1)*v0*.62*k;v*=1-.3*k;}else if(g>.2&&g<7.5){const w=1.15+.10*g,k=smooth(7.5,2,g)*Math.max(0,1-(b/w)*(b/w));v=lerp(v,-.38*v0,k);if(Math.abs(b)<w*1.3)l-=b*.10*v0*k;}}}
   /* the outside of a bend pulls */
   {const P=TTRIV,a=P[Math.max(0,q.i-3)],b=P[Math.min(P.length-1,q.i+2)];l-=(a.tx*b.tz-a.tz*b.tx)*v*.30;}
   _tkf.x=q.tx*v-q.tz*l;_tkf.z=q.tz*v+q.tx*l;_tkf.v=v;
@@ -86,6 +87,9 @@ function*tkRiver(){const CH=15;yield*tkPool();for(let i0=0;i0<TTRIV.length-1;i0+
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aS',new THREE.Float32BufferAttribute(aS,4));g.setAttribute('aT',new THREE.Float32BufferAttribute(aT,4));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(pos.length).map((_,q)=>q%3===1?1:0),3));g.setIndex(idx);geo.push(g);yield;}
     const m=new THREE.Mesh(geo[1],TKWM);m.position.set(c.x,0,c.z);m.renderOrder=1;m.userData.g=geo;ttStat(m,c.x,c.z,2900);TKWAT.push({m,x:c.x,z:c.z,geo,lo:1});yield;}}
 const TKWAT=[];ttLater(tkRiver);
+/* the lake */
+ttLater(function*(){const K=TTLAKE,rx=K.rx*1.12,rz=K.rz*1.14,pos=[],aS=[],aT=[],idx=[],nr=14,na=56;for(let j=0;j<=nr;j++){if(j%5===4)yield;for(let i=0;i<=na;i++){const a=i/na*6.28319,q=j/nr,x=Math.cos(a)*rx*q,z=Math.sin(a)*rz*q;pos.push(x,0,z);aS.push(x,z/(rz*1.7),.03,.25);aT.push(1,0,rz*1.7,.6);if(i&&j){const o=j*(na+1)+i;idx.push(o-na-2,o-na-1,o-1,o-na-1,o,o-1);}}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aS',new THREE.Float32BufferAttribute(aS,4));g.setAttribute('aT',new THREE.Float32BufferAttribute(aT,4));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(pos.length).map((_,q)=>q%3===1?1:0),3));g.setIndex(idx);const m=new THREE.Mesh(g,TKWM);m.position.set(K.x,K.y-.03,K.z);m.renderOrder=1;ttStat(m,K.x,K.z,4200);});
 /* the top half of the plunge pool, churned up under the falls. along: metres downstream of its middle, r: from the middle */
 const tkChurn=(along,d)=>.02+.30*smooth(30,7,Math.hypot((along+27)*1.1,d*.75));
 function*tkPool(){const P=TTRIV[0],R=P.hw+2.2,pos=[],aS=[],aT=[],idx=[],nr=16,na=40;for(let j=0;j<=nr;j++){if(j%6===5)yield;for(let i=0;i<=na;i++){const r=R*j/nr,a=i/na*Math.PI,d=Math.cos(a)*r,al=-Math.sin(a)*r;pos.push(-P.tz*d+P.tx*al,0,P.tx*d+P.tz*al);aS.push(al,r/R*(d<0?-1:1),tkChurn(al,d),.6);aT.push(P.tx,P.tz,R,0);if(i&&j){const q=j*(na+1)+i;idx.push(q-na-2,q-1,q-na-1,q-na-1,q-1,q);}}}
@@ -218,21 +222,23 @@ function tkStep(b,o,dt,live){const can=tkCan(live)&&!b.cap,K=o.pd,two=b.two,hl=t
   let F=f*3.6,T=-P0.k*f*(P0.rev?-1:1)*(P0.rev?-1.75:1.75);if(two){F*=.80;T*=.8;const m=tkFront();if(m){const v=m.s.tk,q=b.pd[1];tkEcho(q,v,m.s.at,dt);const g=q.k?Math.max(0,Math.sin(Math.PI*clamp((q.p-.14)/.68,0,1)))*(q.rev?-1:1):0;
       if(P0.new){P0.new=false;const e=q.k===P0.k?Math.abs(q.p-P0.p):1;o.sync=clamp(o.sync+(q.k&&e<.30?.22:-.30),0,1);}const s=1+.30*smooth(.35,.8,o.sync);F=(F+g*3.0)*s;T+=-q.k*g*1.0;}}
   /* the water under it */
+  tkFlat=b.lift>0;
   const c0=tkRoom(b.x,b.z,b.i);b.i=_tk.i;const sNow=_tk.s;const w=tkFlow(b.x,b.z,b.i),wx=w.x,wz=w.z,wv=w.v;b.s=sNow;b.room=c0;const hx=-Math.sin(b.yaw),hz=-Math.cos(b.yaw),rx=Math.cos(b.yaw),rz=-Math.sin(b.yaw);
   let rvx=b.vx-wx,rvz=b.vz-wz,uf=rvx*hx+rvz*hz,us=rvx*rx+rvz*rz;const edge=clamp(Math.abs(b.roll)/.4,0,1);
   uf+=(F-uf*Math.abs(uf)*(two?.105:.125)-uf*.13-(BR?uf*.9:0))*dt;us-=us*(1.75-.5*edge)*dt;
   b.vx=wx+uf*hx+us*rx;b.vz=wz+uf*hz+us*rz;
   /* the bow and the stern may be in different water: that's what an eddy does to you */
   {const a=tkFlow(b.x+hx*hl*.8,b.z+hz*hl*.8,b.i),ax=a.x*rx+a.z*rz,e=tkFlow(b.x-hx*hl*.8,b.z-hz*hl*.8,b.i),ex=e.x*rx+e.z*rz;b.shear=ax-ex;b.w+=-(ax-ex)*.42*dt*(two?.7:1);}
-  b.w+=(-T*(two?.60:.74)-st*(S&&!W_?-1:1)*(1.25+.22*Math.abs(uf))*(two?.74:1)-lean*.42*smooth(.3,2,uf))*dt;b.w-=b.w*(1.75-.35*edge)*dt;b.yaw+=b.w*dt;
+  tkFlat=false;b.w+=(-T*(two?.60:.74)-st*(S&&!W_?-1:1)*(1.25+.22*Math.abs(uf))*(two?.74:1)-lean*.42*smooth(.3,2,uf))*dt;b.w-=b.w*(1.75-.35*edge)*dt;b.yaw+=b.w*dt;
   b.x+=b.vx*dt;b.z+=b.vz*dt;
   /* banks: the nose, the middle and the tail each want water under them */
   for(const k of[.86,-.86,0]){const X=b.x+hx*hl*k,Z=b.z+hz*hl*k,c=tkRoom(X,Z,b.i);if(c<.12){const e=.5,gx=tkRoom(X+e,Z,b.i)-tkRoom(X-e,Z,b.i),gz=tkRoom(X,Z+e,b.i)-tkRoom(X,Z-e,b.i),l=Math.hypot(gx,gz)||1,nx=gx/l,nz=gz/l,p=Math.min(.12-c,2.5);b.x+=nx*p*Math.min(1,dt*14);b.z+=nz*p*Math.min(1,dt*14);
       const vn_=b.vx*nx+b.vz*nz;if(vn_<0){b.vx-=nx*vn_*1.12;b.vz-=nz*vn_*1.12;b.w+=k*(hz*nx-hx*nz)*-vn_*.9*(1);if(vn_<-1.1&&(b.bt||0)<=0){b.bt=.7;b.rv+=(rx*nx+rz*nz)*-vn_*.5;sfx(SFX['kayak-scrape']?'kayak-scrape':'step-grass',clamp(-vn_*.2,.1,.5));}}}}
   b.bt=(b.bt||0)-dt;if(tkRoom(b.x,b.z,b.i)>.4)b.ok=[b.x,b.z];else if(b.ok&&tkRoom(b.x,b.z,b.i)<-1.5){[b.x,b.z]=b.ok;b.vx*=.2;b.vz*=.2;}
-  /* rocks. Wedged between two of them, the river lifts you over */
-  b.jam=b.hit>0&&Math.hypot(b.vx,b.vz)<.6?(b.jam||0)+dt:Math.max(0,(b.jam||0)-dt*.5);if(b.jam>2.2){b.jam=0;b.lift=1.8;}b.lift=(b.lift||0)-dt;
-  if(b.lift<=0)for(let i=b.i-1;i<=b.i+1;i++){const L=TKRB[i];if(L)for(const R of L){const dx=R.x-b.x,dz=R.z-b.z;if(dx*dx+dz*dz>16)continue;const al=clamp(dx*hx+dz*hz,-hl*.92,hl*.92),px=b.x+hx*al,pz=b.z+hz*al;let nx=px-R.x,nz=pz-R.z;const d=Math.hypot(nx,nz)||1e-3,gap=d-R.r*.93-.27*(1-.6*Math.abs(al/hl));if(gap>=0)continue;b.hit=Math.max(b.hit||0,.05);nx/=d;nz/=d;b.x-=nx*gap;b.z-=nz*gap;const v=b.vx*nx+b.vz*nz;if(v<0){b.vx-=nx*v*1.28;b.vz-=nz*v*1.28;b.w+=al*(hz*nx-hx*nz)*-v*.55;
+  /* rocks. Wedged against one, or going round and round behind it, the river lets you go after a bit */
+  if(b.jm===undefined||Math.abs(sNow-b.jm)>2||sNow>TKL-120||sNow<70||tkInCave(b.x,b.z)>-1||tkLanding(b)){b.jm=sNow;b.jt=0;}else b.jt+=dt;b.tch=(b.tch||0)-dt;
+  if(b.jt>(b.tch>0?3.5:W_?7:25)){b.jt=0;b.lift=3;}b.lift=(b.lift||0)-dt;
+  if(b.lift<=0)for(let i=b.i-1;i<=b.i+1;i++){const L=TKRB[i];if(L)for(const R of L){const dx=R.x-b.x,dz=R.z-b.z;if(dx*dx+dz*dz>16)continue;const al=clamp(dx*hx+dz*hz,-hl*.92,hl*.92),px=b.x+hx*al,pz=b.z+hz*al;let nx=px-R.x,nz=pz-R.z;const d=Math.hypot(nx,nz)||1e-3,gap=d-R.r*.93-.27*(1-.6*Math.abs(al/hl));if(gap>=0)continue;b.tch=1;nx/=d;nz/=d;b.x-=nx*gap;b.z-=nz*gap;const v=b.vx*nx+b.vz*nz;if(v<0){b.vx-=nx*v*1.28;b.vz-=nz*v*1.28;b.w+=al*(hz*nx-hx*nz)*-v*.55;
         if(v<-.7&&(b.hit||0)<=0){b.hit=.5;const side=rx*nx+rz*nz,h=-v;b.rv+=side*h*1.15*(1-.65*o.brace)*(o.gr>0?.1:1);sfx(SFX['kayak-bump']?'kayak-bump':'step-wood',clamp(h*.25,.2,.8));wkTick(80,.16,clamp(h*.08,.05,.25),'sine',48);P.shake=Math.max(P.shake,clamp(h*.10,0,.4));tkDrops((px+R.x)/2,b.y+.2,(pz+R.z)/2,10,1.3);if(live&&h>1.6&&b.post)tkDamp(.05);}}}}
   b.hit=(b.hit||0)-dt;
   /* over she goes, or not */
@@ -329,7 +335,7 @@ function tkSpots(live){_tkSp=null;if(!live||!P.foot||P.inside||TKV.on||CINE.sit|
   {const d=tkDouble(4.6,x,z);if(d&&!tkFull(d.id)&&(!TKB||!_tkSp)){_tkSp={p:'E: Get in with '+d.m.name,f:()=>{if(TKB){tkDrop(TKB);TKB=null;}tkGetIn(1,d.b);TKV.on.id=d.id;Object.assign(TKR,{on:tkAt(d.b.x,d.b.z).s<60,t:0,go:false,far:0,k:'d',fin:null});if(d.b.post&&!TKV.job)TKV.job={dry:1,share:1};}};return;}}
   if(_tkSp)return;for(const s of TKSPOT){const dx=s.x-x,dz=s.z-z,d=dx*dx+dz*dz;if(d<s.r*s.r&&d<bd&&(s.y===undefined||Math.abs(s.y-(FT.y||0))<1.6)&&(!s.on||s.on())){bd=d;_tkSp=s;}}}
 function tkSay(o){const b=o.b;if(b.cap)return'';if(o.hold>.25)return'Keep holding: back to the hut';const L=tkLanding(b),slow=Math.hypot(b.vx,b.vz)<2.2||L&&L.easy;if(L&&(o.age>7||L.k!=='putin'))return slow?'E: Get out'+(L.n?' at '+L.n:''):'Slow down to land';
-  if(TKR.fin)return'';if(o.age<9)return keyText('W: Paddle')+'  ·  '+keyText('A')+' '+keyText('D')+': '+(TKS.flip?'Steer, or one stroke that way':'Steer, or one stroke that side');if(o.age<16&&o.seat===0)return'Shift: Lean  ·  Space: Steady yourself';if(o.age<21&&o.seat===0)return'Hold E: Back to the hut';if((o.seat===1||b.fr)&&o.sync>.85)return'In time';return'';}
+  if(TKR.fin)return'';if(o.age<9)return keyText('W: Paddle')+'  ·  '+(TKS.flip?keyText('A: Left')+'  ·  '+keyText('D: Right'):keyText('A: Left blade')+'  ·  '+keyText('D: Right blade'));if(o.age<15)return'While you\'re holding '+keyLabel('w').toUpperCase()+', they steer';if(o.age<21&&o.seat===0)return'Shift: Lean  ·  Space: Steady yourself';if(o.age<26&&o.seat===0)return'Hold E: Back to the hut';if((o.seat===1||b.fr)&&o.sync>.85)return'In time';return'';}
 {const p=sledPrompt,u=sledUse,h=updateHorses,t=toggleFoot;
   sledPrompt=function(pr,live){const o=TKV.on;if(o)return!live?'':o.k==='b'?tkSay(o):o.say?o.say(o):'';pr=p(pr,live);if(live&&_tkSp&&!(P.job&&P.job.at==='hand')){const s=typeof _tkSp.p==='function'?_tkSp.p():_tkSp.p;if(s)return(pr.startsWith('B:')?pr.split('  ·  ')[0]+'  ·  ':'')+s;}return pr;};
   sledUse=function(){const o=TKV.on;if(o){if(o.k==='b'){const L=!o.b.cap&&o.t>.8&&tkLanding(o.b);if(L&&(Math.hypot(o.b.vx,o.b.vz)<2.2||L.easy))tkOutAt(L);}else if(o.use)o.use(o);return true;}if(_tkSp&&!(P.job&&P.job.at==='hand')){const s=_tkSp;_tkSp=null;s.f(s);return true;}return u();};
@@ -446,7 +452,7 @@ const TKSTN={m:[],at:[],gl:null};
 /* where they are: s along, d across as a share of the half width; or a spot worked out by hand */
 {const mk=(s,d,r)=>{const q=tkSpot(s,0),p=tkSpot(s,d*q.hw);tkRock(p.x,p.z,r||.55,.30,{flat:1});return[p.x,p.y+.30,p.z];},A=TKSTN.at,cv=(o,a)=>{const[x,z]=TKCAVE.W(o,a);tkRock(x,z,.5,.30,{flat:1});return[x,TKCAVE.y+.30,z];};
   A[0]=mk(96,-.45);A[2]=mk(560,.55);A[1]=mk(905,.05);A[3]=mk(1205,-.60);A[4]=cv(38.5,6.2);A[5]=cv(49.5,.6);A[6]=mk(1852,.42);A[7]=mk(2222,-.48);A[9]=mk(2801,.50);A[10]=mk(3166,-.35);A[12]=mk(3420,.55);
-  {const j=TKJR;A[8]=[j.x+j.ox*1.35+j.tx*-1.2,j.y+.02,j.z+j.oz*1.35+j.tz*-1.2];}{const L=TKLAND.takeout;A[13]=[L.x+5.6,TTLAKE.y+.72,L.z+5.2];}A[11]=null;}
+  {const j=TKJR;A[8]=[j.x+j.ox*1.35+j.tx*-1.2,j.y+.02,j.z+j.oz*1.35+j.tz*-1.2];}{const L=TKLAND.takeout;A[13]=[L.x-5.6,TTLAKE.y+.72,L.z+5.2];}A[11]=null;}
 function tkStoneG(i){const g=new THREE.IcosahedronGeometry(1,3),b=new GB(),[a,c]=TKSC[i],A=new THREE.Color(a),C=new THREE.Color(c),k=i%5;b.geo(g,(q,x,y,z)=>{let on=false;const r=Math.hypot(x,z),t=Math.atan2(z,x);if(k===0)on=Math.abs(((y*3.2+4)%1)-.5)<.22;else if(k===1)on=Math.floor((t+3.2)*2.2)%2===0&&r>.35;else if(k===2)on=((r*3.4+t*.5)%1+1)%1<.42;else if(k===3)on=((x*2.4+Math.abs(((z*2+4)%1)-.5)*1.4+6)%1)<.45;else on=((Math.floor(x*3+9)+Math.floor(z*3+9))&1)===0&&r<.85;q.copy(on&&y>-.4?C:A).multiplyScalar(.86+.2*vnoise(x*5+i,z*5+y*4));},new THREE.Matrix4().makeScale(.15,.085,.115));return b.build();}
 function tkStoneGet(i){if(TKS.st.includes(i))return;TKS.st.push(i);tkKeep();const n=TKS.st.length;sfx('order-bell',.35);toast(TKSTONE[i][0],TKSTONE[i][1]);setTimeout(()=>note('River stones',n>=TKSTONE.length?'That\'s all '+n+' of them. Show Issamay at the lake camp':n+' of '+TKSTONE.length),2600);if(TKSTN.m[i])TKSTN.m[i].visible=false;}
 ttLater(function*(){const gt=canTex(64,64,g=>{const q=g.createRadialGradient(32,32,0,32,32,30);q.addColorStop(0,'rgba(255,240,200,1)');q.addColorStop(.25,'rgba(255,220,150,.35)');q.addColorStop(1,'rgba(255,220,150,0)');g.clearRect(0,0,64,64);g.fillStyle=q;g.fillRect(0,0,64,64);g.fillStyle='rgba(255,250,230,.9)';g.fillRect(31,6,2,52);g.fillRect(6,31,52,2);});for(let i=0;i<TKSTONE.length;i++){const a=TKSTN.at[i];if(!a)continue;yield;const m=new THREE.Mesh(tkStoneG(i),TKBM);m.position.set(a[0],a[1]+.07,a[2]);m.rotation.y=i*1.7;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.6}));s.scale.setScalar(.55);s.position.y=.16;m.add(s);m.visible=false;scene.add(m);TKSTN.m[i]=m;}});
