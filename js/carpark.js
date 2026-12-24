@@ -42,11 +42,11 @@ uniform vec4 uS[NS];uniform float uK[NS];uniform float uOpen,uNight,uTime,uHlI,u
 void main(){vec3 c=vC,p=vP,n=normalize(vN);if(!gl_FrontFacing)n=-n;float s=floor(vS+.5),sp=0.;
  if(s>=20.){int k=int(s-19.5);float a=0.;for(int i=0;i<NS;i++)if(i==k)a=uK[i];gl_FragColor=vec4(mix(vec3(.10,.105,.11),c,a),1.);return;}
  if(s==1.){vec2 w=p.xz;float px=max(length(fwidth(w)),.0005);c*=.84+.16*vn(w*.7)+.10*vn(w*5.)*smoothstep(.2,.02,px)+.07*(vn(w*31.)-.5)*smoothstep(.05,.01,px);
-   vec2 e=abs(fract(w/5.4+vec2(.13,.33))-.5)*5.4;c*=1.-.35*smoothstep(.03+px,.0,min(2.7-e.x,2.7-e.y));
+   vec2 e=abs(fract(w/5.4+vec2(.13,.33))-.5)*5.4;c*=1.-.30*smoothstep(.012+px*.8,.0,min(2.7-e.x,2.7-e.y));
    /* where the tyres go, and what they've dropped */
    float t=smoothstep(.55,.0,abs(abs(w.x+5.7)-.75))*step(-23.,w.y)+smoothstep(.55,.0,abs(abs(w.y+25.4)-.75));c*=1.-.13*min(t,1.)*(.5+vn(w*vec2(.6,.5)));
-   ${[[-10.3,-11.6,.62],[-10.6,-14.2,.42],[9.3,-5.9,.55],[9.6,-19.2,.75],[-9.4,-.7,.45],[1.4,-11.2,.36],[-4.7,-20.4,.4]].map(q=>`{float d=length((w-vec2(${q[0].toFixed(2)},${q[1].toFixed(2)}))*vec2(1.,.8))+(vn(w*3.1)-.5)*.35;float k=smoothstep(${q[2].toFixed(2)},${(q[2]*.4).toFixed(2)},d);c*=1.-.62*k;sp+=.25*k;}`).join('')}
-   {float d=length((w-vec2(-5.9,-13.4))*vec2(1.,.55))+(vn(w*1.6)-.5)*.7;float k=smoothstep(.95,.82,d);c=mix(c*(1.-.25*smoothstep(1.35,.8,d)),vec3(.10,.115,.125),k*.8);sp+=1.5*k;}}
+   ${[[-10.3,-11.6,.62],[-10.6,-14.2,.42],[9.3,-5.9,.55],[9.6,-19.2,.75],[-9.4,-.7,.45],[1.4,-11.2,.36],[-4.7,-20.4,.4]].map(q=>`{float d=length((w-vec2(${q[0].toFixed(2)},${q[1].toFixed(2)}))*vec2(1.,.8))+(vn(w*3.1)-.5)*.35;float k=smoothstep(${q[2].toFixed(2)},${(q[2]*.4).toFixed(2)},d);c*=1.-.42*k;sp+=.25*k;}`).join('')}
+   {float d=length((w-vec2(-5.9,-13.4))*vec2(1.,.55))+(vn(w*1.6)-.5)*.7;float k=smoothstep(.95,.82,d);c=mix(c*(1.-.25*smoothstep(1.35,.8,d)),vec3(.20,.225,.24),k*.75);sp+=2.2*k;}}
  else if(s==2.){vec2 w=vec2(abs(n.x)>abs(n.z)?p.z:p.x,p.y);float a=fwidth(w.x)+.004;c*=.86+.14*vn(w*1.1)+.09*vn(w*7.);c*=1.-.22*smoothstep(a+.012,.0,abs(mod(w.x+40.,2.4)-1.2));float y=p.y+3.45;c*=1.-.22*smoothstep(.55,.0,y)*(.6+.6*vn(vec2(w.x*2.,1.)));c*=1.-.16*smoothstep(.55,.8,vn(vec2(w.x*1.7,w.y*.18)));}
  else if(s==3.){c*=.85+.15*vn(p.xz*1.3);float a=fwidth(p.x)+.004;c*=1.-.2*smoothstep(a+.01,.0,abs(mod(p.x+40.,1.2)-.6));}
  else if(s==4.)sp=.5;
@@ -99,7 +99,7 @@ function*cpkRaise(){const B=CPK.B,F=CPK.F,C=CPK.C,out=CPK.out=new THREE.Group(),
     CPK.go=new THREE.MeshBasicMaterial({color:0x123a1e});CPK.stop=new THREE.MeshBasicMaterial({color:0xff3a2a});const q=new THREE.CircleGeometry(.09,16);for(const[x,y,z,s]of[[-14.2,2.46,10.31,1],[-15.45,F+2.87,-22.17,1]]){const a=new THREE.Mesh(q,CPK.stop),b=new THREE.Mesh(q,CPK.go);a.position.set(x,y,z);b.position.set(y>0?x:x+.3,y>0?y-.27:y,z);out.add(a,b);}
     const sg=signTexCPK(),mt=new THREE.MeshLambertMaterial({map:sg,emissive:0xffffff,emissiveMap:sg,emissiveIntensity:.35}),b=new THREE.Mesh(new THREE.PlaneGeometry(5.36,1.08),mt);b.position.set(-17.4,3.40,6.58);out.add(b);const k=new THREE.Mesh(new THREE.PlaneGeometry(5.36,1.08),new THREE.MeshLambertMaterial({color:0x24262a}));k.position.set(-17.4,3.40,6.42);k.rotation.y=Math.PI;out.add(k);}
   /* the shutter: slats that go up one behind another into the drum */
-  {const g=new GB(),n=CPK.nsl=18;g.box(-2.6,.006,-.02,2.6,.152,.02,0x9aa2a6,true);g.box(-2.6,.06,.02,2.6,.10,.03,0xb4bbbe,true);g.box(-2.6,.06,-.03,2.6,.10,-.02,0xb4bbbe,true);const m=CPK.slat=new THREE.InstancedMesh(g.build(),hLeafMat(),n);m.frustumCulled=false;m.position.set(-17.4,F,-22.71);out.add(m);CPK.kd=-1;cpkSlats();}
+  {const g=new GB(),n=CPK.nsl=18;g.box(-2.6,.006,-.02,2.6,.152,.02,0x5f676b,true);g.box(-2.6,.06,.02,2.6,.10,.03,0x737b7f,true);g.box(-2.6,.06,-.03,2.6,.10,-.02,0x737b7f,true);const m=CPK.slat=new THREE.InstancedMesh(g.build(),hLeafMat(),n);m.frustumCulled=false;m.position.set(-17.4,F,-22.71);out.add(m);CPK.kd=-1;cpkSlats();}
   B.g.add(out);yield;
   /* ---- 2. inside: floor, ceiling, walls ---- */
   const b=new Room(),H=[-3.42,3.42,-8.8,-3.24],up=(x0,x1,z0,z1,y,c)=>b.quad([x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],c),dn=(x0,x1,z0,z1,y,c)=>b.quad([x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],c);
