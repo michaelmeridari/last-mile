@@ -44,3 +44,11 @@ Coordinates here are map km (east, north). World x = east*1000, z = -north*1000.
 - Later: homes, shops, clothes and goods, jobs (gelateria, boat, vineyard, go-karts), radio stations.
 Prefix every new top-level name with dm / DM so nothing clashes. Lists in co-op messages and saved games must be numbered independently of what has been built.
 Commit often on your own branch; don't push; don't touch main. If you must edit a shared file keep the change small and say so in your report.
+
+## Living there: homes, hotel, shops
+- js/dmlife.js is light and always loaded: the lists (DMHOMES, clothes, games, looks), where each building stands (DMHOUSE), switches (DMSW), dmInn() and waking up. The rest comes with the country:
+  js/dmrooms.js (the kit: dmRaise, dmHomePut, shutters, pool, HFD and DMSF furniture), js/dmhomes.js, js/dmhotel.js (the Rondine), js/dmshops.js (Galleria del Porto, Moto Marina).
+- They're buildings of the homes' sort (js/homes.js) from a plan. Doors, shutters and taps are numbered within their own building (nh 'dm', sent as N3), so nothing depends on what's been built.
+- Something new for Lino & Limone: put an m in its `nv` in STOCK's list. The rails, shelves and the till's menu take it from there.
+- A yard or floor outside must never cover a room's floor: use dmPlinth for foundations. Pale yards go through dmYard, which darkens them so the sun doesn't bleach them.
+- Vines near you are one InstancedMesh (DMVINE in dmland.js); further off they're slim hedges.
