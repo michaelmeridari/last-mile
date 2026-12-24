@@ -108,7 +108,7 @@ function flWoolly(kind){const D=FL_KINDS[kind],G=D.G,g=new THREE.Group(),M=(q,pa
   flShorn(r,0);flLids(r,0);return r;}
 const flSheep=()=>flWoolly('sheep');
 /* how much of the fleece is gone: 0, 1, or a list from the shed */
-function flShorn(r,k){const a=r.cut.array;if(typeof k==='number')a.fill(k);else a.set(k);r.cut.needsUpdate=true;let n=0;for(const v of a)n+=v;r.bare=n/a.length;r.wool.visible=r.bare<.999;r.neckW.visible=r.bare<.45;}
+function flShorn(r,k){const a=r.cut.array;if(typeof k==='number')a.fill(k);else a.set(k);r.cut.needsUpdate=true;let n=0;for(const v of a)n+=v;r.bare=n/a.length;r.wool.visible=r.bare<.999;r.neckW.visible=r.bare<.45||!!r.D.keep;}
 const flLids=(r,k)=>{r.lids.visible=k>.03;r.lids.scale.set(1,Math.max(.02,k),1);r.lid=k;};
 /* the neck goes from the shoulders to wherever the head has got to */
 const _fl1=new THREE.Vector3(),_fl2=new THREE.Vector3(),_flY=new THREE.Vector3(0,1,0);
@@ -168,7 +168,8 @@ FL_KINDS.alpaca={coat:FL_ALP,G:FAG,wool:flWoolSet({deep:[.30,.19,.115],tip:[.68,
    of its patches if it has any. flSpots says where they are, 0 to 1: the same sum as in the wool, on the same metres round and along */
 const flSpots=(x,y)=>smooth(.42,.62,Math.sin(x*7+1.3+1.1*Math.sin(y*5.3))+Math.sin(y*8.1+.6+1.3*Math.sin(x*6.1)));
 function flAlpKind(o){const F=o.f,M=o.m,P_=o.p,rec=(f,K)=>flGeo(()=>{const g=f().clone(),c=g.attributes.color=g.attributes.color.clone(),q=g.attributes.position;for(let i=0;i<c.count;i++){const r=c.getX(i),b=c.getZ(i);if(r<.16||r<b*1.15)continue;const a=smooth(.17,.23,r),d=smooth(.27,.42,r),t=r/(K===P_?.70:.66),pt=o.pat&&o.spot?o.spot(q.getX(i),q.getY(i),q.getZ(i),K):0;const v=[0,1,2].map(k=>lerp(lerp([r,c.getY(i),b][k],M[k],a),(pt?lerp(K[k],o.pat[k],pt):K[k])*t,d));c.setXYZ(i,...v);}return g;}),B=FL_KINDS.alpaca,G=B.G;
-  return{...B,G:{trunk:flGeo(()=>{const C=new THREE.Color(...P_),g=flTrunkGeo(FL_ALP,C,p=>flBall(p,[0,1.00,.46],[.035,.095,.035],C,-.5));if(o.pat){const u=g.attributes.aU,c=g.attributes.color;for(let i=0;i<c.count;i++){const k=u.getZ(i)?flSpots(u.getX(i),u.getY(i))*.85:0;c.setXYZ(i,lerp(c.getX(i),o.pat[0]*1.15,k),lerp(c.getY(i),o.pat[1]*1.15,k),lerp(c.getZ(i),o.pat[2]*1.15,k));}}return g;}),
+  /* keep: the clippers stop at the shoulders, and the neck stays fluffy like the head and the socks */
+  return{...B,keep:1,G:{trunk:flGeo(()=>{const C=new THREE.Color(...P_),g=flTrunkGeo(FL_ALP,C,p=>flBall(p,[0,1.00,.46],[.035,.095,.035],C,-.5));if(o.pat){const u=g.attributes.aU,c=g.attributes.color;for(let i=0;i<c.count;i++){const k=u.getZ(i)?flSpots(u.getX(i),u.getY(i))*.85:0;c.setXYZ(i,lerp(c.getX(i),o.pat[0]*1.15,k),lerp(c.getY(i),o.pat[1]*1.15,k),lerp(c.getZ(i),o.pat[2]*1.15,k));}}return g;}),
     head:rec(G.head,F),lids:rec(G.lids,F),ear:rec(G.ear,F),thigh:rec(G.thigh,F),shin:rec(G.shin,F),neck:rec(G.neck,P_)},wool:flWoolSet({deep:o.deep,tip:o.tip,inn:o.inn,curl:.72,pat:o.pat})};}
 /* and one for a distance, with its wool or without: the sheep's trick of marking what turns with the head */
 function flAlpLo(bare){const C=FL_ALP,p=new GB(),r=mulberry(6),n=12,m=12,wool=(c,x,y,z)=>c.copy(bare?FA_P:FA_F).multiplyScalar(.82+.26*vnoise(x*13+40,z*13+y*9));const k0=p.k,c0=new THREE.Color();
