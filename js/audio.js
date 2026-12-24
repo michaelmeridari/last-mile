@@ -93,7 +93,12 @@ const STATION_SETS={aldmoor:[
   {key:'varnholt',f:88.4,name:'Radio Varnholt',tag:'Northern folk and slow roads'},
   {key:'piste',f:92.1,name:'Piste FM',tag:'Après-ski all day'},
   {key:'klarsee',f:96.7,name:'Klarsee Quiet',tag:'Piano, ice and not much talking'},
-  {key:'grubenau',f:101.3,name:'Grubenau Brass',tag:'The miners\' band and friends'}]};
+  {key:'grubenau',f:101.3,name:'Grubenau Brass',tag:'The miners\' band and friends'}],
+ dalmalio:[      /* made from tools/sounds/waiting.json. Until then Aldmoor's come in over the water */
+  {key:'portamare',f:88.4,name:'Radio Portamare',tag:'Sun, sea and Giulia\'s uncle'},
+  {key:'ondablu',f:92.1,name:'Onda Blu',tag:'Slow. Then slower'},
+  {key:'festa',f:96.7,name:'Festa FM',tag:'Live from Festamar'},
+  {key:'nonna',f:101.3,name:'Nonna\'s Kitchen',tag:'Recipes, music, disappointment'}]};
 const STATIONS=STATION_SETS.aldmoor.slice();let radioLand='aldmoor',radioChk=0;
 const onAir=k=>{const fl=radioFiles(k);return!!(fl&&fl.tracks.length);};
 function radioCountry(){let l=landOf(bodyX(),bodyZ());if(!STATION_SETS[l])l='aldmoor';if(l===radioLand||!audio.man)return;
