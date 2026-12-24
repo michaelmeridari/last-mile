@@ -77,3 +77,18 @@ js/am/tortanya.js, because the ground has to know: the river does most of its fa
 - Saved: lm-river, everything. Stones (TKSTONE) are numbered by place in the list: add at the end only.
 - **For the pyramid**: the carved wall at TKWALL (s 1235, on the right) shows people jumping from stone to stone up to a stepped hill, and four signs in this order: TKGLYPH = sun, heron, wave, hand.
 - SEATS with tk set are kept free of passing strangers (people.js).
+
+## Homes, public buildings, shops, bikes and cars (th, TH)
+Always loaded: ttkit.js (lists: THFLEET, THCOLS, THSTICKS), ttbikes.js (how the bikes look), ttlife.js (THHOMES, where buildings stand, THFIN, THFOLK), ttgear.js (clothes nv 't', the phone
+game Long Lunch, cases, wallpapers, charms), ttgoods.js (things for the home), ttgarage.js (selling at Halumeca Motors), tthall.js (the town hall). Fetched with the country: ttrooms.js (the
+kit: thRaise, thSkin, thThatch, THF furniture), tthomes.js, ttinn.js, ttshops.js, ttshady.js, ttcars.js.
+Homes: thhut1 to thhut6 by the Kiroto trails, thtown (the Painted House) in Halumeca. They are the homes' sort (HBLD, DMHOUSE, DMLK, numbered nh:'dm', sent in N3).
+Another building: a line at the end of THHOUSE_ and DMLK, a plan, thHomePut(k,plan,{shop:1}). levels[i].more is a list of furnishing steps, each in a slice of its own: use it for full rooms.
+thguest is the Long Verandah (Immi Tolaqui; NVIN.pick 'tortanya'; rooms THINN). thshops is the Shady Side on the market: the Useful Room, Click Click, Tamsi Cloth, and Wendo's fruit.
+THFIN[name] and THFUR[name] do up an ordinary shell (makeShell): the Second Cup, Halumeca Motors, Halumeca Depot. THFUR is a generator: yield between pieces, and set b.m=null first.
+THFOLK[name]=[who,line,line..]: said about a second after you walk in, and thTalk(name) is a menu row for more.
+The garage was laid on top of the cafe's car park, so thLifePlots() takes that car park away.
+THG: things from the Useful Room. own (put by), out ([home, item, floor, x, z, turn]), saved in lm-thhome. "Put something out" at the keys of any home. TG in a message: one thing at a time, only at home.
+Bikes: dustdevil, errand, verandah (tt:1), the end of FLEET. cfg.tall: bikePic stands further back. THSHOW: where they stand on the floor.
+Skirts have to stay last in TROUSERS, so Tortanya has skirts (TH_SKIRTS, end of SKIRTS) and no trousers of its own.
+Cars: THV (runabout, pickup, minibus, truck), worn by anything in the traffic pool with a Tortanyan plate, like dmcars.js. v.ttOn; thUncar(v) gives the old body back, and dmSwap asks for it.

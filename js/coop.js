@@ -7,7 +7,7 @@
    The rider who arrived first keeps the clock and the weather, and runs the traffic for anyone near.
    Nothing here is trusted: every number is checked and every name is only ever shown as text. */
 const COOP={me:{},peers:new Map(),mates:new Map(),t0:Date.now(),link:null,status:'Riding solo',name:'',col:0,sent:0,key:'',ride:null,done:null,horn:0,wave:0,follow:null,lastList:0,far:new Map()};
-const BIKECOLS=[['Orange',0xe8812a],['Teal',0x1f8f8a],['Red',0xc4322c],['Blue',0x2f66b8],['Green',0x4a8a3c],['Purple',0x7a4aa8],['Cream',0xe6dcc0],['Black',0x2b2d33],...NVCOLS,...DMCOLS];
+const BIKECOLS=[['Orange',0xe8812a],['Teal',0x1f8f8a],['Red',0xc4322c],['Blue',0x2f66b8],['Green',0x4a8a3c],['Purple',0x7a4aa8],['Cream',0xe6dcc0],['Black',0x2b2d33],...NVCOLS,...DMCOLS,...THCOLS];
 try{COOP.name=localStorage.getItem('lm-name')||'';COOP.hair=clamp(+localStorage.getItem('lm-hair')||0,0,HAIRDOS.length-1);COOP.col=clamp(+localStorage.getItem('lm-col')||0,0,BIKECOLS.length-1);}catch(_){}
 /* Norvale runs on north of the border, and a good deal higher */
 const FAR_Z=Math.min(WW.z0,-33000),FAR_Y=2000;
@@ -61,7 +61,7 @@ function heard(id,s){
   st.bike=Math.round(num(s.B,0,FLEET.length-1,0));
   st.look=lookOk(s.a,st.hair);st.lk=st.look.join();
   st.dmg=num(s.m,0,100,0);st.tune=tuneClean(s.i);st.gau=Math.round(num(s.G,0,GAUGES.length-1,0));st.pol=polHeard(s.v);st.tow=resHeard(s.T);st.ind=s.y===1||s.y===-1?s.y:0;st.hire=Array.isArray(s.q)&&['solo','cars','mates'].includes(s.q[1])?{stamp:Math.floor(num(s.q[0],0,1e9,0)),kind:s.q[1],by:st.name,t0:num(s.q[2],0,1e10,0),until:num(s.q[3],0,1e10,0),pace:num(s.q[4],.8,1.6,1)}:null;st.run=Array.isArray(s.x)?[num(s.x[0],0,1e9,0),num(s.x[1],-1e3,1e5,0),num(s.x[2],0,1e4,0)]:null;
-  st.room=Array.isArray(s.b)?Math.round(num(s.b[0],0,4,0)):0;st.shut=st.room&&!!s.b[2];st.inAt=st.room?num(s.b[1],0,1e15,0):0;onDeck(st);st.$=homeHeard(s.$);st.vis=borderHeard(s.V);trainHeard(st,s.R);trainDeck(st);nvHeard(s.N2);dmLifeHeard(s.N3);gdHeard(s.GD);gbkHeard(s.GB);st.ski=skiHeard(s.S);st.sd=sledHeard(s.SD,st.name);st.ho=horseHeard(s.HO);petNameHeard(s.PN);st.dm=DMR.heard?DMR.heard(s.DM):null;st.tk=tkIn(s.TK,st.name);shiftHeard(st,s.PZ,P0);COOP.peers.set(id,st);
+  st.room=Array.isArray(s.b)?Math.round(num(s.b[0],0,4,0)):0;st.shut=st.room&&!!s.b[2];st.inAt=st.room?num(s.b[1],0,1e15,0):0;onDeck(st);st.$=homeHeard(s.$);st.vis=borderHeard(s.V);trainHeard(st,s.R);trainDeck(st);nvHeard(s.N2);dmLifeHeard(s.N3);thGoodsHeard(id,s.TG);gdHeard(s.GD);gbkHeard(s.GB);st.ski=skiHeard(s.S);st.sd=sledHeard(s.SD,st.name);st.ho=horseHeard(s.HO);petNameHeard(s.PN);st.dm=DMR.heard?DMR.heard(s.DM):null;st.tk=tkIn(s.TK,st.name);shiftHeard(st,s.PZ,P0);COOP.peers.set(id,st);
   crewHeard(st,P0);if(JSON.stringify(s.H)!==P0.bk){heardBest(st.name,s.H);}st.bk=JSON.stringify(s.H);
 }
 function onDeck(s){if(s.fer>=0){const b=BOATS[s.fer];s.x=b.x+s.lx;s.z=b.z+s.lz;}if(s.ffer>=0){const b=BOATS[s.ffer];s.fx=b.x+s.lfx;s.fz=b.z+s.lfz;}}
@@ -85,7 +85,7 @@ function myState(){
   s.$=homeState();
   s.SH=shedState();   /* petting and shearing: petting.js, shearing.js */
   s.B=FLT.on||null;   /* which bike: its place in FLEET, fleet.js */
-  s.V=borderState();if(hornNow())s.hk=hornNow();if(!PLNAME.on)s.pn=1;s.nk=nvBits()||null;s.dk=dmBits()||null;s.N2=nvState();s.N3=dmLifeState();s.GD=gdState();s.GB=gbkState();   /* winter fittings, nvextras.js; doors, curtains and taps in Varnholt, nvtown.js */
+  s.V=borderState();if(hornNow())s.hk=hornNow();if(!PLNAME.on)s.pn=1;s.nk=nvBits()||null;s.dk=dmBits()||null;s.N2=nvState();s.N3=dmLifeState();s.TG=thGoodsState();s.GD=gdState();s.GB=gbkState();   /* winter fittings, nvextras.js; doors, curtains and taps in Varnholt, nvtown.js */
   trainState(s,r1);shiftState(s);
   s.SD=sledState();   /* out with the dogs: sledrun.js */
   s.HO=horseState();s.S=skiState();   /* on skis or the chairlift: ski.js */
@@ -124,7 +124,7 @@ function crewIn(n){
   tell('dispatch',[n+' has clocked on.'+(told('crew')?'':' {g} to beep or wave, {j} to ride along on their delivery, and {u} to catch them up. How far off they are is on your phone\'s home screen.')]);}
 /* two of you given the same hotel room, or two bikes left in the same spot: whoever came second moves over */
 function sortOut(){
-  if(P.room)for(const s of COOP.peers.values())if(awake(s)&&s.room===P.room&&(s.inAt<COOP.inAt||s.inAt===COOP.inAt&&s.name<COOP.name)){P.room=0;if(P.foot&&(P.inside===INN||NVIN.inn&&P.inside===NVIN.inn.in||DMSW.inn&&P.inside===DMSW.inn.in)){blackout(toHotel);return;}P.room=myRoom().n;break;}
+  if(P.room)for(const s of COOP.peers.values())if(awake(s)&&s.room===P.room&&(s.inAt<COOP.inAt||s.inAt===COOP.inAt&&s.name<COOP.name)){P.room=0;if(P.foot&&(P.inside===INN||NVIN.inn&&P.inside===NVIN.inn.in||DMSW.inn&&P.inside===DMSW.inn.in||DMSW.tinn&&P.inside===DMSW.tinn.in)){blackout(toHotel);return;}P.room=myRoom().n;break;}
   if(!P.foot||AB.bike>=0||Math.abs(P.v)>.1)return;const clash=(x,z)=>[...COOP.mates.values()].find(m=>m.s.fer<0&&Math.abs(m.s.v)<.3&&Math.hypot(m.s.x-x,m.s.z-z)<1.1),m=clash(P.pos.x,P.pos.z);
   if(!m||!(m.s.t0<COOP.t0||m.s.t0===COOP.t0&&m.s.name<COOP.name))return;
   for(let n=0;n<HROOMS.length;n++){const b=hotelBay(n);if(Math.hypot(b.x-P.pos.x,b.z-P.pos.z)<12&&!clash(b.x,b.z)){P.pos.set(b.x,surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;return;}}

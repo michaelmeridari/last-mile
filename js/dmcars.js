@@ -194,7 +194,7 @@ const DM_NV=2+LANDX.indexOf(LANDS.dalmalio),DMBAG=['piccola','scooter','berlina'
 const dmKindOf=v=>v.truck?DMVBIG[(v.n/6|0)%DMVBIG.length]:v.rural?'trerote':DMBAG[(v.n*7+3)%DMBAG.length];
 function dmBody(v){const k=dmKindOf(v),P_=DMV[k].paint,col=P_[(v.n*5+2)%P_.length],c=dmCar(k,col,k==='scooter'?v.n%4:0),far=dmFar(k,col),pool=new THREE.Mesh(hpG,hpMat);pool.position.z=-c.len/2;pool.renderOrder=2;if(k==='scooter')pool.scale.x=.55;const sh=GFX.q>=2;for(const g of[c.g,far])g.traverse(o=>{if(o.isMesh)o.castShadow=sh;});return{k,g:c.g,far,axles:c.axles,pool,halfLen:c.len/2,halfWid:c.wid/2,pl:c.geo.pl};}
 /* change one over, or back. What it was is kept */
-function dmSwap(v,on){const m=v.mesh;if(!v.dmWas)v.dmWas={kids:m.children.slice(),halfLen:v.halfLen,halfWid:v.halfWid,axles:v.axles,pool:v.pool,trailer:v.trailer,plate:PLATES.find(p=>p.o===m)};const O=v.dmWas,pt=O.plate;if(pt&&!O.pl)O.pl=pt.pl;while(m.children.length)m.remove(m.children[0]);v.dmOn=on;
+function dmSwap(v,on){const m=v.mesh;if(v.ttOn)thUncar(v);if(!v.dmWas)v.dmWas={kids:m.children.slice(),halfLen:v.halfLen,halfWid:v.halfWid,axles:v.axles,pool:v.pool,trailer:v.trailer,plate:PLATES.find(p=>p.o===m)};const O=v.dmWas,pt=O.plate;if(pt&&!O.pl)O.pl=pt.pl;while(m.children.length)m.remove(m.children[0]);v.dmOn=on;
   if(on){const D=v.dm||(v.dm=dmBody(v));m.add(D.g,D.far,D.pool);v.halfLen=D.halfLen;v.halfWid=D.halfWid;v.axles=D.axles;v.pool=D.pool;v.trailer=null;if(O.trailer)O.trailer.visible=false;if(pt)pt.pl=D.pl;}
   else{m.add(...O.kids);v.halfLen=O.halfLen;v.halfWid=O.halfWid;v.axles=O.axles;v.pool=O.pool;v.trailer=O.trailer;if(O.trailer){O.trailer.visible=true;v.trYaw=null;}if(pt)pt.pl=O.pl;}}
 let _dmBuilt=0;
