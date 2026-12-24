@@ -23,3 +23,6 @@ if(NDW){landFiles('yunhai',['js/yu/yunoodle.js'],{});
   quit:()=>({q:0,pay:0}),hold(T){return H().hold(T);},start(j){H().start(j);},stop(w,s){H().stop(w,s);},fresh(T){H().fresh(T);},mateDid(T,r,n){H().mateDid(T,r,n);},
   out(){return H().out();},heard(s,t){const h=H();if(h&&h.ready)h.heard(s,t);},mateHands(m,s){const h=H();return h?h.mateHands(m,s):null;},board(){const h=H();h&&h.board&&h.board();},
   jobOut(j){return H().jobOut(j);},jobIn(a){const h=H();return h&&h.ready?h.jobIn(a):null;}});}
+
+/* ================= the Quiet City and the monastery: the light half (js/yu/yupalace.js builds them, js/yu/yuguide.js has the books and the tours) ================= */
+if(typeof YUSITES!=='undefined'&&YUSITES.palace)landFiles('yunhai',['js/yu/yupalace.js','js/yu/yuguide.js'],{});
