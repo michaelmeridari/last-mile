@@ -64,7 +64,7 @@ function supTick(dt,live){if(OWNBIKE)canHang(OWNBIKE.pk,SUP.can.length);
     else note('You',lv>1?(w?'Parched. You can\'t run like this':'Starving. You can\'t run like this'):w?'Thirsty':'Hungry');}}
 /* too empty to run */
 const supWeak=()=>SUP.f<=0||SUP.w<=0;
-function supPhone(){const row=(n,v,c)=>`<div class="row" style="margin-top:6px"><span>${n}</span><span>${Math.round(v)}%</span></div>${bar(v,v<25?'#ff5a5a':c)}`,b=(a,t,ok)=>`<button class="tog wide" data-act="${a}"${ok?'':' disabled'} style="margin-top:8px${ok?'':';opacity:.55'}">${t}</button>`;
+function supPhone(){const bar=(v,c)=>`<div class="m"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div>`,row=(n,v,c)=>`<div class="row" style="margin-top:6px"><span>${n}</span><span>${Math.round(v)}%</span></div>${bar(v,v<25?'#ff5a5a':c)}`,b=(a,t,ok)=>`<button class="tog wide" data-act="${a}"${ok?'':' disabled'} style="margin-top:8px${ok?'':';opacity:.55'}">${t}</button>`;
   return row('Food',SUP.f,'#ffb347')+row('Water',SUP.w,'#5fc8ff')+`<div class="dim" style="margin-top:5px">${supWord()}. ${SUP.e} sandwich${SUP.e===1?'':'es'}, ${SUP.d} water, ${SUP.can.length?supFull()+' of '+SUP.can.length+' cans full':'no jerrycan'}</div>`+b('supe','Eat a sandwich',SUP.e>0&&supNear())+b('supd','Drink some water',SUP.d>0&&supNear());}
 $('phone').addEventListener('click',e=>{const q=e.target.closest('[data-act]');if(!q)return;if(q.dataset.act==='supe')supEat('e');else if(q.dataset.act==='supd')supEat('d');else return;phoneT=0;});
 {const f=myState;myState=function(){const s=f();if(SUP.can.length)s.jn=SUP.can.length;else if(SUP.hadCan)s.jn=null;SUP.hadCan=SUP.can.length>0;if(SUP.gift){s.jc=SUP.gift;if(performance.now()-SUP.gt>9000){SUP.gift=null;s.jc=null;}}return s;};}

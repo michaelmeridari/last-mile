@@ -48,7 +48,7 @@ const TY_FRAG=GLSL_NOISE+TY_LIGHT+`uniform float uG[10],uMoss,uWet;uniform sampl
 void main(){vec3 n=normalize(vN),no=normalize(vNo);if(!gl_FrontFacing){n=-n;no=-no;}
  float code=floor(vM.x+.01);int gi=int(floor(fract(vM.x+.001)*10.+.5));float gl=gi==0?1.:uG[gi];vec3 a=vC,V=-vW;float D=length(V);V/=D;
  float fl=step(.7,abs(no.y)),sp=.05,sh=14.,h=0.,tr=0.;vec3 em=vec3(0.);
- vec2 q=fl>.5?vP.xz:vec2(dot(vP.xz,vec2(-no.z,no.x)/max(.01,length(no.xz))),vP.y);float px=max(length(dFdx(q)),length(dFdy(q))),far=smoothstep(.10,.02,px);
+ vec2 q=fl>.5?vP.xz:vec2(dot(vP.xz,vec2(-no.z,no.x)/max(.01,length(no.xz))),vP.y);if(code>.5&&code<1.5&&fl<.5)q=abs(no.x)>abs(no.z)?vP.zy:vP.xy;float px=max(length(dFdx(q)),length(dFdy(q))),far=smoothstep(.10,.02,px);
  float n1=vn(q*2.3+vI*17.),n2=mix(.5,vn(q*9.7+3.),far);
  if(code<.5){vec2 sz=fl>.5?vec2(1.55,1.55):vec2(1.62,.81);float row=floor(q.y/sz.y);vec2 b=vec2(q.x/sz.x+.5*mod(row,2.)+.21*sin(row*3.7),q.y/sz.y),id=floor(b),f=fract(b);float r=h21(id+vI*7.);vec2 e=min(f,1.-f)*sz;
    float d=min(e.x,e.y)-.008-.030*n2,j=smoothstep(-.5*px,.05+px,d);h=j*.055+n2*.016+n1*.02;a*=mix(.52,1.,j)*(.80+.34*r)*(.78+.34*n1+.12*n2);sp=.05+.05*r;}
