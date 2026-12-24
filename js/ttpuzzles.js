@@ -26,7 +26,7 @@ function tyWayDown(R,k,x0,x1,z0,z1,y0,y1){const n=Math.ceil(Math.abs(z1-z0)/1.02
 function tyCreep(b,x,s,z0,z1,y0,y1,n,r){for(let i=0;i<n;i++){const z=lerp(z0,z1,r()),t=lerp(y0+(y1-y0)*.5,y1,r()),l=(t-y0)*(.4+r()*.6);tyRoot(b,[[x-s*.05,t,z],[x-s*.22,t-l*.4,z+(r()-.5)*1.2],[x-s*.12,t-l*.75,z+(r()-.5)*1.6],[x-s*.3,t-l,z+(r()-.5)*1.8]],.05+r()*.08,r()<.6?TYC.root:TYC.leaf,{s:6});for(let k=0;k<3;k++)tyLeaves(b,x-s*.2,t-l*r(),z+(r()-.5)*1.2,.7,4,r,{a:s>0?Math.PI:0});}}
 
 /* ================= 1. the Frogs' Steps ================= */
-tyRoom('frogs',tyFrame(TYSIDE.frogs,16.4,0),[-10,10,-45,1.2,-7,14],{look:{a:0x34444a,ag:0x26302a,f:0x0d1918,fd:.0003,moss:1,water:[.03,.15,.12]},name:'The Frogs\' Steps'});
+tyRoom('frogs',tyFrame(TYSIDE.frogs,16.4,0),[-10,10,-45,1.2,-7,14],{look:{a:0x44565c,ag:0x323c36,f:0x0d1918,fd:.0003,moss:1,water:[.03,.15,.12]},name:'The Frogs\' Steps'});
 function*tyBuildFrogs(){const R=TYB.frogs,b=new TyB(),r=mulberry(5);tyWay(R,b,'frogs',-9);
   tyShell(R,b,{x0:-9,x1:9,z0:-44,z1:-9,y0:0,y1:11,doors:[['s',0,1.6,3.3,4]],ceil:4,sh:.75,holes:[[-2.4,2.4,-18.5,-15.5],[-2.4,2.4,-36,-33]],signs:[4,2,10,2]});yield;tyPit(b,-9,9,-44,-9,0,-4.6);
   tyLedge(R,b,-9,9,-12.4,-9,0,-4.6,{lip:'n',s:{safe:1}});tyLedge(R,b,-3.4,3.4,-24.4,-21.6,.0,-4.6,{s:{safe:1}});tyLedge(R,b,-3.4,3.4,-34.6,-31.8,.3,-4.6,{s:{safe:1}});tyLedge(R,b,-9,9,-44,-40.6,.9,-4.6,{lip:'s',s:{safe:1}});
@@ -93,7 +93,7 @@ TYB.beam.tick=(t,dt)=>{const R=TYB.beam,B=TYBM,G=R.mt.u.uG.value;if(B.v!==tyV('b
   const o=B.lit||tyHas('beam')?1:0;if(B.door!==o){B.door=TYM.fresh?o:clamp(B.door+(o?1:-1)*dt/2.2,0,1);}B.dm.position.y=B.door*2.9;B.ds.y0=B.door*3.0-.2;B.ds.y1=B.ds.y0+3.4;R.can=()=>B.door>.8;tyFlowerTick(R,'beam');};
 
 /* ================= 3. the Long Garden: everything swings ================= */
-tyRoom('swing',tyFrame(TYSIDE.swing,16.4,0),[-9,9,-47,1.2,-10,18],{look:{a:0x34424a,ag:0x222820,f:0x0b1416,fd:.00028,moss:1,water:[.02,.11,.12]},name:'The Long Garden'});
+tyRoom('swing',tyFrame(TYSIDE.swing,16.4,0),[-9,9,-47,1.2,-10,18],{look:{a:0x46565e,ag:0x30362e,f:0x0b1416,fd:.00028,moss:1,water:[.02,.11,.12]},name:'The Long Garden'});
 const TYSW={a:{px:0,py:12.6,z0:-16.05,L:12.6},b:{px:-1.3,py:12.6,z0:-24.25,L:12.6},W:{y:4.7,z:-40.3,r:3.3,per:26}};
 function*tyBuildSwing(){const R=TYB.swing,b=new TyB(),r=mulberry(21);tyWay(R,b,'swing',-9);
   tyShell(R,b,{x0:-8,x1:8,z0:-46,z1:-9,y0:0,y1:15,doors:[['s',0,1.6,3.3,5]],ceil:4,sh:.8,holes:[[-2,2,-21.5,-18.5],[-2,2,-40.5,-37]],signs:[5,2,8,2]});yield;tyPit(b,-8,8,-46,-9,0,-8);R.water=()=>-4.4;tyPool(R,-8,8,-46,-9,-4.4);
@@ -125,7 +125,7 @@ TYB.swing.tick=(t,dt)=>{const R=TYB.swing,W=tyWho(R),A=TYSW.a,B=TYSW.b,q=TYSW.W;
   R.mt.u.uG.value[2]=.45+.2*Math.sin(t*.8);R.can=()=>true;tyFlowerTick(R,'swing');R.down(dt);};
 
 /* ================= 4. the Three Cisterns ================= */
-tyRoom('water',tyFrame(TYSIDE.water,16.4,0),[-12,12,-42,1.2,-9,14],{look:{a:0x2e4048,ag:0x222a28,f:0x0a1518,fd:.00025,moss:.9,water:[.02,.15,.18]},name:'Three Cisterns'});
+tyRoom('water',tyFrame(TYSIDE.water,16.4,0),[-12,12,-42,1.2,-9,14],{look:{a:0x3e525a,ag:0x2e3634,f:0x0a1518,fd:.00025,moss:.9,water:[.02,.15,.18]},name:'Three Cisterns'});
 /* v: how much is in the big one times nine, and how much in the middle one. The rest is in the little one */
 const TYCS={cap:[8,5,3],X:[[-10.4,-5.6],[-4.4,.4],[1.6,5.2]],Z:[-20.6,-14.6],n:['the big one','the middle one','the little one'],u:.7,yb:-6.3,lv:[8,0,0],w:[],r:[],H:[[-24.1,-28.95],[-29.05,-33.9]],br:[]};
 const tyAmt=()=>{const v=tyV('sluice'),a=Math.min(8,Math.floor(v/9)),b=Math.min(5,v%9);return[a,b,Math.max(0,8-a-b)];};
@@ -166,7 +166,7 @@ TYB.water.tick=(t,dt)=>{const R=TYB.water,C=TYCS,a=tyAmt(),done=tyHas('water');f
   R.mt.u.uG.value[2]=.5;R.mt.u.uG.value[4]=.8;R.can=()=>true;tyFlowerTick(R,'water');};
 
 /* ================= 5. the Sleeping Cat ================= */
-tyRoom('scales',tyFrame(TYSIDE.scales,16.4,0),[-11,11,-42,1.2,-8,13],{look:{a:0x38383c,ag:0x2a241c,f:0x100f10,fd:.00025,moss:.55,water:[.04,.11,.10]},name:'The Sleeping Cat'});
+tyRoom('scales',tyFrame(TYSIDE.scales,16.4,0),[-11,11,-42,1.2,-8,13],{look:{a:0x484850,ag:0x362f26,f:0x100f10,fd:.00025,moss:.55,water:[.04,.11,.10]},name:'The Sleeping Cat'});
 const TYWT=[['frog',1],['snail',2],['fish',3],['heron',5],['sun',7],['moon',14]],TYCATW=13;
 const TYSCL={P:[[-9,-11],[9,-11],[-9,-13.6],[9,-13.6],[-9,-16.2],[9,-16.2]],m:[],tl:.14,pan:[2.9,-17.9],mine:-1};
 /* where weight i is: 0 on its plinth, 1 on the pan, 2 in somebody's hands */
@@ -204,7 +204,7 @@ TYB.scales.tick=(t,dt)=>{const R=TYB.scales,S=TYSCL,d=tyPanW()-TYCATW,lvl=d===0|
 const _tyX=new THREE.Vector3(1,0,0);
 
 /* ================= the Quiet Floor, and the long way up ================= */
-tyRoom('up',tyFrame(TYSIDE.up,16.4,0),[-9.5,9.5,-55.5,1.2,-8,33],{look:{a:0x30353c,ag:0x221f20,f:0x0a0c10,fd:.00022,moss:.7,water:[.02,.10,.13]},name:'The Quiet Floor'});
+tyRoom('up',tyFrame(TYSIDE.up,16.4,0),[-9.5,9.5,-55.5,1.2,-8,33],{look:{a:0x545c66,ag:0x3a3534,f:0x0a0c10,fd:.00022,moss:.7,water:[.02,.10,.13]},name:'The Quiet Floor'});
 const TYTL={cx:5,rz:7,s:2.2,z0:-13,T:[],id:-1,way:[],sg:[]};
 /* the pattern goes with the run: one right sign to a row, always next to the last or cornerways from it */
 function tyTileDeal(){const T=TYTL,r=tyDice(2);T.id=TYQ.id;T.way=[];T.sg=[];let c=1+Math.floor(r()*3),last=-1;for(let j=0;j<T.rz;j++){const L=[0,1,2,3,4,5,6,7,8,9].map(k=>[r(),k]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]).filter(k=>k!==last).slice(0,T.cx);if(j){let n;do n=c+Math.floor(r()*3)-1;while(n<0||n>=T.cx||n===c&&r()<.6);c=n;}T.way.push(c);T.sg.push(L);last=L[c];}}

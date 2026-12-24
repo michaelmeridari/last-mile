@@ -21,7 +21,7 @@ const ttMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,sh
   else if(k<8.5){vec2 q=p/.055;float f=smoothstep(.6,.1,max(a.x,a.y)/.055),w=mod(floor(q.x)+floor(q.y),2.);c*=.9+f*(.26*w-.13)+.12*vn(p*6.);}
   else gE+=vec3(1.,.70,.36)*(.25+1.1*uNight)*c;
   if(k>.5&&k<3.5)gE+=c*vec3(1.,.62,.34)*uNight*.16*smoothstep(5.,.5,p.y);
-  diffuseColor.rgb=c*(1.-uRain*.2);}`,emissive:'totalEmissiveRadiance+=gE;'});
+  diffuseColor.rgb=c*(1.-uRain*.2);}`,emissive:'totalEmissiveRadiance+=gE;/* lamplight in the rangers\' hall at Kiroto */{float d=length(vWP.xz-vec2(-5630.,-5261.));if(d<16.)totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.76,.48)*uNight*.42*smoothstep(16.,7.,d);}'});
 const TTCOL={wall:[0xd99a4c,0xc8743f,0xe0b06a,0xb9583a,0xe6c48c,0xd08a5a,0xefdcb4],thatch:0xb89a5c,tin:[0x9aa3a4,0x7e979a,0xa7a096],cloth:[0xc8452c,0x1f7f7c,0xe2a22e,0x2c3f8f,0xe9dcc0,0xb8506a]};
 /* a rounded rectangle seen from above: [[x,z,metres along],...] the way a wall goes round it, front (+z) first */
 function ttPath(hw,hd,R,n){const o=[];let u=0,last=null;n=n||4;for(const[cx,cz,a0]of[[1,1,0],[1,-1,1],[-1,-1,2],[-1,1,3]])for(let k=0;k<=n;k++){const a=(a0+k/n)*Math.PI/2,x=cx*(hw-R)+Math.sin(a)*R,z=cz*(hd-R)+Math.cos(a)*R;if(last)u+=Math.hypot(x-last[0],z-last[1]);o.push(last=[x,z,u]);}
