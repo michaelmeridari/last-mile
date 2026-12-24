@@ -74,7 +74,7 @@ function frame(now){
   /* on foot: walk relative to where you look */
   if(P.foot&&live&&!snek.on&&!CINE.sit&&!DMR.on&&!SHF.work&&!SK.held&&!SLD.held&&HO.me<0){
     const f=(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0),sd=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0);
-    const sp=keys['shift']?5:1.9,mag=Math.hypot(f,sd)||1;
+    const sp=keys['shift']&&!supWeak()?5:1.9,mag=Math.hypot(f,sd)||1;
     const fx=-Math.sin(FT.yaw),fz=-Math.cos(FT.yaw),rx=Math.cos(FT.yaw),rz=-Math.sin(FT.yaw);
     const wasX=FT.x,wasZ=FT.z;FT.x+=(fx*f+rx*sd)/mag*sp*dt;FT.z+=(fz*f+rz*sd)/mag*sp*dt;
     if(!FT.hop)FT.bob+=(f||sd)?dt*sp*3.2:0;
@@ -101,6 +101,7 @@ function frame(now){
   if(!P.refuelling)P.fuelling=false;P.refuelling=false;
   /* refuelling: park the bike by a pump, get off, hold F */
   const pumpHere=P.foot?nearPump(FT.x,FT.z,2.4):null,bikeAtPump=pumpHere&&Math.hypot(P.pos.x-pumpHere.x,P.pos.z-pumpHere.z)<5;
+  if(live&&keys['f']&&bikeAtPump&&P.fuel>=100&&supCanWants()&&!P.fuelling){P.refuelling=true;supFill(dt);}
   if(live&&keys['f']&&bikeAtPump&&P.fuel<100){P.refuelling=true;
     const add=Math.min(100-P.fuel,28*dt),cost=add*.9*BT.litre;if(P.cash>=cost){P.fuel+=add;P.cash-=cost;const lg=P.ledger&&P.ledger[P.ledger.length-1];if(lg&&lg[0]==='Fuel'&&P.fuelling)lg[1]-=cost;else ledger('Fuel',-cost);P.fuelling=true;}
   }
@@ -121,7 +122,7 @@ function frame(now){
   const limNow=P.lastLim??60;
 
   updateMessages(dt,live);updateCoop(dt,live);updateCargo();updateShift(dt,live);updateMyself(dt||0);updateTraffic(dt,live);updatePeople(dt,live);
-  updateHomes(dt,live);updateNvTown(dt,live);updateTrails(dt,live);updateDalmalio(dt,live);updateHalls(dt,live);updateGrub(dt);
+  updateHomes(dt,live);updateNvTown(dt,live);updateTrails(dt,live);updateDalmalio(dt,live);updateHalls(dt,live);supTick(dt,live);updateGrub(dt);
   P.crashT-=dt;P.shake=Math.max(0,P.shake-dt*1.5);
 
   /* camera rig */
@@ -181,7 +182,7 @@ function frame(now){
   phoneT-=Math.max(dt,.016);if(phoneOpen&&phApp!=='games'&&phApp!=='msg'&&phoneT<=0){phoneT=.25;if(phApp==='gps')drawBigMap();else if(phApp==='crew')drawCrew();else if(phApp==='look')drawLook();else if(phApp==='wallet')drawWallet();else if(phApp==='bells')drawBells();else $('phC').innerHTML=phoneHTML(night);}
   let pr='';
   if(nl&&live){
-    if(nl.type==='services'&&P.foot)pr=pumpHere?(bikeAtPump?(P.fuel<100?'Hold F: Refuel the bike (£'+(.9*BT.litre).toFixed(2)+' per %)':'Tank\'s full'):'Park the bike by this pump to refuel'):'The café is through the lit door';
+    if(nl.type==='services'&&P.foot)pr=pumpHere?(bikeAtPump?(P.fuel<100?'Hold F: Refuel the bike (£'+(.9*BT.litre).toFixed(2)+' per %)':supCanWants()?'Hold F: Fill the jerrycan':'Tank\'s full'):'Park the bike by this pump to refuel'):'The café is through the lit door';
     else if(nl.type==='town')pr=P.foot?nl.name+' depot':'B: Get off. The desk is inside';
     else pr=nearPump(P.pos.x,P.pos.z,6)?'Get off (B) to refuel at the pump':'Pull up at a pump to refuel  ·  café inside';
     if(P.v>4)pr='Slow down to use '+nl.name;

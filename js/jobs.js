@@ -30,7 +30,8 @@ function cafeMenu(name){
     {label:'Flat white',sub:'Warms you right up',price:'£4',act:buy(4,()=>P.warm=100,'Lovely flat white')},
     {label:'Pot of tea',sub:'A decent warm-up',price:'£3',act:buy(3,()=>P.warm=Math.min(100,P.warm+50),'Proper cup of tea')},
     {label:'Bacon roll',sub:'Warm and fed for the next run',price:'£6',act:buy(6,()=>P.warm=100,'Bacon roll, brown sauce')},
-    {label:'Slice of cake',sub:'Purely for morale',price:'£3',act:buy(3,()=>{},'Cake. Excellent decision')}]);
+    {label:'Slice of cake',sub:'Purely for morale',price:'£3',act:buy(3,()=>{},'Cake. Excellent decision')},
+    {label:'For the road',sub:'Sandwiches, water, a jerrycan',price:'From £2',act:()=>supShop(()=>cafeMenu(name))}]);
 }
 function gamesMenu(){openMenu('Pixel Pit',[{label:'Games',sub:'For your phone',act:gameShelf},...LOOK_KINDS.map(([k,l,sub])=>({label:l,sub,act:()=>lookShelf(k)}))]);}
 function gameShelf(nv){nv=nv==='nv'||nv==='dm'?nv:'';

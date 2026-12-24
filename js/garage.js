@@ -26,7 +26,7 @@ function garageMenu(){const sh=P.inside,far=Math.hypot(P.pos.x-sh.x,P.pos.z-sh.z
   else{const c=repairCost(),p=Math.round(c*.45/5)*5;L.push({label:'Full repair',sub:dmgWord()+'. We\'ll have it like new',price:'£'+c,off:P.cash<c,why:'You can\'t cover that. There\'s a bank in Aldbury',act:work(0,c,'Bike repaired')});
     if(d>40)L.push({label:'Patch it up',sub:'Enough to get you home. It\'ll still look a state',price:'£'+p,off:P.cash<p,why:'You can\'t cover that either',act:work(30,p,'Bike patched up')});
     if(d>=65&&P.cash<p)L.push({label:'Bodge it, on the slate',sub:'We\'ll get it running. You owe us',price:'£'+Math.round(p*1.3),act:work(60,Math.round(p*1.3),'Bodged repair, on the slate')});}
-  L.push(...ownFixRow(sh));
+  L.push(...ownFixRow(sh));L.push({label:'For the road',sub:'Jerrycans, sandwiches, water',price:'From £2',act:()=>supShop(garageMenu)});
   L.push({label:'Respray',sub:'Any colour you like, as long as we\'ve got it',price:'£60',off:P.cash<60,why:'Not enough cash',act:()=>openMenu('What colour?',nvPaints(BIKECOLS.map(([n,c],i)=>({label:n,sub:i===COOP.col?'That\'s what it is now':'',tag:' ',col:'#fff',off:i===COOP.col,act:()=>{P.cash-=60;ledger('Respray',-60);closeBoard();blackout(()=>{COOP.col=i;try{localStorage.setItem('lm-col',i);}catch(_){}paintOwnBike();note('Bank','£60 · Respray, '+n.toLowerCase());});}}))))});
   if(FLT.own.length>1)L.push({label:'Your bikes',sub:'Leave this one with us and take another',price:'Free',act:()=>myBikesMenu(garageMenu)});
   L.push({label:'Tune the bike',sub:'Acceleration, top speed, braking, handling, turning',price:'From £90',act:()=>tuneMenu()});

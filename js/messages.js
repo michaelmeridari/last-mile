@@ -95,7 +95,7 @@ function watchThings(dt){
   if(M.way&&M.way.type==='services'&&P.fuel>60)M.way=null;
   /* fuel */
   if(P.fuel<20&&M.wasFuel>=20&&P.fuel>0){const s=nearServices(),first=!told('fuel');tell('dispatch',[first?'Your bike says it\'s under a fifth of a tank. Pull in at any services, park by a pump, get off with {b} and hold {f}.':'You\'re getting low on fuel again.'],[['Take me to the nearest pump',()=>{M.way=s;tell('dispatch',[s.name+', '+(routeDist(s)/1000).toFixed(1)+' km. It\'s on your GPS.']);},'fuel'],['I\'ll keep an eye on it',null,'fuel']]);}
-  if(P.fuel<=0&&M.wasFuel>0)needHelp('You\'ve run dry, by the look of it. £40 and we\'ll come out with half a tank for you.');
+  if(P.fuel<=0&&M.wasFuel>0)needHelp('You\'ve run dry, by the look of it. '+(supFull()?'There\'s petrol in that jerrycan of yours: H beside the bike. Or ':'')+'£40 and we\'ll come out with half a tank for you.');
   M.wasFuel=P.fuel;
   /* cold, wet, dark */
   if(P.warm<38&&M.wasWarm>=38&&!busy)tell('dispatch',[told('cold')?'You sound frozen. Find a café.':'I can hear your teeth from here. Your hands go first when you\'re cold, so get into a café and have something hot.']);M.wasWarm=P.warm;
