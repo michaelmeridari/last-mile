@@ -130,7 +130,7 @@ soon(at,function*(){const[su,sv]=AF.stock,g=new THREE.Group(),p=new GB(true),B={
   nvLights(B,[[-3.4,2.40,3.62],[0,4.10,3.62],[3.4,2.40,3.62]],.0);own(g);AFB.stock=B;const T=(a,b)=>[su+b*-1,sv+a];
   for(const[x0,x1,z0,z1]of[[-3.0,2.75,-2.35,2.35],[.35,1.95,2.42,2.84]]){const A=T(x0,z0),D=T(x1,z1);solid(Math.min(A[0],D[0]),Math.max(A[0],D[0]),Math.min(A[1],D[1]),Math.max(A[1],D[1]));}{const[x,z]=W(su,sv);addRoof(x,z,2.9,2.4,g.rotation.y);}});
 /* where Vroni stands, between her front door and the horses */
-AFB.who=[-.5,-6.9,Math.PI-.55];
+AFB.who=[3.9,-6.4,Math.PI-.6];
 /* ================= 5. the forest ride: posts, jumps and a gate ================= */
 soon(at,function*(){const T=AF.T,p=new GB(),o=[AF.x,Y,AF.z],O=(x,z)=>[x-o[0],groundH(x,z)-Y,z-o[2]],bark=(C,x,y,z)=>C.setRGB(.34,.26,.18).multiplyScalar(.7+.55*vnoise(x*4+20,y*22+z*22));
   for(let s=10,k=0;s<T.len-7;s+=13,k++){const q=T.at(s,(k%2?1:-1)*(T.wide(s)+.6)),[a,y,b]=O(q.x,q.z);p.tube([a,y-.5,b],[a,y+.95,b],.05,.045,7,LT);p.tube([a,y+.62,b],[a,y+.80,b],.052,.052,7,0x3a6ab0);p.tube([a,y+.95,b],[a,y+1.03,b],.06,.03,7,SN2,true);if(k%6===5)yield;}
