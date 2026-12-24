@@ -94,7 +94,7 @@ function ttSlab(g,x0,x1,y0,y1,z0,z1,col,seed,nx,ny,nz){const b=new THREE.BoxGeom
 ttLater(function*(){
   const L=TTLIP,P=TTRIV[0],drop=L.y-P.y;for(const[w0,w1,o,th,dy,ph]of[[12.6,15.5,25,1,0,0],[10.5,13,27.5,.8,-.1,2],[13.4,19,22,.45,-.2,4]])ttStat(ttSheet(L.x,L.y+dy,L.z+3.5,w0,w1,drop,o,th,16,26,ph),L.x,L.z,5200);yield;
   /* rock on either side of the lip, and teeth in the middle of it */
-  {const g=new GB();for(const[x0,x1,y0,y1,z0,z1,s]of[[-31,-12.6,-16,2.2,-9,8.5,1],[12.9,32,-19,2.6,-9,8,5],[-2.6,-.4,-6,.9,1,6,9],[3.6,5.2,-5,.7,1,5.6,13],[-26,-15,-46,-18,-2,9.5,17],[16,27,-60,-22,-2,10,21]])ttSlab(g,x0,x1,y0,y1,z0,z1,0xa85a34,s);
+  {const g=new GB();for(const[x0,x1,y0,y1,z0,z1,s]of[[-31,-12.6,-16,2.2,-9,8.5,1],[12.9,32,-19,2.6,-9,8,5],[-2.6,-.4,-6,.9,1,6,9],[3.6,5.2,-5,.7,1,5.6,13],[-26,-15,-46,-18,-2,9.5,17],[16,27,-60,-22,-2,10,21]]){ttSlab(g,x0,x1,y0,y1,z0,z1,0xa85a34,s);yield;}
     const r=mulberry(99);for(let i=0;i<34;i++){const a=(r()*.94+.53)*Math.PI*2*(i%2?1:-1),d=30+r()*11,s=.8+r()*2.6;if(Math.cos(a)<-.55&&i%3)continue;const q=new THREE.IcosahedronGeometry(s,1),M=new THREE.Matrix4().makeRotationY(r()*6).setPosition(P.x+Math.sin(a)*d-L.x,P.y-L.y-.2+s*.15,P.z+Math.cos(a)*d-L.z);q.scale(1.2,.8,1);g.geo(q,(c,x,y,z)=>c.set(0x8a4e32).multiplyScalar(.7+.4*vnoise(x,z+y)),M);}
     const m=new THREE.Mesh(g.build(),TTROCKM);m.castShadow=m.receiveShadow=true;m.position.set(L.x,L.y,L.z);ttStat(m,L.x,L.z,4200);}yield;
   TTMIST.big=ttSpray(110,P.x,P.y-1,P.z-26,26,15,62,32,.115);
@@ -104,7 +104,7 @@ ttLater(function*(){
   /* the Curtain: a lip of rock standing well out from the cliff, the water off the end of it, and room to walk behind */
   {const c=TTCUR,top=c.drop,g=new GB();ttSlab(g,-15,15,top-3.4,top+.15,-20.5,-8.0,0x7d5638,3,14,3,7);ttSlab(g,-34,-13,-3,top+.4,-24,-13,0x774f34,7,9,9,4);ttSlab(g,13,33,-3,top+.6,-24,-12.4,0x6f4a31,11,9,9,4);
     const r=mulberry(41);for(let i=0;i<30;i++){const a=r()*6.28,s=.5+r()*1.5,x=Math.cos(a)*(23+r()*5),z=10+Math.sin(a)*(20.5+r()*4);if(z<-3&&Math.abs(x)>8||x>14&&z>12&&z<40||Math.abs(x)<5&&z>20)continue;const q=new THREE.IcosahedronGeometry(s,1);q.scale(1.25,.7,1);g.geo(q,(C,x,y,z)=>C.set(0x5a5140).multiplyScalar(.7+.4*vnoise(x,z+y)),new THREE.Matrix4().makeRotationY(r()*6).setPosition(x,.3,z));addCirc(c.x+x,c.z+z,s*.9);}
-    const m=new THREE.Mesh(g.build(),TTROCKM);m.castShadow=m.receiveShadow=true;m.position.set(c.x,c.y,c.z);ttStat(m,c.x,c.z,1500);for(const e of[-1,1])addRect(c.x+e*24,c.z-18.5,9.5,4.8,0);addRoof(c.x,c.z-14,14,6,0);
+    const m=new THREE.Mesh(g.build(),TTROCKM);m.castShadow=m.receiveShadow=true;m.position.set(c.x,c.y,c.z);ttStat(m,c.x,c.z,1500);for(const e of[-1,1])addRect(c.x+e*24,c.z-18.5,9.5,4.8,0);yield;addRoof(c.x,c.z-14,14,6,0);
     ttStat(ttSheet(c.x,c.y+top-.55,c.z-7.9,4.2,5,top-.4,1.6,1,12,14,1),c.x,c.z,1500);ttStat(ttSheet(c.x,c.y+top-.6,c.z-8.2,5.2,6,top-.4,1.3,.5,12,14,6),c.x,c.z,1500);
     TTMIST.cur=ttSpray(36,c.x,c.y-.3,c.z-5,7,5,9,9,.13);
     /* what hangs from the lip */
@@ -148,7 +148,7 @@ Object.assign(TREE_MAKERS,{
   ttbushlow(r,lo){const p=new Plant(),n=lo?1:3;for(let k=0;k<n;k++){const a=k*2.1+r();p.clump(Math.cos(a)*(n>1?.6:0),.75+r()*.3,Math.sin(a)*(n>1?.6:0),lo?1.3:1.0,lo?1.0:.8,lo?1.3:1.0,k%2?0x3a6228:0x4a7430,lo?0:1,r,-.2,1.9);}return p;}});
 const TTPLANT={ttacacia:6.4,ttbottle:9,tttermite:2.3,ttbushthorn:1.8,ttbushdry:1.1,ttaloe:1.5,ttrock:1.5,ttkapok:25,ttjung:13.4,ttpalm:9,ttbushtfern:3,ttbushbanana:2.6,ttbushlow:1.7};
 Object.assign(TREE_H,TTPLANT);
-for(const k in TTPLANT){TREES[k]=[];for(let v=0;v<3;v++){const s=k.length*977+v*131+k.charCodeAt(4)*31;if(v===2&&/bush|aloe|termite/.test(k)){TREES[k].push(TREES[k][0]);continue;}TREES[k].push({hi:TREE_MAKERS[k](mulberry(s),false).build(),lo:TREE_MAKERS[k](mulberry(s),true).build()});}}
+ttLater(function*(){for(const k in TTPLANT){TREES[k]=[];for(let v=0;v<3;v++){yield;const s=k.length*977+v*131+k.charCodeAt(4)*31;if(v===2&&/bush|aloe|termite/.test(k)){TREES[k].push(TREES[k][0]);continue;}TREES[k].push({hi:TREE_MAKERS[k](mulberry(s),false).build(),lo:TREE_MAKERS[k](mulberry(s),true).build()});}}});
 
 /* is there room for something m metres across here? */
 const ttClear=(x,z,m)=>ttEdge(x,z)>m&&plotFree(x,z,1)&&!PADS_NEAR(x,z,4)&&!ttSiteAt(x,z,3)&&!ttBldAt(x,z).some(b=>dmInside(b,x,z,2));

@@ -77,6 +77,7 @@ function placeList(){
   if(typeof STNS!=='undefined')for(const S of STNS)if(S.road){const p=S.road.pts[S.road.n-1];add('station',S.name+' Station',S.x,S.z,{name:S.name+' Station',type:'station',x:p.x,z:p.z,y:p.y},['station','cafe']);}
   homePlaces(add,way);skiPlaces(add,way);sledPlaces(add,way);horsePlaces(add,way);nvPlaces(add,way);dmLifePlaces(add,way);trailPlaces(add,way);shearPlaces(add,way);grubPlaces(add,way);for(const j of JOBS_)if(j.place)j.place(add,way);
   if(LANDS.dalmalio)add('fair','Festamar',43600,-8300,{name:'Festamar',type:'fair',x:43600,z:-8512,y:9});   /* js/dmpark.js */
+  if(LANDS.tortanya)ttPlaces(add,way);      /* js/am/tortanya.js */
   L.sort((a,b)=>PLK[b.k].pri-PLK[a.k].pri);return _plc=L;
 }
 const destPlace=d=>d?placeList().find(p=>p.way===d)||placeList().find(p=>Math.hypot(p.way.x-d.x,p.way.z-d.z)<3)||null:null;

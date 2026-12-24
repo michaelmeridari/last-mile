@@ -183,6 +183,8 @@ function tortanyaRoads(){Object.assign(RC,TTRC);
   for(const r of[m1,a2])for(let i=1;i<r.n;i++)if(r.pts[i].x<70||r.pts[i-1].x<70)ttCut(r.pts[i-1],r.pts[i],r.half,r.pts[i-1].br&&r.pts[i].br);
   soon({far:'tortanya'},()=>landFar(LANDS.tortanya));}
 
+/* the few places out there that the GPS has heard of */
+function ttPlaces(add,way){for(const[k,n]of[['station','Kiroto Gate'],['viewpoint','The Long Look'],['camp','Lake Memequa camp'],['curtainyard','The Curtain'],['pyramid','Quemataya valley']]){const s=TTSITES[k];add('trail',n,s.x,s.z,way(n,'trail',s.x,s.z,s.y));}}
 /* its water, on every map: the river, what feeds it, the lake and the waterholes */
 function ttMapWater(g,T,sc){g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle='#3f83b0';for(const[P,w]of[[TTUP,14],[TTRIV,20],...TTSTREAMS.map(P=>[P,6])]){if(w<10&&sc>14)continue;g.lineWidth=Math.max(w<10?1:1.8,w/sc);g.beginPath();P.forEach((p,i)=>{const[a,b]=T(p.x,p.z);i?g.lineTo(a,b):g.moveTo(a,b);});g.stroke();}
   for(const l of[TTLAKE,...TTHOLES]){const[a,b]=T(l.x,l.z);g.beginPath();g.ellipse(a,b,l.rx/sc,l.rz/sc,0,0,7);g.fill();}g.lineCap='butt';}
