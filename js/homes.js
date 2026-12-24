@@ -629,7 +629,7 @@ function homeSpot(){if(!P.foot)return null;const B=HM.cur,fx=-Math.sin(FT.yaw),f
   if(HM.car>=0)return liftIdle(LIFTS[HM.car])?{k:'panel'}:{k:'ride'};if(B.nv||B.dmx){nvSees(B,L,see);return best||nvArea(B,L);}
   for(const d of HDRS)if(d.B===B&&d.lv===HM.lv)see(B,'door',d.x,d.z,1.3,{d});
   washSee(B,see);
-  for(const d of DRAPES)if(d.B===B&&d.lv===HM.lv)see(B,'drape',d.x,d.z,1.45,{d});
+  for(const d of DRAPES)if(d.B===B&&d.lv===HM.lv)see(B,'drape',d.x,d.z,d.sh?1.8:1.45,{d});
   if(B.lifts)for(const c of LIFTS)if(!(liftLv(c)===HM.lv))see(B,'call',c.cx,LIFT.zd,1.6,{});
   for(const s of L.spots||[]){if(s.k==='bed'&&!homeOurs(h)){see(B,'nobed',s.x,s.z,s.r,{h});continue;}if(s.k==='kettle'&&!homeOurs(h)||s.k==='sale'&&homeMine(h)||s.k==='wardrobe'&&(!homeOurs(h)||typeof openStyle!=='function'))continue;see(B,s.k,s.x,s.z,s.r,{h});}
   return best;}
