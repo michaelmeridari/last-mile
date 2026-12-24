@@ -52,7 +52,7 @@ Commit often on your own branch; don't push; don't touch main. If you must edit 
   Also dmgRing(id,x,y,z,r,how): the gold ring on whatever's to be done next. Ask for it every frame you want it.
 - js/dmboat.js (DMBO): two boats at the end of the marina jetty (berths at (38890,-7315) and (38912,-7315)), eight pots a round, east or west in turn. DMBT.walls is what a boat
   can't go through, DMBT.land where else it can tie up: add to those if you build anything in the water.
-  Also DMRD: being carried by anything that moves. A new vehicle is one object in DMRD.kinds (the top of the file says what's in it); it travels in the co-op message as DM.v.
+  Being carried by anything that moves is DMRD in js/dmcarry.js, always loaded, for any country. A new vehicle is one object in DMRD.kinds (the top of the file says what's in it); it travels in the co-op message as DM.v.
 - js/dmkart.js (DMKA): Pista Portamare, all of DMSITES.kart. DMKT.line is the middle of the track; everything else is worked out from it.
 - js/dmgrape.js (DMGR): the vat at (37842,-14990), in the south west of DMSITES.winery. It takes up about 8 by 7 m; the rest of that site is still free.
 
