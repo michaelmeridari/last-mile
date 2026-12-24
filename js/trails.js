@@ -41,7 +41,7 @@ if(lake){
   const D=add('across','Across to the ridge',[door,[H[0]-9,H[1]-3.5],[20440,-30104],[20370,-30096],[20310,-30086],[q.x,q.z]],.40,yH,q.y);TR.jb=jb;TR.jc=jc;TR.jd=q;TR.start={x:start[0],z:start[1],y:nvRaw(...start)};
   /* the beck: from a spring in the hillside down to the water, always downhill */
   const bk=line([[20598,-30292],[20605,-30330],[20590,-30372],[20597,-30414],[20586,-30446],[20570,-30478]],2);measure(bk);let lv=1e9;for(const p of bk){lv=Math.min(lv-.02,nvRaw(p.x,p.z)-.55);p.y=Math.max(lv,lake.lev+.02);}TR.beck=bk;
-  TR.pads.push({x:H[0],z:H[1],r:5.6,h:yH},{x:top[0],z:top[1],r:3.6,h:yT});
+  TR.pads.push({x:H[0],z:H[1],r:5.6,h:yH},{x:top[0],z:top[1],r:5,h:yT,open:1});
 }
 /* every stretch of path by 16 m cell, with the cells round it */
 TR.P.forEach((T,ti)=>{for(let i=1;i<T.n;i++){const a=T.pts[i-1],b=T.pts[i],s={ax:a.x,az:a.z,ay:a.y,dx:b.x-a.x,dz:b.z-a.z,dy:b.y-a.y,t:ti,i};s.l2=s.dx*s.dx+s.dz*s.dz||1;const c=TR.C,r=32;for(let u=Math.floor((Math.min(a.x,b.x)-r)/c);u<=Math.floor((Math.max(a.x,b.x)+r)/c);u++)for(let v=Math.floor((Math.min(a.z,b.z)-r)/c);v<=Math.floor((Math.max(a.z,b.z)+r)/c);v++){const k=trK(u,v);let l=TR.G.get(k);if(!l)TR.G.set(k,l=[]);l.push(s);}}});
@@ -54,7 +54,7 @@ const beckAt=(x,z)=>{const B=TR.beck;if(!B||x<20555||x>20620||z<-30484||z>-30284
 if(TR.beck)TR.P.forEach((T,ti)=>{let bi=-1,bd=2;T.pts.forEach((p,i)=>{const q=beckAt(p.x,p.z);if(q&&q.d<bd){bd=q.d;bi=i;}});if(bi>0){const p=T.pts[bi],L=2.9,y=p.y+.12;for(let i=Math.max(0,bi-6);i<=Math.min(T.n-1,bi+6);i++)T.pts[i].y=lerp(y,T.pts[i].y,smooth(3,7,Math.abs(T.pts[i].s-p.s)));TR.bridge.push({x:p.x,z:p.z,y,tx:p.tx,tz:p.tz,L,W:.85,t:ti});}});
 TR.G.forEach(l=>{for(const s of l){const a=TR.P[s.t].pts[s.i-1],b=TR.P[s.t].pts[s.i];s.ay=a.y;s.dy=b.y-a.y;}});
 nvTrail=(x,z,h,m)=>{const b=TR.bb;if(x<b[0]||x>b[1]||z<b[2]||z>b[3])return h;const l=TR.G.get(trK(Math.floor(x/TR.C),Math.floor(z/TR.C)));let near=99;
-  for(const p of TR.pads){const d=Math.hypot(x-p.x,z-p.z);if(d>p.r+30)continue;const e=Math.max(0,d-p.r);h=clamp(h,p.h-e*1.25,p.h+e*1.45);near=Math.min(near,e);}
+  for(const p of TR.pads){const d=Math.hypot(x-p.x,z-p.z);if(d>p.r+30)continue;const e=Math.max(0,d-p.r);h=clamp(h,p.h-e*1.25,p.h+(p.open?e*.08+Math.max(0,e-13)*1.3:e*1.45));near=Math.min(near,e);}
   if(l){let hi=1e9,lo=-1e9,bd=1e9,y=0;for(let i=0;i<l.length;i++){const s=l[i];let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,d=Math.sqrt(ex*ex+ez*ez),py=s.ay+t*s.dy,e=Math.max(0,d-TR.W-.18);if(d<bd){bd=d;y=py;}if(e<12){hi=Math.min(hi,py+1.5*e);lo=Math.max(lo,py-1.3*e);}}
     if(bd<14){h=Math.max(lo,Math.min(h,hi));h=lerp(y,h,smooth(TR.W,TR.W+.55,bd));}near=Math.min(near,bd);}
   const k=beckAt(x,z);if(k&&k.d<4)h=Math.min(h,k.y-.25+1.15*Math.max(0,k.d-.55));
@@ -89,11 +89,11 @@ soon({land:'norvale',x:TR.cx,z:TR.cz,r:2400,must:900},function*(){
   /* 1. the sheet: a corner every 2 m for 30 m either side, in blocks of 80 m */
   const S=2,N=40,bb=TR.bb;for(let X=Math.floor(bb[0]/80)*80;X<bb[1];X+=80)for(let Z=Math.floor(bb[2]/80)*80;Z<bb[3];Z+=80){const near=[];let any=false;for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const d=TR.dist(X+i*S,Z+j*S);near.push(d);if(d<30)any=true;}if(!any)continue;yield;
     const H=new Float32Array((N+3)*(N+3)),at=new Int32Array((N+1)*(N+1)).fill(-1),pos=[],nor=[],col=[],aF=[],idx=[],ice=[];for(let j=0;j<=N+2;j++){for(let i=0;i<=N+2;i++){const x=X+(i-1)*S,z=Z+(j-1)*S;H[j*(N+3)+i]=TR.dist(x,z)<34?groundH(x,z):NaN;}if(j%8===7)yield;}
-    for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const d=near[j*(N+1)+i];if(d>=30)continue;const k=(j+1)*(N+3)+i+1,x=X+i*S,z=Z+j*S;let h=H[k];const dx=(H[k+1]-H[k-1])||0,dz=(H[k+N+3]-H[k-N-3])||0,l=Math.hypot(dx,2*S,dz);nvRaw(x,z);const bk=TR.beckAt(x,z);h-=.40*smooth(3.1,2.3,d)+(NVI.ice?.5:0)+(d>28?1.1*smooth(28,30,d):0)-(bk&&bk.d<2.6?-.3:0);at[j*(N+1)+i]=pos.length/3;pos.push(i*S,h,j*S);nor.push(-dx/l,2*S/l,-dz/l);col.push(.7,.74,.8);aF.push(-1-nvTree(x,z,h,Math.hypot(dx,dz)/(2*S)));}
+    for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const d=near[j*(N+1)+i];if(d>=30)continue;const k=(j+1)*(N+3)+i+1,x=X+i*S,z=Z+j*S;let h=H[k];const dx=(H[k+1]-H[k-1])||0,dz=(H[k+N+3]-H[k-N-3])||0,l=Math.hypot(dx,2*S,dz);nvRaw(x,z);const bk=TR.beckAt(x,z);h-=1.2*smooth(3.3,2.9,d)+(NVI.ice?.5:0)+(d>28?1.1*smooth(28,30,d):0)-(bk&&bk.d<2.6?-.3:0);at[j*(N+1)+i]=pos.length/3;pos.push(i*S,h,j*S);nor.push(-dx/l,2*S/l,-dz/l);col.push(.7,.74,.8);aF.push(-1-nvTree(x,z,h,Math.hypot(dx,dz)/(2*S)));}
     for(let j=1;j<=N;j++)for(let i=1;i<=N;i++){const a=at[(j-1)*(N+1)+i-1],b=at[(j-1)*(N+1)+i],c=at[j*(N+1)+i-1],d=at[j*(N+1)+i];if(a>=0&&b>=0&&c>=0)idx.push(a,c,b);if(b>=0&&c>=0&&d>=0)idx.push(b,c,d);}
     if(!idx.length)continue;const g=new THREE.BufferGeometry();for(const[k,A,s]of[['position',pos,3],['normal',nor,3],['color',col,3],['aF',aF,1]])g.setAttribute(k,new THREE.Float32BufferAttribute(A,s));g.setIndex(idx);const m=new THREE.Mesh(g,terrainMat);m.position.set(X,0,Z);m.receiveShadow=true;nvBig(m);}
   /* 2. the path itself, and the snow to either side of it, following your feet exactly */
-  const O=[-3.6,-2.5,-1.7,-1.25,-.95,-.72,-.45,-.15,.15,.45,.72,.95,1.25,1.7,2.5,3.6],ribbon=(P_,o)=>{const pos=[],nor=[],col=[],aF=[],idx=[],n=O.length,x0=P_[0].x,z0=P_[0].z,G=(x,z)=>groundH(x,z);
+  const O=[-5.9,-4.7,-3.6,-2.5,-1.7,-1.25,-.95,-.72,-.45,-.15,.15,.45,.72,.95,1.25,1.7,2.5,3.6,4.7,5.9],ribbon=(P_,o)=>{const pos=[],nor=[],col=[],aF=[],idx=[],n=O.length,x0=P_[0].x,z0=P_[0].z,G=(x,z)=>groundH(x,z);
     P_.forEach((p,i)=>{for(let k=0;k<n;k++){const x=p.x-p.tz*O[k],z=p.z+p.tx*O[k],h=G(x,z)-(k&&k<n-1?0:.30),hx=G(x+.4,z)-G(x-.4,z),hz=G(x,z+.4)-G(x,z-.4),l=Math.hypot(hx,.8,hz);pos.push(x-x0,h+(o||0),z-z0);nor.push(-hx/l,.8/l,-hz/l);col.push(trod(TR.dist(x,z)),.74,.8);aF.push(-1);if(i&&k){const a=(i-1)*n+k-1,c=i*n+k-1;idx.push(a,a+1,c,a+1,c+1,c);}}});
     const g=new THREE.BufferGeometry();for(const[k,A,s]of[['position',pos,3],['normal',nor,3],['color',col,3],['aF',aF,1]])g.setAttribute(k,new THREE.Float32BufferAttribute(A,s));g.setIndex(idx);const m=new THREE.Mesh(g,terrainMat);m.position.set(x0,0,z0);m.receiveShadow=true;nvBig(m);};
   for(const T of TR.P)for(let i=0;i<T.n-1;i+=40){yield;ribbon(T.pts.slice(i,Math.min(T.n,i+41)));}
@@ -193,7 +193,10 @@ function trPrompt(pr,live){TR.near=live?trNear():null;TR.show=!!TR.near&&!/E: |H
 function trUse(){const s=TR.near;if(!s||!TR.show||trNear()!==s)return false;s.f();return true;}
 /* ---- every frame: the small things only when you're near, a word at the top, and Maud, once ---- */
 let _trT=0;function updateTrails(dt,live){if(!TR.ok||(_trT-=dt)>0)return;_trT=.5;const x=bodyX(),z=bodyZ(),d=Math.hypot(x-TR.cx,z-TR.cz),on=d<1500;if(TR.on!==on&&TR.things){TR.on=on;for(const m of TR.things)m.visible=on;}
-  if(!live||!on)return;if(P.foot&&!TR.said&&Math.hypot(x-TR.top.x,z-TR.top.z)<4){TR.said=true;toast('The Pfiffhorn, '+TR.topM,'That\'s the top. There isn\'t any more of it');}
+  if(!live||!on)return;
+  /* boots only: a motorcycle bogs down on the path, past the bollards */
+  if(!P.foot&&P.v>2.2&&TR.dist(x,z)<1.7&&Math.hypot(x-TR.start.x,z-TR.start.z)>24){P.v=2;if(!TR.bog)toast('Footpath','No motorcycles, it says. The snow agrees');TR.bog=true;}
+  if(P.foot&&!TR.said&&Math.hypot(x-TR.top.x,z-TR.top.z)<4){TR.said=true;toast('The Pfiffhorn, '+TR.topM,'That\'s the top. There isn\'t any more of it');}
   if(MSG.told.trails||MSG.step>0&&MSG.step<9||P.job||P.inside||Math.hypot(x-TR.start.x,z-TR.start.z)>420||MSG.q.dispatch.length||MSG.opt.dispatch.length)return;told('trails');
   tell('dispatch',['You\'re in Tindal. If you\'ve half an hour, there are footpaths behind the village. A little lake, a hut with a stove, and a hill called the Pfiffhorn that I went up once.','Red and white paint marks all the way. Leave the bike at the bottom, it won\'t enjoy it.'],[['Put it on my GPS',()=>{const p=placeList().find(p=>p.k==='trail');if(p){setWay(p.way);tell('dispatch',['Done. Take a hat. I say that every time and I\'m always right.']);}},'trails'],['What\'s at the top?',()=>tell('dispatch',['A cross, a book, and a strong wish to sit down.']),'trails']]);}
 /* ---- the map ---- */
