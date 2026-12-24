@@ -310,8 +310,123 @@ const ndWaterM=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,u
 if(NDW)yuLater(function*(){const K=NDK,x=NDW.x,z=NDW.z,y=NDW.y,g=new THREE.Group();K.s={x,z,y,ox:0,oz:1};g.position.set(x,y,z);scene.add(g);K.g=g;yield*ndOutside(K,g);const inner=new THREE.Group();g.add(inner);inner.visible=false;K.inner=inner;
   const hx=ND_HX,hz=ND_HZ,RE=[[-hx,hx,-hz,-hz+.32],[-hx,-hx+.32,-hz,hz],[hx-.32,hx,-hz,hz],[-hx,ND_DOOR[0],hz-.32,hz],[ND_DOOR[1],hx,hz-.32,hz]];for(const[a,b,c,d]of RE)addRect(x+(a+b)/2,z+(c+d)/2,(b-a)/2,(d-c)/2,0);for(const u of[-6.2,-3.1,0,2.15,3.85,6.2])addCirc(x+u,z+hz+1.75,.16);for(const u of[-4.6,-1.7])addCirc(x+u,z+hz+1.0,.34);addRect(x+5.1,z+hz+.62,.72,.3,0);addRect(x-hx-.42,z-2.4,.34,1.2,0);
   addRoof(x,z+1,hx+.5,hz+1.7,0);YUDECK.push({x0:x-hx-.5,x1:x+hx+.5,z0:z-hz-.5,z1:z+hz+2.3,y:y-.015},{x0:x+ND_DOOR[0]-.3,x1:x+ND_DOOR[1]+.3,z0:z+hz+2.3,z1:z+hz+2.75,y:y-.13});
-  for(const o of g.children)if(o.geometry&&o.geometry.seats)for(const s of o.geometry.seats)SEATS.push({open:true,x:x+s[0],y:y+s[1]-.475,z:z+s[2],yaw:s[3]});for(const u of[-3.6,3.4])yuPool(x+u,y+.03,z+hz+2.4,.8);
+  for(const o of g.children)if(o.geometry&&o.geometry.seats)for(const s of o.geometry.seats)SEATS.push({open:true,x:x+s[0],y:y+s[1]-.475,z:z+s[2],yaw:s[3]});
   {const m=new THREE.Mesh(new THREE.PlaneGeometry(15,8),poolMat);m.rotation.x=-Math.PI/2;m.position.set(0,.07,hz+2.4);m.renderOrder=2;g.add(m);POOLS.add(m);}
   const sh=K.sh={type:'noodlebar',name:'The Long Answer',loc:{name:'Lanshu',type:'shop'},x,z,y,ox:0,oz:1,hw:hx,hd:hz,g,inner,farW:K.farW,rx:1,rz:0,rects:RE,fx:x+3,fz:z+hz+1.2,K};SHELLS.push(sh);g.updateMatrixWorld(true);K.job=shiftJob('noodle');
   sh.room=soon({land:'yunhai',x,z,must:170},function*(){const L=yield*ndInside(K,inner);for(const q of L){sh.rects.push(q);shellSolid(sh,q);}});});
 PACK_OFF.push('noodlebar');ROOM_LOOP.noodlebar=['cafe-room',.7];
+
+/* ---------- the kitchen at work ---------- */
+CARRY.nb={w:.15,y:1.16};CARRY.nk={w:.12,y:1.15};CARRY.nt={w:.17,y:1.16};CARRY.nc={w:.13,y:1.16};
+const ndOn=()=>SHF.on&&SHF.on.job===NDK.job?SHF.on:null,ndAt=pl=>{for(const it of NDK.objs.values())if(it.pl===pl)return it;return null;};
+const ndMine=()=>{const S=ndOn();if(!S)return null;for(const it of NDK.objs.values())if(it.pl==='h'&&it.hold===S.slot)return it;return null;},ndFreeAt=s=>[...s].filter(c=>!ndAt(c)&&!('123'.includes(c)&&ndAt(ND_UP[c])));
+const ndTk=i=>{const S=wkShift(NDK);return S&&i<90&&i<S.born.length?shiftTicket(S,i):null;};
+function ndTouch(it,o){const S=ndOn();if(!S)return;if(o&&o.pl&&o.pl!==it.pl&&o.since===undefined)o.since=S.t;wkTouch(NDK,it,o);}
+/* the oldest ticket that still wants noodles (or, bowl: a bowl) */
+function ndNext(bowl){const L=[...NDK.objs.values()].filter(i=>i.pl!=='x'),used=new Set(L.filter(i=>bowl?i.sz:!i.sz||i.k>=0).map(i=>i.tk));return openTickets().find(T=>!used.has(T.i))||null;}
+const ndSay=l=>toast('Hanlo',l);
+const ND_SND={'noodle-slap':['pizza-dough',.7],'noodle-snap':['bolt-snap',.35],'noodle-drop':['gelato-plop',.8],'noodle-shake':['bath-splash',.28],'broth-pour':['bath-splash',.20],'bowl-down':['cup-saucer',.55],'noodle-top':['pizza-sprinkle',.40],'cloth-tie':['curtain',.45]};
+function ndSnd(n,v,cool){if(SFX[n])sfx(n,v,cool);else{const q=ND_SND[n];if(SFX[q[0]])sfx(q[0],v*q[1],cool);else sfx('step-wood',v*.5,cool);}}
+
+/* ---- hands ----
+   How high whatever's on the counter stands at u,w. Hands and sleeves go over it all, never through: they're lifted clear of what's under the
+   fingers and all the way back up the arm, and come down again slowly */
+function ndHigh(k,u,w){let h=0;const up=v=>{if(v>h)h=v;},near=(p,r)=>Math.hypot(u-p[0],w-p[1])<r;
+  if(k==='A'||k==='B'){if(Math.abs(u+.60)<.115&&Math.abs(w-.125)<.075)up(.062);if(near([.655,.06],.066))up(.054);if(near([.28,.72],.135))up(.10);if(Math.abs(u+.14)<.26&&Math.abs(w-.74)<.04)up(.056);if(Math.abs(u)<.72&&w>.20&&w<.51)up(.013);return h;}
+  if(Math.abs(u-.10)<.665&&w>.555&&w<.955)up(.066);for(const t in ND_BRO)if(near(ND_BRO[t],.10))up(.108);for(const t in ND_BASE)if(near(ND_BASE[t],.056))up(.052);if(near(ND_REST,.075))up(.165);if(near(ND_BIN,.056))up(.054);if(near(ND_BOWLS.s,.105))up(.122);if(near(ND_BOWLS.l,.134))up(.142);
+  const b=ndAt(k);if(b&&near(ND_MAT,ND_SZ[b.sz].R+.008))up(ND_SZ[b.sz].h+(b.k>=0?.016:.004));const c=ndAt(k.toLowerCase());if(c&&near(ND_REST,.115))up(.170);return h;}
+function ndOver(W,H,put){put();for(const s of['r','l']){const q=H[s],sx=s==='r'?.27:-.27,L=W.up_||(W.up_={}),g=H[s+'g'],tip=g?g.p:q;let y=ndHigh(W.id,tip[0],tip[2])+(g?.022:.014);const dx=sx-tip[0],dz=-.37-tip[2],l=Math.hypot(dx,dz)||1;for(let d=.04;d<Math.min(l,.62);d+=.045){const need=ndHigh(W.id,tip[0]+dx/l*d,tip[2]+dz/l*d);if(need)y=Math.max(y,need+(d<.10?.034:.050)-d*.16);}
+    y=Math.max(y,tip[1]);L[s]=L[s]===undefined?y:lerp(L[s],y,y>L[s]?.55:.22);const up=Math.max(0,L[s]-tip[1]);tip[1]+=up;if(s==='r')W.lift=up;}}
+/* whatever's in your right hand: a mesh in the world, at u,h,w over the bench */
+const ND_TL={};
+function ndTool(n,u,h,w,W,rx,ry,rz){const K=NDK;if(K.tool&&K.tool.name!==n)K.tool.visible=false;if(!n){K.tool=null;return;}let m=ND_TL[n];if(!m){m=ND_TL[n]=new THREE.Mesh(ndGeo(n),n[0]==='T'?ndTopM():n==='spoon'?wkShine():wkMat());m.name=n;m.frustumCulled=false;m.rotation.order='YXZ';scene.add(m);}K.tool=m;m.visible=true;m.position.set(...W.at(u,h,w));m.rotation.set(rx||0,W.sh.g.rotation.y+W.yaw+(ry||0),rz||0);return m;}
+/* what's in the ladle or the spoon, and the string of it falling into the bowl */
+function ndPour(W,on,col,u,h,w,h1,r){const K=NDK;if(!K.jet){K.jet=new THREE.Mesh(new THREE.CylinderGeometry(1,.72,1,10,1,true).translate(0,.5,0),new THREE.MeshBasicMaterial({color:0xffffff}));K.jet.frustumCulled=false;scene.add(K.jet);K.dish=new THREE.Mesh(ndDisc,ndSoupM());K.dish.frustumCulled=false;scene.add(K.dish);}
+  K.jet.visible=on>1;K.dish.visible=on>0;if(!on)return;K.dish.material.uniforms.uC.value.setRGB(...col);K.dish.position.set(...W.at(u,h+(r>.02?.024:.0105),w));K.dish.scale.set(r,1,r);if(on>1){const t=FX.time.value;K.jet.material.color.setRGB(...col).multiplyScalar(1.15);K.jet.position.set(...W.at(u,h1,w+.012));K.jet.scale.set(.0052+.0010*Math.sin(t*31),Math.max(.01,h+.008-h1),.0052+.0010*Math.cos(t*27));}}
+
+/* ---- the dough: pull, fold, pull ----
+   W.L is half the length of the dough, W.h half the distance between your hands. Pulling makes L grow; bring your hands together again once it's
+   been out far enough (between the chalk lines is right) and the ends are doubled over: twice the strands, half the length */
+const ND_REACH=[.40,.46,.575,.66];
+function ndDough(k){const S=ndOn();let it=ndAt(k);const c=.355,W=shiftWork({id:k,sh:NDK.sh,x:ND_BX[k],z:ND_BZ,yaw:Math.PI,y:ND_T,u:[-.72,.72],w:[-.02,.84],eye:[0,.70,-.32],look:[0,.02,.42],fov:60,reach:1.0,speed:1.05,cu:.12,cw:.34,L:.10,h:.10,wv:0,v:0,off:0,lt:0,
+   down(){it=ndAt(k);const u=W.cu,w=W.cw;W.bin=Math.hypot(u-.655,w-.06)<.075?W.bin:0;
+     if(Math.abs(u+.60)<.12&&Math.abs(w-.125)<.085){if(it){toast('There\'s one on the go already');return;}const T=ndNext();it=ndNew(NDK.tag+(NDK.n++%36).toString(36),T?T.i:90);it.pl=k;it.since=S.t;NDK.objs.set(it.id,it);ndTouch(it);W.L=.10;ndSnd('noodle-slap',.6);return;}
+     if(Math.hypot(u-.655,w-.06)<.075){if(!it)return;if(!W.bin){W.bin=1;toast('Bin this one?','Click again if you\'re sure');return;}W.bin=0;ndTouch(it,{pl:'x'});it=null;sfx('step-grass',.6);return;}
+     if(it&&w>.12&&w<.62){W.grab=true;W.pk=0;W.off=Math.abs(u)-W.h;W.side=u<0?-1:1;}},
+   up(){if(W.grab){W.grab=false;turn();}},
+   drag(dt,du,dw){it=ndAt(k);W.wv=Math.max(0,W.wv-dt*1.6);if(W.fold>0)W.fold=Math.max(0,W.fold-dt*3.6);if(!it){W.L=.10;W.h=.10;W.grab=false;return;}if(W.it!==it.id){W.it=it.id;W.L=Math.max(.10,it.k?.26:.10);W.h=W.L;}
+     if(!W.held)W.grab=false;if(!W.grab){W.v=0;W.h=lerp(W.h,W.L,Math.min(1,dt*7));return;}
+     /* your hands keep hold of the ends: if you took hold somewhere else, that's made up as you move */
+     W.off=Math.abs(W.off)<.002?0:W.off-Math.sign(W.off)*Math.min(Math.abs(W.off),Math.abs(du)*.8);const h0=W.h;W.h=clamp(Math.abs(W.cu)-W.off,.07,.72);const v=(W.h-h0)/Math.max(dt,.008);W.v=lerp(W.v,v,Math.min(1,dt*14));
+     if(W.h>W.L){const g=W.h-W.L;W.L=W.h;W.pk=Math.max(W.pk,W.L);W.sp=Math.max(W.sp||0,W.v);W.wv=Math.min(1,W.wv+g*2.2);
+       /* too rough, or too far */const lim=2.9-.16*it.k,rough=it.k>1&&W.v>lim,far=W.L>ND_REACH[2]+.03;if((rough||far)&&(W.lt-=dt)<0){W.lt=.12;it.sn=Math.min(.85,it.sn+(far?.055+.35*(W.L-ND_REACH[2]):.045)*(S.res.size<2?.6:1));it.ev=Math.max(.2,it.ev-.03);ndSnd('noodle-snap',.7,.1);if(!W.said||S.t-W.said>5){W.said=S.t;toast(far?'Some have snapped':'Gently','Between the red lines is far enough'.slice(0,far?99:0)||'They snap if you jerk them');}ndTouch(it);}}
+     else if(W.h<W.L*.66&&W.pk)turn();
+     if((W.sT=(W.sT||0)-dt)<0&&Math.abs(W.v)>.25){W.sT=.42;ndSnd('noodle-slap',.16);}SHF.dirty=true;},
+   hands(H){it=ndAt(k);ndOver(W,H,()=>{const u=W.cu,w=W.cw;if(it&&(W.grab||W.fold>0)){const y=W.y_=lerp(W.y_===undefined?.05:W.y_,W.grab?.125+W.sag*.72:.035,.35),r=.016;H.rg={p:[W.h+.012,y,c],ax:[-1,.10,.05],r,hi:.9};H.lg={p:[-W.h-.012,y,c],ax:[1,.10,.05],r,hi:.9};H.r=H.rg.p;H.l=H.lg.p;return;}
+     W.y_=.035;const on=it&&w>.16&&w<.56&&u>-.45&&u<.72;H.r=u<-.40?[.30,.05,.22]:[on?Math.max(.05,Math.abs(u)):u,.034,w];H.l=u<-.40?[u,.05,w]:on?[-Math.max(.05,Math.abs(u)),.034,w]:[-.24,.03,.14];H.rt=H.lt=.45;});}});
+  /* the hands are coming back together: did it go out far enough to double? */
+  function turn(){const L=W.L,pk=W.pk;W.pk=0;const sp=W.sp||0;W.sp=0;if(!pk||L<ND_REACH[0]){if(pk>.2&&L>.24){if(!W.sh_){W.sh_=1;toast('Wider than that','Out to the red lines, then bring your hands together');}}return;}
+    if(it.k>=7){toast('That\'s 128','Any finer and it\'s hair. E: take them to the pot');W.L=Math.min(L,.52);return;}
+    const q0=L<ND_REACH[1]?.55+.45*(L-ND_REACH[0])/(ND_REACH[1]-ND_REACH[0]):L>ND_REACH[2]?Math.max(.35,1-(L-ND_REACH[2])/.10*.6):1,gap=W.last?S.t-W.last:1.2,q1=gap<.42?.6:gap<2.8?1:Math.max(.72,1-(gap-2.8)*.05),q2=sp>2.6?.8:1;W.last=S.t;const q=q0*q1*q2;it.ev=clamp(lerp(it.ev,q,.34),.2,1);it.k++;W.L=L/2;W.h=Math.max(W.h,.07);W.off=Math.abs(W.cu)-W.h;W.wv=1;W.fold=1;ndSnd('noodle-slap',.75);wkTick(300+it.k*70,.05,.05+.03*q,'sine',500+it.k*90);ndTouch(it);}
+  return W;}
+function ndDoughHint(it,W){const T=it?ndTk(it.tk):ndNext(),take='  ·  E: Take them to the pot';if(!it)return T?'Click the box for a piece of dough  ·  '+ndCap(ND_THK[T.f])+' for '+T.who+': '+(1<<T.f)+' strands':'Nothing on the rail. You can pull some anyway';
+  const n=1<<it.k,s=n===1?'One fat strand':n+' strands',w=T?T.f:6;if(W.grab)return s+(W.L>=ND_REACH[1]?W.h<W.L*.9||W.L>ND_REACH[2]?'  ·  Now bring your hands together':'  ·  That\'s wide enough. Hands together':'  ·  Pull out to the red lines');
+  return it.k<w?s+(T?' of '+(1<<w):'')+'  ·  Hold, pull wide, hands together, pull wide again'+(it.k>3?take:''):it.k===w?s+(T?': '+ND_THK[w]+', as asked':'')+take:s+': finer than '+(T?T.who+' asked':'most')+take;}
+function ndDoughUse(k){const it=ndAt(k);if(!it){leaveWork();return;}if(it.k<3){toast('That\'s still a rope','Fold it a few more times');return;}ndTouch(it,{pl:'h',hold:ndOn().slot});leaveWork();ndSnd('noodle-slap',.4);}
+
+/* ---- the pot ---- */
+function ndPotWork(){const S=ndOn(),near=(u,w,s,r)=>{let b=null,bd=r||.16;for(const c of s){const it=ndAt(c),q=ND_SL[ND_SL[c]?c:ND_UP[c]],d=Math.hypot(q[0]-u,q[1]-w);if(it&&d<bd){bd=d;b=it;}}return b;},slot=(u,w)=>ndFreeAt('123').sort((a,b)=>Math.hypot(ND_SL[a][0]-u,ND_SL[a][1]-w)-Math.hypot(ND_SL[b][0]-u,ND_SL[b][1]-w))[0];
+  const W=shiftWork({id:'P',sh:NDK.sh,x:ND_PX,z:ND_PZ,yaw:0,y:ND_PY,back:.42,u:[-.42,.42],w:[.05,.80],eye:[.0,.80,-.34],look:[0,.02,.42],fov:54,cu:.0,cw:.22,reach:.95,near,
+   leave(){const it=W.up1();if(it&&!W.took){const c=ndFreeAt('123')[0];if(c)ndTouch(it,{pl:c});}},
+   up1(){return[...NDK.objs.values()].find(i=>'uvw'.includes(i.pl)&&i.hold===S.slot)||null;},
+   down(){const h=ndMine(),up=W.up1();if(h){ndPotIn(W);return;}if(up){const c=slot(W.cu,W.cw);if(c){ndTouch(up,{pl:c,wet:1});ndSnd('noodle-drop',.5);}return;}
+     const it=near(W.cu,W.cw,'123');if(it){const c=it.pl;ndTouch(it,{ck:Math.min(800,ndCook(it,S.t)),pl:ND_UP[c],hold:S.slot,wet:1});W.sk=0;ndSnd('noodle-shake',.6);}},
+   drag(dt,du,dw){const it=W.up1();if(!it)return;const v=Math.abs(dw)+Math.abs(du)*.6;W.sk=lerp(W.sk||0,v/Math.max(dt,.008),.3);const was=it.wet;it.wet=Math.max(0,it.wet-dt*.05-v*1.15);if(v>.004){W.dr=(W.dr||0)+v;if(W.dr>.05){W.dr=0;const p=W.at(W.cu+(Math.random()-.5)*.09,.10,W.cw+(Math.random()-.5)*.09);wkPuff(p[0],p[1],p[2],{vx:(Math.random()-.5)*.3,vy:-.35,vz:(Math.random()-.5)*.3,s0:.018,s1:.028,op:.35*was,l:.35,c:0xeaf2f2});if(was>.12)ndSnd('noodle-shake',.45*was,.22);}}
+     if(Math.floor(was*8)!==Math.floor(it.wet*8))ndTouch(it);},
+   hands(H){const u=W.cu,w=W.cw,h=ndMine(),up=W.up1();if(h){H.rg={k:'pinch',p:[u+.075,.235,w-.04]};H.lg={k:'pinch',p:[u-.075,.235,w-.04]};H.r=H.rg.p;H.l=H.lg.p;return;}
+     if(up){const j=Math.min(.03,(W.sk||0)*.012),s=Math.sin(FX.time.value*30)*j;W.hy=lerp(W.hy===undefined?.10:W.hy,.225,.25);H.rg={p:[u,W.hy+.066-.017+s,w-.33],ax:[0,.14,1],r:.013,hi:.9};H.r=H.rg.p;}else{W.hy=.10;const it=near(u,w,'123');if(it){const q=ND_SL[it.pl];H.rg={p:[q[0],.150,q[1]-.325],ax:[0,.18,1],r:.013,hi:.9};H.r=H.rg.p;}else{H.r=[u,.16,w-.02];H.rt=.5;}}H.l=[-.36,.115,.06];H.lt=.35;}});return W;}
+function ndPotIn(W){const it=ndMine(),S=ndOn();if(!it||it.sz)return;const c=ndFreeAt('123').sort((a,b)=>Math.hypot(ND_SL[a][0]-W.cu,ND_SL[a][1]-W.cw)-Math.hypot(ND_SL[b][0]-W.cu,ND_SL[b][1]-W.cw))[0];if(!c){toast('All three baskets are busy');return;}ndTouch(it,{pl:c,since:S.t});ndSnd('noodle-drop',.8);const p=W.at(...[ND_SL[c][0],.08,ND_SL[c][1]]);for(let i=0;i<4;i++)wkPuff(p[0]+(Math.random()-.5)*.12,p[1],p[2]+(Math.random()-.5)*.12,{vy:.5,s0:.06,s1:.30,op:.20,l:1.1});W.held=false;}
+function ndPotHint(W){const S=ndOn(),h=ndMine();if(h)return'Click over a basket: Drop them in  ·  '+ndCap(ND_THK[clamp(h.k,5,7)])+' ones want about '+ND_NEED[clamp(h.k,0,7)]+' seconds';const up=W.up1();if(up){const p=ndDone(up);return ndLook(p)+(up.wet>.35?'  ·  Shake the water off':'  ·  Dry enough')+'  ·  E: Take it to the bowls  ·  Click: Back in';}
+  const it=W.near(W.cu,W.cw,'123');if(!it)return ndFreeAt('123').length===3?'Nothing in yet  ·  E: Step back':'Point at a basket  ·  E: Step back';const p=ndDone(it,ndCook(it,S.t));return ndLook(p)+(p<.6?', still under':', and floating')+'  ·  Click: Lift it out';}
+function ndPotUse(){const W=SHF.work,S=ndOn();if(ndMine()){ndPotIn(W);return;}const up=W.up1();if(!up){const it=W.near(W.cu,W.cw,'123');if(it)W.down();else leaveWork();return;}W.took=true;ndTouch(up,{pl:'h',hold:S.slot});leaveWork();sfx('step-wood',.3);}
+
+/* ---- the bowls ---- */
+function ndBench(k){const S=ndOn(),r=k.toLowerCase();let it=ndAt(k);const M=ND_MAT,W=shiftWork({id:k,sh:NDK.sh,x:ND_BX[k],z:ND_BZ,yaw:Math.PI,y:ND_T,u:[-.78,.78],w:[-.02,.94],eye:[0,.75,-.27],look:[.0,0,.475],fov:53,reach:1.0,tool:null,cu:.18,cw:.28,
+   leave(){ndTool(null);ndPour(W,0);},
+   down(){it=ndAt(k);const u=W.cu,w=W.cw,near=(p,d)=>Math.hypot(u-p[0],w-p[1])<d;W.bin=near(ND_BIN,.07)?W.bin:0;
+     if(near(ND_BIN,.068)){if(!it)return;if(!W.bin){W.bin=1;toast('Bin this one?','Click again if you\'re sure');return;}W.bin=0;ndTouch(it,{pl:'x'});it=null;W.tool=null;sfx('step-grass',.6);return;}
+     for(const s in ND_BOWLS)if(near(ND_BOWLS[s],s==='s'?.115:.135)){W.tool=null;if(it){if(it.sz===s)return;if(!it.sa&&!it.br&&it.k<0&&!it.tp.length){ndTouch(it,{sz:s});ndSnd('bowl-down',.6);}else toast('That one\'s been started','The bin\'s there, if you must');return;}
+       const T=ndNext(true),bk=ndAt(r),t=bk&&bk.tk<90&&ndTk(bk.tk)&&![...NDK.objs.values()].some(i=>i.sz&&i.pl!=='x'&&i.tk===bk.tk)?bk.tk:T?T.i:90;it=ndNew(NDK.tag+(NDK.n++%36).toString(36),t,s);it.pl=k;it.since=S.t;NDK.objs.set(it.id,it);ndTouch(it);ndSnd('bowl-down',.7);return;}
+     for(const t in ND_BASE)if(near(ND_BASE[t],.066)){W.tool=W.tool==='S'+t?null:'S'+t;sfx('step-grass',.2);return;}
+     for(const t in ND_BRO)if(near(ND_BRO[t],.105)){W.tool=W.tool==='B'+t?null:'B'+t;ndSnd('broth-pour',.4);return;}
+     for(const[t,x,z]of ND_TUBS)if(Math.abs(u-x)<.104&&Math.abs(w-z)<.088){W.tool=W.tool===t?null:t;sfx('step-grass',.2);return;}
+     const b=ndAt(r);if(b&&near(ND_REST,.125)){W.tool=null;if(!it){toast('A bowl first','They\'re on your left');return;}if(it.k>=0){toast('There are noodles in this one already');return;}ndTip(it,b);W.tip=.45;return;}
+     if(!it||!near(M,ND_SZ[it.sz].R+.03))return;W.last=null;
+     if(W.tool&&W.tool[0]==='S'&&W.tool.length===2){if(it.sa){toast('One spoon\'s plenty');return;}ndTouch(it,{sa:W.tool[1]});ndSnd('broth-pour',.4);W.tool=null;return;}
+     if(W.tool&&W.tool.length===1)put(0);},
+   up(){if(it&&it.pl===k&&W.dirt){W.dirt=0;ndTouch(it);}},
+   drag(dt,du,dw){it=ndAt(k);W.pour=0;W.tip=Math.max(0,(W.tip||0)-dt);if(!W.held||!it)return;const x=W.cu-M[0],z=W.cw-M[1],S_=ND_SZ[it.sz],d=Math.hypot(x,z);
+     if(W.tool&&W.tool[0]==='B'&&W.tool.length===2){if(d>S_.R*.95)return;const t=W.tool[1];if(it.br&&it.br!==t){if(!W.mix){W.mix=1;toast('One broth at a time','They don\'t get on');}return;}if(it.lv>=1.36){if(!W.brim||S.t-W.brim>4){W.brim=S.t;toast('That\'s the brim','It can\'t hold any more. Nor could you');}return;}W.pour=1;if(!it.br){it.br=t;it.out=S.t;}it.lv=Math.min(1.36,it.lv+dt*(it.sz==='l'?.40:.55));W.dirt=1;ndSnd('broth-pour',.5,.34);ndTouch(it);return;}
+     if(W.tool){if(W.tool.length===1&&(du||dw||'cz'.includes(W.tool)))put(dt);return;}
+     /* nothing in your hand and noodles in the bowl: chopsticks, and round you go */
+     if(it.k>=0&&d<S_.R*1.1&&d>.008){const a=Math.atan2(z,x)-Math.atan2(z-dw,x-du),e=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(e)<.9&&Math.abs(e)>1e-4){if(!W.dir)W.dir=0;W.dir=lerp(W.dir,Math.sign(e),.2);it.ne=clamp(it.ne+Math.abs(e)*(Math.sign(e)===Math.sign(W.dir)?.062:-.03),0,1);W.dirt=1;W.tw=(W.tw||0)+Math.abs(e);if(W.tw>1.6){W.tw=0;ndSnd('noodle-top',.22);}ndTouch(it);}}},
+   hands(H){it=ndAt(k);ndOver(W,H,()=>{const u=W.cu,w=W.cw,S_=it?ND_SZ[it.sz]:null,d=S_?Math.hypot(u-M[0],w-M[1]):9,over=S_&&d<S_.R+.02,rim=S_?S_.h:0;H.l=S_?[M[0]-S_.R-.004,rim*.62,M[1]-.045]:[-.20,.02,.07];H.lt=.30;
+      if(!W.tool&&u<-.30&&w<.56){H.l=[u,.09,w];H.lt=.6;H.r=[.26,.03,.02];H.rt=.4;ndPour(W,0);ndTool(null);return;}
+      if(W.tool&&W.tool.length===2){const B=W.tool[0]==='B',col=B?ND_BR[W.tool[1]][1]:ND_SA[W.tool[1]][1],h=over?rim+(B?.050:.030):B?.125:.075;W.th=lerp(W.th===undefined?h:W.th,h,.35);const p=B?[u,W.th+.150,w-.112]:[u,W.th+.045,w-.092];H.rg={p,ax:B?[0,.70,-.45]:[0,.42,-.85],r:B?.011:.009,hi:.8,k:B?undefined:'pinch'};H.r=p;W.tl=B?'ladle':'spoon';W.tc=col;}
+      else if(W.tool){const h=(over?rim+(W.held?.024:.040):.070);W.th=lerp(W.th===undefined?h:W.th,h,.4);H.rg={k:'pinch',p:[u,W.th+.012,w]};H.r=H.rg.p;W.tl='T'+W.tool;}
+      else if(it&&it.k>=0&&over){const h=ndTopY(it,u-M[0],w-M[1])-(W.held?.012:-.022);W.th=lerp(W.th===undefined?h:W.th,h,.5);const p=[u,W.th+.150,w-.108];H.rg={k:'pinch',p};H.r=p;W.tl='sticks';}
+      else{H.r=[u,.030,w];H.rt=.5;W.tl=null;W.th=undefined;}});
+     if(!W.tool&&W.cu<-.30&&W.cw<.56)return;const u=W.cu,w=W.cw,l=(W.lift||0);if(!W.tl){ndTool(null);ndPour(W,0);return;}const B=W.tl==='ladle';ndTool(W.tl,u,W.th+l,w,W,B&&W.pour?.32:0,0,0);const full=B||W.tl==='spoon';ndPour(W,full?W.pour?2:1:0,W.tc||[1,1,1],u,W.th+l,w,it?ndLv(it):0,B?.0355:.0125);}});
+  /* whatever's between your fingers goes on where you're pointing */
+  function put(dt){const x=W.cu-M[0],z=-(W.cw-M[1]),R=ND_SZ[it.sz].R*.86,t=W.tool,L=W.last,sp='cz'.includes(t),far=L?Math.hypot(x-L[0],z-L[1]):9;W.ct=(W.ct||0)-dt;if(Math.hypot(x,z)>R)return;if(sp?W.ct>0||far<.010:far<(t==='e'?.045:.030))return;
+    if(it.tp.length>=38){if(!W.full){W.full=1;toast('There\'s no more room','It\'s a bowl, not a cart');}return;}const j=sp?.014:.002,X=ndq(x+(Math.random()-.5)*2*j),Z=ndq(z+(Math.random()-.5)*2*j);W.last=[x,z];W.ct=.13;it.tp.push([t,X,Z]);ndSnd('noodle-top',.40);W.dirt=0;ndTouch(it);}
+  return W;}
+/* out of the basket and into the bowl: they bring some of the pot with them if they weren't shaken */
+function ndTip(it,b){const w=b.wet;ndTouch(it,{k:b.k,ev:b.ev,sn:b.sn,ck:b.ck,wet:w,ne:0,lv:it.lv>0?Math.min(1.36,it.lv+w*.16):it.lv,tp:it.tp.slice()});ndTouch(b,{pl:'x'});ndSnd('noodle-drop',.7);}
+function ndBenchHint(it,W,k){const b=ndAt(k.toLowerCase()),T=it?ndTk(it.tk):b&&ndTk(b.tk)||ndNext(true),E='  ·  E: ';if(!it)return T?'A '+ND_SZ[T.sz].n+' bowl for '+T.who+': they\'re on your left':b?'Take a bowl, on your left':'Nothing on the rail'+E+'Step back';
+  if(!T)return'Whatever you fancy'+E+'Pick it up';if(it.sz!==T.sz&&!it.sa&&!it.br&&it.k<0)return'They asked for the '+ND_SZ[T.sz].n+' one';const have=W.tool,lw=T.sp==='dry'?.5:1;if(!it.sa)return have==='S'+T.sa?'Click: A spoonful in the bowl':'A spoon of '+ND_SA[T.sa][0]+' first: click the pot';
+  if(!it.br||it.lv<lw-.16)return have==='B'+T.br?'Hold over the bowl: Pour '+(T.sp==='dry'?'halfway to the line':'up to the red line'):'Now '+ND_BR[T.br][0]+': click the pot on your right';if(W.held&&have&&have[0]==='B'&&have.length===2)return'That\'s '+(it.lv>lw+.14?'over it':'the line');
+  if(it.k<0)return b?'Click the basket: Tip the noodles in':'It\'s waiting for its noodles'+E+(W.tool?'Put that down':'Step back');if(it.ne<.6&&!it.tp.length)return W.tool?'Click the tub again to put that back':'Hold and go round and round: Turn them into a nest';
+  const n={};for(const p of it.tp)n[p[0]]=(n[p[0]]||0)+1;const miss=[...T.t].filter(c=>(n[c]||0)<ndWant(T,c)*.68);if(miss.length)return(W.tool===miss[0]?'cz'.includes(miss[0])?'Hold and go over it: ':'Click to put it where you want it: ':'Still to go on: ')+miss.map(q=>ND_N[q]).join(', ');
+  return'Looks right to me'+E+(T.k==='d'?'Tie it up for '+T.who:'Pick it up');}
+function ndBenchUse(k){const it=ndAt(k),S=ndOn(),W=SHF.work;if(!it||it.k<0){if(W.tool){W.tool=null;return;}leaveWork();return;}const T=ndTk(it.tk);ndTouch(it,{pl:'h',hold:S.slot,box:T&&T.k==='d'?1:0});leaveWork();if(T&&T.k==='d')ndSnd('cloth-tie',.6);else ndSnd('bowl-down',.4);}
