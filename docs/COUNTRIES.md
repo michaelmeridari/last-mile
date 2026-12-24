@@ -86,3 +86,10 @@ posts between two such countries go in LBORDERS ({at, road, from, to, dir}). Its
 
 # Yunhai, as built
 docs/YUNHAI.md has its files, level sites, roads, building kit and visa, and the ten steps that let people start there. The only way in is across Altanuur.
+
+## A country in the character maker
+js/creator.js is the first thing a new player sees, and the registrar's mirror and citizenship desk as well. For somebody to be from a country: a line in NATS (the words, the hotel, names to suggest;
+`ask:true` if it can only be had by asking at its own town hall), its key at the END of NATKEY, a line in NATCLERK and NATVISA, a picture (img/creator.jpg holds one of each, 1280 x 720, one under
+the other; MKPICS says where), and at least three things only its people have, at the ENDS of NAT_CUTS, NAT_BEARDS and NAT_CAPS in js/natstyle.js, with `na` for whose they are. Nothing else to do: the row,
+the wardrobe and co-op take them from there. Without a picture you see its flag.
+A look is 16 numbers now: 13 glasses (SPECS), 14 build (BULKS), 15 the colour of the courier jacket (DYES).
