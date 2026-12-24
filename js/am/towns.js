@@ -299,6 +299,8 @@ const MOORS=TER.moor.map(m=>m.P);
 /* keep the way in to every shop clear */
 const doorway=(x,z)=>SHELL_REQ.some(s=>{const dx=x-s.x,dz=z-s.z,al=dx*s.ox+dz*s.oz;if(s.hd)return al>-(s.hb||s.hd)-1&&al<s.hd+s.gap+2&&Math.abs(dx*s.oz-dz*s.ox)<(al<s.hd+s.gap-1?s.hw+1:3);return al>6&&al<15&&Math.abs(dx*s.oz-dz*s.ox)<(s.drv||2.4);});
 const LAMPS=new Map(),BENCHES=new Map(),PLANTERS=new Map();
+/* where a proper road goes over a square, nothing's put on it */
+const across=(x,z)=>{const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S))||[];for(let k=0;k<l.length;k+=2){const o=l[k],j=l[k+1];if(o.cls!=='pedestrian'&&!o.tunnel&&segDist(x,z,[o.pts[j-1].x,o.pts[j-1].z],[o.pts[j].x,o.pts[j].z]).d<o.half+1.1)return true;}return false;};
 const bucket=(M,x,z,v)=>{const k=tileKey(x,z);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 for(const r of ROADS){
   if(!(r.cls==='street'||r.cls==='a'||r.cls==='dual'||r.cls==='b'||r.cls==='ring'||r.cls==='pedestrian')||r.land==='yunhai')continue;      /* Yunhai hangs lanterns */
@@ -311,8 +313,8 @@ for(const r of ROADS){
     if(doorway(x,z))continue;
     const y=r.cls==='pedestrian'?p.y:p.y+.16;
     bucket(LAMPS,x,z,{x,z,y,rot:Math.atan2(p.tz*side,-p.tx*side)});addCirc(x,z,.25);
-    if(r.cls==='pedestrian'&&(i%2)){const bx=p.x+p.tz*side*(r.half-1.2),bz=p.z-p.tx*side*(r.half-1.2);bucket(BENCHES,bx,bz,{x:bx,z:bz,y:p.y,rot:Math.atan2(-p.tz*side,p.tx*side)});}
-    if(r.cls==='pedestrian'&&!(i%3)){const bx=p.x+p.tz*side*(r.half-.6),bz=p.z-p.tx*side*(r.half-.6);if(doorway(bx,bz))continue;bucket(PLANTERS,bx,bz,{x:bx,z:bz,y:p.y,rot:0});addCirc(bx,bz,.6);}
+    if(r.cls==='pedestrian'&&(i%2)){const bx=p.x+p.tz*side*(r.half-1.2),bz=p.z-p.tx*side*(r.half-1.2);if(!across(bx,bz))bucket(BENCHES,bx,bz,{x:bx,z:bz,y:p.y,rot:Math.atan2(-p.tz*side,p.tx*side)});}
+    if(r.cls==='pedestrian'&&!(i%3)){const bx=p.x+p.tz*side*(r.half-.6),bz=p.z-p.tx*side*(r.half-.6);if(doorway(bx,bz)||across(bx,bz))continue;bucket(PLANTERS,bx,bz,{x:bx,z:bz,y:p.y,rot:0});addCirc(bx,bz,.6);}
   }
 }
 /* parks: benches round the edge (trees come with the nature hook) */
@@ -406,7 +408,7 @@ function*natureSteps(ti,tj){
 /* street trees: a row of small ones along some town streets */
 const STREET_TREES=new Map();
 for(const r of ROADS){if(r.nv||r.estate||!(r.cls==='street'||r.cls==='pedestrian')||ftab(ROADS.indexOf(r),3,2)<(r.cls==='pedestrian'?.0:.55))continue;
-  for(let i=2;i<r.n-2;i+=3){const p=r.pts[i];if(p.br)continue;for(const s of[-1,1]){const o=r.half+(r.cls==='pedestrian'?-1.7:2.3),x=p.x-p.tz*s*o,z=p.z+p.tx*s*o;const q=roadAt(x,z);if(q&&q.r!==r&&q.d<q.r.half+3)continue;if(SHELL_REQ.some(h=>Math.hypot(h.x-x,h.z-z)<(h.hw?25:17)))continue;
+  for(let i=2;i<r.n-2;i+=3){const p=r.pts[i];if(p.br)continue;for(const s of[-1,1]){const o=r.half+(r.cls==='pedestrian'?-1.7:2.3),x=p.x-p.tz*s*o,z=p.z+p.tx*s*o;const q=roadAt(x,z);if(q&&q.r!==r&&q.d<q.r.half+3||r.cls==='pedestrian'&&across(x,z))continue;if(SHELL_REQ.some(h=>Math.hypot(h.x-x,h.z-z)<(h.hw?25:17)))continue;
     bucket(STREET_TREES,x,z,{kind:i%2?'ash':'birch',x,y:p.y+.1,z,rot:x,v:i%3,tint:.1,size:6.2+(i%4)*.4});addCirc(x,z,.22);}}}
 const _solidTiles=new Set();
 TILE_HOOKS.push({*build(ti,tj){
