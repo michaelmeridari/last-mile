@@ -5,6 +5,7 @@
      RESTS        {k,name,land,r (its road),s (metres along it),e (1: on the left going up the road, -1: coming back),big,x,z,Y,th,W,LB,LT,PD}
      RS.at(x,z)   {S,u,v,y,p}: u metres along the lay-by the way the traffic beside it goes, v metres out from the edge of the road
      RS.w(S,u)    how wide the tarmac is there
+     RS.on(x,z)   on the tarmac or the grass of one
      RS.up(S,u,v) that spot in the world
    A site's own space has x along the road (the way you're going), z towards the road, y 0 on the picnic ground. The tarmac ends at z=8.
    To add one: a line at the END of RSLIST with its road's name and a point on the road (metres), where it's near enough level for 100 m
@@ -12,9 +13,9 @@
 const RSLIST=[
   /* key, name, country, road, x, z, side, then what it has */
   ['ducks','Two Ducks','aldmoor','A5',23230,-18251,1,{sp:'ducks',car:1,note:'There are four ducks. The sign was painted early. The pond is a foot deep and has been fallen into by eleven people, nine of them on purpose.'}],
-  ['roll','The Rolling Roll','aldmoor','A5',23498,-19990,-1,{sp:'van',note:'Last hot roll before the tunnel, or the first one after it. It depends on your day. Please don\'t feed the lorry drivers, they\'re on a diet.'}],
+  ['roll','The Rolling Roll','aldmoor','A5',23452,-19714,-1,{sp:'van',note:'Last hot roll before the tunnel, or the first one after it. It depends on your day. Please don\'t feed the lorry drivers, they\'re on a diet.'}],
   ['oakend','Halfway Oak','aldmoor','M1',4797,-9771,-1,{sp:'dog',car:1,note:'Halfway between two places that argued for years about which of them it was halfway from. The oak has not commented.'}],
-  ['longfield','Long Field','aldmoor','M1',29870,-13787,1,{car:2,note:'It is a long field. On a clear day you can see the hills of Dalmalio, and they can see you.'}],
+  ['longfield','Long Field','aldmoor','M1',29113,-13716,1,{car:2,note:'It is a long field. On a clear day you can see the hills of Dalmalio, and they can see you.'}],
   ['elbow','Gull\'s Elbow','aldmoor','B4 Sea Lane',27832,-5096,-1,{sp:'scope',fence:1,note:'The gulls here can open a sandwich box. They can also open a pannier, a jacket and, on one occasion, a car.'}],
   ['edgeend','Edge End','aldmoor','B3 Old Edge Road',12360,-12720,1,{sp:'scope',fence:1,note:'This is where Hollin Edge stops. So should you. Hang on to your hat, your map and anything beginning with P.'}],
   ['rotwand','Rotwandblick','norvale','N1',22184,-24215,1,{car:1,note:'The red wall is on the right. It is red for eleven minutes each evening. The rest of the time it is a wall.'}],
@@ -60,6 +61,8 @@ for(const[k,name,land,rn,x,z,e,o]of RSLIST){if(land!=='aldmoor'&&!LANDS[land])co
   let lo=1e9;for(const u of[-S.PW,0,S.PW])lo=Math.min(lo,RS.ln(S,u).y);S.gh=lo-.18;for(const z of[3,-5])for(const x of[-13,0,13]){const[a,b]=RS.W(S,x,z);addPad(a,b,10.5,S.gh);plotTake(a,b,11);}}
 /* what you stand on there. As a court (towns.js), so horses and bikes take it for a road */
 {const c0=courtAt;courtAt=(x,z)=>{if(RS.near(x,z)){const h=RS.h(x,z);if(h!==null)return{kind:'rest',s:{y:h-.07}};}return c0?c0(x,z):null;};}
+/* is it on one of them? For whatever stands along a road by itself: snow poles, marker posts */
+RS.on=(x,z)=>{const q=RS.near(x,z)&&RS.at(x,z);return!!q&&q.v>-.5&&(q.v<RS.w(q.S,q.u)+1.5&&Math.abs(q.u)<q.S.LB+q.S.LT+2||Math.abs(q.u)<q.S.PW+1&&q.v<q.S.W+q.S.zE+q.S.PD+1);};
 /* and what's cut away under the tarmac: the verge that rises beside every road abroad, and the snow the plough pushes up in Norvale */
 RS.cut=(x,z,h)=>{if(!RS.near(x,z))return h;const q=RS.at(x,z);if(!q||q.v<-.2)return h;const w=RS.w(q.S,q.u);return w>.25&&q.v<w+1.3?Math.min(h,q.y-.26):h;};
 {const n0=nvGround;nvGround=function(x,z,m){return RS.cut(x,z,n0(x,z,m));};for(const L of LANDX)if(L.ground&&RESTS.some(S=>S.land===L.k)){const g0=L.ground;L.ground=(x,z,m)=>RS.cut(x,z,g0(x,z,m));}}

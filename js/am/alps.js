@@ -117,7 +117,7 @@ nvLater(function*(){for(const l of NVL){const s=new THREE.Shape(l.P.map(p=>new T
 
 /* ---- 6. snow poles: red and white, so the plough and you can find the road ---- */
 const NVPOLES=new Map();
-nvLater(function*(){for(const r of NVROADS){if(r.tunnel||r.cls==='street')continue;yield;for(let i=2;i<r.n-2;i+=6){const p=r.pts[i];if(p.y<92||p.br)continue;const pl=placeOf(p.x,p.z);if(Math.hypot(p.x-pl.x,p.z-pl.z)<pl.R*.9)continue;for(const s of[-1,1]){const o=r.half+1.5,x=p.x-p.tz*s*o,z=p.z+p.tx*s*o,q=roadAt(x,z,p.y);if(q&&q.d<q.r.half+1.2)continue;nvPut(NVPOLES,x,z,{x,z,y:p.y-.3,rot:0});}}}});
+nvLater(function*(){for(const r of NVROADS){if(r.tunnel||r.cls==='street')continue;yield;for(let i=2;i<r.n-2;i+=6){const p=r.pts[i];if(p.y<92||p.br)continue;const pl=placeOf(p.x,p.z);if(Math.hypot(p.x-pl.x,p.z-pl.z)<pl.R*.9)continue;for(const s of[-1,1]){const o=r.half+1.5,x=p.x-p.tz*s*o,z=p.z+p.tx*s*o,q=roadAt(x,z,p.y);if(q&&q.d<q.r.half+1.2||RS.on(x,z))continue;nvPut(NVPOLES,x,z,{x,z,y:p.y-.3,rot:0});}}}});
 const poleG=(()=>{const g=new GB();for(let k=0;k<7;k++)g.tube([0,k*.36,0],[0,(k+1)*.36,0],.035,.035,6,k%2?0xf2f2ee:0xc4281e,k===6);return g.build();})();
 TILE_HOOKS.push({build(ti,tj){const L=NVPOLES.get(ti+','+tj);if(!L)return null;const g=new THREE.Group();instList(poleG,furnMat,L,g);return g;}});
 
