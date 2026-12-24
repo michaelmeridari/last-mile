@@ -2,7 +2,7 @@
    Two contacts: Maud on dispatch at Last Mile, and Aldmoor Recovery. Their words are on the left, yours
    on the right, with a few replies to pick from. When a message lands the top of the phone slides up in
    the corner and buzzes. Notes from other apps (the bank, the wildlife book) slide up quietly. */
-const PALS={dispatch:{name:'Maud',sub:'Last Mile dispatch',col:'#c8643c',i:'M'},recovery:{name:'Recovery',sub:'Aldmoor Recovery',col:'#3f7fd8',i:'R'},mates:{name:'Mates',sub:'Your crew',col:'#7a4aa8',i:'☺'},world:{name:'CB radio',sub:'Everybody on the road',col:'#a8642f',i:'CB'}};
+const PALS={dispatch:{name:'Maud',sub:'Last Mile dispatch',col:'#c8643c',i:'M'},recovery:{name:'Recovery',sub:'Aldmoor Recovery',col:'#3f7fd8',i:'R'},mates:{name:'Mates',sub:'Your crew',col:'#7a4aa8',i:'☺'},world:{name:'Global',sub:'Everyone playing',col:'#2f8fa8',i:'G'}};
 const MSG={th:{dispatch:[],recovery:[],mates:[],world:[]},opt:{dispatch:[],recovery:[],mates:[],world:[]},q:{dispatch:[],recovery:[],mates:[],world:[]},typing:{},un:{dispatch:0,recovery:0,mates:0,world:0},view:'dispatch',told:{},step:0,way:null,held:null,banner:null,bq:[],bt:0,dirty:true,t:0,idle:0,stuck:0,stuckAt:-999,wasFuel:100,wasWarm:100,wasJob:null,ring:0};
 try{Object.assign(MSG.told,JSON.parse(localStorage.getItem('lm-told')||'{}'));}catch(_){}
 function told(k){if(MSG.told[k])return true;MSG.told[k]=1;try{localStorage.setItem('lm-told',JSON.stringify(MSG.told));}catch(_){}return false;}
@@ -127,9 +127,9 @@ function updateMessages(dt,live){
   /* the banner: one at a time, and the first one waits for you */
   const el=$('phN'),ph=$('phone');
   if(M.banner){const b=M.banner;const wait=b.who&&!M.told.tab&&!phoneOpen;if(!wait)b.t-=dt;if(b.new){b.new=0;showBanner(b);}
-    if(wait&&(M.ring-=dt)<0){M.ring=3.6;buzzPhone();}
+    if(wait&&b.who!=='world'&&(M.ring-=dt)<0){M.ring=3.6;buzzPhone();}
     if(b.t<=0||b.who&&reading(b.who)){M.banner=null;ph.classList.remove('peek');el.classList.remove('on');M.bt=.45;}}
-  else if((M.bt-=dt)<=0&&M.bq.length){const b=M.bq.shift();if(!(b.who&&(reading(b.who)||!BELLS.pop&&M.told.tab))){M.banner=b;showBanner(b);if(b.who){buzzPhone();M.ring=3.6;}}}
+  else if((M.bt-=dt)<=0&&M.bq.length){const b=M.bq.shift();if(!(b.who&&(reading(b.who)||!BELLS.pop&&M.told.tab))){M.banner=b;showBanner(b);if(b.who){if(b.who!=='world')buzzPhone();else sfx('phone-pop',.22);M.ring=3.6;}}}
   $('phTip').hidden=!(M.banner&&M.banner.who&&!M.told.tab&&!phoneOpen);
   chatTick();if(phoneOpen&&phApp==='msg')drawChat();
 }
@@ -143,7 +143,7 @@ function drawChat(){
   const M=MSG,who=M.view;if(M.un[who]){M.un[who]=0;M.dirty=true;}const ty=!!M.typing[who];if(ty!==M.ty){M.ty=ty;M.dirty=true;}if(!M.dirty)return;M.dirty=false;
   const mk=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e;};
   const tabs=$('phWt');tabs.innerHTML='';for(const id in PALS){if(id==='world'&&!COOP.web||PALS[id].opts&&!MSG.th[id].length)continue;const p=PALS[id],b=mk('button',id===who?'on':'');b.dataset.pal=id;const i=mk('i','',p.i);i.style.background=p.col;const d=mk('div');d.append(mk('b','',p.name),mk('small','',p.sub));b.append(i,d);if(M.un[id])b.append(mk('em','',M.un[id]));tabs.append(b);}
-  const l=$('phWm');l.innerHTML='';if(!M.th[who].length)l.append(mk('div','none',who==='recovery'?'Stuck, or out of fuel? They come out to you.':who==='world'?(BELLS.world==='off'?'The CB is switched off.':'Nothing but hiss so far. Go on.'):who==='mates'?'Whoever you ride with, and anyone who rings you.':'No messages yet'));
+  const l=$('phWm');l.innerHTML='';if(!M.th[who].length)l.append(mk('div','none',who==='recovery'?'Stuck, or out of fuel? They come out to you.':who==='world'?(BELLS.world==='off'?'Global chat is switched off.':'Nobody\'s said anything yet. Go on.'):who==='mates'?'Whoever you ride with, and anyone who rings you.':'No messages yet'));
   M.th[who].forEach((m,k)=>{const p=M.th[who][k-1];if(!p||p.h!==m.h&&p.me!==m.me&&!m.me)l.append(mk('div','when',m.h));if(m.n&&!m.me&&(!p||p.n!==m.n||p.h!==m.h)){const q=mk(m.w?'button':'div','nm',m.n);if(m.w){q.dataset.w=m.w;q.title='Mute '+m.n;}l.append(q);}l.append(mk('div',m.me?'bub me':'bub',m.s));});if(ty){const t=mk('div','bub ty');t.append(mk('i'),mk('i'),mk('i'));l.append(t);}
   const r=$('phWr');r.innerHTML='';optsFor(who).forEach((o,i)=>{const b=mk('button','');b.dataset.rep=i;b.append(mk('kbd','',i+1),document.createTextNode(o[0]));r.append(b);});
   dressChat(who);l.scrollTop=l.scrollHeight;

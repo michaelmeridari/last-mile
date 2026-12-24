@@ -26,11 +26,11 @@ addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT'&&e.target.type==='text')return;const k=gameKey(e);if(rawKey(e)==='tab'&&started)e.preventDefault();if(!k)return;keys[k]=true;
   if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();
   if(!started)return;
+  if(e.key==='Enter'&&!e.repeat&&!paused&&!boardOpen&&!snek.on&&!(e.target&&/^(BUTTON|A|TEXTAREA|SELECT)$/.test(e.target.tagName)&&e.target!==document.body)){e.preventDefault();quickChat();return;}
   if(e.repeat&&/^(e|b|p|n|x|h|c|k|tab|escape)$/.test(k))return;   /* holding one of these down is one press, not thirty */
   if(boardOpen){if(/^[1-9]$/.test(k))menuPick(+k-1);if(k==='escape'||k==='e')closeBoard();return;}
   if(snek.on&&['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)){snekKey(k);return;}
   if(k==='escape'&&phoneOpen){setPhone(false);return;}
-  if(k==='escape'&&CBR.on){cbUp(false);return;}
   if(k==='p'||(k==='escape'&&!locked)){setPause(!paused);return;}
   if(paused)return;
   if(k==='e'&&!e.repeat&&borderUse())return;
@@ -38,7 +38,7 @@ addEventListener('keydown',e=>{
   if(k==='e'&&!P.foot&&!e.repeat)indicate(1);if(k==='q'&&!P.foot&&!e.repeat)indicate(-1);
   if(k==='e'&&P.foot){if(!(P.foot&&!P.inside&&!nearLoc()&&talk()))interact();}
   if(POL.st==='ask'&&/^[1-3]$/.test(k))return;   /* that's an answer for the officer (police.js) */
-  if(cbKey(k,e.repeat)||wearKey(k,e.repeat))return;
+  if(wearKey(k,e.repeat))return;
   if(k==='h'){W.horizon=!W.horizon;$('hz').textContent='Lean: '+(W.horizon?'locked':'on');toast(W.horizon?'Horizon locked':'Camera leans with the bike');}
   if(k==='c'){W.lookLock=!W.lookLock;toast(W.lookLock?'Free look locked':'Free look returns to centre');}
   if(k==='k'&&coopGuest())toast(coopGuest().name+' keeps the weather');else if(k==='k'){W.rainT=W.rainT>.3?0:1;W.wxTimer=240;toast(W.rainT?'Rain rolling in':'Rain clearing');}
@@ -57,7 +57,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 function tryLock(){try{const r=canvas.requestPointerLock&&canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(_){}}
 document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===canvas;if(was&&!locked&&started&&!boardOpen&&!phoneOpen)setPause(true);});
 function setPhone(v){phoneOpen=v;$('phone').classList.toggle('open',v);phoneT=0;MSG.dirty=true;if(v)openApp(phoneStart());
-  if(v){try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}}else{snek.on=false;tryLock();}}
+  if(v){try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}}else{snek.on=false;CHAT.quick=false;tryLock();}}
 $('phone').addEventListener('click',e=>{const ap=e.target.closest('[data-app]');if(ap){openApp(ap.dataset.app);return;}const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='drop'){W.dropT=performance.now()+6000;phoneT=0;return;}if(b.dataset.act==='dropyes'){W.dropT=0;if(P.job)dropJob();phoneT=0;return;}if(b.dataset.act==='home'){openApp('home');return;}if(b.dataset.act==='payall'||b.dataset.act==='pay50'){loanPay(b.dataset.act==='payall');phoneT=0;return;}if(b.dataset.act==='gps'){W.gps=!W.gps;try{localStorage.setItem('lm-gps',W.gps?'1':'0');}catch(_){}phoneT=0;if(phApp==='gps')drawBigMap();}
   if(b.dataset.act==='centre'){MAPV.follow=true;MAPV.sc=Math.min(MAPV.sc,2);drawBigMap();}if(b.dataset.act==='whole'){mapWhole();drawBigMap();}});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
