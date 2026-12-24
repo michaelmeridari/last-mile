@@ -172,7 +172,7 @@ function yzBird(o){const y=o.y,J=yzJoints({root:[0,y,.04],spine:o.n[0],chest:o.n
     /* and open: three lots, along each bone */const W=(b,a,c,m,f)=>s.bit(b+k,p=>{for(let i=0;i<m;i++){const t=(i+.5)/m,A=[lerp(a[0],c[0],t),lerp(a[1],c[1],t)-.004*(i%2),lerp(a[2],c[2],t)];f(p,A,t,i);}});
     const w=o.w,N=[0,1,0];W('sh',q('sh'),q('el'),6,(p,A,t,i)=>{yzPlume(p,A,[A[0]+e*.02,A[1]-.01,A[2]+w*.52],.045*w/.6,N,o.oc(0,t),o.oc(0,t),.06);yzPlume(p,[A[0],A[1]+.012,A[2]-.02],[A[0]+e*.02,A[1]+.01,A[2]+w*.24],.040,N,o.oc(3,t));});W('el',q('el'),q('wr'),9,(p,A,t,i)=>{yzPlume(p,A,[A[0]+e*(.02+.06*t),A[1]-.01,A[2]+w*.50],.040*w/.6,N,o.oc(1,t),o.oc(1,t),.06);yzPlume(p,[A[0],A[1]+.012,A[2]-.02],[A[0]+e*.03,A[1]+.01,A[2]+w*.24],.036,N,o.oc(3,t));});
     W('wr',q('wr'),[q('wr')[0]+e*w*.16,q('wr')[1],q('wr')[2]+.01],10,(p,A,t,i)=>{const a=lerp(.10,1.30,t);yzPlume(p,A,[A[0]+e*Math.sin(a)*w*.80,A[1]+.02*t,A[2]+Math.cos(a)*w*lerp(.55,.80,t)],.026*w/.6,N,o.oc(2,t),o.oc(2,t),-.05);if(i%2)yzPlume(p,[A[0],A[1]+.010,A[2]-.01],[A[0]+e*Math.sin(a)*w*.34,A[1]+.01,A[2]+Math.cos(a)*w*.30],.030,N,o.oc(3,t));});
-    for(const[a,b,r0,b2]of[['sh','el',.028,'sh'],['el','wr',.022,'el']])s.bit(b2+k,p=>p.tube(q(a),q(b),r0,r0*.7,7,o.oc(3,0),true));});
+    for(const[a,b,r0,b2]of[['sh','el',.017,'sh'],['el','wr',.013,'el']])s.bit(b2+k,p=>p.tube(q(a),q(b),r0,r0*.7,7,o.oc(3,0),true));});
   if(o.tail)s.bit('tail0',p=>o.tail(p,y));if(o.hat)s.bit('head',p=>o.hat(p,X));
   return{J,parts:[{s,S:o.S,sig:.022,paint:o.paint}],fur:.002,wings:1,size:o.size||1,sink:.010,lof:1.7,far:110,R:.12,gait:{amp:o.amp||.10,D:.62,lift:.06,ramp:.16,low:0,up:0,sway:.02,run:3}};}
 /* black, white, and a red cap: dressed for something and always slightly early for it */
@@ -284,7 +284,7 @@ YZP.bPeck=(p,s,o,a)=>{const u=Math.sin(s*.45+a.seed*2),k=smooth(-.3,.0,u);const 
 YZP.bSleep=(p,s,o,a)=>{yzPut(p,{sp:.5,cp:.35,sy:1.0,cy:1.1,ny:.7,np:-1.0,dp:-.4,lid:1});yzPaw(p,3,.05,p[YK.F+13]+.40*(a.K.J.root[1]/.92),.04,1.4,0,0);};
 YZP.bCall=(p,s,o,a)=>{const k=smooth(0,.5,s)*(1-smooth(2.4,3.0,s));yzPut(p,{rp:.12*k,sp:.40*k,cp:.12*k,np:.10*k,dp:.62*k,jaw:.35*k*Math.max(0,Math.sin(s*8))});};
 /* the dance: bow, wings, a jump, and somebody has to pretend not to be impressed */
-YZP.bDance=(p,s,o,a)=>{const T=5.2,u=(s%T),b=smooth(0,.5,u)*(1-smooth(1.0,1.5,u)),w=smooth(1.1,1.7,u)*(1-smooth(4.3,5.0,u)),j=(t0,h)=>{const q=clamp((u-t0)/.85,0,1);return h*4*q*(1-q);},air=j(1.9,.62)+j(3.1,.85),f=Math.sin(s*6.2);yzPut(p,{rp:-.30*b+.25*w,sp:-.8*b+.25*w,cp:-.6*b+.05*w,np:-.4*b,dp:.5*b+.10*w,jaw:.2*w*Math.max(0,f)});p[1]+=air;const q=YK.F;p[q]=w;p[q+1]=.55*w+.42*f*w;p[q+2]=.20+.25*Math.sin(s*6.2-.7)*w;p[q+3]=.15*w*Math.sin(s*6.2-1.2);p[q+4]=.05;
+YZP.bDance=(p,s,o,a)=>{const T=5.2,u=(s%T),b=smooth(0,.5,u)*(1-smooth(1.0,1.5,u)),w=smooth(1.1,1.7,u)*(1-smooth(4.3,5.0,u)),j=(t0,h)=>{const q=clamp((u-t0)/.85,0,1);return h*4*q*(1-q);},air=j(1.9,.62)+j(3.1,.85),f=Math.sin(s*6.2);yzPut(p,{rp:-.30*b+.25*w,sp:-.8*b+.25*w,cp:-.6*b+.05*w,np:-.4*b,dp:.5*b+.10*w,jaw:.2*w*Math.max(0,f)});p[1]+=air;const q=YK.F;p[q]=w;p[q+1]=.30*w+.46*f*w;p[q+2]=.20+.25*Math.sin(s*6.2-.7)*w;p[q+3]=.15*w*Math.sin(s*6.2-1.2);p[q+4]=.05;
   for(const i of[2,3]){const g=smooth(.03,.20,air);p[q+i*6+1]+=air;yzPaw(p,i,p[q+i*6],p[q+i*6+1]+g*(i===2?.22:.05),p[q+i*6+2]-g*(i===2?.18:-.05),g*.9,0,0);}};
 YZP.bStretch=(p,s,o,a)=>{const k=smooth(0,.6,s)*(1-smooth(2.2,3,s)),f=Math.sin(s*7);const q=YK.F;p[q]=k;p[q+1]=.45*k+.35*f*k;p[q+2]=.2;p[q+3]=.1*f;p[q+4]=0;yzPut(p,{rp:.12*k,sp:.25*k});};
 /* the peacock's evening, and most of its afternoon */

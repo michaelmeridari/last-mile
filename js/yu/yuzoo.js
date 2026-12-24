@@ -29,7 +29,7 @@ const yzOff=(E,a)=>Math.abs(Math.atan2(Math.sin(a-E.at),Math.cos(a-E.at)));
 const yzSide=(E,a)=>{const o=yzOff(E,a);return o<E.glass?2:o<E.wall?1:0;};
 const YZPATH=[
   {w:1.7,ring:1,p:[[100,0],[84,-5],[68,-17],[52,-26],[36,-27.2],[18,-27.2],[4,-27],[-6,-27.5],[-15,-34],[-26,-43],[-36,-46.5],[-45,-46],[-49.4,-43.6],[-56.6,-32.8],[-64,-19],[-67,0],[-64,16],[-57,27],[-44,27],[-30,26.4],[-20,28.6],[-14,34],[-4,35.6],[8,35],[18,34.4],[28,36],[40,37],[50,41.6],[57.6,43.4],[66.4,30.6],[71,18],[78,9],[88,3.6]]},
-  {w:2.4,p:[[112,0],[100,0]]},{w:1.4,p:[[84,-5],[88,-14],[90,-21]]},{w:1.3,p:[[17,34.4],[16,27],[16,19.5]]},{w:1.3,p:[[-2,-22.5],[-1,-27]]},{w:1.2,p:[[-57,27],[-55.5,34]]},{w:1.2,p:[[-14,34],[-8.5,34.6]]},{w:1.4,p:[[-67,0],[-76,-2],[-84,-10]]}];
+  {w:2.4,p:[[112,0],[100,0]]},{w:1.4,p:[[84,-5],[88,-14],[90,-21]]},{w:1.3,p:[[17,34.4],[16,27],[16,19.5]]},{w:1.3,p:[[-2,-22.5],[-1,-27]]},{w:1.2,p:[[-57,27],[-55.5,34]]},{w:1.2,p:[[-8.6,35.6],[-8.5,38.4]]},{w:1.4,p:[[-67,0],[-76,-2],[-84,-10]]}];
 const YZMOUND=[[20,-58,1.25,7],[52,-62,.7,6],[-90,20,.8,9],[24,60,.6,9]];
 const yzPool=(u,v)=>1-Math.hypot((u-87)/8.2,(v-32.5)/6.4);      /* the otters': over 0 is in the water */
 const YZPOOLY=-.22;
@@ -63,7 +63,7 @@ const yzSeat=(u,y,v,yaw,open)=>SEATS.push({open,x:YZ.x+u,z:YZ.z+v,y,yaw});
 const yzNew=()=>{const b=new GB(true);b.fd=[0,0,0,0];return b;},yzOne=(b,u,y,v,rot,far,mat)=>yuOne(b,YZ.x+u,y,YZ.z+v,rot||0,far||420,mat);
 
 /* ---- where nothing should grow ---- */
-const YZBUILT=[[-8,27,9.5,6.8],[36,-73.5,8,4],[90,-25,4.5,4.5],[7,-2,5,5],[116,-9.5,4,4],[-55.5,40,2,8],[-8.5,40,2,8],[-62.6,5,3,3],[16,16,2.6,8],[-2,-21,2.6,5],[-53,-38.2,5,7],[62,37,6,8],[-14.4,34.4,3,1.6]];
+const YZBUILT=[[-8,27,9.5,6.8],[36,-73.5,8,4],[90,-25,4.5,4.5],[7,-2,5,5],[116,-9.5,4,4],[-55.5,40,2,8],[-8.5,42,2,7],[-62.6,5,3,3],[16,16,2.6,8],[-2,-21,2.6,5],[-53,-38.2,5,7],[62,37,6,8],[-14.4,34.4,3,1.6]];
 const yzClear=(u,v,m)=>Math.abs(u)<107-m&&Math.abs(v)<82-m&&yzPathD(u,v)>m+.5&&!YZBUILT.some(b=>Math.abs(u-b[0])<b[2]+m&&Math.abs(v-b[1])<b[3]+m)&&YZN_.every(E=>{const d=yzIn(E,u,v);return d<-2.2-m*.6&&(m<1||d<-6.5||!yzSide(E,YZA));})&&YZST.every(q=>q.up||Math.hypot(u-q.at[0],v-q.at[1])>m+1.9)&&!(Math.hypot(u+20.5,v+31)<2.6+m)&&yzH(u,v)>YUZOOY+.18;
 /* trees and bushes, put in with everybody else's so they come and go with the ground */
 const YZTREE=[];
@@ -150,7 +150,7 @@ const YZWY=3.0,YZTREES=[[-44,51.6,1],[-32,44.3,-1],[-20,51.6,1]];
 yuLater(function*(){const b=yzNew(),U=-32,w=1.05,H=YZWY,bd=(u0,v0,u1,v1,y0,y1)=>{};const P=(u,v,h)=>[u-U,h,v-48],rl=(L)=>{for(let i=0;i<L.length;i++){const p=L[i];b.tube([p[0],p[1]-.1,p[2]],[p[0],p[1]+.98,p[2]],.05,.045,6,YZC.wood);if(i){const q=L[i-1];for(const[h,r]of[[.95,.045],[.62,.022],[.34,.022]])b.tube([q[0],q[1]+h,q[2]],[p[0],p[1]+h,p[2]],r,r,5,h>.9?YZC.wood:0xb09a6a);}}};
   /* boards along */for(let u=-57;u<-7;u+=.30)YUK.box(b,u-U,H-.10,-w,u-U+.27,H,w,0x8a6a4a,12,(u*.37+40)%1,true);for(const e of[-1,1])b.tube(P(-57,48+e*.8,H-.2),P(-7,48+e*.8,H-.2),.10,.10,6,YZC.wood);yield;yzDeck(-32,48,0,25.1,w,YZ.y+H);
   for(let u=-56;u<=-8;u+=6)for(const e of[-1,1]){const g=yzH(u,48+e*.9)-YZ.y;b.tube(P(u,48+e*1.0,g-.5),P(u,48+e*.9,H-.12),.11,.09,7,YZC.bark);if(Math.abs(u+32)<20)yzCirc(u,48+e*.95,.12,0,YZ.y+1.5);}yield;
-  /* two ramps, with battens */for(const u of[-55.5,-8.5]){const g=yzH(u,34)-YZ.y,f=l=>lerp(g,H,clamp((l+7)/13.2,0,1));for(let v=34;v<46.9;v+=.31){const y=f(v-41);YUK.box(b,u-w-U,y-.12,v-48,u+w-U,y,v-48+.28,0x8a6a4a,12,(v*.37)%1,true);}yzDeck(u,41,Math.PI/2,7.1,w,l=>YZ.y+f(l));for(const e of[-1,1]){const L=[];for(let k=0;k<=7;k++){const v=lerp(34.2,46.95,k/7);L.push(P(u+e*w,v,f(v-41)));}rl(L);yzBar([u+e*w,34.2],[u+e*w,46.95],.09);for(const v of[38,42,46])b.tube(P(u+e*.85,v,-1),P(u+e*.85,v,f(v-41)-.1),.09,.08,6,YZC.bark);}yield;}
+  /* two ramps, with battens */for(const[u,v0]of[[-55.5,34],[-8.5,37.8]]){const g=yzH(u,v0)-YZ.y,c0=(v0+48)/2,f=l=>lerp(g,H,clamp((l+c0-v0)/(47.2-v0),0,1));for(let v=v0;v<46.9;v+=.31){const y=f(v-c0);YUK.box(b,u-w-U,y-.12,v-48,u+w-U,y,v-48+.28,0x8a6a4a,12,(v*.37)%1,true);}yzDeck(u,c0,Math.PI/2,48.1-c0,w,l=>YZ.y+f(l));for(const e of[-1,1]){const L=[];for(let k=0;k<=7;k++){const v=lerp(v0+.2,46.95,k/7);L.push(P(u+e*w,v,f(v-c0)));}rl(L);yzBar([u+e*w,v0+.2],[u+e*w,46.95],.09);for(const v of[v0+3.6,v0+7,46])b.tube(P(u+e*.85,v,-1),P(u+e*.85,v,f(v-c0)-.1),.09,.08,6,YZC.bark);}yield;}
   const run=(u0,u1,v)=>{const L=[],n=Math.round(Math.abs(u1-u0)/2);for(let i=0;i<=n;i++)L.push(P(lerp(u0,u1,i/n),v,H));rl(L);yzBar([u0,v],[u1,v],.09);};run(-57,-7,48+w);run(-54.45,-9.55,48-w);for(const u of[-57,-7]){rl([P(u,46.95,H),P(u,49.05,H)]);yzBar([u,46.95],[u,49.05],.09);}yield;
   /* the trees: thick, leaning, with one long limb each at the height of the rail */
   for(const[tu,tv,s]of YZTREES){const r=mulberry(Math.round(tu*-7)),T=[P(tu,tv,-1.4),P(tu+.15,tv+.1*s,1.2),P(tu-.1,tv,3.0),P(tu+.2,tv+.25*s,4.6),P(tu-.1,tv+.5*s,6.4)],R=[.46,.36,.32,.24,.15];for(let i=1;i<5;i++)b.tube(T[i-1],T[i],R[i-1],R[i],10,YZC.bark);yzCirc(tu,tv,.45);
