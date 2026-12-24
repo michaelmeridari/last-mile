@@ -9,7 +9,7 @@
      ttGround(x,z)  the ground as you stand on it, with every road's banks and cuttings
      ttEdge(x,z)    metres to the edge of the nearest road, up to 60
      ttWild(x,z)    how much jungle it is there, 0 to 1
-     ttAir(x,z)     how much of a radio signal there is, 0 to 1;  ttCB(x,z) the same for the CB
+     ttAir(x,z)     how much of a radio signal there is, 0 to 1
      TTROADS        its roads, in ROADS like all the others. TTBLD: its houses {x,z,y,w,d,h,rot,...} */
 const TTB={x0:-20000,x1:0,z0:-22000,z1:4000},ttP=(e,n)=>[e*1000,-n*1000];
 const TTTOWN={x:-3340,z:-8930,R:470,y:77};
@@ -215,10 +215,8 @@ const TT_HELLOS=['You came on that? All the way? Good. Sit down.','The road ends
 /* ---- signal: fine in town, thinner with every kilometre, nothing in the jungle or down the canyon ---- */
 const ttSpot=(x,z)=>{let s=0;for(const k of TTHIGH)s=Math.max(s,smooth(150,70,Math.hypot(x-k.x,z-k.z)));return Math.max(s,smooth(330,190,Math.hypot(x-TTSITES.station.x,z-TTSITES.station.z)));};
 const ttAir=(x,z,y)=>{if(x>-3700||landOf(x,z)!=='tortanya')return 1;return Math.max(.95*ttSpot(x,z),smooth(8300,3700,-x)*(y!==undefined&&x<-9000&&y<170?0:1));};
-const ttCB=(x,z,y)=>x>-6000||landOf(x,z)!=='tortanya'?1:Math.max(ttSpot(x,z),smooth(11000,9300,-x)*(x<-9000&&y!==undefined&&y<165?0:1));
-/* the radio asks how much there is to hear (audio.js), the CB whether anybody can hear you (cbradio.js) */
+/* the radio asks how much there is to hear (audio.js) */
 const radioAir=()=>{const x=bodyX(),z=bodyZ();return x>-3700?1:ttAir(x,z,bodyY());};
-const cbDead=()=>{const x=bodyX(),z=bodyZ();return x<-6000&&ttCB(x,z,bodyY())<.25;};
 
 /* ---- light: big clear skies over the savanna, dust and fire at sunset, green gloom under the trees with mist in the mornings ---- */
 {const was=applyTime,a=new THREE.Color();applyTime=function(h,rain){const n=was(h,rain),x=bodyX(),z=bodyZ(),k=FX.tt=smooth(700,-1700,x)*(x<900?1:0);FX.ttj=0;if(!k)return n;const day=1-n,dry=1-rain*.8,j=FX.ttj=ttWild(x,z)*smooth(330,240,bodyY()),set=smooth(15.8,18.3,h)*smooth(20.3,19,h)+.55*smooth(5.2,6.4,h)*smooth(8.6,7,h);

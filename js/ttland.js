@@ -196,7 +196,7 @@ ttLater(function*(){const V=[],add=(x,z,y,k,rot)=>V.push([x,y,z,k,rot]);
     const m=new THREE.Mesh(b.build(),furnMat);m.position.set(h.x,y,h.z);ttStat(m,h.x,h.z,1300);addCirc(h.x,h.z,1.1);}});
 
 /* ---- 9. every frame ---- */
-const TTA={n:null,t:0,ok:null,okf:null,said:0,ford:false,drop:null,air:1,cb:false,vis:0};
+const TTA={n:null,t:0,ok:null,okf:null,said:0,ford:false,drop:null,air:1,vis:0};
 function ttNoiseLoops(){const ac=audio.ac,mk=(len,fill)=>{const N=Math.floor(ac.sampleRate*len),b=ac.createBuffer(1,N,ac.sampleRate),d=b.getChannelData(0);fill(d,N,ac.sampleRate);return b;},play=(buf,F)=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;s.loop=true;let q=s;for(const[t,f,Q]of F){const b=ac.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=Q||.7;q.connect(b);q=b;}g.gain.value=0;q.connect(g);g.connect(audio.sfxBus);s.start();return g;};
   const nz=mk(4,(d,N)=>{let l=0;for(let i=0;i<N;i++){l=l*.86+(Math.random()*2-1)*.5;d[i]=l;}});
   /* insects: four of them, none in step, and one that saws */
@@ -224,6 +224,5 @@ function updateTortanya(dt,live){const x=bodyX(),z=bodyZ(),T=TTA;if(x>2600)retur
   if((T.t-=dt)>0)return;T.t=.4;const y=bodyY(),j=ttWild(x,z)*smooth(330,240,y);
   if(audio&&audio.ac&&audio.sfxBus){if(!T.n)ttNoiseLoops();const t=audio.ac.currentTime,q=(live&&!W.mute?1:0)*(P.inside?.12:1)*(P.foot?1:.8*(1-.55*clamp(P.v/24,0,1))),h=W.hour,L=TTRIV[0],D=Math.hypot(x-L.x,z-L.z,(y-L.y)*.6),d2=Math.hypot(x-TTCUR.x,z-TTCUR.z+6),rv=TTLG.get(ttLk(x,z));let r=0;if(rv)for(const e of rv)if(e.L.k!=='wadi'){const n=ttNear(e,x,z);const p=e.L.pts[n.i];r=Math.max(r,smooth(e.L.k==='stream'?26:70,3,Math.hypot(n.d-p.hw,(y-p.y)*.8))*(e.L.k==='stream'?.10:.16));}
     const S=(k,v)=>T.n[k].gain.setTargetAtTime(v*q,t,.35),day=smooth(5,7,h)*smooth(20,18.5,h);S('roar',1.05*Math.pow(smooth(1500,30,D),2.6)+.55*Math.pow(smooth(260,8,d2),2)+r);S('hiss',.42*Math.pow(smooth(420,40,D),2)+.34*Math.pow(smooth(110,6,d2),2)+r*.55);S('bug',(.10*j*(.45+.55*day)+.025*(1-j)*smooth(9,12,h)*smooth(18,16,h))*(1-W.rain*.8));S('frog',.10*j*(1-day));}
-  /* one dry line each, the first time the signal goes */
-  if(!live)return;const a=ttAir(x,z,y);if(a<.05&&T.air>=.05&&radio.freq>=OFF_BELOW&&!P.foot&&!told('ttstatic'))toast('The radio gives up','Try the high ground. Somebody left aerials on some of it');if(a>.5&&T.air<.2&&x<-5200&&!told('ttair'))toast('Signal','Four bars, and nobody for miles to ring');T.air=a;
-  const c=cbDead();if(c&&!T.cb&&!told('ttcb'))setTimeout(()=>toast('CB radio','Nothing but hiss. It\'s quite good hiss'),5200);T.cb=c;}
+  /* one dry line, the first time the signal goes */
+  if(!live)return;const a=ttAir(x,z,y);if(a<.05&&T.air>=.05&&radio.freq>=OFF_BELOW&&!P.foot&&!told('ttstatic'))toast('The radio gives up','Try the high ground. Somebody left aerials on some of it');if(a>.5&&T.air<.2&&x<-5200&&!told('ttair'))toast('Signal','Four bars, and nobody for miles to ring');T.air=a;}
