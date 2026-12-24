@@ -41,7 +41,7 @@ addEventListener('keydown',e=>{
   if(wearKey(k,e.repeat))return;
   if(k==='h'){W.horizon=!W.horizon;$('hz').textContent='Lean: '+(W.horizon?'locked':'on');toast(W.horizon?'Horizon locked':'Camera leans with the bike');}
   if(k==='c'){W.lookLock=!W.lookLock;toast(W.lookLock?'Free look locked':'Free look returns to centre');}
-  if(k==='k'&&coopGuest())toast(coopGuest().name+' keeps the weather');else if(k==='k'){W.rainT=W.rainT>.3?0:1;W.wxTimer=240;toast(W.rainT?'Rain rolling in':'Rain clearing');}
+  if(k==='k'&&coopGuest())toast(coopGuest().name+' keeps the weather');else if(k==='k'){const nv=landOf(bodyX(),bodyZ())==='norvale';W.rainT=stormy()?0:W.rainT>.3?nv?0:STORMR:.95;W.wxTimer=240;toast(stormy()?'A storm\'s building':W.rainT?(nv?'Snow':'Rain')+' rolling in':(nv?'Snow':'Rain')+' clearing');}
   if(k==='n'){W.mute=!W.mute;}
   if(k==='r'&&!e.repeat)ringRecovery();
   if(k==='1'&&!e.repeat&&!phoneOpen){if(P.foot)radioHop();else{radio.dialOpen=!radio.dialOpen;radio.dirty=true;}}
