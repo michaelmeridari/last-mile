@@ -101,9 +101,10 @@ const STATION_SETS={aldmoor:[
   {key:'nonna',f:101.3,name:'Nonna\'s Kitchen',tag:'Recipes, music, disappointment'}]};
 const STATIONS=STATION_SETS.aldmoor.slice();let radioLand='aldmoor',radioChk=0;
 const onAir=k=>{const fl=radioFiles(k);return!!(fl&&fl.tracks.length);};
-function radioCountry(){let l=landOf(bodyX(),bodyZ());if(!STATION_SETS[l])l='aldmoor';if(l===radioLand||!audio.man)return;
+function radioCountry(){let l=landOf(bodyX(),bodyZ());if(!STATION_SETS[l]&&l!=='altanuur')l='aldmoor';      /* Altanuur has none of its own: one of ours, just about */
+  if(l===radioLand||!audio.man)return;
   /* a local station with no music yet leaves its place on the dial to Aldmoor's, coming in over the border */
-  const L=l==='aldmoor'?STATION_SETS.aldmoor.slice():STATION_SETS.aldmoor.map(a=>STATION_SETS[l].find(s=>s.f===a.f&&onAir(s.key))||(STATION_SETS[l].every(s=>onAir(s.key))?null:a)).filter(Boolean);
+  const L=l==='altanuur'?STATION_SETS.aldmoor.slice(0,1):l==='aldmoor'?STATION_SETS.aldmoor.slice():STATION_SETS.aldmoor.map(a=>STATION_SETS[l].find(s=>s.f===a.f&&onAir(s.key))||(STATION_SETS[l].every(s=>onAir(s.key))?null:a)).filter(Boolean);
   leaveStation(radio.st);radio.st=-1;radio.cur=null;radio.queue=[];radio.el.pause();radioLand=l;STATIONS.splice(0,STATIONS.length,...L);radio.dirty=true;}
 const FMIN=87.5,FMAX=108,OFF_BELOW=87.8;
 const radio={st:-1,freq:FMIN,el:null,queue:[],dialOpen:false,dirty:true,sig:0,stat:0};

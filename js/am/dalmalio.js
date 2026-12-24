@@ -254,7 +254,7 @@ function dmPlots(){
 }
 
 /* ---- warmer light and a little haze, by how far over the border you are ---- */
-{const was=applyTime,a=new THREE.Color(),b=new THREE.Color();applyTime=function(h,rain){const n=was(h,rain),k=FX.dm=smooth(DMB.x0-900,DMB.x0+1900,bodyX());if(!k)return n;const day=1-n,dry=1-rain*.8;
+{const was=applyTime,a=new THREE.Color(),b=new THREE.Color();applyTime=function(h,rain){const n=was(h,rain),k=FX.dm=smooth(DMB.x0-900,DMB.x0+1900,bodyX())*smooth(-24500,-21500,bodyZ());if(!k)return n;const day=1-n,dry=1-rain*.8;
   skyU.top.value.lerp(a.set(0x2c74c8),k*.55*day*dry);skyU.hor.value.lerp(a.setRGB(.86,.83,.74),k*.42*day*dry);scene.fog.color.copy(skyU.hor.value);
   scene.fog.far=lerp(scene.fog.far,lerp(11500,5200,n)*(1-rain*.6),k);scene.fog.near=lerp(scene.fog.near,lerp(380,120,n)*(1-rain*.7),k);
   sun.color.lerp(b.set(0xffe2b4),k*.5*day);sun.intensity*=1+.16*k*day*dry;hemi.groundColor.lerp(a.setRGB(.74,.62,.44),k*.6*day);skyU.sunC.value.copy(sun.color);return n;};}

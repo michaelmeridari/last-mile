@@ -107,9 +107,9 @@ function alHeld(x,z,h,m){const l=ALG.get(alKey(Math.floor(x/60),Math.floor(z/60)
   return h;}
 function alEdge(x,z){const l=ALG.get(alKey(Math.floor(x/60),Math.floor(z/60)));let m=60;if(l)for(let i=0;i<l.length;i++){const s=l[i];if(s.br)continue;let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,e=Math.sqrt(ex*ex+ez*ez)-s.half;if(e<m)m=e;}return m;}
 /* m: 2 for the ground itself, 3 for the fine squares as drawn, more for the coarse ones, which hang back under both */
-function alGround(x,z,m){m=m||2;let h=alRaw(x,z);const e=ALF.e,dr=ALF.dr;if(x<31500)h=lerp(nvRaw(x,z),h,smooth(0,1500,x-30000));if(roadFlatten===null)return h;
+function alGround(x,z,m){m=m||2;let h=alRaw(x,z);const e=ALF.e,dr=ALF.dr,salt=ALF.salt;if(x<31500)h=lerp(nvRaw(x,z),h,smooth(0,1500,x-30000));if(roadFlatten===null)return h;
   for(const p of padsAt(x,z)){const dx=x-p.x,dz=z-p.z,d2=dx*dx+dz*dz;if(d2>(p.r+45)*(p.r+45))continue;const e=Math.max(0,Math.sqrt(d2)-p.r);h=clamp(h,p.h-e*.7,p.h+e*.8);}
-  h=alHeld(x,z,h,m);if(m>5&&e<12)h-=dr*(m<20?1:m<40?1.7:2.6)*smooth(12,-8,e);return h;}
+  h=alHeld(x,z,h,m);if(m>5&&e<12)h-=dr*(m<20?1:m<40?1.7:2.6)*smooth(12,-8,e);if(m>2&&salt>2)h-=.4;return h;}
 /* the water at a spot: its level, or null. The salt lake's too shallow to count */
 function alWater(x,z){if(x>39000&&x<42000){const l=TTLG.get(ttLk(x,z));if(l)for(const e of l){if(e.L.k!=='althr')continue;const q=ttNear(e,x,z),P=e.L.pts,a=P[q.i-1],b=P[q.i];if(q.d<lerp(a.hw,b.hw,q.t)&&ALRIV[Math.min(ALRIV.length-1,q.i+3)].k>.5)return lerp(a.y,b.y,q.t);}
     if(Math.abs(x-ALTARN.x)<400&&Math.abs(z-ALTARN.z)<300){alRaw(x,z);if(ALF.tarn>0)return ALTARN.y;}}
@@ -175,5 +175,137 @@ function altanuurRoads(){Object.assign(RC,ALRC);
   LBORDERS.push({at:[30,29.37],road:'N5',from:'Norvale',to:'Altanuur',dir:[1,0]},{at:[37.21,22],road:'S5',from:'Dalmalio',to:'Altanuur',dir:[0,-1]},{at:[56,30.5],road:'K1',from:'Altanuur',to:'Yunhai',dir:[1,0]});
   soon({far:'altanuur'},()=>landFar(LANDS.altanuur));}
 
-addLand({k:'altanuur',name:'Altanuur',...ALB,inland:true,flag:[0x1c2c5c,0xd9a441,0x1c2c5c],raw:alRaw,ground:alGround,colour:(x,z,h,s,C)=>C.setRGB(.5,.45,.2),top:2900,ownSigns:true,fw:-.3,farS:160,edge:(x,z)=>{const e=alEdge(x,z);if(e<34)return e;alRaw(x,z);return ALF.e<14?0:e;},water:alWater,
-  plate:[0x1c2c5c,0xd9a441],roads:altanuurRoads,row:()=>null});
+/* ---- plots: a depot, a canteen, a garage, an inn and a filling station with a shop in each town. Then the houses and the round tents ---- */
+const ALSHOPS={Tavrin:{cafe:'The Long Table',garage:'Tavrin Motors',inn:'The Two Roads',k:'altanuur'},Merrukh:{cafe:'The Warm Side',garage:'Merrukh Spanners',inn:'The Round House',k:'altanuur2'},Ondolai:{cafe:'The Last Kettle',garage:'Ondolai Repairs',inn:'The Far Bed',k:'altanuur3'}};
+const ALINNS={};for(const t in ALSHOPS)ALINNS[ALSHOPS[t].k]={town:t,name:ALSHOPS[t].inn};
+/* {x,z,y,rot,w,d,h,k,seed,town}. k: 'house' painted boards, 'tent' a round one (w across), 'shed'. rot: which way the door looks */
+const ALBLD=[],ALWELL=[];
+const alBldAt=(x,z,m)=>{const t=ALTOWNS.find(t=>Math.abs(t.x-x)<460&&Math.abs(t.z-z)<460);if(!t)return null;for(const b of ALBLD)if(b.town===t.name&&Math.abs(b.x-x)<20&&Math.abs(b.z-z)<20&&(b.k==='tent'?Math.hypot(b.x-x,b.z-z)<b.w/2+m:dmInside(b,x,z,m)))return b;return null;};
+function altanuurPlots(){for(const T of ALTOWNS){const N=ALSHOPS[T.name],P_=PLACES.find(p=>p.name===T.name&&p.land==='altanuur');
+    addDepot({type:'depot',name:T.name+' Depot',at:[T.x/KM+(T.name==='Merrukh'?-.1:.12),-T.z/KM]});
+    /* well apart from each other and from everybody's car park, on whichever of the main roads through town has room */
+    const spot=()=>{const c=[];for(const r of ALROADS){if(!['b','a'].includes(r.cls))continue;for(let i=3;i<r.n-3;i+=2){const q=r.pts[i],d=Math.hypot(q.x-T.x,q.z-T.z);if(d<T.R*.7)c.push({r,i,d});}}c.sort((a,b)=>a.d-b.d);
+      for(const k of c)for(const e of[1,-1]){const s=shellBeside(k.r,k.i,e,4,true);if(!s||SHELL_REQ.some(h=>Math.hypot(h.x-s.x,h.z-s.z)<46&&(h.x-s.x)*s.ox+(h.z-s.z)*s.oz<20)||COURTS.some(q=>Math.hypot(q.cx-s.x,q.cz-s.z)<24))continue;if(addCourt(s,'cafe',true))return s;}return null;};
+    const shop=(type,name,al)=>{const s=spot();if(!s)return;addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,type,{name:T.name,type:'shop'},name,s.y);if(al)SHELL_REQ[SHELL_REQ.length-1].al=al;addCourt(s,type);};
+    shop('cafe',N.cafe,'cafe');shop('cafe',N.inn,'inn');shop('garage',N.garage);addFuel(P_,1);const q=SHELL_REQ[SHELL_REQ.length-1];if(q.name===T.name+' Filling Station')q.al='shop';}
+  /* yards as good as road to ride on */
+  YARDS.push({x:ALSITES.gate.x-10,z:ALSITES.gate.z,r:46},{x:ALSITES.spring.x,z:ALSITES.spring.z,r:20},{x:ALLAKE.x,z:ALLAKE.z,r:620});
+  const rand=mulberry(81818),R=(a,b)=>a+(b-a)*rand();
+  const fits=(b,r0)=>{let lo=1e9,hi=-1e9;const c=Math.cos(b.rot),s=Math.sin(b.rot),R_=Math.hypot(b.w,b.d)/2;if(PADS_NEAR(b.x,b.z,R_+2)||SHELL_REQ.some(h=>Math.hypot(h.x-b.x,h.z-b.z)<12.5+R_)||COURTS.some(q=>Math.hypot(q.cx-b.x,q.cz-b.z)<10+R_)||ALBLD.some(o=>o.town===b.town&&Math.hypot(o.x-b.x,o.z-b.z)<R_+Math.hypot(o.w,o.d)/2+1.6))return false;
+    for(const u of[-.5,0,.5])for(const v of[-.5,0,.5]){const x=b.x+u*b.w*c+v*b.d*s,z=b.z-u*b.w*s+v*b.d*c,q=roadAt(x,z);if(q&&q.d<q.r.half+1.1)return false;const g=groundH(x,z);lo=Math.min(lo,g);hi=Math.max(hi,g);}if(hi-lo>1.7)return false;b.y=hi+.06;b.fd=b.y-lo+.5;return true;};
+  const put=b=>{b.i=ALBLD.length;ALBLD.push(b);if(b.k==='tent')addCirc(b.x,b.z,b.w/2+.15);else addRect(b.x,b.z,b.w/2+.1,b.d/2+.1,b.rot);addRoof(b.x,b.z,b.w/2+.3,b.d/2+.3,b.rot);plotTake(b.x,b.z,Math.max(b.w,b.d)/2+.5);};
+  for(const T of ALTOWNS){/* the well first, on open ground by the crossroads */
+    {let best=null;for(let k=0;k<160&&!best;k++){const a=k*2.4,r=24+k*.7,b={x:T.x+Math.cos(a)*r,z:T.z+Math.sin(a)*r,w:9,d:9,rot:0,town:T.name};if(fits(b))best=b;}if(best){const w={x:best.x,z:best.z,y:groundH(best.x,best.z),town:T.name};ALWELL.push(w);addPad(w.x,w.z,4,w.y);addCirc(w.x,w.z,1.15);plotTake(w.x,w.z,6);}}
+    let n=0;for(const r of ALROADS.slice().sort((a,b)=>(a.cls==='altrk'?0:1)-(b.cls==='altrk'?0:1))){if(r.cls==='alpath'||r.taper||!r.pts.some(p=>Math.hypot(p.x-T.x,p.z-T.z)<T.R*.9))continue;const lane=r.cls==='altrk';if(lane&&r.len>1000)continue;
+      for(const side of[1,-1]){let s=lane?6:r.pts.find(p=>Math.hypot(p.x-T.x,p.z-T.z)<T.R*.86).s;const end=lane?r.len-6:s+T.R*1.75;while(s<end&&s<r.len-4){const p=roadAlong(r,s);if(Math.hypot(p.x-T.x,p.z-T.z)>T.R*.9){s+=10;continue;}
+          const tent=rand()<(lane?.42:.18),w=tent?R(5.6,7.6):R(7,11),d=tent?w:R(5.6,7),set=r.half+(lane?2.2:6)+R(0,3),q=roadAlong(r,Math.min(r.len,s+w/2)),nx=-q.tz*side,nz=q.tx*side,b={x:q.x+nx*(set+d/2),z:q.z+nz*(set+d/2),w,d,rot:Math.atan2(-nx,-nz)+(tent?0:R(-.06,.06)),h:tent?R(1.45,1.65):R(2.5,2.9),k:tent?'tent':rand()<.16?'shed':'house',seed:rand(),town:T.name,road:lane?1:2},gap=lane?R(7,24):R(26,70);
+          if(n>=(lane?14:24))break;if(fits(b)){put(b);n++;s+=w+gap;}else s+=4;}}}
+    /* and a few tents and pens standing off by themselves, where the grass starts */
+    for(let k=0,n=0;k<60&&n<4;k++){const a=rand()*6.283,q=T.R*R(.55,1.02),w=R(5.8,7.4),b={x:T.x+Math.cos(a)*q,z:T.z+Math.sin(a)*q,w,d:w,rot:R(-.4,.4),h:R(1.45,1.65),k:'tent',seed:rand(),town:T.name,road:0,pen:n%2===0};if(fits(b)){put(b);n++;}}}
+  /* camps along the way: two or three tents and a pen, a good way back from the road */
+  for(const[e,n]of[[33.95,28.95],[41.9,31.6],[47.9,25.95],[50.95,29.55]]){const[x,z]=alP(e,n);for(let k=0;k<3;k++){const a=k*2.2+e,b={x:x+Math.cos(a)*13,z:z+Math.sin(a)*13,w:6.4,d:6.4,rot:.3*k,h:1.55,k:'tent',seed:hash2(k,Math.round(e*100)),town:'camp'+e,road:0,pen:k===0};b.y=Math.max(...[[0,0],[3,0],[-3,0],[0,3],[0,-3]].map(([u,v])=>groundH(b.x+u,b.z+v)))+.05;b.fd=1.2;put(b);}}}
+
+/* ---- who's behind the counters. [who, the first thing they say, and what they say after that] ---- */
+const ALFOLK={
+  'The Long Table':['Besk Tarrow','Sit anywhere. It\'s one table. That\'s the idea of it','Norvale\'s that way, Dalmalio\'s that way, and everything else is that way','We had a second table. It got lonely at the other end','You\'ll want soup. You don\'t know it yet, but look at the sky'],
+  'The Warm Side':['Ilke Marrun','Come round to the warm side. There\'s only the one, and it moves','My cousin went to see what\'s past the pass. He sends postcards. They\'re all of the pass','The springs are up the path behind us. Go on, your knees will thank you','That stove\'s been lit since before I was. We\'re a bit frightened of it'],
+  'The Last Kettle':['Orrel Dunnock','Last kettle before Yunhai. First one after it, too, so we do all right','The lake looks like that by itself. We don\'t do anything to it','If the stones hum, it\'s only the wind. If they stop humming, it\'s only stopped','Have two cups. One for here, and one for when you wish you were here'],
+  'Tavrin Motors':['Hob Tarrow','What\'s it done? No, let it tell me','Seventy years, and nobody\'s ever broken down going downhill','I\'ve every part you need, and most of them fit','My sister does the soup. I do the oil. We\'ve only mixed them up once'],
+  'Merrukh Spanners':['Wenna Marrun','Lean it there. The wall\'s used to it','You\'ve come through the canyon, or you\'re going to. It\'s in your eyes either way','Gravel in the brakes? That\'s not a fault. That\'s a souvenir','I fixed a lorry with a horseshoe. The horse was very good about it'],
+  'Ondolai Repairs':['Pell Dunnock','You\'ll want that looked at before the pass. Everybody does, after the pass','Sand gets into everything. I found some in an egg','Uphill it\'s the engine. Downhill it\'s the brakes. On the flat it\'s mostly the view','If it squeaks, it\'s working'],
+  'The Two Roads':['Mother Hask','Beds are along the wall. The quiet one\'s taken, so are the others, but they\'re quiet too','People stop for one night and tell everybody about it. Nobody stops for two','Boots off, stories on. That\'s all the rules there are'],
+  'The Round House':['Dorrin Hask','It isn\'t round. It was going to be','You hear that? No. Nor do I. Lovely, isn\'t it','Breakfast\'s when you smell it'],
+  'The Far Bed':['Tam Hask','You\'ve reached the last bed. After this one it\'s all Yunhai\'s beds, and they\'ve different pillows','My mother\'s at the Two Roads and my brother\'s at the Round House. We chose it so we\'d each have a road between us','The curtain\'s for the sunrise. It comes in without knocking'],
+  'Tavrin Filling Station':['Jessamy Tarrow','Fill it up. No, all the way up. Then we\'ll talk about sandwiches','It\'s eight kilometres to Merrukh and there\'s nothing in between but between'],
+  'Merrukh Filling Station':['Old Garrel','Petrol, bread, string. If it isn\'t one of those, you don\'t need it','Nine to Ondolai. The canyon\'s in the way, but in a good way'],
+  'Ondolai Filling Station':['Nan Dunnock','Last pump before the border. I don\'t charge extra. I just mention it a lot','Take a coat. No? Take a coat']};
+const _alSay={},alLine2=n=>{const L=ALFOLK[n],i=_alSay[n]=(_alSay[n]===undefined?0:_alSay[n]%(L.length-1)+1);return L[1+i%(L.length-1)];};
+const alTalk=n=>({label:'Have a word with '+ALFOLK[n][0],sub:'There\'s time. There\'s nothing but',price:'Free',act:()=>{closeBoard();toast(ALFOLK[n][0],'"'+alLine2(n)+'"');}});
+const alPay=(name,cost,warm,done)=>()=>{if(P.cash<cost){toast('Not enough cash');return;}P.cash-=cost;ledger(name,-cost);P.warm=Math.min(100,P.warm+warm);note('Bank','£'+cost+' · '+name);closeBoard();if(done)toast(done);};
+function alCafe(n){openMenu(n,[
+  {label:'Salt tea',sub:'With butter in. Don\'t think about it, just drink it',price:'£1',act:alPay('Salt tea',1,60,'You think about it anyway. It\'s rather good')},
+  {label:'Black tea',sub:'For people who thought about it',price:'£1',act:alPay('Cup of tea, black',1,45)},
+  {label:'Noodle soup',sub:'The bowl\'s bigger than your helmet',price:'£5',act:alPay('Noodle soup',5,100)},
+  {label:'Dumplings, a plate of',sub:'Twelve. Nobody\'s ever left the twelfth',price:'£6',act:alPay('Dumplings, a plate of stewed mutton ones',6,90)},
+  {label:'Fried bread and cream',sub:'Three pieces, still arguing with the pan',price:'£3',act:alPay('Fried flat bread and cream',3,40)},
+  {label:'For the road',sub:'Sandwiches, water, a jerrycan',price:'From £2',act:()=>supShop(()=>alCafe(n))},alTalk(n)]);}
+function alShop(n){openMenu(n,[
+  {label:'For the road',sub:'Sandwiches, water, a jerrycan. Fill all of it',price:'From £2',act:()=>supShop(()=>alShop(n))},
+  {label:'Something warm to wear',sub:'It\'s high up here. The sun\'s friendly and the wind isn\'t',price:'From £95',act:()=>{closeBoard();openStyle('alwear');}},
+  {label:'Boiled sweets',sub:'Cardamom. In a twist of paper, for the canyon',price:'£1',act:alPay('Boiled sweets',1,0,'That\'s the next ten kilometres sorted')},
+  {label:'Flask of tea',sub:'Drink it now or carry it a bit first. We won\'t know',price:'£2',act:alPay('Cup of tea from a flask',2,50)},alTalk(n)]);}
+function alInnDesk(n){const k=Object.keys(ALINNS).find(k=>ALINNS[k].name===n),here=NVIN.pick===k,own=myHome(),dark=W.hour>18||W.hour<5;openMenu(n,[
+  {label:dark?'A bed until morning':'Lie down until this evening',sub:dark?'Four beds, thick curtains, one enormous silence':'Everybody does. It\'s the altitude',price:'£6',act:()=>{if(P.cash<6){toast('Not enough cash');return;}if(coopGuest()||P.job){closeBoard();dark?sleepIn():napHome();return;}P.cash-=6;ledger('A night at '+n,-6);closeBoard();dark?sleepIn():napHome();}},
+  here?{label:'Go back to starting at the Lantern',sub:'In Aldbury, where there\'s more of everything and less of this',act:()=>{closeBoard();innPick('',n);}}:{label:'Stay on. Wake up here next time',sub:own?'Instead of '+own.name.split(',')[0]+'. It stays yours':NVIN.pick?'Instead of '+innName()+'. You\'ll start here when you come back to the game':'You\'ll start here when you come back to the game',act:()=>{closeBoard();innPick(k,n);}},
+  {label:'Breakfast',sub:'Porridge, fried bread, tea, and somebody\'s opinion of the weather',price:'£5',act:alPay('Breakfast at '+n,5,100)},alTalk(n)]);}
+/* what the counter does, by the building's name (cafeMenu in jobs.js asks here) */
+const ALMENU={};for(const t in ALSHOPS){const S=ALSHOPS[t];ALMENU[S.cafe]=()=>alCafe(S.cafe);ALMENU[S.inn]=()=>alInnDesk(S.inn);ALMENU[t+' Filling Station']=()=>alShop(t+' Filling Station');}
+/* and one coat (style.js), the end of the list */
+function alJackets(J){const C=stC,b=C(.13,.17,.34),k=C(.09,.11,.24),g=C(.80,.60,.24);J('Herder\'s long coat',95,'Quilted, sashed, and warm in a wind that\'s come a very long way to meet you',{w:5,nv:'g',b,k,r:FUR_CR,hem:k,z:'none',pk:'none',col:'fleece',c:[FUR_CR,g],seam:g,yoke:k,elbow:k,fcuff:FUR_CR,flc:FUR_CR,ty:[-.02,.0,.055,.075],t:(x,y)=>y>=-.02&&y<.0||y>=.055&&y<.075?C(.62,.42,.12):y>=0&&y<.055?g:null});}
+
+/* ---- the inns: sleeping, waking, and being put back on your feet ---- */
+const ALBEDS=[[-7.3,-4.7],[7.3,-4.7],[-7.3,-1.5],[7.3,-1.5]];
+const alInnSh=k=>SHELLS.find(s=>s.name===ALINNS[k].name);
+function alInnBay(k,n){const sh=SHELL_REQ.find(s=>s.name===ALINNS[k].name),c=COURTS.find(c=>c.s.x===sh.x&&c.s.z===sh.z);if(!c)return{x:sh.x+sh.ox*13,z:sh.z+sh.oz*13,y:sh.y,yaw:Math.atan2(-sh.ox,-sh.oz)};const s=c.s,u=s.sd*(12.2+(n%4)*2.1),v=.9;return{x:s.x+s.oz*u+s.ox*v,z:s.z-s.ox*u+s.oz*v,y:sh.y,yaw:Math.atan2(-s.ox,-s.oz)};}
+function alInn(k){const sh=alInnSh(k);if(!sh)return false;P.room=myRoom().n;const n=P.room-1,b=alInnBay(k,n);dmDrop(b.x,b.z,b.yaw,b.y);const[u,v]=ALBEDS[n],lx=Math.sign(u)*5.7;[FT.x,FT.z]=toWorld(sh,lx,v+.5);FT.y=sh.y;P.inside=sh;const[dx,dz]=toWorld(sh,0,5);FT.yaw=Math.atan2(-(dx-FT.x),-(dz-FT.z));FT.pitch=-.05;return true;}
+const alInnHere=()=>P.inside&&P.inside.al==='inn'?P.inside:null;
+/* on foot by the bike, beside the road nearest to you, if you're a long way from anywhere; otherwise in a bed */
+function alStuck(){const x=bodyX(),z=bodyZ();let t=null,td=1e12;for(const q of ALTOWNS){const d=Math.hypot(q.x-x,q.z-z);if(d<td){td=d;t=q;}}
+  if(td>2600){let b=null,bd=1e12;for(const r of ALROADS)if(r.cls!=='alpath')for(let i=4;i<r.n-4;i+=3){const p=r.pts[i],d=(p.x-x)**2+(p.z-z)**2;if(d<bd&&!p.br&&landOf(p.x,p.z)==='altanuur'){bd=d;b=p;}}if(b&&bd<9e6)return dmDrop(b.x+b.tz*1.8,b.z-b.tx*1.8,Math.atan2(-b.tx,-b.tz),b.y);}
+  return alInn(ALSHOPS[t.name].k);}
+
+/* ---- on the phone's map ---- */
+const ALSIGHTS=[['river','The Plaits',40.02,29.09,'river'],['canyon','Kiln Canyon',45.12,27.62,'canyon'],['lake','Lake Selumeh',47.75,28.52,'lake'],['stones','The Listeners',49.52,28.5,'stones'],['dunes','The Slow Sea',52.35,33.3,'dunes'],['pass','Ribbon Pass',54.1,30.33,'pass'],['springs','Merrukh springs',43.76,31.04,'springs'],['bench','The Long Bench',36.22,28.98,'bench'],['keyhole','The Keyhole',45.6,28.56,'arch'],['harp','The Wind Harp',54.13,30.99,'harp'],['gate','Yunhai gate',55.9,30.5,'gate']];
+function alPlaces(add,way){for(const[k,n,e,no]of ALSIGHTS){const[x,z]=alP(e,no);add('trail',n,x,z,way(n,'trail',x,z,groundH(x,z)));}}
+function alMapWater(g,T,sc){g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle='#5f9fc0';for(const P of ALTHREAD){g.lineWidth=Math.max(sc>14?.5:1.1,9/sc);g.beginPath();P.forEach((p,i)=>{const[a,b]=T(p.x,p.z);i?g.lineTo(a,b):g.moveTo(a,b);});g.stroke();}
+  for(const[l,c]of[[ALTARN,'#5f9fc0'],[ALLAKE,'#dfe6ea']]){const[a,b]=T(l.x,l.z);g.fillStyle=c;g.beginPath();g.ellipse(a,b,l.rx/sc,l.rz/sc,0,0,7);g.fill();}g.lineCap='butt';}
+
+const AL_HELLOS=['Going through? Everybody is. Mind the horses, they\'re not going anywhere.','You\'ve got a face like a long road.','Wind\'s in the west. It was in the west yesterday. We\'re watching it.','If you see a grey horse, that\'s mine. If you see forty, those are mine as well.','Quiet today. It was noisy once. A Tuesday.','You can see my brother\'s house from here. He\'s four hours away. We wave.','No, that\'s not smoke, that\'s a lorry. It\'ll be here by teatime.','Fill up. Then fill the other thing up.','The camel was looking at you. Don\'t take it personally.','It\'s a big sky. You get used to it, and then you don\'t.'];
+/* what the town halls say about it (hallinfo.js). There's no hall here, and no citizens: it's a country for going through */
+const ALHALL={map:'Altanuur',motto:'nearly there',
+  hello:'"Altanuur! You won\'t find a town hall. You\'ll hardly find a town."',
+  away:'"Altanuur? It\'s on the way. That\'s what it\'s for, and it\'s very good at it. No visa. Take a coat, and more petrol than you think."',
+  tip:'"All of these are beside the one road. So is everything else. Just keep going."',
+  about:['Altanuur is grass, sky and one long road, the K1, from Tavrin to the Yunhai gate. It\'s about twenty seven kilometres and it never hurries.','There are three small towns: Tavrin at the crossroads, Merrukh by its hot springs, and Ondolai by the salt lake. Each has petrol, a garage, a bed and something hot. Fill up in all of them.','You get there from Norvale by the N5, past Edelfirn, or from Dalmalio by the S5, up from Vignola. Nobody asks for a visa. Going back into Norvale, they do.'],
+  special:[
+   {t:'The Plaits',w:'One river that can\'t decide',s:'Three streams over half a kilometre of gravel, and a low bridge over each. The old road goes through the water, if you\'d like wet boots.',icon:'sight',find:/^The Plaits/},
+   {t:'Merrukh springs',w:'Hot water, out of doors',s:'Up the path from Merrukh. Take your boots off and sit on the edge. You\'ll be a while.',icon:'sight',find:/^Merrukh springs/},
+   {t:'Kiln Canyon',w:'Red rock, and the road goes in',s:'The K1 goes in at one end and comes out at the other, a bit quieter. Best late in the day, when the walls light up.',icon:'sight',find:/^Kiln Canyon/},
+   {t:'The Keyhole',w:'A walk up to a hole in the sky',s:'Up the side canyon on foot. The wind plays it like a bottle.',icon:'sight',find:/^The Keyhole/},
+   {t:'Lake Selumeh',w:'Salt, a hand deep, and all sky',s:'There\'s a track straight across it. You ride on the clouds. It\'s salt, so wash the bike after.',icon:'sight',find:/^Lake Selumeh/},
+   {t:'The Listeners',w:'Standing stones nobody stood up',s:'The wind made them. They\'ve been leaning in for ten thousand years, and nobody\'s told them anything good yet.',icon:'sight',find:/^The Listeners/},
+   {t:'The Slow Sea',w:'Sand dunes, on the move',s:'They go east at about a metre a year. You\'re quicker, but they never stop for petrol.',icon:'sight',find:/^The Slow Sea/},
+   {t:'Ribbon Pass',w:'Poles, wind and streaming cloth',s:'The top of the K1, through a gap with a ribbon for everybody who made it. Yunhai\'s at the bottom.',icon:'sight',find:/^Ribbon Pass/}]};
+
+/* ---- signal: near the towns there's a little, and one station that carries that far. In between there's crackle, and then there isn't ---- */
+const alAir=(x,z)=>{if(z>ALB.z1&&x>ALB.x0)return smooth(-22500,-20500,z);let s=.95*smooth(31500,30000,x);for(const t of ALTOWNS)s=Math.max(s,.50*smooth(1900,500,Math.hypot(x-t.x,z-t.z)));return s;};
+const alHears=()=>{const x=bodyX(),z=bodyZ();return x>ALB.x0&&z<-20000?alAir(x,z):1;};      /* radioAir() asks */
+
+/* ---- light: thin air, a very big sky, gold at both ends of the day. Clouds' shadows are in the ground's own paint (terrain.js) ---- */
+{const was=applyTime,a=new THREE.Color();applyTime=function(h,rain){const n=was(h,rain),x=bodyX(),z=bodyZ(),k=FX.al=x>29000&&z<-21000?smooth(29200,31800,x)*smooth(-21400,-24200,z):0;if(!k)return n;const day=1-n,dry=1-rain*.8,set=smooth(15.6,18.2,h)*smooth(20.4,19,h)+.7*smooth(5.0,6.3,h)*smooth(8.8,7,h);
+  skyU.top.value.lerp(a.set(0x2a66b8),k*.62*day*dry);skyU.hor.value.lerp(a.setRGB(.76,.84,.90),k*.55*day*dry);skyU.hor.value.lerp(a.setRGB(.95,.62,.34),k*Math.min(1,set)*.55*dry);scene.fog.color.copy(skyU.hor.value);
+  /* dust, some afternoons, out by the dunes */
+  const dust=k*smooth(2600,900,Math.hypot(x-ALDUNE.x,z-ALDUNE.z))*(.35+.65*smooth(.1,.5,Math.sin((W.day||0)*2.4+1)))*smooth(9,13,h)*smooth(19.5,17,h)*dry;FX.aldust=dust;scene.fog.color.lerp(a.setRGB(.83,.70,.50),dust*.45);skyU.hor.value.lerp(scene.fog.color,dust*.6);
+  scene.fog.far=lerp(scene.fog.far,lerp(23000,11000,n)*(1-rain*.65)*(1-dust*.72),k);scene.fog.near=lerp(scene.fog.near,lerp(900,300,n)*(1-rain*.7)*(1-dust*.8),k);
+  sun.color.lerp(a.set(0xffe6b8),k*.45*day);sun.intensity*=1+k*day*dry*.14;hemi.groundColor.lerp(a.setRGB(.66,.58,.38),k*.6*day);skyU.sunC.value.copy(sun.color);return n;};}
+
+/* ---- colours: gold grass and green, by the hollows and the ridges ---- */
+const _alc=new THREE.Color(),_alc2=new THREE.Color();
+const alGreen=(x,z)=>clamp(.5+.75*gnoise(x/1250+3,z/950+1)+.35*gnoise(x/340,z/340+7),0,1);
+function alColour(x,z,h,sl,C){alRaw(x,z);const F=ALF,n=vnoise(x/95,z/95),q=vnoise(x/31+9,z/31),g=alGreen(x,z);C.setRGB(.60,.50,.235);_alc.setRGB(.39,.44,.19);C.lerp(_alc,smooth(.35,.85,g)*.9);_alc.setRGB(.69,.60,.36);C.lerp(_alc,smooth(.35,.05,g)*.55);C.multiplyScalar(.92+.16*n);
+  const w=alWoodK(x,z);if(w>0){_alc.setRGB(.30,.30,.13);C.lerp(_alc,w*.6);}
+  if(F.gr>0){_alc.setRGB(.55,.53,.49).multiplyScalar(.85+.3*q);C.lerp(_alc,F.gr*.92);}
+  if(F.rk>0){_alc.setRGB(.60,.345,.185);C.lerp(_alc,F.rk*(.35+.35*smooth(.45,.7,n)));if(F.cut<=1.02){_alc.setRGB(.62,.30,.165);C.lerp(_alc,F.cut<.03?.72:.95);}}
+  if(F.sand>0){_alc.setRGB(.80,.655,.42).multiplyScalar(.95+.08*n);C.lerp(_alc,F.sand);}
+  if(F.salt>-60){_alc.setRGB(.60,.56,.47);C.lerp(_alc,smooth(-60,-18,F.salt)*.8);_alc.setRGB(.83,.83,.82);C.lerp(_alc,smooth(-20,-3,F.salt));}
+  if(F.tarn>-50){_alc.setRGB(.30,.36,.16);C.lerp(_alc,smooth(-50,-10,F.tarn)*.85);if(F.tarn>1){_alc.setRGB(.24,.25,.18);C.lerp(_alc,.9);}}
+  for(const t of ALTOWNS){const d=Math.hypot(x-t.x,z-t.z);if(d<t.R*.8){_alc.setRGB(.56,.47,.32);C.lerp(_alc,smooth(t.R*.8,60,d)*.62);}}
+  if(h>1420){_alc.setRGB(.42,.40,.36);C.lerp(_alc,smooth(1420,1700,h));}
+  if(z>-24300){dmColour(x,z,h,sl,_alc2);C.lerp(_alc2,smooth(-24300,-22100,z));}}
+/* larches, in the hollows: Hask's Wood by the way in from Norvale, one past the river, one before the dunes, and odd ones along the river */
+const ALWOODS=[[32.7,28.0,1050,620],[34.6,28.75,620,420],[41.9,31.05,820,430],[42.4,29.7,520,330],[50.35,30.9,620,430],[36.0,25.0,520,620],[46.7,30.6,900,420],[51.6,27.6,760,420]].map(([e,n,a,b])=>({x:e*1000,z:-n*1000,a,b}));
+function alWoodK(x,z){let k=0;for(const w of ALWOODS){const u=(x-w.x)/w.a,v=(z-w.z)/w.b,r=u*u+v*v;if(r<1.7)k=Math.max(k,smooth(1.25,.45,Math.sqrt(r)+.30*gnoise(x/230+w.a,z/230)));}return k>0?k*smooth(.30,.55,.5+.6*gnoise(x/120+4,z/120)+.25*k):0;}
+
+addLand({k:'altanuur',name:'Altanuur',...ALB,inland:true,flag:[0x1c2c5c,0xd9a441,0x1c2c5c],raw:alRaw,ground:alGround,colour:alColour,sea:(x,z)=>z>-27000?dmSea(x,z):-9e3,top:2900,ownSigns:true,fw:-.3,farS:160,edge:(x,z)=>{const e=alEdge(x,z);if(e<34)return e;alRaw(x,z);return ALF.e<14?0:e;},water:alWater,hall:ALHALL,
+  stuck:alStuck,plate:[0x1c2c5c,0xd9a441],roads:altanuurRoads,plots:altanuurPlots,row:()=>null,
+  files:['js/alland.js','js/altown.js','js/ttwild.js','js/alife.js'],stubs:{updateAltanuur(){}}});

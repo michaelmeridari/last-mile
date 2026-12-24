@@ -23,7 +23,7 @@ function toHotel(){
   P.foot=true;const lx=o.s*7.0,lz=o.zc-o.q*.55;[FT.x,FT.z]=toWorld(INN,lx,lz);FT.y=INN.y;FT.stair=FT.lx=FT.lz=undefined;P.inside=INN;{const d=HDOORS[o.n];d.shut=true;d.m.rotation.y=d.cl;}
   /* facing the door, with the bed on one side */
   const[dx,dz]=toWorld(INN,o.s*1.2,o.zc+o.q*.25);FT.yaw=Math.atan2(-(dx-FT.x),-(dz-FT.z));FT.pitch=-.08;lookYaw=lookPitch=0;trafficFill=true;
-  homeStart()||(NVIN.pick==='tortanya'?thInn():NVIN.pick==='dalmalio'?dmInn():NVIN.pick&&visaOk()&&nvInn());   /* or wherever you've made your home (homes.js) */
+  homeStart()||(ALINNS[NVIN.pick]?alInn(NVIN.pick):NVIN.pick==='tortanya'?thInn():NVIN.pick==='dalmalio'?dmInn():NVIN.pick&&visaOk()&&nvInn());   /* or wherever you've made your home (homes.js) */
 }
 function blackout(fn){const f=$('fade');f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>f.style.opacity=0,220);},300);}
 /* a lie down in the daytime: the same rules, but up again at seven in the evening */

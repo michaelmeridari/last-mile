@@ -57,7 +57,9 @@ const landReady=k=>{const L=LANDS[k];return!L||L.ran&&!L.left;};
 /* ---- the scripts: all fetched at once, run one after another. Whatever doesn't arrive is asked for again, and again ---- */
 function landFetch(L){if(L.txt)return;L.txt=L.files.map(()=>null);L.files.forEach((f,i)=>{const go=n=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
     fetch(f+(n?'?again='+n:''),{signal:c.signal}).then(r=>{if(!r.ok)throw 0;return r.text();}).then(s=>{if(/^\s*</.test(s))throw 0;L.txt[i]=s;L.got++;if(n)L.bad--;}).catch(()=>{if(!n)L.bad++;setTimeout(()=>go(n+1),Math.min(12000,800*2**n));}).finally(()=>clearTimeout(t));};go(0);});}
+const LANDRAN=new Set();      /* two countries may ask for the same script: it runs for whichever's first */
 function landRun(L){const i=L.at||0;if(L.txt[i]==null)return false;
+  if(LANDRAN.has(L.files[i])){L.txt[i]='';L.at=i+1;L.ran=L.at>=L.files.length;return true;}LANDRAN.add(L.files[i]);
   const s=document.createElement('script');s.textContent=L.txt[i]+'\n//# sourceURL='+L.files[i];document.head.appendChild(s);s.remove();L.txt[i]='';L.at=i+1;L.ran=L.at>=L.files.length;return true;}
 
 /* ---- the queue ---- */
@@ -112,20 +114,34 @@ const LSIDE={};      /* which side of each line your bike and you are on: LSIDE[
 const landPost=(L,x,z)=>POSTS.filter(p=>p.land===L).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]||null;      /* the nearest of its posts */
 const landOpenTo=L=>!L.open||!!L.open();
 /* is a barrier up for somebody of ours in lane e (1 going out, -1 coming home)? It lifts once you've slowed down for the line, and the country's there */
-function landPass(p,e){const L=p.land,on=(x,z)=>{const[lx,lz]=atLocal(p,x,z);return lx*e>-.4&&lx*e<p.H+1&&lz*e>-19&&lz*e<9;};
-  return on(bodyX(),bodyZ())&&(P.foot||P.v<12)&&(e<0||landOpenTo(L)&&landReady(L.k))||[...COOP.mates.values()].some(m=>on(m.s.foot?m.fx:m.x,m.s.foot?m.fz:m.z));}
+function landPass(p,e){const L=p.land,B=p.from&&LANDS[p.from.toLowerCase()],on=(x,z)=>{const[lx,lz]=atLocal(p,x,z);return lx*e>-.4&&lx*e<p.H+1&&lz*e>-19&&lz*e<9;};
+  if(!L)return false;return on(bodyX(),bodyZ())&&(P.foot||P.v<12)&&(e<0?!B||landReady(B.k)&&(B.k!=='norvale'||visaOk()):landOpenTo(L)&&landReady(L.k))||[...COOP.mates.values()].some(m=>on(m.s.foot?m.fx:m.x,m.s.foot?m.fz:m.z));}
+/* countries that lie behind the others (inland:true in addLand): a box with a border on every side, and a way through only where there's a post
+   with its barrier up. Inside one, over is true and nothing else has to look at it. null if you're nowhere near */
+function inlandHold(x,z,m,who){let res=null;for(const L of LANDX){if(!L.inland||x<L.x0-60||x>L.x1+60||z<L.z0-60||z>L.z1+60)continue;const key=(who||'')+' '+L.k,O=[L.x0-x,x-L.x1,L.z0-z,z-L.z1],st=i=>{const k=key+i;return who&&Math.abs(O[i])<=14&&LSIDE[k]!==undefined?LSIDE[k]:O[i]<0;},S=[0,1,2,3].map(st),IN=S[0]&&S[1]&&S[2]&&S[3];
+    let hx=x,hz=z,near=false;for(let i=0;i<4;i++){const others=S.every((s,j)=>j===i||s);if(!others){if(who)LSIDE[key+i]=S[i];continue;}const e=S[i]?O[i]:-O[i];let q=S[i],M=m;      /* e: how far past the line, seen from where you are (minus: still to go) */
+      if(e>-m-2){near=true;let gap=false;if(who){const p=POSTS.filter(p=>p.land===L||p.from===L.name).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];if(p&&Math.hypot(x-p.x,z-p.z)<p.H+30){M=m+1.9;const out=(p.land===L)!==IN,a=p.arms.find(a=>a.e===(out?1:-1)),[lx]=atLocal(p,x,z);gap=!!a&&a.k>.55&&lx*a.e>-.4&&Math.abs(lx)<p.H+.6;}}
+        if(e>-M){if(gap){if(e>0)q=!S[i];}else{const w=[L.x0,L.x1,L.z0,L.z1][i],s=(i%2?1:-1)*(S[i]?-1:1);if(i<2)hx=w+s*M;else hz=w+s*M;}}}
+      if(who)LSIDE[key+i]=q;S[i]=q;}
+    const r={x:hx,z:hz,hit:hx!==x||hz!==z,over:S[0]&&S[1]&&S[2]&&S[3],near};if(r.over)return r;if(!res||r.hit)res=r;}
+  return res;}
 /* like borderHold: where you end up. null if none of this concerns you */
-function landHold(x,z,m,who){for(const L of LANDX){const line=L.side>0?WB.x1:WB.x0,d=(x-line)*L.side,key=(who||'')+' '+L.k;if(who&&d<-30){LSIDE[key]=false;continue;}
+function landHold(x,z,m,who){for(const L of LANDX){if(L.inland)continue;const line=L.side>0?WB.x1:WB.x0,d=(x-line)*L.side,key=(who||'')+' '+L.k;if(who&&d<-30){LSIDE[key]=false;continue;}
     const over=who&&Math.abs(d)<=14&&LSIDE[key]!==undefined?LSIDE[key]:d>0;if(!over&&z<L.z0-40||!over&&z>L.z1+40)continue;let hx=x,hz=z,s=over;
     if(who){const p=landPost(L,x,z),sg=over?1:-1,near=p&&Math.hypot(x-p.x,z-p.z)<p.H+30,M=near?m+1.9:m;
       if(d*sg<M){const a=near&&p.arms.find(a=>a.e===(over?-1:1)),[lx]=near?atLocal(p,x,z):[0];if(a&&a.k>.55&&lx*a.e>-.4&&Math.abs(lx)<p.H+.6){if(d*sg<0)s=!over;}else hx=line+L.side*sg*M;}
       LSIDE[key]=s;}
-    if(s){hx=clamp(hx,L.side>0?-1e9:L.x0+m,L.side>0?L.x1-m:1e9);hz=clamp(z,L.z0+m,L.z1-m);}
+    if(s){hx=clamp(hx,L.side>0?-1e9:L.x0+m,L.side>0?L.x1-m:1e9);hz=clamp(z,LANDX.some(q=>q.inland&&q.z1===L.z0&&x>q.x0&&x<q.x1)?-1e9:L.z0+m,L.z1-m);}
     return{x:hx,z:hz,hit:hx!==x||hz!==z,over:s};}
   return null;}
 /* what's said when you come up against one of them. true if there was something to say */
-function landTold(p,x,z){const L=p&&p.land;if(L&&LANDX.includes(L)){if(!landOpenTo(L)){toast('Officer',L.closed||'"'+L.name+' isn\'t open to you yet."');return true;}
+function landTold(p,x,z){const L=p&&p.land;if(p&&p.from){const out=atLocal(p,x,z)[1]<0,B=LANDS[p.from.toLowerCase()];
+    if(!L){toast('Yunhai border: opens soon','"They\'re still sweeping the other side. They\'re very thorough about it."');return true;}
+    if(!out&&B&&B.k==='norvale'&&!visaOk()){toast('Officer','"Norvale still wants a visa, even round the back. The embassy\'s in Aldbury, and there\'s an office at Norvale\'s own border."');return true;}
+    if(!landReady(out?L.k:B.k)){toast('Officer','"One moment. They\'re just opening up on the other side."');return true;}return true;}
+  if(L&&LANDX.includes(L)){if(!landOpenTo(L)){toast('Officer',L.closed||'"'+L.name+' isn\'t open to you yet."');return true;}
     if(!landReady(L.k)){toast('Officer','"One moment, please. They\'re just opening up on the other side."');return true;}return true;}
+  if(landX(x,z)&&landX(x,z).inland){toast(...(x>landX(x,z).x1-90?['That\'s the fence','The way through is the gate at the end of the K1']:['Too steep','Nobody goes that way. The horses looked into it']));return true;}
   if(landX(x,z)){toast('That\'s as far as it goes','The way home is back the way you came');return true;}return false;}
 /* may you be sent there: by the GPS, a job, or your mate's side? */
 const landBars=(x,z)=>{const L=landX(x,z);return!!L&&!landOpenTo(L)&&landOf(bodyX(),bodyZ())!==L.k;};

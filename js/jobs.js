@@ -24,7 +24,7 @@ function openMenu(title,items){
   $('boardOv').hidden=false;try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}
 }
 function menuPick(i){const it=menu[i];if(!it)return;if(it.off){if(it.why)toast(it.why);return;}it.act();}
-function cafeMenu(name){if(name==='The Second Cup')return thCafeMenu();
+function cafeMenu(name){if(ALMENU[name])return ALMENU[name]();if(name==='The Second Cup')return thCafeMenu();
   const buy=(cost,fn,msg)=>()=>{if(P.cash<cost){toast('Not enough cash');return;}P.cash-=cost;ledger(msg,-cost);fn();note('Bank','£'+cost+' · '+msg);closeBoard();};
   openMenu(name,[
     {label:'Flat white',sub:'Warms you right up',price:'£4',act:buy(4,()=>P.warm=100,'Lovely flat white')},
