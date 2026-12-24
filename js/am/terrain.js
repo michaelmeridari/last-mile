@@ -234,7 +234,11 @@ vec3 yunh(vec3 c,vec2 w,float y,vec3 N,float px,float f){float st=1.-N.y,nr=smoo
   rock=mix(rock,vec3(.17,.25,.09)*(.7+.7*fi),smoothstep(.50,.72,vn(q*vec2(.13,.17)+2.)*.6+b*.4));
   float te=clamp((-.31-f)/.12,0.,1.),ri=clamp((f+.29)/.12,0.,1.),up=max(te,ri);c=mix(c,rock,smoothstep(.16,.31,st+(b-.5)*.10+(d-.5)*.07)*(1.-up));
   if(te>.01){float r=y/.62,aa=fwidth(r),s=mix(smoothstep(.16,.42,abs(fract(r)-.5)),.45,smoothstep(.25,.9,aa));vec3 t=mix(vec3(.115,.215,.055),vec3(.30,.275,.15),s)*(.80+.30*vn(w*.6)+.25*(b-.5));c=mix(c,t,smoothstep(.35,.7,te+(d-.5)*.2));}
-  if(ri>.01){float r=y/1.5,aa=fwidth(r),k=floor(r),h=h21(vec2(k,floor(w.x*.012)+floor(w.y*.009)*7.));vec3 p=h<.34?mix(vec3(.50,.57,.54),vec3(.34,.42,.36),b):h<.80?vec3(.24,.40,.085)*(.85+.4*b):vec3(.52,.47,.17)*(.85+.3*b);float ln=smoothstep(.80,.88,fract(r))*(1.-smoothstep(.5,1.4,aa));p=mix(p,vec3(.20,.21,.10)*(.7+.6*d),ln);c=mix(c,mix(p,vec3(.33,.42,.20),smoothstep(.5,1.4,aa)*.8),smoothstep(.4,.7,ri));}
+  if(ri>.01){float bs=480.+clamp((-w.y-21000.)/1000.,0.,15.)*1.45;
+   if(y<bs+7.5){vec2 g=mat2(.94,-.34,.34,.94)*w+vec2(vn(w*.006)*38.,vn(w*.007+5.)*30.);float J=floor(g.y/29.),wd=44.+30.*h21(vec2(J,2.)),ox=h21(vec2(J,9.))*60.;vec2 id=vec2(floor((g.x+ox)/wd),J),u=vec2(fract((g.x+ox)/wd)*wd,fract(g.y/29.)*29.),ed=min(u,vec2(wd,29.)-u);float e1=min(ed.x,ed.y),h=h21(id+3.),rw=smoothstep(.14,.34,abs(fract(g.y/.42)-.5))*smoothstep(.45,.08,px);
+     vec3 p=h<.26?mix(vec3(.50,.58,.55),vec3(.36,.45,.38),b)-rw*vec3(.17,.10,.20):h<.72?mix(vec3(.20,.36,.075),vec3(.30,.46,.11),h21(id))*(.82+.3*b)*(1.-.22*rw):h<.86?vec3(.50,.45,.16)*(.82+.3*b)*(1.-.18*rw):vec3(.27,.23,.155)*(.8+.4*b)*(1.-.25*rw);
+     p=mix(vec3(.27,.33,.13)*(.75+.5*d),p,smoothstep(.55,.95,e1+(d-.5)*.35));c=mix(c,p,smoothstep(.42,.62,ri));}
+   else{float r=y/1.5,aa=fwidth(r),k=floor(r),h=h21(vec2(k,floor(w.x*.012)+floor(w.y*.009)*7.));vec3 p=h<.34?mix(vec3(.50,.57,.54),vec3(.34,.42,.36),b):h<.80?vec3(.24,.40,.085)*(.85+.4*b):vec3(.52,.47,.17)*(.85+.3*b);float ln=smoothstep(.80,.88,fract(r))*(1.-smoothstep(.5,1.4,aa));p=mix(p,vec3(.20,.21,.10)*(.7+.6*d),ln);c=mix(c,mix(p,vec3(.33,.42,.20),smoothstep(.5,1.4,aa)*.8),smoothstep(.4,.7,ri));}}
   if(y>1230.)c=mix(c,rock*1.05,smoothstep(1230.,1420.,y+(b-.5)*160.)*.7);
   return c;}
 /* the mouths of the nearest tunnels, so no ground comes through into them. A: middle of the box, half its length. B: direction, half width, height */

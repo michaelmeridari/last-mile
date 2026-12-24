@@ -114,8 +114,7 @@ const landOpenTo=L=>!L.open||!!L.open();
 function landPass(p,e){const L=p.land,on=(x,z)=>{const[lx,lz]=atLocal(p,x,z);return lx*e>-.4&&lx*e<p.H+1&&lz*e>-19&&lz*e<9;};
   return on(bodyX(),bodyZ())&&(P.foot||P.v<12)&&(e<0||landOpenTo(L)&&landReady(L.k))||[...COOP.mates.values()].some(m=>on(m.s.foot?m.fx:m.x,m.s.foot?m.fz:m.z));}
 /* like borderHold: where you end up. null if none of this concerns you */
-function landHold(x,z,m,who){for(const L of LANDX)if(L.hold){const q=L.hold(x,z,m,who);if(q)return q;}      /* a line of its own to look after: hold(x,z,m,who) gives where you end up, or null if it's nothing to do with it */
-  for(const L of LANDX){if(L.hold)continue;const line=L.side>0?WB.x1:WB.x0,d=(x-line)*L.side,key=(who||'')+' '+L.k;if(who&&d<-30){LSIDE[key]=false;continue;}
+function landHold(x,z,m,who){for(const L of LANDX){const line=L.side>0?WB.x1:WB.x0,d=(x-line)*L.side,key=(who||'')+' '+L.k;if(who&&d<-30){LSIDE[key]=false;continue;}
     const over=who&&Math.abs(d)<=14&&LSIDE[key]!==undefined?LSIDE[key]:d>0;if(!over&&z<L.z0-40||!over&&z>L.z1+40)continue;let hx=x,hz=z,s=over;
     if(who){const p=landPost(L,x,z),sg=over?1:-1,near=p&&Math.hypot(x-p.x,z-p.z)<p.H+30,M=near?m+1.9:m;
       if(d*sg<M){const a=near&&p.arms.find(a=>a.e===(over?-1:1)),[lx]=near?atLocal(p,x,z):[0];if(a&&a.k>.55&&lx*a.e>-.4&&Math.abs(lx)<p.H+.6){if(d*sg<0)s=!over;}else hx=line+L.side*sg*M;}
@@ -124,7 +123,7 @@ function landHold(x,z,m,who){for(const L of LANDX)if(L.hold){const q=L.hold(x,z,
     return{x:hx,z:hz,hit:hx!==x||hz!==z,over:s};}
   return null;}
 /* what's said when you come up against one of them. true if there was something to say */
-function landTold(p,x,z){for(const L of LANDX)if(L.told&&L.told(x,z))return true;const L=p&&p.land;if(L&&LANDX.includes(L)){if(!landOpenTo(L)){toast('Officer',L.closed||'"'+L.name+' isn\'t open to you yet."');return true;}
+function landTold(p,x,z){const L=p&&p.land;if(L&&LANDX.includes(L)){if(!landOpenTo(L)){toast('Officer',L.closed||'"'+L.name+' isn\'t open to you yet."');return true;}
     if(!landReady(L.k)){toast('Officer','"One moment, please. They\'re just opening up on the other side."');return true;}return true;}
   if(landX(x,z)){toast('That\'s as far as it goes','The way home is back the way you came');return true;}return false;}
 /* may you be sent there: by the GPS, a job, or your mate's side? */

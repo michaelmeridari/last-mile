@@ -63,7 +63,7 @@ function yuLand(x,z){
 /* ---- sites kept level: key, east, north, half sizes, how far it takes to blend out, height (or the land's own), and the way the front faces (yaw: 0 north, right angles after that turn left) ---- */
 const YUSITES={};const YUN=0,YUW=Math.PI/2,YUS=Math.PI,YUEA=-Math.PI/2;
 for(const[k,e,n,hw,hd,b,y,yaw]of[
-  ['gate',56.17,30.478,22,9,20,1080,YUN],['court',67,28.622,95,55,30,491,YUN],['palace',67,28.95,150,220,26,491.2,YUS],
+  ['gate',56.078,30.479,17,9,16,1080,YUS],['court',67,28.622,95,55,30,491,YUN],['palace',67,28.95,150,220,26,491.2,YUS],
   ['townhall',66.86,28.337,28,22,20,491,YUS],['hotel',67.18,27.957,30,24,20,491,YUN],['games',67.13,28.327,16,13,14,491,YUS],['clothes',67.176,28.327,16,13,14,491,YUS],['shops',67.13,28.271,26,13,14,491,YUN],
   ['noodles',66.62,28.327,18,14,14,491,YUS],['lanterns',66.665,28.271,18,14,14,491,YUN],['courthouse',66.632,28.825,22,24,16,491,YUEA],['embassy',67.62,28.045,22,20,16,491,YUS],
   ['landing',68.905,28.36,15,24,20,486.2,YUEA],
@@ -129,6 +129,9 @@ const yuTea0=(x,z)=>x>61600&&x<65000&&z>-36000&&z<-32500?yuBlob(x,z,63250,-34300
 /* clear of roads, sites and streams */
 const yuFieldOk=(x,z)=>{if(YUF.wet>0||YUF.gorge>0)return 0;for(const k in YUSITES){const s=YUSITES[k];if(Math.abs(x-s.x)<s.hw+13&&Math.abs(z-s.z)<s.hd+13)return 0;}if(Math.hypot(x-63200,z+34600)<150)return 0;return smooth(4.5,9,yuEdge(x,z));};
 const yuRice=(x,z)=>{const a=yuRice0(x,z);return a>0?a*yuFieldOk(x,z):0;},yuTea=(x,z)=>{const a=yuTea0(x,z);return a>0?a*yuFieldOk(x,z):0;};
+/* and on the flat, paddies in their little squares, wherever it's flat and nothing else wants the room */
+const yuPlain0=(x,z)=>x>61800&&x<73200&&z>-33600&&z<-21000?smooth(-.16,.06,gnoise(x/900+1.5,z/900+8.5)+.35*gnoise(x/330,z/330+4)):0;
+function yuField(x,z,h){let a=yuPlain0(x,z);if(a<=0||yuBamboo(x,z)>0||yuRice0(x,z)>0||yuTea0(x,z)>0)return 0;if(h===undefined)h=yuRaw(x,z);a*=smooth(9,4,h-YUPLAIN(z));if(a<=0||YUF.wet>0||YUF.lake>-60)return 0;for(const f of YUFLAT)if(f[5]===1){const d=Math.hypot(x-f[0],z-f[1]);if(d<f[2]*1.1)return 0;}return a*yuFieldOk(x,z)*smooth(8,30,yuPeakAt(x,z));}
 /* the rice stands in steps cut along the hillside. A 10 m grid, two triangles to a square, as js/yuland.js draws it */
 const YUTS=10,YUTH=1.5,YUTG=new Map();
 function yuTNode(i,j){const k=(i-5000)*8192+(j+5000);let v=YUTG.get(k);if(v===undefined){const x=i*YUTS,z=j*YUTS,h=yuGround0(x,z,2);v=yuRice(x,z)>.5?h:-1e4-h;YUTG.set(k,v);}return v;}
@@ -231,8 +234,8 @@ function yuPeaks(){const r=mulberry(80808);let n=0;
   const ok=(x,z,R)=>{if(x<61800||x>73600||z<-36400||z>-20000)return false;const m=R+26;for(let a=0;a<12;a++)for(const q of[.55,1]){const X=x+Math.cos(a/12*6.2832)*m*q,Z=z+Math.sin(a/12*6.2832)*m*q;if(yuEdge(X,Z)<30||yuWater(X,Z)!==null||yuRice0(X,Z)>0||yuTea0(X,Z)>0)return false;}
     if(yuEdge(x,z)<34)return false;for(const f of YUFLAT)if(Math.hypot(x-f[0],z-f[1])<f[2]+R+40)return false;for(const k in YUSITES){const s=YUSITES[k];if(Math.abs(x-s.x)<s.hw+R+50&&Math.abs(z-s.z)<s.hd+R+50)return false;}
     if(Math.hypot(x-YUMON[0],z-YUMON[1])<1300||Math.hypot(x-YUHERON[0],z-YUHERON[1])<900)return false;return YUPEAK.every(p=>Math.hypot(p.x-x,p.z-z)>(p.r+R)*.72);};
-  for(let k=0;k<2600&&n<120;k++){let x,z;if(k%5<3){const p=YURIV[Math.floor(lerp(330,1010,r()))%YURIV.length],s=r()<.5?-1:1,d=130+r()*r()*1300;x=p.x-p.tz*s*d;z=p.z+p.tx*s*d;}else if(k%5===3){const a=r()*6.2832,q=1.35+r()*1.1;x=YULAKE.x+Math.cos(a)*YULAKE.rx*q*1.2;z=YULAKE.z+Math.sin(a)*YULAKE.rz*q*.9;}else{x=62500+r()*10500;z=-35000+r()*14000;}
-    const R=52+r()*r()*88;if(!ok(x,z,R))continue;const y=yuRaw(x,z);if(y>640)continue;YUPEAK.push({x,z,y,r:R,h:R*(1.35+r()*1.5)+30*r(),v:Math.floor(r()*5),rot:r()*6.2832});n++;}
+  for(let k=0;k<5200&&n<170;k++){let x,z;if(k%5<3){const p=YURIV[Math.floor(lerp(330,1010,r()))%YURIV.length],s=r()<.5?-1:1,d=130+r()*r()*1300;x=p.x-p.tz*s*d;z=p.z+p.tx*s*d;}else if(k%5===3){const a=r()*6.2832,q=1.35+r()*1.1;x=YULAKE.x+Math.cos(a)*YULAKE.rx*q*1.2;z=YULAKE.z+Math.sin(a)*YULAKE.rz*q*.9;}else{x=62500+r()*10500;z=-35000+r()*14000;}
+    const R=42+r()*r()*76;if(!ok(x,z,R))continue;const y=yuRaw(x,z);if(y>640)continue;YUPEAK.push({x,z,y,r:R,h:R*(1.9+r()*1.9)+40*r(),v:Math.floor(r()*5),rot:r()*6.2832});n++;}
   for(const p of YUPEAK)addCirc(p.x,p.z,p.r*.86,p.y-60,p.y+60);}
 /* inside, or close to, the foot of one? metres out from it */
 const yuPeakAt=(x,z)=>{let b=1e9;for(const p of YUPEAK){const dx=x-p.x,dz=z-p.z;if(Math.abs(dx)<260&&Math.abs(dz)<260)b=Math.min(b,Math.hypot(dx,dz)-p.r);}return b;};
@@ -291,18 +294,20 @@ function yuColour(x,z,h,sl,C){const n=vnoise(x/95,z/95),m=vnoise(x/330+4,z/330),
   {const d=yuPeakAt(x,z);if(d<40){_yuc.setRGB(.30,.31,.27);C.lerp(_yuc,smooth(40,0,d)*.7);}}
   {const t=Math.hypot(x-67000,z+28500);if(t<900){_yuc.setRGB(.34,.345,.27);C.lerp(_yuc,smooth(900,500,t)*.6);}}}
 /* how the shader's told what stands on the hillside: -.30 nothing, down to -.46 tea, up to -.14 rice */
-const yuFw=(x,z)=>{yuRaw(x,z);const a=yuRice0(x,z);if(a>0)return-.3+.16*a*yuFieldOk(x,z);const t=yuTea0(x,z);return t>0?-.3-.16*t*yuFieldOk(x,z):-.3;};
+const yuFw=(x,z)=>{yuRaw(x,z);const a=yuRice0(x,z);if(a>0)return-.3+.16*a*yuFieldOk(x,z);const t=yuTea0(x,z);if(t>0)return-.3-.16*t*yuFieldOk(x,z);const p=yuField(x,z);return p>0?-.3+.16*p:-.3;};
 
 /* ---- the visa, and the line itself. Your visa is in the Wallet, and in localStorage lm-yuvisa. Somebody from Yunhai needs none ---- */
 let YUVISA=null;try{const v=localStorage.getItem('lm-yuvisa');if(/^YH [0-9]{4} [0-9]{3}$/.test(v||''))YUVISA=v;}catch(_){}
 const yuCit=()=>NATION==='yunhai',yuVisaOk=()=>!!YUVISA||yuCit(),YUSIDE={};
-/* where you end up, coming to the line at x 56000 from either side; null if it's nothing to do with it. Only the road goes through, between the
-   gate's two towers, and only once Yunhai's there and you've a visa. Going home nobody asks */
-function yuHold(x,z,m,who){if(x<YUB.x0-60)return who&&(YUSIDE[who]=false),null;const d=x-YUB.x0;let over=who&&Math.abs(d)<=14&&YUSIDE[who]!==undefined?YUSIDE[who]:d>0,hx=x,hz=z;
-  if(who&&d*(over?1:-1)<m){const lane=Math.abs(z-YUGATE.z)<5.2,ok=lane&&(over||yuVisaOk()&&landReady('yunhai')&&YUGA.k>.5);if(ok){if(d*(over?1:-1)<0)over=!over;}else hx=YUB.x0+(over?1:-1)*m;}
-  if(who)YUSIDE[who]=over;if(!over)return hx!==x?{x:hx,z,hit:true,over:true}:null;hx=Math.min(hx,YUB.x1-m);hz=clamp(z,YUB.z0+m,YUB.z1-m);return{x:hx,z:hz,hit:hx!==x||hz!==z,over:true};}
-const YUGA={k:0,want:0};      /* the barrier: how far up it is. yuland.js moves it */
-function yuTold(x,z){if(Math.abs(x-YUB.x0)>30||Math.abs(z-YUGATE.z)>400)return false;if(Math.abs(z-YUGATE.z)>14)toast('That\'s the fence','The way through is the gate on the road');else if(!yuVisaOk())toast('Officer','"Welcome to the end of the road. A visa first, please. I do them here: press E."');else if(!landReady('yunhai'))toast('Officer','"One moment, please. They\'re just opening up on the other side."');return true;}
+/* the way in. At x 56000 is Altanuur's post, which lets anybody by who's willing to wait till Yunhai's there (lands.js, border.js). A hundred and
+   twenty metres on stands Yunhai's own great gate, in its wall, and that's where the visa's wanted. Going home nobody asks.
+   yuHold: where you end up, coming to the wall from either side; null if it's nothing to do with it */
+const YUWALL=56120,YUGA={k:0,ok:false};      /* the barrier in the gate: how far up it is; may you go by (js/yutown.js looks after both) */
+function yuHold(x,z,m,who){if(x<YUB.x0-60||x>YUB.x1+60){if(who)YUSIDE[who]=undefined;return null;}const d=x-YUWALL,was=who&&YUSIDE[who];let over=who&&Math.abs(d)<=14&&was!==undefined?was:d>0,hx=x,hz=z;const M=m+1.4;
+  if(who&&d*(over?1:-1)<M){const lane=Math.abs(z-YUGATE.z)<4.6;if(lane&&(over||yuVisaOk()&&YUGA.k>.55)){if(d*(over?1:-1)<0)over=!over;}else hx=YUWALL+(over?1:-1)*M;}
+  if(who)YUSIDE[who]=over;if(typeof inlandHold==='function')return hx!==x?{x:hx,z,hit:true,over:true}:null;
+  hx=clamp(hx,YUB.x0+m,YUB.x1-m);hz=clamp(z,YUB.z0+m,YUB.z1-m);return{x:hx,z:hz,hit:hx!==x||hz!==z,over:true};}
+function yuTold(x,z){if(Math.abs(x-YUWALL)>16||Math.abs(z-YUGATE.z)>2500)return false;if(Math.abs(z-YUGATE.z)>14)toast('That\'s the wall','The way through is the gate on the road');else if(!yuVisaOk())toast('Officer','"Welcome to the end of the road. A visa first, please. I do them here: press E."');else toast('Officer','"One moment. It\'s a slow gate, and it likes to be asked nicely."');return true;}
 
 /* the places the phone has heard of, and its water on every map */
 function yuPlaces(add,way){for(const[k,n]of[['palace','The Quiet City'],['stairfoot','The Monastery of the Slow Bell'],['pandas','Bamboo reserve'],['lookout','Cloud Sea lookout'],['pottery','Taowan potteries'],['landing','Manhe raft landing']]){const s=YUSITES[k],z=k==='palace'?s.z+s.hd+90:s.z;add('trail',n,s.x,z,way(n,'trail',s.x,z,s.y));}
@@ -312,7 +317,7 @@ function yuMapWater(g,T,sc){g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillSty
   if(sc<16){g.fillStyle='rgba(96,104,92,.85)';for(const p of YUPEAK){const[a,b]=T(p.x,p.z);g.beginPath();g.arc(a,b,p.r/sc,0,7);g.fill();}}g.lineCap='butt';}
 
 addLand({k:'yunhai',name:'Yunhai',...YUB,inland:true,flag:[0x8e1f22,0xf3e8cf,0x2f6a5c],raw:yuRaw,ground:yuGround,colour:yuColour,top:1800,ownSigns:true,fw:yuFw,farS:125,
-  edge:(x,z)=>{const e=yuEdge(x,z);if(e<34)return e;yuRaw(x,z);return YUF.e<14||yuTerr(x,z)!==null?0:e;},water:yuWater,open:yuVisaOk,closed:'"Yunhai is at the end of the road, and it likes a visa. The officer at the gate will do you one."',hold:yuHold,told:yuTold,
+  edge:(x,z)=>{const e=yuEdge(x,z);if(e<34)return e;yuRaw(x,z);return YUF.e<14||yuTerr(x,z)!==null?0:e;},water:yuWater,open:()=>yuVisaOk()||Math.abs(bodyX()-56000)<700,closed:'"Yunhai is at the end of the road, and it likes a visa. The officer at the gate will do you one."',
   /* back on your feet: in the yard of the nearest depot */
   stuck(){let b=null,bd=1e12;for(const l of LOCS)if(l.depotName&&landOf(l.x,l.z)==='yunhai'){const d=Math.hypot(l.x-bodyX(),l.z-bodyZ());if(d<bd){bd=d;b=l;}}if(!b)return false;const c=COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-b.x,c.cz-b.z)<60);return dmDrop(c?c.cx:b.x,c?c.cz:b.z,c?Math.atan2(-c.s.ox,-c.s.oz):b.yaw,b.y);},
   plate:[0x8e1f22,0xf3e8cf],roads:yunhaiRoads,plots:()=>yuPlots(),row:()=>null,

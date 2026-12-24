@@ -44,14 +44,14 @@ const YUPADM=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x8a9a
    diffuseColor.rgb=c*(1.-uRain*.15)*(1.-uNight*.12);}`});
 TILE_HOOKS.push({*build(ti,tj){const x0=ti*TILE,z0=tj*TILE;if(x0<61000||x0>63700||z0<-30500||z0>-25500)return null;const n=TILE/YUTS,pos=[],aP=[],nor=[],idx=[],I0=Math.round(x0/YUTS),J0=Math.round(z0/YUTS),cx=x0,cz=z0,S=YUTH;let any=false;
   const V=(x,y,z,nx,ny,nz,k,v)=>{pos.push(x-cx,y,z-cz);nor.push(nx,ny,nz);aP.push(k,v,0);return pos.length/3-1;};
-  const tri=(A,B,C)=>{/* corners [x,h,z]: cut into bands of S by height */const T=[A,B,C].sort((p,q)=>p[1]-q[1]),k0=Math.floor(T[0][1]/S),k1=Math.floor(T[2][1]/S);
+  let cell=0;const tri=(A,B,C)=>{/* corners [x,h,z]: cut into bands of S by height */const T=[A,B,C].sort((p,q)=>p[1]-q[1]),k0=Math.floor(T[0][1]/S),k1=Math.floor(T[2][1]/S);
     for(let k=k0;k<=k1;k++){const lo=k*S,hi=lo+S;let P=[A,B,C];for(const[y,s]of[[lo,1],[hi,-1]]){const O=[];for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],a=(p[1]-y)*s,b=(q[1]-y)*s;if(a>=0)O.push(p);if(a>=0!==b>=0){const t=a/(a-b);O.push([lerp(p[0],q[0],t),y,lerp(p[2],q[2],t)]);}}P=O;}
-      if(P.length<3)continue;const h=hash2(k*7+3,Math.floor(A[0]/85)*13+Math.floor(A[2]/110)),o=P.map(p=>V(p[0],lo+.06,p[2],0,1,0,0,h));for(let i=2;i<o.length;i++)idx.push(o[0],o[i-1],o[i]);
+      if(P.length<3)continue;const h=hash2(k*7+3,cell),o=P.map(p=>V(p[0],lo+.06,p[2],0,1,0,0,h));for(let i=2;i<o.length;i++)idx.push(o[0],o[i-1],o[i]);
       /* the wall along its upper edge, up to the next step */
       const E=P.filter(p=>Math.abs(p[1]-hi)<1e-6);if(E.length===2&&k<k1){const[p,q]=E,dx=q[0]-p[0],dz=q[2]-p[2],l=Math.hypot(dx,dz);if(l>.02){let nx=dz/l,nz=-dx/l;const mx=(A[0]+B[0]+C[0])/3-(p[0]+q[0])/2,mz=(A[2]+B[2]+C[2])/3-(p[2]+q[2])/2;/* faces down the slope */const gx=T[0][0]-T[2][0],gz=T[0][2]-T[2][2];if(nx*gx+nz*gz<0){nx=-nx;nz=-nz;}
           const up=.16,a=V(p[0]+nx*.10,lo,p[2]+nz*.10,nx,.2,nz,1,0),b=V(q[0]+nx*.10,lo,q[2]+nz*.10,nx,.2,nz,1,0),c=V(q[0],hi+up,q[2],nx,.3,nz,1,1),d=V(p[0],hi+up,p[2],nx,.3,nz,1,1),e=V(p[0]-nx*.34,hi+up,p[2]-nz*.34,0,1,0,1,1),f=V(q[0]-nx*.34,hi+up,q[2]-nz*.34,0,1,0,1,1),g=V(p[0]-nx*.42,hi,p[2]-nz*.42,-nx,.3,-nz,1,.9),i=V(q[0]-nx*.42,hi,q[2]-nz*.42,-nx,.3,-nz,1,.9);
           const F=(a,b,c,d)=>{const s=(pos[b*3]-pos[a*3])*nz-(pos[b*3+2]-pos[a*3+2])*nx;s>0?idx.push(a,b,c,a,c,d):idx.push(a,c,b,a,d,c);};F(a,b,c,d);F(d,c,f,e);F(e,f,i,g);}}}};
-  for(let j=0;j<n;j++){if(j%4===3)yield;for(let i=0;i<n;i++){const N=(a,b)=>{const h=yuTNode(I0+i+a,J0+j+b);return h<0?null:[(I0+i+a)*YUTS,h,(J0+j+b)*YUTS];},a=N(0,0),b=N(1,0),c=N(0,1),d=N(1,1);if(!b||!c)continue;if(a){tri(a,c,b);any=true;}if(d){tri(b,c,d);any=true;}}}
+  for(let j=0;j<n;j++){if(j%4===3)yield;for(let i=0;i<n;i++){const N=(a,b)=>{const h=yuTNode(I0+i+a,J0+j+b);return h<0?null:[(I0+i+a)*YUTS,h,(J0+j+b)*YUTS];},a=N(0,0),b=N(1,0),c=N(0,1),d=N(1,1);if(!b||!c)continue;cell=Math.floor((J0+j)/19+((I0+i)>>5)*.37);if(a){tri(a,c,b);any=true;}if(d){tri(b,c,d);any=true;}}}
   if(!any)return null;yield;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('aP',new THREE.Float32BufferAttribute(aP,3));
   /* every triangle the right way up */
   for(let i=0;i<idx.length;i+=3){const[a,b,c]=[idx[i],idx[i+1],idx[i+2]],ux=pos[b*3]-pos[a*3],uy=pos[b*3+1]-pos[a*3+1],uz=pos[b*3+2]-pos[a*3+2],vx=pos[c*3]-pos[a*3],vy=pos[c*3+1]-pos[a*3+1],vz=pos[c*3+2]-pos[a*3+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(nx*nor[a*3]+ny*nor[a*3+1]+nz*nor[a*3+2]<0){idx[i+1]=c;idx[i+2]=b;}}
@@ -75,11 +75,11 @@ yuLater(function*(){const rib=(P,ex,far,foam)=>{const CH=30;for(let i0=0;i0<P.le
 const YUCU={uM:{value:0},uSunC:skyU.sunC,uHor:skyU.hor,uSunD:skyU.sunD};
 const YUCM=[0,1,2].map(k=>new THREE.ShaderMaterial({uniforms:{...YUCU,uK:{value:k},uTime:FX.time,uNight:FX.night},transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,
   vertexShader:GLSL_NOISE+`uniform float uTime,uK;varying vec3 vW;varying float vH;float hp(vec2 w){float t=uTime;return vn(w*.00155+vec2(t*.0028,0.))*1.1+vn(w*.0046+vec2(t*.006,uK*3.))*.55+vn(w*.0125-vec2(t*.008,0.))*.26;}
-   void main(){vec4 w=modelMatrix*vec4(position,1.);float h=hp(w.xz);vH=h;w.y+=(h-.95)*62.+uK*13.-13.;vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+   void main(){vec4 w=modelMatrix*vec4(position,1.);float h=hp(w.xz);vH=h;w.y+=(h-.95)*84.+uK*13.-13.;vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:GLSL_NOISE+`uniform float uM,uNight,uK,uTime;uniform vec3 uSunC,uHor,uSunD;varying vec3 vW;varying float vH;
    void main(){float d=distance(vW.xz,cameraPosition.xz),D=distance(vW,cameraPosition);vec2 w=vW.xz;float n=vn(w*.0125+uTime*.01)*.55+vn(w*.041+uK*5.)*.30+vn(w*.13-uTime*.03)*.15*smoothstep(900.,200.,D);
     vec3 N=normalize(cross(dFdx(vW),dFdy(vW)));if(N.y<0.)N=-N;float l=clamp(dot(N,normalize(uSunD+vec3(0.,.25,0.)))*.55+.48,0.,1.);float cr=smoothstep(.55,1.45,vH+n*.35);
-    vec3 c=mix(vec3(.60,.68,.76),vec3(1.0,.985,.96),clamp(cr*.65+l*.45,0.,1.));c=mix(c,c*uSunC*1.05,.45);c=mix(c,uHor,smoothstep(2500.,13000.,d)*.62);c*=mix(1.,.13,uNight);
+    vec3 c=mix(vec3(.60,.68,.76),vec3(1.0,.985,.96),clamp(cr*.65+l*.45,0.,1.));c=mix(c,c*uSunC*1.05,.45);c=mix(c,uHor,smoothstep(2500.,13000.,d)*.62);c=mix(c,mix(uHor,vec3(1.),.35)*mix(.80,1.06,l),.55*(1.-uNight*.4));c*=mix(1.,.20,smoothstep(.55,1.,uNight));
     float a=smoothstep(.12,.42,n+vH*.35-.12-uK*.10)*smoothstep(18.,190.,D)*mix(.90,.62,uK*.5)*smoothstep(15500.,12500.,d);
     /* it stops at the hills all round, not at the edge of a sheet of paper */
     a*=smoothstep(57600.,58600.,vW.x)*smoothstep(76500.,74500.,vW.x)*smoothstep(-39500.,-38000.,vW.z)*smoothstep(-18200.,-19600.,vW.z);
@@ -92,10 +92,10 @@ YUTICKS.push(()=>{const m=YUA.m,y=bodyY(),x=bodyX(),z=bodyZ(),on=m>.02&&y>YUCLOU
 /* ---- 6. the stone peaks: five shapes, near and far, stamped out ---- */
 const YUPKM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'yupeak',vert:'attribute float aG;varying float vG;varying vec3 vN2;',vertMain:'vG=aG;\n#ifdef USE_INSTANCING\n{vec3 s=vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz));vN2=normalize(mat3(instanceMatrix)*(normal/s));}\n#endif',frag:'varying float vG;varying vec3 vN2;',
   color:`{vec3 N=normalize(vN2);vec2 q=vec2(abs(N.x)>abs(N.z)?vWP.z:vWP.x,vWP.y);float px=length(fwidth(q)),md=smoothstep(3.,.5,px),a=vn(q*vec2(.021,.012)),cr=vn(q*vec2(.21,.030)+a*4.),dk=vn(q*vec2(.42,.018)+11.),fi=vn(q*vec2(1.1,.65)),bd=vn(vec2(vWP.y*.11+a*3.,2.));
-    vec3 r=mix(vec3(.36,.365,.345),vec3(.66,.645,.59),cr*.65+bd*.35)*(.82+.30*mix(.5,fi,md));r=mix(r,vec3(.14,.15,.145),smoothstep(.55,.80,dk)*.78);r=mix(r,vec3(.60,.43,.28),smoothstep(.68,.86,vn(q*vec2(.05,.035)+5.))*.55);
-    float g=smoothstep(.40,.66,vG*.85+(vn(q*.09+3.)-.5)*.5+(vn(q*.45)-.5)*.35*md);vec3 gr=mix(vec3(.10,.17,.06),vec3(.25,.33,.12),vn(vWP.xz*.11)*.6+vn(vWP.xz*.6+vWP.y*.5)*.4*md+.2*(1.-md));diffuseColor.rgb=mix(r,gr*(.75+.5*mix(.5,vn(vWP.xz*1.9+vWP.y),md)),g)*mix(1.,diffuseColor.r,.75)*(1.-uRain*.18);}`});
+    vec3 r=mix(vec3(.46,.465,.44),vec3(.78,.765,.71),cr*.65+bd*.35)*(.82+.30*mix(.5,fi,md));r=mix(r,vec3(.14,.15,.145),smoothstep(.60,.84,dk)*.66);r=mix(r,vec3(.66,.49,.33),smoothstep(.68,.86,vn(q*vec2(.05,.035)+5.))*.55);
+    float g=smoothstep(.40,.66,vG*.85+(vn(q*.09+3.)-.5)*.5+(vn(q*.45)-.5)*.35*md);vec3 gr=mix(vec3(.13,.22,.075),vec3(.29,.39,.14),vn(vWP.xz*.11)*.6+vn(vWP.xz*.6+vWP.y*.5)*.4*md+.2*(1.-md));diffuseColor.rgb=mix(r,gr*(.75+.5*mix(.5,vn(vWP.xz*1.9+vWP.y),md)),g)*mix(1.,diffuseColor.r,.75)*(1.-uRain*.18);}`});
 /* one of them, a metre across the middle and a metre high: the scale does the rest */
-function yuPeakG(v,lo){const A=lo?20:44,T=lo?9:30,r=mulberry(v*71+9),g=new GB(),sd=v*13.7,asp=1.9,P=[],G=[],L=[];const lean=(r()-.5)*.22,sq=.78+r()*.4,shp=[[1,.93,.86,.74,.60,.40,.0],[1.02,.90,.88,.86,.78,.52,.0],[1,.96,.80,.62,.50,.33,.0],[1.05,.88,.74,.70,.66,.50,.0],[1,.90,.90,.78,.55,.30,.0]][v];
+function yuPeakG(v,lo){const A=lo?20:44,T=lo?9:30,r=mulberry(v*71+9),g=new GB(),sd=v*13.7,asp=2.9,P=[],G=[],L=[];const lean=(r()-.5)*.22,sq=.78+r()*.4,shp=[[1.12,.92,.88,.82,.70,.50,.0],[1.10,.90,.90,.90,.84,.62,.0],[1.14,.94,.82,.70,.60,.42,.0],[1.12,.86,.76,.74,.74,.60,.0],[1.10,.90,.94,.86,.66,.40,.0]][v];
   const rho=t=>{const u=t*6,i=Math.min(5,Math.floor(u)),f=u-i;return lerp(shp[i],shp[i+1],i===5?1-Math.sqrt(Math.max(0,1-f*f)):f*f*(3-2*f)*.5+f*.5);};
   for(let j=0;j<=T;j++){const t=Math.pow(j/T,.92);for(let k=0;k<A;k++){const a=k/A*6.28319,c=Math.cos(a),s=Math.sin(a),n=gnoise(c*1.7+sd,s*1.7+t*2.1)*.24+gnoise(c*4.1+sd,s*4.1+t*4.6+3)*.115+(lo?0:gnoise(c*9+sd,s*9+t*11)*.045+gnoise(c*6+sd+4,s*6)*.05),R=Math.max(0,rho(t)*(1+n*(1-t*.25)));P.push([R*c*sq+lean*t*t,t*(1+.05*gnoise(c*2+sd,s*2))-(j?0:.10),R*s/sq]);}}
   const K=g.k;for(const p of P)g.v(p[0],p[1],p[2],0,1,0,_gc.setRGB(1,1,1));for(let j=0;j<T;j++)for(let k=0;k<A;k++){const a=K+j*A+k,b=K+j*A+(k+1)%A,c=a+A,d=b+A;g.i.push(a,c,b,b,c,d);}
@@ -111,14 +111,25 @@ yuLater(function*(){for(let v=0;v<5;v++)for(const w of['hi','lo']){const l=YUPEA
 YUTICKS.push(()=>{const x=bodyX(),z=bodyZ(),Q=YUPI;if(Q.lo.length<5||Math.hypot(x-Q.x,z-Q.z)<70)return;Q.x=x;Q.z=z;for(const w of['hi','lo'])for(const{im,l}of Q[w]){let n=0;for(const p of l){const d=Math.hypot(p.x-x,p.z-z);if(d>13500||(w==='hi')!==d<Q.near)continue;_fo.position.set(p.x,p.y-3,p.z);_fo.rotation.set(0,p.rot,0);_fo.scale.set(p.r,p.h,p.r);_fo.updateMatrix();im.setMatrixAt(n++,_fo.matrix);}im.count=n;im.visible=n>0;im.instanceMatrix.needsUpdate=true;}});
 
 /* ---- 7. what grows ---- */
+/* a spray of bamboo leaf, drawn once: thin blades hanging off thin twigs */
+const YUBAMT=canTex(256,256,(g,w,h)=>{const r=mulberry(31);g.clearRect(0,0,w,h);g.fillStyle='rgba(120,150,70,0)';g.lineCap='round';for(let t=0;t<9;t++){let x=w*(.5+(r()-.5)*.25),y=h*(.30+r()*.35),a=(t/9)*6.28+r()*.5;for(let k=0;k<9;k++){const nx=x+Math.cos(a)*15,ny=y+Math.sin(a)*8+2.2;g.strokeStyle='#6a7a3a';g.lineWidth=1.6;g.beginPath();g.moveTo(x,y);g.lineTo(nx,ny);g.stroke();x=nx;y=ny;for(const s of[-1,1]){const l=26+r()*20,b=a*.35+1.25+s*(.35+r()*.75),c=165+Math.floor(r()*80);g.fillStyle='rgb('+Math.floor(c*.86)+','+c+','+Math.floor(c*.62)+')';g.save();g.translate(x,y);g.rotate(b);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(l*.35,-4.6,l,0);g.quadraticCurveTo(l*.35,4.6,0,0);g.fill();g.restore();}}}});
+const YUBAMM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1,side:THREE.DoubleSide}),{key:'yubam',noFlip:true,uniforms:{uLeaf:{value:YUBAMT}},vert:'attribute vec2 aU;varying vec2 vU;',
+  vertMain:`vU=aU;
+  #ifdef USE_INSTANCING
+   {vec3 o=instanceMatrix[3].xyz;float sw=sin(uTime*.9+o.x*.11+o.z*.15)+.5*sin(uTime*2.3+o.x*.7+position.x);transformed.xz+=vec2(.0050,.0036)*sw*position.y*position.y*(1.+uRain*1.4);}
+  #endif`,frag:'uniform sampler2D uLeaf;varying vec2 vU;',
+  color:`{if(vU.x<1.5){vec4 t=texture2D(uLeaf,vU);float d=distance(vWP,cameraPosition),k=mix(.42,.16,smoothstep(25.,190.,d));if(t.a<k)discard;diffuseColor.rgb*=t.rgb/max(t.a,.35)*1.25;diffuseColor.rgb*=.82+.36*vn(vWP.xz*.45+vWP.y*.3);}
+   else{float j=fract(vWP.y/.38);diffuseColor.rgb*=(.80+.3*vn(vec2(vWP.y*2.,(vWP.x+vWP.z)*3.)))*(1.-.35*smoothstep(.06,.02,abs(j-.5)))*(1.+.35*smoothstep(.09,.05,abs(j-.58)));}}`,
+  emissive:'if(vU.x<1.5)totalEmissiveRadiance+=diffuseColor.rgb*.16*(1.-uNight);'});
 /* one long leaf, bent over */
 function yuLeaf(p,x,y,z,a,l,w,up,d,m,c0,c1){const C=new THREE.Color(),A=new THREE.Color(c0),B=new THREE.Color(c1),ca=Math.cos(a),sa=Math.sin(a);let pr=null;for(let i=0;i<=m;i++){const t=i/m,q=l*t,Y=y+up*t-d*t*t,W=w*Math.sin(Math.PI*Math.min(1,.15+t*.85))+.004;C.copy(A).lerp(B,t);const b=p.k;p.v(x+ca*q-sa*W,Y,z+sa*q+ca*W,0,1,0,C);p.v(x+ca*q+sa*W,Y,z+sa*q-ca*W,0,1,0,C);if(pr!==null)p.i.push(pr,b,pr+1,pr+1,b,b+1);pr=b;}}
 Object.assign(TREE_MAKERS,{
-  /* a clump of tall bamboo: bare green canes with their joints, leaning out at the top under all that leaf */
-  yubamboo(r,lo){const p=new Plant(),n=lo?3:7,S=lo?3:5;for(let k=0;k<n;k++){const a=k*2.4+r()*.8,q=.25+Math.sqrt(k/n)*1.35,x=Math.cos(a)*q,z=Math.sin(a)*q,H=9.5+r()*3.6,L=.7+r()*1.5,b=a+(r()-.5)*1.2,rd=.050+r()*.022,at=t=>[x+Math.cos(b)*L*t*t*t,H*t,z+Math.sin(b)*L*t*t*t],c=[0x5f8a34,0x6f9a3e,0x86a04c,0x4f7a30][Math.floor(r()*4)];
-      let u=at(0);u[1]=-.4;for(let i=1;i<=S;i++){const w=at(i/S);p.wood(u,w,rd*(1.12-.75*(i-1)/S)*(lo?1.5:1),rd*(1.08-.8*i/S)*(lo?1.5:1),c,lo?3:5);u=w;}
-      if(!lo)for(let i=1;i<9;i++){const w=at(i/11);p.tube([w[0],w[1]-.018,w[2]],[w[0],w[1]+.018,w[2]],rd*1.22,rd*1.22,5,0xb4bd86);p.mark(0);}
-      const m=lo?2:4;for(let i=0;i<m;i++){const t=lo?.72+i*.24:.56+i*.145,w=at(t),s=(lo?1.55:1.12)*(1-.18*i/m);p.clump(w[0]+(r()-.5)*.9,w[1]+.15,w[2]+(r()-.5)*.9,s,s*.62,s,[0x6f9a3a,0x86ac48,0x5f8c34][(i+k)%3],lo?0:1,r,4.4,13.6);}}return p;},
+  /* a clump of tall bamboo: bare green canes with their joints, leaning out at the top. The leaf is on cards, cut out by a picture of it (YUBAMM) */
+  yubamboo(r,lo){const p=new Plant(),U=[],n=lo?4:8,S=lo?2:3,uv=(u,v)=>{while(U.length<p.k*2)U.push(u,v);},C=new THREE.Color();for(let k=0;k<n;k++){const a=k*2.4+r()*.8,q=.25+Math.sqrt(k/n)*1.5,x=Math.cos(a)*q,z=Math.sin(a)*q,H=9.8+r()*3.6,L=.6+r()*1.7,b=a+(r()-.5)*1.2,rd=(.050+r()*.022)*(lo?1.5:1),at=t=>[x+Math.cos(b)*L*t*t*t,H*t-(t>.9?(t-.9)*3:0),z+Math.sin(b)*L*t*t*t],c=[0x64903a,0x769f44,0x8fa652,0x54823a][Math.floor(r()*4)];
+      let u=at(0);u[1]=-.4;for(let i=1;i<=S;i++){const w=at(i/S);p.tube(u,w,rd*(1.12-.75*(i-1)/S),rd*(1.08-.8*i/S),lo?3:4,c);u=w;}uv(2,0);
+      const m=lo?3:7;for(let i=0;i<m;i++){const t=lo?.62+i*.18:.40+i*.098,w=at(Math.min(1,t)),s=(lo?2.5:1.55)*(1-.25*Math.max(0,t-.6)),A=r()*6.28,dr=.35+r()*.5;for(let e=0;e<2;e++){const B=A+e*1.45,cx=Math.cos(B),sz=Math.sin(B),k0=p.k,sh=.72+.4*(i/m)+r()*.12;C.setRGB(.50*sh,.66*sh,.25*sh);
+          const V=(s0,y,su,sv)=>{p.v(w[0]+cx*s0*s,w[1]+y*s-dr*Math.abs(s0)*s*.5,w[2]+sz*s0*s,cx*s0*.5,.85,sz*s0*.5,C);U.push(su,sv);};V(-.92,-.55,0,0);V(.92,-.55,1,0);V(.92,.55,1,1);V(-.92,.55,0,1);p.i.push(k0,k0+1,k0+2,k0,k0+2,k0+3);}}}
+    p.mark(0);p.UV=U;return p;},
   /* a pine that's had weather: bent trunk, foliage in flat shelves */
   yupine(r,lo){const p=new Plant(),B=0x6a4a38,s=r()<.5?-1:1;const T=[[0,-.5,0],[.35*s,2.2,.1],[-.15*s,4.3,.25],[.75*s,6.2,.05],[1.25*s,7.7,-.1]];for(let i=1;i<T.length;i++)p.wood(T[i-1],T[i],.34-.06*i,.29-.06*i,B,lo?4:7);const L=lo?3:7;for(let k=0;k<L;k++){const t=k/(L-1),i=1+t*2.99,j=Math.floor(i),f=i-j,q=[0,1,2].map(m=>lerp(T[j][m],T[Math.min(4,j+1)][m],f)),a=k*2.5+r(),o=k===L-1?0:1.9-.7*t+r()*.5,x=q[0]+Math.cos(a)*o,z=q[2]+Math.sin(a)*o,y=q[1]+.35+(k===L-1?.4:0);if(!lo&&o)p.wood(q,[x,y-.12,z],.10,.04,B,4);p.clump(x,y,z,lo?2.4:1.75-.35*t,lo?.62:.42,lo?2.4:1.55-.3*t,k%2?0x3f6236:0x50733f,lo?0:1,r,y-.5,y+.5);}return p;},
   yublossom(r,lo){const p=new Plant(),B=0x5a4338,w=r();p.wood([0,-.4,0],[.15,1.7,0],.17,.12,B,lo?4:6);const n=lo?3:9;for(let k=0;k<n;k++){const a=k*2.4+r(),q=lo?.9:.6+r()*1.35,y=3.0+r()*1.4;if(!lo)p.wood([.12,1.5,0],[Math.cos(a)*q,y,Math.sin(a)*q],.07,.02,B,4);p.clump(Math.cos(a)*q,y+.1,Math.sin(a)*q,lo?1.35:.88,lo?.9:.6,lo?1.35:.88,w<.5?[0xf2b6c4,0xf8d0d8,0xeaa0b4][k%3]:[0xf6eee8,0xfbf6f0,0xf0dfe0][k%3],lo?0:1,r,.8,4.6);}return p;},
@@ -135,17 +146,17 @@ Object.assign(TREE_MAKERS,{
   yurock(r,lo){const p=TREE_MAKERS.rock(r,lo);for(let i=0;i<p.k*3;i++)p.c[i]=Math.min(1,p.c[i]*[1.0,1.02,.96][i%3]);return p;}});
 const YUPLANT={yubamboo:12.6,yupine:8.4,yublossom:4.6,yuwillow:7,yucamphor:10,yumaple:5,yubushaz:1.2,yubushfern:1,yubushcane:2.6,yureed:2.4,yurock:1.5};
 Object.assign(TREE_H,YUPLANT);
-yuLater(function*(){for(const k in YUPLANT){TREES[k]=[];for(let v=0;v<3;v++){yield;const s=k.length*977+v*131+k.charCodeAt(3)*31;TREES[k].push({hi:TREE_MAKERS[k](mulberry(s),false).build(),lo:TREE_MAKERS[k](mulberry(s),true).build()});}}
+yuLater(function*(){for(const k in YUPLANT){TREES[k]=[];for(let v=0;v<3;v++){yield;const s=k.length*977+v*131+k.charCodeAt(3)*31;const mk=lo=>{const p=TREE_MAKERS[k](mulberry(s),lo),U=p.UV,g=p.build();if(U)g.setAttribute('aU',new THREE.Float32BufferAttribute(U,2));return g;};TREES[k].push({hi:mk(false),lo:mk(true),mat:k==='yubamboo'?YUBAMM:null});}}
   /* from 400 m off you can't see what's growing under the canes, so nothing's drawn of it */
   for(const k of['yubushfern','yubushcane','yubushaz']){const p=new Plant();p.wood([0,0,0],[0,.4,0],.01,.01,0x4a6228,3);const g=p.build();for(const t of TREES[k])t.lo=g;}});
 /* is there room for something m metres across here? */
 const yuClear=(x,z,m)=>yuEdge(x,z)>m&&plotFree(x,z,1)&&!PADS_NEAR(x,z,4)&&!yuSiteAt(x,z,3)&&yuCutAt(x,z)>6&&!yuBldAt(x,z).some(b=>dmInside(b,x,z,2));
 LANDS.yunhai.items=function*(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*TILE,out=[];if(x0<55900)return out;
-  const mx=x0+250,mz=z0+250,bam=Math.max(yuBamboo(mx,mz),yuBamboo(x0+60,z0+60),yuBamboo(x0+440,z0+60),yuBamboo(x0+60,z0+440),yuBamboo(x0+440,z0+440)),N=bam>.03?1500:360;
+  const mx=x0+250,mz=z0+250,bam=Math.max(yuBamboo(mx,mz),yuBamboo(x0+60,z0+60),yuBamboo(x0+440,z0+60),yuBamboo(x0+60,z0+440),yuBamboo(x0+440,z0+440)),N=bam>.03?1350:360;
   const put=(x,z,kind,size,y,ti_)=>{const k=.82+rand()*.38;out.push({kind,x,y:y-.12,z,rot:rand()*6.28,v:Math.floor(rand()*3),tint:ti_===undefined?rand()*1.0-.5:ti_,size:size*k,sy:kind==='yurock'?.6+.7*rand():1,tilt:kind==='yurock'?rand()*.3:0});};
   for(let k=0;k<N;k++){if(k%50===49)yield;const x=x0+rand()*TILE,z=z0+rand()*TILE,q=rand(),u=rand();if(x<56012)continue;const b=yuBamboo(x,z),h=yuRaw(x,z);if(h>1150)continue;const wet=YUF.wet,lake=YUF.lake,go=YUF.gorge;if(lake>1.4||yuTerr(x,z)!==null)continue;
     if(b>.35){const e=yuEdge(x,z);if(q<.70){if(e>2.6&&yuClear(x,z,2.6))put(x,z,'yubamboo',12.6,groundH(x,z),(u-.5)*.7);}else if(yuClear(x,z,1.6))put(x,z,q<.86?'yubushcane':q<.96?'yubushfern':'yurock',q<.86?2.6:q<.96?1.1:1.2+u,groundH(x,z));continue;}
-    if(yuTea(x,z)>.2||yuPeakAt(x,z)<-4)continue;const pk=yuPeakAt(x,z)<46;
+    if(yuTea(x,z)>.2||yuPeakAt(x,z)<-4||yuField(x,z,h)>.35)continue;const pk=yuPeakAt(x,z)<46;
     if(x<58500&&h>850){/* the plateau's edge: grass, stones, a few bent pines */if(q<.10&&yuClear(x,z,7))put(x,z,u<.6?'yurock':'yupine',u<.6?1+u*3:6.5,groundH(x,z));continue;}
     if(wet>.25){if(q<.55&&wet<.95&&yuClear(x,z,5)){const y=groundH(x,z);if(yuWater(x,z)===null)put(x,z,q<.2?'yuwillow':q<.45?'yureed':'yurock',q<.2?8:q<.45?2.3:1+u,y);}else if(q>.75&&wet>.9&&lake<0&&yuWater(x,z)===null)put(x,z,'yureed',2.4,groundH(x,z));continue;}
     const wood=smooth(.0,.34,gnoise(x/330+4,z/330+1)+(h>560?.22:0)+(go>.2||pk?.5:0)-(h>980?.25:0)),t=PLACES.find(p=>p.land==='yunhai'&&Math.hypot(p.x-x,p.z-z)<p.R*1.05);if(q>(t?.40:.10+.75*wood))continue;if(!yuClear(x,z,t?4:5.5))continue;const y=groundH(x,z);
@@ -158,7 +169,7 @@ LANDS.yunhai.items=function*(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=
 const YUAV=new Map();
 yuLater(function*(){const r=mulberry(4711);for(const R of YUROADS){if(R.rope||!/^Y[124]$/.test(R.name))continue;yield;for(let s=20;s<R.len-20;s+=R.name==='Y2'?17:14){const p=roadAlong(R,s);if(p.y>540)continue;const t=PLACES.find(q=>q.land==='yunhai'&&Math.hypot(q.x-p.x,q.z-p.z)<q.R*.9);if(t||gnoise(s/210,R.len)<-.12)continue;for(const e of[-1,1]){const o=R.half+4.4+r(),x=p.x-p.tz*e*o,z=p.z+p.tx*e*o,k=r();if(yuEdge(x,z)<3.6||yuWater(x,z)!==null||yuSiteAt(x,z,2)||yuCutAt(x,z)<6||yuPeakAt(x,z)<3||PADS_NEAR(x,z,3))continue;const y=groundH(x,z);if(Math.abs(y-p.y)>2.2)continue;const kind=R.name==='Y2'?'yuwillow':'yublossom';yuTile(YUAV,x,z,{kind,x,y:y-.1,z,rot:k*6.28,v:Math.floor(k*3),tint:k*.6-.3,size:(kind==='yuwillow'?7.4:5)*(.85+.3*r())});}}}});
 /* grass: long and soft on the plain, tawny on the plateau, none under the canes or in the paddies */
-LANDS.yunhai.grass=(x,y,z,r,col)=>{const v=r(),b=yuBamboo(x,z);if(yuTerr(x,z)!==null||yuCutAt(x,z)<7||yuWater(x,z)!==null)return 0;yuRaw(x,z);if(YUF.lake>-1||yuTea(x,z)>.3&&v>.25||yuSiteAt(x,z,0)||b>.5&&v>.16||yuPeakAt(x,z)<0)return 0;if(yuBldAt(x,z).some(q=>dmInside(q,x,z,.3)))return 0;const t=Math.hypot(x-67000,z+28500);if(t<760&&v>.35)return 0;
+LANDS.yunhai.grass=(x,y,z,r,col)=>{const v=r(),b=yuBamboo(x,z);if(yuTerr(x,z)!==null||yuCutAt(x,z)<7||yuWater(x,z)!==null)return 0;yuRaw(x,z);{const f=yuField(x,z);if(f>.55){col.setRGB(.27,.42,.10).multiplyScalar(.75+v*.5);return v<.5?0:.24+.12*v;}if(f>.3)return 0;}yuRaw(x,z);if(YUF.lake>-1||yuTea(x,z)>.3&&v>.25||yuSiteAt(x,z,0)||b>.5&&v>.16||yuPeakAt(x,z)<0)return 0;if(yuBldAt(x,z).some(q=>dmInside(q,x,z,.3)))return 0;const t=Math.hypot(x-67000,z+28500);if(t<760&&v>.35)return 0;
   if(y>850&&x<58600)col.setRGB(.47,.42,.23);else if(YUF.wet>.4)col.setRGB(.36,.42,.18);else col.setRGB(.25,.38,.13);col.multiplyScalar(.75+v*.55);const f=r();if(f<.035&&y<850)col.setRGB(...[[.95,.90,.55],[.90,.88,.86],[.80,.45,.62]][Math.floor(f*85)%3]);return(y>850&&x<58600?.34:.40)+v*.34;};
 
 /* ---- 8. tea, in rows along the contours, within reach of you. Further off the shader paints the same rows ---- */
