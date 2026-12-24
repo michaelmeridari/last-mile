@@ -11,6 +11,8 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['24 December',"Yunhai opens its gate","At the far end of Altanuur: peaks in the cloud, rice terraces, and the old capital, Lanshu. Visas are £40 at the great gate. The Quiet City is still being dusted, and more doors open soon."],
+  ['24 December',"Noodles at The Long Answer","Hanlo needs hands on Lantern Street in Lanshu. Pull them, boil them, build the bowl. Or sit down and let somebody else do it."],
   ['24 December',"Altanuur","Grass, sky and one long road. Take the N5 out of Edelfirn or the S5 out of Vignola. Three small towns, a canyon, a salt lake, hot springs and herds that run along beside you. No visa. Take a coat, and fill up when you can."],
   ['24 December',"One More Parcel","A short Christmas film at the Royal Fleapit, on until Twelfth Night. A courier, a late delivery, and a sleigh that won't start."],
   ['24 December',"Laptops","A Moorhen for any home or hotel room that wants one. Find the desk, get it out, put it away again if somebody objects. There are a few along the wall in every games shop too."],
