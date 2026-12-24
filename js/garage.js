@@ -3,7 +3,7 @@
    and loses its puff, and at 100 the engine gives up and Recovery tows you to a garage. */
 P.dmg=P.dmg||0;P.loan=P.loan||0;
 const dmgWord=()=>{const d=P.dmg;return d<5?'Like new':d<35?'A few scrapes':d<65?'Knocked about, and smoking a bit':d<85?'In a bad way. Get it to a garage':d<100?'On its last legs':'The engine has given up';};
-const dmgPower=()=>P.dmg<65?1:lerp(.86,.45,(P.dmg-65)/35);
+const dmgPower=()=>P.dmg<65?ofGood()?1.04:1:lerp(.86,.45,(P.dmg-65)/35);   /* ofGood: you mended it yourself, less than a day ago (ownfix.js) */
 /* it coughs when it's really poorly */
 let _cough=0;const engineOk=()=>P.dmg<100&&_cough<=0;
 function bikeHurt(n){if(P.inside||P.foot&&n<10)return;const b=P.dmg;P.dmg=clamp(b+n*(.85+Math.random()*.3),0,100);
@@ -26,6 +26,7 @@ function garageMenu(){const sh=P.inside,far=Math.hypot(P.pos.x-sh.x,P.pos.z-sh.z
   else{const c=repairCost(),p=Math.round(c*.45/5)*5;L.push({label:'Full repair',sub:dmgWord()+'. We\'ll have it like new',price:'£'+c,off:P.cash<c,why:'You can\'t cover that. There\'s a bank in Aldbury',act:work(0,c,'Bike repaired')});
     if(d>40)L.push({label:'Patch it up',sub:'Enough to get you home. It\'ll still look a state',price:'£'+p,off:P.cash<p,why:'You can\'t cover that either',act:work(30,p,'Bike patched up')});
     if(d>=65&&P.cash<p)L.push({label:'Bodge it, on the slate',sub:'We\'ll get it running. You owe us',price:'£'+Math.round(p*1.3),act:work(60,Math.round(p*1.3),'Bodged repair, on the slate')});}
+  L.push(...ownFixRow(sh));
   L.push({label:'Respray',sub:'Any colour you like, as long as we\'ve got it',price:'£60',off:P.cash<60,why:'Not enough cash',act:()=>openMenu('What colour?',nvPaints(BIKECOLS.map(([n,c],i)=>({label:n,sub:i===COOP.col?'That\'s what it is now':'',tag:' ',col:'#fff',off:i===COOP.col,act:()=>{P.cash-=60;ledger('Respray',-60);closeBoard();blackout(()=>{COOP.col=i;try{localStorage.setItem('lm-col',i);}catch(_){}paintOwnBike();note('Bank','£60 · Respray, '+n.toLowerCase());});}}))))});
   if(FLT.own.length>1)L.push({label:'Your bikes',sub:'Leave this one with us and take another',price:'Free',act:()=>myBikesMenu(garageMenu)});
   L.push({label:'Tune the bike',sub:'Acceleration, top speed, braking, handling, turning',price:'From £90',act:()=>tuneMenu()});

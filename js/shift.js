@@ -29,7 +29,7 @@
         jobOut, jobIn  only if it hands out parcels (P.job.shift = this place's id): the numbers that describe one, and back again
         board     () the best scores have changed
         late      (dt) every frame, once the camera's been placed; top ()=> [prompt, what E does] when it comes before everything else, skis included
-        place     (add,way) its symbol on the map; apron:false for no apron; flour:false for clean hands
+        place     (add,way) its symbol on the map; apron:false for no apron; bib:'blue' for the garages' one; flour:false for clean hands
    2. When a ticket's dealt with, whoever did it calls shiftDone(i, q, pay, tip). q is 0 to 100. Everybody on the shift hears.
    3. shiftWork({...}) holds you at a bench with your hands out and turns the mouse into a hand: see below.
    4. SHF.hand={k,d} puts something in your arms that your mate can see too. CARRY[k]={w,y} says how wide it is and how high.
@@ -118,16 +118,43 @@ const warmMat=o=>new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSi
    float s=pow(max(0.,dot(n,normalize(l+v))),42.)*.55+pow(max(0.,dot(n,normalize(l2+v))),24.)*.22;vec3 o=(c*vec3(1.05,.99,.90)*d+vec3(1.,.93,.8)*s*wet)*mix(1.,.92,uN);o=mix(o,1.-exp(-o*1.5),smoothstep(.45,1.,max(o.r,max(o.g,o.b))));gl_FragColor=vec4(o,1.);}`});
 let _hMat=null;const handMat=()=>_hMat||(_hMat=warmMat({gl:0}));
 /* your own two hands, bare, for close work. fpHands is made the first time you need it */
-let fpHands=null;const floury=()=>!SHF.on||SHF.on.job.flour!==false;const _hm=new THREE.Matrix4(),_h0=new THREE.Vector3(),_h1=new THREE.Vector3(),_h2=new THREE.Vector3(),_hF=new THREE.Vector3(),_hU=new THREE.Vector3(),_hP=new THREE.Vector3(),_h3=new THREE.Vector3(),_h4=new THREE.Vector3(),_h5=new THREE.Vector3();
+let fpHands=null;const floury=()=>!(SHF.work&&SHF.work.own)&&(!SHF.on||SHF.on.job.flour!==false);const _hm=new THREE.Matrix4(),_h0=new THREE.Vector3(),_h1=new THREE.Vector3(),_h2=new THREE.Vector3(),_hF=new THREE.Vector3(),_hU=new THREE.Vector3(),_hP=new THREE.Vector3(),_h3=new THREE.Vector3(),_h4=new THREE.Vector3(),_h5=new THREE.Vector3();
 function makeFpHands(){fpHands=[0,1].map(i=>{const s=i?1:-1,p=new Tint([C_SKIN,C_SKIN.clone().multiplyScalar(.93)]);pkHand(p,s,0,0,0,BUILDS[LOOK[0]].hand*1.04,0,1,true);p.geo(new THREE.SphereGeometry(1,14,10),C=>C.copy(C_SKIN),new THREE.Matrix4().makeScale(.0200,.040,.0285).setPosition(0,.004,0));      /* the wrist, solid */
     /* a dusting of flour on the fingers */
     const g=p.build(),C_=g.attributes.color,Q=g.attributes.position;for(let q=0;q<C_.count;q++){const y=Q.getY(q),n=floury()?.30*smooth(-.055,-.15,y)+.10*Math.max(0,vnoise(Q.getX(q)*170+4,Q.getZ(q)*170+y*90)-.4):0;C_.setXYZ(q,lerp(C_.getX(q),.95,n),lerp(C_.getY(q),.92,n),lerp(C_.getZ(q),.87,n));}
     const m=new THREE.Mesh(g,handMat());m.frustumCulled=false;m.visible=false;scene.add(m);return m;});fpHands.build=LOOK[0];fpHands.fl=floury();}
-const HANDS={l:[0,0,0],r:[0,0,0],lt:0,rt:0};
+/* ---- a hand with something in it. Fingers go round a handle of radius r that runs along y, thumb end up; the palm's on the +z side and the forearm
+   leaves at an angle phi: 0 is square to the handle, as with a hammer, 60 degrees is nearly in line with it, as with a screwdriver.
+   'pinch' is thumb and finger on something small at 0,0,0, with the arm going off along +z. The right hand; the left is this one mirrored ---- */
+const _gripG={};
+/* gl: whose gloves, for somebody else's hand; without it it's your own bare one */
+function gripGeo(kind,r,phi,gl){const GV=gl===undefined||GLOVES[gl].bare?null:GLOVES[gl],id=[LOOK[0],kind,Math.round(r*500),Math.round(phi*5),GV?gl:'-'].join();if(_gripG[id])return _gripG[id];const p=new GB(),S=(GV?GV.a:C_SKIN).clone(),CU=GV?(GV.b||GV.a).clone():S,D=S.clone().multiplyScalar(.90),N=GV?S:S.clone().lerp(new THREE.Color(1,.86,.80),.45),k=BUILDS[LOOK[0]].hand*1.0,ball=(c,rx,ry,rz,col)=>p.geo(new THREE.SphereGeometry(1,14,10),col||S,new THREE.Matrix4().makeScale(rx,ry===undefined?rx:ry,rz===undefined?rx:rz).setPosition(...c)),
+    run=(L,a,b)=>{const n=L.length-1;for(let i=0;i<n;i++){const u=lerp(a,b,i/n),v=lerp(a,b,(i+1)/n);p.tube(L[i],L[i+1],u,v,12,S);ball(L[i+1],v*1.01);}ball(L[0],a*1.03);};
+  if(kind==='pinch'){const f=.0082*k;run([[.004,.026,.066],[.006,.034,.036],[.003,.018,.012],[.001,.006,.002]],f*1.12,f*.86);ball([.0005,.0085,-.0012],f*.62,f*.75,f*.30,N);[[.022,1],[.040,.96],[.056,.84]].forEach(([x,q])=>run([[x,.022,.066],[x+.001,.024,.066-.034*q],[x+.001,.001,.066-.046*q],[x-.001,-.014,.066-.028*q]],f*1.12*q,f*.9*q));
+    run([[.004,-.004,.084],[-.012,-.016,.048],[-.006,-.013,.020],[0,-.0065,.002]],f*1.45,f*1.0);ball([.029,.012,.092],.036*k,.0165*k,.036*k);ball([.010,.0,.092],.020*k,.016*k,.026*k);p.tube([.026,.010,.108],[.024,.004,.175],(GV?.036:.0265)*k,(GV?.041:.0270)*k,18,CU);return _gripG[id]=p.build();}
+  const f=.0090*k,R=r+f*.92,pz=r+.0165*k,a1=Math.min(4.55,.55+.098*k/R),pt=(a,d,y)=>[Math.sin(a)*d,y,Math.cos(a)*d];
+  /* four fingers: out of the knuckles, round the front and back in under the thumb */
+  [[.0315,.98],[.0110,1.05],[-.0100,1.0],[-.0295,.86]].forEach(([y,q],j)=>{const L=[[.027*k,y*k,pz+.002]];for(let i=0;i<=5;i++){const a=lerp(.62*Math.PI*.62,a1*(.90+.10*q),i/5);L.push(pt(a,R*(i===0?1.10:1),(y-.0035*i/5)*k));}run(L,f*1.10*q,f*.84*q);const e=pt(a1*(.90+.10*q),R+f*.55,(y-.0035)*k);ball(e,f*.55,f*.55,f*.55,N);ball([.031*k,y*k,pz+.004],f*1.18*q,f*1.12*q,f*1.10*q,D);});
+  /* thumb: along the handle if the arm's behind it, over the fingers if it isn't */
+  const t=clamp(phi/1.0,0,1);run([[-.016*k,.012*k,pz+.004],[-(R*.80+.010),lerp(.042,.040,t)*k,pz*.62],pt(-lerp(2.05,1.55,t),R+f*.35,lerp(.0475,.066,t)*k),pt(-lerp(2.95,1.75,t),R+f*lerp(.9,.1,t),lerp(.047,.090,t)*k)],f*1.50,f*1.02);
+  /* the palm, the ball of the thumb, the heel, and the wrist */
+  const dy=-Math.sin(phi),dz=Math.cos(phi),c=[.004*k,-.002*k,pz+.007],w=u=>[c[0],c[1]+dy*u,c[2]+dz*u];ball([.006*k,.001,pz+.004],.031*k,.041*k,.0155*k);ball([-.013*k,.010*k,pz+.006],.018*k,.028*k,.0165*k);ball(w(.030),.0285*k,.0290*k,.0255*k);p.tube(w(.016),w(.062),.0275*k,.0262*k,18,S);p.tube(w(.062),w(.135),(GV?.034:.0262)*k,(GV?.040:.0275)*k,18,CU);return _gripG[id]=p.build();}
+let gripM=null;const _gX=new THREE.Vector3(),_gY=new THREE.Vector3(),_gZ=new THREE.Vector3(),_gD=new THREE.Vector3(),_gP=new THREE.Vector3();
+/* q: {p where [u, height, w], ax which way the thumb end points, r, k 'pinch' or nothing, roll: turned about the handle, hi: how far off square the arm may be} */
+function poseGrip(W,c,i,q,e){const s=i?1:-1;if(!gripM)gripM=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.BufferGeometry(),handMat());m.frustumCulled=false;m.visible=false;scene.add(m);return m;});const m=gripM[i];_gP.set(...W.at(...q.p));const pin=q.k==='pinch';if(!pin)_gY.set(...W.at(q.p[0]+q.ax[0],q.p[1]+q.ax[1],q.p[2]+q.ax[2])).sub(_gP).normalize();
+  _h0.set(...W.at(e[0]+s*.27,e[1]-.40,e[2]-.10));{const d=_h0.distanceTo(_gP),r=W.reach||.58;if(d>r)_h0.lerp(_gP,(d-r)/d*.92);}_gD.subVectors(_h0,_gP);_hP.set(s*.8,-.55,.3);let phi=0;
+  /* twice: the arm goes where the hand wants it, then the hand lies in line with the arm */
+  for(let n=0;n<3;n++){_gD.normalize();if(pin){_gZ.copy(_gD);_gX.crossVectors(_sUp,_gZ).normalize();_gY.crossVectors(_gZ,_gX);phi=0;}
+    else{const a=_gD.dot(_gY);phi=clamp(Math.asin(clamp(-a,-1,1)),-.35,q.hi===undefined?.55:q.hi);_gZ.copy(_gD).addScaledVector(_gY,-a).normalize();if(q.roll)_gZ.applyAxisAngle(_gY,q.roll);_gX.crossVectors(_gY,_gZ);}
+    if(pin)_h1.copy(_gP).addScaledVector(_gZ,.170).addScaledVector(_gX,s*.024);else{phi=Math.round(phi*5)/5;_h1.copy(_gP).addScaledVector(_gZ,(q.r||.014)+.0235+Math.cos(phi)*.118).addScaledVector(_gY,-Math.sin(phi)*.118);}
+    c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);bend(c.sho[i],c.wr[i],ARM[0]*1.12,ARM[1]*1.12,_hP,c.j);_gD.copy(c.j).applyMatrix4(c.g.matrixWorld).sub(_gP);}
+  m.geometry=gripGeo(pin?'pinch':'fist',q.r||.014,phi);_cX.copy(_gX).multiplyScalar(s);_cm.makeBasis(_gX,_gY,_gZ);m.quaternion.setFromRotationMatrix(_cm);m.scale.set(s,1,1);m.position.copy(_gP);m.visible=true;c.mitt[i].visible=false;courierArm(c,i,c.j);for(const l of[c.ua[i],c.fa[i]]){l.material=handMat();l.scale.x*=.80;l.scale.z*=.80;}}
+/* rg, lg: a grip for that hand (poseGrip) instead of the open one */
+const HANDS={l:[0,0,0],r:[0,0,0],lt:0,rt:0,rg:null,lg:null};
 /* put the forearms and hands where the bench wants them; called once the camera's in place */
 function poseHands(W){const c=MYSELF&&MYSELF.walk;if(!c)return;if(!fpHands||fpHands.build!==LOOK[0]||fpHands.fl!==floury()){if(fpHands)for(const m of fpHands){scene.remove(m);m.geometry.dispose();}makeFpHands();}
-  HANDS.lt=HANDS.rt=.55;HANDS.l=[-.24,.04,.16];HANDS.r=[W.cu,.045,W.cw];W.hands&&W.hands(HANDS);c.g.updateMatrixWorld();_hm.copy(c.g.matrixWorld).invert();
-  for(const i of[0,1]){const s=i?1:-1,H=i?HANDS.r:HANDS.l,tilt=i?HANDS.rt:HANDS.lt,e=W.eye,ct=Math.cos(tilt),st=Math.sin(tilt);
+  HANDS.lt=HANDS.rt=.55;HANDS.l=[-.24,.04,.16];HANDS.r=[W.cu,.045,W.cw];HANDS.rg=HANDS.lg=null;W.hands&&W.hands(HANDS);c.g.updateMatrixWorld();_hm.copy(c.g.matrixWorld).invert();
+  for(const i of[0,1]){const gq=i?HANDS.rg:HANDS.lg;if(gripM)gripM[i].visible=false;if(gq){fpHands[i].visible=false;poseGrip(W,c,i,gq,W.eye);continue;}const s=i?1:-1,H=i?HANDS.r:HANDS.l,tilt=i?HANDS.rt:HANDS.lt,e=W.eye,ct=Math.cos(tilt),st=Math.sin(tilt);
     _h0.set(...W.at(e[0]+s*.27,e[1]-.40,e[2]-.10));_h1.set(...W.at(...H));{const d=_h0.distanceTo(_h1);const r=W.reach||.58;if(d>r)_h0.lerp(_h1,(d-r)/d*.92);}   /* leaning in for the far things */
     /* the hand points from the shoulder to what it's doing, tipped down by `tilt` */
     _hF.subVectors(_h1,_h0);_hF.y=0;_hF.normalize();_h2.copy(_hF).multiplyScalar(ct);_h2.y-=st;_hU.copy(_hF).multiplyScalar(st);_hU.y+=ct;
@@ -171,10 +198,10 @@ function shiftRules(S,dt){const j=S.job,c=j.at(),d=Math.hypot(bodyX()-c.x,bodyZ(
   else{const far=d>260;if(!S.warn&&!far)toast(j.who,'"Oi! Shift\'s not over."');S.warn+=dt;if(far||S.warn>22){clockOff('left');return;}}
   if(S.t>j.len&&(!openTickets().length||S.t>j.len+j.more))clockOff('done');}
 /* then, once the camera's been placed: the view from the bench */
-function shiftEye(dt){for(const j of JOBS_)if(j.close&&j.late)j.late(dt);const W=SHF.work;if(!!W!==SHF.low){SHF.low=!!W;$('prompt').classList.toggle('low',SHF.low);}if(fpHands&&!W&&fpHands[0].visible){for(const m of fpHands)m.visible=false;for(const m of[...MYSELF.walk.ua,...MYSELF.walk.fa])m.material=courierMat;}
-  for(const m of COOP.mates.values())shiftApron(m.walk,!!(m.s.shf&&m.s.foot&&m.s.shf.job.apron!==false));if(MYSELF)shiftApron(MYSELF.walk,!!SHF.on&&P.foot&&SHF.on.job.apron!==false);
+function shiftEye(dt){for(const j of JOBS_)if(j.close&&j.late)j.late(dt);const W=SHF.work;if(!!W!==SHF.low){SHF.low=!!W;$('prompt').classList.toggle('low',SHF.low);}if(fpHands&&!W&&(fpHands[0].visible||fpHands[1].visible||gripM&&(gripM[0].visible||gripM[1].visible))){if(gripM)for(const m of gripM)m.visible=false;for(const m of fpHands)m.visible=false;for(const m of[...MYSELF.walk.ua,...MYSELF.walk.fa])m.material=courierMat;}
+  for(const m of COOP.mates.values())shiftApron(m.walk,!!(m.s.shf&&m.s.foot&&m.s.shf.job.apron!==false||m.s.foot&&m.s.raw&&m.s.raw.OF===1),m.s.shf?m.s.shf.job.bib:'blue');if(MYSELF)shiftApron(MYSELF.walk,P.foot&&(!!SHF.on&&SHF.on.job.apron!==false||!!W&&!!W.own),SHF.on?SHF.on.job.bib:'blue');
   if(!W)return;
-  if(!P.foot||!SHF.on||(W.sh.open?!!P.inside:P.inside!==(W.sh.in||W.sh))||CINE.sit||W.t>.35&&!paused&&!boardOpen&&!phoneOpen&&['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k])){leaveWork();return;}
+  if(!P.foot||!SHF.on&&!W.own||(W.sh.open?!!P.inside:P.inside!==(W.sh.in||W.sh))||CINE.sit||W.t>.35&&!paused&&!boardOpen&&!phoneOpen&&['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k])){leaveWork();return;}
   W.t+=dt;const k=smooth(0,.38,W.t);{const f=W.at(0,0,-(W.back||.38));FT.x=f[0];FT.z=f[2];}FT.hop=0;FT.y=W.sh.y;FT.yaw=W.sh.g.rotation.y+W.yaw;
   const e=W.at(W.eye[0]+W.cu*.10,W.eye[1],W.eye[2]),l=W.at(W.look[0]+W.cu*.10,W.look[1],W.look[2]+(W.cw-W.look[2])*.10),dx=l[0]-e[0],dy=l[1]-e[1],dz=l[2]-e[2];
   rig.position.set(lerp(rig.position.x,e[0],k),lerp(rig.position.y,e[1],k),lerp(rig.position.z,e[2],k));
@@ -184,12 +211,14 @@ function shiftEye(dt){for(const j of JOBS_)if(j.close&&j.late)j.late(dt);const W
   if(SHF.work)poseHands(W);}
 /* a bib apron over whatever you're wearing, and the delivery bag on its hook */
 const _apr={};
-function shiftApron(c,on){if(!on){if(c.apron&&c.apron.visible){c.apron.visible=false;if(c.bag)c.bag.visible=true;}return;}if(c.bag)c.bag.visible=false;const f=c.kit.look[0];
-  if(!c.apron||c.apron.userData.f!==f){if(c.apron)c.torso.remove(c.apron);let g=_apr[f];if(!g){const p=new Tint(),T=BUILDS[f].T,A=new THREE.Color(0x8f2f24),B=new THREE.Color(0xf0e6d0),on=(x,y,o)=>pkOn(T,x,y,o);
+/* kind: a job's `bib`. 'blue' is the garages', with a spanner on it; without one it's the pizzerias' red */
+function shiftApron(c,on,kind){kind=kind||'';if(!on){if(c.apron&&c.apron.visible){c.apron.visible=false;if(c.bag)c.bag.visible=true;}return;}if(c.bag)c.bag.visible=false;const f=c.kit.look[0];
+  if(!c.apron||c.apron.userData.f!==f+kind){if(c.apron)c.torso.remove(c.apron);let g=_apr[f+kind];if(!g){const p=new Tint(),T=BUILDS[f].T,A=new THREE.Color(kind?0x2c4f7c:0x8f2f24),B=new THREE.Color(0xf0e6d0),on=(x,y,o)=>pkOn(T,x,y,o);
       pkPatch(p,(u,v)=>on(u*lerp(.150,.085,smooth(.42,.80,v)),lerp(-.045,.345,v),.016),10,10,A);pkPatch(p,(u,v)=>{const y=lerp(-.36,-.045,v);return[u*lerp(.185,.150,v),y,-lerp(.178,.150,v)*Math.sqrt(1-.30*u*u)];},10,4,A);
-      pkPatch(p,(u,v)=>on(u*.085,lerp(.333,.346,v),.0175),6,1,B);pkPatch(p,(u,v)=>on(u*.040*(.08+.92*v),lerp(.185,.258,v),.0185),4,4,new THREE.Color(0xe8b04a));pkPatch(p,(u,v)=>on(u*.042,lerp(.252,.270,v),.0195),4,1,new THREE.Color(0xb87a34));for(const[x,y]of[[-.014,.243],[.016,.238],[.0,.218]])pkPatch(p,(u,v)=>on(x+u*.0055,y+(v-.5)*.011,.0205),1,1,A);
-      for(const s of[-1,1])pkPatch(p,(u,v)=>on(s*lerp(.078,.060,v)+u*.009,lerp(.338,.432,v),.0165),1,6,A);g=_apr[f]=p.build();}
-    c.apron=new THREE.Mesh(g,courierMat);c.apron.frustumCulled=false;c.apron.userData.f=f;c.torso.add(c.apron);}
+      pkPatch(p,(u,v)=>on(u*.085,lerp(.333,.346,v),.0175),6,1,B);if(kind){const M=new THREE.Color(0xb8c0c8),bar=(a,b,w)=>pkPatch(p,(u,v)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l;return on(lerp(a[0],b[0],v)-u*w*nx,lerp(a[1],b[1],v)-u*w*ny,.0190);},1,4,M);bar([-.020,.196],[.016,.238],.0052);bar([.010,.236],[.013,.254],.0045);bar([.016,.231],[.034,.236],.0045);bar([-.032,.189],[-.017,.200],.0085);
+        /* a pocket across the front, and its hem */const E=new THREE.Color(0x24426a);pkPatch(p,(u,v)=>on(u*.105,lerp(.020,.125,v),.0185),8,3,E);pkPatch(p,(u,v)=>on(u*.106,lerp(.118,.127,v),.0205),8,1,B);}else{pkPatch(p,(u,v)=>on(u*.040*(.08+.92*v),lerp(.185,.258,v),.0185),4,4,new THREE.Color(0xe8b04a));pkPatch(p,(u,v)=>on(u*.042,lerp(.252,.270,v),.0195),4,1,new THREE.Color(0xb87a34));for(const[x,y]of[[-.014,.243],[.016,.238],[.0,.218]])pkPatch(p,(u,v)=>on(x+u*.0055,y+(v-.5)*.011,.0205),1,1,A);}
+      for(const s of[-1,1])pkPatch(p,(u,v)=>on(s*lerp(.078,.060,v)+u*.009,lerp(.338,.432,v),.0165),1,6,A);g=_apr[f+kind]=p.build();}
+    c.apron=new THREE.Mesh(g,courierMat);c.apron.frustumCulled=false;c.apron.userData.f=f+kind;c.torso.add(c.apron);}
   c.apron.visible=true;}
 
 /* ---- E, and the line at the bottom ---- */
