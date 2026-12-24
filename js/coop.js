@@ -123,7 +123,7 @@ function crewIn(n){
   tell('dispatch',[n+' has clocked on.'+(told('crew')?'':' {g} to beep or wave, {j} to ride along on their delivery, and {u} to catch them up. How far off they are is on your phone\'s home screen.')]);}
 /* two of you given the same hotel room, or two bikes left in the same spot: whoever came second moves over */
 function sortOut(){
-  if(P.room)for(const s of COOP.peers.values())if(awake(s)&&s.room===P.room&&(s.inAt<COOP.inAt||s.inAt===COOP.inAt&&s.name<COOP.name)){P.room=0;if(P.foot&&(P.inside===INN||NVIN.inn&&P.inside===NVIN.inn.in||DMSW.inn&&P.inside===DMSW.inn.in)){blackout(toHotel);return;}P.room=myRoom().n;break;}
+  if(P.room)for(const s of COOP.peers.values())if(awake(s)&&s.room===P.room&&(s.inAt<COOP.inAt||s.inAt===COOP.inAt&&s.name<COOP.name)){P.room=0;if(P.foot&&(P.inside===INN||NVIN.inn&&P.inside===NVIN.inn.in||DMSW.inn&&P.inside===DMSW.inn.in||DMSW.tinn&&P.inside===DMSW.tinn.in)){blackout(toHotel);return;}P.room=myRoom().n;break;}
   if(!P.foot||AB.bike>=0||Math.abs(P.v)>.1)return;const clash=(x,z)=>[...COOP.mates.values()].find(m=>m.s.fer<0&&Math.abs(m.s.v)<.3&&Math.hypot(m.s.x-x,m.s.z-z)<1.1),m=clash(P.pos.x,P.pos.z);
   if(!m||!(m.s.t0<COOP.t0||m.s.t0===COOP.t0&&m.s.name<COOP.name))return;
   for(let n=0;n<HROOMS.length;n++){const b=hotelBay(n);if(Math.hypot(b.x-P.pos.x,b.z-P.pos.z)<12&&!clash(b.x,b.z)){P.pos.set(b.x,surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;return;}}

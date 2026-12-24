@@ -38,7 +38,7 @@ function dmLifeState(){const L=DMLK.filter(k=>DMSW.m[k]&&DMSW.m[k].n);if(!L.leng
 function dmLifeHeard(a){if(!Array.isArray(a)||a.length<5)return;const it=(v,m)=>Math.floor(num(v,0,m,0)),k=DMLK[it(a[0],DMLK.length-1)],n=it(a[1],1e9),m=[2,3,4].map(i=>it(a[i],2**48-1)),s=dmSwOf(k),w=l=>l[0]+l[1]*7+l[2]*31;if(n>s.n||n===s.n&&w(m)>w(s.m)){s.n=n;s.m=m;}}
 
 /* ---- waking up there ---- */
-const innName=()=>NVIN.pick==='dalmalio'?'the Rondine':NVIN.pick==='norvale'?'the Golden Chamois':'the Lantern';
+const innName=()=>NVIN.pick==='tortanya'?'the Long Verandah':NVIN.pick==='dalmalio'?'the Rondine':NVIN.pick==='norvale'?'the Golden Chamois':'the Lantern';
 const dmHomeHere=()=>{const h=myHome();return!!(h&&h.dm);};
 /* by the building's front, with your bike, until it's been put up: a country you're set down in is under its cover for as long as that takes */
 function dmWait(k,b,fn){P.pos.set(b.x,surfaceH(b.x,b.z,b.y),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw,nx:b.x,nz:b.z,nyaw:b.yaw,t:.7});P.foot=true;P.inside=null;FT.x=b.x+Math.cos(b.yaw)*1.4;FT.z=b.z-Math.sin(b.yaw)*1.4;FT.y=undefined;FT.stair=FT.lx=FT.lz=undefined;FT.yaw=b.yaw;lookYaw=lookPitch=0;trafficFill=true;DMSW.wake={k,fn,x:b.x,z:b.z};return true;}

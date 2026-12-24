@@ -247,7 +247,7 @@ function ttColour(x,z,h,sl,C){const n=vnoise(x/95,z/95),m=vnoise(x/330+4,z/330),
 addLand({k:'tortanya',name:'Tortanya',...TTB,flag:[0x1d6f74,0xf0c04a,0xb24a2a],raw:ttRaw,ground:ttGround,colour:ttColour,top:2300,ownSigns:true,fw:-.3,farS:150,
   edge:(x,z)=>{const e=ttEdge(x,z);if(e<34)return e;ttRaw(x,z);return TTF.e<14?0:e;},water:ttWater,
   /* back on your feet: in the yard at Halumeca, or on the nearest trail if you're a long way out */
-  stuck(){if(thHomeHere())return false;const x=bodyX(),z=bodyZ();if(x<-5200){let b=null,bd=1e12;for(const r of TTROADS)if(!r.rope)for(let i=4;i<r.n-4;i+=3){const p=r.pts[i],d=(p.x-x)**2+(p.z-z)**2;if(d<bd&&!p.ford){bd=d;b=p;}}return!!b&&dmDrop(b.x,b.z,Math.atan2(-b.tx,-b.tz),b.y);}
+  stuck(){if(thHomeHere())return false;if(bodyX()>-5200&&thInn())return true;const x=bodyX(),z=bodyZ();if(x<-5200){let b=null,bd=1e12;for(const r of TTROADS)if(!r.rope)for(let i=4;i<r.n-4;i+=3){const p=r.pts[i],d=(p.x-x)**2+(p.z-z)**2;if(d<bd&&!p.ford){bd=d;b=p;}}return!!b&&dmDrop(b.x,b.z,Math.atan2(-b.tx,-b.tz),b.y);}
     const l=LOCS.find(l=>l.depotName==='Halumeca Depot'),c=l&&COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-l.x,c.cz-l.z)<60);return!!l&&dmDrop(c?c.cx:l.x,c?c.cz:l.z,c?Math.atan2(-c.s.ox,-c.s.oz):l.yaw,l.y);},
   plate:[0x1f7a48,0xf4f1e6],roads:tortanyaRoads,plots:()=>ttPlots(),row:()=>null,
-  files:['js/ttland.js','js/tttown.js','js/ttrooms.js','js/tthomes.js'],stubs:{updateTortanya(){}}});
+  files:['js/ttland.js','js/tttown.js','js/ttrooms.js','js/tthomes.js','js/ttinn.js'],stubs:{updateTortanya(){}}});

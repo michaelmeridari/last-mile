@@ -20,7 +20,7 @@ let VISA=null,WALLET=[];
    return{id,title,sub:S(c.sub,60),col:/^#[0-9a-f]{6}$/i.test(c.col)?c.col:'#2f5f8a',rows:(Array.isArray(c.rows)?c.rows:[]).slice(0,6).filter(Array.isArray).map(r=>[S(String(r[0]??''),24),S(String(r[1]??''),40)])};}
  var walletAdd=c=>{const k=walletCard(c);if(!k)return null;WALLET=[k,...WALLET.filter(q=>q.id!==k.id)].slice(0,12);saveWallet();return k;};}
 /* where you're from (js/creator.js, and the registrar at a town hall). From Norvale you need no visa: there's a card in the Wallet instead */
-let NATION='aldmoor';try{const n=localStorage.getItem('lm-nation');if(n==='norvale'||n==='dalmalio')NATION=n;}catch(_){}
+let NATION='aldmoor';try{const n=localStorage.getItem('lm-nation');if(n==='norvale'||n==='dalmalio'||n==='tortanya')NATION=n;}catch(_){}
 const nvCit=()=>NATION==='norvale',visaWord=()=>nvCit()?'card':'visa';
 const visaOk=()=>!!VISA||nvCit();
 const visaBars=(x,z)=>inNorvale(x,z)&&!visaOk()&&!inNorvale(bodyX(),bodyZ())||LANDX.length>0&&landBars(x,z);

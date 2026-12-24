@@ -30,14 +30,25 @@ const THPATHS=[
   ['Crow Path','trail',[[-6.464,2.292],[-6.38,2.305],[-6.29,2.292],[-6.20,2.318],[-6.13,2.338],[-6.1155,2.336]],30],
   ['Little Round Path','trail',[[-5.143,2.278],[-5.20,2.296],[-5.27,2.29],[-5.34,2.312],[-5.392,2.316],[-5.4055,2.3185]],30],
   ['Noon Path','trail',[[-4.606,3.691],[-4.56,3.700],[-4.52,3.712],[-4.4935,3.7175]],30],
-  ['Verandah Lane','dirt',[[-3.1895,8.785],[-3.23,8.7865],[-3.2725,8.79]],20]];
+  ['Verandah Lane','dirt',[[-3.1895,8.785],[-3.23,8.7865],[-3.2925,8.79]],20]];
 /* called at the very end of ttPlots(): nothing that was there before moves */
 function thLifePlots(){for(const[k,name,at,deg,sd,shed,hw,hd]of THHOUSE_){const S=typeof at==='string'?TTSITES[at]:{x:at[0],z:at[1],y:at[2]},a=deg*Math.PI/180,ox=Math.sin(a),oz=Math.cos(a),s=DMHOUSE[k]={k,name,x:S.x,z:S.z,ox,oz,rx:oz,rz:-ox,y:S.y+.02,sd,shed,hw,hd,levels:[],dm:true,tt:true},P2=(u,v)=>[s.x+u*s.rx+v*s.ox,s.z+u*s.rz+v*s.oz];
     if(typeof at!=='string')addPad(s.x,s.z,Math.max(hw,hd)+1,S.y);
-    const[fx,fz]=k==='thtown'?P2(0,8):k==='thguest'?P2(18,0):k==='thshops'?P2(0,10):P2(sd*14,3);s.front={x:fx,z:fz};
+    const[fx,fz]=k==='thtown'?P2(0,8):k==='thguest'?P2(0,16):k==='thshops'?P2(0,10):P2(sd*14,3);s.front={x:fx,z:fz};
     SHELL_REQ.push({x:s.x,z:s.z,ox,oz,y:s.y,type:'home',home:k,name,drv:4});YARDS.push({x:s.x,z:s.z,r:Math.max(hw,hd)+3,home:1},{x:fx,z:fz,r:9,home:1});plotTake(s.x,s.z,Math.max(hw,hd)+2);}}
 /* the map */
 function thLifePlaces(add,way){for(const[k,ic,n,kinds]of[['thguest','hotel','The Long Verandah, Halumeca',['hotel']],['thshops','mall','The Shady Side, Halumeca',['mall','games']]]){const s=DMHOUSE[k];if(s)add(ic,n,s.x,s.z,way(n,ic,s.front.x,s.front.z,s.y),kinds);}}
 
 /* ---- waking up there ---- */
 const thHomeHere=()=>{const h=myHome();return!!(h&&h.tt);};
+/* the guest house's rooms, along its veranda: a..c the walls either side */
+const THINN=[-17,-10.8,4.6,10.8].map((a,i)=>({n:i+1,a,c:a+6.2,m:a+3.1}));
+function thInnBay(n){const s=DMHOUSE.thguest,u=-13+(n%4)*2.2,v=12.2;return{x:s.x+u*s.rx+v*s.ox,z:s.z+u*s.rz+v*s.oz,y:s.y,yaw:Math.atan2(s.ox,s.oz)};}
+/* whoever has room 2 at the Lantern has room 2 here, too */
+function thInn(){const B=DMSW.tinn;MSG.later=null;P.room=myRoom().n;const n=P.room,o=THINN[n-1],b=thInnBay(n-1);
+  if(P.job&&P.job.at==='hand')P.job.at=P.job.going?'bike':'bay';AB.bike=AB.foot=-1;P.v=P.rev=P.revHold=P.steer=P.lean=0;P.limiter=0;P.idx=-1;P.shake=P.crashT=0;P.fuel=Math.max(P.fuel,25);P.dmg=Math.min(P.dmg||0,88);
+  if(!B)return dmWait('thguest',b,thInn);
+  P.pos.set(b.x,surfaceH(b.x,b.z,b.y),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw,nx:b.x,nz:b.z,nyaw:b.yaw,t:.7});
+  P.foot=true;const L=B.levels[0];[FT.x,FT.z]=toWorld(B,o.a+3.5,1.2);FT.y=B.y+L.y;FT.yaw=B.g.rotation.y+Math.PI-.15;FT.pitch=-.03;FT.stair=FT.lx=FT.lz=undefined;
+  Object.assign(HM,{cur:B,lv:0,st:0,car:-1,bal:false,y:FT.y,wx:FT.x,wz:FT.z});B.in.y=FT.y;P.inside=B.in;lookYaw=lookPitch=0;trafficFill=true;
+  const d=HDRS.find(d=>d.B===B&&d.room===n);if(d&&!doorShut(d))dmFlip(0,d);return true;}

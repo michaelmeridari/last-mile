@@ -23,7 +23,7 @@ function toHotel(){
   P.foot=true;const lx=o.s*7.0,lz=o.zc-o.q*.55;[FT.x,FT.z]=toWorld(INN,lx,lz);FT.y=INN.y;FT.stair=FT.lx=FT.lz=undefined;P.inside=INN;{const d=HDOORS[o.n];d.shut=true;d.m.rotation.y=d.cl;}
   /* facing the door, with the bed on one side */
   const[dx,dz]=toWorld(INN,o.s*1.2,o.zc+o.q*.25);FT.yaw=Math.atan2(-(dx-FT.x),-(dz-FT.z));FT.pitch=-.08;lookYaw=lookPitch=0;trafficFill=true;
-  homeStart()||(NVIN.pick==='dalmalio'?dmInn():NVIN.pick&&visaOk()&&nvInn());   /* or wherever you've made your home (homes.js) */
+  homeStart()||(NVIN.pick==='tortanya'?thInn():NVIN.pick==='dalmalio'?dmInn():NVIN.pick&&visaOk()&&nvInn());   /* or wherever you've made your home (homes.js) */
 }
 function blackout(fn){const f=$('fade');f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>f.style.opacity=0,220);},300);}
 /* a lie down in the daytime: the same rules, but up again at seven in the evening */
@@ -40,7 +40,7 @@ function hotelUse(sp){
   openMenu('The Lantern Hotel',[
     {label:'Which room am I in?',sub:'Room '+P.room+', down the corridor',act:()=>{closeBoard();}},
     /* somewhere else has your bed: have it back */
-    ...(myHome()||NVIN.pick?[{label:'Wake up here from now on',sub:'Instead of '+(myHome()?myHome().name.split(',')[0]+'. It stays yours':innName()),act:()=>{closeBoard();if(NVIN.pick){NVIN.pick='';try{localStorage.removeItem('lm-inn');}catch(_){}}setHome(null);}}]:[{label:'Where do I wake up?',sub:'Here. If you\'d rather, make a house you own your home, or ask at the Golden Chamois in Varnholt, or the Rondine in Portamare',act:()=>closeBoard()}]),
+    ...(myHome()||NVIN.pick?[{label:'Wake up here from now on',sub:'Instead of '+(myHome()?myHome().name.split(',')[0]+'. It stays yours':innName()),act:()=>{closeBoard();if(NVIN.pick){NVIN.pick='';try{localStorage.removeItem('lm-inn');}catch(_){}}setHome(null);}}]:[{label:'Where do I wake up?',sub:'Here. If you\'d rather, make a house you own your home, or ask at the Golden Chamois in Varnholt, the Rondine in Portamare, or the Long Verandah in Halumeca',act:()=>closeBoard()}]),
     {label:'Full breakfast',sub:'Warms you through for the road',price:'£7',act:()=>{if(P.cash<7){toast('Not enough cash');return;}P.cash-=7;ledger('Hotel breakfast',-7);P.warm=100;closeBoard();note('Bank','£7 · Full breakfast');}}]);
 }
 /* ---- the parking courts: tarmac, four bays and a sign; the hotel's has a shelter and room numbers ---- */
