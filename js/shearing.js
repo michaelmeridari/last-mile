@@ -4,8 +4,8 @@
    Everything that belongs to one place is in its entry in SHEDS (built by shedAdd), so there can be more than one of them.
    Shed space: x to the right and z towards you as you stand looking in; y 0 is the boards. */
 const SHEDS=[],SH_T=240,SH_PAY=340;                       /* a shift in seconds, and what a perfect fleece is worth */
-const SHBEST={};try{Object.assign(SHBEST,JSON.parse(localStorage.getItem('lm-shear')||'{}')||{});}catch(_){}
-const SHRIV={};try{const o=JSON.parse(localStorage.getItem('lm-shear-rivals')||'{}')||{};for(const n of Object.keys(o).slice(0,12)){const k=cleanRival(n);if(k)SHRIV[k]=o[n];}}catch(_){}
+const SHBEST={};try{Object.assign(SHBEST,JSON.parse(localStorage.getItem('lm-shear')||'{}')||{});}catch(_){}for(const k in SHBEST)if(!SHBEST[k]||!Number.isFinite(SHBEST[k].s))delete SHBEST[k];
+const SHRIV={};try{const o=JSON.parse(localStorage.getItem('lm-shear-rivals')||'{}')||{};for(const n of Object.keys(o).slice(0,12)){const k=cleanRival(n);if(k&&o[n]&&typeof o[n]==='object')SHRIV[k]=o[n];}}catch(_){}
 const shSave=()=>{try{localStorage.setItem('lm-shear',JSON.stringify(SHBEST));}catch(_){}};
 /* the best scores go round with everybody else's, as one more thing on the end of the list phone.js sends: 'w' and a number for each shed */
 {const f=bestState,h=heardBest;bestState=function(){const a=f(),w=SHEDS.map(S=>SHBEST[S.k]?Math.round(SHBEST[S.k].s):0);return w.some(v=>v)?[...(a||Object.keys(GAMES).map(()=>0)),'w'+w.join('-')]:a;};

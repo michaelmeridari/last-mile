@@ -31,7 +31,7 @@ const GAMES={
   ...NV_GAMES,   /* nvgoods.js */
   ...DM_GAMES,...TH_GAMES   /* dmlife.js */
 };
-let OWNED=new Set(['snek']);try{JSON.parse(localStorage.getItem('lm-games')||'[]').forEach(x=>OWNED.add(x));}catch(_){}
+let OWNED=new Set(['snek']);try{JSON.parse(localStorage.getItem('lm-games')||'[]').forEach(x=>{if(Object.hasOwn(GAMES,x))OWNED.add(x);});}catch(_){}
 function saveOwned(){try{localStorage.setItem('lm-games',JSON.stringify([...OWNED]));}catch(_){}}
 const BEST={};try{Object.assign(BEST,JSON.parse(localStorage.getItem('lm-best')||'{}'));}catch(_){}
 /* the best scores of whoever you've ridden with, for the board in Pixel Pit */

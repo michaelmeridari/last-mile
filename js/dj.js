@@ -104,7 +104,7 @@ const djTk=()=>openTickets()[0]||null;
 const djFree=()=>{const D=DJ.D,T=SHF.on&&djOn()?djTk():null;if(T&&T.from!==undefined&&D.d[0].on&&D.d[1].on)return 1-T.from;return D.d[0].on&&!D.d[1].on?1:D.d[1].on&&!D.d[0].on?0:DJ.D.x.x>.5?0:1;};
 function djWork(side){const s=CLUB.sh,F={x:s.x,z:s.z,y:s.y+.35,ox:s.ox,oz:s.oz,rx:s.rx,rz:s.rz,g:s.g,in:s};let sl=0;CLUB.dance&&clubStop();
   return shiftWork({id:'D',sh:F,x:0,z:-4.52,yaw:Math.PI,y:.97,back:.47,u:[-1.5,1.5],w:[0,.62],cu:side*.8,cw:.2,eye:[0,.70,-.36],look:[0,.02,.52],fov:63,speed:1.15,
-   leave(){DJ.hold=null;DJ.ring.visible=false;for(const m of DJ.slC)m.visible=false;const x=side*-1.0||.6;[FT.x,FT.z]=toWorld(s,x,-2.95);FT.y=s.y;FT.yaw=s.g.rotation.y;},
+   leave(){DJ.hold=null;if(DJ.ring){DJ.ring.visible=false;for(const m of DJ.slC)m.visible=false;}const x=side*-1.0||.6;[FT.x,FT.z]=toWorld(s,x,-2.95);FT.y=s.y;FT.yaw=s.g.rotation.y;},
    down(W){const u=W.cu,w=W.cw,n=(a,b,r)=>Math.hypot(u-a,w-b)<r,D=DJ.D;W.on=null;if(Math.abs(u-djFadeU())<.05&&w<.24&&Math.abs(u)<.24){W.on='x';return;}
      for(const i of[0,1]){const d=D.d[i];if(n(DJ_CR[i],.33,.15)){DJ.hold={k:DJ.crate[i],from:i,t:0};W.on='c';return;}if(n(DJ_SL[i],.10,.055)){djStart(i);return;}if(Math.abs(u-DJ_SL[i])<.06&&w>.19){W.on='s'+i;sl=0;return;}if(n(DJ_PL[i],DJ_PW,.21)){W.on='p'+i;if(d.on)synNoise(2600,2,.05,.05);return;}if(n(DJ_KN[i],.335,.055)){W.on='b'+i;W.b0=d.b;return;}}
      for(let k=0;k<3;k++)if(n(-.10+k*.10,.505,.05)){djPad(k);return;}},
