@@ -223,7 +223,7 @@ vec3 crop(float k,out float rw){rw=0.;
 `;
 const GROUND_COLOR=`if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w))),tr=clamp((diffuseColor.g-diffuseColor.r-.045)/.6,0.,1.);diffuseColor.rgb=alpine(w,vWP.y+(vFw<-2.5?110.:0.),normalize(vNW),clamp(-vFw-(vFw<-2.5?3.:1.),0.,1.),smoothstep(1500.,2100.,distance(w,cameraPosition.xz)),px);
    /* a footpath: snow trodden grey, with the earth coming through and boot marks in it (trails.js puts how much in the red channel) */
-   if(tr>0.){float a=vn(w*1.1),b=vn(w*4.7+3.),c=vn(w*13.),k=smoothstep(.30,.62,tr+(a-.5)*.30+(b-.5)*.22);vec3 t=mix(vec3(.50,.515,.55),vec3(.30,.27,.235),smoothstep(.50,.72,a*.6+vn(w*.31+9.)*.5))*(.80+.22*b+.20*c);diffuseColor.rgb=mix(diffuseColor.rgb,t,k*.86);}}
+   if(tr>0.){float a=vn(w*1.1),b=vn(w*4.7+3.),c=vn(w*13.),k=smoothstep(.30,.62,tr+(a-.5)*.30+(b-.5)*.22);vec3 t=mix(vec3(.50,.515,.55),vec3(.30,.27,.235),smoothstep(.50,.72,a*.6+vn(w*.31+9.)*.5)*(vFw<-2.5?.16:1.))*(.80+.22*b+.20*c);diffuseColor.rgb=mix(diffuseColor.rgb,t,k*.86);}}
  else if(vFw<-.1){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));diffuseColor.rgb=dalm(diffuseColor.rgb,w,vWP.y,normalize(vNW),px)*(1.-uRain*.2);}
  else{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));
   float n1=vn(w*.021),n2=vn(w*.13+4.),n3=vn(w*.9),n4=vn(w*4.3);

@@ -8,7 +8,7 @@ const HRRIV={};try{const o=JSON.parse(localStorage.getItem('lm-hride-rivals')||'
 const HR_MEDALS=[['Gold',118],['Silver',136],['Bronze',160]];
 /* the same rules for the ride at Obertrab, in the snow. T the track, best yours, riv theirs, med the medals, k its two letters in the co-op list */
 const HRC={haw:{name:'The Hawthorn Ride',app:'Hawthorn Stables',T:HTK,best:HRBEST,riv:HRRIV,med:HR_MEDALS,key:'lm-hride',k:['hr','hd'],where:'through the woods and back',far:9,get gate(){return HYG.gate;},board:()=>hrunBoard()},
-  alp:{name:'The Suppenritt',app:'Obertrab',T:AF.T,best:{t:0,d:0,j:0,h:'',sp:null},riv:{},med:[['Gold',88],['Silver',100],['Bronze',118]],key:'lm-aride',k:['ar','ad'],where:'through the snow, round by the hot spring and home',gate:null,board:()=>afRunBoard()}};
+  alp:{name:'The Suppenritt',app:'Obertrab',T:AF.T,best:{t:0,d:0,j:0,h:'',sp:null},riv:{},med:[['Gold',72],['Silver',82],['Bronze',98]],key:'lm-aride',k:['ar','ad'],where:'through the snow, round by the hot spring and home',gate:null,board:()=>afRunBoard()}};
 {const C=HRC.alp;try{Object.assign(C.best,JSON.parse(localStorage.getItem(C.key)||'{}'));}catch(_){}try{const o=JSON.parse(localStorage.getItem(C.key+'-rivals')||'{}');for(const n of Object.keys(o).slice(0,12)){const k=cleanRival(n);if(k)C.riv[k]={t:skOk(o[n].t),d:skOk(o[n].d)};}}catch(_){}}
 const hrC=()=>HRUN.run?HRUN.run.C:HRC[HO.me>=0?HSS[HO.me].S.k:'haw'];
 function hrunSave(){const C=hrC();try{localStorage.setItem(C.key,JSON.stringify(C.best));}catch(_){}C.board();}

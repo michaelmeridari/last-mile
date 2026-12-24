@@ -183,7 +183,7 @@ const HBUILD={
   cob:{wide:1.12,bone:1.24,leg:.935,len:1,neck:1.13,head:1.05,ear:.95,seed:23,feather:44,mane:{n:60,len:.38,side:1,fore:15,flen:.27},tail:{n:78,len:1,fat:1.25}},
   pony:{wide:1.19,bone:1.08,leg:.80,len:.90,neck:1.08,head:.97,ear:.88,seed:37,feather:26,mane:{n:60,len:.36,side:-1,fore:17,flen:.27},tail:{n:78,len:1,fat:1.2}},
   /* a Haflinger: between the two, square, short in the leg, and more mane than it can see through */
-  haf:{wide:1.13,bone:1.10,leg:.87,len:.93,neck:1.10,head:.96,ear:.92,seed:51,feather:20,bells:1,mane:{n:66,len:.44,side:1,fore:22,flen:.33},tail:{n:86,len:1,fat:1.3}}};
+  haf:{wide:1.20,bone:1.14,leg:.81,len:.90,neck:1.14,head:.96,ear:.92,seed:51,feather:20,bells:1,mane:{n:66,len:.44,side:1,fore:22,flen:.33},tail:{n:86,len:1,fat:1.3}}};
 /* worked out a little at a time, so nothing stutters: call hmBuild(k,ms) until it says true */
 const HGEO={};
 function hmJoints(o){const J={};for(const k in HJ0)J[k]=[HJ0[k][0]*(k==='lids'||k==='ear'?o.head:1),hmY(HJ0[k][1],o),HJ0[k][2]*o.len];for(const k of['jaw','lids','ear']){J[k][1]=J.head[1]+(HJ0[k][1]-HJ0.head[1])*o.head;J[k][2]=J.head[2]+(HJ0[k][2]-HJ0.head[2])*o.head*o.len;}return J;}

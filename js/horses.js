@@ -21,13 +21,13 @@ const HORSES=[
     c:{c:[.44,.335,.20],c2:[.56,.46,.31],pt:[.06,.045,.036],points:.8,mane:[.055,.045,.04],mane2:[.30,.25,.18],dun:1,seed:7,low:.98}},
   /* the Haflingers at Obertrab, in Norvale (js/alpfarm.js): chestnut, flaxen, short, square and dressed for the weather. Only ever add to the end of this list */
   {id:'horse-6',at:'alp',name:'Strudel',kind:'haf',pad:0x8a2a3a,say:'The steady one. Would carry your grandmother, and has',top:.86,acc:.95,stop:1.1,turn:1.2,wind:1.6,jump:1,
-    c:{c:[.415,.190,.068],c2:[.58,.35,.17],shine:.75,pt:[.20,.105,.06],mane:[.80,.70,.50],mane2:[.63,.50,.31],face:2,fw:.022,fl:.60,muz:.55,seed:12,low:1.0}},
+    c:{c:[.335,.175,.072],c2:[.50,.32,.17],shine:.75,pt:[.20,.105,.06],mane:[.95,.87,.68],mane2:[.78,.66,.45],face:2,fw:.022,fl:.60,muz:.55,seed:12,low:1.0}},
   {id:'horse-7',at:'alp',name:'R\u00f6sti',kind:'haf',pad:0x274a6a,say:'Golden all over, and goes off like a hot pan',top:.93,acc:1.25,stop:.85,turn:1.1,wind:1.45,jump:1.08,keen:1,
-    c:{c:[.52,.275,.110],c2:[.66,.43,.22],shine:.8,pt:[.26,.14,.08],mane:[.86,.78,.60],mane2:[.70,.58,.40],sock:[0,0,.24,.20],face:1,muz:.5,seed:15,low:1.0,size:1.02}},
+    c:{c:[.43,.255,.120],c2:[.60,.42,.24],shine:.8,pt:[.26,.14,.08],mane:[1.0,.94,.78],mane2:[.84,.73,.53],sock:[0,0,.24,.20],face:1,muz:.5,seed:15,low:1.0,size:1.02}},
   {id:'horse-8',at:'alp',name:'Fondue',kind:'haf',pad:0x3a5a34,say:'Round, warm and slow to get going. Lovely once it has',top:.80,acc:.75,stop:1.2,turn:1.05,wind:1.8,jump:.92,easy:1,
-    c:{c:[.330,.135,.050],c2:[.47,.25,.11],shine:.7,pt:[.15,.08,.05],mane:[.78,.68,.49],mane2:[.55,.42,.26],face:2,fw:.034,fl:.62,muz:.6,seed:18,low:1.02}},
+    c:{c:[.245,.112,.048],c2:[.38,.22,.11],shine:.7,pt:[.15,.08,.05],mane:[.92,.83,.64],mane2:[.70,.56,.37],face:2,fw:.034,fl:.62,muz:.6,seed:18,low:1.02}},
   {id:'horse-9',at:'alp',name:'Enzian',kind:'haf',pad:0x5a3a7a,say:'The smallest and the neatest. Aware of it',top:.88,acc:1.1,stop:1.1,turn:1.38,wind:1.4,jump:1.05,proud:1,
-    c:{c:[.460,.225,.085],c2:[.62,.39,.19],shine:.85,pt:[.22,.12,.07],mane:[.84,.75,.56],mane2:[.68,.55,.36],sock:[.16,.18,.2,.2],face:1,muz:.5,seed:21,low:1.0,size:.96}}];
+    c:{c:[.375,.205,.090],c2:[.55,.37,.20],shine:.85,pt:[.22,.12,.07],mane:[.98,.91,.74],mane2:[.82,.70,.50],sock:[.16,.18,.2,.2],face:1,muz:.5,seed:21,low:1.0,size:.96}}];
 const horseName=i=>petName(HORSES[i].id,HORSES[i].name);
 /* HO: you. me which horse you're on (-1 none), fav your favourite (chosen: whether you chose), carrots in your pocket */
 const HO={me:-1,fav:0,chosen:false,carrots:0,gt:0,st:0,held:0,shold:0,look:0,lookP:0,lookT:0,sy:0,sp:0,fx:0,fz:0,t:0,ja:0,jq:0,jv:0,tired:0,lead:0,leadT:0,off:false,hudT:0,on:false,kind:'grass',far:0,nag:0,v:0,cy:0,near:false,sig:'',lone:0,eager:0,left:-1,rein:0,refuse:0};
