@@ -82,7 +82,7 @@ function natHair(p,cut,o){const{top,fringe,cur,bump,H,H2,H3,bare,lid,F,L,fem}=o,
   if(cut==='nshag'){top(.0070,bare?.0245:.0125,(i,j,A,v)=>.0036*Math.sin(i*1.9+j*1.1)*(1-v*.5));fringe(1.15,u=>.040+.010*Math.sin(u*9)-.022*Math.abs(u),.0105,.0215);
     const w=(i,j)=>.0075*Math.sin(i*2.3+j*1.4)*Math.sin(i*.8+2);cur([[-.205,.082,.060,.052],[-.180,.100,.076,.046],[-.120,.108,.092,.034],[-.055,.106,.102,.020],[.010,.100,.106,.012],[.050,.088,.102,.007],[.070,.078,.096,.004]],1.06,w,.024);
     /* the ends, each going its own way */
-    for(let k=0;k<36;k++){const a=1.08+k/35*(PI*2-2.16),X=Math.sin(a),Z=-Math.cos(a),lo=lid,y0=(k%3?-.128:-.080)-(lo?.05:0),r=k%3?.100:.113,f=lo?.88:1;nsStrand(p,v=>[X*(r+.006*Math.sin(v*3+k))*f,y0-(.082+.022*((k*5)%4)/3-(lo?.03:0))*v,.044+Z*(r*.80+.008*v)*f+.012*v*Math.sin(k*2.1)],v=>.0008+.0180*Math.pow(1-v,.55),7,8,k%3?H:H2,[-Z,0,X],.60);}return true;}
+    for(let k=0;k<36;k++){const a=1.08+k/35*(PI*2-2.16),X=Math.sin(a),Z=-Math.cos(a),lo=lid,y0=(k%3?-.128:-.080)-(lo?.05:0),r=k%3?.100:.113,f=lo?.88:1;nsStrand(p,v=>[X*(r+.006*Math.sin(v*3+k))*f,y0-(.082+.022*((k*5)%4)/3-(lo?.03:0))*v,.044+Z*(r*.80+.008*v)*f+.012*v*Math.sin(k*2.1)],v=>.0008+.0195*Math.pow(Math.max(0,Math.sin(PI*Math.min(1,.04+.96*Math.pow(v,.8)))),.75),9,8,k%3?H:H2,[-Z,0,X],.60);}return true;}
   /* ---- Dalmalio ---- */
   if(cut==='dcurl'){const curl=(c,r,t0,t)=>{const at=v=>{const a=t0+v*7.4,q=r*(1-.10*v);return[c[0]+Math.cos(a)*q*.80,c[1]+Math.sin(a)*q*.62-(v-.5)*r*1.5,c[2]+Math.sin(a)*q*.60];};nsStrand(p,at,v=>r*.52*Math.pow(Math.sin(PI*(.08+.84*v)),.5),14,6,t,[0,1,0]);};
     top(.0080,bare?.0215:.0125,(i,j,A,v)=>.0034*Math.sin(i*1.6+j*1.5)*(1-v*.3));
