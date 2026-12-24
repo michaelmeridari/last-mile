@@ -13,10 +13,10 @@ const TWACT={walk:0,graze:1,drink:2,lie:3,browse:4,stand:5,soak:6,wade:7};
 const TWH={on:false,L:[],near:[],t:0,sc:0,R:[],trees:new Map(),still:0,lx:0,lz:0,call:9,charge:null,mate:new Map(),ms:0,solid:true};
 const TWPAN=['The Big Puddle','The Ladle','Breakfast'];
 const TTHERD=[
-  {k:'elephant',n:7,calf:2,v:2.0,days:2,at:[0,6.5],name:'the Big Puddle herd',stops:[['pan0',1.3,'drink'],['huts3',.9,'browse'],[[-6.95,4.02],.6,'browse'],['huts2',.8,'browse']]},
+  {k:'elephant',n:7,calf:2,v:2.0,days:3,at:[0,6.5],name:'the Big Puddle herd',stops:[['pan0',1.3,'drink'],['huts3',.9,'browse'],[[-6.95,4.02],.6,'browse'],['huts2',.8,'browse']]},
   {k:'elephant',n:5,calf:2,v:2.0,days:2,at:[0,17],name:'the Breakfast herd',stops:[['pan2',1.3,'drink'],['huts1',1,'browse'],[[-6.05,4.42],.9,'browse'],[[-5.55,4.45],.6,'browse']]},
   {k:'giraffe',n:5,v:1.9,days:2,at:[0,7],stops:[['huts2',1.2,'browse'],[[-6.62,4.12],1,'browse'],['huts1',1,'browse']]},
-  {k:'giraffe',n:4,v:1.9,days:2,at:[1,6.5],stops:[['huts6',1.2,'browse'],['pan1',.7,'drink'],[[-5.35,3.45],1,'browse']]},
+  {k:'giraffe',n:4,v:1.9,days:3,at:[1,6.5],stops:[['huts6',1.2,'browse'],['pan1',.7,'drink'],[[-5.35,3.45],1,'browse']]},
   {k:'zebra',n:12,v:1.8,days:2,at:[0,7.5],stops:[['pan0',1,'drink'],['huts4',1.3,'graze'],[[-6.42,3.12],1,'graze']]},
   {k:'zebra',n:10,v:1.8,days:2,at:[0,6.5],stops:[['pan2',.8,'drink'],['station',1,'graze'],[[-5.86,4.55],1.5,'graze']]},
   {k:'zebra',n:8,v:1.8,days:2,at:[0,17.5],stops:[['pan1',.8,'drink'],['huts5',1.2,'graze'],[[-5.42,3.2],1.2,'graze']]},
@@ -87,7 +87,7 @@ function thAt(a,t){const h=a.h,K=a.K,n=a.N,T=h.T;let u=(t-h.off-K[0])%T;if(u<0)u
 function thNear(x,z,r,t){const o=[];for(const h of TWH.L){if(!h.A)continue;let b=null,bd=r;const n=h.A.length;for(let i=0;i<n;i+=n>6?3:2){thAt(h.A[i],t);const d=Math.hypot(TWN.x-x,TWN.z-z);if(d<bd){bd=d;b=h.A[i];}}if(b)o.push({h,a:b,d:bd});}return o.sort((a,b)=>a.d-b.d);}
 soon({land:'tortanya',x:-6000,z:-3700,r:4600,must:1},function*(){TTHERD.forEach((h,i)=>h.id=i);
   for(let ti=-16;ti<-8;ti++)for(let tj=-12;tj<-3;tj++){const G=TTL_.items(ti,tj);let r;while(!(r=G.next()).done)yield;for(const q of r.value)if(TWTR[q.kind])twTree(q.x,q.z,q.kind==='ttrock'?Math.min(2.6,q.size*.75):TWTR[q.kind]);yield;}
-  for(const h of TTHERD){if(h.pan!==undefined&&h.k!=='hippo')h.trees=false;yield*twRoundOf(h);TWH.L.push(h);yield;}TWH.on=true;});
+  for(const h of TTHERD){if(h.pan!==undefined&&h.k!=='hippo')h.trees=false;yield*twRoundOf(h);TWH.L.push(h);yield;}TWH.on=TWH.full=true;});
 
 /* ---- who's about: [x, z, 0 on foot, 1 on a bike, 2 in the truck, how fast, how long they've stood still, which way they're going] ---- */
 function twRiders(dt){const R=TWH.R;R.length=0;const x=bodyX(),z=bodyZ(),put=(id,x,z,k,v)=>{let m=TWH.mate.get(id);if(!m)TWH.mate.set(id,m={x,z,s:0,vx:0,vz:0,v:0});if(dt>0){const l=Math.hypot(x-m.x,z-m.z),w=l>12?0:l/dt;m.v=lerp(m.v,w,Math.min(1,dt*4));if(l>.0004){m.vx=(x-m.x)/l;m.vz=(z-m.z)/l;}m.s=m.v<.25&&k===0?m.s+dt:0;m.x=x;m.z=z;}R.push([x,z,k,m.v,m.s,m.vx,m.vz]);};
@@ -154,7 +154,7 @@ const twEyeX=()=>camera.matrixWorld.elements[12],twEyeZ=()=>camera.matrixWorld.e
 const TWSEE={pride:'lion',flamingo:'ttflamingo'};
 const TWDRAW=[];      /* others who put animals in the picture: fn(dt,live,t,T,cx,cz,zoom), called between the counting and the drawing */
 function twTick(dt,live){const cx=twEyeX(),cz=twEyeZ(),x=bodyX(),z=bodyZ();if(x>-800||x<-15500){if(TWH.any){TWH.any=0;twClear();twSend();twVulM.visible=false;}return;}TWH.any=1;const p0=performance.now(),t=twT(),T=FX.time.value,zoom=twZoom();twClear();twCarve(LWT.on||!started?25:2.2);twRiders(dt);
-  if(TWH.on&&x>-9800){if((TWH.sc-=dt)<0||dt===0){TWH.sc=.5;TWH.near.length=0;for(const h of TWH.L){thAt(h.A[0],t);h.d=Math.hypot(TWN.x-cx,TWN.z-cz);if(h.d<TWK[h.A[0].k].at[2]+160)TWH.near.push(h);}TWH.near.sort((a,b)=>a.d-b.d);}
+  if(TWH.on){if((TWH.sc-=dt)<0||dt===0){TWH.sc=.5;TWH.near.length=0;for(const h of TWH.L){thAt(h.A[0],t);h.d=Math.hypot(TWN.x-cx,TWN.z-cz);if(h.d<TWK[h.A[0].k].at[2]+160)TWH.near.push(h);}TWH.near.sort((a,b)=>a.d-b.d);}
     let hit=null,hd=9;for(const h of TWH.near){let b=null,bd=1e9;for(const a of h.A){twBeast(a,dt,t,T,cx,cz,zoom);if(a.seen){if(a.far<bd&&a.k===h.A[0].k){bd=a.far;b=a;}const d=Math.hypot(a.x-x,a.z-z);if(d<hd&&d<TWK[a.k].r+4){hd=d;hit=a;}}}
       if(live&&b){const k=TWSEE[h.k]||h.k;sighting(k,b.x,b.y+(b.Y||0)+TWB[h.k].len*.5+.3,b.z,dt);}}
     if(hit&&TWH.solid&&live)twBump(hit,dt);
