@@ -11,7 +11,7 @@ const kk=s=>s.replace(/\{(.)\}|\{(\w+)\}/g,(_,a,b)=>keyLabel(a||b));
 /* send some messages in a row, then offer replies: [label, what happens, keep] */
 function tell(who,lines,opts){const q=MSG.q[who];lines.forEach((l,i)=>q.push({s:kk(l),t:i?.7+Math.min(1.7,l.length*.014):.35}));if(opts)q.push({o:opts,t:.25});MSG.dirty=true;}
 function pushMsg(who,me,s){const hh=Math.floor(W.hour),mm=Math.floor((W.hour-hh)*60);MSG.th[who].push({me,s,h:String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')});if(MSG.th[who].length>40)MSG.th[who].shift();MSG.dirty=true;}
-const reading=who=>phoneOpen&&phApp==='msg'&&MSG.view===who;
+const reading=who=>(phoneOpen&&phApp==='msg'||MSG.lap)&&MSG.view===who;   /* lap: Natter's open on the laptop */
 function reply(i){const who=MSG.view,l=optsFor(who),o=l[i];if(!o)return;pushMsg(who,true,o[0]);MSG.opt[who]=MSG.opt[who].filter(q=>q!==o&&q[2]&&q[2]!==o[2]);sfx('phone-pop',.45);MSG.idle=0;if(o[1])o[1]();MSG.dirty=true;}
 
 /* ---- what you can always ask ---- */
