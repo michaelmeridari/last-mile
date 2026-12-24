@@ -28,7 +28,7 @@ TILE_HOOKS.push({*build(ti,tj){const L=ALR_AT.get(ti+','+tj);if(!L)return null;c
    Worked out as each tile's laid, since some of those tiles are in Norvale and Dalmalio and may be there before this country is */
 {const NEED=new Map(),memo=(r,s,i,k,f)=>{let M=NEED.get(r);if(!M)NEED.set(r,M=new Map());const q=i*4+(s>0?2:0)+k;let v=M.get(q);if(v===undefined)M.set(q,v=f());return v;},
   need=(r,s,i)=>{const p=r.pts[i];return!!p&&!p.br&&memo(r,s,i,0,()=>{const g=e=>p.y-groundH(p.x-p.tz*s*(r.half+e),p.z+p.tx*s*(r.half+e));return g(4.5)>2.2||g(7)>2.8||g(12)>5;});},
-  open=(r,s,i)=>memo(r,s,i,1,()=>{const p=r.pts[i],x=p.x-p.tz*s*(r.half+1.4),z=p.z+p.tx*s*(r.half+1.4),q=roadAt(x,z,p.y);return!(q&&q.r!==r&&q.d<q.r.half+1.6&&Math.abs(q.y-p.y)<3)&&!alBldAt(x,z,.4)&&!POSTS.some(q=>Math.hypot(q.x-x,q.z-z)<34);}),
+  open=(r,s,i)=>memo(r,s,i,1,()=>{const p=r.pts[i],x=p.x-p.tz*s*(r.half+1.4),z=p.z+p.tx*s*(r.half+1.4),q=roadAt(x,z,p.y);return!(q&&q.r!==r&&q.d<q.r.half+1.6&&Math.abs(q.y-p.y)<3)&&!alBldAt(x,z,.4)&&!POSTS.some(q=>Math.hypot(q.x-x,q.z-z)<17);}),
   on=(r,s,i)=>{const p=r.pts[i];if(!p||p.br||r.taper)return false;for(let k=-2;k<=2;k++)if(need(r,s,i+k))return open(r,s,i);return false;};
  TILE_HOOKS.push({*build(ti,tj){const L=ALR_AT.get(ti+','+tj);if(!L)return null;const ox=ti*TILE,oz=tj*TILE,g=new GB();let c=0;
   for(const q of L){const r=q.r;if(r.cls!=='b'&&r.cls!=='a'&&r.cls!=='algrav')continue;if(++c%8===0)yield;for(const s of[-1,1]){if(!on(r,s,q.i-1)||!on(r,s,q.i))continue;

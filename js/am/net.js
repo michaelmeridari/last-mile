@@ -286,7 +286,7 @@ for(const L of LANDX)if(L.roads&&L.inland)L.roads();      /* and the ones that l
      /* does it cross the middle of that one within the next few metres? */
      let k=0,X=null;for(;k<L.length-4&&L[k].s!==undefined&&Math.abs(L[k].s-E.s)<26&&!X;k++){const a=L[k],b=L[k+1];for(let i=1;i<o.n&&!X;i++){const c=o.pts[i-1],d=o.pts[i];if(Math.abs(c.x-a.x)>40||Math.abs(c.z-a.z)>40)continue;const den=(b.x-a.x)*(d.z-c.z)-(b.z-a.z)*(d.x-c.x);if(Math.abs(den)<1e-9)continue;const t=((c.x-a.x)*(d.z-c.z)-(c.z-a.z)*(d.x-c.x))/den,u=((c.x-a.x)*(b.z-a.z)-(c.z-a.z)*(b.x-a.x))/den;if(t>=0&&t<=1&&u>=0&&u<=1)X={k,t,y:lerp(c.y,d.y,u)};}}
      if(!X||X.k+X.t>L.length/2||ROADS.some(q=>q!==r&&q!==o&&!q.tunnel&&(w=>w&&w.d<q.half&&Math.abs(w.y-E.y)<2)(on(q,E.x,E.z,12))))continue;
-     const f=X.k+X.t;(r.stub=r.stub||[0,r.n-1])[e]=e?r.n-1-f:f;break;}}}}
+     let f=X.k+X.t;/* a path or a stone street stops at the edge of the tarmac */if(!['a','b','lane'].includes(r.cls)&&o.half>r.half+.4)for(let q=0;q<60;q++){const g=f+.1,k=Math.min(L.length-2,Math.floor(g)),u=L[k],v=L[k+1],w=on(o,lerp(u.x,v.x,g-k),lerp(u.z,v.z,g-k),20);if(!w||w.d>o.half-.3)break;f=g;}(r.stub=r.stub||[0,r.n-1])[e]=e?r.n-1-f:f;break;}}}}
 /* ---------- 7. spatial index, flattening and roadAt ---------- */
 const NG=new Map(),NG_S=60;
 for(const r of ROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];const pad=r.half+50;
@@ -519,7 +519,7 @@ for(const r of ROADS){
     const a=Math.max(0,i-1),b=Math.min(r.n-1,j+1),par=[],pw=r.pave&&r.pave[Math.floor((i+j)/2/CH)]?PV:0;      /* pw: a pavement on either side goes over the bridge too, and the parapet's outside it */
     /* parapets (and their collision) stop wherever another road joins at deck level, e.g. a roundabout, and carry on past the end of the deck
        for as long as the bank's still falling away */
-    if(!r.nv)for(const s of[-1,1]){const low=k=>{const p=P[k];return p.y-groundH(p.x-p.tz*s*(r.half+pw+3),p.z+p.tx*s*(r.half+pw+3))>1.9;};let a1=a,b1=b;for(let q=0;q<4&&a1>0&&low(a1);q++)a1--;for(let q=0;q<4&&b1<r.n-1&&low(b1);q++)b1++;for(let k=a1;k<=b1;k++)P[k].pp=(P[k].pp||0)|(s>0?1:2);
+    for(const s of[-1,1]){const low=k=>{const p=P[k];return!r.nv&&p.y-groundH(p.x-p.tz*s*(r.half+pw+3),p.z+p.tx*s*(r.half+pw+3))>1.9;};let a1=a,b1=b;for(let q=0;q<4&&a1>0&&low(a1);q++)a1--;for(let q=0;q<4&&b1<r.n-1&&low(b1);q++)b1++;for(let k=a1;k<=b1;k++)P[k].pp=(P[k].pp||0)|(s>0?1:2);
       for(const L of edgeRuns(P,a1,b1,p=>!onOtherRoad(p.x-p.tz*s*(r.half+pw+.4),p.z+p.tx*s*(r.half+pw+.4),p.y,r,pw+.3))){par.push([L,s]);
           /* one length of wall from each sample to the next, so it ends where you see it end */
           for(let q=1;q<L.length;q++){const A=L[q-1],B=L[q],o=s*(r.half+pw+.4),ax=A.x-A.tz*o,az=A.z+A.tx*o,bx=B.x-B.tz*o,bz=B.z+B.tx*o;addRect((ax+bx)/2,(az+bz)/2,.3,Math.hypot(bx-ax,bz-az)/2+(q>1&&q<L.length-1?.15:0),Math.atan2(bx-ax,bz-az),Math.min(A.y,B.y)-2.2,Math.max(A.y,B.y)+3);}}}
@@ -553,7 +553,7 @@ for(const r of ROADS){if(r.cls!=='street'||r.land||r.nv||!r.pave)continue;for(co
  /* on a dual carriageway it stops for every side road and short of both ends, leaving a gap paved right across */
  const runs=[];for(const r of MW){for(let i0=0;i0<r.n-1;i0+=60)runs.push([r,i0,Math.min(r.n-1,i0+60)]);
    /* as solid as it looks, but not at the borders, where people walk about */
-   for(let q=1;q<r.n;q++){const a=r.pts[q-1],b=r.pts[q],x=(a.x+b.x)/2;if(Math.abs(x-WB.x0)>70&&Math.abs(x-WB.x1)>70)addRect(x,(a.z+b.z)/2,.45,Math.hypot(b.x-a.x,b.z-a.z)/2,Math.atan2(b.x-a.x,b.z-a.z),Math.min(a.y,b.y)-1.5,Math.max(a.y,b.y)+2.5);}}
+   const on=e=>MW.some(o=>o!==r&&[0,o.n-1].some(k=>Math.hypot(o.pts[k].x-r.pts[e].x,o.pts[k].z-r.pts[e].z)<3));for(let q=on(0)?1:4;q<(on(r.n-1)?r.n:r.n-3);q++){const a=r.pts[q-1],b=r.pts[q],x=(a.x+b.x)/2;if(Math.abs(x-WB.x0)>70&&Math.abs(x-WB.x1)>70)addRect(x,(a.z+b.z)/2,.45,Math.hypot(b.x-a.x,b.z-a.z)/2,Math.atan2(b.x-a.x,b.z-a.z),Math.min(a.y,b.y)-1.5,Math.max(a.y,b.y)+2.5);}}
  for(const r of ROADS){if(r.cls!=='dual')continue;const gap=r.pts.map((p,i)=>i<3||i>r.n-4||[0,-r.half,r.half].some(l=>onOtherRoad(p.x-p.tz*l,p.z+p.tx*l,p.y,r))),open=gap.map((g,i)=>g||gap[i-1]||gap[i+1]);
    /* the piece from sample k-1 to k is open if either end is */
    for(let k=1;k<r.n;){const o=open[k-1]||open[k];let j=k;while(j<r.n-1&&(open[j]||open[j+1])===o&&(o||j-k<59))j++;

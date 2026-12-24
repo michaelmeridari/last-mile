@@ -130,7 +130,8 @@ const NVSIGNS=[];
 function nvSign(x,z,yaw,mat,w,h,post){const g=new THREE.Group(),p=new GB(),y0=groundH(x,z);for(const o of w>1.7?[-w*.36,w*.36]:[0])p.box(o-.05,-1,-.05,o+.05,post+h,.02,0x6f747a);p.box(-w/2-.03,post,-.02,w/2+.03,post+h+.02,.03,0x5b1a26,true);p.box(-w/2-.05,post+h,-.07,w/2+.05,post+h+.09,.09,SNOWC);g.add(new THREE.Mesh(p.build(),furnMat));
   const f=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);f.position.set(0,post+h/2,.036);g.add(f);g.position.set(x,y0,z);g.rotation.y=yaw;scene.add(g);NVSIGNS.push(g);addCirc(x,z,.12);return g;}
 /* beside road r at sample i, facing traffic that travels in direction dir, on its left */
-function nvSignAt(r,i,dir,mat,w,h,post,side,out){const p=r.pts[clamp(i,1,r.n-2)],tx=p.tx*dir,tz=p.tz*dir,s=side||1,o=r.half+(out||1.6)+w/2;return nvSign(p.x+tz*o*s,p.z-tx*o*s,Math.atan2(-tx,-tz),mat,w,h,post);}
+function nvSignAt(r,i,dir,mat,w,h,post,side,out){const p=r.pts[clamp(i,1,r.n-2)],tx=p.tx*dir,tz=p.tz*dir,s=side||1,o=r.half+(out||1.6)+w/2,q=clamp(i,1,r.n-2);
+  /* not in the mouth of another road: a bit further back, then */if([-w/2,w/2].some(e=>onOtherRoad(p.x+tz*(o+e)*s,p.z-tx*(o+e)*s,p.y,r))&&q-dir>1&&q-dir<r.n-2)return nvSignAt(r,q-dir,dir,mat,w,h,post,side,out);return nvSign(p.x+tz*o*s,p.z-tx*o*s,Math.atan2(-tx,-tz),mat,w,h,post);}
 nvLater(function*(){{const R=(n,k)=>NVROADS.filter(r=>r.name===n)[k||0],near=(r,x,z)=>{let b=0,bd=1e12;r.pts.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=i;}});return b;};
  /* over the border */
  const n1=R('N1');nvSignAt(n1,12,1,nvBoard([['WELCOME TO NORVALE','',.62],['Keep left. Mind the snow','',.42],['50 in towns    80    100','',.42]],5.4,2.7),5.4,2.7,1.5);
