@@ -665,7 +665,7 @@ function buyHome(h){const pr='£'+h.price.toLocaleString('en-GB'),dep=homeDep(h)
     {label:'Have a look round first',sub:'It\'s open. Walk in, nobody minds',act:closeBoard}]);}
 function setHome(h){HOWN.home=h?h.k:'';if(h&&NVIN.pick){NVIN.pick='';try{localStorage.removeItem('lm-inn');}catch(_){}}saveHomes();homesChanged();note('Homes',h?h.name.split(',')[0]+' is home now':NVIN.pick?'You\'ll wake up at '+innName():'You\'ll wake up at the Lantern again');}
 function keysMenu(h){const here=HOWN.home===h.k;openMenu(h.name,[here?{label:'Go back to starting at '+innName(),sub:'It stays yours either way',act:()=>{closeBoard();setHome(null);}}:{label:'Make this your home',sub:'You\'ll wake up here, and Recovery will bring you here',act:()=>{closeBoard();setHome(h);}},
-    {label:'Paint the walls',sub:'It\'s '+HWALLS[HOWN.walls[h.k]??h.wall][0].toLowerCase()+' at the moment',price:'£20',act:()=>openMenu('What colour?',HWALLS.map(([n,c],i)=>({label:n,sub:i===(HOWN.walls[h.k]??h.wall)?'That\'s what it is now':'',pic:'#'+c.toString(16).padStart(6,'0'),off:i===(HOWN.walls[h.k]??h.wall)||P.cash<20,why:P.cash<20?'Not enough cash':'That\'s what it is now',act:()=>{P.cash-=20;ledger('Paint, '+n.toLowerCase(),-20);HOWN.walls[h.k]=i;saveHomes();closeBoard();blackout(()=>{paintWalls();note('Bank','£20 · '+n+' paint');});}})))},
+    ...thGoodsRow(h),{label:'Paint the walls',sub:'It\'s '+HWALLS[HOWN.walls[h.k]??h.wall][0].toLowerCase()+' at the moment',price:'£20',act:()=>openMenu('What colour?',HWALLS.map(([n,c],i)=>({label:n,sub:i===(HOWN.walls[h.k]??h.wall)?'That\'s what it is now':'',pic:'#'+c.toString(16).padStart(6,'0'),off:i===(HOWN.walls[h.k]??h.wall)||P.cash<20,why:P.cash<20?'Not enough cash':'That\'s what it is now',act:()=>{P.cash-=20;ledger('Paint, '+n.toLowerCase(),-20);HOWN.walls[h.k]=i;saveHomes();closeBoard();blackout(()=>{paintWalls();note('Bank','£20 · '+n+' paint');});}})))},
     {label:'Leave it as it is',sub:'',act:closeBoard}]);}
 /* boards, walls, the map and the pause button, after anything changes hands */
 function homesChanged(){paintBoards();paintWalls();homeWord();_plc=null;$('phNear').innerHTML='';$('fmKeys').innerHTML='';if(typeof _gpk!=='undefined')_gpk='';HOWN.sig='';}
@@ -694,7 +694,7 @@ function homeHeard(a){if(!Array.isArray(a))return null;const it=(v,m)=>Math.floo
   return s;}
 
 /* ---- every frame ---- */
-function updateHomes(dt,live){
+function updateHomes(dt,live){thGoodsTick(dt);
   if(!P.foot&&HM.cur)homeLeave();const x=bodyX(),z=bodyZ(),night=FX.night.value;
   hGlow.color.setRGB(lerp(.15,1,night),lerp(.19,.80,night),lerp(.23,.50,night));
   /* a mortgage outlives a visit; the bank's loan doesn't, so remember it here */

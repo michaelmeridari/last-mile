@@ -413,7 +413,7 @@ function makeShell(r){
   addRoof(r.x,r.z,SW/2,SD/2,rot);{const az=SD/2+1.2;addRoof(r.x+az*r.ox,r.z+az*r.oz,SW/2-1,1.2,rot);}
   const inner=new THREE.Group();g.add(inner);inner.visible=false;const sh={...r,g,inner,farW,rx,rz,rects:RE,fx:r.x+r.ox*(SD/2+1.5),fz:r.z+r.oz*(SD/2+1.5)};SHELLS.push(sh);
   for(const q of RE)shellSolid(sh,q);
-  roomLater(sh,r.type==='club'?200:120,()=>{
+  roomLater(sh,r.type==='club'?200:120,function*(){
   const V=THFIN[r.name],F=V||FINISH[r.type],ix=hx-.32,iz=hz-.32,b=new Room(),rn=mulberry(Math.floor(Math.abs(r.x*3+r.z*7)));
   b.st(F.floor[0]);b.quad([-ix,.03,iz],[ix,.03,iz],[ix,.03,-iz],[-ix,.03,-iz],F.floor[1]);b.st(5);b.quad([-ix,IH,-iz],[ix,IH,-iz],[ix,IH,iz],[-ix,IH,iz],F.ceil);
   const dh=1.05,wall=(a,c)=>{b.st(F.dado[0]);b.quad([a[0],0,a[1]],[c[0],0,c[1]],[c[0],dh,c[1]],[a[0],dh,a[1]],F.dado[1]);b.st(5);b.quad([a[0],dh,a[1]],[c[0],dh,c[1]],[c[0],IH,c[1]],[a[0],IH,a[1]],F.wall);};
@@ -428,7 +428,7 @@ function makeShell(r){
   b.st(r.type==='depot'?9:7);b.box(1.24,.04,iz-1.08,1.29,2.7,iz-.02,r.type==='cafe'?0x3f6054:r.type==='hotel'?0x1f4a44:r.type==='games'?0x5a3db8:0x34506e);b.st(9);b.ball(1.34,1.1,iz-.95,.035,0xc9b26a);
   if(r.type==='hotel'||r.type==='track'||r.type==='bank'||emb||V&&!V.lights);else if(r.type!=='cafe')for(const l of LAMPSET[r.type].lamps){b.st(9);b.box(l[0]-.85,IH-.1,l[2]-.18,l[0]+.85,IH,l[2]+.18,0x8a8f96,true);b.st(6);b.box(l[0]-.8,IH-.115,l[2]-.13,l[0]+.8,IH-.1,l[2]+.13,r.type==='games'?0xcdb6ff:0xf6f8ff,true);}
   else{b.st(7);for(const x of[-5.6,-1.9,1.9,5.6])b.box(x-.1,IH-.2,-iz,x+.1,IH,iz,0x6a4a30,true);}
-  (V?THFUR[r.name]:FURNISH[r.type])(b,inner,r,rn);
+  if(V){yield;yield*THFUR[r.name](b,inner,r,rn);yield;}else FURNISH[r.type](b,inner,r,rn);
   inner.add(new THREE.Mesh(b.build(),V&&!V.lights?homeMat({ch:IH,...V.lamp}):ROOM_MATS[r.type]));   /* Tortanya's own: ttlife.js */
   {const p=[],uv=[],idx=[];b.sh.forEach(([x,z,w,d],k)=>{const y=.042+k*.0004;p.push(x-w/2,y,z+d/2,x+w/2,y,z+d/2,x+w/2,y,z-d/2,x-w/2,y,z-d/2);uv.push(0,0,1,0,1,1,0,1);const q=k*4;idx.push(q,q+1,q+2,q,q+2,q+3);});const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(idx);const m=new THREE.Mesh(G,roomShade);m.renderOrder=1;inner.add(m);}
   standing(b.people,inner,true);

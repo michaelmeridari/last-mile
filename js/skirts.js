@@ -37,7 +37,7 @@ const SKIRTS=(()=>{const C=skC,blk=C(.070,.068,.078),skin=()=>C_SKIN,sock=(c,c2)
   {n:'Striped linen wrap',p:40,d:'Creases if you so much as look at it',w:0,nv:'m',b:C(.88,.85,.77),f:bare(C(.88,.85,.77)),ts:[.27],skirt:{k:'wrap',L:.70,R:.275,fu:1.16,nf:7,st:.35,c:C(.90,.87,.78)}},
   {n:'White broderie skirt',p:46,d:'Mostly holes, beautifully arranged',w:0,nv:'m',b:C(.95,.94,.91),f:bare(C(.95,.94,.91)),ts:[.27],skirt:{k:'brod',L:.60,R:.300,fu:1.34,nf:11,st:.15,c:C(.95,.945,.92)}},
   {n:'Terracotta maxi',p:44,d:'Same colour as the roofs, and nearly as long',w:1,nv:'m',b:C(.55,.27,.17),f:bare(C(.55,.27,.17)),ts:[.27],skirt:{k:'terra',L:.78,R:.345,fu:1.44,nf:14,st:.1,tier:[.25,.51],c:C(.74,.36,.21)}},
-  {n:'Blue tile skirt',p:52,d:'Do not grout',w:0,nv:'m',b:C(.92,.92,.92),f:bare(C(.92,.92,.92)),ts:[.27],skirt:{k:'tile',L:.68,R:.305,fu:1.28,nf:10,st:.2,c:C(.90,.92,.94)}}];})();
+  {n:'Blue tile skirt',p:52,d:'Do not grout',w:0,nv:'m',b:C(.92,.92,.92),f:bare(C(.92,.92,.92)),ts:[.27],skirt:{k:'tile',L:.68,R:.305,fu:1.28,nf:10,st:.2,c:C(.90,.92,.94)}},...TH_SKIRTS(C,bare)];})();
 /* what style.js adds to the end of its list */
 const skirtTrousers=T=>SKIRTS.map(({n,p,d,...o})=>T(n,p,d,{fat:.90,d:o.b,belt:o.skirt.c,...o,ts:[.16,...o.ts]}));
 const skirtsFor=q=>TROUSERS.map((t,i)=>i).filter(i=>{const t=TROUSERS[i];return t.skirt&&(q?!!t.nv&&t.nv.includes(q):!t.nv);});
@@ -149,6 +149,7 @@ const SKPAINT={
     /* the border along the bottom of the wall */
     const y=h-64;g.fillStyle=b;g.fillRect(0,y,w,64);g.fillStyle=y_;g.fillRect(0,y+4,w,4);g.fillRect(0,h-9,w,4);for(let i=0;i<32;i++){const x=(i+.5)*32;g.fillStyle=wh;g.beginPath();g.moveTo(x-16,y+47);g.quadraticCurveTo(x-11,y+18,x,y+14);g.quadraticCurveTo(x+11,y+18,x+16,y+47);g.lineTo(x+9,y+47);g.quadraticCurveTo(x+7,y+28,x,y+25);g.quadraticCurveTo(x-7,y+28,x-9,y+47);g.fill();g.fillStyle=l;g.beginPath();g.ellipse(x,y+39,3.6,7,0,0,6.3);g.fill();}},
   cloth_(g,w,h){const r=mulberry(9);g.fillStyle=skTile(g,64,64,q=>{for(let i=0;i<900;i++){q.fillStyle='rgba(20,30,60,'+(r()*.07).toFixed(3)+')';q.fillRect(r()*64,r()*64,1,2);}});g.fillRect(0,0,w,h);}};
+Object.assign(SKPAINT,TH_SKPAINT);   /* ttgear.js */
 const C_BLKISH=skC(.115,.09,.125);
 
 /* ---- things sewn on. Drawn flat: x to the wearer's left, y up, z out from the cloth, metres; every corner of them is then

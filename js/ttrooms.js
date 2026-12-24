@@ -5,6 +5,7 @@
      thRaise(k,plan,o)    a generator that puts building k (DMHOUSE, js/ttlife.js) up. A plan is one of HPLANS' sort, plus
                             ok(x,z)    where there's floor, if boxes (zones) won't say it
                             decks      [[x0,x1,z0,z1,y0,y1,'x' or 'z']] floors, steps and ramps outside, y0 to y1 along x or z
+                            levels[i].more   steps of furnishing, each of them done in a slice of its own: for a room with a lot in it
                             low        how far down the walls stop anybody: for a house on stilts you can walk under
      thSkin(c,S,o)        a run of wall along S (thArc or thLine) with holes in it, inside and out
      thThatch, thGable    thatched roofs: rafters and reeds inside, courses and a ragged edge outside
@@ -164,7 +165,8 @@ function*thRaise(k,plan,o){o=o||{};const s=DMHOUSE[k];HPLANS._s=null;const pl=pl
   const lampWas=HX.lamps,solWas=HX.solid;Object.assign(HX,{lamps:[],solid:[],roof:[],drive:null,path:null,gate:null,yard:null,sale:null,plate:null,steps:null,deck:null,yc:0});
   /* the outside is drawn first, so that a plan's roof and walls can be shared between the two */
   const p=new GB(true);p.fd=[0,0,0,0];B.p=p;
-  for(let i=0;i<B.levels.length;i++){if(B.stairs)HPLANS._s=B.stairs;const L=B.levels[i],f=L.furnish;let c=null;L.furnish=(b,g,e,r)=>{e.fd=[0,0,0,0];c={b,g,e,r,L,B,li:i,p};f(c);};buildLevel(B,i);L.furnish=f;if(L.ext)L.ext.material=ttMat;
+  for(let i=0;i<B.levels.length;i++){if(B.stairs)HPLANS._s=B.stairs;const L=B.levels[i],f=L.furnish;let c=null,q=null,tg=null,qg=null;if(L.more){q=new Room();tg=new THREE.Group();const r=mulberry(Math.floor(pl.seed*9999)+i);for(const h of L.more){h({b:q,g:tg,r,B,L});q.m=null;yield;}qg=q.build();yield;}
+    L.furnish=(b,g,e,r)=>{e.fd=[0,0,0,0];c={b,g,e,r,L,B,li:i,p};f(c);if(q)for(const k of['sh','solids','people'])b[k].push(...q[k]);};buildLevel(B,i);L.furnish=f;if(q)L.inner.add(tg,new THREE.Mesh(qg,L.mat));if(L.ext)L.ext.material=ttMat;
     if(c&&c.pane){const G=c.pane.build();if(L.far){L.far.geometry=mergeFar(L.far.geometry,G);}else{L.far=new THREE.Mesh(G,hGlow);L.g.add(L.far);}}L.inner.visible=false;if(L.glass)L.glass.visible=false;yield;}
   pl.outside(p,B);yield;const h={...HX};HX.lamps=lampWas;HX.solid=solWas;
   const m=new THREE.Mesh(p.build(),ttMat);m.castShadow=m.receiveShadow=true;B.g.add(m);B.ext=m;B.p=null;
