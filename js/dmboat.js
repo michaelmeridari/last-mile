@@ -202,13 +202,13 @@ function dmbTick(dt,live){const D=DMBO,S=dmbShift(),me=dmbOn(),mine=dmbMine();D.
     if(nd<9&&!S&&D.t-D.said>80){D.said=D.t;toast('Nino',pick(['"She\'s not fast. Neither is lunch."','"Take the blue one. The red one sulks."','"Eight pots, one knee. You see my problem."']));}
     if(me&&nd<40){const q=D.B.find(q=>!dmrdTaken('b',q.i*2)&&q.home);if(q&&(!b||1))dmgRing('bt',q.x-.3,1.25,q.z,.42);}}}
 /* ---- they come and see who's making the waves ---- */
-function dmbDolphins(b,dt,live){const D=DMBO,L=D.dol;if(b){b.go=b.v>7&&dmbOut(b.x,b.z)>25?(b.go||0)+dt:Math.max(0,(b.go||0)-dt*2);}
+function dmbDolphins(b,dt,live){const D=DMBO,L=D.dol;if(!b)D.dS=0;/* told once a trip */else{b.go=b.v>7&&dmbOut(b.x,b.z)>25?(b.go||0)+dt:Math.max(0,(b.go||0)-dt*2);}
   if(D.dT<0){D.dC=(D.dC||0)-dt;if(b&&b.go>16&&D.dC<=0){D.dT=0;D.dB=b;}else{for(const m of L)m.visible=false;return;}}
   D.dT+=dt;const c=D.dB,u=D.dT;if(!D.B.includes(c)||u>38||!b&&u>3){D.dT=-1;D.dC=70;return;}if(c.v<4&&u<30)D.dT=30;
   const fx=-Math.sin(c.yaw),fz=-Math.cos(c.yaw),t=D.t;L.forEach((m,i)=>{const s=[-1,1,1,-1][i]*[4.2,4.6,7.4,6.6][i],al=[2.6,1.2,-1.6,-2.4][i]+Math.sin(t*.4+i)*1.4-26*(1-smooth(0,5,u))-34*smooth(31,38,u),sd=s*(1+2*smooth(31,38,u))+Math.sin(t*.5+i*2)*.7,P0=2.3+i*.12,f=(t+i*.61)/P0,n=Math.floor(f),A=.62+(hash2(n,i)<.4?1.05:0),w=6.2832*(f-n),y=-.42+A*Math.sin(w)-1.2*(1-smooth(0,2,u))-1.2*smooth(35,38,u);
     const k=1-Math.exp(-dt*4),X=c.x+fx*al-fz*sd,Z=c.z+fz*al+fx*sd;if(u<=dt*1.5||m.px===undefined){m.px=X;m.pz=Z;}m.px+=(X-m.px)*k+c.vx*dt*(1-k);m.pz+=(Z-m.pz)*k+c.vz*dt*(1-k);m.visible=true;m.position.set(m.px,y,m.pz);m.rotation.set(Math.atan2(A*Math.cos(w)*6.2832/P0,Math.max(5,c.v))*.95,c.yaw,0);
     if(live&&m.py!==undefined&&m.py<0!==y<0&&A>1){splashAt(m.px,m.pz,y<0?1.1:.6);if(y<0)sfxAt('dolphin',.8,m.px,.5,m.pz,3);}m.py=y;});
-  if(live&&!D.dS&&u>4){D.dS=1;toast('Dolphins!','They like the engine');}if(u>30)D.dS=0;}
+  if(live&&!D.dS&&u>4){D.dS=1;toast('Dolphins!','They like the engine');}}
 
 Object.assign(DMBO,{
   close(){return Math.abs(bodyX()-39000)<9000&&bodyZ()>-9200&&(!!dmbMine()||Math.hypot(bodyX()-38900,bodyZ()+7380)<400||Math.hypot(bodyX()-41607,bodyZ()+5000)<300);},
