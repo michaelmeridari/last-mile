@@ -25,4 +25,19 @@ if(NDW){landFiles('yunhai',['js/yu/yunoodle.js'],{});
   jobOut(j){return H().jobOut(j);},jobIn(a){const h=H();return h&&h.ready?h.jobIn(a):null;}});}
 
 /* ================= the Quiet City and the monastery: the light half (js/yu/yupalace.js builds them, js/yu/yuguide.js has the books and the tours) ================= */
-if(typeof YUSITES!=='undefined'&&YUSITES.palace)landFiles('yunhai',['js/yu/yupalace.js','js/yu/yuguide.js'],{});
+const YGW=typeof YUSITES==='undefined'||!YUSITES.palace?null:{pal:{x:67000,z:-28950,at:0,way:{name:'Museum office, the Quiet City',type:'guide',x:66921,z:-28787,y:491.3}},mon:{x:70600,z:-34612,at:0,way:{name:'The Monastery of the Slow Bell',type:'guide',x:YUSITES.stairfoot.x,z:YUSITES.stairfoot.z,y:YUSITES.stairfoot.y}}};
+if(YGW){landFiles('yunhai',['js/yu/yupalace.js','js/yu/yuguide.js'],{});
+ PLK.guide={name:'Tour guide',near:'Guide work',col:'#c8901e',fg:'#3a1410',pri:3.3};
+ PLG.guide={f:'M5 3h1.700v18h-1.700z',s:'M7 4.200l11 3.300l-11 3.700M10.500 15.500h8M10.500 18.800h6'};
+ NEAR_ORDER.push('guide');
+ PALS.threll={name:'Threll',sub:'Museum office, the Quiet City',col:'#c8901e',i:'T',opts:()=>[['Where are you?',()=>{setWay(YGW.pal.way);tell('threll',['In by the south gate, first court, on your left. There is a green roof and a queue of one. It is on your GPS.']);}],
+  ['How does it work?',()=>tell('threll',['Read the book in the office first. It is on a chain, by the window. All the answers are in it. The wrong ones are in people\'s heads already.','Then say hello to your group. Walk, don\'t run: if you run, they stop believing in you. At each stop there are a few things you could say, and one of them is true. 1 to 4 picks one.','Count them now and then. If somebody has stayed behind to look at something, go back and fetch them. With two of you, take the stops in turn. The monastery does it as well, with a shorter book and fewer words.'])]]};
+ MSG.th.threll=[];MSG.opt.threll=[];MSG.q.threll=[];MSG.un.threll=0;
+ const H=()=>typeof YGT==='undefined'?null:YGT;
+ addJob({len:1500,more:90,apron:false,flour:false,H,
+  at(){return YGW[this.p];},way(){return YGW[this.p].way;},place(add){add('guide',this.p==='pal'?'Tour guides wanted':'Quieter tour guides wanted',this.way().x,this.way().z,this.way());},
+  near(){const h=H();return!!h&&h.near(this);},tick(dt,live){H().tick(this,dt,live);},far(){H().far(this);},late(dt){H().late(this,dt);},top(){return H().top(this);},prompt(pr){return H().prompt(this,pr);},use(){return false;},home(){return H().home(this);},
+  ticket(i){return H().ticket(this,i);},due(i){return H().due(this,i);},gap:()=>9,hold(){return H().hold();},quit(T){return H().quit(T);},start(j){H().start(this,j);},stop(w,s){H().stop(this,w,s);},mateDid(T,r,n){H().mateDid(this,T,r,n);},
+  out(){return H().out();},heard(s,t){const h=H();if(h)h.heard(s,t);}},
+  {id:'guide',p:'pal',who:'Threll',name:'Tour guide at the Quiet City',what:'Lanshu. Read the book, take a group round, and say only what\'s true',pay:'£500 to £1,500'},
+  {id:'guide-mon',p:'mon',who:'Quenna',name:'Tour guide at the Slow Bell',what:'Four hundred steps up. A shorter book, a smaller group, fewer words',pay:'£300 to £900'});}
