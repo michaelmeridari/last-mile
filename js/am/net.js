@@ -271,6 +271,7 @@ for(const[name,l]of HOMELANES){const cv=new THREE.CatmullRomCurve3(l.map(WP).map
 norvaleRoads();     /* js/am/norvale.js */
 railSites();        /* js/am/rail.js: the station lanes, last of all */
 LXON=true;for(const L of LANDX)if(L.roads)L.roads();      /* js/lands.js: the countries to come, after all that */
+alpLane();          /* js/am/alpfarm.js: the lane to Obertrab, after all of those */
 /* ---------- 7. spatial index, flattening and roadAt ---------- */
 const NG=new Map(),NG_S=60;
 for(const r of ROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];const pad=r.half+50;

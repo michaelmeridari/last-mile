@@ -172,13 +172,18 @@ function hmTack(L,o,J){const G=new HGeo(),LE=new THREE.Color(.19,.095,.045),LD=n
   strap([[0,1.745,-1.510],[.050,1.722,-1.480],[.078,1.665,-1.375],[.050,1.605,-1.290],[0,1.590,-1.275]],.024,0,LE);                      /* noseband */
   strap([[.082,1.885,-1.205],[.070,1.760,-1.120],[0,1.690,-1.085]],.012);                                                               /* throatlash */
   const bit=o.bit=hp([.060,1.532,-1.512]);for(const s of[1,-1]){const P_=[];for(let i=0;i<=14;i++){const a=i/14*6.2832;P_.push([s*(bit[0]+.006),bit[1]+Math.cos(a)*.030,bit[2]+Math.sin(a)*.030]);}tube(P_,.0042,2,ME,H,5);}
+  /* a red strap round the neck with brass bells on it */
+  if(o.bells){const a=[0,hmY(1.40,o),-.665*o.len],d=[0,.62,-.78],W=[[HBI.neck1,1]],RD=new THREE.Color(.50,.07,.08),BR=new THREE.Color(.78,.56,.20),N=26,ring=q=>Array.from({length:N+1},(_,i)=>{const t=i/N*6.2832,c=Math.cos(t),n=Math.sin(t);return hmRay(L,[0,a[1]+d[1]*q,a[2]+d[2]*q],[n,-c*.78,-c*.62],.010,.42);});
+    G.sheet([ring(-.026),ring(-.022),ring(.022),ring(.026)],[0,1],W,RD,true);for(let i=0;i<7;i++){const t=(i-3)*.40,p=hmRay(L,a,[Math.sin(t),-Math.cos(t)*.78,-Math.cos(t)*.62],.022,.42),y=p[1]-.010;tube([[p[0],y+.012,p[2]],[p[0],y+.006,p[2]]],.009,2,BR,W);tube([[p[0],y+.006,p[2]],[p[0],y-.004,p[2]],[p[0],y-.014,p[2]]],.0165,2,BR,W);tube([[p[0],y-.014,p[2]],[p[0],y-.021,p[2]]],.010,2,BR,W);}}
   return G.build(2);}
 
 /* ================= putting one together ================= */
 const HBUILD={
   horse:{wide:1,bone:1.04,leg:1,len:.96,neck:1,head:1,ear:1,seed:11,mane:{n:58,len:.32,side:1,fore:10,flen:.19},tail:{n:64,len:.97,fat:1}},
   cob:{wide:1.12,bone:1.24,leg:.935,len:1,neck:1.13,head:1.05,ear:.95,seed:23,feather:44,mane:{n:60,len:.38,side:1,fore:15,flen:.27},tail:{n:78,len:1,fat:1.25}},
-  pony:{wide:1.19,bone:1.08,leg:.80,len:.90,neck:1.08,head:.97,ear:.88,seed:37,feather:26,mane:{n:60,len:.36,side:-1,fore:17,flen:.27},tail:{n:78,len:1,fat:1.2}}};
+  pony:{wide:1.19,bone:1.08,leg:.80,len:.90,neck:1.08,head:.97,ear:.88,seed:37,feather:26,mane:{n:60,len:.36,side:-1,fore:17,flen:.27},tail:{n:78,len:1,fat:1.2}},
+  /* a Haflinger: between the two, square, short in the leg, and more mane than it can see through */
+  haf:{wide:1.13,bone:1.10,leg:.87,len:.93,neck:1.10,head:.96,ear:.92,seed:51,feather:20,bells:1,mane:{n:66,len:.44,side:1,fore:22,flen:.33},tail:{n:86,len:1,fat:1.3}}};
 /* worked out a little at a time, so nothing stutters: call hmBuild(k,ms) until it says true */
 const HGEO={};
 function hmJoints(o){const J={};for(const k in HJ0)J[k]=[HJ0[k][0]*(k==='lids'||k==='ear'?o.head:1),hmY(HJ0[k][1],o),HJ0[k][2]*o.len];for(const k of['jaw','lids','ear']){J[k][1]=J.head[1]+(HJ0[k][1]-HJ0.head[1])*o.head;J[k][2]=J.head[2]+(HJ0[k][2]-HJ0.head[2])*o.head*o.len;}return J;}
@@ -248,7 +253,7 @@ function makeHorse(kind,C,pad){const B=HGEO[kind],J=B.J,g=new THREE.Group(),b={}
   const jt=n=>{const s=/[LR]$/.test(n)?n.slice(-1):'',k=s?n.slice(0,-1):n,p=J[k];return s?[p[0]*(s==='L'?-1:1),p[1],p[2]]:p;};
   for(const n of HBONE){const q=b[n]=new THREE.Bone(),p=jt(n),par=HPAR[n],a=par?jt(par):[0,0,0];q.position.set(p[0]-a[0],p[1]-a[1],p[2]-a[2]);q.rotation.order='YXZ';q.userData.r=q.position.clone();if(par)b[par].add(q);else g.add(q);list.push(q);}
   g.updateMatrixWorld(true);const sk=new THREE.Skeleton(list),M=horseMats(C,B),I=new THREE.Matrix4(),mk=(G,m,sh)=>{const s=new THREE.SkinnedMesh(G,m);s.frustumCulled=false;s.castShadow=sh;g.add(s);s.updateMatrixWorld(true);s.bind(sk,I);return s;};
-  const H={g,b,B,J,M,skin:mk(B.hi,M.coat,true),hair:mk(B.hair,M.hair,false),tack:mk(B.tack,horseTackMat(pad),true),scale:C.size||1,sk,fk:kind==='pony'?1.20:1};H.seat=hmRay(B.S,[0,hmY(1.15,B.o),-.09],[0,1,0],0,.62)[1]+.058;H.tack.visible=false;g.scale.setScalar(H.scale);horseRig(H);return H;}
+  const H={g,b,B,J,M,skin:mk(B.hi,M.coat,true),hair:mk(B.hair,M.hair,false),tack:mk(B.tack,horseTackMat(pad),true),scale:C.size||1,sk,fk:kind==='pony'?1.20:kind==='haf'?1.10:1};H.seat=hmRay(B.S,[0,hmY(1.15,B.o),-.09],[0,1,0],0,.62)[1]+.058;H.tack.visible=false;g.scale.setScalar(H.scale);horseRig(H);return H;}
 
 /* ================= how they go =================
    Each gait says when every hoof lands (as a share of the stride), how long it stays down and how the body rides over it.
