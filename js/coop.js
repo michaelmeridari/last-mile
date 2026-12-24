@@ -94,12 +94,12 @@ function myState(){
   s.PN=petNameState();   /* names given to animals: pets.js */
   s.k=trafficList();return s;
 }
-/* the keeper tells the others where the nearby vehicles are: [ox,oz, then index,dx,y,dz,yaw,speed ...] */
+/* the keeper tells the others where the nearby vehicles are: [ox,oz, then index,dx,y,dz,yaw,speed ...]. Fewer of them on a shift in Yunhai, so that the whole message stays under a thousand */
 function trafficList(){
   if(clockKeeper())return null;const near=[...COOP.peers.values()].filter(s=>awake(s)&&Math.hypot(s.x-P.pos.x,s.z-P.pos.z)<950);if(!near.length)return null;
   const ox=Math.round(P.pos.x),oz=Math.round(P.pos.z),l=[];
   traffic.forEach((v,i)=>{if(!v.on)return;const m=v.mesh.position;let d=Math.hypot(m.x-ox,m.z-oz);for(const s of near)d=Math.min(d,Math.hypot(m.x-s.x,m.z-s.z));if(d<620)l.push([d,i,v,m]);});
-  l.sort((a,b)=>a[0]-b[0]);const out=[ox,oz];for(const[,i,v,m]of l.slice(0,44)){let a=v.yaw%6.28319;out.push(i+(+v.nv||0)*64,Math.round((m.x-ox)*10),Math.round(m.y*10),Math.round((m.z-oz)*10),Math.round(a*100),Math.round(v.speed*10));}
+  l.sort((a,b)=>a[0]-b[0]);const out=[ox,oz];for(const[,i,v,m]of l.slice(0,SHF.on&&ox>56000?14:44)){let a=v.yaw%6.28319;out.push(i+(+v.nv||0)*64,Math.round((m.x-ox)*10),Math.round(m.y*10),Math.round((m.z-oz)*10),Math.round(a*100),Math.round(v.speed*10));}
   return out;
 }
 /* near the keeper, their traffic replaces yours, so you both see the same lorry */
