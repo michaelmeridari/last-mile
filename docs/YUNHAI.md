@@ -176,8 +176,9 @@ builds everything you see. Names begin YK or yk. Every list below is saved or se
 | Petrol | YKFUEL | put down at the very end of yuPlots, so no house moved |
 
 **The raft** (YKR, job 'raft', Ferris Low at YUSITES.landing). A ticket is a trip: 585 m down the Manhe, eleven gates, 40-odd rocks, six things to point out. DMRD kind 'm' carries you: seat 0 poles, seat 1
-talks. Where everything is on the river is fixed (YKG, YKRK, YKSI), so only the raft itself is sent: nine characters from the back, one from the front.
+talks. Where everything is on the river is fixed (YKG, YKRK, YKSI), so only the raft itself is sent: ten characters from the back, one from the front.
 **The wheel** (YKP, job 'potwheel', Enna Orlo at YUSITES.pottery). An order is a shape (YKPS) and a glaze (YKGL). A pot is a height and thirteen radii, shaped with the mouse; ykpLike says how near it is to the
 drawing. Two wheels. Eighteen characters while you're at one.
 Both light halves are ykWork in yukit.js, called from the end of js/yu/yunoodjob.js: a job's number is its place in JOBS_, so 'raft' and 'potwheel' come straight after 'noodle'.
+The Second Bridge, Tingqiao's café, has a room and a menu waiting in yushop.js, but shopSpot in yuPlots never finds it a plot, so it isn't standing (true before this too). Give it a site and it'll furnish itself.
 Sounds they'd like, with stand-ins till then: tools/sounds/waiting-yushop.json.
