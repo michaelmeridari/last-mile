@@ -484,6 +484,12 @@ function stubbed(r,i0,i1){const P=r.pts,[a,b]=r.stub,cut=(u,v)=>{if(v-u<.02)retu
       for(const P of G){let ar=0;P.forEach((p,k)=>{const q=P[(k+1)%P.length];ar+=p[0]*q[2]-q[0]*p[2];});if(Math.abs(ar)<.02)continue;for(let k=2;k<P.length;k++)for(const p of ar>0?[P[0],P[k],P[k-1]]:[P[0],P[k-1],P[k]]){const c=colourAt(p[0],p[2],p[1],0),q=LANDX.length&&landX(p[0],p[2]);pos.push(p[0]-O[0],p[1],p[2]-O[1]);col.push(c.r,c.g,c.b);aF.push(q?landFw(q,p[0],p[2]):NVON&&p[2]<NV_Z?-1:0);}}}
     if(!pos.length)continue;const g=new THREE.BufferGeometry();for(const[k,A,n]of[['position',pos,3],['color',col,3],['aF',aF,1]])g.setAttribute(k,new THREE.Float32BufferAttribute(A,n));g.computeVertexNormals();out.push(farMove(new THREE.Mesh(g,terrainMat),O));}
   for(const m of out)m.receiveShadow=true;return out;}
+/* a slip road, but not the part of it that lies along the motorway's own tarmac: two sets of lines on top of each other, there */
+function slipPiece(r,i0,i1){const P=r.pts,O=farOrg(P[i0]),pos=[],rd=[],H=r.half,at=(p,l)=>[p.x-p.tz*l,p.z+p.tx*l];
+  for(let i=i0+1;i<=i1;i++){const A=P[i-1],B=P[i],V=(p,l)=>{const q=at(p,l);return[q[0],p.y+.04,q[1],l,p.s,0];},l=NG.get(Math.floor(A.x/NG_S)+','+Math.floor(A.z/NG_S))||[];let G=[[V(A,-H),V(A,H),V(B,H),V(B,-H)]];
+    for(let k=0;k<l.length&&G.length;k+=2){const o=l[k];if(o.cls!=='motorway')continue;const c=o.pts[l[k+1]-1],d=o.pts[l[k+1]],w=o.half-.05;if(Math.abs((c.y+d.y)/2-A.y)<1.2)G=cutOut(G,[at(c,-w),at(d,-w),at(d,w),at(c,w)],0);}
+    for(const Q of G){let ar=0;Q.forEach((p,k)=>{const q=Q[(k+1)%Q.length];ar+=p[0]*q[2]-q[0]*p[2];});if(Math.abs(ar)<.01)continue;for(let k=2;k<Q.length;k++)for(const p of ar>0?[Q[0],Q[k],Q[k-1]]:[Q[0],Q[k-1],Q[k]]){pos.push(p[0]-O[0],p[1],p[2]-O[1]);rd.push(p[3],p[4]);}}}
+  if(!pos.length)return[];const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('rd',new THREE.Float32BufferAttribute(rd,2));g.computeVertexNormals();const m=farMove(new THREE.Mesh(g,ROADMATS.slip),O);m.receiveShadow=true;return m;}
 const ROADMESHES=[];
 /* Road surfaces, pavements, barriers, bridges and walls are only made as you come near them, nearest first and a few
    milliseconds' worth a frame, and thrown away again a kilometre further out. Everything they need to know about the
@@ -536,7 +542,7 @@ const furnMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x
 for(const r of ROADS){
   const P=r.pts,CH=60;     /* pieces of ~500 m so the camera can skip what's behind it */
   for(let i0=0;i0<r.n-1;i0+=CH){const i1=Math.min(r.n-1,i0+CH);
-    if(!r.noMesh)roadPiece(P,i0,i1,r.half,()=>{if(r.stub)return stubbed(r,i0,i1);const m=ribbon(P,i0,i1,-r.half,r.half,r.cls==='roundabout'?.065:.04,ROADMATS[r.mat||r.cls],true);m.receiveShadow=true;return m;});
+    if(!r.noMesh)roadPiece(P,i0,i1,r.half,()=>{if(r.stub)return stubbed(r,i0,i1);if(r.cls==='slip')return slipPiece(r,i0,i1);const m=ribbon(P,i0,i1,-r.half,r.half,r.cls==='roundabout'?.065:.04,ROADMATS[r.mat||r.cls],true);m.receiveShadow=true;return m;});
     /* pavements with kerbs in town */
     if(r.cls==='street'||r.cls==='link'&&r.mat==='street'||((r.cls==='a'||r.cls==='b'||r.cls==='ring'||r.cls==='dual')&&PLACES.some(pl=>pl.type!=='village'&&Math.hypot(P[i0].x-pl.x,P[i0].z-pl.z)<pl.R*.9))){
       (r.pave=r.pave||[])[i0/CH]=1;}
