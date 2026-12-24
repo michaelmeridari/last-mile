@@ -56,7 +56,7 @@ void main(){vec3 c=vC,p=vP,n=normalize(vN);if(!gl_FrontFacing)n=-n;float s=floor
    if(sp>0.&&n.y>.6){vec2 q=(a.xz-p.xz);vec3 R=reflect(-V,n);vec3 m=p+R*((a.y-p.y)/max(R.y,.05));vec2 z=uS[i].w>.5?vec2(max(abs(m.x-uS[i].x)-h,0.),m.z-uS[i].y):vec2(m.x-uS[i].x,max(abs(m.z-uS[i].y)-h,0.));L+=vec3(.9,1.,.95)*sp*uK[i]*exp(-dot(z,z)*(s==1.?9.:2.))*(s==1.?3.:.7);}}
  L+=vec3(.90,1.,.95)*.055*sum;
  {vec3 d=vec3(-17.4,-2.1,-22.4)-p;float r2=dot(d,d);L+=vec3(.9,.95,1.)*uOpen*(1.-uNight*.94)*1.5*clamp(dot(n,normalize(d))*.8+.2,0.,1.)/(1.+r2*.11);}
- vec3 o=c*L;o+=c*vec3(1.,.93,.8)*beam(vWP)*mix(3.2,.9,uNight)*(abs(n.y)>.6?.8:.5);
+ vec3 o=c*L;o+=c*vec3(1.,.93,.8)*min(beam(vWP),.8)*mix(3.2,.55,uNight)*(abs(n.y)>.6?.8:.5);
  o=mix(o,1.-exp(-o*1.25),smoothstep(.45,1.1,max(o.r,max(o.g,o.b))));gl_FragColor=vec4(o,1.);}`}));
 /* the walls and floor of the ramp are out of doors, with lamps every seven metres of their own after dark */
 let _cpkR=null;const cpkRampMat=()=>{if(_cpkR)return _cpkR;const B=CPK.B,f=v=>v.toFixed(3);return _cpkR=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'cpkramp',
@@ -77,7 +77,7 @@ function cpkMake(){const B=HBLD.find(b=>b.k==='tower');if(!B||!B.levels[3])retur
   {const[x,z]=toWorld(B,-17.4,-25);soon({x,z,r:900,must:70},cpkRaise);}}
 function*cpkRaise(){const B=CPK.B,F=CPK.F,C=CPK.C,out=CPK.out=new THREE.Group(),inn=CPK.inn=new THREE.Group();inn.visible=false;
   /* ---- 1. the ramp, in the open ---- */
-  {const p=new GB(),K=0x9a978d,K2=0x85827a,cap=0xb9b4a6,W=0xe6e4dc;for(let v=-22.6;v<11.2;v+=.7){const w=Math.min(11.2,v+.7),a=cpkRampY(v),b=cpkRampY(w);p.quad([-20,b,w],[-14.8,b,w],[-14.8,a,v],[-20,a,v],K2);if(v>-20&&v<8)p.quad([-20,b+.012,w-.42],[-14.8,b+.012,w-.42],[-14.8,a+.012,v+.18],[-20,a+.012,v+.18],0x77746c);}
+  {const p=new GB(),K=0x9a978d,K2=0x65635d,cap=0xb9b4a6,W=0xe6e4dc;for(let v=-22.6;v<11.2;v+=.7){const w=Math.min(11.2,v+.7),a=cpkRampY(v),b=cpkRampY(w);p.quad([-20,b,w],[-14.8,b,w],[-14.8,a,v],[-20,a,v],K2);if(v>-20&&v<8)p.quad([-20,b+.012,w-.42],[-14.8,b+.012,w-.42],[-14.8,a+.012,v+.18],[-20,a+.012,v+.18],0x5b5953);}
     p.box(-20.3,-.4,11.0,-14.5,.05,11.62,K2);
     for(const[a,b]of[[-20.3,-20],[-14.8,-14.5]]){p.box(a,F-.3,-22.6,b,1.0,9.5,K);p.box(a-.05,1.0,-22.65,b+.05,1.08,9.56,cap,true);p.box(a,-.4,9.5,b,.17,11.3,cap);}
     p.box(-20.3,F+2.62,-22.6,-14.5,1.0,-22.3,K);p.box(-20.35,1.0,-22.65,-14.45,1.08,-22.25,cap,true);
