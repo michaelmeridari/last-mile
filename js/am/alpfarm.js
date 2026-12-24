@@ -10,7 +10,11 @@
 const AF=(()=>{const l=Math.hypot(.342,.94),ox=.342/l,oz=.94/l,x=16880,z=-28078,rx=oz,rz=-ox;return{k:'alp',x,z,y:223.9,ox,oz,rx,rz,rot:Math.atan2(ox,oz),ok:false,
   W:(a,b)=>[x+a*rx+b*ox,z+a*rz+b*oz],L:(X,Z)=>{X-=x;Z-=z;return[X*rx+Z*rz,X*ox+Z*oz];},
   yard:[-26,24,-14,17],pad:[26,58,-24,12],barn:[0,19,-22,-14],house:[-16,-4.5],gate:[-6.2,-2.4],
+  /* the alpacas' field, below the yard, in front of the view; the shearing shed at the top of it (its middle); a shelter; and Vroni's own little house */
+  alp:[-6,23,23.7,40.5],shed:[9,20.8],shy:-.55,hut:[18.6,22.2,31,36.4],stock:[17.6,8.4],
   P:{x:16858,z:-28292,y:241.55,r:3.7},c:[16920,-28195],r:216};})();
+/* its house is a home like any other (js/homes.js; the plan is in js/obhome.js). The very last in the list of them */
+const OBHOME={k:'obertrab',b:'obertrab',lv:0,nv:1,name:'Obertrab',where:'West of the N3, Norvale',price:21500,wall:0,about:'A farmhouse chalet at the end of its own lane, with an open fire, a tiled stove, a bedroom looking down the valley, four Haflingers in the yard, eight alpacas and a hot spring in the wood. There is no Untertrab'};
 const AFLANE=['Obertrab Lane',[[17.0975,27.754],[17.040,27.771],[16.965,27.776],[16.893,27.779],[16.830,27.790],[16.788,27.822],[16.774,27.868],[16.780,27.918],[16.793,27.965],[16.806,28.008],[16.828,28.040],[16.8565,28.0575]],.076];
 /* a smooth line through some points of the world, one every st metres; round: it joins up with itself */
 function afLine(P_,st,round){const cv=new THREE.CatmullRomCurve3(P_.map(p=>new THREE.Vector3(p[0],0,p[1])),!!round,'centripetal');cv.arcLengthDivisions=P_.length*40;const len=cv.getLength(),n=Math.round(len/st),L=cv.getSpacedPoints(n).map(v=>({x:v.x,z:v.z}));if(round)L.pop();L.forEach((p,i)=>{const m=L.length,a=L[round?(i+m-1)%m:Math.max(0,i-1)],b=L[round?(i+1)%m:Math.min(m-1,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z);p.s=i*len/n;p.tx=(b.x-a.x)/l;p.tz=(b.z-a.z)/l;});return{L,len};}
@@ -35,6 +39,8 @@ function alpLane(){const[name,l,g]=AFLANE,W_=l.map(WP);
   const m=heightOnDone(r.pts[0].x,r.pts[0].z,25),pins=m?[0,1,2].map(i=>({i,y:m.y})):[];for(let i=1;i<4;i++)pins.push({i:r.n-i,y:AF.y});let h=nvProfile(r.pts,r.pts.map(()=>g),130,pins,r.len/(r.n-1));h=boxSmooth(nvGrade(h,r.pts.map((p,i)=>i?p.s-r.pts[i-1].s:0),h.map(()=>g),pins),2);for(const p of pins)h[p.i]=p.y;r.pts.forEach((p,i)=>p.y=h[i]);
   markDone(r);ROADS.push(r);NVROADS.push(r);AF.lane=r;for(let i=1;i<r.n;i++){nvCut(r.pts[i-1],r.pts[i],r.half,false,false);NVS[NVS.length-1].sl=true;}
   const pad=(u,v,R)=>{const[x,z]=AF.W(u,v);addPad(x,z,R,AF.y);PADS[PADS.length-1].sl=true;};for(const q of[[-16,-3,12],[-12,8,12],[-1,1,13],[12,2,12],[9,-15,11],[14,-15,9],[17,9,7],[3,-16,10]])pad(...q);
+  /* under the garage, and under the shearing shed, which is a step down from the yard */
+  for(const[u,v,R,d]of[[-27,-8,9,0],[-27,2,8,0],[18,9,8,0],[10,20.6,8,AF.shy],[3,20.6,7,AF.shy]]){const[x,z]=AF.W(u,v);addPad(x,z,R,AF.y+d);PADS[PADS.length-1].sl=true;}
   addPad(AF.P.x,AF.P.z,11.5,AF.P.y);PADS[PADS.length-1].sl=true;addPad(AF.P.x+6,AF.P.z+4,9,AF.P.y);PADS[PADS.length-1].sl=true;AF.ok=true;}
 /* the wood: close round the farm, the lane, the track and the spring, thinner towards the hill and the main road. The road itself keeps its view */
 function farmWood(x0,z0,out){if(!AF.ok||x0+TILE<16700||x0>17190||z0+TILE<-28440||z0>-27730)return;const r=mulberry((x0*11+z0*17+4242)|0),G=new Set(),key=(x,z)=>Math.floor(x/3.4)+','+Math.floor(z/3.4);for(const t of out)G.add(key(t.x,t.z));
@@ -47,5 +53,5 @@ function farmWood(x0,z0,out){if(!AF.ok||x0+TILE<16700||x0>17190||z0+TILE<-28440|
 /* is nothing of the farm's there? u: a little more room for the bigger ones */
 function afClear(x,z,u){if(nvEdge(x,z)<3.6+u*1.6)return false;if(AF.inR(x,z,AF.yard,3.5)||AF.inR(x,z,AF.barn,4)||AF.inR(x,z,AF.pad,3))return false;
   /* the view: from the terrace out over the tops of the ones lower down */
-  {const[a,b]=AF.L(x,z);if(b>12&&b<40&&a>-30&&a<26)return false;if(a>18&&a<27&&b>-46&&b<-12)return false;}
+  {const[a,b]=AF.L(x,z);if(b>12&&b<47&&a>-32&&a<30||b>-18&&b<20&&a>-37&&a<0)return false;if(a>18&&a<27&&b>-46&&b<-12)return false;}
   if(Math.hypot(x-AF.P.x,z-AF.P.z)<11.5+u*2||Math.hypot(x-AF.P.x-7,z-AF.P.z-5)<9+u*2||AF.pathD(x,z)<2+u*.8)return false;const n=AF.T.near(x,z);return!(n&&n.d<AF.T.wide(n.s)+2.5+u*1.2);}

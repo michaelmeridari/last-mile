@@ -6,10 +6,10 @@
    on a bike. GDR.mask has a bit for each building (set: shut), kept in this browser and sent along with your state (key GD);
    whoever touched one last is right, as with the doors indoors. */
 const GDR={L:[],n:0,mask:0,near:null,show:false};
-try{const a=JSON.parse(localStorage.getItem('lm-gdoors')||'null');if(Array.isArray(a)){GDR.n=Math.floor(num(a[0],0,1e9,0));GDR.mask=Math.floor(num(a[1],0,2**20,0));}}catch(_){}
+try{const a=JSON.parse(localStorage.getItem('lm-gdoors')||'null');if(Array.isArray(a)){GDR.n=Math.floor(num(a[0],0,1e9,0));GDR.mask=Math.floor(num(a[1],0,2**30,0));}}catch(_){}
 const gdShut=d=>!!(GDR.mask>>d.i&1),gdKeep=()=>{try{localStorage.setItem('lm-gdoors',JSON.stringify([GDR.n,GDR.mask]));}catch(_){}};
 const gdState=()=>GDR.n?[GDR.n,GDR.mask]:null;
-function gdHeard(a){if(!Array.isArray(a))return;const n=Math.floor(num(a[0],0,1e9,0)),m=Math.floor(num(a[1],0,2**20,0));if(n>GDR.n||n===GDR.n&&m>GDR.mask){GDR.n=n;GDR.mask=m;gdKeep();}}
+function gdHeard(a){if(!Array.isArray(a))return;const n=Math.floor(num(a[0],0,1e9,0)),m=Math.floor(num(a[1],0,2**30,0));if(n>GDR.n||n===GDR.n&&m>GDR.mask){GDR.n=n;GDR.mask=m;gdKeep();}}
 /* one leaf, its hinge at x 0, boarded, with a brace across the face that shows when it's shut (+z) */
 function gdLeaf(W,H,col,grip){const p=new GB(),C=new THREE.Color(col),D=C.clone().multiplyScalar(.78),E=C.clone().multiplyScalar(1.14),n=Math.max(4,Math.round(W/.17));
   for(let k=0;k<n;k++)p.box(k*W/n+.004,.05,-.02,(k+1)*W/n-.004,H,.02,C.clone().multiplyScalar(.93+.14*hash2(k,7)),true);p.box(-.001,.06,-.014,W+.001,H-.01,.014,D,true);

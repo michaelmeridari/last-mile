@@ -84,6 +84,7 @@ function myState(){
   if(P.job&&P.job.shift)s.j=shiftJobOut(P.job);else if(P.job){const t=TIERS.indexOf(P.job.tier);if(!P.job.key)P.job.key=Math.random().toString(36).slice(2,10);s.j=[P.job.key,t,TIERS[t].cargo.indexOf(P.job.cargo),towns.indexOf(P.job.dest),Math.round(P.job.left),Math.round(P.job.cond),P.job.pay,['bay','hand','bike','shelf'].indexOf(P.job.at),towns.indexOf(P.job.from)];}
   s.$=homeState();
   s.SH=shedState();   /* petting and shearing: petting.js, shearing.js */
+  s.AP=apState()||null;   /* which alpacas at Obertrab are bald today: alpacas.js */
   s.B=FLT.on||null;   /* which bike: its place in FLEET, fleet.js */
   s.V=borderState();if(hornNow())s.hk=hornNow();if(!PLNAME.on)s.pn=1;s.nk=nvBits()||null;s.dk=dmBits()||null;s.N2=nvState();s.N3=dmLifeState();s.TG=thGoodsState();s.GD=gdState();s.GB=gbkState();   /* winter fittings, nvextras.js; doors, curtains and taps in Varnholt, nvtown.js */
   trainState(s,r1);shiftState(s);
