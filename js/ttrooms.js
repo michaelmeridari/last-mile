@@ -166,7 +166,7 @@ function*thRaise(k,plan,o){o=o||{};const s=DMHOUSE[k];HPLANS._s=null;const pl=pl
   /* the outside is drawn first, so that a plan's roof and walls can be shared between the two */
   const p=new GB(true);p.fd=[0,0,0,0];B.p=p;
   for(let i=0;i<B.levels.length;i++){if(B.stairs)HPLANS._s=B.stairs;const L=B.levels[i],f=L.furnish;let c=null,q=null,tg=null,qg=null;if(L.more){q=new Room();tg=new THREE.Group();const r=mulberry(Math.floor(pl.seed*9999)+i);for(const h of L.more){h({b:q,g:tg,r,B,L});q.m=null;yield;}qg=q.build();yield;}
-    L.furnish=(b,g,e,r)=>{e.fd=[0,0,0,0];c={b,g,e,r,L,B,li:i,p};f(c);if(q)for(const k of['sh','solids','people'])b[k].push(...q[k]);};buildLevel(B,i);L.furnish=f;if(q)L.inner.add(tg,new THREE.Mesh(qg,L.mat));if(L.ext)L.ext.material=ttMat;
+    L.furnish=(b,g,e,r)=>{e.fd=[0,0,0,0];c={b,g,e,r,L,B,li:i,p};f(c);if(q)for(const k of['sh','solids','people'])b[k].push(...q[k]);};yield*buildLevelG(B,i);L.furnish=f;if(q)L.inner.add(tg,new THREE.Mesh(qg,L.mat));if(L.ext)L.ext.material=ttMat;
     if(c&&c.pane){const G=c.pane.build();if(L.far){L.far.geometry=mergeFar(L.far.geometry,G);}else{L.far=new THREE.Mesh(G,hGlow);L.g.add(L.far);}}L.inner.visible=false;if(L.glass)L.glass.visible=false;yield;}
   pl.outside(p,B);yield;const h={...HX};HX.lamps=lampWas;HX.solid=solWas;
   const m=new THREE.Mesh(p.build(),ttMat);m.castShadow=m.receiveShadow=true;B.g.add(m);B.ext=m;B.p=null;
@@ -180,7 +180,7 @@ function*thRaise(k,plan,o){o=o||{};const s=DMHOUSE[k];HPLANS._s=null;const pl=pl
   if(!o.shop){B.gate=h.gate;HX.sale=h.sale;HX.plate=h.plate;houseSign(B);HX.sale=HX.plate=null;}
   yield;scene.add(B.g);B.g.updateMatrixWorld(true);HBLD.push(B);DMSW.B[k]=B;homesChanged();if(pl.grow)thGrow(B,pl.grow);if(pl.lawn){yield;thLawn(B,pl.lawn);}if(o.done)o.done(B);dmWoken(k);return B;}
 function mergeFar(a,b){const p=new GB();for(const g of[a,b])p.geo(g,0xffffff);return p.build();}
-const thHomePut=(k,plan,o)=>thLate(k,()=>thRaise(k,plan,o),(o&&o.r)||1500);
+const thHomePut=(k,plan,o)=>thLate(k,()=>hxOwn(thRaise(k,plan,o)),(o&&o.r)||1500);
 
 /* ---- floors that stand up off the ground, and the steps to them ---- */
 {const d0=deckAt;deckAt=(x,z,y)=>{if(y!==undefined&&x<-3000&&x>-8000)for(let i=0;i<THDECKS.length;i++){const{B,d}=THDECKS[i],dx=x-B.x,dz=z-B.z;if(dx>24||dx<-24||dz>24||dz<-24)continue;const u=dx*B.rx+dz*B.rz,v=dx*B.ox+dz*B.oz;if(u<d[0]||u>d[1]||v<d[2]||v>d[3])continue;const h=B.y+(d[6]==='x'?lerp(d[4],d[5],(u-d[0])/(d[1]-d[0])):d[6]==='z'?lerp(d[4],d[5],(v-d[2])/(d[3]-d[2])):d[4]);if(d[7]&&!d[7](u,v))continue;if(h<y+.75)return h;}return d0?d0(x,z,y):null;};}

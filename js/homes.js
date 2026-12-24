@@ -168,7 +168,11 @@ const hSpan=(w,holes)=>hCut(w.a,w.b,0,.2,holes.filter(h=>h.y0<.1));
 /* one face of a wall: s is which way it looks, p how far along the other axis */
 function hFace(b,ax,p,s,u0,u1,y0,y1,c,fa,fb,up){const A=(u,y)=>ax==='x'?[u,y,p]:[p,y,u],fl=(ax==='x')===(s>0),q=fl?[[u0,y0],[u1,y0],[u1,y1],[u0,y1]]:[[u1,y0],[u0,y0],[u0,y1],[u1,y1]];b.quad(...q.map(k=>A(...k)),c,fa&&q.map(([u,y])=>[u+40,y+(up??2),fa[0],fa[1]]),fb);}
 const hBox=(b,ax,p0,p1,u0,u1,y0,y1,c)=>{const a=Math.min(p0,p1),e=Math.max(p0,p1);ax==='x'?b.box(u0,y0,a,u1,y1,e,c,true):b.box(a,y0,u0,e,y1,u1,c,true);};
-function buildLevel(B,li){
+/* a building raised in slices keeps its own lamps, fences and so on (HX) between them, whatever else goes up meanwhile */
+function*hxOwn(it){let mine=null;for(;;){const was={...HX};if(mine)Object.assign(HX,mine);let r;try{r=it.next();mine={...HX};}finally{Object.assign(HX,was);}if(r.done)return r.value;yield;}}
+/* all of a floor at once, or (buildLevelG) in slices, for a building that goes up while you're riding past */
+function buildLevel(B,li){for(const _ of buildLevelG(B,li));}
+function*buildLevelG(B,li){
   const L=B.levels[li],g=new THREE.Group(),b=new Room(),e=new GB(true),gl=new GB(),ch=L.ch,hi=Math.max(ch,...L.rooms.map(r=>r.open||0));b.ch=ch;b.gl=[];b.lw=L.walls;g.position.y=L.y;B.g.add(g);
   const inner=new THREE.Group();g.add(inner);L.g=g;L.inner=inner;L.rects=[];L.wins=[];
   const roomAt=(x,z)=>L.rooms.find(r=>x>r.x0-.01&&x<r.x1+.01&&z>r.z0-.01&&z<r.z1+.01);
@@ -195,15 +199,15 @@ function buildLevel(B,li){
       if(h.leaf&&w.out){b.st(7);hBox(b,w.ax,w.at-T/2-.01,w.at+T/2+.01,h.a,h.b,-.05,.034,0x6a4a30);}
       if(h.leaf)doorLeaf(B,li,w,h);}
     /* what you bump into: everything but the doorways */
-    if(!w.ghost)for(const[u0,u1]of hSpan(w,H.filter(h=>h.k!=='win'&&(h.k!=='glass'||h.leaf))))L.rects.push(w.ax==='x'?[u0,u1,w.at-T/2,w.at+T/2]:[w.at-T/2,w.at+T/2,u0,u1]);}
-  b.fg=inner;if(L.furnish)L.furnish(b,inner,e,mulberry(B.seed*8192|0),g);
+    if(!w.ghost)for(const[u0,u1]of hSpan(w,H.filter(h=>h.k!=='win'&&(h.k!=='glass'||h.leaf))))L.rects.push(w.ax==='x'?[u0,u1,w.at-T/2,w.at+T/2]:[w.at-T/2,w.at+T/2,u0,u1]);yield;}
+  b.fg=inner;if(L.furnish)L.furnish(b,inner,e,mulberry(B.seed*8192|0),g);yield;
   for(const[x,z,rot,a,c,y0,y1,p]of b.gl){gl.at(x,0,z,rot);gl.quad([a,y0,p],[c,y0,p],[c,y1,p],[a,y1,p],0xffffff);gl.m=null;}
   L.rects.push(...b.solids,...(L.solid||[]));
   const h=HOMES.find(h=>h.b===B.k&&h.lv===(B.k==='tower'?li:0))||null;L.wall=B.wallU||{value:new THREE.Color()};if(h&&!B.wallU){L.wall.value.set(HWALLS[h.wall][1]);if(B.k!=='tower')B.wallU=L.wall;L.home=h;}
   if(B.wallU&&!L.home)L.home=B.levels[0].home;
-  L.mat=homeMat({ch,lamps:L.lamps,win:L.wins,wall:L.wall,amb:L.amb,lamp:L.lampC});inner.add(new THREE.Mesh(b.build(),L.mat));for(const d of b.drapes||[])hangDrapes(B,li,d);for(const w of b.wash||[])plumb(B,li,w);
+  L.mat=homeMat({ch,lamps:L.lamps,win:L.wins,wall:L.wall,amb:L.amb,lamp:L.lampC});inner.add(new THREE.Mesh(b.build(),L.mat));for(const d of b.drapes||[])hangDrapes(B,li,d);for(const w of b.wash||[])plumb(B,li,w);yield;
   if(b.sh.length){const p=[],uv=[],ix=[];b.sh.forEach(([x,z,w,d],k)=>{const y=.046+k*.0004;p.push(x-w/2,y,z+d/2,x+w/2,y,z+d/2,x+w/2,y,z-d/2,x-w/2,y,z-d/2);uv.push(0,0,1,0,1,1,0,1);const q=k*4;ix.push(q,q+1,q+2,q,q+2,q+3);});const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(ix);const m=new THREE.Mesh(G,roomShade);m.renderOrder=1;inner.add(m);}
-  if(b.people.length)standing(b.people,inner,true);
+  if(b.people.length)standing(b.people,inner,true);yield;
   if(e.k){const m=new THREE.Mesh(e.build(),blockMat);m.castShadow=m.receiveShadow=true;g.add(m);L.ext=m;}
   if(gl.k){const m=new THREE.Mesh(gl.build(),paneMat);m.renderOrder=3;g.add(m);L.glass=m;}
   /* from far off the rooms aren't drawn: dark panes by day, lit ones by night */
