@@ -57,14 +57,15 @@ function leaveParcel(){const m=PARCELS.get('me');if(!m)return;PARCELS.delete('me
 const byBike=()=>P.foot&&!P.inside&&AB.foot===AB.bike&&Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)<2.6&&Math.abs((FT.y||0)-P.pos.y)<2;
 function cargoSpot(){const j=P.job;if(!j||!P.foot)return null;const sh=P.inside;
   if(j.at==='bay'){if(sh!==j.from.shell)return null;const[x,z]=toLocal(sh,FT.x,FT.z),b=BAYS[myBay()];if(Math.hypot(x-b.x,z-b.z+.3)<1.75)return'take';const k=BAYS.findIndex(q=>Math.hypot(x-q.x,z-q.z+.3)<1.5);return k>=0?'otherbay':null;}
-  if(j.at==='hand'){if(byBike())return'strap';if(sh&&sh===j.dest.shell&&j.going){const[x,z]=toLocal(sh,FT.x,FT.z);if(z<-.9)for(const k in DROPS){const d=DROPS[k];if(Math.abs(x-d.x)<1.15&&z>d.z-2.1)return k===j.tier.name?'drop':'wrong:'+k;}}return null;}
+  if(j.at==='hand'){if(byBike())return'strap';if(j.going&&doorHere(j))return'give';if(sh&&sh===j.dest.shell&&j.going){const[x,z]=toLocal(sh,FT.x,FT.z);if(z<-.9)for(const k in DROPS){const d=DROPS[k];if(Math.abs(x-d.x)<1.15&&z>d.z-2.1)return k===j.tier.name?'drop':'wrong:'+k;}}return null;}
   if(j.at==='bike')return byBike()?'lift':null;   /* anywhere: carry it the rest of the way if you like */
   return null;}
 function cargoPrompt(s){const j=P.job;if(!s)return'';const n=j.cargo.toLowerCase();
-  return s==='take'?'E: Pick up the '+n:s==='otherbay'?'Yours is in bay '+(myBay()+1):s==='strap'?'E: Strap the '+n+' on the bike':s==='lift'?'E: Take the '+n+' off':s==='drop'?'E: Put it down here':DROPS[s.slice(6)].name+'. Yours goes under '+DROPS[j.tier.name].name;}
+  return s==='take'?'E: Pick up the '+n:s==='otherbay'?'Yours is in bay '+(myBay()+1):s==='strap'?'E: Strap the '+n+' on the bike':s==='lift'?'E: Take the '+n+' off':s==='give'?'E: Hand over the '+n:s==='drop'?'E: Put it down here':DROPS[s.slice(6)].name+'. Yours goes under '+DROPS[j.tier.name].name;}
 function cargoUse(){const s=cargoSpot(),j=P.job;if(!s)return false;
   if(s==='take'){j.at='hand';sfx('step-wood',.35);}
   else if(s==='strap'){j.at='bike';sfx('step-wood',.5);if(!j.going){j.going=true;}}
   else if(s==='lift'){j.at='hand';sfx('step-wood',.35);}
+  else if(s==='give')doorGive();
   else if(s==='drop'){j.at='shelf';sfx('step-wood',.6);}
   return true;}

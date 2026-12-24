@@ -26,13 +26,13 @@ const FL_GLOW='totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,.86,.60)*uNight*
 /* ---- wool: the same skin drawn a dozen times, each a little further out and with more holes in it ----
    aW: where on the fleece (metres round, metres along) and how deep the wool is there; aC: 0 uncut to 1 cut.
    uK 0 draws what's still on the sheep, 2 what's been cut, 1 the lot. deep and tip: its colours at the roots and the ends */
-const flWoolMat=(k,o)=>{o=o||{};return worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,side:THREE.DoubleSide}),{key:'flw',emissive:FL_GLOW,uniforms:{uLit:FLIT,uBox:FBOX,uK:{value:k},uDp:{value:new THREE.Color(...(o.deep||[.44,.39,.31]))},uTp:{value:new THREE.Color(...(o.tip||[.74,.70,.61]))},uIn:{value:new THREE.Color(...(o.inn||[.98,.955,.88]))},uCr:{value:o.curl||1}},
+const flWoolMat=(k,o)=>{o=o||{};return worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,side:THREE.DoubleSide}),{key:'flw',emissive:FL_GLOW,uniforms:{uLit:FLIT,uBox:FBOX,uK:{value:k},uDp:{value:new THREE.Color(...(o.deep||[.44,.39,.31]))},uTp:{value:new THREE.Color(...(o.tip||[.74,.70,.61]))},uIn:{value:new THREE.Color(...(o.inn||[.98,.955,.88]))},uCr:{value:o.curl||1},uPa:{value:new THREE.Vector4(...(o.pat||[0,0,0]),o.pat?1:0)}},
   vert:'attribute vec3 aW;attribute float aC;varying vec3 vW;varying float vC,vH;',vertMain:`vH=float(gl_InstanceID)/${(FL_SH-1).toFixed(1)};vW=aW;vC=aC;transformed+=normal*aW.z*vH;`,
-  frag:FL_SHADE+'uniform float uK,uCr;uniform vec3 uDp,uTp,uIn;varying vec3 vW;varying float vC,vH;',
+  frag:FL_SHADE+'uniform float uK,uCr;uniform vec3 uDp,uTp,uIn;uniform vec4 uPa;varying vec3 vW;varying float vC,vH;',
   color:`{vec2 p=vW.xy*uCr;float big=vn(p*24.),mid=vn(p*62.+big*2.5),fine=vn(p*210.+mid*4.),c=vC+(mid-.5)*.55;
     if(uK<.5?c>.5:uK>1.5&&c<.5)discard;
     float top=.42+.42*big+.26*mid;if(vH>.01&&(!gl_FrontFacing||vH>top||fine*.62+mid*.38<vH*.62))discard;
-    float q=clamp(vH/top,0.,1.);vec3 o=mix(uDp,uTp,smoothstep(.0,.95,q))*(.80+.26*big)*(.90+.18*fine);
+    float q=clamp(vH/top,0.,1.);vec3 o=mix(uDp,uTp,smoothstep(.0,.95,q));if(uPa.w>0.)o=mix(o,uPa.rgb*(.45+.75*q),smoothstep(.42,.62,sin(vW.x*7.+1.3+1.1*sin(vW.y*5.3))+sin(vW.y*8.1+.6+1.3*sin(vW.x*6.1))+(mid-.5)*.5));o*=(.80+.26*big)*(.90+.18*fine);
     if(vH<.01&&!gl_FrontFacing)o=uIn*(.86+.10*sin(p.y*420.+mid*5.)+.08*fine);
     diffuseColor.rgb*=o;}`+FL_SHADED});};
 const flWoolSet=o=>[flWoolMat(0,o),flWoolMat(1,o),flWoolMat(2,o)];   /* on, all, off */
@@ -108,7 +108,7 @@ function flWoolly(kind){const D=FL_KINDS[kind],G=D.G,g=new THREE.Group(),M=(q,pa
   flShorn(r,0);flLids(r,0);return r;}
 const flSheep=()=>flWoolly('sheep');
 /* how much of the fleece is gone: 0, 1, or a list from the shed */
-function flShorn(r,k){const a=r.cut.array;if(typeof k==='number')a.fill(k);else a.set(k);r.cut.needsUpdate=true;let n=0;for(const v of a)n+=v;r.bare=n/a.length;r.wool.visible=r.bare<.999;r.neckW.visible=r.bare<.45;}
+function flShorn(r,k){const a=r.cut.array;if(typeof k==='number')a.fill(k);else a.set(k);r.cut.needsUpdate=true;let n=0;for(const v of a)n+=v;r.bare=n/a.length;r.wool.visible=r.bare<.999;r.neckW.visible=r.bare<.45||!!r.D.keep;}
 const flLids=(r,k)=>{r.lids.visible=k>.03;r.lids.scale.set(1,Math.max(.02,k),1);r.lid=k;};
 /* the neck goes from the shoulders to wherever the head has got to */
 const _fl1=new THREE.Vector3(),_fl2=new THREE.Vector3(),_flY=new THREE.Vector3(0,1,0);
@@ -164,6 +164,13 @@ const FAG={
   neck:flGeo(()=>{const p=new Flesh();[[-.18,.115],[.05,.092],[.30,.066],[.65,.054],[1.03,.050]].forEach(([y,r],i,a)=>{if(i)p.tube([0,a[i-1][0],0],[0,y,0],a[i-1][1],r,18,FA_P);});return p.build();})};
 FL_KINDS.alpaca={coat:FL_ALP,G:FAG,wool:flWoolSet({deep:[.30,.19,.115],tip:[.68,.475,.30],inn:[.90,.78,.62],curl:.72}),neckW:flGeo(()=>flSleeve(.098,.060,.080)),capW:flGeo(()=>flCap(.050,.040,.055,.058,.012,.080)),
   na:[0,1.02,-.29],hd:[1.03,-.27],skull:[0,.52,-.17],lid:[0,.0375,-.010],mx:_fkM(0,0,-.070,-.20),lidR:-.20,ear:[.028,.062,.004],legs:[[.095,.815,-.22],[.10,.815,.26]],knee:.38,drop:.05,graze:1.85};
+/* the same animal in another coat (js/alpacas.js): o.f its face and legs, o.m its muzzle, o.p its skin under the wool, o.tip, deep and inn the wool, o.pat the colour
+   of its patches if it has any. flSpots says where they are, 0 to 1: the same sum as in the wool, on the same metres round and along */
+const flSpots=(x,y)=>smooth(.42,.62,Math.sin(x*7+1.3+1.1*Math.sin(y*5.3))+Math.sin(y*8.1+.6+1.3*Math.sin(x*6.1)));
+function flAlpKind(o){const F=o.f,M=o.m,P_=o.p,rec=(f,K)=>flGeo(()=>{const g=f().clone(),c=g.attributes.color=g.attributes.color.clone(),q=g.attributes.position;for(let i=0;i<c.count;i++){const r=c.getX(i),b=c.getZ(i);if(r<.16||r<b*1.15)continue;const a=smooth(.17,.23,r),d=smooth(.27,.42,r),t=r/(K===P_?.70:.66),pt=o.pat&&o.spot?o.spot(q.getX(i),q.getY(i),q.getZ(i),K):0;const v=[0,1,2].map(k=>lerp(lerp([r,c.getY(i),b][k],M[k],a),(pt?lerp(K[k],o.pat[k],pt):K[k])*t,d));c.setXYZ(i,...v);}return g;}),B=FL_KINDS.alpaca,G=B.G;
+  /* keep: the clippers stop at the shoulders, and the neck stays fluffy like the head and the socks */
+  return{...B,keep:1,G:{trunk:flGeo(()=>{const C=new THREE.Color(...P_),g=flTrunkGeo(FL_ALP,C,p=>flBall(p,[0,1.00,.46],[.035,.095,.035],C,-.5));if(o.pat){const u=g.attributes.aU,c=g.attributes.color;for(let i=0;i<c.count;i++){const k=u.getZ(i)?flSpots(u.getX(i),u.getY(i))*.85:0;c.setXYZ(i,lerp(c.getX(i),o.pat[0]*1.15,k),lerp(c.getY(i),o.pat[1]*1.15,k),lerp(c.getZ(i),o.pat[2]*1.15,k));}}return g;}),
+    head:rec(G.head,F),lids:rec(G.lids,F),ear:rec(G.ear,F),thigh:rec(G.thigh,F),shin:rec(G.shin,F),neck:rec(G.neck,P_)},wool:flWoolSet({deep:o.deep,tip:o.tip,inn:o.inn,curl:.72,pat:o.pat})};}
 /* and one for a distance, with its wool or without: the sheep's trick of marking what turns with the head */
 function flAlpLo(bare){const C=FL_ALP,p=new GB(),r=mulberry(6),n=12,m=12,wool=(c,x,y,z)=>c.copy(bare?FA_P:FA_F).multiplyScalar(.82+.26*vnoise(x*13+40,z*13+y*9));const k0=p.k,c0=new THREE.Color();
   for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const a=i/n*Math.PI*2-Math.PI,q=C.pt(a,j/m,bare?0:.075*Math.sin(Math.PI*Math.min(1,j/m+.12)));wool(c0,...q);p.v(...q,...C.norm(a,j/m),c0);if(i&&j){const o=k0+j*(n+1)+i,e=n+1;p.i.push(o-e-1,o-e,o-1,o-e,o,o-1);}}

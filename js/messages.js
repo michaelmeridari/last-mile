@@ -88,7 +88,7 @@ function watchThings(dt){
   {const j=P.job;if(j&&j.at!==M.wasAt){
      if(j.at==='bike'&&j.going&&!told('strapped'))tell('dispatch',['All set. '+j.dest.name+' is on your GPS, with your distance and time along the top. The clock\'s running now.','Knocks and crashes bring the condition down, and we\'re paid on condition. No heroics.'],null,true);
      if(j.at==='shelf'&&!told('shelved'))tell('dispatch',['That\'s the one. Now tell them at the desk, and you\'re paid.']);}
-   if(j&&j.at==='bike'&&!M.near&&Math.hypot(j.dest.x-P.pos.x,j.dest.z-P.pos.z)<45){M.near=1;if(!told('dropoff'))tell('dispatch',['Nearly done. Get off, take the parcel off the bike with {e}, and carry it through to the back.','The shelves have signs. This one goes under '+DROPS[j.tier.name].name+'.']);}
+   if(j&&j.at==='bike'&&!M.near&&Math.hypot(j.dest.x-P.pos.x,j.dest.z-P.pos.z)<45){M.near=1;if(j.dest.type==='home'){if(!told('homedrop'))tell('dispatch',['It\'s somebody\'s front door, this one. They\'ll be out on the step. Take the parcel off the bike with {e}, walk up and hand it over.']);}else if(j.dest.type==='door'){if(!told('doordrop'))tell('dispatch',['This one goes to the counter, not a depot. Get off, take the parcel off the bike with {e}, walk in and hand it over.']);}else if(!told('dropoff'))tell('dispatch',['Nearly done. Get off, take the parcel off the bike with {e}, and carry it through to the back.','The shelves have signs. This one goes under '+DROPS[j.tier.name].name+'.']);}
    if(!j)M.near=0;M.wasAt=j&&j.at;}
   M.wasJob=P.job;
   if(M.way&&Math.hypot(M.way.x-bodyX(),M.way.z-bodyZ())<(M.way.type==='track'?70:32)&&P.v<6){if(M.way.type==='services'&&P.fuel<90){}else M.way=null;}
