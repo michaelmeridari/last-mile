@@ -221,4 +221,4 @@ function dmParkStreets(o){o=o||{};const S=[],hit=(x,z)=>typeof DMBLD!=='undefine
       if(hit(x,z)||ROADS.some(q=>q!==r&&q.land==='dalmalio'&&q.pts.some(w=>Math.abs(w.x-x)<15&&Math.abs(w.z-z)<15&&Math.hypot(w.x-x,w.z-z)<q.half+4)))continue;S.push({x,z,yaw,y:p.y+.02});if(S.length>=(o.max||110))break;}}
   dmPark(S);return S.length;}
 /* every shape made ahead of time, one a slice, so that nothing stutters when the first coach comes round the corner */
-soon({land:'dalmalio'},function*(){for(const k in DMV){for(const v of k==='scooter'?[0,1,2,3]:[0]){dmGeoOf(k,v);yield;}}dmParkStreets();});
+soon({land:'dalmalio'},function*(){for(const k in DMV){for(const v of k==='scooter'?[0,1,2,3]:[0]){dmGeoOf(k,v);yield;}}yield;dmParkStreets();});

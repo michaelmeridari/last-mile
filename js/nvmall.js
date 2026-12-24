@@ -190,8 +190,8 @@ function*buildNvHall(){
     if(fr){const H=winF.map(([p,q,y0,y1])=>[Math.min(sd*p,sd*q),Math.max(sd*p,sd*q),y0,y1]);wall('x',z1,-1,a,c,h,o,H);for(const q of H){b.st(7);b.box(q[0]-.1,q[2]-.06,z1-.55,q[1]+.1,q[2],z1+.12,timL,true);}}else wall('x',z1,-1,a,c,h,o);wall('x',z0,1,a,c,h,o);b.st(7);for(let z=z0+1.5;z<z1;z+=2.4)b.box(a,h-.2,z-.09,c,h,z+.09,timD,true);};
   yield*part(0,[[-11,2.7,11.6,1.2],[-16.4,2.7,11.6,1.2],[-11,2.7,7.4,1.2],[-16.4,2.7,7.4,1.2],[-13.6,2.7,3.2,1.2],[-11,2.7,-2.4,1.15],[-16.4,2.7,-2.4,1.15],[-11,2.7,-7.6,1.15],[-16.4,2.7,-7.6,1.15],[-13.6,2.7,-12.4,1.15]],[[-11.2,1.9,13.6,1.2],[-16.5,1.9,13.6,1.2]],CH,function*(){
     shell(-1,.95,IZ,[1,0x96683f],{w:[11,0],d:[4,0x3a5a5e]},CH,true);front(-1,.95,IZ,5.6,9.4,0x24474c,'Firn & Fjell','Proper cold weather clothes');
-    const JN=[14,16,17,20,15,19].filter(i=>JACKETS[i]);
-    NF.rail(b,-19.0,9.6,6.4,Math.PI/2,Array.from({length:15},(_,k)=>JN[(k*2+(k>7))%6]),rn);NF.rail(b,-13.6,8.9,2.6,0,[14,14,14,16,16,16,16],rn);NF.rail(b,-13.6,5.4,2.6,0,[20,20,20,17,17,17],rn);NF.rail(b,-12.3,11.1,1.9,0,[],rn);   /* skirts: skirtRail in hallStock */
+    yield;const JN=[14,16,17,20,15,19].filter(i=>JACKETS[i]);
+    NF.rail(b,-19.0,9.6,6.4,Math.PI/2,Array.from({length:15},(_,k)=>JN[(k*2+(k>7))%6]),rn);yield;NF.rail(b,-13.6,8.9,2.6,0,[14,14,14,16,16,16,16],rn);NF.rail(b,-13.6,5.4,2.6,0,[20,20,20,17,17,17],rn);NF.rail(b,-12.3,11.1,1.9,0,[],rn);   /* skirts: skirtRail in hallStock */
     yield;
     /* folded trousers and boots along the back */
     NF.shelves(b,-16.6,.97,0,2.7,2.5,5,0x7c5232,(y,h,k)=>{for(let q=0;q<9;q++){const x=-2.4+q*.6;if(k<2){const c=[0x3a2a1e,0x7a4a2a,0x24262a,0x8a6a48][(q+k)%4];for(const s of[-.09,.09]){b.box(x+s-.06,y,.06,x+s+.06,y+.30,.20,c);b.box(x+s-.06,y,.06,x+s+.06,y+.11,.36,c);b.box(x+s-.065,y+.27,.055,x+s+.065,y+.33,.21,0xe0d6bc);}}else{const Q=TROUSERS[7+(q+k)%5],n=2+((q*3+k)%3);for(let j=0;j<n;j++)b.box(x-.22,y+j*.085,.05,x+.22,y+.075+j*.085,.38,j%2?Q.b:Q.b.clone().multiplyScalar(.88),true);}}});
@@ -290,13 +290,13 @@ function*buildNvHall(){
     /* Purl & Ply: a wall of wool in every colour, hats on stands, a rocking chair */
     up(-1,.65,IZ,[3,0xa88a66],{w:[11,0],d:[4,0x8a5a4a]});upFront(-1,.65,IZ,6.2,9.2,0x8a3f4a,'Purl & Ply','Hats, scarves, jumpers');
     NF.shelves(b,-IX+.02,7.6,Math.PI/2,5.6,2.35,6,0x8a6242,(y,h,k)=>{for(let q=0;q<33;q++){const x=-5.4+q*.337,c=new THREE.Color().setHSL(((q*.031+k*.013)%1),.55,.34+.12*((q+k)%3));b.ball(x,y+.13,.20,.135,c,.125);if((q+k)%2)b.ball(x+.16,y+.10,.32,.10,c.clone().multiplyScalar(1.12),.095);}});
-    for(let q=1;q<11;q++){HF.at(b,-IX+.02,7.6,Math.PI/2);b.st(7);b.box(-5.6+q*1.12-.02,.05,0,-5.6+q*1.12+.02,2.35,.40,0x7c5232);HF.end(b);}
+    yield;for(let q=1;q<11;q++){HF.at(b,-IX+.02,7.6,Math.PI/2);b.st(7);b.box(-5.6+q*1.12-.02,.05,0,-5.6+q*1.12+.02,2.35,.40,0x7c5232);HF.end(b);}
     NF.counter(b,-13.4,2.4,0,1.5,0x8a3f4a);NF.till(b,-13.9,1.09,2.4,Math.PI);who({kind:'staff',hs:7,top:0xc98a9a,leg:0x4a3a44,hair:0xd8d4cc,x:-13.2,z:1.5,yaw:Math.PI,pose:3});b.st(3);
     /* two folded jumpers, a ball of wool with needles through it. The mittens are laid out beside them (below) */
     for(const[y,c,i]of[[1.09,0x7a2434,0],[1.135,0xe6d8b8,.012]]){b.box(-13.42+i,y,2.24,-13.08+i,y+.042,2.60,c,true);b.box(-13.42+i,y+.004,2.60,-13.08+i,y+.036,2.612,c,true);b.box(-13.29+i,y+.042,2.52,-13.21+i,y+.046,2.60,0x5a3a30,true);}
     b.st(0);b.ball(-12.08,1.155,2.24,.065,0x7a2434);b.st(7);b.tube([-12.20,1.20,2.20],[-11.98,1.115,2.29],.005,.005,5,0xc9a45a);b.tube([-12.17,1.12,2.31],[-11.99,1.20,2.17],.005,.005,5,0xc9a45a);
     NF.table(b,-15.0,6.2,0,1.3,.55,.82);NF.table(b,-15.0,9.6,0,1.3,.55,.82);HF.rug(b,-17.4,-12.8,4.9,11,0x8a3f4a,0xe6dcc0);
-    HF.at(b,-13.0,12.7,Math.PI*.8);b.st(7);for(const s of[-.26,.26]){for(let k=0;k<6;k++){const t=k/6,u=(k+1)/6,Y=v=>.02+.16*Math.pow(v*2-1,2);b.tube([s,Y(t),-.5+t*1.1],[s,Y(u),-.5+u*1.1],.022,.022,5,timD);}b.tube([s,.10,.22],[s,.62,.24],.02,.02,5,timD);b.tube([s,.10,-.24],[s,1.15,-.34],.02,.02,5,timD);}b.box(-.28,.42,-.28,.28,.47,.28,0x7c5232,true);b.box(-.28,.95,-.36,.28,1.15,-.32,0x7c5232,true);b.box(-.28,.62,-.32,.28,.70,-.28,0x7c5232,true);b.st(3);b.box(-.24,.47,-.24,.24,.52,.24,0xd8a83a,true);b.seat(0,0,Math.PI,.50);b.shade(0,0,1,1.2,.45);HF.sol(b,-.26,.26,-.3,.28);HF.end(b);
+    yield;HF.at(b,-13.0,12.7,Math.PI*.8);b.st(7);for(const s of[-.26,.26]){for(let k=0;k<6;k++){const t=k/6,u=(k+1)/6,Y=v=>.02+.16*Math.pow(v*2-1,2);b.tube([s,Y(t),-.5+t*1.1],[s,Y(u),-.5+u*1.1],.022,.022,5,timD);}b.tube([s,.10,.22],[s,.62,.24],.02,.02,5,timD);b.tube([s,.10,-.24],[s,1.15,-.34],.02,.02,5,timD);}b.box(-.28,.42,-.28,.28,.47,.28,0x7c5232,true);b.box(-.28,.95,-.36,.28,1.15,-.32,0x7c5232,true);b.box(-.28,.62,-.32,.28,.70,-.28,0x7c5232,true);b.st(3);b.box(-.24,.47,-.24,.24,.52,.24,0xd8a83a,true);b.seat(0,0,Math.PI,.50);b.shade(0,0,1,1.2,.45);HF.sol(b,-.26,.26,-.3,.28);HF.end(b);
     b.st(0);for(let k=0;k<9;k++){const c=SCARVES[1+k%6].c,x=-12.0-k*.62;b.st(7);b.tube([x,2.1,.72],[x,2.14,.86],.012,.012,5,timD);b.st(3);b.box(x-.10,1.05+.12*(k%3),.72,x+.10,2.12,.80,stC(...c),true);}
     who({kind:'coat',x:-16.0,z:4.6,yaw:-.4,pose:0},1);for(const z of[12,8,3.4])lamp(-15.4,2.1,z,2.75,.9);L.areas.push({a:[-IX,-11.2,.65,IZ],p:'E: Try on hats and scarves',f:()=>openStyle('knits')});
     yield;
@@ -354,7 +354,7 @@ function hallStock(B){const D0=new Room(),D1=new Room(),J=HALL.jobs;D0.st(0);D1.
   const mt=(ch,lamps)=>homeMat({ch,lamps,amb:0x8a8074,lamp:0xffe4bc});
   J.push(()=>B.levels[0].inner.add(new THREE.Mesh(D0.build(),mt(3.7,[[-17,2.7,12,1.2],[-11,2.7,12,1.2],[-11.5,2.7,-2,1.2]]))));J.push(()=>B.levels[1].inner.add(new THREE.Mesh(D1.build(),mt(3,[[-15,2.3,8,1.3],[-12.4,2.3,7.6,.9],[-13,2.3,4,1],[17.6,2.2,-3.5,1.1],[17.6,2.2,-8,1.1],[17.6,2.2,-12.5,1.1],[14.5,2.2,-10,.9],[14.5,2.2,-4.8,.9]]))));}
 function hallTick(dt){const B=NVIN.hall,d=Math.hypot(B.x-bodyX(),B.z-bodyZ());if(d>400)return;for(const H of B.hands){H[0].rotation.z=-W.hour/12*6.28319;H[1].rotation.z=-(W.hour%1)*6.28319;}
-  if(d<90&&!B.stock){B.stock=true;hallStock(B);}const j=HALL.jobs.shift();if(j)j();
+  if(d<260&&!B.stock){B.stock=true;hallStock(B);}if(HALL.jobs.length&&oddJob())HALL.jobs.shift()();
   /* standing by the fire is as good as a cup of tea */
   if(HM.cur===B&&!HM.lv){const[x,z]=toLocal(B,FT.x,FT.z);if(Math.hypot(x,z-6.2)<3.6)P.warm=Math.min(100,P.warm+dt*4);}}
 /* until the new things are in: see looks.js and phone.js */

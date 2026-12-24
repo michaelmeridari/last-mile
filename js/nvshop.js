@@ -134,8 +134,8 @@ function nvHound(){const b=new Room();b.st(0);const W=0xf0e8da,R=0xa8602e,D=0x4a
   return new THREE.Mesh(b.build(),roomMat({amb:0x6c6258,lamp:0xffd6a0,lamps:[[.9,.9,-1.2,.7],[0,3.0,0,.75]]}));}
 
 /* build the show when somebody comes near, one thing a frame; the one on the log goes round, the dog breathes */
-function nvFloor(dt){const S=NVSHOP,sh=S.sh;if(!sh||Math.abs(sh.x-bodyX())>115||Math.abs(sh.z-bodyZ())>115)return;const ks=Object.keys(NVFLOOR);
-  if(S.n<ks.length+2){const i=S.n++;if(i<ks.length){const k=+ks[i],[x,z,yaw]=NVFLOOR[k],c=fleetGeo(k).c,m=stillBike(k,BIKECOLS[showCol(k)][1]),q=new THREE.Group();q.position.set(x,k===9?.158:.062,z);q.rotation.y=yaw;m.rotation.z=c.tilt;if(c.chair)m.position.x=.45;q.add(m);S.g.add(q);if(k===9)S.turn=q;}
+function nvFloor(dt){const S=NVSHOP,sh=S.sh;if(!sh||Math.abs(sh.x-bodyX())>240||Math.abs(sh.z-bodyZ())>240)return;const ks=Object.keys(NVFLOOR);
+  if(S.n<ks.length+2&&oddJob()){const i=S.n++;if(i<ks.length){const k=+ks[i],[x,z,yaw]=NVFLOOR[k],c=fleetGeo(k).c,m=stillBike(k,BIKECOLS[showCol(k)][1]),q=new THREE.Group();q.position.set(x,k===9?.158:.062,z);q.rotation.y=yaw;m.rotation.z=c.tilt;if(c.chair)m.position.x=.45;q.add(m);S.g.add(q);if(k===9)S.turn=q;}
     else if(i===ks.length){/* the old one on the wall: a Lapwing that did the valley's post for forty years */const m=stillBike(1,0xb8923a);m.position.set(-1.45,2.70,-6.02);m.rotation.y=Math.PI/2;m.scale.setScalar(.98);S.g.add(m);}
     else{const m=S.dog=nvHound();m.position.set(5.75,.04,-3.10);m.rotation.y=1.75;S.g.add(m);}}
   if(P.inside===sh){if(S.turn)S.turn.rotation.y-=dt*.14;if(S.dog)S.dog.scale.y=1+.022*Math.sin(FX.time.value*1.5);}}

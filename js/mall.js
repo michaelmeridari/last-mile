@@ -268,4 +268,4 @@ function mallTick(){if(!MALLS.length)return;const sh=MALLS[0];if(!sh.room.done)r
     [[9.8,2.2,9],[12.2,2.2,10],[9.8,5.6,3],[12.2,5.6,7],[11,3.9,11]].forEach(([x,z,i])=>L(i,x,1.03,z,Math.PI+.4*Math.sin(x*3+z)));[[8.6,0,.65],[10.2,5,.95],[11.8,2,.65],[13.4,8,.95],[14.8,6,.65]].forEach(([x,i])=>L(i,x,x%1<.5?.95:.65,10.82,.15*Math.sin(x*9)+0*i+Math.PI));
     GLOVES.filter(G=>!G.nv).forEach((G,i)=>mallJobs.push(()=>{for(const s of[-1,1]){const g=courierGeo('mitt',[0,0,0,i,0,0,0,0,0,0]),m=new THREE.Matrix4().makeRotationZ(-Math.PI/2*.98).premultiply(new THREE.Matrix4().makeRotationY(Math.PI/2+s*.16)).setPosition(-9.0+(i%3)*.6+s*.075,.825,8.62+(i>2?.52:0));bakeInto(b,g,m);g.dispose();}}));
     mallJobs.push(()=>{const m=new THREE.Mesh(b.build(),mallMat);sh.inner.add(m);sh.stocked=true;sh.stk=null;});}
-  const j=mallJobs.shift();if(j)j();}
+  if(mallJobs.length&&oddJob())mallJobs.shift()();}

@@ -44,6 +44,6 @@ function furnishBikes(b,g,r,rn){
 /* what you're standing by: 'desk', or a bike's place in FLEET */
 function bikesSpot(lx,lz){if(Math.abs(lx)<4.4&&lz>-3.4&&lz<-1.9)return'desk';let b=null,bd=1e9;const fx=-Math.sin(FT.yaw-P.inside.g.rotation.y),fz=-Math.cos(FT.yaw-P.inside.g.rotation.y);for(let k=1;k<BIKEFLOOR.length;k++){const[x,z]=BIKEFLOOR[k],dx=x-lx,dz=z-lz,d=Math.hypot(dx,dz);if(d>2.7)continue;const s=d-.9*(dx*fx+dz*fz)/(d||1);if(s<bd){bd=s;b=k;}}return b;}
 /* build the show when there's somebody to show it to; the one on the plinth goes round */
-function shopFloor(dt){const S=BIKESHOP;if(!S.g)return;const sh=S.sh||(S.sh=SHELLS.find(s=>s.type==='bikes'));if(!sh||Math.abs(sh.x-bodyX())>115||Math.abs(sh.z-bodyZ())>115)return;
-  if(S.n<BIKEFLOOR.length-1){const k=++S.n,[x,z,yaw]=BIKEFLOOR[k],m=stillBike(k,BIKECOLS[showCol(k)][1]),q=new THREE.Group();const c=fleetGeo(k).c;q.position.set(x,k===3?.17:.052,z);q.rotation.y=yaw;m.rotation.z=c.tilt;q.add(m);S.g.add(q);if(k===3)S.turn=q;S.at[k]=q;}
+function shopFloor(dt){const S=BIKESHOP;if(!S.g)return;const sh=S.sh||(S.sh=SHELLS.find(s=>s.type==='bikes'));if(!sh||Math.abs(sh.x-bodyX())>240||Math.abs(sh.z-bodyZ())>240)return;
+  if(S.n<BIKEFLOOR.length-1&&oddJob()){const k=++S.n,[x,z,yaw]=BIKEFLOOR[k],m=stillBike(k,BIKECOLS[showCol(k)][1]),q=new THREE.Group();const c=fleetGeo(k).c;q.position.set(x,k===3?.17:.052,z);q.rotation.y=yaw;m.rotation.z=c.tilt;q.add(m);S.g.add(q);if(k===3)S.turn=q;S.at[k]=q;}
   if(S.turn&&P.inside===sh)S.turn.rotation.y+=dt*.16;}

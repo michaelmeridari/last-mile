@@ -66,6 +66,10 @@ function stepRun(s,all){   /* one slice of it; true when it's finished */
   do if(s.it.next().done)return stepEnd(s);while(all);return false;}
 function stepEnd(s){s.done=true;s.it=s.fn=null;let i=LSTEP.indexOf(s);if(i>=0)LSTEP.splice(i,1);i=LREADY.indexOf(s);if(i>=0)LREADY.splice(i,1);if(s.land&&s.x===undefined)LANDS[s.land].left--;for(const f of s.after)f();s.after=[];return true;}
 const LWT={on:false,t:0,scan:0,x:1e9,z:1e9,jump:false,el:null,since:0,longest:0};
+/* one odd job at a time: whatever's heavy but can't be cut up (a mannequin, a bike for a shop floor) asks here first, so two never land in the
+   same frame, nor in the next few. */
+const ODD={k:99};      /* frames since the last one */
+function oddJob(){if(ODD.k<7&&started&&!LWT.on)return false;ODD.k=0;return true;}
 /* is anything missing that you'd bump into, or see the lack of, from here? */
 function landMissing(x,z){if(!landReady(landOf(x,z)))return true;
   for(const s of LSTEP)if(s.x!==undefined&&Math.abs(s.x-x)<s.must&&Math.abs(s.z-z)<s.must)return true;return false;}
@@ -73,7 +77,7 @@ function landMissing(x,z){if(!landReady(landOf(x,z)))return true;
 function groundMissing(x,z){for(const a of[-250,0,250])for(const b of[-250,0,250]){if(!landReady(landOf(x+a,z+b)))continue;const t=TILES.get(Math.floor((x+a)/TILE)+','+Math.floor((z+b)/TILE));if(!t||t.extras.length<TILE_HOOKS.length)return true;}
   return ROADQ.length>0&&ROADQ[ROADQ.length-1].d-ROADQ[ROADQ.length-1].r<350;}
 /* every frame, before the ground is streamed. now: your scene hasn't started yet, so take all the time there is */
-function updateLands(now){const x=bodyX(),z=bodyZ(),t0=performance.now();
+function updateLands(now){ODD.k++;const x=bodyX(),z=bodyZ(),t0=performance.now();
   if(Math.hypot(x-LWT.x,z-LWT.z)>400){LWT.jump=true;LWT.scan=0;}LWT.x=x;LWT.z=z;
   if(t0>LWT.scan){LWT.scan=t0+300;
     for(const k in LANDS){const L=LANDS[k];if(L.on&&L.ran)continue;const d=landDist(L,x,z);

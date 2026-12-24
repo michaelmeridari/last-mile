@@ -65,13 +65,14 @@ const TREES={};
 for(const k in TREE_MAKERS){TREES[k]=[];for(let v=0;v<3;v++){const a=mulberry(k.length*977+v*131+5),b=mulberry(k.length*977+v*131+5);TREES[k].push({hi:TREE_MAKERS[k](a,false).build(),lo:TREE_MAKERS[k](b,true).build()});}}
 const FLORA_LIVE=new Set(),_fo=new THREE.Object3D(),_fc=new THREE.Color();
 /* stamp a list of {kind,x,y,z,rot,size,tint} into a group whose origin is (ox,oz) */
-function plantAll(list,g,ox,oz){
+function*plantSteps(list,g,ox,oz){
   const by={};for(const it of list){const k=it.kind+'|'+(it.v||0);(by[k]=by[k]||[]).push(it);}
   for(const k in by){const l=by[k],T=TREES[l[0].kind][l[0].v||0],im=new THREE.InstancedMesh(T.lo,floraMat,l.length);im.frustumCulled=false;im.castShadow=GFX.q>=2;im.userData.lod=T;
     l.forEach((it,i)=>{_fo.position.set(it.x-ox,it.y,it.z-oz);_fo.rotation.set((it.tilt||0),it.rot,0);const s=it.size/TREE_H[it.kind];_fo.scale.set(s,s*(it.sy||1),s);_fo.updateMatrix();im.setMatrixAt(i,_fo.matrix);
       const t=it.tint||0;_fc.setRGB(1+t*.22,1+t*.05,1-t*.18);im.setColorAt(i,_fc);});
-    g.add(im);}
+    g.add(im);if(l.length>60)yield;}
 }
+function plantAll(list,g,ox,oz){for(const _ of plantSteps(list,g,ox,oz));}
 function floraLod(g,d){const near=d<(FX.dm?380:620);if(g.userData.near===near)return;g.userData.near=near;g.traverse(o=>{if(o.userData.lod)o.geometry=near?o.userData.lod.hi:o.userData.lod.lo;});}
 
 /* ---- hedges, walls and fences run along lines of points ---- */
@@ -93,7 +94,7 @@ function fenceRun(p,pts){for(let i=0;i<pts.length;i++){const q=pts[i];p.m=null;p
 
 /* where the lines go: field edges, and the sides of country roads. Built per tile. */
 const RVERGE=new Map();   /* road samples by tile, for roadside hedges */
-function hedgeLines(ti,tj){
+function*hedgeSteps(ti,tj){
   {const L=LANDX.length&&landX(ti*TILE+9,tj*TILE+9);if(L)return L.hedges?L.hedges(ti,tj):[];}
   if(tj*TILE<NV_Z)return[];const x0=ti*TILE,z0=tj*TILE,out=[];const rand=mulberry(ti*7717+tj*3331+11);
   const ok=(x,z,m)=>{if(x<WB.x0-1200||x>WB.x1+1200||z<WB.z0-1200||z>WB.z1)return false;const r=roadAt(x,z);if(r&&r.d<r.r.half+m)return false;const pl=placeOf(x,z);if(pl&&Math.hypot(x-pl.x,z-pl.z)<pl.R*1.03)return false;
@@ -110,10 +111,10 @@ function hedgeLines(ti,tj){
   const ST=3.6,kind=(i,j,c)=>{const t=ftab(i*3+c,j*5+c,3);return t<.52?'hedge':t<.72?'hedgeT':t<.84?'fence':t<.90?'wall':null;};
   for(let j=Math.floor(v0/FH);j<=Math.ceil(v1/FH);j++){
     /* along the row line, a field's width at a time so each stretch has its own character */
-    for(let i=Math.floor(u0/FW)-1;i<=Math.ceil(u1/FW)+1;i++){const ty=kind(i,j,1);if(!ty)continue;const n=Math.round(FW/ST);run(k=>fieldInv((i+k/n)*FW,j*FH),n,ty,i*31+j*77+1);}
+    for(let i=Math.floor(u0/FW)-1;i<=Math.ceil(u1/FW)+1;i++){const ty=kind(i,j,1);if(!ty)continue;if(i%3===0)yield;const n=Math.round(FW/ST);run(k=>fieldInv((i+k/n)*FW,j*FH),n,ty,i*31+j*77+1);}
     const off=rowOff(j);for(let i=Math.floor((u0+off)/FW);i<=Math.ceil((u1+off)/FW);i++){const ty=kind(i,j,2);if(!ty)continue;const n=Math.round(FH/ST);run(k=>fieldInv(i*FW-off,(j+k/n)*FH),n,ty,i*53+j*19+2);}}
   /* roadside: A roads mostly open, B roads and lanes hedged in, stone walls over the moor */
-  for(const[r,i0]of RVERGE.get(ti+','+tj)||[])for(const s of[-1,1]){
+  yield;for(const[r,i0]of RVERGE.get(ti+','+tj)||[])for(const s of[-1,1]){if(s>0)yield;
     const t=ftab(ROADS.indexOf(r)*7+s,Math.floor(i0/16),1),hp=r.cls==='lane'?.8:r.cls==='b'?.62:.36;if(t>hp)continue;
     let cur=[];const o=r.half+(r.cls==='a'||r.cls==='dual'?4.2:r.cls==='b'?3.1:2.1);const mid=r.pts[Math.min(r.n-1,i0+8)],mh=groundH(mid.x,mid.z),moor=fieldW(mid.x,mid.z,mh)<.3;
     const type=moor?'wall':t<hp*.72?'hedge':t<hp*.86?'hedgeT':'fence';const flush=()=>{if(cur.length>2)out.push({type,pts:cur,road:true});cur=[];};
@@ -135,6 +136,8 @@ const tuftG=(()=>{const p=new GB(),r=mulberry(8);for(let k=0;k<9;k++){const a=k*
 const grassIM=new THREE.InstancedMesh(tuftG,grassMat,GCN*GCN*GPER);grassIM.frustumCulled=false;grassIM.count=GCN*GCN*GPER;grassIM.setColorAt(0,new THREE.Color(1,1,1));scene.add(grassIM);
 {const z=new THREE.Matrix4().makeScale(0,0,0);for(let i=0;i<grassIM.count;i++)grassIM.setMatrixAt(i,z);}
 const grassCells=new Array(GCN*GCN).fill(null);
+/* only the patches that changed are sent to the graphics card: the whole field is 1.6 MB. lo..hi: which ones it hasn't had yet; all: everything */
+const GSENT={lo:1e9,hi:-1,all:true};grassIM.onAfterRender=()=>{GSENT.lo=1e9;GSENT.hi=-1;GSENT.all=false;};
 function fillGrass(slot,ci,cj){{const L=LANDX.length&&landX((ci+.5)*GCELL,(cj+.5)*GCELL);if(L){landGrass(L,slot,ci,cj);return;}}if(cj*GCELL<NV_Z){alpGrass(slot,ci,cj);return;}const rand=mulberry(ci*7919+cj*104729),b=slot*GPER,col=_fc;
   const cx=(ci+.5)*GCELL,cz=(cj+.5)*GCELL,pl=placeOf(cx,cz),inTown=pl&&Math.hypot(cx-pl.x,cz-pl.z)<pl.R*.7&&pl.type!=='village';
   const near=roadAt(cx,cz);
@@ -159,9 +162,9 @@ function landGrass(L,slot,ci,cj){const rand=mulberry(ci*7919+cj*104729),b=slot*G
 let grassDirty=false;
 function updateGrass(x,z,budget){
   if(GFX.q<1){grassIM.visible=false;return;}grassIM.visible=true;
-  const ci=Math.floor(x/GCELL),cj=Math.floor(z/GCELL),h=(GCN-1)/2;let done=0;
+  const ci=Math.floor(x/GCELL),cj=Math.floor(z/GCELL),h=(GCN-1)/2,all=budget>20;let done=0,first=-1;
   for(let r=0;r<=h&&done<budget;r++)for(let a=-r;a<=r&&done<budget;a++)for(let b=-r;b<=r;b++){if(Math.max(Math.abs(a),Math.abs(b))!==r)continue;
-    const i=ci+a,j=cj+b,slot=_mod(i,GCN)+_mod(j,GCN)*GCN,key=i+','+j;if(grassCells[slot]===key)continue;if(meshH((i+.5)*GCELL,(j+.5)*GCELL)===null)continue;
-    grassCells[slot]=key;fillGrass(slot,i,j);done++;if(done>=budget)break;}
-  if(done){grassIM.instanceMatrix.needsUpdate=true;grassIM.instanceColor.needsUpdate=true;}
+    const i=ci+a,j=cj+b,slot=_mod(i,GCN)+_mod(j,GCN)*GCN,key=i+','+j;if(grassCells[slot]===key)continue;if(first>=0&&!all&&Math.abs(slot-first)>GCN*2)continue;if(meshH((i+.5)*GCELL,(j+.5)*GCELL)===null)continue;
+    if(first<0)first=slot;grassCells[slot]=key;fillGrass(slot,i,j);done++;GSENT.lo=Math.min(GSENT.lo,slot);GSENT.hi=Math.max(GSENT.hi,slot);if(done>=budget)break;}
+  if(done){if(all)GSENT.all=true;for(const[A,n]of[[grassIM.instanceMatrix,16],[grassIM.instanceColor,3]]){A.needsUpdate=true;A.updateRange.offset=GSENT.all?0:GSENT.lo*GPER*n;A.updateRange.count=GSENT.all?-1:(GSENT.hi-GSENT.lo+1)*GPER*n;}}
 }

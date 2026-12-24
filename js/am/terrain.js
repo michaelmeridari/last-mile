@@ -243,12 +243,13 @@ const GROUND_COLOR=`if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),lengt
   diffuseColor.rgb=c*(1.-uRain*.22);}`;
 const terrainMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'ground',uniforms:{uF:{value:fieldTex},...BORE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG,color:'if(vFw<-.1&&inBore(vWP))discard;\n'+GROUND_COLOR});
 const TILES=new Map();
-function buildTile(ti,tj,res){
+/* a square of ground, a few rows at a time: the corners go to whoever asks for the next bit */
+function*tileSteps(ti,tj,res){
   const n=Math.round(TILE/res)+1,x0=ti*TILE,z0=tj*TILE,nv=NVON&&(tj+1)*TILE<=NV_Z&&!(LANDX.length&&landX(x0+9,z0+9));
   /* (n+2)^2 grid with a skirt ring round the edge to hide seams between detail levels */
   const N2=n+2,pos=new Float32Array(N2*N2*3),col=new Float32Array(N2*N2*3),aF=new Float32Array(N2*N2);const H=new Float32Array(n*n);
-  for(let j=0;j<n;j++)for(let i=0;i<n;i++)H[j*n+i]=tileH(x0+i*res,z0+j*res,res);
-  for(let j=0;j<N2;j++)for(let i=0;i<N2;i++){
+  for(let j=0;j<n;j++){if(j%8===7)yield;for(let i=0;i<n;i++)H[j*n+i]=tileH(x0+i*res,z0+j*res,res);}
+  for(let j=0;j<N2;j++)for(let i=0;i<N2;i++){if(!i&&j%6===5)yield;
     const ii=clamp(i-1,0,n-1),jj=clamp(j-1,0,n-1),edge=i===0||j===0||i===N2-1||j===N2-1;
     const x=x0+ii*res,z=z0+jj*res,h0=H[jj*n+ii],h=edge?nv?Math.max(h0-res*1.1,Math.min(h0-.5,nvTunTop(x,z,res+3))):h0-6:h0,k=(j*N2+i)*3;
     pos[k]=x;pos[k+1]=h;pos[k+2]=z;
@@ -259,10 +260,12 @@ function buildTile(ti,tj,res){
      own, or they'd come up through every ditch */
   const own=nv&&res<=12.5?new Uint8Array(N2*N2):null,low=new Map();if(own)for(let j=0;j<N2;j++)for(let i=0;i<N2;i++)own[j*N2+i]=nvStrip(x0+clamp(i-1,0,n-1)*res,z0+clamp(j-1,0,n-1)*res)?1:0;
   const sunk=k=>{let q=low.get(k);if(q===undefined)low.set(k,q=N2*N2+low.size);return q;};
+  yield;
   const idx=[];for(let j=0;j<N2-1;j++)for(let i=0;i<N2-1;i++){const a=j*N2+i,b=a+1,c=a+N2,d=c+1;if(own&&own[a]&&own[b]&&own[c]&&own[d]){const A=sunk(a),B=sunk(b),C=sunk(c),D=sunk(d);idx.push(A,C,B,B,C,D);continue;}idx.push(a,c,b,b,c,d);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));
   g.setIndex(idx);
   const nor=new Float32Array(N2*N2*3);
+  yield;
   for(let j=0;j<N2;j++)for(let i=0;i<N2;i++){const ii=clamp(i-1,0,n-1),jj=clamp(j-1,0,n-1),x=x0+ii*res,z=z0+jj*res;
     const G=nv?nvRaw:groundH,hl=ii>0?H[jj*n+ii-1]:G(x-res,z),hr=ii<n-1?H[jj*n+ii+1]:G(x+res,z),hd=jj>0?H[(jj-1)*n+ii]:G(x,z-res),hu=jj<n-1?H[(jj+1)*n+ii]:G(x,z+res);
     let nx=hl-hr,ny=2*res,nz=hd-hu;const l=Math.hypot(nx,ny,nz);const k=(j*N2+i)*3;nor[k]=nx/l;nor[k+1]=ny/l;nor[k+2]=nz/l;}
@@ -273,6 +276,8 @@ function buildTile(ti,tj,res){
   g.computeBoundingSphere();
   const m=new THREE.Mesh(g,terrainMat);m.receiveShadow=true;m.matrixAutoUpdate=false;m.userData={H,n,res,x0,z0};return m;
 }
+function buildTile(ti,tj,res){const it=tileSteps(ti,tj,res);for(;;){const q=it.next();if(q.done)return q.value;}}
+const TWORK=new Map();   /* squares half made: {res,it} */
 /* height of the ground as drawn (the mesh, not the sums behind it), so grass sits on it exactly */
 function meshH(x,z){const t=TILES.get(Math.floor(x/TILE)+','+Math.floor(z/TILE));if(!t)return null;const{H,n,res,x0,z0}=t.m.userData;
   const fx=(x-x0)/res,fz=(z-z0)/res,i=Math.min(n-2,Math.floor(fx)),j=Math.min(n-2,Math.floor(fz)),a=fx-i,b=fz-j,h00=H[j*n+i],h10=H[j*n+i+1],h01=H[(j+1)*n+i],h11=H[(j+1)*n+i+1];
@@ -308,11 +313,13 @@ function updateTerrain(cx,cz,ms){
   want.sort((a,b)=>a[0]-b[0]);const keep=new Set();
   let did=0;const over=()=>did>0&&performance.now()-t0>ms;
   for(const[d,ti,tj,res]of want){const k=ti+','+tj;keep.add(k);if(over())continue;let t=TILES.get(k);
-    if(!t||t.res!==res){const m=buildTile(ti,tj,res);scene.add(m);if(t){scene.remove(t.m);t.m.geometry.dispose();t.m=m;t.res=res;}else{t={m,res,extras:[]};TILES.set(k,t);}did++;}
+    if(!t||t.res!==res){let w=TWORK.get(k),q;if(!w||w.res!==res)TWORK.set(k,w={res,it:tileSteps(ti,tj,res)});do{q=w.it.next();did++;}while(!q.done&&!over());if(!q.done)continue;TWORK.delete(k);const m=q.value;scene.add(m);if(t){scene.remove(t.m);t.m.geometry.dispose();t.m=m;t.res=res;}else{t={m,res,extras:[]};TILES.set(k,t);}did++;}
     if(d>near)continue;
     /* what stands on the tile goes in one layer at a time, so no single frame has to build a whole town */
     if(!landReady(landOf((ti+.5)*TILE,(tj+.5)*TILE)))continue;      /* nothing goes up on it before its country's there (js/lands.js) */
-    while(t.extras.length<TILE_HOOKS.length&&!over()){const o=TILE_HOOKS[t.extras.length].build(ti,tj);if(o)scene.add(o);t.extras.push(o);did++;}}
+    /* build() gives the thing itself, or, for the big ones, a generator that gets there in steps */
+    while(t.extras.length<TILE_HOOKS.length&&!over()){let o;did++;if(t.it){const q=t.it.next();if(!q.done)continue;o=q.value;t.it=null;}else{o=TILE_HOOKS[t.extras.length].build(ti,tj);if(o&&typeof o.next==='function'){t.it=o;continue;}}if(o)scene.add(o);t.extras.push(o);}}
+  if(TWORK.size)for(const k of TWORK.keys())if(!keep.has(k))TWORK.delete(k);
   for(const[k,t]of TILES)if(!keep.has(k)){scene.remove(t.m);t.m.geometry.dispose();
     for(const o of t.extras||[])if(o){scene.remove(o);o.dispatchEvent({type:'removed'});o.traverse(c=>{if(c.isInstancedMesh)c.dispose&&c.dispose();if(c.userData.own)c.geometry.dispose();});}
     TILES.delete(k);}

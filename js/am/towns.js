@@ -344,9 +344,9 @@ function fillPlanters(g){instList(planterG,furnMat,g.userData.planters,g);}
 
 /* ---------- nature: woods, copses, hedges, walls, moorland rocks (shapes in flora.js) ---------- */
 /* Norvale's woods: thick on the valley sides, thinning out to a tree line, with boulders on the open ground */
-function alpItems(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*TILE,out=[];
+function*alpItems(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*TILE,out=[];
   if(x0<LANDS.norvale.x0-2000)return out;
-  for(let k=0;k<620;k++){const x=x0+rand()*TILE,z=z0+rand()*TILE,q=rand(),rot=rand()*6.28,v=Math.floor(rand()*3),u=rand(),rock=k>=596;
+  for(let k=0;k<620;k++){if(k%90===89)yield;const x=x0+rand()*TILE,z=z0+rand()*TILE,q=rand(),rot=rand()*6.28,v=Math.floor(rand()*3),u=rand(),rock=k>=596;
     const h=nvRaw(x,z);if(NVI.ice||h>820)continue;const e=NVI.e;const w=nvTree(x,z,h,.4);if(!rock&&q>w*1.15&&!(q<.035&&h<560))continue;
     if(nvEdge(x,z)<(rock?3:6.5)||!nvClear(x,z,rock?1:4)||PADS_NEAR(x,z,5)||!plotFree(x,z,2.5))continue;const pl=placeOf(x,z);if(!rock&&pl.land&&Math.hypot(x-pl.x,z-pl.z)<pl.R*.92&&q>.10)continue;
     const sl=Math.abs(nvRaw(x+6,z)-h)+Math.abs(nvRaw(x,z+6)-h);if(!rock&&sl>8.4)continue;const y=groundH(x,z);
@@ -356,9 +356,9 @@ function alpItems(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=
   for(const t of NVTREES)if(Math.floor(t.x/TILE)===ti&&Math.floor(t.z/TILE)===tj)out.push({...t,y:groundH(t.x,t.z)-.3});
   stillWood(x0,z0,out);      /* nvhomes.js */
   return out;}
-function natureItems(ti,tj){
+function*natureSteps(ti,tj){
   {const L=LANDX.length&&landX(ti*TILE+9,tj*TILE+9);if(L)return L.items?L.items(ti,tj):[];}
-  if(tj*TILE<NV_Z)return alpItems(ti,tj);
+  if(tj*TILE<NV_Z)return yield*alpItems(ti,tj);
   const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*TILE,out=[];
   const tryAt=(x,z,kind,size,margin)=>{
     const rot=rand()*6.28,k=.8+rand()*.45,v=Math.floor(rand()*3),tint=rand()*2-1;
@@ -409,15 +409,15 @@ for(const r of ROADS){if(r.nv||r.estate||!(r.cls==='street'||r.cls==='pedestrian
   for(let i=2;i<r.n-2;i+=3){const p=r.pts[i];if(p.br)continue;for(const s of[-1,1]){const o=r.half+(r.cls==='pedestrian'?-1.7:2.3),x=p.x-p.tz*s*o,z=p.z+p.tx*s*o;const q=roadAt(x,z);if(q&&q.r!==r&&q.d<q.r.half+3)continue;if(SHELL_REQ.some(h=>Math.hypot(h.x-x,h.z-z)<(h.hw?25:17)))continue;
     bucket(STREET_TREES,x,z,{kind:i%2?'ash':'birch',x,y:p.y+.1,z,rot:x,v:i%3,tint:.1,size:6.2+(i%4)*.4});addCirc(x,z,.22);}}}
 const _solidTiles=new Set();
-TILE_HOOKS.push({build(ti,tj){
-  const k=ti+','+tj,ox=ti*TILE,oz=tj*TILE,items=natureItems(ti,tj).concat(STREET_TREES.get(k)||[]),p=new Plant(),rand=mulberry(ti*13+tj*4517);
-  for(const L of hedgeLines(ti,tj)){
+TILE_HOOKS.push({*build(ti,tj){
+  const k=ti+','+tj,ox=ti*TILE,oz=tj*TILE,items=(yield*natureSteps(ti,tj)).concat(STREET_TREES.get(k)||[]),p=new Plant(),rand=mulberry(ti*13+tj*4517);
+  yield;let hn=0;for(const L of yield*hedgeSteps(ti,tj)){if(++hn%5===0)yield;
     if(L.type==='wall')wallRun(p,L.pts,rand);else if(L.type==='fence')fenceRun(p,L.pts);
     else{hedgeRun(p,L.pts,L.road?1.25+rand()*.35:1.5+rand()*.6,L.road?1.1:1.4,rand()<.5?0x4c652e:0x566d33,rand);
       if(L.type==='hedgeT')for(let i=3;i<L.pts.length;i+=5+Math.floor(rand()*9)){const q=L.pts[i];items.push({kind:rand()<.55?'oak':rand()<.6?'ash':'birch',x:q[0]+ox,y:q[1]-.1,z:q[2]+oz,rot:rand()*6,v:Math.floor(rand()*3),tint:rand()-.5,size:7+rand()*4});}}
     if(L.road&&!_solidTiles.has(k))for(let i=1;i<L.pts.length;i++){const a=L.pts[i-1],b=L.pts[i];addRect((a[0]+b[0])/2+ox,(a[2]+b[2])/2+oz,.4,Math.hypot(b[0]-a[0],b[2]-a[2])/2,Math.atan2(b[0]-a[0],b[2]-a[2]));}}
   if(!items.length&&!p.k)return null;
-  const g=new THREE.Group();g.position.set(ox,0,oz);plantAll(items,g,ox,oz);
+  const g=new THREE.Group();g.position.set(ox,0,oz);yield;yield*plantSteps(items,g,ox,oz);yield;
   if(p.k){const m=new THREE.Mesh(p.build(),floraMat);m.userData.own=true;m.castShadow=GFX.q>=2;g.add(m);}
   if(!_solidTiles.has(k)){_solidTiles.add(k);for(const it of items)if(!/bush|gorse/.test(it.kind)&&nearRoad(it.x,it.z,16))addCirc(it.x,it.z,it.kind==='rock'||it.kind==='srock'?it.size*.7:.4,it.y-3,it.y+9);}
   g.userData.flora=true;return g;}});

@@ -22,19 +22,20 @@ function stripReach(x,z,nx,nz,half,max){if(!NVG.get(nvKey(Math.floor(x/NV_C),Mat
   /* and exactly where that begins, and a little further, so the two strips overlap and no gap's left between them at a street corner or in the bends */
   for(let e=2;e<=max;e+=3)if(past(e)){let a=Math.max(-.7,e-3),b=e;for(let k=0;k<5;k++){const m=(a+b)/2;past(m)?b=m:a=m;}return Math.min(max,a+(a>3?.9:.3));}
   return max;}
-TILE_HOOKS.push({build(ti,tj){const L=NVR_AT.get(ti+','+tj);if(!L)return null;const pos=[],col=[],aF=[],idx=[],ox=ti*TILE,oz=tj*TILE,N=ST_E.length;
+TILE_HOOKS.push({*build(ti,tj){const L=NVR_AT.get(ti+','+tj);if(!L)return null;const pos=[],col=[],aF=[],idx=[],ox=ti*TILE,oz=tj*TILE,N=ST_E.length;
   /* one row of corners across each side of the road at every sample, shared by the pieces either side of it */
   const rows=new Map(),row=(q,i,s)=>{const k=i*2+(s>0?1:0);let M=rows.get(q.P);if(!M)rows.set(q.P,M=new Map());if(M.has(k))return M.get(k);const p=q.P[i],nx=-p.tz*s,nz=p.tx*s,R=stripReach(p.x,p.z,nx,nz,q.half,34),b=pos.length/3;
     for(let n=0;n<N;n++){const e=Math.min(ST_E[n],R),x=p.x+nx*(q.half+e),z=p.z+nz*(q.half+e);let h=n===0?p.y-.05:groundH(x,z)-nvFine(x,z,5)-(nvTrail&&TR.dist(x,z)<27?.6:0);if(q.rail&&n<2)h=p.y-.24;if(n===N-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);
       if(z<NV_Z){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,0);col.push(c.r,c.g,c.b);aF.push(0);}}
     M.set(k,b);return b;};
-  for(const q of L){for(const s of[-1,1]){const a=row(q,q.i-1,s),b=row(q,q.i,s);for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;s>0?idx.push(A,B,C,B,D,C):idx.push(A,C,B,B,C,D);}}
+  let qn=0;for(const q of L){if(++qn%8===0)yield;for(const s of[-1,1]){const a=row(q,q.i-1,s),b=row(q,q.i,s);for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;s>0?idx.push(A,B,C,B,D,C):idx.push(A,C,B,B,C,D);}}
     /* where a road stops, or leaves the ground for a viaduct, the strip carries on round its end */
     for(const o of[-1,1]){const j=o>0?q.i:q.i-1,p=q.P[j],m=q.P[j+o],K=10,W=N+3;if(!q.r&&!q.rail||(m?!(p.br&&m.br):PORTALS.some(t=>Math.hypot(t.x-p.x,t.z-p.z)<3)))continue;const b=pos.length/3;
       for(let k=0;k<=K;k++){const a=k/K*Math.PI,c=Math.cos(a),n=Math.sin(a)*o,dx=-p.tz*c+p.tx*n,dz=p.tx*c+p.tz*n,R=stripReach(p.x,p.z,dx,dz,q.half,34);
         for(let i=0;i<W;i++){const e=i<3?-q.half*(1-i/3):Math.min(ST_E[i-3],R),x=p.x+dx*(q.half+e),z=p.z+dz*(q.half+e);let h=groundH(x,z);if(i===W-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);if(z<NV_Z){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,0);col.push(c.r,c.g,c.b);aF.push(0);}}
         if(k)for(let i=1;i<W;i++){const A=b+(k-1)*W+i-1,C=b+k*W+i-1;o>0?idx.push(A,A+1,C,A+1,C+1,C):idx.push(A,C,A+1,A+1,C,C+1);}}}
     if(q.rail){const a=row(q,q.i-1,-1),b=row(q,q.i-1,1),c=row(q,q.i,-1),d=row(q,q.i,1);idx.push(a,b,c,b,d,c);}}
+  yield;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('aF',new THREE.Float32BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
   const m=new THREE.Mesh(g,terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
 
@@ -48,8 +49,7 @@ for(const q of NVFINE)soon({land:'norvale',x:q.x,z:q.z,r:1500,must:250},function
 /* ---- 2. barriers on the drop side ---- */
 const NVBARR=new Map();
 nvLater(function*(){for(const r of NVROADS){if(r.tunnel||r.cls==='street')continue;for(const s of[-1,1]){yield;
-    const need=r.pts.map(p=>{if(p.br)return false;const at=e=>groundH(p.x-p.tz*s*(r.half+e),p.z+p.tx*s*(r.half+e));return p.y-at(7)>2.3||p.y-at(12)>5;});
-    const open=r.pts.map(p=>{const x=p.x-p.tz*s*(r.half+1.4),z=p.z+p.tx*s*(r.half+1.4),q=roadAt(x,z,p.y);return!(q&&q.d<q.r.half+1.2&&Math.abs(q.y-p.y)<3);});
+    const need=[],open=[];for(let i=0;i<r.n;i++){const p=r.pts[i];if(i%120===119)yield;need.push((p=>{if(p.br)return false;const at=e=>groundH(p.x-p.tz*s*(r.half+e),p.z+p.tx*s*(r.half+e));return p.y-at(7)>2.3||p.y-at(12)>5;})(p));open.push((p=>{const x=p.x-p.tz*s*(r.half+1.4),z=p.z+p.tx*s*(r.half+1.4),q=roadAt(x,z,p.y);return!(q&&q.d<q.r.half+1.2&&Math.abs(q.y-p.y)<3);})(p));}
     const f=need.map((_,i)=>open[i]&&(need[i]||need[i-1]||need[i+1]||need[i-2]||need[i+2]));
     for(let i=0;i<r.n;i++){if(!f[i])continue;let j=i;while(j<r.n-1&&f[j+1])j++;if(j-i>=4)for(let k=i+1;k<=j;k++){const a=r.pts[k-1],b=r.pts[k];nvPut(NVBARR,(a.x+b.x)/2,(a.z+b.z)/2,{r,k,s,a:k===i+1,z:k===j,rail:r.cls==='a'||r.cls==='dual'});
           const o=r.half+.95;addRect((a.x+b.x)/2-(a.tz+b.tz)/2*s*o,(a.z+b.z)/2+(a.tx+b.tx)/2*s*o,.3,(b.s-a.s)/2+.3,Math.atan2(b.x-a.x,b.z-a.z),a.y-2.5,a.y+3);}
@@ -152,7 +152,7 @@ nvLater(function*(){{const R=(n,k)=>NVROADS.filter(r=>r.name===n)[k||0],near=(r,
  {const t=PLACES.find(p=>p.name==='Tindal'),q=NVROADS.filter(r=>r.name==='N2').find(r=>r.pts.some(p=>Math.hypot(p.x-t.x,p.z-t.z)<40));const i=near(q,t.x,t.z);nvSignAt(q,i-26,1,nvBoard([['TINDAL PASS','',.6],[Math.round(q.pts[i].y)+' m','',.5]],2.8,1.4),2.8,1.4,1.4);}}});
 
 /* ---- 8. the avalanche gallery: a roof carried out over the road from the mountain, open on the drop side ---- */
-let GALLERY=null;nvLater(()=>{GALLERY=(()=>{let best=null;for(const r of NVROADS){if(r.tunnel||r.name!=='N2')continue;const n=26;for(let i=30;i<r.n-n-30;i+=4){if(r.pts.slice(i-3,i+n+3).some(p=>p.br||p.hp||p.k>.006))continue;const pl=placeOf(r.pts[i].x,r.pts[i].z);if(Math.hypot(r.pts[i].x-pl.x,r.pts[i].z-pl.z)<pl.R*1.25)continue;
+let GALLERY=null;nvLater(function*(){let best=null;for(const r of NVROADS){if(r.tunnel||r.name!=='N2')continue;const n=26;for(let i=30;i<r.n-n-30;i+=4){if(i%80<4)yield;if(r.pts.slice(i-3,i+n+3).some(p=>p.br||p.hp||p.k>.006))continue;const pl=placeOf(r.pts[i].x,r.pts[i].z);if(Math.hypot(r.pts[i].x-pl.x,r.pts[i].z-pl.z)<pl.R*1.25)continue;
       for(const s of[-1,1]){let up=0,dn=0;for(let k=i;k<=i+n;k+=4){const p=r.pts[k],H=(o)=>nvRaw(p.x-p.tz*s*o,p.z+p.tx*s*o)-p.y;up+=clamp(H(15),-3,9)+clamp(H(28),0,16)*.4;dn+=clamp(-H(-16),-4,9);}const q=up+dn*.6;if(!best||q>best.q)best={q,r,i,n,s};}}}
   if(!best)return null;const{r,i,n,s}=best,g=new GB(),P_=r.pts,at=(k,o,y)=>{const p=P_[k];return[p.x-p.tz*s*o,p.y+y,p.z+p.tx*s*o];},h=r.half,Q=(a,b,c,d,col)=>s<0?g.quad(a,b,c,d,col):g.quad(b,a,d,c,col);
   for(let k=i;k<i+n;k++){const j=k+1;
@@ -164,7 +164,7 @@ let GALLERY=null;nvLater(()=>{GALLERY=(()=>{let best=null;for(const r of NVROADS
     if((k-i)%2===0){const p=P_[k];g.at(...at(k,-h-1.05,0),Math.atan2(p.tx,p.tz));g.box(-.3,-1.5,-.3,.3,5.1,.3,0x98948c);g.box(-.3,4.5,-.75,.3,5.1,.75,0x98948c);g.m=null;const[x,,z]=at(k,-h-1.05,0);addRect(x,z,.35,.35,Math.atan2(p.tx,p.tz),p.y-2,p.y+6);}
     {const p=P_[k],[x,,z]=at(k,h+1,0);addRect(x,z,.35,2.7,Math.atan2(p.tx,p.tz),p.y-2,p.y+6);const[a,,c]=at(k,.2,0);addRoof(a,c,h+1.6,2.7,Math.atan2(p.tx,p.tz));}}
   for(const k of[i,i+n]){const e=k===i?-1:1,q=(a,b,c,d,col)=>(s<0)===(e>0)?g.quad(b,a,d,c,col):g.quad(a,b,c,d,col);q(at(k,-h-1.5,5.0),at(k,h+1.6,6.0),at(k,h+1.4,7.5),at(k,-h-1.2,6.2),0xa39f97);q(at(k,h+.9,-.3),at(k,h+15,-.3),at(k,h+15,8),at(k,h+.9,7.5),STONE);}
-  const m=new THREE.Mesh(g.build(),stoneMat);m.castShadow=m.receiveShadow=true;nvBig(m);return best;})();});
+  const m=new THREE.Mesh(g.build(),stoneMat);m.castShadow=m.receiveShadow=true;nvBig(m);GALLERY=best;});
 
 /* ---- 9. walk-in buildings get a snowy roof like their neighbours ---- */
 nvLater(function*(){if(typeof SHELLS!=='undefined')for(const sh of SHELLS){if(sh.z>=NV_Z||sh.type==='mall'||sh.type==='stnhall'||sh.type==='pizza'||sh.type==='townhall'||sh.nvs)continue;yield;const g=new GB(),w=10.4,z0=-8.2,z1=9.4,y=4.45,rise=4.1,T=.45,sn=SNOWC,bm=0x4a3020;
