@@ -234,6 +234,7 @@ who({kind:'staff',top:0xe8e4d8,leg:0x1f4a44,x:-3.2,z:-8.42,yaw:0,pose:3},1);who(
     /* a telly with two beanbags, new games on a stand, and the board that matters */
     b.at(1.2,0,-4.6,0).st(0);b.box(-1.0,0,-.3,1.0,.55,.3,0x2a2150);b.box(-.85,.55,-.08,.85,1.55,.02,0x101014);b.st(10,75);b.quad([-.78,.62,.025],[.78,.62,.025],[.78,1.48,.025],[-.78,1.48,.025],0xffffff);b.shade(0,0,2.8,1.4,.55);b.m=null;b.solid(1.2,-4.6,1.0,.3);for(const[x,c]of[[.6,0xff4f9a],[1.9,0x47d6ff]]){b.st(0);b.ball(x,.24,-2.9,.46,_gc.set(c).multiplyScalar(.72).clone(),.27);b.ball(x,.42,-2.63,.36,_gc.set(c).multiplyScalar(.66).clone(),.26);b.shade(x,-2.85,1.5,1.5,.6);b.solid(x,-2.85,.32,.32);}b.people.push(look(rn,{kind:'hood',x:1.9,y:-.20,z:-3.1,yaw:0,pose:10}));
     picMesh(U,lbT,2.1,2.62,5.42,2.15,-3.4,-Math.PI/2);b.st(6);b.box(5.40,.80,-4.55,5.46,.85,-2.25,0x47d6ff);b.box(5.40,3.45,-4.55,5.46,3.50,-2.25,0x47d6ff);for(const z of[-4.55,-2.30])b.box(5.40,.80,z,5.46,3.50,z+.05,0x47d6ff);
+    ltBar(b,U,5.42,-6.45,-Math.PI/2,3,{w:.92,c:0x2a2150,top:0x4a3f7a,felt:0x47d6ff,chair:0x5a3db8});
     ['BRAWL','DRAGON','SPACE'].forEach((t,k)=>picMesh(U,posterTex(t,[0,2,3][k]),.85,1.2,5.42,2.4,-5.4-k*1.1,-Math.PI/2));b.st(6);for(const s of[-1,1])b.box(s*5.38-.03,4.3,-10.9,s*5.38+.03,4.35,-.3,0xff5fa8);b.box(-5.4,4.3,-11.0,5.4,4.35,-10.95,0x47d6ff);});
   yield;
   /* a cash machine on the corner of the bank, for people in a hurry, and a bench opposite */

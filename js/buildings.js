@@ -126,6 +126,7 @@ function furnishHotel(b,g,r,rn){
     /* desk, mirror, tea tray and a telly on the wall opposite */
     b.at(s*5.0,0,zo,rd).st(7);b.box(-.8,.72,.03,.8,.76,.58,0x7c5232,true);for(const x of[-.76,.76])for(const z of[.07,.54])b.box(x-.025,0,z-.025,x+.025,.72,z+.025,0x5a3822);b.box(-.76,.58,.05,.76,.72,.08,0x6a4529);b.st(9);b.tube([-.5,.76,.3],[-.5,.79,.3],.17,.17,16,0xb9bdc2,true);b.tube([-.55,.79,.28],[-.55,.95,.28],.07,.055,12,0xd8dbde,true);b.st(0);for(const z of[.24,.38])b.tube([-.40,.79,z],[-.40,.87,z],.032,.036,9,z<.3?0xf2ede2:C);
     b.box(-.52,1.22,0,.52,1.84,.045,0x101114);b.st(9);b.box(-.49,1.25,.045,.49,1.81,.048,0x1a1d24);b.shade(0,.3,2,1.1,.5);b.m=null;b.solid(s*5.0,zo+q*.3,.8,.28);b.chair(s*5.05,zo+q*.86,rd+Math.PI*0+(n%2?.35:-.25),0x5a3822);
+    (b.laps=b.laps||[]).push([s*5.0+(q<0?-.02:.02),zo+q*.305,.8,.275,.76,0]);
     /* the desk is where a helmet goes when somebody's in: see lidGoes in courier.js */
     /* window: curtains, a chair in the light, and a rug */
     for(const e of[-1,1])for(let k=0;k<5;k++){b.st(0);const z=zc+e*(HW2+.06+k*.075-.12),x=s*(8.60-(k%2)*.05);b.tube([x,.12,z],[x,2.66,z],.05,.042,6,k%2?C:Cd);}b.st(9);b.tube([s*8.58,2.70,zc-1.35],[s*8.58,2.70,zc+1.35],.016,.016,6,0xb08a4a);
@@ -314,6 +315,7 @@ const FURNISH={embassy:(...a)=>furnishEmbassy(...a),bikes:(...a)=>furnishBikes(.
     b.at(-1.2,0,.9,0).st(0);b.box(-1.1,0,-.3,1.1,.55,.3,0x2a2150);b.box(-.85,.55,-.08,.85,1.55,.02,0x101014);b.st(10,75);b.quad([-.78,.62,.025],[.78,.62,.025],[.78,1.48,.025],[-.78,1.48,.025],0xffffff);b.st(0);b.box(-.9,.55,.08,-.4,.62,.28,0x2c2f36);b.box(.4,.55,.08,.8,.64,.28,0xe6e3da);b.shade(0,0,3,1.4,.55);b.m=null;b.solid(-1.2,.9,1.1,.3);
     for(const[x,c]of[[-1.9,0xff4f9a],[-.5,0x47d6ff]]){const k=b.k;b.st(0);b.ball(x,.24,2.65,.46,_gc.set(c).multiplyScalar(.72).clone(),.27);b.ball(x,.42,2.92,.36,_gc.set(c).multiplyScalar(.66).clone(),.26);b.shade(x,2.7,1.5,1.5,.6);}
     b.people.push(look(rn,{kind:'hood',x:-.5,y:-.20,z:2.45,yaw:0,pose:10}));
+    ltBar(b,g,-5.3,6.55,Math.PI,3,{c:0x2a2150,top:0x4a3f7a,felt:0x47d6ff,chair:0x5a3db8});
     /* new-release stand */
     b.at(3.3,0,2.4,-.3).st(9);b.box(-.5,0,-.3,.5,.1,.3,0x2a2150);for(let q=0;q<4;q++){b.st(9);b.box(-.5,.4+q*.4,-.22+q*.03,.5,.42+q*.4,.1-q*.03,0x4a3f7a,true);b.st(6);for(let k=0;k<4;k++)b.box(-.44+k*.235,.42+q*.4,-.1,-.25+k*.235,.70+q*.4,-.08,_gc.set(_p(rn,N)).multiplyScalar(.7).clone());}b.st(9);for(const s of[-.5,.5])b.box(s-.02,0,-.25,s+.02,1.95,-.2,0x4a3f7a);b.shade(0,0,1.6,1.2,.5);b.m=null;b.solid(3.3,2.4,.5,.35);
     if(rn()<.6)b.people.push(look(rn,{x:3.0,z:3.3,yaw:-.25,pose:0}));
