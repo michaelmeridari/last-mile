@@ -332,6 +332,10 @@ const yuFw=(x,z)=>{yuRaw(x,z);const a=yuRice0(x,z);if(a>0)return-.3+.16*a*yuFiel
 /* ---- the visa, and the line itself. Your visa is in the Wallet, and in localStorage lm-yuvisa. Somebody from Yunhai needs none ---- */
 let YUVISA=null;try{const v=localStorage.getItem('lm-yuvisa');if(/^YH [0-9]{4} [0-9]{3}$/.test(v||''))YUVISA=v;}catch(_){}
 const yuCit=()=>NATION==='yunhai',yuVisaOk=()=>!!YUVISA||yuCit(),YUSIDE={};
+const YUQ=[['What brings you all this way?',['Parcels','Tea','The view','I missed the turning']],['How long will you stay?',['Until the tea\'s finished','Until the cloud lifts','I hadn\'t thought']],['Do you promise to be quiet in the Quiet City?',['I promise','I\'ll do my best']]],YUFEE=40;
+function yuVisaCard(w){walletAdd({id:'yuvisa',title:'Yunhai visitor visa',sub:'Good for the great gate, as often as you like',col:'#8e1f22',rows:[['Name',cleanName(COOP.name)||'Rider'],['Number',YUVISA],['Reason',YUQ[0][1][w]||'The view']]});}
+/* on the house, for somebody who has stopped being from here. true if they needed one */
+function yuVisaGift(){if(YUVISA)return false;const d=k=>String(Math.floor(Math.random()*10**k)).padStart(k,'0');YUVISA='YH '+d(4)+' '+d(3);try{localStorage.setItem('lm-yuvisa',YUVISA);localStorage.setItem('lm-yuwhy','2');}catch(_){}yuVisaCard(2);return true;}
 /* the way in. At x 56000 is Altanuur's post, which lets anybody by who's willing to wait till Yunhai's there (lands.js, border.js). A hundred and
    twenty metres on stands Yunhai's own great gate, in its wall, and that's where the visa's wanted. Going home nobody asks.
    yuHold: where you end up, coming to the wall from either side; null if it's nothing to do with it */
@@ -369,7 +373,7 @@ const YUHALL={map:'Yunhai',motto:'it was here a minute ago',
 
 addLand({k:'yunhai',name:'Yunhai',...YUB,inland:true,flag:[0x8e1f22,0xf3e8cf,0x2f6a5c],raw:yuRaw,ground:yuGround,colour:yuColour,top:1800,ownSigns:true,fw:yuFw,farS:125,
   edge:(x,z)=>{const e=yuEdge(x,z);if(e<34)return e;yuRaw(x,z);return YUF.e<14||yuTerr(x,z)!==null?0:e;},water:yuWater,hall:YUHALL,bars:x=>!yuVisaOk()&&x>YUWALL&&bodyX()<YUWALL,open:()=>yuVisaOk()||Math.abs(bodyX()-56000)<700,closed:'"Yunhai is at the end of the road, and it likes a visa. The officer at the gate will do you one."',
-  /* back on your feet: in the yard of the nearest depot */
-  stuck(){if(bodyX()<YUWALL)return dmDrop(56040,-30502.4,-Math.PI/2,1080);let b=null,bd=1e12;for(const l of LOCS)if(l.depotName&&landOf(l.x,l.z)==='yunhai'){const d=Math.hypot(l.x-bodyX(),l.z-bodyZ());if(d<bd){bd=d;b=l;}}if(!b)return false;const c=COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-b.x,c.cz-b.z)<60);return dmDrop(c?c.cx:b.x,c?c.cz:b.z,c?Math.atan2(-c.s.ox,-c.s.oz):b.yaw,b.y);},
+  /* back on your feet: home if that's here, your room at the hotel if it's yours or you're in Lanshu, or the yard of the nearest depot */
+  stuck(){if(bodyX()<YUWALL)return dmDrop(56040,-30502.4,-Math.PI/2,1080);if(yuHomeHere())return false;if(NVIN.pick==='yunhai'||Math.hypot(bodyX()-67000,bodyZ()+28400)<2600)return yuInn();let b=null,bd=1e12;for(const l of LOCS)if(l.depotName&&landOf(l.x,l.z)==='yunhai'){const d=Math.hypot(l.x-bodyX(),l.z-bodyZ());if(d<bd){bd=d;b=l;}}if(!b)return false;const c=COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-b.x,c.cz-b.z)<60);return dmDrop(c?c.cx:b.x,c?c.cz:b.z,c?Math.atan2(-c.s.ox,-c.s.oz):b.yaw,b.y);},
   plate:[0x8e1f22,0xf3e8cf],roads:yunhaiRoads,plots:()=>yuPlots(),row:()=>null,
   files:['js/yuland.js','js/yutown.js','js/yu/yuhomes.js','js/yu/yuhotel.js'],stubs:{updateYunhai(){}}});
