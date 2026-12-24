@@ -54,10 +54,12 @@ renderGameList();
 
 /* ---------- phone ---------- */
 let phoneT=0;
+/* the thermometer: by day, how much colder at night, and how much for each metre up */
+const LANDTEMP={aldmoor:[12,7,0],norvale:[3,6,.0095],dalmalio:[25,7,.008],tortanya:[31,8,.004],altanuur:[17,13,.0065],yunhai:[22,7,.0065]};
 function phoneHTML(night){
   const hh=Math.floor(W.hour),mm=Math.floor((W.hour-hh)*60),clock=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
   $('phT').textContent=clock;
-  const nvS=landOf(bodyX(),bodyZ())==='norvale',temp=Math.round(nvS?3-6*night-2*W.rain-bodyY()*.0095:12-7*night-3*W.rain);
+  const land=landOf(bodyX(),bodyZ()),nvS=land==='norvale',TC=LANDTEMP[land]||LANDTEMP.aldmoor,temp=Math.round(TC[0]-TC[1]*night-(nvS?2:3)*W.rain-Math.max(0,bodyY())*TC[2]);
   const wx=nvS&&W.rain>.1?(W.rain>.5?'Heavy snow':'Light snow'):W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':night>.6?'Clear night':'Clear';
   const wn=W.rainT>.3&&W.rain<.3?(nvS?'Snow':'Rain')+' on the way':W.rainT<.1&&W.rain>.3?'Clearing up soon':'Settled for now';
   const w=P.warm,wl=w>70?'Warm':w>45?'Chilly':w>20?'Cold':'Freezing',wc=w>70?'#ff7a5a':w>45?'#ffd36a':'#9fd0ff';
