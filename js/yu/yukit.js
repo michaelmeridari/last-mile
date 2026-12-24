@@ -299,7 +299,7 @@ function ykPlaces(add,way){const S=ykSites();for(const k of['thumb','sleeve','el
 /* ================= petrol at Tingqiao and Taowan =================
    Found by hand on empty ground once every house had its plot, and put down after them, so nothing that was there moved. x,z the middle of the forecourt, r the
    way it faces (out to the road), y the road's height. The roof and the pumps you see come with the country (yushop.js) */
-const YKFUEL=[];
+const YKFUEL=[{n:'Tingqiao',x:65766.5,z:-23899.4,r:Math.PI/2,y:484.26},{n:'Taowan',x:71877.5,z:-25041.5,r:-Math.PI/2,y:486.77,t:1}];
 function ykFuelPads(){for(const f of YKFUEL){const c=Math.cos(f.r),q=Math.sin(f.r),at=(u,v)=>[f.x+u*c+v*q,f.z-u*q+v*c],loc={name:f.n+' Filling Station',type:'services',town:true,x:f.x,z:f.z,y:f.y,yaw:Math.atan2(-c,q),tx:c,tz:-q,p:{tx:c,tz:-q},land:'yunhai'};addPad(f.x,f.z,9,f.y);YARDS.push({x:f.x,z:f.z,r:9});LOCS.push(loc);plotTake(f.x,f.z,10);for(const u of[-2.2,2.2]){const[x,z]=at(u,0);addRect(x,z,.42,.34,f.r);PUMPS.push({x,z,loc});}for(const u of[-4.6,4.6])for(const v of[-2.6,2.6])addCirc(...at(u,v),.22);addRoof(f.x,f.z,5.6,3.7,f.r);const[kx,kz]=at(-8.2,-2.2);addRect(kx,kz,1.5,1.3,f.r);}}
 
 /* ================= Lanshu Town Hall ================= */
