@@ -187,11 +187,11 @@ function yuMake(name,cls,pts,o){const rc=RC[cls],r=Object.assign({name,cls,pts,n
 const yuAdd=r=>{markDone(r);ROADS.push(r);YUROADS.push(r);return r;};
 /* over water, or a drop: how high the road has to be there, or null */
 function yuOver(x,z){const l=YULG.get(yuLk(x,z));let y=null;if(l)for(const e of l){const q=yuNear(e,x,z),P=e.L.pts,a=P[q.i-1],b=P[q.i],hw=lerp(a.hw,b.hw,q.t);if(e.L.k==='river'&&q.d<hw+5)y=lerp(a.y,b.y,q.t)+6.6;else if(e.L.k==='gorge'&&q.d<hw+3)y=lerp(a.y,b.y,q.t)+3.2;}return y;}
-function yuHeights(r,g,L){const pins=[];YUBARE=true;for(const p of r.pts){yuRaw(p.x,p.z);const lk=YUF.lake;p.t=yuRaw(p.x,p.z)+.24+yuLeant(p.x,p.z)*YUF.lean;const o=yuOver(p.x,p.z);if(o!==null)p.t=Math.max(p.t,o);if(lk>-6)p.t=Math.max(p.t,YULAKE.y+2.6);if(yuCutAt(p.x,p.z)<8)p.t=YUC.top+.24;}YUBARE=false;
+function yuHeights(r,g,L){const pins=[],OV=[];YUBARE=true;for(const p of r.pts){yuRaw(p.x,p.z);const lk=YUF.lake;p.t=yuRaw(p.x,p.z)+.24+yuLeant(p.x,p.z)*YUF.lean;const o=yuOver(p.x,p.z);if(o!==null)p.t=Math.max(p.t,o);if(lk>-6)p.t=Math.max(p.t,YULAKE.y+2.6);if(yuCutAt(p.x,p.z)<8)p.t=YUC.top+.24;}YUBARE=false;
   if(r.name==='Y1')r.pts.forEach((p,i)=>{if(p.x<56225)pins.push({i,y:1080});});
   r.pts.forEach((p,i)=>{const e=i===0||i===r.n-1,m=heightOnDone(p.x,p.z,e?25:9);if(m&&(e||m.d<m.r.half+1.5))pins.push({i,y:m.y});});
   /* a bridge over the river is level from bank to bank */
-  {const O=r.pts.map(p=>{const y=yuOver(p.x,p.z);return y!==null&&y-YUPLAIN(p.z)>0&&YULG.get(yuLk(p.x,p.z)).some(e=>e.L.k==='river'&&yuNear(e,p.x,p.z).d<60)?y:0;});for(let i=0;i<r.n;i++)if(O[i]){let j=i;while(j<r.n-1&&O[j+1])j++;const y=Math.max(...O.slice(i,j+1));for(let q=Math.max(0,i-3);q<=Math.min(r.n-1,j+3);q++)pins.push({i:q,y});i=j;}}
+  {const O=r.pts.map(p=>{const y=yuOver(p.x,p.z);return y!==null&&y-YUPLAIN(p.z)>0&&YULG.get(yuLk(p.x,p.z)).some(e=>e.L.k==='river'&&yuNear(e,p.x,p.z).d<60)?y:0;});for(let i=0;i<r.n;i++)if(O[i]){let j=i;while(j<r.n-1&&O[j+1])j++;const y=Math.max(...O.slice(i,j+1));for(let q=Math.max(0,i-3);q<=Math.min(r.n-1,j+3);q++)pins.push({i:q,y});OV.push([Math.max(0,i-3),Math.min(r.n-1,j+3),y]);i=j;}}
   for(const k in YUSITES){const s=YUSITES[k];if(k==='palace'||k==='pandas'&&r.cls!=='yupath')continue;r.pts.forEach((p,i)=>{if(Math.abs(p.x-s.x)<s.hw+1&&Math.abs(p.z-s.z)<s.hd+1&&!pins.some(q=>q.i===i))pins.push({i,y:s.y+.2});});}
   pins.sort((a,b)=>a.i-b.i);let h;
   if(r.cls==='yustair'){/* eight flights, with a landing after each fifty steps */
@@ -199,6 +199,8 @@ function yuHeights(r,g,L){const pins=[];YUBARE=true;for(const p of r.pts){yuRaw(
     h=r.pts.map(p=>{let y=a;for(const f of r.flights)if(p.s>=f.s0)y=lerp(f.y0,f.y1,clamp((p.s-f.s0)/(f.s1-f.s0),0,1));return y;});}
   else h=nvProfile(r.pts,r.pts.map(p=>p.hp?g*.62:g),L,pins,r.len/(r.n-1));
   if(r.cls!=='yustair')for(const e of[0,1]){let d=0,at=null;const i=e?r.n-1:0,st=e?-1:1;for(let k=0;k<6;k++){const j=i+st*k,p=r.pts[j];if(!p)break;const m=heightOnDone(p.x,p.z,9);if(!m||!m.r.land||m.d>m.r.half+1.2)break;d=m.y-h[j];h[j]=m.y;at=j;}if(at!==null)for(let j=at+st;j>=0&&j<r.n;j+=st){const u=Math.abs(r.pts[j].s-r.pts[at].s);if(u>40)break;h[j]+=d*smooth(40,0,u);}}
+  /* off the end of a level bridge the slope comes on gradually */
+  for(const[a,b,y]of OV)for(const[i0,st]of[[a,-1],[b,1]])for(let j=i0+st;j>=0&&j<r.n;j+=st){const d=Math.abs(r.pts[j].s-r.pts[i0].s),m=d<70?g*1.05*d*d/140:g*1.05*(d-35);if(Math.abs(h[j]-y)<=m&&d>70)break;h[j]=clamp(h[j],y-m,y+m);}
   r.pts.forEach((p,i)=>p.y=h[i]);}
 function yuBends(r,lim){r.pts.forEach((p,i)=>{const a=r.pts[Math.max(0,i-3)],b=r.pts[Math.min(r.n-1,i+3)],q=clamp(a.tx*b.tx+a.tz*b.tz,-1,1);p.k=Math.acos(q)/Math.max(1,b.s-a.s);p.cv=Math.sign(a.tx*b.tz-a.tz*b.tx);p.hp=p.k>.022&&(r.cls==='a'||r.cls==='b');p.ped=p.br=false;});
   const sl=r.pts.map(p=>p.k>.012);r.pts.forEach((p,i)=>{const pl=PLACES.find(q=>q.land==='yunhai'&&Math.hypot(p.x-q.x,p.z-q.z)<q.R);let b=false;if(r.cls==='a'||r.cls==='b')for(let q=Math.max(0,i-7);q<=Math.min(r.n-1,i+7);q++)if(sl[q]){b=true;break;}p.lim=pl&&lim>50?50:b?Math.min(lim,50):lim;});}
@@ -217,7 +219,7 @@ function yunhaiRoads(){Object.assign(RC,YURC);
     for(const h of humps[r.name]||[])r.pts.forEach((p,i)=>{const d=Math.abs(p.x-h[0]);if(d<h[1]/2)f[i]='hump';if(d<h[1]*.95&&Math.abs(p.z+27200)<40)p.y+=h[2]*(.5+.5*Math.cos(Math.PI*d/(h[1]*.95)));});
     const at=[];for(let i=0;i<r.n;i++)if(f[i]){let j=i;while(j<r.n-1&&f[j+1])j++;at.push([Math.max(r.name.endsWith('Bridge')?0:1,i-1),Math.min(r.n-(r.name.endsWith('Bridge')?1:2),j+1),f[i]]);i=j;}
     if(!at.length)continue;const L=[];let k=0;for(const[a,b,w]of at){if(a>k)L.push(yuPart(r,k,a));const s=yuPart(r,a,b,{rope:true,span:w,name:r.name.endsWith('Bridge')?r.name:w==='river'?'Bridge over the Manhe':w==='gorge'?'The Rain Bridge':r.name});
-        if(w==='canal'&&s.n>2){const y0=s.pts[0].y,y1=s.pts[s.n-1].y,hh=r.name.endsWith('Bridge')?2.3:.34;s.pts.forEach(p=>{const u=p.s/s.len;p.y=lerp(y0,y1,u)+hh*Math.pow(Math.sin(Math.PI*u),r.name.endsWith('Bridge')?1.25:2);});}
+        if(w==='canal'&&s.n>2){const y0=s.pts[0].y,y1=s.pts[s.n-1].y,hh=r.name.endsWith('Bridge')?1.95:.34;s.pts.forEach(p=>{const u=p.s/s.len;p.y=lerp(y0,y1,u)+hh*Math.pow(Math.sin(Math.PI*u),r.name.endsWith('Bridge')?1.25:2);});}
         if(r.cls==='b')s.mat=w==='gorge'?'yuplank':'yudeck';s.pts.forEach((p,i)=>p.br=true);L.push(s);YUSPAN.push(s);k=b;}if(k<r.n-1)L.push(yuPart(r,k,r.n-1));
     ROADS.splice(ROADS.indexOf(r),1,...L);YUROADS.splice(YUROADS.indexOf(r),1,...L);if(!r.name.endsWith('Bridge'))YUJ[r.name]=L[0].rope?L[1]:L[0];else YUJ[r.name]=L.find(q=>q.rope);}
   /* a small road begins at the edge of the bigger one it joins, not in the middle of it */
