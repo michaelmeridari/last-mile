@@ -25,7 +25,7 @@ const ltBtn=(s,f,c)=>{const b=ltEl('button',c||'',s);b.type='button';b.onclick=e
 /* hotels: [key, the building (or null until it's there), which room a spot is in: local x, z and height]. Only add to the end */
 const ltRoomOf=(L,x)=>{const o=L.find(o=>x>o.a&&x<o.c);return o?o.n:0;};
 const LTINN=[['aldmoor',()=>INN,(x,z)=>{const o=HROOMS.reduce((a,o)=>Math.hypot(o.s*5-x,o.zo-z)<Math.hypot(a.s*5-x,a.zo-z)?o:a);return Math.abs(o.zo-z)<1.4&&Math.abs(o.s*5-x)<2?o.n:0;}],
-  ['norvale',()=>NVIN.inn,(x,z,y)=>y>3?ltRoomOf(INN2.rooms,x):0],['dalmalio',()=>DMSW.inn,(x,z,y)=>y>3?ltRoomOf(DMINN,x):0],['tortanya',()=>DMSW.tinn,(x,z)=>z<3.2&&typeof THINN!=='undefined'?ltRoomOf(THINN,x):0]];
+  ['norvale',()=>NVIN.inn,(x,z,y)=>y>3&&z>.5?ltRoomOf(INN2.rooms,x):0],['dalmalio',()=>DMSW.inn,(x,z,y)=>y>3&&z>.5?ltRoomOf(DMINN,x):0],['tortanya',()=>DMSW.tinn,(x,z)=>z<3.2&&typeof THINN!=='undefined'?ltRoomOf(THINN,x):0]];
 
 /* ---- the thing itself: a clamshell in dark green with a moorhen on the lid. Origin at the hinge's foot, the user on the +z side ---- */
 const LTM={};
@@ -69,8 +69,9 @@ function ltScan(root,info){const out=[],seats=[];let n=0;root.updateMatrixWorld(
           if(-Math.sin(s.yaw-ry)*(u-lx)-Math.cos(s.yaw-ry)*(v-lz)<.1)continue;}
         const[px,py,pz]=at(x+u,y,z+v);out.push({x:px,y:py,z:pz,rot:a+ry,seat:s,w:near.length+(kind===1?.5:0)+Math.hypot(hw,hd)*.1,o});}}});
   return{out,n};}
-/* which chair in a home, if the one it would pick by itself (at the table with the fewest) isn't the best. By place in the list of candidates, nearest first to [x,z] in the building's own metres */
-const LTPICK={};
+/* which chair in a home, if the one it would pick by itself (at the table with the fewest) isn't the best. [x,z] of the chair in the building's own metres, its height above the ground (or undefined), and how far to
+   shift the laptop to the right of it, out of the way of whatever is on the table */
+const LTPICK={brannock:[.9,3.2,undefined,.13]};
 function ltFind(){const x=bodyX(),z=bodyZ(),L=[];
   for(const B of HBLD)if(B.g&&Math.abs(B.x-x)<34&&Math.abs(B.z-z)<34)L.push([B,B.g]);
   for(const s of SHELLS)if((s.type==='games'&&!s.unit||s===INN)&&s.inner&&Math.abs(s.x-x)<26&&Math.abs(s.z-z)<26)L.push([s,s.inner]);
@@ -83,7 +84,7 @@ function ltFind(){const x=bodyX(),z=bodyZ(),L=[];
       if(inn>=0){const[a,b]=toLocal(B,p.x,p.z),r=LTINN[inn][2](a,b,p.y-B.y);if(!r)continue;p.inn=inn;p.room=r;p.key='inn:'+LTINN[inn][0];const k=p.key+r;(by.get(k)||by.set(k,[]).get(k)).push(p);continue;}
       if(!B.levels)continue;let lv=B.levels[0];for(let q=p.o;q;q=q.parent){const l=B.levels.find(l=>l.inner===q);if(l){lv=l;break;}}
       const h=B.k==='tower'?lv.home:HOMES.find(h=>h.b===B.k);if(!h)continue;p.h=h;p.key=h.k;(by.get(h.k)||by.set(h.k,[]).get(h.k)).push(p);}
-    for(const[k,l]of by){const w=LTPICK[k];if(w){const d=p=>{const[a,b]=toLocal(B,p.seat.x,p.seat.z);return Math.hypot(a-w[0],b-w[1])+(w[2]===undefined?0:Math.abs(p.y-B.y-w[2]));};l.sort((a,b)=>d(a)-d(b));}else l.sort((a,b)=>a.w-b.w);add(l[0],{});}}}
+    for(const[k,l]of by){const w=LTPICK[k];if(w){const d=p=>{const[a,b]=toLocal(B,p.seat.x,p.seat.z);return Math.hypot(a-w[0],b-w[1])+(w[2]===undefined?0:Math.abs(p.y-B.y-w[2]));};l.sort((a,b)=>d(a)-d(b));if(w[3]){l[0].x+=Math.cos(l[0].rot)*w[3];l[0].z-=Math.sin(l[0].rot)*w[3];}}else l.sort((a,b)=>a.w-b.w);add(l[0],{});}}}
 function ltDrop(p){p.gone=true;if(p.m){scene.remove(p.m);p.m=null;}if(LT.on===p)ltUp(true);}
 
 /* ---- whose, and whether it's out ---- */
