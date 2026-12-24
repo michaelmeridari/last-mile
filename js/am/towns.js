@@ -301,7 +301,7 @@ const doorway=(x,z)=>SHELL_REQ.some(s=>{const dx=x-s.x,dz=z-s.z,al=dx*s.ox+dz*s.
 const LAMPS=new Map(),BENCHES=new Map(),PLANTERS=new Map();
 const bucket=(M,x,z,v)=>{const k=tileKey(x,z);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 for(const r of ROADS){
-  if(!(r.cls==='street'||r.cls==='a'||r.cls==='dual'||r.cls==='b'||r.cls==='ring'||r.cls==='pedestrian'))continue;
+  if(!(r.cls==='street'||r.cls==='a'||r.cls==='dual'||r.cls==='b'||r.cls==='ring'||r.cls==='pedestrian')||r.land==='yunhai')continue;      /* Yunhai hangs lanterns */
   let next=0;
   for(let i=0;i<r.n;i++){const p=r.pts[i];if(p.s<next||p.br)continue;const pl=placeOf(p.x,p.z);
     if(pl.type==='village'||Math.hypot(p.x-pl.x,p.z-pl.z)>pl.R*.95){next=p.s+30;continue;}

@@ -19,7 +19,7 @@ const yuGeo=(pos,col,idx,fw)=>{const g=new THREE.BufferGeometry(),n=pos.length/3
 TILE_HOOKS.push({*build(ti,tj){const L=YUR_AT.get(ti+','+tj);if(!L)return null;const pos=[],col=[],idx=[],fw=[],ox=ti*TILE,oz=tj*TILE,N=YU_E.length,C=new THREE.Color(),V=new THREE.Color();
   const rows=new Map(),row=(q,i,s)=>{const k=i*2+(s>0?1:0);let M=rows.get(q.P);if(!M)rows.set(q.P,M=new Map());if(M.has(k))return M.get(k);const p=q.P[i],nx=-p.tz*s,nz=p.tx*s,R=yuReach(p.x,p.z,nx,nz,q.half,34),b=pos.length/3,E=q.r.cls==='yupath'?YU_ET:YU_E,small=q.r.cls==='yupath',st=q.r.cls==='yustone';let hp=p.y,ep=0,le=null,lh=0;
     for(let n=0;n<N;n++){const e=Math.min(E[n],R),x=p.x+nx*(q.half+e),z=p.z+nz*(q.half+e);let h=n===0?p.y-.05:e===le?lh:groundH(x,z);if(e>9&&yuTerr(x,z)!==null)h-=1.6;le=e;lh=h;if(n===N-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);fw.push(e>7?yuFw(x,z):-.3);
-      yuColour(x,z,h,0,C);if(e<4){V.setRGB(...(st?[.40,.395,.34]:[.33,.29,.18]));C.lerp(V,smooth(small?2:st?4:2.6,.3,e)*.75);}hp=h;ep=e;col.push(C.r,C.g,C.b);}
+      yuColour(x,z,h,0,C);if(e<4){V.setRGB(...(st?[.40,.385,.35]:[.33,.29,.18]));C.lerp(V,smooth(small?2:st?6:2.6,st?2.2:.3,e)*(st?.96:.75));}hp=h;ep=e;col.push(C.r,C.g,C.b);}
     M.set(k,b);return b;};
   let c=0;for(const q of L)for(const s of[-1,1]){if(++c%20===0)yield;const a=row(q,q.i-1,s),b=row(q,q.i,s);for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;s>0?idx.push(A,B,C,B,D,C):idx.push(A,C,B,B,C,D);}}
   const m=new THREE.Mesh(yuGeo(pos,col,idx,fw),terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
@@ -61,7 +61,7 @@ TILE_HOOKS.push({*build(ti,tj){const x0=ti*TILE,z0=tj*TILE;if(x0<61000||x0>63700
 const YUWM=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x99aaa0,shininess:90,transparent:true,opacity:.96,side:THREE.DoubleSide}),{key:'yuwater',uniforms:{uSky:skyU.hor,uTop:skyU.top},vert:'attribute vec3 aW;varying vec3 vW;',vertMain:'vW=aW;',frag:'uniform vec3 uSky,uTop;varying vec3 vW;',
   color:`{vec2 w=vWP.xz;float px=length(fwidth(w)),nr=smoothstep(3.,.4,px),s=vW.y-uTime*(.55+vW.z*3.);float a=vn(vec2(w.x*.16+s*.05,w.y*.16-s*.03))+.6*vn(w*.45-uTime*.25)+.35*vn(w*1.7+uTime*.5)*nr;
     vec3 V=normalize(cameraPosition-vWP);float fr=pow(1.-clamp(abs(V.y),0.,1.),2.6);vec3 deep=mix(vec3(.055,.165,.135),vec3(.14,.27,.20),a*.45);vec3 c=mix(deep,mix(uSky,uTop,.25),.10+.62*fr);c*=.90+.12*a*nr;
-    float gl=smoothstep(1.36,1.62,a)*nr*.10*(1.-uNight*.8);c+=gl;float fo=smoothstep(1.35-vW.z*.95,1.6-vW.z*.75,a+(vn(w*3.1-uTime*.6)-.5)*.35*nr)*step(.01,vW.z);c=mix(c,vec3(.90,.94,.92)*(1.-uNight*.8),fo*(.5+.4*vW.z));
+    float gl=smoothstep(1.50,1.80,a+.25*vn(w*2.6-uTime*.7))*nr*.07*(1.-uNight*.8);c+=gl;float fo=smoothstep(1.35-vW.z*.95,1.6-vW.z*.75,a+(vn(w*3.1-uTime*.6)-.5)*.35*nr)*step(.01,vW.z);c=mix(c,vec3(.90,.94,.92)*(1.-uNight*.8),fo*(.5+.4*vW.z));
     diffuseColor.rgb=c*(1.-uNight*.30);diffuseColor.a=mix(.93,.99,fr);}`});
 function yuWaterMesh(pos,aw,idx,x,z,far){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aW',new THREE.Float32BufferAttribute(aw,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,YUWM);m.position.set(x,0,z);m.renderOrder=1;return yuStat(m,x,z,far);}
 yuLater(function*(){const rib=(P,ex,far,foam)=>{const CH=30;for(let i0=0;i0<P.length-1;i0+=CH){const i1=Math.min(P.length-1,i0+CH),c=P[(i0+i1)>>1],pos=[],aw=[],idx=[];
@@ -120,14 +120,14 @@ const YUBAMM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,s
   #endif`,frag:'uniform sampler2D uLeaf;varying vec2 vU;',
   color:`{if(vU.x<1.5){vec4 t=texture2D(uLeaf,vU);float d=distance(vWP,cameraPosition),k=mix(.42,.16,smoothstep(25.,190.,d));if(t.a<k)discard;diffuseColor.rgb*=t.rgb/max(t.a,.35)*1.25;diffuseColor.rgb*=.82+.36*vn(vWP.xz*.45+vWP.y*.3);}
    else{float j=fract(vWP.y/.38);diffuseColor.rgb*=(.80+.3*vn(vec2(vWP.y*2.,(vWP.x+vWP.z)*3.)))*(1.-.35*smoothstep(.06,.02,abs(j-.5)))*(1.+.35*smoothstep(.09,.05,abs(j-.58)));}}`,
-  emissive:'if(vU.x<1.5)totalEmissiveRadiance+=diffuseColor.rgb*.16*(1.-uNight);'});
+  emissive:'if(vU.x<1.5)totalEmissiveRadiance+=diffuseColor.rgb*.07*(1.-uNight);'});
 /* one long leaf, bent over */
 function yuLeaf(p,x,y,z,a,l,w,up,d,m,c0,c1){const C=new THREE.Color(),A=new THREE.Color(c0),B=new THREE.Color(c1),ca=Math.cos(a),sa=Math.sin(a);let pr=null;for(let i=0;i<=m;i++){const t=i/m,q=l*t,Y=y+up*t-d*t*t,W=w*Math.sin(Math.PI*Math.min(1,.15+t*.85))+.004;C.copy(A).lerp(B,t);const b=p.k;p.v(x+ca*q-sa*W,Y,z+sa*q+ca*W,0,1,0,C);p.v(x+ca*q+sa*W,Y,z+sa*q-ca*W,0,1,0,C);if(pr!==null)p.i.push(pr,b,pr+1,pr+1,b,b+1);pr=b;}}
 Object.assign(TREE_MAKERS,{
   /* a clump of tall bamboo: bare green canes with their joints, leaning out at the top. The leaf is on cards, cut out by a picture of it (YUBAMM) */
   yubamboo(r,lo){const p=new Plant(),U=[],n=lo?4:8,S=lo?2:3,uv=(u,v)=>{while(U.length<p.k*2)U.push(u,v);},C=new THREE.Color();for(let k=0;k<n;k++){const a=k*2.4+r()*.8,q=.25+Math.sqrt(k/n)*1.5,x=Math.cos(a)*q,z=Math.sin(a)*q,H=9.8+r()*3.6,L=.6+r()*1.7,b=a+(r()-.5)*1.2,rd=(.050+r()*.022)*(lo?1.5:1),at=t=>[x+Math.cos(b)*L*t*t*t,H*t-(t>.9?(t-.9)*3:0),z+Math.sin(b)*L*t*t*t],c=[0x64903a,0x769f44,0x8fa652,0x54823a][Math.floor(r()*4)];
       let u=at(0);u[1]=-.4;for(let i=1;i<=S;i++){const w=at(i/S);p.tube(u,w,rd*(1.12-.75*(i-1)/S),rd*(1.08-.8*i/S),lo?3:4,c);u=w;}uv(2,0);
-      const m=lo?3:7;for(let i=0;i<m;i++){const t=lo?.62+i*.18:.40+i*.098,w=at(Math.min(1,t)),s=(lo?2.5:1.55)*(1-.25*Math.max(0,t-.6)),A=r()*6.28,dr=.35+r()*.5;for(let e=0;e<2;e++){const B=A+e*1.45,cx=Math.cos(B),sz=Math.sin(B),k0=p.k,sh=.72+.4*(i/m)+r()*.12;C.setRGB(.50*sh,.66*sh,.25*sh);
+      const m=lo?3:7;for(let i=0;i<m;i++){const t=lo?.62+i*.18:.40+i*.098,w=at(Math.min(1,t)),s=(lo?2.5:1.55)*(1-.25*Math.max(0,t-.6)),A=r()*6.28,dr=.35+r()*.5;for(let e=0;e<2;e++){const B=A+e*1.45,cx=Math.cos(B),sz=Math.sin(B),k0=p.k,sh=.72+.4*(i/m)+r()*.12;C.setRGB(.30*sh,.41*sh,.135*sh);
           const V=(s0,y,su,sv)=>{p.v(w[0]+cx*s0*s,w[1]+y*s-dr*Math.abs(s0)*s*.5,w[2]+sz*s0*s,cx*s0*.5,.85,sz*s0*.5,C);U.push(su,sv);};V(-.92,-.55,0,0);V(.92,-.55,1,0);V(.92,.55,1,1);V(-.92,.55,0,1);p.i.push(k0,k0+1,k0+2,k0,k0+2,k0+3);}}}
     p.mark(0);p.UV=U;return p;},
   /* a pine that's had weather: bent trunk, foliage in flat shelves */

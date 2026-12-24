@@ -64,8 +64,8 @@ function yuLand(x,z){
 const YUSITES={};const YUN=0,YUW=Math.PI/2,YUS=Math.PI,YUEA=-Math.PI/2;
 for(const[k,e,n,hw,hd,b,y,yaw]of[
   ['gate',56.078,30.479,17,9,16,1080,YUS],['court',67,28.622,95,55,30,491,YUN],['palace',67,28.95,150,220,26,491.2,YUS],
-  ['townhall',66.86,28.337,28,22,20,491,YUS],['hotel',67.18,27.957,30,24,20,491,YUN],['games',67.13,28.327,16,13,14,491,YUS],['clothes',67.176,28.327,16,13,14,491,YUS],['shops',67.13,28.271,26,13,14,491,YUN],
-  ['noodles',66.62,28.327,18,14,14,491,YUS],['lanterns',66.665,28.271,18,14,14,491,YUN],['courthouse',66.632,28.825,22,24,16,491,YUEA],['embassy',67.62,28.045,22,20,16,491,YUS],
+  ['townhall',66.86,28.328,28,22,20,491,YUS],['hotel',67.18,27.957,30,24,20,491,YUN],['games',67.13,28.317,16,13,14,491,YUS],['clothes',67.176,28.317,16,13,14,491,YUS],['shops',67.13,28.2815,26,13,14,491,YUN],
+  ['noodles',66.625,28.3175,18,14,14,491,YUS],['lanterns',66.665,28.2805,18,14,14,491,YUN],['courthouse',66.632,28.825,22,24,16,491,YUEA],['embassy',67.62,28.045,22,20,16,491,YUS],
   ['landing',68.905,28.36,15,24,20,486.2,YUEA],
   ['canalhouse',66.31,23.93,13,12,10,484,YUS],['watermarket',66.05,23.94,24,16,12,484,YUS],
   ['teahouse',63.52,34.44,16,14,22,undefined,YUEA],['teahut',63.43,34.2,14,11,22,undefined,YUS],['square',63.245,34.665,17,14,14,742.6,YUS],['cliffhouse',69.33,33.86,17,15,30,undefined,YUW],
@@ -127,7 +127,7 @@ const yuBamboo=(x,z)=>x<63000||x>66100||z<-29500||z>-24300?0:yuBlob(x,z,64560,-2
 const yuRice0=(x,z)=>x>61000&&x<64400&&z>-30300&&z<-25000?Math.max(yuBlob(x,z,62350,-27900,1000,1950),0)*(1-yuBamboo(x,z)):0;
 const yuTea0=(x,z)=>x>61600&&x<65000&&z>-36000&&z<-32500?yuBlob(x,z,63250,-34300,1250,1150):0;
 /* clear of roads, sites and streams */
-const yuFieldOk=(x,z)=>{if(YUF.wet>0||YUF.gorge>0)return 0;for(const k in YUSITES){const s=YUSITES[k];if(Math.abs(x-s.x)<s.hw+13&&Math.abs(z-s.z)<s.hd+13)return 0;}if(Math.hypot(x-63200,z+34600)<150)return 0;return smooth(4.5,9,yuEdge(x,z));};
+const yuFieldOk=(x,z)=>{if(YUF.wet>0||YUF.gorge>0||yuBldAt(x,z).some(b=>dmInside(b,x,z,5)))return 0;for(const k in YUSITES){const s=YUSITES[k];if(Math.abs(x-s.x)<s.hw+13&&Math.abs(z-s.z)<s.hd+13)return 0;}if(Math.hypot(x-63200,z+34600)<150)return 0;return smooth(4.5,9,yuEdge(x,z));};
 const yuRice=(x,z)=>{const a=yuRice0(x,z);return a>0?a*yuFieldOk(x,z):0;},yuTea=(x,z)=>{const a=yuTea0(x,z);return a>0?a*yuFieldOk(x,z):0;};
 /* and on the flat, paddies in their little squares, wherever it's flat and nothing else wants the room */
 const yuPlain0=(x,z)=>x>61800&&x<73200&&z>-33600&&z<-21000?smooth(-.16,.06,gnoise(x/900+1.5,z/900+8.5)+.35*gnoise(x/330,z/330+4)):0;
@@ -151,9 +151,11 @@ function yuWater(x,z){if(x<56000)return null;if(yuCutAt(x,z)<0)return YUC.y;cons
 
 /* ---- roads ---- */
 const YUROADS=[],YUJ={},YUSPAN=[];
-const YURC={yustone:{half:2.9,lim:30,pri:3,win:60,grade:.1,paint:'float fw=.86,fr=.52;vec2 st=vec2(m/fw,vRd.y/fr);st.x+=.5*mod(floor(st.y),2.)+.18*h21(vec2(floor(st.y),3.));float sg=h21(floor(st)),sf=smoothstep(.5,.08,max(fwidth(st.x),fwidth(st.y)));vec2 se=abs(fract(st)-.5);tar=mix(vec3(.335,.34,.335),vec3(.455,.455,.435),n1*.6+.2)*(1.+sf*((sg-.5)*.30-.45*smoothstep(.455,.5,max(se.x,se.y)))+(gr-.5)*.07*near);tar=mix(tar,vec3(.24,.27,.19),smoothstep(.62,.9,n2)*smoothstep(H-1.2,H,am)*.35);tar=mix(tar,vec3(.50,.495,.47)*(.88+.2*h21(vec2(floor(vRd.y/1.1),2.))),smoothstep(H-.36,H-.33,am));'},
+const YUSETTS='float fw=.86,fr=.52;vec2 st=vec2(m/fw,vRd.y/fr);st.x+=.5*mod(floor(st.y),2.)+.18*h21(vec2(floor(st.y),3.));float sg=h21(floor(st)),sf=smoothstep(.5,.08,max(fwidth(st.x),fwidth(st.y)));vec2 se=abs(fract(st)-.5);tar=mix(vec3(.335,.34,.335),vec3(.455,.455,.435),n1*.6+.2)*(1.+sf*((sg-.5)*.30-.45*smoothstep(.455,.5,max(se.x,se.y)))+(gr-.5)*.07*near);tar=mix(tar,vec3(.24,.27,.19),smoothstep(.62,.9,n2)*smoothstep(H-1.2,H,am)*.35);tar=mix(tar,vec3(.50,.495,.47)*(.88+.2*h21(vec2(floor(vRd.y/1.1),2.))),smoothstep(H-.36,H-.33,am));';
+/* yudeck: the stones of a bridge as wide as a B road; yuplank: its timbers. A bridge keeps the class of its road, and only looks like these (r.mat) */
+const YURC={yudeck:{half:4.5,lim:50,pri:5,win:60,grade:1,paint:YUSETTS},yuplank:{half:4.5,lim:50,pri:5,win:60,grade:1,paint:'float pk=vRd.y/.24,pf=fract(pk),ph=h21(vec2(floor(pk),5.)),pa=smoothstep(.5,.1,fwidth(pk));tar=mix(vec3(.24,.165,.11),vec3(.36,.26,.175),ph)*(.82+.3*vn(vec2(m*1.2,pk*9.)));tar*=1.-pa*.7*smoothstep(.40,.47,abs(pf-.5));'},yustone:{half:2.9,lim:30,pri:3,win:60,grade:.1,paint:'float fw=.86,fr=.52;vec2 st=vec2(m/fw,vRd.y/fr);st.x+=.5*mod(floor(st.y),2.)+.18*h21(vec2(floor(st.y),3.));float sg=h21(floor(st)),sf=smoothstep(.5,.08,max(fwidth(st.x),fwidth(st.y)));vec2 se=abs(fract(st)-.5);tar=mix(vec3(.335,.34,.335),vec3(.455,.455,.435),n1*.6+.2)*(1.+sf*((sg-.5)*.30-.45*smoothstep(.455,.5,max(se.x,se.y)))+(gr-.5)*.07*near);tar=mix(tar,vec3(.24,.27,.19),smoothstep(.62,.9,n2)*smoothstep(H-1.2,H,am)*.35);tar=mix(tar,vec3(.50,.495,.47)*(.88+.2*h21(vec2(floor(vRd.y/1.1),2.))),smoothstep(H-.36,H-.33,am));'},
   yupath:{half:1.15,lim:20,pri:2,win:40,grade:.19,paint:'tar=mix(vec3(.30,.245,.165),vec3(.43,.37,.26),n1*.7+.2*n2)*(1.+(gr-.5)*.22*near);vec2 sp=vec2(m*1.15+.35*sin(floor(vRd.y/.72)*4.),vRd.y/.72);float so=length((fract(sp)-.5)*vec2(1.,.92)),ss=step(.18,h21(vec2(floor(sp.y),7.)))*step(abs(floor(sp.x)+.5),1.1);tar=mix(tar,vec3(.46,.46,.44)*(.8+.35*h21(floor(sp)+3.)),ss*smoothstep(.46,.40,so)*.9);tar=mix(tar,vec3(.20,.26,.12)*(.8+.4*n2),smoothstep(H-.5,H+.02,am+(vn(vWP.xz*1.4)-.5)*.7));'},
-  yustair:{half:2.4,lim:10,pri:2,win:40,grade:1,paint:'tar=vec3(.42,.42,.405)*(.85+.2*n1);'}};
+  yustair:{half:2.4,lim:10,pri:2,win:40,grade:1}};
 /* name, class, line in km, speed limit. In the order they're laid: each one meets those before it */
 const YULINESR=[
   ['Y1','a',[[56,30.5],[56.22,30.5],[56.62,30.48],[57.1,30.28],[57.55,29.98],[57.98,29.52],[58.28,29.0],[58.42,28.62],[58.6,28.44],[58.8,28.56],[58.86,28.9],[58.92,29.4],[59.03,29.95],[59.2,30.5],[59.36,31.05],[59.47,31.5],[59.66,31.68],[59.86,31.54],[59.9,31.1],[59.95,30.6],[60.07,30.0],[60.22,29.5],[60.4,29.24],[60.62,29.26],[60.72,29.6],[60.8,30.05],[61.0,30.45],[61.4,30.66],[61.9,30.66],[62.45,30.52],[63.0,30.3],[63.55,29.98],[64.1,29.62],[64.55,29.36],[65.0,28.9],[65.45,28.38],[65.88,28.08],[66.25,28.0],[66.6,28.0],[67.0,28.0],[67.6,28.0],[67.95,28.03]],90],
@@ -206,7 +208,7 @@ const YUPLACES=[['Lanshu','town',67,28.4,.86],['Tingqiao','village',66.28,23.9,.
 function yunhaiRoads(){Object.assign(RC,YURC);
   for(const[name,type,e,n,R]of YUPLACES){const[x,z]=WP([e,n]);PLACES.push({name,type,at:[e,n],r:R,land:'yunhai',x,z,R:R*KM,base:yuRaw(x,z)});}
   for(const[name,cls,line,lim]of YULINESR){const st=cls==='yupath'?4:cls==='yustair'?2:cls==='yustone'?name.endsWith('Bridge')?2:5:NVSTEP,r=yuMake(name,cls,cls==='yustair'?yuStraight(line,st):dmCurve(line,st));if(cls[0]==='y'||name==='Monastery Road')r.noTraffic=true;if(cls==='yustair'||cls==='yupath')r.noride=true;yuBends(r,lim);
-    yuHeights(r,cls==='a'?.072:cls==='b'?.085:cls==='yupath'?.19:.115,cls==='a'?230:cls==='b'?170:cls==='lane'?120:cls==='yupath'?50:90);yuAdd(r);if(cls!=='yustair')yuLean(r);YUJ[name]=r;}
+    yuHeights(r,cls==='a'?.072:cls==='b'?.085:cls==='yupath'?.19:.115,cls==='a'?230:cls==='b'?170:cls==='lane'?120:cls==='yupath'?50:90);yuAdd(r);yuLean(r);if(cls==='yustair')r.noMesh=true;YUJ[name]=r;}
   YUBARE=false;
   /* bridges: where a road is over water with straight sides, over the river, over the gorge, or at one of the humps on the causeway */
   const humps={Y4:[[70520,34,2.3],[71000,44,3.0],[71480,34,2.3]]};
@@ -216,7 +218,7 @@ function yunhaiRoads(){Object.assign(RC,YURC);
     const at=[];for(let i=0;i<r.n;i++)if(f[i]){let j=i;while(j<r.n-1&&f[j+1])j++;at.push([Math.max(r.name.endsWith('Bridge')?0:1,i-1),Math.min(r.n-(r.name.endsWith('Bridge')?1:2),j+1),f[i]]);i=j;}
     if(!at.length)continue;const L=[];let k=0;for(const[a,b,w]of at){if(a>k)L.push(yuPart(r,k,a));const s=yuPart(r,a,b,{rope:true,span:w,name:r.name.endsWith('Bridge')?r.name:w==='river'?'Bridge over the Manhe':w==='gorge'?'The Rain Bridge':r.name});
         if(w==='canal'&&s.n>2){const y0=s.pts[0].y,y1=s.pts[s.n-1].y,hh=r.name.endsWith('Bridge')?2.3:.34;s.pts.forEach(p=>{const u=p.s/s.len;p.y=lerp(y0,y1,u)+hh*Math.pow(Math.sin(Math.PI*u),r.name.endsWith('Bridge')?1.25:2);});}
-        s.pts.forEach((p,i)=>p.br=true);L.push(s);YUSPAN.push(s);k=b;}if(k<r.n-1)L.push(yuPart(r,k,r.n-1));
+        if(r.cls==='b')s.mat=w==='gorge'?'yuplank':'yudeck';s.pts.forEach((p,i)=>p.br=true);L.push(s);YUSPAN.push(s);k=b;}if(k<r.n-1)L.push(yuPart(r,k,r.n-1));
     ROADS.splice(ROADS.indexOf(r),1,...L);YUROADS.splice(YUROADS.indexOf(r),1,...L);if(!r.name.endsWith('Bridge'))YUJ[r.name]=L[0].rope?L[1]:L[0];else YUJ[r.name]=L.find(q=>q.rope);}
   /* a small road begins at the edge of the bigger one it joins, not in the middle of it */
   for(const r of YUROADS){if(!['yustone','lane','yupath'].includes(r.cls)||r.rope)continue;for(const e of[0,1]){const q=r.pts[e?r.n-1:0];let H=null;for(const o of YUROADS)if(o!==r&&o.half>r.half+.05&&!o.rope){let bi=-1,bd=o.half;for(let i=1;i<o.n;i++){const a=o.pts[i-1],b=o.pts[i];if(Math.abs(a.x-q.x)>16||Math.abs(a.z-q.z)>16)continue;const e=segDist(q.x,q.z,[a.x,a.z],[b.x,b.z]);if(e.d<bd&&!(i===1&&e.t===0||i===o.n-1&&e.t===1)){bd=e.d;bi=i;}}if(bi>=0&&(!H||bd<H.bd))H={o,bi,bd};}
@@ -236,6 +238,8 @@ function yuPeaks(){const r=mulberry(80808);let n=0;
     if(Math.hypot(x-YUMON[0],z-YUMON[1])<1300||Math.hypot(x-YUHERON[0],z-YUHERON[1])<900)return false;return YUPEAK.every(p=>Math.hypot(p.x-x,p.z-z)>(p.r+R)*.72);};
   for(let k=0;k<5200&&n<170;k++){let x,z;if(k%5<3){const p=YURIV[Math.floor(lerp(330,1010,r()))%YURIV.length],s=r()<.5?-1:1,d=130+r()*r()*1300;x=p.x-p.tz*s*d;z=p.z+p.tx*s*d;}else if(k%5===3){const a=r()*6.2832,q=1.35+r()*1.1;x=YULAKE.x+Math.cos(a)*YULAKE.rx*q*1.2;z=YULAKE.z+Math.sin(a)*YULAKE.rz*q*.9;}else{x=62500+r()*10500;z=-35000+r()*14000;}
     const R=42+r()*r()*76;if(!ok(x,z,R))continue;const y=yuRaw(x,z);if(y>640)continue;YUPEAK.push({x,z,y,r:R,h:R*(1.9+r()*1.9)+40*r(),v:Math.floor(r()*5),rot:r()*6.2832});n++;}
+  /* and the ones that shoulder up round the two mountains */
+  for(const[cx,cz,q0,q1,m]of[[YUMON[0],YUMON[1],150,620,26],[YUHERON[0],YUHERON[1],260,620,9]]){let c=0;for(let k=0;k<700&&c<m;k++){const a=r()*6.2832,q=q0+r()*(q1-q0),x=cx+Math.cos(a)*q,z=cz+Math.sin(a)*q*1.05,R=26+r()*38;let bad=false;for(let b=0;b<10;b++)for(const e of[.6,1])if(yuEdge(x+Math.cos(b*.628)*(R+16)*e,z+Math.sin(b*.628)*(R+16)*e)<16){bad=true;break;}if(bad||yuEdge(x,z)<30||yuSiteAt(x,z,R+8)||YUPEAK.some(p=>Math.hypot(p.x-x,p.z-z)<(p.r+R)*.62))continue;const y=Math.min(...[0,1,2,3].map(b=>yuRaw(x+Math.cos(b*1.57)*R*.8,z+Math.sin(b*1.57)*R*.8)));if(y<560&&cx===YUMON[0])continue;YUPEAK.push({x,z,y,r:R,h:R*(2.0+r()*1.5),v:Math.floor(r()*5),rot:r()*6.2832});c++;}}
   for(const p of YUPEAK)addCirc(p.x,p.z,p.r*.86,p.y-60,p.y+60);}
 /* inside, or close to, the foot of one? metres out from it */
 const yuPeakAt=(x,z)=>{let b=1e9;for(const p of YUPEAK){const dx=x-p.x,dz=z-p.z;if(Math.abs(dx)<260&&Math.abs(dz)<260)b=Math.min(b,Math.hypot(dx,dz)-p.r);}return b;};
@@ -243,6 +247,7 @@ const yuPeakAt=(x,z)=>{let b=1e9;for(const p of YUPEAK){const dx=x-p.x,dz=z-p.z;
 /* ---- plots ---- */
 const YUBLD=[],YUBG=new Map(),yuBldAt=(x,z)=>YUBG.get(Math.floor(x/40)*4096+Math.floor(z/40))||NOPADS;
 function yuBldPut(b){b.i=YUBLD.length;YUBLD.push(b);const R=Math.hypot(b.w,b.d)/2+13;for(let i=Math.floor((b.x-R)/40);i<=Math.floor((b.x+R)/40);i++)for(let j=Math.floor((b.z-R)/40);j<=Math.floor((b.z+R)/40);j++){const k=i*4096+j;let l=YUBG.get(k);if(!l)YUBG.set(k,l=[]);l.push(b);}}
+const yuBldAdd=b=>{yuBldPut(b);addRect(b.x,b.z,b.w/2,b.d/2,b.rot);addRoof(b.x,b.z,b.w/2+.7,b.d/2+1.1,b.rot);plotTake(b.x,b.z,Math.max(b.w,b.d)/2+.5);};
 const yuSiteAt=(x,z,m)=>{for(const k in YUSITES){const s=YUSITES[k];if(Math.abs(x-s.x)<s.hw+m&&Math.abs(z-s.z)<s.hd+m)return k;}return null;};
 /* what a street's made of. w,d: how wide and deep; f: floors; gp: how often there's a space between, and how wide; st: 0 grey brick and timber, 1 whitewash and
    stepped gables, 2 timber on stilts and stone, 3 potters' brick and thatch-brown tile */
@@ -263,8 +268,12 @@ function yuPlots(){const P_=n=>PLACES.find(p=>p.name===n&&p.land==='yunhai');
         let bad=s+w/2>r.len||PADS_NEAR(b.x,b.z,Math.max(w,d)/2+1.5)||SHELL_REQ.some(h=>Math.hypot(h.x-b.x,h.z-b.z)<12+Math.hypot(w,d)/2)||COURTS.some(c=>Math.hypot(c.cx-b.x,c.cz-b.z)<9+Math.hypot(w,d)/2)||yuBldAt(b.x,b.z).some(o=>dmClash(o,b,-.35)),lo=1e9,hi=-1e9;const cs=Math.cos(b.rot),sn=Math.sin(b.rot);
         for(const a of[-.5,-.17,.17,.5])for(const e of[-.5,0,.5]){if(bad)break;const lx=a*(w+.8),lz=e*d,x=b.x+lx*cs+lz*sn,z=b.z-lx*sn+lz*cs,o=roadAt(x,z,q.y);if(o&&o.d<o.r.half+(o.r===r?.5:o.r.cls==='yustone'?.7:3.1)||yuSiteAt(x,z,1.5)||yuCutAt(x,z)<1.4){bad=true;break;}const g=yuGround0(x,z,2);lo=Math.min(lo,g);hi=Math.max(hi,g);}
         if(bad||hi-lo>(c.st===2?6.5:3)){s+=2.6;continue;}
-        Object.assign(b,{y:Math.max(q.y+.12,hi-(c.st===2?2.6:.6)),seed:sd,fl,town:T.name,st:c.st,k:k<.34&&r.cls==='yustone'&&(r.name==='Lantern Street'||r.name==='Drum Street'||T.name==='Tingqiao')||r.name==='Lantern Street'&&k<.9?'shop':'house',main});b.fd=b.y-lo+.8;b.h=(fl>1?6.3:3.45)+(c.st===0?.2:0);
-        yuBldPut(b);addRect(b.x,b.z,b.w/2,b.d/2,b.rot);addRoof(b.x,b.z,b.w/2+.7,b.d/2+1.1,b.rot);plotTake(b.x,b.z,Math.max(w,d)/2+.5);s+=w+gap;}}}
+        Object.assign(b,{y:Math.max(q.y+.12,hi-(c.st===2?2.6:.6)),seed:sd,fl,town:T.name,st:c.st,k:k<.34&&r.cls==='yustone'&&(r.name==='Lantern Street'||r.name==='Drum Street'||T.name==='Tingqiao')||r.name==='Lantern Street'&&k<.9?'shop':'house',main});b.fd=b.y-lo+.8;b.h=(fl>1?6.3:3.45)+(c.st===0?.2:0);yuBldAdd(b);s+=w+gap;}}}
+  /* behind the streets: houses round courtyards, most of them facing south, with a bit of garden between */
+  for(const[n,R0,x0,x1,z0,z1,keep]of[['Lanshu',880,66330,67700,-29330,-27560,.74],['Tingqiao',560,65790,66840,-24400,-23560,.62],['Taowan',240,71640,72120,-25420,-25020,.4]]){const T=P_(n),c=YUTOWN[n](.8);for(let z=z0;z<z1;z+=27)for(let x=x0;x<x1;x+=29){if(rand()>keep){rand();continue;}const px=x+rand()*5,pz=z+rand()*4,three=rand();for(const[ox,oz,rot]of[[0,-8,0],[-9.5,2.4,Math.PI/2],[9.5,2.4,-Math.PI/2]]){if(ox<0&&three>.75||ox>0&&three<.3)continue;const w=ox?R(7.5,9):R(10,13),d=ox?R(5.8,6.8):R(7,8.4),b={x:px+ox,z:pz+oz,w,d,rot,seed:rand(),town:n,st:c.st,fl:!ox&&rand()<.22?2:1,k:'house'};if(Math.hypot(b.x-T.x,b.z-T.z)>R0)continue;
+      let bad=yuEdge(b.x,b.z)<Math.max(w,d)/2+4||PADS_NEAR(b.x,b.z,8)||!!yuSiteAt(b.x,b.z,Math.max(w,d)/2+2)||yuCutAt(b.x,b.z)<Math.max(w,d)/2+7||SHELL_REQ.some(h=>Math.hypot(h.x-b.x,h.z-b.z)<20)||COURTS.some(q=>Math.hypot(q.cx-b.x,q.cz-b.z)<17)||yuBldAt(b.x,b.z).some(o=>dmClash(o,b,-1));if(bad)continue;const cs=Math.cos(rot),sn=Math.sin(rot);let lo=1e9,hi=-1e9;for(const a of[-.5,.5])for(const e of[-.5,.5]){const X=b.x+a*w*cs+e*d*sn,Z=b.z-a*w*sn+e*d*cs;if(yuEdge(X,Z)<2.5||yuCutAt(X,Z)<6.5){bad=true;break;}const g=yuGround0(X,Z,2);lo=Math.min(lo,g);hi=Math.max(hi,g);}if(bad||hi-lo>2)continue;b.y=hi+.1;b.fd=b.y-lo+.8;b.h=b.fl>1?6.3:3.5;yuBldAdd(b);}}}
+  /* farms out on the plain, a few roofs together by the lanes */
+  for(const r of YUROADS){if(r.rope||!['b','lane'].includes(r.cls)&&r.name!=='Y1')continue;for(let s=260;s<r.len-200;s+=R(520,1100)){const p=roadAlong(r,s);if(p.y>600||PLACES.some(q=>q.land==='yunhai'&&Math.hypot(q.x-p.x,q.z-p.z)<q.R*1.15)||yuBamboo(p.x,p.z)>.1)continue;const e=rand()<.5?-1:1,q=r.half+R(24,42),cx=p.x-p.tz*e*q,cz=p.z+p.tx*e*q,t=rand()*.5-.25;for(const[ox,oz,ro]of[[0,-8,0],[-10,2.5,Math.PI/2],[10,2.5,-Math.PI/2],[17,-11,.1]]){if(rand()<.2)continue;const rot=ro+t,b={x:cx+ox*Math.cos(t)+oz*Math.sin(t),z:cz-ox*Math.sin(t)+oz*Math.cos(t),w:ox?R(7.5,9):R(10,12.5),d:R(6,7.6),rot,seed:rand(),town:'',st:rand()<.75?1:3,fl:!ox&&rand()<.4?2:1,k:'house'};let bad=yuEdge(b.x,b.z)<12||!!yuSiteAt(b.x,b.z,10)||yuPeakAt(b.x,b.z)<16||yuRice0(b.x,b.z)>.1||yuBldAt(b.x,b.z).some(o=>dmClash(o,b,-1)),lo=1e9,hi=-1e9;if(bad)continue;const cs=Math.cos(rot),sn=Math.sin(rot);for(const a of[-.5,.5])for(const f of[-.5,.5]){const X=b.x+a*b.w*cs+f*b.d*sn,Z=b.z-a*b.w*sn+f*b.d*cs,g=groundH(X,Z);if(yuWater(X,Z)!==null||yuEdge(X,Z)<6)bad=true;lo=Math.min(lo,g);hi=Math.max(hi,g);}if(bad||hi-lo>2.6)continue;b.y=hi+.1;b.fd=b.y-lo+.8;b.h=b.fl>1?6.3:3.5;yuBldAdd(b);}}}
 }
 
 /* what people say to you there */
