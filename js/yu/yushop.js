@@ -128,7 +128,7 @@ thumb:{F:{floor:[1,0x6a4430],wall:0x2f4a5a,dado:[4,0x24343e],ceil:0x3a2a28,beam:
   K.nv=[[-1.2,-1.5,2.2,'E: Ask Dovey what\'s good',()=>ykStallMenu()]];}},
 sleeve:{F:{floor:[1,0x8a6242],wall:0xe9dfc8,dado:[4,0x5a3022]},amb:0x74695a,lamp:0xffdcb0,lamps:[[-4.4,2.4,-2,1.05],[0,2.4,-2.4,1.1],[4.4,2.4,-2,1.05],[-4.4,2.4,2.4,1.0],[4.4,2.4,2.4,1.0],[0,2.4,2.0,.95]],
  *go(b,g,K,rn){const ix=K.hw-.3,iz=K.hd-.3,J=ykWear('jacket'),pick=(n,k)=>Array.from({length:n},(_,i)=>J[(i+k)%J.length]);ykRail(b,-4.9,-1.0,2.4,0,pick(4,0),rn);yield;ykRail(b,-4.9,-1.0,2.4,0,[],rn);{const q=pick(3,2);q.forEach((i,k)=>ykHang(b,-4.05+k*.32-.2,1.60,-1.0,Math.PI/2+.05,i));}yield;
-  ykRail(b,4.9,-1.0,2.4,0,pick(4,1),rn);yield;ykRail(b,4.9,1.6,2.0,0,[],rn);const sk=skirtsFor('y');for(let k=0;k<4;k++){const i=sk[k%sk.length];if(i!==undefined)skirtHang(b,i,4.18+k*.48,1.60,1.6,Math.PI/2-.42);yield;}
+  ykRail(b,4.9,-1.0,2.4,0,pick(4,1),rn);yield;ykRail(b,4.9,1.6,2.0,0,[],rn);const sk=skirtsFor('y');
   ykB_.counter(b,0,-3.1,0,1.7,{});b.st(3);for(let k=0;k<5;k++)b.box(.8+k*.012,1.0+k*.05,-3.32,1.4-k*.012,1.045+k*.05,-2.92,[YKC.red,YKC.cream,YKC.jade,YKC.gold,YKC.blue][k],true);b.st(9);b.tube([-1.2,1.0,-3.1],[-1.2,1.02,-3.1],.14,.14,14,0x9a9ea2,true);b.st(0);for(let k=0;k<10;k++)b.tube([-1.2+Math.cos(k)*.08,1.02,-3.1+Math.sin(k)*.08],[-1.2+Math.cos(k)*.08,1.045,-3.1+Math.sin(k)*.08],.004,.004,4,0xd8382a,true);yield;
   /* bolts of silk behind her, from floor to beams */
   ykB_.shelf(b,0,-iz,0,3.2,[.50,.98,1.46,1.94,2.42],{d:.44,H:2.86},(y,k)=>{for(let i=0;i<16;i++){const c=[YKC.red,YKC.cel,YKC.gold,YKC.blue,0x8a3a5a,YKC.cream,0x56703a,0x5a2848][(i*3+k*5)%8],u=-3.0+i*.40;b.st(3);b.tube([u,y+.09,.06],[u,y+.09,.42],.09,.09,10,c,true);b.st(0);b.tube([u,y+.09,.42],[u,y+.09,.426],.03,.03,7,YKC.cream,true);}});yield;
@@ -137,7 +137,7 @@ sleeve:{F:{floor:[1,0x8a6242],wall:0xe9dfc8,dado:[4,0x5a3022]},amb:0x74695a,lamp
   ykMirror(b,-3.2,-iz+.02,0);ykMirror(b,3.55,-iz+.02,0);for(const[x,z]of[[-4.4,-2],[4.4,-2],[-4.4,2.4],[4.4,2.4],[0,2]])ykB_.lan(b,x,z,2.52,.25,z>0&&!x?0xe0a050:0xd8402a,YKH);HF.rug(b,-1.5,1.5,-1.4,1.6,0x8e2a20,0xc89a3a);
   b.people.push(look(rn,{kind:'staff',top:0x3f6a5a,leg:0x2a2430,hair:0xc9c4bd,skin:.30,size:.95,x:0,z:-3.86,yaw:Math.PI,pose:3}));
   const G=GLOVES.findIndex(q=>q.bare),C=ykWear('cap'),S=ykWear('scarf'),H_=ykWear('helmet'),PK=ykWear('pack'),TR=ykWear('trousers').filter(i=>!TROUSERS[i].skirt);
-  K.after=[[[1,J[1],sk[0],G,0,8,1,0,C[2],0,0,0,5],-2.5,.03,2.9,Math.PI-.3],[[0,J[0],TR[0],G,0,6,1,0,C[0],0,0,PK[0],4],2.6,.03,2.9,Math.PI+.3],[[1,J[2],sk[1],G,0,2,1,0,0,0,S[0],0,4],-5.6,.03,3.2,Math.PI-.5],[[0,J[3],TR[1],G,H_[0],0,1,0,0,0,0,0,5],5.7,.03,3.4,Math.PI+.5],[[0,J[2],TR[0],G,H_[1],0,1,0,0,0,0,0,5],-2.45,.03,-2.4,Math.PI-.4]];for(const q of K.after)b.solid(q[1],q[3],.28,.28);
+  K.after=[[[1,J[1],sk[0],G,0,8,1,0,C[2],0,0,0,5],-2.5,.03,2.9,Math.PI-.3],[[0,J[0],TR[0],G,0,6,1,0,C[0],0,0,PK[0],4],2.6,.03,2.9,Math.PI+.3],[[1,J[2],sk[1],G,0,2,1,0,0,0,S[0],0,4],-5.6,.03,3.2,Math.PI-.5],[[0,J[3],TR[1],G,H_[0],0,1,0,0,0,0,0,5],5.7,.03,3.4,Math.PI+.5],[[0,J[2],TR[0],G,H_[1],0,1,0,0,0,0,0,5],-2.45,.03,-2.4,Math.PI-.4]];for(const q of K.after)b.solid(q[1],q[3],.28,.28);/* painting a skirt takes a moment, so they're hung with the dummies: one a frame */for(let k=0;k<4;k++)if(sk.length)K.after.push(b=>skirtHang(b,sk[k%sk.length],4.18+k*.48,1.60,1.6,Math.PI/2-.42));
   K.nv=[[0,-2.0,2.3,'E: Try something on',()=>openStyle('ykwear')],[-4.9,.0,1.9,'E: Try something on',()=>openStyle('ykwear')],[4.9,.2,2.1,'E: Try something on',()=>openStyle('ykwear')]];}},
 else:{F:{floor:[2,0x8c8a80],wall:0xe2d6b8,dado:[4,0x6a4a34]},amb:0x746858,lamp:0xffd8a4,lamps:[[-3.4,2.4,-1.6,1.05],[3.4,2.4,-1.6,1.05],[-3.4,2.4,2.4,1.0],[3.4,2.4,2.4,1.0],[0,2.5,-3.4,.95]],
  *go(b,g,K,rn){const ix=K.hw-.3,iz=K.hd-.3;ykB_.counter(b,1.6,-2.7,0,1.5,{p:0x3f6a5a});ykGood(b,1,1.0,1.0,-2.7,.3,.8);ykGood(b,5,2.6,1.0,-2.75,-.4,.8);yield;
@@ -203,7 +203,7 @@ function*ykRaise(K,o){const{hw,hd,x,z,y,ox,oz}=K,g=new THREE.Group(),rot=Math.at
     if(b.people.length)standing(b.people,inner,true);for(const q of b.solids){sh.rects.push(q);shellSolid(sh,q);}
     if(D.done)D.done(K,inner,mat);});}
 /* the dummies, one a frame when nobody's in a hurry */
-YUTICKS.push(()=>{for(const K of YKS){if(!K.after||!K.after.length||!K.mat||Math.hypot(K.x-bodyX(),K.z-bodyZ())>150)continue;if(!oddJob())return;const b=new Room();b.st(0);mannequin(b,...K.after.shift());K.sh.inner.add(new THREE.Mesh(b.build(),K.mat));return;}});
+YUTICKS.push(()=>{for(const K of YKS){if(!K.after||!K.after.length||!K.mat||Math.hypot(K.x-bodyX(),K.z-bodyZ())>150)continue;if(!oddJob())return;const b=new Room();b.st(0);{const q=K.after.shift();typeof q==='function'?q(b):mannequin(b,...q);}K.sh.inner.add(new THREE.Mesh(b.build(),K.mat));return;}});
 PACK_OFF.push('ykshop');ROOM_LOOP.ykshop=['cafe-room',.45];
 {const f=roomSpot;roomSpot=()=>P.inside&&P.inside.yk?null:f();}
 const ykSpot=()=>{const K=started&&P.foot&&!CINE.sit&&P.inside&&P.inside.yk;if(!K||!K.nv)return null;const[x,z]=toLocal(P.inside,FT.x,FT.z);let b=null,bd=9;for(const q of K.nv){const d=Math.hypot(q[0]-x,q[1]-z)/q[2];if(d<1&&d<bd){bd=d;b=q;}}return b;};
