@@ -94,7 +94,7 @@ const STATION_SETS={aldmoor:[
   {key:'piste',f:92.1,name:'Piste FM',tag:'Après-ski all day'},
   {key:'klarsee',f:96.7,name:'Klarsee Quiet',tag:'Piano, ice and not much talking'},
   {key:'grubenau',f:101.3,name:'Grubenau Brass',tag:'The miners\' band and friends'}],
- dalmalio:[      /* made from tools/sounds/waiting.json. Until then Aldmoor's come in over the water */
+ dalmalio:[      /* made from tools/sounds/prompts.json. Until then Aldmoor's come in over the water */
   {key:'portamare',f:88.4,name:'Radio Portamare',tag:'Sun, sea and Giulia\'s uncle'},
   {key:'ondablu',f:92.1,name:'Onda Blu',tag:'Slow. Then slower'},
   {key:'festa',f:96.7,name:'Festa FM',tag:'Live from Festamar'},
