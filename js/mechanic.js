@@ -236,7 +236,7 @@ function meDrag(K,W,dt){const o=W.o,T=meTk(K,o),S=wkOn(K);if(!S||!T||o.pl!=='i'|
 /* put tool m to work at q {x,y,z, s the size of a nut, dir which way it's turning, rz} and close your hand on it. sw: how long you've been at it; G: working;
    kn: a blow, 1 as it lands. The end that does the work is at the tool's own 0,0,0. A turn's as much as a wrist can do, then it goes back for another */
 function meHold(m,t,q,Q,G,H,kn){let X=q.x,Y=q.y,Z=q.z,rz=q.rz===undefined?-.5:q.rz,rx=0,p=null,ax=null,r=.014,o={};const f=Q.sw*1.9%1,st=G?(f<.62?smooth(0,.62,f):1-smooth(.62,1,f))-.5:-.1,w=Q.sw*1.5,wf=w%1,tw=G?(wf<.6?smooth(0,.6,wf):1-smooth(.6,1,wf))-.5:0,d=q.dir||1;
-  if(t==='sd'){Z+=G?.008:.028;rz=d*(Math.floor(w)+(wf<.6?smooth(0,.6,wf):1))*1.25;p=[0,-.0,.142];ax=[0,0,-1];r=.0135;o={hi:1.0,roll:-tw*d*1.1};}
+  if(t==='sd'){Z+=G?.008:.028;rz=d*(Math.floor(w)+(wf<.6?smooth(0,.6,wf):1))*1.25;p=[0,0,.156];ax=[0,0,-1];r=.0135;o={hi:1.0,roll:-tw*d*1.1};}
   else if(t[0]==='s'){Z+=G?.006:.022;rz=-.35+st*d*.95;p=[.062+q.s*.0044,0,0];ax=[-1,0,0];r=.0085;}
   else if(t==='hm'){const u=1-kn;rx=0;Z+=.012+(kn>0?.10*Math.sin(Math.min(1,u*1.2)*Math.PI*.5):.09);rz=-.42;p=[.185,-.021,.05];ax=[-1,.136,0];r=.0118;}
   else if(t==='pl'){p=[.124,-.0,0];ax=[-1,0,0];r=.0205;}
