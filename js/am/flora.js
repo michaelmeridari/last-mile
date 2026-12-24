@@ -73,7 +73,7 @@ function*plantSteps(list,g,ox,oz){
     g.add(im);if(l.length>60)yield;}
 }
 function plantAll(list,g,ox,oz){for(const _ of plantSteps(list,g,ox,oz));}
-function floraLod(g,d){const near=d<(FX.dm?380:620);if(g.userData.near===near)return;g.userData.near=near;g.traverse(o=>{if(o.userData.lod)o.geometry=near?o.userData.lod.hi:o.userData.lod.lo;});}
+function floraLod(g,d){const near=d<(FX.tt?FX.ttj>.3?430:520:FX.dm?380:620);if(g.userData.near===near)return;g.userData.near=near;g.traverse(o=>{if(o.userData.lod)o.geometry=near?o.userData.lod.hi:o.userData.lod.lo;});}
 
 /* ---- hedges, walls and fences run along lines of points ---- */
 /* pts: [[x,y,z],...] in tile space */

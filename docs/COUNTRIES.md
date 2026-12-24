@@ -64,3 +64,6 @@ lighthouse, Monte Fumo), js/dmsigns.js (signs, border, roundabouts, shop fronts)
 - A street narrower than a street: class 'paved'. dmBldAt(x,z) gives the houses near a spot, dmEdge(x,z) metres to the nearest road's edge.
 - Never tint one InstancedMesh (setColorAt) that shares its material with an untinted one: three.js r128 throws, and the game stops.
 - Things lying flat on something flat want dmMatO or at least 15 cm: the picture is drawn with a 16 bit depth buffer.
+
+# Tortanya, as built
+The land is done: docs/TORTANYA.md has its files, sites, river and roads. West of the border a country can have water of its own: water(x,z) in addLand.

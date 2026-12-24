@@ -272,7 +272,7 @@ function standing(list,g,indoor){for(const k in BODY){const l=list.filter(p=>p.k
    Walkers follow the pavement round their block, turning at each corner so nobody steps into the
    road, and appear and disappear out of sight. More by day and in the middle of town, fewer in rain. */
 const PN=140,WG=new Map(),WG_S=150;
-const pedRoad=r=>r.cls==='pedestrian'||r.cls==='paved',walkable=e=>e.r.cls==='street'||pedRoad(e.r);      /* paved: Dalmalio's narrow streets */
+const pedRoad=r=>r.cls==='pedestrian'||r.cls==='paved'||r.cls==='dust',walkable=e=>e.r.cls==='street'||pedRoad(e.r);      /* paved: Dalmalio's narrow streets */
 for(const e of GEDGES){if(!walkable(e)||e.len<26)continue;for(let s=e.s0;s<e.s1;s+=WG_S*.6){const m=roadPointAt(e.r,s),k=Math.floor(m.x/WG_S)+','+Math.floor(m.z/WG_S);let l=WG.get(k);if(!l)WG.set(k,l=[]);if(!l.includes(e))l.push(e);}}
 const walkers=[];for(let k=0;k<PN;k++)walkers.push({on:false});
 const OUT={};for(const k of['casual','coat','hood']){OUT[k]=crowd(BODY[k],pplMat,PN+60);scene.add(OUT[k]);}
@@ -315,6 +315,7 @@ const HELLOS=['Lovely day for it.','Mind how you go on that thing!','Chippy clos
 let nearW=null;
 function talk(){if(!P.foot||P.inside||!nearW)return false;const w=nearW;w.hi=2.6;if(AMB.sayT>0)return true;AMB.sayT=2.8;const p=whoIs(w);
   if(W.rain>.4){toast(p.name,'"Lovely weather. For ducks."');sayAt('say-'+p.v+'-rain',w.x,w.y+1.6,w.z);return true;}
+  if(landOf(w.x,w.z)==='tortanya'){w.line=w.line===undefined?Math.floor(w.look*997)%TT_HELLOS.length:(w.line+1)%TT_HELLOS.length;toast(p.name.replace(/^(Old|Mr) /,''),'"'+TT_HELLOS[w.line]+'"');return true;}
   if(landOf(w.x,w.z)==='dalmalio'){w.line=w.line===undefined?Math.floor(w.look*997)%DM_HELLOS.length:(w.line+1)%DM_HELLOS.length;toast(p.name.replace(/^(Old|Mr) /,''),'"'+DM_HELLOS[w.line]+'"');return true;}
   /* everyone has half a dozen things to say, and works through them */
   if(w.line===undefined)w.line=Math.floor(w.look*61)%6;else w.line=(w.line+1)%6;const i=w.line*2+p.par;toast(p.name,'"'+HELLOS[i]+'"');sayAt('say-'+p.v+'-'+i,w.x,w.y+1.6,w.z);return true;}

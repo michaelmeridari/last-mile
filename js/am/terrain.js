@@ -126,8 +126,8 @@ function groundH(x,z){
    their bigger triangles don't cover it either */
 function tileH(x,z,res){if(LANDX.length){const L=landX(x,z);if(L&&L.ground)return L.ground(x,z,Math.min(49,res*1.4));}if(NVON&&z<NV_Z&&!(LANDX.length&&landX(x,z)))return nvGround(x,z,Math.min(49,res*1.4));const h=NVON&&z<-14800&&x>21900&&x<22400?nvHeld(x,z,groundH(x,z),Math.min(49,res*1.4)):groundH(x,z);if(res<=12.5||!roadFlatten)return h;const f=roadFlatten(x,z,Math.min(49,res*1.4));return f&&!f.tunnel?Math.min(h,f.cap):h;}
 /* the water surface at a spot, whatever kind it is: river, tarn or sea (null on dry land) */
-function waterAt(x,z){const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+5)return rv.r.lev[rv.i];for(const l of TER.lakes)if(inPoly(x,z,l.P))return l.lev??null;return seaSD(x,z)>0?0:null;}
-function waterLevelAt(x,z){const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+4)return rv.r.lev[rv.i];return null;}
+function waterAt(x,z){if(x<0&&LANDX.length){const L=landX(x,z);if(L&&L.water)return L.water(x,z);}const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+5)return rv.r.lev[rv.i];for(const l of TER.lakes)if(inPoly(x,z,l.P))return l.lev??null;return seaSD(x,z)>0?0:null;}
+function waterLevelAt(x,z){if(x<0&&LANDX.length){const L=landX(x,z);if(L&&L.water)return L.water(x,z);}const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+4)return rv.r.lev[rv.i];return null;}
 
 /* ---- fields: a jittered patchwork over all the farmland ----
    The same sums run here and in the ground shader, so hedges sit exactly on the field edges
@@ -211,6 +211,18 @@ vec3 dalm(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.
   rock=mix(rock,vec3(.60,.42,.28),smoothstep(.62,.82,vn(q*vec2(.09,.03)+11.))*.45);
   c=mix(c,rock,smoothstep(.13,.30,st+(b-.5)*.12+(d-.5)*.09));
   return c;}
+/* Tortanya (js/am/tortanya.js): red earth and grass from above; on the steep faces rock in bands, red, orange and cream, darker and mossy in the jungle; snow on the mountain */
+vec3 tort(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.5,.08,px),md=smoothstep(2.2,.4,px),a=vn(w*.029),b=vn(w*.17+3.),d=vn(w*.9+7.),e=vn(w*4.3),f=vn(w*11.);
+  float gr=smoothstep(.02,.10,c.g-c.r);c*=.80+.20*a+.16*b+((d-.5)*.28)*md+((e-.5)*.34+(f-.5)*.24)*nr;
+  c=mix(c,mix(vec3(.50,.27,.155),vec3(.17,.12,.07),gr)*(.75+.5*d),smoothstep(.60,.80,vn(w*.37+19.)*.6+b*.4)*.6*md);
+  vec2 q=vec2(abs(N.x)>abs(N.z)?w.y:w.x,y);float wp=(vn(w*.02+9.)-.5)*7.+(b-.5)*2.2,l1=vn(vec2((y+wp)*.13,3.)),l2=vn(vec2((y+wp)*.42,7.)),l3=vn(vec2((y+wp)*1.6,11.)),cr=vn(q*vec2(.30,.045)+a*3.),fi=vn(q*vec2(1.1,2.9)),pt=vn(q*6.);
+  vec3 rock=mix(vec3(.50,.19,.10),vec3(.80,.42,.20),smoothstep(.25,.75,l1));rock=mix(rock,vec3(.86,.67,.44),smoothstep(.66,.80,l2)*.75);rock=mix(rock,vec3(.33,.13,.09),smoothstep(.34,.20,l2)*.7);
+  rock*=(.80+.26*l3)*(.72+.38*cr)*(1.-.10*md*smoothstep(.6,.25,fi))*(1.-nr*.24*(pt-.3));rock=mix(rock,rock*vec3(.55,.45,.42),smoothstep(.66,.86,vn(q*vec2(.16,.02)+5.))*.55);
+  rock=mix(rock,mix(vec3(.20,.18,.13),vec3(.17,.23,.09),smoothstep(.4,.7,cr*.5+b*.5))*(.7+.6*fi),gr*.72);
+  if(y>420.)rock=mix(rock,vec3(.27,.235,.215)*(.7+.5*cr),smoothstep(420.,760.,y));
+  c=mix(c,rock,smoothstep(.12,.27,st+(b-.5)*.10+(d-.5)*.08));
+  if(y>900.){float s=smoothstep(1130.,1420.,y+(a-.5)*420.+(b-.5)*160.-st*260.);c=mix(c,vec3(.80,.84,.90)*(.93+.1*d),s);}
+  return c;}
 /* the mouths of the nearest tunnels, so no ground comes through into them. A: middle of the box, half its length. B: direction, half width, height */
 bool inBore(vec3 p){for(int i=0;i<2;i++){vec3 d=p-uClipA[i].xyz;float f=dot(d.xz,uClipB[i].xy),l=abs(dot(d.xz,vec2(-uClipB[i].y,uClipB[i].x)));if(abs(f)<uClipA[i].w&&l<uClipB[i].z&&d.y>-.6&&d.y<uClipB[i].w)return true;}return false;}
 `;
@@ -229,7 +241,7 @@ vec3 crop(float k,out float rw){rw=0.;
 const GROUND_COLOR=`if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w))),tr=clamp((diffuseColor.g-diffuseColor.r-.045)/.6,0.,1.);diffuseColor.rgb=alpine(w,vWP.y+(vFw<-2.5?110.:0.),normalize(vNW),clamp(-vFw-(vFw<-2.5?3.:1.),0.,1.),smoothstep(1500.,2100.,distance(w,cameraPosition.xz)),px);
    /* a footpath: snow trodden grey, with the earth coming through and boot marks in it (trails.js puts how much in the red channel) */
    if(tr>0.){float a=vn(w*1.1),b=vn(w*4.7+3.),c=vn(w*13.),k=smoothstep(.30,.62,tr+(a-.5)*.30+(b-.5)*.22);vec3 t=mix(vec3(.50,.515,.55),vec3(.30,.27,.235),smoothstep(.50,.72,a*.6+vn(w*.31+9.)*.5)*(vFw<-2.5?.16:1.))*(.80+.22*b+.20*c);diffuseColor.rgb=mix(diffuseColor.rgb,t,k*.86);}}
- else if(vFw<-.1){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));diffuseColor.rgb=dalm(diffuseColor.rgb,w,vWP.y,normalize(vNW),px)*(1.-uRain*.2);}
+ else if(vFw<-.1){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));diffuseColor.rgb=(vWP.x<0.?tort(diffuseColor.rgb,w,vWP.y,normalize(vNW),px):dalm(diffuseColor.rgb,w,vWP.y,normalize(vNW),px))*(1.-uRain*.2);}
  else{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));
   float n1=vn(w*.021),n2=vn(w*.13+4.),n3=vn(w*.9),n4=vn(w*4.3);
   vec3 c=diffuseColor.rgb;

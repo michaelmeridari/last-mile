@@ -357,7 +357,7 @@ function*alpItems(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=
   stillWood(x0,z0,out);farmWood(x0,z0,out);      /* nvhomes.js, am/alpfarm.js */
   return out;}
 function*natureSteps(ti,tj){
-  {const L=LANDX.length&&landX(ti*TILE+9,tj*TILE+9);if(L)return L.items?L.items(ti,tj):[];}
+  {const L=LANDX.length&&landX(ti*TILE+9,tj*TILE+9);if(L){const q=L.items?L.items(ti,tj):[];return q&&q.next?yield*q:q;}}
   if(tj*TILE<NV_Z)return yield*alpItems(ti,tj);
   const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*TILE,out=[];
   const tryAt=(x,z,kind,size,margin)=>{
@@ -448,7 +448,7 @@ function cullTileExtras(cam){
     _tb.min.set(ti*TILE-40,-50,tj*TILE-40);_tb.max.set((ti+1)*TILE+40,tj*TILE<NV_Z?1500:LANDX.length&&landX(ti*TILE+9,tj*TILE+9)?LANDS[landOf(ti*TILE+9,tj*TILE+9)].top:330,(tj+1)*TILE+40);
     /* buildings fade into the fog beyond ~1.7 km, trees and lamps sooner, so don't draw them */
     const d=Math.hypot((ti+.5)*TILE-cp.x,(tj+.5)*TILE-cp.z),inView=_frus.intersectsBox(_tb);
-    t.extras.forEach((o,i)=>{if(!o)return;o.visible=inView&&(TILE_HOOKS[i]===BUILDING_HOOK||o.userData.flora&&(d<2050||tj*TILE>=NV_Z)||o.userData.long||d<1500);if(o.userData.flora&&o.visible)floraLod(o,d);});}
+    t.extras.forEach((o,i)=>{if(!o)return;o.visible=inView&&(TILE_HOOKS[i]===BUILDING_HOOK||o.userData.flora&&!(FX.ttj>.9&&d>1450)&&(d<2050||tj*TILE>=NV_Z)||o.userData.long||d<1500);if(o.userData.flora&&o.visible)floraLod(o,d);});}
 }
 
 /* ---------- blue motorway signs: junctions a kilometre and half a kilometre ahead, and services ---------- */

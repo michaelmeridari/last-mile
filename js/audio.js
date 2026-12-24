@@ -156,12 +156,14 @@ function updateRadio(dt){
   if(st!==radio.st){leaveStation(radio.st);radio.st=st;radio.queue=[];radio.cur=null;radio.dirty=true;
     if(st>=0)resumeStation(st);else radio.el.pause();}
   const t=audio.ac.currentTime;
-  const clean=st>=0?1-clamp((n.d-.12)/.45,0,1):0;
-  radio.sigG.gain.setTargetAtTime(st>=0?.25+.75*clean:0,t,.08);
+  let clean=st>=0?1-clamp((n.d-.12)/.45,0,1):0,air=radioAir();      /* Tortanya: how much signal there is, coming and going */
+  if(air<1)air*=1-(1-air)*.75*Math.pow(.5+.5*Math.sin(t*1.7+Math.sin(t*.61)*3),2);clean*=air;
+  radio.sigG.gain.setTargetAtTime(st>=0?(.25+.75*clean)*Math.min(1,air*1.6):0,t,.08);
   radio.statG.gain.setTargetAtTime(off?0:(st>=0?(1-clean)*.35:.28),t,.08);
 }
 function radioLabel(){
   if(radio.freq<OFF_BELOW)return'Radio off';
+  if(radioAir()<.06)return'Nothing but static';
   return radio.st>=0?STATIONS[radio.st].name:radio.freq.toFixed(1)+' FM';
 }
 /* on foot there's no dial: Q hops to the next station */
