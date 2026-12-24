@@ -36,9 +36,9 @@ houses, peaks and fields all keep off) and the ground is flat to the edge. Use t
 | teahouse | 63520, -34440 | * | 32 x 28 | east | home: among the tea, Chayun |
 | teahut | 63430, -34200 | * | 28 x 22 | south | tea picking, a job site |
 | square | 63245, -34665 | 742.6 | 34 x 28 | south | the square in Chayun |
-| cliffhouse | 69330, -33860 | * | 34 x 30 | west | home: over the drop, on Monastery Road |
+| cliffhouse | 69796.5, -33725.3 | 727.6 | 24 x 24 | south west | home: over the drop, on Monastery Road (moved: the road ran through the first spot). The ground goes from under it 9 m in front |
 | pottery | 71980, -25210 | 485.6 | 60 x 48 | west | the potteries, a job site. The long kiln is on it, at the back |
-| boathouse | 71620, -25430 | 485 | 28 x 30 | east | home: by the lake in Taowan |
+| boathouse | 71574, -25432 | 484.3 | 24 x 28 | west | home: on the lake in Taowan (moved to the shore, and a bite taken out of that for the boat) |
 | jetty | 71600, -25330 | 485 | 32 x 40 | west | fishing jetty, a job site |
 | pandas | 64720, -26950 | * | 170 x 120 | west | animal reserve |
 | zoo | 65710, -27880 | 493 | 220 x 170 | east | the walk-round zoo garden (see below) |
@@ -69,14 +69,15 @@ at about z -28306 with the hatch in it, which leaves 11 m either side for the ya
 (x 66755) 130 m east, and both meet the Y1. Lantern Street is lamps and shops from end to end, and it's the busiest place in the country on foot after dark. 'lanterns' is over the road.
 
 ## The Quiet City (palace museum)
-Walls, four gates, corner towers and moat are built. Inside is level, paved nowhere, and empty. YUPAL = {x0, x1, z0, z1, y, H, doors, leaves}: inner faces of the walls, floor height, wall height.
-The gates are shut and solid: **yuPalOpen(true)** hides the leaves and lets everybody through (false shuts them again). The way in is the south gate, by the bridge from the court (YUSITES.court,
-a paved square with rails, on top of Drum Street). The moat's water is 489.1 and its edge 491. Nothing bigger than a person goes in: there's no road inside, and there shouldn't be.
-Keep the history made up, and in one place: the guide's questions and the book have to agree.
+Walls, four gates, corner towers and moat: js/yutown.js, YUPAL. The gates stand open (yuPalOpen(true) is called by js/yu/yupalace.js; yuPalOpen(false) shuts them again). In by the south gate, on foot. Nothing bigger than a person
+goes in, and there's no road inside. It's free, day and night.
+From south to north: the Court of Arriving Twice (two pools, office on the west side, shop on the east), the Gate of Wiped Feet, the great court with the throne hall on its three terraces, robes and maps down the west side, clocks and
+instruments down the east, the Inner Gate, the Hall of Small Agreements with porcelain west and the Ommeral east, moon gate, the Late Riser's house with the schoolroom west and the kitchens east, moon gates, the garden, the north gate.
+Thirteen halls, all with something in them. **More below, under "The palace, the monastery and their guides".**
 
 ## The Monastery of the Slow Bell
 YUSITES.stairfoot is where Monastery Road ends (park there). The Long Stair is a road of class yustair, 400 steps in 8 flights of 50 with landings between (YUJ['The Long Stair'].flights), 792 to 860 m, on foot
-only. At the top YUSITES.monastery is a paved terrace, 90 x 70 m, with its gatehouse and rails built and the rest clear, facing south. The bell sound is on the list.
+only. At the top: a bell and a drum anybody can sound, raked gravel round a tree, the Hall of Enough (Quenna), tea, the Room of Unsent Letters (the book, and paper), and a bench on the north side.
 
 ## Bamboo reserve
 YUSITES.pandas, off Bamboo Lane by Reserve Path. Reserve Walk goes round it. The height is the land's own, so it isn't quite flat: use groundH. For the animals: no fence or beast is there yet. The
@@ -132,21 +133,34 @@ does the stopping at 56120, on either side of the road too. YUGA.k is how far th
 - Altanuur's boards and Warden Isk (js/altown.js) change what they say by themselves when LANDS.yunhai exists, and so does the post at x 56000.
 - Maud writes once, 260 m past the gate (told 'yumaud'). told('yunhai') is the first arrival.
 
-## Starting in Yunhai, and being a citizen: how to turn it on
-Not on yet, because there's no hotel to wake up in. The hotel's site is YUSITES.hotel, beside the Y1 in Lanshu: depot, fuel and first jobs are all within a few hundred metres, on level streets.
-Everything below waits for the hotel. Say its name is NAME and it has yuInn(), yuInnBay(i) and NVSITES-style {in} like dmInn in js/dmhotel.js:
-1. js/creator.js, NATS: add {k:'yunhai', say:'Tea, stone and cloud. You can\'t see it yet, but it\'s a lovely view.', inn:'NAME', town:'Lanshu', pick:'yunhai'}. No `ask`, so it's offered to new players.
-2. js/creator.js, NATKEY: add 'yunhai' **at the end** (its place in the list is what co-op sends).
-3. js/creator.js, natPage: a greeting under yunhai, and the line about visas ("No visa needed for Yunhai. You'll need one for Norvale").
-4. js/creator.js, natTake: whoever stops being from Yunhai without a visa gets one free, as for Norvale: set YUVISA, save lm-yuvisa and call yuVisaCard.
-5. js/visa.js line 23: let NATION be 'yunhai' when it's read from lm-nation. yuCit() then works by itself: no visa at the gate.
-6. js/nvtown.js line 15: let NVIN.pick be 'yunhai'. Line 66: the bay outside, yuInnBay(((P.room||1)-1)%4).
-7. js/hotel.js line 26 (homeStart()||...): yuInn() for 'yunhai'. js/dmlife.js innName: the hotel's name.
-   Also `stuck()` at the bottom of js/am/yunhai.js: yuInn() before the nearest depot when they're in Lanshu. In the first lesson two riders given the same room are sorted out by toHotel(), which asks stuck() first, so it has to set P.room or they'll be put back every frame.
-8. js/messages.js: goHotel's words for a hotel in Lanshu, and the first lesson's (it uses the nearest depot, which is right as it is).
-9. The hotel desk: "Stay on. Wake up here next time" with innPick('yunhai','NAME'), as in js/dmhotel.js.
-10. With the town hall: HALL_AT and HALLSTY (js/townhall.js), hallArms, HALLREG and the registrar's name (js/hallwork.js), and the map's colours in js/hallroom.js. HALLINFO.yunhai is there already, from YUHALL.
-Check with a new player: made in Yunhai, wakes in the hotel, first job, out through the gate and back in, no visa asked for. And that a job from Lanshu keeps to Yunhai until they've been abroad (jobDests in js/jobs.js does it by NATION).
+## The homes and the hotel (24 Dec)
+Lists, always loaded, at the end of js/ttlife.js: YUHOMES (the end of HOMES), YUHOUSE_ (where each stands), YUINN (the hotel's rooms), yuInn(), yuInnBay(n), yuHomeHere(). Fetched: js/yu/yuhomes.js (kit and six homes),
+js/yu/yuhotel.js. They're DMHOUSE buildings numbered at the end of DMLK, so doors, screens and taps go in N3 as Dalmalio's and Tortanya's do, and nothing new is sent.
+| k | Name | Where | Price | What's particular |
+|---|---|---|---|---|
+| yupeak | The House Above the Weather | Whistling Lane | 24000 | moon gate, pond with nine koi, bridge, covered walk, tea room, stone bath for two, terrace over the cloud |
+| yucourt | Persimmon Court | Lanshu, by Persimmon Lane | 13500 | four roofs round a yard; study, hall, kitchen wing |
+| yucanal | The Listening House | North Quay, Tingqiao | 8200 | two floors, gallery over the quay, walled garden |
+| yutea | Second Steeping | Kettle Lane, above Chayun | 6800 | on legs in the tea, the bikes underneath |
+| yucliff | The Held Breath | Monastery Road | 16500 | two floors, balcony past the edge with a grille to look down through, hot tub upstairs |
+| yuboat | The Heron's Lodger | Oar Lane, Taowan | 5600 | open to the roof, loft, two jetties, a boat, a heron |
+| yuinn | The Unhurried Crane | the Y1, Lanshu | | hall, breakfast room, garden with bronze cranes, four rooms with bath and balcony. Mirrit Sool at the desk, Old Pell in the kitchen |
+- **Kit**, for anybody building rooms here (the list is at the top of yuhomes.js): yhRaise(k, plan, o) and yhPut; yhScreen (sliding paper screens, one switch each, `open` in the plan names those that start open); yhLat (lattice in a
+  window: `lat` 0 to 3 on an hWin); YHF (canopy bed, couch, round-backed chair, tea things, stove, bath for two, lanterns, folding screen, zither ...); yhPaint(k) and yhScroll; yhWall with a moon gate, yhPond, yhKoi (by the clock), yhRail,
+  yhStoneLamp, yhShed, yhLan. Decks are YHD: [x0,x1,z0,z1,y0,y1,'x'|'z',where,height] in the building's own metres.
+- Three short lanes were added at the end of YULINESR with a fifth word 'q': no traffic, no houses along them, and any house in the way isn't built, so no other moved. Monastery Road is pinned where it was before the Held Breath moved.
+- Baths marked `hot` and screens in `open` are switched on in the building's own switches before anybody has touched them (n 0, so nothing is said about it).
+- B.by: which way a bike stands at a house you ride up to from behind (homeBay in js/homes.js).
+- Grass keeps out from under roofs and off yards by yhBare (roofs and `bare` in a plan).
+- homeState sends the walls of your own homes only, as far as the last that isn't 0: shorter than before, and there's room for 36 homes (a[11] up to 2^30).
+- Sounds wanted: tools/sounds/waiting-yuhome.json (screen, spring, zither, wind bells, heron). The first four are wired up and start by themselves when they're in the manifest; until then a door's click, silence, and a synthesised zither.
+
+## Starting in Yunhai, and being a citizen
+On since the hotel. New players may pick it (js/creator.js, NATS; 'yunhai' is last in NATKEY), wake up in the hotel, and get the first lesson from the Lanshu depot. Altanuur can't be picked, and Tortanya only by asking at a town hall.
+Citizens need no visa. Whoever stops being one gets a visa free (yuVisaGift, js/am/yunhai.js). lm-inn 'yunhai' is the hotel as the place to wake up; stuck() takes you home if home's in Yunhai, to your room if you're in Lanshu or that's
+where you wake up, and to the nearest depot otherwise. YUQ and yuVisaCard now live in js/am/yunhai.js.
+**Still to do with the town hall:** HALL_AT and HALLSTY (js/townhall.js; natTake uses red until there's an ink for it), hallArms, HALLREG and the registrar's name (js/hallwork.js), and the map's colours in js/hallroom.js. HALLINFO.yunhai is there
+already, from YUHALL. The registrar's greeting for Yunhai is written (natPage).
 
 ## Radio
 STATION_SETS.yunhai in js/audio.js has three stations: lanshu 88.4, cloudsea 92.1, teahouse 101.3. They've no music yet, so Aldmoor's keep those places on the dial. They switch themselves on when
@@ -155,8 +169,44 @@ radio-lanshu-1 (and -2, -ident, -dj-1 and so on) are in the sound manifest. Sign
 ## Co-op
 This stage sends nothing. Cloud, boats and light go by the shared clock; plots and houses by mulberry() seeds, never rnd().
 
+## The Garden of Idle Paws (the zoo)
+On YUSITES.zoo and YUSITES.zoocars, off Garden Lane. Two files, fetched last but one of Yunhai's: js/yu/yuzoo.js (the garden, people, passes, stamps) and js/yu/yuzooan.js (the animals). Port of call for GPS: "The Garden of Idle Paws".
+- Places are [u,v], metres east and south of the middle (YZ.x, YZ.z). yzH(u,v) is the ground. YZN_ has the enclosures, YZPATH the paths (the first is the ring visitors walk), YZST the stamp posts and boards, YZDECK the bridges and the walkway.
+- The digging is one sum, YUZH in js/am/yunhai.js, null until yuzoo.js sets it. The garden draws its own ground, a metre to a square; the coarse tiles are sunk 3 m under it (yuGround). YUZH.wet(x,z) is the water there.
+- A pass is £12, once, from Miss Perrit's window by the moon gate; without one the wicket stays shut (YZ.bar). Bikes never go in. Save: lm-yuzoo {pass, st (a bit for each of YZST, so add stamps only at the end), gift, bis (deer biscuits)}. A full book gets the phone charm 'yupanda' (js/looks.js; tagged 'yu', so no shop sells it).
+- E: ticket window, stamp posts, Old Hamsa's biscuits, deer (biscuit, or a stroke), Ketta's apple and then Pocket the red panda on her shelf, Aunt Moli's tea house (The Second Kettle).
+### How the animals work
+- One skeleton for everybody (YZB), carved bodies, dog-style coats (js/husky.js lends dogFur's shells and its material). YZMK[kind]() describes a kind; yzKind(kind) makes it a slice at a time. A bird's front legs are its wings.
+- A pose is a list of numbers (YK); YZP[name](p,s,o,a) fills it, s seconds in. Paws are given as places, and held to the ground (0), the body (1) or the head (2).
+- A day is a track: [t, pose, u, v, h, yaw, o], t in seconds of the game's day (40 to the hour). Whoever has to be elsewhere next sets off in time. yzPandaDay writes the pandas' by hand; yzRoam makes one for anybody else from a list of spots.
+  Everything's a sum of the shared clock, so nothing is sent and two riders see the same fall. Only deer coming for a biscuit (yzDeerDo) are worked out on your own computer.
+- Pandas: play at 6, 12 and 5; fed at 10 and 3 (Dov brings it); the sneeze is at about ten past two. Cranes dance at half seven, eleven, two and six. Pocket's on her shelf roughly 7 to 10, 12 to 3 and 5 to 8.
+- Barrel, Plum, Soot, and the cubs Button and Thud. Three more, with no names, live in the bamboo reserve (YZWILD).
+- Sounds wanted: tools/sounds/waiting-yuzoo.json. Until then yzVoice makes them up.
+
 ## Still to come
-Rooms for everything on the sites, homes to buy, jobs of its own, the palace museum and its guide, the monastery, animals (herons, cormorants on the wing, whatever lives in the bamboo), bikes and cars, clothes, games, cinema of a kind, sounds and music.
+Rooms for the rest of the sites, jobs of its own, animals (herons, cormorants on the wing, whatever lives in the bamboo), bikes and cars, clothes, games, cinema of a kind, sounds and music.
+
+## The palace, the monastery and their guides
+- js/yu/yupalace.js, fetched: both places. YPP.pal and YPP.mon ({X, Z, Y}; everything's given in metres east and south of X, Z), YPHALLS (the table of halls), YPFIT[k] (what's inside each), YPLQ (plaques), YPSTOPS (where a guide stands), ypDeck (floors and stairs).
+- js/yu/yuguide.js, fetched: YGB, the two books and their facts; the book you read (YGBOOK), the panel you choose words from (YGASK), tours (YGT, ygPlan), the museum's own guides, visitors, staff and the walkways between stops (YGNAV).
+- The light half is at the end of js/yu/yunoodjob.js: addJob ids `guide` and `guide-mon` (for ever), Threll on the phone, the badge. One small change in js/courier.js: `grab` may hold just one hand.
+### The history is in one place
+YGB[p].pages is the book, YGB[p].facts is what guides get asked: [stop, a visitor's question, what the guide says with {} for the answer, the answer, [wrong ones], words to look for in the book if the answer isn't there as it stands].
+87 facts for the palace, 31 for the monastery. **Run `node tools/yuguide_check.mjs` after touching either**: every answer has to be in the pages, no wrong line may be, no plaque may give one away, the right one mustn't stick out by its length, and no dashes.
+### A tour
+Clock on with Threll (or Quenna), say hello to the group, walk. ygPlan(place, shift's key) works out all of it: eight stops of fifteen (the middle and one side; six of eight at the monastery), the shortest way round them, who's come, who falls behind and when,
+which facts, which wrong lines, in what order. E at a stop, 1 to 4 to say a line. A visitor may ask something: "I don't know" is worth more than a wrong answer. Walk, don't run. Somebody who's stayed behind has to be fetched (E).
+Score per stop: the line 66 (14 if it's wrong), who's there 14, the question 14, their mood 6. At the end you're told what you got wrong, and the page.
+### Two riders
+A ticket is a stop. The turn goes round by slot (ygTurnOf). out() is six characters: said hello, who I've fetched (a bit a stop), my last line and answer. Everybody walks the visitors along for themselves, on the guide's own trail.
+Somebody who isn't on the shift sees the group, hears the lines, and can put a hand up (YQ, one number, only while it's up): the question then comes from them, and pays more.
+### By the clock
+The museum's own tours (YGROUTE, YGOWN: Pimlow at the palace, Ulla at the monastery) leave every 320 seconds of play, and are sums of W.day and W.hour, like the people looking round (ygWanderers) and the ducks. Nothing's sent. They say true things only.
+### Adding a hall
+A line in YPHALLS, a function in YPFIT (a generator: yield now and then; T.i is the builder, T.lamp, T.solid, T.plaque, T.glass, T.pic, T.part for what moves), plaques in YPLQ. The insides are lit by ypBake from T.lamps and the doors, once: anything put in later should use T.part.
+For a stop there: YPSTOPS, a node in YGNAV, four facts or more.
+Sounds wanted: tools/sounds/waiting-yupalace.json. Until then bell, drum, chimes, frog and pages are synthesised.
 
 ## Town hall, shops, bikes, traffic, the raft and the wheel
 Two files. **js/yu/yukit.js** is always loaded, right after js/ttkit.js: lists and functions, nothing drawn until asked for. **js/yu/yushop.js** is fetched with the country and

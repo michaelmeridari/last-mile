@@ -11,10 +11,11 @@ const NATS=[
   {k:'aldmoor',say:'Moors, motorways and tea. It\'s brightening up later. It always is.',inn:'The Lantern',town:'Aldbury',pick:''},
   {k:'norvale',say:'Mountains, snow, and cows with right of way. Bring a jumper.',inn:'The Golden Chamois',town:'Varnholt',pick:'norvale'},
   {k:'dalmalio',say:'Sea, lemons and friendly hooting. Lunch takes as long as it takes.',inn:'The Rondine',town:'Portamare',pick:'dalmalio'},
-  {k:'tortanya',say:'One town, one road, and a great deal of everything else. Bring water.',inn:'The Long Verandah',town:'Halumeca',pick:'tortanya',ask:true}];   /* ask: nobody starts there. You go, and ask at the town hall */
-const natOf=k=>NATS.find(n=>n.k===k)||NATS[0],NATKEY=[null,'norvale','dalmalio','tortanya'];
+  {k:'tortanya',say:'One town, one road, and a great deal of everything else. Bring water.',inn:'The Long Verandah',town:'Halumeca',pick:'tortanya',ask:true},
+  {k:'yunhai',say:'Tea, stone and cloud. You can\'t see it yet, but it\'s a lovely view.',inn:'The Unhurried Crane',town:'Lanshu',pick:'yunhai'}];   /* ask: nobody starts there. You go, and ask at the town hall */
+const natOf=k=>NATS.find(n=>n.k===k)||NATS[0],NATKEY=[null,'norvale','dalmalio','tortanya','yunhai'];
 const natSay=s=>{const k=s&&NATKEY[s.na];return k?LANDS[k].name+' · ':'';};
-const natFlag=k=>{const c=LANDS[k].flag.map(q=>'#'+q.toString(16).padStart(6,'0'));return`linear-gradient(90deg,${c[0]} 33.3%,${c[1]} 33.3% 66.6%,${c[2]} 66.6%)`;};
+const natFlag=k=>flagCSS(k);
 const MKR={on:false,mode:'card',d:null,view:'jacket',yaw:.35,goal:undefined,spin:true,t:0,box:null,fresh:false,calm:!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)};
 try{MKR.fresh=!['lm-name','lm-style','lm-sex','lm-hair','lm-col','lm-told','lm-purse','lm-career','lm-visa','lm-nation','lm-inn'].some(k=>localStorage.getItem(k)!==null);}catch(_){}
 const mkeep=(k,v)=>{try{localStorage.setItem(k,v);}catch(_){}};
@@ -109,18 +110,20 @@ function mkArrow(g,k,e){e.preventDefault();const d=k==='ArrowRight'||k==='ArrowD
 function setNation(k){NATION=natOf(k).k;mkeep('lm-nation',NATION);WALV.sig='';WALV.card=null;}
 /* first in the list of what a mate hears, and only from abroad. Once it's been said, it has to be unsaid */
 {const f=myState;let said=false;myState=function(){const s=f(),i=NATKEY.indexOf(NATION);if(i>0){s.na=i;said=true;}else if(said)s.na=null;return s;};}
-function natPage(){const H=HALLK.H;hallPage('nat','Citizenship',H.name,I=>{I.append(hmk('p','said',{aldmoor:'"Changing sides? No hard feelings. There\'s a form, but it\'s a short one."',norvale:'"One stamp, no yodelling test. They stopped the test. There were complaints."',dalmalio:'"Everybody is from here, a little. Now we write it down."',tortanya:'"You want to be from here? Sit in the shade for a bit first. There. You are."'}[H.k]||'"One stamp and you\'re done."'));
+function natPage(){const H=HALLK.H;hallPage('nat','Citizenship',H.name,I=>{I.append(hmk('p','said',{aldmoor:'"Changing sides? No hard feelings. There\'s a form, but it\'s a short one."',norvale:'"One stamp, no yodelling test. They stopped the test. There were complaints."',dalmalio:'"Everybody is from here, a little. Now we write it down."',tortanya:'"You want to be from here? Sit in the shade for a bit first. There. You are."',yunhai:'"It takes one stamp and one cup of tea. The stamp is optional."'}[H.k]||'"One stamp and you\'re done."'));
     I.append(hmk('p','','You\'re a citizen of '+LANDS[NATION].name+'. Where would you like to be from? No charge.'));
-    for(const n of NATS){const r=hmk('div','row'),f=hmk('div'),d=hmk('div','sp'),me=n.k===NATION;f.style.cssText='flex:none;width:54px;height:36px;border-radius:5px;border:1px solid #b8a78e;background:'+natFlag(n.k);d.append(hmk('b','',LANDS[n.k].name),hmk('div','dim',n.k==='norvale'?'No visa needed for Norvale. You carry a citizen\'s card instead':n.k==='dalmalio'?'You\'ll need a visa for Norvale, like anybody else':n.k==='tortanya'?'You\'ll need a visa for Norvale, and a coat':'You\'ll need a visa for Norvale. Tea is compulsory'));
+    for(const n of NATS){const r=hmk('div','row'),f=hmk('div'),d=hmk('div','sp'),me=n.k===NATION;f.style.cssText='flex:none;width:54px;height:36px;border-radius:5px;border:1px solid #b8a78e;background:'+natFlag(n.k);d.append(hmk('b','',LANDS[n.k].name),hmk('div','dim',n.k==='norvale'?'No visa needed for Norvale. You carry a citizen\'s card instead':n.k==='dalmalio'?'You\'ll need a visa for Norvale, like anybody else':n.k==='tortanya'?'You\'ll need a visa for Norvale, and a coat':n.k==='yunhai'?'No visa needed for Yunhai. You\'ll need one for Norvale':'You\'ll need a visa for Norvale. Tea is compulsory'));
       const b=hbtn(me?'That\'s you':'Be from here',()=>natTake(n.k),me?'':'go');b.disabled=me;b.setAttribute('aria-label',LANDS[n.k].name+': '+b.textContent);r.append(f,d,b);I.append(r);}
     const R=hmk('div','row');R.style.marginTop='18px';R.append(hbtn('I\'m happy as I am',()=>hallReg()));I.append(R);});}
 function natTake(k){const was=NATION,H=HALLK.H,n=natOf(k);if(k===was)return;setNation(k);let v=false;
   /* nobody loses a way in they had: whoever stops being from Norvale goes home with a visa for it */
   if(was==='norvale'&&!VISA){const d=q=>String(Math.floor(Math.random()*10**q)).padStart(q,'0');VISA={no:'NV '+d(4)+' '+d(3),n:cleanName(COOP.name)||'Rider',p:3,look:LOOK.slice(),col:COOP.col};saveVisa();v=true;}
-  walletAdd({id:'nation',title:'Certificate of citizenship',sub:H.name,col:HALLSTY[k].ink,rows:[['Citizen of',LANDS[k].name],['Formerly of',LANDS[was].name],['Witnessed by','A clerk, a stapler']]});sfx('camera-flash',.4);setTimeout(()=>sfx('step-wood',.9),320);
+  /* the same for Yunhai (js/am/yunhai.js) */
+  const y=was==='yunhai'&&yuVisaGift();
+  walletAdd({id:'nation',title:'Certificate of citizenship',sub:H.name,col:(HALLSTY[k]||{ink:'#8e1f22'}).ink,rows:[['Citizen of',LANDS[k].name],['Formerly of',LANDS[was].name],['Witnessed by','A clerk, a stapler']]});sfx('camera-flash',.4);setTimeout(()=>sfx('step-wood',.9),320);
   const here=!myHome()&&NVIN.pick===n.pick;
   hallPage('natted','Welcome to '+LANDS[k].name,H.name,I=>{const f=hmk('div');f.style.cssText='height:56px;border-radius:8px;border:1px solid #b8a78e;margin:0 0 14px;background:'+natFlag(k);I.append(f,hmk('p','said','"That\'s that. You may now complain about '+LANDS[k].name+' without being asked to leave."'),
-      hmk('p','','The certificate\'s in your Wallet.'+(k==='norvale'?' So is your citizen\'s card: show it at the border instead of a visa.':v?' So is a visa for Norvale, so you can still visit. On the house.':'')));
+      hmk('p','','The certificate\'s in your Wallet.'+(k==='norvale'?' So is your citizen\'s card: show it at the border instead of a visa.':v?' So is a visa for Norvale, so you can still visit. On the house.':y?' So is a visa for Yunhai, so you can still visit. On the house, and there\'s no hurry.':k==='yunhai'?' Show it at the great gate and they\'ll wave you in.':'')));
     const R=hmk('div','row');if(here)R.append(hbtn('Thank you',()=>hallShut(),'go'),hbtn('Something else',()=>hallReg()));
     else{I.append(hmk('p','','Shall we move your bed as well? You wake up at '+(myHome()?myHome().name.split(',')[0]:innName())+' now.'));
       R.append(hbtn('Wake me at '+n.inn.replace(/^The/,'the')+', '+n.town,()=>{hallShut();if(n.pick)innPick(n.pick,n.inn);else{NVIN.pick='';try{localStorage.removeItem('lm-inn');}catch(_){}setHome(null);}},'go'),hbtn('Leave my bed where it is',()=>hallShut()));}

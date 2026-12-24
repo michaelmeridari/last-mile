@@ -83,3 +83,42 @@ function thCafeMenu(){const n='The Second Cup';openMenu(n,[
   {label:'For the road',sub:'Sandwiches, water, a jerrycan',price:'From £2',act:()=>supShop(thCafeMenu)},thTalk(n)]);}
 /* what Halumeca Motors has in the window: places in FLEET (ttkit.js) */
 const THSHOWK=()=>FLEET.map((b,i)=>i).filter(i=>FLEET[i].tt);
+
+/* ================= living in Yunhai: the lists =================
+   Six homes and a hotel (js/yu/yuhomes.js, js/yu/yuhotel.js, docs/YUNHAI.md). They're buildings of the same sort, numbered after Tortanya's: only
+   ever add to the ends.
+     YUHOMES           joins the end of HOMES
+     yuLifePlots()     called at the end of yuPlots() (js/am/yunhai.js): puts each into DMHOUSE
+     yuInn(), yuInnBay(n)   into your room at the Unhurried Crane, and where your bike stands */
+const YUHOMES=[
+  {k:'yupeak',b:'yupeak',lv:0,land:'yunhai',name:'The House Above the Weather',where:'Whistling Lane',price:24000,wall:0,about:'A mountain of its own, a pond with nine koi, a crooked pine, a stone bath for two and a terrace over the clouds. The lane whistles. Nobody\'s found out why'},
+  {k:'yucourt',b:'yucourt',lv:0,land:'yunhai',name:'Persimmon Court',where:'Lanshu',price:13500,wall:3,about:'Four grey roofs round a courtyard with one old tree in it. The street stops at the red door. In October so do the birds'},
+  {k:'yucanal',b:'yucanal',lv:0,land:'yunhai',name:'The Listening House',where:'Tingqiao',price:8200,wall:0,about:'White walls, a black gate and a gallery over the quay. You can hear every word said on the bridge, and they know it'},
+  {k:'yutea',b:'yutea',lv:0,land:'yunhai',name:'Second Steeping',where:'Above Chayun',price:6800,wall:1,about:'A planter\'s house on legs, in the middle of the tea. The first steeping is for the cup. This is the good one'},
+  {k:'yucliff',b:'yucliff',lv:0,land:'yunhai',name:'The Held Breath',where:'Monastery Road',price:16500,wall:6,about:'Two floors on the edge of a cliff, with a balcony that goes further than you\'d like. The builder lived in it himself, to make a point'},
+  {k:'yuboat',b:'yuboat',lv:0,land:'yunhai',name:'The Heron\'s Lodger',where:'Taowan',price:5600,wall:2,about:'A boathouse with a loft to sleep in and the lake coming in at the front. The heron was here first and would like that understood'}];
+DMLK.push('yupeak','yucourt','yucanal','yutea','yucliff','yuboat','yuinn');
+/* name, site, how far from the middle of it (x, z), which way the front looks in degrees (0 south, 90 east, 180 north, 270 west), where the bike goes in its own metres, half sizes, the spot the GPS goes to in its own metres, and 1 if you ride up to it from behind */
+const YUHOUSE_=[
+  ['yupeak','The House Above the Weather','peakhome',0,0,0,[-21.4,-16.4,-5.4,-.4],21,17,[-19,-12.5],1],
+  ['yucourt','Persimmon Court','courthouse',0,0,90,[13.2,17.8,9.6,15.4],20,20,[13,22]],
+  ['yucanal','The Listening House','canalhouse',0,2.6,0,[-10.6,-6.8,-4.4,1.4],12,11,[-8.6,13.4]],
+  ['yutea','Second Steeping','teahouse',0,0,90,[-2.3,2.3,-3.8,1.2],12,10,[-9.5,10]],
+  ['yucliff','The Held Breath','cliffhouse',0,0,318.6,[8.2,12.0,-8.8,-3.0],12,10,[8,-13],1],
+  ['yuboat','The Heron\'s Lodger','boathouse',0,0,270,[-11.4,-7.4,-8.2,-2.6],11,12,[-10,-13],1],
+  ['yuinn','The Unhurried Crane','hotel',0,2,180,null,26,18,[0,30]]];
+function yuLifePlots(){for(const[k,name,at,dx,dz,deg,shed,hw,hd,f,rear]of YUHOUSE_){const S=YUSITES[at],a=deg*Math.PI/180,ox=Math.sin(a),oz=Math.cos(a),s=DMHOUSE[k]={k,name,x:S.x+dx,z:S.z+dz,ox,oz,rx:oz,rz:-ox,y:S.y+.02,shed,hw,hd,levels:[],dm:true,yu:true,by:rear?Math.atan2(ox,oz):undefined,front:{x:0,z:0}};
+    s.front.x=s.x+f[0]*s.rx+f[1]*s.ox;s.front.z=s.z+f[0]*s.rz+f[1]*s.oz;
+    SHELL_REQ.push({x:s.x,z:s.z,ox,oz,y:s.y,type:'home',home:k,name,drv:4});YARDS.push({x:s.x,z:s.z,r:Math.max(hw,hd)+2,home:1},{x:s.front.x,z:s.front.z,r:7,home:1});plotTake(s.x,s.z,Math.max(hw,hd)+1);}}
+function yuLifePlaces(add,way){const s=DMHOUSE.yuinn,n='The Unhurried Crane, Lanshu';if(s)add('hotel',n,s.x,s.z,way(n,'hotel',s.front.x,s.front.z,s.y),['hotel']);}
+const yuHomeHere=()=>{const h=myHome();return!!(h&&h.land==='yunhai');};
+/* the hotel's four rooms, upstairs along the front: a..c the walls either side */
+const YUINN=[-12.6,-6.3,.1,6.4].map((a,i)=>({n:i+1,a,c:a+6.2,m:a+3.1}));
+function yuInnBay(n){const s=DMHOUSE.yuinn,u=-20.6-(n%4)*2.1,v=12.6;return{x:s.x+u*s.rx+v*s.ox,z:s.z+u*s.rz+v*s.oz,y:s.y,yaw:Math.atan2(-s.ox,-s.oz)};}
+function yuInn(){const B=DMSW.yinn;MSG.later=null;P.room=myRoom().n;const n=P.room,o=YUINN[n-1],b=yuInnBay(n-1);
+  if(P.job&&P.job.at==='hand')P.job.at=P.job.going?'bike':'bay';AB.bike=AB.foot=-1;P.v=P.rev=P.revHold=P.steer=P.lean=0;P.limiter=0;P.idx=-1;P.shake=P.crashT=0;P.fuel=Math.max(P.fuel,25);P.dmg=Math.min(P.dmg||0,88);
+  if(!B)return dmWait('yuinn',b,yuInn);
+  P.pos.set(b.x,surfaceH(b.x,b.z,b.y),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw,nx:b.x,nz:b.z,nyaw:b.yaw,t:.7});
+  P.foot=true;const L=B.levels[1];[FT.x,FT.z]=toWorld(B,o.a+4.6,2.6);FT.y=B.y+L.y;FT.yaw=B.g.rotation.y+Math.PI+.2;FT.pitch=-.04;FT.stair=FT.lx=FT.lz=undefined;
+  Object.assign(HM,{cur:B,lv:1,st:0,car:-1,bal:false,y:FT.y,wx:FT.x,wz:FT.z});B.in.y=FT.y;P.inside=B.in;lookYaw=lookPitch=0;trafficFill=true;
+  const d=HDRS.find(d=>d.B===B&&d.room===n);if(d&&!doorShut(d))dmFlip(0,d);return true;}

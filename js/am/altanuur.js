@@ -308,6 +308,6 @@ function alColour(x,z,h,sl,C){alRaw(x,z);const F=ALF,n=vnoise(x/95,z/95),q=vnois
 const ALWOODS=[[32.7,28.0,1050,620],[34.6,28.75,620,420],[41.9,31.05,820,430],[42.4,29.7,520,330],[50.35,30.9,620,430],[36.0,25.0,520,620],[46.7,30.6,900,420],[51.6,27.6,760,420]].map(([e,n,a,b])=>({x:e*1000,z:-n*1000,a,b}));
 function alWoodK(x,z){let k=0;for(const w of ALWOODS){const u=(x-w.x)/w.a,v=(z-w.z)/w.b,r=u*u+v*v;if(r<1.7)k=Math.max(k,smooth(1.25,.45,Math.sqrt(r)+.30*gnoise(x/230+w.a,z/230)));}return k>0?k*smooth(.30,.55,.5+.6*gnoise(x/120+4,z/120)+.25*k):0;}
 
-addLand({k:'altanuur',name:'Altanuur',...ALB,inland:true,flag:[0x1c2c5c,0xd9a441,0x1c2c5c],raw:alRaw,ground:alGround,colour:alColour,sea:(x,z)=>z>-27000?dmSea(x,z):-9e3,top:2900,ownSigns:true,fw:-.3,farS:160,edge:(x,z)=>{const e=alEdge(x,z);if(e<34)return e;alRaw(x,z);return ALF.e<14?0:e;},water:alWater,hall:ALHALL,
+addLand({k:'altanuur',name:'Altanuur',...ALB,inland:true,flag:[0x1c2c5c,0xf4f2ea,0x1c2c5c],fl:'d',tint:[0x1c2c5c,0xd9a441,0x1c2c5c],raw:alRaw,ground:alGround,colour:alColour,sea:(x,z)=>z>-27000?dmSea(x,z):-9e3,top:2900,ownSigns:true,fw:-.3,farS:160,edge:(x,z)=>{const e=alEdge(x,z);if(e<34)return e;alRaw(x,z);return ALF.e<14?0:e;},water:alWater,hall:ALHALL,
   stuck:alStuck,plate:[0x1c2c5c,0xd9a441],roads:altanuurRoads,plots:altanuurPlots,row:()=>null,
   files:['js/alland.js','js/altown.js','js/ttwild.js','js/ttcars.js','js/alife.js'],stubs:{updateAltanuur(){}}});
