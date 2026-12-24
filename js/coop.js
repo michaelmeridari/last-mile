@@ -49,11 +49,11 @@ function heard(id,s){
   if(!COOP.peers.has(id)&&COOP.peers.size>=7)return;
   const now=performance.now()/1000,P0=COOP.peers.get(id)||{};if(P0.raw===s)return;
   const b=s.p,x=num(b[0],WW.x0-900,WW.x1+900,0),y=num(b[1],-50,FAR_Y,0),z=num(b[2],FAR_Z-900,WW.z1+900,0);
-  const j=shiftJobIn(s.j)||(Array.isArray(s.j)&&TIERS[s.j[1]]&&TIERS[s.j[1]].cargo[s.j[2]]&&towns[s.j[3]]?{key:String(s.j[0]).slice(0,24),tier:TIERS[s.j[1]],cargo:TIERS[s.j[1]].cargo[s.j[2]],dest:towns[s.j[3]],left:num(s.j[4],-9999,99999,0),cond:num(s.j[5],0,100,100),pay:num(s.j[6],0,3000,0),at:['bay','hand','bike','shelf'][s.j[7]]||'bike',from:towns[s.j[8]]||towns[0]}:null);
+  const j=shiftJobIn(s.j)||(Array.isArray(s.j)&&TIERS[s.j[1]]&&TIERS[s.j[1]].cargo[s.j[2]]&&jobPlace(s.j[3])?{key:String(s.j[0]).slice(0,24),tier:TIERS[s.j[1]],cargo:TIERS[s.j[1]].cargo[s.j[2]],dest:jobPlace(s.j[3]),left:num(s.j[4],-9999,99999,0),cond:num(s.j[5],0,100,100),pay:num(s.j[6],0,9999,0),at:['bay','hand','bike','shelf'][s.j[7]]||'bike',from:towns[s.j[8]]||towns[0]}:null);
   const live=num(s.t,0,1e15,0);
   const st={raw:s,at:P0.t===live&&P0.at?P0.at:now,t:live,name:cleanName(s.n)||'Rider',col:Math.round(num(s.c,0,BIKECOLS.length-1,0)),light:Math.round(num(s.l,0,2,0)),hair:Math.round(num(s.o,0,HAIRDOS.length-1,0)),t0:num(s.t0,0,1e15,9e15),x,y,z,yaw:num(b[3],-1e4,1e4,0),lean:num(b[4],-1,1,0),pitch:num(b[5],-1,1,0),steer:num(b[6],-1,1,0),v:num(b[7],-3,80,0),
     foot:!!b[8],fx:num(b[9],WW.x0-900,WW.x1+900,x),fy:num(b[10],-50,FAR_Y,y),fz:num(b[11],FAR_Z-900,WW.z1+900,z),fyaw:num(b[12],-1e4,1e4,0),walk:num(b[13],0,1.5,0),inside:!!b[14],
-    pz:!!s.z,w:Array.isArray(s.w)?[num(s.w[0],0,24,12),num(s.w[1],0,1,0),num(s.w[2],0,1,0),Math.floor(num(s.w[3],0,1e6,0))]:null,job:j,ride:typeof s.r==='string'?s.r.slice(0,24):'',done:Array.isArray(s.d)?{key:String(s.d[0]).slice(0,24),pay:num(s.d[1],0,3000,0),ok:!!s.d[2]}:null,
+    pz:!!s.z,w:Array.isArray(s.w)?[num(s.w[0],0,24,12),num(s.w[1],0,1,0),num(s.w[2],0,1,0),Math.floor(num(s.w[3],0,1e6,0))]:null,job:j,ride:typeof s.r==='string'?s.r.slice(0,24):'',done:Array.isArray(s.d)?{key:String(s.d[0]).slice(0,24),pay:num(s.d[1],0,9999,0),ok:!!s.d[2]}:null,
     horn:num(s.h,0,1e9,0),wave:num(s.g,0,1e9,0),cars:Array.isArray(s.k)&&s.k.length<=2+45*6?s.k:null,gig:P0.gig,hornSeen:P0.hornSeen,waveSeen:P0.waveSeen};
   st.fer=s.f===0||s.f===1?s.f:-1;st.ffer=s.ff===0||s.ff===1?s.ff:-1;if(st.fer>=0){st.lx=clamp(st.x,-12,12);st.lz=clamp(st.z,-45,45);}if(st.ffer>=0){st.lfx=clamp(st.fx,-12,12);st.lfz=clamp(st.fz,-45,45);}
   st.sit=[1,2,3,4].includes(s.Z);st.lie=s.Z===3?'bath':s.Z===4?'lounge':0;st.pop=s.Z===2;   /* in the cinema: see cinema.js */
@@ -81,9 +81,10 @@ function myState(){
   if(AB.bike>=0){const b=BOATS[AB.bike];s.p[0]=r1(P.pos.x-b.x,100);s.p[2]=r1(P.pos.z-b.z,100);}if(P.foot&&AB.foot>=0){const b=BOATS[AB.foot];s.p[9]=r1(FT.x-b.x,100);s.p[11]=r1(FT.z-b.z,100);}
   s.Z=CINE.sit?CINE.sit.lie==='bath'?3:CINE.sit.lie?4:CINE.pop?2:1:null;if(CINE.sit)s.p[10]=r1(CINE.sit.y,100),s.p[12]=r1(CINE.sit.yaw%6.28319,100);
   s.a=LOOK;   /* what you're wearing: see style.js */
-  if(P.job&&P.job.shift)s.j=shiftJobOut(P.job);else if(P.job){const t=TIERS.indexOf(P.job.tier);if(!P.job.key)P.job.key=Math.random().toString(36).slice(2,10);s.j=[P.job.key,t,TIERS[t].cargo.indexOf(P.job.cargo),towns.indexOf(P.job.dest),Math.round(P.job.left),Math.round(P.job.cond),P.job.pay,['bay','hand','bike','shelf'].indexOf(P.job.at),towns.indexOf(P.job.from)];}
+  if(P.job&&P.job.shift)s.j=shiftJobOut(P.job);else if(P.job){const t=TIERS.indexOf(P.job.tier);if(!P.job.key)P.job.key=Math.random().toString(36).slice(2,10);s.j=[P.job.key,t,TIERS[t].cargo.indexOf(P.job.cargo),jobPlaceI(P.job.dest),Math.round(P.job.left),Math.round(P.job.cond),P.job.pay,['bay','hand','bike','shelf'].indexOf(P.job.at),towns.indexOf(P.job.from)];}
   s.$=homeState();
   s.SH=shedState();   /* petting and shearing: petting.js, shearing.js */
+  s.AP=apState()||null;   /* which alpacas at Obertrab are bald today: alpacas.js */
   s.B=FLT.on||null;   /* which bike: its place in FLEET, fleet.js */
   s.V=borderState();if(hornNow())s.hk=hornNow();if(!PLNAME.on)s.pn=1;s.nk=nvBits()||null;s.dk=dmBits()||null;s.N2=nvState();s.N3=dmLifeState();s.TG=thGoodsState();s.GD=gdState();s.GB=gbkState();   /* winter fittings, nvextras.js; doors, curtains and taps in Varnholt, nvtown.js */
   trainState(s,r1);shiftState(s);
