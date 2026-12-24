@@ -142,7 +142,7 @@ function landRoad(name,cls,line,o){o=o||{};const rc=RC[cls],L=line.map(WP),st=o.
 function*landFar(L){if(L.side>0&&farSheet){const p=farSheet.geometry.attributes.position;for(let i=0;i<p.count;i++)if(p.getX(i)>L.x0+170&&p.getZ(i)>L.z0&&p.getZ(i)<L.z1)p.setY(i,-60);p.needsUpdate=true;}
   if(L.side<0&&farSheet){const p=farSheet.geometry.attributes.position;for(let i=0;i<p.count;i++)if(p.getX(i)<L.x1-170&&p.getZ(i)>L.z0&&p.getZ(i)<L.z1)p.setY(i,-60);p.needsUpdate=true;}
   const S=L.farS||160,x0=L.x0-(L.side<0?3200:0),nx=Math.ceil((L.x1-L.x0+3200)/S)+1,z0=L.z0-3200,nz=Math.ceil((L.z1-L.z0+6400)/S)+1,pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),aF=new Float32Array(nx*nz),idx=[];
-  for(let j=0;j<nz;j++){for(let i=0;i<nx;i++){const x=Math.min(x0+i*S,L.side<0?L.x1:1e9),z=z0+j*S,k=j*nx+i,h=rawH(x,z),c=colourAt(x,z,h,0);aF[k]=L.fw||0;pos.set([x,h-2.5,z],k*3);col.set([c.r,c.g,c.b],k*3);if(i&&j)idx.push(k-nx-1,k-1,k-nx,k-nx,k-1,k);}yield;}
+  for(let j=0;j<nz;j++){for(let i=0;i<nx;i++){const x=Math.min(x0+i*S,L.side<0?L.x1:1e9),z=z0+j*S,k=j*nx+i,h=rawH(x,z),c=colourAt(x,z,h,0);aF[k]=landFw(L,x,z);pos.set([x,h-2.5,z],k*3);col.set([c.r,c.g,c.b],k*3);if(i&&j)idx.push(k-nx-1,k-1,k-nx,k-nx,k-1,k);}yield;}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
   const m=new THREE.Mesh(g,farMat);m.frustumCulled=false;m.matrixAutoUpdate=false;scene.add(m);}
 

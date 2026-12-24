@@ -114,10 +114,10 @@ const C=(h,body)=>`<div class="c">${h?`<div class="h">${h}</div>`:''}${body}</di
 
 /* ---------- full map in the phone's GPS app: north up, drag to pan, scroll to zoom ---------- */
 const MAPV={cx:0,cz:0,sc:10,follow:false,set:false};
-const MAPCOL={track:'#e8e4d8',motorway:'#4a7fd8',dual:'#e0704f',ring:'#c8604a',a:'#c8604a',bridge:'#c8604a',roundabout:'#c8604a',slip:'#4a7fd8',b:'#c89a4a',pad:'#8a90a0',lane:'#a59a80',street:'#7a7f8c',pedestrian:'#6a6250',promenade:'#6a6250',dust:'#a08a6c',dirt:'#b5714a',trail:'#d59a62',plank:'#d59a62'};
-const MAPW={track:12,motorway:18,dual:15,ring:12,a:11,bridge:11,roundabout:9,slip:8,b:9,pad:20,lane:7,street:7,pedestrian:7,promenade:6,dust:6,dirt:6,trail:3,plank:3};
+const MAPCOL={track:'#e8e4d8',motorway:'#4a7fd8',dual:'#e0704f',ring:'#c8604a',a:'#c8604a',bridge:'#c8604a',roundabout:'#c8604a',slip:'#4a7fd8',b:'#c89a4a',pad:'#8a90a0',lane:'#a59a80',street:'#7a7f8c',pedestrian:'#6a6250',promenade:'#6a6250',dust:'#a08a6c',dirt:'#b5714a',trail:'#d59a62',plank:'#d59a62',yupath:'#d59a62',yustair:'#d59a62',yustone:'#a8a08c'};
+const MAPW={track:12,motorway:18,dual:15,ring:12,a:11,bridge:11,roundabout:9,slip:8,b:9,pad:20,lane:7,street:7,pedestrian:7,promenade:6,dust:6,dirt:6,trail:3,plank:3,yupath:3,yustair:3,yustone:6};
 for(const r of ROADS){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of r.pts){a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.z);d=Math.max(d,p.z);}r.bb=[a,b,c,d];}
-const MAP_ORDER=['trail','plank','dirt','dust','track','street','pedestrian','promenade','lane','pad','b','slip','roundabout','bridge','a','ring','dual','motorway'];
+const MAP_ORDER=['yupath','yustair','yustone','trail','plank','dirt','dust','track','street','pedestrian','promenade','lane','pad','b','slip','roundabout','bridge','a','ring','dual','motorway'];
 /* roads, water and places drawn into any 2D view; T maps world x,z to canvas, view is [x0,x1,z0,z1] */
 function drawNet(g,T,sc,view,minPx){
   drawLand(g,T,sc,view);
@@ -127,7 +127,7 @@ function drawNet(g,T,sc,view,minPx){
   const step=Math.max(1,Math.round(sc*2/8));
   for(const cls of MAP_ORDER)for(const r of ROADS){if(r.cls!==cls)continue;const bb=r.bb;if(bb[1]<view[0]||bb[0]>view[1]||bb[3]<view[2]||bb[2]>view[3])continue;
     const thin=cls==='street'||cls==='pedestrian'||cls==='promenade';if(sc>75&&thin)continue;
-    g.globalAlpha=thin&&sc>12?.55:1;g.strokeStyle=thin&&sc>12?'#8d8a84':MAPCOL[cls];g.lineWidth=thin&&sc>12?clamp(26/sc,.5,1.4):Math.max(minPx*({motorway:2,dual:1.8,a:1.45,ring:1.45,lane:.75,b:1.1,dirt:.8,trail:.55,plank:.55,dust:.6}[cls]||1),MAPW[cls]/sc*1.6);g.beginPath();
+    g.globalAlpha=thin&&sc>12?.55:1;g.strokeStyle=thin&&sc>12?'#8d8a84':MAPCOL[cls];g.lineWidth=thin&&sc>12?clamp(26/sc,.5,1.4):Math.max(minPx*({motorway:2,dual:1.8,a:1.45,ring:1.45,lane:.75,b:1.1,dirt:.8,trail:.55,plank:.55,dust:.6,yupath:.55,yustair:.55,yustone:.6}[cls]||1),MAPW[cls]/sc*1.6);g.beginPath();
     for(let i=0;i<r.n;i+=step){const[a,b]=T(r.pts[i].x,r.pts[i].z);i?g.lineTo(a,b):g.moveTo(a,b);}const[a,b]=T(r.pts[r.n-1].x,r.pts[r.n-1].z);g.lineTo(a,b);g.stroke();}
   g.globalAlpha=1;mapNames(g,T,sc,view);
 }

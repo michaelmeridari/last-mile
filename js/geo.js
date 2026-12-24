@@ -21,7 +21,7 @@ function worldFX(mat,o){
   mat.customProgramCacheKey=()=>'fx'+key+(o.defs||'');
   mat.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,{uTime:FX.time,uNight:FX.night,uRain:FX.rain,uHlP:FX.hlP,uHlD:FX.hlD,uHlI:FX.hlI,uHlL:FX.hlL},o.uniforms||{});
-    const decl=(o.defs||'')+'\nvarying vec3 vWP;uniform float uTime,uNight,uRain,uHlI,uHlL;uniform vec3 uHlP,uHlD;\n';
+    const decl=(o.defs||'')+'\nvarying vec3 vWP,vWR;uniform float uTime,uNight,uRain,uHlI,uHlL;uniform vec3 uHlP,uHlD;\n';
     sh.vertexShader=decl+(o.vert||'')+'\n'+sh.vertexShader
       .replace('#include <begin_vertex>','#include <begin_vertex>\n'+(o.vertMain||''))
       .replace('#include <project_vertex>',`#include <project_vertex>
@@ -29,11 +29,11 @@ function worldFX(mat,o){
       #ifdef USE_INSTANCING
         wp_=instanceMatrix*wp_;
       #endif
-        vWP=(modelMatrix*wp_).xyz; }\n`+(o.vertEnd||''));
+        vWP=(modelMatrix*wp_).xyz;vWR=vWP-cameraPosition; }\n`+(o.vertEnd||''));
     sh.fragmentShader=decl+GLSL_NOISE+GLSL_BEAM+(o.frag||'')+'\n'+sh.fragmentShader
       .replace('#include <color_fragment>','#include <color_fragment>\n'+(o.color||''))
       .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n'+(o.noFlip?'normal=normalize(vNormal);\n':''))
-      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+(o.emissive||'')+(o.beam===false?'':'\n{float gy=abs(normalize(cross(dFdx(vWP),dFdy(vWP))+vec3(1e-9)).y);vec3 bl=diffuseColor.rgb*vec3(1.,.93,.8)*beam(vWP)*mix(.16,1.5,smoothstep(.25,.8,gy));totalEmissiveRadiance+=bl/(1.+max(0.,max(bl.r,max(bl.g,bl.b))-.55)*1.25);}\n'));
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+(o.emissive||'')+(o.beam===false?'':'\n{float gy=abs(normalize(cross(dFdx(vWR),dFdy(vWR))+vec3(1e-9)).y);vec3 bl=diffuseColor.rgb*vec3(1.,.93,.8)*beam(vWP)*mix(.16,1.5,smoothstep(.25,.8,gy));totalEmissiveRadiance+=bl/(1.+max(0.,max(bl.r,max(bl.g,bl.b))-.55)*1.25);}\n'));
   };
   return mat;
 }

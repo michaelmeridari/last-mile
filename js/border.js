@@ -12,6 +12,7 @@ const atLocal=(p,x,z)=>{const dx=x-p.x,dz=z-p.z;return[dx*p.tz-dz*p.tx,dx*p.tx+d
 /* through the lane whose barrier is up for you, and nowhere else */
 function postOpen(x,z){const p=norPost(),q=BORD.pass;if(!p||!q)return false;const[lx]=atLocal(p,x,z);if(Math.abs(lx)>p.H+.6)return false;const a=p.arms.find(a=>a.e===q.e);return lx*q.e>-.4&&a.k>.55;}
 function borderHold(x,z,R,who){let hx=x,hz=z;const m=1.1+R;
+  {const q=LANDX.length&&yuHold(x,z,m,who);if(q)return q;}      /* the great gate of Yunhai: js/am/yunhai.js */
   const h=LANDX.length&&(x>WB.x1-m-8||x<WB.x0+m+8)&&landHold(x,z,m,who);if(h&&h.over)return h;      /* the countries to come: js/lands.js */
   if(h)hx=h.x;else if(x<WB.x0+m)hx=WB.x0+m;else if(x>WB.x1-m)hx=WB.x1-m;if(z>-m&&x<SOUTH_X)hz=-m;if(z>WB.z1-m)hz=WB.z1-m;
   if(!landOpen()||!who){if(z<NZ+m)hz=NZ+m;}
@@ -65,7 +66,7 @@ TILE_HOOKS.push({build(ti,tj){
   if(pos.length){const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));q.setIndex(idx);q.computeVertexNormals();const w=new THREE.Mesh(q,fenceWireMat);w.userData.own=true;g.add(w);}
   return g;}});
 let borderSaid=0;
-function borderTold(x,z){const now=performance.now();if(now-borderSaid<7000||BORD.turn)return;const p=POSTS.find(p=>Math.hypot(p.x-x,p.z-z)<p.H+14);
+function borderTold(x,z){const now=performance.now();if(now-borderSaid<7000||BORD.turn)return;if(LANDX.length&&yuTold(x,z)){borderSaid=now;return;}const p=POSTS.find(p=>Math.hypot(p.x-x,p.z-z)<p.H+14);
   if(LANDX.length&&landTold(p,x,z)){borderSaid=now;return;}
   if(p&&p===norPost()&&landOpen()){if(borderAt()||BORD.pass||HOLD.on)return;borderSaid=now;toast('"One moment, please."',visaOk()?'Stop at the line and show him your '+visaWord():'Stop at the line for a word with him');return;}
   borderSaid=now;if(landOpen()&&inNorvale(x,z-9)){if(Math.abs(z-NZ)>40)toast('Too steep','Nobody gets over those mountains');else toast('That\'s the fence','The way through is the border post on the A5');return;}

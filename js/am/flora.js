@@ -67,13 +67,13 @@ const FLORA_LIVE=new Set(),_fo=new THREE.Object3D(),_fc=new THREE.Color();
 /* stamp a list of {kind,x,y,z,rot,size,tint} into a group whose origin is (ox,oz) */
 function*plantSteps(list,g,ox,oz){
   const by={};for(const it of list){const k=it.kind+'|'+(it.v||0);(by[k]=by[k]||[]).push(it);}
-  for(const k in by){const l=by[k],T=TREES[l[0].kind][l[0].v||0],im=new THREE.InstancedMesh(T.lo,floraMat,l.length);im.frustumCulled=false;im.castShadow=GFX.q>=2;im.userData.lod=T;
+  for(const k in by){const l=by[k],T=TREES[l[0].kind][l[0].v||0],im=new THREE.InstancedMesh(T.lo,T.mat||floraMat,l.length);im.frustumCulled=false;im.castShadow=GFX.q>=2;im.userData.lod=T;
     l.forEach((it,i)=>{_fo.position.set(it.x-ox,it.y,it.z-oz);_fo.rotation.set((it.tilt||0),it.rot,0);const s=it.size/TREE_H[it.kind];_fo.scale.set(s,s*(it.sy||1),s);_fo.updateMatrix();im.setMatrixAt(i,_fo.matrix);
       const t=it.tint||0;_fc.setRGB(1+t*.22,1+t*.05,1-t*.18);im.setColorAt(i,_fc);});
     g.add(im);if(l.length>60)yield;}
 }
 function plantAll(list,g,ox,oz){for(const _ of plantSteps(list,g,ox,oz));}
-function floraLod(g,d){const near=d<(FX.tt?FX.ttj>.3?430:520:FX.dm?380:620);if(g.userData.near===near)return;g.userData.near=near;g.traverse(o=>{if(o.userData.lod)o.geometry=near?o.userData.lod.hi:o.userData.lod.lo;});}
+function floraLod(g,d){const near=d<(FX.tt?FX.ttj>.3?430:520:FX.dm?380:FX.yu?360:620);if(g.userData.near===near)return;g.userData.near=near;g.traverse(o=>{if(o.userData.lod)o.geometry=near?o.userData.lod.hi:o.userData.lod.lo;});}
 
 /* ---- hedges, walls and fences run along lines of points ---- */
 /* pts: [[x,y,z],...] in tile space */
