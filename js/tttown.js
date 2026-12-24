@@ -91,6 +91,10 @@ ttLater(function*(){const S=TTSITES.market,b=new GB(true),r=mulberry(515),W=S.hw
   b.m=null;const m=new THREE.Mesh(b.build(),ttMat);m.castShadow=GFX.q>=2;m.receiveShadow=true;m.position.set(S.x,S.y,S.z);ttStat(m,S.x,S.z,1600);yield;
   const G=new THREE.Group(),L=[];for(const[x,z,k,s]of[[27,-22,'ttacacia',8.5],[-28,22,'ttacacia',9],[28,21,'ttbottle',8],[-1,-23.6,'ttaloe',1.5],[18,-22,'ttaloe',1.4],[-28,-23,'ttbushbanana',2.6],[13,23,'ttbushbanana',2.7]]){L.push({kind:k,x:S.x+x,y:S.y-.1,z:S.z+z,rot:x,v:0,tint:0,size:s});if(s>4)addCirc(S.x+x,S.z+z,k==='ttbottle'?1.1:.3);}G.position.set(S.x,0,S.z);plantAll(L,G,S.x,S.z);G.traverse(o=>{if(o.userData.lod)o.geometry=o.userData.lod.hi;});ttStat(G,S.x,S.z,1200);});
 
+/* the light all those lamps throw on the ground */
+ttLater(()=>{const L=[],S=TTSITES.market;for(const[x,z,s]of[[-9,-14,.8],[8,-14,.8],[-9,-5,.9],[-15,8,.8],[-3,14,.8],[11,9,.8],[-1,0,.8],[-22,-17,.45],[-4,-17,.45],[14,-17,.45],[-22,1,.45],[-4,16,.45]])L.push([S.x+x,S.y,S.z+z,s]);
+  for(const b of TTBLD){const s=Math.sin(b.rot),c=Math.cos(b.rot),d=b.d/2+.5;L.push([b.x+s*d,groundH(b.x+s*d,b.z+c*d),b.z+c*d,.42,b.rot]);}const cx=S.x,cz=S.z,im=new THREE.InstancedMesh(poolG,poolMat,L.length);im.frustumCulled=false;im.renderOrder=2;L.forEach(([x,y,z,s,r],i)=>{_fo.position.set(x-cx,y+.02,z-cz);_fo.rotation.set(0,r||0,0);_fo.scale.set(s,1,s);_fo.updateMatrix();im.setMatrixAt(i,_fo.matrix);});im.position.set(cx,0,cz);ttStat(im,cx,cz,1500);POOLS.add(im);});
+
 /* ---- signs: painted boards, and not many of them ---- */
 function ttBoard(rows,w,h,o){o=o||{};const t=canTex(512,Math.round(512*h/w),(g,W,H)=>{const bg=o.bg||'#efe0bd',fg=o.fg||'#5a2a18';g.fillStyle=bg;g.fillRect(0,0,W,H);for(let i=0;i<5;i++){g.fillStyle='rgba(120,80,40,'+(.05+.03*(i%2))+')';g.fillRect(0,H*i/5,W,H/5-2);}
     /* a zigzag along the top and the bottom */

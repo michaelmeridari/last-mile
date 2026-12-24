@@ -223,7 +223,7 @@ const radioAir=()=>{const x=bodyX(),z=bodyZ();return x>-3700?1:ttAir(x,z,bodyY()
   skyU.top.value.lerp(a.set(0x3a7cbc),k*.5*day*dry);skyU.hor.value.lerp(a.setRGB(.87,.80,.66),k*.5*day*dry*(1-j*.4));skyU.hor.value.lerp(a.setRGB(.93,.47,.20),k*Math.min(1,set)*.62*dry);
   scene.fog.color.copy(skyU.hor.value);const mist=j*smooth(4.6,6.2,h)*smooth(10.2,7.6,h);
   scene.fog.color.lerp(a.setRGB(.50,.58,.47),j*.5*day*dry);scene.fog.color.lerp(a.setRGB(.74,.80,.75),mist*.7);skyU.hor.value.lerp(scene.fog.color,j*.7);
-  scene.fog.far=lerp(scene.fog.far,lerp(lerp(19000,8000,n),lerp(3000,1500,n),j)*(1-rain*.6),k);scene.fog.far=lerp(scene.fog.far,520,mist*.92);scene.fog.near=lerp(scene.fog.near,lerp(lerp(700,200,n),30,j)*(1-rain*.7),k);scene.fog.near=lerp(scene.fog.near,4,mist);
+  scene.fog.far=lerp(scene.fog.far,lerp(lerp(19000,8000,n),lerp(1050,800,n),j)*(1-rain*.6),k);scene.fog.far=lerp(scene.fog.far,210,mist*.94);scene.fog.near=lerp(scene.fog.near,lerp(lerp(700,200,n),24,j)*(1-rain*.7),k);scene.fog.near=lerp(scene.fog.near,4,mist);
   sun.color.lerp(a.set(0xffdca6),k*.5*day);sun.intensity*=1+k*day*dry*(.16-.42*j);hemi.intensity*=1-.20*j*k;hemi.groundColor.lerp(a.setRGB(.74,.55,.36).lerp(cB.setRGB(.34,.44,.24),j),k*.6*day);skyU.sunC.value.copy(sun.color);return n;};}
 
 /* ---- colours: gold grass, red earth, dark green under the trees. The rock is painted by tort() in terrain.js ---- */

@@ -153,7 +153,7 @@ for(const k in TTPLANT){TREES[k]=[];for(let v=0;v<3;v++){const s=k.length*977+v*
 /* is there room for something m metres across here? */
 const ttClear=(x,z,m)=>ttEdge(x,z)>m&&plotFree(x,z,1)&&!PADS_NEAR(x,z,4)&&!ttSiteAt(x,z,3)&&!ttBldAt(x,z).some(b=>dmInside(b,x,z,2));
 TTL_.items=function*(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*TILE,out=[];if(x0>=0)return out;
-  const wild=Math.max(ttWild(x0+250,z0+250),ttWild(x0,z0),ttWild(x0,z0+500)),N=wild>.03?640:250,two=k=>/bush|aloe|termite/.test(k);
+  const wild=Math.max(ttWild(x0+250,z0+250),ttWild(x0,z0),ttWild(x0,z0+500)),N=wild>.03?1150:250,two=k=>/bush|aloe|termite/.test(k);
   const put=(x,z,kind,size,y)=>{const k=.8+rand()*.42;out.push({kind,x,y:y-.12,z,rot:rand()*6.28,v:Math.floor(rand()*(two(kind)?2:3)),tint:rand()*1.2-.6,size:size*k,sy:kind==='ttrock'?.6+.6*rand():1,tilt:kind==='ttrock'?rand()*.3:0});};
   for(let k=0;k<N;k++){if(k%50===49)yield;const x=x0+rand()*TILE,z=z0+rand()*TILE,q=rand(),u=rand();if(x>-12)continue;const j=ttWild(x,z),h=ttRaw(x,z);if(h>900||TTF.cut<.97||TTF.lake>-9)continue;const dry=TTF.dry>.2,e=ttEdge(x,z);if(e<2.6)continue;
     if(ttWater(x,z)!==null||ttWater(x+5,z)!==null||ttWater(x-5,z)!==null||ttWater(x,z+5)!==null||ttWater(x,z-5)!==null)continue;
@@ -217,7 +217,7 @@ function updateTortanya(dt,live){const x=bodyX(),z=bodyZ(),T=TTA;if(x>2600)retur
   if((T.vis=(T.vis+1)%20)===0||Math.hypot(x-(T.vx||0),z-(T.vz||0))>60)for(const s of TTSTAT){s.m.visible=Math.hypot(s.x-x,s.z-z)<s.far;T.vx=x;T.vz=z;}
   if(TTMIST.big){ttSprayTick(TTMIST.big,dt,2600);if(TTMIST.cur)ttSprayTick(TTMIST.cur,dt,700);const b=TTMIST.bow,d=Math.hypot(b.position.x-x,b.position.z-z),day=smooth(7,9,W.hour)*smooth(18,16.5,W.hour)*(1-W.rain);b.visible=d<2200&&d>45&&day>.02;if(b.visible){b.rotation.y=Math.atan2(x-b.position.x,z-b.position.z);b.material.opacity=.20*day*smooth(45,110,d)*smooth(2200,1500,d);}}
   if(TTDROP.im&&(TTDROP.L.length||TTDROP.im.count)){const D=TTDROP;let n=0;D.L=D.L.filter(q=>{q[6]+=dt;q[4]-=9.8*dt;q[0]+=q[3]*dt;q[1]+=q[4]*dt;q[2]+=q[5]*dt;if(q[6]>.9)return false;_fo.position.set(q[0],q[1],q[2]);_fo.rotation.set(0,0,0);_fo.scale.setScalar(1.3-q[6]);_fo.updateMatrix();D.im.setMatrixAt(n++,_fo.matrix);return true;});D.im.count=n;D.im.instanceMatrix.needsUpdate=true;}
-  const here=landOf(x,z)==='tortanya';if(!here){if(T.n)for(const k in T.n)T.n[k].gain.setTargetAtTime(0,audio.ac.currentTime,.5);T.ok=T.okf=null;return;}
+  const here=landOf(x,z)==='tortanya';if(!here){if(T.n)for(const k in T.n)T.n[k].gain.setTargetAtTime(0,audio.ac.currentTime,.5);T.ok=T.okf=null;if(T.net!==undefined&&T.net!==3){T.net=3;$('phNet').textContent='Aldmoor Mobile ▮▮▮';}return;}
   if(live)ttSteady(dt);
   /* through a ford */
   if(live&&!P.foot&&x<-9000){const w=ttWater(x,z),on=w!==null&&w>P.pos.y&&P.v>1.5;if(on){if(!T.ford)sfx('splash',.22+Math.min(.3,P.v*.02));if((TTDROP.t-=dt)<0){TTDROP.t=.05;ttSplash(x,w,z,P.v);}}T.ford=on;}
@@ -225,4 +225,4 @@ function updateTortanya(dt,live){const x=bodyX(),z=bodyZ(),T=TTA;if(x>2600)retur
   if(audio&&audio.ac&&audio.sfxBus){if(!T.n)ttNoiseLoops();const t=audio.ac.currentTime,q=(live&&!W.mute?1:0)*(P.inside?.12:1)*(P.foot?1:.8*(1-.55*clamp(P.v/24,0,1))),h=W.hour,L=TTRIV[0],D=Math.hypot(x-L.x,z-L.z,(y-L.y)*.6),d2=Math.hypot(x-TTCUR.x,z-TTCUR.z+6),rv=TTLG.get(ttLk(x,z));let r=0;if(rv)for(const e of rv)if(e.L.k!=='wadi'){const n=ttNear(e,x,z);const p=e.L.pts[n.i];r=Math.max(r,smooth(e.L.k==='stream'?26:70,3,Math.hypot(n.d-p.hw,(y-p.y)*.8))*(e.L.k==='stream'?.10:.16));}
     const S=(k,v)=>T.n[k].gain.setTargetAtTime(v*q,t,.35),day=smooth(5,7,h)*smooth(20,18.5,h);S('roar',1.05*Math.pow(smooth(1500,30,D),2.6)+.55*Math.pow(smooth(260,8,d2),2)+r);S('hiss',.42*Math.pow(smooth(420,40,D),2)+.34*Math.pow(smooth(110,6,d2),2)+r*.55);S('bug',(.10*j*(.45+.55*day)+.025*(1-j)*smooth(9,12,h)*smooth(18,16,h))*(1-W.rain*.8));S('frog',.10*j*(1-day));}
   /* one dry line, the first time the signal goes */
-  if(!live)return;const a=ttAir(x,z,y);if(a<.05&&T.air>=.05&&radio.freq>=OFF_BELOW&&!P.foot&&!told('ttstatic'))toast('The radio gives up','Try the high ground. Somebody left aerials on some of it');if(a>.5&&T.air<.2&&x<-5200&&!told('ttair'))toast('Signal','Four bars, and nobody for miles to ring');T.air=a;}
+  if(!live)return;const a=ttAir(x,z,y),nb=a>.75?3:a>.45?2:a>.15?1:0;if(T.net!==nb){T.net=nb;$('phNet').textContent=nb?'Aldmoor Mobile '+'▮▮▮'.slice(0,nb)+'▯▯▯'.slice(nb):'No signal';}if(a<.05&&T.air>=.05&&radio.freq>=OFF_BELOW&&!P.foot&&!told('ttstatic'))toast('The radio gives up','Try the high ground. Somebody left aerials on some of it');if(a>.5&&T.air<.2&&x<-5200&&!told('ttair'))toast('Signal','Four bars, and nobody for miles to ring');T.air=a;}
