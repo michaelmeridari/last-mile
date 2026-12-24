@@ -520,6 +520,32 @@ function cutOut(polys,Q,nf){const out=[];let ar=0;for(let i=0;i<Q.length;i++){co
 /* the pavements along one piece of road, both sides: trimmed off wherever another road's carriageway runs, sharing the
    corners with other pavements, with upright faces along the kerb and round every cut end */
 const PV=3,KB=.2;ROADS.forEach((r,i)=>r.ix=i);
+/* where a street turns into a paved one in the middle of a crossroads, its tarmac carries on to the far side of the crossing. r.apron: how far, off each end */
+for(const r of ROADS){if(r.cls==='pedestrian'||r.closed||r.tunnel)continue;for(const e of[0,1]){const p=r.pts[e?r.n-1:0],hx=p.tx*(e?1:-1),hz=p.tz*(e?1:-1);if(!ROADS.some(o=>o.cls==='pedestrian'&&[0,o.n-1].some(k=>Math.hypot(o.pts[k].x-p.x,o.pts[k].z-p.z)<9)))continue;
+   let L=0;for(const o of ROADS){if(o===r)continue;for(let i=1;i<o.n;i++){const a=o.pts[i-1],b=o.pts[i];if(Math.abs(a.x-p.x)>25||Math.abs(a.z-p.z)>25||Math.abs(a.tx*hx+a.tz*hz)>.6||Math.abs(a.y-p.y)>2)continue;const q=segDist(p.x,p.z,[a.x,a.z],[b.x,b.z]);if(q.d>8)continue;const al=(lerp(a.x,b.x,q.t)-p.x)*hx+(lerp(a.z,b.z,q.t)-p.z)*hz;L=Math.max(L,al+Math.max(o.half,r.half));}}
+   if(L>.3)(r.apron=r.apron||[0,0])[e]=Math.min(L,16);}}
+const apronQuad=(r,e,m)=>{const p=r.pts[e?r.n-1:0],d=(e?1:-1)*r.apron[e],w=r.half+(m||0),at=(l,u)=>[p.x+p.tx*u-p.tz*l,p.z+p.tz*u+p.tx*l];return[at(-w,0),at(-w,d),at(w,d),at(w,0)];};
+/* every bit of proper road, not paving, by the spot (x,z) at height y: corners [x,z] of each piece of carriageway */
+function tarmacNear(x,z,y,self){const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S))||[],out=[],done=new Set(),at=(p,w)=>[p.x-p.tz*w,p.z+p.tx*w];
+  for(let k=0;k<l.length;k+=2){const o=l[k],j=l[k+1],c=o.pts[j-1],d=o.pts[j];if(o===self||o.cls==='pedestrian'||o.tunnel)continue;if(Math.abs((c.y+d.y)/2-y)<2.5&&!(o.stub&&(j-1>=o.stub[1]||j<=o.stub[0])))out.push([at(c,-o.half),at(d,-o.half),at(d,o.half),at(c,o.half)]);
+    if(o.apron&&!done.has(o)){done.add(o);for(const e of[0,1])if(o.apron[e]&&Math.abs(o.pts[e?o.n-1:0].y-y)<2.5)out.push(apronQuad(o,e));}}
+  return out;}
+/* paving with the tarmac cut out of it; the edges it leaves are marked for a kerbstone */
+const tarmacOut=(G,x,z,y,self)=>{for(const Q of tarmacNear(x,z,y,self)){if(!G.length)break;G=cutOut(G,Q,1);}return G;};
+/* polygons of paving [x,y,z,u,s,f] as a mesh, with a flush kerbstone along the marked edges, and a face down behind it */
+function pavingMesh(G,mat,O){const pos=[],rd=[],kp=[],kr=[],fp=[],out=[],put=(A,q,uv)=>{for(const p of q){A.push(p[0]-O[0],p[1],p[2]-O[1]);if(uv)uv.push(p[3],p[4]);}};
+  for(const P of G){let ar=0;P.forEach((p,k)=>{const q=P[(k+1)%P.length];ar+=p[0]*q[2]-q[0]*p[2];});if(Math.abs(ar)<.01)continue;const up=ar>0;
+    for(let k=2;k<P.length;k++)put(pos,up?[P[0],P[k],P[k-1]]:[P[0],P[k-1],P[k]],rd);
+    P.forEach((p,k)=>{const q=P[(k+1)%P.length],l=Math.hypot(q[0]-p[0],q[2]-p[2]);if(p[5]!==1||l<.05)return;const nx=-(q[2]-p[2])/l*(up?1:-1)*.2,nz=(q[0]-p[0])/l*(up?1:-1)*.2,s=(p[0]+p[2])*.7,V=(v,i,t)=>[v[0]+(i?nx:0),v[1]+.03,v[2]+(i?nz:0),i?.18:.02,t],a=V(p,0,s),b=V(q,0,s+l),c=V(q,1,s+l),d=V(p,1,s);put(kp,up?[a,c,b,a,d,c]:[a,b,c,a,c,d],kr);
+      const F=(v,y)=>[v[0],v[1]+y,v[2]];put(fp,[F(p,.03),F(q,.03),F(q,-.5),F(p,.03),F(q,-.5),F(p,-.5)]);});}
+  const mk=(A,m,uv)=>{if(!A.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));if(uv)g.setAttribute('rd',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.position.set(O[0],0,O[1]);o.updateMatrix();o.receiveShadow=!!uv;out.push(o);};
+  mk(pos,mat,rd);mk(kp,kerbMat,kr);mk(fp,kerbFace);return out;}
+/* a paved street: not where it lies over another one, nor where a road goes over it */
+function pedPiece(r,i0,i1){const P=r.pts,H=r.half,at=(p,l)=>[p.x-p.tz*l,p.z+p.tx*l],out=[];
+  for(let i=i0+1;i<=i1;i++){const A=P[i-1],B=P[i],V=(p,l)=>{const q=at(p,l);return[q[0],p.y+.04,q[1],l,p.s,0];},mx=(A.x+B.x)/2,mz=(A.z+B.z)/2;let G=[[V(A,-H),V(A,H),V(B,H),V(B,-H)]];
+    const l=NG.get(Math.floor(mx/NG_S)+','+Math.floor(mz/NG_S))||[];for(let k=0;k<l.length&&G.length;k+=2){const o=l[k];if(o.cls!=='pedestrian'||o.ix>=r.ix)continue;const c=o.pts[l[k+1]-1],d=o.pts[l[k+1]];G=cutOut(G,[at(c,-o.half),at(d,-o.half),at(d,o.half),at(c,o.half)],0);}
+    out.push(...tarmacOut(G,mx,mz,A.y,r));}
+  return pavingMesh(out,ROADMATS.pedestrian,[P[i0].x,P[i0].z]);}
 function pavePiece(r,i0,i1){
   const P=r.pts,top=[],rd=[],face=[],at=(p,l)=>[p.x-p.tz*l,p.z+p.tx*l];
   for(let i=i0+1;i<=i1;i++){if(r.stub&&(i-1>=r.stub[1]||i<=r.stub[0]))continue;const a=P[i-1],b=P[i],my=(a.y+b.y)/2,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,R=r.half+PV+6,cars=[],pavs=[];
@@ -527,6 +553,7 @@ function pavePiece(r,i0,i1){
     for(let k=0;k<l.length;k+=2){const o=l[k];if(o===r)continue;const j=l[k+1],c=o.pts[j-1],d=o.pts[j],w=o.half+PV+R;if(o.stub&&(j-1>=o.stub[1]||j<=o.stub[0]))continue;if(Math.min(c.x,d.x)>mx+w||Math.max(c.x,d.x)<mx-w||Math.min(c.z,d.z)>mz+w||Math.max(c.z,d.z)<mz-w||Math.abs((c.y+d.y)/2-my)>2)continue;
       cars.push([at(c,-o.half),at(d,-o.half),at(d,o.half),at(c,o.half)]);
       if(o.pave&&o.pave[Math.floor((j-1)/60)]&&o.ix<r.ix)for(const s of[-1,1])pavs.push([at(c,s*o.half),at(d,s*o.half),at(d,s*(o.half+PV)),at(c,s*(o.half+PV))]);}
+    for(const o of new Set(l.filter((_,k)=>k%2===0)))if(o!==r&&o.apron)for(const e of[0,1])if(o.apron[e])cars.push(apronQuad(o,e));
     for(const s of[-1,1])for(const kerb of[1,0]){const u0=kerb?0:KB,u1=kerb?KB:PV,yo=kerb?.168:.16,V=(p,u,f)=>{const q=at(p,s*(r.half+u));return[q[0],p.y+yo,q[1],u,p.s,f];};
       const e0=i===1||!(r.pave[Math.floor((i-2)/60)])?1:0,e1=i===r.n-1||!(r.pave[Math.floor(i/60)])?1:0;
       let L=[[V(a,u0,e0),V(a,u1,kerb?0:1),V(b,u1,e1),V(b,u0,kerb?1:0)]];
@@ -542,11 +569,12 @@ const furnMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x
 for(const r of ROADS){
   const P=r.pts,CH=60;     /* pieces of ~500 m so the camera can skip what's behind it */
   for(let i0=0;i0<r.n-1;i0+=CH){const i1=Math.min(r.n-1,i0+CH);
-    if(!r.noMesh)roadPiece(P,i0,i1,r.half,()=>{if(r.stub)return stubbed(r,i0,i1);if(r.cls==='slip')return slipPiece(r,i0,i1);const m=ribbon(P,i0,i1,-r.half,r.half,r.cls==='roundabout'?.065:.04,ROADMATS[r.mat||r.cls],true);m.receiveShadow=true;return m;});
+    if(!r.noMesh)roadPiece(P,i0,i1,r.half,()=>{if(r.stub)return stubbed(r,i0,i1);if(r.cls==='pedestrian')return pedPiece(r,i0,i1);if(r.cls==='slip')return slipPiece(r,i0,i1);const m=ribbon(P,i0,i1,-r.half,r.half,r.cls==='roundabout'?.065:.04,ROADMATS[r.mat||r.cls],true);m.receiveShadow=true;return m;});
     /* pavements with kerbs in town */
     if(r.cls==='street'||r.cls==='link'&&r.mat==='street'||((r.cls==='a'||r.cls==='b'||r.cls==='ring'||r.cls==='dual')&&PLACES.some(pl=>pl.type!=='village'&&Math.hypot(P[i0].x-pl.x,P[i0].z-pl.z)<pl.R*.9))){
       (r.pave=r.pave||[])[i0/CH]=1;}
   }
+  if(r.apron)for(const e of[0,1])if(r.apron[e]){const p=P[e?r.n-1:0],k=(e?1:-1)*r.apron[e],q={...p,x:p.x+p.tx*k,z:p.z+p.tz*k,s:p.s+k};roadPiece(P,e?r.n-1:0,e?r.n-1:0,16,()=>{const m=ribbon(e?[p,q]:[q,p],0,1,-r.half,r.half,.04,ROADMATS[r.mat||r.cls],true);m.receiveShadow=true;return m;});}
   /* bridges: deck, parapets and piers wherever the road is well above the ground */
   let i=0;while(i<r.n&&!r.rope){if(!P[i].br){i++;continue;}let j=i;while(j<r.n-1&&P[j+1].br)j++;
     const a=Math.max(0,i-1),b=Math.min(r.n-1,j+1),par=[],pw=r.pave&&r.pave[Math.floor((i+j)/2/CH)]?PV:0;      /* pw: a pavement on either side goes over the bridge too, and the parapet's outside it */
@@ -609,13 +637,15 @@ for(const r of ROADS)if(r.cls==='roundabout')roadPiece(r.pts,0,r.n-1,r.half,()=>
    const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setAttribute('rd',new THREE.Float32BufferAttribute(rd,2));q.setIndex(idx);q.computeVertexNormals();const m=new THREE.Mesh(q,ROADMATS.a);m.receiveShadow=true;
    for(let i=1;i<r.n-1;i++){const u=w(i)-r.half-.7;if(u<.5)continue;const p=P[i],d=r.taper[0]>r.taper[1]?1:-1,l0=r.half+.35,at=(l,f)=>[p.x-p.tz*s*l+p.tx*f,p.y+.06,p.z+p.tx*s*l+p.tz*f];g.quad(at(l0,d*u*.7),at(l0+u,0),at(l0+u,.5),at(l0,d*u*.7+.5),0xdcdcd6);}
    return g.k?[m,new THREE.Mesh(g.build(),W)]:m;});}
-/* pedestrian squares: a level paved area over the whole of each one */
+/* pedestrian squares: a level paved area over the whole of each one, and tarmac with a kerbstone either side wherever a road goes over it */
 {const mat=roadMatFor('pedestrian');mat.polygonOffset=true;mat.polygonOffsetFactor=-1;mat.polygonOffsetUnits=-3;ROADMATS.square=mat;
  for(const P0 of PEDS){let cx=0,cz=0,r=0;for(const p of P0){cx+=p[0]/P0.length;cz+=p[1]/P0.length;}for(const p of P0)r=Math.max(r,Math.hypot(p[0]-cx,p[1]-cz));
    const near=roadAt(cx,cz);const h=near&&near.d<r?near.y:rawH(cx,cz);addPad(cx,cz,r,h-.05);PADS[PADS.length-1].square=true;
-   const sh=new THREE.Shape(P0.map(p=>new THREE.Vector2(p[0],-p[1])));const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);
-   const pos=g.attributes.position,rd=[];for(let i=0;i<pos.count;i++)rd.push(pos.getX(i),pos.getZ(i));g.setAttribute('rd',new THREE.Float32BufferAttribute(rd,2));
-   const m=new THREE.Mesh(g,mat);m.position.y=h+.02;m.receiveShadow=true;scene.add(m);}}
+   roadPiece([{x:cx,z:cz}],0,0,r,()=>{const S=30,out=[];
+     for(let x=Math.floor((cx-r)/S)*S;x<cx+r;x+=S)for(let z=Math.floor((cz-r)/S)*S;z<cz+r;z+=S){let Q=[[x,z],[x+S,z],[x+S,z+S],[x,z+S]];
+       for(let k=0;k<P0.length&&Q.length;k++){const a=P0[k],b=P0[(k+1)%P0.length],sd=p=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]),sg=Math.sign(sd([cx,cz])),o=[];for(let q=0;q<Q.length;q++){const u=Q[q],v=Q[(q+1)%Q.length],du=sd(u)*sg,dv=sd(v)*sg;if(du>=0)o.push(u);if(du>=0!==dv>=0){const t=du/(du-dv);o.push([u[0]+(v[0]-u[0])*t,u[1]+(v[1]-u[1])*t]);}}Q=o;}
+       if(Q.length>2)out.push(...tarmacOut([Q.map(p=>[p[0],h+.02,p[1],p[0],p[1],0])],x+S/2,z+S/2,h,null));}
+     return pavingMesh(out,mat,[cx,cz]);});}}
 const NET_LEN=ROADS.reduce((s,r)=>s+r.len,0);
 
 /* road meshes further off than the streamed land would hang in the air over the distant view, so only the near ones are drawn.
