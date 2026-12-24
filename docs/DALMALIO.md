@@ -44,3 +44,14 @@ Coordinates here are map km (east, north). World x = east*1000, z = -north*1000.
 - Later: homes, shops, clothes and goods, jobs (gelateria, boat, vineyard, go-karts), radio stations.
 Prefix every new top-level name with dm / DM so nothing clashes. Lists in co-op messages and saved games must be numbered independently of what has been built.
 Commit often on your own branch; don't push; don't touch main. If you must edit a shared file keep the change small and say so in your report.
+
+# Work and play in Dalmalio
+- js/dmwork.js (light, in index.html after dj.js, so job numbers never depend on what's been fetched): who you work for, messages, map badges, phone lines. The two shifts are
+  'gelato' and 'pots'. Karts and grapes aren't shifts.
+- js/dmgelato.js (DMGE): Gelateria Pia, a kiosk at world (38403,-7484) on the front, about 5.6 by 3.5 m, with a table each side; customers use the ground 5 m to the sea side of it.
+  Also dmgRing(id,x,y,z,r,how): the gold ring on whatever's to be done next. Ask for it every frame you want it.
+- js/dmboat.js (DMBO): two boats at the end of the marina jetty (berths at (38890,-7315) and (38912,-7315)), eight pots a round, east or west in turn. DMBT.walls is what a boat
+  can't go through, DMBT.land where else it can tie up: add to those if you build anything in the water.
+  Also DMRD: being carried by anything that moves. A new vehicle is one object in DMRD.kinds (the top of the file says what's in it); it travels in the co-op message as DM.v.
+- js/dmkart.js (DMKA): Pista Portamare, all of DMSITES.kart. DMKT.line is the middle of the track; everything else is worked out from it.
+- js/dmgrape.js (DMGR): the vat at (37842,-14990), in the south west of DMSITES.winery. It takes up about 8 by 7 m; the rest of that site is still free.

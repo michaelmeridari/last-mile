@@ -279,4 +279,4 @@ addLand({k:'dalmalio',name:'Dalmalio',...DMB,flag:[0x2f6fb0,0xf4f1e6,0xc8643c],r
   /* put back on your feet at the depot in Portamare, with the bike in its yard */
   stuck(){const l=LOCS.find(l=>l.depotName==='Portamare Depot'),c=l&&COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-l.x,c.cz-l.z)<60);return!!l&&dmDrop(c?c.cx:l.x,c?c.cz:l.z,c?Math.atan2(-c.s.ox,-c.s.oz):l.yaw,l.y);},
   plate:[0x2f6fb0,0xf4f1e6],roads:dalmalioRoads,plots:()=>dmPlots(),row:()=>null,
-  files:['js/dmland.js','js/dmtown.js','js/dmsquare.js','js/dmcoast.js','js/dmsigns.js','js/dmpark.js','js/dmrides.js','js/dmfun.js','js/dmghost.js','js/dmshows.js','js/dmcars.js','js/dmanimals.js'],stubs:{updateDalmalio(){}}});
+  files:['js/dmland.js','js/dmtown.js','js/dmsquare.js','js/dmcoast.js','js/dmsigns.js','js/dmpark.js','js/dmrides.js','js/dmfun.js','js/dmghost.js','js/dmshows.js','js/dmcars.js','js/dmanimals.js','js/dmgelato.js','js/dmboat.js','js/dmkart.js','js/dmgrape.js'],stubs:{updateDalmalio(){}}});
