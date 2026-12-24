@@ -53,7 +53,7 @@ function thHallBits(H){const s=H.s,g=H.sh.inner,X1=TH.HW-TH.I,Z1=TH.HD-TH.I,CH=T
   for(let i=0;i<36;i++){const w=X1*2/36,x=-X1+i*w;b.tri([x,3.86,-Z1+.012],[x+w,3.86,-Z1+.012],[x+w/2,4.22,-Z1+.012],i%2?0x1f7f7c:0xb24a2a);b.tri([x+w,4.24,-Z1+.012],[x,4.24,-Z1+.012],[x+w/2,3.88,-Z1+.012],i%2?0xe2a22e:0xefe0bd);}
   g.add(new THREE.Mesh(b.build(),homeMat({ch:CH,amb:HALLSTY.tortanya.amb,lamp:0xffe0b0,lamps:[[0,3.5,1.2,1.15],[-s*8.3,2.9,0,.95],[s*8.3,2.7,4.9,.85],[0,3.4,6.4,.6],[-s*7,3.1,-6.4,.8]],win:[[-8.2,2.1,7.2,1],[0,1.6,7.3,1.1],[8.2,2.1,7.2,1]]})));for(const q of b.solids)shellSolid(H.sh,q);}
 
-Object.assign(HALLINFO,{tortanya:{map:'Tortanya',motto:'mostly not finished yet',
+Object.assign(HALLINFO,{tortanya:{get:'No visa. West along the M1 or the A2, with a full tank and some water.',map:'Tortanya',motto:'mostly not finished yet',
   hello:'"You found us! Sit down, drink something. The map\'s right about the big things."',
   away:'"Tortanya! One town, then nothing, then everything. Take water, and tell somebody where you\'re going."',
   tip:'"Any of these. But one at a time, and be back before dark. The animals have right of way. So has the road, if you find it."',

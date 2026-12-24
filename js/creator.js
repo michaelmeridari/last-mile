@@ -11,7 +11,7 @@ const NATS=[
   {k:'aldmoor',say:'Moors, motorways and tea. It\'s brightening up later. It always is.',inn:'The Lantern',town:'Aldbury',pick:''},
   {k:'norvale',say:'Mountains, snow, and cows with right of way. Bring a jumper.',inn:'The Golden Chamois',town:'Varnholt',pick:'norvale'},
   {k:'dalmalio',say:'Sea, lemons and friendly hooting. Lunch takes as long as it takes.',inn:'The Rondine',town:'Portamare',pick:'dalmalio'},
-  {k:'tortanya',say:'One town, one road, and a great deal of everything else. Bring water.',inn:'The Long Verandah',town:'Halumeca',pick:'tortanya'}];
+  {k:'tortanya',say:'One town, one road, and a great deal of everything else. Bring water.',inn:'The Long Verandah',town:'Halumeca',pick:'tortanya',ask:true}];   /* ask: nobody starts there. You go, and ask at the town hall */
 const natOf=k=>NATS.find(n=>n.k===k)||NATS[0],NATKEY=[null,'norvale','dalmalio','tortanya'];
 const natSay=s=>{const k=s&&NATKEY[s.na];return k?LANDS[k].name+' · ':'';};
 const natFlag=k=>{const c=LANDS[k].flag.map(q=>'#'+q.toString(16).padStart(6,'0'));return`linear-gradient(90deg,${c[0]} 33.3%,${c[1]} 33.3% 66.6%,${c[2]} 66.6%)`;};
@@ -71,7 +71,7 @@ function openMaker(mode){if(MKR.on||ST.on)return;const I=$('mkIn'),look=LOOK.sli
   mkGroup('beard','Beard',mine('beard').map(i=>[i,BEARDS[i].n]),()=>D.look[7],v=>put(7,v),{view:'beard'});
   mkGroup('bike','Your bike',BIKECOLS.map((c,i)=>[i,c[0],hex(c[1])]).filter(q=>q[0]<8||NVX.cols.has(q[0])||q[0]===COOP.col),()=>D.col,v=>{D.col=v;},{name:1,view:'helmet'});
   mkGroup('plate','Number plate',[[true,'Your name'],[false,'A number']],()=>D.plate,v=>{D.plate=v;},{name:1,cls:'pl',words:v=>plateWords(D.name,v)});
-  if(mode==='new')mkGroup('nat','Where you\'re from, and where you start',NATS.map(n=>[n.k,LANDS[n.k].name]),()=>D.nat,v=>{D.nat=v;},{wide:1,cards:(b,v)=>{const n=natOf(v),f=hmk('i');f.style.background=natFlag(v);b.append(f,hmk('b','',LANDS[v].name),hmk('span','',n.say),hmk('small','','You wake up at '+n.inn.replace(/^The/,'the')+', '+n.town));}});
+  if(mode==='new')mkGroup('nat','Where you\'re from, and where you start',NATS.filter(n=>!n.ask).map(n=>[n.k,LANDS[n.k].name]),()=>D.nat,v=>{D.nat=v;},{wide:1,cards:(b,v)=>{const n=natOf(v),f=hmk('i');f.style.background=natFlag(v);b.append(f,hmk('b','',LANDS[v].name),hmk('span','',n.say),hmk('small','','You wake up at '+n.inn.replace(/^The/,'the')+', '+n.town));}});
   mkMark();$('mkOv').hidden=false;I.scrollTop=0;
   if(!ST.look)ST.look=LOOK.slice();try{const R=styleRig();$('mkView').prepend(R.r.domElement);}catch(_){}
   /* on a phone, going straight to the name would throw the keyboard up over everything */

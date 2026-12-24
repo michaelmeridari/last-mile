@@ -2,13 +2,13 @@
    One entry to a country, by its key in LANDS. Everything here has to be in the game: check before adding.
      map, motto    the words along the top of the wall map
      hello         what the person at the desk says to you; away: what's said about it in another country's hall; tip: over the list
-     about         a few short lines
+     about         a few short lines; get: how you come there from the other countries
      special       what's worth the trip: t name, w a few words for the map, s a sentence, icon a key of PLG (places.js), and where:
                      find   part of the name it has on the phone's map (k: of that kind only), so if it moves this follows
                      at     or a spot, [x,z] in metres. The GPS takes you to the road beside it
    Adding Tortanya: one more entry, a line in HALL_AT and its colours in HALLSTY (js/townhall.js). Up to ten sights fit the map. */
 const HALLINFO={
- aldmoor:{map:'The Kingdom of Aldmoor',motto:'mild, with outbreaks of tea',
+ aldmoor:{get:'No visa, whoever you are. The M1 runs through the middle, and the train from Varnholt comes in at Larch Cross.',map:'The Kingdom of Aldmoor',motto:'mild, with outbreaks of tea',
   hello:'"Hello, you! First time? Doesn\'t matter. Leaflets are free, and so is my opinion."',
   away:'"Aldmoor! Lovely. Green all over. Pack for every season and you\'ll meet them by lunchtime."',
   tip:'"Right, here\'s where I\'d go. In this order, if the weather holds. It won\'t."',
@@ -23,7 +23,7 @@ const HALLINFO={
    {t:'The Velvet Gasket',w:'Dancing, after dark',s:'Aldbury\'s nightclub. Dance, or ask Roz for a go on the decks.',icon:'club',find:/^The Velvet Gasket/},
    {t:'Vesuvia\'s',w:'Pizza, and a job if you\'re quick',s:'Eat one, or roll up your sleeves and make them. Vee will tell you what she thinks either way.',icon:'pizza',find:/^Vesuvia/},
    {t:'The train to Norvale',w:'From Larch Cross, under a mountain',s:'Larch Cross to Varnholt on the Marmot Line, with your bike in the van. Get your visa sorted first.',icon:'station',find:/^Larch Cross Station/}]},
- norvale:{map:'Norvale',motto:'mostly up, then down again',
+ norvale:{get:'You need a visa: from the embassy in Aldbury, or the small offices at the border and Larch Cross station. Then the N1, or the train.',map:'Norvale',motto:'mostly up, then down again',
   hello:'"Welcome! You made it up the hairpins. Sit, breathe. The air is free, we have plenty."',
   away:'"Norvale? Take a jumper. Take two. And be polite to the cows, they\'re consulted on planning."',
   tip:'"All of these are worth it. Some of them are uphill. All right, all of them are uphill."',
@@ -39,7 +39,7 @@ const HALLINFO={
    {t:'The Golden Chamois',w:'A bed with a view of the lake',s:'The hotel. Feather beds, a hot bath, and mountains where other hotels have a car park.',icon:'hotel',find:/^The Golden Chamois/},
    {t:'Tindal and the pass',w:'Hairpins, ibex, one café',s:'The road everybody comes for. Look up for ibex and eagles, but not in the bends. In the bends, look at the bends.',icon:'cafe',find:/^The Pass Café/},
    {t:'Chalets',w:'For sale, or just for looking at',s:'Chalet Abendrot is the one with the balcony. You can buy it, if parcels have been good to you.',icon:'home',at:[22704,-27640],name:'Chalet Abendrot',find:/Chalet Abendrot/}]},
- dalmalio:{map:'Dalmalio',motto:'open in the morning, and again later',
+ dalmalio:{get:'No visa. East along the M1 until it smells of lemons, or by the coast road from Saltby Lane.',map:'Dalmalio',motto:'open in the morning, and again later',
   hello:'"Ciao! Sit, sit. You\'re pale. We can fix that. Have a lemon."',
   away:'"Dalmalio! Sun, sea, and lunch from twelve until it\'s finished. No visa, just wave at the officer."',
   tip:'"Go slowly. It\'s hot, and the good things don\'t run away. The goats, sometimes."',
