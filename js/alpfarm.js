@@ -41,6 +41,8 @@ soon(at,function*(){const S=1.5,[cx,cz]=AF.c,R=AF.r,n=Math.ceil(2*R/S)+1,x0=cx-R
         pos.push(x-o.x,h+.012-.05*smooth(.8,.3,Math.abs(O[k])),z-o.z);nor.push(-hx/l,.8/l,-hz/l);col.push(.695-.6*Math.max(.82*smooth(1.15,.35,Math.abs(O[k])),trodAt(x,z)),.74,.8);aF.push(-3);if(i&&k){const a=(i-1)*N+k-1,c=i*N+k-1;idx.push(a,a+1,c,a+1,c+1,c);}}});
     const g=new THREE.BufferGeometry();for(const[k,A,q]of[['position',pos,3],['normal',nor,3],['color',col,3],['aF',aF,1]])g.setAttribute(k,new THREE.Float32BufferAttribute(A,q));g.setIndex(idx);const M=new THREE.Mesh(g,terrainMat);M.position.set(o.x,0,o.z);M.receiveShadow=true;nvBig(M);yield;}});
 /* ================= 2. the barn: four boxes with a hay loft over them ================= */
+/* cowbells on a rail, as HFN.bells() but out of doors */
+const bells=(p,x,y,z,n)=>{for(let k=0;k<n;k++){const q=x-n*.13+.13+k*.26,s=1.15-k*.1;p.box(q-.035*s,y-.12*s,z-.01,q+.035*s,y+.04,z+.01,[0xa83a30,0x2c4a68,0x2f5a4a][k%3],true);p.tube([q,y-.12*s,z],[q,y-.30*s,z],.05*s,.095*s,10,0xc09a48);p.tube([q,y-.29*s,z],[q,y-.34*s,z],.022*s,.022*s,6,0x8a6a2a,true);}};
 const SN2=0xcfd8e6,hay=(C,x,y,z)=>C.setRGB(.70,.58,.29).multiplyScalar(.74+.44*vnoise(x*11+30,y*13+z*9));
 const bale=(p,x,y,z,ry)=>{const m=new THREE.Matrix4().makeRotationY(ry||0).setPosition(x,y+.21,z);p.geo(new THREE.BoxGeometry(.98,.42,.50),hay,m);for(const o of[-.22,.22])for(const e of[-.255,.255]){const v=new THREE.Vector3(o,0,e).applyMatrix4(m);p.box(v.x-.012,y,v.z-.012,v.x+.012,y+.425,v.z+.012,0x9a4a2a,true);}};
 soon(at,function*(){const p=new GB(),q=new GB(true),B=[19,-14],r=mulberry(77),H=2.75,D=8,RE=0x7a2430,CR=0xe6dcc6;
@@ -67,7 +69,7 @@ soon(at,function*(){const p=new GB(),q=new GB(true),B=[19,-14],r=mulberry(77),H=
   fr(p);p.box(8.2,3.0,-.06,9.9,4.75,.02,0x2a1e14,true);for(const x of[8.15,9.95])p.box(x-.06,2.95,-.12,x+.06,4.85,.02,DK,true);p.geo(new THREE.SphereGeometry(1,14,9),(C,x,y,z)=>hay(C,x*6,y*6,z*6),new THREE.Matrix4().makeScale(.75,.62,.42).setPosition(9.05,3.32,.02));p.box(9.0,5.05,-1.5,9.12,5.19,.4,DK,true);p.tube([9.06,5.05,-1.35],[9.06,3.9,-1.35],.012,.012,5,0xb09a70);p.tube([9.06,3.9,-1.35],[9.06,3.72,-1.35],.05,.05,8,IR,true);
   for(let k=0;k<=5;k++){const x=lerp(.12,18.88,k/5);p.box(x-.09,0,-1.12,x+.09,H,-.94,DK);p.tube([x,H-.55,-1.03],[x,H-.02,-.35],.045,.045,5,DK);}
   /* over the hay, crossed skis would be showing off. Cowbells aren't */
-  p.m=null;HFN.bells(Object.assign(p,{st(){}}),16.8,2.45,-13.86,0,4);
+  p.m=null;bells(p,16.8,2.45,-13.86,4);
   put(p);put(q,blockMat);yield;
   /* names, a lamp over every other door, and the light inside */
   for(let n=0;n<4;n++){const b=hyCanvas(1.02,.34,384,128,.22),[u]=HSITE.alp.box(n),[x,z]=W(u,-13.965);b.m.position.set(x,Y+.72,z);b.m.rotation.y=rot;own(b.m);AFB.boards.push(b);solid(u-1.8,u+1.8,-22,-13.88);}
@@ -100,7 +102,7 @@ soon(at,function*(){const p=new GB(),r=mulberry(31);
   put(p);yield;
   /* how the place is found: a board where the lane leaves the main road, one over the yard, and a finger post for the walkers */
   {const L=AF.lane,a=L.pts[4],o=L.half+2.1,s=1,x=a.x+a.tz*s*o,z=a.z-a.tx*s*o,b=signBoard('OBERTRAB','#fbf2da','#7a2434',2.6,.62,1.5,[-1.15,1.15]);b.position.set(x,groundH(x,z)-.05,z);b.rotation.y=Math.atan2(-a.tx,-a.tz);own(b);const c=signBoard('horses \u00b7 hay \u00b7 hot water','#fbf2da','#4a2c1c',2.6,.34,1.12,[]);c.position.copy(b.position);c.rotation.y=b.rotation.y;own(c);for(const e of[-1.15,1.15])addCirc(x+Math.cos(b.rotation.y)*e,z-Math.sin(b.rotation.y)*e,.12);
-   const e=L.pts[L.n-3],q=new GB(),h=L.half+.8;for(const k of[-1,1])q.tube([k*h,-.8,0],[k*h,4.2,0],.13,.11,8,DK);q.box(-h-.5,4.0,-.12,h+.5,4.26,.12,DK,true);q.box(-h-.55,4.26,-.17,h+.55,4.36,.17,SN2,true);HFN.bells(Object.assign(q,{st(){}}),-1.55,3.86,.02,0,2);q.m=null;const m=new THREE.Mesh(q.build(),furnMat);m.position.set(e.x,groundH(e.x,e.z)+.2,e.z);m.rotation.y=Math.atan2(-e.tx,-e.tz);m.castShadow=true;own(m);const n=signBoard('OBERTRAB','#fbf2da','#7a2434',3.0,.62,0,[]);n.position.set(e.x,m.position.y+3.22,e.z);n.rotation.y=m.rotation.y;own(n);for(const k of[-1,1])addCirc(e.x-e.tz*k*h,e.z+e.tx*k*h,.16);}
+   const e=L.pts[L.n-3],q=new GB(),h=L.half+.8;for(const k of[-1,1])q.tube([k*h,-.8,0],[k*h,4.2,0],.13,.11,8,DK);q.box(-h-.5,4.0,-.12,h+.5,4.26,.12,DK,true);q.box(-h-.55,4.26,-.17,h+.55,4.36,.17,SN2,true);bells(q,-1.55,3.86,.02,2);const m=new THREE.Mesh(q.build(),furnMat);m.position.set(e.x,groundH(e.x,e.z)+.2,e.z);m.rotation.y=Math.atan2(-e.tx,-e.tz);m.castShadow=true;own(m);const n=signBoard('OBERTRAB','#fbf2da','#7a2434',3.0,.62,0,[]);n.position.set(e.x,m.position.y+3.22,e.z);n.rotation.y=m.rotation.y;own(n);for(const k of[-1,1])addCirc(e.x-e.tz*k*h,e.z+e.tx*k*h,.16);}
   {const[x,z]=W(-7.4,-13.2),f=AF.path,mn=m=>Math.max(1,Math.round(m/1.9/60))+' min',g=AF.T.at(0,0);finger(x,z,[['The Suppe',mn(f.length),f[26].x,f[26].z],['Suppenritt','',...W(8,-11)]]);own(TR.things.pop());}
   /* whoever's in charge, outside in all weathers */
   {const g=new THREE.Group();g.position.set(AF.x,Y,AF.z);g.rotation.y=rot;standing([{...look(mulberry(8),{kind:'coat',top:0x3f5a46,leg:0x3a3228,hair:0xb9b2a8,skin:.10,size:.98,phase:2.2}),x:AFB.who[0],z:AFB.who[1],yaw:AFB.who[2],pose:0}],g,false);own(g);const[x,z]=W(AFB.who[0],AFB.who[1]);addCirc(x,z,.30);}});
