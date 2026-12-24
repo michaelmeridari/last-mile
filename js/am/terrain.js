@@ -12,8 +12,10 @@ const NV_Z=-20000;let NVON=false;
 /* countries east and west of the two (js/lands.js): each fills a box outside Aldmoor's x 0 to 30000, and has the land for
    1500 m round that as well, for as far as you can see from inside it. WW: how far the world goes, all of them together */
 const LANDX=[],WW={...WB};
+let landLean=null;      /* (x,z) -> how far the ground beside the roads to Altanuur leans up or down to them, in the countries they start from (altanuur.js) */
 let LXON=false;      /* set in net.js once every road at home has its heights: some of them run on a way past the fence, and mustn't feel new hills out there */
 function landX(x,z){if(x>=WB.x0&&x<WB.x1||!LXON)return null;for(const L of LANDX)if(x>=L.x0&&x<L.x1&&z>=L.z0&&z<L.z1)return L;
+  if(x>WB.x1)for(const L of LANDX)if(L.inland&&x>=L.x0-3400&&x<L.x1+3400&&z>=L.z0-3400&&z<L.z1+3400)return L;      /* one that lies behind the others: its hills run on as far as you can see from it */
   if(z<NV_Z)return null;for(const L of LANDX)if(x>=L.x0-1500&&x<L.x1+1500&&z>=L.z0-1500&&z<L.z1+1500)return L;return null;}
 const landOf=(x,z)=>{const L=LANDX.length&&landX(x,z);return L?L.k:z<NV_Z?'norvale':'aldmoor';};
 
@@ -126,8 +128,8 @@ function groundH(x,z){
    their bigger triangles don't cover it either */
 function tileH(x,z,res){if(LANDX.length){const L=landX(x,z);if(L&&L.ground)return L.ground(x,z,Math.min(49,res*1.4));}if(NVON&&z<NV_Z&&!(LANDX.length&&landX(x,z)))return nvGround(x,z,Math.min(49,res*1.4));const h=NVON&&z<-14800&&x>21900&&x<22400?nvHeld(x,z,groundH(x,z),Math.min(49,res*1.4)):groundH(x,z);if(res<=12.5||!roadFlatten)return h;const f=roadFlatten(x,z,Math.min(49,res*1.4));return f&&!f.tunnel?Math.min(h,f.cap):h;}
 /* the water surface at a spot, whatever kind it is: river, tarn or sea (null on dry land) */
-function waterAt(x,z){if(x<0&&LANDX.length){const L=landX(x,z);if(L&&L.water)return L.water(x,z);}const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+5)return rv.r.lev[rv.i];for(const l of TER.lakes)if(inPoly(x,z,l.P))return l.lev??null;return seaSD(x,z)>0?0:null;}
-function waterLevelAt(x,z){if(x<0&&LANDX.length){const L=landX(x,z);if(L&&L.water)return L.water(x,z);}const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+4)return rv.r.lev[rv.i];return null;}
+function waterAt(x,z){if((x<0||x>WB.x1)&&LANDX.length){const L=landX(x,z);if(L&&L.water)return L.water(x,z);}const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+5)return rv.r.lev[rv.i];for(const l of TER.lakes)if(inPoly(x,z,l.P))return l.lev??null;return seaSD(x,z)>0?0:null;}
+function waterLevelAt(x,z){if((x<0||x>WB.x1)&&LANDX.length){const L=landX(x,z);if(L&&L.water)return L.water(x,z);}const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+4)return rv.r.lev[rv.i];return null;}
 
 /* ---- fields: a jittered patchwork over all the farmland ----
    The same sums run here and in the ground shader, so hedges sit exactly on the field edges
@@ -223,6 +225,27 @@ vec3 tort(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.
   c=mix(c,rock,smoothstep(.12,.27,st+(b-.5)*.10+(d-.5)*.08));
   if(y>900.){float s=smoothstep(1130.,1420.,y+(a-.5)*420.+(b-.5)*160.-st*260.);c=mix(c,vec3(.80,.84,.90)*(.93+.1*d),s);}
   return c;}
+/* Altanuur (js/am/altanuur.js): grass combed by the wind, bare earth showing through, red rock in the tableland, ripples in the sand, salt in plates, and snow on
+   the far peaks. Clouds' shadows go over all of it */
+vec3 alta(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.5,.08,px),md=smoothstep(2.4,.4,px),fr=smoothstep(14.,2.,px);
+  float red=smoothstep(.20,.30,c.r-c.g),sand=smoothstep(.70,.77,c.r)*smoothstep(.27,.33,c.r-c.b),salt=smoothstep(.72,.78,c.b),grs=(1.-red)*(1.-sand)*(1.-salt);
+  float a=vn(w*.023),b=vn(w*.15+3.),d=vn(w*.8+7.),e=vn(w*4.2),f=vn(w*11.);vec3 o=c;
+  c*=.84+.16*a+.14*b+((d-.5)*.26)*md+((e-.5)*.34+(f-.5)*.22)*nr;
+  /* wind: pale waves running over the grass, one behind another */
+  float wv=vn(vec2(w.x*.016-uTime*.36,w.y*.0045+uTime*.03)+vn(w*.004)*3.),w2=vn(vec2(w.x*.05-uTime*.8,w.y*.015));c*=1.+grs*fr*((smoothstep(.52,.78,wv)*.22)+(w2-.5)*.10)*(1.-uNight*.6);
+  c=mix(c,mix(vec3(.46,.38,.25),vec3(.36,.38,.17),b)*(.75+.5*d),grs*smoothstep(.62,.80,vn(w*.39+19.)*.6+b*.4)*.55*md);
+  vec2 q=vec2(abs(N.x)>abs(N.z)?w.y:w.x,y);float cr=vn(q*vec2(.21,.07)+a*3.),fi=vn(q*vec2(1.1,2.3)),lay=vn(vec2(y*.21+a*5.,b*2.));
+  vec3 rock=mix(vec3(.37,.345,.31),vec3(.56,.52,.45),lay*.7+fi*.3)*(.70+.42*cr);rock=mix(rock,vec3(.44,.42,.22),smoothstep(.55,.8,b)*.35);
+  c=mix(c,rock,(1.-red)*(1.-sand)*(1.-salt)*smoothstep(.10,.24,st+(b-.5)*.08+(d-.5)*.06));
+  if(red>.01)c=mix(c,tort(o,w,y-1000.,N,px),red);
+  if(sand>.01){float rp=sin((w.x*.8-w.y*.6)*4.6+vn(w*.55)*5.),fc=smoothstep(.16,.30,st);vec3 s=o*(.93+.10*a+.05*(d-.5)*md)*(1.+.055*rp*smoothstep(.28,.08,px)*(1.-fc)+(f-.5)*.08*nr);s=mix(s,s*vec3(1.04,.97,.88),fc);c=mix(c,s,sand);}
+  if(salt>.01){vec2 g=w/3.1+vn(w*.35)*.7,i=floor(g),p=fract(g);float m1=9.,m2=9.;for(int u=-1;u<=1;u++)for(int v=-1;v<=1;v++){vec2 k=vec2(float(u),float(v));float z=length(k+vec2(h21(i+k),h21(i+k+7.3))-p);if(z<m1){m2=m1;m1=z;}else if(z<m2)m2=z;}
+    c=mix(c,o*(.95+.06*a)*(1.+.10*smoothstep(.09,.0,m2-m1)*smoothstep(1.2,.3,px)),salt);}
+  float sn=smoothstep(1660.,1960.,y+(a-.5)*330.+(b-.5)*130.-st*330.);c=mix(c,vec3(.80,.84,.90)*(.93+.1*d),sn);
+  /* at the way in from Norvale the snow gives up a bit at a time */
+  float wn=smoothstep(32300.,30100.,w.x+(a-.5)*900.+(b-.5)*260.);if(wn>.0)c=mix(c,alpine(w,y,N,0.,0.,px),wn);
+  float cl=smoothstep(.50,.66,vn(w*.00085-uTime*vec2(.0042,.0013))*.72+vn(w*.0026-uTime*vec2(.0125,.004))*.28);c*=1.-.34*cl*(1.-uNight)*(1.-uRain);
+  return c;}
 /* the mouths of the nearest tunnels, so no ground comes through into them. A: middle of the box, half its length. B: direction, half width, height */
 bool inBore(vec3 p){for(int i=0;i<2;i++){vec3 d=p-uClipA[i].xyz;float f=dot(d.xz,uClipB[i].xy),l=abs(dot(d.xz,vec2(-uClipB[i].y,uClipB[i].x)));if(abs(f)<uClipA[i].w&&l<uClipB[i].z&&d.y>-.6&&d.y<uClipB[i].w)return true;}return false;}
 `;
@@ -241,7 +264,7 @@ vec3 crop(float k,out float rw){rw=0.;
 const GROUND_COLOR=`if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w))),tr=clamp((diffuseColor.g-diffuseColor.r-.045)/.6,0.,1.);diffuseColor.rgb=alpine(w,vWP.y+(vFw<-2.5?110.:0.),normalize(vNW),clamp(-vFw-(vFw<-2.5?3.:1.),0.,1.),smoothstep(1500.,2100.,distance(w,cameraPosition.xz)),px);
    /* a footpath: snow trodden grey, with the earth coming through and boot marks in it (trails.js puts how much in the red channel) */
    if(tr>0.){float a=vn(w*1.1),b=vn(w*4.7+3.),c=vn(w*13.),k=smoothstep(.30,.62,tr+(a-.5)*.30+(b-.5)*.22);vec3 t=mix(vec3(.50,.515,.55),vec3(.30,.27,.235),smoothstep(.50,.72,a*.6+vn(w*.31+9.)*.5)*(vFw<-2.5?.16:1.))*(.80+.22*b+.20*c);diffuseColor.rgb=mix(diffuseColor.rgb,t,k*.86);}}
- else if(vFw<-.1){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));diffuseColor.rgb=(vWP.x<0.?tort(diffuseColor.rgb,w,vWP.y,normalize(vNW),px):dalm(diffuseColor.rgb,w,vWP.y,normalize(vNW),px))*(1.-uRain*.2);}
+ else if(vFw<-.1){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));float al=vWP.x>0.?smoothstep(-22100.,-23900.,vWP.z):0.;vec3 nw=normalize(vNW),g0=diffuseColor.rgb;diffuseColor.rgb=(vWP.x<0.?tort(g0,w,vWP.y,nw,px):al>.999?alta(g0,w,vWP.y,nw,px):al>.001?mix(dalm(g0,w,vWP.y,nw,px),alta(g0,w,vWP.y,nw,px),al):dalm(g0,w,vWP.y,nw,px))*(1.-uRain*.2);}
  else{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));
   float n1=vn(w*.021),n2=vn(w*.13+4.),n3=vn(w*.9),n4=vn(w*4.3);
   vec3 c=diffuseColor.rgb;

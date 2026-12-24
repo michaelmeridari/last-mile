@@ -36,7 +36,7 @@ const JACKETS=(()=>{const steel=stC(.52,.53,.55),brass=stC(.72,.56,.26),C=stC,in
   {const b=C(.50,.52,.55);J('Hoodie',40,'Not strictly motorcycle clothing',{b,k:C(.42,.44,.47),r:C(.42,.44,.47),z:'none',col:'hood',c:[b,C(.82,.82,.80)],pk:'pouch',ty:[],elbow:0});}
   {const b=C(.86,.86,.84),n=C(.10,.19,.42),r=C(.75,.12,.13);
    J('Grand Prix',180,'White leather. Do not eat anything',{b,k:n,c:[n,r],seam:C(.66,.66,.66),elbow:n,nt:72,sg:30,ts:[.16,.19,.21,.24],ty:[.215,.245,.258,.300,.05],t:(x,y,z,A)=>in_(y,.215,.245)?r:in_(y,.258,.300)?n:y<.215&&in_(Math.abs(A),.95,2.2)?n:null,s:t=>in_(t,.16,.19)?r:in_(t,.21,.24)?n:null,pk:'none'});}
-  winterJackets(J);dmJackets(J);thJackets(J);return L;})();
+  winterJackets(J);dmJackets(J);thJackets(J);alJackets(J);return L;})();
 function stStepsS(a,b,d){const l=[];for(let y=a;y<b;y+=d)l.push(y);return l;}
 /* trousers. f(t,x,z): t metres down from the hip (knee .45, boots from .63); knee: pads; cargo: side pockets */
 const TROUSERS=(()=>{const C=stC,T=(n,p,d,o)=>({n,p,say:d,...o});   /* d is taken here: the colour of the seams */return[
@@ -125,6 +125,7 @@ const SHOPFRONT={
   nvbarber:{name:'The Tidy Marmot',tabs:['cut','hue','beard'],by:'Hair',nv:'b'},
   dmwear:{name:'Lino & Limone',tabs:['jacket','trousers','gloves','cap','scarf','pack'],by:'Clothes',nv:'m'},      /* in Portamare. Sells whatever has an m in its nv (dmlife.js) */
   thwear:{name:'Tamsi Cloth',tabs:['jacket','trousers','cap','scarf','pack'],by:'Clothes',nv:'t'},      /* in Halumeca: ttgear.js */
+  alwear:{name:'Warm things',tabs:['jacket'],by:'Clothes',nv:'g'},      /* in Altanuur's filling stations: one coat (am/altanuur.js) */
   nvlids:{name:'Dome Sweet Dome',tabs:['helmet'],by:'Helmet',nv:'h'}};
 const TABNAME={jacket:'Jackets',trousers:'Trousers',gloves:'Gloves',helmet:'Helmets',cut:'Hair',hue:'Colour',beard:'Beard',cap:'Hats',scarf:'Scarves',pack:'Backpacks'};
 /* where the camera looks for each: height, how far off, how wide */

@@ -73,7 +73,7 @@ function dmRaw(x,z){
   const be=Math.min(H,.35+.036*sd+.00002*sd*sd),b=lerp(be,H,smooth(45,400,sd));H=lerp(b,cl,smooth(.15,.75,c));
   for(const k in DMSITES){const s=DMSITES[k];if(!s.b)continue;const dx=Math.abs(x-s.x)-s.hw,dz=Math.abs(z-s.z)-s.hd;if(dx<s.b&&dz<s.b){const d=dx>0&&dz>0?Math.hypot(dx,dz):Math.max(dx,dz,0);if(d<s.b&&sd>0)H=lerp(H,s.y,smooth(s.b,0,d));}}
   if(!DMBARE){H+=dmLeant(x,z)*smooth(0,30,sd);for(const g of DMSPUR){if(Math.abs(x-g.a[0])>900||Math.abs(z-g.a[1])>1900)continue;const q=segDist(x+gnoise(z/170,x/300)*38,z+gnoise(x/170,z/300+5)*38,g.a,g.b),w=g.w*(1+.35*gnoise(x/90,z/90));if(q.d<w)H+=g.h*smooth(w,w*(g.h<0?.05:.2),q.d)*(.85+.3*vnoise(x/40,z/40))*(g.h>0?smooth(0,.75,q.t):g.b[1]>-7000?smooth(0,.55,q.t):smooth(0,.4,q.t)*smooth(1,.6,q.t));}H=Math.max(H,Math.min(.3+.03*sd,1.5));}
-  return H;}
+  return landLean&&z<-15000?H+landLean(x,z):H;}
 
 /* ---- what's cut into it: every stretch of road, by 60 m cell (as nvCut and nvHeld do in norvale.js, without the snow) ---- */
 const DMG=new Map(),dmKey=(a,b)=>(a-400)*4096+b+1200;
@@ -254,7 +254,7 @@ function dmPlots(){
 }
 
 /* ---- warmer light and a little haze, by how far over the border you are ---- */
-{const was=applyTime,a=new THREE.Color(),b=new THREE.Color();applyTime=function(h,rain){const n=was(h,rain),k=FX.dm=smooth(DMB.x0-900,DMB.x0+1900,bodyX());if(!k)return n;const day=1-n,dry=1-rain*.8;
+{const was=applyTime,a=new THREE.Color(),b=new THREE.Color();applyTime=function(h,rain){const n=was(h,rain),k=FX.dm=smooth(DMB.x0-900,DMB.x0+1900,bodyX())*smooth(-24500,-21500,bodyZ());if(!k)return n;const day=1-n,dry=1-rain*.8;
   skyU.top.value.lerp(a.set(0x2c74c8),k*.55*day*dry);skyU.hor.value.lerp(a.setRGB(.86,.83,.74),k*.42*day*dry);scene.fog.color.copy(skyU.hor.value);
   scene.fog.far=lerp(scene.fog.far,lerp(11500,5200,n)*(1-rain*.6),k);scene.fog.near=lerp(scene.fog.near,lerp(380,120,n)*(1-rain*.7),k);
   sun.color.lerp(b.set(0xffe2b4),k*.5*day);sun.intensity*=1+.16*k*day*dry;hemi.groundColor.lerp(a.setRGB(.74,.62,.44),k*.6*day);skyU.sunC.value.copy(sun.color);return n;};}
