@@ -59,7 +59,7 @@ DMRD.kinds.b={n:4,eye:[0,1.20,-.06],ahead:()=>false,
   /* 0 and 2 at the wheel, 1 and 3 up at the front */
   seat(i,o){const b=DMBO.B[i>>1];o.q.copy(b.g.quaternion);o.p.set(i&1?.38:-.34,.30,i&1?-1.15:1.10).applyQuaternion(o.q).add(b.g.position);return o;},
   pose(c,i){if(i&1){courierSit(c);return;}const b=DMBO.B[i>>1];dmrdWheel(c,[0,.86,-.42],.17,-(b.st||0)*1.1,.9,[.13,.10,-.36]);},
-  drive(o,dt,live){const b=DMBO.B[o.seat>>1];if(o.seat&1){/* nobody at the wheel: budge up */if(!dmrdTaken('b',o.seat-1)){o.alone=(o.alone||0)+dt;if(o.alone>1.2&&!SHF.work){o.seat--;o.t=.2;o.alone=0;toast('You have the wheel');}}else o.alone=0;}else dmbDrive(b,dt,live);
+  drive(o,dt,live){const b=DMBO.B[o.seat>>1];if(o.seat&1){/* nobody at the wheel: budge up */if(!dmrdTaken('b',o.seat-1)){o.alone=(o.alone||0)+dt;if(o.alone>1.2&&!SHF.work){o.seat--;o.t=.2;o.alone=0;toast('You have the wheel');}}else o.alone=0;}/* two of you at the wheel (both got in at once, or the link dropped and came back): whoever was here first keeps it */else if(o.t>.4&&!SHF.work&&!dmrdTaken('b',o.seat+1)&&dmrdMates('b').some(q=>q.v.i===o.seat&&skFirst(q.m.s)))o.seat++;else dmbDrive(b,dt,live);
     if(b.tie&&(b.tieT-=dt)<0){const L=b.tie;b.tie=null;b.v=0;dmrdOff(L.sx,L.sz,L.sy,2);if(L.home)dmbHomeDone(b);}
     /* E held: she takes you home */const far=!dmbLanding(b)&&!SHF.work&&!dmbNear(b);o.hold=live&&far&&!b.tie&&keys['e']?(o.hold||0)+dt:0;if(o.hold>1){o.hold=0;keys['e']=false;dmbTakeHome(b);}
     if(!(o.seat&1)&&live)dmbSea(b,dt);},
