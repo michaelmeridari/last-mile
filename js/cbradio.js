@@ -33,16 +33,17 @@ function cbHiss(v,len,tail){if(!audio||!audio.ac||W.mute)return;const ac=audio.a
 /* from another country the middle of it goes missing */
 function cbFaint(s,k){const w=s.split(' ');if(w.length<4)return s;const r=mulberry(shiftHash(s+k));let gone=0;return w.map((q,i)=>{if(i&&i<w.length-1&&gone<2&&r()<.22){gone++;return'kssh';}return q;}).join(' ');}
 function cbSay(s){CBR.info='';const now=performance.now();if(now-CBR.last<1200){CBR.info='Let the button up first';cbDraw();return;}CBR.last=now;
+  if(cbDead()){CBR.info='Nothing but hiss. The trees heard you, and they\'re not telling';cbHiss(.13,.9);cbDraw();return;}
   if(cbAir()){if(!CHAT.ws||CHAT.ws.readyState!==1){CBR.info='Nothing but hiss. Try again in a moment';cbHiss(.10,.5);cbDraw();return;}CHAT.last='';CHAT.ws.send(JSON.stringify({n:COOP.name||'Rider',w:CHAT.who,s,c:cbLand()}));}
   else if(COOP.mates.size){pushMsg('mates',true,s);CREW.say=[CREW.say[0]+1,-1];CREW.text=s;CREW.textAt=now;CBR.mine={n:COOP.name||'Rider',s};}
   else{CBR.info='You say it to an empty road. It feels good anyway';cbHiss(.10,.5);cbDraw();return;}
   CBR.tx=1.6;cbHiss(.16,.10);setTimeout(()=>cbHiss(.12,.28),900);CBR.hold=Math.max(CBR.hold,7);cbDraw();}
 /* somebody else's voice */
-function cbHeard(){CBR.rx=1.8;cbHiss(.12,.09);setTimeout(()=>cbHiss(.09,.24),1100);if(CBR.on)cbDraw();}
+function cbHeard(){if(cbDead())return;CBR.rx=1.8;cbHiss(.12,.09);setTimeout(()=>cbHiss(.09,.24),1100);if(CBR.on)cbDraw();}
 function cbUp(v){if(v&&(!started||paused||boardOpen||phoneOpen||LWT.on||CINE.sit&&CINE.sit.lie||SHF.on))return;CBR.on=v;CBR.info='';CBR.hold=14;$('cbP').hidden=!v;if(v){cbHiss(.09,.07);if(cbAir())sawWorld();MSG.un.world=0;MSG.dirty=true;cbDraw();}else if(document.activeElement===$('cbT'))$('cbT').blur();}
 function cbDraw(){if($('cbP').hidden)return;const L=cbLand(),stop=P.foot||P.v<.8;$('cbH').textContent='CB · Channel '+(CBCH[L]||19)+', '+(LANDS[L]?LANDS[L].name:'Aldmoor');$('cbN').textContent='You\'re '+cbSign(COOP.name);
   const l=$('cbL');l.innerHTML='';const line=(n,s,f)=>{const d=document.createElement('div'),b=document.createElement('b');if(f)d.className='f';b.textContent=n+'  ';d.append(b,document.createTextNode(s));l.append(d);};const note_=t=>{const d=document.createElement('div');d.className='n';d.textContent=t;l.append(d);};
-  if(cbAir()){const T=MSG.th.world.slice(-4);for(const m of T){const far=m.c&&m.c!==L;line(m.me?'You':m.n+(far?', from '+(LANDS[m.c]?LANDS[m.c].name:'far off'):''),far&&!m.me?cbFaint(m.s,m.w):m.s,far);}
+  if(cbDead())note_('Hiss, and something that might be a frog');else if(cbAir()){const T=MSG.th.world.slice(-4);for(const m of T){const far=m.c&&m.c!==L;line(m.me?'You':m.n+(far?', from '+(LANDS[m.c]?LANDS[m.c].name:'far off'):''),far&&!m.me?cbFaint(m.s,m.w):m.s,far);}
     if(!T.length)note_(CHAT.up?'Nobody\'s said anything today. Go on, press one':'Looking for a signal');else if(CHAT.on>1)$('cbN').textContent=CHAT.on+' on the air · '+$('cbN').textContent;}
   else{for(const m of MSG.th.mates.slice(-4))line(m.me?'You':m.n||'Mate',m.s);if(!MSG.th.mates.length)note_(COOP.mates.size?'Only the two of you on this one':'Hiss. Nobody in range just now');}
   if(CBR.info)note_(CBR.info);

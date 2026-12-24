@@ -331,7 +331,7 @@ function pavedAt(x,z,y){const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S)
 /* surface height where you are: road deck if on one, else the ground */
 let courtAt=null;    /* towns.js: on a parking court? */
 let deckAt=null;      /* ferry.js: (x,z,y) -> height of a ferry's deck or ramp there, or null */
-function surfaceH(x,z,prefY){if(deckAt){const d=deckAt(x,z,prefY);if(d!==null)return d;}if(onQuay(x,z))return QUAY_H;{const c=courtAt&&courtAt(x,z);if(c)return c.s.y+.07;}const r=roadAt(x,z,prefY);if(r&&r.d>r.r.half&&r.d<r.r.half+3.1){const p=pavedAt(x,z,r.y);if(p!==null)return p+.16;}if(r&&r.on)return r.y+.03;return groundH(x,z);}
+function surfaceH(x,z,prefY){if(deckAt){const d=deckAt(x,z,prefY);if(d!==null)return d;}if(onQuay(x,z))return QUAY_H;{const c=courtAt&&courtAt(x,z);if(c)return c.s.y+.07;}const r=roadAt(x,z,prefY);if(r&&r.d>r.r.half&&r.d<r.r.half+3.1){const p=pavedAt(x,z,r.y);if(p!==null)return p+.16;}if(r&&r.on&&!(r.r.rope&&prefY<r.y-12))return r.y+.03;return groundH(x,z);}
 
 /* ---------- 8. meshes ---------- */
 /* road surfaces are painted by the shader: tarmac, wheel tracks, crisp UK markings and cat's eyes.
@@ -354,6 +354,11 @@ const LINES={
   pad:'w+=(ln(abs(am-17.5),0.,2.6)>.5?ln(mod(vRd.y,2.7),1.35,.05):0.)+ln(am,14.9,.04);'};
 LINES.track='tar*=.86;float kb=smoothstep(H-.95,H-.85,am);tar=mix(tar,mix(vec3(.72,.12,.10),vec3(.86,.85,.82),step(.5,fract(vRd.y/3.))),kb);w+=ln(am,H-1.1,.06);';
 LINES.paved='vec2 st=vec2(m/.23,vRd.y/.17);st.y+=.5*mod(floor(st.x),2.);float sg=h21(floor(st)),sf=smoothstep(.45,.08,max(fwidth(st.x),fwidth(st.y))*.45);vec2 se=abs(fract(st)-.5);tar=mix(vec3(.46,.41,.33),vec3(.60,.545,.45),n1*.6+.2)*(1.+sf*((sg-.5)*.34-.42*smoothstep(.36,.5,max(se.x,se.y))));tar=mix(tar,vec3(.62,.585,.51)*(.9+.2*h21(vec2(floor(vRd.y/.8),2.))),smoothstep(H-.42,H-.38,am));tar*=1.-.12*smoothstep(.45,.0,abs(am-.0))*sf;';      /* setts with a flat kerb: Dalmalio's old streets */
+/* Tortanya: swept earth in town, a dirt road with two wheel tracks and stones between, a trail one bike wide, and planks */
+LINES.dust='tar=mix(vec3(.62,.43,.28),vec3(.72,.56,.38),n1*.6+.2*n2)*(1.+(gr-.5)*.14*near);tar=mix(tar,vec3(.66,.60,.50)*(.8+.4*h21(vec2(floor(vRd.y/.55),3.))),smoothstep(H-.36,H-.32,am+.04*n2));tar*=1.-.16*smoothstep(.25,.0,abs(am-1.1))*n1;';
+LINES.dirt='tar=mix(vec3(.54,.27,.15),vec3(.68,.42,.25),n1*.7+.2*n2)*(1.+(gr-.5)*.22*near);float wt=smoothstep(.75,.15,abs(am-1.25+.3*(vn(vRd.yy*.05)-.5)));tar=mix(tar*vec3(.92,.88,.84),tar*1.12,wt);tar=mix(tar,vec3(.47,.40,.20)*(.7+.6*n2),smoothstep(.55,.15,am)*smoothstep(.45,.75,vn(vWP.xz*.8))*.7);tar*=1.-.28*smoothstep(.74,.80,vn(vWP.xz*2.3+7.))*near;tar=mix(tar,vec3(.56,.42,.24)*(.8+.4*n2),smoothstep(H-.8,H,am+(n2-.5)*.7)*.8);';
+LINES.trail='float jg=smoothstep(-9300.,-10700.,vWP.x);tar=mix(mix(vec3(.50,.23,.12),vec3(.67,.38,.21),n1*.7+.2*n2),mix(vec3(.30,.17,.10),vec3(.44,.27,.16),n1*.7+.2*n2),jg)*(1.+(gr-.5)*.24*near);tar*=1.+.12*smoothstep(.5,.1,am);tar=mix(tar,mix(vec3(.55,.43,.21),vec3(.17,.21,.09),jg)*(.75+.5*n2),smoothstep(H-.55,H+.02,am+(vn(vWP.xz*1.4)-.5)*.75));tar*=1.-.30*smoothstep(.75,.82,vn(vWP.xz*2.7+3.))*near;float rt=smoothstep(.035,.012,abs(fract(vRd.y*.071+m*.05+.6*vn(vec2(m*1.3,floor(vRd.y*.071))))-.5));tar=mix(tar,vec3(.27,.18,.11),rt*jg*.8);';
+LINES.plank='float pk=vRd.y/.30,pf=fract(pk),ph=h21(vec2(floor(pk),5.)),pa=smoothstep(.5,.1,fwidth(pk));tar=mix(vec3(.46,.33,.21),vec3(.62,.49,.34),ph)*(.82+.3*vn(vec2(m*1.2,pk*9.)));tar*=1.-pa*.9*smoothstep(.40,.47,abs(pf-.5));';
 LINES.bridge=LINES.a;LINES.promenade=LINES.pedestrian;
 function roadMatFor(cls){
   const m=new THREE.MeshPhongMaterial({color:0xffffff,specular:0x111111,shininess:20});
@@ -367,7 +372,7 @@ function roadMatFor(cls){
       tar=mix(tar,vec3(.86,.86,.84),clamp(w,0.,1.)*.92);tar=mix(tar,vec3(.86,.66,.16),clamp(y,0.,1.)*.85);
       tar=mix(tar,vec3(.24,.32,.17)*(.8+.5*n2),grass);
       if(vWP.z<-20000.)tar=mix(tar,vec3(.36,.34,.21)*(.8+.4*n2),grass*.75);
-      if(vWP.x>30000.)tar=mix(tar,vec3(.40,.345,.20)*(.75+.5*n2),grass*.9);      /* and a dry one in Dalmalio */
+      if(vWP.x>30000.)tar=mix(tar,vec3(.40,.345,.20)*(.75+.5*n2),grass*.9);if(vWP.x<-60.)tar=mix(tar,vec3(.52,.42,.21)*(.75+.5*n2),grass*.9);      /* and a dry one in Dalmalio */
       /* Norvale: ploughed snow along the edges, and a dusting between the wheel tracks higher up */
       if(vWP.z<-20000.){float sy=smoothstep(110.,300.,vWP.y+(n1-.5)*70.),sn=max(smoothstep(H-1.05,H-.1,am+(n2-.5)*.7)*smoothstep(80.,200.,vWP.y),smoothstep(.62,.9,vn(vWP.xz*.16)*.6+n2*.4+.10*sy)*sy*.55*smoothstep(.1,.9,abs(abs(am-H*.5)-.75)));tar=mix(tar,vec3(.66,.70,.77)*(.94+.1*n2),sn);}
       tar*=1.-uRain*.34;
@@ -468,7 +473,7 @@ for(const r of ROADS){
       (r.pave=r.pave||[])[i0/CH]=1;}
   }
   /* bridges: deck, parapets and piers wherever the road is well above the ground */
-  let i=0;while(i<r.n){if(!P[i].br){i++;continue;}let j=i;while(j<r.n-1&&P[j+1].br)j++;
+  let i=0;while(i<r.n&&!r.rope){if(!P[i].br){i++;continue;}let j=i;while(j<r.n-1&&P[j+1].br)j++;
     const a=Math.max(0,i-1),b=Math.min(r.n-1,j+1),par=[];
     /* parapets (and their collision) stop wherever another road joins at deck level, e.g. a roundabout */
     for(const s of[-1,1]){let k0=-1;
