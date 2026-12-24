@@ -6,7 +6,7 @@ const NVR_AT=new Map(),nvPut=(M,x,z,v)=>{const k=Math.floor(x/TILE)+','+Math.flo
 const stoneMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,side:THREE.DoubleSide,vertexColors:true}),{key:'alpstone',frag:'',color:`{vec3 gn=abs(normalize(cross(dFdx(vWP),dFdy(vWP))));vec2 p=vec2(vWP.x*.72+vWP.z*.69,vWP.y),a=fwidth(p);if(gn.y<.7&&diffuseColor.r<.6){float row=floor(p.y/.21),w=.40;p.x+=h21(vec2(row,3.))*4.;vec2 q=vec2(p.x/w,p.y/.21),e=abs(fract(q)-.5);float f=smoothstep(.4,.08,max(a.x,a.y));
    diffuseColor.rgb*=(.84+.24*vn(vWP.xz*.4+vWP.y))*(1.+f*((h21(floor(q))-.5)*.42-.45*smoothstep(.42,.5,max(e.x,e.y))));}else diffuseColor.rgb*=.93+.1*vn(vWP.xz*1.7);}`});
 /* something big that's always there, drawn when it's near enough (cullRoads in net.js) */
-function nvBig(m){m.geometry.computeBoundingSphere();m.matrixAutoUpdate=false;scene.add(m);ROADMESHES.push(m);_rcx=1e9;return m;}
+function nvBig(m){m.geometry.computeBoundingSphere();m.updateMatrix();m.matrixAutoUpdate=false;scene.add(m);ROADMESHES.push(m);_rcx=1e9;return m;}
 const STONE=0x7d7870,STONE2=0x8d877c,SNOWC=0xcfd8e6;
 /* everything here that only Norvale needs, one thing at a time, once you're within reach of it (js/lands.js) */
 const nvLater=fn=>soon({land:'norvale'},fn);
