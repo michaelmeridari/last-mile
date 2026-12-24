@@ -232,7 +232,7 @@ vec3 yunh(vec3 c,vec2 w,float y,vec3 N,float px,float f){float st=1.-N.y,nr=smoo
   /* under the bamboo, sun through the leaves */
   if(y<640.){float bm=smoothstep(.012,.05,c.r-c.g)*(1.-uNight)*(1.-uRain);vec2 u=w+vec2(sin(uTime*.31),cos(uTime*.23))*.25;c*=1.+bm*(-.30+.95*smoothstep(.50,.72,vn(u*.62)*.55+vn(u*1.9+3.)*.45));}
   vec2 q=vec2(abs(N.x)>abs(N.z)?w.y:w.x,y);float cr=vn(q*vec2(.24,.035)+a*3.),fi=vn(q*vec2(1.1,.7)),dk=vn(q*vec2(.55,.022)+11.);
-  vec3 rock=mix(vec3(.37,.375,.355),vec3(.62,.61,.565),cr*.75+fi*.25)*(.80+.28*d);rock=mix(rock,vec3(.17,.18,.175),smoothstep(.56,.80,dk)*.75);rock=mix(rock,vec3(.55,.41,.28),smoothstep(.70,.88,vn(q*vec2(.08,.05)+5.))*.45);
+  float ff=smoothstep(11.,1.5,px);fi=mix(.5,fi,ff);d=mix(.5,d,md);dk=mix(.5,dk,ff);cr=mix(.5,cr,smoothstep(30.,6.,px));vec3 rock=mix(vec3(.37,.375,.355),vec3(.62,.61,.565),cr*.75+fi*.25)*(.80+.28*d);rock=mix(rock,vec3(.17,.18,.175),smoothstep(.56,.80,dk)*.75);rock=mix(rock,vec3(.55,.41,.28),smoothstep(.70,.88,vn(q*vec2(.08,.05)+5.))*.45);
   rock=mix(rock,vec3(.17,.25,.09)*(.7+.7*fi),smoothstep(.50,.72,vn(q*vec2(.13,.17)+2.)*.6+b*.4));
   float te=clamp((-.31-f)/.12,0.,1.),ri=clamp((f+.29)/.12,0.,1.),up=max(te,ri);c=mix(c,rock,smoothstep(.16,.31,st+(b-.5)*.10+(d-.5)*.07)*(1.-up));
   if(te>.01){float r=y/.62,aa=fwidth(r),s=mix(smoothstep(.16,.42,abs(fract(r)-.5)),.45,smoothstep(.25,.9,aa));vec3 t=mix(vec3(.115,.215,.055),vec3(.30,.275,.15),s)*(.80+.30*vn(w*.6)+.25*(b-.5));c=mix(c,t,smoothstep(.35,.7,te+(d-.5)*.2));}
@@ -284,12 +284,13 @@ const TILES=new Map();
 function*tileSteps(ti,tj,res){
   const n=Math.round(TILE/res)+1,x0=ti*TILE,z0=tj*TILE,nv=NVON&&(tj+1)*TILE<=NV_Z&&!(LANDX.length&&landX(x0+9,z0+9));
   /* (n+2)^2 grid with a skirt ring round the edge to hide seams between detail levels */
+  const RX=x0>46000?x0:0,RZ=RX?z0:0;      /* far out east its corners are measured from its own (as ribbon does in net.js) */
   const N2=n+2,pos=new Float32Array(N2*N2*3),col=new Float32Array(N2*N2*3),aF=new Float32Array(N2*N2);const H=new Float32Array(n*n);
   for(let j=0;j<n;j++){if(j%8===7)yield;for(let i=0;i<n;i++)H[j*n+i]=tileH(x0+i*res,z0+j*res,res);}
   for(let j=0;j<N2;j++)for(let i=0;i<N2;i++){if(!i&&j%6===5)yield;
     const ii=clamp(i-1,0,n-1),jj=clamp(j-1,0,n-1),edge=i===0||j===0||i===N2-1||j===N2-1;
     const x=x0+ii*res,z=z0+jj*res,h0=H[jj*n+ii],h=edge?nv?Math.max(h0-res*1.1,Math.min(h0-.5,nvTunTop(x,z,res+3))):h0-6:h0,k=(j*N2+i)*3;
-    pos[k]=x;pos[k+1]=h;pos[k+2]=z;
+    pos[k]=x-RX;pos[k+1]=h;pos[k+2]=z-RZ;
     const hx=H[jj*n+Math.min(n-1,ii+1)]-H[jj*n+Math.max(0,ii-1)],hz=H[Math.min(n-1,jj+1)*n+ii]-H[Math.max(0,jj-1)*n+ii];
     if(nv){if(!edge){nvRaw(x,z);aF[j*N2+i]=-1-nvTree(x,z,h,Math.hypot(hx,hz)/(2*res));}else aF[j*N2+i]=-1.3;continue;}
     const c=colourAt(x,z,H[jj*n+ii],Math.hypot(hx,hz)/(2*res));col[k]=c.r;col[k+1]=c.g;col[k+2]=c.b;{let w=LANDX.length&&landX(x,z)?landFw(landX(x,z),x,z):fieldW(x,z,H[jj*n+ii]);if(w>0){const r=roadAt(x,z);if(r)w*=smooth(r.r.half+2,r.r.half+11,r.d);}aF[j*N2+i]=w;}}
@@ -311,7 +312,7 @@ function*tileSteps(ti,tj,res){
     g.setAttribute('position',new THREE.BufferAttribute(P2,3));g.setAttribute('color',new THREE.BufferAttribute(grow(col,3),3));g.setAttribute('aF',new THREE.BufferAttribute(grow(aF,1),1));g.setAttribute('normal',new THREE.BufferAttribute(grow(nor,3),3));}
   else g.setAttribute('normal',new THREE.BufferAttribute(nor,3));
   g.computeBoundingSphere();
-  const m=new THREE.Mesh(g,terrainMat);m.receiveShadow=true;m.matrixAutoUpdate=false;m.userData={H,n,res,x0,z0};return m;
+  const m=new THREE.Mesh(g,terrainMat);m.receiveShadow=true;if(RX){m.position.set(RX,0,RZ);m.updateMatrix();}m.matrixAutoUpdate=false;m.userData={H,n,res,x0,z0};return m;
 }
 function buildTile(ti,tj,res){const it=tileSteps(ti,tj,res);for(;;){const q=it.next();if(q.done)return q.value;}}
 const TWORK=new Map();   /* squares half made: {res,it} */

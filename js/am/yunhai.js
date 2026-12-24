@@ -55,7 +55,7 @@ function yuLand(x,z){
   {const w=720*gnoise(x/2300,z/2300+5)+260*gnoise(x/800,z/800+2),m=1-(1-smooth(-36000,-38500,z+w))*(1-smooth(-20900,-18700,z+w))*(1-smooth(72900,75300,x+w));
     if(m>0){const wx=x+gnoise(x/1900,z/1900)*350,wz=z+gnoise(x/1900+40,z/1900)*350,R=ridges(wx/3000+2.1,wz/3000+6.3),H=760+760*R+(ridges(x/470,z/470+5)-.45)*70+4*n3;h=lerp(h,Math.max(h,H),m);}}
   /* the two peaks you can climb */
-  {const d=Math.hypot(x-YUMON[0],z-YUMON[1]);if(d<900){const q=d*(1+.16*gnoise(x/150,z/150)+.05*gnoise(x/46,z/46)),a=smooth(860,60,q);h=lerp(h,YUMON[2]+3*n3,Math.pow(a,1.55));}}
+  {const d=Math.hypot(x-YUMON[0],z-YUMON[1]);if(d<900){const q=d*(1+.16*gnoise(x/150,z/150)+.05*gnoise(x/46,z/46)),a=smooth(860,300,q);h=lerp(h,791+7*n3+10*n2,a);h=lerp(h,YUMON[2],smooth(118,66,Math.hypot((x-YUMON[0])/1.12,z-YUMON[1])*(1+.13*gnoise(x/62,z/62)+.05*gnoise(x/21,z/21))));}}
   {const d=Math.hypot(x-YUHERON[0],z-YUHERON[1]);if(d<880){const q=d*(1+.14*gnoise(x/170+3,z/170)+.05*gnoise(x/50,z/50)),a=smooth(840,14,q);h=lerp(h,YUHERON[2],Math.pow(a,1.35));}}
   for(const f of YUFLAT){const d=Math.hypot(x-f[0],z-f[1]);if(d<f[3])h=lerp(h,f[4]+(f[5]<1?0:.35*n2),f[5]*smooth(f[3],f[2],d));}
   return h;}
@@ -99,9 +99,9 @@ yuLine('gorge',96,YUGORGE);
 
 /* ---- the lie of the land leans towards the roads, so that they sit on it rather than being dug in (as ttLean does in tortanya.js) ---- */
 const YUL={x0:55900,z0:-37600,n:680,m:680,s:25,S:null,W:null,M:null,C:null};
-function yuLean(r){const D=YUL,R=r.cls==='yupath'?90:r.cls==='yustone'?60:170;if(!D.C)for(const k of'SWMC')D[k]=new Float32Array(D.n*D.m);YUBARE=true;
+function yuLean(r){const D=YUL,R=r.cls==='yustair'?46:r.cls==='yupath'?90:r.cls==='yustone'?60:170;if(!D.C)for(const k of'SWMC')D[k]=new Float32Array(D.n*D.m);YUBARE=true;
   for(let i=0;i<r.n;i+=2){const p=r.pts[i];if(p.br)continue;const d=p.y-.24-yuRaw(p.x,p.z),i0=Math.max(0,Math.ceil((p.x-R-D.x0)/D.s)),i1=Math.min(D.n-1,Math.floor((p.x+R-D.x0)/D.s)),j0=Math.max(0,Math.ceil((p.z-R-D.z0)/D.s)),j1=Math.min(D.m-1,Math.floor((p.z+R-D.z0)/D.s));
-    for(let j=j0;j<=j1;j++)for(let a=i0;a<=i1;a++){const e=Math.hypot(D.x0+a*D.s-p.x,D.z0+j*D.s-p.z);if(e>=R)continue;const w=smooth(R,25,e),q=w*w*w*w,k=j*D.n+a;D.S[k]+=q*d;D.W[k]+=q;if(w>D.M[k])D.M[k]=w;}}
+    for(let j=j0;j<=j1;j++)for(let a=i0;a<=i1;a++){const e=Math.hypot(D.x0+a*D.s-p.x,D.z0+j*D.s-p.z);if(e>=R)continue;const w=smooth(R,R<50?5:25,e),q=w*w*w*w,k=j*D.n+a;D.S[k]+=q*d;D.W[k]+=q;if(w>D.M[k])D.M[k]=w;}}
   YUBARE=false;D.dirty=true;}
 function yuLeant(x,z){const D=YUL;if(!D.C)return 0;if(D.dirty){D.dirty=false;for(let q=0;q<D.C.length;q++)D.C[q]=D.W[q]>1e-9?D.S[q]/D.W[q]*D.M[q]:0;}
   const u=(x-D.x0)/D.s+.5,v=(z-D.z0)/D.s+.5,i=Math.floor(u),j=Math.floor(v);if(i<1||j<1||i>=D.n-1||j>=D.m-1)return 0;const f=u-i,g=v-j,a0=.5*(1-f)*(1-f),a2=.5*f*f,a1=1-a0-a2,b0=.5*(1-g)*(1-g),b2=.5*g*g,b1=1-b0-b2,C=D.C,k=j*D.n+i,p=k-D.n,q=k+D.n;

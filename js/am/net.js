@@ -399,13 +399,16 @@ const kerbFace=new THREE.MeshLambertMaterial({color:0x8f8e8a,side:THREE.DoubleSi
 /* the tunnel portals: big stone blocks, weather-streaked */
 const portalMat=worldFX(new THREE.MeshPhongMaterial({color:0xa9a08e,specular:0,flatShading:true}),{key:'portal',color:`{vec2 p=vec2(vWP.x*.7+vWP.z*.72,vWP.y),a=fwidth(p);float row=floor(p.y/.9);vec2 q=vec2(p.x/1.9+.5*mod(row,2.),p.y/.9),e=abs(fract(q)-.5);float f=smoothstep(.5,.1,max(a.x/1.9,a.y/.9));
   diffuseColor.rgb*=(.86+.2*vn(p*vec2(.5,.12)))*(1.+f*((h21(floor(q))-.5)*.24-.38*smoothstep(.465,.5,max(e.x,e.y))));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.30,.17),smoothstep(.55,.85,vn(p*vec2(.35,.1)+5.))*.55);}`});
+/* far out east a number good to 4 mm isn't good enough for something you're riding on: there a piece is measured from its own first point */
+const farOrg=p=>p.x>46000?[p.x,p.z]:[0,0];
+function farMove(m,O){if(O[0]){m.position.set(O[0],0,O[1]);m.updateMatrix();}return m;}
 function ribbon(pts,i0,i1,l0,l1,yo,mat,uv){
-  const pos=[],uvs=[],idx=[],flip=Math.abs(l0)>Math.abs(l1);
+  const O=farOrg(pts[i0]),pos=[],uvs=[],idx=[],flip=Math.abs(l0)>Math.abs(l1);
   for(let i=i0;i<=i1;i++){const p=pts[i],nx=-p.tz,nz=p.tx;
-    pos.push(p.x+nx*l0,p.y+yo,p.z+nz*l0,p.x+nx*l1,p.y+yo,p.z+nz*l1);if(uv==='kerb')uvs.push(flip?3:0,p.s,flip?0:3,p.s);else uvs.push(l0,p.s,l1,p.s);
+    pos.push(p.x+nx*l0-O[0],p.y+yo,p.z+nz*l0-O[1],p.x+nx*l1-O[0],p.y+yo,p.z+nz*l1-O[1]);if(uv==='kerb')uvs.push(flip?3:0,p.s,flip?0:3,p.s);else uvs.push(l0,p.s,l1,p.s);
     if(i>i0){const k=(i-i0)*2;idx.push(k-2,k-1,k,k-1,k+1,k);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(uv)g.setAttribute('rd',new THREE.Float32BufferAttribute(uvs,2));
-  g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,mat);
+  g.setIndex(idx);g.computeVertexNormals();return farMove(new THREE.Mesh(g,mat),O);
 }
 /* a box-section run along samples (bridge decks, parapets, tunnel walls) */
 function boxRun(pts,i0,i1,l0,l1,y0,y1,mat){
@@ -460,7 +463,7 @@ function pavePiece(r,i0,i1){
       for(const G of L){let ar=0;for(let k=0;k<G.length;k++){const p=G[k],q=G[(k+1)%G.length];ar+=p[0]*q[2]-q[0]*p[2];}
         for(let k=0;k<G.length;k++){let p=G[k],q=G[(k+1)%G.length];if(p[5]!==1)continue;if(ar<0)[p,q]=[q,p];if(Math.abs(p[0]-q[0])+Math.abs(p[2]-q[2])>.02)face.push(p[0],p[1]-.002,p[2],q[0],q[1]-.002,q[2],q[0],q[1]-.62,q[2],p[0],p[1]-.002,p[2],q[0],q[1]-.62,q[2],p[0],p[1]-.62,p[2]);}
         if(Math.abs(ar)<.01)continue;for(let k=2;k<G.length;k++)for(const p of ar>0?[G[0],G[k],G[k-1]]:[G[0],G[k-1],G[k]]){top.push(p[0],p[1],p[2]);rd.push(p[3],p[4]);}}}}
-  const out=[],add=(pos,mat,uv)=>{if(!pos.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(uv)g.setAttribute('rd',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.receiveShadow=!!uv;out.push(m);};
+  const O=farOrg(P[i0]),out=[],add=(pos,mat,uv)=>{if(!pos.length)return;if(O[0])for(let q=0;q<pos.length;q+=3){pos[q]-=O[0];pos[q+2]-=O[1];}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(uv)g.setAttribute('rd',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();const m=farMove(new THREE.Mesh(g,mat),O);m.receiveShadow=!!uv;out.push(m);};
   add(top,kerbMat,rd);add(face,kerbFace);return out;
 }
 /* painted-by-corner material for hand-built road furniture */
