@@ -24,7 +24,7 @@ plateau at 200 m with the canyon in it, and jungle from about x -10500 on. Mount
 | huts1 to huts6 | round the Kiroto Loop | | 20 x 20 each | hut homes, 30 to 60 m off the trail |
 | viewpoint | -9446, -9740 | 206 | 33 x 24 | rope rail along the west edge; keep the view north clear |
 | putin | -9592, -10262 | 97.3 | 16 x 20 | the beach by the plunge pool, at the bottom of The Stair: kayaks go in here |
-| takeout | -11860, see code | 82.9 | 22 x 12 | the lake beach, on the water's edge below the camp: kayaks come out here |
+| takeout | -11860, -7449 | 82.9 | 22 x 12 | the lake beach, on the water's edge below the camp: kayaks come out here |
 | camp | -11870, -7570 | 85.6 | 42 x 34 | the lake camp, at the end of the Lake Trail |
 | curtainyard | -12846, -10052 | 110 | 13 x 11 | end of the Curtain Trail |
 | approach | -14300, -11360 | 124 | 15 x 340 | dead straight, due north, to the pyramid. The trail runs up the middle |
