@@ -277,7 +277,11 @@ if(LANDX.length)for(const l of LOCS){l.land=landOf(l.x,l.z);if(l.type==='town'&&
         if(lo<1.3||wetC||hi-lo>(kind==='chalet'?5.5:3.5)||kind==='chalet'&&!nvClear(cx,cz,rad+3))continue;
         const floor=Math.max(fr+.12,hi-.35,p.y+(kind==='house'?0:r.pave?.18:.02));
         /* the front faces the road */
-        building(cx,cz,w,d,h,Math.atan2(-nx,-nz),false,floor-.2,kind).fd=floor-lo+1.5;plotTake(cx,cz,rad);
+        plotTake(cx,cz,rad);
+        /* on a corner the side street has a pavement too: whichever wall stands on it is pulled in, and nothing else in the row moves */
+        let u0=-w/2,u1=w/2,v1=d/2;{const on=(u,v)=>kerbHit(cx-nz*u+nx*v,cz+nx*u+nz*v,p.y),run=f=>[-.5,-.33,-.17,0,.17,.33,.5].some(f);
+          for(let k=0;k<12&&run(t=>on(u0,t*d));k++)u0+=.25;for(let k=0;k<12&&run(t=>on(u1,t*d));k++)u1-=.25;for(let k=0;k<12&&run(t=>on((u0+u1)/2+t*(u1-u0),v1));k++)v1-=.25;}
+        const um=(u0+u1)/2,vm=(v1-d/2)/2;Object.assign(building(cx-nz*um+nx*vm,cz+nx*um+nz*vm,u1-u0,v1+d/2,h,Math.atan2(-nx,-nz),false,floor-.2,kind),{fd:floor-lo+1.5,x0:cx,z0:cz});      /* x0,z0: where it would have stood, which is what its colours are dealt from */
       }
     }
   }
@@ -299,6 +303,8 @@ const MOORS=TER.moor.map(m=>m.P);
 /* keep the way in to every shop clear */
 const doorway=(x,z)=>SHELL_REQ.some(s=>{const dx=x-s.x,dz=z-s.z,al=dx*s.ox+dz*s.oz;if(s.hd)return al>-(s.hb||s.hd)-1&&al<s.hd+s.gap+2&&Math.abs(dx*s.oz-dz*s.ox)<(al<s.hd+s.gap-1?s.hw+1:3);return al>6&&al<15&&Math.abs(dx*s.oz-dz*s.ox)<(s.drv||2.4);});
 const LAMPS=new Map(),BENCHES=new Map(),PLANTERS=new Map();
+/* where a proper road goes over a square, nothing's put on it */
+const across=(x,z)=>{const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S))||[];for(let k=0;k<l.length;k+=2){const o=l[k],j=l[k+1];if(o.cls!=='pedestrian'&&!o.tunnel&&segDist(x,z,[o.pts[j-1].x,o.pts[j-1].z],[o.pts[j].x,o.pts[j].z]).d<o.half+1.1)return true;}return false;};
 const bucket=(M,x,z,v)=>{const k=tileKey(x,z);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 for(const r of ROADS){
   if(!(r.cls==='street'||r.cls==='a'||r.cls==='dual'||r.cls==='b'||r.cls==='ring'||r.cls==='pedestrian')||r.land==='yunhai')continue;      /* Yunhai hangs lanterns */
@@ -311,8 +317,8 @@ for(const r of ROADS){
     if(doorway(x,z))continue;
     const y=r.cls==='pedestrian'?p.y:p.y+.16;
     bucket(LAMPS,x,z,{x,z,y,rot:Math.atan2(p.tz*side,-p.tx*side)});addCirc(x,z,.25);
-    if(r.cls==='pedestrian'&&(i%2)){const bx=p.x+p.tz*side*(r.half-1.2),bz=p.z-p.tx*side*(r.half-1.2);bucket(BENCHES,bx,bz,{x:bx,z:bz,y:p.y,rot:Math.atan2(-p.tz*side,p.tx*side)});}
-    if(r.cls==='pedestrian'&&!(i%3)){const bx=p.x+p.tz*side*(r.half-.6),bz=p.z-p.tx*side*(r.half-.6);if(doorway(bx,bz))continue;bucket(PLANTERS,bx,bz,{x:bx,z:bz,y:p.y,rot:0});addCirc(bx,bz,.6);}
+    if(r.cls==='pedestrian'&&(i%2)){const bx=p.x+p.tz*side*(r.half-1.2),bz=p.z-p.tx*side*(r.half-1.2);if(!across(bx,bz))bucket(BENCHES,bx,bz,{x:bx,z:bz,y:p.y,rot:Math.atan2(-p.tz*side,p.tx*side)});}
+    if(r.cls==='pedestrian'&&!(i%3)){const bx=p.x+p.tz*side*(r.half-.6),bz=p.z-p.tx*side*(r.half-.6);if(doorway(bx,bz)||across(bx,bz))continue;bucket(PLANTERS,bx,bz,{x:bx,z:bz,y:p.y,rot:0});addCirc(bx,bz,.6);}
   }
 }
 /* parks: benches round the edge (trees come with the nature hook) */
@@ -406,7 +412,7 @@ function*natureSteps(ti,tj){
 /* street trees: a row of small ones along some town streets */
 const STREET_TREES=new Map();
 for(const r of ROADS){if(r.nv||r.estate||!(r.cls==='street'||r.cls==='pedestrian')||ftab(ROADS.indexOf(r),3,2)<(r.cls==='pedestrian'?.0:.55))continue;
-  for(let i=2;i<r.n-2;i+=3){const p=r.pts[i];if(p.br)continue;for(const s of[-1,1]){const o=r.half+(r.cls==='pedestrian'?-1.7:2.3),x=p.x-p.tz*s*o,z=p.z+p.tx*s*o;const q=roadAt(x,z);if(q&&q.r!==r&&q.d<q.r.half+3)continue;if(SHELL_REQ.some(h=>Math.hypot(h.x-x,h.z-z)<(h.hw?25:17)))continue;
+  for(let i=2;i<r.n-2;i+=3){const p=r.pts[i];if(p.br)continue;for(const s of[-1,1]){const o=r.half+(r.cls==='pedestrian'?-1.7:2.3),x=p.x-p.tz*s*o,z=p.z+p.tx*s*o;const q=roadAt(x,z);if(q&&q.r!==r&&q.d<q.r.half+3||r.cls==='pedestrian'&&across(x,z))continue;if(SHELL_REQ.some(h=>Math.hypot(h.x-x,h.z-z)<(h.hw?25:17)))continue;
     bucket(STREET_TREES,x,z,{kind:i%2?'ash':'birch',x,y:p.y+.1,z,rot:x,v:i%3,tint:.1,size:6.2+(i%4)*.4});addCirc(x,z,.22);}}}
 const _solidTiles=new Set();
 TILE_HOOKS.push({*build(ti,tj){
@@ -479,4 +485,21 @@ for(const r of ROADS){if(r.tunnel||r.cls==='pad'||r.cls==='track')continue;
         const p=r.pts[k],o=s*(r.half+.12),x=p.x-p.tz*o,z=p.z+p.tx*o,lo=Math.min(groundH(x,z),groundH(p.x,p.z))-.6,q=pos.length/3;pos.push(x,p.y+.02,z,x,Math.min(lo,p.y-.3),z);
         if(was&&(hi[k-i0]||hi[k-i0-1]))s>0?idx.push(q-2,q-1,q,q-1,q+1,q):idx.push(q-2,q,q-1,q-1,q,q+1);was=true;}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,wallMat2);});}}
+/* ---------- crash barriers: steel beams on posts, wherever there's a drop beside the road, and round the roundabouts up over the motorways ---------- */
+for(const r of ROADS){if(r.land?r.cls!=='roundabout':r.nv||r.tunnel||!['motorway','dual','a','b','lane','ring','slip','roundabout'].includes(r.cls))continue;const P=r.pts,H=r.wide||r.half;
+  for(let i0=0;i0<r.n-1;i0+=60){if(r.pave&&r.pave[i0/60])continue;const i1=Math.min(r.n-1,i0+60);let solid=false;roadPiece(P,i0,i1,H+2,()=>{const h=new GB();
+    for(const s of[-1,1]){const at=(p,o,y)=>[p.x-p.tz*s*(H+o)-P[i0].x,p.y+y,p.z+p.tx*s*(H+o)-P[i0].z],quad=(A,B,C,D,c)=>s>0?h.quad(A,B,C,D,c):h.quad(B,A,D,C,c);
+      const need=[];for(let i=i0-2;i<=i1+2;i++){const p=P[i];if(!p||p.br||p.pp&(s>0?1:2)){need.push(false);continue;}const g=e=>p.y-groundH(p.x-p.tz*s*(H+e),p.z+p.tx*s*(H+e));need.push(g(2.2)>1.7||g(6)>2.7||g(11)>5);}
+      const f=[];for(let i=i0;i<=i1;i++){const k=i-i0+2,p=P[i];f.push(!p.br&&!(p.pp&(s>0?1:2))&&(need[k]||need[k-1]||need[k+1]||need[k-2]||need[k+2]));}
+      for(let i=i0;i<i1;i++){if(!f[i-i0])continue;let j=i;while(j<i1&&f[j+1-i0])j++;
+        /* it stops for whatever road comes in */
+        for(const L of edgeRuns(P,i,j,p=>{const x=p.x-p.tz*s*(H+1.4),z=p.z+p.tx*s*(H+1.4),q=roadAt(x,z,p.y);return!(q&&q.r!==r&&q.d<q.r.half+1&&Math.abs(q.y-p.y)<3);}))for(let k=1;k<L.length;k++){const a=L[k-1],b=L[k];
+          for(const[y0,y1,o]of[[.45,.56,.86],[.56,.68,.92],[.68,.80,.86]]){quad(at(b,o===.86&&y0>.6?.92:.86,y0),at(a,o===.86&&y0>.6?.92:.86,y0),at(a,o,y1),at(b,o,y1),0xaab0b5);quad(at(a,.97,y0),at(b,.97,y0),at(b,.97,y1),at(a,.97,y1),0x7d848b);}
+          const n=Math.max(1,Math.round((b.s-a.s)/4));for(let q=0;q<n+(k===L.length-1);q++){const t=q/n,c=at({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),z:lerp(a.z,b.z,t),tx:lerp(a.tx,b.tx,t),tz:lerp(a.tz,b.tz,t)},1.03,0);h.box(c[0]-.06,c[1]-.7,c[2]-.06,c[0]+.06,c[1]+.74,c[2]+.06,0x7a8087);}
+          if(!solid){const o=s*(H+.95),ax=a.x-a.tz*o,az=a.z+a.tx*o,bx=b.x-b.tz*o,bz=b.z+b.tx*o;addRect((ax+bx)/2,(az+bz)/2,.16,Math.hypot(bx-ax,bz-az)/2+.1,Math.atan2(bx-ax,bz-az),Math.min(a.y,b.y)-2.5,Math.max(a.y,b.y)+3);}}
+        i=j;}}
+    solid=true;if(!h.k)return null;const m=new THREE.Mesh(h.build(),furnMat);m.position.set(P[i0].x,0,P[i0].z);m.receiveShadow=true;return m;});}}
+/* the green mounds in the middle of the roundabouts over the motorways */
+for(const p of PADS)if(p.isle)roadPiece([p],0,0,p.isle,()=>{const pos=[],col=[],aF=[],nor=[],idx=[],n=36,M=5;for(let k=0;k<=M;k++)for(let i=0;i<=n;i++){const d=p.isle*k/M,a=i/n*6.2832,x=Math.cos(a)*d,z=Math.sin(a)*d,h=isleH(p,d),c=colourAt(p.x+x,p.z+z,h,0);pos.push(x,h,z);col.push(c.r,c.g,c.b);aF.push(0);const l=.9*d/(p.isle*p.isle);nor.push(Math.cos(a)*l,1,Math.sin(a)*l);if(k&&i){const q=k*(n+1)+i;idx.push(q,q-1,q-n-2,q,q-n-2,q-n-1);}}
+  const g=new THREE.BufferGeometry();for(const[k,A,s]of[['position',pos,3],['normal',nor,3],['color',col,3],['aF',aF,1]])g.setAttribute(k,new THREE.Float32BufferAttribute(A,s));g.setIndex(idx);const m=new THREE.Mesh(g,terrainMat);m.position.set(p.x,0,p.z);m.receiveShadow=true;return m;});
 buildSkyline();

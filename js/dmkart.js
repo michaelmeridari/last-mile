@@ -8,7 +8,7 @@ const DMKT={X:DMSITES.kart.x,Z:DMSITES.kart.z,Y:DMSITES.kart.y,half:4,wall:6.4,l
   line:[[-50,62],[0,63],[60,63],[98,57],[114,33],[102,9],[74,4],[56,-14],[70,-36],[102,-43],[113,-64],[90,-80],[42,-77],[10,-54],[-10,-24],[-34,-16],[-49,-38],[-60,-68],[-92,-78],[-114,-56],[-110,-22],[-88,-2],[-72,15],[-82,36],[-77,55]],
   desk:[-110,60,0],park:[[-104.5,70.5],[-101.5,70.5],[-98.5,70.5],[-95.5,70.5]],col:[0x2f6fb0,0xe8a020,0x3f9a5a,0xb04a9a],
   who:[['Mamma Ida',0xf4f1e6,'#f4f1e6',1.035],['Don Gino',0x23262c,'#9aa0ac',.985],['Beppe the butcher',0xc4282a,'#ff6a5a',.97],['The postman',0xf0c23a,'#ffd84a',.955],['Marta',0x8a3cc8,'#c48aff',1.0]]};
-const DMKA={ready:false,R:null,best:0,q:0,lap:0,laps:[],at:0,fin:0,t:0,said:-99,spot:null,K:[],bots:[],cheer:0};try{DMKA.best=num(+localStorage.getItem('lm-kart'),5,999,0);}catch(_){}
+const DMKA={ready:false,R:null,best:0,q:0,lap:0,laps:[],at:0,fin:0,t:0,said:-99,spot:null,K:[],bots:[],cheer:0};try{const v=+localStorage.getItem('lm-kart');if(v>=5&&v<=999)DMKA.best=v;}catch(_){}
 /* the middle of the road, every metre or so: x, z, which way, how sharp */
 const DMKL=(()=>{const cv=new THREE.CatmullRomCurve3(DMKT.line.map(p=>new THREE.Vector3(p[0],0,p[1])),true,'centripetal');cv.arcLengthDivisions=1200;const L=cv.getLength(),n=Math.round(L),A=cv.getSpacedPoints(n).slice(0,n).map(v=>({x:v.x,z:v.z}));let s0=0,bd=1e9;A.forEach((p,i)=>{const d=Math.hypot(p.x-16,p.z-63);if(d<bd){bd=d;s0=i;}});const P_=A.map((_,i)=>A[(i+s0)%n]);
   P_.forEach((p,i)=>{const a=P_[(i+n-1)%n],b=P_[(i+1)%n],l=Math.hypot(b.x-a.x,b.z-a.z);p.tx=(b.x-a.x)/l;p.tz=(b.z-a.z)/l;});P_.forEach((p,i)=>{const a=P_[(i+n-4)%n],b=P_[(i+4)%n];p.k=(a.tx*b.tz-a.tz*b.tx)/(8*L/n);});return{P:P_,n,len:L,ds:L/n};})();

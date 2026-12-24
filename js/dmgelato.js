@@ -148,7 +148,7 @@ const dmgHere=T=>{const g=DMGE.guests.find(g=>g.T.i===T.i);return!!g&&g.near;};
 const dmgT=()=>{const S=dmgOn(),G=DMGE;return S&&G.cur>=0&&!S.res.has(G.cur)?shiftTicket(S,G.cur):null;};
 function dmgZone(u,w){const n=(a,b,r)=>Math.hypot(u-a,w-b)<r;if(w>.90&&w<1.25&&u>-.35&&u<.60)return{z:'hand'};if(n(...DMG_MAT,.115))return{z:'mat'};for(const k in DMG_K)if(n(...DMG_K[k].at,.13))return{z:'k',k};for(const k in DMG_T)if(n(...DMG_T[k].at,.105))return{z:'x',k};if(w>.38&&w<.93&&Math.abs(u)<.49)return{z:'t',k:clamp(Math.floor((u+.465)/.31),0,2)+(w>.655?3:0)};return{z:''};}
 const dmgSize=t=>Math.min(1.75,.15+t*1.0),dmgHow=z=>z<.66?0:z<=1.36?1:2;
-function dmgWork(st){const G=DMGE,S=dmgOn();G.st=st;const W=shiftWork({id:st?'H':'G',sh:G.sh,x:DMG_S[st],z:0,yaw:Math.PI,y:DMG_Y,back:.34,reach:.80,u:[-.78,.78],w:[.03,1.22],cu:.05,cw:.24,eye:[.0,.76,-.34],look:[.0,.13,.86],fov:66,speed:1.12,hh:[.1,.1,.2],sc:null,ball:null,tool:null,
+function dmgWork(st){const G=DMGE,S=dmgOn();G.st=st;const W=shiftWork({id:st?'H':'G',sh:G.sh,x:DMG_S[st],z:0,yaw:Math.PI,y:DMG_Y,back:.34,reach:1.10,u:[-.78,.78],w:[.03,1.22],cu:.05,cw:.24,eye:[.0,.76,-.34],look:[.0,.13,.86],fov:66,speed:1.12,hh:[.1,.1,.2],sc:null,ball:null,tool:null,
    leave(){if(G.anim&&!G.anim.done)G.anim.fin();G.scoop[0].visible=G.ball[0].visible=G.tool.visible=G.pinch.visible=false;W.ball=null;W.tool=null;},
    down(){const T=dmgT(),z=dmgZone(W.cu,W.cw),c=G.C;if(G.anim)return;
      if(W.tool){if(z.z==='mat'&&c){if(W.tool!=='s'){if(c.t&&c.t!==W.tool)c.n=0;c.t=W.tool;c.n=9;W.tool=null;wkTick(900,.05,.10,'sine',1200);shiftDirty();}return;}if(z.z==='x'){W.tool=z.k===W.tool?null:z.k;return;}W.tool=null;if(z.z!=='t'&&z.z!=='hand')return;}
@@ -173,7 +173,7 @@ function dmgJudge(T,c,w){const F=DMG_FOLK[T.f],need=T.s.slice();let hit=0,sz=0;f
   return{q:clamp(Math.round(q),20,100),pay:2.4+n*1.2+q*.035+(T.tower?5:0),tip:(q>=88?2:q>=60?1:0)+(big?1:0),say};}
 function dmgHands(W,H){const G=DMGE,z=dmgZone(W.cu,W.cw),c=G.C,u=W.cu,w=W.cw,t=FX.time.value;let h=.13;
   if(z.z==='t'||W.sc)h=W.sc?.112-.012*Math.sin(W.sc.t*9):.150;else if(z.z==='mat')h=c?(c.k==='c'?.15:.08)+c.s.length*.05*(c.k==='c'?1:.45)+.045-(W.plop||0)*.06:.10;else if(z.z==='k')h=.13;else if(z.z==='x')h=.11;else if(z.z==='hand')h=.30;
-  if(W.tool==='s'&&W.held&&z.z==='mat')h+=.05;let U=u,V=w;if(W.sc){const s=Math.min(1,W.sc.t);U=lerp(u,DMG_TB(W.sc.f)[0]+.02,.5)+Math.sin(W.sc.t*7)*.018;V=lerp(w,DMG_TB(W.sc.f)[1],.5)+Math.cos(W.sc.t*7)*.03;}
+  if(W.tool==='s'&&W.held&&z.z==='mat')h+=.05;let U=u,V=w>.84?.84+(w-.84)*.25:w;/* it's the left hand that hands it over: this one needn't go all the way */if(W.sc){const s=Math.min(1,W.sc.t);U=lerp(u,DMG_TB(W.sc.f)[0]+.02,.5)+Math.sin(W.sc.t*7)*.018;V=lerp(w,DMG_TB(W.sc.f)[1],.5)+Math.cos(W.sc.t*7)*.03;}
   const q=W.hh,k=W.sc?.5:.38;for(const[i,v]of[[0,U],[1,h],[2,V]])q[i]+=(v-q[i])*k;
   const S_=G.scoop[0],B_=G.ball[0],Tm=G.tool,X=DMG_S[G.st],put=(m,a,b,d)=>{m.visible=true;m.position.set(X-a,DMG_Y+b,d);};G.pinch.visible=Tm.visible=false;
   if(W.tool){S_.visible=false;B_.visible=false;if(W.tool==='s'){G.pinch.visible=true;G.pinch.position.set(X-q[0],DMG_Y+q[1]-.02,q[2]);const f=W.held&&z.z==='mat';for(let i=0;i<14;i++){const d=f?((t*1.9+i*.071)%1):0;_dmgO.position.set(Math.cos(i*2.4)*.012*(1+d),-d*.09+(f?0:Math.sin(i*5)*.004),Math.sin(i*2.4)*.012*(1+d));_dmgO.rotation.set(i,i*2+t*3*d,i*3);_dmgO.scale.setScalar(1);_dmgO.updateMatrix();G.pinch.setMatrixAt(i,_dmgO.matrix);}G.pinch.instanceMatrix.needsUpdate=true;}

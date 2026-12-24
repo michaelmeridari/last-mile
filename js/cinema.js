@@ -108,7 +108,7 @@ function cineBuild(M){const{inner,r,rects,solids,SF,HW,HB,IH2,H}=M,C=h=>new THRE
     b.st(7);b.box(4.6,0,FB+.02,10.6,.95,FB+.5,0x3a1a14);b.st(0);for(let k=0;k<26;k++){const x=4.8+k*.225;b.box(x-.08,.95,FB+.2,x+.08,1.2+rn()*.12,FB+.35,_c([0xc0282e,0xf0c040,0x2f86c8,0x3a9a5a,0xe8812a],rn));}
     b.people.push(look(rn,{kind:'staff',top:0xc0282e,leg:0x26262c,x:7.6,z:-35.3,yaw:Math.PI,pose:3}));
     /* somewhere to sit and regret it, and a rope for the crowds */
-    for(const[x,z,rot]of[[-8.95,-31.6,Math.PI/2],[-8.95,-33.9,Math.PI/2]]){b.at(x,0,z,rot).st(0);b.box(-.95,.14,-.36,.95,.42,.36,0x4a1220);b.box(-.93,.42,-.36,.93,.53,.28,0xa82a3a,true);b.box(-.95,.14,.24,.95,1.0,.44,0xa82a3a,true);for(const s of[-1,1])b.box(s<0?-1.05:.88,.14,-.38,s<0?-.88:1.05,.66,.42,0x8a2030,true);b.shade(0,0,2.6,1.4,.5);for(const u of[-.45,.45])b.seat(u,-.06,0,.53);b.m=null;b.solid(x,z,.45,1.05);}
+    for(const[x,z,rot]of[[-8.95,-31.6,Math.PI/2],[-8.95,-33.9,Math.PI/2]]){b.at(x,0,z,rot).st(0);b.box(-.9,0,-.28,.9,.14,.36,0x1c0a0e);b.box(-.95,.14,-.36,.95,.42,.36,0x4a1220);b.box(-.93,.42,-.36,.93,.53,.28,0xa82a3a,true);b.box(-.95,.14,.24,.95,1.0,.44,0xa82a3a,true);for(const s of[-1,1])b.box(s<0?-1.05:.88,.14,-.38,s<0?-.88:1.05,.66,.42,0x8a2030,true);b.shade(0,0,2.6,1.4,.5);for(const u of[-.45,.45])b.seat(u,-.06,0,.53);b.m=null;b.solid(x,z,.45,1.05);}
     b.st(9);for(const x of[-5.6,-4.2])for(const z of[-34.6,-36.2]){b.tube([x,.03,z],[x,.95,z],.025,.025,8,GOLD);b.tube([x,.03,z],[x,.06,z],.16,.15,14,GOLD,true);b.ball(x,.98,z,.045,GOLD);b.solid(x,z,.06,.06);}b.st(0);for(const x of[-5.6,-4.2])for(let k=0;k<8;k++){const y=t=>.86-.2*Math.sin(t*Math.PI);b.tube([x,y(k/8),-34.6-k/8*1.6],[x,y((k+1)/8),-34.6-(k+1)/8*1.6],.022,.022,6,0x7a2430);}b.plant(-3.0,-36.7,1.2,rn);b.plant(10.3,-30.0,1.4,rn);
     for(const[x,z]of[[-7.5,-31.5],[-2.5,-33.2],[2.8,-33.2],[7.6,-31.6],[-8,-35.2]]){b.st(9);b.tube([x,IH2-.02,z],[x,IH2-.16,z],.42,.34,20,GOLD);b.st(6);b.quadDisc(x,IH2-.165,z,.32,0xffe2ae);}
     b.people.push(look(rn,{kind:'coat',x:2.2,z:-32.6,yaw:-1.2,pose:0}),look(rn,{kind:'casual',x:1.3,z:-32.3,yaw:1.4,pose:0}),look(rn,{kind:'hood',x:7.0,z:-32.4,yaw:.1,pose:0}));for(const[x,z]of[[2.2,-32.6],[1.3,-32.3],[7.0,-32.4]])b.solid(x,z,.16,.16);},FM);
@@ -204,8 +204,9 @@ function updateCinema(dt,live){
   if(!seen)return;
   if(CINE.sit&&!CINE.sit.chair){const s=CINE.sit;rig.position.set(s.x-Math.sin(s.yaw)*.10,s.y+1.17,s.z-Math.cos(s.yaw)*.10);}
   /* right click: the screen fills your view, and stays there till you right click again */
-  CINE.zk=lerp(CINE.zk||0,CINE.zoom?1:0,Math.min(1,(dt||.016)*6));if(CINE.zk>.004){const k=CINE.zk,p=CINE.screen.getWorldPosition(_cineV),dx=p.x-rig.position.x,dz=p.z-rig.position.z,dy=p.y-rig.position.y,d=Math.hypot(dx,dz),yw=Math.atan2(-dx,-dz);let a=(yw-FT.yaw)%6.28319;if(a>Math.PI)a-=6.28319;if(a<-Math.PI)a+=6.28319;
-    rig.rotation.y=FT.yaw+a*k;head.rotation.x=lerp(FT.pitch,Math.atan2(dy,d),k);const D=Math.hypot(d,dy),v=2*Math.atan(Math.max(3.42,6.0/camera.aspect)/D)*180/Math.PI;camera.fov=lerp(camera.fov,v,k);camera.updateProjectionMatrix();}
+  CINE.zk=lerp(CINE.zk||0,CINE.zoom?1:0,Math.min(1,(dt||.016)*6));if(CINE.zk>.004){const k=CINE.zk*CINE.zk*(3-2*CINE.zk),p=CINE.screen.getWorldPosition(_cineV),D=10,yw=Math.atan2(sh.ox,sh.oz);let a=(yw-FT.yaw)%6.28319;if(a>Math.PI)a-=6.28319;if(a<-Math.PI)a+=6.28319;
+    rig.position.x=lerp(rig.position.x,p.x+sh.ox*D,k);rig.position.z=lerp(rig.position.z,p.z+sh.oz*D,k);rig.position.y=lerp(rig.position.y,p.y,k);rig.rotation.y=FT.yaw+a*k;head.rotation.x=lerp(FT.pitch,0,k);
+    camera.fov=lerp(camera.fov,2*Math.atan(Math.max(3.36,5.85/camera.aspect)/D)*180/Math.PI,k);camera.updateProjectionMatrix();}
   /* the picture, 24 times a second, and the light it throws */
   const n=Math.floor(T*24);if(n!==_cineAt){_cineAt=n;filmDraw(cineC.getContext('2d'),p.f,p.t);cineT.needsUpdate=true;}
   const g=_gc.set(p.f.glow(p.t)),e=Math.min(1,p.t/.8,(p.f.dur-p.t)/.8),k=Math.min(1,(dt||.016)*7);CLIT.uScr.value.lerp(g.multiplyScalar(Math.max(.05,e)),k);CINE.house=lerp(CINE.house,p.f.house?1:0,k*.12);CLIT.uDim.value=.15+.55*CINE.house;
