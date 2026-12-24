@@ -15,6 +15,7 @@ const LANDX=[],WW={...WB};
 let landLean=null;      /* (x,z) -> how far the ground beside the roads to Altanuur leans up or down to them, in the countries they start from (altanuur.js) */
 let LXON=false;      /* set in net.js once every road at home has its heights: some of them run on a way past the fence, and mustn't feel new hills out there */
 function landX(x,z){if(x>=WB.x0&&x<WB.x1||!LXON)return null;for(const L of LANDX)if(x>=L.x0&&x<L.x1&&z>=L.z0&&z<L.z1)return L;
+  if(x>WB.x1)for(const L of LANDX)if(L.inland&&x>=L.x0-3400&&x<L.x1+3400&&z>=L.z0-3400&&z<L.z1+3400)return L;      /* one that lies behind the others: its hills run on as far as you can see from it */
   if(z<NV_Z)return null;for(const L of LANDX)if(x>=L.x0-1500&&x<L.x1+1500&&z>=L.z0-1500&&z<L.z1+1500)return L;return null;}
 const landOf=(x,z)=>{const L=LANDX.length&&landX(x,z);return L?L.k:z<NV_Z?'norvale':'aldmoor';};
 
