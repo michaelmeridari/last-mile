@@ -2,7 +2,7 @@
    The kingdom ends at a fence. Where a road goes through there's a border post: other traffic is waved
    on, but a courier licence is only good in Aldmoor, so you're turned round. The one exception is Norvale: show the
    officer a visa (visa.js) and the barrier lifts, for you alone. Your mate needs one of their own. */
-const POSTS=[],SOUTH_X=12350,NVBO=3.6;          /* the southern fence runs as far as the sea */
+const POSTS=[],SOUTH_X=12350,NVBO=2.9;          /* the southern fence runs as far as the sea */
 /* the line between the two countries. The land may run on past it (WB can grow), but the fence stays here */
 const NZ=-20000,NV_BOX=[13000,30000,-33000];
 /* side: which country the bike and you are in. pass: the barrier's up for you: {e: whose lane (1 going out, -1 coming in), t} */
@@ -149,7 +149,8 @@ function borderPrompt(){const q=chkReady();if(!q)return'';if(!q.ok)return q.no;
   return CHK.up?'Hold the right mouse button or E: turn your phone to him':'Look at '+q.seen+' to get your '+q.word+' out';}
 /* CHK.up: the phone's out, facing you. CHK.held: turned round to him, and he's reading it */
 function chkTick(dt){const r=started&&!paused&&!phoneOpen&&!boardOpen?chkReady():null,q=r&&r.ok?r:null,aim=!!q&&chkAim(q),on=aim&&CHK.up&&chkDown();
-  if(aim){CHK.off=0;if(!CHK.up&&q.show()){CHK.up=true;CHK.id=q.id;HOLD.keep=true;HOLD.face=false;}}else if(CHK.up&&(!q||(CHK.off+=dt)>.7)){CHK.up=false;HOLD.keep=false;HOLD.face=false;}
+  if(aim){CHK.off=0;if(CHK.up)lastLook=performance.now();   /* your head stays where you put it, on the bike as well */
+    if(!CHK.up&&q.show()){CHK.up=true;CHK.id=q.id;HOLD.keep=true;HOLD.face=false;}}else if(CHK.up&&(!q||(CHK.off+=dt)>.7)){CHK.up=false;HOLD.keep=false;HOLD.face=false;}
   CHK.near=!!q;
   if(on&&!CHK.held){CHK.held=true;CHK.t=0;CHK.tick=0;HOLD.face=true;if(!P.foot)P.v=0;}
   if(!CHK.held)return;lastLook=performance.now();   /* your head stays where you put it */
