@@ -144,7 +144,7 @@ function landTold(p,x,z){const L=p&&p.land;if(p&&p.from){const out=atLocal(p,x,z
   if(landX(x,z)&&landX(x,z).inland){toast(...(x>landX(x,z).x1-90?['That\'s the fence','The way through is the gate at the end of the K1']:['Too steep','Nobody goes that way. The horses looked into it']));return true;}
   if(landX(x,z)){toast('That\'s as far as it goes','The way home is back the way you came');return true;}return false;}
 /* may you be sent there: by the GPS, a job, or your mate's side? */
-const landBars=(x,z)=>{const L=landX(x,z);return!!L&&!landOpenTo(L)&&landOf(bodyX(),bodyZ())!==L.k;};
+const landBars=(x,z)=>{const L=landX(x,z);if(L&&L.bars)return L.bars(x,z);return!!L&&!landOpenTo(L)&&landOf(bodyX(),bodyZ())!==L.k;};
 
 /* ---- for countries to come: a road, met up with the others, and the far-off view ---- */
 /* the nearest finished road to a spot. heightOnDone (net.js) is quicker, but loses count on roads that were shortened after they were finished */

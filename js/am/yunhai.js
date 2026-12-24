@@ -66,7 +66,7 @@ for(const[k,e,n,hw,hd,b,y,yaw]of[
   ['gate',56.078,30.479,17,9,16,1080,YUS],['court',67,28.622,95,55,30,491,YUN],['palace',67,28.95,150,220,26,491.2,YUS],
   ['townhall',66.86,28.328,28,22,20,491,YUS],['hotel',67.18,27.957,30,24,20,491,YUN],['games',67.13,28.317,16,13,14,491,YUS],['clothes',67.176,28.317,16,13,14,491,YUS],['shops',67.13,28.2815,26,13,14,491,YUN],
   ['noodles',66.625,28.3175,18,14,14,491,YUS],['lanterns',66.665,28.2805,18,14,14,491,YUN],['courthouse',66.632,28.825,22,24,16,491,YUEA],['embassy',67.62,28.045,22,20,16,491,YUS],
-  ['landing',68.905,28.36,15,24,20,486.2,YUEA],
+  ['landing',68.838,28.36,15,24,20,486.2,YUEA],
   ['canalhouse',66.31,23.93,13,12,10,484,YUS],['watermarket',66.05,23.94,24,16,12,484,YUS],
   ['teahouse',63.52,34.44,16,14,22,undefined,YUEA],['teahut',63.43,34.2,14,11,22,undefined,YUS],['square',63.245,34.665,17,14,14,742.6,YUS],['cliffhouse',69.33,33.86,17,15,30,undefined,YUW],
   ['pottery',71.98,25.21,30,24,22,485.6,YUW],['boathouse',71.62,25.43,14,15,16,485,YUEA],['jetty',71.6,25.33,16,20,14,485,YUW],
@@ -358,7 +358,7 @@ const YUHALL={map:'Yunhai',motto:'it was here a minute ago',
    {t:'Heron Walk',w:'Flat, wet on both sides',s:'A path along the edge of the lake, through the reeds. The herons will see you long before you see them.',icon:'sight',find:/^Heron Walk/}]};
 
 addLand({k:'yunhai',name:'Yunhai',...YUB,inland:true,flag:[0x8e1f22,0xf3e8cf,0x2f6a5c],raw:yuRaw,ground:yuGround,colour:yuColour,top:1800,ownSigns:true,fw:yuFw,farS:125,
-  edge:(x,z)=>{const e=yuEdge(x,z);if(e<34)return e;yuRaw(x,z);return YUF.e<14||yuTerr(x,z)!==null?0:e;},water:yuWater,hall:YUHALL,open:()=>yuVisaOk()||Math.abs(bodyX()-56000)<700,closed:'"Yunhai is at the end of the road, and it likes a visa. The officer at the gate will do you one."',
+  edge:(x,z)=>{const e=yuEdge(x,z);if(e<34)return e;yuRaw(x,z);return YUF.e<14||yuTerr(x,z)!==null?0:e;},water:yuWater,hall:YUHALL,bars:x=>!yuVisaOk()&&x>YUWALL&&bodyX()<YUWALL,open:()=>yuVisaOk()||Math.abs(bodyX()-56000)<700,closed:'"Yunhai is at the end of the road, and it likes a visa. The officer at the gate will do you one."',
   /* back on your feet: in the yard of the nearest depot */
   stuck(){let b=null,bd=1e12;for(const l of LOCS)if(l.depotName&&landOf(l.x,l.z)==='yunhai'){const d=Math.hypot(l.x-bodyX(),l.z-bodyZ());if(d<bd){bd=d;b=l;}}if(!b)return false;const c=COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-b.x,c.cz-b.z)<60);return dmDrop(c?c.cx:b.x,c?c.cz:b.z,c?Math.atan2(-c.s.ox,-c.s.oz):b.yaw,b.y);},
   plate:[0x8e1f22,0xf3e8cf],roads:yunhaiRoads,plots:()=>yuPlots(),row:()=>null,

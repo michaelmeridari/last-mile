@@ -448,7 +448,7 @@ function cullTileExtras(cam){
     _tb.min.set(ti*TILE-40,-50,tj*TILE-40);_tb.max.set((ti+1)*TILE+40,LANDX.length&&landX(ti*TILE+9,tj*TILE+9)?Math.max(tj*TILE<NV_Z?1500:0,LANDS[landOf(ti*TILE+9,tj*TILE+9)].top):tj*TILE<NV_Z?1500:330,(tj+1)*TILE+40);
     /* buildings fade into the fog beyond ~1.7 km, trees and lamps sooner, so don't draw them */
     const d=Math.hypot((ti+.5)*TILE-cp.x,(tj+.5)*TILE-cp.z),inView=_frus.intersectsBox(_tb);
-    t.extras.forEach((o,i)=>{if(!o)return;o.visible=inView&&(TILE_HOOKS[i]===BUILDING_HOOK||o.userData.flora&&!(FX.ttj>.9&&d>1450)&&(d<2050||tj*TILE>=NV_Z)||o.userData.long||d<1500);if(o.userData.flora&&o.visible)floraLod(o,d);});}
+    t.extras.forEach((o,i)=>{if(!o)return;o.visible=inView&&(TILE_HOOKS[i]===BUILDING_HOOK||o.userData.flora&&!(FX.ttj>.9&&d>1450)&&(d<2050||tj*TILE>=NV_Z)||o.userData.long||d<1500);if(o.userData.flora&&o.visible)floraLod(o,FX.yu?300+Math.hypot(Math.max(0,Math.abs((ti+.5)*TILE-cp.x)-TILE/2),Math.max(0,Math.abs((tj+.5)*TILE-cp.z)-TILE/2)):d);});}
 }
 
 /* ---------- blue motorway signs: junctions a kilometre and half a kilometre ahead, and services ---------- */
