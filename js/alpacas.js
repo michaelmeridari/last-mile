@@ -125,7 +125,7 @@ function apRig(a,on){if(on===!!a.rig)return;if(on){a.rig=rigFor(a.kind);const v=
 /* every joint. Lying down: front legs folded under at the knee, back ones under the belly, and the lot of it lower */
 function apPose(a){const r=a.rig,k=smooth(0,1,a.lie),v=APK.L.shorn.get(a.i),b=v===undefined?0:v;if((typeof b==='number'?b>.99:true)!==r.bare>.3)flShorn(r,b);r.g.position.set(a[0],a[1],a[2]);r.g.rotation.set(0,a.yaw,0);r.g.scale.setScalar(a[4]);
   flStand(r,{gz:a.gz*(1-k),turn:a.tn,nod:a.nd,tilt:a.tilt,lean:a.lean,ear:a.ear,bend:a.bend,amp:a.amp,ph:a.ph,seed:a.seed,dip:.66*k,flick:a.fk>0?Math.sin(a.fk*25)*.6*(a.seed%2>1?1:-1):0});
-  if(k>.001)r.legs.forEach((q,i)=>{const f=i<2,w=smooth(0,.75,k);q.h.position.y=q.y-.66*k+(f?.02:.04)*k;q.h.rotation.x=lerp(q.h.rotation.x,f?1.18:-1.30,w);q.n.rotation.x=lerp(q.n.rotation.x,f?-2.62:2.62,w);q.h.rotation.z=(i%2?1:-1)*(f?.10:.24)*w;});
+  if(k>.001)r.legs.forEach((q,i)=>{const f=i<2,w=smooth(0,.75,k);q.h.position.y=q.y-.66*k+(f?.02:.04)*k;q.h.position.z=q.z+(f?.18:-.15)*k;q.h.rotation.x=lerp(q.h.rotation.x,f?1.18:-1.30,w);q.n.rotation.x=lerp(q.n.rotation.x,f?-2.62:2.62,w);q.h.rotation.z=(i%2?1:-1)*(f?.10:.24)*w;});
   flLids(r,a.lid);}
 /* ---- making a fuss of them. The same as any alpaca's, except that these come to you ---- */
 if(AF.ok)APK.pet=(()=>{const near=()=>{if(!P.foot||P.inside||!APK.on||SHR.stage)return null;let b=null,bd=1.8;for(const a of APK.L){if(!a.rig)continue;const d=Math.hypot(a[0]-FT.x,a[2]-FT.z);if(d<bd){bd=d;b=a;}}return b;};
