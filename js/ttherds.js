@@ -14,22 +14,22 @@ const TWH={on:false,L:[],near:[],t:0,sc:0,R:[],trees:new Map(),still:0,lx:0,lz:0
 const TWPAN=['The Big Puddle','The Ladle','Breakfast'];
 const TTHERD=[
   {k:'elephant',n:7,calf:2,v:2.0,days:3,at:[0,6.5],name:'the Big Puddle herd',stops:[['pan0',1.3,'drink'],['huts3',.9,'browse'],[[-6.95,4.02],.6,'browse'],['huts2',.8,'browse']]},
-  {k:'elephant',n:5,calf:2,v:2.0,days:2,at:[0,17],name:'the Breakfast herd',stops:[['pan2',1.3,'drink'],['huts1',1,'browse'],[[-6.05,4.42],.9,'browse'],[[-5.55,4.45],.6,'browse']]},
-  {k:'giraffe',n:5,v:1.9,days:2,at:[0,7],stops:[['huts2',1.2,'browse'],[[-6.62,4.12],1,'browse'],['huts1',1,'browse']]},
+  {k:'elephant',n:5,calf:2,v:2.0,days:3,at:[0,17],name:'the Breakfast herd',stops:[['pan2',1.3,'drink'],['huts1',1,'browse'],[[-6.36,4.06],1.1,'browse'],[[-5.26,4.62],.9,'browse']]},
+  {k:'giraffe',n:5,v:1.9,days:2,at:[0,7],stops:[['huts2',1.2,'browse'],[[-6.62,4.14],1,'browse'],['huts1',1,'browse']]},
   {k:'giraffe',n:4,v:1.9,days:3,at:[1,6.5],stops:[['huts6',1.2,'browse'],['pan1',.7,'drink'],[[-5.35,3.45],1,'browse']]},
   {k:'zebra',n:12,v:1.8,days:2,at:[0,7.5],stops:[['pan0',1,'drink'],['huts4',1.3,'graze'],[[-6.42,3.12],1,'graze']]},
-  {k:'zebra',n:10,v:1.8,days:2,at:[0,6.5],stops:[['pan2',.8,'drink'],['station',1,'graze'],[[-5.86,4.55],1.5,'graze']]},
+  {k:'zebra',n:10,v:1.8,days:2,at:[0,6.5],stops:[['pan2',.8,'drink'],['station',1,'graze'],[[-5.76,4.08],1.5,'graze']]},
   {k:'zebra',n:8,v:1.8,days:2,at:[0,17.5],stops:[['pan1',.8,'drink'],['huts5',1.2,'graze'],[[-5.42,3.2],1.2,'graze']]},
-  {k:'antelope',n:14,v:1.8,days:2,at:[0,17],stops:[['pan1',.7,'drink'],[[-4.42,3.05],1,'graze'],['huts6',1.2,'graze']]},
-  {k:'antelope',n:12,v:1.8,days:2,at:[0,8],stops:[['pan2',.6,'drink'],[[-6.12,5.42],1,'graze'],['huts1',1.2,'graze']]},
-  {k:'antelope',n:10,v:1.8,days:2,at:[0,6],stops:[['pan0',.7,'drink'],['huts3',1.3,'graze'],[[-6.72,3.62],1,'graze']]},
+  {k:'antelope',n:14,v:1.8,days:3,at:[0,17],stops:[['pan1',.7,'drink'],[[-4.42,3.05],1,'graze'],['huts6',1.2,'graze']]},
+  {k:'antelope',n:12,v:1.8,days:2,at:[0,8],stops:[['pan2',.6,'drink'],[[-5.99,4.95],1.2,'graze'],['huts1',1.2,'graze']]},
+  {k:'antelope',n:10,v:1.8,days:3,at:[0,6],stops:[['pan0',.7,'drink'],['huts3',1.3,'graze'],[[-6.79,4.05],1,'graze']]},
   {k:'warthog',n:4,v:2.6,days:1,at:[0,7],stops:[['huts5',1,'graze'],[[-5.66,2.12],1,'graze']]},
   {k:'warthog',n:5,v:2.6,days:1,at:[0,9],stops:[['station',1,'graze'],['pan2',.7,'drink'],[[-5.42,5.02],.8,'graze']]},
   {k:'warthog',n:4,v:2.6,days:1,at:[0,17],stops:[['huts2',1,'graze'],[[-7.02,4.72],1,'graze']]},
   {k:'ostrich',n:4,v:2.0,days:2,at:[0,8],stops:[['huts4',1,'graze'],[[-5.95,3.05],1,'graze'],[[-6.3,2.75],.7,'graze']]},
   {k:'ostrich',n:3,v:2.0,days:2,at:[0,16],stops:[[[-5.3,4.35],1,'graze'],[[-4.95,4.55],1,'graze'],[[-5.05,4.25],1,'graze']]},
   /* the prides: flat out in the shade all day, up at dusk for a walk nobody else enjoys */
-  {k:'pride',n:9,v:1.5,days:1,at:[0,4.6],stops:[[[-6.18,3.86],3.6,'lie'],[[-5.98,3.70],.25,'stand'],[[-6.10,3.56],.3,'stand']]},
+  {k:'pride',n:9,v:1.5,days:1,at:[0,4.6],stops:[[[-6.15,3.905],3.6,'lie'],[[-5.96,3.74],.25,'stand'],[[-6.10,3.62],.3,'stand']]},
   {k:'pride',n:6,v:1.5,days:1,at:[0,4.2],stops:[[[-6.74,2.96],3.2,'lie'],['pan0',.5,'drink'],[[-6.70,2.82],.3,'stand']]},
   {k:'hippo',n:6,v:.8,days:1,at:[1,20.5],pan:0,stops:[['in0',3.2,'soak'],['by0',1,'graze']]},
   {k:'hippo',n:4,v:.8,days:1,at:[1,20],pan:1,stops:[['in1',3.2,'soak'],['by1',1,'graze']]},
@@ -132,7 +132,7 @@ function twBeast(a,dt,t,T,cx,cz,zoom){const h=a.h,B=TWB[h.k];thAt(a,t);const N=T
 
 /* vultures: round and round over anything that might get interesting */
 const twVulG=flyer({len:.78,fat:.80,span:2.35,chord:.50,tail:.17,fingers:.30,taper:3.2,col:(C,t,a)=>C.setRGB(.17,.125,.09).lerp(_Wh,t<.14?.55:t<.22?.75:0),wing:a=>new THREE.Color(.15,.11,.08).lerp(_Wh,a>.15&&a<.35?.22:0)}),twVulM=inst(twVulG,birdMat('twvul',1.6,.22,.75,.12),18);
-const TWSKY=[[-6150,-3790,62,70,5],[-6760,-2900,55,85,4],[-5000,-700,70,60,4],[-7300,-4900,60,95,3]];
+const TWSKY=[[-6150,-3860,62,70,5],[-6760,-2900,55,85,4],[-5000,-700,70,60,4],[-7300,-4900,60,95,3]];
 function twVultures(T,h,live,dt,cx,cz){twVulM.count=0;if(h>7.5&&h<18.6&&W.rain<.6)for(const[x,z,r,y,n]of TWSKY){if(Math.hypot(x-cx,z-cz)>2200)continue;const g=groundH(x,z);for(let k=0;k<n;k++){const w=(.105+.012*(k%3))*(k%2?1:1),a=T*w+k*2.1,R=r*(.55+.22*k),X=x+Math.cos(a)*R,Z=z+Math.sin(a)*R,Y=g+y+k*7+5*Math.sin(T*.11+k*2);pose1(twVulM,X,Y,Z,Math.atan2(Math.sin(a),-Math.cos(a)),0,-.30,1.15);if(live&&!k)sighting('vulture',X,Y,Z,dt);}}
   twVulM.visible=twVulM.count>0;if(twVulM.count)twVulM.instanceMatrix.needsUpdate=true;}
 
