@@ -303,10 +303,10 @@ const MRPEN_z=G=>{const a=G.x-MRPEN.x,b=G.z-MRPEN.z;return a*Math.sin(MRPEN.yaw)
 /* ================= pushing the sledge ================= */
 const MR_SKT={turn:SKT.turn,carve:SKT.carve,drag:SKT.drag,tuck:SKT.tuck,plough:SKT.plough,glide:SKT.glide,hop:SKT.hop,push:SKT.push};
 function mrLetGo(quiet){const C=MR.C,S=mrOn(),T=mrT();Object.assign(SKT,MR_SKT);if(!C||!S||!T)return;const s=mrSl(T);if(C.hold===S.slot&&T.k!==4)mrTouch({hold:-1,x:s.x,z:s.z,yaw:s.yaw});MR.onF=false;if(C.brk===S.slot){C.brk=-1;shiftDirty();}if(!quiet)sfx('step-wood',.4);}
-/* on skis: hands off the poles and on to the bar */
+/* hands on the bar: on skis, off the poles first */
 const _mrM=new THREE.Matrix4(),_mrV=new THREE.Vector3();
-function mrGrip(c,s){if(!c.ski)return;s.g.updateMatrixWorld();c.g.updateMatrixWorld();_mrM.copy(c.g.matrixWorld).invert().multiply(s.g.matrixWorld);for(const m of[...c.ski.po,...c.ski.fi])m.visible=false;c.gripped=true;for(const i of[0,1]){const q=i?1:-1;_mrP.set(-q,0,0).transformDirection(_mrM);dmrdHold(c,i,_mrV.set(q*.235,1.0,1.14).applyMatrix4(_mrM),_mrP);}}
-function mrUngrip(c){if(!c.gripped)return;c.gripped=false;dmrdLetGo(c);if(c.ski)for(const m of[...c.ski.po,...c.ski.fi])m.visible=true;}
+function mrGrip(c,s){s.g.updateMatrixWorld();c.g.updateMatrixWorld();_mrM.copy(c.g.matrixWorld).invert().multiply(s.g.matrixWorld);if(c.ski)for(const m of[...c.ski.po,...c.ski.fi])m.visible=false;c.gripped=true;for(const i of[0,1]){const q=i?1:-1;_mrP.set(-q,0,0).transformDirection(_mrM);dmrdHold(c,i,_mrV.set(q*.235,1.0,1.14).applyMatrix4(_mrM),_mrP);}}
+function mrUngrip(c){if(!c.gripped)return;c.gripped=false;dmrdLetGo(c);c.mitt[0].visible=c.mitt[1].visible=true;if(c.ski)for(const m of[...c.ski.po,...c.ski.fi])m.visible=true;}
 /* after everybody has moved: the sledge out in front of whoever's pushing, and whoever's on the front in front of that */
 function mrSledge(T,C,dt,live){const s=mrSl(T),S=mrOn(),me=S&&C.hold===S.slot,fr=S&&C.brk===S.slot,H=C.hold>=0?mrWhere(C.hold):null;
   if(!H||!H.foot){if(C.v>0&&(C.x||C.z)){s.x=C.x;s.z=C.z;s.yaw=C.yaw;}else{s.x=s.home[0];s.z=s.home[1];s.yaw=s.home[2];}s.k=0;s.vx=s.vz=s.vy=0;s.held=false;s.sh=0;mrLay(s);s.mug.set(C.cup);return;}
@@ -323,7 +323,7 @@ function mrSledge(T,C,dt,live){const s=mrSl(T),S=mrOn(),me=S&&C.hold===S.slot,fr
     const nx=s.x-Math.sin(s.yaw)*1.3,nz=s.z-Math.cos(s.yaw)*1.3,c=collideWorld(nx,nz,.25,s.y+.3);if(c.hit&&SK.on&&SK.v>.5){SK.x+=c.x-nx;SK.z+=c.z-nz;const n=c.hit,i=-(SK.vx*n.nx+SK.vz*n.nz);if(i>0){SK.vx+=n.nx*i*1.1;SK.vz+=n.nz*i*1.1;}}
     if(live&&(MR.sd=(MR.sd||0)-dt)<0){MR.sd=.4;C.x=s.x;C.z=s.z;C.yaw=s.yaw;C.v++;C.by=S.slot;}
     /* your hands are on the bar */
-    if(MYSELF&&!SK.on)MYSELF.walk.grab=[[-.22,.98,-.50],[.22,.98,-.50]];else if(MYSELF)mrGrip(MYSELF.walk,s);}
+    if(MYSELF)mrGrip(MYSELF.walk,s);}
   const FX_=s.x-Math.sin(s.yaw)*1.98,FZ_=s.z-Math.cos(s.yaw)*1.98;
   if(fr){if(!P.foot||P.inside||SK.lift||SHF.work){MR.onF=false;C.brk=-1;shiftDirty();return;}const y=surfaceH(FX_,FZ_,s.y),dx=FX_-FT.x,dy=y-(FT.y||0),dz=FZ_-FT.z,k=Math.min(1,dt*9);const ex=dx*k,ey=dy*k,ez=dz*k;FT.x+=ex;FT.z+=ez;FT.y=(FT.y||0)+ey;rig.position.x+=ex;rig.position.y+=ey;rig.position.z+=ez;if(MYSELF){MYSELF.walk.g.position.x+=ex;MYSELF.walk.g.position.y+=ey;MYSELF.walk.g.position.z+=ez;}
     MR.brake=lerp(MR.brake,live&&(keys['s']||keys['arrowdown'])?1:0,Math.min(1,dt*6));if(Math.abs(MR.brake-(MR.bs||0))>.15){MR.bs=MR.brake;shiftDirty();}
