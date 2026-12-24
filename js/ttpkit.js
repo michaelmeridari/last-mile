@@ -63,7 +63,7 @@ void main(){vec3 n=normalize(vN),no=normalize(vNo);if(!gl_FrontFacing){n=-n;no=-
  else{h=n1*.05+n2*.03;a*=.65+.55*n1;}
  if(uMoss>0.&&code!=5.&&code!=3.&&code!=4.&&code!=6.){float m=smoothstep(.62,.86,vn(vP.xz*.55+vP.y*.31)+.22*no.y+.30*vn(q*3.7)-.12)*uMoss*(code==8.?.35:1.);a=mix(a,vec3(.17,.25,.085)*(.7+.7*n2),m*.85);h+=m*.02;}
  if(uWet>-50.){float w=smoothstep(.9,.0,vW.y+uCam.y-uWet);a*=1.-.45*w;sp+=.35*w;}
- if(far>.02){vec3 dx=dFdx(vW),dy=dFdy(vW),r1=cross(dy,n),r2=cross(n,dx);float dt=dot(dx,r1);if(abs(dt)>1e-13){vec3 g=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2)/abs(dt);float gm=length(g);n=normalize(n-g*far*1.6*min(1.,1.1/max(gm,.001)));}}
+ if(far>.02){vec3 dx=dFdx(vW),dy=dFdy(vW),r1=cross(dy,n),r2=cross(n,dx);float dt=dot(dx,r1);if(abs(dt)>1e-13){vec3 g=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2)/abs(dt);float gm=length(g);n=normalize(n-g*far*1.6*mix(.30,1.,smoothstep(.0012,.007,px))*min(1.,1.1/max(gm,.001)));}}
  vec3 c=a*mix(uAg,uA,.5+.5*n.y);
  for(int i=0;i<${TYN};i++){vec4 l=uL[i];if(l.w<=0.)continue;vec3 d=l.xyz-vW;float m=length(d);if(m>l.w)continue;d/=m;float k=1.-m/l.w;k=k*k/(1.+m*m*.045);float nl=dot(n,d);float df=max(nl*.82+.18,0.)+tr*max(-nl,0.);
    c+=uC[i]*k*(a*df+sp*pow(max(dot(n,normalize(d+V)),0.),sh)*step(0.,nl));}
@@ -239,7 +239,7 @@ const tyInBB=(R,l,m)=>l.x>R.bb[0]-m&&l.x<R.bb[1]+m&&l.z>R.bb[2]-m&&l.z<R.bb[3]+m
 /* which room a spot is in (metres from the middle of the pyramid's floor) */
 function tyRoomAt(p){let b=null;for(const R of TYR){R.f.L(p,_tyo);if((R.has?R.has(_tyo):tyInBB(R,_tyo,0))&&(!b||(R.pri||0)>(b.pri||0)))b=R;}return b;}
 /* go and stand somewhere: x,y,z,yaw in room R's own frame */
-function tyStand(R,x,y,z,yaw){_tl.x=x;_tl.y=y;_tl.z=z;R.f.W(_tl,_tw);TYM.x=_tw.x;TYM.y=TYM.ys=_tw.y+.02;TYM.z=_tw.z;TYM.vx=TYM.vy=TYM.vz=0;TYM.on=null;TYM.sp=null;TYM.in=true;TYM.R=R;if(yaw!==undefined&&yaw!==null)FT.yaw=yaw+R.f.a;TYM.safe={R,x,y,z};tyFeet();TYM.fresh=1;}
+function tyStand(R,x,y,z,yaw){_tl.x=x;_tl.y=y;_tl.z=z;R.f.W(_tl,_tw);TYM.x=_tw.x;TYM.y=TYM.ys=_tw.y+.02;TYM.z=_tw.z;TYM.vx=TYM.vy=TYM.vz=0;TYM.on=null;TYM.sp=null;TYM.in=true;TYM.R=R;if(yaw!==undefined&&yaw!==null)FT.yaw=yaw+R.f.a;TYM.safe={R,x,y,z};tyFeet();TYM.fresh=1;if(!TYSC.on)tyShow(true);}
 function tyFeet(){FT.x=TYM.wx=TY.X+TYM.x;FT.z=TYM.wz=TY.Z+TYM.z;FT.y=TY.Y+TYM.ys;FT.hop=0;}
 function tySolids(R,f){const l=R.S,d=R.D;for(let i=0;i<l.length;i++)f(l[i]);for(let i=0;i<d.length;i++)f(d[i]);}
 /* the pushing: out of anything too tall to step on */
@@ -300,7 +300,7 @@ const tyFront=()=>[TY.X,TY.Z+90.5,TY.Y,Math.PI];
    see false: any way round will do, otherwise you've to be looking at it */
 const _tyU={s:null,w:'',t:0};
 function tySpot(){const M=TYM;if(!M.in||M.sp||M.lock)return null;let b=null,bs=1e9;const fx=-Math.sin(FT.yaw),fz=-Math.cos(FT.yaw);for(const R of(M.R.near||[M.R])){if(!R.U.length)continue;for(const u of R.U){R.f.W(u,_tw);const dx=_tw.x-M.x,dz=_tw.z-M.z,d=Math.hypot(dx,dz);if(d>(u.r||1.9)||Math.abs(_tw.y-M.y)>2.4)continue;const q=d>.4?(dx*fx+dz*fz)/d:1;if(u.see!==false&&q<.35)continue;const s=d-q*.9;if(s>=bs)continue;const w=u.say();if(!w)continue;bs=s;b=u;_tyU.w=w;}}return b;}
-TY.pet=petAdd({name:'it',get verb(){return _tyU.w;},r:9,over:()=>false,at(){if(!TYM.in)return null;const f=_frameN;if(_tyU.t!==f){_tyU.t=f;_tyU.s=tySpot();}return _tyU.s?[FT.x,FT.y+1,FT.z]:null;},use(){PET.t=.12;const s=_tyU.s;if(s)s.act(s);}});
+TY.pet=petAdd({name:'it',get verb(){return _tyU.w.replace(/^E: /,'');},r:9,over:()=>false,at(){if(!TYM.in)return null;const f=_frameN;if(_tyU.t!==f){_tyU.t=f;_tyU.s=tySpot();}return _tyU.s?[FT.x,FT.y+1,FT.z]:null;},use(){PET.t=.12;const s=_tyU.s;if(s)s.act(s);}});
 
 /* ================= only what's in there with you is drawn =================
    While you're inside, the scene the renderer sees is a short list: the pyramid's own rooms, you and your mates, and the lights. The jungle's still there,
