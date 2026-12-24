@@ -96,7 +96,7 @@ NVPLANS.obertrab=()=>{const W=[11,0],BD=[4,0xb08a5c],SL=[2,0x74706a],T=[8,0xdfe6
     furnish(b,g,e,r){const wood=0xb28c60,h0=2.45,top=u=>ry(u)-3.12-.27;
       /* the walls above the rooms' own height, up to the slope, as at the Abendrot */
       const up=(ax,p,s,u0,u1,f,c)=>{b.st(f||11);if(ax==='z'){if(top(p)>h0+.02)nvTrap(b,'z',p,s,u0,u1,h0,h0,top(p),top(p),c||0);}else{const cuts=[u0,...(u0<0&&u1>0?[0]:[]),u1];for(let i=1;i<cuts.length;i++)nvTrap(b,'x',p,s,cuts[i-1],cuts[i],h0,h0,top(cuts[i-1]),top(cuts[i]),c||0);}};
-      up('z',1.44,-1,-1.7,2.5);up('z',2.54,-1,2.5,5);up('x',-1.64,1,-7.2,1.5);up('x',2.56,1,1.44,2.6);
+      up('z',1.44,-1,-1.7,2.56);up('z',2.54,-1,2.5,5);up('x',-1.64,1,-7.2,1.5);up('x',2.56,1,1.44,2.6);
       const GP=[[-2.35,-.12],[.12,2.35]],y0=2.75;const col=(q,p,s,u0,u1,a,c,fa)=>{if(u1-u0>.001)nvTrap(q,'x',p,s,u0,u1,a[0],a[1],c[0],c[1],q===b?wood:new THREE.Color(0x6b4529),fa);};
       for(const[q,p,s,x0,x1,bot,T_,fa]of[[b,5,-1,-7.2,2.6,h0,top,null],[e,5.3,1,-7.5,7.5,2.55,u=>ry(u)-3.12,[10.9,.41,3.12]]]){if(q===b)b.st(4);const pt=u=>T_(u);let last=x0;for(const[a,c]of GP){for(const z of(last<0&&a>0?[[last,0],[0,a]]:[[last,a]]))col(q,p,s,z[0],z[1],[bot,bot],[pt(z[0]),pt(z[1])],fa);col(q,p,s,a,c,[bot,bot],[y0,y0],fa);col(q,p,s,a,c,[top(a)-.35,top(c)-.35],[pt(a),pt(c)],fa);last=c;}col(q,p,s,last,x1,[bot,bot],[pt(last),pt(x1)],fa);}
       for(const[a,c]of[[-7.5,0],[0,7.5]])nvTrap(e,'x',-5.3,-1,a,c,2.55,2.55,ry(a)-3.12,ry(c)-3.12,new THREE.Color(0x6b4529),[10.9,.41,3.12]);
