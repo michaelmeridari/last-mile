@@ -34,6 +34,8 @@ function sitUse(){if(CINE.sit&&CINE.sit.chair){sitUp();return true;}const q=SITS
   CINE.sit={x:q.x,y:q.y,z:q.z,yaw:q.yaw,t:0,chair:true,lie:q.lie||(q.open==='lounge'?'lounge':0),from:[FT.x,FT.z]};SITS.near=null;FT.x=q.x;FT.z=q.z;FT.yaw=q.yaw;FT.pitch=0;sfx('step-wood',.35);return true;}
 function sitUp(){const s=CINE.sit;CINE.sit=null;[FT.x,FT.z]=s.from;}
 function updateSit(dt,live){SITS.t-=dt;if(P.foot&&SITS.t<=0){SITS.t=.5;findSeats();}
+  /* your own body is put in its seat by updateCinema, which waits for the cinema at Aldmoor to be built. Wake up a long way from there and it never is: until then, do it here */
+  if(MYSELF&&!(CINE.sh&&CINE.sh.room.done)){const w=MYSELF.walk,q=CINE.sit;w.sit=!!q;w.lie=q&&q.lie||0;if(q){w.g.position.set(q.x,q.y+.01,q.z);w.g.rotation.y=q.yaw;courierSit(w);}}
   const s=CINE.sit;if(!s||!s.chair)return;s.t+=dt;
   if(!P.foot||Math.hypot(FT.x-s.x,FT.z-s.z)>.3){CINE.sit=null;return;}   /* taken somewhere else, or on the bike */
   if(live&&s.t>.3&&!LT.on&&!(phoneOpen&&snek.on)&&['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k])){sitUp();return;}
