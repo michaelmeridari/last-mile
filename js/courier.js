@@ -345,7 +345,7 @@ function courierWalk(c,ph,amp,wave){if(c.sit){courierSit(c);return;}if(clubPose(
     if(c.gl>.004){k=c.gl;if(i)T.set(x+.115,y+.085,-.235);else T.set(x-.120+.022*Math.sin(gt*5),y+.125+.008*Math.sin(gt*5),-.215);c.wr[i].lerp(T,k);P1.set(s*.7,-.6,.3);}
     if(i&&c.wb>.004){k=Math.max(k,c.wb);T.set(c.sho[1].x+.17+.08*Math.sin(tm*8.5),c.sho[1].y+.37,c.sho[1].z-.12);c.wr[1].lerp(T,c.wb);P1.set(.9,-.35,.1);}
     if(c.cb>.004){k=c.cb;T.set(s*(c.cw+.030),c.cy-.02+Math.abs(sn)*.012*a,-.40);c.wr[i].lerp(T,k);P1.set(s*.35,-.7,.45);}
-    if(c.grab){k=1;c.wr[i].set(...c.grab[i]);P1.set(s*.8,-.5,.3);}   /* at a bench: shift.js */
+    if(c.grab&&c.grab[i]){k=1;c.wr[i].set(...c.grab[i]);P1.set(s*.8,-.5,.3);}   /* at a bench: shift.js */
     if(k){const e=bend(c.sho[i],c.wr[i],ARM[0],ARM[1],P1,c.j);if(k<.98){e.lerp(c.el[i],1-k);}courierArm(c,i,e);}else courierArm(c,i,c.el[i]);}
   courierLegs(c,.12);
   if(c.head){c.helmet.visible=false;c.face.visible=true;const gz=Math.sin(tm*.41+c.seed)*Math.sin(tm*.173+c.seed*2);c.head.rotation.set((-.03+.05*Math.sin(tm*.29+c.seed))*I-c.gl*.38-.02*a,I*(1-c.gl)*.62*gz*Math.abs(gz)+sn*.03*a+(1-I)*.10*gz,-ws*.02);c.shut.visible=(tm*.23+c.seed*.37)%1>.968;}
