@@ -384,7 +384,7 @@ function shellSolid(sh,[x0,x1,z0,z1]){const x=(x0+x1)/2,z=(z0+z1)/2;addRect(sh.x
 /* the inside of one is built when you're in the neighbourhood (js/lands.js), and always before you're within `must` metres of it. fn, which
    may be a generator, fills sh.inner and gives back a list of what's solid in there. sh.room.then(f) for whatever's done to the room after
    that; sh.room.done tells you if it's there. Only the room waits: the building, its walls and its place in SHELLS are there from the start */
-function roomLater(sh,must,fn){sh.room=soon({land:sh.al?'altanuur':THFIN[sh.name]?'tortanya':null,x:sh.x,z:sh.z,must},function*(){let L=fn();if(L&&L.next)L=yield*L;for(const q of L||[]){sh.rects.push(q);shellSolid(sh,q);}});}
+function roomLater(sh,must,fn){sh.room=soon({land:sh.al?'altanuur':THFIN[sh.name]?'tortanya':sh.x>56000?'yunhai':null,x:sh.x,z:sh.z,must},function*(){let L=fn();if(L&&L.next)L=yield*L;for(const q of L||[]){sh.rects.push(q);shellSolid(sh,q);}});}
 function makeShell(r){
   const st=STYLE[r.type],g=new THREE.Group();if(r.y===undefined)r.y=typeof groundH==='function'?groundH(r.x,r.z):0;g.position.set(r.x,r.y,r.z);g.rotation.y=Math.atan2(r.ox,r.oz);scene.add(g);
   const ext=_extM[r.type]||(_extM[r.type]=worldFX(new THREE.MeshPhongMaterial({color:st.ext,vertexColors:true,specular:0x0c0c0c}),{key:'shellx',color:`if(vColor.g>.97){float u=vWP.x*.77+vWP.z*.64,a=fwidth(u);float f=smoothstep(.12,.03,a),b=abs(fract(u/.42)-.5);

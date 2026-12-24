@@ -66,7 +66,7 @@ function visaWay(){const p=placeList().find(q=>q.k==='embassy');if(p)MSG.way=p.w
 
 /* ---- at the counter ---- */
 const VF={a:[],here:false};      /* here: at one of the small offices (visaoffice.js), so nobody needs telling how to find the border */
-function embassyMenu(){if(!visaOk()){VF.a=[];visaForm();return;}
+function embassyMenu(o){if(!o&&!VF.here&&ykAbroad())return;if(!visaOk()){VF.a=[];visaForm();return;}
   const say=s=>()=>{closeBoard();toast('Clerk','"'+s+'"');},L=[
     {label:'Take a new photo',sub:'For after a haircut. No charge, no smiling',act:()=>{closeBoard();VISA={...VISA,look:LOOK.slice(),col:COOP.col,n:cleanName(COOP.name)||VISA.n};saveVisa();sfx('camera-flash',.7);note('Wallet','New photo on your visa');}},
     {label:'How do I get there?',sub:'Up the A5, past Larch Cross',act:()=>{const w=borderWay();if(w)MSG.way=w;closeBoard();toast('Clerk',w?'"I\'ve put the border on your GPS. Mind the hairpins."':'"Up the A5. You can\'t miss it, it\'s the big white bit."');}},

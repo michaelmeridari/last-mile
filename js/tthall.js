@@ -9,6 +9,7 @@ function thArms(c,x,y,s){c.save();c.translate(x,y);c.scale(s/100,s/100);const P=
   c.fillStyle='#efe0bd';c.beginPath();c.ellipse(0,4,11,16,0,0,7);c.fill();c.strokeStyle='#efe0bd';c.lineWidth=5;c.lineCap='round';for(const e of[-1,1]){c.beginPath();c.moveTo(e*7,-8);c.quadraticCurveTo(e*26,-12,e*22,-30);c.stroke();c.beginPath();c.ellipse(e*15,0,6,3,e*.3,0,7);c.fill();}c.fillStyle='#3a2418';for(const e of[-1,1]){c.beginPath();c.arc(e*4.5,1,2,0,7);c.fill();c.beginPath();c.arc(e*3,14,1.4,0,7);c.fill();}c.strokeStyle='#3a2418';c.lineWidth=1.6;c.beginPath();c.arc(0,13,5,.4,2.7);c.stroke();c.restore();}
 
 /* walls, doorway and steps; the windows on the sides and the back */
+HALLFRONT.yunhai=ykHallFront;      /* Lanshu's: js/yu/yukit.js */
 HALLFRONT.tortanya=(H,g,p,W,l)=>{const{HW,HD}=TH,OC=0xd9a05c,T=6.9,WD=0x6b4c30;hallSteps(p,H,0xb98458,0xa8744c);hallShell(p,T,OC,3,H);
   const sh=(x,y,w,h,D)=>{p.st(5);for(const s of[-1,1])p.cbox(x+s*(w/2+.05),y+h/2,D+.05,.16,h+.1,.16,WD,true);for(const v of[-.05,h+.05])p.cbox(x,y+v,D+.06,w+.42,.16,.22,WD,true);p.cbox(x,y+h/2,D+.05,.05,h,.06,WD,true);p.cbox(x,y+h*.55,D+.05,w,.05,.06,WD,true);};
   for(const r of[1,-1])for(const z of[-5,0,5])hallWin(p,W,r*Math.PI/2,HW,z,1.3,1.15,1.7,sh);for(const x of[-7.5,-2.6,2.6,7.5])hallWin(p,W,Math.PI,HD,x,1.3,1.15,1.7,sh);

@@ -7,7 +7,7 @@
    The rider who arrived first keeps the clock and the weather, and runs the traffic for anyone near.
    Nothing here is trusted: every number is checked and every name is only ever shown as text. */
 const COOP={me:{},peers:new Map(),mates:new Map(),t0:Date.now(),link:null,status:'Riding solo',name:'',col:0,sent:0,key:'',ride:null,done:null,horn:0,wave:0,follow:null,lastList:0,far:new Map()};
-const BIKECOLS=[['Orange',0xe8812a],['Teal',0x1f8f8a],['Red',0xc4322c],['Blue',0x2f66b8],['Green',0x4a8a3c],['Purple',0x7a4aa8],['Cream',0xe6dcc0],['Black',0x2b2d33],...NVCOLS,...DMCOLS,...THCOLS];
+const BIKECOLS=[['Orange',0xe8812a],['Teal',0x1f8f8a],['Red',0xc4322c],['Blue',0x2f66b8],['Green',0x4a8a3c],['Purple',0x7a4aa8],['Cream',0xe6dcc0],['Black',0x2b2d33],...NVCOLS,...DMCOLS,...THCOLS,...YKCOLS];
 try{COOP.name=localStorage.getItem('lm-name')||'';COOP.hair=clamp(+localStorage.getItem('lm-hair')||0,0,HAIRDOS.length-1);COOP.col=clamp(+localStorage.getItem('lm-col')||0,0,BIKECOLS.length-1);}catch(_){}
 /* Norvale runs on north of the border, and a good deal higher */
 const FAR_Z=Math.min(WW.z0,-33000),FAR_Y=2000;

@@ -333,9 +333,18 @@ function yuHold(x,z,m,who){if(x<YUB.x0-60||x>YUB.x1+60){if(who)YUSIDE[who]=undef
   hx=clamp(hx,YUB.x0+m,YUB.x1-m);hz=clamp(z,YUB.z0+m,YUB.z1-m);return{x:hx,z:hz,hit:hx!==x||hz!==z,over:true};}
 function yuTold(x,z){if(Math.abs(x-YUWALL)>16||Math.abs(z-YUGATE.z)>2500)return false;if(Math.abs(z-YUGATE.z)>14)toast('That\'s the wall','The way through is the gate on the road');else if(!yuVisaOk())toast('Officer','"Welcome to the end of the road. A visa first, please. I do them here: press E."');else toast('Officer','"One moment. It\'s a slow gate, and it likes to be asked nicely."');return true;}
 
+/* ---- asking for a visa: the officer at the gate, and the Yunhai counter in an embassy ---- */
+const YUQ=[['What brings you all this way?',['Parcels','Tea','The view','I missed the turning']],['How long will you stay?',['Until the tea\'s finished','Until the cloud lifts','I hadn\'t thought']],['Do you promise to be quiet in the Quiet City?',['I promise','I\'ll do my best']]],YUFEE=40;
+/* at the gate, or over a counter: it goes by where you are */
+const yuSay=(s,t)=>Math.abs(bodyX()-YUWALL)<300?say_(s,t):toast('Clerk','"'+s+'"');
+function yuVisaMenu(a){a=a||[];if(yuVisaOk()){closeBoard();yuSay(yuCit()?'You live here. You don\'t need one. You don\'t even need to stop.':'You have one. It\'s in your Wallet. It has a very nice seal on it.',4);return;}
+  const n=a.length;if(n<YUQ.length){openMenu(YUQ[n][0],YUQ[n][1].map((t,i)=>({label:t,act:()=>yuVisaMenu([...a,i])})));return;}
+  openMenu('Yunhai visitor visa',[{label:'Sign and pay',sub:'For good, as many visits as you like',price:'£'+YUFEE,off:P.cash<YUFEE,why:'Not enough cash',act:()=>{if(P.cash<YUFEE||yuVisaOk())return;P.cash-=YUFEE;ledger('Yunhai visa',-YUFEE);const d=k=>String(Math.floor(Math.random()*10**k)).padStart(k,'0');YUVISA='YH '+d(4)+' '+d(3);try{localStorage.setItem('lm-yuvisa',YUVISA);localStorage.setItem('lm-yuwhy',String(a[0]));}catch(_){}yuVisaCard(a[0]);closeBoard();sfx('step-wood',1);note('Wallet','Yunhai visa added');yuSay('There. The seal takes a moment to dry. Welcome.',4.4);}},{label:'Not today',act:()=>{closeBoard();yuSay('It\'s a long way back. Have some tea and think about it.',4);}}]);}
+function yuVisaCard(w){walletAdd({id:'yuvisa',title:'Yunhai visitor visa',sub:'Good for the great gate, as often as you like',col:'#8e1f22',rows:[['Name',cleanName(COOP.name)||'Rider'],['Number',YUVISA],['Reason',YUQ[0][1][w]||'The view']]});}
+
 /* the places the phone has heard of, and its water on every map */
 function yuPlaces(add,way){for(const[k,n]of[['palace','The Quiet City'],['stairfoot','The Monastery of the Slow Bell'],['pandas','Bamboo reserve'],['lookout','Cloud Sea lookout'],['pottery','Taowan potteries'],['landing','Manhe raft landing']]){const s=YUSITES[k],z=k==='palace'?s.z+s.hd+90:s.z;add('trail',n,s.x,z,way(n,'trail',s.x,z,s.y));}
-  for(const[n,r]of[['Sunrise Trail','Sunrise Trail'],['Porters\' Path','Porters\' Path'],['Heron Walk','Heron Walk']]){const p=YUJ[r].pts[0];add('trail',n,p.x,p.z,way(n,'trail',p.x,p.z,p.y));}}
+  for(const[n,r]of[['Sunrise Trail','Sunrise Trail'],['Porters\' Path','Porters\' Path'],['Heron Walk','Heron Walk']]){const p=YUJ[r].pts[0];add('trail',n,p.x,p.z,way(n,'trail',p.x,p.z,p.y));}ykPlaces(add,way);}
 function yuMapWater(g,T,sc){g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle='#4f93a8';for(const[P,w]of[[YURIV,90],[YUGORGE,6]]){if(w<10&&sc>14)continue;g.lineWidth=Math.max(w<10?1:2,w/sc);g.beginPath();P.forEach((p,i)=>{const[a,b]=T(p.x,p.z);i?g.lineTo(a,b):g.moveTo(a,b);});g.stroke();}
   {const l=YULAKE,[a,b]=T(l.x,l.z);g.beginPath();g.ellipse(a,b,l.rx/sc,l.rz/sc,0,0,7);g.fill();}for(const c of YUCUT){const[a,b]=T(c.x0,c.z0),[d,e]=T(c.x1,c.z1);g.fillRect(a,b,Math.max(1,d-a),Math.max(1,e-b));}
   if(sc<16){g.fillStyle='rgba(96,104,92,.85)';for(const p of YUPEAK){const[a,b]=T(p.x,p.z);g.beginPath();g.arc(a,b,p.r/sc,0,7);g.fill();}}g.lineCap='butt';}

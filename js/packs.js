@@ -16,7 +16,7 @@ const PACKS=(()=>{const C=(r,g,b)=>new THREE.Color(r,g,b),LEA=C(.30,.17,.09),TAN
   {n:'Knitted bag',p:32,nv:'k',d:'Holds two balls of wool or one opinion',c:C(.80,.76,.66),l:C(.80,.76,.66),s:C(.48,.10,.14),m:BRS,w:.128,y0:.06,y1:.350,dp:.120,e:.94,k:(x,y)=>{const t=Math.floor((y-.05)/.024);return t%4===1?C(.48,.10,.14):t%4===3?C(.20,.38,.36):null;},flap:0,bob:C(.48,.10,.14)},
   {n:'Straw basket',p:30,nv:'m',d:'For figs. You haven\'t got any figs yet',c:C(.72,.56,.32),l:C(.72,.56,.32),s:LEA,m:BRS,w:.135,y0:.06,y1:.330,dp:.140,e:.90,k:(x,y,z,A)=>((Math.floor(y/.0165)+Math.floor((A+9)*7))&1)?C(.60,.45,.24):null,lean:-.10,lemon:1},
   {n:'Lemon backpack',p:36,nv:'m',d:'So yellow that bees follow it',c:C(.93,.78,.20),l:C(.93,.78,.20),s:C(.13,.28,.46),m:STL,w:.122,y0:.07,y1:.370,dp:.110,e:.84,pocket:1,pc:C(.95,.94,.88),zip:1},
-  {n:'Sailcloth roll-top',p:48,nv:'m',d:'Was a sail. Still pulls to the left',c:C(.90,.89,.85),l:C(.90,.89,.85),s:C(.12,.19,.36),m:BRS,w:.132,y0:.03,y1:.400,dp:.130,e:.66,k:(x,y)=>y>.09&&y<.125||y>.145&&y<.156?C(.12,.19,.36):null,top:1},...TH_PACKS(C)];})();
+  {n:'Sailcloth roll-top',p:48,nv:'m',d:'Was a sail. Still pulls to the left',c:C(.90,.89,.85),l:C(.90,.89,.85),s:C(.12,.19,.36),m:BRS,w:.132,y0:.03,y1:.400,dp:.130,e:.66,k:(x,y)=>y>.09&&y<.125||y>.145&&y<.156?C(.12,.19,.36):null,top:1},...TH_PACKS(C),...YK_PACKS(C)];})();
 const packOf=l=>PACKS[(l&&l[11])||0]||PACKS[0];
 /* the bag itself: rings from the bottom up, in the jacket's own space (z behind you) */
 function packBody(p,K,on,f){const z0=.128,D=K.dp/2,zc=z0+D,H=K.y1-K.y0,L=K.lean||0,dk=c=>c.clone().multiplyScalar(.80),rows=[];
