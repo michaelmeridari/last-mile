@@ -39,7 +39,7 @@ function sendTyped(){const i=$('phWt2'),s=tidyMsg(i.value),who=MSG.view;if(!s)re
 
 /* Enter, anywhere in the game: straight to the chat you last used, on its side and ready to type. Enter with nothing typed, or Esc, and you're back */
 const chatLast=()=>{let c='';try{c=localStorage.getItem('lm-chatlast')||'';}catch(_){}return c==='mates'||!talky('world')?'mates':'world';};
-function quickChat(){told('tab');MSG.view=chatLast();if(!phoneOpen)setPhone(true);CHAT.quick=true;MSG.view=chatLast();openApp('msg');if(P.foot||P.v<=.8)turnPhone(true);else toast('Stop to type','No texting and riding');MSG.dirty=true;}
+function quickChat(){told('tab');MSG.view=chatLast();if(!phoneOpen)setPhone(true);CHAT.quick=true;MSG.view=chatLast();openApp('msg');if(P.foot||P.v<=.8){turnPhone(true);CHAT.focus=true;}else toast('Stop to type','No texting and riding');MSG.dirty=true;}
 
 /* ---- on its side ---- */
 function turnPhone(v){if(v&&!P.foot&&P.v>.8){toast('Stop first','No texting and riding');return;}$('phone').classList.toggle('land',v);$('phTurn').textContent=v?'Turn back':'Turn phone';MSG.dirty=true;if(v)$('phWt2').focus();}
@@ -51,7 +51,7 @@ const talky=who=>who==='mates'||who==='world'&&COOP.web&&BELLS.world!=='off';
 /* called at the end of drawChat, which has just filled in the thread */
 function dressChat(who){const t=talky(who);$('phWi').hidden=!t;$('phTurn').hidden=!t;$('phWr').classList.toggle('chips',who==='mates');
   const h=$('phWh');h.textContent=CHAT.info||(who==='world'?BELLS.world==='off'?'':CHAT.up?(CHAT.on>1?CHAT.on+' people about':'Just you about at the moment')+'. Everybody playing can read this, so keep it friendly and keep private things private. Click a name to mute them.':'Finding a signal':'');h.hidden=!h.textContent;h.classList.toggle('warn',!!CHAT.info);
-  $('phWt2').placeholder=who==='world'?'Say something to everyone':'Message your mates';if(who==='world')sawWorld();if(who!==CHAT.kept&&(who==='world'||who==='mates')){CHAT.kept=who;try{localStorage.setItem('lm-chatlast',who);}catch(_){}}}
+  $('phWt2').placeholder=who==='world'?'Say something to everyone':'Message your mates';if(who==='world')sawWorld();if(CHAT.focus&&t){CHAT.focus=false;$('phWt2').focus();}if(who!==CHAT.kept&&(who==='world'||who==='mates')){CHAT.kept=who;try{localStorage.setItem('lm-chatlast',who);}catch(_){}}}
 function hush(w,n){if(w===CHAT.who)return;CHAT.hush.add(w);try{localStorage.setItem('lm-hush',JSON.stringify([...CHAT.hush].slice(-200)));}catch(_){}MSG.th.world=MSG.th.world.filter(m=>m.w!==w);CHAT.info=n+' is muted. You can undo that in Alerts.';MSG.dirty=true;}
 
 /* ---- the Alerts page ---- */
