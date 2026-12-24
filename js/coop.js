@@ -7,7 +7,7 @@
    The rider who arrived first keeps the clock and the weather, and runs the traffic for anyone near.
    Nothing here is trusted: every number is checked and every name is only ever shown as text. */
 const COOP={me:{},peers:new Map(),mates:new Map(),t0:Date.now(),link:null,status:'Riding solo',name:'',col:0,sent:0,key:'',ride:null,done:null,horn:0,wave:0,follow:null,lastList:0,far:new Map()};
-const BIKECOLS=[['Orange',0xe8812a],['Teal',0x1f8f8a],['Red',0xc4322c],['Blue',0x2f66b8],['Green',0x4a8a3c],['Purple',0x7a4aa8],['Cream',0xe6dcc0],['Black',0x2b2d33],...NVCOLS,...DMCOLS,...THCOLS];
+const BIKECOLS=[['Orange',0xe8812a],['Teal',0x1f8f8a],['Red',0xc4322c],['Blue',0x2f66b8],['Green',0x4a8a3c],['Purple',0x7a4aa8],['Cream',0xe6dcc0],['Black',0x2b2d33],...NVCOLS,...DMCOLS,...THCOLS,...YKCOLS];
 try{COOP.name=localStorage.getItem('lm-name')||'';COOP.hair=clamp(+localStorage.getItem('lm-hair')||0,0,HAIRDOS.length-1);COOP.col=clamp(+localStorage.getItem('lm-col')||0,0,BIKECOLS.length-1);}catch(_){}
 /* Norvale runs on north of the border, and a good deal higher */
 const FAR_Z=Math.min(WW.z0,-33000),FAR_Y=2000;
@@ -94,12 +94,12 @@ function myState(){
   s.PN=petNameState();   /* names given to animals: pets.js */
   s.k=trafficList();return s;
 }
-/* the keeper tells the others where the nearby vehicles are: [ox,oz, then index,dx,y,dz,yaw,speed ...] */
+/* the keeper tells the others where the nearby vehicles are: [ox,oz, then index,dx,y,dz,yaw,speed ...]. Fewer of them on a shift in Yunhai, so that the whole message stays under a thousand */
 function trafficList(){
   if(clockKeeper())return null;const near=[...COOP.peers.values()].filter(s=>awake(s)&&Math.hypot(s.x-P.pos.x,s.z-P.pos.z)<950);if(!near.length)return null;
   const ox=Math.round(P.pos.x),oz=Math.round(P.pos.z),l=[];
   traffic.forEach((v,i)=>{if(!v.on)return;const m=v.mesh.position;let d=Math.hypot(m.x-ox,m.z-oz);for(const s of near)d=Math.min(d,Math.hypot(m.x-s.x,m.z-s.z));if(d<620)l.push([d,i,v,m]);});
-  l.sort((a,b)=>a[0]-b[0]);const out=[ox,oz];for(const[,i,v,m]of l.slice(0,44)){let a=v.yaw%6.28319;out.push(i+(+v.nv||0)*64,Math.round((m.x-ox)*10),Math.round(m.y*10),Math.round((m.z-oz)*10),Math.round(a*100),Math.round(v.speed*10));}
+  l.sort((a,b)=>a[0]-b[0]);const out=[ox,oz];for(const[,i,v,m]of l.slice(0,SHF.on&&ox>56000?14:44)){let a=v.yaw%6.28319;out.push(i+(+v.nv||0)*64,Math.round((m.x-ox)*10),Math.round(m.y*10),Math.round((m.z-oz)*10),Math.round(a*100),Math.round(v.speed*10));}
   return out;
 }
 /* near the keeper, their traffic replaces yours, so you both see the same lorry */

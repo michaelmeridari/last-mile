@@ -2,6 +2,7 @@
    Ask at the Norvale Embassy (embassy.js), fill in a short form, pay, and it's on your phone for good (localStorage lm-visa).
      visaOk()            true when you hold one
      showVisa(cb)        hold your phone up with the visa on it; cb runs when whoever it is has had a look. false if there's nothing to show
+     showDoc(draw,cb)    the same with anything drawn on it: docVisa and docCard draw what's in the Wallet
      visaBars(x,z)       true for anywhere in Norvale while you're outside it with no visa
      walletAdd(card)     anything else worth keeping, such as a train ticket: {id,title,sub,rows:[[label,value]...],col}
      walletDrop(id), walletHas(id)
@@ -66,7 +67,7 @@ function visaWay(){const p=placeList().find(q=>q.k==='embassy');if(p)MSG.way=p.w
 
 /* ---- at the counter ---- */
 const VF={a:[],here:false};      /* here: at one of the small offices (visaoffice.js), so nobody needs telling how to find the border */
-function embassyMenu(){if(!visaOk()){VF.a=[];visaForm();return;}
+function embassyMenu(o){if(!o&&!VF.here&&ykAbroad())return;if(!visaOk()){VF.a=[];visaForm();return;}
   const say=s=>()=>{closeBoard();toast('Clerk','"'+s+'"');},L=[
     {label:'Take a new photo',sub:'For after a haircut. No charge, no smiling',act:()=>{closeBoard();VISA={...VISA,look:LOOK.slice(),col:COOP.col,n:cleanName(COOP.name)||VISA.n};saveVisa();sfx('camera-flash',.7);note('Wallet','New photo on your visa');}},
     {label:'How do I get there?',sub:'Up the A5, past Larch Cross',act:()=>{const w=borderWay();if(w)MSG.way=w;closeBoard();toast('Clerk',w?'"I\'ve put the border on your GPS. Mind the hairpins."':'"Up the A5. You can\'t miss it, it\'s the big white bit."');}},
@@ -91,9 +92,18 @@ function visaTip(){if(!landOpen()||MSG.told.visa||MSG.step!==9||(P.done||0)<3||P
 
 /* ---- holding your phone up ---- */
 const HOLD={on:false,t:0,cb:null,g:null};
-function showVisa(cb){if(!visaOk()||HOLD.on)return false;if(phoneOpen)setPhone(false);if(!HOLD.g)holdBuild();HOLD.on=true;HOLD.t=0;HOLD.cb=cb||null;const g=HOLD.cv.getContext('2d'),W_=HOLD.cv.width,H_=HOLD.cv.height;g.fillStyle='#0c0a1d';g.fillRect(0,0,W_,H_);const c=visaCard();
-  g.fillStyle='#fff';g.font='700 24px Rubik, sans-serif';g.textAlign='left';const hh=Math.floor(W.hour),mm=Math.floor((W.hour-hh)*60);g.fillText(String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'),40,42);g.textAlign='right';g.fillText('Wallet',W_-40,42);
-  g.save();g.beginPath();g.roundRect?g.roundRect(20,66,W_-40,(W_-40)*c.height/c.width,26):g.rect(20,66,W_-40,(W_-40)*c.height/c.width);g.clip();g.drawImage(c,20,66,W_-40,(W_-40)*c.height/c.width);g.restore();g.fillStyle='rgba(255,255,255,.75)';g.fillRect(W_/2-70,H_-24,140,7);HOLD.tex.needsUpdate=true;sfx('phone-pop',.4);return true;}
+/* draw(g,W,H): what's on the screen, under the clock. cb as for showVisa */
+function showDoc(draw,cb){if(HOLD.on)return false;if(phoneOpen)setPhone(false);if(!HOLD.g)holdBuild();HOLD.on=true;HOLD.t=0;HOLD.cb=cb||null;const g=HOLD.cv.getContext('2d'),W_=HOLD.cv.width,H_=HOLD.cv.height;g.fillStyle='#0c0a1d';g.fillRect(0,0,W_,H_);
+  g.fillStyle='#fff';g.font='700 24px Rubik, sans-serif';g.textAlign='left';g.textBaseline='alphabetic';const hh=Math.floor(W.hour),mm=Math.floor((W.hour-hh)*60);g.fillText(String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'),40,42);g.textAlign='right';g.fillText('Wallet',W_-40,42);
+  draw(g,W_,H_);g.fillStyle='rgba(255,255,255,.75)';g.fillRect(W_/2-70,H_-24,140,7);HOLD.tex.needsUpdate=true;sfx('phone-pop',.4);return true;}
+const docClip=(g,x,y,w,h,f)=>{g.save();g.beginPath();g.roundRect?g.roundRect(x,y,w,h,26):g.rect(x,y,w,h);g.clip();f();g.restore();};
+/* the visa itself, w wide, its top edge at y; how tall it came out */
+function docVisa(g,W_,y,w){const c=visaCard(),h=w*c.height/c.width,x=(W_-w)/2;docClip(g,x,y,w,h,()=>g.drawImage(c,x,y,w,h));return h;}
+/* any other card in the Wallet, in a space this tall */
+function docCard(g,W_,y,h,c){const x=20,w=W_-40;docClip(g,x,y,w,h,()=>{g.fillStyle=c.col;g.fillRect(x,y,w,h);g.textBaseline='alphabetic';g.textAlign='left';const fit=(t,s,mw,f)=>{do g.font=f.replace('#',s);while(g.measureText(t).width>mw&&--s>12);return s;};const big=h>240;
+    g.fillStyle='#fff';const s=fit(c.title,big?44:32,w-48,'italic 900 #px Rubik, sans-serif');g.fillText(c.title,x+24,y+(big?74:44));void s;g.fillStyle='rgba(255,255,255,.8)';fit(c.sub,big?25:21,w-48,'600 #px Rubik, sans-serif');g.fillText(c.sub,x+24,y+(big?116:76));if(!big)return;
+    c.rows.forEach(([a,b],i)=>{const Y=y+190+i*74;g.fillStyle='rgba(255,255,255,.72)';g.font='600 22px Rubik, sans-serif';g.textAlign='left';g.fillText(a,x+24,Y);g.fillStyle='#fff';g.textAlign='right';fit(b,34,w-190,'800 #px Rubik, sans-serif');g.fillText(b,x+w-24,Y+4);g.fillStyle='rgba(255,255,255,.22)';g.fillRect(x+24,Y+22,w-48,2);});g.textAlign='left';});return h;}
+function showVisa(cb){return visaOk()&&showDoc((g,W_)=>docVisa(g,W_,66,W_-40),cb);}
 function holdBuild(){const G=HOLD.g=new THREE.Group(),cv=HOLD.cv=document.createElement('canvas');cv.width=520;cv.height=860;HOLD.tex=new THREE.CanvasTexture(cv);HOLD.tex.anisotropy=8;const w=.118,h=w*860/520;
   const B=HOLD.body=new THREE.Group();G.add(B);const p=new GB();p.cbox(0,0,-.006,w+.010,h+.010,.010,0x23202f,true);B.add(new THREE.Mesh(p.build(),furnMat));
   /* the back, in whatever case you've got on it: what you see while somebody else reads the front */

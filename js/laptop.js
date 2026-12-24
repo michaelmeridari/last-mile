@@ -74,7 +74,7 @@ function ltScan(root,info){const out=[],seats=[];let n=0;root.updateMatrixWorld(
 const LTPICK={brannock:[.9,3.2,undefined,.13]};
 function ltFind(){const x=bodyX(),z=bodyZ(),L=[];
   for(const B of HBLD)if(B.g&&Math.abs(B.x-x)<34&&Math.abs(B.z-z)<34)L.push([B,B.g]);
-  for(const s of SHELLS)if((s.type==='games'&&!s.unit||s===INN)&&s.inner&&Math.abs(s.x-x)<26&&Math.abs(s.z-z)<26)L.push([s,s.inner]);
+  for(const s of SHELLS)if((s.type==='games'&&!s.unit||s.lap||s===INN)&&s.inner&&Math.abs(s.x-x)<26&&Math.abs(s.z-z)<26)L.push([s,s.inner]);
   if(P.inside&&P.inside.type==='mall')for(const m of MALLS)if(Math.abs(m.x-x)<70&&Math.abs(m.z-z)<70)L.push([m,m.g]);
   for(const p of LT.places)if(!L.some(q=>q[0]===p.B)){ltDrop(p);}LT.places=LT.places.filter(p=>!p.gone);
   for(const[B,root]of L){let n=0;root.traverse(o=>{if(o.geometry&&o.geometry.laps)n+=o.geometry.laps.length;});if(B.ltN===n&&LT.places.some(p=>p.B===B)||!n)continue;B.ltN=n;

@@ -109,7 +109,7 @@ function thSwap(v,on){const m=v.mesh,O=v.ttWas||(v.ttWas={kids:m.children.slice(
   else{m.add(...O.kids);v.halfLen=O.halfLen;v.halfWid=O.halfWid;v.axles=O.axles;v.pool=O.pool;v.trailer=O.trailer;if(O.trailer){O.trailer.visible=true;v.trYaw=null;}if(pt)pt.pl=O.pl;}}
 const thUncar=v=>{if(v.ttOn)thSwap(v,false);};
 let _thvReady=false;
-function thTraffic(){if(!_thvReady)return;const c=camera.matrixWorld.elements;let made=0;for(const v of traffic){if(!v.on||v.dmOn)continue;const w=(+v.nv||0)===TH_NV;if(w!==!!v.ttOn){if(w&&!v.tt&&made&&started){v.mesh.visible=false;continue;}if(w&&!v.tt)made++;thSwap(v,w);v.mesh.visible=true;}
+function thTraffic(){if(!_thvReady)return;const c=camera.matrixWorld.elements;let made=0;for(const v of traffic){if(!v.on||v.dmOn||v.yuOn)continue;const w=(+v.nv||0)===TH_NV;if(w!==!!v.ttOn){if(w&&!v.tt&&made&&started){v.mesh.visible=false;continue;}if(w&&!v.tt)made++;thSwap(v,w);v.mesh.visible=true;}
     if(v.ttOn){const near=Math.hypot(v.mesh.position.x-c[12],v.mesh.position.z-c[14])<100/(1-.6*zoomF);v.tt.g.visible=near;v.tt.far.visible=!near;}}}
 {const f=updateTraffic;updateTraffic=(dt,live)=>{f(dt,live);thTraffic();};}
 /* every shape ahead of time, one a slice; then a few left standing about in Halumeca */

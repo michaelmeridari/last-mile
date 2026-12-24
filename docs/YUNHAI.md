@@ -101,10 +101,10 @@ RC[class].paint gives a class its own surface in js/am/net.js.
 | Town | East, north | What's there |
 |---|---|---|
 | Lanshu, the capital | 67, 28.4 | depot, fuel, garage (Lanshu Motors), café (The Patient Teapot), palace, drum tower at (67000, -28140), market streets |
-| Tingqiao, on its canals | 66.28, 23.9 | depot, café (The Second Bridge). No petrol: there was no room for a filling station |
+| Tingqiao, on its canals | 66.28, 23.9 | depot, fuel (YKFUEL, in the last bit of room there was), café (The Second Bridge) |
 | Chayun, tea in the mountains | 63.2, 34.62 | depot, fuel, café (First Leaf) |
-| Taowan, pots and fish | 71.87, 25.28 | depot, café (The Chipped Cup), long kiln, jetty |
-The four cafés and the garage are ordinary shells with the ordinary room and menu. A menu of their own is still to do (cafeMenu in js/jobs.js; ALMENU in Altanuur shows how).
+| Taowan, pots and fish | 71.87, 25.28 | depot, fuel (YKFUEL), café (The Chipped Cup), long kiln, Enna Orlo's wheels, jetty |
+The four cafés and the garage are ordinary shells with rooms (THFIN, THFUR) and menus (ALMENU) of their own, all in js/yu/yushop.js.
 The street houses are instanced (YUHI). They're outsides only: a home to buy needs its own building on a site.
 
 ## Water
@@ -207,3 +207,28 @@ The museum's own tours (YGROUTE, YGOWN: Pimlow at the palace, Ulla at the monast
 A line in YPHALLS, a function in YPFIT (a generator: yield now and then; T.i is the builder, T.lamp, T.solid, T.plaque, T.glass, T.pic, T.part for what moves), plaques in YPLQ. The insides are lit by ypBake from T.lamps and the doors, once: anything put in later should use T.part.
 For a stop there: YPSTOPS, a node in YGNAV, four facts or more.
 Sounds wanted: tools/sounds/waiting-yupalace.json. Until then bell, drum, chimes, frog and pages are synthesised.
+
+## Town hall, shops, bikes, traffic, the raft and the wheel
+Two files. **js/yu/yukit.js** is always loaded, right after js/ttkit.js: lists and functions, nothing drawn until asked for. **js/yu/yushop.js** is fetched with the country and
+builds everything you see. Names begin YK or yk. Every list below is saved or sent by its place in it, so only ever add to the end.
+
+| What | Where | Notes |
+|---|---|---|
+| Town hall | HALL_AT.yunhai (townhall.js), YUSITES.townhall | walls ykHallFront (yukit), roof and porch ykHallTop, inside ykHallBits. Arms ykArms. Registrar B. Quillon. What the desk says is YUHALL in js/am/yunhai.js |
+| The Idle Thumb, The Long Sleeve, Everything Else, The Second Steeping, The House of Other Countries, Enna Orlo's wheels | YKSH: one line each, a site and how far along it | ykRaise puts them up as SHELLS of type 'ykshop'; YKOUT[k] what they're built of and what's outside; YKIN[k] the room. K.nv is the list of things to press E for. To add another: a line in ykSites, one in YKOUT and one in YKIN |
+| Bikes | YKFLEET, YKCOLS, YKBIKES | Porter 110, Two Teas 750 (an outfit; the other seat's for show), Nine Passes 900, Swallow 175. yu:1 keeps them to Lanshu Motors. Paints: nvPaints asks ykHere() |
+| Clothes | nv 'y'; ykJackets, ykTrousers, ykHelmets, YK_CAPS, YK_SCARVES, YK_PACKS, YK_SKIRTS | Yunhai's skirts come in with its trousers, not in SKIRTS, so TROUSERS keeps its order. The next country should do the same |
+| Phone | YK_GAMES (nv 'yu'), ykLooks | Hungry Koi, Peak to Peak, Lantern Street; three cases, three wallpapers, three charms |
+| For the home | YKGOODS, YKGR | they join the end of THGOODS and THGR; THGOODS with yu are only sold at Everything Else |
+| Visa | yuVisaMenu in js/am/yunhai.js | the gate, the embassy in Lanshu and the one in Aldbury (ykAbroad asks whose visa you want) |
+| Traffic | YKV, ykTraffic | moth, van, bus, cart, scooter. The pool in traffic.js as it is, in our bodies when v.nv is Yunhai's. v.yuOn tells ttcars.js to leave one alone |
+| Bicycles | YKCY | the paved streets have no traffic, so these go by the clock: the same for both riders and nothing sent. They ring, lean out of the way, and stop you if you ride into one |
+| Petrol | YKFUEL | put down at the very end of yuPlots, so no house moved |
+
+**The raft** (YKR, job 'raft', Ferris Low at YUSITES.landing). A ticket is a trip: 585 m down the Manhe, eleven gates, 40-odd rocks, six things to point out. DMRD kind 'm' carries you: seat 0 poles, seat 1
+talks. Where everything is on the river is fixed (YKG, YKRK, YKSI), so only the raft itself is sent: ten characters from the back, one from the front.
+**The wheel** (YKP, job 'potwheel', Enna Orlo at YUSITES.pottery). An order is a shape (YKPS) and a glaze (YKGL). A pot is a height and thirteen radii, shaped with the mouse; ykpLike says how near it is to the
+drawing. Two wheels. Eighteen characters while you're at one.
+Both light halves are ykWork in yukit.js, called from the end of js/yu/yunoodjob.js: a job's number is its place in JOBS_, so 'raft' and 'potwheel' come straight after 'noodle'.
+The Second Bridge, Tingqiao's café, has a room and a menu waiting in yushop.js, but shopSpot in yuPlots never finds it a plot, so it isn't standing (true before this too). Give it a site and it'll furnish itself.
+Sounds they'd like, with stand-ins till then: tools/sounds/waiting-yushop.json.

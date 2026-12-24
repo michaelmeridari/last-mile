@@ -41,3 +41,6 @@ if(YGW){landFiles('yunhai',['js/yu/yupalace.js','js/yu/yuguide.js'],{});
   out(){return H().out();},heard(s,t){const h=H();if(h)h.heard(s,t);}},
   {id:'guide',p:'pal',who:'Threll',name:'Tour guide at the Quiet City',what:'Lanshu. Read the book, take a group round, and say only what\'s true',pay:'£500 to £1,500'},
   {id:'guide-mon',p:'mon',who:'Quenna',name:'Tour guide at the Slow Bell',what:'Four hundred steps up. A shorter book, a smaller group, fewer words',pay:'£300 to £900'});}
+
+ykWork();      /* the raft and the wheel: yukit.js */
+landFiles('yunhai',['js/yu/yushop.js'],{});

@@ -11,7 +11,8 @@
    camera can't see. For a figure drawn or baked some other way call skirtNow(c) first.
    Who sells what is nv, as for everything else: none Fettle & Thread, o Firn & Fjell, k Purl & Ply, s Edge & Wedge, d Dalmalio.
      skirtsFor('m')  the places in TROUSERS of the ones a shop with that letter should sell, for a rail or a list
-   Looks are saved and sent as places in TROUSERS, so only ever add to the end of SKIRTS, and never put trousers after them
+   Looks are saved and sent as places in TROUSERS, so only ever add to the end of SKIRTS, and never put trousers after them: a country that comes after those
+   brings its skirts in with its own trousers instead, as Yunhai does (ykTrousers, js/yu/yukit.js)
    without adding them after the skirts too. */
 const skC=(r,g,b)=>new THREE.Color(r,g,b);
 /* f(t) colours a leg t metres down from the hip (knee .45, boots from .63). Shorts to begin with, whatever comes after */
@@ -149,7 +150,7 @@ const SKPAINT={
     /* the border along the bottom of the wall */
     const y=h-64;g.fillStyle=b;g.fillRect(0,y,w,64);g.fillStyle=y_;g.fillRect(0,y+4,w,4);g.fillRect(0,h-9,w,4);for(let i=0;i<32;i++){const x=(i+.5)*32;g.fillStyle=wh;g.beginPath();g.moveTo(x-16,y+47);g.quadraticCurveTo(x-11,y+18,x,y+14);g.quadraticCurveTo(x+11,y+18,x+16,y+47);g.lineTo(x+9,y+47);g.quadraticCurveTo(x+7,y+28,x,y+25);g.quadraticCurveTo(x-7,y+28,x-9,y+47);g.fill();g.fillStyle=l;g.beginPath();g.ellipse(x,y+39,3.6,7,0,0,6.3);g.fill();}},
   cloth_(g,w,h){const r=mulberry(9);g.fillStyle=skTile(g,64,64,q=>{for(let i=0;i<900;i++){q.fillStyle='rgba(20,30,60,'+(r()*.07).toFixed(3)+')';q.fillRect(r()*64,r()*64,1,2);}});g.fillRect(0,0,w,h);}};
-Object.assign(SKPAINT,TH_SKPAINT);   /* ttgear.js */
+Object.assign(SKPAINT,TH_SKPAINT,YK_SKPAINT);   /* ttgear.js */
 const C_BLKISH=skC(.115,.09,.125);
 
 /* ---- things sewn on. Drawn flat: x to the wearer's left, y up, z out from the cloth, metres; every corner of them is then
