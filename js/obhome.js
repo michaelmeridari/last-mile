@@ -158,6 +158,8 @@ NVPLANS.obertrab=()=>{const W=[11,0],BD=[4,0xb08a5c],SL=[2,0x74706a],T=[8,0xdfe6
       HX.yard=[[-14.0,-9.0,-3.5,10.5]];HX.sale=[-6.2,13.0,-.35];HX.plate=[7.54,1.62,-2.42,Math.PI/2];HX.lamps.push([-7.4,2.5,5.42],[-1.35,2.5,5.42],[2.85,2.5,5.42],[7.2,2.5,5.42]);
       nvLights(B,[[-8.45,5.05,7.68],[-4.2,6.85,7.68],[0,8.42,7.68],[4.2,6.85,7.68],[8.45,5.05,7.68]],.0);nvLights(B,[[-13.6,2.4,-3.55],[-9.4,2.4,-3.55]],.05);nvLights(B,[[-7.6,2.72,6.96],[-2.6,2.72,6.96],[2.6,2.72,6.96],[7.6,2.72,6.96]],.10);
       for(const[x,z]of[[-8.4,10.6],[8.4,10.4]]){for(let k=0;k<4;k++)p.tube([x,.25+k*.55,z],[x,1.15+k*.55,z],.72-k*.16,.06,9,k%2?0x2f4a36:0x36543c);p.tube([x,0,z],[x,.4,z],.08,.08,6,0x4a3020);p.tube([x,2.55,z],[x,2.8,z],.10,.02,7,NVH.snow);const L=[];for(let k=0;k<=22;k++){const a=k*1.1,y=.45+k*.10,R=.74-k*.03;L.push([x+Math.cos(a)*R,y,z+Math.sin(a)*R]);}nvLights(B,L,.0);HX.solid.push([x-.3,x+.3,z-.3,z+.3]);}
+      /* a low wall along the bottom of the yard, to sit your coffee on, with the field and the valley over it */
+      soon({land:'norvale'},()=>nvParapet(B,[[13.6,20.1],[10,20.2],[5,20.3],[0,20.2],[-3.4,19.6]]));
       HX.yc=0xa9afb8;}};};
 /* one board of a carved railing, waisted, with a small heart-shaped nick where it meets the next */
 function obBaluster(p,x,y0,y1,z,w){const h=y1-y0,S=[[0,1],[.18,1],[.30,.62],[.42,.95],[.55,.95],[.68,.55],[.80,1],[1,1]],C=0x9a7048,D=.014;for(let i=1;i<S.length;i++){const[a,q]=S[i-1],[c,k]=S[i],u=q*w/2,v=k*w/2,A=y0+a*h,B=y0+c*h;p.quad([x-u,A,z+D],[x+u,A,z+D],[x+v,B,z+D],[x-v,B,z+D],C);p.quad([x+u,A,z-D],[x-u,A,z-D],[x-v,B,z-D],[x+v,B,z-D],C);p.quad([x+u,A,z+D],[x+u,A,z-D],[x+v,B,z-D],[x+v,B,z+D],C);p.quad([x-u,A,z-D],[x-u,A,z+D],[x-v,B,z+D],[x-v,B,z-D],C);}}

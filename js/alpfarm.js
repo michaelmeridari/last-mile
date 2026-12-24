@@ -13,7 +13,7 @@ if(AF.ok){
 /* the fine ground, and nothing planted where the farm is. Here and not earlier, so that the animals never noticed */
 NVFINE.push({x:AF.c[0],z:AF.c[1],r:AF.r,core:AF.r-26});
 for(const[r,R]of[[AF.yard,6],[AF.barn,6],[AF.pad,6]])for(let u=r[0];u<=r[1]+3;u+=6)for(let v=r[2];v<=r[3]+3;v+=6){const[x,z]=AF.W(Math.min(u,r[1]),Math.min(v,r[3]));plotTake(x,z,R);}
-for(let u=-10;u<=26;u+=6)for(let v=17;v<=44;v+=6)plotTake(...W(u,v),6);for(let v=-14;v<=10;v+=6)plotTake(...W(-30,v),6);
+for(let u=-10;u<=26;u+=6)for(let v=17;v<=44;v+=6)plotTake(...AF.W(u,v),6);for(let v=-14;v<=10;v+=6)plotTake(...AF.W(-30,v),6);
 for(let k=0;k<AF.T.n;k+=3){const p=AF.T.pts[k];plotTake(p.x,p.z,2.6+AF.T.wide(p.s));}for(let i=0;i<AF.path.length;i+=3)plotTake(AF.path[i].x,AF.path[i].z,3);plotTake(AF.P.x,AF.P.z,15);plotTake(AF.P.x+7,AF.P.z+5,12);
 const Y=AF.y,rot=AF.rot,W=AF.W,at={land:'norvale',x:AF.x,z:AF.z-90,r:1400,must:300},SN=NVH.snow,WD=0x6b4529,DK=0x4a3020,LT=0x8a6846,IR=0x26282c;
 /* a mesh standing in the farm's own metres, the yard at 0 */
@@ -212,7 +212,7 @@ function afHands(){if(AFS.hands)return AFS.hands;const g=AFS.hands=new THREE.Gro
 function afTowel(m){let t=m.afT;if(!t){const p=new GB(),C=[0xe9e4d6,0xa83a30],N=22;for(let i=0;i<N;i++){const a=i/N*6.2832,b=(i+1)/N*6.2832,f=(q,R,y)=>[Math.sin(q)*R*1.18,y+.03*Math.cos(q),Math.cos(q)*R];for(const[R0,y0,R1,y1]of[[.075,.17,.115,.19],[.115,.19,.185,.10],[.185,.10,.225,-.06]])p.quad(f(a,R0,y0),f(a,R1,y1),f(b,R1,y1),f(b,R0,y0),C[i%7===0?1:0]);}t=m.afT=new THREE.Mesh(p.build(),furnMat);t.material.side;t.frustumCulled=false;m.walk.g.add(t);}return t;}
 /* ================= every frame ================= */
 const AFDOG={x:0,z:0,y:undefined,hx:0,hz:0,hy:0,v:0,yaw:0,d:null,met:false};
-if(AF.ok){const[x,z]=AF.W(-10.6,1.7);Object.assign(AFDOG,{x,z,hx:x,hz:z,hy:AF.rot+Math.PI-.5,yaw:AF.rot+Math.PI-.5});
+if(AF.ok){const[x,z]=AF.W(-6.4,-1.8);Object.assign(AFDOG,{x,z,hx:x,hz:z,hy:AF.rot+Math.PI-.5,yaw:AF.rot+Math.PI-.5});
   AFB.pet=petAdd({name:'Senf',book:'Senf, the farm dog',r:1.7,len:4.6,at:()=>AFDOG.d&&AFDOG.d.g.visible&&!P.inside?[AFDOG.x,AFDOG.y+.5,AFDOG.z]:null,pick:()=>AFDOG,lines:['Mild, as advertised','Leans on you until one of you falls over','Has counted the horses. All present','Smells of hay, snow and a little bit of soup','Would like it noted that he saw you first'],pat(){sfxAt('dog-pant',.8,AFDOG.x,AFDOG.y+.5,AFDOG.z,2);}});}
 function afDog(dt,live){const D=AFDOG,c=camera.matrixWorld.elements,far=Math.hypot(D.x-c[12],D.z-c[14]);if(far>130){if(D.d&&D.d.g.visible)D.d.g.visible=false;return;}if(!D.d)D.d=new Dog({breed:'shepherd',coat:'tan',eyes:'brown',seed:9});const d=D.d;
   /* comes over to whoever's on foot in the yard, and goes back to the step */
