@@ -60,7 +60,7 @@ function*hallRoom(H){const k=H.k,s=H.s,S=HALLSTY[k],A=k==='aldmoor',N=k==='norva
   {const x=-s*6.95,w=5.1,h=w*704/1536,y=1.32+h/2;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:HALLB.t,color:0xd8d2c4}));m.position.set(x,y,-Z1+.075);g.add(m);b.st(7);b.box(x-w/2-.1,y-h/2-.1,-Z1,x+w/2+.1,y+h/2+.1,-Z1+.06,S.dk,true);for(const e of[-1,1]){b.box(x+e*(w/2+.05)-.05,y-h/2-.1,-Z1,x+e*(w/2+.05)+.05,y+h/2+.1,-Z1+.11,S.wd2,true);b.box(x-w/2-.1,y+e*(h/2+.05)-.05,-Z1,x+w/2+.1,y+e*(h/2+.05)+.05,-Z1+.11,S.wd2,true);}
    sign('NOTICE BOARD',2.0,.30,x,y+h/2+.34,-Z1+.06,0);
    /* two brass picture lights over it */
-   for(const e of[-1.3,1.3]){b.st(9);b.tube([x+e,y+h/2+.12,-Z1+.05],[x+e,y+h/2+.20,-Z1+.34],.012,.012,6,S.brass);b.tube([x+e-.3,y+h/2+.18,-Z1+.35],[x+e+.3,y+h/2+.18,-Z1+.35],.035,.035,10,S.brass,true);b.st(6);b.box(x+e-.27,y+h/2+.142,-Z1+.33,x+e+.27,y+h/2+.15,-Z1+.37,0xfff0c8,true);}}
+   for(const e of[-1.8,1.8]){b.st(9);b.tube([x+e,y+h/2+.12,-Z1+.05],[x+e,y+h/2+.20,-Z1+.34],.012,.012,6,S.brass);b.tube([x+e-.3,y+h/2+.18,-Z1+.35],[x+e+.3,y+h/2+.18,-Z1+.35],.035,.035,10,S.brass,true);b.st(6);b.box(x+e-.27,y+h/2+.142,-Z1+.33,x+e+.27,y+h/2+.15,-Z1+.37,0xfff0c8,true);}}
 
   /* ================= your record ================= */
   {const x0=s>0?4.55:-9.75,n=6;b.st(7);b.box(x0-.05,1.46,-Z1,x0+5.25,1.52,-Z1+.66,S.dk,true);for(let i=0;i<n;i++){const x=x0+i*.86;b.st(9);b.box(x+.01,0,-Z1,x+.85,1.46,-Z1+.60,A?0x3f5a4c:N?0x8a5a34:0x3a6f9a);for(let j=0;j<4;j++){b.box(x+.05,.05+j*.355,-Z1+.60,x+.81,.38+j*.355,-Z1+.625,A?0x4c6b5a:N?0x9c6c42:0x4a86b4,true);b.box(x+.33,.24+j*.355,-Z1+.625,x+.53,.265+j*.355,-Z1+.655,S.brass,true);b.st(0);b.box(x+.34,.295+j*.355,-Z1+.625,x+.52,.35+j*.355,-Z1+.63,0xf4ecd6,true);b.st(9);}}

@@ -32,7 +32,9 @@ const hallMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x
    else if(st==4.){vec2 q=vec2((sd?vLP.z:vLP.x)/.32,vLP.y/.19);q.x+=.5*mod(floor(q.y),2.);vec2 a=fwidth(q),e=abs(fract(q)-.5);float f=smoothstep(.9,.25,max(a.x,a.y));c*=.80+.30*mix(.5,h21(floor(q)),f)+.10*vn(w*.9);c*=1.-f*.38*max(smoothstep(.46,.5,e.x),smoothstep(.24,.0,fract(q.y)));}
    else if(st==5.){float r=w.y/.21,a=fwidth(r);c*=(.82+.34*h21(vec2(floor(r),3.)))*(.88+.24*vn(vec2(w.x*.9,floor(r)*3.1)));c*=1.-.45*smoothstep(.40,.5,abs(fract(r)-.5))*smoothstep(.6,.15,a);}
    else if(st==7.){vec2 q=w/.62,a=fwidth(q),e=abs(fract(q)-.5);c*=.88+.18*h21(floor(q))+.08*vn(w*4.);c*=1.-.34*max(smoothstep(.47-a.x,.5,e.x),smoothstep(.47-a.y,.5,e.y))*smoothstep(.8,.2,max(a.x,a.y));}
-   diffuseColor.rgb=c;}`});
+   diffuseColor.rgb=c;}`,
+  /* the lanterns by the door, after dark */
+  emissive:`{vec3 d=(vLP-vec3(0.,2.6,9.8))*vec3(.20,.36,.42);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.72,.42)*uNight*.80*exp(-dot(d,d));}`});
 class HallGB extends GB{constructor(){super(true);this.fd=[0,0,0,0];}st(n){this.fd=[0,0,n,0];return this;}
   bx(x0,x1,y0,y1,z0,z1,c){this.box(Math.min(x0,x1),y0,Math.min(z0,z1),Math.max(x0,x1),y1,Math.max(z0,z1),c,true);return this;}
   /* a column, or anything round, from a list of [height, radius] */
@@ -67,7 +69,7 @@ const HALLFRONT={
   p.st(2);for(const[x0,x1,z0,z1]of[[-HW-.12,HW+.12,-HD-.12,-HD+.1],[-HW-.12,-HW+.1,-HD,HD+.1],[HW-.1,HW+.12,-HD,HD+.1],[-HW-.12,-1.6,HD-.1,HD+.12],[1.6,HW+.12,HD-.1,HD+.12]])p.bx(x0,x1,-1.6,.62,z0,z1,ST);
   p.st(0);p.bx(-HW-.10,HW+.10,4.72,5.02,-HD-.10,HD+.10,ST2);p.bx(-HW-.14,HW+.14,T-.35,T,-HD-.14,HD+.14,ST2);p.bx(-HW-.5,HW+.5,T,T+.26,-HD-.5,HD+.5,ST2);p.bx(-HW-.42,HW+.42,T+.26,T+.36,-HD-.42,HD+.42,ST);
   for(let x=-HW-.2;x<=HW+.21;x+=.572)for(const s of[-1,1])p.cbox(x,T-.09,s*(HD+.28),.26,.18,.3,ST2,true);for(let z=-HD;z<=HD+.01;z+=.5714)for(const s of[-1,1])p.cbox(s*(HW+.28),T-.09,z,.3,.18,.26,ST2,true);
-  p.st(2);for(const s of[-1,1])for(const e of[-1,1])for(let k=0;k<18;k++){const w=k%2?.42:.74,d=k%2?.74:.42,y=.66+k*.485;if(y+.44>T-.35)break;if(y>4.5&&y<4.95)continue;p.bx(s*(HW+.05),s*(HW-w),y,y+.44,e*(HD+.05),e*(HD-d),ST);}
+  p.st(2);for(const s of[-1,1])for(const e of[-1,1])for(let k=0;k<18;k++){const w=k%2?.42:.74,d=k%2?.74:.42,y=.66+k*.485;if(y+.44>T-.35)break;if(y>4.5&&y<4.95)continue;p.bx(s*(HW+.05),s*(HW-w),y,y+.44,e*(HD+.05),e*(HD-.08),ST);p.bx(s*(HW+.05),s*(HW-.08),y,y+.44,e*(HD+.05),e*(HD-d),ST);}
   /* the four real windows below, five above, and the sides and back */
   const arch=(x,y,w,h,D)=>{sash(x,y,w,h,D);p.st(0);p.bx(x-w/2-.22,x+w/2+.22,y-.20,y-.04,D,D+.2,ST2);p.bx(x-w/2-.18,x+w/2+.18,y+h+.04,y+h+.34,D,D+.10,ST2);p.bx(x-.16,x+.16,y+h-.02,y+h+.46,D,D+.17,ST2);};
   for(const s of[-1,1])for(const x of WX){const c=s*x,D=HD;p.st(0);p.bx(c-1.0,c+1.0,.80,.98,D,D+.2,ST2);p.bx(c-.95,c+.95,3.32,3.62,D,D+.10,ST2);p.bx(c-.16,c+.16,3.26,3.76,D,D+.17,ST2);}
@@ -103,7 +105,7 @@ const HALLFRONT={
   p.st(2);for(const[x0,x1,z0,z1]of[[-HW-.1,HW+.1,-HD-.1,-HD+.1],[-HW-.1,-HW+.1,-HD,HD+.05],[HW-.1,HW+.1,-HD,HD+.05],[-HW-.1,-1.5,HD-.1,HD+.1],[1.5,HW+.1,HD-.1,HD+.1]])p.bx(x0,x1,-1.6,.55,z0,z1,ST);
   p.st(3);p.tri([-HW,T,HD-.02],[HW,T,HD-.02],[0,RY,HD-.02],OC);p.tri([HW,T,-HD],[-HW,T,-HD],[0,RY,-HD],OC);
   /* the painted front: one big picture, with holes where the door and the windows are */
-  {const w=HW*2,h=RY+.6,X=2048,Y=Math.round(X*h/w),m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({alphaTest:.5,map:canTex(X,Y,(c,a,b)=>rathausPaint(c,a,b,w,h,RY,T))}));m.material.map.anisotropy=8;m.position.set(0,h/2-.0,HD+.015);m.receiveShadow=true;g.add(m);}
+  {const w=HW*2,h=RY+.6,X=2048,Y=Math.round(X*h/w),m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),worldFX(new THREE.MeshLambertMaterial({alphaTest:.5,map:canTex(X,Y,(c,a,b)=>rathausPaint(c,a,b,w,h,RY,T))}),{key:'rathaus',vert:'varying vec3 vLP;',vertMain:'vLP=position+vec3(0.,'+(h/2).toFixed(3)+',8.);',frag:'varying vec3 vLP;',emissive:'{vec3 d=(vLP-vec3(0.,2.6,9.8))*vec3(.20,.36,.42);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.72,.42)*uNight*.80*exp(-dot(d,d));}'}));m.material.map.anisotropy=8;m.position.set(0,h/2-.0,HD+.015);m.receiveShadow=true;g.add(m);}
   /* the gable's timbers, over the paint */
   {const Z=HD+.02,Q=(a,b,r)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),nx=-dy/L*r,ny=dx/L*r,A=[a[0]-nx,a[1]-ny],B=[b[0]-nx,b[1]-ny],C=[b[0]+nx,b[1]+ny],D=[a[0]+nx,a[1]+ny],f=(q,z)=>[q[0],q[1],z];p.st(5);p.quad(f(A,Z+.1),f(B,Z+.1),f(C,Z+.1),f(D,Z+.1),WD);p.quad(f(D,Z+.1),f(C,Z+.1),f(C,Z),f(D,Z),DK);p.quad(f(B,Z+.1),f(A,Z+.1),f(A,Z),f(B,Z),DK);};
    const at=y=>(RY-y)/PK;for(const y of[T+.05,T+3.3,T+6.2])Q([-at(y)+.1,y],[at(y)-.1,y],.13);for(const x of[-7.6,-4.6,-1.9,1.9,4.6,7.6])Q([x,T+.1],[x,Math.min(T+3.3,RY-Math.abs(x)*PK)],.11);for(const x of[-3.4,-1.7,1.7,3.4])Q([x,T+3.3],[x,Math.min(T+6.2,RY-Math.abs(x)*PK)],.10);for(const s of[-1,1]){Q([s*7.6,T+.15],[s*4.6,T+3.2],.09);Q([s*3.4,T+3.4],[s*1.7,T+6.1],.08);}Q([0,T+6.2],[0,RY-.3],.10);}
