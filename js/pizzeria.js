@@ -155,7 +155,7 @@ function pzShape(it,V,ck,eat){const R=pzAvg(it),ball=smooth(.108,.062,R),h0=pzTh
   {const N=G.attributes.normal;for(let j=0;j<n;j++){const q=PZ_NA*n+j,x=N.getX(j)+N.getX(q),y=N.getY(j)+N.getY(q),z=N.getZ(j)+N.getZ(q),l=Math.hypot(x,y,z)||1;N.setXYZ(j,x/l,y/l,z/l);N.setXYZ(q,x/l,y/l,z/l);}}V.h=h0;V.sh.scale.setScalar(R*2.9);}
 function pzTops(it,V,ck,eat){const p=new GB(),av=pzMean(ck),melted=av>40;it.tp.forEach(([t,x,z],i)=>{const ch=t==='z'||t==='Z',a=((Math.atan2(z,x)/6.28319)%1+1)%1;if(ch&&melted||eat&&a<eat)return;const e=pzEdge(it,a*6.28319),d=Math.hypot(x,z)/e;if(d>1.0)return;
     /* anything the cheese went on top of sits down into it */
-    const under=!ch&&it.tp.some((q,j)=>j>i&&(q[0]==='z'||q[0]==='Z')&&Math.hypot(q[1]-x,q[2]-z)<.026);pzPiece(p,t,x,V.h+(d>.84?.005:0)+(under&&melted?-.0042:0)+(ch?.0008:0),z,i*2.4+x*40,ck[Math.floor(a*8)%8]/95,pzHash(i,it.id.charCodeAt(1)));});
+    const under=!ch&&it.tp.some((q,j)=>j>i&&(q[0]==='z'||q[0]==='Z')&&Math.hypot(q[1]-x,q[2]-z)<.026);pzPiece(p,t,x,V.h+(d>.84?.005:0)+(under&&melted?-.0042:0)+(ch?.0008:0),z,pzHash(Math.round(x*400),Math.round(z*400)+7)*6.283,ck[Math.floor(a*8)%8]/95,pzHash(Math.round(z*400),Math.round(x*400)+3));});   /* turned by where it lies, not by its place in the list: that changes when one comes off, and they'd all swing round */
   V.tops.geometry.dispose();V.tops.geometry=p.build();V.tops.geometry.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(p.k*2),2));V.tops.visible=p.k>0;}
 const PZ_SHG=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),PZ_SHM=new THREE.MeshBasicMaterial({map:poolT,color:0x000000,transparent:true,opacity:.55,depthWrite:false});
 const _pzFree=[];   /* pictures to use again */
@@ -304,6 +304,7 @@ function*pzInside(K,g){const v=K.nv,L=PZ_LOOK[v],b=new Room(),rn=mulberry(91+v),
     [...K.sauces].forEach((s,i)=>{const[x,z]=at(...PZ_POTS[i]);b.st(9);b.tube([x,T,z],[x,T+.10,z],.076,.084,20,[0xb23a2a,0xd8c8a0,0x4a6a3a][i]);b.tube([x,T+.099,z],[x,T+.104,z],.086,.086,20,0xe8e2d2);food.tube([x,T+.080,z],[x,T+.086,z],.080,.080,20,new THREE.Color(PZ_SAUCE[s][1]),true);for(let i=0;i<3;i++)food.geo(new THREE.TorusGeometry(.018+i*.019,.003,5,18,4.6),new THREE.Color(PZ_SAUCE[s][1]).multiplyScalar(1.12),new THREE.Matrix4().makeRotationX(Math.PI/2).setPosition(x,T+.087,z));});
     {const[x,z]=at(...PZ_DGH);b.st(7);b.box(x-.135,T,z-.17,x+.135,T+.012,z+.17,L.oak,true);for(const s of[-1,1]){b.box(x+s*.130-.006,T,z-.17,x+s*.130+.006,T+.055,z+.17,L.oak,true);b.box(x-.135,T,z+s*.165-.006,x+.135,T+.055,z+s*.165+.006,L.oak,true);}for(let i=0;i<6;i++)food.geo(new THREE.SphereGeometry(1,16,10,0,6.2832,0,1.6),(C,X,Y)=>C.setRGB(.955,.905,.80).multiplyScalar(.80+.2*clamp((Y-T)/.05,0,1)),new THREE.Matrix4().makeScale(.046,.040,.046).setPosition(x-.058+(i%2)*.116,T+.014,z-.104+Math.floor(i/2)*.104));}
     {const[x,z]=at(...PZ_SCRAP);b.st(9);b.tube([x,T,z],[x,T+.05,z],.05,.058,16,0x3a3c40);b.tube([x,T+.012,z],[x,T+.014,z],.048,.048,16,0x141416,true);for(let i=0;i<4;i++)food.geo(new THREE.SphereGeometry(.014,7,5),0xe8dcc0,new THREE.Matrix4().setPosition(x+Math.cos(i*1.7)*.022,T+.022,z+Math.sin(i*1.7)*.022));}
+    pzLabels(K,g,at);yield;
     /* flour where it's been thrown */
     const fq=mulberry(k.charCodeAt(0));for(let i=0;i<150;i++){const a=fq()*6.28,d=.02+Math.pow(fq(),.6)*.27,[x,z]=at(Math.cos(a)*d*1.1,PZ_CDEEP+Math.sin(a)*d*.8);{const q=.001+fq()*.0035,w=.001+fq()*.0025;food.quad([x-q,T+.0008,z+w],[x+q,T+.0008,z+w*.6],[x+q*.8,T+.0008,z-w],[x-q*.7,T+.0008,z-w*.8],0xf6f2ea);}}}
   yield;
@@ -476,10 +477,24 @@ function pzToolMesh(K,t){const k=K.nv+t;if(PZ_TOOLS[k])return PZ_TOOLS[k];let g;
   else g=pzGeo(p=>{for(let i=0;i<(t==='z'||t==='Z'?5:3);i++)pzPiece(p,t,(i%2)*.018-.009,.004*i,(i>>1)*.016-.008,i*2.1,0,i*.37+.1);});
   const m=new THREE.Mesh(g,t==='peel'?PZ_FOODM({gl:0}):pzTopMat());m.frustumCulled=false;m.visible=false;return PZ_TOOLS[k]=m;}
 function pzHoldTool(K,t,u,h,w,ry,W){if(K.tool&&K.tool.userData.t!==t)K.tool.visible=false;if(!t){K.tool=null;return;}const m=K.tool=pzToolMesh(K,t);m.userData.t=t;if(m.parent!==scene)scene.add(m);m.visible=true;m.position.set(...W.at(u,h,w));m.rotation.set(0,W.sh.g.rotation.y+W.yaw+(ry||0),0);}
+/* a card in front of everything on the marble, saying what it is. One picture for the lot, one mesh a bench */
+function pzLabels(K,g,at){const L=[['Dough',PZ_DGH[0],PZ_DGH[1]-.194,.016,.20,1.0],['Bin',PZ_SCRAP[0],PZ_SCRAP[1]-.060,.020,.085,.8],[PZ_TOP_N[K.cheese],PZ_CHB[0],PZ_CHB[1]-.128,.022,.19,.8]];
+  [...K.sauces].forEach((s,i)=>L.push([PZ_SAUCE[s][0],PZ_POTS[i][0]-.088,PZ_POTS[i][1]-.052,.030,.135,1.2,-.71]));pzTubs(K).forEach(([t,u,w],i)=>L.push([PZ_TOP_N[t],u,i<5?.546:w-.083,i<5?.010:.050,.178,i<5?1.05:.75]));
+  if(!K.lbl)K.lbl=canTex(1024,512,c=>{c.clearRect(0,0,1024,512);L.forEach(([t,,,,wd],i)=>{const cw=1024/3,ch=512/7,x=(i%3)*cw,y=Math.floor(i/3)*ch,W=cw-4,H=ch-4;c.fillStyle='#fbf4e0';c.fillRect(x+2,y+2,W,H);c.strokeStyle=K.nv?'#6a3a1c':'#2f6a4a';c.lineWidth=5;c.strokeRect(x+6,y+6,W-8,H-8);c.fillStyle='#241a14';c.textAlign='center';c.textBaseline='middle';const s=t[0].toUpperCase()+t.slice(1),sq=wd/.036/(W/H);let f=50;do c.font='800 '+f+'px Rubik, sans-serif';while(c.measureText(s).width/sq>W-30&&--f>16);c.save();c.translate(x+cw/2,y+ch/2+2);c.scale(1/sq,1);c.fillText(s,0,0);c.restore();});});
+  const P=[],U=[],N=[],C=[];L.forEach(([,u,w,h,wd,tl,ya],i)=>{const H=.036,co=Math.cos(ya||0),si=Math.sin(ya||0),q=(a,b)=>{const d=b*H*Math.cos(tl),[x,z]=at(u+a*wd/2*co-d*si,w+a*wd/2*si+d*co);return[x,PZ_TOP+h+b*H*Math.sin(tl),z];},u0=(i%3)/3+.002,u1=u0+1/3-.004,v1=1-Math.floor(i/3)/7-.004,v0=v1-1/7+.008,A=[q(-1,0),q(1,0),q(1,1),q(-1,1)],T=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];for(const k of[0,1,2,0,2,3]){P.push(...A[k]);U.push(...T[k]);N.push(0,.85,-.53);C.push(1,1,1);}});
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));G.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.add(new THREE.Mesh(G,K.lblM||(K.lblM=PZ_FOODM({map:K.lbl,gl:0}))));}
 /* 48 pieces is as many as get sent to your mate. Past that a new one goes on where one of whatever there's most of comes off,
    so you're never told no with the last topping in your hand */
-function pzRoom(it,t){if(it.tp.length<48)return;const n={};for(const p of it.tp)n[p[0]]=(n[p[0]]||0)+1;const c=Object.keys(n).sort((a,b)=>n[b]-(b===t?1.5:0)-n[a]+(a===t?1.5:0))[0];it.tp.splice(it.tp.findIndex(p=>p[0]===c),1);it.rev=(it.rev||0)+1;}
-function pzBench(K,k){const S=pzOn(K);let it=pzAt(K,k);const c=PZ_CDEEP,W=shiftWork({id:k,sh:K.sh,x:PZ_BENCH[k],z:-1.35,yaw:Math.PI,y:PZ_TOP,u:[-.76,.76],w:[-.02,.93],eye:[0,.74,-.27],look:[0,0,.475],fov:53,tool:null,
+function pzRoom(it,t){if(it.tp.length<48)return;if(!it.full){it.full=1;toast('That\'s a full pizza','For every piece that goes on now, one falls off');}const n={};for(const p of it.tp)n[p[0]]=(n[p[0]]||0)+1;const c=Object.keys(n).sort((a,b)=>n[b]-(b===t?1.5:0)-n[a]+(a===t?1.5:0))[0];it.tp.splice(it.tp.findIndex(p=>p[0]===c),1);it.rev=(it.rev||0)+1;}
+/* how high whatever's on the marble stands at u,w: the tray of tubs, the bowl, the pots, the box of dough, the pizza */
+function pzHigh(u,w,P){let h=0;const up=v=>{if(v>h)h=v;};if(Math.abs(u)<.555&&w>.555&&w<.945)up(.068);if(Math.hypot(u-PZ_CHB[0],w-PZ_CHB[1])<.13)up(.078);for(const q of PZ_POTS)if(Math.hypot(u-q[0],w-q[1])<.092)up(.106);
+  if(Math.abs(u-PZ_DGH[0])<.14&&Math.abs(w-PZ_DGH[1])<.18)up(.066);if(Math.hypot(u-PZ_SCRAP[0],w-PZ_SCRAP[1])<.062)up(.054);if(P&&Math.hypot(u,w-PZ_CDEEP)<P[0]+.01)up(P[1]);return h;}
+/* hands and sleeves over all that, never through it. put() says where the hands go; they're lifted clear of what's under the fingers and all the way back up the arm */
+function pzOver(W,H,put,pz){put();const P=pz(),tool=W.tool&&W.tool.length===1;for(const s of['r','l']){const q=H[s],sx=s==='r'?.27:-.27,L=W.up||(W.up={});let y=pzHigh(q[0],q[2],P)+(tool&&s==='r'?.030:.014);
+    /* fingers, palm, wrist and forearm: each needs a bit more room under it, and the arm climbs on its way back to the shoulder anyway */
+    const dx=sx-q[0],dz=-.37-q[2],l=Math.hypot(dx,dz)||1;for(let d=.04;d<Math.min(l,.62);d+=.045){const need=pzHigh(q[0]+dx/l*d,q[2]+dz/l*d,P);if(need)y=Math.max(y,need+(d<.10?.030:.048)-d*.16);}
+    y=Math.max(y,q[1]);L[s]=L[s]===undefined?y:lerp(L[s],y,y>L[s]?.55:.22);const up=L[s]-q[1];q[1]=L[s];if(s==='r'&&tool&&up>0&&W.K.tool)W.K.tool.position.y+=up;}}
+function pzBench(K,k){const S=pzOn(K);let it=pzAt(K,k);const c=PZ_CDEEP,W=shiftWork({id:k,sh:K.sh,x:PZ_BENCH[k],z:-1.35,yaw:Math.PI,y:PZ_TOP,u:[-.76,.76],w:[-.02,.93],eye:[0,.74,-.27],look:[0,0,.475],fov:53,tool:null,reach:1.0,K,
    leave(){pzHoldTool(K,null);},
    down(){it=pzAt(K,k);const u=W.cu,w=W.cw,near=(p,r)=>Math.hypot(u-p[0],w-p[1])<r;W.go=[u,w];W.bin=near(PZ_SCRAP,.075)?W.bin:0;
      if(Math.abs(u-PZ_DGH[0])<.15&&Math.abs(w-PZ_DGH[1])<.19){W.tool=null;if(it){toast('There\'s one on the go already');return;}const T=pzNext(K);it=pzNew(K.tag+(K.n++%36).toString(36),T?T.i:90);it.r=it.r.map(()=>.056+Math.random()*.004);it.pl=k;it.since=S.t;K.items.set(it.id,it);pzTouch(K,it);pzSnd('pizza-dough',.7);return;}
@@ -493,11 +508,11 @@ function pzBench(K,k){const S=pzOn(K);let it=pzAt(K,k);const c=PZ_CDEEP,W=shiftW
    up(){if(it&&it.pl===k)pzTouch(K,it);},
    drag(dt,du,dw){it=pzAt(K,k);if(!W.held||!it||!du&&!dw&&W.tool!==K.cheese)return;
      if(!W.tool){if(!it.sp.length&&!it.tp.length)stretch(dt,du,dw);return;}put(dt);},
-   hands(H){const n=it&&it.pl===k?it:null,h=n?pzThick(pzAvg(n)):0,R=n?pzAvg(n):.1,u=W.cu,w=W.cw,d=Math.hypot(u,w-c);
+   hands(H){pzOver(W,H,()=>{const n=it&&it.pl===k?it:null,h=n?pzThick(pzAvg(n)):0,R=n?pzAvg(n):.1,u=W.cu,w=W.cw,d=Math.hypot(u,w-c);
      if(!W.tool&&n&&d<R*1.35&&!n.sp.length&&!n.tp.length){const q=W.held?.004:.020;H.r=[u,h+q,w];H.l=[-u,h+q,2*c-w];if(u<0&&d>.02){const t=H.r;H.r=H.l;H.l=t;}H.rt=H.lt=.42;pzHoldTool(K,null);return;}
      if(W.tool&&W.tool.length===2){H.r=[u+.070,.175,w-.045];H.rt=.75;H.l=n?[-R*.9,.02,c-R*.5]:[-.25,.02,.16];pzHoldTool(K,'ladle',u,W.held?.004:.026,w,0,W);}
      else if(W.tool){H.r=[u,.060+(W.held?-.02:0),w-.004];H.rt=.95;H.l=[-.25,.02,.12];pzHoldTool(K,W.tool,u,.038+(W.held?-.018:0),w,0,W);}
-     else{H.r=[u,.022,w];H.l=[Math.min(-.20,u-.2),.02,.14];pzHoldTool(K,null);}}});
+     else{H.r=[u,.022,w];H.l=[Math.min(-.20,u-.2),.02,.14];pzHoldTool(K,null);}},()=>{const n=pzAt(K,k);return n?[pzAvg(n),pzThick(pzAvg(n))+(n.tp.length?.014:.006)]:null;});}});
   /* from the bench to the pizza's own space, whichever way it's turned */
   const loc=(u,w)=>{const x=u,z=-(w-c),s=Math.sin(it.ro),q=Math.cos(it.ro);return[x*q-z*s,x*s+z*q];};
   function stretch(dt,du,dw){const u=W.cu,w=W.cw-c,u0=u-du,w0=w-dw,d=Math.hypot(u,w),e=pzAvg(it);if(d<.010||d>e*1.45+.03)return;const f=Math.atan2(-w,u);let da=f-Math.atan2(-w0,u0);da=clamp(Math.atan2(Math.sin(da),Math.cos(da)),-.6,.6);const out=(d-Math.hypot(u0,w0)),th=f+it.ro,fast=Math.abs(da)/Math.max(dt,.008);
