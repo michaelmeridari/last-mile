@@ -34,6 +34,7 @@ const ME_FAULT={
  bu:{n:'Dead headlamp',say:['It\'s dark. Not generally. Just in front of me','People flash their lights at me. I thought they were being friendly','I\'ve been following a moth, for the glow'],good:['"I can see! There\'s so much out there!"','"The moth and I both thank you."']},
  ba:{n:'Flat battery',say:['It just clicks at me. Like a disappointed aunt','It\'s dead. Utterly dead. I\'ve said a few words','I pressed the button and it sighed'],good:['"It started first time! I screamed!"','"It lives! Cancel the flowers."']},
  oi:{n:'Old, dirty oil',say:['It\'s drinking oil and it smells like toast','There\'s a light on. A little red teapot','It sounds like it\'s chewing something'],good:['"It\'s purring. It\'s never purred. I didn\'t know it could."','"The little teapot\'s gone out!"']},
+ own:{n:'Doing it yourself'},
  ra:{n:'Mystery rattle',say:['There\'s a rattle. It stops when I stop. It knows','Something\'s loose. My husband says it\'s me','It rattles on the left, unless I\'m turning right, when it rattles on the left'],good:['"THAT\'S where that went!"','"I\'ve been blaming the exhaust for eleven years."']}};
 /* and what the rattle turns out to be: what it is, what it looks like, what they say about it */
 const ME_DAFT=[[['a rubber duck','duck','"Admiral! I thought we\'d lost you at Saltby!"'],['somebody\'s false teeth','teeth','"Those are my husband\'s. He\'s had soup since March."'],['a teaspoon','spoon','"I accused my SISTER of taking that."'],['an egg timer, still going','egg','"So THAT\'S what the ticking was. I\'d called the police."'],['half a sausage roll, not recent','roll','"Oh, brilliant. I\'ll have that later."']],
@@ -160,6 +161,8 @@ let _meG=null;function meGeos(){if(_meG)return _meG;const G=_meG={},A=0xb8bec4,D
 function meToolGeo(t){return wkGeo(p=>{const S=0xc4cacf;
   if(t[0]==='s'&&t!=='sd'){const z=+t.slice(1),a=z*.00105+.0022,L=.075+z*.0056;for(let k=0;k<9;k++){const q=.62+k*.62;p.tube([Math.cos(q)*a*1.45,Math.sin(q)*a*1.45,-.002],[Math.cos(q+.62)*a*1.45,Math.sin(q+.62)*a*1.45,-.002],a*.44,a*.44,8,S);}p.box(a*1.5,-.0068-z*.00010,-.0035,L,.0068+z*.00010,.0035,S,true);p.box(a*2.2,-.0026,.0036,L-.012,.0026,.0038,0x9aa0a6);p.geo(new THREE.TorusGeometry(a*1.35,a*.42,8,20),S,new THREE.Matrix4().setPosition(L+a,0,0));}
   else if(t==='sd'){p.tube([0,0,0],[0,0,.085],.0032,.0032,8,S);p.tube([0,0,.085],[0,0,.095],.0085,.0125,14,0xc4372a);p.tube([0,0,.095],[0,0,.170],.0125,.0140,14,0xc4372a);p.tube([0,0,.170],[0,0,.178],.0140,.0080,14,0x2a2c30,true);}
+  else if(t==='hm'){p.tube([.02,0,.0],[.02,0,.10],.024,.026,18,0x22252a,true);p.tube([.02,0,.0],[.02,0,-.012],.026,.022,18,0x3a3d42,true);p.tube([.02,0,.10],[.02,0,.108],.026,.020,18,0x3a3d42,true);p.tube([.03,0,.05],[.25,-.03,.05],.0095,.0125,12,0xa87444);p.tube([.25,-.03,.05],[.262,-.0317,.05],.0135,.010,12,0x8a5a34,true);}
+  else if(t==='strap'){const q=[[-.074,.128,0],[-.062,.188,0],[-.040,.205,0],[.040,.205,0],[.062,.188,0],[.074,.128,0]];for(let i=1;i<6;i++)p.tube(q[i-1],q[i],.0075,.0075,9,0x3a3d42,true);}
   else if(t==='pl'){for(const s of[-1,1]){p.tube([0,s*.0035,0],[.045,s*.008,0],.0035,.0075,8,S);p.tube([.045,s*.008,0],[.070,-s*.006,0],.0075,.0065,8,S);p.tube([.070,-s*.006,0],[.170,-s*.024,0],.0070,.0078,8,0x2f6fb0);}p.tube([.056,0,-.008],[.056,0,.009],.009,.009,14,0x9aa0a6,true);}
   else if(t==='pm'){p.tube([0,0,0],[.016,0,.004],.0062,.0072,10,0xc9a24a);p.tube([.016,0,.004],[.045,.004,.010],.0090,.0110,12,0x3a3d42);p.tube([.045,.004,.010],[.13,-.010,.012],.0130,.0150,12,0x3a3d42);p.tube([.13,-.010,.012],[.26,-.10,.02],.0060,.0060,8,0xc42a1e);p.tube([.075,.010,.018],[.075,.042,.022],.006,.006,8,0x9aa0a6);p.geo(new THREE.CylinderGeometry(.030,.030,.012,26).rotateX(Math.PI/2),0xc4cacf,new THREE.Matrix4().setPosition(.075,.070,.026));}
   else if(t==='oc'){p.tube([0,0,0],[.030,.022,0],.0016,.0034,8,0xc42a1e);p.tube([.030,.022,0],[.052,.040,0],.0110,.0240,16,0x2a2c30);p.tube([.052,.040,0],[.130,.100,0],.0250,.0250,18,0xe8b23a);p.tube([.130,.100,0],[.132,.1015,0],.0250,.020,18,0x9aa0a6,true);}
@@ -230,23 +233,31 @@ function meDrag(K,W,dt){const o=W.o,T=meTk(K,o),S=wkOn(K);if(!S||!T||o.pl!=='i'|
   if((K.pT=(K.pT||0)-dt)<0&&o.p!==p0){K.pT=.12;wkTouch(K,o);}}
 
 /* ---- your hands, and what's in them ---- */
+/* put tool m to work at q {x,y,z, s the size of a nut, dir which way it's turning, rz} and close your hand on it. sw: how long you've been at it; G: working;
+   kn: a blow, 1 as it lands. The end that does the work is at the tool's own 0,0,0. A turn's as much as a wrist can do, then it goes back for another */
+function meHold(m,t,q,Q,G,H,kn){let X=q.x,Y=q.y,Z=q.z,rz=q.rz===undefined?-.5:q.rz,rx=0,p=null,ax=null,r=.014,o={};const f=Q.sw*1.9%1,st=G?(f<.62?smooth(0,.62,f):1-smooth(.62,1,f))-.5:-.1,w=Q.sw*1.5,wf=w%1,tw=G?(wf<.6?smooth(0,.6,wf):1-smooth(.6,1,wf))-.5:0,d=q.dir||1;
+  if(t==='sd'){Z+=G?.008:.028;rz=d*(Math.floor(w)+(wf<.6?smooth(0,.6,wf):1))*1.25;p=[0,-.0,.142];ax=[0,0,-1];r=.0135;o={hi:1.0,roll:-tw*d*1.1};}
+  else if(t[0]==='s'){Z+=G?.006:.022;rz=-.35+st*d*.95;p=[.062+q.s*.0044,0,0];ax=[-1,0,0];r=.0085;}
+  else if(t==='hm'){const u=1-kn;rx=0;Z+=.012+(kn>0?.10*Math.sin(Math.min(1,u*1.2)*Math.PI*.5):.09);rz=-.42;p=[.185,-.021,.05];ax=[-1,.136,0];r=.0118;}
+  else if(t==='pl'){p=[.124,-.0,0];ax=[-1,0,0];r=.0205;}
+  else if(t==='pm'){rz=-.2;p=[.108,-.0065,.0117];ax=[-1,.11,0];r=.0145;}
+  else if(t==='oc'){rz=G?-.35:0;X+=G?Math.sin(Q.sw*1.6)*.05:0;Y+=.02;Z+=q.z<.12?.02:0;p=[.094,.0725,0];ax=[-.793,-.61,0];r=.0255;}
+  else if(t==='oil'){p=[.066,.095,0];ax=[-.573,-.82,0];r=.0445;}
+  else if(t==='rg'){rz=0;Z+=.02;X+=G?Math.sin(Q.sw*8)*.075:0;Y+=G?Math.cos(Q.sw*8)*.02:0;}
+  else if(t==='bat'){rz=0;p=[.0,.205,0];ax=[-1,0,0];r=.0095;}
+  else{rz=0;p=t==='bulb'?[0,0,0]:t==='pads'?[.012,.0,0]:[.004,0,0];o={k:'pinch'};}
+  m.position.set(X,Y,Z);m.rotation.set(rx,t==='bulb'?-Math.PI/2:0,rz,'YXZ');const c=Math.cos(rz),s=Math.sin(rz),V=(a,k)=>[a[0]*c-a[1]*s+(k?X:0),a[0]*s+a[1]*c+(k?Y:0),-(a[2]+(k?Z:0))];
+  if(!p){H.r=[X+.012,Y+.02,-(Z+.026)];H.rt=.06;return;}if(t==='bulb')p=[0,0,.020];H.r=V(p,1);H.rg={p:H.r,ax:ax&&V(ax,0),r,...o};}
 function meToolsOff(K){for(const k in K.ht||{})K.ht[k].visible=false;if(K.stm)K.stm.visible=false;if(K.prop)K.prop.visible=false;}
-function meTool(K,t){const G=meGeos(),H=K.ht||(K.ht={});if(!H[t]){const m=H[t]=new THREE.Mesh({plug:G.plug,pads:G.pad,bulb:G.bulb,bat:G.bat}[t]||meToolGeo(t),t==='rg'||t==='pm'||t==='oc'||t==='oil'?wkMat():wkShine());m.frustumCulled=false;if(t==='plug'||t==='rg')m.scale.setScalar(1.6);}return H[t];}
+function meTool(K,t){const G=meGeos(),H=K.ht||(K.ht={});if(!H[t]){const m=H[t]=new THREE.Mesh({plug:G.plug,pads:G.pad,bulb:G.bulb,bat:G.bat}[t]||meToolGeo(t),t==='rg'||t==='pm'||t==='oc'||t==='oil'?wkMat():wkShine());m.frustumCulled=false;if(t==='bat'){const q=new THREE.Mesh(meToolGeo('strap'),wkShine());q.frustumCulled=false;m.add(q);}if(t==='plug'||t==='rg')m.scale.setScalar(1.6);}return H[t];}
 function meHands(K,W,H){const o=W.o,V=K.veh[+o.id[1]];if(!V)return;const T=meTk(K,o),n=V.n,v=meV(o,W.view),zp=ME_ZP(o),x=W.cu,y=W.cw,a=W.act,G=W.grip,on=a&&(W.near||G);let R=[x+v.d*.03,y-v.d*.05,-(zp+.17)],L=[v.x-.26,v.y-.10,-(zp+.24)],rt=.05,lt=.2;
   for(const k in K.ht||{})K.ht[k].visible=false;if(K.stm)K.stm.visible=false;
   if(W.view==='all'||W.view==='it'){/* held out in front of you, over whatever you're pointing at */const E=W.ee,put=(q,D)=>{const a=q[0]-E[0],b=q[1]-E[1],c=q[2]-E[2],l=Math.hypot(a,b,c),k=Math.min(1,D/l);return[E[0]+a*k,E[1]+b*k,E[2]+c*k];};R=put([x,y-(a?.05:.55),-(zp+.24)],.66+W.kn*.05);L=put(G?[v.x-.5,v.y+.1,-zp-.2]:[v.x-.95,v.y-.42,-zp-.2],.60);rt=.12;}
-  else if(on&&a.t){const t=a.t,m=meTool(K,t),B=a.b_&&ME_BOLT[a.b_];if(m.parent!==V.g)V.g.add(m);m.visible=true;let X=a.x,Y=a.y,Z=zp+.125,rz=-.5,hx=.12,hy=0;
-    /* a spanner goes round a bit, back a bit, round a bit */const f=W.sw*1.9%1,st=G?(f<.62?smooth(0,.62,f):1-smooth(.62,1,f))-.5:-.1;
-    if(t==='sd'){hx=0;Z=B.z+n[a.b_]*.030+(G?.008:.028);rz=G?W.sw*a.dir*5:0;}
-    else if(B){hx=.075+B.s*.0056;Z=B.z+(a.b_==='aj'?0:n[a.b_]*.030)+(G?.006:.022);rz=-.35+st*a.dir*.95;}
-    else if(t==='pl'){const c=meC(o,T.w),A=T.nail,q=meR(o)+.010+n.nl*.12;hx=.13;hy=-.012;rz=A+(G?Math.sin(W.sw*22)*.05:0);Z=zp+.045;X=c[0]+Math.cos(A)*q;Y=c[1]+Math.sin(A)*q-.018;}
-    else if(t==='pm'){hx=.085;hy=.004;rz=-.2;Z=zp+.04;}
-    else if(t==='oc'){hx=.085;hy=.066;rz=G?-.35:0;X+=G?Math.sin(W.sw*1.6)*.05:0;Y+=.02;}
-    else if(t==='rg'){hx=.012;hy=.02;rz=0;Z=.145;X+=G?Math.sin(W.sw*8)*.075:0;}
-    else if(t==='oil'){hx=.085;hy=.115;rz=G&&!W.out?.62:.2;Y=.490;Z=.115;}
-    else if(t==='bat'){hx=0;hy=.10;rz=0;Y-=.08;Z=.22;}else{hx=.02;hy=.01;rz=0;Z=zp+(t==='bulb'?.24:.16);}
-    m.position.set(X,Y,Z);m.rotation.set(0,t==='bulb'?-Math.PI/2:0,rz,'YXZ');const c=Math.cos(rz),q=Math.sin(rz);R=[X+hx*c-hy*q,Y+hx*q+hy*c,-(Z+(t==='sd'?.135:.030))];rt=.06;if(B&&t!=='sd'){L=[B.x-.10,B.y-.03,-(zp+.17)];lt=.05;}else if(W.view==='fw'||W.view==='rw')L=[v.x-.24,v.y+.10,-(zp+.13)];}
-  else if(on&&a.r)R=a.r.slice();
+  else if(on&&a.t){const t=a.t,m=meTool(K,t),B=a.b_&&ME_BOLT[a.b_];if(m.parent!==V.g)V.g.add(m);m.visible=true;let X=a.x,Y=a.y,Z=zp+.125,rz=-.5;
+    if(t==='pl'){const c=meC(o,T.w),A=T.nail,q=meR(o)+.010+n.nl*.12;rz=A+(G?Math.sin(W.sw*22)*.05:0);X=c[0]+Math.cos(A)*q;Y=c[1]+Math.sin(A)*q-.018;Z=zp+.045;}
+    else if(t==='pm')Z=zp+.04;else if(t==='oil'){Y=.490;Z=.115;rz=G&&!W.out?.62:.2;}else if(t==='bat'){Y-=.08;Z=.22;}else if(t!=='rg'&&t!=='oc'&&!B)Z=zp+(t==='bulb'?.24:.16);
+    meHold(m,t,{x:X,y:Y,z:B?B.z+(a.b_==='aj'?0:n[a.b_]*.030):Z,s:B&&B.s,dir:a.dir,rz},W,G,H,0);R=H.r.slice();rt=.06;if(B&&t!=='sd'){L=[B.x-.10,B.y-.03,-(zp+.17)];lt=.05;}else if(W.view==='fw'||W.view==='rw')L=[v.x-.24,v.y+.10,-(zp+.13)];}
+  else if(on&&a.r){R=a.r.slice();if(a.lever){const u=G?Math.abs(Math.sin(V.p*Math.PI*3)):0;H.rg={p:[-.424,1.079,-.292],ax:[-.21,.05,1],r:lerp(.034,.026,u),hi:.3};}}
   const h=W.hh||(W.hh=R.slice());for(let j=0;j<3;j++)h[j]+=(R[j]-h[j])*(G?.7:.4);H.r=h.slice();H.r[2]+=W.kn*.03;H.rt=rt;H.l=L;H.lt=lt;
   /* oil on its way */if(G&&(a.t==='oc'||a.t==='oil'&&!W.out)){if(!K.stm){K.stm=new THREE.Mesh(baToolGeo({nv:0},'str'),new THREE.MeshBasicMaterial({color:0xd8a030}));K.stm.frustumCulled=false;}if(K.stm.parent!==V.g)V.g.add(K.stm);K.stm.visible=true;if(a.t==='oil'){K.stm.position.set(.10,.462,.100);K.stm.scale.set(1.6,.030,1.6);}else{K.stm.position.set(a.x+Math.sin(W.sw*1.6)*.05,a.y-.008,.118);K.stm.scale.set(.5,.030,.5);}}}
 
@@ -377,7 +388,7 @@ for(const p of['dot','ruedi']){MSG.th[p]=[];MSG.opt[p]=[];MSG.q[p]=[];MSG.un[p]=
 function meChat(K){const p=K.pal;return[['Where are you?',()=>{setWay(K.way);tell(p,[K.nv?'In Varnholt. Red and grey, big sign, sound of hammering. It is on your GPS.':'Larch Cross, just off the main road. If you get to the border you\'ve gone too far. It\'s on your GPS.']);}],['How does it work?',()=>tell(p,[K.nv?'Something glows. You mend it. Then something else glows.':'Point at whatever glows and hold the button. That\'s it, that\'s the trade.'])]];}
 function meInvite(K){if(MSG.told[K.id]||MSG.step!==9||!P.done||P.job||SHF.on||MSG.q.dispatch.length||!K.sh||Math.hypot(K.sh.x-bodyX(),K.sh.z-bodyZ())>(K.nv?1300:2200))return;told(K.id);tell(K.pal,K.text,[['On my way',()=>{setWay(K.way);tell(K.pal,[K.nv?'Good. It is on your GPS. Old trousers.':'Good. It\'s on your GPS. Don\'t wear anything you like.']);},'me'],['Maybe later',()=>tell(K.pal,[K.nv?'Things will still be broken.':'It\'ll keep. Nothing here\'s going anywhere, that\'s the whole trouble.']),'me']]);}
 let _meI=14;
-addJob({flour:false,len:420,more:110,pay:'£800 to £1,800',
+addJob({flour:false,bib:'blue',len:420,more:110,pay:'£800 to £1,800',
   ticket(i,r){return meTicket(this.K,i,r);},/* there's always one waiting, and never a queue */
   due(i){const S=SHF.on,crew=1+myCrew().length;return i?S.t-S.born[i-1]>(crew>1?24:30)&&openTickets().length<=crew:S.t>1.5;},
   near(){const K=this.K;if(!K.sh)return false;if(K===MEK[0]&&(_meI-=.016)<0){if(!K.plc){K.plc=1;for(const q of MEK)if(q.sh)wkPlace(q.sh,'mechanic');}_meI=5;for(const q of MEK)meInvite(q);}return K.sh.room.done&&(SHF.on&&SHF.on.job===this||Math.abs(K.sh.x-bodyX())<80&&Math.abs(K.sh.z-bodyZ())<80);},
