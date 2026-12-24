@@ -21,20 +21,20 @@ const TTKOP=[[-1700,-11200,24,260],[-5900,-7800,30,230],[-6500,-11900,28,260],[-
 const TTHOLES=[{x:-6950,z:-2600,rx:40,rz:29},{x:-4850,z:-2350,rx:33,rz:26}];
 /* the second waterfall: the middle of its pool. The cliff's to the north, and there's a way round behind the water */
 const TTCUR={x:-12900,z:-10100,y:0,drop:27,r:19,lip:7};
-const ttWild=(x,z)=>x>-9000?0:smooth(0,1000,-10080+260*gnoise(z/1500,3.5)+90*gnoise(z/330,9.5)-1500*smooth(-10900,-12700,z)-x);
+const ttWild=(x,z)=>x>-9000?0:smooth(0,1000,-10080+260*gnoise(z/1500,3.5)+1300*gnoise(z/3300+5,1.5)*smooth(1900,4600,Math.abs(z+9000))+90*gnoise(z/330,9.5)-1500*smooth(-10900,-12700,z)-x);
 /* the land before any water's cut into it */
 function ttLand(x,z){
   const n1=gnoise(x/1900+7,z/1900+2),n2=gnoise(x/620,z/620+3),n3=gnoise(x/170+5,z/170),n4=gnoise(x/52,z/52+8);
   let h=76+30*n1+15*n2+3.4*n3+.5*n4;
   {const d=Math.hypot(x-TTTOWN.x,z-TTTOWN.z);if(d<1100)h=lerp(h,TTTOWN.y+2.2*n2+.5*n3,smooth(1100,430,d));}
   /* the escarpment, and a break in it where the road goes up */
-  const sx=-7950+420*gnoise(z/2300+2,.5)+130*gnoise(z/610,4.5)+34*gnoise(z/140,8.5),d=sx-x;
+  const sx=-7950+420*gnoise(z/2300+2,.5)+1000*gnoise(z/4100+1,6.5)*smooth(1500,4500,Math.abs(z+9500))+130*gnoise(z/610,4.5)+34*gnoise(z/140,8.5),d=sx-x;
   if(d>0){const pass=smooth(1500,520,Math.abs(z+9560)),W=lerp(200,900,pass),t=d/W;let k;
     if(t>=1)k=1;else{const a=t<.6?.42*Math.pow(t/.6,1.4):t<.74?.42+.46*smooth(.6,.74,t):.88+.12*smooth(.74,1,t);k=lerp(a,t*t*(3-2*t),pass);}
     const P=205+14*gnoise(x/1400,z/1400+9)*smooth(300,1500,Math.hypot(x+9550,z+9700))+4*n2+1.6*n3+.4*n4+48*smooth(-11200,-14600,z);h=lerp(h,P,k);
     const j=ttWild(x,z);if(j>0){let J=112+24*n1+13*gnoise(x/430,z/430+3)+4.5*n3+.8*n4;const l=Math.hypot(x-TTLAKE.x,z-TTLAKE.z);J=lerp(J,TTLAKE.y+7+2.4*n3,smooth(1500,640,l)*.93);
       const w=smooth(-15800,-19300,x);if(w>0)J+=w*(150+170*ridges(x/2600+1,z/2600));h=lerp(h,J,j);}}
-  {const r=Math.hypot(x-TTMT.x,z-TTMT.z);if(r<TTMT.R*1.15){const a=Math.atan2(z-TTMT.z,x-TTMT.x),u=clamp(1-r*(1+.05*gnoise(Math.cos(a)*3+4,Math.sin(a)*3))/TTMT.R,0,1),rg=.5-Math.abs(gnoise(Math.cos(a)*7,Math.sin(a)*7+r/2600))*1.4;h+=TTMT.h*Math.pow(u,2.1)*(1+.13*rg*smooth(0,.35,u)*smooth(1,.75,u));if(r<260)h-=95*smooth(260,90,r);}}
+  {const r=Math.hypot(x-TTMT.x,z-TTMT.z);if(r<TTMT.R*1.15){const a=Math.atan2(z-TTMT.z,x-TTMT.x),u=clamp(1-r*(1+.05*gnoise(Math.cos(a)*3+4,Math.sin(a)*3))/TTMT.R,0,1),rg=ridges(x/1900+2,z/1900+6)-.45+.5*(.35-Math.abs(gnoise(Math.cos(a)*4,Math.sin(a)*4+r/3000)));h+=TTMT.h*Math.pow(u,2.1)+330*rg*smooth(.02,.3,u)*smooth(1,.55,u);if(r<260)h-=95*smooth(260,90,r);}}
   for(const k of TTHIGH){const q=Math.hypot(x-k.x,z-k.z);if(q<k.r)h+=k.h*smooth(k.r,14,q);}
   for(const k of TTKOP){const q=Math.hypot(x-k[0],z-k[1])*(1+.2*gnoise(x/90,z/90));if(q<k[3])h+=k[2]*smooth(k[3],24,q);}
   return h;}
@@ -64,8 +64,8 @@ const TTRIV=ttSpaced([TTPOOL,[-9.535,9.98],[-9.55,9.7],[-9.59,9.38],[-9.72,9.06]
 {const n=TTRIV.length;let s=0;TTRIV.forEach((p,i)=>{if(i)s+=Math.hypot(p.x-TTRIV[i-1].x,p.z-TTRIV[i-1].z);p.hw=lerp(9+2*gnoise(s/210,1.5),36,smooth(150,20,s));p.bk=5.5+4.5*gnoise(s/130+4,7.5);p.can=1;});
   /* gently down, a bit quicker here and there where it's shallow over stones */
   let y=96;TTRIV.forEach((p,i)=>{p.y=y;y-=20*(s-2200>0?14/s:14/s)*(1+.9*Math.sin(i*.33)*smooth(3,12,i));});const e=TTRIV[n-1].y;TTRIV.forEach((p,i)=>{p.y+=(TTLAKE.y-e)*i/(n-1);p.hw=clamp(p.hw,7,36);p.bk=clamp(p.bk,2.5,11);});for(let i=1;i<n;i++)TTRIV[i].y=Math.min(TTRIV[i].y,TTRIV[i-1].y-.004);}
-const TTLIP={x:-9550,z:-10358,y:201.6};
-const TTUP=ttSpaced([[-10.7,13.95],[-10.25,13.2],[-9.8,12.55],[-9.92,11.75],[-9.6,11.15],[-9.55,10.6],[-9.55,10.358]],25);
+const TTLIP={x:-9550,z:-10347,y:201.6};
+const TTUP=ttSpaced([[-10.7,13.95],[-10.25,13.2],[-9.8,12.55],[-9.92,11.75],[-9.6,11.15],[-9.55,10.6],[-9.55,10.347]],25);
 TTUP.forEach((p,i)=>{const t=i/(TTUP.length-1);p.y=lerp(248,TTLIP.y,smooth(0,1,t));p.hw=lerp(6,9,t);});
 const TTWADI=[[[-6.6,14.2],[-5.95,12.6],[-5.62,11.2],[-5.42,10.1],[-5.5,9.1],[-5.1,8.1],[-5.55,7.1],[-5.95,6.2],[-6.55,5.45],[-6.72,4.5],[-6.6,3.6],[-6.94,2.62]],[[-1.9,13.4],[-2.2,12.1],[-1.8,10.7],[-1.95,9.9],[-1.55,8.6],[-1.75,7.6],[-1.35,6.2],[-1.7,4.4],[-2.5,2.7],[-2.3,.6]]].map(L=>ttSpaced(L,22));
 /* streams, that a trail goes through: they only ever run downhill */
@@ -90,7 +90,7 @@ function ttRaw(x,z){
     else if(k==='stream'){const y=lerp(a.y,b.y,q.t),hw=lerp(a.hw,b.hw,q.t);if(d>hw+30)continue;h=lerp(h,lerp(y-.42,y+.55,smooth(hw*.7,hw+2.2,d)),smooth(hw+30,hw+3,d));ttFine(d-hw-9,1.3);TTF.lean=Math.min(TTF.lean,smooth(hw+2,hw+9,d));}
     else if(k==='up'){const y=lerp(a.y,b.y,q.t),hw=lerp(a.hw,b.hw,q.t);h=lerp(h,lerp(y-2,y+1.1,smooth(hw*.6,hw+2.5,d)),smooth(hw+75,hw+4,d));ttFine(d-hw-11,2);TTF.lean=Math.min(TTF.lean,smooth(hw+2,hw+9,d));}
     else{const s=lerp(a.s,b.s,q.t),y=lerp(a.y,b.y,q.t),hw=lerp(a.hw,b.hw,q.t),bk=lerp(a.bk,b.bk,q.t),H=h-y-1.2,can=smooth(1950,1500,s),wide=smooth(.3,.85,q.c)*smooth(470,330,s),
-        W=lerp(lerp(lerp(Math.max(16,H*2.5),50+17*gnoise(x/85,z/85),can),20,smooth(.75,.2,Math.abs(q.c))*smooth(60,0,s)),330,wide),t=(d-hw-bk)/W;
+        W=lerp(lerp(lerp(clamp(H*1.15,16,100),50+17*gnoise(x/85,z/85),can),10,smooth(.75,.2,Math.abs(q.c))*smooth(60,0,s)),330,wide),t=(d-hw-bk)/W;
       if(t<1.15){const y1=y+1.2;if(t<=0)h=d<hw?lerp(y-2.1,y-.12,smooth(hw*.62,hw,d)):lerp(y-.12,y1,(d-hw)/bk);
         else{const K=can*(1-wide*.75),u=clamp(t+K*(.05*gnoise(x/33,z/33)+.03*gnoise(x/12,z/12))*smooth(0,.1,t)*smooth(1.15,1,t),0,1),f=lerp(u*u*(3-2*u),ttStair(u),K);h=H>0?y1+H*f:lerp(y1,h,smooth(0,1,t));if(H>25)TTF.cut=u;}
         if(t<=0)TTF.cut=H>25?0:2;}
@@ -100,7 +100,7 @@ function ttRaw(x,z){
   {const u=x-TTCUR.x,v=-(z-TTCUR.z),r=Math.hypot(u,v);if(r<250){const w=smooth(250,105,r),A=Math.abs(u),lip=19.5-.0035*u*u+2.2*gnoise(u/9,3.5)*smooth(6,16,A),top=TTCUR.y+TTCUR.drop,q=Math.hypot(u/(TTCUR.r+3),(v+10)/TTCUR.r)+.07*gnoise(x/7,z/7),
       lo=q<1?TTCUR.y-Math.min(1.7,(1-q)*5):TTCUR.y+.55+Math.min(1,.4*(q-1))+Math.max(0,r-55)*.05,up=lerp(top-.45,top+.9,smooth(2.6,6,A))+.02*Math.max(0,v-lip);
       h=lerp(h,lerp(lo,up,smooth(lip-3.2,lip+.6,v)),w);ttFine(r-108,5);TTF.lean=Math.min(TTF.lean,smooth(40,90,r));if(r<108&&v>lip-4&&v<lip+2)TTF.cut=.5;}}
-  for(const k in TTSITES){const s=TTSITES[k],dx=Math.abs(x-s.x)-s.hw,dz=Math.abs(z-s.z)-s.hd;if(s.y===undefined||dx>=s.b||dz>=s.b)continue;const d=dx>0&&dz>0?Math.hypot(dx,dz):Math.max(dx,dz,0);if(d<s.b){const w=smooth(s.b,0,d);h=lerp(h,s.y,k==='takeout'||k==='putin'?(h<s.y-1&&d>0?w*.0:w):w);}}
+  for(const k in TTSITES){const s=TTSITES[k],dx=Math.abs(x-s.x)-s.hw,dz=Math.abs(z-s.z)-s.hd;if(s.y===undefined||dx>=s.b||dz>=s.b)continue;const d=dx>0&&dz>0?Math.hypot(dx,dz):Math.max(dx,dz,0);if(d<s.b){const w=smooth(s.b,0,d);h=lerp(h,s.y,(k==='takeout'||k==='putin')&&h<s.y-1&&d>0?0:w);TTF.lean*=smooth(0,18,d);}}
   if(!TTBARE&&TTF.lean>0)h+=ttLeant(x,z)*TTF.lean;
   return h;}
 /* the lie of the land leans towards the roads, so that they sit on it rather than being dug in (as dmLean does in dalmalio.js) */
@@ -202,13 +202,13 @@ function ttPlots(){const T=PLACES.find(p=>p.name==='Halumeca');
   for(const[k,r]of[['market',34],['station',62],['viewpoint',32],['camp',40],['takeout',22],['putin',20],['curtainyard',14],['pyramid',110]])YARDS.push({x:TTSITES[k].x,z:TTSITES[k].z,r});
   /* the houses, along the streets and round the square */
   const rand=mulberry(70707),R=(a,b)=>a+(b-a)*rand();
-  for(const r of TTROADS){if(r.cls!=='dust'&&r.name!=='T1'&&r.name!=='T2'||r.taper)continue;for(const side of[1,-1]){let s=r.cls==='dust'?7:4;while(s<r.len-5){const p=roadAlong(r,s),dc=Math.hypot(p.x-T.x,p.z-T.z);if(dc>T.R*.9){s+=12;continue;}
-      const w=R(7.5,12.5),d=R(7,10),sd=rand(),k=rand(),set=r.half+(r.cls==='dust'?1.1:3.4)+R(0,1.6),q=roadAlong(r,Math.min(r.len,s+w/2)),nx=-q.tz*side,nz=q.tx*side,b={x:q.x+nx*(set+d/2),z:q.z+nz*(set+d/2),w,d,rot:Math.atan2(-nx,-nz)};
-      let bad=TTBLD.length>=46||PADS_NEAR(b.x,b.z,Math.max(w,d)/2+1.5)||SHELL_REQ.some(h=>Math.hypot(h.x-b.x,h.z-b.z)<12+Math.hypot(w,d)/2)||COURTS.some(c=>Math.hypot(c.cx-b.x,c.cz-b.z)<9+Math.hypot(w,d)/2)||ttBldAt(b.x,b.z).some(o=>dmClash(o,b,-1.2)),lo=1e9,hi=-1e9;const cs=Math.cos(b.rot),sn=Math.sin(b.rot);
+  for(const r of[...TTROADS.filter(r=>r.cls==='dust'),TTJ.t1,TTJ.T2]){for(const side of[1,-1]){let nb=0,s=r.cls==='dust'?7:4;while(s<r.len-5){const p=roadAlong(r,s),dc=Math.hypot(p.x-T.x,p.z-T.z);if(dc>T.R*.9){s+=12;continue;}
+      const w=R(7.5,12.5),d=R(7,10),sd=rand(),k=rand(),set=r.half+(r.cls==='dust'?1.1:3.4)+R(0,1.6),gap=r.cls==='dust'?R(1.6,9):R(6,40),q=roadAlong(r,Math.min(r.len,s+w/2)),nx=-q.tz*side,nz=q.tx*side,b={x:q.x+nx*(set+d/2),z:q.z+nz*(set+d/2),w,d,rot:Math.atan2(-nx,-nz)};
+      let bad=nb>=(r.cls==='dust'?r.name==='Kettle Street'?7:5:4)||PADS_NEAR(b.x,b.z,Math.max(w,d)/2+1.5)||SHELL_REQ.some(h=>Math.hypot(h.x-b.x,h.z-b.z)<12+Math.hypot(w,d)/2)||COURTS.some(c=>Math.hypot(c.cx-b.x,c.cz-b.z)<9+Math.hypot(w,d)/2)||ttBldAt(b.x,b.z).some(o=>dmClash(o,b,-1.2)),lo=1e9,hi=-1e9;const cs=Math.cos(b.rot),sn=Math.sin(b.rot);
       for(const a of[-.5,0,.5])for(const e of[-.5,0,.5]){if(bad)break;const lx=a*w,lz=e*d,x=b.x+lx*cs+lz*sn,z=b.z-lx*sn+lz*cs,o=roadAt(x,z);if(o&&o.d<o.r.half+.7||ttSiteAt(x,z,1)){bad=true;break;}const g=groundH(x,z);lo=Math.min(lo,g);hi=Math.max(hi,g);}
       if(bad||hi-lo>2.4){s+=3;continue;}
       Object.assign(b,{y:Math.max(hi,q.y)+.12,seed:sd,roof:k<.36?'thatch':k<.62?'tin':'terrace',round:rand()<.16,fl:rand()<.22?2:1,fd:0,cloth:rand()<.4});b.fd=b.y-lo+.7;b.h=(b.fl>1?6.1:R(3.1,3.7));if(b.roof==='thatch')b.fl=1,b.h=Math.min(b.h,3.4);
-      ttBldPut(b);addRect(b.x,b.z,b.w/2,b.d/2,b.rot);addRoof(b.x,b.z,b.w/2+.5,b.d/2+.5,b.rot);plotTake(b.x,b.z,Math.max(w,d)/2+.5);s+=w+R(1.6,r.cls==='dust'?7:12);}}}
+      ttBldPut(b);addRect(b.x,b.z,b.w/2,b.d/2,b.rot);addRoof(b.x,b.z,b.w/2+.5,b.d/2+.5,b.rot);plotTake(b.x,b.z,Math.max(w,d)/2+.5);nb++;s+=w+gap;}}}
 }
 
 const TT_HELLOS=['You came on that? All the way? Good. Sit down.','The road ends here. The country doesn\'t.','There\'s one bus. It has opinions about Tuesdays.','If you hear the river, you\'re close. If you hear nothing, you\'re closer.','My cousin counted the planks on the bridge. He got a different number every time, so he moved there.','Take water. Then take the same again.','It rained once in the savanna. Everybody remembers where they were.','The mountain? Nobody goes up. It isn\'t forbidden. It\'s just very tall.','Your radio will stop. Don\'t hit it.','The ranger at Kiroto knows every animal by name. Some of them know hers.','Halumeca was going to have a second street. We\'re still talking about it.','Good boots. The trail will want them.'];
@@ -231,11 +231,12 @@ const cbDead=()=>{const x=bodyX(),z=bodyZ();return x<-6000&&ttCB(x,z,bodyY())<.2
 /* ---- colours: gold grass, red earth, dark green under the trees. The rock is painted by tort() in terrain.js ---- */
 const _ttc=new THREE.Color();
 function ttColour(x,z,h,sl,C){const n=vnoise(x/95,z/95),m=vnoise(x/330+4,z/330),q=vnoise(x/31+9,z/31),j=ttWild(x,z);ttRaw(x,z);const dry=TTF.dry,lake=TTF.lake,cut=TTF.cut;
-  C.setRGB(.60,.475,.22);_ttc.setRGB(.44,.42,.20);C.lerp(_ttc,smooth(.45,.8,m)*.75);_ttc.setRGB(.55,.27,.145);C.lerp(_ttc,smooth(.60,.84,n)*.7);_ttc.setRGB(.66,.56,.33);C.lerp(_ttc,smooth(.6,.9,q)*.4);
+  C.setRGB(.60,.475,.22);_ttc.setRGB(.44,.42,.20);C.lerp(_ttc,smooth(.45,.8,m)*.75);const g=gnoise(x/150+3,z/150)+.5*gnoise(x/47,z/47+6);_ttc.setRGB(.55,.27,.145);C.lerp(_ttc,smooth(.12,.52,g)*.7);_ttc.setRGB(.66,.56,.33);C.lerp(_ttc,smooth(-.15,-.55,g)*.4);
   if(x<-7500){const p=smooth(150,200,h)*(1-j);_ttc.setRGB(.40,.40,.19);C.lerp(_ttc,p*.55);_ttc.setRGB(.55,.29,.16);C.lerp(_ttc,p*.35*smooth(.4,.7,q));}
   if(j>0){_ttc.setRGB(.155,.205,.085).multiplyScalar(.8+.45*n);if(q>.62)_ttc.lerp(_c1.setRGB(.25,.17,.10),smooth(.62,.85,q)*.6);C.lerp(_ttc,Math.min(1,j*1.15));}
   if(cut<=1){_ttc.setRGB(.58,.30,.17);C.lerp(_ttc,cut<.02?.55:.72*(1-.8*j));}
   if(dry>0){_ttc.setRGB(.76,.58,.38);C.lerp(_ttc,dry*.9);}
+  {const t=Math.hypot(x-TTTOWN.x,z-TTTOWN.z);if(t<TTTOWN.R){_ttc.setRGB(.60,.36,.21);C.lerp(_ttc,smooth(TTTOWN.R,150,t)*.72);}}
   if(lake>-14){_ttc.setRGB(.46,.38,.24);C.lerp(_ttc,smooth(-14,-3,lake)*.85);}
   if(h>430){_ttc.setRGB(.30,.25,.21);C.lerp(_ttc,smooth(430,900,h));}}
 

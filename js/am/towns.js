@@ -357,7 +357,7 @@ function*alpItems(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=
   stillWood(x0,z0,out);      /* nvhomes.js */
   return out;}
 function*natureSteps(ti,tj){
-  {const L=LANDX.length&&landX(ti*TILE+9,tj*TILE+9);if(L)return L.items?L.items(ti,tj):[];}
+  {const L=LANDX.length&&landX(ti*TILE+9,tj*TILE+9);if(L){const q=L.items?L.items(ti,tj):[];return q&&q.next?yield*q:q;}}
   if(tj*TILE<NV_Z)return yield*alpItems(ti,tj);
   const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*TILE,out=[];
   const tryAt=(x,z,kind,size,margin)=>{
