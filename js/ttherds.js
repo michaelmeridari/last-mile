@@ -142,8 +142,8 @@ function twVultures(T,h,live,dt,cx,cz){twVulM.count=0;if(h>7.5&&h<18.6&&W.rain<.
   twVulM.visible=twVulM.count>0;if(twVulM.count)twVulM.instanceMatrix.needsUpdate=true;}
 
 /* ---- noises. Proper recordings by name if there are any, or something made up on the spot ---- */
-const TWVC={trumpet:'elephant-trumpet',rumble:'elephant-rumble',roar:'lion-roar',grunt:'hippo-grunt',bark:'zebra-bark',monkey:'monkey-chatter',parrot:'macaw-squawk',tick:'jaguar-saw'},_twVt={};
-function twVoice(k,x,y,z,vol){if(!audio||!audio.ac||W.mute||P.inside)return;const n=TWVC[k];if(SFX[n]){sfxAt(n,vol,x,y,z,4);return;}const ac=audio.ac,t=ac.currentTime+.02;if(_twVt[k]&&t-_twVt[k]<2.5)return;_twVt[k]=t;
+const TWVC={trumpet:'elephant-trumpet',rumble:'elephant-rumble',roar:'lion-roar',grunt:'hippo-grunt',bark:'zebra-bark',monkey:'monkey-chatter',parrot:'macaw-squawk',tick:'jaguar-saw'},TWVV={trumpet:.5,monkey:.8,parrot:.8,rumble:1.4},_twVt={};   /* TWVV: how loud each recording should be */
+function twVoice(k,x,y,z,vol){if(!audio||!audio.ac||W.mute||P.inside)return;const n=TWVC[k];if(SFX[n]){sfxAt(n,vol*(TWVV[k]||1),x,y,z,4);return;}const ac=audio.ac,t=ac.currentTime+.02;if(_twVt[k]&&t-_twVt[k]<2.5)return;_twVt[k]=t;
   const g=ac.createGain(),pan=makePanner(),F=ac.createBiquadFilter();setPos(pan,x,y,z);g.connect(pan);pan.connect(audio.sfxBus);F.connect(g);g.gain.value=0;const osc=(type,f,dur,a)=>{const o=ac.createOscillator();o.type=type;f.forEach(([u,q],i)=>i?o.frequency.exponentialRampToValueAtTime(q,t+u):o.frequency.setValueAtTime(q,t));const G=ac.createGain();G.gain.value=a;o.connect(G);G.connect(F);o.start(t);o.stop(t+dur+.1);return o;},env=L=>L.forEach(([u,q],i)=>i?g.gain.linearRampToValueAtTime(q*vol,t+u):g.gain.setValueAtTime(q*vol,t));
   if(k==='trumpet'){F.type='bandpass';F.frequency.value=900;F.Q.value=.8;osc('sawtooth',[[0,240],[.12,460],[.5,640],[1.0,560],[1.35,300]],1.4,.5);osc('sawtooth',[[0,243],[.12,470],[.5,655],[1.0,548],[1.35,280]],1.4,.4);env([[0,0],[.08,.35],[.5,.5],[1.05,.4],[1.4,0]]);}
   else if(k==='rumble'){F.type='lowpass';F.frequency.value=160;osc('sawtooth',[[0,31],[.8,36],[2.1,28]],2.2,.9);env([[0,0],[.4,.6],[1.5,.5],[2.2,0]]);}
