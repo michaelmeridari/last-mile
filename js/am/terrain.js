@@ -14,7 +14,9 @@ const NV_Z=-20000;let NVON=false;
 const LANDX=[],WW={...WB};
 let LXON=false;      /* set in net.js once every road at home has its heights: some of them run on a way past the fence, and mustn't feel new hills out there */
 function landX(x,z){if(x>=WB.x0&&x<WB.x1||!LXON)return null;for(const L of LANDX)if(x>=L.x0&&x<L.x1&&z>=L.z0&&z<L.z1)return L;
+  if(x>WB.x1)for(const L of LANDX)if(L.inland&&x>=L.x0-3400&&x<L.x1+3400&&z>=L.z0-3400&&z<L.z1+3400)return L;      /* one that lies behind the others: its hills run on as far as you can see from it */
   if(z<NV_Z)return null;for(const L of LANDX)if(x>=L.x0-1500&&x<L.x1+1500&&z>=L.z0-1500&&z<L.z1+1500)return L;return null;}
+const landFw=(L,x,z)=>typeof L.fw==='function'?L.fw(x,z):L.fw||0;      /* how the shader's to paint a country to come (fw in addLand): a number, or one for every spot */
 const landOf=(x,z)=>{const L=LANDX.length&&landX(x,z);return L?L.k:z<NV_Z?'norvale':'aldmoor';};
 
 /* ---- noise ---- */
@@ -126,8 +128,8 @@ function groundH(x,z){
    their bigger triangles don't cover it either */
 function tileH(x,z,res){if(LANDX.length){const L=landX(x,z);if(L&&L.ground)return L.ground(x,z,Math.min(49,res*1.4));}if(NVON&&z<NV_Z&&!(LANDX.length&&landX(x,z)))return nvGround(x,z,Math.min(49,res*1.4));const h=NVON&&z<-14800&&x>21900&&x<22400?nvHeld(x,z,groundH(x,z),Math.min(49,res*1.4)):groundH(x,z);if(res<=12.5||!roadFlatten)return h;const f=roadFlatten(x,z,Math.min(49,res*1.4));return f&&!f.tunnel?Math.min(h,f.cap):h;}
 /* the water surface at a spot, whatever kind it is: river, tarn or sea (null on dry land) */
-function waterAt(x,z){if(x<0&&LANDX.length){const L=landX(x,z);if(L&&L.water)return L.water(x,z);}const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+5)return rv.r.lev[rv.i];for(const l of TER.lakes)if(inPoly(x,z,l.P))return l.lev??null;return seaSD(x,z)>0?0:null;}
-function waterLevelAt(x,z){if(x<0&&LANDX.length){const L=landX(x,z);if(L&&L.water)return L.water(x,z);}const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+4)return rv.r.lev[rv.i];return null;}
+function waterAt(x,z){if((x<0||x>WB.x1)&&LANDX.length){const L=landX(x,z);if(L&&L.water)return L.water(x,z);}const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+5)return rv.r.lev[rv.i];for(const l of TER.lakes)if(inPoly(x,z,l.P))return l.lev??null;return seaSD(x,z)>0?0:null;}
+function waterLevelAt(x,z){if((x<0||x>WB.x1)&&LANDX.length){const L=landX(x,z);if(L&&L.water)return L.water(x,z);}const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+4)return rv.r.lev[rv.i];return null;}
 
 /* ---- fields: a jittered patchwork over all the farmland ----
    The same sums run here and in the ground shader, so hedges sit exactly on the field edges
@@ -223,6 +225,18 @@ vec3 tort(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.
   c=mix(c,rock,smoothstep(.12,.27,st+(b-.5)*.10+(d-.5)*.08));
   if(y>900.){float s=smoothstep(1130.,1420.,y+(a-.5)*420.+(b-.5)*160.-st*260.);c=mix(c,vec3(.80,.84,.90)*(.93+.1*d),s);}
   return c;}
+/* Yunhai (js/am/yunhai.js): soft green, grey limestone streaked black and rust on the steep faces, and what's planted on the hillsides along the
+   contours: f runs from -.30, nothing, up to -.14, rice in steps, and down to -.46, rows of tea */
+vec3 yunh(vec3 c,vec2 w,float y,vec3 N,float px,float f){float st=1.-N.y,nr=smoothstep(.5,.08,px),md=smoothstep(2.2,.4,px),a=vn(w*.029),b=vn(w*.17+3.),d=vn(w*.9+7.),e=vn(w*4.3),g=vn(w*11.);
+  c*=.80+.20*a+.18*b+((d-.5)*.26)*md+((e-.5)*.32+(g-.5)*.22)*nr;c=mix(c,vec3(.36,.36,.16)*(.8+.4*d),smoothstep(.62,.82,vn(w*.34+19.)*.6+b*.4)*.45*md);
+  vec2 q=vec2(abs(N.x)>abs(N.z)?w.y:w.x,y);float cr=vn(q*vec2(.24,.035)+a*3.),fi=vn(q*vec2(1.1,.7)),dk=vn(q*vec2(.55,.022)+11.);
+  vec3 rock=mix(vec3(.37,.375,.355),vec3(.62,.61,.565),cr*.75+fi*.25)*(.80+.28*d);rock=mix(rock,vec3(.17,.18,.175),smoothstep(.56,.80,dk)*.75);rock=mix(rock,vec3(.55,.41,.28),smoothstep(.70,.88,vn(q*vec2(.08,.05)+5.))*.45);
+  rock=mix(rock,vec3(.17,.25,.09)*(.7+.7*fi),smoothstep(.50,.72,vn(q*vec2(.13,.17)+2.)*.6+b*.4));
+  float te=clamp((-.31-f)/.12,0.,1.),ri=clamp((f+.29)/.12,0.,1.),up=max(te,ri);c=mix(c,rock,smoothstep(.16,.31,st+(b-.5)*.10+(d-.5)*.07)*(1.-up));
+  if(te>.01){float r=y/.62,aa=fwidth(r),s=mix(smoothstep(.16,.42,abs(fract(r)-.5)),.45,smoothstep(.25,.9,aa));vec3 t=mix(vec3(.115,.215,.055),vec3(.30,.275,.15),s)*(.80+.30*vn(w*.6)+.25*(b-.5));c=mix(c,t,smoothstep(.35,.7,te+(d-.5)*.2));}
+  if(ri>.01){float r=y/1.5,aa=fwidth(r),k=floor(r),h=h21(vec2(k,floor(w.x*.012)+floor(w.y*.009)*7.));vec3 p=h<.34?mix(vec3(.50,.57,.54),vec3(.34,.42,.36),b):h<.80?vec3(.24,.40,.085)*(.85+.4*b):vec3(.52,.47,.17)*(.85+.3*b);float ln=smoothstep(.80,.88,fract(r))*(1.-smoothstep(.5,1.4,aa));p=mix(p,vec3(.20,.21,.10)*(.7+.6*d),ln);c=mix(c,mix(p,vec3(.33,.42,.20),smoothstep(.5,1.4,aa)*.8),smoothstep(.4,.7,ri));}
+  if(y>1230.)c=mix(c,rock*1.05,smoothstep(1230.,1420.,y+(b-.5)*160.)*.7);
+  return c;}
 /* the mouths of the nearest tunnels, so no ground comes through into them. A: middle of the box, half its length. B: direction, half width, height */
 bool inBore(vec3 p){for(int i=0;i<2;i++){vec3 d=p-uClipA[i].xyz;float f=dot(d.xz,uClipB[i].xy),l=abs(dot(d.xz,vec2(-uClipB[i].y,uClipB[i].x)));if(abs(f)<uClipA[i].w&&l<uClipB[i].z&&d.y>-.6&&d.y<uClipB[i].w)return true;}return false;}
 `;
@@ -241,7 +255,7 @@ vec3 crop(float k,out float rw){rw=0.;
 const GROUND_COLOR=`if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w))),tr=clamp((diffuseColor.g-diffuseColor.r-.045)/.6,0.,1.);diffuseColor.rgb=alpine(w,vWP.y+(vFw<-2.5?110.:0.),normalize(vNW),clamp(-vFw-(vFw<-2.5?3.:1.),0.,1.),smoothstep(1500.,2100.,distance(w,cameraPosition.xz)),px);
    /* a footpath: snow trodden grey, with the earth coming through and boot marks in it (trails.js puts how much in the red channel) */
    if(tr>0.){float a=vn(w*1.1),b=vn(w*4.7+3.),c=vn(w*13.),k=smoothstep(.30,.62,tr+(a-.5)*.30+(b-.5)*.22);vec3 t=mix(vec3(.50,.515,.55),vec3(.30,.27,.235),smoothstep(.50,.72,a*.6+vn(w*.31+9.)*.5)*(vFw<-2.5?.16:1.))*(.80+.22*b+.20*c);diffuseColor.rgb=mix(diffuseColor.rgb,t,k*.86);}}
- else if(vFw<-.1){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));diffuseColor.rgb=(vWP.x<0.?tort(diffuseColor.rgb,w,vWP.y,normalize(vNW),px):dalm(diffuseColor.rgb,w,vWP.y,normalize(vNW),px))*(1.-uRain*.2);}
+ else if(vFw<-.1){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));diffuseColor.rgb=(vWP.x>56000.?yunh(diffuseColor.rgb,w,vWP.y,normalize(vNW),px,vFw):vWP.x<0.?tort(diffuseColor.rgb,w,vWP.y,normalize(vNW),px):dalm(diffuseColor.rgb,w,vWP.y,normalize(vNW),px))*(1.-uRain*.2);}
  else{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));
   float n1=vn(w*.021),n2=vn(w*.13+4.),n3=vn(w*.9),n4=vn(w*4.3);
   vec3 c=diffuseColor.rgb;
@@ -272,7 +286,7 @@ function*tileSteps(ti,tj,res){
     pos[k]=x;pos[k+1]=h;pos[k+2]=z;
     const hx=H[jj*n+Math.min(n-1,ii+1)]-H[jj*n+Math.max(0,ii-1)],hz=H[Math.min(n-1,jj+1)*n+ii]-H[Math.max(0,jj-1)*n+ii];
     if(nv){if(!edge){nvRaw(x,z);aF[j*N2+i]=-1-nvTree(x,z,h,Math.hypot(hx,hz)/(2*res));}else aF[j*N2+i]=-1.3;continue;}
-    const c=colourAt(x,z,H[jj*n+ii],Math.hypot(hx,hz)/(2*res));col[k]=c.r;col[k+1]=c.g;col[k+2]=c.b;{let w=LANDX.length&&landX(x,z)?landX(x,z).fw||0:fieldW(x,z,H[jj*n+ii]);if(w>0){const r=roadAt(x,z);if(r)w*=smooth(r.r.half+2,r.r.half+11,r.d);}aF[j*N2+i]=w;}}
+    const c=colourAt(x,z,H[jj*n+ii],Math.hypot(hx,hz)/(2*res));col[k]=c.r;col[k+1]=c.g;col[k+2]=c.b;{let w=LANDX.length&&landX(x,z)?landFw(landX(x,z),x,z):fieldW(x,z,H[jj*n+ii]);if(w>0){const r=roadAt(x,z);if(r)w*=smooth(r.r.half+2,r.r.half+11,r.d);}aF[j*N2+i]=w;}}
   /* close to you, Norvale's ground beside its roads is all in the fine strips (alps.js). The big squares under them hang well down, on corners of their
      own, or they'd come up through every ditch */
   const own=nv&&res<=12.5?new Uint8Array(N2*N2):null,low=new Map();if(own)for(let j=0;j<N2;j++)for(let i=0;i<N2;i++)own[j*N2+i]=nvStrip(x0+clamp(i-1,0,n-1)*res,z0+clamp(j-1,0,n-1)*res)?1:0;

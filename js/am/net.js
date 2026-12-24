@@ -368,14 +368,14 @@ function roadMatFor(cls){
       float n1=vn(vWP.xz*.35),n2=vn(vWP.xz*3.1),gr=h21(floor(vWP.xz*26.));float near=smoothstep(.06,.0,fwidth(m));
       vec3 tar=vec3(.205,.208,.222)*(.86+.24*n1+.08*n2+(gr-.5)*.16*near);
       float patchy=smoothstep(.62,.66,vn(vec2(vRd.y*.045,floor(m*.36)*3.7+7.)));tar*=1.-.13*patchy;
-      ${LINES[cls]||''}
+      ${RC[cls].paint||LINES[cls]||''}
       w*=.72+.28*smoothstep(.12,.5,n2+n1*.4);
       tar=mix(tar,vec3(.86,.86,.84),clamp(w,0.,1.)*.92);tar=mix(tar,vec3(.86,.66,.16),clamp(y,0.,1.)*.85);
       tar=mix(tar,vec3(.24,.32,.17)*(.8+.5*n2),grass);
-      if(vWP.z<-20000.)tar=mix(tar,vec3(.36,.34,.21)*(.8+.4*n2),grass*.75);
+      if(vWP.z<-20000.&&vWP.x<30000.)tar=mix(tar,vec3(.36,.34,.21)*(.8+.4*n2),grass*.75);
       if(vWP.x>30000.)tar=mix(tar,vec3(.40,.345,.20)*(.75+.5*n2),grass*.9);if(vWP.x<-60.)tar=mix(tar,vec3(.52,.42,.21)*(.75+.5*n2),grass*.9);      /* and a dry one in Dalmalio */
       /* Norvale: ploughed snow along the edges, and a dusting between the wheel tracks higher up */
-      if(vWP.z<-20000.){float sy=smoothstep(110.,300.,vWP.y+(n1-.5)*70.),sn=max(smoothstep(H-1.05,H-.1,am+(n2-.5)*.7)*smoothstep(80.,200.,vWP.y),smoothstep(.62,.9,vn(vWP.xz*.16)*.6+n2*.4+.10*sy)*sy*.55*smoothstep(.1,.9,abs(abs(am-H*.5)-.75)));tar=mix(tar,vec3(.66,.70,.77)*(.94+.1*n2),sn);}
+      if(vWP.z<-20000.&&vWP.x<30000.){float sy=smoothstep(110.,300.,vWP.y+(n1-.5)*70.),sn=max(smoothstep(H-1.05,H-.1,am+(n2-.5)*.7)*smoothstep(80.,200.,vWP.y),smoothstep(.62,.9,vn(vWP.xz*.16)*.6+n2*.4+.10*sy)*sy*.55*smoothstep(.1,.9,abs(abs(am-H*.5)-.75)));tar=mix(tar,vec3(.66,.70,.77)*(.94+.1*n2),sn);}
       tar*=1.-uRain*.34;
       diffuseColor.rgb=tar;gEye=clamp(eye,0.,1.)*band(mod(vRd.y,18.),9.,.06,fwidth(vRd.y)*.6);gEyeC=eyeC;}`,
     emissive:`{vec3 dd=vWP-uHlP;float dl=length(dd),fr=smoothstep(.93,.985,dot(dd/dl,uHlD));totalEmissiveRadiance+=gEyeC*gEye*fr*uNight*smoothstep(230.,20.,dl)*2.4;}`});
