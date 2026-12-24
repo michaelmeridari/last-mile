@@ -130,8 +130,14 @@ const _gripG={};
 /* gl: whose gloves, for somebody else's hand; without it it's your own bare one */
 function gripGeo(kind,r,phi,gl){const GV=gl===undefined||GLOVES[gl].bare?null:GLOVES[gl],id=[LOOK[0],kind,Math.round(r*500),Math.round(phi*5),GV?gl:'-'].join();if(_gripG[id])return _gripG[id];const p=new GB(),S=(GV?GV.a:C_SKIN).clone(),CU=GV?(GV.b||GV.a).clone():S,D=S.clone().multiplyScalar(.90),N=GV?S:S.clone().lerp(new THREE.Color(1,.86,.80),.45),k=BUILDS[LOOK[0]].hand*1.0,ball=(c,rx,ry,rz,col)=>p.geo(new THREE.SphereGeometry(1,14,10),col||S,new THREE.Matrix4().makeScale(rx,ry===undefined?rx:ry,rz===undefined?rx:rz).setPosition(...c)),
     run=(L,a,b)=>{const n=L.length-1;for(let i=0;i<n;i++){const u=lerp(a,b,i/n),v=lerp(a,b,(i+1)/n);p.tube(L[i],L[i+1],u,v,12,S);ball(L[i+1],v*1.01);}ball(L[0],a*1.03);};
-  if(kind==='pinch'){const f=.0082*k;run([[.004,.026,.066],[.006,.034,.036],[.003,.018,.012],[.001,.006,.002]],f*1.12,f*.86);ball([.0005,.0085,-.0012],f*.62,f*.75,f*.30,N);[[.022,1],[.040,.96],[.056,.84]].forEach(([x,q])=>run([[x,.022,.066],[x+.001,.024,.066-.034*q],[x+.001,.001,.066-.046*q],[x-.001,-.014,.066-.028*q]],f*1.12*q,f*.9*q));
-    run([[.004,-.004,.084],[-.012,-.016,.048],[-.006,-.013,.020],[0,-.0065,.002]],f*1.45,f*1.0);ball([.029,.012,.092],.036*k,.0165*k,.036*k);ball([.010,.0,.092],.020*k,.016*k,.026*k);p.tube([.026,.010,.108],[.024,.004,.175],(GV?.036:.0265)*k,(GV?.041:.0270)*k,18,CU);return _gripG[id]=p.build();}
+  if(kind==='pinch'){const f=.0082*k;
+    /* the first finger comes down to meet the thumb; the other three are tucked in beside it, each a bit further round, so it can only be one hand */
+    run([[.008,.021,.066],[.0085,.0265,.040],[.0045,.0165,.016],[.001,.006,.002]],f*1.12,f*.84);ball([.0005,.0085,-.0012],f*.60,f*.72,f*.28,N);
+    [[.0245,.99,.0205],[.0395,.95,.0175],[.0530,.80,.0125]].forEach(([x,q,y],j)=>{const z=.067+.004*j;run([[x,y,z],[x-.0015,y+.0035,z-.031*q],[x-.004,y-.018,z-.041*q],[x-.005,y-.029,z-.022*q]],f*1.10*q,f*.88*q);});
+    /* the thumb: short, from under the first knuckle, with the web of skin that joins them */
+    run([[.012,-.002,.071],[-.0005,-.0105,.047],[-.0025,-.0115,.022],[0,-.0060,.003]],f*1.28,f*.92);ball([-.0002,-.0088,.0005],f*.62,f*.28,f*.66,N);
+    ball([.009,.0085,.066],.0125*k,.0145*k,.0185*k);ball([.031,.0095,.090],.0315*k,.0158*k,.034*k);ball([.017,.0035,.084],.0180*k,.0150*k,.0245*k);
+    ball([.0295,.0085,.098],.0285*k,.0178*k,.036*k);p.tube([.0285,.0080,.104],[.0265,.0062,.138],.0168*k,(GV?.034:.0242)*k,18,CU);p.tube([.0265,.0062,.138],[.024,.004,.178],(GV?.034:.0242)*k,(GV?.041:.0270)*k,18,CU);return _gripG[id]=p.build();}
   const f=.0090*k,R=r+f*.92,pz=r+.0165*k,a1=Math.min(4.55,.55+.098*k/R),pt=(a,d,y)=>[Math.sin(a)*d,y,Math.cos(a)*d];
   /* four fingers: out of the knuckles, round the front and back in under the thumb */
   [[.0315,.98],[.0110,1.05],[-.0100,1.0],[-.0295,.86]].forEach(([y,q],j)=>{const L=[[.027*k,y*k,pz+.002]];for(let i=0;i<=5;i++){const a=lerp(.62*Math.PI*.62,a1*(.90+.10*q),i/5);L.push(pt(a,R*(i===0?1.10:1),(y-.0035*i/5)*k));}run(L,f*1.10*q,f*.84*q);const e=pt(a1*(.90+.10*q),R+f*.55,(y-.0035)*k);ball(e,f*.55,f*.55,f*.55,N);ball([.031*k,y*k,pz+.004],f*1.18*q,f*1.12*q,f*1.10*q,D);});
