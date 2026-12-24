@@ -32,7 +32,10 @@ const THPATHS=[
   ['Noon Path','trail',[[-4.606,3.691],[-4.56,3.700],[-4.52,3.712],[-4.4935,3.7175]],30],
   ['Verandah Lane','dirt',[[-3.1895,8.785],[-3.23,8.7865],[-3.2925,8.79]],20]];
 /* called at the very end of ttPlots(): nothing that was there before moves */
-function thLifePlots(){for(const[k,name,at,deg,sd,shed,hw,hd]of THHOUSE_){const S=typeof at==='string'?TTSITES[at]:{x:at[0],z:at[1],y:at[2]},a=deg*Math.PI/180,ox=Math.sin(a),oz=Math.cos(a),s=DMHOUSE[k]={k,name,x:S.x,z:S.z,ox,oz,rx:oz,rz:-ox,y:S.y+.02,sd,shed,hw,hd,levels:[],dm:true,tt:true},P2=(u,v)=>[s.x+u*s.rx+v*s.ox,s.z+u*s.rz+v*s.oz];
+function thLifePlots(){
+  /* the garage was put down on top of the cafe's car park: the garage stays */
+  {const c=COURTS.findIndex(c=>c.kind==='cafe'&&SHELL_REQ.some(s=>s.name==='The Second Cup'&&s.x===c.s.x&&s.z===c.s.z));if(c>=0){const C=COURTS[c];COURTS.splice(c,1);const y=YARDS.findIndex(y=>y.x===C.cx&&y.z===C.cz);if(y>=0)YARDS.splice(y,1);}}
+  for(const[k,name,at,deg,sd,shed,hw,hd]of THHOUSE_){const S=typeof at==='string'?TTSITES[at]:{x:at[0],z:at[1],y:at[2]},a=deg*Math.PI/180,ox=Math.sin(a),oz=Math.cos(a),s=DMHOUSE[k]={k,name,x:S.x,z:S.z,ox,oz,rx:oz,rz:-ox,y:S.y+.02,sd,shed,hw,hd,levels:[],dm:true,tt:true},P2=(u,v)=>[s.x+u*s.rx+v*s.ox,s.z+u*s.rz+v*s.oz];
     if(typeof at!=='string')addPad(s.x,s.z,Math.max(hw,hd)+1,S.y);
     const[fx,fz]=k==='thtown'?P2(0,8):k==='thguest'?P2(0,16):k==='thshops'?P2(0,10):P2(sd*14,3);s.front={x:fx,z:fz};
     SHELL_REQ.push({x:s.x,z:s.z,ox,oz,y:s.y,type:'home',home:k,name,drv:4});YARDS.push({x:s.x,z:s.z,r:Math.max(hw,hd)+3,home:1},{x:fx,z:fz,r:9,home:1});plotTake(s.x,s.z,Math.max(hw,hd)+2);}}
@@ -52,3 +55,31 @@ function thInn(){const B=DMSW.tinn;MSG.later=null;P.room=myRoom().n;const n=P.ro
   P.foot=true;const L=B.levels[0];[FT.x,FT.z]=toWorld(B,o.a+3.5,1.2);FT.y=B.y+L.y;FT.yaw=B.g.rotation.y+Math.PI-.15;FT.pitch=-.03;FT.stair=FT.lx=FT.lz=undefined;
   Object.assign(HM,{cur:B,lv:0,st:0,car:-1,bal:false,y:FT.y,wx:FT.x,wz:FT.z});B.in.y=FT.y;P.inside=B.in;lookYaw=lookPitch=0;trafficFill=true;
   const d=HDRS.find(d=>d.B===B&&d.room===n);if(d&&!doorShut(d))dmFlip(0,d);return true;}
+
+/* ---- the ordinary buildings in Halumeca, done up its own way ----
+   THFIN: floor, walls and lamps by the building's name (makeShell in buildings.js looks here); lights: keep the usual strip lights and room
+   material. THFUR: what's in each, filled by ttshops.js once that's fetched. THFOLK: who's behind the counter and what they say. */
+const THFUR={},THWIN=[[-5,1.95,6.3,1.25],[5,1.95,6.3,1.25],[0,1.5,6.4,1]];
+const THFIN={
+  'The Second Cup':{floor:[2,0xb8643c],ceil:0xc8a262,wall:0xefd2a0,dado:[5,0x1f7f7c],lamp:{amb:0x6e5e48,lamp:0xffcf8c,win:THWIN,lamps:[[0,2.45,1.05,1.15],[-2.2,2.45,1.05,.8],[2.2,2.45,1.05,.8],[-6.5,2.1,-1.4,.95],[6.5,2.1,-1.4,.95],[-6.5,2.1,3.9,.95],[6.5,2.1,3.9,.95],[-2.6,2.3,-3.6,.8],[2.6,2.3,-3.6,.8],[0,3.4,-5.4,.7]]}},
+  'Halumeca Motors':{floor:[2,0x9c6a48],ceil:0xc8a262,wall:0xe8c88c,dado:[5,0xb4582f],lamp:{amb:0x7a6c56,lamp:0xffdca6,win:THWIN,lamps:[[-4.6,2.7,-1.4,1.0],[0,2.7,-.6,.95],[4.2,2.7,-.8,1.1],[0,2.7,3.4,.95],[4.6,2.7,3.8,.95],[-4.6,2.7,3.4,.9],[0,3.4,-5.3,.8],[-7,2.6,-3.6,.7],[7,2.6,-3.4,.8],[7,2.6,1.6,.7]]}},
+  'Halumeca Depot':{floor:[2,0xa88468],ceil:0xc9b48c,wall:0xe6c690,dado:[0,0x1f6f74],lights:1,lamp:{amb:0x7a7058,lamp:0xffe0b0,win:[[-5,1.95,6.3,1.1],[5,1.95,6.3,1.1]],lamps:[[-5.4,2.6,3.6,1],[-1.8,2.6,3.6,1],[4.9,2.6,2.6,1],[7.2,2.6,3.2,.9],[0,3.8,0,.6]]}}};
+const THFOLK={
+  'The Second Cup':['Old Fenno','Sit, sit. The first cup\'s for being thirsty. The second\'s for staying','You again. Good. I\'d started to enjoy the quiet','There was a First Cup, once. We don\'t say what happened. It was the milk','My wife says I talk to everyone. I said, who else is there?'],
+  'Halumeca Motors':['Zadi Morrok','Don\'t tell me what\'s wrong with it. Let me have a guess','If it rattles, it\'s still attached. That\'s a good sign','My nephew Pim says he can fix anything. So we\'ve stopped letting him','Mind the goat. There isn\'t one today, but it\'s a good habit'],
+  'Halumeca Depot':['Hettu Varo','Ah, a rider! With both arms! Come in, come in','Everything here is urgent, so nothing is. Take your pick','That box by the door\'s been here since I was a girl. We dust it','The long way\'s prettier. The short way has the hippo'],
+  'The Shady Side':['Tamsi Orrolo','Out of the sun, all of you. It\'s cooler in here and so are the clothes']};
+/* the next thing they've got to say, in turn */
+const _thSay={};function thLine2(n){const L=THFOLK[n],i=_thSay[n]=(_thSay[n]===undefined?0:_thSay[n]%(L.length-1)+1);return L[1+i%(L.length-1)];}
+const thTalk=(n,back)=>({label:'Have a word with '+THFOLK[n][0],sub:'No charge, and no hurry',price:'Free',act:()=>{closeBoard();toast(THFOLK[n][0],'"'+thLine2(n)+'"');}});
+function thCafeMenu(){const n='The Second Cup';openMenu(n,[
+  {label:'Coffee from the clay pot',sub:'Fenno pours it from as high as he can reach. It\'s mostly for show',price:'£2',act:thPay('Coffee from the clay pot',2,60)},
+  {label:'The second cup',sub:'Weaker, sweeter, and the one people come for',price:'£1',act:thPay('Coffee, the second cup',1,40,'Nobody\'s ever been charged for a third. Nobody\'s ever been offered one')},
+  {label:'Red tea',sub:'Strong enough to stand a spoon in. He\'ll show you',price:'£1',act:thPay('Red tea',1,45)},
+  {label:'Melon water',sub:'Cold, out of the big jar',price:'£2',act:thPay('Melon water',2,5)},
+  {label:'Flat bread and egg',sub:'Off the hot plate, folded, in paper',price:'£4',act:thPay('Flat bread and egg',4,80)},
+  {label:'Peanut stew',sub:'Better than Orro\'s, he says. Don\'t tell Orro he said',price:'£5',act:thPay('Peanut stew',5,90)},
+  {label:'Honey cake',sub:'One slice. It\'s a big slice',price:'£3',act:thPay('Honey cake',3,10)},
+  {label:'For the road',sub:'Sandwiches, water, a jerrycan',price:'From £2',act:()=>supShop(thCafeMenu)},thTalk(n)]);}
+/* what Halumeca Motors has in the window: places in FLEET (ttkit.js) */
+const THSHOWK=()=>FLEET.map((b,i)=>i).filter(i=>FLEET[i].tt);

@@ -155,7 +155,7 @@ const BAYS=[-5.2,-2.6,0,2.6].map(x=>({x,z:-6.12,y:.47}));
 /* where each kind of delivery goes (by the job's tier) */
 const DROPS={Express:{x:-6.35,z:-1.12,y:.93,name:'Documents',col:'#5fe3ff'},Priority:{x:-3.9,z:-1.12,y:.93,name:'Cold store',col:'#ff9fd0'},Fragile:{x:-1.5,z:-1.12,y:.86,name:'Fragile',col:'#7cf2a0'},Standard:{x:1.15,z:-1.5,y:.13,name:'General goods',col:'#ffd98a'}};
 function furnishDepot(b,g,r,rn){
-  const C=[0xb98a58,0xc49a68,0xa87a48,0xb98a58,0xcfc6b4,0x8a8f96],F=FINISH.depot,dh=1.05;
+  const C=[0xb98a58,0xc49a68,0xa87a48,0xb98a58,0xcfc6b4,0x8a8f96],F=THFIN[r.name]||FINISH.depot,dh=1.05;
   /* the wall between, with a wide doorway on the right */
   const part=(x0,x1,z0,z1)=>{b.st(0);b.box(x0,0,z0,x1,dh,z1,F.dado[1]);b.st(5);b.box(x0,dh,z0,x1,IH,z1,F.wall);b.solids.push([x0,x1,z0,z1]);};
   part(-8.68,3.5,-.66,-.54);part(6.3,8.68,-.66,-.54);b.st(5);b.box(3.5,2.75,-.66,6.3,IH,-.54,F.wall);b.st(9);for(const x of[3.5,6.3])b.box(x-.07,0,-.70,x+.07,2.82,-.50,0xe8b23a);b.box(3.43,2.72,-.70,6.37,2.86,-.50,0xe8b23a);
@@ -382,7 +382,7 @@ function shellSolid(sh,[x0,x1,z0,z1]){const x=(x0+x1)/2,z=(z0+z1)/2;addRect(sh.x
 /* the inside of one is built when you're in the neighbourhood (js/lands.js), and always before you're within `must` metres of it. fn, which
    may be a generator, fills sh.inner and gives back a list of what's solid in there. sh.room.then(f) for whatever's done to the room after
    that; sh.room.done tells you if it's there. Only the room waits: the building, its walls and its place in SHELLS are there from the start */
-function roomLater(sh,must,fn){sh.room=soon({x:sh.x,z:sh.z,must},function*(){let L=fn();if(L&&L.next)L=yield*L;for(const q of L||[]){sh.rects.push(q);shellSolid(sh,q);}});}
+function roomLater(sh,must,fn){sh.room=soon({land:THFIN[sh.name]?'tortanya':null,x:sh.x,z:sh.z,must},function*(){let L=fn();if(L&&L.next)L=yield*L;for(const q of L||[]){sh.rects.push(q);shellSolid(sh,q);}});}
 function makeShell(r){
   const st=STYLE[r.type],g=new THREE.Group();if(r.y===undefined)r.y=typeof groundH==='function'?groundH(r.x,r.z):0;g.position.set(r.x,r.y,r.z);g.rotation.y=Math.atan2(r.ox,r.oz);scene.add(g);
   const ext=_extM[r.type]||(_extM[r.type]=worldFX(new THREE.MeshPhongMaterial({color:st.ext,vertexColors:true,specular:0x0c0c0c}),{key:'shellx',color:`if(vColor.g>.97){float u=vWP.x*.77+vWP.z*.64,a=fwidth(u);float f=smoothstep(.12,.03,a),b=abs(fract(u/.42)-.5);
@@ -414,7 +414,7 @@ function makeShell(r){
   const inner=new THREE.Group();g.add(inner);inner.visible=false;const sh={...r,g,inner,farW,rx,rz,rects:RE,fx:r.x+r.ox*(SD/2+1.5),fz:r.z+r.oz*(SD/2+1.5)};SHELLS.push(sh);
   for(const q of RE)shellSolid(sh,q);
   roomLater(sh,r.type==='club'?200:120,()=>{
-  const F=FINISH[r.type],ix=hx-.32,iz=hz-.32,b=new Room(),rn=mulberry(Math.floor(Math.abs(r.x*3+r.z*7)));
+  const V=THFIN[r.name],F=V||FINISH[r.type],ix=hx-.32,iz=hz-.32,b=new Room(),rn=mulberry(Math.floor(Math.abs(r.x*3+r.z*7)));
   b.st(F.floor[0]);b.quad([-ix,.03,iz],[ix,.03,iz],[ix,.03,-iz],[-ix,.03,-iz],F.floor[1]);b.st(5);b.quad([-ix,IH,-iz],[ix,IH,-iz],[ix,IH,iz],[-ix,IH,iz],F.ceil);
   const dh=1.05,wall=(a,c)=>{b.st(F.dado[0]);b.quad([a[0],0,a[1]],[c[0],0,c[1]],[c[0],dh,c[1]],[a[0],dh,a[1]],F.dado[1]);b.st(5);b.quad([a[0],dh,a[1]],[c[0],dh,c[1]],[c[0],IH,c[1]],[a[0],IH,a[1]],F.wall);};
   wall([-ix,-iz],[ix,-iz]);
@@ -426,10 +426,10 @@ function makeShell(r){
   b.st(0);for(const[a,c]of[[[-ix,-iz+.015],[ix,-iz+.015]]])b.box(a[0],dh,a[1]-.01,c[0],dh+.06,a[1]+.02,r.type==='games'?0x47d6ff:0xdcd6c8);
   /* the open door, swung back against the inside wall, and ceiling lights */
   b.st(r.type==='depot'?9:7);b.box(1.24,.04,iz-1.08,1.29,2.7,iz-.02,r.type==='cafe'?0x3f6054:r.type==='hotel'?0x1f4a44:r.type==='games'?0x5a3db8:0x34506e);b.st(9);b.ball(1.34,1.1,iz-.95,.035,0xc9b26a);
-  if(r.type==='hotel'||r.type==='track'||r.type==='bank'||emb);else if(r.type!=='cafe')for(const l of LAMPSET[r.type].lamps){b.st(9);b.box(l[0]-.85,IH-.1,l[2]-.18,l[0]+.85,IH,l[2]+.18,0x8a8f96,true);b.st(6);b.box(l[0]-.8,IH-.115,l[2]-.13,l[0]+.8,IH-.1,l[2]+.13,r.type==='games'?0xcdb6ff:0xf6f8ff,true);}
+  if(r.type==='hotel'||r.type==='track'||r.type==='bank'||emb||V&&!V.lights);else if(r.type!=='cafe')for(const l of LAMPSET[r.type].lamps){b.st(9);b.box(l[0]-.85,IH-.1,l[2]-.18,l[0]+.85,IH,l[2]+.18,0x8a8f96,true);b.st(6);b.box(l[0]-.8,IH-.115,l[2]-.13,l[0]+.8,IH-.1,l[2]+.13,r.type==='games'?0xcdb6ff:0xf6f8ff,true);}
   else{b.st(7);for(const x of[-5.6,-1.9,1.9,5.6])b.box(x-.1,IH-.2,-iz,x+.1,IH,iz,0x6a4a30,true);}
-  FURNISH[r.type](b,inner,r,rn);
-  inner.add(new THREE.Mesh(b.build(),ROOM_MATS[r.type]));
+  (V?THFUR[r.name]:FURNISH[r.type])(b,inner,r,rn);
+  inner.add(new THREE.Mesh(b.build(),V&&!V.lights?homeMat({ch:IH,...V.lamp}):ROOM_MATS[r.type]));   /* Tortanya's own: ttlife.js */
   {const p=[],uv=[],idx=[];b.sh.forEach(([x,z,w,d],k)=>{const y=.042+k*.0004;p.push(x-w/2,y,z+d/2,x+w/2,y,z+d/2,x+w/2,y,z-d/2,x-w/2,y,z-d/2);uv.push(0,0,1,0,1,1,0,1);const q=k*4;idx.push(q,q+1,q+2,q,q+2,q+3);});const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(idx);const m=new THREE.Mesh(G,roomShade);m.renderOrder=1;inner.add(m);}
   standing(b.people,inner,true);
   return b.solids;});if(r.type==='hotel')stepRun(sh.room,true);      /* that one's needed from the start */
