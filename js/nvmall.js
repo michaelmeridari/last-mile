@@ -191,7 +191,7 @@ function*buildNvHall(){
   yield*part(0,[[-11,2.7,11.6,1.2],[-16.4,2.7,11.6,1.2],[-11,2.7,7.4,1.2],[-16.4,2.7,7.4,1.2],[-13.6,2.7,3.2,1.2],[-11,2.7,-2.4,1.15],[-16.4,2.7,-2.4,1.15],[-11,2.7,-7.6,1.15],[-16.4,2.7,-7.6,1.15],[-13.6,2.7,-12.4,1.15]],[[-11.2,1.9,13.6,1.2],[-16.5,1.9,13.6,1.2]],CH,function*(){
     shell(-1,.95,IZ,[1,0x96683f],{w:[11,0],d:[4,0x3a5a5e]},CH,true);front(-1,.95,IZ,5.6,9.4,0x24474c,'Firn & Fjell','Proper cold weather clothes');
     const JN=[14,16,17,20,15,19].filter(i=>JACKETS[i]);
-    NF.rail(b,-19.0,9.6,6.4,Math.PI/2,Array.from({length:15},(_,k)=>JN[(k*2+(k>7))%6]),rn);NF.rail(b,-13.6,8.9,2.6,0,[14,14,14,16,16,16,16],rn);NF.rail(b,-13.6,5.4,2.6,0,[20,20,20,17,17,17],rn);
+    NF.rail(b,-19.0,9.6,6.4,Math.PI/2,Array.from({length:15},(_,k)=>JN[(k*2+(k>7))%6]),rn);NF.rail(b,-13.6,8.9,2.6,0,[14,14,14,16,16,16,16],rn);NF.rail(b,-13.6,5.4,2.6,0,[20,20,20,17,17,17],rn);NF.rail(b,-12.3,11.1,1.9,0,[],rn);   /* skirts: skirtRail in hallStock */
     yield;
     /* folded trousers and boots along the back */
     NF.shelves(b,-16.6,.97,0,2.7,2.5,5,0x7c5232,(y,h,k)=>{for(let q=0;q<9;q++){const x=-2.4+q*.6;if(k<2){const c=[0x3a2a1e,0x7a4a2a,0x24262a,0x8a6a48][(q+k)%4];for(const s of[-.09,.09]){b.box(x+s-.06,y,.06,x+s+.06,y+.30,.20,c);b.box(x+s-.06,y,.06,x+s+.06,y+.11,.36,c);b.box(x+s-.065,y+.27,.055,x+s+.065,y+.33,.21,0xe0d6bc);}}else{const Q=TROUSERS[7+(q+k)%5],n=2+((q*3+k)%3);for(let j=0;j<n;j++)b.box(x-.22,y+j*.085,.05,x+.22,y+.075+j*.085,.38,j%2?Q.b:Q.b.clone().multiplyScalar(.88),true);}}});
@@ -342,12 +342,13 @@ function*buildNvHall(){
 /* ---- the stock: real clothes on dummies, real helmets, frozen into one mesh a level the first time you come near, one a frame ---- */
 function hallStock(B){const D0=new Room(),D1=new Room(),J=HALL.jobs;D0.st(0);D1.st(0);const M=(...a)=>J.push(()=>mannequin(D0,...a)),PI=Math.PI;
   /* [body, jacket, trousers, gloves, helmet, hair, colour, beard, hat, eyes, scarf] */
-  M([1,14,8,8,0,0,0,0,0,0,0],-18.0,.18,13.6,PI-.2);M([0,17,10,7,0,0,0,0,0,0,1],-16.0,.18,13.7,PI+.15);M([1,16,9,8,0,0,0,0,0,0,2],-12.0,.18,13.7,PI-.1);M([0,20,10,6,0,0,0,0,0,0,0],-10.0,.18,13.6,PI+.2);
+  skirtRail(j=>J.push(j),D0,skirtsFor('o'),-12.3,1.60,11.1,1.9,0);
+  M([1,14,18,8,0,0,0,0,0,0,0],-18.0,.18,13.6,PI-.2);M([0,17,10,7,0,0,0,0,0,0,1],-16.0,.18,13.7,PI+.15);M([1,16,22,8,0,0,0,0,0,0,2],-12.0,.18,13.7,PI-.1);M([0,20,10,6,0,0,0,0,0,0,0],-10.0,.18,13.6,PI+.2);
   M([0,18,9,10,0,0,0,0,0,0,0],-9.9,.22,-2.4,-PI/2-.2);M([1,19,8,9,0,0,0,0,0,0,0],-9.9,.22,-1.5,-PI/2+.2);
   const hat=(b,c,x,y,z,ry)=>J.push(()=>{const t=new Tint();winterHat(t,[0,0,0,0,0,0,0,0,c,0,0]);const G=t.build();b.st(7);b.tube([x,y,z],[x,y+.16,z],.05,.035,10,0x7c5232);b.tube([x,y,z],[x,y+.02,z],.10,.10,12,0x7c5232,true);b.st(0);b.ball(x,y+.255,z,.074,0xd9c9a8,.095);bakeInto(b,G,new THREE.Matrix4().makeRotationY(ry).setPosition(x,y+.22,z));G.dispose();});
   [2,3,4,5,6,7].forEach((c,i)=>{hat(D1,c,-16.0+(i%3)*1.0,.82,i<3?6.2:9.6,PI/2+PI+.3*(i%3-1));hat(D1,[4,2,6,3,7,5][i],-15.6+(i%3)*.9,.82,i<3?6.45:9.35,-PI/2+.4);});
   let mts=0;GLOVES.forEach((G,i)=>{if(!G.mt)return;const n_=mts++;J.push(()=>{for(const s of[-1,1]){const g=courierGeo('mitt',[0,0,0,i,0,0,0,0,0,0,0]),m=new THREE.Matrix4().makeRotationZ(-PI/2*.98).premultiply(new THREE.Matrix4().makeRotationY(PI/2+s*.16)).setPosition(-12.84+(n_%3)*.33+s*.07,1.125,2.62-.26*Math.floor(n_/3));bakeInto(D1,g,m);g.dispose();}});});
-  for(const a of[[[1,21,7,8,0,0,0,0,0,0,0],-12.5,.03,5.0,-PI/2+.3],[[0,22,5,8,0,0,0,0,0,0,4],-12.5,.03,10.6,-PI/2-.3]])J.push(()=>mannequin(D1,...a));
+  for(const a of[[[1,21,23,8,0,0,0,0,0,0,0],-12.5,.03,5.0,-PI/2+.3],[[0,22,5,8,0,0,0,0,0,0,4],-12.5,.03,10.6,-PI/2-.3]])J.push(()=>mannequin(D1,...a));
   const lid=(i,x,y,z,ry)=>J.push(()=>{const G=helmetGeo(i,BIKECOLS[(i*3+COOP.col)%8][1]);bakeInto(D1,G,new THREE.Matrix4().makeRotationY(ry).setPosition(x,y+.142,z));G.dispose();});
   const nv=HELMETS.map((h,i)=>i).filter(i=>HELMETS[i].nv),all=nv.length?nv:[0,1,2,3];for(let r=0;r<3;r++)for(let k=0;k<8;k++)lid(all[(k+r*3)%all.length],19.42,.97+r*.58,-13.0+k*1.66,PI/2+PI+.12*Math.sin(k*3+r));[[13.6,-10.6],[15.4,-10.6],[13.6,-4.4],[15.4,-4.4]].forEach(([x,z],i)=>lid(all[i%all.length],x,1.01,z,PI/2+PI+.3*(i%2?1:-1)));
   const mt=(ch,lamps)=>homeMat({ch,lamps,amb:0x8a8074,lamp:0xffe4bc});

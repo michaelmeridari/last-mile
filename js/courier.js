@@ -50,10 +50,10 @@ function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=JACKETS[look[1]
     /* a padded elbow */
     if(J.elbow){const a=B.arm;pkSheet(p,[[-.052,.012,.004],[-.040,.030,.016],[0,.036,.021],[.028,.027,.016],[.040,.010,.004]].map(([y,w,d])=>[-1,-.6,0,.6,1].map(u=>[-u*w*a,y,(.0525+d*(1-u*u)-.010-.016*u*u)*a])),J.elbow,{open:true});}
     if(J.fcuff)winterCuff(p,J,B.arm);}
-  const T1=(t,x,z,A)=>(Q.f&&Q.f(t,x,z,A))||Q.b,LG0=B.leg,LG=LG0*(Q.fat||1);
-  if(k==='thigh'){const H=B.hip,w=y=>y>-.06?LG0*H:lerp(LG0,LG,smooth(-.08,-.18,y));let R=stRows([[.075,.030,.045,.045,.006],[.058,.066,.080,.085,.006],[.02,.0840,.0960,.1040,.004],[-.06,.0855,.0980,.1030,.002],[-.16,.0800,.0930,.0910,-.002],[-.27,.0700,.0810,.0760,-.004],[-.37,.0625,.0700,.0680,-.004],[-.43,.0590,.0640,.0660,-.002],[-.475,.0540,.0560,.0620,.000],[-.500,.030,.030,.036,.004]],(Q.ts||[]).map(t=>-t)).map(r=>[r[0],r[1]*w(r[0]),r[2]*w(r[0]),r[3]*w(r[0]),r[4]]).reverse();
+  const T1=(t,x,z,A)=>Q.skirt&&t<.16?Q.belt:(Q.f&&Q.f(t,x,z,A))||Q.b,LG0=B.leg,LG=LG0*(Q.fat||1);
+  if(k==='thigh'){const H=B.hip*(Q.skirt?.94:1),w=y=>Q.skirt&&y>-.14?LG*lerp(.98,.74,smooth(-.14,.01,y)):y>-.06?LG0*H:lerp(LG0,LG,smooth(-.08,-.18,y));let R=stRows([[.075,.030,.045,.045,.006],[.058,.066,.080,.085,.006],[.02,.0840,.0960,.1040,.004],[-.06,.0855,.0980,.1030,.002],[-.16,.0800,.0930,.0910,-.002],[-.27,.0700,.0810,.0760,-.004],[-.37,.0625,.0700,.0680,-.004],[-.43,.0590,.0640,.0660,-.002],[-.475,.0540,.0560,.0620,.000],[-.500,.030,.030,.036,.004]],(Q.ts||[]).map(t=>-t)).map(r=>[r[0],r[1]*w(r[0]),r[2]*w(r[0]),r[3]*w(r[0]),r[4]]).reverse();
     const E=r=>[r[0],0,0,0,r[4]];stPat(p,[E(R[0]),...R,E(R[R.length-1])].map(r=>pkRing(Q.sg||16,r[0],r[1],r[2],r[3],0,r[4]||0,.95)),(x,y,z,A)=>T1(-y,x,z,A));
-    for(const s of Q.wide>.005?[1]:[-1,1])pkPatch(p,(u,v)=>{const y=lerp(-.40,.01,v),q=pkLin(-y,[[0,.0845*H],[.06,.0855*H],[.0601,.0855],[.16,.0800],[.27,.0700],[.40,.0607]])*LG;return[s*(q+.0014),y,-u*s*(Q.wide||.0022)];},1,6,Q.d);
+    for(const s of Q.skirt?[]:Q.wide>.005?[1]:[-1,1])pkPatch(p,(u,v)=>{const y=lerp(-.40,.01,v),q=pkLin(-y,[[0,.0845*H],[.06,.0855*H],[.0601,.0855],[.16,.0800],[.27,.0700],[.40,.0607]])*LG;return[s*(q+.0014),y,-u*s*(Q.wide||.0022)];},1,6,Q.d);
     if(Q.cargo){const at=(u,v,o)=>{const y=lerp(-.335,-.185,v),A=u*.66,W=pkLin(-y,[[.16,.0800],[.27,.0700],[.37,.0625]])*LG,D=pkLin(-y,[[.16,.092],[.27,.0785],[.37,.069]])*LG;return[Math.cos(A)*(W+o),y,Math.sin(A)*(D+o)];};pkPatch(p,(u,v)=>at(u,v,Math.abs(u)>.99||v<.01||v>.99?.001:.012),10,8,Q.b,{flip:true});pkPatch(p,(u,v)=>at(u*1.04,lerp(.72,1.04,v),Math.abs(u)>.99||v<.01||v>.99?.004:.0165),10,4,Q.d,{flip:true});p.geo(new THREE.SphereGeometry(.006,8,6),C=>C.copy(MET),new THREE.Matrix4().setPosition(...at(0,.79,.017)));}}
   if(k==='shin'){const S=[[.046,.028,.030,.034,.002],[.028,.0530,.0550,.0600,.001],[0,.0575,.0610,.0640,0],[-.05,.0565,.0600,.0640,.004],[-.12,.0575,.0590,.0720,.006],[-.185,.0560,.0570,.0680,.006],[-.187,.0620,.0640,.0740,.006],[-.212,.0610,.0630,.0730,.006],[-.214,.0590,.0610,.0710,.006],[-.30,.0510,.0560,.0590,.004],[-.38,.0460,.0540,.0530,.002],[-.44,.0470,.0580,.0530,.002],[-.47,.040,.050,.046,.002]];
     const R=stRows(S,(Q.ts||[]).filter(t=>t>.45&&t<.63).map(t=>.45-t)).map(r=>{const w=Q.esp&&r[0]<-.186?LG*.84:LG;return[r[0],r[1]*w,r[2]*w,r[3]*w,r[4]];}).reverse(),E=r=>[r[0],0,0,0,r[4]];
@@ -67,8 +67,8 @@ function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=JACKETS[look[1]
     pkPatch(p,(u,v)=>[u*.044*b*Math.pow(Math.max(0,1-Math.pow(Math.abs(v*2-1),5)),.6),-.0995,lerp(-.172*(b+1)/2,.060,v)],4,8,C_LEA2,{flip:true});
     /* stitched toe cap */
     pkPatch(p,(u,v)=>{const a=u*1.1;return[Math.sin(a)*.040*b,lerp(-.066,-.036,v),(-.055-lerp(.120,.090,v)*Math.pow(Math.cos(a),.7))*(b+1)/2];},8,1,Q.esp?Q.esp[1]:C_LEA2);}
-  if(k==='pelvis'){const h=B.hip,P=[[-.135,.045,.055,.05],[-.105,.110,.095,.085],[-.055,.162,.122,.120],[.0,.170,.124,.128],[.066,f?.160:.158,.112,.114],[.070,f?.164:.163,.117,.119],[.100,f?.160:.161,.115,.117],[.12,.150,.106,.108]].map(r=>r[0]<.05?[r[0],r[1]*h,r[2],r[3]*(f?1.03:1)]:f?[r[0],r[1]*.80,r[2]*.80,r[3]*.80]:r);
-    const R=stRows(P,Q.sg?stSteps(-.10,.06,.022):[]);stPat(p,R.map(r=>pkRing(Q.sg?32:20,r[0],r[1],r[2],r[3],0,.004,.92)),(x,y,z,A)=>y>.068?Q.belt||C_LEA:T1(-y,x,z,A));if(!f)p.cbox(0,.085,-.115,.048,.034,.012,Q.buckle||new THREE.Color(.75,.62,.3),true);}
+  if(k==='pelvis'){const h=B.hip*(Q.skirt?.95:1),P=[[-.135,.045,.055,.05],[-.105,.110,.095,.085],[-.055,.162,.122,.120],[.0,.170,.124,.128],[.066,f?.160:.158,.112,.114],[.070,f?.164:.163,.117,.119],[.100,f?.160:.161,.115,.117],[.12,.150,.106,.108]].map(r=>r[0]<.05?[r[0],r[1]*h,r[2],r[3]*(f?1.03:1)]:f||Q.skirt?[r[0],r[1]*.80,r[2]*.80,r[3]*.80]:r);
+    const R=stRows(P,Q.sg?stSteps(-.10,.06,.022):[]);stPat(p,R.map(r=>pkRing(Q.sg?32:20,r[0],r[1],r[2],r[3],0,.004,.92)),(x,y,z,A)=>y>(Q.skirt?-.9:.068)?Q.belt||C_LEA:T1(-y,x,z,A));if(!f&&!Q.skirt)p.cbox(0,.085,-.115,.048,.034,.012,Q.buckle||new THREE.Color(.75,.62,.3),true);}
   if(k==='torso'){ /* origin at the hips; shoulders .405 up */
     let R=stRows(TJ,(J.ty||[]).concat(J.puff?stSteps(-.02,.42,.0085):[]));if(J.puff)R=R.map(r=>{const q=r[0]>0&&r[0]<.42?J.puff*(Math.abs(Math.sin(r[0]/.062*Math.PI))-.9):0;return[r[0],r[1]+q,r[2]+q,r[3]+q,r[4]];});
     stPat(p,R.map(r=>pkRing(J.nt||J.sg&&J.sg*2||28,r[0],r[1],r[2],r[3],0,0,r[4])),(x,y,z,A)=>y<.010&&J.rib!==0?J.hem||J.r:J.t(x,y,z,A)||k1);
@@ -279,7 +279,7 @@ function makeCourier(o){
   c.H=[_V(0,0,0),_V(0,0,0)];c.sho=[_V(0,0,0),_V(0,0,0)];c.wr=[_V(0,0,0),_V(0,0,0)];c.an=[_V(0,0,0),_V(0,0,0)];c.el=[_V(0,0,0),_V(0,0,0)];c.j=_V(0,0,0);
   dressCourier(c,kit);return c;}
 /* the same body in a different kit: the caller throws the old one away */
-function dressCourier(c,kit){const B=BUILDS[kit.look[0]];c.kit=kit;c.W=B.sho;c.Y=B.shy;c.g.traverse(m=>{const k=m.userData.k;if(k&&kit.G[k])m.geometry=kit.G[k];});if(c.bag)c.bag.geometry=bagGeo(kit.look[0]);if(c.bubble)c.bubble.visible=kit.bubble;return c;}
+function dressCourier(c,kit){const B=BUILDS[kit.look[0]];c.kit=kit;c.W=B.sho;c.Y=B.shy;c.g.traverse(m=>{const k=m.userData.k;if(k&&kit.G[k])m.geometry=kit.G[k];});if(c.bag)c.bag.geometry=bagGeo(kit.look[0]);if(c.bubble)c.bubble.visible=kit.bubble;skirtOn(c);return c;}
 /* put the trunk on its hips, leaning by `lean` (radians, forwards) and turned by `tw`; the hips turn (py) and tip (pr) on their own */
 function courierTrunk(c,x,y,z,lean,tw,tr,py,pr){const br=Math.sin(FX.time.value*1.4+c.seed);
   c.torso.position.set(x,y,z);c.torso.rotation.set(-lean,tw||0,tr||0,'YXZ');c.torso.scale.set(1+.004*br,1,1+.013*br);c.pelvis.position.set(x,y-.02,z);c.pelvis.rotation.set(-lean*.25,py||0,pr||0,'YXZ');c.torso.updateMatrix();c.pelvis.updateMatrix();
@@ -289,7 +289,7 @@ function courierArm(c,i,e){layLimb(c.ua[i],c.sho[i],e,ARM[0],FWD);/* thumb side 
   _ce.subVectors(c.wr[i],e);if(_ce.y>Math.abs(_ce.z))_ce.set(i?-1:1,0,-.2);else _ce.set(0,-_ce.z,_ce.y);layLimb(c.fa[i],e,c.wr[i],ARM[1],_ce);if(c.mitt[i].visible){c.mitt[i].position.copy(c.wr[i]);c.mitt[i].quaternion.copy(c.fa[i].quaternion);c.mitt[i].scale.set(i?-1:1,1,1);}}
 /* reaching for the bars: your own arms stretch a little to meet the gloves where the camera sees them */
 function courierArms(c,swap){const P1=c.pole||(c.pole=_V(0,0,0)),k=c.fp?1.25:1.10;for(const i of[0,1]){const s=i?1:-1;swap&&swap[i]?P1.set(s*.9,-.2,.25):P1.set(s*.55,-.85,.25);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*k,ARM[1]*k,P1,c.j));}}
-function courierLegs(c,out){const P1=c.pole2||(c.pole2=_V(0,0,0));for(const i of[0,1]){const s=i?1:-1,hip=c.H[i].set(s*.088,-.015,0).applyMatrix4(c.pelvis.matrix);P1.set(s*out,.25,-1);const k=bend(hip,c.an[i],LEG[0],LEG[1],P1,c.j);_cd.set(s*out*.5,0,-1);layLimb(c.th[i],hip,k,LEG[0],_cd);layLimb(c.sh[i],k,c.an[i],LEG[1],_cd);c.th[i].scale.x=c.sh[i].scale.x=s;c.boot[i].position.copy(c.an[i]);}}
+function courierLegs(c,out){const P1=c.pole2||(c.pole2=_V(0,0,0));for(const i of[0,1]){const s=i?1:-1,hip=c.H[i].set(s*.088,-.015,0).applyMatrix4(c.pelvis.matrix);P1.set(s*out,.25,-1);const k=bend(hip,c.an[i],LEG[0],LEG[1],P1,c.j);if(c.skirt)c.skirt.kn[i].copy(k);_cd.set(s*out*.5,0,-1);layLimb(c.th[i],hip,k,LEG[0],_cd);layLimb(c.sh[i],k,c.an[i],LEG[1],_cd);c.th[i].scale.x=c.sh[i].scale.x=s;c.boot[i].position.copy(c.an[i]);}if(c.skirt)skirtMark(c);}   /* skirts.js */
 /* on the bike: c.g is a child of bk.g. stop: 0 rolling, 1 at a standstill with a foot down */
 const REST=.105;      /* how far a bike leans on your left foot at a standstill. Anything that stands up by itself (ride.down null) doesn't */
 const restLean=(c,bk)=>bk.ride&&!bk.ride.down?0:REST*smooth(0,1,c.down);
@@ -305,7 +305,7 @@ function courierRide(c,bk,dt,stop,wave){c.onFoot=false;c.tm=undefined;
   /* flat on the ground whatever the bike's angle: the ankle's height is measured from the road, and the knee isn't locked */
   const ra=restLean(c,bk);if(ra){c.an[0].x-=d*(c.fp?.12:.05);c.an[0].z-=d*(c.fp?.29:.10);}if(ra)c.an[0].y-=c.an[0].x*Math.tan(ra);
   if(c.fp&&ra)c.an[0].y+=d*((-1.25-bike.position.y)/bike.scale.y-bk.g.position.y);   /* the bike under your own eyes is drawn a little low */
-  courierLegs(c,.42);c.boot[0].rotation.set(0,lerp(.12,.25,d),-ra);c.boot[1].rotation.set(-.05,-.12,0);
+  c.skA=1;courierLegs(c,.42);c.boot[0].rotation.set(0,lerp(.12,.25,d),-ra);c.boot[1].rotation.set(-.05,-.12,0);
   if(c.head){c.helmet.visible=true;c.face.visible=false;c.head.rotation.set(0,-(bk.steer.rotation.y||0)*-1.2+d*.35*Math.sin(tm*.43+c.seed)*Math.sin(tm*.17),0);}
 }
 /* On foot: ph counts pi per step, amp 0 standing .. 1.3 running. The pose is worked out from the feet up: each foot is

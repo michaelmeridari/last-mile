@@ -39,14 +39,14 @@ const JACKETS=(()=>{const steel=stC(.52,.53,.55),brass=stC(.72,.56,.26),C=stC,in
   winterJackets(J);dmJackets(J);return L;})();
 function stStepsS(a,b,d){const l=[];for(let y=a;y<b;y+=d)l.push(y);return l;}
 /* trousers. f(t,x,z): t metres down from the hip (knee .45, boots from .63); knee: pads; cargo: side pockets */
-const TROUSERS=(()=>{const C=stC,T=(n,p,d,o)=>({n,p,d,...o});return[
+const TROUSERS=(()=>{const C=stC,T=(n,p,d,o)=>({n,p,say:d,...o});   /* d is taken here: the colour of the seams */return[
   T('Riding jeans',0,'Charcoal, with the knees done',{b:C(.17,.19,.225),d:C(.12,.135,.165),knee:C(.16,.15,.15)}),
   T('Blue jeans',35,'Faded by somebody else, for a fee',{b:C(.23,.33,.49),d:C(.72,.50,.26),wide:.0016,belt:C(.30,.18,.10),ts:[.10,.16,.24],f:(t,x,z)=>z<-.03&&t>.10&&t<.24&&Math.abs(x)<.045?C(.31,.42,.58):null,sg:24}),
   T('Black leathers',95,'They squeak. It passes',{b:C(.085,.082,.088),d:C(.15,.145,.15),knee:C(.13,.125,.13),buckle:C(.66,.67,.69)}),
   T('Cargo trousers',45,'Six pockets, two of them useful',{b:C(.42,.36,.24),d:C(.33,.28,.18),cargo:1,belt:C(.20,.22,.15)}),
   T('Track leathers',120,'White stripe, for speed',{b:C(.62,.10,.09),d:C(.90,.88,.82),wide:.017,knee:C(.12,.115,.12),belt:C(.12,.05,.05),buckle:C(.66,.67,.69)}),
   T('Moorland cords',50,'Brown, baggy, faintly geography teacher',{b:C(.36,.25,.15),d:C(.30,.205,.12),sg:44,f:(t,x,z,A)=>Math.floor((A+9.4248)/(6.28319/44))&1?C(.40,.285,.175):null}),
-  T('Tartan trews',55,'Bold. Very bold',{b:C(.55,.11,.11),d:C(.55,.11,.11),wide:.0004,sg:32,ts:stStepsS(-.07,.63,.012),f:(t,x,z,A)=>{const q=(((A+9.4248)/6.28319*6)%1)*.074,v=(t+1)%.074,g=C(.07,.22,.16),y=C(.88,.74,.28);const a=q>.046,b=v>.048;return Math.abs(v-.024)<.0061?y:a&&b?C(.05,.10,.12):a||b?g:null;}}),...winterTrousers(T),...dmTrousers(T)];})();
+  T('Tartan trews',55,'Bold. Very bold',{b:C(.55,.11,.11),d:C(.55,.11,.11),wide:.0004,sg:32,ts:stStepsS(-.07,.63,.012),f:(t,x,z,A)=>{const q=(((A+9.4248)/6.28319*6)%1)*.074,v=(t+1)%.074,g=C(.07,.22,.16),y=C(.88,.74,.28);const a=q>.046,b=v>.048;return Math.abs(v-.024)<.0061?y:a&&b?C(.05,.10,.12):a||b?g:null;}}),...winterTrousers(T),...dmTrousers(T),...skirtTrousers(T)];})();
 /* gloves. a: leather, b: second colour, c: knuckles and strap; t: no fingertips; k 2: knitted */
 const C_BARE=new THREE.Color(.86,.64,.50);
 const GLOVES=(()=>{const C=stC,G=(n,p,d,a,b,c,o)=>({n,p,d,a,b,c,...(o||{})});return[
@@ -118,7 +118,7 @@ const SHOPFRONT={
   barber:{name:'Short Back & Slides',tabs:['cut','hue','beard','cap'],by:'Barber'},
   wardrobe:{name:'Your wardrobe',tabs:['jacket','trousers','gloves','scarf','helmet','cut','hue','beard','cap'],mine:true},
   outdoor:{name:'Firn & Fjell',tabs:['jacket','trousers','gloves','cap','scarf'],by:'Clothes',nv:'o'},
-  knits:{name:'Purl & Ply',tabs:['cap','scarf','gloves','jacket'],by:'Knitwear',nv:'k'},
+  knits:{name:'Purl & Ply',tabs:['cap','scarf','gloves','jacket','trousers'],by:'Knitwear',nv:'k'},
   skiwear:{name:'Edge & Wedge',tabs:['jacket','trousers','gloves','cap'],by:'Ski wear',nv:'s'},
   nvbarber:{name:'The Tidy Marmot',tabs:['cut','hue','beard'],by:'Hair',nv:'b'},
   dmwear:{name:'Lino & Limone',tabs:['jacket','trousers','gloves','cap','scarf'],by:'Clothes',nv:'m'},      /* in Portamare. Sells whatever has an m in its nv (dmlife.js) */
@@ -161,19 +161,20 @@ function styleDraw(R,view,yaw,w,h,small){const c=R.c,V=STVIEW[view],B=BUILDS[c.k
   let y=V[0]*(V[0]>1?B.h:1),d=V[1];if(!small){if(view==='jacket')d=3.6;if(view==='trousers')d=3.7;if(view==='gloves')d=2.9;if(d>2.2)y=lerp(y,.95,view==='gloves'?.25:.55);else d*=1.12;const n=w/h;if(n<.75)d*=lerp(1.35,1,n/.75);}
   /* for a picture of a glove, look straight at the nearer hand */
   let x=0;if(small&&view==='gloves'){const q=c.wr[1];x=(q.x*Math.cos(yaw)+q.z*Math.sin(yaw))*B.h;y=(q.y-.07)*B.h;}
-  R.disc.visible=!small;R.cam.fov=!small&&view==='gloves'?26:V[2];R.cam.aspect=w/h;R.cam.position.set(x,-900+y+(small?.05:.12)*d*.4,-d);R.cam.lookAt(x,-900+y,0);R.cam.updateProjectionMatrix();R.r.render(R.sc,R.cam);}
+  R.disc.visible=!small;R.cam.fov=!small&&view==='gloves'?26:V[2];R.cam.aspect=w/h;R.cam.position.set(x,-900+y+(small?.05:.12)*d*.4,-d);R.cam.lookAt(x,-900+y,0);R.cam.updateProjectionMatrix();skirtNow(c);R.r.render(R.sc,R.cam);}
 const stKeys=()=>SHOPFRONT[ST.shop].tabs;
-function openStyle(shop){ST.shop=shop;ST.on=true;ST.look=LOOK.slice();ST.tab=stKeys()[0];ST.yaw=.35;ST.goal=undefined;ST.spin=true;boardOpen=true;for(const k in keys)keys[k]=false;$('styleOv').hidden=false;$('stName').textContent=SHOPFRONT[shop].name;try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}styleList();}
+function openStyle(shop){ST.shop=shop;ST.on=true;ST.look=LOOK.slice();ST.tab=stKeys()[0];ST.sk=false;ST.yaw=.35;ST.goal=undefined;ST.spin=true;boardOpen=true;for(const k in keys)keys[k]=false;$('styleOv').hidden=false;$('stName').textContent=SHOPFRONT[shop].name;try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}styleList();}
 /* closeBoard (Esc, E or the cross) only drops boardOpen: tidy up after it here */
 function styleShut(){ST.on=false;ST.jobs=[];$('styleOv').hidden=true;menu=[];if(ST.R){ST.R.r.setSize(1,1,false);}}
-function stItems(){const k=ST.tab,L=STOCK[k].map((it,i)=>i);const s=SHOPFRONT[ST.shop];return s.mine?L.filter(i=>owns(k,i)):L.filter(i=>{const n=STOCK[k][i].nv;return s.nv?n&&n.includes(s.nv):!n||n.includes('a');});}
+function stItems(){const k=ST.tab,L=STOCK[k].map((it,i)=>i).filter(i=>k!=='trousers'||!STOCK[k][i].skirt!==ST.sk);   /* skirts have a tab of their own, on the same pair of legs */
+  const s=SHOPFRONT[ST.shop];return s.mine?L.filter(i=>owns(k,i)):L.filter(i=>{const n=STOCK[k][i].nv;return s.nv?n&&n.includes(s.nv):!n||n.includes('a');});}
 /* what trying this lot on would cost: only things you haven't got */
 function stBill(){return stKeys().filter(k=>!owns(k,ST.look[LOOKS_[k]])).map(k=>({k,i:ST.look[LOOKS_[k]],it:STOCK[k][ST.look[LOOKS_[k]]]}));}
-function styleList(){const tb=$('stTabs'),g=$('stGrid');tb.innerHTML='';g.innerHTML='';ST.jobs=[];const ks=stKeys();if(ks.length>1)for(const k of ks){const b=document.createElement('button');b.type='button';b.textContent=TABNAME[k];b.className=k===ST.tab?'on':'';b.setAttribute('aria-pressed',k===ST.tab);b.onclick=()=>{ST.tab=k;styleList();};tb.append(b);}
+function styleList(){const tb=$('stTabs'),g=$('stGrid');tb.innerHTML='';g.innerHTML='';ST.jobs=[];const ks=stTabs();if(ks.length>1)for(const[k,sk]of ks){const b=document.createElement('button'),on=k===ST.tab&&sk===ST.sk;b.type='button';b.textContent=sk?'Skirts':TABNAME[k];b.className=on?'on':'';b.setAttribute('aria-pressed',on);b.onclick=()=>{ST.tab=k;ST.sk=sk;styleList();};tb.append(b);}
   const L=stItems();L.forEach((i,n)=>{const it=STOCK[ST.tab][i],b=document.createElement('button'),c=document.createElement('canvas'),t=document.createElement('span'),s=document.createElement('small');b.type='button';b.dataset.i=i;c.width=168;c.height=150;t.textContent=it.n;b.append(c,t);if(WARM_AT[ST.tab])b.insertAdjacentHTML('beforeend',warmPips(garmentW(ST.tab,i)));b.append(s);b.onclick=()=>stylePick(i);g.append(b);ST.jobs.push({c,k:ST.tab,i});});
   menu=L.map(i=>({act:()=>stylePick(i)}));g.scrollTop=0;styleMark();}
 function styleMark(){const s=LOOKS_[ST.tab],cap=ST.tab;for(const b of $('stGrid').children){const i=+b.dataset.i,o=owns(cap,i),worn=LOOK[s]===i,it=STOCK[cap][i];b.classList.toggle('own',o);b.classList.toggle('worn',worn);b.classList.toggle('try',ST.look[s]===i&&!worn);b.lastChild.textContent=worn?'On now':!it.p?'Free':o?'Yours':'£'+it.p;}
-  $('stCash').textContent='£'+Math.floor(P.cash);const bill=stBill(),sum=bill.reduce((a,b)=>a+b.it.p,0),it=STOCK[cap][ST.look[s]],say=$('stSay'),buy=$('stBuy');say.innerHTML='';const h=document.createElement('b'),d=document.createElement('span');const many=bill.length>1||bill.length&&bill[0].k!==cap;h.textContent=many?bill.map(b=>b.it.n).join(', '):it.n;d.textContent=many?'On you now. Not paid for yet':it.d||'';say.append(h,d);if(WARM_AT[cap]){const q=document.createElement('div');q.innerHTML='Warmth of the lot '+warmPips(Math.round(dressW(ST.look)*2)/2);say.append(q);}
+  $('stCash').textContent='£'+Math.floor(P.cash);const bill=stBill(),sum=bill.reduce((a,b)=>a+b.it.p,0),it=STOCK[cap][ST.look[s]],say=$('stSay'),buy=$('stBuy');say.innerHTML='';const h=document.createElement('b'),d=document.createElement('span');const many=bill.length>1||bill.length&&bill[0].k!==cap;h.textContent=many?bill.map(b=>b.it.n).join(', '):it.n;d.textContent=many?'On you now. Not paid for yet':it.say||it.d||'';say.append(h,d);if(WARM_AT[cap]){const q=document.createElement('div');q.innerHTML='Warmth of the lot '+warmPips(Math.round(dressW(ST.look)*2)/2);say.append(q);}
   buy.hidden=!bill.length;buy.disabled=P.cash<sum;buy.textContent=P.cash<sum?'£'+sum+': not enough cash':(/barber/.test(ST.shop)?'Go on then, £':'Buy, £')+sum;}
 function stylePick(i){const k=ST.tab,s=LOOKS_[k];ST.look=ST.look.slice();ST.look[s]=i;
   /* no use choosing hair you can't see */

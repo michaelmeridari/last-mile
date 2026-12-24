@@ -26,7 +26,7 @@ function petPose(c,T,k,st,T2,o){const g=c.g;g.updateMatrixWorld();_pM.copy(g.mat
   petArm(c,1,T,k,hy);const P1=c.pole;
   /* the other hand helps, or it's on your knee, or by your side */
   if(T2)petArm(c,0,T2,k,hy);else{const l=c.wr[0];l.set(lerp(-.25,-.17,st*k),lerp(hy-.34,hy+.02,st*k),lerp(-.05,-.36,st*k));P1.set(-.9,-.3,.35);courierArm(c,0,bend(c.sho[0],l,ARM[0],ARM[1],P1,c.j));c.mitt[0].visible=true;}
-  if(!b.legs){c.an[0].set(-.12,.10,lerp(-.02,-.17,k*(.4+.6*st)));c.an[1].set(.13,.10+.05*st*k,lerp(0,.20,k*(.4+.6*st)));c.boot[0].rotation.set(0,.10,0);c.boot[1].rotation.set(-.50*st*k,-.16,0);courierLegs(c,.25+.2*st);}
+  if(!b.legs){c.an[0].set(-.12,.10,lerp(-.02,-.17,k*(.4+.6*st)));c.an[1].set(.13,.10+.05*st*k,lerp(0,.20,k*(.4+.6*st)));c.boot[0].rotation.set(0,.10,0);c.boot[1].rotation.set(-.50*st*k,-.16,0);c.skA=-1;courierLegs(c,.25+.2*st);}
   if(c.head){c.head.rotation.set(-.30*k-.12*st*k+.03*Math.sin(tm*1.7),-.18*k,0);}return hy;}
 /* one hand (0 left, 1 right) to T, from where it hangs. Wants _pM: the way into the body's own space */
 function petArm(c,i,T,k,hy){const s=i?1:-1,p=_pA.copy(T.p).applyMatrix4(_pM),n=_pB.copy(T.n).transformDirection(_pM),S=c.sho[i],F=_pC;if(T.f)F.copy(T.f).transformDirection(_pM);else F.subVectors(p,S);F.addScaledVector(n,-F.dot(n)).normalize();
