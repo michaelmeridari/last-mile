@@ -76,13 +76,15 @@ function nvEdge(x,z){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)
    The big tiles and the strips beside the roads are sunk out of sight beneath them. m: how far their corners are apart, more or less */
 const NVFINE=[];
 function nvFine(x,z,m){let s=0;for(const p of NVFINE){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r)s=Math.max(s,.5*smooth(p.r-2,p.r-3-m,d)+1.5*smooth(p.core+m,p.core,d));}return s;}
+/* the footpaths above Tindal (trails.js): (x,z,h,m) -> the ground with them cut into it, m as in nvGround */
+let nvTrail=null;
 let _nvp=[],_nvpn=-1;
 function nvGround(x,z,m){
   let h=nvRaw(x,z);const ice=NVI.ice;if(roadFlatten===null)return h;
   if(_nvpn!==PADS.length){_nvpn=PADS.length;_nvp=PADS.filter(p=>p.z<NV_Z+100);}
   for(const p of _nvp){if(p.sl&&SLOFF)continue;const dx=x-p.x,dz=z-p.z,d2=dx*dx+dz*dz;if(d2>(p.r+45)*(p.r+45))continue;const e=Math.max(0,Math.sqrt(d2)-p.r);h=clamp(h,p.h-e*1.1,p.h+e*1.2);}
   if(m&&ice)return h-1.1-nvFine(x,z,m);
-  h=nvHeld(x,z,h,m||2);return m?h-nvFine(x,z,m):h;}
+  h=nvHeld(x,z,h,m||2);if(m)h-=nvFine(x,z,m);return nvTrail?nvTrail(x,z,h,m):h;}
 /* how much of a wood stands at a spot (0 to 1): on the valley sides, thinning out towards the tree line */
 function nvTree(x,z,h,sl){const e=NVI.e,st=NVI.st;if(NVI.ice)return 0;const s=Math.max(smooth(10,170,e),smooth(.07,.15,st)*.8);
   return smooth(.40,.56,fbm(x/380+5,z/380+2,2)/.75*.62+.30*s)*smooth(760,560,h+80*(vnoise(x/170,z/170)-.5))*smooth(1.35,.85,sl);}

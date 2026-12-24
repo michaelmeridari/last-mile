@@ -158,6 +158,7 @@ lake('Klarsee',16.52,25.95,.40,.80,118,8)
 # a tarn in its own hollow above the head of the lake, for Stillwater Cabin (js/nvhomes.js)
 _st=[(16.50,27.262),(16.58,27.270),(16.655,27.245),(16.70,27.19),(16.722,27.13),(16.712,27.08),(16.684,27.036),(16.63,26.998),(16.56,26.985),(16.49,26.998),(16.436,27.04),(16.402,27.105),(16.41,27.18),(16.444,27.232)]
 N['lakes'].append({'name':'Stillwater','level':150,'poly':[[round(.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t**3),3) for k in(0,1)] for i in range(len(_st)) for a,b,c,d in [(_st[i-1],_st[i],_st[(i+1)%len(_st)],_st[(i+2)%len(_st)])] for t in(0,1/3,2/3)]})
+lake('Murmelsee',20.545,30.515,.066,.043,762.6,6)     # the little one the walk from Tindal goes round (js/trails.js)
 def nplace(name,kind,x,y,r,**k):N['places'].append({'name':name,'type':kind,'at':[x,y],'r':r,'land':'norvale',**k})
 nplace('Varnholt','town',21.3,25.05,.66,note='Valley capital, on the Varnsee.')
 nplace('Edelfirn','village',24.85,28.35,.46,note='Ski resort in its own high bowl.')

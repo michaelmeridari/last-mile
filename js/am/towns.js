@@ -349,6 +349,7 @@ function alpItems(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=
     const h=nvRaw(x,z);if(NVI.ice||h>820)continue;const e=NVI.e;const w=nvTree(x,z,h,.4);if(!rock&&q>w*1.15&&!(q<.035&&h<560))continue;
     if(nvEdge(x,z)<(rock?3:6.5)||!nvClear(x,z,rock?1:4)||PADS_NEAR(x,z,5)||!plotFree(x,z,2.5))continue;const pl=placeOf(x,z);if(!rock&&pl.land&&Math.hypot(x-pl.x,z-pl.z)<pl.R*.92&&q>.10)continue;
     const sl=Math.abs(nvRaw(x+6,z)-h)+Math.abs(nvRaw(x,z+6)-h);if(!rock&&sl>8.4)continue;const y=groundH(x,z);
+    if(rock&&nvTrail&&TR.dist(x,z)<4)continue;
     if(rock){const s=.6+u*u*2.6;out.push({kind:'srock',x,y:y-.2,z,rot,v,tint:0,size:s,sy:.6+u*.6,tilt:u*.2});continue;}
     const larch=h>300&&h<640&&u<.16+.3*smooth(420,600,h);out.push({kind:larch?'larch':h+u*70<165?'spruce':'sspruce',x,y:y-.3,z,rot,v,tint:(u-.5)*.5,size:(larch?10:12.5)*(.7+u*.65)*(1-.35*smooth(480,720,h)),sy:1+.15*q});}
   for(const t of NVTREES)if(Math.floor(t.x/TILE)===ti&&Math.floor(t.z/TILE)===tj)out.push({...t,y:groundH(t.x,t.z)-.3});

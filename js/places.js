@@ -75,7 +75,7 @@ function placeList(){
   for(const p of PUMPS)if(!L.some(q=>q.k==='fuel'&&Math.hypot(q.x-p.x,q.z-p.z)<120)){const q=QUAYS.find(q=>Math.hypot(q.x-p.x,q.z0-p.z)<200),n=(q?q.name+' harbour':placeOf(p.x,p.z).name)+' pump';add('fuel',n,p.x,p.z,way(n,'fuel',p.x,p.z,surfaceH(p.x,p.z)));}
   for(const q of QUAYS){const n=q.name+' Harbour';add('harbour',n,q.x,q.z0,{name:n,type:'harbour',x:q.x,z:q.z0,y:QUAY_H});}
   if(typeof STNS!=='undefined')for(const S of STNS)if(S.road){const p=S.road.pts[S.road.n-1];add('station',S.name+' Station',S.x,S.z,{name:S.name+' Station',type:'station',x:p.x,z:p.z,y:p.y},['station','cafe']);}
-  homePlaces(add,way);skiPlaces(add,way);sledPlaces(add,way);horsePlaces(add,way);nvPlaces(add,way);shearPlaces(add,way);for(const j of JOBS_)if(j.place)j.place(add,way);
+  homePlaces(add,way);skiPlaces(add,way);sledPlaces(add,way);horsePlaces(add,way);nvPlaces(add,way);trailPlaces(add,way);shearPlaces(add,way);for(const j of JOBS_)if(j.place)j.place(add,way);
   if(LANDS.dalmalio)add('fair','Festamar',43600,-8300,{name:'Festamar',type:'fair',x:43600,z:-8512,y:9});   /* js/dmpark.js */
   L.sort((a,b)=>PLK[b.k].pri-PLK[a.k].pri);return _plc=L;
 }
@@ -128,6 +128,7 @@ function drawGpsIcons(g,T,cx,cz,R,dest){const S=30,out=[],dp=destPlace(dest);
 /* ---------- everything on top of the roads, for both flat maps ----------
    u: canvas pixels to a pixel on screen. o: {icon size, dpr, hide:Set, hits:[]} */
 function drawMarks(g,T,sc,Wd,Ht,u,o){
+  drawTrails(g,T,sc,u);
   const ms=sc*u,dest=gpsDest(),dp=destPlace(dest),S=o.icon*u,boxes=[],hits=o.hits,F=(w,px)=>w+' '+px*u+'px Rubik, sans-serif';
   if(dest){gpsRoute(dest);if(GPSR.pts){drawRouteLine(g,T,6.5*u,'#0c0a1d');drawRouteLine(g,T,3.6*u,'#7cf2a0');}else{const[a,b]=T(bodyX(),bodyZ()),[c,d]=T(dest.x,dest.z);g.strokeStyle='#5fe3ff';g.lineWidth=2*u;g.setLineDash([6*u,5*u]);g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke();g.setLineDash([]);}}
   g.textAlign='center';g.lineJoin='round';

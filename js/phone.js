@@ -198,6 +198,7 @@ function drawGPS(){
     g.strokeStyle=cls==='motorway'||cls==='slip'?'#3a5a9a':cls==='dual'?'#7a4a5e':cls==='a'||cls==='ring'||cls==='roundabout'||cls==='bridge'?'#5a3f58':'#343852';
     g.lineWidth=Math.max(4,MAPW[cls]*1.4/sc*2);g.lineCap='round';g.lineJoin='round';g.beginPath();let first=true;
     for(let i=0;i<r.n;i+=2){const p=r.pts[i];if(Math.abs(p.x-cx)>R||Math.abs(p.z-cz)>R){first=true;continue;}const[a,b]=T(p.x,p.z);first?g.moveTo(a,b):g.lineTo(a,b);first=false;}g.stroke();}
+  drawTrails(g,T,sc,1.4);
   const dest=gpsDest();let info='Nowhere set',turn=null;
   if(dest){gpsRoute(dest);drawRouteLine(g,T,Math.max(5,9/sc*2.4),'#7cf2a0');turn=GPSR.from&&GPSR.from.d>60?null:nextTurn(GPSR.rt);}
   if(dest){const[a,b]=T(dest.x,dest.z);const on=a>8&&a<248&&b>8&&b<248;
