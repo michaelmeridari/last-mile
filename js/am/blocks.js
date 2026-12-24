@@ -126,11 +126,12 @@ const MAKE={
     chimney(b,(r()<.5?-1:1)*(w-.9),0,eave+rise-.5,1.3,wall);if(r()<.5)chimney(b,0,-.4,eave+rise-.6,1.2,wall);
     /* porch over the front door */
     {const n=Math.max(2,Math.floor(B.w/3.1)),bw=B.w/n,x=-w+(Math.floor(seed*n*.999)+.5)*bw;b.box(x-.95,2.45,d,x+.95,2.6,d+1,0xd9d6cc,true);for(const s of[-.8,.8])b.box(x+s-.05,0,d+.85,x+s+.05,2.45,d+.95,0xe6e3da);b.box(x-.8,-f,d,x+.8,.14,d+.9,0x8a8880);b.box(x-.6,-f,d+.9,x+.6,-.06,d+1.25,0x9a978e);}
+    /* garden wall or hedge out front, gap for the path */
+    const yardWall=()=>{const z=d+3.1,y=.75,c=r();for(const[x0,x1]of[[-w-1,-.8],[.8,w+1]]){if(c<.55)b.box(x0,-f-.3,z-.12,x1,y,z+.12,wall);else if(c<.85)b.box(x0,-f-.3,z-.4,x1,y+.35,z+.4,_gc.set(0x4c6a32).multiplyScalar(.8+r()*.3));}};
     /* bay window or a lean-to garage */
     if(r()<.45){const x=(r()<.5?-1:1)*(w-1.9);b.box(x-1.05,-f,d,x+1.05,.75,d+.75,wall);b.box(x-1,.75,d,x+1,2.15,d+.7,0x2a3440);for(const s of[-1,-.33,.33,1])b.box(x+s-.05,.75,d+.66,x+s+.05,2.15,d+.74,0xe6e3da);b.box(x-1.15,2.15,d,x+1.15,2.35,d+.85,roof);}
-    else if(r()<.5){const s=r()<.5?-1:1,x0=s>0?w:-w-2.9,x1=x0+2.9;b.box(x0,-f,-d+1,x1,2.6,d-1.2,wall);b.box(x0-.1,2.6,-d+.9,x1+.1,2.75,d-1.1,0x5a5a60);b.box(x0+.3,0,d-1.22,x1-.3,2.2,d-1.15,0xd8d8d2);}
-    /* garden wall or hedge out front, gap for the path */
-    {const z=d+3.1,y=.75,c=r();for(const[x0,x1]of[[-w-1,-.8],[.8,w+1]]){if(c<.55)b.box(x0,-f-.3,z-.12,x1,y,z+.12,wall);else if(c<.85)b.box(x0,-f-.3,z-.4,x1,y+.35,z+.4,_gc.set(0x4c6a32).multiplyScalar(.8+r()*.3));}}
+    else if(r()<.5){const s=r()<.5?-1:1,x0=s>0?w:-w-2.9,x1=x0+2.9,X=s>0?x1:x0,cs=Math.cos(B.rot||0),sn=Math.sin(B.rot||0);/* not on a corner, where it'd stand on the pavement of the next street */if([-d+1,0,d-1.2].some(z=>onOtherRoad(B.x+X*cs+z*sn,B.z-X*sn+z*cs,B.y||0,null,2.6)))return void yardWall();b.box(x0,-f,-d+1,x1,2.6,d-1.2,wall);b.box(x0-.1,2.6,-d+.9,x1+.1,2.75,d-1.1,0x5a5a60);b.box(x0+.3,0,d-1.22,x1-.3,2.2,d-1.15,0xd8d8d2);}
+    yardWall();
   },
   /* Norvale's chalets: stone below, dark timber above, a balcony or two, and a broad low roof under a foot of snow. The gable faces the road */
   chalet(b,B,r,far){const w=B.w/2,d=B.d/2,seed=r(),fl=B.h>13?4:B.h>9.8?3:2,H=2.75+(fl-1)*2.55,tim=new THREE.Color(_p(r,[0x5a3a26,0x6b4529,0x4a3020,0x7a5230,0x553523])),sn=new THREE.Color(.70,.745,.82),beam=0x3c2718,f=B.fd||1.5,rise=w*.42,ov=1.15,of=1.75,yR=H+rise;

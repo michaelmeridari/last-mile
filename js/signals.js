@@ -19,7 +19,7 @@ const armOf=(S,e,dir)=>S.arms.find(a=>a.e===e&&a.dir===dir);
   /* posts with a head at the stop line on the left, and another across the junction */
   const P_=[];for(const S of SIGS)for(const a of S.arms){const h=a.e.r.half+.75,yaw=Math.atan2(-a.tx,-a.tz);
     /* where two roads meet at a sharp angle that spot can be in the middle of the other one: then a bit further out, or not at all */
-    const put=(x,z,sx,sz,y)=>{for(let q=0;q<13;q++){const X=x+sx*(h+q*.5),Z=z+sz*(h+q*.5),r=roadAt(X,Z,y);if(!r||r.d>r.r.half+.3){P_.push({a,x:X,z:Z,y:y+.14,yaw});return;}}};
+    const put=(x,z,sx,sz,y)=>{for(let q=0;q<13;q++){const X=x+sx*(h+q*.5),Z=z+sz*(h+q*.5),r=!onOtherRoad(X,Z,y);if(r){P_.push({a,x:X,z:Z,y:y+.14,yaw});return;}}};
     put(a.x,a.z,a.tz,-a.tx,a.y);const f=a.stop*2-1.6;put(a.x+a.tx*f,a.z+a.tz*f,-a.tz,a.tx,S.n.y);}
   const g=new GB();g.tube([0,0,0],[0,2.3,0],.055,.055,8,0x55585c);g.box(-.17,2.2,-.12,.17,3.22,.10,0x15161a,true);g.box(-.23,2.14,-.125,.23,3.28,-.10,0x0c0d10,true);for(let k=0;k<3;k++)g.tube([0,2.42+k*.3,.10],[0,2.42+k*.3,.24],.125,.125,12,0x15161a);
   const o=new THREE.Object3D(),post=new THREE.InstancedMesh(g.build(),furnMat,Math.max(1,P_.length));post.frustumCulled=false;post.castShadow=true;

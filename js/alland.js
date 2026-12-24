@@ -24,6 +24,21 @@ TILE_HOOKS.push({*build(ti,tj){const L=ALR_AT.get(ti+','+tj);if(!L)return null;c
   let c=0;for(const q of L)for(const s of[-1,1]){if(++c%22===0)yield;const a=row(q,q.i-1,s),b=row(q,q.i,s);for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;s>0?idx.push(A,B,C,B,D,C):idx.push(A,C,B,B,C,D);}}
   const m=new THREE.Mesh(alGeo(pos,col,aF,idx),terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
 
+/* ---- 1b. a low wall of field stone, wherever the ground falls away beside the long road and the two that come up to it (N5, S5) ----
+   Worked out as each tile's laid, since some of those tiles are in Norvale and Dalmalio and may be there before this country is */
+{const NEED=new Map(),memo=(r,s,i,k,f)=>{let M=NEED.get(r);if(!M)NEED.set(r,M=new Map());const q=i*4+(s>0?2:0)+k;let v=M.get(q);if(v===undefined)M.set(q,v=f());return v;},
+  need=(r,s,i)=>{const p=r.pts[i];return!!p&&!p.br&&memo(r,s,i,0,()=>{const g=e=>p.y-groundH(p.x-p.tz*s*(r.half+e),p.z+p.tx*s*(r.half+e));return g(4.5)>2.2||g(7)>2.8||g(12)>5;});},
+  open=(r,s,i)=>memo(r,s,i,1,()=>{const p=r.pts[i],x=p.x-p.tz*s*(r.half+1.4),z=p.z+p.tx*s*(r.half+1.4),q=roadAt(x,z,p.y);return!(q&&q.r!==r&&q.d<q.r.half+1.6&&Math.abs(q.y-p.y)<3)&&!alBldAt(x,z,.4)&&!POSTS.some(q=>Math.hypot(q.x-x,q.z-z)<17);}),
+  on=(r,s,i)=>{const p=r.pts[i];if(!p||p.br||r.taper)return false;for(let k=-2;k<=2;k++)if(need(r,s,i+k))return open(r,s,i);return false;};
+ TILE_HOOKS.push({*build(ti,tj){const L=ALR_AT.get(ti+','+tj);if(!L)return null;const ox=ti*TILE,oz=tj*TILE,g=new GB();let c=0;
+  for(const q of L){const r=q.r;if(r.cls!=='b'&&r.cls!=='a'&&r.cls!=='algrav')continue;if(++c%8===0)yield;for(const s of[-1,1]){if(!on(r,s,q.i-1)||!on(r,s,q.i))continue;
+    const k=q.i,a=r.pts[k-1],b=r.pts[k],nv=a.x<ALB.x0,dm=!nv&&a.z>ALB.z1,C=nv?STONE:dm?0x968d77:0x928874,C2=nv?STONE2:dm?0x8a816c:0x7f7666,TOP=nv?SNOWC:dm?0xd8cdb0:0xa79d89,v=hash2(k,s+5)*.07,v2=hash2(k+1,s+5)*.07,I=.74,O=1.2,at=(p,o,y)=>[p.x-p.tz*s*(r.half+o)-ox,p.y+y,p.z+p.tx*s*(r.half+o)-oz],quad=(A,B,C,D,c)=>s>0?g.quad(A,B,C,D,c):g.quad(B,A,D,C,c);
+    quad(at(b,I,-.5),at(a,I,-.5),at(a,I+.05,.74+v),at(b,I+.05,.74+v2),C);quad(at(a,O,-3),at(b,O,-3),at(b,O-.05,.74+v2),at(a,O-.05,.74+v),C);quad(at(b,I+.05,.74+v2),at(a,I+.05,.74+v),at(a,O-.05,.74+v),at(b,O-.05,.74+v2),TOP);
+    if(nv){quad(at(b,I,.73+v2),at(a,I,.73+v),at(a,I+.1,.84+v),at(b,I+.1,.84+v2),TOP);quad(at(b,I+.1,.84+v2),at(a,I+.1,.84+v),at(a,O,.78+v),at(b,O,.78+v2),TOP);}
+    if(!on(r,s,k-2))quad(at(a,I,-.5),at(a,O,-.5),at(a,O-.05,.74+v),at(a,I+.05,.74+v),C2);if(!on(r,s,k+1))quad(at(b,O,-.5),at(b,I,-.5),at(b,I+.05,.74+v2),at(b,O-.05,.74+v2),C2);
+    const id=s>0?'wa':'wb';if(!q[id]){q[id]=1;const o=s*(r.half+.97),ax=a.x-a.tz*o,az=a.z+a.tx*o,bx=b.x-b.tz*o,bz=b.z+b.tx*o;addRect((ax+bx)/2,(az+bz)/2,.24,Math.hypot(bx-ax,bz-az)/2+.2,Math.atan2(bx-ax,bz-az),Math.min(a.y,b.y)-2.5,Math.max(a.y,b.y)+3);}}}
+  if(!g.k)return null;const m=new THREE.Mesh(g.build(),stoneMat);m.userData.own=true;m.castShadow=GFX.q>=2;m.receiveShadow=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});}
+
 /* ---- 2. finer squares, 5 m, over the coarse ground: river, canyon, dunes, the edge of the lake ---- */
 TILE_HOOKS.push({*build(ti,tj){const ox=ti*TILE,oz=tj*TILE;if(ox<38500||ox>=54500||oz<-37500||oz>=-24500)return null;const S=5,n=TILE/S,E=new Float32Array((n+1)*(n+1));let any=false;
   {let hit=false;for(let j=0;j<=10&&!hit;j++)for(let i=0;i<=10;i++){alRaw(ox+i*50,oz+j*50);if(ALF.e<72){hit=true;break;}}if(!hit)return null;yield;}
