@@ -90,7 +90,7 @@ function updateLands(now){ODD.k++;const x=bodyX(),z=bodyZ(),t0=performance.now()
   const ms=now?120:LWT.on?40:miss?25:4;
   for(const k in LANDS){const L=LANDS[k];if(L.on&&!L.ran&&L.txt){if(landRun(L)){LWT.scan=0;}break;}}
   /* what you're nearly standing in comes before anything else, and all of it now */
-  if(miss&&!LWT.on)for(const s of LREADY.slice())if(s.x!==undefined&&Math.abs(s.x-x)<s.must&&Math.abs(s.z-z)<s.must)stepRun(s,true);
+  if(miss&&!LWT.on)for(const s of LREADY.slice())if(s.x!==undefined&&(!s.land||landReady(s.land))&&Math.abs(s.x-x)<s.must&&Math.abs(s.z-z)<s.must)stepRun(s,true);
   while(LREADY.length){const s=LREADY[0],a=performance.now();stepRun(s,false);const e=performance.now();if(e-a>LWT.longest)LWT.longest=e-a;if(e-t0>ms)break;}
   if(LWT.on)landCoverTick();}
 /* what the loading bar says while that's going on */
