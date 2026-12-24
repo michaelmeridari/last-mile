@@ -173,9 +173,9 @@ function slRunTick(dt,ds){const r=SLD.run,S=SLD.S;if(!r)return;r.ft-=dt;const L=
     if(r.t0){const l=r.t0-TT();if(l>12||l<-6){r.t0=0;return;}const n=Math.ceil(l);if(n!==r.beep&&n<=3&&n>0){r.beep=n;sfx('race-beep',.7);}if(l<=0){r.stage='go';r.t=-l;sfx('ski-go',.7);SLD.hook=false;SLD.going=true;SLD.v=1.6;SLD.vx=-Math.sin(SLD.yaw)*1.6;SLD.vz=-Math.cos(SLD.yaw)*1.6;SLD.prog=0;}}return;}
   if(r.stage==='go'){r.t+=dt;const q0=SLD.prog-ds,q=SLD.prog;[.25,.5,.75].forEach((k,i)=>{if(q0<L*k&&q>=L*k&&r.sp[i]===undefined){r.sp[i]=r.t;const b=SLBEST.sp&&SLBEST.sp[S.k]?SLBEST.sp[S.k][i]:0;r.flash=b?(r.t<=b?'-':'+')+Math.abs(r.t-b).toFixed(1):slTime(r.t);r.good=b?r.t<=b:1;r.ft=3;}});
     if(q>=L){r.stage='done';r.fin=Math.round(r.t*100)/100;SLD.done=9;sfx('race-cheer',.6);const md=S.med.find(m=>r.fin<=m[1]),was=SLBEST.t[S.k],pb=!was||r.fin<was;r.medal=md?md[0]:'';if(pb){SLBEST.t[S.k]=r.fin;(SLBEST.sp=SLBEST.sp||{})[S.k]=r.sp.slice();slSave();}
-      if(r.kind==='t'){r.result=md?md[0].toUpperCase():'HOME';note(S.app,'Round in '+slTime(r.fin)+'. '+(md?md[0]+' medal!':'Bronze is '+slTime(S.med[2][1]).slice(0,-3))+(pb&&was?' Your best yet':''));}}
+      if(r.kind==='t'){r.result=md?md[0].toUpperCase():'HOME';note(S.app,'Round in '+slTime(r.fin)+'. '+(md?md[0]+' medal!':'Bronze is '+slTime(S.med[2][1]).slice(0,-3))+(pb&&was?' Your best yet':''));sportPrize('Sled run',r.medal,pb&&was);}}
     return;}
-  r.end=(r.end||0)+dt;if(r.kind==='d'&&!r.told){const m=slRival(),d=m&&m.s.sd.d;if(d&&d.fin){r.told=1;const won=r.fin<=d.fin;r.result=won?'YOU WON':m.name.toUpperCase()+' WON';note(S.app,(won?'You beat '+m.name+' by ':m.name+' beat you by ')+Math.abs(r.fin-d.fin).toFixed(1)+' seconds');r.end=0;}else if(!m||r.end>90){r.told=1;r.result='HOME';r.end=0;}}
+  r.end=(r.end||0)+dt;if(r.kind==='d'&&!r.told){const m=slRival(),d=m&&m.s.sd.d;if(d&&d.fin){r.told=1;const won=r.fin<=d.fin;r.result=won?'YOU WON':m.name.toUpperCase()+' WON';note(S.app,(won?'You beat '+m.name+' by ':m.name+' beat you by ')+Math.abs(r.fin-d.fin).toFixed(1)+' seconds');racePrize('Sled race',won);r.end=0;}else if(!m||r.end>90){r.told=1;r.result='HOME';r.end=0;}}
   else if(r.end>9)SLD.run=null;}
 
 /* ================= driving ================= */

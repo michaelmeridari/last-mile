@@ -22,7 +22,8 @@ const CG=new Map(),CGS=40;
 function addCol(c,rad){for(let a=Math.floor((c.x-rad)/CGS);a<=Math.floor((c.x+rad)/CGS);a++)for(let b=Math.floor((c.z-rad)/CGS);b<=Math.floor((c.z+rad)/CGS);b++){const k=a+','+b;let l=CG.get(k);if(!l)CG.set(k,l=[]);l.push(c);}}
 /* y0, y1: only solid between those heights, for things like bridge parapets with a road underneath */
 function addRect(x,z,hw,hd,rot,y0,y1){addCol({t:1,x,z,hw,hd,y0,y1,co:Math.cos(rot),si:Math.sin(rot)},Math.hypot(hw,hd));}
-function addCirc(x,z,r){addCol({t:0,x,z,r},r);}
+/* y0, y1: how low and how high it's solid. Left out, it's solid at any height: never do that where a road runs underneath */
+function addCirc(x,z,r,y0,y1){addCol({t:0,x,z,r,y0,y1},r);}
 /* roofs: where rain can't fall (buildings, shop awnings, the services canopies) */
 const RG=new Map();
 function addRoof(x,z,hw,hd,rot){const c={x,z,hw,hd,co:Math.cos(rot),si:Math.sin(rot)},rad=Math.hypot(hw,hd);

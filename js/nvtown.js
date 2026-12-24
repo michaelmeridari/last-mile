@@ -10,6 +10,7 @@ const NVSITES={};
 /* n: goes up with every change; m: one bit each for the doors, curtains and taps in these two buildings */
 const NVIN={n:0,m:[0,0,0],inn:null,hall:null,pick:'',t:0,spin:0,sv:0,cold:0};
 try{NVIN.pick=localStorage.getItem('lm-inn')==='norvale'?'norvale':'';}catch(_){}
+if(NVIN.pick&&HOWN.home){HOWN.home='';saveHomes();}   /* asked for the hotel while a home still came first: the hotel it is */
 const nvFlip=(k,i)=>{NVIN.n=Math.min(1e9,NVIN.n+1);NVIN.m[k]^=1<<i;};
 /* a plot w by d (half sizes) beside a street, as near (tx,tz) as there's room for one */
 function nvPlot(tx,tz,w,d,gaps,o){o=o||{};const c=[],T=PLACES.find(p=>p.name==='Varnholt');if(!T)return null;

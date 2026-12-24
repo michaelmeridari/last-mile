@@ -77,6 +77,10 @@ function shiftPay(what,pay){P.cash+=pay;ledger(what,pay);loanCut(pay);note('Bank
 /* everything the crew did while you were on. You each get all of it: it's no worse working with somebody */
 /* what a job in the world is worth against the little numbers it's scored in (those stay small, so they fit in what's sent to your mate) */
 const SHIFT_X=10;
+/* prize money for the timed things: skiing, the sleds, the horses. md: 'Gold', 'Silver', 'Bronze' or '' ; pb: better than your last best */
+const PRIZE={Gold:600,Silver:400,Bronze:250,'':100};
+function sportPrize(what,md,pb){const p=PRIZE[md||'']+(pb?150:0);P.cash+=p;ledger(what+(md?', '+md.toLowerCase():''),p);loanCut(p);note('Bank','£'+p+' · '+what+(md?', '+md.toLowerCase():'')+(pb?', and your best yet':''));}
+function racePrize(what,won){const p=won?400:150;P.cash+=p;ledger(what,p);loanCut(p);note('Bank','£'+p+' · '+what+(won?', first':', second'));}
 function shiftSum(S){let n=0,q=0,pay=0,tip=0,lost=0,top=null;for(const[i,r]of S.res){if((S.born[i]||0)<S.since-60)continue;if(r.lost)lost++;else{n++;q+=r.q;if(!top||r.q>top.q)top={i,q:r.q};}pay+=r.pay;tip+=r.tip;}
   return{n,lost,pay:Math.round((pay+tip)*SHIFT_X),tip:Math.round(tip*SHIFT_X),q:n+lost?q/(n+lost):0,top:top?shiftTicket(S,top.i):null};}
 const starTxt=q=>{const s=clamp(Math.round(q/20),1,5);return'★★★★★'.slice(0,s)+'☆☆☆☆☆'.slice(s);};

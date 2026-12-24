@@ -416,7 +416,7 @@ TILE_HOOKS.push({build(ti,tj){
   if(!items.length&&!p.k)return null;
   const g=new THREE.Group();g.position.set(ox,0,oz);plantAll(items,g,ox,oz);
   if(p.k){const m=new THREE.Mesh(p.build(),floraMat);m.userData.own=true;m.castShadow=GFX.q>=2;g.add(m);}
-  if(!_solidTiles.has(k)){_solidTiles.add(k);for(const it of items)if(!/bush|gorse/.test(it.kind)&&nearRoad(it.x,it.z,16))addCirc(it.x,it.z,it.kind==='rock'||it.kind==='srock'?it.size*.7:.4);}
+  if(!_solidTiles.has(k)){_solidTiles.add(k);for(const it of items)if(!/bush|gorse/.test(it.kind)&&nearRoad(it.x,it.z,16))addCirc(it.x,it.z,it.kind==='rock'||it.kind==='srock'?it.size*.7:.4,it.y-3,it.y+9);}
   g.userData.flora=true;return g;}});
 /* industrial yard clutter as one more tile hook */
 const YARDT=new Map();for(const b of YARD_BITS)bucket(YARDT,b.x,b.z,b);

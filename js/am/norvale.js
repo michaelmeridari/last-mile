@@ -64,12 +64,14 @@ const nvSnowy=y=>smooth(100,240,y);
 function nvHeld(x,z,h,m){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));if(!l)return h;let hi=1e9,lo=-1e9,cap=1e9,near=1e9,ny=0,nb=0;
   for(let i=0;i<l.length;i++){const s=l[i];if(s.sl&&SLOFF)continue;let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,d2=ex*ex+ez*ez,R=s.half+58;if(d2>R*R)continue;const e=Math.sqrt(d2)-s.half,y=s.ay+t*s.dy-.24;
     if(s.br){if(e<1.2&&y+.14<cap)cap=y+.14;continue;}      /* under a viaduct the ground is left alone, short of coming through the deck */
-    if(s.tun){if(e<3)lo=Math.max(lo,y+8.6);continue;}
+    if(s.tun){if(e<(m>5?m+3:3))lo=Math.max(lo,y+8.6);continue;}      /* the big triangles of the ground mesh reach further, so they're held up further out */
     if(e<near){near=e;ny=y;nb=s.half;}const u=e<m?y:y+NV_UP*(e-2);if(u<hi)hi=u;const b=y-NV_DN*Math.max(0,e-1.6);if(b>lo&&e<50)lo=b;if(e<m&&y<cap)cap=y;}
   h=Math.min(Math.max(lo,Math.min(h,hi)),cap);if(m>5&&near<m+1)h-=(m<20?.8:1.3)*smooth(m+1,m-5,near);
   /* beside the road, the snow the plough has pushed up */
   else if(m<5&&near<3)h=lerp(ny+.2+.5*nvSnowy(ny)*smooth(.7,1.35,near)*smooth(2.9,1.8,near),h,smooth(2,3,near));
   return h;}
+/* the lowest anything of the ground's may hang here: just over the roof of a tunnel, if there's one below */
+function nvTunTop(x,z,m){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));let top=-1e9;if(l)for(const s of l){if(!s.tun)continue;let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;if(Math.hypot(s.ax+t*s.dx-x,s.az+t*s.dz-z)-s.half<m)top=Math.max(top,s.ay+t*s.dy+8.2);}return top;}
 /* how far it is to the edge of the nearest road or railway in Norvale (negative on it), or 60 */
 function nvEdge(x,z){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));let m=60;if(l)for(let i=0;i<l.length;i++){const s=l[i];if(s.tun||s.sl&&SLOFF)continue;let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,e=Math.sqrt(ex*ex+ez*ez)-s.half;if(e<m)m=e;}return m;}
 /* is it well inside the strips of ground drawn beside the roads (alps.js)? They reach 34 m from the edge, and stop

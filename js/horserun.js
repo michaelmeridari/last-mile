@@ -43,12 +43,12 @@ function hrunTick(dt){const r=HRUN.run,q=HSS[HO.me];if(!r)return;if(!q){hrunOver
   if(r.stage==='go'){r.t+=dt;const n=HTK.near(q.x,q.z);if(!n||n.d>16){if((r.off+=dt)>9){hrunOver('That round\'s over: you\'re a long way off the track');return;}}else{r.off=0;const d=((n.s-r.ls+HTK.len*1.5)%HTK.len)-HTK.len/2;if(Math.abs(d)<26){const s0=r.s;r.s=Math.max(r.s,r.s+d);if(d>0||true)r.ls=n.s;if(d<0)r.s=s0+d;
         HRSPLIT.forEach((f,i)=>{const p=f*HTK.len;if(s0<p&&r.s>=p&&!r.sp[i]){const t=r.t-(r.kind==='t'?r.jumps*HRJ:0);r.sp[i]=t;const b=HRBEST.sp&&r.kind==='t'?HRBEST.sp[i]:0;r.flash=b?(t<=b?'-':'+')+Math.abs(t-b).toFixed(2):skTime(t);r.good=b?t<=b:1;r.ft=2.6;}});
         if(r.s>=HTK.len+1.6)hrunDone(r);}}}
-  if(r.stage==='done'&&r.kind==='d'){const m=hrunMate(),d=m&&m.s.ho.run;r.since=(r.since||0)+dt;if(d&&d.fin&&!r.told){r.told=1;const won=r.fin<=d.fin;note('Hawthorn Stables',(won?'You beat '+m.name+' by ':m.name+' beat you by ')+Math.abs(r.fin-d.fin).toFixed(2)+' seconds');if(won)sfx('race-cheer',.7);r.result=won?'YOU WON':m.name.toUpperCase()+' WON';}
+  if(r.stage==='done'&&r.kind==='d'){const m=hrunMate(),d=m&&m.s.ho.run;r.since=(r.since||0)+dt;if(d&&d.fin&&!r.told){r.told=1;const won=r.fin<=d.fin;note('Hawthorn Stables',(won?'You beat '+m.name+' by ':m.name+' beat you by ')+Math.abs(r.fin-d.fin).toFixed(2)+' seconds');racePrize('Horse race',won);if(won)sfx('race-cheer',.7);r.result=won?'YOU WON':m.name.toUpperCase()+' WON';}
     else if(!r.told&&r.since>1&&(!d||r.since>120)){r.told=1;r.result='FINISHED';}if(r.told&&(r.end=(r.end||0)+dt)>8)HRUN.run=null;}
   else if(r.stage==='done'&&(r.end=(r.end||0)+dt)>8)HRUN.run=null;}
 function hrunDone(r){r.stage='done';r.fin=Math.max(20,Math.round((r.t-(r.kind==='t'?r.jumps*HRJ:0))*100)/100);sfx('race-cheer',.6);const h=horseName(HO.me);
   if(r.kind==='t'){const md=HR_MEDALS.find(m=>r.fin<=m[1]),was=HRBEST.t,pb=!was||r.fin<was;r.medal=md?md[0]:'';r.result=md?md[0].toUpperCase():'FINISHED';if(pb){HRBEST.t=r.fin;HRBEST.j=r.jumps;HRBEST.h=HORSES[HO.me].id;HRBEST.sp=r.sp.slice();hrunSave();}
-    note('Hawthorn Stables',h+', once round in '+skTime(r.fin)+(r.jumps?', with '+r.jumps+' jump'+(r.jumps>1?'s':''):'')+'. '+(md?md[0]+' medal!':'Bronze is '+skTime(HR_MEDALS[2][1]).replace('.00',''))+(pb&&was?' Your best yet':''));}
+    note('Hawthorn Stables',h+', once round in '+skTime(r.fin)+(r.jumps?', with '+r.jumps+' jump'+(r.jumps>1?'s':''):'')+'. '+(md?md[0]+' medal!':'Bronze is '+skTime(HR_MEDALS[2][1]).replace('.00',''))+(pb&&was?' Your best yet':''));sportPrize('Timed round',r.medal,pb&&was);}
   else{if(!HRBEST.d||r.fin<HRBEST.d){HRBEST.d=r.fin;hrunSave();}const m=hrunMate();if(m&&!m.s.ho.run.fin)toast('First back to the gate!');}}
 
 /* ---- the small screen in the corner, only while you're on the clock ---- */
