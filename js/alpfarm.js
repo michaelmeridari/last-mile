@@ -47,7 +47,7 @@ soon(at,function*(){const S=1.5,[cx,cz]=AF.c,R=AF.r,n=Math.ceil(2*R/S)+1,x0=cx-R
 const bells=(p,x,y,z,n)=>{for(let k=0;k<n;k++){const q=x-n*.13+.13+k*.26,s=1.15-k*.1;p.box(q-.035*s,y-.12*s,z-.01,q+.035*s,y+.04,z+.01,[0xa83a30,0x2c4a68,0x2f5a4a][k%3],true);p.tube([q,y-.12*s,z],[q,y-.30*s,z],.05*s,.095*s,10,0xc09a48);p.tube([q,y-.29*s,z],[q,y-.34*s,z],.022*s,.022*s,6,0x8a6a2a,true);}};
 const SN2=0xcfd8e6,hay=(C,x,y,z)=>C.setRGB(.60,.50,.27).multiplyScalar(.62+.55*vnoise(x*11+30,y*13+z*9));
 const bale=(p,x,y,z,ry)=>{const m=new THREE.Matrix4().makeRotationY(ry||0).setPosition(x,y+.21,z);p.geo(new THREE.BoxGeometry(.98,.42,.50),hay,m);for(const o of[-.22,.22])for(const e of[-.255,.255]){const v=new THREE.Vector3(o,0,e).applyMatrix4(m);p.box(v.x-.012,y,v.z-.012,v.x+.012,y+.425,v.z+.012,0x9a4a2a,true);}};
-soon(at,function*(){const p=new GB(),q=new GB(true),B=[19,-14],r=mulberry(77),H=2.75,D=8,RE=0x7a2430,CR=0xe6dcc6;
+soon(at,function*(){const p=new GB(),q=new GB(true),B=[19,-14],r=mulberry(77),H=2.75,D=8,RE=0x8a2a3a,CR=0xe6dcc6;
   /* a: from the east end, b: back from the front wall */
   const fr=g=>g.at(B[0],0,B[1],Math.PI);fr(p);
   p.box(0,-1.2,0,19,.02,D,0x6a5a48);p.box(-.15,-1.4,-.15,19.15,.34,-.0,0x77726a);p.box(-.15,-1.4,0,0,.34,D+.15,0x77726a);p.box(19,-1.4,0,19.15,.34,D+.15,0x77726a);p.box(-.15,-1.4,D,19.15,.34,D+.15,0x77726a);
@@ -77,7 +77,9 @@ soon(at,function*(){const p=new GB(),q=new GB(true),B=[19,-14],r=mulberry(77),H=
   for(let n=0;n<4;n++){const b=hyCanvas(1.02,.34,384,128,.22),[u]=HSITE.alp.box(n),[x,z]=W(u,-13.965);b.m.position.set(x,Y+.72,z);b.m.rotation.y=rot;own(b.m);AFB.boards.push(b);solid(u-1.8,u+1.8,-22,-13.88);}
   {const l=new GB(),L=[[3.9,2.35,-12.95],[11.1,2.35,-12.95],[16.8,2.2,-15]];for(const[u,y,v]of L){l.cbox(u,y,v,.13,.19,.13,0xffffff,true);const o=new THREE.Mesh(new THREE.PlaneGeometry(9,9),poolMat);o.rotation.x=-Math.PI/2;const[x,z]=W(u,v+.6);o.position.set(x,Y+.04,z);o.renderOrder=2;own(o);POOLS.add(o);}for(let n=0;n<4;n++)l.box(2.1+n*3.6-.2,2.5,-17.4,2.1+n*3.6+.2,2.56,-16.8,0xffffff,true);put(l,lampHeadMat,false);}
   solid(14.6,19,-22,-18.0);solid(18.88,19.1,-22,-14);solid(14.55,14.75,-22,-14);for(let k=1;k<5;k++){const[x,z]=W(19-lerp(.12,18.88,k/5),-12.97);addCirc(x,z,.12);}
-  {const[x,z]=W(9.5,-17.5);addRoof(x,z,9.9,5.4,rot);}HO.sig='';});
+  {const[x,z]=W(9.5,-17.5);addRoof(x,z,9.9,5.4,rot);}
+  /* the same small lights as the house has, along the front of it */
+  {const g=new THREE.Group();g.position.set(AF.x,Y,AF.z);g.rotation.y=rot;nvLights({g},[0,1,2,3,4,5].map(k=>[lerp(.12,18.88,k/5),2.62,-12.80]),.13);own(g);}HO.sig='';});
 /* ================= 3. the yard and the paddock ================= */
 /* a rail with snow along the top: posts every couple of metres, two bars. On whatever ground there is */
   AFB.fence=(p,P_)=>{for(let i=1;i<P_.length;i++){const[a,b]=P_[i-1],[c,d]=P_[i],n=Math.max(1,Math.round(Math.hypot(c-a,d-b)/2.6));let l=null;for(let k=0;k<=n;k++){const u=lerp(a,c,k/n),v=lerp(b,d,k/n),y=gY(u,v);p.tube([u,y-.6,v],[u,y+1.22,v],.075,.065,7,LT);p.tube([u,y+1.22,v],[u,y+1.31,v],.085,.04,7,SN2,true);
