@@ -58,7 +58,7 @@ function drawCrew(){
   const mk=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e;},btn=(s,f,c)=>{const b=mk('button','tog'+(c?' '+c:''),s);b.type='button';b.onclick=e=>{e.stopPropagation();f();CREW.sig='';drawCrew();};return b;},card=h=>{const c=mk('div','c');c.append(mk('div','h',h));el.append(c);return c;};
   el.innerHTML=BACK;
   {const c=card('RIDING WITH');if(!COOP.mates.size)c.append(mk('div','',COOP.web||COOP.link?'Just you at the moment':'You\'re on your own in this copy'));
-    for(const m of COOP.mates.values()){const r=mk('div','row'),a=mk('b','',m.name),d=mk('i','dot');d.style.background='#'+BIKECOLS[m.col][1].toString(16).padStart(6,'0');a.prepend(d);r.append(a,mk('span','dim',mateWhere(m)));c.append(r);}
+    for(const m of COOP.mates.values()){const r=mk('div','row'),a=mk('b','',m.name),d=mk('i','dot');d.style.background='#'+BIKECOLS[m.col][1].toString(16).padStart(6,'0');a.prepend(d);r.append(a,mk('span','dim',natSay(m.s.raw)+mateWhere(m)));c.append(r);}
     if(COOP.web&&COOP.mates.size){const r=mk('div','row');r.append(btn('Send a message',()=>{MSG.view='mates';openApp('msg');},'wide'),btn('Leave crew',()=>{useCrew(freshCrew());note('Crew','You\'re riding on your own again');}));c.append(r);}}
   if(CREW.tip)el.append(mk('div','tipb',CREW.tip));
   if(!COOP.web){const c=card('CO-OP');c.append(mk('div','dim',COOP.link?'Everyone with this copy open shares the same roads. Nothing to set up.':'Riding together works on the Last Mile website.'));el.scrollTop=top;return;}

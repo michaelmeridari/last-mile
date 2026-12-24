@@ -60,7 +60,10 @@ landFiles('norvale',['js/nvmall.js','js/nvhotel.js'],{nvInn:()=>false});
 /* one of the bays outside the hotel */
 function nvBay(k){const S=NVSITES.nvinn,s=S&&S.court;if(!s)return S?{x:S.front.x,z:S.front.z,yaw:Math.atan2(-S.ox,-S.oz)}:hotelBay(k);const u=s.sd*(12.2+(k%4)*2.1),v=.9;return{x:s.x+s.oz*u+s.ox*v,z:s.z-s.ox*u+s.oz*v,yaw:Math.atan2(-s.ox,-s.oz)};}
 function buildNvTown(){if(NVSITES.nvhall)soon({land:'norvale'},function*(){NVIN.hall=yield*buildNvHall();});if(NVSITES.nvinn)soon({land:'norvale'},function*(){NVIN.inn=yield*buildNvInn();});
-  if((NVIN.pick==='dalmalio'||NVSITES.nvinn&&NVIN.pick&&visaOk())&&!myHome()){const b=NVIN.pick==='dalmalio'?dmInnBay(((P.room||1)-1)%4):nvBay(((P.room||1)-1)%4);P.pos.set(b.x,surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw});}}
+  startBay();}
+/* put the bike outside whichever hotel abroad you wake up in, before the game's begun, so the land there is what gets built. false: it's the Lantern, or your own home */
+function startBay(){
+  if((NVIN.pick==='dalmalio'||NVSITES.nvinn&&NVIN.pick&&visaOk())&&!myHome()){const b=NVIN.pick==='dalmalio'?dmInnBay(((P.room||1)-1)%4):nvBay(((P.room||1)-1)%4);P.pos.set(b.x,surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw});return true;}return false;}
 
 /* a carved, painted board: cream or gold letters on a dark ground with a border */
 const nvPaint=(t,sub,bg,fg,w,h,ed)=>canTex(1024,Math.round(1024*h/w),(c,W_,H_)=>{c.fillStyle=bg;c.fillRect(0,0,W_,H_);c.strokeStyle=ed||fg;c.lineWidth=H_*.035;c.strokeRect(H_*.06,H_*.06,W_-H_*.12,H_*.88);c.lineWidth=H_*.012;c.strokeRect(H_*.12,H_*.12,W_-H_*.24,H_*.76);

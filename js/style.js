@@ -1,7 +1,7 @@
 /* ---------- what you look like: clothes, helmets, hair, and the shops that sell them ----------
    A look is ten small numbers, in this order. It's all your mate gets sent (key `a` in coop.js), so only ever add
    to the end of the lists below: the numbers are places in them. */
-const LOOKS_={sex:0,jacket:1,trousers:2,gloves:3,helmet:4,cut:5,hue:6,beard:7,cap:8,eyes:9,scarf:10,pack:11};
+const LOOKS_={sex:0,jacket:1,trousers:2,gloves:3,helmet:4,cut:5,hue:6,beard:7,cap:8,eyes:9,scarf:10,pack:11,skin:12};
 const stC=(r,g,b)=>g===undefined?new THREE.Color(r):new THREE.Color(r,g,b);
 /* jackets. b: main colour, k: trim, r: cuffs and hem, c: [collar, its lining], m: zip or buttons,
    t(x,y,z): colour of a spot on the body (hem 0, waist .10, shoulders .40), s(t,x,z): on a sleeve, t metres down from the shoulder (elbow .30, cuff .54).
@@ -87,10 +87,12 @@ const HUES=[{n:'Brown',c:0x4a3222,p:0},{n:'Black',c:0x1c1a1c,p:0},{n:'Grey',c:0x
   {n:'Platinum',c:0xe4dcc4,p:15,w:0x8a7450},{n:'Auburn',c:0x6e2a1a,p:12},{n:'Pink',c:0xe0709c,p:18,w:0x5a3a2c},{n:'Teal',c:0x1f8f90,p:18,w:0x3a2a22},{n:'Violet',c:0x6a48a8,p:18,w:0x34262a},{n:'Blue',c:0x2f62b8,p:18,w:0x2c2624},{n:'Post box',c:0xc02a24,p:18,w:0x4a2820},...WINTER_HUES];
 const BEARDS=[{n:'Clean shaven',p:0},{n:'Stubble',p:0,d:'Two days, on purpose'},{n:'Moustache',p:12,d:'Makes a statement'},{n:'Short beard',p:12,d:'Trimmed'},{n:'Big beard',p:14,d:'Birds may enquire'},{n:'Goatee',p:12,d:'Someone has to'},...WINTER_BEARDS];
 const CAPS=[{n:'No cap',p:0},{n:'Courier cap',p:0,d:'In your bike\'s colour'},...WINTER_CAPS,...DM_CAPS];
-const SEXES=['m','w'],LOOK_N=[2,JACKETS.length,TROUSERS.length,GLOVES.length,HELMETS.length,CUTS.length,HUES.length,BEARDS.length,CAPS.length,4,SCARVES.length,PACKS.length];
+/* skin. The first is the one everybody had before there was a choice: old saves and old copies of the game fall back to it */
+const SKINS=[['Rosy',.86,.64,.50],['Fair',.93,.75,.63],['Olive',.76,.56,.38],['Tan',.62,.41,.26],['Brown',.44,.275,.175],['Deep brown',.285,.175,.115]];
+const SEXES=['m','w'],LOOK_N=[2,JACKETS.length,TROUSERS.length,GLOVES.length,HELMETS.length,CUTS.length,HUES.length,BEARDS.length,CAPS.length,4,SCARVES.length,PACKS.length,SKINS.length];
 /* the hair you could pick before there was a barber (HAIRDOS in courier.js): cut, colour, eyes, and who it was drawn for */
 const OLDHAIR=[[0,0,0,0],[1,1,0,0],[0,2,1,0],[2,3,2,1],[3,4,2,1],[4,5,1,1],[5,1,3,1]];
-const oldLook=h=>{const o=OLDHAIR[h]||OLDHAIR[0];return[o[3],0,0,0,0,o[0],o[1],0,1,o[2],0,0];};
+const oldLook=h=>{const o=OLDHAIR[h]||OLDHAIR[0];return[o[3],0,0,0,0,o[0],o[1],0,1,o[2],0,0,0];};
 /* anything that came from somewhere else gets checked: whole numbers in range, and the old hair number if there's nothing better */
 function lookOk(a,h){const d=oldLook(h||0);return d.map((q,i)=>{const v=Array.isArray(a)?a[i]:null;return typeof v==='number'&&v>=0&&v<LOOK_N[i]?Math.floor(v):q;});}
 
