@@ -260,6 +260,8 @@ function alPlaces(add,way){for(const[k,n,e,no]of ALSIGHTS){const[x,z]=alP(e,no);
 function alMapWater(g,T,sc){g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle='#5f9fc0';for(const P of ALTHREAD){g.lineWidth=Math.max(sc>14?.5:1.1,9/sc);g.beginPath();P.forEach((p,i)=>{const[a,b]=T(p.x,p.z);i?g.lineTo(a,b):g.moveTo(a,b);});g.stroke();}
   for(const[l,c]of[[ALTARN,'#5f9fc0'],[ALLAKE,'#dfe6ea']]){const[a,b]=T(l.x,l.z);g.fillStyle=c;g.beginPath();g.ellipse(a,b,l.rx/sc,l.rz/sc,0,0,7);g.fill();}g.lineCap='butt';}
 
+/* for the wildlife book (js/ttbook.js adds them): what, and from how far off it counts */
+const ALSEEN={alhorse:['Wild horses',320],alcamel:['Two-humped camels',300],alsheep:['Fat-tailed sheep',160],algoat:['Steppe goats',140],almarmot:['Steppe marmots',60],alcrane:['Dancing cranes',220],aleagle:['A steppe eagle',420]};
 const AL_HELLOS=['Going through? Everybody is. Mind the horses, they\'re not going anywhere.','You\'ve got a face like a long road.','Wind\'s in the west. It was in the west yesterday. We\'re watching it.','If you see a grey horse, that\'s mine. If you see forty, those are mine as well.','Quiet today. It was noisy once. A Tuesday.','You can see my brother\'s house from here. He\'s four hours away. We wave.','No, that\'s not smoke, that\'s a lorry. It\'ll be here by teatime.','Fill up. Then fill the other thing up.','The camel was looking at you. Don\'t take it personally.','It\'s a big sky. You get used to it, and then you don\'t.'];
 /* what the town halls say about it (hallinfo.js). There's no hall here, and no citizens: it's a country for going through */
 const ALHALL={map:'Altanuur',motto:'nearly there',
@@ -308,4 +310,4 @@ function alWoodK(x,z){let k=0;for(const w of ALWOODS){const u=(x-w.x)/w.a,v=(z-w
 
 addLand({k:'altanuur',name:'Altanuur',...ALB,inland:true,flag:[0x1c2c5c,0xd9a441,0x1c2c5c],raw:alRaw,ground:alGround,colour:alColour,sea:(x,z)=>z>-27000?dmSea(x,z):-9e3,top:2900,ownSigns:true,fw:-.3,farS:160,edge:(x,z)=>{const e=alEdge(x,z);if(e<34)return e;alRaw(x,z);return ALF.e<14?0:e;},water:alWater,hall:ALHALL,
   stuck:alStuck,plate:[0x1c2c5c,0xd9a441],roads:altanuurRoads,plots:altanuurPlots,row:()=>null,
-  files:['js/alland.js','js/altown.js','js/ttwild.js','js/alife.js'],stubs:{updateAltanuur(){}}});
+  files:['js/alland.js','js/altown.js','js/ttwild.js','js/ttcars.js','js/alife.js'],stubs:{updateAltanuur(){}}});

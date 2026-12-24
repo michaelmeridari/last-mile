@@ -37,7 +37,7 @@ TILE_HOOKS.push({*build(ti,tj){const ox=ti*TILE,oz=tj*TILE;if(ox<38500||ox>=5450
 /* ---- 3. water. aW: [across -1 to 1, metres along, how white] ---- */
 const ALWM=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x99a8b0,shininess:90,transparent:true,opacity:.95,side:THREE.DoubleSide}),{key:'alwater',uniforms:{uSky:skyU.hor},vert:'attribute vec3 aW;varying vec3 vW;',vertMain:'vW=aW;',frag:'uniform vec3 uSky;varying vec3 vW;',
   color:`{vec2 w=vWP.xz;float px=length(fwidth(w)),nr=smoothstep(3.,.4,px),s=vW.y-uTime*(1.+vW.z*2.),u=vW.x*7.;float a=vn(vec2(u*.7+vn(vec2(s*.05,3.))*3.,s*.24))+.6*vn(vec2(u*1.7,s*.7+4.))+.35*vn(w*2.1+uTime*.6);
-    vec3 V=normalize(cameraPosition-vWP);float fr=pow(1.-clamp(abs(V.y),0.,1.),3.);vec3 c=mix(vec3(.13,.24,.27),vec3(.24,.36,.36),a*.5);c=mix(c,uSky,.14+.60*fr);c*=(.88+.16*a*nr);
+    vec3 V=normalize(cameraPosition-vWP);float fr=pow(1.-clamp(abs(V.y),0.,1.),3.);vec3 c=mix(vec3(.13,.24,.27),vec3(.24,.36,.36),a*.5);c=mix(c,uSky,.06+.46*fr);c*=(.80+.18*a*nr);
     float ed=smoothstep(.72,1.,abs(vW.x)),fo=smoothstep(1.34-vW.z*.8,1.6-vW.z*.6,a);c=mix(c,vec3(.90,.94,.95)*(1.-uNight*.8),fo*(.35+.5*vW.z)*mix(.4,1.,nr));
     diffuseColor.rgb=c*(1.-uNight*.4);diffuseColor.a=mix(.92,.25,ed*ed);}`});
 function alWaterMesh(pos,aw,idx,x,z,far){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aW',new THREE.Float32BufferAttribute(aw,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,ALWM);m.position.set(x,0,z);m.renderOrder=1;return alStat(m,x,z,far);}
@@ -76,7 +76,8 @@ alLater(()=>{const L=ALLAKE,n=96,pos=[0,0,0],e=[500],idx=[],R=[];for(let k=0;k<n
 /* ---- 4. what grows. A name with "bush" in it can be ridden through ---- */
 Object.assign(TREE_MAKERS,{
   /* larch in its autumn gold: soft, thin, and a bit see-through */
-  allarch(r,lo){const p=new Plant(),H=13,B=0x5e4838;p.wood([0,-.6,0],[.1,H-.8,0],.24,.05,B,lo?4:6);const n=lo?3:9;for(let k=0;k<n;k++){const t=k/(n-1),a=k*2.4+r()*.6,q=lo?.05:(1-t)*1.15,R=lo?lerp(2.1,.7,t):lerp(1.75,.5,t);p.clump(Math.cos(a)*q,lerp(lo?4.2:3.4,H-1.1,t),Math.sin(a)*q,R,lo?lerp(2.6,1.7,t):lerp(1.05,1.0,t),R,[0xb8963a,0xa88a34,0x9c9a40][k%3],lo?0:1,r,2.2,13);}if(!lo)for(let k=0;k<7;k++){const a=k*2.1+r(),y=2.3+k*1.25,l=2.0*(1-k/9);p.wood([0,y,0],[Math.cos(a)*l,y-.2,Math.sin(a)*l],.05,.02,B,3);}return p;},
+  allarch(r,lo){const p=new Plant(),H=13,B=0x5e4838,K=[0xc8a240,0xb8963a,0xaaa244,0xd0aa48];p.wood([0,-.6,0],[.1,H-.6,0],.22,.04,B,lo?4:6);if(lo){for(let k=0;k<4;k++){const t=k/3;p.clump(0,lerp(3.8,H-1.6,t),0,lerp(1.75,.55,t),lerp(2.1,1.9,t),lerp(1.75,.55,t),K[k],0,r,2.0,13);}return p;}
+    for(let k=0;k<30;k++){const t=k/29,a=k*2.4+r()*.5,q=(1-t)*(1.05+r()*.55)+.06,R=lerp(.98,.34,t)*(.85+.3*r());p.clump(Math.cos(a)*q,lerp(2.7,H-.5,t)-q*.22,Math.sin(a)*q,R,R*.62,R,K[k%4],0,r,2.0,13);if(k%3===0&&k<22)p.wood([0,lerp(2.9,H-1,t),0],[Math.cos(a)*q,lerp(2.7,H-.5,t)-q*.2,Math.sin(a)*q],.05,.02,B,3);}return p;},
   alrock(r,lo){const p=TREE_MAKERS.rock(r,lo);for(let i=0;i<p.k;i++){p.c[i*3]*=.98;p.c[i*3+1]*=.93;p.c[i*3+2]*=.84;}return p;},
   alredrock(r,lo){const p=TREE_MAKERS.rock(r,lo);for(let i=0;i<p.k*3;i++)p.c[i]=Math.min(1,p.c[i]*[1.40,.74,.50][i%3]);return p;},
   /* feather grass: a fountain of it, pale at the tips */
@@ -114,7 +115,7 @@ const alRockM=(key,c0,c1)=>worldFX(new THREE.MeshPhongMaterial({vertexColors:tru
 const ALROCKR=alRockM('alrockr','.62,.27,.14','.88,.50,.27'),ALROCKG=alRockM('alrockg','.50,.44,.34','.80,.71,.54');
 /* a lump of it: G a three.js shape already moved to where it stands. seed; amp: how rough */
 function alLump(g,G,seed,amp,sc){const P_=G.attributes.position,k=sc||1;for(let i=0;i<P_.count;i++){const x=P_.getX(i),y=P_.getY(i),z=P_.getZ(i),n=gnoise(x*.42*k+seed,z*.42*k+y*.35*k)+.5*gnoise(x*1.1*k+seed,z*1.1*k+y*.9*k),b=.35*Math.sin(y*2.1*k+gnoise(x*.3,z*.3)*2);P_.setXYZ(i,x+(n+b)*amp,y+n*amp*.4,z+(gnoise(z*.5*k+seed,x*.4*k+y*.4*k)+b)*amp);}G.computeVertexNormals();g.geo(G,(c,x,y,z)=>c.setScalar(.9+.2*vnoise(x*.8+seed,z*.8+y)));}
-alLater(function*(){const S=ALSTONES,r=mulberry(4177),L=[];for(let k=0;k<400&&L.length<52;k++){const a=r()*6.283,q=Math.sqrt(r())*S.R,x=S.x+Math.cos(a)*q,z=S.z+Math.sin(a)*q*.8,e=alEdge(x,z);if(e<7||q<26||L.some(o=>Math.hypot(o.x-x,o.z-z)<11+o.h))continue;L.push({x,z,h:2.4+r()*r()*6.5,w:.9+r()*.9,s:r()*50,a:Math.atan2(S.x-x,S.z-z)});}
+alLater(function*(){const S=ALSTONES,r=mulberry(4177),L=[];for(let k=0;k<400&&L.length<52;k++){const a=r()*6.283,q=Math.sqrt(r())*S.R,x=S.x+Math.cos(a)*q,z=S.z+Math.sin(a)*q*.8,e=alEdge(x,z);if(e<7||q<26||L.some(o=>Math.hypot(o.x-x,o.z-z)<11+o.h))continue;L.push({x,z,h:3.2+r()*r()*8.5,w:1.15+r()*1.1,s:r()*50,a:Math.atan2(S.x-x,S.z-z)});}
   const cells=[[],[],[],[]];for(const o of L)cells[(o.x>S.x?1:0)+(o.z>S.z?2:0)].push(o);
   for(const C of cells){if(!C.length)continue;const cx=C[0].x,cz=C[0].z,g=new GB();for(const o of C){const y=groundH(o.x,o.z),G=new THREE.IcosahedronGeometry(1,3),P_=G.attributes.position,lean=.10+.10*Math.sin(o.s);for(let i=0;i<P_.count;i++){const X=P_.getX(i),Y=P_.getY(i),Z=P_.getZ(i),t=(Y+1)/2,w=o.w*(.78+.55*smooth(.35,.75,t)+.35*smooth(.25,.0,t)-.25*smooth(.85,1,t))*(1+.10*o.h);const yy=t*(o.h+.8)-.8;P_.setXYZ(i,X*w+Math.sin(o.a)*lean*Math.max(0,yy),yy,Z*w*.8+Math.cos(o.a)*lean*Math.max(0,yy));}
       const T=new THREE.Matrix4().setPosition(o.x-cx,y,o.z-cz);G.applyMatrix4(T);alLump(g,G,o.s,.20+.03*o.h,1);addCirc(o.x,o.z,o.w*(1+.10*o.h)*.95);yield;}
