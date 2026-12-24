@@ -11,7 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
-  ['24 December',"Laptops","A Moorhen for any home or hotel room that wants one. Find the desk, get it out, put it away again if somebody objects. There are three along the wall in every games shop too."],
+  ['24 December',"Laptops","A Moorhen for any home or hotel room that wants one. Find the desk, get it out, put it away again if somebody objects. There are a few along the wall in every games shop too."],
   ['24 December',"The pyramid at Quemataya","Eight chambers, four drums, one very quiet floor. Go in with a mate if you can. Bring your own opinions about frogs."],
   ['24 December',"Up the tower at Castelvento","The door's open at last: 216 steps, five floors, a telescope, and a bell you will hear whether you like it or not."],
   ['24 December',"Down the river","Kayaks from the pool under Oyemara to Lake Memequa. Four sets of rapids, one cave, and a camp with a kettle at the far end."],
