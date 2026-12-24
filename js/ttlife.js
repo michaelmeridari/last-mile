@@ -1,0 +1,43 @@
+/* ---------- living in Tortanya: the lists ----------
+   Homes, the guest house, the shops, clothes, phone games and phone things that are only Tortanya's. Light: no meshes. Loaded just after
+   dmlife.js, whose way of doing things this joins: a building here is one more in DMHOUSE and DMLK (so its doors, blinds and taps are
+   numbered within it and sent as N3), and a home one more at the end of HOMES. Only ever add to the ends of the lists here.
+     THHOMES           joins the end of HOMES
+     THHOUSE_          where each building stands: put into DMHOUSE by thLifePlots(), once Tortanya's sites have their heights
+     THPATHS           the little trails from the Kiroto Loop to each hut, and the lane to the guest house: the end of TTLINESR
+     thInn()           into your room at the Long Verandah */
+const THHOMES=[
+  {k:'thhut1',b:'thhut1',lv:0,tt:1,name:'Sundown Hut',where:'Kiroto',price:3400,wall:4,about:'One big round room with its back to the trail. The sun goes down in front of it, by arrangement'},
+  {k:'thhut2',b:'thhut2',lv:0,tt:1,name:'Long Legs',where:'Kiroto',price:6200,wall:0,about:'On stilts, so that whatever\'s passing passes underneath. Room for two bikes down there as well'},
+  {k:'thhut3',b:'thhut3',lv:0,tt:1,name:'Two Kettles',where:'Kiroto',price:8400,wall:3,about:'Two round huts and a covered walk between them. One for sleeping, one for arguing about supper'},
+  {k:'thhut4',b:'thhut4',lv:0,tt:1,name:'The Crow\'s Rest',where:'Kiroto',price:6900,wall:1,about:'On stilts in a hollow that everything walks through. Take the ladder slowly the first time'},
+  {k:'thhut5',b:'thhut5',lv:0,tt:1,name:'The Little Round',where:'Kiroto',price:2900,wall:2,about:'The smallest of the six and the hardest to leave. The kettle can be reached from the bed'},
+  {k:'thhut6',b:'thhut6',lv:0,tt:1,name:'Noon and Night',where:'Kiroto',price:9200,wall:5,about:'Two huts looking down a long slope at a waterhole. You\'ll never finish a book here'},
+  {k:'thtown',b:'thtown',lv:0,tt:1,name:'The Painted House',where:'Halumeca',price:7400,wall:4,about:'Painted by whoever had it before, on every side, twice. A roof to sit on, and the market round the corner'}];
+/* every building here, by number, after Dalmalio's. Only ever add to the end */
+DMLK.push('thhut1','thhut2','thhut3','thhut4','thhut5','thhut6','thtown','thguest','thshops');
+/* name, site, or where; which way the front looks (degrees: 0 south, 90 east, 180 north), which side the trail comes in (1 or -1) and
+   where the bike goes, in the building's own metres; half sizes */
+const THHOUSE_=[
+  ['thhut1','Sundown Hut','huts1',255,1,[9.6,13.4,-3.2,1.6],10,10],['thhut2','Long Legs','huts2',25,1,[-2.4,2.4,-3.6,1.2],9,9],['thhut3','Two Kettles','huts3',32,1,[12.2,16,-4.2,.6],14,9],
+  ['thhut4','The Crow\'s Rest','huts4',120,1,[-2.4,2.4,-3.6,1.2],9,9],['thhut5','The Little Round','huts5',170,-1,[-12.4,-8.6,-3.2,1.6],9,9],['thhut6','Noon and Night','huts6',345,-1,[-16,-12.2,-4.2,.6],14,9],
+  ['thtown','The Painted House',[-3246,-9046,77.62],90,1,[5.6,9.2,-3.6,1.6],9,6],['thguest','The Long Verandah','guesthouse',90,1,null,14,18],['thshops','The Shady Side',[-3411,-8968,77.0],180,1,null,16,9]];
+/* the trails: from the loop to the side of each hut, in km. The last is the lane to the guest house, off T2 */
+const THPATHS=[
+  ['Sundown Path','trail',[[-6.384,5.034],[-6.362,5.075],[-6.334,5.115],[-6.3265,5.1535]],30],
+  ['Long Legs Path','trail',[[-6.919,4.444],[-6.975,4.452],[-7.04,4.438],[-7.095,4.447],[-7.1145,4.4455]],30],
+  ['Kettle Path','trail',[[-7.307,3.443],[-7.35,3.448],[-7.40,3.428],[-7.436,3.4115]],30],
+  ['Crow Path','trail',[[-6.464,2.292],[-6.38,2.305],[-6.29,2.292],[-6.20,2.318],[-6.13,2.338],[-6.1155,2.336]],30],
+  ['Little Round Path','trail',[[-5.143,2.278],[-5.20,2.296],[-5.27,2.29],[-5.34,2.312],[-5.392,2.316],[-5.4055,2.3185]],30],
+  ['Noon Path','trail',[[-4.606,3.691],[-4.56,3.700],[-4.52,3.712],[-4.4935,3.7175]],30],
+  ['Verandah Lane','dirt',[[-3.1895,8.785],[-3.23,8.7865],[-3.2725,8.79]],20]];
+/* called at the very end of ttPlots(): nothing that was there before moves */
+function thLifePlots(){for(const[k,name,at,deg,sd,shed,hw,hd]of THHOUSE_){const S=typeof at==='string'?TTSITES[at]:{x:at[0],z:at[1],y:at[2]},a=deg*Math.PI/180,ox=Math.sin(a),oz=Math.cos(a),s=DMHOUSE[k]={k,name,x:S.x,z:S.z,ox,oz,rx:oz,rz:-ox,y:S.y+.02,sd,shed,hw,hd,levels:[],dm:true,tt:true},P2=(u,v)=>[s.x+u*s.rx+v*s.ox,s.z+u*s.rz+v*s.oz];
+    if(typeof at!=='string')addPad(s.x,s.z,Math.max(hw,hd)+1,S.y);
+    const[fx,fz]=k==='thtown'?P2(0,8):k==='thguest'?P2(18,0):k==='thshops'?P2(0,10):P2(sd*14,3);s.front={x:fx,z:fz};
+    SHELL_REQ.push({x:s.x,z:s.z,ox,oz,y:s.y,type:'home',home:k,name,drv:4});YARDS.push({x:s.x,z:s.z,r:Math.max(hw,hd)+3,home:1},{x:fx,z:fz,r:9,home:1});plotTake(s.x,s.z,Math.max(hw,hd)+2);}}
+/* the map */
+function thLifePlaces(add,way){for(const[k,ic,n,kinds]of[['thguest','hotel','The Long Verandah, Halumeca',['hotel']],['thshops','mall','The Shady Side, Halumeca',['mall','games']]]){const s=DMHOUSE[k];if(s)add(ic,n,s.x,s.z,way(n,ic,s.front.x,s.front.z,s.y),kinds);}}
+
+/* ---- waking up there ---- */
+const thHomeHere=()=>{const h=myHome();return!!(h&&h.tt);};

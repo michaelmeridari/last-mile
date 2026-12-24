@@ -155,7 +155,7 @@ const TTLINESR=[
   ['Lake Trail','trail',[[-9.687,9.42],[-9.8,9.42],[-9.93,9.55],[-10.12,9.42],[-10.3,9.52],[-10.36,9.72],[-10.52,9.72],[-10.72,9.55],[-10.84,9.3],[-11.05,9.32],[-11.2,9.16],[-11.42,9.18],[-11.55,8.95],[-11.44,8.65],[-11.66,8.4],[-11.6,8.15],[-11.88,7.98],[-11.8,7.76],[-11.86,7.6]],50],
   ['The Stair','trail',[[-9.93,9.55],[-10.0,9.74],[-9.95,9.98],[-9.98,10.2],[-9.93,10.38],[-9.855,10.36],[-9.85,10.14],[-9.83,9.92],[-9.765,9.9],[-9.745,10.08],[-9.735,10.28],[-9.68,10.33],[-9.645,10.29],[-9.605,10.262]],30],
   ['Curtain Trail','trail',[[-11.55,8.95],[-11.82,9.1],[-12.12,8.98],[-12.42,9.12],[-12.5,9.42],[-12.38,9.68],[-12.6,9.86],[-12.72,10.06],[-12.835,10.05]],50],
-  ['Quemataya Trail','trail',[[-12.5,9.42],[-12.75,9.3],[-12.98,9.46],[-13.2,9.42],[-13.42,9.62],[-13.34,9.9],[-13.6,10.08],[-13.88,10.22],[-13.95,10.5],[-14.2,10.66],[-14.3,10.86],[-14.3,11.1],[-14.3,11.4],[-14.3,11.68]],50]];
+  ['Quemataya Trail','trail',[[-12.5,9.42],[-12.75,9.3],[-12.98,9.46],[-13.2,9.42],[-13.42,9.62],[-13.34,9.9],[-13.6,10.08],[-13.88,10.22],[-13.95,10.5],[-14.2,10.66],[-14.3,10.86],[-14.3,11.1],[-14.3,11.4],[-14.3,11.68]],50],...THPATHS];
 const TTRC={dust:{half:2.9,lim:20,pri:2.6,win:60,grade:.12},dirt:{half:3,lim:60,pri:2.4,win:60,grade:.11},trail:{half:1.3,lim:50,pri:2,win:40,grade:.16},plank:{half:1.25,lim:20,pri:2.1,win:40,grade:1}};
 const ttNat=(x,z)=>{const h=ttRaw(x,z);return x>-1500?lerp(natH(x,z),h,smooth(0,-1500,x)):h;};
 function ttMake(name,cls,pts,o){const rc=RC[cls],r=Object.assign({name,cls,pts,nv:true,land:'tortanya',half:rc.half,pri:rc.pri},o);remeasure(r);return r;}
@@ -214,6 +214,7 @@ function ttPlots(){const T=PLACES.find(p=>p.name==='Halumeca');
       if(bad||hi-lo>2.4){s+=3;continue;}
       Object.assign(b,{y:Math.max(hi,q.y)+.12,seed:sd,roof:k<.36?'thatch':k<.62?'tin':'terrace',round:rand()<.16,fl:rand()<.22?2:1,fd:0,cloth:rand()<.4});b.fd=b.y-lo+.7;b.h=(b.fl>1?6.1:R(3.1,3.7));if(b.roof==='thatch')b.fl=1,b.h=Math.min(b.h,3.4);
       ttBldPut(b);addRect(b.x,b.z,b.w/2,b.d/2,b.rot);addRoof(b.x,b.z,b.w/2+.5,b.d/2+.5,b.rot);plotTake(b.x,b.z,Math.max(w,d)/2+.5);nb++;s+=w+gap;}}}
+  thLifePlots();   /* homes, guest house, shops: js/ttlife.js */
 }
 
 const TT_HELLOS=['You came on that? All the way? Good. Sit down.','The road ends here. The country doesn\'t.','There\'s one bus. It has opinions about Tuesdays.','If you hear the river, you\'re close. If you hear nothing, you\'re closer.','My cousin counted the planks on the bridge. He got a different number every time, so he moved there.','Take water. Then take the same again.','It rained once in the savanna. Everybody remembers where they were.','The mountain? Nobody goes up. It isn\'t forbidden. It\'s just very tall.','Your radio will stop. Don\'t hit it.','The ranger at Kiroto knows every animal by name. Some of them know hers.','Halumeca was going to have a second street. We\'re still talking about it.','Good boots. The trail will want them.'];
@@ -246,7 +247,7 @@ function ttColour(x,z,h,sl,C){const n=vnoise(x/95,z/95),m=vnoise(x/330+4,z/330),
 addLand({k:'tortanya',name:'Tortanya',...TTB,flag:[0x1d6f74,0xf0c04a,0xb24a2a],raw:ttRaw,ground:ttGround,colour:ttColour,top:2300,ownSigns:true,fw:-.3,farS:150,
   edge:(x,z)=>{const e=ttEdge(x,z);if(e<34)return e;ttRaw(x,z);return TTF.e<14?0:e;},water:ttWater,
   /* back on your feet: in the yard at Halumeca, or on the nearest trail if you're a long way out */
-  stuck(){const x=bodyX(),z=bodyZ();if(x<-5200){let b=null,bd=1e12;for(const r of TTROADS)if(!r.rope)for(let i=4;i<r.n-4;i+=3){const p=r.pts[i],d=(p.x-x)**2+(p.z-z)**2;if(d<bd&&!p.ford){bd=d;b=p;}}return!!b&&dmDrop(b.x,b.z,Math.atan2(-b.tx,-b.tz),b.y);}
+  stuck(){if(thHomeHere())return false;const x=bodyX(),z=bodyZ();if(x<-5200){let b=null,bd=1e12;for(const r of TTROADS)if(!r.rope)for(let i=4;i<r.n-4;i+=3){const p=r.pts[i],d=(p.x-x)**2+(p.z-z)**2;if(d<bd&&!p.ford){bd=d;b=p;}}return!!b&&dmDrop(b.x,b.z,Math.atan2(-b.tx,-b.tz),b.y);}
     const l=LOCS.find(l=>l.depotName==='Halumeca Depot'),c=l&&COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-l.x,c.cz-l.z)<60);return!!l&&dmDrop(c?c.cx:l.x,c?c.cz:l.z,c?Math.atan2(-c.s.ox,-c.s.oz):l.yaw,l.y);},
   plate:[0x1f7a48,0xf4f1e6],roads:tortanyaRoads,plots:()=>ttPlots(),row:()=>null,
-  files:['js/ttland.js','js/tttown.js'],stubs:{updateTortanya(){}}});
+  files:['js/ttland.js','js/tttown.js','js/ttrooms.js','js/tthomes.js'],stubs:{updateTortanya(){}}});
