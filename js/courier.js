@@ -39,7 +39,7 @@ const T_JKW=[[-.045,.177,.130,.136,.90],[-.035,.182,.134,.141,.90],[.005,.181,.1
 const BUILDS=[{T:T_JKT,sho:.180,shy:.394,arm:1,leg:1,hip:1,hand:1,boot:1,h:1},{T:T_JKW,sho:.161,shy:.386,arm:.885,leg:.94,hip:1.03,hand:.90,boot:.90,h:.965}];
 const _cBag=[];
 /* limbs hang down -y from their joint, with -z as the front */
-function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=JACKETS[look[1]],Q=TROUSERS[look[2]],G=GLOVES[look[3]],p=new Tint(),on=(x,y,o,bk)=>pkOn(TJ,x,y,o,bk),line=(x0,x1,y0,y1,o,t,w,nv)=>pkPatch(p,(u,v)=>on(lerp(x0,x1,v)+u*w,lerp(y0,y1,v),o),1,nv||4,t);
+function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=jktOf(look),Q=TROUSERS[look[2]],G=GLOVES[look[3]],p=new Tint(),on=(x,y,o,bk)=>pkOn(TJ,x,y,o,bk),line=(x0,x1,y0,y1,o,t,w,nv)=>pkPatch(p,(u,v)=>on(lerp(x0,x1,v)+u*w,lerp(y0,y1,v),o),1,nv||4,t);
   const MET=J.m,k1=J.b,dk=J.k;
   /* a sleeve or a leg: rows from the top down, thickened, puffed up if quilted, painted by t, the distance down the limb */
   const limb=(rows,w,paint,edges,t0,n,puff)=>{let R=stRows(rows,(edges||[]).map(t=>t0-t).concat(puff?stSteps(-.33,.02,.0085):[]));
@@ -189,7 +189,7 @@ function headGeo(look,capC,mode){const fem=look[0]===1,cut=CUTS[look[5]].k,hue=H
   /* neck, down into the collar */
   cLimb(p,[[-.062,.044,.036,.044,.004],[-.10,.046,.043,.050,.006],[-.15,.049,.048,.055,.008],[-.215,.058,.054,.064,.010]].map(r=>fem?[r[0],r[1]*.90,r[2]*.92,r[3]*.93,r[4],1]:r),16,[shade,C_SKIN,C_SKIN]);
   beardOn(p,look[7],H,jaw);
-  hairOn(p,cut,H,fem,mode);
+  hairOn(p,cut,H,fem,mode);if(look[13]&&(mode!=='lid'||HELMETS[look[4]].bubble))specsOn(p,look,jaw);
   if(look[8]>1&&mode!=='lid')winterHat(p,look);else
   if(mode==='cap'){ /* the cap: panels, button, badge, and a curved peak */
     const B=new THREE.Color(capC),B2=B.clone().multiplyScalar(.62),L=[[0,.066],[1.0,.051],[1.57,.034],[3.2,.014]];pkCap(p,L,.0165,.0235,32,8,B,(i,j,A,v)=>i%8===4?-.0012:0);
@@ -205,7 +205,7 @@ function beardOn(p,b,H,jaw){if(!b)return;const M=(t,q)=>C_SKIN.clone().lerp(t,q)
   if(b===3){beard(1.5,.0065,H);tash(.028,.0070,H);}
   if(b===4){beard(1.5,.0140,H,null,.030);pkBall(p,0,-.106,-.052,.050,.044,.040,16,10,H);tash(.033,.0105,H,.014,.010);}
   if(b===5){beard(.40,.0090,H,[[0,-.0715],[.24,-.0720],[.36,-.058],[.40,-.058]],.012);tash(.027,.0070,H);}
-  if(b>5)winterBeard(p,b,H,jaw,beard,tash);}
+  if(b>5){winterBeard(p,b,H,jaw,beard,tash);natBeard(p,b,H,jaw,beard,tash);}}
 /* hair by the name of the cut; how much shows depends on what's on top of it */
 function hairOn(p,cut,H,fem,mode){const bare=mode==='bare',lid=mode==='lid',L=fem?LINE_F:LINE_M,F=-Math.PI/2,H2=H.clone().multiplyScalar(.86),H3=H.clone().lerp(new THREE.Color(1,.95,.85),.10);
   const bump=k=>(i,j,A,v)=>k*Math.sin(i*2.4+j*1.7)*Math.sin(i*.9-j*2.3)*(1-v*.5),cur=(T,g,w,th,off)=>pkCurtain(p,bare&&T[T.length-1][0]>.06?T.slice(0,-2).concat([.030,.052,.072,.088,.101,.110,.1145].map(y=>[y-.0065*smooth(.098,.112,y)+(off||.0165)*Math.pow(y/.1165,2)+.0135*Math.max(0,1-Math.pow((pkCol(HEADT,1,y)+(off||.0165))/.090,2))*smooth(.06,.10,y),pkCol(HEADT,1,y)+(off||.0165),pkCol(HEADT,3,y)+(off||.0165)-.001,0])):lid?T.map(([y,W,d,z])=>[y,W*(y>-.17?.84:.96),d*(y>-.17?.86:.96),z]):T,g,30,H,th||.016,w&&bare?(i,j)=>{const k=j-T.length+3;return w(i,j)*(k<0?1:k>3?0:1-k/4);}:w);   /* tucked in to go under a helmet */
@@ -221,7 +221,7 @@ function hairOn(p,cut,H,fem,mode){const bare=mode==='bare',lid=mode==='lid',L=fe
   if(cut==='mohawk'){if(!lid)pkCap(p,L,.0034,.0044,40,10,C_SKIN.clone().lerp(H,.42));if(bare)for(const s of[-1,1])pkSheet(p,[[.017,0],[.012,.55],[.0015,1]].map(([w,e])=>{const r=[];for(let i=0;i<=28;i++){const q=i/28,t=lerp(-.02,1.16,q)*Math.PI,y=q<.45?lerp(.064,.1165,Math.sin(q/.45*1.571)):lerp(.1165,-.040,Math.pow((q-.45)/.55,1.7)),f=q<.45,z=f?-pkCol(HEADT,2,y):pkCol(HEADT,3,y),l=Math.hypot(z*.7,y+.03),k=(.030+.028*Math.sin(Math.PI*q))*(i%2?1:.76)*(q<.02||q>.98?.4:1);r.push([s*w,y+(y+.03)/l*k*e,z+z*.7/l*k*e]);}return r;}),[H,H3],{open:true,flip:s>0});return;}
   /* a round head of hair: from the hairline, by angle from the front, out and over to the crown */
   const ball=(cy,cz,rx,ry,rz,el,b,n,m)=>{const R=[];for(let j=-1;j<=m;j++){const r=[];for(let i=0;i<=n;i++){const a=(i%n)/n*6.28319,A=pkAng(a),e0=pkLin(A,el),v=Math.max(0,j)/m,e=lerp(e0,1.5708,v),k=(j<0?.80:lerp(.90,1,smooth(0,.16,v)))*(1+(j>0&&j<m?b(i%n,j):0));r.push([Math.cos(a)*Math.cos(e)*rx*k,cy+Math.sin(e)*ry*k,cz+Math.sin(a)*Math.cos(e)*rz*k]);}R.push(r);}pkSheet(p,R,H);};
-  if(winterHair(p,cut,{top,fringe,cur,bump,H,H2,H3,bare,lid,F,L,fem}))return;
+  if(winterHair(p,cut,{top,fringe,cur,bump,H,H2,H3,bare,lid,F,L,fem})||natHair(p,cut,{top,fringe,cur,bump,H,H2,H3,bare,lid,F,L,fem}))return;
   if(cut==='afro'){if(bare){top(.004,.010);ball(.048,.012,.121,.118,.121,[[0,.25],[.50,.20],[.85,-.06],[1.15,-.48],[1.6,-.74],[3.2,-.95]],(i,j)=>.085*(vnoise(i*7.3+j*3.1,j*5.7-i*2.9)-.5)+.035*Math.sin(i*2.9+j*3.7),48,22);}else if(!lid){top(.005,.0125);cur([[-.075,.080,.078,.022],[-.055,.104,.102,.022],[-.02,.116,.116,.020],[.018,.108,.112,.016],[.045,.088,.098,.008]],1.05,(i,j)=>.0045*Math.sin(i*2.9+j*2.1),.030);}return;}
   if(cut==='pixie'){top(.0060,.0190,bump(.0020));fringe(1.05,u=>lerp(.026,.058,smooth(-.9,.7,u))+.003*Math.sin(u*13),.0085,.0180);for(const s of[-1,1])if(!lid)pkPatch(p,(u,v)=>pkHead(s>0?-.42+u*.17:Math.PI+.42+u*.17,lerp(-.034+.010*Math.abs(u),.05,v),lerp(.0035,.0110,v)),4,5,H);return;}
   if(cut==='curls'){top(.008,bare?.0265:.0125,(i,j)=>.002*Math.sin(i*2.1+j*1.1));const lo=stRows([[-.200,.090,.068,.050],[-.150,.110,.090,.040],[-.095,.113,.103,.028],[-.03,.110,.110,.018],[.030,.098,.110,.010],[.070,.080,.098,.004]],bare?[]:stSteps(-.19,.06,.018)),W=(i,j)=>.0100*Math.sin(i*2.1+j*1.25)*Math.sin(i*.9+1);
@@ -248,9 +248,9 @@ const helmMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x
 let bubbleG=null;
 function courierKit(look,col,fp){skinTo(look[12]);const G={};for(const k of['upper','fore','thigh','shin','boot','pelvis','torso','mitt'])G[k]=courierGeo(k,look);const H=HELMETS[look[4]];G.lid=helmetGeo(look[4],col);
   if(!fp){G.face=headGeo(look,col,look[8]&&!CAPS[look[8]].bare?'cap':'bare');G.shut=headGeo(look,col,'shut');if(H.shape==='open')G.under=headGeo(look,col,'lid');
-    else{const p=new Tint();cLimb(p,[[-.112,.066,.070,.072],[-.160,.068,.072,.076],[-.20,.076,.074,.084]],16,JACKETS[look[1]].k);if(!HELMETS[look[4]].nohair)hairOn(p,CUTS[look[5]].k,new THREE.Color(HUES[look[6]].c),look[0]===1,'lid');G.under=p.build();}}
-  skinTo(LOOK[12]);return{G,look:look.slice(),open:H.shape==='open',bubble:!!H.bubble,dispose(){for(const k in G)G[k].dispose();}};}
-const bagGeo=(f,k)=>_cBag[f+2*(k||0)]||(_cBag[f+2*(k||0)]=courierGeo('bag',[f,0,0,0,0,0,0,0,0,0,0,k||0]));
+    else{const p=new Tint();cLimb(p,[[-.112,.066,.070,.072],[-.160,.068,.072,.076],[-.20,.076,.074,.084]],16,jktOf(look).k);if(!HELMETS[look[4]].nohair)hairOn(p,CUTS[look[5]].k,new THREE.Color(HUES[look[6]].c),look[0]===1,'lid');G.under=p.build();}}
+  skinTo(LOOK[12]);bulkKit(G,look);return{G,look:look.slice(),open:H.shape==='open',bubble:!!H.bubble,dispose(){for(const k in G)G[k].dispose();}};}
+const bagGeo=(f,k,w)=>{const id=f+2*(k||0)+1000*(w||0);if(!_cBag[id]){_cBag[id]=courierGeo('bag',[f,0,0,0,0,0,0,0,0,0,0,k||0]);if(w)_cBag[id].scale(BULKS[w].b,1,BULKS[w].d);}return _cBag[id];};
 
 const _ca=new THREE.Vector3(),_cb=new THREE.Vector3(),_cc=new THREE.Vector3(),_cd=new THREE.Vector3(),_cm=new THREE.Matrix4(),_cY=new THREE.Vector3(),_cX=new THREE.Vector3(),_cZ=new THREE.Vector3();
 /* lay a limb from a to b, its front turned towards f */
@@ -283,7 +283,7 @@ function makeCourier(o){
   c.H=[_V(0,0,0),_V(0,0,0)];c.sho=[_V(0,0,0),_V(0,0,0)];c.wr=[_V(0,0,0),_V(0,0,0)];c.an=[_V(0,0,0),_V(0,0,0)];c.el=[_V(0,0,0),_V(0,0,0)];c.j=_V(0,0,0);
   dressCourier(c,kit);return c;}
 /* the same body in a different kit: the caller throws the old one away */
-function dressCourier(c,kit){const B=BUILDS[kit.look[0]];c.kit=kit;c.W=B.sho;c.Y=B.shy;c.g.traverse(m=>{const k=m.userData.k;if(k&&kit.G[k])m.geometry=kit.G[k];});if(c.bag)c.bag.geometry=bagGeo(kit.look[0],kit.look[11]);if(c.bubble)c.bubble.visible=kit.bubble;skirtOn(c);return c;}
+function dressCourier(c,kit){const B=BUILDS[kit.look[0]];c.kit=kit;c.W=B.sho*bulkOf(kit.look).b;c.Y=B.shy;c.g.traverse(m=>{const k=m.userData.k;if(k&&kit.G[k])m.geometry=kit.G[k];});if(c.bag)c.bag.geometry=bagGeo(kit.look[0],kit.look[11],kit.look[14]);if(c.bubble)c.bubble.visible=kit.bubble;skirtOn(c);return c;}
 /* put the trunk on its hips, leaning by `lean` (radians, forwards) and turned by `tw`; the hips turn (py) and tip (pr) on their own */
 function courierTrunk(c,x,y,z,lean,tw,tr,py,pr){const br=Math.sin(FX.time.value*1.4+c.seed);
   c.torso.position.set(x,y,z);c.torso.rotation.set(-lean,tw||0,tr||0,'YXZ');c.torso.scale.set(1+.004*br,1,1+.013*br);c.pelvis.position.set(x,y-.02,z);c.pelvis.rotation.set(-lean*.25,py||0,pr||0,'YXZ');c.torso.updateMatrix();c.pelvis.updateMatrix();

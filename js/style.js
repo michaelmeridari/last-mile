@@ -1,7 +1,7 @@
 /* ---------- what you look like: clothes, helmets, hair, and the shops that sell them ----------
    A look is ten small numbers, in this order. It's all your mate gets sent (key `a` in coop.js), so only ever add
    to the end of the lists below: the numbers are places in them. */
-const LOOKS_={sex:0,jacket:1,trousers:2,gloves:3,helmet:4,cut:5,hue:6,beard:7,cap:8,eyes:9,scarf:10,pack:11,skin:12};
+const LOOKS_={sex:0,jacket:1,trousers:2,gloves:3,helmet:4,cut:5,hue:6,beard:7,cap:8,eyes:9,scarf:10,pack:11,skin:12,specs:13,build:14,dye:15};      /* the last three: natstyle.js */
 const stC=(r,g,b)=>g===undefined?new THREE.Color(r):new THREE.Color(r,g,b);
 /* jackets. b: main colour, k: trim, r: cuffs and hem, c: [collar, its lining], m: zip or buttons,
    t(x,y,z): colour of a spot on the body (hem 0, waist .10, shoulders .40), s(t,x,z): on a sleeve, t metres down from the shoulder (elbow .30, cuff .54).
@@ -81,18 +81,18 @@ const HELMETS=(()=>{const C=stC,H=(n,p,d,o)=>({n,p,d,shape:'full',...o}),crm=C(.
   H('Ski racer, brown and gold',110,'Two stripes and a great deal of dignity',{nv:'h',w:4,shape:'open',c:C(.90,.86,.76),trim:C(.30,.18,.10),gog:C(.24,.14,.08),gogM:C(.74,.58,.28),gl:C(.20,.27,.27),gog30:1,bands:[[-.042,-.016,C(.34,.19,.09)],[-.012,.012,C(.80,.60,.20)],[.016,.042,C(.34,.19,.09)]]}),...tyHelmets(H)];})();
 /* hair. The first six cuts and colours come free with the head */
 const CUTS=[{k:'crop',n:'Crop',p:0,d:'Short back and sides'},{k:'swept',n:'Side sweep',p:0,d:'Short, over to one side'},{k:'wavy',n:'Long waves',p:0,d:'Past the shoulders'},{k:'tail',n:'Ponytail',p:0,d:'Out of the way'},{k:'straight',n:'Long and straight',p:0,d:'Parted, tucked behind'},{k:'bob',n:'Bob',p:0,d:'Chin length'},
-  {k:'buzz',n:'Buzz cut',p:12,d:'Two minutes, one clipper'},{k:'quiff',n:'Quiff',p:18,d:'Stands up for itself'},{k:'afro',n:'Afro',p:22,d:'Round, proud, picked out'},{k:'mohawk',n:'Mohawk',p:24,d:'Your nan will come round to it'},{k:'bun',n:'Top knot',p:16,d:'Up and tied'},{k:'pixie',n:'Pixie',p:20,d:'Short, soft, choppy fringe'},{k:'plaits',n:'Two plaits',p:22,d:'Neat ones'},{k:'curls',n:'Curls',p:25,d:'Shoulder length, lots of them'},{k:'mullet',n:'Mullet',p:15,d:'Business in front, party in the slipstream'},{k:'shaved',n:'Shaved',p:12,d:'Aerodynamic'},...WINTER_CUTS];
+  {k:'buzz',n:'Buzz cut',p:12,d:'Two minutes, one clipper'},{k:'quiff',n:'Quiff',p:18,d:'Stands up for itself'},{k:'afro',n:'Afro',p:22,d:'Round, proud, picked out'},{k:'mohawk',n:'Mohawk',p:24,d:'Your nan will come round to it'},{k:'bun',n:'Top knot',p:16,d:'Up and tied'},{k:'pixie',n:'Pixie',p:20,d:'Short, soft, choppy fringe'},{k:'plaits',n:'Two plaits',p:22,d:'Neat ones'},{k:'curls',n:'Curls',p:25,d:'Shoulder length, lots of them'},{k:'mullet',n:'Mullet',p:15,d:'Business in front, party in the slipstream'},{k:'shaved',n:'Shaved',p:12,d:'Aerodynamic'},...WINTER_CUTS,...NAT_CUTS];
 /* c: colour, l: a light one, w: eyebrows, when they stay their own colour */
 const HUES=[{n:'Brown',c:0x4a3222,p:0},{n:'Black',c:0x1c1a1c,p:0},{n:'Grey',c:0x9a9690,p:0,l:1},{n:'Chestnut',c:0x5a3a24,p:0},{n:'Red',c:0x9a3c1c,p:0},{n:'Fair',c:0xd0a860,p:0,l:1},
   {n:'Platinum',c:0xe4dcc4,p:15,w:0x8a7450},{n:'Auburn',c:0x6e2a1a,p:12},{n:'Pink',c:0xe0709c,p:18,w:0x5a3a2c},{n:'Teal',c:0x1f8f90,p:18,w:0x3a2a22},{n:'Violet',c:0x6a48a8,p:18,w:0x34262a},{n:'Blue',c:0x2f62b8,p:18,w:0x2c2624},{n:'Post box',c:0xc02a24,p:18,w:0x4a2820},...WINTER_HUES];
-const BEARDS=[{n:'Clean shaven',p:0},{n:'Stubble',p:0,d:'Two days, on purpose'},{n:'Moustache',p:12,d:'Makes a statement'},{n:'Short beard',p:12,d:'Trimmed'},{n:'Big beard',p:14,d:'Birds may enquire'},{n:'Goatee',p:12,d:'Someone has to'},...WINTER_BEARDS];
-const CAPS=[{n:'No cap',p:0},{n:'Courier cap',p:0,d:'In your bike\'s colour'},...WINTER_CAPS,...DM_CAPS,...TH_CAPS,...TY_CAPS];
+const BEARDS=[{n:'Clean shaven',p:0},{n:'Stubble',p:0,d:'Two days, on purpose'},{n:'Moustache',p:12,d:'Makes a statement'},{n:'Short beard',p:12,d:'Trimmed'},{n:'Big beard',p:14,d:'Birds may enquire'},{n:'Goatee',p:12,d:'Someone has to'},...WINTER_BEARDS,...NAT_BEARDS];
+const CAPS=[{n:'No cap',p:0},{n:'Courier cap',p:0,d:'In your bike\'s colour'},...WINTER_CAPS,...DM_CAPS,...TH_CAPS,...TY_CAPS,...NAT_CAPS];
 /* skin. The first is the one everybody had before there was a choice: old saves and old copies of the game fall back to it */
 const SKINS=[['Rosy',.86,.64,.50],['Fair',.93,.75,.63],['Olive',.76,.56,.38],['Tan',.62,.41,.26],['Brown',.44,.275,.175],['Deep brown',.285,.175,.115]];
-const SEXES=['m','w'],LOOK_N=[2,JACKETS.length,TROUSERS.length,GLOVES.length,HELMETS.length,CUTS.length,HUES.length,BEARDS.length,CAPS.length,4,SCARVES.length,PACKS.length,SKINS.length];
+const SEXES=['m','w'],LOOK_N=[2,JACKETS.length,TROUSERS.length,GLOVES.length,HELMETS.length,CUTS.length,HUES.length,BEARDS.length,CAPS.length,4,SCARVES.length,PACKS.length,SKINS.length,SPECS.length,BULKS.length,DYES.length];
 /* the hair you could pick before there was a barber (HAIRDOS in courier.js): cut, colour, eyes, and who it was drawn for */
 const OLDHAIR=[[0,0,0,0],[1,1,0,0],[0,2,1,0],[2,3,2,1],[3,4,2,1],[4,5,1,1],[5,1,3,1]];
-const oldLook=h=>{const o=OLDHAIR[h]||OLDHAIR[0];return[o[3],0,0,0,0,o[0],o[1],0,1,o[2],0,0,0];};
+const oldLook=h=>{const o=OLDHAIR[h]||OLDHAIR[0];return[o[3],0,0,0,0,o[0],o[1],0,1,o[2],0,0,0,0,0,0];};
 /* anything that came from somewhere else gets checked: whole numbers in range, and the old hair number if there's nothing better */
 function lookOk(a,h){const d=oldLook(h||0);return d.map((q,i)=>{const v=Array.isArray(a)?a[i]:null;return typeof v==='number'&&v>=0&&v<LOOK_N[i]?Math.floor(v):q;});}
 
@@ -100,7 +100,7 @@ function lookOk(a,h){const d=oldLook(h||0);return d.map((q,i)=>{const v=Array.is
 let LOOK=oldLook(0);const OWN={};
 const STOCK={jacket:JACKETS,trousers:TROUSERS,gloves:GLOVES,helmet:HELMETS,cut:CUTS,hue:HUES,beard:BEARDS,cap:CAPS,scarf:SCARVES,pack:PACKS};
 for(const k in STOCK)OWN[k]=new Set();
-const owns=(k,i)=>!STOCK[k][i].p||OWN[k].has(i);
+const owns=(k,i)=>!STOCK[k][i].p||OWN[k].has(i)||natHas(STOCK[k][i]);
 {let h=0,st=null,sx=null;try{h=clamp(Math.floor(+localStorage.getItem('lm-hair')||0),0,OLDHAIR.length-1);sx=localStorage.getItem('lm-sex');st=JSON.parse(localStorage.getItem('lm-style')||'null');}catch(_){}
   LOOK=lookOk(st&&st.look,h);if(st&&st.own)for(const k in STOCK)for(const i of Array.isArray(st.own[k])?st.own[k]:[])if(STOCK[k][i])OWN[k].add(i);
   if(SEXES.includes(sx))LOOK[0]=SEXES.indexOf(sx);for(const k in STOCK)if(!owns(k,LOOK[LOOKS_[k]]))LOOK[LOOKS_[k]]=0;}
