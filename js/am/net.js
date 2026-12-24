@@ -347,7 +347,7 @@ const LINES={
   ring:'w+=ln(am,.16,.05)+ln(am,7.4,.07)+ln(am,3.9,.05)*dash(vRd.y,2.,6.);eye=ln(am,.0,.05);',
   a:'w+=ln(m,0.,.06)*dash(vRd.y,4.,6.)+ln(am,H-.45,.06);eye=ln(m,0.,.05);',
   b:'w+=ln(m,0.,.05)*dash(vRd.y,2.,6.)+ln(am,H-.35,.04)*dash(vRd.y,1.,4.5);eye=ln(m,0.,.05);',
-  lane:'float cr=smoothstep(.9,.0,am)*vn(vWP.xz*1.7);tar=mix(tar,vec3(.27,.31,.2),smoothstep(.35,.75,cr)*.7);tar=mix(tar,vec3(.3,.27,.21),smoothstep(H-1.1,H,am+vn(vWP.xz*.9)*.6));',
+  lane:'float cr=smoothstep(.9,.0,am)*vn(vWP.xz*1.7);tar=mix(tar,vWP.z<-21000.&&vWP.x<30000.?vec3(.74,.78,.84):vec3(.27,.31,.2),smoothstep(.35,.75,cr)*.7);tar=mix(tar,vec3(.3,.27,.21),smoothstep(H-1.1,H,am+vn(vWP.xz*.9)*.6));',
   street:'w+=ln(m,0.,.05)*dash(vRd.y,2.,6.);y+=(ln(am,H-.28,.04)+ln(am,H-.48,.04))*step(.45,h21(floor(vRd.yy/48.)));',
   slip:'w+=ln(am,H-.5,.07);eye=ln(am,H-.3,.05);eyeC=m>0.?vec3(1.,.6,.1):vec3(1.,.1,.08);',
   roundabout:'w+=ln(m,H-.4,.06);',      /* the inner edge. The outer one has gaps in it: see below */
