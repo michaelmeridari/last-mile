@@ -466,7 +466,7 @@ function baHintE(K,W){const S=wkOn(K),h=baHeld(K),z=baZoneE(W.cu,W.cw),tail='  Â
 function baZoneL(K,u,w){if(w>.71){let b=null;for(const[k,x]of BA_STK)if(Math.abs(u-x)<.06)b=k;return b?{k:'stk',v:b==='M'?K.nv?'g':'m':b}:{k:'led'};}
   if(Math.abs(u-BA_WAND[0])<.13&&w>.10&&w<.52)return{k:'wand'};let b={k:''},bd=1;const L=BA_LAY[K.nv];for(const k in L){const[x,z,r]=L[k],d=Math.hypot(u-x,w-z)/r;if(d<bd){bd=d;b={k};}}for(const c in BA_PASS){const[x,z]=BA_PASS[c],d=Math.hypot(u-x,w-z)/.062;if(d<bd){bd=d;b={k:'pass',c};}}return b;}
 const BA_MATU=0,BA_MATW=.22;
-function baBenchL(K){const S=wkOn(K);const eye0=[-.02,.72,-.28],look0=[-.02,.02,.36];const W=shiftWork({id:'L',reach:.95,sh:K.sh,x:BA_X.L,z:BA_Z,yaw:Math.PI,y:BA_T,u:[-.76,.76],w:[.0,.86],reach:.80,eye:eye0.slice(),look:look0.slice(),fov:55,cu:.12,cw:.25,hh:[.1,.05,.2],zm:0,tool:null,
+function baBenchL(K){const S=wkOn(K);const eye0=[-.02,.72,-.28],look0=[-.02,.02,.36];const W=shiftWork({id:'L',sh:K.sh,x:BA_X.L,z:BA_Z,yaw:Math.PI,y:BA_T,u:[-.76,.76],w:[.0,.86],reach:.95,eye:eye0.slice(),look:look0.slice(),fov:55,cu:.12,cw:.25,hh:[.1,.05,.2],zm:0,tool:null,
    leave(){const j=baObj(K,'jg');if(j&&j.pl==='h'&&j.hold===S.slot)wkTouch(K,j,{pl:'r',hold:0});W.tool=null;for(const t of BA_RIGHT){const m=(K.tools||{})['R'+t];if(m)m.visible=false;}if(K.pourM)K.pourM.visible=false;},
    down(){const z=baZoneL(K,W.cu,W.cw),j=baObj(K,'jg'),mine=j&&j.pl==='h'&&j.hold===S.slot,c=baAt(K,'m'),L=BA_LAY[K.nv];W.last=null;W.ct=0;
      if(mine){if(z.k==='jug'){wkTouch(K,j,{pl:'r',hold:0});wkTick(1200,.10,.06,'sine');return;}if(z.k==='sink'){wkTouch(K,j,{mi:0,fo:0,T:8});sfx('bath-splash',.22);return;}if(z.k==='wand'||z.k==='mat')return;if(L[z.k]||z.k==='pass'||z.k==='stk'){wkTouch(K,j,{pl:'r',hold:0});}else return;}

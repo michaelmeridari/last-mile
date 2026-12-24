@@ -11,6 +11,8 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['24 December',"Streets that meet, and hands that hold","Thirty-four street ends that stopped just short of each other now join up. Garages are back on their own land, high roundabouts have railings, and couriers grip the ladle, the lever and the pole properly."],
+  ['24 December',"Eat when you like","Food and drink warm you up, and that's all. Look at the back of the bike and press E for what you've packed. At the Fleapit, right click fills your view with the screen."],
   ['24 December',"A bell for everybody","Every conversation on your phone, and every app that sends you notes, has its own sound, vibrate and mute. Tap the bell at the top of a chat, or open Alerts for the whole list. It's the same on the laptop."],
   ['24 December',"Thunderstorms","Now and then, the rain means it. Lightning over the hills, thunder a little after, and Maud pretending not to mind. Never in Norvale, where it's busy snowing."],
   ['24 December',"Visas at every town hall","Yunhai's and Norvale's, £40 each and for good, from the information desk in any capital. The officer on the back road out of Altanuur does Norvale's too."],

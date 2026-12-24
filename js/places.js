@@ -69,7 +69,7 @@ function placeList(){
   const add=(k,name,x,z,w,kinds)=>L.push({k,kinds:kinds||[k],name,x,z,way:w});
   for(const s of SHELLS){const t=s.al==='inn'?'hotel':s.type,l=s.loc;if(!PLK[t]||t==='cafe'&&l&&l.type==='services')continue;
     if(t==='depot'&&l)add(t,s.name,s.x,s.z,l);else if(t==='hotel'&&l&&l.x!==undefined)add(t,s.name,s.x,s.z,l);else if(t==='track'){if(TRKLOC)add(t,TRKLOC.name,TRKLOC.x,TRKLOC.z,TRKLOC);}
-    else{const n=l&&l.type==='track'?s.name:at(s.name,s.x,s.z);add(t,n,s.x,s.z,way(n,t,s.fx+s.ox*3,s.fz+s.oz*3,s.y));}}
+    else{const n=l&&l.type==='track'?s.name:at(s.name,s.x,s.z);const m=/^(Lanshu|Halumeca) Motors/.test(s.name)?'bikes':t;add(m,n,s.x,s.z,way(n,m,s.fx+s.ox*3,s.fz+s.oz*3,s.y),m===t?null:['bikes','garage']);}}   /* two garages that sell motorcycles as well */
   /* their own waypoints (not type 'services'), because those clear themselves if your tank's fairly full */
   for(const l of LOCS)if(l.type==='services')add('fuel',l.name,l.x,l.z,{name:l.name,type:'fuel',x:l.x,z:l.z,y:l.y},['fuel','cafe']);
   for(const p of PUMPS)if(!L.some(q=>q.k==='fuel'&&Math.hypot(q.x-p.x,q.z-p.z)<120)){const q=QUAYS.find(q=>Math.hypot(q.x-p.x,q.z0-p.z)<200),n=(q?q.name+' harbour':placeOf(p.x,p.z).name)+' pump';add('fuel',n,p.x,p.z,way(n,'fuel',p.x,p.z,surfaceH(p.x,p.z)));}
