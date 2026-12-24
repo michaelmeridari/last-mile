@@ -101,13 +101,13 @@ alLater(function*(){for(const[j,h]of ALRUN.entries()){const all=h.r==='K1'?ALJ.K
 /* where along the road (s) and how far out (lat) the middle of the herd is, from whoever's near */
 function alRunTick(h,dt,R){const p=roadAlong(h.R,h.s);h.px=p.x;h.pz=p.z;let b=null,bd=1e9;for(const q of R){const d=Math.hypot(q[0]-p.x,q[1]-p.z);if(d<bd){bd=d;b=q;}}h.d=bd;if(bd>1700||dt<=0){if(bd>1700){h.s=h.s0;h.v=0;h.lat=46;h.st='graze';h.cool=0;}return;}
   h.cool=Math.max(0,(h.cool||0)-dt);let want=0,lat=46;
-  if(b){let s=h.s,sd=1e12;for(let i=-60;i<=60;i++){const u=clamp(h.s+i*5,0,h.R.len),q=roadAlong(h.R,u),e=(q.x-b[0])**2+(q.z-b[1])**2;if(e<sd){sd=e;s=u;}}const on=sd<30*30;if(h.bs!==undefined&&h.bw===b.length)h.bv=lerp(h.bv||0,clamp((s-h.bs)/dt,-60,60),Math.min(1,dt*4));h.bs=s;h.bw=b.length;
+  if(b){let s=h.s,sd=1e12;for(let i=-60;i<=60;i++){const u=clamp(h.s+i*5,0,h.R.len),q=roadAlong(h.R,u),e=(q.x-b[0])**2+(q.z-b[1])**2;if(e<sd){sd=e;s=u;}}{const q=roadAlong(h.R,s);s=clamp(s+(b[0]-q.x)*q.tx+(b[1]-q.z)*q.tz,0,h.R.len);}const on=sd<30*30;if(h.bs!==undefined&&h.bw===b.length)h.bv=lerp(h.bv||0,clamp((s-h.bs)/dt,-60,60),Math.min(1,dt*4));h.bs=s;h.bw=b.length;
     if(h.st==='graze'&&on&&b[2]&&Math.abs(h.bv||0)>7&&Math.abs(s-h.s)<75&&!h.cool&&W.hour>5.5&&W.hour<20.5){h.st='run';h.dir=Math.sign(h.bv);h.t=0;}
-    if(h.st==='run'){h.t+=dt;const gap=(s+h.dir*9-h.s)*h.dir;want=h.dir*clamp(Math.abs(h.bv)+gap*.35,5,19.5);lat=27;const o=(h.s-h.s0)*h.dir;if(o>h.m||h.s<30||h.s>h.R.len-30||h.t>46||!on||Math.abs(s-h.s)>150||Math.abs(h.bv)<4&&h.t>3){h.st='off';h.t=0;h.cool=50;}}}
+    if(h.st==='run'){h.t+=dt;const gap=(s+h.dir*9-h.s)*h.dir;want=h.dir*clamp(b[3]+gap*.35,5,19.5);lat=21;const o=(h.s-h.s0)*h.dir;if(o>h.m||h.s<30||h.s>h.R.len-30||h.t>46||!on||Math.abs(s-h.s)>150||b[3]<4&&h.t>3){h.st='off';h.t=0;h.cool=50;}}}
   if(h.st==='off'){h.t+=dt;want=h.v*.985;lat=74;if(h.t>5)want=0;if(h.t>14)h.st='home';}
   if(h.st==='home'){lat=60;const g=h.s0-h.s;want=clamp(g*.2,-3.2,3.2);if(Math.abs(g)<4){h.st='graze';want=0;}}
   h.v+=clamp(want-h.v,-6*dt,5.5*dt);h.s=clamp(h.s+h.v*dt,5,h.R.len-5);h.lat+=clamp(lat-h.lat,-5*dt,5*dt);}
-function alRunSpot(a,t,o){const h=a.h,fast=smooth(3,10,Math.abs(h.v)),dir=h.v<0?-1:1,sp=lerp(17,12,fast),s=clamp(h.s+a.u*sp+(fast?1.6*Math.sin(t*.6+a.ph*3)*fast:0),2,h.R.len-2),p=roadAlong(h.R,s),l=h.lat+a.w*lerp(15,7.5,fast)+(1-fast)*3*Math.sin(t*.03+a.ph*4)+fast*.9*Math.sin(t*.43+a.ph);o.x=p.x+p.tz*l*h.side;o.z=p.z-p.tx*l*h.side;o.v=Math.abs(h.v);o.yaw=o.v>.4?Math.atan2(-p.tx*dir,-p.tz*dir):9;return o;}
+function alRunSpot(a,t,o){const h=a.h,fast=smooth(3,10,Math.abs(h.v)),dir=h.v<0?-1:1,sp=lerp(17,12,fast),s=clamp(h.s+a.u*sp+(fast?1.6*Math.sin(t*.6+a.ph*3)*fast:0),2,h.R.len-2),p=roadAlong(h.R,s),l=h.lat+a.w*lerp(15,6,fast)+(1-fast)*3*Math.sin(t*.03+a.ph*4)+fast*.9*Math.sin(t*.43+a.ph);o.x=p.x+p.tz*l*h.side;o.z=p.z-p.tx*l*h.side;o.v=Math.abs(h.v);o.yaw=o.v>.4?Math.atan2(-p.tx*dir,-p.tz*dir):9;return o;}
 
 /* ================= one of them, this frame ================= */
 const alY=(x,z)=>{const g=groundH(x,z);if(alEdge(x,z)<34)return g;alRaw(x,z);if(ALF.e<14)return g;return Math.max(meshH(x,z)??-1e9,g-.5);};
