@@ -156,6 +156,21 @@ radio-lanshu-1 (and -2, -ident, -dj-1 and so on) are in the sound manifest. Sign
 ## Co-op
 This stage sends nothing. Cloud, boats and light go by the shared clock; plots and houses by mulberry() seeds, never rnd().
 
+## The Garden of Idle Paws (the zoo)
+On YUSITES.zoo and YUSITES.zoocars, off Garden Lane. Two files, fetched last but one of Yunhai's: js/yu/yuzoo.js (the garden, people, passes, stamps) and js/yu/yuzooan.js (the animals). Port of call for GPS: "The Garden of Idle Paws".
+- Places are [u,v], metres east and south of the middle (YZ.x, YZ.z). yzH(u,v) is the ground. YZN_ has the enclosures, YZPATH the paths (the first is the ring visitors walk), YZST the stamp posts and boards, YZDECK the bridges and the walkway.
+- The digging is one sum, YUZH in js/am/yunhai.js, null until yuzoo.js sets it. The garden draws its own ground, a metre to a square; the coarse tiles are sunk 3 m under it (yuGround). YUZH.wet(x,z) is the water there.
+- A pass is £12, once, from Miss Perrit's window by the moon gate; without one the wicket stays shut (YZ.bar). Bikes never go in. Save: lm-yuzoo {pass, st (a bit for each of YZST, so add stamps only at the end), gift, bis (deer biscuits)}. A full book gets the phone charm 'yupanda' (js/looks.js; tagged 'yu', so no shop sells it).
+- E: ticket window, stamp posts, Old Hamsa's biscuits, deer (biscuit, or a stroke), Ketta's apple and then Pocket the red panda on her shelf, Aunt Moli's tea house (The Second Kettle).
+### How the animals work
+- One skeleton for everybody (YZB), carved bodies, dog-style coats (js/husky.js lends dogFur's shells and its material). YZMK[kind]() describes a kind; yzKind(kind) makes it a slice at a time. A bird's front legs are its wings.
+- A pose is a list of numbers (YK); YZP[name](p,s,o,a) fills it, s seconds in. Paws are given as places, and held to the ground (0), the body (1) or the head (2).
+- A day is a track: [t, pose, u, v, h, yaw, o], t in seconds of the game's day (40 to the hour). Whoever has to be elsewhere next sets off in time. yzPandaDay writes the pandas' by hand; yzRoam makes one for anybody else from a list of spots.
+  Everything's a sum of the shared clock, so nothing is sent and two riders see the same fall. Only deer coming for a biscuit (yzDeerDo) are worked out on your own computer.
+- Pandas: play at 6, 12 and 5; fed at 10 and 3 (Dov brings it); the sneeze is at about ten past two. Cranes dance at half seven, eleven, two and six. Pocket's on her shelf roughly 7 to 10, 12 to 3 and 5 to 8.
+- Barrel, Plum, Soot, and the cubs Button and Thud. Three more, with no names, live in the bamboo reserve (YZWILD).
+- Sounds wanted: tools/sounds/waiting-yuzoo.json. Until then yzVoice makes them up.
+
 ## Still to come
 Rooms for everything on the sites, homes to buy, jobs of its own, animals (herons, cormorants on the wing, whatever lives in the bamboo), bikes and cars, clothes, games, cinema of a kind, sounds and music.
 
