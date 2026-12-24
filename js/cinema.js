@@ -182,8 +182,9 @@ function updateCinema(dt,live){
   if(!seen)return;
   if(CINE.sit&&!CINE.sit.chair){const s=CINE.sit;rig.position.set(s.x-Math.sin(s.yaw)*.10,s.y+1.17,s.z-Math.cos(s.yaw)*.10);}
   /* right click: the screen fills your view, and stays there till you right click again */
-  CINE.zk=lerp(CINE.zk||0,CINE.zoom?1:0,Math.min(1,(dt||.016)*6));if(CINE.zk>.004){const k=CINE.zk,p=CINE.screen.getWorldPosition(_cineV),dx=p.x-rig.position.x,dz=p.z-rig.position.z,dy=p.y-rig.position.y,d=Math.hypot(dx,dz),yw=Math.atan2(-dx,-dz);let a=(yw-FT.yaw)%6.28319;if(a>Math.PI)a-=6.28319;if(a<-Math.PI)a+=6.28319;
-    rig.rotation.y=FT.yaw+a*k;head.rotation.x=lerp(FT.pitch,Math.atan2(dy,d),k);const D=Math.hypot(d,dy),v=2*Math.atan(Math.max(3.42,6.0/camera.aspect)/D)*180/Math.PI;camera.fov=lerp(camera.fov,v,k);camera.updateProjectionMatrix();}
+  CINE.zk=lerp(CINE.zk||0,CINE.zoom?1:0,Math.min(1,(dt||.016)*6));if(CINE.zk>.004){const k=CINE.zk*CINE.zk*(3-2*CINE.zk),p=CINE.screen.getWorldPosition(_cineV),D=10,yw=Math.atan2(sh.ox,sh.oz);let a=(yw-FT.yaw)%6.28319;if(a>Math.PI)a-=6.28319;if(a<-Math.PI)a+=6.28319;
+    rig.position.x=lerp(rig.position.x,p.x+sh.ox*D,k);rig.position.z=lerp(rig.position.z,p.z+sh.oz*D,k);rig.position.y=lerp(rig.position.y,p.y,k);rig.rotation.y=FT.yaw+a*k;head.rotation.x=lerp(FT.pitch,0,k);
+    camera.fov=lerp(camera.fov,2*Math.atan(Math.max(3.36,5.85/camera.aspect)/D)*180/Math.PI,k);camera.updateProjectionMatrix();}
   /* the picture, 24 times a second, and the light it throws */
   const n=Math.floor(T*24);if(n!==_cineAt){_cineAt=n;filmDraw(cineC.getContext('2d'),p.f,p.t);cineT.needsUpdate=true;}
   const g=_gc.set(p.f.glow(p.t)),e=Math.min(1,p.t/.8,(p.f.dur-p.t)/.8),k=Math.min(1,(dt||.016)*7);CLIT.uScr.value.lerp(g.multiplyScalar(Math.max(.05,e)),k);CINE.house=lerp(CINE.house,p.f.house?1:0,k*.12);CLIT.uDim.value=.15+.55*CINE.house;
