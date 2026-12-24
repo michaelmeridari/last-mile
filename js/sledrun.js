@@ -231,7 +231,7 @@ function sledHeard(a,name){if(!Array.isArray(a)||a.length>30)return null;const n
   o.site=Math.round(n(3,0,SLSITES.length-1));o.tm=n(4,0,1)>.5?1:0;o.x=n(5,WW.x0-900,WW.x1+900);o.z=n(6,FAR_Z-900,WW.z1+900);if(o.mode===2){o.pt0=num(a[20],0,1e15,0);return o;}
   Object.assign(o,{yaw:n(7,-7,7),v:n(8,0,20),st:n(9,-1,1),tl:n(10,-3,3),stam:n(11,0,1),roll:n(13,-1,1),cr:n(15,0,1.3)});const f=Math.round(n(12,0,255)),fv=Math.round(n(14,-1,5,-1)),S=SLSITES[o.site];o.fl=f;o.fav=S.dogs[fv]?S.dogs[fv].id:null;const st=Math.round(n(16,0,3));o.d=st?{st,t0:n(17,0,1e10),s:n(18,-99,9999),fin:n(19,0,9999)}:null;return o;}
 function slOthers(dt,live){const now=performance.now()/1000;
-  for(const[id,m]of COOP.mates){const q=m.s.sd,c=m.walk;on=q&&q.mode&&awake(m.s)&&m.s.foot;if(m.slp&&!(on&&q.mode===2)){m.slp=0;slOff(c);}if(!on||q.mode===2){if(m.sl){const S=SLSITES[m.sl.site],t=S.teams&&S.teams[m.sl.k];if(t&&t.who===id)slHome(S,t);m.sl=null;slOff(c);}continue;}
+  for(const[id,m]of COOP.mates){const q=m.s.sd,c=m.walk,on=q&&q.mode&&awake(m.s)&&m.s.foot;if(m.slp&&!(on&&q.mode===2)){m.slp=0;slOff(c);}if(!on||q.mode===2){if(m.sl){const S=SLSITES[m.sl.site],t=S.teams&&S.teams[m.sl.k];if(t&&t.who===id)slHome(S,t);m.sl=null;slOff(c);}continue;}
     const S=SLSITES[q.site];const tms=slTeams(S);let k=q.tm;
     /* both of you took the same team at once: whoever was here first keeps them */
     if(SLD.S===S&&(SLD.mode===1||SLD.mode===3)&&SLD.tm===k){if(skFirst(m.s)){slHome(S,tms[SLD.tm]);SLD.tm=1-SLD.tm;tms[SLD.tm].who='me';tms[SLD.tm].st=SLD;}else k=1-k;}
