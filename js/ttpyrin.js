@@ -63,7 +63,7 @@ function*tyBuildHall(){const R=TYB.hall,b=new TyB(),AP=14,HS=5.8,r=mulberry(33);
   oct(0,0,8.4,0,TYC.st);oct(8.4,0,8.4,-.3,TYC.pale,1);oct(8.4,-.3,9.5,-.3,TYC.teal,6);oct(9.5,-.3,9.5,0,TYC.pale,1);oct(9.5,0,17,0,TYC.st);for(const[a0,a1]of[[8.1,8.4],[9.5,9.8]]){oct(a1,0,a1,.04,TYC.pale,1);oct(a0,.04,a1,.04,TYC.pale,1);oct(a0,0,a0,.04,TYC.pale,1);}
   tySol(R,-17,17,-17,17,-3,-.3,{floor:1});
   R.S.push({x:0,z:0,hx:17,hz:17,y0:-3,y1:0,floor:1,safe:1,R,top:(x,z)=>{const q=Math.max(Math.abs(x),Math.abs(z),(Math.abs(x)+Math.abs(z))*.7071);return q>8.4&&q<9.5?-.3:0;}});
-  for(const[q,h]of[[5.4,.3],[4.7,.6],[4.0,.9]]){oct(q,h-.3,q,h,TYC.st2,1);oct(0,h,q,h,TYC.st);oct(q,h-.06,q+.05,h-.06,TYC.pale,1);tyCyl(R,0,0,q+.12,-1,h);}
+  for(const[q,h]of[[5.4,.3],[4.7,.6],[4.0,.9]]){oct(q,h-.3,q,h,TYC.st2,1);oct(0,h,q,h,TYC.st);tyCyl(R,0,0,q+.12,-1,h);}
   /* the bowl: a stem of roots in stone, five petals, a light for each */
   b.st(1);b.turn(0,0,[[1.35,.9],[1.15,1.1],[.55,1.45],[.42,1.9],[.60,2.3],[1.5,2.62],[1.72,2.74],[1.70,2.86],[1.45,2.80],[.4,2.62],[0,2.58]],16,TYC.pale);tyCyl(R,0,0,1.15,.5,3);b.st(6);b.turn(0,0,[[1.44,2.805],[.4,2.63]],16,TYC.teal);
   for(let i=0;i<5;i++){const a=TYH.a5(i),s=Math.sin(a),c=Math.cos(a);b.st(1);for(let k=0;k<6;k++){const t0=k/6,t1=(k+1)/6,P=t=>[(1.5+.9*t)*s,2.7+.55*t*t,(1.5+.9*t)*c],w=t=>.42*Math.sin(Math.PI*(.18+.70*t)),A=P(t0),B=P(t1),q=(p,w)=>[[p[0]-c*w,p[1]+.07,p[2]+s*w],[p[0]+c*w,p[1]+.07,p[2]-s*w]],[a0,a1]=q(A,w(t0)),[b0,b1]=q(B,w(t1));b.quad(a0,A,B,b0,TYC.pale);b.quad(A,a1,b1,B,TYC.pale);}
