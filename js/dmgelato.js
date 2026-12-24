@@ -152,7 +152,7 @@ function dmgWork(st){const G=DMGE,S=dmgOn();G.st=st;const W=shiftWork({id:st?'H'
    leave(){if(G.anim&&!G.anim.done)G.anim.fin();G.scoop[0].visible=G.ball[0].visible=G.tool.visible=G.pinch.visible=false;W.ball=null;W.tool=null;},
    down(){const T=dmgT(),z=dmgZone(W.cu,W.cw),c=G.C;if(G.anim)return;
      if(W.tool){if(z.z==='mat'&&c){if(W.tool!=='s'){if(c.t&&c.t!==W.tool)c.n=0;c.t=W.tool;c.n=9;W.tool=null;wkTick(900,.05,.10,'sine',1200);shiftDirty();}return;}if(z.z==='x'){W.tool=z.k===W.tool?null:z.k;return;}W.tool=null;if(z.z!=='t'&&z.z!=='hand')return;}
-     if(W.ball){if(z.z==='mat'&&c){if(c.s.length>=6)return;c.s.push([W.ball.f,W.ball.z]);W.ball=null;W.plop=.25;wkTick(190,.10,.22,'sine',90);wkTone('gelp',.05,420,.8);shiftDirty();return;}if(z.z==='t'&&z.k===W.ball.f){W.ball=null;return;}if(z.z==='t'){W.ball=null;}else return;}
+     if(W.ball){if(z.z==='mat'&&c){if(c.s.length>=6)return;c.s.push([W.ball.f,W.ball.z]);W.ball=null;W.plop=.25;if(SFX['gelato-plop'])sfx('gelato-plop',.7);else{wkTick(190,.10,.22,'sine',90);wkTone('gelp',.05,420,.8);}shiftDirty();return;}if(z.z==='t'&&z.k===W.ball.f){W.ball=null;return;}if(z.z==='t'){W.ball=null;}else return;}
      if(z.z==='k'){if(!c||!c.s.length){G.C={k:z.k,s:[],t:'',n:0};G.born=S.t;wkTick(z.k==='c'?700:420,.05,.10,'triangle');shiftDirty();}return;}
      if(z.z==='t'){W.sc={f:z.k,t:0};return;}
      if(z.z==='x'){W.tool=z.k;wkTick(1100,.04,.07,'sine');return;}
@@ -161,7 +161,7 @@ function dmgWork(st){const G=DMGE,S=dmgOn();G.st=st;const W=shiftWork({id:st?'H'
    drag(dt){const c=G.C,z=dmgZone(W.cu,W.cw);W.plop=Math.max(0,(W.plop||0)-dt);
      /* a look down at the tubs, or up at whoever's waiting */
      {const up=smooth(.72,1.0,W.cw);W.look[1]=lerp(W.look[1],lerp(.13,.25,up),Math.min(1,dt*5));}
-     if(W.held&&W.sc){const p=dmgHow(dmgSize(W.sc.t));W.sc.t+=dt;const q=dmgHow(dmgSize(W.sc.t));wkTone('gel',.035,620+W.sc.t*260+Math.sin(W.sc.t*26)*120,1.6);if(p===0&&q===1)wkTick(1200,.07,.09,'sine');}
+     if(W.held&&W.sc){const p=dmgHow(dmgSize(W.sc.t));W.sc.t+=dt;const q=dmgHow(dmgSize(W.sc.t));if(SFX['gelato-scoop'])sfx('gelato-scoop',.55,.7);else wkTone('gel',.035,620+W.sc.t*260+Math.sin(W.sc.t*26)*120,1.6);if(p===0&&q===1)wkTick(1200,.07,.09,'sine');}
      if(W.held&&W.tool==='s'&&z.z==='mat'&&c){if(c.t!=='s'){c.t='s';c.n=0;}W.sp=(W.sp||0)+dt;if(W.sp>.05){W.sp=0;if(c.n<20){c.n++;shiftDirty();}sfx('pizza-sprinkle',.35,.25);}}
      else if(W.tool==='s'&&!W.held&&c&&c.t==='s'&&c.n>5)W.tool=null;},
    hands(H){dmgHands(W,H);}});shiftDirty();return W;}

@@ -180,7 +180,8 @@ function cpkTick(dt,live){const B=CPK.B;if(!B)return;const bx=bodyX(),bz=bodyZ()
   const want=L.some(([a,b,y,ok])=>deep(y)&&(b<CPK.cz?a<-8:cpkOnRamp(a,b)&&(CPK.k>0&&b<-21.2||ok&&b<-9)))||CPK.k>0&&K.some(([a,b,y])=>deep(y)&&a<-14.6&&a>-20.2&&Math.abs(b+22.7)<1.7);
   const k0=CPK.k;CPK.k=clamp(CPK.k+(want?dt/1.7:-dt/2.4),0,1);
   if(CPK.k!==k0&&live&&D<60&&(want?k0===0:k0===1)){const[x,z]=toWorld(B,-17.4,-22.6);sfxAt('train-door',1.3,x,B.y-1,z);}
-  if(CPK.k!==k0&&live&&D<60&&(CPK.rat=(CPK.rat||0)-dt)<0){CPK.rat=.16;const[x,z]=toWorld(B,-17.4,-22.6);sfxAt('part-click',.5,x,B.y-1,z);}
+  if(CPK.k!==k0&&live&&D<60&&(CPK.rat=(CPK.rat||0)-dt)<0){CPK.rat=.16;if(!SFX['shed-shutter']){const[x,z]=toWorld(B,-17.4,-22.6);sfxAt('part-click',.5,x,B.y-1,z);}}
+  if(SFX['shed-shutter']&&D<60&&CPK.k!==k0)wkHold('shed-shutter',live?.55*(1-D/60):0,want?1.1:.95);else wkHush();
   cpkSlats();
   if((CPK.buzz-=dt)<0&&live&&deep(by)&&!want&&cpkOnRamp(u,v)&&v<-13){CPK.buzz=16;sfx('phone-buzz',.5);toast('The buzzer','"Residents only down here, my love. The concierge has flats for sale, and there\'s room to turn round."');}
   /* the first time somebody with a flat here is home */
