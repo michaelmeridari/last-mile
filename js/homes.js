@@ -12,7 +12,7 @@ const HOMES=[
   {k:'kestrel',b:'kestrel',lv:0,name:'The Net Loft',where:'Kestrel Bay',price:5500,wall:2,about:'Harbour cottage with a blue door, close to the ferry'},
   {k:'farm',b:'farm',lv:0,name:'Hawthorn Farm',where:'Larchwood',price:7800,wall:3,about:'Hidden in the woods at the end of its own lane, with a yard, a barn, sheep, Highland cows and a tractor'},
   {k:'flat10',b:'tower',lv:1,name:'Flat 10A, Skylark House',where:'Aldbury',price:8500,wall:4,about:'One bedroom and a balcony, ten floors up'},
-  {k:'flat24',b:'tower',lv:2,name:'The top flat, Skylark House',where:'Aldbury',price:14500,wall:0,about:'The whole of the 24th floor, and all of Aldmoor to look at'},...NVHOMES,...DMHOMES,...THHOMES];   /* only ever add to the end: riders' bits are counted along this list */
+  {k:'flat24',b:'tower',lv:2,name:'The top flat, Skylark House',where:'Aldbury',price:14500,wall:0,about:'The whole of the 24th floor, and all of Aldmoor to look at'},...NVHOMES,...DMHOMES,...THHOMES,...YUHOMES];   /* only ever add to the end: riders' bits are counted along this list */
 const HWALLS=[['Chalk white',0xe9e3d4],['Sage',0xa9b79a],['Duck egg',0xa8c4c2],['Mustard',0xd3a94c],['Terracotta',0xc98463],['Blush',0xdcb3a4],['Slate blue',0x6f8499],['Forest',0x4c6a55]];
 const HBLD=[],HDRS=[];   /* the buildings; every door leaf in all of them */
 /* what's yours, kept in this browser: {own:Set of k, home:k or '', walls:{k:i}, owe: what's left on a mortgage} */
@@ -562,7 +562,7 @@ const homeOwners=h=>[...(HOWN.own.has(h.k)?[COOP.name||'You']:[]),...[...COOP.pe
 const homeMine=h=>HOWN.own.has(h.k),homeOurs=h=>homeMine(h)||[...COOP.peers.values()].some(s=>s.$&&s.$.own.has(h.k));
 function paintBoards(){for(const h of HOMES){const own=homeOwners(h),sig=own.join('|')+HOWN.walls[h.k];if(h.sig===sig||!h.pl)continue;h.sig=sig;const who=own.join(' & '),R='Rubik, sans-serif';
     {const{c,g,t}=h.pl,w=c.width,H=c.height;g.textAlign='center';g.textBaseline='middle';if(h.sign)h.sign.visible=!own.length;
-      if(!own.length){g.fillStyle='#f4efe2';g.fillRect(0,0,w,H);g.fillStyle=h.nv?'#7a2434':h.dm?'#2f6fb0':h.tt?'#1d6f74':'#b5402c';g.fillRect(0,0,w,H*.36);g.fillStyle='#fff';hFit(g,'FOR SALE',w-40,64,'900 #px '+R);g.fillText('FOR SALE',w/2,H*.19);g.fillStyle='#22262e';hFit(g,h.name,w-30,34,'800 #px '+R);g.fillText(h.name.split(',')[0],w/2,H*.52);g.fillStyle='#b5402c';g.font='900 58px '+R;g.fillText('£'+h.price.toLocaleString('en-GB'),w/2,H*.75);g.fillStyle='#5a5a5a';g.font='600 19px '+R;g.fillText((h.nv?'Norvale':h.dm?'Dalmalio':h.tt?'Tortanya':'Aldmoor')+' Homes · walk in, it\'s open',w/2,H*.92);}
+      if(!own.length){g.fillStyle='#f4efe2';g.fillRect(0,0,w,H);g.fillStyle=h.nv?'#7a2434':h.dm?'#2f6fb0':h.tt?'#1d6f74':h.land?'#8e1f22':'#b5402c';g.fillRect(0,0,w,H*.36);g.fillStyle='#fff';hFit(g,'FOR SALE',w-40,64,'900 #px '+R);g.fillText('FOR SALE',w/2,H*.19);g.fillStyle='#22262e';hFit(g,h.name,w-30,34,'800 #px '+R);g.fillText(h.name.split(',')[0],w/2,H*.52);g.fillStyle='#b5402c';g.font='900 58px '+R;g.fillText('£'+h.price.toLocaleString('en-GB'),w/2,H*.75);g.fillStyle='#5a5a5a';g.font='600 19px '+R;g.fillText((h.nv?'Norvale':h.dm?'Dalmalio':h.tt?'Tortanya':h.land?LANDS[h.land].name:'Aldmoor')+' Homes · walk in, it\'s open',w/2,H*.92);}
       else if(!h.sign){g.fillStyle='#22343e';g.fillRect(0,0,w,H);g.strokeStyle='#ffd98a';g.lineWidth=6;g.strokeRect(12,12,w-24,H-24);g.fillStyle='#ffd98a';hFit(g,who,w-60,64,'900 #px '+R);g.fillText(who,w/2,H*.45);g.font='600 26px '+R;g.fillText(h.name.split(',')[0],w/2,H*.74);}
       t.needsUpdate=true;}
     if(h.nm){const{c,g,t}=h.nm,w=c.width,H=c.height;h.plate.visible=true;g.fillStyle=own.length?'#22343e':'#4a4438';g.fillRect(0,0,w,H);g.strokeStyle='#e6dcc0';g.lineWidth=5;g.strokeRect(9,9,w-18,H-18);g.fillStyle='#f4ecd4';g.textAlign='center';g.textBaseline='middle';hFit(g,h.name,w-50,46,'700 #px Georgia, serif');g.fillText(h.name,w/2,own.length?H*.34:H*.52);if(own.length){g.fillStyle='#ffd98a';hFit(g,who,w-60,50,'900 #px '+R);g.fillText(who,w/2,H*.70);}t.needsUpdate=true;}}}
@@ -570,7 +570,7 @@ function paintWalls(){for(const B of HBLD)for(const L of B.levels){const h=L.hom
 
 /* ================= 3. living there ================= */
 /* where a bike goes: the shed of a house, or a bay beside the tower. Two riders don't get the same spot */
-function homeBay(h){const B=hbOf(h);if(!B)return null;const n=((P.room||1)-1)%4;if(B.k==='tower')return cpkBay(B,h,n);const yaw=Math.atan2(-B.ox,-B.oz);let x,z;
+function homeBay(h){const B=hbOf(h);if(!B)return null;const n=((P.room||1)-1)%4;if(B.k==='tower')return cpkBay(B,h,n);const yaw=B.by??Math.atan2(-B.ox,-B.oz);let x,z;
   if(B.shed)[x,z]=toWorld(B,(B.shed[0]+B.shed[1])/2+(n%2?.95:-.95),B.shed[2]+2.9);else if(B.court){const v=B.court,u=v.sd*(12.2+n*2.1),w=.9;x=v.x+v.oz*u+v.ox*w;z=v.z-v.ox*u+v.oz*w;}else{x=B.front.x;z=B.front.z;}
   return{x,z,yaw};}
 /* called at the end of toHotel(): if somewhere else is home, that's where you end up */
@@ -690,7 +690,7 @@ function drawHomes(){const el=$('phK'),sig=JSON.stringify([[...HOWN.own],HOWN.ho
    game never looks at (and one that doesn't send them changes nothing up there) */
 const HLO=2**30;
 function homeState(){let o=0,q=0;HOMES.forEach((h,i)=>{if(HOWN.own.has(h.k))i<6?o|=1<<i:q+=2**(i-6);});const lo=m=>m%HLO,hi=m=>Math.floor(m/HLO);return[o,HOMES.map(h=>HOWN.walls[h.k]??h.wall),HM.dn,lo(HM.mask),...LIFTS.map(c=>[c.n,c.f,c.t,Math.round(Math.min(c.el,99)*10)]),P.foot&&HM.cur?HM.car:-1,DRP.n,lo(DRP.mask),WSH.n,lo(WSH.mask),q,hi(HM.mask),hi(DRP.mask),hi(WSH.mask)];}
-function homeHeard(a){if(!Array.isArray(a))return null;const it=(v,m)=>Math.floor(num(v,0,m,0)),o=it(a[0],63)+it(a[11],2**20)*64,up=(k,mine)=>typeof a[k]==='number'?it(a[k],2**22-1)*HLO:Math.floor(mine/HLO)*HLO,w=Array.isArray(a[1])?a[1]:[],s={own:new Set(HOMES.filter((h,i)=>hBit(o,i)).map(h=>h.k)),walls:HOMES.map((h,i)=>it(w[i],HWALLS.length-1)),car:a[6]===0||a[6]===1?a[6]:-1};
+function homeHeard(a){if(!Array.isArray(a))return null;const it=(v,m)=>Math.floor(num(v,0,m,0)),o=it(a[0],63)+it(a[11],2**30)*64,up=(k,mine)=>typeof a[k]==='number'?it(a[k],2**22-1)*HLO:Math.floor(mine/HLO)*HLO,w=Array.isArray(a[1])?a[1]:[],s={own:new Set(HOMES.filter((h,i)=>hBit(o,i)).map(h=>h.k)),walls:HOMES.map((h,i)=>it(w[i],HWALLS.length-1)),car:a[6]===0||a[6]===1?a[6]:-1};
   const n=it(a[2],1e9),m=it(a[3],HLO-1)+up(12,HM.mask);if(n>HM.dn||n===HM.dn&&m>HM.mask){HM.dn=n;HM.mask=m;}
   {const n=it(a[7],1e9),m=it(a[8],HLO-1)+up(13,DRP.mask);if(n>DRP.n||n===DRP.n&&m>DRP.mask){DRP.n=n;DRP.mask=m;}}
   {const n=it(a[9],1e9),m=it(a[10],HLO-1)+up(14,WSH.mask);if(n>WSH.n||n===WSH.n&&m>WSH.mask){WSH.n=n;WSH.mask=m;}}
