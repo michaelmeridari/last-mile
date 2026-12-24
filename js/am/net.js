@@ -18,7 +18,8 @@ const RC={
   lane:{half:3.2,lim:50,pri:4,win:80,grade:.12},
   street:{half:4.5,lim:30,pri:3,win:60,grade:.1},
   pedestrian:{half:5,lim:10,pri:2,win:60,grade:.1},
-  promenade:{half:3.5,lim:15,pri:2,win:40,grade:.1}};
+  promenade:{half:3.5,lim:15,pri:2,win:40,grade:.1},
+  link:{half:4.5,lim:30,pri:2.9,win:0,grade:1}};      /* the last few metres between two roads that would have stopped short of each other (below). r.mat: the class it looks like */
 const ROADS=[];
 function addRoadW(name,cls,pts,o){const r={name,cls,pts:pts.map(p=>({x:p[0],z:p[1]})),...(o||{})};ROADS.push(r);return r;}
 
@@ -278,6 +279,26 @@ railSites();        /* js/am/rail.js: the station lanes, last of all */
 LXON=true;for(const L of LANDX)if(L.roads&&!L.inland)L.roads();      /* js/lands.js: the countries to come, after all that */
 alpLane();          /* js/am/alpfarm.js: the lane to Obertrab, after all of those */
 for(const L of LANDX)if(L.roads&&L.inland)L.roads();      /* and the ones that lie behind the others: Altanuur's start from roads in two of them */
+/* streets that stop in the grass a few metres short of the road they were heading for, or of the end of another street round the corner: a short piece
+   (class link) joins them up. It's a road of its own, laid last, so nobody's number moves; no houses are ever put along it */
+{const ends=[],TOWNY=['street','paved','dust','altrk','yustone','lane'],near=(x,z,m,self)=>{const out=[];for(const o of ROADS){if(o===self||o.tunnel||o.rope||o.closed&&o.cls!=='ring'||['motorway','slip','bridge','pad','track','yustair','yupath','alpath','trail'].includes(o.cls))continue;let b=null;for(let i=1;i<o.n;i++){const u=o.pts[i-1],v=o.pts[i];if(Math.abs(u.x-x)>m+40||Math.abs(u.z-z)>m+40)continue;const q=segDist(x,z,[u.x,u.z],[v.x,v.z]);if(q.d<m&&(!b||q.d<b.d))b={o,d:q.d,i,t:q.t,x:lerp(u.x,v.x,q.t),z:lerp(u.z,v.z,q.t),y:lerp(u.y,v.y,q.t),tx:v.tx,tz:v.tz};}if(b)out.push(b);}return out.sort((a,b)=>a.d-a.o.half-b.d+b.o.half);};
+ for(const r of ROADS){if(!TOWNY.includes(r.cls)||r.closed||r.rope||r.home||r.len<60)continue;for(const e of[0,1]){const p=r.pts[e?r.n-1:0];if(ROADS.some(o=>o.rope&&[0,o.n-1].some(k=>Math.hypot(o.pts[k].x-p.x,o.pts[k].z-p.z)<4)))continue;      /* on to a bridge */
+   const hx=p.tx*(e?1:-1),hz=p.tz*(e?1:-1),N=near(p.x,p.z,34,r).filter(q=>Math.abs(q.y-p.y)<4);
+   if(N.some(q=>q.d<q.o.half+1.5&&!(q.d>q.o.half&&((q.x-p.x)*hx+(q.z-p.z)*hz)/q.d>.3)))continue;
+   /* it crosses the thing a little way back: then it isn't short of it, it's past it */
+   const past=N.filter(q=>{for(let k=0;k<r.n;k++){const w=r.pts[e?r.n-1-k:k];if(Math.abs(w.s-p.s)>46)break;if(near(w.x,w.z,q.o.half,r).some(v=>v.o===q.o))return true;}return false;}).map(q=>q.o);ends.push({r,e,p,hx,hz,N:N.filter(q=>!past.includes(q.o)),past:past.length>0});}}
+ const used=new Set(),lay=(A,L,cls)=>{const cv=L.length>2?new THREE.QuadraticBezierCurve3(...L.map(q=>new THREE.Vector3(...q))):new THREE.LineCurve3(...L.map(q=>new THREE.Vector3(...q))),n=Math.max(4,Math.ceil(cv.getLength()/(L.length>2?4:7))),R=A.r,h=[L[0][1],L[L.length-1][1]];
+   const r={name:R.name,cls:'link',mat:cls,town:R.town,half:R.half,pri:Math.min(R.pri-.05,2.9),nv:R.nv,al:R.al,land:R.land,late:true,noTraffic:R.noTraffic,quiet:true,pts:cv.getSpacedPoints(n).map((v,i)=>({x:v.x,z:v.z,y:lerp(h[0],h[1],smooth(0,1,i/n)),lim:Math.min(30,A.p.lim),ped:false,br:false,hp:false,k:0,t:v.y}))};remeasure(r);markDone(r);ROADS.push(r);
+   const reg={norvale:()=>[NVROADS,nvCut],dalmalio:()=>[DMROADS,dmCut],tortanya:()=>[TTROADS,ttCut],altanuur:()=>[ALROADS,alCut],yunhai:()=>[YUROADS,yuCutRoad]}[R.land];if(reg){const[l,cut]=reg();l.push(r);for(let i=1;i<r.n;i++)cut(r.pts[i-1],r.pts[i],r.half,false,false);}};
+ for(const A of ends){if(used.has(A)||A.past)continue;const{p,hx,hz}=A;
+   /* round the corner: the end of another street that also stops short. Where the two would have met is ahead of both */
+   let best=null;for(const B of ends){if(B===A||used.has(B)||B.past&&0||B.r===A.r||Math.abs(B.p.y-p.y)>3)continue;const dx=B.p.x-p.x,dz=B.p.z-p.z,d=Math.hypot(dx,dz);if(d>38||d<3)continue;const den=hx*B.hz-hz*B.hx;let X;if(Math.abs(den)<.35)continue;const u=(dx*B.hz-dz*B.hx)/den,v=(dx*hz-dz*hx)/den;if(u<-1||v<-1||u>34||v>34)continue;X=[p.x+hx*Math.max(u,0),(p.y+B.p.y)/2,p.z+hz*Math.max(u,0)];if(!best||d<best.d)best={B,d,X,flat:u<1.5||v<1.5};}
+   const nx=A.N.find(q=>(q.x-p.x)*hx+(q.z-p.z)*hz>.3*q.d||q.d<q.o.half+6);
+   if(best&&(!nx||best.d<=nx.d+2||nx.o===best.B.r)){const q=best.B.p;used.add(A);used.add(best.B);lay(A,best.flat?[[p.x,p.y,p.z],[q.x,q.y,q.z]]:[[p.x,p.y,p.z],best.X,[q.x,q.y,q.z]],A.r.cls);continue;}
+   if(!nx)continue;
+   const al=((nx.x-p.x)*hx+(nx.z-p.z)*hz)/nx.d;let q=nx;
+   if(al>.3){/* straight on till it meets the middle of it */let b=null;for(let i=1;i<nx.o.n;i++){const c=nx.o.pts[i-1],d=nx.o.pts[i];if(Math.abs(c.x-p.x)>90||Math.abs(c.z-p.z)>90)continue;const ex=d.x-c.x,ez=d.z-c.z,den=hx*ez-hz*ex;if(Math.abs(den)<1e-6)continue;const u=((c.x-p.x)*ez-(c.z-p.z)*ex)/den,v=((c.x-p.x)*hz-(c.z-p.z)*hx)/den;if(u>0&&u<nx.d*2+6&&v>=0&&v<=1&&(!b||u<b.u))b={u,x:p.x+hx*u,z:p.z+hz*u,y:lerp(c.y,d.y,v)};}if(b)q=b;used.add(A);lay(A,[[p.x,p.y,p.z],[q.x,q.y,q.z]],A.r.cls);}
+   else{/* it runs alongside: bend over to it */const s=nx.tx*hx+nx.tz*hz>0?1:-1,g=Math.min(16,nx.d*1.1+4),T=nx.o.pts.reduce((a,c)=>{const d=Math.hypot(c.x-nx.x-nx.tx*s*g,c.z-nx.z-nx.tz*s*g);return d<a[0]?[d,c]:a;},[1e9])[1];used.add(A);lay(A,[[p.x,p.y,p.z],[p.x+hx*g*.6,(p.y+T.y)/2,p.z+hz*g*.6],[T.x,T.y,T.z]],A.r.cls);}}}
 /* a side road that meant to stop at the road it joins, but ran on over it and out on the far side: r.stub says where it should have stopped, as
    fractions of its samples [from, to], and past that it's drawn as grass. Its points stay, as shops and houses were given their plots by them */
 {const bb=new Map(ROADS.map(r=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of r.pts){a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.z);d=Math.max(d,p.z);}return[r,[a,b,c,d]];})),on=(o,x,z,m)=>{const B=bb.get(o);if(x<B[0]-m||x>B[1]+m||z<B[2]-m||z>B[3]+m)return null;let b=null;for(let i=1;i<o.n;i++){const u=o.pts[i-1],v=o.pts[i];if(Math.abs(u.x-x)>m+30||Math.abs(u.z-z)>m+30)continue;const q=segDist(x,z,[u.x,u.z],[v.x,v.z]);if(q.d<m&&(!b||q.d<b.d))b={d:q.d,y:lerp(u.y,v.y,q.t),u,v};}return b;};
@@ -328,12 +349,13 @@ roadFlatten=function(x,z,m){
   return W>0?{h:sy/sw,w:W,cap}:null;
 };
 /* which road is at (x,z)? prefY picks the deck you're on where roads cross at different heights */
+let linksOff=false;      /* true while Yunhai's houses are given their plots (yunhai.js): one that's in the way of a link is left out, but the rest stay where they always were */
 function roadAt(x,z,prefY){
   const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S));let br=null,bi=0,bt=0,bd=0,score=1e9;if(!l)return null;
   /* the nearest stretch of each road first, then the best road: judging every stretch by height made sloping roads feel like steps */
   for(let k=0;k<l.length;){const r=l[k];let d2=1e12,i=0,t=0;
     for(;k<l.length&&l[k]===r;k+=2){const j=l[k+1],a=r.pts[j-1],b=r.pts[j],dx=b.x-a.x,dz=b.z-a.z;let u=((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1);u=u<0?0:u>1?1:u;const ex=a.x+u*dx-x,ez=a.z+u*dz-z,q=ex*ex+ez*ez;if(q<d2){d2=q;i=j;t=u;}}
-    const d=Math.sqrt(d2);if(d>r.half+40)continue;
+    const d=Math.sqrt(d2);if(d>r.half+40||linksOff&&r.cls==='link')continue;
     let sc=d-halfAt(r,i,t);if(prefY!==undefined&&sc<.8)sc=Math.abs(lerp(r.pts[i-1].y,r.pts[i].y,t)-prefY)*3+d*(!r.closed&&(i===1&&t===0||i===r.n-1&&t===1)?.5:.01)-r.pri*2-100;   /* where two meet at a level, the bigger road; past its end a road only counts if nothing better is there */
     if(sc<score){score=sc;br=r;bi=i;bt=t;bd=d;}}
   if(!br)return null;const a=br.pts[bi-1],b=br.pts[bi];
@@ -511,7 +533,7 @@ for(const r of ROADS){
   for(let i0=0;i0<r.n-1;i0+=CH){const i1=Math.min(r.n-1,i0+CH);
     if(!r.noMesh)roadPiece(P,i0,i1,r.half,()=>{if(r.stub)return stubbed(r,i0,i1);const m=ribbon(P,i0,i1,-r.half,r.half,r.cls==='roundabout'?.065:.04,ROADMATS[r.mat||r.cls],true);m.receiveShadow=true;return m;});
     /* pavements with kerbs in town */
-    if(r.cls==='street'||((r.cls==='a'||r.cls==='b'||r.cls==='ring'||r.cls==='dual')&&PLACES.some(pl=>pl.type!=='village'&&Math.hypot(P[i0].x-pl.x,P[i0].z-pl.z)<pl.R*.9))){
+    if(r.cls==='street'||r.cls==='link'&&r.mat==='street'||((r.cls==='a'||r.cls==='b'||r.cls==='ring'||r.cls==='dual')&&PLACES.some(pl=>pl.type!=='village'&&Math.hypot(P[i0].x-pl.x,P[i0].z-pl.z)<pl.R*.9))){
       (r.pave=r.pave||[])[i0/CH]=1;}
   }
   /* bridges: deck, parapets and piers wherever the road is well above the ground */
