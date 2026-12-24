@@ -27,7 +27,7 @@ function*dmRaise(k,plan,o){o=o||{};const s=DMHOUSE[k];HPLANS._s=null;const pl=pl
   B.rx=B.oz;B.rz=-B.ox;if(o.shop)B.wallU={value:new THREE.Color(pl.wallU||0xf0e8d8)};
   B.g.position.set(B.x,B.y,B.z);B.g.rotation.y=Math.atan2(B.ox,B.oz);const own=[];
   const n0=[HDRS.length,DRAPES.length,WASH.length];
-  for(let i=0;i<B.levels.length;i++){if(B.stairs)HPLANS._s=B.stairs;const L=B.levels[i],f=L.furnish;let bb=null;L.furnish=f?(b,...a)=>{bb=b;f(b,...a);}:null;buildLevel(B,i);if(bb)for(const d of bb.shuts||[])dmHangShut(B,i,d);if(L.ext)L.ext.material=dmMat;L.inner.visible=false;if(L.glass)L.glass.visible=false;yield;}
+  for(let i=0;i<B.levels.length;i++){if(B.stairs)HPLANS._s=B.stairs;const L=B.levels[i],f=L.furnish;let bb=null;L.furnish=f?(b,...a)=>{bb=b;f(b,...a);}:null;yield*buildLevelG(B,i);if(bb)for(const d of bb.shuts||[])dmHangShut(B,i,d);if(L.ext)L.ext.material=dmMat;L.inner.visible=false;if(L.glass)L.glass.visible=false;yield;}
   /* the outside */
   const lampWas=HX.lamps,solWas=HX.solid;Object.assign(HX,{lamps:[],solid:[],drive:null,path:null,gate:null,yard:null,sale:null,plate:null,steps:null,deck:null,yc:0});
   const p=new GB(true),f=new DmLeaf();p.m=f.m=null;pl.outside(p,B,f);const h={...HX};HX.lamps=lampWas;HX.solid=solWas;yield;
@@ -41,7 +41,7 @@ function*dmRaise(k,plan,o){o=o||{};const s=DMHOUSE[k];HPLANS._s=null;const pl=pl
   if(!o.shop){B.gate=h.gate;HX.sale=h.sale;HX.plate=h.plate;houseSign(B);HX.sale=HX.plate=null;}
   yield;scene.add(B.g);B.g.updateMatrixWorld(true);HBLD.push(B);DMSW.B[k]=B;homesChanged();if(o.done)o.done(B);dmWoken(k);return B;}
 /* r: from how far off it's put up. The lie of it is in the plots already, so there's no hurry */
-const dmHomePut=(k,plan,o)=>soon({land:'dalmalio',x:DMHOUSE[k].x,z:DMHOUSE[k].z,r:(o&&o.r)||1500,must:140},()=>dmRaise(k,plan,o));
+const dmHomePut=(k,plan,o)=>soon({land:'dalmalio',x:DMHOUSE[k].x,z:DMHOUSE[k].z,r:(o&&o.r)||1500,must:140},()=>hxOwn(dmRaise(k,plan,o)));
 
 /* ---- a pool: water that moves, over tiles. w by d, the surface at y, floor at y-h; drawn in g. edge: a side the water runs over ('z1' the +z side) ---- */
 const dmWaterM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:FX.time,uN:FX.night,uSky:skyU.hor},vertexShader:'varying vec2 vU;varying vec3 vW;varying vec3 vE;void main(){vU=position.xz;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vec4 e=viewMatrix*w;vE=e.xyz;gl_Position=projectionMatrix*e;}',

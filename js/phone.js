@@ -29,7 +29,7 @@ const GAMES={
     draw(g){g.fillStyle='#ffb347';g.fillRect(this.px-10,GC-30,20,16);g.fillStyle='#c8643c';g.fillRect(this.px-6,GC-36,12,6);
       g.fillStyle='#e8ecf4';for(const q of this.g){g.beginPath();g.moveTo(q.x-12,q.y-4);g.lineTo(q.x,q.y+4);g.lineTo(q.x+12,q.y-4);g.lineTo(q.x,q.y);g.fill();}}},
   ...NV_GAMES,   /* nvgoods.js */
-  ...DM_GAMES   /* dmlife.js */
+  ...DM_GAMES,...TH_GAMES   /* dmlife.js */
 };
 let OWNED=new Set(['snek']);try{JSON.parse(localStorage.getItem('lm-games')||'[]').forEach(x=>OWNED.add(x));}catch(_){}
 function saveOwned(){try{localStorage.setItem('lm-games',JSON.stringify([...OWNED]));}catch(_){}}

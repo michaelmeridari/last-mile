@@ -12,7 +12,7 @@ const HOMES=[
   {k:'kestrel',b:'kestrel',lv:0,name:'The Net Loft',where:'Kestrel Bay',price:5500,wall:2,about:'Harbour cottage with a blue door, close to the ferry'},
   {k:'farm',b:'farm',lv:0,name:'Hawthorn Farm',where:'Larchwood',price:7800,wall:3,about:'Hidden in the woods at the end of its own lane, with a yard, a barn, sheep, Highland cows and a tractor'},
   {k:'flat10',b:'tower',lv:1,name:'Flat 10A, Skylark House',where:'Aldbury',price:8500,wall:4,about:'One bedroom and a balcony, ten floors up'},
-  {k:'flat24',b:'tower',lv:2,name:'The top flat, Skylark House',where:'Aldbury',price:14500,wall:0,about:'The whole of the 24th floor, and all of Aldmoor to look at'},...NVHOMES,...DMHOMES];   /* only ever add to the end: riders' bits are counted along this list */
+  {k:'flat24',b:'tower',lv:2,name:'The top flat, Skylark House',where:'Aldbury',price:14500,wall:0,about:'The whole of the 24th floor, and all of Aldmoor to look at'},...NVHOMES,...DMHOMES,...THHOMES];   /* only ever add to the end: riders' bits are counted along this list */
 const HWALLS=[['Chalk white',0xe9e3d4],['Sage',0xa9b79a],['Duck egg',0xa8c4c2],['Mustard',0xd3a94c],['Terracotta',0xc98463],['Blush',0xdcb3a4],['Slate blue',0x6f8499],['Forest',0x4c6a55]];
 const HBLD=[],HDRS=[];   /* the buildings; every door leaf in all of them */
 /* what's yours, kept in this browser: {own:Set of k, home:k or '', walls:{k:i}, owe: what's left on a mortgage} */
@@ -168,7 +168,11 @@ const hSpan=(w,holes)=>hCut(w.a,w.b,0,.2,holes.filter(h=>h.y0<.1));
 /* one face of a wall: s is which way it looks, p how far along the other axis */
 function hFace(b,ax,p,s,u0,u1,y0,y1,c,fa,fb,up){const A=(u,y)=>ax==='x'?[u,y,p]:[p,y,u],fl=(ax==='x')===(s>0),q=fl?[[u0,y0],[u1,y0],[u1,y1],[u0,y1]]:[[u1,y0],[u0,y0],[u0,y1],[u1,y1]];b.quad(...q.map(k=>A(...k)),c,fa&&q.map(([u,y])=>[u+40,y+(up??2),fa[0],fa[1]]),fb);}
 const hBox=(b,ax,p0,p1,u0,u1,y0,y1,c)=>{const a=Math.min(p0,p1),e=Math.max(p0,p1);ax==='x'?b.box(u0,y0,a,u1,y1,e,c,true):b.box(a,y0,u0,e,y1,u1,c,true);};
-function buildLevel(B,li){
+/* a building raised in slices keeps its own lamps, fences and so on (HX) between them, whatever else goes up meanwhile */
+function*hxOwn(it){let mine=null;for(;;){const was={...HX};if(mine)Object.assign(HX,mine);let r;try{r=it.next();mine={...HX};}finally{Object.assign(HX,was);}if(r.done)return r.value;yield;}}
+/* all of a floor at once, or (buildLevelG) in slices, for a building that goes up while you're riding past */
+function buildLevel(B,li){for(const _ of buildLevelG(B,li));}
+function*buildLevelG(B,li){
   const L=B.levels[li],g=new THREE.Group(),b=new Room(),e=new GB(true),gl=new GB(),ch=L.ch,hi=Math.max(ch,...L.rooms.map(r=>r.open||0));b.ch=ch;b.gl=[];b.lw=L.walls;g.position.y=L.y;B.g.add(g);
   const inner=new THREE.Group();g.add(inner);L.g=g;L.inner=inner;L.rects=[];L.wins=[];
   const roomAt=(x,z)=>L.rooms.find(r=>x>r.x0-.01&&x<r.x1+.01&&z>r.z0-.01&&z<r.z1+.01);
@@ -195,15 +199,15 @@ function buildLevel(B,li){
       if(h.leaf&&w.out){b.st(7);hBox(b,w.ax,w.at-T/2-.01,w.at+T/2+.01,h.a,h.b,-.05,.034,0x6a4a30);}
       if(h.leaf)doorLeaf(B,li,w,h);}
     /* what you bump into: everything but the doorways */
-    if(!w.ghost)for(const[u0,u1]of hSpan(w,H.filter(h=>h.k!=='win'&&(h.k!=='glass'||h.leaf))))L.rects.push(w.ax==='x'?[u0,u1,w.at-T/2,w.at+T/2]:[w.at-T/2,w.at+T/2,u0,u1]);}
-  b.fg=inner;if(L.furnish)L.furnish(b,inner,e,mulberry(B.seed*8192|0),g);
+    if(!w.ghost)for(const[u0,u1]of hSpan(w,H.filter(h=>h.k!=='win'&&(h.k!=='glass'||h.leaf))))L.rects.push(w.ax==='x'?[u0,u1,w.at-T/2,w.at+T/2]:[w.at-T/2,w.at+T/2,u0,u1]);yield;}
+  b.fg=inner;if(L.furnish)L.furnish(b,inner,e,mulberry(B.seed*8192|0),g);yield;
   for(const[x,z,rot,a,c,y0,y1,p]of b.gl){gl.at(x,0,z,rot);gl.quad([a,y0,p],[c,y0,p],[c,y1,p],[a,y1,p],0xffffff);gl.m=null;}
   L.rects.push(...b.solids,...(L.solid||[]));
   const h=HOMES.find(h=>h.b===B.k&&h.lv===(B.k==='tower'?li:0))||null;L.wall=B.wallU||{value:new THREE.Color()};if(h&&!B.wallU){L.wall.value.set(HWALLS[h.wall][1]);if(B.k!=='tower')B.wallU=L.wall;L.home=h;}
   if(B.wallU&&!L.home)L.home=B.levels[0].home;
-  L.mat=homeMat({ch,lamps:L.lamps,win:L.wins,wall:L.wall,amb:L.amb,lamp:L.lampC});inner.add(new THREE.Mesh(b.build(),L.mat));for(const d of b.drapes||[])hangDrapes(B,li,d);for(const w of b.wash||[])plumb(B,li,w);
+  L.mat=homeMat({ch,lamps:L.lamps,win:L.wins,wall:L.wall,amb:L.amb,lamp:L.lampC});inner.add(new THREE.Mesh(b.build(),L.mat));for(const d of b.drapes||[])hangDrapes(B,li,d);for(const w of b.wash||[])plumb(B,li,w);yield;
   if(b.sh.length){const p=[],uv=[],ix=[];b.sh.forEach(([x,z,w,d],k)=>{const y=.046+k*.0004;p.push(x-w/2,y,z+d/2,x+w/2,y,z+d/2,x+w/2,y,z-d/2,x-w/2,y,z-d/2);uv.push(0,0,1,0,1,1,0,1);const q=k*4;ix.push(q,q+1,q+2,q,q+2,q+3);});const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(ix);const m=new THREE.Mesh(G,roomShade);m.renderOrder=1;inner.add(m);}
-  if(b.people.length)standing(b.people,inner,true);
+  if(b.people.length)standing(b.people,inner,true);yield;
   if(e.k){const m=new THREE.Mesh(e.build(),blockMat);m.castShadow=m.receiveShadow=true;g.add(m);L.ext=m;}
   if(gl.k){const m=new THREE.Mesh(gl.build(),paneMat);m.renderOrder=3;g.add(m);L.glass=m;}
   /* from far off the rooms aren't drawn: dark panes by day, lit ones by night */
@@ -558,7 +562,7 @@ const homeOwners=h=>[...(HOWN.own.has(h.k)?[COOP.name||'You']:[]),...[...COOP.pe
 const homeMine=h=>HOWN.own.has(h.k),homeOurs=h=>homeMine(h)||[...COOP.peers.values()].some(s=>s.$&&s.$.own.has(h.k));
 function paintBoards(){for(const h of HOMES){const own=homeOwners(h),sig=own.join('|')+HOWN.walls[h.k];if(h.sig===sig||!h.pl)continue;h.sig=sig;const who=own.join(' & '),R='Rubik, sans-serif';
     {const{c,g,t}=h.pl,w=c.width,H=c.height;g.textAlign='center';g.textBaseline='middle';if(h.sign)h.sign.visible=!own.length;
-      if(!own.length){g.fillStyle='#f4efe2';g.fillRect(0,0,w,H);g.fillStyle=h.nv?'#7a2434':h.dm?'#2f6fb0':'#b5402c';g.fillRect(0,0,w,H*.36);g.fillStyle='#fff';hFit(g,'FOR SALE',w-40,64,'900 #px '+R);g.fillText('FOR SALE',w/2,H*.19);g.fillStyle='#22262e';hFit(g,h.name,w-30,34,'800 #px '+R);g.fillText(h.name.split(',')[0],w/2,H*.52);g.fillStyle='#b5402c';g.font='900 58px '+R;g.fillText('£'+h.price.toLocaleString('en-GB'),w/2,H*.75);g.fillStyle='#5a5a5a';g.font='600 19px '+R;g.fillText((h.nv?'Norvale':h.dm?'Dalmalio':'Aldmoor')+' Homes · walk in, it\'s open',w/2,H*.92);}
+      if(!own.length){g.fillStyle='#f4efe2';g.fillRect(0,0,w,H);g.fillStyle=h.nv?'#7a2434':h.dm?'#2f6fb0':h.tt?'#1d6f74':'#b5402c';g.fillRect(0,0,w,H*.36);g.fillStyle='#fff';hFit(g,'FOR SALE',w-40,64,'900 #px '+R);g.fillText('FOR SALE',w/2,H*.19);g.fillStyle='#22262e';hFit(g,h.name,w-30,34,'800 #px '+R);g.fillText(h.name.split(',')[0],w/2,H*.52);g.fillStyle='#b5402c';g.font='900 58px '+R;g.fillText('£'+h.price.toLocaleString('en-GB'),w/2,H*.75);g.fillStyle='#5a5a5a';g.font='600 19px '+R;g.fillText((h.nv?'Norvale':h.dm?'Dalmalio':h.tt?'Tortanya':'Aldmoor')+' Homes · walk in, it\'s open',w/2,H*.92);}
       else if(!h.sign){g.fillStyle='#22343e';g.fillRect(0,0,w,H);g.strokeStyle='#ffd98a';g.lineWidth=6;g.strokeRect(12,12,w-24,H-24);g.fillStyle='#ffd98a';hFit(g,who,w-60,64,'900 #px '+R);g.fillText(who,w/2,H*.45);g.font='600 26px '+R;g.fillText(h.name.split(',')[0],w/2,H*.74);}
       t.needsUpdate=true;}
     if(h.nm){const{c,g,t}=h.nm,w=c.width,H=c.height;h.plate.visible=true;g.fillStyle=own.length?'#22343e':'#4a4438';g.fillRect(0,0,w,H);g.strokeStyle='#e6dcc0';g.lineWidth=5;g.strokeRect(9,9,w-18,H-18);g.fillStyle='#f4ecd4';g.textAlign='center';g.textBaseline='middle';hFit(g,h.name,w-50,46,'700 #px Georgia, serif');g.fillText(h.name,w/2,own.length?H*.34:H*.52);if(own.length){g.fillStyle='#ffd98a';hFit(g,who,w-60,50,'900 #px '+R);g.fillText(who,w/2,H*.70);}t.needsUpdate=true;}}}
@@ -641,7 +645,7 @@ function homeSpot(){if(!P.foot)return null;const B=HM.cur,fx=-Math.sin(FT.yaw),f
   for(const s of L.spots||[]){if(s.k==='bed'&&!homeOurs(h)){see(B,'nobed',s.x,s.z,s.r,{h});continue;}if(s.k==='kettle'&&!homeOurs(h)||s.k==='sale'&&homeMine(h)||s.k==='wardrobe'&&(!homeOurs(h)||typeof openStyle!=='function'))continue;see(B,s.k,s.x,s.z,s.r,{h});}
   return best;}
 function homePrompt(){const s=HM.spot;if(!s)return'';const h=s.h;
-  switch(s.k){case'nv':return nvPrompt(s);case'door':return'E: '+(doorShut(s.d)?'Open ':'Shut ')+s.d.n;case'panel':return'E: Choose a floor';case'drape':return'E: '+(drapeShut(s.d)?'Open':s.d.sh?'Close':'Draw')+(s.d.sh?' the shutters':' the curtains');case'wash':return washPrompt(s.w,s.act);case'nobed':return'Buy the place and this bed\'s yours';case'call':return'E: Call the lift';case'bed':return W.hour>18||W.hour<5?'E: Sleep until morning':'E: Nap until this evening';case'kettle':return'E: Put the kettle on';case'wardrobe':return'E: Open the wardrobe';
+  switch(s.k){case'nv':return nvPrompt(s);case'door':return'E: '+(doorShut(s.d)?'Open ':'Shut ')+s.d.n;case'panel':return'E: Choose a floor';case'drape':return s.d.bl?'E: '+(drapeShut(s.d)?'Roll up':'Let down')+' the blind':'E: '+(drapeShut(s.d)?'Open':s.d.sh?'Close':'Draw')+(s.d.sh?' the shutters':' the curtains');case'wash':return washPrompt(s.w,s.act);case'nobed':return'Buy the place and this bed\'s yours';case'call':return'E: Call the lift';case'bed':return W.hour>18||W.hour<5?'E: Sleep until morning':'E: Nap until this evening';case'kettle':return'E: Put the kettle on';case'wardrobe':return'E: Open the wardrobe';
     case'keys':return homeMine(h)?'E: Keys and paint':'E: Ask about buying '+h.name.split(',')[0];case'sale':return'E: '+h.name.split(',')[0]+', for sale at £'+h.price.toLocaleString('en-GB');case'concierge':return'E: Talk to the concierge';}return'';}
 function homeUse(){const s=homeSpot();if(!s)return!!HM.cur;const h=s.h;if(s.k==='nv'){s.nv.f();return true;}
   if(s.k==='door'){const d=s.d;if(d.nh)d.nh==='dm'?dmFlip(0,d):nvFlip(0,d.i);else{HM.dn=Math.min(1e9,HM.dn+1);HM.mask=hFlip(HM.mask,d.i);}const[x,z]=toWorld(d.B,d.x,d.z);sfxAt('step-wood',1.2,x,FT.y+1,z);}
@@ -665,7 +669,7 @@ function buyHome(h){const pr='£'+h.price.toLocaleString('en-GB'),dep=homeDep(h)
     {label:'Have a look round first',sub:'It\'s open. Walk in, nobody minds',act:closeBoard}]);}
 function setHome(h){HOWN.home=h?h.k:'';if(h&&NVIN.pick){NVIN.pick='';try{localStorage.removeItem('lm-inn');}catch(_){}}saveHomes();homesChanged();note('Homes',h?h.name.split(',')[0]+' is home now':NVIN.pick?'You\'ll wake up at '+innName():'You\'ll wake up at the Lantern again');}
 function keysMenu(h){const here=HOWN.home===h.k;openMenu(h.name,[here?{label:'Go back to starting at '+innName(),sub:'It stays yours either way',act:()=>{closeBoard();setHome(null);}}:{label:'Make this your home',sub:'You\'ll wake up here, and Recovery will bring you here',act:()=>{closeBoard();setHome(h);}},
-    {label:'Paint the walls',sub:'It\'s '+HWALLS[HOWN.walls[h.k]??h.wall][0].toLowerCase()+' at the moment',price:'£20',act:()=>openMenu('What colour?',HWALLS.map(([n,c],i)=>({label:n,sub:i===(HOWN.walls[h.k]??h.wall)?'That\'s what it is now':'',pic:'#'+c.toString(16).padStart(6,'0'),off:i===(HOWN.walls[h.k]??h.wall)||P.cash<20,why:P.cash<20?'Not enough cash':'That\'s what it is now',act:()=>{P.cash-=20;ledger('Paint, '+n.toLowerCase(),-20);HOWN.walls[h.k]=i;saveHomes();closeBoard();blackout(()=>{paintWalls();note('Bank','£20 · '+n+' paint');});}})))},
+    ...thGoodsRow(h),{label:'Paint the walls',sub:'It\'s '+HWALLS[HOWN.walls[h.k]??h.wall][0].toLowerCase()+' at the moment',price:'£20',act:()=>openMenu('What colour?',HWALLS.map(([n,c],i)=>({label:n,sub:i===(HOWN.walls[h.k]??h.wall)?'That\'s what it is now':'',pic:'#'+c.toString(16).padStart(6,'0'),off:i===(HOWN.walls[h.k]??h.wall)||P.cash<20,why:P.cash<20?'Not enough cash':'That\'s what it is now',act:()=>{P.cash-=20;ledger('Paint, '+n.toLowerCase(),-20);HOWN.walls[h.k]=i;saveHomes();closeBoard();blackout(()=>{paintWalls();note('Bank','£20 · '+n+' paint');});}})))},
     {label:'Leave it as it is',sub:'',act:closeBoard}]);}
 /* boards, walls, the map and the pause button, after anything changes hands */
 function homesChanged(){paintBoards();paintWalls();homeWord();_plc=null;$('phNear').innerHTML='';$('fmKeys').innerHTML='';if(typeof _gpk!=='undefined')_gpk='';HOWN.sig='';}
@@ -694,7 +698,7 @@ function homeHeard(a){if(!Array.isArray(a))return null;const it=(v,m)=>Math.floo
   return s;}
 
 /* ---- every frame ---- */
-function updateHomes(dt,live){
+function updateHomes(dt,live){thGoodsTick(dt);
   if(!P.foot&&HM.cur)homeLeave();const x=bodyX(),z=bodyZ(),night=FX.night.value;
   hGlow.color.setRGB(lerp(.15,1,night),lerp(.19,.80,night),lerp(.23,.50,night));
   /* a mortgage outlives a visit; the bank's loan doesn't, so remember it here */

@@ -8,19 +8,21 @@
      hallOutside_(H), hallRoom(H)    the building, and everything in it
    Its own axes: x across the front, z out of the front door (0 in the middle), y 0 at the floor.
    What the desks do is in js/hallwork.js; what the visitors are told, country by country, in js/hallinfo.js.
-   To give Tortanya one: a line in HALL_AT, its colours in HALLSTY, a front in HALLFRONT and its words in HALLINFO. */
+   Tortanya's front, arms and words are in js/tthall.js. */
 const HALLS=[],HALL_CLOCKS=[];
 const TH={HW:11,HD:8,I:.31,CH:4.7,DW:1.1,DH:2.95,WX:[4.1,8.2],WW:.75,W0:1.0,W1:3.3};
 /* gy: the paving in front; y: the floor; porch: how far it comes out, pw: half its width */
 const HALL_AT={
   aldmoor:{name:'Aldbury Town Hall',town:'Aldbury',x:17020.5,z:-6950,ox:-1,oz:0,gy:30.42,y:30.98,porch:3.5,pw:6.6,s:1},
   norvale:{name:'Varnholt Town Hall',town:'Varnholt',x:21351.5,z:-25064.2,ox:-.588,oz:-.809,gy:78.92,y:79.34,porch:2.2,pw:4.9,s:-1},
-  dalmalio:{name:'Portamare Town Hall',town:'Portamare',x:38352.9,z:-7630.1,ox:.04,oz:.999,gy:4.2,y:4.78,porch:3.5,pw:10.9,s:1}};
+  dalmalio:{name:'Portamare Town Hall',town:'Portamare',x:38352.9,z:-7630.1,ox:.04,oz:.999,gy:4.2,y:4.78,porch:3.5,pw:10.9,s:1},
+  tortanya:{name:'Halumeca Town Hall',town:'Halumeca',x:TTSITES.townhall.x,z:TTSITES.townhall.z-2,ox:0,oz:1,gy:TTSITES.townhall.y+.05,y:TTSITES.townhall.y+.56,porch:3.8,pw:7.6,s:-1}};
 /* what the room's made of */
 const HALLSTY={
   aldmoor:{wall:0x8fa38c,dado:[4,0x4a2f1f],rail:0x3a2418,ceil:0xf1ead9,beam:0xe6dcc2,trim:0xefe8d6,wd:0x5a3624,wd2:0x7a4c2e,dk:0x33200f,cl:0x24406a,brass:0xc9a24a,amb:0x77736a,ink:'#24406a',pap:'#f4eedb',cloth:0x2a4468,foot:['step-pave',.34]},
   norvale:{wall:0xeadfc6,dado:[4,0xa8733f],rail:0x6a4128,ceil:0xb98a5c,beam:0x5f3d26,trim:0x7a4a2a,wd:0x9a6a40,wd2:0xb07f4c,dk:0x553621,cl:0x8a2a3a,brass:0xd0a850,amb:0x776c5e,ink:'#7a2434',pap:'#f6efdc',cloth:0x7a2434,foot:['step-wood',.45]},
-  dalmalio:{wall:0xf6f1e4,dado:[8,0x4a86ba],rail:0xf4f1e6,ceil:0xf8f4ea,beam:0x8a5c36,trim:0xf4f1e6,wd:0x7f4e2c,wd2:0xa06a3c,dk:0x4a2f1f,cl:0x2f6fb0,brass:0xd8a63c,amb:0x7e7a70,ink:'#1f5f96',pap:'#fbf6e8',cloth:0x2f6fb0,foot:['step-pave',.34]}};
+  dalmalio:{wall:0xf6f1e4,dado:[8,0x4a86ba],rail:0xf4f1e6,ceil:0xf8f4ea,beam:0x8a5c36,trim:0xf4f1e6,wd:0x7f4e2c,wd2:0xa06a3c,dk:0x4a2f1f,cl:0x2f6fb0,brass:0xd8a63c,amb:0x7e7a70,ink:'#1f5f96',pap:'#fbf6e8',cloth:0x2f6fb0,foot:['step-pave',.34]},
+  tortanya:{wall:0xeacb94,dado:[5,0x1f7f7c],rail:0x6b4c30,ceil:0xc8a262,beam:0x6b4c30,trim:0x7a5636,wd:0x7a5434,wd2:0x9a6a40,dk:0x4a3020,cl:0x1f6f74,brass:0xd0a24a,amb:0x7c6e56,ink:'#1d5f64',pap:'#f6e8c8',cloth:0xb24a2a,foot:['step-wood',.40]}};
 
 /* ================= outside ================= */
 /* painted by style number (the third of fA): 0 plain, 1 brick, 2 dressed stone, 3 stucco, 4 slates or tiles, 5 boards, 7 paving. In the building's own space */
@@ -196,7 +198,7 @@ function aldArms(c,x,y,s){c.save();c.translate(x,y);c.scale(s/100,s/100);const s
 function portArms(c,x,y,s){c.save();c.translate(x,y);c.scale(s/100,s/100);const sh=()=>{c.beginPath();c.ellipse(0,0,38,48,0,0,7);};sh();c.fillStyle='#fdfaf0';c.fill();c.save();sh();c.clip();c.fillStyle='#2f6fb0';c.fillRect(-50,18,100,40);c.strokeStyle='#fdfaf0';c.lineWidth=3;for(const v of[26,34]){c.beginPath();for(let u=-48;u<=48;u+=4)c.lineTo(u,v+Math.sin(u*.4+v)*2.4);c.stroke();}
   c.fillStyle='#e9e2d0';c.strokeStyle='#5a4a3a';c.lineWidth=1.4;c.beginPath();c.moveTo(-20,14);c.quadraticCurveTo(-28,-6,-6,-8);c.quadraticCurveTo(4,-12,0,-24);c.quadraticCurveTo(0,-36,10,-33);c.quadraticCurveTo(17,-30,12,-20);c.quadraticCurveTo(12,-4,10,6);c.quadraticCurveTo(4,18,-20,14);c.fill();c.stroke();c.fillStyle='#f0a63c';c.beginPath();c.moveTo(13,-30);c.lineTo(34,-14);c.quadraticCurveTo(24,-6,14,-20);c.fill();c.stroke();c.fillStyle='#222';c.beginPath();c.arc(8,-28,1.6,0,7);c.fill();c.strokeStyle='#e0862c';c.lineWidth=2.4;for(const u of[-6,2]){c.beginPath();c.moveTo(u,14);c.lineTo(u,22);c.stroke();}
   c.fillStyle='#f0c83c';c.beginPath();c.ellipse(-20,-26,8,6,-.5,0,7);c.fill();c.fillStyle='#4f7a3a';c.beginPath();c.ellipse(-12,-33,6,2.6,-.5,0,7);c.fill();c.restore();sh();c.strokeStyle='#c8643c';c.lineWidth=5;c.stroke();c.restore();}
-const hallArms=(k,c,x,y,s)=>k==='norvale'?norvCrest(c,x,y,s):k==='dalmalio'?portArms(c,x,y,s):aldArms(c,x,y,s);
+const hallArms=(k,c,x,y,s)=>k==='tortanya'?thArms(c,x,y,s):k==='norvale'?norvCrest(c,x,y,s):k==='dalmalio'?portArms(c,x,y,s):aldArms(c,x,y,s);
 /* a panel of blue and white tiles. s 1: boats; -1: lunch */
 function azulejo(c,w,h,s){const B='#2464a4',L='#7fb0d8';c.fillStyle='#fdfbf2';c.fillRect(0,0,w,h);c.strokeStyle=B;c.lineWidth=10;c.strokeRect(24,24,w-48,h-48);c.lineWidth=3;c.strokeRect(38,38,w-76,h-76);for(let i=0;i<9;i++)for(const y of[24,h-24]){c.fillStyle=i%2?'#f0b83c':B;c.beginPath();c.arc(24+i*(w-48)/8,y,9,0,7);c.fill();}
   if(s>0){c.fillStyle=L;c.fillRect(44,h*.62,w-88,h*.29);c.strokeStyle=B;c.lineWidth=4;for(let k=0;k<6;k++){c.beginPath();for(let x=50;x<w-48;x+=8)c.lineTo(x,h*.66+k*25+Math.sin(x*.06+k)*5);c.stroke();}c.fillStyle=B;c.beginPath();c.moveTo(w*.24,h*.62);c.lineTo(w*.78,h*.62);c.quadraticCurveTo(w*.72,h*.72,w*.62,h*.72);c.lineTo(w*.36,h*.72);c.closePath();c.fill();c.lineWidth=6;c.beginPath();c.moveTo(w*.5,h*.62);c.lineTo(w*.5,h*.22);c.stroke();c.fillStyle='#fff';c.beginPath();c.moveTo(w*.48,h*.24);c.lineTo(w*.26,h*.56);c.lineTo(w*.48,h*.56);c.fill();c.stroke();c.fillStyle='#f0b83c';c.beginPath();c.moveTo(w*.52,h*.27);c.lineTo(w*.72,h*.56);c.lineTo(w*.52,h*.56);c.fill();c.stroke();c.beginPath();c.arc(w*.76,h*.2,26,0,7);c.fill();}
@@ -233,7 +235,7 @@ function rathausPaint(c,a,b,w,h,RY,T){const k=a/w,X=x=>(x+w/2)*k,Y=y=>b-y*k,{WX,
 const hallW=(H,x,z)=>[H.x+x*H.oz+z*H.ox,H.z-x*H.ox+z*H.oz];
 function hallOutside_(H){const g=H.g,p=new HallGB(),W=new GB(),l=new HallGB(),{HW,HD,WX,WW,W0,W1}=TH,S=HALLSTY[H.k];HALLFRONT[H.k](H,g,p,W,l);
   /* the real windows' frames; seen from far off they're plain panes, as in every shop */
-  p.st(0);const fw=new GB(),FC=H.k==='norvale'?0x6a4128:0xf6f2e6;for(const s of[-1,1])for(const x of WX){const c=s*x;for(const e of[-1,1])p.bx(c+e*WW,c+e*(WW-.09),W0,W1,HD-.24,HD+.04,FC);for(const[a,b]of[[W0,W0+.09],[W1-.09,W1],[2.42,2.48]])p.bx(c-WW,c+WW,a,b,HD-.24,HD+.04,FC);p.bx(c-.03,c+.03,W0,W1,HD-.2,HD-.02,FC);if(H.k==='aldmoor')for(const y of[1.72,2.86])p.bx(c-WW,c+WW,y-.015,y+.015,HD-.18,HD-.06,FC);fw.quad([c-WW,W0,HD-.13],[c+WW,W0,HD-.13],[c+WW,W1,HD-.13],[c-WW,W1,HD-.13],0xffffff);}
+  p.st(0);const fw=new GB(),FC=H.k==='norvale'?0x6a4128:H.k==='tortanya'?0x6b4c30:0xf6f2e6;for(const s of[-1,1])for(const x of WX){const c=s*x;for(const e of[-1,1])p.bx(c+e*WW,c+e*(WW-.09),W0,W1,HD-.24,HD+.04,FC);for(const[a,b]of[[W0,W0+.09],[W1-.09,W1],[2.42,2.48]])p.bx(c-WW,c+WW,a,b,HD-.24,HD+.04,FC);p.bx(c-.03,c+.03,W0,W1,HD-.2,HD-.02,FC);if(H.k==='aldmoor')for(const y of[1.72,2.86])p.bx(c-WW,c+WW,y-.015,y+.015,HD-.18,HD-.06,FC);fw.quad([c-WW,W0,HD-.13],[c+WW,W0,HD-.13],[c+WW,W1,HD-.13],[c-WW,W1,HD-.13],0xffffff);}
   fw.quad([-TH.DW,0,HD-.2],[TH.DW,0,HD-.2],[TH.DW,TH.DH,HD-.2],[-TH.DW,TH.DH,HD-.2],0xffffff);
   const m=new THREE.Mesh(p.build(),hallMat);m.castShadow=m.receiveShadow=true;g.add(m);const wm=new THREE.MeshBasicMaterial({color:0xffd98a});winMats.push(wm);g.add(new THREE.Mesh(W.build(),wm));H.sh.farW.add(new THREE.Mesh(fw.build(),wm));if(l.k)g.add(new THREE.Mesh(l.build(),lampHeadMat));
   {const q=new THREE.Mesh(new THREE.PlaneGeometry(17,9),poolMat);q.rotation.x=-Math.PI/2;q.position.set(0,.06,HD+3.4);q.renderOrder=2;g.add(q);POOLS.add(q);}}

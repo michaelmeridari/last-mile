@@ -6,12 +6,13 @@
    Where you're from (NATION, in visa.js; localStorage lm-nation) sets the hotel you first wake up in. From Norvale you need no visa for it.
      openMaker(mode)   'new' first time, with the countries; 'card' from the start card; 'mirror' at a town hall
      natPage()         the registrar's page for a new citizenship
-     natSay(s)         a word about where a mate's from, for the Crew app. s: what they sent, whose `na` is 1 Norvale, 2 Dalmalio */
+     natSay(s)         a word about where a mate's from, for the Crew app. s: what they sent, whose `na` is 1 Norvale, 2 Dalmalio, 3 Tortanya */
 const NATS=[
   {k:'aldmoor',say:'Moors, motorways and tea. It\'s brightening up later. It always is.',inn:'The Lantern',town:'Aldbury',pick:''},
   {k:'norvale',say:'Mountains, snow, and cows with right of way. Bring a jumper.',inn:'The Golden Chamois',town:'Varnholt',pick:'norvale'},
-  {k:'dalmalio',say:'Sea, lemons and friendly hooting. Lunch takes as long as it takes.',inn:'The Rondine',town:'Portamare',pick:'dalmalio'}];
-const natOf=k=>NATS.find(n=>n.k===k)||NATS[0],NATKEY=[null,'norvale','dalmalio'];
+  {k:'dalmalio',say:'Sea, lemons and friendly hooting. Lunch takes as long as it takes.',inn:'The Rondine',town:'Portamare',pick:'dalmalio'},
+  {k:'tortanya',say:'One town, one road, and a great deal of everything else. Bring water.',inn:'The Long Verandah',town:'Halumeca',pick:'tortanya'}];
+const natOf=k=>NATS.find(n=>n.k===k)||NATS[0],NATKEY=[null,'norvale','dalmalio','tortanya'];
 const natSay=s=>{const k=s&&NATKEY[s.na];return k?LANDS[k].name+' · ':'';};
 const natFlag=k=>{const c=LANDS[k].flag.map(q=>'#'+q.toString(16).padStart(6,'0'));return`linear-gradient(90deg,${c[0]} 33.3%,${c[1]} 33.3% 66.6%,${c[2]} 66.6%)`;};
 const MKR={on:false,mode:'card',d:null,view:'jacket',yaw:.35,goal:undefined,spin:true,t:0,box:null,fresh:false,calm:!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)};
@@ -31,7 +32,7 @@ const mkeep=(k,v)=>{try{localStorage.setItem(k,v);}catch(_){}};
 #mkIn .g button[aria-checked=true]{background:#ffb347;color:#1b1230}
 #mkIn .g button.sw{width:42px;padding:0;border-radius:50%;border:3px solid #14102a;box-shadow:0 0 0 2px rgba(255,255,255,.22);background:var(--c)}#mkIn .g button.sw[aria-checked=true]{background:var(--c);box-shadow:0 0 0 3px #ffb347}
 #mkIn .g button.pl{background:#f2c230;color:#14141a;border:3px solid #14141a;border-radius:6px;font-weight:900;font-size:17px;box-shadow:0 0 0 2px rgba(255,255,255,.22);white-space:nowrap}#mkIn .g button.pl[aria-checked=true]{box-shadow:0 0 0 4px #ffb347}
-#mkIn .c{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#mkIn .c button{display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0;padding:0 0 11px;border:3px solid transparent;border-radius:14px;background:#221c3f;color:#fff;font:500 14px/1.35 Rubik,sans-serif;cursor:pointer;overflow:hidden}#mkIn .c button:hover{background:#322a59}#mkIn .c button[aria-checked=true]{border-color:#ffb347;background:#322a59}
+#mkIn .c{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#mkIn .c button{display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0;padding:0 0 11px;border:3px solid transparent;border-radius:14px;background:#221c3f;color:#fff;font:500 14px/1.35 Rubik,sans-serif;cursor:pointer;overflow:hidden}#mkIn .c button:hover{background:#322a59}#mkIn .c button[aria-checked=true]{border-color:#ffb347;background:#322a59}
 #mkIn .c i{display:block;height:26px;width:100%;margin-bottom:5px}#mkIn .c b,#mkIn .c span,#mkIn .c small{padding:0 12px}#mkIn .c b{font:italic 900 20px/1.1 Rubik,sans-serif}#mkIn .c small{font-size:13px;color:#ffd08a;margin-top:auto;padding-top:3px}
 #mkFoot{flex:none;display:flex;align-items:center;gap:16px;padding:10px 26px 16px;border-top:1px solid rgba(255,255,255,.1)}#mkFoot p{flex:1;margin:0;font-size:14px;color:#c9c6e4}
 #mkGo{flex:none;border:0;border-radius:12px;background:#ffb347;color:#1b1230;font:italic 900 20px Rubik,sans-serif;min-height:48px;padding:0 26px;cursor:pointer}#mkGo:hover{background:#ffc46f}
@@ -108,11 +109,10 @@ function mkArrow(g,k,e){e.preventDefault();const d=k==='ArrowRight'||k==='ArrowD
 function setNation(k){NATION=natOf(k).k;mkeep('lm-nation',NATION);WALV.sig='';WALV.card=null;}
 /* first in the list of what a mate hears, and only from abroad. Once it's been said, it has to be unsaid */
 {const f=myState;let said=false;myState=function(){const s=f(),i=NATKEY.indexOf(NATION);if(i>0){s.na=i;said=true;}else if(said)s.na=null;return s;};}
-function natPage(){const H=HALLK.H;hallPage('nat','Citizenship',H.name,I=>{I.append(hmk('p','said',{aldmoor:'"Changing sides? No hard feelings. There\'s a form, but it\'s a short one."',norvale:'"One stamp, no yodelling test. They stopped the test. There were complaints."',dalmalio:'"Everybody is from here, a little. Now we write it down."'}[H.k]||'"One stamp and you\'re done."'));
+function natPage(){const H=HALLK.H;hallPage('nat','Citizenship',H.name,I=>{I.append(hmk('p','said',{aldmoor:'"Changing sides? No hard feelings. There\'s a form, but it\'s a short one."',norvale:'"One stamp, no yodelling test. They stopped the test. There were complaints."',dalmalio:'"Everybody is from here, a little. Now we write it down."',tortanya:'"You want to be from here? Sit in the shade for a bit first. There. You are."'}[H.k]||'"One stamp and you\'re done."'));
     I.append(hmk('p','','You\'re a citizen of '+LANDS[NATION].name+'. Where would you like to be from? No charge.'));
-    for(const n of NATS){const r=hmk('div','row'),f=hmk('div'),d=hmk('div','sp'),me=n.k===NATION;f.style.cssText='flex:none;width:54px;height:36px;border-radius:5px;border:1px solid #b8a78e;background:'+natFlag(n.k);d.append(hmk('b','',LANDS[n.k].name),hmk('div','dim',n.k==='norvale'?'No visa needed for Norvale. You carry a citizen\'s card instead':n.k==='dalmalio'?'You\'ll need a visa for Norvale, like anybody else':'You\'ll need a visa for Norvale. Tea is compulsory'));
+    for(const n of NATS){const r=hmk('div','row'),f=hmk('div'),d=hmk('div','sp'),me=n.k===NATION;f.style.cssText='flex:none;width:54px;height:36px;border-radius:5px;border:1px solid #b8a78e;background:'+natFlag(n.k);d.append(hmk('b','',LANDS[n.k].name),hmk('div','dim',n.k==='norvale'?'No visa needed for Norvale. You carry a citizen\'s card instead':n.k==='dalmalio'?'You\'ll need a visa for Norvale, like anybody else':n.k==='tortanya'?'You\'ll need a visa for Norvale, and a coat':'You\'ll need a visa for Norvale. Tea is compulsory'));
       const b=hbtn(me?'That\'s you':'Be from here',()=>natTake(n.k),me?'':'go');b.disabled=me;b.setAttribute('aria-label',LANDS[n.k].name+': '+b.textContent);r.append(f,d,b);I.append(r);}
-    {const r=hmk('div','row'),f=hmk('div'),d=hmk('div','sp'),b=hbtn('Not yet',()=>{});f.style.cssText='flex:none;width:54px;height:36px;border-radius:5px;border:1px solid #b8a78e;background:linear-gradient(90deg,#2f6a4a 33.3%,#f4f1e6 33.3% 66.6%,#2f6a4a 66.6%)';b.disabled=true;d.append(hmk('b','','Tortanya'),hmk('div','dim','Ask at their town hall, once there is one'));r.append(f,d,b);I.append(r);}
     const R=hmk('div','row');R.style.marginTop='18px';R.append(hbtn('I\'m happy as I am',()=>hallReg()));I.append(R);});}
 function natTake(k){const was=NATION,H=HALLK.H,n=natOf(k);if(k===was)return;setNation(k);let v=false;
   /* nobody loses a way in they had: whoever stops being from Norvale goes home with a visa for it */

@@ -14,7 +14,7 @@ const supKeep=()=>{try{localStorage.setItem('lm-supplies',JSON.stringify({f:Math
 function fed(f,w){SUP.f=Math.min(100,SUP.f+(f||0));SUP.w=Math.min(100,SUP.w+(w||0));if(SUP.f>40&&SUP.w>40)SUP.told=0;supKeep();}
 /* what it was, by its name on the bill: [name, food, water]. The first that fits counts */
 const SUPEAT=[[/breakfast/i,80,50],[/iced coffee|coffee over ice/i,14,30],[/flat white|coffee|espresso|cup of tea|tea\b|chocolate$|cocoa|blackcurrant|spiced apple/i,4,38],[/lemonade|drink|float|fizz|spritz|water|cola/i,3,48],[/granita|scoops|gelato|floss|toffee|popcorn|cake|knot|chocolates|muffin/i,18,8],
-  [/bacon roll|sandwich|arancini|chips|slice of pizza|strudel|chestnuts|cheese roll|soup|stew|pasta|pancake/i,45,6],[/head gasket|slow puncture|vesuvius|tub of/i,2,20]];
+  [/bacon roll|sandwich|arancini|chips|slice of pizza|strudel|chestnuts|cheese roll|soup|stew|pasta|pancake/i,45,6],[/head gasket|slow puncture|vesuvius|tub of/i,2,20],[/flat bread|peanut|fruit|melon|mango|banana|skewer|fritter/i,34,14]];
 {const f0=ledger;ledger=function(what,amt){f0(what,amt);if(amt<0&&typeof what==='string'&&!/packed|bottle of water for/i.test(what)){const q=SUPEAT.find(r=>r[0].test(what));if(q)fed(q[1],q[2]);}};
  const b0=brewMenu;brewMenu=function(){b0();for(const m of menu||[]){const a=m.act;if(a&&/tea|coffee|chocolate/i.test(m.label||''))m.act=()=>{a();fed(6,45);};}};
  /* a night's sleep comes with breakfast: there's always toast */
