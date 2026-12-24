@@ -76,7 +76,7 @@ THFUR['Halumeca Depot']=(b,g,r,rn)=>{furnishDepot(b,g,r,rn);const q=new Room(),c
   thSign(g,'One of these is yours',null,2.6,.42,-3.6,3.75,-.48);
   /* a wall of thank-you drawings, and the parcel nobody's come for */
   q.st(7);q.box(3.6-.0,.0,5.7,4.2,.34,6.2,0xb98a58,true);q.st(3);q.box(3.87,.0,5.69,3.93,.345,6.21,THC.red);thSign(g,'Since 1987. Go on.',null,.5,.14,3.9,.44,6.0,Math.PI,'#8f4327');q.solids.push([3.6,4.2,5.7,6.2]);
-  b.solids.push(...q.solids,[8.0,8.36,4.5,6.1],[1.2,2.0,5.2,6.0],[-5.95,-4.55,5.5,6.3]);b.people.push(look(rn,{kind:'staff',top:0xc8452c,leg:0x2a2a30,hair:0x120e0c,skin:.87,x:-3.1,z:.45,yaw:Math.PI,pose:3}));
+  b.solids.push(...q.solids,[8.0,8.36,4.5,6.1],[1.2,2.0,5.2,6.0],[-5.95,-4.55,5.5,6.3]);b.people.push(look(rn,{kind:'staff',top:0xc8452c,leg:0x2a2a30,hair:0x120e0c,skin:.87,x:-5.3,z:.5,yaw:Math.PI+.2,pose:3}));
   g.add(new THREE.Mesh(q.build(),homeMat({ch:4.2,...THFIN['Halumeca Depot'].lamp})));};
 
 /* ---- they notice you ---- */
