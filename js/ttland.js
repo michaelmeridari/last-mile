@@ -67,7 +67,7 @@ ttLater(function*(){
       for(let i=i0;i<=i1;i++){const p=P[i],hw=p.hw+ex,sl=i?Math.max(0,(P[i-1].y-p.y)/Math.max(1,p.s-P[i-1].s)):0,f=Math.max(foam?foam(p,i):0,smooth(.012,.16,sl));for(let k=0;k<5;k++){const u=(k-2)/2;pos.push(p.x-p.tz*hw*u-c.x,p.y,p.z+p.tx*hw*u-c.z);aw.push(u,p.s,f);}if(i>i0)for(let k=0;k<4;k++){const a=(i-i0-1)*5+k,b=a+5;idx.push(a,b,a+1,b,b+1,a+1);}}
       let r=0;for(const p of P.slice(i0,i1+1))r=Math.max(r,Math.hypot(p.x-c.x,p.z-c.z));ttWaterMesh(pos,aw,idx,c.x,c.z,2700+r);}};
   rib(TTUP,2,(p,i)=>smooth(130,10,TTUP[TTUP.length-1].s-p.s)*.8);yield;for(const P of TTSTREAMS){rib(P,1.6);yield;}
-  rib(TTRIV,2.2,p=>Math.max(smooth(150,20,p.s)*.75,p.y-0>0?.10*smooth(.4,.9,Math.sin(p.s/61)):0));yield;
+  /* the river itself, below the big falls, is in js/ttkayak.js */
   const disc=(x,z,y,rx,rz,far,f)=>{const pos=[0,y,0],aw=[0,0,0],idx=[],n=48;for(let r=1;r<=4;r++)for(let k=0;k<n;k++){const a=k/n*6.2832,q=r/4;pos.push(Math.cos(a)*rx*q,y,Math.sin(a)*rz*q);aw.push(Math.cos(a)*q*.6,Math.sin(a)*q*rz*.15,f?f(Math.cos(a)*rx*q,Math.sin(a)*rz*q):0);if(r===1)idx.push(0,1+(k+1)%n,1+k);else{const o=1+(r-2)*n,i=1+(r-1)*n,m=(k+1)%n;idx.push(o+k,o+m,i+k,o+m,i+m,i+k);}}ttWaterMesh(pos,aw,idx,x,z,far);};
   disc(TTLAKE.x,TTLAKE.z,TTLAKE.y,TTLAKE.rx*1.12,TTLAKE.rz*1.14,4200);for(const w of TTHOLES)disc(w.x,w.z,w.y,w.rx*1.15,w.rz*1.15,2200);
   disc(TTCUR.x,TTCUR.z+10,TTCUR.y,TTCUR.r+7,TTCUR.r+3,1400,(x,z)=>smooth(13,2,Math.hypot(x*.7,z+15)));
@@ -207,7 +207,7 @@ function ttNoiseLoops(){const ac=audio.ac,mk=(len,fill)=>{const N=Math.floor(ac.
   const frog=mk(6,(d,N,sr)=>{for(const[t0,f,n,a]of[[.2,310,3,.5],[1.4,420,2,.4],[2.3,260,4,.5],[3.7,520,2,.25],[4.6,330,3,.45]])for(let k=0;k<n;k++)for(let i=0;i<sr*.13;i++){const t=i/sr,q=Math.floor((t0+k*.21)*sr)+i;if(q<N)d[q]+=Math.sin(6.2832*f*t*(1+.6*t))*Math.sin(Math.PI*t/.13)*a*(.6+.4*Math.sin(t*320));}});
   TTA.n={roar:play(nz,[['lowpass',900],['highpass',50]]),hiss:play(nz,[['bandpass',2100,.5]]),bug:play(bug,[['bandpass',4300,1.6],['highpass',2200]]),frog:play(frog,[['lowpass',1500]])};}
 /* too steep to stand on: you stop at the edge instead of finding out */
-function ttSteady(dt){const T=TTA;for(const who of['ok','okf']){const ft=who==='okf';if(ft!==P.foot||P.inside||!ft&&AB.bike>=0){T[who]=null;continue;}const x=ft?FT.x:P.pos.x,z=ft?FT.z:P.pos.z,y=ft?FT.y??P.pos.y:P.pos.y,r=roadAt(x,z,y);let ok=!!(r&&r.on);
+function ttSteady(dt){const T=TTA;for(const who of['ok','okf']){const ft=who==='okf';if(ft!==P.foot||P.inside||ft&&TKV.on||!ft&&AB.bike>=0){T[who]=null;continue;}const x=ft?FT.x:P.pos.x,z=ft?FT.z:P.pos.z,y=ft?FT.y??P.pos.y:P.pos.y,r=roadAt(x,z,y);let ok=!!(r&&r.on);
     if(!ok){const gx=(groundH(x+1.1,z)-groundH(x-1.1,z))/2.2,gz=(groundH(x,z+1.1)-groundH(x,z-1.1))/2.2;ok=Math.hypot(gx,gz)<(ft?1.9:1.45);}
     const o=T[who];if(ok||!o||Math.hypot(o[0]-x,o[1]-z)>14){if(ok)T[who]=[x,z];else T[who]=null;continue;}
     if(ft){FT.x=o[0];FT.z=o[1];}else{P.pos.x=o[0];P.pos.z=o[1];P.v*=.25;}

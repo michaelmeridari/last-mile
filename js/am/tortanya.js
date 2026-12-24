@@ -64,6 +64,14 @@ const TTRIV=ttSpaced([TTPOOL,[-9.535,9.98],[-9.55,9.7],[-9.59,9.38],[-9.72,9.06]
 {const n=TTRIV.length;let s=0;TTRIV.forEach((p,i)=>{if(i)s+=Math.hypot(p.x-TTRIV[i-1].x,p.z-TTRIV[i-1].z);p.hw=lerp(9+2*gnoise(s/210,1.5),36,smooth(150,20,s));p.bk=5.5+4.5*gnoise(s/130+4,7.5);p.can=1;});
   /* gently down, a bit quicker here and there where it's shallow over stones */
   let y=96;TTRIV.forEach((p,i)=>{p.y=y;y-=20*(s-2200>0?14/s:14/s)*(1+.9*Math.sin(i*.33)*smooth(3,12,i));});const e=TTRIV[n-1].y;TTRIV.forEach((p,i)=>{p.y+=(TTLAKE.y-e)*i/(n-1);p.hw=clamp(p.hw,7,36);p.bk=clamp(p.bk,2.5,11);});for(let i=1;i<n;i++)TTRIV[i].y=Math.min(TTRIV[i].y,TTRIV[i-1].y-.004);}
+/* the kayak run (js/ttkayak.js). TKRAP: the four quick bits, where the river does most of its falling: metres along, length, drop, how high the waves stand.
+   TKBEACH: the beach with the swing. TKCAVE: a hollow in the canyon wall, [out from the middle of the river, along it, radius], roofed over in ttkayak.js */
+const TKRAP=[{s:1750,l:85,d:1.5,a:.15,n:'The Doorstep'},{s:2090,l:115,d:2.4,a:.27,n:'Grandfather\'s Teeth'},{s:2660,l:125,d:2.7,a:.34,n:'The Argument'},{s:3060,l:85,d:1.7,a:.22,n:'Washing Day'}],TKBEACH={s:2480,l:80},TKWALL={s:1235,l:45};
+{const L=TTRIV[TTRIV.length-1].s,q=14-TKRAP.reduce((a,r)=>a+r.d,0);TTRIV.forEach(p=>{p.y=96-q*p.s/L;for(const r of TKRAP)p.y-=r.d*clamp((p.s-r.s)/r.l,0,1);
+  const b=smooth(TKBEACH.l,TKBEACH.l*.5,Math.abs(p.s-TKBEACH.s)),c=Math.max(smooth(TKWALL.l+25,TKWALL.l*.4,Math.abs(p.s-TKWALL.s)),smooth(55,20,Math.abs(p.s-1560)));p.hw=lerp(p.hw,13.5,b);p.bk=lerp(lerp(p.bk,11,b),2.6,c);});}
+const TKCAVE=(()=>{const i=78,p=TTRIV[i],W=(o,a)=>[p.x-p.tz*o+p.tx*a,p.z+p.tx*o+p.tz*a],L=[[4,-7,4.4],[15,-3,4.2],[25,0,4.0],[34,3,4.6],[45,3,10.5]].map(([o,a,r])=>[...W(o,a),r]);return{i,p,W,L,y:p.y,x:L[2][0],z:L[2][1],off:false};})();
+/* metres outside the cave's edge at the water (minus inside it), and how far along it you are */
+function tkCave(x,z){const L=TKCAVE.L;let b=1e9,at=0;for(let i=1;i<L.length;i++){const a=L[i-1],c=L[i],dx=c[0]-a[0],dz=c[1]-a[1];let t=((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz);t=t<0?0:t>1?1:t;const d=Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz)-lerp(a[2],c[2],t);if(d<b){b=d;at=i-1+t;}}TKCAVE.at=at;return b;}
 const TTLIP={x:-9550,z:-10347,y:201.6};
 const TTUP=ttSpaced([[-10.7,13.95],[-10.25,13.2],[-9.8,12.55],[-9.92,11.75],[-9.6,11.15],[-9.55,10.6],[-9.55,10.347]],25);
 TTUP.forEach((p,i)=>{const t=i/(TTUP.length-1);p.y=lerp(248,TTLIP.y,smooth(0,1,t));p.hw=lerp(6,13,t);});
@@ -95,6 +103,7 @@ function ttRaw(x,z){
         else{const K=can*(1-wide*.75),u=clamp(t+K*(.05*gnoise(x/33,z/33)+.03*gnoise(x/12,z/12))*smooth(0,.1,t)*smooth(1.15,1,t),0,1),f=lerp(u*u*(3-2*u),ttStair(u),K);h=H>0?y1+H*f:lerp(y1,h,smooth(0,1,t));if(H>25)TTF.cut=u;}
         if(t<=0)TTF.cut=H>25?0:2;}
       ttFine(H>25?d-hw-bk-W-10:d-hw-bk-13,lerp(2.2,7.5,smooth(14,60,H)));TTF.lean=Math.min(TTF.lean,smooth(hw+1,hw+bk+4,d));}}
+  if(!TKCAVE.off&&Math.abs(x-TKCAVE.x)<75&&Math.abs(z-TKCAVE.z)<75){const e=tkCave(x,z),q=smooth(1.2,1.9,TKCAVE.at)*5.5+1;if(e<q+6)h=Math.min(h,lerp(TKCAVE.y-1.9,h,smooth(q,q+6,e)));}
   {const dx=x-TTLAKE.x,dz=z-TTLAKE.z,r=Math.hypot(dx/TTLAKE.rx,dz/TTLAKE.rz);if(r<1.35){const m=(1-r)*TTLAKE.rz+34*gnoise(x/210,z/210)+9*gnoise(x/60,z/60);TTF.lake=m;if(m>-70)h=m>0?TTLAKE.y-Math.min(7,.05+.07*m):Math.min(h,lerp(TTLAKE.y+.03-.055*m,Math.max(h,TTLAKE.y+1),smooth(-14,-70,m)));if(m>-24&&m<40)ttFine(-1-Math.min(m+24,20)*.6,1);if(m>-12)TTF.lean=0;}else TTF.lake=-1e3;}
   for(const w of TTHOLES){const r=Math.hypot((x-w.x)/w.rx,(z-w.z)/w.rz);if(r<2.6){const m=(1-r)*w.rz+3*gnoise(x/14,z/14);h=m>0?w.y-Math.min(1.3,.02+.09*m):lerp(w.y+Math.min(1.4,-.055*m),h,smooth(-8,-42,m));ttFine(-m-16,1);if(m>-10)TTF.lean=0;}}
   {const u=x-TTCUR.x,v=-(z-TTCUR.z),r=Math.hypot(u,v);if(r<250){const w=smooth(250,105,r),A=Math.abs(u),lip=19.5-.0035*u*u+2.2*gnoise(u/9,3.5)*smooth(6,16,A),top=TTCUR.y+TTCUR.drop,q=Math.hypot(u/(TTCUR.r+3),(v+10)/TTCUR.r)+.07*gnoise(x/7,z/7),
@@ -187,7 +196,7 @@ function tortanyaRoads(){Object.assign(RC,TTRC);
   soon({far:'tortanya'},()=>landFar(LANDS.tortanya));}
 
 /* the few places out there that the GPS has heard of */
-function ttPlaces(add,way){for(const[k,n]of[['station','Kiroto Gate'],['viewpoint','The Long Look'],['camp','Lake Memequa camp'],['curtainyard','The Curtain'],['pyramid','Quemataya valley']]){const s=TTSITES[k];add('trail',n,s.x,s.z,way(n,'trail',s.x,s.z,s.y));}}
+function ttPlaces(add,way){for(const[k,n]of[['station','Kiroto Gate'],['viewpoint','The Long Look'],['camp','Lake Memequa camp'],['curtainyard','The Curtain'],['putin','Kayaks at Oyemara'],['pyramid','Quemataya valley']]){const s=TTSITES[k];add('trail',n,s.x,s.z,way(n,'trail',s.x,s.z,s.y));}}
 /* its water, on every map: the river, what feeds it, the lake and the waterholes */
 function ttMapWater(g,T,sc){g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle='#3f83b0';for(const[P,w]of[[TTUP,14],[TTRIV,20],...TTSTREAMS.map(P=>[P,6])]){if(w<10&&sc>14)continue;g.lineWidth=Math.max(w<10?1:1.8,w/sc);g.beginPath();P.forEach((p,i)=>{const[a,b]=T(p.x,p.z);i?g.lineTo(a,b):g.moveTo(a,b);});g.stroke();}
   for(const l of[TTLAKE,...TTHOLES]){const[a,b]=T(l.x,l.z);g.beginPath();g.ellipse(a,b,l.rx/sc,l.rz/sc,0,0,7);g.fill();}g.lineCap='butt';}
@@ -249,4 +258,4 @@ addLand({k:'tortanya',name:'Tortanya',...TTB,flag:[0x1d6f74,0xf0c04a,0xb24a2a],r
   stuck(){const x=bodyX(),z=bodyZ();if(x<-5200){let b=null,bd=1e12;for(const r of TTROADS)if(!r.rope)for(let i=4;i<r.n-4;i+=3){const p=r.pts[i],d=(p.x-x)**2+(p.z-z)**2;if(d<bd&&!p.ford){bd=d;b=p;}}return!!b&&dmDrop(b.x,b.z,Math.atan2(-b.tx,-b.tz),b.y);}
     const l=LOCS.find(l=>l.depotName==='Halumeca Depot'),c=l&&COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-l.x,c.cz-l.z)<60);return!!l&&dmDrop(c?c.cx:l.x,c?c.cz:l.z,c?Math.atan2(-c.s.ox,-c.s.oz):l.yaw,l.y);},
   plate:[0x1f7a48,0xf4f1e6],roads:tortanyaRoads,plots:()=>ttPlots(),row:()=>null,
-  files:['js/ttland.js','js/tttown.js'],stubs:{updateTortanya(){}}});
+  files:['js/ttland.js','js/tttown.js','js/ttkayak.js','js/ttcamp.js'],stubs:{updateTortanya(){},tkOut(){return null;},tkIn(){return null;}}});
