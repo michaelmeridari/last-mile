@@ -240,41 +240,42 @@ function walkTrain(T,who,x,z,r){const foot=who==='foot',C=carAt(T,z);
 /* may you get on? Your ticket, your bike's, and your visa if you're off to Norvale */
 function canBoard(who,T){const st=T.st,bike=who==='bike';if(st===0&&!visaOk())return'I need to see a visa before Norvale, sorry. The little office outside does them.';if(!hasTicket(st,bike))return bike&&hasTicket(st,0)?'The bike needs a ticket too. £'+FARE_BIKE+' at the ticket office.':'You\'ll need a ticket first. The ticket office is inside the station.';return'';}
 let _railSaid=0;const sayOnce=(who,s)=>{const n=performance.now();if(n-_railSaid<4500)return;_railSaid=n;railSay(who,s);};
-const GATE_Z=-4.6;
 /* called wherever the ferry's rails would be. null when the railway has nothing to say about it */
 function railHold(who,x,z){const x0=x,z0=z,foot=who==='foot',r=foot?.27:.55,out=(p)=>({x:p[0],z:p[1],hit:Math.hypot(p[0]-x0,p[1]-z0)>.002});
   let k=TRV.on[who];if(k>=0){const T=TRN.L[k];if(!foot&&(P.foot||TRV.strap>=0))return{x,z,hit:false};const q=trainIn(T,x,z),w=walkTrain(T,who,q[0],q[1],r);
     if(w[2]&&T.st>=0){TRV.on[who]=-1;TRV.pa=0;TRV.plat[who]=T.st;if(foot)FT.y=STNS[T.st].y;return{x,z,hit:false};}
     TRV.loc[who]=[w[0],w[1]];const p=trainOut(T,w[0],w[1]);return Math.hypot(w[0]-q[0],w[1]-q[1])<.001?{x,z,hit:false}:out([p[0],p[2]]);}
   const y=foot?FT.y??P.pos.y:P.pos.y;
-  for(const S of STNS){if(Math.abs(x-S.x)>70||Math.abs(z-S.z)>70)continue;let[a,b]=stL(S,x,z);const pl=TRV.plat[who],m=foot?.34:.62,inG=Math.abs(b-GATE_Z)<1.6-m*.6;
-    const inside=pl===S.k?a>1&&a<9.1&&Math.abs(b)<41:a>1.62&&a<8.25&&Math.abs(b)<39.9;
+  for(const S of STNS){if(Math.abs(x-S.x)>70||Math.abs(z-S.z)>70)continue;let[a,b]=stL(S,x,z);const pl=TRV.plat[who],m=foot?.34:.62,G=RGATES.find(g=>(foot||!g.foot)&&Math.abs(b-g.z)<g.hw-m*.6),ex=G?G.x:8.6,ok=G&&TRV.pass&&TRV.pass.k===S.k&&TRV.pass.w===G.w,cl=()=>{b=clamp(b,G.z-G.hw+m,G.z+G.hw-m);};
+    const inside=pl===S.k?a>1&&a<ex+.5&&Math.abs(b)<41:a>1.62&&a<8.25&&Math.abs(b)<39.9;
     if(inside){TRV.plat[who]=S.k;const T=TRN.L.find(T=>T.st===S.k),D=T&&T.open&&a<1.72+r+.35&&TDOORS.find(D=>(foot||D.van)&&Math.abs(b-D.z)<D.hw+(foot?.1:.25)),dm=D?D.hw-(foot?.14:.45):0;
-      if(inG&&a>8.6-m-.05){b=clamp(b,GATE_Z-1.6+m,GATE_Z+1.6-m);if(a>8.95){TRV.plat[who]=-1;}}else a=Math.min(a,8.55-r);
+      if(G&&a>8.6-m-.05){cl();if(a>ex+.35)TRV.plat[who]=-1;}else a=Math.min(a,8.55-r);
       b=clamp(b,-39.7+r,39.7-r);
       if(D){const no=canBoard(who,T);if(!no){if(Math.abs(b-D.z)>dm){const w=D.z+Math.sign(b-D.z)*dm;b+=clamp(w-b,-.05,.05);if(Math.abs(b-w)>.02)a=Math.max(a,1.66+(foot?.1:.4));}if(a<1.46){TRV.on[who]=T.k;TRV.plat[who]=-1;TRV.leg=T.leg;TRV.loc[who]=[a,b];if(!foot)TRV.strap=-1;return{x,z,hit:false};}return out(stW(S,a,b));}if(a<1.80+r&&a<(TRV.pa??0))sayOnce('Guard',no);}TRV.pa=a-.002;
       a=Math.max(a,1.66+(foot?.1:.45));return out(stW(S,a,b));}
     TRV.plat[who]=-1;
-    if(a>.9&&a<8.6+r&&Math.abs(b)<40+r&&y>S.y-2.5){
-      if(inG&&a>6){if(TRV.pass&&TRV.pass.k===S.k){b=clamp(b,GATE_Z-1.6+m,GATE_Z+1.6-m);if(a<8.35)TRV.plat[who]=S.k;}else a=8.6+r;}
+    if(a>.9&&a<ex+r&&Math.abs(b)<40+r&&y>S.y-2.5){
+      if(G&&a>6){if(ok){cl();if(a<8.35)TRV.plat[who]=S.k;}else a=ex+r;}
       else{const q=8.6+r-a,e=40+r-Math.abs(b),l=a-.9;if(q<=e&&q<=l)a=8.6+r;else if(e<=l)b=Math.sign(b)*(40+r);else a=.9;}
       return out(stW(S,a,b));}}
   if(!STNS.some(S=>Math.abs(x-S.x)<=70&&Math.abs(z-S.z)<=70))TRV.plat[who]=-1;
   /* out on the line: the train wins, but kindly */
   for(const T of TRN.L){if(Math.abs(x-T.x)>70||Math.abs(z-T.z)>70)continue;const q=trainIn(T,x,z);if(Math.abs(q[0])<1.62+r&&Math.abs(q[1])<48.8&&y<q[2].y+.75){const s=q[0]<0?-1:1,p=trainOut(T,s*(1.7+r),q[1]);if(Math.abs(T.v)>2){P.shake=.8;if(!foot)P.v=0;sfxAt('train-whistle',2.6,T.x,T.cars[0].y+3,T.z,5);sayOnce('Driver','Oi! Off the line!');}return out([p[0],p[2]]);}}
   return null;}
+/* where the porter stands your bike: beside the way from the van to the gate, not in it, and pointing at the gate */
+const BIKE_OUT=[4.4,-25.7],BIKE_YAW=-1.02;
 /* set down on a platform, bike and all */
 function setDown(st,why,both){const S=STNS[st];blackout(()=>{const foot=P.foot,by=trainOn('bike');TRV.on.foot=TRV.on.bike=TRV.strap=-1;CINE.sit=null;
-    const p=stW(S,4.6,-22.5);if(by||!foot){const q=stW(S,4.8,VAN_Z+1);P.pos.set(q[0],S.y,q[1]);P.yaw=S.rot+Math.PI;P.v=P.rev=0;TRV.plat.bike=st;BORD.side.bike=st?'n':'a';}
+    const p=stW(S,4.6,-22.5);if(by||!foot){const q=stW(S,...BIKE_OUT);P.pos.set(q[0],S.y,q[1]);P.yaw=S.rot+BIKE_YAW;P.v=P.rev=0;TRV.plat.bike=st;BORD.side.bike=st?'n':'a';}
     if(foot&&both!==false){FT.x=p[0];FT.z=p[1];FT.y=S.y;FT.yaw=S.rot+Math.PI;FT.pitch=0;TRV.plat.foot=st;BORD.side.foot=st?'n':'a';}lookYaw=lookPitch=0;if(why)railSay('Guard',why,4.6);});}
 /* the porter brings your bike out if you've got off without it */
-function bikeOff(st,say_){const S=STNS[st],q=stW(S,4.8,VAN_Z+1);TRV.on.bike=TRV.strap=-1;P.pos.set(q[0],S.y,q[1]);P.yaw=S.rot+Math.PI;P.v=P.rev=0;TRV.plat.bike=st;BORD.side.bike=st?'n':'a';if(say_)railSay('Porter',say_,4.4);}
+function bikeOff(st,say_){const S=STNS[st],q=stW(S,...BIKE_OUT);TRV.on.bike=TRV.strap=-1;P.pos.set(q[0],S.y,q[1]);P.yaw=S.rot+BIKE_YAW;P.v=P.rev=0;TRV.plat.bike=st;BORD.side.bike=st?'n':'a';if(say_)railSay('Porter',say_,4.4);}
 function trainRide(dt,live){
-  if(TRV.pass){const p=TRV.pass,who=P.foot?'foot':'bike',S=STNS[p.k],[a,b]=stL(S,bodyX(),bodyZ());p.t+=dt;if(p.t>40||Math.abs(a-8.6)>9||Math.abs(b-GATE_Z)>9||!p.out&&TRV.plat[who]===p.k&&a<7||p.out&&TRV.plat[who]<0&&a>10)TRV.pass=null;}
+  if(TRV.pass){const p=TRV.pass,who=P.foot?'foot':'bike',S=STNS[p.k],[a,b]=stL(S,bodyX(),bodyZ());p.t+=dt;if(p.t>40||Math.abs(a-8.6)>9||Math.abs(b-RGATE[p.w].z)>9||!p.out&&TRV.plat[who]===p.k&&a<7||p.out&&TRV.plat[who]<0&&a>10)TRV.pass=null;}
   /* on your way out it's opened for you */
-  if(live&&!TRV.pass)for(const S of STNS){const who=P.foot?'foot':'bike';if(TRV.plat[who]!==S.k)continue;const[a,b]=stL(S,bodyX(),bodyZ());if(a>5.4&&Math.abs(b-GATE_Z)<2.6){const y=(P.foot?FT.yaw:P.yaw)-S.rot;if(-Math.sin(y)>.3)TRV.pass={k:S.k,t:34,out:true};}}
+  if(live&&!TRV.pass)for(const S of STNS){const who=P.foot?'foot':'bike';if(TRV.plat[who]!==S.k)continue;const[a,b]=stL(S,bodyX(),bodyZ()),G=RGATES.find(g=>(P.foot||!g.foot)&&Math.abs(b-g.z)<g.hw+.9);if(a>5.4&&G){const y=(P.foot?FT.yaw:P.yaw)-S.rot;if(-Math.sin(y)>.3)TRV.pass={k:S.k,w:G.w,t:34,out:true};}}
   if(!live)return;
-  if(!told_near&&started)for(const S of STNS)if(Math.hypot(S.x-bodyX(),S.z-bodyZ())<170&&!aboardTrain()){told_near=true;if(MSG.step===9&&!told('train'+S.k)&&!S.k)tell('dispatch',['That\'s the station for Varnholt, over in Norvale. There\'s a train every five minutes or so.','It\'s £'+FARE+' at the ticket office, just inside, and £'+FARE_BIKE+' more for the bike. '+(visaOk()?'Have your '+visaWord()+' ready at the gate.':'You\'d need a visa first, mind. The little office with the flag does them, right there.')]);}
+  if(!told_near&&started)for(const S of STNS)if(Math.hypot(S.x-bodyX(),S.z-bodyZ())<170&&!aboardTrain()){told_near=true;if(MSG.step===9&&!told('train'+S.k)&&!S.k)tell('dispatch',['That\'s the station for Varnholt, over in Norvale. There\'s a train every five minutes or so.','It\'s £'+FARE+' at the ticket office, just inside, and £'+FARE_BIKE+' more for the bike. On foot you go straight through the hall. The bike has a gate of its own at the far end of the yard, right by the van.',(visaOk()?'Have your '+visaWord()+' ready for the officer.':'You\'d need a visa first, mind. The little office with the flag does them, right there.')]);}
   /* the bike's in the van but you aren't aboard */
   if(trainOn('bike')&&P.foot&&!trainOn('foot')){const T=TRN.L[TRV.on.bike],there=T.leg>TRV.leg;TRV.out+=dt;if(T.st>=0&&(there?TRV.out>4:T.left<TRAIN_SHUT+.4))bikeOff(T.st,there?'There you are. She\'s all yours.':'You\'ll be wanting this, then.');else if(T.st<0)bikeOff(TRV.leg%2,'Yours, I think? She nearly went without you.');}else TRV.out=0;
   const T=aboardTrain();if(!T){TRV.said={};return;}
@@ -292,25 +293,31 @@ const inVan=()=>TRV.loc.foot[1]<VAN_Z+6.6;
 /* ---- the gate, the buffet, and tickets (the ticket office itself is in stationhall.js) ---- */
 function railSpot(){if(!started||P.inside)return null;const x=bodyX(),z=bodyZ(),T=aboardTrain();
   if(T){if(!P.foot)return P.v<1.5?{w:'strap',T}:null;const[a,b]=TRV.loc.foot,c=CARS[3];if(trainOn('bike')&&T.open&&T.leg>TRV.leg&&inVan())return{w:'ride',T};if(!CINE.sit&&a<.1&&b>c.z+2.2&&b<c.z+7.5)return{w:'buffet',T};return null;}
-  const q=stnAt(x,z,1.2);if(!q)return null;const{S,x:a,z:b}=q;
-  if(a>8.55&&a<13.2&&Math.abs(b-GATE_Z)<3&&TRV.plat[P.foot?'foot':'bike']<0&&!(TRV.pass&&TRV.pass.k===S.k)&&(P.foot||P.v<1.5))return{w:'gate',S};return null;}
-function railPrompt(){const q=railSpot();if(!q||HOLD.on)return'';if(q.w==='strap')return'B: Get off, and we\'ll strap the bike down';if(q.w==='ride')return'B: Unstrap the bike and get on';if(q.w==='buffet')return'E: Order at the counter';
-  return!hasTicket(q.S.k,!P.foot)||!q.S.k&&!visaOk()?'E: Speak to the officer':q.S.k?'E: Show your ticket':'E: Show your '+visaWord()+' and ticket';}
+  return null;}
+function railPrompt(){const q=railSpot();if(!q||HOLD.on)return'';if(q.w==='strap')return'B: Get off, and we\'ll strap the bike down';if(q.w==='ride')return'B: Unstrap the bike and get on';return'E: Order at the counter';}
 function railUse(){const q=railSpot();if(!q||q.w==='strap'||q.w==='ride'||HOLD.on)return false;if(q.w==='buffet'){cafeMenu('The Buffet Car');return true;}
-  const S=q.S,bike=!P.foot,ok=()=>{if(S.off)S.off.nod=1.1;TRV.pass={k:S.k,t:0};};if(bike)P.v=0;
-  if(!S.k&&!visaOk()){railSay('Officer','No visa? Then I can\'t let you on the platform, I\'m afraid. But the little office with the flag, just along from here, will do you one while you wait.',5.2);told('novisa');return true;}
-  if(!hasTicket(S.k,bike)){railSay('Officer',bike&&hasTicket(S.k,0)?'The bike needs a ticket as well. £'+FARE_BIKE+' at the ticket office.':'You\'ll want a ticket first. The ticket office is just inside, through the front door.',4.4);return true;}
-  if(S.k){sfx('ticket-clip',.6);ok();railSay('Officer',pick(['Thank you. Safe home.','Lovely. Bikes in the far van, please.','All in order. Come back when there\'s more snow.']),4);return true;}
-  return showVisa(()=>{ok();railSay('Officer',told('norvale')?pick(['That\'s all in order. Bikes in the front van.','You again! Mind the step.','Lovely photo. Sit on the right for the lake.','Thank you. Through you go.']):'First time? Welcome aboard. Follow the yellow arrows and ride the bike straight up into the van. There\'s tea in the middle coach.',4.8);});}
+  return false;}
+/* the officer in the booth by the bike gate, and the one at his desk by the platform door: which of them you're in front of, and what he wants to see.
+   For Norvale that's your visa and your ticket, both on the phone at once; coming home, your ticket. The rest is js/border.js */
+CHKAT.push(()=>{if(!started||trainOn(P.foot?'foot':'bike'))return null;const H=P.inside&&P.inside.stn;if(P.inside&&!H)return null;const x=bodyX(),z=bodyZ(),q=H?null:stnAt(x,z,1.2),S=H||q&&q.S;if(!S||!S.offs)return null;const[a,b]=stL(S,x,z),G=H?RGATE.hall:RGATE.bike,bike=!P.foot;
+  if(TRV.plat[P.foot?'foot':'bike']>=0||TRV.pass&&TRV.pass.k===S.k&&TRV.pass.w===G.w)return null;if(H?a>11.6||Math.abs(b-G.z)>1.7:a<8.55||a>15||Math.abs(b-G.z)>2.6)return null;
+  const o=S.offs.find(o=>o.w===G.w);if(!o)return null;const st=S.k,vis=st||visaOk(),tk=hasTicket(st,bike),[X,Z]=stW(S,o.at[0],o.at[2]),Y=S.y+o.at[1],c=()=>WALLET.find(c=>c.id===tkId(st,1))||WALLET.find(c=>c.id===tkId(st,0));
+  return{id:'stn'+st+G.w,at:[[X,Y+1.5,Z,.94],[X,Y+.9,Z,.94]],seen:H?'the officer at the desk':'the officer in the booth',word:st?'ticket':visaWord()+' and ticket',ok:vis&&tk,no:'E: Speak to the officer',
+    ask(){if(!vis){railSay('Officer','No visa? Then I can\'t let you on the platform, I\'m afraid. But the little office with the flag, '+(H?'out of the front door and along to the left':'just the other side of me')+', will do you one while you wait.',5.2);told('novisa');}
+      else railSay('Officer',bike&&hasTicket(st,0)?'The bike needs a ticket as well. £'+FARE_BIKE+' at the ticket office.':H?'You\'ll want a ticket first. The window\'s just there, at the end of the hall.':'You\'ll want a ticket first. The ticket office is in the hall, by the front door.',4.4);},
+    show:()=>{const k=c();return!!k&&showDoc((g,W_,H_)=>{if(st)docCard(g,W_,66,470,k);else{const h=docVisa(g,W_,66,W_-110);docCard(g,W_,66+h+16,H_-66-h-16-44,k);}});},
+    done(){o.o.nod=1.1;TRV.pass={k:st,w:G.w,t:0};sfx('ticket-clip',.6);
+      railSay('Officer',H?(st?pick(['Thank you. Safe home.','Lovely. Straight through, and mind the step.','All in order. Come back when there\'s more snow.']):told('norvale')?pick(['That\'s all in order. Straight through.','You again! Mind the step.','Lovely photo. Sit on the right for the lake.','Thank you. Through you go.']):'First time? Welcome. Straight through, and any door you like.')
+        :st?pick(['Thank you. Safe home. Straight up into the van.','Lovely. The van\'s right in front of you.','All in order. Come back when there\'s more snow.']):told('norvale')?pick(['That\'s all in order. The van\'s straight ahead.','You again! Straight over, and mind the step.','Lovely photo. Sit on the right for the lake.','Thank you. Through you go.']):'First time? Welcome aboard. Follow the arrows, straight up into the van.',4.8);}};});
 function ticketMenu(S){const to=STNS[1-S.k].name,st=S.k,n=nextTrain(st,TRN.t),L=[],buy=(bike,cost)=>()=>{if(P.cash<cost){toast('Not enough cash');return;}P.cash-=cost;ledger('Train to '+to,-cost);dropTicket(st);
-    walletAdd({id:tkId(st,bike),title:'Single to '+to,sub:bike?'You and your bike':'Bring nothing bigger than a cheese',rows:[['From',S.name],['Good for','Any train'],['Fare','£'+(FARE+(bike?FARE_BIKE:0))]],col:st?'#24443c':'#7a2434'});sfx('ticket-print',.7);closeBoard();note('Wallet','Your ticket to '+to+' is in here');if(bike&&!told('vanload'))tell('dispatch',['Taking the bike on the train? Ride it to the gate, show your papers, then follow the yellow arrows along the platform and straight up into the van.','Press {b} once you\'re in and they\'ll strap it down for you.']);
-    railSay('Clerk',!st&&!visaOk()?'There you go. You\'ll need a visa for the gate, mind. The little office with the flag does them, just outside.':(n.board<=0?'She\'s in now, so don\'t hang about.':'Next one\'s in '+mmss(n.board)+'.')+(st?' Through the gate when you\'re ready.':' Have your visa ready at the gate.'),4.4);};
+    walletAdd({id:tkId(st,bike),title:'Single to '+to,sub:bike?'You and your bike':'Bring nothing bigger than a cheese',rows:[['From',S.name],['Good for','Any train'],['Fare','£'+(FARE+(bike?FARE_BIKE:0))]],col:st?'#24443c':'#7a2434'});sfx('ticket-print',.7);closeBoard();note('Wallet','Your ticket to '+to+' is in here');if(bike&&!told('vanload'))tell('dispatch',['Taking the bike on the train? It has its own gate, at the far end of the yard. Hold your phone up to the officer in the booth, then ride straight over the platform and up into the van.','Press {b} once you\'re in and they\'ll strap it down for you.']);
+    railSay('Clerk',!st&&!visaOk()?'There you go. You\'ll need a visa as well, mind. The little office with the flag does them: out of the front door and left.':(n.board<=0?'She\'s in now, so don\'t hang about.':'Next one\'s in '+mmss(n.board)+'.')+(bike?' Bikes go in by the side gate, at the end of the yard.':' The platform door\'s just behind you.')+(st?'':' Have your '+visaWord()+' ready.'),4.4);};
   const has=hasTicket(st,1)?2:hasTicket(st,0)?1:0;
   if(has<1){L.push({label:'Single to '+to,sub:'Just you',price:'£'+FARE,act:buy(0,FARE)},{label:'Single with your bike',sub:'It rides in the van, strapped down',price:'£'+(FARE+FARE_BIKE),act:buy(1,FARE+FARE_BIKE)});}
   else if(has<2)L.push({label:'Add your bike',sub:'It rides in the van, strapped down',price:'£'+FARE_BIKE,act:buy(1,FARE_BIKE)});
   L.push({label:'When\'s the next one?',sub:'It takes about four minutes, tunnel and all',act:()=>{closeBoard();const q=nextTrain(st,TRN.t);railSay('Clerk',q.board<=0?'It\'s standing there now. It leaves in '+mmss(q.go)+'.':'It\'ll be in at '+railClock(W.hour+q.board*.025)+', which is '+mmss(q.board)+' from now.',4.4);}});
   if(has&&n.board>25&&![...COOP.peers.values()].some(awake))L.push({label:'Wake me when it\'s in',sub:'There\'s a stove in the waiting room',act:()=>{closeBoard();const s=nextTrain(st,TRN.t).board-3;if(s<5)return;blackout(()=>{const h=W.hour+s*.025;W.day+=Math.floor(h/24);W.hour=h%24;if(P.job&&P.job.going)P.job.left-=s;P.warm=100;railSay('Clerk','Wakey wakey. That\'s her coming in now.',4);});}});
-  if(!st&&!visaOk())L.push({label:'Do I need anything else?',sub:'For Norvale',act:()=>{closeBoard();railSay('Clerk','A visa. The little office with the flag does them, just past the gate. £'+VISA_FEE+'.',4.6);}});
+  if(!st&&!visaOk())L.push({label:'Do I need anything else?',sub:'For Norvale',act:()=>{closeBoard();railSay('Clerk','A visa. The little office with the flag does them: out of the front door and left. £'+VISA_FEE+'.',4.6);}});
   openMenu('Tickets: '+S.name,L);}
 
 /* ---- joins to the rest of the game: each of these does what it always did, unless you're on the railway ---- */
@@ -348,11 +355,11 @@ const TCAR={uCar:{value:new THREE.Vector4(0,-9e4,0,1)}},TCAR_GL='uniform vec4 uC
   rig.position.set(p[0],p[1],p[2]);leanG.rotation.x=C.pitch*c-C.roll*n;leanG.rotation.z=C.pitch*n+C.roll*c;
   SITS.list=[];if(!s)TSEATS.forEach((o,i)=>{if(Math.abs(o.z-q[1])<2.4&&!T.taken.has(i)){const w=trainOut(T,o.x,o.z);SITS.list.push({x:w[0],y:w[1],z:w[2],yaw:w[3].yaw+o.yaw,open:false});}});};}
 
-/* ---- riding with a mate: key R, [bike on train, you on train, gate open at]. Positions are given in the train's space ---- */
-function trainState(s,r1){const b=TRV.on.bike,f=P.foot?TRV.on.foot:-1,g=TRV.pass&&!TRV.pass.out?TRV.pass.k:-1;s.R=b>=0||f>=0||g>=0?[b,f,g]:null;
+/* ---- riding with a mate: key R, [bike on train, you on train, gate open at: the station, and 2 more if it's the hall's]. Positions are given in the train's space ---- */
+function trainState(s,r1){const b=TRV.on.bike,f=P.foot?TRV.on.foot:-1,g=TRV.pass?TRV.pass.k+2*RGATE[TRV.pass.w].n:-1;s.R=b>=0||f>=0||g>=0?[b,f,g]:null;
   if(b>=0){const q=trainIn(TRN.L[b],P.pos.x,P.pos.z);s.p[0]=r1(q[0],100);s.p[2]=r1(q[1],100);s.p[3]=r1(turn_(0,P.yaw-q[2].yaw,1),1000);}
   if(f>=0){const q=trainIn(TRN.L[f],FT.x,FT.z);s.p[9]=r1(q[0],100);s.p[11]=r1(q[1],100);s.p[12]=r1(turn_(0,(CINE.sit?CINE.sit.yaw:FT.yaw)-q[2].yaw,1),100);}}
-function trainHeard(st,a){const ok=v=>v===0||v===1?v:-1;st.tb=st.tf=st.gate=-1;if(!Array.isArray(a))return;st.tb=ok(a[0]);st.tf=ok(a[1]);st.gate=ok(a[2]);
+function trainHeard(st,a){const ok=v=>v===0||v===1?v:-1;st.tb=st.tf=st.gate=-1;if(!Array.isArray(a))return;st.tb=ok(a[0]);st.tf=ok(a[1]);st.gate=[0,1,2,3].includes(a[2])?a[2]:-1;
   if(st.tb>=0)st.tbl=[clamp(st.x,-2,2),clamp(st.z,-36,36),st.yaw];if(st.tf>=0)st.tfl=[clamp(st.fx,-2,2),clamp(st.fz,-36,36),st.fyaw];}
 function trainDeck(s){if(s.tb>=0){const p=trainOut(TRN.L[s.tb],s.tbl[0],s.tbl[1]);s.x=p[0];s.y=p[1];s.z=p[2];s.yaw=p[3].yaw+s.tbl[2];if(TRN.L[s.tb].st<0)s.v=0;}if(s.tf>=0){const p=trainOut(TRN.L[s.tf],s.tfl[0],s.tfl[1]);s.fx=p[0];s.fy=p[1];s.fz=p[2];s.fyaw=p[3].yaw+s.tfl[2];}}
 /* the train carries your mate along between one word from them and the next */

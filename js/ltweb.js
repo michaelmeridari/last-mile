@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['24 December',"Easier trains, politer borders","Bikes have a gate of their own now, right across from the van. On foot, go through the ticket hall. And the officers have all moved into booths: look at the window, and hold your phone up."],
   ['24 December',"Lanshu opens its shutters","A town hall, an embassy, and four shops on and around Lantern Street: clothes, games, things for the home, and tea. Lanshu Motors has four new bikes, and one of them is partly a boat."],
   ['24 December',"Two jobs in Yunhai","Ferris Low wants somebody to take visitors down the Manhe on a raft, and Enna Orlo has a potter's wheel going spare in Taowan. Both pay. Only one is dry."],
   ['24 December',"The Garden of Idle Paws","A zoo in a garden, just outside Lanshu. Five pandas, two of them small, red pandas at eye level, and deer that bow for a biscuit. Bring a stamp book. They'll give you one."],
