@@ -32,7 +32,7 @@ TILE_HOOKS.push({*build(ti,tj){const L=NVR_AT.get(ti+','+tj);if(!L)return null;c
     /* where a road stops, or leaves the ground for a viaduct, the strip carries on round its end */
     for(const o of[-1,1]){const j=o>0?q.i:q.i-1,p=q.P[j],m=q.P[j+o],K=10,W=N+3;if(!q.r&&!q.rail||(m?!(p.br&&m.br):PORTALS.some(t=>Math.hypot(t.x-p.x,t.z-p.z)<3)))continue;const b=pos.length/3;
       for(let k=0;k<=K;k++){const a=k/K*Math.PI,c=Math.cos(a),n=Math.sin(a)*o,dx=-p.tz*c+p.tx*n,dz=p.tx*c+p.tz*n,R=stripReach(p.x,p.z,dx,dz,q.half,34);
-        for(let i=0;i<W;i++){const e=i<3?-q.half*(1-i/3):Math.min(ST_E[i-3],R),x=p.x+dx*(q.half+e),z=p.z+dz*(q.half+e);let h=groundH(x,z);if(i===W-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);if(z<NV_Z){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,0);col.push(c.r,c.g,c.b);aF.push(0);}}
+        for(let i=0;i<W;i++){const e=i<3?-q.half*(1-i/3):Math.min(ST_E[i-3],R),x=p.x+dx*(q.half+e),z=p.z+dz*(q.half+e);let h=groundH(x,z)-nvFine(x,z,5);if(i===W-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);if(z<NV_Z){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,0);col.push(c.r,c.g,c.b);aF.push(0);}}
         if(k)for(let i=1;i<W;i++){const A=b+(k-1)*W+i-1,C=b+k*W+i-1;o>0?idx.push(A,A+1,C,A+1,C+1,C):idx.push(A,C,A+1,A+1,C,C+1);}}}
     if(q.rail){const a=row(q,q.i-1,-1),b=row(q,q.i-1,1),c=row(q,q.i,-1),d=row(q,q.i,1);idx.push(a,b,c,b,d,c);}}
   yield;
