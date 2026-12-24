@@ -24,7 +24,7 @@ function exFeet(x,z,px,pz){const S=EXT.sh;let[u,v]=toLocal(S,x,z);const[ou,ov]=t
 {const f=homeWalk;homeWalk=function(x,z,px,pz){const S=EXT.sh;if(EXT.in&&Math.hypot(px-EXT.wx,pz-EXT.wz)>1.5)EXT.in=false;
   if(!EXT.in&&EXT.fl[0]&&AB.foot<0&&Math.abs(x-S.x)<20&&Math.abs(z-S.z)<20&&Math.abs((FT.y??S.Y)-S.Y)<1.5){const[u,v]=toLocal(S,x,z);if(v<13.2&&v>11.5&&u>3.25&&u<5.25){EXT.in=true;EXT.y=0;EXT.lv=0;EXT.wx=px;EXT.wz=pz;}}
   if(EXT.in){const r=exFeet(x,z,px,pz);if(r)return r;}return f(x,z,px,pz);};}
-{const f=homeAt;homeAt=function(){if(!EXT.in)return f();if(Math.hypot(FT.x-EXT.wx,FT.z-EXT.wz)>1.5){EXT.in=false;return f();}return EXT.y>EXTOP-.9?null:EXT.room;};}
+{const f=homeAt;homeAt=function(){if(EXT.scope&&!EXT.in)exScope(false);if(!EXT.in)return f();if(Math.hypot(FT.x-EXT.wx,FT.z-EXT.wz)>1.5){EXT.in=false;return f();}return EXT.y>EXTOP-.9?null:EXT.room;};}
 {const f=surfaceH;surfaceH=function(x,z,y){if(EXT.in&&y>EXT.sh.Y+EXTOP-3){const[u,v]=toLocal(EXT.sh,x,z);if(Math.abs(u)<4.9&&Math.abs(v)<4.9)return EXT.sh.Y+Math.max(EXT.y,exSurf(u,v,y-EXT.sh.Y));}return f(x,z,y);};}
 
 /* ================= putting it up ================= */
