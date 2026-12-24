@@ -13,8 +13,8 @@
      TKS, tkKeep  what's saved, all of it under lm-river
      tkOut, tkIn  the bit of the co-op message that says where your boat is (TK), 14 to 20 characters and only while you've one out */
 const TKL=TTRIV[TTRIV.length-1].s,_tk={i:1,s:0,d:0,hw:8,y:96,tx:0,tz:1,e:0,t:0},_tkf={x:0,z:0,v:0};
-const TKS={st:[],best:{s:0,d:0},mate:{},runs:0,post:0,col:0,flip:0,far:0,cap:0,fish:0};
-try{const q=JSON.parse(localStorage.getItem('lm-river')||'{}');if(Array.isArray(q.st))TKS.st=q.st.filter(v=>Number.isInteger(v)&&v>=0&&v<40);if(q.best)for(const k of['s','d'])TKS.best[k]=num(q.best[k],0,9999,0);for(const k of['runs','post','col','flip','far','cap','paid'])TKS[k]=num(q[k],0,1e6,0);
+const TKS={st:[],best:{s:0,d:0},mate:{},runs:0,post:0,col:0,flip:1,far:0,cap:0,fish:0};
+try{const q=JSON.parse(localStorage.getItem('lm-river')||'{}');if(Array.isArray(q.st))TKS.st=q.st.filter(v=>Number.isInteger(v)&&v>=0&&v<40);if(q.best)for(const k of['s','d'])TKS.best[k]=num(q.best[k],0,9999,0);for(const k of['runs','post','col','flip','far','cap','paid'])TKS[k]=num(q[k],0,1e6,k==='flip'?1:0);
   if(q.mate&&typeof q.mate==='object')for(const n of Object.keys(q.mate).slice(0,8)){const m=cleanName(n),v=q.mate[n]||{};if(m)TKS.mate[m]={s:num(v.s,0,9999,0),d:num(v.d,0,9999,0)};}}catch(_){}
 const tkKeep=()=>{try{localStorage.setItem('lm-river',JSON.stringify(TKS));}catch(_){}};
 
