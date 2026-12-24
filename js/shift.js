@@ -147,7 +147,7 @@ function poseGrip(W,c,i,q,e){const s=i?1:-1;if(!gripM)gripM=[0,1].map(()=>{const
   for(let n=0;n<3;n++){_gD.normalize();if(pin){_gZ.copy(_gD);_gX.crossVectors(_sUp,_gZ).normalize();_gY.crossVectors(_gZ,_gX);phi=0;}
     else{const a=_gD.dot(_gY);phi=clamp(Math.asin(clamp(-a,-1,1)),-.35,q.hi===undefined?.55:q.hi);_gZ.copy(_gD).addScaledVector(_gY,-a).normalize();if(q.roll)_gZ.applyAxisAngle(_gY,q.roll);_gX.crossVectors(_gY,_gZ);}
     if(pin)_h1.copy(_gP).addScaledVector(_gZ,.170).addScaledVector(_gX,s*.024);else{phi=Math.round(phi*5)/5;_h1.copy(_gP).addScaledVector(_gZ,(q.r||.014)+.0235+Math.cos(phi)*.118).addScaledVector(_gY,-Math.sin(phi)*.118);}
-    c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);bend(c.sho[i],c.wr[i],ARM[0]*1.12,ARM[1]*1.12,_hP,c.j);_gD.copy(c.j).applyMatrix4(c.g.matrixWorld).sub(_gP);}
+    c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);{const ak=armK(c.sho[i],c.wr[i]);bend(c.sho[i],c.wr[i],ARM[0]*ak,ARM[1]*ak,_hP,c.j);}_gD.copy(c.j).applyMatrix4(c.g.matrixWorld).sub(_gP);}
   m.geometry=gripGeo(pin?'pinch':'fist',q.r||.014,phi);_cX.copy(_gX).multiplyScalar(s);_cm.makeBasis(_gX,_gY,_gZ);m.quaternion.setFromRotationMatrix(_cm);m.scale.set(s,1,1);m.position.copy(_gP);m.visible=true;c.mitt[i].visible=false;courierArm(c,i,c.j);for(const l of[c.ua[i],c.fa[i]]){l.material=handMat();l.scale.x*=.80;l.scale.z*=.80;}}
 /* rg, lg: a grip for that hand (poseGrip) instead of the open one */
 /* how much longer than life the arm has to be to get there */

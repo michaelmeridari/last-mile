@@ -315,7 +315,7 @@ if(NDW)yuLater(function*(){const K=NDK,x=NDW.x,z=NDW.z,y=NDW.y,g=new THREE.Group
   {const m=new THREE.Mesh(new THREE.PlaneGeometry(15,8),poolMat);m.rotation.x=-Math.PI/2;m.position.set(0,.07,hz+2.4);m.renderOrder=2;g.add(m);POOLS.add(m);}
   const sh=K.sh={type:'noodlebar',name:'The Long Answer',loc:{name:'Lanshu',type:'shop'},x,z,y,ox:0,oz:1,hw:hx,hd:hz,g,inner,farW:K.farW,rx:1,rz:0,rects:RE,fx:x+3,fz:z+hz+1.2,K};SHELLS.push(sh);g.updateMatrixWorld(true);K.job=shiftJob('noodle');
   sh.room=soon({land:'yunhai',x,z,must:170},function*(){const L=yield*ndInside(K,inner);for(const q of L){sh.rects.push(q);shellSolid(sh,q);}});});
-PACK_OFF.push('noodlebar');ROOM_LOOP.noodlebar=['cafe-room',.7];
+PACK_OFF.push('noodlebar');ROOM_LOOP.noodlebar=[typeof SFX!=='undefined'&&SFX['noodle-room']?'noodle-room':'cafe-room',.7];
 
 /* ---------- the kitchen at work ---------- */
 CARRY.nb={w:.15,y:1.16};CARRY.nk={w:.12,y:1.15};CARRY.nt={w:.17,y:1.16};CARRY.nc={w:.13,y:1.16};
@@ -336,7 +336,7 @@ function ndHigh(k,u,w){let h=0;const up=v=>{if(v>h)h=v;},near=(p,r)=>Math.hypot(
   if(k==='A'||k==='B'){if(Math.abs(u+.575)<.115&&Math.abs(w-.125)<.075)up(.062);if(near([.61,.06],.066))up(.054);if(near([.28,.72],.135))up(.10);if(Math.abs(u+.14)<.26&&Math.abs(w-.74)<.04)up(.056);if(Math.abs(u)<.72&&w>.20&&w<.51)up(.013);return h;}
   if(Math.abs(u-.10)<.665&&w>.555&&w<.955)up(.066);for(const t in ND_BRO)if(near(ND_BRO[t],.10))up(.108);for(const t in ND_BASE)if(near(ND_BASE[t],.056))up(.052);if(near(ND_REST,.105))up(.118);if(near(ND_BIN,.056))up(.054);if(near(ND_BOWLS.s,.105))up(.122);if(near(ND_BOWLS.l,.134))up(.142);
   const b=ndAt(k);if(b&&near(ND_MAT,ND_SZ[b.sz].R+.008))up(ND_SZ[b.sz].h+(b.k>=0?.016:.004));const c=ndAt(k.toLowerCase());if(c&&near(ND_REST,.115))up(.170);return h;}
-function ndOver(W,H,put){put();W.reach=H.rg?.60:1.0;for(const s of['r','l']){const q=H[s],sx=s==='r'?.27:-.27,L=W.up_||(W.up_={}),g=H[s+'g'],tip=g?g.p:q;let y=ndHigh(W.id,tip[0],tip[2])+(g?.022:.014);const dx=sx-tip[0],dz=-.37-tip[2],l=Math.hypot(dx,dz)||1;for(let d=.04;d<Math.min(l,.62);d+=.045){const need=ndHigh(W.id,tip[0]+dx/l*d,tip[2]+dz/l*d);if(need)y=Math.max(y,need+(d<.10?.034:.050)-d*.16);}
+function ndOver(W,H,put){put();for(const s of['r','l']){const q=H[s],sx=s==='r'?.27:-.27,L=W.up_||(W.up_={}),g=H[s+'g'],tip=g?g.p:q;let y=ndHigh(W.id,tip[0],tip[2])+(g?.022:.014);const dx=sx-tip[0],dz=-.37-tip[2],l=Math.hypot(dx,dz)||1;for(let d=.04;d<Math.min(l,.62);d+=.045){const need=ndHigh(W.id,tip[0]+dx/l*d,tip[2]+dz/l*d);if(need)y=Math.max(y,need+(d<.10?.034:.050)-d*.16);}
     y=Math.max(y,tip[1]);L[s]=L[s]===undefined?y:lerp(L[s],y,y>L[s]?.55:.22);const up=Math.max(0,L[s]-tip[1]);tip[1]+=up;if(s==='r')W.lift=up;}}
 /* whatever's in your right hand: a mesh in the world, at u,h,w over the bench */
 const ND_TL={};
@@ -598,4 +598,4 @@ Object.assign(NDK,{
     if(pot)return[p(-.34,ND_PY+.13,.06),p(u,ND_PY+(['u','v','w'].some(ndAt)?.24:.17),w-.28)];if(k==='A'||k==='B')return s.hands.held?[p(-a-.02,ND_T+.13,.34),p(a+.02,ND_T+.13,.34)]:[p(-.24,ND_T+.05,.2),p(u,ND_T+.06,w)];return[p(-.14,ND_T+.07,.24),p(u,ND_T+(s.hands.held?.13:.15),w-.05)];},
   jobOut(j){return[j.dest?ndAddrs().indexOf(j.dest):0,Math.round(j.heat||0),Math.round(j.cond),['hand','bike'].indexOf(j.at),j.tk,j.it];},
   jobIn(a){const L=ndAddrs(),h=Math.round(num(a[1],0,100,0));return{tier:ND_TIER,cargo:'Hot noodles',dest:L[Math.round(num(a[0],0,L.length-1,0))],from:{name:'The Long Answer'},left:Math.round(ndLeft(h)),say:heatWord(h)+' '+h+'%',cond:num(a[2],0,100,100),pay:0,at:a[3]===1?'bike':'hand',tk:Math.round(num(a[4],0,90,90)),it:String(a[5]||'').slice(0,3)};},
-  board(){if(NDK.best)wkBest(NDK.best,'noodle',[['Hanlo',152],['Little Rusk',87],['The Second Bridge',149]]);}});
+  board(){if(NDK.best)wkBest(NDK.best,'noodle',[['Hanlo',1520],['Little Rusk',870],['The Second Bridge',1490]]);}});
