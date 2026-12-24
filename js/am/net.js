@@ -127,8 +127,10 @@ for(const r of ROADS){
   r.pts=out;r.n=out.length;const rc=RC[r.cls];r.half=rc.half;r.pri=rc.pri;
   let s=0;for(let i=0;i<out.length;i++){if(i)s+=Math.hypot(out[i].x-out[i-1].x,out[i].z-out[i-1].z);out[i].s=s;
     const a=out[Math.max(0,i-1)],b=out[Math.min(out.length-1,i+1)];let dx=b.x-a.x,dz=b.z-a.z;const l=Math.hypot(dx,dz)||1;out[i].tx=dx/l;out[i].tz=dz/l;}
-  /* a roundabout's seam: the first and last point are the same place and must face the same way */
-  if(r.cls==='roundabout'){const a=out[out.length-2],b=out[1],l=Math.hypot(b.x-a.x,b.z-a.z)||1;for(const q of[out[0],out[out.length-1]]){q.tx=(b.x-a.x)/l;q.tz=(b.z-a.z)/l;}}
+  /* a ring's seam: the first and last point are the same place and must face the same way. (The map says the ring road's first point twice, which leaves
+     a sliver of a stretch at the end of it) */
+  if(r.closed&&out.length>9&&Math.hypot(out[out.length-1].x-out[out.length-2].x,out[out.length-1].z-out[out.length-2].z)<1){out.splice(out.length-2,1);r.n=out.length;out[r.n-1].s=out[r.n-2].s+Math.hypot(out[r.n-1].x-out[r.n-2].x,out[r.n-1].z-out[r.n-2].z);}
+  if(r.closed){const a=out[out.length-2],b=out[1],l=Math.hypot(b.x-a.x,b.z-a.z)||1;for(const q of[out[0],out[out.length-1]]){q.tx=(b.x-a.x)/l;q.tz=(b.z-a.z)/l;}}
   r.len=s;
   /* speed limits, slower in towns; streets inside pedestrian areas become pedestrian */
   for(const p of out){let lim=rc.lim;
@@ -249,7 +251,10 @@ for(const r of ROADS_SORTED){
     const L=EASE[r.cls]||240;h=easeProfile(t,L,pins);const held=new Set();
     for(let it=0;it<24;it++){let w=-1,wd=.06;for(let i=0;i<r.n;i++)if(lb[i]-h[i]>wd&&!held.has(i)){w=i;wd=lb[i]-h[i];}if(w<0)break;held.add(w);pins.push({i:w,y:lb[w]});h=easeProfile(t,L,pins);}
   }
-  r.pts.forEach((p,i)=>p.y=h[i]);markDone(r);
+  r.pts.forEach((p,i)=>p.y=h[i]);
+  /* round a ring, the end's at the height of the beginning */
+  if(r.cls==='ring'&&r.closed){const d=(h[r.n-1]-h[0])/2;for(const p of r.pts){const u=Math.min(p.s,r.len-p.s);p.y+=(p.s<r.len/2?d:-d)*smooth(50,0,u);}}
+  markDone(r);
 }
 /* make the motorway pieces meet exactly (tunnel ends included): work out every join first, then bend each end to it */
 {const fixes=[];for(const r of MW)for(const end of[0,1]){const p=end?r.pts[r.n-1]:r.pts[0];for(const o of MW){if(o===r)continue;for(const e2 of[0,1]){const q=e2?o.pts[o.n-1]:o.pts[0];
@@ -290,6 +295,8 @@ for(const r of ROADS)if(!r.nv)for(const p of r.pts){
   if(r.tunnel){p.br=false;continue;}
   const rv=riverAt(p.x,p.z),wet=rv&&rv.d<rv.r.hw+12;
   p.br=p.y-baseH(p.x,p.z)>2.5&&(wet||roadBelow(p.x,p.z,p.y,r));}
+/* the middle of a roundabout up on a bank is level with the road round it, and so is a bit of verge outside: no pit in there to ride down into */
+for(const j of JUNCS)for(const s of[1,-1]){const r=j.roads[s>0?0:1];addPad(j.C[s][0],j.C[s][1],31,r.pts[0].y-.26);PADS[PADS.length-1].isle=j.RAD-r.half+.15;}
 /* a bridge needs a run, not a single sample: widen each run a little so the deck covers the gap */
 for(const r of ROADS){if(r.nv)continue;const f=r.pts.map(p=>p.br);for(let i=0;i<r.n;i++)if(f[i])for(let k=Math.max(0,i-3);k<=Math.min(r.n-1,i+3);k++)r.pts[k].br=true;}
 /* Each road counts once, by its nearest open stretch, so the ground follows it up and down hill. cap is the highest
@@ -421,9 +428,16 @@ function boxRun(pts,i0,i1,l0,l1,y0,y1,mat){
   for(let i=i0;i<=i1;i++){const p=pts[i],nx=-p.tz,nz=p.tx;
     for(const[l,y]of[[l0,y0],[l0,y1],[l1,y1],[l1,y0]])pos.push(p.x+nx*l,p.y+y,p.z+nz*l);
     if(i>i0){const b=(i-i0)*4,a=b-4;for(let f=0;f<4;f++){const f2=(f+1)%4;idx.push(a+f,b+f,a+f2,a+f2,b+f,b+f2);}}}
+  if(mat===deckMat){const e=(i1-i0)*4;idx.push(0,1,2,0,2,3,e,e+2,e+1,e,e+3,e+2);}      /* closed off at the ends */
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
   return new THREE.Mesh(g,mat);
 }
+/* the stretches of P, from sample a to sample b, where ok(point) holds, as lists of points: cut to within a hand's breadth of where it stops
+   holding, not back at the last sample */
+function edgeRuns(P,a,b,ok){const at=(k,t)=>{const A=P[k],B=P[k+1],tx=lerp(A.tx,B.tx,t),tz=lerp(A.tz,B.tz,t),l=Math.hypot(tx,tz)||1;return{x:lerp(A.x,B.x,t),y:lerp(A.y,B.y,t),z:lerp(A.z,B.z,t),s:lerp(A.s,B.s,t),tx:tx/l,tz:tz/l};},out=[];
+  const end=(k,u,v)=>{for(let q=0;q<6;q++){const m=(u+v)/2;ok(at(k,m))?u=m:v=m;}return at(k,u);};let L=null;      /* u holds, v doesn't */
+  for(let k=a;k<=b;k++){const o=ok(P[k]);if(o){if(!L)L=k>a?[end(k-1,1,0)]:[];L.push(P[k]);}else if(L){L.push(end(k-1,0,1));out.push(L);L=null;}}
+  if(L)out.push(L);return out.filter(L=>L[L.length-1].s-L[0].s>.6);}
 const ROADMESHES=[];
 /* Road surfaces, pavements, barriers, bridges and walls are only made as you come near them, nearest first and a few
    milliseconds' worth a frame, and thrown away again a kilometre further out. Everything they need to know about the
@@ -484,14 +498,13 @@ for(const r of ROADS){
   /* bridges: deck, parapets and piers wherever the road is well above the ground */
   let i=0;while(i<r.n&&!r.rope){if(!P[i].br){i++;continue;}let j=i;while(j<r.n-1&&P[j+1].br)j++;
     const a=Math.max(0,i-1),b=Math.min(r.n-1,j+1),par=[];
-    /* parapets (and their collision) stop wherever another road joins at deck level, e.g. a roundabout */
-    for(const s of[-1,1]){let k0=-1;
-      for(let k=a;k<=b+1;k++){const open=k<=b&&!onOtherRoad(P[k].x-P[k].tz*s*(r.half+.4),P[k].z+P[k].tx*s*(r.half+.4),P[k].y,r);
-        if(open&&k0<0)k0=k;
-        if(!open&&k0>=0){if(k-1>k0){par.push([k0,k-1,s]);
+    /* parapets (and their collision) stop wherever another road joins at deck level, e.g. a roundabout, and carry on past the end of the deck
+       for as long as the bank's still falling away */
+    if(!r.nv)for(const s of[-1,1]){const low=k=>{const p=P[k];return p.y-groundH(p.x-p.tz*s*(r.half+3),p.z+p.tx*s*(r.half+3))>1.9;};let a1=a,b1=b;for(let q=0;q<4&&a1>0&&low(a1);q++)a1--;for(let q=0;q<4&&b1<r.n-1&&low(b1);q++)b1++;for(let k=a1;k<=b1;k++)P[k].pp=(P[k].pp||0)|(s>0?1:2);
+      for(const L of edgeRuns(P,a1,b1,p=>!onOtherRoad(p.x-p.tz*s*(r.half+.4),p.z+p.tx*s*(r.half+.4),p.y,r))){par.push([L,s]);
           /* one length of wall from each sample to the next, so it ends where you see it end */
-          for(let q=k0+1;q<k;q++){const A=P[q-1],B=P[q],o=s*(r.half+.4),ax=A.x-A.tz*o,az=A.z+A.tx*o,bx=B.x-B.tz*o,bz=B.z+B.tx*o;addRect((ax+bx)/2,(az+bz)/2,.3,Math.hypot(bx-ax,bz-az)/2+(q>k0+1&&q<k-1?.15:0),Math.atan2(bx-ax,bz-az),Math.min(A.y,B.y)-2.2,Math.max(A.y,B.y)+3);}}k0=-1;}}}
-    roadPiece(P,a,b,r.half+1,()=>{const out=[boxRun(P,a,b,-r.half-.6,r.half+.6,-1.4,0,deckMat)];for(const[k0,k1,s]of par)out.push(boxRun(P,k0,k1,s*(r.half+.2),s*(r.half+.6),0,1,deckMat));
+          for(let q=1;q<L.length;q++){const A=L[q-1],B=L[q],o=s*(r.half+.4),ax=A.x-A.tz*o,az=A.z+A.tx*o,bx=B.x-B.tz*o,bz=B.z+B.tx*o;addRect((ax+bx)/2,(az+bz)/2,.3,Math.hypot(bx-ax,bz-az)/2+(q>1&&q<L.length-1?.15:0),Math.atan2(bx-ax,bz-az),Math.min(A.y,B.y)-2.2,Math.max(A.y,B.y)+3);}}}
+    roadPiece(P,a,b,r.half+1,()=>{const out=[boxRun(P,a,b,-r.half-.6,r.half+.6,-1.4,0,deckMat)];for(const[L,s]of par)out.push(boxRun(L,0,L.length-1,s*(r.half+.2),s*(r.half+.6),0,1,deckMat));
      for(let k=a;k<=b;k+=4){const p=P[k],gh=baseH(p.x,p.z);if(!r.nv&&p.y-gh>3&&!roadBelow(p.x,p.z,p.y,r)){const pier=new THREE.Mesh(new THREE.BoxGeometry(r.half*1.2,p.y-gh,1.6),deckMat);pier.position.set(p.x,(p.y+gh)/2-1.4,p.z);pier.rotation.y=Math.atan2(p.tx,p.tz);out.push(pier);}}
      return out;},6000);
     i=j+1;}
@@ -512,7 +525,9 @@ for(const r of ROADS)if(r.pave)for(let i0=0;i0<r.n-1;i0+=60)if(r.pave[i0/60]){co
 /* steel crash barrier down the motorway's central reservation: a ribbed beam on posts each side */
 {const barM=new THREE.MeshPhongMaterial({color:0xa9afb5,specular:0x333333,shininess:30,side:THREE.DoubleSide,flatShading:true});
  /* on a dual carriageway it stops for every side road and short of both ends, leaving a gap paved right across */
- const runs=[];for(const r of MW)for(let i0=0;i0<r.n-1;i0+=60)runs.push([r,i0,Math.min(r.n-1,i0+60)]);
+ const runs=[];for(const r of MW){for(let i0=0;i0<r.n-1;i0+=60)runs.push([r,i0,Math.min(r.n-1,i0+60)]);
+   /* as solid as it looks, but not at the borders, where people walk about */
+   for(let q=1;q<r.n;q++){const a=r.pts[q-1],b=r.pts[q],x=(a.x+b.x)/2;if(Math.abs(x-WB.x0)>70&&Math.abs(x-WB.x1)>70)addRect(x,(a.z+b.z)/2,.45,Math.hypot(b.x-a.x,b.z-a.z)/2,Math.atan2(b.x-a.x,b.z-a.z),Math.min(a.y,b.y)-1.5,Math.max(a.y,b.y)+2.5);}}
  for(const r of ROADS){if(r.cls!=='dual')continue;const gap=r.pts.map((p,i)=>i<3||i>r.n-4||[0,-r.half,r.half].some(l=>onOtherRoad(p.x-p.tz*l,p.z+p.tx*l,p.y,r))),open=gap.map((g,i)=>g||gap[i-1]||gap[i+1]);
    /* the piece from sample k-1 to k is open if either end is */
    for(let k=1;k<r.n;){const o=open[k-1]||open[k];let j=k;while(j<r.n-1&&(open[j]||open[j+1])===o&&(o||j-k<59))j++;

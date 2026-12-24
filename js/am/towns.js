@@ -479,4 +479,21 @@ for(const r of ROADS){if(r.tunnel||r.cls==='pad'||r.cls==='track')continue;
         const p=r.pts[k],o=s*(r.half+.12),x=p.x-p.tz*o,z=p.z+p.tx*o,lo=Math.min(groundH(x,z),groundH(p.x,p.z))-.6,q=pos.length/3;pos.push(x,p.y+.02,z,x,Math.min(lo,p.y-.3),z);
         if(was&&(hi[k-i0]||hi[k-i0-1]))s>0?idx.push(q-2,q-1,q,q-1,q+1,q):idx.push(q-2,q,q-1,q-1,q,q+1);was=true;}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,wallMat2);});}}
+/* ---------- crash barriers: steel beams on posts, wherever there's a drop beside the road, and round the roundabouts up over the motorways ---------- */
+for(const r of ROADS){if(r.land?r.cls!=='roundabout':r.nv||r.tunnel||!['motorway','dual','a','b','lane','ring','slip','roundabout'].includes(r.cls))continue;const P=r.pts,H=r.wide||r.half;
+  for(let i0=0;i0<r.n-1;i0+=60){if(r.pave&&r.pave[i0/60])continue;const i1=Math.min(r.n-1,i0+60);let solid=false;roadPiece(P,i0,i1,H+2,()=>{const h=new GB();
+    for(const s of[-1,1]){const at=(p,o,y)=>[p.x-p.tz*s*(H+o)-P[i0].x,p.y+y,p.z+p.tx*s*(H+o)-P[i0].z],quad=(A,B,C,D,c)=>s>0?h.quad(A,B,C,D,c):h.quad(B,A,D,C,c);
+      const need=[];for(let i=i0-2;i<=i1+2;i++){const p=P[i];if(!p||p.br||p.pp&(s>0?1:2)){need.push(false);continue;}const g=e=>p.y-groundH(p.x-p.tz*s*(H+e),p.z+p.tx*s*(H+e));need.push(g(2.2)>1.7||g(6)>2.7||g(11)>5);}
+      const f=[];for(let i=i0;i<=i1;i++){const k=i-i0+2,p=P[i];f.push(!p.br&&!(p.pp&(s>0?1:2))&&(need[k]||need[k-1]||need[k+1]||need[k-2]||need[k+2]));}
+      for(let i=i0;i<i1;i++){if(!f[i-i0])continue;let j=i;while(j<i1&&f[j+1-i0])j++;
+        /* it stops for whatever road comes in */
+        for(const L of edgeRuns(P,i,j,p=>{const x=p.x-p.tz*s*(H+1.4),z=p.z+p.tx*s*(H+1.4),q=roadAt(x,z,p.y);return!(q&&q.r!==r&&q.d<q.r.half+1&&Math.abs(q.y-p.y)<3);}))for(let k=1;k<L.length;k++){const a=L[k-1],b=L[k];
+          for(const[y0,y1,o]of[[.45,.56,.86],[.56,.68,.92],[.68,.80,.86]]){quad(at(b,o===.86&&y0>.6?.92:.86,y0),at(a,o===.86&&y0>.6?.92:.86,y0),at(a,o,y1),at(b,o,y1),0xaab0b5);quad(at(a,.97,y0),at(b,.97,y0),at(b,.97,y1),at(a,.97,y1),0x7d848b);}
+          const n=Math.max(1,Math.round((b.s-a.s)/4));for(let q=0;q<n+(k===L.length-1);q++){const t=q/n,c=at({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),z:lerp(a.z,b.z,t),tx:lerp(a.tx,b.tx,t),tz:lerp(a.tz,b.tz,t)},1.03,0);h.box(c[0]-.06,c[1]-.7,c[2]-.06,c[0]+.06,c[1]+.74,c[2]+.06,0x7a8087);}
+          if(!solid){const o=s*(H+.95),ax=a.x-a.tz*o,az=a.z+a.tx*o,bx=b.x-b.tz*o,bz=b.z+b.tx*o;addRect((ax+bx)/2,(az+bz)/2,.16,Math.hypot(bx-ax,bz-az)/2+.1,Math.atan2(bx-ax,bz-az),Math.min(a.y,b.y)-2.5,Math.max(a.y,b.y)+3);}}
+        i=j;}}
+    solid=true;if(!h.k)return null;const m=new THREE.Mesh(h.build(),furnMat);m.position.set(P[i0].x,0,P[i0].z);m.receiveShadow=true;return m;});}}
+/* the green mounds in the middle of the roundabouts over the motorways */
+for(const p of PADS)if(p.isle)roadPiece([p],0,0,p.isle,()=>{const pos=[],col=[],aF=[],nor=[],idx=[],n=36,M=5;for(let k=0;k<=M;k++)for(let i=0;i<=n;i++){const d=p.isle*k/M,a=i/n*6.2832,x=Math.cos(a)*d,z=Math.sin(a)*d,h=isleH(p,d),c=colourAt(p.x+x,p.z+z,h,0);pos.push(x,h,z);col.push(c.r,c.g,c.b);aF.push(0);const l=.9*d/(p.isle*p.isle);nor.push(Math.cos(a)*l,1,Math.sin(a)*l);if(k&&i){const q=k*(n+1)+i;idx.push(q,q-1,q-n-2,q,q-n-2,q-n-1);}}
+  const g=new THREE.BufferGeometry();for(const[k,A,s]of[['position',pos,3],['normal',nor,3],['color',col,3],['aF',aF,1]])g.setAttribute(k,new THREE.Float32BufferAttribute(A,s));g.setIndex(idx);const m=new THREE.Mesh(g,terrainMat);m.position.set(p.x,0,p.z);m.receiveShadow=true;return m;});
 buildSkyline();

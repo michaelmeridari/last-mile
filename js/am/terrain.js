@@ -107,7 +107,7 @@ function padsAt(x,z){const n=PADS.length;if(n!==_padn||n&&PADS[n-1]!==_padl){let
     for(;i<n;i++){const p=PADS[i],q=p.r+45;for(let a=Math.floor((p.x-q)/PAD_S);a<=Math.floor((p.x+q)/PAD_S);a++)for(let b=Math.floor((p.z-q)/PAD_S);b<=Math.floor((p.z+q)/PAD_S);b++){const k=a*65536+b;let l=PADG.get(k);if(!l)PADG.set(k,l=[]);l.push(p);}}
     _padn=n;_padl=PADS[n-1];}
   return PADG.get(Math.floor(x/PAD_S)*65536+Math.floor(z/PAD_S))||NOPADS;}
-const NOPADS=[];
+const NOPADS=[],isleH=(p,d)=>p.h+.45*(1-(d/p.isle)**2);      /* isle: the middle of a roundabout, a low green mound (net.js), drawn on its own (towns.js) as the squares of ground are too big for it */
 if(TRK)addPad(TRK.x,TRK.z,TRK.R,TRK.base-.12);
 
 function groundH(x,z){
@@ -120,7 +120,7 @@ function groundH(x,z){
   let cap=1e9;if(roadFlatten){const f=roadFlatten(x,z);if(f){if(!f.tunnel)cap=f.cap;
     if(f.tunnel)h=Math.max(h,f.h+9);                 /* keep rock over the tunnel */
     else h=Math.min(cap,lerp(h,f.h,f.w*(1-rw)));}}
-  for(const p of padsAt(x,z)){const dx=x-p.x,dz=z-p.z,q=p.r+30;if(dx*dx+dz*dz<q*q){const d=Math.hypot(dx,dz);if(d<q)h=lerp(h,p.h,smooth(q,p.r,d)*(1-rw));}}
+  for(const p of padsAt(x,z)){const dx=x-p.x,dz=z-p.z,q=p.r+30;if(dx*dx+dz*dz<q*q){const d=Math.hypot(dx,dz);if(d<p.isle)return isleH(p,d);if(d<q)h=lerp(h,p.h,smooth(q,p.r,d)*(1-rw));}}
   if(NVON&&roadFlatten&&z<-14800&&x>21900&&x<22400)h=nvHeld(x,z,h,2);      /* the railway */
   /* a platform beside a sloping road never comes up through the road */
   return Math.min(h,cap+.1);
@@ -315,7 +315,7 @@ function*tileSteps(ti,tj,res){
     pos[k]=x-RX;pos[k+1]=h;pos[k+2]=z-RZ;
     const hx=H[jj*n+Math.min(n-1,ii+1)]-H[jj*n+Math.max(0,ii-1)],hz=H[Math.min(n-1,jj+1)*n+ii]-H[Math.max(0,jj-1)*n+ii];
     if(nv){if(!edge){nvRaw(x,z);aF[j*N2+i]=-1-nvTree(x,z,h,Math.hypot(hx,hz)/(2*res));}else aF[j*N2+i]=-1.3;continue;}
-    const c=colourAt(x,z,H[jj*n+ii],Math.hypot(hx,hz)/(2*res));col[k]=c.r;col[k+1]=c.g;col[k+2]=c.b;{let w=LANDX.length&&landX(x,z)?landFw(landX(x,z),x,z):fieldW(x,z,H[jj*n+ii]);if(w>0){const r=roadAt(x,z);if(r)w*=smooth(r.r.half+2,r.r.half+11,r.d);}aF[j*N2+i]=w;}}
+    const c=colourAt(x,z,H[jj*n+ii],Math.hypot(hx,hz)/(2*res));col[k]=c.r;col[k+1]=c.g;col[k+2]=c.b;{let w=LANDX.length&&landX(x,z)?landFw(landX(x,z),x,z):fieldW(x,z,H[jj*n+ii]);if(w>0){const r=roadAt(x,z);if(r)w*=r.r.cls==='roundabout'&&r.d<25?0:smooth(r.r.half+2,r.r.half+11,r.d);}aF[j*N2+i]=w;}}
   /* close to you, Norvale's ground beside its roads is all in the fine strips (alps.js). The big squares under them hang well down, on corners of their
      own, or they'd come up through every ditch */
   const own=nv&&res<=12.5?new Uint8Array(N2*N2):null,low=new Map();if(own)for(let j=0;j<N2;j++)for(let i=0;i<N2;i++)own[j*N2+i]=nvStrip(x0+clamp(i-1,0,n-1)*res,z0+clamp(j-1,0,n-1)*res)?1:0;
