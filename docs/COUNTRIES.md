@@ -67,3 +67,7 @@ lighthouse, Monte Fumo), js/dmsigns.js (signs, border, roundabouts, shop fronts)
 
 # Tortanya, as built
 The land is done: docs/TORTANYA.md has its files, sites, river and roads. West of the border a country can have water of its own: water(x,z) in addLand.
+
+# Altanuur, as built
+docs/ALTANUUR.md has its files, places, roads and the Yunhai gate. It's the first country that doesn't touch Aldmoor: `inland:true` in addLand keeps its border on all four sides, and
+posts between two such countries go in LBORDERS ({at, road, from, to, dir}). Its roads are laid after everybody else's. A script in two countries' `files` runs once.
