@@ -1,0 +1,5 @@
+{
+ "camel-groan": {"prompt": "One long low grumbling groan from a two-humped camel, close up, outdoors, slightly comic, no other sounds", "seconds": 2, "takes": 3},
+ "crane-call": {"prompt": "Two cranes trumpeting to each other across a lake, clear rolling bugle calls at a little distance, open air, no other birds", "seconds": 3, "takes": 3},
+ "herd-gallop": {"prompt": "A herd of a dozen unshod horses galloping past on dry grass, soft rolling thunder of hooves, close by, open steppe, no voices", "seconds": 5, "takes": 2}
+}

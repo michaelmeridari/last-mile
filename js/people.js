@@ -315,6 +315,7 @@ const HELLOS=['Lovely day for it.','Mind how you go on that thing!','Chippy clos
 let nearW=null;
 function talk(){if(!P.foot||P.inside||!nearW)return false;const w=nearW;w.hi=2.6;if(AMB.sayT>0)return true;AMB.sayT=2.8;const p=whoIs(w);
   if(W.rain>.4){toast(p.name,'"Lovely weather. For ducks."');sayAt('say-'+p.v+'-rain',w.x,w.y+1.6,w.z);return true;}
+  if(landOf(w.x,w.z)==='altanuur'){w.line=w.line===undefined?Math.floor(w.look*997)%AL_HELLOS.length:(w.line+1)%AL_HELLOS.length;toast(p.name.replace(/^(Old|Mr) /,''),'"'+AL_HELLOS[w.line]+'"');return true;}
   if(landOf(w.x,w.z)==='tortanya'){w.line=w.line===undefined?Math.floor(w.look*997)%TT_HELLOS.length:(w.line+1)%TT_HELLOS.length;toast(p.name.replace(/^(Old|Mr) /,''),'"'+TT_HELLOS[w.line]+'"');return true;}
   if(landOf(w.x,w.z)==='yunhai'){w.line=w.line===undefined?Math.floor(w.look*997)%YU_HELLOS.length:(w.line+1)%YU_HELLOS.length;toast(p.name.replace(/^(Old|Mr) /,''),'"'+YU_HELLOS[w.line]+'"');return true;}
   if(landOf(w.x,w.z)==='dalmalio'){w.line=w.line===undefined?Math.floor(w.look*997)%DM_HELLOS.length:(w.line+1)%DM_HELLOS.length;toast(p.name.replace(/^(Old|Mr) /,''),'"'+DM_HELLOS[w.line]+'"');return true;}

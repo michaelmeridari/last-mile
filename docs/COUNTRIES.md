@@ -79,3 +79,10 @@ js/ltdesk.js (desks for shops and rooms), js/laptop.js (the laptop, sitting down
 - A new phone app in APPS turns up on the laptop by itself, in a window. A new address is LTWEB['name.last']={title,fav,about,page(path,X)}.
   Pages are built with ltH and textContent, never innerHTML.
 - Co-op key LT:[homes, hotels, typing and status, nudges]; the save is lm-lt.
+
+# Altanuur, as built
+docs/ALTANUUR.md has its files, places, roads and the Yunhai gate. It's the first country that doesn't touch Aldmoor: `inland:true` in addLand keeps its border on all four sides, and
+posts between two such countries go in LBORDERS ({at, road, from, to, dir}). Its roads are laid after everybody else's. A script in two countries' `files` runs once.
+
+# Yunhai, as built
+docs/YUNHAI.md has its files, level sites, roads, building kit and visa, and the ten steps that let people start there. The only way in is across Altanuur.

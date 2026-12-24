@@ -7,8 +7,8 @@ const headM=new THREE.MeshBasicMaterial({color:0xfff6dc}),tailM=new THREE.MeshBa
    in front, and giving way at junctions: whoever is on the bigger road goes first, otherwise
    first come first served. Cars that drift too far away are moved somewhere near you. */
 const TRAFFIC_N=45,T_NEAR=1300,T_FAR=1750;
-const LANES={motorway:[4.2,8.2],dual:[3.9,7.6],ring:[2.7],a:[2.8],b:[2.3],lane:[1.7],street:[2.3],bridge:[2.8],pad:[0],slip:[0],roundabout:[0]};
-const SPAWN_W={motorway:1,dual:.9,ring:.7,a:.75,b:.45,lane:.22,street:.3,bridge:.15,slip:.12,roundabout:.08,pad:0};
+const LANES={motorway:[4.2,8.2],dual:[3.9,7.6],ring:[2.7],a:[2.8],b:[2.3],lane:[1.7],street:[2.3],bridge:[2.8],algrav:[2.1],pad:[0],slip:[0],roundabout:[0]};
+const SPAWN_W={motorway:1,dual:.9,ring:.7,a:.75,b:.45,algrav:.45,lane:.22,street:.3,bridge:.15,slip:.12,roundabout:.08,pad:0};
 const traffic=[];
 for(let k=0;k<TRAFFIC_N;k++){
   const truck=k%6===0,rural=!truck&&k%9===1;
@@ -93,7 +93,7 @@ function updateTraffic(dt,live){
   /* with a riding mate who keeps the traffic, their cars are the ones on the road */
   const net=followTraffic(),users=roadUsers();
   /* keep the pool topped up and nearby */
-  let spawned=0;const cap=landOf(px,pz)==='norvale'?clamp(nearEdges.length,12,TRAFFIC_N):TRAFFIC_N;      /* one mountain road doesn't get a whole city's cars */
+  let spawned=0;const cap=landOf(px,pz)==='altanuur'?Math.min(5,Math.ceil(nearEdges.length*.8)):landOf(px,pz)==='norvale'?clamp(nearEdges.length,12,TRAFFIC_N):TRAFFIC_N;      /* one mountain road doesn't get a whole city's cars */
   if(!net)for(const v of traffic){
     if(v.on&&Math.hypot(v.mesh.position.x-px,v.mesh.position.z-pz)>T_FAR)despawn(v);v.net=null;
     if(!v.on&&v.n<cap&&spawned<(trafficFill?TRAFFIC_N:2)){if(spawnOne(v,trafficFill?40:280,px,pz))spawned++;}}
