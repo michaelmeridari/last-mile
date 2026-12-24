@@ -25,6 +25,8 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ONLY: ${{ github.event.inputs.only }}
         run: |
+          node -e 'fetch("https://api.elevenlabs.io/v1/user/subscription",{headers:{"xi-api-key":process.env.ELEVENLABS_API_KEY}}).then(async r=>{const q=await r.json();console.log("BALANCE",r.status,q.tier||"",q.character_count,q.character_limit,q.next_character_count_reset_unix||"",r.ok?"":JSON.stringify(q).slice(0,200))}).catch(e=>console.log("BALANCE",String(e)))'
+          [ "$ONLY" = balance ] && exit 0
           if [ -n "$ONLY" ]; then node tools/sounds/make_sounds.mjs --only "$ONLY"; else node tools/sounds/make_sounds.mjs; fi
       - name: Commit them
         run: |
