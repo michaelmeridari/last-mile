@@ -327,8 +327,26 @@ function yuMapWater(g,T,sc){g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillSty
   {const l=YULAKE,[a,b]=T(l.x,l.z);g.beginPath();g.ellipse(a,b,l.rx/sc,l.rz/sc,0,0,7);g.fill();}for(const c of YUCUT){const[a,b]=T(c.x0,c.z0),[d,e]=T(c.x1,c.z1);g.fillRect(a,b,Math.max(1,d-a),Math.max(1,e-b));}
   if(sc<16){g.fillStyle='rgba(96,104,92,.85)';for(const p of YUPEAK){const[a,b]=T(p.x,p.z);g.beginPath();g.arc(a,b,p.r/sc,0,7);g.fill();}}g.lineCap='butt';}
 
+/* what the town halls' information desks say about it (js/hallinfo.js picks this up from `hall` below). Everything in it can be seen from the road or on foot today */
+const YUHALL={map:'Yunhai',motto:'it was here a minute ago',
+  get:'You need a visa: £40, from the officer at the great gate. The only road in is the K1 across Altanuur, and it\'s a long one, so fill up in Ondolai.',
+  hello:'"Welcome, welcome. Sit down. The kettle\'s on, the mist\'s in, and nothing in this town has ever started before it was ready."',
+  away:'"Yunhai? Oh, it\'s a long way. That\'s half of it. You come down out of the wind and there\'s a sea with mountains standing in it, and it isn\'t a sea. It\'s cloud. Go in the morning."',
+  tip:'"Go to the high ones early and the low ones late. If you can\'t see anything, wait. It comes and goes."',
+  about:['Yunhai is stone peaks, tea, rice and bamboo, with cloud lying in the valleys most mornings. The Y1 comes down from the great gate in long bends and runs all the way to Lanshu.','Lanshu is the capital, built round a walled palace called the Quiet City. Tingqiao is mostly canals, Chayun is mostly tea, and Taowan is mostly pots, with some fishing.','Keep left, and it\'s km/h. The streets are paved, so mind the wet ones. If somebody offers you tea, that\'s not a delay. That\'s the visit.'],
+  special:[
+   {t:'The Quiet City',w:'A palace, a moat and long red walls',s:'Ride round the outside, look up at the corner towers, and cross the bridge to the south gate.',icon:'castle',find:/^The Quiet City/},
+   {t:'Lantern Street',w:'Lanshu, once it\'s dark',s:'The whole street lights up at dusk. The drum tower\'s at the end of the next one. You can\'t miss it. It\'s a tower, with a drum.',icon:'sight',at:[67000,-28299],exact:true},
+   {t:'The Cloud Sea lookout',w:'Beside the Y1, on the way down',s:'Stop at the rail, early, and look at the tops of the peaks. The rest of them\'s underneath.',icon:'sight',find:/^Cloud Sea lookout/},
+   {t:'Sunrise Trail',w:'Up in the dark, down for breakfast',s:'A walk above Chayun to a pavilion on Old Heron, facing east. Be there for half past five and bring a coat.',icon:'sight',find:/^Sunrise Trail/},
+   {t:'The Long Stair',w:'Four hundred steps',s:'Up to the gatehouse of the Monastery of the Slow Bell. There\'s a landing every fifty, for looking at the view. That\'s what we tell people it\'s for.',icon:'sight',find:/^The Monastery of the Slow Bell/},
+   {t:'The bamboo reserve',w:'Green light, and paths to be quiet on',s:'Leave the bike and walk. It creaks a bit in the wind. That\'s the bamboo.',icon:'sight',find:/^Bamboo reserve/},
+   {t:'The Manhe rafts',w:'A slow river, with boats on it',s:'Rafts and cormorant boats, going where the river goes, at the speed it goes there. Watch from the landing.',icon:'harbour',find:/^Manhe raft landing/},
+   {t:'Taowan potteries',w:'The long kiln by the lake',s:'They stack the pots outside. The good ones are to sell. The very good ones have a crack in, and they keep those.',icon:'sight',find:/^Taowan potteries/},
+   {t:'Heron Walk',w:'Flat, wet on both sides',s:'A path along the edge of the lake, through the reeds. The herons will see you long before you see them.',icon:'sight',find:/^Heron Walk/}]};
+
 addLand({k:'yunhai',name:'Yunhai',...YUB,inland:true,flag:[0x8e1f22,0xf3e8cf,0x2f6a5c],raw:yuRaw,ground:yuGround,colour:yuColour,top:1800,ownSigns:true,fw:yuFw,farS:125,
-  edge:(x,z)=>{const e=yuEdge(x,z);if(e<34)return e;yuRaw(x,z);return YUF.e<14||yuTerr(x,z)!==null?0:e;},water:yuWater,open:()=>yuVisaOk()||Math.abs(bodyX()-56000)<700,closed:'"Yunhai is at the end of the road, and it likes a visa. The officer at the gate will do you one."',
+  edge:(x,z)=>{const e=yuEdge(x,z);if(e<34)return e;yuRaw(x,z);return YUF.e<14||yuTerr(x,z)!==null?0:e;},water:yuWater,hall:YUHALL,open:()=>yuVisaOk()||Math.abs(bodyX()-56000)<700,closed:'"Yunhai is at the end of the road, and it likes a visa. The officer at the gate will do you one."',
   /* back on your feet: in the yard of the nearest depot */
   stuck(){let b=null,bd=1e12;for(const l of LOCS)if(l.depotName&&landOf(l.x,l.z)==='yunhai'){const d=Math.hypot(l.x-bodyX(),l.z-bodyZ());if(d<bd){bd=d;b=l;}}if(!b)return false;const c=COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-b.x,c.cz-b.z)<60);return dmDrop(c?c.cx:b.x,c?c.cz:b.z,c?Math.atan2(-c.s.ox,-c.s.oz):b.yaw,b.y);},
   plate:[0x8e1f22,0xf3e8cf],roads:yunhaiRoads,plots:()=>yuPlots(),row:()=>null,
