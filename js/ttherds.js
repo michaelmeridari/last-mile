@@ -62,7 +62,9 @@ function twStop(q,h){if(q.r){const R=TTJ[q.r],p=roadAlong(R,q.at*R.len);return{x
 function twSpot(S,h,B,i,n,act){for(let k=0;k<9;k++){const u=twH(i*13+n*7+k*131,h.id*5+S.i),v=twH(n*11+k*37+i,h.id*9+S.i+50);
     if(act===TWACT.soak){const a=u*6.283,r=Math.sqrt(v)*.52;return[S.x+Math.cos(a)*S.pan.rx*r,S.z+Math.sin(a)*S.pan.rz*r];}
     if(act===TWACT.wade){const w=S.pan,a=(h.id*1.7+(u-.5)*1.5+i*.02)%6.283,r=twHoleR(w,a,-.10-.32*v);return[w.x+Math.cos(a)*r,w.z+Math.sin(a)*r];}
-    if(act===TWACT.drink&&S.pan&&n%2===0){const a=S.a+(i-h.m/2)*Math.min(.30,2.6/h.m)+(u-.5)*.10,r=twHoleR(S.pan,a,.02)+B.len*.92+.15;return[S.pan.x+Math.cos(a)*r,S.pan.z+Math.sin(a)*r,Math.atan2(Math.cos(a),Math.sin(a))];}
+    if(act===TWACT.drink&&S.pan&&n%2===0){const a=S.a+(i-h.m/2)*Math.min(.30,2.6/h.m)+(u-.5)*(h.k==='elephant'?.03:.10),r=twHoleR(S.pan,a,.02)+B.len*.92+.15;return[S.pan.x+Math.cos(a)*r,S.pan.z+Math.sin(a)*r,Math.atan2(Math.cos(a),Math.sin(a))];}
+    /* a drink over, an elephant backs off behind its own place, or it would be through its neighbour */
+    if(act===TWACT.drink&&S.pan&&h.k==='elephant'){const a=S.a+(i-h.m/2)*Math.min(.30,2.6/h.m),r=twHoleR(S.pan,a,.02)+B.len*.92+4+v*7;return[S.pan.x+Math.cos(a)*r,S.pan.z+Math.sin(a)*r,Math.atan2(Math.cos(a),Math.sin(a))];}
     const a=u*6.283,r=Math.sqrt(v)*B.R*(S.by||1),x=S.x+Math.cos(a)*r,z=S.z+Math.sin(a)*r;if(twOpen(x,z,act===TWACT.lie?9:6))return[x,z];}return[S.x,S.z];}
 function*twRoundOf(h){const B=TWB[h.k],T=h.days*960,S=h.stops.map(([q,w,act],i)=>({...twStop(q,h),w,act:TWACT[act],i})),n=S.length;h.m=h.n;h.T=T;h.S=S;yield;
   /* the walk from each to the next, in short pieces, bent round water and people's yards */
@@ -129,6 +131,8 @@ function twBeast(a,dt,t,T,cx,cz,zoom){const h=a.h,B=TWB[h.k];thAt(a,t);const N=T
   if(h.k==='pride'){const want=act===TWACT.lie&&!a.ox?1:0;a.lie=clamp(a.lie+Math.sign(want-a.lie)*dt/.9,0,1);if(a.lay===undefined){a.lay=1;a.lie=want;}if(a.lie>.97)k=a.k==='lion'?'lionlie':'lionesslie';else Y-=.36*a.lie*a.s;}
   if(h.k==='flamingo'&&!mv&&twH(a.i,a.cur+h.id)<.45)k='feeding';
   const e=Math.min(1,dt*(a.ch?6:2.3)+(dt?0:1));a.nod+=(nod-a.nod)*e;a.turn+=(turn-a.turn)*e;a.curl+=(curl-a.curl)*e;a.flare+=(flare-a.flare)*Math.min(1,e*1.6);a.tup+=(tup-a.tup)*Math.min(1,e*2);a.splay+=(splay-a.splay)*e;a.lid+=(lid-a.lid)*Math.min(1,dt*(a.bl<.13?40:6)+(dt?0:1));a.pitch=(a.pitch||0)+(pitch-(a.pitch||0))*Math.min(1,dt*2.5+(dt?0:1));
+  /* lying down: the legs fold under it as the body comes down (splay below nothing, in the coat's shader) */
+  if(h.k==='pride'){a.splay=k===a.k?-.36*a.lie/K.size:0;if(k===a.k&&a.lie>.05)a.tup=Math.max(a.tup,.7*a.lie);}
   const y0=a.y;a.y=y0+Y;const o=twPut(k,a,far*zoom);a.y=y0;a.Y=Y;a.seen=o;}
 
 /* vultures: round and round over anything that might get interesting */

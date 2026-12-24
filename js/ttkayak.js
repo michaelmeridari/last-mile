@@ -367,7 +367,15 @@ const TKSW={L:6.9,a:0,g:null,mate:0,best:0},TKJR={};
   const j=tkSpot(B.s-17,0),t=tkSpot(B.s-17,e*(j.hw+.7));Object.assign(TKJR,{x:t.x,z:t.z,y:j.y+4.7,ox:-j.tz*e,oz:j.tx*e,tx:j.tx,tz:j.tz,wy:j.y});tkDeckAdd(t.x,t.z,Math.atan2(j.tx,j.tz)+Math.PI/2,1.9,1.7,TKJR.y,true);
   for(let k=0;k<6;k++){const c=tkSpot(B.s-17+2.1+k*.80,e*(j.hw+1.3));tkDeckAdd(c.x,c.z,Math.atan2(j.tx,j.tz)+Math.PI/2,1.0,.48,TKJR.y-.66*(k+1));}
   TKROCK.push();for(const[s,d,r]of[[B.s+13,q.hw+.9,1.5],[B.s-17,j.hw+.6,2.0]]){const p=tkSpot(s,e*d);tkRock(p.x,p.z,r,1,{old:1});}}
-ttLater(function*(){const B=TKBEACH,q=tkSpot(B.s+13,0),b=new GB(),W=(s,d,y)=>{const p=tkSpot(s,d);return[p.x-q.x,y,p.z-q.z];},C=0x9a6a4a,rk=(s,d,y0,y1,w,l,sd)=>{const p=tkSpot(s,d);b.at(p.x-q.x,0,p.z-q.z,Math.atan2(p.tx,p.tz)+Math.PI/2);ttSlab(b,-w,w,y0,y1,-l,l,C,sd,6,4,6);b.m=null;};
+/* a boulder the river has had a go at: flat on top for standing, round at the shoulders, bulging and hollowed lower down, in bands. w, l: half its size at the top */
+function tkBoulder(b,w,l,y0,y1,sd,col){const H=y1-y0,N=34,T=[0,.25,.48,.70,.88,1,1.18,1.40,1.65,1.95,2.3,2.8,3.4,4.2,5.2,6.4,7.8].filter(t=>t<1.5||t-1<H/.62),M=T.length,C=new THREE.Color(col),q=new THREE.Color(),X=sd*7.3,
+  at=(i,t)=>{const a=i/N*6.28319,c=Math.cos(a),s=Math.sin(a),R=1/Math.pow(Math.pow(Math.abs(c),3.6)+Math.pow(Math.abs(s),3.6),1/3.6);let k,y;if(t<=1){k=t*.93;y=y1-.05*t*t;}else{const d=(t-1)*.62,e=Math.min(1,d/.40);k=.93+.11*Math.sqrt(e*(2-e));y=y1-.05-d;}
+    const n=t<1?0:Math.min(1,(t-1)*1.6),dn=(y1-y)/H,f=vnoise(c*1.5+X,s*1.5+y*.8+X)-.5,g=vnoise(c*3.7+X*2,s*3.7+y*2.2)-.5;k*=1+n*(f*.26+g*.10+.13*dn-.05*Math.exp(-Math.pow((y-y0-H*.35)/(H*.12),2)));return[c*R*w*k,Math.max(y0,y)+(t<=1?.05*g*t*t:0),s*R*l*k];},
+  k0=b.k;for(let j=0;j<M;j++)for(let i=0;i<=N;i++){const t=T[j],p=at(i,t),A=at(i+.35,Math.max(.02,t)),B=at(i-.35,Math.max(.02,t)),D=at(i,t+.12),E=at(i,Math.max(0,t-.12)),u=[A[0]-B[0],A[1]-B[1],A[2]-B[2]],v=[D[0]-E[0],D[1]-E[1],D[2]-E[2]];let nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0];if(j===0){nx=nz=0;ny=1;}const L=Math.hypot(nx,ny,nz)||1,s=(t<.5?ny<0:nx*p[0]+nz*p[2]+ny*.4<0)?-1:1;
+    /* bands of it, paler where feet have been, dark where it's wet */
+    const h=p[1]+.25*vnoise(p[0]*.7+X,p[2]*.7),z=.80+.26*vnoise(h*3.1+X,2)+.14*(vnoise(p[0]*4+X,p[2]*4+p[1]*5)-.5);q.copy(C).multiplyScalar(z*(t<.9?1.10:1)*lerp(.72,1,smooth(y0+.8,y0+1.9,p[1])));b.v(p[0],p[1],p[2],nx/L*s,ny/L*s,nz/L*s,q);
+    if(j&&i){const c=k0+j*(N+1)+i,e=c-N-1;b.i.push(e-1,e,c,e-1,c,c-1);}}}
+ttLater(function*(){const B=TKBEACH,q=tkSpot(B.s+13,0),b=new GB(),W=(s,d,y)=>{const p=tkSpot(s,d);return[p.x-q.x,y,p.z-q.z];},C=0x9a6a4a,rk=(s,d,y0,y1,w,l,sd)=>{const p=tkSpot(s,d);b.at(p.x-q.x,0,p.z-q.z,Math.atan2(p.tx,p.tz)+Math.PI/2);tkBoulder(b,w,l,y0,y1+.17,sd,C);b.m=null;};
   rk(B.s+13,q.hw+1.3,-1.6,2.30,1.75,1.8,3);for(let k=0;k<3;k++)rk(B.s+13-1.9-k*.85,q.hw+1.7,-1.2,2.32-.62*(k+1),1.05,.75,7+k);yield;
   const j=tkSpot(B.s-17,0),dy=j.y-q.y;rk(B.s-17,j.hw+1.1,-2.2+dy,4.45+dy,2.2,2.15,21);rk(B.s-19.6,j.hw+2.2,-1.5+dy,2.6+dy,1.9,1.6,25);for(let k=0;k<6;k++)rk(B.s-17+2.1+k*.80,j.hw+1.6,-1.4+dy,4.52-.66*(k+1)+dy,1.15,.72,31+k);
   const m=new THREE.Mesh(b.build(),TTROCKM);m.position.set(q.x,q.y,q.z);m.castShadow=m.receiveShadow=true;ttStat(m,q.x,q.z,900);yield;

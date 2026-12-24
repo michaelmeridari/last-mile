@@ -297,7 +297,7 @@ function courierLegs(c,out){const P1=c.pole2||(c.pole2=_V(0,0,0));for(const i of
 /* on the bike: c.g is a child of bk.g. stop: 0 rolling, 1 at a standstill with a foot down */
 const REST=.105;      /* how far a bike leans on your left foot at a standstill. Anything that stands up by itself (ride.down null) doesn't */
 const restLean=(c,bk)=>bk.ride&&!bk.ride.down?0:REST*smooth(0,1,c.down);
-function courierRide(c,bk,dt,stop,wave){c.onFoot=false;c.tm=undefined;
+const _bagM=new THREE.Matrix4();function courierRide(c,bk,dt,stop,wave){c.onFoot=false;c.tm=undefined;
   c.down+=((stop?1:0)-c.down)*Math.min(1,dt*7);const d=c.down,tm=FX.time.value;
   const Q=bk.ride;courierTrunk(c,0,Q?Q.hip[0]:.965,Q?Q.hip[1]:.44,(Q?c.fp?Q.fpl:Q.lean:c.fp?RIDE_LEAN:.24)+.012*Math.sin(tm*1.4),0,c.fp?0:-.6*restLean(c,bk));
   for(const p of[bk.yoke,bk.steer,bk.yoke.parent.parent])p.updateMatrix();
@@ -308,6 +308,8 @@ function courierRide(c,bk,dt,stop,wave){c.onFoot=false;c.tm=undefined;
   if(Q){const f=Q.foot,w=Q.down||[-f[0],f[1],f[2]];c.an[0].set(lerp(-f[0],w[0],d),lerp(f[1],w[1],d),lerp(f[2],w[2],d));c.an[1].set(f[0],f[1],f[2]);}
   /* flat on the ground whatever the bike's angle: the ankle's height is measured from the road, and the knee isn't locked */
   const ra=restLean(c,bk);if(ra){c.an[0].x-=d*(c.fp?.12:.05);c.an[0].z-=d*(c.fp?.29:.10);}if(ra)c.an[0].y-=c.an[0].x*Math.tan(ra);
+  /* a seat with a back to it: the bag's hung over the back, not on yours. bag: [up, back, how it leans], the bike's own metres */
+  if(c.bag&&(Q&&Q.bag||c.hung)){const h=c.hung=Q&&Q.bag;if(h){c.bag.position.set(0,h[0],h[1]);c.bag.rotation.set(h[2],0,0);c.bag.scale.set(1,1,1);c.bag.updateMatrix();_bagM.copy(c.torso.matrix).invert().multiply(c.bag.matrix).decompose(c.bag.position,c.bag.quaternion,c.bag.scale);}else{c.bag.position.set(0,0,0);c.bag.rotation.set(0,0,0);c.bag.scale.set(1,1,1);}}
   if(c.fp&&ra)c.an[0].y+=d*((-1.25-bike.position.y)/bike.scale.y-bk.g.position.y);   /* the bike under your own eyes is drawn a little low */
   c.skA=1;courierLegs(c,.42);c.boot[0].rotation.set(0,lerp(.12,.25,d),-ra);c.boot[1].rotation.set(-.05,-.12,0);
   if(c.head){c.helmet.visible=true;c.face.visible=false;c.head.rotation.set(0,-(bk.steer.rotation.y||0)*-1.2+d*.35*Math.sin(tm*.43+c.seed)*Math.sin(tm*.17),0);}

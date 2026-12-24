@@ -93,7 +93,7 @@ errand(S){const{B,F,T,A,G,X,Y}=S,R=.300,rz=.620,fz=-.610;Object.assign(S.cfg,{R,
   S.tune={ex:[[[.1105,.249,.21],[.1140,.262,.56],.0365]],spr:[-1,1].map(s=>[[s*.099,.415,.583],[s*.0955,.660,.500],.0265]),fork:[-1,1].map(s=>[[s*.070,.450,-.548],[s*.071,.360,-.590],.0190]),drum:[.066,.038,-1],scr:[.085,.09],pod:[0,.452,-.065,.026]};},
 
 /* last Tuesday: Zadi's own. The front half is a motorcycle, the back half is somewhere to sit */
-verandah(S){const{B,F,T,A,G,X,Y}=S,R=.325,rz=.760,fz=-.850;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.930,-.480],rake:.50,hip:[.740,.42],lean:-.16,fpl:-.30,foot:[.235,.330,-.220],down:[-.34,.08,.10],grip:{at:[.385,1.060,-.230],dir:[.86,-.03,.51]},dash:[1.100,-.400],
+verandah(S){const{B,F,T,A,G,X,Y}=S,R=.325,rz=.760,fz=-.850;Object.assign(S.cfg,{R,Rf:R,rz,fz,hp:[.930,-.480],rake:.50,hip:[.740,.42],lean:-.16,bag:[.985,.560,.335],fpl:-.30,foot:[.235,.330,-.220],down:[-.34,.08,.10],grip:{at:[.385,1.060,-.230],dir:[.86,-.03,.51]},dash:[1.100,-.400],
     mir:{at:[.47,1.250,-.330],w:.064,h:.064,p:2,from:[.330,1.075,-.290],col:'brs'},lid:[0,.905,.36],box:[0,.840,.945],tilt:.09,centre:1,tall:1});
   S.WF=flWheel(R,.052,{n:18,rim:'crm',spk:'chr',drum:.080,ds:-1,wall:1});S.WR=flWheel(R,.060,{n:18,rim:'crm',spk:'chr',drum:.090,ds:1,wall:1});
   /* a long low frame, a flat single in it, floorboards */
