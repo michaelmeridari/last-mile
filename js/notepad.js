@@ -14,7 +14,7 @@ const NPCOV=[
   {n:'Herder\'s leather',s:'A flap, a thong, and a smell of horse',p:7,land:'altanuur',c:0x5e3a22,d(g,w,h){g.strokeStyle='#d9b27a';g.lineWidth=4;g.setLineDash([13,9]);g.strokeRect(24,24,w-48,h-48);g.setLineDash([]);g.strokeStyle='#2e1a0e';g.lineWidth=11;g.beginPath();g.moveTo(0,h*.5);g.lineTo(w,h*.5);g.stroke();g.fillStyle='#d9a441';g.beginPath();g.arc(w*.72,h*.5,22,0,7);g.fill();}},
   {n:'Stitched, soft covers',s:'Indigo paper, four holes and a long thread',p:6,land:'yunhai',c:0x263a5c,soft:1,d(g,w,h){npWeave(g,w,h,'#22355a','#2c4166');g.fillStyle='#f3e8cf';g.fillRect(w*.60,h*.08,w*.20,h*.40);g.fillStyle='#a8301e';g.fillRect(w*.655,h*.36,w*.09,w*.09);}}];
 function npWeave(g,w,h,a,b){g.fillStyle=a;g.fillRect(0,0,w,h);g.fillStyle=b;for(let y=0;y<h;y+=8)for(let x=(y/8%2)*8;x<w;x+=16)g.fillRect(x,y,8,4);}
-const NPAD={own:0,cov:0,pages:[''],at:0,on:false,k:0,turn:null,wr:0,g:null,mates:new Map()},NP_MAX=60,NP_W=600,NP_H=840,NP_LH=50,NP_L=14,NP_PW=.122,NP_PH=.1708;
+const NPAD={own:0,cov:0,pages:[''],at:0,on:false,k:0,turn:null,wr:0,g:null,mates:new Map()},NP_MAX=60,NP_W=600,NP_H=840,NP_LH=55,NP_L=13,NP_M=NP_W-116,NP_X=i=>i%2?42:78,NP_PW=.122,NP_PH=.1708;
 const NP_FONT='"Segoe Print","Bradley Hand","Noteworthy","Chalkboard SE","Comic Sans MS","Comic Neue",cursive';
 try{const q=JSON.parse(localStorage.getItem('lm-notepad')||'{}');NPAD.own=Math.floor(num(q.own,0,2**NPCOV.length-1,0));NPAD.cov=Math.floor(num(q.cov,0,NPCOV.length-1,0));if(Array.isArray(q.pages)){const l=q.pages.slice(0,NP_MAX).map(s=>typeof s==='string'?s.slice(0,900):'');if(l.length)NPAD.pages=l;}NPAD.at=Math.floor(num(q.at,0,NPAD.pages.length-1,0));}catch(_){}
 function npKeep(){clearTimeout(NPAD.sv);NPAD.sv=0;try{localStorage.setItem('lm-notepad',JSON.stringify({own:NPAD.own,cov:NPAD.cov,pages:NPAD.pages,at:NPAD.at}));}catch(_){}}
@@ -33,14 +33,14 @@ function npShelf(t,k){const L=NPCOV.map((c,i)=>c.land!==k?null:{label:c.n,sub:c.
 
 /* ================= the words ================= */
 /* text into lines that fit, each with where it starts. A space at the end of a full line stays on it */
-let _npc=null;function npLines(s){const g=_npc||(_npc=document.createElement('canvas').getContext('2d'));g.font='500 33px '+NP_FONT;const M=NP_W-104,o=[];let i=0;for(const para of s.split('\n')){let st=0,br=-1,j=0;while(j<para.length){if(para[j]===' ')br=j+1;if(g.measureText(para.slice(st,j+1).trimEnd()).width>M){const e=br>st?br:Math.max(st+1,j);o.push([para.slice(st,e),i+st]);st=e;br=-1;j=e;continue;}j++;}o.push([para.slice(st),i+st]);i+=para.length+1;}return o;}
+let _npc=null;function npLines(s){const g=_npc||(_npc=document.createElement('canvas').getContext('2d'));g.font='500 37px '+NP_FONT;const M=NP_M,o=[];let i=0;for(const para of s.split('\n')){let st=0,br=-1,j=0;while(j<para.length){if(para[j]===' ')br=j+1;if(g.measureText(para.slice(st,j+1).trimEnd()).width>M){const e=br>st?br:Math.max(st+1,j);o.push([para.slice(st,e),i+st]);st=e;br=-1;j=e;continue;}j++;}o.push([para.slice(st),i+st]);i+=para.length+1;}return o;}
 /* whatever doesn't fit on a page goes over to the top of the next */
 function npFlow(p){let go=0;for(let i=p;i<NPAD.pages.length;i++){const l=npLines(NPAD.pages[i]);if(l.length<=NP_L)break;const c=l[NP_L][1],over=NPAD.pages[i].slice(c);if(i+1>=NP_MAX){NPAD.pages[i]=NPAD.pages[i].slice(0,c);NPAD.full=true;break;}NPAD.pages[i]=NPAD.pages[i].slice(0,c);if(i+1>=NPAD.pages.length)NPAD.pages.push(over);else NPAD.pages[i+1]=over+(over&&NPAD.pages[i+1]&&!/\s$/.test(over)?' ':'')+NPAD.pages[i+1];if(!go)go=over.length;}return go;}
 function npDraw(c,i){const g=c.getContext('2d'),r=mulberry(i*31+7);g.setTransform(1,0,0,1,0,0);g.fillStyle='#f6f0df';g.fillRect(0,0,NP_W,NP_H);const q=g.createLinearGradient(i%2?0:NP_W,0,i%2?70:NP_W-70,0);q.addColorStop(0,'rgba(90,70,40,.30)');q.addColorStop(1,'rgba(90,70,40,0)');g.fillStyle=q;g.fillRect(0,0,NP_W,NP_H);
   g.strokeStyle='rgba(80,120,160,.30)';g.lineWidth=2;for(let k=0;k<NP_L;k++){const y=96+k*NP_LH+12;g.beginPath();g.moveTo(34,y);g.lineTo(NP_W-34,y);g.stroke();}g.fillStyle='#9a8c70';g.font='500 24px '+NP_FONT;g.textAlign='center';g.fillText(i+1,NP_W/2,NP_H-20);
-  const s=NPAD.pages[i];if(s){g.font='500 33px '+NP_FONT;g.textAlign='left';g.fillStyle='#3a3c46';npLines(s).slice(0,NP_L).forEach(([t],k)=>{let x=52;for(const w of t.split(/(?<= )/)){g.save();g.translate(x,96+k*NP_LH+(r()-.5)*4);g.rotate((r()-.5)*.016);g.globalAlpha=.82+r()*.18;g.fillText(w,0,0);g.restore();x+=g.measureText(w).width;}});}}
+  const s=NPAD.pages[i];if(s){g.font='500 37px '+NP_FONT;g.textAlign='left';g.fillStyle='#2c2e38';npLines(s).slice(0,NP_L).forEach(([t],k)=>{let x=NP_X(i);for(const w of t.split(/(?<= )/)){g.save();g.translate(x,96+k*NP_LH+(r()-.5)*4);g.rotate((r()-.5)*.016);g.globalAlpha=.82+r()*.18;g.fillText(w,0,0);g.restore();x+=g.measureText(w).width;}});}}
 /* where on its page the pencil is, in the canvas's own pixels */
-function npCaret(){const s=NPAD.pages[NPAD.at]||'',n=NPAD.el?Math.min(NPAD.el.selectionStart||0,s.length):s.length,L=npLines(s);let k=0;for(let i=0;i<L.length;i++)if(L[i][1]<=n)k=i;const g=_npc;return[52+Math.min(NP_W-104,g.measureText(L[k][0].slice(0,n-L[k][1])).width),96+Math.min(k,NP_L-1)*NP_LH+4];}
+function npCaret(){const s=NPAD.pages[NPAD.at]||'',n=NPAD.el?Math.min(NPAD.el.selectionStart||0,s.length):s.length,L=npLines(s);let k=0;for(let i=0;i<L.length;i++)if(L[i][1]<=n)k=i;const g=_npc;return[NP_X(NPAD.at)+Math.min(NP_M,g.measureText(L[k][0].slice(0,n-L[k][1])).width),96+Math.min(k,NP_L-1)*NP_LH+4];}
 
 /* ================= the thing itself ================= */
 /* one side of it: a board, the paper on it, its page. s -1 the left. mate: the smaller, plainer one somebody else holds */
@@ -52,12 +52,12 @@ function npPencil(){const b=new GB(),A=u=>[0,0,-.036+u];b.tube(A(0),A(.0045),.00
 function npLeft(gl){const GV=GLOVES[gl]&&!GLOVES[gl].bare?GLOVES[gl]:null,S=(GV?GV.a:C_SKIN).clone(),CU=GV?(GV.b||GV.a).clone():S,N=GV?S:S.clone().lerp(new THREE.Color(1,.86,.80),.45),p=new GB(),k=BUILDS[LOOK[0]].hand,ball=(c,rx,ry,rz,col,m)=>p.geo(new THREE.SphereGeometry(1,16,12),col||S,(m||new THREE.Matrix4()).multiply(new THREE.Matrix4().makeScale(rx,ry,rz)).setPosition(...c)),
    run=(L,a,b)=>{const n=L.length-1;for(let i=0;i<n;i++){const u=lerp(a,b,i/n),v=lerp(a,b,(i+1)/n);p.tube(L[i],L[i+1],u,v,14,S);ball(L[i+1],v*1.01,v*1.01,v*1.01);}ball(L[0],a*1.02,a*1.02,a*1.02);};
   /* thumb: off the heel of the hand, out past the edge, over it, and flat on the paper */
-  run([[-.098,-.082,-.022],[-.126,-.062,-.012],[-.1345,-.036,.010],[-.118,-.014,.0265],[-.102,-.002,.0255]],.0132*k,.0092*k);ball([-.1005,-.0005,.0318],.0058*k,.0078*k,.0026,N);
+  run([[-.098,-.082,-.022],[-.126,-.062,-.012],[-.1345,-.036,.010],[-.1265,-.014,.0270],[-.1155,-.002,.0265]],.0132*k,.0092*k);ball([-.1140,-.0005,.0330],.0058*k,.0078*k,.0026,N);
   /* fingers along the back, tips past the spine */
   for(let i=0;i<4;i++){const y=-.050+i*.0205,q=[.86,.98,1.04,.95][i];run([[-.078,y-.012,-.030],[-.046,y-.002,-.034],[-.016,y+.006,-.031],[.004*q,y+.010,-.0245]],.0098*k*q,.0080*k*q);}
   ball([-.082,-.052,-.030],.030*k,.043*k,.0150*k);ball([-.104,-.070,-.024],.017*k,.027*k,.0155*k);ball([-.090,-.094,-.027],.0275*k,.027*k,.0205*k);
   p.tube([-.090,-.100,-.027],[-.098,-.150,-.020],.0258*k,.0236*k,18,S);p.tube([-.098,-.150,-.020],[-.108,-.215,-.006],(GV?.033:.0238)*k,(GV?.039:.0262)*k,18,CU);return p.build();}
-function npBuild(){if(NPAD.g)return;const N=NPAD,G=N.g=new THREE.Group(),cv=()=>{const c=document.createElement('canvas');c.width=NP_W;c.height=NP_H;const t=new THREE.CanvasTexture(c);t.anisotropy=8;return{c,t,i:-1};};N.tx=[cv(),cv(),cv(),cv()];
+function npBuild(){if(NPAD.g)return;const N=NPAD,G=N.g=new THREE.Group(),cv=()=>{const c=document.createElement('canvas');c.width=NP_W;c.height=NP_H;const t=new THREE.CanvasTexture(c);t.anisotropy=8;t.minFilter=THREE.LinearFilter;return{c,t,i:-1};};N.tx=[cv(),cv(),cv(),cv()];
   N.pm=N.tx.map((q,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(NP_PW,NP_PH,i>1?14:1,1),new THREE.MeshBasicMaterial({map:q.t,side:i===2?THREE.FrontSide:i===3?THREE.BackSide:THREE.FrontSide}));m.frustumCulled=false;return m;});
   N.pm[0].position.set(-NP_PW/2,0,.0004);N.pm[1].position.set(NP_PW/2,0,.0004);
   /* the back of a turning page is seen from behind, so its picture goes the other way round */
@@ -96,15 +96,15 @@ addEventListener('keydown',e=>{const N=NPAD;if(!N.on)return;if(/^F\d+$/.test(e.k
 function npTick(dt){const N=NPAD;if(!N.g)return;if(N.on&&(!P.foot||boardOpen||paused||phoneOpen||LT.on||SHF.work||HOLD.on||Math.hypot(FT.x-N.x,FT.z-N.z)>1.2))npAway();
   N.k=clamp(N.k+(N.on?1:-1)*dt/.62,0,1);const G=N.g,L=MYSELF&&MYSELF.walk;if(N.k<=0){if(G.visible){G.visible=false;if(L)for(const i of[0,1])L.ua[i].visible=L.fa[i].visible=L.mitt[i].visible=true;}return;}
   G.visible=true;npDress();if(L)for(const i of[0,1])L.ua[i].visible=L.fa[i].visible=L.mitt[i].visible=false;
-  const up=smooth(0,.55,N.k),op=smooth(.35,1,N.k),TL=.13;G.position.set(lerp(.05,-.012,up),lerp(-.42,-.052,up),-.285);G.rotation.set(lerp(-1.1,-.34,up),0,.015*Math.sin(FX.time.value*.9));N.half[1].rotation.y=-TL*op;N.half[0].rotation.y=lerp(Math.PI-.035,TL,op);
-  const b=1-.42*FX.night.value*(P.inside?.35:1);for(const m of N.pm)m.material.color.setScalar(b);for(const h of N.half)if(h.back.material.map)h.back.material.color.setScalar(b);
+  const up=smooth(0,.55,N.k),op=smooth(.35,1,N.k),TL=.13;G.position.set(lerp(.05,-.012,up),lerp(-.42,-.046,up),-.262);G.rotation.set(lerp(-1.1,-.34,up),0,.015*Math.sin(FX.time.value*.9));N.half[1].rotation.y=-TL*op;N.half[0].rotation.y=lerp(Math.PI-.035,TL,op);
+  const b=.60*(1-.42*FX.night.value*(P.inside?.35:1));for(const m of N.pm)m.material.color.setScalar(b);for(const h of N.half)if(h.back.material.map)h.back.material.color.setScalar(b*1.4);
   /* a page going over: it lifts by its outer edge and bends as it comes */
   const T=N.turn;N.leaf.visible=!!T;if(T){T.t=Math.min(1,T.t+dt/.46);const e=T.t*T.t*(3-2*T.t),a=lerp(-TL,-Math.PI+TL,T.d>0?e:1-e),cv=.9*Math.sin(Math.PI*e)*T.d;for(const m of[N.pm[2],N.pm[3]]){const p=m.geometry.attributes.position,n=15;for(let i=0;i<p.count;i++){const c=i%n/(n-1);let x=0,z=0;const M=6;for(let j=0;j<M;j++){const u=c*(j+.5)/M,q=a+cv*(1-u*1.7)*.55;x+=Math.cos(q)*c/M;z-=Math.sin(q)*c/M;}p.setXYZ(i,x*NP_PW,p.getY(i),z*NP_PW+.0012);}p.needsUpdate=true;}if(T.t>=1){N.turn=null;N.leaf.visible=false;npShow();}}
   /* the pencil follows what you write, and rests clear of the page when you stop */
   N.wr=Math.max(0,N.wr-dt*.8);const[cx,cy]=npCaret(),lf=N.at%2===0,H=N.half[lf?0:1],px=(lf?cx/NP_W-1:cx/NP_W)*NP_PW,py=(.5-cy/NP_H)*NP_PH,th=H.rotation.y;_npT.set(px*Math.cos(th),py,-px*Math.sin(th)+.0012);const wt=N.on&&!T?smooth(0,.22,N.wr):0;N.dn=lerp(N.dn||0,wt,1-Math.exp(-dt*9));const j=N.dn*smooth(.3,1,N.wr),t=FX.time.value;
   _npT.x+=(1-N.dn)*.020+j*.0016*Math.sin(t*31);_npT.y+=(1-N.dn)*-.026+j*.0022*Math.sin(t*23+1);_npT.z+=(1-N.dn)*.018+j*.0008*Math.max(0,Math.sin(t*17));if(!N.tip)N.tip=_npT.clone();else N.tip.lerp(_npT,1-Math.exp(-dt*14));
   _npZ.set(.46,-.62,.64).normalize();_npY.set(-.10,.60,.79);_npY.addScaledVector(_npZ,-_npY.dot(_npZ)).normalize();_npX.crossVectors(_npY,_npZ);_npM.makeBasis(_npX,_npY,_npZ);N.rh.quaternion.setFromRotationMatrix(_npM);_npB.set(0,0,-.036).applyEuler(N.pc.rotation).add(N.pc.position).applyQuaternion(N.rh.quaternion);N.rh.position.copy(N.tip).sub(_npB);N.rh.position.y-=(1-op)*.16;N.rh.position.x+=(1-op)*.05;
-  const o=(1-op);N.lh.position.set(o*.075,-o*.02,-o*.004);N.ar[0].visible=true;N.ar[0].position.set(-.101+o*.075,-.170-o*.02,-.014-o*.004);}
+  /* shut, it's held by the spine; while the cover swings over, the hand drops out of its way */const o=(1-op)*.1215,oy=-.088*Math.sin(Math.PI*op);N.lh.position.set(o,oy,0);N.ar[0].position.set(-.101+o,-.170+oy,-.014);}
 {const f=updateMyself;updateMyself=function(dt){f(dt);npTick(dt||0);};}
 
 /* ================= somebody else with one ================= */
