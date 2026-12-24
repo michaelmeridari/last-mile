@@ -126,7 +126,8 @@ function twTruck(dt,live){const S=TWS;if(!S.g)return;const t=twT(),d=Math.hypot(
 DMRD.kinds.w={n:6,eye:[0,1.18,-.04],ahead:()=>false,near:()=>!!TWS.g&&bodyX()<-3500&&bodyX()>-8600&&bodyZ()>-6200,
   seat(i,o){const q=TWSEAT[i];o.q.copy(TWS.g.quaternion);o.p.set(q[0],q[1],q[2]).applyQuaternion(o.q).add(TWS.g.position);return o;},
   pose(c){courierSit(c);},
-  drive(o,dt,live){if(live&&TWS.t0===null&&!TWS.just&&keys['w']&&o.t>1){keys['w']=false;twGo();}
+  drive(o,dt,live){/* both sat down in the same seat at once: whoever came second budges up */if(o.t>.4&&dmrdMates('w').some(q=>q.v.i===o.seat&&skFirst(q.m.s)))for(let i=0;i<6;i++)if(!dmrdTaken('w',i)){o.seat=i;break;}
+    if(live&&TWS.t0===null&&!TWS.just&&keys['w']&&o.t>1){keys['w']=false;twGo();}
     o.hold=live&&TWS.t0!==null&&TWS.plan&&!TWS.pause&&TWS.u>8&&keys['e']?(o.hold||0)+dt:0;if(o.hold>1.1){o.hold=0;keys['e']=false;blackout(()=>{if(!twOnMe())return;const S=TWST;dmrdLeave();DMRD.land=null;FT.x=S.x+4;FT.z=S.z-9;FT.y=S.y;FT.yaw=Math.PI;toast('Back at the station','Odalo carries on without you. The giraffes won\'t mind');});}},
   say(o){const S=TWS;if(S.t0===null)return S.just?'E: Get out':(P.cash>=TWSF.price?'W: Off we go, £'+TWSF.price:'It\'s £'+TWSF.price+' each')+'  ·  E: Get out';if(S.pause)return'E: Get out here';if(o.hold>.15)return'Keep holding: back to the station';if(S.u<9)return'Look round as you like. Right mouse: closer';return S.u>p_(S)-6?'':S.lastSay&&twT()-S.lastSay<7?'':o.age<30?'Hold E: Back to the station':'';},
   use(o){const S=TWS;if(S.t0===null||S.pause||S.v<.3&&S.plan){const e=TWSEAT[o.seat][0]<0?-1:1;const c=Math.cos(S.yaw),s=Math.sin(S.yaw),a=e*1.75,b=TWSEAT[o.seat][2]*.5;dmrdOff(S.x+a*c+b*s,S.z-a*s+b*c,S.yaw+(e<0?Math.PI/2:-Math.PI/2),S.y+.5);return true;}return true;},
