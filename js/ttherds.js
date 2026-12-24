@@ -23,7 +23,7 @@ const TTHERD=[
   {k:'zebra',n:8,v:1.8,days:2,at:[0,17.5],stops:[['pan1',.8,'drink'],['huts5',1.2,'graze'],[[-5.42,3.2],1.2,'graze']]},
   {k:'antelope',n:14,v:1.8,days:3,at:[0,17],stops:[['pan1',.7,'drink'],[[-4.42,3.05],1,'graze'],['huts6',1.2,'graze']]},
   {k:'antelope',n:12,v:1.8,days:2,at:[0,8],stops:[['pan2',.6,'drink'],[twBy('Kiroto Loop',.05,1,30),1.4,'graze'],['huts1',1.2,'graze']]},
-  {k:'antelope',n:10,v:1.8,days:3,at:[0,6],stops:[['pan0',.7,'drink'],['huts3',1.3,'graze'],[twBy('Rangers\' Cut',.08,-1,30),1.3,'graze']]},
+  {k:'antelope',n:10,v:1.8,days:3,at:[0,6],stops:[['pan0',.7,'drink'],['huts3',2.4,'graze'],[twBy('Rangers\' Cut',.08,-1,30),1.3,'graze']]},
   {k:'warthog',n:4,v:2.6,days:1,at:[0,7],stops:[['huts5',1,'graze'],[[-5.66,2.12],1,'graze']]},
   {k:'warthog',n:5,v:2.6,days:1,at:[0,9],stops:[['station',1,'graze'],['pan2',.7,'drink'],[twBy('Kiroto Loop',.965,-1,20),1.3,'graze']]},
   {k:'warthog',n:4,v:2.6,days:1,at:[0,17],stops:[['huts2',1,'graze'],[twBy('Kiroto Loop',.175,1,18),1.4,'graze']]},
