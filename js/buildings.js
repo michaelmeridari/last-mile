@@ -455,7 +455,7 @@ function roomSpot(){if(!P.inside)return null;const[lx,lz]=toLocal(P.inside,FT.x,
   if(P.inside.type==='club')return clubSpot(lx,lz);
   if(P.inside.type==='bikes')return P.inside.nvs?nvBikesSpot(lx,lz):bikesSpot(lx,lz);
   if(P.inside.type==='embassy')return Math.abs(lx)<4.4&&lz<-1.9&&lz>-3.6?'counter':null;
-  if(P.inside.type==='track')return lz<-1.4&&lz>-3.8&&Math.abs(Math.abs(lx)-4.4)<2.9?lx<0?'bets':'hire':null;if(P.inside.type==='bank')return Math.abs(lx)<5.2&&lz<-1.9?'counter':null;if(P.inside.type==='depot')return lx>-6.4&&lx<-.9&&lz>1.9&&lz<4.4?'counter':null;return Math.abs(lx)<4.5&&lz<.5?'counter':null;}
+  if(P.inside.type==='track')return lz<-1.4&&lz>-3.8&&Math.abs(Math.abs(lx)-4.4)<2.9?lx<0?'bets':'hire':null;if(P.inside.type==='bank')return Math.abs(lx)<5.2&&lz<-1.9?'counter':null;if(P.inside.type==='depot')return lx>-6.4&&lx<-.9&&lz>1.9&&lz<4.4?'counter':null;return Math.abs(lx)<4.5&&lz<(P.inside.type==='cafe'?-1.7:.5)?'counter':null;}
 
 /* ---------- parked bike (seen when on foot) ---------- */
 const parked=new THREE.Group();

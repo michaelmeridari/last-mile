@@ -14,7 +14,7 @@ function mallSpot(){const sh=P.inside;if(!sh||sh.type!=='mall')return null;const
   if(z<-28.9)return cineSpot(x,z);
   if(z>-6)return x<-5.3?'clothes':x>5.3?'helmets':Math.abs(x-4.6)<1&&z<-3.9?'cash':null;
   if(z>-17.5)return x<-5.3?'barber':x>5.3?'bank':x>3.6&&z>-6.6?'cash':null;
-  return x>5.3?'games':x<-5.3?'cafe':null;}
+  return x>11.6?'games':x<-10.7?'cafe':null;}
 const MALLSAY={clothes:'E: Try on some clothes',helmets:'E: Try on a helmet',barber:'E: Sit down for a haircut',bank:'E: Speak to the bank',cash:'E: Use the cash machine',games:'E: Browse games',cafe:'E: Order at the counter'};
 const mallPrompt=s=>MALLSAY[s]||cinePrompt(s);
 function mallUse(s){if(!s)return;if(s==='bank')bankMenu();else if(s==='games')gamesMenu();else if(s==='cafe')cafeMenu('Aldbury Café');else if(s==='cash'){sfx('indicator-tick',.6);toast('Balance: £'+Math.floor(P.cash)+(P.loan>0?'. Loan: £'+Math.ceil(P.loan)+' to pay back':''),'Please take your card');}else if(SHOPFRONT[s])openStyle(s);else cineUse(s);}

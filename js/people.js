@@ -314,7 +314,7 @@ function findSitters(x,z){sitters=[];const tx=Math.floor(x/500),tz=Math.floor(z/
 const HELLOS=['Lovely day for it.','Mind how you go on that thing!','Chippy closes at nine, you know.','You the courier? My parcel\'s late.','That\'s a smart orange bike.','Watch the tractors on the B roads.','They say the moor road ices over.','I\'d avoid J4 at teatime.','My cousin rides. Never delivers on time.','The cakes at the services are worth the trip.','Heard the harbour\'s busy today.','Nice weather, for Aldmoor.'];
 let nearW=null;
 function talk(){if(!P.foot||P.inside||!nearW)return false;const w=nearW;w.hi=2.6;if(AMB.sayT>0)return true;AMB.sayT=2.8;const p=whoIs(w);
-  if(W.rain>.4){toast(p.name,'"Lovely weather. For ducks."');sayAt('say-'+p.v+'-rain',w.x,w.y+1.6,w.z);return true;}
+  if(W.rain>.4){toast(p.name,STORM.k>.4?pick(['"Did you count? I got to four."','"That one was close. I\'m going home."','"Under a tree? No. Under a roof."']):'"Lovely weather. For ducks."');sayAt('say-'+p.v+'-rain',w.x,w.y+1.6,w.z);return true;}
   if(landOf(w.x,w.z)==='altanuur'){w.line=w.line===undefined?Math.floor(w.look*997)%AL_HELLOS.length:(w.line+1)%AL_HELLOS.length;toast(p.name.replace(/^(Old|Mr) /,''),'"'+AL_HELLOS[w.line]+'"');return true;}
   if(landOf(w.x,w.z)==='tortanya'){w.line=w.line===undefined?Math.floor(w.look*997)%TT_HELLOS.length:(w.line+1)%TT_HELLOS.length;toast(p.name.replace(/^(Old|Mr) /,''),'"'+TT_HELLOS[w.line]+'"');return true;}
   if(landOf(w.x,w.z)==='yunhai'){w.line=w.line===undefined?Math.floor(w.look*997)%YU_HELLOS.length:(w.line+1)%YU_HELLOS.length;toast(p.name.replace(/^(Old|Mr) /,''),'"'+YU_HELLOS[w.line]+'"');return true;}
@@ -324,7 +324,7 @@ function talk(){if(!P.foot||P.inside||!nearW)return false;const w=nearW;w.hi=2.6
 function updatePeople(dt,live){
   const x=bodyX(),z=bodyZ(),n={casual:0,coat:0,hood:0};let nd=0,nu=0,ns=0;
   if(Math.hypot(x-pplX,z-pplZ)>220)pplFill=true;pplX=x;pplZ=z;
-  const h=W.hour,day=clamp(Math.min(smooth(5.5,8.5,h),smooth(23.5,18.5,h)),.12,1),want=Math.round(crowdFor(x,z)*day*(1-W.rain*.45));
+  const h=W.hour,day=clamp(Math.min(smooth(5.5,8.5,h),smooth(23.5,18.5,h)),.12,1),want=Math.round(crowdFor(x,z)*day*(1-W.rain*.45)*(1-STORM.k*.5));
   const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),px=P.pos.x,pz=P.pos.z;nearW=null;let nb=2.6,tries=0;
   walkers.forEach((w,i)=>{
     if(w.on&&(Math.hypot(w.x-x,w.z-z)>165||i>=want&&Math.hypot(w.x-x,w.z-z)>90))w.on=false;

@@ -41,7 +41,7 @@ addEventListener('keydown',e=>{
   if(wearKey(k,e.repeat))return;
   if(k==='h'){W.horizon=!W.horizon;$('hz').textContent='Lean: '+(W.horizon?'locked':'on');toast(W.horizon?'Horizon locked':'Camera leans with the bike');}
   if(k==='c'){W.lookLock=!W.lookLock;toast(W.lookLock?'Free look locked':'Free look returns to centre');}
-  if(k==='k'&&coopGuest())toast(coopGuest().name+' keeps the weather');else if(k==='k'){W.rainT=W.rainT>.3?0:1;W.wxTimer=240;toast(W.rainT?'Rain rolling in':'Rain clearing');}
+  if(k==='k'&&coopGuest())toast(coopGuest().name+' keeps the weather');else if(k==='k'){const nv=landOf(bodyX(),bodyZ())==='norvale';W.rainT=stormy()?0:W.rainT>.3?nv?0:STORMR:.95;W.wxTimer=240;toast(stormy()?'A storm\'s building':W.rainT?(nv?'Snow':'Rain')+' rolling in':(nv?'Snow':'Rain')+' clearing');}
   if(k==='n'){W.mute=!W.mute;}
   if(k==='r'&&!e.repeat)ringRecovery();
   if(k==='1'&&!e.repeat&&!phoneOpen){if(P.foot)radioHop();else{radio.dialOpen=!radio.dialOpen;radio.dirty=true;}}
@@ -61,7 +61,7 @@ function setPhone(v){phoneOpen=v;$('phone').classList.toggle('open',v);phoneT=0;
 $('phone').addEventListener('click',e=>{const ap=e.target.closest('[data-app]');if(ap){openApp(ap.dataset.app);return;}const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='drop'){W.dropT=performance.now()+6000;phoneT=0;return;}if(b.dataset.act==='dropyes'){W.dropT=0;if(P.job)dropJob();phoneT=0;return;}if(b.dataset.act==='home'){openApp('home');return;}if(b.dataset.act==='payall'||b.dataset.act==='pay50'){loanPay(b.dataset.act==='payall');phoneT=0;return;}if(b.dataset.act==='gps'){W.gps=!W.gps;try{localStorage.setItem('lm-gps',W.gps?'1':'0');}catch(_){}phoneT=0;if(phApp==='gps')drawBigMap();}
   if(b.dataset.act==='centre'){MAPV.follow=true;MAPV.sc=Math.min(MAPV.sc,2);drawBigMap();}if(b.dataset.act==='whole'){mapWhole();drawBigMap();}});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
-canvas.addEventListener('mousedown',e=>{if(e.button===2){zoomHeld=true;e.preventDefault();if(started&&!locked&&!paused&&!phoneOpen)tryLock();return;}dragging=true;if(phoneOpen){setPhone(false);return;}if(started&&!locked&&!paused)tryLock();});
+canvas.addEventListener('mousedown',e=>{if(e.button===2){if(CINE.on&&P.foot)CINE.zoom=!CINE.zoom;else zoomHeld=true;e.preventDefault();if(started&&!locked&&!paused&&!phoneOpen)tryLock();return;}dragging=true;if(phoneOpen){setPhone(false);return;}if(started&&!locked&&!paused)tryLock();});
 addEventListener('mouseup',e=>{if(e.button===2)zoomHeld=false;else dragging=false;});
 let zoomHeld=false,zoomF=0;
 addEventListener('wheel',e=>{if(!started||paused||boardOpen||phoneOpen)return;e.preventDefault();

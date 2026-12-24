@@ -93,11 +93,11 @@ function limitSprite(n){
 const cams=[];
 /* ---------- sky ---------- */
 const skyU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},bel:{value:new THREE.Color(0x1a1530)},sunD:{value:new THREE.Vector3(0,1,0)},moonD:{value:new THREE.Vector3(0,1,0)},sunC:{value:new THREE.Color()},
-  night:FX.night,rain:FX.rain,time:FX.time};
+  night:FX.night,rain:FX.rain,time:FX.time,zap:{value:new THREE.Vector4(0,1,0,0)}};      /* zap: which way the lightning is, and how bright (storm.js) */
 /* the whole sky is one shader: gradient, sun, moon, stars and two layers of drifting cloud lit by the sun */
 const sky=new THREE.Mesh(new THREE.SphereGeometry(3200,32,16),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
   vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader:`uniform vec3 top,hor,bel,sunC;uniform vec3 sunD,moonD;uniform float night,rain,time;varying vec3 vW;
+  fragmentShader:`uniform vec3 top,hor,bel,sunC;uniform vec3 sunD,moonD;uniform vec4 zap;uniform float night,rain,time;varying vec3 vW;
   float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
   float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
   float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
@@ -125,7 +125,8 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(3200,32,16),new THREE.ShaderMa
       vec3 cc=mix(day,mix(top,hor,.5)*1.25,night)*(1.-rain*.35);
       float wisps=smoothstep(.46,.9,fb(uv*vec2(.5,1.9)+vec2(t*1.8,3.)))*.38*clear;
       c=mix(c,mix(hor,vec3(1.)*max(max(hor.r,hor.g),hor.b),.6),wisps*smoothstep(.02,.3,h)*(1.-night*.8));
-      c=mix(c,cc,dens*smoothstep(.015,.16,h)*mix(.92,1.,rain));}
+      c=mix(c,cc,dens*smoothstep(.015,.16,h)*mix(.92,1.,rain));
+      if(zap.w>.004){float z=max(dot(d,zap.xyz),0.);c+=vec3(.66,.72,1.)*zap.w*(.07+.62*pow(z,7.)*(.35+.9*q)+.10*pow(z,2.));}}
     /* bright, but never burnt out: anything over the top keeps its colour. Only the sun's own disc may glow white */
     float mx=max(c.r,max(c.g,c.b)),lid=mix(1.,.93,low*up);if(mx>lid)c*=lid/mx;c=mix(c,mix(vec3(1.,.96,.86),vec3(1.,.84,.60),low),smoothstep(.99955,.9998,dot(d,sunD))*up*clear*.9*step(0.,h));
     gl_FragColor=vec4(c,1.);}`}));
