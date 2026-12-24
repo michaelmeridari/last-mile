@@ -155,7 +155,8 @@ const TTLINESR=[
   ['Lake Trail','trail',[[-9.687,9.42],[-9.8,9.42],[-9.93,9.55],[-10.12,9.42],[-10.3,9.52],[-10.36,9.72],[-10.52,9.72],[-10.72,9.55],[-10.84,9.3],[-11.05,9.32],[-11.2,9.16],[-11.42,9.18],[-11.55,8.95],[-11.44,8.65],[-11.66,8.4],[-11.6,8.15],[-11.88,7.98],[-11.8,7.76],[-11.86,7.6]],50],
   ['The Stair','trail',[[-9.93,9.55],[-10.0,9.74],[-9.95,9.98],[-9.98,10.2],[-9.93,10.38],[-9.855,10.36],[-9.85,10.14],[-9.83,9.92],[-9.765,9.9],[-9.745,10.08],[-9.735,10.28],[-9.68,10.33],[-9.645,10.29],[-9.605,10.262]],30],
   ['Curtain Trail','trail',[[-11.55,8.95],[-11.82,9.1],[-12.12,8.98],[-12.42,9.12],[-12.5,9.42],[-12.38,9.68],[-12.6,9.86],[-12.72,10.06],[-12.835,10.05]],50],
-  ['Quemataya Trail','trail',[[-12.5,9.42],[-12.75,9.3],[-12.98,9.46],[-13.2,9.42],[-13.42,9.62],[-13.34,9.9],[-13.6,10.08],[-13.88,10.22],[-13.95,10.5],[-14.2,10.66],[-14.3,10.86],[-14.3,11.1],[-14.3,11.4],[-14.3,11.68]],50]];
+  ['Quemataya Trail','trail',[[-12.5,9.42],[-12.75,9.3],[-12.98,9.46],[-13.2,9.42],[-13.42,9.62],[-13.34,9.9],[-13.6,10.08],[-13.88,10.22],[-13.95,10.5],[-14.2,10.66],[-14.3,10.86],[-14.3,11.1],[-14.3,11.4],[-14.3,11.68]],50],
+  ['Rangers\' Cut','trail',[[-6.95,4.28],[-6.74,4.14],[-6.48,3.98],[-6.2,3.94],[-5.92,3.92],[-5.6,4.04],[-5.32,4.02],[-5.12,4.1]],50]];
 const TTRC={dust:{half:2.9,lim:20,pri:2.6,win:60,grade:.12},dirt:{half:3,lim:60,pri:2.4,win:60,grade:.11},trail:{half:1.3,lim:50,pri:2,win:40,grade:.16},plank:{half:1.25,lim:20,pri:2.1,win:40,grade:1}};
 const ttNat=(x,z)=>{const h=ttRaw(x,z);return x>-1500?lerp(natH(x,z),h,smooth(0,-1500,x)):h;};
 function ttMake(name,cls,pts,o){const rc=RC[cls],r=Object.assign({name,cls,pts,nv:true,land:'tortanya',half:rc.half,pri:rc.pri},o);remeasure(r);return r;}
@@ -249,4 +250,4 @@ addLand({k:'tortanya',name:'Tortanya',...TTB,flag:[0x1d6f74,0xf0c04a,0xb24a2a],r
   stuck(){const x=bodyX(),z=bodyZ();if(x<-5200){let b=null,bd=1e12;for(const r of TTROADS)if(!r.rope)for(let i=4;i<r.n-4;i+=3){const p=r.pts[i],d=(p.x-x)**2+(p.z-z)**2;if(d<bd&&!p.ford){bd=d;b=p;}}return!!b&&dmDrop(b.x,b.z,Math.atan2(-b.tx,-b.tz),b.y);}
     const l=LOCS.find(l=>l.depotName==='Halumeca Depot'),c=l&&COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-l.x,c.cz-l.z)<60);return!!l&&dmDrop(c?c.cx:l.x,c?c.cz:l.z,c?Math.atan2(-c.s.ox,-c.s.oz):l.yaw,l.y);},
   plate:[0x1f7a48,0xf4f1e6],roads:tortanyaRoads,plots:()=>ttPlots(),row:()=>null,
-  files:['js/ttland.js','js/tttown.js','js/ttwild.js','js/ttherds.js','js/ttjungle.js'],stubs:{updateTortanya(){}}});
+  files:['js/ttland.js','js/tttown.js','js/ttwild.js','js/ttherds.js','js/ttjungle.js','js/ttsafari.js'],stubs:{updateTortanya(){}}});
