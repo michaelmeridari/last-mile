@@ -52,9 +52,9 @@ function ttNear(e,x,z){const P=e.L.pts;let bd=1e18,bi=1,bt=0;for(const i of e.i)
 const ttSpaced=(L,st)=>{const cv=new THREE.CatmullRomCurve3(L.map(p=>new THREE.Vector3(p[0]*1000,0,-p[1]*1000)),false,'centripetal');cv.arcLengthDivisions=L.length*30;return cv.getSpacedPoints(Math.ceil(cv.getLength()/st)).map(v=>({x:v.x,z:v.z}));};
 
 /* ---- sites kept level: key, east, north, half sizes, how far it takes to blend out, height (or the land's own) ---- */
-const TTSITES={};for(const[k,e,n,hw,hd,b,y]of[['market',-3.394,9.02,30,25,30],['townhall',-3.405,9.098,24,20,26],['guesthouse',-3.315,8.785,22,20,30],
+const TTSITES={};for(const[k,e,n,hw,hd,b,y]of[['market',-3.411,9.012,28,25,30],['townhall',-3.411,9.088,24,20,26],['guesthouse',-3.31,8.79,22,20,30],
     ['station',-5.6,5.285,62,46,70],['huts1',-6.32,5.17,20,20,40],['huts2',-7.13,4.45,20,20,40],['huts3',-7.46,3.4,20,20,40],['huts4',-6.1,2.33,20,20,40],['huts5',-5.42,2.32,20,20,40],['huts6',-4.47,3.72,20,20,40],
-    ['viewpoint',-9.427,9.74,33,24,13,206],['bridgeE',-9.49,9.42,11,9,24,206],['bridgeW',-9.69,9.42,11,9,24,206],
+    ['viewpoint',-9.446,9.74,33,24,13,206],['bridgeE',-9.49,9.42,11,9,24,206],['bridgeW',-9.69,9.42,11,9,24,206],
     ['putin',-9.592,10.262,16,20,7,97.3],['takeout',-11.86,7.488,22,12,16,82.9],['camp',-11.87,7.57,42,34,40,85.6],
     ['pyramid',-14.3,11.8,104,104,90,124],['approach',-14.3,11.36,15,340,60,124],['curtainyard',-12.846,10.052,13,11,16]]){const[x,z]=ttP(e,n);TTSITES[k]={x,z,y,hw,hd,b};}
 
@@ -142,12 +142,12 @@ const TTROADS=[],TTJ={};
 const TT_T1=[[-1.5,9.35],[-1.9,9.23],[-2.3,9.03],[-2.68,8.93],[-3.05,8.925],[-3.4,8.905],[-3.76,8.87]];
 const TTLINESR=[
   ['T2','b',[null,[-1.5,6.6],[-1.88,6.92],[-2.12,7.42],[-2.6,7.9],[-2.98,8.28],[-3.17,8.6],[-3.19,8.918]],70],
-  ['Slow Street','dust',[[-3.08,8.925],[-3.082,9.03],[-3.09,9.14]],20],['Market Way','dust',[[-3.355,8.907],[-3.352,9.03],[-3.34,9.162]],20],['Baker\'s Dust','dust',[[-3.61,8.888],[-3.622,9.0],[-3.6,9.135]],20],
-  ['Kettle Street','dust',[[-3.0,9.115],[-3.09,9.14],[-3.22,9.16],[-3.34,9.162],[-3.48,9.155],[-3.6,9.135],[-3.69,9.1]],20],['Goat Lane','dust',[[-3.47,8.9],[-3.482,8.79],[-3.45,8.69],[-3.33,8.655],[-3.18,8.64]],20],
-  ['Long Look Road','dirt',[[-3.76,8.87],[-4.02,8.86],[-4.3,8.98],[-4.62,9.22],[-4.95,9.2],[-5.25,9.0],[-5.52,9.05],[-5.8,9.32],[-6.2,9.44],[-6.55,9.26],[-6.95,9.3],[-7.3,9.55],[-7.7,9.6],[-7.98,9.86],[-8.12,10.1],[-8.24,10.02],[-8.2,9.74],[-8.24,9.4],[-8.38,9.3],[-8.5,9.42],[-8.52,9.72],[-8.68,9.9],[-8.9,9.84],[-9.1,9.66],[-9.25,9.68],[-9.4,9.745]],60],
+  ['Slow Street','dust',[[-3.232,8.917],[-3.23,9.02],[-3.238,9.13]],20],['Market Way','dust',[[-3.357,8.907],[-3.353,9.03],[-3.346,9.142]],20],['Baker\'s Dust','dust',[[-3.478,8.898],[-3.486,9.01],[-3.47,9.13]],20],
+  ['Kettle Street','dust',[[-3.13,9.085],[-3.18,9.11],[-3.238,9.13],[-3.346,9.142],[-3.47,9.13],[-3.53,9.105],[-3.57,9.07]],20],['Goat Lane','dust',[[-3.43,8.902],[-3.442,8.8],[-3.41,8.735],[-3.3,8.715],[-3.184,8.72]],20],
+  ['Long Look Road','dirt',[[-3.76,8.87],[-4.02,8.86],[-4.3,8.98],[-4.62,9.22],[-4.95,9.2],[-5.25,9.0],[-5.52,9.05],[-5.8,9.32],[-6.2,9.44],[-6.55,9.26],[-6.95,9.3],[-7.3,9.55],[-7.7,9.6],[-7.98,9.86],[-8.12,10.1],[-8.24,10.02],[-8.2,9.74],[-8.24,9.4],[-8.38,9.3],[-8.5,9.42],[-8.52,9.72],[-8.68,9.9],[-8.9,9.84],[-9.1,9.66],[-9.25,9.68],[-9.42,9.745]],60],
   ['Kiroto Road','dirt',[[-4.3,8.98],[-4.44,8.62],[-4.35,8.05],[-4.6,7.35],[-5.02,6.75],[-5.16,6.1],[-5.46,5.68],[-5.585,5.33]],60],
   ['Kiroto Loop','trail',[[-5.66,5.29],[-5.9,5.12],[-6.12,4.92],[-6.5,5.06],[-6.88,4.75],[-6.95,4.28],[-7.3,3.88],[-7.3,3.42],[-7.02,3.02],[-6.75,2.78],[-6.5,2.45],[-6.4,2.02],[-5.98,1.78],[-5.55,1.8],[-5.2,2.1],[-5.13,2.52],[-5.2,2.95],[-4.86,3.25],[-4.6,3.55],[-4.75,3.98],[-5.12,4.1],[-5.08,4.55],[-5.4,4.8],[-5.6,5.25]],50],
-  ['Canyon Trail','trail',[[-9.4,9.722],[-9.38,9.63],[-9.31,9.55],[-9.35,9.45],[-9.43,9.418],[-9.493,9.42]],50],
+  ['Canyon Trail','trail',[[-9.416,9.722],[-9.38,9.63],[-9.31,9.55],[-9.35,9.45],[-9.43,9.418],[-9.493,9.42]],50],
   ['The Hundred Planks','plank',[[-9.493,9.42],[-9.687,9.42]],20],
   ['Lake Trail','trail',[[-9.687,9.42],[-9.8,9.42],[-9.93,9.55],[-10.12,9.42],[-10.3,9.52],[-10.36,9.72],[-10.52,9.72],[-10.72,9.55],[-10.84,9.3],[-11.05,9.32],[-11.2,9.16],[-11.42,9.18],[-11.55,8.95],[-11.44,8.65],[-11.66,8.4],[-11.6,8.15],[-11.88,7.98],[-11.8,7.76],[-11.86,7.6]],50],
   ['The Stair','trail',[[-9.93,9.55],[-10.0,9.74],[-9.95,9.98],[-9.98,10.2],[-9.93,10.38],[-9.855,10.36],[-9.85,10.14],[-9.83,9.92],[-9.765,9.9],[-9.745,10.08],[-9.735,10.28],[-9.68,10.33],[-9.645,10.29],[-9.605,10.262]],30],
@@ -202,9 +202,9 @@ function ttPlots(){const T=PLACES.find(p=>p.name==='Halumeca');
   for(const[k,r]of[['market',34],['station',62],['viewpoint',32],['camp',40],['takeout',22],['putin',20],['curtainyard',14],['pyramid',110]])YARDS.push({x:TTSITES[k].x,z:TTSITES[k].z,r});
   /* the houses, along the streets and round the square */
   const rand=mulberry(70707),R=(a,b)=>a+(b-a)*rand();
-  for(const r of[...TTROADS.filter(r=>r.cls==='dust'),TTJ.t1,TTJ.T2]){for(const side of[1,-1]){let nb=0,s=r.cls==='dust'?7:4;while(s<r.len-5){const p=roadAlong(r,s),dc=Math.hypot(p.x-T.x,p.z-T.z);if(dc>T.R*.9){s+=12;continue;}
-      const w=R(7.5,12.5),d=R(7,10),sd=rand(),k=rand(),set=r.half+(r.cls==='dust'?1.1:3.4)+R(0,1.6),gap=r.cls==='dust'?R(1.6,9):R(6,40),q=roadAlong(r,Math.min(r.len,s+w/2)),nx=-q.tz*side,nz=q.tx*side,b={x:q.x+nx*(set+d/2),z:q.z+nz*(set+d/2),w,d,rot:Math.atan2(-nx,-nz)};
-      let bad=nb>=(r.cls==='dust'?r.name==='Kettle Street'?7:5:4)||PADS_NEAR(b.x,b.z,Math.max(w,d)/2+1.5)||SHELL_REQ.some(h=>Math.hypot(h.x-b.x,h.z-b.z)<12+Math.hypot(w,d)/2)||COURTS.some(c=>Math.hypot(c.cx-b.x,c.cz-b.z)<9+Math.hypot(w,d)/2)||ttBldAt(b.x,b.z).some(o=>dmClash(o,b,-1.2)),lo=1e9,hi=-1e9;const cs=Math.cos(b.rot),sn=Math.sin(b.rot);
+  for(const r of[...TTROADS.filter(r=>r.cls==='dust'),TTJ.t1,TTJ.T2]){for(const side of[1,-1]){let nb=0,s=r.cls==='dust'?7:4;while(s<r.len-5){const p=roadAlong(r,s),dc=Math.hypot(p.x-T.x,p.z-T.z);if(dc>T.R*(r.cls==='dust'?.9:.62)){s+=12;continue;}
+      const w=R(7.5,12.5),d=R(7,10),sd=rand(),k=rand(),set=r.half+(r.cls==='dust'?1.1:3.4)+R(0,1.6),gap=r.cls==='dust'?rand()<.4?R(1.4,4):R(10,30):R(5,24),q=roadAlong(r,Math.min(r.len,s+w/2)),nx=-q.tz*side,nz=q.tx*side,b={x:q.x+nx*(set+d/2),z:q.z+nz*(set+d/2),w,d,rot:Math.atan2(-nx,-nz)};
+      let bad=nb>=({'Kettle Street':6,'Market Way':5,'Baker\'s Dust':5,'Slow Street':4,'Goat Lane':3,T1:4,T2:2}[r.name])||PADS_NEAR(b.x,b.z,Math.max(w,d)/2+1.5)||SHELL_REQ.some(h=>Math.hypot(h.x-b.x,h.z-b.z)<12+Math.hypot(w,d)/2)||COURTS.some(c=>Math.hypot(c.cx-b.x,c.cz-b.z)<9+Math.hypot(w,d)/2)||ttBldAt(b.x,b.z).some(o=>dmClash(o,b,-1.2)),lo=1e9,hi=-1e9;const cs=Math.cos(b.rot),sn=Math.sin(b.rot);
       for(const a of[-.5,0,.5])for(const e of[-.5,0,.5]){if(bad)break;const lx=a*w,lz=e*d,x=b.x+lx*cs+lz*sn,z=b.z-lx*sn+lz*cs,o=roadAt(x,z);if(o&&o.d<o.r.half+.7||ttSiteAt(x,z,1)){bad=true;break;}const g=groundH(x,z);lo=Math.min(lo,g);hi=Math.max(hi,g);}
       if(bad||hi-lo>2.4){s+=3;continue;}
       Object.assign(b,{y:Math.max(hi,q.y)+.12,seed:sd,roof:k<.36?'thatch':k<.62?'tin':'terrace',round:rand()<.16,fl:rand()<.22?2:1,fd:0,cloth:rand()<.4});b.fd=b.y-lo+.7;b.h=(b.fl>1?6.1:R(3.1,3.7));if(b.roof==='thatch')b.fl=1,b.h=Math.min(b.h,3.4);
