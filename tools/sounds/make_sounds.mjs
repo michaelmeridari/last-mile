@@ -96,6 +96,7 @@ async function make(text, seconds, loop) {
   throw new Error('gave up after 3 tries');
 }
 
+if (only && only[0] === 'probe') { await (await import('./probe.mjs')).probe(); process.exit(0); }
 let made = 0, failed = 0;
 for (const [name, p] of Object.entries(prompts)) {
   if (only && !only.includes(name)) continue;
