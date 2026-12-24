@@ -114,6 +114,9 @@ function ttLeant(x,z){const D=TTL;if(!D.C)return 0;if(D.dirty){D.dirty=false;for
   return b0*(a0*C[p-1]+a1*C[p]+a2*C[p+1])+b1*(a0*C[k-1]+a1*C[k]+a2*C[k+1])+b2*(a0*C[q-1]+a1*C[q]+a2*C[q+1]);}
 for(const k in TTSITES){const s=TTSITES[k];if(s.y!==undefined)continue;TTBARE=true;s.y=k==='curtainyard'?TTCUR.y+.9:Math.round(ttRaw(s.x,s.z)*10)/10;TTBARE=false;}
 
+/* the landing beach goes wherever the lake's edge really is */
+{const s=TTSITES.takeout;let z=-7640;for(;z<-7300;z+=2){ttRaw(s.x,z);if(TTF.lake>-3)break;}s.z=z-s.hd+3;}
+
 /* ---- what's cut into it: every stretch of road, by 60 m cell (as in dalmalio.js) ---- */
 const TTG=new Map(),ttKey=(a,b)=>(a+1000)*4096+b+1200;
 function ttCut(a,b,half,br){const s={ax:a.x,az:a.z,ay:a.y,dx:b.x-a.x,dz:b.z-a.z,dy:b.y-a.y,half,br:!!br};s.l2=s.dx*s.dx+s.dz*s.dz||1;const pad=half+58;

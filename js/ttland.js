@@ -148,12 +148,14 @@ Object.assign(TREE_MAKERS,{
   ttbushlow(r,lo){const p=new Plant(),n=lo?1:3;for(let k=0;k<n;k++){const a=k*2.1+r();p.clump(Math.cos(a)*(n>1?.6:0),.75+r()*.3,Math.sin(a)*(n>1?.6:0),lo?1.3:1.0,lo?1.0:.8,lo?1.3:1.0,k%2?0x3a6228:0x4a7430,lo?0:1,r,-.2,1.9);}return p;}});
 const TTPLANT={ttacacia:6.4,ttbottle:9,tttermite:2.3,ttbushthorn:1.8,ttbushdry:1.1,ttaloe:1.5,ttrock:1.5,ttkapok:25,ttjung:13.4,ttpalm:9,ttbushtfern:3,ttbushbanana:2.6,ttbushlow:1.7};
 Object.assign(TREE_H,TTPLANT);
-ttLater(function*(){for(const k in TTPLANT){TREES[k]=[];for(let v=0;v<3;v++){yield;const s=k.length*977+v*131+k.charCodeAt(4)*31;if(v===2&&/bush|aloe|termite/.test(k)){TREES[k].push(TREES[k][0]);continue;}TREES[k].push({hi:TREE_MAKERS[k](mulberry(s),false).build(),lo:TREE_MAKERS[k](mulberry(s),true).build()});}}});
+ttLater(function*(){for(const k in TTPLANT){TREES[k]=[];for(let v=0;v<3;v++){yield;const s=k.length*977+v*131+k.charCodeAt(4)*31;if(v===2&&/bush|aloe|termite/.test(k)){TREES[k].push(TREES[k][0]);continue;}TREES[k].push({hi:TREE_MAKERS[k](mulberry(s),false).build(),lo:TREE_MAKERS[k](mulberry(s),true).build()});}}
+  /* from 400 m off you can't see what's growing under the trees, so nothing's drawn of it */
+  for(const k of['ttbushtfern','ttbushbanana','ttbushlow']){const p=new Plant();p.wood([0,0,0],[0,.4,0],.01,.01,0x3a6228,3);const g=p.build();for(const t of TREES[k])t.lo=g;}});
 
 /* is there room for something m metres across here? */
 const ttClear=(x,z,m)=>ttEdge(x,z)>m&&plotFree(x,z,1)&&!PADS_NEAR(x,z,4)&&!ttSiteAt(x,z,3)&&!ttBldAt(x,z).some(b=>dmInside(b,x,z,2));
 TTL_.items=function*(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*TILE,out=[];if(x0>=0)return out;
-  const wild=Math.max(ttWild(x0+250,z0+250),ttWild(x0,z0),ttWild(x0,z0+500)),N=wild>.03?1150:250,two=k=>/bush|aloe|termite/.test(k);
+  const wild=Math.max(ttWild(x0+250,z0+250),ttWild(x0,z0),ttWild(x0,z0+500)),N=wild>.03?950:250,two=k=>/bush|aloe|termite/.test(k);
   const put=(x,z,kind,size,y)=>{const k=.8+rand()*.42;out.push({kind,x,y:y-.12,z,rot:rand()*6.28,v:Math.floor(rand()*(two(kind)?2:3)),tint:rand()*1.2-.6,size:size*k,sy:kind==='ttrock'?.6+.6*rand():1,tilt:kind==='ttrock'?rand()*.3:0});};
   for(let k=0;k<N;k++){if(k%50===49)yield;const x=x0+rand()*TILE,z=z0+rand()*TILE,q=rand(),u=rand();if(x>-12)continue;const j=ttWild(x,z),h=ttRaw(x,z);if(h>900||TTF.cut<.97||TTF.lake>-9)continue;const dry=TTF.dry>.2,e=ttEdge(x,z);if(e<2.6)continue;
     if(ttWater(x,z)!==null||ttWater(x+5,z)!==null||ttWater(x-5,z)!==null||ttWater(x,z+5)!==null||ttWater(x,z-5)!==null)continue;
