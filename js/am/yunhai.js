@@ -77,7 +77,9 @@ for(const[k,e,n,hw,hd,b,y,yaw]of[
    ZOOY is where the water would stand. yuZoo: how far the ground is above or below the site's level; the edges are level all round */
 const YUZOO=[[65622,-27948,3],[65645,-27925,3],[65668,-27912,4],[65694,-27894,13],[65716,-27882,17],[65740,-27872,12],[65762,-27850,4],[65784,-27834,3],[65800,-27814,3]],YUZOOY=492.35;
 function yuZoo(x,z){const s=YUSITES.zoo,i=Math.min(s.hw-Math.abs(x-s.x),s.hd-Math.abs(z-s.z));if(i<=0)return 0;let d=1e9;for(let k=1;k<YUZOO.length;k++){const a=YUZOO[k-1],b=YUZOO[k],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz),0,1);d=Math.min(d,Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz)-lerp(a[2],b[2],t));}
-  d+=1.2*gnoise(x/9,z/9);const u=smooth(0,18,i);yuFine(d-9,1.2);return u*(.45*gnoise(x/38+4,z/38)+.35*smooth(6,30,d))-smooth(0,8,i)*(1.35*smooth(7,-3,d));}
+  d+=1.2*gnoise(x/9,z/9);const u=smooth(0,18,i);yuFine(d-9,1.2);return u*(.45*gnoise(x/38+4,z/38)+.35*smooth(6,30,d))-smooth(0,8,i)*(1.35*smooth(7,-3,d))+(YUZH?YUZH(x,z):0);}
+let YUZH=null;      /* what the zoo digs and heaps up on top of that (js/yu/yuzoo.js) */
+const yuZooIn=(x,z)=>{const s=YUSITES.zoo;return Math.min(s.hw-Math.abs(x-s.x),s.hd-Math.abs(z-s.z));};
 /* water between stone sides: the moat round the Quiet City, and the canals of Tingqiao. Everything on a 5 m grid */
 const YUCUT=[];{const c=(n,x0,x1,z0,z1,y,top)=>YUCUT.push({n,x0,x1,z0,z1,y,top});for(const[a,b,d,e]of[[66800,67200,-28705,-28680],[66800,67200,-29220,-29195],[66800,66825,-29195,-28705],[67175,67200,-29195,-28705]])c('moat',a,b,d,e,489.1,491);
   c('canal',65900,66880,-23905,-23895,481.5,484);c('canal',66195,66205,-24260,-23905,481.5,484);c('canal',66195,66205,-23895,-23560,481.5,484);c('canal',66205,66900,-23655,-23645,481.5,484);c('canal',65900,65910,-24100,-23905,481.5,484);}
@@ -152,10 +154,11 @@ function yuGround0(x,z,m){let h=yuRaw(x,z);const e=YUF.e,dr=YUF.dr;if(roadFlatte
   h=yuHeld(x,z,h,m);if(m>5&&e<12)h-=dr*(m<20?1:m<40?1.7:2.6)*smooth(12,-8,e);return h;}
 function yuGround(x,z,m){m=m||2;let h=yuGround0(x,z,m);const c=yuCutAt(x,z);
   if(c<45&&(m>2?c<(m<5?4.9:m<20?21:m<40?34:45):c<0)){const b=YUC;h=Math.min(h,c<0?b.y-2.4:b.top-(m<5?4.6:5.5));}
+  if(m>5&&Math.abs(x-65710)<110&&Math.abs(z+27880)<85)h-=3.2*smooth(0,14,yuZooIn(x,z));      /* the garden has fine ground of its own */
   if(m<=2){const t=yuTerr(x,z);if(t!==null)h=Math.floor(t/YUTH)*YUTH+.06;}else if(m>5){const t=yuTerr(x,z);if(t!==null&&yuEdge(x,z)>14&&yuTerr(x-13,z)!==null&&yuTerr(x+13,z)!==null&&yuTerr(x,z-13)!==null&&yuTerr(x,z+13)!==null)h-=m<20?3:5;}
   return h;}
 /* the water at a spot: its level, or null */
-function yuWater(x,z){if(x<56000)return null;if(yuCutAt(x,z)<0)return YUC.y;const l=YULG.get(yuLk(x,z));if(l)for(const e of l){const q=yuNear(e,x,z),P=e.L.pts,a=P[q.i-1],b=P[q.i];if(q.d<lerp(a.hw,b.hw,q.t)+1)return lerp(a.y,b.y,q.t);}
+function yuWater(x,z){if(x<56000)return null;if(Math.abs(x-65710)<108&&Math.abs(z+27880)<83&&yuRaw(x,z)<YUZOOY)return YUZH?YUZH.wet(x,z):null;if(yuCutAt(x,z)<0)return YUC.y;const l=YULG.get(yuLk(x,z));if(l)for(const e of l){const q=yuNear(e,x,z),P=e.L.pts,a=P[q.i-1],b=P[q.i];if(q.d<lerp(a.hw,b.hw,q.t)+1)return lerp(a.y,b.y,q.t);}
   if(Math.abs(x-YULAKE.x)<950&&Math.abs(z-YULAKE.z)<2900){yuRaw(x,z);if(YUF.lake>0)return YULAKE.y;}return null;}
 
 /* ---- roads ---- */
@@ -333,7 +336,7 @@ function yuHold(x,z,m,who){if(x<YUB.x0-60||x>YUB.x1+60){if(who)YUSIDE[who]=undef
 function yuTold(x,z){if(Math.abs(x-YUWALL)>16||Math.abs(z-YUGATE.z)>2500)return false;if(Math.abs(z-YUGATE.z)>14)toast('That\'s the wall','The way through is the gate on the road');else if(!yuVisaOk())toast('Officer','"Welcome to the end of the road. A visa first, please. I do them here: press E."');else toast('Officer','"One moment. It\'s a slow gate, and it likes to be asked nicely."');return true;}
 
 /* the places the phone has heard of, and its water on every map */
-function yuPlaces(add,way){for(const[k,n]of[['palace','The Quiet City'],['stairfoot','The Monastery of the Slow Bell'],['pandas','Bamboo reserve'],['lookout','Cloud Sea lookout'],['pottery','Taowan potteries'],['landing','Manhe raft landing']]){const s=YUSITES[k],z=k==='palace'?s.z+s.hd+90:s.z;add('trail',n,s.x,z,way(n,'trail',s.x,z,s.y));}
+function yuPlaces(add,way){for(const[k,n]of[['palace','The Quiet City'],['stairfoot','The Monastery of the Slow Bell'],['pandas','Bamboo reserve'],['zoocars','The Garden of Idle Paws'],['lookout','Cloud Sea lookout'],['pottery','Taowan potteries'],['landing','Manhe raft landing']]){const s=YUSITES[k],z=k==='palace'?s.z+s.hd+90:s.z;add('trail',n,s.x,z,way(n,'trail',s.x,z,s.y));}
   for(const[n,r]of[['Sunrise Trail','Sunrise Trail'],['Porters\' Path','Porters\' Path'],['Heron Walk','Heron Walk']]){const p=YUJ[r].pts[0];add('trail',n,p.x,p.z,way(n,'trail',p.x,p.z,p.y));}}
 function yuMapWater(g,T,sc){g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle='#4f93a8';for(const[P,w]of[[YURIV,90],[YUGORGE,6]]){if(w<10&&sc>14)continue;g.lineWidth=Math.max(w<10?1:2,w/sc);g.beginPath();P.forEach((p,i)=>{const[a,b]=T(p.x,p.z);i?g.lineTo(a,b):g.moveTo(a,b);});g.stroke();}
   {const l=YULAKE,[a,b]=T(l.x,l.z);g.beginPath();g.ellipse(a,b,l.rx/sc,l.rz/sc,0,0,7);g.fill();}for(const c of YUCUT){const[a,b]=T(c.x0,c.z0),[d,e]=T(c.x1,c.z1);g.fillRect(a,b,Math.max(1,d-a),Math.max(1,e-b));}
@@ -355,7 +358,8 @@ const YUHALL={map:'Yunhai',motto:'it was here a minute ago',
    {t:'The bamboo reserve',w:'Green light, and paths to be quiet on',s:'Leave the bike and walk. It creaks a bit in the wind. That\'s the bamboo.',icon:'sight',find:/^Bamboo reserve/},
    {t:'The Manhe rafts',w:'A slow river, with boats on it',s:'Rafts and cormorant boats, going where the river goes, at the speed it goes there. Watch from the landing.',icon:'harbour',find:/^Manhe raft landing/},
    {t:'Taowan potteries',w:'The long kiln by the lake',s:'They stack the pots outside. The good ones are to sell. The very good ones have a crack in, and they keep those.',icon:'sight',find:/^Taowan potteries/},
-   {t:'Heron Walk',w:'Flat, wet on both sides',s:'A path along the edge of the lake, through the reeds. The herons will see you long before you see them.',icon:'sight',find:/^Heron Walk/}]};
+   {t:'Heron Walk',w:'Flat, wet on both sides',s:'A path along the edge of the lake, through the reeds. The herons will see you long before you see them.',icon:'sight',find:/^Heron Walk/},
+   {t:'The Garden of Idle Paws',w:'Five pandas, and everybody who lives round them',s:'A walled garden off the Y1, west of Lanshu. Breakfast\'s at ten and tea\'s at three, by the clock. Take the little book round and get it stamped.',icon:'sight',find:/^The Garden of Idle Paws/}]};
 
 addLand({k:'yunhai',name:'Yunhai',...YUB,inland:true,flag:[0x8e1f22,0xf3e8cf,0x2f6a5c],raw:yuRaw,ground:yuGround,colour:yuColour,top:1800,ownSigns:true,fw:yuFw,farS:125,
   edge:(x,z)=>{const e=yuEdge(x,z);if(e<34)return e;yuRaw(x,z);return YUF.e<14||yuTerr(x,z)!==null?0:e;},water:yuWater,hall:YUHALL,bars:x=>!yuVisaOk()&&x>YUWALL&&bodyX()<YUWALL,open:()=>yuVisaOk()||Math.abs(bodyX()-56000)<700,closed:'"Yunhai is at the end of the road, and it likes a visa. The officer at the gate will do you one."',
