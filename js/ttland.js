@@ -40,9 +40,9 @@ TILE_HOOKS.push({*build(ti,tj){const ox=ti*TILE,oz=tj*TILE;if(ox>-4000||ox<-1380
 /* ---- 3. rope rails, wherever the ground falls away beside a road or a trail ---- */
 const TTBARR=new Map();
 ttLater(function*(){for(const r of TTROADS){if(!['dirt','trail','b','a'].includes(r.cls)||r.taper)continue;for(const s of[-1,1]){yield;
-    const need=r.pts.map((p,i)=>{if(i%12===0&&p.x>-4000)return false;const at=e=>groundH(p.x-p.tz*s*(r.half+e),p.z+p.tx*s*(r.half+e));return p.y-at(4.5)>2.1||p.y-at(9)>4.6;}),
+    const need=r.pts.map((p,i)=>{if(i%12===0&&p.x>-4000)return false;const at=e=>groundH(p.x-p.tz*s*(r.half+e),p.z+p.tx*s*(r.half+e));return p.y-at(4.5)>2.1||p.y-at(9)>4.6;});yield;const
       open=r.pts.map((p,i)=>{const x=p.x-p.tz*s*(r.half+1.3),z=p.z+p.tx*s*(r.half+1.3),q=roadAt(x,z,p.y);if(p.ford||i<2&&r.name!=='Lake Trail'||i>r.n-3)return false;return!(q&&q.r!==r&&q.d<q.r.half+1.6);});
-    const f=need.map((_,i)=>{if(!open[i])return false;for(let k=-3;k<=3;k++)if(need[i+k])return true;return false;});
+    const f=need.map((_,i)=>{if(!open[i])return false;for(let k=-3;k<=3;k++)if(need[i+k])return true;return false;});yield;
     for(let i=0;i<r.n;i++){if(!f[i])continue;let j=i;while(j<r.n-1&&f[j+1])j++;if(j-i>=2)for(let k=i+1;k<=j;k++){const a=r.pts[k-1],b=r.pts[k],o=r.half+1.15;ttTile(TTBARR,(a.x+b.x)/2,(a.z+b.z)/2,{r,k,s,z:k===j});
         const ax=a.x-a.tz*s*o,az=a.z+a.tx*s*o,bx=b.x-b.tz*s*o,bz=b.z+b.tx*s*o;addRect((ax+bx)/2,(az+bz)/2,.16,Math.hypot(bx-ax,bz-az)/2+.25,Math.atan2(bx-ax,bz-az),Math.min(a.y,b.y)-2.5,Math.max(a.y,b.y)+3);}
       i=j;}}}

@@ -20,7 +20,7 @@ plateau at 200 m with the canyon in it, and jungle from about x -10500 on. Mount
 | townhall | -3411, -9088 | 76 | 24 x 20 | the town hall, facing south over the market |
 | guesthouse | -3310, -8790 | 77 | 22 x 20 | a guest house. T2 is on its east side |
 | market | -3411, -9012 | 77 | 28 x 25 | built on: stalls, sails, a cistern |
-| station | -5600, -5285 | 81 | 62 x 46 | the ranger station. Only a gate over the start of the loop so far |
+| station | -5600, -5285 | 81 | 62 x 46 | built on: the ranger station (hall at -5630, -5262), trucks. The truck's road crosses the yard: keep clear x -5650 to -5565, z -5297 to -5287, and the south east quarter |
 | huts1 to huts6 | round the Kiroto Loop | | 20 x 20 each | hut homes, 30 to 60 m off the trail |
 | viewpoint | -9446, -9740 | 206 | 33 x 24 | rope rail along the west edge; keep the view north clear |
 | putin | -9592, -10262 | 97.3 | 16 x 20 | the beach by the plunge pool, at the bottom of The Stair: kayaks go in here |
@@ -30,7 +30,7 @@ plateau at 200 m with the canyon in it, and jungle from about x -10500 on. Mount
 | approach | -14300, -11360 | 124 | 15 x 340 | dead straight, due north, to the pyramid. The trail runs up the middle |
 | pyramid | -14300, -11800 | 124 | 104 x 104 | the pyramid. Entrance on the south side |
 | bridgeE, bridgeW | -9490 / -9690, -9420 | 206 | 11 x 9 | the ends of the bridge |
-Waterholes: TTHOLES, at (-6950,-2600) and (-4850,-2350). Nothing grows on a site: ttSiteAt(x,z,margin) says if you're on one.
+Waterholes: TTHOLES, at (-6950,-2600), (-4850,-2350) and a small one below the ranger station (-5668,-5152). Nothing grows on a site: ttSiteAt(x,z,margin) says if you're on one.
 Numbers used by co-op or saved games must not depend on what's been built yet.
 
 ## The river: TTRIV
@@ -49,3 +49,19 @@ Streams cross three trails as fords. Add a road at the END of TTLINESR so nothin
 radioAir() is 0 to 1: full to Halumeca, thinning to nothing by x -8300, back at Kiroto Gate and on the high spots. The phone's bars follow it. FX.tt and FX.ttj: how far into
 Tortanya and into the jungle you are. In the jungle the fog is close (1 km, 200 m in the morning mist), so anything meant to be seen from far off there won't be.
 Never tint one InstancedMesh that shares its material with an untinted one (three.js r128 throws): the marker posts have TTPOSTM for that.
+
+# The animals and the safari
+- js/ttwild.js: what they look like. TwSoft (on DmSoft, js/dmsoft.js), one coat shader for all with real walking (knees), necks, ears, trunks. TWK lists the kinds: size,
+  how many are drawn at each of three levels of detail and how far each reaches, coats. twPut(kind, animal, how far it looks) draws one; call it from TWDRAW.
+- js/ttherds.js: who's where. TTHERD is the list of rounds; twRoundOf turns one into a list of moments for each animal; thAt(a, twT()) is where it is. All from the clock,
+  so nothing is sent. Reactions (shy, nosy, the cross elephant) are a few metres on top, on each rider's own computer. thNear(x,z,r,twT()): what's near a spot.
+  To add a herd: a line at the END of TTHERD (its number seeds its sums). A round that's walking over 85% of the time wants more days or fewer stops.
+  TWH.solid=false lets you walk through them. A new building in the savanna that's in TTSITES is walked round by itself.
+- js/ttjungle.js: TWJ.S, 27 trees with a bough over the trails: monkeys, toucans, sloths, tree frogs, macaws, morphos, leafcutter ants, and the jaguar (5 to 7, 18 to 20, and
+  some afternoons on a bough). Tapirs at the fords are herds. No radio call or map mark gives any of it away.
+- js/ttsafari.js: the station (TWST), Pim and Odalo, the truck (TWS, vehicle 'w' in DMRD, six seats) and the lost calf (TWC). The truck's whole drive is worked out from the
+  moment it left, which is all that's sent. TWSAY is what Odalo says. The route: Kiroto Loop, Rangers' Cut (a new trail across the middle), Kiroto Loop, 7.5 to 8.7 minutes.
+- js/ttbook.js: always loaded. The book's two regions (TWBK), its rewards (£600, £900), the binoculars (TWBIN, twFov).
+- js/dmcarry.js: always loaded. DMRD, being carried by anything that moves, for any country (it used to be in dmboat.js). DMRD.near: things to use on foot. DMRD.more: a few
+  characters of your own in the co-op message.
+- Saves: lm-twbook, lm-twbin, lm-twcalf. Sounds wanted: tools/sounds/waiting-ttwild.json; until they come twVoice makes something up.
