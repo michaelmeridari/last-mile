@@ -126,6 +126,8 @@ function nvClimb(r,C){const was=r.pts.slice(),near=c=>{const[x,z]=WP(c);let b=0,
     cv=new THREE.CatmullRomCurve3(C.map(c=>{const[x,z]=WP(c);return new THREE.Vector3(x,c[2],z);}),false,'centripetal'),n=(C.length-1)*4;cv.arcLengthDivisions=C.length*12;
   for(const l of DG.values())for(let k=l.length-2;k>=0;k-=2)if(l[k]===r)l.splice(k,2);DONE.splice(DONE.indexOf(r),1);
   r.pts.splice(a+1,b-a-1,...cv.getSpacedPoints(n).slice(1,n).map(v=>({x:v.x,y:v.y,z:v.z,ped:false,br:false,hp:false})));remeasure(r);const e=a+n,P_=r.pts;
+  /* it comes round into the old road: no corner where they meet */
+  {const m=14,A=P_[e-m],B=P_[e],F=P_[e+2],l=Math.hypot(F.x-B.x,F.z-B.z),D=B.s-A.s,bx=(F.x-B.x)/l,bz=(F.z-B.z)/l;for(let i=1;i<m;i++){const p=P_[e-m+i],t=(p.s-A.s)/D,t2=t*t,t3=t2*t,h0=2*t3-3*t2+1,h1=(t3-2*t2+t)*D,h2=3*t2-2*t3,h3=(t3-t2)*D;p.x=h0*A.x+h1*A.tx+h2*B.x+h3*bx;p.z=h0*A.z+h1*A.tz+h2*B.z+h3*bz;}remeasure(r);}
   for(let i=a-2;i<=e+2;i++){const p=P_[i],f=P_[i-3],g=P_[i+3];p.k=Math.acos(clamp(f.tx*g.tx+f.tz*g.tz,-1,1))/(g.s-f.s);p.cv=Math.sign(f.tx*g.tz-f.tz*g.tx);p.t=nvRaw(p.x,p.z);}
   for(let i=a+1;i<e;i++){if(P_[i].k<.022)continue;let j=i,t=0;while(j<e&&P_[j].k>.016){t+=P_[j].k*NVSTEP;j++;}if(t>1.9)for(let q=i;q<=j;q++)P_[q].hp=true;i=j;}
   for(let i=a+1;i<e;i++)P_[i].lim=P_.slice(i-10,i+11).some(p=>p.hp||p.k>.012)?50:80;markDone(r);NVWAS.push([r,was,P_,a,b,e]);}
