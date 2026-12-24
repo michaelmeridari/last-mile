@@ -18,7 +18,7 @@ function dmrdOn(k,seat,x){if(P.job&&P.job.at==='hand'){toast('Put the parcel dow
   DMR.on={dmv:DMRD.kinds[k],k,seat,t:0,look:0,lookP:0,sy:FT.yaw,sp:FT.pitch,b:[c.x,c.y,c.z,FT.yaw,FT.pitch],...x};FT.hop=0;for(const q in keys)keys[q]=false;sfx('step-wood',.5);$('prompt').classList.toggle('low',k!=='b');return true;}
 /* out of it, to x,z facing yaw */
 function dmrdOff(x,z,yaw,y){const o=dmrdMine();if(!o)return;const p=rig.position.clone(),a=rig.rotation.y+head.rotation.y;dmrdLeave();FT.x=x;FT.z=z;FT.yaw=yaw;FT.pitch=0;FT.y=surfaceH(x,z,y===undefined?99:y);FT.stair=FT.lx=FT.lz=undefined;DMRD.land={p,a,t:0};sfx('step-wood',.45);}
-function dmrdLeave(){const o=dmrdMine();if(!o)return;DMR.on=null;$('prompt').classList.remove('low');rig.rotation.x=rig.rotation.z=0;leanG.rotation.set(0,0,0);if(MYSELF){MYSELF.walk.sit=false;MYSELF.walk.g.rotation.set(0,FT.yaw,0);}if(o.dmv.gone)o.dmv.gone(o);}
+function dmrdLeave(){const o=dmrdMine();if(!o)return;DMR.on=null;$('prompt').classList.remove('low');rig.rotation.x=rig.rotation.z=0;leanG.rotation.set(0,0,0);if(MYSELF){dmrdLetGo(MYSELF.walk);MYSELF.walk.torso.visible=true;MYSELF.walk.sit=false;MYSELF.walk.g.rotation.set(0,FT.yaw,0);}if(o.dmv.gone)o.dmv.gone(o);}
 /* wrapped round whatever's in DMR: nothing at first, and Festamar's own once that has come (dmboat.js asks again then, since dmrides.js puts its own in) */
 function dmrdWrap(){if(DMR.tick&&DMR.tick.dmrd)return;const R={tick:DMR.tick||(()=>{}),prompt:DMR.prompt||(pr=>pr),use:DMR.use||(()=>false),b:DMR.b||(()=>false),out:DMR.out||(()=>null),heard:DMR.heard||(q=>q&&typeof q==='object'?{r:-1,i:0,h:0,y:-1,a:null,s:null}:null)};Object.assign(DMR,{
   tick(dt,live){const o=dmrdMine();if(o){DMR.on=null;R.tick(dt,live);DMR.on=o;}else R.tick(dt,live);dmrdTick(dt,live);},
@@ -35,7 +35,7 @@ function dmrdTick(dt,live){dmrdHush();
   /* steer first, then put things where they are, then look: any other way round and you're a frame ahead of your own hands */
   {const o=dmrdMine();if(o&&P.foot)o.dmv.drive(o,dt,live);}for(const k in DMRD.kinds){const K=DMRD.kinds[k];if(K.near())K.tick(dt,live);else if(K.shut)K.shut();}
   let o=dmrdMine();if(o&&(!P.foot||P.inside||SK.held||SLD.held||CINE.sit||HM.cur||o.fx!==undefined&&!SHF.work&&Math.hypot(FT.x-o.fx,FT.z-o.fz)>6))dmrdLeave();
-  for(const m of COOP.mates.values()){const q=m.s.foot&&m.s.dm&&m.s.dm.v,c=m.walk;if(!q){if(m.dmV){m.dmV=null;c.g.rotation.set(0,m.fyaw,0);}continue;}const K=DMRD.kinds[q.k];if(!K.near())continue;K.mate&&K.mate(m,q,dt);if(q.up){m.dmV=null;continue;}K.seat(q.i,_dvO);m.dmV=K;c.sit=c.lie=0;K.pose(c,q.i);if(m.wv>0&&c.head){c.wr[0].set(-.42+.08*Math.sin(FX.time.value*9),1.45,-.12);courierArm(c,0,bend(c.sho[0],c.wr[0],ARM[0],ARM[1],c.pole.set(-.9,-.3,.2),c.j));}
+  for(const m of COOP.mates.values()){const q=m.s.foot&&m.s.dm&&m.s.dm.v,c=m.walk;if(!q){if(m.dmV){m.dmV=null;dmrdLetGo(c);c.g.rotation.set(0,m.fyaw,0);}continue;}const K=DMRD.kinds[q.k];if(!K.near())continue;K.mate&&K.mate(m,q,dt);if(q.up){m.dmV=null;continue;}K.seat(q.i,_dvO);m.dmV=K;c.sit=c.lie=0;dmrdLetGo(c);K.pose(c,q.i);if(m.wv>0&&c.head){c.wr[0].set(-.42+.08*Math.sin(FX.time.value*9),1.45,-.12);courierArm(c,0,bend(c.sho[0],c.wr[0],ARM[0],ARM[1],c.pole.set(-.9,-.3,.2),c.j));}
     c.g.position.copy(_dvO.p);c.g.quaternion.copy(_dvO.q);m.fx=_dvO.p.x;m.fy=_dvO.p.y;m.fz=_dvO.p.z;_dvE.setFromQuaternion(_dvO.q,'YXZ');m.fyaw=_dvE.y;}
   o=dmrdMine();if(o)dmrdCarry(o,dt,live);else if(DMRD.land){const L=DMRD.land,k=smooth(0,.6,L.t+=dt);if(k<1&&P.foot&&Math.hypot(L.p.x-FT.x,L.p.z-FT.z)<12){rig.position.lerpVectors(L.p,_dvV.copy(rig.position),k);rig.rotation.y=turn_(L.a,FT.yaw,k);}else DMRD.land=null;}}
 function dmrdCarry(o,dt,live){const K=o.dmv,w=MYSELF&&MYSELF.walk;o.t+=dt;o.age=(o.age||0)+dt;
@@ -44,10 +44,15 @@ function dmrdCarry(o,dt,live){const K=o.dmv,w=MYSELF&&MYSELF.walk;o.t+=dt;o.age=
   K.seat(o.seat,_dvO);const k=smooth(0,.9,o.t),b=o.b;_dvE.setFromQuaternion(_dvO.q,'YXZ');const yaw=_dvE.y,pitch=_dvE.x*VIEWK.k,roll=_dvE.z*(W.horizon?.2:.55)*VIEWK.k,E=K.eye;_dvV.set(E[0],E[1],E[2]).applyQuaternion(_dvO.q).add(_dvO.p);
   if(k<1)_dvV.set(lerp(b[0],_dvV.x,k),lerp(b[1],_dvV.y,k)+.2*Math.sin(k*Math.PI),lerp(b[2],_dvV.z,k));rig.position.copy(_dvV);rig.rotation.y=k<1?turn_(b[3],yaw,k):yaw;leanG.rotation.x=pitch*k;leanG.rotation.z=roll*k;head.rotation.set(o.lookP+(k<1?b[4]*(1-k):0)+(K.tip||0)*k,o.look,0);
   if(K.fov){camera.fov=K.fov(o);camera.updateProjectionMatrix();}rig.updateMatrixWorld();
-  if(w){w.sit=w.lie=0;K.pose(w,o.seat,true);w.g.position.copy(_dvO.p);w.g.quaternion.copy(_dvO.q);w.g.visible=k>.6;}
+  if(w){w.sit=w.lie=0;dmrdLetGo(w);/* looking right round, you'd be looking down your own collar */w.torso.visible=Math.abs(o.look)<1.75;K.pose(w,o.seat,true);w.g.position.copy(_dvO.p);w.g.quaternion.copy(_dvO.q);w.g.visible=k>.6;}
   FT.x=o.fx=_dvO.p.x;FT.z=o.fz=_dvO.p.z;FT.y=_dvO.p.y;FT.yaw=o.sy=yaw+o.look;FT.pitch=o.sp=o.lookP;FT.hop=0;FT.held=!!keys[' '];
   if(live&&Math.abs(o.look)>.02&&performance.now()-lastLook2>900&&K.ahead&&K.ahead(o))o.look*=Math.exp(-dt*3);}
 let lastLook2=0;addEventListener('mousemove',()=>{lastLook2=performance.now();});
+/* hand i shut round something at p that runs along ax (the way the thumb points), in the body's own space. Ask every frame, in pose(): it lets go by itself */
+const _hoY=new THREE.Vector3(),_hoZ=new THREE.Vector3(),_hoM=new THREE.Matrix4();
+function dmrdLetGo(c){if(c&&c.hoF)for(const f of c.hoF)f.visible=false;}
+function dmrdHold(c,i,p,ax){const id=c.kit.look[3],s=i?1:-1,k=c.fp?1.16:1.08,P1=c.pole||(c.pole=_V(0,0,0));let h=c.hoF;if(!h||h.id!==id){if(h)for(const m of h)c.g.remove(m);h=c.hoF=[0,1].map(()=>{const m=new THREE.Mesh(skFist(id),courierMat);m.frustumCulled=false;c.g.add(m);return m;});h.id=id;}
+  _hoY.subVectors(c.sho[i],p);_hoY.y-=.22;_hoY.addScaledVector(ax,-_hoY.dot(ax)).normalize();_hoZ.crossVectors(ax,_hoY);const f=h[i];f.quaternion.setFromRotationMatrix(_hoM.makeBasis(_hoZ,ax,_hoY));f.scale.set(s,1,1);f.visible=true;c.wr[i].copy(p).addScaledVector(_hoY,.105);c.mitt[i].visible=false;P1.set(s*.75,-.75,.15);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*k,ARM[1]*k,P1,c.j));f.position.copy(c.wr[i]).addScaledVector(_hoY,-.105);}
 /* hands on a wheel turned by a, its middle at c, r across, leaning back by t; feet out in front */
 function dmrdWheel(c,mid,r,a,t,feet,lean){courierSit(c);if(lean!==undefined)courierTrunk(c,0,.50,.10,lean,0,0);const ct=Math.cos(t),st=Math.sin(t),p=c.pole||(c.pole=_V(0,0,0));for(const i of[0,1]){const s=i?1:-1,q=a+(s>0?0:Math.PI)+s*.25,u=Math.cos(q)*r,v=Math.sin(q)*r;c.wr[i].set(mid[0]+u,mid[1]+v*ct,mid[2]-v*st+.03);p.set(s*.8,-.6,.35);c.mitt[i].visible=true;courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*(c.fp?1.12:1.05),ARM[1]*(c.fp?1.12:1.05),p,c.j));if(feet)c.an[i].set(s*feet[0],feet[1],feet[2]);}if(feet)courierLegs(c,feet[3]===undefined?.35:feet[3]);if(c.head)c.head.rotation.set(-.02,-a*.25,0);}
 /* a loop that goes while it's asked for: engines */
