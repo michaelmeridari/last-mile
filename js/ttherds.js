@@ -4,7 +4,7 @@
    both riders see the same zebra under the same tree. What they do about you (step aside for a loud bike, come and look at somebody who's
    standing still, a cross elephant) is a few metres on top of that, worked out on each rider's own computer from where both of you are.
      TTHERD        the rounds: {k, n, v (m/s), days, at:[stop, hour it gets there], stops:[[where, share of the resting time, what they do], ...]}
-                   where: a site's name (just outside it), 'pan0' to 'pan2' (a waterhole's edge), or [km east, km north]
+                   where: a site's name (just outside it), 'pan0' to 'pan2' (a waterhole's edge), [km east, km north], or a spot o metres off a trail
      thAt(a,t)     where animal a is at time t (twT()), whether or not it's drawn: TWN.x, .z, .yaw, .mv, .act, .d
      thNear(x,z,r,t)  what's within r of a spot: [{h, a, d}], nearest first, one a herd
      TWH.solid     false: they don't stop you */
@@ -12,24 +12,25 @@ const twT=()=>W.day*960+W.hour*40;
 const TWACT={walk:0,graze:1,drink:2,lie:3,browse:4,stand:5,soak:6,wade:7};
 const TWH={on:false,L:[],near:[],t:0,sc:0,R:[],trees:new Map(),still:0,lx:0,lz:0,call:9,charge:null,mate:new Map(),ms:0,solid:true};
 const TWPAN=['The Big Puddle','The Ladle','Breakfast'];
+const twBy=(r,at,side,o)=>({r,at,side,o});
 const TTHERD=[
   {k:'elephant',n:7,calf:2,v:2.0,days:3,at:[0,6.5],name:'the Big Puddle herd',stops:[['pan0',1.3,'drink'],['huts3',.9,'browse'],[[-6.95,4.02],.6,'browse'],['huts2',.8,'browse']]},
-  {k:'elephant',n:5,calf:2,v:2.0,days:3,at:[0,17],name:'the Breakfast herd',stops:[['pan2',1.3,'drink'],['huts1',1,'browse'],[[-6.36,4.06],1.1,'browse'],[[-5.26,4.62],.9,'browse']]},
-  {k:'giraffe',n:5,v:1.9,days:2,at:[0,7],stops:[['huts2',1.2,'browse'],[[-6.62,4.14],1,'browse'],['huts1',1,'browse']]},
+  {k:'elephant',n:5,calf:2,v:2.0,days:3,at:[0,17],name:'the Breakfast herd',stops:[['pan2',1.3,'drink'],['huts1',1,'browse'],[twBy('Rangers\' Cut',.36,-1,36),1.3,'browse'],[twBy('Kiroto Loop',.945,1,36),1.1,'browse']]},
+  {k:'giraffe',n:5,v:1.9,days:2,at:[0,7],stops:[['huts2',1,'browse'],[twBy('Rangers\' Cut',.17,1,38),1.3,'browse'],[twBy('Kiroto Loop',.085,-1,40),1.2,'browse']]},
   {k:'giraffe',n:4,v:1.9,days:3,at:[1,6.5],stops:[['huts6',1.2,'browse'],['pan1',.7,'drink'],[[-5.35,3.45],1,'browse']]},
   {k:'zebra',n:12,v:1.8,days:2,at:[0,7.5],stops:[['pan0',1,'drink'],['huts4',1.3,'graze'],[[-6.42,3.12],1,'graze']]},
-  {k:'zebra',n:10,v:1.8,days:2,at:[0,6.5],stops:[['pan2',.8,'drink'],['station',1,'graze'],[[-5.76,4.08],1.5,'graze']]},
+  {k:'zebra',n:10,v:1.8,days:2,at:[0,6.5],stops:[['pan2',.8,'drink'],['station',1,'graze'],[twBy('Rangers\' Cut',.70,1,34),1.8,'graze']]},
   {k:'zebra',n:8,v:1.8,days:2,at:[0,17.5],stops:[['pan1',.8,'drink'],['huts5',1.2,'graze'],[[-5.42,3.2],1.2,'graze']]},
   {k:'antelope',n:14,v:1.8,days:3,at:[0,17],stops:[['pan1',.7,'drink'],[[-4.42,3.05],1,'graze'],['huts6',1.2,'graze']]},
-  {k:'antelope',n:12,v:1.8,days:2,at:[0,8],stops:[['pan2',.6,'drink'],[[-5.99,4.95],1.2,'graze'],['huts1',1.2,'graze']]},
-  {k:'antelope',n:10,v:1.8,days:3,at:[0,6],stops:[['pan0',.7,'drink'],['huts3',1.3,'graze'],[[-6.79,4.05],1,'graze']]},
+  {k:'antelope',n:12,v:1.8,days:2,at:[0,8],stops:[['pan2',.6,'drink'],[twBy('Kiroto Loop',.05,1,30),1.4,'graze'],['huts1',1.2,'graze']]},
+  {k:'antelope',n:10,v:1.8,days:3,at:[0,6],stops:[['pan0',.7,'drink'],['huts3',1.3,'graze'],[twBy('Rangers\' Cut',.08,-1,30),1.3,'graze']]},
   {k:'warthog',n:4,v:2.6,days:1,at:[0,7],stops:[['huts5',1,'graze'],[[-5.66,2.12],1,'graze']]},
-  {k:'warthog',n:5,v:2.6,days:1,at:[0,9],stops:[['station',1,'graze'],['pan2',.7,'drink'],[[-5.42,5.02],.8,'graze']]},
-  {k:'warthog',n:4,v:2.6,days:1,at:[0,17],stops:[['huts2',1,'graze'],[[-7.02,4.72],1,'graze']]},
+  {k:'warthog',n:5,v:2.6,days:1,at:[0,9],stops:[['station',1,'graze'],['pan2',.7,'drink'],[twBy('Kiroto Loop',.965,-1,20),1.3,'graze']]},
+  {k:'warthog',n:4,v:2.6,days:1,at:[0,17],stops:[['huts2',1,'graze'],[twBy('Kiroto Loop',.175,1,18),1.4,'graze']]},
   {k:'ostrich',n:4,v:2.0,days:2,at:[0,8],stops:[['huts4',1,'graze'],[[-5.95,3.05],1,'graze'],[[-6.3,2.75],.7,'graze']]},
-  {k:'ostrich',n:3,v:2.0,days:2,at:[0,16],stops:[[[-5.3,4.35],1,'graze'],[[-4.95,4.55],1,'graze'],[[-5.05,4.25],1,'graze']]},
+  {k:'ostrich',n:3,v:2.0,days:2,at:[0,16],stops:[[twBy('Kiroto Loop',.905,-1,28),1.4,'graze'],[[-4.95,4.55],.6,'graze'],[twBy('Rangers\' Cut',.92,-1,28),1.4,'graze']]},
   /* the prides: flat out in the shade all day, up at dusk for a walk nobody else enjoys */
-  {k:'pride',n:9,v:1.5,days:1,at:[0,4.6],stops:[[[-6.15,3.905],3.6,'lie'],[[-5.96,3.74],.25,'stand'],[[-6.10,3.62],.3,'stand']]},
+  {k:'pride',n:9,v:1.5,days:1,at:[0,4.6],stops:[[twBy('Rangers\' Cut',.46,1,27),3.6,'lie'],[[-5.96,3.74],.25,'stand'],[[-6.10,3.62],.3,'stand']]},
   {k:'pride',n:6,v:1.5,days:1,at:[0,4.2],stops:[[[-6.74,2.96],3.2,'lie'],['pan0',.5,'drink'],[[-6.70,2.82],.3,'stand']]},
   {k:'hippo',n:6,v:.8,days:1,at:[1,20.5],pan:0,stops:[['in0',3.2,'soak'],['by0',1,'graze']]},
   {k:'hippo',n:4,v:.8,days:1,at:[1,20],pan:1,stops:[['in1',3.2,'soak'],['by1',1,'graze']]},
@@ -55,14 +56,14 @@ const twDry=(x,z,m)=>TTHOLES.every(w=>Math.hypot((x-w.x)/(w.rx+m),(z-w.z)/(w.rz+
 const twOpen=(x,z,m)=>ttEdge(x,z)>m&&!ttSiteAt(x,z,3)&&twDry(x,z,3);
 /* just outside a site, on the side that's furthest from the trail, but near enough to be looked at over breakfast */
 function twBeside(k){const s=TTSITES[k];let b=null,bs=-1e9;for(let i=0;i<24;i++){const a=i/24*6.2832,c=Math.cos(a),q=Math.sin(a),r=1/Math.max(Math.abs(c)/(s.hw+17),Math.abs(q)/(s.hd+17)),x=s.x+c*r,z=s.z+q*r;if(!twDry(x,z,12))continue;const v=Math.min(26,ttEdge(x,z))-Math.abs(groundH(x,z)-s.y)*3;if(v>bs){bs=v;b=[x,z];}}return b;}
-function twStop(q,h){if(Array.isArray(q))return{x:q[0]*1000,z:-q[1]*1000};if(TTSITES[q]){const[x,z]=twBeside(q);return{x,z};}
+function twStop(q,h){if(q.r){const R=TTJ[q.r],p=roadAlong(R,q.at*R.len);return{x:p.x-p.tz*q.side*q.o,z:p.z+p.tx*q.side*q.o,by:.62};}if(Array.isArray(q))return{x:q[0]*1000,z:-q[1]*1000};if(TTSITES[q]){const[x,z]=twBeside(q);return{x,z};}
   const i=+q.slice(-1),w=TTHOLES[i],y=TTHOLES.length;if(q[0]==='w'||q[0]==='i')return{x:w.x,z:w.z,pan:w};const a=twH(TTHERD.indexOf(h),i)*6.283;const r=twHoleR(w,a,.4)+(q[0]==='b'?9:5);return{x:w.x+Math.cos(a)*r,z:w.z+Math.sin(a)*r,pan:w,a};}
 /* somewhere to put your feet near a stop, the n-th place for the i-th animal */
 function twSpot(S,h,B,i,n,act){for(let k=0;k<9;k++){const u=twH(i*13+n*7+k*131,h.id*5+S.i),v=twH(n*11+k*37+i,h.id*9+S.i+50);
     if(act===TWACT.soak){const a=u*6.283,r=Math.sqrt(v)*.52;return[S.x+Math.cos(a)*S.pan.rx*r,S.z+Math.sin(a)*S.pan.rz*r];}
     if(act===TWACT.wade){const w=S.pan,a=(h.id*1.7+(u-.5)*1.5+i*.02)%6.283,r=twHoleR(w,a,-.10-.32*v);return[w.x+Math.cos(a)*r,w.z+Math.sin(a)*r];}
     if(act===TWACT.drink&&S.pan&&n%2===0){const a=S.a+(i-h.m/2)*Math.min(.30,2.6/h.m)+(u-.5)*.10,r=twHoleR(S.pan,a,.02)+B.len*.92+.15;return[S.pan.x+Math.cos(a)*r,S.pan.z+Math.sin(a)*r,Math.atan2(Math.cos(a),Math.sin(a))];}
-    const a=u*6.283,r=Math.sqrt(v)*B.R,x=S.x+Math.cos(a)*r,z=S.z+Math.sin(a)*r;if(twOpen(x,z,act===TWACT.lie?9:6))return[x,z];}return[S.x,S.z];}
+    const a=u*6.283,r=Math.sqrt(v)*B.R*(S.by||1),x=S.x+Math.cos(a)*r,z=S.z+Math.sin(a)*r;if(twOpen(x,z,act===TWACT.lie?9:6))return[x,z];}return[S.x,S.z];}
 function*twRoundOf(h){const B=TWB[h.k],T=h.days*960,S=h.stops.map(([q,w,act],i)=>({...twStop(q,h),w,act:TWACT[act],i})),n=S.length;h.m=h.n;h.T=T;h.S=S;yield;
   /* the walk from each to the next, in short pieces, bent round water and people's yards */
   for(let i=0;i<n;i++){const a=S[i],b=S[(i+1)%n],L=Math.hypot(b.x-a.x,b.z-a.z),m=n>1?Math.max(1,Math.round(L/22)):0;a.way=[];let px=a.x,pz=a.z;a.len=0;const nx=(b.z-a.z)/(L||1),nz=-(b.x-a.x)/(L||1),bow=(twH(h.id,i+70)-.5)*L*.22;
