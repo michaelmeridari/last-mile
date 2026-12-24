@@ -294,14 +294,14 @@ const yuMorning=(h,day)=>Math.max(smooth(3.6,5.4,h)*smooth(9.6,7.9,h)*[1,.92,1,.
 /* ---- colours: soft green, bamboo litter, grey stone. The shader in terrain.js (yunh) works it over ---- */
 const _yuc=new THREE.Color();
 function yuColour(x,z,h,sl,C){const n=vnoise(x/95,z/95),m=vnoise(x/330+4,z/330),q=vnoise(x/31+9,z/31);yuRaw(x,z);const wet=YUF.wet,lake=YUF.lake,go=YUF.gorge;
-  C.setRGB(.215,.315,.125);_yuc.setRGB(.30,.375,.165);C.lerp(_yuc,smooth(.35,.8,m));_yuc.setRGB(.17,.265,.115);C.lerp(_yuc,smooth(.55,.85,n)*.6);
+  C.setRGB(.222,.302,.132);_yuc.setRGB(.30,.375,.165);C.lerp(_yuc,smooth(.35,.8,m));_yuc.setRGB(.17,.265,.115);C.lerp(_yuc,smooth(.55,.85,n)*.6);
   if(x<62200){const p=smooth(760,1050,h);if(p>0){_yuc.setRGB(.455,.40,.215);C.lerp(_yuc,p*.85);_yuc.setRGB(.36,.37,.19);C.lerp(_yuc,p*.5*q);}}
   if(h>900&&x>62000){_yuc.setRGB(.30,.34,.24);C.lerp(_yuc,smooth(900,1200,h)*.7);}
   {const b=yuBamboo(x,z);if(b>0){_yuc.setRGB(.335,.285,.155);C.lerp(_yuc,b*.8);}}
   if(wet>0){_yuc.setRGB(.40,.385,.29);C.lerp(_yuc,wet*(.35+.4*q));}if(go>0){_yuc.setRGB(.30,.31,.27);C.lerp(_yuc,go*.8);}
   if(lake>0){_yuc.setRGB(.24,.27,.20);C.lerp(_yuc,smooth(0,12,lake));}
   {const d=yuPeakAt(x,z);if(d<40){_yuc.setRGB(.30,.31,.27);C.lerp(_yuc,smooth(40,0,d)*.7);}}
-  {const t=Math.hypot(x-67000,z+28500);if(t<900){_yuc.setRGB(.34,.345,.27);C.lerp(_yuc,smooth(900,500,t)*.6);}}}
+  for(const[a,b,R]of[[67000,-28450,1000],[66300,-23950,600],[71880,-25250,300]]){const t=Math.hypot(x-a,z-b);if(t<R){_yuc.setRGB(.395,.375,.305);C.lerp(_yuc,smooth(R,R*.72,t)*(.55+.45*smooth(.35,.6,q)));}}}
 /* how the shader's told what stands on the hillside: -.30 nothing, down to -.46 tea, up to -.14 rice */
 const yuFw=(x,z)=>{yuRaw(x,z);const a=yuRice0(x,z);if(a>0)return-.3+.16*a*yuFieldOk(x,z);const t=yuTea0(x,z);if(t>0)return-.3-.16*t*yuFieldOk(x,z);const p=yuField(x,z);return p>0?-.3+.16*p:-.3;};
 

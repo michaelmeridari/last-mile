@@ -229,6 +229,8 @@ vec3 tort(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.
    contours: f runs from -.30, nothing, up to -.14, rice in steps, and down to -.46, rows of tea */
 vec3 yunh(vec3 c,vec2 w,float y,vec3 N,float px,float f){float st=1.-N.y,nr=smoothstep(.5,.08,px),md=smoothstep(2.2,.4,px),a=vn(w*.029),b=vn(w*.17+3.),d=vn(w*.9+7.),e=vn(w*4.3),g=vn(w*11.);
   c*=.80+.20*a+.18*b+((d-.5)*.26)*md+((e-.5)*.32+(g-.5)*.22)*nr;c=mix(c,vec3(.36,.36,.16)*(.8+.4*d),smoothstep(.62,.82,vn(w*.34+19.)*.6+b*.4)*.45*md);
+  /* under the bamboo, sun through the leaves */
+  if(y<640.){float bm=smoothstep(.012,.05,c.r-c.g)*(1.-uNight)*(1.-uRain);vec2 u=w+vec2(sin(uTime*.31),cos(uTime*.23))*.25;c*=1.+bm*(-.30+.95*smoothstep(.50,.72,vn(u*.62)*.55+vn(u*1.9+3.)*.45));}
   vec2 q=vec2(abs(N.x)>abs(N.z)?w.y:w.x,y);float cr=vn(q*vec2(.24,.035)+a*3.),fi=vn(q*vec2(1.1,.7)),dk=vn(q*vec2(.55,.022)+11.);
   vec3 rock=mix(vec3(.37,.375,.355),vec3(.62,.61,.565),cr*.75+fi*.25)*(.80+.28*d);rock=mix(rock,vec3(.17,.18,.175),smoothstep(.56,.80,dk)*.75);rock=mix(rock,vec3(.55,.41,.28),smoothstep(.70,.88,vn(q*vec2(.08,.05)+5.))*.45);
   rock=mix(rock,vec3(.17,.25,.09)*(.7+.7*fi),smoothstep(.50,.72,vn(q*vec2(.13,.17)+2.)*.6+b*.4));
