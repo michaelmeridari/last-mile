@@ -88,7 +88,7 @@ for(const b of[...MAPDATA.borders,...LBORDERS]){const FROM=b.from||'Aldmoor';con
   let cw,off=[];if(b.to==='Norvale'){cw=new THREE.Group();scene.add(cw);for(const e of[1,-1]){const B=makeBooth({w:1.85,d:1.35,body:0x243a5a,trim:0xefe8d6,roof:0xe8812a,door:0x1b2c46,band:0xe8812a,snow:true,mug:e>0?0xf0d060:0xe8812a,look:{kind:'coat',top:e>0?0x7a2434:0x243a5a,leg:0x1c2230,hair:0x1c2230,skin:e>0?.2:.6,size:1,phase:e>0?0:2}}),[x,z]=W2(e*(H+NVBO),0),ry=rot-e*Math.PI/2;
       B.g.position.set(x,p.y,z);B.g.rotation.y=ry;scene.add(B.g);cw.add(B.near);B.near.position.copy(B.g.position);B.near.rotation.y=ry;addRect(x,z,1.9,1.4,ry);addRoof(x,z,2.1,1.7,ry);const c=Math.cos(ry),q=Math.sin(ry),o=B.o;o.L=(X,Z)=>{const u=X-x,v=Z-z;return[u*c-v*q,u*q+v*c];};o.at=[x+o.x*c+o.z*q,p.y+o.y,z-o.x*q+o.z*c];off.push(o);
       /* what it is, over the glass, the way the traffic comes */
-      const sg=signBoard(e>0?'VISAS':'WELCOME HOME','#ffffff',e>0?'#8a2a3a':'#243a5a',e>0?1.7:2.6,.40,0,[]);sg.position.set(0,2.86,1.42);cw.children[cw.children.length-1].add(sg);}}
+      const sg=signBoard(e>0?'VISAS':'ALDMOOR','#ffffff',e>0?'#8a2a3a':'#243a5a',e>0?1.7:2.6,.40,0,[]);sg.position.set(0,2.86,1.42);cw.children[cw.children.length-1].add(sg);}}
   else{cw=crowd(BODY.coat,pplMat,2);cw.count=2;[[H+1.9,-5.2,2.6],[-H-1.9,4.6,-.5]].forEach(([lx,lz,y],i)=>{const[x,z]=W2(lx,lz),o={look:{kind:'coat',top:0x243a5a,leg:0x1c2230,hair:0x1c2230,skin:.2+i*.4,size:1,phase:i*2},x,y:groundH(x,z)+.05,z,yaw:rot+y,home:rot+y};off.push(o);putPerson(cw,i,o.look,x,o.y,z,o.yaw,0,3);});scene.add(cw);}
   POSTS.push({from:b.from,land:Object.values(LANDS).find(L=>L.name===b.to)||null,x:p.x,z:p.z,y:p.y,tx,tz,H,arms,to:b.to,cw,m,off,W2,rot});
   if(b.to==='Norvale')visaBoard(g=>scene.add(g),W2,p.y,rot,H);}
