@@ -12,7 +12,7 @@ const HOMES=[
   {k:'kestrel',b:'kestrel',lv:0,name:'The Net Loft',where:'Kestrel Bay',price:5500,wall:2,about:'Harbour cottage with a blue door, close to the ferry'},
   {k:'farm',b:'farm',lv:0,name:'Hawthorn Farm',where:'Larchwood',price:7800,wall:3,about:'Hidden in the woods at the end of its own lane, with a yard, a barn, sheep, Highland cows and a tractor'},
   {k:'flat10',b:'tower',lv:1,name:'Flat 10A, Skylark House',where:'Aldbury',price:8500,wall:4,about:'One bedroom and a balcony, ten floors up'},
-  {k:'flat24',b:'tower',lv:2,name:'The top flat, Skylark House',where:'Aldbury',price:14500,wall:0,about:'The whole of the 24th floor, and all of Aldmoor to look at'},...NVHOMES,...DMHOMES,...THHOMES,...YUHOMES];   /* only ever add to the end: riders' bits are counted along this list */
+  {k:'flat24',b:'tower',lv:2,name:'The top flat, Skylark House',where:'Aldbury',price:14500,wall:0,about:'The whole of the 24th floor, and all of Aldmoor to look at'},...NVHOMES,...DMHOMES,...THHOMES,...YUHOMES,OBHOME];   /* only ever add to the end: riders' bits are counted along this list */
 const HWALLS=[['Chalk white',0xe9e3d4],['Sage',0xa9b79a],['Duck egg',0xa8c4c2],['Mustard',0xd3a94c],['Terracotta',0xc98463],['Blush',0xdcb3a4],['Slate blue',0x6f8499],['Forest',0x4c6a55]];
 const HBLD=[],HDRS=[];   /* the buildings; every door leaf in all of them */
 /* what's yours, kept in this browser: {own:Set of k, home:k or '', walls:{k:i}, owe: what's left on a mortgage} */
@@ -184,9 +184,11 @@ function*buildLevelG(B,li){
   /* the thickness of the floor above, round the stairwell */
   if(S&&!li&&!S.open){const y0=ch-.01,y1=S.yb-S.ya+.03,c=0xe6dfce;b.st(5);hFace(b,'x',S.z0,-1,S.x0,S.x1,y0,y1,c);hFace(b,'x',S.z1,1,S.x0,S.x1,y0,y1,c);hFace(b,'z',S.x0,1,S.z1,S.z0,y0,y1,c);hFace(b,'z',S.x1,-1,S.z1,S.z0,y0,y1,c);}
   for(const w of L.walls){const T=w.t||(w.out?.3:.12),H=w.h||[],SK=L.trim||0xe9e4d8;
+    /* a side wall reaches round to the outer face of the front and back ones, or there's a slit up every corner */
+    const cn=(u,d)=>{if(w.out&&w.ax==='z'&&w.ea===undefined)for(const q of L.walls)if(q.out===d&&q.ax==='x'&&w.at>q.a-.7&&w.at<q.b+.7){const f=q.at+d*(q.t||.3)/2,e=(f-u)*d;if(e>.01&&e<.65)return f;}return u+d*(d<0?w.ea||0:w.eb||0);};
     const xs=[];for(const r of L.rooms)xs.push(...(w.ax==='x'?[r.x0,r.x1]:[r.z0,r.z1]));
     for(const s of[-1,1]){const p=w.at+s*T/2;
-      if(w.out===s){for(const[u0,u1,y0,y1]of hCut(w.a-(w.ea||0),w.b+(w.eb||0),w.y0??0,w.top||ch,H))hFace(e,w.ax,p,s,u0,u1,y0,y1,B.wallC,[B.wallS,B.seed],[30,60],L.fy);continue;}
+      if(w.out===s){for(const[u0,u1,y0,y1]of hCut(cn(w.a,-1),cn(w.b,1),w.y0??0,w.top||ch,H))hFace(e,w.ax,p,s,u0,u1,y0,y1,B.wallC,[B.wallS,B.seed],[30,60],L.fy);continue;}
       for(const[u0,u1,y0,yy]of hCut(w.a,w.b,0,hi,H,xs)){const m=(u0+u1)/2,r=roomAt(w.ax==='x'?m:p+s*.1,w.ax==='x'?p+s*.1:m);if(!r)continue;const top=r.open||ch;if(y0>=top-.001)continue;const y1=Math.min(yy,top);const D=w.fin?null:r.dado,F=w.fin||r.wall;
         const put=(a,c,f)=>{if(c-a<.005)return;b.st(f[0]);hFace(b,w.ax,p,s,u0,u1,a,c,f[1]);};
         if(D){const d=r.dh||1.0;put(y0,Math.min(y1,d),D);put(Math.max(y0,d),y1,F);if(y0<=d&&y1>d){b.st(0);hBox(b,w.ax,p,p+s*.02,u0,u1,d,d+.05,SK);}}else put(y0,y1,F);

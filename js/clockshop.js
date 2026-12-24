@@ -10,7 +10,7 @@ const CKOWN={w:false,c:new Set()};
 try{const o=JSON.parse(localStorage.getItem('lm-clocks')||'{}');CKOWN.w=o.w===1;if(Array.isArray(o.c))for(const h of HOMES)if(o.c.includes(h.k))CKOWN.c.add(h.k);}catch(_){}
 const ckSave=()=>{try{localStorage.setItem('lm-clocks',JSON.stringify({w:CKOWN.w?1:0,c:[...CKOWN.c]}));}catch(_){}};
 const CKHANG={selkie:[0,-2.70,1.75,-1.2,Math.PI/2],brannock:[0,-2.70,1.75,-1.0,Math.PI/2],kestrel:[0,-2.2,1.8,.5,Math.PI/2],farm:[0,-2.55,1.8,.6,-Math.PI/2],flat10:[1,-5.54,1.8,7.1,Math.PI/2],flat24:[2,-3.94,1.8,2.85,Math.PI/2],
-  canary:[0,1.9,1.6,.8,-Math.PI/2],clock:[1,1.19,1.75,1.15,-Math.PI/2],stillwater:[0,-2.14,1.7,.6,Math.PI/2],abendrot:[0,2.84,1.85,4.8,-Math.PI/2],dmflat:[1,3.73,1.75,-.6,-Math.PI/2],dmtrullo:[0,3,1.6,1.3,-Math.PI/2],dmwhite:[0,4.5,1.75,1.5,-Math.PI/2],dmvilla:[0,-2.94,1.8,2,Math.PI/2]};
+  canary:[0,1.9,1.6,.8,-Math.PI/2],clock:[1,1.19,1.75,1.15,-Math.PI/2],stillwater:[0,-2.14,1.7,.6,Math.PI/2],abendrot:[0,2.84,1.85,4.8,-Math.PI/2],dmflat:[1,3.73,1.75,-.6,-Math.PI/2],dmtrullo:[0,3,1.6,1.3,-Math.PI/2],dmwhite:[0,4.5,1.75,1.5,-Math.PI/2],dmvilla:[0,-2.94,1.8,2,Math.PI/2],obertrab:[0,2.53,1.75,4.35,-Math.PI/2]};
 
 /* ---- faces, hands, pendulums, birds. An item: {x,y,z,rot, R: size of the dial, off: how far it stands out, st: 0 Roman 1 plain, pend:[y,out,length], bird:[y,out]} ---- */
 let _ckG=null;function ckGeos(){if(_ckG)return _ckG;const G=_ckG={},hand=(l,w,z)=>{const q=new GB(),C=0x1b1917;q.quad([-w,-l*.2,z],[w,-l*.2,z],[w*.9,l*.72,z],[-w*.9,l*.72,z],C);q.tri([-w*1.9,l*.70,z],[w*1.9,l*.70,z],[0,l,z],C);q.tube([0,0,z-.004],[0,0,z+.02],.07,.06,10,0xa8843c,true);return q.build();};
