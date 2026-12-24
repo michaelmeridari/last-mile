@@ -70,8 +70,8 @@ const _wv=new THREE.Vector3();let _look={},_wild=0;
 /* in plain view, near the middle of what you're looking at, for a moment */
 function sighting(kind,x,y,z,dt){if(_look[kind]===undefined)_look[kind]=0;const d=Math.hypot(x-camera.matrixWorld.elements[12],z-camera.matrixWorld.elements[14]);if(d>WILD_SEEN[kind][1]*(1+zoomF*1.2))return;_wv.set(x,y,z).project(camera);if(_wv.z>1||Math.abs(_wv.x)>.75||Math.abs(_wv.y)>.8)return;
   _look[kind]+=dt;if(_look[kind]<.5)return;_look[kind]=-60;const first=!WBOOK[kind];WBOOK[kind]=(WBOOK[kind]||0)+1;try{localStorage.setItem('lm-wild',JSON.stringify(WBOOK));}catch(_){}
-  if(first){note('Wildlife book','Spotted: '+WILD_SEEN[kind][0].toLowerCase()+'. '+Object.keys(WILD_SEEN).filter(k=>WBOOK[k]).length+' of '+Object.keys(WILD_SEEN).length+' so far');}}
-const wildBook=()=>Object.entries(WILD_SEEN).map(([k,[n]])=>`<div class="row"><span>${WBOOK[k]?n:'<span class="dim">Not spotted yet</span>'}</span><b>${WBOOK[k]?WBOOK[k]+' time'+(WBOOK[k]>1?'s':''):''}</b></div>`).join('')+petBook();
+  if(first&&!(typeof TWBK!=='undefined'&&TWBK[kind])){note('Wildlife book','Spotted: '+WILD_SEEN[kind][0].toLowerCase()+'. '+Object.keys(WILD_SEEN).filter(k=>WBOOK[k]).length+' of '+Object.keys(WILD_SEEN).length+' so far');}}
+const wildBook=()=>Object.entries(WILD_SEEN).filter(([k])=>!TWBK[k]).map(([k,[n]])=>`<div class="row"><span>${WBOOK[k]?n:'<span class="dim">Not spotted yet</span>'}</span><b>${WBOOK[k]?WBOOK[k]+' time'+(WBOOK[k]>1?'s':''):''}</b></div>`).join('')+petBook();
 
 function updateSea(dt,live){
   const px=bodyX(),pz=bodyZ(),on=pz>-5200&&px>22500&&px<29500;if(!on){if(_wild){_wild=0;for(const s of SWIM)s.m.visible=false;}return;}_wild=1;

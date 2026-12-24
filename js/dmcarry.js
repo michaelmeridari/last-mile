@@ -6,7 +6,10 @@
      the others; heard(string) what theirs mean, with .i the seat; mate(m,q,dt) a mate's in one; gone(o) you've got out
    DMR.on (sit.js) is what stops the rest of the game walking you about, so ours goes in there too, marked dmv, and Festamar's own scripts
    are shown an empty seat. In the co-op message it's DM.v, only there while you're in something. */
-const DMRD={kinds:{},land:null};
+const DMRD={kinds:{},land:null,near:[],more:{}};
+/* DMRD.near: fn() gives [what the line at the bottom says, what E does] or null: for things you can use on foot. DMRD.more.<letter>: {out(),heard(v)}, a few
+   characters of your own in the co-op message, there only while out() gives something (not r h t y s v: Festamar has those) */
+function dmrdSpot(){if(!P.foot||DMR.on||P.inside)return null;for(const f of DMRD.near){const s=f();if(s)return s;}return null;}
 const _dvO={p:new THREE.Vector3(),q:new THREE.Quaternion()},_dvV=new THREE.Vector3(),_dvE=new THREE.Euler(0,0,0,'YXZ'),_dvQ=new THREE.Quaternion(),_dvM=new THREE.Matrix4(),_dvS=new THREE.Vector3(1,1,1);
 const dmrdMine=()=>DMR.on&&DMR.on.dmv?DMR.on:null;
 /* three characters, for places: 0 to 753570 */
@@ -19,11 +22,11 @@ function dmrdLeave(){const o=dmrdMine();if(!o)return;DMR.on=null;$('prompt').cla
 /* wrapped round whatever's in DMR: nothing at first, and Festamar's own once that has come (dmboat.js asks again then, since dmrides.js puts its own in) */
 function dmrdWrap(){if(DMR.tick&&DMR.tick.dmrd)return;const R={tick:DMR.tick||(()=>{}),prompt:DMR.prompt||(pr=>pr),use:DMR.use||(()=>false),b:DMR.b||(()=>false),out:DMR.out||(()=>null),heard:DMR.heard||(q=>q&&typeof q==='object'?{r:-1,i:0,h:0,y:-1,a:null,s:null}:null)};Object.assign(DMR,{
   tick(dt,live){const o=dmrdMine();if(o){DMR.on=null;R.tick(dt,live);DMR.on=o;}else R.tick(dt,live);dmrdTick(dt,live);},
-  prompt(pr,live){const o=dmrdMine();if(!o)return R.prompt(pr,live);if(!live)return'';const s=o.dmv.say(o);return s===undefined?pr:s;},
-  use(){const o=dmrdMine();if(!o)return R.use();return o.t<.6||o.dmv.use(o)!==false;},
+  prompt(pr,live){const o=dmrdMine();if(!o){const q=live&&DMRD.near.length?dmrdSpot():null;return q?q[0]:R.prompt(pr,live);}if(!live)return'';const s=o.dmv.say(o);return s===undefined?pr:s;},
+  use(){const o=dmrdMine();if(!o){const q=DMRD.near.length?dmrdSpot():null;if(q){if(q[1])q[1]();return true;}return R.use();}return o.t<.6||o.dmv.use(o)!==false;},
   b(){const o=dmrdMine();if(!o)return R.b();if(!SHF.work)o.dmv.use(o,true);return true;},
-  out(){const o=dmrdMine();if(!o)return R.out();DMR.on=null;const s=R.out()||{};DMR.on=o;const v=o.dmv.out(o);if(v)s.v=o.k+c1(o.seat)+v;return Object.keys(s).length?s:null;},
-  heard(q){const o=R.heard(q);if(o)o.v=null;if(o&&typeof q.v==='string'&&DMRD.kinds[q.v[0]]){const K=DMRD.kinds[q.v[0]],i=d1(q.v,1);if(i<K.n){const h=K.heard(q.v.slice(2,60),i);if(h){h.k=q.v[0];h.i=i;o.v=h;}}}return o;}});DMR.tick.dmrd=true;}
+  out(){const o=dmrdMine(),A=q=>{for(const k in DMRD.more){const v=DMRD.more[k].out();if(v)(q=q||{})[k]=v;}return q;};if(!o)return A(R.out());DMR.on=null;const s=A(R.out()||{});DMR.on=o;const v=o.dmv.out(o);if(v)s.v=o.k+c1(o.seat)+v;return Object.keys(s).length?s:null;},
+  heard(q){const o=R.heard(q);if(o)o.v=null;if(o)for(const k in DMRD.more)o['_'+k]=q[k]===undefined?null:DMRD.more[k].heard(q[k]);if(o&&typeof q.v==='string'&&DMRD.kinds[q.v[0]]){const K=DMRD.kinds[q.v[0]],i=d1(q.v,1);if(i<K.n){const h=K.heard(q.v.slice(2,60),i);if(h){h.k=q.v[0];h.i=i;o.v=h;}}}return o;}});DMR.tick.dmrd=true;}
 dmrdWrap();
 /* mates in a vehicle of this kind: [{m, v}] */
 const dmrdMates=k=>{const L=[];for(const m of COOP.mates.values())if(m.s.foot&&m.s.dm&&m.s.dm.v&&m.s.dm.v.k===k)L.push({m,v:m.s.dm.v});return L;};

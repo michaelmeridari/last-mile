@@ -17,8 +17,8 @@ const TTMT={x:-13000,z:-17600,R:5600,h:1980};      /* the mountain nobody's in a
 const TTLAKE={x:-11700,z:-7000,rx:560,rz:470,y:82};
 const TTHIGH=[[-4750,-11300,38,300],[-7500,-1050,36,300],[-8750,-6300,20,240],[-11050,-10650,52,330],[-13720,-10950,50,310]].map(([x,z,h,r])=>({x,z,h,r}));
 const TTKOP=[[-1700,-11200,24,260],[-5900,-7800,30,230],[-6500,-11900,28,260],[-3300,-4900,26,250],[-5000,-700,34,300],[-2300,-2300,22,260],[-7000,-14600,40,380],[-4200,-15800,36,360],[-9000,-3200,22,280]];
-/* water that stands: the two waterholes */
-const TTHOLES=[{x:-6950,z:-2600,rx:40,rz:29},{x:-4850,z:-2350,rx:33,rz:26}];
+/* water that stands: the two waterholes, and the small one below the ranger station's veranda */
+const TTHOLES=[{x:-6950,z:-2600,rx:40,rz:29},{x:-4850,z:-2350,rx:33,rz:26},{x:-5668,z:-5152,rx:30,rz:21}];
 /* the second waterfall: the middle of its pool. The cliff's to the north, and there's a way round behind the water */
 const TTCUR={x:-12900,z:-10100,y:0,drop:27,r:19,lip:7};
 const ttWild=(x,z)=>x>-9000?0:smooth(0,1000,-10080+260*gnoise(z/1500,3.5)+1300*gnoise(z/3300+5,1.5)*smooth(1900,4600,Math.abs(z+9000))+90*gnoise(z/330,9.5)-1500*smooth(-10900,-12700,z)-x);
@@ -249,4 +249,4 @@ addLand({k:'tortanya',name:'Tortanya',...TTB,flag:[0x1d6f74,0xf0c04a,0xb24a2a],r
   stuck(){const x=bodyX(),z=bodyZ();if(x<-5200){let b=null,bd=1e12;for(const r of TTROADS)if(!r.rope)for(let i=4;i<r.n-4;i+=3){const p=r.pts[i],d=(p.x-x)**2+(p.z-z)**2;if(d<bd&&!p.ford){bd=d;b=p;}}return!!b&&dmDrop(b.x,b.z,Math.atan2(-b.tx,-b.tz),b.y);}
     const l=LOCS.find(l=>l.depotName==='Halumeca Depot'),c=l&&COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-l.x,c.cz-l.z)<60);return!!l&&dmDrop(c?c.cx:l.x,c?c.cz:l.z,c?Math.atan2(-c.s.ox,-c.s.oz):l.yaw,l.y);},
   plate:[0x1f7a48,0xf4f1e6],roads:tortanyaRoads,plots:()=>ttPlots(),row:()=>null,
-  files:['js/ttland.js','js/tttown.js'],stubs:{updateTortanya(){}}});
+  files:['js/ttland.js','js/tttown.js','js/ttwild.js','js/ttherds.js'],stubs:{updateTortanya(){}}});

@@ -69,7 +69,7 @@ addEventListener('wheel',e=>{if(!started||paused||boardOpen||phoneOpen)return;e.
   limStep(e.deltaY<0?1:-1);
 },{passive:false});
 canvas.addEventListener('auxclick',e=>{if(e.button===1)P.limiter=0;});
-addEventListener('mousemove',e=>{if(!started||paused)return;if(locked||dragging){if(P.foot){FT.yaw-=e.movementX*.0028;FT.pitch=clamp(FT.pitch-e.movementY*.0024,-1.2,1.2);return;}lookYaw=clamp(lookYaw-e.movementX*.0028,-2.2,2.2);lookPitch=clamp(lookPitch-e.movementY*.0024,-.7,.6);lastLook=performance.now();}});
+addEventListener('mousemove',e=>{if(!started||paused)return;if(locked||dragging){if(P.foot){const q=twAim();FT.yaw-=e.movementX*.0028*q;FT.pitch=clamp(FT.pitch-e.movementY*.0024*q,-1.2,1.2);return;}lookYaw=clamp(lookYaw-e.movementX*.0028,-2.2,2.2);lookPitch=clamp(lookPitch-e.movementY*.0024,-.7,.6);lastLook=performance.now();}});
 $('go').onclick=()=>{COOP.inAt=Date.now();toHotel();started=true;$('startOv').hidden=true;tryLock();initAudio();canvas.focus?.();};
 $('resume').onclick=()=>{setPause(false);tryLock();};
 /* full screen, from the pause menu. Hidden where the page isn't allowed to (some embedded views) */
