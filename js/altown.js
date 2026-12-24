@@ -90,6 +90,10 @@ alLater(function*(){for(const w of ALWELL){const b=new GB(true);b.fd=[0,0,0,0];A
 alLater(function*(){for(const T of ALTOWNS){const L=[];for(const b of ALBLD)if(b.town===T.name&&b.k!=='shed'){const s=Math.sin(b.rot),c=Math.cos(b.rot),d=b.d/2+.6;L.push([b.x+s*d,groundH(b.x+s*d,b.z+c*d),b.z+c*d,.36,b.rot]);}
     if(!L.length)continue;const im=new THREE.InstancedMesh(poolG,poolMat,L.length);im.frustumCulled=false;im.renderOrder=2;L.forEach(([x,y,z,s,r],i)=>{_fo.position.set(x-T.x,y+.03,z-T.z);_fo.rotation.set(0,r,0);_fo.scale.set(s,1,s);_fo.updateMatrix();im.setMatrixAt(i,_fo.matrix);});im.position.set(T.x,0,T.z);alStat(im,T.x,T.z,1500);POOLS.add(im);yield;}});
 
+/* and a few lamps on posts at the springs, for whoever's still in there after dark */
+alLater(()=>{const S=ALSITES.spring,b=new GB(true),L=[[-7,8],[9,8],[-22,-4],[22,-8],[-3,-19]];b.fd=[0,0,0,0];for(const[x,z]of L){b.tube([x,-.6,z],[x,2.5,z],.06,.05,7,0x6e5a44,true);ALK.lamp(b,x,2.35,z+.28);addCirc(S.x+x,S.z+z,.12);}const m=new THREE.Mesh(b.build(),alMat);m.position.set(S.x,S.y,S.z);alStat(m,S.x,S.z,1500);
+  const im=new THREE.InstancedMesh(poolG,poolMat,L.length);im.frustumCulled=false;im.renderOrder=2;L.forEach(([x,z],i)=>{_fo.position.set(x,.32,z-1);_fo.rotation.set(0,0,0);_fo.scale.set(.75,1,.75);_fo.updateMatrix();im.setMatrixAt(i,_fo.matrix);});im.position.set(S.x,S.y,S.z);alStat(im,S.x,S.z,1300);POOLS.add(im);});
+
 /* ---- signs: dark blue on ochre, with a line round the edge ---- */
 function alBoard(rows,w,h,o){o=o||{};const t=canTex(512,Math.round(512*h/w),(g,W,H)=>{const bg=o.bg||'#d9a441',fg=o.fg||'#1c2c5c';g.fillStyle=bg;g.fillRect(0,0,W,H);for(let i=0;i<4;i++){g.fillStyle='rgba(90,60,20,'+(.03+.03*(i%2))+')';g.fillRect(0,H*i/4,W,H/4-2);}g.strokeStyle=fg;g.lineWidth=9;g.strokeRect(13,13,W-26,H-26);
     let x0=34;if(o.k){const s=Math.min(118,H*.42);g.fillStyle=fg;g.beginPath();g.moveTo(30,30);g.lineTo(30+s*1.25,30);g.lineTo(30+s*1.25,30+s*.8);g.lineTo(30+s*.625,30+s*1.05);g.lineTo(30,30+s*.8);g.fill();g.fillStyle=bg;g.textAlign='center';g.textBaseline='middle';g.font='900 '+s*.58+'px Rubik, sans-serif';g.fillText(o.k,30+s*.625,34+s*.42);x0=44+s*1.25;}
