@@ -212,7 +212,7 @@ function shiftEye(dt){for(const j of JOBS_)if(j.close&&j.late)j.late(dt);const W
 /* a bib apron over whatever you're wearing, and the delivery bag on its hook */
 const _apr={};
 /* kind: a job's `bib`. 'blue' is the garages', with a spanner on it; without one it's the pizzerias' red */
-function shiftApron(c,on,kind){kind=kind||'';if(!on){if(c.apron&&c.apron.visible){c.apron.visible=false;if(c.bag)c.bag.visible=true;}return;}if(c.bag)c.bag.visible=false;const f=c.kit.look[0];
+function shiftApron(c,on,kind){kind=kind||'';if(!on){if(c.apron&&c.apron.visible){c.apron.visible=false;if(c.bag)c.bag.visible=!packOf(c.kit.look).none;}return;}if(c.bag)c.bag.visible=false;const f=c.kit.look[0];
   if(!c.apron||c.apron.userData.f!==f+kind){if(c.apron)c.torso.remove(c.apron);let g=_apr[f+kind];if(!g){const p=new Tint(),T=BUILDS[f].T,A=new THREE.Color(kind?0x2c4f7c:0x8f2f24),B=new THREE.Color(0xf0e6d0),on=(x,y,o)=>pkOn(T,x,y,o);
       pkPatch(p,(u,v)=>on(u*lerp(.150,.085,smooth(.42,.80,v)),lerp(-.045,.345,v),.016),10,10,A);pkPatch(p,(u,v)=>{const y=lerp(-.36,-.045,v);return[u*lerp(.185,.150,v),y,-lerp(.178,.150,v)*Math.sqrt(1-.30*u*u)];},10,4,A);
       pkPatch(p,(u,v)=>on(u*.085,lerp(.333,.346,v),.0175),6,1,B);if(kind){const M=new THREE.Color(0xb8c0c8),bar=(a,b,w)=>pkPatch(p,(u,v)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l;return on(lerp(a[0],b[0],v)-u*w*nx,lerp(a[1],b[1],v)-u*w*ny,.0190);},1,4,M);bar([-.020,.196],[.016,.238],.0052);bar([.010,.236],[.013,.254],.0045);bar([.016,.231],[.034,.236],.0045);bar([-.032,.189],[-.017,.200],.0085);

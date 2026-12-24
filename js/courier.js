@@ -101,16 +101,18 @@ function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=JACKETS[look[1]
     if(J.disc)for(const bk of[0,1]){/* a number in a circle, front and back */const cx=bk?0:-.078,cy=bk?.255:.278,R=bk?.068:.036,o=.0048;for(const[r,oo,t]of[[R,o,J.disc[0]],[R*.86,o+.0014,J.disc[1]]]){p.tone(t);const c=p.v(...on(cx,cy,oo,bk),0,0,bk?1:-1);for(let i=0;i<=20;i++){const a=i/20*6.28319;p.v(...on(cx+Math.cos(a)*r,cy+Math.sin(a)*r,oo,bk),0,0,bk?1:-1);if(i)p.i.push(c,c+i,c+i+1);}}
       const S=R*.42,D=(x0,y0,x1,y1)=>pkPatch(p,(u,v)=>on(cx+(bk?1:-1)*lerp(x0,x1,(u+1)/2)*S,cy+lerp(y0,y1,v)*S,o+.003,bk),1,1,J.disc[0]);D(-.5,.75,.5,1.05);D(.2,-1.05,.5,.9);}   /* a seven, for luck */
     if(J.stud)for(const s of[-1,1])for(let i=0;i<5;i++)p.geo(new THREE.SphereGeometry(.0042,6,5),C=>C.copy(MET),new THREE.Matrix4().setPosition(...on(s*(.070+i*.018),.412-i*.005,.003)));}
-  if(k==='bag'){ /* a square delivery bag, its straps lying over the shoulders */
-    const B_=(y,w,d0,d1)=>[[w,y,lerp(d0,d1,.5)],[w,y,d1-.018],[w-.018,y,d1],[-w+.018,y,d1],[-w,y,d1-.018],[-w,y,d0],[w,y,d0],[w,y,lerp(d0,d1,.5)]],M2=new THREE.Color(.52,.53,.55);
+  if(k==='bag'){ /* what's on your back (packs.js), its straps lying over the shoulders. 0 is the square delivery bag */
+    const PK=PACKS[look[11]||0]||PACKS[0],M2=PK.m||new THREE.Color(.52,.53,.55),S1=PK.s||C_LEA,S2=PK.s?PK.s.clone().multiplyScalar(.72):C_LEA2;if(PK.none)return p.build();
+    if(PK.c)packBody(p,PK,on,f);else{
+    const B_=(y,w,d0,d1)=>[[w,y,lerp(d0,d1,.5)],[w,y,d1-.018],[w-.018,y,d1],[-w+.018,y,d1],[-w,y,d1-.018],[-w,y,d0],[w,y,d0],[w,y,lerp(d0,d1,.5)]];
     pkSheet(p,[B_(.035,.140,.140,.262),B_(.040,.150,.134,.276),B_(.330,.150,.134,.276),B_(.332,.156,.130,.284),B_(.405,.156,.130,.284),B_(.420,.140,.138,.268),B_(.420,.0,.20,.20)],[C_ORG,C_ORG,C_LEA2,C_LEA2,C_LEA2,C_LEA2]);p.quad([-.14,.035,.14],[.14,.035,.14],[.14,.035,.262],[-.14,.035,.262],C_LEA2);
     p.box(-.108,.085,.274,.108,.225,.288,C_ORG,true);p.box(-.108,.200,.276,.108,.232,.292,C_LEA2,true);p.box(-.12,.268,.274,.12,.286,.280,C_CRM,true);p.box(-.012,.180,.288,.012,.206,.295,M2,true);
-    p.tube([-.035,.418,.165],[-.030,.448,.165],.006,.006,6,C_LEA2);p.tube([-.030,.448,.165],[.030,.448,.165],.006,.006,6,C_LEA2);p.tube([.030,.448,.165],[.035,.418,.165],.006,.006,6,C_LEA2);
+    p.tube([-.035,.418,.165],[-.030,.448,.165],.006,.006,6,C_LEA2);p.tube([-.030,.448,.165],[.030,.448,.165],.006,.006,6,C_LEA2);p.tube([.030,.448,.165],[.035,.418,.165],.006,.006,6,C_LEA2);}
     for(const s of[-1,1]){const W=.0185,pt=[];for(const[y,x]of[[.045,.140],[.10,.132],[.18,.124],[.26,.118],[.33,.112],[.385,.106]]){const g=y=>on(s*x*(f?.93:1),y,.0085);pt.push([g(y),0]);}
       const top=[[.424,-.066],[.444,-.034],[.449,0],[.444,.040],[.425,.082],[.390,.122],[.34,.137]].map(([y,z])=>[[s*.104*(f?.93:1),y+.004,z],1]);const all=pt.concat(top);
-      for(const[w,o,c]of[[W,0,C_LEA2],[W*.62,.0035,C_LEA]])pkSheet(p,all.map(([q,b],i)=>[-1,1].map(u=>{const e=Math.min(1,Math.max(0,(i-4)/3)),up=o*e,fw=o*(i<6?1-e:i>9?-1:0);return[q[0]+u*w,q[1]+up-(e>.9?Math.abs(s*q[0]+s*u*w-.075)*.22-.006:0),q[2]-fw];})),c,{open:true});
-      const e=f?.93:1;p.cbox(s*.125*e,.170,on(s*.125*e,.170,.013)[2],.044,.020,.008,M2,true);p.tube([s*.140*e,.050,on(s*.140*e,.050,.006)[2]],[s*.176,.045,.0],.008,.008,5,C_LEA);p.tube([s*.176,.045,0],[s*.140,.055,.14],.008,.008,5,C_LEA);}
-    pkPatch(p,(u,v)=>on(u*.108*(f?.93:1),.262+v*.016,.0105),8,1,C_LEA);p.cbox(0,.270,on(0,.270,.015)[2],.030,.024,.010,C_LEA2,true);}
+      for(const[w,o,c]of[[W,0,S2],[W*.62,.0035,S1]])pkSheet(p,all.map(([q,b],i)=>[-1,1].map(u=>{const e=Math.min(1,Math.max(0,(i-4)/3)),up=o*e,fw=o*(i<6?1-e:i>9?-1:0);return[q[0]+u*w,q[1]+up-(e>.9?Math.abs(s*q[0]+s*u*w-.075)*.22-.006:0),q[2]-fw];})),c,{open:true});
+      const e=f?.93:1;p.cbox(s*.125*e,.170,on(s*.125*e,.170,.013)[2],.044,.020,.008,M2,true);p.tube([s*.140*e,.050,on(s*.140*e,.050,.006)[2]],[s*.176,.045,.0],.008,.008,5,S1);p.tube([s*.176,.045,0],[s*.140,.055,.14],.008,.008,5,S1);}
+    pkPatch(p,(u,v)=>on(u*.108*(f?.93:1),.262+v*.016,.0105),8,1,S1);p.cbox(0,.270,on(0,.270,.015)[2],.030,.024,.010,S2,true);}
   if(k==='mitt'&&G.bare){const h=B.hand;pkHand(p,-1,0,.012,0,1.06*h,C_SKIN,C_SKIN.clone().multiplyScalar(.93),true);pkSheet(p,[[-.040,.0200,.0290],[-.010,.0225,.0290],[.020,.0245,.0285],[.050,.0270,.0300]].map(([y,w,d])=>pkRing(14,y*h,w*h,d*h,d*h)),C_SKIN);return p.build();}
   if(k==='mitt'){const h=B.hand,main=G.t?(x,y)=>y<-.113*h?C_SKIN:G.k===2?(Math.floor(y/.011)&1?G.b:G.a):G.a:G.k===2?(x,y)=>Math.floor(y/.011)&1?G.b:G.a:G.a,W=r=>r.map((q,i)=>i?q*h:q);
     if(G.gl)winterGaunt(p,G,h);if(G.mt){winterMitt(p,-1,0,.012,0,1.06*h,G);if(G.fur)return p.build();}else pkHand(p,-1,0,.012,0,1.06*h,main,G.k===2?undefined:G.c,true);pkSheet(p,[[-.034,.0215,.0310],[-.018,.0290,.0330],[.012,.0365,.0385],[.034,.0385,.0405]].map(W).map(([y,w,d])=>pkRing(14,y,w,d,d)),G.k===2?[G.b,G.a,G.b]:[G.b,G.b,G.b]);pkSheet(p,[[-.004,.0350,.0375],[.010,.0385,.0405]].map(W).map(([y,w,d])=>pkRing(14,y,w,d,d)),G.c);if(G.k!==2)p.cbox(-.018,-.050,0,.006,.034,.044*h,G.b,true);}
@@ -246,7 +248,7 @@ function courierKit(look,col,fp){const G={};for(const k of['upper','fore','thigh
   if(!fp){G.face=headGeo(look,col,look[8]&&!CAPS[look[8]].bare?'cap':'bare');G.shut=headGeo(look,col,'shut');if(H.shape==='open')G.under=headGeo(look,col,'lid');
     else{const p=new Tint();cLimb(p,[[-.112,.066,.070,.072],[-.160,.068,.072,.076],[-.20,.076,.074,.084]],16,JACKETS[look[1]].k);if(!HELMETS[look[4]].nohair)hairOn(p,CUTS[look[5]].k,new THREE.Color(HUES[look[6]].c),look[0]===1,'lid');G.under=p.build();}}
   return{G,look:look.slice(),open:H.shape==='open',bubble:!!H.bubble,dispose(){for(const k in G)G[k].dispose();}};}
-const bagGeo=f=>_cBag[f]||(_cBag[f]=courierGeo('bag',[f,0,0,0,0,0,0,0,0,0]));
+const bagGeo=(f,k)=>_cBag[f+2*(k||0)]||(_cBag[f+2*(k||0)]=courierGeo('bag',[f,0,0,0,0,0,0,0,0,0,0,k||0]));
 
 const _ca=new THREE.Vector3(),_cb=new THREE.Vector3(),_cc=new THREE.Vector3(),_cd=new THREE.Vector3(),_cm=new THREE.Matrix4(),_cY=new THREE.Vector3(),_cX=new THREE.Vector3(),_cZ=new THREE.Vector3();
 /* lay a limb from a to b, its front turned towards f */
@@ -279,7 +281,7 @@ function makeCourier(o){
   c.H=[_V(0,0,0),_V(0,0,0)];c.sho=[_V(0,0,0),_V(0,0,0)];c.wr=[_V(0,0,0),_V(0,0,0)];c.an=[_V(0,0,0),_V(0,0,0)];c.el=[_V(0,0,0),_V(0,0,0)];c.j=_V(0,0,0);
   dressCourier(c,kit);return c;}
 /* the same body in a different kit: the caller throws the old one away */
-function dressCourier(c,kit){const B=BUILDS[kit.look[0]];c.kit=kit;c.W=B.sho;c.Y=B.shy;c.g.traverse(m=>{const k=m.userData.k;if(k&&kit.G[k])m.geometry=kit.G[k];});if(c.bag)c.bag.geometry=bagGeo(kit.look[0]);if(c.bubble)c.bubble.visible=kit.bubble;skirtOn(c);return c;}
+function dressCourier(c,kit){const B=BUILDS[kit.look[0]];c.kit=kit;c.W=B.sho;c.Y=B.shy;c.g.traverse(m=>{const k=m.userData.k;if(k&&kit.G[k])m.geometry=kit.G[k];});if(c.bag)c.bag.geometry=bagGeo(kit.look[0],kit.look[11]);if(c.bubble)c.bubble.visible=kit.bubble;skirtOn(c);return c;}
 /* put the trunk on its hips, leaning by `lean` (radians, forwards) and turned by `tw`; the hips turn (py) and tip (pr) on their own */
 function courierTrunk(c,x,y,z,lean,tw,tr,py,pr){const br=Math.sin(FX.time.value*1.4+c.seed);
   c.torso.position.set(x,y,z);c.torso.rotation.set(-lean,tw||0,tr||0,'YXZ');c.torso.scale.set(1+.004*br,1,1+.013*br);c.pelvis.position.set(x,y-.02,z);c.pelvis.rotation.set(-lean*.25,py||0,pr||0,'YXZ');c.torso.updateMatrix();c.pelvis.updateMatrix();

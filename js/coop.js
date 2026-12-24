@@ -173,7 +173,7 @@ function updateMates(dt,live){
     if(s.horn!==s.hornSeen){if(s.hornSeen!==undefined&&live)beep(m,Math.floor(num(s.raw&&s.raw.hk,0,HORNS.length-1,0)));s.hornSeen=s.horn;}
     if(s.wave!==s.waveSeen){if(s.waveSeen!==undefined)m.wv=2.4;s.waveSeen=s.wave;}
     lidGoes(m.lid,s.foot,m.bk.g,s.inside&&s.room&&Math.hypot(s.fx-INN.x,s.fz-INN.z)<11?s.room:0);
-    m.seat.g.visible=!s.foot;m.walk.g.visible=s.foot;for(const h of m.bk.hands)h.visible=!s.foot;
+    m.seat.g.visible=!s.foot;m.walk.g.visible=s.foot;if(s.foot)packShow(m.walk,m.name,s.fx,s.fz);else m.seat.bag.visible=!packOf(s.look).none;for(const h of m.bk.hands)h.visible=!s.foot;
     if(!s.foot){courierRide(m.seat,m.bk,dt,Math.abs(s.v)<.6,m.wv>0);}
     else{if(Math.hypot(s.fx-m.fx,s.fz-m.fz)>15){m.fx=s.fx;m.fy=s.fy;m.fz=s.fz;}const f=1-Math.exp(-dt*10);m.fx+=(s.fx-m.fx)*f;m.fy+=(s.fy-m.fy)*f;m.fz+=(s.fz-m.fz)*f;m.fyaw=turn_(m.fyaw,s.fyaw,f);m.ph+=dt*6.4*Math.max(.001,s.walk);m.amp=lerp(m.amp,Math.min(1.35,s.walk*1.15),Math.min(1,dt*8));
       m.walk.dance=s.dance;m.walk.sit=s.sit;m.walk.lie=s.lie;
