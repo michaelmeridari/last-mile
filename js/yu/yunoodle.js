@@ -192,7 +192,7 @@ function ndDraw(it,V,mode,o){const ck=o.ck,p=ndDone(it,ck),bowl=mode==='bowl',bo
    Grey brick with an open timber front, a porch on red posts, lanterns, and a vent in the roof that never stops steaming */
 const NDK={id:'noodle',ready:false,sh:null,s:null,objs:new Map(),views:new Map(),q:[],guests:[],tkt:new Map(),tag:'',n:0,spot:null,meal:null,run:null,back:0,t:0,spec:null,said:0,sl:0,lad:'Little Rusk',out_:0,steps:null,tool:null};
 const ND_WIN=[[-5.4,1.45,1.0,2.12],[4.35,5.75,1.0,2.12]],ND_DOOR=[2.3,3.7,2.42],ND_H=3.62;
-function*ndOutside(K,g){const b=new GB(true),B=(...a)=>YUK.box(b,...a),hx=ND_HX,hz=ND_HZ,T=.3,W=YUC_.wood,H=ND_H;b.fd=[0,0,0,0];
+function*ndOutside(K,g){const b=new GB(true),B=(...a)=>YUK.box(b,...a),hx=ND_HX,hz=ND_HZ,T=.25,W=YUC_.wood,H=ND_H;b.fd=[0,0,0,0];
   B(-hx-.5,-.9,-hz-.5,hx+.5,-.015,hz+2.3,YUC_.stone,7,.3);B(ND_DOOR[0]-.3,-.9,hz+2.3,ND_DOOR[1]+.3,-.13,hz+2.75,YUC_.stone2,7,.2);
   B(-hx,-.1,-hz,hx,H,-hz+T,YUC_.brick,2,.31);for(const s of[-1,1])B(s<0?-hx:hx-T,-.1,-hz,s<0?-hx+T:hx,H,hz,YUC_.brick,2,.42);
   /* the front: brick to the sill, open above it, papered lattice over the openings */

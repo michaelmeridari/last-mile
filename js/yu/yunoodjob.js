@@ -2,7 +2,7 @@
    The light half, loaded with the game: who you'd be working for, the messages, the line on the phone and the badge on the map. It has to be here
    from the start because a job's number goes in the co-op message (shift.js). The building, the food and the work are in js/yu/yunoodle.js (NDK),
    fetched with the rest of Yunhai. It stands on YUSITES.noodles, facing south on to the street. */
-const NDW=typeof YUSITES==='undefined'||!YUSITES.noodles?null:(s=>({x:s.x,z:s.z+4.4,y:s.y+.12,t:9,way:{name:'The Long Answer, Lanshu',type:'noodle',x:s.x+2,z:s.z+16.5,y:s.y+.1}}))(YUSITES.noodles);
+const NDW=typeof YUSITES==='undefined'||!YUSITES.noodles?null:(s=>({x:s.x,z:s.z+4.4,y:s.y+.36,t:9,way:{name:'The Long Answer, Lanshu',type:'noodle',x:s.x+2,z:s.z+16.5,y:s.y+.1}}))(YUSITES.noodles);
 if(NDW){landFiles('yunhai',['js/yu/yunoodle.js'],{});
  PLK.noodle={name:'Noodle bar',near:'Noodles',col:'#a8261c',fg:'#f8e6bc',pri:3.4};
  PLG.noodle={f:'M3 11.800h18c0 4-2.200 6.500-5 7.600v1.400H8v-1.400c-2.800-1.100-5-3.600-5-7.600z',s:'M8.200 9.400c-1.200-1.600 1.200-2.600 0-4.400M12 9.400c-1.200-1.600 1.200-2.600 0-4.400M15.800 9.400c-1.200-1.600 1.200-2.600 0-4.400'};
