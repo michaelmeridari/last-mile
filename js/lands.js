@@ -127,6 +127,7 @@ function inlandHold(x,z,m,who){let res=null;for(const L of LANDX){if(!L.inland||
   return res;}
 /* like borderHold: where you end up. null if none of this concerns you */
 function landHold(x,z,m,who){for(const L of LANDX){if(L.inland)continue;const line=L.side>0?WB.x1:WB.x0,d=(x-line)*L.side,key=(who||'')+' '+L.k;if(who&&d<-30){LSIDE[key]=false;continue;}
+    if(Math.abs(d)<=14&&(z<L.z0-40||z>L.z1+40)){if(who)LSIDE[key]=false;continue;}      /* on that line, but nowhere near that country: you came round through another one, so which side you were on last time means nothing */
     const over=who&&Math.abs(d)<=14&&LSIDE[key]!==undefined?LSIDE[key]:d>0;if(!over&&z<L.z0-40||!over&&z>L.z1+40)continue;let hx=x,hz=z,s=over;
     if(who){const p=landPost(L,x,z),sg=over?1:-1,near=p&&Math.hypot(x-p.x,z-p.z)<p.H+30,M=near?m+1.9:m;
       if(d*sg<M){const a=near&&p.arms.find(a=>a.e===(over?-1:1)),[lx]=near?atLocal(p,x,z):[0];if(a&&a.k>.55&&lx*a.e>-.4&&Math.abs(lx)<p.H+.6){if(d*sg<0)s=!over;}else hx=line+L.side*sg*M;}
