@@ -117,7 +117,7 @@ function netCar(v,dt){const n=v.net,m=v.mesh.position,fx=-Math.sin(n.yaw),fz=-Ma
   const dx=n.x-m.x,dz=n.z-m.z;if(dx*dx+dz*dz>900)m.set(n.x,n.y,n.z);else{const k=1-Math.exp(-dt*8);m.x+=fx*n.v*dt;m.z+=fz*n.v*dt;m.x+=(n.x-m.x)*k;m.z+=(n.z-m.z)*k;}
   const oy=m.y;m.y+=(n.y-m.y)*(1-Math.exp(-dt*8));let d=n.yaw-v.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));v.yaw+=d*Math.min(1,dt*7);v.mesh.rotation.y=v.yaw;
   v.mesh.rotation.x=lerp(v.mesh.rotation.x,n.v>2?clamp((m.y-oy)/Math.max(.02,n.v*dt),-.2,.2):0,Math.min(1,dt*4));}
-const mateWhere=m=>{const d=Math.hypot(m.x-bodyX(),m.z-bodyZ());return m.s.pz||!awake(m.s)?'paused':d<40?'with you':d<1000?Math.round(d/10)*10+' m away':(d/1000).toFixed(1)+' km away';};
+const mateWhere=m=>{const d=Math.hypot((m.s.foot?m.fx:m.x)-bodyX(),(m.s.foot?m.fz:m.z)-bodyZ());return m.s.pz||!awake(m.s)?'paused':d<40?'with you':d<1000?Math.round(d/10)*10+' m away':(d/1000).toFixed(1)+' km away';};
 function crewIn(n){
   /* you both clocked on at once: whoever was second moves next door before Maud says hello */
   if(MSG.step===0){MSG.crewIn=n;for(const s of COOP.peers.values())if(s.room===P.room&&(s.inAt<COOP.inAt||s.inAt===COOP.inAt&&s.name<COOP.name)){P.room=0;toHotel();}return;}
