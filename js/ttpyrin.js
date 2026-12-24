@@ -10,7 +10,7 @@ const TYDSG={frogs:'frog',beam:'eye',swing:'leaf',up:'star',water:'fish',scales:
 const TYLCOL={frogs:0x9dff9a,beam:0xffe28a,swing:0xffa8c8,water:0x8ad8ff,scales:0xffb070};
 const TYORD=['frogs','beam','swing','water','scales'];
 const TYH={door:{},orb:{},dr:[],fly:[],bow:null,t:0,up:0};
-tyRoom('hall',tyFrame(0,0,0),[-16.4,16.4,-16.4,16.4,-4,22.5],{pri:-1,start:[0,0,8,0],look:{a:0x3c4648,ag:0x30281f,f:0x10171a,fd:.00016,moss:.75,water:[.03,.14,.13]},name:'The hall'});
+tyRoom('hall',tyFrame(0,0,0),[-16.4,16.4,-16.4,16.4,-4,22.5],{pri:-1,start:[0,0,8,0],look:{dim:1.15,a:0x586468,ag:0x4a3e30,f:0x141c1f,fd:.00012,moss:.75,water:[.03,.14,.13]},name:'The hall'});
 tyRoom('pass',tyFrame(TYSIDE.pass,16.4,0),[-7,7,-61.4,1.2,-6,9],{start:[0,0,-59,Math.PI],pri:1,look:{a:0x33383a,ag:0x2c241c,f:0x0c0e10,fd:.0005,moss:.85},water:null,name:'The way in'});
 /* a way through: from z0 to z1, hw either side of the middle, h tall, with ribs, and a floor */
 function tyCorr(R,b,z0,z1,hw,h,o){o=o||{};const y=o.y||0,X=o.x||0,w1=h*.66,c=TYC.st;b.st(0);const q=(...a)=>b.quad(...a,c),P=[[-hw,0],[-hw,w1],[-hw+.34,w1],[-hw+.34,h*.84],[-hw+.72,h*.84],[-hw+.72,h],[hw-.72,h],[hw-.72,h*.84],[hw-.34,h*.84],[hw-.34,w1],[hw,w1],[hw,0]];
@@ -52,7 +52,7 @@ function*tyBuildHall(){const R=TYB.hall,b=new TyB(),AP=14,HS=5.8,r=mulberry(33);
     for(const s of[-1,1]){let y=0;for(let i=0;i<3;i++){const w=.85+(i===1?.22:0),h=1.16;b.blk(s<0?-1.66-w:1.66,y+.01,z-.05,s<0?-1.66:1.66+w,y+h-.01,z+.42-i*.05,i%2?TYC.st2:TYC.pale,.09,true);y+=h;}b.sign(s<0?4:10,s*2.14,1.75,z+.36,.52,0,TYC.st,{f:.04,d:.02});}
     b.blk(-2.75,3.52,z-.05,2.75,4.22,z+.52,TYC.pale,.10,true);b.blk(-2.15,4.24,z-.05,2.15,4.62,z+.40,TYC.st2,.08,true);b.blk(-1.0,4.64,z-.05,1.0,6.4,z+.30,TYC.pale,.22,true);b.sign(TYDSG[k],0,5.52,z+.31,1.28,0,TYC.pale,{g:k==='pass'?0:TYORD.includes(k)?TYORD.indexOf(k)+2:k==='up'?7:8,f:.10,d:.05});
     /* the band high up */
-    b.blk(-HS,7.2,z-.05,HS,7.42,z+.34,TYC.pale,.06,true);b.blk(-HS,8.62,z-.05,HS,9.0,z+.44,TYC.pale,.09,true);for(let i=0;i<9;i++)b.sign([2,14,4,14,10,14,4,14,2][i],-4.96+i*1.24,8.02,z+.03,.82,0,i%2?TYC.st2:TYC.pale,{f:.10,d:.06,g:9});b.blk(-HS,0,z-.05,-2.9,.5,z+.22,TYC.dk,.08);b.blk(2.9,0,z-.05,HS,.5,z+.22,TYC.dk,.08);
+    b.blk(-HS,7.2,z-.05,HS,7.42,z+.34,TYC.pale,.06,true);b.blk(-HS,8.62,z-.05,HS,9.0,z+.44,TYC.pale,.09,true);for(let i=0;i<9;i++)b.sign([2,14,4,14,10,14,4,14,2][i],-4.96+i*1.24,8.02,z+.03,.82,0,i%2?TYC.st2:TYC.pale,{f:.10,d:.06,g:1});b.blk(-HS,0,z-.05,-2.9,.5,z+.22,TYC.dk,.08);b.blk(2.9,0,z-.05,HS,.5,z+.22,TYC.dk,.08);
     /* and a pillar on each corner, half in the wall */
     b.blk(-HS-.55,0,z-.7,-HS+.42,.9,z+.55,TYC.dk,.12);b.blk(-HS-.45,.9,z-.7,-HS+.30,6.5,z+.42,TYC.st2,.10);b.blk(-HS-.6,6.5,z-.7,-HS+.48,7.2,z+.62,TYC.pale,.14,true);yield;}
   b.m=null;const oct=(R0,y0,R1,y1,c,mt)=>{b.st(mt||0);b.turn(0,0,[[R0/Math.cos(Math.PI/8),y0],[R1/Math.cos(Math.PI/8),y1]],8,c,{a:Math.PI/8});};
@@ -73,11 +73,9 @@ function*tyBuildHall(){const R=TYB.hall,b=new TyB(),AP=14,HS=5.8,r=mulberry(33);
   for(let i=0;i<20;i++){const a=r()*6.283,q=2.6,l=2+r()*6,x=Math.cos(a)*q,z=Math.sin(a)*q;tyRoot(b,[[x,y+2.2,z],[x*1.05,y-l*.4,z*1.05],[x*1.15+(r()-.5),y-l,z*1.15+(r()-.5)]],.05+r()*.05,r()<.5?TYC.root:TYC.leaf);for(let k=0;k<3;k++)tyLeaves(b,x*1.08,y-l*r(),z*1.08,.7,4,r);}
   for(let i=0;i<8;i++){if(i%2)continue;const a=(i+.5)*Math.PI/4,s=Math.sin(a),c=Math.cos(a),at=(d,o,h)=>[s*d+c*o,h,c*d-s*o];for(let k=0;k<4;k++){const o=(r()-.5)*1.6;tyRoot(b,[at(14.4,o,9.4),at(14.1,o*1.2,6),at(14.3,o*1.4,3),at(13.6-r(),o*1.8,.6),at(12.4-r()*1.4,o*2.6,.0)],.12+r()*.12);}for(let k=0;k<9;k++){const p=at(13.9,(r()-.5)*2.2,1+r()*7.6);tyLeaves(b,...p,.8,4,r,{a:Math.atan2(-c,-s)});}
     /* mushrooms that give off a little light of their own */for(let k=0;k<6;k++){const p=at(13.2-r()*1.1,(r()-.5)*2.6,0),h=.12+r()*.3;b.st(7);b.tube(p,[p[0],h,p[2]],.02,.016,5,0xd8d0b0);b.st(5);b.turn(p[0],p[2],[[.10+h*.22,h-.02],[.07+h*.18,h+.06],[0,h+.10]],8,0x58d8a0);}tyLamp(R,...at(12.6,0,.7),0x58e0a8,5,.55);}
-  yield;tyTorches(R,b,[0,1,2,3,4,5,6,7].map(i=>{const a=(i+.5)*Math.PI/4,d=14.25;return[Math.sin(a)*d,3.2,Math.cos(a)*d,a+Math.PI,1.25];}),{r:13,k:1.25});tyMesh(R,b);
+  yield;tyTorches(R,b,[0,1,2,3,4,5,6,7].map(i=>{const a=(i+.5)*Math.PI/4,d=14.25;return[Math.sin(a)*d,3.2,Math.cos(a)*d,a+Math.PI,1.25];}),{r:16,k:1.6});tyMesh(R,b);
   {const g=new THREE.RingGeometry(8.4/Math.cos(Math.PI/8),9.5/Math.cos(Math.PI/8),8,1,Math.PI/8);g.rotateX(-Math.PI/2);const m=tyMesh(R,g,{w:1});m.position.y=-.08;m.updateMatrix();}
-  R.shaft=tyShaft(R,0,y+1.6,0,2.6,2.6,.9,.6,.4);R.shaft.r=20;R.shaft.y=7;R.shaft.k=1.0;tyMotes(R,-10,10,.5,12,-10,10,130,.55);yield;
-  /* the doors */
-  for(const k in TYH.door){const d=TYH.door[k],f=TYB[k].f,g=new TyB();g.st(0);g.blk(-1.6,0,-.24,1.6,3.6,.24,TYC.st2,.06,true);g.st(1);g.blk(-1.15,.35,.18,1.15,3.2,.34,TYC.pale,.10,true);g.sign(TYDSG[k],0,2.12,.345,1.3,0,TYC.pale,{f:.10,d:.04});for(let i=0;i<3;i++)g.sign(2,-.74+i*.74,.86,.345,.56,0,TYC.st,{f:.03,d:.02});g.st(6);g.blk(-1.02,1.24,.33,1.02,1.32,.37,TYC.teal,.01,true);d.m=tyMesh(R,g,{mv:1});d.m.position.set(f.x+f.si*1.2,0,f.z+f.co*1.2);d.m.rotation.y=f.a;d.bx=d.m.position.x;d.bz=d.m.position.z;yield;}
+  R.shaft=tyShaft(R,0,y+1.6,0,2.6,2.6,.9,.6,.4);R.shaft.r=24;R.shaft.y=8;R.shaft.k=1.7;tyMotes(R,-10,10,.5,12,-10,10,130,.55);yield;
   /* the four drums by the north door: they come up out of the floor once all five lights are home */
   {const f=TYB.up.f;for(let i=0;i<4;i++){const g=new TyB(),x=[-4.75,-3.15,3.15,4.75][i];g.st(1);for(let j=0;j<8;j++){const a=j*Math.PI/4,q=.66;g.sign(TYSIGN[j],Math.sin(a)*q*.924,1.25,Math.cos(a)*q*.924,.44,a,j%2?TYC.pale:TYC.st,{f:.035,d:.03});}g.turn(0,0,[[.72,.72],[.66,.80],[.66,.96]],8,TYC.st2,{a:Math.PI/8});g.turn(0,0,[[.66,1.54],[.70,1.60],[.70,1.86],[.34,2.02],[.20,2.22],[0,2.26]],8,TYC.st2,{a:Math.PI/8});g.turn(0,0,[[.62,.96],[.62,1.54]],8,TYC.dk,{a:Math.PI/8});
       const s=new TyB();s.st(1);s.turn(0,0,[[.92,0],[.92,.18],[.80,.24],[.76,.66],[.86,.72],[.86,.78],[0,.78]],12,TYC.dk);for(let k=0;k<=i;k++)s.ball((k-i/2)*.20,.46,.79,.065,.065,.04,TYC.gold);const gr=new THREE.Group();gr.position.set(f.x+x*f.co+4.0*f.si,-2.4,f.z-x*f.si+4.0*f.co);R.g.add(gr);const m=tyMesh(R,g,{mv:1,p:gr}),q=tyMesh(R,s,{mv:1,p:gr});const S=tyCyl(TYB.up,x,4.0,.86,-1,2.2,{on:()=>TYH.up>.3});TYH.dr.push({g:gr,m,q,a:0,S});
@@ -85,6 +83,9 @@ function*tyBuildHall(){const R=TYB.hall,b=new TyB(),AP=14,HS=5.8,r=mulberry(33);
   /* a glow for each light, where it'll sit */
   TYORD.forEach((k,i)=>{const a=TYH.a5(i),o=TYH.orb[k]={k,a,x:Math.sin(a)*1.95,y:3.35,z:Math.cos(a)*1.95,s:tyGlow(R,TYLCOL[k],1.5),l:tyLamp(R,Math.sin(a)*2,3.5,Math.cos(a)*2,TYLCOL[k],15,.7),on:0};o.s.position.set(o.x,o.y,o.z);o.s.visible=false;o.l.on=0;});
   R.ready=true;}
+/* the door slabs, once every room has its frame of one */
+function*tyBuildDoors(){const R=TYB.hall;
+  for(const k in TYH.door){const d=TYH.door[k],f=TYB[k].f,g=new TyB();g.st(0);g.blk(-1.6,0,-.24,1.6,3.6,.24,TYC.st2,.06,true);g.st(1);g.blk(-1.15,.35,.18,1.15,3.2,.34,TYC.pale,.10,true);g.sign(TYDSG[k],0,2.12,.345,1.3,0,TYC.pale,{f:.10,d:.04});for(let i=0;i<3;i++)g.sign(2,-.74+i*.74,.86,.345,.56,0,TYC.st,{f:.03,d:.02});g.st(6);g.blk(-1.02,1.24,.33,1.02,1.32,.37,TYC.teal,.01,true);d.m=tyMesh(R,g,{mv:1});d.m.position.set(f.x+f.si*1.2,0,f.z+f.co*1.2);d.m.rotation.y=f.a;d.bx=d.m.position.x;d.bz=d.m.position.z;yield;}}
 TYH.a5=i=>TYSIDE[TYORD[i]]+Math.PI;      /* each petal towards its own door */
 /* which sign drum i is showing: a scramble that goes with the run, and however often it's been turned */
 const tyDrum=i=>{const r=tyDice(4);let s=0;for(let k=0;k<=i;k++)s=k+1+Math.floor(r()*7);return(s+Math.floor(tyV('dial')/8**i))%8;};
@@ -94,7 +95,7 @@ const tyDoorOpen=k=>k==='frogs'?true:k==='beam'?tyHas('frogs'):k==='swing'?tyHas
 /* ================= the last room: where they keep the lights =================
    A round room full of still, black water, with a stone tree in the middle of it. Everybody who ever came this far has left a light, and yours is
    what wakes them. It's worked out from TYQ.fin, the moment yours was set down (on the clock), so you both see the same thing at the same time. */
-tyRoom('sky',tyFrame(0,0,24),[-17,17,-17,17,-6,26],{pri:2,start:[0,0,13.5,0],look:{a:0x161c2a,ag:0x10131c,f:0x05070c,fd:.00012,moss:.15,water:[.012,.022,.045],clear:.55},name:'The last room'});
+tyRoom('sky',tyFrame(0,0,24),[-17,17,-17,17,-6,26],{pri:2,start:[0,0,13.5,0],look:{dim:1,a:0x161c2a,ag:0x10131c,f:0x05070c,fd:.00012,moss:.15,water:[.012,.022,.045],clear:.55},name:'The last room'});
 const TYW={t:-1,n:2600,pts:null,ref:null,u:null,mine:[],m:0,said:0,tree:null,bloom:null};
 const TYWM=()=>new THREE.ShaderMaterial({uniforms:{uT:FX.time,uK:{value:-1},uPx:{value:900},uMir:{value:1}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
   vertexShader:`attribute vec4 s;attribute vec3 h,sg;uniform float uT,uK,uPx,uMir;varying vec3 c;varying float a;
@@ -175,7 +176,7 @@ function tyShut(dt){/* how far each door has gone, wherever you are */TYH.two=Ma
   for(const k in TYH.door){const d=TYH.door[k],w=tyDoorOpen(k)?1:0;if(d.o===w)continue;if(TYM.in&&!d.mv&&!TYM.fresh){d.mv=1;if(w)tySnd('grind',.7,{len:2.6});}d.o=TYM.fresh?w:clamp(d.o+Math.sign(w-d.o)*dt/2.8,0,1);if(d.o===w)d.mv=0;d.d.y0=-.2+3.75*d.o;d.d.y1=4+3.75*d.o;if(d.m){d.m.position.y=3.72*d.o+(d.mv?Math.sin(FX.time.value*60)*.006:0);d.m.updateMatrix();}}}
 function tyHallTick(dt){const H=TYH,R=TYB.hall,G=R.mt.u.uG.value,t=FX.time.value;
   TYORD.forEach((k,i)=>{const o=H.orb[k];if(!o)return;const on=tyHas(k);if(on&&!o.on){o.on=TYM.fresh?1:.001;if(!TYM.fresh&&TYM.in)tyFlight(k);}if(!on)o.on=0;if(o.on>0&&o.on<1&&!H.fly.some(f=>f.k===k))o.on=Math.min(1,o.on+dt*1.2);const v=on&&o.on>.01?o.on:0;o.s.visible=v>0;o.l.on=v;o.s.position.set(o.x,o.y+.08*Math.sin(t*1.1+i*2),o.z);o.s.scale.setScalar(1.35*v+.12*Math.sin(t*2.3+i));G[i+2]=v>0?.9*v:tyDoorOpen(k)?.45+.25*Math.sin(t*2.2):.06;});
-  G[7]=tyHas('dial')?1:tyLights()>=5?.4+.3*Math.sin(t*2):.05;G[8]=tyMates().length?.55+.3*Math.sin(t*2):.22;G[9]=.10+.16*tyLights();
+  G[7]=tyHas('dial')?1:tyLights()>=5?.4+.3*Math.sin(t*2):.05;G[8]=tyMates().length?.55+.3*Math.sin(t*2):.22;G[1]=.10+.16*tyLights();
   const w=tyLights()>=5?1:0;if(H.up!==w){if(TYM.fresh)H.up=w;else{if(w&&H.up===0&&TYM.in){tySnd('grind',.7,{len:3.4});}H.up=clamp(H.up+(w?1:-1)*dt/3.6,0,1);}for(const d of H.dr){d.g.position.y=lerp(-2.4,0,H.up);}}
   H.dr.forEach((d,i)=>{const to=-tyDrum(i)*Math.PI/4+TYB.up.f.a;if(d.q){d.q.rotation.y=TYB.up.f.a;}d.a=TYM.fresh?to:turn_(d.a,to,1-Math.exp(-dt*7));d.m.rotation.y=d.a;});}
 /* a light on its way home: out of its room and along to the bowl, and you can walk along under it */
@@ -189,7 +190,7 @@ function tySeen(){const M=TYM,R=M.R;for(const Q of TYR)Q.v=Q===R;const H=TYB.hal
   if(R.k==='sky')TYB.up.v=true;if(TYH.fly.length)H.v=true;
   for(const Q of TYR)if(Q.g.visible!==!!Q.v)Q.g.visible=!!Q.v;}
 /* sun by day, moon by night, through every slot */
-function tySkyLight(){const h=W.hour,day=smooth(5.6,8,h)*smooth(19.6,17.5,h),low=smooth(5.4,6.6,h)*smooth(9,7.2,h)+smooth(16,18,h)*smooth(19.8,18.8,h),k=.42+.58*day*(1-W.rain*.4),c=TYSHU.c.value;c.set(lerp(.55,1,Math.max(day,low)),lerp(.70,.92-.22*low,Math.max(day,low)),lerp(1.05,.74-.34*low,Math.max(day,low)));TYSHU.k.value=k;for(const R of TYR){if(!R.v)continue;R.mt.u.uG.value[9]=R.k==='hall'?R.mt.u.uG.value[9]:.65*k+.1;for(const l of R.L)if(l.sky){l.on=k;l.c.setRGB(c.x,c.y,c.z);}}TY.day=day;}
+function tySkyLight(){const h=W.hour,day=smooth(5.6,8,h)*smooth(19.6,17.5,h),low=smooth(5.4,6.6,h)*smooth(9,7.2,h)+smooth(16,18,h)*smooth(19.8,18.8,h),k=.42+.58*day*(1-W.rain*.4),c=TYSHU.c.value;c.set(lerp(.55,1,Math.max(day,low)),lerp(.70,.92-.22*low,Math.max(day,low)),lerp(1.05,.74-.34*low,Math.max(day,low)));TYSHU.k.value=k;for(const R of TYR){if(!R.v)continue;R.mt.u.uG.value[9]=.65*k+.1;for(const l of R.L)if(l.sky){l.on=k;l.c.setRGB(c.x,c.y,c.z);}}TY.day=day;}
 const _tyF=()=>{for(const R of TYR)for(const im of R.fl||[])im.visible=R.v;};
 function tyAll(dt,live){const M=TYM;
   if(M.in){if(M.lastR!==M.R){M.lastR=M.R;if(M.R.name&&!M.fresh&&M.R!==TYB.hall&&!(M.said||(M.said={}))[M.R.k]){M.said[M.R.k]=1;const L=TYHELLO[M.R.k];if(L)toast(...L);}}

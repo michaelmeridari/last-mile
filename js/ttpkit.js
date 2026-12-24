@@ -43,15 +43,15 @@ let _tySg=null;const tySignTex=()=>_tySg||(_tySg=(()=>{const c=document.createEl
    on at full. Lamps are a short list for each room, worked out for every dot on the screen, so nothing is ever baked in and any of them can move. */
 const TYN=12;
 const TYU={uT:FX.time,uS:{get value(){return tySignTex();}}};
-const TY_LIGHT=`uniform vec4 uL[${TYN}];uniform vec3 uC[${TYN}];uniform vec3 uA,uAg,uF;uniform float uFd,uT;`;
+const TY_LIGHT=`uniform vec4 uL[${TYN}];uniform vec3 uC[${TYN}];uniform vec3 uA,uAg,uF,uCam;uniform float uFd,uT;`;
 const TY_FRAG=GLSL_NOISE+TY_LIGHT+`uniform float uG[10],uMoss,uWet;uniform sampler2D uS;varying vec3 vP,vNo,vN,vW,vC,vM;varying float vI;
 void main(){vec3 n=normalize(vN),no=normalize(vNo);if(!gl_FrontFacing){n=-n;no=-no;}
- float code=floor(vM.x+.01);int gi=int(floor(fract(vM.x+.001)*10.+.5));float gl=gi==0?1.:uG[gi];vec3 a=vC,V=cameraPosition-vW;float D=length(V);V/=D;
+ float code=floor(vM.x+.01);int gi=int(floor(fract(vM.x+.001)*10.+.5));float gl=gi==0?1.:uG[gi];vec3 a=vC,V=-vW;float D=length(V);V/=D;
  float fl=step(.7,abs(no.y)),sp=.05,sh=14.,h=0.,tr=0.;vec3 em=vec3(0.);
  vec2 q=fl>.5?vP.xz:vec2(dot(vP.xz,vec2(-no.z,no.x)/max(.01,length(no.xz))),vP.y);float px=max(length(dFdx(q)),length(dFdy(q))),far=smoothstep(.10,.02,px);
  float n1=vn(q*2.3+vI*17.),n2=mix(.5,vn(q*9.7+3.),far);
  if(code<.5){vec2 sz=fl>.5?vec2(1.55,1.55):vec2(1.62,.81);float row=floor(q.y/sz.y);vec2 b=vec2(q.x/sz.x+.5*mod(row,2.)+.21*sin(row*3.7),q.y/sz.y),id=floor(b),f=fract(b);float r=h21(id+vI*7.);vec2 e=min(f,1.-f)*sz;
-   float d=min(e.x,e.y)-.008-.030*n2,j=smoothstep(-.5*px,.05+px,d);h=j*.055+n2*.016+n1*.02;a*=mix(.40,1.,j)*(.78+.36*r)*(.78+.34*n1+.12*n2);sp=.05+.05*r;}
+   float d=min(e.x,e.y)-.008-.030*n2,j=smoothstep(-.5*px,.05+px,d);h=j*.055+n2*.016+n1*.02;a*=mix(.52,1.,j)*(.80+.34*r)*(.78+.34*n1+.12*n2);sp=.05+.05*r;}
  else if(code<1.5){h=n1*.012+n2*.012;a*=.80+.24*n1+.12*n2;sp=.09;}
  else if(code<2.5){float g=vn(vec2(q.x*2.,q.y*26.)+vI*9.);h=g*.006;a*=.72+.42*g;}
  else if(code<3.5){a*=.8+.3*n1;tr=.55;sp=.10;sh=22.;}
@@ -62,8 +62,8 @@ void main(){vec3 n=normalize(vN),no=normalize(vNo);if(!gl_FrontFacing){n=-n;no=-
  else if(code<8.5){float t=texture2D(uS,vM.yz).r;h=n1*.014+n2*.012-t*.050;a*=(.82+.22*n1+.12*n2)*(1.-.62*t);if(gi>0)em=vec3(.38,1.,.80)*t*gl;sp=.08;}
  else{h=n1*.05+n2*.03;a*=.65+.55*n1;}
  if(uMoss>0.&&code!=5.&&code!=3.&&code!=4.&&code!=6.){float m=smoothstep(.62,.86,vn(vP.xz*.55+vP.y*.31)+.22*no.y+.30*vn(q*3.7)-.12)*uMoss*(code==8.?.35:1.);a=mix(a,vec3(.17,.25,.085)*(.7+.7*n2),m*.85);h+=m*.02;}
- if(uWet>-50.){float w=smoothstep(.9,.0,vW.y-uWet);a*=1.-.45*w;sp+=.35*w;}
- if(far>.02){vec3 dx=dFdx(vW),dy=dFdy(vW),r1=cross(dy,n),r2=cross(n,dx);float dt=dot(dx,r1);vec3 g=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2);n=normalize(abs(dt)*n-g*far*1.6);}
+ if(uWet>-50.){float w=smoothstep(.9,.0,vW.y+uCam.y-uWet);a*=1.-.45*w;sp+=.35*w;}
+ if(far>.02){vec3 dx=dFdx(vW),dy=dFdy(vW),r1=cross(dy,n),r2=cross(n,dx);float dt=dot(dx,r1);if(abs(dt)>1e-13){vec3 g=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2)/abs(dt);float gm=length(g);n=normalize(n-g*far*1.6*min(1.,1.1/max(gm,.001)));}}
  vec3 c=a*mix(uAg,uA,.5+.5*n.y);
  for(int i=0;i<${TYN};i++){vec4 l=uL[i];if(l.w<=0.)continue;vec3 d=l.xyz-vW;float m=length(d);if(m>l.w)continue;d/=m;float k=1.-m/l.w;k=k*k/(1.+m*m*.045);float nl=dot(n,d);float df=max(nl*.82+.18,0.)+tr*max(-nl,0.);
    c+=uC[i]*k*(a*df+sp*pow(max(dot(n,normalize(d+V)),0.),sh)*step(0.,nl));}
@@ -73,14 +73,14 @@ void main(){vec4 p=vec4(position,1.);vec3 m=normal;vP=position;vNo=normal;vC=col
 #ifdef USE_INSTANCING
  vI=fract(dot(instanceMatrix[3].xyz,vec3(.137,.371,.219)));p=instanceMatrix*p;m=mat3(instanceMatrix)*m;
 #endif
- p=modelMatrix*p;vW=p.xyz;vN=mat3(modelMatrix)*m;gl_Position=projectionMatrix*viewMatrix*p;}`;
+ p=modelMatrix*p;vW=p.xyz-cameraPosition;vN=mat3(modelMatrix)*m;gl_Position=projectionMatrix*viewMatrix*p;}`;
 /* a room's own copy: same program, its own lamps */
-function tyMats(o){o=o||{};const A=new THREE.Color(o.a===undefined?0x3a3a3c:o.a),G=new THREE.Color(o.ag===undefined?0x2a2420:o.ag),F=new THREE.Color(o.f===undefined?0x0c0f12:o.f);
-  const u={uL:{value:Array.from({length:TYN},()=>new THREE.Vector4(0,0,0,0))},uC:{value:Array.from({length:TYN},()=>new THREE.Vector3())},uA:{value:new THREE.Vector3(A.r,A.g,A.b)},uAg:{value:new THREE.Vector3(G.r,G.g,G.b)},uF:{value:new THREE.Vector3(F.r,F.g,F.b)},uFd:{value:o.fd||.00035},uT:FX.time,uG:{value:new Float32Array(10).fill(0)},uMoss:{value:o.moss===undefined?.7:o.moss},uWet:{value:-99},uS:{value:tySignTex()}};
+function tyMats(o){o=o||{};const A=new THREE.Color(o.a===undefined?0x3a3a3c:o.a).multiplyScalar(o.dim||1.45),G=new THREE.Color(o.ag===undefined?0x2a2420:o.ag).multiplyScalar(o.dim||1.45),F=new THREE.Color(o.f===undefined?0x0c0f12:o.f);
+  const u={uL:{value:Array.from({length:TYN},()=>new THREE.Vector4(0,0,0,0))},uC:{value:Array.from({length:TYN},()=>new THREE.Vector3())},uA:{value:new THREE.Vector3(A.r,A.g,A.b)},uAg:{value:new THREE.Vector3(G.r,G.g,G.b)},uF:{value:new THREE.Vector3(F.r,F.g,F.b)},uCam:{value:new THREE.Vector3()},uFd:{value:o.fd||.00035},uT:FX.time,uG:{value:new Float32Array(10).fill(0)},uMoss:{value:o.moss===undefined?.7:o.moss},uWet:{value:-99},uS:{value:tySignTex()}};
   const m=new THREE.ShaderMaterial({uniforms:u,vertexColors:true,vertexShader:TY_VERT,fragmentShader:TY_FRAG,side:THREE.DoubleSide});m.extensions.derivatives=true;
-  const w=new THREE.ShaderMaterial({uniforms:Object.assign({uW:{value:new THREE.Vector3(...(o.water||[.03,.13,.13]))},uO1:{value:o.clear===undefined?.80:o.clear}},u),transparent:true,depthWrite:false,vertexShader:'varying vec3 vW;void main(){vec4 p=modelMatrix*vec4(position,1.);vW=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+  const w=new THREE.ShaderMaterial({uniforms:Object.assign({uW:{value:new THREE.Vector3(...(o.water||[.03,.13,.13]))},uO1:{value:o.clear===undefined?.80:o.clear}},u),transparent:true,depthWrite:false,vertexShader:'varying vec3 vW;void main(){vec4 p=modelMatrix*vec4(position,1.);vW=p.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*p;}',
     fragmentShader:GLSL_NOISE+TY_LIGHT+`uniform vec3 uW;uniform float uO1;varying vec3 vW;float w1(vec2 p){return vn(p*1.3+vec2(uT*.31,uT*.17))*.6+vn(p*3.1-vec2(uT*.4,-uT*.23))*.4;}
-    void main(){vec2 p=vW.xz;float e=.06,h=w1(p);vec3 V=cameraPosition-vW;float D=length(V);V/=D;vec3 n=normalize(vec3((h-w1(p+vec2(e,0.)))*1.1,1.,(h-w1(p+vec2(0.,e)))*1.1));if(V.y<0.)n=-n;float fr=pow(1.-max(dot(n,V),0.),4.);vec3 c=uW*(uA+uAg*.4)*3.;vec3 R=reflect(-V,n);
+    void main(){vec2 p=vW.xz+uCam.xz;float e=.06,h=w1(p);vec3 V=-vW;float D=length(V);V/=D;vec3 n=normalize(vec3((h-w1(p+vec2(e,0.)))*1.1,1.,(h-w1(p+vec2(0.,e)))*1.1));if(V.y<0.)n=-n;float fr=pow(1.-max(dot(n,V),0.),4.);vec3 c=uW*(uA+uAg*.4)*3.;vec3 R=reflect(-V,n);
     for(int i=0;i<${TYN};i++){vec4 l=uL[i];if(l.w<=0.)continue;vec3 d=l.xyz-vW;float m=length(d);d/=m;float k=max(0.,1.-m/(l.w*1.5));k*=k;c+=uC[i]*k*(uW*.9*max(d.y,0.)+pow(max(dot(R,d),0.),60.)*1.6+pow(max(dot(R,d),0.),8.)*.10*(.3+fr));}
     c+=uA*fr*.8;c=mix(c,uF,1.-exp(-D*D*uFd));gl_FragColor=vec4(c,mix(uO1,1.,fr*.7));}`});w.extensions.derivatives=true;
   return{u,m,w};}
@@ -120,8 +120,8 @@ function tyPool(R,x0,x1,z0,z1,y){const g=new THREE.PlaneGeometry(x1-x0,z1-z0,1,1
 function tyLamp(R,x,y,z,c,r,k,fl){const l={x,y,z,c:new THREE.Color(c),r,k,fl:fl||0,on:1,p:R.L.length*2.7+R.n};R.L.push(l);return l;}
 const _tyo={x:0,y:0,z:0},_tyLs=[];
 /* the twelve that matter most from where you are, written into the room's shader every frame */
-function tyLight(R,ex,ey,ez){const u=R.mt.u,t=FX.time.value;_tyLs.length=0;for(const l of R.L){if(l.on<=.004)continue;R.f.W(l,_tyo);l.wx=_tyo.x+TY.X;l.wy=_tyo.y+TY.Y;l.wz=_tyo.z+TY.Z;l.d=Math.hypot(l.wx-ex,l.wy-ey,l.wz-ez)-l.r*.6;_tyLs.push(l);}
-  if(_tyLs.length>TYN)_tyLs.sort((a,b)=>a.d-b.d);for(let i=0;i<TYN;i++){const l=_tyLs[i],v=u.uL.value[i];if(!l){v.w=0;continue;}/* the furthest fade rather than pop */const k=l.k*l.on*(l.fl?1-l.fl*(.5+.5*Math.sin(t*11.3+l.p)*Math.sin(t*7.1+l.p*2)+.25*Math.sin(t*23+l.p)):1)*(i>=TYN-3&&_tyLs.length>TYN?clamp((_tyLs[Math.min(_tyLs.length-1,TYN)].d-l.d)/4,0,1):1);v.set(l.wx,l.wy,l.wz,l.r);u.uC.value[i].set(l.c.r*k,l.c.g*k,l.c.b*k);}}
+function tyLight(R,ex,ey,ez){const u=R.mt.u,t=FX.time.value;u.uCam.value.set(ex-TY.X,ey-TY.Y,ez-TY.Z);_tyLs.length=0;for(const l of R.L){if(l.on<=.004)continue;R.f.W(l,_tyo);l.wx=_tyo.x+TY.X;l.wy=_tyo.y+TY.Y;l.wz=_tyo.z+TY.Z;l.d=Math.hypot(l.wx-ex,l.wy-ey,l.wz-ez)-l.r*.6;_tyLs.push(l);}
+  if(_tyLs.length>TYN)_tyLs.sort((a,b)=>a.d-b.d);for(let i=0;i<TYN;i++){const l=_tyLs[i],v=u.uL.value[i];if(!l){v.w=0;continue;}/* the furthest fade rather than pop */const k=l.k*l.on*(l.fl?1-l.fl*(.5+.5*Math.sin(t*11.3+l.p)*Math.sin(t*7.1+l.p*2)+.25*Math.sin(t*23+l.p)):1)*(i>=TYN-3&&_tyLs.length>TYN?clamp((_tyLs[Math.min(_tyLs.length-1,TYN)].d-l.d)/4,0,1):1);v.set(l.wx-ex,l.wy-ey,l.wz-ez,l.r);u.uC.value[i].set(l.c.r*k,l.c.g*k,l.c.b*k);}}
 
 /* ---- walls ----
    o: {x0,x1,z0,z1,y0,y1, doors:[[side,at,half width,height]], c, no:'nsew' sides left out, fr: signs round the top, step: metres between pilasters}. Side n is z0, s is z1.
@@ -158,7 +158,7 @@ const TYFLM=new THREE.ShaderMaterial({uniforms:{uT:FX.time},transparent:true,dep
   fragmentShader:GLSL_NOISE+'varying vec2 u;varying float s;uniform float uT;void main(){float t=uT*1.6+s;vec2 p=vec2(u.x*2.-1.,u.y);p.x+=(vn(vec2(p.y*3.-t*2.,s))-.5)*.75*p.y;float n=vn(vec2(p.x*3.+s,p.y*3.2-t*2.6))*.6+vn(vec2(p.x*7.,p.y*7.-t*4.))*.4;float w=mix(.52,.06,pow(p.y,.8));float a=smoothstep(w,w*.25,abs(p.x))*smoothstep(1.,.35,p.y+.35*n)*smoothstep(0.,.10,p.y);vec3 c=mix(vec3(1.,.30,.05),vec3(1.,.86,.45),smoothstep(.25,.95,a*(1.2-p.y)));gl_FragColor=vec4(c*a*1.15,1.);}'});
 const TYFLG=new THREE.PlaneGeometry(.62,1);TYFLG.translate(0,.5,0);
 /* torches: [x,y,z] where the flame starts, yaw the bracket looks. Each is a lamp too */
-function tyTorches(R,b,L,o){o=o||{};if(!L.length)return;const im=new THREE.InstancedMesh(TYFLG,TYFLM,L.length),m=new THREE.Matrix4();im.frustumCulled=false;im.renderOrder=4;L.forEach(([x,y,z,a,k],i)=>{k=k||1;const s=.52*k;m.makeScale(s,s,s).setPosition(x,y-.06,z);im.setMatrixAt(i,m);const lamp=tyLamp(R,x+Math.sin(a||0)*.12,y+.28,z+Math.cos(a||0)*.12,o.c||0xffa24e,(o.r||10)*Math.sqrt(k),(o.k||1.35)*k,.22);lamp.fi=[im,i];
+function tyTorches(R,b,L,o){o=o||{};if(!L.length)return;const im=new THREE.InstancedMesh(TYFLG,TYFLM,L.length),m=new THREE.Matrix4();im.frustumCulled=false;im.renderOrder=4;L.forEach(([x,y,z,a,k],i)=>{k=k||1;const s=.52*k;m.makeScale(s,s,s).setPosition(x,y-.06,z);im.setMatrixAt(i,m);const lamp=tyLamp(R,x+Math.sin(a||0)*.12,y+.28,z+Math.cos(a||0)*.12,o.c||0xffa24e,(o.r||10)*1.22*Math.sqrt(k),(o.k||1.35)*1.25*k,.22);lamp.fi=[im,i];
     if(a!==undefined&&a!==null){const sn=Math.sin(a),cs=Math.cos(a);b.st(4);b.tube([x-sn*.42,y-.42,z-cs*.42],[x-sn*.02,y-.26,z-cs*.02],.035,.028,7,0x5a4426);b.tube([x-sn*.42,y-.10,z-cs*.42],[x-sn*.05,y-.20,z-cs*.05],.022,.02,6,0x5a4426);b.turn(x,z,[[.02,y-.34],[.10,y-.24],[.13,y-.10],[.15,y-.02],[.12,y-.02],[.08,y-.08]],10,0x8a6a34);b.st(1);b.blk(x-sn*.46-.16*Math.abs(cs)-.05*Math.abs(sn),y-.62,z-cs*.46-.16*Math.abs(sn)-.05*Math.abs(cs),x-sn*.46+.16*Math.abs(cs)+.05*Math.abs(sn),y+.05,z-cs*.46+.16*Math.abs(sn)+.05*Math.abs(cs),TYC.dk,.03,true);}
     else{b.st(1);b.turn(x,z,[[.30*k,y-.95*k],[.22*k,y-.85*k],[.13*k,y-.5*k],[.20*k,y-.28*k],[.36*k,y-.12*k],[.38*k,y],[.31*k,y],[.24*k,y-.10*k],[0,y-.10*k]],10,TYC.dk);}});R.g.add(im);R.fl=(R.fl||[]).concat(im);return im;}
 /* light coming down through a slot: k 0 to 1 is set by the time of day */
@@ -219,9 +219,9 @@ function tyKeepNow(){_tyKR=0;try{const q=JSON.parse(localStorage.getItem('lm-typ
 function tyReset(id){TYQ=tyFresh(id);TYQ.new=performance.now();tyKeepRun();for(const R of TYR)if(R.reset)R.reset();}
 /* what goes out: run, bits, time, what I'm holding down, then the puzzle just touched or the next in turn */
 const TYNET={hold:0,q:0,with:0,heard:0};
-function tyOut(){if(!TYM.in&&!TYNET.show)return null;if(!TYM.in)return'!'+c2(clamp(TYNET.show[0],0,8280));const i=TYQ.lt!==undefined&&performance.now()-TYQ.at<1200?TYQ.lt:(TYNET.q=(TYNET.q+1)%6);return c2(TYQ.id)+c2(TYQ.b)+c2(Math.min(8280,TYQ.s/2))+c1(TYNET.hold)+c1(i)+c1(TYQ.n[i])+c3(TYQ.v[i])+(TYQ.fin?c3(TYQ.fin%753570):'');}
+function tyNetOut(){if(!TYM.in&&!TYNET.show)return null;if(!TYM.in)return'!'+c2(clamp(TYNET.show[0],0,8280));const i=TYQ.lt!==undefined&&performance.now()-TYQ.at<1200?TYQ.lt:(TYNET.q=(TYNET.q+1)%6);return c2(TYQ.id)+c2(TYQ.b)+c2(Math.min(8280,TYQ.s/2))+c1(TYNET.hold)+c1(i)+c1(TYQ.n[i])+c3(TYQ.v[i])+(TYQ.fin?c3(TYQ.fin%753570):'');}
 function tyHeard(s){if(typeof s!=='string'||s.length>20)return null;if(s[0]==='!'&&s.length===3)return{best:d2(s,1)};if(s.length<12)return null;const it=(v,m)=>Number.isFinite(v)?clamp(Math.floor(v),0,m):0,o={id:it(d2(s,0),8280),b:it(d2(s,2),1023),s:it(d2(s,4),8280)*2,hold:it(d1(s,6),90),i:it(d1(s,7),5),n:it(d1(s,8),88),v:0,fin:s.length>=15?it(d3(s,12),753569):0};o.v=it(d3(s,9),TYFM[o.i]);return o;}
-DMRD.more.q={out:tyOut,heard:tyHeard};
+DMRD.more.q={out:tyNetOut,heard:tyHeard};
 /* mates who are in there: [{m,q}] */
 const _tyMt=[];function tyMates(){_tyMt.length=0;for(const m of COOP.mates.values())if(m.s.foot&&m.s.dm&&m.s.dm._q&&m.s.dm._q.id!==undefined&&awake(m.s))_tyMt.push(m);return _tyMt;}
 const tyPop=b=>{let n=0;while(b){n+=b&1;b>>=1;}return n;};
@@ -246,12 +246,12 @@ function tySolids(R,f){const l=R.S,d=R.D;for(let i=0;i<l.length;i++)f(l[i]);for(
 let _ps_=null;const _tyStep=[0];
 function _tyPush(s){const p=_ps_;if(s.on&&!s.on())return;const dy=p.y-s.y1;if(dy>-_tyStep[0]||p.y+1.62<s.y0||s.floor)return;const ax=p.x-s.x,az=p.z-s.z,R=TYJ.R;if(s.r){const d=Math.hypot(ax,az);if(d<s.r+R&&d>1e-5){p.x=s.x+ax/d*(s.r+R);p.z=s.z+az/d*(s.r+R);p.hit=s;}return;}
   if(Math.abs(ax)>s.hx+R||Math.abs(az)>s.hz+R)return;const qx=clamp(ax,-s.hx,s.hx),qz=clamp(az,-s.hz,s.hz),ex=ax-qx,ez=az-qz,d=Math.hypot(ex,ez);if(d>=R)return;if(d>1e-6){p.x=s.x+qx+ex/d*R;p.z=s.z+qz+ez/d*R;}else{const a=s.hx-Math.abs(ax),b=s.hz-Math.abs(az);if(a<b)p.x=s.x+Math.sign(ax||1)*(s.hx+R);else p.z=s.z+Math.sign(az||1)*(s.hz+R);}p.hit=s;}
-let _gb=-1e9,_gs=null;
+let _tyGb=-1e9,_tyGs=null;
 function _tyGround(s){const p=_ps_;if(s.on&&!s.on())return;const ax=p.x-s.x,az=p.z-s.z,F=TYJ.foot;if(s.r){if(Math.hypot(ax,az)>s.r+F*.8)return;}else{const ex=Math.max(0,Math.abs(ax)-s.hx),ez=Math.max(0,Math.abs(az)-s.hz);if(ex*ex+ez*ez>F*F)return;}
-  const t=s.top?s.top(clamp(p.x,s.x-s.hx,s.x+s.hx),clamp(p.z,s.z-s.hz,s.z+s.hz)):s.y1;if(t===null||t>p.y+_tyStep[0])return;if(t>_gb){_gb=t;_gs=s;}}
+  const t=s.top?s.top(clamp(p.x,s.x-s.hx,s.x+s.hx),clamp(p.z,s.z-s.hz,s.z+s.hz)):s.y1;if(t===null||t>p.y+_tyStep[0])return;if(t>_tyGb){_tyGb=t;_tyGs=s;}}
 /* ground under a spot in room frame R, from height y: [height, what] */
-const _tq={x:0,y:0,z:0};
-function tyGroundAt(R,l,step){_ps_=l;_tyStep[0]=step;_gb=-1e9;_gs=null;for(const Q of R.near||[R]){if(!Q.ready)continue;if(Q!==R){R.f.W(l,_tw);Q.f.L(_tw,_tq);if(!tyInBB(Q,_tq,2.5))continue;const k=_ps_;_ps_=_tq;const b=_gb;_gb=b-Q.f.y+R.f.y;tySolids(Q,_tyGround);_gb+=Q.f.y-R.f.y;_ps_=k;}else tySolids(R,_tyGround);}return _gb;}
+const _tyq={x:0,y:0,z:0};
+function tyGroundAt(R,l,step){_ps_=l;_tyStep[0]=step;_tyGb=-1e9;_tyGs=null;for(const Q of R.near||[R]){if(!Q.ready)continue;if(Q!==R){R.f.W(l,_tw);Q.f.L(_tw,_tyq);if(!tyInBB(Q,_tyq,2.5))continue;const k=_ps_;_ps_=_tyq;const b=_tyGb;_tyGb=b-Q.f.y+R.f.y;tySolids(Q,_tyGround);_tyGb+=Q.f.y-R.f.y;_ps_=k;}else tySolids(R,_tyGround);}return _tyGb;}
 function tyMove(dt,live){const M=TYM;let R=M.R||TYR[0];
   if(M.sp){tySplashTick(dt);return;}
   const k=live&&!boardOpen&&!snek.on&&!TYM.lock,f=k?(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0):0,sd=k?(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0):0,mg=Math.hypot(f,sd)||1,go=f||sd;
@@ -270,7 +270,7 @@ function tyMove(dt,live){const M=TYM;let R=M.R||TYR[0];
   for(let k2=0;k2<2;k2++)for(const Q of R.near||[R]){if(!Q.ready)continue;Q.f.L(M,_tl);if(Q!==R&&!tyInBB(Q,_tl,2.5))continue;_tl.hit=null;_ps_=_tl;_tyStep[0]=st;tySolids(Q,_tyPush);if(_tl.hit){Q.f.W(_tl,_tw);M.x=_tw.x;M.z=_tw.z;}}
   /* and the ground */
   let ny=M.y;if(M.air>0){M.vy-=TYJ.g*dt;ny=M.y+M.vy*dt;}
-  R.f.L(M,_tl);_tl.y=(M.air>0?Math.max(M.y,ny):M.y)-R.f.y;const G=tyGroundAt(R,_tl,st)+R.f.y,o=_gs;
+  R.f.L(M,_tl);_tl.y=(M.air>0?Math.max(M.y,ny):M.y)-R.f.y;const G=tyGroundAt(R,_tl,st)+R.f.y,o=_tyGs;
   if(M.air>0){if(M.vy<=0&&ny<=G+.001){M.y=G;const h=M.vy;M.vy=0;M.air=0;M.on=o;if(h<-3)tySnd('thunk',.10);}else{M.y=ny;M.air+=dt;}}
   else if(G>M.y-TYJ.step){M.y=G;M.on=o;M.vy=0;}else{M.air=dt;M.vy=0;M.on=null;}
   if(M.on)M.on.st=.12;
@@ -287,7 +287,7 @@ function tySplashTick(dt){const M=TYM,S=M.sp;S.t+=dt;const a=smooth(.30,1.25,S.t
 
 /* ---- in and out ---- */
 function tyEnter(p){if(!TY.built||TYM.in)return false;if(P.job&&P.job.at==='hand'){if(!TY.nag||performance.now()-TY.nag>3000){TY.nag=performance.now();toast('Not with a parcel','It\'d never be seen again');}return false;}
-  TYM.in=true;TYM.fresh=1;TYM.sp=null;TYM.air=0;TYM.vy=TYM.vx=TYM.vz=0;TYM.x=FT.x-TY.X;TYM.z=FT.z-TY.Z;TYM.y=TYM.ys=p||0;TYM.held=true;TYM.fell=0;TYM.R=tyRoomAt(TYM)||TYR[0];const R=TYM.R;R.f.L(TYM,_tl);TYM.safe={R,x:_tl.x,y:_tl.y,z:_tl.z};if(TYQ.b&128)tyReset();for(const m of COOP.mates.values())m.tyRaw=null;tyShow(true);return true;}
+  TYM.in=true;TYM.fresh=1;TYM.sp=null;TYM.air=0;TYM.vy=TYM.vx=TYM.vz=0;TYM.x=FT.x-TY.X;TYM.z=FT.z-TY.Z;TYM.y=TYM.ys=p||0;TYM.held=true;TYM.fell=0;TYM.R=tyRoomAt(TYM)||TYR[0];const R=TYM.R;R.f.L(TYM,_tl);TYM.safe={R,x:_tl.x,y:_tl.y,z:_tl.z};if(TYQ.b&128)tyReset();for(const m of COOP.mates.values())m.tyRaw=null;tyFeet();tyShow(true);return true;}
 function tyLeave(x,z,y,yaw){const M=TYM;if(!M.in)return;M.in=false;if(M.drop)M.drop();TYNET.hold=0;M.lock=false;tyShow(false);tyKeepNow();if(x!==undefined){FT.x=x;FT.z=z;FT.y=y;if(yaw!==undefined)FT.yaw=yaw;}FT.hop=0;FT.held=true;HM.wx=FT.x;HM.wz=FT.z;P.inside=null;}
 /* the front of it, in the daylight */
 const tyFront=()=>[TY.X,TY.Z+90.5,TY.Y,Math.PI];
