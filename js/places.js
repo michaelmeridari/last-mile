@@ -140,7 +140,7 @@ function drawMarks(g,T,sc,Wd,Ht,u,o){
     if(a<-w||a>Wd+w||y<0||y>Ht+20*u)continue;names.push([pl.name,a,y,px]);boxes.push([a-w,y-px*u,a+w,y+3*u]);}
   const nb=boxes.length,hit=(b,n)=>{for(let i=n||0;i<boxes.length;i++){const q=boxes[i];if(b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])return true;}return false;};
   if(ms<14)for(const j of JUNCS){const[a,b]=T(j.P[0],j.P[1]);if(a<0||a>Wd||b<0||b>Ht)continue;g.fillStyle='#4a7fd8';g.fillRect(a+6*u,b-15*u,22*u,14*u);g.fillStyle='#fff';g.font=F('800',10);g.fillText('J'+j.n,a+17*u,b-4.5*u);}
-  const least=ms>90?6:ms>45?5:ms>18?5:0,shown=[],spots=[];
+  const least=o.all?0:ms>90?6:ms>45?5:ms>18?5:0,shown=[],spots=[];
   const put=(p,x,z,ring)=>{let[a,b]=T(x,z);if(a<-S||a>Wd+S||b<-S||b>Ht+S)return;if(ms<12){const q=sideStep(a,b,spots,S);if(!q)return;if(q[0]!==a||q[1]!==b){g.strokeStyle='#0c0a1d';g.lineWidth=2*u;g.beginPath();g.moveTo(a,b);g.lineTo(q[0],q[1]);g.stroke();}[a,b]=q;spots.push(q);}const h=S*.43,bx=[a-h,b-h,a+h,b+h];if(!ring&&ms>=12&&hit(bx,PLK[p.k].pri>5?nb:0))return;boxes.push(bx);shown.push([p,a,b]);if(hits)hits.push([p,a,b]);
     if(ring){const r=S/2+3*u;g.fillStyle='#7cf2a0';g.beginPath();g.roundRect?g.roundRect(a-r,b-r,r*2,r*2,r*.62):g.rect(a-r,b-r,r*2,r*2);g.fill();}drawPlaceIcon(g,p.k,a,b,S,o.dpr);};
   if(dp)put(dp,dp.x,dp.z,true);else if(dest){const[a,b]=T(dest.x,dest.z);g.strokeStyle='#7cf2a0';g.lineWidth=3*u;g.beginPath();g.arc(a,b,9*u,0,7);g.stroke();}
@@ -158,7 +158,7 @@ function drawMarks(g,T,sc,Wd,Ht,u,o){
 function iconImg(k,px){const c=document.createElement('canvas');c.width=c.height=px*2;c.style.cssText='width:'+px+'px;height:'+px+'px;flex:none';c.getContext('2d').drawImage(plcSprite(k,px*2),0,0);return c;}
 let _gpk='';
 function gpsPanel(){
-  const el=$('phNear');if(!el.firstChild)for(const k of placeKinds()){const b=document.createElement('button');b.type='button';b.dataset.near=k;b.setAttribute('aria-label','Nearest '+PLK[k].near.toLowerCase());b.append(iconImg(k,18),document.createTextNode(PLK[k].near));el.append(b);}
+  const el=$('phNear');if(!el.firstChild)for(const k of placeKinds()){const b=document.createElement('button');b.type='button';b.dataset.near=k;b.setAttribute('aria-label','Nearest '+PLK[k].near.toLowerCase());b.append(iconImg(k,17),document.createTextNode(PLK[k].near));el.append(b);}
   const d=gpsDest();if(WAYP.msg&&performance.now()>WAYP.msgT)WAYP.msg='';
   const top=WAYP.msg||(d?wayName(d):'Nowhere set'),sub=WAYP.msg?'':d?kmText(routeDist(d))+(MSG.way?WAYP.kind&&MSG.way===WAYP.mine?' · nearest '+PLK[WAYP.kind].near.toLowerCase():'':P.job?' · your delivery':' · their delivery'):'Pick one below, or use the full map';
   const key=top+'|'+sub+'|'+!!MSG.way+WAYP.kind+!!WAYP.msg;if(key===_gpk)return;_gpk=key;
