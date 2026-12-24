@@ -171,7 +171,7 @@ Clock on with Threll (or Quenna), say hello to the group, walk. ygPlan(place, sh
 which facts, which wrong lines, in what order. E at a stop, 1 to 4 to say a line. A visitor may ask something: "I don't know" is worth more than a wrong answer. Walk, don't run. Somebody who's stayed behind has to be fetched (E).
 Score per stop: the line 66 (14 if it's wrong), who's there 14, the question 14, their mood 6. At the end you're told what you got wrong, and the page.
 ### Two riders
-A ticket is a stop. The turn goes round by slot (ygTurnOf). out() is six characters: said hello, who I've fetched (a bit a stop), my last line and answer. Everybody walks the visitors along for himself, on the guide's own trail.
+A ticket is a stop. The turn goes round by slot (ygTurnOf). out() is six characters: said hello, who I've fetched (a bit a stop), my last line and answer. Everybody walks the visitors along for themselves, on the guide's own trail.
 Somebody who isn't on the shift sees the group, hears the lines, and can put a hand up (YQ, one number, only while it's up): the question then comes from them, and pays more.
 ### By the clock
 The museum's own tours (YGROUTE, YGOWN: Pimlow at the palace, Ulla at the monastery) leave every 320 seconds of play, and are sums of W.day and W.hour, like the people looking round (ygWanderers) and the ducks. Nothing's sent. They say true things only.

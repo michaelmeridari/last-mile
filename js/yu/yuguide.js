@@ -346,6 +346,7 @@ addEventListener('mousedown',e=>{if(!ygLive()||e.button||!locked||YGASK.i<0)retu
 
 /* ================= a tour, worked out from its key: at the palace, the middle and one side of it, or it'd be a mile and a half ================= */
 const ygCap=s=>s.replace(/(^|[.:?] )([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+const ygTells=(f,g)=>(f[1]+' '+f[2]).toLowerCase().includes(g[3].toLowerCase().replace(/^the |^a /,''));
 /* a fact as three or four things you might say, one of them true. Which ones and in what order comes from r */
 function ygLines(f,r){const w=f[4].slice(),n=r()<.62||w.length<3?3:2,L=[f[3]];while(L.length<=n&&w.length)L.push(w.splice(Math.floor(r()*w.length)%w.length,1)[0]);for(let i=L.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]];}return{f,L:L.map(x=>ygLine(f,x)),ok:L.indexOf(f[3])};}
 const ygLine=(f,x)=>ygCap(f[2].replace('{}',()=>/[.!?]$/.test(x)&&/\{\}\.$/.test(f[2])?x.slice(0,-1):x));
@@ -357,7 +358,7 @@ function ygOrder(k,L){const n=L.length,D=[null,...L].map(a=>L.map(b=>a===b?0:ygF
   for(let go=true,g=0;go&&g++<30;){go=false;let best=len(O);for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const Q=[...O.slice(0,i),...O.slice(i,j+1).reverse(),...O.slice(j+1)],l=len(Q);if(l<best-.01){O=Q;best=l;go=true;}}for(let i=0;i<n;i++)for(let j=0;j<n;j++){const Q=O.slice(),[x]=Q.splice(i,1);Q.splice(j,0,x);const l=len(Q);if(l<best-.01){O=Q;best=l;go=true;}}}return O.map(i=>L[i]);}
 function ygPlan(k,key){const id=k+key;let q=YGPLANS.get(id);if(q)return q;const r=mulberry(shiftHash(key)^(k==='pal'?0x51f1:0x2b7d)),p=YPP[k],side=r()<.5?['robes','maps','china','school']:['clocks','music','beast','cook'],all=k==='pal'?p.stops.filter(s=>!side.includes(s.k)):p.stops,N=k==='pal'?8:6,must=k==='pal'?['throne']:['mbell'],tries=[];
   /* a few different handfuls, and the one with the least walking in it */for(let t=0;t<4;t++){const A=new Set(must);let g=0;while(A.size<N&&g++<400)A.add(all[Math.floor(r()*all.length)%all.length].k);const O=ygOrder(k,all.filter(s=>A.has(s.k)));let d=0,a=null;for(const s of O){d+=ygFar(k,a,s);a=s;}tries.push([d,O]);}tries.sort((a,b)=>a[0]-b[0]);
-  const stops=tries[0][1].map(s=>{const F=YGB[k].facts.filter(f=>f[0]===s.k),a=Math.floor(r()*F.length)%F.length,b=(a+1+Math.floor(r()*(F.length-1))%(F.length-1))%F.length;return{s,say:ygLines(F[a],r),ask:ygLines(F[b],r),q:r()<.62};});
+  const stops=tries[0][1].map(s=>{const F=YGB[k].facts.filter(f=>f[0]===s.k),a=Math.floor(r()*F.length)%F.length;let b=(a+1+Math.floor(r()*(F.length-1))%(F.length-1))%F.length;/* not two where one gives the other away */for(let g=0;g<F.length&&(b===a||ygTells(F[a],F[b])||ygTells(F[b],F[a]));g++)b=(b+1)%F.length;return{s,say:ygLines(F[a],r),ask:ygLines(F[b],r),q:r()<.62};});
   const n=(k==='pal'?5:4)+Math.floor(r()*(k==='pal'?4:3)),used=new Set(),V=[];for(let i=0;i<n;i++){let w;do w=YGNAME[Math.floor(r()*YGNAME.length)%YGNAME.length];while(used.has(w));used.add(w);V.push(look(r,{name:w,lat:(r()-.5)*.9,pace:.94+r()*.14}));}
   /* who falls behind, and after which stop */const late=stops.map((_,i)=>i&&i<stops.length&&r()<(k==='pal'?.42:.34)?Math.floor(r()*n)%n:-1);
   q={k,p,stops,V,n,late,seed:Math.floor(r()*1e6)};if(YGPLANS.size>8)YGPLANS.delete(YGPLANS.keys().next().value);YGPLANS.set(id,q);return q;}
