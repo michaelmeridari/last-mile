@@ -689,7 +689,8 @@ function drawHomes(){const el=$('phK'),sig=JSON.stringify([[...HOWN.own],HOWN.ho
 /* the first 6 homes and the first 30 of each switch go where they always have; anything past that goes in [11..14], which an older copy of the
    game never looks at (and one that doesn't send them changes nothing up there) */
 const HLO=2**30;
-function homeState(){let o=0,q=0;HOMES.forEach((h,i)=>{if(HOWN.own.has(h.k))i<6?o|=1<<i:q+=2**(i-6);});const lo=m=>m%HLO,hi=m=>Math.floor(m/HLO);return[o,HOMES.map(h=>HOWN.walls[h.k]??h.wall),HM.dn,lo(HM.mask),...LIFTS.map(c=>[c.n,c.f,c.t,Math.round(Math.min(c.el,99)*10)]),P.foot&&HM.cur?HM.car:-1,DRP.n,lo(DRP.mask),WSH.n,lo(WSH.mask),q,hi(HM.mask),hi(DRP.mask),hi(WSH.mask)];}
+function homeState(){let o=0,q=0;HOMES.forEach((h,i)=>{if(HOWN.own.has(h.k))i<6?o|=1<<i:q+=2**(i-6);});const lo=m=>m%HLO,hi=m=>Math.floor(m/HLO);const w=HOMES.map(h=>HOWN.own.has(h.k)?HOWN.walls[h.k]??h.wall:0);while(w.length&&!w[w.length-1])w.pop();      /* only your own walls matter to anybody, and noughts at the end needn't be said */
+  return[o,w,HM.dn,lo(HM.mask),...LIFTS.map(c=>[c.n,c.f,c.t,Math.round(Math.min(c.el,99)*10)]),P.foot&&HM.cur?HM.car:-1,DRP.n,lo(DRP.mask),WSH.n,lo(WSH.mask),q,hi(HM.mask),hi(DRP.mask),hi(WSH.mask)];}
 function homeHeard(a){if(!Array.isArray(a))return null;const it=(v,m)=>Math.floor(num(v,0,m,0)),o=it(a[0],63)+it(a[11],2**30)*64,up=(k,mine)=>typeof a[k]==='number'?it(a[k],2**22-1)*HLO:Math.floor(mine/HLO)*HLO,w=Array.isArray(a[1])?a[1]:[],s={own:new Set(HOMES.filter((h,i)=>hBit(o,i)).map(h=>h.k)),walls:HOMES.map((h,i)=>it(w[i],HWALLS.length-1)),car:a[6]===0||a[6]===1?a[6]:-1};
   const n=it(a[2],1e9),m=it(a[3],HLO-1)+up(12,HM.mask);if(n>HM.dn||n===HM.dn&&m>HM.mask){HM.dn=n;HM.mask=m;}
   {const n=it(a[7],1e9),m=it(a[8],HLO-1)+up(13,DRP.mask);if(n>DRP.n||n===DRP.n&&m>DRP.mask){DRP.n=n;DRP.mask=m;}}
