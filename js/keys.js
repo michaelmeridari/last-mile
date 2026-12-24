@@ -6,7 +6,7 @@ const KEY_GROUPS=[
   ['Out and about',[['b','Get off or on the bike'],['f','Refuel (hold)'],['shift','Run'],['tab','Phone'],['m','Full map'],['v','See yourself while dancing']]],
   ['Sound',[['1','Radio dial (on foot: next station)'],['[','Radio quieter'],[']','Radio louder'],['n','Mute everything']]],
   ['With a mate',[['g','Beep, or wave on foot'],['j','Join their delivery'],['u','Hop to where they are']]],
-  ['Game',[['p','Pause'],['t','Test: speed up time (hold)'],['k','Test: rain on or off']]]];
+  ['Game',[['p','Pause'],['t','Test: speed up time (hold)'],['k','Test: rain, then a storm, then clear']]]];
 const KEY_IDS=KEY_GROUPS.flatMap(g=>g[1].map(r=>r[0])),BIND={};let UNBIND={};
 const resetBinds=()=>{for(const k of KEY_IDS)BIND[k]=k;};resetBinds();
 const CODES={BracketLeft:'[',BracketRight:']',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",Backslash:'\\',Minus:'-',Equal:'=',Backquote:'`',IntlBackslash:'\\',Space:' '};

@@ -66,6 +66,7 @@ function openBoard(l){
   });
   $('boardOv').hidden=false;
 }
+$('boardX').onclick=()=>closeBoard();
 function closeBoard(){boardOpen=false;$('boardOv').hidden=true;if(started&&!locked)tryLock();}
 function acceptJob(i){
   const j=board[i];if(!j)return;

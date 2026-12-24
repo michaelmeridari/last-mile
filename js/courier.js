@@ -149,7 +149,7 @@ function helmetGeo(id,col){const H=HELMETS[id],p=new Tint(),K=H.c?H.c:new THREE.
     else{ /* off-road: a big dark port with goggles in it, slots in the chin, a long peak */
       pkPatch(p,pt(1.18,-.062,.070,.0035),24,2,D);const S=H.strap||K;for(const s of[-1,1])pkPatch(p,(u,v)=>at(s*lerp(1.0,3.14,(u+1)/2),lerp(-.012,.030,v),.0060),14,1,S,s<0?{flip:true}:{});
       pkPatch(p,pt(1.05,-.050,.056,.0110),20,2,H.gog||S);pkPatch(p,pt(.92,-.038,.044,.0150),20,2,V);for(const s of[-1,0,1])pkPatch(p,(u,v)=>at(s*.26+u*.09,lerp(-.108,-.080,v),.0025),2,1,D);
-      for(const flip of[false,true])pkPatch(p,(u,v)=>{const a=u*1.05,q=1-v;return[Math.sin(a)*(.110+.004*q),.086+.030*q-.045*u*u,-.112*Math.cos(a)-.110*q*Math.pow(Math.cos(a*1.15),.5)-(flip?.0:.0)+0].map((c,i)=>i===1&&flip?c-.007:c);},12,3,flip?D:H.peak||K,{flip});
+      for(const flip of[false,true])pkPatch(p,(u,v)=>{const a=u*1.05,q=1-v;return[Math.sin(a)*(.110+.004*q),.090+.001*q-.040*u*u*(1-.35*q),-.112*Math.cos(a)-.110*q*Math.pow(Math.cos(a*1.15),.5)-(flip?.0:.0)+0].map((c,i)=>i===1&&flip?c-.007:c);},12,3,flip?D:H.peak||K,{flip});
       for(const s of[-1,1])p.geo(new THREE.CylinderGeometry(.012,.012,.008,10),C=>C.copy(D),new THREE.Matrix4().makeRotationZ(Math.PI/2).setPosition(s*.121,.052,-.040));}}
   else{ /* open: the rim runs over the brow, down past the ears and round the neck */
     const rim=A=>pkLin(A,H.half?[[0,.050],[.9,.046],[1.4,.030],[2.2,.010],[3.2,-.004]]:[[0,.058],[.75,.055],[1.12,.030],[1.38,-.045],[1.7,-.078],[2.3,-.096],[3.2,-.108]]),m=14,R=[];
