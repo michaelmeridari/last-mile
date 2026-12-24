@@ -25,7 +25,7 @@ const ltBtn=(s,f,c)=>{const b=ltEl('button',c||'',s);b.type='button';b.onclick=e
 /* hotels: [key, the building (or null until it's there), which room a spot is in: local x, z and height]. Only add to the end */
 const ltRoomOf=(L,x)=>{const o=L.find(o=>x>o.a&&x<o.c);return o?o.n:0;};
 const LTINN=[['aldmoor',()=>INN,(x,z)=>{const o=HROOMS.reduce((a,o)=>Math.hypot(o.s*5-x,o.zo-z)<Math.hypot(a.s*5-x,a.zo-z)?o:a);return Math.abs(o.zo-z)<1.4&&Math.abs(o.s*5-x)<2?o.n:0;}],
-  ['norvale',()=>NVIN.inn,(x,z,y)=>y>3&&z>.5?ltRoomOf(INN2.rooms,x):0],['dalmalio',()=>DMSW.inn,(x,z,y)=>y>3&&z>.5?ltRoomOf(DMINN,x):0],['tortanya',()=>DMSW.tinn,(x,z)=>z<3.2&&typeof THINN!=='undefined'?ltRoomOf(THINN,x):0]];
+  ['norvale',()=>NVIN.inn,(x,z,y)=>y>3&&z>.5?ltRoomOf(INN2.rooms,x):0],['dalmalio',()=>DMSW.inn,(x,z,y)=>y>3&&z>.5?ltRoomOf(DMINN,x):0],['tortanya',()=>DMSW.tinn,(x,z)=>z<3.2&&typeof THINN!=='undefined'?ltRoomOf(THINN,x):0],['yunhai',()=>DMSW.yinn,(x,z,y)=>y>3&&z>0?ltRoomOf(YUINN,x):0]];
 
 /* ---- the thing itself: a clamshell in dark green with a moorhen on the lid. Origin at the hinge's foot, the user on the +z side ---- */
 const LTM={};
@@ -217,7 +217,7 @@ function ltScene(g,w,h,k){const r=mulberry(shiftHash(k)+9),sky=(...c)=>{const q=
     {const x=w*.27,y=h*.885,s=1.5*S;g.strokeStyle='#17211f';g.lineWidth=5*s;for(const e of[-26,26]){g.beginPath();g.arc(x+e*s,y,15*s,0,7);g.stroke();}P('#e8812a',[[x-20*s,y-20*s],[x+16*s,y-24*s],[x+22*s,y-8*s],[x-10*s,y-2*s]]);g.beginPath();g.moveTo(x+26*s,y);g.lineTo(x+15*s,y-34*s);g.lineTo(x+4*s,y-38*s);g.stroke();g.fillStyle='#c8864a';g.fillRect(x-42*s,y-44*s,25*s,23*s);g.fillStyle='#f1d9a8';g.fillRect(x-32*s,y-44*s,5*s,23*s);}
     return;}
   /* a country nobody has drawn yet: its own colours, hills, and room for hope */
-  const L=LANDS[k],c=L?L.flag.map(q=>new THREE.Color(q)):[new THREE.Color(0x35608a),new THREE.Color(0xe0b050),new THREE.Color(0x8a4a3a)],m=(q,t,z)=>'#'+q.clone().lerp(new THREE.Color(z),t).getHexString();sky(m(c[0],.25,0xffffff),m(c[0],.65,0xffffff),m(c[1],.45,0xffffff));disc(.7,.26,.06,m(c[1],.5,0xffffff));cloud(.35,.2,.05,'rgba(255,255,255,.6)');hill(.55,.10,.7,.2,m(c[2],.55,0xffffff));hill(.64,.08,.9,.5,m(c[2],.25,0xd8c8a0));hill(.75,.05,1.2,.1,m(c[1],.35,0x6a5a30));hill(.88,.03,1.5,.6,m(c[0],.5,0x3a3a20));}
+  const L=LANDS[k],c=L?(L.tint||L.flag).map(q=>new THREE.Color(q)):[new THREE.Color(0x35608a),new THREE.Color(0xe0b050),new THREE.Color(0x8a4a3a)],m=(q,t,z)=>'#'+q.clone().lerp(new THREE.Color(z),t).getHexString();sky(m(c[0],.25,0xffffff),m(c[0],.65,0xffffff),m(c[1],.45,0xffffff));disc(.7,.26,.06,m(c[1],.5,0xffffff));cloud(.35,.2,.05,'rgba(255,255,255,.6)');hill(.55,.10,.7,.2,m(c[2],.55,0xffffff));hill(.64,.08,.9,.5,m(c[2],.25,0xd8c8a0));hill(.75,.05,1.2,.1,m(c[1],.35,0x6a5a30));hill(.88,.03,1.5,.6,m(c[0],.5,0x3a3a20));}
 const ltWalls=()=>[...Object.keys(LANDS),'night','kettle'],ltWallName=k=>LTVIEWS[k]||(LANDS[k]?'Somewhere in '+LANDS[k].name:'');
 function ltCard(k,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;ltScene(c.getContext('2d'),w,h,k);return c;}
 
