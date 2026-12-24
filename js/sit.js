@@ -4,6 +4,8 @@
    CINE.sit holds the seat, the same as in the cinema, so your body and what your mate sees come from there. */
 /* being carried by a ride at Festamar (js/dmpark.js), which fills in the functions once Dalmalio has come: on, tick, prompt, use, b, out, heard */
 const DMR={on:null};
+/* the same for a kayak, a rope swing or a swim in Tortanya (js/ttkayak.js): while on is set, your feet are left alone */
+const TKV={on:null};
 const SITS={list:[],t:0,near:null};
 const satOn=(x,z)=>!!CINE.sit&&Math.hypot(CINE.sit.x-x,CINE.sit.z-z)<.45||mateSeat(x,z);
 const _sv=new THREE.Vector3(),_sw=new THREE.Vector3();

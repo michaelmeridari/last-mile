@@ -310,7 +310,7 @@ let pplFill=true,pplX=0,pplZ=0;const SEATS=[];   /* outdoor café chairs: filled
 let sitKey='',sitters=[];
 function findSitters(x,z){sitters=[];const tx=Math.floor(x/500),tz=Math.floor(z/500);
   for(let a=tx-1;a<=tx+1;a++)for(let b=tz-1;b<=tz+1;b++)for(const q of BENCHES.get(a+','+b)||[]){const r=mulberry(Math.floor(q.x*7+q.z*13));if(r()>.4)continue;for(const o of r()<.35?[-.45,.45]:[r()<.5?-.4:.35])sitters.push(look(r,{x:q.x+Math.cos(q.rot)*o,z:q.z-Math.sin(q.rot)*o,y:q.y-.02,yaw:q.rot+Math.PI,pose:r()<.35?11:10.3,when:r()}));}
-  for(const q of SEATS){if(Math.hypot(q.x-x,q.z-z)>700)continue;const r=mulberry(Math.floor(q.x*11+q.z*5));if(r()<.5)sitters.push(look(r,{x:q.x,y:q.y,z:q.z,yaw:q.yaw,pose:r()<.25?11:10,when:r()}));}}
+  for(const q of SEATS){if(q.tk||Math.hypot(q.x-x,q.z-z)>700)continue;const r=mulberry(Math.floor(q.x*11+q.z*5));if(r()<.5)sitters.push(look(r,{x:q.x,y:q.y,z:q.z,yaw:q.yaw,pose:r()<.25?11:10,when:r()}));}}
 const HELLOS=['Lovely day for it.','Mind how you go on that thing!','Chippy closes at nine, you know.','You the courier? My parcel\'s late.','That\'s a smart orange bike.','Watch the tractors on the B roads.','They say the moor road ices over.','I\'d avoid J4 at teatime.','My cousin rides. Never delivers on time.','The cakes at the services are worth the trip.','Heard the harbour\'s busy today.','Nice weather, for Aldmoor.'];
 let nearW=null;
 function talk(){if(!P.foot||P.inside||!nearW)return false;const w=nearW;w.hi=2.6;if(AMB.sayT>0)return true;AMB.sayT=2.8;const p=whoIs(w);
