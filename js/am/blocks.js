@@ -119,6 +119,14 @@ function gable(b,x0,z0,x1,z1,y,rise,col,wall,seed,wst,over){const o=over===undef
   b.quad([X0,y-dy-.16,z1+o],[X1,y-dy-.16,z1+o],[X1,y-dy+.02,z1+o],[X0,y-dy+.02,z1+o],0xd9d6cc);b.quad([X0,y-dy-.16,z1],[X1,y-dy-.16,z1],[X1,y-dy-.16,z1+o],[X0,y-dy-.16,z1+o],0xbdbab0);}
 function chimney(b,x,z,y,h,col){b.box(x-.42,y,z-.3,x+.42,y+h,z+.3,col);b.box(x-.48,y+h,z-.36,x+.48,y+h+.14,z+.36,0x9a8a78);for(const s of[-.2,.2])b.box(x+s-.1,y+h+.14,z-.1,x+s+.1,y+h+.5,z+.1,0xb06a48);}
 
+/* does a part of a building, in its own metres, keep off every road and pavement? And off the house next door */
+function partFits(B,x0,z0,x1,z1){const c=Math.cos(B.rot),s=Math.sin(B.rot),nx=Math.ceil((x1-x0)/1.2),nz=Math.ceil((z1-z0)/1.2);
+  for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){if(i&&i<nx&&j&&j<nz)continue;const u=lerp(x0,x1,nx?i/nx:0),v=lerp(z0,z1,nz?j/nz:0),x=B.x+u*c+v*s,z=B.z-u*s+v*c;if(kerbHit(x,z,B.y))return false;
+    for(const o of bldTiles().get(tileKey(x,z))||[]){if(o===B||Math.abs(o.x-x)>28||Math.abs(o.z-z)>28)continue;const C=Math.cos(o.rot),S=Math.sin(o.rot),dx=x-o.x,dz=z-o.z;if(Math.abs(dx*C-dz*S)<o.w/2+.1&&Math.abs(dx*S+dz*C)<o.d/2+.1)return false;}}
+  return true;}
+/* ...and solid, the first time it's put up */
+function partSolid(B,x0,z0,x1,z1){if(B.solid)return;B.solid=true;const c=Math.cos(B.rot),s=Math.sin(B.rot),u=(x0+x1)/2,v=(z0+z1)/2;addRect(B.x+u*c+v*s,B.z-u*s+v*c,(x1-x0)/2,(z1-z0)/2,B.rot);}
+
 const MAKE={
   house(b,B,r,far){const w=B.w/2,d=B.d/2,eave=5.1,f=B.fd||1.2,seed=r(),wall=new THREE.Color(_p(r,WALLS.house)),roof=new THREE.Color(_p(r,WALLS.roof)),rise=B.d*.36+r()*.5;
     boxB(b,-w,-d,w,d,0,eave,wall,1,1.4,1.7,seed);gable(b,-w,-d,w,d,eave,rise,roof,wall,seed);if(far)return;
@@ -128,9 +136,9 @@ const MAKE={
     {const n=Math.max(2,Math.floor(B.w/3.1)),bw=B.w/n,x=-w+(Math.floor(seed*n*.999)+.5)*bw;b.box(x-.95,2.45,d,x+.95,2.6,d+1,0xd9d6cc,true);for(const s of[-.8,.8])b.box(x+s-.05,0,d+.85,x+s+.05,2.45,d+.95,0xe6e3da);b.box(x-.8,-f,d,x+.8,.14,d+.9,0x8a8880);b.box(x-.6,-f,d+.9,x+.6,-.06,d+1.25,0x9a978e);}
     /* bay window or a lean-to garage */
     if(r()<.45){const x=(r()<.5?-1:1)*(w-1.9);b.box(x-1.05,-f,d,x+1.05,.75,d+.75,wall);b.box(x-1,.75,d,x+1,2.15,d+.7,0x2a3440);for(const s of[-1,-.33,.33,1])b.box(x+s-.05,.75,d+.66,x+s+.05,2.15,d+.74,0xe6e3da);b.box(x-1.15,2.15,d,x+1.15,2.35,d+.85,roof);}
-    else if(r()<.5){const s=r()<.5?-1:1,x0=s>0?w:-w-2.9,x1=x0+2.9;b.box(x0,-f,-d+1,x1,2.6,d-1.2,wall);b.box(x0-.1,2.6,-d+.9,x1+.1,2.75,d-1.1,0x5a5a60);b.box(x0+.3,0,d-1.22,x1-.3,2.2,d-1.15,0xd8d8d2);}
+    else if(r()<.5){/* on whichever side there's room for it: not over the pavement of a side street */const s0=r()<.5?-1:1,s=[s0,-s0].find(s=>partFits(B,s>0?w+.1:-w-3.1,-d+.9,s>0?w+3.1:-w-.1,d+.2)),x0=s>0?w:-w-2.9,x1=x0+2.9;if(s){partSolid(B,x0,-d+1,x1,d-1.2);b.box(x0,-f,-d+1,x1,2.6,d-1.2,wall);b.box(x0-.1,2.6,-d+.9,x1+.1,2.75,d-1.1,0x5a5a60);b.box(x0+.3,0,d-1.22,x1-.3,2.2,d-1.15,0xd8d8d2);}}
     /* garden wall or hedge out front, gap for the path */
-    {const z=d+3.1,y=.75,c=r();for(const[x0,x1]of[[-w-1,-.8],[.8,w+1]]){if(c<.55)b.box(x0,-f-.3,z-.12,x1,y,z+.12,wall);else if(c<.85)b.box(x0,-f-.3,z-.4,x1,y+.35,z+.4,_gc.set(0x4c6a32).multiplyScalar(.8+r()*.3));}}
+    {const z=d+3.1,y=.75,c=r();for(let[x0,x1]of[[-w-1,-.8],[.8,w+1]]){/* as far as the side street, if there is one */if(x0<0)while(x0<-1.6&&!partFits(B,x0,z-.4,Math.min(x0+1.2,x1),z+.4))x0+=.3;else while(x1>1.6&&!partFits(B,Math.max(x1-1.2,x0),z-.4,x1,z+.4))x1-=.3;if(x1-x0<=.82){if(c>=.55&&c<.85)r();continue;}if(c<.55)b.box(x0,-f-.3,z-.12,x1,y,z+.12,wall);else if(c<.85)b.box(x0,-f-.3,z-.4,x1,y+.35,z+.4,_gc.set(0x4c6a32).multiplyScalar(.8+r()*.3));}}
   },
   /* Norvale's chalets: stone below, dark timber above, a balcony or two, and a broad low roof under a foot of snow. The gable faces the road */
   chalet(b,B,r,far){const w=B.w/2,d=B.d/2,seed=r(),fl=B.h>13?4:B.h>9.8?3:2,H=2.75+(fl-1)*2.55,tim=new THREE.Color(_p(r,[0x5a3a26,0x6b4529,0x4a3020,0x7a5230,0x553523])),sn=new THREE.Color(.70,.745,.82),beam=0x3c2718,f=B.fd||1.5,rise=w*.42,ov=1.15,of=1.75,yR=H+rise;
@@ -177,14 +185,14 @@ const MAKE={
     boxB(b,-w,-d,w,d,0,H,wall,5,5.5,5.5,seed);const n=B.w>28?2:1,uw=B.w/n;for(let k=0;k<n;k++){const x=-w+k*uw;const m=x+uw/2,rise=1.7;   /* shallow gable, ridge front to back */
       for(const s of[-1,1]){const a=s<0?[[x,H,d],[m,H+rise,d],[m,H+rise,-d],[x,H,-d]]:[[m,H+rise,d],[x+uw,H,d],[x+uw,H,-d],[m,H+rise,-d]];b.quad(...a,0x8d9498,[[0,0,5.5,seed],[uw/2,0,5.5,seed],[uw/2,0,5.5,seed],[0,0,5.5,seed]],[99,99]);}
       b.tri([x,H,d],[x+uw,H,d],[m,H+rise,d],wall);b.tri([x+uw,H,-d],[x,H,-d],[m,H+rise,-d],wall);}
-    if(far)return;const s=r()<.5?-1:1;boxB(b,s>0?w-7:-w,d,s>0?w:-w+7,d+3.2,0,3.4,new THREE.Color(0xb8ab98),1,7,7,seed*.9);flatTop(b,s>0?w-7:-w,d,s>0?w:-w+7,d+3.2,3.4,0x66645e);
+    if(far)return;let s=r()<.5?-1:1,D=0;/* the office on the front, as deep as there's room for before the pavement */for(const e of[s,-s]){if(D)break;for(const q of[3.2,2.6,2,1.5])if(partFits(B,e>0?w-7:-w,d+.3,e>0?w:-w+7,d+q)){D=q;s=e;break;}}if(D){partSolid(B,s>0?w-7:-w,d,s>0?w:-w+7,d+D);boxB(b,s>0?w-7:-w,d,s>0?w:-w+7,d+D,0,3.4,new THREE.Color(0xb8ab98),1,7,7,seed*.9);flatTop(b,s>0?w-7:-w,d,s>0?w:-w+7,d+D,3.4,0x66645e);}
     for(let k=0;k<2;k++){const x=(r()-.5)*w;b.tube([x,H,(r()-.5)*d],[x,H+3,(r()-.5)*.1],.35,.35,7,0xa9adb0);}},
   retail(b,B,r,far){const w=B.w/2,d=B.d/2,seed=r(),wall=new THREE.Color(_p(r,[0xb8b4aa,0xa8a49c,0x8f9aa0,0xc4b49c]));b.box(-w,-(B.fd||1.5),-d,w,0,d,0x6a6760);boxB(b,-w,-d,w,d,0,7,wall,9,5.5,5.5,seed);flatTop(b,-w,-d,w,d,7,0x77746c);
     if(!far){b.box(-w*.62,3.45,d,w*.62,3.75,d+2.4,0x4a4d52,true);for(const x of[-w*.6,-w*.2,w*.2,w*.6])b.box(x-.12,0,d+2,x+.12,3.45,d+2.24,0x4a4d52);}}
 };
 const AVLIGHTS=[];
 const makerOf=B=>B.kind==='tall'?(B.h>40?'tower':'office'):MAKE[B.kind]?B.kind:'low';
-function rngFor(B){let h=0;for(const ch of(B.x.toFixed(1)+B.z.toFixed(1)))h=(h*31+ch.charCodeAt(0))>>>0;return mulberry(h);}
+function rngFor(B){let h=0;for(const ch of((B.x0??B.x).toFixed(1)+(B.z0??B.z).toFixed(1)))h=(h*31+ch.charCodeAt(0))>>>0;return mulberry(h);}
 /* tile index for a world position (same tiles as the terrain) */
 const tileKey=(x,z)=>Math.floor(x/500)+','+Math.floor(z/500);
 let BLDT=null;

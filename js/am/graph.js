@@ -98,11 +98,11 @@ function routePoints(rt,step){const out=[];for(const g of rt.segs){const n=Math.
 /* job distances between depots, by road */
 const LOC_ON_NET=new Map();for(const l of LOCS)LOC_ON_NET.set(l,locate(l.x,l.z));
 const NETD=new Map();
-function netDist(a,b){const k=a.name+'>'+b.name;if(NETD.has(k))return NETD.get(k);const r=findRoute(LOC_ON_NET.get(a),LOC_ON_NET.get(b));
+function netDist(a,b){const k=a.name+'>'+b.name;if(NETD.has(k))return NETD.get(k);const r=findRoute(LOC_ON_NET.get(a),LOC_ON_NET.get(b)||destLoc(b));
   const d=r?r.dist:Math.hypot(a.x-b.x,a.z-b.z)*1.4;NETD.set(k,d);return d;}
 /* is there a sea crossing on the way? */
 const NETSEA=new Map();
-function netSea(a,b){const k=a.name+'>'+b.name;if(!NETSEA.has(k)){const r=findRoute(LOC_ON_NET.get(a),LOC_ON_NET.get(b));NETSEA.set(k,!!r&&r.segs.some(g=>g.r.cls==='ferry'));}return NETSEA.get(k);}
+function netSea(a,b){const k=a.name+'>'+b.name;if(!NETSEA.has(k)){const r=findRoute(LOC_ON_NET.get(a),LOC_ON_NET.get(b)||destLoc(b));NETSEA.set(k,!!r&&r.segs.some(g=>g.r.cls==='ferry'));}return NETSEA.get(k);}
 /* metres of mountain road on the way: slower going, and better paid */
 const NETHILL=new Map();
-function netHill(a,b){const k=a.name+'>'+b.name;if(!NETHILL.has(k)){const r=findRoute(LOC_ON_NET.get(a),LOC_ON_NET.get(b));NETHILL.set(k,r?r.segs.reduce((s,g)=>s+(g.r.nv&&g.r.cls!=='dual'?Math.abs(g.s1-g.s0):0),0):0);}return NETHILL.get(k);}
+function netHill(a,b){const k=a.name+'>'+b.name;if(!NETHILL.has(k)){const r=findRoute(LOC_ON_NET.get(a),LOC_ON_NET.get(b)||destLoc(b));NETHILL.set(k,r?r.segs.reduce((s,g)=>s+(g.r.nv&&g.r.cls!=='dual'?Math.abs(g.s1-g.s0):0),0):0);}return NETHILL.get(k);}

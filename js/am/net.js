@@ -18,7 +18,8 @@ const RC={
   lane:{half:3.2,lim:50,pri:4,win:80,grade:.12},
   street:{half:4.5,lim:30,pri:3,win:60,grade:.1},
   pedestrian:{half:5,lim:10,pri:2,win:60,grade:.1},
-  promenade:{half:3.5,lim:15,pri:2,win:40,grade:.1}};
+  promenade:{half:3.5,lim:15,pri:2,win:40,grade:.1},
+  link:{half:4.5,lim:30,pri:2.9,win:0,grade:1}};      /* the last few metres between two roads that would have stopped short of each other (below). r.mat: the class it looks like */
 const ROADS=[];
 function addRoadW(name,cls,pts,o){const r={name,cls,pts:pts.map(p=>({x:p[0],z:p[1]})),...(o||{})};ROADS.push(r);return r;}
 
@@ -127,8 +128,10 @@ for(const r of ROADS){
   r.pts=out;r.n=out.length;const rc=RC[r.cls];r.half=rc.half;r.pri=rc.pri;
   let s=0;for(let i=0;i<out.length;i++){if(i)s+=Math.hypot(out[i].x-out[i-1].x,out[i].z-out[i-1].z);out[i].s=s;
     const a=out[Math.max(0,i-1)],b=out[Math.min(out.length-1,i+1)];let dx=b.x-a.x,dz=b.z-a.z;const l=Math.hypot(dx,dz)||1;out[i].tx=dx/l;out[i].tz=dz/l;}
-  /* a roundabout's seam: the first and last point are the same place and must face the same way */
-  if(r.cls==='roundabout'){const a=out[out.length-2],b=out[1],l=Math.hypot(b.x-a.x,b.z-a.z)||1;for(const q of[out[0],out[out.length-1]]){q.tx=(b.x-a.x)/l;q.tz=(b.z-a.z)/l;}}
+  /* a ring's seam: the first and last point are the same place and must face the same way. (The map says the ring road's first point twice, which leaves
+     a sliver of a stretch at the end of it) */
+  if(r.closed&&out.length>9&&Math.hypot(out[out.length-1].x-out[out.length-2].x,out[out.length-1].z-out[out.length-2].z)<1){out.splice(out.length-2,1);r.n=out.length;out[r.n-1].s=out[r.n-2].s+Math.hypot(out[r.n-1].x-out[r.n-2].x,out[r.n-1].z-out[r.n-2].z);}
+  if(r.closed){const a=out[out.length-2],b=out[1],l=Math.hypot(b.x-a.x,b.z-a.z)||1;for(const q of[out[0],out[out.length-1]]){q.tx=(b.x-a.x)/l;q.tz=(b.z-a.z)/l;}}
   r.len=s;
   /* speed limits, slower in towns; streets inside pedestrian areas become pedestrian */
   for(const p of out){let lim=rc.lim;
@@ -249,7 +252,10 @@ for(const r of ROADS_SORTED){
     const L=EASE[r.cls]||240;h=easeProfile(t,L,pins);const held=new Set();
     for(let it=0;it<24;it++){let w=-1,wd=.06;for(let i=0;i<r.n;i++)if(lb[i]-h[i]>wd&&!held.has(i)){w=i;wd=lb[i]-h[i];}if(w<0)break;held.add(w);pins.push({i:w,y:lb[w]});h=easeProfile(t,L,pins);}
   }
-  r.pts.forEach((p,i)=>p.y=h[i]);markDone(r);
+  r.pts.forEach((p,i)=>p.y=h[i]);
+  /* round a ring, the end's at the height of the beginning */
+  if(r.cls==='ring'&&r.closed){const d=(h[r.n-1]-h[0])/2;for(const p of r.pts){const u=Math.min(p.s,r.len-p.s);p.y+=(p.s<r.len/2?d:-d)*smooth(50,0,u);}}
+  markDone(r);
 }
 /* make the motorway pieces meet exactly (tunnel ends included): work out every join first, then bend each end to it */
 {const fixes=[];for(const r of MW)for(const end of[0,1]){const p=end?r.pts[r.n-1]:r.pts[0];for(const o of MW){if(o===r)continue;for(const e2 of[0,1]){const q=e2?o.pts[o.n-1]:o.pts[0];
@@ -273,15 +279,49 @@ railSites();        /* js/am/rail.js: the station lanes, last of all */
 LXON=true;for(const L of LANDX)if(L.roads&&!L.inland)L.roads();      /* js/lands.js: the countries to come, after all that */
 alpLane();          /* js/am/alpfarm.js: the lane to Obertrab, after all of those */
 for(const L of LANDX)if(L.roads&&L.inland)L.roads();      /* and the ones that lie behind the others: Altanuur's start from roads in two of them */
+/* streets that stop in the grass a few metres short of the road they were heading for, or of the end of another street round the corner: a short piece
+   (class link) joins them up. It's a road of its own, laid last, so nobody's number moves; no houses are ever put along it */
+{const ends=[],TOWNY=['street','paved','dust','altrk','yustone','lane'],near=(x,z,m,self)=>{const out=[];for(const o of ROADS){if(o===self||o.tunnel||o.rope||o.closed&&o.cls!=='ring'||['motorway','slip','bridge','pad','track','yustair','yupath','alpath','trail'].includes(o.cls))continue;let b=null;for(let i=1;i<o.n;i++){const u=o.pts[i-1],v=o.pts[i];if(Math.abs(u.x-x)>m+40||Math.abs(u.z-z)>m+40)continue;const q=segDist(x,z,[u.x,u.z],[v.x,v.z]);if(q.d<m&&(!b||q.d<b.d))b={o,d:q.d,i,t:q.t,x:lerp(u.x,v.x,q.t),z:lerp(u.z,v.z,q.t),y:lerp(u.y,v.y,q.t),tx:v.tx,tz:v.tz};}if(b)out.push(b);}return out.sort((a,b)=>a.d-a.o.half-b.d+b.o.half);};
+ for(const r of ROADS){if(!TOWNY.includes(r.cls)||r.closed||r.rope||r.home||r.len<60)continue;for(const e of[0,1]){const p=r.pts[e?r.n-1:0];if(ROADS.some(o=>o.rope&&[0,o.n-1].some(k=>Math.hypot(o.pts[k].x-p.x,o.pts[k].z-p.z)<4)))continue;      /* on to a bridge */
+   const hx=p.tx*(e?1:-1),hz=p.tz*(e?1:-1),N=near(p.x,p.z,34,r).filter(q=>Math.abs(q.y-p.y)<4);
+   if(N.some(q=>q.d<q.o.half+1.5&&!(q.d>q.o.half&&((q.x-p.x)*hx+(q.z-p.z)*hz)/q.d>.3)))continue;
+   /* it crosses the thing a little way back: then it isn't short of it, it's past it */
+   const past=N.filter(q=>{for(let k=0;k<r.n;k++){const w=r.pts[e?r.n-1-k:k];if(Math.abs(w.s-p.s)>46)break;if(near(w.x,w.z,q.o.half,r).some(v=>v.o===q.o))return true;}return false;}).map(q=>q.o);ends.push({r,e,p,hx,hz,N:N.filter(q=>!past.includes(q.o)),past:past.length>0});}}
+ const used=new Set(),lay=(A,L,cls,B)=>{/* a corner some way off: straight on to it, then round it, and the other street gives up its square end to the bend */
+   let lead=[],back=0;if(B){const X=L[1],E=L[0],l=Math.hypot(X[0]-E[0],X[2]-E[2]),g=Math.min(15,l);if(l>g+1)for(let k=0,m=Math.ceil((l-g)/7);k<m;k++)lead.push({x:lerp(E[0],X[0],k/m*(l-g)/l),z:lerp(E[2],X[2],k/m*(l-g)/l),y:E[1]});L[0]=[X[0]-A.hx*g,E[1],X[2]-A.hz*g];const o=B.r,at=k=>o.pts[B.e?o.n-1-k:k];while(back<6&&Math.hypot(at(back).x-X[0],at(back).z-X[2])<14)back++;if(back)L[2]=[at(back).x,at(back).y,at(back).z];if(back)(o.stub=o.stub||[0,o.n-1])[B.e]=B.e?o.n-1-back:back;}
+   const cv=L.length>2?new THREE.QuadraticBezierCurve3(...L.map(q=>new THREE.Vector3(...q))):new THREE.LineCurve3(...L.map(q=>new THREE.Vector3(...q))),n=Math.max(4,Math.ceil(cv.getLength()/(L.length>2?4:7))),R=A.r,h=[L[0][1],L[L.length-1][1]];
+   const r={name:R.name,cls:'link',mat:cls,town:R.town,half:R.half,pri:Math.min(R.pri-.05,2.9),nv:R.nv,al:R.al,land:R.land,late:true,noTraffic:R.noTraffic,quiet:true,pts:lead.concat(cv.getSpacedPoints(n).map((v,i)=>({x:v.x,z:v.z,y:lerp(h[0],h[1],smooth(0,1,i/n))}))).map(v=>({...v,lim:Math.min(30,A.p.lim),ped:false,br:false,hp:false,k:0,t:v.y}))};remeasure(r);
+   /* its ends sit square on what they join */r.pts[0].tx=A.hx;r.pts[0].tz=A.hz;if(B){r.pts[r.n-1].tx=-B.hx;r.pts[r.n-1].tz=-B.hz;}
+   if(!B&&!['street','lane'].includes(cls)&&A.on){let f=r.n-1;for(let q=0;q<80&&f>.3;q++){const g=f-.1,k=Math.floor(g),u=r.pts[k],v=r.pts[k+1],w=near(lerp(u.x,v.x,g-k),lerp(u.z,v.z,g-k),20,r).find(w=>w.o===A.on);if(!w||w.d>A.on.half-.3)break;f=g;}r.stub=[0,f];}
+   markDone(r);ROADS.push(r);
+   const reg={norvale:()=>[NVROADS,nvCut],dalmalio:()=>[DMROADS,dmCut],tortanya:()=>[TTROADS,ttCut],altanuur:()=>[ALROADS,alCut],yunhai:()=>[YUROADS,yuCutRoad]}[R.land];if(reg){const[l,cut]=reg();l.push(r);for(let i=1;i<r.n;i++)cut(r.pts[i-1],r.pts[i],r.half,false,false);}};
+ for(const A of ends){if(used.has(A)||A.past)continue;const{p,hx,hz}=A;
+   /* round the corner: the end of another street that also stops short. Where the two would have met is ahead of both */
+   let best=null;for(const B of ends){if(B===A||used.has(B)||B.past&&0||B.r===A.r||Math.abs(B.p.y-p.y)>3)continue;const dx=B.p.x-p.x,dz=B.p.z-p.z,d=Math.hypot(dx,dz);if(d>38||d<3)continue;const den=hx*B.hz-hz*B.hx;let X;if(Math.abs(den)<.35)continue;const u=(dx*B.hz-dz*B.hx)/den,v=(dx*hz-dz*hx)/den;if(u<-1||v<-1||u>34||v>34)continue;X=[p.x+hx*Math.max(u,0),(p.y+B.p.y)/2,p.z+hz*Math.max(u,0)];if(!best||d<best.d)best={B,d,X,flat:u<1.5||v<1.5};}
+   const nx=A.N.find(q=>(q.x-p.x)*hx+(q.z-p.z)*hz>.3*q.d||q.d<q.o.half+6);
+   if(best&&(!nx||best.d<=nx.d+2||nx.o===best.B.r)){const q=best.B.p;used.add(A);used.add(best.B);lay(A,[[p.x,p.y,p.z],best.X,[q.x,q.y,q.z]],A.r.cls,best.B);continue;}
+   if(!nx)continue;
+   A.on=nx.o;const al=((nx.x-p.x)*hx+(nx.z-p.z)*hz)/nx.d;let q=nx;
+   if(al>.3){/* straight on till it meets the middle of it */let b=null;for(let i=1;i<nx.o.n;i++){const c=nx.o.pts[i-1],d=nx.o.pts[i];if(Math.abs(c.x-p.x)>90||Math.abs(c.z-p.z)>90)continue;const ex=d.x-c.x,ez=d.z-c.z,den=hx*ez-hz*ex;if(Math.abs(den)<1e-6)continue;const u=((c.x-p.x)*ez-(c.z-p.z)*ex)/den,v=((c.x-p.x)*hz-(c.z-p.z)*hx)/den;if(u>0&&u<nx.d*2+6&&v>=0&&v<=1&&(!b||u<b.u))b={u,x:p.x+hx*u,z:p.z+hz*u,y:lerp(c.y,d.y,v)};}if(b)q=b;used.add(A);lay(A,[[p.x,p.y,p.z],[q.x,q.y,q.z]],A.r.cls);}
+   else{/* it runs alongside: bend over to it */const s=nx.tx*hx+nx.tz*hz>0?1:-1,g=Math.min(16,nx.d*1.1+4),T=nx.o.pts.reduce((a,c)=>{const d=Math.hypot(c.x-nx.x-nx.tx*s*g,c.z-nx.z-nx.tz*s*g);return d<a[0]?[d,c]:a;},[1e9])[1];used.add(A);lay(A,[[p.x,p.y,p.z],[p.x+hx*g*.6,(p.y+T.y)/2,p.z+hz*g*.6],[T.x,T.y,T.z]],A.r.cls);}}}
+/* a side road that meant to stop at the road it joins, but ran on over it and out on the far side: r.stub says where it should have stopped, as
+   fractions of its samples [from, to], and past that it's drawn as grass. Its points stay, as shops and houses were given their plots by them */
+{const bb=new Map(ROADS.map(r=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of r.pts){a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.z);d=Math.max(d,p.z);}return[r,[a,b,c,d]];})),on=(o,x,z,m)=>{const B=bb.get(o);if(x<B[0]-m||x>B[1]+m||z<B[2]-m||z>B[3]+m)return null;let b=null;for(let i=1;i<o.n;i++){const u=o.pts[i-1],v=o.pts[i];if(Math.abs(u.x-x)>m+30||Math.abs(u.z-z)>m+30)continue;const q=segDist(x,z,[u.x,u.z],[v.x,v.z]);if(q.d<m&&(!b||q.d<b.d))b={d:q.d,y:lerp(u.y,v.y,q.t),u,v};}return b;};
+ for(const r of ROADS){if(r.closed||r.tunnel||r.len<60||!['a','b','lane','paved','yustone','dust','dirt','trail','altrk','alpath','yupath'].includes(r.cls))continue;for(const e of[0,1]){const L=e?r.pts.slice().reverse():r.pts,E=L[0];
+   for(const o of ROADS){if(o===r||o.tunnel||o.pri<r.pri||o.cls==='slip'||o.closed)continue;const m=on(o,E.x,E.z,20);if(!m||m.d<o.half-.6||Math.abs(m.y-E.y)>1.5)continue;
+     /* does it cross the middle of that one within the next few metres? */
+     let k=0,X=null;for(;k<L.length-4&&L[k].s!==undefined&&Math.abs(L[k].s-E.s)<26&&!X;k++){const a=L[k],b=L[k+1];for(let i=1;i<o.n&&!X;i++){const c=o.pts[i-1],d=o.pts[i];if(Math.abs(c.x-a.x)>40||Math.abs(c.z-a.z)>40)continue;const den=(b.x-a.x)*(d.z-c.z)-(b.z-a.z)*(d.x-c.x);if(Math.abs(den)<1e-9)continue;const t=((c.x-a.x)*(d.z-c.z)-(c.z-a.z)*(d.x-c.x))/den,u=((c.x-a.x)*(b.z-a.z)-(c.z-a.z)*(b.x-a.x))/den;if(t>=0&&t<=1&&u>=0&&u<=1)X={k,t,y:lerp(c.y,d.y,u)};}}
+     if(!X||X.k+X.t>L.length/2||ROADS.some(q=>q!==r&&q!==o&&!q.tunnel&&(w=>w&&w.d<q.half&&Math.abs(w.y-E.y)<2)(on(q,E.x,E.z,12))))continue;
+     let f=X.k+X.t;/* a path or a stone street stops at the edge of the tarmac */if(!['a','b','lane'].includes(r.cls)&&o.half>r.half+.4)for(let q=0;q<60;q++){const g=f+.1,k=Math.min(L.length-2,Math.floor(g)),u=L[k],v=L[k+1],w=on(o,lerp(u.x,v.x,g-k),lerp(u.z,v.z,g-k),20);if(!w||w.d>o.half-.3)break;f=g;}(r.stub=r.stub||[0,r.n-1])[e]=e?r.n-1-f:f;break;}}}}
 /* ---------- 7. spatial index, flattening and roadAt ---------- */
 const NG=new Map(),NG_S=60;
 for(const r of ROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];const pad=r.half+50;
   for(let gx=Math.floor((Math.min(a.x,b.x)-pad)/NG_S);gx<=Math.floor((Math.max(a.x,b.x)+pad)/NG_S);gx++)
     for(let gz=Math.floor((Math.min(a.z,b.z)-pad)/NG_S);gz<=Math.floor((Math.max(a.z,b.z)+pad)/NG_S);gz++){const k=gx+','+gz;let l=NG.get(k);if(!l)NG.set(k,l=[]);l.push(r,i);}}
 /* the ground under a road before roads level it: used to find bridges */
-function onOtherRoad(x,z,y,self){const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S));if(!l)return false;
+function onOtherRoad(x,z,y,self,m){const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S));if(!l)return false;
   for(let k=0;k<l.length;k+=2){const o=l[k];if(o===self)continue;const i=l[k+1],a=o.pts[i-1],b=o.pts[i],q=segDist(x,z,[a.x,a.z],[b.x,b.z]);
-    if(q.d<o.half+.3&&Math.abs(lerp(a.y,b.y,q.t)-y)<2)return true;}return false;}
+    if(q.d<o.half+(m||.3)&&Math.abs(lerp(a.y,b.y,q.t)-y)<2)return true;}return false;}
 function baseH(x,z){const save=roadFlatten;roadFlatten=null;const h=groundH(x,z);roadFlatten=save;return h;}
 function roadBelow(x,z,y,self){const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S));if(!l)return false;
   for(let k=0;k<l.length;k+=2){const r=l[k];if(r===self)continue;const i=l[k+1],a=r.pts[i-1],b=r.pts[i],q=segDist(x,z,[a.x,a.z],[b.x,b.z]);
@@ -290,6 +330,8 @@ for(const r of ROADS)if(!r.nv)for(const p of r.pts){
   if(r.tunnel){p.br=false;continue;}
   const rv=riverAt(p.x,p.z),wet=rv&&rv.d<rv.r.hw+12;
   p.br=p.y-baseH(p.x,p.z)>2.5&&(wet||roadBelow(p.x,p.z,p.y,r));}
+/* the middle of a roundabout up on a bank is level with the road round it, and so is a bit of verge outside: no pit in there to ride down into */
+for(const j of JUNCS)for(const s of[1,-1]){const r=j.roads[s>0?0:1];addPad(j.C[s][0],j.C[s][1],31,r.pts[0].y-.26);PADS[PADS.length-1].isle=j.RAD-r.half+.15;}
 /* a bridge needs a run, not a single sample: widen each run a little so the deck covers the gap */
 for(const r of ROADS){if(r.nv)continue;const f=r.pts.map(p=>p.br);for(let i=0;i<r.n;i++)if(f[i])for(let k=Math.max(0,i-3);k<=Math.min(r.n-1,i+3);k++)r.pts[k].br=true;}
 /* Each road counts once, by its nearest open stretch, so the ground follows it up and down hill. cap is the highest
@@ -312,12 +354,13 @@ roadFlatten=function(x,z,m){
   return W>0?{h:sy/sw,w:W,cap}:null;
 };
 /* which road is at (x,z)? prefY picks the deck you're on where roads cross at different heights */
+let linksOff=false;      /* true while Yunhai's houses are given their plots (yunhai.js): one that's in the way of a link is left out, but the rest stay where they always were */
 function roadAt(x,z,prefY){
   const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S));let br=null,bi=0,bt=0,bd=0,score=1e9;if(!l)return null;
   /* the nearest stretch of each road first, then the best road: judging every stretch by height made sloping roads feel like steps */
   for(let k=0;k<l.length;){const r=l[k];let d2=1e12,i=0,t=0;
     for(;k<l.length&&l[k]===r;k+=2){const j=l[k+1],a=r.pts[j-1],b=r.pts[j],dx=b.x-a.x,dz=b.z-a.z;let u=((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1);u=u<0?0:u>1?1:u;const ex=a.x+u*dx-x,ez=a.z+u*dz-z,q=ex*ex+ez*ez;if(q<d2){d2=q;i=j;t=u;}}
-    const d=Math.sqrt(d2);if(d>r.half+40)continue;
+    const d=Math.sqrt(d2);if(d>r.half+40||linksOff&&r.cls==='link')continue;
     let sc=d-halfAt(r,i,t);if(prefY!==undefined&&sc<.8)sc=Math.abs(lerp(r.pts[i-1].y,r.pts[i].y,t)-prefY)*3+d*(!r.closed&&(i===1&&t===0||i===r.n-1&&t===1)?.5:.01)-r.pri*2-100;   /* where two meet at a level, the bigger road; past its end a road only counts if nothing better is there */
     if(sc<score){score=sc;br=r;bi=i;bt=t;bd=d;}}
   if(!br)return null;const a=br.pts[bi-1],b=br.pts[bi];
@@ -328,12 +371,18 @@ function pavedAt(x,z,y){const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S)
   for(let k=0;k<l.length;){const r=l[k];let d2=1e12,i=0,t=0;
     for(;k<l.length&&l[k]===r;k+=2){const j=l[k+1],a=r.pts[j-1],b=r.pts[j],dx=b.x-a.x,dz=b.z-a.z,u=((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1),v=u<0?0:u>1?1:u;if(u<0&&j===1||u>1&&j===r.n-1)continue;const ex=a.x+v*dx-x,ez=a.z+v*dz-z,q=ex*ex+ez*ez;if(q<d2){d2=q;i=j;t=v;}}
     const d=Math.sqrt(d2);if(d>r.half+3.05)continue;const yy=lerp(r.pts[i-1].y,r.pts[i].y,t);if(y!==undefined&&Math.abs(yy-y)>2.5)continue;
-    if(d<r.half)return null;if(r.pave&&r.pave[Math.floor((i-1)/60)])h=yy;}
+    if(d<r.half)return null;if(r.pave&&!inPeds(x,z)&&r.pave[Math.floor((i-1)/60)])h=yy;}
   return h;}
+/* is there a carriageway, or a pavement, at a spot (or within m of it)? What a house is made of has to keep off both */
+function kerbHit(x,z,y,m){const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S));if(!l)return false;m=m||0;
+  for(let k=0;k<l.length;){const r=l[k];let d2=1e12,i=0,t=0;
+    for(;k<l.length&&l[k]===r;k+=2){const j=l[k+1],a=r.pts[j-1],b=r.pts[j],dx=b.x-a.x,dz=b.z-a.z,v=((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1);if(v<0&&j===1||v>1&&j===r.n-1)continue;const u=v<0?0:v>1?1:v,ex=a.x+u*dx-x,ez=a.z+u*dz-z,q=ex*ex+ez*ez;if(q<d2){d2=q;i=j;t=u;}}
+    if(!i||r.tunnel||Math.abs(lerp(r.pts[i-1].y,r.pts[i].y,t)-y)>3)continue;if(Math.sqrt(d2)<halfAt(r,i,t)+(r.pave&&r.pave[Math.floor((i-1)/60)]?3.05:.15)+m)return true;}
+  return false;}
 /* surface height where you are: road deck if on one, else the ground */
 let courtAt=null;    /* towns.js: on a parking court? */
 let deckAt=null;      /* ferry.js: (x,z,y) -> height of a ferry's deck or ramp there, or null */
-function surfaceH(x,z,prefY){if(deckAt){const d=deckAt(x,z,prefY);if(d!==null)return d;}if(onQuay(x,z))return QUAY_H;{const c=courtAt&&courtAt(x,z);if(c)return c.s.y+.07;}const r=roadAt(x,z,prefY);if(r&&r.d>r.r.half&&r.d<r.r.half+3.1){const p=pavedAt(x,z,r.y);if(p!==null)return p+.16;}if(r&&r.on&&!(r.r.rope&&prefY<r.y-12))return r.y+.03;return groundH(x,z);}
+function surfaceH(x,z,prefY){if(deckAt){const d=deckAt(x,z,prefY);if(d!==null)return d;}if(onQuay(x,z))return QUAY_H;{const c=courtAt&&courtAt(x,z);if(c)return c.s.y+.07;}const r=roadAt(x,z,prefY);if(r&&r.d>r.r.half&&r.d<r.r.half+3.1){const p=pavedAt(x,z,r.y);if(p!==null)return p+.16;}if(r&&r.on&&!(r.r.rope&&prefY<r.y-12)){if(r.r.cap&&(r.t===0&&r.i===1&&r.r.cap&1||r.t===1&&r.i===r.r.n-1&&r.r.cap&2)&&r.d>.05)return r.y+.16;return r.y+.03;}return groundH(x,z);}
 
 /* ---------- 8. meshes ---------- */
 /* road surfaces are painted by the shader: tarmac, wheel tracks, crisp UK markings and cat's eyes.
@@ -421,9 +470,32 @@ function boxRun(pts,i0,i1,l0,l1,y0,y1,mat){
   for(let i=i0;i<=i1;i++){const p=pts[i],nx=-p.tz,nz=p.tx;
     for(const[l,y]of[[l0,y0],[l0,y1],[l1,y1],[l1,y0]])pos.push(p.x+nx*l,p.y+y,p.z+nz*l);
     if(i>i0){const b=(i-i0)*4,a=b-4;for(let f=0;f<4;f++){const f2=(f+1)%4;idx.push(a+f,b+f,a+f2,a+f2,b+f,b+f2);}}}
+  if(mat===deckMat){const e=(i1-i0)*4;idx.push(0,1,2,0,2,3,e,e+2,e+1,e,e+3,e+2);}      /* closed off at the ends */
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
   return new THREE.Mesh(g,mat);
 }
+/* the stretches of P, from sample a to sample b, where ok(point) holds, as lists of points: cut to within a hand's breadth of where it stops
+   holding, not back at the last sample */
+function edgeRuns(P,a,b,ok){const at=(k,t)=>{const A=P[k],B=P[k+1],tx=lerp(A.tx,B.tx,t),tz=lerp(A.tz,B.tz,t),l=Math.hypot(tx,tz)||1;return{x:lerp(A.x,B.x,t),y:lerp(A.y,B.y,t),z:lerp(A.z,B.z,t),s:lerp(A.s,B.s,t),tx:tx/l,tz:tz/l};},out=[];
+  const end=(k,u,v)=>{for(let q=0;q<6;q++){const m=(u+v)/2;ok(at(k,m))?u=m:v=m;}return at(k,u);};let L=null;      /* u holds, v doesn't */
+  for(let k=a;k<=b;k++){const o=ok(P[k]);if(o){if(!L)L=k>a?[end(k-1,1,0)]:[];L.push(P[k]);}else if(L){L.push(end(k-1,0,1));out.push(L);L=null;}}
+  if(L)out.push(L);return out.filter(L=>L[L.length-1].s-L[0].s>.6);}
+/* a piece of a road that ran on too far (r.stub): the road, and grass where it shouldn't have been */
+function stubbed(r,i0,i1){const P=r.pts,[a,b]=r.stub,cut=(u,v)=>{if(v-u<.02)return null;const at=f=>{const k=Math.min(r.n-2,Math.floor(f)),t=f-k,A=P[k],B=P[k+1];return t<1e-6?A:{...A,x:lerp(A.x,B.x,t),y:lerp(A.y,B.y,t),z:lerp(A.z,B.z,t),s:lerp(A.s,B.s,t)};},L=[at(u)];for(let k=Math.floor(u)+1;k<v;k++)L.push(P[k]);L.push(at(v));return L;},out=[];
+  const R=cut(clamp(a,i0,i1),clamp(b,i0,i1));if(R)out.push(...[].concat(stony(r)?pedPiece(r,0,R.length-1,R):ribbon(R,0,R.length-1,-r.half,r.half,.04,ROADMATS[r.mat||r.cls],true)));
+  for(const L of[cut(i0,clamp(a,i0,i1)),cut(clamp(b,i0,i1),i1)]){if(!L)continue;const O=farOrg(L[0]),pos=[],col=[],aF=[],H=r.half+.3,at=(p,l,h)=>[p.x-p.tz*l,p.z+p.tx*l];
+    for(let i=1;i<L.length;i++){const A=L[i-1],B=L[i],V=(p,l)=>{const q=at(p,l);return[q[0],p.y-.02,q[1],0,0,0];},cars=[],l=NG.get(Math.floor(A.x/NG_S)+','+Math.floor(A.z/NG_S))||[];
+      for(let k=0;k<l.length;k+=2){const o=l[k];if(o===r)continue;const c=o.pts[l[k+1]-1],d=o.pts[l[k+1]],w=o.half+.15;if(Math.abs(c.y-A.y)<2.5)cars.push([at(c,-w),at(d,-w),at(d,w),at(c,w)]);}
+      let G=[[V(A,-H),V(A,H),V(B,H),V(B,-H)]];for(const Q of cars)G=cutOut(G,Q,0);
+      for(const P of G){let ar=0;P.forEach((p,k)=>{const q=P[(k+1)%P.length];ar+=p[0]*q[2]-q[0]*p[2];});if(Math.abs(ar)<.02)continue;for(let k=2;k<P.length;k++)for(const p of ar>0?[P[0],P[k],P[k-1]]:[P[0],P[k-1],P[k]]){const c=colourAt(p[0],p[2],p[1],0),q=LANDX.length&&landX(p[0],p[2]);pos.push(p[0]-O[0],p[1],p[2]-O[1]);col.push(c.r,c.g,c.b);aF.push(q?landFw(q,p[0],p[2]):NVON&&p[2]<NV_Z?-1:0);}}}
+    if(!pos.length)continue;const g=new THREE.BufferGeometry();for(const[k,A,n]of[['position',pos,3],['color',col,3],['aF',aF,1]])g.setAttribute(k,new THREE.Float32BufferAttribute(A,n));g.computeVertexNormals();out.push(farMove(new THREE.Mesh(g,terrainMat),O));}
+  for(const m of out)m.receiveShadow=true;return out;}
+/* a slip road, but not the part of it that lies along the motorway's own tarmac: two sets of lines on top of each other, there */
+function slipPiece(r,i0,i1){const P=r.pts,O=farOrg(P[i0]),pos=[],rd=[],H=r.half,at=(p,l)=>[p.x-p.tz*l,p.z+p.tx*l];
+  for(let i=i0+1;i<=i1;i++){const A=P[i-1],B=P[i],V=(p,l)=>{const q=at(p,l);return[q[0],p.y+.04,q[1],l,p.s,0];},l=NG.get(Math.floor(A.x/NG_S)+','+Math.floor(A.z/NG_S))||[];let G=[[V(A,-H),V(A,H),V(B,H),V(B,-H)]];
+    for(let k=0;k<l.length&&G.length;k+=2){const o=l[k];if(o.cls!=='motorway')continue;const c=o.pts[l[k+1]-1],d=o.pts[l[k+1]],w=o.half-.05;if(Math.abs((c.y+d.y)/2-A.y)<1.2)G=cutOut(G,[at(c,-w),at(d,-w),at(d,w),at(c,w)],0);}
+    for(const Q of G){let ar=0;Q.forEach((p,k)=>{const q=Q[(k+1)%Q.length];ar+=p[0]*q[2]-q[0]*p[2];});if(Math.abs(ar)<.01)continue;for(let k=2;k<Q.length;k++)for(const p of ar>0?[Q[0],Q[k],Q[k-1]]:[Q[0],Q[k-1],Q[k]]){pos.push(p[0]-O[0],p[1],p[2]-O[1]);rd.push(p[3],p[4]);}}}
+  if(!pos.length)return[];const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('rd',new THREE.Float32BufferAttribute(rd,2));g.computeVertexNormals();const m=farMove(new THREE.Mesh(g,ROADMATS.slip),O);m.receiveShadow=true;return m;}
 const ROADMESHES=[];
 /* Road surfaces, pavements, barriers, bridges and walls are only made as you come near them, nearest first and a few
    milliseconds' worth a frame, and thrown away again a kilometre further out. Everything they need to know about the
@@ -454,17 +526,47 @@ function cutOut(polys,Q,nf){const out=[];let ar=0;for(let i=0;i<Q.length;i++){co
 /* the pavements along one piece of road, both sides: trimmed off wherever another road's carriageway runs, sharing the
    corners with other pavements, with upright faces along the kerb and round every cut end */
 const PV=3,KB=.2;ROADS.forEach((r,i)=>r.ix=i);
+/* what's laid in stone or trodden, and gives way to tarmac wherever the two meet */
+const STONY=new Set(['pedestrian','paved','yustone','dust','dirt','trail','altrk','alpath','yupath','plank','yustair','promenade']),stony=r=>STONY.has(r.mat||r.cls);
+const inPeds=(x,z)=>PEDS.some(P=>Math.abs(P[0][0]-x)<900&&Math.abs(P[0][1]-z)<900&&inPoly(x,z,P));
+/* where a street turns into a paved one in the middle of a crossroads, its tarmac carries on to the far side of the crossing. r.apron: how far, off each end */
+for(const r of ROADS){if(r.cls==='pedestrian'||r.closed||r.tunnel)continue;for(const e of[0,1]){const p=r.pts[e?r.n-1:0],hx=p.tx*(e?1:-1),hz=p.tz*(e?1:-1);if(!ROADS.some(o=>o.cls==='pedestrian'&&[0,o.n-1].some(k=>Math.hypot(o.pts[k].x-p.x,o.pts[k].z-p.z)<9)))continue;
+   let L=0;for(const o of ROADS){if(o===r)continue;for(let i=1;i<o.n;i++){const a=o.pts[i-1],b=o.pts[i];if(Math.abs(a.x-p.x)>25||Math.abs(a.z-p.z)>25||Math.abs(a.tx*hx+a.tz*hz)>.6||Math.abs(a.y-p.y)>2)continue;const q=segDist(p.x,p.z,[a.x,a.z],[b.x,b.z]);if(q.d>8)continue;const al=(lerp(a.x,b.x,q.t)-p.x)*hx+(lerp(a.z,b.z,q.t)-p.z)*hz;L=Math.max(L,al+Math.max(o.half,r.half));}}
+   if(L>.3)(r.apron=r.apron||[0,0])[e]=Math.min(L,16);}}
+const apronQuad=(r,e,m)=>{const p=r.pts[e?r.n-1:0],d=(e?1:-1)*r.apron[e],w=r.half+(m||0),at=(l,u)=>[p.x+p.tx*u-p.tz*l,p.z+p.tz*u+p.tx*l];return[at(-w,0),at(-w,d),at(w,d),at(w,0)];};
+/* every bit of proper road, not paving, by the spot (x,z) at height y: corners [x,z] of each piece of carriageway */
+function tarmacNear(x,z,y,self){const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S))||[],out=[],done=new Set(),at=(p,w)=>[p.x-p.tz*w,p.z+p.tx*w];
+  for(let k=0;k<l.length;k+=2){const o=l[k],j=l[k+1],c=o.pts[j-1],d=o.pts[j];if(o===self||stony(o)||o.tunnel)continue;if(Math.abs((c.y+d.y)/2-y)<2.5&&!(o.stub&&(j-1>=o.stub[1]||j<=o.stub[0]))){/* a little longer than it is, so no sliver's left between one piece and the next round a bend */const L=Math.max(.1,d.s-c.s),gx=(d.x-c.x)/L*.4,gz=(d.z-c.z)/L*.4,A=j>1?1:0,B=j<o.n-1?1:0,q=(p,w,k)=>{const v=at(p,w);return[v[0]+gx*k,v[1]+gz*k];};out.push([q(c,-o.half,-A),q(d,-o.half,B),q(d,o.half,B),q(c,o.half,-A)]);}
+    if(o.apron&&!done.has(o)){done.add(o);for(const e of[0,1])if(o.apron[e]&&Math.abs(o.pts[e?o.n-1:0].y-y)<2.5)out.push(apronQuad(o,e));}}
+  return out;}
+/* paving with the tarmac cut out of it; the edges it leaves are marked for a kerbstone */
+const tarmacOut=(G,x,z,y,self)=>{for(const Q of tarmacNear(x,z,y,self)){if(!G.length)break;G=cutOut(G,Q,1);}return G;};
+/* polygons of paving [x,y,z,u,s,f] as a mesh, with a flush kerbstone along the marked edges, and a face down behind it */
+function pavingMesh(G,mat,O){const pos=[],rd=[],kp=[],kr=[],fp=[],out=[],put=(A,q,uv)=>{for(const p of q){A.push(p[0]-O[0],p[1],p[2]-O[1]);if(uv)uv.push(p[3],p[4]);}};
+  for(const P of G){let ar=0;P.forEach((p,k)=>{const q=P[(k+1)%P.length];ar+=p[0]*q[2]-q[0]*p[2];});if(Math.abs(ar)<.01)continue;const up=ar>0;
+    for(let k=2;k<P.length;k++)put(pos,up?[P[0],P[k],P[k-1]]:[P[0],P[k-1],P[k]],rd);
+    P.forEach((p,k)=>{const q=P[(k+1)%P.length],l=Math.hypot(q[0]-p[0],q[2]-p[2]);if(p[5]!==1||l<.05)return;const nx=-(q[2]-p[2])/l*(up?1:-1)*.2,nz=(q[0]-p[0])/l*(up?1:-1)*.2,s=(p[0]+p[2])*.7,V=(v,i,t)=>[v[0]+(i?nx:0),v[1]+.03,v[2]+(i?nz:0),i?.18:.02,t],a=V(p,0,s),b=V(q,0,s+l),c=V(q,1,s+l),d=V(p,1,s);put(kp,up?[a,c,b,a,d,c]:[a,b,c,a,c,d],kr);
+      const F=(v,y)=>[v[0],v[1]+y,v[2]];put(fp,[F(p,.03),F(q,.03),F(q,-.5),F(p,.03),F(q,-.5),F(p,-.5)]);});}
+  const mk=(A,m,uv)=>{if(!A.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));if(uv)g.setAttribute('rd',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.position.set(O[0],0,O[1]);o.updateMatrix();o.receiveShadow=!!uv;out.push(o);};
+  mk(pos,mat,rd);mk(kp,kerbMat,kr);mk(fp,kerbFace);return out;}
+/* a paved street, or a path: not where it lies over another one like it, nor where a road goes over it (with a kerbstone there, if it's stone) */
+function pedPiece(r,i0,i1,P){P=P||r.pts;const H=r.half,at=(p,l)=>[p.x-p.tz*l,p.z+p.tx*l],out=[];
+  for(let i=i0+1;i<=i1;i++){const A=P[i-1],B=P[i],V=(p,l)=>{const q=at(p,l);return[q[0],p.y+.04,q[1],l,p.s,0];},mx=(A.x+B.x)/2,mz=(A.z+B.z)/2;let G=[[V(A,-H),V(A,H),V(B,H),V(B,-H)]];
+    const l=NG.get(Math.floor(mx/NG_S)+','+Math.floor(mz/NG_S))||[];for(let k=0;k<l.length&&G.length;k+=2){const o=l[k];if((o.mat||o.cls)!==(r.mat||r.cls)||o.ix>=r.ix||o.stub&&(l[k+1]-1>=o.stub[1]||l[k+1]<=o.stub[0]))continue;const c=o.pts[l[k+1]-1],d=o.pts[l[k+1]];G=cutOut(G,[at(c,-o.half),at(d,-o.half),at(d,o.half),at(c,o.half)],0);}
+    const n=out.length;out.push(...tarmacOut(G,mx,mz,A.y,r));if(!['pedestrian','paved','yustone'].includes(r.mat||r.cls))for(let q=n;q<out.length;q++)for(const p of out[q])p[5]=0;}
+  return pavingMesh(out,ROADMATS[r.mat||r.cls],[P[i0].x,P[i0].z]);}
 function pavePiece(r,i0,i1){
   const P=r.pts,top=[],rd=[],face=[],at=(p,l)=>[p.x-p.tz*l,p.z+p.tx*l];
-  for(let i=i0+1;i<=i1;i++){const a=P[i-1],b=P[i],my=(a.y+b.y)/2,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,R=r.half+PV+6,cars=[],pavs=[];
+  for(let i=i0+1;i<=i1;i++){if(r.stub&&(i-1>=r.stub[1]||i<=r.stub[0]))continue;const a=P[i-1],b=P[i],my=(a.y+b.y)/2,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,R=r.half+PV+6,cars=[],pavs=[];
     const l=NG.get(Math.floor(mx/NG_S)+','+Math.floor(mz/NG_S))||[];
-    for(let k=0;k<l.length;k+=2){const o=l[k];if(o===r)continue;const j=l[k+1],c=o.pts[j-1],d=o.pts[j],w=o.half+PV+R;if(Math.min(c.x,d.x)>mx+w||Math.max(c.x,d.x)<mx-w||Math.min(c.z,d.z)>mz+w||Math.max(c.z,d.z)<mz-w||Math.abs((c.y+d.y)/2-my)>2)continue;
+    for(let k=0;k<l.length;k+=2){const o=l[k];if(o===r)continue;const j=l[k+1],c=o.pts[j-1],d=o.pts[j],w=o.half+PV+R;if(o.stub&&(j-1>=o.stub[1]||j<=o.stub[0]))continue;if(Math.min(c.x,d.x)>mx+w||Math.max(c.x,d.x)<mx-w||Math.min(c.z,d.z)>mz+w||Math.max(c.z,d.z)<mz-w||Math.abs((c.y+d.y)/2-my)>2)continue;
       cars.push([at(c,-o.half),at(d,-o.half),at(d,o.half),at(c,o.half)]);
       if(o.pave&&o.pave[Math.floor((j-1)/60)]&&o.ix<r.ix)for(const s of[-1,1])pavs.push([at(c,s*o.half),at(d,s*o.half),at(d,s*(o.half+PV)),at(c,s*(o.half+PV))]);}
+    for(const o of new Set(l.filter((_,k)=>k%2===0)))if(o!==r&&o.apron)for(const e of[0,1])if(o.apron[e])cars.push(apronQuad(o,e));
     for(const s of[-1,1])for(const kerb of[1,0]){const u0=kerb?0:KB,u1=kerb?KB:PV,yo=kerb?.168:.16,V=(p,u,f)=>{const q=at(p,s*(r.half+u));return[q[0],p.y+yo,q[1],u,p.s,f];};
       const e0=i===1||!(r.pave[Math.floor((i-2)/60)])?1:0,e1=i===r.n-1||!(r.pave[Math.floor(i/60)])?1:0;
       let L=[[V(a,u0,e0),V(a,u1,kerb?0:1),V(b,u1,e1),V(b,u0,kerb?1:0)]];
-      for(const Q of cars)L=cutOut(L,Q,1);if(!kerb)for(const Q of pavs)L=cutOut(L,Q,0);
+      for(const Q of cars)L=cutOut(L,Q,1);if(PEDS.some(P=>Math.abs(P[0][0]-mx)<900&&Math.abs(P[0][1]-mz)<900))for(const Q of PEDS)L=cutOut(L,Q,1);if(!kerb)for(const Q of pavs)L=cutOut(L,Q,0);
       for(const G of L){let ar=0;for(let k=0;k<G.length;k++){const p=G[k],q=G[(k+1)%G.length];ar+=p[0]*q[2]-q[0]*p[2];}
         for(let k=0;k<G.length;k++){let p=G[k],q=G[(k+1)%G.length];if(p[5]!==1)continue;if(ar<0)[p,q]=[q,p];if(Math.abs(p[0]-q[0])+Math.abs(p[2]-q[2])>.02)face.push(p[0],p[1]-.002,p[2],q[0],q[1]-.002,q[2],q[0],q[1]-.62,q[2],p[0],p[1]-.002,p[2],q[0],q[1]-.62,q[2],p[0],p[1]-.62,p[2]);}
         if(Math.abs(ar)<.01)continue;for(let k=2;k<G.length;k++)for(const p of ar>0?[G[0],G[k],G[k-1]]:[G[0],G[k-1],G[k]]){top.push(p[0],p[1],p[2]);rd.push(p[3],p[4]);}}}}
@@ -476,27 +578,28 @@ const furnMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x
 for(const r of ROADS){
   const P=r.pts,CH=60;     /* pieces of ~500 m so the camera can skip what's behind it */
   for(let i0=0;i0<r.n-1;i0+=CH){const i1=Math.min(r.n-1,i0+CH);
-    if(!r.noMesh)roadPiece(P,i0,i1,r.half,()=>{const m=ribbon(P,i0,i1,-r.half,r.half,r.cls==='roundabout'?.065:.04,ROADMATS[r.mat||r.cls],true);m.receiveShadow=true;return m;});
+    if(!r.noMesh)roadPiece(P,i0,i1,r.half,()=>{if(r.stub)return stubbed(r,i0,i1);if(stony(r)&&!r.rope&&!['plank','yustair','promenade'].includes(r.cls))return pedPiece(r,i0,i1);if(r.cls==='slip')return slipPiece(r,i0,i1);const m=ribbon(P,i0,i1,-r.half,r.half,r.cls==='roundabout'?.065:.04,ROADMATS[r.mat||r.cls],true);m.receiveShadow=true;return m;});
     /* pavements with kerbs in town */
-    if(r.cls==='street'||((r.cls==='a'||r.cls==='b'||r.cls==='ring'||r.cls==='dual')&&PLACES.some(pl=>pl.type!=='village'&&Math.hypot(P[i0].x-pl.x,P[i0].z-pl.z)<pl.R*.9))){
+    if(r.cls==='street'||r.cls==='link'&&r.mat==='street'||((r.cls==='a'||r.cls==='b'||r.cls==='ring'||r.cls==='dual')&&PLACES.some(pl=>pl.type!=='village'&&Math.hypot(P[i0].x-pl.x,P[i0].z-pl.z)<pl.R*.9))){
       (r.pave=r.pave||[])[i0/CH]=1;}
   }
+  if(r.apron)for(const e of[0,1])if(r.apron[e]){const p=P[e?r.n-1:0],k=(e?1:-1)*r.apron[e],q={...p,x:p.x+p.tx*k,z:p.z+p.tz*k,s:p.s+k};roadPiece(P,e?r.n-1:0,e?r.n-1:0,16,()=>{const m=ribbon(e?[p,q]:[q,p],0,1,-r.half,r.half,.04,ROADMATS[r.mat||r.cls],true);m.receiveShadow=true;return m;});}
   /* bridges: deck, parapets and piers wherever the road is well above the ground */
   let i=0;while(i<r.n&&!r.rope){if(!P[i].br){i++;continue;}let j=i;while(j<r.n-1&&P[j+1].br)j++;
-    const a=Math.max(0,i-1),b=Math.min(r.n-1,j+1),par=[];
-    /* parapets (and their collision) stop wherever another road joins at deck level, e.g. a roundabout */
-    for(const s of[-1,1]){let k0=-1;
-      for(let k=a;k<=b+1;k++){const open=k<=b&&!onOtherRoad(P[k].x-P[k].tz*s*(r.half+.4),P[k].z+P[k].tx*s*(r.half+.4),P[k].y,r);
-        if(open&&k0<0)k0=k;
-        if(!open&&k0>=0){if(k-1>k0){par.push([k0,k-1,s]);
+    const a=Math.max(0,i-1),b=Math.min(r.n-1,j+1),par=[],pw=r.pave&&r.pave[Math.floor((i+j)/2/CH)]?PV:0;      /* pw: a pavement on either side goes over the bridge too, and the parapet's outside it */
+    /* parapets (and their collision) stop wherever another road joins at deck level, e.g. a roundabout, and carry on past the end of the deck
+       for as long as the bank's still falling away */
+    for(const s of[-1,1]){const low=k=>{const p=P[k];return!r.nv&&p.y-groundH(p.x-p.tz*s*(r.half+pw+3),p.z+p.tx*s*(r.half+pw+3))>1.9;};let a1=a,b1=b;for(let q=0;q<4&&a1>0&&low(a1);q++)a1--;for(let q=0;q<4&&b1<r.n-1&&low(b1);q++)b1++;for(let k=a1;k<=b1;k++)P[k].pp=(P[k].pp||0)|(s>0?1:2);
+      for(const L of edgeRuns(P,a1,b1,p=>!onOtherRoad(p.x-p.tz*s*(r.half+pw+.4),p.z+p.tx*s*(r.half+pw+.4),p.y,r,pw+.3))){par.push([L,s]);
           /* one length of wall from each sample to the next, so it ends where you see it end */
-          for(let q=k0+1;q<k;q++){const A=P[q-1],B=P[q],o=s*(r.half+.4),ax=A.x-A.tz*o,az=A.z+A.tx*o,bx=B.x-B.tz*o,bz=B.z+B.tx*o;addRect((ax+bx)/2,(az+bz)/2,.3,Math.hypot(bx-ax,bz-az)/2+(q>k0+1&&q<k-1?.15:0),Math.atan2(bx-ax,bz-az),Math.min(A.y,B.y)-2.2,Math.max(A.y,B.y)+3);}}k0=-1;}}}
-    roadPiece(P,a,b,r.half+1,()=>{const out=[boxRun(P,a,b,-r.half-.6,r.half+.6,-1.4,0,deckMat)];for(const[k0,k1,s]of par)out.push(boxRun(P,k0,k1,s*(r.half+.2),s*(r.half+.6),0,1,deckMat));
+          for(let q=1;q<L.length;q++){const A=L[q-1],B=L[q],o=s*(r.half+pw+.4),ax=A.x-A.tz*o,az=A.z+A.tx*o,bx=B.x-B.tz*o,bz=B.z+B.tx*o;addRect((ax+bx)/2,(az+bz)/2,.3,Math.hypot(bx-ax,bz-az)/2+(q>1&&q<L.length-1?.15:0),Math.atan2(bx-ax,bz-az),Math.min(A.y,B.y)-2.2,Math.max(A.y,B.y)+3);}}}
+    roadPiece(P,a,b,r.half+pw+1,()=>{const out=[boxRun(P,a,b,-r.half-pw-.6,r.half+pw+.6,-1.4,0,deckMat)];for(const[L,s]of par)out.push(boxRun(L,0,L.length-1,s*(r.half+pw+.2),s*(r.half+pw+.6),0,pw?1.15:1,deckMat));
      for(let k=a;k<=b;k+=4){const p=P[k],gh=baseH(p.x,p.z);if(!r.nv&&p.y-gh>3&&!roadBelow(p.x,p.z,p.y,r)){const pier=new THREE.Mesh(new THREE.BoxGeometry(r.half*1.2,p.y-gh,1.6),deckMat);pier.position.set(p.x,(p.y+gh)/2-1.4,p.z);pier.rotation.y=Math.atan2(p.tx,p.tz);out.push(pier);}}
      return out;},6000);
     i=j+1;}
   /* the tunnel: walls, roof and a line of lights */
-  if(r.tunnel&&!r.nv){roadPiece(P,0,r.n-1,40,()=>{const out=[boxRun(P,0,r.n-1,-r.half-1,r.half+1,0,7.5,tunnelMat)];
+  if(r.tunnel&&!r.nv){/* no ground comes through into the ends of it (nvBores) */for(const e of[0,r.n-1]){const p=P[e],k=e?-1:1;PORTALS.push({x:p.x,z:p.z,y:p.y,tx:p.tx*k,tz:p.tz*k,hw:r.half+.9,hh:8.9,dm:true});}
+    roadPiece(P,0,r.n-1,40,()=>{const out=[boxRun(P,0,r.n-1,-r.half-1,r.half+1,0,7.5,tunnelMat)];
     for(let k=0;k<r.n;k+=3){const p=P[k];for(const s of[-1,1]){const lt=new THREE.Mesh(new THREE.BoxGeometry(.3,.15,2.4),tunnelLightMat);lt.position.set(p.x-p.tz*s*6,p.y+7.3,p.z+p.tx*s*6);lt.rotation.y=Math.atan2(p.tx,p.tz);out.push(lt);}}
     /* portals: a tall headwall over the mouth and wide wing walls that hold back the cutting either side */
     for(const e of[0,r.n-1]){const p=P[e],yaw=Math.atan2(p.tx,p.tz);
@@ -509,10 +612,19 @@ for(const r of ROADS){
 }
 /* pavements go down once every road knows which pieces have them */
 for(const r of ROADS)if(r.pave)for(let i0=0;i0<r.n-1;i0+=60)if(r.pave[i0/60]){const i1=Math.min(r.n-1,i0+60);roadPiece(r.pts,i0,i1,r.half+PV,()=>pavePiece(r,i0,i1));}
+/* a town street that stops at the edge of the fields has the pavement carried round its end. r.cap: 1 the first end, 2 the last */
+for(const r of ROADS){if(r.cls!=='street'||r.land||r.nv||!r.pave)continue;for(const e of[0,1]){const p=r.pts[e?r.n-1:0],d=e?1:-1,W=r.half+PV,at=(u,l,y)=>[p.x+p.tx*d*u-p.tz*l-p.x,p.y+y,p.z+p.tz*d*u+p.tx*l-p.z];
+    if(!r.pave[e?Math.floor((r.n-2)/60):0]||p.br||[0,2,PV+1].some(u=>[-W,-r.half,0,r.half,W].some(l=>onOtherRoad(p.x+p.tx*d*u-p.tz*l,p.z+p.tz*d*u+p.tx*l,p.y,r,.5))))continue;r.cap=(r.cap||0)|(e?2:1);
+    roadPiece(r.pts,e?r.n-1:0,e?r.n-1:0,W+PV,()=>{const top=[],rd=[],face=[],q=(a,b,c,e2,A)=>{const n=(b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0]);for(const v of n<0?[a,b,c,a,c,e2]:[a,c,b,a,e2,c])A.push(...v);},R=(u0,u1,l0,l1,y)=>{const c=[at(u0,l0,y),at(u0,l1,y),at(u1,l1,y),at(u1,l0,y)],k=[[u0,l0],[u0,l1],[u1,l1],[u1,l0]],n=(c[1][0]-c[0][0])*(c[2][2]-c[0][2])-(c[1][2]-c[0][2])*(c[2][0]-c[0][0]);for(const i of n<0?[0,1,2,0,2,3]:[0,2,1,0,3,2]){top.push(...c[i]);rd.push(k[i][0],k[i][1]+40);}};
+      R(0,KB,-r.half,r.half,.168);R(KB,PV,-W,W,.16);for(const s of[-1,1])R(0,KB,s>0?r.half:-W,s>0?W:-r.half,.16);
+      const wall=(a,b)=>q(a,b,[b[0],b[1]-.7,b[2]],[a[0],a[1]-.7,a[2]],face);wall(at(0,-r.half,.166),at(0,r.half,.166));wall(at(PV,W,.158),at(PV,-W,.158));for(const s of[-1,1])wall(at(s>0?0:PV,s*W,.158),at(s>0?PV:0,s*W,.158));
+      const mk=(A,m,uv)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));if(uv)g.setAttribute('rd',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.position.set(p.x,0,p.z);o.receiveShadow=!!uv;return o;};return[mk(top,kerbMat,rd),mk(face,kerbFace)];});}}
 /* steel crash barrier down the motorway's central reservation: a ribbed beam on posts each side */
 {const barM=new THREE.MeshPhongMaterial({color:0xa9afb5,specular:0x333333,shininess:30,side:THREE.DoubleSide,flatShading:true});
  /* on a dual carriageway it stops for every side road and short of both ends, leaving a gap paved right across */
- const runs=[];for(const r of MW)for(let i0=0;i0<r.n-1;i0+=60)runs.push([r,i0,Math.min(r.n-1,i0+60)]);
+ const runs=[];for(const r of MW){for(let i0=0;i0<r.n-1;i0+=60)runs.push([r,i0,Math.min(r.n-1,i0+60)]);
+   /* as solid as it looks, but not at the borders, where people walk about */
+   const on=e=>MW.some(o=>o!==r&&[0,o.n-1].some(k=>Math.hypot(o.pts[k].x-r.pts[e].x,o.pts[k].z-r.pts[e].z)<3));for(let q=on(0)?1:4;q<(on(r.n-1)?r.n:r.n-3);q++){const a=r.pts[q-1],b=r.pts[q],x=(a.x+b.x)/2;if(Math.abs(x-WB.x0)>70&&Math.abs(x-WB.x1)>70)addRect(x,(a.z+b.z)/2,.45,Math.hypot(b.x-a.x,b.z-a.z)/2,Math.atan2(b.x-a.x,b.z-a.z),Math.min(a.y,b.y)-1.5,Math.max(a.y,b.y)+2.5);}}
  for(const r of ROADS){if(r.cls!=='dual')continue;const gap=r.pts.map((p,i)=>i<3||i>r.n-4||[0,-r.half,r.half].some(l=>onOtherRoad(p.x-p.tz*l,p.z+p.tx*l,p.y,r))),open=gap.map((g,i)=>g||gap[i-1]||gap[i+1]);
    /* the piece from sample k-1 to k is open if either end is */
    for(let k=1;k<r.n;){const o=open[k-1]||open[k];let j=k;while(j<r.n-1&&(open[j]||open[j+1])===o&&(o||j-k<59))j++;
@@ -534,13 +646,15 @@ for(const r of ROADS)if(r.cls==='roundabout')roadPiece(r.pts,0,r.n-1,r.half,()=>
    const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setAttribute('rd',new THREE.Float32BufferAttribute(rd,2));q.setIndex(idx);q.computeVertexNormals();const m=new THREE.Mesh(q,ROADMATS.a);m.receiveShadow=true;
    for(let i=1;i<r.n-1;i++){const u=w(i)-r.half-.7;if(u<.5)continue;const p=P[i],d=r.taper[0]>r.taper[1]?1:-1,l0=r.half+.35,at=(l,f)=>[p.x-p.tz*s*l+p.tx*f,p.y+.06,p.z+p.tx*s*l+p.tz*f];g.quad(at(l0,d*u*.7),at(l0+u,0),at(l0+u,.5),at(l0,d*u*.7+.5),0xdcdcd6);}
    return g.k?[m,new THREE.Mesh(g.build(),W)]:m;});}
-/* pedestrian squares: a level paved area over the whole of each one */
+/* pedestrian squares: a level paved area over the whole of each one, and tarmac with a kerbstone either side wherever a road goes over it */
 {const mat=roadMatFor('pedestrian');mat.polygonOffset=true;mat.polygonOffsetFactor=-1;mat.polygonOffsetUnits=-3;ROADMATS.square=mat;
  for(const P0 of PEDS){let cx=0,cz=0,r=0;for(const p of P0){cx+=p[0]/P0.length;cz+=p[1]/P0.length;}for(const p of P0)r=Math.max(r,Math.hypot(p[0]-cx,p[1]-cz));
    const near=roadAt(cx,cz);const h=near&&near.d<r?near.y:rawH(cx,cz);addPad(cx,cz,r,h-.05);PADS[PADS.length-1].square=true;
-   const sh=new THREE.Shape(P0.map(p=>new THREE.Vector2(p[0],-p[1])));const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);
-   const pos=g.attributes.position,rd=[];for(let i=0;i<pos.count;i++)rd.push(pos.getX(i),pos.getZ(i));g.setAttribute('rd',new THREE.Float32BufferAttribute(rd,2));
-   const m=new THREE.Mesh(g,mat);m.position.y=h+.02;m.receiveShadow=true;scene.add(m);}}
+   roadPiece([{x:cx,z:cz}],0,0,r,()=>{const S=30,out=[];
+     for(let x=Math.floor((cx-r)/S)*S;x<cx+r;x+=S)for(let z=Math.floor((cz-r)/S)*S;z<cz+r;z+=S){let Q=[[x,z],[x+S,z],[x+S,z+S],[x,z+S]];
+       for(let k=0;k<P0.length&&Q.length;k++){const a=P0[k],b=P0[(k+1)%P0.length],sd=p=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]),sg=Math.sign(sd([cx,cz])),o=[];for(let q=0;q<Q.length;q++){const u=Q[q],v=Q[(q+1)%Q.length],du=sd(u)*sg,dv=sd(v)*sg;if(du>=0)o.push(u);if(du>=0!==dv>=0){const t=du/(du-dv);o.push([u[0]+(v[0]-u[0])*t,u[1]+(v[1]-u[1])*t]);}}Q=o;}
+       if(Q.length>2)out.push(...tarmacOut([Q.map(p=>[p[0],h+.02,p[1],p[0],p[1],0])],x+S/2,z+S/2,h,null));}
+     return pavingMesh(out,mat,[cx,cz]);});}}
 const NET_LEN=ROADS.reduce((s,r)=>s+r.len,0);
 
 /* road meshes further off than the streamed land would hang in the air over the distant view, so only the near ones are drawn.

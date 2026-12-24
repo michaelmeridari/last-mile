@@ -279,7 +279,8 @@ const yuSiteAt=(x,z,m)=>{for(const k in YUSITES){const s=YUSITES[k];if(Math.abs(
 /* what a street's made of. w,d: how wide and deep; f: floors; gp: how often there's a space between, and how wide; st: 0 grey brick and timber, 1 whitewash and
    stepped gables, 2 timber on stilts and stone, 3 potters' brick and thatch-brown tile */
 const YUTOWN={Lanshu:u=>u<.42?{w:[8,12.5],d:[9,12],f:[1.6,2.4],gp:.12,g:[2,5],st:0}:{w:[9,14],d:[8.5,11],f:[.8,2.1],gp:.4,g:[3,11],st:0},Tingqiao:()=>({w:[7,11],d:[8,10.5],f:[1.3,2.4],gp:.12,g:[1.6,4],st:1}),Chayun:()=>({w:[7.5,11],d:[7,9],f:[.9,2.2],gp:.4,g:[3,9],st:2}),Taowan:()=>({w:[7,10],d:[7,8.8],f:[.7,1.5],gp:.45,g:[3,9],st:3})};
-function yuPlots(){const P_=n=>PLACES.find(p=>p.name===n&&p.land==='yunhai');
+function yuPlots(){linksOff=true;yuPlots0();linksOff=false;}
+function yuPlots0(){const P_=n=>PLACES.find(p=>p.name===n&&p.land==='yunhai');
   yuPeaks();const fake=[];for(const k in YUSITES){const s=YUSITES[k];if(k==='palace'){for(let a=-1;a<=1;a++)for(let b=-1.5;b<=1.5;b++)fake.push({x:s.x+a*110,z:s.z+b*130,hw:90});}else if(k!=='pandas')fake.push({x:s.x,z:s.z,hw:Math.max(s.hw,s.hd)+2});}for(const c of YUCUT)for(let u=0;u<=1;u+=.05)fake.push({x:lerp(c.x0,c.x1,u),z:lerp(c.z0,c.z1,u),hw:14});for(let x=66940;x<67070;x+=30)fake.push({x,z:-28140,hw:20});SHELL_REQ.push(...fake);
   addDepot({type:'depot',name:'Lanshu Depot',at:[67.3,28.02]});addDepot({type:'depot',name:'Tingqiao Depot',at:[65.8,24.06]});addDepot({type:'depot',name:'Chayun Depot',at:[63.14,34.42]});addDepot({type:'depot',name:'Taowan Depot',at:[71.8,24.95]});
   const shop=(n,type,name)=>{const p=P_(n),s=shopSpot(p,'a');if(!s)return;addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,type,{name:n,type:'shop'},name,s.y);addCourt(s,type);};

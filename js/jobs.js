@@ -41,19 +41,22 @@ function gameShelf(nv){nv=nv==='yu'||nv==='nv'||nv==='dm'||nv==='tt'?nv:'';
 }
 /* a fee for turning out, then so much a kilometre, a little more for a good name, and the ferry on top */
 const payFor=(t,d,sea)=>Math.round(d/1000*t.rate*(1+Math.min(P.rep,20)*.03)+15+(sea?40:0));
-/* a first job abroad stays in that country, and in your own you get plenty that do */
-function jobDests(l){const k=landOf(l.x,l.z),L=towns.filter(x=>x!==l&&!visaBars(x.x,x.z)&&(k==='altanuur'||k==='yunhai'||!['altanuur','yunhai'].includes(landOf(x.x,x.z))||Math.random()<.15));      /* the plateau's a day's ride, and Yunhai's beyond it: now and then, not every board */if(k==='aldmoor'||!(MSG.step>0&&MSG.step<9)&&(k!==NATION||Math.random()<.35))return L;const N=L.filter(x=>landOf(x.x,x.z)===k);return N.length?N:L;}
-function makeJob(l,t){const dest=pick(jobDests(l)),d=netDist(l,dest),sea=netSea(l,dest),hill=netHill(l,dest);
-  return{tier:t,dest,from:l,d,sea,time:d/t.ref+t.slack+(sea?170:0)+hill*.03,pay:payFor(t,d,sea)+Math.round(hill/1000*3),cargo:pick(t.cargo)};}
+/* how far: 'local', 'national' or 'intl'. Left out, it's whichever there is, more often near than far. While you're being shown the ropes you stay in the country */
+function makeJob(l,t,k){const has=k=>!(k==='intl'&&MSG.step>0&&MSG.step<9)&&jobScope(l,k).length>0;if(!k||!has(k)){const r=Math.random(),W_=MSG.step>0&&MSG.step<9?['national','local']:r<.32?['local','national','intl']:r<.76?['national','local','intl']:['intl','national','local'];k=W_.find(has)||'national';}
+  const L=jobScope(l,k),dest=pick(L.length?L:towns.filter(x=>x!==l&&!visaBars(x.x,x.z))),d=netDist(l,dest),sea=netSea(l,dest),hill=netHill(l,dest);
+  return{tier:t,dest,from:l,k,d,sea,time:d/t.ref+t.slack*(k==='local'?1.7:1)+(sea?170:0)+hill*.03,pay:payFor(t,d,sea)+Math.round(hill/1000*3)+(k==='intl'?35:k==='local'?22:0),cargo:pick(t.cargo)};}
+const JOBK=[['local','LOCAL','Round the corner'],['national','NATIONAL','Across the country'],['intl','INTERNATIONAL','Over a border, with £35 for the paperwork']];
 function openBoard(l){
   boardLoc=l;boardOpen=true;
   const held=MSG.held&&MSG.held.from===l?MSG.held:null;
-  board=TIERS.map(t=>held&&held.tier===t?held:makeJob(l,t));if(held)board.sort((a,b)=>(b===held)-(a===held));
+  board=held?[held]:[];{const T=[...TIERS].sort(()=>Math.random()-.5),early=MSG.step>0&&MSG.step<9;let n=0;for(const[k]of JOBK){if(k==='intl'&&early)continue;const D=jobScope(l,k),u=new Set();for(let q=0;q<2&&D.length;q++){const t=T[n++%4];let j=makeJob(l,t,k);for(let z=0;z<6&&u.has(j.dest)&&D.length>1;z++)j=makeJob(l,t,k);u.add(j.dest);board.push(j);}}}
   $('boardH').textContent=l.name+' depot';
   $('jobs').innerHTML='';
   menu=board.map((j,i)=>({act:()=>acceptJob(i)}));
   try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}
+  let grp='';const head=(t,sub)=>{const h=document.createElement('div');h.className='jh';h.textContent=t;const q=document.createElement('span');q.textContent=sub;h.append(q);$('jobs').appendChild(h);};
   board.forEach((j,i)=>{
+    const g=j===held?'held':j.k;if(g!==grp){grp=g;const K=JOBK.find(q=>q[0]===g);g==='held'?head('HELD FOR YOU','Maud put your name on it'):K&&head(K[1],K[2]);}
     const lockd=j.tier.rep&&P.rep<j.tier.rep;
     const row=document.createElement('div');row.className='job'+(lockd?' lock':'');
     const k=document.createElement('div');k.className='k';k.textContent=i+1;
@@ -64,8 +67,10 @@ function openBoard(l){
     const p=document.createElement('div');p.className='p';p.textContent='£'+j.pay;
     row.append(k,mid,p);row.style.cursor='pointer';row.onclick=()=>acceptJob(i);$('jobs').appendChild(row);
   });
+  if(!(MSG.step>0&&MSG.step<9)&&!board.some(j=>j.k==='intl'))head(JOBK[2][1],'Nothing you\'ve a visa for yet. Any town hall will sell you one');
   $('boardOv').hidden=false;
 }
+$('boardX').onclick=()=>closeBoard();
 function closeBoard(){boardOpen=false;$('boardOv').hidden=true;if(started&&!locked)tryLock();}
 function acceptJob(i){
   const j=board[i];if(!j)return;

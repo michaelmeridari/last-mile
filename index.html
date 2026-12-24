@@ -115,7 +115,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 #phWm .when,#phWm .none{align-self:center;font-size:11px;opacity:.55;margin-top:4px;text-align:center}
 #phWm .ty{display:flex;gap:4px;padding:12px}#phWm .ty i{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.35;animation:phty 1s infinite}#phWm .ty i:nth-child(2){animation-delay:.15s}#phWm .ty i:nth-child(3){animation-delay:.3s}@keyframes phty{30%{opacity:1}}
 #phWr{display:grid;gap:6px;padding:8px 10px 12px}#phWr button{display:flex;gap:8px;align-items:center;min-height:38px;border:1.5px solid #1c9486;border-radius:13px;background:none;color:#fff;font:600 13.5px/1.25 Rubik,sans-serif;text-align:left;padding:6px 10px;cursor:pointer}#phWr button:hover{background:rgba(28,148,134,.3)}#phWr button:focus-visible,#phWt button:focus-visible{outline:2px solid #fff}#phWr kbd{flex:none;font:800 12px Rubik,sans-serif;opacity:.65}
-#phone .back{background:none;border:0;color:#5fe3ff;font:700 13px Rubik,sans-serif;cursor:pointer;padding:6px 14px;min-height:34px}
+#phone .back{background:none;border:0;color:#5fe3ff;font:700 13px Rubik,sans-serif;cursor:pointer;padding:6px 14px;min-height:34px}#phC>.back{justify-self:start;margin:-4px 0 0 -12px}
 #phone .wid{margin:6px 12px 2px;padding:12px 14px;border-radius:18px;background:linear-gradient(160deg,#2a1f5c,#1a1632)}
 #phone .wid .t{font:italic 900 38px/1 Rubik,sans-serif}
 #phone .tabs{display:flex;gap:6px;padding:2px 12px 6px}
@@ -123,13 +123,14 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 #phone .tabs button.on{background:#ffb347;color:#1b1230}
 #phone .tabs button:focus-visible{outline:2px solid #fff}
 #bigMap{display:block;width:100%;flex:1;min-height:130px;height:0;margin:0;border-radius:10px;background:#0c0a1d;cursor:grab;touch-action:none}
+#phone .bells{display:inline-flex;gap:4px;flex:none}#phone .bl{display:flex;align-items:center;justify-content:center;gap:5px;width:34px;height:32px;padding:0;border:0;border-radius:9px;background:#0f0c22;color:#8f8ab0;font:700 12px Rubik,sans-serif;cursor:pointer}#phone .bl.on{background:#7cf2a0;color:#10241a}#phone .bl.x.on{background:#ff8a7a;color:#2a0c08}#phone .bells.mu .bl.on{background:#3c5a4a;color:#c4dccd}#phone .bells.mu .bl.x.on{background:#ff8a7a;color:#2a0c08}#phone .bells.w{display:flex}#phone .bells.w .bl{flex:1;width:auto;height:36px;background:#2a2547;color:#c9c5e0}#phone .bells.w .bl.on{background:#7cf2a0;color:#10241a}#phone .bells.w.mu .bl.on{background:#3c5a4a;color:#c4dccd}#phone .bells.w .bl.x.on{background:#ff8a7a;color:#2a0c08}#phone .brow{align-items:center;margin-top:5px}#phone .brow b{min-width:0;line-height:1.2}#phone .bkey{display:flex;gap:13px;margin:9px 0 6px}#phone .bkey span{display:flex;align-items:center;gap:4px;font-weight:700;font-size:12px}#phBells{flex:1 0 100%;padding:0 0 6px 10px;box-sizing:border-box}.mtop #phBell{display:grid;place-items:center;width:36px;padding:0}.mtop #phBell.off{color:#ff8a7a}#phWt button{position:relative}#phone:not(.land) #phWt{max-height:136px;overflow-y:auto;flex:none;align-content:start;padding-bottom:0;margin-bottom:8px;scrollbar-width:thin;scrollbar-color:#3a3f58 transparent}#phWt{position:relative}#phone.land #phWt{overflow-y:auto;min-height:0}#phWt .mut{position:absolute;top:4px;right:4px;color:#ff8a7a;display:flex}
 #phone .tog{min-height:36px;min-width:58px;border:0;border-radius:10px;font:800 13px Rubik,sans-serif;cursor:pointer;background:#3a3f58;color:#fff}
 #phone .tog.wide{flex:1}
 #phM{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:0 9px 10px;overflow-y:auto;scrollbar-width:none}
 #phM>*{flex:none}#phM>#bigMap{flex:1 0 130px}#phM .top{display:flex;gap:6px;align-items:center}#phM .top .back{margin-right:auto;padding-left:5px}
 #phFull{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border:0;border-radius:10px;background:#ffb347;color:#1b1230;font:800 13px Rubik,sans-serif;cursor:pointer}
 #phWay{display:flex;align-items:center;gap:8px;min-height:42px;padding:3px 4px 3px 10px;border-radius:12px;background:#1a1632}#phWay>div{flex:1}#phWay b,#phWay small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#phWay b{font-size:13px}#phWay small{font-size:11.5px;color:#7cf2a0}#phWay .tog{min-width:52px}
-#phNear{display:grid;grid-template-columns:1fr 1fr 1.16fr;gap:5px}#phNear button{display:flex;align-items:center;gap:4px;min-height:37px;padding:0 1px 0 4px;border:0;border-radius:10px;background:#1a1632;color:#fff;font:700 11px Rubik,sans-serif;letter-spacing:-.1px;cursor:pointer}#phNear button:hover{background:#2a2547}#phNear button.on{background:#7cf2a0;color:#10241a}
+#phNear{display:grid;grid-template-columns:1fr 1fr 1.16fr;gap:5px}#phNear button{display:flex;align-items:center;gap:3px;min-width:0;min-height:37px;padding:0 0 0 3px;border:0;border-radius:10px;background:#1a1632;color:#fff;font:700 11px Rubik,sans-serif;letter-spacing:-.3px;cursor:pointer}#phNear button:hover{background:#2a2547}#phNear button.on{background:#7cf2a0;color:#10241a}
 #phM .near{font-size:11px;font-weight:700;opacity:.7;margin:1px 0 -2px 2px}#phM button:focus-visible,#fullMap button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 #snek{display:block;width:100%;aspect-ratio:1;margin:6px 0;border-radius:10px;background:#0c0a1d;cursor:pointer}
 </style>
@@ -137,7 +138,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <div id="phN"><b></b><span></span><p></p></div>
 <div class="cards" id="phC"></div>
 <div id="phK" hidden></div>
-<div id="phW" hidden><div class="mtop"><button class="back" data-act="home">‹ Home</button><button type="button" id="phTurn" hidden>Turn phone</button><button type="button" data-app="bells">Alerts</button></div><div id="phWt"></div><div id="phWh" hidden></div><div id="phWm" aria-live="polite"></div><div id="phWr"></div><form id="phWi" hidden><input id="phWt2" type="text" maxlength="200" autocomplete="off" aria-label="Your message"><button>Send</button></form></div>
+<div id="phW" hidden><div class="mtop"><button class="back" data-act="home">‹ Home</button><button type="button" id="phTurn" hidden>Turn phone</button><button type="button" id="phBell"></button><button type="button" data-app="bells">Alerts</button><div id="phBells" hidden></div></div><div id="phWt"></div><div id="phWh" hidden></div><div id="phWm" aria-live="polite"></div><div id="phWr"></div><form id="phWi" hidden><input id="phWt2" type="text" maxlength="200" autocomplete="off" aria-label="Your message"><button>Send</button></form></div>
 <div id="phG" hidden><button class="back" data-act="home" id="gBack">‹ Home</button><div class="tabs" id="gList"></div><div class="c" style="margin:0 12px"><div class="row"><b id="gName">Snek</b><span class="dim" id="snS">Best 0</span></div>
 <canvas id="snek" width="220" height="220"></canvas><div class="dim" id="snM">Tap to play</div></div></div>
 <div id="phM" hidden><div class="top"><button class="back" data-act="home">‹ Home</button><button type="button" id="phFull"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>Full map</button><button data-act="gps" id="gpsTog" class="tog">ON</button></div>
@@ -153,7 +154,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 #phone.home{background:var(--wall,linear-gradient(#0c0a1d,#0c0a1d) padding-box),var(--case,#23202f) border-box}
 #phone.home .wid{background:rgba(20,15,46,.78)}#phone.home .app,#phone.home .bar{text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.7)}#phone.home .bar{opacity:1}
 #phWt small{display:none!important}#phWt button{flex-direction:column;gap:3px!important;font-size:11.5px!important;padding:6px 2px!important;position:relative;text-align:center!important}#phWt em{position:absolute;top:3px;right:6px}
-.mtop{display:flex;align-items:center;gap:6px;padding-right:10px}.mtop .back{margin-right:auto}.mtop button:not(.back){min-height:30px;border:0;border-radius:9px;background:#2a2547;color:#fff;font:700 12px Rubik,sans-serif;padding:0 10px;cursor:pointer}#phone button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.mtop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-right:10px}.mtop .back{margin-right:auto}.mtop button:not(.back){min-height:30px;border:0;border-radius:9px;background:#2a2547;color:#fff;font:700 12px Rubik,sans-serif;padding:0 10px;cursor:pointer}#phone button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 #phWh{margin:0 12px 4px;font-size:11px;line-height:1.35;opacity:.65}#phWh.warn{opacity:1;color:#ffb347;font-weight:700}#phWm .nm{align-self:flex-start;margin:3px 0 -2px 4px;padding:0;border:0;background:none;color:#9fd0ff;font:700 11.5px Rubik,sans-serif}#phWm button.nm{cursor:pointer}#phWm button.nm:hover{text-decoration:underline}
 #phWr.chips{grid-template-columns:1fr 1fr;padding-bottom:6px}#phWr.chips button{min-height:32px;font-size:12px;padding:3px 7px}#phWr.chips button kbd{display:none}
 #phWi{display:flex;gap:6px;padding:4px 10px 12px}#phWi[hidden]{display:none}#phWi input{flex:1;min-width:0;min-height:40px;box-sizing:border-box;border:1.5px solid #3a3f58;border-radius:12px;background:#0c0a1d;color:#fff;font:500 14px Rubik,sans-serif;padding:0 11px;outline:0}#phWi input:focus{border-color:#7cf2a0}#phWi button{border:0;border-radius:12px;background:#7cf2a0;color:#1b1230;font:800 13px Rubik,sans-serif;padding:0 13px;cursor:pointer}
@@ -203,7 +204,8 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 .btn:focus-visible{outline:3px solid #fff}
 .job{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);margin-top:8px}
 .job .k{font:italic 900 20px Rubik,sans-serif;color:var(--acc);text-align:center}
-.job .t{font-weight:700}.job .s{font-size:13px;opacity:.8}
+.card:has(.askn) #boardX{display:none}#boardX{display:block;margin:12px auto 0;padding:11px 34px;border:0;border-radius:12px;background:var(--acc);color:#1b1230;font:800 15px Rubik,sans-serif;cursor:pointer}#boardX:hover{filter:brightness(1.1)}#boardX:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.jh{margin:14px 2px 0;font:800 13px Rubik,sans-serif;letter-spacing:.06em;color:var(--acc)}.jh span{margin-left:10px;font-weight:500;letter-spacing:0;color:#fff;opacity:.75}.jh+.job{margin-top:6px}.job .t{font-weight:700}.job .s{font-size:13px;opacity:.8}
 .job .p{font:italic 900 20px Rubik,sans-serif}
 .job.lock{opacity:.4}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;margin-right:6px;background:rgba(255,255,255,.14)}
@@ -254,7 +256,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <p style="margin:10px 0 4px"><button type="button" class="lnk" id="keysB">Controls</button></p>
 <p style="margin:10px 0 4px"><button type="button" class="lnk" id="toHotel">Stuck? Back to the hotel</button></p>
 <button class="btn" id="resume">Click to ride</button></div></div>
-<div class="ov" id="boardOv" hidden><div class="card"><h2 id="boardH">Depot</h2><div id="jobs"></div><p class="note" id="boardNote">Press a number or click to choose · Esc or E to close</p></div></div>
+<div class="ov" id="boardOv" hidden><div class="card"><h2 id="boardH">Depot</h2><div id="jobs"></div><p class="note" id="boardNote">Press a number or click to choose · Esc or E to close</p><button type="button" id="boardX">Close</button></div></div>
 
 <div class="ov" id="keysOv" role="dialog" aria-modal="true" aria-labelledby="keysH" hidden><div class="card"><h2 id="keysH">Controls</h2>
 <p class="note" id="keyNote" aria-live="polite"></p>
@@ -340,6 +342,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/courier.js"></script>
 <script src="js/wear.js"></script>
 <script src="js/films.js"></script>
+<script src="js/filmads.js"></script>
 <script src="js/cinema.js"></script>
 <script src="js/sit.js"></script>
 <script src="js/pets.js"></script>
@@ -368,6 +371,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/sledlarch.js"></script>
 <script src="js/hotel.js"></script>
 <script src="js/cargo.js"></script>
+<script src="js/doors.js"></script>
 <script src="js/messages.js"></script>
 <script src="js/crew.js"></script>
 <script src="js/chat.js"></script>

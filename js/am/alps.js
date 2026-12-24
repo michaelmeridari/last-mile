@@ -32,7 +32,7 @@ TILE_HOOKS.push({*build(ti,tj){const L=NVR_AT.get(ti+','+tj);if(!L)return null;c
     /* where a road stops, or leaves the ground for a viaduct, the strip carries on round its end */
     for(const o of[-1,1]){const j=o>0?q.i:q.i-1,p=q.P[j],m=q.P[j+o],K=10,W=N+3;if(!q.r&&!q.rail||(m?!(p.br&&m.br):PORTALS.some(t=>Math.hypot(t.x-p.x,t.z-p.z)<3)))continue;const b=pos.length/3;
       for(let k=0;k<=K;k++){const a=k/K*Math.PI,c=Math.cos(a),n=Math.sin(a)*o,dx=-p.tz*c+p.tx*n,dz=p.tx*c+p.tz*n,R=stripReach(p.x,p.z,dx,dz,q.half,34);
-        for(let i=0;i<W;i++){const e=i<3?-q.half*(1-i/3):Math.min(ST_E[i-3],R),x=p.x+dx*(q.half+e),z=p.z+dz*(q.half+e);let h=groundH(x,z)-nvFine(x,z,5);if(i===W-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);if(z<NV_Z){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,0);col.push(c.r,c.g,c.b);aF.push(0);}}
+        for(let i=0;i<W;i++){const e=i<3?-q.half*(1-i/3):Math.min(ST_E[i-3],R),x=p.x+dx*(q.half+e),z=p.z+dz*(q.half+e);let h=groundH(x,z)-nvFine(x,z,5);if(i===W-1&&R>=32)h-=1.6;/* never up through the deck that carries on from here */if(m){const u=x-p.x,w=z-p.z,al=(u*p.tx+w*p.tz)*o;if(al>0&&Math.abs(-u*p.tz+w*p.tx)<q.half+.9)h=Math.min(h,p.y+(m.y-p.y)*Math.min(4,al/Math.max(1,Math.abs(m.s-p.s)))-.4);}pos.push(x-ox,h,z-oz);if(z<NV_Z){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,0);col.push(c.r,c.g,c.b);aF.push(0);}}
         if(k)for(let i=1;i<W;i++){const A=b+(k-1)*W+i-1,C=b+k*W+i-1;o>0?idx.push(A,A+1,C,A+1,C+1,C):idx.push(A,C,A+1,A+1,C,C+1);}}}
     if(q.rail){const a=row(q,q.i-1,-1),b=row(q,q.i-1,1),c=row(q,q.i,-1),d=row(q,q.i,1);idx.push(a,b,c,b,d,c);}}
   yield;
@@ -130,7 +130,8 @@ const NVSIGNS=[];
 function nvSign(x,z,yaw,mat,w,h,post){const g=new THREE.Group(),p=new GB(),y0=groundH(x,z);for(const o of w>1.7?[-w*.36,w*.36]:[0])p.box(o-.05,-1,-.05,o+.05,post+h,.02,0x6f747a);p.box(-w/2-.03,post,-.02,w/2+.03,post+h+.02,.03,0x5b1a26,true);p.box(-w/2-.05,post+h,-.07,w/2+.05,post+h+.09,.09,SNOWC);g.add(new THREE.Mesh(p.build(),furnMat));
   const f=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);f.position.set(0,post+h/2,.036);g.add(f);g.position.set(x,y0,z);g.rotation.y=yaw;scene.add(g);NVSIGNS.push(g);addCirc(x,z,.12);return g;}
 /* beside road r at sample i, facing traffic that travels in direction dir, on its left */
-function nvSignAt(r,i,dir,mat,w,h,post,side,out){const p=r.pts[clamp(i,1,r.n-2)],tx=p.tx*dir,tz=p.tz*dir,s=side||1,o=r.half+(out||1.6)+w/2;return nvSign(p.x+tz*o*s,p.z-tx*o*s,Math.atan2(-tx,-tz),mat,w,h,post);}
+function nvSignAt(r,i,dir,mat,w,h,post,side,out){const p=r.pts[clamp(i,1,r.n-2)],tx=p.tx*dir,tz=p.tz*dir,s=side||1,o=r.half+(out||1.6)+w/2,q=clamp(i,1,r.n-2);
+  /* not in the mouth of another road: a bit further back, then */if([-w/2,w/2].some(e=>onOtherRoad(p.x+tz*(o+e)*s,p.z-tx*(o+e)*s,p.y,r))&&q-dir>1&&q-dir<r.n-2)return nvSignAt(r,q-dir,dir,mat,w,h,post,side,out);return nvSign(p.x+tz*o*s,p.z-tx*o*s,Math.atan2(-tx,-tz),mat,w,h,post);}
 nvLater(function*(){{const R=(n,k)=>NVROADS.filter(r=>r.name===n)[k||0],near=(r,x,z)=>{let b=0,bd=1e12;r.pts.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=i;}});return b;};
  /* over the border */
  const n1=R('N1');nvSignAt(n1,12,1,nvBoard([['WELCOME TO NORVALE','',.62],['Keep left. Mind the snow','',.42],['50 in towns    80    100','',.42]],5.4,2.7),5.4,2.7,1.5);

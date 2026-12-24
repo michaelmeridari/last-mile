@@ -187,7 +187,7 @@ function djUp(){const m=myCrew().find(m=>m.s.hands&&m.s.hands.id==='D');djWork(m
 function djHint(W){const D=DJ.D,T=djTk(),o=djOff(),f=djFree(),d=D.d[f],x=D.x.x,sd=f?'right':'left',up='  ·  E: Step down';if(DJ.hold)return'On to the '+sd+' deck with it, and let go';if(!T)return'Let it play. They like this one'+up;
   if(d.tune<0)return'They want '+DJ_W[T.want].t+'. Click to flick through the '+sd+' crate, drag to the deck';if(!d.on)return'Press the button by the '+sd+' deck, on the beat';if(!o)return'';
   if(Math.abs(o.r)>.0012){const slow=f?o.r<0:o.r>0;return'The '+sd+' one\'s too '+(slow?'slow: pull its slider down':'fast: push its slider up');}
-  if(Math.abs(o.f)>.045){const late=f?o.f>0:o.f<0;return'Hold the '+sd+' record and turn it '+(late?'forwards':'back')+' till the beats line up';}
+  if(Math.abs(o.f)>.045){const late=f?o.f>0:o.f<0;return'Hold the mouse on the '+sd+' record and drag it '+(late?'clockwise':'anticlockwise')+', till the two rows of beats on the screen line up';}
   const g=djGain(x,f);if(d.b>.5&&DJ.dropd!==1&&g<.5)return'In step! Cut the '+sd+' bass, then bring the fader over';if(g<.93||djGain(x,1-f)>.09)return'Bring the fader over to the '+sd;
   if(d.b<.5){const p=djPos(d),n=128-((p%128)+128)%128,s=n*CSTEP;return s<9.5?'Bass back in '+Math.ceil(s/(4*CSTEP))+'...  click the '+sd+' bass on the 1':'When the bar along the bottom fills, click the '+sd+' bass';}return'That\'s the mix'+up;}
 function djMenu(){const S=djOn(),v=djShift(),b=shiftBoard('dj'),R=[],C=(label,sub,act,price)=>R.push({label,sub,price,act:()=>{closeBoard();act&&act();}});
