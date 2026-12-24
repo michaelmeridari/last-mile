@@ -121,7 +121,7 @@ function frame(now){
   const limNow=P.lastLim??60;
 
   updateMessages(dt,live);updateCoop(dt,live);updateCargo();updateShift(dt,live);updateMyself(dt||0);updateTraffic(dt,live);updatePeople(dt,live);
-  updateHomes(dt,live);updateNvTown(dt,live);updateTrails(dt,live);updateDalmalio(dt,live);updateHalls(dt,live);
+  updateHomes(dt,live);updateNvTown(dt,live);updateTrails(dt,live);updateDalmalio(dt,live);updateHalls(dt,live);updateGrub(dt);
   P.crashT-=dt;P.shake=Math.max(0,P.shake-dt*1.5);
 
   /* camera rig */

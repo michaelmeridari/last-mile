@@ -188,7 +188,7 @@ function updateSnow(dt,cw){const nv=landOf(cw.x,cw.z)==='norvale',u=SNOWF.materi
 
 /* ---- 11. street lamps in the villages: warm light on the snow ---- */
 for(const r of NVROADS){if(r.tunnel)continue;let next=0;for(let i=2;i<r.n-2;i++){const p=r.pts[i];if(p.s<next||p.br)continue;const pl=placeOf(p.x,p.z);if(!pl.land||pl.type!=='village'||Math.hypot(p.x-pl.x,p.z-pl.z)>pl.R*.8)continue;next=p.s+36;const s=Math.floor(p.s/36)%2?1:-1,o=r.half+1.7,x=p.x-p.tz*s*o,z=p.z+p.tx*s*o;
-    if(nearRoad(x,z,.6)&&roadAt(x,z).r!==r||doorway(x,z))continue;bucket(LAMPS,x,z,{x,z,y:p.y,rot:Math.atan2(p.tz*s,-p.tx*s)});addCirc(x,z,.25);}}
+    if(nearRoad(x,z,.6)&&roadAt(x,z).r!==r||doorway(x,z))continue;const L={x,z,y:p.y,rot:Math.atan2(p.tz*s,-p.tx*s)};if(pl===GR.P)GR.lamps.push({...L,y:groundH(x,z)});else bucket(LAMPS,x,z,L);addCirc(x,z,.25);}}      /* Grubenau has iron ones: js/grubmine.js */
 
 /* set down in Varnholt, by the depot, with the bike in its yard: the reset button and a lift from Recovery, while you're in Norvale */
 function nvDrop(){const l=LOCS.find(l=>l.depotName==='Varnholt Depot'),c=l&&COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-l.x,c.cz-l.z)<60);if(!l)return false;const s=c?c.s:null,x=c?c.cx:l.x,z=c?c.cz:l.z,yaw=s?Math.atan2(-s.ox,-s.oz):l.yaw;
