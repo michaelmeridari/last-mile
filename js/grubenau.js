@@ -37,6 +37,8 @@ function grubTown(){const P=PLACES.find(p=>p.name==='Grubenau'&&p.land);if(!P)re
   {let k=0,bd=1e9;N4.pts.forEach((p,i)=>{const d=Math.abs(Math.hypot(p.x-cafe.x,p.z-cafe.z)-Math.hypot(p.x-home.x,p.z-home.z))+(p.x-cafe.x)*(p.x-home.x>0?0:0);if(Math.hypot(p.x-cafe.x,p.z-cafe.z)<90&&d<bd){bd=d;k=i;}});
     const p=N4.pts[k],nx=-p.tz,nz=p.tx,d=N4.half+21;GR.Q=grFrame(p.x+nx*d,p.z+nz*d,-nx,-nz,0);GR.Q.y=groundH(GR.Q.x,GR.Q.z)+.02;addPad(GR.Q.x,GR.Q.z,17,GR.Q.y);}
   const Q=GR.Q;
+  /* the sign as you come in, on your left: where it stands, so that nobody's house does */
+  {let k=0;while(k<N4.n-1&&Math.hypot(N4.pts[k].x-P.x,N4.pts[k].z-P.z)>P.R*.83)k++;GR.sign=k;const p=N4.pts[k],o=N4.half+4.6,x=p.x+p.tz*o,z=p.z-p.tx*o;T.push({x,z,hw:4.5,hd:4.5,rot:Math.atan2(p.tx,p.tz)});plotTake(x,z,5);}
   /* ---- one building. f: its frame, w across, d deep. o.u: the cottages in it, if it's a row ---- */
   const put=(kind,f,w,d,h,o)=>{o=o||{};let fr=-1e9,hi=-1e9,lo=1e9;const n=o.u?o.u.length:1,uw=w/n,fy=[];
     for(let k=0;k<n;k++){let a=-1e9,c=-1e9;for(const u of[0,.5,1])for(const v of[-.5,0,.5]){const[x,z]=f.W(-w/2+(k+u)*uw,v*d),g=groundH(x,z);if(v>0)a=Math.max(a,g);c=Math.max(c,g);lo=Math.min(lo,g);}fy.push(Math.max(a+.12,c-.30));fr=Math.max(fr,a);hi=Math.max(hi,c);}
@@ -118,7 +120,7 @@ function grRoof(b,o){const{x0,x1,hw,H,rise}=o,c=o.c||0,ov=o.ov??.45,T=o.T??.34,z
     Q(f,[[A,yE+.03,s*(X+.03)],[E,yE+.03,s*(X+.03)],[E,yE+T*.75,s*(X-.03)],[A,yE+T*.75,s*(X-.03)]],sn);Q(f,[[A,yE+T*.75,s*(X-.03)],[E,yE+T*.75,s*(X-.03)],[E,yE+T+.34*rise/hw,s*(X-.34)],[A,yE+T+.34*rise/hw,s*(X-.34)]],sn);
     Q(f,[[A,yE+T+.34*rise/hw,s*(X-.34)],[E,yE+T+.34*rise/hw,s*(X-.34)],[E,yR+T,0],[A,yR+T,0]],sn,F);
     /* the ends: a board, and the thickness of the snow */
-    for(const[q,k]of[[A,-1],[E,1]]){const g=(s*k>0)!==z,G=(p,col)=>{const P_=p.map(Mp);b.quad(...(g?P_:[P_[1],P_[0],P_[3],P_[2]]),col);};G([[q,yE-.12,s*X],[q,yR-.12,0],[q,yR+.05,0],[q,yE+.05,s*X]],0x4a3828);G([[q,yE+.05,s*X],[q,yR+.05,0],[q,yR+T,0],[q,yE+T,s*(X-.18)]],sn);}
+    for(const[q,k]of[[A,-1],[E,1]]){const g=(s*k>0)!==z,G=(p,col)=>{const P_=p.map(Mp);b.quad(...(g?P_:[P_[1],P_[0],P_[3],P_[2]]),col);};G([[q,yE-.12,s*X],[q,yR-.12,0],[q,yR+.05,0],[q,yE+.05,s*X]],(k<0?o.in0:o.in1)?sn:0x4a3828);G([[q,yE+.05,s*X],[q,yR+.05,0],[q,yR+T,0],[q,yE+T,s*(X-.18)]],sn);}
     /* icicles */
     if(!o.plain&&s>0){const r=mulberry(sd*9999|0);for(let u=A+.3;u<E-.2;u+=.4+r()*1.3){const h=.14+r()*.45,w=.04,t=[[u-w,yE-.02,X],[u,yE-.02-h,X],[u+w,yE-.02,X]].map(Mp);z?b.tri(t[2],t[1],t[0],0xb4cbdc):b.tri(t[0],t[1],t[2],0xb4cbdc);}}}}
 /* the triangle of wall under it */
@@ -132,7 +134,7 @@ MAKE.mcot=function(b,B,r,far){const n=B.u.length,uw=B.w/n,d=B.d/2;
   B.u.forEach((q,k)=>{const x0=-B.w/2+k*uw,x1=x0+uw,H=q.two?4.75:2.5,rise=q.two?1.9:2.05,Y=q.dy,st=new THREE.Color(q.st),xm=(x0+x1)/2,dx=xm+q.door*(uw/2-1.25),wx=xm-q.door*(uw/2-(uw>7?2.3:1.75)),prev=B.u[k-1],next=B.u[k+1],same=o=>o&&o.two===q.two&&Math.abs(o.dy-Y)<.01;
     const m=b.m,y0=m.y;m.y=y0+Y;
     if(!far){{const a=x0-(k?0:.09),e=x1+(k<n-1?0:.09),c=new THREE.Color(GRC.plinth);m.y-=6;boxB(b,a,-d-.09,e,d+.09,6-(B.fd+Y),B.fd+Y+.14,c,13,13,13,q.sd);m.y+=6;flatTop(b,a,-d-.09,e,d+.09,.14,c);}}grS(b,x0,-d,x1,d,far?-1:0,far?H+1:H,st,q.sd);grGable(b,x0,-1,d,H,rise,st,q.sd);grGable(b,x1,1,d,H,rise,st,q.sd);
-    grRoof(b,{x0,x1,hw:d,H,rise,e0:!prev||!same(prev)&&(prev.dy+(prev.two?2.2:0)<Y+(q.two?2.2:0)),e1:!next||!same(next)&&(next.dy+(next.two?2.2:0)<Y+(q.two?2.2:0)),eo:prev&&next?.12:.32,sd:q.sd,far});
+    grRoof(b,{x0,x1,hw:d,H,rise,e0:!prev||!same(prev)&&(prev.dy+(prev.two?2.2:0)<Y+(q.two?2.2:0)),e1:!next||!same(next)&&(next.dy+(next.two?2.2:0)<Y+(q.two?2.2:0)),eo:prev&&next?.12:.32,in0:!!prev,in1:!!next,sd:q.sd,far});
     if(q.ch){const s=k===n-1?1:-1;grChim(b,xm+s*(uw/2-.55),0,H+rise*.72,rise*.28+1.45,.46,.36,st,q.sd,far);}
     grWin(b,'x',d,1,wx,.92,.95,.98,q.c,q.sd,far);if(q.two){grWin(b,'x',d,1,wx,3.1,.85,.9,q.c,q.sd*.7,far);grWin(b,'x',d,1,dx,3.1,.75,.9,q.c,q.sd*.45,far);}
     grWin(b,'x',-d,-1,xm+q.door*.6,1.05,.8,.85,null,q.sd*.83,far);if(q.two)grWin(b,'x',-d,-1,xm-q.door*1.1,3.1,.8,.85,null,q.sd*.33,far);
