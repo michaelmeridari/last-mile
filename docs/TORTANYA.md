@@ -49,3 +49,15 @@ Streams cross three trails as fords. Add a road at the END of TTLINESR so nothin
 radioAir() is 0 to 1: full to Halumeca, thinning to nothing by x -8300, back at Kiroto Gate and on the high spots. The phone's bars follow it. FX.tt and FX.ttj: how far into
 Tortanya and into the jungle you are. In the jungle the fog is close (1 km, 200 m in the morning mist), so anything meant to be seen from far off there won't be.
 Never tint one InstancedMesh that shares its material with an untinted one (three.js r128 throws): the marker posts have TTPOSTM for that.
+
+## The river, the kayaks and the lake camp
+js/ttkayak.js (the water, boats, what's on the way) and js/ttcamp.js (Yema's hut at the put-in, the camp, the people). TKRAP, TKBEACH, TKWALL and TKCAVE are in
+js/am/tortanya.js, because the ground has to know: the river does most of its falling in four quick bits, and the cave is a hollow roofed over again in ttkayak.js.
+- While you're in a boat, on the rope or swimming, TKV.on (sit.js) is set and main.js and ttSteady leave your feet alone. Anything else that moves people about on foot should ask it too.
+- tkAt(x,z) says where that is on the river (s metres along, d metres right of the middle), tkSpot(s,d) goes the other way, tkRoom how much water a boat has, tkFlow the current, tkY the
+  top of the waves. The wave sum is written twice, in tkWave and in TKW_GLSL: change both.
+- Something new in the river that boats should hit: tkRock(x,z,radius,height,{old:1}). A new landing: TKLAND. Something to do on foot: tkAdd({x,z,r,p,f}). A deck to stand on: tkDeckAdd.
+- Co-op: TK, 3 to 18 characters, only while you've a boat out or are on the rope; tkOut and tkIn say what's in it. Best times travel in it for 25 seconds after a finish.
+- Saved: lm-river, everything. Stones (TKSTONE) are numbered by place in the list: add at the end only.
+- **For the pyramid**: the carved wall at TKWALL (s 1235, on the right) shows people jumping from stone to stone up to a stepped hill, and four signs in this order: TKGLYPH = sun, heron, wave, hand.
+- SEATS with tk set are kept free of passing strangers (people.js).
