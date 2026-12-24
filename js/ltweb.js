@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['24 December',"Look at me when I'm riding","When you look round, your mate sees your head turn: on the bike, a horse, a sled, a ride, a chair, or just looking up at the weather."],
   ['24 December',"Showtimes at the Royal Fleapit","Five showings a day, on the minute, with adverts first. Times on the board by the door and at fleapit.last. Ask the flea about helmets."],
   ['24 December',"Round the corner, or round the world","Every depot now has local, national and international work. Local parcels go straight to a front door or a counter. They're short, and people are pleased to see you."],
   ['24 December',"Streets that meet, and hands that hold","Thirty-four street ends that stopped just short of each other now join up. Garages are back on their own land, high roundabouts have railings, and couriers grip the ladle, the lever and the pole properly."],
