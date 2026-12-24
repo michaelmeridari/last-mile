@@ -20,7 +20,7 @@ function wearPick(i){const[k,n]=WEAR_K[i],s=LOOKS_[k],on=wearHas(k);WEAR.t=7;if(
   LOOK=LOOK.slice();LOOK[s]=v;saveStyle();try{localStorage.setItem('lm-worn',JSON.stringify(WEAR.last));}catch(_){}sfx('step-wood',.12);wearDraw();}
 /* true when the key was for this */
 function wearKey(k,rep){if(k==='h'&&byBike()&&petFacing(P.pos.x,P.pos.z,.35)){if(!rep){wearShow(false);kitMenu();}return true;}if(k==='h'&&P.foot){if(!rep)wearShow(!WEAR.on);return true;}if(WEAR.on&&/^[1-3]$/.test(k)){if(!rep)wearPick(+k-1);return true;}return false;}
-function wearTick(dt){ROOMLIT.uIn.value+=((P.inside?.62*FX.night.value:0)-ROOMLIT.uIn.value)*Math.min(1,dt*6);ROOMLIT.uInP.value.set(bodyX(),bodyZ());myPlate();if(WEAR.on&&((WEAR.t-=dt)<0||!P.foot||boardOpen||phoneOpen||paused))wearShow(false);}
+function wearTick(dt){ROOMLIT.uIn.value+=((P.inside||CPK.down?.62*FX.night.value:0)-ROOMLIT.uIn.value)*Math.min(1,dt*6);ROOMLIT.uInP.value.set(bodyX(),bodyZ());myPlate();if(WEAR.on&&((WEAR.t-=dt)<0||!P.foot||boardOpen||phoneOpen||paused))wearShow(false);}
 
 /* ---------- H beside your bike: what's fitted, and what it says to people ----------
    Winter fittings you own go on and off here as well as at a garage. Buying them is still done in Norvale. */

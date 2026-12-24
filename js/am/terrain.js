@@ -215,6 +215,11 @@ vec3 dalm(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.
 bool inBore(vec3 p){for(int i=0;i<2;i++){vec3 d=p-uClipA[i].xyz;float f=dot(d.xz,uClipB[i].xy),l=abs(dot(d.xz,vec2(-uClipB[i].y,uClipB[i].x)));if(abs(f)<uClipA[i].w&&l<uClipB[i].z&&d.y>-.6&&d.y<uClipB[i].w)return true;}return false;}
 `;
 const BORE={uClipN:{value:0},uClipA:{value:[new THREE.Vector4(0,-9e3,0,0),new THREE.Vector4(0,-9e3,0,0)]},uClipB:{value:[new THREE.Vector4(0,1,0,0),new THREE.Vector4(0,1,0,0)]}};
+/* oblong holes in the ground, for something going down into it (js/carpark.js): xz of the middle and the way it faces, then half its width and half its length */
+const GHOLE={uHoleA:{value:[new THREE.Vector4(0,0,0,1),new THREE.Vector4(0,0,0,1)]},uHoleB:{value:[new THREE.Vector2(-1,-1),new THREE.Vector2(-1,-1)]}};
+const GHOLE_FRAG=`uniform vec4 uHoleA[2];uniform vec2 uHoleB[2];
+bool inHole(vec3 p){for(int i=0;i<2;i++){vec2 d=p.xz-uHoleA[i].xy;if(abs(dot(d,vec2(uHoleA[i].w,-uHoleA[i].z)))<uHoleB[i].x&&abs(dot(d,uHoleA[i].zw))<uHoleB[i].y)return true;}return false;}
+`;
 const GROUND_FRAG=`uniform sampler2D uF;varying float vFw;
 vec4 ft(float i,float j){return texture2D(uF,(vec2(i,j)+.5)/64.);}
 vec3 crop(float k,out float rw){rw=0.;
@@ -241,7 +246,7 @@ const GROUND_COLOR=`if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),lengt
   c*=1.+((n3-.5)*.20*smoothstep(1.4,.3,px)+(n4-.5)*.26*smoothstep(.3,.05,px));
   c=mix(c,c*vec3(1.09,1.02,.82),smoothstep(.5,.8,vn(w*.006+20.))*.6);
   diffuseColor.rgb=c*(1.-uRain*.22);}`;
-const terrainMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'ground',uniforms:{uF:{value:fieldTex},...BORE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG,color:'if(vFw<-.1&&inBore(vWP))discard;\n'+GROUND_COLOR});
+const terrainMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'ground',uniforms:{uF:{value:fieldTex},...BORE,...GHOLE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG+GHOLE_FRAG,color:'if(vFw<-.1&&inBore(vWP)||inHole(vWP))discard;\n'+GROUND_COLOR});
 const TILES=new Map();
 /* a square of ground, a few rows at a time: the corners go to whoever asks for the next bit */
 function*tileSteps(ti,tj,res){

@@ -126,7 +126,7 @@ function updateMessages(dt,live){
     M.un[who]++;const b=M.banner&&M.banner.who===who?M.banner:M.bq.find(b=>b.who===who);if(b){b.s=m.s;b.name=PALS[who].name;b.t=6.5;b.new=1;}else M.bq.push({who,name:PALS[who].name,s:m.s,t:6.5});}
   /* the banner: one at a time, and the first one waits for you */
   const el=$('phN'),ph=$('phone');
-  if(M.banner){const b=M.banner;const wait=b.who&&!M.told.tab&&!phoneOpen;if(!wait)b.t-=dt;if(b.new){b.new=0;showBanner(b);}
+  if(M.banner){const b=M.banner;const wait=b.who&&b.who!=='world'&&!M.told.tab&&!phoneOpen;if(!wait)b.t-=dt;if(b.new){b.new=0;showBanner(b);}
     if(wait&&b.who!=='world'&&(M.ring-=dt)<0){M.ring=3.6;buzzPhone();}
     if(b.t<=0||b.who&&reading(b.who)){M.banner=null;ph.classList.remove('peek');el.classList.remove('on');M.bt=.45;}}
   else if((M.bt-=dt)<=0&&M.bq.length){const b=M.bq.shift();if(!(b.who&&(reading(b.who)||!BELLS.pop&&M.told.tab))){M.banner=b;showBanner(b);if(b.who){if(b.who!=='world')buzzPhone();else sfx('phone-pop',.22);M.ring=3.6;}}}
