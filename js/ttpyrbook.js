@@ -60,7 +60,7 @@ const tyBtn=(k,t)=>`<button class="tog wide" data-ty="${k}" style="margin-top:8p
 function tyMyHome(){const h=myHome();if(!h)return null;const b=hbOf(h);return HM.cur&&HM.cur===b&&HM.lv===(h.lv||0)?[h,b]:null;}
 function tyBook(){if(!TYS.nb&&!TYS.done&&!TYS.fr)return'';let h='',inn=typeof TYM!=='undefined'&&TYM.in;const r=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`,d=s=>`<div class="dim" style="margin:4px 0 2px">${s}</div>`;
   if(typeof TYQ!=='undefined'&&(inn||TYQ.b)){h+=r('Lights woken',tyLights()+' of 5')+r('Time inside',tyTime(TYQ.s));}
-  h+=r('Way-stones',TYWN.map((k,i)=>TYS.ws>>i&1?(i+1)+' '+k:(i+1)+' ?').join(', '))+r('Small stone frogs',tyFrN()+' of 12');if(TYS.done)h+=r('All the way through',TYS.done+' time'+(TYS.done>1?'s':'')+(TYS.best[COOP.name]?', best '+tyTime(TYS.best[COOP.name]):''));
+  h+=r('Way-stones',(TYS.ws?'':'none yet')+TYWN.map((k,i)=>TYS.ws>>i&1?(i+1)+' '+k:'').filter(Boolean).join(', '))+r('Small stone frogs',tyFrN()+' of 12');if(TYS.done)h+=r('All the way through',TYS.done+' time'+(TYS.done>1?'s':'')+(TYS.best[COOP.name]?', best '+tyTime(TYS.best[COOP.name]):''));
   const k=tyNow();if(k&&(inn||tyPopRun())){const[t,L]=TYHINT[k],n=TYS.h[k]||0;h+=`<div class="row" style="margin-top:8px"><b>${t}</b></div>`;for(let i=0;i<n;i++)h+=d(L[i]);h+=n<3?tyBtn('hint',n?'Bit more, please':'A nudge, please'):'';}
   else if(!TYS.done)h+=d('The pyramid\'s at the end of the Quemataya Trail, dead ahead up the avenue. The front door\'s under the steps, behind the roots.');
   if(inn&&!TYM.sp){h+=tyBtn('hall','Take me back to the hall')+tyBtn('out','Out into the daylight');}
@@ -68,6 +68,8 @@ function tyBook(){if(!TYS.nb&&!TYS.done&&!TYS.fr)return'';let h='',inn=typeof TY
   if(TYS.done){h+=tyBtn('frog',TYS.bf===1?'Take the frog off the bike':'Put the frog back on the bike');const m=tyMyHome();if(m)h+=tyBtn('trophy',TYS.tr?'Move the trophy here':'Stand the trophy here');else if(!TYS.tr)h+=d('The trophy\'s in your bag. Open this at home, facing where you\'d like it.');}
   return C('QUEMATAYA NOTEBOOK',h);}
 {const f=twBook;twBook=()=>f()+tyBook();}
+/* at the top of the page while you're anywhere near the place, rather than under forty animals */
+{const f=phoneHTML;phoneHTML=function(n){let h=f(n);if(phApp!=='me'||typeof TY==='undefined'||!TY.near&&!TYM.in)return h;const b=tyBook();if(!b||!h.includes(b))return h;h=h.replace(b,()=>'');const i=h.indexOf('<div class="c">');return i<0?b+h:h.slice(0,i)+b+h.slice(i);};}
 $('phone').addEventListener('click',e=>{const b=e.target.closest('[data-ty]');if(!b)return;const k=b.dataset.ty;phoneT=0;
   if(k==='hint'){const n=tyNow();if(n){TYS.h[n]=Math.min(3,(TYS.h[n]||0)+1);tySave();}}
   if(k==='hall'&&TYM.in&&!TYQ_busy()){setPhone(false);blackout(()=>{if(TYM.in)tyStand(TYB.hall,0,0,11,0);});}

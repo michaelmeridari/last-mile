@@ -206,8 +206,8 @@ const _tyX=new THREE.Vector3(1,0,0);
 /* ================= the Quiet Floor, and the long way up ================= */
 tyRoom('up',tyFrame(TYSIDE.up,16.4,0),[-9.5,9.5,-55.5,1.2,-8,33],{look:{a:0x30353c,ag:0x221f20,f:0x0a0c10,fd:.00022,moss:.7,water:[.02,.10,.13]},name:'The Quiet Floor'});
 const TYTL={cx:5,rz:7,s:2.2,z0:-13,T:[],id:-1,way:[],sg:[]};
-/* the pattern goes with the run: one right sign to a row, never more than two along from the last */
-function tyTileDeal(){const T=TYTL,r=tyDice(2);T.id=TYQ.id;T.way=[];T.sg=[];let c=1+Math.floor(r()*3),last=-1;for(let j=0;j<T.rz;j++){const L=[0,1,2,3,4,5,6,7,8,9].map(k=>[r(),k]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]).filter(k=>k!==last).slice(0,T.cx);if(j)c=clamp(c+Math.floor(r()*5)-2,0,T.cx-1);T.way.push(c);T.sg.push(L);last=L[c];}}
+/* the pattern goes with the run: one right sign to a row, always next to the last or cornerways from it */
+function tyTileDeal(){const T=TYTL,r=tyDice(2);T.id=TYQ.id;T.way=[];T.sg=[];let c=1+Math.floor(r()*3),last=-1;for(let j=0;j<T.rz;j++){const L=[0,1,2,3,4,5,6,7,8,9].map(k=>[r(),k]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]).filter(k=>k!==last).slice(0,T.cx);if(j){let n;do n=c+Math.floor(r()*3)-1;while(n<0||n>=T.cx||n===c&&r()<.6);c=n;}T.way.push(c);T.sg.push(L);last=L[c];}}
 function*tyBuildUp(){const R=TYB.up,b=new TyB(),T=TYTL,r=mulberry(55);tyWay(R,b,'up',-9);
   tyShell(R,b,{x0:-7.5,x1:7.5,z0:-32,z1:-9,y0:0,y1:9.4,doors:[['s',0,1.6,3.3,7],['n',0,1.6,3.3,11]],ceil:3,sh:.7,holes:[[-1.6,1.6,-23,-19]],signs:[14,2,14,9]});yield;tyPit(b,-7.5,7.5,-28.4,-13,0,-4.2);tyLedge(R,b,-7.5,7.5,-13,-9,0,-4.2,{lip:'n',s:{safe:1}});tyLedge(R,b,-7.5,7.5,-32,-28.4,0,-4.2,{lip:'s',s:{safe:1}});tyPool(R,-7.5,7.5,-28.4,-13,-.85);
   /* the wall to be read: seven signs one over another, with a snail at the bottom and the trail it left. Changed when the run is */
@@ -294,6 +294,6 @@ TYB.pair.tick=(t,dt)=>{const R=TYB.pair,Q=TYPR,G=R.mt.u.uG.value;if(Q.cid!==TYQ.
 /* ================= putting it up, a slice at a time ================= */
 function*tyBuildAll(){const g=TY.g=new THREE.Group();g.position.set(TY.X,TY.Y,TY.Z);g.visible=false;scene.add(g);tySignTex();yield;for(const R of TYR){g.add(R.g);R.near=[R,TYB.hall];}
   for(const f of[tyBuildPass,tyBuildHall,tyBuildFrogs,tyBuildBeam,tyBuildSwing,tyBuildWater,tyBuildScales,tyBuildUp,tyBuildPair,tyBuildSky]){yield*f();yield;}
-  yield*tyBuildDoors();tyFrogsIn();yield;TYB.hall.near=[TYB.hall,...Object.keys(TYSIDE).map(k=>TYB[k])];TYB.pass.near=[TYB.pass,TYB.hall];TYB.up.near=[TYB.up,TYB.hall,TYB.sky];TYB.sky.near=[TYB.sky,TYB.up];g.updateMatrixWorld(true);TY.built=true;}
+  yield*tyBuildDoors();yield*tyFrogsIn();yield;TYB.hall.near=[TYB.hall,...Object.keys(TYSIDE).map(k=>TYB[k])];TYB.pass.near=[TYB.pass,TYB.hall];TYB.up.near=[TYB.up,TYB.hall,TYB.sky];TYB.sky.near=[TYB.sky,TYB.up];g.updateMatrixWorld(true);TY.built=true;}
 /* the small frogs that live indoors: there for good, and pleased to have been noticed */
-function tyFrogsIn(){TYFRG.forEach(([k,x,y,z,a],i)=>{if(k==='o')return;const R=TYB[k],b=new TyB();b.st(1);tyFrog(b,0,0,0,.30,Math.PI,TYC.pale,{eye:5.2,ec:TYC.glow,c2:TYC.teal});const m=tyMesh(R,b,{mv:1});m.position.set(x,y,z);m.rotation.y=a;R.U.push({x,y,z,r:1.7,see:false,say:()=>TYS.fr>>i&1?null:'E: Say hello to the frog',act(){tyFrogGot(i);}});});}
+function*tyFrogsIn(){for(let i=0;i<TYFRG.length;i++){const[k,x,y,z,a]=TYFRG[i];if(k==='o')continue;yield;const R=TYB[k],b=new TyB();b.st(1);tyFrog(b,0,0,0,.30,Math.PI,TYC.pale,{eye:5.2,ec:TYC.glow,c2:TYC.teal});const m=tyMesh(R,b,{mv:1});m.position.set(x,y,z);m.rotation.y=a;R.U.push({x,y,z,r:1.7,see:false,say:()=>TYS.fr>>i&1?null:'E: Say hello to the frog',act(){tyFrogGot(i);}});}}

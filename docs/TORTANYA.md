@@ -92,3 +92,22 @@ THG: things from the Useful Room. own (put by), out ([home, item, floor, x, z, t
 Bikes: dustdevil, errand, verandah (tt:1), the end of FLEET. cfg.tall: bikePic stands further back. THSHOW: where they stand on the floor.
 Skirts have to stay last in TROUSERS, so Tortanya has skirts (TH_SKIRTS, end of SKIRTS) and no trousers of its own.
 Cars: THV (runabout, pickup, minibus, truck), worn by anything in the traffic pool with a Tortanyan plate, like dmcars.js. v.ttOn; thUncar(v) gives the old body back, and dmSwap asks for it.
+
+# The pyramid at Quemataya
+Out of TTSITES.pyramid and TTSITES.approach. js/ttpkit.js is the workshop (its top comment lists what's in it), js/ttpyramid.js everything out of doors, js/ttpyrin.js the way
+in, the hall and the last room, js/ttpuzzles.js the chambers. Always loaded: js/ttpyrgear.js (lists: helmet, hat, scarf, and TyG, a builder with the frog in it) and js/ttpyrbook.js
+(saves, notebook, rewards, the camp's conversation, the trophy, the frog on the bike).
+- Everything's in metres from the middle of its floor, (TY.X, TY.Y, TY.Z). A room is built in its own frame (tyFrame): z 0 at the hall, -z further in. TYR is the list, TYB the same by name.
+- In order: the way in, the hall, frogs (stones that sink), beam (mirrors), swing (by the clock), water (8, 5 and 3), scales (a cat of 13), then the four drums (sun, heron, wave, hand: on the
+  way-stones TYWS outside, and TKWALL on the river), the Quiet Floor and the climb (both room 'up'), the last room ('sky'), and out through the slab in the shrine. 'pair' is the wing for two.
+- A room has S (solid, still), D (solid, moving: tyDyn, with its x, z and y1 set in tick), U (things E does: {x,y,z,r,say,act}), L (lamps). A ledge with safe:1 is one you're put back on.
+  R.water(x,z,y) is the level to splash into; R.catch is how far you may fall past your last ledge before you're fetched back.
+- While TYM.in, your feet are tyMove's, not main.js's (homeWalk and homeAt hand over), P.inside is TY.room, and renderFrame draws only tyKids(): the rooms, you, your mates. tyLeave() ends it,
+  and does so by itself if anything else moves you. Jump: TYJ. A stride with a run carries 3.7 m, and 0.97 m up: keep gaps under 2.4 m and rises under 0.85.
+- Stone inside is one shader (TY_FRAG): the corner's mq.x says what it's made of, and the lamps are uniforms, twelve nearest at a time, relative to the camera. Outside it's TYOM, the same shapes in sunlight.
+- The run: TYQ. b: bits that stay set (TYBIT). v: a number for each puzzle, with a count of changes: the higher count wins (tyPut, tyMerge). id also deals the tiles, codes, mirrors and drums (tyDice).
+  Sent as DM.q (12 to 15 characters) only while you're inside, or for 40 s after finishing (your time, for the slate). DM.f is the frog on your bike. The clock is tyT().
+- Saved: lm-typys (done, best times, frogs, way-stones, trophy) and lm-typyr (the run you're in the middle of). A finished run starts afresh next time you go in at the front.
+- Up on it: tyDeck(x,z,y) is the height, surfaceH asks it; tyWall stops you at anything over knee height, and bikes at the first step.
+- floraMat is always tinted, so any InstancedMesh made with it needs setColorAt too (tyMany does), or three.js r128 throws.
+- Sounds wanted: tools/sounds/waiting-ttpyr.json. Until they come tySnd makes something up.
