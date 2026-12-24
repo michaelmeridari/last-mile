@@ -142,6 +142,7 @@ Everything below waits for the hotel. Say its name is NAME and it has yuInn(), y
 5. js/visa.js line 23: let NATION be 'yunhai' when it's read from lm-nation. yuCit() then works by itself: no visa at the gate.
 6. js/nvtown.js line 15: let NVIN.pick be 'yunhai'. Line 66: the bay outside, yuInnBay(((P.room||1)-1)%4).
 7. js/hotel.js line 26 (homeStart()||...): yuInn() for 'yunhai'. js/dmlife.js innName: the hotel's name.
+   Also `stuck()` at the bottom of js/am/yunhai.js: yuInn() before the nearest depot when they're in Lanshu. In the first lesson two riders given the same room are sorted out by toHotel(), which asks stuck() first, so it has to set P.room or they'll be put back every frame.
 8. js/messages.js: goHotel's words for a hotel in Lanshu, and the first lesson's (it uses the nearest depot, which is right as it is).
 9. The hotel desk: "Stay on. Wake up here next time" with innPick('yunhai','NAME'), as in js/dmhotel.js.
 10. With the town hall: HALL_AT and HALLSTY (js/townhall.js), hallArms, HALLREG and the registrar's name (js/hallwork.js), and the map's colours in js/hallroom.js. HALLINFO.yunhai is there already, from YUHALL.
