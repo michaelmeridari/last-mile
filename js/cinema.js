@@ -86,7 +86,7 @@ function cineBuild(M){const{inner,r,rects,solids,SF,HW,HB,IH2,H}=M,C=h=>new THRE
     b.st(7);b.box(4.6,0,FB+.02,10.6,.95,FB+.5,0x3a1a14);b.st(0);for(let k=0;k<26;k++){const x=4.8+k*.225;b.box(x-.08,.95,FB+.2,x+.08,1.2+rn()*.12,FB+.35,_c([0xc0282e,0xf0c040,0x2f86c8,0x3a9a5a,0xe8812a],rn));}
     b.people.push(look(rn,{kind:'staff',top:0xc0282e,leg:0x26262c,x:7.6,z:-35.3,yaw:Math.PI,pose:3}));
     /* somewhere to sit and regret it, and a rope for the crowds */
-    for(const[x,z,rot]of[[-9.9,-31.6,Math.PI/2],[-9.9,-33.9,Math.PI/2]]){b.at(x,0,z,rot).st(0);b.box(-.95,.14,-.36,.95,.42,.36,0x4a1220);b.box(-.93,.42,-.36,.93,.53,.28,0xa82a3a,true);b.box(-.95,.14,.24,.95,1.0,.44,0xa82a3a,true);for(const s of[-1,1])b.box(s<0?-1.05:.88,.14,-.38,s<0?-.88:1.05,.66,.42,0x8a2030,true);b.shade(0,0,2.6,1.4,.5);b.m=null;b.solid(x,z,.45,1.05);}
+    for(const[x,z,rot]of[[-8.95,-31.6,Math.PI/2],[-8.95,-33.9,Math.PI/2]]){b.at(x,0,z,rot).st(0);b.box(-.9,0,-.28,.9,.14,.36,0x1c0a0e);b.box(-.95,.14,-.36,.95,.42,.36,0x4a1220);b.box(-.93,.42,-.36,.93,.53,.28,0xa82a3a,true);b.box(-.95,.14,.24,.95,1.0,.44,0xa82a3a,true);for(const s of[-1,1])b.box(s<0?-1.05:.88,.14,-.38,s<0?-.88:1.05,.66,.42,0x8a2030,true);b.shade(0,0,2.6,1.4,.5);for(const u of[-.45,.45])b.seat(u,-.06,0,.53);b.m=null;b.solid(x,z,.45,1.05);}
     b.st(9);for(const x of[-5.6,-4.2])for(const z of[-34.6,-36.2]){b.tube([x,.03,z],[x,.95,z],.025,.025,8,GOLD);b.tube([x,.03,z],[x,.06,z],.16,.15,14,GOLD,true);b.ball(x,.98,z,.045,GOLD);b.solid(x,z,.06,.06);}b.st(0);for(const x of[-5.6,-4.2])for(let k=0;k<8;k++){const y=t=>.86-.2*Math.sin(t*Math.PI);b.tube([x,y(k/8),-34.6-k/8*1.6],[x,y((k+1)/8),-34.6-(k+1)/8*1.6],.022,.022,6,0x7a2430);}b.plant(-3.0,-36.7,1.2,rn);b.plant(10.3,-30.0,1.4,rn);
     for(const[x,z]of[[-7.5,-31.5],[-2.5,-33.2],[2.8,-33.2],[7.6,-31.6],[-8,-35.2]]){b.st(9);b.tube([x,IH2-.02,z],[x,IH2-.16,z],.42,.34,20,GOLD);b.st(6);b.quadDisc(x,IH2-.165,z,.32,0xffe2ae);}
     b.people.push(look(rn,{kind:'coat',x:2.2,z:-32.6,yaw:-1.2,pose:0}),look(rn,{kind:'casual',x:1.3,z:-32.3,yaw:1.4,pose:0}),look(rn,{kind:'hood',x:7.0,z:-32.4,yaw:.1,pose:0}));for(const[x,z]of[[2.2,-32.6],[1.3,-32.3],[7.0,-32.4]])b.solid(x,z,.16,.16);},FM);
@@ -150,7 +150,7 @@ function popTub(g,on){let m=g.userData.tub;if(!on){if(m)m.visible=false;return;}
 const mateSeat=(x,z)=>{for(const m of COOP.mates.values())if(m.s.sit&&Math.hypot(m.s.fx-x,m.s.fz-z)<.42)return true;return false;};
 function cineSeat(lx,lz){let b=null,bd=1.2;for(const q of CSEATS){if(q.taken)continue;const d=Math.hypot(q.x-lx,(q.z-.45-lz)*1.1);if(d<bd){const[x,z]=toWorld(CINE.sh,q.x,q.z);if(mateSeat(x,z))continue;bd=d;b=q;}}return b;}
 function cineSpot(lx,lz){if(CINE.sit)return'up';if(lz>-37.5)return lx>3.6&&lz<-31.6&&lz>-33.6?'kiosk':'foyer';return cineSeat(lx,lz)?'seat':'film';}
-function cinePrompt(s){return s==='kiosk'?'E: Popcorn and drinks':s==='seat'?'E: Take a seat':s==='up'&&CINE.sit.t<6?'E: Stand up':'';}
+function cinePrompt(s){return s==='kiosk'?'E: Popcorn and drinks':s==='seat'?'E: Take a seat':s==='up'&&CINE.sit.t<9?'E: Stand up  ·  Right click: '+(CINE.zoom?'back to your seat':'closer to the screen'):'';}
 function cineUse(s){if(s==='up')return cineUp();if(s==='kiosk')return cineKiosk();if(s!=='seat')return;
   if(P.job&&P.job.at==='hand'){toast('Not with a parcel in your arms');return;}
   const[lx,lz]=toLocal(CINE.sh,FT.x,FT.z),q=cineSeat(lx,lz);if(!q)return;const[x,z]=toWorld(CINE.sh,q.x,q.z);CINE.sit={x,z,y:CINE.sh.y+q.y,yaw:Math.atan2(CINE.sh.ox,CINE.sh.oz),q,t:0};FT.x=x;FT.z=z;FT.y=CINE.sit.y;FT.yaw=CINE.sit.yaw;FT.pitch=.10;sfx('step-wood',.35);}
@@ -166,11 +166,11 @@ function cineTwin(m){let t=_cinT.get(m);if(t)return t;t=m.clone();const was=m.on
 function cineLit(g,on){if(!on&&!g.userData.cine)return;g.userData.cine=on;g.traverse(o=>{const m=o.isMesh&&o.material;if(!m||!m.isMeshPhongMaterial||m.transparent)return;if(on){if(!m.userData.cineOf)o.material=cineTwin(m);}else if(m.userData.cineOf)o.material=m.userData.cineOf;});}
 
 /* ================= every frame, after the camera's been put where you're looking from ================= */
-let _cineAt=0;
+let _cineAt=0;const _cineV=new THREE.Vector3();
 function updateCinema(dt,live){
   const sh=CINE.sh||(CINE.sh=MALLS[0]||null);if(!sh||!sh.room.done)return;const T=TT(),x=bodyX(),z=bodyZ(),[lx,lz]=toLocal(sh,x,z),here=P.inside===sh&&P.foot,deep=here&&lz<-37.5;
-  if(CINE.sit&&!CINE.sit.chair){CINE.sit.t+=dt;if(!here||live&&CINE.sit.t>.3&&(keys['w']||keys['a']||keys['s']||keys['d']||keys['arrowup']||keys['arrowdown']||keys['arrowleft']||keys['arrowright']||keys[' '])){if(here)cineUp();else CINE.sit=null;}}
-  CINE.on=deep;CINE.board.m.color.setScalar(1-.42*FX.night.value);cineSound(deep,T);if(!deep&&CINE.pop&&P.inside!==sh)CINE.pop=false;
+  if(CINE.sit&&!CINE.sit.chair){CINE.sit.t+=dt;if(!here||live&&CINE.sit.t>.3&&!LT.on&&!(phoneOpen&&snek.on)&&(keys['w']||keys['a']||keys['s']||keys['d']||keys['arrowup']||keys['arrowdown']||keys['arrowleft']||keys['arrowright']||keys[' '])){if(here)cineUp();else CINE.sit=null;}}
+  CINE.on=deep;if(!deep)CINE.zoom=false;CINE.board.m.color.setScalar(1-.42*FX.night.value);cineSound(deep,T);if(!deep&&CINE.pop&&P.inside!==sh)CINE.pop=false;
   const p=filmAt(T);CINE.p=p;
   /* what it says outside */
   if(Math.hypot(sh.x-x,sh.z-z)<120&&CINE.now!==p.i+'/'+p.round){CINE.now=p.i+'/'+p.round;const f=p.f.kind==='film'?p.f:null,g=CINE.board.c.getContext('2d');g.fillStyle='#fff6dc';g.fillRect(0,0,1024,110);fk.tx(g,f?'NOW SHOWING: '+f.title.toUpperCase():'NEXT: '+p.next.title.toUpperCase(),512,38,46,'#1a1012',{st:'900',max:980});fk.tx(g,f?'Next: '+p.next.title:'Now: adverts. Take your time',512,85,28,'#a02a2a',{st:'700',max:980});CINE.board.t.needsUpdate=true;
@@ -181,6 +181,10 @@ function updateCinema(dt,live){
   const seen=here&&(deep||lz<-29.6);if(CINE.aud.visible!==seen||CINE.deep!==(deep&&lz<-39.5)){CINE.aud.visible=seen;CINE.deep=deep&&lz<-39.5;for(const o of sh.inner.children)if(o!==CINE.aud)o.visible=!CINE.deep;}
   if(!seen)return;
   if(CINE.sit&&!CINE.sit.chair){const s=CINE.sit;rig.position.set(s.x-Math.sin(s.yaw)*.10,s.y+1.17,s.z-Math.cos(s.yaw)*.10);}
+  /* right click: the screen fills your view, and stays there till you right click again */
+  CINE.zk=lerp(CINE.zk||0,CINE.zoom?1:0,Math.min(1,(dt||.016)*6));if(CINE.zk>.004){const k=CINE.zk*CINE.zk*(3-2*CINE.zk),p=CINE.screen.getWorldPosition(_cineV),D=10,yw=Math.atan2(sh.ox,sh.oz);let a=(yw-FT.yaw)%6.28319;if(a>Math.PI)a-=6.28319;if(a<-Math.PI)a+=6.28319;
+    rig.position.x=lerp(rig.position.x,p.x+sh.ox*D,k);rig.position.z=lerp(rig.position.z,p.z+sh.oz*D,k);rig.position.y=lerp(rig.position.y,p.y,k);rig.rotation.y=FT.yaw+a*k;head.rotation.x=lerp(FT.pitch,0,k);
+    camera.fov=lerp(camera.fov,2*Math.atan(Math.max(3.36,5.85/camera.aspect)/D)*180/Math.PI,k);camera.updateProjectionMatrix();}
   /* the picture, 24 times a second, and the light it throws */
   const n=Math.floor(T*24);if(n!==_cineAt){_cineAt=n;filmDraw(cineC.getContext('2d'),p.f,p.t);cineT.needsUpdate=true;}
   const g=_gc.set(p.f.glow(p.t)),e=Math.min(1,p.t/.8,(p.f.dur-p.t)/.8),k=Math.min(1,(dt||.016)*7);CLIT.uScr.value.lerp(g.multiplyScalar(Math.max(.05,e)),k);CINE.house=lerp(CINE.house,p.f.house?1:0,k*.12);CLIT.uDim.value=.15+.55*CINE.house;

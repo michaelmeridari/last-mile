@@ -2,7 +2,7 @@
    A few body types, stamped out many times. Each vertex knows which limb it belongs to and the
    shader bends the limbs, so a street full of walkers is a handful of draw calls.
    iMisc = skin tone, walk phase, stride (0 standing), pose (0 arms by the sides, 1 looking at a phone, 1.3 holding an
-   umbrella, 2 waving, 3 hands at a counter, 4 an officer talking, 10 sitting, 10.3 sitting with hands in the lap, 11 sitting with a phone)
+   umbrella, 2 waving, 3 hands at a counter, 4 an officer talking, 5 mopping, 10 sitting, 10.3 sitting with hands in the lap, 11 sitting with a phone)
    iVar  = hair shape, hat, a sum of extras (see variety), build
    aP    = limb (0 trunk, 1 and 3 arms, 5 and 7 legs, 9 head), colour (see tone), and which choice of hair, hat or extra it belongs to */
 const PPL_VERT=`attribute vec3 aP;attribute vec3 iTop,iLeg,iHair;attribute vec4 iMisc,iVar;varying vec3 vPC,vWN;varying float vAcc;
@@ -27,6 +27,7 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
     else if(po>.5&&po<1.2&&sd>0.){sh=.36;el=1.72;in_=.55;}
     else if(po>1.2&&po<1.5&&sd>0.){sh=.30;el=1.62;in_=.22;}
     else if(po>1.5&&po<2.5&&sd>0.){sh=.10;el=.10;ou=1.55;ez=1.25+.38*sin(uTime*8.5);in_=0.;}
+    else if(po>4.5){if(sd<0.){sh=.54;el=1.36;in_=.95;ou=.05;}else{sh=.70;el=.32;in_=1.45;ou=-.05;}}   /* both hands on a mop */
     else if(po>3.5){if(sd<0.){sh=.34;el=1.30;in_=.85;}else{float g=smoothstep(.1,.8,sin(uTime*.9+f))*(.7+.3*sin(uTime*3.1));sh=.12+.22*g;el=.42+.95*g;in_=.35;}}
     else if(po>2.5){float g=sin(uTime*.7+f*2.+sd*.8);sh=.34+.07*g;el=.98+.10*sin(uTime*1.1+f+sd);in_=.50+.08*g;ou=.10;}
     /* a hand holding a phone is palm up, with the phone lying in it */
@@ -48,6 +49,7 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
   if(sit>.5&&po>1.2&&(l<4.5||l>8.5))rx(p,n,vec3(0.,.92,0.),-.24);
   if(l<4.5||l>8.5){float u=l>.5&&l<8.5?1.:smoothstep(1.0,1.35,y0);
     if(old>.5)rx(p,n,vec3(0.,1.02,0.),-.17*u*(1.-sit*.6));
+    if(sit<.5&&po>4.5&&po<9.)ry(p,n,vec3(0.),.42*sin(uTime*1.5)*u);
     if(l<8.5)ry(p,n,vec3(0.),-w*.10*A*u);p.z-=max(p.y-.9,0.)*.035*A;if(l<.5&&y0>1.05&&y0<1.42)p.z*=1.+br*.012;}
   float hi=smoothstep(.08,.92,p.y);p.x-=c*.020*A*hi;p.x+=ws*.026*hi-ws*.014*smoothstep(1.,1.5,p.y);
   p.y-=.80*(1.-cos(.41*A*w))+.006*abs(ws)*hi;p.y-=.355*sit;
@@ -314,7 +316,7 @@ function findSitters(x,z){sitters=[];const tx=Math.floor(x/500),tz=Math.floor(z/
 const HELLOS=['Lovely day for it.','Mind how you go on that thing!','Chippy closes at nine, you know.','You the courier? My parcel\'s late.','That\'s a smart orange bike.','Watch the tractors on the B roads.','They say the moor road ices over.','I\'d avoid J4 at teatime.','My cousin rides. Never delivers on time.','The cakes at the services are worth the trip.','Heard the harbour\'s busy today.','Nice weather, for Aldmoor.'];
 let nearW=null;
 function talk(){if(!P.foot||P.inside||!nearW)return false;const w=nearW;w.hi=2.6;if(AMB.sayT>0)return true;AMB.sayT=2.8;const p=whoIs(w);
-  if(W.rain>.4){toast(p.name,'"Lovely weather. For ducks."');sayAt('say-'+p.v+'-rain',w.x,w.y+1.6,w.z);return true;}
+  if(W.rain>.4){toast(p.name,STORM.k>.4?pick(['"Did you count? I got to four."','"That one was close. I\'m going home."','"Under a tree? No. Under a roof."']):'"Lovely weather. For ducks."');sayAt('say-'+p.v+'-rain',w.x,w.y+1.6,w.z);return true;}
   if(landOf(w.x,w.z)==='altanuur'){w.line=w.line===undefined?Math.floor(w.look*997)%AL_HELLOS.length:(w.line+1)%AL_HELLOS.length;toast(p.name.replace(/^(Old|Mr) /,''),'"'+AL_HELLOS[w.line]+'"');return true;}
   if(landOf(w.x,w.z)==='tortanya'){w.line=w.line===undefined?Math.floor(w.look*997)%TT_HELLOS.length:(w.line+1)%TT_HELLOS.length;toast(p.name.replace(/^(Old|Mr) /,''),'"'+TT_HELLOS[w.line]+'"');return true;}
   if(landOf(w.x,w.z)==='yunhai'){w.line=w.line===undefined?Math.floor(w.look*997)%YU_HELLOS.length:(w.line+1)%YU_HELLOS.length;toast(p.name.replace(/^(Old|Mr) /,''),'"'+YU_HELLOS[w.line]+'"');return true;}
@@ -324,7 +326,7 @@ function talk(){if(!P.foot||P.inside||!nearW)return false;const w=nearW;w.hi=2.6
 function updatePeople(dt,live){
   const x=bodyX(),z=bodyZ(),n={casual:0,coat:0,hood:0};let nd=0,nu=0,ns=0;
   if(Math.hypot(x-pplX,z-pplZ)>220)pplFill=true;pplX=x;pplZ=z;
-  const h=W.hour,day=clamp(Math.min(smooth(5.5,8.5,h),smooth(23.5,18.5,h)),.12,1),want=Math.round(crowdFor(x,z)*day*(1-W.rain*.45));
+  const h=W.hour,day=clamp(Math.min(smooth(5.5,8.5,h),smooth(23.5,18.5,h)),.12,1),want=Math.round(crowdFor(x,z)*day*(1-W.rain*.45)*(1-STORM.k*.5));
   const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),px=P.pos.x,pz=P.pos.z;nearW=null;let nb=2.6,tries=0;
   walkers.forEach((w,i)=>{
     if(w.on&&(Math.hypot(w.x-x,w.z-z)>165||i>=want&&Math.hypot(w.x-x,w.z-z)>90))w.on=false;

@@ -54,12 +54,14 @@ renderGameList();
 
 /* ---------- phone ---------- */
 let phoneT=0;
+/* the thermometer: by day, how much colder at night, and how much for each metre up */
+const LANDTEMP={aldmoor:[12,7,0],norvale:[3,6,.0095],dalmalio:[25,7,.008],tortanya:[31,8,.004],altanuur:[17,13,.0065],yunhai:[22,7,.0065]};
 function phoneHTML(night){
   const hh=Math.floor(W.hour),mm=Math.floor((W.hour-hh)*60),clock=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
   $('phT').textContent=clock;
-  const nvS=landOf(bodyX(),bodyZ())==='norvale',temp=Math.round(nvS?3-6*night-2*W.rain-bodyY()*.0095:12-7*night-3*W.rain);
-  const wx=nvS&&W.rain>.1?(W.rain>.5?'Heavy snow':'Light snow'):W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':night>.6?'Clear night':'Clear';
-  const wn=W.rainT>.3&&W.rain<.3?(nvS?'Snow':'Rain')+' on the way':W.rainT<.1&&W.rain>.3?'Clearing up soon':'Settled for now';
+  const land=landOf(bodyX(),bodyZ()),nvS=land==='norvale',TC=LANDTEMP[land]||LANDTEMP.aldmoor,temp=Math.round(TC[0]-TC[1]*night-(nvS?2:3)*W.rain-Math.max(0,bodyY())*TC[2]);
+  const wx=STORM.k>.25?'Thunderstorm':nvS&&W.rain>.1?(W.rain>.5?'Heavy snow':'Light snow'):W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':night>.6?'Clear night':'Clear';
+  const wn=W.rainT>.3&&W.rain<.3?(nvS?'Snow':stormy()?'Storm':'Rain')+' on the way':W.rainT<.1&&W.rain>.3?'Clearing up soon':'Settled for now';
   const w=P.warm,wl=w>70?'Warm':w>45?'Chilly':w>20?'Cold':'Freezing',wc=w>70?'#ff7a5a':w>45?'#ffd36a':'#9fd0ff';
   const cash=`<span style="color:${P.cash<0?'#ff6a5a':'#ffb347'}">£${Math.floor(P.cash)}</span>`;
   const bar=(v,c)=>`<div class="m"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div>`;
@@ -67,7 +69,7 @@ function phoneHTML(night){
     return `<div class="wid"><div class="row"><span class="t">${clock}</span><span style="text-align:right"><b>${temp}°C</b><br><span class="dim">${wx}</span></span></div>
       <div class="row" style="margin-top:8px"><b>${cash}</b><span class="dim">Reputation ${P.rep}</span></div>
       <div class="row" style="margin-top:6px"><span>${wl}</span><span class="dim">${P.job?'On a job':'Free for work'}</span></div>${bar(w,wc)}${[...COOP.mates.values()].map(m=>`<div class="row" style="margin-top:6px"><b>${m.name}</b><span class="dim">${mateWhere(m)}</span></div>`).join('')}</div>
-      <div class="apps">${APPS.map(a=>`<button class="app" data-app="${a.id}">${a.icon}${a.name}${a.id==='msg'&&unread()?'<em>'+unread()+'</em>':''}</button>`).join('')}</div>`;
+      <div class="apps">${APPS.map(a=>`<button class="app" data-app="${a.id}">${a.icon}${a.name}${a.id==='msg'&&unread()-KEPT.un?'<em>'+(unread()-KEPT.un)+'</em>':a.id==='bells'&&KEPT.un?'<em>'+KEPT.un+'</em>':''}</button>`).join('')}</div>`;
   }
   let h=BACK;
   if(phApp==='bank'){h+=C('BALANCE',`<div class="big">${cash}</div>${P.cash<0?'<div class="dim">In the red. Fines and fuel can take you below zero.</div>':''}`);if(P.loan>0)h+=C('LOAN',`<div class="row"><b>£${Math.ceil(P.loan)}</b><span class="dim">to pay back</span></div><div class="dim">A quarter of each delivery goes on it</div>${loanBtn('payall',P.cash>=Math.ceil(P.loan),'Pay it all off now','You need £'+Math.ceil(P.loan-P.cash).toLocaleString('en-GB')+' more to pay it all off')}${P.loan>50?loanBtn('pay50',P.cash>=50,'Pay £50 towards it','Pay £50 towards it'):''}`);
@@ -88,7 +90,7 @@ function phoneHTML(night){
     h+=C('YOUR BIKE',`<div class="row"><span>Fuel</span><span>${Math.round(P.fuel)}%</span></div>${bar(P.fuel,'#ffb347')}<div class="row" style="margin-top:6px"><span>${P.foot?'Parked':'Riding'}</span><span class="dim">${P.foot?Math.round(bd)+' m away':''}</span></div><div class="row" style="margin-top:6px"><span>Condition</span><span>${Math.round(100-P.dmg)}%</span></div>${bar(100-P.dmg,P.dmg>70?'#ff5a5a':P.dmg>35?'#ffb347':'#7cf2a0')}<div class="dim" style="margin-top:5px">${dmgWord()}</div>`);}
   if(phApp==='bike')h+=C('BIKES',bikesPhone());
   if(phApp==='bike')h+=C('TUNING',tunePhone());
-  if(phApp==='me'){h+=C('COURIER',`<div class="row"><span>Reputation</span><b>${P.rep}</b></div><div class="row"><span>Deliveries</span><b>${P.done||0}</b></div><div class="row"><span>Warmth</span><b>${wl}</b></div>${dressPhone()}`);h+=C('FOOD AND DRINK',supPhone());h+=C('WILDLIFE BOOK',wildBook())+twBook();}
+  if(phApp==='me'){h+=C('COURIER',`<div class="row"><span>Reputation</span><b>${P.rep}</b></div><div class="row"><span>Deliveries</span><b>${P.done||0}</b></div><div class="row"><span>Warmth</span><b>${wl}</b></div>${dressPhone()}`);h+=C('WILDLIFE BOOK',wildBook())+twBook();}
   return h;
 }
 
@@ -107,7 +109,7 @@ const APPS=[
   {id:'games',name:'Games',icon:ICON('#ff5fa8','<rect x="2" y="7" width="20" height="10" rx="4"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/>')},
   {id:'bike',name:'Bike',icon:ICON('#3a3f58','<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l-1-3H7"/>')},
   {id:'me',name:'Me',icon:ICON('#d8a020','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')}];
-function openApp(id){phApp=id;phoneT=0;const g=id==='games',m=id==='gps';$('phG').hidden=!g;$('phM').hidden=!m;const k=id==='crew'||id==='look'||id==='bells';$('phK').hidden=!k;$('phone').classList.toggle('home',id==='home');$('phC').hidden=g||m||k||id==='msg';if(k){CREW.sig=LOOKS.sig=CHAT.sig='';$('phK').scrollTop=0;id==='crew'?drawCrew():id==='bells'?drawBells():drawLook();}$('phW').hidden=id!=='msg';if(id==='msg')MSG.dirty=true;snek.on=false;if(g){renderGameList();drawSnek();}if(m){if(!MAPV.set)mapWhole();drawBigMap();}}
+function openApp(id){if(id==='bells')CHAT.from=phApp==='msg'?'msg':'home';phApp=id;phoneT=0;const g=id==='games',m=id==='gps';$('phG').hidden=!g;$('phM').hidden=!m;const k=id==='crew'||id==='look'||id==='bells';$('phK').hidden=!k;$('phone').classList.toggle('home',id==='home');$('phC').hidden=g||m||k||id==='msg';if(k){CREW.sig=LOOKS.sig=CHAT.sig='';$('phK').scrollTop=0;id==='crew'?drawCrew():id==='bells'?drawBells():drawLook();}$('phW').hidden=id!=='msg';if(id==='msg')MSG.dirty=true;snek.on=false;if(g){renderGameList();drawSnek();}if(m){if(!MAPV.set)mapWhole();drawBigMap();}}
 const loanBtn=(a,ok,t,no)=>`<button class="tog wide" data-act="${a}"${ok?'':' disabled'} style="margin-top:8px${ok?'':';opacity:.55'}">${ok?t:no}</button>`;
 const BACK='<button class="back" data-act="home">‹ Home</button>';
 const C=(h,body)=>`<div class="c">${h?`<div class="h">${h}</div>`:''}${body}</div>`;

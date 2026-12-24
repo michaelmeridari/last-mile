@@ -6,7 +6,7 @@ const KEY_GROUPS=[
   ['Out and about',[['b','Get off or on the bike'],['f','Refuel (hold)'],['shift','Run'],['tab','Phone'],['m','Full map'],['v','See yourself while dancing']]],
   ['Sound',[['1','Radio dial (on foot: next station)'],['[','Radio quieter'],[']','Radio louder'],['n','Mute everything']]],
   ['With a mate',[['g','Beep, or wave on foot'],['j','Join their delivery'],['u','Hop to where they are']]],
-  ['Game',[['p','Pause'],['t','Test: speed up time (hold)'],['k','Test: rain on or off']]]];
+  ['Game',[['p','Pause'],['t','Test: speed up time (hold)'],['k','Test: rain, then a storm, then clear']]]];
 const KEY_IDS=KEY_GROUPS.flatMap(g=>g[1].map(r=>r[0])),BIND={};let UNBIND={};
 const resetBinds=()=>{for(const k of KEY_IDS)BIND[k]=k;};resetBinds();
 const CODES={BracketLeft:'[',BracketRight:']',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",Backslash:'\\',Minus:'-',Equal:'=',Backquote:'`',IntlBackslash:'\\',Space:' '};
@@ -20,9 +20,9 @@ const reindex=()=>{UNBIND={};for(const k of KEY_IDS)UNBIND[BIND[k]]=k;};reindex(
 function gameKey(e){const k=rawKey(e);return UNBIND[k]!==undefined?UNBIND[k]:BIND[k]!==undefined?'':k;}
 const keyName=k=>({' ':'Space',tab:'Tab',shift:'Shift',backspace:'Backspace',delete:'Delete',insert:'Insert',home:'Home',end:'End',pageup:'Page Up',pagedown:'Page Down'})[k]||(k.length===1?k.toUpperCase():k[0].toUpperCase()+k.slice(1));
 const keyLabel=id=>keyName(BIND[id]);
-/* hints are written with the default keys ("E: Order", "Press B", "(B)"): show the ones really in use */
+/* hints are written with the default keys ("E: Order", "Press B", "(B)", "{w}"): show the ones really in use */
 function keyText(s){if(!s)return s;const sw=c=>{const id=c.toLowerCase();return BIND[id]!==undefined?keyLabel(id):c;};
-  return String(s).replace(/(^|· {1,2}| {2})([A-Z])(?=: )/g,(m,a,c)=>a+sw(c)).replace(/\b(press|presses|hold) ([A-Z])\b/gi,(m,a,c)=>/[A-Z]/.test(c)?a+' '+sw(c):m).replace(/\(([A-Z])\)/g,(m,c)=>'('+sw(c)+')').replace(/(^|· )([GJ])(?= to )/g,(m,a,c)=>a+sw(c));}
+  return String(s).replace(/\{(.|shift|tab)\}/g,(m,c)=>BIND[c]!==undefined?keyLabel(c):m).replace(/(^|· {1,2}| {2})([A-Z])(?=: )/g,(m,a,c)=>a+sw(c)).replace(/\b(press|presses|hold) ([A-Z])\b/gi,(m,a,c)=>/[A-Z]/.test(c)?a+' '+sw(c):m).replace(/\(([A-Z])\)/g,(m,c)=>'('+sw(c)+')').replace(/(^|· )([GJ])(?= to )/g,(m,a,c)=>a+sw(c));}
 {
   const ov=$('keysOv'),list=$('keyList'),note=$('keyNote'),btns=new Map();let wait=null,from=null;
   const say=t=>note.textContent=t||'Click a key, then press the one you want. If it\'s already taken, the two swap over.';

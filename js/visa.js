@@ -62,8 +62,16 @@ APPS.push({id:'wallet',name:'Wallet',icon:ICON('#8a2a3a','<rect x="3" y="6" widt
 function drawWallet(){const sig=JSON.stringify([VISA,WALLET,NATION,nvCit()&&[COOP.name,COOP.col,LOOK]]);if(sig===WALV.sig)return;WALV.sig=sig;const el=$('phK');el.innerHTML=BACK;const mk=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e;};
   for(const c of WALLET){const d=mk('div','tk');d.style.background=c.col;d.append(mk('b','',c.title));if(c.sub)d.append(mk('div','',c.sub));for(const[a,b]of c.rows){const r=mk('div','row');r.append(mk('span','',a),mk('span','',b));d.append(r);}el.append(d);}
   if(visaOk()){const i=mk('canvas','vcard'),s=visaCard();i.width=s.width;i.height=s.height;i.getContext('2d').drawImage(s,0,0);i.setAttribute('role','img');i.setAttribute('aria-label',nvCit()?'Norvale citizen\'s card. '+(COOP.name||'Rider')+', number '+citNo():'Norvale visitor visa. '+VISA.n+', number '+VISA.no+'. Multiple entries');el.append(i);}
-  else{const d=mk('div','c');d.append(mk('b','',WALLET.length?'No visas':'Nothing in here yet'),mk('div','dim','You need a visa for Norvale. The embassy in Aldbury does them for £'+VISA_FEE+', and so do the small offices at the border and at Larch Cross station.'));const b=mk('button','tog wide','Put it on my GPS');b.type='button';b.style.marginTop='8px';b.onclick=()=>{visaWay();b.textContent='It\'s on your GPS';};d.append(b);el.append(d);}}
-function visaWay(){const p=placeList().find(q=>q.k==='embassy');if(p)MSG.way=p.way;return!!p;}
+  else{const d=mk('div','c');d.append(mk('b','',WALLET.length?'No visas':'Nothing in here yet'),mk('div','dim','You need a visa for Norvale, £'+VISA_FEE+', and one for Yunhai, £'+YUFEE+'. Every town hall does them at the information desk. '+((visaPlace('norvale')||{say:''}).say)+'.'));const b=mk('button','tog wide','Put it on my GPS');b.type='button';b.style.marginTop='8px';b.onclick=()=>{visaWay();b.textContent='It\'s on your GPS';};d.append(b);el.append(d);}}
+/* the nearest place that does visas for `to` ('norvale' or 'yunhai'): each country has one, so you can start anywhere and still leave */
+function visaPlace(to){const l=landOf(bodyX(),bodyZ()),A=typeof HALL_AT!=='undefined'?HALL_AT[l]:null,W=(name,x,z)=>({name,type:'sight',x,z,y:groundH(x,z)});
+  if(l==='altanuur'){if(to==='yunhai'&&typeof YUGATE!=='undefined')return{say:'The officer at the great gate does them, at the far end of the K1',way:W('Yunhai\'s great gate',YUWALL-9,YUGATE.z)};const p=POSTS.find(p=>p.from==='Norvale');if(p){const q=p.W2(-p.H/2,9);return{say:'The officer where the K2 meets Norvale does them',way:W('Norvale border',q[0],q[1])};}}
+  if(l==='yunhai'){const s=typeof ykSites==='function'&&ykSites().others;if(s)return{say:s.name+' in Lanshu does them',way:W(s.name,s.x+s.ox*(s.hd+s.back),s.z+s.oz*(s.hd+s.back))};}
+  if(l!=='aldmoor'&&A)return{say:'The information desk at '+A.name+' does them',way:W(A.name,A.x+A.ox*14,A.z+A.oz*14)};
+  const p=placeList().find(q=>q.k==='embassy');return p?{say:'The embassy in Aldbury does them, and so does the town hall',way:p.way}:null;}
+function visaWay(to){const v=visaPlace(to||'norvale');if(v)MSG.way=v.way;return v;}
+/* the back way into Norvale, from Altanuur: the officer there does them too */
+const visaBack=()=>{if(!started||visaOk()||P.inside||boardOpen||!P.foot&&P.v>4)return null;const p=POSTS.find(p=>p.from==='Norvale');if(!p||Math.abs(p.x-bodyX())>40||Math.abs(p.z-bodyZ())>40)return null;const[a,b]=atLocal(p,bodyX(),bodyZ());return Math.abs(a)<p.H+3&&b>-1&&b<18?p:null;};
 
 /* ---- at the counter ---- */
 const VF={a:[],here:false};      /* here: at one of the small offices (visaoffice.js), so nobody needs telling how to find the border */

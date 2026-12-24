@@ -86,7 +86,7 @@ function dmbSea(b,dt){b.go=b.v>7?(b.go||0)+dt:Math.max(0,(b.go||0)-dt*2);}
 const DMBK={x:.42,z:-.05,y:.52,box:[.62,-.02],pot:[-.10,.20]};
 function dmbNear(b){const S=dmbOn();if(!S)return null;const n=dmbNext(b);if(!n||n.d>16)return null;if([...COOP.mates.values()].some(m=>m.s.shf&&m.s.shf.bo&&m.s.shf.bo.i===n.T.i))return null;return n;}
 function dmbHaul(b,T){DMBO.h={T,b,p:0,st:'haul',i:0,ok:0,held:null,t:0,drop:0};for(const k in keys)keys[k]=false;sfx('fleece',.4);
-  const W=shiftWork({id:'P',sh:b.sh,x:DMBK.x,z:DMBK.z,yaw:-Math.PI/2,y:DMBK.y,back:.40,reach:.78,u:[-.75,.85],w:[-.15,1.0],cu:-.10,cw:.40,eye:[.02,1.02,-.34],look:[.0,-.02,.60],fov:64,hh:[0,.1,.3],
+  const W=shiftWork({id:'P',sh:b.sh,x:DMBK.x,z:DMBK.z,yaw:-Math.PI/2,y:DMBK.y,back:.40,reach:1.15,u:[-.75,.85],w:[-.15,1.0],cu:-.10,cw:.40,eye:[.02,1.02,-.34],look:[.0,-.02,.60],fov:64,hh:[0,.1,.3],
    leave(){const h=DMBO.h;DMBO.h=null;if(h&&h.st!=='done'){b.hi=-1;}else b.hi=-1;},
    down(){const h=DMBO.h,u=W.cu,w=W.cw;if(!h||h.st!=='sort')return;if(h.held){const box=Math.hypot(u-DMBK.box[0],w-DMBK.box[1])<.26,sea=w>.48;if(!box&&!sea)return;const c=DMB_C[h.held],good=box===!!c[1];h.ok+=good?1:0;h.fly={k:h.held,t:0,from:W.hh.slice(),box};if(box)DMBO.catch[b.i].push(h.held);h.held=null;toast('Nino',good?c[2]:c[3]);shiftDirty();return;}
       if(Math.hypot(u-DMBK.pot[0],w-DMBK.pot[1])<.34){if(h.i<T.s.length){h.held=T.s[h.i++];wkTick(500,.06,.10,'triangle',760);sfx('bath-splash',.10);shiftDirty();}else if(!h.fly){h.st='back';h.t=0;sfx('pizza-peel',.4);shiftDirty();}}},
@@ -117,7 +117,7 @@ function dmbBoat(i){const band=i?0xc8442f:0x2f6fb0,g=new THREE.Group();g.add(dmb
     b.box(-.62,.30,.44,-.06,1.06,.60,0xcfc8b6,true);b.quad([-.60,1.06,.60],[-.08,1.06,.60],[-.08,1.14,.46],[-.60,1.14,.46],0x3a4a54);b.quad([-.08,1.14,.44],[-.60,1.14,.44],[-.60,1.06,.44],[-.08,1.06,.44],0xf4efe2);b.tube([-.34,1.06,.60],[-.34,1.16,.68],.022,.022,8,0x8a9094);
     b.box(-.15,.55,2.62,.15,1.06,2.98,band,true);b.box(-.17,1.06,2.60,.17,1.13,3.0,0x23262a,true);b.box(-.05,-.62,2.70,.05,.56,2.86,0x23262a,true);b.tube([0,.96,2.62],[0,1.0,2.30],.02,.022,7,0x23262a,true);
     /* a ring, a coil, a fender or two */
-    for(let k=0;k<20;k++){const a=k/20*6.283,e=(k+1)/20*6.283;b.tube([-.86,.60+Math.sin(a)*.0,-.02+k*0],[-.86,.60,-.02],.001,.001,3,0xffffff);b.tube([-1.0+.02,.56+Math.sin(a)*.20,.1+Math.cos(a)*.20],[-1.0+.02,.56+Math.sin(e)*.20,.1+Math.cos(e)*.20],.045,.045,7,Math.floor(k/5)%2?0xe8602a:0xffffff);}
+    for(let k=0;k<20;k++){const a=k/20*6.283,e=(k+1)/20*6.283;b.tube([-1.0+.02,.56+Math.sin(a)*.20,.1+Math.cos(a)*.20],[-1.0+.02,.56+Math.sin(e)*.20,.1+Math.cos(e)*.20],.045,.045,7,Math.floor(k/5)%2?0xe8602a:0xffffff);}
     for(let k=0;k<4;k++)for(let a=0;a<14;a++)b.tube([-.45+Math.cos(a*.449)*(.15-k*.012),.33+k*.03,-.35+Math.sin(a*.449)*(.15-k*.012)],[-.45+Math.cos(a*.449+.449)*(.15-k*.012),.33+k*.03,-.35+Math.sin(a*.449+.449)*(.15-k*.012)],.017,.017,5,0xe0d0a0);
     for(const z of[-.9,1.5])b.tube([-1.14,.62,z],[-1.16,.18,z],.09,.09,9,0xf4f1ea,true);}));
   /* a lantern on the bow, and its light on the water */g.add(dmbMesh(b=>{b.tube([0,1.0,-2.52],[0,1.34,-2.52],.018,.018,6,0x8a6238);b.tube([0,1.34,-2.52],[0,1.36,-2.52],.07,.07,9,0x23262a,true);b.tube([0,1.50,-2.52],[0,1.57,-2.52],.075,.02,9,0x23262a,true);}));{const m=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.14,9),new THREE.MeshBasicMaterial({color:0xffdf9a}));m.position.set(0,1.43,-2.52);g.add(m);const q=new THREE.Mesh(poolG,poolMat);q.position.set(0,.12,-3.2);q.scale.set(.9,1,.9);q.renderOrder=2;q.frustumCulled=false;g.add(q);POOLS.add(q);}
@@ -202,13 +202,13 @@ function dmbTick(dt,live){const D=DMBO,S=dmbShift(),me=dmbOn(),mine=dmbMine();D.
     if(nd<9&&!S&&D.t-D.said>80){D.said=D.t;toast('Nino',pick(['"She\'s not fast. Neither is lunch."','"Take the blue one. The red one sulks."','"Eight pots, one knee. You see my problem."']));}
     if(me&&nd<40){const q=D.B.find(q=>!dmrdTaken('b',q.i*2)&&q.home);if(q&&(!b||1))dmgRing('bt',q.x-.3,1.25,q.z,.42);}}}
 /* ---- they come and see who's making the waves ---- */
-function dmbDolphins(b,dt,live){const D=DMBO,L=D.dol;if(b){b.go=b.v>7&&dmbOut(b.x,b.z)>25?(b.go||0)+dt:Math.max(0,(b.go||0)-dt*2);}
+function dmbDolphins(b,dt,live){const D=DMBO,L=D.dol;if(!b)D.dS=0;/* told once a trip */else{b.go=b.v>7&&dmbOut(b.x,b.z)>25?(b.go||0)+dt:Math.max(0,(b.go||0)-dt*2);}
   if(D.dT<0){D.dC=(D.dC||0)-dt;if(b&&b.go>16&&D.dC<=0){D.dT=0;D.dB=b;}else{for(const m of L)m.visible=false;return;}}
   D.dT+=dt;const c=D.dB,u=D.dT;if(!D.B.includes(c)||u>38||!b&&u>3){D.dT=-1;D.dC=70;return;}if(c.v<4&&u<30)D.dT=30;
   const fx=-Math.sin(c.yaw),fz=-Math.cos(c.yaw),t=D.t;L.forEach((m,i)=>{const s=[-1,1,1,-1][i]*[4.2,4.6,7.4,6.6][i],al=[2.6,1.2,-1.6,-2.4][i]+Math.sin(t*.4+i)*1.4-26*(1-smooth(0,5,u))-34*smooth(31,38,u),sd=s*(1+2*smooth(31,38,u))+Math.sin(t*.5+i*2)*.7,P0=2.3+i*.12,f=(t+i*.61)/P0,n=Math.floor(f),A=.62+(hash2(n,i)<.4?1.05:0),w=6.2832*(f-n),y=-.42+A*Math.sin(w)-1.2*(1-smooth(0,2,u))-1.2*smooth(35,38,u);
     const k=1-Math.exp(-dt*4),X=c.x+fx*al-fz*sd,Z=c.z+fz*al+fx*sd;if(u<=dt*1.5||m.px===undefined){m.px=X;m.pz=Z;}m.px+=(X-m.px)*k+c.vx*dt*(1-k);m.pz+=(Z-m.pz)*k+c.vz*dt*(1-k);m.visible=true;m.position.set(m.px,y,m.pz);m.rotation.set(Math.atan2(A*Math.cos(w)*6.2832/P0,Math.max(5,c.v))*.95,c.yaw,0);
     if(live&&m.py!==undefined&&m.py<0!==y<0&&A>1){splashAt(m.px,m.pz,y<0?1.1:.6);if(y<0)sfxAt('dolphin',.8,m.px,.5,m.pz,3);}m.py=y;});
-  if(live&&!D.dS&&u>4){D.dS=1;toast('Dolphins!','They like the engine');}if(u>30)D.dS=0;}
+  if(live&&!D.dS&&u>4){D.dS=1;toast('Dolphins!','They like the engine');}}
 
 Object.assign(DMBO,{
   close(){return Math.abs(bodyX()-39000)<9000&&bodyZ()>-9200&&(!!dmbMine()||Math.hypot(bodyX()-38900,bodyZ()+7380)<400||Math.hypot(bodyX()-41607,bodyZ()+5000)<300);},

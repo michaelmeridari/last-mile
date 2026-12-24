@@ -153,11 +153,14 @@ function poseGrip(W,c,i,q,e){const s=i?1:-1;if(!gripM)gripM=[0,1].map(()=>{const
   for(let n=0;n<3;n++){_gD.normalize();if(pin){_gZ.copy(_gD);_gX.crossVectors(_sUp,_gZ).normalize();_gY.crossVectors(_gZ,_gX);phi=0;}
     else{const a=_gD.dot(_gY);phi=clamp(Math.asin(clamp(-a,-1,1)),-.35,q.hi===undefined?.55:q.hi);_gZ.copy(_gD).addScaledVector(_gY,-a).normalize();if(q.roll)_gZ.applyAxisAngle(_gY,q.roll);_gX.crossVectors(_gY,_gZ);}
     if(pin)_h1.copy(_gP).addScaledVector(_gZ,.170).addScaledVector(_gX,s*.024);else{phi=Math.round(phi*5)/5;_h1.copy(_gP).addScaledVector(_gZ,(q.r||.014)+.0235+Math.cos(phi)*.118).addScaledVector(_gY,-Math.sin(phi)*.118);}
-    c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);{const ak=armK(c.sho[i],c.wr[i]);bend(c.sho[i],c.wr[i],ARM[0]*ak,ARM[1]*ak,_hP,c.j);}_gD.copy(c.j).applyMatrix4(c.g.matrixWorld).sub(_gP);}
+    c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);benchElbow(W,c,i,armK(c.sho[i],c.wr[i]));_gD.copy(c.j).applyMatrix4(c.g.matrixWorld).sub(_gP);}
   m.geometry=gripGeo(pin?'pinch':'fist',q.r||.014,phi);_cX.copy(_gX).multiplyScalar(s);_cm.makeBasis(_gX,_gY,_gZ);m.quaternion.setFromRotationMatrix(_cm);m.scale.set(s,1,1);m.position.copy(_gP);m.visible=true;c.mitt[i].visible=false;courierArm(c,i,c.j);for(const l of[c.ua[i],c.fa[i]]){l.material=handMat();l.scale.x*=.80;l.scale.z*=.80;}}
 /* rg, lg: a grip for that hand (poseGrip) instead of the open one */
 /* how much longer than life the arm has to be to get there */
 const armK=(a,b)=>Math.max(1.12,a.distanceTo(b)/(ARM[0]+ARM[1])*1.03);
+/* an elbow over the worktop rests above it, not through it: the lower it would be, the more it's held up and out */
+const _hE=new THREE.Vector3(),_hB=new THREE.Vector3();
+function benchElbow(W,c,i,ak){const s=i?1:-1;_hP.set(s*.8,-.55,.3);const el=bend(c.sho[i],c.wr[i],ARM[0]*ak,ARM[1]*ak,_hP,c.j);if(!W.y)return el;_hE.copy(el).applyMatrix4(c.g.matrixWorld);_hB.set(...W.at(0,0,0));const over=(_hE.x-_hB.x)*-Math.sin(W.sh.g.rotation.y+W.yaw)+(_hE.z-_hB.z)*-Math.cos(W.sh.g.rotation.y+W.yaw),k=smooth(.09,-.05,_hE.y-_hB.y)*smooth(-.12,-.02,over);if(k<=0)return el;_hP.set(s*lerp(.8,.95,k),lerp(-.55,.55,k),lerp(.3,.10,k));return bend(c.sho[i],c.wr[i],ARM[0]*ak,ARM[1]*ak,_hP,c.j);}
 const HANDS={l:[0,0,0],r:[0,0,0],lt:0,rt:0,rg:null,lg:null};
 /* put the forearms and hands where the bench wants them; called once the camera's in place */
 function poseHands(W){const c=MYSELF&&MYSELF.walk;if(!c)return;if(!fpHands||fpHands.build!==LOOK[0]||fpHands.fl!==floury()){if(fpHands)for(const m of fpHands){scene.remove(m);m.geometry.dispose();}makeFpHands();}
@@ -167,10 +170,10 @@ function poseHands(W){const c=MYSELF&&MYSELF.walk;if(!c)return;if(!fpHands||fpHa
     /* the hand points from the shoulder to what it's doing, tipped down by `tilt` */
     _hF.subVectors(_h1,_h0);_hF.y=0;_hF.normalize();_h2.copy(_hF).multiplyScalar(ct);_h2.y-=st;_hU.copy(_hF).multiplyScalar(st);_hU.y+=ct;
     /* fingertips on the spot: the wrist is a hand's length back. The hand then turns most of the way into line with the forearm behind it, as a wrist does */
-    {const tip=_h3.copy(_h1);_hP.set(s*.8,-.55,.3);for(let k=0;k<2;k++){_h4.copy(tip).addScaledVector(_h2,-.125).applyMatrix4(_hm);c.sho[i].copy(_h0).applyMatrix4(_hm);const ak=armK(c.sho[i],_h4),el=bend(c.sho[i],_h4,ARM[0]*ak,ARM[1]*ak,_hP,c.j);_h5.copy(el).applyMatrix4(c.g.matrixWorld);_h4.copy(tip).addScaledVector(_h2,-.125).sub(_h5).normalize();const an=_h4.angleTo(_h2);if(an>.30)_h2.lerp(_h4,clamp((an-.30)/an,0,1)*(k?1:.8)).normalize();}
+    {const tip=_h3.copy(_h1);_hP.set(s*.8,-.55,.3);for(let k=0;k<2;k++){_h4.copy(tip).addScaledVector(_h2,-.125).applyMatrix4(_hm);c.sho[i].copy(_h0).applyMatrix4(_hm);const ak=armK(c.sho[i],_h4),el=(c.wr[i].copy(_h4),benchElbow(W,c,i,ak));_h5.copy(el).applyMatrix4(c.g.matrixWorld);_h4.copy(tip).addScaledVector(_h2,-.125).sub(_h5).normalize();const an=_h4.angleTo(_h2);if(an>.30)_h2.lerp(_h4,clamp((an-.30)/an,0,1)*(k?1:.8)).normalize();}
      _hU.addScaledVector(_h2,-_hU.dot(_h2)).normalize();}
     _h1.addScaledVector(_h2,-.135);const m=fpHands[i];_cX.copy(_hU).multiplyScalar(s);_cY.copy(_h2).negate();_cZ.crossVectors(_cX,_cY);_cm.makeBasis(_cX,_cY,_cZ);m.quaternion.setFromRotationMatrix(_cm);m.position.copy(_h1);m.visible=true;
-    _h1.addScaledVector(_h2,.010);c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);c.mitt[i].visible=false;_hP.set(s*.8,-.55,.3);const ak=armK(c.sho[i],c.wr[i]);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*ak,ARM[1]*ak,_hP,c.j));for(const m of[c.ua[i],c.fa[i]]){m.material=handMat();m.scale.x*=.80;m.scale.z*=.80;}}}
+    _h1.addScaledVector(_h2,.010);c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);c.mitt[i].visible=false;courierArm(c,i,benchElbow(W,c,i,armK(c.sho[i],c.wr[i])));for(const m of[c.ua[i],c.fa[i]]){m.material=handMat();m.scale.x*=.80;m.scale.z*=.80;}}}
 
 /* ---- every frame. First, straight after the parcels, so what you're holding is in your arms ---- */
 function updateShift(dt,live){
@@ -227,7 +230,7 @@ function shiftApron(c,on,kind){kind=kind||'';if(!on){if(c.apron&&c.apron.visible
         /* a pocket across the front, and its hem */const E=new THREE.Color(0x24426a);pkPatch(p,(u,v)=>on(u*.105,lerp(.020,.125,v),.0185),8,3,E);pkPatch(p,(u,v)=>on(u*.106,lerp(.118,.127,v),.0205),8,1,B);}else{pkPatch(p,(u,v)=>on(u*.040*(.08+.92*v),lerp(.185,.258,v),.0185),4,4,new THREE.Color(0xe8b04a));pkPatch(p,(u,v)=>on(u*.042,lerp(.252,.270,v),.0195),4,1,new THREE.Color(0xb87a34));for(const[x,y]of[[-.014,.243],[.016,.238],[.0,.218]])pkPatch(p,(u,v)=>on(x+u*.0055,y+(v-.5)*.011,.0205),1,1,A);}
       for(const s of[-1,1])pkPatch(p,(u,v)=>on(s*lerp(.078,.060,v)+u*.009,lerp(.338,.432,v),.0165),1,6,A);g=_apr[f+kind]=p.build();}
     c.apron=new THREE.Mesh(g,courierMat);c.apron.frustumCulled=false;c.apron.userData.f=f+kind;c.torso.add(c.apron);}
-  c.apron.visible=true;}
+  {const W=bulkOf(c.kit.look);c.apron.scale.set(W.b,1,W.d);}c.apron.visible=true;}
 
 /* ---- E, and the line at the bottom ---- */
 function shiftPrompt(pr,live){if(live)for(const j of JOBS_)if(j.close){const q=j.prompt(pr);if(q!==undefined)return q;}return pr;}
