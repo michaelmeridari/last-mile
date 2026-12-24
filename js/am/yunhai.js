@@ -154,7 +154,7 @@ function yuGround0(x,z,m){let h=yuRaw(x,z);const e=YUF.e,dr=YUF.dr;if(roadFlatte
   h=yuHeld(x,z,h,m);if(m>5&&e<12)h-=dr*(m<20?1:m<40?1.7:2.6)*smooth(12,-8,e);return h;}
 function yuGround(x,z,m){m=m||2;let h=yuGround0(x,z,m);const c=yuCutAt(x,z);
   if(c<45&&(m>2?c<(m<5?4.9:m<20?21:m<40?34:45):c<0)){const b=YUC;h=Math.min(h,c<0?b.y-2.4:b.top-(m<5?4.6:5.5));}
-  if(m>5&&Math.abs(x-65710)<110&&Math.abs(z+27880)<85)h-=3.2*smooth(0,14,yuZooIn(x,z));      /* the garden has fine ground of its own */
+  if(m>2&&Math.abs(x-65710)<110&&Math.abs(z+27880)<85)h-=3.2*smooth(0,14,yuZooIn(x,z));      /* the garden has fine ground of its own */
   if(m<=2){const t=yuTerr(x,z);if(t!==null)h=Math.floor(t/YUTH)*YUTH+.06;}else if(m>5){const t=yuTerr(x,z);if(t!==null&&yuEdge(x,z)>14&&yuTerr(x-13,z)!==null&&yuTerr(x+13,z)!==null&&yuTerr(x,z-13)!==null&&yuTerr(x,z+13)!==null)h-=m<20?3:5;}
   return h;}
 /* the water at a spot: its level, or null */
