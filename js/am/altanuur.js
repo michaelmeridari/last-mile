@@ -264,7 +264,7 @@ function alMapWater(g,T,sc){g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillSty
 const ALSEEN={alhorse:['Wild horses',320],alcamel:['Two-humped camels',300],alsheep:['Fat-tailed sheep',160],algoat:['Steppe goats',140],almarmot:['Steppe marmots',60],alcrane:['Dancing cranes',220],aleagle:['A steppe eagle',420]};
 const AL_HELLOS=['Going through? Everybody is. Mind the horses, they\'re not going anywhere.','You\'ve got a face like a long road.','Wind\'s in the west. It was in the west yesterday. We\'re watching it.','If you see a grey horse, that\'s mine. If you see forty, those are mine as well.','Quiet today. It was noisy once. A Tuesday.','You can see my brother\'s house from here. He\'s four hours away. We wave.','No, that\'s not smoke, that\'s a lorry. It\'ll be here by teatime.','Fill up. Then fill the other thing up.','The camel was looking at you. Don\'t take it personally.','It\'s a big sky. You get used to it, and then you don\'t.'];
 /* what the town halls say about it (hallinfo.js). There's no hall here, and no citizens: it's a country for going through */
-const ALHALL={map:'Altanuur',motto:'nearly there',
+const ALHALL={map:'Altanuur',motto:'nearly there',get:'No visa. The N5 from Edelfirn in Norvale, or the S5 from Vignola in Dalmalio. Take a coat.',
   hello:'"Altanuur! You won\'t find a town hall. You\'ll hardly find a town."',
   away:'"Altanuur? It\'s on the way. That\'s what it\'s for, and it\'s very good at it. No visa. Take a coat, and more petrol than you think."',
   tip:'"All of these are beside the one road. So is everything else. Just keep going."',
