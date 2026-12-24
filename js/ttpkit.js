@@ -280,6 +280,7 @@ function tyMove(dt,live){const M=TYM;let R=M.R||TYR[0];
   if(M.on&&M.on.safe&&M.air<=0){const q=M.on.R;q.f.L(M,_tl);const s2=M.on;if(Math.abs(_tl.x-s2.x)<Math.max(.05,s2.hx-.4)&&Math.abs(_tl.z-s2.z)<Math.max(.05,s2.hz-.4))M.safe={R:q,x:_tl.x,y:_tl.y,z:_tl.z};}
   /* in the water */
   R.f.L(M,_tl);const w=R.water?R.water(_tl.x,_tl.z,_tl.y):null;if(w!==null&&_tl.y<w-.75||M.y<-40)tySplash(w===null?_tl.y:w);
+  else if(R.catch&&M.air>0&&M.safe&&M.safe.R===R&&M.y<M.safe.y+R.f.y-R.catch){/* a long way down and no water: something green has you by the ankle, and puts you back */M.safe.R.f.W(M.safe,_tw);M.sp={t:.30,x:M.x,z:M.z,w:M.y+1.42,to:{x:_tw.x,y:_tw.y,z:_tw.z}};M.vx=M.vz=M.vy=0;M.on=null;M.air=0;M.fell++;tySnd('crumble',.4);if(!told('tycatch'))toast('A creeper\'s got you','It seems to have done this before');}
   tyFeet();}
 /* a splash, and out again: up past the edge and down on the last good ledge, in a bit over a second */
 function tySplash(w){const M=TYM,S=M.safe||{R:M.R,x:M.R.start[0],y:M.R.start[1],z:M.R.start[2]};S.R.f.W(S,_tw);M.sp={t:0,x:M.x,z:M.z,w:w+M.R.f.y,to:{x:_tw.x,y:_tw.y,z:_tw.z}};M.vx=M.vz=M.vy=0;M.on=null;M.air=0;M.fell++;sfx('splash',.55);tySnd('pour',.25);if(M.R.fell)M.R.fell();if(M.drop)M.drop();}
