@@ -313,12 +313,12 @@ for(const r of ROADS){
     if(pl.type==='village'||Math.hypot(p.x-pl.x,p.z-pl.z)>pl.R*.95){next=p.s+30;continue;}
     next=p.s+(r.cls==='pedestrian'?24:32);
     const side=(Math.floor(p.s/32)%2)?1:-1,off=r.half+(r.cls==='pedestrian'?-.8:1.6),x=p.x-p.tz*side*off,z=p.z+p.tx*side*off;
-    if(nearRoad(x,z,-.2)&&roadAt(x,z).r!==r)continue;
+    if(nearRoad(x,z,-.2)&&roadAt(x,z).r!==r||r.cls==='pedestrian'&&onOtherRoad(x,z,p.y,r,-1))continue;
     if(doorway(x,z))continue;
     const y=r.cls==='pedestrian'?p.y:p.y+.16;
     bucket(LAMPS,x,z,{x,z,y,rot:Math.atan2(p.tz*side,-p.tx*side)});addCirc(x,z,.25);
-    if(r.cls==='pedestrian'&&(i%2)){const bx=p.x+p.tz*side*(r.half-1.2),bz=p.z-p.tx*side*(r.half-1.2);if(!across(bx,bz))bucket(BENCHES,bx,bz,{x:bx,z:bz,y:p.y,rot:Math.atan2(-p.tz*side,p.tx*side)});}
-    if(r.cls==='pedestrian'&&!(i%3)){const bx=p.x+p.tz*side*(r.half-.6),bz=p.z-p.tx*side*(r.half-.6);if(doorway(bx,bz)||across(bx,bz))continue;bucket(PLANTERS,bx,bz,{x:bx,z:bz,y:p.y,rot:0});addCirc(bx,bz,.6);}
+    if(r.cls==='pedestrian'&&(i%2)){const bx=p.x+p.tz*side*(r.half-1.2),bz=p.z-p.tx*side*(r.half-1.2);if(!across(bx,bz)&&!onOtherRoad(bx,bz,p.y,r,-1))bucket(BENCHES,bx,bz,{x:bx,z:bz,y:p.y,rot:Math.atan2(-p.tz*side,p.tx*side)});}
+    if(r.cls==='pedestrian'&&!(i%3)){const bx=p.x+p.tz*side*(r.half-.6),bz=p.z-p.tx*side*(r.half-.6);if(doorway(bx,bz)||across(bx,bz)||onOtherRoad(bx,bz,p.y,r,-1))continue;bucket(PLANTERS,bx,bz,{x:bx,z:bz,y:p.y,rot:0});addCirc(bx,bz,.6);}
   }
 }
 /* parks: benches round the edge (trees come with the nature hook) */
@@ -412,7 +412,7 @@ function*natureSteps(ti,tj){
 /* street trees: a row of small ones along some town streets */
 const STREET_TREES=new Map();
 for(const r of ROADS){if(r.nv||r.estate||!(r.cls==='street'||r.cls==='pedestrian')||ftab(ROADS.indexOf(r),3,2)<(r.cls==='pedestrian'?.0:.55))continue;
-  for(let i=2;i<r.n-2;i+=3){const p=r.pts[i];if(p.br)continue;for(const s of[-1,1]){const o=r.half+(r.cls==='pedestrian'?-1.7:2.3),x=p.x-p.tz*s*o,z=p.z+p.tx*s*o;const q=roadAt(x,z);if(q&&q.r!==r&&q.d<q.r.half+3||r.cls==='pedestrian'&&across(x,z)||r.cls==='street'&&onOtherRoad(x,z,p.y,r,.8))continue;if(SHELL_REQ.some(h=>Math.hypot(h.x-x,h.z-z)<(h.hw?25:17)))continue;
+  for(let i=2;i<r.n-2;i+=3){const p=r.pts[i];if(p.br)continue;for(const s of[-1,1]){const o=r.half+(r.cls==='pedestrian'?-1.7:2.3),x=p.x-p.tz*s*o,z=p.z+p.tx*s*o;const q=roadAt(x,z);if(q&&q.r!==r&&q.d<q.r.half+3||r.cls==='pedestrian'&&across(x,z)||onOtherRoad(x,z,p.y,r,r.cls==='street'?.8:-1))continue;if(SHELL_REQ.some(h=>Math.hypot(h.x-x,h.z-z)<(h.hw?25:17)))continue;
     bucket(STREET_TREES,x,z,{kind:i%2?'ash':'birch',x,y:p.y+.1,z,rot:x,v:i%3,tint:.1,size:6.2+(i%4)*.4});addCirc(x,z,.22);}}}
 const _solidTiles=new Set();
 TILE_HOOKS.push({*build(ti,tj){
