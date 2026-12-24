@@ -23,7 +23,7 @@ function placeFood(f){
   if(f.done||!FOOD[f.name])return;f.done=true;
   const m=FOOD[f.name].clone(true);_bb.setFromObject(m);const sz=_bb.getSize(new THREE.Vector3()),c=_bb.getCenter(new THREE.Vector3());
   const s=f.size/Math.max(sz.x,sz.y,sz.z);const w=new THREE.Group();m.position.set(-c.x,-_bb.min.y,-c.z);w.add(m);w.scale.setScalar(s);
-  w.position.set(f.x,f.y,f.z);w.rotation.y=f.rot;f.g.add(w);
+  w.position.set(f.x,f.y,f.z);w.rotation.y=f.rot;f.g.add(f.m=w);
 }
 function setFood(){for(const f of FOOD_SPOTS)placeFood(f);}
 

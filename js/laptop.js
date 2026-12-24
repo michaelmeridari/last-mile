@@ -64,7 +64,7 @@ function ltScan(root,info){const out=[],seats=[];let n=0;root.updateMatrixWorld(
       /* a table: each chair that faces it. The laptop goes square to the edge, a hand's breadth in */
       const near=seats.filter(q=>Math.abs(q.y+.75-Y)<.35&&Math.hypot(q.x-X,q.z-Z)<Math.hypot(hw,hd)+.75);
       for(const s of near){let a=s.yaw-ry,c=Math.cos(ry),q=Math.sin(ry);const lx=(s.x-X)*c-(s.z-Z)*q,lz=(s.x-X)*q+(s.z-Z)*c;let u,v;
-        if(kind===1){const d=Math.hypot(lx,lz)||1;a=Math.atan2(lx,lz);u=lx/d*(hw-.19);v=lz/d*(hw-.19);}
+        if(kind===1){const d=Math.hypot(lx,lz)||1;a=Math.atan2(lx,lz);u=lx/d*(hw-.145);v=lz/d*(hw-.145);}
         else{const ew=Math.abs(lx)-hw,ed=Math.abs(lz)-hd;if(ed>ew){a=lz>0?0:Math.PI;u=clamp(lx,-hw+.19,hw-.19);v=Math.sign(lz)*Math.max(hd-.17,0);if(hd<.24)v=Math.sign(lz)*.04;}else{a=lx>0?Math.PI/2:-Math.PI/2;v=clamp(lz,-hd+.19,hd-.19);u=Math.sign(lx)*Math.max(hw-.17,0);if(hw<.24)u=Math.sign(lx)*.04;}
           if(-Math.sin(s.yaw-ry)*(u-lx)-Math.cos(s.yaw-ry)*(v-lz)<.1)continue;}
         const[px,py,pz]=at(x+u,y,z+v);out.push({x:px,y:py,z:pz,rot:a+ry,seat:s,w:near.length+(kind===1?.5:0)+Math.hypot(hw,hd)*.1,o});}}});
@@ -125,6 +125,8 @@ function ltTick(dt,live){if(!started)return;const now=performance.now();if(now>_
     p.open=clamp(p.open+(on?1:-1)*Math.max(dt,0)*(p.shop||d>5?9:2.6),0,1);if(p.open<=0){if(p.m)p.m.visible=false;continue;}
     if(!p.m){const M=ltModel(),g=p.m=new THREE.Group(),a=new THREE.Mesh(M.base,M.mat),l=p.lid=new THREE.Group(),b=new THREE.Mesh(M.lid,M.mat),s=new THREE.Mesh(M.scr,M.idle);a.castShadow=b.castShadow=GFX.q>=2;s.position.set(0,M.sy,.0026);l.position.set(0,.017,-.116);l.add(b,s);g.add(a,l);g.position.set(p.x,p.y+.001,p.z);g.rotation.y=p.rot;scene.add(g);}
     p.m.visible=true;const e=p.open*p.open*(3-2*p.open);p.lid.rotation.x=lerp(Math.PI/2-.02,-.30,e);}
+  /* a plate or a mug that would be under it waits in the cupboard while it's out */
+  if((LT.fq=(LT.fq||0)+1)%20===0)for(const p of LT.places)if(!p.shop&&p.m){const on=p.open>0;if(on===!!p.clr)continue;p.clr=on;for(const f of FOOD_SPOTS){if(!f.m||!f.g)continue;f.m.getWorldPosition(_ltv);if(Math.abs(_ltv.y-p.y)<.2&&Math.hypot(_ltv.x-p.x,_ltv.z-p.z)<.24+f.size*.4)f.m.visible=!on;}}
   /* your eyes, going in to the screen */
   const p=LT.on;if(p&&(!CINE.sit||!P.foot||Math.hypot(CINE.sit.x-p.seat.x,CINE.sit.z-p.seat.z)>.3))ltUp(true);
   if(p&&(boardOpen||paused||!ltOut(p)&&p.open<=0))ltUp();
