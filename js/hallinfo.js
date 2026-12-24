@@ -52,7 +52,7 @@ const HALLINFO={
    {t:'Capo Lanterna',w:'A lighthouse on the last rock',s:'Out along the cape to the lighthouse. Go for the sunset. Stay for the wind, you won\'t have a choice.',icon:'sight',at:[36050,-3060],name:'Capo Lanterna lighthouse'},
    {t:'Cala Serena',w:'A village up a cliff, and a cove',s:'Pastel houses stacked over a little beach. Every house has a view of the sea and of next door\'s washing.',icon:'beach',find:/^Bar Serena/},
    {t:'The long beach',w:'Sand, as far as Festamar',s:'Follow the coast road east from Cala Serena. Flamingos in the shallows, if you\'re quiet.',icon:'beach',at:[42830,-7050],name:'The long beach'},
-   {t:'Castelvento',w:'A walled town on a hill',s:'Up the hairpins to the gate. There\'s a castle keep in the middle and a cat on most of the walls.',icon:'castle',find:/^Castelvento Depot/},
+   {t:'Castelvento',w:'A walled town on a hill',s:'Up the hairpins to the gate. Climb the tower in the middle, 216 steps, for the view and the bell. There\'s a cat on most of the walls.',icon:'castle',find:/^Castelvento Depot/},
    {t:'The vineyards at Vignola',w:'Rows and rows, then lunch',s:'Vines all the way up the valley. The wine\'s better than Oliveto\'s. Please don\'t tell Oliveto.',icon:'grapes',find:/^Bar della Vigna/},
    {t:'Rocca Bianca',w:'White walls, blue doors',s:'High on the mountain, whitewashed every spring. Bring sunglasses. It\'s like riding into a clean plate.',icon:'castle',find:/^Caffè Bianco/}]}};
 /* a few pictures of its own for the map: they're only used here */

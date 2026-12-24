@@ -20,7 +20,7 @@ function twBook(){const h=r=>{const L=twKinds(r),n=twSeenN(r);return`<div class=
 
 /* ---- binoculars, from the ranger station: the right mouse button already looks closer, and with these on your neck it looks a lot closer ---- */
 const TWBIN={has:false,el:null,on:0};try{TWBIN.has=localStorage.getItem('lm-twbin')==='1';}catch(_){}
-const twBinOn=()=>TWBIN.has&&P.foot&&!P.inside;
+const twBinOn=()=>(TWBIN.has||TWBIN.lent)&&P.foot&&!P.inside;
 const twFov=()=>twBinOn()?8.5:30;
 /* how far a push of the mouse turns you, looking through them */
 const twAim=()=>twBinOn()&&zoomF>.05?clamp(camera.fov/62,.14,1):1;

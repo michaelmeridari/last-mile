@@ -114,12 +114,10 @@ dmLater(function*(){const T=PLACES.find(p=>p.name==='Castelvento'),L=DMROADS.fin
   yield;for(let i=0;i<N;i+=5){const v=V[i];if(gates.some(g=>Math.hypot(g.x-v[0],g.z-v[2])<12))continue;dmTower(b,v[0]-cx,v[1]-4-T.base,v[2]-cz,3.1,TOP[i]+3.4-T.base,i*.02);addCirc(v[0],v[2],3.4);}
   dmStatic(b,cx,cz,T.base,0,9000);yield;
   /* the keep */
-  {const B=DMBIG.keep,k=new GB(true);k.m=null;const s=.7,w=B.w/2,d=B.d/2,y0=-4;DMK.box(k,-w,y0,-d,w,11,d,W,6,s);DMK.box(k,-w-.35,10.2,-d-.35,w+.35,11.3,d+.35,0xd8c8a0,6,s);const rim=(x0,x1,z0,z1,y)=>{for(const[A,C]of[[[x0,y,z1],[x1,y,z1]],[[x1,y,z1],[x1,y,z0]],[[x1,y,z0],[x0,y,z0]],[[x0,y,z0],[x0,y,z1]]])dmMerlons(k,A,C,0,1.2,1);};rim(-w-.35,w+.35,-d-.35,d+.35,11.3);
-    DMK.box(k,-w+1,11,-d+1,-w+11.5,38,-d+11.5,W,6,s);DMK.box(k,-w+.6,36.8,-d+.6,-w+11.9,38.2,-d+11.9,0xd8c8a0,6,s);rim(-w+.6,-w+11.9,-d+.6,-d+11.9,38.2);dmTower(k,w-1,y0,d-1,3.2,17,.2);dmTower(k,-w+1,y0,d-1,2.6,15,.4);
+  {const B=DMBIG.keep,k=new GB(true);k.m=null;const w=B.w/2,d=B.d/2,y0=-4;/* its walls, the tall tower and the way in: extower.js */
+    dmTower(k,w-1,y0,d-1,3.2,17,.2);dmTower(k,-w+1,y0,d-1,2.6,15,.4);
     /* windows, the big door, a flag */
-    for(const[x,y,wd,h]of[[-5,5,1.1,2.2],[0,5,1.1,2.2],[4.4,5,1.1,2.2]]){DMK.box(k,x-wd/2-.18,y-.18,d-.02,x+wd/2+.18,y+h+.2,d+.10,0xd8c8a0);DMK.box(k,x-wd/2,y,d-.02,x+wd/2,y+h,d+.13,0x8a9098,4,.3+x*.02);}DMK.box(k,-1.7,0,d-.02,1.7,3.6,d+.3,0xd8c8a0,6,.2);DMK.box(k,-1.3,0,d-.02,1.3,3.2,d+.34,0x4a2f1e);
-    for(const y of[14.5,21,28])for(const u of[-w+4.2,-w+8.4]){DMK.box(k,u-.45,y,-d+11.45,u+.45,y+1.9,-d+11.62,0x8a9098,4,.6);DMK.box(k,-w+11.45,y,-d+(u+w)-.45,-w+11.62,y+1.9,-d+(u+w)+.45,0x8a9098,4,.3);}
-    const fx=-w+6.2,fz=-d+6.2;k.tube([fx,38,fz],[fx,47,fz],.09,.05,6,0xd8d4c8);for(let q=0;q<3;q++)for(const e of[1,-1]){const P_=[[fx+.1+q*1.2,44.2,fz],[fx+1.3+q*1.2,44.2,fz],[fx+1.3+q*1.2,46.6,fz],[fx+.1+q*1.2,46.6,fz]];k.quad(...(e>0?P_:[P_[1],P_[0],P_[3],P_[2]]),[0x2f6fb0,0xf4f1e6,0xc8643c][q]);}
+    for(const[x,y,wd,h]of[[-5,5,1.1,2.2],[0,5,1.1,2.2],[4.4,5,1.1,2.2]]){DMK.box(k,x-wd/2-.18,y-.18,d-.02,x+wd/2+.18,y+h+.2,d+.10,0xd8c8a0);DMK.box(k,x-wd/2,y,d-.02,x+wd/2,y+h,d+.13,0x8a9098,4,.3+x*.02);}
     dmStatic(k,B.x,B.z,B.y,B.rot,9000);const g=new GB(true),S=DMSITES.castle;g.m=null;dmFloor(g,-34,34,-26,28,0,0xcdbd98,0);dmStatic(g,S.x,S.z,S.y+.035,0,900);}});
 
 /* ---- the chapels: a white or honey coloured front, a bell in the gable, and in Rocca Bianca a blue dome ---- */
