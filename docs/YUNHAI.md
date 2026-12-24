@@ -48,7 +48,7 @@ houses, peaks and fields all keep off) and the ground is flat to the edge. Use t
 
 ### The noodle bar's site
 YUSITES.noodles: centre x 66625, z -28317.5, ground 491. The level ground is **36 m along the street by 28 m deep** (x 66607 to 66643, z -28331.5 to -28303.5).
-**It faces south (YUS) on to Lantern Street**, whose middle is z -28299 and whose edge is 4.5 m or so nearer, so the street front is about z -28304. Building of 13 x 11 m: put its front wall
+**It faces south (YUS) on to Lantern Street**, whose middle is z -28299 and whose edge is z -28303.5, right along the site. Building of 13 x 11 m: put its front wall
 at about z -28306 with the hatch in it, which leaves 11 m either side for the yard and the delivery bike, and 14 m behind. Silk Street (x 66500) is 125 m west, West Moat Walk
 (x 66755) 130 m east, and both meet the Y1. Lantern Street is lamps and shops from end to end, and it's the busiest place in the country on foot after dark. 'lanterns' is over the road.
 
