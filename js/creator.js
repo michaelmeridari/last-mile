@@ -173,6 +173,7 @@ function mkStep(i,tab){i=clamp(i,0,3);const I=$('mkIn');MKR.step=i;MKR.seen.add(
   if(!tab){const n=i===3&&!MKR.d.name&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)&&$('mkName');(n||I.querySelector('[tabindex="0"]')||I).focus({preventScroll:true});}else $('mkT'+i).focus({preventScroll:true});}
 function openMaker(mode,page){if(MKR.on||ST.on)return;const D=MKR.d={name:COOP.name,look:LOOK.slice(),col:COOP.col,plate:PLNAME.on,nat:NATION,base:LOOK.slice(),hairy:mode!=='new'};
   for(const k of['cut','beard','cap'])if(STOCK[k][D.base[LOOKS_[k]]].na)D.base[LOOKS_[k]]=0;
+  if(mode==='new')D.look[8]=D.base[8]=0;      /* no courier's cap to begin with, or nobody would see the hair they've just chosen. It's in the wardrobe */
   Object.assign(MKR,{on:true,mode,view:'',t:performance.now(),seen:new Set(),hat:false,warn:'',pic:'',yaw:.35});mkLook('you');for(const k in keys)keys[k]=false;if(started)boardOpen=true;try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}
   $('mkH').textContent=mode==='new'?'Who\'s riding, then?':mode==='mirror'?'The registrar':'Your courier';$('mkGo').textContent=mode==='new'?'Start':'Keep it';
   mkPics();for(const q of $('mkPic').children)q.style.backgroundImage='';$('mkOv').hidden=false;if(!ST.look)ST.look=LOOK.slice();try{const R=styleRig();$('mkView').prepend(R.r.domElement);}catch(_){}
