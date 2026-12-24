@@ -277,7 +277,11 @@ if(LANDX.length)for(const l of LOCS){l.land=landOf(l.x,l.z);if(l.type==='town'&&
         if(lo<1.3||wetC||hi-lo>(kind==='chalet'?5.5:3.5)||kind==='chalet'&&!nvClear(cx,cz,rad+3))continue;
         const floor=Math.max(fr+.12,hi-.35,p.y+(kind==='house'?0:r.pave?.18:.02));
         /* the front faces the road */
-        building(cx,cz,w,d,h,Math.atan2(-nx,-nz),false,floor-.2,kind).fd=floor-lo+1.5;plotTake(cx,cz,rad);
+        plotTake(cx,cz,rad);
+        /* on a corner the side street has a pavement too: whichever wall stands on it is pulled in, and nothing else in the row moves */
+        let u0=-w/2,u1=w/2,v1=d/2;{const on=(u,v)=>kerbHit(cx-nz*u+nx*v,cz+nx*u+nz*v,p.y),run=f=>[-.5,-.33,-.17,0,.17,.33,.5].some(f);
+          for(let k=0;k<12&&run(t=>on(u0,t*d));k++)u0+=.25;for(let k=0;k<12&&run(t=>on(u1,t*d));k++)u1-=.25;for(let k=0;k<12&&run(t=>on((u0+u1)/2+t*(u1-u0),v1));k++)v1-=.25;}
+        const um=(u0+u1)/2,vm=(v1-d/2)/2;Object.assign(building(cx-nz*um+nx*vm,cz+nx*um+nz*vm,u1-u0,v1+d/2,h,Math.atan2(-nx,-nz),false,floor-.2,kind),{fd:floor-lo+1.5,x0:cx,z0:cz});      /* x0,z0: where it would have stood, which is what its colours are dealt from */
       }
     }
   }

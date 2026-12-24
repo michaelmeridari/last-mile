@@ -330,6 +330,12 @@ function pavedAt(x,z,y){const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S)
     const d=Math.sqrt(d2);if(d>r.half+3.05)continue;const yy=lerp(r.pts[i-1].y,r.pts[i].y,t);if(y!==undefined&&Math.abs(yy-y)>2.5)continue;
     if(d<r.half)return null;if(r.pave&&r.pave[Math.floor((i-1)/60)])h=yy;}
   return h;}
+/* is there a carriageway, or a pavement, at a spot (or within m of it)? What a house is made of has to keep off both */
+function kerbHit(x,z,y,m){const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S));if(!l)return false;m=m||0;
+  for(let k=0;k<l.length;){const r=l[k];let d2=1e12,i=0,t=0;
+    for(;k<l.length&&l[k]===r;k+=2){const j=l[k+1],a=r.pts[j-1],b=r.pts[j],dx=b.x-a.x,dz=b.z-a.z,v=((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1);if(v<0&&j===1||v>1&&j===r.n-1)continue;const u=v<0?0:v>1?1:v,ex=a.x+u*dx-x,ez=a.z+u*dz-z,q=ex*ex+ez*ez;if(q<d2){d2=q;i=j;t=u;}}
+    if(!i||r.tunnel||Math.abs(lerp(r.pts[i-1].y,r.pts[i].y,t)-y)>3)continue;if(Math.sqrt(d2)<halfAt(r,i,t)+(r.pave&&r.pave[Math.floor((i-1)/60)]?3.05:.15)+m)return true;}
+  return false;}
 /* surface height where you are: road deck if on one, else the ground */
 let courtAt=null;    /* towns.js: on a parking court? */
 let deckAt=null;      /* ferry.js: (x,z,y) -> height of a ferry's deck or ramp there, or null */
