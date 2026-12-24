@@ -69,14 +69,15 @@ at about z -28306 with the hatch in it, which leaves 11 m either side for the ya
 (x 66755) 130 m east, and both meet the Y1. Lantern Street is lamps and shops from end to end, and it's the busiest place in the country on foot after dark. 'lanterns' is over the road.
 
 ## The Quiet City (palace museum)
-Walls, four gates, corner towers and moat are built. Inside is level, paved nowhere, and empty. YUPAL = {x0, x1, z0, z1, y, H, doors, leaves}: inner faces of the walls, floor height, wall height.
-The gates are shut and solid: **yuPalOpen(true)** hides the leaves and lets everybody through (false shuts them again). The way in is the south gate, by the bridge from the court (YUSITES.court,
-a paved square with rails, on top of Drum Street). The moat's water is 489.1 and its edge 491. Nothing bigger than a person goes in: there's no road inside, and there shouldn't be.
-Keep the history made up, and in one place: the guide's questions and the book have to agree.
+Walls, four gates, corner towers and moat: js/yutown.js, YUPAL. The gates stand open (yuPalOpen(true) is called by js/yu/yupalace.js; yuPalOpen(false) shuts them again). In by the south gate, on foot. Nothing bigger than a person
+goes in, and there's no road inside. It's free, day and night.
+From south to north: the Court of Arriving Twice (two pools, office on the west side, shop on the east), the Gate of Wiped Feet, the great court with the throne hall on its three terraces, robes and maps down the west side, clocks and
+instruments down the east, the Inner Gate, the Hall of Small Agreements with porcelain west and the Ommeral east, moon gate, the Late Riser's house with the schoolroom west and the kitchens east, moon gates, the garden, the north gate.
+Thirteen halls, all with something in them. **More below, under "The palace, the monastery and their guides".**
 
 ## The Monastery of the Slow Bell
 YUSITES.stairfoot is where Monastery Road ends (park there). The Long Stair is a road of class yustair, 400 steps in 8 flights of 50 with landings between (YUJ['The Long Stair'].flights), 792 to 860 m, on foot
-only. At the top YUSITES.monastery is a paved terrace, 90 x 70 m, with its gatehouse and rails built and the rest clear, facing south. The bell sound is on the list.
+only. At the top: a bell and a drum anybody can sound, raked gravel round a tree, the Hall of Enough (Quenna), tea, the Room of Unsent Letters (the book, and paper), and a bench on the north side.
 
 ## Bamboo reserve
 YUSITES.pandas, off Bamboo Lane by Reserve Path. Reserve Walk goes round it. The height is the land's own, so it isn't quite flat: use groundH. For the animals: no fence or beast is there yet. The
@@ -156,4 +157,25 @@ radio-lanshu-1 (and -2, -ident, -dj-1 and so on) are in the sound manifest. Sign
 This stage sends nothing. Cloud, boats and light go by the shared clock; plots and houses by mulberry() seeds, never rnd().
 
 ## Still to come
-Rooms for everything on the sites, homes to buy, jobs of its own, the palace museum and its guide, the monastery, animals (herons, cormorants on the wing, whatever lives in the bamboo), bikes and cars, clothes, games, cinema of a kind, sounds and music.
+Rooms for everything on the sites, homes to buy, jobs of its own, animals (herons, cormorants on the wing, whatever lives in the bamboo), bikes and cars, clothes, games, cinema of a kind, sounds and music.
+
+## The palace, the monastery and their guides
+- js/yu/yupalace.js, fetched: both places. YPP.pal and YPP.mon ({X, Z, Y}; everything's given in metres east and south of X, Z), YPHALLS (the table of halls), YPFIT[k] (what's inside each), YPLQ (plaques), YPSTOPS (where a guide stands), ypDeck (floors and stairs).
+- js/yu/yuguide.js, fetched: YGB, the two books and their facts; the book you read (YGBOOK), the panel you choose words from (YGASK), tours (YGT, ygPlan), the museum's own guides, visitors, staff and the walkways between stops (YGNAV).
+- The light half is at the end of js/yu/yunoodjob.js: addJob ids `guide` and `guide-mon` (for ever), Threll on the phone, the badge. One small change in js/courier.js: `grab` may hold just one hand.
+### The history is in one place
+YGB[p].pages is the book, YGB[p].facts is what guides get asked: [stop, a visitor's question, what the guide says with {} for the answer, the answer, [wrong ones], words to look for in the book if the answer isn't there as it stands].
+87 facts for the palace, 31 for the monastery. **Run `node tools/yuguide_check.mjs` after touching either**: every answer has to be in the pages, no wrong line may be, no plaque may give one away, the right one mustn't stick out by its length, and no dashes.
+### A tour
+Clock on with Threll (or Quenna), say hello to the group, walk. ygPlan(place, shift's key) works out all of it: eight stops of fifteen (the middle and one side; six of eight at the monastery), the shortest way round them, who's come, who falls behind and when,
+which facts, which wrong lines, in what order. E at a stop, 1 to 4 to say a line. A visitor may ask something: "I don't know" is worth more than a wrong answer. Walk, don't run. Somebody who's stayed behind has to be fetched (E).
+Score per stop: the line 66 (14 if it's wrong), who's there 14, the question 14, their mood 6. At the end you're told what you got wrong, and the page.
+### Two riders
+A ticket is a stop. The turn goes round by slot (ygTurnOf). out() is six characters: said hello, who I've fetched (a bit a stop), my last line and answer. Everybody walks the visitors along for himself, on the guide's own trail.
+Somebody who isn't on the shift sees the group, hears the lines, and can put a hand up (YQ, one number, only while it's up): the question then comes from them, and pays more.
+### By the clock
+The museum's own tours (YGROUTE, YGOWN: Pimlow at the palace, Ulla at the monastery) leave every 320 seconds of play, and are sums of W.day and W.hour, like the people looking round (ygWanderers) and the ducks. Nothing's sent. They say true things only.
+### Adding a hall
+A line in YPHALLS, a function in YPFIT (a generator: yield now and then; T.i is the builder, T.lamp, T.solid, T.plaque, T.glass, T.pic, T.part for what moves), plaques in YPLQ. The insides are lit by ypBake from T.lamps and the doors, once: anything put in later should use T.part.
+For a stop there: YPSTOPS, a node in YGNAV, four facts or more.
+Sounds wanted: tools/sounds/waiting-yupalace.json. Until then bell, drum, chimes, frog and pages are synthesised.

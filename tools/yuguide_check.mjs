@@ -8,4 +8,7 @@ for(const p in YGB){const B=YGB[p],n={},all=B.pages.map(q=>q[2]).join('\n').toLo
    const L=[f[3],...f[4]].map(x=>x.length),m=Math.max(...L.slice(1));if(L[0]>m*1.55+4)say('the right one is much the longest:',f[3],L.join());}
   const seen=new Set();for(const f of B.facts){const k=f[0]+f[1];if(seen.has(k))say('twice',k);seen.add(k);}
   console.log(p,B.facts.length,'facts',JSON.stringify(n),B.pages.length,'pages, longest',Math.max(...B.pages.map(q=>q[2].length)),'words',B.pages.reduce((a,q)=>a+q[2].split(/\s+/).length,0),'index',ygIndex(B).length+'/'+B.index.length);}
+/* the plaques: what's on them mustn't answer anything asked at that stop */
+{const t=fs.readFileSync(new URL('../js/yu/yupalace.js',import.meta.url),'utf8'),a=t.indexOf('const YPLQ={'),e=t.indexOf('};',a),Q=new Function(t.slice(a,e+2)+'return YPLQ;')();for(const p in YGB)for(const f of YGB[p].facts)for(const[h,x]of Q[f[0]]||[]){const w=(h+' '+x).toLowerCase(),k=f[3].toLowerCase();if(w.includes(k))say('a plaque gives it away:',f[0],f[3],'|',h,x);}
+ if(/[\u2013\u2014]/.test(t))say('a dash in yupalace.js');}
 if(/[\u2013\u2014]/.test(s))say('a dash');console.log(bad?bad+' to look at':'all agree');process.exit(bad?1:0);
