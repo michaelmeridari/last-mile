@@ -131,7 +131,7 @@ function apPose(a){const r=a.rig,k=smooth(0,1,a.lie),v=APK.L.shorn.get(a.i),b=v=
   flLids(r,a.lid);}
 /* ---- making a fuss of them. The same as any alpaca's, except that these come to you ---- */
 if(AF.ok)APK.pet=(()=>{const near=()=>{if(!P.foot||P.inside||!APK.on||SHR.stage)return null;let b=null,bd=1.8;for(const a of APK.L){if(!a.rig)continue;const d=Math.hypot(a[0]-FT.x,a[2]-FT.z);if(d<bd){bd=d;b=a;}}return b;};
-  const base=PETS.find(o=>o.book==='An alpaca');return petAdd({get name(){const a=PACT.o===APK.pet?PACT.h:near();return a?a.o.n:'the alpaca';},book:'Resi\'s alpacas',get verb(){const a=near();return'Make a fuss of '+(a?a.o.n:'the alpaca');},who:'Alpaca',r:1.75,len:5,
+  const base=PETS.find(o=>o.book==='An alpaca');return petAdd({get name(){const a=PACT.o===APK.pet?PACT.h:near();return a?a.o.n:'the alpaca';},book:'Resi\'s alpacas',get verb(){const a=near();return'Make a fuss of '+(a?a.o.n:'the alpaca');},get who(){const a=PACT.h&&PACT.o===APK.pet?PACT.h:near();return a?a.o.n:'Alpaca';},r:1.75,len:5,
     at(){const a=PACT.o===this?PACT.h:near();return a?[a[0],a[1]+lerp(1.05,.5,a.lie),a[2]]:null;},pick:(x,z,mate)=>{if(!mate)return near();let b=null,bd=2.6;for(const a of APK.L){const d=Math.hypot(a[0]-x,a[2]-z);if(d<bd&&!a.act&&!APK.L.gone.has(a.i)){bd=d;b=a;}}if(b&&!b.rig)apRig(b,true);return b;},
     side:(a,x,z)=>!a?1:angTo(a.yaw,Math.atan2(-(x-a[0]),-(z-a[2])))<0?1:-1,react(a,A){if(a)a.act=A;},done(a){if(a)a.act=null;},touch(a,T,u,s,A){return a&&a.rig?base.touch({r:a.rig},T,u,s,A):false;},look:(a,A,v)=>a&&a.rig?v.copy(PT.p).lerp(_pA.setFromMatrixPosition(a.rig.skull.matrixWorld),.55):v.copy(PT.p),
     pat(){const a=PACT.h;if(a)sfxAt('alpaca',.7,a[0],a[1]+1.4,a[2],5);},
