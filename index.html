@@ -96,6 +96,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 #phone .app{display:grid;justify-items:center;gap:5px;background:none;border:0;color:#fff;font:600 11px Rubik,sans-serif;cursor:pointer;padding:0}
 #phone .app i{width:52px;height:52px;border-radius:15px;display:grid;place-items:center}
 #phone .app:focus-visible i{outline:2px solid #fff}
+@media(max-height:680px){#phone.home .app i{width:44px;height:44px;border-radius:13px}#phone.home .apps{gap:7px 2px;padding:6px 8px}#phone.home .app{gap:3px}#phone.home .wid{margin-top:2px;padding:8px 13px}#phone.home .wid .t{font-size:29px}}@media(max-height:540px){#phone.home .app i{width:38px;height:38px}#phone.home .app svg{width:23px;height:23px}#phone.home .wid .row{margin-top:2px!important}}
 #phone.peek:not(.open){transform:translateY(calc(100% + var(--pb,24px) - var(--pk,110px)));pointer-events:auto;cursor:pointer}
 #phone.peek:not(.open) :is(#phC,#phW,#phM,#phG){visibility:hidden}
 #phone.buzz{animation:phbuzz .3s linear 3}
