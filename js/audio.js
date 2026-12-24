@@ -11,7 +11,7 @@ const CLIPS={get:null,bytes:0,max:90e6};
 async function loadClips(ac){
   let man;try{const r=await fetch('sounds/manifest.json');if(!r.ok)return;man=await r.json();}catch(_){return;}
   /* the Claude copy keeps its short clips together in a few big files (tools/sounds/pack.py): _pack says where each one is */
-  const pk=man._pack||{},PB={};delete man._pack;audio.man=man;
+  const pk=man._pack||{},PB={};CLIPS.packed=f=>!!pk[f];delete man._pack;audio.man=man;
   CLIPS.get=async f=>{const p=pk[f];if(p){const b=await(PB[p[0]]||(PB[p[0]]=fetch('sounds/'+p[0]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).catch(e=>{PB[p[0]]=null;throw e;})));return b.slice(p[1],p[1]+p[2]);}const r=await fetch('sounds/'+f);if(!r.ok)throw r.status;return r.arrayBuffer();};
   for(const n in man)if(!n.startsWith('radio-')&&(man[n].files||[]).length)SFX[n]=Object.assign([],{name:n,files:man[n].files,job:null,held:0,at:0});
   if(audio){buildLoops();CLIP_FIRST.forEach(clipWant);}
@@ -117,7 +117,7 @@ function radioSetup(){
   if(radio.el||!audio)return;const ac=audio.ac,el=new Audio();el.preload='auto';radio.el=el;
   const src=ac.createMediaElementSource(el);const f=ac.createBiquadFilter();f.type='peaking';f.frequency.value=2500;f.gain.value=3;
   const sig=ac.createGain();sig.gain.value=0;const g=ac.createGain();g.gain.value=.55;
-  src.connect(f);f.connect(sig);sig.connect(g);g.connect(audio.master);radio.g=g;radio.sigG=sig;
+  radio.inp=f;src.connect(f);f.connect(sig);sig.connect(g);g.connect(audio.master);radio.g=g;radio.sigG=sig;
   /* static between stations: filtered noise */
   const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const ns=ac.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2200;bp.Q.value=.6;
@@ -132,7 +132,12 @@ function buildQueue(fl){const q=[],sh=fl.tracks.slice().sort(()=>Math.random()-.
   for(const tr of sh){q.push(tr);const r=Math.random();
     if(dj.length&&r<.45)q.push(dj.pop());else if(dj.length&&r<.7&&fl.ident.length)q.push(fl.ident[0],dj.pop());else if(fl.ident.length)q.push(fl.ident[0]);}
   return q;}
-function playFile(f,at){radio.cur=f;radio.el.src='sounds/'+f;
+/* what's packed (the Claude copy's presenters and jingles) is unpacked and played from memory; everything else streams */
+function radioHush(){const b=radio.buf;radio.buf=null;if(b&&b.s){b.s.onended=null;try{b.s.stop();}catch(_){}b.s.disconnect();}}
+const radioPos=()=>radio.buf?radio.buf.s?radio.buf.at+audio.ac.currentTime-radio.buf.t0:radio.buf.at:radio.el.currentTime||0;
+function playFile(f,at){radioHush();radio.cur=f;
+  if(CLIPS.packed&&CLIPS.packed(f)){radio.el.pause();const b=radio.buf={at:at||0,s:null,t0:0};CLIPS.get(f).then(d=>audio.ac.decodeAudioData(d)).then(q=>{DUR[f]=q.duration;if(radio.buf!==b)return;b.at=Math.min(b.at,Math.max(0,q.duration-.5));const s=b.s=audio.ac.createBufferSource();s.buffer=q;s.connect(radio.inp);s.onended=()=>{if(radio.buf===b){radio.buf=null;radioNext();}};b.t0=audio.ac.currentTime;s.start(0,b.at);}).catch(()=>setTimeout(()=>{if(radio.buf===b){radio.buf=null;radioNext();}},3000));return;}
+  radio.el.src='sounds/'+f;
   radio.el.addEventListener('loadedmetadata',()=>{DUR[f]=radio.el.duration;if(at>0)try{radio.el.currentTime=Math.min(at,radio.el.duration-.5);}catch(_){}},{once:true});
   if(at>0)radio.el.addEventListener('canplay',()=>{if(radio.cur===f&&Math.abs(radio.el.currentTime-at)>2)try{radio.el.currentTime=Math.min(at,radio.el.duration-.5);}catch(_){}},{once:true});
   radio.el.play().catch(()=>{});}
@@ -142,7 +147,7 @@ function radioNext(){
   if(radio.tuneIn){radio.tuneIn=false;const f=radio.queue.shift();playFile(f,Math.random()*guessDur(f)*.7);return;}
   playFile(radio.queue.shift(),0);
 }
-function leaveStation(i){if(i<0||!radio.cur)return;ST_STATE[STATIONS[i].key]={queue:radio.queue.slice(),file:radio.cur,pos:radio.el.currentTime||0,at:performance.now()/1000};}
+function leaveStation(i){if(i<0||!radio.cur)return;ST_STATE[STATIONS[i].key]={queue:radio.queue.slice(),file:radio.cur,pos:radioPos(),at:performance.now()/1000};}
 function resumeStation(i){
   const k=STATIONS[i].key,stt=ST_STATE[k],fl=radioFiles(k);if(!fl||!fl.tracks.length)return false;
   if(!stt){radio.queue=[];radio.tuneIn=true;radioNext();return true;}
@@ -159,7 +164,7 @@ function updateRadio(dt){
   const off=radio.freq<OFF_BELOW,n=nearestStation(radio.freq);
   const st=!off&&n.d<.6?n.i:-1;
   if(st!==radio.st){leaveStation(radio.st);radio.st=st;radio.queue=[];radio.cur=null;radio.dirty=true;
-    if(st>=0)resumeStation(st);else radio.el.pause();}
+    radioHush();if(st>=0)resumeStation(st);else radio.el.pause();}
   const t=audio.ac.currentTime;
   let clean=st>=0?1-clamp((n.d-.12)/.45,0,1):0,air=radioAir();      /* Tortanya: how much signal there is, coming and going */
   if(air<1)air*=1-(1-air)*.75*Math.pow(.5+.5*Math.sin(t*1.7+Math.sin(t*.61)*3),2);clean*=air;
@@ -208,6 +213,7 @@ function updateAudio(dt,thr,gear,frac,live,refuel){
   set('fuel-pump',refuel?.5:0);
   updateRadio(dt);
   if(radio.g)radio.g.gain.setTargetAtTime(VOL.radio*1.5*(P.foot?.8:1-.2*clamp(P.v/58,0,1))*clubHush()*cineHush(),t,.2);
-  if(radio.el&&radio.st>=0){if(paused&&!radio.el.paused)radio.el.pause();else if(!paused&&radio.el.paused&&radio.el.src)radio.el.play().catch(()=>{});}
+  if(radio.held&&!paused){const h=radio.held;radio.held=null;if(radio.st>=0&&radio.cur===h[0])playFile(...h);}else if(radio.buf&&paused){radio.held=[radio.cur,radioPos()];radioHush();}
+  if(radio.el&&radio.st>=0&&!radio.buf&&!radio.held){if(paused&&!radio.el.paused)radio.el.pause();else if(!paused&&radio.el.paused&&radio.el.src)radio.el.play().catch(()=>{});}
   if(radio.statG&&paused)radio.statG.gain.setTargetAtTime(0,t,.05);
 }
