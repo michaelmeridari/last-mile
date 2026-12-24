@@ -61,10 +61,11 @@ const openTickets=()=>{const S=SHF.on,L=[];if(S)for(let i=0;i<S.born.length;i++)
 const shiftDirty=()=>{SHF.dirty=true;};
 
 /* ---- clocking on and off ---- */
-function clockOn(id){const j=shiftJob(id);if(!j||SHF.on)return false;
+/* mode: a letter at the front of the shift's key, for a job that comes in more than one sort (the pizzerias' normal and busy) */
+function clockOn(id,mode){const j=shiftJob(id);if(!j||SHF.on)return false;
   if(P.job){toast(P.job.at==='hand'?'Not with a parcel in your arms':'Deliver your parcel first');return false;}
   COOP.ride=null;MSG.held=null;
-  const L=shiftMates(j),m=L[0],S=SHF.on={job:j,key:m?m.s.key:Math.random().toString(36).slice(2,7),slot:0,t:m?m.s.t:0,born:m?m.s.born.slice():[],tk:[],res:new Map(),mine:new Map(),warn:0,since:m?m.s.t:0};
+  const L=shiftMates(j),m=L[0],S=SHF.on={job:j,key:m?m.s.key:(mode||'')+Math.random().toString(36).slice(2,7),slot:0,t:m?m.s.t:0,born:m?m.s.born.slice():[],tk:[],res:new Map(),mine:new Map(),warn:0,since:m?m.s.t:0};
   if(m){const used=new Set(L.map(q=>q.s.slot));while(used.has(S.slot))S.slot++;for(const q of L)for(const[i,r]of q.s.res)S.res.set(i,{...r,by:q.name,at:0});}
   CINE.sit=null;SHF.last=null;shiftDirty();j.start&&j.start(!!m);return true;}
 function clockOff(why){const S=SHF.on;if(!S)return;const j=S.job;leaveWork();const R=shiftSum(S);SHF.on=null;SHF.hand=null;

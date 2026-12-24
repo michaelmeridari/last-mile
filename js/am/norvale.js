@@ -128,13 +128,26 @@ function norvaleRoads(){
     for(let i=0;i<r.n;i++){const p=r.pts[i],pl=PLACES.find(q=>q.land&&Math.hypot(p.x-q.x,p.z-q.z)<q.R*(q.type==='town'?1:.95));let bend=false;for(let q=Math.max(0,i-10);q<=Math.min(r.n-1,i+10);q++)if(slow[q]){bend=true;break;}
       p.lim=st?30:pl?50:bend?50:d.lim||rc.lim;}
     ROADS.push(r);NVROADS.push(r);}
+  /* a road that ends on another ends exactly on its centre line, neither short of it nor out on the far side. The other one is
+     then eased nearly flat for a car's length or two there, so the side road's end can lie on it (nvJoinFlat) */
+  const joins=new Map();for(const r of NVROADS){if(r.tunnel)continue;for(const e of[0,1]){let b=null,bd=11;const E=r.pts[e?r.n-1:0];
+    for(const o of NVROADS){if(o===r||o.pri<r.pri)continue;for(let k=1;k<o.n;k++){const a=o.pts[k-1],c=o.pts[k];if(Math.abs(a.x-E.x)>30||Math.abs(a.z-E.z)>30)continue;const q=segDist(E.x,E.z,[a.x,a.z],[c.x,c.z]);if(q.d<bd-.01){bd=q.d;b={o,s:lerp(a.s,c.s,q.t),x:lerp(a.x,c.x,q.t),z:lerp(a.z,c.z,q.t)};}}}
+    if(!b)continue;const mid=b.s>12&&b.s<b.o.len-12;
+    if(mid&&bd>.25){const L=e?r.pts.slice().reverse():r.pts.slice(),sd=p=>{let m=1e9;for(let k=1;k<b.o.n;k++){const a=b.o.pts[k-1],c=b.o.pts[k];if(Math.abs(a.x-p.x)>40||Math.abs(a.z-p.z)>40)continue;m=Math.min(m,segDist(p.x,p.z,[a.x,a.z],[c.x,c.z]).d);}return m;};
+      /* gone past it: the ends that are out on the other side come off */
+      let cut=0;for(let k=0;k<4&&k<L.length-4;k++)if(sd(L[k+1])<sd(L[k]))cut=k+1;const P=L[cut];let q=null,qd=1e9;for(let k=1;k<b.o.n;k++){const a=b.o.pts[k-1],c=b.o.pts[k];const g=segDist(P.x,P.z,[a.x,a.z],[c.x,c.z]);if(g.d<qd){qd=g.d;q={s:lerp(a.s,c.s,g.t),x:lerp(a.x,c.x,g.t),z:lerp(a.z,c.z,g.t)};}}
+      if(L.length-cut>4){L.splice(0,cut);L[0]={...L[0],x:q.x,z:q.z};b.s=q.s;if(e)L.reverse();r.pts=L;remeasure(r);}}
+    if(mid){let l=joins.get(b.o);if(!l)joins.set(b.o,l=[]);l.push([b.s,r.half]);}}}
   /* heights: each meets the ones already done */
   for(const r of NVROADS.slice().sort((a,b)=>b.pri-a.pri)){const st=r.cls==='street',pins=[];
     NVBARE=true;for(const p of r.pts)p.t=nvRaw(p.x,p.z);NVBARE=false;
-    r.pts.forEach((p,i)=>{const e=i===0||i===r.n-1,m=heightOnDone(p.x,p.z,e?25:st?9:4);if(m&&(e||m.d<m.r.half+(st?3:0)))pins.push({i,y:m.y});});
+    r.pts.forEach((p,i)=>{const e=i===0||i===r.n-1,m=heightOnDone(p.x,p.z,e?25:p.s<24||p.s>r.len-24?16:st?9:4);if(m&&(e||m.d<m.r.half+(st?3:0)||(p.s<24||p.s>r.len-24)&&m.d<m.r.half+(st?9:5)))pins.push({i,y:m.y});});
     if(r.tunnel){const a=pins.length?pins[0].y:r.pts[0].t,b=r.pts[r.n-1].t;r.pts.forEach(p=>p.t=lerp(a,b,p.s/r.len));}
     const g=r.pts.map(p=>p.hp?.05:st?.09:r.cls==='dual'?.05:r.cls==='a'?.062:.083),h=nvProfile(r.pts,g,st?160:190,pins,r.len/(r.n-1));
-    r.pts.forEach((p,i)=>p.y=h[i]);markDone(r);}
+    r.pts.forEach((p,i)=>p.y=h[i]);
+    for(const[s0,w]of joins.get(r)||[]){const at=s=>{let k=1;while(k<r.n-1&&r.pts[k].s<s)k++;const a=r.pts[k-1],b=r.pts[k];return[lerp(h[k-1],h[k],(s-a.s)/(b.s-a.s)),(b.y-a.y)/(b.s-a.s)];},[y0,g0]=at(s0),i0=w+7;let R=70;for(const p of pins)R=Math.min(R,Math.abs(r.pts[p.i].s-s0)-1);if(R<i0+14||Math.abs(g0)<.02)continue;
+      const g1=Math.sign(g0)*.015;for(const p of r.pts){const d=p.s-s0;if(Math.abs(d)<R)p.y=lerp(y0+g1*d,p.y,smooth(i0,R,Math.abs(d)));}}
+    markDone(r);}
   /* through a ridge: the stretch with 11 m or more of rock over it becomes a tunnel, a road of its own like the motorway's */
   for(const r of NVROADS.slice()){if(r.tunnel||r.cls==='street')continue;const deep=r.pts.map(p=>nvRaw(p.x,p.z)-p.y>11);let i=deep.indexOf(true);if(i<0)continue;let j=i,bad=0;for(let k=i;k<r.n&&bad<12;k++)if(deep[k]){j=k;bad=0;}else bad++;
     if((j-i)*NVSTEP<70||Math.max(...r.pts.slice(i,j+1).map(p=>nvRaw(p.x,p.z)-p.y))<30||i<8||j>r.n-9||r.pts.slice(i,j+1).some(p=>p.hp))continue;

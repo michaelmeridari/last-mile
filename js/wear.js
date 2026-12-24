@@ -20,7 +20,7 @@ function wearPick(i){const[k,n]=WEAR_K[i],s=LOOKS_[k],on=wearHas(k);WEAR.t=7;if(
   LOOK=LOOK.slice();LOOK[s]=v;saveStyle();try{localStorage.setItem('lm-worn',JSON.stringify(WEAR.last));}catch(_){}sfx('step-wood',.12);wearDraw();}
 /* true when the key was for this */
 function wearKey(k,rep){if(k==='h'&&byBike()&&petFacing(P.pos.x,P.pos.z,.35)){if(!rep){wearShow(false);kitMenu();}return true;}if(k==='h'&&P.foot){if(!rep)wearShow(!WEAR.on);return true;}if(WEAR.on&&/^[1-3]$/.test(k)){if(!rep)wearPick(+k-1);return true;}return false;}
-function wearTick(dt){if(WEAR.on&&((WEAR.t-=dt)<0||!P.foot||boardOpen||phoneOpen||paused))wearShow(false);}
+function wearTick(dt){ROOMLIT.uIn.value+=((P.inside?.62*FX.night.value:0)-ROOMLIT.uIn.value)*Math.min(1,dt*6);ROOMLIT.uInP.value.set(bodyX(),bodyZ());myPlate();if(WEAR.on&&((WEAR.t-=dt)<0||!P.foot||boardOpen||phoneOpen||paused))wearShow(false);}
 
 /* ---------- H beside your bike: what's fitted, and what it says to people ----------
    Winter fittings you own go on and off here as well as at a garage. Buying them is still done in Norvale. */
@@ -32,5 +32,15 @@ const hornNow=()=>!HORN&&nvBits()&16?5:HORN;
 function beep(m,i){if(!m){i=hornNow();const n=hornOf(i);sfx(n,n==='cow-bell'?6:.7);if(i===5)NVX.ring=performance.now();}else{const n=hornOf(i);sfxAt(n,n==='cow-bell'?7:1.2,m.x,m.y+1,m.z);}}
 function kitMenu(msg,at){const m=nvBits(),L=NVITEM.filter(q=>NVX.own.has(q.k)).map(q=>{const on=!!(m&NVBIT[q.k]);return{label:q.n,sub:q.s,price:on?'Take off':'Fit',act:()=>{const b=NVBIT[q.k];let n=m;if(on)n&=~b;else{if(b<3)n&=~3;n|=b;}NVX.fit[FLEET[FLT.on].id]=n;nvKeep();sfx('gear-up',.6);kitMenu(q.n+(on?' off':' on'),q.k);}};});
   const h=HORNS[HORN];L.push({label:'Horn: '+h[1].toLowerCase(),sub:h[2],price:'Change',act:()=>hornMenu()});if(!NVX.own.size)L.push({label:'Winter fittings',sub:'Tyres, studs, heated grips, fog lamps, a bell. The garage in Varnholt sells them',price:'None yet',off:true,why:'',act:()=>{}});
+  L.push({label:'Number plate: '+(PLNAME.on?'your name':'a number'),sub:plateWords(COOP.name,PLNAME.on),price:'Change',act:()=>{PLNAME.on=!PLNAME.on;try{localStorage.setItem('lm-plate',PLNAME.on?'name':'number');}catch(_){}kitMenu('It says '+plateWords(COOP.name,PLNAME.on)+' now');}});
   L.push({label:'Done',sub:'',act:()=>closeBoard()});openMenu(msg||'Your bike',L);}
 function hornMenu(msg){const L=HORNS.map((h,i)=>({label:h[1],sub:h[2],price:i===HORN?'On the bike':'Fit',act:()=>{HORN=i;try{localStorage.setItem('lm-horn',i);}catch(_){}sfx(hornOf(i),hornOf(i)==='cow-bell'?6:.6);hornMenu(h[1]+' fitted');}}));L.push({label:'Back',sub:'',act:()=>kitMenu()});openMenu(msg||'Horn',L);}
+
+/* ---------- what's on your number plate: your name, or an ordinary number. Yours to choose, by the bike (H) ---------- */
+const PLNAME={on:true,m:null,b:null};try{PLNAME.on=localStorage.getItem('lm-plate')!=='number';}catch(_){}
+const plateWords=(name,show)=>{const n=cleanName(name)||'Rider';if(show)return n.toUpperCase();const r=mulberry(shiftHash(n)),L='ABCDEFGHJKLMNPRSTUVWXY',c=()=>L[Math.floor(r()*L.length)];return'LM'+(10+Math.floor(r()*80))+' '+c()+c()+c();};
+function namePlate(){const c=document.createElement('canvas');c.width=256;c.height=170;const m=new THREE.Mesh(new THREE.PlaneGeometry(.176,.116),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}));m.userData.c=c;return m;}
+function plateSay(m,t){if(!m||m.userData.t===t)return;m.userData.t=t;const g=m.userData.c.getContext('2d'),w=256,h=170;g.fillStyle='#f2c230';g.fillRect(0,0,w,h);g.strokeStyle='#14141a';g.lineWidth=5;g.strokeRect(7,7,w-14,h-14);g.fillStyle='#14141a';g.textAlign='center';g.textBaseline='middle';
+  const L=/^LM\d\d /.test(t)?t.split(' '):[t];let q=L.length>1?72:92;do g.font='900 '+q+'px Rubik, sans-serif';while(L.some(l=>g.measureText(l).width>222)&&--q>16);L.forEach((l,i)=>g.fillText(l,w/2,h/2+4+(L.length>1?(i-.5)*72:0)));m.material.map.needsUpdate=true;}
+/* on your own bike as well */
+function myPlate(){if(!OWNBIKE)return;if(!PLNAME.m)PLNAME.m=namePlate();const k=OWNBIKE.pk;if(PLNAME.b!==k){PLNAME.b=k;k.g.add(PLNAME.m);matePlate(PLNAME.m,k);}plateSay(PLNAME.m,plateWords(COOP.name,PLNAME.on));}

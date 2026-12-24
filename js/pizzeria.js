@@ -383,7 +383,7 @@ function pzTicket(K,i,r){const pk=a=>a[Math.floor(r()*a.length)%a.length],easy=i
     else if(o.id==='loads'){const c=K.nv?'t':'y';if(!T.t.includes(c))T.t+=c;if(T.sa==='q')T.sa='t';T.loads=c;T.odd=(K.nv?'Potato':'Anchovies')+'. Loads. Don\'t judge me';}
     T.cut=o.id==='nocut'?-1:o.id==='four'?2:0;}
   else if(!easy){const q=r();if(q<.24){T.done=122;}else if(q<.42){T.done=74;}else if(q<.62){const c=pk([...K.tubs].filter(c=>!T.t.includes(c)));T.no=c;}else if(q<.80&&T.t.length<4)T.t+=pk([...K.tubs].filter(c=>!T.t.includes(c)));}
-  T.wait=(i<2?215:i<5?190:165)+(T.k==='d'?70:0);if(T.k==='d')T.to=Math.floor(r()*997);if(T.k==='m')T.tb=['cmcdmcdcmdcmdcmd'.slice(0,i+1).replace(/[^m]/g,'').length-1][0]%PZ_TABLES.length;return T;}
+  T.wait=(i<2?320:i<5?290:260)+(T.k==='d'?90:0);if(T.k==='d')T.to=Math.floor(r()*997);if(T.k==='m')T.tb=['cmcdmcdcmdcmdcmd'.slice(0,i+1).replace(/[^m]/g,'').length-1][0]%PZ_TABLES.length;return T;}
 /* how many pieces make a proper helping, for the size and how much else is on it */
 const pzWant=(T,c)=>{const a=Math.pow(PZ_SIZE[T.size]/.152,2),n=[...T.t].filter(q=>q!=='z'&&q!=='Z').length;return c==='z'||c==='Z'?9*a:c===T.one?1:c===T.loads?13*a:c===T.face?4:[9,9,6.5,5,4][Math.min(4,n)]*a;};
 
@@ -577,7 +577,8 @@ function pzHappy(K,T,q){const g=K.guests.find(g=>g.T.i===T.i);if(g){g.q=q;g.hi=q
 
 /* ---------- a pizza of your own ---------- */
 function pzMenu(K){const S=pzOn(K),v=pzShift(K),b=shiftBoard(K.id),kinds=[...K.easy.slice(0,1),...K.menu.filter(m=>m[0]!==K.easy[0][0])].slice(0,S?0:4),R=[];
-  if(!S)R.push({label:v?'Put an apron on and join in':'Do a shift in the kitchen',sub:v?'There\'s room for two at the marble':'About six minutes. Tickets, dough, fire. You keep what you make',price:K.job.pay,act:()=>{closeBoard();clockOn(K.id);}});
+  if(!S)if(v)R.push({label:'Put an apron on and join in',sub:'There\'s room for two at the marble',price:K.job.pay,act:()=>{closeBoard();clockOn(K.id);}});
+    else R.push({label:'A normal shift',sub:'About six minutes, a few orders at a time. You keep what you make',price:'£600 to £1,300',act:()=>{closeBoard();clockOn(K.id,'0');}},{label:'A busy shift',sub:'The same six minutes, and everybody\'s hungry at once',price:K.job.pay,act:()=>{closeBoard();clockOn(K.id,'1');}});
   else R.push({label:'How are we doing?',sub:S.res.size+' done, '+openTickets().length+' waiting, '+(S.t<K.job.len?fmtTime(K.job.len-S.t)+' to go':'last orders'),price:'£'+shiftSum(S).pay,act:closeBoard},{label:'Take my apron off early',sub:'You\'re paid for what you\'ve done',act:()=>{closeBoard();clockOff('off');}});
   if(!S&&!K.meal)for(const[n,s,t]of kinds){const c=8+t.length;R.push({label:n,sub:(s==='t'?'':PZ_SAUCE[s][0]+', ')+[...t].map(c=>PZ_TOP_N[c]).join(', '),price:'£'+c,act:()=>{if(P.job&&P.job.at==='hand'){toast('Not with a parcel in your arms');return;}if(P.cash<c){toast('Not enough cash');return;}P.cash-=c;ledger(n,-c);note('Bank','£'+c+' · '+n);closeBoard();pzBuy(K,s,t);}});}
   if(b.length)R.push({label:'Best shifts',sub:b.slice(0,4).map(r=>r[0]+' £'+r[1]).join(' · '),act:closeBoard});
@@ -731,7 +732,8 @@ function pzInvite(K){if(MSG.told[K.id]||MSG.step!==9||!P.done||P.job||SHF.on||MS
 let _pzI=8;
 addJob({len:360,more:110,pay:'£800 to £2,000',
   ticket(i,r){return pzTicket(this.K,i,r);},
-  gap(i,crew){return[0,60,56,52,49,46,43,40][Math.min(7,i)]*(crew>1?.64:1);},
+  /* calm: an ordinary shift, with half as long again between tickets. Whoever started it decides, by the first letter of its key */
+  calm(){return !!SHF.on&&SHF.on.key[0]==='0';},gap(i,crew){return[0,60,56,52,49,46,43,40][Math.min(7,i)]*(crew>1?.64:1)*(this.calm()?1.65:1);},
   near(){const K=this.K;if(!K.sh)return false;if(K===PZK[0]&&(_pzI-=.016)<0){_pzI=5;for(const q of PZK)if(q.s)pzInvite(q);}return K.sh.room.done&&(SHF.on&&SHF.on.job===this||Math.abs(K.s.x-bodyX())<110&&Math.abs(K.s.z-bodyZ())<110||K.meal);},
   far(){const K=this.K;K.inside=false;K.spot=null;if(K.steps){for(const g of K.steps.values())scene.remove(g);K.steps.clear();}for(const q of K.steam||[]){q.t=9;q.s.visible=false;}},
   at(){return this.K.s;},way(){return this.K.way;},
