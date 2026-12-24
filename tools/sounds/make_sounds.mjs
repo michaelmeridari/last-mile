@@ -43,7 +43,8 @@ async function makeMusic(text, seconds, vocals) {
 let voices = null;
 const PREMADE = { George: 'JBFqnCBsd6RMkjVDRZzb', Lily: 'pFZP5JQG7iQjIQuC4Bku', Charlotte: 'XB0fDUnXU5powFXDhCwa', Alice: 'Xb7hH8MSUJpSbSDYk0k2',
   Sarah: 'EXAVITQu4vr4xnJGV5Xu', Daniel: 'onwK4e9ZLuTAKqWW03F9', Brian: 'nPczCjzI2devNBz1zQrb', Charlie: 'IKne3meq5aSn9XLyUdCD',
-  Callum: 'N2lVS1w4EtoT3dxV4cJ6', Liam: 'TX3LPaxmHKxFdv7VMQ7z', Roger: 'CwhRBWXzGAHq8TQ4Fs17', Will: 'bIHbv24MWmeRgasZH58o' };
+  Callum: 'N2lVS1w4EtoT3dxV4cJ6', Liam: 'TX3LPaxmHKxFdv7VMQ7z', Roger: 'CwhRBWXzGAHq8TQ4Fs17', Will: 'bIHbv24MWmeRgasZH58o',
+  Matilda: 'XrExE9yKIg1WjnnlVkGX', Harry: 'SOYHLrjzK2X1ezoPC6cr', Bill: 'pqHfZKP75CvOlQylNhV4', Jessica: 'cgSgspJ2msm6clMCkdW9', Eric: 'cjVigY5qzO86Huf0OWal' };
 async function voiceId(names, salt) {
   if (!voices) {
     // Listing voices needs the key's "voices read" permission; without it, use ElevenLabs' premade voices by id.
