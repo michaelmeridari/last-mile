@@ -19,7 +19,10 @@ let VISA=null,WALLET=[];
  function walletCard(c){if(!c||typeof c!=='object')return null;const id=S(String(c.id||''),32),title=S(c.title,40);if(!id||!title)return null;
    return{id,title,sub:S(c.sub,60),col:/^#[0-9a-f]{6}$/i.test(c.col)?c.col:'#2f5f8a',rows:(Array.isArray(c.rows)?c.rows:[]).slice(0,6).filter(Array.isArray).map(r=>[S(String(r[0]??''),24),S(String(r[1]??''),40)])};}
  var walletAdd=c=>{const k=walletCard(c);if(!k)return null;WALLET=[k,...WALLET.filter(q=>q.id!==k.id)].slice(0,12);saveWallet();return k;};}
-const visaOk=()=>!!VISA;
+/* where you're from (js/creator.js, and the registrar at a town hall). From Norvale you need no visa: there's a card in the Wallet instead */
+let NATION='aldmoor';try{const n=localStorage.getItem('lm-nation');if(n==='norvale'||n==='dalmalio')NATION=n;}catch(_){}
+const nvCit=()=>NATION==='norvale',visaWord=()=>nvCit()?'card':'visa';
+const visaOk=()=>!!VISA||nvCit();
 const visaBars=(x,z)=>inNorvale(x,z)&&!visaOk()&&!inNorvale(bodyX(),bodyZ())||LANDX.length>0&&landBars(x,z);
 const walletHas=id=>WALLET.some(c=>c.id===id);
 function walletDrop(id){WALLET=WALLET.filter(c=>c.id!==id);saveWallet();}
@@ -34,16 +37,17 @@ function visaFace(look,col){const k=look.join()+col;let c=WALV.face.get(k);if(c)
   try{const was=COOP.col;if(!ST.look)ST.look=look.slice();const l=look.slice();const R=styleRig();R.r.setPixelRatio(1);R.r.setSize(220,270,false);COOP.col=col;try{styleDress(R,l);styleDraw(R,'cut',.10,220,270,true);}finally{COOP.col=was;}g.drawImage(R.r.domElement,0,0,220,270);R.key='';R.r.setSize(1,1,false);}
   catch(_){g.fillStyle='#5d6b78';g.beginPath();g.arc(110,112,48,0,7);g.fill();g.beginPath();g.ellipse(110,272,92,92,0,0,7);g.fill();}
   if(WALV.face.size>6)WALV.face.clear();WALV.face.set(k,c);return c;}
-function visaCard(){const v=VISA,k=JSON.stringify(v)+(document.fonts&&document.fonts.status);if(WALV.card&&WALV.cardK===k)return WALV.card;const c=document.createElement('canvas'),w=c.width=480,h=c.height=690,g=c.getContext('2d');
+const citNo=()=>{const r=mulberry(shiftHash('nv'+(cleanName(COOP.name)||'Rider')));return'NO '+(1000+Math.floor(r()*9000))+' '+(100+Math.floor(r()*900));};
+function visaCard(){const cit=nvCit(),v=cit?{cit,n:cleanName(COOP.name)||'Rider',no:citNo(),look:LOOK,col:COOP.col}:VISA,k=JSON.stringify(v)+(document.fonts&&document.fonts.status);if(WALV.card&&WALV.cardK===k)return WALV.card;const c=document.createElement('canvas'),w=c.width=480,h=c.height=690,g=c.getContext('2d');
   alps(g,w,h,mulberry(8),{sky:['#f7efdc','#f7efdc'],rows:2,y:.80,trees:0});g.fillStyle='rgba(247,239,220,.80)';g.fillRect(0,0,w,h);
-  g.fillStyle=NVC.redS;g.fillRect(0,0,w,132);g.fillStyle=NVC.yelS;g.fillRect(0,132,w,10);norvCrest(g,66,66,104);g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#fff';g.font='italic 900 47px Rubik, sans-serif';g.fillText('NORVALE',126,66);g.fillStyle=NVC.yelS;g.font='700 25px Rubik, sans-serif';g.fillText('Visitor visa',128,102);
+  g.fillStyle=NVC.redS;g.fillRect(0,0,w,132);g.fillStyle=NVC.yelS;g.fillRect(0,132,w,10);norvCrest(g,66,66,104);g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#fff';g.font='italic 900 47px Rubik, sans-serif';g.fillText('NORVALE',126,66);g.fillStyle=NVC.yelS;g.font='700 25px Rubik, sans-serif';g.fillText(cit?'Citizen\'s card':'Visitor visa',128,102);
   g.fillStyle='#fff';g.fillRect(26,168,192,236);g.drawImage(visaFace(v.look,v.col),32,174,180,221);
   const row=(l,t,x,y,s,mw)=>{g.fillStyle='#8b6a58';g.font='600 18px Rubik, sans-serif';g.fillText(l,x,y);g.fillStyle='#2a1c24';let q=s;g.font='800 '+q+'px Rubik, sans-serif';while(g.measureText(t).width>mw&&q>12)g.font='800 '+(--q)+'px Rubik, sans-serif';g.fillText(t,x,y+q*1.02);};
-  row('Name',v.n,240,190,36,214);row('Occupation','Courier',240,262,28,214);row('Purpose',VQ[0].a[v.p][1],240,328,28,214);
+  row('Name',v.n,240,190,36,214);row('Occupation','Courier',240,262,28,214);row(cit?'Cheese allowance':'Purpose',cit?'Unlimited':VQ[0].a[v.p][1],240,328,28,214);
   row('Number',v.no,28,446,38,420);g.strokeStyle='rgba(138,42,58,.25)';g.lineWidth=2;g.beginPath();g.moveTo(28,512);g.lineTo(w-28,512);g.stroke();
   row('Good for','Border posts and trains',28,544,27,424);
   /* the stamp */
-  g.save();g.translate(330,622);g.rotate(-.10);g.strokeStyle=g.fillStyle='rgba(138,42,58,.86)';g.lineWidth=5;g.strokeRect(-128,-34,256,68);g.textAlign='center';g.font='900 24px Rubik, sans-serif';g.fillText('MULTIPLE ENTRIES',0,9);g.restore();
+  g.save();g.translate(330,622);g.rotate(-.10);g.strokeStyle=g.fillStyle='rgba(138,42,58,.86)';g.lineWidth=5;g.strokeRect(-128,-34,256,68);g.textAlign='center';g.font='900 24px Rubik, sans-serif';g.fillText(cit?'ONE OF OURS':'MULTIPLE ENTRIES',0,9);g.restore();
   norvCrest(g,68,626,84);WALV.card=c;WALV.cardK=k;return c;}
 
 /* ---- the Wallet app ---- */
@@ -54,9 +58,9 @@ APPS.push({id:'wallet',name:'Wallet',icon:ICON('#8a2a3a','<rect x="3" y="6" widt
 #vform .opts{display:grid;gap:6px;margin-top:6px}#vform button{display:flex;gap:10px;align-items:center;min-height:42px;border:2px solid ${NVC.redS};border-radius:9px;background:#fffaf0;color:#2a1c24;font:600 16px Rubik,sans-serif;text-align:left;padding:6px 12px;cursor:pointer}#vform button kbd{font:italic 900 17px Rubik,sans-serif;color:${NVC.redS};min-width:14px}#vform button:hover{background:#fff}#vform button.go{background:${NVC.redS};color:#fff}#vform button.go kbd{color:${NVC.yelS}}#vform button:disabled{opacity:.55;cursor:default}#vform button:focus-visible{outline:3px solid #1d3a7a;outline-offset:2px}
 #vform .stamp{position:absolute;right:20px;top:16px;pointer-events:none;border:6px solid ${NVC.redS};border-radius:10px;color:${NVC.redS};font:900 28px Rubik,sans-serif;padding:3px 13px;transform:rotate(-13deg);opacity:.88;animation:vst .22s cubic-bezier(.3,0,.8,.4)}@keyframes vst{from{transform:rotate(-13deg) scale(2.6);opacity:0}}@media(prefers-reduced-motion:reduce){#vform .stamp{animation:none}}@media(max-height:640px){#vform{padding:10px 16px 12px}#vform button{min-height:36px}#vform .f{margin:6px 0 0}#vform .q{margin-top:5px}}`;document.head.appendChild(s);}
 {const oa=openApp;openApp=function(id,...a){oa(id,...a);if(id==='wallet'){$('phC').hidden=true;$('phK').hidden=false;$('phK').scrollTop=0;WALV.sig='';drawWallet();}};}
-function drawWallet(){const sig=JSON.stringify([VISA,WALLET]);if(sig===WALV.sig)return;WALV.sig=sig;const el=$('phK');el.innerHTML=BACK;const mk=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e;};
+function drawWallet(){const sig=JSON.stringify([VISA,WALLET,NATION,nvCit()&&[COOP.name,COOP.col,LOOK]]);if(sig===WALV.sig)return;WALV.sig=sig;const el=$('phK');el.innerHTML=BACK;const mk=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e;};
   for(const c of WALLET){const d=mk('div','tk');d.style.background=c.col;d.append(mk('b','',c.title));if(c.sub)d.append(mk('div','',c.sub));for(const[a,b]of c.rows){const r=mk('div','row');r.append(mk('span','',a),mk('span','',b));d.append(r);}el.append(d);}
-  if(VISA){const i=mk('canvas','vcard'),s=visaCard();i.width=s.width;i.height=s.height;i.getContext('2d').drawImage(s,0,0);i.setAttribute('role','img');i.setAttribute('aria-label','Norvale visitor visa. '+VISA.n+', number '+VISA.no+'. Multiple entries');el.append(i);}
+  if(visaOk()){const i=mk('canvas','vcard'),s=visaCard();i.width=s.width;i.height=s.height;i.getContext('2d').drawImage(s,0,0);i.setAttribute('role','img');i.setAttribute('aria-label',nvCit()?'Norvale citizen\'s card. '+(COOP.name||'Rider')+', number '+citNo():'Norvale visitor visa. '+VISA.n+', number '+VISA.no+'. Multiple entries');el.append(i);}
   else{const d=mk('div','c');d.append(mk('b','',WALLET.length?'No visas':'Nothing in here yet'),mk('div','dim','You need a visa for Norvale. The embassy in Aldbury does them for £'+VISA_FEE+', and so do the small offices at the border and at Larch Cross station.'));const b=mk('button','tog wide','Put it on my GPS');b.type='button';b.style.marginTop='8px';b.onclick=()=>{visaWay();b.textContent='It\'s on your GPS';};d.append(b);el.append(d);}}
 function visaWay(){const p=placeList().find(q=>q.k==='embassy');if(p)MSG.way=p.way;return!!p;}
 
@@ -67,7 +71,7 @@ function embassyMenu(){if(!visaOk()){VF.a=[];visaForm();return;}
     {label:'Take a new photo',sub:'For after a haircut. No charge, no smiling',act:()=>{closeBoard();VISA={...VISA,look:LOOK.slice(),col:COOP.col,n:cleanName(COOP.name)||VISA.n};saveVisa();sfx('camera-flash',.7);note('Wallet','New photo on your visa');}},
     {label:'How do I get there?',sub:'Up the A5, past Larch Cross',act:()=>{const w=borderWay();if(w)MSG.way=w;closeBoard();toast('Clerk',w?'"I\'ve put the border on your GPS. Mind the hairpins."':'"Up the A5. You can\'t miss it, it\'s the big white bit."');}},
     {label:'What\'s it like?',sub:'You asked for it',act:say(pick(['Steep. Then flat for a bit, then steep.','Like here, but tilted.','Lovely. Bring a jumper.','My mother says it has changed. It hasn\'t.']))}];
-  if(VF.here)L.splice(1,1);openMenu(VF.here?'Norvale Visa Office':'Embassy of Norvale',L);}
+  if(VF.here)L.splice(1,1);if(nvCit())L.splice(0,1,{label:'Do I need a visa?',sub:'Being from Norvale',act:say('For your own country? No. You need it like a cow needs a bell. Hm. No. Less than that.')});openMenu(VF.here?'Norvale Visa Office':'Embassy of Norvale',L);}
 function visaForm(done){const mk=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e;},A=VF.a,n=A.length,me=cleanName(COOP.name)||'Rider';
   const ans=i=>()=>{if(VF.a.length!==n)return;VF.a=[...A,i];sfx('step-wood',.12);visaForm();};let opts;
   if(n<VQ.length)opts=VQ[n].a.map(([t],i)=>({t,act:ans(i)}));
@@ -82,7 +86,7 @@ function visaIssue(){if(visaOk()||P.cash<VISA_FEE)return;P.cash-=VISA_FEE;ledger
   VISA={no:'NV '+d(4)+' '+d(3),n:cleanName(COOP.name)||'Rider',p:VF.a[0]||0,look:LOOK.slice(),col:COOP.col};saveVisa();told('visa');sfx('camera-flash',.45);setTimeout(()=>sfx('step-wood',1),320);visaForm(true);}
 
 /* ---- Maud mentions it, once, when you've a few jobs behind you ---- */
-function visaTip(){if(!landOpen()||MSG.told.visa||MSG.step!==9||(P.done||0)<3||P.job||COOP.ride||P.cash<VISA_FEE||MSG.q.dispatch.length||MSG.opt.dispatch.length)return;told('visa');if(visaOk())return;
+function visaTip(){if(!landOpen()||MSG.told.visa||MSG.step!==9||(P.done||0)<3||P.job||COOP.ride||P.cash<VISA_FEE||MSG.q.dispatch.length||MSG.opt.dispatch.length||NATION!=='aldmoor'&&landOf(bodyX(),bodyZ())!=='aldmoor')return;told('visa');if(visaOk())return;
   tell('dispatch',['You\'re getting good at this. If you fancy a change of scenery, there\'s work over the border in Norvale. Mountains, snow, the lot.','You\'d need a visa. The embassy in the middle of Aldbury does them while you wait, or there\'s a small office at the border and one at the station.'],[['Put the embassy on my GPS',()=>{visaWay();tell('dispatch',['Done. It\'s the one with the big flag. Take £'+VISA_FEE+'.']);},'visa'],['I like it flat',()=>tell('dispatch',['Suit yourself. It\'ll still be there.']),'visa']]);}
 
 /* ---- holding your phone up ---- */

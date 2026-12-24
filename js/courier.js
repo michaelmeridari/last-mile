@@ -4,6 +4,8 @@
    the pegs, so arms bend by themselves as the bars turn. Same axes as the bike: -z forward, feet at y=0. */
 const HAIRDOS=[['Short, brown',0x4a3222,0],['Short, dark',0x1c1a1c,0],['Short, grey',0x9a9690,0],['Long, brown',0x5a3a24,1],['Long, red',0x9a3c1c,1],['Long, fair',0xd0a860,1],['Long, dark',0x201a1e,1]];
 const C_JKT=new THREE.Color(.145,.175,.235),C_JKT2=new THREE.Color(.10,.12,.165),C_CRM=new THREE.Color(.80,.76,.66),C_ORG=new THREE.Color(.82,.42,.12),C_LEA=new THREE.Color(.105,.098,.10),C_LEA2=new THREE.Color(.16,.15,.15),C_DEN=new THREE.Color(.17,.19,.225),C_DEN2=new THREE.Color(.12,.135,.165),C_SKIN=new THREE.Color(.86,.64,.50);
+/* C_SKIN is always your own skin (LOOK[12]), except while courierKit is making somebody else. SKINQ: how much darker or lighter lips go with it */
+const SKINQ=new THREE.Color(1,1,1);function skinTo(i){const s=SKINS[i]||SKINS[0],b=SKINS[0];C_SKIN.setRGB(s[1],s[2],s[3]);C_BARE.copy(C_SKIN);SKINQ.setRGB(...[1,2,3].map(k=>1+(s[k]/b[k]-1)*.8));}
 /* headlamp light on people: worked out without the slope of the surface, which goes speckled on something this small */
 const BEAM_SOFT='{vec3 bl=diffuseColor.rgb*vec3(1.,.93,.8)*beam(vWP)*.5;totalEmissiveRadiance+=bl/(1.+max(0.,max(bl.r,max(bl.g,bl.b))-.55)*1.25);}';
 /* the lamps of whatever room you're in, on you and whoever's with you: without this the night outside is what lights you */
@@ -179,7 +181,7 @@ function bubbleGeo(){const p=new Tint();pkPatch(p,(u,v)=>{const a=u*1.22,y=lerp(
 const EYES=[[.20,.13,.08],[.24,.35,.44],[.21,.28,.16],[.14,.10,.08]];
 function headGeo(look,capC,mode){const fem=look[0]===1,cut=CUTS[look[5]].k,hue=HUES[look[6]],H=new THREE.Color(hue.c),W=new THREE.Color(.93,.92,.90),D=new THREE.Color(.05,.04,.04),jaw=fem?.90:1;
   const eye=new THREE.Color(...EYES[look[9]]),shade=C_SKIN.clone().multiply(new THREE.Color(.82,.72,.68)),brow=hue.w?new THREE.Color(hue.w):H.clone().multiplyScalar(hue.l?.72:.85);
-  const pal=[];pal[0]=C_SKIN;pal[3]=brow;pal[5]=D;pal[8]=new THREE.Color(.74,.40,.36);pal[9]=W;pal[10]=eye;pal[13]=shade;pal[19]=new THREE.Color(.76,.47,.40);const p=new Tint(pal);
+  const pal=[];pal[0]=C_SKIN;pal[3]=brow;pal[5]=D;pal[8]=new THREE.Color(.74,.40,.36).multiply(SKINQ);pal[9]=W;pal[10]=eye;pal[13]=shade;pal[19]=new THREE.Color(.76,.47,.40).multiply(SKINQ);const p=new Tint(pal);
   if(mode==='shut'){for(const s of[-1,1])for(const[y0,y1,t]of[[-.0035,.0125,0],[-.0050,-.0030,5]])pkPatch(p,(u,v)=>{const x=s*.0315+.0165*u;return pkFace(x,lerp(y0,y1,v)-(v<.5?.0030*(1-u*u):0),t?.0066:.0060,jaw);},8,1,t);return p.build();}
   pkFeatures(p,true,fem,jaw);
   /* warm cheeks and ears */
@@ -244,10 +246,10 @@ function hairOn(p,cut,H,fem,mode){const bare=mode==='bare',lid=mode==='lid',L=fe
 /* everything for one look. fp: your own body in first person, with no head on it */
 const helmMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x777777,shininess:70,side:THREE.DoubleSide}),{key:'helm',beam:false,uniforms:ROOMLIT,frag:ROOM_DECL,emissive:BEAM_SOFT+ROOM_SOFT}),bubbleMat=new THREE.MeshPhongMaterial({color:0xffb850,specular:0xffffff,shininess:90,transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false});
 let bubbleG=null;
-function courierKit(look,col,fp){const G={};for(const k of['upper','fore','thigh','shin','boot','pelvis','torso','mitt'])G[k]=courierGeo(k,look);const H=HELMETS[look[4]];G.lid=helmetGeo(look[4],col);
+function courierKit(look,col,fp){skinTo(look[12]);const G={};for(const k of['upper','fore','thigh','shin','boot','pelvis','torso','mitt'])G[k]=courierGeo(k,look);const H=HELMETS[look[4]];G.lid=helmetGeo(look[4],col);
   if(!fp){G.face=headGeo(look,col,look[8]&&!CAPS[look[8]].bare?'cap':'bare');G.shut=headGeo(look,col,'shut');if(H.shape==='open')G.under=headGeo(look,col,'lid');
     else{const p=new Tint();cLimb(p,[[-.112,.066,.070,.072],[-.160,.068,.072,.076],[-.20,.076,.074,.084]],16,JACKETS[look[1]].k);if(!HELMETS[look[4]].nohair)hairOn(p,CUTS[look[5]].k,new THREE.Color(HUES[look[6]].c),look[0]===1,'lid');G.under=p.build();}}
-  return{G,look:look.slice(),open:H.shape==='open',bubble:!!H.bubble,dispose(){for(const k in G)G[k].dispose();}};}
+  skinTo(LOOK[12]);return{G,look:look.slice(),open:H.shape==='open',bubble:!!H.bubble,dispose(){for(const k in G)G[k].dispose();}};}
 const bagGeo=(f,k)=>_cBag[f+2*(k||0)]||(_cBag[f+2*(k||0)]=courierGeo('bag',[f,0,0,0,0,0,0,0,0,0,0,k||0]));
 
 const _ca=new THREE.Vector3(),_cb=new THREE.Vector3(),_cc=new THREE.Vector3(),_cd=new THREE.Vector3(),_cm=new THREE.Matrix4(),_cY=new THREE.Vector3(),_cX=new THREE.Vector3(),_cZ=new THREE.Vector3();

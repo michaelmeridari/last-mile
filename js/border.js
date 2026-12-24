@@ -67,7 +67,7 @@ TILE_HOOKS.push({build(ti,tj){
 let borderSaid=0;
 function borderTold(x,z){const now=performance.now();if(now-borderSaid<7000||BORD.turn)return;const p=POSTS.find(p=>Math.hypot(p.x-x,p.z-z)<p.H+14);
   if(LANDX.length&&landTold(p,x,z)){borderSaid=now;return;}
-  if(p&&p===norPost()&&landOpen()){if(borderAt()||BORD.pass||HOLD.on)return;borderSaid=now;toast('"One moment, please."',visaOk()?'Stop at the line and show him your visa':'Stop at the line for a word with him');return;}
+  if(p&&p===norPost()&&landOpen()){if(borderAt()||BORD.pass||HOLD.on)return;borderSaid=now;toast('"One moment, please."',visaOk()?'Stop at the line and show him your '+visaWord():'Stop at the line for a word with him');return;}
   borderSaid=now;if(landOpen()&&inNorvale(x,z-9)){if(Math.abs(z-NZ)>40)toast('Too steep','Nobody gets over those mountains');else toast('That\'s the fence','The way through is the border post on the A5');return;}
   if(p&&p===norPost()&&visaOk())toast('"Your visa\'s in order. The road isn\'t."','Norvale is still clearing the snow: turn round when you\'re ready');
   else if(p)toast('"Courier licence? Aldmoor only, sorry."',p.to+' is closed to you: turn round when you\'re ready');else if(!told('border'))tell('dispatch',['That\'s the border. We\'re not licensed past it, so turn round there.']);}
@@ -89,8 +89,8 @@ function chkAim(){const p=norPost(),o=p&&p.off[0];if(!o)return false;camera.getW
   for(const[x,y,z,c]of[[o.x,o.y+1.45,o.z,.955],[o.x,o.y+.8,o.z,.965],[b[0],p.y+1.6,b[1],.93]]){const dx=x-_chA.x,dy=y-_chA.y,dz=z-_chA.z,l=Math.hypot(dx,dy,dz)||1;if((dx*_chB.x+dy*_chB.y+dz*_chB.z)/l>(CHK.held?c-.06:c))return true;}return false;}
 function borderReady(){const q=borderAt();return!(!q||!q.out||!borderIdle()&&!CHK.held&&!CHK.up||!P.foot&&P.v>1.2||P.foot&&byBike()&&q.lz<-9)&&q;}
 function borderPrompt(){if(!borderReady())return'';if(!visaOk())return'E: Speak to the officer';
-  if(CHK.held)return'He\'s checking your visa  '+'●'.repeat(Math.min(5,Math.floor(CHK.t/CHKT*5+.001)))+'○'.repeat(5-Math.min(5,Math.floor(CHK.t/CHKT*5+.001)));
-  return CHK.up?'Hold the right mouse button: turn your phone to him':'Look at the officer to get your visa out';}
+  if(CHK.held)return'He\'s checking your '+visaWord()+'  '+'●'.repeat(Math.min(5,Math.floor(CHK.t/CHKT*5+.001)))+'○'.repeat(5-Math.min(5,Math.floor(CHK.t/CHKT*5+.001)));
+  return CHK.up?'Hold the right mouse button: turn your phone to him':'Look at the officer to get your '+visaWord()+' out';}
 /* CHK.up: the phone's out, facing you. CHK.held: turned round to him, and he's reading it */
 function chkTick(dt){const q=started&&!paused&&visaOk()&&!phoneOpen&&borderReady(),aim=!!q&&(CHK.up||borderIdle())&&chkAim(),on=aim&&CHK.up&&chkDown();
   if(aim){CHK.off=0;if(!CHK.up&&showVisa(null)){CHK.up=true;HOLD.keep=true;HOLD.face=false;}}else if(CHK.up&&(!q||(CHK.off+=dt)>.7)){CHK.up=false;HOLD.keep=false;HOLD.face=false;}
@@ -102,7 +102,7 @@ function chkTick(dt){const q=started&&!paused&&visaOk()&&!phoneOpen&&borderReady
   if(CHK.t<CHKT)return;
   /* he doesn't lift the barrier on a country that isn't there yet (js/lands.js) */
   if(!landReady('norvale')){if(performance.now()-CHK.said>6000){CHK.said=performance.now();say_(pick(['All in order. They\'re just sweeping the snow off the road for you. One moment.','Fine. I\'m waiting for the all clear from the other side.']),4);}return;}CHK.held=CHK.up=false;HOLD.keep=false;BORD.nod=1.1;BORD.pass={e:q.lx>=0?1:-1,t:0};sfx('phone-pop',.5);const first=!told('norvale');
-  say_(first?'First time? '+['Parcels. Good. We like parcels.','Look at the mountains from the lay-by, please, not the bends.','Skiing! Bend your knees.','For the cheese? A sensible answer.'][VISA.p]+' Welcome to Norvale.':pick(['That\'s all in order. Safe travels.','You again! Through you go.','Lovely photo. Mind the hairpins.','Thank you. Snow higher up, so go gently.','All good. Give my love to the cows.']),4.6);}
+  say_(nvCit()?pick(['Ah, one of ours! Welcome home. Mind the cows.','Home again. Your mother rang. She rings everybody.','Good photo. You look cold. Good.']):first?'First time? '+['Parcels. Good. We like parcels.','Look at the mountains from the lay-by, please, not the bends.','Skiing! Bend your knees.','For the cheese? A sensible answer.'][VISA.p]+' Welcome to Norvale.':pick(['That\'s all in order. Safe travels.','You again! Through you go.','Lovely photo. Mind the hairpins.','Thank you. Snow higher up, so go gently.','All good. Give my love to the cows.']),4.6);}
 const say_=(s,t)=>{toast('Officer','"'+s+'"');HINT.t=t||4;};
 /* E at the line, on the bike or on foot. true if it was for the border */
 function borderUse(){if(!started||!borderPrompt())return false;const q=borderAt(),e=q.lx>=0?1:-1;if(!P.foot)P.v=0;
@@ -119,7 +119,7 @@ function tickPost(dt){const p=norPost();if(!p||!landOpen())return;const x=bodyX(
   /* the barrier comes down behind you, or when you've changed your mind */
   if(BORD.pass){const b=BORD.pass,lz=atLocal(p,x,z)[1]*b.e;b.t+=dt;if(lz>7||lz<-24||b.t>60||near>60)BORD.pass=null;}
   /* on the way home it's a glance and a wave: just slow down for the line */
-  const q=near<60&&borderIdle()&&borderAt();const yw=P.foot?FT.yaw:P.yaw,home=Math.sin(yw)*p.tx+Math.cos(yw)*p.tz>.25;if(q&&!q.out&&home&&q.lz>0&&(P.foot||P.v<5)&&dt>0){BORD.pass={e:q.lx>=0?1:-1,t:0};BORD.wave=2.8;say_(told('home1')?pick(['Home again? Through you go.','Evening. Or morning. Through you go.','Bring me any cheese? No? Next time.','Welcome back. It\'s flat from here.']):'Welcome home. Anything to declare? Only snow? Through you go.',3.6);}
+  const q=near<60&&borderIdle()&&borderAt();const yw=P.foot?FT.yaw:P.yaw,home=Math.sin(yw)*p.tx+Math.cos(yw)*p.tz>.25;if(q&&!q.out&&home&&q.lz>0&&(P.foot||P.v<5)&&dt>0){BORD.pass={e:q.lx>=0?1:-1,t:0};BORD.wave=2.8;say_(NATION!=='aldmoor'?(told('home1'),pick(['Welcome to Aldmoor. Keep left. It\'s flatter from here.','No visa needed. We\'re just pleased somebody came.','In you come. Anything to declare? Weather? We\'ve got our own, thanks.'])):told('home1')?pick(['Home again? Through you go.','Evening. Or morning. Through you go.','Bring me any cheese? No? Next time.','Welcome back. It\'s flat from here.']):'Welcome home. Anything to declare? Only snow? Through you go.',3.6);}
   if(near>400)return;
   for(const v of traffic)if(v.on&&near<40)v.heldT=0;   /* nobody hoots at a border */
   for(const m of COOP.mates.values())if(m.s.vis&&m.s.vis.up)m.wv=Math.max(m.wv,.2);

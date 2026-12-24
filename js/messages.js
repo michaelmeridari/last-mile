@@ -50,13 +50,19 @@ function goHotel(){blackout(()=>{const nv=landOf(bodyX(),bodyZ())==='norvale';if
 function ringRecovery(){setPhone(true);openApp('msg');MSG.view='recovery';MSG.un.recovery=0;MSG.dirty=true;if(!MSG.th.recovery.length)tell('recovery',['Aldmoor Recovery. What do you need?']);}
 
 /* ---- the first shift ---- */
+/* where you've woken up for it: js/creator.js can start you abroad. The depot is the one nearest your hotel */
+const tutLand=()=>MSG.tl||(MSG.tl=landOf(bodyX(),bodyZ()));
+function tutDepot(){if(MSG.dep)return MSG.dep;const k=tutLand(),x=bodyX(),z=bodyZ();return MSG.dep=(k==='aldmoor'?null:towns.filter(t=>landOf(t.x,t.z)===k).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0])||HOTEL.depot;}
+function tutWay(){const k=tutLand();if(k==='aldmoor')return'go down the corridor and out through the lobby, then turn '+(HOTEL.s.sd>0?'left':'right');
+  const nv=k==='norvale',S=nv?NVSITES.nvinn:DMHOUSE.dminn,b=nv?nvBay((P.room||1)-1):dmInnBay((P.room||1)-1),ox=nv?S.ox:0,oz=nv?S.oz:-1,r=-(b.x-S.x)*oz+(b.z-S.z)*ox>0;
+  return'take the stairs down and go out through the lobby to the street, then turn '+(r?'right':'left');}
 function greeting(){const h=W.hour;return h>=4&&h<12?'Morning':h<18&&h>=12?'Afternoon':'Evening';}
 function firstShift(){
   MSG.step=1;const more=[['Morning'===greeting()?'Morning, Maud. Ready when you are':'Hello, Maud. Ready when you are',getUp,'tut'],['I know the ropes. What\'s going?',()=>{MSG.step=9;told('tutorial');offer(true);},'tut']];
-  tell('dispatch',[greeting()+'! Maud here, on dispatch at Last Mile. Welcome to Aldmoor.','You\'re in room '+P.room+' at the Lantern Hotel, on us. I\'ll send you your work on here, and anything else you need to know.'],more);
+  tell('dispatch',[greeting()+'! Maud here, on dispatch at Last Mile. Welcome to '+LANDS[tutLand()].name+'.','You\'re in room '+P.room+' at '+({norvale:'the Golden Chamois',dalmalio:'the Rondine'}[tutLand()]||'the Lantern Hotel')+', on us. I\'ll send you your work on here, and anything else you need to know.'],more);
 }
-function getUp(){MSG.step=2;tell('dispatch',['Lovely. It\'s {w} {a} {s} {d} to get about, with the mouse to look round. Hold {shift} if you\'re in a hurry.','Your bike\'s in the hotel\'s parking bays. Open your door with {e}, go down the corridor and out through the lobby, then turn '+(HOTEL.s.sd>0?'left':'right')+'. Stand next to it and press {b} to get on.'],[['On my way down',null,'tut'],['Can I change the keys?',()=>tell('dispatch',['You can. Press {p} to pause, then Controls. Everything\'s listed there.']),'tut']]);}
-function onBike(){MSG.step=3;MSG.opt.dispatch=[];const d=HOTEL.depot;MSG.way=d;tell('dispatch',['There you are. {w} to go, {s} to brake, {a} and {d} to steer. Hold {s} once you\'ve stopped to back up. {q} and {e} are your indicators.','The left-hand screen on your bars is the GPS. I\'ve set it for our '+d.name+' depot, so follow the green line.']);}
+function getUp(){MSG.step=2;tell('dispatch',['Lovely. It\'s {w} {a} {s} {d} to get about, with the mouse to look round. Hold {shift} if you\'re in a hurry.','Your bike\'s in the hotel\'s parking bays. Open your door with {e}, '+tutWay()+'. Stand next to it and press {b} to get on.'],[['On my way down',null,'tut'],['Can I change the keys?',()=>tell('dispatch',['You can. Press {p} to pause, then Controls. Everything\'s listed there.']),'tut']]);}
+function onBike(){MSG.step=3;MSG.opt.dispatch=[];const d=tutDepot();MSG.way=d;tell('dispatch',['There you are. {w} to go, {s} to brake, {a} and {d} to steer. Hold {s} once you\'ve stopped to back up. {q} and {e} are your indicators.','The left-hand screen on your bars is the GPS. I\'ve set it for our '+d.name+' depot, so follow the green line.']);}
 function atDepot(){MSG.step=4;tell('dispatch',['That\'s the depot. Pull up outside, get off with {b} and walk in. Press {e} at the desk to see what\'s going.','Take any job you fancy. The number of the job picks it.']);}
 function firstJob(j){MSG.step=5;tell('dispatch',['Good choice. Your parcel\'s out the back, in bay '+(myBay()+1)+'. It\'s through the yellow doorway next to the desk.','Press {e} to pick it up, carry it out, and press {e} by the bike to strap it on. Nobody\'s timing you until then.']);}
 
@@ -74,7 +80,7 @@ function deliveredMsg(j,pay,onTime,dr){MSG.soon=1;
 function watchThings(dt){
   const M=MSG,riding=!P.foot&&AB.bike<0,busy=M.step>0&&M.step<5;
   if(M.step===2&&!P.foot||M.step===1&&!P.foot)onBike();
-  if(M.step===3&&Math.hypot(HOTEL.depot.x-bodyX(),HOTEL.depot.z-bodyZ())<45)atDepot();
+  if(M.step===3&&Math.hypot(tutDepot().x-bodyX(),tutDepot().z-bodyZ())<45)atDepot();
   if(P.job&&P.job!==M.wasJob){const j=P.job;M.held=null;M.way=null;M.opt.dispatch=M.opt.dispatch.filter(o=>o[2]!=='job');if(busy)firstJob(j);
     if(j.sea&&!told('ferry'))tell('dispatch',['That one goes over the water, so the GPS will take you to the quay. Ride on when the boat\'s in, and get off and stretch your legs if you like. There\'s a café aboard.']);
     if(j.tier.fragile&&!told('fragile'))tell('dispatch',['One thing with fragile: brake early and stay on the tarmac. They\'ll notice.']);}
