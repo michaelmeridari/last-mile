@@ -2837,7 +2837,7 @@
   "text": "[huge gravelly film trailer voice] Coming next, at The Royal Fleapit...",
   "takes": 1,
   "who": "TRAILER",
-  "film": "Coming next: The Thing from Junction Four",
+  "film": "Coming next: Hamish: A Road Movie",
   "room": 3.3,
   "voiceIs": "The trailer voice. Any age, all gravel, enormous, deadly serious whatever the words are. Slow."
  },
@@ -2895,6 +2895,20 @@
   "who": "TRAILER",
   "film": "Coming next: Tuesday",
   "room": 3.4,
+  "voiceIs": "The trailer voice. Any age, all gravel, enormous, deadly serious whatever the words are. Slow."
+ },
+ "film-next-trailer-wso": {
+  "tts": true,
+  "model": "eleven_v3",
+  "voice": [
+   "Brian",
+   "Callum"
+  ],
+  "text": "[huge gravelly film trailer voice] It's Christmas Eve. It says so on the label.",
+  "takes": 1,
+  "who": "TRAILER",
+  "film": "Coming next: One More Parcel",
+  "room": 3.9,
   "voiceIs": "The trailer voice. Any age, all gravel, enormous, deadly serious whatever the words are. Slow."
  },
  "film-next-trailer-pzr": {
