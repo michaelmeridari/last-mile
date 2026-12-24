@@ -8,31 +8,37 @@
 const NVHOMES=[
   {k:'canary',b:'canary',lv:0,nv:1,name:'Canary Cottage',where:'Grubenau',price:2900,wall:0,about:'A miner\'s cottage with walls a yard thick, a range that never goes out and a tin bath in front of it'},
   {k:'clock',b:'clock',lv:0,nv:1,name:'The Clock Loft',where:'Varnholt',price:6400,wall:6,about:'Over the clockmaker\'s, behind the big clock. Handy for everything, and never late'},
-  {k:'stillwater',b:'stillwater',lv:0,nv:1,name:'Stillwater Cabin',where:'Klarsee',price:8900,wall:0,about:'Logs, a stove and a jetty, at the end of a lane with the whole lake out front'},
+  {k:'stillwater',b:'stillwater',lv:0,nv:1,name:'Stillwater Cabin',where:'Above Klarsee',price:8900,wall:0,about:'Logs, a stove and a jetty on a tarn of its own, at the end of a lane deep in the spruce. Not a roof or a lamp to be seen but yours'},
   {k:'abendrot',b:'abendrot',lv:0,nv:1,name:'Chalet Abendrot',where:'Above Edelfirn',price:19500,wall:0,about:'The big one. Out on its own shoulder of the mountain, 640 metres up, with an open fire, a hot tub for two and the whole valley below'}];
 /* ---- 1. their lanes: [name, where it leaves the road, the way it goes] in map kilometres, how steep, which road, and how high it ends ---- */
 const NVLANES=[['Abendrot Lane',[[23.955,27.44],[23.87,27.565],[23.76,27.665],[23.63,27.76],[23.49,27.80],[23.35,27.765],[23.2,27.735],[23.06,27.712],[22.94,27.70],[22.86,27.692],[22.79,27.677],[22.746,27.656],[22.7268,27.636]],.085,'N2',643],
-  ['Stillwater Lane',[[17.25,25.37],[17.17,25.385],[17.08,25.41],[17.0,25.406],[16.95,25.414],[16.926,25.420]],.06,'N3',119.15]];
-function nvHomeLanes(){for(const[name,l,g,from,up]of NVLANES){const W_=l.map(WP);
+  ['Stillwater Lane',[[17.084,27.135],[17.02,27.112],[16.965,27.06],[16.91,27.032],[16.855,27.043],[16.805,27.022],[16.772,26.975],[16.7375,26.9685],[16.7024,26.9981]],.06,'N3',150.8]];
+/* Stillwater stood on Klarsee's own shore until Michael wanted it out of sight of the town. The wild animals chose their places while it did, so
+   its old lane is kept as a ghost for them and nobody else (while SLOFF is on, as with the sled track): that way none of them has moved */
+const STWAS={lane:['Stillwater Lane',[[17.25,25.37],[17.17,25.385],[17.08,25.41],[17.0,25.406],[16.95,25.414],[16.926,25.420]],.06,'N3',119.15],x:16908.5,z:-25440.5};
+function nvHomeLanes(){const make=([name,l,g,from,up])=>{const W_=l.map(WP);
     /* leave the big road exactly where it runs */
-    {let b=null,bd=1e12;for(const r of NVROADS)if(r.name===from&&!r.tunnel)for(const p of r.pts){const d=(p.x-W_[0][0])**2+(p.z-W_[0][1])**2;if(d<bd){bd=d;b=p;}}if(!b)continue;W_[0]=[b.x,b.z];}
+    {let b=null,bd=1e12;for(const r of NVROADS)if(r.name===from&&!r.tunnel)for(const p of r.pts){const d=(p.x-W_[0][0])**2+(p.z-W_[0][1])**2;if(d<bd){bd=d;b=p;}}if(!b)return null;W_[0]=[b.x,b.z];}
     const cv=new THREE.CatmullRomCurve3(W_.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal'),n=Math.ceil(cv.getLength()/NVSTEP);
     const r={name,cls:'lane',half:2.7,pri:RC.lane.pri-.5,home:true,nv:true,land:'norvale',tunnel:false,pts:cv.getSpacedPoints(n).map(v=>({x:v.x,z:v.z,lim:30,ped:false,br:false,hp:false}))};remeasure(r);
     r.pts.forEach((p,i)=>{const a=r.pts[Math.max(0,i-3)],b=r.pts[Math.min(r.n-1,i+3)];p.k=Math.acos(clamp(a.tx*b.tx+a.tz*b.tz,-1,1))/Math.max(1,b.s-a.s);p.cv=Math.sign(a.tx*b.tz-a.tz*b.tx);p.t=nvRaw(p.x,p.z);});
     const m=heightOnDone(r.pts[0].x,r.pts[0].z,25),pins=m?[0,1,2].map(i=>({i,y:m.y})):[];for(let i=1;i<4;i++)pins.push({i:r.n-i,y:up});const h=nvProfile(r.pts,r.pts.map(()=>g),130,pins,r.len/(r.n-1));r.pts.forEach((p,i)=>p.y=h[i]);
-    markDone(r);ROADS.push(r);NVROADS.push(r);for(let i=1;i<r.n;i++)nvCut(r.pts[i-1],r.pts[i],r.half,false,false);}}
+    return r;};
+  for(const L of NVLANES){const w=L[0]===STWAS.lane[0],o=w&&make(STWAS.lane),r=make(L);if(!r)continue;markDone(r);ROADS.push(r);NVROADS.push(r);const cut=(q,k)=>{for(let i=1;i<q.n;i++){nvCut(q.pts[i-1],q.pts[i],q.half,false,false);if(k)NVS[NVS.length-1][k]=true;}};cut(r,w?'sl':'');if(o){r.was=o;cut(o,'gh');}}}
 /* ---- 2. their plots ---- */
 function placeNvHomes(){const take=(k,s,w,pads,name)=>{HSITES[k]=s;for(const[u,v,r]of pads)addPad(s.x+s.oz*u+s.ox*v,s.z-s.ox*u+s.oz*v,r,s.y);YARDS.push({x:s.front.x,z:s.front.z,r:12,home:1},{x:s.x,z:s.z,r:w/2+4,home:1});SHELL_REQ.push({x:s.x,z:s.z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:k,name,drv:w/2});plotTake(s.x,s.z,w*.7);};
   /* the two with lanes: where the lane stops is the edge of the yard; c is the middle of the house, out which way the front looks */
-  const own=(k,lane,c,out,up,w,pads,name)=>{const r=ROADS.find(r=>r.name===lane);if(!r)return;const[x,z]=WP(c),l=Math.hypot(...out),e=r.pts[r.n-1];take(k,{x,z,ox:out[0]/l,oz:-out[1]/l,y:e.y+up,p:e,pv:false,front:{x:e.x,z:e.z}},w,pads,name);const s=HSITES[k];
+  const own=(k,lane,c,out,up,w,pads,name,far)=>{const r=ROADS.find(r=>r.name===lane);if(!r)return;const[x,z]=WP(c),l=Math.hypot(...out),e=r.pts[r.n-1];take(k,{x,z,ox:out[0]/l,oz:-out[1]/l,y:e.y+up,p:e,pv:false,front:{x:e.x,z:e.z}},w,pads,name);const s=HSITES[k];
     /* nothing planted in the way of the view */
-    for(let d=16;d<150;d+=13)for(let q=-1;q<=1;q++)plotTake(s.x+s.ox*d+s.oz*q*d*.42,s.z+s.oz*d-s.ox*q*d*.42,9);};
+    for(let d=16;d<(far||150);d+=13)for(let q=-1;q<=1;q++)plotTake(s.x+s.ox*d+s.oz*q*d*.42,s.z+s.oz*d-s.ox*q*d*.42,9);};
   /* the cottage and the flat find themselves a level bit of street, as the houses in Aldmoor do */
   const plot=(place,cls,w,d,gap,pad,score)=>{const p=PLACES.find(p=>p.name===place&&p.land),c=[];if(!p)return null;for(const r of NVROADS){if(!cls.includes(r.cls)||r.tunnel||r.home)continue;for(let i=6;i<r.n-7;i++){const q=r.pts[i],D=Math.hypot(q.x-p.x,q.z-p.z);if(D<p.R*.9&&!q.br)c.push({r,i,d:score(D,q,r)});}}c.sort((a,b)=>a.d-b.d);
     for(const q of c)for(const e of[1,-1]){const s=homePlot([{...q,side:[e]}],w,d,gap,pad);if(s&&plotFree(s.x,s.z,w*.55)&&nvClear(s.x,s.z,w*.6)&&nvEdge(s.x+s.ox*-d*.5,s.z+s.oz*-d*.5)>2)return s;}return null;};
   {const s=plot('Grubenau',['street','b'],19,15,4,13,D=>Math.abs(D-190));if(s)take('canary',s,18,[[0,0,13],[0,8,9]],'Canary Cottage');}
   {const s=plot('Varnholt',['street'],17,15,2.6,12,D=>Math.abs(D-210));if(s)take('clock',s,16,[[0,0,12],[0,8,8]],'The Clock Loft');}
-  own('stillwater','Stillwater Lane',[16.9085,25.4405],[-.97,.22],.12,17,[[0,-1,12],[11,0,9],[-3,5,7]],'Stillwater Cabin');
+  {/* the old plot by Klarsee is left as a field: no chalet moves in, and so none moves along */const l=Math.hypot(.97,.22),ox=-.97/l,oz=-.22/l;plotTake(STWAS.x,STWAS.z,17*.7);for(let d=16;d<150;d+=13)for(let q=-1;q<=1;q++)plotTake(STWAS.x+ox*d+oz*q*d*.42,STWAS.z+oz*d-ox*q*d*.42,9);}
+  {const n=PADS.length;own('stillwater','Stillwater Lane',[16.6955,27.0248],[-.76,.65],.12,17,[[0,-1,12],[11,0,9],[-3,5,7],[1.7,9.5,5.5],[1.7,12.5,4],[6,-7,6],[15,-13,7.5]],'Stillwater Cabin',45);for(let i=n;i<PADS.length;i++)PADS[i].sl=true;
+    const s=HSITES.stillwater;if(s){s.lev=NVL.find(l=>l.name==='Stillwater').lev;NVFINE.push({x:s.x+s.oz*4+s.ox*5,z:s.z-s.ox*4+s.oz*5,r:70,core:40});}}
   own('abendrot','Abendrot Lane',[22.7035,27.6400],[-.47,-.88],0,24,[[0,-4,15],[11,-6,12],[18,0,12],[21,-8,8],[0,3,11]],'Chalet Abendrot');nvTrees();}
 /* ---- 3. shapes they share ---- */
 /* one face of a wall with a slanting top or bottom: from u0 to u1 along ax at p, looking towards s; a the heights at the bottom, t at the top */
@@ -45,7 +51,7 @@ function nvRoof(p,o){const{w,H,rise}=o,ov=o.ov??1.2,yR=H+rise,X=w+ov,yE=H-rise*o
     /* the snow: a fat rounded edge, then the slope */
     Q(f,[s*(X+.03),yE+.03,z1],[s*(X+.03),yE+.03,z0],[s*(X-.04),yE+T*.72,z0+.05],[s*(X-.04),yE+T*.72,z1-.05],sn);Q(f,[s*(X-.04),yE+T*.72,z1-.05],[s*(X-.04),yE+T*.72,z0+.05],[s*(X-.42),yE+T+.42*rise/w,z0+.14],[s*(X-.42),yE+T+.42*rise/w,z1-.14],sn);
     Q(f,[s*(X-.42),yE+T+.42*rise/w,z1-.14],[s*(X-.42),yE+T+.42*rise/w,z0+.14],[0,yR+T+.04,z0+.14],[0,yR+T+.04,z1-.14],sn,sf);
-    for(const[z,k]of[[z1,1],[z0,-1]]){const g=s*k>0;Q(g,[s*X,yE-.16,z],[0,yR-.14,z],[0,yR+.05,z],[s*X,yE+.05,z],NVH.trim);
+    for(const[z,k]of[[z1,1],[z0,-1]]){const g=s*k<0;Q(g,[s*X,yE-.16,z],[0,yR-.14,z],[0,yR+.05,z],[s*X,yE+.05,z],NVH.trim);
       Q(g,[s*X,yE+.03,z],[0,yR+.03,z],[0,yR+T*.7,z-k*.05],[s*(X-.04),yE+T*.72,z-k*.05],sn);Q(g,[s*(X-.04),yE+T*.72,z-k*.05],[0,yR+T*.7,z-k*.05],[0,yR+T+.04,z-k*.14],[s*(X-.42),yE+T+.42*rise/w,z-k*.14],sn);}
     /* rafter ends, and icicles off the gutterless edge */
     for(let z=z0+.35;z<z1-.2;z+=.95){const a=[s*(X-.05),yE-.16,z],c=[s*(w-.1),H-.16+rise*.1/w,z];p.tube(M(a),M(c),.07,.07,4,bm);}
@@ -56,9 +62,9 @@ const nvRoofY=(o,u)=>o.H+o.rise*(1-Math.abs(u)/o.w);
 /* a stone chimney with a snowy cap; its top is where the smoke starts */
 function nvChim(p,B,x,z,y,h,w){w=w||.45;boxB(p,x-w,z-w,x+w,z+w,y,h,new THREE.Color(0x8d8578),8,8,8,.31);p.box(x-w-.08,y+h,z-w-.08,x+w+.08,y+h+.14,z+w+.08,0x6d675d,true);for(const s of[-1,1])for(const t of[-1,1])p.box(x+s*w*.8-.06,y+h+.14,z+t*w*.8-.06,x+s*w*.8+.06,y+h+.42,z+t*w*.8+.06,0x6d675d);p.box(x-w-.02,y+h+.42,z-w-.02,x+w+.02,y+h+.5,z+w+.02,0x6d675d,true);p.box(x-w,y+h+.5,z-w,x+w,y+h+.68,z+w,NVH.snow);(B.smoke=B.smoke||[]).push([x,y+h+.35,z]);}
 /* somewhere dry for the bike: open to the front, with its doors folded back, a bench and whatever ends up in garages. o.logs: built of plain boards */
-function nvGarage(p,x0,x1,z0,z1,h,rise,o){const m=(x0+x1)/2,C=new THREE.Color(o.c||0x6b4529);for(const[a,c,d,e]of[[x0,x0+.2,z0,z1],[x1-.2,x1,z0,z1],[x0,x1,z0,z0+.2]]){if(o.wood){const f=[10.9,.14,3.4];for(const[q,k]of[[e,1],[d,-1]])nvTrap(p,'x',q,k,a,c,-1.4,-1.4,h,h,C,f);for(const[q,k]of[[c,1],[a,-1]])nvTrap(p,'z',q,k,d,e,-1.4,-1.4,h,h,C,f);}else boxB(p,a,d,c,e,-1.4,h+1.4,C,10.9,10.9,10.9,.14);p.box(a-.01,-1.4,d-.01,c+.01,.3,e+.01,NVH.stone);HX.solid.push([a,c,d,e]);}p.box(x0,h-.25,z1-.2,x1,h,z1,NVH.beam,true);for(const x of[x0,x1-.24])p.box(x,0,z1-.24,x+.24,h,z1+.02,NVH.beam);
+function nvGarage(p,x0,x1,z0,z1,h,rise,o){const m=(x0+x1)/2,C=new THREE.Color(o.c||0x6b4529);for(const[a,c,d,e]of[[x0,x0+.2,z0,z1],[x1-.2,x1,z0,z1],[x0,x1,z0,z0+.2]]){if(o.wood){const f=[10.9,.14,3.4];for(const[q,k]of[[e,1],[d,-1]])nvTrap(p,'x',q,k,a,c,-1.4,-1.4,h,h,C,f);for(const[q,k]of[[c,1],[a,-1]])nvTrap(p,'z',q,k,d,e,-1.4,-1.4,h,h,C,f);}else boxB(p,a,d,c,e,-1.4,h+1.4,C,10.9,10.9,10.9,.14);p.box(a-.01,-1.4,d-.01,c+.01,.3,e+.01,NVH.stone);HX.solid.push([a,c,d,e]);}p.box(x0,h-.25,z1-.2,x1,h,z1,NVH.beam,true);for(const x of[x0,x1-.24])p.box(x-.015,0,z1-.24,x+.255,h,z1+.02,NVH.beam);
   nvRoof(p,{w:(x1-x0)/2,H:h,rise,z0:z0-.45,z1:z1+1.1,ov:.6,cx:m,seed:.5+x0*.013,T:.38});for(const[a,c,z]of[[x0,x1,z1],[x1,x0,z0]])p.tri([a,h,z],[c,h,z],[m,h+rise,z],0x7a5230);p.quad([x0,h-.02,z0],[x1,h-.02,z0],[x1,h-.02,z1],[x0,h-.02,z1],0x5a4632);
-  for(const[a,c]of[[x0,x0+.10],[x1-.10,x1]])p.box(a,.05,z1+.03,c,h-.3,z1+1.0,o.door||0x8a2a3a);p.box(x0+.3,.84,z0+.25,x1-.3,.90,z0+.85,0x8a6a48,true);for(const q of[x0+.4,x1-.4])p.box(q-.05,0,z0+.3,q+.05,.84,z0+.8,0x6a4a30);HX.solid.push([x0,x1,z0,z0+.9]);for(const y of[.10,.26])p.geo(new THREE.TorusGeometry(.25,.075,8,20),Q=>Q.set(0x1c1d20),new THREE.Matrix4().makeRotationX(Math.PI/2).setPosition(x1-.7,y,z0+1.35));p.box(x0+.6,.9,z0+.35,x0+1.1,1.15,z0+.65,0xb03a2a,true);
+  HX.gdoor={x0:x0+.24,x1:x1-.24,z:z1+.03,h:h-.30,c:o.door||0x8a2a3a};p.box(x0+.3,.84,z0+.25,x1-.3,.90,z0+.85,0x8a6a48,true);for(const q of[x0+.4,x1-.4])p.box(q-.05,0,z0+.3,q+.05,.84,z0+.8,0x6a4a30);HX.solid.push([x0,x1,z0,z0+.9]);for(const y of[.10,.26])p.geo(new THREE.TorusGeometry(.25,.075,8,20),Q=>Q.set(0x1c1d20),new THREE.Matrix4().makeRotationX(Math.PI/2).setPosition(x1-.7,y,z0+1.35));p.box(x0+.6,.9,z0+.35,x0+1.1,1.15,z0+.65,0xb03a2a,true);
   if(o.sledge){for(const s of[-.22,.22]){p.tube([m-.7,1.55+s,z0+.26],[m+.75,1.55+s,z0+.26],.02,.02,5,0x9a7a52);p.tube([m+.75,1.55+s,z0+.26],[m+.95,1.55+s,z0+.48],.02,.02,5,0x9a7a52);}for(let k=0;k<6;k++)p.box(m-.6+k*.22,1.3,z0+.28,m-.5+k*.22,1.8,z0+.31,0xa8623a,true);}
   /* a snow shovel by the door */
   p.tube([x1-.5,.05,z1-.42],[x1-.42,1.35,z1-.30],.018,.018,5,0xa87c4e);p.box(x1-.72,.02,z1-.46,x1-.28,.42,z1-.42,0xc4322c,true);
@@ -265,7 +271,7 @@ const NVPLANS={
       const rail=(x0,z0,x1,z1)=>{for(const y of[.42,.92])e.tube([x0,y,z0],[x1,y,z1],.05,.05,7,0x9a7a54);const L=Math.hypot(x1-x0,z1-z0),n=Math.round(L/.42);for(let i=1;i<n;i++)e.tube([lerp(x0,x1,i/n),.0,lerp(z0,z1,i/n)],[lerp(x0,x1,i/n),.92,lerp(z0,z1,i/n)],.026,.026,6,0x9a7a54);};rail(-6.8,5.52,.95,5.52);rail(-6.8,3.15,-6.8,5.52);rail(2.95,3.15,2.95,5.52);
       for(const[x,z,a]of[[-4.9,4.45,.12],[-3.6,4.5,-.12]]){e.at(x,0,z,Math.PI+a);const C=0x8a5f3a;for(const s of[-.26,.26]){for(let k=0;k<6;k++){const u=k/5*2-1,v=(k+1)/5*2-1;if(k<5)e.tube([s,.03+.06*u*u,u*.42],[s,.03+.06*v*v,v*.42],.02,.02,5,C);}e.tube([s,.05,-.2],[s,.62,-.24],.018,.018,5,C);e.tube([s,.05,.22],[s,1.15,.36],.018,.018,5,C);e.box(s-.035,.60,-.3,s+.035,.63,.28,C,true);}e.box(-.26,.42,-.25,.26,.45,.24,C,true);for(let k=0;k<5;k++)e.box(-.22+k*.10,.5,.25+.0,-.17+k*.10,1.12,.29,C,true);e.box(-.27,1.06,.31,.27,1.18,.35,C,true);e.seat(0,0,0,.47,true);e.m=null;b.solids.push([x-.3,x+.3,z-.3,z+.3]);}
       e.box(-1.7,.42,3.2,.4,.47,3.62,0x8a6a48,true);for(const q of[-1.6,.3])e.box(q-.04,0,3.22,q+.04,.42,3.6,0x6a4a30);for(const q of[-1.3,-.65,0])e.seat(q,3.42,Math.PI,.47);b.solids.push([-1.7,.4,3.15,3.62]);e.box(-6.4,0,3.2,-5.6,.9,3.62,0x93704c);b.solids.push([-6.4,-5.6,3.15,3.62]);}}],
-    outside(p,B){const ice=118-B.y;nvRoof(p,{...RF,z0:-4.5,z1:6.25,ov:.85,seed:.52,T:.42});p.box(-6.76,-1.4,-3.76,2.96,.06,3.16,NVH.stone);
+    outside(p,B){const ice=B.lev-B.y;nvRoof(p,{...RF,z0:-4.5,z1:6.25,ov:.85,seed:.52,T:.42});p.box(-6.76,-1.4,-3.76,2.96,.06,3.16,NVH.stone);
       /* gables of logs, and the porch posts */
       const col=new THREE.Color(0x7a5232);for(const[z,s]of[[3.10,1],[-3.70,-1]])for(const[a,c]of[[-6.7,-1.9],[-1.9,2.9]])nvTrap(p,'x',z,s,a,c,2.6,2.6,ry(a),ry(c),col,[10.9,.52,3.07]);
       for(const x of[-6.75,-3.4,.95,2.95]){p.tube([x,-.4,5.55],[x,ry(x)-.1,5.55],.10,.09,8,0x8a6a48);}p.tube([-6.9,2.45,5.55],[3.1,2.45,5.55],.10,.10,8,0x8a6a48);
@@ -277,7 +283,10 @@ const NVPLANS={
       nvGarage(p,5.0,8.7,-6.8,-2.6,2.5,1.2,{c:0x7a5232,door:0x2f5a4a,wood:1});HX.yc=0x8d8674;HX.yard=[[4.6,12.6,-2.6,3.6],[12.6,18.4,-23,3.6]];HX.sale=[11.5,4.6,-.5];HX.plate=[.7,1.62,3.13];
       /* stones down to the water, the jetty, its lamps, a boat drawn up, and somebody's hole in the ice */
       for(let z=6.1;z<16.6;z+=.72)p.box(1.15+Math.sin(z)*.10,-.35,z,2.25+Math.sin(z)*.10,.05,z+.56,((z*7)|0)%2?0x8f959c:0x9ba1a8);
-      for(let z=16.6;z<35.2;z+=.27)p.box(.95,-.06,z,2.45,.06,z+.255,Math.round(z/.27)%2?0x86684a:0x7a5c40,true);for(const x of[1.05,2.35])p.box(x-.06,-.2,16.6,x+.06,-.06,35.2,0x4a3020,true);for(let z=17.2;z<35.2;z+=2.95)for(const x of[.92,2.48]){const t=z>34||Math.round((z-17.2)/2.95)%2===0?1.1:.35;p.tube([x,ice-1.6,z],[x,t,z],.085,.08,8,0x6a4a30,true);p.tube([x,t,z],[x,t+.05,z],.09,.06,8,NVH.snow,true);if(t>1){HX.lamps.length<9&&x>2&&HX.lamps.push([x,t-.15,z-.18]);}}HX.deck=[[.9,2.5,16.2,35.3]];
+      for(let z=16.6;z<35.2;z+=.27)p.box(.95,-.06,z,2.45,.06,z+.255,Math.round(z/.27)%2?0x86684a:0x7a5c40,true);for(const x of[1.05,2.35])p.box(x-.06,-.2,16.6,x+.06,-.06,35.2,0x4a3020,true);for(let z=17.2;z<35.2;z+=2.95)for(const x of[.92,2.48]){const t=z>34||Math.round((z-17.2)/2.95)%2===0?1.1:.35;p.tube([x,ice-1.6,z],[x,t,z],.085,.08,8,0x6a4a30,true);p.tube([x,t,z],[x,t+.05,z],.09,.06,8,NVH.snow,true);if(t>1){HX.lamps.length<9&&x>2&&HX.lamps.push([x,t-.15,z-.18]);}}HX.deck=[[1.0,2.4,5.6,16.3],[.9,2.5,16.2,35.3]];
+      /* from the ice you can't walk in under the boards and come up through them: there are steps at the end */
+      for(const[x0,x1,z0,z1]of[[.98,2.42,16.9,35.2]]){const[a,b]=toWorld(B,(x0+x1)/2,(z0+z1)/2);addRect(a,b,(x1-x0)/2,(z1-z0)/2,Math.atan2(B.ox,B.oz),B.y-5,B.y-.45);}
+      for(let k=0;k<5;k++){const y=.06+(ice-.06)*(k+.5)/5,z=35.25+k*.36;p.box(1.0,y-.05,z,2.4,y,z+.34,k%2?0x86684a:0x7a5c40,true);}for(const x of[1.0,2.34])p.tube([x+.03,.0,35.2],[x+.03,ice,37.05],.045,.045,6,0x4a3020);B.steps=[.95,2.45,35.3,37.1,.06,ice+.02];
       nvLights(B,[[2.48,1.05,17.2],[2.48,1.05,23.1],[2.48,1.05,29.0],[2.48,1.05,34.9]],.22);
       {const x=-3.2,z=18,y=groundH(...toWorld(B,-3.2,18))-B.y+.03;p.at(x,y,z,.5);const C=0x8a2a3a,n=10;for(let i=0;i<n;i++){const a=-1.8+i*3.6/n,c=a+3.6/n,w=q=>.68*Math.sqrt(Math.max(0,1-Math.pow(Math.abs(q)/1.95,2.6))),l=q=>.50+.16*Math.pow(Math.abs(q)/1.8,2);for(const s of[-1,1]){const A=[a,l(a),s*w(a)],D=[c,l(c),s*w(c)],E=[c,0,s*w(c)*.5],F=[a,0,s*w(a)*.5];s>0?(p.quad(F,E,D,A,C),p.quad(E,F,A,D,0xb08a5a)):(p.quad(E,F,A,D,C),p.quad(F,E,D,A,0xb08a5a));p.tube(A,D,.03,.03,5,0xe6e2d4);}p.quad([a,.03,w(a)*.5],[c,.03,w(c)*.5],[c,.03,-w(c)*.5],[a,.03,-w(a)*.5],NVH.snow);}for(const u of[-.7,.4])p.box(u-.12,.30,-.6,u+.12,.34,.6,0x9a7a52,true);p.tube([-1.2,.48,.2],[1.1,.52,.3],.022,.022,5,0xc9a878);p.m=null;HX.solid.push([x-1.6,x+1.6,z-1,z+1]);}
       {const x=-1.6,z=38,y=ice;p.tube([x,y+.01,z],[x,y+.03,z],.42,.42,18,0x1c3038,true);for(let k=0;k<12;k++){const a=k*.52;p.box(x+Math.cos(a)*.52-.09,y,z+Math.sin(a)*.52-.09,x+Math.cos(a)*.52+.09,y+.08+.05*(k%3),z+Math.sin(a)*.52+.09,NVH.snow);}p.tube([x+1.15,y,z],[x+1.15,y+.42,z],.17,.17,10,0x7a5636,true);p.box(x+.9,y+.42,z-.24,x+1.4,y+.47,z+.24,0x9a3f34,true);p.tube([x+.85,y,z+.1],[x+.1,y+.72,z],.012,.007,5,0x3a2418);p.tube([x+.1,y+.72,z],[x,y,z],.003,.003,3,0xd8d8d0);p.box(x+1.0,y,z+.55,x+1.4,y+.34,z+.85,0x3f7686);}}};},
@@ -352,6 +361,15 @@ const NVPLANS={
 };
 /* trees they'd like by them, planted with the rest of the wood (alpItems in towns.js): [home, across, in front, size] */
 const NVTREES=[];function nvTrees(){for(const[k,L]of[['stillwater',[[-11,-8,13],[-14,-3,10],[-10.5,-13,15],[-5,-15,12],[1,-13,14],[8,-12,11],[-16,-11,16],[-13.5,5,9],[22,-6,12],[25,2,15],[24,-14,13]]],['abendrot',[[-13,-12,13],[-17,-7,11],[-9,-17,15],[2,-16,12],[-19,-15,16]]]]){const s=HSITES[k];if(s)for(const[u,v,size]of L){const x=s.x+s.oz*u+s.ox*v,z=s.z-s.ox*u+s.oz*v;NVTREES.push({kind:s.y<200?'spruce':'sspruce',x,z,y:0,rot:u*3.1+v,v:Math.abs(u+v|0)%3,tint:(u%3)*.12,size,sy:1.05});}}}
+/* the wood round the Stillwater: thick between it and everybody else, from its own dice so nothing else that grows moves. Called by alpItems */
+function stillWood(x0,z0,out){const l=NVL.find(l=>l.name==='Stillwater'),s=HSITES.stillwater;if(!l||!s||x0+TILE<l.bb[0]-60||x0>l.bb[1]+60||z0+TILE<l.bb[2]-60||z0>l.bb[3]+60)return;
+  const r=mulberry((x0*7+z0*13+771)|0),G=new Map(),key=(x,z)=>Math.floor(x/4)+','+Math.floor(z/4);for(const t of out)G.set(key(t.x,t.z),1);
+  for(let k=0;k<13000;k++){const x=x0+r()*TILE,z=z0+r()*TILE,q=r(),u=r(),rot=r()*6.28,v=Math.floor(r()*3);if(x<l.bb[0]-60||x>l.bb[1]+60||z<l.bb[2]-60||z>l.bb[3]+60)continue;
+    const d=-polySD(x,z,l.P);if(d<4+3*u||d>150||q>smooth(150,60,d)*.9)continue;const K=key(x,z);if(G.has(K))continue;
+    /* the house, its yard and the way in stay clear, and the bank out in front of the porch */
+    const dx=x-s.x,dz=z-s.z,a=dx*s.oz-dz*s.ox,b=dx*s.ox+dz*s.oz;if(a>-12.5&&a<22.5&&b>-11.5&&b<30||a>10&&a<22.5&&b>-28&&b<0)continue;
+    if(nvEdge(x,z)<4.6)continue;const h=nvRaw(x,z);if(NVI.ice)continue;if(Math.abs(nvRaw(x+6,z)-h)+Math.abs(nvRaw(x,z+6)-h)>8)continue;G.set(K,1);
+    out.push({kind:u<.5?'spruce':'sspruce',x,y:groundH(x,z)-.3,z,rot,v,tint:(u-.5)*.5,size:11+u*8.5,sy:1+.18*q});}}
 /* ---- 5. every frame ---- */
 const _nvSm=[];
 function updateNvHomes(dt){const n=FX.night.value,t=FX.time.value;nvBulbMat.color.setHex(0xffffff).multiplyScalar(lerp(.42,1.25,n));

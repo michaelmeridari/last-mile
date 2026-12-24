@@ -71,7 +71,7 @@ const burrows=awInst(burrowG,furnMat,22);
 const AWS=[];nvWas(true);
 {const r=mulberry(9081),ok=(x,z,m)=>nvEdge(x,z)>m&&nvClear(x,z,m+24)&&!PADS_NEAR(x,z,14)&&plotFree(x,z,7),slope=(x,z,h)=>Math.hypot(nvRaw(x+7,z)-h,nvRaw(x,z+7)-h)/7,home=(x,z)=>!HBLD.some(b=>Math.hypot(b.x-x,b.z-z)<60),shop=(x,z)=>!SHELL_REQ.some(b=>Math.hypot(b.x-x,b.z-z)<45);
   /* o: how far from the road (from, to), between which heights, how steep, how wooded, how far apart the groups are, how many groups, how many in one, how spread out */
-  const find=(k,o)=>{const L=[],c=[];for(const q of NVROADS){if(q.tunnel||q.cls==='street'||q.cls==='dual')continue;for(let i=10;i<q.n-10;i+=9){const p=q.pts[i];if(p.br||p.y<o.h[0]-90||p.y>o.h[1])continue;for(const s of[-1,1])c.push([q,p,s,r()]);}}c.sort((a,b)=>a[3]-b[3]);
+  const find=(k,o)=>{const L=[],c=[];for(const q0 of NVROADS){const q=q0.was||q0;if(q.tunnel||q.cls==='street'||q.cls==='dual')continue;for(let i=10;i<q.n-10;i+=9){const p=q.pts[i];if(p.br||p.y<o.h[0]-90||p.y>o.h[1])continue;for(const s of[-1,1])c.push([q,p,s,r()]);}}c.sort((a,b)=>a[3]-b[3]);
     for(const[q,p,s]of c){if(L.length>=o.max)break;const e=q.half+lerp(o.d[0],o.d[1],r()),x=p.x-p.tz*s*e,z=p.z+p.tx*s*e;if(L.some(l=>Math.hypot(l.x-x,l.z-z)<o.apart))continue;const h=nvRaw(x,z);if(NVI.ice||h<o.h[0]||h>o.h[1])continue;const sl=slope(x,z,h);nvRaw(x,z);const w=nvTree(x,z,h,sl);
       if(sl<o.sl[0]||sl>o.sl[1]||w<o.w[0]||w>o.w[1]||!ok(x,z,Math.min(12,o.d[0]*.7))||!home(x,z)||!shop(x,z))continue;const pl=placeOf(x,z);if(pl.land&&Math.hypot(x-pl.x,z-pl.z)<pl.R*(o.town??1.05))continue;
       /* from the road it has to be in plain view: nothing standing up in between */

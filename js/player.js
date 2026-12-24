@@ -33,6 +33,7 @@ addEventListener('keydown',e=>{
   if(k==='p'||(k==='escape'&&!locked)){setPause(!paused);return;}
   if(paused)return;
   if(k==='e'&&!e.repeat&&borderUse())return;
+  if(k==='e'&&!P.foot&&!e.repeat&&gdUse())return;      /* gdoors.js */
   if(k==='e'&&!P.foot&&!e.repeat)indicate(1);if(k==='q'&&!P.foot&&!e.repeat)indicate(-1);
   if(k==='e'&&P.foot){if(!(P.foot&&!P.inside&&!nearLoc()&&talk()))interact();}
   if(POL.st==='ask'&&/^[1-3]$/.test(k))return;   /* that's an answer for the officer (police.js) */

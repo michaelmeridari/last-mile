@@ -77,6 +77,7 @@ function interact(){
   if(horseUse())return;
   if(shiftOverUse()||skiUse()||shiftUse())return;
   if(sitUse())return;
+  if(gdUse()||trUse())return;
   if(bikesUse())return;
   if(ferryUse())return;if(cargoUse())return;
   if(petUse())return;

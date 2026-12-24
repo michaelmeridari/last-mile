@@ -533,7 +533,7 @@ const NET_LEN=ROADS.reduce((s,r)=>s+r.len,0);
    ROADMESHES are the ones that were made at once (nvBig in alps.js), ROADP the ones made on the way. ms: time to spend on making */
 function cullRoads(cx,cz,ms){
   if(Math.hypot(cx-_rcx,cz-_rcz)>25){_rcx=cx;_rcz=cz;ROADQ.length=0;
-    for(const m of ROADMESHES){const b=m.geometry.boundingSphere;m.visible=Math.hypot(b.center.x-cx,b.center.z-cz)<2250+b.radius*.3;}
+    for(const m of ROADMESHES){const b=m.geometry.boundingSphere;m.visible=Math.hypot(b.center.x+m.position.x-cx,b.center.z+m.position.z-cz)<2250+b.radius*.3;}
     for(const p of ROADP){const d=p.d=Math.hypot(p.x-cx,p.z-cz),on=d<p.far+p.r*.3;if(!p.m){if(on)ROADQ.push(p);continue;}if(d>p.far+1000+p.r)roadDrop(p);else for(const m of p.m)m.visible=on;}
     ROADQ.sort((a,b)=>b.d-b.r-a.d+a.r);}
   if(!ROADQ.length)return;const t0=performance.now();const q=ROADQ[ROADQ.length-1];if(q.d-q.r<900)ms=Math.max(ms,14);      /* right on top of you: you've just been set down here */

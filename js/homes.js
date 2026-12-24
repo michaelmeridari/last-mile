@@ -96,6 +96,10 @@ const HROOM_FS=()=>`uniform float uNight,uRain,uCh;uniform vec3 uAmb,uLC,uWall;u
 function homeMat(o){const v4=(l,n)=>Array.from({length:n},(_,i)=>new THREE.Vector4(...(l[i]||[0,0,0,0])));
   return new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,vertexShader:HROOM_VS,fragmentShader:HROOM_FS(),uniforms:{uNight:FX.night,uRain:FX.rain,uCh:{value:o.ch},uAmb:{value:new THREE.Color(o.amb||0x6a6054)},uLC:{value:new THREE.Color(o.lamp||0xffdcae)},uWall:o.wall||{value:new THREE.Color(0xe9e3d4)},uL:{value:v4(o.lamps,10)},uW:{value:v4(o.win||[],8)}}});}
 
+/* the tiles behind a worktop, cut round any window in that wall (b.lw: the walls of the level it's on): [from, to, bottom, top] in the kitchen's own metres */
+function hTiles(b,x0,x1){const[X,Z,c,s]=b.pl||[0,0,1,0],H=[];for(const w of b.lw||[]){const al=w.ax==='x'?Math.abs(c):Math.abs(s),off=(w.ax==='x'?Z:X)-w.at;if(al<.9||Math.abs(off)>.4)continue;const o=w.ax==='x'?X:Z,d=w.ax==='x'?c:-s;
+    for(const h of w.h||[])if(h.k==='win'||h.k==='glass'){const a=(h.a-.085-o)/d,e=(h.b+.085-o)/d;H.push({a:Math.min(a,e),b:Math.max(a,e),y0:h.y0-.05,y1:h.y1+.055});}}
+  return hCut(x0,x1,.92,1.42,H);}
 /* ---- furniture. Every piece stands with its back at the spot given and faces +z before it's turned by rot ---- */
 const HF={
   at(b,x,z,rot){b.at(x,0,z,rot||0);b.pl=[x,z,Math.cos(rot||0),Math.sin(rot||0)];},
@@ -117,7 +121,7 @@ const HF={
     for(const[cx,cz,r]of chairs||[]){b.chair(x+cx,z+cz,r,0x6e452b);b.solids.push([x+cx-.2,x+cx+.2,z+cz-.2,z+cz+.2]);}},
   /* a run of kitchen: units, worktop, tiles, cupboards above. sink, hob, kettle are distances from the middle; fr puts the fridge at that end */
   kitchen(b,x,z,rot,w,o){HF.at(b,x,z,rot);const c=o.c,D=new THREE.Color(c).multiplyScalar(.82);b.st(0);b.box(-w,.1,0,w,.88,.58,c);b.box(-w,0,0,w,.1,.52,0x22252a);b.st(7);b.box(-w-.02,.88,0,w+.02,.92,.62,o.top||0x9a6a42,true);const n=Math.round(w*2/.55);b.st(0);for(let k=0;k<n;k++){const a=-w+k*2*w/n+.02,e=a+2*w/n-.04;b.box(a,.14,.58,e,.84,.60,D,true);b.st(9);b.box((a+e)/2-.07,.76,.60,(a+e)/2+.07,.78,.62,0xc9ccd0,true);b.st(0);}
-    b.st(8);b.quad([-w,.92,.012],[w,.92,.012],[w,1.42,.012],[-w,1.42,.012],o.tile||0xe4e2d6);
+    b.st(8);for(const[a,e,y0,y1]of hTiles(b,-w,w))b.quad([a,y0,.012],[e,y0,.012],[e,y1,.012],[a,y1,.012],o.tile||0xe4e2d6);
     if(o.up!==false){b.st(0);const u0=o.gap?[[-w,o.gap[0]],[o.gap[1],w]]:o.fan!==undefined?[[-w,o.fan-.32],[o.fan+.32,w]]:[[-w,w]];for(const[a,e]of u0)if(e-a>.3){b.box(a,1.45,0,e,2.12,.33,c,true);const m=Math.max(1,Math.round((e-a)/.5));for(let k=0;k<m;k++)b.box(a+k*(e-a)/m+.02,1.49,.33,a+(k+1)*(e-a)/m-.02,2.08,.345,D,true);}}
     else for(const[A,E]of o.gap?[[-w,o.gap[0]],[o.gap[1],w]]:[[-w,w]])if(E-A>.3)for(const y of[1.5,1.85]){b.st(7);b.box(A+.03,y,.0,E-.03,y+.03,.24,0x7c5232,true);b.st(0);const n=Math.floor((E-A-.1)/.14);for(let k=0;k<n;k++){const q=A+.12+k*.14;b.tube([q,y+.03,.12],[q,y+.03+.08+.05*(k%3),.12],.035,.04,9,[0xf0ece2,0x3f7686,0xc4523e,0x6b4226][k%4]);}}
     if(o.sink!==undefined){b.st(9);b.box(o.sink-.28,.921,.12,o.sink+.28,.925,.50,0xaeb4b8,true);b.box(o.sink-.22,.926,.17,o.sink+.22,.928,.45,0x5a6066,true);b.tube([o.sink,.92,.09],[o.sink,1.18,.09],.012,.012,6,0xd0d4d8);b.tube([o.sink,1.18,.09],[o.sink,1.14,.26],.012,.010,6,0xd0d4d8);}
@@ -165,7 +169,7 @@ const hSpan=(w,holes)=>hCut(w.a,w.b,0,.2,holes.filter(h=>h.y0<.1));
 function hFace(b,ax,p,s,u0,u1,y0,y1,c,fa,fb,up){const A=(u,y)=>ax==='x'?[u,y,p]:[p,y,u],fl=(ax==='x')===(s>0),q=fl?[[u0,y0],[u1,y0],[u1,y1],[u0,y1]]:[[u1,y0],[u0,y0],[u0,y1],[u1,y1]];b.quad(...q.map(k=>A(...k)),c,fa&&q.map(([u,y])=>[u+40,y+(up??2),fa[0],fa[1]]),fb);}
 const hBox=(b,ax,p0,p1,u0,u1,y0,y1,c)=>{const a=Math.min(p0,p1),e=Math.max(p0,p1);ax==='x'?b.box(u0,y0,a,u1,y1,e,c,true):b.box(a,y0,u0,e,y1,u1,c,true);};
 function buildLevel(B,li){
-  const L=B.levels[li],g=new THREE.Group(),b=new Room(),e=new GB(true),gl=new GB(),ch=L.ch,hi=Math.max(ch,...L.rooms.map(r=>r.open||0));b.ch=ch;b.gl=[];g.position.y=L.y;B.g.add(g);
+  const L=B.levels[li],g=new THREE.Group(),b=new Room(),e=new GB(true),gl=new GB(),ch=L.ch,hi=Math.max(ch,...L.rooms.map(r=>r.open||0));b.ch=ch;b.gl=[];b.lw=L.walls;g.position.y=L.y;B.g.add(g);
   const inner=new THREE.Group();g.add(inner);L.g=g;L.inner=inner;L.rects=[];L.wins=[];
   const roomAt=(x,z)=>L.rooms.find(r=>x>r.x0-.01&&x<r.x1+.01&&z>r.z0-.01&&z<r.z1+.01);
   /* floors and ceilings, leaving the stairwell open */
@@ -352,7 +356,7 @@ const HX={
   shed(p,x0,x1,z0,z1,c,rc,barn){const h=barn?3.0:2.45,C=new THREE.Color(c),D=C.clone().multiplyScalar(.8);for(const[a,b,d,e]of[[x0,x0+.14,z0,z1],[x1-.14,x1,z0,z1],[x0,x1,z0,z0+.14]]){p.box(a,-.8,d,b,h,e,C);HX.solid.push([a,b,d,e]);}for(let k=1;k<9;k++){const q=lerp(x0,x1,k/9);p.box(q-.02,0,z0+.14,q+.02,h,z0+.16,D);}for(const x of[x0,x1-.18])p.box(x,0,z1-.18,x+.18,h,z1,0x6a4a30);p.box(x0,h-.2,z1-.2,x1,h,z1,0x6a4a30,true);
     p.box(x0-.2,h,z0-.2,x1+.2,h+.06,z1+.35,0x3a3a3a,true);p.quad([x0-.25,h+.05,z1+.4],[x1+.25,h+.05,z1+.4],[x1+.25,h+.75,z0-.25],[x0-.25,h+.75,z0-.25],rc,[[0,0,6,.4],[x1-x0,0,6,.4],[x1-x0,5,6,.4],[0,5,6,.4]]);for(const[x,s]of[[x0-.2,-1],[x1+.2,1]]){const A=[x,h,z1+.35],B=[x,h,z0-.2],E=[x,h+.72,z0-.2];s>0?p.tri(A,B,E,C):p.tri(B,A,E,C);}p.quad([x1+.2,h,z0-.2],[x0-.2,h,z0-.2],[x0-.2,h+.72,z0-.2],[x1+.2,h+.72,z0-.2],C);
     /* a workbench, a tyre or two, a lamp */
-    p.box(x0+.2,.82,z0+.2,x1-.2,.88,z0+.75,0x8a6a48,true);for(const q of[x0+.3,x1-.3])p.box(q-.05,0,z0+.25,q+.05,.82,z0+.7,0x6a4a30);p.geo(new THREE.TorusGeometry(.25,.075,8,20),Q=>Q.set(0x1c1d20),new THREE.Matrix4().makeRotationX(.25).setPosition(x1-.7,.30,z0+.95));p.box(x0+.5,.88,z0+.3,x0+.95,1.12,z0+.55,0xb03a2a,true);HX.solid.push([x0,x1,z0,z0+.8]);HX.lamps.push([(x0+x1)/2,h-.12,(z0+z1)/2]);HX.drive=[x0,x1,z0,z1];}
+    p.box(x0+.2,.82,z0+.2,x1-.2,.88,z0+.75,0x8a6a48,true);for(const q of[x0+.3,x1-.3])p.box(q-.05,0,z0+.25,q+.05,.82,z0+.7,0x6a4a30);p.geo(new THREE.TorusGeometry(.25,.075,8,20),Q=>Q.set(0x1c1d20),new THREE.Matrix4().makeRotationX(.25).setPosition(x1-.7,.30,z0+.95));p.box(x0+.5,.88,z0+.3,x0+.95,1.12,z0+.55,0xb03a2a,true);HX.solid.push([x0,x1,z0,z0+.8]);HX.lamps.push([(x0+x1)/2,h-.12,(z0+z1)/2]);HX.drive=[x0,x1,z0,z1];HX.gdoor={x0:x0+.18,x1:x1-.18,z:z1+.03,h:h-.25,c:D.getHex()};}
 };
 /* ---- Skylark House: 22 by 18 metres, 24 floors above a lobby, lifts at the back in the middle ---- */
 HPLANS.tower=()=>{const W=[11,0],HALL=[5,0xe2d8c4],HD=[4,0x3e4f5a],M=[12,0xdcd3c2],liftH=[{a:-2.2,b:-1,y0:0,y1:2.2,k:'lift'},{a:1,b:2.2,y0:0,y1:2.2,k:'lift'}],Y1=floorY(10),Y2=floorY(TOWER_FLOORS),BATH=[8,0xdfe6e4];
@@ -456,7 +460,7 @@ const hFit=(g,s,w,px,f)=>{do g.font=f.replace('#',px);while(g.measureText(s).wid
 function buildHomes(){
   const lampM=lampHeadMat;
   for(const k in HSITES){const s=HSITES[k],pl=HPLANS[k](),B={k,...s,rx:s.oz,rz:-s.ox,name:k==='tower'?'Skylark House':HOMES.find(h=>h.b===k).name,levels:pl.levels,stairs:pl.stairs||null,lifts:!!pl.lifts,seed:pl.seed,wallC:new THREE.Color(pl.wallC),wallS:pl.wallS,rail:[],g:new THREE.Group()};
-    if(B.stairs)B.stairs.rail=B.stairs.open?B.stairs.x0+.05:k==='farm'?B.stairs.x1+.02:B.stairs.x0-.0;HPLANS._s=B.stairs;Object.assign(HX,{lamps:[],solid:[],drive:null,path:null,gate:null,yard:null,sale:null,plate:null,steps:null,deck:null,yc:0});
+    if(B.stairs)B.stairs.rail=B.stairs.open?B.stairs.x0+.05:k==='farm'?B.stairs.x1+.02:B.stairs.x0-.0;HPLANS._s=B.stairs;Object.assign(HX,{lamps:[],solid:[],drive:null,path:null,gate:null,yard:null,sale:null,plate:null,steps:null,deck:null,gdoor:null,yc:0});
     B.g.position.set(B.x,B.y,B.z);B.g.rotation.y=Math.atan2(B.ox,B.oz);scene.add(B.g);HBLD.push(B);
     B.levels.forEach((L,i)=>buildLevel(B,i));
     const p=new GB(true),edge=B.edge=Math.hypot(B.x-B.front.x,B.z-B.front.z)+1.5-(B.pv?3:0);pl.outside(p,B);
@@ -474,11 +478,11 @@ function buildHomes(){
     const rot=B.g.rotation.y,R=([x0,x1,z0,z1,low])=>{const[x,z]=toWorld(B,(x0+x1)/2,(z0+z1)/2);low?addRect(x,z,(x1-x0)/2,(z1-z0)/2,rot,B.y-3,B.y+HOPOVER+.05):addRect(x,z,(x1-x0)/2,(z1-z0)/2,rot);};B.levels[0].rects.forEach(R);HX.solid.forEach(R);
     {const z=B.levels[0].zones.reduce((a,q)=>[Math.min(a[0],q[0]),Math.max(a[1],q[1]),Math.min(a[2],q[2]),Math.max(a[3],q[3])],[9,-9,9,-9]),q=k==='tower'?[-11,11,-9,9]:z,[x,w]=toWorld(B,(q[0]+q[1])/2,(q[2]+q[3])/2);addRoof(x,w,(q[1]-q[0])/2,(q[3]-q[2])/2,rot);if(HX.drive){const d=HX.drive,[a,b]=toWorld(B,(d[0]+d[1])/2,(d[2]+d[3])/2);addRoof(a,b,(d[1]-d[0])/2+.2,(d[3]-d[2])/2+.3,rot);}}
     B.gate=HX.gate;B.in={type:'home',name:B.name,loc:null,home:B,x:B.x,z:B.z,ox:B.ox,oz:B.oz,rx:B.rx,rz:B.rz,y:B.y,fx:0,fz:0};{const f=B.levels[0].walls[0].h[0],[a,b]=toWorld(B,(f.a+f.b)/2,B.levels[0].walls[0].at+1.2);B.in.fx=a;B.in.fz=b;}
-    if(k==='tower')towerBits(B);else houseSign(B);if(k==='farm')farmLand(B);}
+    gdMake(B,HX.gdoor);if(k==='tower')towerBits(B);else houseSign(B);if(k==='farm')farmLand(B);}
   HX.lamps=HX.solid=null;
   /* a drive is flat tarmac to ride on, and a balcony is a floor in the sky: both by way of the hooks in net.js */
   {const c0=courtAt;courtAt=(x,z)=>{const c=c0&&c0(x,z);if(c)return c;for(const B of HBLD){if(!B.flats||Math.abs(x-B.x)>(B.far||42)||Math.abs(z-B.z)>(B.far||42))continue;const[lx,lz]=toLocal(B,x,z);for(const d of B.flats)if(lx>d[0]&&lx<d[1]&&lz>d[2]&&lz<d[3])return{s:{y:B.y-.01}};}return null;};}
-  {const d0=deckAt;deckAt=(x,z,y)=>{if(HM.cur&&HM.lv&&P.foot&&y!==undefined&&Math.abs(y-HM.y)<3&&Math.abs(x-FT.x)+Math.abs(z-FT.z)<1.5)return HM.y;return d0?d0(x,z,y):null;};}
+  {const d0=deckAt,sb=HBLD.find(b=>b.steps);deckAt=(x,z,y)=>{if(sb&&Math.abs(x-sb.x)<50&&Math.abs(z-sb.z)<50){const[a,b]=toLocal(sb,x,z),q=sb.steps;if(a>q[0]&&a<q[1]&&b>=q[2]&&b<q[3])return sb.y+lerp(q[4],q[5],(b-q[2])/(q[3]-q[2]));}if(HM.cur&&HM.lv&&P.foot&&y!==undefined&&Math.abs(y-HM.y)<3&&Math.abs(x-FT.x)+Math.abs(z-FT.z)<1.5)return HM.y;return d0?d0(x,z,y):null;};}
   /* the Homes app: one more icon, drawn into the same panel as Crew and Style */
   APPS.push({id:'homes',name:'Homes',icon:ICON('#b5603c','<path d="M3 11l9-7 9 7M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>')});
   {const oa=openApp;openApp=function(id,...a){oa(id,...a);if(id==='homes'){$('phC').hidden=true;$('phK').hidden=false;$('phK').scrollTop=0;HOWN.sig='';drawHomes();}};}
@@ -492,8 +496,8 @@ function buildHomes(){
 function farmYard(p){const x0=11.5,x1=22.5,z0=-13,z1=-2.6,h=4.2,C=new THREE.Color(0x7a3a2a),D=new THREE.Color(0x642e22),S=HX.solid;
   for(const[a,b,c,d]of[[x0,x0+.16,z0,z1],[x1-.16,x1,z0,z1],[x0,x1,z0,z0+.16],[x0,14.2,z1-.16,z1],[19.8,x1,z1-.16,z1]]){p.box(a,-.8,c,b,h,d,C);S.push([a,b,c,d]);}p.box(14.2,3.5,z1-.16,19.8,h,z1,C,true);
   for(let x=x0+.5;x<x1;x+=.55)if(x<14.1||x>19.8)p.box(x-.025,0,z1,x+.025,h,z1+.03,D);for(const x of[14.2,19.8])p.box(x-.12,0,z1-.2,x+.12,3.6,z1+.06,0xe6dcc6);p.box(14.1,3.45,z1-.2,19.9,3.65,z1+.06,0xe6dcc6,true);
-  /* sliding doors pushed back */
-  for(const[a,b]of[[11.7,14.0],[20.0,22.3]]){p.box(a,.1,z1+.05,b,3.5,z1+.13,D,true);for(const y of[.15,3.3])p.box(a,y,z1+.13,b,y+.16,z1+.16,0xe6dcc6,true);p.quad([a,.2,z1+.15],[a+.2,.2,z1+.15],[b,3.3,z1+.15],[b-.2,3.3,z1+.15],0xe6dcc6);}
+  /* the rail for the sliding doors (gdoors.js) */
+  p.box(11.3,3.56,z1+.05,22.7,3.64,z1+.19,0x24262a,true);HX.gdoor={x0:14.2,x1:19.8,z:z1+.13,h:3.5,c:D.getHex(),slide:1};
   gable(p,x0,z0,x1,z1,h,2.9,new THREE.Color(0x5a5f62),C,.2,0,.45);p.quad([x0,h-.02,z0],[x1,h-.02,z0],[x1,h+2.8,(z0+z1)/2],[x0,h+2.8,(z0+z1)/2],0x4a4038);p.quad([x0,h+2.8,(z0+z1)/2],[x1,h+2.8,(z0+z1)/2],[x1,h-.02,z1],[x0,h-.02,z1],0x4a4038);
   p.box(x0,-.7,z0,x1,.05,z1,0x7a6a50);for(const x of[14.2,19.8])for(const z of[-10,-6])p.box(x-.1,0,z-.1,x+.1,h+1,z+.1,0x5a4028);
   const bale=(x,y,z,r)=>{const g=new THREE.CylinderGeometry(.68,.68,1.25,16);p.geo(g,(C,X,Y,Z)=>C.setRGB(.74,.61,.30).multiplyScalar(.82+.3*vnoise(X*7+30,Y*9+Z*7)),new THREE.Matrix4().makeRotationZ(Math.PI/2).premultiply(new THREE.Matrix4().makeRotationY(r||0)).setPosition(x,y+.68,z));};
@@ -706,7 +710,7 @@ function updateHomes(dt,live){
       const f=Math.round(lerp(LFLOOR(c.f),LFLOOR(c.t),liftAt(c))),mv=lv<0,s=(f?String(f):'L')+(mv?c.t>c.f?'u':'d':'');if(s!==c.dig){c.dig=s;const{g,t}=c.scr;g.fillStyle='#1a1410';g.fillRect(0,0,128,64);g.fillStyle='#ffb347';g.font='800 46px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(f||'L',mv?78:64,35);if(mv){g.beginPath();const u=c.t>c.f?-1:1;g.moveTo(26,32+u*14);g.lineTo(12,32-u*10);g.lineTo(40,32-u*10);g.fill();}t.needsUpdate=true;}
       if(!c.rang&&liftHome(c)){c.rang=true;if(live&&me&&(HM.car===c.i||HM.lv===c.t&&HM.car<0))liftDing(c.t>c.f);}}
     if(me&&HM.car>=0&&liftHome(LIFTS[HM.car]))HM.lv=LIFTS[HM.car].t;}
-  washSound();updateNvHomes(dt);
+  gdTick(dt);washSound();updateNvHomes(dt);
   liftHum(live&&!!HM.cur&&HM.car>=0&&liftLv(LIFTS[HM.car])<0);
   /* a mate in a lift rides on its floor, not a step behind it */
   for(const m of COOP.mates.values()){const h=m.s.$;if(!h||h.car<0||!m.s.foot)continue;const B=HBLD.find(b=>b.lifts);if(B&&Math.hypot(m.fx-B.x,m.fz-B.z)<14){m.fy=B.y+liftY(B,LIFTS[h.car]);m.walk.g.position.y=m.fy;}}

@@ -144,7 +144,9 @@ NV.append([[24.9,28.4,612,430],[23.95,29.5,690,110],[22.6,30.35,748,100],[21.05,
 NV.append([[17.15,28.7,268,230],[16.4,29.2,300,130],[15.7,29.85,350,120],[14.9,30.55,415,250],[14.3,31.2,500,90]])
 NV.append([[25.0,28.55,620,260],[26.15,29.9,965,165]])
 # a ridge of rock across a valley, for a road to tunnel through: line, height in m, half width in m. A gorge is the same, downwards
-N['ridges']=[{'line':[[18.45,23.7],[18.72,25.5]],'h':95,'w':150},{'line':[[22.1,29.9],[22.32,31.4]],'h':85,'w':120},{'line':[[22.95,29.6],[23.8,30.5]],'h':-46,'w':62}]
+N['ridges']=[{'line':[[18.45,23.7],[18.72,25.5]],'h':95,'w':150},{'line':[[22.1,29.9],[22.32,31.4]],'h':85,'w':120},{'line':[[22.95,29.6],[23.8,30.5]],'h':-46,'w':62},
+  # low wooded rises that shut the Stillwater off from Klarsee and the N3
+  {'line':[[16.42,26.905],[17.0,26.90]],'h':11,'w':70},{'line':[[16.905,26.93],[16.87,27.40]],'h':9,'w':75}]
 def lake(name,x,y,rx,ry,lev,tilt=0,k=.12):
     o=[];t=math.radians(tilt)
     for i in range(40):
@@ -153,6 +155,10 @@ def lake(name,x,y,rx,ry,lev,tilt=0,k=.12):
     N['lakes'].append({'name':name,'level':lev,'poly':o})
 lake('Varnsee',20.05,25.42,.72,.33,74,-6)
 lake('Klarsee',16.52,25.95,.40,.80,118,8)
+# a tarn in its own hollow above the head of the lake, for Stillwater Cabin (js/nvhomes.js)
+_st=[(16.50,27.262),(16.58,27.270),(16.655,27.245),(16.70,27.19),(16.722,27.13),(16.712,27.08),(16.684,27.036),(16.63,26.998),(16.56,26.985),(16.49,26.998),(16.436,27.04),(16.402,27.105),(16.41,27.18),(16.444,27.232)]
+N['lakes'].append({'name':'Stillwater','level':150,'poly':[[round(.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t**3),3) for k in(0,1)] for i in range(len(_st)) for a,b,c,d in [(_st[i-1],_st[i],_st[(i+1)%len(_st)],_st[(i+2)%len(_st)])] for t in(0,1/3,2/3)]})
+lake('Murmelsee',20.545,30.515,.066,.043,762.6,6)     # the little one the walk from Tindal goes round (js/trails.js)
 def nplace(name,kind,x,y,r,**k):N['places'].append({'name':name,'type':kind,'at':[x,y],'r':r,'land':'norvale',**k})
 nplace('Varnholt','town',21.3,25.05,.66,note='Valley capital, on the Varnsee.')
 nplace('Edelfirn','village',24.85,28.35,.46,note='Ski resort in its own high bowl.')

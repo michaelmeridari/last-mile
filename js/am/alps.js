@@ -6,7 +6,7 @@ const NVR_AT=new Map(),nvPut=(M,x,z,v)=>{const k=Math.floor(x/TILE)+','+Math.flo
 const stoneMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,side:THREE.DoubleSide,vertexColors:true}),{key:'alpstone',frag:'',color:`{vec3 gn=abs(normalize(cross(dFdx(vWP),dFdy(vWP))));vec2 p=vec2(vWP.x*.72+vWP.z*.69,vWP.y),a=fwidth(p);if(gn.y<.7&&diffuseColor.r<.6){float row=floor(p.y/.21),w=.40;p.x+=h21(vec2(row,3.))*4.;vec2 q=vec2(p.x/w,p.y/.21),e=abs(fract(q)-.5);float f=smoothstep(.4,.08,max(a.x,a.y));
    diffuseColor.rgb*=(.84+.24*vn(vWP.xz*.4+vWP.y))*(1.+f*((h21(floor(q))-.5)*.42-.45*smoothstep(.42,.5,max(e.x,e.y))));}else diffuseColor.rgb*=.93+.1*vn(vWP.xz*1.7);}`});
 /* something big that's always there, drawn when it's near enough (cullRoads in net.js) */
-function nvBig(m){m.geometry.computeBoundingSphere();m.matrixAutoUpdate=false;scene.add(m);ROADMESHES.push(m);_rcx=1e9;return m;}
+function nvBig(m){m.geometry.computeBoundingSphere();m.updateMatrix();m.matrixAutoUpdate=false;scene.add(m);ROADMESHES.push(m);_rcx=1e9;return m;}
 const STONE=0x7d7870,STONE2=0x8d877c,SNOWC=0xcfd8e6;
 /* everything here that only Norvale needs, one thing at a time, once you're within reach of it (js/lands.js) */
 const nvLater=fn=>soon({land:'norvale'},fn);
@@ -25,7 +25,7 @@ function stripReach(x,z,nx,nz,half,max){if(!NVG.get(nvKey(Math.floor(x/NV_C),Mat
 TILE_HOOKS.push({build(ti,tj){const L=NVR_AT.get(ti+','+tj);if(!L)return null;const pos=[],col=[],aF=[],idx=[],ox=ti*TILE,oz=tj*TILE,N=ST_E.length;
   /* one row of corners across each side of the road at every sample, shared by the pieces either side of it */
   const rows=new Map(),row=(q,i,s)=>{const k=i*2+(s>0?1:0);let M=rows.get(q.P);if(!M)rows.set(q.P,M=new Map());if(M.has(k))return M.get(k);const p=q.P[i],nx=-p.tz*s,nz=p.tx*s,R=stripReach(p.x,p.z,nx,nz,q.half,34),b=pos.length/3;
-    for(let n=0;n<N;n++){const e=Math.min(ST_E[n],R),x=p.x+nx*(q.half+e),z=p.z+nz*(q.half+e);let h=n===0?p.y-.05:groundH(x,z);if(q.rail&&n<2)h=p.y-.24;if(n===N-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);
+    for(let n=0;n<N;n++){const e=Math.min(ST_E[n],R),x=p.x+nx*(q.half+e),z=p.z+nz*(q.half+e);let h=n===0?p.y-.05:groundH(x,z)-nvFine(x,z,5)-(nvTrail&&TR.dist(x,z)<27?.6:0);if(q.rail&&n<2)h=p.y-.24;if(n===N-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);
       if(z<NV_Z){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,0);col.push(c.r,c.g,c.b);aF.push(0);}}
     M.set(k,b);return b;};
   for(const q of L){for(const s of[-1,1]){const a=row(q,q.i-1,s),b=row(q,q.i,s);for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;s>0?idx.push(A,B,C,B,D,C):idx.push(A,C,B,B,C,D);}}
@@ -37,6 +37,13 @@ TILE_HOOKS.push({build(ti,tj){const L=NVR_AT.get(ti+','+tj);if(!L)return null;co
     if(q.rail){const a=row(q,q.i-1,-1),b=row(q,q.i-1,1),c=row(q,q.i,-1),d=row(q,q.i,1);idx.push(a,b,c,b,d,c);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('aF',new THREE.Float32BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
   const m=new THREE.Mesh(g,terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
+
+/* the fine sheets (NVFINE in norvale.js): a corner every metre, lying exactly where your feet go */
+for(const q of NVFINE)soon({land:'norvale',x:q.x,z:q.z,r:1500,must:250},function*(){const S=1,n=Math.ceil(q.r*2/S)+1,x0=q.x-q.r,z0=q.z-q.r,pos=[],nor=[],col=[],aF=[],idx=[],at=new Int32Array(n*n).fill(-1);
+  for(let j=0;j<n;j++){if(j%5===4)yield;for(let i=0;i<n;i++){const x=x0+i*S,z=z0+j*S,d=Math.hypot(x-q.x,z-q.z);if(d>q.r)continue;const h=groundH(x,z),hx=groundH(x+.6,z)-groundH(x-.6,z),hz=groundH(x,z+.6)-groundH(x,z-.6),l=Math.hypot(hx,1.2,hz);nvRaw(x,z);const ice=NVI.ice;
+      at[j*n+i]=pos.length/3;pos.push(x-q.x,h-(d>q.r-S*1.5?.9:0)-(ice&&h<=ice.lev+.01?.5:0),z-q.z);nor.push(-hx/l,1.2/l,-hz/l);col.push(.7,.74,.8);aF.push(-1-nvTree(x,z,h,l>0?Math.hypot(hx,hz)/1.2:0));}}
+  for(let j=1;j<n;j++)for(let i=1;i<n;i++){const a=at[(j-1)*n+i-1],b=at[(j-1)*n+i],c=at[j*n+i-1],d=at[j*n+i];if(a<0||b<0||c<0||d<0)continue;idx.push(a,c,b,b,c,d);}
+  const g=new THREE.BufferGeometry();for(const[k,A,s]of[['position',pos,3],['normal',nor,3],['color',col,3],['aF',aF,1]])g.setAttribute(k,new THREE.Float32BufferAttribute(A,s));g.setIndex(idx);const m=new THREE.Mesh(g,terrainMat);m.position.set(q.x,0,q.z);m.receiveShadow=true;nvBig(m);});
 
 /* ---- 2. barriers on the drop side ---- */
 const NVBARR=new Map();
