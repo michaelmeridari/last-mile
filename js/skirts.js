@@ -215,7 +215,7 @@ const skN=v=>{const l=Math.hypot(v[0],v[1],v[2])||1e-6;v[0]/=l;v[1]/=l;v[2]/=l;r
 /* how thick a leg in its trousers is, s down from the hip: sideways, and front to back */
 const SKW=[[0,.0865],[.06,.0865],[.16,.0805],[.27,.0705],[.37,.0630],[.45,.0590],[.50,.0580],[.57,.0590],[.636,.0570],[.638,.0625],[.665,.0610],[.75,.0525],[.83,.0475],[1.1,.050]],SKDP=[[0,.1040],[.06,.1030],[.16,.0935],[.27,.0815],[.37,.0705],[.45,.0640],[.50,.0640],[.57,.0700],[.636,.0670],[.638,.0725],[.665,.0710],[.75,.0590],[.83,.0550],[1.1,.055]];
 const SKWT=Float64Array.from({length:121},(_,i)=>pkLin(i/100,SKW)),SKDT=Float64Array.from({length:121},(_,i)=>pkLin(i/100,SKDP)),skWid=(T,s)=>{const x=clamp(s,0,1.19)*100,i=x|0;return T[i]+(T[i+1]-T[i])*(x-i);};
-function skirtDrape(K){const c=K.c,S=K.S,k=K.k,NA=k.NA,N1=k.N1,NR=k.NR,NH=32,L=S.L,LT=LEG[0],LS=LEG[1],B=BUILDS[c.kit.look[0]],lg=B.leg*(TROUSERS[c.kit.look[2]].fat||1),ast=K.ast;K.todo=false;
+function skirtDrape(K){const c=K.c,S=K.S,k=K.k,NA=k.NA,N1=k.N1,NR=k.NR,NH=32,L=S.L,LT=LEG[0],LS=LEG[1],B=BUILDS[c.kit.look[0]],lg=B.leg*(TROUSERS[c.kit.look[2]].fat||1)*bulkOf(c.kit.look).a,ast=K.ast;K.todo=false;
   if(!c.pelvis.visible){skirtShow(K,false);return;}skirtShow(K,true);
   /* ---- the swing: everything here is in the wearer's own space, which is why the world's jolts come in backwards ---- */
   const tm=FX.time.value,mw=c.g.matrixWorld.elements,pe=c.pelvis.matrix.elements,te=c.torso.matrix.elements,sc=Math.hypot(mw[0],mw[1],mw[2])||1;let dt=tm-K.tm;const px=pe[12],py=pe[13],pz=pe[14],W=[0,1,2].map(i=>mw[i]*px+mw[4+i]*py+mw[8+i]*pz+mw[12+i]),yaw=Math.atan2(mw[8],mw[10])+c.pelvis.rotation.y;
