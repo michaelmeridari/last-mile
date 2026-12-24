@@ -17,8 +17,8 @@ const ST_E=[-.7,.35,1.3,2.1,3.1,5,7.5,10,12.5,15.2,18,21.5,25,28.5,32,34];
 /* how far out from the edge the ground is still nearer to this bit of road than to any other: strips meet half way.
    Were they to stop short, you'd look down between them on to the big squares, which lie a metre or two lower beside every road */
 function stripReach(x,z,nx,nz,half,max){if(!NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C))))return max;
-  /* is something else nearer, e metres out? */
-  const past=e=>{const px=x+nx*(half+e),pz=z+nz*(half+e),L=NVG.get(nvKey(Math.floor(px/NV_C),Math.floor(pz/NV_C)));if(!L)return false;for(let k=0;k<L.length;k++){const s=L[k];if(s.tun||s.br)continue;let t=((px-s.ax)*s.dx+(pz-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-px,ez=s.az+t*s.dz-pz;if(Math.sqrt(ex*ex+ez*ez)-s.half<e-.5)return true;}return false;};
+  /* is something else nearer, e metres out? Past the end of a road there's no strip to meet */
+  const past=e=>{const px=x+nx*(half+e),pz=z+nz*(half+e),L=NVG.get(nvKey(Math.floor(px/NV_C),Math.floor(pz/NV_C)));if(!L)return false;for(let k=0;k<L.length;k++){const s=L[k];if(s.tun||s.br)continue;let t=((px-s.ax)*s.dx+(pz-s.az)*s.dz)/s.l2;if(t<0&&!s.j0||t>1&&!s.j1)continue;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-px,ez=s.az+t*s.dz-pz;if(Math.sqrt(ex*ex+ez*ez)-s.half<e-.5)return true;}return false;};
   /* and exactly where that begins, and a little further, so the two strips overlap and no gap's left between them at a street corner or in the bends */
   for(let e=2;e<=max;e+=3)if(past(e)){let a=Math.max(-.7,e-3),b=e;for(let k=0;k<5;k++){const m=(a+b)/2;past(m)?b=m:a=m;}return Math.min(max,a+(a>3?.9:.3));}
   return max;}
@@ -29,6 +29,11 @@ TILE_HOOKS.push({build(ti,tj){const L=NVR_AT.get(ti+','+tj);if(!L)return null;co
       if(z<NV_Z){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,0);col.push(c.r,c.g,c.b);aF.push(0);}}
     M.set(k,b);return b;};
   for(const q of L){for(const s of[-1,1]){const a=row(q,q.i-1,s),b=row(q,q.i,s);for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;s>0?idx.push(A,B,C,B,D,C):idx.push(A,C,B,B,C,D);}}
+    /* where a road stops, or leaves the ground for a viaduct, the strip carries on round its end */
+    for(const o of[-1,1]){const j=o>0?q.i:q.i-1,p=q.P[j],m=q.P[j+o],K=10,W=N+3;if(!q.r&&!q.rail||(m?!(p.br&&m.br):PORTALS.some(t=>Math.hypot(t.x-p.x,t.z-p.z)<3)))continue;const b=pos.length/3;
+      for(let k=0;k<=K;k++){const a=k/K*Math.PI,c=Math.cos(a),n=Math.sin(a)*o,dx=-p.tz*c+p.tx*n,dz=p.tx*c+p.tz*n,R=stripReach(p.x,p.z,dx,dz,q.half,34);
+        for(let i=0;i<W;i++){const e=i<3?-q.half*(1-i/3):Math.min(ST_E[i-3],R),x=p.x+dx*(q.half+e),z=p.z+dz*(q.half+e);let h=groundH(x,z);if(i===W-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);if(z<NV_Z){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,0);col.push(c.r,c.g,c.b);aF.push(0);}}
+        if(k)for(let i=1;i<W;i++){const A=b+(k-1)*W+i-1,C=b+k*W+i-1;o>0?idx.push(A,A+1,C,A+1,C+1,C):idx.push(A,C,A+1,A+1,C,C+1);}}}
     if(q.rail){const a=row(q,q.i-1,-1),b=row(q,q.i-1,1),c=row(q,q.i,-1),d=row(q,q.i,1);idx.push(a,b,c,b,d,c);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('aF',new THREE.Float32BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
   const m=new THREE.Mesh(g,terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
