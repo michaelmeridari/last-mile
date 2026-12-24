@@ -89,7 +89,8 @@ THFIN[name] and THFUR[name] do up an ordinary shell (makeShell): the Second Cup,
 THFOLK[name]=[who,line,line..]: said about a second after you walk in, and thTalk(name) is a menu row for more.
 The garage was laid on top of the cafe's car park, so thLifePlots() takes that car park away.
 THG: things from the Useful Room. own (put by), out ([home, item, floor, x, z, turn]), saved in lm-thhome. "Put something out" at the keys of any home. TG in a message: one thing at a time, only at home.
-Bikes: dustdevil, errand, verandah (tt:1), the end of FLEET. cfg.tall: bikePic stands further back. THSHOW: where they stand on the floor.
+THGR: how much room each takes up (0: you step over it). They're solid by way of hShut, but only where thGoodsWay finds there's still a way round: never by a door or the ends of the stairs, never cutting a room in two, never while you're standing in one.
+Bikes: dustdevil, errand, verandah (tt:1), the end of FLEET. cfg.bag [up, back, lean] hangs the rider's bag on the bike (the Verandah's chair back) and not on them. cfg.tall: bikePic stands further back. THSHOW: where they stand on the floor.
 Skirts have to stay last in TROUSERS, so Tortanya has skirts (TH_SKIRTS, end of SKIRTS) and no trousers of its own.
 Cars: THV (runabout, pickup, minibus, truck), worn by anything in the traffic pool with a Tortanyan plate, like dmcars.js. v.ttOn; thUncar(v) gives the old body back, and dmSwap asks for it.
 

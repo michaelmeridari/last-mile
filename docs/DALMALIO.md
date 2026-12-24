@@ -63,3 +63,10 @@ Commit often on your own branch; don't push; don't touch main. If you must edit 
 - Something new for Lino & Limone: put an m in its `nv` in STOCK's list. The rails, shelves and the till's menu take it from there.
 - A yard or floor outside must never cover a room's floor: use dmPlinth for foundations. Pale yards go through dmYard, which darkens them so the sun doesn't bleach them.
 - Vines near you are one InstancedMesh (DMVINE in dmland.js); further off they're slim hedges.
+
+## The tower at Castelvento (js/extower.js, ex/EX)
+The keep's own walls, the tall tower and what's in it; js/dmsquare.js still does the round turrets, the ring wall and the keep's windows. In at the big door on the keep's front, 216 steps, six floors and the top.
+- Feet: EXT.in while you're in it, and exFeet walks you, not main.js. exSurf(u,v,y) is the floor or stair for somebody at height y; you can't step to anything more than 0.6 m above or below you, which is what the rails do. EXT.solid[floor] is what you bump into. P.inside is EXT.room, and null on the top (it's outdoors).
+- Floors: 0 the hall, 1 Nello Tappari's town in corks (built from DMBLD, so it's always the real town; the beads are you and your mates), 2 a bench and a game of draughts, 3 Ilva Soffiani's jars of wind (EXWINDS), 4 Duilio Cervone's kites, 5 the bell rope.
+- The top: the bell, a telescope (the binoculars' picture, TWBIN.lent), a table of what you can see (EXSEE: add a line and it's painted on and in the menu), and the kite's reel. The kite's out from 7 to 20.18, dry days only.
+- Co-op: DM.b, one character, for three seconds after somebody rings the bell or tugs the string. Sound wanted: tools/sounds/waiting-extras.json; until it comes the bell is made up on the spot.

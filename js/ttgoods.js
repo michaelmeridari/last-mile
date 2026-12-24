@@ -44,14 +44,17 @@ function thGoodsWay(B,li,L){const S=B.stairs,C=.2,Z=L.zones||[];if(!Z.length)ret
   if(li)for(let j=0;j<H_;j++)for(let i=0;i<W_;i++)if(!L.ok(x0+(i+.5)*C,z0+(j+.5)*C))F[j*W_+i]=0;for(const q of L.rects)cut(q[0],q[1],q[2],q[3],F);if(S)cut(S.x0+R,S.x1-R,Math.min(S.z0,S.z1)+R,Math.max(S.z0,S.z1)-R,F);
   /* which bits of floor there are, by number */
   const flood=A=>{const N=new Int16Array(A.length),st=[];let n=0;for(let s=0;s<A.length;s++){if(!A[s]||N[s])continue;N[s]=++n;st.push(s);while(st.length){const k=st.pop(),i=k%W_;if(i&&A[k-1]&&!N[k-1]){N[k-1]=n;st.push(k-1);}if(i<W_-1&&A[k+1]&&!N[k+1]){N[k+1]=n;st.push(k+1);}if(k>=W_&&A[k-W_]&&!N[k-W_]){N[k-W_]=n;st.push(k-W_);}if(k+W_<A.length&&A[k+W_]&&!N[k+W_]){N[k+W_]=n;st.push(k+W_);}}}return{N,n};};
-  const out=[];let now=flood(F);const all=[THG.me,...THG.m.values()].flatMap(r=>r.list||[]);
+  const out=[],pk=new Uint8Array(F.length);out.pk=(u,v)=>pk[Math.floor((v-z0)/C)*W_+Math.floor((u-x0)/C)]>0;let now=flood(F);const all=[THG.me,...THG.m.values()].flatMap(r=>r.list||[]);
   for(const q of all){const r=THGR[q[1]];if(!r||q[2]!==li||hbOf(HOMES[q[0]])!==B||B.k==='tower'&&HOMES[q[0]].lv!==li)continue;const c=Math.abs(Math.cos(q[5])),s=Math.abs(Math.sin(q[5])),hx=r[0]*c+r[1]*s,hz=r[0]*s+r[1]*c,x=q[3],z=q[4];
     if(HDRS.some(d=>d.B===B&&d.lv===li&&Math.hypot(d.x-x,d.z-z)<1.0+Math.max(hx,hz)))continue;if(S&&x>S.x0-.5-hx&&x<S.x1+.5+hx&&Math.abs(z-(li?S.z1:S.z0))<1.2+hz)continue;
-    const lost=cut(x-hx,x+hx,z-hz,z+hz,F),nx=flood(F),seen=new Map();let bad=false;for(let k=0;k<F.length&&!bad;k++)if(F[k]){const o=seen.get(now.N[k]);if(o===undefined)seen.set(now.N[k],nx.N[k]);else if(o!==nx.N[k])bad=true;}
+    const lost=cut(x-hx,x+hx,z-hz,z+hz,F),nx=flood(F),size=new Map(),big=new Map();for(let k=0;k<F.length;k++)if(F[k])size.set(nx.N[k],(size.get(nx.N[k])||0)+1);
+    /* each old bit of floor may come through in one piece, give or take corners too small to stand in: those are marked, and nothing's solid to you in one */
+    for(let k=0;k<F.length;k++)if(F[k]){const o=now.N[k],b=big.get(o);if(b===undefined||size.get(nx.N[k])>size.get(b))big.set(o,nx.N[k]);}
+    let bad=false;for(let k=0;k<F.length&&!bad;k++)if(F[k]&&nx.N[k]!==big.get(now.N[k])&&size.get(nx.N[k])>9)bad=true;if(!bad)for(let k=0;k<F.length;k++)if(F[k]&&nx.N[k]!==big.get(now.N[k]))pk[k]=1;
     if(bad){for(const k of lost)F[k]=1;continue;}now=nx;out.push([x-hx,x+hx,z-hz,z+hz]);}return out;}
 /* the shut doors on a level (homes.js) are asked for wherever anybody walks: these go in with them */
 {const f=hShut;hShut=function(B,li){const l=f(B,li);if(!THG.sv||B.dmx||!THG.me.list||!THG.me.list.length&&!THG.m.size)return l;const L=B.levels[li],id=B.k+li;if(!L||!L.ok||!L.rects)return l;let c=_thgS.get(id);if(!c||c.sv!==THG.sv){c={sv:THG.sv,l:thGoodsWay(B,li,L)};_thgS.set(id,c);}if(!c.l.length)return l;
-  const[u,v]=toLocal(B,HM.cur===B?HM.wx:FT.x,HM.cur===B?HM.wz:FT.z);for(const q of c.l)if(!(u>q[0]-.33&&u<q[1]+.33&&v>q[2]-.33&&v<q[3]+.33))l.push(q);return l;};}
+  const[u,v]=toLocal(B,HM.cur===B?HM.wx:FT.x,HM.cur===B?HM.wz:FT.z);if(c.l.pk(u,v))return l;for(const q of c.l)if(!(u>q[0]-.33&&u<q[1]+.33&&v>q[2]-.33&&v<q[3]+.33))l.push(q);return l;};}
 let _thgT=0,_thgB=0;THG.me={ms:[],sig:-1};
 /* called from updateHomes. Leave the house with one in your arms and it goes back in the paper */
 function thGoodsTick(dt){if(THG.hand!==null&&thGoodsHome()<0){THG.own[THG.hand]++;THG.hand=null;thGoodsKeep();}
