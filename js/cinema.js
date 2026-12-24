@@ -11,7 +11,7 @@ function cineFloor(sh,x,z){const dx=x-sh.x,dz=z-sh.z,v=dx*sh.ox+dz*sh.oz;if(v>-4
 /* ================= the sound =================
    Each film's score() is turned into one list of notes and noises, in order; cineSound() plays whatever is coming up in the next third of a
    second. Everything is made here from oscillators and noise. */
-const CWHO={KEV:[175,1.5],MAUREEN:[265,1.5],NIGEL:[215,1.4],COURIER:[135,1],REG:[108,1],DORIS:[235,1.25],PROFESSOR:[172,1.2],GENERAL:[88,.9],MONSTER:[46,.6],BRENDA:[205,1.2],'MR FENN':[92,.9],MAUD:[230,1.2],NARRATOR:[98,.95],DOG:[150,1.1],NAN:[245,1.15],'':[104,1]};
+const CWHO={KEV:[175,1.5],MAUREEN:[265,1.5],NIGEL:[215,1.4],SANTA:[92,.92],COURIER:[135,1],REG:[108,1],DORIS:[235,1.25],PROFESSOR:[172,1.2],GENERAL:[88,.9],MONSTER:[46,.6],BRENDA:[205,1.2],'MR FENN':[92,.9],MAUD:[230,1.2],NARRATOR:[98,.95],DOG:[150,1.1],NAN:[245,1.15],'':[104,1]};
 function filmScore(f){if(f.ev)return f.ev;const ev=[],E={n:(t,m,l,v,w)=>ev.push([t,0,m,l,v,w]),s:(t,n,v,r)=>ev.push([t,1,n,v===undefined?.6:v,r||1])};f.score(E);
   for(const[a,b,w,x]of f.lines){const p=CWHO[w];if(!p||/^[^a-z]*$/i.test(x))continue;ev.push([a+.08,2,Math.min(b-a-.3,x.length*.062+.2),p[0],p[1],x.length]);}
   ev.sort((a,b)=>a[0]-b[0]);return f.ev=ev;}
@@ -174,11 +174,11 @@ function updateCinema(dt,live){
   const p=filmAt(T);CINE.p=p;
   /* what it says outside */
   if(Math.hypot(sh.x-x,sh.z-z)<120&&CINE.now!==p.i+'/'+p.round){CINE.now=p.i+'/'+p.round;const f=p.f.kind==='film'?p.f:null,g=CINE.board.c.getContext('2d');g.fillStyle='#fff6dc';g.fillRect(0,0,1024,110);fk.tx(g,f?'NOW SHOWING: '+f.title.toUpperCase():'NEXT: '+p.next.title.toUpperCase(),512,38,46,'#1a1012',{st:'900',max:980});fk.tx(g,f?'Next: '+p.next.title:'Now: adverts. Take your time',512,85,28,'#a02a2a',{st:'700',max:980});CINE.board.t.needsUpdate=true;
-    for(const q of CINE.show){const c=q.c.getContext('2d'),w=q.s<0?f||p.next:f?p.next:FILM.filter(o=>o.kind==='film')[(FILM.filter(o=>o.kind==='film').indexOf(p.next)+1)%5];c.fillStyle='#1a0a0e';c.fillRect(0,0,300,470);fk.tx(c,q.s<0?(f?'NOW SHOWING':'STARTING SOON'):f?'COMING NEXT':'AFTER THAT',150,21,24,'#ffd98a',{st:'900'});c.save();c.translate(0,40);c.beginPath();c.rect(0,0,300,430);c.clip();filmPoster(c,300,430,w);c.restore();q.t.needsUpdate=true;}}
+    for(const q of CINE.show){const c=q.c.getContext('2d'),w=q.s<0?f||p.next:f?p.next:FILM.filter(o=>o.kind==='film')[(FILM.filter(o=>o.kind==='film').indexOf(p.next)+1)%FILM.filter(o=>o.kind==='film').length];c.fillStyle='#1a0a0e';c.fillRect(0,0,300,470);fk.tx(c,q.s<0?(f?'NOW SHOWING':'STARTING SOON'):f?'COMING NEXT':'AFTER THAT',150,21,24,'#ffd98a',{st:'900'});c.save();c.translate(0,40);c.beginPath();c.rect(0,0,300,430);c.clip();filmPoster(c,300,430,w);c.restore();q.t.needsUpdate=true;}}
   /* you and your mate, seated and lit */
   if(MYSELF){const w=MYSELF.walk;w.sit=!!CINE.sit;w.lie=CINE.sit&&CINE.sit.lie||0;w.pop=CINE.pop;popTub(w.g,!!CINE.sit&&CINE.pop);if(CINE.sit){const s=CINE.sit;w.g.position.set(s.x,s.y+.01,s.z);w.g.rotation.y=s.yaw;courierSit(w);}cineLit(w.g,deep);}
   for(const m of COOP.mates.values()){const q=m.s.foot&&m.s.inside?toLocal(sh,m.fx,m.fz):null,d=!!q&&Math.abs(q[0])<9.3&&q[1]<-37.5&&q[1]>-56;m.walk.pop=m.s.pop;popTub(m.walk.g,m.s.sit&&m.s.pop);cineLit(m.walk.g,d);}
-  const seen=here&&(deep||lz<-33&&lx<-3.5);if(CINE.aud.visible!==seen||CINE.deep!==(deep&&lz<-39.5)){CINE.aud.visible=seen;CINE.deep=deep&&lz<-39.5;for(const o of sh.inner.children)if(o!==CINE.aud)o.visible=!CINE.deep;}
+  const seen=here&&(deep||lz<-29.6);if(CINE.aud.visible!==seen||CINE.deep!==(deep&&lz<-39.5)){CINE.aud.visible=seen;CINE.deep=deep&&lz<-39.5;for(const o of sh.inner.children)if(o!==CINE.aud)o.visible=!CINE.deep;}
   if(!seen)return;
   if(CINE.sit&&!CINE.sit.chair){const s=CINE.sit;rig.position.set(s.x-Math.sin(s.yaw)*.10,s.y+1.17,s.z-Math.cos(s.yaw)*.10);}
   /* the picture, 24 times a second, and the light it throws */
