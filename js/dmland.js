@@ -9,7 +9,7 @@
 const dmLater=fn=>soon({land:'dalmalio'},fn),DML_=LANDS.dalmalio;
 const dmTile=(M,x,z,v)=>{const k=Math.floor(x/TILE)+','+Math.floor(z/TILE);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 const DMST=0xb9ae96,DMST2=0xa89c84,DMST3=0xaca28c;
-const dmStoneM=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,side:THREE.DoubleSide,vertexColors:true}),{key:'dmstone',color:`{vec3 gn=abs(normalize(cross(dFdx(vWP),dFdy(vWP))));vec2 p=vec2(abs(gn.x)>abs(gn.z)?vWP.z:vWP.x,vWP.y),a=fwidth(p);vec3 c=diffuseColor.rgb;
+const dmStoneM=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,side:THREE.DoubleSide,vertexColors:true}),{key:'dmstone',color:`{vec3 gn=abs(normalize(cross(dFdx(vWP),dFdy(vWP))+vec3(1e-9)));vec2 p=vec2(abs(gn.x)>abs(gn.z)?vWP.z:vWP.x,vWP.y),a=fwidth(p);vec3 c=diffuseColor.rgb;
   if(gn.y<.7){float row=floor(p.y/.27),w=.52;p.x+=h21(vec2(row,3.))*4.;vec2 q=vec2(p.x/w,p.y/.27),e=abs(fract(q)-.5);float f=smoothstep(.45,.08,max(a.x/w,a.y/.27)*.5);
     c*=(.86+.22*vn(p*.45))*(1.+f*((h21(floor(q))-.5)*.30-.34*smoothstep(.43,.5,max(e.x*.5+.25,e.y))))*(.94+.12*vn(p*9.));c=mix(c,vec3(.45,.40,.30),smoothstep(.62,.9,vn(p*vec2(.5,.13)+4.))*.35);}
   else c*=.90+.16*vn(vWP.xz*1.7);diffuseColor.rgb=c*(1.-uRain*.2);}`});

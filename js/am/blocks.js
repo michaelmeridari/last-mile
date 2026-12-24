@@ -31,7 +31,7 @@ vec3 shopfront(vec2 p,float WW,float sd,vec2 a,vec3 V,vec3 N){vec3 c;float k=flo
       vec3 bg=mix(sc*1.25,hue(fract(sd*13.))*.35+.05,.4),tc=fract(sd*3.3)<.25?vec3(.12,.1,.12):vec3(.98,.93,.8);c=mix(c,mix(bg,tc,tx),fa);gE+=mix(bg*.25,tc,tx)*fa*uNight*open*.6;
       c*=.85+.15*smoothstep(0.,.2,edge);c=mix(c,vec3(.8,.78,.7),step(3.52,p.y));return c;}
 `;
-const FACADE_COLOR=`{gE=vec3(0.);float st=floor(vA.z+.01),sub=fract(vA.z+.005),sd=floor(vA.w*8192.+.5)/8192.;vec2 p=vA.xy,a=fwidth(p)*.75+1e-4,B=vB;vec3 c=diffuseColor.rgb;vec3 V=normalize(cameraPosition-vWP),N=normalize(cross(dFdx(vWP),dFdy(vWP)));
+const FACADE_COLOR=`{gE=vec3(0.);float st=floor(vA.z+.01),sub=fract(vA.z+.005),sd=floor(vA.w*8192.+.5)/8192.;vec2 p=vA.xy,a=fwidth(p)*.75+1e-4,B=vB;vec3 c=diffuseColor.rgb;vec3 V=normalize(cameraPosition-vWP),N=normalize(cross(dFdx(vWP),dFdy(vWP))+vec3(1e-9));
   float grime=.84+.16*vn(p*vec2(.35,.5)+sd*40.)+.1*vn(p*vec2(3.,.8)+sd*9.);
   if(st>0.5&&st<2.5){   /* 1 house, 2 terrace with a shop underneath */
     bool shop=st>1.5&&sub<.3;float g0=shop?3.7:0.,fh=st>1.5?3.05:2.65;
