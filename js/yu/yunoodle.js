@@ -30,7 +30,7 @@ const ND_EASY=[['The Plain Answer',6,'s','y','c','o'],['Warm Hands',5,'s','y','c
 const ndNew=(id,tk,sz)=>({id,v:0,by:0,pl:'A',hold:0,tk,since:0,out:0,sz:sz||'',k:sz?-1:0,ev:.85,sn:0,ck:0,wet:0,sa:'',br:'',lv:0,ne:0,box:0,tp:[]});
 const ND_RT=.14,ndp=v=>c1((v+ND_RT)/(2*ND_RT)*90),ndq=v=>Math.round((clamp(v,-ND_RT,ND_RT)+ND_RT)/(2*ND_RT)*90)/90*2*ND_RT-ND_RT;
 const ndPack=it=>it.id+c2(it.v)+c1(it.by)+it.pl+c1(it.hold)+c1(it.tk)+c2(it.since*10)+c2(it.out*10)+(it.sz||'-')+c1(it.k+1)+c1(it.ev*90)+c1(it.sn*90)+c2(it.ck*10)+c1(it.wet*90)+(it.sa||'-')+(it.br||'-')+c1(it.lv*60)+c1(it.ne*90)+c1(it.box)+it.tp.map(p=>p[0]+ndp(p[1])+ndp(p[2])).join('');
-function ndUnpack(s){if(s.length<26||!/^[a-z0-9]{3}$/.test(s.slice(0,3))||!/^[ABCDcdFGH123uvwhtx]$/.test(s[6]))return null;const it=ndNew(s.slice(0,3),d1(s,8),ND_SZ[s[13]]?s[13]:'');
+function ndUnpack(s){if(s.length<25||!/^[a-z0-9]{3}$/.test(s.slice(0,3))||!/^[ABCDcdFGH123uvwhtx]$/.test(s[6]))return null;const it=ndNew(s.slice(0,3),d1(s,8),ND_SZ[s[13]]?s[13]:'');
   Object.assign(it,{v:d2(s,3),by:d1(s,5),pl:s[6],hold:d1(s,7),since:d2(s,9)/10,out:d2(s,11)/10,k:Math.min(7,d1(s,14)-1),ev:d1(s,15)/90,sn:d1(s,16)/90,ck:d2(s,17)/10,wet:d1(s,19)/90,sa:ND_SA[s[20]]?s[20]:'',br:ND_BR[s[21]]?s[21]:'',lv:d1(s,22)/60,ne:d1(s,23)/90,box:Math.min(1,d1(s,24))});if(!it.sz&&it.k<0)it.k=0;
   for(let i=25;i+2<s.length&&i<25+3*40;i+=3)if(ND_N[s[i]])it.tp.push([s[i],d1(s,i+1)/90*2*ND_RT-ND_RT,d1(s,i+2)/90*2*ND_RT-ND_RT]);return it;}
 /* seconds in the water so far, and how far along that is: 1 is just right */
