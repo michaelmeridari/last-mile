@@ -59,7 +59,7 @@ function drawLook(){const sig=[LOOKS.case,LOOKS.wall,LOOKS.charm,LOOKS.own.size]
   for(const[kind,title,,L]of LOOK_KINDS){const c=document.createElement('div');c.className='c';c.innerHTML='<div class="h">'+title.toUpperCase()+'</div>';const g=document.createElement('div');g.className='sw'+(kind==='wall'?' tall':'');
     for(const id in L){if(!hasLook(kind,id)){short=true;continue;}const b=document.createElement('button');b.type='button';b.className=LOOKS[kind]===id?'on':'';b.title=L[id][0];b.setAttribute('aria-label',L[id][0]);const i=document.createElement('i');if(kind==='charm'){if(L[id][3])i.innerHTML=closeUp(L[id][3]);else i.style.background='#2a2547';}else i.style.background=kind==='wall'?wallCSS(id):L[id][3];b.append(i);b.onclick=e=>{e.stopPropagation();LOOKS[kind]=id;wearLook();drawLook();};g.append(b);}
     c.append(g);el.append(c);}
-  if(short){const d=document.createElement('div');d.className='dim';d.style.textAlign='center';d.textContent='More in any Pixel Pit';el.append(d);}}
+  if(short){const d=document.createElement('div');d.className='dim';d.style.textAlign='center';d.textContent='More at any games shop';el.append(d);}}
 
 /* pick the phone up by its top edge and put it wherever you like; double-click the top edge to put it back */
 {const ph=$('phone'),bar=ph.querySelector('.bar'),R=document.documentElement.style;let pos=null,d=null;

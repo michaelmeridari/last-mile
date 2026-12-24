@@ -9,7 +9,7 @@ function told(k){if(MSG.told[k])return true;MSG.told[k]=1;try{localStorage.setIt
 /* {w} in a message is whatever key that action is on */
 const kk=s=>s.replace(/\{(.)\}|\{(\w+)\}/g,(_,a,b)=>keyLabel(a||b));
 /* send some messages in a row, then offer replies: [label, what happens, keep] */
-function tell(who,lines,opts){const q=MSG.q[who];lines.forEach((l,i)=>q.push({s:kk(l),t:i?.7+Math.min(1.7,l.length*.014):.35}));if(opts)q.push({o:opts,t:.25});MSG.dirty=true;}
+function tell(who,lines,opts,must){const q=MSG.q[who];lines.forEach((l,i)=>q.push({must,s:kk(l),t:i?.7+Math.min(1.7,l.length*.014):.35}));if(opts)q.push({o:opts,t:.25});MSG.dirty=true;}
 function pushMsg(who,me,s){const hh=Math.floor(W.hour),mm=Math.floor((W.hour-hh)*60);MSG.th[who].push({me,s,h:String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')});if(MSG.th[who].length>40)MSG.th[who].shift();MSG.dirty=true;}
 const reading=who=>(phoneOpen&&phApp==='msg'||MSG.lap)&&MSG.view===who;   /* lap: Natter's open on the laptop */
 function reply(i){const who=MSG.view,l=optsFor(who),o=l[i];if(!o)return;pushMsg(who,true,o[0]);MSG.opt[who]=MSG.opt[who].filter(q=>q!==o&&q[2]&&q[2]!==o[2]);sfx('phone-pop',.45);MSG.idle=0;if(o[1])o[1]();MSG.dirty=true;}
@@ -86,7 +86,7 @@ function watchThings(dt){
     if(j.tier.fragile&&!told('fragile'))tell('dispatch',['One thing with fragile: brake early and stay on the tarmac. They\'ll notice.']);}
   /* each step of a first delivery, as you get to it */
   {const j=P.job;if(j&&j.at!==M.wasAt){
-     if(j.at==='bike'&&j.going&&!told('strapped'))tell('dispatch',['All set. '+j.dest.name+' is on your GPS, with your distance and time along the top. The clock\'s running now.','Knocks and crashes bring the condition down, and we\'re paid on condition. No heroics.']);
+     if(j.at==='bike'&&j.going&&!told('strapped'))tell('dispatch',['All set. '+j.dest.name+' is on your GPS, with your distance and time along the top. The clock\'s running now.','Knocks and crashes bring the condition down, and we\'re paid on condition. No heroics.'],null,true);
      if(j.at==='shelf'&&!told('shelved'))tell('dispatch',['That\'s the one. Now tell them at the desk, and you\'re paid.']);}
    if(j&&j.at==='bike'&&!M.near&&Math.hypot(j.dest.x-P.pos.x,j.dest.z-P.pos.z)<45){M.near=1;if(!told('dropoff'))tell('dispatch',['Nearly done. Get off, take the parcel off the bike with {e}, and carry it through to the back.','The shelves have signs. This one goes under '+DROPS[j.tier.name].name+'.']);}
    if(!j)M.near=0;M.wasAt=j&&j.at;}
@@ -101,7 +101,7 @@ function watchThings(dt){
   if(P.warm<38&&M.wasWarm>=38&&!busy)tell('dispatch',[told('cold')?'You sound frozen. Find a café.':'I can hear your teeth from here. Your hands go first when you\'re cold, so get into a café and have something hot.']);M.wasWarm=P.warm;
   if(riding&&!busy){if(W.rain>.3&&!told('rain'))tell('dispatch',[(landOf(bodyX(),bodyZ())==='norvale'?'Snow\'s here. You\'ve less grip in it':'Rain\'s here. You\'ve less grip in the wet')+', so brake early and take the bends slower.']);
     if(FX.night.value>.55&&!told('night'))tell('dispatch',['Getting dark. {l} switches between dipped and full beam.']);}
-  if(P.job&&P.job.left<0&&!P.job.lateTold){P.job.lateTold=1;tell('dispatch',['You\'re over time on that one. Still worth bringing in, just not for full money.']);}
+  if(P.job&&P.job.left<0&&!P.job.lateTold){P.job.lateTold=1;tell('dispatch',['You\'re over time on that one. Still worth bringing in, just not for full money.'],null,true);}
   if(P.job&&P.job.cond<45&&!P.job.condTold){P.job.condTold=1;tell('dispatch',['What are you doing to that parcel? It\'s down to '+Math.round(P.job.cond)+'%.']);}
   /* going nowhere with the throttle open */
   const go=keys['w']||keys['arrowup'];M.stuck=!P.foot&&go&&P.v<.6&&P.fuel>0&&AB.bike<0?M.stuck+dt:0;
@@ -111,10 +111,10 @@ function watchThings(dt){
   if(M.idle>50){M.idle=-60;offer();M.soon=0;}
 }
 function nearServices(){let b=null,bd=1e12;for(const l of LOCS){if(l.type!=='services'||visaBars(l.x,l.z))continue;const d=Math.hypot(l.x-P.pos.x,l.z-P.pos.z)+(landOf(l.x,l.z)!==landOf(P.pos.x,P.pos.z)?3e4:0);if(d<bd){bd=d;b=l;}}return b;}
-function needHelp(s){MSG.opt.recovery=[];tell('recovery',[s],[['Send the truck, please (£40)',()=>truck()],[homeNick()?'Take me home (free)':'Take me back to the hotel (free)',()=>lift()],['I\'m all right, thanks',()=>tell('recovery',['Right you are. Ring if you need us.'])]]);}
+function needHelp(s){MSG.opt.recovery=[];tell('recovery',[s],[['Send the truck, please (£40)',()=>truck()],[homeNick()?'Take me home (free)':'Take me back to the hotel (free)',()=>lift()],['I\'m all right, thanks',()=>tell('recovery',['Right you are. Ring if you need us.'])]],true);}
 
 /* ---- the phone in the corner ---- */
-function note(app,s){MSG.bq.push({who:null,name:app,s:keyText(s),t:3.4});}
+function note(app,s){const ch=noteGroup(app);if(bellOf(ch).m&&!SHF.on){KEPT.l=[ltClock()+' '+app+': '+keyText(s),...KEPT.l].slice(0,8);KEPT.un++;return;}MSG.bq.push({who:null,ch,name:app,s:keyText(s),t:3.4});}
 function updateMessages(dt,live){
   const M=MSG;if(!live)return;{const h=Math.floor(W.hour),c=String(h).padStart(2,'0')+':'+String(Math.floor((W.hour-h)*60)).padStart(2,'0');if(c!==M.clock)$('phT').textContent=M.clock=c;}M.t+=dt;
   if(M.step===0&&M.t>1.8){if(M.told.tutorial){M.step=9;tell('dispatch',[greeting()+(homeNick()?'. You\'re at home, and the bike\'s outside.':'. You\'re in room '+P.room+' again, and the bike\'s in the bays outside.')],[['Any work going?',()=>offer(true),'tut'],['Remind me how something works',helpMenu,'tut']]);}else firstShift();if(M.crewIn){const n=M.crewIn;M.crewIn=null;crewIn(n);}}
@@ -122,27 +122,29 @@ function updateMessages(dt,live){
   watchThings(dt);
   for(const who in M.q){const q=M.q[who];M.typing[who]=q.length&&q[0].s;if(!q.length)continue;if((q[0].t-=dt)>0)continue;const m=q.shift();M.dirty=true;
     if(m.o){M.opt[who]=[...m.o,...M.opt[who].filter(o=>o[2]&&!m.o.some(n=>n[2]===o[2]))].slice(0,6);continue;}
-    pushMsg(who,false,m.s);if(reading(who)){sfx('phone-pop',.3);continue;}
-    M.un[who]++;const b=M.banner&&M.banner.who===who?M.banner:M.bq.find(b=>b.who===who);if(b){b.s=m.s;b.name=PALS[who].name;b.t=6.5;b.new=1;}else M.bq.push({who,name:PALS[who].name,s:m.s,t:6.5});}
+    pushMsg(who,false,m.s);const bl=bellOf(who);if(reading(who)){if(bl.s&&!bl.m)sfx('phone-pop',.3);continue;}
+    M.un[who]++;if(bl.m&&!m.must&&!(who==='dispatch'&&M.step>0&&M.step<9))continue;const b=M.banner&&M.banner.who===who?M.banner:M.bq.find(b=>b.who===who);if(b){b.s=m.s;b.name=PALS[who].name;b.t=6.5;b.new=1;}else M.bq.push({who,name:PALS[who].name,s:m.s,t:6.5});}
   /* the banner: one at a time, and the first one waits for you */
   const el=$('phN'),ph=$('phone');
   if(M.banner){const b=M.banner;const wait=b.who&&b.who!=='world'&&!M.told.tab&&!phoneOpen;if(!wait)b.t-=dt;if(b.new){b.new=0;showBanner(b);}
-    if(wait&&b.who!=='world'&&(M.ring-=dt)<0){M.ring=3.6;buzzPhone();}
+    if(wait&&b.who!=='world'&&(M.ring-=dt)<0){M.ring=3.6;bellRing(b.who);}
     if(b.t<=0||b.who&&reading(b.who)){M.banner=null;ph.classList.remove('peek');el.classList.remove('on');M.bt=.45;}}
-  else if((M.bt-=dt)<=0&&M.bq.length){const b=M.bq.shift();if(!(b.who&&(reading(b.who)||!BELLS.pop&&M.told.tab))){M.banner=b;showBanner(b);if(b.who){if(b.who!=='world')buzzPhone();else sfx('phone-pop',.22);M.ring=3.6;}}}
+  else if((M.bt-=dt)<=0&&M.bq.length){const b=M.bq.shift();if(!(b.who&&(reading(b.who)||!BELLS.pop&&M.told.tab))){M.banner=b;showBanner(b);bellRing(b.who||b.ch);if(b.who)M.ring=3.6;}}
   $('phTip').hidden=!(M.banner&&M.banner.who&&!M.told.tab&&!phoneOpen);
   chatTick();if(phoneOpen&&phApp==='msg')drawChat();
 }
-function buzzPhone(){if(!BELLS.buzz)return;const p=$('phone');sfx('phone-buzz',.6);p.classList.remove('buzz');void p.offsetWidth;p.classList.add('buzz');}
+function buzzPhone(){const p=$('phone');sfx('phone-buzz',.6);p.classList.remove('buzz');void p.offsetWidth;p.classList.add('buzz');}
 function showBanner(b){const el=$('phN'),p=$('phone');el.querySelector('b').textContent=b.name;el.querySelector('span').textContent=b.who?PALS[b.who].sub:'';el.querySelector('p').textContent=b.s;el.style.setProperty('--c',b.who?PALS[b.who].col:'#3a3f58');el.classList.add('on');
   p.style.setProperty('--pk',(el.offsetTop+el.offsetHeight+16)+'px');p.classList.add('peek');$('phTip').textContent='Press '+keyLabel('tab')+' to open your phone';$('phTip').style.bottom=(el.offsetTop+el.offsetHeight+34)+'px';}
 /* opening the phone: straight to whoever is trying to reach you */
-function phoneStart(){const u=MSG.banner&&MSG.banner.who||(MSG.un.mates?'mates':MSG.un.world&&!MSG.un.dispatch&&!MSG.un.recovery?'world':MSG.un.recovery?'recovery':MSG.un.dispatch?'dispatch':null);if(u){told('tab');MSG.view=u;return'msg';}return'home';}
-function unread(){return Object.values(MSG.un).reduce((a,b)=>a+b,0);}
+function phoneStart(){const n=k=>MSG.un[k]&&!bellOf(k).m,u=MSG.banner&&MSG.banner.who||(n('mates')?'mates':n('world')&&!n('dispatch')&&!n('recovery')?'world':n('recovery')?'recovery':n('dispatch')?'dispatch':null);if(u){told('tab');MSG.view=u;return'msg';}return'home';}
+function unread(){return Object.values(MSG.un).reduce((a,b)=>a+b,0)+KEPT.un;}
 function drawChat(){
   const M=MSG,who=M.view;if(M.un[who]){M.un[who]=0;M.dirty=true;}const ty=!!M.typing[who];if(ty!==M.ty){M.ty=ty;M.dirty=true;}if(!M.dirty)return;M.dirty=false;
   const mk=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e;};
-  const tabs=$('phWt');tabs.innerHTML='';for(const id in PALS){if(id==='world'&&!COOP.web||PALS[id].opts&&!MSG.th[id].length)continue;const p=PALS[id],b=mk('button',id===who?'on':'');b.dataset.pal=id;const i=mk('i','',p.i);i.style.background=p.col;const d=mk('div');d.append(mk('b','',p.name),mk('small','',p.sub));b.append(i,d);if(M.un[id])b.append(mk('em','',M.un[id]));tabs.append(b);}
+  const tabs=$('phWt'),ts=tabs.scrollTop;tabs.innerHTML='';for(const id in PALS){if(id==='world'&&!COOP.web||PALS[id].opts&&!MSG.th[id].length)continue;const p=PALS[id],b=mk('button',id===who?'on':'');b.dataset.pal=id;const i=mk('i','',p.i);i.style.background=p.col;const d=mk('div');d.append(mk('b','',p.name),mk('small','',p.sub));b.append(i,d);if(M.un[id])b.append(mk('em','',M.un[id]));if(bellOf(id).m){const q=mk('span','mut');q.innerHTML=bellSvg('m',14);q.title='Muted';b.append(q);b.setAttribute('aria-label',p.name+', muted');}tabs.append(b);}
+  /* lots of friends: two rows and a bit, and whoever you're talking to in sight */
+  tabs.scrollTop=ts;if(who!==M.tabOn){M.tabOn=who;const b=tabs.querySelector('.on');if(b&&(b.offsetTop<tabs.scrollTop||b.offsetTop+b.offsetHeight>tabs.scrollTop+tabs.clientHeight))tabs.scrollTop=b.offsetTop-6;}
   const l=$('phWm');l.innerHTML='';if(!M.th[who].length)l.append(mk('div','none',who==='recovery'?'Stuck, or out of fuel? They come out to you.':who==='world'?(BELLS.world==='off'?'Global chat is switched off.':'Nobody\'s said anything yet. Go on.'):who==='mates'?'Whoever you ride with, and anyone who rings you.':'No messages yet'));
   M.th[who].forEach((m,k)=>{const p=M.th[who][k-1];if(!p||p.h!==m.h&&p.me!==m.me&&!m.me)l.append(mk('div','when',m.h));if(m.n&&!m.me&&(!p||p.n!==m.n||p.h!==m.h)){const q=mk(m.w?'button':'div','nm',m.n);if(m.w){q.dataset.w=m.w;q.title='Mute '+m.n;}l.append(q);}l.append(mk('div',m.me?'bub me':'bub',m.s));});if(ty){const t=mk('div','bub ty');t.append(mk('i'),mk('i'),mk('i'));l.append(t);}
   const r=$('phWr');r.innerHTML='';optsFor(who).forEach((o,i)=>{const b=mk('button','');b.dataset.rep=i;b.append(mk('kbd','',i+1),document.createTextNode(o[0]));r.append(b);});

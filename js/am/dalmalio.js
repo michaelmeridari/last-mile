@@ -154,7 +154,7 @@ function dmHeights(r,g,L,fix){const pins=(fix||[]).slice(),st=r.cls==='street'||
   /* exactly level with the road it meets for as long as it's on it, and eased out of that over the next 45 m */
   for(const e of[0,1]){let i=e?r.n-1:0,d=0,at=null;const st_=e?-1:1;for(let k=0;k<6;k++){const j=i+st_*k,p=r.pts[j];if(!p)break;const m=heightOnDone(p.x,p.z,9);if(!m||!m.r.land||m.r.cls==='motorway'||m.d>m.r.half+1.2)break;d=m.y-h[j];h[j]=m.y;at=j;}if(at!==null)for(let j=at+st_;j>=0&&j<r.n;j+=st_){const u=Math.abs(r.pts[j].s-r.pts[at].s);if(u>45)break;h[j]+=d*smooth(45,0,u);}}r.pts.forEach((p,i)=>p.y=h[i]);dmLean(r);}
 const dmNat=(x,z)=>{const h=dmRaw(x,z);return x<DMB.x0+1500?lerp(natH(x,z),h,smooth(0,1500,x-DMB.x0)):h;};
-const dmRing=(name,c,R,y)=>{const pts=[];for(let k=0;k<=40;k++){const a=k/40*Math.PI*2;pts.push({x:c[0]+Math.cos(a)*R,z:c[1]+Math.sin(a)*R,y,lim:30,ped:false,br:false,t:y,k:0});}const r=dmAdd(dmMake(name,'roundabout',pts,{closed:true}));DMRND.push({x:c[0],z:c[1],y,R});return r;};
+const dmRing=(name,c,R,y)=>{const pts=[];for(let k=0;k<=40;k++){const a=k/40*Math.PI*2;pts.push({x:c[0]+Math.cos(a)*R,z:c[1]+Math.sin(a)*R,y,lim:30,ped:false,br:false,t:y,k:0});}const r=dmAdd(dmMake(name,'roundabout',pts,{closed:true}));DMRND.push({x:c[0],z:c[1],y,R});addPad(c[0],c[1],31,y-.26);return r;};      /* and level ground in the middle of it */
 /* a stretch of road r from sample a to b, as a road of its own */
 const dmPart=(r,a,b,o)=>{const q=Object.assign({},r,{pts:r.pts.slice(a,b+1).map(p=>({...p}))},o);remeasure(q);return q;};
 function dalmalioRoads(){

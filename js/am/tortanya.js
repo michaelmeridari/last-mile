@@ -166,6 +166,8 @@ const TTLINESR=[
   ['Curtain Trail','trail',[[-11.55,8.95],[-11.82,9.1],[-12.12,8.98],[-12.42,9.12],[-12.5,9.42],[-12.38,9.68],[-12.6,9.86],[-12.72,10.06],[-12.835,10.05]],50],
   ['Quemataya Trail','trail',[[-12.5,9.42],[-12.75,9.3],[-12.98,9.46],[-13.2,9.42],[-13.42,9.62],[-13.34,9.9],[-13.6,10.08],[-13.88,10.22],[-13.95,10.5],[-14.2,10.66],[-14.3,10.86],[-14.3,11.1],[-14.3,11.4],[-14.3,11.68]],50],
   ['Rangers\' Cut','trail',[[-6.95,4.28],[-6.74,4.14],[-6.48,3.98],[-6.2,3.94],[-5.92,3.92],[-5.6,4.04],[-5.32,4.02],[-5.12,4.1]],50],...THPATHS];
+/* how far the Hundred Planks hang down, u from -1 to 1 along them: they lie on the ground as far as the rim at each side, or the rim would swallow them */
+const ttSag=u=>{const t=clamp((u+.73)/1.33*2-1,-1,1);return 3.6*(1-t*t);};
 const TTRC={dust:{half:2.9,lim:20,pri:2.6,win:60,grade:.12},dirt:{half:3,lim:60,pri:2.4,win:60,grade:.11},trail:{half:1.3,lim:50,pri:2,win:40,grade:.16},plank:{half:1.25,lim:20,pri:2.1,win:40,grade:1}};
 const ttNat=(x,z)=>{const h=ttRaw(x,z);return x>-1500?lerp(natH(x,z),h,smooth(0,-1500,x)):h;};
 function ttMake(name,cls,pts,o){const rc=RC[cls],r=Object.assign({name,cls,pts,nv:true,land:'tortanya',half:rc.half,pri:rc.pri},o);remeasure(r);return r;}
@@ -186,7 +188,7 @@ function tortanyaRoads(){Object.assign(RC,TTRC);
   {const r=ttMake('T1','a',dmCurve([[e1.x/KM,-e1.z/KM],...TT_T1],STEP));ttBends(r,80);ttHeights(r,.05,360,[0,1,2,3].map(i=>({i,y:e1.y+sl*r.pts[i].s})));const m=20,t=dmPart(r,0,m),q=dmPart(r,m,r.n-1);t.taper=[RC.motorway.half,RC.a.half];t.wide=RC.motorway.half;t.pts.forEach(p=>p.lim=80);ttAdd(t);ttAdd(q);TTJ.t1=q;TTJ.taper=t;}
   const e2=E(a2,0);TTLINESR[0][2][0]=[e2.x/KM,-e2.z/KM];
   for(const[name,cls,line,lim]of TTLINESR){const st=cls==='trail'||cls==='plank'?4:cls==='b'?STEP:cls==='dust'?6:5,r=ttMake(name,cls,dmCurve(line,st));if(cls!=='b')r.noTraffic=true;ttBends(r,lim);
-    if(cls==='plank'){r.rope=true;const y=TTSITES.bridgeE.y+.2,n=r.n-1;r.pts.forEach((p,i)=>{const u=i/n*2-1;p.y=y-4.2*(1-u*u);p.t=p.y;p.br=i>0&&i<n;p.k=0;});}
+    if(cls==='plank'){r.rope=true;const y=TTSITES.bridgeE.y+.2,n=r.n-1;r.pts.forEach((p,i)=>{const u=i/n*2-1;p.y=y-ttSag(u);p.t=p.y;p.br=i>0&&i<n;p.k=0;});}
     else ttHeights(r,cls==='b'?.08:TTRC[cls].grade,cls==='b'?230:cls==='dirt'?130:cls==='dust'?120:64);ttAdd(r);TTJ[name]=r;}
   /* a small road begins at the edge of the bigger one it joins, not in the middle of it */
   for(const r of TTROADS){if(!['dust','dirt','trail'].includes(r.cls))continue;for(const e of[0,1]){const q=r.pts[e?r.n-1:0];let H=null;for(const o of TTROADS)if(o!==r&&o.half>r.half+.05&&!o.rope){let bi=-1,bd=o.half;for(let i=1;i<o.n;i++){const a=o.pts[i-1],b=o.pts[i];if(Math.abs(a.x-q.x)>16||Math.abs(a.z-q.z)>16)continue;const e=segDist(q.x,q.z,[a.x,a.z],[b.x,b.z]);if(e.d<bd&&!(i===1&&e.t===0||i===o.n-1&&e.t===1)){bd=e.d;bi=i;}}if(bi>=0&&(!H||bd<H.bd))H={o,bi,bd};}

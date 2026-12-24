@@ -255,7 +255,7 @@ function tyGroundAt(R,l,step){_ps_=l;_tyStep[0]=step;_tyGb=-1e9;_tyGs=null;for(c
 function tyMove(dt,live){const M=TYM;let R=M.R||TYR[0];
   if(M.sp){tySplashTick(dt);return;}
   const k=live&&!boardOpen&&!snek.on&&!TYM.lock,f=k?(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0):0,sd=k?(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0):0,mg=Math.hypot(f,sd)||1,go=f||sd;
-  let sp=keys['shift']&&!supWeak()?5:2.35;if(M.carry)sp=Math.min(sp,3.4);const c=Math.cos(FT.yaw),s=Math.sin(FT.yaw),wx=(-s*f+c*sd)/mg,wz=(-c*f-s*sd)/mg,gr=M.air<=0;
+  let sp=keys['shift']?5:2.35;if(M.carry)sp=Math.min(sp,3.4);const c=Math.cos(FT.yaw),s=Math.sin(FT.yaw),wx=(-s*f+c*sd)/mg,wz=(-c*f-s*sd)/mg,gr=M.air<=0;
   if(!gr&&go)sp=Math.max(sp,3.7);      /* a jump always carries you a good stride, whether you were running or not */
   const a=gr?17:8.5,g=1-Math.exp(-dt*a);if(gr||go){M.vx+=(wx*(go?sp:0)-M.vx)*g;M.vz+=(wz*(go?sp:0)-M.vz)*g;}else{M.vx*=Math.exp(-dt*1.2);M.vz*=Math.exp(-dt*1.2);}
   /* what you're standing on takes you with it */
