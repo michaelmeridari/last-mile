@@ -37,7 +37,7 @@ const mkeep=(k,v)=>{try{localStorage.setItem(k,v);}catch(_){}};
 #mkGo{flex:none;border:0;border-radius:12px;background:#ffb347;color:#1b1230;font:italic 900 20px Rubik,sans-serif;min-height:48px;padding:0 26px;cursor:pointer}#mkGo:hover{background:#ffc46f}
 #mkOv button:focus-visible,#mkOv input:focus-visible{outline:3px solid #fff;outline-offset:3px}#mkIn .c button:focus-visible{outline-offset:-2px}
 #startOv.fresh .coop>:nth-child(-n+8){display:none}
-@media(max-height:560px){#mkHead{padding:8px 16px 4px}#mkHead h2{font-size:21px}#mkIn{padding:4px 16px 8px;gap:12px 16px}#mkFoot{padding:6px 16px 8px}#mkGo{min-height:44px;font-size:17px;padding:0 18px}#mkFoot p{font-size:13px}#mkOv{grid-template-columns:minmax(190px,31%) 1fr}#mkIn .c i{height:16px}}
+@media(max-height:560px){#mkHead{padding:8px 16px 4px}#mkHead h2{font-size:21px}#mkIn{padding:4px 16px 8px;gap:12px 16px}#mkFoot{padding:6px 16px 8px}#mkGo{min-height:44px;font-size:17px;padding:0 18px}#mkFoot p{font-size:13px}#mkOv{grid-template-columns:minmax(190px,31%) 1fr}#mkIn .c i{height:16px}#mkIn .g button{min-height:38px}#mkIn .g button.sw{width:36px;min-height:36px}}
 @media(max-width:700px) and (orientation:portrait){#mkOv{grid-template-columns:1fr;grid-template-rows:34% 1fr}#mkIn .s{grid-column:1/-1}#mkIn .c{grid-template-columns:1fr}}`;document.head.appendChild(e);
  const o=document.createElement('div');o.id='mkOv';o.hidden=true;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','mkH');
  o.innerHTML='<div id="mkView"><div id="mkTurn"><button type="button" aria-label="Turn left">◂</button><button type="button" aria-label="Turn right">▸</button></div></div><div id="mkSide"><div id="mkHead"><h2 id="mkH" tabindex="-1"></h2><button type="button" id="mkX" aria-label="Close without changing anything">×</button></div><div id="mkIn"></div><div id="mkFoot"><p id="mkSay"></p><button type="button" id="mkGo"></button></div></div>';document.body.appendChild(o);
@@ -54,12 +54,12 @@ function mkGroup(id,label,L,get,set,o){o=o||{};const s=hmk('div','s'+(o.wide?' w
   for(const[v,name,c]of L){const b=hmk('button',c?'sw':o.cls||'');b.type='button';b._v=v;b._n=name;b.setAttribute('role','radio');if(c){b.style.setProperty('--c',c);b.setAttribute('aria-label',name);b.title=name;}else if(o.cards)o.cards(b,v);else b.textContent=name;
     b.onclick=()=>{set(v);mkLook(o.view||'jacket');mkMark();};g.append(b);}
   if(o.name)h.append(n);s.append(h,g);s._mark=mark;$('mkIn').append(s);return s;}
-const mkMark=()=>{for(const s of $('mkIn').children)if(s._mark)s._mark();};
+const mkMark=()=>{for(const s of $('mkIn').children)if(s._mark)s._mark();if(MKR.mode==='new')$('mkSay').textContent='From '+LANDS[MKR.d.nat].name+', waking up in '+natOf(MKR.d.nat).town+'. You can change all of this later, at any town hall.';};
 const mkRGB=c=>{const q=new THREE.Color(c[0],c[1],c[2]);return'#'+q.getHexString();};
 function openMaker(mode){if(MKR.on||ST.on)return;const I=$('mkIn'),look=LOOK.slice(),D=MKR.d={name:COOP.name,look,col:COOP.col,plate:PLNAME.on,nat:NATION},hex=c=>'#'+c.toString(16).padStart(6,'0'),put=(i,v)=>{D.look=D.look.slice();D.look[i]=v;};
   Object.assign(MKR,{on:true,mode,view:'',t:performance.now()});mkLook('jacket');MKR.yaw=.35;I.textContent='';for(const k in keys)keys[k]=false;if(started)boardOpen=true;try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}
   $('mkH').textContent=mode==='new'?'Who\'s riding, then?':mode==='mirror'?'The mirror':'Your courier';$('mkGo').textContent=mode==='new'?'That\'s me':'Keep it';
-  $('mkSay').textContent=mode==='new'?'You can change all of this later, at any town hall.':mode==='mirror'?'It\'s an honest mirror. Hats are off, for the sake of the hair.':'Citizen of '+LANDS[NATION].name+'. That\'s changed at a town hall, with a stamp.';
+  $('mkSay').textContent=mode==='new'?'':mode==='mirror'?'It\'s an honest mirror. Hats are off, for the sake of the hair.':'Citizen of '+LANDS[NATION].name+'. That\'s changed at a town hall, with a stamp.';
   {const s=hmk('div','s'),l=hmk('label','h','Name'),i=hmk('input');i.id=l.htmlFor='mkName';i.type='text';i.maxLength=14;i.autocomplete='off';i.spellcheck=false;i.placeholder='What shall we call you?';i.value=D.name;i.oninput=()=>{D.name=cleanName(i.value);mkMark();};i.onfocus=()=>mkLook('jacket');s.append(l,i);I.append(s);}
   mkGroup('sex','You are',[[0,'Man'],[1,'Woman']],()=>D.look[0],v=>put(0,v));
   mkGroup('skin','Skin',[1,0,2,3,4,5].map(i=>[i,SKINS[i][0],mkRGB(SKINS[i].slice(1))]),()=>D.look[12],v=>put(12,v),{name:1,view:'cut'});
@@ -76,7 +76,7 @@ function openMaker(mode){if(MKR.on||ST.on)return;const I=$('mkIn'),look=LOOK.sli
   /* on a phone, going straight to the name would throw the keyboard up over everything */
   (mode==='new'&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?$('mkName'):$('mkH')).focus({preventScroll:true});}
 function shutMaker(){if(!MKR.on)return;MKR.on=false;$('mkOv').hidden=true;if(ST.R){$('stView').prepend(ST.R.r.domElement);ST.R.key='';ST.R.r.setSize(1,1,false);}
-  if(MKR.mode==='mirror'&&HALLK.H)hallReg(MKR.said||'"That\'s you, then. We thought so."');else if(started)closeBoard();else $('go').focus({preventScroll:true});MKR.said='';}
+  if(MKR.mode==='mirror'&&HALLK.H)hallReg(MKR.said||'"That\'s you, then. We thought so."');else if(started)closeBoard();else{$('go').focus({preventScroll:true});$('go').scrollIntoView({block:'nearest'});}MKR.said='';}
 /* keep the draft */
 function makerDone(){const D=MKR.d,n=cleanName(D.name);if(n){COOP.name=n;mkeep('lm-name',n);}
   if(D.look[12]!==LOOK[12]){for(const k in _gripG)delete _gripG[k];if(fpHands)fpHands.build=-1;if(BATHME){scene.remove(BATHME);BATHME=null;}}      /* hands made earlier are the wrong colour now */
