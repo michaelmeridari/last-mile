@@ -499,7 +499,7 @@ function slipPiece(r,i0,i1){const P=r.pts,O=farOrg(P[i0]),pos=[],rd=[],H=r.half,
 /* a road's own tarmac, but not where it lies on a bigger road's: the big one's lines go straight through, and a lane's muddy edges stop at it */
 function tarPiece(r,P,i0,i1){const mat=ROADMATS[r.mat||r.cls],H=r.half,C=[];let any=false;for(let i=i0+1;i<=i1;i++){const A=P[i-1],B=P[i],cs=[],seen=new Set();
     for(const p of[A,B]){const l=NG.get(Math.floor(p.x/NG_S)+','+Math.floor(p.z/NG_S))||[];for(let k=0;k<l.length;k+=2){const o=l[k],j=l[k+1];if(o===r||o.pri<=r.pri||o.tunnel||o.noMesh||o.cls==='roundabout'||o.cls==='slip'||stony(o)||o.stub&&(j-1>=o.stub[1]||j<=o.stub[0]))continue;const c=o.pts[j-1],d=o.pts[j];if(seen.has(c))continue;seen.add(c);
-      const w=o.half-.05;if(Math.min(c.x,d.x)-w>Math.max(A.x,B.x)+H||Math.max(c.x,d.x)+w<Math.min(A.x,B.x)-H||Math.min(c.z,d.z)-w>Math.max(A.z,B.z)+H||Math.max(c.z,d.z)+w<Math.min(A.z,B.z)-H)continue;
+      const w=o.half-.15;if(Math.min(c.x,d.x)-w>Math.max(A.x,B.x)+H||Math.max(c.x,d.x)+w<Math.min(A.x,B.x)-H||Math.min(c.z,d.z)-w>Math.max(A.z,B.z)+H||Math.max(c.z,d.z)+w<Math.min(A.z,B.z)-H)continue;
       const q=segDist((c.x+d.x)/2,(c.z+d.z)/2,[A.x,A.z],[B.x,B.z]);if(Math.abs((c.y+d.y)/2-lerp(A.y,B.y,q.t))>.6)continue;cs.push([c,d,w]);}}
     if(cs.length)any=true;C.push(cs);}
   if(!any)return ribbon(P,i0,i1,-H,H,.04,mat,true);
