@@ -12,7 +12,7 @@ const gdState=()=>GDR.n?[GDR.n,GDR.mask]:null;
 function gdHeard(a){if(!Array.isArray(a))return;const n=Math.floor(num(a[0],0,1e9,0)),m=Math.floor(num(a[1],0,2**20,0));if(n>GDR.n||n===GDR.n&&m>GDR.mask){GDR.n=n;GDR.mask=m;gdKeep();}}
 /* one leaf, its hinge at x 0, boarded, with a brace across the face that shows when it's shut (+z) */
 function gdLeaf(W,H,col,grip){const p=new GB(),C=new THREE.Color(col),D=C.clone().multiplyScalar(.78),E=C.clone().multiplyScalar(1.14),n=Math.max(4,Math.round(W/.17));
-  for(let k=0;k<n;k++)p.box(k*W/n+.004,.05,-.02,(k+1)*W/n-.004,H,.02,C.clone().multiplyScalar(.93+.14*hash2(k,7)),true);p.box(.002,.06,-.014,W-.002,H-.01,.014,D,true);
+  for(let k=0;k<n;k++)p.box(k*W/n+.004,.05,-.02,(k+1)*W/n-.004,H,.02,C.clone().multiplyScalar(.93+.14*hash2(k,7)),true);p.box(-.001,.06,-.014,W+.001,H-.01,.014,D,true);
   for(const y of[.16,H-.32])for(const s of[-1,1])p.box(.02,y,s*.028-.012,W-.02,y+.15,s*.028+.012,E,true);
   p.quad([.04,.31,.036],[.20,.31,.036],[W-.04,H-.32,.036],[W-.20,H-.32,.036],E);for(const y of[.20,H-.28])p.box(0,y,.036,Math.min(W*.6,.42),y+.05,.046,0x24262a,true);
   if(grip)for(const s of[-1,1]){const x=grip>0?W-.10:.10;p.box(x-.03,1.0,s*.045-.012,x+.03,1.26,s*.045+.012,0x24262a,true);p.box(x-.02,1.03,s*.075-.012,x+.02,1.23,s*.075+.012,0x24262a,true);}
