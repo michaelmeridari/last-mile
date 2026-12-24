@@ -7,13 +7,13 @@
      updateAlpacas(dt,live)   from updateAlpFarm: walks them about, two or three close to you with every joint, the rest in two draws
    One that's been shorn stays shorn for a day (lm-alpacas in this browser; your mate hears it as key AP). */
 const APKS=[
-  {n:'Edelweiss',s:1.02,f:[.86,.80,.71],m:[.56,.46,.42],p:[.90,.80,.71],tip:[.93,.895,.82],deep:[.66,.59,.48],inn:[1,.98,.93]},
-  {n:'Karamell',s:.98,f:[.74,.53,.33],m:[.33,.22,.16],p:[.80,.62,.45],tip:[.80,.60,.38],deep:[.40,.26,.15],inn:[.96,.83,.64]},
+  {n:'Edelweiss',s:1.02,f:[.72,.665,.58],m:[.56,.46,.42],p:[.74,.65,.575],tip:[.745,.71,.64],deep:[.50,.445,.36],inn:[.84,.82,.76]},
+  {n:'Karamell',s:.98,f:[.74,.53,.33],m:[.33,.22,.16],p:[.80,.62,.45],tip:[.70,.50,.30],deep:[.40,.26,.15],inn:[.96,.83,.64]},
   {n:'Haselnuss',s:1.0,f:[.33,.185,.115],m:[.13,.085,.07],p:[.46,.31,.22],tip:[.37,.205,.125],deep:[.15,.08,.05],inn:[.62,.42,.28]},
   {n:'Nebel',s:1.04,f:[.50,.50,.52],m:[.24,.23,.24],p:[.60,.57,.56],tip:[.58,.58,.60],deep:[.27,.27,.29],inn:[.82,.82,.84]},
   {n:'Rabe',s:.99,f:[.105,.095,.10],m:[.06,.055,.06],p:[.22,.19,.185],tip:[.125,.112,.118],deep:[.04,.034,.038],inn:[.30,.25,.23]},
-  {n:'Flickerl',s:.94,f:[.86,.80,.71],m:[.30,.20,.16],p:[.90,.80,.71],tip:[.92,.88,.80],deep:[.62,.55,.45],inn:[1,.97,.91],pat:[.36,.20,.115],spot:(x,y,z,K)=>x>.012&&y>-.02&&y<.12&&z<.02&&z>-.10?1:0},
-  {n:'Honig',s:.90,f:[.84,.68,.46],m:[.45,.33,.25],p:[.88,.74,.56],tip:[.89,.74,.50],deep:[.52,.38,.22],inn:[1,.93,.78]},
+  {n:'Flickerl',s:.94,f:[.72,.665,.58],m:[.30,.20,.16],p:[.74,.65,.575],tip:[.735,.695,.62],deep:[.48,.42,.34],inn:[.84,.80,.74],pat:[.36,.20,.115],spot:(x,y,z,K)=>x>.012&&y>-.02&&y<.12&&z<.02&&z>-.10?1:0},
+  {n:'Honig',s:.90,f:[.72,.57,.38],m:[.45,.33,.25],p:[.74,.62,.46],tip:[.735,.60,.395],deep:[.44,.32,.185],inn:[.84,.77,.63]},
   {n:'Zimt',s:1.01,f:[.56,.30,.17],m:[.20,.12,.09],p:[.66,.44,.30],tip:[.60,.315,.165],deep:[.26,.12,.065],inn:[.84,.58,.40]}];
 const APK={ok:false,L:[],up:false,im:null,im2:null,S:null,t:0,hum:5,sent:0,on:false,pet:null,near:[]};
 /* colours for the ones in the distance: the fleece for the most part, with a mark for the patchy one */
@@ -22,7 +22,7 @@ APKS.forEach((o,i)=>{o.kind='apk'+i;FL_KINDS[o.kind]=flAlpKind(o);});
 const apLo=bare=>flGeo(()=>{const C=FL_ALP,p=new GB(),J=[],r=mulberry(6),W=new THREE.Color(1,1,1),SK=new THREE.Color(1.05,1,.95),K=new THREE.Color(.05,.045,.05),MZ=new THREE.Color(.46,.42,.42),n=16,m=16;let jt=[0,0,0,1];const J_=(...a)=>{while(J.length<p.k*4)J.push(...jt);jt=a;},wool=(c,x,y,z)=>c.copy(bare?SK:W).multiplyScalar(.80+.26*vnoise(x*15+40,z*15+y*11));const c0=new THREE.Color();
   for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const a=i/n*Math.PI*2-Math.PI,q=C.pt(a,j/m,bare?0:(.075+.022*vnoise(i*1.3,j*1.1))*Math.sin(Math.PI*Math.min(1,j/m+.12)));wool(c0,...q);p.v(...q,...C.norm(a,j/m),c0);if(i&&j){const o=j*(n+1)+i,e=n+1;p.i.push(o-e-1,o-e,o-1,o-e,o,o-1);}}
   const bl=(x,y,z,a,b,c,C_,rx,rz)=>p.geo(new THREE.SphereGeometry(1,10,7),typeof C_==='function'?C_:(q,X,Y,Z)=>q.copy(C_).multiplyScalar(.86+.2*vnoise(X*30+9,Z*30+Y*22)),new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx||0,0,rz||0)).multiply(new THREE.Matrix4().makeScale(a,b,c)).setPosition(x,y,z));
-  if(!bare)for(let i=0;i<34;i++){const a=(r()-.5)*4.2,v=.08+.86*r();bl(...C.pt(a,v,.018),.085,.075,.085,wool);}bl(0,1.0,.47,.045,.11,.05,wool,-.5);
+  if(!bare)for(let i=0;i<34;i++){const a=(r()-.5)*4.2,v=.08+.86*r();bl(...C.pt(a,v,.002),.092,.084,.092,wool);}bl(0,1.0,.47,.045,.11,.05,wool,-.5);
   J_(1,1.02,-.29,1);const N0=[0,.98,-.24],N1=[0,1.52,-.43];for(let i=0;i<6;i++){const q=t=>[0,lerp(N0[1],N1[1],t),lerp(N0[2],N1[2],t)-.02*Math.sin(t*3.14)],w=t=>lerp(bare?.125:.150,.090,t);p.tube(q(i/6-.012),q((i+1)/6+.012),w(i/6),w((i+1)/6),11,_gc.set(0xffffff).multiplyScalar(.86+.10*(i%2)).clone());}
   bl(0,1.550,-.505,.062,.070,.105,W,.2);bl(0,1.512,-.600,.037,.038,.050,(q,X,Y,Z)=>q.copy(W).lerp(MZ,smooth(-.58,-.625,Z)),.15);bl(0,1.625,-.462,.082,.072,.088,wool);for(let i=0;i<7;i++)bl((r()-.5)*.09,1.655+r()*.03,-.47-.05*r(),.036,.036,.036,wool);
   for(const s of[-1,1]){bl(s*.040,1.700,-.430,.018,.070,.016,W,.1,s*-.15);bl(s*.050,1.565,-.548,.0155,.0185,.0200,K);bl(s*.062,1.573,-.555,.0032,.0032,.0032,new THREE.Color(3,3,3));bl(s*.016,1.512,-.642,.006,.005,.006,K);}
@@ -32,7 +32,7 @@ const apMat=()=>worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:
    if(aJ.x>1.5){float s=sin(iA.z+(aJ.x>2.5?3.1416:0.)),c=max(0.,cos(iA.z+(aJ.x>2.5?3.1416:0.))),a=s*.42*iA.w,l=max(0.,aJ.y-transformed.y);vec2 d=vec2(transformed.y-aJ.y,transformed.z-aJ.z);transformed.y=aJ.y+d.x*cos(a)-d.y*sin(a)+c*iA.w*l*.14;transformed.z=aJ.z+d.x*sin(a)+d.y*cos(a);transformed.y*=mix(1.,.20,lie);transformed.z=mix(transformed.z,aJ.z+d.y+aJ.w*l*-.35,lie);transformed.x*=mix(1.,1.35,lie);}
    else{if(aJ.x>.5){float a=-iA.x*1.62-iB.z,t=iA.y,k=smoothstep(aJ.y-.06,aJ.y+.22,position.y);a*=k;t*=k;vec2 d=vec2(transformed.y-aJ.y,transformed.z-aJ.z);transformed.y=aJ.y+d.x*cos(a)-d.y*sin(a);transformed.z=aJ.z+d.x*sin(a)+d.y*cos(a);vec2 e=vec2(transformed.x,transformed.z-aJ.z);transformed.x=e.x*cos(t)+e.y*sin(t);transformed.z=aJ.z-e.x*sin(t)+e.y*cos(t);}
      transformed.y-=lie*.67;transformed.y+=abs(sin(iA.z))*iA.w*.012;}}`,
-  frag:'varying vec3 vO,vTc;varying float vPt;',color:'float lum=diffuseColor.g;diffuseColor.rgb*=vTc;if(vPt>.5){vec2 q=vec2(atan(vO.x,vO.y-.94)*.2,vO.z+.44);float k=smoothstep(.42,.62,sin(q.x*7.+1.3+1.1*sin(q.y*5.3))+sin(q.y*8.1+.6+1.3*sin(q.x*6.1)));k*=step(.55,vO.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.20,.115)*lum,k);}'});
+  frag:'varying vec3 vO,vTc;varying float vPt;',color:'{float a=atan(vO.x,vO.y-.94);vec2 f=vO.y>1.18?vec2(atan(vO.x,vO.z+.36)*.1,vO.y):vec2(a*.2,vO.z);float w=step(.62,vO.y);diffuseColor.rgb*=mix(1.,.62+.36*vn(f*34.)+.34*vn(f*95.+vn(f*34.)*3.),w);}float lum=diffuseColor.g;diffuseColor.rgb*=vTc;if(vPt>.5){vec2 q=vec2(atan(vO.x,vO.y-.94)*.2,vO.z+.44);float k=smoothstep(.42,.62,sin(q.x*7.+1.3+1.1*sin(q.y*5.3))+sin(q.y*8.1+.6+1.3*sin(q.x*6.1)));k*=step(.55,vO.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.20,.115)*lum,k);}'});
 if(AF.ok){const Y=AF.y,rot=AF.rot,W=AF.W,A=AF.alp,H=AF.hut,[su,sv]=AF.shed,at={land:'norvale',x:W(8,30)[0],z:W(8,30)[1],r:900,must:220},LT=0x8a6846,WD=0x6b4529,DK=0x4a3020,SN2=0xcfd8e6;
   APKS.forEach((o,i)=>{const[u,v]=apSpot(i,0),[x,z]=W(u,v),a=[x,groundH(x,z),z,i*2.4,o.s];Object.assign(a,{i,o,kind:o.kind,u,v,tu:u,tv:v,sp:0,ph:i,lie:0,gz:0,tn:0,nd:0,amp:0,bl:2+i,fk:0,seed:i*7.3+1,rig:null,act:null,ear:0,lean:0,lid:0,bend:0,tilt:0,yaw:0});a.yaw=a[3];APK.L.push(a);});
   APK.L.shorn=new Map();try{const o=JSON.parse(localStorage.getItem('lm-alpacas')||'[]');if(Array.isArray(o))for(const q of o)if(Array.isArray(q)&&APK.L[q[0]]&&Date.now()-q[1]<96e4&&q[1]<=Date.now()+1e3){APK.L.shorn.set(q[0],1);APK.L[q[0]].cutAt=q[1];}}catch(_){}
@@ -118,7 +118,7 @@ function updateAlpacas(dt,live){const L=APK.L,S=APK.S;if(!APK.up||!L.length)retu
     if(a.fk<=0&&Math.random()<dt*.2)a.fk=.5;a.fk=Math.max(0,a.fk-dt);
     a.gz=e(a.gz,gz,2);a.tn=e(a.tn,tn,3);a.nd=e(a.nd,nd,4);a.amp=e(a.amp,ap,6);a.ph+=a.sp*dt*4.6;a.ear=e(a.ear,ear,4);a.lean=e(a.lean,lean,3);a.lid=A?e(a.lid,lid,3):lid;a.bend=e(a.bend,bend,3);a.tilt=e(a.tilt,tilt,3);a.d2=Math.hypot(x-c[12],z-c[14]);});
   /* the near ones with every joint, the rest from two meshes */
-  const N=GFX.q>=2?3:2,by=L.filter((a,i)=>!gone.has(i)).sort((p,q)=>(p.act?-9:0)+p.d2-(p.rig?1.2:0)-((q.act?-9:0)+q.d2-(q.rig?1.2:0)));const want=new Set(by.slice(0,N).filter(a=>a.d2<(a.rig?13:11.5)||a.act));for(const a of L)if(!!a.rig!==want.has(a))apRig(a,want.has(a));
+  const N=GFX.q>=2?4:2,by=L.filter((a,i)=>!gone.has(i)).sort((p,q)=>(p.act?-9:0)+p.d2-(p.rig?1.2:0)-((q.act?-9:0)+q.d2-(q.rig?1.2:0)));const want=new Set(by.slice(0,N).filter(a=>a.d2<(a.rig?13:11.5)||a.act));for(const a of L)if(!!a.rig!==want.has(a))apRig(a,want.has(a));
   let n=0,m=0;L.forEach((a,i)=>{if(gone.has(i))return;if(a.rig){apPose(a);return;}const b=sh.has(i),im=b?APK.im2:APK.im,k=b?m++:n++;_uo.position.set(a[0],a[1],a[2]);_uo.rotation.set(0,a.yaw,0);_uo.scale.setScalar(a[4]);_uo.updateMatrix();im.setMatrixAt(k,_uo.matrix);im.geometry.attributes.iA.setXYZW(k,a.gz,a.tn,a.ph,a.amp);im.geometry.attributes.iB.setXYZW(k,smooth(0,1,a.lie),a.o.pat?1:0,-a.nd,0);im.geometry.attributes.iC.setXYZ(k,...(b?a.o.p:a.o.tip));im.geometry.attributes.iD.setXYZ(k,...a.o.tip);});
   for(const[im,k]of[[APK.im,n],[APK.im2,m]]){im.count=k;im.instanceMatrix.needsUpdate=im.geometry.attributes.iA.needsUpdate=im.geometry.attributes.iB.needsUpdate=im.geometry.attributes.iC.needsUpdate=im.geometry.attributes.iD.needsUpdate=true;}
   /* humming about it */
