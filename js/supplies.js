@@ -21,7 +21,7 @@ const SUPEAT=[[/breakfast/i,80,50],[/iced coffee|coffee over ice/i,14,30],[/flat
  const s0=sleepIn;sleepIn=function(till){const h=W.hour,d=W.day;s0(till);setTimeout(()=>{if(W.hour!==h||W.day!==d){SUP.f=Math.max(SUP.f,till?45:85);SUP.w=Math.max(SUP.w,till?55:90);supKeep();}},700);};}
 const supWord=()=>{const f=SUP.f,w=SUP.w,l=Math.min(f,w);return l<=0?(f<w?'Starving':'Parched'):l<25?(f<w?'Hungry':'Thirsty'):l<55?'Could manage something':'Well looked after';};
 /* have you got it to hand? By the bike, or on you if there's a proper bag on your back */
-const supNear=()=>P.foot?Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)<4||(LOOK[11]||0)>1:P.v<1;
+const supNear=()=>P.foot?Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)<4||(LOOK[11]||0)>1||restHere():P.v<1;      /* restHere: at a picnic table with the bike in the bay (rests.js) */
 function supEat(k){const n=k==='e'?SUP.e:SUP.d;if(!n){toast(k==='e'?'The sandwich tin is empty':'No water left','Cafés and garages sell both');return false;}
   if(!supNear()){toast(P.foot?'It\'s in the panniers, with the bike':'Stop first','A proper backpack would let you carry it');return false;}
   if((k==='e'?SUP.f:SUP.w)>92){toast(k==='e'?'You couldn\'t manage another bite':'Any more and you\'ll slosh');return false;}
