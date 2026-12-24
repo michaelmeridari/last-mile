@@ -211,7 +211,7 @@ function updateRide(){
 function jumpToMate(){
   const m=[...COOP.mates.values()][0];if(!m){toast('No riding mate here yet');return;}
   const w=!!m.s.foot&&isFinite(m.fx)&&Math.hypot(m.fx-m.x,m.fz-m.z)>80,X=w?m.fx:m.x,Z=w?m.fz:m.z;   /* walked, paddled or been driven off from their bike: it's them you're after */
-  if(visaBars(X,Z)){const L=LANDS[landOf(X,Z)];toast(m.name+' is over in '+L.name,L.closed||'You need a visa of your own. The embassy\'s in Aldbury');return;}
+  if(visaBars(X,Z)){const L=LANDS[landOf(X,Z)];toast(m.name+' is over in '+L.name,L.closed||'You need a visa of your own. '+((visaPlace(L.k)||{say:'The embassy in Aldbury does them'}).say));return;}
   if(P.job){toast('Not with a parcel on board','Deliver it first');return;}if(P.v>2){toast('Stop first');return;}
   const d=Math.hypot(X-bodyX(),Z-bodyZ());if(d<60){toast(m.name+' is right here');return;}
   if(w){let b=null,bd=1e12;for(const r of ROADS){if(r.rope||r.tunnel||r.cls==='pad'||r.noride)continue;const p0=r.pts[r.n>>1];if(Math.hypot(p0.x-X,p0.z-Z)-r.len>Math.sqrt(bd))continue;for(let i=2;i<r.n-2;i+=2){const p=r.pts[i],q=(p.x-X)**2+(p.z-Z)**2;if(q<bd){bd=q;b=p;}}}

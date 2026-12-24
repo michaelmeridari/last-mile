@@ -23,7 +23,7 @@ const HALLINFO={
    {t:'The Velvet Gasket',w:'Dancing, after dark',s:'Aldbury\'s nightclub. Dance, or ask Roz for a go on the decks.',icon:'club',find:/^The Velvet Gasket/},
    {t:'Vesuvia\'s',w:'Pizza, and a job if you\'re quick',s:'Eat one, or roll up your sleeves and make them. Vee will tell you what she thinks either way.',icon:'pizza',find:/^Vesuvia/},
    {t:'The train to Norvale',w:'From Larch Cross, under a mountain',s:'Larch Cross to Varnholt on the Marmot Line, with your bike in the van. Get your visa sorted first.',icon:'station',find:/^Larch Cross Station/}]},
- norvale:{get:'You need a visa: from the embassy in Aldbury, or the small offices at the border and Larch Cross station. Then the N1, or the train.',map:'Norvale',motto:'mostly up, then down again',
+ norvale:{get:'You need a visa: from this desk, any embassy, or the small offices at the border and Larch Cross station. Then the N1, or the train.',map:'Norvale',motto:'mostly up, then down again',
   hello:'"Welcome! You made it up the hairpins. Sit, breathe. The air is free, we have plenty."',
   away:'"Norvale? Take a jumper. Take two. And be polite to the cows, they\'re consulted on planning."',
   tip:'"All of these are worth it. Some of them are uphill. All right, all of them are uphill."',

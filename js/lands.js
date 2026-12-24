@@ -148,7 +148,7 @@ function landHold(x,z,m,who){for(const L of LANDX){if(L.inland)continue;const li
 /* what's said when you come up against one of them. true if there was something to say */
 function landTold(p,x,z){const L=p&&p.land;if(p&&p.from){const out=atLocal(p,x,z)[1]<0,B=LANDS[p.from.toLowerCase()];
     if(!L){toast('Yunhai border: opens soon','"They\'re still sweeping the other side. They\'re very thorough about it."');return true;}
-    if(!out&&B&&B.k==='norvale'&&!visaOk()){toast('Officer','"Norvale still wants a visa, even round the back. The embassy\'s in Aldbury, and there\'s an office at Norvale\'s own border."');return true;}
+    if(!out&&B&&B.k==='norvale'&&!visaOk()){toast('Officer','"Norvale still wants a visa, even round the back. I do them here: press E."');return true;}
     if(!landReady(out?L.k:B.k)){toast('Officer','"One moment. They\'re just opening up on the other side."');return true;}return true;}
   if(L&&LANDX.includes(L)){if(!landOpenTo(L)){toast('Officer',L.closed||'"'+L.name+' isn\'t open to you yet."');return true;}
     if(!landReady(L.k)){toast('Officer','"One moment, please. They\'re just opening up on the other side."');return true;}return true;}
