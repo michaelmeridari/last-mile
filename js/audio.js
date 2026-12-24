@@ -192,7 +192,7 @@ function updateAudio(dt,thr,gear,frac,live,refuel){
     audio.f.frequency.setTargetAtTime(400+thr*900+P.v*8,t,.08);audio.g.gain.setTargetAtTime(eng*(.035+thr*.05),t,.1);
   }
   set('wind-loop',.7*Math.pow(clamp(P.v/58,0,1),1.6));
-  set('rain-loop',(landOf(P.pos.x,P.pos.z)==='norvale'?0:.5)*W.rain*(P.inside?.35:1));
+  set('rain-loop',(landOf(P.pos.x,P.pos.z)==='norvale'?0:.5)*W.rain*(P.inside?.35:CPK.down?.2:1));
   set('fuel-pump',refuel?.5:0);
   updateRadio(dt);
   if(radio.g)radio.g.gain.setTargetAtTime(VOL.radio*1.5*(P.foot?.8:1-.2*clamp(P.v/58,0,1))*clubHush()*cineHush(),t,.2);

@@ -367,8 +367,8 @@ HPLANS.tower=()=>{const W=[11,0],HALL=[5,0xe2d8c4],HD=[4,0x3e4f5a],M=[12,0xdcd3c
     b.at(3.28,0,-4.75,-Math.PI/2).st(7);b.box(-.6,.40,.02,.6,.45,.40,0x7c5232,true);for(const q of[-.5,.5])b.box(q-.03,0,.06,q+.03,.40,.36,0x2b2b2e);b.m=null;b.solids.push([2.86,3.3,-5.35,-4.15]);for(const x of[-1.7,1.7]){b.st(9);b.box(x-.3,2.80,-4.95,x+.3,2.9,-4.45,0xb08a4a);b.st(6);b.box(x-.26,2.785,-4.91,x+.26,2.80,-4.49,0xffe7bd,true);}};
   return{seed:.62,wallC:0xc4bba8,wallS:0,lifts:true,levels:[
    {y:.12,ch:4.1,amb:0x8f8876,lampC:0xffe2b6,rooms:[{x0:-10.7,x1:10.7,z0:-6.1,z1:8.7,floor:M,wall:[5,0xe6dcc6],dado:[4,0x3e4f5a],ceil:0xf4eee0}],
-    walls:[{ax:'x',at:8.85,a:-10.7,b:10.7,ea:.3,eb:.3,out:1,y0:-1,top:4.4,h:[{a:-1.5,b:1.5,y0:0,y1:2.7,k:'gap'},{a:-9.9,b:-6.2,y0:.45,y1:3.5,k:'glass'},{a:-5.8,b:-2.1,y0:.45,y1:3.5,k:'glass'},{a:2.1,b:5.8,y0:.45,y1:3.5,k:'glass'},{a:6.2,b:9.9,y0:.45,y1:3.5,k:'glass'}].map(h=>({...h,fc:0x3e4f5a}))},
-      {ax:'z',at:-10.85,a:-9,b:8.7,out:-1,y0:-1,top:4.4},{ax:'z',at:10.85,a:-9,b:8.7,out:1,y0:-1,top:4.4},{ax:'x',at:-8.85,a:-11,b:11,out:-1,y0:-1,top:4.4},...shaft(0)],
+    walls:[{ax:'x',at:8.85,a:-10.7,b:10.7,ea:.3,eb:.3,out:1,y0:-.4,top:4.4,h:[{a:-1.5,b:1.5,y0:0,y1:2.7,k:'gap'},{a:-9.9,b:-6.2,y0:.45,y1:3.5,k:'glass'},{a:-5.8,b:-2.1,y0:.45,y1:3.5,k:'glass'},{a:2.1,b:5.8,y0:.45,y1:3.5,k:'glass'},{a:6.2,b:9.9,y0:.45,y1:3.5,k:'glass'}].map(h=>({...h,fc:0x3e4f5a}))},
+      {ax:'z',at:-10.85,a:-9,b:8.7,out:-1,y0:-.4,top:4.4},{ax:'z',at:10.85,a:-9,b:8.7,out:1,y0:-.4,top:4.4},{ax:'x',at:-8.85,a:-11,b:11,out:-1,y0:-.4,top:4.4},...shaft(0)],
     zones:[[-10.7,10.7,-6.2,9.0],...cars],solid:carSolid,lamps:[[-6.5,2.7,-2.5,1.3],[6.5,2.7,-2.5,1.3],[-6.5,2.7,4.5,1.3],[6.5,2.7,4.5,1.3],[0,2.7,-4.0,1.3],[0,2.7,1,1.2],[0,2.7,6.0,1.1],[-9.6,1.8,-.5,.7]],
     spots:[{k:'concierge',x:6.6,z:-1.1,r:2.2}],furnish:furnishLobby},
    {y:Y1,ch:2.9,rooms:[{x0:-3.3,x1:3.3,z0:-6.1,z1:-3.3,floor:[3,0x4a4038],wall:HALL,dado:HD},{x0:-5.6,x1:-.2,z0:-3.3,z1:8.7,floor:[1,0x9a7450],wall:W},{x0:-10.7,x1:-5.6,z0:-3.3,z1:-.1,floor:[2,0x8fa0a4],wall:BATH},{x0:-10.7,x1:-5.6,z0:-.1,z1:8.7,floor:[3,0xb3a690],wall:W}],
@@ -401,7 +401,8 @@ HPLANS.tower=()=>{const W=[11,0],HALL=[5,0xe2d8c4],HD=[4,0x3e4f5a],M=[12,0xdcd3c
       HF.bed(b,-10.68,4.5,Math.PI/2,0x7c2f2a,{w:1.0,wood:0x3a2a20});HF.wardrobe(b,-7.4,.48,0,0x4a3a30,1.5);HF.rug(b,-8.7,-5.2,2.6,6.6,0xe6dcc6,0x3e4f5a);HF.sofa(b,-5.0,8.1,Math.PI,0xd8c4a4,.55);HF.table(b,-7.3,8.25,.8,.32,0x3a2a20,[[0,-.6,Math.PI]]);HF.lamp(b,-6.6,4.5,2.3,3.0,0xe6dfce);
       HF.bath(b,-9.2,.3,Math.PI,true);HF.shower(b,-10.2,-3.18,0);HF.basin(b,-8.6,-3.18,0,0x3a2a20);HF.basin(b,-7.6,-3.18,0,0x3a2a20);HF.loo(b,-6.2,-3.18,0);b.plant(-6.6,-.1,1.1,r);HF.lamp(b,-7.4,-1.4,2.4,3.0,0xb8bcc2);
       HF.pic(b,g,3,1.5,-1.9,1.75,-3.18,0);HF.pic(b,g,racePic(4),1.1,-3.92,1.75,.1,Math.PI/2);HF.helmet(b,4.95+.15,.52,4.2,0xe6dcc0);
-      balcony(e,-10.75,10.75);HX.bistro(e,-2.2,10.5,b);HX.lounger(e,6.2,10.5,b);HX.lounger(e,8.6,10.5,b);HX.tubs2(e,-10.1,10.5,6);HX.tubs2(e,2.6,10.6,3);b.solids.push([-10.5,-6.3,10.3,10.9],[2.3,4.4,10.4,11]);}}],
+      balcony(e,-10.75,10.75);HX.bistro(e,-2.2,10.5,b);HX.lounger(e,6.2,10.5,b);HX.lounger(e,8.6,10.5,b);HX.tubs2(e,-10.1,10.5,6);HX.tubs2(e,2.6,10.6,3);b.solids.push([-10.5,-6.3,10.3,10.9],[2.3,4.4,10.4,11]);}},
+   cpkPlan(shaft(1),cars,carSolid)],   /* level 3 is under the ground: js/carpark.js */
    outside:towerOutside};};
 /* boards underfoot; the slab and the railings are part of the tower itself */
 function balcony(e,x0,x1){for(let x=x0;x<x1-.05;x+=.30)e.box(x,-.02,9.0,Math.min(x+.285,x1),.03,10.98,(Math.round(x/.3)%2)?0x5c4632:0x64503a);e.box(x0,2.86,9.0,x1,2.9,9.12,0xffe2b0,true);}
@@ -469,7 +470,7 @@ function buildHomes(){
     if(HX.deck)B.flats.push(...HX.deck);
     if(HX.steps){const[a,c,d,e]=HX.steps;for(let z=d;z<e;z+=.62)p.box(a,-.4,z,c,.05,z+.56,0xa8a294);for(let x=c;x<3.2;x+=.62)p.box(x,-.4,d,x+.56,.05,d+.9,0x9a9486);}
     if(HX.path){const[a,c]=HX.path;for(let z=B.levels[0].zones[0][3]+.7;z<edge-.4;z+=.62)p.box(a+.05,-.4,z,c-.05,.05,z+.56,((z*7)|0)%2?0xa8a294:0x9a9486);}
-    if(k==='tower'){p.box(-11.6,-1,-9.6,11.6,.02,9.02,0x8a857a);p.box(-9.5,-.7,9,9.5,.05,edge+.1,0xb0a894);for(let q=0;q<5;q++)for(const e of[-1,1]){const x=e*(4+q*1.25),z=edge-1.2;if(q>3)continue;p.box(x-.5,-.2,z-.5,x+.5,.5,z+.5,0xc9bfa8);p.geo(new THREE.SphereGeometry(.48,9,7),C=>C.set(q%2?0x5c7a34:0x4c6a32),new THREE.Matrix4().setPosition(x,.85,z));HX.solid.push([x-.5,x+.5,z-.5,z+.5]);}for(const x of[-2.9,2.9])HX.solid.push([x-.12,x+.12,11.78,12.02]);}
+    if(k==='tower'){p.box(-11.6,-.35,-9.6,11.6,.02,9.02,0x8a857a);p.box(-9.5,-.7,9,9.5,.05,edge+.1,0xb0a894);for(let q=0;q<5;q++)for(const e of[-1,1]){const x=e*(4+q*1.25),z=edge-1.2;if(q>3)continue;p.box(x-.5,-.2,z-.5,x+.5,.5,z+.5,0xc9bfa8);p.geo(new THREE.SphereGeometry(.48,9,7),C=>C.set(q%2?0x5c7a34:0x4c6a32),new THREE.Matrix4().setPosition(x,.85,z));HX.solid.push([x-.5,x+.5,z-.5,z+.5]);}for(const x of[-2.9,2.9])HX.solid.push([x-.12,x+.12,11.78,12.02]);}
     const m=new THREE.Mesh(p.build(),blockMat);m.castShadow=m.receiveShadow=true;B.g.add(m);B.ext=m;
     /* lamps by doors, and the light they throw after dark */
     if(k==='tower')for(const x of[-2.4,2.4])HX.lamps.push([x,2.98,10.5]);
@@ -490,7 +491,7 @@ function buildHomes(){
   try{HM.purse=!!localStorage.getItem('lm-purse');}catch(_){}
   homeWord();
   /* you wake up at home, so that's the bit of Aldmoor to load first */
-  const h=myHome(),b=h&&homeBay(h);if(b){P.pos.set(b.x,surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw});}
+  const h=myHome(),b=h&&homeBay(h);if(b){P.pos.set(b.x,b.y??surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw});}
 }
 /* Hawthorn Farm's yard: a big open barn with hay in it, a water trough, a stack of bales */
 function farmYard(p){const x0=11.5,x1=22.5,z0=-13,z1=-2.6,h=4.2,C=new THREE.Color(0x7a3a2a),D=new THREE.Color(0x642e22),S=HX.solid;
@@ -540,7 +541,7 @@ function towerBits(B){
     wall([-1,1.98],[-1,0]);wall([-1,0],[1,0]);wall([1,0],[1,1.98]);b.st(9);for(const s of[-1,1]){b.box(s<0?-1:.62,0,1.90,s<0?-.62:1,2.45,1.98,0xaeb3b8,true);b.tube([s*.93,.95,.2],[s*.93,.95,1.75],.02,.02,7,0xc9a45a);}b.box(-.62,2.2,1.90,.62,2.45,1.98,0xaeb3b8,true);b.tube([-.9,.95,.07],[.9,.95,.07],.02,.02,7,0xc9a45a);b.box(-.8,1.12,.012,.8,2.25,.02,0x9fb2ba);b.st(6);b.box(-.55,2.43,.5,.55,2.445,1.5,0xfff0d0,true);
     c.g.add(new THREE.Mesh(b.build(),homeMat({ch:2.45,lamps:[[0,2.2,1,1.3]],amb:0x7a7466,lamp:0xffeccc})));c.g.position.set(c.cx,0,LIFT.z0);
     /* the panel of buttons, on the right as you turn round */
-    const pn=picMesh(c.g,canTex(256,640,(q,w,h)=>{q.fillStyle='#c4a765';q.fillRect(0,0,w,h);q.fillStyle='#a88b4c';q.fillRect(8,8,w-16,h-16);q.textAlign='center';q.textBaseline='middle';for(let i=0;i<=TOWER_FLOORS;i++){const n=i?String(i):'L',x=48+(i%4)*54,y=590-Math.floor(i/4)*70,stop=i===0||i===10||i===TOWER_FLOORS;q.fillStyle=stop?'#fff3cf':'#6d5a32';q.beginPath();q.arc(x,y,23,0,7);q.fill();q.fillStyle=stop?'#3a2c12':'#c9b27a';q.font='800 24px Rubik, sans-serif';q.fillText(n,x,y+2);}q.fillStyle='#22343e';q.fillRect(28,24,w-56,64);q.fillStyle='#ffd98a';q.font='800 26px Rubik, sans-serif';q.fillText('SKYLARK HOUSE',w/2,58);}),.36,.9,.985,1.4,1.4,-Math.PI/2);pn.renderOrder=1;
+    const pn=picMesh(c.g,canTex(256,640,(q,w,h)=>{q.fillStyle='#c4a765';q.fillRect(0,0,w,h);q.fillStyle='#a88b4c';q.fillRect(8,8,w-16,h-16);q.textAlign='center';q.textBaseline='middle';for(let i=0;i<=TOWER_FLOORS+1;i++){const n=i>TOWER_FLOORS?'P':i?String(i):'L',x=48+(i%4)*54,y=590-Math.floor(i/4)*70,stop=i===0||i===10||i>=TOWER_FLOORS;q.fillStyle=stop?'#fff3cf':'#6d5a32';q.beginPath();q.arc(x,y,23,0,7);q.fill();q.fillStyle=stop?'#3a2c12':'#c9b27a';q.font='800 24px Rubik, sans-serif';q.fillText(n,x,y+2);}q.fillStyle='#22343e';q.fillRect(28,24,w-56,64);q.fillStyle='#ffd98a';q.font='800 26px Rubik, sans-serif';q.fillText('SKYLARK HOUSE',w/2,58);}),.36,.9,.985,1.4,1.4,-Math.PI/2);pn.renderOrder=1;
     const sc=new THREE.Mesh(new THREE.PlaneGeometry(.44,.22),sm);sc.position.set(0,2.32,1.89);sc.rotation.y=Math.PI;c.g.add(sc);
     c.own=[-1,1].map(s=>{const m=new THREE.Mesh(leaf,steel);m.position.set(s*.3,0,1.94);c.g.add(m);return{m,s};});}
   /* for sale, or whose it is: a board beside each flat's door */
@@ -565,12 +566,12 @@ function paintWalls(){for(const B of HBLD)for(const L of B.levels){const h=L.hom
 
 /* ================= 3. living there ================= */
 /* where a bike goes: the shed of a house, or a bay beside the tower. Two riders don't get the same spot */
-function homeBay(h){const B=hbOf(h);if(!B)return null;const n=((P.room||1)-1)%4,yaw=Math.atan2(-B.ox,-B.oz);let x,z;
+function homeBay(h){const B=hbOf(h);if(!B)return null;const n=((P.room||1)-1)%4;if(B.k==='tower')return cpkBay(B,h,n);const yaw=Math.atan2(-B.ox,-B.oz);let x,z;
   if(B.shed)[x,z]=toWorld(B,(B.shed[0]+B.shed[1])/2+(n%2?.95:-.95),B.shed[2]+2.9);else if(B.court){const v=B.court,u=v.sd*(12.2+n*2.1),w=.9;x=v.x+v.oz*u+v.ox*w;z=v.z-v.ox*u+v.oz*w;}else{x=B.front.x;z=B.front.z;}
   return{x,z,yaw};}
 /* called at the end of toHotel(): if somewhere else is home, that's where you end up */
 function homeStart(){const h=myHome(),B=h&&hbOf(h);if(!B)return false;if(B.dm&&!B.g)return dmWait(B.k,homeBay(h),homeStart);const b=homeBay(h),li=B.k==='tower'?h.lv:B.levels.findIndex(L=>L.start),L=B.levels[li],[sx,sz,sy]=L.start;
-  P.pos.set(b.x,surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw,nx:b.x,nz:b.z,nyaw:b.yaw,t:.7});
+  P.pos.set(b.x,b.y??surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw,nx:b.x,nz:b.z,nyaw:b.yaw,t:.7});
   const k=((P.room||1)-1)%2;[FT.x,FT.z]=toWorld(B,sx,sz+(k?.7:0));FT.y=B.y+L.y;FT.yaw=sy+B.g.rotation.y;FT.pitch=-.05;FT.stair=FT.lx=FT.lz=undefined;
   Object.assign(HM,{cur:B,lv:li,st:0,car:-1,bal:false,y:FT.y,wx:FT.x,wz:FT.z});B.in.y=FT.y;P.inside=B.in;lookYaw=lookPitch=0;trafficFill=true;
   /* a lift waiting outside, unless somebody's using it */
@@ -582,7 +583,7 @@ function homeWord(){const h=myHome(),b=$('toHotel');if(b)b.textContent=h?'Stuck?
 const homeNick=()=>{const h=myHome();return h?h.name.split(',')[0].replace(/^The top/,'the top'):'';};
 
 /* ---- the lifts. Everyone works out where a car is from the last trip anybody sent it on ---- */
-const liftTime=c=>1.4+Math.abs(LFLOOR(c.t)-LFLOOR(c.f))*.27,LFLOOR=li=>[0,10,TOWER_FLOORS][li];
+const liftTime=c=>1.4+Math.abs(LFLOOR(c.t)-LFLOOR(c.f))*.27,LFLOOR=li=>[0,10,TOWER_FLOORS,-1][li];
 const liftIdle=c=>c.f===c.t||c.el>LIFT.shut+liftTime(c)+LIFT.open;
 const liftHome=c=>c.f===c.t||c.el>LIFT.shut+liftTime(c);          /* standing at c.t, doors opening or open */
 const liftOpen=c=>{if(c.f===c.t)return 1;if(c.el<LIFT.shut)return 1-c.el/LIFT.shut;return clamp((c.el-LIFT.shut-liftTime(c))/LIFT.open,0,1);};
@@ -608,6 +609,7 @@ function homeWalk(x,z,px,pz){const R=.35;
   if(!B){const c=collideWorld(x,z,R,FT.y===undefined?FT.y:FT.y+(FT.hop||0));x=c.x;z=c.z;
     if(AB.foot<0)for(const b of HBLD){if(Math.abs(b.x-x)>24||Math.abs(b.z-z)>24||Math.abs((FT.y??b.y)-b.y)>2.5)continue;let[lx,lz]=toLocal(b,x,z);const[a,q]=hPush(hShut(b,0),lx,lz,R);if(a!==lx||q!==lz){lx=a;lz=q;[x,z]=toWorld(b,lx,lz);}
       if(b.levels[0].ok(lx,lz)){HM.cur=b;HM.lv=0;HM.st=0;HM.car=-1;HM.bal=false;HM.y=b.y+b.levels[0].y;}}
+    if(AB.foot<0)cpkEnter(x,z);
     HM.wx=x;HM.wz=z;return{x,z};}
   const S=B.stairs;let[lx,lz]=toLocal(B,x,z);const[ox,oz]=toLocal(B,px,pz);
   /* stairs: on at either end, off at either end */
@@ -617,7 +619,7 @@ function homeWalk(x,z,px,pz){const R=.35;
   if(B.lifts){const c=LIFTS.find(c=>Math.abs(lx-c.cx)<1.04&&lz<LIFT.zd);HM.car=c?c.i:-1;if(c){lx=clamp(lx,c.cx-1+.3,c.cx+1-.3);lz=Math.max(lz,LIFT.z0+.38);}}
   /* wherever that ended up has to be floor: if it isn't, stay where you were. Downstairs you can walk out of the door */
   const hole=S&&HM.lv&&lx>S.x0&&lx<S.x1&&lz>S.z1&&lz<S.z0;
-  if(hole||!L.ok(lx,lz)){if(!HM.lv&&HM.car<0){homeLeave();const c=collideWorld(...toWorld(B,lx,lz),R,FT.y===undefined?FT.y:FT.y+(FT.hop||0));HM.wx=c.x;HM.wz=c.z;return{x:c.x,z:c.z};}lx=ox;lz=oz;if(!L.ok(lx,lz)&&L.start){lx=L.start[0];lz=L.start[1];}}
+  if(hole||!L.ok(lx,lz)){if((!HM.lv||HM.lv===3)&&HM.car<0){homeLeave();const c=collideWorld(...toWorld(B,lx,lz),R,FT.y===undefined?FT.y:FT.y+(FT.hop||0));HM.wx=c.x;HM.wz=c.z;return{x:c.x,z:c.z};}lx=ox;lz=oz;if(!L.ok(lx,lz)&&L.start){lx=L.start[0];lz=L.start[1];}}
   HM.bal=typeof L.bal==='function'?L.bal(lx,lz):!!L.bal&&lz>L.bal;return hDone(B,lx,lz,B.y+L.y);}
 function hDone(B,lx,lz,y){const[x,z]=toWorld(B,lx,lz);HM.wx=x;HM.wz=z;HM.y=y;return{x,z};}
 /* the building you're in, for P.inside: its floor is wherever yours is. On a balcony you're outdoors */
@@ -649,7 +651,7 @@ function homeUse(){const s=homeSpot();if(!s)return!!HM.cur;const h=s.h;if(s.k===
   return true;}
 function liftMenu(){const c=LIFTS[HM.car],here=c.t,go=li=>()=>{closeBoard();if(HM.car<0||!liftIdle(LIFTS[HM.car]))return;sendLift(LIFTS[HM.car],li);sfx('indicator-tick',.8);};
   const who=h=>{const o=homeOwners(h);return o.length?o.join(' & '):'For sale, £'+h.price.toLocaleString('en-GB');};
-  openMenu('Which floor?',[[2,'Floor '+TOWER_FLOORS,'The top flat · '+who(homeOf('flat24'))],[1,'Floor 10','Flat 10A · '+who(homeOf('flat10'))],[0,'Lobby','Way out, post boxes and the concierge']].map(([li,l,sub])=>({label:l,sub,off:li===here,why:'You\'re on it',price:li===here?'Here':'',act:go(li)})));}
+  openMenu('Which floor?',[[2,'Floor '+TOWER_FLOORS,'The top flat · '+who(homeOf('flat24'))],[1,'Floor 10','Flat 10A · '+who(homeOf('flat10'))],[0,'Lobby','Way out, post boxes and the concierge'],[3,'Car park','Under the building, with a ramp up to the street']].map(([li,l,sub])=>({label:l,sub,off:li===here||!!cpkBar(here,li),why:li===here?'You\'re on it':cpkBar(here,li),price:li===here?'Here':'',act:go(li)})));}
 function brewMenu(){const mk=(l,sub,snd)=>({label:l,sub,price:'Free',act:()=>{closeBoard();P.warm=100;sfx(snd,.6);toast('That\'s better',l.toLowerCase()+' in your favourite mug');}});openMenu('Kettle\'s on',[mk('Tea','Strong enough to stand a spoon in','phone-pop'),mk('Coffee','From the good tin','espresso'),mk('Hot chocolate','You\'ve earned it','phone-pop')]);}
 
 /* ---- buying, and what comes after ---- */
@@ -669,13 +671,13 @@ function keysMenu(h){const here=HOWN.home===h.k;openMenu(h.name,[here?{label:'Go
 function homesChanged(){paintBoards();paintWalls();homeWord();_plc=null;$('phNear').innerHTML='';$('fmKeys').innerHTML='';if(typeof _gpk!=='undefined')_gpk='';HOWN.sig='';}
 /* the map's entries: called from placeList() in places.js */
 function homePlaces(add,way){for(const h of HOMES){const B=hbOf(h);if(!B)continue;const m=homeMine(h),here=HOWN.home===h.k,o=homeOwners(h);if(h.b==='tower'&&!here&&(h.k==='flat10'?true:HOWN.home==='flat10'))continue;
-    const n=here?'Home: '+h.name:h.b==='tower'?'Skylark House':h.name+(o.length?'':', for sale');add(here?'myhome':'home',n,B.x,B.z,way(n,'home',B.front.x,B.front.z,B.y),here?['home','myhome']:['home']);}}
+    const n=here?'Home: '+h.name:h.b==='tower'?'Skylark House':h.name+(o.length?'':', for sale');add(here?'myhome':'home',n+(h.b==='tower'?' · car park':''),B.x,B.z,way(n,'home',B.front.x,B.front.z,B.y),here?['home','myhome']:['home']);}}
 /* the Homes app */
 function drawHomes(){const el=$('phK'),sig=JSON.stringify([[...HOWN.own],HOWN.home,HOWN.walls,Math.round(P.loan),P.loan>0?Math.floor(P.cash):0,HOMES.map(h=>[homeOwners(h),Math.round(Math.hypot(hbOf(h)?.x-bodyX(),hbOf(h)?.z-bodyZ())/100)])]);if(sig===HOWN.sig)return;HOWN.sig=sig;const top=el.scrollTop;
   const mk=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e;},btn=(s,f)=>{const b=mk('button','tog wide',s);b.type='button';b.onclick=e=>{e.stopPropagation();f();HOWN.sig='';drawHomes();};return b;};
   el.innerHTML=BACK;const list=HOMES.filter(hbOf).sort((a,b)=>(HOWN.home===b.k)-(HOWN.home===a.k)||homeMine(b)-homeMine(a)||a.price-b.price);
   for(const h of list){const B=hbOf(h),c=mk('div','c'),mine=homeMine(h),o=homeOwners(h).filter(n=>n!==(COOP.name||'You'));c.append(mk('div','h',HOWN.home===h.k?'HOME':mine?'YOURS':h.where.toUpperCase()));const r=mk('div','row');r.append(mk('b','',h.name),mk('span','dim',mine?'':'£'+h.price.toLocaleString('en-GB')));c.append(r,mk('div','dim',mine?h.where:h.about));if(o.length)c.append(mk('div','dim',o.join(' & ')+' lives here'));
-    const q=mk('div','row');q.style.marginTop='6px';q.append(btn('Take me there',()=>{const n=h.name;setWay({name:n,type:'home',x:B.front.x,z:B.front.z,y:B.y});note('GPS','Set for '+n);}));if(mine&&HOWN.home!==h.k)q.append(btn('Make it home',()=>setHome(h)));c.append(q);el.append(c);}
+    const q=mk('div','row');q.style.marginTop='6px';q.append(btn('Take me there',()=>{const n=h.name;setWay({name:n,type:'home',x:B.front.x,z:B.front.z,y:B.y});note('GPS','Set for '+n);}));if(h.b==='tower'&&cpkMay())q.append(btn('Car park',cpkWay));if(mine&&HOWN.home!==h.k)q.append(btn('Make it home',()=>setHome(h)));c.append(q);el.append(c);}
   if(P.loan>0&&HOWN.owe>0){const c=mk('div','c');c.append(mk('div','h','STILL TO PAY'),mk('div','','£'+Math.ceil(P.loan).toLocaleString('en-GB')+', a quarter of each delivery at a time'));const n=Math.ceil(P.loan),ok=P.cash>=n,b=mk('button','tog wide',ok?'Pay it all off now':'You need £'+Math.ceil(n-P.cash).toLocaleString('en-GB')+' more to pay it all off');b.type='button';b.disabled=!ok;b.style.marginTop='8px';if(!ok)b.style.opacity=.55;b.onclick=()=>{if(loanPay(true)){HOWN.owe=0;saveHomes();HOWN.sig='';drawHomes();}};c.append(b);el.append(c);}
   el.append(mk('div','dim','Buy at the board outside, or ask the concierge at Skylark House.'));el.lastChild.style.padding='4px 14px 12px';el.scrollTop=top;}
 
@@ -688,7 +690,7 @@ function homeHeard(a){if(!Array.isArray(a))return null;const it=(v,m)=>Math.floo
   const n=it(a[2],1e9),m=it(a[3],HLO-1)+up(12,HM.mask);if(n>HM.dn||n===HM.dn&&m>HM.mask){HM.dn=n;HM.mask=m;}
   {const n=it(a[7],1e9),m=it(a[8],HLO-1)+up(13,DRP.mask);if(n>DRP.n||n===DRP.n&&m>DRP.mask){DRP.n=n;DRP.mask=m;}}
   {const n=it(a[9],1e9),m=it(a[10],HLO-1)+up(14,WSH.mask);if(n>WSH.n||n===WSH.n&&m>WSH.mask){WSH.n=n;WSH.mask=m;}}
-  LIFTS.forEach((c,i)=>{const l=a[4+i];if(!Array.isArray(l))return;const n=it(l[0],1e9),f=it(l[1],2),t=it(l[2],2),el=num(l[3],0,990,0)/10;if(n>c.n||n===c.n&&f*3+t>c.f*3+c.t){c.n=n;c.f=f;c.t=t;c.el=el;c.rang=el>20;}else if(n===c.n&&f===c.f&&t===c.t&&el>c.el&&el-c.el>.35)c.el=el;});
+  LIFTS.forEach((c,i)=>{const l=a[4+i];if(!Array.isArray(l))return;const n=it(l[0],1e9),f=it(l[1],3),t=it(l[2],3),el=num(l[3],0,990,0)/10;if(n>c.n||n===c.n&&f*4+t>c.f*4+c.t){c.n=n;c.f=f;c.t=t;c.el=el;c.rang=el>20;}else if(n===c.n&&f===c.f&&t===c.t&&el>c.el&&el-c.el>.35)c.el=el;});
   return s;}
 
 /* ---- every frame ---- */
@@ -708,8 +710,8 @@ function updateHomes(dt,live){
     if(B.lifts)B.ext.visible=!(me&&HM.car>=0&&liftLv(LIFTS[HM.car])<0);   /* or the slabs would pass through your head */
     if(B.lifts)for(const c of LIFTS){const o=liftOpen(c),lv=liftLv(c),yy=liftY(B,c);c.g.position.y=yy;c.g.visible=me||lv===0;c.leaves.forEach((p,i)=>{const k=i===lv?o:0;for(const q of p)q.m.position.x=c.cx+q.s*(.3+.59*k);});for(const q of c.own)q.m.position.x=q.s*(.3+.59*o);
       /* the number over the doors */
-      const f=Math.round(lerp(LFLOOR(c.f),LFLOOR(c.t),liftAt(c))),mv=lv<0,s=(f?String(f):'L')+(mv?c.t>c.f?'u':'d':'');if(s!==c.dig){c.dig=s;const{g,t}=c.scr;g.fillStyle='#1a1410';g.fillRect(0,0,128,64);g.fillStyle='#ffb347';g.font='800 46px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(f||'L',mv?78:64,35);if(mv){g.beginPath();const u=c.t>c.f?-1:1;g.moveTo(26,32+u*14);g.lineTo(12,32-u*10);g.lineTo(40,32-u*10);g.fill();}t.needsUpdate=true;}
-      if(!c.rang&&liftHome(c)){c.rang=true;if(live&&me&&(HM.car===c.i||HM.lv===c.t&&HM.car<0))liftDing(c.t>c.f);}}
+      const f=Math.round(lerp(LFLOOR(c.f),LFLOOR(c.t),liftAt(c))),mv=lv<0,up=LFLOOR(c.t)>LFLOOR(c.f),s=(f?String(f):'L')+(mv?up?'u':'d':'');if(s!==c.dig){c.dig=s;const{g,t}=c.scr;g.fillStyle='#1a1410';g.fillRect(0,0,128,64);g.fillStyle='#ffb347';g.font='800 46px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(f<0?'P':f||'L',mv?78:64,35);if(mv){g.beginPath();const u=up?-1:1;g.moveTo(26,32+u*14);g.lineTo(12,32-u*10);g.lineTo(40,32-u*10);g.fill();}t.needsUpdate=true;}
+      if(!c.rang&&liftHome(c)){c.rang=true;if(live&&me&&(HM.car===c.i||HM.lv===c.t&&HM.car<0))liftDing(LFLOOR(c.t)>LFLOOR(c.f));}}
     if(me&&HM.car>=0&&liftHome(LIFTS[HM.car]))HM.lv=LIFTS[HM.car].t;}
   gdTick(dt);washSound();updateNvHomes(dt);
   liftHum(live&&!!HM.cur&&HM.car>=0&&liftLv(LIFTS[HM.car])<0);
