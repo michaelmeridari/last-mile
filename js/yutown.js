@@ -354,7 +354,7 @@ YUTICKS.push((dt,live)=>{const O=YUOFF,x=bodyX(),z=bodyZ(),d=Math.hypot(x-YUWALL
   if(live&&O.side===false&&out&&performance.now()-O.at>15000){O.at=performance.now();say_(!told('yunhai')?'Welcome to Yunhai. Down is that way. It goes on for a while. Please look at the view from the places we have made for looking at it.':pick(yuCit()?['Home again. The kettle knows.','You\'ve been missed. Mostly by the tea shop.']:['Back again! The clouds asked after you.','All in order. Mind the third bend. Mind all of them.','Through you go. If it\'s white at the bottom, that\'s only the weather lying down.','Thank you. Keep left, and up a gear.']),5.2);}
   if(d<40)O.side=out;});
 /* Maud, once, when you're on the way down */
-YUTICKS.push((dt,live)=>{if(live&&bodyX()>YUWALL+260&&MSG.step===9&&!told('yumaud'))tell('dispatch',['You\'ve got to Yunhai! On that bike. I\'ve had to put a second map on the wall.','It\'s nineteen kilometres down to Lanshu and most of it is bends. If there\'s cloud at the bottom, that\'s normal. They\'re named after it. Petrol\'s in Lanshu, so don\'t go down on fumes.']);});
+YUTICKS.push((dt,live)=>{if(live&&bodyX()>YUWALL+260&&MSG.step===9&&!told('yumaud'))tell('dispatch',['You\'ve got to Yunhai! On that bike. I\'ve had to put a second map on the wall.','It\'s nineteen kilometres down to Lanshu and most of it is bends. If there\'s cloud at the bottom, that\'s normal. They\'re named after it. Every town down there has petrol, but the first is Lanshu, so don\'t go down on fumes.']);});
 
 /* ---- asking for a visa ---- */
 /* the form itself, yuVisaMenu, is in js/am/yunhai.js: the embassy in Aldbury has it too */
