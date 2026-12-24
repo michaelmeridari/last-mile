@@ -72,14 +72,15 @@ function nvLights(B,pts,sag){const p=new GB();for(let k=1;k<pts.length;k++){cons
 const nvBulbMat=new THREE.MeshBasicMaterial({vertexColors:true,color:0x8a7a60});
 /* fire you can watch (fire.js) */
 const nvFire=(g,x,y,z,rot,w,h,o)=>fireAt(g,x,y,z,rot,w,h,o);
-/* a low wall of dry stone with snow lying along it and a stouter pillar every few metres, through points [x,z] on the ground beside a house. Nobody goes over it */
+/* a low wall of dry stone with snow lying along it and a stouter pillar every few metres, through points [x,z] on the ground beside a house. Nobody goes over it.
+   way runs with the drop on its left; what's solid is a block to each bay, going on 4 m beyond the wall that way, so a fast bike can't skip through between two frames */
 function nvParapet(B,way){const cv=new THREE.CatmullRomCurve3(way.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal'),n=Math.max(3,Math.round(cv.getLength()/3.6))*3,P_=cv.getSpacedPoints(n),g=new GB(),W=.21,H=.74,c=new THREE.Color(),
     N=P_.map((_,i)=>{const a=P_[Math.max(0,i-1)],b=P_[Math.min(n,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z);return[-(b.z-a.z)/l,(b.x-a.x)/l];}),at=(i,o,y)=>[P_[i].x+N[i][0]*o,y,P_[i].z+N[i][1]*o];
   for(let i=1;i<=n;i++){const Q=(o0,y0,o1,y1,col)=>g.quad(at(i-1,o0,y0),at(i,o0,y0),at(i,o1,y1),at(i-1,o1,y1),col);c.set(STONE).multiplyScalar(.93+.14*hash2(i,way.length));
     Q(W,-3.4,W,H,c);Q(-W,H,-W,-3.4,c);                                                                        /* both faces */
     Q(W+.06,H,W+.06,H+.09,STONE2);Q(-W-.06,H+.09,-W-.06,H,STONE2);Q(W,H,W+.06,H,STONE2);Q(-W-.06,H,-W,H,STONE2); /* flat stones along the top */
     const t=.13+.05*hash2(i>>1,7),u=.13+.05*hash2((i-1)>>1,7),q=[[W+.08,H+.07,0],[W-.02,H+.09,1],[-W+.02,H+.09,1],[-W-.08,H+.07,0]];for(let k=1;k<4;k++){const A=q[k-1],D=q[k];g.quad(at(i-1,A[0],A[1]+u*A[2]),at(i,A[0],A[1]+t*A[2]),at(i,D[0],D[1]+t*D[2]),at(i-1,D[0],D[1]+u*D[2]),SNOWC);}
-    const a=P_[i-1],b=P_[i],[x,z]=toWorld(B,(a.x+b.x)/2,(a.z+b.z)/2),[x0,z0]=toWorld(B,a.x,a.z),[x1,z1]=toWorld(B,b.x,b.z);addRect(x,z,W+.06,Math.hypot(b.x-a.x,b.z-a.z)/2+.12,Math.atan2(x1-x0,z1-z0),B.y-4,B.y+3);}
+    if(i%3===0){const a=P_[i-3],b=P_[i],D=2.1,l=Math.hypot(b.x-a.x,b.z-a.z),ux=(b.x-a.x)/l,uz=(b.z-a.z)/l,o=D-.36,[x,z]=toWorld(B,(a.x+b.x)/2+uz*o,(a.z+b.z)/2-ux*o),[x0,z0]=toWorld(B,a.x,a.z),[x1,z1]=toWorld(B,b.x,b.z);addRect(x,z,D,l/2+.12,Math.atan2(x1-x0,z1-z0),B.y-4,B.y+4);}}
   for(let i=0;i<=n;i+=3){g.at(P_[i].x,0,P_[i].z,Math.atan2(N[i][0],N[i][1]));g.box(-.30,-3.4,-.30,.30,1.0,.30,STONE);g.box(-.36,1.0,-.36,.36,1.09,.36,STONE2,true);
     g.quad([-.35,1.09,.35],[.35,1.09,.35],[.22,1.27,.22],[-.22,1.27,.22],SNOWC);g.quad([.35,1.09,-.35],[-.35,1.09,-.35],[-.22,1.27,-.22],[.22,1.27,-.22],SNOWC);g.quad([.35,1.09,.35],[.35,1.09,-.35],[.22,1.27,-.22],[.22,1.27,.22],SNOWC);g.quad([-.35,1.09,-.35],[-.35,1.09,.35],[-.22,1.27,.22],[-.22,1.27,-.22],SNOWC);g.quad([-.22,1.27,.22],[.22,1.27,.22],[.22,1.27,-.22],[-.22,1.27,-.22],SNOWC);}
   const m=new THREE.Mesh(g.build(),stoneMat);m.castShadow=m.receiveShadow=true;B.g.add(m);}
