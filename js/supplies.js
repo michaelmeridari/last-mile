@@ -18,7 +18,7 @@ const SUPEAT=[[/breakfast/i,80],[/iced coffee|coffee over ice/i,20],[/flat white
 {const f0=ledger;ledger=function(what,amt){f0(what,amt);if(amt<0&&typeof what==='string'&&!/packed|bottle of water for/i.test(what)){const q=SUPEAT.find(r=>r[0].test(what));if(q)fed(q[1]);}};
  const b0=brewMenu;brewMenu=function(){b0();for(const m of menu||[]){const a=m.act;if(a&&/tea|coffee|chocolate/i.test(m.label||''))m.act=()=>{a();fed(50);};}};}
 /* have you got it to hand? By the bike, or on you if there's a proper bag on your back */
-const supNear=()=>P.foot?Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)<4||(LOOK[11]||0)>1:P.v<1;
+const supNear=()=>P.foot?Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)<4||(LOOK[11]||0)>1||restHere():P.v<1;      /* restHere: at a picnic table with the bike in the bay (rests.js) */
 function supEat(k){const n=k==='e'?SUP.e:SUP.d;if(!n){toast(k==='e'?'The sandwich tin is empty':'No water left','Cafés and garages sell both');return false;}
   if(!supNear()){toast(P.foot?'It\'s in the panniers, with the bike':'Stop first','A proper backpack would let you carry it');return false;}
   if(P.warm>97){toast('You\'re warm and full','Save it for a cold day');return false;}
