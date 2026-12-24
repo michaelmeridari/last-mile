@@ -13,7 +13,7 @@
      TTROADS        its roads, in ROADS like all the others. TTBLD: its houses {x,z,y,w,d,h,rot,...} */
 const TTB={x0:-20000,x1:0,z0:-22000,z1:4000},ttP=(e,n)=>[e*1000,-n*1000];
 const TTTOWN={x:-3340,z:-8930,R:470,y:77};
-const TTMT={x:-13000,z:-17600,R:5300,h:1720};      /* the mountain nobody's in a hurry to climb */
+const TTMT={x:-13000,z:-17600,R:5600,h:1980};      /* the mountain nobody's in a hurry to climb */
 const TTLAKE={x:-11700,z:-7000,rx:560,rz:470,y:82};
 const TTHIGH=[[-4750,-11300,38,300],[-7500,-1050,36,300],[-8750,-6300,20,240],[-11050,-10650,52,330],[-13720,-10950,50,310]].map(([x,z,h,r])=>({x,z,h,r}));
 const TTKOP=[[-1700,-11200,24,260],[-5900,-7800,30,230],[-6500,-11900,28,260],[-3300,-4900,26,250],[-5000,-700,34,300],[-2300,-2300,22,260],[-7000,-14600,40,380],[-4200,-15800,36,360],[-9000,-3200,22,280]];
@@ -34,7 +34,7 @@ function ttLand(x,z){
     const P=205+14*gnoise(x/1400,z/1400+9)*smooth(300,1500,Math.hypot(x+9550,z+9700))+4*n2+1.6*n3+.4*n4+48*smooth(-11200,-14600,z);h=lerp(h,P,k);
     const j=ttWild(x,z);if(j>0){let J=112+24*n1+13*gnoise(x/430,z/430+3)+4.5*n3+.8*n4;const l=Math.hypot(x-TTLAKE.x,z-TTLAKE.z);J=lerp(J,TTLAKE.y+7+2.4*n3,smooth(1500,640,l)*.93);
       const w=smooth(-15800,-19300,x);if(w>0)J+=w*(150+170*ridges(x/2600+1,z/2600));h=lerp(h,J,j);}}
-  {const r=Math.hypot(x-TTMT.x,z-TTMT.z);if(r<TTMT.R*1.15){const a=Math.atan2(z-TTMT.z,x-TTMT.x),u=clamp(1-r*(1+.05*gnoise(Math.cos(a)*3+4,Math.sin(a)*3))/TTMT.R,0,1),rg=ridges(x/1900+2,z/1900+6)-.45+.5*(.35-Math.abs(gnoise(Math.cos(a)*4,Math.sin(a)*4+r/3000)));h+=TTMT.h*Math.pow(u,2.1)+330*rg*smooth(.02,.3,u)*smooth(1,.55,u);if(r<260)h-=95*smooth(260,90,r);}}
+  {const r=Math.hypot(x-TTMT.x,z-TTMT.z);if(r<TTMT.R*1.15){const a=Math.atan2(z-TTMT.z,x-TTMT.x),u=clamp(1-r*(1+.05*gnoise(Math.cos(a)*3+4,Math.sin(a)*3))/TTMT.R,0,1),rg=ridges(x/1900+2,z/1900+6)-.45+.5*(.35-Math.abs(gnoise(Math.cos(a)*4,Math.sin(a)*4+r/3000)));h+=TTMT.h*Math.pow(u,2.45)+330*rg*smooth(.02,.3,u)*smooth(1,.55,u);if(r<260)h-=95*smooth(260,90,r);}}
   for(const k of TTHIGH){const q=Math.hypot(x-k.x,z-k.z);if(q<k.r)h+=k.h*smooth(k.r,14,q);}
   for(const k of TTKOP){const q=Math.hypot(x-k[0],z-k[1])*(1+.2*gnoise(x/90,z/90));if(q<k[3])h+=k[2]*smooth(k[3],24,q);}
   return h;}
@@ -54,7 +54,7 @@ const ttSpaced=(L,st)=>{const cv=new THREE.CatmullRomCurve3(L.map(p=>new THREE.V
 /* ---- sites kept level: key, east, north, half sizes, how far it takes to blend out, height (or the land's own) ---- */
 const TTSITES={};for(const[k,e,n,hw,hd,b,y]of[['market',-3.394,9.02,30,25,30],['townhall',-3.405,9.098,24,20,26],['guesthouse',-3.315,8.785,22,20,30],
     ['station',-5.6,5.285,62,46,70],['huts1',-6.32,5.17,20,20,40],['huts2',-7.13,4.45,20,20,40],['huts3',-7.46,3.4,20,20,40],['huts4',-6.1,2.33,20,20,40],['huts5',-5.42,2.32,20,20,40],['huts6',-4.47,3.72,20,20,40],
-    ['viewpoint',-9.395,9.74,33,24,40,206],['bridgeE',-9.49,9.42,11,9,24,206],['bridgeW',-9.69,9.42,11,9,24,206],
+    ['viewpoint',-9.427,9.74,33,24,13,206],['bridgeE',-9.49,9.42,11,9,24,206],['bridgeW',-9.69,9.42,11,9,24,206],
     ['putin',-9.592,10.262,16,20,7,97.3],['takeout',-11.86,7.488,22,12,16,82.9],['camp',-11.87,7.57,42,34,40,85.6],
     ['pyramid',-14.3,11.8,104,104,90,124],['approach',-14.3,11.36,15,340,60,124],['curtainyard',-12.846,10.052,13,11,16]]){const[x,z]=ttP(e,n);TTSITES[k]={x,z,y,hw,hd,b};}
 
@@ -66,7 +66,7 @@ const TTRIV=ttSpaced([TTPOOL,[-9.535,9.98],[-9.55,9.7],[-9.59,9.38],[-9.72,9.06]
   let y=96;TTRIV.forEach((p,i)=>{p.y=y;y-=20*(s-2200>0?14/s:14/s)*(1+.9*Math.sin(i*.33)*smooth(3,12,i));});const e=TTRIV[n-1].y;TTRIV.forEach((p,i)=>{p.y+=(TTLAKE.y-e)*i/(n-1);p.hw=clamp(p.hw,7,36);p.bk=clamp(p.bk,2.5,11);});for(let i=1;i<n;i++)TTRIV[i].y=Math.min(TTRIV[i].y,TTRIV[i-1].y-.004);}
 const TTLIP={x:-9550,z:-10347,y:201.6};
 const TTUP=ttSpaced([[-10.7,13.95],[-10.25,13.2],[-9.8,12.55],[-9.92,11.75],[-9.6,11.15],[-9.55,10.6],[-9.55,10.347]],25);
-TTUP.forEach((p,i)=>{const t=i/(TTUP.length-1);p.y=lerp(248,TTLIP.y,smooth(0,1,t));p.hw=lerp(6,9,t);});
+TTUP.forEach((p,i)=>{const t=i/(TTUP.length-1);p.y=lerp(248,TTLIP.y,smooth(0,1,t));p.hw=lerp(6,13,t);});
 const TTWADI=[[[-6.6,14.2],[-5.95,12.6],[-5.62,11.2],[-5.42,10.1],[-5.5,9.1],[-5.1,8.1],[-5.55,7.1],[-5.95,6.2],[-6.55,5.45],[-6.72,4.5],[-6.6,3.6],[-6.94,2.62]],[[-1.9,13.4],[-2.2,12.1],[-1.8,10.7],[-1.95,9.9],[-1.55,8.6],[-1.75,7.6],[-1.35,6.2],[-1.7,4.4],[-2.5,2.7],[-2.3,.6]]].map(L=>ttSpaced(L,22));
 /* streams, that a trail goes through: they only ever run downhill */
 const TTSTREAMS=[[[-10.72,10.35],[-10.56,9.95],[-10.64,9.6],[-10.58,9.2],[-10.5,8.95],[-10.452,8.684]],[[-13.0,11.15],[-12.93,10.72],[-12.9,10.35],[-12.9,10.113]],[[-12.893,10.082],[-12.935,9.92],[-13.06,9.62],[-13.13,9.33],[-13.02,8.9],[-12.72,8.3],[-12.33,7.75],[-12.13,7.3]]].map(L=>ttSpaced(L,12));
@@ -144,7 +144,7 @@ const TTLINESR=[
   ['T2','b',[null,[-1.5,6.6],[-1.88,6.92],[-2.12,7.42],[-2.6,7.9],[-2.98,8.28],[-3.17,8.6],[-3.19,8.918]],70],
   ['Slow Street','dust',[[-3.08,8.925],[-3.082,9.03],[-3.09,9.14]],20],['Market Way','dust',[[-3.355,8.907],[-3.352,9.03],[-3.34,9.162]],20],['Baker\'s Dust','dust',[[-3.61,8.888],[-3.622,9.0],[-3.6,9.135]],20],
   ['Kettle Street','dust',[[-3.0,9.115],[-3.09,9.14],[-3.22,9.16],[-3.34,9.162],[-3.48,9.155],[-3.6,9.135],[-3.69,9.1]],20],['Goat Lane','dust',[[-3.47,8.9],[-3.482,8.79],[-3.45,8.69],[-3.33,8.655],[-3.18,8.64]],20],
-  ['Long Look Road','dirt',[[-3.76,8.87],[-4.02,8.86],[-4.3,8.98],[-4.62,9.22],[-4.95,9.2],[-5.25,9.0],[-5.52,9.05],[-5.8,9.32],[-6.2,9.44],[-6.55,9.26],[-6.95,9.3],[-7.3,9.55],[-7.7,9.6],[-7.98,9.86],[-8.12,10.1],[-8.24,10.02],[-8.2,9.74],[-8.24,9.4],[-8.38,9.3],[-8.5,9.42],[-8.52,9.72],[-8.68,9.9],[-8.9,9.84],[-9.1,9.66],[-9.25,9.68],[-9.36,9.74]],60],
+  ['Long Look Road','dirt',[[-3.76,8.87],[-4.02,8.86],[-4.3,8.98],[-4.62,9.22],[-4.95,9.2],[-5.25,9.0],[-5.52,9.05],[-5.8,9.32],[-6.2,9.44],[-6.55,9.26],[-6.95,9.3],[-7.3,9.55],[-7.7,9.6],[-7.98,9.86],[-8.12,10.1],[-8.24,10.02],[-8.2,9.74],[-8.24,9.4],[-8.38,9.3],[-8.5,9.42],[-8.52,9.72],[-8.68,9.9],[-8.9,9.84],[-9.1,9.66],[-9.25,9.68],[-9.4,9.745]],60],
   ['Kiroto Road','dirt',[[-4.3,8.98],[-4.44,8.62],[-4.35,8.05],[-4.6,7.35],[-5.02,6.75],[-5.16,6.1],[-5.46,5.68],[-5.585,5.33]],60],
   ['Kiroto Loop','trail',[[-5.66,5.29],[-5.9,5.12],[-6.12,4.92],[-6.5,5.06],[-6.88,4.75],[-6.95,4.28],[-7.3,3.88],[-7.3,3.42],[-7.02,3.02],[-6.75,2.78],[-6.5,2.45],[-6.4,2.02],[-5.98,1.78],[-5.55,1.8],[-5.2,2.1],[-5.13,2.52],[-5.2,2.95],[-4.86,3.25],[-4.6,3.55],[-4.75,3.98],[-5.12,4.1],[-5.08,4.55],[-5.4,4.8],[-5.6,5.25]],50],
   ['Canyon Trail','trail',[[-9.4,9.722],[-9.38,9.63],[-9.31,9.55],[-9.35,9.45],[-9.43,9.418],[-9.493,9.42]],50],
@@ -231,16 +231,16 @@ const cbDead=()=>{const x=bodyX(),z=bodyZ();return x<-6000&&ttCB(x,z,bodyY())<.2
 /* ---- colours: gold grass, red earth, dark green under the trees. The rock is painted by tort() in terrain.js ---- */
 const _ttc=new THREE.Color();
 function ttColour(x,z,h,sl,C){const n=vnoise(x/95,z/95),m=vnoise(x/330+4,z/330),q=vnoise(x/31+9,z/31),j=ttWild(x,z);ttRaw(x,z);const dry=TTF.dry,lake=TTF.lake,cut=TTF.cut;
-  C.setRGB(.60,.475,.22);_ttc.setRGB(.44,.42,.20);C.lerp(_ttc,smooth(.45,.8,m)*.75);const g=gnoise(x/150+3,z/150)+.5*gnoise(x/47,z/47+6);_ttc.setRGB(.55,.27,.145);C.lerp(_ttc,smooth(.12,.52,g)*.7);_ttc.setRGB(.66,.56,.33);C.lerp(_ttc,smooth(-.15,-.55,g)*.4);
+  C.setRGB(.60,.475,.22);_ttc.setRGB(.44,.42,.20);C.lerp(_ttc,smooth(.45,.8,m)*.75);const g=gnoise(x/150+3,z/150)+.5*gnoise(x/47,z/47+6);_ttc.setRGB(.50,.285,.17);C.lerp(_ttc,smooth(.12,.52,g)*.7);_ttc.setRGB(.66,.56,.33);C.lerp(_ttc,smooth(-.15,-.55,g)*.4);
   if(x<-7500){const p=smooth(150,200,h)*(1-j);_ttc.setRGB(.40,.40,.19);C.lerp(_ttc,p*.55);_ttc.setRGB(.55,.29,.16);C.lerp(_ttc,p*.35*smooth(.4,.7,q));}
   if(j>0){_ttc.setRGB(.155,.205,.085).multiplyScalar(.8+.45*n);if(q>.62)_ttc.lerp(_c1.setRGB(.25,.17,.10),smooth(.62,.85,q)*.6);C.lerp(_ttc,Math.min(1,j*1.15));}
-  if(cut<=1){_ttc.setRGB(.58,.30,.17);C.lerp(_ttc,cut<.02?.55:.72*(1-.8*j));}
+  if(cut<=1){_ttc.setRGB(.58,.30,.17);C.lerp(_ttc,(cut<.02?.55:.72)*(1-j));}
   if(dry>0){_ttc.setRGB(.76,.58,.38);C.lerp(_ttc,dry*.9);}
-  {const t=Math.hypot(x-TTTOWN.x,z-TTTOWN.z);if(t<TTTOWN.R){_ttc.setRGB(.60,.36,.21);C.lerp(_ttc,smooth(TTTOWN.R,150,t)*.72);}}
+  {const t=Math.hypot(x-TTTOWN.x,z-TTTOWN.z);if(t<TTTOWN.R){_ttc.setRGB(.58,.41,.27);C.lerp(_ttc,smooth(TTTOWN.R,150,t)*.72);}}
   if(lake>-14){_ttc.setRGB(.46,.38,.24);C.lerp(_ttc,smooth(-14,-3,lake)*.85);}
   if(h>430){_ttc.setRGB(.30,.25,.21);C.lerp(_ttc,smooth(430,900,h));}}
 
-addLand({k:'tortanya',name:'Tortanya',...TTB,flag:[0x2f6a4a,0xf4f1e6,0xd8862a],raw:ttRaw,ground:ttGround,colour:ttColour,top:2000,ownSigns:true,fw:-.3,farS:150,
+addLand({k:'tortanya',name:'Tortanya',...TTB,flag:[0x2f6a4a,0xf4f1e6,0xd8862a],raw:ttRaw,ground:ttGround,colour:ttColour,top:2300,ownSigns:true,fw:-.3,farS:150,
   edge:(x,z)=>{const e=ttEdge(x,z);if(e<34)return e;ttRaw(x,z);return TTF.e<14?0:e;},water:ttWater,
   /* back on your feet: in the yard at Halumeca, or on the nearest trail if you're a long way out */
   stuck(){const x=bodyX(),z=bodyZ();if(x<-5200){let b=null,bd=1e12;for(const r of TTROADS)if(!r.rope)for(let i=4;i<r.n-4;i+=3){const p=r.pts[i],d=(p.x-x)**2+(p.z-z)**2;if(d<bd&&!p.ford){bd=d;b=p;}}return!!b&&dmDrop(b.x,b.z,Math.atan2(-b.tx,-b.tz),b.y);}

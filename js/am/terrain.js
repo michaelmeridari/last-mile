@@ -214,7 +214,7 @@ vec3 dalm(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.
 /* Tortanya (js/am/tortanya.js): red earth and grass from above; on the steep faces rock in bands, red, orange and cream, darker and mossy in the jungle; snow on the mountain */
 vec3 tort(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.5,.08,px),md=smoothstep(2.2,.4,px),a=vn(w*.029),b=vn(w*.17+3.),d=vn(w*.9+7.),e=vn(w*4.3),f=vn(w*11.);
   float gr=smoothstep(.02,.10,c.g-c.r);c*=.80+.20*a+.16*b+((d-.5)*.28)*md+((e-.5)*.34+(f-.5)*.24)*nr;
-  c=mix(c,mix(vec3(.54,.25,.13),vec3(.17,.12,.07),gr)*(.75+.5*d),smoothstep(.60,.80,vn(w*.37+19.)*.6+b*.4)*.6*md);
+  c=mix(c,mix(vec3(.50,.27,.155),vec3(.17,.12,.07),gr)*(.75+.5*d),smoothstep(.60,.80,vn(w*.37+19.)*.6+b*.4)*.6*md);
   vec2 q=vec2(abs(N.x)>abs(N.z)?w.y:w.x,y);float wp=(vn(w*.02+9.)-.5)*7.+(b-.5)*2.2,l1=vn(vec2((y+wp)*.13,3.)),l2=vn(vec2((y+wp)*.42,7.)),l3=vn(vec2((y+wp)*1.6,11.)),cr=vn(q*vec2(.30,.045)+a*3.),fi=vn(q*vec2(1.1,2.9)),pt=vn(q*6.);
   vec3 rock=mix(vec3(.50,.19,.10),vec3(.80,.42,.20),smoothstep(.25,.75,l1));rock=mix(rock,vec3(.86,.67,.44),smoothstep(.66,.80,l2)*.75);rock=mix(rock,vec3(.33,.13,.09),smoothstep(.34,.20,l2)*.7);
   rock*=(.80+.26*l3)*(.72+.38*cr)*(1.-.10*md*smoothstep(.6,.25,fi))*(1.-nr*.24*(pt-.3));rock=mix(rock,rock*vec3(.55,.45,.42),smoothstep(.66,.86,vn(q*vec2(.16,.02)+5.))*.55);
