@@ -68,5 +68,21 @@ lighthouse, Monte Fumo), js/dmsigns.js (signs, border, roundabouts, shop fronts)
 # Tortanya, as built
 The land is done: docs/TORTANYA.md has its files, sites, river and roads. West of the border a country can have water of its own: water(x,z) in addLand.
 
+# The laptop, and what a new country owes it
+js/ltdesk.js (desks for shops and rooms), js/laptop.js (the laptop, sitting down, co-op, Kettle and its programs), js/ltweb.js (Magpie and its pages).
+- Homes: a table built with HF.table or THF.table is found by itself, with the nearest chair. Any other: `b.laps=[[x,z,half w,half d,top y,kind,rot]]`
+  on the builder (0 table, 1 round, 2 a laptop that's always there). If the wrong table is picked, say where in LTPICK.
+- Hotels: a line at the END of LTINN, as its order is what co-op sends (homes go by HOMES in the same way: only ever add at the end).
+- Games shop: ltBar(b,g,x,z,rot,n,o) puts n laptops with chairs along a wall. A builder that merges others must carry `seats` and `laps` over.
+- Its Visit page comes from HALLINFO without being asked. LTVISIT in ltweb.js is for pictures and words of its own.
+- LTNEWS in ltweb.js is the "What's new" list: newest first, [date, headline, text].
+- A new phone app in APPS turns up on the laptop by itself, in a window. A new address is LTWEB['name.last']={title,fav,about,page(path,X)}.
+  Pages are built with ltH and textContent, never innerHTML.
+- Co-op key LT:[homes, hotels, typing and status, nudges]; the save is lm-lt.
+
+# Altanuur, as built
+docs/ALTANUUR.md has its files, places, roads and the Yunhai gate. It's the first country that doesn't touch Aldmoor: `inland:true` in addLand keeps its border on all four sides, and
+posts between two such countries go in LBORDERS ({at, road, from, to, dir}). Its roads are laid after everybody else's. A script in two countries' `files` runs once.
+
 # Yunhai, as built
 docs/YUNHAI.md has its files, level sites, roads, building kit and visa, and the ten steps that let people start there. The only way in is across Altanuur.

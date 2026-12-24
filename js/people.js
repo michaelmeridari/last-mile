@@ -263,7 +263,7 @@ function crowd(geo,mat,n){const g=new THREE.BufferGeometry();for(const k in geo.
   for(const[k,s]of[['iTop',3],['iLeg',3],['iHair',3],['iMisc',4],['iVar',4]])g.setAttribute(k,new THREE.InstancedBufferAttribute(new Float32Array(n*s),s));
   const m=new THREE.InstancedMesh(g,mat,n);m.frustumCulled=false;m.count=0;return m;}
 const _pm4=new THREE.Matrix4(),_pq=new THREE.Quaternion(),_pv=new THREE.Vector3(),_ps=new THREE.Vector3(),_pY=new THREE.Vector3(0,1,0);
-function putPerson(m,i,p,x,y,z,yaw,stride,pose){_pm4.compose(_pv.set(x,y,z),_pq.setFromAxisAngle(_pY,yaw),_ps.setScalar(p.size*(p.kind?(p.va||(p.va=variety(p))).s:1)));m.setMatrixAt(i,_pm4);const a=m.geometry.attributes;if(p.kind){if(a.iVar.getW(i)!==Math.fround(p.va.w)||a.iVar.getX(i)!==p.va.x)for(const k of['iVar','iTop','iLeg','iHair'])a[k].needsUpdate=true;a.iVar.setXYZW(i,p.va.x,p.va.y,p.va.z,p.va.w);}   /* somebody new in this place: their shape and colours have to go over as well */
+function putPerson(m,i,p,x,y,z,yaw,stride,pose){if(!m)return;_pm4.compose(_pv.set(x,y,z),_pq.setFromAxisAngle(_pY,yaw),_ps.setScalar(p.size*(p.kind?(p.va||(p.va=variety(p))).s:1)));m.setMatrixAt(i,_pm4);const a=m.geometry.attributes;if(p.kind){if(a.iVar.getW(i)!==Math.fround(p.va.w)||a.iVar.getX(i)!==p.va.x)for(const k of['iVar','iTop','iLeg','iHair'])a[k].needsUpdate=true;a.iVar.setXYZW(i,p.va.x,p.va.y,p.va.z,p.va.w);}   /* somebody new in this place: their shape and colours have to go over as well */
   _pc.set(p.top);a.iTop.setXYZ(i,_pc.r,_pc.g,_pc.b);_pc.set(p.leg);a.iLeg.setXYZ(i,_pc.r,_pc.g,_pc.b);_pc.set(p.hair);a.iHair.setXYZ(i,_pc.r,_pc.g,_pc.b);a.iMisc.setXYZW(i,p.skin,p.phase,stride,pose);}
 /* people who stay put (indoors): list of {x,y,z,yaw,pose,...looks} in the group's own space */
 function standing(list,g,indoor){for(const k in BODY){const l=list.filter(p=>p.kind===k);if(!l.length)continue;const m=crowd(BODY[k],indoor?pplInMat:pplMat,l.length);l.forEach((p,i)=>putPerson(m,i,p,p.x,p.y||0,p.z,p.yaw||0,0,!indoor&&p.pose===10?10.3:p.pose||0));m.count=l.length;g.add(m);}}
@@ -315,6 +315,7 @@ const HELLOS=['Lovely day for it.','Mind how you go on that thing!','Chippy clos
 let nearW=null;
 function talk(){if(!P.foot||P.inside||!nearW)return false;const w=nearW;w.hi=2.6;if(AMB.sayT>0)return true;AMB.sayT=2.8;const p=whoIs(w);
   if(W.rain>.4){toast(p.name,'"Lovely weather. For ducks."');sayAt('say-'+p.v+'-rain',w.x,w.y+1.6,w.z);return true;}
+  if(landOf(w.x,w.z)==='altanuur'){w.line=w.line===undefined?Math.floor(w.look*997)%AL_HELLOS.length:(w.line+1)%AL_HELLOS.length;toast(p.name.replace(/^(Old|Mr) /,''),'"'+AL_HELLOS[w.line]+'"');return true;}
   if(landOf(w.x,w.z)==='tortanya'){w.line=w.line===undefined?Math.floor(w.look*997)%TT_HELLOS.length:(w.line+1)%TT_HELLOS.length;toast(p.name.replace(/^(Old|Mr) /,''),'"'+TT_HELLOS[w.line]+'"');return true;}
   if(landOf(w.x,w.z)==='yunhai'){w.line=w.line===undefined?Math.floor(w.look*997)%YU_HELLOS.length:(w.line+1)%YU_HELLOS.length;toast(p.name.replace(/^(Old|Mr) /,''),'"'+YU_HELLOS[w.line]+'"');return true;}
   if(landOf(w.x,w.z)==='dalmalio'){w.line=w.line===undefined?Math.floor(w.look*997)%DM_HELLOS.length:(w.line+1)%DM_HELLOS.length;toast(p.name.replace(/^(Old|Mr) /,''),'"'+DM_HELLOS[w.line]+'"');return true;}

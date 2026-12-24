@@ -67,7 +67,7 @@ function placeList(){
   const way=(name,type,x,z,y)=>{const l=locate(x,z);if(l&&l.d>25){const p=roadPointAt(l.e.r,l.s);x=p.x;z=p.z;y=p.y;}return{name,type,x,z,y};};
   const at=(n,x,z)=>{const t=placeOf(x,z).name;return n.includes(t)?n:n+', '+t;};
   const add=(k,name,x,z,w,kinds)=>L.push({k,kinds:kinds||[k],name,x,z,way:w});
-  for(const s of SHELLS){const t=s.type,l=s.loc;if(!PLK[t]||t==='cafe'&&l&&l.type==='services')continue;
+  for(const s of SHELLS){const t=s.al==='inn'?'hotel':s.type,l=s.loc;if(!PLK[t]||t==='cafe'&&l&&l.type==='services')continue;
     if(t==='depot'&&l)add(t,s.name,s.x,s.z,l);else if(t==='hotel'&&l&&l.x!==undefined)add(t,s.name,s.x,s.z,l);else if(t==='track'){if(TRKLOC)add(t,TRKLOC.name,TRKLOC.x,TRKLOC.z,TRKLOC);}
     else{const n=l&&l.type==='track'?s.name:at(s.name,s.x,s.z);add(t,n,s.x,s.z,way(n,t,s.fx+s.ox*3,s.fz+s.oz*3,s.y));}}
   /* their own waypoints (not type 'services'), because those clear themselves if your tank's fairly full */
@@ -77,6 +77,7 @@ function placeList(){
   if(typeof STNS!=='undefined')for(const S of STNS)if(S.road){const p=S.road.pts[S.road.n-1];add('station',S.name+' Station',S.x,S.z,{name:S.name+' Station',type:'station',x:p.x,z:p.z,y:p.y},['station','cafe']);}
   homePlaces(add,way);skiPlaces(add,way);sledPlaces(add,way);horsePlaces(add,way);nvPlaces(add,way);dmLifePlaces(add,way);thLifePlaces(add,way);trailPlaces(add,way);shearPlaces(add,way);grubPlaces(add,way);alpPlaces(add,way);for(const j of JOBS_)if(j.place)j.place(add,way);
   if(LANDS.dalmalio)add('fair','Festamar',43600,-8300,{name:'Festamar',type:'fair',x:43600,z:-8512,y:9});   /* js/dmpark.js */
+  if(LANDS.altanuur)alPlaces(add,way);
   if(LANDS.yunhai)yuPlaces(add,way);      /* js/am/yunhai.js */
   if(LANDS.tortanya)ttPlaces(add,way);      /* js/am/tortanya.js */
   L.sort((a,b)=>PLK[b.k].pri-PLK[a.k].pri);return _plc=L;

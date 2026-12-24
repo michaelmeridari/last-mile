@@ -49,7 +49,7 @@ function nvRaw(x,z){
   for(const l of NVL){if(x<l.bb[0]||x>l.bb[1]||z<l.bb[2]||z>l.bb[3])continue;const sd=polySD(x,z,l.P);if(sd>-110){h=sd>0?l.lev:lerp(l.lev+.35,h,smooth(0,110,-sd));if(sd>0)NVI.ice=l;}}
   /* the first kilometre over the border comes up out of Aldmoor's own hills */
   if(z>NV_Z-1500)h=lerp(natH(x,z),h,smooth(0,1500,NV_Z-z));
-  return h;}
+  return landLean&&x>24000?h+landLean(x,z):h;}
 if(SKI){const P_=SKI.pts;for(const p of P_)p.y=nvAlp(p.x,p.z);
   for(let k=0;k<30;k++)for(let i=1;i<P_.length-1;i++)P_[i].y=(P_[i-1].y+P_[i+1].y+P_[i].y*2)/4;for(let i=1;i<P_.length;i++)P_[i].y=Math.min(P_[i].y,P_[i-1].y-.35);SKI.ready=true;let s=0;for(let i=0;i<P_.length;i++){if(i)s+=Math.hypot(P_[i].x-P_[i-1].x,P_[i].z-P_[i-1].z);P_[i].s=s;}SKI.len=s;}
 

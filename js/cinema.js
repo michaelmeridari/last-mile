@@ -11,7 +11,7 @@ function cineFloor(sh,x,z){const dx=x-sh.x,dz=z-sh.z,v=dx*sh.ox+dz*sh.oz;if(v>-4
 /* ================= the sound =================
    Each film's score() is turned into one list of notes and noises, in order; cineSound() plays whatever is coming up in the next third of a
    second. Everything is made here from oscillators and noise. */
-const CWHO={KEV:[175,1.5],MAUREEN:[265,1.5],NIGEL:[215,1.4],COURIER:[135,1],REG:[108,1],DORIS:[235,1.25],PROFESSOR:[172,1.2],GENERAL:[88,.9],MONSTER:[46,.6],BRENDA:[205,1.2],'MR FENN':[92,.9],MAUD:[230,1.2],NARRATOR:[98,.95],DOG:[150,1.1],NAN:[245,1.15],'':[104,1]};
+const CWHO={KEV:[175,1.5],MAUREEN:[265,1.5],NIGEL:[215,1.4],SANTA:[92,.92],COURIER:[135,1],REG:[108,1],DORIS:[235,1.25],PROFESSOR:[172,1.2],GENERAL:[88,.9],MONSTER:[46,.6],BRENDA:[205,1.2],'MR FENN':[92,.9],MAUD:[230,1.2],NARRATOR:[98,.95],DOG:[150,1.1],NAN:[245,1.15],'':[104,1]};
 function filmScore(f){if(f.ev)return f.ev;const ev=[],E={n:(t,m,l,v,w)=>ev.push([t,0,m,l,v,w]),s:(t,n,v,r)=>ev.push([t,1,n,v===undefined?.6:v,r||1])};f.score(E);
   for(const[a,b,w,x]of f.lines){const p=CWHO[w];if(!p||/^[^a-z]*$/i.test(x))continue;ev.push([a+.08,2,Math.min(b-a-.3,x.length*.062+.2),p[0],p[1],x.length]);}
   ev.sort((a,b)=>a[0]-b[0]);return f.ev=ev;}
@@ -109,7 +109,7 @@ function cineBuild(M){const{inner,r,rects,solids,SF,HW,HB,IH2,H}=M,C=h=>new THRE
   const S_=[];for(const s of[-1,1])for(const z of[-41,-45.5,-50])S_.push([s*8.55,2.9,z,.62]);S_.push([0,7.2,-45,.8],[-7.7,2.6,-38.6,.5]);
   const mat=roomMat({amb:0x3a2c30,lamp:0xffa468,lamps:S_});for(const[a,c]of[['*(1.-uNight)*.95*nl','*0.*nl'],['*(1.-uNight)*.38','*0.'],['8.62-abs(p.x)','9.1-abs(p.x)'],['6.66-abs(p.z)','50.'],['4.2-p.y','8.2-p.y'],['uniform float uNight,uTime;','uniform float uNight,uTime;uniform vec3 uScr;'],['/* corners and undersides','{vec3 d=vec3(clamp(p.x,-4.,4.),4.,-55.2)-p;float r2=dot(d,d);L+=uScr*(.10+.90*clamp(dot(n,d/sqrt(r2)),0.,1.))*11./(5.+r2*.42);}\n   /* corners and undersides']]){if(!mat.fragmentShader.includes(a))console.warn('cinema shader',a);mat.fragmentShader=mat.fragmentShader.replace(a,c);}mat.uniforms.uScr=CLIT.uScr;CINE.mat=mat;
   mk(A,b=>{
-    b.st(0);b.quad([-AX,.03,ZB],[-AX,.03,ZF],[AX,.03,ZF],[AX,.03,ZB],0x3a1420);
+    b.st(0);b.quad([-AX,.03,ZB],[-AX,.03,ZF],[AX,.03,ZF],[AX,.03,ZB],0x3a1420);b.quad([-8.7,.03,-37.34],[-8.7,.03,ZB],[-6.8,.03,ZB],[-6.8,.03,-37.34],0x3a1420);
     const W1=0x5a1e28,W2=0x4a1822;for(const s of[-1,1]){b.st(5);b.quad([s*AX,0,s<0?ZB:ZF],[s*AX,0,s<0?ZF:ZB],[s*AX,AH,s<0?ZF:ZB],[s*AX,AH,s<0?ZB:ZF],W1);b.st(0);for(let z=ZB-.6;z>ZF+1;z-=.34){if(Math.abs((z+41)%4.5)<.5)continue;b.tube([s*(AX-.06),.9,z],[s*(AX-.06),AH-.7,z],.17,.15,6,Math.round(z/.34)%2?0x6a1a28:0x561420);}b.st(4);b.box(s<0?-AX:AX-.1,0,ZF,s<0?-AX+.1:AX,.95,ZB,0x2a120e);b.st(0);b.box(s<0?-AX:AX-.13,.95,ZF,s<0?-AX+.13:AX,1.02,ZB,GOLD,true);
       for(const z of[-41,-45.5,-50]){b.st(0);b.box(s<0?-AX:AX-.12,1.02,z-.32,s<0?-AX+.12:AX,AH-.6,z+.32,W2,true);b.st(9);b.tube([s*(AX-.12),2.55,z],[s*(AX-.32),2.62,z],.03,.03,6,GOLD);b.st(6);b.tube([s*(AX-.34),2.62,z],[s*(AX-.34),2.95,z],.05,.15,10,0xffb478);}}
     b.st(5);b.quad([-AX,0,ZB],[AX,0,ZB],[AX,AH,ZB],[-AX,AH,ZB],W1);b.quad([-AX,0,ZF],[AX,0,ZF],[AX,AH,ZF],[-AX,AH,ZF],0x160a0e);b.quad([-AX,AH,ZF],[AX,AH,ZF],[AX,AH,ZB],[-AX,AH,ZB],0x2a1420);b.st(0);for(let z=-40;z>-54;z-=3.4)b.box(-AX,AH-.35,z-.2,AX,AH,z+.2,0x3a1a24,true);
@@ -174,11 +174,11 @@ function updateCinema(dt,live){
   const p=filmAt(T);CINE.p=p;
   /* what it says outside */
   if(Math.hypot(sh.x-x,sh.z-z)<120&&CINE.now!==p.i+'/'+p.round){CINE.now=p.i+'/'+p.round;const f=p.f.kind==='film'?p.f:null,g=CINE.board.c.getContext('2d');g.fillStyle='#fff6dc';g.fillRect(0,0,1024,110);fk.tx(g,f?'NOW SHOWING: '+f.title.toUpperCase():'NEXT: '+p.next.title.toUpperCase(),512,38,46,'#1a1012',{st:'900',max:980});fk.tx(g,f?'Next: '+p.next.title:'Now: adverts. Take your time',512,85,28,'#a02a2a',{st:'700',max:980});CINE.board.t.needsUpdate=true;
-    for(const q of CINE.show){const c=q.c.getContext('2d'),w=q.s<0?f||p.next:f?p.next:FILM.filter(o=>o.kind==='film')[(FILM.filter(o=>o.kind==='film').indexOf(p.next)+1)%5];c.fillStyle='#1a0a0e';c.fillRect(0,0,300,470);fk.tx(c,q.s<0?(f?'NOW SHOWING':'STARTING SOON'):f?'COMING NEXT':'AFTER THAT',150,21,24,'#ffd98a',{st:'900'});c.save();c.translate(0,40);c.beginPath();c.rect(0,0,300,430);c.clip();filmPoster(c,300,430,w);c.restore();q.t.needsUpdate=true;}}
+    for(const q of CINE.show){const c=q.c.getContext('2d'),w=q.s<0?f||p.next:f?p.next:FILM.filter(o=>o.kind==='film')[(FILM.filter(o=>o.kind==='film').indexOf(p.next)+1)%FILM.filter(o=>o.kind==='film').length];c.fillStyle='#1a0a0e';c.fillRect(0,0,300,470);fk.tx(c,q.s<0?(f?'NOW SHOWING':'STARTING SOON'):f?'COMING NEXT':'AFTER THAT',150,21,24,'#ffd98a',{st:'900'});c.save();c.translate(0,40);c.beginPath();c.rect(0,0,300,430);c.clip();filmPoster(c,300,430,w);c.restore();q.t.needsUpdate=true;}}
   /* you and your mate, seated and lit */
   if(MYSELF){const w=MYSELF.walk;w.sit=!!CINE.sit;w.lie=CINE.sit&&CINE.sit.lie||0;w.pop=CINE.pop;popTub(w.g,!!CINE.sit&&CINE.pop);if(CINE.sit){const s=CINE.sit;w.g.position.set(s.x,s.y+.01,s.z);w.g.rotation.y=s.yaw;courierSit(w);}cineLit(w.g,deep);}
   for(const m of COOP.mates.values()){const q=m.s.foot&&m.s.inside?toLocal(sh,m.fx,m.fz):null,d=!!q&&Math.abs(q[0])<9.3&&q[1]<-37.5&&q[1]>-56;m.walk.pop=m.s.pop;popTub(m.walk.g,m.s.sit&&m.s.pop);cineLit(m.walk.g,d);}
-  const seen=here&&(deep||lz<-33&&lx<-3.5);if(CINE.aud.visible!==seen||CINE.deep!==(deep&&lz<-39.5)){CINE.aud.visible=seen;CINE.deep=deep&&lz<-39.5;for(const o of sh.inner.children)if(o!==CINE.aud)o.visible=!CINE.deep;}
+  const seen=here&&(deep||lz<-29.6);if(CINE.aud.visible!==seen||CINE.deep!==(deep&&lz<-39.5)){CINE.aud.visible=seen;CINE.deep=deep&&lz<-39.5;for(const o of sh.inner.children)if(o!==CINE.aud)o.visible=!CINE.deep;}
   if(!seen)return;
   if(CINE.sit&&!CINE.sit.chair){const s=CINE.sit;rig.position.set(s.x-Math.sin(s.yaw)*.10,s.y+1.17,s.z-Math.cos(s.yaw)*.10);}
   /* the picture, 24 times a second, and the light it throws */

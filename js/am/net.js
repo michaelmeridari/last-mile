@@ -270,8 +270,9 @@ for(const[name,l]of HOMELANES){const cv=new THREE.CatmullRomCurve3(l.map(WP).map
   const m=heightOnDone(r.pts[0].x,r.pts[0].z,30),pins=[];if(m)for(let i=0;i<4;i++)pins.push({i,y:m.y});const h=easeProfile(gradeLimit(r.pts.map(p=>rawH(p.x,p.z)),4,.09),110,pins);r.pts.forEach((p,i)=>p.y=h[i]);markDone(r);ROADS.push(r);}
 norvaleRoads();     /* js/am/norvale.js */
 railSites();        /* js/am/rail.js: the station lanes, last of all */
-LXON=true;for(const L of LANDX)if(L.roads)L.roads();      /* js/lands.js: the countries to come, after all that */
+LXON=true;for(const L of LANDX)if(L.roads&&!L.inland)L.roads();      /* js/lands.js: the countries to come, after all that */
 alpLane();          /* js/am/alpfarm.js: the lane to Obertrab, after all of those */
+for(const L of LANDX)if(L.roads&&L.inland)L.roads();      /* and the ones that lie behind the others: Altanuur's start from roads in two of them */
 /* ---------- 7. spatial index, flattening and roadAt ---------- */
 const NG=new Map(),NG_S=60;
 for(const r of ROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];const pad=r.half+50;
@@ -360,6 +361,10 @@ LINES.dust='tar=mix(vec3(.62,.43,.28),vec3(.72,.56,.38),n1*.6+.2*n2)*(1.+(gr-.5)
 LINES.dirt='tar=mix(vec3(.54,.27,.15),vec3(.68,.42,.25),n1*.7+.2*n2)*(1.+(gr-.5)*.22*near);float wt=smoothstep(.75,.15,abs(am-1.25+.3*(vn(vRd.yy*.05)-.5)));tar=mix(tar*vec3(.92,.88,.84),tar*1.12,wt);tar=mix(tar,vec3(.47,.40,.20)*(.7+.6*n2),smoothstep(.55,.15,am)*smoothstep(.45,.75,vn(vWP.xz*.8))*.7);tar*=1.-.28*smoothstep(.74,.80,vn(vWP.xz*2.3+7.))*near;tar=mix(tar,vec3(.55,.35,.20)*(.8+.4*n2),smoothstep(H-.8,H,am+(n2-.5)*.7)*.8);';
 LINES.trail='float jg=smoothstep(-9300.,-10700.,vWP.x);tar=mix(mix(vec3(.50,.23,.12),vec3(.67,.38,.21),n1*.7+.2*n2),mix(vec3(.30,.17,.10),vec3(.44,.27,.16),n1*.7+.2*n2),jg)*(1.+(gr-.5)*.24*near);tar*=1.+.12*smoothstep(.5,.1,am);tar=mix(tar,mix(vec3(.53,.32,.18),vec3(.21,.17,.09),jg)*(.8+.4*n2),smoothstep(H-.55,H+.02,am+(vn(vWP.xz*1.4)-.5)*.75));tar*=1.-.30*smoothstep(.75,.82,vn(vWP.xz*2.7+3.))*near;float rt=smoothstep(.035,.012,abs(fract(vRd.y*.071+m*.05+.6*vn(vec2(m*1.3,floor(vRd.y*.071))))-.5));tar=mix(tar,vec3(.27,.18,.11),rt*jg*.8);';
 LINES.plank='float pk=vRd.y/.30,pf=fract(pk),ph=h21(vec2(floor(pk),5.)),pa=smoothstep(.5,.1,fwidth(pk));tar=mix(vec3(.46,.33,.21),vec3(.62,.49,.34),ph)*(.82+.3*vn(vec2(m*1.2,pk*9.)));tar*=1.-pa*.9*smoothstep(.40,.47,abs(pf-.5));';
+/* Altanuur: pale gravel with two wheel tracks and loose stuff between, a track across the grass (or the salt, or the sand), and a path */
+LINES.algrav='tar=mix(vec3(.52,.47,.37),vec3(.66,.60,.48),n1*.7+.2*n2)*(1.+(gr-.5)*.30*near);float wt=max(smoothstep(.7,.1,abs(am-1.2)),smoothstep(.6,.1,abs(am-2.9))*.7);tar=mix(tar*vec3(.90,.88,.86),tar*1.10,wt);tar*=1.-.12*smoothstep(.55,.9,sin(vRd.y*7.+vn(vWP.xz*.6)*4.))*wt*near;tar=mix(tar,vec3(.50,.45,.25)*(.8+.4*n2),smoothstep(H-1.,H,am+(n2-.5)*.8)*.75);';
+LINES.altrk='tar=mix(vec3(.45,.36,.23),vec3(.58,.48,.31),n1*.7+.2*n2)*(1.+(gr-.5)*.26*near);float wt=smoothstep(.62,.12,abs(am-.85+.3*(vn(vRd.yy*.06)-.5)));vec3 gs=vec3(.47,.44,.21)*(.75+.5*n2);tar=mix(tar,gs,smoothstep(.5,.1,am)*smoothstep(.3,.6,vn(vWP.xz*.7))*.8);tar=mix(tar*.95,tar*1.1,wt);tar=mix(tar,gs,smoothstep(H-1.1,H,am+(n2-.5)*.9)*.85);{float sd=length((vWP.xz-vec2(52350.,-33400.))/vec2(1400.,1250.)),st=length((vWP.xz-vec2(47350.,-28350.))/vec2(930.,700.));tar=mix(tar,vec3(.76,.62,.40)*(.86+.2*n1)*(1.-.10*wt),smoothstep(.98,.80,sd));tar=mix(tar,mix(vec3(.66,.67,.67),vec3(.52,.54,.57),wt*.7)*(.92+.12*n2),smoothstep(1.02,.94,st));}';
+LINES.alpath='tar=mix(vec3(.44,.35,.23),vec3(.58,.47,.31),n1*.7+.2*n2)*(1.+(gr-.5)*.26*near);tar=mix(tar,vec3(.48,.45,.22)*(.75+.5*n2),smoothstep(H-.6,H,am+(vn(vWP.xz*1.4)-.5)*.8));if(vWP.x>44900.&&vWP.x<45800.)tar*=vec3(1.12,.72,.55);';
 LINES.bridge=LINES.a;LINES.promenade=LINES.pedestrian;
 function roadMatFor(cls){
   const m=new THREE.MeshPhongMaterial({color:0xffffff,specular:0x111111,shininess:20});
@@ -375,7 +380,7 @@ function roadMatFor(cls){
       if(vWP.z<-20000.&&vWP.x<30000.)tar=mix(tar,vec3(.36,.34,.21)*(.8+.4*n2),grass*.75);
       if(vWP.x>30000.)tar=mix(tar,vec3(.40,.345,.20)*(.75+.5*n2),grass*.9);if(vWP.x<-60.)tar=mix(tar,vec3(.52,.42,.21)*(.75+.5*n2),grass*.9);      /* and a dry one in Dalmalio */
       /* Norvale: ploughed snow along the edges, and a dusting between the wheel tracks higher up */
-      if(vWP.z<-20000.&&vWP.x<30000.){float sy=smoothstep(110.,300.,vWP.y+(n1-.5)*70.),sn=max(smoothstep(H-1.05,H-.1,am+(n2-.5)*.7)*smoothstep(80.,200.,vWP.y),smoothstep(.62,.9,vn(vWP.xz*.16)*.6+n2*.4+.10*sy)*sy*.55*smoothstep(.1,.9,abs(abs(am-H*.5)-.75)));tar=mix(tar,vec3(.66,.70,.77)*(.94+.1*n2),sn);}
+      if(vWP.z<-20000.&&vWP.x<31400.){float sy=smoothstep(110.,300.,vWP.y+(n1-.5)*70.),sn=max(smoothstep(H-1.05,H-.1,am+(n2-.5)*.7)*smoothstep(80.,200.,vWP.y),smoothstep(.62,.9,vn(vWP.xz*.16)*.6+n2*.4+.10*sy)*sy*.55*smoothstep(.1,.9,abs(abs(am-H*.5)-.75)))*smoothstep(31300.,29700.,vWP.x);tar=mix(tar,vec3(.66,.70,.77)*(.94+.1*n2),sn);}
       tar*=1.-uRain*.34;
       diffuseColor.rgb=tar;gEye=clamp(eye,0.,1.)*band(mod(vRd.y,18.),9.,.06,fwidth(vRd.y)*.6);gEyeC=eyeC;}`,
     emissive:`{vec3 dd=vWP-uHlP;float dl=length(dd),fr=smoothstep(.93,.985,dot(dd/dl,uHlD));totalEmissiveRadiance+=gEyeC*gEye*fr*uNight*smoothstep(230.,20.,dl)*2.4;}`});

@@ -89,7 +89,7 @@ function frame(now){
   if(live){
     P.fuel=Math.max(0,P.fuel-(thr*.11+P.v*.00175)*dt*BT.use);
     const drain=(night*.5+W.rain*.9)*(.2+P.v/45)*.55*dressK();
-    const high=landOf(bodyX(),bodyZ())==='norvale'?(.06+.22*smooth(120,700,P.pos.y))*(.45+P.v/45)*.55*dressK():0;      /* the cold up a mountain */
+    const high=FX.al?FX.al*(.05+.20*night)*(.45+P.v/45)*.5*dressK():landOf(bodyX(),bodyZ())==='norvale'?(.06+.22*smooth(120,700,P.pos.y))*(.45+P.v/45)*.55*dressK():0;      /* the cold up a mountain */
     P.warm=clamp(P.warm-(drain+high)*nvWarm()*dt+(drain+high<.08?.4*dt:0),0,100);
   }
 
@@ -122,7 +122,7 @@ function frame(now){
   const limNow=P.lastLim??60;
 
   updateMessages(dt,live);updateCoop(dt,live);updateCargo();updateShift(dt,live);updateMyself(dt||0);updateTraffic(dt,live);updatePeople(dt,live);
-  updateHomes(dt,live);updateNvTown(dt,live);updateTrails(dt,live);updateDalmalio(dt,live);updateTortanya(dt,live);updateYunhai(dt,live);updateHalls(dt,live);supTick(dt,live);updateGrub(dt);updateAlpFarm(dt,live);
+  updateHomes(dt,live);updateNvTown(dt,live);updateTrails(dt,live);updateDalmalio(dt,live);updateTortanya(dt,live);updateAltanuur(dt,live);updateYunhai(dt,live);updateHalls(dt,live);supTick(dt,live);updateGrub(dt);updateAlpFarm(dt,live);
   P.crashT-=dt;P.shake=Math.max(0,P.shake-dt*1.5);
 
   /* camera rig */

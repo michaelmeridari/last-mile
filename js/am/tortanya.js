@@ -232,7 +232,7 @@ const TT_HELLOS=['You came on that? All the way? Good. Sit down.','The road ends
 const ttSpot=(x,z)=>{let s=0;for(const k of TTHIGH)s=Math.max(s,smooth(150,70,Math.hypot(x-k.x,z-k.z)));return Math.max(s,smooth(330,190,Math.hypot(x-TTSITES.station.x,z-TTSITES.station.z)));};
 const ttAir=(x,z,y)=>{if(x>-3700||landOf(x,z)!=='tortanya')return 1;return Math.max(.95*ttSpot(x,z),smooth(8300,3700,-x)*(y!==undefined&&x<-9000&&y<170?0:1));};
 /* the radio asks how much there is to hear (audio.js) */
-const radioAir=()=>{const x=bodyX(),z=bodyZ();return x>-3700?1:ttAir(x,z,bodyY());};
+const radioAir=()=>{const x=bodyX(),z=bodyZ();return x>30000?alHears():x>-3700?1:ttAir(x,z,bodyY());};
 
 /* ---- light: big clear skies over the savanna, dust and fire at sunset, green gloom under the trees with mist in the mornings ---- */
 {const was=applyTime,a=new THREE.Color();applyTime=function(h,rain){const n=was(h,rain),x=bodyX(),z=bodyZ(),k=FX.tt=smooth(700,-1700,x)*(x<900?1:0);FX.ttj=0;if(!k)return n;const day=1-n,dry=1-rain*.8,j=FX.ttj=ttWild(x,z)*smooth(330,240,bodyY()),set=smooth(15.8,18.3,h)*smooth(20.3,19,h)+.55*smooth(5.2,6.4,h)*smooth(8.6,7,h);

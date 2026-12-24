@@ -150,6 +150,8 @@ function poseGrip(W,c,i,q,e){const s=i?1:-1;if(!gripM)gripM=[0,1].map(()=>{const
     c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);bend(c.sho[i],c.wr[i],ARM[0]*1.12,ARM[1]*1.12,_hP,c.j);_gD.copy(c.j).applyMatrix4(c.g.matrixWorld).sub(_gP);}
   m.geometry=gripGeo(pin?'pinch':'fist',q.r||.014,phi);_cX.copy(_gX).multiplyScalar(s);_cm.makeBasis(_gX,_gY,_gZ);m.quaternion.setFromRotationMatrix(_cm);m.scale.set(s,1,1);m.position.copy(_gP);m.visible=true;c.mitt[i].visible=false;courierArm(c,i,c.j);for(const l of[c.ua[i],c.fa[i]]){l.material=handMat();l.scale.x*=.80;l.scale.z*=.80;}}
 /* rg, lg: a grip for that hand (poseGrip) instead of the open one */
+/* how much longer than life the arm has to be to get there */
+const armK=(a,b)=>Math.max(1.12,a.distanceTo(b)/(ARM[0]+ARM[1])*1.03);
 const HANDS={l:[0,0,0],r:[0,0,0],lt:0,rt:0,rg:null,lg:null};
 /* put the forearms and hands where the bench wants them; called once the camera's in place */
 function poseHands(W){const c=MYSELF&&MYSELF.walk;if(!c)return;if(!fpHands||fpHands.build!==LOOK[0]||fpHands.fl!==floury()){if(fpHands)for(const m of fpHands){scene.remove(m);m.geometry.dispose();}makeFpHands();}
@@ -159,10 +161,10 @@ function poseHands(W){const c=MYSELF&&MYSELF.walk;if(!c)return;if(!fpHands||fpHa
     /* the hand points from the shoulder to what it's doing, tipped down by `tilt` */
     _hF.subVectors(_h1,_h0);_hF.y=0;_hF.normalize();_h2.copy(_hF).multiplyScalar(ct);_h2.y-=st;_hU.copy(_hF).multiplyScalar(st);_hU.y+=ct;
     /* fingertips on the spot: the wrist is a hand's length back. The hand then turns most of the way into line with the forearm behind it, as a wrist does */
-    {const tip=_h3.copy(_h1);_hP.set(s*.8,-.55,.3);for(let k=0;k<2;k++){_h4.copy(tip).addScaledVector(_h2,-.125).applyMatrix4(_hm);c.sho[i].copy(_h0).applyMatrix4(_hm);const el=bend(c.sho[i],_h4,ARM[0]*1.12,ARM[1]*1.12,_hP,c.j);_h5.copy(el).applyMatrix4(c.g.matrixWorld);_h4.copy(tip).addScaledVector(_h2,-.125).sub(_h5).normalize();const an=_h4.angleTo(_h2);if(an>.30)_h2.lerp(_h4,clamp((an-.30)/an,0,1)*(k?1:.8)).normalize();}
+    {const tip=_h3.copy(_h1);_hP.set(s*.8,-.55,.3);for(let k=0;k<2;k++){_h4.copy(tip).addScaledVector(_h2,-.125).applyMatrix4(_hm);c.sho[i].copy(_h0).applyMatrix4(_hm);const ak=armK(c.sho[i],_h4),el=bend(c.sho[i],_h4,ARM[0]*ak,ARM[1]*ak,_hP,c.j);_h5.copy(el).applyMatrix4(c.g.matrixWorld);_h4.copy(tip).addScaledVector(_h2,-.125).sub(_h5).normalize();const an=_h4.angleTo(_h2);if(an>.30)_h2.lerp(_h4,clamp((an-.30)/an,0,1)*(k?1:.8)).normalize();}
      _hU.addScaledVector(_h2,-_hU.dot(_h2)).normalize();}
     _h1.addScaledVector(_h2,-.135);const m=fpHands[i];_cX.copy(_hU).multiplyScalar(s);_cY.copy(_h2).negate();_cZ.crossVectors(_cX,_cY);_cm.makeBasis(_cX,_cY,_cZ);m.quaternion.setFromRotationMatrix(_cm);m.position.copy(_h1);m.visible=true;
-    _h1.addScaledVector(_h2,.010);c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);c.mitt[i].visible=false;_hP.set(s*.8,-.55,.3);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*1.12,ARM[1]*1.12,_hP,c.j));for(const m of[c.ua[i],c.fa[i]]){m.material=handMat();m.scale.x*=.80;m.scale.z*=.80;}}}
+    _h1.addScaledVector(_h2,.010);c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);c.mitt[i].visible=false;_hP.set(s*.8,-.55,.3);const ak=armK(c.sho[i],c.wr[i]);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*ak,ARM[1]*ak,_hP,c.j));for(const m of[c.ua[i],c.fa[i]]){m.material=handMat();m.scale.x*=.80;m.scale.z*=.80;}}}
 
 /* ---- every frame. First, straight after the parcels, so what you're holding is in your arms ---- */
 function updateShift(dt,live){

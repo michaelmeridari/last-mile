@@ -162,7 +162,8 @@ function makeMall(r){
   const unit=(dx,dz,rot,fn)=>{const keep=b,U=new THREE.Group(),co=Math.round(Math.cos(rot)),si=Math.round(Math.sin(rot)),X=(x,z)=>x*co+z*si+dx,Z=(x,z)=>-x*si+z*co+dz;U.position.set(dx,0,dz);U.rotation.y=rot;inner.add(U);b=new Room();fn(U);const u=b,k0=keep.k;b=keep;
     for(let i=0;i<u.k;i++){const x=u.p[i*3],z=u.p[i*3+2],nx=u.n[i*3],nz=u.n[i*3+2];b.p.push(X(x,z),u.p[i*3+1],Z(x,z));b.n.push(nx*co+nz*si,u.n[i*3+1],-nx*si+nz*co);}for(const k of['c','f','g'])for(const v of u[k])b[k].push(v);for(const i of u.i)b.i.push(i+k0);b.k+=u.k;
     for(const q of u.people){const x=q.x,z=q.z;q.x=X(x,z);q.z=Z(x,z);q.yaw=(q.yaw||0)+rot;b.people.push(q);}for(const[x0,x1,z0,z1]of u.solids){const a=X(x0,z0),c=X(x1,z1),d=Z(x0,z0),e=Z(x1,z1);b.solids.push([Math.min(a,c),Math.max(a,c),Math.min(d,e),Math.max(d,e)]);}
-    for(const[x,z,w,d,o]of u.sh)b.sh.push([X(x,z),Z(x,z),si?d:w,si?w:d,o]);};
+    for(const[x,z,w,d,o]of u.sh)b.sh.push([X(x,z),Z(x,z),si?d:w,si?w:d,o]);
+    if(u.laps){(b.laps=b.laps||[]).push(...u.laps.map(([x,z,w,d,y,k,a])=>[X(x,z),Z(x,z),w,d,y,k,a+rot]));(b.seats=b.seats||[]).push(...u.seats.map(([x,h,z,a,o])=>[X(x,z),h,Z(x,z),a+rot,o]));}};
   /* the shell of a shop 11 m wide: floor [style, colour], walls, and how deep it goes */
   const shop=(fs,fc,wc,dc,dk,D,cc)=>{const z1=-.08,z0=-D,w=5.47;b.st(fs);floor(-w,w,z0,z1,fc);b.st(5);b.quad([-w,IH2,z0],[w,IH2,z0],[w,IH2,z1],[-w,IH2,z1],cc||0xf3efe6);wall(-w,z1,-w,z0,wc,dc,dk);wall(-w,z0,w,z0,wc,dc,dk);wall(w,z0,w,z1,wc,dc,dk);};
   b.st(2);floor(-SF,SF,-29.1,-4.5,0xd8d0c0);for(let z=-4.8;z>-28.6;z-=2)for(const x of[-3.2,-1.07,1.07,3.2]){const q=.34;b.quad([x,.033,z+q],[x+q,.033,z],[x,.033,z-q],[x-q,.033,z],0x3a5a54);}for(const s of[-1,1])box(s*4.55,s*4.67,.03,.034,-29,-4.4,0x3a5a54,true);
@@ -234,6 +235,7 @@ who({kind:'staff',top:0xe8e4d8,leg:0x1f4a44,x:-3.2,z:-8.42,yaw:0,pose:3},1);who(
     /* a telly with two beanbags, new games on a stand, and the board that matters */
     b.at(1.2,0,-4.6,0).st(0);b.box(-1.0,0,-.3,1.0,.55,.3,0x2a2150);b.box(-.85,.55,-.08,.85,1.55,.02,0x101014);b.st(10,75);b.quad([-.78,.62,.025],[.78,.62,.025],[.78,1.48,.025],[-.78,1.48,.025],0xffffff);b.shade(0,0,2.8,1.4,.55);b.m=null;b.solid(1.2,-4.6,1.0,.3);for(const[x,c]of[[.6,0xff4f9a],[1.9,0x47d6ff]]){b.st(0);b.ball(x,.24,-2.9,.46,_gc.set(c).multiplyScalar(.72).clone(),.27);b.ball(x,.42,-2.63,.36,_gc.set(c).multiplyScalar(.66).clone(),.26);b.shade(x,-2.85,1.5,1.5,.6);b.solid(x,-2.85,.32,.32);}b.people.push(look(rn,{kind:'hood',x:1.9,y:-.20,z:-3.1,yaw:0,pose:10}));
     picMesh(U,lbT,2.1,2.62,5.42,2.15,-3.4,-Math.PI/2);b.st(6);b.box(5.40,.80,-4.55,5.46,.85,-2.25,0x47d6ff);b.box(5.40,3.45,-4.55,5.46,3.50,-2.25,0x47d6ff);for(const z of[-4.55,-2.30])b.box(5.40,.80,z,5.46,3.50,z+.05,0x47d6ff);
+    ltBar(b,U,5.42,-6.45,-Math.PI/2,3,{w:.92,c:0x2a2150,top:0x4a3f7a,felt:0x47d6ff,chair:0x5a3db8});
     ['BRAWL','DRAGON','SPACE'].forEach((t,k)=>picMesh(U,posterTex(t,[0,2,3][k]),.85,1.2,5.42,2.4,-5.4-k*1.1,-Math.PI/2));b.st(6);for(const s of[-1,1])b.box(s*5.38-.03,4.3,-10.9,s*5.38+.03,4.35,-.3,0xff5fa8);b.box(-5.4,4.3,-11.0,5.4,4.35,-10.95,0x47d6ff);});
   yield;
   /* a cash machine on the corner of the bank, for people in a hurry, and a bench opposite */

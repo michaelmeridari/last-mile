@@ -55,7 +55,7 @@ const HALLINFO={
    {t:'Castelvento',w:'A walled town on a hill',s:'Up the hairpins to the gate. Climb the tower in the middle, 216 steps, for the view and the bell. There\'s a cat on most of the walls.',icon:'castle',find:/^Castelvento Depot/},
    {t:'The vineyards at Vignola',w:'Rows and rows, then lunch',s:'Vines all the way up the valley. The wine\'s better than Oliveto\'s. Please don\'t tell Oliveto.',icon:'grapes',find:/^Bar della Vigna/},
    {t:'Rocca Bianca',w:'White walls, blue doors',s:'High on the mountain, whitewashed every spring. Bring sunglasses. It\'s like riding into a clean plate.',icon:'castle',find:/^Caffè Bianco/}]}};
-for(const L of LANDX)if(L.hall)HALLINFO[L.k]=L.hall;      /* a country with no hall of its own brings what's said about it along (am/yunhai.js) */
+for(const L of LANDX)if(L.hall)HALLINFO[L.k]=L.hall;      /* a country with no hall of its own brings what's said about it along (am/altanuur.js, am/yunhai.js) */
 /* a few pictures of its own for the map: they're only used here */
 Object.assign(PLK,{sight:{name:'View',near:'View',col:'#3f7f9a',fg:'#fff',pri:0},beach:{name:'Beach',near:'Beach',col:'#e8b64a',fg:'#7a3a1c',pri:0},castle:{name:'Hill town',near:'Hill town',col:'#a8744a',fg:'#fff3d8',pri:0},grapes:{name:'Vineyard',near:'Vineyard',col:'#6a3a78',fg:'#e8f0c0',pri:0}});
 Object.assign(PLG,{sight:{s:'M2.600 12c2.600-4.200 5.800-6.200 9.400-6.200s6.800 2 9.400 6.200c-2.600 4.200-5.800 6.200-9.400 6.200S5.200 16.200 2.600 12z',f:'M15.200 12a3.200 3.200 0 1 1-6.400 0a3.200 3.200 0 1 1 6.400 0'},
