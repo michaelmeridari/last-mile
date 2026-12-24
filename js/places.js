@@ -186,7 +186,7 @@ function openFull(){
 }
 /* away: put the phone away as well, rather than going back to it */
 /* M: straight to the full map and back again. On the move it's only the one on the phone */
-function mapKey(){if(!started||paused||boardOpen||SHF.work||isTyping())return;if(FM.open){closeFull(true);return;}if(phoneOpen&&phApp==='gps'&&!P.foot&&P.v>1.5){setPhone(false);return;}if(!phoneOpen)setPhone(true);openApp('gps');if(P.foot||P.v<=1.5)openFull();}
+function mapKey(){if(!started||paused||boardOpen||SHF.work||isTyping()||document.activeElement&&document.activeElement.id==='phJot')return;if(FM.open){closeFull(true);return;}if(phoneOpen&&phApp==='gps'&&!P.foot&&P.v>1.5){setPhone(false);return;}if(!phoneOpen)setPhone(true);openApp('gps');if(P.foot||P.v<=1.5)openFull();}
 function closeFull(away){if(!FM.open)return;FM.open=false;FM.drag=null;const el=$('fullMap'),q=$('fmPhone'),done=()=>{el.hidden=true;q.style.transform='none';$('phone').classList.remove('lift');};
   if(document.activeElement&&el.contains(document.activeElement))document.activeElement.blur();el.classList.remove('on');clearTimeout(FM.busy);
   if(calm()||away){done();if(away&&phoneOpen)setPhone(false);}else{q.style.transform=fmFromPhone();FM.busy=setTimeout(done,380);}}
