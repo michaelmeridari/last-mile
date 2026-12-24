@@ -114,6 +114,9 @@ ttLater(function*(){const C=TKC,Y=C.y,W=(u,v)=>[C.x+u,C.z+v],put=(b,far,mat)=>{b
   const G=new THREE.Group(),L=[];for(const[u,v,k,s]of[[-36,-12,'ttkapok',27],[35,-22,'ttkapok',25],[38,24,'ttjung',14],[-37,24,'ttjung',14],[-30,-27,'ttpalm',9],[-6,31,'ttpalm',9.5],[13,29,'ttpalm',8.4],[33,2,'ttpalm',9],[-34,5,'ttbushbanana',3],[26,-28,'ttbushbanana',2.8],[-20,28,'ttbushtfern',3.2],[20,27,'ttbushtfern',3.1],[-18,-30,'ttbushlow',1.8],[38,10,'ttbushtfern',3.4],[-31,18,'ttbushbanana',2.7],[13,-32,'ttbushtfern',3]]){L.push({kind:k,x:C.x+u,y:Y-.1,z:C.z+v,rot:u*1.7,v:0,tint:(u%3)*.2,size:s});if(s>4)addCirc(C.x+u,C.z+v,k==='ttkapok'?1.5:.35);}G.position.set(C.x,0,C.z);plantAll(L,G,C.x,C.z);G.traverse(o=>{if(o.userData.lod)o.geometry=o.userData.lod.hi;});ttStat(G,C.x,C.z,1100);});
 const tkNight=()=>W.hour>18||W.hour<5;
 
+/* no grass where feet go: round the fire, under the kitchen and the table, in the tents */
+{const g=TTL_.grass,C=[[-2,7,4.4],[17,-6,4.4],[8.6,-7.4,2.8],[-23,-3,3.1],[-25,13,2.8],[-14,-16,2.8]];TTL_.grass=(x,y,z,r,col)=>{const u=x-TKC.x,v=z-TKC.z;if(u>-30&&u<24&&v>-20&&v<17)for(const c of C)if((u-c[0])**2+(v-c[1])**2<c[2]*c[2])return 0;return g(x,y,z,r,col);};}
+
 /* ---- the people: Yema, Issamay, Ombe, and whoever's walked in this week ---- */
 const TKNPC=[
   {n:'Yema',k:'casual',x:TKHUT.x-.5,z:TKHUT.z-.05,y:TKHUT.y+.05,yaw:0,look:{top:0xe2a22e,leg:0x3a4a4a,hair:0x1a1210,skin:.86,size:.99,phase:.8,va:{x:4,y:0,z:4,w:1.0,s:.98}}},
