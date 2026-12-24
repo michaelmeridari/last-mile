@@ -55,3 +55,11 @@ Commit often on your own branch; don't push; don't touch main. If you must edit 
   Also DMRD: being carried by anything that moves. A new vehicle is one object in DMRD.kinds (the top of the file says what's in it); it travels in the co-op message as DM.v.
 - js/dmkart.js (DMKA): Pista Portamare, all of DMSITES.kart. DMKT.line is the middle of the track; everything else is worked out from it.
 - js/dmgrape.js (DMGR): the vat at (37842,-14990), in the south west of DMSITES.winery. It takes up about 8 by 7 m; the rest of that site is still free.
+
+## Living there: homes, hotel, shops
+- js/dmlife.js is light and always loaded: the lists (DMHOMES, clothes, games, looks), where each building stands (DMHOUSE), switches (DMSW), dmInn() and waking up. The rest comes with the country:
+  js/dmrooms.js (the kit: dmRaise, dmHomePut, shutters, pool, HFD and DMSF furniture), js/dmhomes.js, js/dmhotel.js (the Rondine), js/dmshops.js (Galleria del Porto, Moto Marina).
+- They're buildings of the homes' sort (js/homes.js) from a plan. Doors, shutters and taps are numbered within their own building (nh 'dm', sent as N3), so nothing depends on what's been built.
+- Something new for Lino & Limone: put an m in its `nv` in STOCK's list. The rails, shelves and the till's menu take it from there.
+- A yard or floor outside must never cover a room's floor: use dmPlinth for foundations. Pale yards go through dmYard, which darkens them so the sun doesn't bleach them.
+- Vines near you are one InstancedMesh (DMVINE in dmland.js); further off they're slim hedges.

@@ -9,7 +9,10 @@
 const NVSITES={};
 /* n: goes up with every change; m: one bit each for the doors, curtains and taps in these two buildings */
 const NVIN={n:0,m:[0,0,0],inn:null,hall:null,pick:'',t:0,spin:0,sv:0,cold:0};
-try{NVIN.pick=localStorage.getItem('lm-inn')==='norvale'?'norvale':'';}catch(_){}
+/* the last place you asked to wake up in is the one that counts: a home stays yours, but stops being where you start.
+   which hotel you wake up in: '' the Lantern, 'norvale' or 'dalmalio'. at: whose desk is asking */
+function innPick(p,at){NVIN.pick=p;if(p&&HOWN.home){HOWN.home='';saveHomes();homesChanged();}try{p?localStorage.setItem('lm-inn',p):localStorage.removeItem('lm-inn');}catch(_){}note(at||'The Golden Chamois',p?'You\'ll wake up here next time':'You\'ll wake up at the Lantern next time');}
+try{const v=localStorage.getItem('lm-inn');NVIN.pick=v==='norvale'||v==='dalmalio'?v:'';}catch(_){}
 if(NVIN.pick&&HOWN.home){HOWN.home='';saveHomes();}   /* asked for the hotel while a home still came first: the hotel it is */
 const nvFlip=(k,i)=>{NVIN.n=Math.min(1e9,NVIN.n+1);NVIN.m[k]^=1<<i;};
 /* a plot w by d (half sizes) beside a street, as near (tx,tz) as there's room for one */
@@ -57,7 +60,7 @@ landFiles('norvale',['js/nvmall.js','js/nvhotel.js'],{nvInn:()=>false});
 /* one of the bays outside the hotel */
 function nvBay(k){const S=NVSITES.nvinn,s=S&&S.court;if(!s)return S?{x:S.front.x,z:S.front.z,yaw:Math.atan2(-S.ox,-S.oz)}:hotelBay(k);const u=s.sd*(12.2+(k%4)*2.1),v=.9;return{x:s.x+s.oz*u+s.ox*v,z:s.z-s.ox*u+s.oz*v,yaw:Math.atan2(-s.ox,-s.oz)};}
 function buildNvTown(){if(NVSITES.nvhall)soon({land:'norvale'},function*(){NVIN.hall=yield*buildNvHall();});if(NVSITES.nvinn)soon({land:'norvale'},function*(){NVIN.inn=yield*buildNvInn();});
-  if(NVSITES.nvinn&&NVIN.pick&&!myHome()&&visaOk()){const b=nvBay(((P.room||1)-1)%4);P.pos.set(b.x,surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw});}}
+  if((NVIN.pick==='dalmalio'||NVSITES.nvinn&&NVIN.pick&&visaOk())&&!myHome()){const b=NVIN.pick==='dalmalio'?dmInnBay(((P.room||1)-1)%4):nvBay(((P.room||1)-1)%4);P.pos.set(b.x,surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw});}}
 
 /* a carved, painted board: cream or gold letters on a dark ground with a border */
 const nvPaint=(t,sub,bg,fg,w,h,ed)=>canTex(1024,Math.round(1024*h/w),(c,W_,H_)=>{c.fillStyle=bg;c.fillRect(0,0,W_,H_);c.strokeStyle=ed||fg;c.lineWidth=H_*.035;c.strokeRect(H_*.06,H_*.06,W_-H_*.12,H_*.88);c.lineWidth=H_*.012;c.strokeRect(H_*.12,H_*.12,W_-H_*.24,H_*.76);
