@@ -42,7 +42,7 @@ function gameShelf(nv){nv=nv==='nv'||nv==='dm'||nv==='tt'?nv:'';
 /* a fee for turning out, then so much a kilometre, a little more for a good name, and the ferry on top */
 const payFor=(t,d,sea)=>Math.round(d/1000*t.rate*(1+Math.min(P.rep,20)*.03)+15+(sea?40:0));
 /* a first job abroad stays in that country, and in your own you get plenty that do */
-function jobDests(l){const k=landOf(l.x,l.z),L=towns.filter(x=>x!==l&&!visaBars(x.x,x.z)&&(k==='altanuur'||landOf(x.x,x.z)!=='altanuur'||Math.random()<.15));      /* the plateau's a day's ride: now and then, not every board */if(k==='aldmoor'||!(MSG.step>0&&MSG.step<9)&&(k!==NATION||Math.random()<.35))return L;const N=L.filter(x=>landOf(x.x,x.z)===k);return N.length?N:L;}
+function jobDests(l){const k=landOf(l.x,l.z),L=towns.filter(x=>x!==l&&!visaBars(x.x,x.z)&&(k==='altanuur'||k==='yunhai'||!['altanuur','yunhai'].includes(landOf(x.x,x.z))||Math.random()<.15));      /* the plateau's a day's ride, and Yunhai's beyond it: now and then, not every board */if(k==='aldmoor'||!(MSG.step>0&&MSG.step<9)&&(k!==NATION||Math.random()<.35))return L;const N=L.filter(x=>landOf(x.x,x.z)===k);return N.length?N:L;}
 function makeJob(l,t){const dest=pick(jobDests(l)),d=netDist(l,dest),sea=netSea(l,dest),hill=netHill(l,dest);
   return{tier:t,dest,from:l,d,sea,time:d/t.ref+t.slack+(sea?170:0)+hill*.03,pay:payFor(t,d,sea)+Math.round(hill/1000*3),cargo:pick(t.cargo)};}
 function openBoard(l){

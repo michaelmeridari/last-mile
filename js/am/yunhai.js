@@ -327,7 +327,7 @@ const yuCit=()=>NATION==='yunhai',yuVisaOk=()=>!!YUVISA||yuCit(),YUSIDE={};
    yuHold: where you end up, coming to the wall from either side; null if it's nothing to do with it */
 const YUWALL=56120,YUGA={k:0,ok:false};      /* the barrier in the gate: how far up it is; may you go by (js/yutown.js looks after both) */
 function yuHold(x,z,m,who){if(x<YUB.x0-60||x>YUB.x1+60){if(who)YUSIDE[who]=undefined;return null;}const d=x-YUWALL,was=who&&YUSIDE[who];let over=who&&Math.abs(d)<=14&&was!==undefined?was:d>0,hx=x,hz=z;const M=m+1.4;
-  if(who&&d*(over?1:-1)<M){const lane=Math.abs(z-YUGATE.z)<4.6;if(lane&&(over||yuVisaOk()&&YUGA.k>.55)){if(d*(over?1:-1)<0)over=!over;}else hx=YUWALL+(over?1:-1)*M;}
+  if(who&&d*(over?1:-1)<M){const lane=Math.abs(z-YUGATE.z)<4.6;if(lane&&(over||yuVisaOk())&&YUGA.k>.55){if(d*(over?1:-1)<0)over=!over;}else hx=YUWALL+(over?1:-1)*M;}
   if(who)YUSIDE[who]=over;if(typeof inlandHold==='function')return hx!==x?{x:hx,z,hit:true,over:true}:null;
   hx=clamp(hx,YUB.x0+m,YUB.x1-m);hz=clamp(z,YUB.z0+m,YUB.z1-m);return{x:hx,z:hz,hit:hx!==x||hz!==z,over:true};}
 function yuTold(x,z){if(Math.abs(x-YUWALL)>16||Math.abs(z-YUGATE.z)>2500)return false;if(Math.abs(z-YUGATE.z)>14)toast('That\'s the wall','The way through is the gate on the road');else if(!yuVisaOk())toast('Officer','"Welcome to the end of the road. A visa first, please. I do them here: press E."');else toast('Officer','"One moment. It\'s a slow gate, and it likes to be asked nicely."');return true;}
