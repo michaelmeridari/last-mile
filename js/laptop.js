@@ -223,7 +223,7 @@ function ltCard(k,w,h){const c=document.createElement('canvas');c.width=w;c.heig
 
 /* ---- apps: LTA[id]={name,icon,w,h,make(w,arg),tick(w,dt),again(w,arg),key(w,e),close(w),resize(w)}. Whatever isn't here comes off the phone ---- */
 const LTA={};
-const ltApps=()=>{const L=[];for(const id in LTA)if(!LTA[id].secret)L.push({id,name:LTA[id].name,icon:LTA[id].icon});for(const a of APPS)if(!LTA[a.id])L.push({id:a.id,name:a.name,icon:a.icon});return L;};
+const ltApps=()=>{const L=[];for(const id of new Set(['web','msg','gps',...Object.keys(LTA)]))if(LTA[id]&&!LTA[id].secret)L.push({id,name:LTA[id].name,icon:LTA[id].icon});for(const a of APPS)if(!LTA[a.id])L.push({id:a.id,name:a.name,icon:a.icon});return L;};
 const ltIcon=id=>LTA[id]&&LTA[id].icon||(APPS.find(a=>a.id===id)||APPS[0]).icon,ltName=id=>LTA[id]?LTA[id].name:id==='bells'?'Alerts':(APPS.find(a=>a.id===id)||{name:'App'}).name;
 const ltI=(e,id)=>{e.insertAdjacentHTML('afterbegin',ltIcon(id));return e;};      /* icons are our own drawings: APPS and LTA */
 const LTSV={min:'<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 9h8" stroke="#fff" stroke-width="2"/></svg>',max:'<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" fill="none" stroke="#fff" stroke-width="1.8"/></svg>',x:'<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.500 2.500l7 7M9.500 2.500l-7 7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',off:'<svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.500v7M6 4.800a6.600 6.600 0 1 0 8 0" fill="none" stroke="#c8452c" stroke-width="2.400" stroke-linecap="round"/></svg>'};
