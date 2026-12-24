@@ -300,7 +300,7 @@ const GROUND_COLOR=`if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),lengt
   c*=1.+((n3-.5)*.20*smoothstep(1.4,.3,px)+(n4-.5)*.26*smoothstep(.3,.05,px));
   c=mix(c,c*vec3(1.09,1.02,.82),smoothstep(.5,.8,vn(w*.006+20.))*.6);
   diffuseColor.rgb=c*(1.-uRain*.22);}`;
-const terrainMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'ground',uniforms:{uF:{value:fieldTex},...BORE,...GHOLE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG+GHOLE_FRAG,color:'if(vFw<-.1&&inBore(vWP)||inHole(vWP))discard;\n'+GROUND_COLOR});
+const terrainMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'ground',uniforms:{uF:{value:fieldTex},...BORE,...GHOLE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG+GHOLE_FRAG,color:'if(inBore(vWP)||inHole(vWP))discard;\n'+GROUND_COLOR});
 const TILES=new Map();
 /* a square of ground, a few rows at a time: the corners go to whoever asks for the next bit */
 function*tileSteps(ti,tj,res){
