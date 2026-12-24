@@ -9,7 +9,7 @@
 const dmLater=fn=>soon({land:'dalmalio'},fn),DML_=LANDS.dalmalio;
 const dmTile=(M,x,z,v)=>{const k=Math.floor(x/TILE)+','+Math.floor(z/TILE);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 const DMST=0xb9ae96,DMST2=0xa89c84,DMST3=0xaca28c;
-const dmStoneM=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,side:THREE.DoubleSide,vertexColors:true}),{key:'dmstone',color:`{vec3 gn=abs(normalize(cross(dFdx(vWP),dFdy(vWP))));vec2 p=vec2(abs(gn.x)>abs(gn.z)?vWP.z:vWP.x,vWP.y),a=fwidth(p);vec3 c=diffuseColor.rgb;
+const dmStoneM=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,side:THREE.DoubleSide,vertexColors:true}),{key:'dmstone',color:`{vec3 gn=abs(normalize(cross(dFdx(vWP),dFdy(vWP))+vec3(1e-9)));vec2 p=vec2(abs(gn.x)>abs(gn.z)?vWP.z:vWP.x,vWP.y),a=fwidth(p);vec3 c=diffuseColor.rgb;
   if(gn.y<.7){float row=floor(p.y/.27),w=.52;p.x+=h21(vec2(row,3.))*4.;vec2 q=vec2(p.x/w,p.y/.27),e=abs(fract(q)-.5);float f=smoothstep(.45,.08,max(a.x/w,a.y/.27)*.5);
     c*=(.86+.22*vn(p*.45))*(1.+f*((h21(floor(q))-.5)*.30-.34*smoothstep(.43,.5,max(e.x*.5+.25,e.y))))*(.94+.12*vn(p*9.));c=mix(c,vec3(.45,.40,.30),smoothstep(.62,.9,vn(p*vec2(.5,.13)+4.))*.35);}
   else c*=.90+.16*vn(vWP.xz*1.7);diffuseColor.rgb=c*(1.-uRain*.2);}`});
@@ -21,13 +21,13 @@ const DMR_AT=new Map(),DM_E=[-.7,.35,1.3,2.1,3.1,5.4,9,14.5,22,31,34];
 /* strips from two roads meet half way */
 function dmReach(x,z,nx,nz,half,max){const past=e=>{const px=x+nx*(half+e),pz=z+nz*(half+e),L=DMG.get(dmKey(Math.floor(px/60),Math.floor(pz/60)));if(!L)return false;for(let k=0;k<L.length;k++){const s=L[k];if(s.tun||s.br)continue;let t=((px-s.ax)*s.dx+(pz-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-px,ez=s.az+t*s.dz-pz;if(Math.sqrt(ex*ex+ez*ez)-s.half<e-.5)return true;}return false;};
   for(let e=2;e<=max;e+=3)if(past(e)){let a=Math.max(-.7,e-3),b=e;for(let k=0;k<5;k++){const m=(a+b)/2;past(m)?b=m:a=m;}return a;}return max;}
-TILE_HOOKS.push({build(ti,tj){const L=DMR_AT.get(ti+','+tj);if(!L)return null;const pos=[],col=[],aF=[],idx=[],ox=ti*TILE,oz=tj*TILE,N=DM_E.length,C=new THREE.Color();
+TILE_HOOKS.push({*build(ti,tj){const L=DMR_AT.get(ti+','+tj);if(!L)return null;const pos=[],col=[],aF=[],idx=[],ox=ti*TILE,oz=tj*TILE,N=DM_E.length,C=new THREE.Color();
   const rows=new Map(),row=(q,i,s)=>{const k=i*2+(s>0?1:0);let M=rows.get(q.P);if(!M)rows.set(q.P,M=new Map());if(M.has(k))return M.get(k);const p=q.P[i],nx=-p.tz*s,nz=p.tx*s,half=q.r.taper?lerp(q.r.taper[0],q.r.taper[1],p.s/q.r.len):q.half,R=dmReach(p.x,p.z,nx,nz,half,34),b=pos.length/3;let hp=p.y,ep=0,le=null,lh=0;
     for(let n=0;n<N;n++){const e=Math.min(DM_E[n],R),x=p.x+nx*(half+e),z=p.z+nz*(half+e);let h=n===0?p.y-.05:e===le?lh:groundH(x,z);le=e;lh=h;if(n===N-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);
       dmColour(x,z,h,n>3?Math.abs(h-hp)/Math.max(1,e-ep):0,C);if(e<4&&!/paved|street/.test(q.r.cls)){_c1.setRGB(.60,.53,.38);C.lerp(_c1,smooth(4,.6,e)*.7);}hp=h;ep=e;col.push(C.r,C.g,C.b);aF.push(-.3);}
     M.set(k,b);return b;};
-  for(const q of L)for(const s of[-1,1]){const a=row(q,q.i-1,s),b=row(q,q.i,s);for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;s>0?idx.push(A,B,C,B,D,C):idx.push(A,C,B,B,C,D);}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('aF',new THREE.Float32BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
+  let nq=0;for(const q of L)for(const s of[-1,1]){if(++nq%5===0)yield;const a=row(q,q.i-1,s),b=row(q,q.i,s);for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;s>0?idx.push(A,B,C,B,D,C):idx.push(A,C,B,B,C,D);}}
+  yield;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('aF',new THREE.Float32BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
   const m=new THREE.Mesh(g,terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
 
 /* ---- 2. parapets: a low stone wall wherever the ground falls away beside the road ---- */
@@ -185,16 +185,16 @@ function dmVineTick(){const V=DMVINE;if(_frameN%6)return;const x=bodyX(),z=bodyZ
     for(const q of L){const D=Math.hypot(q[0]-x,q[2]-z);if(D>V.r||n>=V.max)continue;const h=dmHash(q[0],q[2],3),k=dmHash(q[0],q[2],5),e=lerp(1,.72,smooth(V.r-14,V.r,D));_fo.position.set(q[0],q[1],q[2]);_fo.rotation.set(0,q[3]+(h<.5?Math.PI:0)+(k-.5)*.16,0);_fo.scale.set(.98+k*.22,(.90+h*.22)*e,(.9+k*.4)*e);_fo.updateMatrix();V.im.setMatrixAt(n,_fo.matrix);_fc.setHex(0x6d8a3c).multiplyScalar(1.04+(h-.5)*.36);V.im.setColorAt(n++,_fc);}}
   if(V.im){V.im.count=n;V.im.visible=n>0;V.im.instanceMatrix.needsUpdate=true;V.im.instanceColor.needsUpdate=true;}}
 /* the vines and the lavender run in rows, and the steeper groves stand on terraces, all as strips */
-TILE_HOOKS.push({build(ti,tj){if(landOf(ti*TILE+9,tj*TILE+9)!=='dalmalio')return null;const F=dmFieldsIn(ti,tj);if(!F.length)return null;const p=new Plant(),vines=new Map(),ox=ti*TILE,oz=tj*TILE,rand=mulberry(ti*31+tj*877);
-  for(const f of F){const H=dmFieldH(f);if(f.kind==='vine'||f.kind==='lav'){const vine=f.kind==='vine',at=[],L=f.turn?DMFW:DMFH,W=f.turn?DMFH:DMFW,gap=vine?3.1:2.5,st=vine?7.5:9,xz=(a,b)=>{const u=f.turn?a:b,v=f.turn?b:a,[x,z]=dmFieldXZ(f.i*DMFW+u,f.j*DMFH+v);return[x,z,u,v];};
+TILE_HOOKS.push({*build(ti,tj){if(landOf(ti*TILE+9,tj*TILE+9)!=='dalmalio')return null;const F=dmFieldsIn(ti,tj);if(!F.length)return null;let p=new Plant();const vines=new Map(),ox=ti*TILE,oz=tj*TILE,rand=mulberry(ti*31+tj*877),ms=[],put=()=>{if(!p.k)return;const m=new THREE.Mesh(p.build(),floraMat);m.userData.own=true;m.castShadow=GFX.q>=2;m.receiveShadow=true;ms.push(m);p=new Plant();};   /* in pieces of a few thousand corners, so no one frame has all of it to do */
+  for(const f of F){yield;const H=dmFieldH(f);if(f.kind==='vine'||f.kind==='lav'){const vine=f.kind==='vine',at=[],L=f.turn?DMFW:DMFH,W=f.turn?DMFH:DMFW,gap=vine?3.1:2.5,st=vine?7.5:9,xz=(a,b)=>{const u=f.turn?a:b,v=f.turn?b:a,[x,z]=dmFieldXZ(f.i*DMFW+u,f.j*DMFH+v);return[x,z,u,v];};
       for(let b=7;b<W-6;b+=gap){let cur=[];const col=vine?(rand()<.5?0x5f7c34:0x6d8a3c):(rand()<.5?0x8468b8:0x9478c6),flush=()=>{if(cur.length>1){hedgeRun(p,vine?cur.map(q=>[q[0],q[1]+.82,q[2]]):cur,vine?.74:.62,vine?.40:.95,col,rand);if(vine)cur.forEach((q,i)=>{p.m=null;p.cbox(q[0],q[1]+.7,q[2],.08,1.7,.08,0x8a7758);if(i){const a=cur[i-1],dx=q[0]-a[0],dy=q[1]-a[1],dz=q[2]-a[2],D=Math.hypot(dx,dz)||1,n=Math.max(2,Math.round(D/1.45)),w=Math.atan2(-dz,dx);for(const y of[.80,1.42])p.tube([a[0],a[1]+y,a[2]],[q[0],q[1]+y,q[2]],.012,.012,3,0x6a6a64);for(let j=0;j<n;j++){const t=(j+.5)/n;at.push([a[0]+dx*t,a[1]+dy*t,a[2]+dz*t,w]);}}p.mark(0);});}cur=[];};
-        for(let a=6;a<=L-5;a+=st){const[x,z,u,v]=xz(a,b);if(x<ox||x>=ox+TILE||z<oz||z>=oz+TILE||!dmClear(x,z,4)){flush();continue;}cur.push([x-ox,H(u,v)-.04,z-oz]);}flush();}
+        for(let a=6;a<=L-5;a+=st){const[x,z,u,v]=xz(a,b);if(x<ox||x>=ox+TILE||z<oz||z>=oz+TILE||!dmClear(x,z,4)){flush();continue;}cur.push([x-ox,H(u,v)-.04,z-oz]);}flush();if(p.k>7000)put();yield;}
       for(const q of at){const x=q[0]+ox,z=q[2]+oz,k=dmVineKey(x,z);let L=vines.get(k);if(!L)vines.set(k,L=[]);L.push([x,q[1],z,q[3]]);}}
     else if(f.kind==='olive'&&f.sl>.10){   /* dry stone walls along the contours, 2.6 m of climb apart */
       const n=11,m=9,G=[],gx=DMFW/(n-1),gz=DMFH/(m-1),D=f.sl>.24?4.4:2.8;for(let b=0;b<m;b++)for(let a=0;a<n;a++)G.push(H(a*gx*.999,b*gz*.999));
-      for(let b=0;b<m-1;b++)for(let a=0;a<n-1;a++){const c=[[a,b],[a+1,b],[a+1,b+1],[a,b+1]].map(([i,j])=>[i*gx,j*gz,G[j*n+i]]),lo=Math.min(...c.map(q=>q[2])),hi=Math.max(...c.map(q=>q[2]));for(let y=Math.ceil(lo/D)*D;y<hi;y+=D){const X=[];for(let e=0;e<4;e++){const A=c[e],B=c[(e+1)%4];if((A[2]<y)!==(B[2]<y)){const t=(y-A[2])/(B[2]-A[2]);X.push([lerp(A[0],B[0],t),lerp(A[1],B[1],t)]);}}if(X.length!==2)continue;
+      for(let b=0;b<m-1;b++,p.k>7000&&put(),yield)for(let a=0;a<n-1;a++){const c=[[a,b],[a+1,b],[a+1,b+1],[a,b+1]].map(([i,j])=>[i*gx,j*gz,G[j*n+i]]),lo=Math.min(...c.map(q=>q[2])),hi=Math.max(...c.map(q=>q[2]));for(let y=Math.ceil(lo/D)*D;y<hi;y+=D){const X=[];for(let e=0;e<4;e++){const A=c[e],B=c[(e+1)%4];if((A[2]<y)!==(B[2]<y)){const t=(y-A[2])/(B[2]-A[2]);X.push([lerp(A[0],B[0],t),lerp(A[1],B[1],t)]);}}if(X.length!==2)continue;
           const W_=X.map(([u,v])=>{const[x,z]=dmFieldXZ(f.i*DMFW+u,f.j*DMFH+v);return[x-ox,y-.35,z-oz];}),mx=(W_[0][0]+W_[1][0])/2+ox,mz=(W_[0][2]+W_[1][2])/2+oz;if(mx<ox||mx>=ox+TILE||mz<oz||mz>=oz+TILE||dmEdge(mx,mz)<9||PADS_NEAR(mx,mz,6))continue;wallRun(p,W_,rand);}}}}
-  if(!p.k)return null;const g=new THREE.Group();g.position.set(ox,0,oz);const m=new THREE.Mesh(p.build(),floraMat);m.userData.own=true;m.castShadow=GFX.q>=2;m.receiveShadow=true;g.add(m);
+  put();if(!ms.length)return null;yield;const g=new THREE.Group();g.position.set(ox,0,oz);g.add(...ms);
   if(vines.size){const V=DMVINE;V.v++;for(const[k,L]of vines){const B=V.b.get(k);B?B.push(L):V.b.set(k,[L]);}g.addEventListener('removed',()=>{V.v++;for(const[k,L]of vines){const B=V.b.get(k),i=B?B.indexOf(L):-1;if(i>=0)B.splice(i,1);if(B&&!B.length)V.b.delete(k);}});}
   g.userData.flora=true;return g;}});
 /* dry grass, thicker by the road, with poppies and daisies in it */

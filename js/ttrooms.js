@@ -166,7 +166,7 @@ function*thRaise(k,plan,o){o=o||{};const s=DMHOUSE[k];HPLANS._s=null;const pl=pl
   /* the outside is drawn first, so that a plan's roof and walls can be shared between the two */
   const p=new GB(true);p.fd=[0,0,0,0];B.p=p;
   for(let i=0;i<B.levels.length;i++){if(B.stairs)HPLANS._s=B.stairs;const L=B.levels[i],f=L.furnish;let c=null,q=null,tg=null,qg=null;if(L.more){q=new Room();tg=new THREE.Group();const r=mulberry(Math.floor(pl.seed*9999)+i);for(const h of L.more){h({b:q,g:tg,r,B,L});q.m=null;yield;}qg=q.build();yield;}
-    L.furnish=(b,g,e,r)=>{e.fd=[0,0,0,0];c={b,g,e,r,L,B,li:i,p};f(c);if(q)for(const k of['sh','solids','people'])b[k].push(...q[k]);};yield*buildLevelG(B,i);L.furnish=f;if(q)L.inner.add(tg,new THREE.Mesh(qg,L.mat));if(L.ext)L.ext.material=ttMat;
+    L.furnish=function*(b,g,e,r){e.fd=[0,0,0,0];c={b,g,e,r,L,B,li:i,p};const it=f(c);if(it&&typeof it.next==='function')yield*it;if(q)for(const k of['sh','solids','people'])b[k].push(...q[k]);};yield*buildLevelG(B,i);L.furnish=f;if(q)L.inner.add(tg,new THREE.Mesh(qg,L.mat));if(L.ext)L.ext.material=ttMat;
     if(c&&c.pane){const G=c.pane.build();if(L.far){L.far.geometry=mergeFar(L.far.geometry,G);}else{L.far=new THREE.Mesh(G,hGlow);L.g.add(L.far);}}L.inner.visible=false;if(L.glass)L.glass.visible=false;yield;}
   pl.outside(p,B);yield;const h={...HX};HX.lamps=lampWas;HX.solid=solWas;
   const m=new THREE.Mesh(p.build(),ttMat);m.castShadow=m.receiveShadow=true;B.g.add(m);B.ext=m;B.p=null;

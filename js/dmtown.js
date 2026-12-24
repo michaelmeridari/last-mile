@@ -13,7 +13,7 @@ vec3 stucco(vec3 c,vec2 p,float sd,vec2 a){float n=vn(p*.45+sd*30.),m=vn(p*1.7+s
   c=mix(c,vec3(.55,.48,.38),smoothstep(1.1,-.1,p.y+m*.7)*.38);float gone=step(fract(sd*37.),.30)*smoothstep(.77,.785,vn(p*.62+sd*50.)*.7+m*.3);if(gone>.0){vec3 st=vec3(.60,.48,.36)*(.72+.5*h21(floor(vec2(p.x/.3+.5*mod(floor(p.y/.1),2.),p.y/.1))));c=mix(c,st,gone*.85);}return c*(.95+.08*vn(p*14.));}
 vec3 stones(vec3 c,vec2 p,float sd,vec2 a){float row=floor(p.y/.29+vn(vec2(p.x*.5,p.y*.8))*.35),w=.34+.30*h21(vec2(row,sd*9.));float x=p.x+h21(vec2(row,3.))*4.;vec2 q=vec2(x/w,p.y/.29+vn(vec2(p.x*.5,p.y*.8))*.35),e=abs(fract(q)-.5);float f=smoothstep(.5,.1,max(a.x/w,a.y/.29)),r=h21(floor(q)+sd);
   c*=(.84+.24*vn(p*.4+sd*9.))*(1.+f*((r-.5)*.26-.30*smoothstep(.42,.5,max(e.x,e.y))));return mix(c,c*vec3(1.12,.94,.72),step(.7,r)*f*.35)*(.93+.12*vn(p*8.));}`,
-  color:`{gE=vec3(0.);float st=floor(vA.z+.01),sd=vA.w;vec2 p=vA.xy,a=fwidth(p)*.75+1e-4,B=vB;vec3 c=diffuseColor.rgb;vec3 V=normalize(cameraPosition-vWP),N=normalize(cross(dFdx(vWP),dFdy(vWP)));
+  color:`{gE=vec3(0.);float st=floor(vA.z+.01),sd=vA.w;vec2 p=vA.xy,a=fwidth(p)*.75+1e-4,B=vB;vec3 c=diffuseColor.rgb;vec3 V=normalize(cameraPosition-vWP),N=normalize(cross(dFdx(vWP),dFdy(vWP))+vec3(1e-9));
   if(st<.5)c*=.90+.16*vn(vWP.xz*2.3+vWP.y*3.);
   else if(st<2.5||st>7.5&&st<8.5){bool rock=st>7.5;c=rock?stones(c,p,sd,a):stucco(c,p,sd,a);
     if(st>1.5&&p.y>0.){   /* windows painted where the real ones are */

@@ -200,7 +200,7 @@ function*buildLevelG(B,li){
       if(h.leaf)doorLeaf(B,li,w,h);}
     /* what you bump into: everything but the doorways */
     if(!w.ghost)for(const[u0,u1]of hSpan(w,H.filter(h=>h.k!=='win'&&(h.k!=='glass'||h.leaf))))L.rects.push(w.ax==='x'?[u0,u1,w.at-T/2,w.at+T/2]:[w.at-T/2,w.at+T/2,u0,u1]);yield;}
-  b.fg=inner;if(L.furnish)L.furnish(b,inner,e,mulberry(B.seed*8192|0),g);yield;
+  b.fg=inner;if(L.furnish){const it=L.furnish(b,inner,e,mulberry(B.seed*8192|0),g);if(it&&typeof it.next==='function')yield*it;}yield;   /* a big room's furnish can be a generator */
   for(const[x,z,rot,a,c,y0,y1,p]of b.gl){gl.at(x,0,z,rot);gl.quad([a,y0,p],[c,y0,p],[c,y1,p],[a,y1,p],0xffffff);gl.m=null;}
   L.rects.push(...b.solids,...(L.solid||[]));
   const h=HOMES.find(h=>h.b===B.k&&h.lv===(B.k==='tower'?li:0))||null;L.wall=B.wallU||{value:new THREE.Color()};if(h&&!B.wallU){L.wall.value.set(HWALLS[h.wall][1]);if(B.k!=='tower')B.wallU=L.wall;L.home=h;}

@@ -3,7 +3,7 @@
    guard rails on the drop side, tunnels, the avalanche gallery, viaducts, snow poles, signs, frozen lakes and falling snow.
    All built a terrain tile at a time, apart from the few big things. */
 const NVR_AT=new Map(),nvPut=(M,x,z,v)=>{const k=Math.floor(x/TILE)+','+Math.floor(z/TILE);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
-const stoneMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,side:THREE.DoubleSide,vertexColors:true}),{key:'alpstone',frag:'',color:`{vec3 gn=abs(normalize(cross(dFdx(vWP),dFdy(vWP))));vec2 p=vec2(vWP.x*.72+vWP.z*.69,vWP.y),a=fwidth(p);if(gn.y<.7&&diffuseColor.r<.6){float row=floor(p.y/.21),w=.40;p.x+=h21(vec2(row,3.))*4.;vec2 q=vec2(p.x/w,p.y/.21),e=abs(fract(q)-.5);float f=smoothstep(.4,.08,max(a.x,a.y));
+const stoneMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,side:THREE.DoubleSide,vertexColors:true}),{key:'alpstone',frag:'',color:`{vec3 gn=abs(normalize(cross(dFdx(vWP),dFdy(vWP))+vec3(1e-9)));vec2 p=vec2(vWP.x*.72+vWP.z*.69,vWP.y),a=fwidth(p);if(gn.y<.7&&diffuseColor.r<.6){float row=floor(p.y/.21),w=.40;p.x+=h21(vec2(row,3.))*4.;vec2 q=vec2(p.x/w,p.y/.21),e=abs(fract(q)-.5);float f=smoothstep(.4,.08,max(a.x,a.y));
    diffuseColor.rgb*=(.84+.24*vn(vWP.xz*.4+vWP.y))*(1.+f*((h21(floor(q))-.5)*.42-.45*smoothstep(.42,.5,max(e.x,e.y))));}else diffuseColor.rgb*=.93+.1*vn(vWP.xz*1.7);}`});
 /* something big that's always there, drawn when it's near enough (cullRoads in net.js) */
 function nvBig(m){m.geometry.computeBoundingSphere();m.updateMatrix();m.matrixAutoUpdate=false;scene.add(m);ROADMESHES.push(m);_rcx=1e9;return m;}

@@ -27,7 +27,7 @@ function*dmRaise(k,plan,o){o=o||{};const s=DMHOUSE[k];HPLANS._s=null;const pl=pl
   B.rx=B.oz;B.rz=-B.ox;if(o.shop)B.wallU={value:new THREE.Color(pl.wallU||0xf0e8d8)};
   B.g.position.set(B.x,B.y,B.z);B.g.rotation.y=Math.atan2(B.ox,B.oz);const own=[];
   const n0=[HDRS.length,DRAPES.length,WASH.length];
-  for(let i=0;i<B.levels.length;i++){if(B.stairs)HPLANS._s=B.stairs;const L=B.levels[i],f=L.furnish;let bb=null;L.furnish=f?(b,...a)=>{bb=b;f(b,...a);}:null;yield*buildLevelG(B,i);if(bb)for(const d of bb.shuts||[])dmHangShut(B,i,d);if(L.ext)L.ext.material=dmMat;L.inner.visible=false;if(L.glass)L.glass.visible=false;yield;}
+  for(let i=0;i<B.levels.length;i++){if(B.stairs)HPLANS._s=B.stairs;const L=B.levels[i],f=L.furnish;let bb=null;L.furnish=f?(b,...a)=>{bb=b;return f(b,...a);}:null;yield*buildLevelG(B,i);if(bb)for(const d of bb.shuts||[])dmHangShut(B,i,d);if(L.ext)L.ext.material=dmMat;L.inner.visible=false;if(L.glass)L.glass.visible=false;yield;}
   /* the outside */
   const lampWas=HX.lamps,solWas=HX.solid;Object.assign(HX,{lamps:[],solid:[],drive:null,path:null,gate:null,yard:null,sale:null,plate:null,steps:null,deck:null,yc:0});
   const p=new GB(true),f=new DmLeaf();p.m=f.m=null;pl.outside(p,B,f);const h={...HX};HX.lamps=lampWas;HX.solid=solWas;yield;
