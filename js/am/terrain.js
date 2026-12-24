@@ -248,7 +248,7 @@ function buildTile(ti,tj,res){
   for(let j=0;j<n;j++)for(let i=0;i<n;i++)H[j*n+i]=tileH(x0+i*res,z0+j*res,res);
   for(let j=0;j<N2;j++)for(let i=0;i<N2;i++){
     const ii=clamp(i-1,0,n-1),jj=clamp(j-1,0,n-1),edge=i===0||j===0||i===N2-1||j===N2-1;
-    const x=x0+ii*res,z=z0+jj*res,h=H[jj*n+ii]-(edge?nv?res*1.1:6:0),k=(j*N2+i)*3;
+    const x=x0+ii*res,z=z0+jj*res,h0=H[jj*n+ii],h=edge?nv?Math.max(h0-res*1.1,Math.min(h0-.5,nvTunTop(x,z,res+3))):h0-6:h0,k=(j*N2+i)*3;
     pos[k]=x;pos[k+1]=h;pos[k+2]=z;
     const hx=H[jj*n+Math.min(n-1,ii+1)]-H[jj*n+Math.max(0,ii-1)],hz=H[Math.min(n-1,jj+1)*n+ii]-H[Math.max(0,jj-1)*n+ii];
     if(nv){if(!edge){nvRaw(x,z);aF[j*N2+i]=-1-nvTree(x,z,h,Math.hypot(hx,hz)/(2*res));}else aF[j*N2+i]=-1.3;continue;}
