@@ -49,15 +49,15 @@ function thHat(p,K,o){const{crown,band}=o,C=stC;
 
 /* ================= a game: Long Lunch ================= */
 const TH_GAMES={
-  longlunch:{nv:'tt',name:'Long Lunch',price:35,desc:'You are a giraffe. Everything worth eating is somewhere else.',help:'Tap, Space or any arrow to bite. Three missed and lunch is over',
-    start(){this.t=0;this.L=[];this.n=0;this.x=0;this.miss=0;this.b=0;this.yum=0;this.k=0;this.d=0;for(let i=0;i<3;i++)this.more(170+i*86);},key(){this.go();},tap(){this.go();},
-    /* how high the head is: up and down, and never quite in time */
-    h(){return 104+58*Math.sin(this.t*1.55+.35*Math.sin(this.t*.7));},
-    more(x){this.L.push({x,y:GC-(52+Math.random()*112),s:Math.random()*6,bee:this.n>5&&Math.random()<.18});this.n++;},
-    go(){if(this.b>0)return;this.b=.22;this.d=0;},
-    tick(dt){this.t+=dt*(1+Math.min(.7,this.n*.012));this.b=Math.max(0,this.b-dt);this.yum=Math.max(0,this.yum-dt);const v=50+Math.min(74,this.n*1.7);this.x+=v*dt;const hy=GC-this.h();
-      for(const q of this.L){q.x-=v*dt;if(this.b>0&&!this.d&&!q.eat&&Math.abs(q.x-97)<15&&Math.abs(q.y-hy)<15){this.d=1;q.eat=1;if(q.bee)return gameOver('That was a bee');this.yum=.4;this.k=Math.abs(q.y-hy)<5?2:1;snek.score+=this.k;}
-        if(!q.eat&&!q.gone&&q.x<74){q.gone=1;if(!q.bee&&++this.miss>=3)return gameOver('Lunch is over');}}
+  longlunch:{nv:'tt',name:'Long Lunch',price:35,desc:'You are a giraffe. Everything worth eating is somewhere else.',help:'Tap, Space or any arrow turns your neck round. Three missed and lunch is over. Bees aren\'t lunch',
+    start(){this.t=0;this.L=[];this.n=0;this.x=0;this.miss=0;this.b=0;this.yum=0;this.k=0;this.H=104;this.d=1;this.y0=GC-104;for(let i=0;i<3;i++)this.more(176+i*86);},key(){this.go();},tap(){this.go();},
+    v(){return 46+Math.min(70,this.n*1.4);},
+    /* the next thing's never further off than your neck can get to in time */
+    more(x){const r=Math.min(100,86/this.v()*98*.72),lo=Math.max(GC-164,this.y0-r),hi=Math.min(GC-52,this.y0+r),y=lo+Math.random()*(hi-lo),bee=this.n>4&&Math.random()<.2;this.L.push({x,y,s:Math.random()*6,bee});if(!bee)this.y0=y;this.n++;},
+    h(){return this.H;},go(){this.d=-this.d;},
+    tick(dt){this.t+=dt;this.b=Math.max(0,this.b-dt);this.yum=Math.max(0,this.yum-dt);const v=this.v();this.x+=v*dt;this.H+=this.d*98*dt;if(this.H>168){this.H=168;this.d=-1;}if(this.H<48){this.H=48;this.d=1;}const hy=GC-this.H;
+      for(const q of this.L){q.x-=v*dt;if(!q.eat&&Math.abs(q.x-97)<(q.bee?8:13)&&Math.abs(q.y-hy)<(q.bee?8:14)){q.eat=1;this.b=.22;if(q.bee)return gameOver('That was a bee');this.yum=.4;this.k=Math.abs(q.y-hy)<6&&Math.abs(q.x-97)>7?2:1;snek.score+=this.k;}
+        if(!q.eat&&!q.gone&&q.x<78){q.gone=1;if(!q.bee&&++this.miss>=3)return gameOver('Lunch is over');}}
       this.L=this.L.filter(q=>q.x>-24&&!q.eat);while(this.L.length<3)this.more(Math.max(200,this.L.length?this.L[this.L.length-1].x+86:0));},
     draw(g){const q=g.createLinearGradient(0,0,0,GC);q.addColorStop(0,'#6ab8d8');q.addColorStop(.72,'#f8e2a8');g.fillStyle=q;g.fillRect(0,0,GC,GC);g.fillStyle='#fff3c0';g.beginPath();g.arc(176,34,15,0,7);g.fill();g.fillStyle='#b9a08a';g.beginPath();for(let k=0;k<4;k++){const x=((k*80-this.x*.08)%320+320)%320-50;g.moveTo(x-46,GC-40);g.lineTo(x,GC-72-(k%2)*12);g.lineTo(x+46,GC-40);}g.fill();
       const flat=(x,y,s,c)=>{g.strokeStyle='#5a3a22';g.lineWidth=3*s;g.beginPath();g.moveTo(x,y);g.lineTo(x+3*s,y-26*s);g.lineTo(x-13*s,y-42*s);g.moveTo(x+3*s,y-26*s);g.lineTo(x+18*s,y-42*s);g.stroke();g.fillStyle=c;for(const[a,b,r]of[[-13,-45,20],[8,-50,25],[23,-44,16]]){g.beginPath();g.ellipse(x+a*s,y+b*s,r*s,5.5*s,0,0,7);g.fill();}};
