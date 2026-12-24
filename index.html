@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </style>
 <script>
 /* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
-(function(){var o=document.getElementById('loadOv'),n=0,tot=163,p=0,done=false;
+(function(){var o=document.getElementById('loadOv'),n=0,tot=165,p=0,done=false;
 window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
 document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done&&document.getElementById('ldTxt'))document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
