@@ -412,7 +412,7 @@ function*natureSteps(ti,tj){
 /* street trees: a row of small ones along some town streets */
 const STREET_TREES=new Map();
 for(const r of ROADS){if(r.nv||r.estate||!(r.cls==='street'||r.cls==='pedestrian')||ftab(ROADS.indexOf(r),3,2)<(r.cls==='pedestrian'?.0:.55))continue;
-  for(let i=2;i<r.n-2;i+=3){const p=r.pts[i];if(p.br)continue;for(const s of[-1,1]){const o=r.half+(r.cls==='pedestrian'?-1.7:2.3),x=p.x-p.tz*s*o,z=p.z+p.tx*s*o;const q=roadAt(x,z);if(q&&q.r!==r&&q.d<q.r.half+3||r.cls==='pedestrian'&&across(x,z))continue;if(SHELL_REQ.some(h=>Math.hypot(h.x-x,h.z-z)<(h.hw?25:17)))continue;
+  for(let i=2;i<r.n-2;i+=3){const p=r.pts[i];if(p.br)continue;for(const s of[-1,1]){const o=r.half+(r.cls==='pedestrian'?-1.7:2.3),x=p.x-p.tz*s*o,z=p.z+p.tx*s*o;const q=roadAt(x,z);if(q&&q.r!==r&&q.d<q.r.half+3||r.cls==='pedestrian'&&across(x,z)||r.cls==='street'&&onOtherRoad(x,z,p.y,r,.8))continue;if(SHELL_REQ.some(h=>Math.hypot(h.x-x,h.z-z)<(h.hw?25:17)))continue;
     bucket(STREET_TREES,x,z,{kind:i%2?'ash':'birch',x,y:p.y+.1,z,rot:x,v:i%3,tint:.1,size:6.2+(i%4)*.4});addCirc(x,z,.22);}}}
 const _solidTiles=new Set();
 TILE_HOOKS.push({*build(ti,tj){
