@@ -72,9 +72,9 @@ function cineSound(inside,T){let q=CINE.snd;const ac=audio&&audio.ac;
   if(ac.state!=='running')return;const now=ac.currentTime;
   if(!q){const g=ac.createGain();g.gain.value=0;g.connect(audio.master);q=CINE.snd={g,R:cineDesk(ac,g),last:null};}q.idle=0;
   /* if the clock has jumped (somebody slept, or it's running fast) drop what was lined up and start from where it is now */
-  if(q.last===null||Math.abs((T-q.last)-(now-q.now))>.6){q.R.stop();q.s=T;q.ok=0;}q.last=T;q.now=now;
+  if(q.last===null||Math.abs((T-q.last)-(now-q.now))>.6){q.R.stop();q.s=q.j=T;q.ok=0;}q.last=T;q.now=now;
   /* and once it's running steadily again, pick up whoever was in the middle of saying something */
-  if(++q.ok===4){const p=filmAt(T),l=fLineAt(p.f,p.t);if(l&&/[a-z]/i.test(l[3])&&p.t-l[0]>.05&&l[0]+.05<p.t-(T-q.s)+.4&&!q.R.said)cineVoice(q.R,now+.02,l,p.t-l[0]);}if((q.ahead=(q.ahead||0)-1)<0){q.ahead=60;cineAhead(T);}
+  if(++q.ok===4){const p=filmAt(T),l=fLineAt(p.f,p.t);if(l&&/[a-z]/i.test(l[3])&&l[0]+.05<p.t-(T-q.j))cineVoice(q.R,now+.02,l,p.t-l[0]);}if((q.ahead=(q.ahead||0)-1)<0){q.ahead=60;cineAhead(T);}
   const to=T+.34;if(to>q.s){cineDue(q.s,to,(e,w)=>cinePlay(q.R,e,now+.03+Math.max(0,w-T)));q.s=to;}
   q.g.gain.setTargetAtTime(VOL.radio*.95,now,.12);}
 /* what to leave of the bike's radio: nothing once you're in your seat */
@@ -115,7 +115,7 @@ function cineBuild(M){const{inner,r,rects,solids,SF,HW,HB,IH2,H}=M,C=h=>new THRE
   const pic=(w,h,W_,H_,x,y,z,ry,fn)=>picMesh(inner,canTex(w,h,fn),W_,H_,x,y,z,ry);
   pic(1024,150,8.0,1.17,0,4.95,z0+.115,0,(c,w,h)=>{c.fillStyle='#2a0a14';c.fillRect(0,0,w,h);c.font='italic 900 94px Rubik, sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle='#b8321e';c.lineWidth=12;c.strokeText('THE ROYAL FLEAPIT',w/2,h/2+6);c.fillStyle='#ffd98a';c.fillText('THE ROYAL FLEAPIT',w/2,h/2+6);});
   pic(512,110,1.62,.35,-7.75,2.97,FB+.07,0,(c,w,h)=>{c.fillStyle='#1a0a0e';c.fillRect(0,0,w,h);c.textAlign='center';c.fillStyle='#ffd98a';c.font='italic 900 50px Rubik, sans-serif';c.fillText('SCREEN ONE',w/2,54);c.font='600 26px Rubik, sans-serif';c.fillText('there is no screen two',w/2,90);});
-  pic(640,330,2.6,1.34,1.6,2.35,FB+.05,0,(c,w,h)=>{c.fillStyle='#1c1012';c.fillRect(0,0,w,h);c.strokeStyle='#c9a45a';c.lineWidth=8;c.strokeRect(12,12,w-24,h-24);c.textAlign='center';c.fillStyle='#ffd98a';c.font='italic 900 64px Rubik, sans-serif';c.fillText('ADMISSION FREE',w/2,104);c.fillStyle='#fff';c.font='600 32px Rubik, sans-serif';c.fillText('Refunds also free',w/2,162);c.fillText('Films all day and all night',w/2,212);c.font='600 24px Rubik, sans-serif';c.fillStyle='#d8b0a8';c.fillText('Walk in whenever you like. It won\'t help.',w/2,268);});
+  pic(640,330,2.6,1.34,1.6,2.35,FB+.05,0,(c,w,h)=>{c.fillStyle='#1c1012';c.fillRect(0,0,w,h);c.strokeStyle='#c9a45a';c.lineWidth=8;c.strokeRect(12,12,w-24,h-24);c.textAlign='center';c.fillStyle='#ffd98a';c.font='italic 900 64px Rubik, sans-serif';c.fillText('ADMISSION FREE',w/2,104);c.fillStyle='#fff';c.font='600 32px Rubik, sans-serif';c.fillText('Refunds also free',w/2,162);c.fillText('Five films a day, on time',w/2,212);c.font='600 24px Rubik, sans-serif';c.fillStyle='#d8b0a8';c.fillText('Times on the board. The clock\'s right.',w/2,268);});
   pic(700,300,3.3,1.41,7.6,2.75,FB+.05,0,(c,w,h)=>{c.fillStyle='#c0282e';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.textAlign='center';c.font='italic 900 54px Rubik, sans-serif';c.fillText('KIOSK',w/2,64);c.font='700 32px Rubik, sans-serif';[['Popcorn','£4'],['Fizzy drink','£3'],['Hot chocolate','£3'],['Tub of something','£3']].forEach(([a,b],i)=>{c.textAlign='left';c.fillText(a,60,122+i*46);c.textAlign='right';c.fillText(b,w-60,122+i*46);});});
   /* posters: two by the way in that change with the programme, and one of everything in the foyer */
   const film=FILM.filter(f=>f.kind==='film'),frame=(x,y,z,ry,w,k)=>{const b=new GB(),h=w*430/300;b.at(x,y,z,ry);b.box(-w/2-.07,-h/2-.07,-.03,w/2+.07,h/2+.07,-.005,GOLD,true);const m=new THREE.Mesh(b.build(),new THREE.MeshBasicMaterial({vertexColors:true}));m.material.color.setScalar(.8);inner.add(m);};
@@ -123,6 +123,8 @@ function cineBuild(M){const{inner,r,rects,solids,SF,HW,HB,IH2,H}=M,C=h=>new THRE
   film.forEach((f,i)=>i<2?poster(f,1.25,FX-.05,2.15,-31.1-i*1.7,-Math.PI/2):poster(f,1.25,-FX+.05,2.55,-30.7-(i-2)*1.75,Math.PI/2));
   CINE.show=[-1,1].map(s=>{const c=document.createElement('canvas');c.width=300;c.height=470;const t=new THREE.CanvasTexture(c);t.anisotropy=8;picMesh(inner,t,1.28,2.0,s*3.9,1.70,z0+.075,0);return{c,t,s};});
   {const c=document.createElement('canvas');c.width=1024;c.height=110;const t=new THREE.CanvasTexture(c);t.anisotropy=8;CINE.board={c,t,m:picMesh(inner,t,8.8,.94,0,3.535,z0+1.165,0).material};}
+  /* the day's showings, on the wall by the way in to them */
+  {const c=document.createElement('canvas');c.width=480;c.height=520;const t=new THREE.CanvasTexture(c);t.anisotropy=8;picMesh(inner,t,1.75,1.90,-5.0,2.15,FB+.055,0);CINE.today={c,t};}
   /* a cardboard monster to have your picture taken with */
   {const m=pic(340,460,1.6,2.16,-1.2,1.1,-36.5,.12,(c,w,h)=>{c.clearRect(0,0,w,h);c.save();c.scale(1,1);fCone(c,170,440,2.2,{eye:1.2,arm:.4,talk:.8});c.restore();});m.material.transparent=true;m.material.alphaTest=.4;m.material.side=THREE.DoubleSide;solids.push([-1.9,-.5,-36.7,-36.35]);}
 
@@ -160,6 +162,8 @@ function cineBuild(M){const{inner,r,rects,solids,SF,HW,HB,IH2,H}=M,C=h=>new THRE
    const pm=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0}),{key:'pplF',vert:PPL_VERT,vertMain:PPL_MAIN,noFlip:true,beam:false,uniforms:CLIT,frag:'varying vec3 vPC,vWN;varying float vAcc;vec3 gIn;uniform vec3 uScr,uDir;uniform float uDim;',color:'{float f=clamp(dot(normalize(vWN),uDir),0.,1.);gIn=vPC*(vec3(1.,.72,.55)*uDim*.55+uScr*(.03+.34*f));diffuseColor.rgb=vPC*.01;}',emissive:'totalEmissiveRadiance+=gIn;'});
    for(const k in BODY){const l=L.filter(p=>p.kind===k);if(!l.length)continue;const m=crowd(BODY[k],pm,l.length);l.forEach((p,i)=>putPerson(m,i,p,p.x,p.y,p.z,p.yaw,0,p.pose));m.count=l.length;A.add(m);}}
   CLIT.uDir.value.set(-r.ox,0,-r.oz);}
+/* what's on today: gone, going and still to come */
+function cineToday(c,on,nx){const d=(on||nx).day;c.fillStyle='#1c1012';c.fillRect(0,0,480,520);c.strokeStyle='#c9a45a';c.lineWidth=9;c.strokeRect(12,12,456,496);fk.tx(c,'TODAY',240,60,54,'#ffd98a',{st:'italic 900'});filmDay(d).forEach((S,i)=>{const y=126+i*70,now=!!on&&S.N===on.N,gone=S.N<(on||nx).N,col=now?'#fff':gone?'#7a6660':'#ffe8c8';if(now){c.fillStyle='#a8263a';c.fillRect(24,y-31,432,62);}fk.tx(c,S.at,40,y-1,32,col,{al:'left',st:'900'});fk.tx(c,S.f.title,140,y-(now?11:1),26,col,{al:'left',st:'700',max:302});if(now)fk.tx(c,'on now. Mind the feet',140,y+16,16,'#ffd98a',{al:'left',st:'600'});});fk.tx(c,'Adverts first. Sorry',240,478,20,'#d8b0a8',{st:'600'});}
 const _c=(a,r)=>a[Math.floor(r()*a.length)];
 
 /* ================= taking your seat ================= */
@@ -195,8 +199,9 @@ function updateCinema(dt,live){
   CINE.on=deep;if(!deep)CINE.zoom=false;CINE.board.m.color.setScalar(1-.42*FX.night.value);cineSound(deep,T);if(!deep&&CINE.pop&&P.inside!==sh)CINE.pop=false;
   const p=filmAt(T);CINE.p=p;
   /* what it says outside */
-  if(Math.hypot(sh.x-x,sh.z-z)<120&&CINE.now!==p.i+'/'+p.round){CINE.now=p.i+'/'+p.round;const f=p.f.kind==='film'?p.f:null,g=CINE.board.c.getContext('2d');g.fillStyle='#fff6dc';g.fillRect(0,0,1024,110);fk.tx(g,f?'NOW SHOWING: '+f.title.toUpperCase():'NEXT: '+p.next.title.toUpperCase(),512,38,46,'#1a1012',{st:'900',max:980});fk.tx(g,f?'Next: '+p.next.title:'Now: adverts. Take your time',512,85,28,'#a02a2a',{st:'700',max:980});CINE.board.t.needsUpdate=true;
-    for(const q of CINE.show){const c=q.c.getContext('2d'),w=q.s<0?f||p.next:f?p.next:FILM.filter(o=>o.kind==='film')[(FILM.filter(o=>o.kind==='film').indexOf(p.next)+1)%FILM.filter(o=>o.kind==='film').length];c.fillStyle='#1a0a0e';c.fillRect(0,0,300,470);fk.tx(c,q.s<0?(f?'NOW SHOWING':'STARTING SOON'):f?'COMING NEXT':'AFTER THAT',150,21,24,'#ffd98a',{st:'900'});c.save();c.translate(0,40);c.beginPath();c.rect(0,0,300,430);c.clip();filmPoster(c,300,430,w);c.restore();q.t.needsUpdate=true;}}
+  if(Math.hypot(sh.x-x,sh.z-z)<120&&CINE.now!==p.key){CINE.now=p.key;const on=p.on,nx=p.next,g=CINE.board.c.getContext('2d');g.fillStyle='#fff6dc';g.fillRect(0,0,1024,110);fk.tx(g,on?'NOW SHOWING: '+on.f.title.toUpperCase():'NEXT SHOWING '+nx.at+': '+nx.f.title.toUpperCase(),512,38,46,'#1a1012',{st:'900',max:980});fk.tx(g,on?'Then at '+nx.at+': '+nx.f.title:'Adverts first. Take your time',512,85,28,'#a02a2a',{st:'700',max:980});CINE.board.t.needsUpdate=true;
+    for(const q of CINE.show){const c=q.c.getContext('2d'),w=q.s<0?on||nx:on?nx:showing(nx.N+1);c.fillStyle='#1a0a0e';c.fillRect(0,0,300,470);fk.tx(c,w===on?'NOW SHOWING':(q.s<0?'NEXT, AT ':'THEN AT ')+w.at,150,21,24,'#ffd98a',{st:'900'});c.save();c.translate(0,40);filmPoster(c,300,430,w.f);c.restore();q.t.needsUpdate=true;}
+    cineToday(CINE.today.c.getContext('2d'),on,nx);CINE.today.t.needsUpdate=true;}
   /* you and your mate, seated and lit */
   if(MYSELF){const w=MYSELF.walk;w.sit=!!CINE.sit;w.lie=CINE.sit&&CINE.sit.lie||0;w.pop=CINE.pop;popTub(w.g,!!CINE.sit&&CINE.pop);if(CINE.sit){const s=CINE.sit;w.g.position.set(s.x,s.y+.01,s.z);w.g.rotation.y=s.yaw;courierSit(w);}cineLit(w.g,deep);}
   for(const m of COOP.mates.values()){const q=m.s.foot&&m.s.inside?toLocal(sh,m.fx,m.fz):null,d=!!q&&Math.abs(q[0])<9.3&&q[1]<-37.5&&q[1]>-56;m.walk.pop=m.s.pop;popTub(m.walk.g,m.s.sit&&m.s.pop);cineLit(m.walk.g,d);}
@@ -209,5 +214,5 @@ function updateCinema(dt,live){
     camera.fov=lerp(camera.fov,2*Math.atan(Math.max(3.36,5.85/camera.aspect)/D)*180/Math.PI,k);camera.updateProjectionMatrix();}
   /* the picture, 24 times a second, and the light it throws */
   const n=Math.floor(T*24);if(n!==_cineAt){_cineAt=n;filmDraw(cineC.getContext('2d'),p.f,p.t);cineT.needsUpdate=true;}
-  const g=_gc.set(p.f.glow(p.t)),e=Math.min(1,p.t/.8,(p.f.dur-p.t)/.8),k=Math.min(1,(dt||.016)*7);CLIT.uScr.value.lerp(g.multiplyScalar(Math.max(.05,e)),k);CINE.house=lerp(CINE.house,p.f.house?1:0,k*.12);CLIT.uDim.value=.15+.55*CINE.house;
+  const g=_gc.set(p.f.glow(p.t)),e=Math.min(1,p.t/.8,(p.f.dur-p.t)/.8),k=Math.min(1,(dt||.016)*7);CLIT.uScr.value.lerp(g.multiplyScalar(Math.max(.05,e)),k);CINE.house=lerp(CINE.house,p.f.house?1:p.on?0:p.f===HUSH?.12:.32,k*.12);CLIT.uDim.value=.15+.55*CINE.house;
   CINE.mat.uniforms.uLC.value.setRGB(1,.62,.38).multiplyScalar(.26+.7*CINE.house);CINE.mat.uniforms.uAmb.value.setRGB(.13,.095,.115).multiplyScalar(1+3*CINE.house);CINE.beam.material.color.copy(CLIT.uScr.value);}
