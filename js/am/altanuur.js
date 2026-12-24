@@ -294,7 +294,7 @@ const alHears=()=>{const x=bodyX(),z=bodyZ();return x>ALB.x0&&z<-20000?alAir(x,z
 /* ---- colours: gold grass and green, by the hollows and the ridges ---- */
 const _alc=new THREE.Color(),_alc2=new THREE.Color();
 const alGreen=(x,z)=>clamp(.5+.75*gnoise(x/1250+3,z/950+1)+.35*gnoise(x/340,z/340+7),0,1);
-function alColour(x,z,h,sl,C){alRaw(x,z);const F=ALF,n=vnoise(x/95,z/95),q=vnoise(x/31+9,z/31),g=alGreen(x,z);C.setRGB(.60,.50,.235);_alc.setRGB(.39,.44,.19);C.lerp(_alc,smooth(.35,.85,g)*.9);_alc.setRGB(.69,.60,.36);C.lerp(_alc,smooth(.35,.05,g)*.55);C.multiplyScalar(.92+.16*n);
+function alColour(x,z,h,sl,C){alRaw(x,z);const F=ALF,n=vnoise(x/95,z/95),q=vnoise(x/31+9,z/31),g=alGreen(x,z);C.setRGB(.52,.43,.215);_alc.setRGB(.35,.395,.18);C.lerp(_alc,smooth(.35,.85,g)*.9);_alc.setRGB(.60,.52,.32);C.lerp(_alc,smooth(.35,.05,g)*.55);C.multiplyScalar(.92+.16*n);
   const w=alWoodK(x,z);if(w>0){_alc.setRGB(.30,.30,.13);C.lerp(_alc,w*.6);}
   if(F.gr>0){_alc.setRGB(.55,.53,.49).multiplyScalar(.85+.3*q);C.lerp(_alc,F.gr*.92);}
   if(F.rk>0){_alc.setRGB(.60,.345,.185);C.lerp(_alc,F.rk*(.35+.35*smooth(.45,.7,n)));if(F.cut<=1.02){_alc.setRGB(.62,.30,.165);C.lerp(_alc,F.cut<.03?.72:.95);}}
