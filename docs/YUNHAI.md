@@ -30,7 +30,7 @@ houses, peaks and fields all keep off) and the ground is flat to the edge. Use t
 | lanterns | 66665, -28280.5 | 491 | 36 x 28 | north | spare: a lantern maker, a market hall |
 | courthouse | 66632, -28825 | 491 | 44 x 48 | east | home: a courtyard house in Lanshu |
 | embassy | 67620, -28045 | 491 | 44 x 40 | south | embassies |
-| landing | 68905, -28360 | 486.2 | 30 x 48 | east | raft landing on the Manhe, a job site |
+| landing | 68838, -28360 | 486.2 | 30 x 48 | east | raft landing on the Manhe, a job site |
 | canalhouse | 66310, -23930 | 484 | 26 x 24 | south | home: on the canal in Tingqiao |
 | watermarket | 66050, -23940 | 484 | 48 x 32 | south | floating market, a job site |
 | teahouse | 63520, -34440 | * | 32 x 28 | east | home: among the tea, Chayun |
@@ -41,11 +41,27 @@ houses, peaks and fields all keep off) and the ground is flat to the edge. Use t
 | boathouse | 71620, -25430 | 485 | 28 x 30 | east | home: by the lake in Taowan |
 | jetty | 71600, -25330 | 485 | 32 x 40 | west | fishing jetty, a job site |
 | pandas | 64720, -26950 | * | 170 x 120 | west | animal reserve |
+| zoo | 65710, -27880 | 493 | 220 x 170 | east | the walk-round zoo garden (see below) |
+| zoocars | 65842, -27880 | 493 | 38 x 60 | east | its car park, for about 20, and the space before its gate |
+| peakhome | 64140, -33770 | 846 | 45 x 35 | south | Rose's house on the mountain (see below) |
 | stairfoot | 70600, -34310 | 792 | 64 x 52 | north | foot of the Long Stair |
 | monastery | 70600, -34612 | 860 | 90 x 70 | south | the monastery |
 | sunrise | 64600, -31190 | 798 | 34 x 28 | east | pavilion for the sunrise, built |
 | lookout | 57930, -29620 | * | 52 x 32 | east | lookout over the cloud, built |
 
+### The zoo garden: YUSITES.zoo and YUSITES.zoocars
+- Garden: x 65600 to 65820, z -27965 to -27795, level 493. Level at the edge all round, and rolling by half a metre or so inside: **use groundH(x, z)**, not the site's y. Lowest point 491.3.
+- A dry hollow winds through it from the north west corner to the south east, 6 to 8 m wide and 1.3 m deep, and opens out to a pond about 34 m across round (65716, -27882). YUZOO is its line ([x, z, half width]);
+  water lies right at YUZOOY = 492.35. It has no water in it yet. To give it some, make yuWater() answer YUZOOY there and lay a mesh with yuWaterMesh. Bridges: YUDECK.
+- The gate goes in the **east** side, about (65820, -27880), facing the car park. The car park is x 65823 to 65861, z -27910 to -27850, level at 493, bare ground: surface, bays and fence are for whoever builds it.
+  Its way in is on its east side from **Garden Lane** (x 65868, z -27940 to -27810), 265 m from the Y1 at (65880, -28080). There's a sign on the Y1. The lane carries traffic.
+- A belt of tall bamboo stands 2 to 30 m outside the garden on the other three sides (yuZooRim). No other trees, fields, houses or roads inside.
+### The house on the mountain: YUSITES.peakhome
+- x 64117.5 to 64162.5, z -33787.5 to -33752.5, level at 846, clear and flat. **It faces south (YUS)**: the ground stops 2.5 m past the south edge (z -33752.5) and drops 40 m in the next 40, with the plain, the peaks and
+  Old Heron beyond, and the cloud sea 200 m below in the mornings. Put the terrace there, with a rail: there is none.
+- **You come in from the west**: Whistling Lane ends inside the pad at (64124, -33782), its north west corner, so leave about 10 x 10 m there for the bike. The lane is 897 m from the Y3 at (63240, -33900), up from 792 m, 12% at the steepest,
+  railed on the drops, with no traffic and a sign saying it's private. No solid wall across x 64115 to 64130, z -33788 to -33776.
+- Three stone peaks stand by it (first in yuPeaks): east, south west and south east. The east one hides it from the monastery, 6.5 km off. Nearest other road 600 m or more.
 ### The noodle bar's site
 YUSITES.noodles: centre x 66625, z -28317.5, ground 491. The level ground is **36 m along the street by 28 m deep** (x 66607 to 66643, z -28331.5 to -28303.5).
 **It faces south (YUS) on to Lantern Street**, whose middle is z -28299 and whose edge is z -28303.5, right along the site. Building of 13 x 11 m: put its front wall
@@ -74,6 +90,7 @@ walk and path are for people on foot. yuBamboo(x,z) says how thick the bamboo is
 | Y3 mountain road | the plain, Chayun, the Rain Bridge (covered), the high valleys, Lanshu | b, 80 |
 | Y4 lake road | Lanshu, over the causeway and humped bridges of Long Mirror Lake, Taowan | b, 80 |
 | Bamboo Lane, Terrace Lane, Monastery Road | off the Y1 and Y3 | lane, 50 |
+| Garden Lane (zoo), Whistling Lane (house on the mountain) | off the Y1; off the Y3 | lane, 30 |
 | Stone streets | Lanshu (Drum, Lantern, Silk, Scholars', the Moat Walks, Kiln, Low Lantern, Ferry and lanes), Tingqiao's quays and bridges, Chayun, Taowan | yustone, 20 to 30 |
 | Sunrise Trail (to YUSITES.sunrise), Porters' Path, Heron Walk, Reserve Walk and Path | on foot | yupath |
 Yunhai's roads are laid last of all, so nobody else's numbers moved. If you add one, add it at the end of YULINESR. YUSPAN has the bridges (span: river, hump, canal, gorge, brook).
@@ -83,7 +100,7 @@ RC[class].paint gives a class its own surface in js/am/net.js.
 | Town | East, north | What's there |
 |---|---|---|
 | Lanshu, the capital | 67, 28.4 | depot, fuel, garage (Lanshu Motors), café (The Patient Teapot), palace, drum tower at (67000, -28140), market streets |
-| Tingqiao, on its canals | 66.28, 23.9 | depot, café (The Second Bridge), FUEL_T |
+| Tingqiao, on its canals | 66.28, 23.9 | depot, café (The Second Bridge). No petrol: there was no room for a filling station |
 | Chayun, tea in the mountains | 63.2, 34.62 | depot, fuel, café (First Leaf) |
 | Taowan, pots and fish | 71.87, 25.28 | depot, café (The Chipped Cup), long kiln, jetty |
 The four cafés and the garage are ordinary shells with the ordinary room and menu. A menu of their own is still to do (cafeMenu in js/jobs.js; ALMENU in Altanuur shows how).
@@ -107,11 +124,12 @@ YUTICKS: something every frame, (dt, live). yuLater(fn): something once you're n
 - Never colour one InstancedMesh that shares its material with an uncoloured one.
 
 ## The gate and the visa
-The box starts at x 56000 and the post is Altanuur's (LBORDERS), but **the wall and the great gate are at x 56120** (YUWALL), inside Yunhai, with YUGATE and the office beside them. So open() is true near the line and yuHold()
+The box starts at x 56000 and the post is Altanuur's (LBORDERS), but **the wall and the great gate are at x 56120** (YUWALL), inside Yunhai, with YUGATE and the office beside them. So open() is true near the line, bars() (in addLand) is what jobs, GPS and U ask, and yuHold()
 does the stopping at 56120, on either side of the road too. YUGA.k is how far the barrier's up. Nobody goes in without a visa, by the road, U, GPS or a job.
 - The visa is £40, for good, from the officer (E in the lane). It's kept in localStorage lm-yuvisa ("YH dddd ddd") and lm-yuwhy, with the card 'yuvisa' in the Wallet. yuVisaOk() asks; yuCit() is a citizen, who needs none.
 - **An embassy or office anywhere else** only has to call yuVisaMenu(), once js/yutown.js is there. For one in Aldmoor or Altanuur, move YUQ, YUFEE, yuVisaMenu and yuVisaCard into js/am/yunhai.js as they stand. Then also: a line for Yunhai
   at the embassy in Aldbury (js/visa.js), 'Visas for Yunhai' in the offices, and a case beside Norvale's in hallGo (js/hallwork.js), which now shows `closed` from addLand. YUSITES.embassy in Lanshu is for the other countries' embassies.
+- Altanuur's boards and Warden Isk (js/altown.js) change what they say by themselves when LANDS.yunhai exists, and so does the post at x 56000.
 - Maud writes once, 260 m past the gate (told 'yumaud'). told('yunhai') is the first arrival.
 
 ## Starting in Yunhai, and being a citizen: how to turn it on
