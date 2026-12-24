@@ -296,6 +296,12 @@ function ykSites(){if(YKSH.thumb||typeof YUSITES==='undefined')return YKSH;for(c
 /* the map: yuPlaces in js/am/yunhai.js asks */
 function ykPlaces(add,way){const S=ykSites();for(const k of['thumb','sleeve','else','steep','others']){const s=S[k];if(!s)continue;const x=s.x+s.ox*(s.hd+s.back),z=s.z+s.oz*(s.hd+s.back);add(s.type,s.name+', Lanshu',s.x,s.z,way(s.name,s.type,x,z,s.y),[s.type]);}}
 
+/* ================= petrol at Tingqiao and Taowan =================
+   Found by hand on empty ground once every house had its plot, and put down after them, so nothing that was there moved. x,z the middle of the forecourt, r the
+   way it faces (out to the road), y the road's height. The roof and the pumps you see come with the country (yushop.js) */
+const YKFUEL=[];
+function ykFuelPads(){for(const f of YKFUEL){const c=Math.cos(f.r),q=Math.sin(f.r),at=(u,v)=>[f.x+u*c+v*q,f.z-u*q+v*c],loc={name:f.n+' Filling Station',type:'services',town:true,x:f.x,z:f.z,y:f.y,yaw:Math.atan2(-c,q),tx:c,tz:-q,p:{tx:c,tz:-q},land:'yunhai'};addPad(f.x,f.z,9,f.y);YARDS.push({x:f.x,z:f.z,r:9});LOCS.push(loc);plotTake(f.x,f.z,10);for(const u of[-2.2,2.2]){const[x,z]=at(u,0);addRect(x,z,.42,.34,f.r);PUMPS.push({x,z,loc});}for(const u of[-4.6,4.6])for(const v of[-2.6,2.6])addCirc(...at(u,v),.22);addRoof(f.x,f.z,5.6,3.7,f.r);const[kx,kz]=at(-8.2,-2.2);addRect(kx,kz,1.5,1.3,f.r);}}
+
 /* ================= Lanshu Town Hall ================= */
 /* the arms: a peak standing out of a cloud, a cup of tea in front of it, and two square brackets nobody can explain */
 function ykArms(c,x,y,s){c.save();c.translate(x,y);c.scale(s/100,s/100);const sh=()=>{c.beginPath();c.moveTo(-34,-46);c.lineTo(34,-46);c.quadraticCurveTo(44,-46,44,-36);c.lineTo(44,36);c.quadraticCurveTo(44,46,34,46);c.lineTo(-34,46);c.quadraticCurveTo(-44,46,-44,36);c.lineTo(-44,-36);c.quadraticCurveTo(-44,-46,-34,-46);c.closePath();};sh();c.fillStyle='#8e1f22';c.fill();c.save();sh();c.clip();c.fillStyle='#f3e8cf';c.beginPath();c.arc(0,-6,31,0,7);c.fill();
