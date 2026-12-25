@@ -35,6 +35,10 @@ for(const S of SQUARES){S.floors=[];const R=S.made?110:Math.hypot(S.hw,S.hd)+8;
 const SQOVER=PADS.filter(p=>p.square).map((p,i)=>({x:p.x,z:p.z,r:p.r,y:p.h+.07,P:PEDS[i]}));
 for(const S of SQUARES)if(S.paved)S.Y=(SQOVER.find(q=>Math.hypot(q.x-S.x,q.z-S.z)<q.r)||{y:30.45}).y;
 function sqOver(x,z){for(const q of SQOVER)if(Math.abs(x-q.x)<q.r&&Math.abs(z-q.z)<q.r&&inPoly(x,z,q.P)&&groundH(x,z)<q.y-.4)return q.y;return null;}
+/* where it's a hand's breadth over the ground (Fenmoor, round its shops) you walk on it too, not in it up to the shins; and a shop standing on it has its floor on top, or the slabs come up through the boards */
+function sqPaved(x,z,h){for(const q of SQOVER)if(Math.abs(x-q.x)<q.r&&Math.abs(z-q.z)<q.r&&h<q.y-.10&&h>q.y-.45&&inPoly(x,z,q.P)){const r=roadAt(x,z,q.y);if(!r||r.d>r.r.half)return q.y;}return null;}
+{const f=surfaceH;surfaceH=function(x,z,y){const h=f(x,z,y),q=y===undefined||Math.abs(y-h)<3?sqPaved(x,z,h):null;return q===null?h:q;};}
+function sqFloor(r){if(r.y===undefined)return;for(const q of SQOVER)if(r.y<q.y+.035&&r.y>q.y-.45&&inPoly(r.x,r.z,q.P)){r.y=q.y+.04;/* clear of the kerbstones as well */return;}}
 /* as a court (towns.js), so horses and bikes take it for a road */
 {const c0=courtAt;courtAt=(x,z)=>{if(SQS.near(x,z)){const h=SQS.h(x,z);if(h!==null){const r=roadAt(x,z);if(!r||r.d>r.r.half+(SQS.at(x,z)?0:.2))return{kind:'square',s:{y:h-.07}};}}const c=c0?c0(x,z):null;if(c)return c;const y=sqOver(x,z);return y===null?null:{kind:'square',s:{y:y-.07}};};}
 /* the verge and the ploughed snow beside a road give way to the path */

@@ -6,11 +6,11 @@
 const DMR={on:null};
 /* the same for a kayak, a rope swing or a swim in Tortanya (js/ttkayak.js): while on is set, your feet are left alone */
 const TKV={on:null};
-const SITS={list:[],t:0,near:null};
+const SITS={list:[],low:[],t:0,near:null};
 const satOn=(x,z)=>!!CINE.sit&&Math.hypot(CINE.sit.x-x,CINE.sit.z-z)<.45||mateSeat(x,z);
 const _sv=new THREE.Vector3(),_sw=new THREE.Vector3();
 function seatsIn(g,out){g.traverse(o=>{const L=o.geometry&&o.geometry.seats;if(!L)return;
-  let W=o.userData.seatsAt;if(!W){o.updateWorldMatrix(true,false);W=o.userData.seatsAt=L.map(([x,y,z,a,open])=>{_sv.set(x,y,z).applyMatrix4(o.matrixWorld);_sw.set(-Math.sin(a),0,-Math.cos(a)).transformDirection(o.matrixWorld);return{open,x:_sv.x+_sw.x*.05,y:_sv.y-.475,z:_sv.z+_sw.z*.05,yaw:Math.atan2(-_sw.x,-_sw.z)};});}
+  let W=o.userData.seatsAt;if(!W){o.updateWorldMatrix(true,false);W=o.userData.seatsAt=L.map(([x,y,z,a,open,h])=>{_sv.set(x,y,z).applyMatrix4(o.matrixWorld);_sw.set(-Math.sin(a),0,-Math.cos(a)).transformDirection(o.matrixWorld);return{open,low:h&&h<.42&&open!=='lounge'?.475-h:0,x:_sv.x+_sw.x*.05,y:_sv.y-.475,z:_sv.z+_sw.z*.05,yaw:Math.atan2(-_sw.x,-_sw.z)};});}
   out.push(...W);});}
 function findSeats(){const out=[],x=FT.x,z=FT.z,by=(a,b,r)=>Math.abs(a-x)<r&&Math.abs(b-z)<r;
   if(P.inside&&P.inside.g&&P.inside.type!=='mall')seatsIn(P.inside.g,out);
@@ -19,7 +19,9 @@ function findSeats(){const out=[],x=FT.x,z=FT.z,by=(a,b,r)=>Math.abs(a-x)<r&&Mat
   if(!P.inside){for(const q of SEATS)if(by(q.x,q.z,6))out.push(q);
     const tx=Math.floor(x/500),tz=Math.floor(z/500);for(let a=tx-1;a<=tx+1;a++)for(let b=tz-1;b<=tz+1;b++)for(const q of BENCHES.get(a+','+b)||[])if(by(q.x,q.z,6))for(const o of[-.45,.45])out.push({x:q.x+Math.cos(q.rot)*o,y:q.y+.01,z:q.z-Math.sin(q.rot)*o,yaw:q.rot+Math.PI});
     if(by(TRK.x,TRK.z-105,45))for(const[u,y,v]of STANDSEATS)if(by(TRK.x+u,TRK.z+v,4))out.push({x:TRK.x+u,y:TRK.base+y,z:TRK.z+v,yaw:Math.PI});}
-  SITS.list=out.filter(q=>by(q.x,q.z,6));}
+  SITS.list=out.filter(q=>by(q.x,q.z,6));SITS.low=out.filter(q=>q.low);}
+/* how much nearer the floor than a chair's the seat under these hips is (a cushion on the floor, a hearth): the feet have to go somewhere. Yours or a mate's, found by where they are */
+const lowSeat=c=>{const p=c.g.position;for(const q of SITS.low)if(Math.abs(q.x-p.x)<.3&&Math.abs(q.z-p.z)<.3&&Math.abs(q.y-p.y)<.3)return q.low;return 0;};
 /* the one you'd mean: close, not from behind it (there may be a wall there), and nearest to where you're looking */
 function seatNear(){let best=null,bs=1.15;const y=FT.y||0,fx=-Math.sin(FT.yaw),fz=-Math.cos(FT.yaw);
   for(const q of SITS.list){const dx=q.x-FT.x,dz=q.z-FT.z,d=Math.hypot(dx,dz);if(d>1.35||Math.abs(q.y-y)>.6||dx*Math.sin(q.yaw)+dz*Math.cos(q.yaw)<-.4&&!(q.open&&d<.95))continue;
