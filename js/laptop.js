@@ -65,7 +65,7 @@ function ltScan(root,info){const out=[],seats=[];let n=0;root.updateMatrixWorld(
       const near=seats.filter(q=>Math.abs(q.y+.75-Y)<.35&&Math.hypot(q.x-X,q.z-Z)<Math.hypot(hw,hd)+.75);
       for(const s of near){let a=s.yaw-ry,c=Math.cos(ry),q=Math.sin(ry);const lx=(s.x-X)*c-(s.z-Z)*q,lz=(s.x-X)*q+(s.z-Z)*c;let u,v;
         if(kind===1){const d=Math.hypot(lx,lz)||1;a=Math.atan2(lx,lz);u=lx/d*(hw-.145);v=lz/d*(hw-.145);}
-        else{const ew=Math.abs(lx)-hw,ed=Math.abs(lz)-hd;if(ed>ew){a=lz>0?0:Math.PI;u=clamp(lx,-hw+.19,hw-.19);v=Math.sign(lz)*Math.max(hd-.17,0);if(hd<.24)v=Math.sign(lz)*.04;}else{a=lx>0?Math.PI/2:-Math.PI/2;v=clamp(lz,-hd+.19,hd-.19);u=Math.sign(lx)*Math.max(hw-.17,0);if(hw<.24)u=Math.sign(lx)*.04;}
+        else{const ew=Math.abs(lx)-hw,ed=Math.abs(lz)-hd;if(Math.max(ew,ed)>.72)continue;/* that's a chair in the room next door, on the other side of the wall */if(ed>ew){a=lz>0?0:Math.PI;u=clamp(lx,-hw+.19,hw-.19);v=Math.sign(lz)*Math.max(hd-.17,0);if(hd<.24)v=Math.sign(lz)*.04;}else{a=lx>0?Math.PI/2:-Math.PI/2;v=clamp(lz,-hd+.19,hd-.19);u=Math.sign(lx)*Math.max(hw-.17,0);if(hw<.24)u=Math.sign(lx)*.04;}
           if(-Math.sin(s.yaw-ry)*(u-lx)-Math.cos(s.yaw-ry)*(v-lz)<.1)continue;}
         const[px,py,pz]=at(x+u,y,z+v);out.push({x:px,y:py,z:pz,rot:a+ry,seat:s,w:near.length+(kind===1?.5:0)+Math.hypot(hw,hd)*.1,o});}}});
   return{out,n};}

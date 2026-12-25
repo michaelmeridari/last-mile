@@ -22,6 +22,6 @@ function ltBar(b,g,x,z,rot,n,o){o=o||{};const W=o.w||1.0,w=n*W/2,D=.60,H=.75,c=o
   if(o.sign&&g){const s=at(o.su||0,.012);picMesh(g,boardTex(o.sign,o.bg||'#120c26',o.fg||'#5fe3ff',640,120),o.sw||1.9,(o.sw||1.9)*.1875,s[0],o.sy||1.72,s[1],rot);}}
 /* paint: cs [apron, line] */
 function ltNook(b,x,z,rot,c,cs){const w=.42,D=.46,H=.74,co=Math.cos(rot),si=Math.sin(rot),at=(u,v)=>[x+u*co+v*si,z-u*si+v*co];b.at(x,0,z,rot);b.st(7);b.box(-w,H-.04,.01,w,H,D,c,true);for(const u of[-w+.04,w-.04])for(const v of[.05,D-.05])b.tube([u,0,v],[u,H-.04,v],.020,.026,7,0x5e452c);b.box(-w+.03,H-.14,.03,w-.03,H-.04,.05,c,true);
-  if(cs){b.st(0);b.box(-w+.03,H-.13,D-.045,w-.03,H-.04,D-.03,cs[0],true);for(let i=0;i<6;i++){const u=-w+.08+i*.128;b.tri([u-.05,H-.125,D-.028],[u+.05,H-.125,D-.028],[u,H-.05,D-.028],cs[1]);}}
+  if(cs){b.st(0);b.box(-w+.03,H-.085,D-.045,w-.03,H-.04,D-.03,cs[0],true);for(let i=0;i<6;i++){const u=-w+.08+i*.128;b.tri([u-.05,H-.08,D-.028],[u+.05,H-.08,D-.028],[u,H-.045,D-.028],cs[1]);}}
   b.shade(0,.25,1.3,1.0,.45);b.m=null;{const A=at(-w,0),B=at(w,D);b.solids.push([Math.min(A[0],B[0]),Math.max(A[0],B[0]),Math.min(A[1],B[1]),Math.max(A[1],B[1])]);}
   const C=at(0,.23);(b.laps=b.laps||[]).push([C[0],C[1],Math.abs(co)*w+Math.abs(si)*D/2,Math.abs(co)*D/2+Math.abs(si)*w,H,0,rot]);return at(0,.80);}

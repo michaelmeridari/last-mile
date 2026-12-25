@@ -24,13 +24,13 @@ function findSeats(){const out=[],x=FT.x,z=FT.z,by=(a,b,r)=>Math.abs(a-x)<r&&Mat
 const lowSeat=c=>{const p=c.g.position;for(const q of SITS.low)if(Math.abs(q.x-p.x)<.3&&Math.abs(q.z-p.z)<.3&&Math.abs(q.y-p.y)<.3)return q.low;return 0;};
 /* the one you'd mean: close, not from behind it (there may be a wall there), and nearest to where you're looking */
 function seatNear(){let best=null,bs=1.15;const y=FT.y||0,fx=-Math.sin(FT.yaw),fz=-Math.cos(FT.yaw);
-  for(const q of SITS.list){const dx=q.x-FT.x,dz=q.z-FT.z,d=Math.hypot(dx,dz);if(d>1.35||Math.abs(q.y-y)>.6||dx*Math.sin(q.yaw)+dz*Math.cos(q.yaw)<-.4&&!(q.open&&d<.95))continue;
+  for(const q of SITS.list){const dx=q.x-FT.x,dz=q.z-FT.z,d=Math.hypot(dx,dz)-(q.far?q.far-1.35:0);if(d>1.35||Math.abs(q.y-y)>.6||dx*Math.sin(q.yaw)+dz*Math.cos(q.yaw)<-.4&&!(q.open&&d<.95))continue;
     const s=d-.35*(dx*fx+dz*fz)/(d||1);if(s>=bs||satOn(q.x,q.z)||!P.inside&&sitters.some(o=>o.on&&Math.hypot(o.x-q.x,o.z-q.z)<.45))continue;bs=s;best=q;}
   return best;}
 /* a shop's own prompt covers half the room: a chair you're looking at comes first */
 const SITSOFT=/^E: (Order at|Browse games|Speak to|Talk to the mechanic|Try on|Ask at)/;
 function sitPrompt(pr,live){SITS.near=null;const s=CINE.sit;if(s&&s.chair)return live&&s.t<5?s.lie==='bath'?'E: Get out':'E: Stand up':'';
-  if(!live||s||!P.foot||AB.foot>=0||FT.hop>0||CLUB.dance||/E: |Hold /.test(pr)&&!(P.inside&&SITSOFT.test(pr))||P.job&&P.job.at==='hand')return pr;
+  if(!live||s||!P.foot||FT.hop>0||CLUB.dance||/E: |Hold /.test(pr)&&!(P.inside&&SITSOFT.test(pr))||P.job&&P.job.at==='hand')return pr;
   const q=SITS.near=seatNear();return q?(/^E: /.test(pr)?'':pr.startsWith('B:')?pr.split('  ·  ')[0]+'  ·  ':'')+'E: Sit down':pr;}
 function sitUse(){if(CINE.sit&&CINE.sit.chair){sitUp();return true;}const q=SITS.near;if(!q||!P.foot||CINE.sit||satOn(q.x,q.z))return false;
   CINE.sit={x:q.x,y:q.y,z:q.z,yaw:q.yaw,t:0,chair:true,lie:q.lie||(q.open==='lounge'?'lounge':0),from:[FT.x,FT.z]};SITS.near=null;FT.x=q.x;FT.z=q.z;FT.yaw=q.yaw;FT.pitch=0;sfx('step-wood',.35);return true;}
