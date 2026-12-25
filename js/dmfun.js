@@ -5,8 +5,8 @@
    Whoever sits on the left steers, and tells the others where the car is. */
 const DMD={id:2,name:'Bumper Bay',x:72,z:14,r:24,n:8,hands:'wheel',stay:'Come to a stop first',hw:16,hd:10.4,Y:.26,N:12,R:1.04,O:dmSeatO(),knock:null,said:0};
 DMP.rides[2]=DMD;
-/* whoever's on the left has the wheel; the other holds on to the edge */
-DMD.pose=(c,i,up)=>{courierSit(c);if(i&1)dmArms(c,'bar',up||0);else dmrdRim(c,[0,.88,-.46],.17,.17,-DMD.cars[i>>1].st*.6,.62);};
+/* whoever's on the left has the wheel; the other sits with hands on knees */
+DMD.pose=(c,i,up)=>{courierSit(c);if(i&1){if(up>.02)dmArms(c,'bar',up);}else dmrdRim(c,[0,.88,-.46],.17,.17,-DMD.cars[i>>1].st*.6,.62);};
 DMD.cars=Array.from({length:12},(_,c)=>({c,x:c<4?-10.5+c*7:0,z:c<4?-8.9:0,yaw:c<4?Math.PI:0,vx:0,vz:0,ox:0,oz:0,ovx:0,ovz:0,spin:0,st:0,used:0,hit:0}));
 const dmPw=(v,e)=>Math.sign(v)*Math.pow(Math.abs(v),e);
 /* the way round for car c at time t */
