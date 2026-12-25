@@ -107,3 +107,8 @@ NPSHOP (js/notepad.js). What's sold where is `land` in NPCOV and PENCILS, both o
 js/hospital.js (the buildings, one plan for all) and js/faint.js (when you faint, waking up, everything the nurses say), both always loaded. A new country wants a line in HSP_AT (where: 18 by 15 m, bikes to one side,
 8.6 m back from the road), one in HSPSTY, a front in HSPFRONT, a board in HSPSIGN and its words in HSPSAY. Without one, whoever faints there goes to the nearest. HSPITS' order is sent to other riders, so only ever add at the end.
 `faint(why)` can be called from anywhere (cold, hit, crash, fall) and says no by itself on rides, animals, boats, trains, shifts and races: a new kind of ride wants a word in fntOK. Co-op: FN, one number for half a minute, null otherwise.
+
+## The big squares and the seasons
+- js/am/squareland.js: where the six are (SQUARES), the level ground and paving heights. A new country's square is one line there, a plan in SQL and a colour set in SQC (js/squares.js), its own centrepiece in SQLAND, its midwinter in SQTREE and SQDO, a menu in SQMENU, and its words in SQNEWS (js/seasons.js).
+- js/seasons.js: the calendar, by the real date in UTC. An event is one line in SEASONS; short ones go above the season they fall in. To look at another season: `SEA.test='spring'` in the console, or lm-season in localStorage.
+- Nothing about them is sent between riders, and nothing is saved.

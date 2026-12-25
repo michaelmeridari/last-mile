@@ -8,7 +8,7 @@
    made: we lay the paving; level: only the ground under it; the others are on paving that was there already. */
 const SQUARES=[
   {k:'ald',name:'Market Square',land:'aldmoor',town:'Aldbury',x:17243,z:-6893,th:-Math.PI/2,hw:34,hd:26,paved:1},
-  {k:'var',name:'Lindenplatz',land:'norvale',town:'Varnholt',x:21229,z:-25104,th:.6986,hw:34,hd:25,made:1,h:78.3,paths:[[[-26,24],[-30,31],[-62,41],[-94,53.5]]]},
+  {k:'var',name:'Lindenplatz',land:'norvale',town:'Varnholt',x:21229,z:-25104,th:.6986,hw:34,hd:25,made:1,h:78.3,paths:[[[-26,24],[-36,28.5],[-60,33],[-73,43],[-76.5,64.4]]]},
   {k:'por',name:'Piazza Santa Marina',land:'dalmalio',town:'Portamare',x:38400,z:-7674,th:0,hw:44,hd:36},
   {k:'hal',name:'The Long Shade Market',land:'tortanya',town:'Halumeca',x:-3411,z:-9051,th:0,hw:29,hd:13,level:1,h:76.72},
   {k:'tav',name:'Three Roads Green',land:'altanuur',town:'Tavrin',x:37042,z:-27082,th:0,hw:34,hd:25,made:1,h:1013.6,paths:[[[0,24],[0,40],[1,67]]]},
