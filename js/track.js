@@ -56,7 +56,7 @@ const STANDSEATS=[];
 /* visitors' cars in the car park, a few stamped out of each kind */
 {const r=mulberry(99),by={},o=new THREE.Object3D();for(const s of[-1,1])for(let k=0;k<50;k++){const q=k*2.7+1.35;if(q>138||r()>.42||s>0&&Math.abs(q-70)<9)continue;const n=['hatch','saloon','suv','estate'][Math.floor(r()*4)];(by[n]=by[n]||[]).push([-70+q,-165-s*17.4,s>0?0:Math.PI]);addRect(TRK.x-70+q,TRK.z-165-s*17.4,.95,2.25,0);}
  const col={hatch:0x7c1f22,saloon:0x35597a,suv:0x4a4e54,estate:0xc7c2b2};for(const n in by){const c=carParts(n),T=CAR_TYPES[n],L=by[n],im=(g,m,y,z)=>{const q=new THREE.InstancedMesh(g,m,L.length);L.forEach(([x,v,a],i)=>{o.position.set(x,.05,v);o.rotation.set(0,a,0);o.updateMatrix();const M=o.matrix.clone();if(y)M.multiply(new THREE.Matrix4().makeTranslation(0,y,z));q.setMatrixAt(i,M);});q.castShadow=true;q.frustumCulled=false;TRKG.add(q);};
-   im(c.body,paintMat(col[n]));for(const s of c.body.pl){const g=plateGeo(false);g.applyMatrix4(s);im(g,PLATEM[0].material);}im(c.tg,new THREE.MeshLambertMaterial({color:0x6a1414}));for(const z of T.ax)im(axle(T.r,T.wid/2-.13,.22).geometry,wheelMat,T.r,z);}}
+   im(c.body,paintMat(col[n]));for(const s of c.body.pl){const g=plateGeo(false);g.applyMatrix4(s);im(g,PLATEM[0].material);}im(c.tg,new THREE.MeshLambertMaterial({color:0x6a1414}));for(const z of T.ax)im(axle(T.r,T.wid/2-.075,.22).geometry,wheelMat,T.r,z);}}
 /* ---- the gate and the starting lights ---- */
 const gateArm=new THREE.Group();{const p=new GB();for(let k=0;k<6;k++)p.box(k*2,.86,-.05,k*2+2,1.0,.05,k%2?0xe6e6e2:0xc4282a);gateArm.add(new THREE.Mesh(p.build(),furnMat));const q=new GB();q.box(-.5,0,-.2,-.05,1.15,.2,0xe8b23a);const o=new THREE.Mesh(q.build(),furnMat);o.position.set(GATE_U[0],0,-85-BARR);TRKG.add(o);gateArm.position.set(GATE_U[0],0,-85-BARR);TRKG.add(gateArm);}
 const RLAMPS=[];for(let k=0;k<5;k++)for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.CircleGeometry(.36,18),new THREE.MeshBasicMaterial({color:0x2a0806}));m.position.set(1+s*.32,6.4,-88.4+k*1.7);m.rotation.y=s*Math.PI/2;TRKG.add(m);RLAMPS.push([m,k]);}
@@ -65,7 +65,7 @@ const RLAMPS=[];for(let k=0;k<5;k++)for(const s of[-1,1]){const m=new THREE.Mesh
 
 /* ---- the cars ---- */
 const RCARS=RACERS.map(([name,col],n)=>{const c=carParts('sports'),T=CAR_TYPES.sports,g=new THREE.Group(),v={g,axles:[],lat:0,yaw:0,n};
-  g.add(new THREE.Mesh(c.body,paintMat(col)),new THREE.Mesh(c.hg,headM),new THREE.Mesh(c.tg,tailM));for(const z of T.ax){const a=axle(T.r,T.wid/2-.13,.24);a.position.set(0,T.r,z);g.add(a);v.axles.push(a);}
+  g.add(new THREE.Mesh(c.body,paintMat(col)),new THREE.Mesh(c.hg,headM),new THREE.Mesh(c.tg,tailM));for(const z of T.ax){const a=axle(T.r,T.wid/2-.075,.24);a.position.set(0,T.r,z);g.add(a);v.axles.push(a);}
   const t=canTex(128,128,(q,w,h)=>{q.clearRect(0,0,w,h);q.fillStyle='#fff';q.beginPath();q.arc(64,64,60,0,7);q.fill();q.fillStyle='#111';q.font='900 86px Rubik, sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(n+1,64,70);}),M=new THREE.MeshLambertMaterial({map:t,transparent:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8}),pl=(s,x,y,z,rx,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(s,s),M);m.position.set(x,y,z);m.rotation.set(rx,ry,0,'YXZ');g.add(m);};
   pl(.62,0,1.245,.36,-Math.PI/2,0);for(const s of[-1,1])pl(.5,s*.957,.56,.05,0,s*Math.PI/2);
   const w=new GB(),D=new THREE.Color(.1,.1,.11);w.box(-.8,1.28,1.86,.8,1.32,2.22,n===5?0xc4282a:0x15161a,true);for(const s of[-1,1])w.box(s*.7-.02,.86,1.95,s*.7+.02,1.30,2.12,D);w.box(-.07,.80,-1.95,.07,.835,-.75,0xf4f1e6);w.box(-.06,1.20,.0,.06,1.225,1.2,0xf4f1e6);g.add(new THREE.Mesh(w.build(),furnMat));
@@ -80,7 +80,7 @@ function placeCars(R,t,dt){
     if(t>=.5)for(let k=0;k<i;k++){const e=_rs[k];if(e.q-o.q<9&&Math.abs(e.want-want)<2.3)want=e.want+(e.want>0?-2.5:2.5);}o.want=clamp(want,-4.6,4.6);
     const v=o.v,jump=Math.abs(v.lat-o.want)>8||t<0;v.lat=jump?o.want:lerp(v.lat,o.want,1-Math.exp(-dt*2.2));
     const p=trackPt(o.q,v.lat),dq=dt>0&&v.q!==undefined?clamp((o.q-v.q)/dt,0,70):0,sl=dt>0&&!jump&&v.pl!==undefined?clamp((v.lat-v.pl)/dt/Math.max(8,dq),-.2,.2):0;v.q=o.q;v.pl=v.lat;v.sp=lerp(v.sp||0,dq,.2);
-    v.g.position.set(p.x,p.y,p.z);v.sl=lerp(v.sl||0,sl,.15);v.g.rotation.set(0,p.yaw-v.sl,clamp(-bend*v.sp*.0016,-.05,.05));for(const a of v.axles)a.rotation.x-=dq*dt/.33;}
+    v.g.position.set(p.x,p.y,p.z);v.sl=lerp(v.sl||0,sl,.15);v.g.rotation.set(0,p.yaw-v.sl,clamp(-bend*v.sp*.0016,-.05,.05));v.axles.forEach((a,i)=>rollAxle(a,dq*dt/.33,i?0:clamp(bend*.14,-.3,.3)));}
 }
 
 /* ---- staying the right side of the barriers ---- */

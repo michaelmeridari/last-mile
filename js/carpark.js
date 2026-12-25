@@ -136,7 +136,7 @@ function*cpkRaise(){const B=CPK.B,F=CPK.F,C=CPK.C,out=CPK.out=new THREE.Group(),
   for(const[n,x,z,s,c]of CPK.cars){const G=carParts(n),T=CAR_TYPES[n],P=new THREE.Color(c),M=new THREE.Matrix4().makeRotationY(s*Math.PI/2).setPosition(x,F,z);
     const put=(g,mx,st,f)=>{b.st(st);const q=g.index?g.toNonIndexed():g,A=q.attributes.color;b.geo(q,(C,X,Y_,Z,i)=>{C.setRGB(A.getX(i),A.getY(i),A.getZ(i));f&&f(C);},mx);};
     put(G.body,M,4,C=>{if(Math.max(C.r,C.g,C.b)>.68)C.copy(P);});yield;put(G.hg,M,4,C=>C.setRGB(.8,.82,.8));put(G.tg,M,4,C=>C.setRGB(.45,.05,.04));
-    for(const az of T.ax)put(axle(T.r,T.wid/2-.13,.22).geometry,M.clone().multiply(new THREE.Matrix4().setPosition(0,T.r,az)),0);yield;}
+    for(const az of T.ax)put(axle(T.r,T.wid/2-.075,.22).geometry,M.clone().multiply(new THREE.Matrix4().setPosition(0,T.r,az)),0);yield;}
   {const m=CPK.mesh=new THREE.Mesh(b.build(),cpkMat());inn.add(m);}
   yield;
   /* ---- 3. what's written on things: it goes dark with the lights ---- */
