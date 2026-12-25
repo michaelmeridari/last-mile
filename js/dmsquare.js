@@ -87,7 +87,7 @@ dmLater(function*(){const S=DMSQ.S,Y=S.y;
     for(const[x,z]of[[-30,38],[30,38],[-15,39],[15,39],[-28,-20],[27,-21]]){DMK.pot(b,x,0,z,2.6,r,f);addCirc(38400+x,-7674+z,.5);}
     f.m=null;const g=dmCellMesh({x:38400,z:-7674},b,f,true);g.position.y=y;g.updateMatrixWorld(true);g.traverse(o=>{o.updateMatrix();o.updateMatrixWorld();});DMSTAT.push({m:g,x:38400,z:-7674,far:1500});
     for(const[x,z,yw,po]of[[-6,20,1.2,0],[-5.2,20.6,-1.9,4],[7,-4,2.6,1],[14,24,.4,0],[14.8,23.2,2.4,2],[-12,2,4.4,4],[-12.9,1.6,1.3,0]])P.push(look(r,{x,z,yaw:yw,pose:po}));
-    const pg=new THREE.Group();pg.position.set(38400,y,-7674);standing(P,pg,false);scene.add(pg);DMSTAT.push({m:pg,x:38400,z:-7674,far:220});}
+    const pg=new THREE.Group();pg.position.set(38400,y,-7674);standing(P,pg,false,true);scene.add(pg);DMSTAT.push({m:pg,x:38400,z:-7674,far:220});}
   for(const[x,z]of[[38378,-7650],[38422,-7650],[38378,-7690],[38422,-7692],[38372,-7632],[38428,-7632],[38400,-7690],[38383,-7668],[38417,-7668],[38400,-7646]]){dmLamp(x,z,Y);}});
 /* a street lamp of the country's own: cast iron, one lantern or two */
 const DMLAMPL=[];const dmLamp=(x,z,y)=>{DMLAMPL.push([x,z,y]);addCirc(x,z,.22);};
