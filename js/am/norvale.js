@@ -64,14 +64,15 @@ function nvCut(a,b,half,tun,br){const s={ax:a.x,az:a.z,ay:a.y,dx:b.x-a.x,dz:b.z-
    kept down under the road: 2 m to stand on, more for the ground mesh, whose big triangles would otherwise come up through it */
 const NV_UP=1.25,NV_DN=1.05;
 const nvSnowy=y=>smooth(100,240,y);
-function nvHeld(x,z,h,m){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));if(!l)return h;let hi=1e9,lo=-1e9,cap=1e9,near=1e9,ny=0,nb=0;
+function nvHeld(x,z,h,m){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));if(!l)return h;let hi=1e9,lo=-1e9,cap=1e9,near=1e9,ny=0,nb=0,pe=1e9,py=0;
   for(let i=0;i<l.length;i++){const s=l[i];if(s.sl&&SLOFF||s.gh&&!SLOFF)continue;let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,d2=ex*ex+ez*ez,R=s.half+58;if(d2>R*R)continue;const e=Math.sqrt(d2)-s.half,y=s.ay+t*s.dy-.24;
     if(s.br){if(e<1.2&&y+.14<cap)cap=y+.14;continue;}      /* under a viaduct the ground is left alone, short of coming through the deck */
     if(s.tun){if(e<(m>5?m+3:3))lo=Math.max(lo,y+8.6);continue;}      /* the big triangles of the ground mesh reach further, so they're held up further out */
-    if(e<near){near=e;ny=y;nb=s.half;}const u=e<m?y:y+NV_UP*(e-2);if(u<hi)hi=u;const b=y-NV_DN*Math.max(0,e-1.6);if(b>lo&&e<50)lo=b;if(e<m&&y<cap)cap=y;}
+    if(e<near){near=e;ny=y;nb=s.half;}if(s.pv&&e<pe){pe=e;py=y;}const u=e<m?y:y+NV_UP*(e-2);if(u<hi)hi=u;const b=y-NV_DN*Math.max(0,e-1.6);if(b>lo&&e<50)lo=b;if(e<m&&y<cap)cap=y;}
   h=Math.min(Math.max(lo,Math.min(h,hi)),cap);if(m>5&&near<m+1)h-=(m<20?.8:1.3)*smooth(m+1,m-5,near);
   /* beside the road, the snow the plough has pushed up */
-  else if(m<5&&near<3)h=lerp(ny+.2+.5*nvSnowy(ny)*smooth(.7,1.35,near)*smooth(2.9,1.8,near),h,smooth(2,3,near));
+  else if(m<5&&near<3)h=lerp(ny+.2+.5*nvSnowy(ny)*smooth(.7,1.35,near)*smooth(2.9,1.8,near)*smooth(3,3.6,pe),h,smooth(2,3,near));
+  /* a town's pavement is swept: no bank on it, and the ground stays under the slabs */if(m<5&&pe<3.7)h=Math.min(h,py+.24+lerp(.06,.6,smooth(3.1,3.7,pe)));
   return h;}
 /* the lowest anything of the ground's may hang here: just over the roof of a tunnel, if there's one below */
 function nvTunTop(x,z,m){const l=NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C)));let top=-1e9;if(l)for(const s of l){if(!s.tun)continue;let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;if(Math.hypot(s.ax+t*s.dx-x,s.az+t*s.dz-z)-s.half<m)top=Math.max(top,s.ay+t*s.dy+8.2);}return top;}
@@ -189,7 +190,7 @@ function norvaleRoads(){
   /* a dual carriageway narrows to an ordinary road over its last 110 m (the same r.taper as in net.js) */
   for(const r of NVROADS.slice()){if(r.cls!=='dual'||r.tunnel)continue;const q=r.pts[r.n-1],m=22;if(r.n<m*3||!NVROADS.some(o=>o.cls==='a'&&Math.hypot(o.pts[0].x-q.x,o.pts[0].z-q.z)<12))continue;
     const t={...r,cls:'a',half:RC.a.half,pri:RC.a.pri,pts:r.pts.slice(r.n-1-m).map(p=>({...p,lim:80})),taper:[r.half,RC.a.half],wide:r.half};remeasure(t);r.pts=r.pts.slice(0,r.n-m);remeasure(r);ROADS.push(t);NVROADS.splice(NVROADS.indexOf(r)+1,0,t);}
-  for(const r of NVROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];nvCut(a,b,r.taper?halfAt(r,i,.5):r.half,r.tunnel,a.br&&b.br);if(NVWAS.some(w=>w[0]===r&&i>w[3]&&i<=w[5]))NVS[NVS.length-1].sl=true;}
+  for(const r of NVROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];nvCut(a,b,r.taper?halfAt(r,i,.5):r.half,r.tunnel,a.br&&b.br);if(r.cls==='street')NVS[NVS.length-1].pv=true;if(NVWAS.some(w=>w[0]===r&&i>w[3]&&i<=w[5]))NVS[NVS.length-1].sl=true;}
   for(const r of NVROADS)if(r.tunnel)for(const e of[0,1]){const p=r.pts[e?r.n-1:0],s=e?-1:1;PORTALS.push({x:p.x,z:p.z,y:p.y,tx:p.tx*s,tz:p.tz*s,hw:r.half+1.6,hh:r.half>8?8.6:6.6,road:r});}
   nvHomeLanes();      /* js/nvhomes.js: after every other road, so none of them moves */
   sledBed();          /* js/am/sledtrack.js: the sled dogs' track, which isn't a road */
