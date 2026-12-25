@@ -451,7 +451,7 @@ LTA.games={name:'Games',icon:ICON('#ff5fa8','<rect x="2" y="7" width="20" height
   tick(w,d,dt){if(snek.on&&(ltTop()!==w||!LU.menu.hidden))snek.pause=true;if(w.ps!==snek.pause){w.ps=snek.pause;ltGameIds(w,drawSnek);}if(snek.on||snek.over)ltGameIds(w,()=>snekTick(dt));const k=[...OWNED].join()+curGame+JSON.stringify(BEST);if(k!==w.gk&&!LT.down)this.list(w);},
   key(w,e){if(snek.on&&rawKey(e)==='p'){if(!e.repeat)gmPause(!snek.pause);return true;}if(e.key==='Enter'&&(!e.target||e.target===document.body)){if(!e.repeat&&!snek.on)w.go();return true;}const k=gameKey(e),a=/^(arrow(up|down|left|right)|[wasd ])$/.test(k)?k:e.key===' '?' ':null;if(!a)return false;if(!snek.on){if(a===' '&&!e.repeat)w.go();return true;}if(!e.repeat||!snek.hold.has(a)){keys[a]=true;snek.hold.delete(a);}if(!e.repeat)ltGameIds(w,()=>snekKey(a));return true;},
   /* Esc stops a game first, and shuts the laptop second */
-  esc(){if(!snek.on||snek.pause)return false;gmPause(true);return true;},hide(){snek.on=false;},close(){snek.on=false;}};
+  esc(){if(!snek.on||snek.pause)return false;gmPause(true);return true;},hide(){gmPause(true);},close(){snek.on=false;}};
 /* the game code finds its screen by name, so lend it ours */
 function ltGameIds(w,f){const I=['snek','gList','gName','snS','snM'],R=I.map(i=>$(i));R.forEach((e,i)=>{e.id='';w[I[i]].id=I[i];});try{f();}finally{R.forEach((e,i)=>{w[I[i]].id='';e.id=I[i];});}}
 function ltGamePic(c,id){const g=c.getContext('2d');g.fillStyle='#0c0a1d';g.fillRect(0,0,88,88);g.save();g.scale(.4,.4);try{const o=Object.create(GAMES[id]),sc=snek.score;o.start();snek.score=0;for(let i=0;i<6;i++)if(id!=='snek')o.tick(.016);o.draw(g);snek.score=sc;}catch(_){}g.restore();}

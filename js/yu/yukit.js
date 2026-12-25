@@ -202,8 +202,8 @@ function ykHelmets(H){const C=stC,red=C(.66,.13,.10),dr=C(.46,.08,.07),gold=C(.8
 const YK_GAMES={
   ykkoi:{nv:'yu',name:'Hungry Koi',price:35,desc:'You are a fish. Somebody is throwing crumbs. Somebody else is a heron.',help:'Hold left and right to steer. Mind the lily pads, and when a shadow settles on you, move',
     start(){this.x=110;this.d=1;this.t=0;this.c=[];this.l=[];this.n=0;this.hr=null;this.nh=5;this.fat=0;this.r=[];for(let i=0;i<5;i++)this.add(-i*46);},key(){},
-    add(y){const pad=this.n>3&&Math.random()<Math.min(.42,.18+this.n*.006);(pad?this.l:this.c).push(pad?{x:26+Math.random()*(GC-52),y,r:15+Math.random()*9,a:Math.random()*6}:{x:18+Math.random()*(GC-36),y,big:Math.random()<.12});this.n++;},
-    tick(dt){this.t+=dt;const m=gmDir(),L=m<0,R=m>0,v=62+Math.min(70,this.t*1.5);if(L||R)this.d=R?1:-1;const go=L||R?1:(this.dt=Math.max(0,(this.dt||0)-dt))>0?1:.35;this.vx=lerp(this.vx||0,this.d*150*go,Math.min(1,dt*7));this.x+=this.vx*dt;if(this.x<14||this.x>GC-14){this.x=clamp(this.x,14,GC-14);this.d=this.x<50?1:-1;this.vx=0;}
+    add(y){const pad=this.n>3&&this.pr!==2&&Math.random()<Math.min(.42,.18+this.n*.005);this.pr=pad?(this.pr||0)+1:0;(pad?this.l:this.c).push(pad?{x:26+Math.random()*(GC-52),y,r:15+Math.random()*9,a:Math.random()*6}:{x:18+Math.random()*(GC-36),y,big:Math.random()<.12});this.n++;},
+    tick(dt){this.t+=dt;const m=gmDir(),L=m<0,R=m>0,v=62+Math.min(62,this.t*1.1);if(L||R)this.d=R?1:-1;const go=L||R?1:(this.dt=Math.max(0,(this.dt||0)-dt))>0?1:.35;this.vx=lerp(this.vx||0,this.d*150*go,Math.min(1,dt*7));this.x+=this.vx*dt;if(this.x<14||this.x>GC-14){this.x=clamp(this.x,14,GC-14);this.d=this.x<50?1:-1;this.vx=0;}
       const Y=GC-46;for(const q of[...this.c,...this.l])q.y+=v*dt;const top=Math.min(GC,...this.c.map(q=>q.y),...this.l.map(q=>q.y));if(top>26)this.add(-12);   /* it used to stop at the first five */
       for(const q of this.c)if(!q.got&&Math.hypot(q.x-this.x,q.y-Y)<(q.big?19:16)){q.got=1;snek.score+=q.big?3:1;this.fat=.35;this.r.push({x:q.x,y:q.y,t:0});}
       for(const q of this.l)if(Math.hypot(q.x-this.x,(q.y-Y)*.8)<q.r+5)return gameOver('Bonk. That was a lily pad');
