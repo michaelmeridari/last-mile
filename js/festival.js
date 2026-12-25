@@ -6,7 +6,7 @@
        build(o)      put the big thing on the stones. o.mesh(f,x,y,z) makes a group from f(b,l): b solid, l shining. It gives back a function(dt,t,a) that moves it:
                      t the shared time in seconds, a how long since somebody did the thing (big if nobody has)
        march         who goes round: {n, gap metres, v speed, z what they wear (see variety in js/people.js), hat, pose, pole(b,l) what's on their stick, waist(b,l),
-                     bob how high they skip, surge how far they run when somebody does the thing}
+                     bob how high they skip, lift how far off the ground they are (stilts), stride how long a step, surge how far they run when somebody does the thing}
        crowd         {n, z, some(r) extra per person}
        at,r,p,toast  where E is, from the middle of the stones; what it says; what you're told
        act(o,who)    what everybody hears and sees
@@ -76,8 +76,8 @@ function feTick(dt,live){const S=SQT.near,o=S&&S.fe;
   const run=(M&&M.surge||0)*(a>0&&a<40?smooth(0,5,a)-smooth(7,36,a):0),v=M&&M.v||1,s0=t*v+run;o.s=s0;
   /* it all happens by itself now and then, for whoever's watching */if(k!==o.k){o.k=k;if(a>30&&!P.inside){o.a=performance.now();Q.act(o,.6);}}
   const foot=P.foot?SQS.loc(S,FT.x,FT.z):null,hop=a<9?1:0;
-  if(o.L){o.L.forEach((p,i)=>{const s=s0-(M.lead||0)-i*M.gap;let[x,z,y]=o.path.at(s);x+=Math.cos(y)*p.w;z-=Math.sin(y)*p.w;if(foot){const dx=x-foot[0],dz=z-foot[1],d=Math.hypot(dx,dz)||1;if(d<1.3){x+=dx/d*(1.3-d);z+=dz/d*(1.3-d);}}const ph=s*4.1+i*1.7,b=(M.bob||0)*Math.abs(Math.sin(ph*.5))*(1+hop*.6);p.phase=((ph%6283.2)+6283.2)%6283.2;p.x=x;p.z=z;p.yaw=y;p.b=b;putPerson(p.m,p.i,p,x,b,z,y,1,M.pose||0);
-      if(o.pole){const h=nyHand(p,.87);_feQ.setFromEuler(_feE.set(.05*Math.sin(ph*.5),y,.07*Math.sin(ph*.5+1),'YXZ'));o.pole.put(i,h[0],h[1]+b,h[2],_feQ);}
+  if(o.L){o.L.forEach((p,i)=>{const s=s0-(M.lead||0)-i*M.gap;let[x,z,y]=o.path.at(s);x+=Math.cos(y)*p.w;z-=Math.sin(y)*p.w;if(foot){const dx=x-foot[0],dz=z-foot[1],d=Math.hypot(dx,dz)||1;if(d<1.3){x+=dx/d*(1.3-d);z+=dz/d*(1.3-d);}}const ph=s*4.1+i*1.7,b=(M.bob||0)*Math.abs(Math.sin(ph*.5))*(1+hop*.6),up=M.lift||0;p.phase=((ph%6283.2)+6283.2)%6283.2;p.x=x;p.z=z;p.yaw=y;p.b=b;putPerson(p.m,p.i,p,x,b+up,z,y,M.stride||1,M.pose||0);
+      if(o.pole){const h=nyHand(p,.87);_feQ.setFromEuler(_feE.set(.05*Math.sin(ph*.5),y,.07*Math.sin(ph*.5+1),'YXZ'));o.pole.put(i,h[0],h[1]+b+up,h[2],_feQ);}
       if(o.waist){const w=p.size*p.va.s;_feQ.setFromEuler(_feE.set((M.rock||0)*Math.sin(ph*.5),y,0,'YXZ'));o.waist.put(i,x,b*1.25,z,_feQ,w);}});feDirty(o.MC);if(o.pole)o.pole.done();if(o.waist)o.waist.done();}
   /* the ones watching throw their arms up when it happens */const up=a<5.5?1:0;if(up!==o.up){o.up=up;for(const p of o.W)putPerson(p.m,p.i,p,p.x,0,p.z,p.yaw,0,up&&p.up<.75?6:p.idle);for(const m of o.WC){m.instanceMatrix.needsUpdate=true;m.geometry.attributes.iMisc.needsUpdate=true;}}
   o.move(dt,t,a,live);
