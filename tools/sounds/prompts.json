@@ -8944,5 +8944,188 @@
     "film": "Coming next: Enid's Night Off",
     "room": 4.7,
     "voiceIs": "The trailer voice. Any age, all gravel, enormous, deadly serious whatever the words are. Slow."
+  },
+  "radio-lanshu-1": {
+    "prompt": "Instrumental plucked zither and bamboo flute duet with soft hand drum and low strings, 84 bpm, graceful and unhurried, morning light on wet tiled roofs.",
+    "seconds": 75,
+    "music": true,
+    "takes": 1
+  },
+  "radio-lanshu-2": {
+    "prompt": "Instrumental lively two-string fiddle and plucked lute melody over light percussion and upright bass, 108 bpm, cheerful, a crowded lantern street in the evening.",
+    "seconds": 75,
+    "music": true,
+    "takes": 1
+  },
+  "radio-lanshu-3": {
+    "prompt": "Instrumental gentle modern folk with bamboo flute, zither, warm cello and brushed drums, 92 bpm, a long road home between rice terraces at dusk.",
+    "seconds": 75,
+    "music": true,
+    "takes": 1
+  },
+  "radio-lanshu-ident": {
+    "prompt": "A short graceful radio jingle: three soft voices in harmony singing the words 'Radio Lanshu' over a zither flourish, ending on one deep bell.",
+    "seconds": 6,
+    "music": true,
+    "takes": 1,
+    "vocals": true
+  },
+  "radio-cloudsea-1": {
+    "prompt": "Instrumental very quiet ambient piece: a single low bamboo flute, long pauses, distant singing bowls and soft air, no drums, mist filling a valley.",
+    "seconds": 75,
+    "music": true,
+    "takes": 1
+  },
+  "radio-cloudsea-2": {
+    "prompt": "Instrumental sparse solo zither, a few slow notes at a time with long reverb, a faint drone beneath, no drums, very peaceful, before sunrise on a mountain.",
+    "seconds": 75,
+    "music": true,
+    "takes": 1
+  },
+  "radio-cloudsea-ident": {
+    "prompt": "An extremely quiet short radio jingle: one hushed breathy voice singing the words 'Cloud Sea' once over a single soft bowl chime that fades away.",
+    "seconds": 6,
+    "music": true,
+    "takes": 1,
+    "vocals": true
+  },
+  "radio-teahouse-1": {
+    "prompt": "Instrumental playful tea house music with plucked lute, wood block, small cymbals and a sly bamboo flute, 100 bpm, warm and humorous, an old storyteller about to begin.",
+    "seconds": 75,
+    "music": true,
+    "takes": 1
+  },
+  "radio-teahouse-2": {
+    "prompt": "Instrumental cosy acoustic tune with moon lute, low flute and soft finger drum, 80 bpm, rain on the roof and friends round a table.",
+    "seconds": 75,
+    "music": true,
+    "takes": 1
+  },
+  "radio-teahouse-ident": {
+    "prompt": "A short friendly radio jingle: a small group of older voices singing the words 'The Tea House' together over a plucked lute, ending with a teacup set down.",
+    "seconds": 6,
+    "music": true,
+    "takes": 1,
+    "vocals": true
+  },
+  "radio-lanshu-dj-1": {
+    "tts": true,
+    "model": "eleven_v3",
+    "voice": [
+      "Daniel",
+      "George"
+    ],
+    "text": "[unhurried, kind, quietly amused British radio announcer, sixties] Radio Lanshu. I'm Wen Tarrow. It is about four o'clock. I could be more exact, but then we'd both be hurrying.",
+    "takes": 1
+  },
+  "radio-lanshu-dj-2": {
+    "tts": true,
+    "model": "eleven_v3",
+    "voice": [
+      "Daniel",
+      "George"
+    ],
+    "text": "[unhurried, kind, quietly amused British radio announcer, sixties] This is Wen Tarrow. Traffic. There is a goose on the ring road. The cars have formed a queue behind it. The goose has not noticed. It's the most orderly we've been all week.",
+    "takes": 1
+  },
+  "radio-lanshu-dj-3": {
+    "tts": true,
+    "model": "eleven_v3",
+    "voice": [
+      "Daniel",
+      "George"
+    ],
+    "text": "[unhurried, kind, quietly amused British radio announcer, sixties] A listener asks why we always play the flute at this hour. Because Mister Oru, who plays the flute, is free at this hour. Radio Lanshu.",
+    "takes": 1
+  },
+  "radio-lanshu-dj-4": {
+    "tts": true,
+    "model": "eleven_v3",
+    "voice": [
+      "Daniel",
+      "George"
+    ],
+    "text": "[unhurried, kind, quietly amused British radio announcer, sixties] The great bell will ring shortly. If you're on Lantern Street, you will feel it in your noodles. That is normal. Please do not send them back.",
+    "takes": 1
+  },
+  "radio-lanshu-dj-5": {
+    "tts": true,
+    "model": "eleven_v3",
+    "voice": [
+      "Daniel",
+      "George"
+    ],
+    "text": "[unhurried, kind, quietly amused British radio announcer, sixties] To the courier who asked me the way yesterday: I've had time to think, and it was left. I am so sorry. Here is something for strings.",
+    "takes": 1
+  },
+  "radio-cloudsea-dj-1": {
+    "tts": true,
+    "model": "eleven_v3",
+    "voice": [
+      "Charlotte",
+      "Lily"
+    ],
+    "text": "[barely above a whisper, calm] Cloud Sea. ... Still on.",
+    "takes": 1
+  },
+  "radio-cloudsea-dj-2": {
+    "tts": true,
+    "model": "eleven_v3",
+    "voice": [
+      "Charlotte",
+      "Lily"
+    ],
+    "text": "[barely above a whisper, calm] That was a bird. ... He isn't on the payroll.",
+    "takes": 1
+  },
+  "radio-teahouse-dj-1": {
+    "tts": true,
+    "model": "eleven_v3",
+    "voice": [
+      "Lily",
+      "Alice"
+    ],
+    "text": "[warm, gossipy old British storyteller, pausing to sip tea] Sit, sit. This is the Tea House and I'm Auntie Fenn. Where was I? The ferryman. So. He has the rope, he has the goose, and he has told the magistrate a lie about both. Drink up, it's getting cold.",
+    "takes": 1
+  },
+  "radio-teahouse-dj-2": {
+    "tts": true,
+    "model": "eleven_v3",
+    "voice": [
+      "Lily",
+      "Alice"
+    ],
+    "text": "[warm, gossipy old British storyteller, pausing to sip tea] Now, the ferryman's wife knew. Of course she knew. She'd sewn the button on the goose. ... We'll come to the button.",
+    "takes": 1
+  },
+  "radio-teahouse-dj-3": {
+    "tts": true,
+    "model": "eleven_v3",
+    "voice": [
+      "Lily",
+      "Alice"
+    ],
+    "text": "[warm, gossipy old British storyteller, pausing to sip tea] Somebody has written in to say this story began in spring and nothing has happened. My dear. The goose has crossed the river twice. What more do you want?",
+    "takes": 1
+  },
+  "radio-teahouse-dj-4": {
+    "tts": true,
+    "model": "eleven_v3",
+    "voice": [
+      "Lily",
+      "Alice"
+    ],
+    "text": "[warm, gossipy old British storyteller, pausing to sip tea] That sound is Uncle Bo, stirring. He doesn't take sugar. He just likes to be included.",
+    "takes": 1
+  },
+  "radio-teahouse-dj-5": {
+    "tts": true,
+    "model": "eleven_v3",
+    "voice": [
+      "Lily",
+      "Alice"
+    ],
+    "text": "[warm, gossipy old British storyteller, pausing to sip tea] So the magistrate opens the basket. And inside the basket. Oh, look at the time. Same table tomorrow. Bring biscuits.",
+    "takes": 1
   }
 }
