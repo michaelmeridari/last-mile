@@ -293,7 +293,7 @@ function updateTraffic(dt,live){
       /* hitting you */
       if(P.crashT<=0&&!P.inside&&Math.abs(py-mp.y)<2.5){for(let i=0;i<v.bn;i++){const B=v.bx[i],fx2=B.fx,fz2=B.fz,rx=px-B.x,rz=pz-B.z,al=rx*fx2+rz*fz2,lt=rx*(-fz2)+rz*fx2;
         if(Math.abs(al)<B.hl+.9&&Math.abs(lt)<v.halfWid+.45){P.crashT=1.5;const push=Math.sign(lt)||1;
-          if(P.foot){FT.x+=(-fz2)*push*2.2;FT.z+=fx2*push*2.2;P.shake=1;sfx('crash',.6);}
+          if(P.foot){if(v.speed>FNHIT)faint('hit');FT.x+=(-fz2)*push*2.2;FT.z+=fx2*push*2.2;P.shake=1;sfx('crash',.6);}
           else if(!crashMine(v)){P.pos.x+=(-fz2)*push*.7;P.pos.z+=fx2*push*.7;P.shake=.5;sfx('crash',.35);toast('The driver holds a hand up','Their fault. No harm done');}
           else{polCrash();P.v=Math.min(P.v*.25,8);P.pos.x+=(-fz2)*push*1.6;P.pos.z+=fx2*push*1.6;P.shake=1;let dmg=0;if(bikeLoaded()){dmg=P.job.tier.fragile?30:15;P.job.cond=Math.max(0,P.job.cond-dmg);}
             sfx('crash',.9);$('flash').style.opacity=.45;setTimeout(()=>$('flash').style.opacity=0,120);}

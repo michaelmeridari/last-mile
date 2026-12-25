@@ -27,7 +27,7 @@ houses, peaks and fields all keep off) and the ground is flat to the edge. Use t
 | clothes | 67176, -28317 | 491 | 32 x 26 | south | clothes shop |
 | shops | 67130, -28281.5 | 491 | 52 x 26 | north | one long or two small shops |
 | noodles | 66625, -28317.5 | 491 | 36 x 28 | south | noodle bar (see below) |
-| lanterns | 66665, -28280.5 | 491 | 36 x 28 | north | spare: a lantern maker, a market hall |
+| lanterns | 66665, -28280.5 | 491 | 36 x 28 | north | The Fifth Treasure, the stationer's (js/stationer.js), 8.6 x 7.4 m in the middle of the street side at 66662, -28286. The rest is spare |
 | courthouse | 66632, -28825 | 491 | 44 x 48 | east | home: a courtyard house in Lanshu |
 | embassy | 67620, -28045 | 491 | 44 x 40 | south | embassies |
 | landing | 68838, -28360 | 486.2 | 30 x 48 | east | raft landing on the Manhe, a job site |

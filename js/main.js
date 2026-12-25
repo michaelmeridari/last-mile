@@ -58,7 +58,7 @@ function frame(now){
   {const h=P.yaw+(P.slide||0);P.pos.x+=-Math.sin(h)*(P.v-P.rev)*dt;P.pos.z+=-Math.cos(h)*(P.v-P.rev)*dt;}
   if(!P.foot){const c=collideWorld(P.pos.x,P.pos.z,.6,P.pos.y);
     if(c.hit){P.pos.x=c.x;P.pos.z=c.z;const into=-(-Math.sin(P.yaw)*c.hit.nx-Math.cos(P.yaw)*c.hit.nz)*P.v;
-      if(into>7&&P.crashT<=0){P.crashT=1.5;P.v*=.15;P.shake=1;bikeHurt(5+(into-7)*1.15);let dmg=0;if(bikeLoaded()){dmg=P.job.tier.fragile?30:15;P.job.cond=Math.max(0,P.job.cond-dmg);}
+      if(into>7&&P.crashT<=0){P.crashT=1.5;P.v*=.15;P.shake=1;bikeHurt(5+(into-7)*1.15);if(into>FNCRASH)faint('crash');let dmg=0;if(bikeLoaded()){dmg=P.job.tier.fragile?30:15;P.job.cond=Math.max(0,P.job.cond-dmg);}
         sfx('crash',.9);$('flash').style.opacity=.45;setTimeout(()=>$('flash').style.opacity=0,120);}
       else if(into>0)P.v*=Math.max(.3,1-into/12);}}
   /* ferry rails and quay edges, the border, and the sea */
@@ -74,7 +74,7 @@ function frame(now){
   /* on foot: walk relative to where you look */
   if(P.foot&&live&&!snek.on&&!CINE.sit&&!DMR.on&&!TKV.on&&!SHF.work&&!SK.held&&!SLD.held&&HO.me<0){
     const f=(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0),sd=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0);
-    const sp=keys['shift']?5:1.9,mag=Math.hypot(f,sd)||1;
+    const sp=(keys['shift']?5:1.9)*fntSlow(),mag=Math.hypot(f,sd)||1;
     const fx=-Math.sin(FT.yaw),fz=-Math.cos(FT.yaw),rx=Math.cos(FT.yaw),rz=-Math.sin(FT.yaw);
     const wasX=FT.x,wasZ=FT.z;FT.x+=(fx*f+rx*sd)/mag*sp*dt;FT.z+=(fz*f+rz*sd)/mag*sp*dt;
     if(!FT.hop)FT.bob+=(f||sd)?dt*sp*3.2:0;

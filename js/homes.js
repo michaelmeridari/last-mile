@@ -576,7 +576,7 @@ function homeBay(h){const B=hbOf(h);if(!B)return null;const n=((P.room||1)-1)%4;
   if(B.shed)[x,z]=toWorld(B,(B.shed[0]+B.shed[1])/2+(n%2?.95:-.95),B.shed[2]+2.9);else if(B.court){const v=B.court,u=v.sd*(12.2+n*2.1),w=.9;x=v.x+v.oz*u+v.ox*w;z=v.z-v.ox*u+v.oz*w;}else{x=B.front.x;z=B.front.z;}
   return{x,z,yaw};}
 /* called at the end of toHotel(): if somewhere else is home, that's where you end up */
-function homeStart(){const h=myHome(),B=h&&hbOf(h);if(!B)return false;if(B.dm&&!B.g)return dmWait(B.k,homeBay(h),homeStart);const b=homeBay(h),li=B.k==='tower'?h.lv:B.levels.findIndex(L=>L.start),L=B.levels[li],[sx,sz,sy]=L.start;
+function homeStart(h0){const h=h0||myHome(),B=h&&hbOf(h);if(!B)return false;if(B.dm&&!B.g)return dmWait(B.k,homeBay(h),()=>homeStart(h));const b=homeBay(h),li=B.k==='tower'?h.lv:B.levels.findIndex(L=>L.start),L=B.levels[li],[sx,sz,sy]=L.start;
   P.pos.set(b.x,b.y??surfaceH(b.x,b.z),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw,nx:b.x,nz:b.z,nyaw:b.yaw,t:.7});
   const k=((P.room||1)-1)%2;[FT.x,FT.z]=toWorld(B,sx,sz+(k?.7:0));FT.y=B.y+L.y;FT.yaw=sy+B.g.rotation.y;FT.pitch=-.05;FT.stair=FT.lx=FT.lz=undefined;
   Object.assign(HM,{cur:B,lv:li,st:0,car:-1,bal:false,y:FT.y,wx:FT.x,wz:FT.z});B.in.y=FT.y;P.inside=B.in;lookYaw=lookPitch=0;trafficFill=true;
