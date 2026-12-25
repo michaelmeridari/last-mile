@@ -73,6 +73,22 @@ class GB{
       this.v(a[0]+nx*r0,a[1]+ny*r0,a[2]+nz*r0,nx,ny,nz,C);this.v(b[0]+nx*r1,b[1]+ny*r1,b[2]+nz*r1,nx,ny,nz,C);
       if(i){const q=k+i*2;this.i.push(q-2,q,q-1,q-1,q,q+1);}}
     if(cap){const e=this.k;this.v(b[0],b[1],b[2],d[0],d[1],d[2],C);for(let i=0;i<=seg;i++){const t=i/seg*Math.PI*2,c=Math.cos(t),s=Math.sin(t);this.v(b[0]+(u[0]*c+w[0]*s)*r1,b[1]+(u[1]*c+w[1]*s)*r1,b[2]+(u[2]*c+w[2]*s)*r1,d[0],d[1],d[2],C);if(i)this.i.push(e,e+i,e+i+1);}}}
+  /* a rounded thing built up in rings, from the bottom up the outside (and down the inside, for a bowl or a bath): each ring is [y,x0,x1,z0,z1,corner radius].
+     The same ring twice makes a hard edge there. q: points to a corner. cap: how far the middle of the last ring stands above it, null to leave it open */
+  shell(R,col,cap,q){q=q||3;const C=col.isColor?col:new THREE.Color(col),n=q*4,P=R.map(([y,x0,x1,z0,z1,r])=>{const o=[];r=Math.max(.0005,Math.min(r,(x1-x0)/2,(z1-z0)/2));for(let i=0;i<n;i++){const k=Math.floor(i/q),a=(k+(q>1?(i%q)/(q-1):.5))*Math.PI/2,X=k===0||k===3?x1-r:x0+r,Z=k<2?z1-r:z0+r,c=Math.cos(a),s=Math.sin(a);o.push([X+c*r,y,Z+s*r,c,s]);}return o;});
+    const k0=this.k,m=R.length;
+    for(let j=0;j<m;j++){const A=P[j&&!R[j].every((v,i)=>v===R[j-1][i])?j-1:j],B=P[j<m-1&&!R[j].every((v,i)=>v===R[j+1][i])?j+1:j];for(let i=0;i<=n;i++){const e=i%n,p=P[j][e],dy=B[e][1]-A[e][1],d=(B[e][0]-A[e][0])*p[3]+(B[e][2]-A[e][2])*p[4],l=Math.hypot(dy,d)||1;this.v(p[0],p[1],p[2],dy/l*p[3],-d/l,dy/l*p[4],C);
+      if(j&&i){const t=k0+j*(n+1)+i,b=t-n-1;this.i.push(b,b-1,t-1,b,t-1,t);}}}
+    if(cap!==null&&cap!==undefined){const g=R[m-1],e=this.k,o=k0+(m-1)*(n+1);this.v((g[1]+g[2])/2,g[0]+cap,(g[3]+g[4])/2,0,1,0,C);for(let i=1;i<=n;i++)this.i.push(e,o+i,o+i-1);}
+    return this;}
+  /* a box with its edges taken off, for cushions and mattresses: r how round, puff how far it's plumped up in the middle, rc its corners seen from above */
+  soft(x0,y0,z0,x1,y1,z1,col,r,puff,rc,q){r=r||.04;rc=rc||r*1.4;const g=(y,k)=>[y,x0+k,x1-k,z0+k,z1-k,Math.max(.004,rc-k*.5)],u=Math.min(r*.6,(y1-y0)*.3);return this.shell([g(y0,u),g(y0+u,0),g(y1-r,0),g(y1-r*.3,r*.3),g(y1,r)],col,puff||0,q);}
+  /* a filled cushion standing on edge, w wide, h high, t thick, its corners drawn out; rx tips it back (-1.57 lays it flat), ry turns it */
+  pillow(x,y,z,w,h,t,rx,ry,col){const C=col.isColor?col:new THREE.Color(col),n=6,cx=Math.cos(rx||0),sx=Math.sin(rx||0),cy=Math.cos(ry||0),sy=Math.sin(ry||0),at=(u,v,s)=>[u*w/2*(1-.09*(1-v*v)),v*h/2*(1-.09*(1-u*u)),s*t/2*Math.pow(Math.max(0,(1-u*u)*(1-v*v)),.42)],
+      rot=(a,b,c)=>{const Y=b*cx-c*sx,Z=b*sx+c*cx;return[a*cy+Z*sy,Y,-a*sy+Z*cy];};
+    for(const s of[1,-1]){const k=this.k;for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const U=i/n*2-1,V=j/n*2-1,u=Math.sin(U*1.5708),v=Math.sin(V*1.5708),e=.04,p=at(u,v,s),a=at(clamp(u-e,-1,1),v,s),b=at(clamp(u+e,-1,1),v,s),c=at(u,clamp(v-e,-1,1),s),d=at(u,clamp(v+e,-1,1),s);let N=[-(b[2]-a[2])/(b[0]-a[0]||1),-(d[2]-c[2])/(d[1]-c[1]||1),1];if(s<0)N=[-N[0],-N[1],-1];const l=Math.hypot(...N),q=rot(...p),m=rot(N[0]/l,N[1]/l,N[2]/l);
+        this.v(x+q[0],y+q[1],z+q[2],m[0],m[1],m[2],C);if(i&&j){const o=k+j*(n+1)+i,A=o-n-2,B=o-n-1,D=o-1;s>0?this.i.push(A,B,o,A,o,D):this.i.push(A,o,B,A,D,o);}}}
+    return this;}
   /* merge a three geometry in, with a colour (or colour function of position) */
   geo(g,col,mx){g=g.index?g.toNonIndexed():g;if(mx)g=g.clone().applyMatrix4(mx);const P=g.attributes.position,N=g.attributes.normal,C=new THREE.Color();const k=this.k;
     for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(typeof col==='function')col(C,x,y,z,i);else C.set(col);this.v(x,y,z,N.getX(i),N.getY(i),N.getZ(i),C);this.i.push(k+i);}}
