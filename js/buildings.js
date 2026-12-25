@@ -443,7 +443,7 @@ function makeShell(r){
   standing(b.people,inner,true);
   return b.solids;});if(r.type==='hotel')stepRun(sh.room,true);      /* that one's needed from the start */
 }
-for(const r of SHELL_REQ)if(r.type!=='mall'&&r.type!=='home'&&!r.nvs)makeShell(r);   /* mall.js builds its own */
+for(const r of SHELL_REQ)if(r.type!=='mall'&&r.type!=='home'&&!r.nvs){sqFloor(r);makeShell(r);}   /* mall.js builds its own */
 const toLocal=(sh,x,z)=>{const dx=x-sh.x,dz=z-sh.z;return[dx*sh.rx+dz*sh.rz,dx*sh.ox+dz*sh.oz];};
 const toWorld=(sh,lx,lz)=>[sh.x+lx*sh.rx+lz*sh.ox,sh.z+lx*sh.rz+lz*sh.oz];
 /* push a walker out of walls and counters */
