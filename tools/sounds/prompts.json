@@ -5525,5 +5525,288 @@
     "film": "Coming next: Hamish: A Road Movie",
     "room": 4,
     "voiceIs": "The trailer voice. Any age, all gravel, enormous, deadly serious whatever the words are. Slow."
+  },
+  "camel-groan": {
+    "prompt": "One long low grumbling groan from a two-humped camel, close up, outdoors, slightly comic, no other sounds",
+    "seconds": 2,
+    "takes": 3
+  },
+  "crane-call": {
+    "prompt": "Two cranes trumpeting to each other across a lake, clear rolling bugle calls at a little distance, open air, no other birds",
+    "seconds": 3,
+    "takes": 3
+  },
+  "herd-gallop": {
+    "prompt": "A herd of a dozen unshod horses galloping past on dry grass, soft rolling thunder of hooves, close by, open steppe, no voices",
+    "seconds": 5,
+    "takes": 2
+  },
+  "noodle-slap": {
+    "prompt": "A long rope of soft wheat dough slapped once on a floured wooden board, close, dry kitchen, no voices",
+    "seconds": 1,
+    "takes": 4
+  },
+  "noodle-snap": {
+    "prompt": "A few strands of soft fresh noodle dough snapping, tiny soft pops, very close",
+    "seconds": 1,
+    "takes": 3
+  },
+  "noodle-drop": {
+    "prompt": "A handful of fresh noodles dropped into a big pot of boiling water, one plop and a hiss of bubbles, close",
+    "seconds": 2,
+    "takes": 3
+  },
+  "noodle-shake": {
+    "prompt": "A wire basket of cooked noodles shaken once sharply over a pot, water drops pattering, close",
+    "seconds": 1,
+    "takes": 4
+  },
+  "broth-pour": {
+    "prompt": "Hot broth ladled gently into a ceramic bowl, short, close, quiet kitchen",
+    "seconds": 2,
+    "takes": 3
+  },
+  "bowl-down": {
+    "prompt": "A full ceramic noodle bowl set down on a wooden counter, one soft clunk",
+    "seconds": 1,
+    "takes": 3
+  },
+  "noodle-top": {
+    "prompt": "A small pinch of chopped vegetables dropped on to noodles in soup, tiny soft patter, very close",
+    "seconds": 1,
+    "takes": 4
+  },
+  "cloth-tie": {
+    "prompt": "A cotton cloth pulled round a bowl and knotted firmly, two quick tugs, close",
+    "seconds": 2,
+    "takes": 2
+  },
+  "noodle-room": {
+    "prompt": "A small busy noodle bar, a big pot at a rolling boil, chopsticks on bowls, low murmured talk with no clear words, no music",
+    "seconds": 20,
+    "takes": 1,
+    "loop": true
+  },
+  "ty-door": {
+    "prompt": "A very heavy ancient stone slab grinding slowly upwards in its slot in a large echoing stone hall, deep rumble, grit falling, a solid stop at the end, no music",
+    "seconds": 4,
+    "takes": 2
+  },
+  "ty-turn": {
+    "prompt": "One short turn of a heavy stone turntable, gritty stone on stone, ending in a dull click, close up, in a stone room",
+    "seconds": 1.2,
+    "takes": 3
+  },
+  "ty-frog": {
+    "prompt": "A friendly deep single croak from a large frog, two notes rising, close up, slightly comic, in an echoing stone room",
+    "seconds": 1,
+    "takes": 3
+  },
+  "ty-sink": {
+    "prompt": "A stone block sinking under a footstep into water, a dull stone knock and a soft gulp of water",
+    "seconds": 1.2,
+    "takes": 3
+  },
+  "ty-crumble": {
+    "prompt": "A small old stone ledge cracking and crumbling, pebbles and grit falling into water far below",
+    "seconds": 1.6,
+    "takes": 3
+  },
+  "ty-thunk": {
+    "prompt": "A heavy stone weight set down on a stone slab, one solid dull thunk, in a large stone room",
+    "seconds": 0.8,
+    "takes": 3
+  },
+  "ty-pour": {
+    "prompt": "A wooden sluice opening and a good deal of water rushing from one stone tank into another, slowing to a trickle",
+    "seconds": 3,
+    "takes": 2
+  },
+  "kayak-bump": {
+    "prompt": "Plastic kayak hull knocking against a river rock, one hollow thud with a short scrape, close up, no voices, no music",
+    "seconds": 1,
+    "takes": 3
+  },
+  "kayak-scrape": {
+    "prompt": "Plastic kayak hull sliding over gravel at the edge of a river, short soft scrape, close up, no voices, no music",
+    "seconds": 1,
+    "takes": 2
+  },
+  "cave-drips": {
+    "prompt": "Seamless loop inside a quiet water cave, slow echoing drips falling into still water, wide natural reverb, no voices, no music",
+    "seconds": 12,
+    "loop": true
+  },
+  "zebra-bark": {
+    "prompt": "A plains zebra's high barking call, a few quick yelps, outdoors",
+    "seconds": 3,
+    "takes": 2
+  },
+  "jaguar-saw": {
+    "prompt": "A jaguar's low rasping sawing call, four or five breathy coughs, close, quiet jungle at dawn",
+    "seconds": 4,
+    "takes": 1
+  },
+  "yu-screen": {
+    "prompt": "A light wooden sliding screen with paper panels being slid open along a wooden track, indoors, smooth dry rumble ending in a soft wooden knock, close, no music",
+    "seconds": 1.4,
+    "takes": 3
+  },
+  "yu-spring": {
+    "prompt": "Hot spring water trickling steadily from a bamboo spout into a full stone bath, gentle, close, slight room echo, no birds, no music, seamless loop",
+    "seconds": 10,
+    "takes": 1,
+    "loop": true
+  },
+  "yu-zither": {
+    "prompt": "A single short slow phrase of six or seven notes plucked on an old seven-stringed wooden zither, warm, a little hesitant, indoors, long decay",
+    "seconds": 6,
+    "takes": 4
+  },
+  "yu-chime": {
+    "prompt": "Small bronze wind bells under the corner of a tiled roof, touched now and then by a light mountain breeze, sparse, distant, no music, seamless loop",
+    "seconds": 14,
+    "takes": 1,
+    "loop": true
+  },
+  "yu-heron": {
+    "prompt": "One grey heron croak, harsh and short, across still water at the edge of a lake, a little distance away",
+    "seconds": 2,
+    "takes": 2
+  },
+  "yu-bell": {
+    "prompt": "One very large bronze bell struck once with a wooden beam, deep and slow, ringing for a long time, heard from across a misty valley, no other sounds",
+    "seconds": 10,
+    "takes": 2
+  },
+  "yu-drum": {
+    "prompt": "A big drum on a tower beaten slowly five times to mark the hour, heard from a street below, no voices",
+    "seconds": 7,
+    "takes": 2
+  },
+  "yu-cormorant": {
+    "prompt": "A cormorant grunting twice, low and croaky, close by on a quiet river, no other birds",
+    "seconds": 2,
+    "takes": 3
+  },
+  "yu-poling": {
+    "prompt": "A bamboo raft being poled along a slow river, water trickling and the pole knocking softly, no voices",
+    "seconds": 6,
+    "takes": 1
+  },
+  "yu-bamboo": {
+    "prompt": "Tall bamboo creaking and knocking in a light wind, leaves hissing high up, no birds, seamless loop",
+    "seconds": 12,
+    "takes": 2
+  },
+  "yu-market": {
+    "prompt": "An evening street market heard from a little way off, murmuring crowd with no clear words, a wok hissing, bowls being stacked, seamless loop",
+    "seconds": 14,
+    "takes": 2
+  },
+  "yu-page": {
+    "prompt": "One large thick paper page of an old book turned slowly, close, quiet room",
+    "seconds": 1,
+    "takes": 4
+  },
+  "yu-drumhit": {
+    "prompt": "One single soft stroke on a very big hollow wooden drum, deep and warm, short tail, no other sounds",
+    "seconds": 3,
+    "takes": 3
+  },
+  "yu-tour-ooh": {
+    "prompt": "Six people on a museum tour murmuring a pleased quiet ooh together, no clear words, stone hall",
+    "seconds": 2,
+    "takes": 3
+  },
+  "yu-tour-hm": {
+    "prompt": "A small group of people murmuring doubtfully, one quiet cough, no clear words, stone hall",
+    "seconds": 2,
+    "takes": 3
+  },
+  "yu-duck": {
+    "prompt": "One duck quacking twice, contentedly, close, on still water in a courtyard",
+    "seconds": 2,
+    "takes": 3
+  },
+  "yu-frog": {
+    "prompt": "One small frog croaking twice in a china bowl, close, quiet room",
+    "seconds": 1,
+    "takes": 3
+  },
+  "yu-hall": {
+    "prompt": "The inside of a big quiet wooden palace hall, faint footsteps and very low murmuring far away, a slow clock, no music, seamless loop",
+    "seconds": 18,
+    "takes": 1
+  },
+  "yu-sweep": {
+    "prompt": "A twig broom sweeping stone paving slowly, outdoors, very quiet mountain morning, seamless loop",
+    "seconds": 10,
+    "takes": 1
+  },
+  "raft-bump": {
+    "prompt": "A bamboo raft bumping a river rock, one hollow wooden knock and a small splash, outdoors, close, no voices",
+    "seconds": 1,
+    "takes": 3
+  },
+  "clay-wet": {
+    "prompt": "Wet hands sliding on spinning clay on a potter's wheel, soft slick rubbing, close, quiet room",
+    "seconds": 2,
+    "takes": 3
+  },
+  "clay-slump": {
+    "prompt": "A soft wet clay pot collapsing on a potter's wheel, one heavy wet flop",
+    "seconds": 1,
+    "takes": 2
+  },
+  "clay-off": {
+    "prompt": "A wire pulled under a clay pot on a wheel, short damp zip, then the pot lifted away",
+    "seconds": 1,
+    "takes": 2
+  },
+  "glaze-dip": {
+    "prompt": "A clay pot dipped into a tub of thick glaze and lifted out, one gulp and a few drips, close",
+    "seconds": 2,
+    "takes": 3
+  },
+  "bike-bell": {
+    "prompt": "An old bicycle bell rung twice, bright, slightly rusty, in a street",
+    "seconds": 1,
+    "takes": 3
+  },
+  "zoo-sneeze": {
+    "prompt": "One small sharp sneeze from a baby panda, high and wet, close up, outdoors, no music",
+    "seconds": 1,
+    "takes": 3
+  },
+  "zoo-squeak": {
+    "prompt": "A panda cub's short excited squeak and bleat while playing, close up, outdoors",
+    "seconds": 1,
+    "takes": 4
+  },
+  "zoo-thump": {
+    "prompt": "A soft heavy furry animal tumbling on to grass, one dull padded thump and a small grunt",
+    "seconds": 1,
+    "takes": 3
+  },
+  "zoo-crunch": {
+    "prompt": "A panda biting through a stalk of bamboo, one loud crisp crunch and a little chewing, close up",
+    "seconds": 1,
+    "takes": 4
+  },
+  "zoo-crane": {
+    "prompt": "A pair of large cranes calling together, loud bugling trumpet calls over a pond, short burst",
+    "seconds": 2,
+    "takes": 3
+  },
+  "zoo-peacock": {
+    "prompt": "One peacock's loud wailing cry in a garden, then quiet",
+    "seconds": 2,
+    "takes": 2
+  },
+  "zoo-monkey": {
+    "prompt": "A small golden monkey's soft chattering coo, two or three notes, outdoors",
+    "seconds": 1,
+    "takes": 3
   }
 }
