@@ -48,6 +48,7 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
   else if(l>4.5&&l<8.5){float sd=l<6.5?-1.:1.,s1=sd*w,c1=sd*c,un=max(0.,-sd*ws);   /* s1: how far forward, c1>0 while swinging through */
     float hp=s1*.41*A+.10*un,kn=-A*(.10+.78*max(0.,c1)*(1.-.35*max(s1,0.)))-.20*un,ft=A*(.34*max(0.,s1)*step(0.,c1)-.55*max(0.,-s1)*smoothstep(-.6,.6,c1+.25))-(hp+kn),tw=.10;
     if(sit>.5){hp=po>1.2?1.2:1.5;kn=po>1.2?-1.55:-1.45+sd*.13*sin(f*5.);ft=po>1.2?.2:-(hp+kn);}
+    if(sit*aW.x>.5){float t=smoothstep(.50,.60,y0);p.x=mix(p.x,sd*.09*b,.24*t);p.z*=1.-.24*t;}   /* thighs under a coat or a skirt keep out of its way */
     if(aP.y>3.5&&aP.y<5.5)rx(p,n,vec3(sd*.09*b,.085,.01),clamp(ft,-.8,.8));
     float k=smoothstep(.57,.43,y0);if(k>0.)rx(p,n,vec3(sd*.09*b,.50,0.),kn*k);
     rx(p,n,vec3(sd*.09*b,.92,0.),hp*aW.y);if(sit<.5)ry(p,n,vec3(sd*.09*b,0.,0.),-sd*tw*aW.y);
@@ -56,7 +57,8 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
     if(aP.y>8.5&&aP.y<10.5&&fract(uTime*.23+f*3.7)>.972)p.z+=.014;   /* a blink */
     if(po>.5&&po<1.2){d=-.33;t*=.25;t-=.10;}if(po>2.5&&po<3.5)d-=.10+.10*sin(uTime*.5+f);if(sit<.5&&po>5.5)d=po>8.3&&po<8.9?-.10:.36+.05*sin(uTime*.8+f);if(sit>.5&&po>.4&&po<.5){d=-.62;t=.12;}   /* asleep: 10.45 */rx(p,n,H,d+old*.10);ry(p,n,H,-t);}
   /* coat tails: over the lap when sitting, following the thighs when walking */
-  if(l<.5&&y0<.94){float k=smoothstep(.94,.70,y0);if(sit>.5){k=smoothstep(.885,.80,y0);if(p.z<.02){rx(p,n,vec3(0.,.92,-.02),1.50*k);p.y=mix(p.y,.92+max(p.y-.92,0.)*.74,k);p.x*=1.+.10*k;float kz=min(-.475-p.z,.2);if(kz>0.){p.z+=kz*.92;p.y-=kz*.95;}{float q=max(0.,abs(p.x)-.135),m=k*smoothstep(.86,.78,y0);p.x-=(p.x<0.?-1.:1.)*q*.55*m;p.y+=(.044-.75*q)*m;}}else{p.y=mix(p.y,.845,k);p.z-=(.90-y0)*.9*k;}}else{p.z*=1.+A*.42*k;p.z-=clamp(p.x*9.,-1.,1.)*w*A*.07*k;}}
+  if(l<.5&&y0<.94){float k=smoothstep(.94,.70,y0);if(sit>.5){k=smoothstep(.885,.80,y0);if(p.z<.02){rx(p,n,vec3(0.,.92,-.02),1.50*k);p.y=mix(p.y,.92+max(p.y-.92,0.)*.74,k);p.x*=1.+.10*k;{   /* a coat or a skirt lies over the thighs, down the outsides of them, and folds at the knee */
+      float ax=abs(p.x),q=max(0.,ax-.135),m=smoothstep(.86,.78,y0);p.x=mix(p.x,(p.x<0.?-1.:1.)*(min(ax,.135)+.62*q+.035*smoothstep(.82,.50,y0)*smoothstep(.02,.135,ax)),m);p.y=mix(p.y,1.030-1.05*q,m);float kz=min(-.480-p.z,.2);if(kz>0.){p.z+=kz*.92;p.y-=kz*.95;}}}else{p.y=mix(p.y,.845,k);p.z-=(.90-y0)*.9*k;}}else{p.z*=1.+A*.42*k;p.z-=clamp(p.x*9.,-1.,1.)*w*A*.07*k;}}
   if(sit>.5&&po>1.2&&(l<4.5||l>8.5))rx(p,n,vec3(0.,.92,0.),-.24);
   if(l<4.5||l>8.5){float u=l>.5&&l<8.5?1.:smoothstep(1.0,1.35,y0);
     if(old>.5)rx(p,n,vec3(0.,1.02,0.),-.17*u*(1.-sit*.6));

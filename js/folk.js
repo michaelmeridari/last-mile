@@ -115,9 +115,9 @@ const SHOES={flat:[[0,.036,.128,.052,0],[.008,.039,.134,.055,0],[.014,.038,.132,
 const shoe=(b,s,kind,t)=>{const x=s*.0905,T=kind==='low'?SHOES.boot.slice(0,7):SHOES[kind];b.s(s<0?5:7,4).on(()=>[0,1]);t=t||(kind==='boot'||kind==='low'?26:4);
   pkSheet(b,T.map(([y,w,f,q,z])=>pkRing(10,y*1.08,w*1.19,f*1.03,q*1.04,x,z,.80).map(p=>{const u=p[2]<-.03?(-.03-p[2])/.11:0;return[p[0]+s*.010*u,p[1]+.006*u*u*(y<.01?1:.3),p[2]];})),T.slice(1).map((_,i)=>i<(kind==='flat'?2:3)?31:t));};
 /* tone: one, or by height. tuck: from here up they're under something and keep well inside it */
-function legs(b,Lw,o){const f=Lw.f,ys=o.ys||[.13,.19,.27,.35,.42,.465,.50,.54,.60,.68,.765,.83,.90,.96],push=o.tuck?(t,y)=>-.018*ss(o.tuck,o.tuck+.045,y):0,t=o.tone||2,T=typeof t==='function'?(j,i,m)=>t(m[1]):t;
-  for(const s of[-1,1]){b.s(s<0?5:7,2).on(W_LE);skin(b,wrap(mir(Lw.L,s),f,(o.bare?[]:[[o.hem||.040,.80],o.hem||.040]).concat(o.hem?[]:o.bare?[.06,.085]:[.066,.095],ys.filter(y=>y>(o.hem||0)+.01)),10,{cap:.045,up:.006,push}),T);}
-  b.s(5,2).on(W_LE,true);skin(b,wrap(Lw.P,f,[.797,.812,.84,.88,.93,.985],14,{cap:.05,push}),T);}
+function legs(b,Lw,o){const wf=o.lap?(x,y)=>[1,W_LE(x,y)[1]]:W_LE,f=Lw.f,ys=o.ys||[.13,.19,.27,.35,.42,.465,.50,.54,.60,.68,.765,.83,.90,.96],push=o.tuck?(t,y)=>-.018*ss(o.tuck,o.tuck+.045,y):0,t=o.tone||2,T=typeof t==='function'?(j,i,m)=>t(m[1]):t;
+  for(const s of[-1,1]){b.s(s<0?5:7,2).on(wf);skin(b,wrap(mir(Lw.L,s),f,(o.bare?[]:[[o.hem||.040,.80],o.hem||.040]).concat(o.hem?[]:o.bare?[.06,.085]:[.066,.095],ys.filter(y=>y>(o.hem||0)+.01)),10,{cap:.045,up:.006,push}),T);}
+  b.s(5,2).on(wf,true);skin(b,wrap(Lw.P,f,[.797,.812,.84,.88,.93,.985],14,{cap:.05,push}),T);}
 const neck=(b,fem)=>{const k=1.10*(fem?.90:1);b.s(0,0).on(W_0);pkSheet(b,[[1.41,.072,.060,.076,0],[1.45,.0600,.054,.064,.004],[1.49,.0545,.049,.0575,.004],[1.535,.0530,.043,.0545,.006],[1.58,.0520,.036,.050,.012]].map(([y,w,f,r,z])=>pkRing(12,y,w*k,f*k,r*k,0,z)),[0,0,13,13]);};
 /* collars: rings [y, half width, front, back] from inside the neck outwards */
 const ring=(b,L,t,n,tip,z)=>pkSheet(b,L.map(([y,w,f,k])=>pkRing(n||16,y,w,f,k,0,z===undefined?.004:z,1,tip===undefined?-.12:tip)),t);
@@ -126,12 +126,12 @@ const FORE=[[.892,.0225,.0275,.026],[.93,.0265,.0310,.030],[1.0,.0330,.0375,.036
 const CUT={jacket:{t:'jacket',a:[1,1],l:[1,1]},knit:{t:'knit',a:[1.03,.96],l:[1,1]},tee:{t:'tee',a:[1.0,1],l:[1,1]},work:{t:'knit',a:[.97,1],l:[1.1,1.12]},coat:{t:'coat',a:[1.02,1.1],l:[.92,.9],f:1},skirt:{t:'knit',a:[.96,.92],l:[.84,.84],f:1},
   hood:{t:'knit',a:[1.06,1.02],l:[1.02,1]},staff:{t:'tee',a:[.98,.92],l:[.98,.98]},staffr:{t:'tee',a:[.98,.92],l:[.98,.98]},police:{t:'jacket',a:[1.06,1.06],l:[1.02,1]},rider:{t:'jacket',a:[1.03,1.02],l:[1.0,.96]}};
 const AY=[.906,.925,.955,1.0,1.045,1.085,1.115,1.145,1.19,1.24,1.285,1.32,1.345,1.366,1.386],TY=[1.19,1.245,1.285,1.32,1.35,1.376,1.398,1.415,1.435,1.457];
-function body(k){const C=CUT[k],b=new Folk(),fem=!!C.f,U=upper(TR[C.t],arm(C.a[0]*1.12,C.a[1]*1.24)),Lw=lower(leg(C.l[0]*1.07,C.l[1]*1.20)),n=20,T=U.T,on=front(U.ft),top0=TR[C.t][0][0],tuck=max(.80,top0-.002),rolled=k==='work'||k==='staffr',tee=k==='tee',wool=k==='knit'||k==='skirt',staff=k==='staff'||k==='staffr',closed=k==='police'||k==='rider';
+function dressed(k){const C=CUT[k],b=new Folk(),fem=!!C.f,U=upper(TR[C.t],arm(C.a[0]*1.12,C.a[1]*1.24)),Lw=lower(leg(C.l[0]*1.07,C.l[1]*1.20)),n=20,T=U.T,on=front(U.ft),top0=TR[C.t][0][0],tuck=max(.80,top0-.002),rolled=k==='work'||k==='staffr',tee=k==='tee',wool=k==='knit'||k==='skirt',staff=k==='staff'||k==='staffr',closed=k==='police'||k==='rider';
   /* s: the side it's on, so that u runs the same way on both */
   const strip=(f,nu,nv,t,s,o)=>pkPatch(b,s<0?(u,v)=>f(-u,v):f,nu,nv,t,o),two=f=>{f(-1);f(1);};
   const casual=k==='jacket'||wool&&!fem||tee||k==='hood';
-  if(k==='skirt')legs(b,Lw,{tuck,tone:36,bare:true,ys:[.13,.19,.27,.35,.42,.465,.50,.54,.62,.72,.82]});
-  else legs(b,Lw,{tuck,tone:k==='work'?32:k==='coat'||casual?y=>y<.50?15:2:2,hem:k==='work'?.082:k==='coat'?.10:closed?.115:undefined});
+  if(k==='skirt')legs(b,Lw,{tuck,lap:1,tone:36,bare:true,ys:[.13,.19,.27,.35,.42,.465,.50,.54,.62,.72,.82]});
+  else legs(b,Lw,{tuck,lap:k==='coat',tone:k==='work'?32:k==='coat'||casual?y=>y<.50?15:2:2,hem:k==='work'?.082:k==='coat'?.10:closed?.115:undefined});
   two(s=>shoe(b,s,k==='work'?'low':k==='coat'||closed?'boot':k==='skirt'?'flat':'shoe',closed?5:0));
   if(k==='work')two(s=>{b.s(s<0?5:7,34).on(W_LE);skin(b,wrap(mir(Lw.L,s),Lw.f,[.080,.082,.122,.125],10,{push:(t,y)=>y>.0815&&y<.123?.006:.001}),34);});
   if(casual)two(s=>{b.s(s<0?5:7,2,23).on(W_LE);skin(b,wrap(mir(Lw.L,s),Lw.f,[[.468,.86],.468,.50,.56],10,{push:(t,y)=>y<.53?.012:.002}),2);});   /* shorts */
@@ -215,28 +215,28 @@ const props=n=>{const b=new Folk();bits(b,'casual',n===1?[13,14,15,16]:n===2?[28
    One body for all of them, with a coat's tails, a skirt, an apron or a helmet if they've got one. Its colours are a hundred up, which tells
    the shader there's no face to paint and no cloth to fold. */
 function afar(){const b=new Folk(),U=upper(TR.jacket,arm(1.12,1.2)),Lw=lower(leg(1.07,1.15)),q=100,G=(rows,n,t)=>pkSheet(b,rows.map(([y,w,f,k])=>pkRing(n,y,w,f,k)),t);
-  b.s(0,q+1).on(W_TR);skin(b,wrap(U.T,U.ft,[.85,.97,1.10,1.22,1.31,1.37,1.41,1.455],10,{cap:y=>y>1.33?.09:.05}),q+1);G([[1.42,.104,.080,.098],[1.485,.080,.062,.080],[1.44,.05,.05,.05]],8,q+7);
-  for(const s of[-1,1]){b.s(s<0?1:3,q+1).on(W_AR);skin(b,wrap(mir(U.L,s),U.fa(s),[.902,1.0,1.10,1.20,1.30,1.38],6,{cap:.06}),(j,i,m)=>m[1]<1.10?q+14:q+1);b.s(s<0?1:3,q);pkBall(b,s*.208,.850,-.010,.020,.058,.036,5,4,q);
-    b.s(s<0?5:7,q+2).on(W_LE);skin(b,wrap(mir(Lw.L,s),Lw.f,[.045,.20,.36,.50,.65,.79,.93],7,{cap:.045,push:(t,y)=>-.018*ss(.86,.90,y)}),(j,i,m)=>m[1]<.5?q+15:q+2);b.on(()=>[0,1]);pkSheet(b,[[0,.050,.146,.062],[.030,.050,.146,.062],[.075,.044,.080,.056],[.10,.03,.03,.03]].map(([y,w,f,k])=>pkRing(6,y,w,f,k,s*.0905,0,.85)),q+4);}
+  b.s(0,q+1).on(W_TR);skin(b,wrap(U.T,U.ft,[.85,.99,1.13,1.27,1.345,1.40,1.455],9,{cap:y=>y>1.33?.09:.05}),q+1);G([[1.42,.104,.080,.098],[1.485,.080,.062,.080],[1.44,.05,.05,.05]],8,q+7);
+  for(const s of[-1,1]){b.s(s<0?1:3,q+1).on(W_AR);skin(b,wrap(mir(U.L,s),U.fa(s),[.902,1.0,1.13,1.27,1.38],5,{cap:.06}),(j,i,m)=>m[1]<1.13?q+14:q+1);b.s(s<0?1:3,q);pkBall(b,s*.208,.850,-.010,.020,.058,.036,5,4,q);
+    b.s(s<0?5:7,q+2).on(W_LE);skin(b,wrap(mir(Lw.L,s),Lw.f,[.045,.24,.50,.68,.82,.93],6,{cap:.045,push:(t,y)=>-.018*ss(.86,.90,y)}),(j,i,m)=>m[1]<.5?q+15:q+2);b.on(()=>[0,1]);pkSheet(b,[[0,.050,.146,.062],[.040,.050,.140,.062],[.10,.036,.040,.045]].map(([y,w,f,k])=>pkRing(6,y,w,f,k,s*.0905,0,.85)),q+4);}
   b.s(5,q+2).on(W_LE,true);skin(b,wrap(Lw.P,Lw.f,[.80,.85,.92],8,{cap:.05}),q+2);
   b.s(0,q).on(W_0);G([[1.43,.062,.056,.066],[1.56,.055,.045,.055]],6,q);
-  setHead(b);b.s(9,q).on(W_0);const row=(e,n,o)=>{const r=[];for(let i=0;i<=n;i++){const d=sph((i%n)/n*PI2-PI,e),R=ray(HEAD,HC,d)+(o||0);const p=[d[0]*R,HC[1]+d[1]*R,HC[2]+d[2]*R];r.push({p,n:grad(HEAD,...p,.012)});}return r;};skin(b,[-1.45,-.85,-.45,-.15,.20,.65,1.10,1.56].map(e=>row(e,10)),q);
+  setHead(b);b.s(9,q).on(W_0);const row=(e,n,o)=>{const r=[];for(let i=0;i<=n;i++){const d=sph((i%n)/n*PI2-PI,e),R=ray(HEAD,HC,d)+(o||0);const p=[d[0]*R,HC[1]+d[1]*R,HC[2]+d[2]*R];r.push({p,n:grad(HEAD,...p,.012)});}return r;};skin(b,[-1.40,-.70,-.32,.05,.55,1.05].map(e=>row(e,9)),q);
   for(const s of[-1,1]){b.s(9,q+5);const c=[s*.0325,.004,0],z=x=>-ray((X,Y,Z)=>HEAD(X,Y,Z),[x,.004,0],[0,0,-1])-.004;pkPatch(b,(u,v)=>{const x=c[0]+u*.0095;return[x,-.008+.024*v,z(x)];},1,1,q+5);b.tone(q);pkBall(b,s*.080,-.006,.012,.008,.022,.015,5,3,q);}
   pkPatch(b,(u,v)=>{const x=u*.013;return[x,-.063+.006*v,-ray(HEAD,[x,-.06,0],[0,0,-1])-.003];},2,1,q+8);
-  b.s(9,q+3,10);shell(b,{na:12,vs:[0,.25,.6,1],line:lineM,tone:q+3,t:(A,y,s,rs,P,a,v)=>.001+.024*ss(0,.25,v)});
-  b.s(9,q+3,4);shell(b,{na:10,ne:3,ys:[-.120,-.105,-.03,.03],tone:q+3,t:HAIR.bob.t});b.s(9,q+3,7);pkBall(b,0,.03,.118,.044,.044,.040,6,5,q+3);
+  b.s(9,q+3,10);shell(b,{na:9,vs:[0,.28,.64,1],line:lineM,tone:q+3,t:(A,y,s,rs,P,a,v)=>.001+.024*ss(0,.25,v)});
+  b.s(9,q+3,4);shell(b,{na:9,ne:2,ys:[-.115,-.03,.03],tone:q+3,t:HAIR.bob.t});b.s(9,q+3,7);pkBall(b,0,.03,.118,.044,.044,.040,6,5,q+3);
   b.s(9,q+3,21);pkPatch(b,(u,v)=>{const a=u*1.3,y=mix(-.118,mix(-.060,-.020,u*u),v),r=ray(HEAD,[0,max(y,-.108),-.010],sph(a,0))+(v>.9?.003:.014);return[sin(a)*r,y,-.010-cos(a)*r];},6,2,q+3);
   b.s(9,q+11,11);skin(b,[-.0,.45,1.0,1.56].map((e,i)=>row(.30+e*.8,10,.034-.006*i)),q+11);b.s(9,q+7,11);skin(b,[.18,.34].map(e=>row(e,10,.040)),q+7);
   b.s(9,q+11,12);skin(b,[.30,.75,1.56].map((e,i)=>row(e,10,.034-.004*i)),q+11);pkPatch(b,(u,v)=>[u*.070,.062-.010*v,-(.108+.055*v*(1-u*u*.6))],4,1,q+5,{flip:true});
   b.s(9,q+17,17);skin(b,[.32,.52].map(e=>row(e,10,.020)),q+18);skin(b,[.52,.62,1.0,1.56].map((e,i)=>row(e,10,[.020,.050,.030,.028][i])),q+17);
   unHead(b);
-  b.s(9,q+3,39).on(W_0);{const c=FHY+.012;pkBall(b,0,c+.004,0,.140,.165,.165,10,8,q+3);pkPatch(b,(u,v)=>[sin(u*1.2)*.146,c+mix(-.055,.070,v),-cos(u*1.2)*.170],6,2,q+5);}
-  const sk=(T,o,t)=>{b.s(0,t,o).on(W_0);const L=loft(T,.95);skin(b,wrap(L,L.f,[L.lo,mix(L.lo,.90,.35),mix(L.lo,.90,.72),.92],12,{}),t);};sk(TR.coat,36,q+1);sk(TR.skirt,37,q+2);
+  b.s(9,q+3,39).on(W_0);{const c=FHY+.012;pkBall(b,0,c+.004,0,.140,.165,.165,8,6,q+3);pkPatch(b,(u,v)=>[sin(u*1.2)*.146,c+mix(-.055,.070,v),-cos(u*1.2)*.170],6,2,q+5);}
+  const sk=(T,o,t)=>{b.s(0,t,o).on(W_0);const L=loft(T,.95);skin(b,wrap(L,L.f,[L.lo,mix(L.lo,.90,.5),.92],9,{}),t);};sk(TR.coat,36,q+1);sk(TR.skirt,37,q+2);
   b.s(0,q+2,38).on(W_TR);for(const flip of[false,true])pkPatch(b,(u,v)=>{const y=mix(.56,1.24,v),w=mix(.180,.105,ss(1.0,1.2,y)),x=u*w;return[x,y,-(.176-.030*ss(.9,1.2,y))*sqrt(max(.05,1-(x/.215)**2))];},4,3,q+2,{flip});
   b.s(1,q+11,25).on(()=>[1,0]);pkBox(b,-.262,.42,-.135,-.182,.68,.135,q+11);b.s(0,q+11,35).on(W_0);pkBox(b,-.125,1.0,.13,.125,1.40,.26,q+11);
   return b.build();}
 const MAKE={him:hairHim,her:hairHer,hats:()=>props(1),held:()=>props(2),mask:()=>props(3),far:afar};
-return FOLKS.K={geo(k){return FOLKS.G[k]||(FOLKS.G[k]=(MAKE[k]||(()=>body(k)))());},names:Object.keys(CUT).concat(Object.keys(MAKE))};}
+return FOLKS.K={geo(k){return FOLKS.G[k]||(FOLKS.G[k]=(MAKE[k]||(()=>dressed(k)))());},names:Object.keys(CUT).concat(Object.keys(MAKE))};}
 
 /* ---- who's who ----
    q: this person's place in a crowd. Worked out once, when somebody new takes it or changes what they've got on. Leaves q.f:
@@ -260,7 +260,7 @@ function folkDress(q,p,kind){const va=p.va,z=va.z|0;q.sig=++FOLKS.sig;
     far:[kind==='rider'||x===8||x<.5?0:fem?(x>3.5&&x<5.5||x===3?4:x>5?7:1):1,kind==='police'?7:hat,(z&(2|4|8|16|32|64))&~(kind==='hood'?32:0)|(kind==='hood'&&z&32?1<<15:0)|(out==='coat'?1<<16:0)|(out==='skirt'?1<<17:0)|(kind==='staff'?1<<18:0)|(kind==='rider'?1<<19:0),1+(w-1)*1.1]};
   p.fk=q.f=e;}
 /* ---- sharing them out ---- */
-function folkCrowd(m,kind){m.folk={kind,rev:0,done:-1,iv:-1,n:-1,t:Math.floor(Math.random()*16),P:{},on:false};m.layers.mask=0;   /* it's never drawn itself */
+function folkCrowd(m,kind){m.folk={kind,rev:0,done:-1,iv:-1,n:-1,t:Math.floor(Math.random()*16),P:{},on:false,cx:1e9,cz:0};m.layers.mask=0;   /* it's never drawn itself */
   const up=THREE.Object3D.prototype.updateMatrixWorld;m.updateMatrixWorld=function(f){if(this.matrixAutoUpdate)this.updateMatrix();if(this.matrixWorldNeedsUpdate||f){if(this.parent)this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);else this.matrixWorld.copy(this.matrix);this.matrixWorldNeedsUpdate=false;for(const k in this.folk.P)this.folk.P[k].matrixWorld.copy(this.matrixWorld);}folkPack(this);
     for(const c of this.children)if(!c.folkPart)up.call(c,f);};
   m.geometry.addEventListener('dispose',()=>{const P=m.folk.P;for(const k in P){P[k].geometry.dispose();m.remove(P[k]);}m.folk.P={};m.folk.done=-1;});}
@@ -269,7 +269,7 @@ function folkPart(m,k,n){const old=m.folk.P[k];if(old&&old.userData.cap>=n)retur
   for(const a in src.attributes)g.setAttribute(a,src.attributes[a]);g.setIndex(src.index);for(const[a,s]of FK_AT){const b=new THREE.InstancedBufferAttribute(new Float32Array(cap*s),s);b.setUsage(THREE.DynamicDrawUsage);g.setAttribute(a,b);}
   const o=new THREE.InstancedMesh(g,m.material,cap);o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);o.frustumCulled=false;o.matrixAutoUpdate=false;o.count=0;o.folkPart=k;o.userData={cap,sig:new Int32Array(cap),k:0,st:false};o.castShadow=m.castShadow;o.receiveShadow=m.receiveShadow;o.renderOrder=m.renderOrder;o.matrixWorld.copy(m.matrixWorld);m.add(o);m.folk.P[k]=o;return o;}
 const _fkN={},_fkC=new THREE.Vector3();
-function folkPack(m){const F=m.folk,n=m.count,iv=m.instanceMatrix.version;F.t++;if(!m.visible)return;const same=F.rev===F.done&&iv===F.iv&&n===F.n;if(same&&(F.t&15))return;
+function folkPack(m){const F=m.folk,n=m.count,iv=m.instanceMatrix.version;F.t++;if(!m.visible)return;const same=F.rev===F.done&&iv===F.iv&&n===F.n,ce=camera.matrixWorld.elements;if(same&&(F.t&15)&&Math.abs(ce[12]-F.cx)<3&&Math.abs(ce[14]-F.cz)<3)return;F.cx=ce[12];F.cz=ce[14];
   const W_=m.who,P=F.P;if(!n||!W_){if(F.on){for(const k in P)P[k].count=0;F.on=false;}F.done=F.rev;F.iv=iv;F.n=n;return;}
   const M=m.matrixWorld.elements,A=m.instanceMatrix.array,cam=_fkC.setFromMatrixPosition(camera.matrixWorld),near=FOLKS.near*(GFX.q<1?.6:1)/Math.max(.25,Math.tan(camera.fov*.00872665)/.70);
   /* who's close enough to be seen properly, and is any of it different from last time? */
