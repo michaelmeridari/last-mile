@@ -260,7 +260,7 @@ function railHold(who,x,z){const x0=x,z0=z,foot=who==='foot',r=foot?.27:.55,out=
       return out(stW(S,a,b));}}
   if(!STNS.some(S=>Math.abs(x-S.x)<=70&&Math.abs(z-S.z)<=70))TRV.plat[who]=-1;
   /* out on the line: the train wins, but kindly */
-  for(const T of TRN.L){if(Math.abs(x-T.x)>70||Math.abs(z-T.z)>70)continue;const q=trainIn(T,x,z);if(Math.abs(q[0])<1.62+r&&Math.abs(q[1])<48.8&&y<q[2].y+.75){const s=q[0]<0?-1:1,p=trainOut(T,s*(1.7+r),q[1]);if(Math.abs(T.v)>2){P.shake=.8;if(!foot)P.v=0;sfxAt('train-whistle',2.6,T.x,T.cars[0].y+3,T.z,5);sayOnce('Driver','Oi! Off the line!');}return out([p[0],p[2]]);}}
+  for(const T of TRN.L){if(Math.abs(x-T.x)>70||Math.abs(z-T.z)>70)continue;const q=trainIn(T,x,z);if(Math.abs(q[0])<1.62+r&&Math.abs(q[1])<48.8&&y<q[2].y+.75){const s=q[0]<0?-1:1,p=trainOut(T,s*(1.7+r),q[1]);if(Math.abs(T.v)>2){if(foot&&P.foot&&Math.abs(T.v)>FNHIT)faint('hit');P.shake=.8;if(!foot)P.v=0;sfxAt('train-whistle',2.6,T.x,T.cars[0].y+3,T.z,5);sayOnce('Driver','Oi! Off the line!');}return out([p[0],p[2]]);}}
   return null;}
 /* where the porter stands your bike: beside the way from the van to the gate, not in it, and pointing at the gate */
 const BIKE_OUT=[4.4,-25.7],BIKE_YAW=-1.02;

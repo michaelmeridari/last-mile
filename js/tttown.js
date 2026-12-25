@@ -137,7 +137,7 @@ TTTICKS.push((dt,live)=>{const x=bodyX(),z=bodyZ(),over=landOf(x,z)==='tortanya'
 /* ---- depot, café, garage and the filling station: the same rooms as everywhere, in the town's clothes ---- */
 const TTSHELLM=new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1});
 worldFX(TTSHELLM,{key:'ttshell',color:`if(vColor.g>.97)diffuseColor.rgb=vec3(.83,.55,.28)*(.84+.2*vn(vec2(vWP.x*.8+vWP.z*.6,vWP.y)*.6)+.07*vn(vec2(vWP.x*.8+vWP.z*.6,vWP.y)*9.));`});
-ttLater(function*(){for(const sh of SHELLS){if(sh.x>-60||sh.type==='home'||sh.type==='townhall'||landOf(sh.x,sh.z)!=='tortanya')continue;yield;const b=new GB(true),r=mulberry(Math.floor(-sh.x+sh.z*3)),sd=r(),col=TTCOL.wall[Math.floor(r()*7)],w=9.06,d=7.04;b.fd=[0,0,0,0];
+ttLater(function*(){for(const sh of SHELLS){if(sh.x>-60||sh.type==='home'||sh.type==='hospital'||sh.type==='townhall'||landOf(sh.x,sh.z)!=='tortanya')continue;yield;const b=new GB(true),r=mulberry(Math.floor(-sh.x+sh.z*3)),sd=r(),col=TTCOL.wall[Math.floor(r()*7)],w=9.06,d=7.04;b.fd=[0,0,0,0];
     if(sh.g.children[0]&&sh.g.children[0].isMesh)sh.g.children[0].material=TTSHELLM;const p=e=>ttPath(w+e,d+e,.5+e,4),y0=5.05,y1=6.7;
     TTK.ring(b,p(.02),p(.16),y0-.25,y0,col,1,sd);TTK.ring(b,p(.16),p(.16),y0,y0+.35,col,1,sd);TTK.ring(b,p(.19),p(.19),y0+.35,y0+.95,0xffffff,2,sd,0,1);TTK.ring(b,p(.16),p(.16),y0+.95,y1,col,1,sd);TTK.ring(b,p(.16),ttPath(w-.2,d-.2,.3,4),y1,y1+.08,0xf0e2c4,1,sd);const I=ttPath(w-.2,d-.2,.3,4);TTK.ring(b,I.slice().reverse(),I.slice().reverse(),y1-1,y1+.08,col,1,sd);TTK.lid(b,I,y1-.95,0xc69a68,1,sd);
     /* the sides and the back are plastered; the front keeps its glass, under a long cloth */
