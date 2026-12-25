@@ -79,7 +79,7 @@ const npPage=(k,i)=>{const q=NPAD.tx[k];if(q.i===i&&!q.d)return;q.i=i;q.d=false;
 function npShow(){const a=NPAD.at-NPAD.at%2;for(const q of NPAD.tx)q.d=true;if(!NPAD.turn){npPage(0,a);npPage(1,a+1);}npBar();}
 
 /* ================= out, and away ================= */
-function npCan(){return P.foot&&AB.foot<0&&!LT.on&&!SHF.work&&!SHF.hand&&!HOLD.on&&!boardOpen&&!paused&&!THG_hand()&&!(P.job&&P.job.at==='hand')&&!CLUB.dance&&!SK.on&&HO.me<0&&!SLD.on&&!(CINE.sit&&(!CINE.sit.chair||CINE.sit.lie==='bath'));}
+function npCan(){return P.foot&&AB.foot<0&&!LT.on&&!SHF.work&&!SHF.hand&&!HOLD.on&&!boardOpen&&!paused&&!CAM.on&&!THG_hand()&&!(P.job&&P.job.at==='hand')&&!CLUB.dance&&!SK.on&&HO.me<0&&!SLD.on&&!(CINE.sit&&(!CINE.sit.chair||CINE.sit.lie==='bath'));}
 const THG_hand=()=>typeof THG!=='undefined'&&THG.hand!==null;
 function npOut(mode){wearShow(false);if(NPAD.on||!NPAD.own)return;NPAD.mode=mode==='draw'?'draw':'write';if(!npCan()){toast('Not just now','You need both hands for a notepad');return;}if(phoneOpen)setPhone(false);const N=NPAD;npBuild();if(!N.el)npBox();N.on=true;N.k=Math.max(N.k,.001);N.x=FT.x;N.z=FT.z;N.wr=0;N.tip=null;N.full=false;npFlow(0);for(const k in keys)keys[k]=false;try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}npLoad(1e9);npMode(N.mode);$('npBar').hidden=false;sfx('step-grass',.10);}
 function npAway(){const N=NPAD;if(!N.on)return;N.on=false;N.turn=null;npUp();dragging=false;canvas.style.cursor='';/* no blank pages kept at the end */while(N.pages.length>1&&!N.pages[N.pages.length-1].trim()&&!N.dr.has(N.pages.length-1)&&N.at<N.pages.length-1)N.pages.pop();npKeep();N.el.blur();$('npBar').hidden=true;for(const k in keys)keys[k]=false;sfx('step-grass',.08);if(!paused&&!boardOpen&&!phoneOpen&&!LT.on)tryLock();}

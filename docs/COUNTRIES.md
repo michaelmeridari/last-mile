@@ -93,3 +93,8 @@ js/creator.js is the first thing a new player sees, and the registrar's mirror a
 the other; MKPICS says where), and at least three things only its people have, at the ENDS of NAT_CUTS, NAT_BEARDS and NAT_CAPS in js/natstyle.js, with `na` for whose they are. Nothing else to do: the row,
 the wardrobe and co-op take them from there. Without a picture you see its flag.
 A look is 16 numbers now: 13 glasses (SPECS), 14 build (BULKS), 15 the colour of the courier jacket (DYES).
+
+## Picnic and rest areas
+js/am/restland.js (always loaded: the list RSLIST, level ground, heights) and js/rests.js (what's there). A new one is a line at the END of RSLIST: key, name, country, road, a point on
+the road, side, extras. It wants about 100 m of nearly level road with 30 m clear beside it. A new country also needs a line in RSC (colours and heading) and one in RSLAND (its own
+shelter). Anything that puts posts or rails along roads by itself should skip a spot when RS.on(x,z) is true.
