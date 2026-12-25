@@ -51,7 +51,7 @@ function pickExit(v,e,dir){
     let w=.3+Math.max(0,dot)*1.5;if(o.e.r===e.r)w*=2.5;
     if(e.r.cls==='motorway'&&o.e.r.cls==='motorway')w*=6;
     if(dot<-.6)w*=.1;
-    if(v.truck&&(o.e.r.cls==='street'||o.e.r.cls==='lane'))w*=.15;
+    if(v.truck&&(o.e.r.cls==='street'||o.e.r.cls==='lane'))w*=o.e.r.cls==='lane'?.02:v.halfLen>7?.04:.15;
     if(v.rural&&o.e.r.cls==='motorway')w*=.02;
     w*=.2+(SPAWN_W[o.e.r.cls]||.1);if(o.e.r.home&&o.e.r.nv)w*=.01;
     if(on)w=o.e.r.cls==='roundabout'?[2,1.5,.8,.2,.04][Math.min(4,v.rn||0)]:.4+(SPAWN_W[o.e.r.cls]||.1);   /* off again within the one lap */
@@ -67,7 +67,7 @@ const roomIn=(v,mA,mB,th)=>{const c=Math.cos(th),D=Math.sqrt(Math.max(0,mA*mA+mB
 function joinOf(v,e,dir,lane,o,used){
   const e2=o.e,d2=o.dir,p=roadPointAt(e.r,dir>0?e.s1:e.s0),q=roadPointAt(e2.r,d2>0?e2.s0:e2.s1),n0=lane,p_=tangent(e,dir>0?e.s1-.5:e.s0+.5,dir),q_=tangent(e2,d2>0?e2.s0+.5:e2.s1-.5,d2),ln=laneFor(v,e2,e);let lb=ln;
   const[ax,az]=p_,[bx,bz]=q_,dot=clamp(ax*bx+az*bz,-1,1),cr=ax*bz-az*bx,left=az*bx-ax*bz;
-  if(v.truck&&dot<.8&&left>0&&e!==e2){const k=v.halfLen>7?1.5:.9,m=v.halfWid+.15;lane=e.bwd?Math.max(Math.min(lane,m),lane-k):lane-k;lb=e2.bwd?Math.max(Math.min(lb,m*.7),lb-k-.4):lb-k;}
+  if(v.truck&&dot<.8&&left>0&&e!==e2){const k=v.halfLen>7?1.5:.9,m=v.halfWid+.25;lane=e.bwd?Math.max(Math.min(lane,m),lane-k):lane-k;lb=e2.bwd?Math.max(Math.min(lb,m),lb-k):lb-k;}
   const Ax=p.x+az*lane,Az=p.z-ax*lane,Bx=q.x+bz*lb,Bz=q.z-bx*lb,gx=Bx-Ax,gz=Bz-Az,off=Math.abs(gx*az-gz*ax);
   const th=Math.acos(dot),J={f:{e,dir},la:lane,lb,n0,ln,turn:dot>.8?0:left>0?1:-1,hd:[ax,az],a:0,b:0};
   if(th<.05&&off<.05&&Math.abs(gx*ax+gz*az)<.3){J.k=1;J.max=99;return J;}
@@ -115,7 +115,7 @@ function boxesOf(v){const m=v.mesh.position,B=v.bx||(v.bx=[{},{}]),fx=-Math.sin(
   const y=v.yaw+v.trailer.rotation.y,tx=-Math.sin(y),tz=-Math.cos(y),b=B[1];a.x=m.x+fx*5.2;a.z=m.z+fz*5.2;a.hl=2.4;b.fx=tx;b.fz=tz;b.x=m.x+fx*3.3-tx*5.45;b.z=m.z+fz*3.3-tz*5.45;b.hl=6.75;b.hw=v.halfWid;v.bn=2;return B;}
 function spawnOne(v,minD,px,pz){
   for(let t=0;t<30;t++){if(!nearEdges.length)return false;const ne=nearEdges[Math.floor(rnd()*nearEdges.length)],e=ne.e;
-    if(rnd()>SPAWN_W[e.r.cls]||e.r.home&&e.r.nv)continue;if(v.rural&&!(e.r.cls==='lane'||e.r.cls==='b'))continue;
+    if(rnd()>SPAWN_W[e.r.cls]||e.r.home&&e.r.nv)continue;if(v.rural&&!(e.r.cls==='lane'||e.r.cls==='b')||v.truck&&(e.r.cls==='lane'||v.halfLen>7&&e.r.cls==='street'))continue;
     const s=lerp(ne.sa,ne.sb,rnd()),m=roadPointAt(e.r,s),d=Math.hypot(m.x-px,m.z-pz);if(d<minD||d>T_NEAR)continue;
     if(mateNear(m.x,m.z,minD))continue;   /* nothing pops up in front of your mate either */
     let dir=e.fwd&&e.bwd?(rnd()<.5?1:-1):e.fwd?1:-1;
@@ -134,7 +134,9 @@ function rankAt(n,r){const M=n.rk||(n.rk=new Map());let k=M.get(r);if(k===undefi
 /* what has to be given way to at the node ahead. 0 nobody, 1 whoever's on the roundabout, 2 the bigger road, 3 first come first served,
    4 whoever's coming the other way, before turning right across them. v.yst: how far short of the node the nose waits */
 function giveWay(v,n){v.ykN=v.next;v.yk=0;v.yst=3;const x=v.next,r=v.e.r;if(!x||n.mw||!nodeBusy(n))return;const right=x.j&&x.j.turn===-1?4:0;if(n.sig){v.yk=right;return;}
-  if(r.cls==='roundabout')return;let mx=0,h=0;for(const e of n.out)if(e.r!==r&&drivable(e)){mx=Math.max(mx,rankAt(n,e.r));h=Math.max(h,e.r.half);}if(!mx)return;
+  if(r.cls==='roundabout')return;let mx=0,h=0;const t=tangent(v.e,v.dir>0?v.e.s1-.5:v.e.s0+.5,v.dir);for(const e of n.out)if(e.r!==r&&drivable(e)){mx=Math.max(mx,rankAt(n,e.r));
+    /* roads that meet at an angle: further back, to be clear of whoever goes by */
+    const q=roadPointAt(e.r,e.a===n?e.s0+3:e.s1-3),c=Math.abs(q.tx*t[0]+q.tz*t[1]);h=Math.max(h,(e.r.half+v.halfWid*c)/Math.max(.5,Math.sqrt(1-c*c)));}if(!mx)return;
   const me=rankAt(n,r);if(x.e.r.cls==='roundabout')v.yk=1;else if(me>mx)v.yk=x.e.r===r?0:right;else v.yk=me<mx?2:3;
   if(v.yk&&v.yk!==4)v.yst=Math.min(h+1.1,v.e.len*.6);}
 /* would the two of them get in each other's way? j, X: the join and the edge v takes; k, Y: the other one's */
@@ -209,7 +211,7 @@ function updateTraffic(dt,live){
         let gap=null,b=null;for(let i=0;i<o.bn;i++){const B=o.bx[i],g=meets(v,n,B.x,B.z,B.fx,B.fz,B.hl,B.hw);if(g!==null&&(gap===null||g<gap)){gap=g;b=B;}}if(gap===null)continue;
         /* their back's against our side: they are the ones following */
         if(gap<0&&(o.mesh.position.x-mp.x)*fx+(o.mesh.position.z-mp.z)*fz<0)continue;
-        if(gap<4&&o.speed<.6){v.blk=o;if(o.blk===v&&v.n<o.n||v.stuck>9&&o.stuck>3){target=Math.min(target,2);continue;}}   /* nose to nose: one of them goes */
+        if(gap<4&&o.speed<.6){v.blk=o;if(o.blk===v&&v.n<o.n||v.stuck>9&&o.stuck>3||v.pushT>0&&v.pushO===o){if(v.pushO!==o||!(v.pushT>0)){v.pushO=o;v.pushT=5;}target=Math.min(target,2.5);continue;}}   /* nose to nose: one of them goes */
         const ok=Math.max(0,o.speed*(b.fx*fx+b.fz*fz));target=Math.min(target,gap<1.6?0:ok+(gap-3.5)*.5);}
       for(const u of users){if(Math.abs(u.x-mp.x)>50||Math.abs(u.z-mp.z)>50||Math.abs(u.y-mp.y)>3)continue;const gap=meets(v,n,u.x,u.z,u.fx,u.fz,u.hl||(u.v?1:.4),u.hw||.4);if(gap!==null)target=Math.min(target,gap<2.2?0:Math.max(0,u.v*(u.fx*fx+u.fz*fz))+(gap-5)*.45);}}
     /* the car (or bike, or person) in front, and in the lane we're moving into */
@@ -227,6 +229,7 @@ function updateTraffic(dt,live){
         target=Math.min(target,gap<2.5?0:pv+(gap-8)*.45);if(u.me&&gap<30&&v.cruise*(v.cruise>2?1:25)-pv>5)v.pb=true;}
       /* somebody beside or just ahead is indicating into this lane: ease off and leave them a gap */
       else if(u.ind&&al>-4&&al<34&&lt*u.ind>1.4&&lt*u.ind<6.5&&Math.abs(u.y-mp.y)<3&&u.fx*fx+u.fz*fz>.75){const pv=Math.max(3,u.v);target=Math.min(target,Math.max(pv*.55,pv+(al-13)*.4));}}
+    if(v.pushT>0)v.pushT-=dt;
     /* lights, and giving way */
     if(v.ykN!==v.next)giveWay(v,node);v.red=false;
     if(node.sig&&toEnd<60){const a=armOf(node.sig,v.e,v.dir);if(a){const h=sigPhase(node.sig,a.grp),gap=toEnd-a.stop-v.halfLen-.6;if(h!==2&&gap>-1.5&&!(h===3&&gap<v.speed*1.1)){v.red=true;target=Math.min(target,gap<.6?0:Math.sqrt(7*gap));}}}
