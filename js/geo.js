@@ -11,7 +11,7 @@ float band(float x,float c,float w,float aa){return smoothstep(w+aa,max(w-aa,0.)
 `;
 /* Varnholt in summer: how far the snow's gone at a place, 0 to 1. The town and the fields round it only; the mountains, the villages higher up and the ski slopes keep
    theirs. FX.thaw goes by the real date (js/seasons.js). THAWED: for things painted a corner at a time: what was painted snow is turf, and what was ice isn't there. o.thaw: true, 'gone' for no turf either, or a condition, for things that are indoors as well */
-const GLSL_THAW='uniform float uThaw;float thawAt(vec2 w){return uThaw<.001?0.:uThaw*smoothstep(1450.,950.,distance(w,vec2(21300.,-25050.)));}\n';
+const GLSL_THAW='uniform float uThaw;float thawAt(vec2 w){return uThaw<.001?0.:uThaw*smoothstep(1450.,950.,min(distance(w,vec2(21300.,-25050.)),distance(w,vec2(20075.,-25410.))));}\n';
 const THAWED='{float th=thawAt(vWP.xz);if(th>0.){vec3 v=vColor;float d=v.b-v.r;if(v.r>.55&&v.g>=v.r-.01&&v.b>=v.g&&d>(v.r>.9?.035:.05)&&d<.2){if(d>.142&&th>.4)discard;float q=vn(vWP.xz*1.7+vWP.y),e=vn(vWP.xz*9.+vWP.y*7.);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.25,.29,.13),vec3(.38,.37,.19),q)*(.78+.4*e),smoothstep(0.,.35,th*1.35-q*.35));}}}';
 /* light thrown on the ground by the bike's headlamp, worked out per pixel so it follows hills and bends */
 const GLSL_BEAM=`
