@@ -83,7 +83,7 @@ alLater(function*(){ALHERD.forEach((h,i)=>h.id=i);for(const h of ALHERD){yield*a
       if(h.wade){/* along the edge, up to the knee */const an=i/h.n*2.4+.5+q*.2;a.an=an;let r=.6;for(;r<1.4;r+=.02){alRaw(h.S[0][0]+Math.cos(an)*ALTARN.rx*r,h.S[0][1]+Math.sin(an)*ALTARN.rz*r);if(ALF.tarn<7)break;}a.bx=h.S[0][0]+Math.cos(an)*ALTARN.rx*r;a.bz=h.S[0][1]+Math.sin(an)*ALTARN.rz*r;}h.A.push(a);}
     if(h.man!==undefined)h.rider={h,i:97,k:'alhorse',q:.3,ph:h.id,c:twCoat('alhorse',alH(5,h.id)),s:.98,u:0,w:0,ox:0,oz:0,nod:0,turn:0,amp:0,wp:0,lid:0,man:true};ALST.L.push(h);yield;}
   /* somebody to sit on each of the herders' horses */
-  const M=ALST.L.filter(h=>h.rider),r=mulberry(771);ALST.men=crowd(BODY.coat,pplMat,M.length);ALST.men.count=0;M.forEach((h,i)=>{h.rider.n=i;h.rider.look=look(r,{kind:'coat',x:0,y:0,z:0,yaw:0,pose:0,top:h.man,leg:0x2f2924,hair:0x1a1512,skin:.42});});scene.add(ALST.men);ALST.on=true;});
+  const M=ALST.L.filter(h=>h.rider),r=mulberry(771);ALST.men=crowd(BODY.coat,pplMat,M.length);ALST.men.count=0;M.forEach((h,i)=>{h.rider.n=i;h.rider.look=look(r,{cold:true,kind:'coat',x:0,y:0,z:0,yaw:0,pose:0,top:h.man,leg:0x2f2924,hair:0x1a1512,skin:.42});});scene.add(ALST.men);ALST.on=true;});
 /* where one of them is at a time. (A shared answer: read it before you ask again) */
 function alSpotAt(a,t,o){const h=a.h;if(h.wade){const s=(t+a.ph*60)/26,i=Math.floor(s),f=smooth(0,.3,s-i),g=j=>[(alH(j,a.i*3+1)-.5)*7,(alH(j,a.i*3+2)-.5)*7],p=g(i-1),q=g(i);o.x=a.bx+lerp(p[0],q[0],f);o.z=a.bz+lerp(p[1],q[1],f);return o;}
   const N=h.S.length;let u=((t-Math.abs(a.u)*9-(a.man?6:0))%h.T+h.T)%h.T,k=N-1;while(k>0&&h.at[k]>u)k--;const p=h.S[k],q=h.S[(k+1)%N],m=N>1?clamp((u-h.at[k]-h.rest)*h.v/(h.L[k]||1),0,1):0;let x=lerp(p[0],q[0],m),z=lerp(p[1],q[1],m);
