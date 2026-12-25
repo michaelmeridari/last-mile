@@ -48,7 +48,7 @@ function camTick(dt){if(!CAM.on)return;if(paused||boardOpen||LT.on||phoneOpen||S
   camera.fov=2*Math.atan(Math.tan(CAM.f*Math.PI/360)*innerHeight/camRect()[3])*180/Math.PI;camera.updateProjectionMatrix();rig.updateMatrixWorld(true);}
 /* the picture is what was just drawn, inside the frame */
 {const f=renderFrame;renderFrame=function(n){f(n);if(CAM.on&&CAM.want){CAM.want=false;camGrab();}};}
-function camGrab(){const D=renderer.domElement,k=D.width/innerWidth,[x,y,w,h]=camRect(),W_=Math.min(1440,Math.round(w*k)),c=document.createElement('canvas');c.width=W_;c.height=Math.round(W_/1.5);c.getContext('2d').drawImage(D,x*k,y*k,w*k,h*k,0,0,c.width,c.height);
+function camGrab(){const D=renderer.domElement,k=D.width/innerWidth,[x,y,w,h]=camRect(),W_=Math.min(1440,Math.round(w*k)),c=document.createElement('canvas');c.width=W_;c.height=Math.round(W_/1.5);c.getContext('2d').drawImage(D,x*k,y*k,w*k,h*k,0,0,c.width,c.height);if(flCam())flGrain(c);
   const t=document.createElement('canvas');t.width=240;t.height=160;const g=t.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,240,160);const pl=placeOf(bodyX(),bodyZ()).name,ld=LANDS[landOf(bodyX(),bodyZ())];
   const p={id:Date.now(),d:Math.floor(W.day),h:W.hour,p:pl,l:ld&&ld.name!==pl?ld.name:'',u:c.toDataURL('image/jpeg',.88),s:t.toDataURL('image/jpeg',.8)};PHO.L.unshift(p);phoPut(p);sfx('camera-flash',.6);
   const e=CAM.el,s=e.querySelector('.sh'),i=e.querySelector('.last');s.classList.remove('go');void s.offsetWidth;s.classList.add('go');i.src=p.s;i.hidden=false;CAM.shot=(CAM.shot||0)+1;if(!told('photos'))tell('dispatch',['A camera, is it? They\'re all kept in Photos, on your phone. I\'d like one of a cow, if you see one.']);phoDraw();}
