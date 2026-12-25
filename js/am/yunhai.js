@@ -15,7 +15,7 @@
      yuVisaOk()      may this rider come in */
 const YUB={x0:56000,x1:76000,z0:-40000,z1:-18000},yuP=(e,n)=>[e*1000,-n*1000];
 const YUGATE={x:56000,z:-30500,y:1080},YUCLOUD=640;      /* the top of the cloud, on the mornings there is one */
-const yuE=z=>{const a=1080+40*(1+Math.sin(z/900))+20*Math.sin(z/310);return lerp(a,1080,smooth(260,60,Math.abs(z+30500)));};      /* the ground along the border: Altanuur has the same */
+const yuE=z=>{const a=1080+40*(1+Math.sin(z/900))+20*Math.sin(z/310);return lerp(1080,a,smooth(110,260,Math.abs(z+30500)));};      /* the ground along the border: Altanuur has the same */
 /* ground levelled for the towns: x, z, level out to r0, blended out by r1, height, how much */
 const YUFLAT=[[67000,-28600,840,1300,491,1],[66250,-23900,470,760,484,1],[71900,-25330,230,430,485.6,1],[63200,-34600,120,420,742,.86]];
 const YUPLAIN=z=>480+clamp((-z-21000)/1000,0,15)*1.45;
@@ -53,7 +53,7 @@ function yuLand(x,z){
   if(x<62100){const sx=61450+300*gnoise(z/2100+3,.7)+90*gnoise(z/520,4.2),tx=57700+240*gnoise(z/1500+9,2.2),t=clamp((x-tx)/(sx-tx),0,1),k=1-(t*.5+.5*t*t*(3-2*t)),sp=Math.sin(Math.PI*t);
     const P=lerp(yuE(z),1092+26*n1+12*n2+2*n3,smooth(56000,57000,x));h=lerp(h,P,k)+sp*(95*(ridges(x/1500+3,z/1100+7)-.42)+12*n2+7*n3);}
   /* the mountains all round */
-  {const w=720*gnoise(x/2300,z/2300+5)+260*gnoise(x/800,z/800+2),m=1-(1-smooth(-36000,-38500,z+w))*(1-smooth(-20900,-18700,z+w))*(1-smooth(72900,75300,x+w));
+  {const w=720*gnoise(x/2300,z/2300+5)+260*gnoise(x/800,z/800+2),m=(1-(1-smooth(-36000,-38500,z+w))*(1-smooth(-20900,-18700,z+w))*(1-smooth(72900,75300,x+w)))*(z<-30000?smooth(56000,57400,x):1);   /* they come down to nothing at the border: there are none on Altanuur's side */
     if(m>0){const wx=x+gnoise(x/1900,z/1900)*350,wz=z+gnoise(x/1900+40,z/1900)*350,R=ridges(wx/3000+2.1,wz/3000+6.3),H=760+760*R+(ridges(x/470,z/470+5)-.45)*70+4*n3;h=lerp(h,Math.max(h,H),m);}}
   /* the two peaks you can climb */
   {const d=Math.hypot(x-YUMON[0],z-YUMON[1]);if(d<900){const q=d*(1+.16*gnoise(x/150,z/150)+.05*gnoise(x/46,z/46)),a=smooth(860,300,q);h=lerp(h,791+7*n3+10*n2,a);h=lerp(h,YUMON[2],smooth(118,66,Math.hypot((x-YUMON[0])/1.12,z-YUMON[1])*(1+.13*gnoise(x/62,z/62)+.05*gnoise(x/21,z/21))));}}
@@ -323,7 +323,7 @@ const yuMorning=(h,day)=>Math.max(smooth(3.6,5.4,h)*smooth(9.6,7.9,h)*[1,.92,1,.
   sun.color.lerp(a.set(0xffeccc),k*.5*day);sun.intensity*=1-k*(.12+.40*c*down+.30*bam);hemi.intensity*=1+k*(.10+.10*c*down-.12*bam);hemi.groundColor.lerp(a.setRGB(.52,.58,.44),k*.6*day);skyU.sunC.value.copy(sun.color);return n;};}
 
 /* ---- colours: soft green, bamboo litter, grey stone. The shader in terrain.js (yunh) works it over ---- */
-const _yuc=new THREE.Color();
+const _yuc=new THREE.Color(),_yuc2=new THREE.Color();
 function yuColour(x,z,h,sl,C){const n=vnoise(x/95,z/95),m=vnoise(x/330+4,z/330),q=vnoise(x/31+9,z/31);yuRaw(x,z);const wet=YUF.wet,lake=YUF.lake,go=YUF.gorge;
   C.setRGB(.222,.302,.132);_yuc.setRGB(.30,.375,.165);C.lerp(_yuc,smooth(.35,.8,m));_yuc.setRGB(.17,.265,.115);C.lerp(_yuc,smooth(.55,.85,n)*.6);
   if(x<62200){const p=smooth(760,1050,h);if(p>0){_yuc.setRGB(.455,.40,.215);C.lerp(_yuc,p*.85);_yuc.setRGB(.36,.37,.19);C.lerp(_yuc,p*.5*q);}}
@@ -332,7 +332,8 @@ function yuColour(x,z,h,sl,C){const n=vnoise(x/95,z/95),m=vnoise(x/330+4,z/330),
   if(wet>0){_yuc.setRGB(.40,.385,.29);C.lerp(_yuc,wet*(.35+.4*q));}if(go>0){_yuc.setRGB(.30,.31,.27);C.lerp(_yuc,go*.8);}
   if(lake>0){_yuc.setRGB(.24,.27,.20);C.lerp(_yuc,smooth(0,12,lake));}
   {const d=yuPeakAt(x,z);if(d<40){_yuc.setRGB(.30,.31,.27);C.lerp(_yuc,smooth(40,0,d)*.7);}}
-  for(const[a,b,R]of[[67000,-28450,1000],[66300,-23950,600],[71880,-25250,300]]){const t=Math.hypot(x-a,z-b);if(t<R){_yuc.setRGB(.395,.375,.305);C.lerp(_yuc,smooth(R,R*.72,t)*(.55+.45*smooth(.35,.6,q)));}}}
+  for(const[a,b,R]of[[67000,-28450,1000],[66300,-23950,600],[71880,-25250,300]]){const t=Math.hypot(x-a,z-b);if(t<R){_yuc.setRGB(.395,.375,.305);C.lerp(_yuc,smooth(R,R*.72,t)*(.55+.45*smooth(.35,.6,q)));}}
+  /* by the border the grass is still Altanuur's */if(x<57300){alColour(x,z,h,sl,_yuc2);C.lerp(_yuc2,smooth(57300,56000,x+140*(n-.5)));}}
 /* how the shader's told what stands on the hillside: -.30 nothing, down to -.46 tea, up to -.14 rice */
 const yuFw=(x,z)=>{yuRaw(x,z);const a=yuRice0(x,z);if(a>0)return-.3+.16*a*yuFieldOk(x,z);const t=yuTea0(x,z);if(t>0)return-.3-.16*t*yuFieldOk(x,z);const p=yuField(x,z);return p>0?-.3+.16*p:-.3;};
 
