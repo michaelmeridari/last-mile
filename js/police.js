@@ -7,25 +7,24 @@ const OFF={speeding:['Speeding','police-speeding','"That\'s a good bit over the 
   pavement:['Riding on the pavement','police-pavement','"The pavement\'s for people walking. Not for motorbikes."'],wrong:['Dangerous riding','police-wrong','"You were on the wrong side of the road. That\'s how people get killed."']};
 try{POL.stops=+localStorage.getItem('lm-stops')||0;}catch(_){POL.stops=0;}
 
-/* ---- the car and its officer, drawn from a plain state: {x,y,z,yaw,on,ox,oz,oyaw,walk,out} ---- */
-const sideTex=canTex(1024,128,(g,w,h)=>{g.fillStyle='#f4f5f3';g.fillRect(0,0,w,h);for(let i=0;i<16;i++)for(let j=0;j<2;j++){g.fillStyle=(i+j)%2?'#1c4aa8':'#d9e021';g.fillRect(i*64,18+j*46,64,46);}g.fillStyle='#f4f5f3';g.fillRect(340,22,344,84);g.fillStyle='#1c4aa8';g.font='900 78px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('POLICE',512,68);});
-function makePatrol(){const g=new THREE.Group(),c=carParts('estate'),T=CAR_TYPES.estate,w=T.wid/2;g.add(new THREE.Mesh(c.body,paintMat(0xf2f3f1)),new THREE.Mesh(c.hg,headM),new THREE.Mesh(c.tg,tailM));const ax=[];for(const z of T.ax){const a=axle(T.r,w-.075,.22);a.position.set(0,T.r,z);g.add(a);ax.push(a);}
-  const M=new THREE.MeshLambertMaterial({map:sideTex,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});for(const s of[-1,1]){const q=new THREE.Mesh(new THREE.PlaneGeometry(3.7,.44),M);q.position.set(s*(w+.006),.76,.1);q.rotation.y=s*Math.PI/2;g.add(q);}
-  const bt=signTex('POLICE','#1c4aa8','#f4f5f3'),bm=new THREE.MeshLambertMaterial({map:bt,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6});const bn=new THREE.Mesh(new THREE.PlaneGeometry(.9,.22),bm);bn.position.set(0,1.005,-1.5);bn.rotation.set(-Math.PI/2+.1,0,0);bn.rotation.order='YXZ';bn.rotation.y=Math.PI;g.add(bn);
-  const p=new GB();p.box(-.62,1.53,.15,.62,1.58,.45,0x1a1c22,true);const bar=new THREE.Mesh(p.build(),furnMat);g.add(bar);const L=[];for(const s of[-1,1])for(const k of[.18,.46]){const m=new THREE.Mesh(new THREE.BoxGeometry(.24,.10,.24),new THREE.MeshBasicMaterial({color:0x10205a}));m.position.set(s*k,1.63,.3);g.add(m);L.push(m);}
-  const glow=new THREE.Mesh(new THREE.PlaneGeometry(26,26),poolMat.clone());glow.material.color.setHex(0x2a5cff);glow.rotation.x=-Math.PI/2;glow.position.y=.14;glow.renderOrder=2;g.add(glow);const hp=new THREE.Mesh(hpG,hpMat);hp.position.z=-T.len/2;hp.renderOrder=2;g.add(hp);g.traverse(o=>{if(o.isMesh&&o!==glow&&o!==hp)o.castShadow=true;});
+/* ---- the car and its officer, drawn from a plain state: {x,y,z,yaw,on,ox,oz,oyaw,walk,out,k} ----
+   k is the country it set out from. Lead it over a border and it comes after you as it is, and sees the stop through: nobody swaps cars halfway up a hill */
+/* The cars themselves, one sort for each country, are in js/polcars.js */
+function makePatrol(k){const q=makePolCar(k),l=q.D.look;
   /* the officer: BODY.police in people.js has the hi-vis jacket, the radio and the cap */
-  const o=crowd(BODY.police,pplMat,1);
-  plateOn(g,c.body);scene.add(g,o);return{g,ax,L,glow,o,ph:0,look:{kind:'police',top:0xd6e01e,leg:0x1a1d26,hair:0x3a2a1e,skin:.3,size:1.03,phase:0}};}
-function drawPatrol(q,s,dt){q.g.visible=!!s;q.o.visible=!!(s&&s.out);if(!s)return;const v=dt>0&&q.px!==undefined?Math.min(70,Math.hypot(s.x-q.px,s.z-q.pz)/dt):0;q.px=s.x;q.pz=s.z;
-  q.g.position.set(s.x,s.y,s.z);q.g.rotation.set(0,s.yaw,0);q.st=wheelTurn(q,s.yaw,v,2.8,dt);q.ax.forEach((a,i)=>rollAxle(a,v*dt/.33,i?0:q.st));
-  const t=performance.now()/1000;q.L.forEach((m,i)=>{const on=s.on&&((t*2.6+(i<2?0:.5))%1<.42)&&((t*13)%1<.6);m.material.color.setHex(on?0x5a8cff:0x10205a);});q.glow.visible=!!s.on;q.glow.material.opacity=s.on?(.10+FX.night.value*.55)*(((t*2.6)%.5)<.22?1:.15):0;
-  if(s.out){const w=s.walk?1:0;q.am=lerp(q.am||0,w,Math.min(1,dt*8));q.ph+=dt*8.2*q.am;q.look.phase=q.ph;const y=surfaceH(s.ox,s.oz,s.y);putPerson(q.o,0,q.look,s.ox,y,s.oz,s.oyaw,q.am,s.walk?0:4);q.o.count=1;q.o.instanceMatrix.needsUpdate=true;for(const k of['iTop','iLeg','iHair','iMisc','iVar'])q.o.geometry.attributes[k].needsUpdate=true;}}
+  q.o=crowd(BODY.police,pplMat,1);scene.add(q.g,q.o);return Object.assign(q,{ph:0,look:{kind:'police',top:l.top,leg:l.leg,hair:l.hair,skin:l.skin,size:1.03,phase:0}});}
+function drawPatrol(q,s,dt){const D=q.D,sit=!!(D.seat&&s&&!s.out);q.g.visible=!!s;q.o.visible=!!(s&&(s.out||sit));if(!s)return;const v=dt>0&&q.px!==undefined?Math.min(70,Math.hypot(s.x-q.px,s.z-q.pz)/dt):0;q.px=s.x;q.pz=s.z;
+  q.g.position.set(s.x,s.y,s.z);q.g.rotation.set(0,s.yaw,0);q.st=wheelTurn(q,s.yaw,v,D.wb,dt);q.ax.forEach((a,i)=>rollAxle(a,v*dt/D.r,i?0:q.st));
+  polFlash(q,s.on,performance.now()/1000);
+  if(q.o.visible){const w=s.walk&&!sit?1:0,c=Math.cos(s.yaw),n=Math.sin(s.yaw);q.am=sit?0:lerp(q.am||0,w,Math.min(1,dt*8));q.ph+=dt*8.2*q.am;q.look.phase=q.ph;
+    if(sit)putPerson(q.o,0,q.look,s.x+D.seat[0]*c+D.seat[2]*n,s.y+D.seat[1],s.z-D.seat[0]*n+D.seat[2]*c,s.yaw,0,10);else putPerson(q.o,0,q.look,s.ox,surfaceH(s.ox,s.oz,s.y),s.oz,s.oyaw,q.am,s.walk?0:4);
+    q.o.count=1;q.o.instanceMatrix.needsUpdate=true;for(const k of['iTop','iLeg','iHair','iMisc','iVar'])q.o.geometry.attributes[k].needsUpdate=true;}}
 const POLCARS=new Map();
-function patrolFor(id,s,dt){let q=POLCARS.get(id);if(!s){if(q)drawPatrol(q,null,dt);return;}if(!q)POLCARS.set(id,q=makePatrol());drawPatrol(q,s,dt);}
+/* s.k: whose it is (POLN). Each rider's patrol keeps one of every sort it has turned up in */
+function patrolFor(id,s,dt){let Q=POLCARS.get(id);if(!s){if(Q&&Q.q)drawPatrol(Q.q,null,dt);return;}if(!Q)POLCARS.set(id,Q={q:null,all:{}});const k=POLN[s.k]||POLN[0],q=Q.all[k]||(Q.all[k]=makePatrol(k));if(Q.q!==q){if(Q.q)drawPatrol(Q.q,null,dt);Q.q=q;q.px=undefined;}drawPatrol(q,s,dt);}
 /* what your mate needs to draw it */
-function polState(){const c=POL.car;return c?[c.x,c.y,c.z,c.yaw,c.on?1:0,c.out?1:0,c.ox||0,c.oz||0,c.oyaw||0,c.walk?1:0].map(v=>Math.round(v*100)/100):null;}
-function polHeard(a){if(!Array.isArray(a)||a.length<10)return null;const n=a.map(v=>num(v,-1e5,1e5,0));return{x:n[0],y:n[1],z:n[2],yaw:n[3],on:!!n[4],out:!!n[5],ox:n[6],oz:n[7],oyaw:n[8],walk:!!n[9]};}
+function polState(){const c=POL.car;return c?[c.x,c.y,c.z,c.yaw,c.on?1:0,c.out?1:0,c.ox||0,c.oz||0,c.oyaw||0,c.walk?1:0,c.k||0].map(v=>Math.round(v*100)/100):null;}
+function polHeard(a){if(!Array.isArray(a)||a.length<10)return null;const n=a.map(v=>num(v,-1e5,1e5,0));return{x:n[0],y:n[1],z:n[2],yaw:n[3],on:!!n[4],out:!!n[5],ox:n[6],oz:n[7],oyaw:n[8],walk:!!n[9],k:Math.floor(num(a[10],0,POLN.length-1,0))};}
 
 /* ---- noticing ---- */
 const onCircuit=()=>Math.hypot(P.pos.x-TRK.x,P.pos.z-TRK.z)<260;
@@ -48,7 +47,7 @@ function watchRiding(dt){
 
 /* ---- pulling you over ---- */
 function startStop(k,over){const T=POL.trail;let d=0,i=T.length-1;while(i>0&&d<62){d+=Math.hypot(T[i].x-T[i-1].x,T[i].z-T[i-1].z);i--;}if(d<34)return;
-  const p=T[i];POL.st='chase';POL.k=k;POL.over=over;POL.t=0;POL.stopT=0;POL.warned=0;POL.back=d;POL.car={x:p.x,y:p.y,z:p.z,yaw:p.yaw,v:P.v,on:true,out:false};
+  const p=T[i];POL.st='chase';POL.k=k;POL.over=over;POL.t=0;POL.stopT=0;POL.warned=0;POL.back=d;POL.car={x:p.x,y:p.y,z:p.z,yaw:p.yaw,v:P.v,on:true,out:false,k:polNat(p.x,p.z)};
   if(!told('police'))tell('dispatch',['Is that a siren? Pull in on the left somewhere safe, switch nothing off and let them come to you. Arguing never helps.']);}
 /* a point `back` metres behind you along the way you came */
 function trailPt(back){const T=POL.trail;let d=Math.hypot(P.pos.x-T[T.length-1].x,P.pos.z-T[T.length-1].z),i=T.length-1;if(d>=back)return T[i];for(;i>0;i--){const s=Math.hypot(T[i].x-T[i-1].x,T[i].z-T[i-1].z);if(d+s>=back){const f=(back-d)/(s||1);return{x:lerp(T[i].x,T[i-1].x,f),z:lerp(T[i].z,T[i-1].z,f),y:lerp(T[i].y,T[i-1].y,f),yaw:T[i].yaw};}d+=s;}return T[0];}
@@ -61,7 +60,7 @@ const REPLIES=['Sorry, officer','I\'ve a delivery to make','That wasn\'t me'];
 function polReply(i){if(POL.st!=='ask')return;POL.ans=i;POL.st='verdict';POL.t=0;}
 addEventListener('keydown',e=>{if(POL.st==='ask'&&!phoneOpen&&!paused&&/^[1-3]$/.test(e.key))polReply(+e.key-1);});
 function walkTo(c,x,z,dt){const dx=x-c.ox,dz=z-c.oz,d=Math.hypot(dx,dz);if(d<.12){c.walk=false;return true;}const s=Math.min(d,1.5*dt);c.ox+=dx/d*s;c.oz+=dz/d*s;c.oyaw=Math.atan2(-dx,-dz);c.walk=true;return false;}
-const doorAt=c=>[c.x+Math.cos(c.yaw)*1.55+Math.sin(c.yaw)*.35,c.z-Math.sin(c.yaw)*1.55+Math.cos(c.yaw)*.35];
+const doorAt=c=>{const[x,z]=POLV[POLN[c.k||0]].door;return[c.x+Math.cos(c.yaw)*x+Math.sin(c.yaw)*z,c.z-Math.sin(c.yaw)*x+Math.cos(c.yaw)*z];};
 function polCharge(amt,why){P.cash-=amt;ledger('Fine: '+why,-amt);note('Bank','£'+amt+' · Fine: '+why.toLowerCase());}
 function endStop(){POL.st=null;POL.car=null;POL.cool=300;}
 function updatePolice(dt,live){
