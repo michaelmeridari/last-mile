@@ -41,7 +41,7 @@ function dmwTick(){const n=performance.now();if(n<(DMW.at||0))return;DMW.at=n+10
    ticket(i,r){return o.H().ticket(i,r);},gap(i,c){return o.H().gap(i,c);},quit(T){return o.H().quit(T);},hold(T){return o.H().hold(T);},
    start(j){o.H().start(j);},stop(w,s){o.H().stop(w,s);},fresh(T){const H=o.H();H.fresh&&H.fresh(T);},mateDid(T,r,n){const H=o.H();H.mateDid&&H.mateDid(T,r,n);},
    out(){return o.H().out();},heard(s,t){const H=o.H();if(H)H.heard(s,t);},mateHands(m,s){const H=o.H();return H&&H.mateHands?H.mateHands(m,s):null;},home(){return o.H().home();},board(){const H=o.H();H&&H.board&&H.board();}},o);
- addJob({},J('gel',{id:'gelato',who:'Pia',name:'Scooping at Gelateria Pia',what:'Portamare, on the front. Cones, cups, sprinkles and small children who know their rights',pay:'£700 to £1,700',len:300,more:60,apron:true,
+ addJob({},J('gel',{id:'gelato',who:'Pia',name:'Scooping at Gelateria Pia',what:'Portamare, on the front. Cones, cups, sprinkles and small children who know their rights',pay:'£700 to £2,400',len:300,more:60,apron:true,
    H:()=>typeof DMGE==='undefined'?null:DMGE,at:()=>DMW.gel,way:()=>DMW.gel.way,place(add){add('gelato','Gelateria Pia',DMW.gel.x,DMW.gel.z,DMW.gel.way);}}),
   J('boat',{id:'pots',who:'Nino',name:'Nino\'s lobster pots',what:'Portamare marina. A small boat, eight pots, and the whole coast to look at',pay:'£1,100 to £2,000',len:900,more:300,
    /* two flags out at a time, eight in all */due:n=>n<8&&openTickets().filter(T=>T.i<8).length<2,
