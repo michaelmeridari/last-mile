@@ -249,7 +249,7 @@ const dogG=(()=>{const b=new Body();b.s(0,3);pkBall(b,0,.405,-.155,.082,.110,.15
   return b.build();})();
 const TOPS=[0x27415f,0x7a2e2b,0x3a5a45,0xc9b48a,0x2a2b30,0x8a8f96,0xb96a34,0x5a3c66,0xd6cfc0,0x3f7686,0x9a3f55,0xd0a236,0x55606b],LEGS=[0x232a3a,0x2f3e57,0x1d1d20,0x6b5b45,0x4a4d52,0x39404a,0x7d6f58],HAIRS=[0x1b1512,0x33231a,0x5a3a22,0x8a5a2c,0xb98d4f,0x8e8a86,0xc9c4bd,0x6e2f1c],DOGS=[0x5a3a22,0x1d1a18,0xb98a52,0xd9cdb8,0x7a6a58];
 const _pc=new THREE.Color();
-const landCold=(x,z)=>{const l=landOf(x,z);return l==='norvale'||l==='altanuur';};
+const landCold=(x,z)=>{const l=landOf(x,z);return l==='norvale'||l==='altanuur'||l==='aldmoor'&&typeof seasonNow==='function'&&/winter|quiet/.test(seasonNow().k);};      /* short sleeves in Aldmoor wait for spring */
 /* a person's looks from a random function */
 function look(r,o){const p={kind:pick2(r,['casual','casual','coat','coat','hood']),top:pick2(r,TOPS),leg:pick2(r,LEGS),hair:pick2(r,HAIRS),skin:Math.pow(r(),1.4),size:.93+r()*.13,phase:r()*6.28};return Object.assign(p,o||{});}
 function pick2(r,a){return a[Math.floor(r()*a.length)%a.length];}
@@ -263,7 +263,7 @@ function variety(p){let k=0;const s=(p.size||1)*317.3+(p.phase||0)*91.7+(p.hair|
   let hat=H()<(K==='staff'?0:K==='hood'?.34:.2)?(H()<.5?1:2):0;if(hr===7||hr===3)hat=0;let z=0;
   if(H()<(old?.5:.2))z+=1;if(!f&&H()<(old?.4:.27))z+=2;if(K==='casual'&&H()<.30||K==='staff'&&H()<.5)z+=4;if(K==='coat'?H()<.35:K==='casual'&&H()<.10)z+=8;if(K==='casual'&&!(z&4)&&H()<.3)z+=16;if(K!=='casual'&&H()<.45)z+=32;if(old&&H()<.55)z+=64;if(K==='coat'&&H()<.35)z+=128;
   /* dressed for snow: long sleeves, long legs, a scarf with the coat and more woolly hats */
-  if(p.hike)z=z&~8|(K==='coat'?0:32);if(p.cold){z&=~12;if(K==='coat')z|=128;if(!hat&&hr!==7&&hr!==3&&H()<.4)hat=1;}
+  if(p.hike)z=z&~8|(K==='coat'?0:32);if(p.warm&&K==='casual')z|=12;if(p.warm&&K==='coat')z|=8;if(p.cold){z&=~12;if(K==='coat')z|=128;if(!hat&&hr!==7&&hr!==3&&H()<.4)hat=1;}
   return{x:p.hs!==undefined?p.hs:hat&&hr===2?1:hr,y:hat,z,w:(f?.95:1)+(H()+H()-1)*.10+(H()<.16?.11:0),s:f?.965:1.01};}
 /* an instanced crowd of up to n of one body type */
 function crowd(geo,mat,n){const g=new THREE.BufferGeometry();for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);g.setIndex(geo.index);
@@ -289,7 +289,7 @@ function standing(list,g,indoor,hrs){for(const k in BODY){const l=list.filter(p=
    road, and appear and disappear out of sight. More by day and in the middle of town, fewer in rain. */
 const PN=140,WG=new Map(),WG_S=150;
 const hikeRoad=r=>r.cls==='trail'&&r.name!=='Kiroto Loop'||r.cls==='alpath'||r.cls==='yupath'||r.cls==='plank';      /* footpaths out in the wild: somebody with a rucksack now and then */
-const pedRoad=r=>hikeRoad(r)||r.cls==='pedestrian'||r.cls==='promenade'||r.cls==='paved'||r.cls==='dust'||r.cls==='yustone',walkable=e=>e.r.cls==='street'||pedRoad(e.r);      /* paved: Dalmalio's narrow streets */
+const pedRoad=r=>hikeRoad(r)||r.cls==='beach'||r.cls==='pedestrian'||r.cls==='promenade'||r.cls==='paved'||r.cls==='dust'||r.cls==='yustone',walkable=e=>e.r.cls==='street'||pedRoad(e.r);      /* paved: Dalmalio's narrow streets */
 for(const e of GEDGES){if(!walkable(e)||e.len<26)continue;for(let s=e.s0;s<e.s1;s+=WG_S*.6){const m=roadPointAt(e.r,s),k=Math.floor(m.x/WG_S)+','+Math.floor(m.z/WG_S);let l=WG.get(k);if(!l)WG.set(k,l=[]);if(!l.includes(e))l.push(e);}}
 const roadIsBridge=(r,s)=>!!r.pts[roadIndexAt(r,s)].br;
 /* villages have no pavements: along a lane, a B road or a track people keep to the verge, as far as the houses go. VERGE: a stretch -> the bit of it that's walked */
@@ -316,10 +316,10 @@ function cornerInset(e,end){const n=end?e.b:e.a;let w=0;for(const o of n.out)if(
 /* is that where you're looking? People come and go behind you, or a long way off */
 const pplSeen=(dx,dz,d)=>{const a=P.foot?FT.yaw:P.yaw+lookYaw;return(-Math.sin(a)*dx-Math.cos(a)*dz)/(d||1)>.45;};
 function spawnWalker(w,x,z,minD,maxD){const a=Math.floor(x/WG_S),b=Math.floor(z/WG_S);
-  for(let t=0;t<26;t++){const l=WG.get((a+Math.floor(rnd()*3)-1)+','+(b+Math.floor(rnd()*3)-1));if(!l)continue;const e=pick(l),ped=pedRoad(e.r),hike=hikeRoad(e.r);if(hike&&(W.hour<6.5||W.hour>19.5))continue;const s=lerp(e.s0+8,e.s1-8,rnd()),p=roadPointAt(e.r,s),d=Math.hypot(p.x-x,p.z-z);if(d<minD||d>maxD||minD>20&&d<120&&pplSeen(p.x-x,p.z-z,d))continue;
+  for(let t=0;t<26;t++){const l=WG.get((a+Math.floor(rnd()*3)-1)+','+(b+Math.floor(rnd()*3)-1));if(!l)continue;const e=pick(l),ped=pedRoad(e.r),hike=hikeRoad(e.r);const bch=e.r.cls==='beach'?beachMood():null;if((hike||bch)&&(W.hour<6.5||W.hour>(bch?20.5:19.5))||bch&&rnd()>.75)continue;const s=lerp(e.s0+8,e.s1-8,rnd()),p=roadPointAt(e.r,s),d=Math.hypot(p.x-x,p.z-z);if(d<minD||d>maxD||minD>20&&d<120&&pplSeen(p.x-x,p.z-z,d))continue;
     const pl=placeOf(p.x,p.z);if(pl.type!=='city'&&roadIsBridge(e.r,s)&&rnd()>.12)continue;const u=Math.hypot(p.x-pl.x,p.z-pl.z)/pl.R;if(!ped&&rnd()>smooth(.95,.2,u)*(e.verge?.6:.85)+.10)continue;
-    Object.assign(w,look(rnd),{on:true,va:undefined,e,s,dir:rnd()<.5?-1:1,side:rnd()<.5?-1:1,dg:0,dgT:0,gy:undefined,lane:ped?-rr(.6,e.r.half>4?3.2:1.7):e.verge?rr(.6,.95):rnd()<.5?rr(.6,1.05):rr(2.55,2.8),v:rr(1.05,1.65),x:0,z:0,yaw:0,amp:1,pose:0,stop:0,leap:0,hi:0,look:rnd(),line:undefined,sn:undefined,met:false,dgG:0,gt:0,rd:0,ed:0,xg:null,xing:0,noX:0,slow:1,sl:1,turned:0,phone:!hike&&rnd()<.12,dog:rnd()<(hike?.2:.1),cold:landCold(p.x,p.z),hike,dogC:pick(DOGS),umb:pick([0x23262c,0x23262c,0x7a2430,0x274a6a,0xc9a83a,0x3c6a4a])});
-    const q=roadPointAt(e.r,s),o=w.side*(e.r.half+w.lane);w.x=sideX(q,o);w.z=sideZ(q,o);w.y=surfaceH(w.x,w.z,q.y+.6);w.jam=0;w.yaw=Math.atan2(-q.tx*w.dir,-q.tz*w.dir);if(inOtherRoad(w.x,w.z,e.r,q.y)){w.on=false;continue;}return true;}
+    Object.assign(w,look(rnd),{on:true,va:undefined,e,s,dir:rnd()<.5?-1:1,side:rnd()<.5?-1:1,dg:0,dgT:0,gy:undefined,lane:ped?-rr(.6,e.r.half>4?3.2:1.7):e.verge?rr(.6,.95):rnd()<.5?rr(.6,1.05):rr(2.55,2.8),v:rr(1.05,1.65),x:0,z:0,yaw:0,amp:1,pose:0,stop:0,leap:0,hi:0,look:rnd(),line:undefined,sn:undefined,met:false,dgG:0,gt:0,rd:0,ed:0,xg:null,xing:0,noX:0,slow:1,sl:1,turned:0,phone:!hike&&rnd()<.12,dog:rnd()<(bch?bch.dog:hike?.2:.1),cold:landCold(p.x,p.z)||!!bch&&!!bch.cold,hike,warm:!!bch&&!!bch.warm,dogC:pick(DOGS),umb:pick([0x23262c,0x23262c,0x7a2430,0x274a6a,0xc9a83a,0x3c6a4a])});
+    if(bch&&w.cold&&w.kind==='casual')w.kind=w.look<.5?'coat':'hood';const q=roadPointAt(e.r,s),o=w.side*(e.r.half+w.lane);w.x=sideX(q,o);w.z=sideZ(q,o);w.y=surfaceH(w.x,w.z,q.y+.6);w.jam=0;w.yaw=Math.atan2(-q.tx*w.dir,-q.tz*w.dir);if(inOtherRoad(w.x,w.z,e.r,q.y)){w.on=false;continue;}return true;}
   return false;}
 /* at the corner: carry on round the same block, or turn back if the pavement ends */
 /* straight over instead, now and then: they wait at the kerb till there's a gap, and drivers who see somebody crossing let them (XERS, roadUsers in coop.js) */
@@ -340,9 +340,24 @@ function turnCorner(w){const e=w.e,n=w.dir>0?e.b:e.a,p=roadPointAt(e.r,w.dir>0?e
 let _trIn=false;
 function trailsIn(){_trIn=true;if(typeof TR==='undefined')return;for(const T of TR.P){if(!T.pts||T.pts.length<30)continue;const r={name:T.name,cls:'trail',pts:T.pts,n:T.pts.length,len:T.len,half:.72,feet:1},e={r,s0:6,s1:T.len-6,len:T.len-12,a:VEND,b:VEND};
   for(let s=0;s<T.len;s+=60){const m=roadPointAt(r,s),k=Math.floor(m.x/WG_S)+','+Math.floor(m.z/WG_S);let l=WG.get(k);if(!l)WG.set(k,l=[]);if(!l.includes(e))l.push(e);}}}
-let _pwK='',_pwN=PN,_pwH=0;
-function crowdFor(x,z){const a=Math.floor(x/WG_S),b=Math.floor(z/WG_S),pl=placeOf(x,z),u=pl?Math.hypot(x-pl.x,z-pl.z)/pl.R:9,k=a+','+b+','+Math.round(u*12);if(k===_pwK)return _pwN;_pwK=k;if(!_trIn)trailsIn();let hl=0;
-  const seen=new Set();let len=0;for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++)for(const e of WG.get(i+','+j)||[]){if(seen.has(e))continue;seen.add(e);if(hikeRoad(e.r))hl+=Math.min(e.len,WG_S*3);else len+=Math.min(e.len,WG_S*2);}_pwH=Math.min(2,hl/380);
+/* along the beaches of Aldmoor and Dalmalio: a line a little way up from the water, in pieces, each worked out when you're somewhere near */
+{const line=(W_,tone)=>{/* W_: [x,z, inland x, inland z] every 6 m */let c=null;for(let i=0;i<W_.length;i+=100){const L=W_.slice(i,i+102);if(L.length<20)continue;c=L[L.length>>1];soon({x:c[0],z:c[1],r:800},function*(){
+    const P_=[];for(let k=0;k<L.length;k++){const[x,z,nx,nz]=L[k];let b=null;for(let d=4;d<46;d+=3){const X=x+nx*d,Z=z+nz*d,h=groundH(X,Z);if(h>1){if(h<3)b=[X,Z,d];break;}}P_.push(b);if(k%12===11)yield;}
+    let run=[];const put=()=>{const R=run;run=[];if(R.length<16)return;/* smoothed, so nobody zigzags */const at=i=>{let a=0,b=0,n=0;for(let j=Math.max(0,i-3);j<=Math.min(R.length-1,i+3);j++){a+=R[j][0];b+=R[j][1];n++;}return[a/n,b/n];},pts=[];let s=0;
+      R.forEach((_,i)=>{const[x,z]=at(i),q=pts[pts.length-1];if(q){const l=Math.hypot(x-q.x,z-q.z);if(l<2)return;s+=l;}pts.push({x,z,y:groundH(x,z),s});});if(pts.length<12)return;pts.forEach((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1;p.tx=(b.x-a.x)/l;p.tz=(b.z-a.z)/l;});
+      let nr=9e9;const m=pts[pts.length>>1];for(const p of PLACES)nr=Math.min(nr,Math.hypot(p.x-m.x,p.z-m.z)-p.R);
+      const r={name:'the beach',cls:'beach',pts,n:pts.length,len:s,half:3.5,feet:1,far:nr>1500?.3:1},e={r,s0:3,s1:s-3,len:s-6,a:VEND,b:VEND};for(let q=0;q<s;q+=50){const o=roadPointAt(r,q),k=Math.floor(o.x/WG_S)+','+Math.floor(o.z/WG_S);let l=WG.get(k);if(!l)WG.set(k,l=[]);if(!l.includes(e))l.push(e);}_pwK='';};
+    for(let k=0;k<P_.length;k++){const b=P_[k];let ok=!!b;if(ok){const[x,z]=b,h=groundH(x,z),rd=roadAt(x,z,h),q=run[run.length-1];ok=!(rd&&rd.d<rd.r.half+5)&&!onQuay(x,z)&&!collideWorld(x,z,2.5,h+.3).hit&&Math.abs(groundH(x+3,z)-h)+Math.abs(groundH(x,z+3)-h)<1.5&&(!q||Math.hypot(x-q[0],z-q[1])<17);}
+      if(ok)run.push(b);else put();if(k%8===7)yield;}put();});}};
+ const walk=(P_,cl,ring,inl)=>{let W_=[];const n=P_.length;for(let i=0;i<(ring?n:n-1);i++){const a=P_[i],b=P_[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1)continue;const tx=(b[0]-a[0])/l,tz=(b[1]-a[1])/l,sg=inl((a[0]+b[0])/2,(a[1]+b[1])/2,-tz,tx)?1:-1;
+    for(let d=0;d<l;d+=6){const x=a[0]+tx*d,z=a[1]+tz*d;if(cl(a,b,d/l,x,z)){line(W_);W_=[];}else W_.push([x,z,-tz*sg,tx*sg]);}}line(W_);};
+ for(const P_ of TER.sea.concat(TER.isle.map(i=>i.P)))walk(P_,(a,b,t,x,z)=>x<WB.x0+20||x>WB.x1-20||z>WB.z1-20||z<WB.z0+20,true,(x,z,nx,nz)=>seaSD0(x+nx*6,z+nz*6)<seaSD0(x-nx*6,z-nz*6));
+ if(typeof DMC!=='undefined')walk(DMC,(a,b,t,x)=>lerp(a[2],b[2],t)>.35||x<WB.x1+60,false,(x,z,nx,nz)=>inPoly(x+nx*8,z+nz*8,DMLAND));}
+/* what the beach is for, by the time of year (seasons.js): dogs and coats, or a paddle */
+const beachMood=()=>{const k=typeof seasonNow==='function'?seasonNow().k:'spring';return k==='summer'?{n:11,dog:.14,warm:true}:k==='spring'?{n:6,dog:.35}:{n:5,dog:.5,cold:k!=='autumn'};};
+let _pwK='',_pwN=PN,_pwH=0,_pwB=0;
+function crowdFor(x,z){const a=Math.floor(x/WG_S),b=Math.floor(z/WG_S),pl=placeOf(x,z),u=pl?Math.hypot(x-pl.x,z-pl.z)/pl.R:9,k=a+','+b+','+Math.round(u*12);if(k===_pwK)return _pwN;_pwK=k;if(!_trIn)trailsIn();let hl=0,bl=0;
+  const seen=new Set();let len=0;for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++)for(const e of WG.get(i+','+j)||[]){if(seen.has(e))continue;seen.add(e);if(e.r.cls==='beach')bl+=Math.min(e.len,WG_S*3)*e.r.far;else if(hikeRoad(e.r))hl+=Math.min(e.len,WG_S*3);else len+=Math.min(e.len,WG_S*2);}_pwH=Math.min(2,hl/380);_pwB=Math.min(1,bl/420)*beachMood().n*(landOf(x,z)==='dalmalio'?1.3:1);
   const t=pl?pl.type:'',per=t==='city'?9:t==='town'?24:44,cap=t==='city'?PN:t==='town'?62:16;return _pwN=Math.round(Math.min(cap,len/per)*smooth(1.15,.55,u)*(landOf(x,z)==='altanuur'?.45:1));}
 /* who's about, hour by hour: hardly anybody at three in the morning, nobody at all in a village. In the south they're out till late, and a town of lanterns isn't in a hurry to bed */
 function pplDay(x,z){const h=W.hour,l=landOf(x,z),L=l==='dalmalio'?1.6:l==='yunhai'?.8:0,pl=placeOf(x,z),t=pl?pl.type:'';return Math.max(t==='city'?.06:t==='town'?.035:0,Math.min(h<4?1:smooth(5.2,8.5,h),smooth(23.4+L,18.5+L,h<4?h+24:h)));}
@@ -377,7 +392,7 @@ function talk(){if(!P.foot||P.inside||!nearW)return false;const w=nearW;w.hi=2.6
 function updatePeople(dt,live){
   const x=bodyX(),z=bodyZ(),n={casual:0,coat:0,hood:0};let nd=0,nu=0,ns=0;
   if(Math.hypot(x-pplX,z-pplZ)>220)pplFill=true;pplX=x;pplZ=z;
-  stayTick(dt,x,z);const day=pplDay(x,z),cf=crowdFor(x,z),hk=_pwH*Math.min(smooth(6.5,9,W.hour),smooth(20,17,W.hour))*(1-W.rain*.8)*(1-STORM.k),want=Math.round(cf*(GFX.q<1?.6:1)*day*(1-W.rain*.45)*(1-STORM.k*.5)+hk);
+  stayTick(dt,x,z);const day=pplDay(x,z),cf=crowdFor(x,z),hk=_pwH*Math.min(smooth(6.5,9,W.hour),smooth(20,17,W.hour))*(1-W.rain*.8)*(1-STORM.k),bk=_pwB*Math.min(smooth(6,8.5,W.hour),smooth(21,17,W.hour))*(1-W.rain*.6)*(1-STORM.k),want=Math.round(cf*(GFX.q<1?.6:1)*day*(1-W.rain*.45)*(1-STORM.k*.5)+hk+bk);
   const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),px=P.pos.x,pz=P.pos.z;nearW=null;let nb=2.6,tries=0;
   XERS.length=0;walkers.forEach((w,i)=>{
     if(w.on){const dx=w.x-x,dz=w.z-z,d=Math.hypot(dx,dz);if(d>165||i>=want&&d>45&&!(d<135&&pplSeen(dx,dz,d)))w.on=false;}
