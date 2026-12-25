@@ -270,8 +270,11 @@ function crowd(geo,mat,n){const g=new THREE.BufferGeometry();for(const k in geo.
   for(const[k,s]of[['iTop',3],['iLeg',3],['iHair',3],['iMisc',4],['iVar',4]])g.setAttribute(k,new THREE.InstancedBufferAttribute(new Float32Array(n*s),s));
   const m=new THREE.InstancedMesh(g,mat,n);m.frustumCulled=false;m.count=0;return m;}
 const _pm4=new THREE.Matrix4(),_pq=new THREE.Quaternion(),_pv=new THREE.Vector3(),_ps=new THREE.Vector3(),_pY=new THREE.Vector3(0,1,0);
-function putPerson(m,i,p,x,y,z,yaw,stride,pose){if(!m)return;_pm4.compose(_pv.set(x,y,z),_pq.setFromAxisAngle(_pY,yaw),_ps.setScalar(p.size*(p.kind?(p.va||(p.va=variety(p))).s:1)));m.setMatrixAt(i,_pm4);const a=m.geometry.attributes;if(p.kind){if(a.iVar.getW(i)!==Math.fround(p.va.w)||a.iVar.getX(i)!==p.va.x)for(const k of['iVar','iTop','iLeg','iHair'])a[k].needsUpdate=true;a.iVar.setXYZW(i,p.va.x,p.va.y,p.va.z,p.va.w);}   /* somebody new in this place: their shape and colours have to go over as well */
-  _pc.set(p.top);a.iTop.setXYZ(i,_pc.r,_pc.g,_pc.b);_pc.set(p.leg);a.iLeg.setXYZ(i,_pc.r,_pc.g,_pc.b);_pc.set(p.hair);a.iHair.setXYZ(i,_pc.r,_pc.g,_pc.b);a.iMisc.setXYZW(i,p.skin,p.phase,stride,pose);}
+function putPerson(m,i,p,x,y,z,yaw,stride,pose){if(!m)return;_pm4.compose(_pv.set(x,y,z),_pq.setFromAxisAngle(_pY,yaw),_ps.setScalar(p.size*(p.kind?(p.va||(p.va=variety(p))).s:1)));m.setMatrixAt(i,_pm4);const a=m.geometry.attributes,W_=m.who||(m.who=[]),q=W_[i]||(W_[i]={});
+  /* their shape and colours only go over when it's somebody new in this place, or they've changed */
+  if(q.p!==p||q.t!==p.top||q.l!==p.leg||q.h!==p.hair||q.v!==p.va){q.p=p;q.t=p.top;q.l=p.leg;q.h=p.hair;q.v=p.va;if(p.kind)a.iVar.setXYZW(i,p.va.x,p.va.y,p.va.z,p.va.w);
+    _pc.set(p.top);a.iTop.setXYZ(i,_pc.r,_pc.g,_pc.b);_pc.set(p.leg);a.iLeg.setXYZ(i,_pc.r,_pc.g,_pc.b);_pc.set(p.hair);a.iHair.setXYZ(i,_pc.r,_pc.g,_pc.b);a.iVar.needsUpdate=a.iTop.needsUpdate=a.iLeg.needsUpdate=a.iHair.needsUpdate=true;}
+  a.iMisc.setXYZW(i,p.skin,p.phase,stride,pose);}
 /* people who stay put (indoors): list of {x,y,z,yaw,pose,...looks} in the group's own space.
    hrs: they go home for the night, all but the staff, anybody behind a counter, and whoever has `stay` (they're solid). Nobody's seen to go: only while you're elsewhere */
 const STAYERS=[];let _stI=0,_stT=0;
@@ -386,7 +389,7 @@ function updatePeople(dt,live){
     const sp=w.v*w.amp*w.sl;w.phase+=sp*dt*4.1;if(!(w.ed>1.2))w.s+=sp*dt*w.dir;
     const ins=cornerInset(w.e,w.dir>0)+(w.lane>0?w.lane:0);if(!w.xg&&!w.xing&&(w.dir>0?w.s>w.e.s1-ins:w.s<w.e.s0+ins))turnCorner(w);
     /* another road cutting across the pavement: turn back rather than step into it */
-    if(go&&!w.xing){const a=roadPointAt(w.e.r,clamp(w.s+w.dir*1.4,w.e.s0,w.e.s1)),u=w.side*(w.e.r.half+w.lane);if(inOtherRoad(sideX(a,u),sideZ(a,u),w.e.r,a.y)){if(inOtherRoad(w.x,w.z,w.e.r,w.y)&&(w.jam=(w.jam||0)+1)>40)w.on=false;w.dir=-w.dir;w.s+=w.dir*1.4;}}
+    if(go&&!w.xing&&(w.rt=(w.rt||0)-dt)<=0){w.rt=far?.35:.12;const a=roadPointAt(w.e.r,clamp(w.s+w.dir*1.4,w.e.s0,w.e.s1)),u=w.side*(w.e.r.half+w.lane);if(inOtherRoad(sideX(a,u),sideZ(a,u),w.e.r,a.y)){if(inOtherRoad(w.x,w.z,w.e.r,w.y)&&(w.jam=(w.jam||0)+1)>12)w.on=false;w.dir=-w.dir;w.s+=w.dir*1.4;}}
     if(w.turned>0&&(w.turned-=dt)<=0)w.turned=0;if(go&&!w.xing&&(w.dgT-=dt)<=0){w.dgT=(.30+.12*w.look)*(far?5:1);if(!far||w.dgG)walkAhead(w);}w.dg+=clamp((w.dgG||0)-w.dg,-dt*.9,dt*.9);
     const q=roadPointAt(w.e.r,w.s),o=walkOff(w,w.dg),tx=sideX(q,o),tz=sideZ(q,o),ex=tx-w.x,ez=tz-w.z,ed=Math.hypot(ex,ez);w.ed=ed;if(ed<1)w.xing=0;
     if(w.leap<=0&&go){const m=Math.min(ed,Math.max(sp*(ed>1.2?1:1.35),.01)*dt+(ed>6&&!w.xing&&(far||pplFill)?ed*.5:0));if(ed>1e-4){w.x+=ex/ed*m;w.z+=ez/ed*m;}
@@ -401,7 +404,7 @@ function updatePeople(dt,live){
   if(pplFill)pplFill=false;P.oiT=(P.oiT||0)-dt;
   const sk=Math.floor(x/250)+','+Math.floor(z/250);if(sk!==sitKey){sitKey=sk;findSitters(x,z);}
   for(const s of sitters){s.on=false;if(s.when>day*(1-W.rain*1.6)||Math.abs(s.x-x)>170||Math.abs(s.z-z)>170||n[s.kind]>=PN+59||satOn(s.x,s.z))continue;s.on=true;putPerson(OUT[s.kind],n[s.kind]++,s,s.x,s.y,s.z,s.yaw,0,s.pose);}
-  for(const k in OUT){const m=OUT[k];m.count=n[k];m.instanceMatrix.needsUpdate=true;for(const a of['iTop','iLeg','iHair','iMisc','iVar'])m.geometry.attributes[a].needsUpdate=true;}
+  for(const k in OUT){const m=OUT[k];m.count=n[k];m.instanceMatrix.needsUpdate=true;m.geometry.attributes.iMisc.needsUpdate=true;}
   blobs.count=ns;blobs.instanceMatrix.needsUpdate=true;
   dogs.count=nd;dogs.instanceMatrix.needsUpdate=true;for(const a of['iTop','iLeg','iHair','iMisc'])dogs.geometry.attributes[a].needsUpdate=true;
   umbs.count=nu;umbs.instanceMatrix.needsUpdate=true;if(umbs.instanceColor)umbs.instanceColor.needsUpdate=true;
