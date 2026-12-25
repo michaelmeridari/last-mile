@@ -53,7 +53,7 @@ function ttHouse(b,B){const r=mulberry(Math.floor(B.seed*1e6)+1),sd=B.seed,col=T
   if(r()<.45){TTK.ring(b,W,W,.56,yl,col,1,sd);TTK.ring(b,p(.03),p(.03),yl,yl+.36,0xffffff,2,(sd*3.1)%1,0,1);TTK.ring(b,W,W,yl+.36,yb,col,1,sd);}else TTK.ring(b,W,W,.56,yb,col,1,sd);
   TTK.ring(b,p(.03),p(.03),yb,yb+hb,0xffffff,2,sd,0,1);TTK.ring(b,W,W,yb+hb,H,col,1,sd);
   /* door and windows */
-  const z=HD+.0,cl=TTCOL.cloth[Math.floor(r()*6)],dx=rd?0:(r()-.5)*(HW*2-R*2-2.2)*.7;TTK.box(b,dx-.85,-.5,z-.1,dx+.85,.02,z+.75,0xa07a58);TTK.hole(b,dx,.03,z,1.05,2.12,fr,(sd*7)%1,cl);
+  const z=HD+.0,cl=TTCOL.cloth[Math.floor(r()*6)],dx=rd?0:(r()-.5)*(HW*2-R*2-2.2)*.7;TTK.box(b,dx-.85,-.5,z-.1,dx+.85,.02,z+.75,0xa07a58);TTK.hole(b,dx,.03,z+.08,1.05,2.12,fr,(sd*7)%1,cl);
   if(!rd){const spots=[-HW+R+.75,HW-R-.75].filter(x=>Math.abs(x-dx)>1.5);for(const x of spots)TTK.hole(b,x,1.55,z,.8,.62,fr,(sd*11+x)%1);if(B.fl>1)for(const x of[-HW*.5,0,HW*.5])TTK.hole(b,x,3.95,z,.72,.8,fr,(sd*5+x*.3+9)%1);
     /* the sides and the back: the same thing turned round */
     const m0=b.m,side=(rot,D,L)=>{b.m=null;const s=Math.sin(rot),c=Math.cos(rot);b.m={x:m0?m0.x:0,y:m0?m0.y:0,z:m0?m0.z:0,co:(m0?m0.co:1)*c-(m0?m0.si:0)*s,si:(m0?m0.si:0)*c+(m0?m0.co:1)*s};for(const x of L)TTK.hole(b,x,1.6,D,.7,.6,fr,(sd*17+x+rot)%1);b.m=m0;};side(Math.PI/2,HW,r()<.7?[0]:[-HD*.4,HD*.4]);side(-Math.PI/2,HW,[HD*.2]);side(Math.PI,HD,[-HW*.4,HW*.35]);}
