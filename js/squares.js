@@ -226,7 +226,7 @@ const SQDO={ald:{at:[0,3.6],r:1.5,p:'E: Press the button',f(S){sqAct(S,1);toast(
   lan:{at:[0,3.9],r:1.9,p:'E: Send up a lantern',f(S){if((SQT.sky||[]).length>7)return toast('Let those get clear','There\'s a queue for the sky');sfx('curtain',.35);sqAct(S,1);toast(...pick([['Up it goes','You watch until you aren\'t sure which one is yours'],['It hesitates','Then it doesn\'t'],['Off it goes','Over the palace wall, which nobody else is allowed to do']]));}}};
 /* what everybody on the square sees and hears, whoever did it. a: 1 the midwinter thing, 2 the bandstand */
 /* 3 and up belong to a festival (js/newyear.js). who: the rider it was, or nothing for you */
-function sqEffect(S,a,who){if(!S.built&&!S.g&&!S.asked)return;if(a===2)return sqTune(S,1);if(a>2)return nyDo(S,a,who||null);const k=S.k;
+function sqEffect(S,a,who){if(!S.built&&!S.g&&!S.asked)return;if(a===2)return sqTune(S,1);if(a>6)return feDo(S,a,who||null);if(a>2)return nyDo(S,a,who||null);const k=S.k;
   if(k==='ald'){SQT.surge=9;sqTune(S,1);}else if(k==='hal')SQT.surge=4;else if(k==='tav'){SQT.flare=6;const[x,z]=SQS.W(S,14,0);sfxAt('stove-loop',.4,x,S.Y+1,z);}
   else if(k==='var'){const[x,z]=SQS.W(S,14,-1.2);sfxAt('mine-bell',.5,x,S.Y+1.6,z);}
   else if(k==='por'){if(S.lampM)S.lampM.count=Math.min(24,SQT.lamps||0);}
@@ -240,15 +240,15 @@ const SQSAID={ald:'pressed the button',var:'rang the wishing bell',por:'lit a la
   s.SQ=SQN.tx||(q&&SQT.lamps&&Math.hypot(q.x-bodyX(),q.z-bodyZ())<160?[i,0,0,SQT.lamps]:null);return s;};}
 function sqHeard(){for(const[id,s]of COOP.peers){const v=s.raw&&s.raw.SQ;if(!Array.isArray(v))continue;const S=SQUARES[v[0]];if(!S||!Number.isInteger(v[2]))continue;
     if(S.k==='por'&&Number.isInteger(v[3])&&v[3]>(SQT.lamps||0)&&v[3]<=24){SQT.lamps=v[3];if(S.lampM)S.lampM.count=v[3];}
-    const was=SQN.seen.get(id);if(!v[1]||was===v[2])continue;SQN.seen.set(id,v[2]);if(!started||Math.hypot(S.x-bodyX(),S.z-bodyZ())>220||!(v[1]>=1&&v[1]<=6))continue;
-    sqEffect(S,v[1],s);if(performance.now()-SQN.said>5000){SQN.said=performance.now();toast(s.name,v[1]===2?'is conducting':NYSAID[v[1]]||SQSAID[S.k]);}}
+    const was=SQN.seen.get(id);if(!v[1]||was===v[2])continue;SQN.seen.set(id,v[2]);if(!started||Math.hypot(S.x-bodyX(),S.z-bodyZ())>220||!(v[1]>=1&&v[1]<=9))continue;
+    sqEffect(S,v[1],s);if(performance.now()-SQN.said>5000){SQN.said=performance.now();toast(s.name,v[1]===2?'is conducting':NYSAID[v[1]]||FESAID[v[1]]||SQSAID[S.k]);}}
   for(const id of SQN.seen.keys())if(!COOP.peers.has(id))SQN.seen.delete(id);}
 {const f=squareTick;squareTick=function(dt,live){f(dt,live);sqHeard();};}
 let _sqSky=null;const sqSkyG=()=>{if(!_sqSky){const p=new GB();p.tube([0,-.30,0],[0,.18,0],.20,.27,10,0xffa050);p.tube([0,.18,0],[0,.36,0],.27,.10,10,0xffb870,true);p.tube([0,-.33,0],[0,-.30,0],.205,.205,10,0x8a4a20);_sqSky=p.build();}return _sqSky;};
 /* a few bars, on bells, invented for the occasion. notes: [step up from the first, beats]. Only at midwinter, or if you ask for it */
 const SQTUNE={ald:[261.6,.30,[[0,1],[4,1],[7,1],[12,2],[11,1],[9,1],[7,2],[5,1],[9,1],[7,1],[4,2],[2,1],[4,1],[0,3]]],var:[293.7,.34,[[0,1.5],[2,.5],[4,1],[7,1],[9,1],[7,2],[4,1.5],[5,.5],[4,1],[2,1],[-3,1],[0,3]]],por:[246.9,.26,[[0,1],[3,1],[7,1],[8,1],[7,1],[3,1],[5,1],[3,1],[2,1],[0,3],[7,1],[12,2],[10,1],[8,1],[7,3]]],
   hal:[220,.24,[[0,1],[7,.5],[7,.5],[5,1],[9,1],[7,.5],[5,.5],[2,1],[0,1],[12,1],[9,.5],[7,.5],[5,1],[0,2]]],tav:[196,.42,[[0,2],[7,1],[5,1],[3,1],[5,2],[0,1],[-2,1],[0,1],[3,2],[0,3]]],lan:[329.6,.44,[[0,1.5],[2,.5],[4,1],[7,2],[9,1],[7,1],[4,2],[2,1],[4,.5],[2,.5],[0,3]]]};
-function sqTune(S,v){if(typeof synTone!=='function'||performance.now()<(S.playing||0))return;const[f,b,N]=SQTUNE[S.k],[x,z]=SQS.W(S,...(SQL[S.k].T)),at=[x,S.Y+3,z];let t=.05;for(const[n,k]of N){const q=f*2**(n/12);synTone(q*2,q*2,b*k*1.5,.075*(v||.6),'sine',at,t);synTone(q*4,q*4,b*k*.7,.022*(v||.6),'triangle',at,t);if(k>=1.5)synTone(q,q,b*k*1.6,.045*(v||.6),'sine',at,t);t+=b*k;}S.playing=performance.now()+t*1000+400;}
+function sqTune(S,v){if(typeof synTone!=='function'||performance.now()<(S.playing||0))return;const[f,b,N]=S.tune||SQTUNE[S.k],[x,z]=SQS.W(S,...(SQL[S.k].T)),at=[x,S.Y+3,z];let t=.05;for(const[n,k]of N){const q=f*2**(n/12);synTone(q*2,q*2,b*k*1.5,.075*(v||.6),'sine',at,t);synTone(q*4,q*4,b*k*.7,.022*(v||.6),'triangle',at,t);if(k>=1.5)synTone(q,q,b*k*1.6,.045*(v||.6),'sine',at,t);t+=b*k;}S.playing=performance.now()+t*1000+400;}
 
 /* ================= putting one up ================= */
 /* the paving of the two we made, and the way in to them, with a kerb round it */
@@ -273,22 +273,22 @@ function*sqBuild(S){const L=SQL[S.k],b=new GB(),l=new GB(),g=S.g=new THREE.Group
   {const D=SQDO[S.k],[x,z]=[L.T[0]+D.at[0],L.T[1]+D.at[1]];sqSpot(S,x,z,D.r,()=>S.season&&S.season.k==='winter'?D.p:'',()=>{if(S.season&&S.season.k==='winter')D.f(S);});}
   sqFolk(S,g);yield;yield*sqDress(S);S.ok=true;SITS.t=0;sitKey='';}
 /* take down what's up, and put up what's due */
-function*sqDress(S){const s=seasonNow(),b=new GB(),l=new GB(),g=new THREE.Group();S.busy=true;SQDRESS[s.dress](S,b,l,g);yield;
+function*sqDress(S){const s=seasonNow(),b=new GB(),l=new GB(),g=new THREE.Group(),ev=seaEvent(),fe=ev&&FEST[ev.dress]?ev:null;S.busy=true;feDown(S);(fe&&SQDRESS[ev.dress]||SQDRESS[s.dress])(S,b,l,g);yield;
   for(const[q,m]of[[b,sqMat],[l,sqGlow]])if(q.k){const M=new THREE.Mesh(q.build(),m);if(m===sqMat)M.castShadow=GFX.q>=1;g.add(M);yield;}
-  if(s.k==='winter'){const[x,z]=SQL[S.k].T,m=S.k==='hal'?.8:1;sqPools(g,[[x,z,1.5],[x,z,.95],...[[0,0,1.25],[0,14,1.0],[-14,-3,1.0],[-24,9,.9],[24,9,.9],[0,-13,.9]].map(([a,c,k])=>[a*m,c*(S.k==='hal'?.5:1),k*m])]);}
+  if(s.k==='winter'||fe){const[x,z]=SQL[S.k].T,m=S.k==='hal'?.8:1;sqPools(g,[...(fe?[[x,z,S.k==='hal'?.8:1.4]]:[[x,z,1.5],[x,z,.95]]),...[[0,0,1.25],[0,14,1.0],[-14,-3,1.0],[-24,9,.9],[24,9,.9],[0,-13,.9]].map(([a,c,k])=>[a*m,c*(S.k==='hal'?.5:1),k*m*(fe&&S.k==='hal'?.6:1)])]);}
   if(S.k==='por'&&s.k==='winter'){/* the lamps you light yourself, along the edge of the trestles */const p=new GB();p.tube([0,0,0],[0,.10,0],.05,.06,8,0xffb050,true);const im=S.lampM=new THREE.InstancedMesh(p.build(),sqGlow,24);im.frustumCulled=false;for(let i=0;i<24;i++){const a=(i%12)/12*7.4-3.7,v=i<12?1.75:2.0,x=SQL.por.T[0]+a*Math.cos(.32)+v*Math.sin(.32),z=SQL.por.T[1]-a*Math.sin(.32)+v*Math.cos(.32);im.setMatrixAt(i,new THREE.Matrix4().setPosition(x,.01,z));}im.count=Math.min(24,SQT.lamps||0);g.add(im);}
   if(S.dg){S.g.remove(S.dg);S.dg.traverse(o=>{if(o.geometry&&o.geometry!==poolG)o.geometry.dispose();POOLS.delete(o);const i=FIRES.indexOf(o);if(i>=0)FIRES.splice(i,1);});}S.dg=g;if(s.k!=='winter'||S.k!=='tav')S.fire=null;S.g.add(g);
-  const M=S.paper.material,t=sqBoardTex(S,s);t.anisotropy=4;if(M.map)M.map.dispose();M.map=M.emissiveMap=t;M.needsUpdate=true;S.season=s;S.busy=false;}
+  const M=S.paper.material,t=sqBoardTex(S,s);t.anisotropy=4;if(M.map)M.map.dispose();M.map=M.emissiveMap=t;M.needsUpdate=true;S.season=s;if(fe)yield*feBuild(S,g,fe);S.busy=false;}
 
 /* ---- people ---- */
 function sqFolk(S,g){const r=mulberry(Math.floor(S.x)+7),L=SQL[S.k],list=S.staff.map(o=>look(r,{...o,size:1}));
   /* a few standing about, looking at whatever it is, talking */const T=L.T;for(const[x,z,p]of[[T[0]-3.6,T[1]+3.4,0],[T[0]-4.2,T[1]+2.6,4],[T[0]+4.4,T[1]+2.4,1],[T[0]+1.9,T[1]+5.4,0]])list.push(look(r,{x,z,yaw:Math.atan2(-(T[0]-x),-(T[1]-z))+(p===4?.9:0),pose:p}));
   for(const i of L.hot){const q=L.stalls[i],rot=q[2]||0;for(const[u,v]of[[-.7,2.5],[.95,3.1]])list.push(look(r,{x:q[0]+u*Math.cos(rot)+v*Math.sin(rot),z:q[1]-u*Math.sin(rot)+v*Math.cos(rot),yaw:rot+(v>3?.5:0),pose:v>3?1:0}));}
-  const G=S.folk=new THREE.Group();standing(list,G,false);g.add(G);
+  S.still=list.map(p=>({x:p.x,z:p.z}));const G=S.folk=new THREE.Group();standing(list,G,false);g.add(G);
   /* and a few going round. Where each has got to comes from the clock, so it's the same for both of you */
   const n=S.k==='hal'?4:9;S.str=[];const by={};for(let i=0;i<n;i++){const p=look(r,{});p.off=i/n+r()*.05;p.v=(r()<.5?-1:1)*(1.0+r()*.35);p.w=(r()-.5)*1.5;(by[p.kind]=by[p.kind]||[]).push(p);S.str.push(p);}for(const k in by){const m=crowd(BODY[k],pplMat,by[k].length);m.count=by[k].length;g.add(m);by[k].forEach((p,i)=>{p.m=m;p.i=i;});}S.crowds=[...new Set(S.str.map(p=>p.m))];}
 function sqStroll(S){const[cx,cz,A,B]=SQL[S.k].walk,L=6.2832*Math.sqrt((A*A+B*B)/2),t=(W.day*24+W.hour)*40,[fx,fz]=SQS.loc(S,FT.x,FT.z),nt=W.hour>22.5||W.hour<6.5;for(const p of S.str){const a=((p.off+p.v*t/L)%1+1)%1*6.2832,a2=a+Math.sign(p.v)*.05,q=(b,w)=>[cx+Math.cos(b)*(A+w),cz+Math.sin(b)*(B+w)];let[x,z]=q(a,p.w);const[X,Z]=q(a2,p.w);
-    /* they go round you */if(P.foot){const dx=x-fx,dz=z-fz,d=Math.hypot(dx,dz)||1;if(d<1.5){x+=dx/d*(1.5-d);z+=dz/d*(1.5-d);}}
+    /* round whoever's standing about, and round you */[x,z]=feStep(S,x,z,.85);if(P.foot){const dx=x-fx,dz=z-fz,d=Math.hypot(dx,dz)||1;if(d<1.5){x+=dx/d*(1.5-d);z+=dz/d*(1.5-d);}}
     if(nt&&p.off>.4)putPerson(p.m,p.i,p,0,-50,0,0,0,0);else{p.phase=Math.abs(p.v)*t*4.1%6283.2;putPerson(p.m,p.i,p,x,0,z,Math.atan2(-(X-x),-(Z-z)),1,0);}}
   for(const m of S.crowds){m.instanceMatrix.needsUpdate=true;m.geometry.attributes.iMisc.needsUpdate=true;}}
 
@@ -301,7 +301,7 @@ function squareTick(dt,live){const x=bodyX(),z=bodyZ();if((SQT.t-=dt)<=0){SQT.t=
   if(SQT.sky)for(let i=SQT.sky.length-1;i>=0;i--){const q=SQT.sky[i];q.t+=dt;const h=q.t<1.2?q.t*q.t*.5:.72+(q.t-1.2)*1.25;q.m.position.y+=((S=>S)(h)-(q.h||0));q.h=h;q.m.position.x+=dt*(.35+.25*Math.sin(q.t*.4+q.a))*Math.min(1,q.t*.2);q.m.position.z-=dt*.3*Math.min(1,q.t*.15);q.m.rotation.z=.07*Math.sin(q.t*.9+q.a);if(q.t>70){scene.remove(q.m);SQT.sky.splice(i,1);}}
   const S=SQT.near;if(!S)return;if(SQT.lit!==S){SQT.lit=S;const[a,c]=SQS.W(S,...SQL[S.k].T);SQU.uP.set(a,S.Y+3.5,c);}const[u,v]=SQS.loc(S,x,z),d=Math.hypot(u,v);sqStroll(S);const win=S.season&&S.season.k==='winter';
   if(S.fire){SQT.flare=Math.max(0,(SQT.flare||0)-dt);const k=1+.35*Math.min(1,SQT.flare);S.fire.scale.set(k,k*(1+.03*Math.sin(FX.time.value*7)),k);const e=Math.hypot(u-SQL.tav.T[0],v-SQL.tav.T[1]);if(live&&P.foot&&e<10)P.warm=Math.min(100,P.warm+dt*2.4*(1-e/14));}
-  if(live&&win&&d<48&&(S.mt=(S.mt??4)-dt)<=0){S.mt=26+Math.random()*16;if(!P.inside)sqTune(S,.5);}
+  if(live&&(win||S.fe)&&d<48&&(S.mt=(S.mt??4)-dt)<=0){S.mt=26+Math.random()*16;if(!P.inside)sqTune(S,.5);}
   if(live&&MSG.way&&MSG.way===S.way&&d<30&&(P.foot||P.v<4)){clearWay();toast(S.name,sqNews(S,seasonNow())[0]);}}
 {const f=updateTrails;updateTrails=function(dt,live){f(dt,live);squareTick(dt,live);};}
 

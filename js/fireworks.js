@@ -15,7 +15,7 @@ const FWORK={S:null,m:null,t:0,slot:[],n:0,light:[],L:new THREE.Color(0,0,0),ban
 const FWS=26,FWP=420,FWX=900,FWR=300,FWN=FWS*FWP+FWX+FWR;      /* slots, points in one, then things that go on and on, then sparks from a hand */
 function fwMake(){const g=new THREE.BufferGeometry(),A=(n,k)=>{const a=new THREE.BufferAttribute(new Float32Array(FWN*k),k);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,a);return a;};FWORK.a=[A('aO',4),A('aV',4),A('aC',4),A('aK',4),A('aD',3)];g.setAttribute('position',FWORK.a[4]);FWORK.a[0].array.fill(1e6);for(const a of FWORK.a)a.lo=1e9;
   const U=FWORK.u={uT:{value:0},uPx:{value:600},uDay:{value:0},uCalm:{value:0},uFar:{value:0},uW:{value:new THREE.Vector3()},uG:{value:new THREE.Color()}};
-  const m=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
+  const mk=D=>new THREE.ShaderMaterial({defines:D,uniforms:U,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
     /* aO where it starts and when; aV which way and how long it lasts; aC colour and size; aK how far behind the star in front, drag, fall, kind; aD the colour it turns */
     vertexShader:`attribute vec4 aO,aV,aC,aK;attribute vec3 aD;uniform float uT,uPx,uDay,uCalm,uFar;uniform vec3 uW;varying vec4 vC;varying float vK;
     void main(){float k=floor(aK.w+.5),a=uT-aO.w-aK.x,L=aV.w;vK=k;bool on=a>=0.&&a<L;
@@ -23,7 +23,13 @@ function fwMake(){const g=new THREE.BufferGeometry(),A=(n,k)=>{const a=new THREE
       if(!on){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vC=vec4(0.);return;}
       float t=a/L,d=aK.y,e=d>.001?(1.-exp(-d*a))/d:a;vec3 p=aO.xyz+aV.xyz*e;p.y-=aK.z*(d>.001?(a-e)/d:.5*a*a);float h=fract(aO.w*7.31+aV.x*3.7+aV.z*1.9);
       if(k==1.)p+=uW*a*a*.12;if(k==2.)p.xz+=vec2(sin(a*2.3+h*40.),cos(a*1.9+h*70.))*.34;
-      vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;float z=max(-v.z,.3),s=aC.w*uPx/z*(1.+uFar*.5);vec3 c=aC.rgb;float f=1.,q=0.;
+      vec4 v=modelViewMatrix*vec4(p,1.);float z=max(-v.z,.3);
+#ifdef MIRROR
+      /* on the sea: where a line from your eye to the same thing upside down goes through the surface. Whatever's in front of that hides it, as it should */
+      vec3 wp=(modelMatrix*vec4(p,1.)).xyz,ey=cameraPosition;if(!(k==0.||k==3.||k==5.)||ey.y<.5||wp.y<0.){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vC=vec4(0.);return;}
+      vec3 q3=vec3(wp.x,-wp.y,wp.z);float u=ey.y/(ey.y-q3.y);vec2 w2=q3.xz-ey.xz;q3=mix(ey,q3,u);z=length(w2);q3.xz+=w2*u*(.05*sin(uT*2.1+h*50.)+.03*sin(uT*3.7+h*90.));q3.y=.3;v=viewMatrix*vec4(q3,1.);
+#endif
+      gl_Position=projectionMatrix*v;float s=aC.w*uPx/z*(1.+uFar*.5);vec3 c=aC.rgb;float f=1.,q=0.;
       if(k==0.||k==5.){c=mix(aC.rgb,aD,.8*smoothstep(.25,.75,t))*(1.45+1.7*exp(-a*4.5));s*=1.55;f=pow(1.-t,1.1);if(k==5.)f*=mix(.45+.55*sin(uT*(9.+7.*h)+h*60.),.7,uCalm);q=uDay*.85;}
       else if(k==1.){s*=.35+1.5*sqrt(t);f=smoothstep(0.,.08,t)*pow(1.-t,1.6);q=1.;}
       else if(k==2.){f=smoothstep(1.,.85,t);q=1.;c*=.62+.38*sin(a*7.+h*30.);}
@@ -31,14 +37,18 @@ function fwMake(){const g=new THREE.BufferGeometry(),A=(n,k)=>{const a=new THREE
       else if(k==4.){f=smoothstep(0.,.16,t)*pow(1.-t,2.)*(1.-uCalm);}
       else if(k==7.){f=1.-t*t;q=1.;}
       else if(k==6.){f=.9+.1*sin(uT*2.+h*20.);}
-      float lo=k==0.||k==5.?1.7+uFar*1.5:1.7;if(s<lo){f*=max(.25+.5*uFar,s/lo);s=lo;}gl_PointSize=min(s,k==1.||k==4.?240.:64.);vC=vec4(c*f,q*f);}`,
+      float lo=k==0.||k==5.?1.7+uFar*1.5:1.7;if(s<lo){f*=max(.25+.5*uFar,s/lo);s=lo;}
+#ifdef MIRROR
+      f*=.42;q=0.;s*=1.25;
+#endif
+      gl_PointSize=min(s,k==1.||k==4.?240.:64.);vC=vec4(c*f,q*f);}`,
     fragmentShader:`uniform float uDay;uniform vec3 uG;varying vec4 vC;varying float vK;
     void main(){vec2 d=gl_PointCoord-.5;float r=length(d)*2.;if(r>1.)discard;
       if(vK>.5&&vK<1.5){float a=vC.a*(1.-r*r)*(1.-r*r)*.20;vec3 c=mix(vec3(.018,.019,.028)+uG*.42,vC.rgb*.55+.36,uDay);gl_FragColor=vec4(c*a,a);return;}
       if(vK>1.5&&vK<2.5){if(max(abs(d.x),abs(d.y)*1.6)>.42)discard;gl_FragColor=vec4(vC.rgb*mix(.66,1.,uDay),1.)*vC.a;return;}
       if(vK>6.5){float a=vC.a*(1.-r*r)*.75;gl_FragColor=vec4(vC.rgb*mix(.6,1.,uDay)*a,a);return;}
       float g=.85*exp(-r*r*4.0)+.9*exp(-r*r*22.);if(vK>3.5&&vK<4.5)g=pow(1.-r,2.)*.16;gl_FragColor=vec4(vC.rgb*g,vC.a*g);}`});
-  FWORK.m=new THREE.Points(g,m);FWORK.m.frustumCulled=false;FWORK.m.renderOrder=7;FWORK.m.visible=false;scene.add(FWORK.m);}
+  FWORK.m=new THREE.Points(g,mk({}));FWORK.r=new THREE.Points(g,mk({MIRROR:1}));FWORK.r.frustumCulled=false;FWORK.r.renderOrder=6;FWORK.r.visible=false;FWORK.m.add(FWORK.r);FWORK.m.frustumCulled=false;FWORK.m.renderOrder=7;FWORK.m.visible=false;scene.add(FWORK.m);}
 let _fwi=0,_fwe=0;
 function fwPut(ox,oy,oz,t0,vx,vy,vz,L,c,size,lag,drag,fall,kind,c2,dim){if(_fwi>=_fwe)return;const i=_fwi++,A=FWORK.a,d=dim===undefined?1:dim;let a=A[0].array,k=i*4;a[k]=ox;a[k+1]=oy;a[k+2]=oz;a[k+3]=t0;a=A[1].array;a[k]=vx;a[k+1]=vy;a[k+2]=vz;a[k+3]=L;a=A[2].array;a[k]=c.r*d;a[k+1]=c.g*d;a[k+2]=c.b*d;a[k+3]=size;a=A[3].array;a[k]=lag;a[k+1]=drag;a[k+2]=fall;a[k+3]=kind;a=A[4].array;k=i*3;const e=c2||c;a[k]=e.r*d;a[k+1]=e.g*d;a[k+2]=e.b*d;}
 /* write to points a to b through f, and leave whatever it didn't use dark */
@@ -94,7 +104,7 @@ const _fcW=new THREE.Color(1,1,1),fwC=h=>{const c=new THREE.Color(h);return c;};
 /* a bottle: froth and one cork. p in the square's space, t when */
 function fwSpray(p,t,seed){const r=mulberry(seed||7);_fwc.setRGB(1,.96,.84);fwSlot(t+2.6,()=>{for(let i=0;i<170;i++){const a=r()*6.2832,s=.10+r()*.42,v=3.4+r()*3.6;fwPut(p[0],p[1],p[2],t+Math.pow(r(),1.7)*1.3,Math.cos(a)*s*v,v,Math.sin(a)*s*v,.7+r()*.8,_fwc,.022+r()*.022,0,.5,9.8,7,_fwc);}_fwc.setRGB(.72,.50,.30);fwPut(p[0],p[1],p[2],t,(r()-.5)*3,12.5,(r()-.5)*3,2.5,_fwc,.055,0,.12,9.8,2,_fwc);});}
 /* paper coming down over everybody. cs: colours; w,d how wide */
-function fwPaper(t,cs,w,d,seed){const r=mulberry(seed||5),C=cs.map(fwC);for(let q=0;q<(GFX.q?2:1);q++)fwSlot(t+15,()=>{for(let i=0;i<FWP;i++){const c=C[Math.floor(r()*C.length)];fwPut((r()*2-1)*w,9+r()*6,(r()*2-1)*d,t+r()*5,(r()-.5)*2.4,.5-r(),(r()-.5)*2.4,7.5+r()*2.5,c,.10+r()*.06,0,1.5,1.9,2,c);}});}
+function fwPaper(t,cs,w,d,seed,cx,cz){const r=mulberry(seed||5),C=cs.map(fwC);for(let q=0;q<(GFX.q?2:1);q++)fwSlot(t+15,()=>{for(let i=0;i<FWP;i++){const c=C[Math.floor(r()*C.length)];fwPut((cx||0)+(r()*2-1)*w,9+r()*6,(cz||0)+(r()*2-1)*d,t+r()*5,(r()-.5)*2.4,.5-r(),(r()-.5)*2.4,7.5+r()*2.5,c,.10+r()*.06,0,1.5,1.9,2,c);}});}
 /* the things that go on and on: sparklers at places p, and steady glows. t0,t1 when */
 function fwEmbers(sp,gl){fwWrite(FWS*FWP,FWS*FWP+FWX,()=>{for(const q of sp){const r=mulberry(Math.floor(q.p[0]*91+q.p[2]*17));for(let i=0;i<64;i++){const d=fwDir(i,64,r()*6),v=.5+r()*1.7;_fwc.setRGB(q.t1-q.t0,0,0);fwPut(q.p[0],q.p[1],q.p[2],q.t0,d[0]*v,d[1]*v+.3,d[2]*v,.16+r()*.16,_fcW,.050,r(),1.2,2.2,3,_fwc);}fwPut(q.p[0],q.p[1],q.p[2],q.t0,0,0,0,q.t1-q.t0,_fcS,.75,0,0,0,6,_fcS,.8);}
     for(const q of gl){const c=fwC(q.c);fwPut(q.p[0],q.p[1],q.p[2],q.t0,0,0,0,q.t1-q.t0,c,q.r||.9,0,0,0,6,c,.55);}});}
@@ -117,6 +127,7 @@ const _fwA=new THREE.Color(),_fwH=new THREE.Color();
 function fwTick(dt,t,live){const U=FWORK.u,night=FX.night.value;U.uT.value=t;U.uDay.value=1-smooth(.35,.85,night);U.uCalm.value=FWORK.calm?1:0;U.uPx.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));U.uW.value.set(Math.sin(FX.time.value*.02)*.8+.7,.05,.5);
   const S=FWORK.S,x=bodyX(),z=bodyZ(),e=camera.matrixWorld.elements;let r=0,g=0,b=0;const D=Math.hypot(S.x-x,S.z-z);
   /* seen from a long way off they'd be a few dots over the roofs, so they're drawn bigger the further you are, the way you remember them */U.uFar.value=smooth(350,2600,D);FWORK.m.scale.setScalar(1+1.5*U.uFar.value);FWORK.m.updateMatrixWorld(true);
+  /* and in the water, where there's water: one more draw of the same points */FWORK.r.visible=S.k==='por'&&D<2200&&GFX.q>0&&night>.3;
   for(let i=FWORK.light.length-1;i>=0;i--){const q=FWORK.light[i],a=t-q.t;if(a>4){FWORK.light.splice(i,1);continue;}if(a<0)continue;const k=q.k*Math.min(1,a/.22)*Math.exp(-Math.max(0,a-.2)/1.05);r+=q.c.r*k;g+=q.c.g*k;b+=q.c.b*k;}
   /* never more than a soft glow, and it takes its time either way */const m=Math.max(r,g,b,1e-6),cap=Math.min(1,.95/m)*(FWORK.calm?.4:1),w=1-Math.exp(-(dt||.016)/(FWORK.calm?1.1:.20));_fwA.setRGB(r*cap,g*cap,b*cap);FWORK.L.lerp(_fwA,w);U.uG.value.copy(FWORK.L);FWORK.lit=1/(1+Math.pow(D/330,2));
   for(let i=FWORK.bang.length-1;i>=0;i--){const q=FWORK.bang[i],[X,Z]=SQS.W(S,q.x,q.z),dx=X-e[12],dz=Z-e[14],d=Math.hypot(dx,dz,q.y);if(t<q.t+d/343)continue;FWORK.bang.splice(i,1);if(live&&t-q.t-d/343<.4&&d<4200)fwBoom(d,(dx*e[0]+dz*e[2])/(Math.hypot(dx,dz)||1),q);}

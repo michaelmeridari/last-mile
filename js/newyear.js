@@ -79,7 +79,7 @@ function nyTable(b,l,S){const[x,z,rot]=NYP[S.k].tb,C=SQC[S.k],W=1.9;b.at(x,0,z,r
 
 /* ================= people ================= */
 /* where somebody could stand: clear of everything that's solid, on the paving, and off the path the strollers take */
-function nySpots(S,r,n){const Q=NYP[S.k],[a,b,c,d]=Q.box,w=SQL[S.k].walk,out=[];for(let i=0;i<1600&&out.length<n;i++){const x=lerp(a,b,(r()+r())/2),z=lerp(c,d,(r()+r())/2),e=Math.hypot((x-w[0])/w[2],(z-w[1])/w[3]);if(Math.abs(e-1)<.07||Math.hypot(x-Q.tb[0],z-Q.tb[1])<2.5||out.some(q=>Math.hypot(q[0]-x,q[1]-z)<.95))continue;const[X,Z]=SQS.W(S,x,z);if(collideWorld(X,Z,.62,S.Y+.3).hit||Math.abs(surfaceH(X,Z,S.Y)-S.Y)>.06)continue;out.push([x,z]);}return out;}
+function nySpots(S,r,n){const Q=NYP[S.k],[a,b,c,d]=Q.box,w=SQL[S.k].walk,out=[];for(let i=0;i<1600&&out.length<n;i++){const x=lerp(a,b,(r()+r())/2),z=lerp(c,d,(r()+r())/2),e=Math.hypot((x-w[0])/w[2],(z-w[1])/w[3]);if(Math.abs(e-1)<.11||Math.hypot(x-Q.tb[0],z-Q.tb[1])<2.5||out.some(q=>Math.hypot(q[0]-x,q[1]-z)<.95))continue;const[X,Z]=SQS.W(S,x,z);if(collideWorld(X,Z,.62,S.Y+.3).hit||Math.abs(surfaceH(X,Z,S.Y)-S.Y)>.06)continue;out.push([x,z]);}return out;}
 const NYIT={glass:256,spark:512,bottle:1024,orb:2048};
 function nyFolk(S,g){const r=mulberry(SQUARES.indexOf(S)*77+9),Q=NYP[S.k],hal=S.k==='hal',n=Math.round((hal?30:62)*(GFX.q>=2?1:GFX.q?.8:.45)),P_=nySpots(S,r,n),L=[],sky=Q.f>0?0:Math.PI,cold=landCold(S.x,S.z),K=S.k==='hal'||S.k==='lan'?.30:0;
   const one=(x,z,yaw,role,o)=>{const p=look(r,{x,z,yaw,role,y:0});p.cold=cold;p.va=variety(p);const hat=!p.va.y&&r()<.62||p.va.y&&r()<.3;if(hat)p.va={...p.va,y:3};if(cold&&r()<.5)p.va={...p.va,z:p.va.z|128};const it=NYIT[{toast:'glass',spark:'spark',pop:'bottle',lift:'orb'}[role]];p.v0=p.va;p.v1=it?{...p.va,z:p.va.z+it}:p.va;p.idle=r()<.4?4:r()<.35?1:0;p.turn=(r()-.5)*2.4;
@@ -107,16 +107,16 @@ function nyFolkTick(F,S,w,dt){const t=w?w.t:-9999,T=w?w.len:150;let dirty=false;
   if(dirty)for(const m of F.C){m.instanceMatrix.needsUpdate=true;m.geometry.attributes.iMisc.needsUpdate=true;}}
 
 /* ================= put it up, take it down ================= */
-function*nyBuild(S){const o={S};NY.G.set(S.k,o);const g=o.g=new THREE.Group(),b=new GB(),l=new GB();o.clock=nyClock(b,l,S,g);nyTable(b,l,S);yield;
+function*nyBuild(S){const o={S};NY.G.set(S.k,o);const g=o.g=new THREE.Group(),b=new GB(),l=new GB();o.cols=[];feCols(o,()=>{o.clock=nyClock(b,l,S,g);nyTable(b,l,S);});yield;
   /* flags across the middle, in the colours of the paper */const L=SQL[S.k].P,n=L.length;for(const i of n>8?[1,2]:[1])sqString(b,l,[L[i][0],4.5,L[i][1]],[L[n-1-i-(n>8?1:0)][0],4.5,L[n-1-i-(n>8?1:0)][1]],.6,46,'flag',NYS[S.k].paper);yield;
-  for(const[q,m]of[[b,sqMat],[l,sqGlow]]){const M=new THREE.Mesh(q.build(),m);if(m===sqMat)M.castShadow=GFX.q>=1;g.add(M);}yield;o.F=nyFolk(S,g);S.g.add(g);
+  for(const[q,m]of[[b,sqMat],[l,sqGlow]]){const M=new THREE.Mesh(q.build(),m);if(m===sqMat)M.castShadow=GFX.q>=1;g.add(M);}yield;o.F=nyFolk(S,g);S.avoid=o.F.L;S.g.add(g);
   const[x,z,rot]=NYP[S.k].tb,at=(u,v)=>[x+u*Math.cos(rot)+v*Math.sin(rot),z-u*Math.sin(rot)+v*Math.cos(rot)],ok=()=>!NY.off&&nyOn();
   if(!S.nySpots){S.nySpots=true;sqSpot(S,...at(-1.4,.9),.95,()=>ok()?'E: Light a sparkler':'',()=>nyAsk(S,3));sqSpot(S,...at(0,.9),.85,()=>ok()?'E: Pop a bottle':'',()=>nyAsk(S,4));
     sqSpot(S,...at(1.4,.9),1.0,()=>{if(!ok())return'';const m=nyMate(S);return m?'E: Raise a glass to '+m.name:'E: Raise a glass';},()=>nyAsk(S,6));
     for(const v of[-6.5,0,6.5]){const C=NYP[S.k].C,f=NYP[S.k].f;sqSpot(S,C[0]+v,C[1]+f*6.4,4.2,()=>{const w=ok()&&nyWhen();return w&&w.t>-60&&w.t<-1&&performance.now()-NY.cnt>9000?'E: Join the countdown':'';},()=>nyAsk(S,5));}}
   o.ok=true;}
 const nyOn=()=>!!(seaEvent()&&seaEvent().k==='newyear'||nyWhen());
-function nyDown(){for(const o of NY.G.values()){if(o.seat){SEATS.push(o.seat);o.seat=null;}if(o.g){if(o.g.parent)o.g.parent.remove(o.g);o.g.traverse(q=>{if(q.geometry&&!q.isInstancedMesh)q.geometry.dispose();});}if(o.F)for(const m of o.F.C)m.geometry.dispose();}NY.G.clear();NY.S=null;NY.h=null;FWORK.dusk=0;fwOff();if(NY.crowd)NY.crowd.g.gain.value=0;}
+function nyDown(){for(const o of NY.G.values()){feUncol(o);if(o.S)o.S.avoid=o.S.fe?o.S.fe.W:null;if(o.seat){SEATS.push(o.seat);o.seat=null;}if(o.g){if(o.g.parent)o.g.parent.remove(o.g);o.g.traverse(q=>{if(q.geometry&&!q.isInstancedMesh)q.geometry.dispose();});}if(o.F)for(const m of o.F.C)m.geometry.dispose();}NY.G.clear();NY.S=null;NY.h=null;FWORK.dusk=0;fwOff();if(NY.crowd)NY.crowd.g.gain.value=0;}
 
 /* ================= E ================= */
 const NYSAID={3:'lit a sparkler',4:'popped a bottle',5:'is counting',6:'raised a glass'};
@@ -143,7 +143,7 @@ let _nyG=null;function nyThings(){if(_nyG)return _nyG;const s=new GB(),b=new GB(
 const _nyV=new THREE.Vector3();
 function nyHold(c,h){let G=c.nyG;if(!h){if(G)G.visible=false;return;}if(!G||G.k!==h.k){if(G)c.g.remove(G);G=c.nyG=new THREE.Mesh(nyThings()[h.k],furnMat);G.k=h.k;G.frustumCulled=false;c.g.add(G);}G.visible=true;
   const S=c.sho,P1=c.pole||(c.pole=_V(0,0,0)),t=FX.time.value,mx=(S[0].x+S[1].x)/2,my=(S[0].y+S[1].y)/2,mz=(S[0].z+S[1].z)/2,up=h.k===6?-.03+.10*Math.max(0,Math.sin(Math.min(3.14,(h.until-performance.now())/7000*3.14*2))):h.k===3?.03+.02*Math.sin(t*2.1):-.08;
-  c.wr[1].set(mx+.25+(h.k===3?.05*Math.sin(t*2.7):0),my+up,mz-.51);P1.set(.75,-.7,.25);c.mitt[1].visible=true;courierArm(c,1,bend(S[1],c.wr[1],ARM[0],ARM[1],P1,c.j));mittPalm(c,1,1.5);
+  c.wr[1].set(mx+.25+(h.k===3?.05*Math.sin(t*2.7):0),my+up,mz-.51);P1.set(.75,-.7,.25);c.mitt[1].visible=true;courierArm(c,1,bend(S[1],c.wr[1],ARM[0],ARM[1],P1,c.j));mittPalm(c,1,c.fp?1.5:.15);
   /* it stands up out of the fist, whichever way the forearm goes */_nyV.set(0,-.085,0).applyQuaternion(c.mitt[1].quaternion);G.position.copy(c.wr[1]).add(_nyV);G.rotation.set(h.k===4?-.25:-.12,0,h.k===3?.10*Math.sin(t*2.7):-.05);}
 {const f=courierWalk;courierWalk=function(c,...a){f(c,...a);if(NY.off){if(c.nyG)c.nyG.visible=false;return;}const h=c.nyH;nyHold(c,h&&!c.carry&&!c.lie&&!c.sit&&!c.grab?h:null);};}
 
