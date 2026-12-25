@@ -263,15 +263,18 @@ function variety(p){let k=0;const s=(p.size||1)*317.3+(p.phase||0)*91.7+(p.hair|
   let hat=H()<(K==='staff'?0:K==='hood'?.34:.2)?(H()<.5?1:2):0;if(hr===7||hr===3)hat=0;let z=0;
   if(H()<(old?.5:.2))z+=1;if(!f&&H()<(old?.4:.27))z+=2;if(K==='casual'&&H()<.30||K==='staff'&&H()<.5)z+=4;if(K==='coat'?H()<.35:K==='casual'&&H()<.10)z+=8;if(K==='casual'&&!(z&4)&&H()<.3)z+=16;if(K!=='casual'&&H()<.45)z+=32;if(old&&H()<.55)z+=64;if(K==='coat'&&H()<.35)z+=128;
   /* dressed for snow: long sleeves, long legs, a scarf with the coat and more woolly hats */
-  if(p.cold){z&=~12;if(K==='coat')z|=128;if(!hat&&hr!==7&&hr!==3&&H()<.4)hat=1;}
+  if(p.hike)z=z&~8|(K==='coat'?0:32);if(p.cold){z&=~12;if(K==='coat')z|=128;if(!hat&&hr!==7&&hr!==3&&H()<.4)hat=1;}
   return{x:p.hs!==undefined?p.hs:hat&&hr===2?1:hr,y:hat,z,w:(f?.95:1)+(H()+H()-1)*.10+(H()<.16?.11:0),s:f?.965:1.01};}
 /* an instanced crowd of up to n of one body type */
 function crowd(geo,mat,n){const g=new THREE.BufferGeometry();for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);g.setIndex(geo.index);
   for(const[k,s]of[['iTop',3],['iLeg',3],['iHair',3],['iMisc',4],['iVar',4]])g.setAttribute(k,new THREE.InstancedBufferAttribute(new Float32Array(n*s),s));
   const m=new THREE.InstancedMesh(g,mat,n);m.frustumCulled=false;m.count=0;return m;}
 const _pm4=new THREE.Matrix4(),_pq=new THREE.Quaternion(),_pv=new THREE.Vector3(),_ps=new THREE.Vector3(),_pY=new THREE.Vector3(0,1,0);
-function putPerson(m,i,p,x,y,z,yaw,stride,pose){if(!m)return;_pm4.compose(_pv.set(x,y,z),_pq.setFromAxisAngle(_pY,yaw),_ps.setScalar(p.size*(p.kind?(p.va||(p.va=variety(p))).s:1)));m.setMatrixAt(i,_pm4);const a=m.geometry.attributes;if(p.kind){if(a.iVar.getW(i)!==Math.fround(p.va.w)||a.iVar.getX(i)!==p.va.x)for(const k of['iVar','iTop','iLeg','iHair'])a[k].needsUpdate=true;a.iVar.setXYZW(i,p.va.x,p.va.y,p.va.z,p.va.w);}   /* somebody new in this place: their shape and colours have to go over as well */
-  _pc.set(p.top);a.iTop.setXYZ(i,_pc.r,_pc.g,_pc.b);_pc.set(p.leg);a.iLeg.setXYZ(i,_pc.r,_pc.g,_pc.b);_pc.set(p.hair);a.iHair.setXYZ(i,_pc.r,_pc.g,_pc.b);a.iMisc.setXYZW(i,p.skin,p.phase,stride,pose);}
+function putPerson(m,i,p,x,y,z,yaw,stride,pose){if(!m)return;_pm4.compose(_pv.set(x,y,z),_pq.setFromAxisAngle(_pY,yaw),_ps.setScalar(p.size*(p.kind?(p.va||(p.va=variety(p))).s:1)));m.setMatrixAt(i,_pm4);const a=m.geometry.attributes,W_=m.who||(m.who=[]),q=W_[i]||(W_[i]={});
+  /* their shape and colours only go over when it's somebody new in this place, or they've changed */
+  if(q.p!==p||q.t!==p.top||q.l!==p.leg||q.h!==p.hair||q.v!==p.va){q.p=p;q.t=p.top;q.l=p.leg;q.h=p.hair;q.v=p.va;if(p.kind)a.iVar.setXYZW(i,p.va.x,p.va.y,p.va.z,p.va.w);
+    _pc.set(p.top);a.iTop.setXYZ(i,_pc.r,_pc.g,_pc.b);_pc.set(p.leg);a.iLeg.setXYZ(i,_pc.r,_pc.g,_pc.b);_pc.set(p.hair);a.iHair.setXYZ(i,_pc.r,_pc.g,_pc.b);a.iVar.needsUpdate=a.iTop.needsUpdate=a.iLeg.needsUpdate=a.iHair.needsUpdate=true;}
+  a.iMisc.setXYZW(i,p.skin,p.phase,stride,pose);}
 /* people who stay put (indoors): list of {x,y,z,yaw,pose,...looks} in the group's own space.
    hrs: they go home for the night, all but the staff, anybody behind a counter, and whoever has `stay` (they're solid). Nobody's seen to go: only while you're elsewhere */
 const STAYERS=[];let _stI=0,_stT=0;
@@ -285,7 +288,8 @@ function standing(list,g,indoor,hrs){for(const k in BODY){const l=list.filter(p=
    Walkers follow the pavement round their block, turning at each corner so nobody steps into the
    road, and appear and disappear out of sight. More by day and in the middle of town, fewer in rain. */
 const PN=140,WG=new Map(),WG_S=150;
-const pedRoad=r=>r.cls==='pedestrian'||r.cls==='promenade'||r.cls==='paved'||r.cls==='dust'||r.cls==='yustone',walkable=e=>e.r.cls==='street'||pedRoad(e.r);      /* paved: Dalmalio's narrow streets */
+const hikeRoad=r=>r.cls==='trail'&&r.name!=='Kiroto Loop'||r.cls==='alpath'||r.cls==='yupath'||r.cls==='plank';      /* footpaths out in the wild: somebody with a rucksack now and then */
+const pedRoad=r=>hikeRoad(r)||r.cls==='pedestrian'||r.cls==='promenade'||r.cls==='paved'||r.cls==='dust'||r.cls==='yustone',walkable=e=>e.r.cls==='street'||pedRoad(e.r);      /* paved: Dalmalio's narrow streets */
 for(const e of GEDGES){if(!walkable(e)||e.len<26)continue;for(let s=e.s0;s<e.s1;s+=WG_S*.6){const m=roadPointAt(e.r,s),k=Math.floor(m.x/WG_S)+','+Math.floor(m.z/WG_S);let l=WG.get(k);if(!l)WG.set(k,l=[]);if(!l.includes(e))l.push(e);}}
 const roadIsBridge=(r,s)=>!!r.pts[roadIndexAt(r,s)].br;
 /* villages have no pavements: along a lane, a B road or a track people keep to the verge, as far as the houses go. VERGE: a stretch -> the bit of it that's walked */
@@ -312,21 +316,33 @@ function cornerInset(e,end){const n=end?e.b:e.a;let w=0;for(const o of n.out)if(
 /* is that where you're looking? People come and go behind you, or a long way off */
 const pplSeen=(dx,dz,d)=>{const a=P.foot?FT.yaw:P.yaw+lookYaw;return(-Math.sin(a)*dx-Math.cos(a)*dz)/(d||1)>.45;};
 function spawnWalker(w,x,z,minD,maxD){const a=Math.floor(x/WG_S),b=Math.floor(z/WG_S);
-  for(let t=0;t<26;t++){const l=WG.get((a+Math.floor(rnd()*3)-1)+','+(b+Math.floor(rnd()*3)-1));if(!l)continue;const e=pick(l),ped=pedRoad(e.r),s=lerp(e.s0+8,e.s1-8,rnd()),p=roadPointAt(e.r,s),d=Math.hypot(p.x-x,p.z-z);if(d<minD||d>maxD||minD>20&&d<120&&pplSeen(p.x-x,p.z-z,d))continue;
+  for(let t=0;t<26;t++){const l=WG.get((a+Math.floor(rnd()*3)-1)+','+(b+Math.floor(rnd()*3)-1));if(!l)continue;const e=pick(l),ped=pedRoad(e.r),hike=hikeRoad(e.r);if(hike&&(W.hour<6.5||W.hour>19.5))continue;const s=lerp(e.s0+8,e.s1-8,rnd()),p=roadPointAt(e.r,s),d=Math.hypot(p.x-x,p.z-z);if(d<minD||d>maxD||minD>20&&d<120&&pplSeen(p.x-x,p.z-z,d))continue;
     const pl=placeOf(p.x,p.z);if(pl.type!=='city'&&roadIsBridge(e.r,s)&&rnd()>.12)continue;const u=Math.hypot(p.x-pl.x,p.z-pl.z)/pl.R;if(!ped&&rnd()>smooth(.95,.2,u)*(e.verge?.6:.85)+.10)continue;
-    Object.assign(w,look(rnd),{on:true,va:undefined,e,s,dir:rnd()<.5?-1:1,side:rnd()<.5?-1:1,dg:0,dgT:0,gy:undefined,lane:ped?-rr(.6,e.r.half>4?3.2:1.7):e.verge?rr(.6,.95):rnd()<.5?rr(.6,1.05):rr(2.55,2.8),v:rr(1.05,1.65),x:0,z:0,yaw:0,amp:1,pose:0,stop:0,leap:0,hi:0,look:rnd(),line:undefined,sn:undefined,met:false,dgG:0,gt:0,rd:0,slow:1,sl:1,turned:0,phone:rnd()<.12,dog:rnd()<.1,cold:landCold(p.x,p.z),dogC:pick(DOGS),umb:pick([0x23262c,0x23262c,0x7a2430,0x274a6a,0xc9a83a,0x3c6a4a])});
+    Object.assign(w,look(rnd),{on:true,va:undefined,e,s,dir:rnd()<.5?-1:1,side:rnd()<.5?-1:1,dg:0,dgT:0,gy:undefined,lane:ped?-rr(.6,e.r.half>4?3.2:1.7):e.verge?rr(.6,.95):rnd()<.5?rr(.6,1.05):rr(2.55,2.8),v:rr(1.05,1.65),x:0,z:0,yaw:0,amp:1,pose:0,stop:0,leap:0,hi:0,look:rnd(),line:undefined,sn:undefined,met:false,dgG:0,gt:0,rd:0,ed:0,xg:null,xing:0,noX:0,slow:1,sl:1,turned:0,phone:!hike&&rnd()<.12,dog:rnd()<(hike?.2:.1),cold:landCold(p.x,p.z),hike,dogC:pick(DOGS),umb:pick([0x23262c,0x23262c,0x7a2430,0x274a6a,0xc9a83a,0x3c6a4a])});
     const q=roadPointAt(e.r,s),o=w.side*(e.r.half+w.lane);w.x=sideX(q,o);w.z=sideZ(q,o);w.y=surfaceH(w.x,w.z,q.y+.6);w.jam=0;w.yaw=Math.atan2(-q.tx*w.dir,-q.tz*w.dir);if(inOtherRoad(w.x,w.z,e.r,q.y)){w.on=false;continue;}return true;}
   return false;}
 /* at the corner: carry on round the same block, or turn back if the pavement ends */
-function turnCorner(w){const e=w.e,n=w.dir>0?e.b:e.a,p=roadPointAt(e.r,w.dir>0?e.s1-.5:e.s0+.5),dx=p.tx*w.dir,dz=p.tz*w.dir,sx=-p.tz*w.side,sz=p.tx*w.side;let best=null,bd=.45;
+/* straight over instead, now and then: they wait at the kerb till there's a gap, and drivers who see somebody crossing let them (XERS, roadUsers in coop.js) */
+const XERS=[];
+function crossTo(w,n,dx,dz){for(const q0 of n.out){const o=vergeOf(q0);if(!o||o===w.e||pedRoad(o.r)||o.len<40)continue;for(const d of[1,-1]){if((d>0?o.a:o.b)!==n)continue;const q=roadPointAt(o.r,d>0?o.s0+.5:o.s1-.5);if((q.tx*dx+q.tz*dz)*d<.9)continue;
+  const side=w.side*w.dir*d,ins=cornerInset(o,d<0)+Math.max(.4,w.lane),s=d>0?o.s0+ins:o.s1-ins,p=roadPointAt(o.r,s),l=o.verge?.8:clamp(w.lane,.6,2.7),x=sideX(p,side*(o.r.half+l)),z=sideZ(p,side*(o.r.half+l)),L=Math.hypot(x-w.x,z-w.z);if(L<5||L>26)return null;return{o,d,s,side,l,x,z,L,t:0,c:.4};}}return null;}
+function crossOK(w){const X=w.xg,mx=(w.x+X.x)/2,mz=(w.z+X.z)/2,T=X.L/w.v+1.5,far=(x,z,v,fx,fz)=>{const a=mx-x,b=mz-z,d=Math.hypot(a,b);return d>X.L/2+3+(a*fx+b*fz>0?v*T:0);};
+  for(const v of traffic){if(!v.on)continue;const p=v.mesh.position;if(Math.abs(p.x-mx)>150||Math.abs(p.z-mz)>150)continue;if(!far(p.x,p.z,v.speed,-Math.sin(v.mesh.rotation.y),-Math.cos(v.mesh.rotation.y)))return false;}
+  return P.foot||far(P.pos.x,P.pos.z,Math.abs(P.v),-Math.sin(P.yaw),-Math.cos(P.yaw));}
+function crossWait(w,dt){const X=w.xg;X.t+=dt;if((X.c-=dt)>0)return;X.c=.35;if(crossOK(w)){w.e=X.o;w.dir=X.d;w.s=X.s;w.side=X.side;w.lane=X.l;w.dg=w.dgG=0;w.xg=null;w.xing=1;}else if(X.t>13){w.xg=null;w.noX=1;}}
+function turnCorner(w){const e=w.e,n=w.dir>0?e.b:e.a,p=roadPointAt(e.r,w.dir>0?e.s1-.5:e.s0+.5),dx=p.tx*w.dir,dz=p.tz*w.dir,sx=-p.tz*w.side,sz=p.tx*w.side;if(!w.noX&&w.near&&!pedRoad(e.r)&&rnd()<.45&&(w.xg=crossTo(w,n,dx,dz)))return;w.noX=0;let best=null,bd=.45;
   for(const q0 of n.out){const o=vergeOf(q0);if(!o||o===e||o.r===e.r||o.len<26)continue;for(const d of[1,-1]){if((d>0?o.a:o.b)!==n)continue;const q=roadPointAt(o.r,d>0?o.s0+.5:o.s1-.5),hx=q.tx*d,hz=q.tz*d,m=hx*sx+hz*sz;if(m>bd){bd=m;best=[o,d,q];}}}
   if(!best){w.dir=-w.dir;return;}
   const[o,d,q]=best,ax=-q.tz,az=q.tx;w.side=(ax*-dx+az*-dz)>0?1:-1;const ins=cornerInset(o,d<0)+Math.max(.4,w.lane);w.e=o;w.dir=d;w.s=d>0?o.s0+ins:o.s1-ins;if(pedRoad(o.r)){if(w.lane>0||w.lane<-o.r.half+.5)w.lane=-rr(.6,o.r.half>4?3:1.7);}else if(o.verge)w.lane=w.lane>0?Math.min(w.lane,.95):rr(.6,.95);else if(w.lane<0)w.lane=rr(.6,2.7);}
 /* how many to have about: a crowd in the middle of Aldbury, a few in the towns, hardly anybody in a village, and never
    more than the pavements nearby would hold */
-let _pwK='',_pwN=PN;
-function crowdFor(x,z){const a=Math.floor(x/WG_S),b=Math.floor(z/WG_S),pl=placeOf(x,z),u=pl?Math.hypot(x-pl.x,z-pl.z)/pl.R:9,k=a+','+b+','+Math.round(u*12);if(k===_pwK)return _pwN;_pwK=k;
-  const seen=new Set();let len=0;for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++)for(const e of WG.get(i+','+j)||[]){if(seen.has(e))continue;seen.add(e);len+=Math.min(e.len,WG_S*2);}
+/* the footpaths above Tindal aren't roads (trails.js, which comes later): they join in the first time they're wanted */
+let _trIn=false;
+function trailsIn(){_trIn=true;if(typeof TR==='undefined')return;for(const T of TR.P){if(!T.pts||T.pts.length<30)continue;const r={name:T.name,cls:'trail',pts:T.pts,n:T.pts.length,len:T.len,half:.72,feet:1},e={r,s0:6,s1:T.len-6,len:T.len-12,a:VEND,b:VEND};
+  for(let s=0;s<T.len;s+=60){const m=roadPointAt(r,s),k=Math.floor(m.x/WG_S)+','+Math.floor(m.z/WG_S);let l=WG.get(k);if(!l)WG.set(k,l=[]);if(!l.includes(e))l.push(e);}}}
+let _pwK='',_pwN=PN,_pwH=0;
+function crowdFor(x,z){const a=Math.floor(x/WG_S),b=Math.floor(z/WG_S),pl=placeOf(x,z),u=pl?Math.hypot(x-pl.x,z-pl.z)/pl.R:9,k=a+','+b+','+Math.round(u*12);if(k===_pwK)return _pwN;_pwK=k;if(!_trIn)trailsIn();let hl=0;
+  const seen=new Set();let len=0;for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++)for(const e of WG.get(i+','+j)||[]){if(seen.has(e))continue;seen.add(e);if(hikeRoad(e.r))hl+=Math.min(e.len,WG_S*3);else len+=Math.min(e.len,WG_S*2);}_pwH=Math.min(2,hl/380);
   const t=pl?pl.type:'',per=t==='city'?9:t==='town'?24:44,cap=t==='city'?PN:t==='town'?62:16;return _pwN=Math.round(Math.min(cap,len/per)*smooth(1.15,.55,u)*(landOf(x,z)==='altanuur'?.45:1));}
 /* who's about, hour by hour: hardly anybody at three in the morning, nobody at all in a village. In the south they're out till late, and a town of lanterns isn't in a hurry to bed */
 function pplDay(x,z){const h=W.hour,l=landOf(x,z),L=l==='dalmalio'?1.6:l==='yunhai'?.8:0,pl=placeOf(x,z),t=pl?pl.type:'';return Math.max(t==='city'?.06:t==='town'?.035:0,Math.min(h<4?1:smooth(5.2,8.5,h),smooth(23.4+L,18.5+L,h<4?h+24:h)));}
@@ -361,29 +377,29 @@ function talk(){if(!P.foot||P.inside||!nearW)return false;const w=nearW;w.hi=2.6
 function updatePeople(dt,live){
   const x=bodyX(),z=bodyZ(),n={casual:0,coat:0,hood:0};let nd=0,nu=0,ns=0;
   if(Math.hypot(x-pplX,z-pplZ)>220)pplFill=true;pplX=x;pplZ=z;
-  stayTick(dt,x,z);const day=pplDay(x,z),want=Math.round(crowdFor(x,z)*(GFX.q<1?.6:1)*day*(1-W.rain*.45)*(1-STORM.k*.5));
+  stayTick(dt,x,z);const day=pplDay(x,z),cf=crowdFor(x,z),hk=_pwH*Math.min(smooth(6.5,9,W.hour),smooth(20,17,W.hour))*(1-W.rain*.8)*(1-STORM.k),want=Math.round(cf*(GFX.q<1?.6:1)*day*(1-W.rain*.45)*(1-STORM.k*.5)+hk);
   const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),px=P.pos.x,pz=P.pos.z;nearW=null;let nb=2.6,tries=0;
-  walkers.forEach((w,i)=>{
+  XERS.length=0;walkers.forEach((w,i)=>{
     if(w.on){const dx=w.x-x,dz=w.z-z,d=Math.hypot(dx,dz);if(d>165||i>=want&&d>45&&!(d<135&&pplSeen(dx,dz,d)))w.on=false;}
     if(!w.on){if(i>=want||!pplFill&&tries>1)return;tries++;if(!spawnWalker(w,x,z,pplFill?7:60,pplFill?120:150))return;}
     const far=Math.abs(w.x-x)>48||Math.abs(w.z-z)>48,ped=pedRoad(w.e.r),dxb=w.x-px,dzb=w.z-pz,al=dxb*fx+dzb*fz,lt=dxb*-fz+dzb*fx,db=Math.hypot(dxb,dzb);
     /* the bike's coming along the pavement: hop out of the way */
     if(live&&!P.foot&&P.v>2.5&&w.leap<=0&&al>-1&&al<3+P.v*.55&&Math.abs(lt)<1.15){w.leap=1.1;w.lx=-fz*(lt>=0?1:-1);w.lz=fx*(lt>=0?1:-1);if(db<9&&(P.oiT||0)<=0){P.oiT=6;const q=Math.floor(Math.random()*3);toast(['"Oi!"','"Watch it!"','"Pavement\'s for walking!"'][q],'Keep to the road');sayAt('oi-'+sexOf(w)+'-'+q,w.x,w.y+1.6,w.z,2.4);}}
-    let go=w.stop>0?0:1;
+    w.near=!far;let go=w.stop>0?0:1;if(w.xg){go=0;crossWait(w,dt);}else if(w.xing&&!far&&XERS.length<4)XERS.push(w);
     if(P.foot&&!P.inside){const d=Math.hypot(w.x-FT.x,w.z-FT.z);if(d<.95)go=0;if(d<nb){nb=d;nearW=w;}if(d<4.5&&!w.met&&rnd()<dt*.8){w.met=true;if(rnd()<.35)w.hi=1.6;}}
     if(w.hi>0){w.hi-=dt;go=0;const a=Math.atan2(-(x-w.x),-(z-w.z));let dy=a-w.yaw;w.yaw+=Math.atan2(Math.sin(dy),Math.cos(dy))*Math.min(1,dt*7);}
     w.stop-=dt;if(w.stop<-14&&rnd()<dt*.03)w.stop=rr(2,7);
     if(w.leap>0){w.leap-=dt;const k=Math.max(0,w.leap-.45)*7*dt;w.x+=w.lx*k;w.z+=w.lz*k;go=0;}
     w.amp+=(go-w.amp)*Math.min(1,dt*6);w.sl=(w.sl||1)+((w.slow||1)-(w.sl||1))*Math.min(1,dt*4);
-    const sp=w.v*w.amp*w.sl;w.phase+=sp*dt*4.1;w.s+=sp*dt*w.dir;
-    const ins=cornerInset(w.e,w.dir>0)+(w.lane>0?w.lane:0);if(w.dir>0?w.s>w.e.s1-ins:w.s<w.e.s0+ins)turnCorner(w);
+    const sp=w.v*w.amp*w.sl;w.phase+=sp*dt*4.1;if(!(w.ed>1.2))w.s+=sp*dt*w.dir;
+    const ins=cornerInset(w.e,w.dir>0)+(w.lane>0?w.lane:0);if(!w.xg&&!w.xing&&(w.dir>0?w.s>w.e.s1-ins:w.s<w.e.s0+ins))turnCorner(w);
     /* another road cutting across the pavement: turn back rather than step into it */
-    if(go){const a=roadPointAt(w.e.r,clamp(w.s+w.dir*1.4,w.e.s0,w.e.s1)),u=w.side*(w.e.r.half+w.lane);if(inOtherRoad(sideX(a,u),sideZ(a,u),w.e.r,a.y)){if(inOtherRoad(w.x,w.z,w.e.r,w.y)&&(w.jam=(w.jam||0)+1)>40)w.on=false;w.dir=-w.dir;w.s+=w.dir*1.4;}}
-    if(w.turned>0&&(w.turned-=dt)<=0)w.turned=0;if(go&&(w.dgT-=dt)<=0){w.dgT=(.30+.12*w.look)*(far?5:1);if(!far||w.dgG)walkAhead(w);}w.dg+=clamp((w.dgG||0)-w.dg,-dt*.9,dt*.9);
-    const q=roadPointAt(w.e.r,w.s),o=walkOff(w,w.dg),tx=sideX(q,o),tz=sideZ(q,o),ex=tx-w.x,ez=tz-w.z,ed=Math.hypot(ex,ez);
-    if(w.leap<=0&&go){const m=Math.min(ed,Math.max(sp*1.35,.01)*dt+(ed>6?ed*.5:0));if(ed>1e-4){w.x+=ex/ed*m;w.z+=ez/ed*m;}
+    if(go&&!w.xing&&(w.rt=(w.rt||0)-dt)<=0){w.rt=far?.35:.12;const a=roadPointAt(w.e.r,clamp(w.s+w.dir*1.4,w.e.s0,w.e.s1)),u=w.side*(w.e.r.half+w.lane);if(inOtherRoad(sideX(a,u),sideZ(a,u),w.e.r,a.y)){if(inOtherRoad(w.x,w.z,w.e.r,w.y)&&(w.jam=(w.jam||0)+1)>12)w.on=false;w.dir=-w.dir;w.s+=w.dir*1.4;}}
+    if(w.turned>0&&(w.turned-=dt)<=0)w.turned=0;if(go&&!w.xing&&(w.dgT-=dt)<=0){w.dgT=(.30+.12*w.look)*(far?5:1);if(!far||w.dgG)walkAhead(w);}w.dg+=clamp((w.dgG||0)-w.dg,-dt*.9,dt*.9);
+    const q=roadPointAt(w.e.r,w.s),o=walkOff(w,w.dg),tx=sideX(q,o),tz=sideZ(q,o),ex=tx-w.x,ez=tz-w.z,ed=Math.hypot(ex,ez);w.ed=ed;if(ed<1)w.xing=0;
+    if(w.leap<=0&&go){const m=Math.min(ed,Math.max(sp*(ed>1.2?1:1.35),.01)*dt+(ed>6&&!w.xing&&(far||pplFill)?ed*.5:0));if(ed>1e-4){w.x+=ex/ed*m;w.z+=ez/ed*m;}
       const a=ed>.5?Math.atan2(-ex,-ez):Math.atan2(-q.tx*w.dir,-q.tz*w.dir);let dy=a-w.yaw;w.yaw+=Math.atan2(Math.sin(dy),Math.cos(dy))*Math.min(1,dt*6);}
-    if((w.gt=(w.gt||0)-dt)<=0||w.gy===undefined){w.gt=(.22+.1*w.look)*(far?5:1);{if(!inOtherRoad(w.x,w.z,w.e.r,w.y))w.rd=0;else if((w.rd=(w.rd||0)+w.gt)>5&&!pplSeen(w.x-x,w.z-z,Math.hypot(w.x-x,w.z-z)))w.on=false;}w.gy=surfaceH(w.x,w.z,w.y+.6)-q.y;if(Math.abs(w.gy)>1.2)w.gy=0;}w.y=lerp(w.y,q.y+w.gy,Math.min(1,dt*9));
+    if((w.gt=(w.gt||0)-dt)<=0||w.gy===undefined){w.gt=(.22+.1*w.look)*(far?5:1);{if(w.xing||!inOtherRoad(w.x,w.z,w.e.r,w.y))w.rd=0;else if((w.rd=(w.rd||0)+w.gt)>5&&!pplSeen(w.x-x,w.z-z,Math.hypot(w.x-x,w.z-z)))w.on=false;}w.gy=surfaceH(w.x,w.z,w.y+.6)-q.y;if(Math.abs(w.gy)>1.2)w.gy=0;}w.y=lerp(w.y,q.y+w.gy,Math.min(1,dt*9));
     const hop=w.leap>.45?Math.sin((1.1-w.leap)/.65*3.14)*.28:0,wet=W.rain>.25&&!w.dog&&!underRoof(w.x,w.z)&&(w.phone||w.umb!==0x23262c||i%2);
     const pose=w.hi>0?2:wet?1.3:w.dog?.3:w.phone?1:0;putPerson(OUT[w.kind],n[w.kind]++,w,w.x,w.y+hop,w.z,w.yaw,w.amp,pose);
     _pm4.compose(_pv.set(w.x,w.y+.02,w.z),_pq.setFromAxisAngle(_pY,w.yaw),_ps.set(.95,1,1.15));blobs.setMatrixAt(ns++,_pm4);
@@ -393,7 +409,7 @@ function updatePeople(dt,live){
   if(pplFill)pplFill=false;P.oiT=(P.oiT||0)-dt;
   const sk=Math.floor(x/250)+','+Math.floor(z/250);if(sk!==sitKey){sitKey=sk;findSitters(x,z);}
   for(const s of sitters){s.on=false;if(s.when>day*(1-W.rain*1.6)||Math.abs(s.x-x)>170||Math.abs(s.z-z)>170||n[s.kind]>=PN+59||satOn(s.x,s.z))continue;s.on=true;putPerson(OUT[s.kind],n[s.kind]++,s,s.x,s.y,s.z,s.yaw,0,s.pose);}
-  for(const k in OUT){const m=OUT[k];m.count=n[k];m.instanceMatrix.needsUpdate=true;for(const a of['iTop','iLeg','iHair','iMisc','iVar'])m.geometry.attributes[a].needsUpdate=true;}
+  for(const k in OUT){const m=OUT[k];m.count=n[k];m.instanceMatrix.needsUpdate=true;m.geometry.attributes.iMisc.needsUpdate=true;}
   blobs.count=ns;blobs.instanceMatrix.needsUpdate=true;
   dogs.count=nd;dogs.instanceMatrix.needsUpdate=true;for(const a of['iTop','iLeg','iHair','iMisc'])dogs.geometry.attributes[a].needsUpdate=true;
   umbs.count=nu;umbs.instanceMatrix.needsUpdate=true;if(umbs.instanceColor)umbs.instanceColor.needsUpdate=true;

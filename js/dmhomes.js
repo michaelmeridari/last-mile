@@ -274,7 +274,7 @@ Object.assign(DMPLANS,{
       /* the pool: a white rim you can sit on, and at the far side nothing at all */
       const PX0=-6.5,PX1=7,PZ0=12.4,PZ1=19.3;dmPave(p,-12.5,12.5,5.8,PZ0,0xdcc8a0);dmPave(p,-12.5,PX0,PZ0,20.0,0xdcc8a0);dmPave(p,PX1,12.5,PZ0,20.0,0xdcc8a0);dmPave(p,9.3,12.5,-5.8,5.8,0xdcc8a0);dmPave(p,-12.5,-9.3,-5.8,5.8,0xdcc8a0);
       for(const[a,b,c,d]of[[PX0-.35,PX1+.35,PZ0-.4,PZ0+.012],[PX0-.35,PX0+.012,PZ0,PZ1],[PX1-.012,PX1+.35,PZ0,PZ1]]){DMK.box(p,a,-.6,c,b,.56,d,0xf4ecd8,1,.3);DMK.box(p,a-.04,.56,c-.04,b+.04,.62,d+.04,0xfaf4e4);S.push([a,b,c,d]);}DMK.box(p,PX0-.35,-5.5,PZ1,PX1+.35,.515,PZ1+.3,0x4f9aa4,0,.3);dmPool(B.g,p,PX0,PX1,PZ0,PZ1,.54,.46,{fall:3.0,w:.3});S.push([PX0,PX1,PZ0+.9,PZ1+.4]);
-      for(const x of[-4.6,-3.4,1.2,2.4,3.6])p.seat(x,PZ0+.55,Math.PI,.40,true);
+      /* a ledge under the water to sit on */DMK.box(p,PX0,-.2,PZ0,PX1,.385,PZ0+.82,0xd8e8e4,0,.3);for(const x of[-4.6,-3.4,1.2,2.4,3.6])p.seat(x,PZ0+.55,Math.PI,.40,true);
       /* the retaining wall under it all, and a low one at the edge either side */
       for(const[a,b]of[[-12.5,PX0-.35],[PX1+.35,12.5]]){DMK.box(p,a,-6,19.7,b,.9,20.2,0xd8c8a4,6,.4);DMK.box(p,a-.03,.9,19.65,b+.03,.98,20.25,TR);S.push([a,b,19.7,20.2]);}for(const x of[-12.5,12.1]){DMK.box(p,x,-4,5.8,x+.4,.9,20.2,0xd8c8a4,6,.4);DMK.box(p,x-.03,.9,5.8,x+.43,.98,20.2,TR);S.push([x,x+.4,5.8,20.2]);}
       const q={solids:S};HX.lounger(p,-9.6,13.4,q);HX.lounger(p,-9.6,15.0,q);HX.lounger(p,9.4,13.4,q);HX.lounger(p,9.4,15.0,q);HFD.shade(p,-10.0,14.2,0xe0a42c);HFD.shade(p,9.9,14.2,0xe0a42c);HFD.cafe(p,6.6,10.3,SHC,4);HFD.shade(p,6.6,10.3+.0,0xc8643c,2.5,1.5);
@@ -285,7 +285,7 @@ Object.assign(DMPLANS,{
       /* the forecourt, round a fountain; the drive; a carport in the vines */
       dmYard(p,-16,17,-17,-5.8,0xdcc8a0);dmYard(p,-5,5,-36,-17,0xdcc8a0);dmPort(p,10.4,14.8,-14.2,-8.4,{c:WC,flat:1});for(let i=0;i<22;i++)f.clump(lerp(10.4,14.8,r()),2.98,lerp(-14.2,-8.2,r()),.55,.2,.55,i%3?0x5a7f3a:0x8a5ac0,0,r,2.4,3.2);
       p.tube([5.8,-.2,-12.2],[5.8,.52,-12.2],1.5,1.5,20,0xd8c8a4);p.tube([5.8,.52,-12.2],[5.8,.60,-12.2],1.6,1.6,20,TR,true);p.tube([5.8,.605,-12.2],[5.8,.61,-12.2],1.32,1.32,20,0x5fb4bc,true);p.tube([5.8,.5,-12.2],[5.8,1.4,-12.2],.16,.10,10,TR);p.tube([5.8,1.4,-12.2],[5.8,1.56,-12.2],.14,.62,16,TR);p.tube([5.8,1.55,-12.2],[5.8,1.56,-12.2],.56,.56,16,0x7ac4cc,true);S.push([4.3,7.3,-13.2,-11.2],[4.8,6.8,-13.7,-10.7]);
-      for(const[a,b,c,d]of[[-16.4,-3.6,-17.4,-17],[3.6,17.4,-17.4,-17],[-16.4,-16,-17,-5.8],[17,17.4,-17,-5.8]])dmLow(p,a,b,c,d,.9,0xd8c8a4,1,1);for(const x of[-3.6,3.6]){DMK.box(p,x-.35,-.8,-17.6,x+.35,2.0,-16.9,WC,1,.4);DMK.box(p,x-.45,2.0,-17.7,x+.45,2.14,-16.8,TR);DMK.dome(p,x,2.14,-17.25,.26,TR,0,10);S.push([x-.4,x+.4,-17.65,-16.85]);}HX.bench(p,-6.0,-6.5);
+      for(const[a,b,c,d]of[[-16.4,-3.6,-17.4,-17],[3.6,17.4,-17.4,-17],[-16.4,-16,-17,-5.8],[17,17.4,-17,-5.8]])dmLow(p,a,b,c,d,.9,0xd8c8a4,1,1);for(const x of[-3.6,3.6]){DMK.box(p,x-.35,-.8,-17.6,x+.35,2.0,-16.9,WC,1,.4);DMK.box(p,x-.45,2.0,-17.7,x+.45,2.14,-16.8,TR);DMK.dome(p,x,2.14,-17.25,.26,TR,0,10);S.push([x-.4,x+.4,-17.65,-16.85]);}HX.bench(p,-6.0,-6.5,1);
       HX.sale=[-9.0,-13.0,Math.PI];HX.plate=[-.35,1.62,-5.84,Math.PI];for(const x of[-5.6,0,5.6])HX.lamps.push([x,2.75,7.2]);for(const[x,z]of[[-8.4,12.0],[9.2,12.0]])HX.lamps.push([x,.5,z]);}};},
 });
 /* what stands and lives round about them */
