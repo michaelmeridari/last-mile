@@ -98,3 +98,7 @@ A look is 16 numbers now: 13 glasses (SPECS), 14 build (BULKS), 15 the colour of
 js/am/restland.js (always loaded: the list RSLIST, level ground, heights) and js/rests.js (what's there). A new one is a line at the END of RSLIST: key, name, country, road, a point on
 the road, side, extras. It wants about 100 m of nearly level road with 30 m clear beside it. A new country also needs a line in RSC (colours and heading) and one in RSLAND (its own
 shelter). Anything that puts posts or rails along roads by itself should skip a spot when RS.on(x,z) is true.
+
+## The stationers
+js/stationer.js: STN_ is one line a shop (where it stands, its name, who's in it, colours), stnFront has its outside. A country without one can sell notepads over any counter by a line in
+NPSHOP (js/notepad.js). What's sold where is `land` in NPCOV and PENCILS, both only ever added to at the end.
