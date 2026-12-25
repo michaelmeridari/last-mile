@@ -112,13 +112,41 @@ nvLater(function*(){for(const r of NVROADS.concat({pts:RAIL.pts,n:RAIL.pts.lengt
 function roadPointAt2(r,s){let lo=1,hi=r.n-1;while(lo<hi){const m=(lo+hi)>>1;if(r.pts[m].s<s)lo=m+1;else hi=m;}const a=r.pts[lo-1],b=r.pts[lo],t=clamp((s-a.s)/((b.s-a.s)||1),0,1);return{x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),z:lerp(a.z,b.z,t),tx:a.tx,tz:a.tz};}
 
 /* ---- 5. frozen lakes ---- */
-const iceMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x8899aa,shininess:70}),{key:'ice',uniforms:{uSky:skyU.hor},frag:'uniform vec3 uSky;',
-  color:`{vec2 w=vWP.xz;float px=length(fwidth(w));float n=vn(w*.018)*.6+vn(w*.07+4.)*.4,d=smoothstep(.40,.62,n+(vn(w*.6)-.5)*.10);
+const ICE_C=`{vec2 w=vWP.xz;float px=length(fwidth(w));float n=vn(w*.018)*.6+vn(w*.07+4.)*.4,d=smoothstep(.40,.62,n+(vn(w*.6)-.5)*.10);
    vec3 V=normalize(cameraPosition-vWP);float fr=pow(1.-clamp(V.y,0.,1.),3.);
    vec2 q=w*.09+vec2(vn(w*.05),vn(w*.05+9.))*2.2;float c1=abs(vn(q)-.5),c2=abs(vn(q*2.7+5.)-.5);float cr=smoothstep(.012+px*.02,.0,c1)+.6*smoothstep(.02+px*.05,.0,c2);
    vec3 ice=mix(vec3(.20,.36,.44),vec3(.33,.50,.57),vn(w*.2))+cr*vec3(.20,.22,.22);ice=mix(ice,uSky*.85,.12+.55*fr);
-   diffuseColor.rgb=mix(ice,vec3(.74,.785,.86)*(.95+.07*vn(w*.9)),d);}`});
-nvLater(function*(){for(const l of NVL){const s=new THREE.Shape(l.P.map(p=>new THREE.Vector2(p[0],-p[1]))),g=new THREE.ShapeGeometry(s);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,iceMat);m.position.y=l.lev;m.updateMatrix();m.matrixAutoUpdate=false;m.receiveShadow=true;scene.add(m);}});
+   diffuseColor.rgb=mix(ice,vec3(.74,.785,.86)*(.95+.07*vn(w*.9)),d);}`;
+const iceMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x8899aa,shininess:70}),{key:'ice',uniforms:{uSky:skyU.hor},frag:'uniform vec3 uSky;',color:ICE_C});
+/* the Varnsee: the ice goes grey, breaks up into floes and then it's water, green over the shallows and a cold blue out in the middle. aS: metres from the shore */
+const varnMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x3a4650,shininess:80}),{key:'icev',uniforms:{uSky:skyU.hor},vert:'attribute float aS;varying float vSh;',vertMain:'vSh=aS;',frag:'varying float vSh;uniform vec3 uSky;',
+  color:'if(vSh<-.6)discard;'+ICE_C+`if(uThaw>.001){vec2 w=vWP.xz;float px=length(fwidth(w)),a=vn(w*.22+uTime*.30)+vn(w*.5-uTime*.4)*.6+vn(w*1.6+uTime*.8)*.35,near=smoothstep(6.,.5,px);vec3 V=normalize(cameraPosition-vWP);float fr=pow(1.-clamp(V.y,0.,1.),3.);
+   float dp=vSh+(vn(w*.05)-.5)*16.;vec3 c=mix(vec3(.30,.50,.42),vec3(.10,.40,.42),smoothstep(0.,16.,dp));c=mix(c,vec3(.045,.20,.30),smoothstep(12.,90.,dp));c*=.86+.16*a*near;c*=.62;c=mix(c,uSky*.72,.05+.50*fr);
+   c+=smoothstep(1.35,1.6,a)*smoothstep(3.,.4,px)*.11*(1.-uNight*.8);float fo=smoothstep(1.4,.2,vSh+(vn(w*.8+uTime*.25)-.5)*1.4)*smoothstep(2.,.4,px);c=mix(c,vec3(.80,.85,.84)*(1.-uNight*.7),fo*.25);
+   vec2 g=w*.055+vec2(vn(w*.09),vn(w*.09+7.))*1.6;float f=vn(g)*.55+vn(g*2.3+3.)*.3+vn(w*.6)*.15,e=uThaw*1.25-.12,m=smoothstep(e-.012-px*.02,e+.012+px*.02,f+.10*smoothstep(30.,0.,vSh));
+   diffuseColor.rgb=mix(c,mix(diffuseColor.rgb,vec3(.60,.68,.72),smoothstep(0.,.4,uThaw)*.6),m);}`});
+/* and once it's open, a few little boats on it, going nowhere much. They keep to the game's clock, so you both see them in the same places */
+const VBOAT={L:[],t:0};
+function varnBoats(l){const cx=(l.bb[0]+l.bb[1])/2,cz=(l.bb[2]+l.bb[3])/2,ow=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x141414,shininess:12,side:THREE.DoubleSide}),{key:'vboat'});
+  [[0xc8402c,0xf4eee0,.05],[0x2f5a86,0xe8b83c,.30],[0x3f6a4a,0xf4eee0,.55],[0xe9e2d0,0xc8402c,.80]].forEach(([hull,sail,at],i)=>{const b=new GB(),W=[[-2.4,.02,.62],[-1.9,.62,.52],[-.8,.95,.46],[.6,.92,.45],[1.7,.72,.47],[2.2,.60,.50]];
+    for(let k=1;k<W.length;k++){const[z0,w0,h0]=W[k-1],[z1,w1,h1]=W[k];for(const q of[-1,1]){const A=[q*w0,h0,z0],B=[q*w1,h1,z1],C=[q*w1*.62,-.22,z1],D=[q*w0*.62,-.22,z0];q>0?b.quad(A,B,C,D,hull):b.quad(B,A,D,C,hull);
+      const E=[q*w0,h0+.05,z0],F=[q*w1,h1+.05,z1];q>0?b.quad(E,F,B,A,0xb98a52):b.quad(F,E,A,B,0xb98a52);}b.quad([-w0*.86,.16,z0],[-w1*.86,.16,z1],[w1*.86,.16,z1],[w0*.86,.16,z0],0x9a7040);}
+    b.quad([-.60,.55,2.2],[.60,.55,2.2],[.37,-.22,2.2],[-.37,-.22,2.2],hull);for(const z of[-.2,1.3])b.box(-.84,.34,z-.14,.84,.40,z+.14,0xb98a52,true);
+    b.tube([0,.1,-.7],[0,5.6,-.55],.045,.03,7,0xb98a52,true);b.tube([0,.95,-.68],[0,.90,1.9],.035,.03,7,0xb98a52,true);
+    const n=6,P=(u,v)=>{/* up the mast and back along the boom, with some wind in it */const z0=-.62+.05*u,z1=lerp(1.85,-.5,Math.pow(u,.9));return[.30*Math.sin(Math.PI*Math.min(1,v*1.05))*(1-u*.7),lerp(1.02,5.4,u),lerp(z0,z1,v)];};
+    for(let j=0;j<n;j++)for(let k=0;k<n;k++)b.quad(P(j/n,k/n),P(j/n,(k+1)/n),P((j+1)/n,(k+1)/n),P((j+1)/n,k/n),j%3===2?hull:sail);
+    b.tri([.02,.62,-2.3],[.16,1.0,-.85],[.02,4.3,-.60],sail);
+    const g=new THREE.Group(),m=new THREE.Mesh(b.build(),ow);m.castShadow=true;g.add(m);let R=1;const pos=(t,k)=>{const a=t*6.2832+at*6.2832;return[cx+Math.sin(a)*620*k+Math.sin(a*2+i)*60*k,cz+Math.cos(a+i*.7)*170*k+Math.sin(a*3)*26*k];};
+    for(;R>.2;R-=.08){let ok=true;for(let t=0;t<1&&ok;t+=.02){const[x,z]=pos(t,R);ok=polySD(x,z,l.P)>45;}if(ok)break;}
+    g.visible=false;scene.add(g);VBOAT.L.push({g,pos,R,lev:l.lev,i,lap:26+i*5});});}
+function varnTick(dt){if(!VBOAT.L.length)return;const on=FX.thaw.value>.97&&Math.hypot(sky.position.x-20075,sky.position.z+25410)<2600;if(on!==VBOAT.on){VBOAT.on=on;for(const q of VBOAT.L)q.g.visible=on;}if(!on)return;
+  const T=W.day*24+W.hour,t=FX.time.value;for(const q of VBOAT.L){const u=T/q.lap,[x,z]=q.pos(u,q.R),[x1,z1]=q.pos(u+.002,q.R);q.g.position.set(x,q.lev+.04*Math.sin(t*1.1+q.i*2),z);q.g.rotation.set(.025*Math.sin(t*.9+q.i),Math.atan2(-(x1-x),-(z1-z)),.07+.035*Math.sin(t*.7+q.i*1.7),'YXZ');}}
+/* a sheet with corners all over it, so it knows how far off the shore is */
+function varnGeo(l){const S=26,nx=Math.ceil((l.bb[1]-l.bb[0]-220)/S)+2,nz=Math.ceil((l.bb[3]-l.bb[2]-220)/S)+2,x0=l.bb[0]+110-S*.5,z0=l.bb[2]+110-S*.5,pos=[],aS=[],id=[],D=new Float32Array((nx+1)*(nz+1));
+  for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*S,z=z0+j*S,d=polySD(x,z,l.P);D[j*(nx+1)+i]=d;pos.push(x,0,z);aS.push(d);}
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;if(Math.max(D[a],D[b],D[c],D[d])<-S)continue;id.push(a,c,b,b,c,d);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aS',new THREE.Float32BufferAttribute(aS,1));g.setIndex(id);g.computeVertexNormals();return g;}
+nvLater(function*(){for(const l of NVL){if(l.melts){const m=new THREE.Mesh(varnGeo(l),varnMat);m.position.y=l.lev;m.updateMatrix();m.matrixAutoUpdate=false;m.receiveShadow=true;scene.add(m);varnBoats(l);continue;}const s=new THREE.Shape(l.P.map(p=>new THREE.Vector2(p[0],-p[1]))),g=new THREE.ShapeGeometry(s);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,iceMat);m.position.y=l.lev;m.updateMatrix();m.matrixAutoUpdate=false;m.receiveShadow=true;scene.add(m);}});
 
 /* ---- 6. snow poles: red and white, so the plough and you can find the road ---- */
 const NVPOLES=new Map();
