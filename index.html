@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </style>
 <script>
 /* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
-(function(){var o=document.getElementById('loadOv'),n=0,tot=164,p=0,done=false;
+(function(){var o=document.getElementById('loadOv'),n=0,tot=168,p=0,done=false;
 window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
 document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done&&document.getElementById('ldTxt'))document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
@@ -90,12 +90,13 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 #phone.open{pointer-events:auto}
 #phone{display:flex;flex-direction:column}
 #phone [hidden]{display:none!important}
-#phC{flex:1;overflow:hidden;align-content:start}
+#phC{flex:1;min-height:0;overflow:hidden auto;align-content:start;scrollbar-width:thin;scrollbar-color:#3a3f58 transparent}
 #phC .back{justify-self:start}
 #phone .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:11px 2px;padding:10px 8px}
 #phone .app{display:grid;justify-items:center;gap:5px;background:none;border:0;color:#fff;font:600 11px Rubik,sans-serif;cursor:pointer;padding:0}
 #phone .app i{width:52px;height:52px;border-radius:15px;display:grid;place-items:center}
 #phone .app:focus-visible i{outline:2px solid #fff}
+@media(max-height:680px){#phone.home .app i{width:44px;height:44px;border-radius:13px}#phone.home .apps{gap:7px 2px;padding:6px 8px}#phone.home .app{gap:3px}#phone.home .wid{margin-top:2px;padding:8px 13px}#phone.home .wid .t{font-size:29px}}@media(max-height:540px){#phone.home .app i{width:38px;height:38px}#phone.home .app svg{width:23px;height:23px}#phone.home .wid .row{margin-top:2px!important}}
 #phone.peek:not(.open){transform:translateY(calc(100% + var(--pb,24px) - var(--pk,110px)));pointer-events:auto;cursor:pointer}
 #phone.peek:not(.open) :is(#phC,#phW,#phM,#phG){visibility:hidden}
 #phone.buzz{animation:phbuzz .3s linear 3}
@@ -106,7 +107,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 #phN span{opacity:.65;font-size:12px;margin-left:7px}#phN p{margin:3px 0 0;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 #phTip{right:var(--pr,24px);width:270px;text-align:center;font:800 15px Rubik,sans-serif;background:var(--acc);color:#1b1230;padding:8px 10px;border-radius:10px;box-sizing:border-box;z-index:3}#phTip[hidden]{display:none}
 #phW{flex:1;min-height:0;display:flex;flex-direction:column}#phW .back{align-self:flex-start}
-#phWt{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:6px;padding:0 10px 8px}
+#phWt{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:6px;padding:0 10px 8px}
 #phWt button{display:flex;align-items:center;gap:7px;min-height:44px;border:0;border-radius:12px;background:#1a1632;color:#fff;font:700 13px Rubik,sans-serif;text-align:left;padding:5px 7px;cursor:pointer;opacity:.7}#phWt button.on{background:#2f2952;opacity:1}
 #phWt i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 13px Rubik,sans-serif}#phWt small{display:block;font:500 10px Rubik,sans-serif;opacity:.7}
 #phone em{font:800 11px Rubik,sans-serif;background:#ff5a5a;border-radius:10px;min-width:18px;height:18px;display:grid;place-items:center;margin-left:auto}#phone .app{position:relative}#phone .app em{position:absolute;top:-5px;right:8px}
@@ -164,7 +165,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 #phMiss{position:fixed;right:var(--pr,24px);bottom:24px;z-index:3;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border:0;border-radius:18px;background:rgba(20,15,46,.85);color:#fff;font:600 13px Rubik,sans-serif;cursor:pointer}#phMiss[hidden]{display:none}#phMiss b{color:#ffb347}
 #phK{flex:1;min-height:0;overflow-y:auto;padding:0 12px 12px;display:flex;flex-direction:column;gap:7px;scrollbar-width:thin;scrollbar-color:#3a3f58 transparent}#phK>*{flex:none}#phK .back{align-self:flex-start;padding-left:2px}
 #phK .row{align-items:center;margin-top:6px}#phK .tog{padding:0 11px;min-width:0}#phK .tog.call{background:#7cf2a0;color:#1b1230}#phK .tog:disabled{opacity:.6}#phK .tog.x{padding:0 11px;background:none;font-size:17px}#phK .two{display:flex;gap:2px}#phK .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
-#phK input{flex:1;min-width:0;min-height:36px;box-sizing:border-box;border:1.5px solid #3a3f58;border-radius:10px;background:#0c0a1d;color:#fff;font:600 14px Rubik,sans-serif;padding:0 10px}#phK .lk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}
+#phK input{flex:1;min-width:0;min-height:36px;box-sizing:border-box;border:1.5px solid #3a3f58;border-radius:10px;background:#0c0a1d;color:#fff;font:600 14px Rubik,sans-serif;padding:0 10px}#phJot{flex:1 1 0!important;min-height:180px;resize:none;border:0;border-radius:14px;background:repeating-linear-gradient(#f6f0df 0 25px,#cfd8da 25px 26px) local 0 10px;color:#2a2834;font:500 15px/26px Rubik,sans-serif;padding:10px 12px;outline-offset:-2px;scrollbar-width:thin}#phJot::placeholder{color:#6f6a78}#phK .lk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}
 #phK button:focus-visible,#phK input:focus-visible{outline:2px solid #fff;outline-offset:1px}#phK .tipb{padding:9px 11px;border-radius:12px;background:#ffb347;color:#1b1230;font-weight:700}
 #phK .sw{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:6px}#phK .sw button{padding:0;border:3px solid transparent;border-radius:11px;height:52px;cursor:pointer;background:none;overflow:hidden}#phK .sw.tall button{height:84px}#phK .sw button.on{border-color:#ffb347}#phK .sw i{display:block;width:100%;height:100%;border-radius:7px}#phK .sw svg{width:100%;height:100%}
 #phCharm{position:fixed;right:min(calc(var(--pr,24px) + 272px),calc(100vw - 58px));bottom:calc(var(--pb,24px) + min(590px,88vh) - 172px);width:64px;height:150px;z-index:3;pointer-events:none;transform:translateY(110vh);transition:transform .35s cubic-bezier(.2,.8,.2,1)}#phone.open~#phCharm{transform:none}#phCharm svg{width:100%;height:100%;overflow:visible;transform-origin:92% 2%;animation:phsw 2.6s ease-in-out infinite alternate}@keyframes phsw{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}@media(prefers-reduced-motion:reduce){#phCharm svg{animation:none}}@media(max-width:560px){#phCharm{display:none}}
@@ -316,6 +317,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/am/horseland.js"></script>
 <script src="js/am/flora.js"></script>
 <script src="js/am/graph.js"></script>
+<script src="js/am/restland.js"></script>
 <script src="js/traffic.js"></script>
 <script src="js/cars.js"></script>
 <script src="js/bike.js"></script>
@@ -422,9 +424,12 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/creator.js"></script>
 <script src="js/laptop.js"></script>
 <script src="js/ltweb.js"></script>
+<script src="js/notepad.js"></script>
 <script src="js/supplies.js"></script>
+<script src="js/rests.js"></script>
 <script src="js/gfx.js"></script>
 <script src="js/heads.js"></script>
+<script src="js/camera.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

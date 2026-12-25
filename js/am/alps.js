@@ -50,7 +50,7 @@ for(const q of NVFINE)soon({land:'norvale',x:q.x,z:q.z,r:1500,must:250},function
 /* ---- 2. barriers on the drop side ---- */
 const NVBARR=new Map();
 nvLater(function*(){for(const r of NVROADS){if(r.tunnel||r.cls==='street')continue;for(const s of[-1,1]){yield;
-    const need=[],open=[];for(let i=0;i<r.n;i++){const p=r.pts[i];if(i%120===119)yield;need.push((p=>{if(p.br)return false;const at=e=>groundH(p.x-p.tz*s*(r.half+e),p.z+p.tx*s*(r.half+e));return p.y-at(7)>2.3||p.y-at(12)>5;})(p));open.push((p=>{const x=p.x-p.tz*s*(r.half+1.4),z=p.z+p.tx*s*(r.half+1.4),q=roadAt(x,z,p.y);return!(q&&q.d<q.r.half+1.2&&Math.abs(q.y-p.y)<3);})(p));}
+    const need=[],open=[];for(let i=0;i<r.n;i++){const p=r.pts[i];if(i%120===119)yield;need.push((p=>{if(p.br)return false;const at=e=>groundH(p.x-p.tz*s*(r.half+e),p.z+p.tx*s*(r.half+e));return p.y-at(7)>2.3||p.y-at(12)>5;})(p));open.push((p=>{const x=p.x-p.tz*s*(r.half+1.4),z=p.z+p.tx*s*(r.half+1.4),q=roadAt(x,z,p.y);return!(q&&q.d<q.r.half+1.2&&Math.abs(q.y-p.y)<3)&&!RS.on(x,z);})(p));}
     const f=need.map((_,i)=>open[i]&&(need[i]||need[i-1]||need[i+1]||need[i-2]||need[i+2]));
     for(let i=0;i<r.n;i++){if(!f[i])continue;let j=i;while(j<r.n-1&&f[j+1])j++;if(j-i>=4)for(let k=i+1;k<=j;k++){const a=r.pts[k-1],b=r.pts[k];nvPut(NVBARR,(a.x+b.x)/2,(a.z+b.z)/2,{r,k,s,a:k===i+1,z:k===j,rail:r.cls==='a'||r.cls==='dual'});
           const o=r.half+.95;addRect((a.x+b.x)/2-(a.tz+b.tz)/2*s*o,(a.z+b.z)/2+(a.tx+b.tx)/2*s*o,.3,(b.s-a.s)/2+.3,Math.atan2(b.x-a.x,b.z-a.z),a.y-2.5,a.y+3);}
@@ -118,7 +118,7 @@ nvLater(function*(){for(const l of NVL){const s=new THREE.Shape(l.P.map(p=>new T
 
 /* ---- 6. snow poles: red and white, so the plough and you can find the road ---- */
 const NVPOLES=new Map();
-nvLater(function*(){for(const r of NVROADS){if(r.tunnel||r.cls==='street')continue;yield;for(let i=2;i<r.n-2;i+=6){const p=r.pts[i];if(p.y<92||p.br)continue;const pl=placeOf(p.x,p.z);if(Math.hypot(p.x-pl.x,p.z-pl.z)<pl.R*.9)continue;for(const s of[-1,1]){const o=r.half+1.5,x=p.x-p.tz*s*o,z=p.z+p.tx*s*o,q=roadAt(x,z,p.y);if(q&&q.d<q.r.half+1.2)continue;nvPut(NVPOLES,x,z,{x,z,y:p.y-.3,rot:0});}}}});
+nvLater(function*(){for(const r of NVROADS){if(r.tunnel||r.cls==='street')continue;yield;for(let i=2;i<r.n-2;i+=6){const p=r.pts[i];if(p.y<92||p.br)continue;const pl=placeOf(p.x,p.z);if(Math.hypot(p.x-pl.x,p.z-pl.z)<pl.R*.9)continue;for(const s of[-1,1]){const o=r.half+1.5,x=p.x-p.tz*s*o,z=p.z+p.tx*s*o,q=roadAt(x,z,p.y);if(q&&q.d<q.r.half+1.2||RS.on(x,z))continue;nvPut(NVPOLES,x,z,{x,z,y:p.y-.3,rot:0});}}}});
 const poleG=(()=>{const g=new GB();for(let k=0;k<7;k++)g.tube([0,k*.36,0],[0,(k+1)*.36,0],.035,.035,6,k%2?0xf2f2ee:0xc4281e,k===6);return g.build();})();
 TILE_HOOKS.push({build(ti,tj){const L=NVPOLES.get(ti+','+tj);if(!L)return null;const g=new THREE.Group();instList(poleG,furnMat,L,g);return g;}});
 

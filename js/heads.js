@@ -10,6 +10,8 @@ const HEADS={me:null};
   if(s.k){const no=(k,v)=>v===null?undefined:v;let n=JSON.stringify(s,no).length;while(n>970&&s.k.length>8){const c=s.k.splice(-6);n-=JSON.stringify(c).length-1;}}return s;};}
 const headWrap=a=>{a%=6.28319;return a>3.14159?a-6.28319:a<-3.14159?a+6.28319:a;};
 function headsTick(dt){
+  headsLook(dt);camTick(dt);}   /* camera.js: after your own look has been read */
+function headsLook(dt){
   {const s=CINE.sit,far=CINE.zk>.3;let y=headWrap(head.rotation.y+(s&&P.foot?rig.rotation.y-s.yaw:0)),x=head.rotation.x;if(!P.foot)x+=.03;if(far||CLUB.dance){y=x=0;}
     y=Math.round(clamp(y,-2.6,2.6)*100);x=Math.round(clamp(x,-1.2,1.1)*100);HEADS.me=Math.abs(y)<4&&Math.abs(x)<4?null:[y,x];}
   const k=1-Math.exp(-dt*11);
