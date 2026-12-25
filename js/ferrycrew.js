@@ -130,7 +130,7 @@ function fcBestTilt(D,leg){const w=fcMine(D,leg).map(i=>FC_CARS[D.cars[i].n][1])
 
 /* ---- the line: swing it, throw it, haul in, and three turns round the cleat ---- */
 function fcRope(x,z,yaw,e){const c=[FCP.cleat[0],e*FCP.cleat[1]],dx=c[0]-x,dz=c[1]-z,cu=Math.cos(yaw)*dx-Math.sin(yaw)*dz,cw=-Math.sin(yaw)*dx-Math.cos(yaw)*dz;let last=null;
-  const W=shiftWork({id:'L',sh:FC.sh,x,z,yaw,y:0,back:.30,u:[-.7,.8],w:[.05,1.0],cu:.2,cw:.4,eye:[0,1.60,-.12],look:[.05,.90,1.9],fov:66,g:0,ph:0,bad:0,sl:1,tn:0,t0:fcU(FC.D),fly:0,cl:[cu,cw],leave:fcOff,
+  const W=shiftWork({id:'L',sh:FC.sh,x,z,yaw,y:0,back:.30,reach:1.2,u:[-.7,.8],w:[.05,1.0],cu:.2,cw:.4,eye:[0,1.60,-.12],look:[.05,.90,1.9],fov:66,g:0,ph:0,bad:0,sl:1,tn:0,t0:fcU(FC.D),fly:0,cl:[cu,cw],leave:fcOff,
    down(){},up(){if(W.g===0&&W.ph>1){if(!fcClose_()){toast('Not yet','Wait till she\'s nearly in');W.ph=0;return;}const k=Math.cos(W.ph%6.2832-.6);W.fly=.01;W.good=k>.55;if(!W.good)W.bad++;synNoise(900,1,.25,.25);}},
    drag(dt,du,dw){{const k=Math.min(1,dt*3.5),L=W.g===2?[W.cl[0]*.75,.30,W.cl[1]+.12]:W.g===1?[.05,1.0,2.0]:[.05,.90,1.9];for(let i=0;i<3;i++)W.look[i]=lerp(W.look[i],L[i],k);}if(W.g===0){if(W.fly>0){W.fly+=dt*1.5;if(W.fly>=1){W.fly=0;W.ph=0;if(W.good){W.g=1;W.sl=1;sfx('step-wood',.5);toast('Got it!','Now haul in the slack');}else{sfx('splash',.45);toast('Splash!','Let go as the coil comes up and forward');}}}else if(W.held)W.ph+=dt*5.2;else W.ph=0;return;}
      if(W.g===1){if(W.held&&dw<0){W.sl=Math.max(0,W.sl+dw*.52);if((W.hs=(W.hs||0)-dw)>.22){W.hs=0;sfx('curtain',.22);}}if(W.sl<=.02){W.g=2;last=null;sfx('step-wood',.4);}return;}
@@ -244,7 +244,7 @@ PALS.morag={name:'Morag',sub:'Selkie Ferry',col:'#213f5e',i:'M',opts:()=>[['Wher
 MSG.th.morag=[];MSG.opt.morag=[];MSG.q.morag=[];MSG.un.morag=0;
 let _fcI=11;
 function fcInvite(){if(MSG.told.ferrycrew||MSG.step!==9||!P.done||P.job||SHF.on||MSG.q.dispatch.length||landOf(bodyX(),bodyZ())!=='aldmoor'||Math.hypot(FCH.x-bodyX(),FCH.z-bodyZ())>2300)return;told('ferrycrew');tell('morag',['Hello there. Morag, mate on the Selkie ferry. I\'m two hands short, and Maud says you\'ve got two.','There and back. Wave the cars on, see to the ropes, sound the horn. You\'d be surprised how many people cry at the horn.'],[['On my way',()=>{setWay(FCH.way);tell('morag',['Grand. I\'m the one by the hut with the clipboard.']);},'fc'],['Maybe later',()=>tell('morag',['We go every couple of minutes. We\'ve never once managed not to.']),'fc']]);}
-addJob({},{id:'ferry',who:'Morag',name:'Ferry crew at Kestrel Bay',what:'Kestrel Bay. Cars, ropes, the horn, and orcas if they\'re in',pay:'£900 to £2,100',apron:false,flour:false,len:600,more:60,
+addJob({},{id:'ferry',who:'Morag',name:'Ferry crew at Kestrel Bay',what:'Kestrel Bay. Cars, ropes, the horn, and orcas if they\'re in',pay:'£900 to £2,300',apron:false,flour:false,len:600,more:60,
   at:()=>FCH,way:()=>FCH.way,ticket(i){return{wait:1e5,k:FC_DO[Math.min(i,FC_DO.length-1)].k};},gap:()=>1e9,due(i){return i<FC_DO.length&&!!FC.D&&fcU(FC.D)>=FC_DO[i].at;},
   near(){if((_fcI-=.016)<0){_fcI=5;fcInvite();}return SHF.on&&SHF.on.job===this||Math.abs(bodyX()-FC_Q.x)<420&&bodyZ()>Math.min(FC_Q.z0,FC_B.z0)-260&&bodyZ()<Math.max(FC_Q.z0,FC_B.z0)+260;},
   far(){fcCarsHide();for(const p of FC.pod)p.m.visible=false;for(const m of FC.things)m.visible=false;FC.pax.visible=false;FCH.crew.visible=false;FC.D=null;},
