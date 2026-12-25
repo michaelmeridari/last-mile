@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['25 December',"Somebody's in","People live in the villages now, and walk about in them, and go home at night. They step round each other, and round you. Also, Issamay waits up if you're bringing the post by kayak."],
   ['25 December',"Looking your best","Necks stay in collars, ponytails stay on heads, and plaits lie down when told. Phones are held in the hand, not near it."],
   ['25 December',"Listen","Noodles, camels, the kayak, the pyramid and the pandas all have their own sounds now. And when somebody rings the bell or sends up a lantern on a square, everybody there sees it."],
   ['25 December',"Hands on the job","Every shift in the book has been worked, alone and in pairs, by somebody with a clipboard. Hands reach what they're holding, two of you no longer stand in the same spot, and a close finish on the slopes pays one winner."],
