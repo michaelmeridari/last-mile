@@ -99,7 +99,7 @@ const STATION_SETS={aldmoor:[
   {key:'ondablu',f:92.1,name:'Onda Blu',tag:'Slow. Then slower'},
   {key:'festa',f:96.7,name:'Festa FM',tag:'Live from Festamar'},
   {key:'nonna',f:101.3,name:'Nonna\'s Kitchen',tag:'Recipes, music, disappointment'}],
- yunhai:[      /* no music for these yet: Aldmoor's keep their places on the dial until radio-lanshu-1 and so on are in the manifest */
+ yunhai:[
   {key:'lanshu',f:88.4,name:'Radio Lanshu',tag:'Strings, flutes and the time'},
   {key:'cloudsea',f:92.1,name:'Cloud Sea',tag:'Very quiet. It is on'},
   {key:'teahouse',f:101.3,name:'The Tea House',tag:'Stories, and people stirring'}]};

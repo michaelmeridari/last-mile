@@ -163,8 +163,7 @@ where you wake up, and to the nearest depot otherwise. YUQ and yuVisaCard now li
 already, from YUHALL. The registrar's greeting for Yunhai is written (natPage).
 
 ## Radio
-STATION_SETS.yunhai in js/audio.js has three stations: lanshu 88.4, cloudsea 92.1, teahouse 101.3. They've no music yet, so Aldmoor's keep those places on the dial. They switch themselves on when
-radio-lanshu-1 (and -2, -ident, -dj-1 and so on) are in the sound manifest. Signal is full everywhere in the country.
+STATION_SETS.yunhai in js/audio.js has three stations: lanshu 88.4, cloudsea 92.1, teahouse 101.3. They're recorded: radio-lanshu-1 to 3, radio-cloudsea-1 and 2, radio-teahouse-1 and 2, an ident each and what they say (tools/sounds/prompts.json). Signal is full everywhere in the country.
 
 ## Co-op
 This stage sends nothing. Cloud, boats and light go by the shared clock; plots and houses by mulberry() seeds, never rnd().

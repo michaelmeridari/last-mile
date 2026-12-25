@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['25 December',"Yunhai is on the air","Radio Lanshu has strings, flutes and roughly the time. Cloud Sea is on, but you'd have to listen closely. At the Tea House, Auntie Fenn has got as far as the goose. And at the Fleapit, Lost Property and Enid have found their voices."],
   ['25 December',"Bracing","There are people on the beaches in Aldmoor and Dalmalio: coats and dogs for now, short sleeves in summer. In Yunhai, nobody at the palace is standing in the floor any more."],
   ['25 December',"Sit down, you're making the ferry look untidy","The Selkie ferry's benches have cushions, and you can sit on them and watch the island go by. Inland, everything's stopped sinking into the terrace at the Paddock Café."],
   ['25 December',"Lost Property","A serial at the Royal Fleapit: a lost property office, a suitcase that ticks and a train at 12.61. A new part every Friday, on every day at 15:30, with last week's at 11:00 if you missed it. The parrot will catch you up."],
