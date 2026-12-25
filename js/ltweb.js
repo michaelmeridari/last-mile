@@ -12,8 +12,8 @@
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
   ['25 December',"Wish you were here","Open a photo and press Send, and it goes to whoever you're riding with. It turns up in Natter, in the Mates chat, and in their own Photos to keep."],
-  ['24 December',"Where were we?","You start where you left off now, bike and all, unless you'd rather wake up in bed. And two hours at home, in the game or away from it, leaves you rested: twice as long before the cold gets to you, or three times if you slept there."],
   ['25 December',"Draw what you see","The notepad takes drawings as well as words: a pencil and a rubber to begin with, and sets of colours, charcoal, chalk or a brush pen from the counters in Aldmoor, Norvale, Dalmalio and Yunhai. Draw with the mouse, turn the page for another go, or save one to your computer. The Photos app decides whether K gets you the camera or the notepad."],
+  ['25 December',"Where were we?","You start where you left off now, bike and all, unless you'd rather wake up in bed. And two hours at home, in the game or away from it, leaves you rested: twice as long before the cold gets to you, or three times if you slept there."],
   ['24 December',"Say cheese","There's a camera in your phone. K holds it up, click takes the picture, F turns it round. They're kept in Photos, and one can be your wallpaper."],
   ['24 December',"Something to write on","A real notepad and a pencil, from the odds and ends counter in every country, with a cover from each. Open it with your hat and gloves menu and type. The Jotter's on your phone now as well, and the laptop has colours and dark windows in Style."],
   ['24 December',"Look at me when I'm riding","When you look round, your mate sees your head turn: on the bike, a horse, a sled, a ride, a chair, or just looking up at the weather."],
