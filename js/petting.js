@@ -246,13 +246,14 @@ function visMate(x,z){const orca=!!onQuay(x,z)||QUAYS.some(q=>Math.abs(x-q.x)<QU
 
 /* ================= other people's dogs ================= */
 let _dogW=null;
+const DOGBACK=[[-.37,.692],[-.33,.660],[-.28,.592],[-.22,.525],[-.15,.502],[.12,.496]];      /* from between the ears, down the neck and along: dogG in people.js */
 function dogTick(){_dogW=null;if(!P.foot||P.inside)return;let bd=1.7;for(const w of walkers){if(!w.on||!w.dog||w.leap>0)continue;const p=dogAt(w),d=Math.hypot(p[0]-FT.x,p[2]-FT.z);if(d<bd){bd=d;_dogW=w;}}
   /* the dog's nearer than its owner: E is for the dog */
   if(_dogW&&nearW===_dogW&&bd<Math.hypot(_dogW.x-FT.x,_dogW.z-FT.z)+.15&&!(_dogW.hi>0))nearW=null;}
 const dogAt=w=>{const c=Math.cos(w.yaw),s=Math.sin(w.yaw);return[w.x+.62*c-.45*s,w.y+.55,w.z-.62*s-.45*c];};
 petAdd({name:'the dog',book:'Somebody\'s dog',verb:'Stroke the dog',r:1.7,len:4.6,at:()=>{const w=PACT.o&&PACT.o.book==='Somebody\'s dog'?PACT.h:_dogW;return w&&w.on?dogAt(w):null;},pick:(x,z,mate)=>mate?null:_dogW,side:(w,x,z)=>w?herdSide({yaw:w.yaw,a:dogAt(w)},x,z):1,
   react(w,A){if(!w)return;w.stop=.6;const p=dogAt(w);for(let i=0;i<dogs.count;i++){dogs.getMatrixAt(i,_pZ);const e=_pZ.elements;if(Math.abs(e[12]-p[0])+Math.abs(e[14]-p[2])>.06)continue;_bE.set(.10*A.k,w.yaw,-A.s*A.k*(.12+.05*Math.sin(A.t*6)));_pZ.compose(_pD.set(p[0],w.y,p[2]),_bQ.setFromEuler(_bE),_bS.setScalar(1));dogs.setMatrixAt(i,_pZ);dogs.instanceMatrix.needsUpdate=true;A.m=A.m||new THREE.Matrix4();A.m.copy(_pZ);break;}},
-  touch(w,T,u,s,A){if(!w||!w.on||!A.m)return false;T.p.set(s*.02,lerp(.715,.505,smooth(.2,.75,u)),lerp(-.37,.12,u)).applyMatrix4(A.m);T.n.set(s*.12,.98,0).transformDirection(A.m);},
+  touch(w,T,u,s,A){if(!w||!w.on||!A.m)return false;{const z=lerp(-.37,.12,u);T.p.set(s*.02,pkLin(z,DOGBACK),z).applyMatrix4(A.m);}T.n.set(s*.12,.98,0).transformDirection(A.m);},
   pat(){const w=PACT.h;if(w){const p=dogAt(w);sfxAt(Math.random()<.4?'dog-bark':'dog-pant',.5,p[0],p[1],p[2],3);}},
   lines:['"He doesn\'t normally like people." He says that to everybody','Whole back end going. The front is trying to look dignified','"She\'ll have your sandwich, mind."','You smell of motorbike and three other dogs. Full marks','"Go on then, two minutes. We\'re only going round the block."','Sits, without being asked. The owner is amazed','He\'d come with you, if you had a sidecar']});
 

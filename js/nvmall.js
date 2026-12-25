@@ -119,7 +119,7 @@ function*buildNvHall(){
     for(const[u0,u1]of[[z0,o0],[o1,z1]]){if(u1-u0<.05)continue;R(u0,u1,0,.62,.08,col,0);R(u0,u1,.62,.70,.13,timL);const n=Math.max(1,Math.round((u1-u0)/1.3));for(let k=0;k<=n;k++)R(lerp(u0,u1,k/n)-.05,lerp(u0,u1,k/n)+.05,.62,2.62,.07,col,0);R(u0,u1,2.12,2.17,.04,col,0);G.quad([at,.70,u1],[at,.70,u0],[at,2.6,u0],[at,2.6,u1],0xffffff);L.rects.push([at-.1,at+.1,u0,u1]);}
     R(z0,z1,2.60,2.70,.16,timL);R(z0,z1,2.70,H-.01,.10,col,0);R(z0,z1,H-.06,H,.16,timL);for(const u of[o0,o1])R(u-.08,u+.08,0,2.65,.11,timL);
     const w=Math.min(4.6,z1-z0-.6),m=(o0+o1)/2,zc=clamp(m,z0+w/2+.2,z1-w/2-.2);pic(nvPaint(name,sub,'#'+C(col).getHexString(),fg||'#f4e6c4',w,.74),w,.74,at-sd*.115,(2.70+H)/2,zc,sd>0?-Math.PI/2:Math.PI/2);};
-  const who=(o,s)=>{b.people.push(look(rn,o));if(s)b.solid(o.x,o.z,.17,.17);};
+  const who=(o,s)=>{if(s)o.stay=1;b.people.push(look(rn,o));if(s)b.solid(o.x,o.z,.17,.17);};
   const lamp=(x,y,z,top,s)=>NF.lantern(b,x,y,z,top,s);
 
   yield;

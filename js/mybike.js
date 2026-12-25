@@ -28,6 +28,7 @@ function riderHand(s,G){
   const t=at(-.02);p.tube([t[0]+s*.012,t[1]+.022,t[2]+.046],[t[0]-s*.004,t[1]+.006,t[2]+.012],.0155,.0145,8,lea);p.tube([t[0]-s*.004,t[1]+.006,t[2]+.012],[t[0]+s*.004,t[1]-.022,t[2]-.018],.0142,.0115,8,tip||lea2);
   /* cuff and strap; the sleeve is the courier's (courier.js) */
   const w0=[m[0]+s*.004,m[1]+.020,m[2]+.088],w1=[m[0]+s*.020,m[1]+.006,m[2]+.150];
+  ell([w1[0]+s*.004,w1[1]-.002,w1[2]+.004],G&&G.bare?[.032,.032,.034]:[.043,.042,.044],lea);   /* rounds the wrist off, whichever way the sleeve comes in */
   if(G&&G.gl)p.tube(w0,[w1[0]+s*.012*G.gl,w1[1]-.008*G.gl,w1[2]+.075*G.gl],.040,.060,14,lea2);if(G&&G.bare)p.tube(w0,w1,.031,.034,14,lea);else p.tube(w0,w1,.036,.047,14,lea);if(!(G&&G.bare))p.tube([lerp(w0[0],w1[0],.35),lerp(w0[1],w1[1],.35),lerp(w0[2],w1[2],.35)],[lerp(w0[0],w1[0],.62),lerp(w0[1],w1[1],.62),lerp(w0[2],w1[2],.62)],.0425,.0455,14,org);
   const g=new THREE.Mesh(p.build(),new THREE.MeshPhongMaterial({vertexColors:true,specular:0x1a1a1a,shininess:18,side:THREE.DoubleSide}));return g;
 }

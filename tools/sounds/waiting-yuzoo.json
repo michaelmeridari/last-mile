@@ -1,9 +1,1 @@
-{
- "zoo-sneeze":{"prompt":"One small sharp sneeze from a baby panda, high and wet, close up, outdoors, no music","seconds":1,"takes":3},
- "zoo-squeak":{"prompt":"A panda cub's short excited squeak and bleat while playing, close up, outdoors","seconds":1,"takes":4},
- "zoo-thump":{"prompt":"A soft heavy furry animal tumbling on to grass, one dull padded thump and a small grunt","seconds":1,"takes":3},
- "zoo-crunch":{"prompt":"A panda biting through a stalk of bamboo, one loud crisp crunch and a little chewing, close up","seconds":1,"takes":4},
- "zoo-crane":{"prompt":"A pair of large cranes calling together, loud bugling trumpet calls over a pond, short burst","seconds":2,"takes":3},
- "zoo-peacock":{"prompt":"One peacock's loud wailing cry in a garden, then quiet","seconds":2,"takes":2},
- "zoo-monkey":{"prompt":"A small golden monkey's soft chattering coo, two or three notes, outdoors","seconds":1,"takes":3}
-}
+{}

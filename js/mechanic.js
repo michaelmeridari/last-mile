@@ -388,7 +388,7 @@ for(const p of['dot','ruedi']){MSG.th[p]=[];MSG.opt[p]=[];MSG.q[p]=[];MSG.un[p]=
 function meChat(K){const p=K.pal;return[['Where are you?',()=>{setWay(K.way);tell(p,[K.nv?'In Varnholt. Red and grey, big sign, sound of hammering. It is on your GPS.':'Larch Cross, just off the main road. If you get to the border you\'ve gone too far. It\'s on your GPS.']);}],['How does it work?',()=>tell(p,[K.nv?'Something glows. You mend it. Then something else glows.':'Point at whatever glows and hold the button. That\'s it, that\'s the trade.'])]];}
 function meInvite(K){if(MSG.told[K.id]||MSG.step!==9||!P.done||P.job||SHF.on||MSG.q.dispatch.length||!K.sh||Math.hypot(K.sh.x-bodyX(),K.sh.z-bodyZ())>(K.nv?1300:2200))return;told(K.id);tell(K.pal,K.text,[['On my way',()=>{setWay(K.way);tell(K.pal,[K.nv?'Good. It is on your GPS. Old trousers.':'Good. It\'s on your GPS. Don\'t wear anything you like.']);},'me'],['Maybe later',()=>tell(K.pal,[K.nv?'Things will still be broken.':'It\'ll keep. Nothing here\'s going anywhere, that\'s the whole trouble.']),'me']]);}
 let _meI=14;
-addJob({flour:false,bib:'blue',len:420,more:110,pay:'£800 to £1,800',
+addJob({flour:false,bib:'blue',len:420,more:110,pay:'£800 to £2,200',
   ticket(i,r){return meTicket(this.K,i,r);},/* there's always one waiting, and never a queue */
   due(i){const S=SHF.on,crew=1+myCrew().length;return i?S.t-S.born[i-1]>(crew>1?24:30)&&openTickets().length<=crew:S.t>1.5;},
   near(){const K=this.K;if(!K.sh)return false;if(K===MEK[0]&&(_meI-=.016)<0){if(!K.plc){K.plc=1;for(const q of MEK)if(q.sh)wkPlace(q.sh,'mechanic');}_meI=5;for(const q of MEK)meInvite(q);}return K.sh.room.done&&(SHF.on&&SHF.on.job===this||Math.abs(K.sh.x-bodyX())<80&&Math.abs(K.sh.z-bodyZ())<80);},

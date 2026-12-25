@@ -2,7 +2,7 @@
    A few body types, stamped out many times. Each vertex knows which limb it belongs to and the
    shader bends the limbs, so a street full of walkers is a handful of draw calls.
    iMisc = skin tone, walk phase, stride (0 standing), pose (0 arms by the sides, 1 looking at a phone, 1.3 holding an
-   umbrella, 2 waving, 3 hands at a counter, 4 an officer talking, 5 mopping, 10 sitting, 10.3 sitting with hands in the lap, 11 sitting with a phone)
+   umbrella, 2 waving, 3 hands at a counter, .3 one hand held still (a dog's lead), 4 an officer talking, 5 mopping, 10 sitting, 10.3 sitting with hands in the lap, 11 sitting with a phone)
    iVar  = hair shape, hat, a sum of extras (see variety), build
    aP    = limb (0 trunk, 1 and 3 arms, 5 and 7 legs, 9 head), colour (see tone), and which choice of hair, hat or extra it belongs to */
 const PPL_VERT=`attribute vec3 aP;attribute vec3 iTop,iLeg,iHair;attribute vec4 iMisc,iVar;varying vec3 vPC,vWN;varying float vAcc;
@@ -24,12 +24,14 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
     float sh=.03+fw*.38+br*.012-old*.10,el=.20+.13*A+.17*max(fw,0.),in_=.18,ou=.045+.02*A,ez=0.;
     if(sit>.5){sh=.62;el=.85;in_=.35;if(po>.2&&po<.5){sh=.50;el=.72;in_=.62;}
       if(po>.5&&po<1.2){if(sd>0.){sh=.72;el=1.52;in_=.45;}else{sh=.50;el=.72;in_=.55;}}if(po>1.2){sh=1.22;el=.22;in_=0.;if(po<1.8&&sd<0.){sh=2.7;el=.3+.3*sin(uTime*9.);}}}
+    else if(po>.2&&po<.5&&sd>0.){sh=.18+fw*.05;el=.35;in_=.12;}   /* a hand with a lead in it doesn't swing */
     else if(po>.5&&po<1.2&&sd>0.){sh=.36;el=1.72;in_=.55;}
     else if(po>1.2&&po<1.5&&sd>0.){sh=.30;el=1.62;in_=.22;}
     else if(po>1.5&&po<2.5&&sd>0.){sh=.10;el=.10;ou=1.55;ez=1.25+.38*sin(uTime*8.5);in_=0.;}
     else if(po>4.5){if(sd<0.){sh=.54;el=1.36;in_=.95;ou=.05;}else{sh=.70;el=.32;in_=1.45;ou=-.05;}}   /* both hands on a mop */
     else if(po>3.5){if(sd<0.){sh=.34;el=1.30;in_=.85;}else{float g=smoothstep(.1,.8,sin(uTime*.9+f))*(.7+.3*sin(uTime*3.1));sh=.12+.22*g;el=.42+.95*g;in_=.35;}}
     else if(po>2.5){float g=sin(uTime*.7+f*2.+sd*.8);sh=.34+.07*g;el=.98+.10*sin(uTime*1.1+f+sd);in_=.50+.08*g;ou=.10;}
+    if(abs(o-25.)<.1)rx(p,n,vec3(0.,.80,0.),-(el+sh)*.85);   /* a bag hangs straight down, whatever the arm's doing */
     /* a hand holding a phone is palm up, with the phone lying in it */
     if(sd>0.&&po>.5&&po<1.2&&o<39.5)ry(p,n,vec3(.214,0.,0.),-1.5708*smoothstep(.94,.895,y0));
     if(e>0.){vec3 E=vec3(sd*.206*b,1.13,0.);rx(p,n,E,el*e);rz(p,n,E,sd*ez*e);ry(p,n,E,sd*in_*e);}
@@ -45,7 +47,7 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
     if(aP.y>8.5&&aP.y<10.5&&fract(uTime*.23+f*3.7)>.972)p.z+=.014;   /* a blink */
     if(po>.5&&po<1.2){d=-.33;t*=.25;t-=.10;}if(po>2.5&&po<3.5)d-=.10+.10*sin(uTime*.5+f);rx(p,n,H,d+old*.10);ry(p,n,H,-t);}
   /* coat tails: over the lap when sitting, following the thighs when walking */
-  if(l<.5&&y0<.94){float k=smoothstep(.94,.70,y0);if(sit>.5){k=smoothstep(.97,.85,y0);if(p.z<.02){rx(p,n,vec3(0.,.94,-.02),1.50*k);p.x*=1.+.22*k;}else{p.y=mix(p.y,.87,k);p.x*=1.+.06*k;}}else{p.z*=1.+A*.42*k;p.z-=sign(p.x)*w*A*.07*k;}}
+  if(l<.5&&y0<.94){float k=smoothstep(.94,.70,y0);if(sit>.5){k=smoothstep(.885,.80,y0);if(p.z<.02){rx(p,n,vec3(0.,.92,-.02),1.50*k);p.y=mix(p.y,.92+max(p.y-.92,0.)*.74,k);p.x*=1.+.10*k;}else{p.y=mix(p.y,.845,k);p.z-=(.90-y0)*.9*k;}}else{p.z*=1.+A*.42*k;p.z-=clamp(p.x*9.,-1.,1.)*w*A*.07*k;}}
   if(sit>.5&&po>1.2&&(l<4.5||l>8.5))rx(p,n,vec3(0.,.92,0.),-.24);
   if(l<4.5||l>8.5){float u=l>.5&&l<8.5?1.:smoothstep(1.0,1.35,y0);
     if(old>.5)rx(p,n,vec3(0.,1.02,0.),-.17*u*(1.-sit*.6));
@@ -146,7 +148,7 @@ const LINE_M=[[0,.071],[.4,.072],[.8,.060],[1.15,.030],[1.4,-.012],[1.7,-.004],[
 /* hair hanging down round the back and sides, inside and out; T: [y, half width, back depth, z of the middle], gap: how much face it leaves */
 function pkCurtain(b,T,gap,n,t,th,wave){for(const flip of[false,true]){const R=T.map(([y,w,d,z],j)=>{const r=[];for(let i=0;i<=n;i++){const a=gap+(i/n)*(Math.PI*2-2*gap),q=flip?-(th||.012):0,e=(i===0||i===n)?-(th||.012)*.5:0,wv=wave&&!flip?wave(i,j):0;r.push([Math.sin(a)*(w+q+e+wv),y,(z||0)-Math.cos(a)*(d+q+e+wv)]);}return r;});pkSheet(b,R,t,{open:true,flip});}}
 /* a peak: from the cap's front edge outwards, top and underside */
-function pkPeak(b,y,z0,w,len,drop,n,t,t2){for(const flip of[false,true])pkPatch(b,(u,v)=>{const a=u*1.15,q=1-v;return[Math.sin(a)*w,y-drop*q-.012*u*u*(.4+q)-(flip?.005:0),-z0*Math.cos(a)-len*q*Math.pow(Math.cos(a*1.2),.6)];},n,2,flip?t2:t,{flip});}
+function pkPeak(b,y,z0,w,len,drop,n,t,t2,tp){for(const flip of[false,true])pkPatch(b,(u,v)=>{const a=u*1.15,q=tp?(1-v)*Math.pow(Math.max(0,1-u*u*u*u),.7):1-v;return[Math.sin(a)*w,y-drop*q-.012*u*u*(.4+q)-(flip?.005:0),-z0*Math.cos(a)-len*q*Math.pow(Math.cos(a*1.2),.6)];},n,2,flip?t2:t,{flip});}
 /* a full-face helmet round the same head. Colours: K shell, S stripe, D dark, V visor */
 const HELMT=[[-.142,.074,.082,.070],[-.128,.094,.122,.092],[-.090,.108,.146,.116],[-.040,.117,.143,.134],[.015,.122,.137,.145],[.065,.118,.124,.142],[.105,.098,.098,.118],[.132,.064,.062,.078],[.146,.028,.027,.034],[.150,0,0,0]];
 function pkHelmet(b,n,K,S,D,V){const T=HELMT.map(r=>[r[0],r[1],r[2],r[3]]),on=(a,y,g)=>{const w=pkCol(T,1,y)+g,f=pkCol(T,2,y)+g,k=pkCol(T,3,y)+g;return[Math.sin(a)*w,y,-Math.cos(a)*(Math.cos(a)>0?f:k)];};
@@ -193,7 +195,7 @@ function bodyGeo(kind){
     for(const flip of[false,true])pkPatch(b,(u,v)=>{const y=lerp(.58,1.25,v),w=y<1.03?.92:lerp(.92,.60,smooth(1.03,1.14,y)),W=pkCol(AP,1,y)*w*u;return pkOn(AP,W,y,flip?.001:.004);},8,7,2,{flip});
     pkSheet(b,[[1.005,.170,.120,.118],[1.035,.171,.121,.119]].map(r=>pkRing(16,...r,0,0,.9)),2);for(const s of[-1,1])pkPatch(b,(u,v)=>on(s*lerp(.100,.076,v)+u*.009,lerp(1.24,1.44,v),.005),1,3,2);
     strip(-.050,.050,.93,1.0,.013,7,1);strip(.045,.095,1.17,1.195,.010,6,1);}
-  if(coat){b.s(0,7);pkSheet(b,[[1.425,.110,.082,.090],[1.487,.076,.070,.074],[1.478,.090,.084,.086],[1.425,.124,.094,.104]].map(([y,w,f,k])=>pkRing(16,y,w,f,k,0,.004,undefined,-.12)),7);
+  if(coat){b.s(0,7);pkSheet(b,[[1.425,.110,.082,.090],[1.487,.076,.070,.074],[1.478,.090,.084,.086],[1.430,.122,.086,.092]].map(([y,w,f,k])=>pkRing(16,y,w,f,k,0,.004,undefined,-.12)),7);
     for(const s of[-1,1])pkPatch(b,(u,v)=>{const y=lerp(1.19,1.42,v);return on(s*(.012+.050*Math.sin(Math.min(1,v*1.25)*1.57))+u*(.006+.026*v),y,.006);},2,4,7);
     strip(.014,.020,.62,1.19,.003,7,6);for(const y of[.80,.92,1.00,1.13])pkPatch(b,(u,v)=>on(.040+u*.008,y+v*.016,.004),1,1,5);strip(-.018,.018,1.042,1.088,.006,12,1);
     b.s(0,11,27);pkSheet(b,[[1.425,.088,.072,.084],[1.445,.104,.088,.094],[1.478,.098,.086,.090],[1.500,.078,.070,.076]].map(([y,w,f,k])=>pkRing(16,y,w,f,k,0,.004,undefined,-.06)),11);pkPatch(b,(u,v)=>on(.034+u*.024,lerp(1.16,1.44,v),.020),2,3,11);
@@ -216,37 +218,38 @@ function bodyGeo(kind){
   cap(10,fem?LINE_F:LINE_M,.005,.014,16,5,3);
   if(!fem&&!cop){b.s(9,3,2);pkPatch(b,(u,v)=>{const a=u*1.02,q=pkHead(-Math.PI/2+a*.92,lerp(.066,.112,v),.013);const h=.030*Math.pow(Math.max(0,1-u*u),.5)*Math.sin(Math.PI*Math.min(1,.18+v*.82));return[q[0],q[1]+h*.9,q[2]-h*.55*(1-v)];},6,4,3);
     cap(3,[[0,.060],[.8,.040],[1.3,.0],[1.7,.006],[2.2,-.045],[3.2,-.062]],.014,.026,16,5,3,(i,j)=>(i+j)%2?.007:-.006);}
-  if(fem||staff){b.s(9,3,4);const C=(T2,g,n)=>pkCurtain(b,T2,g,n,3,.014);C([[-.105,.078,.074,.020],[-.085,.090,.088,.020],[-.03,.092,.096,.014],[.035,.087,.100,.008],[.065,.076,.096,.004]],.95,12);
+  if(fem||staff){b.s(9,3,4);const C=(T2,g,n)=>pkCurtain(b,T2,g,n,3,.006);C([[-.105,.078,.074,.020],[-.085,.090,.088,.020],[-.03,.092,.096,.014],[.035,.087,.100,.008],[.065,.076,.096,.004]],.95,12);
     if(fem){b.s(9,3,5);C([[-.225,.060,.050,.062],[-.19,.078,.064,.056],[-.12,.088,.080,.034],[-.04,.090,.094,.018],[.035,.087,.100,.008],[.065,.076,.096,.004]],1.12,12);
-      b.s(9,3,6);pkSheet(b,[[-.165,.004,.004,.128],[-.13,.017,.015,.137],[-.07,.024,.021,.146],[0,.022,.020,.142],[.036,.015,.014,.124],[.052,.004,.004,.108]].map(([y,w,d,z])=>pkRing(8,y,w,d,d,0,z)),3);
+      b.s(9,3,6);pkSheet(b,[[-.165,.004,.004,.112],[-.13,.017,.015,.120],[-.07,.024,.021,.128],[0,.022,.020,.126],[.036,.017,.016,.112],[.056,.006,.006,.096]].map(([y,w,d,z])=>pkRing(8,y,w,d,d,0,z)),3);
       /* a fringe goes with the bob and the bun */
       for(const o of[4,7]){b.s(9,3,o);pkPatch(b,(u,v)=>{const a=-Math.PI/2+u*.86;return pkHead(a,lerp(.036+.003*Math.cos(u*5),.090,v),lerp(.0105,.0155,v));},8,2,3);}}
     b.s(9,3,7);pkBall(b,0,.088,.082,.040,.036,.038,8,6,3);}
   /* hats: 1 woolly, 2 cap with a peak */
   if(!cop&&!staff){b.s(9,11,11);const L=[[0,.040],[1.57,.018],[3.2,-.010]];pkCap(b,L,.0135,.024,16,4,11);pkSheet(b,[[0,.012],[.004,.024],[.030,.027],[.037,.018]].map(([h,g])=>{const r=[];for(let i=0;i<=16;i++){const a=(i%16)/16*6.28319;r.push(pkHead(a,pkLin(pkAng(a),L)+h,g));}return r;}),7);
-    if(!fem){b.s(9,11,12);pkCap(b,[[0,.054],[1.57,.036],[3.2,.012]],.014,.021,16,4,11);b.s(9,11,12);pkPeak(b,.060,.098,.080,.062,.012,6,11,5);}
+    if(!fem){b.s(9,11,12);pkCap(b,[[0,.054],[1.57,.036],[3.2,.012]],.014,.021,16,4,11);b.s(9,11,12);pkPeak(b,.068,.096,.074,.064,.012,10,11,5,1);}
     else{b.s(9,11,12);pkSheet(b,[[.050,.078,.092,.100],[.052,.088,.102,.110],[.074,.112,.110,.128],[.100,.108,.100,.124],[.128,.060,.052,.070],[.134,0,0,0]].map(([y,w,f,k])=>pkRing(14,y,w,f,k,0,.004)),11);}}
   if(cop){b.s(9,17);const g=.014,band=(y,q)=>{const r=[];for(let i=0;i<=24;i++)r.push(pkHead((i%24)/24*6.28319,y,q));return r.map(p=>[p[0],y+.010*(-p[2]/.1),p[2]]);};
     pkSheet(b,[band(.034,-.002),band(.034,g),band(.072,g+.003)],5);const B0=band(.040,g+.0015),B1=band(.053,g+.0025),B2=band(.066,g+.0035);
     for(let i=0;i<24;i++)for(let j=0;j<2;j++){const lo=j?B1:B0,hi=j?B2:B1;pkSheet(b,[[lo[i],lo[i+1]],[hi[i],hi[i+1]]],(i+j)%2?18:17,{open:true});}
     const cr=(y,w,f,k)=>pkRing(24,y,w,f,k).map(p=>[p[0],p[1]-.12*p[2]+(p[2]<0?-.22*p[2]*Math.max(0,1-Math.abs(p[0])/.12)*(y>.09?1:0):0),p[2]]);
     pkSheet(b,[band(.070,g+.002),cr(.097,.121,.130,.127),cr(.107,.124,.133,.130),cr(.117,.116,.124,.122),cr(.131,.066,.070,.070),cr(.1375,0,0,0)],17);
-    pkPeak(b,.061,.101,.084,.044,.020,8,5,5);{const q=band(.080,g+.012)[18];pkBall(b,0,.090,q[2]-.010,.014,.017,.006,8,5,12);}}
+    pkPeak(b,.063,.100,.079,.045,.020,10,5,5,1);{const q=band(.080,g+.012)[18];pkBall(b,0,.090,q[2]-.010,.014,.017,.006,8,5,12);}}
   /* glasses, beard */
-  if(!cop){b.s(9,5,20);for(const s of[-1,1]){pkSheet(b,[0,1].map(q=>{const r=[];for(let i=0;i<=10;i++){const a=-i/10*6.28319,R=q?.0165:.0200;r.push(pkFace(s*.0315+Math.cos(a)*R*1.08,.002+Math.sin(a)*R*.92,.0125));}return r;}),5);pkPatch(b,(u,v)=>{const q=(u*s+1)/2;return[s*(.0525+.026*Math.sqrt(q)),.0045+v*.004+.001,lerp(-.080,.002,q)-.002];},3,1,5);}pkPatch(b,(u,v)=>pkFace(u*.012,.004+v*.004,.0125+.002*(1-u*u)),2,1,5);}
+  if(!cop){b.s(9,5,20);for(const s of[-1,1]){pkSheet(b,[0,1].map(q=>{const r=[];for(let i=0;i<=10;i++){const a=-i/10*6.28319,R=q?.0165:.0200;const x=s*.0315+Math.cos(a)*R*1.08;r.push([x,.002+Math.sin(a)*R*.92,-.1050+.46*Math.abs(x)]);}return r;}),5,{flip:true});pkPatch(b,(u,v)=>{const q=(u*s+1)/2;return[s*(.0525+.026*Math.sqrt(q)),.0045+v*.004+.001,lerp(-.080,.002,q)-(1-q)*.001];},3,1,5);}pkPatch(b,(u,v)=>[u*.012,.004+v*.004,-.1000-.0020*(1-u*u)],2,1,5);}
   if(!fem&&!cop){b.s(9,3,21);pkPatch(b,(u,v)=>{const A=u*1.50,y1=pkLin(Math.abs(A),[[0,-.0715],[.24,-.0720],[.42,-.052],[.8,-.044],[1.2,-.018],[1.5,.012]]),q=pkHead(-Math.PI/2+A,lerp(-.114,y1,v),v>.99?.001:.0085);return v<.01?[q[0],q[1]-.004,q[2]]:q;},12,3,3);pkPatch(b,(u,v)=>pkFace(u*.027,-.0560-.007*u*u+(v-.5)*.0105*(1-.6*u*u),v===.5?.0075:.002),6,2,3);}
   delete b.v;return b.build();
 }
 const BODY={};for(const k of['casual','coat','hood','staff','rider','police'])BODY[k]=bodyGeo(k);
-const dogG=(()=>{const b=new Body();b.s(0,3).loft([[.30,.075,.27],[.40,.095,.30],[.49,.075,.27]],10,true,true);b.ball(0,.55,-.29,.062,.085,.075,9);b.ball(0,.64,-.36,.062,.06,.085,10);b.ball(0,.615,-.45,.032,.03,.055,8);b.s(0,5).ball(0,.625,-.50,.014,.012,.01,6);for(const s of[-1,1]){b.s(0,3).ball(s*.05,.685,-.33,.02,.05,.03,6);b.s(0,5).ball(s*.03,.655,-.435,.008,.009,.007,5);}
-  for(const[f,z]of[[5,-.2],[7,.2]])for(const s of[-1,1])b.s(f+(s>0?1:0),3).loft([[0,.026,.036,z-.01,s*.055],[.12,.022,.026,z,s*.055],[.36,.036,.05,z,s*.05]],7,false,true);
+const dogG=(()=>{const b=new Body();b.s(0,3);pkBall(b,0,.405,-.155,.082,.110,.150,10,7,3);pkBall(b,0,.425,.060,.071,.082,.220,10,7,3);pkBall(b,0,.420,.205,.076,.090,.100,10,6,3);pkTube(b,[0,.440,-.215],[0,.610,-.335],.066,.050,9,3);b.ball(0,.64,-.36,.062,.06,.085,10);b.ball(0,.615,-.45,.032,.03,.055,8);b.s(0,5).ball(0,.625,-.50,.014,.012,.01,6);for(const s of[-1,1]){b.s(0,3).ball(s*.05,.685,-.33,.02,.05,.03,6);b.s(0,5).ball(s*.03,.655,-.435,.008,.009,.007,5);}
+  for(const[f,z]of[[5,-.2],[7,.2]])for(const s of[-1,1])b.s(f+(s>0?1:0),3).loft([[0,.026,.036,z-.01,s*.055],[.12,.022,.026,z,s*.055],[.30,.032,.044,z,s*.054],[.40,.030,.050,z,s*.046]],7,true,true);
   b.s(4,3).loft([[.44,.022,.022,.27],[.56,.018,.02,.36],[.66,.01,.012,.40]],6,true);
-  b.s(0,1).loft([[.525,.068,.080,-.285],[.55,.066,.082,-.29]],10);
+  b.s(0,1).loft([[.535,.064,.072,-.283],[.560,.062,.074,-.300]],10);
   /* the lead, up to the owner's hand */
-  const A=[0,.54,-.24],B=[-.46,.86,.42],n=8;for(let i=0;i<n;i++){const p=t=>[lerp(A[0],B[0],t),lerp(A[1],B[1],t)-.22*Math.sin(t*3.14),lerp(A[2],B[2],t)],u=p(i/n),v=p((i+1)/n),k=b.k;for(const q of[u,v]){b.v(q[0],q[1],q[2],0,1,0);b.v(q[0],q[1]+.013,q[2],0,1,0);}b.i.push(k,k+2,k+1,k+1,k+2,k+3,k,k+1,k+2,k+1,k+3,k+2);}
+  const A=[0,.55,-.235],B=[-.435,.88,.245],n=8;for(let i=0;i<n;i++){const p=t=>[lerp(A[0],B[0],t),lerp(A[1],B[1],t)-.22*Math.sin(t*3.14),lerp(A[2],B[2],t)],u=p(i/n),v=p((i+1)/n),k=b.k;for(const q of[u,v]){b.v(q[0],q[1],q[2],0,1,0);b.v(q[0],q[1]+.013,q[2],0,1,0);}b.i.push(k,k+2,k+1,k+1,k+2,k+3,k,k+1,k+2,k+1,k+3,k+2);}
   return b.build();})();
 const TOPS=[0x27415f,0x7a2e2b,0x3a5a45,0xc9b48a,0x2a2b30,0x8a8f96,0xb96a34,0x5a3c66,0xd6cfc0,0x3f7686,0x9a3f55,0xd0a236,0x55606b],LEGS=[0x232a3a,0x2f3e57,0x1d1d20,0x6b5b45,0x4a4d52,0x39404a,0x7d6f58],HAIRS=[0x1b1512,0x33231a,0x5a3a22,0x8a5a2c,0xb98d4f,0x8e8a86,0xc9c4bd,0x6e2f1c],DOGS=[0x5a3a22,0x1d1a18,0xb98a52,0xd9cdb8,0x7a6a58];
 const _pc=new THREE.Color();
+const landCold=(x,z)=>{const l=landOf(x,z);return l==='norvale'||l==='altanuur';};
 /* a person's looks from a random function */
 function look(r,o){const p={kind:pick2(r,['casual','casual','coat','coat','hood']),top:pick2(r,TOPS),leg:pick2(r,LEGS),hair:pick2(r,HAIRS),skin:Math.pow(r(),1.4),size:.93+r()*.13,phase:r()*6.28};return Object.assign(p,o||{});}
 function pick2(r,a){return a[Math.floor(r()*a.length)%a.length];}
@@ -259,6 +262,8 @@ function variety(p){let k=0;const s=(p.size||1)*317.3+(p.phase||0)*91.7+(p.hair|
   const f=K==='coat'||K==='staff'&&H()<.5,q=H(),hr=f?(K==='staff'?(q<.4?7:q<.75?4:1):old?(q<.45?4:q<.8?1:7):q<.28?4:q<.62?5:q<.83?6:7):old?(q<.35?0:1):q<.10?0:q<.52?1:q<.82?2:3;
   let hat=H()<(K==='staff'?0:K==='hood'?.34:.2)?(H()<.5?1:2):0;if(hr===7||hr===3)hat=0;let z=0;
   if(H()<(old?.5:.2))z+=1;if(!f&&H()<(old?.4:.27))z+=2;if(K==='casual'&&H()<.30||K==='staff'&&H()<.5)z+=4;if(K==='coat'?H()<.35:K==='casual'&&H()<.10)z+=8;if(K==='casual'&&!(z&4)&&H()<.3)z+=16;if(K!=='casual'&&H()<.45)z+=32;if(old&&H()<.55)z+=64;if(K==='coat'&&H()<.35)z+=128;
+  /* dressed for snow: long sleeves, long legs, a scarf with the coat and more woolly hats */
+  if(p.cold){z&=~12;if(K==='coat')z|=128;if(!hat&&hr!==7&&hr!==3&&H()<.4)hat=1;}
   return{x:p.hs!==undefined?p.hs:hat&&hr===2?1:hr,y:hat,z,w:(f?.95:1)+(H()+H()-1)*.10+(H()<.16?.11:0),s:f?.965:1.01};}
 /* an instanced crowd of up to n of one body type */
 function crowd(geo,mat,n){const g=new THREE.BufferGeometry();for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);g.setIndex(geo.index);
@@ -267,15 +272,29 @@ function crowd(geo,mat,n){const g=new THREE.BufferGeometry();for(const k in geo.
 const _pm4=new THREE.Matrix4(),_pq=new THREE.Quaternion(),_pv=new THREE.Vector3(),_ps=new THREE.Vector3(),_pY=new THREE.Vector3(0,1,0);
 function putPerson(m,i,p,x,y,z,yaw,stride,pose){if(!m)return;_pm4.compose(_pv.set(x,y,z),_pq.setFromAxisAngle(_pY,yaw),_ps.setScalar(p.size*(p.kind?(p.va||(p.va=variety(p))).s:1)));m.setMatrixAt(i,_pm4);const a=m.geometry.attributes;if(p.kind){if(a.iVar.getW(i)!==Math.fround(p.va.w)||a.iVar.getX(i)!==p.va.x)for(const k of['iVar','iTop','iLeg','iHair'])a[k].needsUpdate=true;a.iVar.setXYZW(i,p.va.x,p.va.y,p.va.z,p.va.w);}   /* somebody new in this place: their shape and colours have to go over as well */
   _pc.set(p.top);a.iTop.setXYZ(i,_pc.r,_pc.g,_pc.b);_pc.set(p.leg);a.iLeg.setXYZ(i,_pc.r,_pc.g,_pc.b);_pc.set(p.hair);a.iHair.setXYZ(i,_pc.r,_pc.g,_pc.b);a.iMisc.setXYZW(i,p.skin,p.phase,stride,pose);}
-/* people who stay put (indoors): list of {x,y,z,yaw,pose,...looks} in the group's own space */
-function standing(list,g,indoor){for(const k in BODY){const l=list.filter(p=>p.kind===k);if(!l.length)continue;const m=crowd(BODY[k],indoor?pplInMat:pplMat,l.length);l.forEach((p,i)=>putPerson(m,i,p,p.x,p.y||0,p.z,p.yaw||0,0,!indoor&&p.pose===10?10.3:p.pose||0));m.count=l.length;g.add(m);}}
+/* people who stay put (indoors): list of {x,y,z,yaw,pose,...looks} in the group's own space.
+   hrs: they go home for the night, all but the staff, anybody behind a counter, and whoever has `stay` (they're solid). Nobody's seen to go: only while you're elsewhere */
+const STAYERS=[];let _stI=0,_stT=0;
+const stayDay=()=>{const h=W.hour;return clamp(Math.min(smooth(5.5,9.5,h),smooth(23.8,19.5,h)),.08,1);};
+function stayTick(dt,x,z){_stT-=dt;if(_stT>0||!STAYERS.length)return;_stT=.12;const s=STAYERS[_stI=(_stI+1)%STAYERS.length],k=Math.round(stayDay()*20)/20;if(s.k===k)return;
+  if(!s.at){s.m.updateWorldMatrix(true,false);s.at=_pv.set(s.l[0].x,0,s.l[0].z).applyMatrix4(s.m.matrixWorld).clone();}if(s.k!==null&&Math.hypot(s.at.x-x,s.at.z-z)<75)return;
+  s.k=k;let n=0;for(const p of s.l)if(p.stay||p.pose===3||p.kind==='staff'||p.kind==='police'||(p.phase*7.3)%1<k)s.put(p,n++);s.m.count=n;s.m.instanceMatrix.needsUpdate=true;for(const a of['iTop','iLeg','iHair','iMisc','iVar'])s.m.geometry.attributes[a].needsUpdate=true;}
+function standing(list,g,indoor,hrs){for(const k in BODY){const l=list.filter(p=>p.kind===k);if(!l.length)continue;const m=crowd(BODY[k],indoor?pplInMat:pplMat,l.length);const put=(p,i)=>putPerson(m,i,p,p.x,p.y||0,p.z,p.yaw||0,0,!indoor&&p.pose===10?10.3:p.pose||0);l.forEach(put);m.count=l.length;g.add(m);if(hrs)STAYERS.push({m,l,put,k:null});}}
 
 /* ---------- out on the streets ----------
    Walkers follow the pavement round their block, turning at each corner so nobody steps into the
    road, and appear and disappear out of sight. More by day and in the middle of town, fewer in rain. */
 const PN=140,WG=new Map(),WG_S=150;
-const pedRoad=r=>r.cls==='pedestrian'||r.cls==='paved'||r.cls==='dust'||r.cls==='yustone',walkable=e=>e.r.cls==='street'||pedRoad(e.r);      /* paved: Dalmalio's narrow streets */
+const pedRoad=r=>r.cls==='pedestrian'||r.cls==='promenade'||r.cls==='paved'||r.cls==='dust'||r.cls==='yustone',walkable=e=>e.r.cls==='street'||pedRoad(e.r);      /* paved: Dalmalio's narrow streets */
 for(const e of GEDGES){if(!walkable(e)||e.len<26)continue;for(let s=e.s0;s<e.s1;s+=WG_S*.6){const m=roadPointAt(e.r,s),k=Math.floor(m.x/WG_S)+','+Math.floor(m.z/WG_S);let l=WG.get(k);if(!l)WG.set(k,l=[]);if(!l.includes(e))l.push(e);}}
+const roadIsBridge=(r,s)=>!!r.pts[roadIndexAt(r,s)].br;
+/* villages have no pavements: along a lane, a B road or a track people keep to the verge, as far as the houses go. VERGE: a stretch -> the bit of it that's walked */
+const VERGE=new Map(),VEND={out:[]},vergeOf=e=>walkable(e)?e:VERGE.get(e)||null;
+for(const e of GEDGES){if(walkable(e)||!/^(lane|a|b|altrk)$/.test(e.r.cls)||e.len<40)continue;let on=null,bs=0,b0=0,b1=0;const n=Math.ceil(e.len/20);
+  for(let i=0;i<=n+1;i++){const s=lerp(e.s0,e.s1,Math.min(1,i/n)),q=i<=n&&roadPointAt(e.r,s),ok=q&&!roadIsBridge(e.r,s)&&PLACES.some(p=>p.type!=='city'&&Math.abs(q.x-p.x)<p.R&&Math.hypot(q.x-p.x,q.z-p.z)<p.R*(p.type==='town'?.6:.85));
+    if(ok){if(on===null)on=s;if(s-on>bs){bs=s-on;b0=on;b1=s;}}else on=null;}
+  if(bs<40)continue;const v={...e,s0:b0,s1:b1,len:bs,a:b0<=e.s0+.01?e.a:VEND,b:b1>=e.s1-.01?e.b:VEND,verge:true};VERGE.set(e,v);
+  for(let s=b0;s<b1;s+=WG_S*.3){const m=roadPointAt(e.r,s),k=Math.floor(m.x/WG_S)+','+Math.floor(m.z/WG_S);let l=WG.get(k);if(!l)WG.set(k,l=[]);if(!l.includes(v))l.push(v);}}
 const walkers=[];for(let k=0;k<PN;k++)walkers.push({on:false});
 const OUT={};for(const k of['casual','coat','hood']){OUT[k]=crowd(BODY[k],pplMat,PN+60);scene.add(OUT[k]);}
 const dogs=crowd(dogG,dogMat,24);scene.add(dogs);
@@ -290,29 +309,45 @@ function inOtherRoad(x,z,self,y){const l=NG.get(Math.floor(x/NG_S)+','+Math.floo
 const sideX=(p,o)=>p.x-p.tz*o,sideZ=(p,o)=>p.z+p.tx*o;
 /* how far from the end of a stretch the pavement corner is */
 function cornerInset(e,end){const n=end?e.b:e.a;let w=0;for(const o of n.out)if(o.r!==e.r)w=Math.max(w,o.r.half);return w?w:0;}
-const roadIsBridge=(r,s)=>!!r.pts[roadIndexAt(r,s)].br;
+/* is that where you're looking? People come and go behind you, or a long way off */
+const pplSeen=(dx,dz,d)=>{const a=P.foot?FT.yaw:P.yaw+lookYaw;return(-Math.sin(a)*dx-Math.cos(a)*dz)/(d||1)>.45;};
 function spawnWalker(w,x,z,minD,maxD){const a=Math.floor(x/WG_S),b=Math.floor(z/WG_S);
-  for(let t=0;t<26;t++){const l=WG.get((a+Math.floor(rnd()*3)-1)+','+(b+Math.floor(rnd()*3)-1));if(!l)continue;const e=pick(l),ped=pedRoad(e.r),s=lerp(e.s0+8,e.s1-8,rnd()),p=roadPointAt(e.r,s),d=Math.hypot(p.x-x,p.z-z);if(d<minD||d>maxD)continue;
-    const pl=placeOf(p.x,p.z);if(pl.type!=='city'&&roadIsBridge(e.r,s)&&rnd()>.12)continue;const u=Math.hypot(p.x-pl.x,p.z-pl.z)/pl.R;if(!ped&&rnd()>smooth(.95,.2,u)*.85+.10)continue;
-    Object.assign(w,look(rnd),{on:true,va:undefined,e,s,dir:rnd()<.5?-1:1,side:rnd()<.5?-1:1,lane:ped?-rr(.6,e.r.half>4?3.2:1.7):rnd()<.5?rr(.6,1.05):rr(2.55,2.8),v:rr(1.05,1.65),x:0,z:0,yaw:0,amp:1,pose:0,stop:0,leap:0,hi:0,look:rnd(),line:undefined,sn:undefined,met:false,phone:rnd()<.12,dog:rnd()<.1,dogC:pick(DOGS),umb:pick([0x23262c,0x23262c,0x7a2430,0x274a6a,0xc9a83a,0x3c6a4a])});
-    const q=roadPointAt(e.r,s),o=w.side*(e.r.half+w.lane);w.x=sideX(q,o);w.z=sideZ(q,o);w.y=q.y+(ped?.05:.17);w.jam=0;w.yaw=Math.atan2(-q.tx*w.dir,-q.tz*w.dir);if(!ped&&inOtherRoad(w.x,w.z,e.r,q.y)){w.on=false;continue;}return true;}
+  for(let t=0;t<26;t++){const l=WG.get((a+Math.floor(rnd()*3)-1)+','+(b+Math.floor(rnd()*3)-1));if(!l)continue;const e=pick(l),ped=pedRoad(e.r),s=lerp(e.s0+8,e.s1-8,rnd()),p=roadPointAt(e.r,s),d=Math.hypot(p.x-x,p.z-z);if(d<minD||d>maxD||minD>20&&d<120&&pplSeen(p.x-x,p.z-z,d))continue;
+    const pl=placeOf(p.x,p.z);if(pl.type!=='city'&&roadIsBridge(e.r,s)&&rnd()>.12)continue;const u=Math.hypot(p.x-pl.x,p.z-pl.z)/pl.R;if(!ped&&rnd()>smooth(.95,.2,u)*(e.verge?.6:.85)+.10)continue;
+    Object.assign(w,look(rnd),{on:true,va:undefined,e,s,dir:rnd()<.5?-1:1,side:rnd()<.5?-1:1,dg:0,dgT:0,gy:undefined,lane:ped?-rr(.6,e.r.half>4?3.2:1.7):e.verge?rr(.6,.95):rnd()<.5?rr(.6,1.05):rr(2.55,2.8),v:rr(1.05,1.65),x:0,z:0,yaw:0,amp:1,pose:0,stop:0,leap:0,hi:0,look:rnd(),line:undefined,sn:undefined,met:false,dgG:0,gt:0,rd:0,slow:1,sl:1,turned:0,phone:rnd()<.12,dog:rnd()<.1,cold:landCold(p.x,p.z),dogC:pick(DOGS),umb:pick([0x23262c,0x23262c,0x7a2430,0x274a6a,0xc9a83a,0x3c6a4a])});
+    const q=roadPointAt(e.r,s),o=w.side*(e.r.half+w.lane);w.x=sideX(q,o);w.z=sideZ(q,o);w.y=surfaceH(w.x,w.z,q.y+.6);w.jam=0;w.yaw=Math.atan2(-q.tx*w.dir,-q.tz*w.dir);if(inOtherRoad(w.x,w.z,e.r,q.y)){w.on=false;continue;}return true;}
   return false;}
 /* at the corner: carry on round the same block, or turn back if the pavement ends */
 function turnCorner(w){const e=w.e,n=w.dir>0?e.b:e.a,p=roadPointAt(e.r,w.dir>0?e.s1-.5:e.s0+.5),dx=p.tx*w.dir,dz=p.tz*w.dir,sx=-p.tz*w.side,sz=p.tx*w.side;let best=null,bd=.45;
-  for(const o of n.out){if(o===e||!walkable(o)||o.len<26)continue;for(const d of[1,-1]){if((d>0?o.a:o.b)!==n)continue;const q=roadPointAt(o.r,d>0?o.s0+.5:o.s1-.5),hx=q.tx*d,hz=q.tz*d,m=hx*sx+hz*sz;if(m>bd){bd=m;best=[o,d,q];}}}
+  for(const q0 of n.out){const o=vergeOf(q0);if(!o||o===e||o.r===e.r||o.len<26)continue;for(const d of[1,-1]){if((d>0?o.a:o.b)!==n)continue;const q=roadPointAt(o.r,d>0?o.s0+.5:o.s1-.5),hx=q.tx*d,hz=q.tz*d,m=hx*sx+hz*sz;if(m>bd){bd=m;best=[o,d,q];}}}
   if(!best){w.dir=-w.dir;return;}
-  const[o,d,q]=best,ax=-q.tz,az=q.tx;w.side=(ax*-dx+az*-dz)>0?1:-1;const ins=cornerInset(o,d<0)+Math.max(.4,w.lane);w.e=o;w.dir=d;w.s=d>0?o.s0+ins:o.s1-ins;if(pedRoad(o.r)){if(w.lane>0||w.lane<-o.r.half+.5)w.lane=-rr(.6,o.r.half>4?3:1.7);}else if(w.lane<0)w.lane=rr(.6,2.7);}
+  const[o,d,q]=best,ax=-q.tz,az=q.tx;w.side=(ax*-dx+az*-dz)>0?1:-1;const ins=cornerInset(o,d<0)+Math.max(.4,w.lane);w.e=o;w.dir=d;w.s=d>0?o.s0+ins:o.s1-ins;if(pedRoad(o.r)){if(w.lane>0||w.lane<-o.r.half+.5)w.lane=-rr(.6,o.r.half>4?3:1.7);}else if(o.verge)w.lane=w.lane>0?Math.min(w.lane,.95):rr(.6,.95);else if(w.lane<0)w.lane=rr(.6,2.7);}
 /* how many to have about: a crowd in the middle of Aldbury, a few in the towns, hardly anybody in a village, and never
    more than the pavements nearby would hold */
 let _pwK='',_pwN=PN;
 function crowdFor(x,z){const a=Math.floor(x/WG_S),b=Math.floor(z/WG_S),pl=placeOf(x,z),u=pl?Math.hypot(x-pl.x,z-pl.z)/pl.R:9,k=a+','+b+','+Math.round(u*12);if(k===_pwK)return _pwN;_pwK=k;
   const seen=new Set();let len=0;for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++)for(const e of WG.get(i+','+j)||[]){if(seen.has(e))continue;seen.add(e);len+=Math.min(e.len,WG_S*2);}
-  const t=pl?pl.type:'',per=t==='city'?9:t==='town'?42:60,cap=t==='city'?PN:t==='town'?34:12;return _pwN=Math.round(Math.min(cap,len/per)*smooth(1.15,.55,u));}
+  const t=pl?pl.type:'',per=t==='city'?9:t==='town'?24:44,cap=t==='city'?PN:t==='town'?62:16;return _pwN=Math.round(Math.min(cap,len/per)*smooth(1.15,.55,u)*(landOf(x,z)==='altanuur'?.45:1));}
+/* who's about, hour by hour: hardly anybody at three in the morning, nobody at all in a village. In the south they're out till late, and a town of lanterns isn't in a hurry to bed */
+function pplDay(x,z){const h=W.hour,l=landOf(x,z),L=l==='dalmalio'?1.6:l==='yunhai'?.8:0,pl=placeOf(x,z),t=pl?pl.type:'';return Math.max(t==='city'?.06:t==='town'?.035:0,Math.min(h<4?1:smooth(5.2,8.5,h),smooth(23.4+L,18.5+L,h<4?h+24:h)));}
+const WDODGE=[0,.5,-.5,1,-1,1.5,-1.5],_wN=[];
+/* a look a couple of strides ahead, a few times a second: step round whoever and whatever's there, hang back behind somebody slower, or turn round if there's no way by */
+function walkAhead(w){const hx=-Math.sin(w.yaw),hz=-Math.cos(w.yaw),p=roadPointAt(w.e.r,clamp(w.s+w.dir*1.5,w.e.s0,w.e.s1)),o0=walkOff(w,w.dg);let n=0;
+  /* everybody near enough to matter: how far ahead, how far to the right, and what room they want */
+  const see=(x,z,r,v)=>{const dx=x-w.x,dz=z-w.z;if(dx*dx+dz*dz>10)return;const a=dx*hx+dz*hz,l=dz*hx-dx*hz,to=v&&v.on&&Math.sin(v.yaw)*hx+Math.cos(v.yaw)*hz>0;if(a<-.05||a>(to?3.2:1.9)||Math.abs(l)>2.4)return;const q=_wN[n]||(_wN[n]=[0,0,0,0]);q[0]=a;q[1]=l;q[2]=r;q[3]=to?1:v&&v.on?2:0;n++;};
+  for(const v of walkers)if(v!==w&&v.on&&Math.abs(v.x-w.x)<3.2)see(v.x,v.z,.58,v);
+  if(P.foot){if(!P.inside)see(FT.x,FT.z,.8);see(P.pos.x,P.pos.z,1.1);}else if(P.v<2)see(P.pos.x,P.pos.z,1.1);for(const m of COOP.mates.values()){if(m.s.foot)see(m.fx,m.fz,.8);see(m.x,m.z,1.1);}
+  w.slow=1;let wall=false;const was=w.dgG||0;for(let k=was?-1:0;k<WDODGE.length;k++){const d=k<0?0:k===0&&was?was:WDODGE[k],o=walkOff(w,d),sh=(o-o0)*w.dir;let ok=true;for(let i=0;i<n&&ok;i++)ok=Math.abs(_wN[i][1]-sh)>=_wN[i][2];if(!ok)continue;
+    if(collideWorld(sideX(p,o),sideZ(p,o),.24,w.y+.1).hit){wall=wall||d===0;continue;}w.dgG=d;return;}
+  if(wall&&!n){if(!w.turned){w.dir=-w.dir;w.turned=5;}return;}
+  for(let i=0;i<n;i++)if(_wN[i][3]===2&&_wN[i][0]<1.1&&Math.abs(_wN[i][1])<.5)w.slow=.45;}
+/* how far from the middle of the road, with d metres of stepping aside to their own right: never off the kerb, nor through the shop fronts */
+const walkOff=(w,d)=>{const H=w.e.r.half,o=w.side*(H+w.lane)+d*w.dir;return pedRoad(w.e.r)?clamp(o,-H+.5,H-.5):w.side*clamp(o*w.side,H+.35,H+(w.e.verge?1.6:2.95));};
 let pplFill=true,pplX=0,pplZ=0;const SEATS=[];   /* outdoor café chairs: filled in by buildings.js */
 let sitKey='',sitters=[];
 function findSitters(x,z){sitters=[];const tx=Math.floor(x/500),tz=Math.floor(z/500);
-  for(let a=tx-1;a<=tx+1;a++)for(let b=tz-1;b<=tz+1;b++)for(const q of BENCHES.get(a+','+b)||[]){const r=mulberry(Math.floor(q.x*7+q.z*13));if(r()>.4)continue;for(const o of r()<.35?[-.45,.45]:[r()<.5?-.4:.35])sitters.push(look(r,{x:q.x+Math.cos(q.rot)*o,z:q.z-Math.sin(q.rot)*o,y:q.y-.02,yaw:q.rot+Math.PI,pose:r()<.35?11:10.3,when:r()}));}
-  for(const q of SEATS){if(q.tk||Math.hypot(q.x-x,q.z-z)>700)continue;const r=mulberry(Math.floor(q.x*11+q.z*5));if(r()<.5)sitters.push(look(r,{x:q.x,y:q.y,z:q.z,yaw:q.yaw,pose:r()<.25?11:10,when:r()}));}}
+  for(let a=tx-1;a<=tx+1;a++)for(let b=tz-1;b<=tz+1;b++)for(const q of BENCHES.get(a+','+b)||[]){const r=mulberry(Math.floor(q.x*7+q.z*13));if(r()>.4)continue;for(const o of r()<.35?[-.45,.45]:[r()<.5?-.4:.35])sitters.push(look(r,{cold:landCold(x,z),x:q.x+Math.cos(q.rot)*o,z:q.z-Math.sin(q.rot)*o,y:q.y-.02,yaw:q.rot+Math.PI,pose:r()<.35?11:10.3,when:r()}));}
+  for(const q of SEATS){if(q.tk||Math.hypot(q.x-x,q.z-z)>700)continue;const r=mulberry(Math.floor(q.x*11+q.z*5));if(r()<.5)sitters.push(look(r,{cold:landCold(x,z),x:q.x,y:q.y,z:q.z,yaw:q.yaw,pose:r()<.25?11:10,when:r()}));}}
 const HELLOS=['Lovely day for it.','Mind how you go on that thing!','Chippy closes at nine, you know.','You the courier? My parcel\'s late.','That\'s a smart orange bike.','Watch the tractors on the B roads.','They say the moor road ices over.','I\'d avoid J4 at teatime.','My cousin rides. Never delivers on time.','The cakes at the services are worth the trip.','Heard the harbour\'s busy today.','Nice weather, for Aldmoor.'];
 let nearW=null;
 function talk(){if(!P.foot||P.inside||!nearW)return false;const w=nearW;w.hi=2.6;if(AMB.sayT>0)return true;AMB.sayT=2.8;const p=whoIs(w);
@@ -326,32 +361,33 @@ function talk(){if(!P.foot||P.inside||!nearW)return false;const w=nearW;w.hi=2.6
 function updatePeople(dt,live){
   const x=bodyX(),z=bodyZ(),n={casual:0,coat:0,hood:0};let nd=0,nu=0,ns=0;
   if(Math.hypot(x-pplX,z-pplZ)>220)pplFill=true;pplX=x;pplZ=z;
-  const h=W.hour,day=clamp(Math.min(smooth(5.5,8.5,h),smooth(23.5,18.5,h)),.12,1),want=Math.round(crowdFor(x,z)*day*(1-W.rain*.45)*(1-STORM.k*.5));
+  stayTick(dt,x,z);const day=pplDay(x,z),want=Math.round(crowdFor(x,z)*(GFX.q<1?.6:1)*day*(1-W.rain*.45)*(1-STORM.k*.5));
   const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),px=P.pos.x,pz=P.pos.z;nearW=null;let nb=2.6,tries=0;
   walkers.forEach((w,i)=>{
-    if(w.on&&(Math.hypot(w.x-x,w.z-z)>165||i>=want&&Math.hypot(w.x-x,w.z-z)>90))w.on=false;
-    if(!w.on){if(i>=want||!pplFill&&tries>1)return;tries++;if(!spawnWalker(w,x,z,pplFill?7:80,pplFill?120:150))return;}
-    const ped=w.e.r.cls==='pedestrian',dxb=w.x-px,dzb=w.z-pz,al=dxb*fx+dzb*fz,lt=dxb*-fz+dzb*fx,db=Math.hypot(dxb,dzb);
+    if(w.on){const dx=w.x-x,dz=w.z-z,d=Math.hypot(dx,dz);if(d>165||i>=want&&d>45&&!(d<135&&pplSeen(dx,dz,d)))w.on=false;}
+    if(!w.on){if(i>=want||!pplFill&&tries>1)return;tries++;if(!spawnWalker(w,x,z,pplFill?7:60,pplFill?120:150))return;}
+    const far=Math.abs(w.x-x)>48||Math.abs(w.z-z)>48,ped=pedRoad(w.e.r),dxb=w.x-px,dzb=w.z-pz,al=dxb*fx+dzb*fz,lt=dxb*-fz+dzb*fx,db=Math.hypot(dxb,dzb);
     /* the bike's coming along the pavement: hop out of the way */
     if(live&&!P.foot&&P.v>2.5&&w.leap<=0&&al>-1&&al<3+P.v*.55&&Math.abs(lt)<1.15){w.leap=1.1;w.lx=-fz*(lt>=0?1:-1);w.lz=fx*(lt>=0?1:-1);if(db<9&&(P.oiT||0)<=0){P.oiT=6;const q=Math.floor(Math.random()*3);toast(['"Oi!"','"Watch it!"','"Pavement\'s for walking!"'][q],'Keep to the road');sayAt('oi-'+sexOf(w)+'-'+q,w.x,w.y+1.6,w.z,2.4);}}
     let go=w.stop>0?0:1;
-    if(P.foot&&!P.inside){const d=Math.hypot(w.x-FT.x,w.z-FT.z);if(d<1.5)go=0;if(d<nb){nb=d;nearW=w;}if(d<4.5&&!w.met&&rnd()<dt*.8){w.met=true;if(rnd()<.35)w.hi=1.6;}}
+    if(P.foot&&!P.inside){const d=Math.hypot(w.x-FT.x,w.z-FT.z);if(d<.95)go=0;if(d<nb){nb=d;nearW=w;}if(d<4.5&&!w.met&&rnd()<dt*.8){w.met=true;if(rnd()<.35)w.hi=1.6;}}
     if(w.hi>0){w.hi-=dt;go=0;const a=Math.atan2(-(x-w.x),-(z-w.z));let dy=a-w.yaw;w.yaw+=Math.atan2(Math.sin(dy),Math.cos(dy))*Math.min(1,dt*7);}
     w.stop-=dt;if(w.stop<-14&&rnd()<dt*.03)w.stop=rr(2,7);
     if(w.leap>0){w.leap-=dt;const k=Math.max(0,w.leap-.45)*7*dt;w.x+=w.lx*k;w.z+=w.lz*k;go=0;}
-    w.amp+=(go-w.amp)*Math.min(1,dt*6);
-    const sp=w.v*w.amp;w.phase+=sp*dt*4.1;w.s+=sp*dt*w.dir;
+    w.amp+=(go-w.amp)*Math.min(1,dt*6);w.sl=(w.sl||1)+((w.slow||1)-(w.sl||1))*Math.min(1,dt*4);
+    const sp=w.v*w.amp*w.sl;w.phase+=sp*dt*4.1;w.s+=sp*dt*w.dir;
     const ins=cornerInset(w.e,w.dir>0)+(w.lane>0?w.lane:0);if(w.dir>0?w.s>w.e.s1-ins:w.s<w.e.s0+ins)turnCorner(w);
     /* another road cutting across the pavement: turn back rather than step into it */
-    if(go&&!ped){const a=roadPointAt(w.e.r,clamp(w.s+w.dir*1.4,w.e.s0,w.e.s1)),u=w.side*(w.e.r.half+w.lane);if(inOtherRoad(sideX(a,u),sideZ(a,u),w.e.r,a.y)){if(inOtherRoad(w.x,w.z,w.e.r,w.y)&&(w.jam=(w.jam||0)+1)>40)w.on=false;w.dir=-w.dir;w.s+=w.dir*1.4;}}
-    const q=roadPointAt(w.e.r,w.s),o=w.side*(w.e.r.half+w.lane),tx=sideX(q,o),tz=sideZ(q,o),ex=tx-w.x,ez=tz-w.z,ed=Math.hypot(ex,ez);
+    if(go){const a=roadPointAt(w.e.r,clamp(w.s+w.dir*1.4,w.e.s0,w.e.s1)),u=w.side*(w.e.r.half+w.lane);if(inOtherRoad(sideX(a,u),sideZ(a,u),w.e.r,a.y)){if(inOtherRoad(w.x,w.z,w.e.r,w.y)&&(w.jam=(w.jam||0)+1)>40)w.on=false;w.dir=-w.dir;w.s+=w.dir*1.4;}}
+    if(w.turned>0&&(w.turned-=dt)<=0)w.turned=0;if(go&&(w.dgT-=dt)<=0){w.dgT=(.30+.12*w.look)*(far?5:1);if(!far||w.dgG)walkAhead(w);}w.dg+=clamp((w.dgG||0)-w.dg,-dt*.9,dt*.9);
+    const q=roadPointAt(w.e.r,w.s),o=walkOff(w,w.dg),tx=sideX(q,o),tz=sideZ(q,o),ex=tx-w.x,ez=tz-w.z,ed=Math.hypot(ex,ez);
     if(w.leap<=0&&go){const m=Math.min(ed,Math.max(sp*1.35,.01)*dt+(ed>6?ed*.5:0));if(ed>1e-4){w.x+=ex/ed*m;w.z+=ez/ed*m;}
       const a=ed>.5?Math.atan2(-ex,-ez):Math.atan2(-q.tx*w.dir,-q.tz*w.dir);let dy=a-w.yaw;w.yaw+=Math.atan2(Math.sin(dy),Math.cos(dy))*Math.min(1,dt*6);}
-    w.y=lerp(w.y,q.y+(ped?.05:.17),Math.min(1,dt*5));
-    const hop=w.leap>.45?Math.sin((1.1-w.leap)/.65*3.14)*.28:0,wet=W.rain>.25&&!underRoof(w.x,w.z)&&(w.phone||w.umb!==0x23262c||i%2);
-    const pose=w.hi>0?2:wet?1.3:w.phone&&!w.dog?1:0;putPerson(OUT[w.kind],n[w.kind]++,w,w.x,w.y+hop,w.z,w.yaw,w.amp,pose);
+    if((w.gt=(w.gt||0)-dt)<=0||w.gy===undefined){w.gt=(.22+.1*w.look)*(far?5:1);{if(!inOtherRoad(w.x,w.z,w.e.r,w.y))w.rd=0;else if((w.rd=(w.rd||0)+w.gt)>5&&!pplSeen(w.x-x,w.z-z,Math.hypot(w.x-x,w.z-z)))w.on=false;}w.gy=surfaceH(w.x,w.z,w.y+.6)-q.y;if(Math.abs(w.gy)>1.2)w.gy=0;}w.y=lerp(w.y,q.y+w.gy,Math.min(1,dt*9));
+    const hop=w.leap>.45?Math.sin((1.1-w.leap)/.65*3.14)*.28:0,wet=W.rain>.25&&!w.dog&&!underRoof(w.x,w.z)&&(w.phone||w.umb!==0x23262c||i%2);
+    const pose=w.hi>0?2:wet?1.3:w.dog?.3:w.phone?1:0;putPerson(OUT[w.kind],n[w.kind]++,w,w.x,w.y+hop,w.z,w.yaw,w.amp,pose);
     _pm4.compose(_pv.set(w.x,w.y+.02,w.z),_pq.setFromAxisAngle(_pY,w.yaw),_ps.set(.95,1,1.15));blobs.setMatrixAt(ns++,_pm4);
-    if(wet&&w.hi<=0){const c=Math.cos(w.yaw),s=Math.sin(w.yaw),ox=.17,oz=-.20;_pm4.compose(_pv.set(w.x+ox*c+oz*s,w.y+2.12*w.size,w.z-ox*s+oz*c),_pq.setFromAxisAngle(_pY,w.yaw),_ps.setScalar(1.08));umbs.setMatrixAt(nu,_pm4);umbs.setColorAt(nu,_pc.set(w.umb));nu++;}
+    if(wet&&w.hi<=0){const c=Math.cos(w.yaw),s=Math.sin(w.yaw),ox=.160,oz=-.365;_pm4.compose(_pv.set(w.x+ox*c+oz*s,w.y+2.12*w.size,w.z-ox*s+oz*c),_pq.setFromAxisAngle(_pY,w.yaw),_ps.setScalar(1.08));umbs.setMatrixAt(nu,_pm4);umbs.setColorAt(nu,_pc.set(w.umb));nu++;}
     if(w.dog&&nd<24){const c=Math.cos(w.yaw),s=Math.sin(w.yaw),ox=.62,oz=-.45;putPerson(dogs,nd++,{size:1,top:0xb02a2a,leg:0,hair:w.dogC,skin:0,phase:w.phase},w.x+ox*c+oz*s,w.y,w.z-ox*s+oz*c,w.yaw,w.amp,0);}
   });
   if(pplFill)pplFill=false;P.oiT=(P.oiT||0)-dt;

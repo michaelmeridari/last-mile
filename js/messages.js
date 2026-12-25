@@ -108,7 +108,7 @@ function watchThings(dt){
   if(M.stuck>5&&M.t-M.stuckAt>90){M.stuckAt=M.t;needHelp('You don\'t seem to be getting anywhere. Want a hand?');}
   /* quiet for a while: something comes in */
   if(!busy&&!P.job&&!COOP.ride&&!M.held&&M.step===9&&!M.q.dispatch.length&&!M.opt.dispatch.length)M.idle+=dt;
-  if(M.idle>50){M.idle=-60;offer();M.soon=0;}
+  if(M.idle>50&&$('phNet').textContent!=='No signal'){M.idle=-60;offer();M.soon=0;}   /* no work from Maud where she can't reach you: it comes when there's a bar again */
 }
 function nearServices(){let b=null,bd=1e12;for(const l of LOCS){if(l.type!=='services'||visaBars(l.x,l.z))continue;const d=Math.hypot(l.x-P.pos.x,l.z-P.pos.z)+(landOf(l.x,l.z)!==landOf(P.pos.x,P.pos.z)?3e4:0);if(d<bd){bd=d;b=l;}}return b;}
 function needHelp(s){MSG.opt.recovery=[];tell('recovery',[s],[['Send the truck, please (£40)',()=>truck()],[homeNick()?'Take me home (free)':'Take me back to the hotel (free)',()=>lift()],['I\'m all right, thanks',()=>tell('recovery',['Right you are. Ring if you need us.'])]],true);}

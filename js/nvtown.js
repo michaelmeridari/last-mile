@@ -48,7 +48,7 @@ function nvBuilding(k,name,flip){const s=NVSITES[k],f=flip?-1:1,B={k,x:s.x,z:s.z
 /* a room's mesh and the soft shadows under its furniture, as in the shops */
 function nvRoom(b,mat,g){const m=new THREE.Mesh(b.build(),mat);g.add(m);if(b.sh.length){const p=[],uv=[],ix=[];b.sh.forEach(([x,z,w,d],k)=>{const y=.046+(k%60)*.0004;p.push(x-w/2,y,z+d/2,x+w/2,y,z+d/2,x+w/2,y,z-d/2,x-w/2,y,z-d/2);uv.push(0,0,1,0,1,1,0,1);const q=k*4;ix.push(q,q+1,q+2,q,q+2,q+3);});
     const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(ix);const s=new THREE.Mesh(G,roomShade);s.renderOrder=1;g.add(s);}
-  if(b.people.length)standing(b.people,g,true);return m;}
+  if(b.people.length)standing(b.people,g,true,true);return m;}
 function nvFinish(B,solid,fx,fz,roof){const rot=B.g.rotation.y;
   /* its doors, curtains and taps get numbers of their own, so they never use up the homes' */
   [HDRS,DRAPES,WASH].forEach(l=>{let i=0;for(const q of l)if(q.B&&q.B.nv){q.nh=true;q.i=i++;}});

@@ -16,13 +16,13 @@ function dmOn(R,seat){if(P.job&&P.job.at==='hand'){toast('Put the parcel down fi
 function dmOff(quiet){const o=DMR.on;if(!o)return false;const q=o.R.off(o.seat);if(!q){if(!quiet)toast(o.R.stay||'Not while it\'s moving','It\'ll stop soon enough');return false;}
   dmLeave();const[x,z]=dmW(q[0],q[1]);FT.x=x;FT.z=z;FT.yaw=q[2]??FT.yaw;FT.pitch=0;FT.y=surfaceH(x,z,DMP.Y+(q[3]??2));DMR.land={p:rig.position.clone(),t:0,yaw:rig.rotation.y+head.rotation.y,to:FT.yaw,pitch:head.rotation.x+leanG.rotation.x};sfx('step-wood',.4);if(o.R.left)o.R.left(o);return true;}
 /* off it without any ceremony: somebody's put you somewhere else, or you're off properly */
-function dmLeave(){const o=DMR.on;if(!o)return;DMR.on=null;rig.rotation.x=rig.rotation.z=0;leanG.rotation.set(0,0,0);if(MYSELF){MYSELF.walk.sit=false;MYSELF.walk.g.rotation.set(0,FT.yaw,0);}if(o.R.gone)o.R.gone(o);}
+function dmLeave(){const o=DMR.on;if(!o)return;DMR.on=null;rig.rotation.x=rig.rotation.z=0;leanG.rotation.set(0,0,0);if(MYSELF){dmrdLetGo(MYSELF.walk);MYSELF.walk.sit=false;MYSELF.walk.g.rotation.set(0,FT.yaw,0);}if(o.R.gone)o.R.gone(o);}
 /* hands: on the bar, up in the air, on a wheel or round a pole */
 const DMHANDS={bar:[.16,.74,-.40],up:[.27,1.50,-.40],wheel:[.15,.82,-.42],pole:[.03,1.0,-.53],rail:[.34,.86,-.16]};
 function dmArms(c,k,u){const A=DMHANDS[k],B=DMHANDS.up,w=.03*Math.sin(FX.time.value*6+c.seed);for(const i of[0,1]){const s=i?1:-1,p=c.pole||(c.pole=_V(0,0,0));c.wr[i].set(s*lerp(A[0],B[0]+w,u),lerp(A[1]+(k==='pole'&&i?.14:0),B[1]+w,u),lerp(A[2],B[2],u));p.set(s*.8,-.5+.3*u,.5);c.mitt[i].visible=true;courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*(c.fp?1.12:1.05),ARM[1]*(c.fp?1.12:1.05),p,c.j));}}
 /* legs either side of something, feet on rests: for the horses */
 function dmAstride(c){courierSit(c);courierTrunk(c,0,.50,.04,-.02,0,0);for(const i of[0,1]){const s=i?1:-1;c.an[i].set(s*.33,.08,-.12);c.boot[i].rotation.set(.15,-s*.2,0,'YXZ');}c.skA=3;courierLegs(c,.9);}
-function dmPose(c,R,i,up){if(R.pose)R.pose(c,i,up);else{courierSit(c);dmArms(c,R.hands||'bar',up||0);}}
+function dmPose(c,R,i,up){dmrdLetGo(c);if(R.pose)R.pose(c,i,up);else{courierSit(c);dmArms(c,R.hands||'bar',up||0);}}
 /* where you'd get on, of all of them */
 function dmRideSpot(){if(!P.foot||P.inside||CINE.sit||DMR.land&&DMR.land.t<.4)return null;const x=dmLX(),z=dmLZ(),y=(FT.y||0)-DMP.Y;for(const R of DMP.rides){if(!R||!R.spot||Math.abs(x-R.x)>R.r||Math.abs(z-R.z)>R.r)continue;const s=R.spot(x,z,y);if(s)return Object.assign(s,{R});}return null;}
 
@@ -61,7 +61,7 @@ function dmCarry(o,dt,live){const R=o.R,w=MYSELF&&MYSELF.walk;if(!R)return;o.t+=
   if(w){w.sit=w.lie=0;dmPose(w,R,o.seat,o.up);w.g.position.set(p.x+DMP.X,p.y+DMP.Y,p.z+DMP.Z);w.g.quaternion.copy(q);w.g.visible=k>.5;}
   FT.x=o.fx=p.x+DMP.X;FT.z=o.fz=p.z+DMP.Z;FT.y=p.y+DMP.Y;FT.yaw=o.sy=yaw+o.look;FT.pitch=o.sp=o.lookP;FT.hop=0;FT.held=!!keys[' '];}
 /* mates on a ride: the clock says where */
-function dmMates(dt){for(const m of COOP.mates.values()){const s=m.s.foot&&m.s.dm,c=m.walk;if(!s||s.r<0){if(m.dmR){m.dmR=null;c.g.rotation.set(0,m.fyaw,0);}continue;}const R=DMP.rides[s.r];if(!R)continue;if(R.mate)R.mate(m,s,dt);
+function dmMates(dt){for(const m of COOP.mates.values()){const s=m.s.foot&&m.s.dm,c=m.walk;if(!s||s.r<0){if(m.dmR){m.dmR=null;dmrdLetGo(c);c.g.rotation.set(0,m.fyaw,0);}continue;}const R=DMP.rides[s.r];if(!R)continue;if(R.mate)R.mate(m,s,dt);
     R.seat(s.i,_dmO1);if(m.dmR!==R){m.dmR=R;m.dmK=0;m.dmF=[m.fx-DMP.X,m.fy-DMP.Y,m.fz-DMP.Z];m.dmUp=0;}m.dmK=Math.min(1,m.dmK+dt/.9);m.dmUp+=((s.up||0)-m.dmUp)*Math.min(1,dt*7);const k=smooth(0,1,m.dmK),F=m.dmF;c.sit=c.lie=0;dmPose(c,R,s.i,m.dmUp);if(m.wv>0&&c.head){c.wr[1].set(.42+.08*Math.sin(FX.time.value*9),1.45,-.12);courierArm(c,1,bend(c.sho[1],c.wr[1],ARM[0],ARM[1],c.pole.set(.9,-.3,.2),c.j));}
     c.g.position.set(lerp(F[0],_dmO1.p.x,k)+DMP.X,lerp(F[1],_dmO1.p.y,k)+DMP.Y,lerp(F[2],_dmO1.p.z,k)+DMP.Z);c.g.quaternion.copy(_dmO1.q);m.fx=c.g.position.x;m.fy=c.g.position.y;m.fz=c.g.position.z;_dmEu.setFromQuaternion(_dmO1.q,'YXZ');m.fyaw=_dmEu.y;}}
 

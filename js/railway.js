@@ -212,7 +212,7 @@ function railStation(S){const G=new THREE.Group(),AL=S.k===1,g=new GB(),b=new GB
   const r=mulberry(61+S.k),P_=[];look(r);
   for(const[x,z,yaw,pose,y]of[[7.0,-17,1.9,1],[6.4,-17.7,-1.2,4],[8.05,AL?7.4:7.4,Math.PI/2,11],[8.05,-24.5,Math.PI/2,10.3],[6.9,17,1.4,0],[7.2,28,1.8,1],[24,9,2.2,1]])P_.push(look(r,{x,z,yaw,pose,y:pose>=10?-.0:0}));
   P_.push(look(r,{kind:'coat',top:AL?0x7a2434:0x2f3f63,leg:0x1c2230,hair:0x1c2230,skin:.4,size:1.02,x:7.2,z:-33.2,yaw:2.4,pose:3}));
-  S.ppl=new THREE.Group();standing(P_,S.ppl,false);G.add(S.ppl);
+  S.ppl=new THREE.Group();standing(P_,S.ppl,false,true);G.add(S.ppl);
   }
 for(const S of STNS)if(S.tx!==undefined){S.place={x:S.x,z:S.z};YARDS.push(...[[27,-26],[27,-6],[27,14]].map(([x,z])=>{const q=stW(S,x,z);return{x:q[0],z:q[1],r:13};}));nvLater(()=>railStation(S));}
 

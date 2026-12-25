@@ -151,13 +151,13 @@ function makeMall(r){
     picMesh(inner,posterTex('MOTO 88',0),.95,1.35,iw-.03,2.75,-1.3,-Math.PI/2);picMesh(inner,posterTex('TT 1974',1),.95,1.35,iw-.03,2.75,-2.6,-Math.PI/2);}
   yield;
   /* ---- who's about ---- */
-  const who=(o,s)=>{b.people.push(look(rn,o));if(s)b.solid(o.x,o.z,.16,.16);};
+  const who=(o,s)=>{if(s)o.stay=1;b.people.push(look(rn,o));if(s)b.solid(o.x,o.z,.16,.16);};
   who({kind:'staff',top:0x7a2e3c,leg:0x2a2430,x:-7.3,z:-2.75,yaw:Math.PI,pose:3});who({kind:'staff',top:0x2c323a,leg:0x22252c,x:7.5,z:-2.85,yaw:Math.PI,pose:3});
   who({kind:'coat',x:-12.6,z:6.9,yaw:-1.2,pose:0},1);who({kind:'casual',x:-14.6,z:1.8,yaw:1.4,pose:0},1);who({kind:'hood',x:13.4,z:4.0,yaw:1.5,pose:0},1);who({kind:'casual',x:9.9,z:-4.3,yaw:.1,pose:0},1);
   who({kind:'coat',x:-2.6,z:3.4,yaw:-2.2,pose:0},1);who({kind:'casual',x:-3.3,z:2.7,yaw:.9,pose:0},1);who({kind:'casual',x:2.9,z:5.2,yaw:2.7,pose:1},1);who({kind:'coat',x:1.05,z:7.9,yaw:-Math.PI/2,pose:11});who({kind:'casual',x:-.72,z:-.12,yaw:Math.PI-.7,pose:10});
   /* ---- the next stretch: four more shops, two a side ----
      Each is built facing +z about its own front, in a Room of its own, then turned and set down beside the arcade */
-  const solids=[],finish=(b,mat,par)=>{const G_=par||inner;G_.add(new THREE.Mesh(b.build(),mat));const p=[],uv=[],idx=[];b.sh.forEach(([x,z,w,d],k)=>{const y=.048+(k%60)*.0004;p.push(x-w/2,y,z+d/2,x+w/2,y,z+d/2,x+w/2,y,z-d/2,x-w/2,y,z-d/2);uv.push(0,0,1,0,1,1,0,1);const q=k*4;idx.push(q,q+1,q+2,q,q+2,q+3);});const S=new THREE.BufferGeometry();S.setAttribute('position',new THREE.Float32BufferAttribute(p,3));S.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));S.setIndex(idx);const m=new THREE.Mesh(S,roomShade);m.renderOrder=1;G_.add(m);standing(b.people,G_,true);solids.push(...b.solids);};
+  const solids=[],finish=(b,mat,par)=>{const G_=par||inner;G_.add(new THREE.Mesh(b.build(),mat));const p=[],uv=[],idx=[];b.sh.forEach(([x,z,w,d],k)=>{const y=.048+(k%60)*.0004;p.push(x-w/2,y,z+d/2,x+w/2,y,z+d/2,x+w/2,y,z-d/2,x-w/2,y,z-d/2);uv.push(0,0,1,0,1,1,0,1);const q=k*4;idx.push(q,q+1,q+2,q,q+2,q+3);});const S=new THREE.BufferGeometry();S.setAttribute('position',new THREE.Float32BufferAttribute(p,3));S.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));S.setIndex(idx);const m=new THREE.Mesh(S,roomShade);m.renderOrder=1;G_.add(m);standing(b.people,G_,true,true);solids.push(...b.solids);};
   finish(b,mallMat);b=new Room();
   const unit=(dx,dz,rot,fn)=>{const keep=b,U=new THREE.Group(),co=Math.round(Math.cos(rot)),si=Math.round(Math.sin(rot)),X=(x,z)=>x*co+z*si+dx,Z=(x,z)=>-x*si+z*co+dz;U.position.set(dx,0,dz);U.rotation.y=rot;inner.add(U);b=new Room();fn(U);const u=b,k0=keep.k;b=keep;
     for(let i=0;i<u.k;i++){const x=u.p[i*3],z=u.p[i*3+2],nx=u.n[i*3],nz=u.n[i*3+2];b.p.push(X(x,z),u.p[i*3+1],Z(x,z));b.n.push(nx*co+nz*si,u.n[i*3+1],-nx*si+nz*co);}for(const k of['c','f','g'])for(const v of u[k])b[k].push(v);for(const i of u.i)b.i.push(i+k0);b.k+=u.k;
