@@ -114,7 +114,7 @@ function mkShoot(b,l,full){const k=(full?'F':'T')+l.join()+'/'+(full?MKR.d.col:0
 function mkSnap(R){for(let n=0;n<2&&MKR.jobs.length;n++){const j=MKR.jobs.shift(),c=j.b.querySelector('canvas');if(!c||!j.b.isConnected)continue;let pic=ST.T.get(j.k);if(!pic){const w=c.width,h=c.height;R.r.setPixelRatio(1);R.r.setSize(w,h,false);
     if(j.full){styleDress(R,j.l);styleDraw(R,'jacket',.32,w,h,true);}
     /* only the head is new: put it on the body that's standing there */
-    else{const was=R.c.face.children.find(m=>m.userData.k==='face'),old=was.geometry;skinTo(j.l[12]);let g;try{g=headGeo(j.l,BIKECOLS[MKR.d.col][1],j.l[8]&&!CAPS[j.l[8]].bare?'cap':'bare');}finally{skinTo(LOOK[12]);}was.geometry=g;try{styleDraw(R,'head',.45,w,h,true);}finally{was.geometry=old;g.dispose();}}
+    else{const was=R.c.face.children.find(m=>m.userData.k==='face'),old=was.geometry,nk=R.c.skinN,on=nk.geometry;skinTo(j.l[12]);let g,n;try{n=neckGeo(j.l);g=headGeo(j.l,BIKECOLS[MKR.d.col][1],j.l[8]&&!CAPS[j.l[8]].bare?'cap':'bare');}finally{skinTo(LOOK[12]);}was.geometry=g;nk.geometry=n;try{styleDraw(R,'head',.45,w,h,true);}finally{was.geometry=old;nk.geometry=on;g.dispose();n.dispose();}}
     pic=document.createElement('canvas');pic.width=w;pic.height=h;pic.getContext('2d').drawImage(R.r.domElement,0,0,w,h);if(ST.T.size>240)ST.T.clear();ST.T.set(j.k,pic);if(j.full)n=2;}
   const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(pic,0,0);}}
 
