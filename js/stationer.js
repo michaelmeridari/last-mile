@@ -30,9 +30,9 @@ const STN_=[
 
 /* ================= outside ================= */
 /* the walls and the shop window. T: how high the front goes; st, wc: what it's made of; fr: the window's frame, pn: the panel under it */
-function stnShell(p,T,st,wc,fr,pn){const{W,D,I,OPS}=STNP;p.st(st);for(const[a,b,y0,y1]of hallPieces(OPS,-W,W,-1.2,T))if(b-a>.01&&y1>y0)p.bx(a,b,y0,y1,D-I,D,wc);
-  p.bx(-W,W,-1.2,T,-D,-D+I,wc);for(const s of[-1,1])p.bx(s*W,s*(W-I),-1.2,T,-D+I,D-I,wc);
-  const[[wx,ww,w0,w1],[dx,dw,,dh]]=OPS;p.st(0);for(const e of[-1,1]){p.bx(wx+e*ww,wx+e*(ww-.08),w0,w1,D-.2,D+.05,fr);p.bx(dx+e*(dw+.09),dx+e*dw,0,dh+.09,D-.2,D+.07,fr);}p.bx(wx-ww-.06,wx+ww+.06,w0-.09,w0,D-.2,D+.16,fr);p.bx(wx-ww,wx+ww,w1-.08,w1,D-.2,D+.05,fr);p.bx(dx-dw-.09,dx+dw+.09,dh,dh+.09,D-.2,D+.07,fr);
+function stnShell(p,T,st,wc,fr,pn){const{W,D,I,OPS}=STNP;p.st(st);for(const[a,b,y0,y1]of hallPieces(OPS,-W,W,-1.2,T))if(b-a>.01&&y1>y0)p.bx(a,b,y0,y1,D-.2,D,wc);
+  p.bx(-W,W,-1.2,T,-D,-D+I,wc);for(const s of[-1,1])p.bx(s*W,s*(W-I),-1.2,T,-D+I,D-.2,wc);
+  const[[wx,ww,w0,w1],[dx,dw,,dh]]=OPS;p.st(0);for(const e of[-1,1]){p.bx(wx+e*ww,wx+e*(ww-.08),w0,w1,D-.2,D+.05,fr);p.bx(dx+e*(dw+.09),dx+e*(dw-.01),0,dh+.09,D-.21,D+.07,fr);}p.bx(wx-ww-.06,wx+ww+.06,w0-.09,w0+.01,D-.21,D+.16,fr);p.bx(wx-ww,wx+ww,w1-.08,w1,D-.2,D+.05,fr);p.bx(dx-dw-.09,dx+dw+.09,dh-.01,dh+.09,D-.21,D+.07,fr);
   for(const u of[-ww/3,ww/3])p.bx(wx+u-.025,wx+u+.025,w0,w1,D-.17,D-.03,fr);p.bx(wx-ww,wx+ww,w1-.46,w1-.42,D-.17,D-.03,fr);
   if(pn!==undefined)for(let i=0;i<3;i++){const x=wx+(i-1)*ww*2/3,h=ww/3-.08;p.bx(x-h,x+h,.10,w0-.14,D,D+.03,pn);p.bx(x-h+.07,x+h-.07,.17,w0-.21,D+.03,D+.045,fr);}}
 /* the stone the walls stand on, all the way round but for the door */
@@ -56,7 +56,7 @@ const stnFront={
   /* a lamp over the door */p.bx(2.48,2.52,2.50,2.54,D,D+.5,0x22262a);l.tube([2.5,2.18,D+.45],[2.5,2.46,D+.45],.09,.11,8,0xffffff,true);p.tube([2.5,2.45,D+.45],[2.5,2.56,D+.45],.16,.04,8,0x22262a,true);},
 
  norvale(S,g,p,W,l){const{W:X,D}=STNP,WD=0x7a4c2e,WD2=0x8a5a34,ST=0xb8b0a2,T=5.0,PK=.62,RY=T+X*PK;stnShell(p,3.1,3,0xeee4cc,0x5a3420,0x7a2434);
-  stnPlinth(p,ST);for(const s of[-1,1])for(const z of[-D,D-.5])p.bx(s*(X+.05),s*(X-.28),-.2,3.1,z,z+.5+(z>0?.05:0),ST);
+  stnPlinth(p,ST);for(const s of[-1,1])for(const z of[-D,D-.5])p.bx(s*(X+.05),s*(X-.28),-.2,3.1,z-(z>0?0:.05),z+.5+(z>0?.05:0),ST);
   /* logs above, up into the gable */
   p.st(5);for(const s of[-1,1])p.bx(s*(X+.04),s*(X-.2),3.1,T,-D,D,WD);for(const z of[D,-D]){const e=z>0?1:-1,q=z+e*.04,A=[-X,3.1,q],B=[X,3.1,q],C=[X,T,q],E=[-X,T,q],G=[0,RY,q];if(e>0){p.quad(A,B,C,E,WD);p.tri(E,C,G,WD);}else{p.quad(B,A,E,C,WD);p.tri(C,E,G,WD);}}
   p.bx(-X-.1,X+.1,3.0,3.18,D-.1,D+.12,WD2);

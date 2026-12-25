@@ -55,7 +55,7 @@ function natH(x,z){
   let h=6+fbm(x/2200+3.1,z/2200+7.7,3)*40+fbm(x/950+11,z/950+5,2)*21+fbm(x/420,z/420,2)*4;
   for(const m of TER.moor){const sd=polySD(x,z,m.P);if(sd>-600)h+=smooth(-600,900,sd)*(m.name==='Selkie Down'?.55:1)*(50+fbm(x/820,z/820,2)*88);}
   for(const k of TER.hills){const u=(x-k.cx)/k.rx,v=(z-k.cz)/k.rz,r=Math.sqrt(u*u+v*v);if(r<1.6)h+=95*smooth(1.6,.35,r)*(.88+.24*vnoise(x/260,z/260));}
-  {const sd=seaSD0(x,z);if(sd>-700)h=sd>0?-4-Math.min(sd,400)*.03:lerp(1.5,h,smooth(0,700,-sd));}
+  {const sd=seaSD0(x,z);if(sd>-700){const l=sd<0?lerp(1.5,h,smooth(0,700,-sd)):1.5,k=smooth(-4,26,sd);h=k>0?lerp(l,-4-Math.min(Math.max(sd,0),400)*.03,k):l;}}      /* a beach that slopes down into the water: a step here gave the waterline teeth */
   return h;
 }
 /* town sites are levelled a good deal, so streets and buildings sit flat */
@@ -69,7 +69,7 @@ function rawH(x,z){
   let h=natH(x,z);
   if(TRK){const d=Math.hypot(x-TRK.x,z-TRK.z);if(d<460)h=lerp(h,TRK.base,smooth(460,TRK.R,d));}
   for(const p of PLACES){const d=Math.hypot(x-p.x,z-p.z);if(d<p.R*1.35){const w=smooth(p.R*1.35,p.R*.7,d)*(p.name==='Selkie'?.86:p.type==='village'?.7:.92);h=lerp(h,p.base,w);}}
-  for(const l of TER.lakes){const sd=polySD(x,z,l.P);if(sd>-120){l.lev=l.lev??natH(l.cx,l.cz)-2;h=sd>0?l.lev-2.5:lerp(l.lev+.6,h,smooth(0,120,-sd));}}
+  for(const l of TER.lakes){const sd=polySD(x,z,l.P);if(sd>-120){l.lev=l.lev??natH(l.cx,l.cz)-2;h=lerp(sd<0?lerp(l.lev+.6,h,smooth(0,120,-sd)):l.lev+.6,l.lev-2.5,smooth(-3,20,sd));}}
   for(const q of QUAYS){const t=(z-q.z0)*q.dir,dx=Math.abs(x-q.x);if(dx<24&&t>-190&&t<q.len+4)h=lerp(h,QUAY_H-.06,smooth(21,9,dx)*smooth(-190,-70,t)*smooth(q.len-1,q.len-14,t));}
   return h;
 }
@@ -110,13 +110,14 @@ function padsAt(x,z){const n=PADS.length;if(n!==_padn||n&&PADS[n-1]!==_padl){let
 const NOPADS=[],isleH=(p,d)=>p.h+.45*(1-(d/p.isle)**2);      /* isle: the middle of a roundabout, a low green mound (net.js), drawn on its own (towns.js) as the squares of ground are too big for it */
 if(TRK)addPad(TRK.x,TRK.z,TRK.R,TRK.base-.12);
 
+let rivSoft=false;      /* gentle river banks: once the towns are laid out (shore.js), so that not one house moves */
 function groundH(x,z){
   if(LANDX.length){const L=landX(x,z);if(L&&L.ground)return L.ground(x,z,2);}
   if(NVON&&z<NV_Z&&!(LANDX.length&&landX(x,z)))return nvGround(x,z);
   let h=rawH(x,z);
   /* a river: a bed two metres down, banks that rise just clear of the water, then back to the natural ground */
   const rv=h>-1?riverAt(x,z):null;let rw=0;
-  if(rv&&rv.d<rv.r.hw+60){const lev=rv.r.lev[rv.i],hw=rv.r.hw,t=lerp(lev-2.3,lev+.8,smooth(hw*.5,hw+1,rv.d)),k=smooth(hw+60,hw+3,rv.d);h=lev<.4?Math.min(h,lerp(h,lev-2.3,smooth(hw+30,hw*.6,rv.d))):lerp(h,t,k);rw=smooth(hw+9,hw+2,rv.d);}
+  if(rv&&rv.d<rv.r.hw+60){const lev=rv.r.lev[rv.i],hw=rv.r.hw,P=rv.r.pts,near=j=>P[j]?segDist(x,z,P[rv.i],P[j]).d:1e9,dl=rivSoft&&rv.d<hw+15?Math.min(rv.d,near(rv.i-1),near(rv.i+1)):rv.d,/* the bank from the line itself, not the nearest point on it, or it's scalloped */t=lerp(lev-2.3,lev+.8,rivSoft?smooth(hw*.4,hw+6,dl):smooth(hw*.5,hw+1,dl)),k=smooth(hw+60,hw+3,rv.d);h=lev<.4?Math.min(h,lerp(h,lev-2.3,smooth(hw+30,hw*.6,rv.d))):lerp(h,t,k);rw=smooth(hw+9,hw+2,rv.d);}
   let cap=1e9;if(roadFlatten){const f=roadFlatten(x,z);if(f){if(!f.tunnel)cap=f.cap;
     if(f.tunnel)h=Math.max(h,f.h+9);                 /* keep rock over the tunnel */
     else h=Math.min(cap,lerp(h,f.h,f.w*(1-rw)));}}

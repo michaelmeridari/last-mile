@@ -26,7 +26,7 @@ function*dmGalInside(b,g,e,r){const N=3.6,X=13,Z=9,GR=0x2f6a5a,CR=0xf4ecda,BL=0x
   yield;b.st(9);for(let k=0;k<=12;k++)rib(lerp(-Z+.05,Z-.05,k/12),GR,k%2?.03:.055);for(let i=1;i<8;i++){const a=i/8*Math.PI;b.tube([Math.cos(a)*R,y1+Math.sin(a)*R*.86,-Z],[Math.cos(a)*R,y1+Math.sin(a)*R*.86,Z],.025,.025,4,GR);}
   for(const z of[-Z+.1,Z-.1])for(let i=0;i<8;i++){const a=i/8*Math.PI;b.tube([0,y1,z],[Math.cos(a)*R,y1+Math.sin(a)*R*.86,z],.028,.028,4,GR);}
   for(const z of[-Z+.02,Z-.02]){b.st(5);const s=z>0?-1:1;hFace(b,'x',z,s,-N,N,3.6,y1,0xf6eedc);b.st(0);b.box(-N,y1-.12,z-.1,N,y1+.08,z+.1,GR,true);}
-  for(const z of[-6.4,-2.1,2.1,6.4])HFD.lantern(b,0,3.7,z,8.4,0x2f6a5a);
+  for(const z of[-6.4,-2.1,2.1,6.4])HFD.lantern(b,0,3.7,z,8.57,0x2f6a5a);
   yield;/* bunting from side to side */
   for(const z of[-4.4,.0,4.4])for(let i=0;i<14;i++){const u=i/14*2-1,v=(i+1)/14*2-1,y=q=>4.75-.55*(1-q*q);b.st(3);const A=[u*N*.96,y(u),z],B=[v*N*.96,y(v),z],C=[(u+v)/2*N*.96,y((u+v)/2)-.30,z],c=[BL,CR,TC,OC][i%4];b.tri(A,C,B,c);b.tri(B,C,A,c);}
   yield;/* down the middle: orange trees with benches round them, somebody with a paper, a cat's cushion */

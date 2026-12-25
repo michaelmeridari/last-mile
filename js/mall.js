@@ -28,7 +28,7 @@ function makeMall(r){
   const e=new GB(),T=.32,H=5.6;
   e.box(-HW,-1.4,-HB,HW,HT,-HB+T,brick);e.box(-HW,H,-BZ,HW,HT,-BZ+T,brick);for(const s of[-1,1]){const B=(z0,z1,y1)=>e.box(Math.min(s*HW,s*(HW-T)),-1.4,z0,Math.max(s*HW,s*(HW-T)),y1,z1,brick);B(-BZ,HD,H);B(-HB,-BZ,HT);for(let z=-52;z<8;z+=6.4){const h=z<-BZ?HT:H;e.box(Math.min(s*HW,s*(HW+.14)),-1.4,z-.35,Math.max(s*HW,s*(HW+.14)),h-.2,z+.35,brick);e.box(Math.min(s*HW,s*(HW+.18)),-1.4,z-3.2,Math.max(s*HW,s*(HW+.18)),.3,z+3.2,stone2);}}
   /* the front: shop windows either side of a stone bay with the way in */
-  for(const s of[-1,1]){const B=(a,b,y0,y1,c,o)=>e.box(Math.min(s*a,s*b),y0,HD-T,Math.max(s*a,s*b),y1,HD+(o||0),c||brick,true);
+  for(const s of[-1,1]){const B=(a,b,y0,y1,c,o)=>e.box(Math.min(s*a,s*b),y0,HD-T+(c===stone||c===stone2?.02:0),Math.max(s*a,s*b),y1,HD+(o||0),c||brick,true);
     B(5.5,HW,-1.4,.55,stone2,.06);B(5.5,HW,3.35,H);B(5.5,6.6,.55,3.35);B(15.9,HW,.55,3.35);
     for(const[a,b,y0,y1]of[[6.6,6.7,.55,3.35],[15.8,15.9,.55,3.35],[6.6,15.9,.55,.66],[6.6,15.9,3.22,3.35],[9.66,9.74,.55,3.35],[12.76,12.84,.55,3.35]])B(a,b,y0,y1,frame,.05);
     /* pilasters, and a band along the top */
@@ -44,7 +44,7 @@ function makeMall(r){
     for(let k=1;k<8;k++){const a=k/8*Math.PI;e.tube([-Math.cos(a)*.7,cy+Math.sin(a)*.6,HD-.12],[-Math.cos(a)*R,cy+Math.sin(a)*R*.86,HD-.12],.035,.035,5,frame);}for(let k=0;k<12;k++){const a=k/12*Math.PI,b=(k+1)/12*Math.PI;for(const q of[.7,1.9])e.tube([-Math.cos(a)*q,cy+Math.sin(a)*q*.86,HD-.12],[-Math.cos(b)*q,cy+Math.sin(b)*q*.86,HD-.12],.035,.035,5,frame);}
     e.tube([0,H+2.7,HD-.12],[0,H+3.5,HD-.12],.05,.03,8,C(brass));e.geo(new THREE.SphereGeometry(.13,12,9),K=>K.set(brass),new THREE.Matrix4().setPosition(0,H+3.5,HD-.12));}
   /* roof: slate each side, and a long glass vault over the arcade */
-  for(const s of[-1,1]){e.box(Math.min(s*SF,s*HW)-.12,H,-BZ,Math.max(s*SF,s*HW)+.12,H+.34,HD+.14,slate,true);for(const z of[-5,-19,-31])e.box(Math.min(s*8.4,s*10.4),H+.34,z-2,Math.max(s*8.4,s*10.4),H+1.3,z,C(0x9ea3a8));}e.box(-SF,H,-BZ,SF,H+.34,VE,slate,true);e.box(-HW-.12,HT,-HB-.12,HW+.12,HT+.34,-BZ+T+.12,slate,true);
+  for(const s of[-1,1]){e.box(Math.min(s*SF,s*HW)-.12,H,-BZ+.05,Math.max(s*SF,s*HW)+.12,H+.34,HD+.14,slate,true);for(const z of[-5,-19,-31])e.box(Math.min(s*8.4,s*10.4),H+.34,z-2,Math.max(s*8.4,s*10.4),H+1.3,z,C(0x9ea3a8));}e.box(-SF,H,-BZ+.05,SF,H+.34,VE,slate,true);e.box(-HW-.12,HT,-HB-.12,HW+.12,HT+.34,-BZ+T+.12,slate,true);
   e.box(-HW-.05,-1.4,-HB-.05,HW+.05,.04,-HB+.1,stone2);
   const em=new THREE.Mesh(e.build(),ext);em.castShadow=em.receiveShadow=true;g.add(em);
   {const p=new GB(),N=12,R=SF-.25,y0=H+.05,q=k=>{const a=k/N*Math.PI;return[-Math.cos(a)*R,y0+Math.sin(a)*2.0];};for(let k=0;k<=N;k++)for(const z of k%2?[]:[0]){const[x,y]=q(k);p.tube([x,y,VE],[x,y,HD-.2],.05,.05,5,G);}for(let z=VE;z<=HD;z+=2.05)for(let k=0;k<N;k++){const a=q(k),b=q(k+1);p.tube([a[0],a[1],z],[b[0],b[1],z],.055,.055,5,G);}

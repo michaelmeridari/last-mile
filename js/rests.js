@@ -189,7 +189,7 @@ function rsCar(S,u,v,n){const q=RS.up(S,u,v),yaw=Math.atan2(-q.tx,-q.tz),y=(RS.h
   const G=new THREE.Group();let pl=null,wid=1.84,len=4.4,nv=L==='norvale'?1:0,W=0xffffff;const strip=(c,mk)=>{c.g.traverse(o=>{if(o.isMesh&&o.material===headM)o.material=mk(W);if(o.isMesh)o.castShadow=GFX.q>=2;});G.add(c.g);pl=c.geo.pl;};
   if(L==='tortanya'||L==='altanuur'){const k=L==='altanuur'?'alvan':['runabout','pickup'][h%2],D=THV[k];strip(thCar(k,D.paint[h%D.paint.length],h%3,h%7+1),thvPaint);wid=D.wid;len=D.len;nv=2+LANDX.indexOf(LANDS[L]);}
   else if(L==='yunhai'){const k=['moth','van'][h%2],D=YKV[k];strip(ykCar(k,D.paint[h%D.paint.length],h%D.vr),ykvPaint);wid=D.wid;len=D.len;nv=YK_NV;}
-  else{const k=['estate','hatch','suv','saloon'][h%4],T=CAR_TYPES[k],c=carParts(k);G.add(new THREE.Mesh(c.body,paintMat(PAINTS[h%PAINTS.length])),new THREE.Mesh(c.hg,wheelMat),new THREE.Mesh(c.tg,wheelMat));for(const z of T.ax){const a=axle(T.r,T.wid/2-.13,.22);a.position.set(0,T.r,z);G.add(a);}G.traverse(o=>{if(o.isMesh)o.castShadow=GFX.q>=2;});pl=c.body.pl;wid=T.wid;len=T.len;}
+  else{const k=['estate','hatch','suv','saloon'][h%4],T=CAR_TYPES[k],c=carParts(k);G.add(new THREE.Mesh(c.body,paintMat(PAINTS[h%PAINTS.length])),new THREE.Mesh(c.hg,wheelMat),new THREE.Mesh(c.tg,wheelMat));for(const z of T.ax){const a=axle(T.r,T.wid/2-.075,.22);a.position.set(0,T.r,z);G.add(a);}G.traverse(o=>{if(o.isMesh)o.castShadow=GFX.q>=2;});pl=c.body.pl;wid=T.wid;len=T.len;}
   G.position.set(q.x,y,q.z);G.rotation.y=yaw;scene.add(G);S.far.push(G);addRect(q.x,q.z,wid/2,len/2,yaw,y-2,y+2.2);if(pl)PLATES.push({o:G,pl,v:{nv,on:true}});}
 
 /* ---- the lay-by and its grass ---- */

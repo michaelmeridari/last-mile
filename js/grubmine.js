@@ -54,7 +54,7 @@ if(grubMine())soon({land:'norvale'},function*(){
     /* rails go on in; a tub waits where you can only just see it */
     for(const k of[-.33,.33])w.box(k-.035,.02,F-10.6,k+.035,.12,F,0x4a3a2c);for(const[x0,x1,y0,y1,z0,z1]of[[-.55,.55,.3,1.05,F-7.2,F-5.7]])w.box(x0,y0,z0,x1,y1,z1,lit(0,.7,F-5.4,[.5,.4,.36]));
     /* a lantern on a bracket each side, and one bar across so that nobody goes to look */
-    for(const k of[-1,1]){const x=k*(W2+1.3);g.box(x-.03,2.72,F,x+.03,2.78,F+.55,IR,true);g.box(x-.13,2.55,F+.35,x+.13,2.6,F+.61,IR,true);g.box(x-.13,2.2,F+.35,x+.13,2.24,F+.61,IR,true);w.cbox(x,2.40,F+.48,.17,.30,.17,0xffcf86);GR.glow.push([...M.W(x,F+1.6),M.y,.42]);}GR.glow.push([...M.W(0,F+1.6),M.y,.55]);
+    for(const k of[-1,1]){const x=k*(W2+1.3);g.box(x-.03,2.72,F,x+.03,2.78,F+.55,IR,true);g.box(x-.13,2.55,F+.35,x+.13,2.6,F+.61,IR,true);g.box(x-.012,2.59,F+.468,x+.012,2.73,F+.492,IR);g.box(x-.13,2.2,F+.35,x+.13,2.24,F+.61,IR,true);w.cbox(x,2.40,F+.48,.17,.30,.17,0xffcf86);GR.glow.push([...M.W(x,F+1.6),M.y,.42]);}GR.glow.push([...M.W(0,F+1.6),M.y,.55]);
     g.tube([-W2,1.0,F+.6],[W2,1.0,F+.6],.05,.05,6,0xb83a2a);for(let k=0;k<5;k++)g.tube([-W2+.35+k*.7,1.0,F+.6],[-W2+.7+k*.7,1.0,F+.6],.055,.055,6,0xe8e2d4);for(const k of[-1,1])g.tube([k*W2,-.2,F+.6],[k*W2,1.15,F+.6],.06,.06,6,TIM);
     sol(M,-X,X,F-1.6,F+.05);sol(M,-W2-.35,W2+.35,F-1,F+.62);sol(M,-X-2,X+2,F-9,F-1.4);
     /* its name, and since when */

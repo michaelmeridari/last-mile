@@ -86,7 +86,7 @@ function addDepot(poi){
   addShell(s.x,s.z,s.ox,s.oz,'depot',loc,name+' Depot',s.y);
   /* totem sign by the yard entrance */
   const t=signBoard(name.toUpperCase()+' DEPOT','#ffb347','#140e30',6,1.5,2.6,[-2.6,2.6]);
-  const sx=s.x-s.oz*sd*13.4+s.ox*6,sz=s.z+s.ox*sd*13.4+s.oz*6;t.position.set(sx,surfaceH(sx,sz),sz);t.rotation.y=Math.atan2(s.p.tx,s.p.tz);scene.add(t);addCirc(sx-s.ox*0,sz,.3);
+  const sx=s.x-s.oz*sd*13.4+s.ox*6,sz=s.z+s.ox*sd*13.4+s.oz*6;t.position.set(sx,surfaceH(sx,sz),sz);t.rotation.y=Math.atan2(s.p.tx,s.p.tz);scene.add(t);for(const u of[-2.6,2.6])addCirc(sx+u*Math.cos(t.rotation.y),sz-u*Math.sin(t.rotation.y),.14);
 }
 for(const poi of MAPDATA.pois)if(poi.type==='depot')addDepot(poi);
 /* motorway services: canopy and pumps on the car park, café beside it */

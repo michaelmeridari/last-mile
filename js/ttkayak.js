@@ -168,7 +168,7 @@ function tkPose(c,o,lean){c.onFoot=true;c.tm=undefined;courierTrunk(c,0,.10,.10,
 function tkBoat(two,ci){const g=new THREE.Group(),h=new THREE.Mesh(tkBoatG(two,ci,1),TKBM);h.castShadow=GFX.q>=2;h.receiveShadow=true;g.add(h);const pads=TKSEAT[two].map(()=>{const m=new THREE.Mesh(tkPadG(),TKBM);m.frustumCulled=false;m.castShadow=GFX.q>=2;g.add(m);return m;}),bag=new THREE.Mesh(tkBagG(),TKBM);bag.position.set(0,.285,TKSEAT[two][two]-.83);bag.visible=false;g.add(bag);g.visible=false;scene.add(g);
   return{g,h,pads,bag,two,ci,x:0,z:0,y:0,yaw:0,roll:0,pit:0,i:1,vx:0,vz:0,w:0,rv:0,pd:[tkPd(),tkPd()],ash:null,cap:0,post:false};}
 const tkDrop=b=>{if(b)scene.remove(b.g);};
-function tkLook(b,two,ci){if(b.two===two&&b.ci===ci)return;b.ci=ci;b.h.geometry=tkBoatG(two,ci,1);}
+function tkLook(b,two,ci){if(b.two===two&&b.ci===ci)return;b.ci=ci;b.sk=undefined;b.h.geometry=tkBoatG(two,ci,1);}
 
 /* ================= you, in one =================
    TKB: your boat, wherever it is, or null. TKV.on.seat 0: whoever steers (the back seat of a double), 1: the front of somebody else's.
@@ -264,7 +264,8 @@ const tkSide=b=>{const c=Math.cos(b.yaw),s=Math.sin(b.yaw),e=b.cs||1;return{x:b.
 function tkDamp(k){const b=tkMine()&&tkMine().b||TKB;if(!TKV.job)return;TKV.job.dry=Math.max(0,TKV.job.dry-k);}
 /* put a boat where its numbers say, on the waves */
 const _tkF=new THREE.Vector3(),_tkU=new THREE.Vector3(),_tkR=new THREE.Vector3();
-function tkFloat(b,dt){const L=b.ash&&TKLAND[b.ash],hl=(b.two?2.35:1.78)*.62,hx=-Math.sin(b.yaw),hz=-Math.cos(b.yaw);let y,p,r=0;const a=tkY(b.x+hx*hl,b.z+hz*hl,b.i),c=tkY(b.x-hx*hl,b.z-hz*hl,b.i),m=tkY(b.x,b.z,b.i);b.i=_tk.i;const rr=tkY(b.x-hz*.3,b.z+hx*.3,b.i)-tkY(b.x+hz*.3,b.z-hx*.3,b.i);y=(a+c+m)/3+.012;p=Math.atan2(a-c,hl*2);r=clamp(-rr/.6,-.3,.3);
+function tkFloat(b,dt){/* no spraydeck standing up by itself in an empty one */const sk=b.ash?0:1;if(b.sk!==sk){b.sk=sk;b.h.geometry=tkBoatG(b.two,b.ci,sk);}
+ const L=b.ash&&TKLAND[b.ash],hl=(b.two?2.35:1.78)*.62,hx=-Math.sin(b.yaw),hz=-Math.cos(b.yaw);let y,p,r=0;const a=tkY(b.x+hx*hl,b.z+hz*hl,b.i),c=tkY(b.x-hx*hl,b.z-hz*hl,b.i),m=tkY(b.x,b.z,b.i);b.i=_tk.i;const rr=tkY(b.x-hz*.3,b.z+hx*.3,b.i)-tkY(b.x+hz*.3,b.z-hx*.3,b.i);y=(a+c+m)/3+.012;p=Math.atan2(a-c,hl*2);r=clamp(-rr/.6,-.3,.3);
   const k=b.set?1-Math.exp(-dt*11):1;b.set=true;b.y=Math.abs(y-b.y)>3?y:lerp(b.y,y,k);b.pit=lerp(b.pit,p+(b.uf||0)*.008,k);b.wr=lerp(b.wr||0,r,k);
   b.g.position.set(b.x,b.y,b.z);b.g.rotation.set(b.pit*Math.cos(b.roll),b.yaw,-(b.roll+b.wr*.6),'YXZ');b.g.updateMatrixWorld();
   b.pads.forEach((m,i)=>{const o=b.pd[i],Z=TKSEAT[b.two][i];if(b.ash&&(i===0||!b.fr)){m.position.set(0,.36,Z-.2);m.rotation.set(0,1.45,.04);return;}if(i===1&&!b.fr){m.visible=false;return;}m.visible=true;tkPadQ(o);m.quaternion.copy(_tkQ);m.position.set(0,o.y,o.z+Z);});b.bag.visible=!!b.post;}

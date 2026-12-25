@@ -17,7 +17,9 @@ for(const r of ROADS){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of r.pts){if(p.x
   const ATT=[];
   for(const r of ROADS)for(const end of[0,1]){if(r.closed)continue;const p=end?r.pts[r.n-1]:r.pts[0];
     const best=new Map();for(const h of nearOn(p.x,p.z,p.y,r,Math.max(6,r.half+2)))if(!best.has(h.r)||best.get(h.r).d>h.d)best.set(h.r,h);
-    for(const h of best.values()){CP.get(h.r).push(h.s);ATT.push({r,end,o:h.r,s:h.s});}}
+    const ring=[...best.values()].find(h=>h.r.cls==='roundabout');   /* the end of a road at a roundabout is at the roundabout, whatever else ends beside it */
+    for(const h of ring?[ring]:best.values()){let s=h.s;if(h.r.cls==='roundabout'&&h.r.closed&&(s<9||s>h.r.len-9))s=s<9?0:h.r.len;   /* right by where a ring's ends meet: that's the place, not a node of its own a few steps on */
+      CP.get(h.r).push(s);ATT.push({r,end,o:h.r,s});}}
   /* level crossings in the middle of two roads (not where one bridges the other) */
   for(const r of ROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];
     const l=NG.get(Math.floor((a.x+b.x)/2/NG_S)+','+Math.floor((a.z+b.z)/2/NG_S));if(!l)continue;

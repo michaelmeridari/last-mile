@@ -41,15 +41,29 @@ class Car extends GB{
       for(const t of o.pillars||[.5]){const zb=lerp(z0,z1,t),zt=lerp(r0,r1,t);P([s*w0*1.003,y0,zb],[s*w1*1.003,y1,zt],.03);}
       if(o.solidRear){const t=o.solidRear,zb=lerp(z0,z1,t),zt=lerp(r0,r1,t);const X=[s*(w0+.006),y0,zb],Y=[s*(w0+.006),y0,z1],Z=[s*(w1+.006),y1,r1],W=[s*(w1+.006),y1,zt];s<0?q(X,Y,Z,W,col):q(Y,X,W,Z,col);}}
   }
-  arch(x,y,z,r,s){const k=this.k,n=14;this.v(x,y,z,s,0,0,BLACK);for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;this.v(x,y+Math.sin(a)*r,z+Math.cos(a)*r,s,0,0,BLACK);if(i)s>0?this.i.push(k,k+i+1,k+i):this.i.push(k,k+i,k+i+1);}}
-  arches(w,zs,r,R){for(const z of zs)for(const s of[-1,1])this.arch(s*(w+.012),r,z,R||r+.075,s);}
+  arch(x,y,z,r,s){const k=this.k,n=14;this.v(x,y,z,s,0,0,BLACK);for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;this.v(x,Math.max(y*.62,y+Math.sin(a)*r),z+Math.cos(a)*r,s,0,0,BLACK);if(i)s>0?this.i.push(k,k+i+1,k+i):this.i.push(k,k+i,k+i+1);}}
+  arches(w,zs,r,R){for(const z of zs)for(const s of[-1,1])this.arch(s*(w+.018),r,z,R||r+.075,s);}
   mirrors(w,y,z,col){for(const s of[-1,1]){this.cbox(s*(w+.1),y,z,.18,.13,.1,col);}}
   /* only the dark surround is part of the body: the plates themselves are stamped on every frame, see PLATES */
   plate(z,y,back){(this.pl=this.pl||[]).push(plateSpot(z,y,back));this.cbox(0,y,z+(back?.012:-.012),.57,.16,.03,BLACK,true);}
   build(){const g=super.build();g.pl=this.pl||[];return g;}
 }
 /* lamps are separate so they can shine: head (white) and tail (red) */
-function lampSet(front,back){const mk=l=>{const p=new GB();for(const[x,y,z,w,h,d]of l)for(const s of[-1,1])p.cbox(s*x,y,z,w,h,d||.05,WHITE,true);return p.build();};return{hg:mk(front),tg:mk(back)};}
+/* the first of each has an amber one tucked in under it: see carLamp */
+const AMBER=new THREE.Color(.66,.39,.10);
+function lampSet(front,back){const mk=l=>{const p=new GB();l.forEach(([x,y,z,w,h,d],i)=>{for(const s of[-1,1]){p.cbox(s*x,y,z,w,h,d||.05,WHITE,true);if(!i&&w>.02)p.cbox(s*x,y-h/2-.035,z,w*.9,.06,(d||.05)*.94,AMBER,true);}});return p.build();};return{hg:mk(front),tg:mk(back)};}
+/* lamps on the move: one mesh at each end, as ever, that gets one of a few materials. Anything amber in it flashes on the side it's turning to
+   (g: 1 left, -1 right) and tail lamps come up when it brakes */
+const _lampM={};
+function carLamp(tail,br,g){const k=(tail?'t':'h')+br+g;let m=_lampM[k];if(m)return m;m=_lampM[k]=new THREE.MeshBasicMaterial({color:tail?0xff3030:0xfff6dc});m.lampK=tail?2:1;const U={uT:FX.time,uG:{value:g},uB:{value:tail?(br?1.12:.62):1},uW:{value:br?.16:0}};
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader='attribute vec3 color;varying vec2 vLk;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLk=vec2(color.g>.28*color.r&&color.b<.35*color.r?1.:0.,position.x);');
+    s.fragmentShader='uniform float uT,uG,uB,uW;varying vec2 vLk;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vLk.x>.5)diffuseColor.rgb=uG*vLk.y<0.&&fract(uT*1.45)<.55?vec3(1.,.58,.08):vec3(.36,.18,.045);else diffuseColor.rgb=diffuseColor.rgb*uB+uW;');};m.customProgramCacheKey=()=>'carlamp';return m;}
+/* a mate's copy has only its speed and its steering to go by, and that is enough. v.ac: how hard it's slowing or gathering speed */
+function lampsOf(v,dt){const s=v.speed||0;
+  if(v.net){v.nt=(v.nt||0)+dt;if(v.nw!==v.net){if(v.nt>.02)v.ac=(s-(v.ps??s))/Math.max(.05,v.nt);v.nw=v.net;v.nt=0;v.ps=s;}v.sig=Math.abs(v.st||0)>(v.sig?.05:.13)&&s>.5?Math.sign(v.st):0;}
+  else{v.ac=lerp(v.ac||0,(s-(v.ps??s))/Math.max(.005,dt),Math.min(1,dt*7));v.ps=s;}
+  v.brk=s<.25||v.ac<(v.brk?-.25:-1)?1:0;const k=v.brk*3+(v.sig||0)+1;if(v.lA!==v.axles){v.lA=v.axles;v.lk=-1;v.lm=[];v.mesh.traverse(o=>{const m=o.material,q=m&&(m.lampK||(m===headM?1:m===tailM?2:0));if(q)v.lm.push([o,q]);});}
+  if(v.lk!==k){v.lk=k;for(const[o,q]of v.lm)o.material=carLamp(q===2,q===2?v.brk:0,v.sig||0);}}
 function wheelGeo(r,w,dual){const p=new GB(),sd=22;for(const s of dual?[-1]:[-1]){
     p.tube([-w/2,0,0],[w/2,0,0],r,r,sd,BLACK);}
   for(const s of[-1,1]){const x=s*w/2;const D=(rad,dx,col)=>{const k=p.k;p.v(x+s*dx,0,0,s,0,0,col);for(let i=0;i<=sd;i++){const a=i/sd*6.2832;p.v(x+s*dx,Math.sin(a)*rad,Math.cos(a)*rad,s,0,0,col);if(i)s>0?p.i.push(k,k+i+1,k+i):p.i.push(k,k+i,k+i+1);}};
@@ -62,33 +76,33 @@ const VANP=[0xe9e9e6,0xe9e9e6,0xdcdcd8,0x2d4b6e,0x8a8f94,0xb03a2a,0x2a2c30];
 const CAR_TYPES={
   hatch:{len:4.05,wid:1.76,r:.31,ax:[-1.28,1.26],w:3,b(p){const w=.88;p.hull([[-2.02,w*.72,.32,.62,.8],[-1.96,w*.88,.24,.72,.82],[-1.7,w*.97,.2,.80,.84],[-1.0,w,.2,.93,.88],[-.6,w,.2,.97,.9],[1.2,w,.2,1.0,.9],[1.75,w*.97,.22,.99,.88],[1.98,w*.9,.27,.93,.86],[2.03,w*.8,.32,.8,.84]],WHITE);
       p.cabin(-.86,1.86,-.1,1.42,w*.84,w*.66,.94,1.46,WHITE,{pillars:[.36,.74],solidRear:.86});p.arches(w,this.ax,this.r);p.mirrors(w,1.0,-.56,WHITE);p.cbox(0,.5,-2.03,.95,.12,.03,TRIM);p.cbox(0,.34,2.03,1.3,.16,.04,TRIM);p.plate(-2.03,.42);p.plate(2.03,.6,true);},
-    L:()=>lampSet([[.6,.64,-1.965,.3,.13,.1]],[[.68,.82,1.99,.17,.24,.08]])},
+    L:()=>lampSet([[.53,.60,-1.985,.26,.11,.1]],[[.60,.72,2.0,.18,.18,.08]])},
   saloon:{len:4.65,wid:1.82,r:.325,ax:[-1.42,1.38],w:3,b(p){const w=.91;p.hull([[-2.32,w*.72,.33,.60,.8],[-2.26,w*.88,.24,.70,.82],[-1.95,w*.97,.19,.78,.84],[-1.1,w,.19,.91,.88],[-.75,w,.19,.94,.9],[1.2,w,.19,.98,.9],[1.7,w*.99,.2,.98,.88],[2.2,w*.94,.25,.95,.86],[2.32,w*.84,.32,.84,.82]],WHITE);
       p.cabin(-.98,1.62,-.18,.92,w*.84,w*.62,.92,1.42,WHITE,{pillars:[.42,.82]});p.arches(w,this.ax,this.r);p.mirrors(w,.99,-.68,WHITE);p.cbox(0,.52,-2.325,.9,.14,.03,CHROME);p.cbox(0,.5,-2.335,.84,.1,.03,BLACK);p.plate(-2.32,.38);p.plate(2.32,.64,true);},
-    L:()=>lampSet([[.64,.63,-2.25,.34,.1,.1]],[[.66,.8,2.29,.34,.12,.08]])},
+    L:()=>lampSet([[.57,.60,-2.285,.28,.09,.1]],[[.60,.76,2.30,.28,.11,.08]])},
   estate:{len:4.7,wid:1.84,r:.33,ax:[-1.42,1.4],w:2,b(p){const w=.92;p.hull([[-2.34,w*.72,.33,.62,.8],[-2.28,w*.88,.24,.72,.82],[-1.95,w*.97,.2,.80,.84],[-1.1,w,.2,.93,.88],[-.75,w,.2,.96,.9],[1.7,w,.2,1.0,.9],[2.2,w*.96,.24,1.0,.88],[2.35,w*.88,.3,.92,.86]],WHITE);
       p.cabin(-.98,2.24,-.16,1.86,w*.84,w*.67,.94,1.48,WHITE,{pillars:[.32,.62,.9]});p.arches(w,this.ax,this.r);p.mirrors(w,1.0,-.68,WHITE);for(const s of[-1,1])p.tube([s*.55,1.55,.0],[s*.55,1.55,1.75],.02,.02,4,CHROME);p.cbox(0,.52,-2.345,.95,.14,.03,BLACK);p.plate(-2.34,.38);p.plate(2.35,.62,true);},
-    L:()=>lampSet([[.64,.65,-2.27,.34,.11,.1]],[[.77,1.05,2.27,.1,.42,.08]])},
+    L:()=>lampSet([[.57,.61,-2.305,.28,.10,.1]],[[.71,.78,2.32,.14,.24,.09]])},
   suv:{len:4.6,wid:1.92,r:.37,ax:[-1.4,1.38],w:3,b(p){const w=.96;p.hull([[-2.28,w*.78,.42,.82,.84],[-2.22,w*.92,.32,.95,.86],[-1.9,w*.98,.27,1.02,.88],[-1.1,w,.27,1.1,.9],[1.7,w,.27,1.14,.91],[2.15,w*.97,.3,1.13,.9],[2.29,w*.9,.38,1.05,.88]],WHITE);
       p.cabin(-1.06,2.14,-.36,1.8,w*.86,w*.72,1.08,1.72,WHITE,{pillars:[.34,.68]});p.arches(w,this.ax,this.r,.47);p.mirrors(w,1.2,-.78,BLACK);p.cbox(0,.74,-2.3,1.0,.24,.03,BLACK);for(const s of[-1,1]){p.cbox(s*(w+.005),.36,0,.03,.14,2.0,TRIM);p.tube([s*.62,1.8,-.2],[s*.62,1.8,1.65],.022,.022,4,CHROME);}p.cbox(0,.4,2.31,1.5,.2,.05,TRIM);p.plate(-2.3,.5);p.plate(2.3,.78,true);},
-    L:()=>lampSet([[.72,.86,-2.21,.3,.13,.1]],[[.82,1.0,2.21,.12,.36,.1]])},
+    L:()=>lampSet([[.65,.82,-2.25,.26,.13,.1]],[[.76,.90,2.26,.15,.26,.1]])},
   sports:{len:4.3,wid:1.88,r:.33,ax:[-1.32,1.3],w:1,b(p){const w=.94;p.hull([[-2.14,w*.6,.24,.44,.8],[-2.05,w*.86,.17,.55,.8],[-1.7,w*.98,.14,.68,.8],[-1.1,w,.14,.78,.84],[-.5,w*.98,.14,.80,.88],[.7,w,.14,.84,.9],[1.4,w*1.01,.16,.90,.86],[2.0,w*.95,.22,.88,.84],[2.14,w*.84,.3,.74,.82]],WHITE);
-      p.cabin(-.72,1.56,.1,.62,w*.8,w*.56,.79,1.2,WHITE,{pillars:[.52]});p.arches(w,this.ax,this.r);p.mirrors(w,.88,-.42,WHITE);p.cbox(0,.28,-2.12,1.1,.12,.04,BLACK);p.cbox(0,1.02,1.98,1.56,.04,.28,WHITE);for(const s of[-1,1])p.cbox(s*.62,.94,1.98,.05,.16,.18,BLACK);p.plate(-2.14,.34);p.plate(2.14,.48,true);},
-    L:()=>lampSet([[.66,.55,-1.97,.26,.08,.16]],[[.56,.72,2.13,.5,.07,.05]])},
+      p.cabin(-.72,1.56,.1,.62,w*.8,w*.56,.79,1.2,WHITE,{pillars:[.52]});p.arches(w,this.ax,this.r,.37);p.mirrors(w,.88,-.42,WHITE);p.cbox(0,.31,-2.135,1.0,.10,.04,BLACK);p.cbox(0,1.02,1.98,1.56,.04,.28,WHITE);for(const s of[-1,1])p.cbox(s*.62,.94,1.98,.05,.16,.18,BLACK);p.plate(-2.14,.34);p.plate(2.14,.48,true);},
+    L:()=>lampSet([[.60,.53,-2.0,.26,.07,.16]],[[.56,.72,2.13,.5,.07,.05]])},
   cab:{len:4.6,wid:1.8,r:.33,ax:[-1.42,1.38],w:1,paint:[0x101114,0x101114,0x1c1d22],b(p){const w=.9;p.hull([[-2.28,w*.76,.34,.78,.8],[-2.2,w*.86,.26,.9,.78],[-1.2,w*.94,.22,1.0,.8],[-.9,w,.22,1.02,.9],[1.5,w,.22,1.05,.9],[2.1,w*.94,.25,1.0,.86],[2.28,w*.84,.34,.86,.82]],WHITE);
       p.cabin(-1.0,1.86,-.5,1.4,w*.88,w*.74,1.0,1.78,WHITE,{pillars:[.36,.72]});p.arches(w,this.ax,this.r);p.mirrors(w,1.1,-.8,WHITE);p.cbox(0,.66,-2.3,.6,.4,.04,CHROME);p.plate(-2.3,.4);p.plate(2.28,.6,true);},
-    L(){const l=lampSet([[.6,.74,-2.24,.22,.2,.08],[.0,1.88,-.3,.32,.1,.16]],[[.68,.78,2.24,.14,.24,.08]]);return l;}},
+    L(){const l=lampSet([[.56,.72,-2.265,.2,.17,.08],[.0,1.88,-.3,.32,.1,.16]],[[.66,.78,2.27,.14,.22,.09]]);return l;}},
   van:{len:5.4,wid:2.02,r:.35,ax:[-1.75,1.55],w:3,paint:VANP,b(p){const w=1.01;p.hull([[-2.68,w*.8,.4,.86,.84],[-2.6,w*.93,.3,1.0,.86],[-2.2,w*.99,.26,1.12,.9],[-1.75,w,.26,1.2,.93],[2.55,w,.28,1.2,.95],[2.7,w*.97,.34,1.2,.95]],WHITE);
       p.cabin(-1.98,-.45,-1.05,-.45,w*.93,w*.82,1.16,2.1,WHITE,{pillars:[.96],vanBack:true});p.box(-w*.95,1.16,-.5,w*.95,2.12,2.68,WHITE);p.box(-w*.84,2.1,-1.05,w*.84,2.2,2.6,WHITE);
       for(const s of[-1,1]){p.cbox(s*(w*.955),.95,1.1,.02,.03,2.6,TRIM);p.cbox(s*(w*.955),1.65,.55,.02,.95,.02,TRIM);}p.cbox(0,1.7,2.69,.03,.9,.02,TRIM);for(const s of[-1,1])p.cbox(s*.45,1.78,2.69,.6,.42,.02,GLASS);
       p.arches(w,this.ax,this.r);p.mirrors(w,1.35,-1.62,BLACK);p.cbox(0,.75,-2.69,1.2,.26,.03,BLACK);p.cbox(0,.4,2.72,1.7,.18,.08,TRIM);p.plate(-2.7,.46);p.plate(2.72,.62,true);},
-    L:()=>lampSet([[.74,.92,-2.6,.28,.2,.12]],[[.92,1.25,2.69,.1,.5,.05]])},
+    L:()=>lampSet([[.70,.88,-2.63,.24,.18,.12]],[[.92,1.25,2.69,.1,.5,.05]])},
   pickup:{len:5.2,wid:1.92,r:.38,ax:[-1.6,1.55],w:1,b(p){const w=.96;p.hull([[-2.58,w*.8,.46,.9,.86],[-2.5,w*.94,.36,1.02,.88],[-1.4,w,.3,1.14,.9],[.7,w,.3,1.16,.92]],WHITE);p.hull([[.7,w,.3,.78,.95],[2.5,w,.34,.78,.95],[2.58,w*.97,.4,.78,.95]],WHITE);
       p.cabin(-1.3,.72,-.62,.42,w*.87,w*.73,1.12,1.76,WHITE,{pillars:[.5]});for(const s of[-1,1])p.box(s*w-.05*(s>0?1:0),.76,.72,s*w+.05*(s>0?0:1),1.16,2.56,WHITE);p.box(-w,.76,2.5,w,1.16,2.58,WHITE);p.cbox(0,.8,1.6,1.7,.03,1.7,BLACK);p.arches(w,this.ax,this.r,.48);p.mirrors(w,1.24,-1.0,BLACK);p.cbox(0,.78,-2.6,1.1,.3,.03,BLACK);p.plate(-2.6,.52);p.plate(2.6,.6,true);},
-    L:()=>lampSet([[.74,.92,-2.5,.28,.16,.12]],[[.88,.98,2.57,.12,.32,.05]])},
-  tractor:{len:4.2,wid:2.1,r:.5,ax:[-1.35],rear:{r:.86,z:.95,w:.5},w:0,paint:[0x2e6b34,0xa82c22,0x2a5f9a],b(p){p.box(-.4,.75,-2.0,.4,1.5,-.2,WHITE);p.box(-.42,.8,-2.06,.42,1.42,-1.98,BLACK);p.box(-.3,.45,-1.8,.3,.8,1.2,TRIM);p.box(-.62,1.0,-.2,.62,1.42,1.35,WHITE);
+    L:()=>lampSet([[.70,.88,-2.53,.24,.15,.12]],[[.88,.98,2.57,.12,.32,.05]])},
+  tractor:{len:4.2,wid:2.1,r:.5,ax:[-1.35],rear:{r:.86,z:.95,w:.5},w:0,paint:[0x2e6b34,0xa82c22,0x2a5f9a],b(p){p.box(-.4,.75,-2.0,.4,1.5,-.2,WHITE);p.box(-.42,.8,-2.06,.42,1.42,-1.98,BLACK);p.box(-.3,.45,-1.8,.3,.8,1.2,TRIM);p.box(-.84,.42,-1.43,.84,.58,-1.27,TRIM);p.box(-.36,.78,-.3,.36,1.02,1.25,TRIM);p.box(-.62,1.0,-.2,.62,1.42,1.35,WHITE);
       p.cabin(-.25,1.3,-.1,1.25,.64,.6,1.42,2.55,WHITE,{pillars:[.5]});p.tube([.3,1.5,-1.1],[.3,2.4,-1.1],.05,.05,6,TRIM);for(const s of[-1,1])p.box(s>0?.62:-1.05,1.72,.35,s>0?1.05:-.62,1.8,1.6,WHITE);p.plate(-2.06,.62);p.plate(1.36,1.2,true);},
-    L:()=>lampSet([[.24,1.2,-2.07,.16,.14,.06]],[[.8,1.6,1.62,.14,.12,.05]])}
+    L:()=>lampSet([[.24,1.2,-2.07,.16,.14,.06]],[[.8,1.665,1.585,.14,.12,.05]])}
 };
 const LIVERY=[[0xe9e9e6,0x2c5f8a,'NORTHWAY'],[0xb03a2a,0xefe8d8,'HOLLIN FREIGHT'],[0x24506b,0xe8a23a,'TIDEWAY'],[0x2f5f48,0xf0e8d0,'GREENCART'],[0xe8b23a,0x2a2c30,'EDGE HAULAGE'],[0xe9e9e6,0xa03050,'BRANNOCK DAIRIES'],[0x3a3c42,0xdfe3e6,'KESTREL LOGISTICS']];
 const _livT=new Map();
@@ -102,7 +116,7 @@ function boxBody(w,h,z0,z1,y0,L){const g=new THREE.Group(),p=new GB(),cA=new THR
 function cabUnit(p,z,w,hi){ /* cab-over lorry cab, front face at z */
   const x=w/2,H=hi?3.35:2.75;p.hull([[z,x*.93,.42,1.55,.97],[z+.1,x,.36,1.6,.98],[z+2.05,x,.4,1.6,.98]],WHITE,0);p.box(-x*.985,1.55,z+1.55,x*.985,H,z+2.05,WHITE);
   p.cabin(z+.05,z+1.6,z+.3,z+1.6,x*.985,x*.94,1.58,2.62,WHITE,{pillars:[.98],vanBack:true});p.box(-x*.94,2.6,z+.3,x*.94,H-.12,z+1.6,WHITE);if(hi)p.quad([x*.94,H-.12,z+.35],[-x*.94,H-.12,z+.35],[-x*.9,H+.2,z+1.6],[x*.9,H+.2,z+1.6],WHITE);
-  p.cbox(0,1.12,z-.01,w*.7,.7,.03,BLACK);for(const y of[.9,1.06,1.22,1.38])p.cbox(0,y,z-.03,w*.66,.05,.03,TRIM);p.cbox(0,.52,z-.03,w*.9,.26,.08,TRIM);p.cbox(0,2.72,z+.2,w*.86,.07,.34,BLACK);
+  p.cbox(0,1.12,z-.01,w*.7,.7,.03,BLACK);for(const y of[.9,1.06,1.22,1.38])p.cbox(0,y,z-.03,w*.66,.05,.03,TRIM);p.cbox(0,.52,z-.03,w*.9,.26,.08,TRIM);p.cbox(0,hi?2.72:2.62,z+.2,w*.86,.07,.34,BLACK);
   for(const s of[-1,1]){p.cbox(s*(x+.16),2.05,z+.12,.14,.66,.2,BLACK);p.cbox(s*(x+.02),.62,z+.95,.04,.5,.55,TRIM);}p.plate(z-.06,.5);}
 /* built geometry per type, made the first time it's needed */
 const _carGeo={};
@@ -121,38 +135,47 @@ function finish(v,g,front,halfL,halfW){const hp=new THREE.Mesh(hpG,hpMat);hp.pos
   while(v.mesh.children.length)v.mesh.remove(v.mesh.children[0]);v.mesh.add(g);v.halfLen=halfL;v.halfWid=halfW;}
 function makeOwnCar(v,n){const T=CAR_TYPES[n],c=carParts(n),g=new THREE.Group();v.axles=[];v.model=n;
   g.add(new THREE.Mesh(c.body,paintMat(pick(T.paint||PAINTS))),new THREE.Mesh(c.hg,headM),new THREE.Mesh(c.tg,tailM));
-  for(const z of T.ax){const a=axle(T.r,T.wid/2-.13,.22);a.position.set(0,T.r,z);g.add(a);v.axles.push([a,T.r]);}
+  for(const z of T.ax){const a=axle(T.r,T.wid/2-(T.rear?.13:.075),.22);a.position.set(0,T.r,z);g.add(a);v.axles.push([a,T.r]);}
   if(T.rear){const a=axle(T.rear.r,T.wid/2-.28,T.rear.w);a.position.set(0,T.rear.r,T.rear.z);g.add(a);v.axles.push([a,T.rear.r]);}
   plateOn(v.mesh,c.body,v);finish(v,g,-T.len/2,T.len/2,T.wid/2);}
 const _once={};
 function onceGeo(k,f){return _once[k]||(_once[k]=f());}
-function makeBig(v,n){const g=new THREE.Group(),L=pick(LIVERY),lampG=(k,f,b)=>onceGeo(k,()=>lampSet(f,b));v.axles=[];v.model=n;const ax=(par,z,r,tr,w)=>{const a=axle(r,tr,w);a.position.set(0,r,z);par.add(a);v.axles.push([a,r]);};
+function makeBig(v,n){const g=new THREE.Group(),L=pick(LIVERY),lampG=(k,f,b)=>onceGeo(k+'L',()=>lampSet(f,b));v.axles=[];v.model=n;const ax=(par,z,r,tr,w)=>{const a=axle(r,tr,w);a.position.set(0,r,z);par.add(a);v.axles.push([a,r]);};
   if(n==='artic'){const Z=-7.6;const cb=onceGeo('artic',()=>{const p=new Car();cabUnit(p,Z,2.5,true);p.box(-.5,.75,Z+2,.5,1.02,Z+5.9,TRIM);p.box(-1.2,.45,Z+2.5,-.6,.95,Z+3.7,CHROME);p.box(.6,.45,Z+2.5,1.2,.95,Z+3.7,CHROME);p.box(-.6,1.02,Z+3.9,.6,1.15,Z+5.0,BLACK);p.arches(1.25,[Z+1.35],.5,.6);return p.build();});
     const l=lampG('artic',[[.92,.78,Z-.03,.34,.2,.06]],[[.9,.85,Z+5.92,.2,.14,.05]]);plateOn(v.mesh,cb,v);g.add(new THREE.Mesh(cb,paintMat(L[0])),new THREE.Mesh(l.hg,headM));
-    ax(g,Z+1.35,.5,1.05,.32);ax(g,Z+4.6,.5,1.0,.5);
+    ax(g,Z+1.35,.5,1.12,.32);ax(g,Z+4.6,.5,1.0,.5);
     const tr=new THREE.Group();tr.position.set(0,0,Z+4.3);const bb=boxBody(2.55,2.75,-1.3,12.2,1.2,L);tr.add(bb);
     const ch=onceGeo('artCh',()=>{const p=new GB();p.box(-.45,.85,-.8,.45,1.2,12,TRIM,true);for(const s of[-1,1]){p.cbox(s*1.22,.78,5.2,.04,.5,4.6,new THREE.Color(.6,.6,.6));p.box(s*.8-.06,.05,2.2,s*.8+.06,1.0,2.35,TRIM);}p.cbox(0,.62,12.15,2.3,.14,.1,TRIM);p.cbox(0,.86,12.26,.57,.16,.03,BLACK,true);for(let k=0;k<8;k++)p.cbox(-1.05+k*.3,1.12,12.22,.15,.1,.02,k%2?new THREE.Color(.9,.1,.08):new THREE.Color(.95,.85,.15));const q=p.build();q.pl=[plateSpot(12.25,.86,true)];return q;});tr.add(new THREE.Mesh(ch,wheelMat));plateOn(tr,ch,v);
     const tl=onceGeo('artT',()=>lampSet([[0,0,0,.001,.001]],[[.95,.86,12.24,.42,.14,.06],[1.2,3.9,12.22,.08,.08,.04]]));tr.add(new THREE.Mesh(tl.tg,tailM));
     for(const z of[8.1,9.4,10.7])ax(tr,z,.5,1.02,.36);g.add(tr);v.trailer=tr;v.trailLen=9.4;v.trYaw=null;finish(v,g,Z,8.6,1.28);}
-  else if(n==='box'){const Z=-4.2,cb=onceGeo('box',()=>{const p=new Car();cabUnit(p,Z,2.3,false);p.box(-.5,.7,Z+2,.5,.95,4.1,TRIM);p.arches(1.15,[Z+1.3],.44,.54);p.cbox(0,.6,4.15,2.1,.14,.1,TRIM);p.plate(4.2,.8,true);return p.build();}),l=lampG('box',[[.85,.76,Z-.03,.3,.18,.06]],[[.9,.8,4.2,.34,.14,.06]]);
-    plateOn(v.mesh,cb,v);g.add(new THREE.Mesh(cb,paintMat(L[0])),new THREE.Mesh(l.hg,headM),new THREE.Mesh(l.tg,tailM),boxBody(2.4,2.35,Z+2.2,4.2,1.0,L));ax(g,Z+1.3,.44,.98,.28);ax(g,2.5,.44,.95,.46);finish(v,g,Z,4.25,1.2);}
+  else if(n==='box'){const Z=-4.2,cb=onceGeo('box',()=>{const p=new Car();cabUnit(p,Z,2.3,false);p.box(-.5,.7,Z+2,.5,.95,4.1,TRIM);p.arches(1.15,[Z+1.3],.44,.54);p.cbox(0,.64,4.13,2.1,.14,.1,TRIM);p.plate(4.2,.8,true);return p.build();}),l=lampG('box',[[.85,.76,Z-.03,.3,.18,.06]],[[.9,.8,4.2,.34,.14,.06]]);
+    plateOn(v.mesh,cb,v);g.add(new THREE.Mesh(cb,paintMat(L[0])),new THREE.Mesh(l.hg,headM),new THREE.Mesh(l.tg,tailM),boxBody(2.4,2.35,Z+2.2,4.2,1.0,L));ax(g,Z+1.3,.44,1.04,.28);ax(g,2.5,.44,.95,.46);finish(v,g,Z,4.25,1.2);}
   else{ /* coach or town bus */
     const L2=5.6,cb=onceGeo('bus',()=>{const p=new Car(),w=1.25;p.hull([[-L2,w*.9,.4,1.25,.98],[-L2+.18,w,.32,1.3,.99],[L2-.1,w,.34,1.3,.99],[L2,w*.97,.4,1.3,.99]],WHITE,0);p.cabin(-L2+.05,L2-.02,-L2+.3,L2-.08,w*.985,w*.95,1.28,2.75,WHITE,{pillars:[.09,.2,.31,.42,.53,.64,.75,.86,.97]});p.box(-w*.95,2.73,-L2+.32,w*.95,3.0,L2-.1,WHITE);p.cbox(0,3.1,1,1.8,.24,2.4,CHROME);for(const s of[-1,1]){p.cbox(s*(w+.18),2.3,-L2+.02,.14,.5,.18,BLACK);p.cbox(s*(w+.004),.95,0,.02,.12,10.8,TRIM);}p.cbox(-w-.004,1.55,-L2+1.35,.03,2.2,1.0,BLACK);p.arches(w,[-3.1,2.9],.47,.58);p.plate(-L2,.5);p.plate(L2,.6,true);return p.build();}),
       l=lampG('bus',[[.9,.72,-L2-.02,.34,.16,.06]],[[1.02,1.0,L2,.18,.42,.05]]);plateOn(v.mesh,cb,v);g.add(new THREE.Mesh(cb,paintMat(pick([0xb0302a,0x2f6a5a,0x24506b,0xe0a93a]))),new THREE.Mesh(l.hg,headM),new THREE.Mesh(l.tg,tailM));
     const sg=signTexPlain(pick(['1  MARKET SQUARE','7  MOORGATE','12  HARBOUR','X4  FENMOOR','20  LARCH CROSS']));const q=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.26),sg);q.position.set(0,2.86,-L2+.3);q.rotation.y=Math.PI;g.add(q);
-    ax(g,-3.1,.47,1.08,.28);ax(g,2.9,.47,1.05,.5);finish(v,g,-L2,L2,1.25);}
+    ax(g,-3.1,.47,1.14,.28);ax(g,2.9,.47,1.03,.5);finish(v,g,-L2,L2,1.25);}
 }
 const _spt=new Map();
 function signTexPlain(t){let m=_spt.get(t);if(m)return m;const c=document.createElement('canvas');c.width=512;c.height=78;const g=c.getContext('2d');g.fillStyle='#0c0c0c';g.fillRect(0,0,512,78);g.fillStyle='#ffb52a';g.font='800 50px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,42);m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)});_spt.set(t,m);return m;}
 /* give every vehicle in the pool its body */
 {const bag=[];for(const n in CAR_TYPES)for(let k=0;k<CAR_TYPES[n].w;k++)bag.push(n);
  for(const v of traffic){if(v.truck)makeBig(v,pick(['artic','artic','box','box','bus']));else if(v.rural)makeOwnCar(v,'tractor');else makeOwnCar(v,pick(bag));}}
+/* turn an axle by da, and point its wheels st to the left. Both wheels are one mesh, so each is slanted where it stands instead of the whole axle being swung round */
+function rollAxle(a,da,st){a.rotation.x-=da;if(!st&&a.matrixAutoUpdate)return;const w=a.rotation.x,c=Math.cos(w),n=Math.sin(w),S=Math.sin(st),C=Math.cos(st),e=a.matrix.elements,p=a.position;a.matrixAutoUpdate=st===0;
+  e[0]=1;e[1]=e[2]=0;e[4]=n*S;e[5]=c;e[6]=n*C;e[8]=c*S;e[9]=-n;e[10]=c*C;e[12]=p.x;e[13]=p.y;e[14]=p.z;a.matrixWorldNeedsUpdate=true;}
+/* how far round the front wheels are, from how quickly it's turning: q remembers {st, yw0}, wb is from axle to axle */
+function wheelTurn(q,yaw,v,wb,dt){let d=yaw-(q.yw0??yaw);q.yw0=yaw;d=Math.atan2(Math.sin(d),Math.cos(d))/Math.max(.01,dt);return lerp(q.st||0,v<.3?0:clamp(Math.atan(d*wb/Math.max(2.5,v)),-.6,.6),Math.min(1,dt*6));}
 /* every frame: roll the wheels, let trailers follow through bends, fade headlight pools with daylight */
 let _hpN=-1;
 function spinWheels(dt){
   const n=FX.night.value;hpMat.opacity=n*.42;const lit=n>.08;
-  for(const v of traffic){if(!v.on)continue;for(const[a,r]of v.axles)a.rotation.x-=(v.speed||0)*dt/r;v.pool.visible=lit;
-    if(v.trailer){if(v.trYaw===null||v.trYaw===undefined)v.trYaw=v.yaw;let d=v.yaw-v.trYaw;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>1.2)v.trYaw=v.yaw;else v.trYaw+=Math.sin(d)*v.speed*dt/v.trailLen;let e=v.trYaw-v.yaw;v.trailer.rotation.y=clamp(Math.atan2(Math.sin(e),Math.cos(e)),-.95,.95);}}
+  for(const v of traffic){if(!v.on)continue;v.pool.visible=lit;const c=camera.matrixWorld.elements,near=Math.abs(v.mesh.position.x-c[12])<130&&Math.abs(v.mesh.position.z-c[14])<130;
+    if(v.net)v.st=wheelTurn(v,v.yaw,v.speed||0,v.halfLen*1.2,dt);
+    v.axles.forEach(([a,r],i)=>rollAxle(a,(v.speed||0)*dt/r,!i&&near&&a.position.z<0?v.st||0:0));if(dt)lampsOf(v,dt);
+    /* a trailer goes where its pin pulls it: the wheels at the back only ever roll the way they point */
+    if(v.trailer){const m=v.mesh.position,kx=m.x-Math.sin(v.yaw)*3.3,kz=m.z-Math.cos(v.yaw)*3.3;let dx=kx-v.tx,dz=kz-v.tz,l=Math.hypot(dx,dz);if(v.trYaw==null||!(l>4&&l<v.trailLen+4)){dx=-Math.sin(v.yaw);dz=-Math.cos(v.yaw);l=1;}
+      v.trYaw=Math.atan2(-dx,-dz);const e=v.trYaw-v.yaw,c=clamp(Math.atan2(Math.sin(e),Math.cos(e)),-1.2,1.2);v.trYaw=v.yaw+c;v.tx=kx+Math.sin(v.trYaw)*v.trailLen;v.tz=kz+Math.cos(v.trYaw)*v.trailLen;v.trailer.rotation.y=c;}}
 }
 {const sw=spinWheels;spinWheels=dt=>{sw(dt);platesTick();};}
 window.spinWheels=spinWheels;

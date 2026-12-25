@@ -206,7 +206,7 @@ const alShellM=c=>worldFX(new THREE.MeshPhongMaterial({color:c,vertexColors:true
 alLater(function*(){const M=ALC.wall.map(alShellM),far=[];for(const sh of SHELLS){if(sh.type==='home'||sh.type==='hospital'||sh.type==='townhall'||landOf(sh.x,sh.z)!=='altanuur')continue;yield;const r=mulberry(Math.floor(sh.x+sh.z*3)),sd=r(),ci={inn:4,cafe:1,shop:5}[sh.al]??(sh.type==='garage'?0:3),b=new GB(true),w=SW/2,d=SD/2;b.fd=[0,0,0,0];
     if(sh.g.children[0]&&sh.g.children[0].isMesh)sh.g.children[0].material=M[ci];const y=SH+.35;ALK.gable(b,w,d,y,2.9,.6,ALC.tin[[3,0,4,1,0,2,1][ci]],4,sd,ALC.wall[ci],1);
     for(const[A,Q]of[[[-w,d],[w,d]],[[w,d],[w,-d]],[[w,-d],[-w,-d]],[[-w,-d],[-w,d]]]){const L=Math.hypot(Q[0]-A[0],Q[1]-A[1]),nx=(Q[1]-A[1])/L*-.18,nz=(Q[0]-A[0])/L*.18;b.quad([A[0]+nx,SH-.42,A[1]+nz],[Q[0]+nx,SH-.42,Q[1]+nz],[Q[0]+nx,SH+.36,Q[1]+nz],[A[0]+nx,SH+.36,A[1]+nz],0xffffff,[[0,0,3,sd],[L,0,3,sd],[L,1,3,sd],[0,1,3,sd]]);}
-    for(const s of[-1,1]){b.tube([s*8.6,-.4,d+2.1],[s*8.6,2.95,d+2.1],.09,.075,7,0x2f4fa8,true);b.tube([s*8.6,1.9,d+2.1],[s*8.6,2.3,d+2.1],.10,.10,7,0xd9a441);}b.tube([-5,y+.6,-2.4],[-5,y+3.4,-2.4],.16,.15,8,0x4a4644);b.tube([-5,y+3.4,-2.4],[-5,y+3.65,-2.4],.28,.04,8,0x3a3634,true);
+    for(const s of[-1,1]){b.tube([s*7.95,-.4,d+2.14],[s*7.95,2.95,d+2.14],.09,.075,7,0x2f4fa8,true);b.tube([s*7.95,1.9,d+2.14],[s*7.95,2.3,d+2.14],.10,.10,7,0xd9a441);}b.tube([-5,y+.6,-2.4],[-5,y+3.4,-2.4],.16,.15,8,0x4a4644);b.tube([-5,y+3.4,-2.4],[-5,y+3.65,-2.4],.28,.04,8,0x3a3634,true);
     if(sh.al==='inn')for(let k=0;k<2;k++)ALK.lamp(b,k?1.6:-1.6,2.5,d+.35);
     const m=new THREE.Mesh(b.build(),alMat);m.castShadow=GFX.q>=2;m.receiveShadow=true;sh.g.add(m);}});
 
