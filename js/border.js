@@ -58,6 +58,8 @@ const _otM=new THREE.Matrix4();
 function offTurn(o,dt,at,pose){o.nod=Math.max(0,(o.nod||0)-dt);const d=at?clamp(turn_(0,Math.atan2(-(at[0]-o.x),-(at[1]-o.z))-o.home,1),-(o.max||3.2),o.max||3.2):0,a=turn_(o.yaw,o.home+d,Math.min(1,dt*5)),n=o.nod>0?Math.sin((1.1-o.nod)/1.1*Math.PI*2)**2*.12:0;
   if(o.set&&Math.abs(turn_(0,a-o.yaw,1))<.001&&pose===o.pose&&n===o.n)return;o.set=1;o.yaw=a;o.pose=pose;o.n=n;putPerson(o.m,0,o.look,o.x,o.y||0,o.z,a,0,pose);if(n){o.m.getMatrixAt(0,_bm);_bm.multiply(_otM.makeRotationX(-n));o.m.setMatrixAt(0,_bm);}
   o.m.instanceMatrix.needsUpdate=true;for(const k of['iTop','iLeg','iHair','iMisc','iVar'])o.m.geometry.attributes[k].needsUpdate=true;}
+/* paint on the road at a post: it has to win over the road's own surface, as the give-way lines do in net.js */
+const postLines=new THREE.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-130});
 for(const b of[...MAPDATA.borders,...LBORDERS]){const FROM=b.from||'Aldmoor';const[bx,bz]=WP(b.at),r=ROADS.find(r=>r.name===b.road&&r.pts.some(p=>Math.hypot(p.x-bx,p.z-bz)<30))||ROADS.find(r=>r.pts.some(p=>Math.hypot(p.x-bx,p.z-bz)<20));if(!r)continue;
   let p=r.pts[0];for(const q of r.pts)if(Math.hypot(q.x-bx,q.z-bz)<Math.hypot(p.x-bx,p.z-bz))p=q;
   const o=b.dir||(bx<1?[-1,0]:bx>WB.x1-1?[1,0]:[0,-1]),s=p.tx*o[0]+p.tz*o[1]>0?1:-1,tx=p.tx*s,tz=p.tz*s,rot=Math.atan2(tx,tz),H=r.half,big=H>10;
@@ -70,9 +72,13 @@ for(const b of[...MAPDATA.borders,...LBORDERS]){const FROM=b.from||'Aldmoor';con
   g.box(-H-2.6,6.3,-4.4,H+2.6,7.0,4.4,CREAM,true);g.box(-H-2.7,6.95,-4.5,H+2.7,7.25,4.5,NAVY);for(let x=-H+1;x<=H-1;x+=4)g.cbox(x,6.27,0,1.6,.06,.4,0xfff4dc,true);
   if(big)g.box(-.55,-.2,-7,.55,1.0,7,CON);
   /* stop lines, rumble strips, blocks funnelling the lanes */
-  for(const e of[-1,1])g.cbox(e*H/2,.055,-e*4.8,H-.6,.02,.5,0xf0eee4);
-  for(let k=0;k<5;k++)for(const e of[-1,1])g.cbox(e*H/2,.055,-e*(26+k*1.6),H-1,.02,.35,0xe0c040);
-  for(const e of[-1,1])for(let k=0;k<5;k++){const lx=e*(H+1.2),lz=-e*(9+k*3.4);g.cbox(lx,.35,lz,.5,.8,2.6,k%2?0xf4f1e6:0xc8322a);const[x,q]=W2(lx,lz);addRect(x,q,.3,1.35,rot);}
+  /* the road up to a post may climb or fall: everything lies on it, wherever it's got to by then */
+  const onRoad=(lx,lz)=>{const[x,z]=W2(lx,lz),q=roadAt(x,z,p.y);return q&&q.d<q.r.half+4?q.y-p.y:0;},
+    gl=new GB(),I0=big?1.3:0/* the grass down the middle of a motorway */,line=(lx,lz,w,d,c)=>{const a=onRoad(lx,lz-d/2)+.065,b_=onRoad(lx,lz+d/2)+.065;gl.quad([lx-w/2,b_,lz+d/2],[lx+w/2,b_,lz+d/2],[lx+w/2,a,lz-d/2],[lx-w/2,a,lz-d/2],c);};
+  gl.at(p.x,p.y,p.z,rot);for(const e of[-1,1])line(e*(H+I0)/2,-e*4.8,H-.6-I0,.5,0xf0eee4);
+  for(let k=0;k<5;k++)for(const e of[-1,1])line(e*(H+I0)/2,-e*(26+k*1.6),H-1-I0,.35,0xe0c040);
+  {const M=new THREE.Mesh(gl.build(),postLines);M.receiveShadow=true;scene.add(M);}
+  for(const e of[-1,1])for(let k=0;k<5;k++){const lx=e*(H+1.2),lz=-e*(9+k*3.4),y=onRoad(lx,lz);/* a stone wall stands here already, where there's a drop (js/alland.js) */if(b.to==='Altanuur'&&[[4.5,2.2],[7,2.8],[12,5]].some(([o,h])=>p.y+y-groundH(...W2(e*(H+o),lz))>h))continue;g.cbox(lx,y+.35,lz,.5,.8,2.6,k%2?0xf4f1e6:0xc8322a);const[x,q]=W2(lx,lz);addRect(x,q,.3,1.35,rot);}
   /* flags */
   const fk=n=>LANDS[(n||'').toLowerCase()]?n.toLowerCase():[0x8e1f22,0xe8c45a,0x1f4a44],fl=[fk(b.from||'Aldmoor'),fk(b.to)];
   for(const e of[0,1]){const lx=(e?-1:1)*(H+7.5),lz=e?6:-6;g.tube([lx,-1,lz],[lx,9.5,lz],.09,.06,7,0xd8d8d4);flagCloth(g,fl[e],(u,v)=>[lx+.08+u*2.6,9.35-v*1.75-.10*u*u,lz+.14*Math.sin(u*5.2)*Math.min(1,u*4)],i=>i%2?.93:1);}
