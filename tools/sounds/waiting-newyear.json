@@ -1,0 +1,8 @@
+{
+ "ny-burst-near": {"prompt": "One large aerial firework shell bursting overhead, recorded from the crowd below: a deep chest thump, a sharp crack, then a soft crackling tail fading out. No voices.", "seconds": 4, "takes": 3},
+ "ny-burst-far": {"prompt": "Aerial fireworks heard from a mile away over open country at night: soft, low, rolling thuds with a long echo. No voices.", "seconds": 8, "takes": 2},
+ "ny-crackle": {"prompt": "A glittering firework crackling as it falls, hundreds of tiny pops thinning out, close and clear.", "seconds": 4, "takes": 2},
+ "ny-crowd-ooh": {"prompt": "A friendly outdoor crowd of about eighty people going 'oooh' at a firework, then laughing.", "seconds": 4, "takes": 2},
+ "ny-cork": {"prompt": "A sparkling wine cork popping outdoors, followed by foam rushing out and a few drops on stone.", "seconds": 3, "takes": 2},
+ "ny-sparkler": {"prompt": "A hand sparkler lit with a match, fizzing steadily close to the microphone.", "seconds": 8, "takes": 1}
+}

@@ -138,17 +138,17 @@ const nyPop=(x,z,y,v)=>{synTone(420,120,.07,.30*v,'sine',[x,y,z]);synNoise(1500,
 const nyT=()=>{const w=nyWhen();return w?w.t:0;};
 
 /* a sparkler, a bottle or a glass, held up in front: yours and theirs */
-let _nyG=null;function nyThings(){if(_nyG)return _nyG;const s=new GB(),b=new GB(),c=new GB();s.tube([0,-.05,0],[0,.30,0],.0028,.0028,5,0xb0b4b8);s.tube([0,.10,0],[0,.30,0],.0052,.0046,6,0x55555c,true);b.tube([0,-.16,0],[0,.02,0],.040,.040,12,0x244a2c);b.tube([0,.02,0],[0,.10,0],.040,.015,12,0x244a2c);b.tube([0,.10,0],[0,.17,0],.015,.014,10,0xd8b050,true);b.tube([0,-.12,0],[0,-.03,0],.0406,.0406,12,0xf0e6cc);
-  c.tube([0,-.085,0],[0,-.080,0],.032,.030,12,0xd8e2e6,true);c.tube([0,-.08,0],[0,.02,0],.004,.0045,6,0xd8e2e6);c.tube([0,.02,0],[0,.17,0],.013,.030,14,0xcfdce0);c.tube([0,.17,0],[0,.02,0],.029,.012,14,0xe4ecee);c.tube([0,.03,0],[0,.13,0],.0135,.0265,12,0xf0cc70,true);return _nyG={3:s.build(),4:b.build(),6:c.build()};}
+let _nyG=null;function nyThings(){if(_nyG)return _nyG;const s=new GB(),b=new GB(),c=new GB();s.tube([0,-.05,0],[0,.24,0],.0016,.0016,5,0xb0b4b8);s.tube([0,.08,0],[0,.24,0],.0030,.0027,6,0x55555c,true);b.tube([0,-.16,0],[0,.02,0],.040,.040,12,0x244a2c);b.tube([0,.02,0],[0,.10,0],.040,.015,12,0x244a2c);b.tube([0,.10,0],[0,.17,0],.015,.014,10,0xd8b050,true);b.tube([0,-.12,0],[0,-.03,0],.0406,.0406,12,0xf0e6cc);
+  c.tube([0,-.085,0],[0,-.080,0],.032,.030,12,0xd8e2e6,true);c.tube([0,-.08,0],[0,.02,0],.004,.0045,6,0xd8e2e6);c.tube([0,.02,0],[0,.17,0],.013,.030,14,0xcfdce0);c.tube([0,.17,0],[0,.02,0],.029,.012,14,0xe4ecee);c.tube([0,.03,0],[0,.13,0],.0115,.0232,12,0xf0cc70,true);return _nyG={3:s.build(),4:b.build(),6:c.build()};}
 const _nyV=new THREE.Vector3();
 function nyHold(c,h){let G=c.nyG;if(!h){if(G)G.visible=false;return;}if(!G||G.k!==h.k){if(G)c.g.remove(G);G=c.nyG=new THREE.Mesh(nyThings()[h.k],furnMat);G.k=h.k;G.frustumCulled=false;c.g.add(G);}G.visible=true;
-  const S=c.sho,P1=c.pole||(c.pole=_V(0,0,0)),t=FX.time.value,mx=(S[0].x+S[1].x)/2,my=(S[0].y+S[1].y)/2,mz=(S[0].z+S[1].z)/2,up=h.k===6?.10+.10*Math.max(0,Math.sin(Math.min(3.14,(h.until-performance.now())/7000*3.14*2))):h.k===3?.13+.02*Math.sin(t*2.1):.02;
-  c.wr[1].set(mx+.21+(h.k===3?.05*Math.sin(t*2.7):0),my+up,mz-.40);P1.set(.75,-.7,.25);c.mitt[1].visible=true;courierArm(c,1,bend(S[1],c.wr[1],ARM[0],ARM[1],P1,c.j));mittPalm(c,1,1.5);
+  const S=c.sho,P1=c.pole||(c.pole=_V(0,0,0)),t=FX.time.value,mx=(S[0].x+S[1].x)/2,my=(S[0].y+S[1].y)/2,mz=(S[0].z+S[1].z)/2,up=h.k===6?-.03+.10*Math.max(0,Math.sin(Math.min(3.14,(h.until-performance.now())/7000*3.14*2))):h.k===3?.03+.02*Math.sin(t*2.1):-.08;
+  c.wr[1].set(mx+.25+(h.k===3?.05*Math.sin(t*2.7):0),my+up,mz-.51);P1.set(.75,-.7,.25);c.mitt[1].visible=true;courierArm(c,1,bend(S[1],c.wr[1],ARM[0],ARM[1],P1,c.j));mittPalm(c,1,1.5);
   /* it stands up out of the fist, whichever way the forearm goes */_nyV.set(0,-.085,0).applyQuaternion(c.mitt[1].quaternion);G.position.copy(c.wr[1]).add(_nyV);G.rotation.set(h.k===4?-.25:-.12,0,h.k===3?.10*Math.sin(t*2.7):-.05);}
 {const f=courierWalk;courierWalk=function(c,...a){f(c,...a);if(NY.off){if(c.nyG)c.nyG.visible=false;return;}const h=c.nyH;nyHold(c,h&&!c.carry&&!c.lie&&!c.sit&&!c.grab?h:null);};}
 
 /* ================= every frame ================= */
-NY.t=0;NY.cl=0;
+NY.t=0;NY.cl=0;NY.last=-1e9;
 function nyTick(dt,live){if((NY.t-=dt||0)<=0){NY.t=.5;const on=nyOn();if(!on){if(!NY.off){NY.off=true;NY.held.clear();nyDown();}return;}NY.off=false;NY.dist=1e9;let near=null;const x=bodyX(),z=bodyZ();
     for(const S of SQUARES){const d=Math.hypot(S.x-x,S.z-z);if(d<NY.dist){NY.dist=d;near=S;}if(S.ok&&!S.busy&&!NY.G.has(S.k)&&d<1300){NY.G.set(S.k,{S});soon({x:S.x,z:S.z,r:1300,must:60},()=>nyBuild(S));}const o=NY.G.get(S.k);if(o&&o.ok){o.g.visible=d<1300;o.F.G.visible=d<260;}}
     NY.S=NY.dist<6500?near:null;}
@@ -157,7 +157,7 @@ function nyTick(dt,live){if((NY.t-=dt||0)<=0){NY.t=.5;const on=nyOn();if(!on){if
   {let k=0;if(t!==null&&S)k=smooth(-80,-22,t)*(1-smooth(w.len+14,w.len+75,t))*smooth(1500,850,NY.dist);FWORK.dusk=k;}
   if(!S)return fwOff();
   const act=t!==null&&t>-45&&t<w.len+22;
-  if(act){const Y=S.Y??S.h??{ald:30.45,por:4.7,lan:491.1}[S.k]??0;fwOn(S,Y);if(NY.h!==w.h||NY.k!==S.k){NY.h=w.h;NY.k=S.k;NY.i=0;NY.ev=nyShow(S,w);NY.pi=0;NY.did=0;NY.pops=[];if(o&&o.ok){for(const p of o.F.L)if(p.role==='pop'){p.pops=null;for(const a of nyPops(p,w.len))NY.pops.push([a,p]);}NY.pops.sort((a,b)=>a[0]-b[0]);NY.lit=false;}}
+  if(act){const Y=S.Y??S.h??{ald:30.45,por:4.7,lan:491.1}[S.k]??0;fwOn(S,Y);if(t<NY.last-2&&FWORK.S)/* the clock's been put back: from the top */{fwOff();fwOn(S,Y);NY.h=null;}NY.last=t;if(NY.h!==w.h||NY.k!==S.k){NY.h=w.h;NY.k=S.k;NY.i=0;NY.ev=nyShow(S,w);NY.pi=0;NY.did=0;NY.pops=[];if(o&&o.ok){for(const p of o.F.L)if(p.role==='pop'){p.pops=null;for(const a of nyPops(p,w.len))NY.pops.push([a,p]);}NY.pops.sort((a,b)=>a[0]-b[0]);NY.lit=false;}}
     if(o&&o.ok&&!NY.lit&&t>-22){NY.lit=true;fwEmbers(o.F.sp.map(q=>({p:q.p,t0:-20+q.r.phase*.6,t1:w.len+3})),o.F.gl.map(q=>({p:q.p,t0:-1,t1:w.len,c:q.c})));}
     while(NY.i<NY.ev.length&&NY.ev[NY.i].t-FWRISE<=t)fwShell(NY.ev[NY.i++],t);
     if(o&&o.ok)while(NY.pi<NY.pops.length&&NY.pops[NY.pi][0]<=t){const[a,p]=NY.pops[NY.pi++];if(t-a<2){fwSpray(p.tip,a,Math.floor(p.phase*100)+1);if(live&&NY.dist<70){const[X,Z]=SQS.W(S,p.x,p.z);nyPop(X,Z,S.Y+2,.7);}}}
@@ -175,7 +175,7 @@ function nyTick(dt,live){if((NY.t-=dt||0)<=0){NY.t=.5;const on=nyOn();if(!on){if
   if(live&&t!==null&&t<0&&t>-10.2&&!P.inside){const s=Math.ceil(-t);if(s!==NY.sec){NY.sec=s;const[X,Z]=SQS.W(S,NYP[S.k].C[0],NYP[S.k].C[1]),v=NY.dist<120?1:.4;synTone(s<4?660:520,s<4?655:516,.16,.16*v,'triangle',[X,S.Y+4,Z]);for(let i=0;i<4;i++)synNoise(420+i*170,2.2,.16,.05*v*(performance.now()<(NY.shout||0)?1.7:1),[X+(i-1.5)*5,S.Y+1.6,Z+NYP[S.k].f*9],.02*i);if(NY.dist<60&&P.foot)toast(String(s),NY.cnt>performance.now()-12000?'You\'re louder than you meant to be':'');}}
   if(live&&t!==null&&t<-20&&t>-600&&NY.dist<70&&NY.told!==w.h){NY.told=w.h;toast(nyFor(w.h),'In '+(t<-60?Math.ceil(-t/60)+' minutes':'under a minute')+'. Find somewhere to stand');}}
 const nyBody=id=>{for(const m of COOP.mates.values())if(m.name===id)return m.walk;return null;};
-function nySpark(S,c,t,dt){const G=c.nyG;c.g.updateMatrixWorld(true);_nyV.set(0,.30,0).applyMatrix4(G.matrixWorld);const[u,v]=SQS.loc(S,_nyV.x,_nyV.z);fwSparks([u,_nyV.y-FWORK.m.position.y,v],t,FWORK.calm?1:Math.min(5,Math.max(1,Math.round((dt||.016)*190))));}
+function nySpark(S,c,t,dt){const G=c.nyG;c.g.updateMatrixWorld(true);_nyV.set(0,.24,0).applyMatrix4(G.matrixWorld);const[u,v]=SQS.loc(S,_nyV.x,_nyV.z);fwSparks([u,_nyV.y-FWORK.m.position.y,v],t,FWORK.calm?1:Math.min(5,Math.max(1,Math.round((dt||.016)*190))),c===(MYSELF&&MYSELF.walk)?.009:.03);}
 /* the stroke itself */
 function nyZero(S,w,live){const N=NYS[S.k],[X,Z]=SQS.W(S,0,4),near=NY.dist<200,k=S.k;fwPaper(0,N.paper,20,11,w.h%89+1);if(k==='tav')SQT.flare=40;if(k==='ald'||k==='hal')SQT.surge=24;
   if(k==='lan'&&S.season&&S.season.k==='winter')for(let i=0;i<13;i++)AMB.later.push([.4+i*1.5,()=>{if(NY.S===S)sqEffect(S,1);}]);

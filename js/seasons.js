@@ -5,7 +5,7 @@
      seasonNow()   the one that's on. It never comes back empty: a date nobody has thought of gets the quiet season
      SEA           {test}: set SEA.test='spring' in the console, or lm-season in localStorage, to see another one
      SQNEWS[k]     what each square's notice board says about each season: [title, words]
-     SEAEV         the short ones on top of a season: a day or two that every square keeps (New Year, js/newyear.js). They don't take anything down
+     SEAEV         the short ones on top of a season: a day or two that every square keeps (New Year, js/newyear.js). They don't take anything down. tell: what Maud says about it beforehand (js/whatson.js)
      seaNow()      the real date and time. SEA.at('2026-12-31T22:58') starts the calendar from there and lets it run, to see what's coming; SEA.at() puts it right
    To add an event: a line in SEASONS, and if it needs decorations of its own a function in SQDRESS. A square with no words for it says what the season says. */
 const SEASONS=[
@@ -14,7 +14,8 @@ const SEASONS=[
   {k:'spring',name:'Spring',from:[3,1],to:[5,31],dress:'spring',say:'Flowers. Please don\'t pick them. There\'s a stall.'},
   {k:'summer',name:'Summer',from:[6,1],to:[8,31],dress:'summer',say:'Bunting, shade, and a long evening to sit in.'},
   {k:'autumn',name:'Harvest',from:[9,1],to:[11,23],dress:'autumn',say:'Everything that grew is here, in a heap, being admired.'}];
-const SEAEV=[{k:'newyear',name:'New Year',from:[12,31],to:[1,1],say:'Fireworks on the hour, every hour, for two days. It\'s midnight somewhere.'}];
+const SEAEV=[{k:'newyear',name:'New Year',from:[12,31],to:[1,1],say:'Fireworks on the hour, every hour, for two days. It\'s midnight somewhere.',
+  tell:{days:4,say:['Are you doing anything for New Year? There are fireworks on all the big squares, on the hour, every hour, the 31st and the 1st. All day and all night.','I asked who\'s paying for it and everybody looked at their shoes. Midnight\'s the long one. Wrap up, and take somebody.']}}];
 const SEA={test:null,was:null,t:0,off:0,at(s){SEA.off=s?new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(s)?s:s+'Z').getTime()-Date.now():0;SEA.t=0;try{SEA.off?localStorage.setItem('lm-clock',SEA.off):localStorage.removeItem('lm-clock');}catch(_){}return seaNow().toISOString();}};try{SEA.test=localStorage.getItem('lm-season');SEA.off=+localStorage.getItem('lm-clock')||0;}catch(_){}
 const seaNow=()=>new Date(Date.now()+SEA.off);
 const seaIn=(s,d)=>{const n=(d.getUTCMonth()+1)*100+d.getUTCDate(),a=s.from[0]*100+s.from[1],b=s.to[0]*100+s.to[1];return a<=b?n>=a&&n<=b:n>=a||n<=b;};

@@ -111,4 +111,6 @@ js/hospital.js (the buildings, one plan for all) and js/faint.js (when you faint
 ## The big squares and the seasons
 - js/am/squareland.js: where the six are (SQUARES), the level ground and paving heights. A new country's square is one line there, a plan in SQL and a colour set in SQC (js/squares.js), its own centrepiece in SQLAND, its midwinter in SQTREE and SQDO, a menu in SQMENU, and its words in SQNEWS (js/seasons.js).
 - js/seasons.js: the calendar, by the real date in UTC. An event is one line in SEASONS; short ones go above the season they fall in. To look at another season: `SEA.test='spring'` in the console, or lm-season in localStorage.
-- Nothing about them is sent between riders, and nothing is saved.
+- js/newyear.js and js/fireworks.js: 31 December and 1 January. A country's New Year is a line in NYS (colours, shells, picture, paper, words) and one in NYP if its square isn't laid out like the others. To see it: `SEA.at('2026-12-31T22:58')` in the console, `SEA.at()` to put the clock right.
+- js/whatson.js: whatson.last and Maud's reminder, both read from js/seasons.js.
+- What's on comes from the clock, so it isn't sent. What E does is: one number, state.SQ. Nothing is saved except that Maud's told you.
