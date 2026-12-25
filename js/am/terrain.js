@@ -187,10 +187,11 @@ const TILE=500;
    steep faces. t: how wooded it is, 0 to 1. far: how much of a wood to paint in, where the trees themselves aren't drawn */
 const ALPINE=`uniform float uClipN;uniform vec4 uClipA[2],uClipB[2];varying vec3 vNW;
 vec3 alpine(vec2 w,float y,vec3 N,float t,float far,float px){
+  float thw=thawAt(w)*260.;   /* round Varnholt the snow line goes up in summer */
   float a1=vn(w*.0093);w+=vec2(.73,-.61)*y;float a2=vn(w*.047+3.),a3=vn(w*.27+7.),a4=vn(w*1.9)*smoothstep(1.2,.3,px)+.5*smoothstep(.3,1.2,px),a5=vn(w*7.3)*smoothstep(.3,.06,px)+.5*smoothstep(.06,.3,px);
   /* on a steep face the pattern is laid against the face, not dropped on it from above */
   float st=1.-N.y,fc=smoothstep(.13,.27,st);if(fc>.0){vec2 q=vec2(abs(N.x)>abs(N.z)?w.y-(-.61)*y:w.x-.73*y,y)*vec2(1.,1.25);a2=mix(a2,vn(q*.047+3.),fc);a3=mix(a3,vn(q*.27+7.),fc);a4=mix(a4,vn(q*1.9)*smoothstep(1.2,.3,px)+.5*smoothstep(.3,1.2,px),fc);}
-  float sn=smoothstep(70.,235.,y+(a1-.5)*120.+(a2-.5)*70.+(a3-.5)*34.-st*190.+uRain*45.);
+  float sn=smoothstep(70.,235.,y-thw+(a1-.5)*120.+(a2-.5)*70.+(a3-.5)*34.-st*190.+uRain*45.);
   float rk=smoothstep(.215,.31,st+(a2-.5)*.13+(a3-.5)*.10+(a4-.5)*.05);
   vec3 grass=mix(vec3(.27,.31,.16),vec3(.40,.37,.23),a2*.6+a3*.4)*(.78+.3*a4+.2*a5);
   vec3 snow=mix(vec3(.585,.64,.745),vec3(.685,.72,.775),smoothstep(.25,.75,a2*.55+a3*.45))*(.965+.05*a4+.03*a5)*mix(1.,.87,N.y*N.y);

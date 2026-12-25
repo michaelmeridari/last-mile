@@ -24,6 +24,9 @@ const seaNow=()=>new Date(Date.now()+SEA.off);
 const seaIn=(s,d)=>{const n=(d.getUTCMonth()+1)*100+d.getUTCDate(),a=s.from[0]*100+s.from[1],b=s.to[0]*100+s.to[1];return a<=b?n>=a&&n<=b:n>=a||n<=b;};
 const seaEvent=d=>SEAEV.find(s=>seaIn(s,d||seaNow()))||null;
 function seasonNow(d){const t=SEA.test&&SEASONS.find(s=>s.k===SEA.test);if(t&&!d)return t;d=d||seaNow();return SEASONS.find(s=>seaIn(s,d))||SEASONS.find(s=>s.k==='quiet');}
+/* how far Varnholt's snow has gone, 0 to 1: going from 20 April, gone by 8 May, back between 25 October and 12 November (FX.thaw, js/geo.js) */
+function seaThaw(){const s=SEA.test;if(s)return s==='summer'||s==='autumn'?1:0;const d=seaNow(),y=d.getUTCFullYear(),n=d.getTime(),u=(a,b,c,e)=>smooth(Date.UTC(y,a,b),Date.UTC(y,c,e),n);return u(3,20,4,8)*(1-u(9,25,10,12));}
+FX.thaw.value=seaThaw();
 const seaDay=([m,d])=>d+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][m-1];
 const seaDates=s=>'From '+seaDay(s.from)+' to '+seaDay(s.k==='quiet'?[2,28]:s.to);
 /* what comes after s: the next season, unless there's a day or two of something before that */

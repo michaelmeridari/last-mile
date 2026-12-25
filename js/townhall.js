@@ -28,7 +28,7 @@ const HALLSTY={
 
 /* ================= outside ================= */
 /* painted by style number (the third of fA): 0 plain, 1 brick, 2 dressed stone, 3 stucco, 4 slates or tiles, 5 boards, 7 paving. In the building's own space */
-const hallMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'hall',vert:'attribute vec4 fA;varying float vSt;varying vec3 vLP,vLN;',vertMain:'vSt=fA.z;vLP=position;vLN=normal;',frag:'varying float vSt;varying vec3 vLP,vLN;',
+const hallMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'hall',thaw:'vLP.y>3.3',vert:'attribute vec4 fA;varying float vSt;varying vec3 vLP,vLN;',vertMain:'vSt=fA.z;vLP=position;vLN=normal;',frag:'varying float vSt;varying vec3 vLP,vLN;',
   color:`{float st=floor(vSt+.5);vec3 ln=normalize(vLN),c=diffuseColor.rgb;bool sd=abs(ln.x)>abs(ln.z);vec2 w=abs(ln.y)>.75?vLP.xz:sd?vec2(vLP.z,vLP.y):vec2(vLP.x,vLP.y);
    if(st==1.){vec2 q=w/vec2(.235,.078);q.x+=.5*mod(floor(q.y),2.);vec2 a=fwidth(q);float f=smoothstep(1.1,.3,max(a.x,a.y));vec2 e=abs(fract(q)-.5);float m=max(smoothstep(.45-a.x,.5,e.x),smoothstep(.40-a.y,.5,e.y));c*=(.90+.22*mix(.5,h21(floor(q)),f))*(.90+.18*vn(w*.8));c=mix(c,vec3(.72,.66,.58)*(.5+dot(c,vec3(.45))),m*f*.62);}
    else if(st==2.){vec2 q=w/vec2(.95,.46);q.x+=.5*mod(floor(q.y),2.);vec2 a=fwidth(q),e=abs(fract(q)-.5);c*=(.93+.10*h21(floor(q)))*(.93+.12*vn(w*3.));c*=1.-.26*max(smoothstep(.487-a.x,.5,e.x),smoothstep(.475-a.y,.5,e.y))*smoothstep(.7,.15,max(a.x,a.y));}
