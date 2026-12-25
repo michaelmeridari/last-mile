@@ -152,7 +152,9 @@ let _hpN=-1;
 function spinWheels(dt){
   const n=FX.night.value;hpMat.opacity=n*.42;const lit=n>.08;
   for(const v of traffic){if(!v.on)continue;for(const[a,r]of v.axles)a.rotation.x-=(v.speed||0)*dt/r;v.pool.visible=lit;
-    if(v.trailer){if(v.trYaw===null||v.trYaw===undefined)v.trYaw=v.yaw;let d=v.yaw-v.trYaw;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>1.2)v.trYaw=v.yaw;else v.trYaw+=Math.sin(d)*v.speed*dt/v.trailLen;let e=v.trYaw-v.yaw;v.trailer.rotation.y=clamp(Math.atan2(Math.sin(e),Math.cos(e)),-.95,.95);}}
+    /* a trailer goes where its pin pulls it: the wheels at the back only ever roll the way they point */
+    if(v.trailer){const m=v.mesh.position,kx=m.x-Math.sin(v.yaw)*3.3,kz=m.z-Math.cos(v.yaw)*3.3;let dx=kx-v.tx,dz=kz-v.tz,l=Math.hypot(dx,dz);if(v.trYaw==null||!(l>4&&l<v.trailLen+4)){dx=-Math.sin(v.yaw);dz=-Math.cos(v.yaw);l=1;}
+      v.trYaw=Math.atan2(-dx,-dz);const e=v.trYaw-v.yaw,c=clamp(Math.atan2(Math.sin(e),Math.cos(e)),-1.2,1.2);v.trYaw=v.yaw+c;v.tx=kx+Math.sin(v.trYaw)*v.trailLen;v.tz=kz+Math.cos(v.trYaw)*v.trailLen;v.trailer.rotation.y=c;}}
 }
 {const sw=spinWheels;spinWheels=dt=>{sw(dt);platesTick();};}
 window.spinWheels=spinWheels;
