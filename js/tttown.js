@@ -53,7 +53,7 @@ function ttHouse(b,B){const r=mulberry(Math.floor(B.seed*1e6)+1),sd=B.seed,col=T
   if(r()<.45){TTK.ring(b,W,W,.56,yl,col,1,sd);TTK.ring(b,p(.03),p(.03),yl,yl+.36,0xffffff,2,(sd*3.1)%1,0,1);TTK.ring(b,W,W,yl+.36,yb,col,1,sd);}else TTK.ring(b,W,W,.56,yb,col,1,sd);
   TTK.ring(b,p(.03),p(.03),yb,yb+hb,0xffffff,2,sd,0,1);TTK.ring(b,W,W,yb+hb,H,col,1,sd);
   /* door and windows */
-  const z=HD+.0,cl=TTCOL.cloth[Math.floor(r()*6)],dx=rd?0:(r()-.5)*(HW*2-R*2-2.2)*.7;TTK.box(b,dx-.85,-.5,z-.1,dx+.85,.02,z+.75,0xa07a58);TTK.hole(b,dx,.03,z,1.05,2.12,fr,(sd*7)%1,cl);
+  const z=HD+.0,cl=TTCOL.cloth[Math.floor(r()*6)],dx=rd?0:(r()-.5)*(HW*2-R*2-2.2)*.7;TTK.box(b,dx-.85,-.5,z-.1,dx+.85,.02,z+.75,0xa07a58);TTK.hole(b,dx,.03,z+.08,1.05,2.12,fr,(sd*7)%1,cl);
   if(!rd){const spots=[-HW+R+.75,HW-R-.75].filter(x=>Math.abs(x-dx)>1.5);for(const x of spots)TTK.hole(b,x,1.55,z,.8,.62,fr,(sd*11+x)%1);if(B.fl>1)for(const x of[-HW*.5,0,HW*.5])TTK.hole(b,x,3.95,z,.72,.8,fr,(sd*5+x*.3+9)%1);
     /* the sides and the back: the same thing turned round */
     const m0=b.m,side=(rot,D,L)=>{b.m=null;const s=Math.sin(rot),c=Math.cos(rot);b.m={x:m0?m0.x:0,y:m0?m0.y:0,z:m0?m0.z:0,co:(m0?m0.co:1)*c-(m0?m0.si:0)*s,si:(m0?m0.si:0)*c+(m0?m0.co:1)*s};for(const x of L)TTK.hole(b,x,1.6,D,.7,.6,fr,(sd*17+x+rot)%1);b.m=m0;};side(Math.PI/2,HW,r()<.7?[0]:[-HD*.4,HD*.4]);side(-Math.PI/2,HW,[HD*.2]);side(Math.PI,HD,[-HW*.4,HW*.35]);}
@@ -69,7 +69,7 @@ function ttHouse(b,B){const r=mulberry(Math.floor(B.seed*1e6)+1),sd=B.seed,col=T
   /* a cloth out over the door, and somewhere to sit under it */
   if(!rd&&r()<.55){const x0=dx-1.3,x1=dx+1.3,y=2.75;for(const x of[x0,x1])TTK.pole(b,x,z+1.45,-.5,2.35,.05);TTK.cloth(b,[x0,2.34,z+1.5],[x1,2.34,z+1.5],[x1,y,z+.02],[x0,y,z+.02],TTCOL.cloth[Math.floor(r()*6)],r(),.10);}
   if(r()<.7){const x=dx+(dx>0?-1:1)*(1.7+r()*.4);TTK.box(b,x-.7,-.2,z+.12,x+.7,.44,z+.55,0xb98458,1,sd);}
-  const pn=Math.floor(r()*3);for(let k=0;k<pn;k++)TTK.pot(b,dx+(dx>0?-1:1)*(.95+k*.6)-0,0,z+.95+r()*.2,.55+r()*.35,[0xb4582f,0x1f7f7c,0x9a4a2a][k]);
+  const pn=Math.floor(r()*3);for(let k=0;k<pn;k++)TTK.pot(b,dx+(dx>0?-1:1)*(.95+k*.6)-0,-.12,z+.95+r()*.2,.55+r()*.35,[0xb4582f,0x1f7f7c,0x9a4a2a][k]);
   {const lx=dx+.85;b.tube([lx,2.35,z+.05],[lx,2.35,z+.35],.02,.02,4,0x4a3420);b.geo(new THREE.IcosahedronGeometry(.10,1),0xffd9a0,new THREE.Matrix4().makeScale(1,1.3,1).setPosition(lx,2.17,z+.34));for(let i=b.k-60;i<b.k;i++)b.f[i*4+2]=9;}}
 ttLater(function*(){const cell=new Map();for(const B of TTBLD){/* four at most in one piece: more take too long to put together in one go */const k0=Math.floor(B.x/110)+','+Math.floor(B.z/110);let n=0,l;while((l=cell.get(k0+'|'+n))&&l.length>3)n++;if(!l)cell.set(k0+'|'+n,l=[]);l.push(B);}
   for(const l of cell.values()){const cx=l[0].x,cz=l[0].z,b=new GB(true);b.fd=[0,0,0,0];for(const B of l){b.at(B.x-cx,B.y,B.z-cz,B.rot);ttHouse(b,B);yield;}b.m=null;const m=new THREE.Mesh(b.build(),ttMat);m.castShadow=GFX.q>=2;m.receiveShadow=true;m.position.set(cx,0,cz);ttStat(m,cx,cz,2600);yield;}});

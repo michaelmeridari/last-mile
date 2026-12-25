@@ -79,7 +79,7 @@ function*buildNvHall(){
     for(const x of[4.0,8.0,13.8,19.2]){e.box(s*x-.09,0,D+1.86,s*x+.09,2.98,D+2.04,timD);e.tube([s*x,2.3,D+1.95],[s*x+(x>19?-1:1)*s*.6,2.95,D+1.95],.05,.05,5,timD);}}
   yield;
   /* the way in: a stone arch with two great doors standing open */
-  for(const s of[-1,1]){e.box(s*2.4-(s>0?0:.55),-1,D-.35,s*2.4+(s>0?.55:0),3.35,D+.42,0xb4ab9a);for(let k=0;k<7;k++)e.box(s*2.4-(s>0?.03:.62),k*.48,D-.36,s*2.4+(s>0?.62:.03),k*.48+.44,D+.46,k%2?0xbdb4a2:0xa89f8e);
+  for(const s of[-1,1]){e.box(s*2.4-(s>0?0:.55),-1,D-.33,s*2.4+(s>0?.55:0),3.35,D+.42,0xb4ab9a);for(let k=0;k<7;k++)e.box(s*2.4-(s>0?.03:.62),k*.48,D-.36,s*2.4+(s>0?.62:.03),k*.48+.44,D+.46,k%2?0xbdb4a2:0xa89f8e);
     {const x=s*2.42,L=[];e.at(x,0,D+.42,s>0?-1.25:1.25+Math.PI);for(let k=0;k<6;k++)e.box(.05+k*.38,.05,-.05,.05+k*.38+.36,3.15,.05,k%2?0x7a4c2c:0x6e4326);for(const y of[.5,1.6,2.7]){e.box(.05,y,-.075,2.3,y+.14,.075,0x24201c,true);}for(const f of[-1,1])e.tube([1.98,1.45,f*.07],[1.98,1.15,f*.10],.02,.02,6,0xc9a45a);e.m=null;}}
   e.box(-3.0,3.3,D-.36,3.0,3.75,D+.42,0xb4ab9a,true);e.box(-.3,3.2,D-.38,.3,3.85,D+.5,0xc4bba8,true);
   e.box(-2.4,-1,D-.4,2.4,.06,D+.9,0x8b857a,true);
@@ -117,7 +117,7 @@ function*buildNvHall(){
   /* a shopfront along x=at, facing the middle: low panels, glass, a painted board, and a way in from o0 to o1 */
   const front=(sd,z0,z1,o0,o1,col,name,sub,fg,h)=>{const at=sd*(li?11.2:FX_),H=h||CH,R=(u0,u1,y0,y1,t,c,k)=>{b.st(k===undefined?7:k);b.box(at-t,y0,u0,at+t,y1,u1,c,true);},G=ig[li];
     for(const[u0,u1]of[[z0,o0],[o1,z1]]){if(u1-u0<.05)continue;R(u0,u1,0,.62,.08,col,0);R(u0,u1,.62,.70,.13,timL);const n=Math.max(1,Math.round((u1-u0)/1.3));for(let k=0;k<=n;k++)R(lerp(u0,u1,k/n)-.05,lerp(u0,u1,k/n)+.05,.62,2.62,.07,col,0);R(u0,u1,2.12,2.17,.04,col,0);G.quad([at,.70,u1],[at,.70,u0],[at,2.6,u0],[at,2.6,u1],0xffffff);L.rects.push([at-.1,at+.1,u0,u1]);}
-    R(z0,z1,2.60,2.70,.16,timL);R(z0,z1,2.70,H,.10,col,0);R(z0,z1,H-.06,H,.16,timL);for(const u of[o0,o1])R(u-.08,u+.08,0,2.65,.11,timL);
+    R(z0,z1,2.60,2.70,.16,timL);R(z0,z1,2.70,H-.01,.10,col,0);R(z0,z1,H-.06,H,.16,timL);for(const u of[o0,o1])R(u-.08,u+.08,0,2.65,.11,timL);
     const w=Math.min(4.6,z1-z0-.6),m=(o0+o1)/2,zc=clamp(m,z0+w/2+.2,z1-w/2-.2);pic(nvPaint(name,sub,'#'+C(col).getHexString(),fg||'#f4e6c4',w,.74),w,.74,at-sd*.115,(2.70+H)/2,zc,sd>0?-Math.PI/2:Math.PI/2);};
   const who=(o,s)=>{b.people.push(look(rn,o));if(s)b.solid(o.x,o.z,.17,.17);};
   const lamp=(x,y,z,top,s)=>NF.lantern(b,x,y,z,top,s);

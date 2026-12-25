@@ -385,6 +385,13 @@ function squareDeck(x,z,y,r){if(r.r.tunnel||y!==undefined&&Math.abs(r.y-y)>2.5||
   const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S))||[],near=new Set();let h=null;for(let k=0;k<l.length;k+=2){const o=l[k],j=l[k+1],a=o.pts[j-1],b=o.pts[j];if(o.tunnel)continue;const q=segDist(x,z,[a.x,a.z],[b.x,b.z]),e=q.d-o.half,yy=lerp(a.y,b.y,q.t);if(e>5||Math.abs(yy-r.y)>1)continue;near.add(o);
     if(e<3.1&&o.pave&&o.pave[Math.floor((j-1)/60)])h=yy;}
   return h!==null?h+.03:near.size>1&&[...near].some(o=>o.pave)?r.y+.03:null;}
+/* once a country's houses all have their plots: any side or back wall that stands on another road's pavement is pulled in to its edge. Nobody's plot
+   moves for it. L: [{x,z,y,w,d,rot}], fronts on +z. What's solid and what keeps the rain off (env.js) go in with the wall */
+function kerbPull(L){for(const b of L){const c=Math.cos(b.rot),s=Math.sin(b.rot),on=(u,v)=>kerbHit(b.x+u*c+v*s,b.z-u*s+v*c,b.y),run=f=>[-.5,-.25,0,.25,.5].some(f);let u0=-b.w/2,u1=b.w/2,v0=-b.d/2;const v1=b.d/2,U=()=>u1-u0,k0=b.w*.62,k1=b.d*.62;
+    while(U()>k0&&run(t=>on(u0,t*b.d*.96)))u0+=.2;while(U()>k0&&run(t=>on(u1,t*b.d*.96)))u1-=.2;while(v1-v0>k1&&run(t=>on((u0+u1)/2+t*U(),v0)))v0+=.2;
+    if(U()===b.w&&v1-v0===b.d)continue;const u=(u0+u1)/2,v=(v0+v1)/2,x=b.x+u*c+v*s,z=b.z-u*s+v*c,du=(b.w-U())/2,dv=(b.d-(v1-v0))/2;
+    for(const G of[CG,RG]){const l=G.get(Math.floor(b.x/CGS)+','+Math.floor(b.z/CGS))||[];for(const q of l)if(q.x===b.x&&q.z===b.z&&q.hw){q.x=x;q.z=z;q.hw-=du;q.hd-=dv;}}
+    b.x=x;b.z=z;b.w=U();b.d=v1-v0;}}
 /* surface height where you are: road deck if on one, else the ground */
 let courtAt=null;    /* towns.js: on a parking court? */
 let deckAt=null;      /* ferry.js: (x,z,y) -> height of a ferry's deck or ramp there, or null */

@@ -45,7 +45,7 @@ function thHallTop(H,g){const{HW,HD}=TH,p=new GB(true),T=6.9,sd=.3318,Z=HD+3.25;
 /* inside: what's on the walls instead of mayors */
 function thHallBits(H){const s=H.s,g=H.sh.inner,X1=TH.HW-TH.I,Z1=TH.HD-TH.I,CH=TH.CH,b=new Room();
   THF.discs(b,-s*(X1-.03),2.55,-4.6,s*Math.PI/2,9,3);HF.pic(b,g,thView(1),1.3,-s*(X1-.04),2.5,-6.5,s*Math.PI/2);
-  for(const[x,z]of[[-2.2,.2],[2.2,.2],[0,3.6]])THF.lantern(b,x,3.35,z,CH-.2,0x6a4426);for(const[x,z]of[[-8.2,2.4],[8.2,.2],[-7.4,-5.6],[7.4,-5.6]])THF.gourd(b,x,3.3,z,CH-.2);
+  for(const[x,z]of[[-2.2,.2],[2.2,.2],[0,3.6]])THF.lantern(b,x,3.35,z,CH,0x6a4426);for(const[x,z]of[[-8.2,2.4],[8.2,.2],[-7.4,-5.6],[7.4,-5.6]])THF.gourd(b,x,3.3,z,CH);
   /* the animals, in order of height. The short ones have complained */
   THF.carving(b,-s*3.4,0,6.9,-s*.6+Math.PI,1.9,0xb87a40);THF.carving(b,-s*2.55,0,7.05,-s*.4+Math.PI,1.35);THF.carving(b,-s*1.95,0,7.12,-s*.3+Math.PI,.9,0xa8682f);b.solids.push([Math.min(-s*3.7,-s*1.7),Math.max(-s*3.7,-s*1.7),6.6,7.4]);
   THF.basket(b,s*3.2,7.0,1.3,0);THF.basket(b,s*2.4,7.15,.9,2);THF.basket(b,s*9.9,.45,1.0,1);

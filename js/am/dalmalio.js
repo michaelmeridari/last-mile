@@ -250,6 +250,7 @@ function dmPlots(){
           if((c.st===2||c.st===3)&&rand()<(c.st===2?.92:.4)){const e=set+d+R(3.6,7)+d/2,b2={...b,x:q.x+nx*e,z:q.z+nz*e,seed:rand(),end:true,rd:'back'};delete b2.i;let lo=1e9,hi=-1e9,fr=-1e9,bad=dmBldAt(b2.x,b2.z).some(o=>dmClash(o,b2,-1.2))||PADS_NEAR(b2.x,b2.z,7)||SHELL_REQ.some(h=>Math.hypot(h.x-b2.x,h.z-b2.z)<17)||!!dmSiteAt(b2.x,b2.z,6);for(const a of[-.5,0,.5])for(const v of[-.5,0,.5]){if(bad)break;const lx=a*w,lz=v*d,x=b2.x+lx*cs+lz*sn,z=b2.z-lx*sn+lz*cs,o=roadAt(x,z);if(o&&o.d<o.r.half+1.2){bad=true;break;}const g=groundH(x,z);lo=Math.min(lo,g);hi=Math.max(hi,g);if(v>0)fr=Math.max(fr,g);}
             if(!bad&&lo>2.5&&hi-lo<8){b2.y=Math.max(fr,hi-3.2)+.15;b2.fl=Math.max(1,fl-(rand()<.4?1:0));b2.h=3.4+(b2.fl-1)*3.05;b2.fd=Math.max(.6,b2.y-lo+1.2);add(b2);}}}
         if(!ok)s+=1.5;}}}
+  kerbPull(DMBLD.filter(b=>!b.k));
   dmLifePlots();      /* homes, the hotel and the shops: js/dmlife.js */
 }
 

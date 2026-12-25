@@ -173,7 +173,7 @@ let GALLERY=null;nvLater(function*(){let best=null;for(const r of NVROADS){if(r.
   const m=new THREE.Mesh(g.build(),stoneMat);m.castShadow=m.receiveShadow=true;nvBig(m);GALLERY=best;});
 
 /* ---- 9. walk-in buildings get a snowy roof like their neighbours ---- */
-nvLater(function*(){if(typeof SHELLS!=='undefined')for(const sh of SHELLS){if(sh.z>=NV_Z||sh.type==='stationery'||sh.type==='hospital'||sh.type==='mall'||sh.type==='stnhall'||sh.type==='pizza'||sh.type==='townhall'||sh.nvs)continue;yield;const g=new GB(),w=10.4,z0=-8.2,z1=9.4,y=4.45,rise=4.1,T=.45,sn=SNOWC,bm=0x4a3020;
+nvLater(function*(){if(typeof SHELLS!=='undefined')for(const sh of SHELLS){if(sh.z>=NV_Z||landOf(sh.x,sh.z)!=='norvale'||sh.type==='stationery'||sh.type==='hospital'||sh.type==='mall'||sh.type==='stnhall'||sh.type==='pizza'||sh.type==='townhall'||sh.nvs)continue;yield;const g=new GB(),w=10.4,z0=-8.2,z1=9.4,y=4.45,rise=4.1,T=.45,sn=SNOWC,bm=0x4a3020;
   for(const s of[-1,1]){const q=(a,b,c,d,col)=>s>0?g.quad(a,b,c,d,col):g.quad(b,a,d,c,col);q([s*w,y,z1],[s*w,y,z0],[0,y+rise,z0],[0,y+rise,z1],bm);q([0,y+rise-.15,z1],[0,y+rise-.15,z0],[s*w,y-.15,z0],[s*w,y-.15,z1],bm);q([s*(w-.25),y+T,z1-.1],[s*(w-.25),y+T,z0+.1],[0,y+rise+T,z0+.1],[0,y+rise+T,z1-.1],sn);q([s*w,y+.02,z1],[s*w,y+.02,z0],[s*(w-.25),y+T,z0+.1],[s*(w-.25),y+T,z1-.1],sn);
     for(const[z,k]of[[z1,1],[z0,-1]]){const f=(a,b,c,d,col)=>s*k>0?g.quad(a,b,c,d,col):g.quad(b,a,d,c,col);f([s*w,y-.15,z],[s*w,y+.05,z],[0,y+rise+.05,z],[0,y+rise-.15,z],0x7a5230);f([s*w,y+.05,z],[s*(w-.25),y+T,z-k*.1],[0,y+rise+T,z-k*.1],[0,y+rise+.05,z],sn);}}
   /* timber in the gables */

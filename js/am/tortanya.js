@@ -226,6 +226,7 @@ function ttPlots(){const T=PLACES.find(p=>p.name==='Halumeca');
       if(bad||hi-lo>2.4){s+=3;continue;}
       Object.assign(b,{y:Math.max(hi,q.y)+.12,seed:sd,roof:k<.36?'thatch':k<.62?'tin':'terrace',round:rand()<.16,fl:rand()<.22?2:1,fd:0,cloth:rand()<.4});b.fd=b.y-lo+.7;b.h=(b.fl>1?6.1:R(3.1,3.7));if(b.roof==='thatch')b.fl=1,b.h=Math.min(b.h,3.4);
       ttBldPut(b);addRect(b.x,b.z,b.w/2,b.d/2,b.rot);addRoof(b.x,b.z,b.w/2+.5,b.d/2+.5,b.rot);plotTake(b.x,b.z,Math.max(w,d)/2+.5);nb++;s+=w+gap;}}}
+  kerbPull(TTBLD.filter(b=>!b.round));
   thLifePlots();   /* homes, guest house, shops: js/ttlife.js */
 }
 

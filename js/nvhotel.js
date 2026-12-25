@@ -129,7 +129,7 @@ function innUpper(b,g,e,r){const X=12.7,Z=8.7,MA=0x7a2434,GR=0x2f5a4a,GO=0xc99a3
 function*innOutside(B){const p=new GB(true),g=B.g,C=h=>new THREE.Color(h),W=13,D=9,CR=new THREE.Color(1.12,.99,.72),ST=0xf0e8d4,MA=0x7a2434,GR=0x2f5a4a,GO=0xc99a3a,timD=0x4a2f1c,timL=0x7a5230,sn=new THREE.Color(.70,.745,.82),T1=7.3,T2=10.4,seed=.52,W2=new GB(),out=[],lampsQ=new GB();
   /* the two floors above, plain painted plaster like the ones below, with windows that light up */
   wallQ(p,W,-D,-W,-D,T1,T2-T1,CR,0,seed);wallQ(p,-W,D,W,D,T1,T2-T1,CR,0,seed);wallQ(p,-W,-D,-W,D,T1,T2-T1,CR,0,seed);wallQ(p,W,D,W,-D,T1,T2-T1,CR,0,seed);
-  for(const s of[-1,1]){p.box(s>0?1.45:-W-.1,-1.4,-D-.12,s>0?W+.1:-1.45,.42,-D+.02,0x9a917f,true);p.box(s>0?W-.02:-W-.1,-1.4,-D,s>0?W+.1:-W+.02,.42,D,0x9a917f,true);}p.box(-W-.1,-1.4,D-.02,W+.1,.42,D+.1,0x9a917f,true);p.box(-W,-1.4,-D,W,.02,D,0x9a917f);
+  for(const s of[-1,1]){p.box(s>0?1.45:-W-.1,-1.4,-D-.12,s>0?W+.1:-1.45,.42,-D+.02,0x9a917f,true);p.box(s>0?W-.02:-W-.1,-1.4,-D,s>0?W+.1:-W+.02,.42,D,0x9a917f,true);}p.box(-W-.1,-1.4,D-.02,W+.1,.42,D+.1,0x9a917f,true);p.box(-W+.02,-1.4,-D+.02,W-.02,.02,D-.02,0x9a917f);
   /* f: which way the wall faces: 'b' the street, 'f' the lake. u across, seen in B's own x */
   const put=(f,x0,y0,x1,y1,d0,d1,c)=>f==='b'?p.box(x0,y0,-D-d1,x1,y1,-D-d0,c,true):p.box(x0,y0,D+d0,x1,y1,D+d1,c,true);
   const pane=(f,x0,y0,x1,y1)=>f==='b'?W2.quad([x1,y0,-D-.02],[x0,y0,-D-.02],[x0,y1,-D-.02],[x1,y1,-D-.02],0xffffff):W2.quad([x0,y0,D+.02],[x1,y0,D+.02],[x1,y1,D+.02],[x0,y1,D+.02],0xffffff);
@@ -182,7 +182,7 @@ function*innOutside(B){const p=new GB(true),g=B.g,C=h=>new THREE.Color(h),W=13,D
   for(const y of[4.3,T1]){p.box(-W,y-.26,D,W,y-.02,D+2.15,timD,true);for(let x=-W;x<W;x+=.3)p.box(x,y-.02,D,x+.285,y+.03,D+2.1,Math.round(x/.3)%2?0x7a5a3c:0x84623f);
     for(let i=0;i<130;i++){const x=-W+.1+i*(2*W-.2)/130;p.box(x-.075,y+.10,D+2.03,x+.075,y+1.0,D+2.09,i%2?timL:0x6e4a2c);}p.box(-W,y+1.0,D+1.98,W,y+1.09,D+2.16,timD,true);p.box(-W,y+1.09,D+2.0,W,y+1.15,D+2.14,0xc4d0e0,true);for(const x of[-W+.05,W-.05])for(let i=0;i<10;i++)p.box(x-.03,y+.1,D+.1+i*.2,x+.03,y+1.0,D+.24+i*.2,i%2?timL:0x6e4a2c);
     for(const x of[-12.95,-6.35,0,6.35,12.95]){p.box(x-.10,y<5?-1:T1-.3,D+1.9,x+.10,y+(y<5?3:3.1),D+2.1,timD);if(y<5){p.box(x-.05,y+.03,D+.05,x+.05,y+2.1,D+2.0,timL,true);out.push([x-.15,x+.15,D+1.85,D+2.15]);}}
-    for(let k=0;k<16;k++){const x=-W+1+k*1.73;p.box(x-.45,y+.72,D+2.12,x+.45,y+.95,D+2.34,0x5a3822,true);for(let j=0;j<6;j++)p.geo(new THREE.SphereGeometry(.10,6,5),K=>K.set([0x28503a,0x2f5a40,0xb8242c][(j+k)%3]),new THREE.Matrix4().setPosition(x-.38+j*.15,y+.98,D+2.23));p.box(x-.44,y+1.02,D+2.14,x+.44,y+1.06,D+2.32,0xc4d0e0,true);}}
+    for(let k=0;k<16;k++){const x=-W+.8+k*(2*W-1.6)/15;p.box(x-.45,y+.72,D+2.12,x+.45,y+.95,D+2.34,0x5a3822,true);for(let j=0;j<6;j++)p.geo(new THREE.SphereGeometry(.10,6,5),K=>K.set([0x28503a,0x2f5a40,0xb8242c][(j+k)%3]),new THREE.Matrix4().setPosition(x-.38+j*.15,y+.98,D+2.23));p.box(x-.44,y+1.02,D+2.14,x+.44,y+1.06,D+2.32,0xc4d0e0,true);}}
   p.box(-W,T2-.12,D+.9,W,T2+.0,D+2.3,timD,true);
   /* the lake terrace and the forecourt */
   p.box(-W,-.8,D,W,.03,D+2.6,0x8f897d,true);{const F=B.site.gap-.2;p.box(-W,-.6,-D-F,W,.045,-D,0x8f897d,true);for(let x=-W+1.5;x<W;x+=1.5)p.box(x-.015,.045,-D-F,x+.015,.048,-D-.2,0x767064);for(let z=-D-1.2;z>-D-F;z-=1.2)p.box(-W,.045,z-.015,W,.048,z+.015,0x767064);
