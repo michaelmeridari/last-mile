@@ -73,6 +73,7 @@ function flShelf(t,back){const first=!FLIP.own.size,fp=first?FLIP.P:FLIP.C;openM
 
 /* ================= the snap, and the keys ================= */
 {const f=setPhone;setPhone=function(v){const was=phoneOpen;if(v&&!was&&FLIP.on>=0)$('phone').scrollTop=0;f(v);if(FLIP.on>=0&&phoneOpen!==was){FLIP.t9=null;setTimeout(()=>sfx('part-click',phoneOpen?.5:.65),phoneOpen?190:120);}};}
+{const f=snekStart;snekStart=function(){f();if(FLIP.on>=0)$('snek').scrollIntoView({block:'nearest'});};}
 /* its ring is two beeps, and only where the other one would have popped */
 {const f=bellRing;bellRing=function(id){const b=bellOf(id);if(FLIP.on<0||!BELLS.buzz||b.m||b.v||!b.s){f(id);return;}sfx('race-beep',id==='world'?.07:.12);setTimeout(()=>sfx('race-beep',id==='world'?.07:.12),190);};}
 {const f=turnPhone;turnPhone=function(v){f(v);if(FLIP.on>=0)$('phTurn').textContent=$('phone').classList.contains('land')?'Hold it away':'Hold it closer';};}
