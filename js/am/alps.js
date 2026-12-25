@@ -28,7 +28,8 @@ TILE_HOOKS.push({*build(ti,tj){const L=NVR_AT.get(ti+','+tj);if(!L)return null;c
     for(let n=0;n<N;n++){const e=Math.min(ST_E[n],R),x=p.x+nx*(q.half+e),z=p.z+nz*(q.half+e);let h=n===0?p.y-.05:groundH(x,z)-nvFine(x,z,5)-(nvTrail&&TR.dist(x,z)<27?.6:0);if(q.rail&&n<2)h=p.y-.24;if(n===N-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);
       if(z<NV_Z){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,0);col.push(c.r,c.g,c.b);aF.push(0);}}
     M.set(k,b);return b;};
-  let qn=0;for(const q of L){if(++qn%8===0)yield;for(const s of[-1,1]){const a=row(q,q.i-1,s),b=row(q,q.i,s);for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;s>0?idx.push(A,B,C,B,D,C):idx.push(A,C,B,B,C,D);}}
+  const fill=stripFill(pos,idx,[[col,3],[aF,1]],ox,oz,N,(x,z)=>groundH(x,z)-nvFine(x,z,5));
+  let qn=0;for(const q of L){if(++qn%8===0)yield;for(const s of[-1,1]){fill(row(q,q.i-1,s),row(q,q.i,s),s);}
     /* where a road stops, or leaves the ground for a viaduct, the strip carries on round its end */
     for(const o of[-1,1]){const j=o>0?q.i:q.i-1,p=q.P[j],m=q.P[j+o],K=10,W=N+3;if(!q.r&&!q.rail||(m?!(p.br&&m.br):PORTALS.some(t=>Math.hypot(t.x-p.x,t.z-p.z)<3)))continue;const b=pos.length/3;
       for(let k=0;k<=K;k++){const a=k/K*Math.PI,c=Math.cos(a),n=Math.sin(a)*o,dx=-p.tz*c+p.tx*n,dz=p.tx*c+p.tz*n,R=stripReach(p.x,p.z,dx,dz,q.half,34);

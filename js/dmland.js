@@ -26,7 +26,8 @@ TILE_HOOKS.push({*build(ti,tj){const L=DMR_AT.get(ti+','+tj);if(!L)return null;c
     for(let n=0;n<N;n++){const e=Math.min(DM_E[n],R),x=p.x+nx*(half+e),z=p.z+nz*(half+e);let h=n===0?p.y-.05:e===le?lh:groundH(x,z);le=e;lh=h;if(n===N-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);
       dmColour(x,z,h,n>3?Math.abs(h-hp)/Math.max(1,e-ep):0,C);if(e<4&&!/paved|street/.test(q.r.cls)){_c1.setRGB(.60,.53,.38);C.lerp(_c1,smooth(4,.6,e)*.7);}hp=h;ep=e;col.push(C.r,C.g,C.b);aF.push(-.3);}
     M.set(k,b);return b;};
-  let nq=0;for(const q of L)for(const s of[-1,1]){if(++nq%5===0)yield;const a=row(q,q.i-1,s),b=row(q,q.i,s);for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;s>0?idx.push(A,B,C,B,D,C):idx.push(A,C,B,B,C,D);}}
+  const fill=stripFill(pos,idx,[[col,3],[aF,1]],ox,oz,N,groundH);
+  let nq=0;for(const q of L)for(const s of[-1,1]){if(++nq%5===0)yield;fill(row(q,q.i-1,s),row(q,q.i,s),s);}
   yield;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('aF',new THREE.Float32BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
   const m=new THREE.Mesh(g,terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
 
