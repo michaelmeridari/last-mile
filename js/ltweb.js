@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['25 December',"Hands on the job","Every shift in the book has been worked, alone and in pairs, by somebody with a clipboard. Hands reach what they're holding, two of you no longer stand in the same spot, and a close finish on the slopes pays one winner."],
   ['25 December',"They're telling you now","Everything on the road has brake lights and indicators, and uses them, which is more than can be said for some couriers. And there's something on Aldmoor's beaches at last: grass, driftwood, groynes and the odd boat the wrong way up."],
   ['25 December',"Round, and off again","Lorries have been shown how roundabouts work. They wait at the line, swing out, bring their trailers with them and leave. Buses and box lorries have lights now, and wheels steer."],
   ['25 December',"Look it up","Rummage, an encyclopaedia written by whoever was in, is at rummage.last. Hands Wanted, at handswanted.last, has every job going, who to ask and what it pays. The Courier's Handbook has grown to cover everything, with the numbers. And Magpie finds what you meant, however you spelt it."],

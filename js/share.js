@@ -14,6 +14,7 @@ function phoSend(p){if(SHP.out){SHP.say='One at a time. The last one\'s still go
 /* into the chat */const shrWord=p=>/of a notepad$/.test(p.p)?'Sent a page from the notepad':'Sent a photo: '+p.p;
 function shrBub(me,n,p){pushMsg('mates',true,me?shrWord(p):'');const l=MSG.th.mates,m=l[l.length-1];m.pic=p;if(!me){m.me=false;m.n=n;m.s=shrWord(p);}MSG.dirty=true;}
 {const f=myState;myState=function(){const s=f(),o=SHP.out,now=performance.now();
+  /* the Claude page takes a thousand characters: on a busy shift, best scores wait until there's room */if(!COOP.web&&s.H&&JSON.stringify(s,(k,v)=>v===null?undefined:v).length>930)s.H=null;
   if(o&&o.d){/* send a piece once, and again only if nobody's answered for a bit: on the Claude page the latest message is all that's kept, so it stays in */
     if(COOP.web?o.sent!==o.off||now-o.st>900:true){let room=5200;if(!COOP.web){const no=(k,v)=>v===null?undefined:v;let n=JSON.stringify(s,no).length;if(s.k)while(n>700&&s.k.length>8){const c=s.k.splice(-6);n-=JSON.stringify(c).length-1;}room=915-n-o.p.length;}
       if(room>60){s.PX=[o.id,o.off,o.d.length,o.d.slice(o.off,o.off+room),o.p];o.sent=o.off;o.st=now;SHP.had=true;}else if(SHP.had)s.PX=null;}}
