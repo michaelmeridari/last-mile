@@ -49,7 +49,7 @@ const LTFINDX=[
  ()=>LTADS.map(a=>[a[1],'nearlynew.last',a[0]+': '+a[2]+' '+a[3],'Nearly New']),
  ()=>Object.keys(LTCRUMB).map(k=>[k,'cupandsaucer.last',LTCRUMB[k][1]+' café review','Cup & Saucer']),
  ()=>LTLOFT.map((T,i)=>[T[0],'loft.last/'+i,T[1].map(q=>q[1]).join(' '),'The Loft']),
- ()=>FILM.filter(f=>f.kind==='film').map(f=>[f.title,'fleapit.last',(f.tag||'')+' A film at the cinema','The Royal Fleapit']),
+ ()=>SHOWN.filter(filmOut).map(f=>[f.title,'fleapit.last',(f.tag||'')+(f.part?' The serial at the cinema, a new part every Friday, every day at 15:30':f.long?' The long film at the cinema, every other evening at 20:00':' A film at the cinema'),'The Royal Fleapit']),
  ()=>ASGS.map(a=>[a.t,'slowroad.last',a.b+' Photograph wanted, '+ltGBP(a.p),'The Slow Road']),
  ()=>[["Derek's top five gates",'gates.last','The five bar, Moorgate lane. Aluminium one behind Hollin Services. White one at the stables, Larchwood. Kissing gate, Saltby. The gap by the old barn. Gate news, guestbook',"DEREK'S GATE PAGE!!"]]
 ];
