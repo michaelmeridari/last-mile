@@ -68,7 +68,7 @@ function phoneHTML(night){
   if(phApp==='home'){
     return `<div class="wid"><div class="row"><span class="t">${clock}</span><span style="text-align:right"><b>${temp}°C</b><br><span class="dim">${wx}</span></span></div>
       <div class="row" style="margin-top:8px"><b>${cash}</b><span class="dim">Reputation ${P.rep}</span></div>
-      <div class="row" style="margin-top:6px"><span>${wl}</span><span class="dim">${P.job?'On a job':'Free for work'}</span></div>${bar(w,wc)}${restWord()?`<div class="dim" style="margin-top:3px;color:#ffd36a">${restWord()}</div>`:''}${[...COOP.mates.values()].map(m=>`<div class="row" style="margin-top:6px"><b>${m.name}</b><span class="dim">${mateWhere(m)}</span></div>`).join('')}</div>
+      <div class="row" style="margin-top:6px"><span>${wl}</span><span class="dim">${P.job?'On a job':'Free for work'}</span></div>${ASG.on.length?`<div class="row" style="margin-top:4px"><span class="dim">To do</span><span class="dim">${ASG.on.length===1?asgOf(ASG.on[0]).t:ASG.on.length+' photographs'}</span></div>`:''}${bar(w,wc)}${restWord()?`<div class="dim" style="margin-top:3px;color:#ffd36a">${restWord()}</div>`:''}${[...COOP.mates.values()].map(m=>`<div class="row" style="margin-top:6px"><b>${m.name}</b><span class="dim">${mateWhere(m)}</span></div>`).join('')}</div>
       <div class="apps">${APPS.map(a=>`<button class="app" data-app="${a.id}">${a.icon}${a.name}${a.id==='msg'&&unread()-KEPT.un?'<em>'+(unread()-KEPT.un)+'</em>':a.id==='bells'&&KEPT.un?'<em>'+KEPT.un+'</em>':''}</button>`).join('')}</div>`;
   }
   let h=BACK;

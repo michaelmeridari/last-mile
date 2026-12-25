@@ -99,6 +99,10 @@ js/am/restland.js (always loaded: the list RSLIST, level ground, heights) and js
 the road, side, extras. It wants about 100 m of nearly level road with 30 m clear beside it. A new country also needs a line in RSC (colours and heading) and one in RSLAND (its own
 shelter). Anything that puts posts or rails along roads by itself should skip a spot when RS.on(x,z) is true.
 
+## The stationers
+js/stationer.js: STN_ is one line a shop (where it stands, its name, who's in it, colours), stnFront has its outside. A country without one can sell notepads over any counter by a line in
+NPSHOP (js/notepad.js). What's sold where is `land` in NPCOV and PENCILS, both only ever added to at the end.
+
 ## Hospitals and fainting
 js/hospital.js (the buildings, one plan for all) and js/faint.js (when you faint, waking up, everything the nurses say), both always loaded. A new country wants a line in HSP_AT (where: 18 by 15 m, bikes to one side,
 8.6 m back from the road), one in HSPSTY, a front in HSPFRONT, a board in HSPSIGN and its words in HSPSAY. Without one, whoever faints there goes to the nearest. HSPITS' order is sent to other riders, so only ever add at the end.

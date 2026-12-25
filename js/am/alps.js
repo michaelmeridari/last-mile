@@ -28,7 +28,8 @@ TILE_HOOKS.push({*build(ti,tj){const L=NVR_AT.get(ti+','+tj);if(!L)return null;c
     for(let n=0;n<N;n++){const e=Math.min(ST_E[n],R),x=p.x+nx*(q.half+e),z=p.z+nz*(q.half+e);let h=n===0?p.y-.05:groundH(x,z)-nvFine(x,z,5)-(nvTrail&&TR.dist(x,z)<27?.6:0);if(q.rail&&n<2)h=p.y-.24;if(n===N-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);
       if(z<NV_Z){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,0);col.push(c.r,c.g,c.b);aF.push(0);}}
     M.set(k,b);return b;};
-  let qn=0;for(const q of L){if(++qn%8===0)yield;for(const s of[-1,1]){const a=row(q,q.i-1,s),b=row(q,q.i,s);for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;s>0?idx.push(A,B,C,B,D,C):idx.push(A,C,B,B,C,D);}}
+  const fill=stripFill(pos,idx,[[col,3],[aF,1]],ox,oz,N,(x,z)=>groundH(x,z)-nvFine(x,z,5));
+  let qn=0;for(const q of L){if(++qn%8===0)yield;for(const s of[-1,1]){fill(row(q,q.i-1,s),row(q,q.i,s),s);}
     /* where a road stops, or leaves the ground for a viaduct, the strip carries on round its end */
     for(const o of[-1,1]){const j=o>0?q.i:q.i-1,p=q.P[j],m=q.P[j+o],K=10,W=N+3;if(!q.r&&!q.rail||(m?!(p.br&&m.br):PORTALS.some(t=>Math.hypot(t.x-p.x,t.z-p.z)<3)))continue;const b=pos.length/3;
       for(let k=0;k<=K;k++){const a=k/K*Math.PI,c=Math.cos(a),n=Math.sin(a)*o,dx=-p.tz*c+p.tx*n,dz=p.tx*c+p.tz*n,R=stripReach(p.x,p.z,dx,dz,q.half,34);
@@ -168,7 +169,7 @@ let GALLERY=null;nvLater(function*(){let best=null;for(const r of NVROADS){if(r.
   const m=new THREE.Mesh(g.build(),stoneMat);m.castShadow=m.receiveShadow=true;nvBig(m);GALLERY=best;});
 
 /* ---- 9. walk-in buildings get a snowy roof like their neighbours ---- */
-nvLater(function*(){if(typeof SHELLS!=='undefined')for(const sh of SHELLS){if(sh.z>=NV_Z||sh.type==='mall'||sh.type==='stnhall'||sh.type==='pizza'||sh.type==='hospital'||sh.type==='townhall'||sh.nvs)continue;yield;const g=new GB(),w=10.4,z0=-8.2,z1=9.4,y=4.45,rise=4.1,T=.45,sn=SNOWC,bm=0x4a3020;
+nvLater(function*(){if(typeof SHELLS!=='undefined')for(const sh of SHELLS){if(sh.z>=NV_Z||sh.type==='stationery'||sh.type==='hospital'||sh.type==='mall'||sh.type==='stnhall'||sh.type==='pizza'||sh.type==='townhall'||sh.nvs)continue;yield;const g=new GB(),w=10.4,z0=-8.2,z1=9.4,y=4.45,rise=4.1,T=.45,sn=SNOWC,bm=0x4a3020;
   for(const s of[-1,1]){const q=(a,b,c,d,col)=>s>0?g.quad(a,b,c,d,col):g.quad(b,a,d,c,col);q([s*w,y,z1],[s*w,y,z0],[0,y+rise,z0],[0,y+rise,z1],bm);q([0,y+rise-.15,z1],[0,y+rise-.15,z0],[s*w,y-.15,z0],[s*w,y-.15,z1],bm);q([s*(w-.25),y+T,z1-.1],[s*(w-.25),y+T,z0+.1],[0,y+rise+T,z0+.1],[0,y+rise+T,z1-.1],sn);q([s*w,y+.02,z1],[s*w,y+.02,z0],[s*(w-.25),y+T,z0+.1],[s*(w-.25),y+T,z1-.1],sn);
     for(const[z,k]of[[z1,1],[z0,-1]]){const f=(a,b,c,d,col)=>s*k>0?g.quad(a,b,c,d,col):g.quad(b,a,d,c,col);f([s*w,y-.15,z],[s*w,y+.05,z],[0,y+rise+.05,z],[0,y+rise-.15,z],0x7a5230);f([s*w,y+.05,z],[s*(w-.25),y+T,z-k*.1],[0,y+rise+T,z-k*.1],[0,y+rise+.05,z],sn);}}
   /* timber in the gables */
