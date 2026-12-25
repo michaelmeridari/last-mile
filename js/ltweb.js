@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['25 December',"Round, and off again","Lorries have been shown how roundabouts work. They wait at the line, swing out, bring their trailers with them and leave. Buses and box lorries have lights now, and wheels steer."],
   ['25 December',"Look it up","Rummage, an encyclopaedia written by whoever was in, is at rummage.last. Hands Wanted, at handswanted.last, has every job going, who to ask and what it pays. The Courier's Handbook has grown to cover everything, with the numbers. And Magpie finds what you meant, however you spelt it."],
   ['25 December',"The Winkle","A flip phone from before phones were clever. Big and fat, with an aerial. £45 wherever phone things are sold, in six colours. It rings, it texts, it plays Snek, it takes dreadful photos and it shuts with a snap. Your visa's a card, your map's a paper one with a tea stain, and a plain notepad comes in the box, with To do in the front. Press 8 on it for your usual phone back."],
   ['25 December',"Which way's north?","There's a compass now, if you'd rather not be told. It shows the next sign to look out for, and a pencil mark points at where you're going. GPS, compass or nothing: the button on the phone's GPS page goes round all three, whichever phone you've got."],
