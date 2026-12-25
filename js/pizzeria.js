@@ -218,7 +218,7 @@ function pzOutside(K,g){const v=K.nv,H=3.85,hx=PZ_HX,hz=PZ_HZ,T=.3,e=new GB(),L=
       for(let k=0;k<15;k++){const s=k%2?1:-1,x=s*(X-.02),z=lerp(z0,z1,(k+.5)/15);e.tube([x,yE-.1,z],[x,yE-.3-.25*((k*37)%7)/7,z],.022,.002,5,new THREE.Color(.80,.88,.95));}}
   /* paving out to the pavement, and the bay for the scooter, on the right of the door */
   e.box(-hx-.2,-.25,hz-.05,hx+.2,-.004,hz+1.15,v?0x9a968c:0xa89a86,true);
-  const M=PZ_LOOK[v].mat||(PZ_LOOK[v].mat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'pizz'+v,color:'diffuseColor.rgb*=.90+.12*vn(vWP.xz*1.7+vWP.y*2.3)+.07*vn(vWP.xz*11.+vWP.y*13.);'}));
+  const M=PZ_LOOK[v].mat||(PZ_LOOK[v].mat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'pizz'+v,thaw:true,color:'diffuseColor.rgb*=.90+.12*vn(vWP.xz*1.7+vWP.y*2.3)+.07*vn(vWP.xz*11.+vWP.y*13.);'}));
   const m=new THREE.Mesh(e.build(),M);m.castShadow=m.receiveShadow=true;g.add(m);
   /* awning over the big window */
   if(!v){const aw=new GB(),n=20,a0=-5.35,a1=1.05,c0=L.frame;for(let k=0;k<n;k++){const x0=lerp(a0,a1,k/n),x1=lerp(a0,a1,(k+1)/n),c=k%2?0xf3ead2:c0,z=hz+1.25;aw.quad([x0,2.52,z],[x1,2.52,z],[x1,2.92,hz],[x0,2.92,hz],c);aw.quad([x1,2.50,z],[x0,2.50,z],[x0,2.90,hz],[x1,2.90,hz],0x8a8478);for(const q of[1,-1]){const A=[x0,2.52,z],B=[x1,2.52,z],D=[x1-.02,2.34,z],E=[(x0+x1)/2,2.29,z],G=[x0+.02,2.34,z];q>0?(aw.quad(G,D,B,A,c),aw.tri(G,E,D,c)):(aw.quad(D,G,A,B,c),aw.tri(E,G,D,c));}}for(const x of[a0+.1,a1-.1])aw.tube([x,2.30,hz],[x,2.50,hz+1.2],.02,.02,5,0x3a3a3a);g.add(new THREE.Mesh(aw.build(),furnMat));}

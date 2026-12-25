@@ -394,7 +394,7 @@ function shellSolid(sh,[x0,x1,z0,z1]){const x=(x0+x1)/2,z=(z0+z1)/2;addRect(sh.x
 function roomLater(sh,must,fn){sh.room=soon({land:sh.al?'altanuur':THFIN[sh.name]?'tortanya':sh.x>56000?'yunhai':null,x:sh.x,z:sh.z,must},function*(){let L=fn();if(L&&L.next)L=yield*L;for(const q of L||[]){sh.rects.push(q);shellSolid(sh,q);}});}
 function makeShell(r){
   const st=STYLE[r.type],g=new THREE.Group();if(r.y===undefined)r.y=typeof groundH==='function'?groundH(r.x,r.z):0;g.position.set(r.x,r.y,r.z);g.rotation.y=Math.atan2(r.ox,r.oz);scene.add(g);
-  const ext=_extM[r.type]||(_extM[r.type]=worldFX(new THREE.MeshPhongMaterial({color:st.ext,vertexColors:true,specular:0x0c0c0c}),{key:'shellx',color:`if(vColor.g>.97){float u=vWP.x*.77+vWP.z*.64,a=fwidth(u);float f=smoothstep(.12,.03,a),b=abs(fract(u/.42)-.5);
+  const ext=_extM[r.type]||(_extM[r.type]=worldFX(new THREE.MeshPhongMaterial({color:st.ext,vertexColors:true,specular:0x0c0c0c}),{key:'shellx',thaw:true,color:`if(vColor.g>.97){float u=vWP.x*.77+vWP.z*.64,a=fwidth(u);float f=smoothstep(.12,.03,a),b=abs(fract(u/.42)-.5);
     diffuseColor.rgb*=(1.-.34*smoothstep(.44,.5,b)*f)*(.88+.10*h21(vec2(floor(u/.42),4.))+.14*vn(vec2(u*1.5,vWP.y*.5)));}else diffuseColor.rgb=vColor;`}));
   const e=new GB(),emb=r.type==='embassy',Wq=emb?new THREE.Color(st.ext):new THREE.Color(1,1,1),frame=new THREE.Color(.86,.85,.8),roofC=new THREE.Color(.32,.33,.34),plinth=new THREE.Color(.42,.41,.39);
   const hx=SW/2,hz=SD/2,T=.3,wx0=2.7,wx1=7.3,wy0=.85,wy1=3.05;

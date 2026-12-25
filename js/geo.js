@@ -3,12 +3,16 @@
           merged into one mesh so a whole street costs one draw call
    FX     values every hand-made material can see: time, night, and where the headlight points
    worldFX(mat,opts)  teaches a stock three.js material about world position and the headlight */
-const FX={time:{value:0},night:{value:0},rain:{value:0},hlP:{value:new THREE.Vector3()},hlD:{value:new THREE.Vector3(0,0,-1)},hlI:{value:0},hlL:{value:42}};
+const FX={thaw:{value:0},time:{value:0},night:{value:0},rain:{value:0},hlP:{value:new THREE.Vector3()},hlD:{value:new THREE.Vector3(0,0,-1)},hlI:{value:0},hlL:{value:42}};
 const GLSL_NOISE=`
 float h21(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float band(float x,float c,float w,float aa){return smoothstep(w+aa,max(w-aa,0.),abs(x-c))*min(1.,2.*w/max(aa,1e-4));}
 `;
+/* Varnholt in summer: how far the snow's gone at a place, 0 to 1. The town and the fields round it only; the mountains, the villages higher up and the ski slopes keep
+   theirs. FX.thaw goes by the real date (js/seasons.js). THAWED: for things painted a corner at a time: what was painted snow is turf, and what was ice isn't there. o.thaw: true, 'gone' for no turf either, or a condition, for things that are indoors as well */
+const GLSL_THAW='uniform float uThaw;float thawAt(vec2 w){return uThaw<.001?0.:uThaw*smoothstep(1450.,950.,distance(w,vec2(21300.,-25050.)));}\n';
+const THAWED='{float th=thawAt(vWP.xz);if(th>0.){vec3 v=vColor;float d=v.b-v.r;if(v.r>.55&&v.g>=v.r-.01&&v.b>=v.g&&d>(v.r>.9?.035:.05)&&d<.2){if(d>.142&&th>.4)discard;float q=vn(vWP.xz*1.7+vWP.y),e=vn(vWP.xz*9.+vWP.y*7.);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.25,.29,.13),vec3(.38,.37,.19),q)*(.78+.4*e),smoothstep(0.,.35,th*1.35-q*.35));}}}';
 /* light thrown on the ground by the bike's headlamp, worked out per pixel so it follows hills and bends */
 const GLSL_BEAM=`
 float beam(vec3 w){vec3 d=w-uHlP;float f=dot(d.xz,uHlD.xz),s=dot(d.xz,vec2(-uHlD.z,uHlD.x));if(f<.5)return 0.;
@@ -20,7 +24,7 @@ function worldFX(mat,o){
   o=o||{};const key=(o.key||'')+(o.frag||'').length+'_'+(o.color||'').length+'_'+(o.emissive||'').length+'_'+(o.vertMain||'').length;
   mat.customProgramCacheKey=()=>'fx'+key+(o.defs||'');
   mat.onBeforeCompile=sh=>{
-    Object.assign(sh.uniforms,{uTime:FX.time,uNight:FX.night,uRain:FX.rain,uHlP:FX.hlP,uHlD:FX.hlD,uHlI:FX.hlI,uHlL:FX.hlL},o.uniforms||{});
+    Object.assign(sh.uniforms,{uThaw:FX.thaw,uTime:FX.time,uNight:FX.night,uRain:FX.rain,uHlP:FX.hlP,uHlD:FX.hlD,uHlI:FX.hlI,uHlL:FX.hlL},o.uniforms||{});
     const decl=(o.defs||'')+'\nvarying vec3 vWP,vWR;uniform float uTime,uNight,uRain,uHlI,uHlL;uniform vec3 uHlP,uHlD;\n';
     sh.vertexShader=decl+(o.vert||'')+'\n'+sh.vertexShader
       .replace('#include <begin_vertex>','#include <begin_vertex>\n'+(o.vertMain||''))
@@ -30,8 +34,8 @@ function worldFX(mat,o){
         wp_=instanceMatrix*wp_;
       #endif
         vWP=(modelMatrix*wp_).xyz;vWR=vWP-cameraPosition; }\n`+(o.vertEnd||''));
-    sh.fragmentShader=decl+GLSL_NOISE+GLSL_BEAM+(o.frag||'')+'\n'+sh.fragmentShader
-      .replace('#include <color_fragment>','#include <color_fragment>\n'+(o.color||''))
+    sh.fragmentShader=decl+GLSL_NOISE+GLSL_THAW+GLSL_BEAM+(o.frag||'')+'\n'+sh.fragmentShader
+      .replace('#include <color_fragment>','#include <color_fragment>\n'+(o.color||'')+(o.thaw==='gone'?THAWED.replace('d>.142&&th>.4','th>.4'):o.thaw?(typeof o.thaw==='string'?'if('+o.thaw+')':'')+THAWED:''))
       .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n'+(o.noFlip?'normal=normalize(vNormal);\n':''))
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+(o.emissive||'')+(o.beam===false?'':'\n{float gy=abs(normalize(cross(dFdx(vWR),dFdy(vWR))+vec3(1e-9)).y);vec3 bl=diffuseColor.rgb*vec3(1.,.93,.8)*beam(vWP)*mix(.16,1.5,smoothstep(.25,.8,gy));totalEmissiveRadiance+=bl/(1.+max(0.,max(bl.r,max(bl.g,bl.b))-.55)*1.25);}\n'));
   };

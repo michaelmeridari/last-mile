@@ -28,12 +28,12 @@ const sqGlow=new THREE.MeshBasicMaterial({vertexColors:true});sqGlow.onBeforeCom
   s.fragmentShader='varying vec3 vL;uniform float uT,uN,uS;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   {float h=fract(sin(dot(floor(vL*4.),vec3(12.99,78.23,37.72)))*4375.85);float k=.86+.14*sin(uT*(1.2+h*1.7)+h*40.);float c=step(.45,fract(vL.y*.34-uT*1.1+atan(vL.z,vL.x)*.16));k=mix(k,.25+1.1*c,uS);diffuseColor.rgb*=k*mix(.80,1.22,uN);}`);};
 /* everything solid here: after dark whatever's near the middle of things is lit by it, uP says where that is (squareTick) */
-const sqMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c,shininess:14}),{key:'sqm',uniforms:{uP:{value:SQU.uP=new THREE.Vector3(0,-999,0)}},frag:'uniform vec3 uP;',emissive:'{float d=length(vWP-uP);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.74,.44)*uNight*(.62*exp(-d*.10)+.10*step(d,60.));}'});
+const sqMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c,shininess:14}),{key:'sqm',thaw:'gone',uniforms:{uP:{value:SQU.uP=new THREE.Vector3(0,-999,0)}},frag:'uniform vec3 uP;',emissive:'{float d=length(vWP-uP);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.74,.44)*uNight*(.62*exp(-d*.10)+.10*step(d,60.));}'});
 /* the ground we laid ourselves: setts in a town, flags on the green. uv: the square's own metres; the pattern goes once it's too small to see */
 const sqPave=k=>worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x111111,shininess:12,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-8}),{key:'sq'+k,vert:'attribute vec2 aQ;varying vec2 vQ;',vertMain:'vQ=aQ;',frag:'varying vec2 vQ;',
   color:`{vec2 z=vec2(${k?'1.35,.95':'.30,.20'}),q=vQ/z;q.x+=.5*mod(floor(q.y),2.);vec2 a=fwidth(q),f=abs(fract(q)-.5);float w=max(a.x,a.y),s=smoothstep(.75,.18,w);float j=max(smoothstep(.5-${k?'.035':'.11'}-a.x,.5,f.x),smoothstep(.5-${k?'.05':'.13'}-a.y,.5,f.y))*s;
   float n=vn(vWP.xz*.4),m=vn(vWP.xz*4.);diffuseColor.rgb*=(.90+.20*(h21(floor(q))*s+.5*(1.-s)))*(.88+.18*n+.08*m);diffuseColor.rgb=mix(diffuseColor.rgb,${k?'vec3(.24,.27,.13)*(.7+.6*m)':'diffuseColor.rgb*.52'},j*${k?'.85':'.9'});
-  ${k?'':'if(vWP.z<-20000.&&vWP.x<31400.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.74,.81),smoothstep(.58,.80,vn(vWP.xz*.21)*.75+m*.25)*.62);'}diffuseColor.rgb*=1.-uRain*.3;}`});
+  ${k?'':'if(vWP.z<-20000.&&vWP.x<31400.)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.74,.81),smoothstep(.58,.80,vn(vWP.xz*.21)*.75+m*.25)*.62*(1.-thawAt(vWP.xz)));'}diffuseColor.rgb*=1.-uRain*.3;}`});
 const sqPaveM=[null,null];
 
 /* ---- the kit ---- */
@@ -298,7 +298,7 @@ function sqStroll(S){const[cx,cz,A,B]=SQL[S.k].walk,L=6.2832*Math.sqrt((A*A+B*B)
 const sqAsk=S=>{S.asked=true;soon({x:S.x,z:S.z,r:1300,must:260},()=>sqBuild(S));};
 for(const S of SQUARES)if(S.land==='aldmoor')sqAsk(S);
 function squareTick(dt,live){const x=bodyX(),z=bodyZ();if((SQT.t-=dt)<=0){SQT.t=.5;SQT.near=null;for(const S of SQUARES){const d=Math.hypot(S.x-x,S.z-z);if(!S.asked&&d<2600&&landReady(S.land))sqAsk(S);if(!S.ok)continue;S.g.visible=d<1700;S.folk.visible=d<240;for(const m of S.crowds)m.visible=d<240;if(S.dg)S.dg.visible=d<1300;if(S.tg)floraLod(S.tg,d);if(d<240)SQT.near=S;}
-    /* midnight on the first of something, or a tester */if((SEA.t-=.5)<=0){SEA.t=20;const k=seasonNow().k+(seaEvent()?seaEvent().k:'');if(SEA.was===null)SEA.was=k;if(k!==SEA.was){SEA.was=k;for(const S of SQUARES)if(S.ok&&!S.busy)soon({x:S.x,z:S.z,r:1300,must:60},()=>sqDress(S));}}}
+    /* midnight on the first of something, or a tester */if((SEA.t-=.5)<=0){SEA.t=20;FX.thaw.value=seaThaw();const k=seasonNow().k+(seaEvent()?seaEvent().k:'');if(SEA.was===null)SEA.was=k;if(k!==SEA.was){SEA.was=k;for(const S of SQUARES)if(S.ok&&!S.busy)soon({x:S.x,z:S.z,r:1300,must:60},()=>sqDress(S));}}}
   if(SQT.surge>0){SQT.surge-=dt;}SQU.uS.value=clamp(Math.min(SQT.surge||0,1),0,1);
   if(SQT.sky)for(let i=SQT.sky.length-1;i>=0;i--){const q=SQT.sky[i];q.t+=dt;const h=q.t<1.2?q.t*q.t*.5:.72+(q.t-1.2)*1.25;q.m.position.y+=((S=>S)(h)-(q.h||0));q.h=h;q.m.position.x+=dt*(.35+.25*Math.sin(q.t*.4+q.a))*Math.min(1,q.t*.2);q.m.position.z-=dt*.3*Math.min(1,q.t*.15);q.m.rotation.z=.07*Math.sin(q.t*.9+q.a);if(q.t>70){scene.remove(q.m);SQT.sky.splice(i,1);}}
   const S=SQT.near;if(!S)return;if(SQT.lit!==S){SQT.lit=S;const[a,c]=SQS.W(S,...SQL[S.k].T);SQU.uP.set(a,S.Y+3.5,c);}const[u,v]=SQS.loc(S,x,z),d=Math.hypot(u,v);sqStroll(S);const win=S.season&&S.season.k==='winter';

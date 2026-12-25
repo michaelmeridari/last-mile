@@ -98,7 +98,7 @@ const FACADE_COLOR=`{gE=vec3(0.);float st=floor(vA.z+.01),sub=fract(vA.z+.005),s
 function facadeMat(far){return worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'facade'+(far?'F':''),uniforms:{uNames:{value:fasciaT},uSky:skyU.hor},
   vert:'attribute vec4 fA;attribute vec2 fB;'+(far?'attribute vec2 fC;':'')+'varying vec4 vA;varying vec2 vB;',
   vertMain:'vA=fA;vB=fB;'+(far?'if(distance(fC,cameraPosition.xz)<2590.)transformed=vec3(0.,-9999.,0.);':''),
-  frag:FACADE_FRAG,color:FACADE_COLOR,emissive:'totalEmissiveRadiance+=gE;',beam:!far});}
+  frag:FACADE_FRAG,color:FACADE_COLOR,emissive:'totalEmissiveRadiance+=gE;',thaw:true,beam:!far});}
 const blockMat=facadeMat(false),blockFarMat=facadeMat(true);
 
 /* ---- shapes ---- */

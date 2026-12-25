@@ -173,12 +173,13 @@ let GALLERY=null;nvLater(function*(){let best=null;for(const r of NVROADS){if(r.
   const m=new THREE.Mesh(g.build(),stoneMat);m.castShadow=m.receiveShadow=true;nvBig(m);GALLERY=best;});
 
 /* ---- 9. walk-in buildings get a snowy roof like their neighbours ---- */
-nvLater(function*(){if(typeof SHELLS!=='undefined')for(const sh of SHELLS){if(sh.z>=NV_Z||landOf(sh.x,sh.z)!=='norvale'||sh.type==='stationery'||sh.type==='hospital'||sh.type==='mall'||sh.type==='stnhall'||sh.type==='pizza'||sh.type==='townhall'||sh.nvs)continue;yield;const g=new GB(),w=10.4,z0=-8.2,z1=9.4,y=4.45,rise=4.1,T=.45,sn=SNOWC,bm=0x4a3020;
+nvLater(function*(){const RM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'nvroof',thaw:true});   /* its own, not furnMat: that's on the furniture too, and this goes green in summer */
+ if(typeof SHELLS!=='undefined')for(const sh of SHELLS){if(sh.z>=NV_Z||landOf(sh.x,sh.z)!=='norvale'||sh.type==='stationery'||sh.type==='hospital'||sh.type==='mall'||sh.type==='stnhall'||sh.type==='pizza'||sh.type==='townhall'||sh.nvs)continue;yield;const g=new GB(),w=10.4,z0=-8.2,z1=9.4,y=4.45,rise=4.1,T=.45,sn=SNOWC,bm=0x4a3020;
   for(const s of[-1,1]){const q=(a,b,c,d,col)=>s>0?g.quad(a,b,c,d,col):g.quad(b,a,d,c,col);q([s*w,y,z1],[s*w,y,z0],[0,y+rise,z0],[0,y+rise,z1],bm);q([0,y+rise-.15,z1],[0,y+rise-.15,z0],[s*w,y-.15,z0],[s*w,y-.15,z1],bm);q([s*(w-.25),y+T,z1-.1],[s*(w-.25),y+T,z0+.1],[0,y+rise+T,z0+.1],[0,y+rise+T,z1-.1],sn);q([s*w,y+.02,z1],[s*w,y+.02,z0],[s*(w-.25),y+T,z0+.1],[s*(w-.25),y+T,z1-.1],sn);
     for(const[z,k]of[[z1,1],[z0,-1]]){const f=(a,b,c,d,col)=>s*k>0?g.quad(a,b,c,d,col):g.quad(b,a,d,c,col);f([s*w,y-.15,z],[s*w,y+.05,z],[0,y+rise+.05,z],[0,y+rise-.15,z],0x7a5230);f([s*w,y+.05,z],[s*(w-.25),y+T,z-k*.1],[0,y+rise+T,z-k*.1],[0,y+rise+.05,z],sn);}}
   /* timber in the gables */
   for(const[z,k]of[[7.02,1],[-7.02,-1]])for(let i=0;i<30;i++){const x0=-9+i*.6,x1=x0+.6,h=x=>Math.max(0,rise*(1-Math.abs(x)/w)-.12);const a=[x0,y-.5,z],b=[x1,y-.5,z],c=[x1,y+h(x1),z],d=[x0,y+h(x0),z],col=[0x6b4529,0x5f3d25,0x75502f][i%3];k>0?g.quad(a,b,c,d,col):g.quad(b,a,d,c,col);}
-  const m=new THREE.Mesh(g.build(),furnMat);m.castShadow=m.receiveShadow=true;sh.g.add(m);}});
+  const m=new THREE.Mesh(g.build(),RM);m.castShadow=m.receiveShadow=true;sh.g.add(m);}});
 
 /* ---- 10. falling snow, instead of rain ---- */
 const SNOWF=(()=>{const N=9000,p=new Float32Array(N*3),r=mulberry(77);for(let i=0;i<N*3;i++)p[i]=r();const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));

@@ -7,7 +7,7 @@
                      t the shared time in seconds, a how long since somebody did the thing (big if nobody has)
        march         who goes round: {n, gap metres, v speed, z what they wear (see variety in js/people.js), hat, pose, pole(b,l) what's on their stick, waist(b,l),
                      bob how high they skip, lift how far off the ground they are (stilts), stride how long a step, surge how far they run when somebody does the thing}
-       crowd         {n, z, some(r) extra per person}
+       crowd         {n, hold and lamp(b,l): some of them have one of these held up, z, some(r) extra per person}
        at,r,p,toast  where E is, from the middle of the stones; what it says; what you're told
        act(o,who)    what everybody hears and sees
      feT()           the shared time       fePath      a way round that touches nothing        feStep      go round people, not through them */
@@ -39,7 +39,8 @@ function*feBuild(S,g,ev){const F=FEST[ev.k],Q=F.sq[S.k],r=mulberry(SQUARES.index
   /* whoever's going round */const M=Q.march;if(M){const L=[];for(let i=0;i<M.n;i++){const p=look(r,{});p.cold=landCold(S.x,S.z);const va=variety(p);p.va={...va,y:M.hat!==undefined&&r()<(M.hats||1)?M.hat:M.bare||(M.z&12288)?0:va.y,z:(va.z&~(M.z?3|32:32))|(M.z||0)|(typeof M.some==='function'?M.some(r,i):0)};p.w=(i%2?1:-1)*(M.side===undefined?.28:M.side);L.push(p);}o.L=L;o.MC=feCrowd(o,L);if(M.pole)o.pole=feMany(o,M.pole,M.n);if(M.waist)o.waist=feMany(o,M.waist,M.n);}yield;
   /* and whoever's watching: a ring of them outside the way round, facing in, and a few near the stones */const c=Q.crowd||{},n=Math.round((c.n||(S.k==='hal'?14:26))*(GFX.q>=2?1:GFX.q?.8:.5)),P_=nySpots(S,r,n*5),W_=[],E=[T[0]+(Q.at||[0,3.6])[0],T[1]+(Q.at||[0,3.6])[1]];
   for(const[x,z]of P_){if(W_.length>=n)break;if(Math.hypot(x-E[0],z-E[1])<1.9||(S.keep||[]).some(q=>Math.hypot(q.x-x,q.z-z)<q.r)||o.path.P.some(p=>Math.hypot(p[0]-x,p[1]-z)<(Q.wide||.85)+.75)||(S.still||[]).some(p=>Math.hypot(p.x-x,p.z-z)<.8))continue;const p=look(r,{x,z,s:2});let near=null,nd=1e9;for(const q of o.path.P){const d=Math.hypot(q[0]-x,q[1]-z);if(d<nd){nd=d;near=q;}}
-    /* towards the procession, or towards the middle of things, whichever's nearer */const to=nd<Math.hypot(T[0]-x,T[1]-z)?near:T;p.yaw=Math.atan2(-(to[0]-x),-(to[1]-z))+(r()-.5)*.5;p.cold=landCold(S.x,S.z);const va=variety(p),m=(c.z||c.hat)&&r()<(c.part===undefined?.5:c.part);p.va=m?{...va,y:c.hat!==undefined?c.hat:c.z&12288?0:va.y,z:(va.z&~3)|(c.z||0)}:va;p.idle=[0,0,1,4,0][Math.floor(r()*5)];p.up=r();W_.push(p);}
+    /* towards the procession, or towards the middle of things, whichever's nearer */const to=nd<Math.hypot(T[0]-x,T[1]-z)?near:T;p.yaw=Math.atan2(-(to[0]-x),-(to[1]-z))+(r()-.5)*.5;p.cold=landCold(S.x,S.z);const va=variety(p),m=(c.z||c.hat)&&r()<(c.part===undefined?.5:c.part);p.va=m?{...va,y:c.hat!==undefined?c.hat:c.z&12288?0:va.y,z:(va.z&~3)|(c.z||0)}:va;p.idle=m&&c.hold?7:[0,0,1,4,0][Math.floor(r()*5)];p.up=r();W_.push(p);}
+  if(c.lamp){const H=W_.filter(p=>p.idle===7);if(H.length){const I=feMany(o,c.lamp,H.length);H.forEach((p,i)=>{const h=nyHand(p,.72);I.put(i,h[0],h[1],h[2],_feQ.identity(),1);});I.done();}for(const p of H)p.up=1;}
   o.W=W_;o.WC=feCrowd(o,W_);S.avoid=W_;for(const p of W_)putPerson(p.m,p.i,p,p.x,0,p.z,p.yaw,0,p.idle);for(const m of o.WC)m.instanceMatrix.needsUpdate=true;yield;
   /* the rack: things to borrow, where there's room for it */if(F.rack){const s=[...nySpots(S,mulberry(5),60)].filter(([x,z])=>{const[X,Z]=SQS.W(S,x,z);return!collideWorld(X,Z,1.5,S.Y+.4).hit&&!W_.some(p=>Math.hypot(p.x-x,p.z-z)<1.5)&&!o.path.P.some(p=>Math.hypot(p[0]-x,p[1]-z)<2.0)&&Math.hypot(x-E[0],z-E[1])>3;}).sort((a,b)=>Math.hypot(a[0]-E[0],a[1]-E[1])-Math.hypot(b[0]-E[0],b[1]-E[1]))[0];
     if(s){o.rack=s;const f=NYP[S.k].f,yaw=f>0?0:Math.PI;const G=o.mesh((b,l)=>F.rack(b,l,S),s[0],0,s[1]);G.rotation.y=yaw;feCols(o,()=>sqSolid(S,s[0],s[1],.85,.22,yaw,1.6));}}
@@ -86,12 +87,12 @@ function feTick(dt,live){const S=SQT.near,o=S&&S.fe;
 /* open the card, and say what time it is on it */
 function feSky(o){const n=performance.now()/1000;if(!o.paper){fwOff();fwOn(o.S,o.S.Y);o.p0=n;}o.paper=n;return n-o.p0;}
 /* water from p, going v metres a second and spreading by k, for len seconds */
-function feWater(o,p,v,k,len,n){if(!NY.off)return;const t=feSky(o),r=mulberry(Math.floor(o.r()*999)),c=new THREE.Color(.62,.84,1);fwSlot(t+len+2,()=>{for(let i=0;i<(n||400);i++)fwPut(p[0],p[1],p[2],t+r()*len,v[0]+(r()-.5)*k,v[1]+(r()-.5)*k,v[2]+(r()-.5)*k,1.1+r()*.5,c,.07+r()*.10,0,.25,9.8,7,c);});}
+function feWater(o,p,v,k,len,n,col){if(!NY.off)return;const t=feSky(o),r=mulberry(Math.floor(o.r()*999)),c=col?new THREE.Color(col):new THREE.Color(.62,.84,1);fwSlot(t+len+2,()=>{for(let i=0;i<(n||400);i++)fwPut(p[0],p[1],p[2],t+r()*len,v[0]+(r()-.5)*k,v[1]+(r()-.5)*k,v[2]+(r()-.5)*k,1.1+r()*.5,c,.07+r()*.10,0,.25,9.8,7,c);});}
 /* paper over everybody, off the same card as the fireworks */
 function fePaper(o,cs,w,d,at){if(!NY.off)return;fwPaper(feSky(o),cs,w,d,Math.floor(o.r()*999),o.T[0]+(at||[0,0])[0],o.T[1]+(at||[0,0])[1]);}
 /* a recording if it's here, and what stood in for it if it isn't yet */
 const feRec=(o,n,v,d,syn,at)=>{const b=SFX[n];if(b&&b.length)feSnd(o,n,v,d,at);else{if(b)clipWant(n);if(syn)syn();}};
-const FEREC={masks:['fe-boo','fe-grump','fe-longhorn','fe-gong'],opening:['fe-watering','fe-frogs'],midsummer:['fe-heave','fe-band','fe-cheese'],ny:['ny-burst-near','ny-burst-far','ny-crackle','ny-crowd-ooh','ny-cork','ny-sparkler']};
+const FEREC={masks:['fe-boo','fe-grump','fe-longhorn','fe-gong'],opening:['fe-watering','fe-frogs'],midsummer:['fe-heave','fe-band','fe-cheese'],weighing:['fe-scales','fe-kettle'],dimming:['fe-owl','fe-howl','fe-snore'],ny:['ny-burst-near','ny-burst-far','ny-crackle','ny-crowd-ooh','ny-cork','ny-sparkler']};
 let _feRt=0;{const f=squareTick;squareTick=function(dt,live){f(dt,live);const n=performance.now();if(n-_feRt<4000||!audio)return;_feRt=n;const S=SQT.near;if(S&&S.fe&&FEREC[S.fe.ev.k])for(const c of FEREC[S.fe.ev.k])clipWant(c);if(FWORK.S&&typeof NY!=='undefined'&&NY.dist<4200)for(const c of FEREC.ny)clipWant(c);};}
 const feSnd=(o,n,v,d,at)=>AMB.later.push([d||0,()=>{const[x,z]=SQS.W(o.S,...(at||o.T));if(SQT.near===o.S)sfxAt(n,v,x,o.S.Y+2,z);}]),feTone=(o,...a)=>{const[x,z]=SQS.W(o.S,...o.T);synTone(a[0],a[1],a[2],a[3],a[4]||'sine',[x,o.S.Y+3,z],a[5]||0);};
 
