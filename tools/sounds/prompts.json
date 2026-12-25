@@ -4382,8 +4382,8 @@
     "tts": true,
     "model": "eleven_v3",
     "voice": [
-      "Sarah",
-      "Alice"
+      "Alice",
+      "Lily"
     ],
     "text": "[crisp, exact, light Alpine accent] In Norvale, the train leaves at nine.",
     "takes": 1,
@@ -4396,8 +4396,8 @@
     "tts": true,
     "model": "eleven_v3",
     "voice": [
-      "Sarah",
-      "Alice"
+      "Alice",
+      "Lily"
     ],
     "text": "[crisp, exact, light Alpine accent] It has left.",
     "takes": 1,
@@ -4410,8 +4410,8 @@
     "tts": true,
     "model": "eleven_v3",
     "voice": [
-      "Sarah",
-      "Alice"
+      "Alice",
+      "Lily"
     ],
     "text": "[crisp, exact, light Alpine accent] Cows have right of way. They know this.",
     "takes": 1,
@@ -4424,8 +4424,8 @@
     "tts": true,
     "model": "eleven_v3",
     "voice": [
-      "Sarah",
-      "Alice"
+      "Alice",
+      "Lily"
     ],
     "text": "[crisp, exact, light Alpine accent] This is the cheese.",
     "takes": 1,
@@ -4438,8 +4438,8 @@
     "tts": true,
     "model": "eleven_v3",
     "voice": [
-      "Sarah",
-      "Alice"
+      "Alice",
+      "Lily"
     ],
     "text": "[crisp, exact, light Alpine accent] This is the cake. It is also the cheese.",
     "takes": 1,
@@ -4452,8 +4452,8 @@
     "tts": true,
     "model": "eleven_v3",
     "voice": [
-      "Sarah",
-      "Alice"
+      "Alice",
+      "Lily"
     ],
     "text": "[crisp, exact, light Alpine accent] There is another train at ten. You will be early.",
     "takes": 1,

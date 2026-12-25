@@ -68,7 +68,7 @@ function phoneHTML(night){
   if(phApp==='home'){
     return `<div class="wid"><div class="row"><span class="t">${clock}</span><span style="text-align:right"><b>${temp}°C</b><br><span class="dim">${wx}</span></span></div>
       <div class="row" style="margin-top:8px"><b>${cash}</b><span class="dim">Reputation ${P.rep}</span></div>
-      <div class="row" style="margin-top:6px"><span>${wl}</span><span class="dim">${P.job?'On a job':'Free for work'}</span></div>${bar(w,wc)}${[...COOP.mates.values()].map(m=>`<div class="row" style="margin-top:6px"><b>${m.name}</b><span class="dim">${mateWhere(m)}</span></div>`).join('')}</div>
+      <div class="row" style="margin-top:6px"><span>${wl}</span><span class="dim">${P.job?'On a job':'Free for work'}</span></div>${ASG.on.length?`<div class="row" style="margin-top:4px"><span class="dim">To do</span><span class="dim">${ASG.on.length===1?asgOf(ASG.on[0]).t:ASG.on.length+' photographs'}</span></div>`:''}${bar(w,wc)}${restWord()?`<div class="dim" style="margin-top:3px;color:#ffd36a">${restWord()}</div>`:''}${[...COOP.mates.values()].map(m=>`<div class="row" style="margin-top:6px"><b>${m.name}</b><span class="dim">${mateWhere(m)}</span></div>`).join('')}</div>
       <div class="apps">${APPS.map(a=>`<button class="app" data-app="${a.id}">${a.icon}${a.name}${a.id==='msg'&&unread()-KEPT.un?'<em>'+(unread()-KEPT.un)+'</em>':a.id==='bells'&&KEPT.un?'<em>'+KEPT.un+'</em>':''}</button>`).join('')}</div>`;
   }
   let h=BACK;
@@ -90,7 +90,7 @@ function phoneHTML(night){
     h+=C('YOUR BIKE',`<div class="row"><span>Fuel</span><span>${Math.round(P.fuel)}%</span></div>${bar(P.fuel,'#ffb347')}<div class="row" style="margin-top:6px"><span>${P.foot?'Parked':'Riding'}</span><span class="dim">${P.foot?Math.round(bd)+' m away':''}</span></div><div class="row" style="margin-top:6px"><span>Condition</span><span>${Math.round(100-P.dmg)}%</span></div>${bar(100-P.dmg,P.dmg>70?'#ff5a5a':P.dmg>35?'#ffb347':'#7cf2a0')}<div class="dim" style="margin-top:5px">${dmgWord()}</div>`);}
   if(phApp==='bike')h+=C('BIKES',bikesPhone());
   if(phApp==='bike')h+=C('TUNING',tunePhone());
-  if(phApp==='me'){h+=C('COURIER',`<div class="row"><span>Reputation</span><b>${P.rep}</b></div><div class="row"><span>Deliveries</span><b>${P.done||0}</b></div><div class="row"><span>Warmth</span><b>${wl}</b></div>${dressPhone()}`);h+=C('WILDLIFE BOOK',wildBook())+twBook();}
+  if(phApp==='me'){h+=C('COURIER',`<div class="row"><span>Reputation</span><b>${P.rep}</b></div><div class="row"><span>Deliveries</span><b>${P.done||0}</b></div><div class="row"><span>Warmth</span><b>${wl}</b></div>${restWord()?`<div class="dim" style="color:#ffd36a">${restWord()}</div>`:''}${dressPhone()}`);h+=C('WILDLIFE BOOK',wildBook())+twBook();}
   return h;
 }
 

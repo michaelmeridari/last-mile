@@ -121,7 +121,7 @@ function netCar(v,dt){const n=v.net,m=v.mesh.position,fx=-Math.sin(n.yaw),fz=-Ma
 const mateWhere=m=>{const d=Math.hypot((m.s.foot?m.fx:m.x)-bodyX(),(m.s.foot?m.fz:m.z)-bodyZ());return m.s.pz||!awake(m.s)?'paused':d<40?'with you':d<1000?Math.round(d/10)*10+' m away':(d/1000).toFixed(1)+' km away';};
 function crewIn(n){
   /* you both clocked on at once: whoever was second moves next door before Maud says hello */
-  if(MSG.step===0){MSG.crewIn=n;for(const s of COOP.peers.values())if(s.room===P.room&&(s.inAt<COOP.inAt||s.inAt===COOP.inAt&&s.name<COOP.name)){P.room=0;toHotel();}return;}
+  if(MSG.step===0){MSG.crewIn=n;for(const s of COOP.peers.values())if(s.room===P.room&&(s.inAt<COOP.inAt||s.inAt===COOP.inAt&&s.name<COOP.name)){P.room=0;if(!RSM.done)toHotel();}return;}
   tell('dispatch',[n+' has clocked on.'+(told('crew')?'':' {g} to beep or wave, {j} to ride along on their delivery, and {u} to catch them up. How far off they are is on your phone\'s home screen.')]);}
 /* two of you given the same hotel room, or two bikes left in the same spot: whoever came second moves over */
 function sortOut(){

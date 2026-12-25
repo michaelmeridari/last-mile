@@ -1,18 +1,4 @@
 {
- "film-gulls-kev-ek5": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "Charlie",
-   "Liam"
-  ],
-  "text": "[cocky London gang boss] Right. One pasty. Eleven of us.",
-  "takes": 1,
-  "who": "KEV",
-  "film": "Eleven Gulls and a Pasty",
-  "room": 2.9,
-  "voiceIs": "A gull who runs a gang. Forties, London, fast, sure of himself and wrong. Low in the throat, talks out of the side of his beak."
- },
  "film-gulls-kev-uu5": {
   "tts": true,
   "model": "eleven_v3",
@@ -26,20 +12,6 @@
   "film": "Eleven Gulls and a Pasty",
   "room": 2.1,
   "voiceIs": "A gull who runs a gang. Forties, London, fast, sure of himself and wrong. Low in the throat, talks out of the side of his beak."
- },
- "film-gulls-maureen-9v3": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "Alice",
-   "Lily"
-  ],
-  "text": "[dry, weary older woman, strong Lancashire accent] There's nine of us, Kev.",
-  "takes": 1,
-  "who": "MAUREEN",
-  "film": "Eleven Gulls and a Pasty",
-  "room": 2.4,
-  "voiceIs": "A gull, fifties, Lancashire. Tired, dry, unhurried. Has heard every one of Kev's plans."
  },
  "film-gulls-kev-et3": {
   "tts": true,
@@ -180,20 +152,6 @@
   "film": "Eleven Gulls and a Pasty",
   "room": 2.4,
   "voiceIs": "A gull pretending to be a vicar. Sixties, soft, sing-song, churchy. Slow, and enjoying it far too much."
- },
- "film-gulls-courier-dft": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "Daniel",
-   "George"
-  ],
-  "text": "[mild, polite, puzzled young man, northern English accent] That's very kind of you.",
-  "takes": 1,
-  "who": "COURIER",
-  "film": "Eleven Gulls and a Pasty",
-  "room": 2.4,
-  "voiceIs": "The courier, in every film. Late twenties, northern English, mild, polite, puzzled. Plain speech at an ordinary pace, never acting."
  },
  "film-gulls-kev-65n": {
   "tts": true,
@@ -419,20 +377,6 @@
   "room": 2.4,
   "voiceIs": "Gary's mum. Sixties, Midlands. The keen one: overacts, and screams beautifully."
  },
- "film-cone-reg-4is": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "Charlie",
-   "George"
-  ],
-  "text": "[flat amateur actor, British Midlands accent] That's just the suspension, Doris.",
-  "takes": 1,
-  "who": "REG",
-  "film": "The Thing from Junction Four",
-  "room": 3.1,
-  "voiceIs": "Gary's dad, in a film Gary made. Sixties, Midlands. Reads his lines as if off a cereal packet. Flat and slow."
- },
  "film-cone-doris-ei3": {
   "tts": true,
   "model": "eleven_v3",
@@ -502,20 +446,6 @@
   "film": "The Thing from Junction Four",
   "room": 2.5,
   "voiceIs": "Gary's dad, in a film Gary made. Sixties, Midlands. Reads his lines as if off a cereal packet. Flat and slow."
- },
- "film-cone-monster-kzu": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "Charlie",
-   "George"
-  ],
-  "text": "[slow, booming, theatrical British monster] One more, Dad.",
-  "takes": 1,
-  "who": "MONSTER",
-  "film": "The Thing from Junction Four",
-  "room": 1.6,
-  "voiceIs": "Gary, about twenty, inside a traffic cone. A big, slow, booming monster for the announcements in capitals; when he forgets, a shy Midlands lad, muffled by the cone."
  },
  "film-cone-professor-4dy": {
   "tts": true,
@@ -643,20 +573,6 @@
   "room": 1.9,
   "voiceIs": "A 1950s general. Sixties, very deep, very short sentences, plummy, baffled."
  },
- "film-cone-brenda-ojs": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "Alice",
-   "Matilda"
-  ],
-  "text": "[brisk council officer, West Midlands] Have you got a permit for that?",
-  "takes": 1,
-  "who": "BRENDA",
-  "film": "The Thing from Junction Four",
-  "room": 2.9,
-  "voiceIs": "Brenda, from the council. Forties, West Midlands, brisk, kind underneath. She has a clipboard and a lot of these to get through."
- },
  "film-cone-monster-dzf": {
   "tts": true,
   "model": "eleven_v3",
@@ -754,20 +670,6 @@
   "film": "The Thing from Junction Four",
   "room": 1.2,
   "voiceIs": "Gary's dad, in a film Gary made. Sixties, Midlands. Reads his lines as if off a cereal packet. Flat and slow."
- },
- "film-tuesday-mrfenn-gcw": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "George",
-   "Daniel"
-  ],
-  "text": "[very slow, flat, quiet old man, strong Yorkshire accent] It said, between eight and six.",
-  "takes": 1,
-  "who": "MR FENN",
-  "film": "Tuesday",
-  "room": 2.9,
-  "voiceIs": "A man waiting in for a parcel. Seventy, Yorkshire, very slow, very quiet, no feeling at all. Leaves a gap before each line."
  },
  "film-tuesday-mrfenn-53u": {
   "tts": true,
@@ -909,20 +811,6 @@
   "room": 2.7,
   "voiceIs": "The courier, in every film. Late twenties, northern English, mild, polite, puzzled. Plain speech at an ordinary pace, never acting."
  },
- "film-tuesday-maud-8w4": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "Lily",
-   "Alice"
-  ],
-  "text": "[warm, wry older Yorkshire woman] There's only one Brannock, love.",
-  "takes": 1,
-  "who": "MAUD",
-  "film": "Tuesday",
-  "room": 3,
-  "voiceIs": "Maud from dispatch, as on the phone in the rest of the game. Sixties, Yorkshire, warm, wry, calls everybody love. Easy pace."
- },
  "film-tuesday-courier-202": {
   "tts": true,
   "model": "eleven_v3",
@@ -993,20 +881,6 @@
   "room": 2.1,
   "voiceIs": "A man waiting in for a parcel. Seventy, Yorkshire, very slow, very quiet, no feeling at all. Leaves a gap before each line."
  },
- "film-tuesday-mrsfenn-aq5": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "Alice",
-   "Lily"
-  ],
-  "text": "[bright, ordinary older woman, strong Yorkshire accent] They were out of semi-skimmed.",
-  "takes": 1,
-  "who": "MRS FENN",
-  "film": "Tuesday",
-  "room": 2.8,
-  "voiceIs": "His wife, back from the shop after some years. Seventy, Yorkshire, bright and ordinary, as if she had been ten minutes."
- },
  "film-tuesday-mrsfenn-y9q": {
   "tts": true,
   "model": "eleven_v3",
@@ -1020,20 +894,6 @@
   "film": "Tuesday",
   "room": 1.9,
   "voiceIs": "His wife, back from the shop after some years. Seventy, Yorkshire, bright and ordinary, as if she had been ten minutes."
- },
- "film-hamish-narrator-l35": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "George",
-   "Daniel"
-  ],
-  "text": "[hushed nature documentary narrator] The Highland cow. Nature's own roundabout.",
-  "takes": 1,
-  "who": "NARRATOR",
-  "film": "Hamish: A Road Movie",
-  "room": 3.7,
-  "voiceIs": "A nature programme narrator. Seventies, hushed, educated, full of wonder, slowly losing his patience. Unhurried."
  },
  "film-hamish-narrator-rvo": {
   "tts": true,
@@ -1118,20 +978,6 @@
   "film": "Hamish: A Road Movie",
   "room": 2.4,
   "voiceIs": "A nature programme narrator. Seventies, hushed, educated, full of wonder, slowly losing his patience. Unhurried."
- },
- "film-hamish-dog-4p8": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "Callum",
-   "Charlie"
-  ],
-  "text": "[firm, unimpressed Welshman] That's not a sheep.",
-  "takes": 1,
-  "who": "DOG",
-  "film": "Hamish: A Road Movie",
-  "room": 2,
-  "voiceIs": "A sheepdog. Welsh, middle-aged, one line, firm, a professional being asked to do something silly."
  },
  "film-hamish-narrator-6bj": {
   "tts": true,
@@ -1413,20 +1259,6 @@
   "room": 1.7,
   "voiceIs": "A nature programme narrator. Seventies, hushed, educated, full of wonder, slowly losing his patience. Unhurried."
  },
- "film-xmas-santa-z8i": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "Bill",
-   "Brian"
-  ],
-  "text": "[deep, jolly, West Country] Ah! My spark plug!",
-  "takes": 1,
-  "who": "SANTA",
-  "film": "One More Parcel",
-  "room": 1.9,
-  "voiceIs": "Father Christmas in a lay-by with a broken engine. Seventies, West Country, deep, jolly, a bit out of breath."
- },
  "film-xmas-courier-0li": {
   "tts": true,
   "model": "eleven_v3",
@@ -1693,20 +1525,6 @@
   "room": 3,
   "voiceIs": "Maud from dispatch, as on the phone in the rest of the game. Sixties, Yorkshire, warm, wry, calls everybody love. Easy pace."
  },
- "film-aldmoor-grand-wor": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "Daniel",
-   "George"
-  ],
-  "text": "[excited, rousing, plummy old British newsreel announcer] Aldmoor. Rolling hills, as far as the eye can see.",
-  "takes": 1,
-  "who": "GRAND",
-  "film": "Visit Aldmoor",
-  "room": 4.3,
-  "voiceIs": "The travelogue voice, from an old newsreel. Fifties, plummy, confident, refuses to notice the weather. Stately."
- },
  "film-aldmoor-grand-wui": {
   "tts": true,
   "model": "eleven_v3",
@@ -1781,8 +1599,8 @@
   "tts": true,
   "model": "eleven_v3",
   "voice": [
-   "Sarah",
-   "Alice"
+   "Alice",
+   "Lily"
   ],
   "text": "[crisp, exact, light Alpine accent] In Norvale, the train leaves at nine.",
   "takes": 1,
@@ -1795,8 +1613,8 @@
   "tts": true,
   "model": "eleven_v3",
   "voice": [
-   "Sarah",
-   "Alice"
+   "Alice",
+   "Lily"
   ],
   "text": "[crisp, exact, light Alpine accent] It has left.",
   "takes": 1,
@@ -1809,8 +1627,8 @@
   "tts": true,
   "model": "eleven_v3",
   "voice": [
-   "Sarah",
-   "Alice"
+   "Alice",
+   "Lily"
   ],
   "text": "[crisp, exact, light Alpine accent] Cows have right of way. They know this.",
   "takes": 1,
@@ -1823,8 +1641,8 @@
   "tts": true,
   "model": "eleven_v3",
   "voice": [
-   "Sarah",
-   "Alice"
+   "Alice",
+   "Lily"
   ],
   "text": "[crisp, exact, light Alpine accent] This is the cheese.",
   "takes": 1,
@@ -1837,8 +1655,8 @@
   "tts": true,
   "model": "eleven_v3",
   "voice": [
-   "Sarah",
-   "Alice"
+   "Alice",
+   "Lily"
   ],
   "text": "[crisp, exact, light Alpine accent] This is the cake. It is also the cheese.",
   "takes": 1,
@@ -1851,8 +1669,8 @@
   "tts": true,
   "model": "eleven_v3",
   "voice": [
-   "Sarah",
-   "Alice"
+   "Alice",
+   "Lily"
   ],
   "text": "[crisp, exact, light Alpine accent] There is another train at ten. You will be early.",
   "takes": 1,
@@ -1930,20 +1748,6 @@
   "film": "Visit Dalmalio",
   "room": 2.4,
   "voiceIs": "The Dalmalio voice. Fifties, warm Mediterranean accent, happy, has eaten. Slow and rolling."
- },
- "film-tortanya-tortanya-vmo": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "Charlotte",
-   "Lily"
-  ],
-  "text": "[warm, dignified storyteller, light East African accent] Tortanya. One town, one road, and the whole sky.",
-  "takes": 1,
-  "who": "TORTANYA",
-  "film": "Visit Tortanya",
-  "room": 4.2,
-  "voiceIs": "The Tortanya voice. A storyteller of about forty, warm East African English, dignified, amused, rich and measured."
  },
  "film-tortanya-tortanya-lh6": {
   "tts": true,
@@ -2056,20 +1860,6 @@
   "film": "Visit Altanuur",
   "room": 2.5,
   "voiceIs": "The Altanuur voice. Sixties, deep, a slight accent of the steppe, enormous silences. In no doubt and in no hurry."
- },
- "film-yunhai-yunhai-mg6": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "George",
-   "Daniel"
-  ],
-  "text": "[delighted, gentle, smiling old man, light Chinese accent] In Yunhai, nothing is in a hurry.",
-  "takes": 1,
-  "who": "YUNHAI",
-  "film": "Visit Yunhai",
-  "room": 3,
-  "voiceIs": "The Yunhai voice. Seventies, quiet, very gentle, a smile in it, a light accent that belongs nowhere real. Slow, with space round each word."
  },
  "film-yunhai-yunhai-7zu": {
   "tts": true,
@@ -2211,20 +2001,6 @@
   "room": 1.1,
   "voiceIs": "A local advert. Thirties, estuary English, SHOUTING every word right on top of the microphone. After Vee speaks: tiny, ashamed."
  },
- "film-ferry-captain-r3b": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "George",
-   "Daniel"
-  ],
-  "text": "[old sea captain, lilting Scottish Hebridean accent, almost singing] It goes to the island. It comes back again.",
-  "takes": 1,
-  "who": "CAPTAIN",
-  "film": "Advert: The Selkie Ferry",
-  "room": 3,
-  "voiceIs": "Captain of the Selkie ferry. Sixties, Orkney or Hebridean lilt. Half speaks, half sings a rhyme in waltz time, comfortable and salty."
- },
  "film-ferry-captain-zsx": {
   "tts": true,
   "model": "eleven_v3",
@@ -2280,20 +2056,6 @@
   "film": "Advert: The Selkie Ferry",
   "room": 2.5,
   "voiceIs": "Captain of the Selkie ferry. Sixties, Orkney or Hebridean lilt. Half speaks, half sings a rhyme in waltz time, comfortable and salty."
- },
- "film-noodle-hanlo-33g": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "Daniel",
-   "George"
-  ],
-  "text": "[exact, solemn, quietly proud, light Chinese accent] People ask me how long a noodle should be.",
-  "takes": 1,
-  "who": "HANLO",
-  "film": "Advert: The Long Answer",
-  "room": 3.7,
-  "voiceIs": "Hanlo of The Long Answer, a retired bridge inspector. Sixties, very light accent that can't be placed, exact, solemn, pleased with his work."
  },
  "film-noodle-hanlo-210": {
   "tts": true,
@@ -2770,20 +2532,6 @@
   "film": "Trailer: Junction Four 2, Contraflow",
   "room": 1.8,
   "voiceIs": "The trailer voice. Any age, all gravel, enormous, deadly serious whatever the words are. Slow."
- },
- "film-hush-flea-6cc": {
-  "tts": true,
-  "model": "eleven_v3",
-  "voice": [
-   "Charlie",
-   "George"
-  ],
-  "text": "[very excited, tiny, terribly posh British butler, showing off, theatrical] Welcome to The Royal Fleapit. I am the flea.",
-  "takes": 1,
-  "who": "FLEA",
-  "film": "A word from the management",
-  "room": 3.9,
-  "voiceIs": "The flea who manages the cinema. Tiny, high, posh, proud, quick. Think of a very small butler."
  },
  "film-hush-flea-a9r": {
   "tts": true,
