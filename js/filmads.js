@@ -229,11 +229,12 @@ function filmCard(N,d,from){const S=showing(N);return filmMake({id:'interval',ki
   score(E){fk.chords(E,.3,.46,'Cmaj7 A7 Dm7 G7 Em7 A7 Dm7 G7 Fmaj7 Fm C A7 Dm7 G7 C6 G7',4,'strum','organ',.055,{bv:.16,lo:57},d);for(let t=.3;t<d-.5;t+=.92)E.s(t+.46,'shaker',.10);let t=.3;const L='e5*1.5 g5*.5 b5*1.5 g5*.5 | a5*1.5 g5*.5 e5*2 | f5*1.5 a5*.5 c6*1.5 a5*.5 | b5*3 - | g5*1.5 b5*.5 d6*1.5 b5*.5 | c#6*1.5 b5*.5 a5*2 | f5 a5 g5 f5 | d5*3 - | c6*1.5 a5*.5 e5*2 | c6*1.5 g#5*.5 f5*2 | e5 g5 c6 g5 | a5*3 -'.split('|');for(const q of L){if(t>d-2.4)break;t=fk.tune(E,t,.46,q,N%2?'vibes':'flute',N%2?.18:.14,0,1);}}});}
 const _gaps=new Map();
 /* what fills the time before showing N: a list of [when it starts, what] */
-function filmGap(N){const K=N+showing(N).f.id+showing(N+1).f.id;let G=_gaps.get(K);if(G)return G;const A=showing(N-1).end,B=showing(N).T,land=FILM.filter(f=>f.land),oth=FILM.filter(f=>f.kind==='ad'&&!f.land&&!f.of),TRL=FILM.filter(f=>f.of&&f.of!==showing(N).f.id&&f.of!==showing(N).f.serial),m=(a,b)=>((a%b)+b)%b,gap=B-A,L=[];let left=gap-HUSH.dur;const
+function filmGap(N){const K=N+showing(N).f.id+showing(N+1).f.id;let G=_gaps.get(K);if(G)return G;const A=showing(N-1).end,B=showing(N).T,land=FILM.filter(f=>f.land),oth=FILM.filter(f=>f.kind==='ad'&&!f.land&&!f.of),TRL=FILM.filter(f=>f.of&&f.of!==showing(N).f.id&&f.of!==showing(N).f.serial),m=(a,b)=>((a%b)+b)%b,gap=B-A,L=[],hush=gap>HUSH.dur+3?HUSH.dur:0;   /* a film that runs long leaves the flea out */
+  let left=gap-hush;const
    want=[N%3?null:TRL[m(Math.floor(N/3),TRL.length)],land[m(N,land.length)],oth[m(N,oth.length)],filmTrailer(N+1),oth[m(N+4,oth.length)],land[m(N+3,land.length)],oth[m(N+7,oth.length)]];
   for(const f of want)if(f&&left-f.dur>=(left>50?16:18)&&!L.includes(f)){L.push(f);left-=f.dur;}
   /* one of each, and the trailer last */L.sort((a,b)=>(a.id==='next')-(b.id==='next'));if(L.length>2&&L[2].id!=='next'){const q=L[1];L[1]=L[0].land?q:L[0];}
-  G=[];let T=B-HUSH.dur-L.reduce((a,f)=>a+f.dur,0);G.push([A,filmCard(N,Math.max(.5,T-A),filmHHMM(T/40))]);for(const f of L){G.push([T,f]);T+=f.dur;}G.push([T,HUSH]);if(_gaps.size>6)_gaps.clear();_gaps.set(K,G);return G;}
+  G=[];let T=B-hush-L.reduce((a,f)=>a+f.dur,0);G.push([A,filmCard(N,Math.max(.5,T-A),filmHHMM(T/40))]);for(const f of L){G.push([T,f]);T+=f.dur;}if(hush)G.push([T,HUSH]);if(_gaps.size>6)_gaps.clear();_gaps.set(K,G);return G;}
 /* what's on at a moment of the shared clock: f, how far into it, and which showing it is, or is before. next is the showing to come */
 function filmAt(T){let N=filmN0(Math.floor(T/960)+1)-1;while(showing(N).T>T)N--;const S=showing(N);if(T<S.end)return{f:S.f,t:T-S.T,N,on:S,next:showing(N+1),key:N+'f'};
   const G=filmGap(N+1);let i=G.length-1;while(i&&G[i][0]>T)i--;return{f:G[i][1],t:T-G[i][0],N:N+1,on:null,next:showing(N+1),key:N+1+'g'};}
