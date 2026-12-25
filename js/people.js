@@ -45,7 +45,7 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
     if(aP.y>8.5&&aP.y<10.5&&fract(uTime*.23+f*3.7)>.972)p.z+=.014;   /* a blink */
     if(po>.5&&po<1.2){d=-.33;t*=.25;t-=.10;}if(po>2.5&&po<3.5)d-=.10+.10*sin(uTime*.5+f);rx(p,n,H,d+old*.10);ry(p,n,H,-t);}
   /* coat tails: over the lap when sitting, following the thighs when walking */
-  if(l<.5&&y0<.94){float k=smoothstep(.94,.70,y0);if(sit>.5){k=smoothstep(.97,.85,y0);if(p.z<.02){rx(p,n,vec3(0.,.94,-.02),1.50*k);p.x*=1.+.22*k;}else{p.y=mix(p.y,.87,k);p.x*=1.+.06*k;}}else{p.z*=1.+A*.42*k;p.z-=sign(p.x)*w*A*.07*k;}}
+  if(l<.5&&y0<.94){float k=smoothstep(.94,.70,y0);if(sit>.5){k=smoothstep(.885,.80,y0);if(p.z<.02){rx(p,n,vec3(0.,.92,-.02),1.50*k);p.y=mix(p.y,.92+max(p.y-.92,0.)*.74,k);p.x*=1.+.10*k;}else{p.y=mix(p.y,.845,k);p.z-=(.90-y0)*.9*k;}}else{p.z*=1.+A*.42*k;p.z-=sign(p.x)*w*A*.07*k;}}
   if(sit>.5&&po>1.2&&(l<4.5||l>8.5))rx(p,n,vec3(0.,.92,0.),-.24);
   if(l<4.5||l>8.5){float u=l>.5&&l<8.5?1.:smoothstep(1.0,1.35,y0);
     if(old>.5)rx(p,n,vec3(0.,1.02,0.),-.17*u*(1.-sit*.6));
@@ -146,7 +146,7 @@ const LINE_M=[[0,.071],[.4,.072],[.8,.060],[1.15,.030],[1.4,-.012],[1.7,-.004],[
 /* hair hanging down round the back and sides, inside and out; T: [y, half width, back depth, z of the middle], gap: how much face it leaves */
 function pkCurtain(b,T,gap,n,t,th,wave){for(const flip of[false,true]){const R=T.map(([y,w,d,z],j)=>{const r=[];for(let i=0;i<=n;i++){const a=gap+(i/n)*(Math.PI*2-2*gap),q=flip?-(th||.012):0,e=(i===0||i===n)?-(th||.012)*.5:0,wv=wave&&!flip?wave(i,j):0;r.push([Math.sin(a)*(w+q+e+wv),y,(z||0)-Math.cos(a)*(d+q+e+wv)]);}return r;});pkSheet(b,R,t,{open:true,flip});}}
 /* a peak: from the cap's front edge outwards, top and underside */
-function pkPeak(b,y,z0,w,len,drop,n,t,t2){for(const flip of[false,true])pkPatch(b,(u,v)=>{const a=u*1.15,q=1-v;return[Math.sin(a)*w,y-drop*q-.012*u*u*(.4+q)-(flip?.005:0),-z0*Math.cos(a)-len*q*Math.pow(Math.cos(a*1.2),.6)];},n,2,flip?t2:t,{flip});}
+function pkPeak(b,y,z0,w,len,drop,n,t,t2,tp){for(const flip of[false,true])pkPatch(b,(u,v)=>{const a=u*1.15,q=tp?(1-v)*Math.pow(Math.max(0,1-u*u*u*u),.7):1-v;return[Math.sin(a)*w,y-drop*q-.012*u*u*(.4+q)-(flip?.005:0),-z0*Math.cos(a)-len*q*Math.pow(Math.cos(a*1.2),.6)];},n,2,flip?t2:t,{flip});}
 /* a full-face helmet round the same head. Colours: K shell, S stripe, D dark, V visor */
 const HELMT=[[-.142,.074,.082,.070],[-.128,.094,.122,.092],[-.090,.108,.146,.116],[-.040,.117,.143,.134],[.015,.122,.137,.145],[.065,.118,.124,.142],[.105,.098,.098,.118],[.132,.064,.062,.078],[.146,.028,.027,.034],[.150,0,0,0]];
 function pkHelmet(b,n,K,S,D,V){const T=HELMT.map(r=>[r[0],r[1],r[2],r[3]]),on=(a,y,g)=>{const w=pkCol(T,1,y)+g,f=pkCol(T,2,y)+g,k=pkCol(T,3,y)+g;return[Math.sin(a)*w,y,-Math.cos(a)*(Math.cos(a)>0?f:k)];};
@@ -193,7 +193,7 @@ function bodyGeo(kind){
     for(const flip of[false,true])pkPatch(b,(u,v)=>{const y=lerp(.58,1.25,v),w=y<1.03?.92:lerp(.92,.60,smooth(1.03,1.14,y)),W=pkCol(AP,1,y)*w*u;return pkOn(AP,W,y,flip?.001:.004);},8,7,2,{flip});
     pkSheet(b,[[1.005,.170,.120,.118],[1.035,.171,.121,.119]].map(r=>pkRing(16,...r,0,0,.9)),2);for(const s of[-1,1])pkPatch(b,(u,v)=>on(s*lerp(.100,.076,v)+u*.009,lerp(1.24,1.44,v),.005),1,3,2);
     strip(-.050,.050,.93,1.0,.013,7,1);strip(.045,.095,1.17,1.195,.010,6,1);}
-  if(coat){b.s(0,7);pkSheet(b,[[1.425,.110,.082,.090],[1.487,.076,.070,.074],[1.478,.090,.084,.086],[1.425,.124,.094,.104]].map(([y,w,f,k])=>pkRing(16,y,w,f,k,0,.004,undefined,-.12)),7);
+  if(coat){b.s(0,7);pkSheet(b,[[1.425,.110,.082,.090],[1.487,.076,.070,.074],[1.478,.090,.084,.086],[1.430,.122,.086,.092]].map(([y,w,f,k])=>pkRing(16,y,w,f,k,0,.004,undefined,-.12)),7);
     for(const s of[-1,1])pkPatch(b,(u,v)=>{const y=lerp(1.19,1.42,v);return on(s*(.012+.050*Math.sin(Math.min(1,v*1.25)*1.57))+u*(.006+.026*v),y,.006);},2,4,7);
     strip(.014,.020,.62,1.19,.003,7,6);for(const y of[.80,.92,1.00,1.13])pkPatch(b,(u,v)=>on(.040+u*.008,y+v*.016,.004),1,1,5);strip(-.018,.018,1.042,1.088,.006,12,1);
     b.s(0,11,27);pkSheet(b,[[1.425,.088,.072,.084],[1.445,.104,.088,.094],[1.478,.098,.086,.090],[1.500,.078,.070,.076]].map(([y,w,f,k])=>pkRing(16,y,w,f,k,0,.004,undefined,-.06)),11);pkPatch(b,(u,v)=>on(.034+u*.024,lerp(1.16,1.44,v),.020),2,3,11);
@@ -216,24 +216,24 @@ function bodyGeo(kind){
   cap(10,fem?LINE_F:LINE_M,.005,.014,16,5,3);
   if(!fem&&!cop){b.s(9,3,2);pkPatch(b,(u,v)=>{const a=u*1.02,q=pkHead(-Math.PI/2+a*.92,lerp(.066,.112,v),.013);const h=.030*Math.pow(Math.max(0,1-u*u),.5)*Math.sin(Math.PI*Math.min(1,.18+v*.82));return[q[0],q[1]+h*.9,q[2]-h*.55*(1-v)];},6,4,3);
     cap(3,[[0,.060],[.8,.040],[1.3,.0],[1.7,.006],[2.2,-.045],[3.2,-.062]],.014,.026,16,5,3,(i,j)=>(i+j)%2?.007:-.006);}
-  if(fem||staff){b.s(9,3,4);const C=(T2,g,n)=>pkCurtain(b,T2,g,n,3,.014);C([[-.105,.078,.074,.020],[-.085,.090,.088,.020],[-.03,.092,.096,.014],[.035,.087,.100,.008],[.065,.076,.096,.004]],.95,12);
+  if(fem||staff){b.s(9,3,4);const C=(T2,g,n)=>pkCurtain(b,T2,g,n,3,.006);C([[-.105,.078,.074,.020],[-.085,.090,.088,.020],[-.03,.092,.096,.014],[.035,.087,.100,.008],[.065,.076,.096,.004]],.95,12);
     if(fem){b.s(9,3,5);C([[-.225,.060,.050,.062],[-.19,.078,.064,.056],[-.12,.088,.080,.034],[-.04,.090,.094,.018],[.035,.087,.100,.008],[.065,.076,.096,.004]],1.12,12);
-      b.s(9,3,6);pkSheet(b,[[-.165,.004,.004,.128],[-.13,.017,.015,.137],[-.07,.024,.021,.146],[0,.022,.020,.142],[.036,.015,.014,.124],[.052,.004,.004,.108]].map(([y,w,d,z])=>pkRing(8,y,w,d,d,0,z)),3);
+      b.s(9,3,6);pkSheet(b,[[-.165,.004,.004,.112],[-.13,.017,.015,.120],[-.07,.024,.021,.128],[0,.022,.020,.126],[.036,.017,.016,.112],[.056,.006,.006,.096]].map(([y,w,d,z])=>pkRing(8,y,w,d,d,0,z)),3);
       /* a fringe goes with the bob and the bun */
       for(const o of[4,7]){b.s(9,3,o);pkPatch(b,(u,v)=>{const a=-Math.PI/2+u*.86;return pkHead(a,lerp(.036+.003*Math.cos(u*5),.090,v),lerp(.0105,.0155,v));},8,2,3);}}
     b.s(9,3,7);pkBall(b,0,.088,.082,.040,.036,.038,8,6,3);}
   /* hats: 1 woolly, 2 cap with a peak */
   if(!cop&&!staff){b.s(9,11,11);const L=[[0,.040],[1.57,.018],[3.2,-.010]];pkCap(b,L,.0135,.024,16,4,11);pkSheet(b,[[0,.012],[.004,.024],[.030,.027],[.037,.018]].map(([h,g])=>{const r=[];for(let i=0;i<=16;i++){const a=(i%16)/16*6.28319;r.push(pkHead(a,pkLin(pkAng(a),L)+h,g));}return r;}),7);
-    if(!fem){b.s(9,11,12);pkCap(b,[[0,.054],[1.57,.036],[3.2,.012]],.014,.021,16,4,11);b.s(9,11,12);pkPeak(b,.060,.098,.080,.062,.012,6,11,5);}
+    if(!fem){b.s(9,11,12);pkCap(b,[[0,.054],[1.57,.036],[3.2,.012]],.014,.021,16,4,11);b.s(9,11,12);pkPeak(b,.068,.096,.074,.064,.012,10,11,5,1);}
     else{b.s(9,11,12);pkSheet(b,[[.050,.078,.092,.100],[.052,.088,.102,.110],[.074,.112,.110,.128],[.100,.108,.100,.124],[.128,.060,.052,.070],[.134,0,0,0]].map(([y,w,f,k])=>pkRing(14,y,w,f,k,0,.004)),11);}}
   if(cop){b.s(9,17);const g=.014,band=(y,q)=>{const r=[];for(let i=0;i<=24;i++)r.push(pkHead((i%24)/24*6.28319,y,q));return r.map(p=>[p[0],y+.010*(-p[2]/.1),p[2]]);};
     pkSheet(b,[band(.034,-.002),band(.034,g),band(.072,g+.003)],5);const B0=band(.040,g+.0015),B1=band(.053,g+.0025),B2=band(.066,g+.0035);
     for(let i=0;i<24;i++)for(let j=0;j<2;j++){const lo=j?B1:B0,hi=j?B2:B1;pkSheet(b,[[lo[i],lo[i+1]],[hi[i],hi[i+1]]],(i+j)%2?18:17,{open:true});}
     const cr=(y,w,f,k)=>pkRing(24,y,w,f,k).map(p=>[p[0],p[1]-.12*p[2]+(p[2]<0?-.22*p[2]*Math.max(0,1-Math.abs(p[0])/.12)*(y>.09?1:0):0),p[2]]);
     pkSheet(b,[band(.070,g+.002),cr(.097,.121,.130,.127),cr(.107,.124,.133,.130),cr(.117,.116,.124,.122),cr(.131,.066,.070,.070),cr(.1375,0,0,0)],17);
-    pkPeak(b,.061,.101,.084,.044,.020,8,5,5);{const q=band(.080,g+.012)[18];pkBall(b,0,.090,q[2]-.010,.014,.017,.006,8,5,12);}}
+    pkPeak(b,.063,.100,.079,.045,.020,10,5,5,1);{const q=band(.080,g+.012)[18];pkBall(b,0,.090,q[2]-.010,.014,.017,.006,8,5,12);}}
   /* glasses, beard */
-  if(!cop){b.s(9,5,20);for(const s of[-1,1]){pkSheet(b,[0,1].map(q=>{const r=[];for(let i=0;i<=10;i++){const a=-i/10*6.28319,R=q?.0165:.0200;r.push(pkFace(s*.0315+Math.cos(a)*R*1.08,.002+Math.sin(a)*R*.92,.0125));}return r;}),5);pkPatch(b,(u,v)=>{const q=(u*s+1)/2;return[s*(.0525+.026*Math.sqrt(q)),.0045+v*.004+.001,lerp(-.080,.002,q)-.002];},3,1,5);}pkPatch(b,(u,v)=>pkFace(u*.012,.004+v*.004,.0125+.002*(1-u*u)),2,1,5);}
+  if(!cop){b.s(9,5,20);for(const s of[-1,1]){pkSheet(b,[0,1].map(q=>{const r=[];for(let i=0;i<=10;i++){const a=-i/10*6.28319,R=q?.0165:.0200;const x=s*.0315+Math.cos(a)*R*1.08;r.push([x,.002+Math.sin(a)*R*.92,-.1050+.46*Math.abs(x)]);}return r;}),5,{flip:true});pkPatch(b,(u,v)=>{const q=(u*s+1)/2;return[s*(.0525+.026*Math.sqrt(q)),.0045+v*.004+.001,lerp(-.080,.002,q)-(1-q)*.001];},3,1,5);}pkPatch(b,(u,v)=>[u*.012,.004+v*.004,-.1000-.0020*(1-u*u)],2,1,5);}
   if(!fem&&!cop){b.s(9,3,21);pkPatch(b,(u,v)=>{const A=u*1.50,y1=pkLin(Math.abs(A),[[0,-.0715],[.24,-.0720],[.42,-.052],[.8,-.044],[1.2,-.018],[1.5,.012]]),q=pkHead(-Math.PI/2+A,lerp(-.114,y1,v),v>.99?.001:.0085);return v<.01?[q[0],q[1]-.004,q[2]]:q;},12,3,3);pkPatch(b,(u,v)=>pkFace(u*.027,-.0560-.007*u*u+(v-.5)*.0105*(1-.6*u*u),v===.5?.0075:.002),6,2,3);}
   delete b.v;return b.build();
 }

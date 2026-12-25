@@ -69,8 +69,8 @@ function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=jktOf(look),Q=T
     pkPatch(p,(u,v)=>[u*.044*b*Math.pow(Math.max(0,1-Math.pow(Math.abs(v*2-1),5)),.6),-.0995,lerp(-.172*(b+1)/2,.060,v)],4,8,C_LEA2,{flip:true});
     /* stitched toe cap */
     pkPatch(p,(u,v)=>{const a=u*1.1;return[Math.sin(a)*.040*b,lerp(-.066,-.036,v),(-.055-lerp(.120,.090,v)*Math.pow(Math.cos(a),.7))*(b+1)/2];},8,1,Q.esp?Q.esp[1]:C_LEA2);}
-  if(k==='pelvis'){const h=B.hip*(Q.skirt?.95:1),P=[[-.135,.045,.055,.05],[-.105,.110,.095,.085],[-.055,.162,.122,.120],[.0,.170,.124,.128],[.066,f?.160:.158,.112,.114],[.070,f?.164:.163,.117,.119],[.100,f?.160:.161,.115,.117],[.12,.150,.106,.108]].map(r=>r[0]<.05?[r[0],r[1]*h,r[2],r[3]*(f?1.03:1)]:f||Q.skirt?[r[0],r[1]*.80,r[2]*.80,r[3]*.80]:r);
-    const R=stRows(P,Q.sg?stSteps(-.10,.06,.022):[]);stPat(p,R.map(r=>pkRing(Q.sg?32:20,r[0],r[1],r[2],r[3],0,.004,.92)),(x,y,z,A)=>y>(Q.skirt?-.9:.068)?Q.belt||C_LEA:T1(-y,x,z,A));if(!f&&!Q.skirt)p.cbox(0,.085,-.115,.048,.034,.012,Q.buckle||new THREE.Color(.75,.62,.3),true);}
+  if(k==='pelvis'){const h=B.hip*(Q.skirt?.95:1),P=[[-.135,.045,.055,.05],[-.105,.110,.095,.085],[-.055,.162,.122,.120],[.0,.170,.124,.128],[.066,f?.160:.158,.112,.114],[.070,f?.164:.163,.117,.119],[.100,f?.160:.161,.115,.117],[.12,.150,.106,.108]].map(r=>r[0]<.05?[r[0],r[1]*h,r[2],r[3]*(f?1.03:1)]:f||Q.skirt||J.puff?[r[0],r[1]*.80,r[2]*.80,r[3]*.80]:r);
+    const R=stRows(P,Q.sg?stSteps(-.10,.06,.022):[]);stPat(p,R.map(r=>pkRing(Q.sg?32:20,r[0],r[1],r[2],r[3],0,.004,.92)),(x,y,z,A)=>y>(Q.skirt?-.9:.068)?Q.belt||C_LEA:T1(-y,x,z,A));if(!f&&!Q.skirt&&!J.puff)p.cbox(0,.085,-.115,.048,.034,.012,Q.buckle||new THREE.Color(.75,.62,.3),true);}
   if(k==='torso'){ /* origin at the hips; shoulders .405 up */
     let R=stRows(TJ,(J.ty||[]).concat(J.puff?stSteps(-.02,.42,.0085):[]));if(J.puff)R=R.map(r=>{const q=r[0]>0&&r[0]<.42?J.puff*(Math.abs(Math.sin(r[0]/.062*Math.PI))-.9):0;return[r[0],r[1]+q,r[2]+q,r[3]+q,r[4]];});
     stPat(p,R.map(r=>pkRing(J.nt||J.sg&&J.sg*2||28,r[0],r[1],r[2],r[3],0,0,r[4])),(x,y,z,A)=>y<.010&&J.rib!==0?J.hem||J.r:J.t(x,y,z,A)||k1);
@@ -83,7 +83,7 @@ function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=jktOf(look),Q=T
     else ring([[.436,.100,.078,.088],[.480,.082,.072,.078],[.506,.075,.068,.074],[.503,.067,.060,.066],[.470,.062,.055,.062],[.44,.02,.02,.02]],[J.c[0],J.c[0],J.c[1],J.c[1],J.c[1]]);
     winterTorso(p,J,look,on,ring,f);if(look[10])winterScarf(p,look,on,f);
     /* fastenings: a zip in its placket, a zip across the chest, or buttons */
-    if(J.z==='zip'){line(0,0,-.040,.446,.0020,J.pl||dk,.0165,18);line(0,0,-.038,.446,.0045,MET,.0042,18);for(const s of[-1,1])line(s*.0165,s*.0165,-.040,.446,.0040,dk,.0011,18);p.cbox(0,.418,on(0,.418,.008)[2],.010,.024,.004,J.c[1],true);}
+    if(J.z==='zip'){line(0,0,-.040,.446,.0020,J.pl||dk,.0165,18);line(0,0,-.038,.446,.0045,MET,.0042,18);for(const s of[-1,1])line(s*.0165,s*.0165,-.040,.446,.0040,dk,.0011,18);p.cbox(0,.414,on(0,.414,.0045)[2],.010,.024,.004,J.c[1],true);}
     if(J.z==='cross'){pkPatch(p,(u,v)=>{const y=lerp(-.04,.44,v),c=-lerp(.018,.092,smooth(.05,.36,y));return on(c+u*.0045,y,.0052);},1,18,MET);
       /* wide lapels, turned back */
       for(const s of[-1,1])for(const[o,t]of[[.0085,dk]])pkPatch(p,(u,v)=>{const y=lerp(.235,.440,v),w=lerp(.004,.040,Math.sin(Math.min(1,v*1.18)*1.9)),c=s*lerp(s<0?.090:.030,.052,v);return on(c+u*w,y,o);},4,8,t);
@@ -187,7 +187,7 @@ function headGeo(look,capC,mode){const fem=look[0]===1,cut=CUTS[look[5]].k,hue=H
   /* warm cheeks and ears */
   {const P=p.p,C=p.c;for(let i=0;i<p.k;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(Math.abs(C[i*3]-C_SKIN.r)>.001)continue;const q=z<0?_g2((Math.abs(x)-.043)/.017)*_g2((y+.028)/.016):0,e=Math.abs(x)>.078?.7:0,n=_g2(x/.012)*_g2((y+.032)/.012)*(z<-.09?.7:0),m=Math.min(1,q+e+n)*.9;C[i*3]*=1+.05*m;C[i*3+1]*=1-.15*m;C[i*3+2]*=1-.16*m;}}
   /* neck, down into the collar */
-  cLimb(p,[[-.062,.044,.036,.044,.004],[-.10,.046,.043,.050,.006],[-.15,.049,.048,.055,.008],[-.215,.058,.054,.064,.010]].map(r=>fem?[r[0],r[1]*.90,r[2]*.92,r[3]*.93,r[4],1]:r),16,[shade,C_SKIN,C_SKIN]);
+  cLimb(p,[[-.062,.044,.036,.044,.004],[-.10,.046,.043,.050,.006],[-.15,.049,.048,.055,.008],[-.215,.058,.054,.064,.010]].map(r=>fem?[r[0],r[1]*.90,r[2]*.92,r[3]*.93,r[4],1]:r),16,[(x,y,z)=>shade.clone().lerp(C_SKIN,smooth(-.035,.02,z)),C_SKIN,C_SKIN]);
   beardOn(p,look[7],H,jaw);
   hairOn(p,cut,H,fem,mode);if(look[13]&&(mode!=='lid'||HELMETS[look[4]].bubble))specsOn(p,look,jaw);
   if(look[8]>1&&mode!=='lid')winterHat(p,look);else
@@ -200,10 +200,10 @@ function headGeo(look,capC,mode){const fem=look[0]===1,cut=CUTS[look[5]].k,hue=H
 function beardOn(p,b,H,jaw){if(!b)return;const M=(t,q)=>C_SKIN.clone().lerp(t,q),
   beard=(A1,g,t,top,low)=>pkPatch(p,(u,v)=>{const A=u*A1,y1=pkLin(Math.abs(A),top||[[0,-.0715],[.24,-.0720],[.42,-.052],[.8,-.044],[1.2,-.018],[1.5,.012]]),q=pkHead(-Math.PI/2+A,lerp(-.114,y1,v),v>.99?.0008:g*(v<.15?.8:1),jaw);return v<.01?[q[0]*.8,q[1]-(low||.004),q[2]*.9]:q;},24,5,t),
   tash=(w,g,t,h,droop)=>pkPatch(p,(u,v)=>pkFace(u*w,-.0555-(droop||.006)*u*u+(v-.5)*(h||.0105)*(1-.6*u*u),v===.5?g:.0022,jaw),10,2,t);
-  if(b===1){const t=M(H,.34);beard(1.5,.0011,t);tash(.029,.0030,t);}
+  if(b===1){const t=(x,y,z)=>M(H,.34*(1-smooth(-.040,.004,z)));beard(1.5,.0011,t);tash(.029,.0030,M(H,.34));}   /* thins out towards the ears */
   if(b===2)tash(.032,.0085,H,.0135,.010);
   if(b===3){beard(1.5,.0065,H);tash(.028,.0070,H);}
-  if(b===4){beard(1.5,.0140,H,null,.030);pkBall(p,0,-.106,-.052,.050,.044,.040,16,10,H);tash(.033,.0105,H,.014,.010);}
+  if(b===4){beard(1.5,.0140,H,null,.010);pkSheet(p,[[-.166,0,0,-.074],[-.164,.013,.012,-.074],[-.153,.030,.023,-.071],[-.135,.0435,.034,-.066],[-.113,.0510,.042,-.060],[-.092,.0530,.046,-.054],[-.070,.0500,.044,-.050]].map(([y,w,d,z],j)=>pkRing(20,y,w*(jaw<1?.95:1),d,d*.9,0,z).map((q,i)=>j>1?[q[0]+.0013*Math.sin(i*2.51+j*1.9),q[1],q[2]+.0013*Math.sin(i*3.1+j)]:q)),H);tash(.033,.0105,H,.014,.010);}
   if(b===5){beard(.40,.0090,H,[[0,-.0715],[.24,-.0720],[.36,-.058],[.40,-.058]],.012);tash(.027,.0070,H);}
   if(b>5){winterBeard(p,b,H,jaw,beard,tash);natBeard(p,b,H,jaw,beard,tash);}}
 /* hair by the name of the cut; how much shows depends on what's on top of it */
@@ -223,7 +223,7 @@ function hairOn(p,cut,H,fem,mode){const bare=mode==='bare',lid=mode==='lid',L=fe
   const ball=(cy,cz,rx,ry,rz,el,b,n,m)=>{const R=[];for(let j=-1;j<=m;j++){const r=[];for(let i=0;i<=n;i++){const a=(i%n)/n*6.28319,A=pkAng(a),e0=pkLin(A,el),v=Math.max(0,j)/m,e=lerp(e0,1.5708,v),k=(j<0?.80:lerp(.90,1,smooth(0,.16,v)))*(1+(j>0&&j<m?b(i%n,j):0));r.push([Math.cos(a)*Math.cos(e)*rx*k,cy+Math.sin(e)*ry*k,cz+Math.sin(a)*Math.cos(e)*rz*k]);}R.push(r);}pkSheet(p,R,H);};
   if(winterHair(p,cut,{top,fringe,cur,bump,H,H2,H3,bare,lid,F,L,fem})||natHair(p,cut,{top,fringe,cur,bump,H,H2,H3,bare,lid,F,L,fem}))return;
   if(cut==='afro'){if(bare){top(.004,.010);ball(.048,.012,.121,.118,.121,[[0,.25],[.50,.20],[.85,-.06],[1.15,-.48],[1.6,-.74],[3.2,-.95]],(i,j)=>.085*(vnoise(i*7.3+j*3.1,j*5.7-i*2.9)-.5)+.035*Math.sin(i*2.9+j*3.7),48,22);}else if(!lid){top(.005,.0125);cur([[-.075,.080,.078,.022],[-.055,.104,.102,.022],[-.02,.116,.116,.020],[.018,.108,.112,.016],[.045,.088,.098,.008]],1.05,(i,j)=>.0045*Math.sin(i*2.9+j*2.1),.030);}return;}
-  if(cut==='pixie'){top(.0060,.0190,bump(.0020));fringe(1.05,u=>lerp(.026,.058,smooth(-.9,.7,u))+.003*Math.sin(u*13),.0085,.0180);for(const s of[-1,1])if(!lid)pkPatch(p,(u,v)=>pkHead(s>0?-.42+u*.17:Math.PI+.42+u*.17,lerp(-.034+.010*Math.abs(u),.05,v),lerp(.0035,.0110,v)),4,5,H);return;}
+  if(cut==='pixie'){top(.0060,.0190,bump(.0020));fringe(1.05,u=>lerp(.026,.058,smooth(-.9,.7,u))+.003*Math.sin(u*13),.0085,.0180);for(const s of[-1,1])if(!lid)pkPatch(p,(u,v)=>pkHead(s>0?-.42+u*.17:Math.PI+.42+u*.17,lerp(-.036+.034*u*u,.05,v),lerp(.0025,.0110,v)),4,5,H);return;}
   if(cut==='curls'){top(.008,bare?.0265:.0125,(i,j)=>.002*Math.sin(i*2.1+j*1.1));const lo=stRows([[-.200,.090,.068,.050],[-.150,.110,.090,.040],[-.095,.113,.103,.028],[-.03,.110,.110,.018],[.030,.098,.110,.010],[.070,.080,.098,.004]],bare?[]:stSteps(-.19,.06,.018)),W=(i,j)=>.0100*Math.sin(i*2.1+j*1.25)*Math.sin(i*.9+1);
     cur(bare?stRows(lo,stSteps(-.19,.02,.016)):lo,1.04,W,.022,.027);
     /* the ends, in ringlets */
@@ -231,17 +231,17 @@ function hairOn(p,cut,H,fem,mode){const bare=mode==='bare',lid=mode==='lid',L=fe
     fringe(1.10,u=>lerp(.030,.060,_g2((u+.15)/.35))+.004*Math.sin(u*14),.010,.0235);return;}
   if(cut==='mullet'){top(.0050,.0200,bump(.0022));fringe(.9,u=>.052+.004*Math.sin(u*12),.0070,.0190);cur([[-.200,.052,.040,.066],[-.185,.066,.052,.064],[-.13,.072,.064,.048],[-.075,.072,.076,.030],[-.02,.074,.088,.012],[.03,.066,.094,.004]],1.95,(i,j)=>(j<4?.004:0)*Math.sin(i*2.4+j));return;}
   if(cut==='bun'){top(.0045,.0115,(i,j)=>.0009*Math.sin(i*3));fringe(1.0,u=>.066,.0060,.0105,.09);if(bare||lid&&0)for(const[x,y,z,r]of[[0,.142,.034,.040]]){pkSheet(p,[[-.026,.020],[-.020,.030],[-.008,.0385],[.006,.0400],[.020,.0325],[.029,.019],[.033,0]].map(([h,w],j)=>{const l=[];for(let i=0;i<=20;i++){const a=(i%20)/20*6.28319,q=w+(j<6?.0020*Math.sin(i*.94*3+j*1.2):0);l.push([x+Math.cos(a)*q,y+h,z+Math.sin(a)*q]);}return l;}),H);pkSheet(p,[[-.024,.0245],[-.016,.0300]].map(([h,w])=>pkRing(16,y+h,w,w,w,0,z)),C_ORG);}
-    else if(!lid)pkBall(p,0,-.028,.104,.030,.028,.026,12,8,H);for(const s of[-1,1])if(!lid)pkSheet(p,[[-.060,.0015,.0015],[-.03,.0045,.0040],[.005,.0065,.0055],[.035,.005,.004]].map(([y,w,d],j)=>pkRing(8,y,w,d,d,s*(.0755+.003*Math.sin(j*2)),-.028)),H);return;}
+    else if(!lid)pkBall(p,0,-.028,.104,.030,.028,.026,12,8,H);if(!lid)nsWisp(p,.066,.0060,H,fem);return;}
   if(cut==='plaits'){top(.0050,.0130,(i,j)=>.0008*Math.sin(i*3));fringe(1.12,u=>lerp(.066,.018,Math.min(1,Math.abs(u)*1.02)),.0075,.0120,.104);
-    for(const s of[-1,1]){const at=lid?v=>[s*lerp(.050,.086,smooth(0,.4,v)),lerp(-.122,-.262,v),lerp(.040,-.052,smooth(.05,.75,v))]:v=>[s*lerp(.082,.092,Math.sin(v*1.6)),lerp(-.012,-.262,v),lerp(.022,-.052,smooth(.05,.75,v))];for(let k=0;k<11;k++){const v=k/11,c=at(v),r=.0165*(1-.42*v);pkBall(p,c[0]+s*(k%2?.0040:-.0040),c[1],c[2],r,.0165,r*.92,10,6,k%2?H:H2);}const e=at(1.0);pkTube(p,at(.965),[e[0],e[1]-.004,e[2]],.0100,.0100,10,C_ORG);pkSheet(p,[[-.048,.002],[-.030,.011],[-.012,.012],[0,.0085]].map(([y,w])=>pkRing(10,e[1]+y,w,w,w,e[0],e[2])),H);}return;}
+    for(const s of[-1,1]){const at=lid?v=>[s*lerp(.050,.086,smooth(0,.4,v)),lerp(-.122,-.262,v),lerp(.040,-.052,smooth(.05,.75,v))]:v=>[s*lerp(.082,.092,Math.sin(v*1.6)),lerp(-.012,-.262,v),lerp(.022,-.052,smooth(.05,.75,v))];nsBraid(p,at,21,v=>.0190*(1-.40*v),H,H2);const e=at(1.0);pkTube(p,at(.965),[e[0],e[1]-.004,e[2]],.0100,.0100,10,C_ORG);pkSheet(p,[[-.048,.002],[-.030,.011],[-.012,.012],[0,.0085]].map(([y,w])=>pkRing(10,e[1]+y,w,w,w,e[0],e[2])),H);}return;}
   /* the long ones: parted, swept to either side */
   top(.0050,bare?cut==='tail'?.0125:.0162:.0125,bump(cut==='wavy'?.0012:cut==='straight'||cut==='bob'?.0004:.0010));
   fringe(1.15,u=>lerp(.066,.022,Math.min(1,Math.abs(u-.25)*1.05)),.0085,.0185);
   if(cut==='wavy')cur([[-.245,.066,.048,.058],[-.215,.088,.064,.054],[-.15,.097,.078,.042],[-.085,.092,.088,.026],[-.02,.093,.096,.014],[.035,.087,.100,.008],[.070,.074,.094,.004]],1.02,(i,j)=>.0065*Math.sin(j*2.1+i*.7)*(j<6?1:0));
   if(cut==='straight')cur([[-.270,.074,.046,.062],[-.262,.082,.054,.062],[-.18,.090,.066,.052],[-.10,.089,.082,.030],[-.02,.089,.093,.014],[.035,.086,.099,.008],[.070,.074,.094,.004]],1.10,(i,j)=>.0016*Math.sin(i*2.9));
   if(cut==='bob')cur([[-.118,.070,.066,.024],[-.108,.090,.086,.022],[-.06,.096,.099,.014],[0,.092,.101,.010],[.040,.086,.099,.008],[.070,.074,.094,.004]],.90,(i,j)=>.0014*Math.sin(i*2.9));
-  if(cut==='tail'){pkSheet(p,[[-.255,.003,.003,.122],[-.225,.016,.013,.130],[-.16,.027,.022,.142],[-.09,.030,.026,.150],[-.03,.026,.024,.146],[.004,.018,.017,.132],[.018,.014,.013,.118]].map(([y,w,d,z],j)=>pkRing(12,y,w,d,d,.006*Math.sin(j*1.9),z)),H);pkSheet(p,[[.000,.021,.019],[.014,.0195,.018]].map(([y,w,d])=>pkRing(12,y,w,d,d,0,.128)),C_ORG);
-    for(const s of[-1,1])pkSheet(p,[[-.092,.002,.002],[-.06,.0055,.0045],[-.01,.0075,.006],[.030,.006,.005]].map(([y,w,d],j)=>pkRing(8,y,w,d,d,s*(.0745+.004*Math.sin(j*2)),-.030)),H);}}
+  if(cut==='tail'){pkSheet(p,[[-.255,.003,.003,.112],[-.225,.016,.013,.118],[-.16,.027,.022,.128],[-.09,.030,.026,.135],[-.03,.026,.024,.131],[.004,.019,.018,.117],[.022,.017,.016,.100]].map(([y,w,d,z],j)=>pkRing(12,y,w,d,d,.006*Math.sin(j*1.9),z)),H);pkSheet(p,[[.000,.0225,.0205],[.014,.0215,.0200]].map(([y,w,d])=>pkRing(12,y,w,d,d,0,.1165-y*.9)),C_ORG);
+    nsWisp(p,lid?.110:.092,.0060,H,fem);}}
 
 /* everything for one look. fp: your own body in first person, with no head on it */
 const helmMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x777777,shininess:70,side:THREE.DoubleSide}),{key:'helm',beam:false,uniforms:ROOMLIT,frag:ROOM_DECL,emissive:BEAM_SOFT+ROOM_SOFT}),bubbleMat=new THREE.MeshPhongMaterial({color:0xffb850,specular:0xffffff,shininess:90,transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false});
