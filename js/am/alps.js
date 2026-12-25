@@ -18,14 +18,18 @@ const ST_E=[-.7,.35,1.3,2.1,3.1,5,7.5,10,12.5,15.2,18,21.5,25,28.5,32,34];
    Were they to stop short, you'd look down between them on to the big squares, which lie a metre or two lower beside every road */
 function stripReach(x,z,nx,nz,half,max){if(!NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C))))return max;
   /* is something else nearer, e metres out? Past the end of a road there's no strip to meet */
-  const past=e=>{const px=x+nx*(half+e),pz=z+nz*(half+e),L=NVG.get(nvKey(Math.floor(px/NV_C),Math.floor(pz/NV_C)));if(!L)return false;for(let k=0;k<L.length;k++){const s=L[k];if(s.tun||s.br)continue;let t=((px-s.ax)*s.dx+(pz-s.az)*s.dz)/s.l2;if(t<0&&!s.j0||t>1&&!s.j1)continue;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-px,ez=s.az+t*s.dz-pz;if(Math.sqrt(ex*ex+ez*ez)-s.half<e-.5)return true;}return false;};
+  const past=e=>{const px=x+nx*(half+e),pz=z+nz*(half+e),L=NVG.get(nvKey(Math.floor(px/NV_C),Math.floor(pz/NV_C)));if(!L)return false;for(let k=0;k<L.length;k++){const s=L[k];if(s.tun||s.br)continue;let t=((px-s.ax)*s.dx+(pz-s.az)*s.dz)/s.l2;if(t<0&&!s.j0||t>1&&!s.j1)continue;t=t<0?0:t>1?1:t;if((t===0||t===1)&&Math.abs(s.ax+t*s.dx-x)+Math.abs(s.az+t*s.dz-z)<1.2)continue;const ex=s.ax+t*s.dx-px,ez=s.az+t*s.dz-pz;if(Math.sqrt(ex*ex+ez*ez)-s.half<e-.5)return true;}return false;};
   /* and exactly where that begins, and a little further, so the two strips overlap and no gap's left between them at a street corner or in the bends */
   for(let e=2;e<=max;e+=3)if(past(e)){let a=Math.max(-.7,e-3),b=e;for(let k=0;k<5;k++){const m=(a+b)/2;past(m)?b=m:a=m;}return Math.min(max,a+(a>3?.9:.3));}
   return max;}
 TILE_HOOKS.push({*build(ti,tj){const L=NVR_AT.get(ti+','+tj);if(!L)return null;const pos=[],col=[],aF=[],idx=[],ox=ti*TILE,oz=tj*TILE,N=ST_E.length;
+  /* its outer edge goes over bit by bit to the height of the big squares as they're drawn, so it slides in under them and doesn't stand out in steps */
+  const QH=new Map(),node=(i,j)=>{const k=i*65536+j;let h=QH.get(k);if(h===undefined)QH.set(k,h=tileH(i*12.5,j*12.5,12.5));return h;},
+    big=(x,z)=>{const u=x/12.5,v=z/12.5,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j;return a+b<1?node(i,j)*(1-a-b)+node(i+1,j)*a+node(i,j+1)*b:node(i+1,j+1)*(a+b-1)+node(i,j+1)*(1-a)+node(i+1,j)*(1-b);},
+    out=(x,z,h,e)=>e>15&&z<NV_Z-15?h+clamp(big(x,z)+.03-h,-.7,.7)*smooth(15,28.5,e):h;   /* never far from where your feet are */
   /* one row of corners across each side of the road at every sample, shared by the pieces either side of it */
   const rows=new Map(),row=(q,i,s)=>{const k=i*2+(s>0?1:0);let M=rows.get(q.P);if(!M)rows.set(q.P,M=new Map());if(M.has(k))return M.get(k);const p=q.P[i],nx=-p.tz*s,nz=p.tx*s,R=stripReach(p.x,p.z,nx,nz,q.half,34),b=pos.length/3;
-    for(let n=0;n<N;n++){const e=Math.min(ST_E[n],R),x=p.x+nx*(q.half+e),z=p.z+nz*(q.half+e);let h=n===0?p.y-.05:groundH(x,z)-nvFine(x,z,5)-(nvTrail&&TR.dist(x,z)<27?.6:0);if(q.rail&&n<2)h=p.y-.24;if(n===N-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);
+    for(let n=0;n<N;n++){const e=Math.min(ST_E[n],R),x=p.x+nx*(q.half+e),z=p.z+nz*(q.half+e);let h=n===0?p.y-.05:groundH(x,z)-nvFine(x,z,5)-(nvTrail&&TR.dist(x,z)<27?.6:0);if(q.rail&&n<2)h=p.y-.24;if(R>=32){h=out(x,z,h,e);if(n===N-1)h-=1.6;}pos.push(x-ox,h,z-oz);
       if(z<NV_Z){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,0);col.push(c.r,c.g,c.b);aF.push(0);}}
     M.set(k,b);return b;};
   const fill=stripFill(pos,idx,[[col,3],[aF,1]],ox,oz,N,(x,z)=>groundH(x,z)-nvFine(x,z,5));
@@ -33,7 +37,7 @@ TILE_HOOKS.push({*build(ti,tj){const L=NVR_AT.get(ti+','+tj);if(!L)return null;c
     /* where a road stops, or leaves the ground for a viaduct, the strip carries on round its end */
     for(const o of[-1,1]){const j=o>0?q.i:q.i-1,p=q.P[j],m=q.P[j+o],K=10,W=N+3;if(!q.r&&!q.rail||(m?!(p.br&&m.br):PORTALS.some(t=>Math.hypot(t.x-p.x,t.z-p.z)<3)))continue;const b=pos.length/3;
       for(let k=0;k<=K;k++){const a=k/K*Math.PI,c=Math.cos(a),n=Math.sin(a)*o,dx=-p.tz*c+p.tx*n,dz=p.tx*c+p.tz*n,R=stripReach(p.x,p.z,dx,dz,q.half,34);
-        for(let i=0;i<W;i++){const e=i<3?-q.half*(1-i/3):Math.min(ST_E[i-3],R),x=p.x+dx*(q.half+e),z=p.z+dz*(q.half+e);let h=groundH(x,z)-nvFine(x,z,5);if(i===W-1&&R>=32)h-=1.6;/* never up through the deck that carries on from here */if(m){const u=x-p.x,w=z-p.z,al=(u*p.tx+w*p.tz)*o;if(al>0&&Math.abs(-u*p.tz+w*p.tx)<q.half+.9)h=Math.min(h,p.y+(m.y-p.y)*Math.min(4,al/Math.max(1,Math.abs(m.s-p.s)))-.4);}pos.push(x-ox,h,z-oz);if(z<NV_Z){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,0);col.push(c.r,c.g,c.b);aF.push(0);}}
+        for(let i=0;i<W;i++){const e=i<3?-q.half*(1-i/3):Math.min(ST_E[i-3],R),x=p.x+dx*(q.half+e),z=p.z+dz*(q.half+e);let h=groundH(x,z)-nvFine(x,z,5);if(R>=32){h=out(x,z,h,e);if(i===W-1)h-=1.6;}/* never up through the deck that carries on from here */if(m){const u=x-p.x,w=z-p.z,al=(u*p.tx+w*p.tz)*o;if(al>0&&Math.abs(-u*p.tz+w*p.tx)<q.half+.9)h=Math.min(h,p.y+(m.y-p.y)*Math.min(4,al/Math.max(1,Math.abs(m.s-p.s)))-.4);}pos.push(x-ox,h,z-oz);if(z<NV_Z){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,0);col.push(c.r,c.g,c.b);aF.push(0);}}
         if(k)for(let i=1;i<W;i++){const A=b+(k-1)*W+i-1,C=b+k*W+i-1;o>0?idx.push(A,A+1,C,A+1,C+1,C):idx.push(A,C,A+1,A+1,C,C+1);}}}
     if(q.rail){const a=row(q,q.i-1,-1),b=row(q,q.i-1,1),c=row(q,q.i,-1),d=row(q,q.i,1);idx.push(a,b,c,b,d,c);}}
   yield;

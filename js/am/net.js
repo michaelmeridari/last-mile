@@ -671,6 +671,18 @@ for(const r of ROADS){if(r.cls!=='street'||r.land||r.nv||!r.pave)continue;for(co
  for(const[r,i0,i1]of runs)roadPiece(r.pts,i0,i1,1,()=>{const out=[-1,1].map(s=>boxRun(r.pts,i0,i1,s*.36,s*.42,.48,.8,barM));
    const gb=new GB();for(let i=i0;i<i1;i++)for(const t of[0,.5]){const a=r.pts[i],b=r.pts[i+1];gb.at(lerp(a.x,b.x,t),lerp(a.y,b.y,t),lerp(a.z,b.z,t),Math.atan2(a.tx,a.tz));gb.box(-.36,-.1,-.05,.36,.62,.05,0x868c92);}
    out.push(new THREE.Mesh(gb.build(),furnMat));return out;});}
+/* where a road carries straight on under another name and the new one's wider or narrower, the narrow one opens out over its first 24 m instead of
+   the edge stepping in all at once */
+const flareHalf=(r,s,h)=>{const f=r.flare;if(f)for(const[e,D,w]of f){const u=(e?r.len-s:s)/D;if(u<1)return lerp(w,h,u*u*(3-2*u));}return h;},
+  /* and at the very end it lies the way the other one does, or there's a wedge left between them on the outside of the bend */
+  flareEnd=(r,i)=>{const f=r.flare&&(i===0||i===r.n-1)&&r.flare.find(f=>f[0]===(i?1:0));return f?{...r.pts[i],tx:f[3][0],tz:f[3][1]}:r.pts[i];};
+{const E=[],ok=['a','b','lane','algrav'];for(const r of ROADS)if(ok.includes(r.cls)&&!r.tunnel&&!r.noMesh)for(const e of[0,1])E.push({r,e,p:r.pts[e?r.n-1:0]});
+ for(const A of E)for(const B of E){const dh=B.r.half-A.r.half;if(A.r===B.r||dh<-.01||dh<.35&&ROADS.indexOf(A.r)>ROADS.indexOf(B.r)||Math.hypot(A.p.x-B.p.x,A.p.z-B.p.z)>5||Math.abs(A.p.y-B.p.y)>1)continue;const d=(A.p.tx*B.p.tx+A.p.tz*B.p.tz)*(A.e===B.e?-1:1);if(d<.9||dh<.35&&d>.9996)continue;
+  if(E.some(C=>C!==A&&C!==B&&Math.hypot(C.p.x-A.p.x,C.p.z-A.p.z)<12)||ROADS.some(r=>r!==A.r&&r!==B.r&&r.n>1&&r.pts.some(q=>Math.hypot(q.x-A.p.x,q.z-A.p.z)<r.half+6)))continue;
+  const r=A.r,D=24,P=r.pts,at=k=>A.e?r.len-P[k].s:P[k].s;let i0=A.e?r.n-2:0,i1=A.e?r.n-1:1;while(A.e?i0>0&&at(i0)<D:i1<r.n-1&&at(i1)<D)A.e?i0--:i1++;
+  const sg=A.e===B.e?-1:1,tn=[B.p.tx*sg,B.p.tz*sg];(r.flare=r.flare||[]).push([A.e,D,B.r.half,tn]);roadPiece(P,i0,i1,B.r.half,()=>{const Q=[];for(let i=i0;i<i1;i++){const a=P[i],b=P[i+1],n=Math.max(1,Math.ceil((b.s-a.s)/3));for(let k=0;k<n+(i===i1-1);k++){const t=k/n;Q.push({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),z:lerp(a.z,b.z,t),s:lerp(a.s,b.s,t),tx:lerp(a.tx,b.tx,t),tz:lerp(a.tz,b.tz,t)});}}
+    {const e=Q[A.e?Q.length-1:0];e.tx=tn[0];e.tz=tn[1];}const H=r.half,w=q=>flareHalf(r,q.s,H),m=ribbon(Q,0,Q.length-1,-1,1,.052,ROADMATS[r.mat||r.cls],true),g=m.geometry,pa=g.attributes.position,rd=g.attributes.rd,O=farOrg(Q[0]);
+    Q.forEach((q,i)=>{for(const e of[0,1]){const h=w(q)*(e?1:-1);pa.setXYZ(i*2+e,q.x-q.tz*h-O[0],q.y+.052,q.z+q.tx*h-O[1]);rd.setX(i*2+e,H*(e?1:-1));}});g.computeVertexNormals();g.computeBoundingSphere();m.receiveShadow=true;return m;});}}
 /* the outer edge of a roundabout: a solid line, and a broken one to give way at wherever a road comes in */
 for(const r of ROADS)if(r.cls==='roundabout')roadPiece(r.pts,0,r.n-1,r.half,()=>{const P=r.pts,pos=[],rd=[],idx=[],H=RC.a.half,d=.3;
   for(let i=1;i<r.n;i++){const a=P[i-1],b=P[i],n=Math.max(1,Math.round((b.s-a.s)/d));for(let k=0;k<n;k++){const at=(t,l)=>{const x=-lerp(a.tz,b.tz,t),z=lerp(a.tx,b.tx,t),q=Math.hypot(x,z)||1;return[lerp(a.x,b.x,t)+x/q*l,lerp(a.y,b.y,t),lerp(a.z,b.z,t)+z/q*l];},o=at((k+.5)/n,-(r.half+.7)),s=lerp(a.s,b.s,k/n);
