@@ -95,4 +95,4 @@ function updatePolice(dt,live){
   SIGS.paint();
 }
 /* you got away, so it comes through the letterbox instead */
-function byPost(){const f=fineOf()+120;polCharge(f,'Failing to stop');tell('dispatch',['The police have sent us your fine for not stopping. £'+f+', and it\'s come out of your pay.']);endStop();}
+function byPost(){const f=fineOf()+120;polCharge(f,'Failing to stop');endStop();}
