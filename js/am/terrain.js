@@ -95,7 +95,6 @@ RIVERS.forEach((r,ri)=>r.pts.forEach((p,i)=>{const k=Math.floor(p[0]/RG_S)+','+M
 function riverAt(x,z){let best=null,bd=1e9;const a=Math.floor(x/RG_S),b=Math.floor(z/RG_S);
   for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++){const l=RIVG.get(i+','+j);if(!l)continue;
     for(let k=0;k<l.length;k+=2){const r=RIVERS[l[k]],p=r.pts[l[k+1]],d=Math.hypot(p[0]-x,p[1]-z);if(d<bd){bd=d;best={r,i:l[k+1],d};}}}
-  if(best){const P=best.r.pts,i=best.i;for(const j of[i-1,i+1])if(P[j])best.d=Math.min(best.d,segDist(x,z,P[i],P[j]).d);}      /* from the line, not from the nearest point on it, or the banks are scalloped */
   return best;}
 
 /* ---- flatten requests from roads (filled in by net.js) and pads (towns, depots, services) ---- */
@@ -111,13 +110,14 @@ function padsAt(x,z){const n=PADS.length;if(n!==_padn||n&&PADS[n-1]!==_padl){let
 const NOPADS=[],isleH=(p,d)=>p.h+.45*(1-(d/p.isle)**2);      /* isle: the middle of a roundabout, a low green mound (net.js), drawn on its own (towns.js) as the squares of ground are too big for it */
 if(TRK)addPad(TRK.x,TRK.z,TRK.R,TRK.base-.12);
 
+let rivSoft=false;      /* gentle river banks: once the towns are laid out (shore.js), so that not one house moves */
 function groundH(x,z){
   if(LANDX.length){const L=landX(x,z);if(L&&L.ground)return L.ground(x,z,2);}
   if(NVON&&z<NV_Z&&!(LANDX.length&&landX(x,z)))return nvGround(x,z);
   let h=rawH(x,z);
   /* a river: a bed two metres down, banks that rise just clear of the water, then back to the natural ground */
   const rv=h>-1?riverAt(x,z):null;let rw=0;
-  if(rv&&rv.d<rv.r.hw+60){const lev=rv.r.lev[rv.i],hw=rv.r.hw,t=lerp(lev-2.3,lev+.8,smooth(hw*.4,hw+6,rv.d)),k=smooth(hw+60,hw+3,rv.d);h=lev<.4?Math.min(h,lerp(h,lev-2.3,smooth(hw+30,hw*.6,rv.d))):lerp(h,t,k);rw=smooth(hw+9,hw+2,rv.d);}
+  if(rv&&rv.d<rv.r.hw+60){const lev=rv.r.lev[rv.i],hw=rv.r.hw,P=rv.r.pts,near=j=>P[j]?segDist(x,z,P[rv.i],P[j]).d:1e9,dl=rivSoft&&rv.d<hw+15?Math.min(rv.d,near(rv.i-1),near(rv.i+1)):rv.d,/* the bank from the line itself, not the nearest point on it, or it's scalloped */t=lerp(lev-2.3,lev+.8,rivSoft?smooth(hw*.4,hw+6,dl):smooth(hw*.5,hw+1,dl)),k=smooth(hw+60,hw+3,rv.d);h=lev<.4?Math.min(h,lerp(h,lev-2.3,smooth(hw+30,hw*.6,rv.d))):lerp(h,t,k);rw=smooth(hw+9,hw+2,rv.d);}
   let cap=1e9;if(roadFlatten){const f=roadFlatten(x,z);if(f){if(!f.tunnel)cap=f.cap;
     if(f.tunnel)h=Math.max(h,f.h+9);                 /* keep rock over the tunnel */
     else h=Math.min(cap,lerp(h,f.h,f.w*(1-rw)));}}

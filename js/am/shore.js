@@ -2,6 +2,7 @@
    Marram grass, driftwood, weed, pebbles, old wooden groynes and an upturned boat now and then along the beaches, and reeds down both banks
    of the rivers. One mesh a tile, made when the tile is, the same for everybody. Nothing to do here but look at it.
      SHORE  tile -> bits of coast [x,z, nx,nz (out to sea), metres along]     REEDT  tile -> bits of river {r,i} */
+rivSoft=true;
 const SHORE=new Map(),REEDT=new Map();
 {const put=(M,x,z,v)=>{const k=Math.floor(x/TILE)+','+Math.floor(z/TILE);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};let along=0;
  for(const P of TER.sea.concat(TER.isle.map(i=>i.P)))for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1)continue;const tx=(b[0]-a[0])/l,tz=(b[1]-a[1])/l,mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;
