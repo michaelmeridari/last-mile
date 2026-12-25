@@ -27,7 +27,7 @@ function visaHut(o){const G=new THREE.Group(),p=new GB(),w=VOW,d=VOD,H=2.7,CR=0x
  {const x=1.7;p.tube([x,1.08,-2.45],[x,1.11,-2.45],.05,.045,10,DK,true);p.tube([x,1.11,-2.45],[x,1.50,-2.45],.006,.006,5,0xd8b24a);[MA,YE,MA].forEach((c,k)=>B(x+.006+k*.07,1.35,-2.452,x+.076+k*.07,1.49,-2.448,c));}
  /* drawers behind, two chairs in front, an electric heater, a rug */
  p.box(-w+.1,0,-d+.08,w-.1,.95,-d+.50,0x8a5c36);for(let k=0;k<5;k++)for(const y of[.08,.50]){B(-2.45+k*.99,y,-d+.50,-1.53+k*.99,y+.37,-d+.515,0x9c6c42);B(-2.09+k*.99,y+.17,-d+.515,-1.89+k*.99,y+.20,-d+.54,0xd8b24a);}
- for(const z of[-.75,-1.45]){const x=-w+.42;B(x-.22,.42,z-.22,x+.22,.47,z+.22,TM);B(x-.22,.47,z-.22,x-.17,.95,z+.22,TM);for(const a of[-.18,.18])for(const b of[-.18,.18])B(x+a-.02,0,z+b-.02,x+a+.02,.42,z+b+.02,DK);}
+ for(const z of[-.75,-1.45]){const x=-w+.42;{const[X,Z]=o.W(x+.03,z);SEATS.push({x:X,y:o.y,z:Z,yaw:o.rot-Math.PI/2});}B(x-.22,.42,z-.22,x+.22,.47,z+.22,TM);B(x-.22,.47,z-.22,x-.17,.95,z+.22,TM);for(const a of[-.18,.18])for(const b of[-.18,.18])B(x+a-.02,0,z+b-.02,x+a+.02,.42,z+b+.02,DK);}
  {const x=w-.32,z=-.95;B(x-.10,.08,z-.34,x+.10,.62,z+.34,0xd8d4ca);for(let k=0;k<3;k++)B(x-.112,.18+k*.14,z-.28,x-.10,.23+k*.14,z+.28,0xff8a3a);}
  B(-.85,.004,-2.05,.85,.014,-.25,MA);for(const s of[-1,1])B(s*.72-.04,.014,-2.05,s*.72+.04,.017,-.25,YE);
  /* the flag outside, and a lamp under the ridge */

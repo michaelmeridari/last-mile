@@ -151,9 +151,11 @@ const boatWinG=(()=>{const p=new GB(),c=new THREE.Color(1,1,1);
     p.cbox(s*4.6,11.75,0,.03,1.12,7.1,c);}p.cbox(0,11.75,-3.6,9.1,1.12,.03,c);for(const e of[-1,1])p.cbox(e*2.65,11.75,3.6,3.8,1.12,.03,c);return p.build();})();
 /* what's inside: saloon tables and benches, the tea counter, the bridge */
 const SEAT_AT=[];
+/* the benches one at a time, in the boat's own space: [x, where your feet are, z, yaw, how far off you can be]. js/sit.js sits you down on them */
+const FERSITS=[];for(const s of[-1,1])for(const z of[-24,-15,15,24])if(z>0===s>0)for(const o of[-.6,.6])FERSITS.push([s*(boatHW(z)-1.0),QUAY_H+.015,z+o,s*Math.PI/2]);
 const boatInG=(()=>{const p=new GB(),WOOD=0x9a6a40,RED=0xa83a32,NAVY=0x2b4a68,CREAM=0xefe8d6,DARK=0x23272c,BR=0xc9a24a;const solid=(l,x,z,w,d)=>UP[l].push({x,z,w,d});
   p.box(-7.7,D1+.005,-7.4,7.7,D1+.03,7.4,0x6b4a3a);p.box(-1,D1+.03,-7.4,1,D1+.055,7.4,0x8c2f2a);p.box(-7.7,10.16,-7.4,7.7,10.19,7.4,0xf6f0e0,true);
-  for(const s of[-1,1])for(const z of s<0?[-5.2,-1.7,1.8,5.3]:[-5.2,-1.9]){for(const o of[-.95,.95]){p.box(s*7.5-(s>0?2.6:0),D1+.03,z+o-.22,s*7.5+(s>0?0:2.6),D1+.45,z+o+.22,RED);p.box(s*7.5-(s>0?2.6:0),D1+.45,z+o*1.28-.06,s*7.5+(s>0?0:2.6),D1+1.0,z+o*1.28+.06,RED);solid(1,s*6.2,z+o*1.1,1.3,.32);}
+  for(const s of[-1,1])for(const z of s<0?[-5.2,-1.7,1.8,5.3]:[-5.2,-1.9]){for(const o of[-.95,.95]){const x0=s*7.5-(s>0?2.6:0),x1=s*7.5+(s>0?0:2.6),zb=z+o*1.28,q=Math.sign(o);p.box(x0+.04,D1+.03,z+o-.16,x1-.04,D1+.13,z+o+.16,DARK);p.box(x0,D1+.13,z+o-.21,x1,D1+.40,z+o+.21,WOOD);p.soft(x0,D1+.40,z+o-.24,x1,D1+.505,z+o+.24,RED,.035,.006,.03);p.soft(x0,D1+.42,zb-.06,x1,D1+1.0,zb+.06,RED,.035,0,.02);for(let k=0;k<4;k++)p.soft(x0+.03+k*.64,D1+.56,Math.min(zb-q*.10,zb-q*.05),x0+.61+k*.64,D1+.94,Math.max(zb-q*.10,zb-q*.05),0xb8443c,.018,0,.02);FERSITS.push([s*5.4,D1+.03,z+o*.93,o<0?Math.PI:0],[s*6.35,D1+.03,z+o*.93,o<0?Math.PI:0,2.3]);solid(1,s*6.2,z+o*1.1,1.3,.32);}
     p.box(s*6.3-.9,D1+.70,z-.36,s*6.3+.9,D1+.75,z+.36,WOOD,true);p.cbox(s*6.3,D1+.38,z,.1,.7,.1,DARK);solid(1,s*6.3,z,.9,.36);SEAT_AT.push([s*4.6,z]);
     p.tube([s*6.3,D1+.75,z],[s*6.3,D1+.86,z],.04,.045,8,CREAM,true);p.cbox(s*6.75,D1+.80,z+.1,.12,.1,.08,0xc8322a);}
   /* counter */
@@ -168,7 +170,7 @@ const boatInG=(()=>{const p=new GB(),WOOD=0x9a6a40,RED=0xa83a32,NAVY=0x2b4a68,CR
   for(const x of[1.5,1.8]){p.tube([x,D2+1.0,-2.6],[x,D2+1.35,-2.45],.025,.025,5,0xd8d8d4);p.geo(new THREE.SphereGeometry(.05,8,6),RED,new THREE.Matrix4().setPosition(x,D2+1.36,-2.45));}
   p.box(-4.4,D2+.03,1.2,-3.0,D2+.92,3.2,WOOD);p.box(-4.3,D2+.93,1.3,-3.1,D2+.94,3.1,0xe9e2cc);solid(2,-3.7,2.2,.72,1.02);p.box(-3.9,D2+.94,1.8,-3.5,D2+.965,2.7,0xa9cbd8);
   /* benches on the sun deck */
-  for(const s of[-1,1])for(const z of[-6.6,6]){if(z>0&&s>0)continue;p.cbox(s*5,D2+.45,z,2.8,.08,.5,WOOD);for(const o of[-1.1,1.1])p.cbox(s*5+o,D2+.22,z,.1,.44,.4,0x8b9196);solid(2,s*5,z,1.4,.25);SEAT_AT.push([s*5,z,2]);}
+  for(const s of[-1,1])for(const z of[-6.6,6]){if(z>0&&s>0)continue;p.cbox(s*5,D2+.45,z,2.8,.08,.5,WOOD);for(const o of[-1.1,1.1])p.cbox(s*5+o,D2+.22,z,.1,.44,.4,0x8b9196);solid(2,s*5,z,1.4,.25);SEAT_AT.push([s*5,z,2]);for(const o of[-.75,.75])FERSITS.push([s*5+o,D2+.015,z,z>0?Math.PI:0]);}
   return p.build();})();
 const boatInMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x111111}),{key:'boatin',beam:false,emissive:'totalEmissiveRadiance+=diffuseColor.rgb*(.10+uNight*.62)*vec3(1.,.86,.62);'});
 const boatLampG=(()=>{const p=new GB(),c=new THREE.Color(1,1,1);for(const x of[-4.5,0,4.5])for(const z of[-8,0,8])p.cbox(x,7.26,z,1.4,.08,.3,c,true);for(const s of[-1,1])for(const e of[-1,1])p.cbox(s*5.2,6.3,e*30.9,.5,.2,.5,c,true);p.cbox(0,18.1,0,.25,.25,.25,c);for(const[x,y,z,w,h,d]of BOAT_LAMPS)p.cbox(x,y,z,w,h,d,c,true);
@@ -185,7 +187,7 @@ for(const b of BOATS){const g=b.g;
     const nm=new THREE.Mesh(new THREE.PlaneGeometry(7,1.05),new THREE.MeshLambertMaterial({map:signTex(b.name,'#f6efdc','#213f5e')}));nm.position.set(0,8.35-.05,0);nm.position.set(e*(BOAT.W+.05),1.75,0);nm.rotation.y=e*Math.PI/2;g.add(nm);}
   /* regulars: a couple of cars that never seem to get off, and people leaning on the rail */
   const bays=[[-5.15,-19],[5.15,-25.4],[5.15,18]];bays.forEach(([x,z],i)=>{const v={mesh:new THREE.Group()};makeOwnCar(v,['hatch','estate','van'][(i+b.k)%3] in CAR_TYPES?['hatch','estate','van'][(i+b.k)%3]:Object.keys(CAR_TYPES)[i]);v.pool.visible=false;v.mesh.position.set(x,QUAY_H,z);v.mesh.rotation.y=x<0?0:Math.PI;g.add(v.mesh);if(!b.k)DECK_BITS.push({x,z,w:v.halfWid,d:v.halfLen});});
-  const r=mulberry(77+b.k),kinds=['casual','coat','hood'],who=[[8.0,-27,-1.6,0],[-8.2,-25,1.57,0],[8.3,16,-1.3,0],[8.35,24,-1.57,10],[-8.35,-15.6,1.57,10],[-6.2,4.25,3.14,10,D1],[-6.9,6.25,0,10,D1],[6.3,-4.25,0,10,D1],[-9.0,-2+b.k*4,1.57,0,D1],[-5.6,-6.6,3.14,10,D2],[7.6,-5,-1.57,0,D2]];
+  const r=mulberry(77+b.k),kinds=['casual','coat','hood'],who=[[8.0,-27,-1.6,0],[-8.2,-21.6,1.57,0],[8.3,16,-1.3,0],[8.35,24,-1.57,10],[-8.35,-15.6,1.57,10],[-6.2,4.25,3.14,10,D1],[-6.9,6.25,0,10,D1],[6.3,-4.25,0,10,D1],[-9.0,-2+b.k*4,1.57,0,D1],[-5.6,-6.6,3.14,10,D2],[7.6,-5,-1.57,0,D2]];
   b.crowds=kinds.map(k=>{const m=crowd(BODY[k],pplMat,who.length);m.count=0;g.add(m);return m;});
   {const m=crowd(BODY.staff,pplMat,2);m.count=2;putPerson(m,0,look(r,{}),5.4,D1+.03,4,Math.PI/2,0,3);putPerson(m,1,{kind:'staff',top:0x213f5e,leg:0x1c2230,hair:0xf4f1e6,skin:.3,size:1,phase:1},0,D2+.03,-1.75,0,0,3);g.add(m);}
   who.forEach(([x,z,yaw,pose,up])=>{const o=look(r,{}),i=Math.floor(r()*3);if(!up)x=Math.sign(x)*Math.min(Math.abs(x),boatHW(z)-.95);putPerson(b.crowds[i],b.crowds[i].count++,o,x,(up||QUAY_H)+(pose===10?.03:0),z,yaw,0,pose);});
@@ -295,7 +297,7 @@ function nap(){if(!canNap())return false;const b=BOATS[aboard()],s=b.left-20;W.h
 /* things to do aboard: tea at the counter, a rest on a bench, and the horn if the captain's not looking */
 function ferrySpot(){if(!P.foot||AB.foot<0)return'';const b=BOATS[AB.foot],lx=FT.x-b.x,lz=FT.z-b.z,l=lvlOf((FT.y||0)-b.y);
   if(l===1&&lx>2.2&&lx<3.6&&lz>1.2&&lz<6.8)return'tea';if(l===2&&Math.abs(lx)<2.6&&lz<-1.2&&lz>-3)return'horn';
-  if(SEAT_AT.some(([x,z,k])=>(k||1)===l&&Math.hypot(lx-x,lz-z)<1.6)||l===0&&lx*lz>0&&[15,24].some(z=>Math.hypot(Math.abs(lx)-boatHW(z)+1,Math.abs(lz)-z)<1.9))return canNap()?'rest':'';return'';}
+  if(SEAT_AT.some(([x,z,k])=>(k||1)===l&&Math.hypot(lx-x,lz-z)<1.6)||l===0&&lx*lz>0&&[15,24].some(z=>Math.hypot(Math.abs(lx)-boatHW(z)+1,Math.abs(lz)-z)<1.9))return canNap()&&!seatNear()?'rest':'';return'';}
 function ferryUse(){const s=ferrySpot();if(s==='tea'){cafeMenu('The Galley Café');return true;}if(s==='horn'){const b=BOATS[AB.foot],now=performance.now();if(now-(b.hornAt||0)>5000){b.hornAt=now;sfxAt('ferry-horn',2.2,b.x,16,b.z);toast('BWAAAARP','"Oi, hands off," says the captain');}return true;}if(s==='rest')return nap();return false;}
 function ferryPrompt(){return{tea:'E: Order at the counter',horn:'E: Sound the horn',rest:'E: Rest until '+(AB.foot>=0?BOATS[AB.foot].to.name:'')}[ferrySpot()]||'';}
 /* ---- the sea is wet ---- */
@@ -303,3 +305,13 @@ const DRY={x:START.x,z:START.z,yaw:START.yaw,t:0};
 /* standing at (x,z) with your feet at y: is the water over your knees? */
 const deep=(x,z,y)=>{if(deckAt(x,z)!==null||onQuay(x,z))return false;const w=waterAt(x,z);return w!==null&&w-y>.55;};
 const wet=(x,z,y)=>{const w=waterAt(x,z);return w!==null&&w>y-.1;};
+/* ---- on the ferry: any bench. The boat's moving, so the seat is kept in the boat's space and put back in the world's as she goes ----
+   While you're the only one awake, E in a seat rests till you're nearly there, as it did on your feet; walking gets you up */
+const ferSat=()=>CINE.sit&&CINE.sit.fer;
+/* the regulars who are always on that bench */
+const FERREG=[[8.35,24],[-8.35,-15.6],[-6.2,4.25],[-6.9,6.25],[6.3,-4.25],[-5.6,-6.6]];
+{const f=findSeats;findSeats=()=>{f();if(!P.foot||AB.foot<0)return;const b=BOATS[AB.foot];for(const[x,y,z,yaw,far]of FERSITS){if(Math.abs(b.x+x-FT.x)>6||Math.abs(b.z+z-FT.z)>6||FERREG.some(q=>Math.hypot(q[0]-x,q[1]-z)<.62))continue;SITS.list.push({x:b.x+x,y:b.y+y,z:b.z+z,yaw,far,open:true,fer:[AB.foot,x,y,z]});}};}
+{const f=updateFerries;updateFerries=(dt,live)=>{f(dt,live);for(const q of SITS.list)if(q.fer){const b=BOATS[q.fer[0]];q.x=b.x+q.fer[1];q.y=b.y+q.fer[2];q.z=b.z+q.fer[3];}
+  const s=ferSat();if(!s)return;const b=BOATS[s.k];CINE.sit.x=FT.x=b.x+s.x;CINE.sit.y=FT.y=b.y+s.y;CINE.sit.z=FT.z=b.z+s.z;CINE.sit.from=[b.x+s.u,b.z+s.v];};}
+{const f=sitUse;sitUse=()=>{if(ferSat()&&canNap())return nap();const q=SITS.near,x=FT.x,z=FT.z,r=f();if(r&&q&&q.fer&&CINE.sit){const b=BOATS[q.fer[0]];CINE.sit.fer={k:q.fer[0],x:q.fer[1],y:q.fer[2],z:q.fer[3],u:x-b.x,v:z-b.z};}return r;};}
+{const f=sitPrompt;sitPrompt=(pr,live)=>live&&ferSat()&&canNap()?'E: Rest until '+BOATS[CINE.sit.fer.k].to.name:f(pr,live);}
