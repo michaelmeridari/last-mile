@@ -53,6 +53,8 @@ function pickExit(v,e,dir){
     if(dot<-.6)w*=.1;
     if(v.truck&&(o.e.r.cls==='street'||o.e.r.cls==='lane'))w*=o.e.r.cls==='lane'?.02:v.halfLen>7?.04:.15;
     if(v.rural&&o.e.r.cls==='motorway')w*=.02;
+    /* a corner too tight for a long one: another way, if there is one */
+    if(v.truck&&dot<.7&&hz*ox-hx*oz>.3&&!on){const s=v.halfLen>7?1.5:.9,L=(LANES[o.e.r.cls]||[2.5])[0],A=(LANES[e.r.cls]||[2.5])[0];if(roomIn(v,e.r.half-A+s,o.e.r.half-L+s,Math.min(2.1,Math.acos(clamp(dot,-1,1))),1)<(v.halfLen>7?9:7.5))w*=.06;}
     w*=.2+(SPAWN_W[o.e.r.cls]||.1);if(o.e.r.home&&o.e.r.nv)w*=.01;
     if(on)w=o.e.r.cls==='roundabout'?[2,1.5,.8,.2,.04][Math.min(4,v.rn||0)]:.4+(SPAWN_W[o.e.r.cls]||.1);   /* off again within the one lap */
     o.w=w;tot+=w;}
@@ -63,7 +65,7 @@ function pickExit(v,e,dir){
    other, so a turn is a turn and not a corner. used: how much of the first edge the join before it has already taken */
 const TURN_R=v=>v.halfLen>7?13:v.truck?11.5:v.rural?6.5:7.5;
 /* a left turn has to clear the corner of the pavement: how tight that makes it. A long one keeps out from the kerb before and after */
-const roomIn=(v,mA,mB,th)=>{const c=Math.cos(th),D=Math.sqrt(Math.max(0,mA*mA+mB*mB+2*mA*mB*c))/Math.max(.3,Math.sin(th)),cut=v.halfLen>7?1.8:v.truck?1.1:.35;return clamp((D-v.halfWid-.2-cut)/(1/Math.cos(th/2)-1),v.halfLen>7?7.5:v.truck?6.5:4.2,16);};
+const roomIn=(v,mA,mB,th,raw)=>{const c=Math.cos(th),D=Math.sqrt(Math.max(0,mA*mA+mB*mB+2*mA*mB*c))/Math.max(.3,Math.sin(th)),cut=v.halfLen>7?1.8:v.truck?1.1:.35,R=(D-v.halfWid-.2-cut)/(1/Math.cos(th/2)-1);return raw?R:clamp(R,v.halfLen>7?7.5:v.truck?6.5:4.2,16);};
 function joinOf(v,e,dir,lane,o,used){
   const e2=o.e,d2=o.dir,p=roadPointAt(e.r,dir>0?e.s1:e.s0),q=roadPointAt(e2.r,d2>0?e2.s0:e2.s1),n0=lane,p_=tangent(e,dir>0?e.s1-.5:e.s0+.5,dir),q_=tangent(e2,d2>0?e2.s0+.5:e2.s1-.5,d2),ln=laneFor(v,e2,e);let lb=ln;
   const[ax,az]=p_,[bx,bz]=q_,dot=clamp(ax*bx+az*bz,-1,1),cr=ax*bz-az*bx,left=az*bx-ax*bz;
@@ -238,6 +240,8 @@ function updateTraffic(dt,live){
       /* somebody beside or just ahead is indicating into this lane: ease off and leave them a gap */
       else if(u.ind&&al>-4&&al<34&&lt*u.ind>1.4&&lt*u.ind<6.5&&Math.abs(u.y-mp.y)<3&&u.fx*fx+u.fz*fz>.75){const pv=Math.max(3,u.v);target=Math.min(target,Math.max(pv*.55,pv+(al-13)*.4));}}
     if(v.pushT>0)v.pushT-=tdt;
+    /* which way the indicators say: before a turn and through it, off a roundabout, and from lane to lane. Going on round one, nothing until the way off */
+    {const j=v.next&&v.next.j,in_=j&&toEnd<j.a+18+v.speed*2.2?j:v.jp&&into<v.jp.b?v.jp:null;v.sig=in_&&in_.turn&&!(in_===j?v.next.e.r.cls==='roundabout'&&v.nx2&&v.nx2.e.r.cls==='roundabout':cls==='roundabout')?in_.turn:wide&&Math.abs(v.lt-v.lane)>.9?Math.sign(v.lt-v.lane):0;}
     /* lights, and giving way */
     if(v.ykN!==v.next)giveWay(v,node);v.red=false;
     if(node.sig&&toEnd<60){const a=armOf(node.sig,v.e,v.dir);if(a){const h=sigPhase(node.sig,a.grp),gap=toEnd-a.stop-v.halfLen-.6;if(h!==2&&gap>-1.5&&!(h===3&&gap<v.speed*1.1)){v.red=true;target=Math.min(target,gap<.6?0:Math.sqrt(7*gap));}}}

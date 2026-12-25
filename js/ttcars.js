@@ -13,7 +13,7 @@ const thSideWin=(b,w0,w1,y0,y1,L)=>{for(const s of[-1,1])for(const[a,c,d,e]of L)
 const thCabin=(b,ink,[y0,y1,w0,w1,f0,f1,k0,k1])=>{const r=(y,w,f,k)=>flRing([0,w,(f+k)/2,(k-f)/2,(k-f)/2,9],28).map(q=>[q[0],y,q[1]]),m=t=>r(lerp(y0,y1,t),lerp(w0,w1,t),lerp(f0,f1,t),lerp(k0,k1,t));b.ink(ink).loft([m(0),m(.5),m(.96),r(y1+.02,w1*.94,f1+.04,k1-.04)],{cap:true});};
 const thFace=(b,d,y0,y1,w0,w1,z0,z1)=>thWin(b,[[-w0,y0,z0+d*.012],[w0,y0,z0+d*.012],[w1,y1,z1+d*.012],[-w1,y1,z1+d*.012]]);
 const thHead=(b,H,x,y,z,r)=>{for(const s of[-1,1]){b.ink('chr').turn([s*x,y,z+.02],[0,0,-1],[[0,r*1.2],[.03,r*1.18],[.035,r]],18);H.ink('lens').turn([s*x,y,z],[0,0,-1],[[.012,r],[.026,r*.6],[.030,0]],16);}};
-const thTailL=(b,T,x,y,z,w,h)=>{for(const s of[-1,1]){b.ink('blk').cube(s*x,y,z,w+.03,h+.03,.02);T.ink('tail').cube(s*x,y+h*.18,z+.008,w,h*.6,.02);b.ink('amb').cube(s*x,y-h*.34,z+.008,w,h*.28,.02);}};
+const thTailL=(b,T,x,y,z,w,h)=>{for(const s of[-1,1]){b.ink('blk').cube(s*x,y,z,w+.03,h+.03,.02);T.ink('tail').cube(s*x,y+h*.18,z+.008,w,h*.6,.02);T.ink('amb').cube(s*x,y-h*.34,z+.008,w,h*.28,.02);}};
 const thArch=(b,w,z,r,lo)=>{b.ink('blk');for(const s of[-1,1])b.loft([[w+.004,1],[w+.004,.02]].map(([x,k])=>Array.from({length:22},(_,i)=>{const a=i/22*6.2832;return[s*x,Math.max(lo,r+Math.sin(a)*(r+.06)*k),z+Math.cos(a)*(r+.06)*k];})));};
 const thBar=(b,z,w,y,ink)=>{b.ink(ink||'chr').pipe([[-w,y,z+(z<0?.12:-.12)],[-w*.9,y,z],[0,y,z+(z<0?-.03:.03)],[w*.9,y,z],[w,y,z+(z<0?.12:-.12)]],.040,8,22);};
 /* teeth and diamonds along a side at x: n of them from z0 to z1, y the middle, h half the height */

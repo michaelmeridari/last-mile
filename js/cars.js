@@ -49,7 +49,21 @@ class Car extends GB{
   build(){const g=super.build();g.pl=this.pl||[];return g;}
 }
 /* lamps are separate so they can shine: head (white) and tail (red) */
-function lampSet(front,back){const mk=l=>{const p=new GB();for(const[x,y,z,w,h,d]of l)for(const s of[-1,1])p.cbox(s*x,y,z,w,h,d||.05,WHITE,true);return p.build();};return{hg:mk(front),tg:mk(back)};}
+/* the first of each has an amber one tucked in under it: see carLamp */
+const AMBER=new THREE.Color(.66,.39,.10);
+function lampSet(front,back){const mk=l=>{const p=new GB();l.forEach(([x,y,z,w,h,d],i)=>{for(const s of[-1,1]){p.cbox(s*x,y,z,w,h,d||.05,WHITE,true);if(!i&&w>.02)p.cbox(s*x,y-h/2-.035,z,w*.9,.06,(d||.05)*.94,AMBER,true);}});return p.build();};return{hg:mk(front),tg:mk(back)};}
+/* lamps on the move: one mesh at each end, as ever, that gets one of a few materials. Anything amber in it flashes on the side it's turning to
+   (g: 1 left, -1 right) and tail lamps come up when it brakes */
+const _lampM={};
+function carLamp(tail,br,g){const k=(tail?'t':'h')+br+g;let m=_lampM[k];if(m)return m;m=_lampM[k]=new THREE.MeshBasicMaterial({color:tail?0xff3030:0xfff6dc});m.lampK=tail?2:1;const U={uT:FX.time,uG:{value:g},uB:{value:tail?(br?1.12:.62):1},uW:{value:br?.16:0}};
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader='attribute vec3 color;varying vec2 vLk;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLk=vec2(color.g>.28*color.r&&color.b<.35*color.r?1.:0.,position.x);');
+    s.fragmentShader='uniform float uT,uG,uB,uW;varying vec2 vLk;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vLk.x>.5)diffuseColor.rgb=uG*vLk.y<0.&&fract(uT*1.45)<.55?vec3(1.,.58,.08):vec3(.36,.18,.045);else diffuseColor.rgb=diffuseColor.rgb*uB+uW;');};m.customProgramCacheKey=()=>'carlamp';return m;}
+/* a mate's copy has only its speed and its steering to go by, and that is enough. v.ac: how hard it's slowing or gathering speed */
+function lampsOf(v,dt){const s=v.speed||0;
+  if(v.net){v.nt=(v.nt||0)+dt;if(v.nw!==v.net){if(v.nt>.02)v.ac=(s-(v.ps??s))/Math.max(.05,v.nt);v.nw=v.net;v.nt=0;v.ps=s;}v.sig=Math.abs(v.st||0)>(v.sig?.05:.13)&&s>.5?Math.sign(v.st):0;}
+  else{v.ac=lerp(v.ac||0,(s-(v.ps??s))/Math.max(.005,dt),Math.min(1,dt*7));v.ps=s;}
+  v.brk=s<.25||v.ac<(v.brk?-.25:-1)?1:0;const k=v.brk*3+(v.sig||0)+1;if(v.lA!==v.axles){v.lA=v.axles;v.lk=-1;v.lm=[];v.mesh.traverse(o=>{const m=o.material,q=m&&(m.lampK||(m===headM?1:m===tailM?2:0));if(q)v.lm.push([o,q]);});}
+  if(v.lk!==k){v.lk=k;for(const[o,q]of v.lm)o.material=carLamp(q===2,q===2?v.brk:0,v.sig||0);}}
 function wheelGeo(r,w,dual){const p=new GB(),sd=22;for(const s of dual?[-1]:[-1]){
     p.tube([-w/2,0,0],[w/2,0,0],r,r,sd,BLACK);}
   for(const s of[-1,1]){const x=s*w/2;const D=(rad,dx,col)=>{const k=p.k;p.v(x+s*dx,0,0,s,0,0,col);for(let i=0;i<=sd;i++){const a=i/sd*6.2832;p.v(x+s*dx,Math.sin(a)*rad,Math.cos(a)*rad,s,0,0,col);if(i)s>0?p.i.push(k,k+i+1,k+i):p.i.push(k,k+i,k+i+1);}};
@@ -158,7 +172,7 @@ function spinWheels(dt){
   const n=FX.night.value;hpMat.opacity=n*.42;const lit=n>.08;
   for(const v of traffic){if(!v.on)continue;v.pool.visible=lit;const c=camera.matrixWorld.elements,near=Math.abs(v.mesh.position.x-c[12])<130&&Math.abs(v.mesh.position.z-c[14])<130;
     if(v.net)v.st=wheelTurn(v,v.yaw,v.speed||0,v.halfLen*1.2,dt);
-    v.axles.forEach(([a,r],i)=>rollAxle(a,(v.speed||0)*dt/r,!i&&near&&a.position.z<0?v.st||0:0));
+    v.axles.forEach(([a,r],i)=>rollAxle(a,(v.speed||0)*dt/r,!i&&near&&a.position.z<0?v.st||0:0));if(dt)lampsOf(v,dt);
     /* a trailer goes where its pin pulls it: the wheels at the back only ever roll the way they point */
     if(v.trailer){const m=v.mesh.position,kx=m.x-Math.sin(v.yaw)*3.3,kz=m.z-Math.cos(v.yaw)*3.3;let dx=kx-v.tx,dz=kz-v.tz,l=Math.hypot(dx,dz);if(v.trYaw==null||!(l>4&&l<v.trailLen+4)){dx=-Math.sin(v.yaw);dz=-Math.cos(v.yaw);l=1;}
       v.trYaw=Math.atan2(-dx,-dz);const e=v.trYaw-v.yaw,c=clamp(Math.atan2(Math.sin(e),Math.cos(e)),-1.2,1.2);v.trYaw=v.yaw+c;v.tx=kx+Math.sin(v.trYaw)*v.trailLen;v.tz=kz+Math.cos(v.trYaw)*v.trailLen;v.trailer.rotation.y=c;}}
