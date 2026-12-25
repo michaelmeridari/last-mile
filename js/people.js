@@ -249,6 +249,8 @@ function bodyGeo(kind){
   if(!cop){b.s(9,11,13);pkSheet(b,[[.074,.066,.066,.068],[.080,.062,.062,.064],[.255,.004,.004,.004]].map(([y,w,f,k])=>pkRing(12,y,w,f,k,0,.004)),11);b.s(9,9,13);pkBall(b,0,.262,.004,.019,.019,.019,8,5,9);}
   if(!cop){b.s(9,5,20);for(const s of[-1,1]){pkSheet(b,[0,1].map(q=>{const r=[];for(let i=0;i<=10;i++){const a=-i/10*6.28319,R=q?.0165:.0200;const x=s*.0315+Math.cos(a)*R*1.08;r.push([x,.002+Math.sin(a)*R*.92,-.1050+.46*Math.abs(x)]);}return r;}),5,{flip:true});pkPatch(b,(u,v)=>{const q=(u*s+1)/2;return[s*(.0525+.026*Math.sqrt(q)),.0045+v*.004+.001,lerp(-.080,.002,q)-(1-q)*.001];},3,1,5);}pkPatch(b,(u,v)=>[u*.012,.004+v*.004,-.1000-.0020*(1-u*u)],2,1,5);}
   if(!fem&&!cop){b.s(9,3,21);pkPatch(b,(u,v)=>{const A=u*1.50,y1=pkLin(Math.abs(A),[[0,-.0715],[.24,-.0720],[.42,-.052],[.8,-.044],[1.2,-.018],[1.5,.012]]),q=pkHead(-Math.PI/2+A,lerp(-.114,y1,v),v>.99?.001:.0085);return v<.01?[q[0],q[1]-.004,q[2]]:q;},12,3,3);pkPatch(b,(u,v)=>pkFace(u*.027,-.0560-.007*u*u+(v-.5)*.0105*(1-.6*u*u),v===.5?.0075:.002),6,2,3);}
+  /* a ring of flowers (hat 4) */
+  if(!cop){for(let i=0;i<15;i++){const a=i/15*6.28319,q=pkHead(a,.070+.010*Math.sin(a),.020);b.s(9,i%3===1?9:11,14);pkBall(b,q[0],q[1]+.012,q[2],.017,.015,.017,6,4,i%3===1?9:i%3?11:6);}}
   /* for the Shooing: a carved face (4096), or one that only covers the top half (8192): js/festival.js */
   if(!cop){b.s(9,11,32);feFace(b,0,.010);b.s(9,11,33);feFace(b,1,.010);}
   delete b.v;
