@@ -5,6 +5,8 @@
    Whoever sits on the left steers, and tells the others where the car is. */
 const DMD={id:2,name:'Bumper Bay',x:72,z:14,r:24,n:8,hands:'wheel',stay:'Come to a stop first',hw:16,hd:10.4,Y:.26,N:12,R:1.04,O:dmSeatO(),knock:null,said:0};
 DMP.rides[2]=DMD;
+/* whoever's on the left has the wheel; the other holds on to the edge */
+DMD.pose=(c,i,up)=>{courierSit(c);if(i&1)dmArms(c,'bar',up||0);else dmrdRim(c,[0,.88,-.46],.17,.17,-DMD.cars[i>>1].st*.6,.62);};
 DMD.cars=Array.from({length:12},(_,c)=>({c,x:c<4?-10.5+c*7:0,z:c<4?-8.9:0,yaw:c<4?Math.PI:0,vx:0,vz:0,ox:0,oz:0,ovx:0,ovz:0,spin:0,st:0,used:0,hit:0}));
 const dmPw=(v,e)=>Math.sign(v)*Math.pow(Math.abs(v),e);
 /* the way round for car c at time t */
@@ -27,7 +29,7 @@ DMD.set=q=>{_dmQ1.setFromEuler(_dmEu.set(clamp(q.hit*.12,0,.05),q.yaw,0));_dmM1.
 DMD.seat=(i,o)=>{const q=DMD.cars[i>>1];o.q.setFromAxisAngle(_dmYa,q.yaw);o.p.set((i&1?.30:-.30),.10,.34).applyQuaternion(o.q);o.p.x+=DMD.x+q.x;o.p.z+=DMD.z+q.z;o.p.y+=DMD.Y;return o;};
 DMD.spot=(x,z,y)=>{const lx=x-DMD.x,lz=z-DMD.z;if(Math.abs(lx)>DMD.hw+1||lz<-DMD.hd-2.6||lz>DMD.hd)return null;let b=null,bd=3.2;for(const q of DMD.cars){if(q.c>3)continue;const d=Math.hypot(q.x-lx,q.z-lz);if(d<bd){bd=d;b=q;}}if(!b)return null;const i=b.c*2;if(!dmTaken(2,i)){const m=dmTaken(2,i+1);return{seat:i,say:'E: Get in'+(m?' and take the wheel':'')};}if(!dmTaken(2,i+1)){const w=DMD.who(b.c);return Math.hypot(b.vx,b.vz)<.7?{seat:i+1,say:'E: Get in beside '+(w&&w.name||'them')}:{say:''};}return{say:'That one\'s full'};};
 DMD.off=i=>{const q=DMD.cars[i>>1];if(Math.hypot(q.vx,q.vz)>.8)return null;const s=i&1?1:-1,c=Math.cos(q.yaw),n=Math.sin(q.yaw);let x=q.x+c*s*1.4,z=q.z-n*s*1.4;if(Math.abs(x)>DMD.hw-.5||Math.abs(z)>DMD.hd-.5){x=q.x-c*s*1.4;z=q.z+n*s*1.4;}return[DMD.x+x,DMD.z+z,DMR.on?FT.yaw:q.yaw,1];};
-DMD.say=o=>{const q=DMD.cars[o.seat>>1],w=DMD.who(q.c);if(w!=='me')return o.t<6?(w&&w.name||'Your mate')+' has the wheel':DMD.off(o.seat)?'E: Get out':'';return o.t<9?'{w}{a}{s}{d} to drive  ·  no such thing as a right of way'.replace(/\{(\w)\}/g,(_,k)=>k.toUpperCase()):DMD.off(o.seat)?'E: Get out':'';};
+DMD.say=o=>{const q=DMD.cars[o.seat>>1],w=DMD.who(q.c);if(w!=='me')return o.t<6?(w&&w.name||'Your mate')+' has the wheel':DMD.off(o.seat)?'E: Get out':'';return o.t<9?'{w}{a}{s}{d} to drive  ·  no such thing as a right of way'.replace(/\{(\w)\}/g,(_,k)=>keyLabel(k).toUpperCase()):DMD.off(o.seat)?'E: Get out':'';};
 DMD.drive=(o,dt,live)=>{const q=DMD.cars[o.seat>>1];if(DMD.who(q.c)!=='me'||dt<=0)return;const K=(a,b)=>live&&(keys[a]||keys[b])?1:0,th=K('w','arrowup')-K('s','arrowdown')*.7,st=K('d','arrowright')-K('a','arrowleft');q.st+=(st-q.st)*Math.min(1,dt*7);
   let n=Math.max(1,Math.ceil(dt/.02)),h=dt/n;while(n-->0){let fx=-Math.sin(q.yaw),fz=-Math.cos(q.yaw),vf=q.vx*fx+q.vz*fz,vs=q.vx*-fz+q.vz*fx;q.yaw-=q.st*2.05*Math.min(1,Math.abs(vf)/1.6+.12*Math.abs(th))*(vf<-.2?-1:1)*h;q.yaw+=q.spin*h;q.spin*=Math.exp(-h*3);fx=-Math.sin(q.yaw);fz=-Math.cos(q.yaw);
     vf+=th*4.6*h;vf-=vf*(th?.95:1.5)*h;vs*=Math.exp(-h*4.5);if(!th&&Math.abs(vf)<.08)vf=0;q.vx=fx*vf-fz*vs;q.vz=fz*vf+fx*vs;q.x+=q.vx*h;q.z+=q.vz*h;
