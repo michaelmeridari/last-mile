@@ -274,7 +274,7 @@ Object.assign(DMPLANS,{
       /* the pool: a white rim you can sit on, and at the far side nothing at all */
       const PX0=-6.5,PX1=7,PZ0=12.4,PZ1=19.3;dmPave(p,-12.5,12.5,5.8,PZ0,0xdcc8a0);dmPave(p,-12.5,PX0,PZ0,20.0,0xdcc8a0);dmPave(p,PX1,12.5,PZ0,20.0,0xdcc8a0);dmPave(p,9.3,12.5,-5.8,5.8,0xdcc8a0);dmPave(p,-12.5,-9.3,-5.8,5.8,0xdcc8a0);
       for(const[a,b,c,d]of[[PX0-.35,PX1+.35,PZ0-.4,PZ0+.012],[PX0-.35,PX0+.012,PZ0,PZ1],[PX1-.012,PX1+.35,PZ0,PZ1]]){DMK.box(p,a,-.6,c,b,.56,d,0xf4ecd8,1,.3);DMK.box(p,a-.04,.56,c-.04,b+.04,.62,d+.04,0xfaf4e4);S.push([a,b,c,d]);}DMK.box(p,PX0-.35,-5.5,PZ1,PX1+.35,.515,PZ1+.3,0x4f9aa4,0,.3);dmPool(B.g,p,PX0,PX1,PZ0,PZ1,.54,.46,{fall:3.0,w:.3});S.push([PX0,PX1,PZ0+.9,PZ1+.4]);
-      for(const x of[-4.6,-3.4,1.2,2.4,3.6])p.seat(x,PZ0+.55,Math.PI,.40,true);
+      /* a ledge under the water to sit on */DMK.box(p,PX0,-.2,PZ0,PX1,.385,PZ0+.82,0xd8e8e4,0,.3);for(const x of[-4.6,-3.4,1.2,2.4,3.6])p.seat(x,PZ0+.55,Math.PI,.40,true);
       /* the retaining wall under it all, and a low one at the edge either side */
       for(const[a,b]of[[-12.5,PX0-.35],[PX1+.35,12.5]]){DMK.box(p,a,-6,19.7,b,.9,20.2,0xd8c8a4,6,.4);DMK.box(p,a-.03,.9,19.65,b+.03,.98,20.25,TR);S.push([a,b,19.7,20.2]);}for(const x of[-12.5,12.1]){DMK.box(p,x,-4,5.8,x+.4,.9,20.2,0xd8c8a4,6,.4);DMK.box(p,x-.03,.9,5.8,x+.43,.98,20.2,TR);S.push([x,x+.4,5.8,20.2]);}
       const q={solids:S};HX.lounger(p,-9.6,13.4,q);HX.lounger(p,-9.6,15.0,q);HX.lounger(p,9.4,13.4,q);HX.lounger(p,9.4,15.0,q);HFD.shade(p,-10.0,14.2,0xe0a42c);HFD.shade(p,9.9,14.2,0xe0a42c);HFD.cafe(p,6.6,10.3,SHC,4);HFD.shade(p,6.6,10.3+.0,0xc8643c,2.5,1.5);

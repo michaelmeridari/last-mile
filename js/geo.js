@@ -93,7 +93,7 @@ class GB{
   geo(g,col,mx){g=g.index?g.toNonIndexed():g;if(mx)g=g.clone().applyMatrix4(mx);const P=g.attributes.position,N=g.attributes.normal,C=new THREE.Color();const k=this.k;
     for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(typeof col==='function')col(C,x,y,z,i);else C.set(col);this.v(x,y,z,N.getX(i),N.getY(i),N.getZ(i),C);this.i.push(k+i);}}
   /* somewhere to sit (sit.js): x,z and the way you face (yaw 0 is -z), and how high the seat is, all in the piece's own space. open: you can get at it from behind too */
-  seat(x,z,yaw,h,open){const m=this.m;(this.seats=this.seats||[]).push(m?[x*m.co+z*m.si+m.x,(h||.475)+m.y,-x*m.si+z*m.co+m.z,(yaw||0)+Math.atan2(m.si,m.co),open]:[x,h||.475,z,yaw||0,open]);return this;}
+  seat(x,z,yaw,h,open){const m=this.m;(this.seats=this.seats||[]).push(m?[x*m.co+z*m.si+m.x,(h||.475)+m.y,-x*m.si+z*m.co+m.z,(yaw||0)+Math.atan2(m.si,m.co),open,h]:[x,h||.475,z,yaw||0,open,h]);return this;}
   build(){const g=new THREE.BufferGeometry(),A=(n,a,s)=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,s));
     A('position',this.p,3);A('normal',this.n,3);A('color',this.c,3);if(this.f){A('fA',this.f,4);A('fB',this.g,2);if(this.ce)A('fC',this.xs,2);}
     g.setIndex(this.k>65535?new THREE.Uint32BufferAttribute(this.i,1):new THREE.Uint16BufferAttribute(this.i,1));if(this.seats)g.seats=this.seats.filter(s=>!(this.people||[]).some(p=>p.pose>=10&&Math.hypot(p.x-s[0],p.z-s[2])<.5));
