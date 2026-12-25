@@ -1,0 +1,34 @@
+/* ---------- the time of year ----------
+   What the big squares (js/squares.js) are dressed for, by the real date. Both riders work it out from the same calendar, so nothing is sent.
+     SEASONS       in order. from, to: [month, day], both included; to may be earlier in the year than from. The first that fits wins, so put something
+                   short (a single day's fair) above the season it falls in. dress: which set of decorations, a key of SQDRESS in js/squares.js
+     seasonNow()   the one that's on. It never comes back empty: a date nobody has thought of gets the quiet season
+     SEA           {test}: set SEA.test='spring' in the console, or lm-season in localStorage, to see another one
+     SQNEWS[k]     what each square's notice board says about each season: [title, words]
+   To add an event: a line in SEASONS, and if it needs decorations of its own a function in SQDRESS. A square with no words for it says what the season says. */
+const SEASONS=[
+  {k:'winter',name:'Midwinter',from:[11,24],to:[1,6],dress:'winter',say:'Lights, something hot, and home before it gets silly.'},
+  {k:'quiet',name:'The quiet weeks',from:[1,7],to:[2,29],dress:'quiet',say:'The lights stay up until somebody finds the ladder.'},
+  {k:'spring',name:'Spring',from:[3,1],to:[5,31],dress:'spring',say:'Flowers. Please don\'t pick them. There\'s a stall.'},
+  {k:'summer',name:'Summer',from:[6,1],to:[8,31],dress:'summer',say:'Bunting, shade, and a long evening to sit in.'},
+  {k:'autumn',name:'Harvest',from:[9,1],to:[11,23],dress:'autumn',say:'Everything that grew is here, in a heap, being admired.'}];
+const SEA={test:null,was:null,t:0};try{SEA.test=localStorage.getItem('lm-season');}catch(_){}
+function seasonNow(d){const t=SEA.test&&SEASONS.find(s=>s.k===SEA.test);if(t&&!d)return t;d=d||new Date();const n=(d.getUTCMonth()+1)*100+d.getUTCDate();
+  return SEASONS.find(s=>{const a=s.from[0]*100+s.from[1],b=s.to[0]*100+s.to[1];return a<=b?n>=a&&n<=b:n>=a||n<=b;})||SEASONS.find(s=>s.k==='quiet');}
+const seaDay=([m,d])=>d+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][m-1];
+const seaDates=s=>'From '+seaDay(s.from)+' to '+seaDay(s.k==='quiet'?[2,28]:s.to);
+const seaNext=s=>SEASONS[(SEASONS.indexOf(s)+1)%SEASONS.length];
+const SQNEWS={
+  ald:{winter:['The Aldbury Tree','It comes from Larch Cross every year on a lorry that is slightly too short. There is a brass button at the foot of it. The council would rather you didn\'t.'],
+    spring:['Bulbs','Planted by the council in October and forgotten by the council in November. They came up anyway.'],summer:['The Long Bunting','The same bunting as last year, and the year before. One of the flags is a tea towel.'],autumn:['Fenmoor Comes to Town','The biggest marrow is on the left. The argument about it is on the right.'],quiet:['Nothing On','Enjoy it while it lasts.']},
+  var:{winter:['Sternlichter','A spruce off the Rotwand, hung with straw stars. Ring the bell once and wish for something. Ring it twice and you\'re just making a noise.'],
+    spring:['The Lime Wakes Up','When the first leaf opens, everybody under the tree gets a bun. People have been standing under it since Tuesday.'],summer:['Long Tables','Bring a chair. If you\'ve brought two, somebody will sit on it.'],autumn:['The Cows Come Down','They come down from the high pastures in flowers and bells, past here, at about eleven. They do not queue.'],quiet:['Quiet, Please','The marmots are asleep, and so is the committee.']},
+  por:{winter:['The Boat of Lights','Portamare doesn\'t put up a tree. It hauls up a boat, because boats are what people here wait for. Light a lamp on it for somebody who isn\'t back yet.'],
+    spring:['Lemon Week','Every lemon you can see is for looking at. The ones for eating are behind the lemons for looking at.'],summer:['Late Evenings','The square is open until the last person goes home. That was in 1987.'],autumn:['New Oil','Bread, salt, this year\'s oil. Lunch is suspended so that people can eat.'],quiet:['After the Feast','The boat has gone back to work. It says it had a lovely time.']},
+  hal:{winter:['The Night of Gourds','Midwinter here is one warm, long evening. You whisper your grudges into a gourd and hang it up with a light in it. In the morning you open it, and they\'ve gone stale.'],
+    spring:['First Rain','Everybody goes and stands in it. Then everybody discusses it until June.'],summer:['The Dry','Sit down. Stay sat down. Somebody will bring you something.'],autumn:['Mango Court','Disputes about mangoes are heard daily at the Talking Stump. Bring the mango.'],quiet:['Market as Usual','Which is to say, loudly.']},
+  tav:{winter:['Turning Night','The longest night. The three roads bring wood, and the fire is kept in so the sun can see where to come back to. Throw something on that you\'re finished with.'],
+    spring:['The Shearing','You may stroke the sheep. The sheep has asked that you be brief.'],summer:['The Wind Fair','Kites, ribbons and hats. Mostly hats, and mostly leaving.'],autumn:['Kettle Swap','Bring a kettle, take a kettle. Nobody has ever gone home with a better one.'],quiet:['Wind','Mostly wind.']},
+  lan:{winter:['The Returning Light','Nine tiers of lanterns, one for every night the light is said to be late. On any of them you may send one up yourself. They always come down. Nobody asks where.'],
+    spring:['Blossom Watching','Please watch quietly. The blossom is nervous.'],summer:['The Cool of the Evening','Fans may be borrowed. They may not be waved at the palace.'],autumn:['Moon Rehearsal','The moon will be full on the night. Until then it is practising.'],quiet:['Waiting','The court has been here for eight hundred years for people to wait in. You\'re doing it very well.']}};
+function sqNews(S,s){const n=(SQNEWS[S.k]||{})[s.k];return n||[s.name,s.say];}

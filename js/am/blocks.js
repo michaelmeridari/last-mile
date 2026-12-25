@@ -125,6 +125,8 @@ function partFits(B,x0,z0,x1,z1){const c=Math.cos(B.rot),s=Math.sin(B.rot),nx=Ma
     for(const o of bldTiles().get(tileKey(x,z))||[]){if(o===B||Math.abs(o.x-x)>28||Math.abs(o.z-z)>28)continue;const C=Math.cos(o.rot),S=Math.sin(o.rot),dx=x-o.x,dz=z-o.z;if(Math.abs(dx*C-dz*S)<o.w/2+.1&&Math.abs(dx*S+dz*C)<o.d/2+.1)return false;}}
   return true;}
 /* ...and solid, the first time it's put up */
+/* a garden's front wall or hedge stops a bike, from when the house is first drawn. i: 0 the left half, 1 the right */
+function gardenSolid(B,i,x0,x1,z,hd,h){const k='gs'+i;if(B[k])return;B[k]=true;const c=Math.cos(B.rot),s=Math.sin(B.rot),u=(x0+x1)/2;addRect(B.x+u*c+z*s,B.z-u*s+z*c,(x1-x0)/2,hd,B.rot,B.y-2.5,B.y+h);}
 function partSolid(B,x0,z0,x1,z1){if(B.solid)return;B.solid=true;const c=Math.cos(B.rot),s=Math.sin(B.rot),u=(x0+x1)/2,v=(z0+z1)/2;addRect(B.x+u*c+v*s,B.z-u*s+v*c,(x1-x0)/2,(z1-z0)/2,B.rot);}
 
 const MAKE={
@@ -138,7 +140,7 @@ const MAKE={
     if(r()<.45){const x=(r()<.5?-1:1)*(w-1.9);b.box(x-1.05,-f,d,x+1.05,.75,d+.75,wall);b.box(x-1,.75,d,x+1,2.15,d+.7,0x2a3440);for(const s of[-1,-.33,.33,1])b.box(x+s-.05,.75,d+.66,x+s+.05,2.15,d+.74,0xe6e3da);b.box(x-1.15,2.15,d,x+1.15,2.35,d+.85,roof);}
     else if(r()<.5){/* on whichever side there's room for it: not over the pavement of a side street */const s0=r()<.5?-1:1,s=[s0,-s0].find(s=>partFits(B,s>0?w+.1:-w-3.1,-d+.9,s>0?w+3.1:-w-.1,d+.2)),x0=s>0?w:-w-2.9,x1=x0+2.9;if(s){partSolid(B,x0,-d+1,x1,d-1.2);b.box(x0,-f,-d+1,x1,2.6,d-1.2,wall);b.box(x0-.1,2.6,-d+.9,x1+.1,2.75,d-1.1,0x5a5a60);b.box(x0+.3,0,d-1.22,x1-.3,2.2,d-1.15,0xd8d8d2);}}
     /* garden wall or hedge out front, gap for the path */
-    {const z=d+3.1,y=.75,c=r();for(let[x0,x1]of[[-w-1,-.8],[.8,w+1]]){/* as far as the side street, if there is one */if(x0<0)while(x0<-1.6&&!partFits(B,x0,z-.4,Math.min(x0+1.2,x1),z+.4))x0+=.3;else while(x1>1.6&&!partFits(B,Math.max(x1-1.2,x0),z-.4,x1,z+.4))x1-=.3;if(x1-x0<=.82){if(c>=.55&&c<.85)r();continue;}if(c<.55)b.box(x0,-f-.3,z-.12,x1,y,z+.12,wall);else if(c<.85)b.box(x0,-f-.3,z-.4,x1,y+.35,z+.4,_gc.set(0x4c6a32).multiplyScalar(.8+r()*.3));}}
+    {const z=d+3.1,y=.75,c=r();for(let[x0,x1]of[[-w-1,-.8],[.8,w+1]]){/* as far as the side street, if there is one */if(x0<0)while(x0<-1.6&&!partFits(B,x0,z-.4,Math.min(x0+1.2,x1),z+.4))x0+=.3;else while(x1>1.6&&!partFits(B,Math.max(x1-1.2,x0),z-.4,x1,z+.4))x1-=.3;if(x1-x0<=.82){if(c>=.55&&c<.85)r();continue;}if(c<.85)gardenSolid(B,x0<0?0:1,x0,x1,z,c<.55?.12:.34,c<.55?1.0:1.35);if(c<.55)b.box(x0,-f-.3,z-.12,x1,y,z+.12,wall);else if(c<.85)b.box(x0,-f-.3,z-.4,x1,y+.35,z+.4,_gc.set(0x4c6a32).multiplyScalar(.8+r()*.3));}}
   },
   /* Norvale's chalets: stone below, dark timber above, a balcony or two, and a broad low roof under a foot of snow. The gable faces the road */
   chalet(b,B,r,far){const w=B.w/2,d=B.d/2,seed=r(),fl=B.h>13?4:B.h>9.8?3:2,H=2.75+(fl-1)*2.55,tim=new THREE.Color(_p(r,[0x5a3a26,0x6b4529,0x4a3020,0x7a5230,0x553523])),sn=new THREE.Color(.70,.745,.82),beam=0x3c2718,f=B.fd||1.5,rise=w*.42,ov=1.15,of=1.75,yR=H+rise;
