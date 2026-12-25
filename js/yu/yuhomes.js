@@ -30,7 +30,7 @@ function*yhCords(B,L,M){const up=[];for(const[x,y,z]of L){up.push({x,y,z,h:1e9,x
   for(const m of M){const P=m.geometry.attributes.position.array,I=m.geometry.index.array;for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,x0=Math.min(P[a],P[b],P[c]),x1=Math.max(P[a],P[b],P[c]),z0=Math.min(P[a+2],P[b+2],P[c+2]),z1=Math.max(P[a+2],P[b+2],P[c+2]);
       for(const u of up){if(u.x<x0||u.x>x1||u.z<z0||u.z>z1)continue;const d=(P[b]-P[a])*(P[c+2]-P[a+2])-(P[c]-P[a])*(P[b+2]-P[a+2]);if(Math.abs(d)<1e-7)continue;const s=((u.x-P[a])*(P[c+2]-P[a+2])-(P[c]-P[a])*(u.z-P[a+2]))/d,q=((P[b]-P[a])*(u.z-P[a+2])-(u.x-P[a])*(P[b+2]-P[a+2]))/d;if(s<0||q<0||s+q>1)continue;const h=P[a+1]+s*(P[b+1]-P[a+1])+q*(P[c+1]-P[a+1]);if(h>u.y+.02&&h<u.h)u.h=h;}}yield;}
   const g=new GB();for(let i=0;i<L.length;i++){const G=up.slice(i*25,i*25+25),o=G[0];if(o.h<o.y+2.4){g.tube([o.x,o.y-.02,o.z],[o.x,o.h+.03,o.z],.012,.012,4,0x3a2a20);continue;}
-    const n=G.filter(u=>u.h<u.y+2.4).sort((a,b)=>a.r-b.r||a.h-b.h)[0];if(n)g.tube([o.x,o.y-.02,o.z],[n.x,n.h+.03,n.z],.018,.022,5,0x2a2420);}
+    const n=G.filter(u=>u.h<u.y+2.4).sort((a,b)=>a.r-b.r||a.h-b.h)[0];g.tube([o.x,o.y-.02,o.z],n?[n.x,n.h+.03,n.z]:[o.x,o.y+.1,o.z-.9],.018,.022,5,0x2a2420);}
   if(g.k)B.g.add(new THREE.Mesh(g.build(),furnMat));}
 function*yhRaise(k,plan,o){o=o||{};const s=DMHOUSE[k];HPLANS._s=null;const pl=plan(s),B={...s,b:k,name:s.name,levels:pl.levels,stairs:pl.stairs||null,lifts:false,seed:pl.seed,wallC:new THREE.Color(pl.wallC||YUC_.white),wallS:pl.wallS??1,rail:[],dm:true,dmx:!!o.shop,flats:pl.flats||null,far:pl.far,g:new THREE.Group()};
   if(o.shop)B.wallU={value:new THREE.Color(pl.wallU||0xefe6d0)};B.g.position.set(B.x,B.y,B.z);B.g.rotation.y=Math.atan2(B.ox,B.oz);
