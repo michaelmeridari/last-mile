@@ -1,0 +1,20 @@
+// every part of every street building (walls, garages, porches, steps, bays, garden walls, site offices) that reaches
+// over a carriageway or a pavement, anywhere. ROAD is the carriageway, PAVE the pavement; `in` is by how many metres.
+//   THREE_JS=/path/to/three.min.js node tools/check/roadside.cjs
+// Aldmoor and Norvale are built piece by piece and measured; the other four countries by the walls of each house.
+// Nothing but a few centimetres is fine: run it after moving a road, a junction or a rule for where houses go.
+console.warn=console.error=()=>{};const N=require('./page.cjs'),err=N.load();if(err.length){console.log('did not load:\n'+err.join('\n'));process.exit(1);}
+N.g.emit=s=>console.log(s);
+N.ev(`(()=>{
+/* what's underfoot at a spot, for something standing at height y: [2 carriageway or 1 pavement, how far in, the road, its height] */
+window.under=(x,z,y)=>{const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S));if(!l)return null;let best=null;for(let k=0;k<l.length;){const r=l[k];let d2=1e12,i=0,t=0;for(;k<l.length&&l[k]===r;k+=2){const j=l[k+1],a=r.pts[j-1],b=r.pts[j],dx=b.x-a.x,dz=b.z-a.z;const u0=((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1);if(u0<0&&j===1||u0>1&&j===r.n-1)continue;const u=u0<0?0:u0>1?1:u0,ex=a.x+u*dx-x,ez=a.z+u*dz-z,q=ex*ex+ez*ez;if(q<d2){d2=q;i=j;t=u;}}
+  if(!i||r.tunnel||r.cls==='pad')continue;const d=Math.sqrt(d2),h=halfAt(r,i,t),yy=lerp(r.pts[i-1].y,r.pts[i].y,t);if(y<yy-1||y>yy+2.3)continue;if(d<h-.1&&y>yy+.07){if(!best||best[0]<2||best[1]<h-d)best=[2,h-d,r,yy];}else if(d>=h&&d<h+2.95&&r.pave&&r.pave[Math.floor((i-1)/60)]&&y>yy+.2){if(!best||best[0]===1&&best[1]<h+3-d)best=[1,h+3-d,r,yy];}}return best;};
+const cnt={},ex={};const bad=new Set();const part=(B,m,lx,lz)=>{const w=B.w/2,d=B.d/2;if(m==='house'){if(Math.abs(lx)>w+.12&&lz<d)return 'garage';if(lz>d+2.4)return 'garden wall';if(lz>d+.12)return 'porch, step or bay';return 'body';}return Math.abs(lx)>w+.15||Math.abs(lz)>d+.15?'sticking out':'body';};
+for(const B of BLDS){const b=new GB(true),mk=makerOf(B);AVLIGHTS.length=0;b.at(0,0,0,B.rot);MAKE[mk](b,B,rngFor(B),false);const V=b.p,I=b.i,c0=Math.cos(B.rot),s0=Math.sin(B.rot),W={};if(!V)throw 'keys '+Object.keys(b);
+ for(let t=0;t+2<I.length;t+=3){const A=I[t]*3,E=I[t+1]*3,D=I[t+2]*3;if(Math.min(V[A+1],V[E+1],V[D+1])>2.4)continue;const e=Math.max(Math.hypot(V[E]-V[A],V[E+1]-V[A+1],V[E+2]-V[A+2]),Math.hypot(V[D]-V[A],V[D+1]-V[A+1],V[D+2]-V[A+2])),n=Math.min(26,Math.max(1,Math.ceil(e/.7)));
+  for(let a=0;a<=n;a++)for(let c=0;c<=n-a;c++){const r=a/n,s=c/n,q=1-r-s,X=V[A]*q+V[E]*r+V[D]*s,Y=V[A+1]*q+V[E+1]*r+V[D+1]*s,Z=V[A+2]*q+V[E+2]*r+V[D+2]*s;const u2=under(B.x+X,B.z+Z,B.y+.2+Y);if(!u2||u2[1]<.12)continue;const lx=X*c0-Z*s0,lz=X*s0+Z*c0,p=part(B,mk,lx,lz),k=u2[0]+p,w=W[k];if(!w||u2[1]>w.in)W[k]={k:u2[0]===2?'ROAD':'PAVE',part:p,in:+u2[1].toFixed(2),road:u2[2].name+'/'+u2[2].cls,x:+(B.x+X).toFixed(1),z:+(B.z+Z).toFixed(1),up:+(B.y+.2+Y-u2[3]).toFixed(2),B:[+B.x.toFixed(1),+B.z.toFixed(1),+B.w.toFixed(1),+B.d.toFixed(1)]};}}
+ for(const k in W){const q=W[k],key=q.k+' '+mk+' '+q.part+' '+landOf(B.x,B.z);cnt[key]=(cnt[key]||0)+1;bad.add(B);(ex[key]=ex[key]||[]).push(q);}}
+emit('Aldmoor and Norvale: '+bad.size+' of '+BLDS.length+' buildings reach over a road or a pavement');for(const k in ex){ex[k].sort((a,b)=>b.in-a.in);emit(k);for(const q of ex[k])emit('   '+JSON.stringify(q));}
+const n={};for(const[k,L]of[['DM',DMBLD],['YU',YUBLD],['AL',ALBLD],['TT',TTBLD]]){n[k]=[L.length];let bad=0,ex=[];for(const b of L){if(b.k==='tent')continue;const c=Math.cos(b.rot||0),s=Math.sin(b.rot||0);let w=0;for(let i=0;i<=8;i++)for(const[u,v]of[[-.5,i/8-.5],[.5,i/8-.5],[i/8-.5,-.5],[i/8-.5,.5]]){const x=b.x+u*b.w*c+v*b.d*s,z=b.z-u*b.w*s+v*b.d*c,q=under(x,z,b.y+.4);if(q&&q[1]>w)w=q[1];}if(w>.15){bad++;ex.push([+w.toFixed(2),b.x|0,b.z|0,b.k||'',b.town]);}}n[k].push(bad,ex.sort((a,b)=>b[0]-a[0]).map(e=>e.join(':')).join(' '));}
+for(const k in n)emit(({DM:'Dalmalio',YU:'Yunhai',AL:'Altanuur',TT:'Tortanya'})[k]+': '+n[k][1]+' of '+n[k][0]+' '+n[k][2]);
+})()`,'roadside');process.exit(0);

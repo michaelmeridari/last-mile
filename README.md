@@ -9,6 +9,7 @@ A co-op, first-person motorcycle courier game for the browser, set in the fictio
 
 Same pipeline as ORCA.
 
+- `tools/check/roadside.cjs`: lists every wall, garage, porch, step and garden wall that reaches over a road or a pavement, in all six countries. Run it with node after moving a road or a house: `THREE_JS=/path/to/three.min.js node tools/check/roadside.cjs`.
 - `tools/sounds/prompts.json`: one entry per sound: `prompt`, `seconds` (0.5 to 22), optional `loop: true`.
 - `tools/sounds/make_sounds.mjs`: calls ElevenLabs' sound-effects API, makes only missing files (4 takes each by default) and updates `sounds/manifest.json`.
 - `.github/workflows/make-sounds.yml` ("Make sounds"): runs the script on GitHub and commits the clips. Needs the repository secret `ELEVENLABS_API_KEY`.
