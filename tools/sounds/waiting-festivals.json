@@ -1,13 +1,4 @@
 {
- "fe-boo": {"prompt": "A friendly outdoor crowd of about forty people, children among them, booing a pantomime villain and then laughing.", "seconds": 4, "takes": 2},
- "fe-gong": {"prompt": "One slow stroke on a large bronze gong outdoors, a deep bloom and a long shimmering fade.", "seconds": 9, "takes": 1},
- "fe-longhorn": {"prompt": "One long low note on a three metre wooden and brass mountain horn, slightly wobbly at the start, echoing over open grassland.", "seconds": 6, "takes": 2},
- "fe-grump": {"prompt": "A huge wooden giant yawning and creaking awake, deep and comic, not frightening. No words.", "seconds": 4, "takes": 2},
- "fe-watering": {"prompt": "A big metal watering can tipped over a deep pot of soil: a heavy patter of water, then drips.", "seconds": 5, "takes": 2},
- "fe-frogs": {"prompt": "One enormous comic frog croak, answered straight away by a crowd of people all croaking and laughing.", "seconds": 5, "takes": 2},
- "fe-heave": {"prompt": "Ten people heaving on a rope together outdoors, one shared 'heeeave' and a creak of wood, good humoured.", "seconds": 4, "takes": 2},
- "fe-band": {"prompt": "A small town brass band playing eight bars of a cheerful, slightly out of tune original waltz outdoors in a bandstand.", "seconds": 14, "takes": 2},
- "fe-cheese": {"prompt": "A very heavy wooden wheel rolling past over paving stones, rumbling, with a few people shouting as it goes by.", "seconds": 6, "takes": 2},
  "fe-scales": {"prompt": "A big iron balance scale tipping and clanking to a stop outdoors, with a small crowd going 'ooh' and then laughing.", "seconds": 5, "takes": 2},
  "fe-kettle": {"prompt": "An enormous kettle coming to the boil: a low rumble, the lid rattling, then one long rising steam whistle.", "seconds": 8, "takes": 2},
  "fe-owl": {"prompt": "A single tawny owl hoot close by at night in a quiet square, answered by another a long way off.", "seconds": 6, "takes": 2},
