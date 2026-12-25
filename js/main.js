@@ -90,7 +90,7 @@ function frame(now){
     P.fuel=Math.max(0,P.fuel-(thr*.11+P.v*.00175)*dt*BT.use);
     const drain=(night*.5+W.rain*.9)*(.2+P.v/45)*.55*dressK();
     const high=FX.al?FX.al*(.05+.20*night)*(.45+P.v/45)*.5*dressK():landOf(bodyX(),bodyZ())==='norvale'?(.06+.22*smooth(120,700,P.pos.y))*(.45+P.v/45)*.55*dressK():0;      /* the cold up a mountain */
-    P.warm=clamp(P.warm-(drain+high)*nvWarm()*dt+(drain+high<.08?.4*dt:0),0,100);
+    P.warm=clamp(P.warm-(drain+high)*nvWarm()/restK()*dt+(drain+high<.08?.4*dt:0),0,100);
   }
 
   P.inside=P.foot?homeAt()||(HM.cur?null:shellAt(FT.x,FT.z)):null;
@@ -209,7 +209,7 @@ function frame(now){
   if(dashTimer<=0){dashTimer=.1;
     drawDash({kmh:uSpd(P.v*3.6),lim:uLim(limNow),hot:overLim(kmh,limNow),gear,rev:P.rev>.2,hh,mm,bar:P.v/BT.rev});}
   gaugeTick(dt);
-  headsTick(dt);
+  headsTick(dt);rsmTick(dt,live);
   if(!P.foot&&(P.mirF=(P.mirF||0)+1)%2===0){const sv=rainL.visible;renderer.setRenderTarget(mirRT);renderer.render(scene,rearCam);renderer.setRenderTarget(null);rainL.visible=sv;}
   if(window.spinWheels)spinWheels(dt);animOwnBike(dt);
   cullTileExtras(camera);

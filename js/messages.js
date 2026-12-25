@@ -16,7 +16,7 @@ function reply(i){const who=MSG.view,l=optsFor(who),o=l[i];if(!o)return;pushMsg(
 
 /* ---- what you can always ask ---- */
 function optsFor(who){
-  if(who==='world')return BELLS.world==='off'&&COOP.web?[['Turn it back on',()=>{BELLS.world='on';saveBells();worldOpen();}]]:[];if(MSG.q[who].length)return[];if(who==='mates'&&COOP.mates.size)return[...MSG.opt.mates,...SAYS.map((s,i)=>[s,()=>sayMate(i)])].slice(0,6);if(MSG.opt[who].length)return MSG.opt[who];if(PALS[who].opts)return PALS[who].opts();
+  if(who==='world')return BELLS.world==='off'&&COOP.web?[['Turn it back on',()=>{BELLS.world='on';saveBells();worldOpen();}]]:[];if(MSG.q[who].length)return[];if(who==='mates'&&COOP.mates.size)return[...MSG.opt.mates,['Send a photo',()=>LT.on?ltOpen('photos'):openApp('photos')],...SAYS.map((s,i)=>[s,()=>sayMate(i)])].slice(0,6);if(MSG.opt[who].length)return MSG.opt[who];if(PALS[who].opts)return PALS[who].opts();
   if(who==='mates')return[['Invite somebody',()=>openApp('crew')]];
   if(who==='recovery')return[['Send the truck, please (£40)',()=>truck()],[homeNick()?'Can you take me home? (free)':'Can you drop me at my hotel? (free)',()=>lift()]];
   if(P.job)return[['How am I doing for time?',()=>{const j=P.job,km=(routeDist(j.dest)/1000).toFixed(1);tell('dispatch',[j.left>=0?km+' km to '+j.dest.name+' with '+fmtTime(j.left)+' on the clock.':km+' km to go and you\'re over time. Get it there in one piece and we\'ll still see something for it.']);}],
@@ -146,7 +146,7 @@ function drawChat(){
   /* lots of friends: two rows and a bit, and whoever you're talking to in sight */
   tabs.scrollTop=ts;if(who!==M.tabOn){M.tabOn=who;const b=tabs.querySelector('.on');if(b&&(b.offsetTop<tabs.scrollTop||b.offsetTop+b.offsetHeight>tabs.scrollTop+tabs.clientHeight))tabs.scrollTop=b.offsetTop-6;}
   const l=$('phWm');l.innerHTML='';if(!M.th[who].length)l.append(mk('div','none',who==='recovery'?'Stuck, or out of fuel? They come out to you.':who==='world'?(BELLS.world==='off'?'Global chat is switched off.':'Nobody\'s said anything yet. Go on.'):who==='mates'?'Whoever you ride with, and anyone who rings you.':'No messages yet'));
-  M.th[who].forEach((m,k)=>{const p=M.th[who][k-1];if(!p||p.h!==m.h&&p.me!==m.me&&!m.me)l.append(mk('div','when',m.h));if(m.n&&!m.me&&(!p||p.n!==m.n||p.h!==m.h)){const q=mk(m.w?'button':'div','nm',m.n);if(m.w){q.dataset.w=m.w;q.title='Mute '+m.n;}l.append(q);}l.append(mk('div',m.me?'bub me':'bub',m.s));});if(ty){const t=mk('div','bub ty');t.append(mk('i'),mk('i'),mk('i'));l.append(t);}
+  M.th[who].forEach((m,k)=>{const p=M.th[who][k-1];if(!p||p.h!==m.h&&p.me!==m.me&&!m.me)l.append(mk('div','when',m.h));if(m.n&&!m.me&&(!p||p.n!==m.n||p.h!==m.h)){const q=mk(m.w?'button':'div','nm',m.n);if(m.w){q.dataset.w=m.w;q.title='Mute '+m.n;}l.append(q);}l.append(m.pic?shrPic(m):mk('div',m.me?'bub me':'bub',m.s));});if(ty){const t=mk('div','bub ty');t.append(mk('i'),mk('i'),mk('i'));l.append(t);}
   const r=$('phWr');r.innerHTML='';optsFor(who).forEach((o,i)=>{const b=mk('button','');b.dataset.rep=i;b.append(mk('kbd','',i+1),document.createTextNode(o[0]));r.append(b);});
   dressChat(who);l.scrollTop=l.scrollHeight;
 }
