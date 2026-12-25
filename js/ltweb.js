@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['25 December',"Mind the bridge","Two bridges, in Fenmoor and in Aldbury, had pavements you could walk through. They hold you up now. Banks of earth and snow are off the side roads, and the lines at the borders lie on the road."],
   ['25 December',"Photographs wanted","The Slow Road will pay for pictures: a sheep who knows something, the tower at Castelvento, a panda doing nothing. The list is at slowroad.last and in To do on your phone. It never gets in the way of a delivery."],
   ['25 December',"Wish you were here","Open a photo and press Send, and it goes to whoever you're riding with. It turns up in Natter, in the Mates chat, and in their own Photos to keep."],
   ['25 December',"Draw what you see","The notepad takes drawings as well as words: a pencil and a rubber to begin with, and sets of colours, charcoal, chalk or a brush pen from the counters in Aldmoor, Norvale, Dalmalio and Yunhai. Draw with the mouse, turn the page for another go, or save one to your computer. The Photos app decides whether K gets you the camera or the notepad."],
