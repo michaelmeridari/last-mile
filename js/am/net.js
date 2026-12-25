@@ -704,6 +704,10 @@ for(const r of ROADS)if(r.cls==='roundabout')roadPiece(r.pts,0,r.n-1,r.half,()=>
        for(let k=0;k<P0.length&&Q.length;k++){const a=P0[k],b=P0[(k+1)%P0.length],sd=p=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]),sg=Math.sign(sd([cx,cz])),o=[];for(let q=0;q<Q.length;q++){const u=Q[q],v=Q[(q+1)%Q.length],du=sd(u)*sg,dv=sd(v)*sg;if(du>=0)o.push(u);if(du>=0!==dv>=0){const t=du/(du-dv);o.push([u[0]+(v[0]-u[0])*t,u[1]+(v[1]-u[1])*t]);}}Q=o;}
        if(Q.length>2)out.push(...tarmacOut([Q.map(p=>[p[0],h+.02,p[1],p[0],p[1],0])],x+S/2,z+S/2,h,null));}
      return pavingMesh(out,mat,[cx,cz]);});}}
+/* Grubenau: the N4 and the street end on the same spot, square to each other. A bit of bare tarmac over the ploughed snow along the N4's edge, so there's no white line across the mouth of the street */
+{const a=ROADS.filter(r=>r.name==='N4').pop(),b=ROADS.find(r=>r.name==='Grubenau street'),e=a&&a.pts[a.n-1],f=b&&b.pts[b.n-1];
+ if(e&&f&&Math.hypot(e.x-f.x,e.z-f.z)<1){const g=b.pts[b.n-4],sd=Math.sign((g.x-e.x)*-e.tz+(g.z-e.z)*e.tx),at=(u,l)=>{let i=a.n-1;while(i>1&&e.s-a.pts[i-1].s<u)i--;const p=a.pts[i],q=a.pts[i-1],t=clamp((p.s-(e.s-u))/Math.max(.1,p.s-q.s),0,1),x=lerp(p.x,q.x,t),z=lerp(p.z,q.z,t);return[x-e.tz*l*sd,lerp(p.y,q.y,t)+.055,z+e.tx*l*sd,1.5+l*.05,x,0];};
+   roadPiece([e],0,0,8,()=>pavingMesh([[at(-.6,2.4),at(4.7,2.4),at(4.7,5.1),at(-.6,5.1)]],ROADMATS.b,[e.x,e.z]));}}
 const NET_LEN=ROADS.reduce((s,r)=>s+r.len,0);
 
 /* road meshes further off than the streamed land would hang in the air over the distant view, so only the near ones are drawn.

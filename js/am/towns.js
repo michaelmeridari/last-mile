@@ -286,6 +286,10 @@ if(LANDX.length)for(const l of LOCS){l.land=landOf(l.x,l.z);if(l.type==='town'&&
     }
   }
 }
+/* two of the industrial units at Riverside Docks stand corner to corner on a bend, one inside the other. The later one's drawn in till there's a gap: its middle, its number and its dice stay as they are */
+{const L=BLDS.filter(b=>b.kind==='ind'),R=(b,w,d)=>[b.x,b.z,Math.cos(b.rot),Math.sin(b.rot),w/2,d/2],hit=(A,B)=>{const dx=B[0]-A[0],dz=B[1]-A[1];for(const[P,Q]of[[A,B],[B,A]])for(const[ax,az,h]of[[P[2],-P[3],P[4]],[P[3],P[2],P[5]]]){const r=Q[4]*Math.abs(ax*Q[2]-az*Q[3])+Q[5]*Math.abs(ax*Q[3]+az*Q[2]);if(Math.abs(dx*ax+dz*az)>h+r+.6)return false;}return true;};
+ for(let j=1;j<L.length;j++)for(let i=0;i<j;i++){const a=L[i],b=L[j];if(Math.abs(a.x-b.x)>50||Math.abs(a.z-b.z)>50)continue;const A=R(a,a.w,a.d);if(!hit(A,R(b,b.w,b.d)))continue;let w=0,d=0;for(;w<12&&hit(A,R(b,b.w-w,b.d));)w+=.5;for(;d<12&&hit(A,R(b,b.w,b.d-d));)d+=.5;if(Math.min(w,d)>=12)continue;
+  const W=b.w,D=b.d;if(w<=d)b.w-=w;else b.d-=d;for(const G of[CG,RG])for(const l of G.values())for(const o of l)if(o.x===b.x&&o.z===b.z&&Math.abs(o.hw-W/2)<.01&&Math.abs(o.hd-D/2)<.01){o.hw=b.w/2;o.hd=b.d/2;}}}
 grubTown();      /* js/grubenau.js: Grubenau's chalets make way for a mining town. It has dice of its own, so nothing else moves */
 /* the industrial estates get yard clutter too: tanks and containers between the sheds */
 for(const a of INDUS.filter(a=>a.type==='industrial')){

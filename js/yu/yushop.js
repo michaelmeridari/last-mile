@@ -87,7 +87,7 @@ function*ykHallTop(H,g){const{HW,HD}=TH,b=new GB(true),sd=.43,C=YUC_,Z=HD+3.2,B=
   const m=new THREE.Mesh(b.build(),yuMat);m.castShadow=GFX.q>=2;m.receiveShadow=true;g.add(m);m.updateMatrixWorld(true);
   const T=ykSignT('LANSHU TOWN HALL','',6.4,.80,{k:51}),f=new THREE.Mesh(new THREE.PlaneGeometry(6.4,.80),new THREE.MeshLambertMaterial({map:T,emissive:0xffffff,emissiveMap:T,emissiveIntensity:.35}));f.position.set(0,3.42,Z+.30);g.add(f);{const p=new HallGB();p.st(5);p.cbox(0,3.42,Z+.22,6.6,.96,.12,0x3a2018,true);const P_=new THREE.Mesh(p.build(),hallMat);g.add(P_);}
   hallClock(g,.98,0,8.35,d2/2+.24,0,1);{const p=new HallGB();for(const s of[-1,1])hallMast(p,s*10.4,-.6,8.8,HD+5.2,LANDS.yunhai.flag,2.1,1.2);g.add(new THREE.Mesh(p.build(),hallMat));for(const s of[-1,1])addCirc(...hallW(H,s*10.4,HD+5.2),.12);}g.updateMatrixWorld(true);
-  for(const[x,y,z,a,op]of m.geometry.seats||[]){const[X,Zz]=hallW(H,x,z);SEATS.push({x:X,y:H.y+y-.475,z:Zz,yaw:a+H.rot,open:op});}
+  for(const[x,y,z,a,op,h]of m.geometry.seats||[]){const[X,Zz]=hallW(H,x,z);SEATS.push({low:h&&h<.42?.475-h:0,x:X,y:H.y+y-.475,z:Zz,yaw:a+H.rot,open:op});}
   const s=YUSITES.townhall;yuPave(H.x-13,H.z+HD+H.porch+.2,H.x+13,s.z+s.hd+1.2,H.gy+.03,0x9a968c,420);}
 /* inside: the same room as the other countries', with our things on the walls */
 function ykHallBits(H){H.sh.room.then(()=>{const s=H.s,g=H.sh.inner,X1=TH.HW-TH.I,Z1=TH.HD-TH.I,CH=TH.CH,b=new Room();
@@ -123,7 +123,7 @@ thumb:{F:{floor:[1,0x6a4430],wall:0x2f4a5a,dado:[4,0x24343e],ceil:0x3a2a28,beam:
   for(let j=0;j<4;j++)for(let k=0;k<13;k++){const y=1.12+j*.36,z=-3.9+k*.52,x=-ix+.04,C=[0xd8382a,0xe8ece8,0x3f7a6a,0xc89a3a,0x2c4a72,0x8a3a6a,0x8fb8a0][(k*3+j*5)%7];b.st(0);b.box(x,y,z-.07,x+.03,y+.27,z+.07,C);b.box(x+.03,y+.20,z-.045,x+.033,y+.24,z,0x1c1c22);b.box(x+.03,y+.05,z-.05,x+.032,y+.08,z+.05,YKC.cream);}yield;
   ltBar(b,g,ix-.02,.35,-Math.PI/2,5,{c:0x24343e,top:YKC.wl,felt:0x8e2a20,chair:YKC.wd,sign:['NEW LAPTOPS, OLD CHAIRS'],sy:2.2,bg:'#1c2a34',fg:'#f0cf80'});yield;
   for(const[x,z]of[[-3.6,-1.4],[-3.6,2.2],[3.0,-1.4],[3.0,2.2],[-.3,.4]])ykB_.lan(b,x,z,2.45,.24,[0xd8402a,0x3f9a8a,0xe08a3a][(x*3+z|0)&1],YKH);
-  /* two cushions and a low table for whoever\'s waiting */ykB_.table(b,-3.3,1.9,.42,.42,.40);for(const[x,z,y]of[[-4.1,1.9,-Math.PI/2],[-2.5,1.9,Math.PI/2]]){b.st(3);b.box(x-.24,.03,z-.24,x+.24,.12,z+.24,0x8e2a20,true);b.seat(x,z,y,.16,true);}ykB_.pot(b,-3.3,.40,1.9,0x3f5a5a,.8,.6);ykB_.cup(b,-3.52,.40,1.75);ykB_.cup(b,-3.08,.40,2.08);
+  /* two cushions and a low table for whoever\'s waiting */ykB_.table(b,-3.3,1.9,.42,.42,.40);for(const[x,z,y]of[[-4.24,1.9,-Math.PI/2],[-2.36,1.9,Math.PI/2]]){b.st(3);b.box(x-.24,.03,z-.24,x+.24,.12,z+.24,0x8e2a20,true);b.seat(x,z,y,.16,true);}ykB_.pot(b,-3.3,.40,1.9,0x3f5a5a,.8,.6);ykB_.cup(b,-3.52,.40,1.75);ykB_.cup(b,-3.08,.40,2.08);
   HF.rug(b,-1.6,2.0,-1.0,2.6,0x8e2a20,0x24485c);b.plant(-5.4,4.2,1.1,rn);b.solid(-5.4,4.2,.3,.3);b.people.push(look(rn,{kind:'hood',top:0xb5402a,leg:0x2a2a30,hair:0x16120f,skin:.32,size:.95,x:-1.2,z:-3.3,yaw:Math.PI,pose:3}));
   K.nv=[[-1.2,-1.5,2.2,'E: Ask Dovey what\'s good',()=>ykStallMenu()]];}},
 sleeve:{F:{floor:[1,0x8a6242],wall:0xe9dfc8,dado:[4,0x5a3022]},amb:0x74695a,lamp:0xffdcb0,lamps:[[-4.4,2.4,-2,1.05],[0,2.4,-2.4,1.1],[4.4,2.4,-2,1.05],[-4.4,2.4,2.4,1.0],[4.4,2.4,2.4,1.0],[0,2.4,2.0,.95]],
