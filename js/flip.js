@@ -136,7 +136,7 @@ function flFlash(k){const b=$('flPad').querySelector('[data-k="'+k+'"]');if(!b)r
 /* true if it did something */
 function flKey(k){k=String(k);flFlash(k);sfx('part-click',.13);const a=document.activeElement,box=a&&$('phIn').contains(a)&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'&&/^(text|search|)$/.test(a.type))?a:null,num=/^[0-9*#]$/.test(k);
   if(/^(menu|back|talk|end)$/.test(k))FLIP.kb=null;if(k==='end'){setPhone(false);return true;}if(k==='menu'){snek.on=false;openApp('home');return true;}if(k==='talk'){openApp('msg');return true;}
-  if(k==='back'){if(snek.on){snek.on=false;drawSnek();$('snM').textContent='Tap to play';return true;}if(phApp==='home'){setPhone(false);return true;}const b=[...$('phIn').querySelectorAll('.back')].find(e=>e.offsetParent);b?b.click():openApp('home');return true;}
+  if(k==='back'){if(snek.on){snek.on=false;drawSnek();$('snM').textContent='5 to start';return true;}if(phApp==='home'){setPhone(false);return true;}const b=[...$('phIn').querySelectorAll('.back')].find(e=>e.offsetParent);b?b.click():openApp('home');return true;}
   if(num&&box){flType(box,k);return true;}
   if(phApp==='games'){const D={2:'arrowup',8:'arrowdown',4:'arrowleft',6:'arrowright',5:' ',up:'arrowup',down:'arrowdown',left:'arrowleft',right:'arrowright',ok:' '}[k];if(snek.on){if(D)snekKey(D);return true;}if(k==='5'||k==='ok'&&!(a&&$('phIn').contains(a)&&a.tagName==='BUTTON')){$('snek').scrollIntoView({block:'nearest'});snekStart();return true;}if(num)return false;}
   if(!num){if(k==='ok'){if(box&&box.id==='phWt2')sendTyped();else if(a&&$('phIn').contains(a)&&a.click)a.click();else flMove('down');}else flMove(k);return true;}

@@ -23,13 +23,14 @@ let phoneOpen=false,started=false,paused=false,boardOpen=false,locked=false,drag
 addEventListener('keydown',e=>{if(e.key==='F9'){e.preventDefault();P.cash+=1000;ledger('Cheat: test money',1000);toast('+£1,000 test money');}
   if(e.key==='F10'){e.preventDefault();P.fuel=100;toast('Full tank');}});   /* and F10 fills the tank */
 addEventListener('keydown',e=>{
-  if(e.target&&e.target.tagName==='INPUT'&&e.target.type==='text')return;const k=gameKey(e);if(rawKey(e)==='tab'&&started)e.preventDefault();if(!k)return;keys[k]=true;
+  if(e.target&&e.target.tagName==='INPUT'&&e.target.type==='text')return;const k=gameKey(e);if(rawKey(e)==='tab'&&started)e.preventDefault();if(!k)return;if(snek.hold.has(k)){if(e.repeat&&!snek.on){e.preventDefault();return;}snek.hold.delete(k);}keys[k]=true;
   if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();
   if(!started)return;
   if(e.key==='Enter'&&!e.repeat&&!paused&&!boardOpen&&!snek.on&&!(e.target&&/^(BUTTON|A|TEXTAREA|SELECT)$/.test(e.target.tagName)&&e.target!==document.body)){e.preventDefault();quickChat();return;}
   if(e.repeat&&/^(e|b|p|n|x|h|c|k|tab|escape)$/.test(k))return;   /* holding one of these down is one press, not thirty */
   if(boardOpen){if(/^[1-9]$/.test(k))menuPick(+k-1);if(k==='escape'||k==='e')closeBoard();return;}
-  if(snek.on&&['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)){snekKey(k);return;}
+  if(snek.on&&['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)){if(!e.repeat)snekKey(k);return;}
+  if(k===' '&&phoneOpen&&phApp==='games'&&!e.repeat&&!paused&&FLIP.on<0&&(P.foot||P.v<.5)){keys[k]=false;snekGo();return;}
   if(k==='escape'&&phoneOpen){setPhone(false);return;}
   if(k==='p'||(k==='escape'&&!locked)){setPause(!paused);return;}
   if(paused)return;
@@ -51,7 +52,7 @@ addEventListener('keydown',e=>{
   if(k==='x'){P.limiter=0;}
   if(k==='l'&&!e.repeat&&!P.foot){W.light=(W.light+1)%3;sfx('step-wood',.12);}
 });
-addEventListener('keyup',e=>{keys[gameKey(e)]=false;});
+addEventListener('keyup',e=>{keys[gameKey(e)]=false;snek.hold.delete(gameKey(e));});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 function tryLock(){try{const r=canvas.requestPointerLock&&canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(_){}}
 document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===canvas;if(was&&!locked&&started&&!boardOpen&&!phoneOpen&&!LT.on&&!NPAD.on&&!FM.open)setPause(true);});
