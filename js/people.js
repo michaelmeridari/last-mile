@@ -314,11 +314,19 @@ const pplSeen=(dx,dz,d)=>{const a=P.foot?FT.yaw:P.yaw+lookYaw;return(-Math.sin(a
 function spawnWalker(w,x,z,minD,maxD){const a=Math.floor(x/WG_S),b=Math.floor(z/WG_S);
   for(let t=0;t<26;t++){const l=WG.get((a+Math.floor(rnd()*3)-1)+','+(b+Math.floor(rnd()*3)-1));if(!l)continue;const e=pick(l),ped=pedRoad(e.r),s=lerp(e.s0+8,e.s1-8,rnd()),p=roadPointAt(e.r,s),d=Math.hypot(p.x-x,p.z-z);if(d<minD||d>maxD||minD>20&&d<120&&pplSeen(p.x-x,p.z-z,d))continue;
     const pl=placeOf(p.x,p.z);if(pl.type!=='city'&&roadIsBridge(e.r,s)&&rnd()>.12)continue;const u=Math.hypot(p.x-pl.x,p.z-pl.z)/pl.R;if(!ped&&rnd()>smooth(.95,.2,u)*(e.verge?.6:.85)+.10)continue;
-    Object.assign(w,look(rnd),{on:true,va:undefined,e,s,dir:rnd()<.5?-1:1,side:rnd()<.5?-1:1,dg:0,dgT:0,gy:undefined,lane:ped?-rr(.6,e.r.half>4?3.2:1.7):e.verge?rr(.6,.95):rnd()<.5?rr(.6,1.05):rr(2.55,2.8),v:rr(1.05,1.65),x:0,z:0,yaw:0,amp:1,pose:0,stop:0,leap:0,hi:0,look:rnd(),line:undefined,sn:undefined,met:false,dgG:0,gt:0,rd:0,slow:1,sl:1,turned:0,phone:rnd()<.12,dog:rnd()<.1,cold:landCold(p.x,p.z),dogC:pick(DOGS),umb:pick([0x23262c,0x23262c,0x7a2430,0x274a6a,0xc9a83a,0x3c6a4a])});
+    Object.assign(w,look(rnd),{on:true,va:undefined,e,s,dir:rnd()<.5?-1:1,side:rnd()<.5?-1:1,dg:0,dgT:0,gy:undefined,lane:ped?-rr(.6,e.r.half>4?3.2:1.7):e.verge?rr(.6,.95):rnd()<.5?rr(.6,1.05):rr(2.55,2.8),v:rr(1.05,1.65),x:0,z:0,yaw:0,amp:1,pose:0,stop:0,leap:0,hi:0,look:rnd(),line:undefined,sn:undefined,met:false,dgG:0,gt:0,rd:0,ed:0,xg:null,xing:0,noX:0,slow:1,sl:1,turned:0,phone:rnd()<.12,dog:rnd()<.1,cold:landCold(p.x,p.z),dogC:pick(DOGS),umb:pick([0x23262c,0x23262c,0x7a2430,0x274a6a,0xc9a83a,0x3c6a4a])});
     const q=roadPointAt(e.r,s),o=w.side*(e.r.half+w.lane);w.x=sideX(q,o);w.z=sideZ(q,o);w.y=surfaceH(w.x,w.z,q.y+.6);w.jam=0;w.yaw=Math.atan2(-q.tx*w.dir,-q.tz*w.dir);if(inOtherRoad(w.x,w.z,e.r,q.y)){w.on=false;continue;}return true;}
   return false;}
 /* at the corner: carry on round the same block, or turn back if the pavement ends */
-function turnCorner(w){const e=w.e,n=w.dir>0?e.b:e.a,p=roadPointAt(e.r,w.dir>0?e.s1-.5:e.s0+.5),dx=p.tx*w.dir,dz=p.tz*w.dir,sx=-p.tz*w.side,sz=p.tx*w.side;let best=null,bd=.45;
+/* straight over instead, now and then: they wait at the kerb till there's a gap, and drivers who see somebody crossing let them (XERS, roadUsers in coop.js) */
+const XERS=[];
+function crossTo(w,n,dx,dz){for(const q0 of n.out){const o=vergeOf(q0);if(!o||o===w.e||pedRoad(o.r)||o.len<40)continue;for(const d of[1,-1]){if((d>0?o.a:o.b)!==n)continue;const q=roadPointAt(o.r,d>0?o.s0+.5:o.s1-.5);if((q.tx*dx+q.tz*dz)*d<.9)continue;
+  const side=w.side*w.dir*d,ins=cornerInset(o,d<0)+Math.max(.4,w.lane),s=d>0?o.s0+ins:o.s1-ins,p=roadPointAt(o.r,s),l=o.verge?.8:clamp(w.lane,.6,2.7),x=sideX(p,side*(o.r.half+l)),z=sideZ(p,side*(o.r.half+l)),L=Math.hypot(x-w.x,z-w.z);if(L<5||L>26)return null;return{o,d,s,side,l,x,z,L,t:0,c:.4};}}return null;}
+function crossOK(w){const X=w.xg,mx=(w.x+X.x)/2,mz=(w.z+X.z)/2,T=X.L/w.v+1.5,far=(x,z,v,fx,fz)=>{const a=mx-x,b=mz-z,d=Math.hypot(a,b);return d>X.L/2+3+(a*fx+b*fz>0?v*T:0);};
+  for(const v of traffic){if(!v.on)continue;const p=v.mesh.position;if(Math.abs(p.x-mx)>150||Math.abs(p.z-mz)>150)continue;if(!far(p.x,p.z,v.speed,-Math.sin(v.mesh.rotation.y),-Math.cos(v.mesh.rotation.y)))return false;}
+  return P.foot||far(P.pos.x,P.pos.z,Math.abs(P.v),-Math.sin(P.yaw),-Math.cos(P.yaw));}
+function crossWait(w,dt){const X=w.xg;X.t+=dt;if((X.c-=dt)>0)return;X.c=.35;if(crossOK(w)){w.e=X.o;w.dir=X.d;w.s=X.s;w.side=X.side;w.lane=X.l;w.dg=w.dgG=0;w.xg=null;w.xing=1;}else if(X.t>13){w.xg=null;w.noX=1;}}
+function turnCorner(w){const e=w.e,n=w.dir>0?e.b:e.a,p=roadPointAt(e.r,w.dir>0?e.s1-.5:e.s0+.5),dx=p.tx*w.dir,dz=p.tz*w.dir,sx=-p.tz*w.side,sz=p.tx*w.side;if(!w.noX&&w.near&&!pedRoad(e.r)&&rnd()<.45&&(w.xg=crossTo(w,n,dx,dz)))return;w.noX=0;let best=null,bd=.45;
   for(const q0 of n.out){const o=vergeOf(q0);if(!o||o===e||o.r===e.r||o.len<26)continue;for(const d of[1,-1]){if((d>0?o.a:o.b)!==n)continue;const q=roadPointAt(o.r,d>0?o.s0+.5:o.s1-.5),hx=q.tx*d,hz=q.tz*d,m=hx*sx+hz*sz;if(m>bd){bd=m;best=[o,d,q];}}}
   if(!best){w.dir=-w.dir;return;}
   const[o,d,q]=best,ax=-q.tz,az=q.tx;w.side=(ax*-dx+az*-dz)>0?1:-1;const ins=cornerInset(o,d<0)+Math.max(.4,w.lane);w.e=o;w.dir=d;w.s=d>0?o.s0+ins:o.s1-ins;if(pedRoad(o.r)){if(w.lane>0||w.lane<-o.r.half+.5)w.lane=-rr(.6,o.r.half>4?3:1.7);}else if(o.verge)w.lane=w.lane>0?Math.min(w.lane,.95):rr(.6,.95);else if(w.lane<0)w.lane=rr(.6,2.7);}
@@ -363,27 +371,27 @@ function updatePeople(dt,live){
   if(Math.hypot(x-pplX,z-pplZ)>220)pplFill=true;pplX=x;pplZ=z;
   stayTick(dt,x,z);const day=pplDay(x,z),want=Math.round(crowdFor(x,z)*(GFX.q<1?.6:1)*day*(1-W.rain*.45)*(1-STORM.k*.5));
   const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),px=P.pos.x,pz=P.pos.z;nearW=null;let nb=2.6,tries=0;
-  walkers.forEach((w,i)=>{
+  XERS.length=0;walkers.forEach((w,i)=>{
     if(w.on){const dx=w.x-x,dz=w.z-z,d=Math.hypot(dx,dz);if(d>165||i>=want&&d>45&&!(d<135&&pplSeen(dx,dz,d)))w.on=false;}
     if(!w.on){if(i>=want||!pplFill&&tries>1)return;tries++;if(!spawnWalker(w,x,z,pplFill?7:60,pplFill?120:150))return;}
     const far=Math.abs(w.x-x)>48||Math.abs(w.z-z)>48,ped=pedRoad(w.e.r),dxb=w.x-px,dzb=w.z-pz,al=dxb*fx+dzb*fz,lt=dxb*-fz+dzb*fx,db=Math.hypot(dxb,dzb);
     /* the bike's coming along the pavement: hop out of the way */
     if(live&&!P.foot&&P.v>2.5&&w.leap<=0&&al>-1&&al<3+P.v*.55&&Math.abs(lt)<1.15){w.leap=1.1;w.lx=-fz*(lt>=0?1:-1);w.lz=fx*(lt>=0?1:-1);if(db<9&&(P.oiT||0)<=0){P.oiT=6;const q=Math.floor(Math.random()*3);toast(['"Oi!"','"Watch it!"','"Pavement\'s for walking!"'][q],'Keep to the road');sayAt('oi-'+sexOf(w)+'-'+q,w.x,w.y+1.6,w.z,2.4);}}
-    let go=w.stop>0?0:1;
+    w.near=!far;let go=w.stop>0?0:1;if(w.xg){go=0;crossWait(w,dt);}else if(w.xing&&!far&&XERS.length<4)XERS.push(w);
     if(P.foot&&!P.inside){const d=Math.hypot(w.x-FT.x,w.z-FT.z);if(d<.95)go=0;if(d<nb){nb=d;nearW=w;}if(d<4.5&&!w.met&&rnd()<dt*.8){w.met=true;if(rnd()<.35)w.hi=1.6;}}
     if(w.hi>0){w.hi-=dt;go=0;const a=Math.atan2(-(x-w.x),-(z-w.z));let dy=a-w.yaw;w.yaw+=Math.atan2(Math.sin(dy),Math.cos(dy))*Math.min(1,dt*7);}
     w.stop-=dt;if(w.stop<-14&&rnd()<dt*.03)w.stop=rr(2,7);
     if(w.leap>0){w.leap-=dt;const k=Math.max(0,w.leap-.45)*7*dt;w.x+=w.lx*k;w.z+=w.lz*k;go=0;}
     w.amp+=(go-w.amp)*Math.min(1,dt*6);w.sl=(w.sl||1)+((w.slow||1)-(w.sl||1))*Math.min(1,dt*4);
-    const sp=w.v*w.amp*w.sl;w.phase+=sp*dt*4.1;w.s+=sp*dt*w.dir;
-    const ins=cornerInset(w.e,w.dir>0)+(w.lane>0?w.lane:0);if(w.dir>0?w.s>w.e.s1-ins:w.s<w.e.s0+ins)turnCorner(w);
+    const sp=w.v*w.amp*w.sl;w.phase+=sp*dt*4.1;if(!(w.ed>1.2))w.s+=sp*dt*w.dir;
+    const ins=cornerInset(w.e,w.dir>0)+(w.lane>0?w.lane:0);if(!w.xg&&!w.xing&&(w.dir>0?w.s>w.e.s1-ins:w.s<w.e.s0+ins))turnCorner(w);
     /* another road cutting across the pavement: turn back rather than step into it */
-    if(go){const a=roadPointAt(w.e.r,clamp(w.s+w.dir*1.4,w.e.s0,w.e.s1)),u=w.side*(w.e.r.half+w.lane);if(inOtherRoad(sideX(a,u),sideZ(a,u),w.e.r,a.y)){if(inOtherRoad(w.x,w.z,w.e.r,w.y)&&(w.jam=(w.jam||0)+1)>40)w.on=false;w.dir=-w.dir;w.s+=w.dir*1.4;}}
-    if(w.turned>0&&(w.turned-=dt)<=0)w.turned=0;if(go&&(w.dgT-=dt)<=0){w.dgT=(.30+.12*w.look)*(far?5:1);if(!far||w.dgG)walkAhead(w);}w.dg+=clamp((w.dgG||0)-w.dg,-dt*.9,dt*.9);
-    const q=roadPointAt(w.e.r,w.s),o=walkOff(w,w.dg),tx=sideX(q,o),tz=sideZ(q,o),ex=tx-w.x,ez=tz-w.z,ed=Math.hypot(ex,ez);
-    if(w.leap<=0&&go){const m=Math.min(ed,Math.max(sp*1.35,.01)*dt+(ed>6?ed*.5:0));if(ed>1e-4){w.x+=ex/ed*m;w.z+=ez/ed*m;}
+    if(go&&!w.xing){const a=roadPointAt(w.e.r,clamp(w.s+w.dir*1.4,w.e.s0,w.e.s1)),u=w.side*(w.e.r.half+w.lane);if(inOtherRoad(sideX(a,u),sideZ(a,u),w.e.r,a.y)){if(inOtherRoad(w.x,w.z,w.e.r,w.y)&&(w.jam=(w.jam||0)+1)>40)w.on=false;w.dir=-w.dir;w.s+=w.dir*1.4;}}
+    if(w.turned>0&&(w.turned-=dt)<=0)w.turned=0;if(go&&!w.xing&&(w.dgT-=dt)<=0){w.dgT=(.30+.12*w.look)*(far?5:1);if(!far||w.dgG)walkAhead(w);}w.dg+=clamp((w.dgG||0)-w.dg,-dt*.9,dt*.9);
+    const q=roadPointAt(w.e.r,w.s),o=walkOff(w,w.dg),tx=sideX(q,o),tz=sideZ(q,o),ex=tx-w.x,ez=tz-w.z,ed=Math.hypot(ex,ez);w.ed=ed;if(ed<1)w.xing=0;
+    if(w.leap<=0&&go){const m=Math.min(ed,Math.max(sp*(ed>1.2?1:1.35),.01)*dt+(ed>6&&!w.xing&&(far||pplFill)?ed*.5:0));if(ed>1e-4){w.x+=ex/ed*m;w.z+=ez/ed*m;}
       const a=ed>.5?Math.atan2(-ex,-ez):Math.atan2(-q.tx*w.dir,-q.tz*w.dir);let dy=a-w.yaw;w.yaw+=Math.atan2(Math.sin(dy),Math.cos(dy))*Math.min(1,dt*6);}
-    if((w.gt=(w.gt||0)-dt)<=0||w.gy===undefined){w.gt=(.22+.1*w.look)*(far?5:1);{if(!inOtherRoad(w.x,w.z,w.e.r,w.y))w.rd=0;else if((w.rd=(w.rd||0)+w.gt)>5&&!pplSeen(w.x-x,w.z-z,Math.hypot(w.x-x,w.z-z)))w.on=false;}w.gy=surfaceH(w.x,w.z,w.y+.6)-q.y;if(Math.abs(w.gy)>1.2)w.gy=0;}w.y=lerp(w.y,q.y+w.gy,Math.min(1,dt*9));
+    if((w.gt=(w.gt||0)-dt)<=0||w.gy===undefined){w.gt=(.22+.1*w.look)*(far?5:1);{if(w.xing||!inOtherRoad(w.x,w.z,w.e.r,w.y))w.rd=0;else if((w.rd=(w.rd||0)+w.gt)>5&&!pplSeen(w.x-x,w.z-z,Math.hypot(w.x-x,w.z-z)))w.on=false;}w.gy=surfaceH(w.x,w.z,w.y+.6)-q.y;if(Math.abs(w.gy)>1.2)w.gy=0;}w.y=lerp(w.y,q.y+w.gy,Math.min(1,dt*9));
     const hop=w.leap>.45?Math.sin((1.1-w.leap)/.65*3.14)*.28:0,wet=W.rain>.25&&!w.dog&&!underRoof(w.x,w.z)&&(w.phone||w.umb!==0x23262c||i%2);
     const pose=w.hi>0?2:wet?1.3:w.dog?.3:w.phone?1:0;putPerson(OUT[w.kind],n[w.kind]++,w,w.x,w.y+hop,w.z,w.yaw,w.amp,pose);
     _pm4.compose(_pv.set(w.x,w.y+.02,w.z),_pq.setFromAxisAngle(_pY,w.yaw),_ps.set(.95,1,1.15));blobs.setMatrixAt(ns++,_pm4);
