@@ -2,7 +2,7 @@
    A few body types, stamped out many times. Each vertex knows which limb it belongs to and the
    shader bends the limbs, so a street full of walkers is a handful of draw calls.
    iMisc = skin tone, walk phase, stride (0 standing), pose (0 arms by the sides, 1 looking at a phone, 1.3 holding an
-   umbrella, 2 waving, 3 hands at a counter, .3 one hand held still (a dog's lead), 4 an officer talking, 5 mopping, 10 sitting, 10.3 sitting with hands in the lap, 11 sitting with a phone)
+   umbrella, 2 waving, 6 to 9 a party (see pose), 3 hands at a counter, .3 one hand held still (a dog's lead), 4 an officer talking, 5 mopping, 10 sitting, 10.3 sitting with hands in the lap, 11 sitting with a phone)
    iVar  = hair shape, hat, a sum of extras (see variety), build
    aP    = limb (0 trunk, 1 and 3 arms, 5 and 7 legs, 9 head), colour (see tone), and which choice of hair, hat or extra it belongs to */
 const PPL_VERT=`attribute vec3 aP;attribute vec3 iTop,iLeg,iHair;attribute vec4 iMisc,iVar;varying vec3 vPC,vWN;varying float vAcc;
@@ -28,6 +28,9 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
     else if(po>.5&&po<1.2&&sd>0.){sh=.36;el=1.72;in_=.55;}
     else if(po>1.2&&po<1.5&&sd>0.){sh=.30;el=1.62;in_=.22;}
     else if(po>1.5&&po<2.5&&sd>0.){sh=.10;el=.10;ou=1.55;ez=1.25+.38*sin(uTime*8.5);in_=0.;}
+    else if(po>5.5){   /* a party: 6 both arms up, 7 something held high, 8 arms round whoever's either side, 8.6 round somebody in front, 9 just looking up */
+      if(po<6.5){sh=2.72+.16*sin(uTime*7.+f*3.);el=.30+.18*sin(uTime*7.3+f);in_=0.;ou=-.30;}else if(po<7.5){if(sd>0.){sh=2.25+.06*sin(uTime*1.7+f);el=.35;in_=0.;ou=-.10;}}
+      else if(po<8.3){sh=.12;el=.50;in_=.25;ou=1.12;}else if(po<8.9){sh=1.12;el=.72;in_=.80;ou=.10;}}
     else if(po>4.5){if(sd<0.){sh=.54;el=1.36;in_=.95;ou=.05;}else{sh=.70;el=.32;in_=1.45;ou=-.05;}}   /* both hands on a mop */
     else if(po>3.5){if(sd<0.){sh=.34;el=1.30;in_=.85;}else{float g=smoothstep(.1,.8,sin(uTime*.9+f))*(.7+.3*sin(uTime*3.1));sh=.12+.22*g;el=.42+.95*g;in_=.35;}}
     else if(po>2.5){float g=sin(uTime*.7+f*2.+sd*.8);sh=.34+.07*g;el=.98+.10*sin(uTime*1.1+f+sd);in_=.50+.08*g;ou=.10;}
@@ -45,15 +48,16 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
     if(sit>.5&&po>1.2)p.x+=sd*.14*smoothstep(0.,.30,-p.z);else if(sit>.5)p.x+=sd*.035*smoothstep(0.,.35,-p.z);}   /* knees out round the tank */
   else if(l>8.5){vec3 H=vec3(0.,1.50,.012);float t=.38*sin(uTime*.45+f*3.)*sin(uTime*.19+f)*I,d=-.03+.05*sin(uTime*.31+f*2.)*I;
     if(aP.y>8.5&&aP.y<10.5&&fract(uTime*.23+f*3.7)>.972)p.z+=.014;   /* a blink */
-    if(po>.5&&po<1.2){d=-.33;t*=.25;t-=.10;}if(po>2.5&&po<3.5)d-=.10+.10*sin(uTime*.5+f);rx(p,n,H,d+old*.10);ry(p,n,H,-t);}
+    if(po>.5&&po<1.2){d=-.33;t*=.25;t-=.10;}if(po>2.5&&po<3.5)d-=.10+.10*sin(uTime*.5+f);if(sit<.5&&po>5.5)d=po>8.3&&po<8.9?-.10:.36+.05*sin(uTime*.8+f);if(sit>.5&&po>.4&&po<.5){d=-.62;t=.12;}   /* asleep: 10.45 */rx(p,n,H,d+old*.10);ry(p,n,H,-t);}
   /* coat tails: over the lap when sitting, following the thighs when walking */
   if(l<.5&&y0<.94){float k=smoothstep(.94,.70,y0);if(sit>.5){k=smoothstep(.885,.80,y0);if(p.z<.02){rx(p,n,vec3(0.,.92,-.02),1.50*k);p.y=mix(p.y,.92+max(p.y-.92,0.)*.74,k);p.x*=1.+.10*k;}else{p.y=mix(p.y,.845,k);p.z-=(.90-y0)*.9*k;}}else{p.z*=1.+A*.42*k;p.z-=clamp(p.x*9.,-1.,1.)*w*A*.07*k;}}
   if(sit>.5&&po>1.2&&(l<4.5||l>8.5))rx(p,n,vec3(0.,.92,0.),-.24);
   if(l<4.5||l>8.5){float u=l>.5&&l<8.5?1.:smoothstep(1.0,1.35,y0);
     if(old>.5)rx(p,n,vec3(0.,1.02,0.),-.17*u*(1.-sit*.6));
-    if(sit<.5&&po>4.5&&po<9.)ry(p,n,vec3(0.),.42*sin(uTime*1.5)*u);
+    if(sit<.5&&po>4.5&&po<5.5)ry(p,n,vec3(0.),.42*sin(uTime*1.5)*u);
     if(l<8.5)ry(p,n,vec3(0.),-w*.10*A*u);p.z-=max(p.y-.9,0.)*.035*A;if(l<.5&&y0>1.05&&y0<1.42)p.z*=1.+br*.012;}
   float hi=smoothstep(.08,.92,p.y);p.x-=c*.020*A*hi;p.x+=ws*.026*hi-ws*.014*smoothstep(1.,1.5,p.y);
+  if(sit<.5&&po>5.5){if(po<6.5)p.y+=.07*abs(sin(uTime*5.5+f));else if(po>7.5&&po<8.3)p.x+=.045*sin(uTime*1.5)*p.y;}
   p.y-=.80*(1.-cos(.41*A*w))+.006*abs(ws)*hi;p.y-=.355*sit;
 #endif
 }
@@ -235,6 +239,10 @@ function bodyGeo(kind){
     pkSheet(b,[band(.070,g+.002),cr(.097,.121,.130,.127),cr(.107,.124,.133,.130),cr(.117,.116,.124,.122),cr(.131,.066,.070,.070),cr(.1375,0,0,0)],17);
     pkPeak(b,.063,.100,.079,.045,.020,10,5,5,1);{const q=band(.080,g+.012)[18];pkBall(b,0,.090,q[2]-.010,.014,.017,.006,8,5,12);}}
   /* glasses, beard */
+  /* for a party: a paper hat, and something in the right hand. Modelled hanging down, so they're the right way up when the arm is */
+  if(!cop){b.s(9,11,13);pkSheet(b,[[.074,.066,.066,.068],[.080,.062,.062,.064],[.255,.004,.004,.004]].map(([y,w,f,k])=>pkRing(12,y,w,f,k,0,.004)),11);b.s(9,9,13);pkBall(b,0,.262,.004,.019,.019,.019,8,5,9);
+    const H=.214;b.s(3,12,28).loft([[.630,.029,.029,0,H],[.720,.028,.028,0,H],[.770,.012,.012,0,H],[.785,.005,.005,0,H],[.890,.005,.005,0,H],[.893,.030,.030,0,H]],9);b.s(3,16,28).loft([[.652,.025,.025,0,H],[.655,.025,.025,0,H]],9,false,true);
+    b.s(3,12,29).loft([[.540,.0045,.0045,0,H],[.900,.0045,.0045,0,H]],4);b.s(3,5,30).loft([[.560,.015,.015,0,H],[.650,.015,.015,0,H],[.700,.036,.036,0,H],[.900,.037,.037,0,H]],9,true);b.s(3,11,31).ball(H,.700,0,.105,.115,.105,10);b.s(3,10,31).loft([[.800,.03,.03,0,H],[.880,.014,.014,0,H]],6);}
   if(!cop){b.s(9,5,20);for(const s of[-1,1]){pkSheet(b,[0,1].map(q=>{const r=[];for(let i=0;i<=10;i++){const a=-i/10*6.28319,R=q?.0165:.0200;const x=s*.0315+Math.cos(a)*R*1.08;r.push([x,.002+Math.sin(a)*R*.92,-.1050+.46*Math.abs(x)]);}return r;}),5,{flip:true});pkPatch(b,(u,v)=>{const q=(u*s+1)/2;return[s*(.0525+.026*Math.sqrt(q)),.0045+v*.004+.001,lerp(-.080,.002,q)-(1-q)*.001];},3,1,5);}pkPatch(b,(u,v)=>[u*.012,.004+v*.004,-.1000-.0020*(1-u*u)],2,1,5);}
   if(!fem&&!cop){b.s(9,3,21);pkPatch(b,(u,v)=>{const A=u*1.50,y1=pkLin(Math.abs(A),[[0,-.0715],[.24,-.0720],[.42,-.052],[.8,-.044],[1.2,-.018],[1.5,.012]]),q=pkHead(-Math.PI/2+A,lerp(-.114,y1,v),v>.99?.001:.0085);return v<.01?[q[0],q[1]-.004,q[2]]:q;},12,3,3);pkPatch(b,(u,v)=>pkFace(u*.027,-.0560-.007*u*u+(v-.5)*.0105*(1-.6*u*u),v===.5?.0075:.002),6,2,3);}
   delete b.v;return b.build();
