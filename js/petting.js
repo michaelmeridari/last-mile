@@ -52,6 +52,7 @@ function petAct(dt,live){const A=PACT,o=A.o;if(!o)return;SITS.list=[];SITS.t=.3;
   if(live){A.t+=dt;if(keys['e']&&A.t>1&&!phoneOpen)A.len=Math.max(A.len,A.t+1.1);if(A.t>.5&&!phoneOpen&&_WALK.some(k=>keys[k]))A.len=Math.min(A.len,A.t+.25);PET.t=Math.max(PET.t,.2);}
   A.k=smooth(0,.5,A.t)*(1-smooth(A.len-.45,A.len,A.t));if(A.t>=A.len){petStop();return;}
   petStroke(A);if(o.react)o.react(A.h,A,dt);if(!petAt(A,PT)){petStop();return;}
+  /* it's wandered off: take your hand back */if(A.t>1.2&&Math.hypot(PT.p.x-FT.x,PT.p.z-FT.z)>1.4)A.len=Math.min(A.len,A.t+.4);
   /* get to where you can reach, and look at what you're doing; after that your head's your own */
   const fy=FT.y||0,h=PT.p.y-fy,st=Math.max(o.stoop||0,clamp((1.04-h)/.78,0,1));A.st=A.st===undefined?st:lerp(A.st,st,Math.min(1,dt*3));
   const fx0=PT.p.x-A.x,fz0=PT.p.z-A.z,l=Math.hypot(fx0,fz0)||1,gap=(o.gap||.52)+.10*A.st;
