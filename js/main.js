@@ -177,7 +177,7 @@ function frame(now){
   $('sign').textContent=limNow?uLim(limNow):'';$('sign').classList.toggle('free',!limNow);$('limv').textContent=P.limiter?'Limiter '+uSpd(P.limiter):'Limiter off';$('spd').style.color=overLim(kmh,limNow)?'#ff8a7a':'#fff';
   $('cash').textContent='£'+Math.floor(P.cash);$('rep').textContent='Reputation '+P.rep;
   $('wx').textContent=snowy&&W.rain>.1?(W.rain>.5?'Heavy snow':'Light snow'):W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':'Clear';
-  snekTick(Math.max(dt,.016)*(phoneOpen?1:0));
+  if(phoneOpen&&phApp==='games'&&!LT.on)snekTick(dt);
   fullMapTick(Math.max(dt,.016));
   phoneT-=Math.max(dt,.016);if(phoneOpen&&phApp!=='games'&&phApp!=='msg'&&phoneT<=0){phoneT=.25;if(phApp==='gps')drawBigMap();else if(phApp==='crew')drawCrew();else if(phApp==='look')drawLook();else if(phApp==='wallet')drawWallet();else if(phApp==='bells')drawBells();else $('phC').innerHTML=phoneHTML(night);}
   let pr='';

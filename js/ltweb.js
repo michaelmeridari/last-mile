@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['25 December','Twelve games, all improved','Every game on the phone and the laptop has been taken apart and put back. They explain themselves, they pause, they keep your best, and the food in Hungry Koi no longer runs out after five.'],
   ['25 December','Lake to be a lake','The Varnsee at Varnholt melts in the spring: grey ice in late April, floes, then open water from early May until the end of October, with a few little boats on it. Don\'t ride on it. You could in the winter. You can\'t in July.'],
   ['25 December','The Winkle, in white','Plain white. Not pearl, not ivory, not off. Ten pounds as a case, at any counter that sells the phone.'],
   ['25 December',"Bedtime for marmots","The Dimming, 30 October to 7 November, on all six big squares and best after dark: an owl in Aldbury who answers back, a river of lamps over Lanshu, and three marmots in Varnholt who'd like you to keep it down. Hats with lamps on lent free. Rehearsals at whatson.last."],
