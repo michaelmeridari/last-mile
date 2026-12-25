@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['25 December','The Winkle, in white','Plain white. Not pearl, not ivory, not off. Ten pounds as a case, at any counter that sells the phone.'],
   ['25 December','The squares find their voice','Real fireworks, corks and sparklers for New Year. A crowd that boos, a gong, a giant who yawns, a brass band and a very large cheese for the rest of it.'],
   ['25 December',"Sun to be kept up","The Long Evening, 19 to 27 June, on all six big squares: a rope in Aldbury with the sun on the end of it, a cheese in Varnholt that nobody's ever stopped, and an octopus in Portamare who'd like to shake your hand. Straw hats lent free. Rehearsals at whatson.last."],
   ['25 December',"Bulb of the century","The Opening, 24 April to 2 May, on all six big squares: Aldbury has a bulb you water from a crane, Tavrin a sheep you shear in armfuls, and Portamare fifteen hundred petals you're asked to walk round. Crowns of flowers lent free. Want a look sooner? There's a rehearsal at whatson.last."],

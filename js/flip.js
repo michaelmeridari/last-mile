@@ -12,10 +12,10 @@
      flModel the thing itself, for your mate to see you with
    On the page the phone is #phone as ever. Everything in it but the pop-up sits in #phScr (the top half) and #phIn (its screen), which on the ordinary
    phone aren't there as far as the layout's concerned. #flPad is the keys, #flCov the lid: over the keys when it's shut, hanging off the bottom when it isn't.
-   Saved in localStorage lm-handset. Co-op: hs, one number, only while it's out: 1 the ordinary one, 2 and up a Winkle, 19 a card or a map, plus 20 if
+   Saved in localStorage lm-handset. Co-op: hs, one number, only while it's out: 1 the ordinary one, 2 and up a Winkle, 19 a card or a map, 41 and up in twos for colours past pearl white, or else plus 20 if
    it's held up */
 const FLIPC=[['Bubblegum','#f08db4','#c85f8c','#ffc4dc'],['Sea glass','#7cc8b6','#4a9686','#c0ece0'],['Custard','#efcb62','#bd9630','#ffeaa8'],['Plum','#7a4a8c','#50305e','#b088c0'],['Tin','#b4bac4','#7c838f','#e6eaf0'],['Post box','#c23a30','#861f1a','#ee8074'],
-  ['Black','#2b2c30','#131417','#54565d'],['Racing green','#2c5a42','#173526','#5c9476'],['Cobalt','#2f58b4','#1a3474','#7598e6'],['Lavender','#b09ad8','#7c66a8','#dccff4'],['Tangerine','#ea8438','#ac5416','#ffbd84'],['Ivory','#ece2c8','#b8ab8a','#fffaea'],['Old gold','#b8954a','#7a5e24','#e6ca88'],['Dusty rose','#c08a8e','#87575c','#e8c2c4'],['Teal','#1f8088','#0f4c54','#62bcc2'],['Grape soda','#5a2f9a','#351a62','#9470d2'],['Pearl white','#f3f0f1','#cdc6d2','#ffffff']];
+  ['Black','#2b2c30','#131417','#54565d'],['Racing green','#2c5a42','#173526','#5c9476'],['Cobalt','#2f58b4','#1a3474','#7598e6'],['Lavender','#b09ad8','#7c66a8','#dccff4'],['Tangerine','#ea8438','#ac5416','#ffbd84'],['Ivory','#ece2c8','#b8ab8a','#fffaea'],['Old gold','#b8954a','#7a5e24','#e6ca88'],['Dusty rose','#c08a8e','#87575c','#e8c2c4'],['Teal','#1f8088','#0f4c54','#62bcc2'],['Grape soda','#5a2f9a','#351a62','#9470d2'],['Pearl white','#f3f0f1','#cdc6d2','#ffffff'],['Plain white','#f6f6f4','#c6c8ca','#ffffff']];
 const FLIP={own:new Set(),on:-1,cam:true,P:45,C:10,n:0,t9:null,was:false};
 try{const o=JSON.parse(localStorage.getItem('lm-handset')||'{}');if(Array.isArray(o.own))for(const i of o.own)if(Number.isInteger(i)&&FLIPC[i])FLIP.own.add(i);if(FLIP.own.has(o.on))FLIP.on=o.on;FLIP.cam=o.cam!==false;}catch(_){}
 const FLBLACK=6;if(FLIP.own.size)FLIP.own.add(FLBLACK);/* it comes in black; the other colours are extra */
@@ -175,16 +175,18 @@ function flModel(ci,w,tex){const k=w/.06,q=new GB(),C=new THREE.Color(FLIPC[ci][
   if(on&&H.card){H.card.scr.material.color.copy(H.scr.color);H.card.bk.material.color.set(0xe6dcc0).multiply(H.scr.color);}};}
 
 /* ---- your mate's: only while it's out ---- */
-{const f=myState;myState=function(){const s=f(),up=CAM.on||HOLD.on,pap=FLIP.on>=0&&(HOLD.on||FM.open),on=up||phoneOpen||pap;if(on)s.hs=pap?HOLD.on?39:19:(FLIP.on<0?1:FLIP.on+2)+(up?20:0);else if(FLIP.said)s.hs=null;FLIP.said=on;return s;};}
-const FLM=[];function flMate(n){if(!FLM[n]){if(n===19){const G=new THREE.Group();for(const q of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(.10,.155),new THREE.MeshLambertMaterial({color:q>0?0xf0e7cf:0xd8cba8}));m.position.set(0,.01,q*.0008);if(q<0)m.rotation.y=Math.PI;G.add(m);}FLM[n]=G;}else if(n>1)FLM[n]=flModel(n-2,.064);else{const q=new GB(),G=new THREE.Group();q.box(-.036,-.070,-.010,.036,.080,0,0x23202f,true);G.add(new THREE.Mesh(q.build(),furnMat));const m=new THREE.Mesh(new THREE.PlaneGeometry(.064,.138),new THREE.MeshBasicMaterial({color:0x5f8fb8}));m.position.set(0,.005,.0006);G.add(m);G.position.y=.02;FLM[n]=G;}}const g=new THREE.Group();g.add(FLM[n].clone());return g;}
+{const f=myState;myState=function(){const s=f(),up=CAM.on||HOLD.on,pap=FLIP.on>=0&&(HOLD.on||FM.open),on=up||phoneOpen||pap;if(on)s.hs=pap?HOLD.on?39:19:FLIP.on>16?41+(FLIP.on-17)*2+(up?1:0):(FLIP.on<0?1:FLIP.on+2)+(up?20:0);else if(FLIP.said)s.hs=null;FLIP.said=on;return s;};}
+const FLM=[];function flMate(n){if(!FLM[n]){if(n===19){const G=new THREE.Group();for(const q of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(.10,.155),new THREE.MeshLambertMaterial({color:q>0?0xf0e7cf:0xd8cba8}));m.position.set(0,.01,q*.0008);if(q<0)m.rotation.y=Math.PI;G.add(m);}FLM[n]=G;}else if(n>1)FLM[n]=flModel(flCi(n),.064);else{const q=new GB(),G=new THREE.Group();q.box(-.036,-.070,-.010,.036,.080,0,0x23202f,true);G.add(new THREE.Mesh(q.build(),furnMat));const m=new THREE.Mesh(new THREE.PlaneGeometry(.064,.138),new THREE.MeshBasicMaterial({color:0x5f8fb8}));m.position.set(0,.005,.0006);G.add(m);G.position.y=.02;FLM[n]=G;}}const g=new THREE.Group();g.add(FLM[n].clone());return g;}
 function flPose(c){const S=c.sho,P1=c.pole||(c.pole=_V(0,0,0)),t=FX.time.value,up=c.flUp,mx=(S[0].x+S[1].x)/2,my=(S[0].y+S[1].y)/2,mz=(S[0].z+S[1].z)/2,w=.004*Math.sin(t*1.3+c.seed);
   up?c.wr[1].set(mx+.115,my+.030+w,mz-.335):c.wr[1].set(mx+.105,my-.165+w,mz-.245);P1.set(.75,-.7,.25);c.mitt[1].visible=true;courierArm(c,1,bend(S[1],c.wr[1],ARM[0],ARM[1],P1,c.j));if(!up&&c.head)c.head.rotation.set(-.30,-.10+.03*Math.sin(t*.4),0);
   /* lying along the palm, screen towards their face */
-  const G=c.flG,flip=c.flN>1&&c.flN<19;mittPalm(c,1,up?2.0:1.6);const q=c.mitt[1].quaternion;_fpY.set(0,-1,0).applyQuaternion(q);_flV.set(-1,0,0).applyQuaternion(q);_fpX.crossVectors(_fpY,_flV);
+  const G=c.flG,flip=c.flN>1&&c.flN!==19;mittPalm(c,1,up?2.0:1.6);const q=c.mitt[1].quaternion;_fpY.set(0,-1,0).applyQuaternion(q);_flV.set(-1,0,0).applyQuaternion(q);_fpX.crossVectors(_fpY,_flV);
   G.quaternion.setFromRotationMatrix(_fpM.makeBasis(_fpX,_fpY,_flV));G.position.copy(c.wr[1]).addScaledVector(_fpY,flip?.128:.108).addScaledVector(_flV,flip?.040:c.flN===19?.021:.029);}
 const _flV=new THREE.Vector3(),_fpX=new THREE.Vector3(),_fpY=new THREE.Vector3(),_fpM=new THREE.Matrix4();
 {const f=courierWalk;courierWalk=function(c,...a){f(c,...a);if(!c.flG)return;const ok=!c.carry&&!c.lie&&!c.grab&&!(c.npG&&c.npG.visible);c.flG.visible=ok;if(ok)flPose(c);};}
-{const f=updateMates;updateMates=function(dt,live){if(COOP.mates.size)flDim();for(const m of COOP.mates.values()){const c=m.walk;if(!c)continue;const n=m.s.foot?Math.floor(num((m.s.raw||{}).hs,0,60,0)):0,k=n%20;c.flUp=n>20;if(k!==(c.flN||0)){c.flN=k;if(c.flG){c.g.remove(c.flG);c.flG=null;}if(k&&(k===1||k===19||FLIPC[k-2])){c.flG=flMate(k);c.g.add(c.flG);}}}f(dt,live);};}
+/* 19 was taken, so the colours after pearl white are 20 and up here, and 41 and up on the way over */
+const flCi=k=>k>19?k-3:k-2;
+{const f=updateMates;updateMates=function(dt,live){if(COOP.mates.size)flDim();for(const m of COOP.mates.values()){const c=m.walk;if(!c)continue;const n=m.s.foot?Math.floor(num((m.s.raw||{}).hs,0,60,0)):0,k=n>40?20+((n-41)>>1):n%20;c.flUp=n>40?n%2===0:n>20;if(k!==(c.flN||0)){c.flN=k;if(c.flG){c.g.remove(c.flG);c.flG=null;}if(k&&(k===1||k===19||FLIPC[flCi(k)])){c.flG=flMate(k);c.g.add(c.flG);}}}f(dt,live);};}
 
 /* ================= its camera: a third of a million pixels, on a good day ================= */
 const flCam=()=>FLIP.on>=0&&FLIP.cam;
