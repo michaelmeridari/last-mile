@@ -242,7 +242,7 @@ function*buildNvHall(){
     yield;
     /* tables */
     for(const[x,z,n]of[[10.6,11.9,2],[13.5,11.6,3],[16.6,11.4,3]]){b.roundTable(x,z,.45,0x8a5f3a);for(let k=0;k<n;k++){const a=k/n*6.283+.5,r=Math.atan2(Math.cos(a),Math.sin(a));b.chair(x+Math.cos(a)*.76,z+Math.sin(a)*.76,r,0x6a4529);if(k===1)b.people.push(look(rn,{x:x+Math.cos(a)*.72,y:-.01,z:z+Math.sin(a)*.72,yaw:r,pose:11,kind:'coat'}));}F('mug',x+.14,.77,z+.1,.12,1);F('cookie',x-.14,.77,z-.08,.13);}
-    b.st(4);b.box(19.0,0,9.6,IX,.42,13.0,0x5a3420);b.st(3);b.box(18.95,.42,9.6,IX,.52,13.0,maroon,true);b.box(19.45,.52,9.6,IX,1.15,13.0,maroon);b.solids.push([18.95,19.7,9.6,13]);for(const z of[10.2,11.2,12.2])b.seat(19.15,z,Math.PI/2,.52);
+    b.st(4);b.box(19.0,0,9.6,IX,.42,13.0,0x5a3420);b.st(3);b.soft(18.95,.42,9.6,IX,.52,13.0,maroon,.035,.004,.03);b.soft(19.45,.50,9.6,IX,1.15,13.0,maroon,.05,0,.03);b.solids.push([18.95,19.7,9.6,13]);for(const z of[10.2,11.2,12.2])b.seat(19.15,z,Math.PI/2,.52);
     pic(boardTexC(['HOT','Chocolate  £4','Cheese roll  £7','Strudel  £5']),1.35,1.18,14.0,3.0,5.04,0);for(const[x,z]of[[11,12.2],[16.4,12.2],[11,7.8],[16.4,9.4]])lamp(x,2.75,z,CH,1);
     L.nv.push({x:15,z:8.9,r:2.9,p:'E: Order at the counter',f:cocoaMenu});
     yield;
