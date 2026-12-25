@@ -23,18 +23,27 @@ const YHNG=[],yhBare=(x,z)=>{for(const q of YHNG){const dx=x-q.B.x,dz=z-q.B.z;if
 /* ================= a building, from its plan ================= */
 const yhEmpty=b=>{for(const k of['p','n','c','i','f','g'])b[k]=[];b.k=0;b.seats=b.laps=undefined;};      /* a builder whose work so far has gone into a mesh */
 const yhIn=(L,x,z)=>{for(const q of L)if(x>q[0]&&x<q[1]&&z>q[2]&&z<q[3])return true;return false;};
+/* what the lanterns outside hang from: a cord from each of them up to whatever's over it, or an iron arm to the nearest thing if there's nothing. L: [x, y, z] of
+   their tops, M: the meshes of the outside of the house */
+const YHLAN=[];
+function*yhCords(B,L,M){const up=[];for(const[x,y,z]of L){up.push({x,y,z,h:1e9,x2:x,z2:z,r:0});for(const r of[.4,.8,1.2])for(let i=0;i<8;i++)up.push({x:x+Math.cos(i*.7854)*r,y,z:z+Math.sin(i*.7854)*r,h:1e9,r});}
+  for(const m of M){const P=m.geometry.attributes.position.array,I=m.geometry.index.array;for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,x0=Math.min(P[a],P[b],P[c]),x1=Math.max(P[a],P[b],P[c]),z0=Math.min(P[a+2],P[b+2],P[c+2]),z1=Math.max(P[a+2],P[b+2],P[c+2]);
+      for(const u of up){if(u.x<x0||u.x>x1||u.z<z0||u.z>z1)continue;const d=(P[b]-P[a])*(P[c+2]-P[a+2])-(P[c]-P[a])*(P[b+2]-P[a+2]);if(Math.abs(d)<1e-7)continue;const s=((u.x-P[a])*(P[c+2]-P[a+2])-(P[c]-P[a])*(u.z-P[a+2]))/d,q=((P[b]-P[a])*(u.z-P[a+2])-(u.x-P[a])*(P[b+2]-P[a+2]))/d;if(s<0||q<0||s+q>1)continue;const h=P[a+1]+s*(P[b+1]-P[a+1])+q*(P[c+1]-P[a+1]);if(h>u.y+.02&&h<u.h)u.h=h;}}yield;}
+  const g=new GB();for(let i=0;i<L.length;i++){const G=up.slice(i*25,i*25+25),o=G[0];if(o.h<o.y+2.4){g.tube([o.x,o.y-.02,o.z],[o.x,o.h+.03,o.z],.012,.012,4,0x3a2a20);continue;}
+    const n=G.filter(u=>u.h<u.y+2.4).sort((a,b)=>a.r-b.r||a.h-b.h)[0];if(n)g.tube([o.x,o.y-.02,o.z],[n.x,n.h+.03,n.z],.018,.022,5,0x2a2420);}
+  if(g.k)B.g.add(new THREE.Mesh(g.build(),furnMat));}
 function*yhRaise(k,plan,o){o=o||{};const s=DMHOUSE[k];HPLANS._s=null;const pl=plan(s),B={...s,b:k,name:s.name,levels:pl.levels,stairs:pl.stairs||null,lifts:false,seed:pl.seed,wallC:new THREE.Color(pl.wallC||YUC_.white),wallS:pl.wallS??1,rail:[],dm:true,dmx:!!o.shop,flats:pl.flats||null,far:pl.far,g:new THREE.Group()};
   if(o.shop)B.wallU={value:new THREE.Color(pl.wallU||0xefe6d0)};B.g.position.set(B.x,B.y,B.z);B.g.rotation.y=Math.atan2(B.ox,B.oz);
   const lampWas=HX.lamps,solWas=HX.solid;Object.assign(HX,{lamps:[],solid:[],roof:[],drive:null,path:null,gate:null,yard:null,sale:null,plate:null,steps:null,deck:null,yc:0});
-  const p=new GB(true);p.fd=[0,0,0,0];B.p=p;
+  const p=new GB(true);p.fd=[0,0,0,0];B.p=p;const exts=[];YHLAN.length=0;
   for(let i=0;i<B.levels.length;i++){if(B.stairs)HPLANS._s=B.stairs;const L=B.levels[i],f=L.furnish,parts=[],g_=L=>L.g;let c=null;
     L.furnish=function*(b,g,e,r){e.fd=[0,0,0,0];c={b,g,e,r,L,B,li:i,p};for(const w of L.walls){const l=(w.h||[]).filter(h=>h.k==='win'&&h.lat!==undefined);for(const h of l)yhLat(e,w,h);if(l.length)yield;}const it=f(c);if(it&&typeof it.next==='function')for(const _ of it){yield;if(b.k>5000){parts.push([L.inner,new THREE.Mesh(b.build()),1]);yhEmpty(b);yield;}if(e.k>7000){const m=new THREE.Mesh(e.build(),yuMat);m.castShadow=m.receiveShadow=true;parts.push([g_(L),m,0]);yhEmpty(e);yield;}}};
     yield*buildLevelG(B,i);L.furnish=f;for(const[G,m,w]of parts){if(w)m.material=L.mat;G.add(m);}
     if(L.ext)L.ext.material=yuMat;L.inner.visible=false;if(L.glass)L.glass.visible=false;yield;}
   /* what's outside goes into a mesh of its own every so often, so that none takes long to make */
-  const flush=()=>{if(!p.k)return;const m=new THREE.Mesh(p.build(),yuMat);m.castShadow=m.receiveShadow=true;B.g.add(m);B.ext=m;yhEmpty(p);};
+  const flush=()=>{if(!p.k)return;const m=new THREE.Mesh(p.build(),yuMat);m.castShadow=m.receiveShadow=true;B.g.add(m);B.ext=m;exts.push(m);yhEmpty(p);};
   {const it=pl.outside(p,B);if(it&&typeof it.next==='function')for(const _ of it){yield;if(p.k>7000){flush();yield;}}}yield;const h={...HX};HX.lamps=lampWas;HX.solid=solWas;
-  flush();yield;B.p=null;
+  flush();yield;yield*yhCords(B,YHLAN.splice(0),exts);B.p=null;
   for(const[x,y,z,f,sz]of h.lamps){const w=new THREE.Mesh(new THREE.PlaneGeometry(sz||5.4,sz||5.4),poolMat);w.rotation.x=-Math.PI/2;w.position.set(x,(f??0)+.07,z);w.renderOrder=2;B.g.add(w);POOLS.add(w);}
   const rot=B.g.rotation.y,lv=B.levels[0],R=([x0,x1,z0,z1,low],a)=>{const[x,z]=toWorld(B,(x0+x1)/2,(z0+z1)/2),w=(x1-x0)/2,d=(z1-z0)/2;a&&pl.low!==undefined?addRect(x,z,w,d,rot,B.y+pl.low,B.y+lv.y+3):low?addRect(x,z,w,d,rot,B.y-3,B.y+HOPOVER+.05):addRect(x,z,w,d,rot,B.y-6,B.y+lv.y+5);};
   lv.rects.forEach(q=>R(q,1));h.solid.forEach(q=>R(q,0));for(const[x0,x1,z0,z1]of[...(pl.roofs||[lv.zones[0]]),...h.roof]){const[x,z]=toWorld(B,(x0+x1)/2,(z0+z1)/2);addRoof(x,z,(x1-x0)/2,(z1-z0)/2,rot);}
@@ -195,7 +204,7 @@ const i_=q=>q>0;
 
 /* ================= out of doors ================= */
 /* a lantern under the eaves, and its light on the floor at f */
-const yhLan=(p,x,y,z,s,f,c)=>{const m=p.m;p.m=null;YUK.lantern(p,x,y,z,s||.7,c||YUC_.lan);p.m=m;HX.lamps.push([x,y,z,f||0]);};
+const yhLan=(p,x,y,z,s,f,c)=>{const m=p.m;p.m=null;YUK.lantern(p,x,y,z,s||.7,c||YUC_.lan);p.m=m;YHLAN.push([x,y+.42*(s||.7),z]);HX.lamps.push([x,y,z,f||0]);};
 /* a stone one, standing: foot, post, a lit box, a hat */
 function yhStoneLamp(p,x,z,y,s){const q=s||1,S=YUC_.stone2,B=(w,a,b,c,k)=>YUK.box(p,x-w*q,y+a*q,z-w*q,x+w*q,y+b*q,z+w*q,c||S,k===undefined?7:k,.31,true);B(.26,-.3,.12);p.tube([x,y+.12*q,z],[x,y+.72*q,z],.11*q,.095*q,8,S);B(.22,.72,.82);B(.13,.82,1.08,YUC_.lan2,8);for(const u of[-1,1])for(const v of[-1,1])YUK.box(p,x+(u*.15-.03)*q,y+.82*q,z+(v*.15-.03)*q,x+(u*.15+.03)*q,y+1.08*q,z+(v*.15+.03)*q,S,7,.3);{const N=6,Y=y+1.08*q,R=[[.17,0],[.40,.02],[.43,.07],[.22,.17],[.08,.27],[.075,.30]];for(let j=1;j<R.length;j++)for(let i=0;i<N;i++){const P=(k,i)=>{const a=(i+.5)/N*6.2832,u=R[k];return[x+Math.cos(a)*u[0]*q,Y+(u[1]+(k===1||k===2?.05*(i%1===0?1:0):0))*q,z+Math.sin(a)*u[0]*q];};p.quad(P(j-1,i+1),P(j-1,i),P(j,i),P(j,i+1),S);}p.geo(_ico[1],S,new THREE.Matrix4().makeScale(.085*q,.11*q,.085*q).setPosition(x,Y+.37*q,z));}HX.lamps.push([x,y+1,z,y,3.6]);HX.solid.push([x-.24*q,x+.24*q,z-.24*q,z+.24*q]);}
 /* a rail of dark timber: posts, a rounded hand rail, and a pattern of right angles between. L: [x,y,z]; it stops you */
@@ -524,12 +533,12 @@ const yhBoatPlan=s=>{const F=.42,U=2.98,sd=.3318,WD=0x5a4030,W=[11,0],EW={out:1,
       *furnish(c){const{b,g,e,r,L}=c;yhScreen(c,'x',Z1+.12,-3.4,2.2,{n:4,y1:2.4,st:0,nm:'the lake screens',k:'lake',c:0x7a563e,day:1.6});yield;
         /* the roof from inside, over the front: rafters, boards, and the ends */
         yhLoftRoof(b,-X,X,.2,Z1,F,EY,RI,rh);
-        YHF.kitchen(b,-.65,Z0+.02,0,1.75,r,{ch:2.45});yield;YHF.couch(b,-4.72,2.2,Math.PI/2,0x4a7a78,1.02);YHF.low(b,-3.1,2.2,.5,.36,Math.PI/2,1);YHF.rug(b,-3.9,.6,.8,4.0,0x3a5a62,0xe0d2a8,0xc06a3a);YHF.table(b,.4,2.6,.55,.55,[[-.95,.05],[0,-.98],[.95,.05]]);foodAt(g,'bread',.4,.78,2.6,.26);YHF.lantern(b,.4,2.3,2.6,5,1.1,0xffc080);yield;HF.stove(b,-4.72,-1.4,Math.PI/2,2.45);YHF.pegs(b,-4.72,-3.6,Math.PI/2,0x3f6a72);HF.pic(b,g,yhPaint(4),.62,4.785,1.5,-.4,-Math.PI/2);YHF.lantern(b,-2.6,1.98,-2.4,2.45,.7);
+        YHF.kitchen(b,-.65,Z0+.02,0,1.75,r,{ch:2.45});yield;YHF.couch(b,-4.72,2.2,Math.PI/2,0x4a7a78,1.02);YHF.low(b,-3.1,2.2,.5,.36,Math.PI/2,1);YHF.rug(b,-3.9,.6,.8,4.0,0x3a5a62,0xe0d2a8,0xc06a3a);YHF.table(b,.4,2.6,.55,.55,[[-.95,.05],[0,-.98],[.95,.05]]);foodAt(g,'bread',.4,.78,2.6,.26);YHF.lantern(b,.4,2.3,2.6,6.14,1.1,0xffc080);yield;HF.stove(b,-4.72,-1.4,Math.PI/2,2.45);YHF.pegs(b,-4.72,-3.6,Math.PI/2,0x3f6a72);HF.pic(b,g,yhPaint(4),.62,4.785,1.5,-.4,-Math.PI/2);YHF.lantern(b,-2.6,1.98,-2.4,2.45,.7);
         /* nets and floats on the wall, two oars */b.st(7);for(const s of[-1,1]){b.tube([s*.3+4.70,.05,3.9],[4.70-s*.3+.0,2.6,3.95],.022,.022,7,0xb08a5a);}b.st(0);for(let i=0;i<7;i++)b.ball(4.70,2.35-.12*Math.sin(i*.52),1.2+i*.32,.06,[0xc8502c,0xe8dcc0,0x3f7a80][i%3]);
         yield;YHF.tub(b,3.35,-4.5,0,.92,true,false);YHF.basin(b,4.72,-2.0,-Math.PI/2,0x8a5a40);YHF.loo(b,1.95,Z0+.02,0);hStair(b,g,2.45);
         /* the deck */yield;for(const[x,a]of[[-4.4,.1],[-3.0,-.1]]){YHF.chair(e,x,6.4,a,0x4a7a78,.001);L.rects.push([x-.28,x+.28,6.1,6.7]);}YHF.low(e,-3.7,7.1,.26,.24,0,0,.001);L.rects.push([-4,-3.4,6.85,7.4]);}},
      {y:U,ch:2.6,trim:0x6a4a36,amb:0x72624e,lampC:0xffcc90,rooms:[{x0:-X,x1:X,z0:Z0,z1:.2,floor:[1,0x8a6444],wall:W,open:4}],walls:[],solid:[[-4.9,2.5,.12,.3],[3.4,4.9,.12,.3],[2.34,2.46,-.7,.3],[3.44,3.56,-.7,.3]],zones:[[-3.7,3.7,Z0+.05,.15]],lamps:[[-1.0,1.8,-2.6,1.5],[1.4,1.0,-4.4,.7]],spots:[{k:'bed',x:-1.4,z:-3.2,r:2.1},{k:'wardrobe',x:2.6,z:-4.2,r:1.3}],start:[.8,-2.2,Math.PI+.25],
-      *furnish(c){const{b,g,e,r,L}=c;yhLoftRoof(b,-X,X,Z0,.2,U,EY,RI,rh,1);yield;YHF.bed(b,g,-1.4,Z0+.06,0,0x3f7a80,{w:.86,sides:[1]});yield;YHF.rug(b,-2.6,.2,-2.6,-.6,0x3a5a62,0xe0d2a8,0xc06a3a);{HF.at(b,2.7,Z0+.05,0);b.st(7);b.box(-.75,.02,.02,.75,.62,.55,0x2f6a72);b.box(-.79,.62,0,.79,.67,.59,YHC.dark,true);b.st(9);b.tube([0,.36,.55],[0,.36,.57],.10,.10,18,YHC.gold,true);b.shade(0,.3,2,1.1,.5);HF.sol(b,-.78,.78,0,.58);HF.end(b);YHF.lampS(b,2.3,.67,Z0+.3,1);}YHF.lantern(b,.6,1.95,-1.6,3.3,.8);
+      *furnish(c){const{b,g,e,r,L}=c;yhLoftRoof(b,-X,X,Z0,.2,U,EY,RI,rh,1);yield;YHF.bed(b,g,-1.4,Z0+.06,0,0x3f7a80,{w:.86,sides:[1]});yield;YHF.rug(b,-2.6,.2,-2.6,-.6,0x3a5a62,0xe0d2a8,0xc06a3a);{HF.at(b,2.7,Z0+.05,0);b.st(7);b.box(-.75,.02,.02,.75,.62,.55,0x2f6a72);b.box(-.79,.62,0,.79,.67,.59,YHC.dark,true);b.st(9);b.tube([0,.36,.55],[0,.36,.57],.10,.10,18,YHC.gold,true);b.shade(0,.3,2,1.1,.5);HF.sol(b,-.78,.78,0,.58);HF.end(b);YHF.lampS(b,2.3,.67,Z0+.3,1);}YHF.lantern(b,.6,1.95,-1.6,3.44,.8);
         b.st(7);for(let i=0;i<=16;i++){const x=lerp(-X,2.4,i/16);b.tube([x,0,.16],[x,.88,.16],.018,.018,5,YHC.wood2);}b.tube([-X,.88,.16],[2.45,.88,.16],.035,.035,7,YHC.wood,true);b.tube([3.45,.88,.16],[X,.88,.16],.035,.035,7,YHC.wood,true);for(const x of[2.42,3.5]){b.tube([x,.88,-.68],[x,.88,.16],.03,.03,7,YHC.wood);for(const z of[-.66,-.24,.16])b.tube([x,0,z],[x,.90,z],.026,.026,6,YHC.wood2);}
         /* a round window in the end, to see who's at the door */}}],
     *outside(p,B){const S=HX.solid,L0=B.levels[0].rects,LK=YULAKE.y-B.y;yhPlinth(p,-5.3,5.3,Z0-.5,Z1+.3,F-.02);
