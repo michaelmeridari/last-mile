@@ -21,7 +21,8 @@ TILE_HOOKS.push({*build(ti,tj){const L=YUR_AT.get(ti+','+tj);if(!L)return null;c
     for(let n=0;n<N;n++){const e=Math.min(E[n],R),x=p.x+nx*(q.half+e),z=p.z+nz*(q.half+e);let h=n===0?p.y-.05:e===le?lh:groundH(x,z);if(e>9&&yuTerr(x,z)!==null)h-=1.6;le=e;lh=h;if(n===N-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);fw.push(e>7?Math.min(-.3,yuFw(x,z)):-.3);
       yuColour(x,z,h,0,C);if(e<4){V.setRGB(...(st?[.40,.385,.35]:[.33,.29,.18]));C.lerp(V,smooth(small?2:st?6:2.6,st?2.2:.3,e)*(st?.96:.75));}hp=h;ep=e;col.push(C.r,C.g,C.b);}
     M.set(k,b);return b;};
-  let c=0;for(const q of L)for(const s of[-1,1]){if(++c%20===0)yield;const a=row(q,q.i-1,s),b=row(q,q.i,s);for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;s>0?idx.push(A,B,C,B,D,C):idx.push(A,C,B,B,C,D);}}
+  const fill=stripFill(pos,idx,[[col,3],[fw,1]],ox,oz,N,groundH);
+  let c=0;for(const q of L)for(const s of[-1,1]){if(++c%20===0)yield;fill(row(q,q.i-1,s),row(q,q.i,s),s);}
   const m=new THREE.Mesh(yuGeo(pos,col,idx,fw),terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
 
 /* ---- 2. the banks and shores, in 5 m squares over the coarse ground ---- */

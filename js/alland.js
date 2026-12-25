@@ -21,7 +21,8 @@ TILE_HOOKS.push({*build(ti,tj){const L=ALR_AT.get(ti+','+tj);if(!L)return null;c
     for(let n=0;n<N;n++){const e=Math.min(E[n],R),x=p.x+nx*(half+e),z=p.z+nz*(half+e);let h=n===0?p.y-.05:e===le?lh:groundH(x,z);le=e;lh=h;if(n===N-1&&R>=32)h-=1.6;if(alOnSalt(x,z))h-=.4;pos.push(x-ox,h,z-oz);
       if(x<ALB.x0){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,n>3?Math.abs(h-hp)/Math.max(1,e-ep):0);C.copy(c);if(e<3.4&&z<ALB.z1+400&&ALF.sand<.5&&ALF.salt<-5){V.setRGB(.55,.48,.35);C.lerp(V,smooth(3.4,.4,e)*.55);}col.push(C.r,C.g,C.b);aF.push(-.3);}hp=h;ep=e;}
     M.set(k,b);return b;};
-  let c=0;for(const q of L)for(const s of[-1,1]){if(++c%22===0)yield;const a=row(q,q.i-1,s),b=row(q,q.i,s);for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;s>0?idx.push(A,B,C,B,D,C):idx.push(A,C,B,B,C,D);}}
+  const fill=stripFill(pos,idx,[[col,3],[aF,1]],ox,oz,N,groundH);
+  let c=0;for(const q of L)for(const s of[-1,1]){if(++c%22===0)yield;fill(row(q,q.i-1,s),row(q,q.i,s),s);}
   const m=new THREE.Mesh(alGeo(pos,col,aF,idx),terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
 
 /* ---- 1b. a low wall of field stone, wherever the ground falls away beside the long road and the two that come up to it (N5, S5) ----

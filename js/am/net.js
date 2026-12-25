@@ -496,16 +496,28 @@ function slipPiece(r,i0,i1){const P=r.pts,O=farOrg(P[i0]),pos=[],rd=[],H=r.half,
     for(let k=0;k<l.length&&G.length;k+=2){const o=l[k];if(o.cls!=='motorway')continue;const c=o.pts[l[k+1]-1],d=o.pts[l[k+1]],w=o.half-.05;if(Math.abs((c.y+d.y)/2-A.y)<1.2)G=cutOut(G,[at(c,-w),at(d,-w),at(d,w),at(c,w)],0);}
     for(const Q of G){let ar=0;Q.forEach((p,k)=>{const q=Q[(k+1)%Q.length];ar+=p[0]*q[2]-q[0]*p[2];});if(Math.abs(ar)<.01)continue;for(let k=2;k<Q.length;k++)for(const p of ar>0?[Q[0],Q[k],Q[k-1]]:[Q[0],Q[k-1],Q[k]]){pos.push(p[0]-O[0],p[1],p[2]-O[1]);rd.push(p[3],p[4]);}}}
   if(!pos.length)return[];const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('rd',new THREE.Float32BufferAttribute(rd,2));g.computeVertexNormals();const m=farMove(new THREE.Mesh(g,ROADMATS.slip),O);m.receiveShadow=true;return m;}
+/* the strips of ground along a road's sides, in every country but Aldmoor. In the mouth of a side road a strip runs from the tarmac straight to a corner
+   up the bank, and part of it would lie across the road it joins: a piece like that is cut small, and follows the ground.
+   stripFill(pos,idx,more,ox,oz,N,gh) gives a function of two rows of N corners and a side; more: [list,size] of whatever else a corner has */
+function stripFill(pos,idx,more,ox,oz,N,gh){const W=[[.34,.33],[.5,.5],[.5,0],[0,.5],[.75,.13],[.13,.75],[.12,.12]],on=(x,z)=>{const q=roadAt(x,z);return q&&!q.r.tunnel&&q.d<q.r.half-.1?q:null;},
+    lies=(A,B,C)=>W.some(([u,v])=>{const w=1-u-v,g=k=>pos[A*3+k]*w+pos[B*3+k]*u+pos[C*3+k]*v,q=on(g(0)+ox,g(2)+oz),y=g(1);return q&&y>q.y-.02&&y<q.y+3;}),
+    mid=(A,B)=>{const x=(pos[A*3]+pos[B*3])/2,z=(pos[A*3+2]+pos[B*3+2])/2,q=on(x+ox,z+oz),h=gh(x+ox,z+oz);pos.push(x,q?Math.min(h,q.y-.06):h,z);for(const[L,n]of more)for(let k=0;k<n;k++)L.push((L[A*n+k]+L[B*n+k])/2);return pos.length/3-1;},
+    far=(a,b)=>Math.abs(pos[a*3]-pos[b*3])+Math.abs(pos[a*3+2]-pos[b*3+2]),
+    fine=(A,B,C,d)=>{if(!d||far(A,B)+far(B,C)+far(C,A)<.6){idx.push(A,B,C);return;}const P=mid(A,B),Q=mid(B,C),R=mid(C,A);fine(A,P,R,d-1);fine(P,B,Q,d-1);fine(R,Q,C,d-1);fine(P,Q,R,d-1);};
+  return(a,b,s)=>{const near=Math.min(far(a,a+N-1),far(b,b+N-1))<11,tri=(A,B,C)=>near&&lies(A,B,C)?fine(A,B,C,3):idx.push(A,B,C);
+    for(let n=1;n<N;n++){const A=a+n-1,B=a+n,C=b+n-1,D=b+n;if(s>0){tri(A,B,C);tri(B,D,C);}else{tri(A,C,B);tri(B,C,D);}}};}
 /* a road's own tarmac, but not where it lies on a bigger road's: the big one's lines go straight through, and a lane's muddy edges stop at it */
+const twin=(r,o)=>(r.mat||r.cls)==='street'&&(o.mat||o.cls)==='street';
 function tarPiece(r,P,i0,i1){const mat=ROADMATS[r.mat||r.cls],H=r.half,C=[];let any=false;for(let i=i0+1;i<=i1;i++){const A=P[i-1],B=P[i],cs=[],seen=new Set();
-    for(const p of[A,B]){const l=NG.get(Math.floor(p.x/NG_S)+','+Math.floor(p.z/NG_S))||[];for(let k=0;k<l.length;k+=2){const o=l[k],j=l[k+1];if(o===r||o.pri<=r.pri||o.tunnel||o.noMesh||o.cls==='roundabout'||o.cls==='slip'||stony(o)||o.stub&&(j-1>=o.stub[1]||j<=o.stub[0]))continue;const c=o.pts[j-1],d=o.pts[j];if(seen.has(c))continue;seen.add(c);
-      const w=o.half-.15;if(Math.min(c.x,d.x)-w>Math.max(A.x,B.x)+H||Math.max(c.x,d.x)+w<Math.min(A.x,B.x)-H||Math.min(c.z,d.z)-w>Math.max(A.z,B.z)+H||Math.max(c.z,d.z)+w<Math.min(A.z,B.z)-H)continue;
-      const q=segDist((c.x+d.x)/2,(c.z+d.z)/2,[A.x,A.z],[B.x,B.z]);if(Math.abs((c.y+d.y)/2-lerp(A.y,B.y,q.t))>.6)continue;cs.push([c,d,w]);}}
+    for(const p of[A,B]){const l=NG.get(Math.floor(p.x/NG_S)+','+Math.floor(p.z/NG_S))||[];for(let k=0;k<l.length;k+=2){const o=l[k],j=l[k+1];if(o===r||o.pri<r.pri||o.pri===r.pri&&!twin(r,o)||o.tunnel||o.noMesh||o.cls==='roundabout'||o.cls==='slip'||stony(o)||o.stub&&(j-1>=o.stub[1]||j<=o.stub[0]))continue;const c=o.pts[j-1],d=o.pts[j];if(seen.has(c))continue;seen.add(c);
+      const same=o.pri===r.pri;if(same&&Math.abs(c.tx*A.tx+c.tz*A.tz)>.85)continue;const w=o.half-(same?.02:.15);if(Math.min(c.x,d.x)-w>Math.max(A.x,B.x)+H||Math.max(c.x,d.x)+w<Math.min(A.x,B.x)-H||Math.min(c.z,d.z)-w>Math.max(A.z,B.z)+H||Math.max(c.z,d.z)+w<Math.min(A.z,B.z)-H)continue;
+      const q=segDist((c.x+d.x)/2,(c.z+d.z)/2,[A.x,A.z],[B.x,B.z]);if(Math.abs((c.y+d.y)/2-lerp(A.y,B.y,q.t))>.6)continue;cs.push([c,d,w,same,o.ix]);}}
     if(cs.length)any=true;C.push(cs);}
   if(!any)return ribbon(P,i0,i1,-H,H,.04,mat,true);
   const O=farOrg(P[i0]),pos=[],rd=[],nm=[],at=(p,l)=>[p.x-p.tz*l,p.z+p.tx*l],up=i=>{const a=P[Math.max(i0,i-1)],b=P[Math.min(i1,i+1)],g=(b.y-a.y)/Math.max(.1,b.s-a.s);return[-P[i].tx*g,-P[i].tz*g];};
   for(let i=i0+1;i<=i1;i++){const A=P[i-1],B=P[i],V=(p,l)=>{const q=at(p,l);return[q[0],p.y+.04,q[1],l,p.s,0];},na=up(i-1),nb=up(i);let G=[[V(A,-H),V(A,H),V(B,H),V(B,-H)]];
-    for(const[c,d,w]of C[i-1-i0]){G=cutOut(G,[at(c,-w),at(d,-w),at(d,w),at(c,w)],0);if(!G.length)break;}
+    const X=[];for(const[c,d,w,same,ix]of C[i-1-i0].sort((a,b)=>a[3]-b[3])){G=cutOut(G,[at(c,-w),at(d,-w),at(d,w),at(c,w)],0,same&&r.ix<ix?X:null);if(!G.length)break;}
+    for(const Q of X)G.push(Q.map(p=>[p[0],p[1],p[2],1.6,p[4],0]));      /* where two streets cross: bare tarmac, no yellow lines over the mouth of either */
     for(const Q of G){let ar=0;Q.forEach((p,k)=>{const q=Q[(k+1)%Q.length];ar+=p[0]*q[2]-q[0]*p[2];});if(Math.abs(ar)<.01)continue;for(let k=2;k<Q.length;k++)for(const p of ar>0?[Q[0],Q[k],Q[k-1]]:[Q[0],Q[k-1],Q[k]]){const t=clamp((p[4]-A.s)/Math.max(.1,B.s-A.s),0,1),nx=lerp(na[0],nb[0],t),nz=lerp(na[1],nb[1],t),L=Math.hypot(nx,1,nz);pos.push(p[0]-O[0],p[1],p[2]-O[1]);rd.push(p[3],p[4]);nm.push(nx/L,1/L,nz/L);}}}
   if(!pos.length)return[];const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nm,3));g.setAttribute('rd',new THREE.Float32BufferAttribute(rd,2));return farMove(new THREE.Mesh(g,mat),O);}
 const ROADMESHES=[];
@@ -523,7 +535,7 @@ function roadMake(p){p.m=[].concat(p.make()||[]);for(const m of p.m){m.updateMat
 function roadDrop(p){for(const m of p.m){scene.remove(m);m.geometry.dispose();}p.m=null;}
 /* cut the convex shape Q (corners [x,z]) out of convex polygons. A corner is [x,y,z,u,s,f]: f=1 when the edge from
    it to the next corner is an outside edge that needs an upright face. New edges get the flag nf */
-function cutOut(polys,Q,nf){const out=[];let ar=0;for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];ar+=a[0]*b[1]-b[0]*a[1];}const sg=ar>0?1:-1;
+function cutOut(polys,Q,nf,ins){const out=[];let ar=0;for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length];ar+=a[0]*b[1]-b[0]*a[1];}const sg=ar>0?1:-1;
   for(const P of polys){let inn=P;const keep=[];
     for(let e=0;e<Q.length&&inn;e++){const a=Q[e],b=Q[(e+1)%Q.length],nx=(b[1]-a[1])*sg,nz=-(b[0]-a[0])*sg,l=Math.hypot(nx,nz);if(l<1e-6)continue;
       const D=inn.map(p=>((p[0]-a[0])*nx+(p[2]-a[1])*nz)/l);if(D.every(d=>d>-.004)){inn=null;break;}if(D.every(d=>d<.004))continue;
@@ -533,7 +545,7 @@ function cutOut(polys,Q,nf){const out=[];let ar=0;for(let i=0;i<Q.length;i++){co
         if(dp>=0&&dq<0){const m=x();O.push([...m,nf]);I.push([...m,p[5]]);}
         else if(dp<0&&dq>=0){const m=x();I.push([...m,0]);O.push([...m,p[5]]);}}
       if(O.length>2)keep.push(O);inn=I.length>2?I:null;}
-    if(inn)out.push(...keep);else out.push(P);}
+    if(inn){out.push(...keep);if(ins)ins.push(inn);}else out.push(P);}
   return out;}
 /* the pavements along one piece of road, both sides: trimmed off wherever another road's carriageway runs, sharing the
    corners with other pavements, with upright faces along the kerb and round every cut end */
