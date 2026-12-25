@@ -69,7 +69,7 @@ function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=jktOf(look),Q=T
     pkPatch(p,(u,v)=>[u*.044*b*Math.pow(Math.max(0,1-Math.pow(Math.abs(v*2-1),5)),.6),-.0995,lerp(-.172*(b+1)/2,.060,v)],4,8,C_LEA2,{flip:true});
     /* stitched toe cap */
     pkPatch(p,(u,v)=>{const a=u*1.1;return[Math.sin(a)*.040*b,lerp(-.066,-.036,v),(-.055-lerp(.120,.090,v)*Math.pow(Math.cos(a),.7))*(b+1)/2];},8,1,Q.esp?Q.esp[1]:C_LEA2);}
-  if(k==='pelvis'){const h=B.hip*(Q.skirt?.95:1),P=[[-.135,.045,.055,.05],[-.105,.110,.095,.085],[-.055,.162,.122,.120],[.0,.170,.124,.128],[.066,f?.160:.158,.112,.114],[.070,f?.164:.163,.117,.119],[.100,f?.160:.161,.115,.117],[.12,.150,.106,.108]].map(r=>r[0]<.05?[r[0],r[1]*h,r[2],r[3]*(f?1.03:1)]:f||Q.skirt||J.puff?[r[0],r[1]*.80,r[2]*.80,r[3]*.80]:r);
+  if(k==='pelvis'){const h=B.hip*(Q.skirt?.95:1),P=[[-.135,.045,.055,.05],[-.105,.110,.095,.085],[-.055,.162,.122,.120],[.0,.170,.124,.128],[.066,f?.160:.158,.112,.114],[.070,f?.164:.163,.117,.119],[.100,f?.160:.161,.115,.117],[.12,.150,.106,.108]].map(r=>r[0]<.05?[r[0],r[1]*h,r[2],r[3]*(f?1.03:1)]:f||Q.skirt||J.puff?[r[0],r[1]*.80,r[2]*.80,r[3]*.80]:[r[0],r[1]*.97,r[2]*.96,r[3]*.84]);
     const R=stRows(P,Q.sg?stSteps(-.10,.06,.022):[]);stPat(p,R.map(r=>pkRing(Q.sg?32:20,r[0],r[1],r[2],r[3],0,.004,.92)),(x,y,z,A)=>y>(Q.skirt?-.9:.068)?Q.belt||C_LEA:T1(-y,x,z,A));if(!f&&!Q.skirt&&!J.puff)p.cbox(0,.085,-.115,.048,.034,.012,Q.buckle||new THREE.Color(.75,.62,.3),true);}
   if(k==='torso'){ /* origin at the hips; shoulders .405 up */
     let R=stRows(TJ,(J.ty||[]).concat(J.puff?stSteps(-.02,.42,.0085):[]));if(J.puff)R=R.map(r=>{const q=r[0]>0&&r[0]<.42?J.puff*(Math.abs(Math.sin(r[0]/.062*Math.PI))-.9):0;return[r[0],r[1]+q,r[2]+q,r[3]+q,r[4]];});
@@ -186,8 +186,6 @@ function headGeo(look,capC,mode){const fem=look[0]===1,cut=CUTS[look[5]].k,hue=H
   pkFeatures(p,true,fem,jaw);
   /* warm cheeks and ears */
   {const P=p.p,C=p.c;for(let i=0;i<p.k;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(Math.abs(C[i*3]-C_SKIN.r)>.001)continue;const q=z<0?_g2((Math.abs(x)-.043)/.017)*_g2((y+.028)/.016):0,e=Math.abs(x)>.078?.7:0,n=_g2(x/.012)*_g2((y+.032)/.012)*(z<-.09?.7:0),m=Math.min(1,q+e+n)*.9;C[i*3]*=1+.05*m;C[i*3+1]*=1-.15*m;C[i*3+2]*=1-.16*m;}}
-  /* neck, down into the collar */
-  cLimb(p,[[-.062,.044,.036,.044,.004],[-.10,.046,.043,.050,.006],[-.15,.049,.048,.055,.008],[-.215,.058,.054,.064,.010]].map(r=>fem?[r[0],r[1]*.90,r[2]*.92,r[3]*.93,r[4],1]:r),16,[(x,y,z)=>shade.clone().lerp(C_SKIN,smooth(-.035,.02,z)),C_SKIN,C_SKIN]);
   beardOn(p,look[7],H,jaw);
   hairOn(p,cut,H,fem,mode);if(look[13]&&(mode!=='lid'||HELMETS[look[4]].bubble))specsOn(p,look,jaw);
   if(look[8]>1&&mode!=='lid')winterHat(p,look);else
@@ -197,6 +195,14 @@ function headGeo(look,capC,mode){const fem=look[0]===1,cut=CUTS[look[5]].k,hue=H
     pkPeak(p,.072,.102,.086,.066,.016,14,B,B2);pkBall(p,0,.141,0,.008,.004,.008,10,4,B2);
     pkPatch(p,(u,v)=>{const q=pkHead(-Math.PI/2+u*.22,lerp(.080,.102,v),.0245);return q;},4,1,C_CRM);pkPatch(p,(u,v)=>pkHead(-Math.PI/2+u*.13,lerp(.0875,.0945,v),.0262),2,1,C_ORG);}
   return p.build();}
+/* the neck: from under the jaw (0) down into the collar. It's laid afresh between the two for every picture (neckLay), so it stays in the
+   collar when you lean over the tank or look up at a clock. The other one is the neck of a jacket, zipped up under a full-face helmet */
+const NECKL=.160;
+function neckGeo(look,sleeve){const p=new Tint(),fem=look[0]===1;if(sleeve){cLimb(p,[[-.030,.064,.068,.070],[-.105,.066,.069,.072],[-.150,.072,.070,.078]],16,jktOf(look).k);return p.build();}
+  const shade=C_SKIN.clone().multiply(new THREE.Color(.82,.72,.68));
+  cLimb(p,[[0,.044,.036,.044,-.006],[-.045,.046,.043,.050,-.004],[-.095,.049,.048,.055,0],[-.160,.056,.052,.061,.002]].map(r=>fem?[r[0],r[1]*.90,r[2]*.92,r[3]*.93,r[4],1]:r),16,[(x,y,z)=>shade.clone().lerp(C_SKIN,smooth(-.035,.02,z)),C_SKIN,C_SKIN]);return p.build();}
+const _na=new THREE.Vector3(),_nb=new THREE.Vector3();
+function neckLay(c){_na.set(0,-.055,.010).applyEuler(c.head.rotation).add(c.head.position);_nb.set(0,.418,.006).applyMatrix4(c.torso.matrix);layLimb(c.neck,_na,_nb,NECKL,FWD);c.sleeve.visible=c.helmet.visible&&!c.kit.open;c.skinN.visible=!c.sleeve.visible;}
 function beardOn(p,b,H,jaw){if(!b)return;const M=(t,q)=>C_SKIN.clone().lerp(t,q),
   beard=(A1,g,t,top,low)=>pkPatch(p,(u,v)=>{const A=u*A1,y1=pkLin(Math.abs(A),top||[[0,-.0715],[.24,-.0720],[.42,-.052],[.8,-.044],[1.2,-.018],[1.5,.012]]),q=pkHead(-Math.PI/2+A,lerp(-.114,y1,v),v>.99?.0008:g*(v<.15?.8:1),jaw);return v<.01?[q[0]*.8,q[1]-(low||.004),q[2]*.9]:q;},24,5,t),
   tash=(w,g,t,h,droop)=>pkPatch(p,(u,v)=>pkFace(u*w,-.0555-(droop||.006)*u*u+(v-.5)*(h||.0105)*(1-.6*u*u),v===.5?g:.0022,jaw),10,2,t);
@@ -248,7 +254,7 @@ const helmMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x
 let bubbleG=null;
 function courierKit(look,col,fp){skinTo(look[12]);const G={};for(const k of['upper','fore','thigh','shin','boot','pelvis','torso','mitt'])G[k]=courierGeo(k,look);const H=HELMETS[look[4]];G.lid=helmetGeo(look[4],col);
   if(!fp){G.face=headGeo(look,col,look[8]&&!CAPS[look[8]].bare?'cap':'bare');G.shut=headGeo(look,col,'shut');if(H.shape==='open')G.under=headGeo(look,col,'lid');
-    else{const p=new Tint();cLimb(p,[[-.112,.066,.070,.072],[-.160,.068,.072,.076],[-.20,.076,.074,.084]],16,jktOf(look).k);if(!HELMETS[look[4]].nohair)hairOn(p,CUTS[look[5]].k,new THREE.Color(HUES[look[6]].c),look[0]===1,'lid');G.under=p.build();}}
+    else{const p=new Tint();if(!HELMETS[look[4]].nohair)hairOn(p,CUTS[look[5]].k,new THREE.Color(HUES[look[6]].c),look[0]===1,'lid');G.under=p.build();}G.neck=neckGeo(look);G.sleeve=neckGeo(look,true);}
   skinTo(LOOK[12]);bulkKit(G,look);return{G,look:look.slice(),open:H.shape==='open',bubble:!!H.bubble,dispose(){for(const k in G)G[k].dispose();}};}
 const bagGeo=(f,k,w)=>{const id=f+2*(k||0)+1000*(w||0);if(!_cBag[id]){_cBag[id]=courierGeo('bag',[f,0,0,0,0,0,0,0,0,0,0,k||0]);if(w)_cBag[id].scale(BULKS[w].b,1,BULKS[w].d);}return _cBag[id];};
 
@@ -279,7 +285,8 @@ function makeCourier(o){
   if(!o.fp){const part=(k,mat,par)=>{const m=new THREE.Mesh(kit.G[k],mat);m.userData.k=k;par.add(m);return m;};
     if(o.bag!==false){c.bag=new THREE.Mesh(bagGeo(0),courierMat);c.torso.add(c.bag);}c.head=new THREE.Group();c.head.rotation.order='YXZ';g.add(c.head);
     c.helmet=new THREE.Group();part('lid',helmMat,c.helmet);part('under',courierMat,c.helmet);c.bubble=new THREE.Mesh(bubbleG||(bubbleG=bubbleGeo()),bubbleMat);c.bubble.renderOrder=3;c.helmet.add(c.bubble);
-    c.face=new THREE.Group();c.shut=part('shut',courierMat,c.face);c.shut.visible=false;part('face',courierMat,c.face);c.head.add(c.helmet,c.face);}
+    c.face=new THREE.Group();c.shut=part('shut',courierMat,c.face);c.shut.visible=false;part('face',courierMat,c.face);c.head.add(c.helmet,c.face);
+    c.neck=new THREE.Group();c.skinN=part('neck',courierMat,c.neck);c.sleeve=part('sleeve',courierMat,c.neck);c.skinN.frustumCulled=c.sleeve.frustumCulled=false;g.add(c.neck);c.neck.updateMatrix=function(){neckLay(c);THREE.Object3D.prototype.updateMatrix.call(this);};}
   c.H=[_V(0,0,0),_V(0,0,0)];c.sho=[_V(0,0,0),_V(0,0,0)];c.wr=[_V(0,0,0),_V(0,0,0)];c.an=[_V(0,0,0),_V(0,0,0)];c.el=[_V(0,0,0),_V(0,0,0)];c.j=_V(0,0,0);
   dressCourier(c,kit);return c;}
 /* the same body in a different kit: the caller throws the old one away */
@@ -288,7 +295,8 @@ function dressCourier(c,kit){const B=BUILDS[kit.look[0]];c.kit=kit;c.W=B.sho*bul
 function courierTrunk(c,x,y,z,lean,tw,tr,py,pr){const br=Math.sin(FX.time.value*1.4+c.seed);
   c.torso.position.set(x,y,z);c.torso.rotation.set(-lean,tw||0,tr||0,'YXZ');c.torso.scale.set(1+.004*br,1,1+.013*br);c.pelvis.position.set(x,y-.02,z);c.pelvis.rotation.set(-lean*.25,py||0,pr||0,'YXZ');c.torso.updateMatrix();c.pelvis.updateMatrix();
   for(const i of[0,1])c.sho[i].set((i?1:-1)*c.W,c.Y+.0035*br,.002).applyMatrix4(c.torso.matrix);
-  if(c.head){_cd.set(0,.632,-.020).applyMatrix4(c.torso.matrix);c.head.position.copy(_cd);}}
+  /* the head stands on the collar, and a leaning back only takes it along half way */
+  if(c.head){_cd.set(0,1,0).transformDirection(c.torso.matrix);_cd.y+=1;_cd.normalize().multiplyScalar(.208);c.head.position.set(0,.424,0).applyMatrix4(c.torso.matrix).add(_cd);_cd.set(0,0,-.020).transformDirection(c.torso.matrix).multiplyScalar(.020);c.head.position.add(_cd);}}
 function courierArm(c,i,e){layLimb(c.ua[i],c.sho[i],e,ARM[0],FWD);/* thumb side forwards when the arm hangs, up when it reaches out, towards the head when it's raised */
   _ce.subVectors(c.wr[i],e);if(_ce.y>Math.abs(_ce.z))_ce.set(i?-1:1,0,-.2);else _ce.set(0,-_ce.z,_ce.y);layLimb(c.fa[i],e,c.wr[i],ARM[1],_ce);if(c.mitt[i].visible){c.mitt[i].position.copy(c.wr[i]);c.mitt[i].quaternion.copy(c.fa[i].quaternion);c.mitt[i].scale.set(i?-1:1,1,1);}}
 /* reaching for the bars: your own arms stretch a little to meet the gloves where the camera sees them */
