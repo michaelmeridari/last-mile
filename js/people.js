@@ -66,7 +66,7 @@ vec3 tone(float c){vec3 sk=skinTone(iMisc.x);float h=fract(iVar.w*37.+iMisc.x*3.
   if(c<.5)return sk;if(c<1.5)return iTop;if(c<2.5)return iLeg;if(c<3.5)return iHair;if(c<4.5)return h>.86?vec3(.62,.61,.58):h>.6?vec3(.20,.12,.075):vec3(.085,.08,.085);
   if(c<5.5)return vec3(.05);if(c<6.5)return vec3(.88,.86,.82);if(c<7.5)return iTop*.66;if(c<8.5)return sk*vec3(.80,.53,.51);if(c<9.5)return vec3(.90,.89,.87);
   if(c<10.5)return iMisc.x<.3&&h>.4?vec3(.17,.27,.34):vec3(.13,.08,.055);if(c<11.5)return .30+.20*cos(6.283*(h+vec3(0.,.36,.62)));if(c<12.5)return vec3(.74,.77,.79);if(c<13.5)return sk*vec3(.80,.72,.68);
-  if(c<14.5)return bit(2.)>.5?sk:iTop;if(c<15.5)return bit(3.)>.5?sk:iLeg;if(c<16.5)return bit(4.)>.5?mix(iTop,vec3(.90,.86,.78),.72):iTop;if(c<17.5)return vec3(.065,.075,.125);if(c>18.5)return sk*vec3(.86,.67,.63);return vec3(.90,.91,.90);}
+  if(c<14.5)return bit(2.)>.5?sk:iTop;if(c<15.5)return bit(3.)>.5?sk:iLeg;if(c<16.5)return bit(4.)>.5?mix(iTop,vec3(.90,.86,.78),.72):iTop;if(c<17.5)return vec3(.065,.075,.125);if(c>19.5)return vec3(.80,.40,.12);if(c>18.5)return sk*vec3(.86,.67,.63);return vec3(.90,.91,.90);}
 `;
 const PPL_MAIN=`{vec3 nn=objectNormal;pose(transformed,nn);vNormal=normalize(normalMatrix*mat3(instanceMatrix)*nn);vWN=mat3(modelMatrix)*mat3(instanceMatrix)*nn;vPC=tone(aP.y);}`;
 function peopleMat(indoor,dog){return worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0}),{key:'ppl'+(indoor?'I':'')+(dog?'D':''),defs:dog?'#define DOG\n':'',vert:PPL_VERT,vertMain:PPL_MAIN,noFlip:true,
@@ -253,6 +253,8 @@ function bodyGeo(kind){
   if(!cop){for(let i=0;i<15;i++){const a=i/15*6.28319,q=pkHead(a,.070+.010*Math.sin(a),.020);b.s(9,i%3===1?9:11,14);pkBall(b,q[0],q[1]+.012,q[2],.017,.015,.017,6,4,i%3===1?9:i%3?11:6);}}
   /* a straw hat with a wide brim (hat 5) */
   if(!cop){b.s(9,6,15);pkSheet(b,[[.052,.068,.076,.080],[.054,.158,.166,.170],[.062,.160,.168,.172],[.068,.090,.100,.106],[.100,.084,.094,.100],[.136,.062,.070,.076],[.146,0,0,0]].map(([y,w,f,k])=>pkRing(18,y,w,f,k,0,.004)),6);pkSheet(b,[[.070,.0925,.1025,.1085],[.092,.0885,.0985,.1045]].map(([y,w,f,k])=>pkRing(18,y,w,f,k,0,.004)),11);}
+  /* the top of a pumpkin, stalk and all (hat 6) */
+  if(!cop){b.s(9,20,16);pkSheet(b,[[.050,.088,.100,.106],[.078,.104,.114,.120],[.110,.094,.104,.110],[.140,.056,.062,.066],[.146,.018,.018,.018]].map(([y,w,f,k])=>{const r=pkRing(20,y,w,f,k,0,.004);return r.map((p,i)=>{const q=1-.07*(i%2);return[p[0]*q,p[1],p[2]*q];});}),20);pkTube(b,[0,.140,.004],[.014,.196,-.008],.017,.010,6,10,true);}
   /* for the Shooing: a carved face (4096), or one that only covers the top half (8192): js/festival.js */
   if(!cop){b.s(9,11,32);feFace(b,0,.010);b.s(9,11,33);feFace(b,1,.010);}
   delete b.v;

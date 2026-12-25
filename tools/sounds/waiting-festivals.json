@@ -7,5 +7,10 @@
  "fe-frogs": {"prompt": "One enormous comic frog croak, answered straight away by a crowd of people all croaking and laughing.", "seconds": 5, "takes": 2},
  "fe-heave": {"prompt": "Ten people heaving on a rope together outdoors, one shared 'heeeave' and a creak of wood, good humoured.", "seconds": 4, "takes": 2},
  "fe-band": {"prompt": "A small town brass band playing eight bars of a cheerful, slightly out of tune original waltz outdoors in a bandstand.", "seconds": 14, "takes": 2},
- "fe-cheese": {"prompt": "A very heavy wooden wheel rolling past over paving stones, rumbling, with a few people shouting as it goes by.", "seconds": 6, "takes": 2}
+ "fe-cheese": {"prompt": "A very heavy wooden wheel rolling past over paving stones, rumbling, with a few people shouting as it goes by.", "seconds": 6, "takes": 2},
+ "fe-scales": {"prompt": "A big iron balance scale tipping and clanking to a stop outdoors, with a small crowd going 'ooh' and then laughing.", "seconds": 5, "takes": 2},
+ "fe-kettle": {"prompt": "An enormous kettle coming to the boil: a low rumble, the lid rattling, then one long rising steam whistle.", "seconds": 8, "takes": 2},
+ "fe-owl": {"prompt": "A single tawny owl hoot close by at night in a quiet square, answered by another a long way off.", "seconds": 6, "takes": 2},
+ "fe-howl": {"prompt": "Two hundred people of all ages howling like wolves together outdoors at night, joyful, trailing off into laughter.", "seconds": 8, "takes": 2},
+ "fe-snore": {"prompt": "Three small cartoon animals snoring softly and out of time, with tiny whistles on the way out. Cosy.", "seconds": 8, "takes": 1}
 }
