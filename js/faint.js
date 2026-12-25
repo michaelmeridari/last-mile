@@ -9,7 +9,7 @@
                     hundreds count up so the same news twice is news, tens are why, units which hospital (HSPITS), or 9 for home
      HSPSAY[k]      what's said and written in each country's hospital. The nurse says one line about why, then one of the others */
 const FNT={on:null,cold:0,w1:false,w2:false,cool:0,air:0,p:null,tx:null,txT:0,n:0,say:[],sayT:0,seen:new Map(),el:null,bed:null,t:0,last:{},near:null},
-  FNCOLD=60,FNHIT=7,FNCRASH=30,FNFALL=9,FNWHY=['cold','hit','crash','fall'];      /* seconds, metres a second, metres a second straight into it, metres */
+  FNCOLD=60,FNHIT=7,FNCRASH=26,FNFALL=9,FNWHY=['cold','hit','crash','fall'];      /* seconds, metres a second, metres a second straight into it, metres */
 
 /* ================= who says what ================= */
 const HSPSAY={
@@ -67,7 +67,7 @@ const HSPSAY={
 const FNHOME={cold:['You froze solid on me. Somebody found you, and your own front door was nearer than the hospital, so that\'s where you are.','Stay in until you can feel your nose. That isn\'t a figure of speech.'],hit:['You had a disagreement with something with wheels. You weren\'t far from home, so they carried you in and put the bike away.','Look both ways, please. I\'ve only the one of you.'],crash:['I\'m told the whole street heard that. You were nearly home, so home\'s where they put you, and the bike as well.','Slower. I mean it. I\'ll be asking your speedometer.'],fall:['You came down rather a long way, by the sound of it. Home was nearest, so they tucked you in.','There are such things as stairs. I\'ll send you a picture.']};
 
 /* ================= is this a time and a place for it? ================= */
-const fntOK=()=>started&&!paused&&!boardOpen&&!LWT.on&&!DMR.on&&!TKV.on&&!SK.on&&!SK.held&&!SLD.held&&HO.me<0&&AB.foot<0&&(P.foot||AB.bike<0)&&TRV.on.foot<0&&(P.foot||TRV.on.bike<0)&&!RES.car&&!SHF.on&&!SHF.work&&!HIRE.run&&!snek.on&&!EXT.in&&!TYM.in&&!CLUB.dance&&!P.inside&&!HM.cur;
+const fntOK=()=>started&&!paused&&!boardOpen&&!LWT.on&&!DMR.on&&!TKV.on&&!SK.on&&!SK.held&&!SLD.held&&HO.me<0&&AB.foot<0&&(P.foot||AB.bike<0)&&TRV.on.foot<0&&(P.foot||TRV.on.bike<0)&&!RES.car&&!SHF.on&&!SHF.work&&!HIRE.run&&!snek.on&&!(typeof EXT!=='undefined'&&EXT.in)&&!(typeof TYM!=='undefined'&&TYM.in)&&!CLUB.dance&&!P.inside&&!HM.cur;
 function faint(why){if(FNT.on||FNT.cool>0||!fntOK())return false;
   FNT.on={why,ph:'go',t:0,d:why==='cold'?2.6:why==='fall'?.9:1.1};FNT.say.length=0;if(phoneOpen)setPhone(false);if(NPAD.on)npAway();if(CAM.on)camOff();
   if(why==='cold')toast('Everything goes white','And then it goes the other way');else sfx('step-grass',.8);return true;}
