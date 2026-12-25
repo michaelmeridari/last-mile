@@ -103,7 +103,7 @@ const djFront=(lx,lz)=>Math.abs(lx)<1.75&&lz>-3.6&&lz<-2.35;
 const djTk=()=>openTickets()[0]||null;
 const djFree=()=>{const D=DJ.D,T=SHF.on&&djOn()?djTk():null;if(T&&T.from!==undefined&&D.d[0].on&&D.d[1].on)return 1-T.from;return D.d[0].on&&!D.d[1].on?1:D.d[1].on&&!D.d[0].on?0:DJ.D.x.x>.5?0:1;};
 function djWork(side){const s=CLUB.sh,F={x:s.x,z:s.z,y:s.y+.35,ox:s.ox,oz:s.oz,rx:s.rx,rz:s.rz,g:s.g,in:s};let sl=0;CLUB.dance&&clubStop();
-  return shiftWork({id:'D',sh:F,x:0,z:-4.52,yaw:Math.PI,y:.97,back:.47,u:[-1.5,1.5],w:[0,.62],cu:side*.8,cw:.2,eye:[0,.70,-.36],look:[0,.02,.52],fov:63,speed:1.15,
+  return shiftWork({id:'D',sh:F,x:0,z:-4.52,yaw:Math.PI,y:.97,back:.47,u:[-1.5,1.5],w:[0,.62],cu:side*.8,cw:.2,eye:[0,.70,-.36],look:[0,.02,.52],fov:63,speed:1.15,reach:1.1,
    leave(){DJ.hold=null;if(DJ.ring){DJ.ring.visible=false;for(const m of DJ.slC)m.visible=false;}const x=side*-1.0||.6;[FT.x,FT.z]=toWorld(s,x,-2.95);FT.y=s.y;FT.yaw=s.g.rotation.y;},
    down(W){const u=W.cu,w=W.cw,n=(a,b,r)=>Math.hypot(u-a,w-b)<r,D=DJ.D;W.on=null;if(Math.abs(u-djFadeU())<.05&&w<.24&&Math.abs(u)<.24){W.on='x';return;}
      for(const i of[0,1]){const d=D.d[i];if(n(DJ_CR[i],.33,.15)){DJ.hold={k:DJ.crate[i],from:i,t:0};W.on='c';return;}if(n(DJ_SL[i],.10,.055)){djStart(i);return;}if(Math.abs(u-DJ_SL[i])<.06&&w>.19){W.on='s'+i;sl=0;return;}if(n(DJ_PL[i],DJ_PW,.21)){W.on='p'+i;if(d.on)synNoise(2600,2,.05,.05);return;}if(n(DJ_KN[i],.335,.055)){W.on='b'+i;W.b0=d.b;return;}}
@@ -117,7 +117,7 @@ function djWork(side){const s=CLUB.sh,F={x:s.x,z:s.z,y:s.y+.35,ox:s.ox,oz:s.oz,r
      else if(o[0]==='s'){const i=+o[1],d=D.d[i];if(d.tune<0)return;djSet(i,{r:clamp(d.r-dw*.44,.925,1.075)});}   /* towards you is faster, as on the real thing */
      else if(o[0]==='p'){const i=+o[1],d=D.d[i];if(d.tune<0)return;/* round the disc one way pushes it on, the other holds it back */const x=W.cu-DJ_PL[i],z=W.cw-DJ_PW,q=x*dw-z*du;const l=Math.max(.05,Math.hypot(x,z)),k=clamp(-q/l*5.2,-1.2,1.2);djSet(i);D.d[i].p+=k;if(D.d[i].p<0)D.d[i].p+=16;}
      else if(o[0]==='b')djSet(+o[1],{b:clamp(D.d[+o[1]].b+(du+dw)*5,0,1)});},
-   hands(H){const W=SHF.work,u=W.cu,w=W.cw,o=W.on||'',D=DJ.D;H.r=[u,.125,w];H.l=[u>0?Math.min(.05,u-.45):-.35,.12,.10];if(u<0){const t=H.r;H.r=[Math.max(.10,u+.55),.12,.10];H.l=t;}const K=u<0?H.l:H.r,T=u<0?'lt':'rt';H.lt=H.rt=.45;H[T]=.75;
+   hands(H){const W=SHF.work,u=W.cu,w=W.cw,o=W.on||'',D=DJ.D;H.r=[u,.125,w];/* the other one leans on the mixer */H.l=[clamp(u-.45,-.24,.05),.132,.095];if(u<0){const t=H.r;H.r=[clamp(u+.55,-.05,.24),.132,.095];H.l=t;}const K=u<0?H.l:H.r,T=u<0?'lt':'rt';H.lt=H.rt=.45;H[T]=.75;
      if(o==='x')K.splice(0,3,djFadeU(),.150,.150);else if(o[0]==='s')K.splice(0,3,DJ_SL[+o[1]],.110,djSlW(+o[1]));else if(o[0]==='b')K.splice(0,3,DJ_KN[+o[1]],.150,.330);else if(o[0]==='p')K[1]=.102;else if(DJ.hold)K[1]=.20;
      djSleeves(W);}});}
 const djFadeU=()=>lerp(-.18,.18,DJ.D.x.x),djSlW=i=>.38-(DJ.D.d[i].r-1)/.075*.17;
@@ -215,4 +215,6 @@ addJob({},{id:'dj',who:'Roz',name:'DJ at The Velvet Gasket',what:'Aldbury. Two d
   fresh(T){DJ.m=null;DJ.dropd=0;DJ.drop=0;const w=DJ_W[T.want];sfx('phone-pop',.3);toast('They want '+w.t,w.see);},
   mateDid(T,r,name){DJ.m=null;DJ.dropd=0;DJ.ov=0;if(!r.lost)note('The Velvet Gasket',name+' brought that one in: '+starTxt(r.q));},
   out(){return DJ.D?djPack(DJ.D):0;},heard(s,str){if(!str)return;DJ.sent=str;const o=djUnpack(str);if(!o)return;const me=djOn();if(me&&me.key!==s.key)return;if(!DJ.D){DJ.D=o;DJ.t=s.t;return;}const D=DJ.D,W_=SHF.work;for(const i of[0,1])if(o.d[i].v>D.d[i].v||o.d[i].v===D.d[i].v&&o.d[i].by<D.d[i].by)D.d[i]=o.d[i];if(o.x.v>D.x.v||o.x.v===D.x.v&&o.x.by<D.x.by)D.x=o.x;void W_;},
-  mateHands(m,s){if(s.hands.id!=='D'||!CLUB.sh)return null;const p=(u,h,w)=>{const[a,b]=toWorld(CLUB.sh,-u,-4.52+w),dx=a-m.fx,dz=b-m.fz,q=m.fyaw;return[dx*Math.cos(q)-dz*Math.sin(q),h,dx*Math.sin(q)+dz*Math.cos(q)];},u=s.hands.u*1,w=s.hands.w;return u<0?[p(u,1.10,w),p(u+.5,1.08,.08)]:[p(u-.5,1.08,.08),p(u,1.10,w)];}});
+  mateHands(m,s){if(s.hands.id!=='D'||!CLUB.sh)return null;
+    /* they go along the desk with whatever they're reaching for, and never stand where you are */const W=SHF.work,me=W&&W.id==='D'?W.cu*.40:null,hu=s.hands.u;let to=hu*.55;if(me!==null&&Math.abs(to-me)<.74)to=me+((hu>=W.cu?1:-1)*.74);m.dju=m.dju===undefined?to:lerp(m.dju,to,.12);
+    const q=m.fyaw,mx=m.fx+Math.cos(q)*m.dju,mz=m.fz-Math.sin(q)*m.dju,p=(u,h,w)=>{const[a,b]=toWorld(CLUB.sh,-u,-4.52+w),dx=a-mx,dz=b-mz;return[dx*Math.cos(q)-dz*Math.sin(q),h,dx*Math.sin(q)+dz*Math.cos(q)];},u=s.hands.u*1,w=s.hands.w;m.walk.g.position.set(mx,m.fy,mz);return u<0?[p(u,1.10,w),p(u+.5,1.08,.08)]:[p(u-.5,1.08,.08),p(u,1.10,w)];}});

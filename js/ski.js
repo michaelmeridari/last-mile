@@ -147,14 +147,14 @@ function runTick(dt,ps,p){const r=SK.run;if(!r)return;r.ft-=dt;
       SKSPLIT.forEach((q,i)=>{if(s0<q&&r.s>=q){const t=r.t+r.pen;r.sp[i]=t;const b=SKBEST.sp&&r.kind==='s'?SKBEST.sp[i]:0;r.flash=b?(t<=b?'-':'+')+Math.abs(t-b).toFixed(2):skTime(t);r.good=b?t<=b:1;r.ft=2.6;}});
       if(r.s>=SK_FIN&&s0<SK_FIN)runDone(r);}}
   if(r.stage==='done'&&r.kind==='d'){const m=mateRun(),d=m&&m.s.ski.d;r.since=(r.since||0)+dt;
-    if(d&&d.fin&&!r.told){r.told=1;const won=r.fin<=d.fin;note('Edelfirn',(won?'You beat '+m.name+' by ':m.name+' beat you by ')+Math.abs(r.fin-d.fin).toFixed(2)+' seconds');if(won)sfx('race-cheer',.7);r.result=won?'YOU WON':m.name.toUpperCase()+' WON';}
-    else if(!r.told&&r.since>1&&(!d||r.since>90)){r.told=1;r.result='FINISHED';}
+    if(d&&d.fin&&!r.told){r.told=1;const won=r.fin<=d.fin;note('Edelfirn',(won?'You beat '+m.name+' by ':m.name+' beat you by ')+Math.abs(r.fin-d.fin).toFixed(2)+' seconds');racePrize('Race down the mountain',won);if(won)sfx('race-cheer',.7);r.result=won?'YOU WON':m.name.toUpperCase()+' WON';}
+    else if(!r.told&&r.since>1&&(!d||r.since>90)){r.told=1;r.result='FINISHED';racePrize('Race down the mountain',true);}
     if(r.told&&(r.end=(r.end||0)+dt)>8)SK.run=null;}
   else if(r.stage==='done'&&(r.end=(r.end||0)+dt)>8)SK.run=null;}
 function runDone(r){r.stage='done';r.fin=Math.round((r.t+r.pen)*100)/100;sfx('race-cheer',.6);
   if(r.kind==='s'){const md=SK_MEDALS.find(m=>r.fin<=m[1]),pb=!SKBEST.s||r.fin<SKBEST.s,was=SKBEST.s;r.medal=md?md[0]:'';r.result=md?md[0].toUpperCase():'FINISHED';if(pb){SKBEST.s=r.fin;SKBEST.sp=r.sp.slice();skiSaveBest();}
     note('Edelfirn','Slalom in '+skTime(r.fin)+(r.pen?', with '+r.pen/3+' missed':', and every gate')+'. '+(md?md[0]+' medal!':'Bronze is '+skTime(SK_MEDALS[2][1]))+(pb&&was?' Your best yet':''));sportPrize('Slalom',r.medal,pb&&was);}
-  else{if(!SKBEST.d||r.fin<SKBEST.d){SKBEST.d=r.fin;skiSaveBest();}const m=mateRun();racePrize('Race down the mountain',!(m&&m.s.ski.d&&m.s.ski.d.fin));if(m&&!m.s.ski.d.fin)toast('First to the bottom!');}}
+  else{if(!SKBEST.d||r.fin<SKBEST.d){SKBEST.d=r.fin;skiSaveBest();}const m=mateRun();/* the prize waits for both times: see runTick */if(m&&!m.s.ski.d.fin)toast('First to the bottom!');}}
 
 /* ================= the skiing itself ================= */
 function skTumble(hit){if(SK.tum>0)return;SK.tum=1.75;SK.falls++;P.shake=.8;SK.air=0;sfx('crash',.16);sfx('ski-fall',.8);sfx('step-grass',1);for(let i=0;i<46;i++)skPuff(SK.x+(Math.random()-.5)*1.4,SK.y+.2+Math.random()*.7,SK.z+(Math.random()-.5)*1.4,SK.vx*.35+(Math.random()-.5)*5,1+Math.random()*3.2,SK.vz*.35+(Math.random()-.5)*5,.12+Math.random()*.22,.6+Math.random()*.8);

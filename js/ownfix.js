@@ -38,7 +38,7 @@ function ofDrag(Q,dt){const o=OFX.on;if(!o){leaveWork();return;}const a=o.A[o.st
   Q.kn=Math.max(0,Q.kn-dt*4);Q.near=!!a&&Math.hypot(Q.cu-a.x,Q.cw-a.y)<.11;if(!a||!Q.held||a.g!=='hold')return;Q.sw+=dt;const n=Math.floor(Q.sw*1.9);if(n!==Q.swn){Q.swn=n;if(a.t[0]==='s')wkSnd('wrench-turn',.7);if(a.t==='oc')wkSnd('chain-spin',.7);}if(a.t==='rg')wkTone('rub',.05,1800,.8);
   o.p=Math.min(1,o.p+dt/a.s);if(o.p>=1){Q.held=false;ofDone();}}
 function ofOff(){for(const k in OFX.ht||{})OFX.ht[k].visible=false;}
-function ofHands(Q,H){const o=OFX.on,a=o&&o.A[o.st];ofOff();if(!a){H.r=[Q.cu+.05,Q.cw-.25,-.5];H.l=[Q.vw.x-.35,Q.vw.y-.3,-.5];return;}const G=Q.held&&a.g==='hold',on=Q.near||G;H.l=[a.x-.26,a.y-.16,-(a.z+.12)];H.lt=.2;if(!on&&Q.kn<=0){H.r=[Q.cu+.02,Q.cw-.03,-(a.z+.16)];H.rt=.1;return;}
+function ofHands(Q,H){const o=OFX.on,a=o&&o.A[o.st];ofOff();if(!a){/* all done: you've stepped back, hands by your sides */const v=Q.vw,w=-(v.z+1.42);H.r=[v.x+.20,v.y-.62,w];H.l=[v.x-.40,v.y-.62,w];return;}const G=Q.held&&a.g==='hold',on=Q.near||G;H.l=[a.x-.26,a.y-.16,-(a.z+.12)];H.lt=.2;if(!on&&Q.kn<=0){H.r=[Q.cu+.02,Q.cw-.03,-(a.z+.16)];H.rt=.1;return;}
   const K=OFX,m=meTool(K,a.t);if(m.parent!==OFX.g)OFX.g.add(m);m.visible=true;meHold(m,a.t,{x:a.x,y:a.y,z:a.z,s:14,dir:a.dir||1},Q,G,H,Q.kn);H.r[2]+=Q.kn*.02;}
 /* the card, held up at the side like a customer's */
 function ofCard(Q){const o=OFX.on;if(!OFX.card){const c=document.createElement('canvas');c.width=300;c.height=390;const t=new THREE.CanvasTexture(c);OFX.cv={c,t,sig:''};OFX.card=new THREE.Mesh(PZ_TG,new THREE.MeshBasicMaterial({map:t,depthTest:false,depthWrite:false,transparent:true,color:0xc4c4c4}));OFX.card.renderOrder=41;OFX.card.frustumCulled=false;OFX.card.rotation.z=.025;camera.add(OFX.card);}

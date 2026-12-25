@@ -179,11 +179,12 @@ function poseHands(W){const c=MYSELF&&MYSELF.walk;if(!c)return;if(!fpHands||fpHa
 function updateShift(dt,live){
   const S=SHF.on;
   if(S&&live){S.t+=dt;MSG.idle=Math.min(MSG.idle,0);shiftSync(S);shiftRules(S,dt);}
+  for(const m of COOP.mates.values())m.walk.grab=null;/* before the jobs: one of them may put something in a mate's hand */
   for(const j of JOBS_)if(j.near()){j.close=true;j.tick(dt,live);}else if(j.close){j.close=false;j.far&&j.far();}
   /* arms round whatever's being carried */
   const hold=(w,h)=>{const c=CARRY[h.k];if(c){w.carry=c.w;w.carryY=c.y;}};
   if(MYSELF&&SHF.hand)hold(MYSELF.walk,SHF.hand);
-  for(const m of COOP.mates.values()){const s=m.s.shf;m.walk.grab=null;if(!s||!m.s.foot)continue;if(s.hand)hold(m.walk,s.hand);
+  for(const m of COOP.mates.values()){const s=m.s.shf;if(!s||!m.s.foot)continue;if(s.hand)hold(m.walk,s.hand);
     if(s.hands&&s.job.close&&s.job.mateHands)m.walk.grab=s.job.mateHands(m,s);}
 }
 /* what the others have done, and whose clock's right */
