@@ -132,7 +132,7 @@ function tkTalk(i){const p=TKNPC[i];p.hi=3;if(i===1&&TKV.job){tkPostDone();retur
 /* where each of them is. In the evening it's the fire */
 function tkWhere(dt){const h=W.hour,ev=h>18.2||h<1.2,I=TKNPC[1],O=TKNPC[2],Q=TKNPC[3],wet=W.rain>.45,fire=(k,u)=>{const a=k*1.571+.35,R=2.55;return[TKF.x+Math.sin(a)*R+u*Math.cos(a),TKF.z+Math.cos(a)*R-u*Math.sin(a),a];},set=(p,x,z,y,yaw,pose,at)=>{p.x=x;p.z=z;p.y=y;p.yaw=yaw;p.pose=pose;p.at=at;p.hid=false;},kitchen=TKF.cook;if(!kitchen)return;
   const free=(k,u)=>{const[x,z]=fire(k,u);return!satOn(x,z);},sit=(p,k,u)=>{const e=free(k,u)?u:-u,[x,z,a]=fire(k,e);set(p,x,z,TKC.y-.02,a,10.3,'fire');};
-  if(ev&&!wet)sit(I,1,.48);else if(h>1.2&&h<5.8)I.hid=true;else set(I,kitchen[0],kitchen[1],TKC.y+.04,TKF.cookYaw,3,'cook');
+  if(ev&&!wet)sit(I,1,.48);else if(h>1.2&&h<5.8&&!TKV.job)I.hid=true;/* she waits up for the post */else set(I,kitchen[0],kitchen[1],TKC.y+.04,TKF.cookYaw,3,'cook');
   if(ev&&!wet)sit(O,2,-.48);else if(h>1.2&&h<7)O.hid=true;else{const T=TKLAND.takeout;set(O,T.x-4.95,T.z+3.0,TTLAKE.y+.70,-.9,0,'jetty');}
   if(ev&&!wet&&h>18.8)sit(Q,3,.48);else if(h>8&&h<18.2&&!wet){const x=TKC.x+8.6,z=TKC.z-7.4;set(Q,x-1.3-.085,z+.85*1-.13,TKC.y-.03,-.10,10,'table');}else Q.hid=true;}
 let _tkPw=0;
