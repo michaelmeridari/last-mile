@@ -54,13 +54,24 @@ function pickExit(v,e,dir){
     if(v.truck&&(o.e.r.cls==='street'||o.e.r.cls==='lane'))w*=o.e.r.cls==='lane'?.02:v.halfLen>7?.04:.15;
     if(v.rural&&o.e.r.cls==='motorway')w*=.02;
     /* a corner too tight for a long one: another way, if there is one */
-    if(v.truck&&dot<.7&&hz*ox-hx*oz>.3&&!on){const s=v.halfLen>7?1.5:.9,L=(LANES[o.e.r.cls]||[2.5])[0],A=(LANES[e.r.cls]||[2.5])[0];if(roomIn(v,e.r.half-A+s,o.e.r.half-L+s,Math.min(2.1,Math.acos(clamp(dot,-1,1))),1)<(v.halfLen>7?9:7.5))w*=.06;}
+    if(v.truck&&dot<.7&&hz*ox-hx*oz>.3&&!on){const s=v.halfLen>7?1.5:.9,L=(LANES[o.e.r.cls]||[2.5])[0],A=(LANES[e.r.cls]||[2.5])[0];if(roomIn(v,e.r.half-A+s,o.e.r.half-L+s,Math.min(2.1,Math.acos(clamp(dot,-1,1))),1)<(v.halfLen>7?9:7.5))w*=.06;else if(opts.length>1&&cutsIn(v,e,dir,o)>1)w*=.004;}
     w*=.2+(SPAWN_W[o.e.r.cls]||.1);if(o.e.r.home&&o.e.r.nv)w*=.01;
     if(on)w=o.e.r.cls==='roundabout'?[2,1.5,.8,.2,.04][Math.min(4,v.rn||0)]:.4+(SPAWN_W[o.e.r.cls]||.1);   /* off again within the one lap */
     o.w=w;tot+=w;}
   if(on&&opts.length>1)v.rn=(v.rn||0)+1;
   let r=rnd()*tot;for(const o of opts){r-=o.w;if(r<=0)return o;}return opts[opts.length-1];
 }
+/* how far over the inside kerb the back of a long one would come if it went that way: driven through once, on paper, and remembered. A corner can have room
+   for the bend and still not for a trailer cutting across it, as from the N1 to the N3 in Varnholt */
+const _cq={x:0,y:0,z:0,tx:0,tz:0,lim:0};
+function cutsIn(v,e,dir,o){const M=e.cuts||(e.cuts=new Map()),k=(v.model||v.halfLen)+(dir>0?'+':'-')+(o.dir>0?'+':'-');let m=M.get(o.e);if(!m)M.set(o.e,m={});if(m[k]!==undefined)return m[k];
+  wheelsOf(v);const w={truck:true,halfLen:v.halfLen,halfWid:v.halfWid,e,dir,laneIx:1,jp:null,nx2:null},st=Math.max(0,e.len-32);w.lane=w.ln=laneFor(w,e);w.next={e:o.e,dir:o.dir};w.next.j=joinOf(w,e,dir,w.ln,w.next,0);w.s=dir>0?e.s0+st:e.s1-st;
+  const over=(x,z,y)=>{const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S));let b=9;if(l)for(let i=0;i<l.length;i+=2){const r=l[i],A=r.pts[l[i+1]-1],B=r.pts[l[i+1]];if(r.tunnel||Math.abs(A.y-y)>3)continue;const dx=B.x-A.x,dz=B.z-A.z,u=clamp(((x-A.x)*dx+(z-A.z)*dz)/(dx*dx+dz*dz||1),0,1);b=Math.min(b,Math.hypot(A.x+u*dx-x,A.z+u*dz-z)-(r.wide||r.half));}return b>8?0:b;};
+  let rx,rz,t=null,worst=0;const q=_cq;for(let d=0,D=e.len-st+Math.min(o.e.len,30);d<D;d++){wayPt(w,d+v.fa,q);let F=rx===undefined?99:Math.hypot(q.x-rx,q.z-rz);if(!(F>.2&&F<v.wb+3)){rx=q.x-q.tx;rz=q.z-q.tz;F=1;}
+    let fx=(q.x-rx)/F,fz=(q.z-rz)/F,cx=q.x-fx*v.fa,cz=q.z-fz*v.fa,hl=v.halfLen;rx=q.x-fx*v.wb;rz=q.z-fz*v.wb;
+    if(v.trailer){const hx=cx+fx*3.3,hz=cz+fz*3.3;if(!t)t=[hx-fx*9.4,hz-fz*9.4];const L=Math.hypot(hx-t[0],hz-t[1])||1;fx=(hx-t[0])/L;fz=(hz-t[1])/L;t=[hx-fx*9.4,hz-fz*9.4];cx=hx-fx*5.45;cz=hz-fz*5.45;hl=6.75;}
+    if(d>8)for(const a of[-1,-.6,-.2,.2,.6])worst=Math.max(worst,over(cx+fx*hl*a+fz*v.halfWid,cz+fz*hl*a-fx*v.halfWid,q.y));}
+  return m[k]=worst;}
 /* the way from the end of one edge onto the next: a curve that takes the place of the last a metres of the one and the first b of the
    other, so a turn is a turn and not a corner. used: how much of the first edge the join before it has already taken */
 const TURN_R=v=>v.halfLen>7?13:v.truck?11.5:v.rural?6.5:7.5;
