@@ -1,4 +1,4 @@
-// The cinema's spoken lines (js/films.js and js/filmads.js). Calls no service and needs no key.
+// The cinema's spoken lines (js/films.js, js/filmlong.js and js/filmads.js). Calls no service and needs no key.
 //   node tools/sounds/film_lines.cjs          write tools/sounds/waiting-films.json: every line without a recording yet
 //   node tools/sounds/film_lines.cjs lengths  after recording: read how long each clip in sounds/ is and put it in FILMVO in js/films.js
 // To record: copy the entries of waiting-films.json into prompts.json, run make_sounds.mjs, then this with "lengths".
@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..', '..'), J = f => path.join(root, 'js', f), SND = f => path.join(root, 'sounds', f);
 const cx = vm.createContext({ console, Math, Date: class extends Date { getUTCMonth() { return 11; } } });   // always December, so that the Christmas film is in
-vm.runInContext('const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function mulberry(){return()=>.5}\n' + fs.readFileSync(J('films.js'), 'utf8') + fs.readFileSync(J('filmads.js'), 'utf8') + '\n;globalThis.ALL=[...FILM,HUSH,...SHOWN.map((_,k)=>filmTrailer(k))];', cx);
+vm.runInContext('const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function mulberry(){return()=>.5}\n' + fs.readFileSync(J('films.js'), 'utf8') + fs.readFileSync(J('filmlong.js'), 'utf8') + fs.readFileSync(J('filmads.js'), 'utf8') + '\n;globalThis.ALL=[...FILM,HUSH,...SHOWN.map(f=>filmTrailer({f,at:"20:00"}))];', cx);
 
 /* voice: names to try in order in make_sounds.mjs; is: who they are; say: a few words of direction put in front of each line */
 const V = {
@@ -32,6 +32,23 @@ const V = {
   VEE: { voice: ['Charlotte', 'Matilda'], is: 'Vee, who owns Vesuvia\'s. Fifties, light southern Italian accent, low, dangerous, very calm.', say: 'low, calm, light Italian accent' },
   CAPTAIN: { voice: ['George', 'Daniel'], is: 'Captain of the Selkie ferry. Sixties, Orkney or Hebridean lilt. Half speaks, half sings a rhyme in waltz time, comfortable and salty.', say: 'old sea captain, lilting Scottish Hebridean accent, almost singing' },
   HANLO: { voice: ['Daniel', 'George'], is: 'Hanlo of The Long Answer, a retired bridge inspector. Sixties, very light accent that can\'t be placed, exact, solemn, pleased with his work.', say: 'exact, solemn, quietly proud, light Chinese accent' },
+  /* Lost Property, the serial (js/filmlong.js) */
+  IVY: { voice: ['Alice', 'Lily'], is: 'Miss Ivy Hasp, keeper of a railway lost property office. Thirty-one, Yorkshire, dry, quick, exact, kind without mentioning it. She never raises her voice. Underplay everything, most of all the sad lines.', say: 'dry, precise, warm young woman, northern English accent' },
+  TANNOY: { voice: ['Daniel', 'George'], is: 'A parrot left on a train, who learned to talk from station announcements. Squawky, plummy, very pleased to be asked. Flat railway announcer rhythm with a rasp in it.', say: 'squawking parrot doing a plummy British railway announcer' },
+  OGDEN: { voice: ['George', 'Daniel'], is: 'Mr Ogden, the stationmaster. Sixties, Yorkshire, deep, pompous when frightened, dreadful at bad news. In part four he is very quiet, and leaves room between sentences.', say: 'deep, awkward, kindly older Yorkshireman' },
+  DEZ: { voice: ['Charlie', 'Liam'], is: 'Dez, the porter. Twenty-two, London, cheerful, loses everything, never worried for long. SORRY! and I\'VE GOT IT! are shouted from the sky.', say: 'cheerful young Londoner' },
+  VANE: { voice: ['Charlotte', 'Matilda'], is: 'Mrs Vane, on that train since she was a child, in other people\'s coats. Sixty-nine, English, silky, amused, a little dangerous. After the coats come off she sounds about eight, and cross with her brother.', say: 'silky, amused, elderly English lady' },
+  POCOCK: { voice: ['Bill', 'Daniel'], is: 'Mr Pocock, who asks every Friday whether anybody has handed in his sister. Early seventies, West Country, gentle, hopeful out of habit. No self-pity at all.', say: 'gentle, hopeful old man, West Country accent' },
+  GUARD: { voice: ['Daniel', 'George'], is: 'The guard of the twelve sixty-one: a coat with nobody in it. Ageless, hushed, terribly courteous, a stickler for forms. Never sinister, only correct.', say: 'hushed, hollow, extremely courteous British railway guard' },
+  MAN: { voice: ['Charlie', 'George'], is: 'A customer who has lost an umbrella, a hat and a boy. Forties, southern English, flustered.', say: 'flustered, southern English' },
+  SOLDIER: { voice: ['George', 'Daniel'], is: 'A very old soldier come for his pike. Nineties, courteous, embarrassed to be a bother.', say: 'very old, courteous English soldier' },
+  STRANGER: { voice: ['Lily', 'Alice'], is: 'Somebody at the counter, out of sight, thirty-one years late. Fifties, soft, out of breath, trying to sound as if it were a small thing.', say: 'soft, breathless, hesitant woman, British accent' },
+  /* Enid's Night Off (js/filmlong.js) */
+  ENID: { voice: ['Lily', 'Alice'], is: 'Enid Strake, lighthouse keeper for forty-one years. Sixty-five, Scottish, clipped, stubborn, nobody\'s fool. Short sentences with a full stop you can hear. Tender only by accident.', say: 'clipped, stubborn older Scottish woman' },
+  COLIN: { voice: ['Daniel', 'Charlie'], is: 'Colin, the relief. Twenty-four, Midlands, eager, honest to a fault, always half an apology. On the telephone he is suddenly very good at this.', say: 'eager, apologetic young man, British Midlands accent' },
+  RUDGE: { voice: ['George', 'Daniel'], is: 'Rudge, who runs the ferry. Sixties, Hebridean, slow, low, says about a third of what he means. Saying goodnight is the most he has ever said.', say: 'low, slow, shy Scottish ferryman' },
+  MARGARET: { voice: ['Alice', 'Charlotte'], is: 'Margaret from the village, in her curlers. Fifties, Yorkshire, loud, practical, long in the leg.', say: 'loud, practical Yorkshire woman' },
+  BAKER: { voice: ['Charlie', 'George'], is: 'Mr Dunn the baker, halfway up two hundred and fourteen steps with a fridge. Forties, puffed, aggrieved.', say: 'out of breath, aggrieved, British accent' },
   '~GRAND': { voice: ['Daniel', 'George'], is: 'The travelogue voice, from an old newsreel. Fifties, plummy, confident, refuses to notice the weather. Stately.', say: 'excited, rousing, plummy old British newsreel announcer' },
   '~NORVALE': { voice: ['Alice', 'Lily'], is: 'The Norvale voice. Forties, light Alpine accent, crisp, exact, no smile, not unkind. A little pause after each full stop.', say: 'crisp, exact, light Alpine accent' },
   '~DALMALIO': { voice: ['George', 'Daniel'], is: 'The Dalmalio voice. Fifties, warm Mediterranean accent, happy, has eaten. Slow and rolling.', say: 'warm, happy, Italian accent' },
