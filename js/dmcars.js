@@ -66,7 +66,7 @@ piccola:{len:2.96,wid:1.32,r:.262,ax:[[-.93,.590],[.92,.585]],paint:DMCP,b(b,H,T
   const C=dmCab(b,[[.78,.622,-.80,1.08,2.9],[.90,.610,-.66,1.02,2.9],[1.06,.578,-.47,.86,2.8],[1.20,.530,-.31,.68,2.7],[1.285,.455,-.19,.52,2.5],[1.325,.30,-.02,.36,2.2],[1.332,.02,.14,.20,2]]);
   C.face(-1,.50,.42,.905,1.205,{edge:'chr'});C.face(1,.46,.36,.935,1.195,{edge:'chr'});for(const s of[-1,1]){C.side(s,-.37,.26,-.14,.26,.905,1.215,{edge:'chr'});C.side(s,.34,.78,.34,.60,.915,1.205,{edge:'chr'});}
   /* canvas roof, half rolled back */
-  dmHue(b,0x3a3230,.05);b.loft([-.05,.06,.18,.30,.42].map((z,j)=>[-1,-.6,-.2,.2,.6,1].map(u=>[u*.36,C.at(1.29)[0]+.044-.050*u*u+(j%2?.006:0)-(z>.35?.02:0),z])),{open:true});b.turn([-.38,1.318,-.055],[1,0,0],[[0,0],[0,.030],[.02,.040],[.74,.040],[.76,.030],[.76,0]],10);
+  const top=(x,z)=>{let lo=1.15,hi=1.332;for(let i=0;i<12;i++){const m=(lo+hi)/2;if(C.X(m,z)>=Math.abs(x))lo=m;else hi=m;}return lo;};dmHue(b,0x3a3230,.05);b.loft([-.05,.04,.12,.20,.28,.35].map((z,j)=>[-1,-.75,-.5,-.25,0,.25,.5,.75,1].map(u=>[u*.33,top(u*.33,z)+.009+(j%2?.006:0),z])),{open:true});b.turn([-.38,1.318,-.055],[1,0,0],[[0,0],[0,.030],[.02,.040],[.74,.040],[.76,.030],[.76,0]],10);
   dmArchway(b,L,-.93,.262);dmArchway(b,L,.92,.262);dmLines(b,L,[[[-.60,.850],[-.62,.60],[-.58,.34],[-.30,.255],[.20,.255],[.32,.30],[.34,.60],[.33,.860]]]);dmHandle(b,L,.17,.775);
   /* a swage along the flank, a bright strip, and the bonnet's moustache */
   b.ink('chr');for(const s of[-1,1])flLine(b,L,s,[[-1.24,.560],[-.6,.590],[.2,.595],[.9,.585],[1.28,.545]],.0060,.0075);
@@ -180,7 +180,7 @@ function dmGeoOf(k,vr,empty){const id=k+(vr||'')+(empty?'e':'');if(_dmvG[id])ret
   const ax=D.ax.map(([z,t])=>{const w=new BB(),W=D.w||.155,o={wall:!['lorry','coach','scooter','trerote'].includes(k),nuts:k==='lorry'||k==='coach',disc:k==='lorry'?0xc8402a:0xefe6d0};if(t)for(const s of[-1,1])dmWheelInto(w,s*t,D.r,W,o);else dmWheelInto(w,0,D.r,W,o);return[z,w.build()];});
   const g=_dmvG[id]={k,body:b.build(),hg:H.build(),tg:T.build(),ax,pl:P_,tris:b.i.length/3};return g;}
 function dmCar(k,col,vr){const G=dmGeoOf(k,vr),D=DMV[k],g=new THREE.Group(),axles=[];g.add(new THREE.Mesh(G.body,dmvPaint(col??pick(D.paint))),new THREE.Mesh(G.hg,headM),new THREE.Mesh(G.tg,tailM));for(const[z,w]of G.ax){const m=new THREE.Mesh(w,dmvPaint(0xffffff));m.position.set(0,D.r,z);g.add(m);axles.push([m,D.r]);}
-  if(k==='coach'||k==='furgone')for(const s of[-1,1]){if(k==='furgone'&&s<0){const q=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.32),dmSideWords(k));q.position.set(-.80,.82,.45);q.rotation.y=-Math.PI/2;g.add(q);continue;}const q=new THREE.Mesh(new THREE.PlaneGeometry(k==='coach'?3.6:1.9,k==='coach'?.50:.41),dmSideWords(k));q.position.set(s*(k==='coach'?1.186:.812),k==='coach'?1.01:.90,k==='coach'?0:.45);q.rotation.y=s*Math.PI/2;g.add(q);}
+  if(k==='coach'||k==='furgone')for(const s of[-1,1]){if(k==='furgone'&&s<0){const q=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.32),dmSideWords(k));q.position.set(-.814,.80,.45);q.rotation.y=-Math.PI/2;g.add(q);continue;}const q=new THREE.Mesh(new THREE.PlaneGeometry(k==='coach'?3.6:1.9,k==='coach'?.50:.41),dmSideWords(k));q.position.set(s*(k==='coach'?1.186:.812),k==='coach'?1.01:.90,k==='coach'?0:.45);q.rotation.y=s*Math.PI/2;g.add(q);}
   return{g,axles,len:D.len,wid:D.wid,geo:G};}
 
 /* what stands in for one a long way off: the plain bodies from cars.js, stretched to fit */
