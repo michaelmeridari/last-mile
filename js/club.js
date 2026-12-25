@@ -149,11 +149,12 @@ function clubRoomMat(m){m.uniforms.uNight={value:1};Object.assign(m.uniforms,CFX
 const CLUB_POSE=`uniform float uBeat;
 void cpose(inout vec3 p,inout vec3 n){if(iMisc.w<19.5){pose(p,n);return;}
   float l=aP.x,k=floor(iMisc.w-19.5),E=iMisc.z,f=iMisc.y,bb=uBeat+sin(f*5.)*.05,o=aP.z,y0=p.y,b=iVar.w;
-  if(o>.5){bool on=o<9.5?abs(iVar.x-o)<.5:o<10.5?iVar.x>.5:o<19.5?abs(iVar.y-o+10.)<.5:o<39.5?bit(o-20.)>.5:false;if(abs(o-25.)<.1)on=false;if(!on){p=vec3(0.,1.2,0.);return;}}
+  if(o>.5){bool on=o<9.5?abs(iVar.x-o)<.55:o<10.5?iVar.x>.5:o<19.5?abs(iVar.y-o+10.)<.5:o<39.5?bit(o-20.)>.5:false;if(abs(o-25.)<.1)on=false;if(!on){p=vec3(0.,1.2,0.);return;}}
   float q=sin(3.14159*bb+(fract(f)>.5?3.14159:0.)),D=.5+.5*cos(6.28318*bb),th=E*(.12+.20*D),qs=sin(1.5708*bb+f),tw=0.,ln=.05,sway=.05,lk=.30;
   if(k<.5){tw=.18*q;sway=.08;}else if(k<1.5){lk=.12;sway=.05;}else if(k<2.5){tw=-.25*qs;lk=.15;sway=.07;}else if(k<3.5){lk=.62;tw=.22*q;ln=.12;}else if(k<4.5){lk=.05;sway=.04;}else if(k<5.5){tw=.45*q;lk=.08;sway=.02;}else{lk=.04;ln=.14;sway=.03;}
-  if(l<8.5){p.xz*=mix(b,1.,l<.5?smoothstep(1.40,1.47,y0):0.);if(l<.5&&p.z<0.)p.z-=max(0.,b-1.)*.42*smoothstep(.92,1.04,y0)*smoothstep(1.32,1.14,y0);}
-  if(l>.5&&l<4.5){float sd=l<2.5?-1.:1.,e=smoothstep(1.18,1.08,y0),sh=.4,el=1.2,in_=.25,ou=.12;
+  float SX=(fract(iBod.y)-.5)*.044;if(l>8.5){if(abs(iVar.y)>.5&&aP.y>2.5&&aP.y<3.5&&o<9.5){vec3 h=(p-vec3(0.,FHY+.02*FHS,0.))/FHS;float r=smoothstep(-.01,.05,h.y);h.xz*=mix(1.,.90,r);h.y*=mix(1.,.84,r);p=h*FHS+vec3(0.,FHY+.02*FHS,0.);}if(aP.y<99.&&(o<10.5||abs(o-21.)<.1||abs(o-20.)<.1))fkFaceM(p,n);}
+  if(l<8.5){p.xz*=mix(b,1.,l<4.5?smoothstep(1.40,1.47,y0):0.);if(aP.y<99.)fkShape(p,n,l,iBod,SX);if(l<.5&&p.z<0.)p.z-=max(0.,b-1.)*.42*smoothstep(.92,1.04,y0)*smoothstep(1.32,1.14,y0);}
+  if(l>.5&&l<4.5||l<.5&&aW.x>.001){float sd=l<.5?(p.x<0.?-1.:1.):l<2.5?-1.:1.,e=l<.5?0.:smoothstep(1.18,1.08,y0),sh=.4,el=1.2,in_=.25,ou=.12;
     if(k<.5){sh=.35+.38*sd*q;el=1.25+.2*D;}
     else if(k<1.5){sh=2.55+.20*D;el=.55-.30*D;in_=0.;ou=-.22-.1*sin(1.5708*bb);}
     else if(k<2.5){if(sd>0.){sh=mix(.55,2.65,smoothstep(-.4,.4,qs));el=.25;in_=0.;ou=mix(-.45,-.35,smoothstep(-.4,.4,qs));}else{sh=-.15;el=1.35;in_=.9;ou=.55;}}
@@ -161,17 +162,17 @@ void cpose(inout vec3 p,inout vec3 n){if(iMisc.w<19.5){pose(p,n);return;}
     else if(k<4.5){if(sd>0.){sh=.42+.05*D;el=1.55;in_=.45;}else{sh=.12+.12*q;el=.45;}}
     else if(k<5.5){sh=.62;el=1.05+.25*sd*q;in_=.2;ou=.25;}
     else{if(sd>0.){sh=1.05;el=2.25;in_=.25;ou=.75;}else{sh=.66+.05*sin(uTime*2.1);el=.78+.1*sin(uTime*1.3);in_=.1+.15*sin(uTime*.9);}}
-    if(e>0.){vec3 X=vec3(sd*.206*b,1.13,0.);rx(p,n,X,el*e);ry(p,n,X,sd*in_*e);}vec3 S=vec3(sd*.185*b,1.385,0.);rx(p,n,S,sh);rz(p,n,S,sd*ou);}
+    if(e>0.){vec3 X=vec3(sd*(.206*b+SX),1.13,0.);rx(p,n,X,el*e);ry(p,n,X,sd*in_*e);}vec3 S=vec3(sd*(.185*b+SX),1.385,0.);rx(p,n,S,sh*aW.x);rz(p,n,S,sd*ou*aW.x);}
   else if(l>4.5&&l<8.5){float sd=l<6.5?-1.:1.,lf=max(0.,-sd*q)*lk*E,hp=th+lf,kn=-2.*th-2.1*lf;
     if(aP.y>3.5&&aP.y<5.5)rx(p,n,vec3(sd*.09*b,.085,.01),clamp(-(hp+kn),-.8,.8));
-    float kk=smoothstep(.57,.43,y0);if(kk>0.)rx(p,n,vec3(sd*.09*b,.50,0.),kn*kk);rx(p,n,vec3(sd*.09*b,.92,0.),hp);rz(p,n,vec3(sd*.09*b,.92,0.),sd*.06);}
+    float kk=smoothstep(.57,.43,y0);if(kk>0.)rx(p,n,vec3(sd*.09*b,.50,0.),kn*kk);rx(p,n,vec3(sd*.09*b,.92,0.),hp*aW.y);rz(p,n,vec3(sd*.09*b,.92,0.),sd*.06*aW.y);}
   else if(l>8.5){vec3 H=vec3(0.,1.50,.012);rx(p,n,H,-.04-.16*D*E);ry(p,n,H,.22*qs-tw*.5);}
   if(l<4.5||l>8.5){float u=l>.5&&l<8.5?1.:smoothstep(.95,1.35,y0);ry(p,n,vec3(0.),tw*u*E);rx(p,n,vec3(0.,.95,0.),-ln*u);}
   float hi=smoothstep(.08,.92,p.y);p.x+=sway*q*E*hi;p.y-=.84*(1.-cos(th));}
 `;
 const clubPpl=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0}),{key:'pplC',vert:PPL_VERT+CLUB_POSE,vertMain:PPL_MAIN.replace('pose(','cpose('),noFlip:true,beam:false,uniforms:CFX,
-  frag:'varying vec3 vPC,vWN;varying float vAcc;vec3 gIn;uniform float uParty;uniform vec3 uFC,uP[4];',
-  color:`{vec3 fn=normalize(vWN);vec3 day=vec3(.50+.40*clamp(fn.y*.6+.4,0.,1.)+.10*fn.x+.14*abs(fn.z)),nt=vec3(.19,.155,.23)+uFC*(.30-.22*fn.y)+uP[0]*.42*max(0.,fn.x)+uP[1]*.42*max(0.,-fn.x)+vec3(.30,.28,.32)*max(0.,fn.y);gIn=vPC*mix(day,nt,uParty)*(.94+.10*vn(vWP.xz*30.+vWP.y*40.));diffuseColor.rgb=vPC*.06;}`,
+  frag:FOLK_PAINT+'vec3 gIn;uniform float uParty;uniform vec3 uFC,uP[4];',
+  color:`{vec3 fn=folkN(),fc=folkCol();vec3 day=vec3(.50+.40*clamp(fn.y*.6+.4,0.,1.)+.10*fn.x+.14*abs(fn.z)),nt=vec3(.19,.155,.23)+uFC*(.30-.22*fn.y)+uP[0]*.42*max(0.,fn.x)+uP[1]*.42*max(0.,-fn.x)+vec3(.30,.28,.32)*max(0.,fn.y);gIn=fc*mix(day,nt,uParty);diffuseColor.rgb=fc*.06;}`,
   emissive:'totalEmissiveRadiance+=gIn;'});
 function furnishClub(b,g,r,rn){
   clubRoomMat(ROOM_MATS.club);const X=-8.66,V=0x5a1c44,PK=0xff4fa3,CY=0x35c8ff;

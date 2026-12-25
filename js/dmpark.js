@@ -39,7 +39,7 @@ const dmCloth=dmPair('dmc',{side:THREE.DoubleSide,specular:0},{vert:'attribute f
 /* lit from inside: globes, tubes and the like */
 const dmGlowM=worldFX(new THREE.MeshBasicMaterial({vertexColors:true}),{key:'dmglow',beam:false,color:'diffuseColor.rgb*=mix(.78,1.25,uNight);'});dmGlowM.userData.I=worldFX(new THREE.MeshBasicMaterial({vertexColors:true}),{key:'dmglow',beam:false,color:'diffuseColor.rgb*=mix(.78,1.25,uNight);'});
 /* people under the same lights */
-const dmPpl=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0}),{key:'dmppl',vert:PPL_VERT,vertMain:PPL_MAIN,noFlip:true,uniforms:DMU,frag:'varying vec3 vPC,vWN;varying float vAcc;'+DM_GL+DM_GH,color:'diffuseColor.rgb=vPC*(.93+.12*vn(vWP.xz*30.+vWP.y*40.))*(1.-.75*dmIn(vWP));',emissive:DM_EM});
+const dmPpl=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0}),{key:'dmppl',vert:PPL_VERT,vertMain:PPL_MAIN,noFlip:true,uniforms:DMU,frag:FOLK_PAINT+DM_GL+DM_GH,color:'diffuseColor.rgb=folkCol()*(1.-.75*dmIn(vWP));',emissive:'normal=normalize((viewMatrix*vec4(folkN(),0.)).xyz);'+DM_EM});
 
 /* ================= bulbs: hundreds of little coloured lamps in one go =================
    [x,y,z,colour,size,ph]: ph -1 steady, 0 to 3.99 running along in fours, 10 and up twinkling */
