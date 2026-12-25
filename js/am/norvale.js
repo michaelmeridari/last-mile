@@ -11,7 +11,7 @@ const nvUp=(a,b)=>(b[2]-a[2])/(Math.hypot(b[0]-a[0],b[1]-a[1])*KM)>.12?0:1;
 const NVV=[];for(const v of NVD.valleys)for(let i=1;i<v.length;i++){const a=v[i-1],b=v[i],ax=a[0]*KM,az=-a[1]*KM,dx=b[0]*KM-ax,dz=-b[1]*KM-az,l2=dx*dx+dz*dz;NVV.push({ax,az,dx,dz,l2,h0:a[2],dh:b[2]-a[2],w0:a[3],dw:b[3]-a[3],L:Math.sqrt(l2),st:Math.abs(b[2]-a[2])/Math.sqrt(l2),
   /* how far the floor runs on past each end: all round where the valley bends, hardly at all where it stops or meets a steep climb */
   c0:i>1?nvUp(v[i-1],v[i-2]):.35,c1:i<v.length-1?nvUp(b,v[i+1]):.35});}
-const NVL=NVD.lakes.map(l=>{const P=polyW(l.poly),X=P.map(p=>p[0]),Z=P.map(p=>p[1]);return{name:l.name,lev:l.level,P,bb:[Math.min(...X)-110,Math.max(...X)+110,Math.min(...Z)-110,Math.max(...Z)+110]};});
+const NVL=NVD.lakes.map(l=>{const P=polyW(l.poly),X=P.map(p=>p[0]),Z=P.map(p=>p[1]);return{name:l.name,lev:l.level,P,melts:l.name==='Varnsee',bb:[Math.min(...X)-110,Math.max(...X)+110,Math.min(...Z)-110,Math.max(...Z)+110]};});
 /* gradient noise, about -1 to 1: its folds run on as ridges, where the plain sort makes rings */
 const _gdir=new Float32Array(512);for(let i=0;i<256;i++){const a=hash2(i*7+3,i*13+5)*Math.PI*2;_gdir[i*2]=Math.cos(a);_gdir[i*2+1]=Math.sin(a);}
 const _gprm=new Uint8Array(512);{for(let i=0;i<256;i++)_gprm[i]=i;for(let i=255;i>0;i--){const j=Math.floor(hash2(i,77)*(i+1)),t=_gprm[i];_gprm[i]=_gprm[j];_gprm[j]=t;}for(let i=0;i<256;i++)_gprm[i+256]=_gprm[i];}
@@ -21,7 +21,10 @@ function gnoise(x,z){const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx
 /* mountains: sharp ridges, with smaller ones branching off them and smooth hollows between. 0 to about 1 */
 function ridges(x,z){let s=0,a=.54,w=1,f=1;for(let k=0;k<6;k++){let n=1-Math.abs(gnoise(x*f+k*17.3,z*f-k*9.1));n*=n;n*=w;w=clamp(n*1.9,0,1);s+=n*a;a*=.47;f*=2.07;}return s;}
 /* what nvRaw found on the way: e, how far up a valley side (0 on the floor); st, how steep the floor itself is; sd, on a lake */
-const NVI={e:0,st:0,ice:null};
+const NVI={e:0,st:0,ice:null,sd:0};
+/* the Varnsee is water in summer (FX.thaw, js/seasons.js): the ground under it goes down for feet and wheels, and waterAt knows it's there */
+const VARNSEE=NVL.find(l=>l.melts),nvOpen=()=>FX.thaw.value>.55;
+const nvWater=(x,z)=>{const l=VARNSEE;return l&&nvOpen()&&x>l.bb[0]&&x<l.bb[1]&&z>l.bb[2]&&z<l.bb[3]&&inPoly(x,z,l.P)?l.lev:null;};
 /* the ski run: its line, and the height of its middle, always downhill */
 const SKI=(()=>{const s=MAPDATA.ski;if(!s)return null;const L=s.piste.map(WP),cv=new THREE.CatmullRomCurve3(L.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal'),n=Math.ceil(cv.getLength()/10),pts=cv.getSpacedPoints(n).map(v=>({x:v.x,z:v.z,y:0})),
   X=pts.map(p=>p.x),Z=pts.map(p=>p.z);return{pts,half:s.half,lift:s.lift.map(WP),ready:false,bb:[Math.min(...X)-90,Math.max(...X)+90,Math.min(...Z)-90,Math.max(...Z)+90]};})();
@@ -46,7 +49,7 @@ function nvAlp(x,z){
 function nvRaw(x,z){
   let h=nvAlp(x,z);NVI.ice=null;
   if(SKI&&SKI.ready){const s=skiAt(x,z);if(s&&s.d<SKI.half+55)h=lerp(h,s.y,smooth(SKI.half+55,SKI.half+4,s.d));}
-  for(const l of NVL){if(x<l.bb[0]||x>l.bb[1]||z<l.bb[2]||z>l.bb[3])continue;const sd=polySD(x,z,l.P);if(sd>-110){h=sd>0?l.lev:lerp(l.lev+.35,h,smooth(0,110,-sd));if(sd>0)NVI.ice=l;}}
+  for(const l of NVL){if(x<l.bb[0]||x>l.bb[1]||z<l.bb[2]||z>l.bb[3])continue;const sd=polySD(x,z,l.P);if(sd>-110){h=sd>0?l.lev:lerp(l.lev+.35,h,smooth(0,110,-sd));if(sd>0){NVI.ice=l;NVI.sd=sd;}}}
   /* the first kilometre over the border comes up out of Aldmoor's own hills */
   if(z>NV_Z-1500)h=lerp(natH(x,z),h,smooth(0,1500,NV_Z-z));
   return landLean&&x>24000?h+landLean(x,z):h;}
@@ -88,7 +91,7 @@ function nvGround(x,z,m){
   let h=nvRaw(x,z);const ice=NVI.ice;if(roadFlatten===null)return h;
   if(_nvpn!==PADS.length){_nvpn=PADS.length;_nvp=PADS.filter(p=>p.z<NV_Z+100);}
   for(const p of _nvp){if(p.sl&&SLOFF)continue;const dx=x-p.x,dz=z-p.z,d2=dx*dx+dz*dz;if(d2>(p.r+45)*(p.r+45))continue;const e=Math.max(0,Math.sqrt(d2)-p.r);h=clamp(h,p.h-e*1.1,p.h+e*1.2);}
-  if(m&&ice)return h-1.1-nvFine(x,z,m);
+  if(m&&ice)return h-1.1-nvFine(x,z,m);if(ice&&ice.melts&&nvOpen())return h-Math.min(2.4,.10+.16*NVI.sd);
   h=nvHeld(x,z,h,m||2);if(m)h-=nvFine(x,z,m);if(m>5)h-=grubSink(x,z);   /* js/grubenau.js: the mine has finer ground of its own */
   return nvTrail?nvTrail(x,z,h,m):h;}
 /* how much of a wood stands at a spot (0 to 1): on the valley sides, thinning out towards the tree line */
