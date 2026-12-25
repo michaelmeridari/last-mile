@@ -69,7 +69,7 @@ function ttHouse(b,B){const r=mulberry(Math.floor(B.seed*1e6)+1),sd=B.seed,col=T
   /* a cloth out over the door, and somewhere to sit under it */
   if(!rd&&r()<.55){const x0=dx-1.3,x1=dx+1.3,y=2.75;for(const x of[x0,x1])TTK.pole(b,x,z+1.45,-.5,2.35,.05);TTK.cloth(b,[x0,2.34,z+1.5],[x1,2.34,z+1.5],[x1,y,z+.02],[x0,y,z+.02],TTCOL.cloth[Math.floor(r()*6)],r(),.10);}
   if(r()<.7){const x=dx+(dx>0?-1:1)*(1.7+r()*.4);TTK.box(b,x-.7,-.2,z+.12,x+.7,.44,z+.55,0xb98458,1,sd);}
-  const pn=Math.floor(r()*3);for(let k=0;k<pn;k++)TTK.pot(b,dx+(dx>0?-1:1)*(.95+k*.6)-0,0,z+.95+r()*.2,.55+r()*.35,[0xb4582f,0x1f7f7c,0x9a4a2a][k]);
+  const pn=Math.floor(r()*3);for(let k=0;k<pn;k++)TTK.pot(b,dx+(dx>0?-1:1)*(.95+k*.6)-0,-.12,z+.95+r()*.2,.55+r()*.35,[0xb4582f,0x1f7f7c,0x9a4a2a][k]);
   {const lx=dx+.85;b.tube([lx,2.35,z+.05],[lx,2.35,z+.35],.02,.02,4,0x4a3420);b.geo(new THREE.IcosahedronGeometry(.10,1),0xffd9a0,new THREE.Matrix4().makeScale(1,1.3,1).setPosition(lx,2.17,z+.34));for(let i=b.k-60;i<b.k;i++)b.f[i*4+2]=9;}}
 ttLater(function*(){const cell=new Map();for(const B of TTBLD){/* four at most in one piece: more take too long to put together in one go */const k0=Math.floor(B.x/110)+','+Math.floor(B.z/110);let n=0,l;while((l=cell.get(k0+'|'+n))&&l.length>3)n++;if(!l)cell.set(k0+'|'+n,l=[]);l.push(B);}
   for(const l of cell.values()){const cx=l[0].x,cz=l[0].z,b=new GB(true);b.fd=[0,0,0,0];for(const B of l){b.at(B.x-cx,B.y,B.z-cz,B.rot);ttHouse(b,B);yield;}b.m=null;const m=new THREE.Mesh(b.build(),ttMat);m.castShadow=GFX.q>=2;m.receiveShadow=true;m.position.set(cx,0,cz);ttStat(m,cx,cz,2600);yield;}});
