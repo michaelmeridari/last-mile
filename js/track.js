@@ -51,7 +51,7 @@ const floodMat=poolMat.clone();floodMat.color.setHex(0xdfe8ff);
 const STANDSEATS=[];
 {const L=[],r=mulberry(4711);for(let k=0;k<STAND.rows;k++)for(const[a,b]of[[-24.6,-13],[-11.4,-.8],[.8,11.4],[13,24.6]])for(let x=a;x<b-.3;x+=.58)if(!(r()<.30))STANDSEATS.push([x+.27,.3+k*STAND.rise-.04,STAND.v0-k*STAND.deep-.62]);else L.push(look(r,{x:x+.27,y:.3+k*STAND.rise-.06,z:STAND.v0-k*STAND.deep-.62,yaw:Math.PI,pose:r()<.2?11:10}));
  for(let k=0;k<11;k++)L.push(look(r,{x:-48+r()*98,y:.04,z:-96.7-r()*.8,yaw:Math.PI+(r()-.5)*.6,pose:r()<.4?3:0}));
- TRKG.userData.crowd=new THREE.Group();standing(L,TRKG.userData.crowd,false);TRKG.add(TRKG.userData.crowd);}
+ TRKG.userData.crowd=new THREE.Group();standing(L,TRKG.userData.crowd,false,true);TRKG.add(TRKG.userData.crowd);}
 
 /* visitors' cars in the car park, a few stamped out of each kind */
 {const r=mulberry(99),by={},o=new THREE.Object3D();for(const s of[-1,1])for(let k=0;k<50;k++){const q=k*2.7+1.35;if(q>138||r()>.42||s>0&&Math.abs(q-70)<9)continue;const n=['hatch','saloon','suv','estate'][Math.floor(r()*4)];(by[n]=by[n]||[]).push([-70+q,-165-s*17.4,s>0?0:Math.PI]);addRect(TRK.x-70+q,TRK.z-165-s*17.4,.95,2.25,0);}
