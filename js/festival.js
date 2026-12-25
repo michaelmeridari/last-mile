@@ -89,6 +89,10 @@ function feSky(o){const n=performance.now()/1000;if(!o.paper){fwOff();fwOn(o.S,o
 function feWater(o,p,v,k,len,n){if(!NY.off)return;const t=feSky(o),r=mulberry(Math.floor(o.r()*999)),c=new THREE.Color(.62,.84,1);fwSlot(t+len+2,()=>{for(let i=0;i<(n||400);i++)fwPut(p[0],p[1],p[2],t+r()*len,v[0]+(r()-.5)*k,v[1]+(r()-.5)*k,v[2]+(r()-.5)*k,1.1+r()*.5,c,.07+r()*.10,0,.25,9.8,7,c);});}
 /* paper over everybody, off the same card as the fireworks */
 function fePaper(o,cs,w,d,at){if(!NY.off)return;fwPaper(feSky(o),cs,w,d,Math.floor(o.r()*999),o.T[0]+(at||[0,0])[0],o.T[1]+(at||[0,0])[1]);}
+/* a recording if it's here, and what stood in for it if it isn't yet */
+const feRec=(o,n,v,d,syn,at)=>{const b=SFX[n];if(b&&b.length)feSnd(o,n,v,d,at);else{if(b)clipWant(n);if(syn)syn();}};
+const FEREC={masks:['fe-boo','fe-grump','fe-longhorn','fe-gong'],opening:['fe-watering','fe-frogs'],midsummer:['fe-heave','fe-band','fe-cheese'],ny:['ny-burst-near','ny-burst-far','ny-crackle','ny-crowd-ooh','ny-cork','ny-sparkler']};
+let _feRt=0;{const f=squareTick;squareTick=function(dt,live){f(dt,live);const n=performance.now();if(n-_feRt<4000||!audio)return;_feRt=n;const S=SQT.near;if(S&&S.fe&&FEREC[S.fe.ev.k])for(const c of FEREC[S.fe.ev.k])clipWant(c);if(FWORK.S&&typeof NY!=='undefined'&&NY.dist<4200)for(const c of FEREC.ny)clipWant(c);};}
 const feSnd=(o,n,v,d,at)=>AMB.later.push([d||0,()=>{const[x,z]=SQS.W(o.S,...(at||o.T));if(SQT.near===o.S)sfxAt(n,v,x,o.S.Y+2,z);}]),feTone=(o,...a)=>{const[x,z]=SQS.W(o.S,...o.T);synTone(a[0],a[1],a[2],a[3],a[4]||'sine',[x,o.S.Y+3,z],a[5]||0);};
 
 /* ================= faces =================

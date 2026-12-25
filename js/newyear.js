@@ -129,12 +129,12 @@ function nyAsk(S,a){const n=performance.now();if(n-(NY.at||0)<900)return;NY.at=n
   else if(m)toast('To '+m.name,...[pick(['Safe roads, and dry gloves','For the parcels you got there, and the one you didn\'t','May nothing be flat but the road'])]);else toast(...pick([['Cheers','A stranger clinks you, and means it'],['To whoever\'s not back yet','Somebody else says it too'],['To dry gloves','It\'s all anybody wants'],['Cheers',w&&w.t>0?'You\'re in it now':'Not long']]));}
 /* what everybody sees. who: another rider, or null for you */
 function nyDo(S,a,who){if(!nyOn())return;const id=who?who.name:'me',now=performance.now(),t=nyT(),x=who?who.fx:FT.x,z=who?who.fz:FT.z,yaw=(who?who.fyaw:FT.yaw)-S.th,[u,v]=SQS.loc(S,x,z),fx=-Math.sin(yaw),fz=-Math.cos(yaw);
-  if(a===3)NY.held.set(id,{k:3,until:now+32000});
+  if(a===3){NY.held.set(id,{k:3,until:now+32000});for(let i=0;i<5;i++)AMB.later.push([i*6.3,()=>{const h=NY.held.get(id);if(h&&h.k===3&&NY.dist<200&&!P.inside)sfxAt('ny-sparkler',.45,x,S.Y+1.3,z);}]);}
   else if(a===4){const p=[u+fx*.55,1.25,v+fz*.55];if(FWORK.S===S)fwSpray(p,t+.15,Math.floor(now)%997+1);NY.held.set(id,{k:4,until:now+2600});nyPop(...SQS.W(S,p[0],p[2]),S.Y+1.3,.9);}
   else if(a===5){NY.cnt=who?NY.cnt:now;NY.shout=now+12000;sfxAt('club-cheer',.35,x,S.Y+1.5,z,1);}
   else if(a===6){NY.held.set(id,{k:6,until:now+7000});for(let i=0;i<3;i++)synTone(2350+i*410,2340+i*410,.5,.045,'sine',[x,S.Y+1.4,z],.28+i*.012);}}
 /* a cork: a hollow knock and a rush after it */
-const nyPop=(x,z,y,v)=>{synTone(420,120,.07,.30*v,'sine',[x,y,z]);synNoise(1500,.9,.05,.32*v,[x,y,z]);synNoise(5200,.8,.9,.05*v,[x,y,z],.06);};
+const nyPop=(x,z,y,v)=>{if(SFX['ny-cork']&&SFX['ny-cork'].length){sfxAt('ny-cork',.9*v,x,y,z);return;}synTone(420,120,.07,.30*v,'sine',[x,y,z]);synNoise(1500,.9,.05,.32*v,[x,y,z]);synNoise(5200,.8,.9,.05*v,[x,y,z],.06);};
 const nyT=()=>{const w=nyWhen();return w?w.t:0;};
 
 /* a sparkler, a bottle or a glass, held up in front: yours and theirs */

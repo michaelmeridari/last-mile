@@ -248,7 +248,9 @@ let _sqSky=null;const sqSkyG=()=>{if(!_sqSky){const p=new GB();p.tube([0,-.30,0]
 /* a few bars, on bells, invented for the occasion. notes: [step up from the first, beats]. Only at midwinter, or if you ask for it */
 const SQTUNE={ald:[261.6,.30,[[0,1],[4,1],[7,1],[12,2],[11,1],[9,1],[7,2],[5,1],[9,1],[7,1],[4,2],[2,1],[4,1],[0,3]]],var:[293.7,.34,[[0,1.5],[2,.5],[4,1],[7,1],[9,1],[7,2],[4,1.5],[5,.5],[4,1],[2,1],[-3,1],[0,3]]],por:[246.9,.26,[[0,1],[3,1],[7,1],[8,1],[7,1],[3,1],[5,1],[3,1],[2,1],[0,3],[7,1],[12,2],[10,1],[8,1],[7,3]]],
   hal:[220,.24,[[0,1],[7,.5],[7,.5],[5,1],[9,1],[7,.5],[5,.5],[2,1],[0,1],[12,1],[9,.5],[7,.5],[5,1],[0,2]]],tav:[196,.42,[[0,2],[7,1],[5,1],[3,1],[5,2],[0,1],[-2,1],[0,1],[3,2],[0,3]]],lan:[329.6,.44,[[0,1.5],[2,.5],[4,1],[7,2],[9,1],[7,1],[4,2],[2,1],[4,.5],[2,.5],[0,3]]]};
-function sqTune(S,v){if(typeof synTone!=='function'||performance.now()<(S.playing||0))return;const[f,b,N]=S.tune||SQTUNE[S.k],[x,z]=SQS.W(S,...(SQL[S.k].T)),at=[x,S.Y+3,z];let t=.05;for(const[n,k]of N){const q=f*2**(n/12);synTone(q*2,q*2,b*k*1.5,.075*(v||.6),'sine',at,t);synTone(q*4,q*4,b*k*.7,.022*(v||.6),'triangle',at,t);if(k>=1.5)synTone(q,q,b*k*1.6,.045*(v||.6),'sine',at,t);t+=b*k;}S.playing=performance.now()+t*1000+400;}
+function sqTune(S,v){if(typeof synTone!=='function'||performance.now()<(S.playing||0))return;
+  /* the band at midsummer are a real band, more or less */if(S.k==='ald'&&S.fe&&S.fe.ev.k==='midsummer'&&SFX['fe-band']){const[x,z]=SQS.W(S,...SQL.ald.C);if(SFX['fe-band'].length){sfxAt('fe-band',.8*(v||.6),x,S.Y+2,z);S.playing=performance.now()+13800;return;}clipWant('fe-band');}
+  const[f,b,N]=S.tune||SQTUNE[S.k],[x,z]=SQS.W(S,...(SQL[S.k].T)),at=[x,S.Y+3,z];let t=.05;for(const[n,k]of N){const q=f*2**(n/12);synTone(q*2,q*2,b*k*1.5,.075*(v||.6),'sine',at,t);synTone(q*4,q*4,b*k*.7,.022*(v||.6),'triangle',at,t);if(k>=1.5)synTone(q,q,b*k*1.6,.045*(v||.6),'sine',at,t);t+=b*k;}S.playing=performance.now()+t*1000+400;}
 
 /* ================= putting one up ================= */
 /* the paving of the two we made, and the way in to them, with a kerb round it */
