@@ -379,10 +379,16 @@ function kerbHit(x,z,y,m){const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_
     for(;k<l.length&&l[k]===r;k+=2){const j=l[k+1],a=r.pts[j-1],b=r.pts[j],dx=b.x-a.x,dz=b.z-a.z,v=((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1);if(v<0&&j===1||v>1&&j===r.n-1)continue;const u=v<0?0:v>1?1:v,ex=a.x+u*dx-x,ez=a.z+u*dz-z,q=ex*ex+ez*ez;if(q<d2){d2=q;i=j;t=u;}}
     if(!i||r.tunnel||Math.abs(lerp(r.pts[i-1].y,r.pts[i].y,t)-y)>3)continue;if(Math.sqrt(d2)<halfAt(r,i,t)+(r.pave&&r.pave[Math.floor((i-1)/60)]?3.05:.15)+m)return true;}
   return false;}
+/* a bridge at the edge of a square: the paving goes on over it, level with the road, out to the parapet, and fills the corner where a walk comes in at a
+   slant. The height there, or null; nothing for anyone down on the water */
+function squareDeck(x,z,y,r){if(r.r.tunnel||y!==undefined&&Math.abs(r.y-y)>2.5||!inPeds(x,z)||groundH(x,z)>r.y-.6)return null;
+  const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S))||[],near=new Set();let h=null;for(let k=0;k<l.length;k+=2){const o=l[k],j=l[k+1],a=o.pts[j-1],b=o.pts[j];if(o.tunnel)continue;const q=segDist(x,z,[a.x,a.z],[b.x,b.z]),e=q.d-o.half,yy=lerp(a.y,b.y,q.t);if(e>5||Math.abs(yy-r.y)>1)continue;near.add(o);
+    if(e<3.1&&o.pave&&o.pave[Math.floor((j-1)/60)])h=yy;}
+  return h!==null?h+.03:near.size>1&&[...near].some(o=>o.pave)?r.y+.03:null;}
 /* surface height where you are: road deck if on one, else the ground */
 let courtAt=null;    /* towns.js: on a parking court? */
 let deckAt=null;      /* ferry.js: (x,z,y) -> height of a ferry's deck or ramp there, or null */
-function surfaceH(x,z,prefY){if(deckAt){const d=deckAt(x,z,prefY);if(d!==null)return d;}if(onQuay(x,z))return QUAY_H;{const c=courtAt&&courtAt(x,z);if(c)return c.s.y+.07;}const r=roadAt(x,z,prefY);if(r&&r.d>r.r.half&&r.d<r.r.half+3.1){const p=pavedAt(x,z,r.y);if(p!==null)return p+.16;}if(r&&r.on&&!(r.r.rope&&prefY<r.y-12)){if(r.r.cap&&(r.t===0&&r.i===1&&r.r.cap&1||r.t===1&&r.i===r.r.n-1&&r.r.cap&2)&&r.d>.05)return r.y+.16;return r.y+.03;}return groundH(x,z);}
+function surfaceH(x,z,prefY){if(deckAt){const d=deckAt(x,z,prefY);if(d!==null)return d;}if(onQuay(x,z))return QUAY_H;{const c=courtAt&&courtAt(x,z);if(c)return c.s.y+.07;}const r=roadAt(x,z,prefY);if(r&&r.d>r.r.half&&r.d<r.r.half+3.1){const p=pavedAt(x,z,r.y);if(p!==null)return p+.16;}if(r&&!r.on&&r.d<r.r.half+5){const y=squareDeck(x,z,prefY,r);if(y!==null)return y;}if(r&&r.on&&!(r.r.rope&&prefY<r.y-12)){if(r.r.cap&&(r.t===0&&r.i===1&&r.r.cap&1||r.t===1&&r.i===r.r.n-1&&r.r.cap&2)&&r.d>.05)return r.y+.16;return r.y+.03;}return groundH(x,z);}
 
 /* ---------- 8. meshes ---------- */
 /* road surfaces are painted by the shader: tarmac, wheel tracks, crisp UK markings and cat's eyes.
