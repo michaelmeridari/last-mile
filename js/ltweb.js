@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['26 December','The marina has been busy',"Every boat in Portamare has been fitted out: yachts with cockpits, wheels and rolled-up sails, varnished launches, fishing boats with nets and crates, rowing boats with oars. Mind the ropes."],
   ['26 December','You can swim',"Walk in off a beach, or stop a boat anywhere and tap E to go over the side. She'll wait. There are swim shorts, a bare chest and five swimsuits in Lino & Limone."],
   ['26 December','Pearls',"Nino's lobsters have been let go, and it's oysters now: seed pearls, middling, big, and very rarely black. He'll explain it, and he'll let you off as well. You can go ashore on Fumo for a look round, and there's a ramp back up from his jetty."],
   ['26 December','Short Back & Tides',"Portamare has a barber, in the Galleria next to Lino & Limone. The signs in there hang where you can read them."],
