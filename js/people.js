@@ -44,6 +44,8 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
     if(abs(o-25.)<.1)rx(p,n,vec3(0.,.80,0.),-(el+sh)*.85);   /* a bag hangs straight down, whatever the arm's doing */
     /* a hand holding a phone is palm up, with the phone lying in it */
     if(sd>0.&&po>.5&&po<1.2&&o<39.5)ry(p,n,vec3(.214,0.,0.),-1.5708*smoothstep(.94,.895,y0));
+    /* waving: the forearm turns over, so it's the palm you see and not the edge of the hand */
+    if((sit<.5&&sd>0.&&po>1.5&&po<2.5||sit>.5&&sd<0.&&po>1.2&&po<1.8)&&o<39.5)ry(p,n,vec3(sd*.214,0.,0.),-1.5708*(1.-smoothstep(.89,1.09,y0)));
     if(e>0.){vec3 E=vec3(sd*(.206*b+SX),1.13,0.);rx(p,n,E,el*e);rz(p,n,E,sd*ez*e);ry(p,n,E,sd*in_*e);}
     vec3 S=vec3(sd*(.185*b+SX),1.385,0.);rx(p,n,S,sh*aW.x);rz(p,n,S,sd*ou*aW.x);p.y+=br*.004;}
   else if(l>4.5&&l<8.5){float sd=l<6.5?-1.:1.,s1=sd*w,c1=sd*c,un=max(0.,-sd*ws);   /* s1: how far forward, c1>0 while swinging through */

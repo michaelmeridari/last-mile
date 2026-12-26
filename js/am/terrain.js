@@ -185,7 +185,7 @@ function colourAt(x,z,h,slope){
 const TILE=500;
 /* Norvale's ground, painted by height and slope: grass and patchy snow low down, white above about 250 m, bare rock on the
    steep faces. t: how wooded it is, 0 to 1. far: how much of a wood to paint in, where the trees themselves aren't drawn */
-const ALPINE=`uniform float uClipN;uniform vec4 uClipA[2],uClipB[2];varying vec3 vNW;
+const ALPINE=`uniform float uClipN;uniform vec4 uClipA[2],uClipB[2];uniform float uClipS[2];varying vec3 vNW;
 vec3 alpine(vec2 w,float y,vec3 N,float t,float far,float px){
   float thw=thawAt(w)*260.;   /* round Varnholt the snow line goes up in summer */
   float a1=vn(w*.0093);w+=vec2(.73,-.61)*y;float a2=vn(w*.047+3.),a3=vn(w*.27+7.),a4=vn(w*1.9)*smoothstep(1.2,.3,px)+.5*smoothstep(.3,1.2,px),a5=vn(w*7.3)*smoothstep(.3,.06,px)+.5*smoothstep(.06,.3,px);
@@ -268,9 +268,9 @@ vec3 yunh(vec3 c,vec2 w,float y,vec3 N,float px,float f){float st=1.-N.y,nr=smoo
   if(y>1230.)c=mix(c,rock*1.05,smoothstep(1230.,1420.,y+(b-.5)*160.)*.7);
   return c;}
 /* the mouths of the nearest tunnels, so no ground comes through into them. A: middle of the box, half its length. B: direction, half width, height */
-bool inBore(vec3 p){for(int i=0;i<2;i++){vec3 d=p-uClipA[i].xyz;float f=dot(d.xz,uClipB[i].xy),l=abs(dot(d.xz,vec2(-uClipB[i].y,uClipB[i].x)));if(abs(f)<uClipA[i].w&&l<uClipB[i].z&&d.y>-.6&&d.y<uClipB[i].w)return true;}return false;}
+bool inBore(vec3 p){for(int i=0;i<2;i++){vec3 d=p-uClipA[i].xyz;float f=dot(d.xz,uClipB[i].xy),l=abs(dot(d.xz,vec2(-uClipB[i].y,uClipB[i].x)));if(abs(f)<uClipA[i].w&&l<uClipB[i].z&&d.y-f*uClipS[i]>-.6&&d.y-f*uClipS[i]<uClipB[i].w)return true;}return false;}
 `;
-const BORE={uClipN:{value:0},uClipA:{value:[new THREE.Vector4(0,-9e3,0,0),new THREE.Vector4(0,-9e3,0,0)]},uClipB:{value:[new THREE.Vector4(0,1,0,0),new THREE.Vector4(0,1,0,0)]}};
+const BORE={uClipN:{value:0},uClipS:{value:[0,0]},/* how it climbs */uClipA:{value:[new THREE.Vector4(0,-9e3,0,0),new THREE.Vector4(0,-9e3,0,0)]},uClipB:{value:[new THREE.Vector4(0,1,0,0),new THREE.Vector4(0,1,0,0)]}};
 /* oblong holes in the ground, for something going down into it (js/carpark.js): xz of the middle and the way it faces, then half its width and half its length */
 const GHOLE={uHoleA:{value:[new THREE.Vector4(0,0,0,1),new THREE.Vector4(0,0,0,1)]},uHoleB:{value:[new THREE.Vector2(-1,-1),new THREE.Vector2(-1,-1)]}};
 const GHOLE_FRAG=`uniform vec4 uHoleA[2];uniform vec2 uHoleB[2];

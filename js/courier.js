@@ -81,7 +81,7 @@ function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=jktOf(look),Q=T
     else if(J.col==='roll'||J.col==='fleece'||J.col==='none');   /* winterTorso */
     else if(J.col==='knit')ring([[.434,.100,.078,.088],[.470,.086,.075,.082],[.486,.080,.070,.076],[.482,.070,.061,.067],[.45,.03,.03,.03]],[J.c[0],J.c[0],J.c[0],J.c[1]]);
     else ring([[.436,.100,.078,.088],[.480,.082,.072,.078],[.506,.075,.068,.074],[.503,.067,.060,.066],[.470,.062,.055,.062],[.44,.02,.02,.02]],[J.c[0],J.c[0],J.c[1],J.c[1],J.c[1]]);
-    winterTorso(p,J,look,on,ring,f);if(look[10])winterScarf(p,look,on,f);
+    winterTorso(p,J,look,on,ring,f);if(look[10]){const k0=p.k;winterScarf(p,look,on,f);if(FPGEO)fpScarf(p,k0);}
     /* fastenings: a zip in its placket, a zip across the chest, or buttons */
     if(J.z==='zip'){line(0,0,-.040,.446,.0020,J.pl||dk,.0165,18);line(0,0,-.038,.446,.0045,MET,.0042,18);for(const s of[-1,1])line(s*.0165,s*.0165,-.040,.446,.0040,dk,.0011,18);p.cbox(0,.414,on(0,.414,.0045)[2],.010,.024,.004,J.c[1],true);}
     if(J.z==='cross'){pkPatch(p,(u,v)=>{const y=lerp(-.04,.44,v),c=-lerp(.018,.092,smooth(.05,.36,y));return on(c+u*.0045,y,.0052);},1,18,MET);
@@ -251,11 +251,13 @@ function hairOn(p,cut,H,fem,mode){const bare=mode==='bare',lid=mode==='lid',L=fe
 /* everything for one look. fp: your own body in first person, with no head on it */
 const helmMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x777777,shininess:70,side:THREE.DoubleSide}),{key:'helm',beam:false,uniforms:ROOMLIT,frag:ROOM_DECL,emissive:BEAM_SOFT+ROOM_SOFT}),bubbleMat=new THREE.MeshPhongMaterial({color:0xffb850,specular:0xffffff,shininess:90,transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false});
 let bubbleG=null;
-function courierKit(look,col,fp){skinTo(look[12]);const G={};for(const k of['upper','fore','thigh','shin','boot','pelvis','torso','mitt'])G[k]=courierGeo(k,look);const H=HELMETS[look[4]];G.lid=helmetGeo(look[4],col);
+/* a scarf from the inside: close under your own eyes the top turn would be cut open by the edge of the view, so it lies lower and flatter there */
+let FPGEO=false;function fpScarf(p,k0){for(let i=k0*3;i<p.p.length;i+=3){const y=p.p[i+1];if(y>.36)p.p[i+1]=.36+(y-.36)*.34;}}
+function courierKit(look,col,fp){skinTo(look[12]);const G={};FPGEO=!!fp;for(const k of['upper','fore','thigh','shin','boot','pelvis','torso','mitt'])G[k]=courierGeo(k,look);FPGEO=false;const H=HELMETS[look[4]];G.lid=helmetGeo(look[4],col);
   if(!fp){G.face=headGeo(look,col,look[8]&&!CAPS[look[8]].bare?'cap':'bare');G.shut=headGeo(look,col,'shut');if(H.shape==='open')G.under=headGeo(look,col,'lid');
     else G.under=headGeo(look,col,'tails');G.neck=neckGeo(look);G.sleeve=neckGeo(look,true);}
   /* the lining of your own collar is all you'd see if it were bright, so in first person it's the colour of the neck warmer */
-  if(fp){const p=G.torso.attributes.position,q=G.torso.attributes.color;for(let i=0;i<p.count;i++)if(p.getY(i)>.36&&q.getX(i)>.45&&q.getZ(i)<.3&&Math.hypot(p.getX(i),p.getZ(i))<.13)q.setXYZ(i,.10,.11,.15);}
+  if(fp&&!look[10]){const p=G.torso.attributes.position,q=G.torso.attributes.color;for(let i=0;i<p.count;i++)if(p.getY(i)>.36&&q.getX(i)>.45&&q.getZ(i)<.3&&Math.hypot(p.getX(i),p.getZ(i))<.13)q.setXYZ(i,.10,.11,.15);}
   G.body=cbBody(look,G,fp);cbSizes(G,look,fp);const mat=cbMat(look);skinTo(LOOK[12]);bulkKit(G,look);return{G,mat,capC:col,look:look.slice(),open:H.shape==='open',bubble:!!H.bubble,dispose(){for(const k in G)if(G[k])G[k].dispose();mat.dispose();for(const k in this.parts||{})this.parts[k].dispose();}};}
 /* what's on your back belongs to the kit, since it's strapped round whoever's wearing it */
 const bagGeo=kit=>kit.G.bag||(kit.G.bag=cbBag(courierGeo('bag',[kit.look[0],0,0,0,0,0,0,0,0,0,0,kit.look[11]||0]),kit.look));
@@ -277,6 +279,8 @@ let snoodG=null;
 /* the camera can't see anything nearer than its near plane, so it slices your collar off: this fills what's left, chest high, in folds */
 function snoodGeo(){const p=new GB(),A=new THREE.Color(.135,.145,.190),D=new THREE.Color(.070,.076,.104),L=[[.300,1.0],[.345,.97],[.372,.86],[.362,.80],[.392,.70],[.415,.64],[.448,.58],[.463,.50],[.458,.44],[.474,.35],[.468,.29],[.481,.17],[.484,0]];
   for(let k=1;k<L.length;k++){const[y0,r0]=L[k-1],[y1,r1]=L[k],n=28,at=(y,q,a)=>[Math.sin(a)*q*.150,y+.005*Math.sin(a*2+k*1.3),-Math.cos(a)*q*(Math.cos(a)>0?.100:.108)],C=y1<y0?D:A;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2;r1>0?p.quad(at(y0,r0,a),at(y0,r0,b),at(y1,r1,b),at(y1,r1,a),C):p.tri(at(y0,r0,a),at(y0,r0,b),at(y1,0,0),C);}}
+  /* the top of it can be nearer than the view begins. Then this is what you see down there, and not your own knees through an empty jacket */
+  for(let i=0;i<28;i++){const a=i/28*Math.PI*2,b=(i+1)/28*Math.PI*2;p.tri([Math.sin(a)*.146,.330,-Math.cos(a)*.100],[Math.sin(b)*.146,.330,-Math.cos(b)*.100],[0,.345,0],D);}
   return p.build();}
 /* o: {fp: first person, kit: from courierKit, bag: false to leave the delivery bag off} */
 function makeCourier(o){
@@ -295,7 +299,7 @@ function makeCourier(o){
 function dressCourier(c,kit){const B=BUILDS[kit.look[0]];c.kit=kit;c.W=B.sho*bulkOf(kit.look).b+cbShape(kit.look).sx;c.Y=B.shy;c.g.traverse(m=>{const k=m.userData.k;if(k&&kit.G[k])m.geometry=CB_PARTS.has(k)?CB_NOG:kit.G[k];});cbDress(c);if(c.bag)c.bag.geometry=bagGeo(kit);if(c.bubble)c.bubble.visible=kit.bubble;skirtOn(c);return c;}
 /* put the trunk on its hips, leaning by `lean` (radians, forwards) and turned by `tw`; the hips turn (py) and tip (pr) on their own */
 function courierTrunk(c,x,y,z,lean,tw,tr,py,pr){const br=Math.sin(FX.time.value*1.4+c.seed);
-  c.torso.position.set(x,y,z);c.torso.rotation.set(-lean,tw||0,tr||0,'YXZ');c.torso.scale.set(1+.004*br,1,1+.013*br);c.pelvis.position.set(x,y-.02,z);c.pelvis.rotation.set(-lean*.25,py||0,pr||0,'YXZ');c.torso.updateMatrix();c.pelvis.updateMatrix();
+  c.torso.position.set(x,y,z);c.torso.rotation.set(-lean,tw||0,tr||0,'YXZ');c.fp?c.torso.scale.set(1,1,1):c.torso.scale.set(1+.004*br,1,1+.013*br);c.pelvis.position.set(x,y-.02,z);c.pelvis.rotation.set(-lean*.25,py||0,pr||0,'YXZ');c.torso.updateMatrix();c.pelvis.updateMatrix();
   for(const i of[0,1])c.sho[i].set((i?1:-1)*c.W,c.Y+.0035*br,.002).applyMatrix4(c.torso.matrix);
   /* the head stands on the collar, and a leaning back only takes it along half way */
   if(c.head){_cd.set(0,1,0).transformDirection(c.torso.matrix);_cd.y+=1;_cd.normalize().multiplyScalar(.208);c.head.position.set(0,.424,0).applyMatrix4(c.torso.matrix).add(_cd);_cd.set(0,0,-.020).transformDirection(c.torso.matrix).multiplyScalar(.020);c.head.position.add(_cd);}}
@@ -309,9 +313,11 @@ function courierLegs(c,out){const P1=c.pole2||(c.pole2=_V(0,0,0));for(const i of
 /* on the bike: c.g is a child of bk.g. stop: 0 rolling, 1 at a standstill with a foot down */
 const REST=.105;      /* how far a bike leans on your left foot at a standstill. Anything that stands up by itself (ride.down null) doesn't */
 const restLean=(c,bk)=>bk.ride&&!bk.ride.down?0:REST*smooth(0,1,c.down);
+/* clothes in the wind: nothing in town, a flutter from about 85 km/h, all of it by 160 */
+function windOn(c,v){c.wi=smooth(23,44,v);const U=c.kit.mat&&c.kit.mat.userData.U;if(U)U.uWi.value=c.wi;}
 const _bagM=new THREE.Matrix4();function courierRide(c,bk,dt,stop,wave){c.onFoot=false;c.tm=undefined;
   c.down+=((stop?1:0)-c.down)*Math.min(1,dt*7);const d=c.down,tm=FX.time.value;
-  const Q=bk.ride;courierTrunk(c,0,Q?Q.hip[0]:.965,Q?Q.hip[1]:.44,(Q?c.fp?Q.fpl:Q.lean:c.fp?RIDE_LEAN:.24)+.012*Math.sin(tm*1.4),0,c.fp?0:-.6*restLean(c,bk));
+  const Q=bk.ride;courierTrunk(c,0,Q?Q.hip[0]:.965,Q?Q.hip[1]:.44,(Q?c.fp?Q.fpl:Q.lean:c.fp?RIDE_LEAN:.24)+(c.fp?.004*(c.wi||0)*(Math.sin(tm*19)+.6*Math.sin(tm*31.7)):.012*Math.sin(tm*1.4)),0,c.fp?0:-.6*restLean(c,bk));
   for(const p of[bk.yoke,bk.steer,bk.yoke.parent.parent])p.updateMatrix();
   for(const i of[0,1]){const s=i?1:-1;c.wr[i].copy(wristOnBar(s));if(bk.gripM)c.wr[i].applyMatrix4(bk.gripM[i]);c.wr[i].applyMatrix4(bk.yoke.matrix).applyMatrix4(bk.steer.matrix).applyMatrix4(bk.yoke.parent.parent.matrix);c.mitt[i].visible=false;}
   if(wave){c.wr[0].set(-.44+.07*Math.sin(tm*9),1.80,.24);c.mitt[0].visible=true;}if(bk.hands)bk.hands[0].visible=!wave;
@@ -337,9 +343,9 @@ function courierWalk(c,ph,amp,wave){if(c.sit){courierSit(c);return;}if(clubPose(
   /* walking backwards plays the steps backwards */
   const G=c.g.position,ry=c.g.rotation.y;if(c.back===undefined&&dt>0){const vx=(G.x-c.px)/dt,vz=(G.z-c.pz)/dt,v=Math.hypot(vx,vz);if(v>.5&&v<6)c.fw=(-Math.sin(ry)*vx-Math.cos(ry)*vz)/v>-.35?1:-1;}c.px=G.x;c.pz=G.z;
   c.ph=fresh?ph:c.ph+(ph-c.lp)*(c.back!==undefined?(c.back?-1:1):c.fw||1);c.lp=ph;
-  const p=c.ph,sn=Math.sin(p),cs=Math.cos(p),run=clamp((a-1)/.3,0,1),I=1-smooth(0,.55,a),ws=clamp(2.6*Math.sin(tm*.33+c.seed),-1,1)*I;
+  const p=c.ph,sn=Math.sin(p),cs=Math.cos(p),run=clamp((a-1)/.3,0,1),I=1-smooth(0,.55,a),ws=clamp(2.6*Math.sin(tm*.33+c.seed),-1,1)*I*(c.fp?.2:1);   /* under your own eyes, which stay put, only a hint of it */
   const y=1.0235-(.016+.056*sn*sn)*a-run*(.035-.05*cs*cs)-.007*Math.abs(ws),x=-cs*.022*a+ws*.028;
-  courierTrunk(c,x,y,0,.015*I+.045*a+run*.13,-sn*.10*a+I*.03*Math.sin(tm*.27),cs*.022*a-ws*.030,sn*.13*a,-cs*.045*a+ws*.055);
+  courierTrunk(c,x,y,0,.015*I+.045*a+run*.13,-sn*.10*a+I*(c.fp?.006:.03)*Math.sin(tm*.27),cs*.022*a-ws*.030,sn*.13*a,-cs*.045*a+ws*.055);
   for(const i of[0,1]){const s=i?1:-1,t=p+(i?0:Math.PI),s1=Math.sin(t),c1=Math.cos(t),un=Math.max(0,-s*ws);
     const toe=.36*a*Math.max(0,s1)*smooth(-.5,.3,c1),heel=(.72+.35*run)*a*Math.pow(Math.max(0,-Math.sin(t-.35)),1.4),r=toe-heel-un*.10;
     /* whichever of heel and toe is lower touches the floor */
@@ -366,7 +372,7 @@ function courierWalk(c,ph,amp,wave){if(c.sit){courierSit(c);return;}if(clubPose(
 /* ---- your own body ---- */
 let MYSELF=null;
 /* put on whatever LOOK says, and throw away what you had on */
-function dressMyself(){if(!MYSELF)return;const old=MYSELF.kit,kit=courierKit(LOOK,BIKECOLS[COOP.col][1],true);MYSELF.kit=kit;MYSELF.key=LOOK.join()+COOP.col;dressCourier(MYSELF.ride,kit);dressCourier(MYSELF.walk,kit);MYSELF.lid.geometry=kit.G.lid;old.dispose();gloveBike(OWNBIKE.fp,LOOK[3]);}
+function dressMyself(){if(!MYSELF)return;const old=MYSELF.kit,kit=courierKit(LOOK,BIKECOLS[COOP.col][1],true);MYSELF.kit=kit;MYSELF.key=LOOK.join()+COOP.col;dressCourier(MYSELF.ride,kit);dressCourier(MYSELF.walk,kit);MYSELF.lid.geometry=kit.G.lid;old.dispose();gloveBike(OWNBIKE.fp,LOOK[3]);gloveBike(OWNBIKE.pk,LOOK[3]);}
 /* the gloves on a bike's grips belong to the bike (mybike.js) */
 function gloveBike(bk,id){(bk.hands||[]).forEach((h,i)=>{const n=riderHand(i?1:-1,GLOVES[id]);h.geometry.dispose();n.material.dispose();h.geometry=n.geometry;});}
 /* a helmet that's off is on the seat of the bike, or on the desk in the hotel room */
@@ -379,7 +385,7 @@ function updateMyself(dt){
   if(MYSELF.key!==LOOK.join()+COOP.col)dressMyself();
   lidGoes(MYSELF.lid,P.foot,OWNBIKE.pk.g,P.inside&&P.inside===INN?P.room:0);
   const M=MYSELF,{ride,walk}=M;ride.g.visible=!P.foot;walk.g.visible=P.foot;
-  if(!P.foot){courierRide(ride,OWNBIKE.fp,dt,P.v<.6&&!(P.rev>.1),false);walk.tm=undefined;M.x=undefined;}
+  windOn(ride,P.foot?0:P.v);if(!P.foot){courierRide(ride,OWNBIKE.fp,dt,P.v<.6&&!(P.rev>.1),false);walk.tm=undefined;M.x=undefined;}
   else{
     /* your pace over the floor you're standing on: a boat carrying you along isn't walking */
     const b=AB.foot>=0?BOATS[AB.foot]:null;let mv=0;if(dt>0&&M.x!==undefined){const dx=FT.x-M.x-(b?b.dx||0:0),dz=FT.z-M.z-(b?b.dz||0:0);if(FT.bob!==M.bob){mv=clamp(Math.hypot(dx,dz)/dt/2.2,0,1.3);walk.back=-Math.sin(FT.yaw)*dx-Math.cos(FT.yaw)*dz<-.35*Math.hypot(dx,dz);}}

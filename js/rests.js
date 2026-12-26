@@ -55,11 +55,12 @@ function rsFence(b,S){const C=RSC[S.land],L=S.land,H=.92,n=14,P_=[];for(let i=0;
 /* ---- words and pictures ---- */
 /* the sign for one of these anywhere: a tree, and a table under it */
 function rsIcon(g,x,y,s,c){g.save();g.translate(x,y);g.scale(s/100,s/100);g.fillStyle=g.strokeStyle=c;g.beginPath();g.arc(30,30,21,0,7);g.arc(50,22,20,0,7);g.arc(64,36,18,0,7);g.fill();g.fillRect(43,40,9,48);g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(58,62);g.lineTo(98,62);g.moveTo(53,76);g.lineTo(66,76);g.moveTo(90,76);g.lineTo(103,76);g.moveTo(70,62);g.lineTo(62,88);g.moveTo(86,62);g.lineTo(94,88);g.stroke();g.restore();}
+function rsPump(g,x,y,s,c){g.save();g.translate(x,y);g.scale(s/100,s/100);g.fillStyle=g.strokeStyle=c;g.fillRect(18,8,48,76);g.fillRect(10,84,64,8);g.lineWidth=7;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(66,46);g.lineTo(78,46);g.lineTo(78,72);g.quadraticCurveTo(85,82,92,72);g.lineTo(92,34);g.lineTo(78,20);g.stroke();g.globalCompositeOperation='destination-out';g.globalCompositeOperation='source-over';g.fillStyle='rgba(0,0,0,.55)';g.fillRect(26,17,32,22);g.restore();}
 const rsFit=(g,s,px,max,w)=>{do g.font=(w||800)+' '+px+'px Rubik, sans-serif';while(g.measureText(s).width>max&&(px-=2)>14);return px;};
 /* arrow: 0 none, -1 left, 1 right; m: metres to go */
-function rsSignMat(S,arrow,m){const C=RSC[S.land],t=canTex(640,320,(g,W,H)=>{g.fillStyle=C.bg;g.fillRect(0,0,W,H);g.strokeStyle=C.fg;g.lineWidth=8;g.strokeRect(13,13,W-26,H-26);rsIcon(g,arrow<0?150:34,62,arrow?150:170,C.fg);g.fillStyle=C.fg;g.textBaseline='middle';g.textAlign='left';
+function rsSignMat(S,arrow,m){const C=RSC[S.land],t=canTex(640,320,(g,W,H)=>{g.fillStyle=C.bg;g.fillRect(0,0,W,H);g.strokeStyle=C.fg;g.lineWidth=8;g.strokeRect(13,13,W-26,H-26);(S.fuel?rsPump:rsIcon)(g,arrow<0?150:34,62,arrow?150:170,C.fg);g.fillStyle=C.fg;g.textBaseline='middle';g.textAlign='left';
     const x=arrow<0?325:arrow>0?205:232,w=W-x-(arrow>0?150:36);rsFit(g,S.name,54,w);if(g.measureText(S.name).width>w||S.name.length>16){const q=S.name.split(' '),h=Math.ceil(q.length/2),a=q.slice(0,h).join(' '),b=q.slice(h).join(' ');rsFit(g,a.length>b.length?a:b,50,w);g.fillText(a,x,H*.24);g.fillText(b,x,H*.42);}else g.fillText(S.name,x,H*.34);
-    rsFit(g,m?m+' m':C.h,m?64:38,w,700);g.fillText(m?m+' m':C.h,x,H*.70);
+    {const h=S.fuel?S.land==='norvale'?'TANKSTELLE':'FUEL AND FOOD':C.h;rsFit(g,m?m+' m':h,m?64:38,w,700);g.fillText(m?m+' m':h,x,H*.70);}
     if(arrow){const X=arrow<0?84:W-84,s=arrow;g.lineWidth=22;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(X-s*42,H*.5);g.lineTo(X+s*36,H*.5);g.moveTo(X+s*4,H*.5-36);g.lineTo(X+s*40,H*.5);g.lineTo(X+s*4,H*.5+36);g.stroke();}});t.anisotropy=8;
   return new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.2});}
 /* Aldmoor's are on two grey posts; the others have a way of putting up a sign already */
@@ -196,7 +197,9 @@ function rsCar(S,u,v,n){const q=RS.up(S,u,v),yaw=Math.atan2(-q.tx,-q.tz),y=(RS.h
 function rsGround(S,f,b,w){const C=RSC[S.land],tar=new THREE.Color(...C.tar),dk=tar.clone().multiplyScalar(.9),K=new THREE.Color(C.kerb),pt=(u,v,y)=>{const q=RS.up(S,u,v);return[q.x-S.x,q.y+y-S.Y,q.z-S.z];},E=S.LB+S.LT;
   let A=null;for(let u=-E;u<=E+.01;u+=2){const W=RS.w(S,u),R=[pt(u,-.35,.012),pt(u,.45,.05),pt(u,Math.max(.46,W*.5),.05),pt(u,Math.max(.47,W),.05),pt(u,Math.max(.47,W)+.35,-.34)];if(A)for(let k=0;k<4;k++)f.quad(A[k],R[k],R[k+1],A[k+1],k===3?dk:tar);A=R;}
   /* kerbstones along the back of it (logs and boulders do the job elsewhere), then the grass */
-  let P0=null,i=0;for(let u=-S.PW;u<=S.PW+.01;u+=1.2){const R=[pt(u,S.W-.02,-.1),pt(u,S.W-.02,.13),pt(u,S.W+.20,.13),pt(u,S.W+.20,-.1)];if(P0){const c=K.clone().multiplyScalar(.90+.16*Math.abs(Math.sin(++i*2.7)));b.quad(P0[0],R[0],R[1],P0[1],c);b.quad(P0[1],R[1],R[2],P0[2],c);b.quad(P0[2],R[2],R[3],P0[3],c);}P0=R;}
+  if(S.fuel){/* the forecourt, a slice at a time, and its edges going into the ground */const vs=[S.W,S.W+1.5,S.W+3,S.W+5,S.W+10,S.W+S.zE+S.PD];let A=null;for(let u=-S.PW;u<=S.PW+.01;u+=3){const R=vs.map(v=>{const q=pt(u,v,0);q[1]=RS.gy(S,RS.up(S,u,v).y,v)-S.Y+(v===S.W?-.05:0);return q;}),e=pt(u,vs[5]+.3,0);e[1]=R[5][1]-.6;R.push(e);if(A)for(let k=0;k<6;k++)f.quad(A[k],R[k],R[k+1],A[k+1],k===5?dk:tar);else for(let k=0;k<5;k++){const lo=q=>[q[0],q[1]-.6,q[2]];f.quad(lo(R[k]),R[k],R[k+1],lo(R[k+1]),dk);}A=R;}
+    for(let k=0;k<5;k++){const lo=q=>[q[0],q[1]-.6,q[2]];f.quad(A[k],lo(A[k]),lo(A[k+1]),A[k+1],dk);}}
+  let P0=null,i=0;if(!S.fuel)for(let u=-S.PW;u<=S.PW+.01;u+=1.2){const R=[pt(u,S.W-.02,-.1),pt(u,S.W-.02,.13),pt(u,S.W+.20,.13),pt(u,S.W+.20,-.1)];if(P0){const c=K.clone().multiplyScalar(.90+.16*Math.abs(Math.sin(++i*2.7)));b.quad(P0[0],R[0],R[1],P0[1],c);b.quad(P0[1],R[1],R[2],P0[2],c);b.quad(P0[2],R[2],R[3],P0[3],c);}P0=R;}
   /* paint: a broken edge line across the way in and out, bays for bikes, and stripes to keep you off the big roads' edge */
   const wh=0xe6e4dc,ln=(u0,v0,u1,v1,hw,c)=>{const a=pt(u0,v0,.05),q=pt(u1,v1,.05),dx=q[0]-a[0],dz=q[2]-a[2],l=Math.hypot(dx,dz)||1,nx=-dz/l*hw,nz=dx/l*hw;a[1]+=.012;q[1]+=.012;w.quad([a[0]-nx,a[1],a[2]-nz],[a[0]+nx,a[1],a[2]+nz],[q[0]+nx,q[1],q[2]+nz],[q[0]-nx,q[1],q[2]-nz],c??wh);},cls=S.r.cls,paved=S.land!=='altanuur'&&S.land!=='tortanya',e={a:-.45,motorway:-3.8,dual:-1.1}[cls];
   if(e!==undefined)for(let u=-E+4;u<E-4;u+=2.4)ln(u,e,u+1.2,e,.17,tar.clone().multiplyScalar(1.04));
@@ -208,9 +211,15 @@ function*rsGrass(S,g){const us=[-S.PW-3.4],vs=[S.W+.18,S.W+.9,S.W+2,S.W+3.5,S.W+
     if(i)for(let j=1;j<n;j++){const a=(i-1)*n+j-1,b=a+1,d=i*n+j-1,e=d+1;idx.push(a,d,b,d,e,b);}}
   const G=new THREE.BufferGeometry();for(const[k,A,s]of[['position',pos,3],['color',col,3],['aF',aF,1]])G.setAttribute(k,new THREE.Float32BufferAttribute(A,s));G.setIndex(idx);G.computeVertexNormals();const m=new THREE.Mesh(G,terrainMat);m.receiveShadow=true;g.add(m);}
 
+/* a filling station: the pumps are in towns.js and the shop is a shop. This is what stands about: somewhere to eat what you bought, tubs, and air for the tyres */
+function rsFuel(b,f,g,S){const C=RSC[S.land],nv=S.land==='norvale';rsTable(b,f,S,-21.5,-3.4,0,0);rsTable(b,f,S,21.5,-3.4,0,1,true);rsBench(b,S,14.6,-5.6,Math.PI,2);rsBin(b,S,12.2,-5.8);rsBin(b,S,-18.2,-5.6);
+  for(const x of[-25,25])for(const z of[2.6,-6]){rsAt(b,S,x,z,0);b.box(-.75,-.1,-.42,.75,.55,.42,C.dark,true);b.box(-.68,.5,-.35,.68,.57,.35,0x3a2c20,true);b.m=null;rsTree(S,nv?'sspruce':'bush',x,z,nv?2.2:1.3);rsSolid(S,x,z,.75,.42,0,1);}
+  /* air and water */rsAt(b,S,-14.6,-5.7,0);b.box(-.32,-.1,-.26,.32,1.45,.26,0xd84a4a,true);b.box(-.25,.95,.26,.25,1.32,.275,0xf4f0e6,true);b.box(-.33,1.45,-.27,.33,1.52,.27,0x2a2c30,true);b.tube([.34,.9,.05],[.40,.35,.12],.02,.02,6,0x1c1e22);b.tube([.40,.35,.12],[.34,.12,.10],.02,.02,6,0x1c1e22);b.m=null;rsSolid(S,-14.6,-5.7,.35,.3);
+  let n=0;rsSpot(S,-14.6,-4.6,1.6,'E: Check your tyres',()=>{toast(...[['Both round','That\'s the main thing'],['A bit in the front','Better'],['Perfect','You could have left it. You didn\'t'],['50p for air','They don\'t charge for the water. Yet']][n++%4]);});}
+
 /* ================= putting one up ================= */
 function*rsBuild(S){Object.assign(S,{seats:[],trees:[],far:[],folk:[],ducks:null});const g=S.g=new THREE.Group(),b=new GB(),f=new GB(),w=new GB();g.position.set(S.x,S.Y,S.z);
-  rsGround(S,f,b,w);yield;yield*rsGrass(S,g);yield;RSLAND[S.land](b,f,g,S);yield;rsBoard(b,g,S);rsBin(b,S,-5.2,6.2);if(S.fence)rsFence(b,S);if(S.sp)RSEXTRA[S.sp](b,g,S);yield;
+  rsGround(S,f,b,w);yield;if(S.fuel)rsFuel(b,f,g,S);else{yield*rsGrass(S,g);yield;RSLAND[S.land](b,f,g,S);yield;rsBoard(b,g,S);rsBin(b,S,-5.2,6.2);}if(S.fence)rsFence(b,S);if(S.sp)RSEXTRA[S.sp](b,g,S);yield;
   for(const[q,m,sh]of[[f,rsMat],[b,furnMat,1],[w,rsPaint]]){if(!q.k)continue;const M=new THREE.Mesh(q.build(),m);M.receiveShadow=true;M.castShadow=!!sh&&GFX.q>=2;g.add(M);yield;}
   scene.add(g);g.updateMatrixWorld(true);g.traverse(o=>{if(o!==S.tube&&!(S.ducks&&S.ducks.some(d=>d.m===o)))o.matrixAutoUpdate=false;});
   const T=S.tg=new THREE.Group();T.position.set(S.x,0,S.z);yield*plantSteps(S.trees,T,S.x,S.z);scene.add(T);yield;
@@ -236,7 +245,7 @@ function restTick(dt,live){RST.dt=dt;const x=bodyX(),z=bodyZ();if((RST.t-=dt)<=0
   if(S.fire&&live&&P.foot&&Math.hypot(FT.x-S.fire[0],FT.z-S.fire[1])<5.2)P.warm=Math.min(100,P.warm+dt*2.2);
   const D=RST.dog;if(D&&D.S===S){const c=camera.matrixWorld.elements,far=Math.hypot(D.x-c[12],D.z-c[14]),on=W.hour>6.5&&W.hour<20.5&&far<120;if(!on){if(D.d)D.d.g.visible=false;}else{if(!D.d)D.d=new Dog({breed:'terrier',coat:'white',eyes:'dark',seed:4});const q=performance.now()-(D.t||-1e9)<6000;D.d.at(D.x,D.y,D.z,D.yaw);D.d.run(0);D.d.want('sit');D.d.wag=q?1:P.foot&&d<14?.6:.15;if(D.d.show(far))D.d.tick(dt||1e-4);}}
   /* there: the GPS can stop asking */
-  if(live&&MSG.way&&MSG.way===S.way&&Math.hypot(S.way.x-x,S.way.z-z)<30&&(P.foot||P.v<4)){clearWay();toast(S.name,'Bikes on the left. The bench is yours');}}
+  if(live&&MSG.way&&MSG.way===S.way&&Math.hypot(S.way.x-x,S.way.z-z)<30&&(P.foot||P.v<4)){clearWay();toast(S.name,S.fuel?'Pumps ahead, shop behind them':'Bikes on the left. The bench is yours');}}
 {const f=updateTrails;updateTrails=function(dt,live){f(dt,live);restTick(dt,live);};}
 /* grass underfoot, or boards, or tarmac */
 {const f=footing;footing=function(){if(!P.inside&&RS.near(FT.x,FT.z)){const q=RS.at(FT.x,FT.z),h=q&&RS.h(FT.x,FT.z);if(h!==null&&q.v>RS.w(q.S,q.u))return h>q.S.Y+.05?[q.S.land==='yunhai'?'step-pave':'step-wood',.4]:['step-grass',.13];}return f();};}
@@ -248,8 +257,8 @@ PLK.rest={name:'Picnic and rest areas',near:'Rest area',col:'#7a4a22',fg:'#fff3d
 PLG.rest={f:'M7.600 3.400a3.600 3.600 0 0 1 6.200-.300a3.300 3.300 0 0 1 1.200 6.300H6.600a3.300 3.300 0 0 1 1-6zM9.900 9h1.900v3.400h-1.900z',s:'M4.400 13.400h15.200M8.200 13.600L5.800 20.600M15.800 13.600l2.400 7M3 17.200h3.800M17.200 17.200H21'};
 NEAR_ORDER.splice(NEAR_ORDER.indexOf('fuel')+1,0,'rest');
 for(const S of RESTS){const q=RS.up(S,0,S.W*.4);S.way={name:S.name,type:'rest',x:q.x,z:q.z,y:q.y};}
-{const f=trailPlaces;trailPlaces=function(add,way){f(add,way);for(const S of RESTS)add('rest',S.name,S.x,S.z,S.way);};_plc=null;
+{const f=trailPlaces;trailPlaces=function(add,way){f(add,way);for(const S of RESTS)if(!S.fuel)add('rest',S.name,S.x,S.z,S.way);};_plc=null;
  /* on the big roads it's only any good to you if you come to it on its own side */
- const n0=nearestPlace;nearestPlace=function(kind){if(kind!=='rest')return n0(kind);const all=placeList(),x=bodyX(),z=bodyZ(),from=locate(x,z,P.foot?undefined:P.pos.y),bad=S=>{if(!S.big||Math.hypot(S.x-x,S.z-z)<60)return false;const q=routeFor(from,S.way,x,z).rt,g=q&&q.segs[q.segs.length-1];return!!g&&g.r===S.r&&(g.s1-g.s0)*S.e<0;},no=new Set(RESTS.filter(S=>Math.hypot(S.x-x,S.z-z)<16000&&bad(S)).map(S=>S.way));
-   try{_plc=all.filter(p=>!no.has(p.way));return n0(kind);}finally{_plc=all;}};}
+ const n0=nearestPlace;nearestPlace=function(kind){if(kind!=='rest'&&kind!=='fuel')return n0(kind);const all=placeList(),x=bodyX(),z=bodyZ(),from=locate(x,z,P.foot?undefined:P.pos.y),bad=S=>{if(!S.big||Math.hypot(S.x-x,S.z-z)<60)return false;const q=routeFor(from,S.way,x,z).rt,g=q&&q.segs[q.segs.length-1];return!!g&&g.r===S.r&&(g.s1-g.s0)*S.e<0;},no=new Set(RESTS.filter(S=>!!S.fuel===(kind==='fuel')&&Math.hypot(S.x-x,S.z-z)<16000&&bad(S)).map(S=>S.fuel||S.way));
+   try{_plc=all.filter(p=>!no.has(p.way)&&!no.has(p.name));return n0(kind);}finally{_plc=all;}};}
 if(typeof LTNEWS!=='undefined')LTNEWS.unshift(['24 December','Somewhere to sit','Twenty picnic and rest areas on the long roads, in all six countries. Tables, a view, and somewhere to put the bike. One of them has ducks.']);

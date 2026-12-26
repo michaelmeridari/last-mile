@@ -635,7 +635,7 @@ for(const r of ROADS){
      return out;},6000);
     i=j+1;}
   /* the tunnel: walls, roof and a line of lights */
-  if(r.tunnel&&!r.nv){/* no ground comes through into the ends of it (nvBores) */for(const e of[0,r.n-1]){const p=P[e],k=e?-1:1;PORTALS.push({x:p.x,z:p.z,y:p.y,tx:p.tx*k,tz:p.tz*k,hw:r.half+.9,hh:8.9,dm:true});}
+  if(r.tunnel&&!r.nv){/* no ground comes through into the ends of it (nvBores) */for(const e of[0,r.n-1]){const p=P[e],k=e?-1:1;PORTALS.push({x:p.x,z:p.z,y:p.y,tx:p.tx*k,tz:p.tz*k,hw:r.half+.9,hh:7.7,dm:true,/* the hill's thin for a good way in at both ends: the box runs from the mouth to a point 220 m along */deep:r.len>800?(()=>{const q=P[e?P.findIndex(o=>o.s>=r.len-220):P.findIndex(o=>o.s>=220)],l=Math.hypot(q.x-p.x,q.z-p.z);return{x:(p.x+q.x)/2,z:(p.z+q.z)/2,y:(p.y+q.y)/2,s:(q.y-p.y)/l,tx:(q.x-p.x)/l,tz:(q.z-p.z)/l,k:l/2+1.2};})():null});}
     roadPiece(P,0,r.n-1,40,()=>{const out=[boxRun(P,0,r.n-1,-r.half-1,r.half+1,0,7.5,tunnelMat)];
     for(let k=0;k<r.n;k+=3){const p=P[k];for(const s of[-1,1]){const lt=new THREE.Mesh(new THREE.BoxGeometry(.3,.15,2.4),tunnelLightMat);lt.position.set(p.x-p.tz*s*6,p.y+7.3,p.z+p.tx*s*6);lt.rotation.y=Math.atan2(p.tx,p.tz);out.push(lt);}}
     /* portals: a tall headwall over the mouth and wide wing walls that hold back the cutting either side */

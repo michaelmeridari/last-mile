@@ -162,6 +162,7 @@ function frame(now){
   $('frost').style.opacity=cold.toFixed(2);
 
   petLate(dt,live);   /* petting.js, and through it shearing.js: hands, and where your eyes are while you're using them */
+  v3Eye(dt||0);   /* third.js: over your shoulder */
 
   const gear=Math.min(BT.gears,1+Math.floor(P.v/BT.gear));
   /* audio */
@@ -203,14 +204,14 @@ function frame(now){
   if(HINT.t>0){HINT.t-=Math.max(dt,.016);pr=HINT.s;}
   $('prompt').style.display=pr?'block':'none';$('prompt').textContent=keyText(pr);
   P.gpsT=(P.gpsT||0)-Math.max(dt,.016);
-  gpsScr.visible=W.gps;if(OWNBIKE)OWNBIKE.fp.gpsArm.visible=W.gps;const showHud=W.gps&&P.foot&&!P.inside&&!phoneOpen;$('gpsHud').style.display=showHud?'block':'none';
+  gpsScr.visible=W.gps;if(OWNBIKE)OWNBIKE.fp.gpsArm.visible=W.gps;const showHud=W.gps&&P.foot&&!(V3.on&&V3.k>0)&&!P.inside&&!phoneOpen;$('gpsHud').style.display=showHud?'block':'none';
   if(W.gps&&P.gpsT<=0){P.gpsT=.16;drawGPS();if(P.foot)$('gpsHud').getContext('2d').drawImage(gpsC,0,0);else gpsT.needsUpdate=true;}
   dashTimer-=Math.max(dt,.016);
   if(dashTimer<=0){dashTimer=.1;
     drawDash({kmh:uSpd(P.v*3.6),lim:uLim(limNow),hot:overLim(kmh,limNow),gear,rev:P.rev>.2,hh,mm,bar:P.v/BT.rev});}
   gaugeTick(dt);
   headsTick(dt);rsmTick(dt,live);
-  if(!P.foot&&(P.mirF=(P.mirF||0)+1)%2===0){const sv=rainL.visible;renderer.setRenderTarget(mirRT);renderer.render(scene,rearCam);renderer.setRenderTarget(null);rainL.visible=sv;}
+  if(!P.foot&&!V3.ride&&(P.mirF=(P.mirF||0)+1)%2===0){const sv=rainL.visible;renderer.setRenderTarget(mirRT);renderer.render(scene,rearCam);renderer.setRenderTarget(null);rainL.visible=sv;}
   if(window.spinWheels)spinWheels(dt);animOwnBike(dt);
   cullTileExtras(camera);
   renderFrame(night);

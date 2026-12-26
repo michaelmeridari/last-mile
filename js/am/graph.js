@@ -93,6 +93,28 @@ function findRoute(from,to){
   let dist2=0;for(const g of segs)dist2+=Math.abs(g.s1-g.s0);
   return{dist:dist2,time:bestEnd,segs};
 }
+/* the same, the legal way, for a motorway or a dual carriageway: from.dir is which way you're already going along the road (1 up it, -1 back down) and
+   to.dir which way you have to be going when you arrive. Nobody turns round on the spot, and a slip road only leads on to, or off, the side it's on.
+   It goes by stretch of road and direction rather than by junction, so it can come through a junction twice, which is what turning round properly is. */
+const bigRoad=r=>r.cls==='motorway'||r.cls==='dual';
+const edgeHead=(e,d,end)=>{const p=roadPointAt(e.r,(d>0)===end?e.s1-.5:e.s0+.5);return[p.tx*d,p.tz*d];};
+function findRouteLegal(from,to){if(!from||!to)return null;
+  const M=GEDGES.length*2,dist=new Float64Array(M).fill(Infinity),prev=new Int32Array(M).fill(-1),heap=[],id=(e,d)=>e.id*2+(d>0?1:0);
+  const push=(k,c,via)=>{if(c<dist[k]){dist[k]=c;prev[k]=via;heap.push([c,k]);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p;}}};
+  const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m;}}return top;};
+  /* the cost of a state is up to the END of its stretch */
+  const E=from.e,sp=E.len/E.time,T=to.e,tsp=T.len/T.time,ok=d=>!to.dir||to.dir===d;
+  for(const d of[1,-1]){if(from.dir&&from.dir!==d||!(d>0?E.fwd:E.bwd))continue;const ahead=(to.s-from.s)*d;if(T===E&&ahead>=0&&ok(d))return{dist:ahead,time:ahead/sp,segs:[{r:E.r,s0:from.s,s1:to.s}]};push(id(E,d),(d>0?E.s1-from.s:from.s-E.s0)/sp,-2);}
+  let best=Infinity,end=null;
+  while(heap.length){const[c,k]=pop();if(c>dist[k])continue;if(c>=best)break;const e=GEDGES[k>>1],d=k&1?1:-1,n=d>0?e.b:e.a;
+    for(const o of n.out)for(const q of[1,-1]){const back=o===e&&q!==d;if(back&&bigRoad(o.r)||(q>0?o.a!==n||!o.fwd:o.b!==n||!o.bwd))continue;
+      if(o.r!==e.r&&(o.r.cls==='slip'&&bigRoad(e.r)||e.r.cls==='slip'&&bigRoad(o.r))){const u=edgeHead(e,d,true),v=edgeHead(o,q,false);if(u[0]*v[0]+u[1]*v[1]<.2)continue;}
+      if(o.r===e.r&&q!==d&&bigRoad(o.r))continue;
+      if(o===T&&ok(q)){const t=c+(q>0?to.s-T.s0:T.s1-to.s)/tsp;if(t<best){best=t;end=[k,q];}}
+      push(id(o,q),c+o.time+(back?30:0),k);}}
+  if(!end)return null;const segs=[{r:T.r,s0:end[1]>0?T.s0:T.s1,s1:to.s}];let k=end[0],g=0;
+  while(k>=0&&g++<M){const e=GEDGES[k>>1],d=k&1,v=prev[k];segs.push({r:e.r,s0:v===-2?from.s:d?e.s0:e.s1,s1:d?e.s1:e.s0});k=v;}segs.reverse();
+  let D=0;for(const s of segs)D+=Math.abs(s.s1-s.s0);return{dist:D,time:best,segs};}
 /* a route as a list of points, every ~stepped metres */
 function routePoints(rt,step){const out=[];for(const g of rt.segs){const n=Math.max(1,Math.ceil(Math.abs(g.s1-g.s0)/step));
   for(let k=0;k<=n;k++){const p=roadPointAt(g.r,lerp(g.s0,g.s1,k/n));out.push([p.x,p.z]);}}return out;}

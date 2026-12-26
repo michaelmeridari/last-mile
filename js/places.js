@@ -103,7 +103,10 @@ function locateMain(x,z){let b=null,bd=1e12;for(const r of mainRoads()){const q=
   return b&&{e:edgeAt(b.r,b.s),s:b.s,d:Math.sqrt(bd)};}
 const _dm2=new Map();
 /* {rt, from, gap}: gap is how far the destination is from where the route stops, when that's worth mentioning */
-function routeFor(from,dest,x,z){let rt=findRoute(from,destLoc(dest));if(rt||!from)return{rt,from,gap:0};
+function legalWay(from,dest){if(!from||P.foot)return null;const to=destLoc(dest);if(!to)return null;const S=typeof RESTS==='undefined'?null:RESTS.find(S=>S.big&&(S.way===dest||S.fuel&&S.fuel===dest.name)),r=from.e.r;let dir=0;
+  if(bigRoad(r)&&from.d<16){const p=roadPointAt(r,from.s);dir=-Math.sin(P.yaw)*p.tx-Math.cos(P.yaw)*p.tz>=0?1:-1;}
+  if(!dir&&!S)return null;return findRouteLegal({...from,dir},S?{...to,dir:S.e}:to);}
+function routeFor(from,dest,x,z){let rt=legalWay(from,dest)||findRoute(from,destLoc(dest));if(rt||!from)return{rt,from,gap:0};
   if(!_dm2.has(dest))_dm2.set(dest,locateMain(dest.x,dest.z));const a=locateMain(x,z),b=_dm2.get(dest),l=destLoc(dest);
   for(const[f,t]of[[from,b],[a,l],[a,b]])if(f&&t&&(rt=findRoute(f,t)))return{rt,from:f,gap:t===b?b.d:0};
   return{rt:null,from,gap:0};}
