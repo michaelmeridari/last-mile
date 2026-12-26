@@ -93,7 +93,8 @@ function nyFolk(S,g){const r=mulberry(SQUARES.indexOf(S)*77+9),Q=NYP[S.k],hal=S.
   /* what's in raised hands: the end of a sparkler, a gourd with a light in it */const sp=[],gl=[];for(const p of L){if(p.role==='spark')sp.push({p:nyHand(p,.545),r:p});if(p.role==='lift')gl.push({p:nyHand(p,.70),r:p,c:S.k==='lan'?0xff7a40:0xffa040});if(p.role==='pop')p.tip=nyHand(p,.56);}
   return{L,C,G,sp,gl};}
 /* where something in the right hand gets to when the arm's up (pose 7 in js/people.js, holding still) */
-function nyHand(p,y){let q=[.214,y,0];const rx=(o,a)=>{const c=Math.cos(a),s=Math.sin(a),Y=q[1]-o[1],Z=q[2]-o[2];q=[q[0],o[1]+Y*c-Z*s,o[2]+Y*s+Z*c];},w=p.va.w;rx([0,1.13,0],.35);rx([0,1.385,0],2.25);{const a=-.10,X=q[0]-.185*w,Y=q[1]-1.385,c=Math.cos(a),s=Math.sin(a);q=[.185*w+X*c-Y*s,1.385+X*s+Y*c,q[2]];}const k=p.size*p.va.s,c=Math.cos(p.yaw),s=Math.sin(p.yaw);return[p.x+(q[0]*c+q[2]*s)*k,q[1]*k,p.z+(-q[0]*s+q[2]*c)*k];}
+function nyHand(p,y){let q=[.214,y,0];const rx=(o,a)=>{const c=Math.cos(a),s=Math.sin(a),Y=q[1]-o[1],Z=q[2]-o[2];q=[q[0],o[1]+Y*c-Z*s,o[2]+Y*s+Z*c];},w=p.va.w;rx([0,1.13,0],.35);rx([0,1.385,0],2.25);{const a=-.10,X=q[0]-.185*w,Y=q[1]-1.385,c=Math.cos(a),s=Math.sin(a);q=[.185*w+X*c-Y*s,1.385+X*s+Y*c,q[2]];}if(p.fk)q[0]+=(p.fk.body[1]%1-.5)*.044;   /* broader or narrower shoulders: folk.js */
+  const k=p.size*p.va.s,c=Math.cos(p.yaw),s=Math.sin(p.yaw);return[p.x+(q[0]*c+q[2]*s)*k,q[1]*k,p.z+(-q[0]*s+q[2]*c)*k];}
 /* [pose, whether they've got the thing in their hand] */
 function nyPose(p,t,T){const R=p.role,on=t>-3&&t<13||t>T-15&&t<T+9,w=t>-10&&t<T+20;if(R==='sleep')return[10.45,0];if(R==='row')return[t>-60&&t<T+30?8:0,0];if(R==='hug')return[t>.4+p.phase*.3&&t<24||t>T-2&&t<T+18?8.6:w?9:p.idle===1?0:p.idle,0];
   if(R==='spark')return[t>-20&&t<T+4?7:w?9:0,t>-20&&t<T+4?1:0];if(R==='lift')return[t>-1&&t<T?7:w?9:0,t>-1&&t<T?1:0];if(R==='pop'){const q=nyPops(p,T).some(a=>t>a-2.5&&t<a+3);return[q?7:on?6:w?9:p.idle,q?1:0];}
