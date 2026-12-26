@@ -158,8 +158,6 @@ NVPLANS.obertrab=()=>{const W=[11,0],BD=[4,0xb08a5c],SL=[2,0x74706a],T=[8,0xdfe6
       boxB(p,7.56,-1.9,8.0,1.4,0,1.25,new THREE.Color(0x93704c),11.7,11.7,11.7,.37);p.box(7.54,1.25,-1.95,8.06,1.42,1.45,NVH.snow);HX.solid.push([7.5,8.0,-1.9,1.4]);
       /* steps off the terrace, to the yard and to the garage */
       for(const s of[-1,1])p.box(Math.min(s*7.8,s*8.35),-.5,s<0?6.65:6.3,Math.max(s*7.8,s*8.35),-.02,8.2,0x8a857b);
-      /* the name of the place */
-      {const S=signBoard('OBERTRAB  there is no Untertrab','#fbf2da','#4a2c1c',4.2,.40,0,[]);S.position.set(0,3.02,6.97);B.g.add(S);}
       HX.yard=[[-14.0,-9.0,-3.5,10.5]];HX.sale=[-6.2,13.0,-.35];HX.plate=[7.54,1.62,-2.42,Math.PI/2];HX.lamps.push([-7.4,2.5,5.42],[-1.35,2.5,5.42],[2.85,2.5,5.42],[7.2,2.5,5.42]);
       nvLights(B,[[-8.45,5.05,7.68],[-4.2,6.85,7.68],[0,8.42,7.68],[4.2,6.85,7.68],[8.45,5.05,7.68]],.0);nvLights(B,[[-13.6,2.4,-3.55],[-9.4,2.4,-3.55]],.05);nvLights(B,[[-7.6,2.72,6.96],[-2.6,2.72,6.96],[2.6,2.72,6.96],[7.6,2.72,6.96]],.10);
       for(const[x,z]of[[-8.4,10.6],[8.4,10.4]]){for(let k=0;k<4;k++)p.tube([x,.25+k*.55,z],[x,1.15+k*.55,z],.72-k*.16,.06,9,k%2?0x2f4a36:0x36543c);p.tube([x,0,z],[x,.4,z],.08,.08,6,0x4a3020);p.tube([x,2.55,z],[x,2.8,z],.10,.02,7,NVH.snow);const L=[];for(let k=0;k<=22;k++){const a=k*1.1,y=.45+k*.10,R=.74-k*.03;L.push([x+Math.cos(a)*R,y,z+Math.sin(a)*R]);}nvLights(B,L,.0);HX.solid.push([x-.3,x+.3,z-.3,z+.3]);}

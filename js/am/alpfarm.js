@@ -10,8 +10,8 @@
 const AF=(()=>{const l=Math.hypot(.342,.94),ox=.342/l,oz=.94/l,x=16880,z=-28078,rx=oz,rz=-ox;return{k:'alp',x,z,y:223.9,ox,oz,rx,rz,rot:Math.atan2(ox,oz),ok:false,
   W:(a,b)=>[x+a*rx+b*ox,z+a*rz+b*oz],L:(X,Z)=>{X-=x;Z-=z;return[X*rx+Z*rz,X*ox+Z*oz];},
   yard:[-26,24,-14,17],pad:[26,58,-24,12],barn:[0,19,-22,-14],house:[-16,-4.5],gate:[-6.2,-2.4],
-  /* the alpacas' field, below the yard, in front of the view; the shearing shed at the top of it (its middle); a shelter; and Vroni's own little house */
-  alp:[-6,23,23.7,40.5],shed:[9,20.8],shy:-.55,hut:[18.6,22.2,31,36.4],stock:[17.6,8.4],
+  /* the alpacas' field, below the yard, in front of the view; the shearing shed at the top of it (its middle); a shelter */
+  alp:[-6,23,23.7,40.5],shed:[9,20.8],shy:-.55,hut:[18.6,22.2,31,36.4],
   P:{x:16858,z:-28292,y:241.55,r:3.7},c:[16920,-28195],r:216};})();
 /* its house is a home like any other (js/homes.js; the plan is in js/obhome.js). The very last in the list of them */
 const OBHOME={k:'obertrab',b:'obertrab',lv:0,nv:1,name:'Obertrab',where:'West of the N3',price:21500,wall:0,about:'A farmhouse chalet at the end of its own lane, with an open fire, a tiled stove, a bedroom looking down the valley, four Haflingers in the yard, eight alpacas and a hot spring in the wood. There is no Untertrab'};
