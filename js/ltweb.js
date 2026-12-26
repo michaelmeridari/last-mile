@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['26 December','Hats off in the kayak','Paddlers wear the helmet instead of the cap now, not both, and bags come off for the karts and the park rides. Your collar is no longer the first thing you see when you look down.'],
   ['26 December','The mirror does faces now','Jaws, noses, eyebrows, freckles, how tall, how round. It\'s all on sliders at any town hall, it\'s free, and there\'s an undo. If you like the one you\'ve got, it\'s staying exactly where it is.'],
   ['26 December','You\'ve changed','Couriers have been given the same attention as everybody else. Same clothes, same hair, better shoulders. The mirror at the town hall will want a word about your face soon.'],
   ['26 December','New faces about','Everybody in all six countries has been given a face of their own, and a shape to go with it. Cardigans, dungarees and long coats are in. If somebody looks familiar, you\'ve probably met. Couriers are next.'],

@@ -254,6 +254,8 @@ let bubbleG=null;
 function courierKit(look,col,fp){skinTo(look[12]);const G={};for(const k of['upper','fore','thigh','shin','boot','pelvis','torso','mitt'])G[k]=courierGeo(k,look);const H=HELMETS[look[4]];G.lid=helmetGeo(look[4],col);
   if(!fp){G.face=headGeo(look,col,look[8]&&!CAPS[look[8]].bare?'cap':'bare');G.shut=headGeo(look,col,'shut');if(H.shape==='open')G.under=headGeo(look,col,'lid');
     else G.under=headGeo(look,col,'tails');G.neck=neckGeo(look);G.sleeve=neckGeo(look,true);}
+  /* the lining of your own collar is all you'd see if it were bright, so in first person it's the colour of the neck warmer */
+  if(fp){const p=G.torso.attributes.position,q=G.torso.attributes.color;for(let i=0;i<p.count;i++)if(p.getY(i)>.36&&q.getX(i)>.45&&q.getZ(i)<.3&&Math.hypot(p.getX(i),p.getZ(i))<.13)q.setXYZ(i,.10,.11,.15);}
   G.body=cbBody(look,G,fp);cbSizes(G,look,fp);const mat=cbMat(look);skinTo(LOOK[12]);bulkKit(G,look);return{G,mat,capC:col,look:look.slice(),open:H.shape==='open',bubble:!!H.bubble,dispose(){for(const k in G)if(G[k])G[k].dispose();mat.dispose();for(const k in this.parts||{})this.parts[k].dispose();}};}
 /* what's on your back belongs to the kit, since it's strapped round whoever's wearing it */
 const bagGeo=kit=>kit.G.bag||(kit.G.bag=cbBag(courierGeo('bag',[kit.look[0],0,0,0,0,0,0,0,0,0,0,kit.look[11]||0]),kit.look));
@@ -281,7 +283,7 @@ function makeCourier(o){
   const kit=o.kit,g=new THREE.Group(),M=k=>{const m=new THREE.Mesh(kit.G[k],courierMat);m.frustumCulled=false;m.userData.k=k;g.add(m);return m;};
   const c={g,fp:!!o.fp,torso:M('torso'),pelvis:M('pelvis'),ua:[M('upper'),M('upper')],fa:[M('fore'),M('fore')],th:[M('thigh'),M('thigh')],sh:[M('shin'),M('shin')],boot:[M('boot'),M('boot')],mitt:[M('mitt'),M('mitt')],down:0,wv:0,seed:o.fp?0:(o.seed||0)*3.7+2,W:.180,Y:.394};
   /* looking down at yourself: a neck warmer fills the collar, or you'd see down inside an empty jacket */
-  if(o.fp){c.snood=new THREE.Mesh(snoodG||(snoodG=snoodGeo()),courierMat);c.snood.frustumCulled=false;c.torso.add(c.snood);}
+  if(o.fp){c.snood=new THREE.Mesh(snoodG||(snoodG=snoodGeo()),courierMat);c.snood.frustumCulled=false;c.snood.scale.set(1.26,1.035,1.26);c.torso.add(c.snood);}
   if(!o.fp){const part=(k,mat,par)=>{const m=new THREE.Mesh(kit.G[k],mat);m.userData.k=k;par.add(m);return m;};
     if(o.bag!==false){c.bag=new THREE.Mesh(CB_NOG,courierMat);c.torso.add(c.bag);}c.head=new THREE.Group();c.head.rotation.order='YXZ';g.add(c.head);
     c.helmet=new THREE.Group();part('lid',helmMat,c.helmet);part('under',courierMat,c.helmet);c.bubble=new THREE.Mesh(bubbleG||(bubbleG=bubbleGeo()),bubbleMat);c.bubble.renderOrder=3;c.helmet.add(c.bubble);

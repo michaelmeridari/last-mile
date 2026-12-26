@@ -22,7 +22,7 @@ const DMHANDS={bar:[.16,.74,-.40],up:[.27,1.50,-.40],wheel:[.15,.82,-.42],pole:[
 function dmArms(c,k,u){const A=DMHANDS[k],B=DMHANDS.up,w=.03*Math.sin(FX.time.value*6+c.seed);for(const i of[0,1]){const s=i?1:-1,p=c.pole||(c.pole=_V(0,0,0));c.wr[i].set(s*lerp(A[0],B[0]+w,u),lerp(A[1]+(k==='pole'&&i?.14:0),B[1]+w,u),lerp(A[2],B[2],u));p.set(s*.8,-.5+.3*u,.5);c.mitt[i].visible=true;courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*(c.fp?1.12:1.05),ARM[1]*(c.fp?1.12:1.05),p,c.j));}}
 /* legs either side of something, feet on rests: for the horses */
 function dmAstride(c){courierSit(c);courierTrunk(c,0,.50,.04,-.02,0,0);for(const i of[0,1]){const s=i?1:-1;c.an[i].set(s*.33,.08,-.12);c.boot[i].rotation.set(.15,-s*.2,0,'YXZ');}c.skA=3;courierLegs(c,.9);}
-function dmPose(c,R,i,up){dmrdLetGo(c);if(R.pose)R.pose(c,i,up);else{courierSit(c);dmArms(c,R.hands||'bar',up||0);}}
+function dmPose(c,R,i,up){/* no bag on your back in a seat this size */c.rideT=performance.now();if(c.bag)c.bag.visible=false;dmrdLetGo(c);if(R.pose)R.pose(c,i,up);else{courierSit(c);dmArms(c,R.hands||'bar',up||0);}}
 /* where you'd get on, of all of them */
 function dmRideSpot(){if(!P.foot||P.inside||CINE.sit||DMR.land&&DMR.land.t<.4)return null;const x=dmLX(),z=dmLZ(),y=(FT.y||0)-DMP.Y;for(const R of DMP.rides){if(!R||!R.spot||Math.abs(x-R.x)>R.r||Math.abs(z-R.z)>R.r)continue;const s=R.spot(x,z,y);if(s)return Object.assign(s,{R});}return null;}
 

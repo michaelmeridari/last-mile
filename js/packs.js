@@ -46,4 +46,4 @@ const PACK_OFF=['hotel','club','cafe','cinema','pizza','townhall','inn'];
 function packIn(x,z){const s=shellAt(x,z);if(s&&PACK_OFF.includes(s.type))return true;for(const B of HBLD){if(B.dmx||B.k==='hall'||Math.abs(B.x-x)>30||Math.abs(B.z-z)>30||!B.levels||!B.levels[0]||!B.levels[0].ok)continue;const[u,v]=toLocal(B,x,z);if(B.levels.some(l=>l.ok&&l.ok(u,v)))return true;}return false;}
 const _pkT={};
 /* asked a few times a second rather than every frame: nobody takes a bag off faster than that */
-function packShow(c,who,x,z){if(!c||!c.bag)return;const q=_pkT[who]||(_pkT[who]={t:0,off:false}),n=performance.now();if(n-q.t>300||q.t===0){q.t=n;q.off=packIn(x,z);}c.bag.visible=!(q.off||c.sit||c.lie||packOf(c.kit.look).none||c.apron&&c.apron.visible);}
+function packShow(c,who,x,z){if(!c||!c.bag)return;const q=_pkT[who]||(_pkT[who]={t:0,off:false}),n=performance.now();if(n-q.t>300||q.t===0){q.t=n;q.off=packIn(x,z);}c.bag.visible=!(q.off||n-(c.rideT||-1e9)<400||c.sit||c.lie||packOf(c.kit.look).none||c.apron&&c.apron.visible);}

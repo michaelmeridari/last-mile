@@ -148,6 +148,7 @@ function tkHelmG(){if(_tkHG)return _tkHG;const p=new GB(),A=new THREE.Color(.90,
 /* put it on, or take it off again */
 function tkGear(c,on){if(!!c.tkOnn===on){if(on&&c.tkF!==c.kit.look[0]){c.tkF=c.kit.look[0];c.tkVest.geometry=tkVestG(c.tkF);}return;}c.tkOnn=on;
   if(on&&!c.tkVest){c.tkF=c.kit.look[0];c.tkVest=new THREE.Mesh(tkVestG(c.tkF),courierMat);c.tkVest.frustumCulled=false;c.torso.add(c.tkVest);if(c.head){c.tkLid=new THREE.Mesh(tkHelmG(),helmMat);c.tkLid.scale.setScalar(1.26);c.head.add(c.tkLid);}}
+  /* whatever cap you came in stays in the van: the same hair as goes under an open helmet */if(c.head){const G=c.kit.G,m=c.face.children[1],w=on?G.wetHead||(G.wetHead=headGeo(c.kit.look,c.kit.capC,'lid')):G.face;if(m.geometry!==w)m.geometry=w;}
   c.tkVest.visible=on;if(c.tkLid)c.tkLid.visible=on;if(c.bag)c.bag.visible=!on&&!packOf(c.kit.look).none;for(const L of[c.th,c.sh,c.boot])for(const m of L)m.visible=!on;c.pelvis.visible=!on;if(!on&&c.tkFs)for(const m of c.tkFs)m.visible=false;if(c.skirt&&c.skirt.m)c.skirt.m.visible=!on;}
 
 /* ---- how a paddle is held. st: {th, ps, y} eased towards where the stroke wants it ---- */
