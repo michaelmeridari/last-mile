@@ -97,8 +97,8 @@ function cbMat(look){const f=cbFace(look),V4=(...a)=>new THREE.Vector4(...a),k=C
     vert:FOLK_VARY+'varying vec3 vPC,vWN,vBr;attribute vec3 aR;attribute vec3 aC;uniform vec4 uF0,uF1,uF2,uF3,uHd;uniform vec3 uHr,uSk,uBr;uniform mat4 uT;',
     vertMain:'vD0=uF0;vD1=uF1;vD2=uF2;vMSm=uF3.x;vK=vec4(aC.x,aC.y,uF3.y,uF3.z);vHr=uHr;vSk=uSk;vR=aR;vPC=color;vBr=uF3.w>.5?uBr:uHr;if(aC.z>0.)transformed=mix(transformed,(uT*vec4(transformed,1.)).xyz,aC.z);vWN=mat3(modelMatrix)*objectNormal;',
     /* a limb that's been put away */vertEnd:'{float l=aC.y;if(l>.5&&l<1.5&&uHd.x>.5||l>2.5&&l<3.5&&uHd.y>.5||l>4.5&&l<8.5&&uHd.w>.5||aC.z<-.5&&(l<6.?uHd.z>.5&&uHd.z<1.5||uHd.z>2.5:uHd.z>1.5))gl_Position=vec4(2.,2.,2.,1.);}',
-    frag:ROOM_DECL+'varying vec3 vBr;'+FOLK_PAINT.replace('hr*.74+.005','vBr*.74+.005'),color:'diffuseColor.rgb=folkCol();',emissive:'{vec3 fn=folkN();if(!gl_FrontFacing)fn=-fn;normal=normalize((viewMatrix*vec4(fn,0.)).xyz);}'+BEAM_SOFT+ROOM_SOFT});m.userData.U=U;return m;}
-const cbSkinM=m=>{if(m.userData.s)return m.userData.s;const q=m.clone();q.onBeforeCompile=m.onBeforeCompile;q.customProgramCacheKey=()=>'cbodyS';q.skinning=true;m.userData.s=q;return q;};
+    frag:ROOM_DECL+'varying vec3 vBr;'+FOLK_PAINT.replace('hr*.74+.005','vBr*.74+.005'),color:'diffuseColor.rgb=folkCol();',emissive:'{vec3 fn=folkN();if(!gl_FrontFacing)fn=-fn;normal=normalize((viewMatrix*vec4(fn,0.)).xyz);}'+BEAM_SOFT+ROOM_SOFT});Object.defineProperty(m.userData,'U',{value:U});return m;}   /* hidden, or clone() would try to write it all down */
+const cbSkinM=m=>{if(m.userData.s)return m.userData.s;const q=m.clone();q.onBeforeCompile=m.onBeforeCompile;q.customProgramCacheKey=()=>'cbodyS';q.skinning=true;Object.defineProperty(m.userData,'s',{value:q});return q;};
 /* ---- on a courier ---- */
 const _cbQ=new THREE.Quaternion(),_cb0=new THREE.Vector3(),_cb1=new THREE.Vector3(),_cb2=new THREE.Vector3(),_cbM=new THREE.Matrix4();
 /* the rider and the walker share one paint, so only whichever's on show has a say in it */
