@@ -237,7 +237,9 @@ function afar(){const b=new Folk(),U=upper(TR.jacket,arm(1.12,1.2)),Lw=lower(leg
   b.s(1,q+11,25).on(()=>[1,0]);pkBox(b,-.262,.42,-.135,-.182,.68,.135,q+11);b.s(0,q+11,35).on(W_0);pkBox(b,-.125,1.0,.13,.125,1.40,.26,q+11);
   return b.build();}
 const MAKE={him:hairHim,her:hairHer,hats:()=>props(1),held:()=>props(2),mask:()=>props(3),far:afar};
-return FOLKS.K={geo(k){return FOLKS.G[k]||(FOLKS.G[k]=(MAKE[k]||(()=>dressed(k)))());},names:Object.keys(CUT).concat(Object.keys(MAKE))};}
+return FOLKS.K={geo(k){return FOLKS.G[k]||(FOLKS.G[k]=(MAKE[k]||(()=>dressed(k)))());},names:Object.keys(CUT).concat(Object.keys(MAKE)),
+  /* the tools, for the couriers' bodies (cbody.js) */
+  T:{ss,g2,mix,loft,upper,lower,arm,leg,mir,TR,PEL,HEAD,HC,ray,sph,skin,grad,HAZ,HEL,shell,HAIR,lineM,lineF,VS,armB,armX,hipY,hipX,Folk}};}
 
 /* made one a frame while the loading screen is up (main.js), since some of them take long enough to be felt. True while there's still one to make */
 let _fkW=0;function folkWarm(){const K=folkKit(),n=K.names[_fkW];if(!n)return false;K.geo(n);return++_fkW<K.names.length;}
