@@ -91,7 +91,7 @@ function updatePolice(dt,live){
   }
   patrolFor('me',POL.car,dt);for(const[id,m]of COOP.mates)patrolFor(id,m.s.pol,dt);for(const id of POLCARS.keys())if(id!=='me'&&!COOP.mates.has(id))patrolFor(id,null,dt);
   if(audio&&audio.L){let c=POL.car;if(!c||!c.on)for(const m of COOP.mates.values())if(m.s.pol&&m.s.pol.on)c=m.s.pol;const e=POL.eng||(POL.eng=ambLoop('police-siren',true)),t=audio.ac.currentTime;if(e){const on=live&&c&&c.on&&!(c===POL.car&&POL.st!=='chase');if(c)setPos(e.pan,c.x,c.y+1.5,c.z);e.g.gain.setTargetAtTime(on?.55:0,t,.25);}}
-  SIGS.paint();
+  polParkTick();SIGS.paint();
 }
 /* you got away, so it comes through the letterbox instead */
 function byPost(){const f=fineOf()+120;polCharge(f,'Failing to stop');endStop();}
