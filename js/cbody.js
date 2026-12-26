@@ -9,20 +9,29 @@
 const CB_PARTS=new Set(['upper','fore','thigh','shin','pelvis','torso']);
 const CB_NOG=(()=>{const g=new THREE.BufferGeometry();for(const k of['position','normal','color'])g.setAttribute(k,new THREE.Float32BufferAttribute([0,0,0],3));g.setIndex([0,0,0]);return g;})();
 /* ---- who somebody is: the dials of a face, 0 to 1, and of a body ---- */
-const CB_HIS={jaw:.66,chin:.55,cheek:.42,nose:.52,nw:.50,eyes:.52,bh:.45,bt:.62,lips:.22,age:.18,tilt:.48,smile:.84},CB_HERS={jaw:.26,chin:.40,cheek:.62,nose:.32,nw:.36,eyes:.76,bh:.62,bt:.36,lips:.70,age:0,tilt:.36,smile:.90};
-function cbFace(look){return look[0]===1?CB_HERS:CB_HIS;}
-const cbShape=look=>look[0]===1?{belly:0,hips:.75,bust:.7}:{belly:.04,hips:0,bust:0};
+/* the dials (faces.js) to what the paint and the modelling take. The ends of each are as far as it goes without something else giving: a chin
+   into a collar, a nose through goggles, a tummy out of a jacket */
+const CB_LIM={jaw:[.05,.98],chin:[.10,.90],cheek:[.12,.88],nose:[.10,.94],nw:[.08,.92],eyes:[.22,.90],bt:[.10,.95],bh:[.08,.95],smile:[.22,1],age:[0,1]};
+function cbFace(look){const D=dialsOf(look);if(D.f)return D.f;const f=D.f={fw:(D.fw-.5)*2,es:(D.es-.5)*.0076,et:(D.et-.5)*.46,mw:lerp(.86,1.22,D.mw),fr:D.fr,st:D.st,lips:look[0]===1?.70:.22,tilt:look[0]===1?.36:.48};for(const k in CB_LIM)f[k]=lerp(CB_LIM[k][0],CB_LIM[k][1],D[k]);return f;}
+/* sx: how much further out the shoulders are, each */
+function cbShape(look){const D=dialsOf(look);return D.s||(D.s={belly:D.tum*.95,hips:lerp(-.35,1.35,D.hip),bust:look[0]===1?.7:0,sx:(D.sh-.5)*.044});}
+const cbTall=look=>BUILDS[look[0]].h*(1+(dialsOf(look).ht-.5)*.09);
+function cbBulk(look){const D=dialsOf(look);if(D.b)return D.b;const t=clamp((D.wt-.5)*4,-2,2),q=BULKS[t<0?1:2],m=Math.abs(t),B={n:''};for(const k of['a','b','d','h'])B[k]=1+(q[k]-1)*m;return D.b=Math.abs(t)<.01?BULKS[0]:B;}
+/* the clothes of a look, without the person: what has to be made again when it changes, and what doesn't */
+const cbFig=look=>{const D=dialsOf(look);return D.g||(D.g=[D.wt,D.sh,D.tum,D.hip].map(v=>v.toFixed(2)).join());};
+const cbCloth=look=>look.slice(0,14).join()+'/'+look[15];
 /* ---- the surface ----
    For each sort of body, how far out the clothes are at every height and angle, looked up from a table */
 const _cbS=new Map();
-function cbSurf(look){const f=look[0],w=look[14]||0,id=f+'/'+w;let S=_cbS.get(id);if(S)return S;
-  const T=folkKit().T,{mix,ss}=T,B=BULKS[w]||BULKS[0],fem=f===1,TT=T.TR.jacket.map(r=>r.slice()).filter(r=>r[0]>.86);TT.unshift([.893,.170,.139,.143],[.905,.182,.148,.150]);TT.splice(2,1);
+function cbSurf(look){const S=Object.create(cbSurf0(look[0],cbBulk(look)));S.sh=cbShape(look);S.sx=S.sx0+S.sh.sx;return S;}
+function cbSurf0(f,B){const id=f+'/'+B.a.toFixed(4);let S=_cbS.get(id);if(S)return S;if(_cbS.size>14)_cbS.clear();
+  const T=folkKit().T,{mix,ss}=T,fem=f===1,TT=T.TR.jacket.map(r=>r.slice()).filter(r=>r[0]>.86);TT.unshift([.893,.170,.139,.143],[.905,.182,.148,.150]);TT.splice(2,1);
   for(const r of TT){const q=ss(1.42,1.30,r[0]);r[1]*=(1+.045*q)*B.b;r[2]*=(1+.09*q)*B.d;r[3]*=(1+.07*q)*B.d;}
   const U=T.upper(TT,T.arm((fem?.90:1)*1.12*1.09*B.a,(fem?.92:1)*1.24*1.12*B.a)),L=T.lower(T.leg((fem?.93:.98)*1.07*1.11*B.a,.92*1.08*1.10*B.a)),NA=72;
   /* rays out from (cx,0) through F, no further than r0+cap */
   const grid=(F,cx,y0,y1,ny,r0,cap)=>{const D=new Float32Array((ny+1)*NA);for(let j=0;j<=ny;j++){const y=mix(y0,y1,j/ny),lim=r0(y)+cap(y);for(let i=0;i<NA;i++){const a=i/NA*6.283185,c=Math.cos(a),s=Math.sin(a);let r=0;for(let k=0;k<26&&r<lim;k++){const d=F(cx+c*r,y,s*r);if(d>-2e-4)break;r+=Math.max(-d*.72,.0004);}D[j*NA+i]=r>=lim?r0(y)*.95:r;}}
     return(y,a)=>{const v=Math.max(0,Math.min(ny-1e-4,(y-y0)/(y1-y0)*ny)),j=v|0,q=v-j,u=((a/6.283185)%1+1)%1*NA,i=u|0,p=u-i,k=(i+1)%NA,b=i%NA,A=D[j*NA+b],E=D[j*NA+k],G=D[(j+1)*NA+b],H=D[(j+1)*NA+k];return(A*(1-p)+E*p)*(1-q)+(G*(1-p)+H*p)*q;};};
-  S={f,B,U,L,SY:1.0235+BUILDS[f].shy,sx:BUILDS[f].sho*B.b-.185,sh:cbShape(look),
+  S={f,B,U,L,SY:1.0235+BUILDS[f].shy,sx0:BUILDS[f].sho*B.b-.185,
     trunk:grid(U.ft,0,.893,1.485,64,y=>U.T.at(0,Math.max(.893,Math.min(1.485,y))),y=>y>1.33?.09:.05),
     sleeve:grid((x,y,z)=>U.fa(1)(x,y,z),0,.902,1.4075,56,()=>.056*B.a,()=>.045),   /* set below: round its own axis */
     thigh:grid(L.f,.0905,.040,.985,72,y=>Math.max(.03,L.L.at(0,Math.max(.04,Math.min(1,y)))),()=>.040),
@@ -79,25 +88,27 @@ function cbBody(look,G,fp){const S=cbSurf(look),{ss,armB,armX,hipY,hipX,mix}=fol
     const ix=g.index.array,fl=leg&&side<0,lo=k==='upper'?-.3005:k==='thigh'?-.4505:-9,hi=k==='fore'||k==='shin'?.0005:9,out=i=>{const y=p[i*3+1];return y<lo||y>hi;};for(let v=0;v<ix.length;v+=3)if((arm||leg)&&out(ix[v])&&out(ix[v+1])&&out(ix[v+2]));else fl?I.push(o+ix[v],o+ix[v+2],o+ix[v+1]):I.push(o+ix[v],o+ix[v+1],o+ix[v+2]);}
   const g=new THREE.BufferGeometry(),F=(a,s)=>new THREE.Float32BufferAttribute(a,s);g.setAttribute('position',F(P,3));g.setAttribute('normal',F(N,3));g.setAttribute('color',F(C,3));g.setAttribute('aR',F(R,3));g.setAttribute('aC',F(K,3));g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(SI,4));g.setAttribute('skinWeight',F(SW,4));g.setIndex(I);return g;}
 /* the joints as they stand when nothing's going on, the other way about */
-const _cbI=new Map();function cbInv(look){const f=look[0],w=look[14]||0,id=f+'/'+w;let L=_cbI.get(id);if(L)return L;const SY=1.0235+BUILDS[f].shy,W=BUILDS[f].sho*bulkOf(look).b,J={};for(const k of CB_J)J[k]=new THREE.Object3D();J.pelvis.position.set(0,1.0035,0);J.torso.position.set(0,1.0235,0);
+const _cbI=new Map();function cbInv(look){const f=look[0],W=BUILDS[f].sho*bulkOf(look).b+cbShape(look).sx,id=f+'/'+W.toFixed(4);let L=_cbI.get(id);if(L)return L;if(_cbI.size>60)_cbI.clear();const SY=1.0235+BUILDS[f].shy,J={};for(const k of CB_J)J[k]=new THREE.Object3D();J.pelvis.position.set(0,1.0035,0);J.torso.position.set(0,1.0235,0);
   for(const i of[0,1]){const s=i?1:-1,A=_V(s*W,SY,.002),E=_V(s*(W+.021),SY-.2993,.002),H=_V(s*.088,.9885,0),K=_V(s*.0895,.5385,-.002);layLimb(J['ua'+i],A,E,ARM[0],FWD);layLimb(J['fa'+i],E,_V(s*(W+.029),SY-.2993-.2619,0),ARM[1],FWD);layLimb(J['th'+i],H,K,LEG[0],FWD);layLimb(J['sh'+i],K,_V(s*.0905,.10,.004),LEG[1],FWD);J['th'+i].scale.x=J['sh'+i].scale.x=s;}
   L=CB_J.map(k=>{J[k].updateMatrix();return J[k].matrix.clone().invert();});_cbI.set(id,L);return L;}
 /* hands and boots a little bigger, to go with the rest. In first person the hands stay as they were: they're holding things */
 function cbSizes(G,look,fp){G.boot.scale(1.20,1,1.09);if(!fp)G.mitt.scale(1.14,1.03,1.14);G.lid=G.lid.scale(...cbLid(look));if(G.neck){G.neck.scale(1.12,1,1.10);G.sleeve.scale(1.20,1,1.18);}}
 const cbLid=look=>HELMETS[look[4]].shape==='open'?[1.235,1.22,1.235]:[1.17,1.15,1.17];
-function cbBag(g,f,w){const look=[f,0,0,0,0,0,0,0,0,0,0,0,0,0,w],S=cbSurf(look),lay=cbLay(S,'bag',look),p=g.attributes.position,n=g.attributes.normal,fn=q=>{const far=q[2]>.128,a=lay([q[0]/S.B.b,q[1],q[2]/S.B.d]),b=cbPush(a,0,{...S.sh,bust:0},S.sx);return far?[q[0]*S.B.b,q[1],q[2]*S.B.d+.022]:[b[0],q[1]>.40?q[1]+.012:S.low(b[1])-1.0235,b[2]];};
+function cbBag(g,look){const S=cbSurf(look),lay=cbLay(S,'bag',look),p=g.attributes.position,n=g.attributes.normal,fn=q=>{const far=q[2]>.128,a=lay([q[0]/S.B.b,q[1],q[2]/S.B.d]),b=cbPush(a,0,{...S.sh,bust:0},S.sx);return far?[q[0]*S.B.b,q[1],q[2]*S.B.d+.022]:[b[0],q[1]>.40?q[1]+.012:S.low(b[1])-1.0235,b[2]];};
   for(let i=0;i<p.count;i++){const[a,b]=cbNrm(fn,[p.getX(i),p.getY(i),p.getZ(i)],[n.getX(i),n.getY(i),n.getZ(i)],.002);p.setXYZ(i,...a);n.setXYZ(i,...b);}return g;}
 /* something made to go over the old trunk (an apron, a life jacket), let out to go over this one. Gives the geometry back */
-function cbWear(g,f){const S=cbSurf([f]),lay=cbLay(S,'bag',[f,0,0]),p=g.attributes.position,n=g.attributes.normal,fn=q=>{const y=Math.max(-.04,q[1]),b=cbPush(lay([q[0],y,q[2]]),0,S.sh,S.sx),k=1+.10*Math.min(1,Math.max(0,-.04-q[1])/.3);return[b[0]*k,(y>.40?y:S.low(b[1])-1.0235)+q[1]-y,b[2]*k-.004];};
+function cbWear(g,f,look){look=look||[f,0,0];const S=cbSurf(look),lay=cbLay(S,'bag',[f,0,0]),p=g.attributes.position,n=g.attributes.normal,fn=q=>{const y=Math.max(-.04,q[1]),b=cbPush(lay([q[0],y,q[2]]),0,S.sh,S.sx),k=1+.10*Math.min(1,Math.max(0,-.04-q[1])/.3);return[b[0]*k,(y>.40?y:S.low(b[1])-1.0235)+q[1]-y,b[2]*k-.004];};
   for(let i=0;i<p.count;i++){const[a,b]=cbNrm(fn,[p.getX(i),p.getY(i),p.getZ(i)],[n.getX(i),n.getY(i),n.getZ(i)],.002);p.setXYZ(i,...a);n.setXYZ(i,...b);}return g;}
-/* ---- paint ---- */
-function cbMat(look){const f=cbFace(look),V4=(...a)=>new THREE.Vector4(...a),k=CUTS[look[5]].k,fem=look[0]===1,st=k==='shaved'?0:k==='buzz'||k==='afro'?9:fem?6:1,e=look[9],sk=C_SKIN.clone(),hr=new THREE.Color(HUES[look[6]].c),w=HUES[look[6]].w;
-  const U={uF0:{value:V4(f.jaw,f.chin,f.cheek,f.nose)},uF1:{value:V4(f.nw,f.eyes,f.bh,f.bt)},uF2:{value:V4(f.lips,f.age,[0,2,3,1][e]||0,f.tilt)},uF3:{value:V4(f.smile,0,st+(look[7]===1?100:f.fr?200:0),w?1:0)},uHr:{value:hr},uBr:{value:new THREE.Color(w||0)},uSk:{value:sk},uHd:{value:V4(0,0,0,0)},uT:{value:new THREE.Matrix4()}};
+/* ---- paint ----
+   The townspeople's face, with a few more things that move: how far apart and how tilted the eyes are, the width of the mouth, and stubble and freckles by degrees */
+let _cbP='';function CB_PAINT(){if(_cbP)return _cbP;let s=FOLK_PAINT;for(const[a,b]of[['hr*.74+.005','vBr*.74+.005'],['fkB(s-.0325,.022)','fkB(s-.0325-uX.x,.022)'],['ex=(s-.0325)/wx,ey=y-.0030','ex=(s-.0325-uX.x)/wx,ey=y-.0030-(s-.0325-uX.x)*uX.z'],['ix=q.x-sg*.0318','ix=q.x-sg*(.0318+uX.x)'],['u=(s-.0130)/.0400','u=(s-.0130-uX.x)/.0400'],['(age>.5?.2:.5)),mx','(age>.5?.2:.5))*uX.y,mx'],['ag*=.42;','ag*=.80;'],['if(wh>99.&&wh<199.)','if(uX.w>.01)'],['(.34+.30*vn(','uX.w*(.34+.30*vn('],['if(wh>199.)','if(uFr>.01)'],['.60*f*fr','(.25+.55*uFr)*f*fr'],['smoothstep(.76,.86,vn(q.xy*440.+7.))','smoothstep(.90-.14*uFr,.95-.11*uFr,vn(q.xy*620.+q.z*90.+7.))']]){if(!s.includes(a))throw new Error('cbody: folkpaint has changed: '+a);s=s.replace(a,b);}return _cbP=s;}
+function cbDial(U,look){const f=cbFace(look),k=CUTS[look[5]].k,h=HUES[look[6]],q=SKINS[look[12]]||SKINS[0],st=k==='shaved'?0:k==='buzz'||k==='afro'?9:look[0]===1?6:1;U.uF0.value.set(f.jaw,f.chin,f.cheek,f.nose);U.uF1.value.set(f.nw,f.eyes,f.bh,f.bt);U.uF2.value.set(f.lips,f.age,[0,2,3,1][look[9]]||0,f.tilt);U.uF3.value.set(f.smile,U.uF3.value.y,st,h.w?1:0);U.uX.value.set(f.es,f.mw,f.et,f.st);U.uFr.value=f.fr;U.uHr.value.set(h.c);U.uBr.value.set(h.w||0);U.uSk.value.setRGB(q[1],q[2],q[3]);}
+function cbMat(look){const V=()=>({value:new THREE.Vector4()}),C=()=>({value:new THREE.Color()}),U={uF0:V(),uF1:V(),uF2:V(),uF3:V(),uHd:V(),uX:V(),uFr:{value:0},uHr:C(),uBr:C(),uSk:C(),uT:{value:new THREE.Matrix4()}};cbDial(U,look);U.uHd.value.set(0,0,0,0);U.uF3.value.y=0;
   const m=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x161616,shininess:16,side:THREE.DoubleSide}),{key:'cbody',beam:false,noFlip:true,uniforms:{...ROOMLIT,...U},
     vert:FOLK_VARY+'varying vec3 vPC,vWN,vBr;attribute vec3 aR;attribute vec3 aC;uniform vec4 uF0,uF1,uF2,uF3,uHd;uniform vec3 uHr,uSk,uBr;uniform mat4 uT;',
     vertMain:'vD0=uF0;vD1=uF1;vD2=uF2;vMSm=uF3.x;vK=vec4(aC.x,aC.y,uF3.y,uF3.z);vHr=uHr;vSk=uSk;vR=aR;vPC=color;vBr=uF3.w>.5?uBr:uHr;if(aC.z>0.)transformed=mix(transformed,(uT*vec4(transformed,1.)).xyz,aC.z);vWN=mat3(modelMatrix)*objectNormal;',
     /* a limb that's been put away */vertEnd:'{float l=aC.y;if(l>.5&&l<1.5&&uHd.x>.5||l>2.5&&l<3.5&&uHd.y>.5||l>4.5&&l<8.5&&uHd.w>.5||aC.z<-.5&&(l<6.?uHd.z>.5&&uHd.z<1.5||uHd.z>2.5:uHd.z>1.5))gl_Position=vec4(2.,2.,2.,1.);}',
-    frag:ROOM_DECL+'varying vec3 vBr;'+FOLK_PAINT.replace('hr*.74+.005','vBr*.74+.005'),color:'diffuseColor.rgb=folkCol();',emissive:'{vec3 fn=folkN();if(!gl_FrontFacing)fn=-fn;normal=normalize((viewMatrix*vec4(fn,0.)).xyz);}'+BEAM_SOFT+ROOM_SOFT});Object.defineProperty(m.userData,'U',{value:U});return m;}   /* hidden, or clone() would try to write it all down */
+    frag:ROOM_DECL+'varying vec3 vBr;uniform vec4 uX;uniform float uFr;'+CB_PAINT(),color:'diffuseColor.rgb=folkCol();',emissive:'{vec3 fn=folkN();if(!gl_FrontFacing)fn=-fn;normal=normalize((viewMatrix*vec4(fn,0.)).xyz);}'+BEAM_SOFT+ROOM_SOFT});Object.defineProperty(m.userData,'U',{value:U});return m;}   /* hidden, or clone() would try to write it all down */
 const cbSkinM=m=>{if(m.userData.s)return m.userData.s;const q=m.clone();q.onBeforeCompile=m.onBeforeCompile;q.customProgramCacheKey=()=>'cbodyS';q.skinning=true;Object.defineProperty(m.userData,'s',{value:q});return q;};
 /* ---- on a courier ---- */
 const _cbQ=new THREE.Quaternion(),_cb0=new THREE.Vector3(),_cb1=new THREE.Vector3(),_cb2=new THREE.Vector3(),_cbM=new THREE.Matrix4();
@@ -118,7 +129,7 @@ function cbStill(m){m.updateMatrixWorld(true);m.skeleton.update();const g=new TH
   for(let i=0;i<n;i++){v.set(0,0,0);w.set(0,0,0);for(let k=0;k<4;k++){const a=s.skinWeight.array[i*4+k],b=s.skinIndex.array[i*4+k];if(!a)continue;v.addScaledVector(q.fromBufferAttribute(s.position,i).applyMatrix4(B[b]),a);w.addScaledVector(q.fromBufferAttribute(s.normal,i).applyMatrix3(nm[b]),a);}w.normalize();P.set([v.x,v.y,v.z],i*3);N.set([w.x,w.y,w.z],i*3);}
   g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',s.color.clone());g.setIndex(m.geometry.index.clone());return g;}
 /* ---- heads ---- */
-function cbFaceJS(p,f){const{ss,g2}=folkKit().T;let[x,y,z]=p;const s=x<0?-1:1,ax=Math.abs(x),fr=ss(.03,-.05,z);x*=1+(f.jaw-.5)*.36*ss(.030,-.095,y);x*=1+(f.cheek-.5)*.07*g2((y+.045)/.055);
+function cbFaceJS(p,f){const{ss,g2}=folkKit().T;let[x,y,z]=p;x*=1+(f.fw||0)*.065*ss(.085,.030,y);const s=x<0?-1:1,ax=Math.abs(x),fr=ss(.03,-.05,z);x*=1+(f.jaw-.5)*.36*ss(.030,-.095,y);x*=1+(f.cheek-.5)*.07*g2((y+.045)/.055);
   const n=g2(ax/.0165)*ss(-.052,-.034,y)*ss(.022,-.028,y)*ss(-.070,-.090,z);z-=(f.nose-.45)*.022*n;y-=(f.nose-.5)*.009*n;x*=1+(f.nw-.5)*.95*n;z-=(f.tilt-.5)*.012*g2((y-.026)/.012)*g2(ax/.045)*fr;y-=(f.chin-.5)*.030*ss(-.050,-.100,y);z-=(f.chin-.5)*.010*ss(-.075,-.100,y)*fr;x+=s*f.age*.0015*g2((ax-.044)/.018)*g2((y+.078)/.018)*fr;return[x,y,z];}
 const cbDense=(a,k)=>{const r=[];a.forEach((v,i)=>{if(i)for(let j=1;j<k;j++)r.push(lerp(a[i-1],v,j/k));r.push(v);});return r;};
 /* the bare head, twice as fine as a townsperson's. Kept, since only the dials change it */
@@ -142,16 +153,23 @@ function cbHair(p,cut,H,mode,fem){const K=folkKit().T,{ss,mix,HEAD,ray,sph}=K,na
       if(long)for(const u of[-1,1])pkBall(p,e[0]+u*.017,e[1]+.002,e[2]-.012,.013,.009,.006,9,6,tie);}}
   return true;}
 /* capC: the colour of a courier cap. Everything's made at the old head's size and let out at the end, so hats and glasses need nothing new */
+const _cbHr=new Map();
 function headGeo(look,capC,mode){const f=cbFace(look),K=folkKit().T,fem=look[0]===1,tails=mode==='tails',cut=CUTS[look[5]].k,out={P:[],N:[],C:[],R:[],K:[],I:[]},put=(p,n,c,r,k,h)=>{out.P.push(p[0]*FHS,p[1]*FHS+.007,p[2]*FHS);out.N.push(...n);out.C.push(...c);out.R.push(...r);out.K.push(k,9,h||0);};
   if(mode==='shut')return CB_NOG.clone();
   if(!tails){const S=cbSkull(),fn=q=>cbFaceJS(q,f),sk=[C_SKIN.r,C_SKIN.g,C_SKIN.b];S.P.forEach((q,i)=>{const[a,n]=cbNrm(fn,q,S.N[i],.002);put(a,n,sk,q,1);});out.I=S.I.slice();}
   const soft={hair:(p,c,H,m)=>cbHair(p,c,H,tails?'tails':m,fem)};let p;if(tails){p=new Tint();soft.b0=soft.h0=0;const H=new THREE.Color(HUES[look[6]].c);if(!HELMETS[look[4]].nohair&&!cbHair(p,cut,H,'tails',fem))hairOn(p,cut,H,fem,'lid');soft.h1=p.k;}
-  else p=headGeoOld(look,capC,mode==='lid'?'lid':mode,soft);
+  else{/* the hair doesn't mind what the face is doing: the last few are kept, for the sliders */const id=[look[0],look[5],look[6],look[7],look[8],look[12],look[13],capC,mode,mode==='lid'?look[4]:0].join();let h=_cbHr.get(id);if(!h){h=[headGeoOld(look,capC,mode==='lid'?'lid':mode,soft),soft.b0,soft.h0,soft.h1];if(_cbHr.size>5){const q=_cbHr.keys().next().value;_cbHr.get(q)[0].dispose();_cbHr.delete(q);}_cbHr.set(id,h);}p=h[0];[soft.b0,soft.h0,soft.h1]=[h[1],h[2],h[3]];}
   const src=p.p?{p:p.p,n:p.n,c:p.c,i:p.i,k:p.k}:{p:p.attributes.position.array,n:p.attributes.normal.array,c:p.attributes.color.array,i:p.index.array,k:p.attributes.position.count},o=out.P.length/3,HU=new THREE.Color(HUES[look[6]].c),fresh=CB_CUT[cut]&&(mode==='bare'||/plaits/.test(cut)),pl=/plaits/.test(cut);
   for(let v=0;v<src.k;v++){let q=[src.p[v*3],src.p[v*3+1],src.p[v*3+2]],n=[src.n[v*3],src.n[v*3+1],src.n[v*3+2]];const c=[src.c[v*3],src.c[v*3+1],src.c[v*3+2]],hair=v>=soft.h0&&v<soft.h1,beard=v>=soft.b0&&v<soft.h0,d=Math.abs(c[0]-HU.r)+Math.abs(c[1]-HU.g)+Math.abs(c[2]-HU.b);
     /* the old head was a shade narrower; hats go outside the hair */
     const g=hair?fresh?1:1.045:beard?1:1.05;q=[q[0]*g,q[1]*(hair||beard?1:1.02),q[2]*(hair&&fresh||beard?1:q[2]<0&&!hair?1.03:1.03)];
     if(beard){const[a,m]=cbNrm(z=>cbFaceJS(z,{...f,chin:(f.chin+.5)/2}),q,n,.002);q=a;n=m;}
     const isH=(hair||beard)&&d<.09,h=pl&&hair&&src.p[v*3+1]<-.06?K.ss(-.06,-.19,src.p[v*3+1])*.92:0;put(q,n,c,q,isH?2:0,h);}
-  for(let i=0;i<src.i.length;i++)out.I.push(o+src.i[i]);if(p.dispose)p.dispose();
+  for(let i=0;i<src.i.length;i++)out.I.push(o+src.i[i]);
   const g=new THREE.BufferGeometry(),F=(a,s)=>new THREE.Float32BufferAttribute(a,s);g.setAttribute('position',F(out.P,3));g.setAttribute('normal',F(out.N,3));g.setAttribute('color',F(out.C,3));g.setAttribute('aR',F(out.R,3));g.setAttribute('aC',F(out.K,3));g.setIndex(out.I);return g;}
+/* a face or a figure being changed while the clothes stay as they are: quick enough to follow a slider. False if it'd like to be asked again next frame */
+let _cbT=0;function cbTune(c,look){const k=c.kit,a=k.look,A=dialsOf(a),B=dialsOf(look),ch=ks=>ks.some(q=>A[q]!==B[q]),U=k.mat.userData.U,body=ch(['wt','sh','tum','hip']),face=ch(['fw','jaw','chin','cheek','nose','nw','age']),now=performance.now();
+  if(body&&now-_cbT<70)return false;k.look=look.slice();cbDial(U,look);
+  skinTo(look[12]);if(face){const col=k.capC;for(const[g,m]of[['face',look[8]&&!CAPS[look[8]].bare?'cap':'bare']]){k.G[g].dispose();k.G[g]=headGeo(look,col,m);}if(k.open){k.G.under.dispose();k.G.under=headGeo(look,col,'lid');}}
+  if(body){const P_=k.parts||(k.parts=(()=>{const o={};for(const q of CB_PARTS)o[q]=courierGeo(q,look);return o;})());k.G.body.dispose();k.G.body=cbBody(look,P_,c.fp);if(k.G.bag){k.G.bag.dispose();k.G.bag=null;}}
+  skinTo(LOOK[12]);dressCourier(c,k);_cbT=performance.now();return true;}

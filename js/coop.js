@@ -147,11 +147,11 @@ function makeMate(s){
   const pl=namePlate();plateSay(pl,plateWords(s.name,!(s.raw&&s.raw.pn)));pl.position.set(0,.571,1.021);pl.rotation.x=-.2;tilt.add(pl);
   matePlate(pl,bk);
   const hp=new THREE.Mesh(hpG,hpMat);hp.position.z=-.8;hp.renderOrder=2;g.add(hp);
-  const kit=courierKit(s.look,col),seat=makeCourier({kit,seed:s.hair}),walk=makeCourier({kit,seed:s.hair}),lid=newLid(kit);walk.g.scale.setScalar(BUILDS[s.look[0]].h);tilt.add(seat.g);scene.add(g,walk.g);for(const q of[g,walk.g])q.traverse(o=>{if(o.isMesh&&o!==hp)o.castShadow=GFX.q>=2;});
+  const kit=courierKit(s.look,col),seat=makeCourier({kit,seed:s.hair}),walk=makeCourier({kit,seed:s.hair}),lid=newLid(kit);walk.g.scale.setScalar(cbTall(s.look));tilt.add(seat.g);scene.add(g,walk.g);for(const q of[g,walk.g])q.traverse(o=>{if(o.isMesh&&o!==hp)o.castShadow=GFX.q>=2;});
   return{pl,bike:s.bike,kit,lid,lk:s.lk,g,tilt,bk,lens,hp,seat,walk,ph:0,amp:0,s,name:s.name,hair:s.hair,col:s.col,x:s.x,y:s.y,z:s.z,yaw:s.yaw,fx:s.fx,fy:s.fy,fz:s.fz,fyaw:s.fyaw,lean:0,wv:0,eng:null};
 }
 /* they've changed: new clothes on the same bones, and the old ones thrown away */
-function dressMate(m,s){const old=m.kit,kit=m.kit=courierKit(s.look,BIKECOLS[m.col][1]);m.lk=s.lk;dressCourier(m.seat,kit);dressCourier(m.walk,kit);m.walk.g.scale.setScalar(BUILDS[s.look[0]].h);m.lid.geometry=kit.G.lid;gloveBike(m.bk,s.look[3]);old.dispose();}
+function dressMate(m,s){const old=m.kit,kit=m.kit=courierKit(s.look,BIKECOLS[m.col][1]);m.lk=s.lk;dressCourier(m.seat,kit);dressCourier(m.walk,kit);m.walk.g.scale.setScalar(cbTall(s.look));m.lid.geometry=kit.G.lid;gloveBike(m.bk,s.look[3]);old.dispose();}
 const undressMate=m=>{if(m.lid.parent)m.lid.parent.remove(m.lid);m.kit.dispose();dropBike(m.bk);};
 const turn_=(a,b,k)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*k;};
 function updateMates(dt,live){

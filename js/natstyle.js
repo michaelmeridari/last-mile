@@ -165,7 +165,7 @@ function specsOn(p,look,jaw){const S=SPECS[look[13]||0];if(!S||!S.rx)return;cons
 
 /* ---- build. a: arms and legs, b: the body across, d: the body through, h: hips ---- */
 const BULKS=[{n:'Medium',a:1,b:1,d:1,h:1},{n:'Slight',a:.91,b:.945,d:.92,h:.95},{n:'Broad',a:1.09,b:1.075,d:1.11,h:1.055}];
-const bulkOf=l=>BULKS[l[14]||0]||BULKS[0];
+const bulkOf=l=>cbBulk(l);      /* the sliders in between and beyond: cbody.js */
 function bulkKit(G,look){const B=bulkOf(look);if(B===BULKS[0])return G;for(const k of['upper','fore','thigh','shin'])G[k].scale(B.a,1,B.a);G.torso.scale(B.b,1,B.d);G.pelvis.scale(B.h,1,(B.d+B.h)/2);return G;}
 
 /* ---- the courier jacket, in something other than navy: b the cloth, the rest worked out from it as the navy one's is ---- */

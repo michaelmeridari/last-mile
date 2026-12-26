@@ -254,8 +254,9 @@ let bubbleG=null;
 function courierKit(look,col,fp){skinTo(look[12]);const G={};for(const k of['upper','fore','thigh','shin','boot','pelvis','torso','mitt'])G[k]=courierGeo(k,look);const H=HELMETS[look[4]];G.lid=helmetGeo(look[4],col);
   if(!fp){G.face=headGeo(look,col,look[8]&&!CAPS[look[8]].bare?'cap':'bare');G.shut=headGeo(look,col,'shut');if(H.shape==='open')G.under=headGeo(look,col,'lid');
     else G.under=headGeo(look,col,'tails');G.neck=neckGeo(look);G.sleeve=neckGeo(look,true);}
-  G.body=cbBody(look,G,fp);cbSizes(G,look,fp);const mat=cbMat(look);skinTo(LOOK[12]);bulkKit(G,look);return{G,mat,look:look.slice(),open:H.shape==='open',bubble:!!H.bubble,dispose(){for(const k in G)G[k].dispose();mat.dispose();}};}
-const bagGeo=(f,k,w)=>{const id=f+2*(k||0)+1000*(w||0);if(!_cBag[id]){_cBag[id]=cbBag(courierGeo('bag',[f,0,0,0,0,0,0,0,0,0,0,k||0]),f,w||0);}return _cBag[id];};
+  G.body=cbBody(look,G,fp);cbSizes(G,look,fp);const mat=cbMat(look);skinTo(LOOK[12]);bulkKit(G,look);return{G,mat,capC:col,look:look.slice(),open:H.shape==='open',bubble:!!H.bubble,dispose(){for(const k in G)if(G[k])G[k].dispose();mat.dispose();for(const k in this.parts||{})this.parts[k].dispose();}};}
+/* what's on your back belongs to the kit, since it's strapped round whoever's wearing it */
+const bagGeo=kit=>kit.G.bag||(kit.G.bag=cbBag(courierGeo('bag',[kit.look[0],0,0,0,0,0,0,0,0,0,0,kit.look[11]||0]),kit.look));
 
 const _ca=new THREE.Vector3(),_cb=new THREE.Vector3(),_cc=new THREE.Vector3(),_cd=new THREE.Vector3(),_cm=new THREE.Matrix4(),_cY=new THREE.Vector3(),_cX=new THREE.Vector3(),_cZ=new THREE.Vector3();
 /* lay a limb from a to b, its front turned towards f */
@@ -282,14 +283,14 @@ function makeCourier(o){
   /* looking down at yourself: a neck warmer fills the collar, or you'd see down inside an empty jacket */
   if(o.fp){c.snood=new THREE.Mesh(snoodG||(snoodG=snoodGeo()),courierMat);c.snood.frustumCulled=false;c.torso.add(c.snood);}
   if(!o.fp){const part=(k,mat,par)=>{const m=new THREE.Mesh(kit.G[k],mat);m.userData.k=k;par.add(m);return m;};
-    if(o.bag!==false){c.bag=new THREE.Mesh(bagGeo(0),courierMat);c.torso.add(c.bag);}c.head=new THREE.Group();c.head.rotation.order='YXZ';g.add(c.head);
+    if(o.bag!==false){c.bag=new THREE.Mesh(CB_NOG,courierMat);c.torso.add(c.bag);}c.head=new THREE.Group();c.head.rotation.order='YXZ';g.add(c.head);
     c.helmet=new THREE.Group();part('lid',helmMat,c.helmet);part('under',courierMat,c.helmet);c.bubble=new THREE.Mesh(bubbleG||(bubbleG=bubbleGeo()),bubbleMat);c.bubble.renderOrder=3;c.helmet.add(c.bubble);
     c.face=new THREE.Group();c.shut=part('shut',courierMat,c.face);c.shut.visible=false;part('face',courierMat,c.face);c.head.add(c.helmet,c.face);
     c.neck=new THREE.Group();c.skinN=part('neck',courierMat,c.neck);c.sleeve=part('sleeve',courierMat,c.neck);c.skinN.frustumCulled=c.sleeve.frustumCulled=false;g.add(c.neck);c.neck.updateMatrix=function(){neckLay(c);THREE.Object3D.prototype.updateMatrix.call(this);};}
   c.H=[_V(0,0,0),_V(0,0,0)];c.sho=[_V(0,0,0),_V(0,0,0)];c.wr=[_V(0,0,0),_V(0,0,0)];c.an=[_V(0,0,0),_V(0,0,0)];c.el=[_V(0,0,0),_V(0,0,0)];c.j=_V(0,0,0);
   cbHang(c);dressCourier(c,kit);return c;}
 /* the same body in a different kit: the caller throws the old one away */
-function dressCourier(c,kit){const B=BUILDS[kit.look[0]];c.kit=kit;c.W=B.sho*bulkOf(kit.look).b;c.Y=B.shy;c.g.traverse(m=>{const k=m.userData.k;if(k&&kit.G[k])m.geometry=CB_PARTS.has(k)?CB_NOG:kit.G[k];});cbDress(c);if(c.bag)c.bag.geometry=bagGeo(kit.look[0],kit.look[11],kit.look[14]);if(c.bubble)c.bubble.visible=kit.bubble;skirtOn(c);return c;}
+function dressCourier(c,kit){const B=BUILDS[kit.look[0]];c.kit=kit;c.W=B.sho*bulkOf(kit.look).b+cbShape(kit.look).sx;c.Y=B.shy;c.g.traverse(m=>{const k=m.userData.k;if(k&&kit.G[k])m.geometry=CB_PARTS.has(k)?CB_NOG:kit.G[k];});cbDress(c);if(c.bag)c.bag.geometry=bagGeo(kit);if(c.bubble)c.bubble.visible=kit.bubble;skirtOn(c);return c;}
 /* put the trunk on its hips, leaning by `lean` (radians, forwards) and turned by `tw`; the hips turn (py) and tip (pr) on their own */
 function courierTrunk(c,x,y,z,lean,tw,tr,py,pr){const br=Math.sin(FX.time.value*1.4+c.seed);
   c.torso.position.set(x,y,z);c.torso.rotation.set(-lean,tw||0,tr||0,'YXZ');c.torso.scale.set(1+.004*br,1,1+.013*br);c.pelvis.position.set(x,y-.02,z);c.pelvis.rotation.set(-lean*.25,py||0,pr||0,'YXZ');c.torso.updateMatrix();c.pelvis.updateMatrix();

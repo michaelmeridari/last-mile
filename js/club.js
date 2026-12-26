@@ -383,7 +383,7 @@ function clubFolk(dt,s,inside,pt,lv){
 /* you, as others see you, and a camera that goes round you with the mouse */
 function clubFigure(dt){
   const on=CLUB.third&&CLUB.dance>0;if(!on){if(CLUB.me)CLUB.me.g.visible=false;CLUB.eye=null;return;}
-  const key=COOP.col+'/'+LOOK.join();if(CLUB.meKey!==key){if(CLUB.me)scene.remove(CLUB.me.g);CLUB.meKey=key;{const kit=courierKit(LOOK,BIKECOLS[COOP.col][1]);CLUB.me=makeCourier({kit,seed:0});CLUB.me.g.scale.setScalar(BUILDS[LOOK[0]].h);}scene.add(CLUB.me.g);}
+  const key=COOP.col+'/'+LOOK.join();if(CLUB.meKey!==key){if(CLUB.me)scene.remove(CLUB.me.g);CLUB.meKey=key;{const kit=courierKit(LOOK,BIKECOLS[COOP.col][1]);CLUB.me=makeCourier({kit,seed:0});CLUB.me.g.scale.setScalar(cbTall(LOOK));}scene.add(CLUB.me.g);}
   const c=CLUB.me;c.g.visible=true;c.dance=CLUB.dance;clubLit(c.g,CLUB.party>0);c.g.position.set(FT.x,(FT.y||0)+.03,FT.z);c.g.rotation.y=CLUB.yaw;courierWalk(c,0,0,false);if(MYSELF)MYSELF.walk.g.visible=false;
   FT.pitch=clamp(FT.pitch,-.9,.45);const s=CLUB.sh,cp=Math.cos(FT.pitch),fx=-Math.sin(FT.yaw)*cp,fy=Math.sin(FT.pitch),fz=-Math.cos(FT.yaw)*cp,ty=(FT.y||0)+1.22;let r=2.7;
   for(;r>.9;r-=.1){const y=ty-fy*r-(FT.y||0),[a,b]=toLocal(s,FT.x-fx*r,FT.z-fz*r);if(Math.abs(a)<8.3&&b<6.3&&b>-6.3&&y>.35&&y<3.75&&(b>-3.3||y>1.6&&b>-3.8))break;}

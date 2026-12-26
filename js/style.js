@@ -94,7 +94,7 @@ const SEXES=['m','w'],LOOK_N=[2,JACKETS.length,TROUSERS.length,GLOVES.length,HEL
 const OLDHAIR=[[0,0,0,0],[1,1,0,0],[0,2,1,0],[2,3,2,1],[3,4,2,1],[4,5,1,1],[5,1,3,1]];
 const oldLook=h=>{const o=OLDHAIR[h]||OLDHAIR[0];return[o[3],0,0,0,0,o[0],o[1],0,1,o[2],0,0,0,0,0,0];};
 /* anything that came from somewhere else gets checked: whole numbers in range, and the old hair number if there's nothing better */
-function lookOk(a,h){const d=oldLook(h||0);return d.map((q,i)=>{const v=Array.isArray(a)?a[i]:null;return typeof v==='number'&&v>=0&&v<LOOK_N[i]?Math.floor(v):q;});}
+function lookOk(a,h){const d=oldLook(h||0);return d.map((q,i)=>{const v=Array.isArray(a)?a[i]:null;return typeof v==='number'&&v>=0&&v<LOOK_N[i]?Math.floor(v):q;}).concat(Array.isArray(a)&&faceOk(a[16])?[a[16]]:[]);}   /* the seventeenth is a string: faces.js */
 
 /* ---- yours: worn and owned, remembered in this browser ---- */
 let LOOK=oldLook(0);const OWN={};
@@ -160,10 +160,10 @@ function styleRig(){if(ST.R)return ST.R;const cv=$('stView').querySelector('canv
   const root=new THREE.Group();root.position.y=-900;sc.add(root);const kit=courierKit(ST.look,BIKECOLS[COOP.col][1]),c=makeCourier({kit});c.back=false;root.add(c.g);
   const disc=new THREE.Mesh(new THREE.CylinderGeometry(.55,.60,.05,48),new THREE.MeshLambertMaterial({color:0x3a3166}));disc.position.y=-.026;root.add(disc);
   return ST.R={r,sc,cam,c,root,disc,key:'',th:null};}
-function styleDress(R,look){const k=look.join()+COOP.col;if(R.key===k)return;R.key=k;const old=R.c.kit;dressCourier(R.c,courierKit(look,BIKECOLS[COOP.col][1]));old.dispose();}
+function styleDress(R,look){const k=look.join()+COOP.col;if(R.key===k)return;/* only the face or the figure's changed: the clothes stay on */const w=cbCloth(look)+COOP.col;if(R.cloth===w&&R.key){if(cbTune(R.c,look))R.key=k;return;}R.cloth=w;R.key=k;const old=R.c.kit;dressCourier(R.c,courierKit(look,BIKECOLS[COOP.col][1]));old.dispose();}
 /* pose and draw: the head in a helmet when it's helmets you're looking at */
-function styleDraw(R,view,yaw,w,h,small){const c=R.c,V=STVIEW[view];c.bag.visible=view==='pack'&&!packOf(c.kit.look).none;const B=BUILDS[c.kit.look[0]];courierWalk(c,0,0,false);c.gl=0;c.g.scale.setScalar(B.h);c.g.rotation.y=yaw;const hat=view==='helmet';c.helmet.visible=hat;c.face.visible=!hat;if(small){c.head.rotation.set(0,0,0);c.shut.visible=false;}
-  let y=V[0]*(V[0]>1?B.h:1),d=V[1];if(!small){if(view==='jacket'||view==='pack')d=3.6;if(view==='trousers')d=3.7;if(view==='gloves')d=2.9;if(d>2.2)y=lerp(y,.95,view==='gloves'?.25:.55);else d*=1.12;const n=w/h;if(n<.75)d*=lerp(1.35,1,n/.75);}
+function styleDraw(R,view,yaw,w,h,small){const c=R.c,V=STVIEW[view];c.bag.visible=view==='pack'&&!packOf(c.kit.look).none;const B=BUILDS[c.kit.look[0]];courierWalk(c,0,0,false);c.gl=0;c.g.scale.setScalar(cbTall(c.kit.look));c.g.rotation.y=yaw;const hat=view==='helmet';c.helmet.visible=hat;c.face.visible=!hat;if(small){c.head.rotation.set(0,0,0);c.shut.visible=false;}
+  let y=V[0]*(V[0]>1?cbTall(c.kit.look):1),d=V[1];if(!small){if(view==='jacket'||view==='pack')d=3.6;if(view==='trousers')d=3.7;if(view==='gloves')d=2.9;if(d>2.2)y=lerp(y,.95,view==='gloves'?.25:.55);else d*=1.12;const n=w/h;if(n<.75)d*=lerp(1.35,1,n/.75);}
   /* for a picture of a glove, look straight at the nearer hand */
   let x=0;if(small&&view==='gloves'){const q=c.wr[1];x=(q.x*Math.cos(yaw)+q.z*Math.sin(yaw))*B.h;y=(q.y-.07)*B.h;}
   R.disc.visible=!small;R.cam.fov=!small&&view==='gloves'?26:V[2];R.cam.aspect=w/h;R.cam.position.set(x,-900+y+(small?.05:.12)*d*.4,-d);R.cam.lookAt(x,-900+y,0);R.cam.updateProjectionMatrix();skirtNow(c);R.r.render(R.sc,R.cam);}

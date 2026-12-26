@@ -1,6 +1,6 @@
 /* ---------- who you are ----------
-   The maker: four pages, gone through in any order. You stand on the left the whole time, in the country you've picked, turning slowly.
-     0 gender   1 nationality   2 your look   3 your name, and a page of a passport to sign off
+   The maker: five pages, gone through in any order. You stand on the left the whole time, in the country you've picked, turning slowly.
+     0 gender   1 nationality   2 your look   3 face and figure (faces.js)   4 your name, and a page of a passport to sign off
    Somebody with nothing saved gets it before their first ride; everybody else has a button on the start card, and a mirror, a register and
    a citizenship desk at any town hall, which open this same thing at the page they're about.
    The figure is the changing room's (styleRig in style.js), whose canvas is borrowed while this is open, so there's one studio between them.
@@ -39,8 +39,8 @@ const natInn=n=>n.inn.replace(/^The/,'the')+' in '+n.town;
 const MKR={on:false,mode:'card',step:0,d:null,view:'you',yaw:.35,goal:undefined,spin:true,t:0,box:null,fresh:false,hat:false,jobs:[],pics:null,calm:!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)};
 try{MKR.fresh=!['lm-name','lm-style','lm-sex','lm-hair','lm-col','lm-told','lm-purse','lm-career','lm-visa','lm-nation','lm-inn'].some(k=>localStorage.getItem(k)!==null);}catch(_){}
 const mkeep=(k,v)=>{try{localStorage.setItem(k,v);}catch(_){}};
-STVIEW.head=[1.655,1.55,16.5];STVIEW.you=[1,4.05,30];      /* for the little pictures: nearer than the barber stands. And all of you, boots too */
-const MKSTEPS=['Gender','Nationality','Your look','Name'];
+STVIEW.head=[1.655,1.55,16.5];STVIEW.face=[1.675,1.18,20];STVIEW.eyes=[1.69,1.0,17];STVIEW.nose=[1.635,1.0,17];STVIEW.mug=[1.655,1.12,15];STVIEW.body=[1.18,2.05,30];STVIEW.you=[1,4.05,30];      /* for the little pictures: nearer than the barber stands. And all of you, boots too */
+const MKSTEPS=['Gender','Nationality','Your look','Face and figure','Name'];
 /* where each country is in the one picture: [y, height], and all as wide as it is */
 const MKPICS={aldmoor:[0,720],norvale:[720,720],dalmalio:[1440,720],yunhai:[2160,720],tortanya:[2880,720]};
 
@@ -94,7 +94,7 @@ const MKPICS={aldmoor:[0,720],norvale:[720,720],dalmalio:[1440,720],yunhai:[2160
  if(MKR.fresh){mkPics();$('startOv').classList.add('fresh');$('startOv').addEventListener('click',e=>{if(MKR.fresh&&e.target.closest('#go')){e.stopPropagation();e.preventDefault();openMaker('new');}},true);}}
 function mkTurn(s){MKR.spin=false;MKR.goal=(MKR.goal===undefined?MKR.yaw:MKR.goal)+s*Math.PI/4;}
 /* close up for the face, a helmet in the bike's colour, and all of you for the rest */
-function mkLook(v){const was=MKR.view;MKR.view=v;if(v===was)return;if(v==='you'){MKR.spin=!MKR.calm;MKR.goal=undefined;}else{MKR.spin=false;MKR.yaw=((MKR.yaw+Math.PI)%6.28319+6.28319)%6.28319-Math.PI;MKR.goal=v==='helmet'?.75:.3;}}
+function mkLook(v){const was=MKR.view;MKR.view=v;if(v===was)return;if(v==='you'){MKR.spin=!MKR.calm;MKR.goal=undefined;}else{MKR.spin=false;MKR.yaw=((MKR.yaw+Math.PI)%6.28319+6.28319)%6.28319-Math.PI;MKR.goal=v==='helmet'?.75:v==='eyes'||v==='nose'||v==='face'?.14:v==='body'?.7:.3;}}
 
 /* ---- the picture behind it all: one file, cut up here. Until it's come, or if it never does, the country's own colours ---- */
 function mkPics(){if(MKR.pics)return;MKR.pics={};const m=new Image();m.onload=()=>{for(const k in MKPICS){const[y,h]=MKPICS[k];if(y+h>m.naturalHeight)continue;const c=document.createElement('canvas');c.width=m.naturalWidth;c.height=h;c.getContext('2d').drawImage(m,0,-y);c.toBlob(b=>{if(!b)return;MKR.pics[k]='url('+URL.createObjectURL(b)+')';if(MKR.on)mkScene();},'image/jpeg',.92);}};m.onerror=()=>{setTimeout(()=>{MKR.pics=null;},4000);};m.src='img/creator.jpg';}
@@ -104,37 +104,37 @@ function mkScene(){const[a,b]=$('mkPic').children,w=mkPic(MKR.d.nat);if(MKR.pic=
 /* one row of choices: the arrow keys go along it, Tab goes past it. L: [value, name, colour or null].
    o.pic(v): the look to show in a picture on each; o.cards(b,v): fill the button yourself; o.kind: the class of the row */
 function mkGroup(id,label,L,get,set,o){o=o||{};const s=hmk('div','s'+(o.wide?' w':'')),h=hmk('div','h',label),n=hmk('span'),g=hmk('div',o.kind||(o.pic?'p':'g'));h.id='mk-'+id;g.setAttribute('role','radiogroup');g.setAttribute('aria-labelledby',h.id);
-  const mark=()=>{for(const b of g.children){const on=b._v===get();b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;if(o.words)b.textContent=o.words(b._v);if(on&&o.name)n.textContent=b._n;if(o.pic)mkShoot(b,o.pic(b._v),o.full);}if(![...g.children].some(b=>b.tabIndex===0)&&g.firstChild)g.firstChild.tabIndex=0;if(o.name&&![...g.children].some(b=>b._v===get()))n.textContent='';};
+  const mark=()=>{for(const b of g.children){const on=b._v===get();b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;if(o.words)b.textContent=o.words(b._v);if(on&&o.name)n.textContent=b._n;if(o.pic)mkShoot(b,o.pic(b._v),o.full,o.close);}if(![...g.children].some(b=>b.tabIndex===0)&&g.firstChild)g.firstChild.tabIndex=0;if(o.name&&![...g.children].some(b=>b._v===get()))n.textContent='';};
   for(const[v,name,c]of L){const b=hmk('button',c?'sw':o.cls||'');b.type='button';b._v=v;b._n=name;b.setAttribute('role','radio');if(c){b.style.setProperty('--c',c);b.setAttribute('aria-label',name);b.title=name;}else if(o.cards)o.cards(b,v);else if(o.pic)b.append(mkCanvas(o.full),hmk('span','',name));else b.textContent=name;
     b.onclick=()=>{set(v);mkLook(o.view||'you');mkMark();};g.append(b);}
   if(o.name)h.append(n);if(!o.bare)s.append(h);else{g.setAttribute('aria-label',label);g.removeAttribute('aria-labelledby');}s.append(g);s._mark=mark;$('mkIn').append(o.bare?g:s);if(o.bare)g._mark=mark;return s;}
 const mkCanvas=full=>{const c=hmk('canvas');c.width=full?240:132;c.height=full?280:120;return c;};
 /* ---- the little pictures: one or two a frame, by the same studio, and kept ---- */
-function mkShoot(b,l,full){const k=(full?'F':'T')+l.join()+'/'+(full?MKR.d.col:0);if(b._k===k)return;b._k=k;MKR.jobs=MKR.jobs.filter(q=>q.b!==b);MKR.jobs.push({b,l,k,full});}
+function mkShoot(b,l,full,close){const k=(full?'F':close?'C':'T')+l.join()+'/'+(full?MKR.d.col:0);if(b._k===k)return;b._k=k;MKR.jobs=MKR.jobs.filter(q=>q.b!==b);MKR.jobs.push({b,l,k,full,close});}
 function mkSnap(R){for(let n=0;n<2&&MKR.jobs.length;n++){const j=MKR.jobs.shift(),c=j.b.querySelector('canvas');if(!c||!j.b.isConnected)continue;let pic=ST.T.get(j.k);if(!pic){const w=c.width,h=c.height;R.r.setPixelRatio(1);R.r.setSize(w,h,false);
     if(j.full){styleDress(R,j.l);styleDraw(R,'jacket',.32,w,h,true);}
     /* only the head is new: put it on the body that's standing there */
-    else{const was=R.c.face.children.find(m=>m.userData.k==='face'),old=was.geometry,nk=R.c.skinN,on=nk.geometry;skinTo(j.l[12]);let g,n;try{n=neckGeo(j.l);g=headGeo(j.l,BIKECOLS[MKR.d.col][1],j.l[8]&&!CAPS[j.l[8]].bare?'cap':'bare');}finally{skinTo(LOOK[12]);}was.geometry=g;nk.geometry=n;try{styleDraw(R,'head',.45,w,h,true);}finally{was.geometry=old;nk.geometry=on;g.dispose();n.dispose();}}
+    else{const was=R.c.face.children.find(m=>m.userData.k==='face'),old=was.geometry,nk=R.c.skinN,on=nk.geometry;skinTo(j.l[12]);let g,n;try{n=neckGeo(j.l);g=headGeo(j.l,BIKECOLS[MKR.d.col][1],j.l[8]&&!CAPS[j.l[8]].bare?'cap':'bare');}finally{skinTo(LOOK[12]);}was.geometry=g;nk.geometry=n;const U=R.c.kit.mat.userData.U;cbDial(U,j.l);try{styleDraw(R,j.close?'mug':'head',j.close?.12:.45,w,h,true);}finally{cbDial(U,R.c.kit.look);was.geometry=old;nk.geometry=on;g.dispose();n.dispose();}}
     pic=document.createElement('canvas');pic.width=w;pic.height=h;pic.getContext('2d').drawImage(R.r.domElement,0,0,w,h);if(ST.T.size>240)ST.T.clear();ST.T.set(j.k,pic);if(j.full)n=2;}
   const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(pic,0,0);}}
 
 const mkRGB=c=>{const q=new THREE.Color(c[0],c[1],c[2]);return'#'+q.getHexString();};
 /* what you'd have on in the picture and on the disc: a hat only while hats are what you're looking at, or at the end */
-const mkWorn=()=>{const l=MKR.d.look.slice();if(!MKR.hat&&MKR.step!==3)l[8]=0;if(MKR.mode==='mirror'&&!MKR.hat&&MKR.step!==3||l[8]&&!STOCK.cap[l[8]].na)l[8]=0;return l;};
-const mkPut=(i,v)=>{const D=MKR.d;D.look=D.look.slice();D.look[i]=v;};
+const mkWorn=()=>{const l=MKR.d.look.slice();if(!MKR.hat&&MKR.step!==4)l[8]=0;if(MKR.mode==='mirror'&&!MKR.hat&&MKR.step!==4||l[8]&&!STOCK.cap[l[8]].na)l[8]=0;return l;};
+const mkPut=(i,v)=>{const D=MKR.d;if(D.look[i]!==v)mkKeepFor('');D.look=D.look.slice();D.look[i]=v;};
 /* everything only one country has: [which list, number] */
 const mkOnly=k=>['cut','beard','cap'].flatMap(q=>STOCK[q].map((it,i)=>[q,i]).filter(([,i])=>STOCK[q][i].na===k));
 /* another country: whatever was only the last one's comes off again, unless it was yours already */
 function mkNation(k){const D=MKR.d;D.nat=k;for(const q of['cut','beard','cap']){const s=LOOKS_[q],it=STOCK[q][D.look[s]];if(it.na&&it.na!==k&&!(MKR.mode!=='new'&&owns(q,D.look[s])))mkPut(s,D.base[s]);}}
-const mkMark=()=>{const D=MKR.d,I=$('mkIn'),n=natOf(D.nat),T=$('mkTabs').children,small=['Man|Woman'.split('|')[D.look[0]],LANDS[D.nat].name,CUTS[D.look[5]].n,cleanName(D.name)];for(let i=0;i<4;i++)T[i].lastChild.textContent=MKR.mode!=='new'||MKR.seen.has(i)&&i!==MKR.step||i===3&&small[3]?small[i]||'':'';
+const mkMark=()=>{const D=MKR.d,I=$('mkIn'),n=natOf(D.nat),T=$('mkTabs').children,small=['Man|Woman'.split('|')[D.look[0]],LANDS[D.nat].name,CUTS[D.look[5]].n,faceOk(D.look[16])?'Your own':'As it comes',cleanName(D.name)];for(let i=0;i<5;i++)T[i].lastChild.textContent=MKR.mode!=='new'||MKR.seen.has(i)&&i!==MKR.step||i===4&&small[4]?small[i]||'':'';
   for(const s of I.children)if(s._mark)s._mark();mkScene();
   const say=MKR.warn||[MKR.mode==='mirror'?'The clerk is looking the other way, politely.':'You can change your mind later, at any town hall.',
     MKR.mode==='card'?'Changing it takes a town hall and a stamp.':MKR.mode==='mirror'?D.nat===NATION?NATCLERK[HALLK.H&&HALLK.H.k]||NATCLERK.aldmoor:NATVISA[D.nat]:'',
-    MKR.mode==='mirror'?'It\'s an honest mirror. Hats are off, for the sake of the hair.':MKR.mode==='new'?'Shops and barbers have plenty more, once you\'re earning.':'','new'===MKR.mode?'':MKR.mode==='mirror'?'A new name comes with a certificate.':''][MKR.step];$('mkSay').textContent=say;};
+    MKR.mode==='mirror'?'It\'s an honest mirror. Hats are off, for the sake of the hair.':MKR.mode==='new'?'Shops and barbers have plenty more, once you\'re earning.':'','Move something and see. There\'s an undo.','new'===MKR.mode?'':MKR.mode==='mirror'?'A new name comes with a certificate.':''][MKR.step];$('mkSay').textContent=say;};
 const NATCLERK={aldmoor:'"Changing sides? No hard feelings. There\'s a form, but it\'s a short one."',norvale:'"One stamp, no yodelling test. They stopped the test. There were complaints."',dalmalio:'"Everybody is from here, a little. Now we write it down."',tortanya:'"You want to be from here? Sit in the shade for a bit first. There. You are."',yunhai:'"It takes one stamp and one cup of tea. The stamp is optional."'};
 const NATVISA={aldmoor:'No charge. You\'ll need a visa for Norvale and one for Yunhai.',norvale:'No charge, and no visa needed for Norvale: you carry a citizen\'s card instead.',dalmalio:'No charge. You\'ll need a visa for Norvale, like anybody else.',tortanya:'No charge. You\'ll need a visa for Norvale, and a coat.',yunhai:'No charge, and no visa needed for Yunhai. You\'ll need one for Norvale.'};
 
-/* ---- the four pages ---- */
+/* ---- the pages ---- */
 const MKPAGE=[
   ()=>{const I=$('mkIn');I.append(hmk('h3','',MKR.mode==='new'?'First things first. You are':'You are'));
     mkGroup('sex','You are',[[0,'Man'],[1,'Woman']],()=>MKR.d.look[0],v=>{const D=MKR.d;mkPut(0,v);if(MKR.mode==='new'&&!D.hairy)mkPut(5,D.base[5]=v?2:0);},{bare:1,kind:'two',full:1,pic:v=>{const l=mkWorn();l[0]=v;if(MKR.mode==='new'&&!MKR.d.hairy)l[5]=v?2:0;return l;}});
@@ -155,9 +155,9 @@ const MKPAGE=[
     mkGroup('hue','Hair colour',mine('hue').map(i=>[i,HUES[i].n,hex(HUES[i].c)]),()=>D.look[6],put('hue'),{name:1,view:'cut'});
     mkGroup('specs','Glasses',SPECS.map((q,i)=>[i,q.n]),()=>D.look[13],put('specs'),{view:'beard'});
     mkGroup('beard','Beard',mine('beard').map(i=>[i,BEARDS[i].n]),()=>D.look[7],put('beard',1),{view:'beard'});
-    mkGroup('build','Build',[1,0,2].map(i=>[i,BULKS[i].n]),()=>D.look[14],put('build'));
     if(D.look[1]===0)mkGroup('dye','Your jacket',DYES.map((q,i)=>[i,q.n,mkRGB(q.c)]),()=>D.look[15],put('dye'),{name:1});
     mkGroup('bike','Your bike',BIKECOLS.map((c,i)=>[i,c[0],hex(c[1])]).filter(q=>q[0]<8||NVX.cols.has(q[0])||q[0]===COOP.col),()=>D.col,v=>{D.col=v;MKR.hat=false;},{name:1,view:'helmet'});},
+  ()=>mkFacePage(),
   ()=>{const I=$('mkIn'),D=MKR.d,s=hmk('div','s nmw'),l=hmk('label','h','What shall we call you?'),r=hmk('div','nm'),i=hmk('input'),b=hmk('button','','Suggest one');i.id=l.htmlFor='mkName';i.type='text';i.maxLength=14;i.autocomplete='off';i.spellcheck=false;i.placeholder='Up to 14 letters';i.value=D.name;
     i.oninput=()=>{D.name=cleanName(i.value);MKR.warn='';mkMark();};b.type='button';b.onclick=()=>{i.value=D.name=mkNameFor(D.nat,D.look[0],D.name);MKR.warn='';mkMark();};b.setAttribute('aria-label','Suggest a name from '+LANDS[D.nat].name);r.append(i,b);s.append(l,r);I.append(s);
     mkGroup('plate','On your number plate',[[true,'Your name'],[false,'A number']],()=>D.plate,v=>{D.plate=v;},{name:1,cls:'pl',words:v=>plateWords(D.name,v)});
@@ -167,14 +167,14 @@ const MKPAGE=[
       const z=(s,q)=>(s.toUpperCase().normalize('NFD').replace(/[^A-Z0-9]/g,'<')+'<'.repeat(60)).slice(0,q);m.textContent='P<'+z(LANDS[D.nat].name+'<<'+(n||'?'),42)+'\n'+z('LM'+(shiftHash(n+D.nat)>>>0)%1e7+'<<LAST MILE<<SIGNED FOR',44);};}];
 const mkNameFor=(k,x,was)=>{const n=natOf(k),L=x?n.w:n.m;let s=was;for(let i=0;i<20&&s===was;i++){s=L[Math.floor(Math.random()*L.length)];const l=s+' '+n.l[Math.floor(Math.random()*n.l.length)];if(Math.random()<.5&&l.length<=14)s=l;}return s;};
 /* tab: it was asked for from the row of tabs, so that keeps the focus */
-function mkStep(i,tab){i=clamp(i,0,3);const I=$('mkIn');MKR.step=i;MKR.seen.add(i);MKR.jobs=[];MKR.warn='';I.textContent='';$('mkOv').classList.toggle('nat',i===1);[...$('mkTabs').children].forEach((b,k)=>{b.setAttribute('aria-selected',k===i);b.tabIndex=k===i?0:-1;});I.setAttribute('aria-labelledby','mkT'+i);
-  MKPAGE[i]();mkLook(i===2?'cut':'you');if(i!==2&&MKR.goal===undefined)MKR.yaw=.35;const nw=MKR.mode==='new',last=i===3;$('mkBack').hidden=!i;$('mkNext').hidden=last;$('mkNext').className=nw?'':'q';$('mkNext').textContent=nw?'Next: '+MKSTEPS[Math.min(3,i+1)].toLowerCase():'Next';$('mkGo').hidden=nw&&!last;mkMark();I.scrollTop=0;
+function mkStep(i,tab){i=clamp(i,0,4);const I=$('mkIn');MKR.step=i;MKR.seen.add(i);MKR.jobs=[];MKR.warn='';I.textContent='';$('mkOv').classList.toggle('nat',i===1);[...$('mkTabs').children].forEach((b,k)=>{b.setAttribute('aria-selected',k===i);b.tabIndex=k===i?0:-1;});I.setAttribute('aria-labelledby','mkT'+i);
+  MKPAGE[i]();mkLook(i===2?'cut':i===3?'face':'you');if(i!==2&&i!==3&&MKR.goal===undefined)MKR.yaw=.35;const nw=MKR.mode==='new',last=i===4;$('mkBack').hidden=!i;$('mkNext').hidden=last;$('mkNext').className=nw?'':'q';$('mkNext').textContent=nw?'Next: '+MKSTEPS[Math.min(4,i+1)].toLowerCase():'Next';$('mkGo').hidden=nw&&!last;mkMark();I.scrollTop=0;
   /* on a phone, going straight to the name would throw the keyboard up over everything */
-  if(!tab){const n=i===3&&!MKR.d.name&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)&&$('mkName');(n||I.querySelector('[tabindex="0"]')||I).focus({preventScroll:true});}else $('mkT'+i).focus({preventScroll:true});}
+  if(!tab){const n=i===4&&!MKR.d.name&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)&&$('mkName');(n||I.querySelector('[tabindex="0"]')||I).focus({preventScroll:true});}else $('mkT'+i).focus({preventScroll:true});}
 function openMaker(mode,page){if(MKR.on||ST.on)return;const D=MKR.d={name:COOP.name,look:LOOK.slice(),col:COOP.col,plate:PLNAME.on,nat:NATION,base:LOOK.slice(),hairy:mode!=='new'};
   for(const k of['cut','beard','cap'])if(STOCK[k][D.base[LOOKS_[k]]].na)D.base[LOOKS_[k]]=0;
   if(mode==='new')D.look[8]=D.base[8]=0;      /* no courier's cap to begin with, or nobody would see the hair they've just chosen. It's in the wardrobe */
-  Object.assign(MKR,{on:true,mode,view:'',t:performance.now(),seen:new Set(),hat:false,warn:'',pic:'',yaw:.35});mkLook('you');for(const k in keys)keys[k]=false;if(started)boardOpen=true;try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}
+  Object.assign(MKR,{on:true,mode,view:'',hist:[],hw:'',t:performance.now(),seen:new Set(),hat:false,warn:'',pic:'',yaw:.35});mkLook('you');for(const k in keys)keys[k]=false;if(started)boardOpen=true;try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}
   $('mkH').textContent=mode==='new'?'Who\'s riding, then?':mode==='mirror'?'The registrar':'Your courier';$('mkGo').textContent=mode==='new'?'Start':'Keep it';
   mkPics();for(const q of $('mkPic').children)q.style.backgroundImage='';$('mkOv').hidden=false;if(!ST.look)ST.look=LOOK.slice();try{const R=styleRig();$('mkView').prepend(R.r.domElement);}catch(_){}
   mkStep(page||0);}
@@ -183,7 +183,7 @@ function shutMaker(then){if(!MKR.on)return;MKR.on=false;MKR.jobs=[];$('mkOv').hi
   if(typeof then==='function')then();else if(MKR.mode==='mirror'&&HALLK.H)hallReg(MKR.said||'"That\'s you, then. We thought so."');else if(started)closeBoard();else{$('go').focus({preventScroll:true});$('go').scrollIntoView({block:'nearest'});}MKR.said='';}
 /* keep the draft */
 function makerDone(){const D=MKR.d,n=cleanName(D.name),was=cleanName(COOP.name),hall=MKR.mode==='mirror'&&HALLK.H;
-  if(MKR.mode==='new'&&!n){if(MKR.step!==3)mkStep(3);MKR.warn='You\'ll want a name first. Any name. We can suggest one.';mkMark();$('mkName').focus();return;}
+  if(MKR.mode==='new'&&!n){if(MKR.step!==4)mkStep(4);MKR.warn='You\'ll want a name first. Any name. We can suggest one.';mkMark();$('mkName').focus();return;}
   if(n){COOP.name=n;mkeep('lm-name',n);}
   if(D.look[12]!==LOOK[12]){for(const k in _gripG)delete _gripG[k];if(fpHands)fpHands.build=-1;if(BATHME){scene.remove(BATHME);BATHME=null;}}      /* hands made earlier are the wrong colour now */
   LOOK=D.look.slice();skinTo(LOOK[12]);mkeep('lm-sex',SEXES[LOOK[0]]);saveStyle();COOP.col=D.col;mkeep('lm-col',D.col);PLNAME.on=D.plate;mkeep('lm-plate',D.plate?'name':'number');paintOwnBike();
@@ -191,7 +191,7 @@ function makerDone(){const D=MKR.d,n=cleanName(D.name),was=cleanName(COOP.name),
   if(MKR.mode!=='new'){sfx('camera-flash',.4);const nm=hall&&n&&n!==was,to=hall&&D.nat!==NATION?D.nat:'';if(nm)hallNamed(n,was);
     if(to){shutMaker(()=>natTake(to));return;}if(nm){shutMaker(()=>hallCert(n,was,v));return;}
     MKR.said='"Ah. Much better. No, there was nothing wrong with the last one."';shutMaker();return;}
-  setNation(D.nat);MKR.fresh=false;$('startOv').classList.remove('fresh');NVIN.pick=natOf(D.nat).pick;NVIN.pick?mkeep('lm-inn',NVIN.pick):0;shutMaker();
+  setNation(D.nat);told('faces');MKR.fresh=false;$('startOv').classList.remove('fresh');NVIN.pick=natOf(D.nat).pick;NVIN.pick?mkeep('lm-inn',NVIN.pick):0;shutMaker();
   /* the land round that hotel is built behind the start card, the same as for anybody who wakes up there */
   if(startBay()){const g=$('go');g.disabled=true;g.textContent='Building '+LANDS[D.nat].name+'…';}else $('go').click();}
 /* the quick choices on the start card, and whatever you've got on */
@@ -199,16 +199,17 @@ function mkCard(){$('coopName').value=COOP.name;[...$('coopSex').children].forEa
 function makerMirror(page){const H=HALLK.H;hallShut();HALLK.H=H;openMaker('mirror',page===undefined?2:page);}
 
 /* every frame, started or not */
-{const f=updateLands;updateLands=now=>{f(now);makerTick();};}
+{const f=updateLands;let was=0;updateLands=now=>{f(now);makerTick();if(started)faceNews(Math.min(.2,(now-was)/1000));was=now;};}
 function makerTick(){if(!MKR.on)return;if(started&&!boardOpen){MKR.mode='card';shutMaker();return;}
   const now=performance.now(),dt=Math.min(.05,(now-MKR.t)/1000);MKR.t=now;const v=$('mkView'),w=v.clientWidth,h=v.clientHeight,R=ST.R;if(!R||!w||!h)return;
   if(MKR.goal!==undefined)MKR.yaw+=(MKR.goal-MKR.yaw)*Math.min(1,dt*7);else if(MKR.spin)MKR.yaw+=dt*.45;
   const was=COOP.col;COOP.col=MKR.d.col;try{styleDress(R,mkWorn());mkSnap(R);R.r.setPixelRatio(Math.min(devicePixelRatio||1,1.5));R.r.setSize(w,h,false);styleDress(R,mkWorn());styleDraw(R,MKR.view,MKR.yaw,w,h);}finally{COOP.col=was;}}
 /* it hears every key before the game does */
-addEventListener('keydown',e=>{if(!MKR.on)return;e.stopPropagation();const k=e.key,t=e.target,ty=t&&t.tagName==='INPUT';
+addEventListener('keydown',e=>{if(!MKR.on)return;e.stopPropagation();const k=e.key,t=e.target,rg=t&&t.type==='range',ty=t&&t.tagName==='INPUT'&&!rg;
   if(k==='Escape'){e.preventDefault();e.stopImmediatePropagation();shutMaker();return;}
   if(k==='Tab'){const L=[...$('mkOv').querySelectorAll('button,input')].filter(q=>q.tabIndex>=0&&q.offsetParent),i=L.indexOf(document.activeElement);e.preventDefault();e.stopImmediatePropagation();if(L.length)L[(i+(e.shiftKey?-1:1)+L.length)%L.length].focus();return;}
   if(ty&&k==='Enter'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)makerDone();return;}
+  if(rg&&/^Arrow|^Home$|^End$|^Page/.test(k))return;      /* a slider's own */
   const g=!ty&&t&&t.closest&&t.closest('[role=radiogroup],[role=tablist]');if(g){if(/^Arrow/.test(k))mkArrow(g,k,e);}else if(!ty&&(k==='ArrowLeft'||k==='ArrowRight')){e.preventDefault();mkTurn(k==='ArrowLeft'?-1:1);}
   e.stopImmediatePropagation();},true);
 function mkArrow(g,k,e){e.preventDefault();const d=k==='ArrowRight'||k==='ArrowDown'?1:-1,l=[...g.children],b=l[(l.indexOf(document.activeElement)+d+l.length)%l.length];b.focus();b.click();}
