@@ -39,7 +39,7 @@ const T_JKW=[[-.045,.177,.130,.136,.90],[-.035,.182,.134,.141,.90],[.005,.181,.1
 const BUILDS=[{T:T_JKT,sho:.180,shy:.394,arm:1,leg:1,hip:1,hand:1,boot:1,h:1},{T:T_JKW,sho:.161,shy:.386,arm:.885,leg:.94,hip:1.03,hand:.90,boot:.90,h:.965}];
 const _cBag=[];
 /* limbs hang down -y from their joint, with -z as the front */
-function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=jktOf(look),Q=trOf(look),G=GLOVES[look[3]],p=new Tint(),on=(x,y,o,bk)=>pkOn(TJ,x,y,o,bk),line=(x0,x1,y0,y1,o,t,w,nv)=>pkPatch(p,(u,v)=>on(lerp(x0,x1,v)+u*w,lerp(y0,y1,v),o),1,nv||4,t);
+function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=jktOf(look),Q=trOf(look),G=J.skin&&GLOVES.find(g=>g.bare)||GLOVES[look[3]],p=new Tint(),on=(x,y,o,bk)=>pkOn(TJ,x,y,o,bk),line=(x0,x1,y0,y1,o,t,w,nv)=>pkPatch(p,(u,v)=>on(lerp(x0,x1,v)+u*w,lerp(y0,y1,v),o),1,nv||4,t);
   const MET=J.m,k1=J.b,dk=J.k;
   /* a sleeve or a leg: rows from the top down, thickened, puffed up if quilted, painted by t, the distance down the limb */
   const limb=(rows,w,paint,edges,t0,n,puff)=>{let R=stRows(rows,(edges||[]).map(t=>t0-t).concat(puff?stSteps(-.33,.02,.0085):stSteps(-.29,.028,.0265)));
@@ -48,7 +48,7 @@ function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=jktOf(look),Q=t
   if(k==='upper'){limb([[.034,.012,.014,.014],[.030,.026,.032,.032],[.016,.043,.051,.050],[-.012,.0545,.0620,.0610],[-.05,.0570,.0660,.0650],[-.098,.0570,.0635,.0625],[-.124,.0555,.0620,.0610],[-.20,.0520,.0570,.0570],[-.27,.0490,.0530,.0545],[-.318,.0455,.0490,.0515],[-.340,.025,.028,.032]],B.arm,J.s,J.ts,0,J.sg||18,J.puff);
     if(J.seam)for(let i=0;i<6;i++){const q=v=>[0,lerp(.022,-.095,v),-lerp(.0500,.0655,Math.min(1,v*1.6))*B.arm];p.tube(q(i/6),q((i+1)/6),.0020,.0020,4,J.seam);}
     if(J.ep)p.cbox(0,.030,-.004,.050,.008,.075,dk,true);}
-  if(k==='fore'){limb([[.042,.022,.026,.028],[.022,.044,.047,.050],[-.01,.0485,.0510,.0530],[-.05,.0490,.0520,.0530],[-.105,.0475,.0505,.0500],[-.134,.0460,.0490,.0485],[-.20,.0410,.0440,.0430],[-.236,.0390,.0420,.0410],[-.238,.0420,.0450,.0440],[-.268,.0410,.0435,.0425],[-.272,.034,.036,.036]],B.arm,(t,x,z,A)=>t>.300+.237?J.r:J.s(t,x,z,A),J.ts,.300,J.sg||18,J.puff);
+  if(k==='fore'){limb(J.skin?[[.042,.022,.026,.028],[.022,.042,.044,.047],[-.01,.0450,.0470,.0490],[-.05,.0455,.0480,.0490],[-.105,.0425,.0450,.0450],[-.16,.0370,.0385,.0385],[-.20,.0325,.0330,.0330],[-.236,.0295,.0290,.0290],[-.262,.0285,.0275,.0275],[-.272,.027,.026,.026]]:[[.042,.022,.026,.028],[.022,.044,.047,.050],[-.01,.0485,.0510,.0530],[-.05,.0490,.0520,.0530],[-.105,.0475,.0505,.0500],[-.134,.0460,.0490,.0485],[-.20,.0410,.0440,.0430],[-.236,.0390,.0420,.0410],[-.238,.0420,.0450,.0440],[-.268,.0410,.0435,.0425],[-.272,.034,.036,.036]],B.arm,(t,x,z,A)=>t>.300+.237?J.r:J.s(t,x,z,A),J.ts,.300,J.sg||18,J.puff);
     /* a padded elbow */
     if(J.elbow){const a=B.arm;pkSheet(p,[[-.052,.012,.004],[-.040,.030,.016],[0,.036,.021],[.028,.027,.016],[.040,.010,.004]].map(([y,w,d])=>[-1,-.6,0,.6,1].map(u=>[-u*w*a,y,(.0525+d*(1-u*u)-.010-.016*u*u)*a])),J.elbow,{open:true});}
     if(J.fcuff)winterCuff(p,J,B.arm);}
@@ -63,14 +63,14 @@ function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=jktOf(look),Q=t
     if(Q.esp)return p.build();
     /* knee pad, a buckled strap */
     if(Q.knee)pkSheet(p,[[-.082,.020,.002],[-.066,.036,.012],[-.02,.043,.017],[.020,.040,.015],[.040,.024,.003]].map(([y,w,d])=>[-1,-.6,0,.6,1].map(u=>[u*w*LG,y,(-.0585-d*(1-.5*u*u)+.034*u*u)*LG])),Q.knee,{open:true});
-    pkSheet(p,[-.345,-.322].map(y=>pkRing(14,y,.0520*LG,.0585*LG,.0590*LG,0,.004,.95)),C_LEA2);p.cbox(-.052*LG,-.333,-.012,.010,.026,.026,MET,true);}
+    if(!Q.esp)pkSheet(p,[-.345,-.322].map(y=>pkRing(14,y,.0520*LG,.0585*LG,.0590*LG,0,.004,.95)),C_LEA2);if(!Q.esp)p.cbox(-.052*LG,-.333,-.012,.010,.026,.026,MET,true);}
   if(k==='boot'){const b=B.boot,R=(y,w,f,q,e)=>pkRing(20,y,w*b,f*(b+1)/2,q,0,.004,e||.82);
     pkSheet(p,[R(-.100,.043,.172,.058),R(-.098,.0465,.180,.062),R(-.074,.0480,.182,.064),R(-.072,.0440,.174,.060),R(-.050,.0450,.166,.060),R(-.026,.0430,.138,.058),R(-.004,.0440,.100,.056),R(.022,.0460,.070,.054,.95),R(.055,.0465,.058,.054,.95)],Q.esp?[Q.esp[0],Q.esp[0],Q.esp[0],Q.esp[1],Q.esp[1],Q.esp[1],C_SKIN,C_SKIN]:[C_LEA2,C_LEA2,C_LEA2,C_LEA,C_LEA,C_LEA,C_LEA,C_LEA]);
     pkPatch(p,(u,v)=>[u*.044*b*Math.pow(Math.max(0,1-Math.pow(Math.abs(v*2-1),5)),.6),-.0995,lerp(-.172*(b+1)/2,.060,v)],4,8,C_LEA2,{flip:true});
     /* stitched toe cap */
     pkPatch(p,(u,v)=>{const a=u*1.1;return[Math.sin(a)*.040*b,lerp(-.066,-.036,v),(-.055-lerp(.120,.090,v)*Math.pow(Math.cos(a),.7))*(b+1)/2];},8,1,Q.esp?Q.esp[1]:C_LEA2);}
   if(k==='pelvis'){const h=B.hip*(Q.skirt?.95:1),P=[[-.135,.045,.055,.05],[-.105,.110,.095,.085],[-.055,.162,.122,.120],[.0,.170,.124,.128],[.066,f?.160:.158,.112,.114],[.070,f?.164:.163,.117,.119],[.100,f?.160:.161,.115,.117],[.12,.150,.106,.108]].map(r=>r[0]<.05?[r[0],r[1]*h,r[2],r[3]*(f?1.03:1)]:f||Q.skirt||J.puff?[r[0],r[1]*.80,r[2]*.80,r[3]*.80]:[r[0],r[1]*.97,r[2]*.96,r[3]*.84]);
-    const R=stRows(P,Q.sg?stSteps(-.10,.06,.022):[]);stPat(p,R.map(r=>pkRing(Q.sg?32:20,r[0],r[1],r[2],r[3],0,.004,.92)),(x,y,z,A)=>y>(Q.skirt?-.9:.068)?Q.belt||C_LEA:T1(-y,x,z,A));if(!f&&!Q.skirt&&!J.puff)p.cbox(0,.085,-.115,.048,.034,.012,Q.buckle||new THREE.Color(.75,.62,.3),true);}
+    const R=stRows(P,Q.sg?stSteps(-.10,.06,.022):[]);stPat(p,R.map(r=>pkRing(Q.sg?32:20,r[0],r[1],r[2],r[3],0,.004,.92)),(x,y,z,A)=>y>(Q.skirt?-.9:.068)?Q.belt||C_LEA:T1(-y,x,z,A));if(!f&&!Q.skirt&&!Q.swim&&!Q.bareFeet&&!J.puff)p.cbox(0,.085,-.115,.048,.034,.012,Q.buckle||new THREE.Color(.75,.62,.3),true);}
   if(k==='torso'){ /* origin at the hips; shoulders .405 up */
     let R=stRows(TJ,(J.ty||[]).concat(J.puff?stSteps(-.02,.42,.0085):stSteps(.05,.29,.04),stSteps(.30,.445,.0145)));if(J.puff)R=R.map(r=>{const q=r[0]>0&&r[0]<.42?J.puff*(Math.abs(Math.sin(r[0]/.062*Math.PI))-.9):0;return[r[0],r[1]+q,r[2]+q,r[3]+q,r[4]];});
     stPat(p,R.map(r=>pkRing(J.nt||J.sg&&J.sg*2||28,r[0],r[1],r[2],r[3],0,0,r[4])),(x,y,z,A)=>y<.010&&J.rib!==0?J.hem||J.r:J.t(x,y,z,A)||k1);

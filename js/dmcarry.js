@@ -40,7 +40,7 @@ function dmrdTick(dt,live){dmrdHush();
   o=dmrdMine();if(o)dmrdCarry(o,dt,live);else if(DMRD.land){const L=DMRD.land,k=smooth(0,.6,L.t+=dt);if(k<1&&P.foot&&Math.hypot(L.p.x-FT.x,L.p.z-FT.z)<12){rig.position.lerpVectors(L.p,_dvV.copy(rig.position),k);rig.rotation.y=turn_(L.a,FT.yaw,k);}else DMRD.land=null;}}
 function dmrdCarry(o,dt,live){const K=o.dmv,w=MYSELF&&MYSELF.walk;o.t+=dt;o.age=(o.age||0)+dt;
   if(!o.wk&&o.fx!==undefined&&!SHF.work){o.look=clamp(o.look+FT.yaw-o.sy,-2.6,2.6);o.lookP=clamp(o.lookP+FT.pitch-o.sp,-1.1,1.0);}
-  if(o.wk&&!SHF.work){o.wk=0;o.look=o.lookP=0;o.sy=FT.yaw;o.sp=FT.pitch;o.t=0;}if(SHF.work){o.wk=1;o.fx=FT.x;o.fz=FT.z;o.sy=FT.yaw;o.sp=FT.pitch;o.b=[rig.position.x,rig.position.y,rig.position.z,rig.rotation.y,0];o.t=.3;return;}
+  if(o.wk&&!SHF.work){o.wk=0;o.look=o.lookP=0;o.sy=FT.yaw;o.sp=FT.pitch;o.t=0;}if(SHF.work){dmrdLetGo(w);o.wk=1;o.fx=FT.x;o.fz=FT.z;o.sy=FT.yaw;o.sp=FT.pitch;o.b=[rig.position.x,rig.position.y,rig.position.z,rig.rotation.y,0];o.t=.3;return;}
   K.seat(o.seat,_dvO);const k=smooth(0,.9,o.t),b=o.b;_dvE.setFromQuaternion(_dvO.q,'YXZ');const yaw=_dvE.y,pitch=_dvE.x*VIEWK.k,roll=_dvE.z*(W.horizon?.2:.55)*VIEWK.k,E=K.eye;_dvV.set(E[0],E[1],E[2]).applyQuaternion(_dvO.q).add(_dvO.p);
   if(k<1)_dvV.set(lerp(b[0],_dvV.x,k),lerp(b[1],_dvV.y,k)+.2*Math.sin(k*Math.PI),lerp(b[2],_dvV.z,k));rig.position.copy(_dvV);rig.rotation.y=k<1?turn_(b[3],yaw,k):yaw;leanG.rotation.x=pitch*k;leanG.rotation.z=roll*k;head.rotation.set(o.lookP+(k<1?b[4]*(1-k):0)+(K.tip||0)*k,o.look,0);
   if(K.fov){camera.fov=K.fov(o);camera.updateProjectionMatrix();}rig.updateMatrixWorld();
@@ -49,10 +49,12 @@ function dmrdCarry(o,dt,live){const K=o.dmv,w=MYSELF&&MYSELF.walk;o.t+=dt;o.age=
   if(live&&Math.abs(o.look)>.02&&performance.now()-lastLook2>900&&K.ahead&&K.ahead(o))o.look*=Math.exp(-dt*3);}
 let lastLook2=0;addEventListener('mousemove',()=>{lastLook2=performance.now();});
 /* hand i shut round something at p that runs along ax (the way the thumb points), in the body's own space. Ask every frame, in pose(): it lets go by itself */
-const _hoY=new THREE.Vector3(),_hoZ=new THREE.Vector3(),_hoM=new THREE.Matrix4();
+const _hoX=new THREE.Vector3(),_hoY=new THREE.Vector3(),_hoZ=new THREE.Vector3(),_hoM=new THREE.Matrix4();
 function dmrdLetGo(c){if(c&&c.hoF)for(const f of c.hoF)f.visible=false;}
 function dmrdHold(c,i,p,ax){const id=c.kit.look[3],s=i?1:-1,k=c.fp?1.16:1.08,P1=c.pole||(c.pole=_V(0,0,0));let h=c.hoF;if(!h||h.id!==id){if(h)for(const m of h)c.g.remove(m);h=c.hoF=[0,1].map(()=>{const m=new THREE.Mesh(skFist(id),courierMat);m.frustumCulled=m.visible=false;c.g.add(m);return m;});h.id=id;}
-  _hoY.subVectors(c.sho[i],p);_hoY.y-=.22;_hoY.addScaledVector(ax,-_hoY.dot(ax)).normalize();_hoZ.crossVectors(ax,_hoY);const f=h[i];f.quaternion.setFromRotationMatrix(_hoM.makeBasis(_hoZ,ax,_hoY));f.scale.set(s,1,1);f.visible=true;c.wr[i].copy(p).addScaledVector(_hoY,.105);c.mitt[i].visible=false;P1.set(s*.75,-.75,.15);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*k,ARM[1]*k,P1,c.j));f.position.copy(c.wr[i]).addScaledVector(_hoY,-.105);}
+  /* the glove follows the forearm: worked out from where the elbow comes, twice round, and turned no more than a wrist will go */
+  P1.set(s*.75,-.75,.15);_hoY.subVectors(c.sho[i],p);_hoY.y-=.22;_hoY.normalize();for(let n=0;n<2;n++){c.wr[i].copy(p).addScaledVector(_hoY,.088);_hoY.copy(bend(c.sho[i],c.wr[i],ARM[0]*k,ARM[1]*k,P1,c.j)).sub(p).normalize();const d=_hoY.dot(ax),m=clamp(d,-.55,.55);_hoY.addScaledVector(ax,-d).normalize().multiplyScalar(Math.sqrt(1-m*m)).addScaledVector(ax,m);}
+  _hoX.copy(ax).addScaledVector(_hoY,-ax.dot(_hoY)).normalize();_hoZ.crossVectors(_hoX,_hoY);const f=h[i];f.quaternion.setFromRotationMatrix(_hoM.makeBasis(_hoZ,_hoX,_hoY));f.scale.set(s,1,1);f.visible=true;c.wr[i].copy(p).addScaledVector(_hoY,.088);c.mitt[i].visible=false;P1.set(s*.75,-.75,.15);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*k,ARM[1]*k,P1,c.j));f.position.copy(p);}
 /* both hands shut round the rim of a wheel: its middle, how far across (x, and y if it isn't round), how far it's turned, how far it leans back, and how far below ten to two your hands go */
 const _dmRimP=new THREE.Vector3(),_dmRimA=new THREE.Vector3();
 function dmrdRim(c,mid,rx,ry,a,t,dn){const ct=Math.cos(t),st=Math.sin(t);for(const i of[0,1]){const s=i?1:-1,q=a+(i?0:Math.PI)+s*(dn===undefined?.25:dn),C=Math.cos(q),S=Math.sin(q);_dmRimP.set(mid[0]+C*rx,mid[1]+S*ry*ct,mid[2]-S*ry*st);_dmRimA.set(-S*rx*s,C*ry*ct*s,-C*ry*st*s).normalize();dmrdHold(c,i,_dmRimP,_dmRimA);}}

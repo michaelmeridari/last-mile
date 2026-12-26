@@ -397,7 +397,11 @@ const waterMat=worldFX(new THREE.MeshPhongMaterial({color:0x2b5570,specular:0x66
     if(vWP.x>30000.){float k=smoothstep(30000.,31600.,vWP.x),D=texture2D(uDmD,clamp((w-vec2(30000.,-22000.))/vec2(17000.,25500.),0.,1.)).r*16.,D2=D+(vn(w*.05)-.5)*min(D,3.)*.7;
       vec3 c=mix(vec3(.27,.66,.62),vec3(.05,.44,.53),smoothstep(.3,3.2,D2));c=mix(c,vec3(.018,.21,.38),smoothstep(3.,11.,D2));c*=(.86+.20*a*smoothstep(6.,.5,px))*(1.-uNight*.80)*(1.-uRain*.35);c=mix(c,uSky,.05+.55*fr);
       float gl=smoothstep(1.32,1.55,a)*smoothstep(3.,.4,px)*.16*(1.-uNight*.8),wv=sin(D*5.5-uTime*.9+vn(w*.06)*5.),fo=smoothstep(.62,.05,D+.16*wv+(vn(w*.7+uTime*.2)-.5)*.35)*smoothstep(2.4,.5,px)+.55*smoothstep(.86,1.,wv)*smoothstep(1.3,.5,D)*smoothstep(.35,.7,vn(w*.33))*smoothstep(2.,.4,px);
-      c+=gl;c=mix(c,vec3(.93,.95,.93)*(1.-uNight*.75),clamp(fo,0.,1.)*.8);diffuseColor.rgb=mix(diffuseColor.rgb,c,k);diffuseColor.a=mix(diffuseColor.a,mix(.42,.97,smoothstep(.0,3.4,D)),k);}}`});
+      c+=gl;c=mix(c,vec3(.93,.95,.93)*(1.-uNight*.75),clamp(fo,0.,1.)*.8);diffuseColor.rgb=mix(diffuseColor.rgb,c,k);diffuseColor.a=mix(diffuseColor.a,mix(.42,.97,smoothstep(.0,3.4,D)),k);}}`,
+  /* the sun on it: broken up by the ripples. On a surface as flat as this one it was a big white patch that followed you about */
+  emissive:`{vec2 w=vWP.xz;float px=length(fwidth(w)),nr=smoothstep(1.2,.08,px),md=smoothstep(9.,.8,px),t=uTime;
+    vec2 g=(vec2(vn(w*.9+vec2(t*.6,t*.2)),vn(w*.9+vec2(31.7-t*.3,t*.55)))-.5)*.34*md+(vec2(vn(w*3.1+vec2(-t*.9,t*.5)),vn(w*3.1+vec2(17.3+t*.7,-t*.8)))-.5)*.42*nr;
+    normal=normalize((viewMatrix*vec4(-g.x,1.,-g.y,0.)).xyz);specularStrength*=.18+.26*smoothstep(.45,.75,vn(w*2.3-t*.4))*nr;}`});
 const seaMesh=new THREE.Mesh(new THREE.PlaneGeometry(44000,44000),waterMat);seaMesh.rotation.x=-Math.PI/2;seaMesh.position.y=0;scene.add(seaMesh);
 for(const r of RIVERS){
   const pos=[],idx=[];

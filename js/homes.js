@@ -201,7 +201,7 @@ const HF={
   /* a pair of curtains you can draw: made in buildLevel (drapes), a pole here */
   curtain(b,ax,at,a,e,y0,y1,s,c){(b.drapes=b.drapes||[]).push({ax,at,a,e,y0,y1,s,c});b.st(9);ax==='x'?b.tube([a-.4,y1+.03,at+s*.09],[e+.4,y1+.03,at+s*.09],.014,.014,6,0xb08a4a):b.tube([at+s*.09,y1+.03,a-.4],[at+s*.09,y1+.03,e+.4],.014,.014,6,0xb08a4a);},
   lamp(b,x,z,y,ch,c){b.st(0);b.tube([x,y+.18,z],[x,ch,z],.007,.007,4,0x1c1c1c);b.st(9);b.tube([x,y,z],[x,y+.2,z],.2,.05,16,c||0x26392f);b.st(6);b.quadDisc(x,y+.03,z,.155,0xffd08a);},
-  floorlamp(b,x,z){HF.at(b,x,z,0);b.st(9);b.tube([0,0,0],[0,.03,0],.15,.14,14,0x2b2b2e,true);b.tube([0,.03,0],[0,1.45,0],.014,.014,6,0x2b2b2e);b.st(6);b.tube([0,1.38,0],[0,1.68,0],.19,.13,16,0xffdfa8);b.shade(0,0,.8,.8,.4);HF.sol(b,-.12,.12,-.12,.12);HF.end(b);},
+  floorlamp(b,x,z){HF.at(b,x,z,0);b.st(9);b.tube([0,0,0],[0,.055,0],.15,.14,14,0x2b2b2e,true);b.tube([0,.03,0],[0,1.45,0],.014,.014,6,0x2b2b2e);b.st(6);b.tube([0,1.38,0],[0,1.68,0],.19,.13,16,0xffdfa8);b.shade(0,0,.8,.8,.4);HF.sol(b,-.12,.12,-.12,.12);HF.end(b);},
   pic(b,g,k,w,x,y,z,ry){const h=w*.7;picMesh(g,typeof k==='number'?landscapeTex(k):k,w,h,x,y,z,ry);const c=Math.cos(ry),s=Math.sin(ry),e=(u,v,uu,vv)=>{b.at(x-s*.012,y,z-c*.012,ry);b.st(7);b.box(u,v,-.012,uu,vv,.02,0x3a2a1e,true);b.m=null;};e(-w/2-.04,-h/2-.04,-w/2,h/2+.04);e(w/2,-h/2-.04,w/2+.04,h/2+.04);e(-w/2,-h/2-.04,w/2,-h/2);e(-w/2,h/2,w/2,h/2+.04);},
   helmet(b,x,y,z,c){b.st(0);b.ball(x,y+.14,z,.145,c);}
 };

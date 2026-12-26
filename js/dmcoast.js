@@ -42,7 +42,13 @@ dmLater(function*(){const S=DMSITES.harbour,y=S.y+.035,cx=38550,cz=-7520,s2=DMRO
     DMFRONT.L=cut.map(x=>[x,edge(x)]);DMFRONT.y=y;
     for(let i=1;i<cut.length;i++){const x0=cut[i-1],x1=cut[i],m=(x0+x1)/2,g=DMGARD.some(g=>m>g[0]&&m<g[1]),k=m>38716&&m<38872;S_(x0,x1,-7440.6,-7440.6,-7450,-7450,0xc9b088);S_(x0,x1,-7450,-7450,-7488,-7488,0xdccfb0);if(!g&&!k)S_(x0,x1,-7488,-7488,-7552,-7552,0xd2c4a2);else if(g){S_(x0,x1,-7488,-7488,-7494,-7494,0xa88f6a);S_(x0,x1,-7548,-7548,-7552,-7552,0xa88f6a);}S_(x0,x1,-7552,-7552,edge(x1),edge(x0),0xd2c4a2);}}
   dmStatic(b,cx,cz,0,0,3500);yield;
-  {const p=new GB(true);p.m=null;DMPIERS.forEach(([x0,x1,z0,z1,h],i)=>{if(i<4)dmPierMesh(p,x0-cx,x1-cx,z0-cz,z1-cz,h,i!==3);});
+  {const p=new GB(true);p.m=null;DMPIERS.forEach(([x0,x1,z0,z1,h],i)=>{if(i<4)dmPierMesh(p,x0-cx,x1-cx,z0-cz,z1-cz,h,i!==3);
+    /* and the ramp up to the quay, so whatever you ride down on can be ridden back up */
+    const R=DMPIERS[i][5];if(!R)return;const X0=x0-cx+.05,X1=x1-cx-.05,Y=q=>lerp(3.44,h,q)+.032,Z=q=>z0-cz+.6+q*R,wood=i!==3,c=[0xa08058,0x94754e],st=wood?0:0xb8a888,n=wood?Math.round(R/.34):1;
+    for(let k=0;k<n;k++){const a=k/n,e=(k+1)/n;p.quad([X0,Y(e),Z(e)],[X1,Y(e),Z(e)],[X1,Y(a),Z(a)],[X0,Y(a),Z(a)],wood?c[k&1]:st,wood?undefined:[[X0,Z(e),7,0],[X1,Z(e),7,0],[X1,Z(a),7,0],[X0,Z(a),7,0]]);}
+    p.quad([X0,Y(0),Z(0)],[X1,Y(0),Z(0)],[X1,Y(0),z0-cz],[X0,Y(0),z0-cz],wood?c[0]:st);
+    for(const s of[0,1]){const x=s?X1:X0,T=[[x,h,Z(0)],[x,h,Z(1)],[x,Y(0),Z(0)]];s?p.tri(T[1],T[0],T[2],wood?0x7a6046:0xa89878):p.tri(T[0],T[1],T[2],wood?0x7a6046:0xa89878);p.tube([x,Y(0)+.05,Z(0)],[x,Y(1)+.05,Z(1)],.06,.06,6,wood?0x6a563e:0xd8ccb0);
+      if(wood)for(let k=0;k<=5;k++){const q=k/5;p.tube([x,Y(q),Z(q)],[x,Y(q)+.95,Z(q)],.05,.045,6,0x6a563e,true);if(k){const o=(k-1)/5;p.tube([x,Y(o)+.9,Z(o)],[x,Y(q)+.9,Z(q)],.035,.035,6,0x8a6a48);}}}});
     /* a green light at the end of the mole */
     p.tube([39151-cx,2.6,-7234-cz],[39151-cx,8.2,-7234-cz],.95,.72,12,0xf4f1ea);p.tube([39151-cx,8.2,-7234-cz],[39151-cx,8.4,-7234-cz],1.1,1.1,12,0x3a7a5a,true);p.fd=[0,0,9,0];p.tube([39151-cx,8.4,-7234-cz],[39151-cx,9.3,-7234-cz],.4,.4,10,0x9affc0);p.fd=null;p.tube([39151-cx,9.3,-7234-cz],[39151-cx,9.9,-7234-cz],.6,.05,10,0x3a7a5a);dmStatic(p,cx,cz,0,0,3500);addCirc(39151,-7234,1.05);}
   yield;

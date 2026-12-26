@@ -46,7 +46,7 @@ const TROUSERS=(()=>{const C=stC,T=(n,p,d,o)=>({n,p,say:d,...o});   /* d is take
   T('Cargo trousers',45,'Six pockets, two of them useful',{b:C(.42,.36,.24),d:C(.33,.28,.18),cargo:1,belt:C(.20,.22,.15)}),
   T('Track leathers',120,'White stripe, for speed',{b:C(.62,.10,.09),d:C(.90,.88,.82),wide:.017,knee:C(.12,.115,.12),belt:C(.12,.05,.05),buckle:C(.66,.67,.69)}),
   T('Moorland cords',50,'Brown, baggy, faintly geography teacher',{b:C(.36,.25,.15),d:C(.30,.205,.12),sg:44,f:(t,x,z,A)=>Math.floor((A+9.4248)/(6.28319/44))&1?C(.40,.285,.175):null}),
-  T('Tartan trews',55,'Bold. Very bold',{b:C(.55,.11,.11),d:C(.55,.11,.11),wide:.0004,sg:32,ts:stStepsS(-.07,.63,.012),f:(t,x,z,A)=>{const q=(((A+9.4248)/6.28319*6)%1)*.074,v=(t+1)%.074,g=C(.07,.22,.16),y=C(.88,.74,.28);const a=q>.046,b=v>.048;return Math.abs(v-.024)<.0061?y:a&&b?C(.05,.10,.12):a||b?g:null;}}),...winterTrousers(T),...dmTrousers(T),...skirtTrousers(T),...ykTrousers(T),...LC_SKIRTS()];})();
+  T('Tartan trews',55,'Bold. Very bold',{b:C(.55,.11,.11),d:C(.55,.11,.11),wide:.0004,sg:32,ts:stStepsS(-.07,.63,.012),f:(t,x,z,A)=>{const q=(((A+9.4248)/6.28319*6)%1)*.074,v=(t+1)%.074,g=C(.07,.22,.16),y=C(.88,.74,.28);const a=q>.046,b=v>.048;return Math.abs(v-.024)<.0061?y:a&&b?C(.05,.10,.12):a||b?g:null;}}),...winterTrousers(T),...dmTrousers(T),...skirtTrousers(T),...ykTrousers(T),...LC_SKIRTS(),...LC_TRUNKS()];})();
 /* gloves. a: leather, b: second colour, c: knuckles and strap; t: no fingertips; k 2: knitted */
 const C_BARE=new THREE.Color(.86,.64,.50);
 const GLOVES=(()=>{const C=stC,G=(n,p,d,a,b,c,o)=>({n,p,d,a,b,c,...(o||{})});return[
@@ -123,6 +123,7 @@ const SHOPFRONT={
   knits:{name:'Purl & Ply',tabs:['cap','scarf','gloves','jacket','trousers','pack'],by:'Knitwear',nv:'k'},
   skiwear:{name:'Edge & Wedge',tabs:['jacket','trousers','gloves','cap','pack'],by:'Ski wear',nv:'s'},
   nvbarber:{name:'The Tidy Marmot',tabs:['cut','hue','beard'],by:'Hair',nv:'b'},
+  dmbarber:{name:'Short Back & Tides',tabs:['cut','hue','beard'],by:'Barber'},      /* in Portamare, in the Galleria: the same book of haircuts as Aldbury's */
   dmwear:{name:'Lino & Limone',tabs:['jacket','trousers','gloves','cap','scarf','pack'],by:'Clothes',nv:'m'},      /* in Portamare. Sells whatever has an m in its nv (dmlife.js) */
   ykwear:{name:'The Long Sleeve',tabs:['jacket','trousers','helmet','cap','scarf','pack'],by:'Clothes',nv:'y'},      /* in Lanshu: js/yu/yukit.js */
   thwear:{name:'Tamsi Cloth',tabs:['jacket','trousers','cap','scarf','pack'],by:'Clothes',nv:'t'},      /* in Halumeca: ttgear.js */

@@ -72,16 +72,16 @@ function frame(now){
   /* on foot: walk relative to where you look */
   if(P.foot&&live&&!snek.on&&!CINE.sit&&!DMR.on&&!TKV.on&&!SHF.work&&!SK.held&&!SLD.held&&HO.me<0){
     const f=(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0),sd=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0);
-    const sp=(keys['shift']?5:1.9)*fntSlow(),mag=Math.hypot(f,sd)||1;
+    const sp=(keys['shift']?5:1.9)*fntSlow()*swmK(),mag=Math.hypot(f,sd)||1;
     const fx=-Math.sin(FT.yaw),fz=-Math.cos(FT.yaw),rx=Math.cos(FT.yaw),rz=-Math.sin(FT.yaw);
     const wasX=FT.x,wasZ=FT.z;FT.x+=(fx*f+rx*sd)/mag*sp*dt;FT.z+=(fz*f+rz*sd)/mag*sp*dt;
     if(!FT.hop)FT.bob+=(f||sd)?dt*sp*3.2:0;
     /* space: a jump, with your feet leaving the ground about two thirds of a metre */
-    if(keys[' ']&&!phoneOpen&&!(FT.hop>0)&&!FT.held){FT.vy=4.1;FT.hop=.001;FT.held=true;}if(!keys[' '])FT.held=false;
+    if(keys[' ']&&!SWM.on&&!phoneOpen&&!(FT.hop>0)&&!FT.held){FT.vy=4.1;FT.hop=.001;FT.held=true;}if(!keys[' '])FT.held=false;
     {const c=homeWalk(FT.x,FT.z,wasX,wasZ);FT.x=c.x;FT.z=c.z;const d=P.inside===INN&&doorHold(FT.x,FT.z);if(d){FT.x=d.x;FT.z=d.z;}}
     {const k=!P.inside&&AB.foot<0&&trackHold('foot',FT.x,FT.z,.3);if(k){FT.x=k.x;FT.z=k.z;}}
     {const c=holdOnFerry('foot',FT.x,FT.z,.35);FT.x=c.x;FT.z=c.z;const b=borderHold(FT.x,FT.z,.3,'foot');if(b.hit){FT.x=b.x;FT.z=b.z;borderTold(b.x,b.z);}
-     if(AB.foot<0&&!P.inside&&deep(FT.x,FT.z,surfaceH(FT.x,FT.z,FT.y??P.pos.y))){FT.x=wasX;FT.z=wasZ;}}
+     if(AB.foot<0&&!P.inside&&deep(FT.x,FT.z,surfaceH(FT.x,FT.z,FT.y??P.pos.y))){if(!swmGo(FT.x,FT.z,wasX,wasZ)){FT.x=wasX;FT.z=wasZ;}}else if(swmWall(FT.x,FT.z)){FT.x=wasX;FT.z=wasZ;}}
   }
   if(FT.hop>0){FT.vy-=12.5*dt;FT.hop+=FT.vy*dt;if(FT.hop<=0||!P.foot){FT.hop=0;if(live&&P.foot){const[s,v]=footing();sfx(s,v*1.3);}}}
   if(live){
@@ -92,7 +92,7 @@ function frame(now){
   }
 
   P.inside=P.foot?homeAt()||(HM.cur?null:shellAt(FT.x,FT.z)):null;
-  if(P.foot&&!DMR.on&&!TKV.on&&!SHF.work&&!SK.held&&!SLD.held&&HO.me<0){const ty=P.inside?(P.inside.y??groundH(P.inside.x,P.inside.z))+(P.inside.type==='mall'?cineFloor(P.inside,FT.x,FT.z):0):surfaceH(FT.x,FT.z,FT.y??P.pos.y);FT.y=FT.y===undefined||Math.abs(ty-FT.y)>4?ty:lerp(FT.y,ty,Math.min(1,(dt||.016)*12));}if(P.inside&&live)P.warm=Math.min(100,P.warm+dt*.6);
+  if(P.foot&&!DMR.on&&!TKV.on&&!SHF.work&&!SK.held&&!SLD.held&&HO.me<0){const ty=P.inside?(P.inside.y??groundH(P.inside.x,P.inside.z))+(P.inside.type==='mall'?cineFloor(P.inside,FT.x,FT.z):0):surfaceH(FT.x,FT.z,FT.y??P.pos.y);FT.y=FT.y===undefined||Math.abs(ty-FT.y)>4?ty:lerp(FT.y,ty,Math.min(1,(dt||.016)*12));}swmTick(dt,live);if(P.inside&&live)P.warm=Math.min(100,P.warm+dt*.6);
   for(const sh of SHELLS){const v=Math.abs(sh.x-bodyX())<120&&Math.abs(sh.z-bodyZ())<120;sh.inner.visible=v;sh.farW.visible=!v;}
   /* refuel */
   const nl=nearLoc();

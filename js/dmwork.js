@@ -2,7 +2,7 @@
    The light half, loaded with the game: who you'd be working for, their messages, the lines on the phone and the badges on the map. It has
    to be here from the start because a job's number goes in the co-op message (shift.js), so it can't depend on what's been fetched.
    The rest comes with the country: js/dmgelato.js (DMGE: ice cream on the front at Portamare), js/dmboat.js (DMBO: Nino's boats and the
-   lobster pots) and js/dmkart.js (DMKA: the kart track above the town). Karts aren't a shift: you just turn up.
+   oyster baskets) and js/dmkart.js (DMKA: the kart track above the town). Karts aren't a shift: you just turn up.
    Everything in those three is worked the same way: whatever's next has a gold ring on it, and it's click, hold, or hold and let go. */
 const DMW={
   gel:{x:38403,z:-7484,yaw:Math.PI,way:{name:'Gelateria Pia',type:'gelato',x:38403,z:-7494,y:3.45}},
@@ -29,7 +29,7 @@ NEAR_ORDER.push('gelato','boats','kart','grape');
 function dmwInvite(){if(MSG.step!==9||!P.done||P.job||SHF.on||DMR.on||MSG.q.dispatch.length||landOf(bodyX(),bodyZ())!=='dalmalio')return;
   const near=(o,r)=>Math.hypot(o.x-bodyX(),o.z-bodyZ())<r,ask=(k,L,yes,say,no,w)=>tell(k,L,[[yes,()=>{setWay(w);tell(k,[say]);},'dmw'],['Maybe later',()=>tell(k,[no]),'dmw']]);
   if(near(DMW.gel,1300)&&!told('dm-gel')){ask('pia',['Hello! I am Pia, I have the gelateria on the front at Portamare. Maud says you are good with your hands.','It is hot, the coach parties are coming, and my niece has fallen in love again. Five minutes with a scoop? Paid, and you may lick the spoon. Bring your friend, there are two windows.'],'On my way','Bravi! It\'s on your GPS. Wash your hands.','The sun is not going anywhere. Come when you like.',DMW.gel.way);DMW.wait=70;}
-  else if(near(DMW.boat,2600)&&!DMW.wait&&!told('dm-boat')){ask('nino',['Nino here, end of the long jetty. I rent boats. Also I have eight lobster pots out there and a bad knee.','Take a boat round the coast any time you like, no charge, bring it back or don\'t, it knows the way. If you empty my pots while you\'re out, I pay you.'],'I\'ll come and look','Good. It\'s on your GPS. Wear shoes you don\'t love.','The lobsters are in no hurry either.',DMW.boat.way);DMW.wait=70;}
+  else if(near(DMW.boat,2600)&&!DMW.wait&&!told('dm-boat')){ask('nino',['Nino here, end of the long jetty. I rent boats. Also I have eight baskets of oysters out there, pearls in them, and a bad knee.','Take a boat round the coast any time you like, no charge, bring it back or don\'t, it knows the way. If you empty my pots while you\'re out, I pay you.'],'I\'ll come and look','Good. It\'s on your GPS. Wear shoes you don\'t love.','The lobsters are in no hurry either.',DMW.boat.way);DMW.wait=70;}
   else if(near(DMW.kart,2600)&&!DMW.wait&&!told('dm-kart')){ask('franca',['Franca, from the kart track above Portamare. I hear you ride for a living.','Four wheels, no gears, nowhere to hide. Three laps against my regulars, on the house. The lap record is on the board and it annoys me, because it is my mother\'s.'],'Go on then','Ha! It\'s on your GPS. Bring your elbows.','Mamma says that is what she thought you\'d say.',DMW.kart.way);DMW.wait=70;}
   else if(near(DMW.grape,1800)&&!DMW.wait&&!told('dm-grape')){ask('beppe',['This is Beppe. Zio to everybody. I have a vat of grapes below Vignola and my knees have resigned.','Half a minute, bare feet, you squash. I give you a little something for the first one of the day. Two people is better, it stops you falling over.'],'Boots off, then','Bravo. It\'s on your GPS. Wash them first. Or don\'t, it adds something.','The grapes will only get squashier.',DMW.grape.way);DMW.wait=70;}}
 /* kept short: near() is asked every frame */
@@ -43,7 +43,7 @@ function dmwTick(){const n=performance.now();if(n<(DMW.at||0))return;DMW.at=n+10
    out(){return o.H().out();},heard(s,t){const H=o.H();if(H)H.heard(s,t);},mateHands(m,s){const H=o.H();return H&&H.mateHands?H.mateHands(m,s):null;},home(){return o.H().home();},board(){const H=o.H();H&&H.board&&H.board();}},o);
  addJob({},J('gel',{id:'gelato',who:'Pia',name:'Scooping at Gelateria Pia',what:'Portamare, on the front. Cones, cups, sprinkles and small children who know their rights',pay:'£700 to £2,400',len:300,more:60,apron:true,
    H:()=>typeof DMGE==='undefined'?null:DMGE,at:()=>DMW.gel,way:()=>DMW.gel.way,place(add){add('gelato','Gelateria Pia',DMW.gel.x,DMW.gel.z,DMW.gel.way);}}),
-  J('boat',{id:'pots',who:'Nino',name:'Nino\'s lobster pots',what:'Portamare marina. A small boat, eight pots, and the whole coast to look at',pay:'£1,100 to £2,000',len:900,more:300,
+  J('boat',{id:'pots',who:'Nino',name:'Nino\'s pearls',what:'Portamare marina. A small boat, eight baskets of oysters, and the whole coast to look at',pay:'£1,100 to £2,000',len:900,more:300,
    /* two flags out at a time, eight in all */due:n=>n<8&&openTickets().filter(T=>T.i<8).length<2,
    H:()=>typeof DMBO==='undefined'?null:DMBO,at:()=>DMW.boat,way:()=>DMW.boat.way,place(add){add('boats','Nino\'s boats',DMW.boat.x,DMW.boat.z,DMW.boat.way);add('kart','Pista Portamare',DMW.kart.x,DMW.kart.z,DMW.kart.way);add('grape','Zio Beppe\'s vat',DMW.grape.x,DMW.grape.z,DMW.grape.way);}}));}
 /* the karts are on the Jobs page too, under their own heading */

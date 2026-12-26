@@ -156,7 +156,7 @@ const RMC=[
 ['morag','Morag','people',[['Job','Ferry crew, [kestrelbay]'],['Has','A clipboard']],[`Morag stands outside the crew hut on the quay with a clipboard and an opinion. The [ferry] leaves when it leaves.`],/^Ferry crew hut/],
 ['roz','Roz','people',[['Job','[gasket|The Velvet Gasket]']],[`Roz runs the club, and lets people with steady hands near the decks.`],/^The Velvet Gasket/],
 ['pia','Pia','people',[['Job','Gelateria Pia, [portamare]']],[`Pia sells [gelato]. Her niece keeps falling in love, which is how vacancies arise.`],/^Gelateria Pia/],
-['nino','Nino','people',[['Job','Boats, [portamare] marina'],['Pots','Eight']],[`Nino lends out boats for nothing, and says they know their own way home. There are also eight lobster pots and one bad knee, so somebody else has to go and look in them.`],/^Nino's boats/],
+['nino','Nino','people',[['Job','Boats, [portamare] marina'],['Baskets','Eight']],[`Nino lends out boats for nothing, and says they know their own way home. There are also eight oyster baskets and one bad knee, so somebody else has to go and look in them: seed pearls, middling ones, a big one if it's your day, and now and then a black one.`],/^Nino's boats/],
 ['beppe','Zio Beppe','people',[['Job','[wine], [vignola]']],[`Uncle to everybody. Beppe has never owned a watch and has a vat of grapes, and his knees have resigned.`],/^Zio Beppe/],
 ['franca','Franca','people',[['Job','Pista Portamare']],[`Franca runs the [karts|kart track]. The lap record is a sore point. It's held by Mamma.`],/^Pista Portamare/],
 ['hanlo','Hanlo','people',[['Job','The Long Answer, [lanshu]']],[`Hanlo pulls [noodles] on [lantern|Lantern Street], and would sooner show you than tell you.`],/^The Long Answer/],
