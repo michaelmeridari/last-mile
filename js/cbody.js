@@ -68,11 +68,14 @@ function cbBody(look,G,fp){const S=cbSurf(look),{ss,armB,armX,hipY,hipX,mix}=fol
   for(const k of CB_PARTS)for(const i of k==='torso'||k==='pelvis'?[0]:[0,1]){const g=G[k],p=g.attributes.position.array,n=g.attributes.normal.array,c=g.attributes.color.array,lay=cbLay(S,k,look),arm=k==='upper'||k==='fore',leg=k==='thigh'||k==='shin',l=arm?1:k==='torso'?0:5,side=arm||leg?i?1:-1:1,mir=leg||arm?side:1,o=P.length/3,m=p.length/3;
     /* a leg is the other one turned round; an arm is the same way round on both sides, so its own right is found by turning it */
     const fn=q=>{let a;if(arm){a=lay([q[0]*side,q[1],q[2]]);a[0]*=side;}else if(leg){a=lay(q);a[0]*=side;}else a=lay(q);const w=cbPush(a,l,S.sh,S.sx);return[w[0],arm?S.up(w[1]):S.low(w[1]),w[2]];},at=q=>{const a=arm?lay([q[0]*side,q[1],q[2]]):lay(q);if(arm||leg)a[0]*=side;return a;};
-    for(let v=0;v<m;v++){const q=[p[v*3],p[v*3+1],p[v*3+2]],nn=[n[v*3],n[v*3+1],n[v*3+2]],E=arm||leg?cbEnd(k,q,nn,J.puff):null,b=E?fn(q):null,[b1,d]=cbNrm(fn,E||q,nn,.0025),a=at(q),y=a[1],cr=c[v*3],cg=c[v*3+1],cb=c[v*3+2];P.push(...(b||b1));const sg=leg&&side<0?-1:1;N.push(d[0]*sg,d[1]*sg,d[2]*sg);C.push(cr,cg,cb);R.push(...a);
+    /* a striped cloth has every corner in it two or four times over: work each out once */const M=new Map();
+    for(let v=0;v<m;v++){const q=[p[v*3],p[v*3+1],p[v*3+2]],nn=[n[v*3],n[v*3+1],n[v*3+2]],key=(Math.round(q[0]*2e4)+1e4)*4e10+(Math.round(q[1]*2e4)+2e4)*2e5*1+(Math.round(q[2]*2e4)+1e4),h=M.get(key),cr=c[v*3],cg=c[v*3+1],cb=c[v*3+2],col={r:cr,g:cg,b:cb};let a,y;
+      if(h&&h.n[0]*nn[0]+h.n[1]*nn[1]+h.n[2]*nn[2]>.998){P.push(...h.P);N.push(...h.N);R.push(...h.R);for(let k=0;k<4;k++){SI.push(h.I[k]);SW.push(h.W[k]);}C.push(cr,cg,cb);y=h.R[1];K.push(hard.some(h=>cbNear(col,h.r,h.g,h.b))||leg&&y<.305?0:wool&&l<2?4:3,arm?1+2*i:leg?5+2*i:l?6:0,k==='shin'?-1:0);continue;}
+      const n0=nn.slice(),E=arm||leg?cbEnd(k,q,nn,J.puff):null,b=E?fn(q):null,[b1,d]=cbNrm(fn,E||q,nn,.0025),s0=(a=at(q),y=a[1],0);P.push(...(b||b1));const sg=leg&&side<0?-1:1;N.push(d[0]*sg,d[1]*sg,d[2]*sg);C.push(cr,cg,cb);R.push(...a);
       let W;if(arm){const e=ss(1.185,1.075,y),t=fp?1:mix(1,armX(a[0]),armB(y));W=[[4+i,e],[2+i,(1-e)*t],[1,(1-e)*(1-t)]];}else if(!l){const t=fp?0:armB(y)*armX(a[0])*(y<1.43?1:0);W=[[a[0]<0?2:3,t],[1,1-t]];}
       else{const j=leg?i:a[0]<0?0:1,e=k==='pelvis'?0:ss(.565,.435,y),t=y>.985?0:hipY(y)*mix(1,hipX(a[0]),ss(.765,.845,y));W=[[8+j,e],[6+j,(1-e)*t],[0,(1-e)*(1-t)]];}
       while(W.length<4)W.push([0,0]);for(const[x,w]of W){SI.push(x);SW.push(w);}
-      const col={r:cr,g:cg,b:cb};K.push(hard.some(h=>cbNear(col,h.r,h.g,h.b))||leg&&y<.305?0:wool&&l<2?4:3,arm?1+2*i:leg?5+2*i:l?6:0,k==='shin'?-1:0);}
+      const o4=SI.length-4,o3=P.length-3;M.set(key,{n:n0,P:P.slice(o3),N:N.slice(o3),R:a,I:SI.slice(o4),W:SW.slice(o4)});K.push(hard.some(h=>cbNear(col,h.r,h.g,h.b))||leg&&y<.305?0:wool&&l<2?4:3,arm?1+2*i:leg?5+2*i:l?6:0,k==='shin'?-1:0);}
     const ix=g.index.array,fl=leg&&side<0,lo=k==='upper'?-.3005:k==='thigh'?-.4505:-9,hi=k==='fore'||k==='shin'?.0005:9,out=i=>{const y=p[i*3+1];return y<lo||y>hi;};for(let v=0;v<ix.length;v+=3)if((arm||leg)&&out(ix[v])&&out(ix[v+1])&&out(ix[v+2]));else fl?I.push(o+ix[v],o+ix[v+2],o+ix[v+1]):I.push(o+ix[v],o+ix[v+1],o+ix[v+2]);}
   const g=new THREE.BufferGeometry(),F=(a,s)=>new THREE.Float32BufferAttribute(a,s);g.setAttribute('position',F(P,3));g.setAttribute('normal',F(N,3));g.setAttribute('color',F(C,3));g.setAttribute('aR',F(R,3));g.setAttribute('aC',F(K,3));g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(SI,4));g.setAttribute('skinWeight',F(SW,4));g.setIndex(I);return g;}
 /* the joints as they stand when nothing's going on, the other way about */
@@ -98,11 +101,13 @@ function cbMat(look){const f=cbFace(look),V4=(...a)=>new THREE.Vector4(...a),k=C
 const cbSkinM=m=>{if(m.userData.s)return m.userData.s;const q=m.clone();q.onBeforeCompile=m.onBeforeCompile;q.customProgramCacheKey=()=>'cbodyS';q.skinning=true;m.userData.s=q;return q;};
 /* ---- on a courier ---- */
 const _cbQ=new THREE.Quaternion(),_cb0=new THREE.Vector3(),_cb1=new THREE.Vector3(),_cb2=new THREE.Vector3(),_cbM=new THREE.Matrix4();
+/* the rider and the walker share one paint, so only whichever's on show has a say in it */
+const cbSeen=c=>{for(let o=c.g;o;o=o.parent)if(!o.visible)return false;return true;};
 function cbHang(c){const fa=c.cbF=[new THREE.Object3D(),new THREE.Object3D()];c.g.add(...fa);const b=c.body=new THREE.SkinnedMesh(CB_NOG,courierMat);b.frustumCulled=false;b.userData.k='body';c.g.add(b);
   /* the forearm turns with the elbow and never twists, or the sleeve would wring itself out */
   const up=b.updateMatrixWorld;b.updateMatrixWorld=function(f){for(const i of[0,1]){const u=c.ua[i],w=c.fa[i],l=ARM[1]*w.scale.y;_cb0.set(0,-1,0).applyQuaternion(u.quaternion);_cb1.set(0,-1,0).applyQuaternion(w.quaternion);_cb2.set(0,0,-1).applyQuaternion(u.quaternion).applyQuaternion(_cbQ.setFromUnitVectors(_cb0,_cb1));_ce.copy(w.position);_cb0.copy(_cb1).multiplyScalar(l).add(_ce);layLimb(fa[i],_ce,_cb0,ARM[1],_cb2);fa[i].scale.x=w.scale.x;fa[i].scale.z=w.scale.z;fa[i].updateMatrix();fa[i].matrixWorld.multiplyMatrices(c.g.matrixWorld,fa[i].matrix);}
-    c.kit.mat.userData.U.uHd.value.set(c.ua[0].visible?0:1,c.ua[1].visible?0:1,(c.sh[0].visible?0:1)+(c.sh[1].visible?0:2),c.pelvis.visible?0:1);this.visible=c.torso.visible;up.call(this,true);};
-  if(c.face){const F=c.face,uf=F.updateMatrixWorld;F.updateMatrixWorld=c.helmet.updateMatrixWorld=function(f){const U=c.kit.mat.userData.U;if(this===F)U.uF3.value.y=c.shut.visible&&this.visible?1:0;
+    if(cbSeen(c))c.kit.mat.userData.U.uHd.value.set(c.ua[0].visible?0:1,c.ua[1].visible?0:1,(c.sh[0].visible?0:1)+(c.sh[1].visible?0:2),c.pelvis.visible?0:1);this.visible=c.torso.visible;up.call(this,true);};
+  if(c.face){const F=c.face,uf=F.updateMatrixWorld;F.updateMatrixWorld=c.helmet.updateMatrixWorld=function(f){const U=c.kit.mat.userData.U;if(!cbSeen(c))return uf.call(this,f);if(this===F)U.uF3.value.y=c.shut.visible&&this.visible?1:0;
     /* plaits hang from the head but rest on your back */
     if(this.visible){c.torso.updateMatrix();c.head.updateMatrix();U.uT.value.copy(c.head.matrix).invert().multiply(c.torso.matrix).multiply(CB_HT);}uf.call(this,f);};}}
 const CB_HT=new THREE.Matrix4().makeTranslation(0,.632,-.02);   /* where the head is on the trunk, standing up straight */
