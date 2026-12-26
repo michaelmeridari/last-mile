@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </style>
 <script>
 /* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
-(function(){var o=document.getElementById('loadOv'),n=0,tot=200,p=0,done=false;
+(function(){var o=document.getElementById('loadOv'),n=0,tot=201,p=0,done=false;
 window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
 document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done&&document.getElementById('ldTxt'))document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
@@ -214,20 +214,15 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 .note{font-size:12px;opacity:.6;margin-top:10px}
 </style>
 <div class="ov" id="startOv">
-  <div class="card">
+  <div class="menu">
     <h1>LAST MILE</h1>
-    <p style="font-weight:700">Courier work for one, or two together</p>
-    <p>Courier riding across the fictional Kingdom of Aldmoor. Pick up jobs at town depots, deliver them to other towns, refuel and warm up at services.</p>
-    <div class="coop">
-      <label for="coopName">Your name</label><input id="coopName" type="text" maxlength="14" placeholder="On your number plate" autocomplete="off" spellcheck="false">
-      <span>You are</span><div id="coopSex" role="group" aria-label="You are"></div>
-      <span>Your bike</span><div id="coopCols"></div>
-      <span>Your hair</span><div id="coopHair"></div>
-      <span>Co-op</span><div class="cst"><b id="coopSt">Riding solo</b><button type="button" id="coopInvite" hidden>Invite someone</button></div>
-    </div>
-    <p class="note" style="margin:0 0 12px">Ride with WASD or the arrow keys, look around with the mouse. <button type="button" class="lnk" id="keysA">Controls</button> <button type="button" class="lnk" id="mkOpen">Your courier</button></p>
-    <button class="btn" id="go">Click to ride</button>
-    <p class="note">Whoever you ride with shares the same Aldmoor. Whoever arrives first keeps the clock.</p>
+    <p class="who" id="mnWho">Courier work for one, or two together</p>
+    <button class="btn" id="go">Ride</button>
+    <div class="mnb"><button type="button" class="lnk" id="mkOpen">Your courier</button><button type="button" class="lnk" id="keysA">Controls</button></div>
+    <div class="cst"><span>Co-op</span><b id="coopSt">Riding solo</b><button type="button" id="coopInvite" hidden>Invite someone</button></div>
+    <div id="mnLoad" role="status"><i><b></b></i><span></span></div>
+    <!-- kept for the parts of the game that listen to them; it's all in the character creator now -->
+    <div hidden><input id="coopName" type="text" maxlength="14" aria-label="Your name"><div id="coopSex"></div><div id="coopCols"></div><div id="coopHair"></div></div>
   </div>
 </div>
 <style>
@@ -245,11 +240,19 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 .vol input{width:100%;accent-color:#ffb347;height:28px}
 #gfxBtns button{flex:1;min-height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font:700 14px Rubik,sans-serif;cursor:pointer}
 #gfxBtns button.on{background:#ffb347;color:#1b1230}
+#startOv{place-items:center start;padding:28px clamp(22px,7vw,110px);background:linear-gradient(90deg,rgba(13,10,34,.94),rgba(13,10,34,.90));transition:background 1s}
+#startOv::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 74% 45%,#3a2f68,#120f26 72%);z-index:-1;transition:opacity 1.4s}
+#startOv.ready{background:linear-gradient(90deg,rgba(13,10,34,.90),rgba(13,10,34,.66) 34%,rgba(13,10,34,0) 66%)}#startOv.ready::before{opacity:0}
+.menu{width:min(400px,100%);display:grid;gap:14px;justify-items:start;text-align:left}.menu h1{margin:0;font-size:clamp(44px,6.4vw,76px);line-height:.92}.menu p{margin:0}.menu .who{font-size:17px;font-weight:700;opacity:.92;margin-bottom:6px}
+.menu .btn{width:100%;font-size:20px;padding:16px 20px;margin:0}.menu .btn:disabled{opacity:.6}.mnb{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.menu .lnk{padding:12px 14px;font-size:15px}.menu .cst span{opacity:.75;font-weight:700}
+#mnLoad{width:100%;font-size:14px;color:#d5d1ee;min-height:44px;display:grid;gap:7px;align-content:start}#mnLoad i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}#mnLoad b{display:block;height:100%;width:0;background:#ffb347;transition:width .3s}#mnLoad.done i{visibility:hidden}
+@media(max-width:760px){#startOv.ready{background:linear-gradient(0deg,rgba(13,10,34,.92),rgba(13,10,34,.55))}}
 </style>
 <div class="ov" id="pauseOv" hidden><div class="card" style="text-align:center"><h2>Paused</h2>
 <div class="vol"><label for="vMaster">Master</label><input type="range" id="vMaster" min="0" max="100"><span id="vMasterN"></span></div>
 <div class="vol"><label for="vRadio">Radio</label><input type="range" id="vRadio" min="0" max="100"><span id="vRadioN"></span></div>
 <div class="vol"><label for="vSfx">Bike and traffic</label><input type="range" id="vSfx" min="0" max="100"><span id="vSfxN"></span></div>
+<div class="vol"><label for="vFilm">Cinema</label><input type="range" id="vFilm" min="0" max="100"><span id="vFilmN"></span></div>
 <div class="vol"><label for="vBob">Head bob</label><input type="range" id="vBob" min="0" max="100"><span id="vBobN"></span></div>
 <div class="vol"><span>Speeds in</span><div class="un" style="grid-column:span 2"><button type="button" data-unit="kmh">km/h</button><button type="button" data-unit="mph">mph</button></div></div>
 <div class="vol"><span>Graphics</span><div id="gfxBtns" style="display:flex;gap:6px;grid-column:span 2"><button data-q="0">Low</button><button data-q="1">Medium</button><button data-q="2">High</button></div></div>
@@ -463,6 +466,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/flip.js"></script>
 <script src="js/papermap.js"></script>
 <script src="js/third.js"></script>
+<script src="js/menu.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

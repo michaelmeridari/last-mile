@@ -76,7 +76,7 @@ function cineSound(inside,T){let q=CINE.snd;const ac=audio&&audio.ac;
   /* and once it's running steadily again, pick up whoever was in the middle of saying something */
   if(++q.ok===4){const p=filmAt(T),l=fLineAt(p.f,p.t);if(l&&/[a-z]/i.test(l[3])&&l[0]+.05<p.t-(T-q.j))cineVoice(q.R,now+.02,l,p.t-l[0]);}if((q.ahead=(q.ahead||0)-1)<0){q.ahead=60;cineAhead(T);}
   const to=T+.34;if(to>q.s){cineDue(q.s,to,(e,w)=>cinePlay(q.R,e,now+.03+Math.max(0,w-T)));q.s=to;}
-  q.g.gain.setTargetAtTime(VOL.radio*.95,now,.12);}
+  q.g.gain.setTargetAtTime(VOL.film*.95,now,.12);}
 /* what to leave of the bike's radio: nothing once you're in your seat */
 function cineHush(){return CINE.on?0:1;}
 

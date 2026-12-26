@@ -58,7 +58,8 @@ function tryLock(){try{const r=canvas.requestPointerLock&&canvas.requestPointerL
 document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===canvas;if(was&&!locked&&started&&!boardOpen&&!phoneOpen&&!LT.on&&!NPAD.on&&!FM.open)setPause(true);});
 function setPhone(v){phoneOpen=v;$('phone').classList.toggle('open',v);phoneT=0;MSG.dirty=true;if(v)openApp(phoneStart());
   if(v){try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}}else{snek.on=false;CHAT.quick=false;tryLock();}}
-$('phone').addEventListener('click',e=>{const ap=e.target.closest('[data-app]');if(ap){openApp(ap.dataset.app);return;}const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='drop'){W.dropT=performance.now()+6000;phoneT=0;return;}if(b.dataset.act==='dropyes'){W.dropT=0;if(P.job)dropJob();phoneT=0;return;}if(b.dataset.act==='home'){openApp('home');return;}if(b.dataset.act==='payall'||b.dataset.act==='pay50'){loanPay(b.dataset.act==='payall');phoneT=0;return;}if(b.dataset.act==='gps'){W.gps=!W.gps;try{localStorage.setItem('lm-gps',W.gps?'1':'0');}catch(_){}phoneT=0;if(phApp==='gps')drawBigMap();}
+$('phone').addEventListener('click',e=>{const ap=e.target.closest('[data-app]');if(ap){openApp(ap.dataset.app);return;}const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='drop'){W.dropT=performance.now()+6000;phoneT=0;return;}if(b.dataset.act==='dropyes'){W.dropT=0;if(P.job)dropJob();phoneT=0;return;}{const a=b.dataset.act;if(a==='radio'){if(radio.freq<OFF_BELOW)radio.freq=radio.was||STATIONS[0].f;else{radio.was=radio.freq;radio.freq=FMIN;}radio.dirty=true;phoneT=0;return;}if(/^st\d+$/.test(a)&&STATIONS[+a.slice(2)]){radio.freq=STATIONS[+a.slice(2)].f;radio.dirty=true;phoneT=0;return;}
+    if(a==='vol-'||a==='vol+'){VOL.radio=clamp(Math.round((VOL.radio+(a==='vol+'?.1:-.1))*10)/10,0,1);saveVol();$('vRadio').value=Math.round(VOL.radio*100);$('vRadioN').textContent=$('vRadio').value;phoneT=0;return;}}if(b.dataset.act==='home'){openApp('home');return;}if(b.dataset.act==='payall'||b.dataset.act==='pay50'){loanPay(b.dataset.act==='payall');phoneT=0;return;}if(b.dataset.act==='gps'){W.gps=!W.gps;try{localStorage.setItem('lm-gps',W.gps?'1':'0');}catch(_){}phoneT=0;if(phApp==='gps')drawBigMap();}
   if(b.dataset.act==='centre'){MAPV.follow=true;MAPV.sc=Math.min(MAPV.sc,2);drawBigMap();}if(b.dataset.act==='whole'){mapWhole();drawBigMap();}});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('mousedown',e=>{if(e.button===2){if(CINE.on&&P.foot)CINE.zoom=!CINE.zoom;else zoomHeld=true;e.preventDefault();if(started&&!locked&&!paused&&!phoneOpen)tryLock();return;}dragging=true;if(phoneOpen){setPhone(false);return;}if(started&&!locked&&!paused)tryLock();});
@@ -80,10 +81,10 @@ $('resume').onclick=()=>{setPause(false);tryLock();};
 function setPause(v){for(const k in keys)keys[k]=false;paused=v;$('pauseOv').hidden=!v;}
 
 /* ---------- volume settings (remembered in this browser) ---------- */
-const VOL={master:.9,radio:.8,sfx:.9};
+const VOL={master:.9,radio:.8,sfx:.9,film:.85};
 try{Object.assign(VOL,JSON.parse(localStorage.getItem('lm-vol')||'{}'));}catch(_){}
 function saveVol(){try{localStorage.setItem('lm-vol',JSON.stringify(VOL));}catch(_){}}
-for(const[k,id]of[['master','vMaster'],['radio','vRadio'],['sfx','vSfx']]){
+for(const[k,id]of[['master','vMaster'],['radio','vRadio'],['sfx','vSfx'],['film','vFilm']]){
   const el=$(id);el.value=Math.round(VOL[k]*100);$(id+'N').textContent=el.value;
   el.addEventListener('input',()=>{VOL[k]=el.value/100;$(id+'N').textContent=el.value;saveVol();});
 }

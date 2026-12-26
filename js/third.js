@@ -51,9 +51,10 @@ function v3Eye(dt){const M=MYSELF;
   V3.d=want<V3.d?want:lerp(V3.d,want,Math.min(1,dt*6));const d=V3.d*k;
   rig.position.set(X-fx*d,lerp(rig.position.y,y,k)-fy*d,Z-fz*d);M.walk.g.visible=d>.62;}
 /* ---- on the bike ---- */
+/* the menu: your bike with you on it, turning slowly */const v3Menu=()=>!started&&typeof MENU!=='undefined'&&MENU.ready&&!P.foot&&!!OWNBIKE&&!!MYSELF;
 const v3CanRide=()=>!P.foot&&started&&!CLUB.dance&&!CINE.sit&&!DMR.on&&!TKV.on&&!HOLD.on&&!NPAD.on&&!CAM.on&&!CAM.self&&!LT.on&&!LWT.on&&!CHK.near&&!zoomHeld&&!FNT.on&&!snek.on&&!!OWNBIKE&&!!MYSELF;
-function v3Ride(dt){const pk=OWNBIKE&&OWNBIKE.pk,can=v3CanRide()&&Math.hypot(rig.position.x-P.pos.x,rig.position.z-P.pos.z)<.6;
-  V3.rk=can?clamp(V3.rk+(V3.on?1:-1)*dt*3.5,0,1):0;const on=V3.rk>0;if(on!==V3.ride||pk!==V3.pk){V3.ride=on;V3.pk=pk;V3.cy=P.yaw+lookYaw;if(pk){for(const h of pk.hands||[])h.visible=on;if(pk.standMesh)pk.standMesh.visible=!on;if(!on)pk.steer.rotation.y=0;}if(V3.seat)V3.seat.g.visible=on;}
+function v3Ride(dt){const pk=OWNBIKE&&OWNBIKE.pk,menu=v3Menu(),can=menu||v3CanRide()&&Math.hypot(rig.position.x-P.pos.x,rig.position.z-P.pos.z)<.6;
+  V3.rk=menu?1:can?clamp(V3.rk+(V3.on&&started?1:-1)*dt*3.5,0,1):0;const on=V3.rk>0;if(on!==V3.ride||pk!==V3.pk){V3.ride=on;V3.pk=pk;V3.cy=P.yaw+(menu?2.2:lookYaw);if(pk){for(const h of pk.hands||[])h.visible=on;if(pk.standMesh)pk.standMesh.visible=!on;if(!on)pk.steer.rotation.y=0;}if(V3.seat)V3.seat.g.visible=on;}
   if(!on)return;
   const key=LOOK.join()+COOP.col;if(V3.sKey!==key){const kit=courierKit(LOOK,BIKECOLS[COOP.col][1]);if(V3.seat){const o=V3.seat.kit;dressCourier(V3.seat,kit);o.dispose();}else{V3.seat=makeCourier({kit,seed:0});parked.add(V3.seat.g);V3.seat.g.traverse(o=>{if(o.isMesh)o.castShadow=GFX.q>=2;});}V3.sKey=key;}
   const c=V3.seat,k=smooth(0,1,V3.rk);c.g.visible=true;bike.visible=false;parked.visible=true;
@@ -61,12 +62,13 @@ function v3Ride(dt){const pk=OWNBIKE&&OWNBIKE.pk,can=v3CanRide()&&Math.hypot(rig
   parked.position.copy(P.pos);parked.rotation.set(P.pitch||0,P.yaw,restLean(c,pk)-P.lean,'YXZ');
   const a=(P.v-(P.rev||0))*dt/pk.R;pk.front.rotation.x-=a;pk.rear.rotation.x-=a;pk.steer.rotation.y=-(P.steer||0)*(.08+.22*Math.max(0,1-P.v/18));
   /* behind and a little above, a moment later than you into every bend, and further back the faster you go */
-  const want=P.yaw+lookYaw,dy=Math.atan2(Math.sin(want-V3.cy),Math.cos(want-V3.cy));V3.cy+=dy*Math.min(1,dt*(Math.abs(lookYaw)>.02?14:6.5));
-  const pt=clamp(lookPitch-.13,-.9,.35),cp=Math.cos(pt),fx=-Math.sin(V3.cy)*cp,fy=Math.sin(pt),fz=-Math.cos(V3.cy)*cp,y=P.pos.y+1.42,max=lerp(3.5,4.7,clamp(P.v/45,0,1));
+  if(menu)V3.cy+=dt*.09;const want=menu?V3.cy:P.yaw+lookYaw,dy=Math.atan2(Math.sin(want-V3.cy),Math.cos(want-V3.cy));V3.cy+=dy*Math.min(1,dt*(Math.abs(lookYaw)>.02?14:6.5));
+  const pt=clamp(lookPitch-.13,-.9,.35),cp=Math.cos(pt),fx=-Math.sin(V3.cy)*cp,fy=Math.sin(pt),fz=-Math.cos(V3.cy)*cp,y=P.pos.y+1.42,max=menu?3.6:lerp(3.5,4.7,clamp(P.v/45,0,1));
   const cars=traffic.filter(v=>v.on&&Math.hypot(v.mesh.position.x-P.pos.x,v.mesh.position.z-P.pos.z)<14),inCar=(X,Z)=>cars.some(v=>{const m=v.mesh,dx=X-m.position.x,dz=Z-m.position.z,s=Math.sin(m.rotation.y),q=Math.cos(m.rotation.y);return Math.abs(dx*q-dz*s)<1.3&&Math.abs(dx*s+dz*q)<(v.len||4.6)/2+.4;});
   let r=.6;for(;r<max;r+=.15){const X=P.pos.x-fx*r,Y=y-fy*r,Z=P.pos.z-fz*r;if(inCar(X,Z)||Y<surfaceH(X,Z,P.pos.y)+.3||v3Wall(X,Z,Y))break;}r=Math.max(.6,r-.15);
   V3.rd=r<(V3.rd||0)?r:lerp(V3.rd||0,r,Math.min(1,dt*5));const d=V3.rd*k;
-  rig.position.set(lerp(rig.position.x,P.pos.x-fx*d,k),lerp(rig.position.y,y-fy*d,k),lerp(rig.position.z,P.pos.z-fz*d,k));rig.rotation.y=V3.cy;leanG.rotation.set(0,0,0);head.rotation.set(pt,0,0);}
+  const sx=menu&&innerWidth>760?-.95*d/3.6:0;   /* on the menu it stands to the right of the words */
+  rig.position.set(lerp(rig.position.x,P.pos.x-fx*d,k)+Math.cos(V3.cy)*sx,lerp(rig.position.y,y-fy*d,k)-(menu?.42:0),lerp(rig.position.z,P.pos.z-fz*d,k)-Math.sin(V3.cy)*sx);rig.rotation.y=V3.cy;leanG.rotation.set(0,0,0);head.rotation.set(pt,0,0);}
 {const f=v3Eye;v3Eye=function(dt){f(dt);v3Ride(dt);};}
 addEventListener('keydown',e=>{if(e.repeat||!started||paused||boardOpen||phoneOpen||e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;if(gameKey(e)!=='v'||!(P.foot?v3Can():v3CanRide()))return;
   V3.on=!V3.on;try{localStorage.setItem('lm-third',V3.on?'1':'0');}catch(_){}});

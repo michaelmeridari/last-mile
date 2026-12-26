@@ -5,15 +5,13 @@ loadModels();
 /* ---------- main loop ---------- */
 let last=performance.now(),dashTimer=0,gIdx=0;
 const tmpV=new THREE.Vector3();
-/* second half of the loading bar: the land round the start being built, then a few frames so everything is ready to draw */
-let _lq=1,_lf=0;function loadWorld(busy){if(_lf>4||!window.LOAD)return;_lq=Math.max(_lq,terrainQueue);if(busy)LOAD(.5+.48*(1-terrainQueue/_lq),landsSaid());else if(++_lf>4)LOAD(1);}
 function frame(now){
   requestAnimationFrame(frame);
-  let dt=clamp((now-last)/1000,0,.05);last=now;
+  let dt=clamp((now-last)/1000,0,.05);const rdt=dt;last=now;
   updateLands(!started);      /* js/lands.js: whatever's wanted where you are now is there before anything looks for it */
   if(!started||paused||boardOpen||LWT.on)dt=boardOpen&&!LWT.on?dt:0;
   const live=started&&!paused&&!boardOpen&&!LWT.on;
-  if(!started){const b=$('go');const fw=folkWarm(),busy=terrainQueue>0||roadsBusy()||landsBusy()||fw;loadWorld(busy);b.disabled=busy;b.textContent=busy?landsSaid()+'… '+terrainQueue:'Click to ride';}
+  if(!started)menuTick();     /* menu.js */
 
   /* time & weather */
   W.hour+=dt*(keys['t']?0.5:0.025);if(W.hour>=24){W.hour-=24;W.day++;}
@@ -162,7 +160,7 @@ function frame(now){
   $('frost').style.opacity=cold.toFixed(2);
 
   petLate(dt,live);   /* petting.js, and through it shearing.js: hands, and where your eyes are while you're using them */
-  v3Eye(dt||0);   /* third.js: over your shoulder */
+  v3Eye(dt||(started?0:Math.min(.05,rdt)));   /* third.js: over your shoulder */
 
   const gear=Math.min(BT.gears,1+Math.floor(P.v/BT.gear));
   /* audio */

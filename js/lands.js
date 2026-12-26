@@ -53,6 +53,9 @@ function flagCloth(p,c,at,sh){const k=flagKey(c),L=k&&LANDS[k],C=L?L.flag:c,f=L?
   for(let i=0;i<us.length-1;i++){const u0=us[i],u1=us[i+1],m=(u0+u1)/2;if(u1-u0<1e-4)continue;const s=sh?sh(Math.floor(m*12)):1,put=(q,a0,b0,a1,b1)=>{if(b0-a0<1e-4&&b1-a1<1e-4)return;const K=new THREE.Color(q).multiplyScalar(s),A=at(u0,b0),B=at(u1,b1),D=at(u1,a1),E=at(u0,a0);p.quad(A,B,D,E,K);p.quad(B,A,E,D,K);};
     if(f==='h')for(let j=0;j<3;j++)put(C[j],j/3,(j+1)/3,j/3,(j+1)/3);else if(f==='d'){const e=(u,o)=>clamp(1-u+o,0,1);put(C[0],0,e(u0,-FLSASH),0,e(u1,-FLSASH));put(C[1],e(u0,-FLSASH),e(u0,FLSASH),e(u1,-FLSASH),e(u1,FLSASH));put(C[2],e(u0,FLSASH),1,e(u1,FLSASH),1);}
     else{const q=f==='s'?(m>FLSTR[0]&&m<FLSTR[1]?C[1]:C[0]):C[Math.min(2,Math.floor(m*3))];for(let j=0;j<2;j++)put(q,j/2,(j+1)/2,j/2,(j+1)/2);}}}
+/* while you're still on the menu there's time to spare: once the land round you is up, everything that stands in Aldmoor and Norvale is built as well
+   (menu.js), so it isn't built in front of you later on */
+const FRONT={wide:false,all:0,left:0};
 const LSTEP=[],LREADY=[];     /* steps still to come; ones whose turn it is */
 for(const k in LANDS)Object.assign(LANDS[k],{files:[],on:k==='aldmoor',left:0,got:0,bad:0,ran:k==='aldmoor'});
 function addLand(o){const L=LANDS[o.k]=Object.assign({files:[],flag:[0x5a5a7a,0xefe8d6,0x5a5a7a],top:900,on:false,left:0,got:0,bad:0,ran:false},o);L.ran=!L.files.length;L.side=L.x0>=WB.x1?1:-1;
@@ -96,11 +99,12 @@ function updateLands(now){ODD.k++;const x=bodyX(),z=bodyZ(),t0=performance.now()
   if(t0>LWT.scan){LWT.scan=t0+300;
     for(const k in LANDS){const L=LANDS[k];if(L.on&&L.ran)continue;const d=landDist(L,x,z);
       if(!L.txt&&L.files.length&&(d<LAND_FETCH||[...COOP.mates.values()].some(m=>landDist(L,m.x,m.z)<LAND_NEAR)))landFetch(L);if(d<LAND_NEAR)L.on=true;}
-    LREADY.length=0;for(const s of LSTEP)if((!s.far||landDist(LANDS[s.far],x,z)<LAND_FAR)&&(!s.land||LANDS[s.land].on&&LANDS[s.land].ran)&&(s.x===undefined||Math.abs(s.x-x)<s.r&&Math.abs(s.z-z)<s.r))LREADY.push(s);}
+    LREADY.length=0;for(const s of LSTEP)if((!s.far||landDist(LANDS[s.far],x,z)<LAND_FAR)&&(!s.land||LANDS[s.land].on&&LANDS[s.land].ran)&&(s.x===undefined||Math.abs(s.x-x)<s.r&&Math.abs(s.z-z)<s.r||FRONT.wide&&(!s.land||s.land==='norvale')))LREADY.push(s);
+    /* what you'll come to first, first */const D=s=>s.x===undefined?0:Math.hypot(s.x-x,s.z-z);LREADY.sort((a,b)=>D(a)-D(b));}
   const miss=landMissing(x,z),far=LWT.jump&&started&&groundMissing(x,z);if(!miss&&!far)LWT.jump=false;
   if(started){if(LWT.jump&&!LWT.on)landCover(true);else if(LWT.on&&!miss&&!far)landCover(false);else if(miss&&!LWT.on&&!landReady(landOf(x,z)))landCover(true);}
   /* a country's scripts first, one a frame; then whole steps, or slices of them */
-  const ms=now?120:LWT.on?40:miss?25:4;
+  const ms=now?(MKR.on?26:FRONT.wide?60:120):LWT.on?40:miss?25:4;
   for(const k in LANDS){const L=LANDS[k];if(L.on&&!L.ran&&L.txt){if(landRun(L)){LWT.scan=0;}break;}}
   /* what you're nearly standing in comes before anything else, and all of it now */
   if(miss&&!LWT.on)for(const s of LREADY.slice())if(s.x!==undefined&&(!s.land||landReady(s.land))&&Math.abs(s.x-x)<s.must&&Math.abs(s.z-z)<s.must)stepRun(s,true);
