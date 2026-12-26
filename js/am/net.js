@@ -509,6 +509,12 @@ function slipPiece(r,i0,i1){const P=r.pts,O=farOrg(P[i0]),pos=[],rd=[],H=r.half,
     for(let k=0;k<l.length&&G.length;k+=2){const o=l[k];if(o.cls!=='motorway')continue;const c=o.pts[l[k+1]-1],d=o.pts[l[k+1]],w=o.half-.05;if(Math.abs((c.y+d.y)/2-A.y)<1.2)G=cutOut(G,[at(c,-w),at(d,-w),at(d,w),at(c,w)],0);}
     for(const Q of G){let ar=0;Q.forEach((p,k)=>{const q=Q[(k+1)%Q.length];ar+=p[0]*q[2]-q[0]*p[2];});if(Math.abs(ar)<.01)continue;for(let k=2;k<Q.length;k++)for(const p of ar>0?[Q[0],Q[k],Q[k-1]]:[Q[0],Q[k-1],Q[k]]){pos.push(p[0]-O[0],p[1],p[2]-O[1]);rd.push(p[3],p[4]);}}}
   if(!pos.length)return[];const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('rd',new THREE.Float32BufferAttribute(rd,2));g.computeVertexNormals();const m=farMove(new THREE.Mesh(g,ROADMATS.slip),O);m.receiveShadow=true;return m;}
+/* is this bit of road (s, as the countries' own lists have them) past its end here: t is 0 or 1 and no other road carries on from there? What's beyond the end of a
+   road isn't beside it, so its strip doesn't cover that, and whoever passes there has to lay the ground themselves */
+let _loose=null;function looseEnd(s,t){if(t>0&&t<1)return false;const k=t?'e1':'e0';if(s[k]!==undefined)return s[k];if(!_loose){_loose=new Map();for(const r of ROADS)if(!r.closed)for(const p of[r.pts[0],r.pts[r.n-1]]){const c=Math.round(p.x/8)+','+Math.round(p.z/8);let l=_loose.get(c);if(!l)_loose.set(c,l=[]);l.push(p);}}
+  /* the joints of the last few metres count as well: from behind the end, those are what's nearest of the pieces after the first */
+  const x=s.ax+t*s.dx,z=s.az+t*s.dz,i=Math.round(x/8),j=Math.round(z/8),N=[];for(let a=-2;a<3;a++)for(let b=-2;b<3;b++)N.push(...(_loose.get((i+a)+','+(j+b))||[]));
+  return s[k]=N.some(p=>Math.hypot(p.x-x,p.z-z)<13&&!N.some(q=>q!==p&&Math.abs(q.x-p.x)+Math.abs(q.z-p.z)<2));}
 /* the strips of ground along a road's sides, in every country but Aldmoor. In the mouth of a side road a strip runs from the tarmac straight to a corner
    up the bank, and part of it would lie across the road it joins: a piece like that is cut small, and follows the ground.
    stripFill(pos,idx,more,ox,oz,N,gh) gives a function of two rows of N corners and a side; more: [list,size] of whatever else a corner has */

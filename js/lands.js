@@ -40,18 +40,20 @@
    somewhere by any other means (a lift to your mate, the hotel, the train coming out of its tunnel) you see the cover until the
    things round you are ready, and only if they aren't already. */
 const LBORDERS=[];      /* border posts between two countries that aren't Aldmoor: {at:[km east, km north], road, from, to, dir:[x,z]} (border.js) */
-const LAND_NEAR=7500,LAND_FETCH=10500,LAND_FAR=27000;      /* the last: from where its hills show on the horizon (the camera sees 30 km, or mountains get sliced off at the edges as you turn your head) */
-const LANDS={aldmoor:{k:'aldmoor',name:'Aldmoor',x0:WB.x0,x1:WB.x1,z0:NV_Z,z1:WB.z1,flag:[0x243a5a,0xe8812a,0xefe8d6],fl:'h'},
+const LAND_NEAR=7500,LAND_FETCH=10500,LAND_FAR=27000;      /* the last: from where its hills show on the horizon (the camera sees 60 km, or mountains get sliced off at the edges as you turn your head) */
+const LANDS={aldmoor:{k:'aldmoor',name:'Aldmoor',x0:WB.x0,x1:WB.x1,z0:NV_Z,z1:WB.z1,flag:[0x2c62a8,0xe8812a,0xf4eeda],fl:'x'},
   norvale:{k:'norvale',name:'Norvale',x0:MAPDATA.norvale.bounds[0]*KM,x1:MAPDATA.norvale.bounds[2]*KM,z0:-MAPDATA.norvale.bounds[3]*KM,z1:NV_Z,flag:[0x8a2a3a,0xf0d060,0x8a2a3a],fl:'h'}};
 /* ---- flags ---- a country has three colours (flag) and a way of laying them out (fl): 'h' bands lying down, 'v' standing up (what you get if you say nothing),
    'd' the middle one as a sash from the bottom of the pole to the top corner, 's' all the first colour with one thin upright stripe of the second, three quarters of the way along.
+   'x' the first colour all over with a cross on it, nearer the pole: the third colour, and the second inside that.
    tint, if it has one: three colours for pages and pictures about the country, when its flag's wouldn't do. */
-const flagKey=c=>typeof c==='string'?c:Object.keys(LANDS).find(k=>LANDS[k].flag===c||LANDS[k].flag.join()===c.join())||null,FLSTR=[.715,.785],FLSASH=.17;
-function flagCSS(k){const L=LANDS[k]||LANDS.aldmoor,[a,b,c]=L.flag.map(q=>'#'+q.toString(16).padStart(6,'0')),f=L.fl||'v';if(f==='s')return`linear-gradient(90deg,${a} 71.5%,${b} 71.5% 78.5%,${a} 78.5%)`;if(f==='d')return`linear-gradient(to bottom right,${a} 41%,${b} 41% 59%,${c} 59%)`;return`linear-gradient(${f==='h'?180:90}deg,${a} 33.3%,${b} 33.3% 66.6%,${c} 66.6%)`;}
+const flagKey=c=>typeof c==='string'?c:Object.keys(LANDS).find(k=>LANDS[k].flag===c||LANDS[k].flag.join()===c.join())||null,FLSTR=[.715,.785],FLCRS=[.285,.325,.395,.435],FLSASH=.17;
+function flagCSS(k){const L=LANDS[k]||LANDS.aldmoor,[a,b,c]=L.flag.map(q=>'#'+q.toString(16).padStart(6,'0')),f=L.fl||'v';if(f==='s')return`linear-gradient(90deg,${a} 71.5%,${b} 71.5% 78.5%,${a} 78.5%)`;if(f==='x')return`linear-gradient(90deg,transparent 32.500%,${b} 32.500% 39.500%,transparent 39.500%),linear-gradient(180deg,transparent 44.500%,${b} 44.500% 55.500%,transparent 55.500%),linear-gradient(90deg,transparent 28.500%,${c} 28.500% 43.500%,transparent 43.500%),linear-gradient(180deg,transparent 38%,${c} 38% 62%,transparent 62%),linear-gradient(${a},${a})`;if(f==='d')return`linear-gradient(to bottom right,${a} 41%,${b} 41% 59%,${c} 59%)`;return`linear-gradient(${f==='h'?180:90}deg,${a} 33.3%,${b} 33.3% 66.6%,${c} 66.6%)`;}
 /* the cloth of one. c: a key or three colours; at(u,v): where a bit of it is, u from the pole outwards, v from the top down; sh(i): lighter and darker along it */
-function flagCloth(p,c,at,sh){const k=flagKey(c),L=k&&LANDS[k],C=L?L.flag:c,f=L?L.fl||'v':'v',us=[];for(let i=0;i<=12;i++)us.push(i/12);if(f==='s')us.push(...FLSTR);us.sort((a,b)=>a-b);
+function flagCloth(p,c,at,sh){const k=flagKey(c),L=k&&LANDS[k],C=L?L.flag:c,f=L?L.fl||'v':'v',us=[];for(let i=0;i<=12;i++)us.push(i/12);if(f==='s')us.push(...FLSTR);if(f==='x')us.push(...FLCRS);us.sort((a,b)=>a-b);
   for(let i=0;i<us.length-1;i++){const u0=us[i],u1=us[i+1],m=(u0+u1)/2;if(u1-u0<1e-4)continue;const s=sh?sh(Math.floor(m*12)):1,put=(q,a0,b0,a1,b1)=>{if(b0-a0<1e-4&&b1-a1<1e-4)return;const K=new THREE.Color(q).multiplyScalar(s),A=at(u0,b0),B=at(u1,b1),D=at(u1,a1),E=at(u0,a0);p.quad(A,B,D,E,K);p.quad(B,A,E,D,K);};
-    if(f==='h')for(let j=0;j<3;j++)put(C[j],j/3,(j+1)/3,j/3,(j+1)/3);else if(f==='d'){const e=(u,o)=>clamp(1-u+o,0,1);put(C[0],0,e(u0,-FLSASH),0,e(u1,-FLSASH));put(C[1],e(u0,-FLSASH),e(u0,FLSASH),e(u1,-FLSASH),e(u1,FLSASH));put(C[2],e(u0,FLSASH),1,e(u1,FLSASH),1);}
+    if(f==='x'){const V=m>FLCRS[1]&&m<FLCRS[2]?[[0,1,1]]:m>FLCRS[0]&&m<FLCRS[3]?[[0,.445,2],[.445,.555,1],[.555,1,2]]:[[0,.19,0],[.19,.38,0],[.38,.445,2],[.445,.555,1],[.555,.62,2],[.62,.81,0],[.81,1,0]];for(const[a0,b0,q]of V)put(C[q],a0,b0,a0,b0);}
+    else if(f==='h')for(let j=0;j<3;j++)put(C[j],j/3,(j+1)/3,j/3,(j+1)/3);else if(f==='d'){const e=(u,o)=>clamp(1-u+o,0,1);put(C[0],0,e(u0,-FLSASH),0,e(u1,-FLSASH));put(C[1],e(u0,-FLSASH),e(u0,FLSASH),e(u1,-FLSASH),e(u1,FLSASH));put(C[2],e(u0,FLSASH),1,e(u1,FLSASH),1);}
     else{const q=f==='s'?(m>FLSTR[0]&&m<FLSTR[1]?C[1]:C[0]):C[Math.min(2,Math.floor(m*3))];for(let j=0;j<2;j++)put(q,j/2,(j+1)/2,j/2,(j+1)/2);}}}
 /* while you're still on the menu there's time to spare: once the land round you is up, everything that stands in Aldmoor and Norvale is built as well
    (menu.js), so it isn't built in front of you later on */
@@ -171,8 +173,10 @@ function landRoad(name,cls,line,o){o=o||{};const rc=RC[cls],L=line.map(WP),st=o.
   const pins=[];for(const e of[0,1]){const p=r.pts[e?n:0],m=roadEnd(p.x,p.z,30);if(m)for(let i=0;i<=Math.ceil((m.r.half+1)/st);i++)pins.push({i:e?n-i:i,y:m.y});}
   const h=easeProfile(gradeLimit(boxSmooth(r.pts.map(p=>rawH(p.x,p.z)),4),st,rc.grade),EASE[cls]||160,pins);r.pts.forEach((p,i)=>p.y=h[i]);markDone(r);ROADS.push(r);return r;}
 /* its hills as seen from beyond the streamed tiles: a sheet like Aldmoor's, one strip at a time */
-function*landFar(L){if(L.side>0&&farSheet){const p=farSheet.geometry.attributes.position;for(let i=0;i<p.count;i++)if(p.getX(i)>L.x0+170&&p.getZ(i)>L.z0&&p.getZ(i)<L.z1)p.setY(i,-60);p.needsUpdate=true;}
-  if(L.side<0&&farSheet){const p=farSheet.geometry.attributes.position;for(let i=0;i<p.count;i++)if(p.getX(i)<L.x1-170&&p.getZ(i)>L.z0&&p.getZ(i)<L.z1)p.setY(i,-60);p.needsUpdate=true;}
+/* Aldmoor's sheet and Norvale's both run on for a few kilometres past the border, with hills of their own that aren't there. Once a country has a sheet itself, those
+   go down out of the way: left standing, they're mountains on a plain, sliced off where the sheet stops */
+const LANDSUNK=[];function sheetSink(L){for(const m of[farSheet,nvSheet])if(m){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);if(z>L.z0&&z<L.z1&&(L.side<0?x<L.x1-170:x>L.x0+170))p.setY(i,-60);}p.needsUpdate=true;}}
+function*landFar(L){LANDSUNK.push(L);sheetSink(L);
   const S=L.farS||160,x0=L.x0-(L.side<0?3200:0),nx=Math.ceil((L.x1-L.x0+3200)/S)+1,z0=L.z0-3200,nz=Math.ceil((L.z1-L.z0+6400)/S)+1,pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),aF=new Float32Array(nx*nz),idx=[];
   for(let j=0;j<nz;j++){for(let i=0;i<nx;i++){const x=Math.min(x0+i*S,L.side<0?L.x1:1e9),z=z0+j*S,k=j*nx+i,h=rawH(x,z),c=colourAt(x,z,h,0);aF[k]=landFw(L,x,z);pos.set([x,h-2.5,z],k*3);col.set([c.r,c.g,c.b],k*3);if(i&&j)idx.push(k-nx-1,k-1,k-nx,k-nx,k-1,k);}yield;}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
