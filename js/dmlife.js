@@ -69,20 +69,20 @@ function dmLifePlaces(add,way){for(const[k,ic,n,kinds]of[['dminn','hotel','The R
 const dmSkin=()=>stC(.86,.64,.50);
 function dmJackets(J){const C=stC,in_=(v,a,b)=>v>=a&&v<b,SK=dmSkin(),cr=C(.91,.88,.80),bone=C(.86,.80,.68),sleeve=(l,c)=>t=>t>l?SK:c&&t>l-.018?c:null;
   {const b=C(.90,.89,.85),k=C(.80,.78,.73);
-   J('Linen shirt',38,'White, creased, exactly as intended',{w:1,nv:'m',b,k,r:k,hem:b,z:'btn',m:bone,pl:C(.86,.85,.80),pk:'none',col:'fold',c:[b,C(.84,.83,.78)],seam:k,elbow:0,ts:[.325,.36],s:t=>t>.36?SK:t>.325?k:null});J.r=SK;}
+   J('Linen shirt',38,'White, creased, exactly as intended',{w:1,nv:'m',b,k,r:k,hem:b,z:'btn',m:bone,pl:C(.86,.85,.80),pk:'none',col:'fold',c:[b,C(.84,.83,.78)],seam:k,elbow:0,ts:[.505,.53],s:t=>t>.505?k:null});}
   {const b=C(.90,.89,.85),n=C(.11,.20,.38);
    J('Sailor stripe',32,'Fourteen stripes. One for every biscuit',{w:1,nv:'m',b,k:n,r:n,hem:b,z:'none',pk:'none',col:'knit',c:[b,n],elbow:0,nt:36,ty:stStepsS(.030,.40,.0145),ts:stStepsS(.045,.54,.0145),t:(x,y)=>in_(y,.030,.385)&&Math.floor((y-.030)/.0145)%2===0?n:null,s:t=>in_(t,.045,.47)&&Math.floor((t-.045)/.0145)%2===0?n:null});}
   {const b=C(.62,.80,.86),y=C(.95,.80,.22),g=C(.33,.52,.26),w=C(.93,.93,.90);
    const lem=(v,A,n0)=>{const u=(A+9.42478)/6.28319*n0/8,q=v/.062,j=Math.floor(q),i=u+(j%2)*.5,fx=(i%1)-.5,fy=(q%1)-.5,d=Math.hypot(fx*1.15,fy*1.5);return d<.24?y:d<.36&&fx*fy>.0?g:d>.60&&Math.abs(fx)<.09?w:null;};
-   J('Lemon shirt',42,'Loud enough to be heard over the scooter',{w:1,nv:'m',b,k:C(.48,.66,.74),r:SK,hem:b,z:'btn',m:w,pl:C(.54,.73,.80),pk:'none',col:'fold',c:[b,C(.54,.73,.80)],elbow:0,nt:64,sg:36,ty:stStepsS(-.03,.43,.0155),ts:stStepsS(.0,.22,.0155).concat([.215]),t:(x,y,z,A)=>lem(y+1,A,64),s:(t,x,z,A)=>t>.215?SK:lem(t+1,A,36)});}
+   J('Lemon shirt',42,'Loud enough to be heard over the scooter',{w:1,nv:'m',b,k:C(.48,.66,.74),r:C(.54,.73,.80),hem:b,z:'btn',m:w,pl:C(.54,.73,.80),pk:'none',col:'fold',c:[b,C(.54,.73,.80)],elbow:0,nt:64,sg:36,ty:stStepsS(-.03,.43,.0155),ts:stStepsS(.0,.54,.0155),t:(x,y,z,A)=>lem(y+1,A,64),s:(t,x,z,A)=>lem(t+1,A,36)});}
   {const b=C(.78,.64,.44),k=C(.66,.52,.34);
    J('Linen blazer',75,'For looking as though you own the boat',{w:1,nv:'m',b,k,r:k,hem:b,z:'btn',m:C(.36,.24,.14),pl:k,pk:'flap',pf:k,pc:b,col:'fold',c:[k,cr],seam:k,elbow:0,ty:[.30],t:(x,y,z)=>z<0&&Math.abs(x)<.004+Math.max(0,y-.20)*.22&&y>.20?cr:null});}
   {const b=C(.80,.30,.40),w=C(.95,.90,.86),y=C(.95,.78,.30),g=C(.36,.50,.30);
    const fl=(v,A)=>{const u=(A+9.42478)/6.28319*9,q=v/.052,j=Math.floor(q),i=u+(j%2)*.5,fx=(i%1)-.5,fy=(q%1)-.5,r=Math.hypot(fx*1.1,fy*1.25),a=Math.atan2(fy,fx);return r<.10?y:r<.30+.07*Math.cos(a*5)?w:r<.42&&Math.cos(a*2+j)>.75?g:null;};
-   J('Sundress top',48,'Two straps and a garden. The sun does the rest',{w:0,nv:'m',b,k:C(.68,.22,.32),r:SK,hem:b,z:'none',pk:'none',col:'none',elbow:0,nt:72,ty:stStepsS(-.03,.36,.0125).concat([.352,.364]),ts:[.001],
-    t:(x,y,z,A)=>{const st=Math.abs(Math.abs(x)-.088)<.017;return y>.352?st?C(.68,.22,.32):SK:y>.340?C(.68,.22,.32):fl(y+1,A);},s:()=>SK});}
+   J('Garden blouse',48,'A whole garden, all the way down to the cuffs',{w:1,nv:'m',b,k:C(.68,.22,.32),r:C(.68,.22,.32),hem:b,z:'none',pk:'none',col:'knit',c:[C(.68,.22,.32),b],elbow:0,nt:72,sg:36,ty:stStepsS(-.03,.43,.0125),ts:stStepsS(0,.54,.0125),
+    t:(x,y,z,A)=>fl(y+1,A),s:(t,x,z,A)=>fl(t+1,A*.5)});}
   {const b=C(.16,.32,.46),cr2=C(.92,.88,.78),k=C(.12,.25,.37);
-   J('Fisherman\'s smock',52,'Pockets still smell faintly of the sea',{w:1,nv:'m',b,k,r:k,hem:k,z:'none',pk:'pouch',pc:k,col:'fold',c:[b,cr2],seam:cr2,elbow:0,ts:[.36,.395],s:t=>t>.395?SK:t>.36?cr2:null});}}
+   J('Fisherman\'s smock',52,'Pockets still smell faintly of the sea',{w:1,nv:'m',b,k,r:k,hem:k,z:'none',pk:'pouch',pc:k,col:'fold',c:[b,cr2],seam:cr2,elbow:0,ts:[.49,.515],s:t=>t>.49&&t<.515?cr2:null});}}
 function dmTrousers(T){const C=stC,SK=dmSkin(),e=(sole,top,d)=>({esp:[C(...sole),C(...top)]});
   return[
   T('Linen trousers',40,'Rolled once at the bottom, and a pair of espadrilles to go with them',{w:0,nv:'m',b:C(.84,.79,.68),d:C(.76,.70,.58),wide:.0014,fat:1.10,belt:C(.52,.36,.20),buckle:C(.72,.60,.34),ts:[.52,.555,.575],f:t=>t>.575?SK:t>.555?C(.76,.70,.58):null,...e([.74,.60,.38],[.20,.34,.50])}),

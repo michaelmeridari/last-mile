@@ -39,7 +39,7 @@ const T_JKW=[[-.045,.177,.130,.136,.90],[-.035,.182,.134,.141,.90],[.005,.181,.1
 const BUILDS=[{T:T_JKT,sho:.180,shy:.394,arm:1,leg:1,hip:1,hand:1,boot:1,h:1},{T:T_JKW,sho:.161,shy:.386,arm:.885,leg:.94,hip:1.03,hand:.90,boot:.90,h:.965}];
 const _cBag=[];
 /* limbs hang down -y from their joint, with -z as the front */
-function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=jktOf(look),Q=TROUSERS[look[2]],G=GLOVES[look[3]],p=new Tint(),on=(x,y,o,bk)=>pkOn(TJ,x,y,o,bk),line=(x0,x1,y0,y1,o,t,w,nv)=>pkPatch(p,(u,v)=>on(lerp(x0,x1,v)+u*w,lerp(y0,y1,v),o),1,nv||4,t);
+function courierGeo(k,look){const f=look[0],B=BUILDS[f],TJ=B.T,J=jktOf(look),Q=trOf(look),G=GLOVES[look[3]],p=new Tint(),on=(x,y,o,bk)=>pkOn(TJ,x,y,o,bk),line=(x0,x1,y0,y1,o,t,w,nv)=>pkPatch(p,(u,v)=>on(lerp(x0,x1,v)+u*w,lerp(y0,y1,v),o),1,nv||4,t);
   const MET=J.m,k1=J.b,dk=J.k;
   /* a sleeve or a leg: rows from the top down, thickened, puffed up if quilted, painted by t, the distance down the limb */
   const limb=(rows,w,paint,edges,t0,n,puff)=>{let R=stRows(rows,(edges||[]).map(t=>t0-t).concat(puff?stSteps(-.33,.02,.0085):stSteps(-.29,.028,.0265)));
@@ -259,12 +259,13 @@ const helmMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x
 let bubbleG=null;
 /* a scarf from the inside: close under your own eyes the top turn would be cut open by the edge of the view, so it lies lower and flatter there */
 let FPGEO=false;function fpScarf(p,k0){for(let i=k0*3;i<p.p.length;i+=3){const y=p.p[i+1];if(y>.36)p.p[i+1]=.36+(y-.36)*.34;}}
-function courierKit(look,col,fp){skinTo(look[12]);const G={};FPGEO=!!fp;for(const k of['upper','fore','thigh','shin','boot','pelvis','torso','mitt'])G[k]=courierGeo(k,look);FPGEO=false;const H=HELMETS[look[4]];G.lid=helmetGeo(look[4],col,look);
-  if(!fp){G.face=headGeo(look,col,look[8]&&!CAPS[look[8]].bare?'cap':'bare');G.shut=headGeo(look,col,'shut');if(H.shape==='open')G.under=headGeo(look,col,'lid');
-    else G.under=headGeo(look,col,'tails');G.neck=neckGeo(look);G.sleeve=neckGeo(look,true);}
+/* hd: for the shop's dummies, somewhere to keep a head that's the same on all of them, instead of making it again for every coat */
+function courierKit(look,col,fp,hd){skinTo(look[12]);const G={};FPGEO=!!fp;for(const k of['upper','fore','thigh','shin','boot','pelvis','torso','mitt'])G[k]=courierGeo(k,look);FPGEO=false;const H=HELMETS[look[4]];const hk=hd&&[look[0],...look.slice(4,14),look[16]||'',col].join(),hq=hd&&hd.get(hk);if(hq)Object.assign(G,hq);else G.lid=helmetGeo(look[4],col,look);
+  if(!fp&&!hq){G.face=headGeo(look,col,look[8]&&!CAPS[look[8]].bare?'cap':'bare');G.shut=headGeo(look,col,'shut');if(H.shape==='open')G.under=headGeo(look,col,'lid');
+    else G.under=headGeo(look,col,'tails');G.neck=neckGeo(look);G.sleeve=neckGeo(look,true);if(hd){if(hd.size>40)hd.clear();const o={};for(const k of['lid','face','shut','under','neck','sleeve'])if(G[k])o[k]=G[k];hd.set(hk,o);}}
   /* the lining of your own collar is all you'd see if it were bright, so in first person it's the colour of the neck warmer */
   if(fp&&!look[10]){const p=G.torso.attributes.position,q=G.torso.attributes.color;for(let i=0;i<p.count;i++)if(p.getY(i)>.36&&q.getX(i)>.45&&q.getZ(i)<.3&&Math.hypot(p.getX(i),p.getZ(i))<.13)q.setXYZ(i,.10,.11,.15);}
-  G.body=cbBody(look,G,fp);cbSizes(G,look,fp);const mat=cbMat(look);skinTo(LOOK[12]);bulkKit(G,look);return{G,mat,capC:col,look:look.slice(),open:H.shape==='open',bubble:!!H.bubble,dispose(){for(const k in G)if(G[k])G[k].dispose();mat.dispose();for(const k in this.parts||{})this.parts[k].dispose();}};}
+  G.body=cbBody(look,G,fp);cbSizes(G,look,fp);const mat=cbMat(look);skinTo(LOOK[12]);bulkKit(G,look);return{G,mat,capC:col,look:look.slice(),open:H.shape==='open',bubble:!!H.bubble,dispose(){for(const k in G)if(G[k]&&!(hd&&/^(lid|face|shut|under|neck|sleeve)$/.test(k)))G[k].dispose();mat.dispose();for(const k in this.parts||{})this.parts[k].dispose();}};}
 /* what's on your back belongs to the kit, since it's strapped round whoever's wearing it */
 const bagGeo=kit=>kit.G.bag||(kit.G.bag=cbBag(courierGeo('bag',[kit.look[0],0,0,0,0,0,0,0,0,0,0,kit.look[11]||0]),kit.look));
 

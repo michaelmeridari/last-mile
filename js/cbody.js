@@ -56,7 +56,7 @@ const cbCol=(T,k,y)=>{const n=T.length;if(y<=T[0][0])return T[0][k];if(y>=T[n-1]
 /* how far out the old cloth was, in the direction (c,s) */
 const cbOld=(T,y,c,s,k,e)=>{const w=cbCol(T,1,y)*k,d=cbCol(T,s<0?2:3,y)*k,p=2/e;return 1/Math.pow(Math.pow(Math.abs(c)/w,p)+Math.pow(Math.abs(s)/d,p),1/p);};
 /* a point of the old part k, laid on the new surface: gives it in C */
-function cbLay(S,k,look){const{ss,mix}=folkKit().T,Bd=BUILDS[S.f],B=S.B,Q=TROUSERS[look[2]],TJ=Bd.T,skd=!!Q.skirt;
+function cbLay(S,k,look){const{ss,mix}=folkKit().T,Bd=BUILDS[S.f],B=S.B,Q=trOf(look),TJ=Bd.T,skd=!!Q.skirt;
   const put=(r,r0,r1)=>r<r0?r*r1/r0:r1+(r-r0)*1.05+.0022*Math.min(1,(r-r0)/.0012),{armB,armX}=folkKit().T;
   if(k==='torso'||k==='bag')return q=>{const x=q[0]*B.b,z=q[2]*B.d,y=q[1],r=Math.hypot(x,z)||1e-6,c=x/r,s=z/r,cy=Math.max(.8932,S.ilow(1.0235+y)),n=cbCol(TJ,1,y)*B.b,d=cbCol(TJ,s<0?2:3,y)*B.d,r0=1/Math.pow(Math.pow(Math.abs(c)/n,2.18)+Math.pow(Math.abs(s)/d,2.18),1/2.18),
       r1=S.trunk(cy,Math.atan2(z,x))-(k==='torso'?.005*ss(.45,.8,armB(cy)*armX(x)):0),h=ss(.395,.435,y),nk=1.17+.03*ss(.44,.50,y);let R=put(r,r0,r1);if(h>0)R=mix(R,r*nk,h);

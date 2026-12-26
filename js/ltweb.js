@@ -11,6 +11,9 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['26 December','Long coats, and dresses',"Seventeen long coats and thirteen dresses, a few in every country, and the terracotta maxi has a white sister called Sea foam. Coats swing, open at the front and lie over the saddle. Shirts have proper sleeves now."],
+  ['26 December','Go in and change',"Clothes shops let you at your own wardrobe: in the changing rooms, at the long mirrors, or with the button at the top. The wardrobe opens a good deal quicker as well, and remembers its pictures."],
+  ['26 December','Maestro Biagio\'s is open',"The boatbuilder under the Boathouse Flat has stopped being a window. Walk in, ask him how she's coming on, and do a bit of sanding. The sea keeps to the seafront now, and the beam over the Rondine's stairs has gone."],
   ['26 December','Waking up in hospital',"You get a text saying what happened to you, as well as the nurse's opinion of it. The paving on the front at Portamare holds your weight again, all the way to the road."],
   ['26 December','Pictures, and a tidy desktop',"Photos from your phone turn up in Pictures on the laptop by themselves, and any of them can go on the desktop. The desktop starts with just Magpie on it: drag whatever else you like out of the Kettle, and drag it back on to the taskbar to put it away. Esc shuts the laptop."],
   ['26 December','Two flats and a café in Castelvento',"The Caffè Sottovento is open under the tower, and there's a flat over it. There's another over Donata's pottery next door. Both are on Homes."],

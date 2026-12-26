@@ -12,10 +12,11 @@ const MALLS=[],mallJobs=[];
 /* which shop you're standing in */
 function mallSpot(){const sh=P.inside;if(!sh||sh.type!=='mall')return null;const[x,z]=toLocal(sh,FT.x,FT.z);
   if(z<-28.9)return cineSpot(x,z);
+  if(z>-6&&(x>-11.7&&x<-8&&z<-3||x>-7&&x<-5.3&&Math.abs(z-8.9)<1))return'wardrobe';   /* the changing rooms, and the long mirror */
   if(z>-6)return x<-5.3?'clothes':x>5.3?'helmets':Math.abs(x-4.6)<1&&z<-3.9?'cash':null;
   if(z>-17.5)return x<-5.3?'barber':x>5.3?'bank':x>3.6&&z>-6.6?'cash':null;
   return x>11.6?'games':x<-10.7?'cafe':null;}
-const MALLSAY={clothes:'E: Try on some clothes',helmets:'E: Try on a helmet',barber:'E: Sit down for a haircut',bank:'E: Speak to the bank',cash:'E: Use the cash machine',games:'E: Browse games',cafe:'E: Order at the counter'};
+const MALLSAY={wardrobe:'E: Go in and change',clothes:'E: Try on some clothes',helmets:'E: Try on a helmet',barber:'E: Sit down for a haircut',bank:'E: Speak to the bank',cash:'E: Use the cash machine',games:'E: Browse games',cafe:'E: Order at the counter'};
 const mallPrompt=s=>MALLSAY[s]||cinePrompt(s);
 function mallUse(s){if(!s)return;if(s==='bank')bankMenu();else if(s==='games')gamesMenu();else if(s==='cafe')cafeMenu('Aldbury Café');else if(s==='cash'){sfx('indicator-tick',.6);toast('Balance: £'+Math.floor(P.cash)+(P.loan>0?'. Loan: £'+Math.ceil(P.loan)+' to pay back':''),'Please take your card');}else if(SHOPFRONT[s])openStyle(s);else cineUse(s);}
 
@@ -110,7 +111,7 @@ function makeMall(r){
   /* a jacket on a hanger, painted from the real thing */
   const hang=(x,y,z,rot,i)=>{const J=JACKETS[i],K=C(0);b.at(x,y,z,rot);b.st(9);b.tube([0,.045,0],[0,.0,0],.006,.006,4,0x9ea3a8);b.st(0);const W=v=>lerp(.205,.180,v),nx=6,ny=7;for(const s of[-1,1])for(let j=0;j<ny;j++)for(let q=0;q<nx;q++){const v0=j/ny,v1=(j+1)/ny,u0=q/nx*2-1,u1=(q+1)/nx*2-1,Y=v=>-.02-v*.50,Z=u=>s*(.055*Math.sqrt(1-u*u*.92)),sh=(u,v)=>v<.01?-.055*u*u:0,um=(u0+u1)/2*.165,ym=.42-(v0+v1)/2*.45;K.copy(ym<.012?J.hem||J.r:J.t(um,ym,-s*.12)||J.b);const A=[[u0*W(v1),Y(v1)+sh(u0,v1),Z(u0)],[u1*W(v1),Y(v1)+sh(u1,v1),Z(u1)],[u1*W(v0),Y(v0)+sh(u1,v0),Z(u1)],[u0*W(v0),Y(v0)+sh(u0,v0),Z(u0)]];s>0?b.quad(...A,K):b.quad(A[1],A[0],A[3],A[2],K);}
     for(const s of[-1,1])for(let k=0;k<5;k++){const t0=k/5,t1=(k+1)/5,p=t=>[s*(.20+.045*Math.sin(t*2)),-.075-t*.52,.0];K.copy(J.s((t0+t1)/2*.54,.05,0)||J.b);if(k===4)K.copy(J.r);b.tube(p(t0),p(t1),lerp(.052,.042,t0),lerp(.052,.042,t1),7,K);}
-    b.tube([0,-.035,0],[0,.012,0],.075,.060,9,J.c[0]);b.m=null;};
+    b.tube([0,-.035,0],[0,.012,0],.075,.060,9,J.c[0]);lcHang(b,J);b.m=null;};
   const rail=(x,z,w,rot,list)=>{const c=Math.cos(rot),s=Math.sin(rot),P2=u=>[x+c*u,z-s*u];b.st(9);const a=P2(-w/2),d=P2(w/2);b.tube([a[0],1.62,a[1]],[d[0],1.62,d[1]],.016,.016,7,0xb9bdc2);for(const q of[a,d])b.tube([q[0],0,q[1]],[q[0],1.62,q[1]],.018,.018,7,0xb9bdc2);for(const q of[a,d]){b.box(q[0]-.22,0,q[1]-.22,q[0]+.22,.03,q[1]+.22,0x8a8f96);}list.forEach((i,k)=>{const p=P2(lerp(-w/2+.14,w/2-.14,list.length>1?k/(list.length-1):.5));hang(p[0],1.58,p[1],rot+Math.PI/2+(rn()-.5)*.10,i);});b.shade(x,z,Math.abs(c)*w+.8,Math.abs(s)*w+.8,.55);b.solid(x,z,Math.abs(c)*w/2+.22,Math.abs(s)*w/2+.22);};
   const till=(x,z,rot)=>{b.at(x,1.07,z,rot).st(0);b.box(-.05,0,.02,.05,.14,.08,0x202226);b.box(-.27,.12,.02,.27,.46,.06,0x202226);b.st(6);b.box(-.25,.14,.0,.25,.44,.02,0x6fb0c8);b.m=null;};
   const mirror=(x,z,rot,w,h,y)=>{b.at(x,y||.25,z,rot).st(7);b.box(-w/2-.07,-.07,0,w/2+.07,h+.07,.05,0x7a5230,true);b.st(6);const a=C(0xa9bcc4),d=C(0xdce8ea);for(let k=0;k<6;k++){const y0=h*k/6,y1=h*(k+1)/6;b.quad([-w/2,y0,.052],[w/2,y0,.052],[w/2,y1,.052],[-w/2,y1,.052],a.clone().lerp(d,k/5));}for(const q of[-.22,.12])b.quad([q*w,0,.054],[(q+.07)*w,0,.054],[(q+.27)*w,h,.054],[(q+.20)*w,h,.054],0xe8f2f4);b.m=null;};

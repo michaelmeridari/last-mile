@@ -10,7 +10,7 @@ const hallRoof=x=>HALL.EV+(HALL.W-Math.abs(x))*HALL.SL;
 const NF={
   hang(b,x,y,z,rot,i){const J=JACKETS[i],K=new THREE.Color();b.at(x,y,z,rot);b.st(9);b.tube([0,.045,0],[0,.0,0],.006,.006,4,0x9ea3a8);b.st(0);const W=v=>lerp(.205,.180,v),nx=10,ny=12;for(const s of[-1,1])for(let j=0;j<ny;j++)for(let q=0;q<nx;q++){const v0=j/ny,v1=(j+1)/ny,u0=q/nx*2-1,u1=(q+1)/nx*2-1,Y=v=>-.02-v*.50,Z=u=>s*(.062*Math.sqrt(1-u*u*.92)),sh=(u,v)=>v<.01?-.055*u*u:0,um=(u0+u1)/2*.165,ym=.42-(v0+v1)/2*.45,A_=Math.asin(clamp((u0+u1)/2,-1,1));K.copy(ym<.012?J.hem||J.r:J.t(um,ym,-s*.12,s>0?A_:Math.PI-A_)||J.b);const A=[[u0*W(v1),Y(v1)+sh(u0,v1),Z(u0)],[u1*W(v1),Y(v1)+sh(u1,v1),Z(u1)],[u1*W(v0),Y(v0)+sh(u1,v0),Z(u1)],[u0*W(v0),Y(v0)+sh(u0,v0),Z(u0)]];s>0?b.quad(...A,K):b.quad(A[1],A[0],A[3],A[2],K);}
     for(const s of[-1,1])for(let k=0;k<6;k++){const t0=k/6,t1=(k+1)/6,p=t=>[s*(.20+.045*Math.sin(t*2)),-.075-t*.52,.0];K.copy(J.s((t0+t1)/2*.54,.05,0,.6)||J.b);if(k===5)K.copy(J.r);b.tube(p(t0),p(t1),lerp(.054,.044,t0),lerp(.054,.044,t1),7,K);}
-    const c=J.fur||J.flc;b.tube([0,-.045,0],[0,.016,0],c?.095:.078,c?.080:.064,10,c?stC(.86,.80,.68):J.c[0]);b.m=null;},
+    const c=J.fur||J.flc;b.tube([0,-.045,0],[0,.016,0],c?.095:.078,c?.080:.064,10,c?stC(.86,.80,.68):J.c[0]);lcHang(b,J);b.m=null;},
   rail(b,x,z,w,rot,list,rn){const c=Math.cos(rot),s=Math.sin(rot),P2=u=>[x+c*u,z-s*u],a=P2(-w/2),d=P2(w/2);b.st(7);b.tube([a[0],1.66,a[1]],[d[0],1.66,d[1]],.028,.028,7,0x6a4529);for(const q of[a,d]){b.tube([q[0],0,q[1]],[q[0],1.72,q[1]],.035,.03,7,0x5a3822);b.box(q[0]-.24,0,q[1]-.24,q[0]+.24,.05,q[1]+.24,0x5a3822);}
     list.forEach((i,k)=>{const p=P2(lerp(-w/2+.16,w/2-.16,list.length>1?k/(list.length-1):.5));NF.hang(b,p[0],1.60,p[1],rot+Math.PI/2+(rn()-.5)*.10,i);});b.shade(x,z,Math.abs(c)*w+.8,Math.abs(s)*w+.8,.55);b.solid(x,z,Math.abs(c)*w/2+.22,Math.abs(s)*w/2+.22);},
   till(b,x,y,z,rot){b.at(x,y,z,rot).st(0);b.box(-.05,0,.02,.05,.14,.08,0x202226);b.box(-.27,.12,.02,.27,.46,.06,0x202226);b.st(6);b.box(-.25,.14,.0,.25,.44,.02,0x6fb0c8);b.m=null;},
@@ -204,7 +204,7 @@ function*buildNvHall(){
     b.st(7);b.box(-19.3,.031,13.0,-9.0,.18,14.3,0x8a5f3a,true);b.solids.push([-19.4,-8.9,12.9,14.6]);b.st(0);for(let k=0;k<60;k++)b.cbox(-19.2+rn()*10,.19,13.1+rn()*1.1,.25+rn()*.5,.04,.2+rn()*.3,0xe6ecf4,true);NF.spruce(b,-13.7,.18,13.8,1.9,.55,{n:6,snow:1});
     who({kind:'coat',x:-15.4,z:10.6,yaw:.6,pose:0},1);who({kind:'casual',x:-11.4,z:4.4,yaw:2.6,pose:0},1);
     pic(nvPoster(2),1.0,1.4,-IX+.03,2.55,12.6,Math.PI/2);for(const[x,z]of[[-11,11.6],[-16.4,11.6],[-11,7.4],[-16.4,7.4],[-13.6,3.2]])lamp(x,2.75,z,CH,1);
-    L.areas.push({a:[-19.7,-8.4,.95,IZ],p:'E: Try on something warm',f:()=>openStyle('outdoor')});
+    L.areas.push({a:[-12.9,-9.3,.95,4.0],p:'E: Go in and change',f:()=>openStyle('wardrobe')});L.areas.push({a:[-19.7,-8.4,.95,IZ],p:'E: Try on something warm',f:()=>openStyle('outdoor')});
     yield;
     /* Edge & Wedge */
     shell(-1,-IZ,.8,[2,0x8a8f94],{w:[5,0xdfe4e6],d:[4,0x24406a]},CH);front(-1,-IZ,.8,-8.9,-5.5,0x24406a,'Edge & Wedge','Ski wear, boots, plasters');
@@ -220,7 +220,7 @@ function*buildNvHall(){
     b.st(7);b.box(-10.6,.03,-2.9,-9.2,.22,-1.0,0x5a6a7a,true);b.solids.push([-10.6,-9.2,-2.9,-1.0]);
     who({kind:'hood',x:-15.6,z:-6.0,yaw:1.5,pose:0},1);who({kind:'casual',x:-10.4,y:0,z:-9.62,yaw:Math.PI,pose:10});pic(nvPoster(0),1.0,1.4,-15.4,2.4,.78,Math.PI);NF.mirror(b,-11.2,.78,Math.PI,1.0,1.8);
     for(const[x,z]of[[-11,-2.4],[-16.4,-2.4],[-11,-7.6],[-16.4,-7.6],[-13.6,-12.4]])lamp(x,2.75,z,CH,1);
-    L.areas.push({a:[-19.7,-8.4,-IZ,.8],p:'E: Try on ski wear',f:()=>openStyle('skiwear')});
+    L.areas.push({a:[-12.2,-10.2,-1.2,.8],p:'E: Go in and change',f:()=>openStyle('wardrobe')});L.areas.push({a:[-19.7,-8.4,-IZ,.8],p:'E: Try on ski wear',f:()=>openStyle('skiwear')});
   });
 
   yield;

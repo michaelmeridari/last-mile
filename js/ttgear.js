@@ -5,18 +5,18 @@
      TH_GAMES, thLooks(), thStallMenu()                                 the phone, at Click Click */
 function thJackets(J){const C=stC,in_=(v,a,b)=>v>=a&&v<b,SK=dmSkin(),teal=C(.10,.42,.41),red=C(.70,.20,.13),gold=C(.86,.60,.16),cr=C(.90,.84,.70),ind=C(.13,.19,.46),plum=C(.48,.17,.36),bone=C(.86,.80,.68);
   /* a cell .0165 high, 64 round: row and column of it */
-  const H=.0165,N=64,rc=(y,A,n)=>[Math.floor((y+1)/H),((Math.floor((A+9.4248)/(6.28319/n))%n)+n)%n],ty=stStepsS(-.03,.43,H),ts=stStepsS(0,.215,H).concat([.215]);
+  const H=.0165,N=64,rc=(y,A,n)=>[Math.floor((y+1)/H),((Math.floor((A+9.4248)/(6.28319/n))%n)+n)%n],ty=stStepsS(-.03,.43,H),ts=stStepsS(0,.54,H);
   /* bands of zigzag */
   const zig=(y,A,n)=>{const[r,c]=rc(y,A,n),k=Math.abs(c%8-4),v=(r+k)%12;return v<2?gold:v<4?cr:v===6?red:v===8?gold:null;};
-  J('Zigzag shirt',36,'Woven, not printed. You can hear the difference, says Tamsi',{w:0,nv:'t',b:teal,k:C(.07,.30,.30),r:SK,hem:teal,z:'btn',m:bone,pl:C(.07,.30,.30),pk:'none',col:'fold',c:[teal,gold],elbow:0,nt:N,sg:32,ty,ts,t:(x,y,z,A)=>zig(y,A,N),s:(t,x,z,A)=>t>.215?SK:zig(t,A,32)});
+  J('Zigzag shirt',36,'Woven, not printed. You can hear the difference, says Tamsi',{w:0,nv:'t',b:teal,k:C(.07,.30,.30),r:red,hem:teal,z:'btn',m:bone,pl:C(.07,.30,.30),pk:'none',col:'fold',c:[teal,gold],elbow:0,nt:N,sg:32,ty,ts,t:(x,y,z,A)=>zig(y,A,N),s:(t,x,z,A)=>zig(t,A,32)});
   /* rows of diamonds with bars between them */
   const dia=(y,A,n)=>{const[r,c]=rc(y,A,n),v=r%10,k=Math.abs(c%8-4);if(v===0||v===8)return cr;if(v===9)return red;const d=Math.abs(v-4)+k;return d<=1?red:d<=3?gold:d===4?cr:null;};
-  J('Diamond shirt',38,'Indigo. Will turn your bath the same colour, once',{w:0,nv:'t',b:ind,k:C(.09,.13,.32),r:SK,hem:ind,z:'none',pk:'none',col:'fold',c:[ind,red],elbow:0,nt:N,sg:32,ty,ts,t:(x,y,z,A)=>dia(y,A,N),s:(t,x,z,A)=>t>.215?SK:dia(t,A,32)});
+  J('Diamond shirt',38,'Indigo. Will turn your bath the same colour, once',{w:0,nv:'t',b:ind,k:C(.09,.13,.32),r:red,hem:ind,z:'none',pk:'none',col:'fold',c:[ind,red],elbow:0,nt:N,sg:32,ty,ts,t:(x,y,z,A)=>dia(y,A,N),s:(t,x,z,A)=>dia(t,A,32)});
   /* broad stripes across, as it comes off the loom */
   const st=[red,red,red,gold,plum,plum,cr,teal,teal,teal,gold,red,ind,ind,cr];
-  J('Loom-end shirt',30,'Made from what was left. There was a lot left',{w:0,nv:'t',b:red,k:C(.46,.12,.09),r:SK,hem:plum,z:'btn',m:bone,pl:red,pk:'none',col:'fold',c:[red,cr],elbow:0,ty,ts,t:(x,y)=>st[Math.floor((y+1)/H)%15],s:t=>t>.215?SK:st[Math.floor((t+1)/H)%15]});
+  J('Loom-end shirt',30,'Made from what was left. There was a lot left',{w:0,nv:'t',b:red,k:C(.46,.12,.09),r:plum,hem:plum,z:'btn',m:bone,pl:red,pk:'none',col:'fold',c:[red,cr],elbow:0,ty,ts,t:(x,y)=>st[Math.floor((y+1)/H)%15],s:t=>st[Math.floor((t+1)/H)%15]});
   {const b=C(.60,.50,.32),k=C(.48,.39,.24);
-   J('Warden\'s shirt',44,'Four pockets, for four kinds of biscuit',{w:0,nv:'t',b,k,r:SK,hem:b,z:'btn',m:C(.36,.24,.14),pl:k,pk:'four',pf:k,pc:b,col:'fold',c:[b,k],seam:k,elbow:0,ts:[.215,.232],s:t=>t>.232?SK:t>.215?k:null});}
+   J('Warden\'s shirt',44,'Four pockets, for four kinds of biscuit',{w:0,nv:'t',b,k,r:k,hem:b,z:'btn',m:C(.36,.24,.14),pl:k,pk:'four',pf:k,pc:b,col:'fold',c:[b,k],seam:k,elbow:0,ts:[.49,.51],s:t=>t>.49&&t<.51?k:null});}
   {const b=C(.72,.44,.24),k=C(.52,.29,.15);
    J('Dust jacket',68,'The colour of the road, so that it never looks dirty',{w:1,nv:'t',b,k,r:k,hem:k,pk:'flap',pf:k,pc:b,col:'stand',c:[k,teal],seam:k,elbow:k,yoke:k,ts:[.12,.14,.16],ty:[.20,.216,.232],t:(x,y)=>in_(y,.20,.216)?teal:in_(y,.216,.232)?cr:null,s:t=>in_(t,.12,.14)?teal:in_(t,.14,.16)?cr:null});}}
 const TH_CAPS=[{n:'Very wide hat',p:26,w:0,nv:'t',k:'thwide',d:'Shade for one, and a bit left over for a friend'},{n:'Warden\'s hat',p:34,w:1,nv:'t',k:'thrang',d:'One side pinned up, to let the ideas out'}];

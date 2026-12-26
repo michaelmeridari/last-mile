@@ -241,7 +241,7 @@ function alInnDesk(n){const k=Object.keys(ALINNS).find(k=>ALINNS[k].name===n),he
 /* what the counter does, by the building's name (cafeMenu in jobs.js asks here) */
 const ALMENU={};for(const t in ALSHOPS){const S=ALSHOPS[t];ALMENU[S.cafe]=()=>alCafe(S.cafe);ALMENU[S.inn]=()=>alInnDesk(S.inn);ALMENU[t+' Filling Station']=()=>alShop(t+' Filling Station');}
 /* and one coat (style.js), the end of the list */
-function alJackets(J){const C=stC,b=C(.13,.17,.34),k=C(.09,.11,.24),g=C(.80,.60,.24);J('Herder\'s long coat',95,'Quilted, sashed, and warm in a wind that\'s come a very long way to meet you',{w:5,nv:'g',b,k,r:FUR_CR,hem:k,z:'none',pk:'none',col:'fleece',c:[FUR_CR,g],seam:g,yoke:k,elbow:k,fcuff:FUR_CR,flc:FUR_CR,ty:[-.02,.0,.055,.075],t:(x,y)=>y>=-.02&&y<.0||y>=.055&&y<.075?C(.62,.42,.12):y>=0&&y<.055?g:null});}
+function alJackets(J){const C=stC,b=C(.13,.17,.34),k=C(.09,.11,.24),g=C(.80,.60,.24);J('Herder\'s long coat',95,'Quilted, sashed, and warm in a wind that\'s come a very long way to meet you',{w:5,nv:'g',b,k,r:FUR_CR,hem:b,tail:lcTail({c:b,L:.70,R:.305,fu:1.24,flap:0,btn:0,split:.05,gap:.08,trim:g,tw:8,p:LCP.many(LCP.hem([[18,7,'#cc993d']]),LCP.zig(28,16,30,'#cc993d',3))}),z:'none',pk:'none',col:'fleece',c:[FUR_CR,g],seam:g,yoke:k,elbow:k,fcuff:FUR_CR,flc:FUR_CR,ty:[-.02,.0,.055,.075],t:(x,y)=>y>=-.02&&y<.0||y>=.055&&y<.075?C(.62,.42,.12):y>=0&&y<.055?g:null});}
 
 /* ---- the inns: sleeping, waking, and being put back on your feet ---- */
 const ALBEDS=[[-7.3,-4.7],[7.3,-4.7],[-7.3,-1.5],[7.3,-1.5]];
