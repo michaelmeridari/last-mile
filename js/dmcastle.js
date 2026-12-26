@@ -69,7 +69,7 @@ const dmcOut=o=>(p,B,f)=>{const W_=5.3,F=4.3,K=-6.3,r=mulberry(o.sd*77),WC=DMCST
 /* ---- the two of them ---- */
 function dmcPlan(o){const L=DMPLANS.dmflat(),[a,b]=L.levels,W0=a.walls[0].h;L.seed=o.seed;L.wallC=DMCST;L.wallS=6;L.roofs=[[-5.3,5.3,-6.3,4.3]];
   /* downstairs: the glass doors on the street stand open, and you can walk in */
-  W0[0]={...W0[0],...{}};W0[2]={a:-.7,b:.7,y0:.02,y1:2.45,k:'gap',fc:o.dr};W0[0]=hDoor(2.98,3.84,{hi:'a',s:-1,c:o.dr,n:'the front door',k:'front',top:1});a.zones=[...a.zones,[-5,2.55,-6,4],[-.66,.66,3.8,4.6]];a.furnish=o.shop;a.nv=o.nv;a.rooms=[{...a.rooms[0]},...a.rooms.slice(1)];
+  W0[0]={...W0[0],...{}};W0[2]={a:-.7,b:.7,y0:0,y1:2.45,k:'gap',fc:o.dr};W0[0]=hDoor(2.98,3.84,{hi:'a',s:-1,c:o.dr,n:'the front door',k:'front',top:1});a.zones=[...a.zones,[-5,2.55,-6,4],[-.66,.66,3.8,4.6]];a.furnish=o.shop;a.nv=o.nv;a.rooms=[{...a.rooms[0]},...a.rooms.slice(1)];
   b.furnish=dmcFlat(o);b.lamps=b.lamps.map(q=>q.slice());L.outside=dmcOut(o);return L;}
 Object.assign(DMPLANS,{
   dmcasta:()=>dmcPlan({sd:3,seed:.21,dr:0x5a6a34,sh:0x5a6a34,shx:0x5a6a3a,cs:[0x6a7a3c,0xf2ead2,0xe0a42c,0xb8543a],kit:0x7a8a58,til:3,fruit:[0x6a2a5a,0x7a9a4a],eat:'croissant',pics:[2,1,4],fl:0xe06a3a,tree:0xe88a2c,cur:0xf0e4c4,nic:1,sd2:0,bed:0x6a7a3c,war:0xc8c8a8,bal:0xb8704a,awn:0x6a7a3c,

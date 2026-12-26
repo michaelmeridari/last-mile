@@ -35,7 +35,7 @@ const dmInnPlan=()=>{const X=12.7,Z=8.7,R=DMINN,PK=0xf2cdb0,TER=[2,0xc88560],WH=
 function dmCounter(b,g,x,z,rot,w,k,top){HF.at(b,x,z,rot);b.st(5);b.box(-w,0,-.36,w,1.02,.36,0xf4ecda);b.st(12);b.box(-w-.08,1.02,-.44,w+.08,1.08,.46,top||0xf0eadc,true);b.st(7);b.box(-w,.0,.36,w,.12,.38,0x5a3a26);b.shade(0,.1,w*2+1,1.8,.55);HF.sol(b,-w-.08,w+.08,-.44,.46);HF.end(b);const c=Math.cos(rot),s=Math.sin(rot);HFD.tiles(g,k,w*2,.86,x+s*.366,.57,z+c*.366,rot);}
 /* the ground floor */
 function*dmInnGround(b,g,e,r){const X=12.7,Z=8.7,BL=0x2f6a8c,TC=0xc8643c,OC=0xe0a42c,CR=0xf4ecda,pic=(t,w,h,x,y,z,ry)=>picMesh(g,t,w,h,x,y,z,ry);
-  HFD.beams(b,-X,X,-Z,Z,3.85,10,'z',0x9a7a54);
+  HFD.beams(b,-X,X,-Z,Z,3.85,10,'z',0x9a7a54,[9.3,13,-7.3,-.8]);
   /* a compass let into the floor inside the door, in three marbles */
   b.st(12);for(let k=0;k<8;k++){const a=k/8*6.283,c=(k+.5)/8*6.283,d=(k-.5)/8*6.283,q=(t,R)=>[0+Math.sin(t)*R,.034,-5.6+Math.cos(t)*R],L=k%2?1.0:1.6;b.tri([0,.034,-5.6],q(a,L),q(c,.5),k%2?TC:BL);b.tri([0,.034,-5.6],q(d,.5),q(a,L),k%2?0xe09070:0x5f9abc);}
   /* the arch to breakfast */

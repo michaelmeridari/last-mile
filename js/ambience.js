@@ -40,7 +40,7 @@ function readLand(x,z){
   if(landOf(x,z)==='altanuur'){LAND.farm=.10;LAND.wood=.5*alWoodK(x,z);LAND.moor=.75;}
   if(landOf(x,z)==='yunhai'){const j=yuBamboo(x,z);LAND.farm=.42*(1-j)*smooth(900,600,h);LAND.wood=.5*j;LAND.moor=.10+.5*smooth(700,1000,h);}
   if(landOf(x,z)==='tortanya'){const j=ttWild(x,z);LAND.farm=.32*(1-j);LAND.wood=.55*j;LAND.moor=.30*(1-j)+.3*smooth(150,320,h);}
-  LAND.sea=smooth(1100,60,sd);LAND.gulls=smooth(3300,300,sd);
+  LAND.sea=.86*Math.max(0,1-sd/170)**2.2+.14*smooth(650,40,sd);LAND.gulls=smooth(1500,120,sd);
 }
 function updateCountry(dt,on,x,z){
   const t=audio.ac.currentTime;if((LAND.at-=dt)<0){LAND.at=1;readLand(x,z);}
