@@ -85,7 +85,11 @@ const flPic=(i,w)=>{const c=i<0?null:FLIPC[i];return'<svg viewBox="0 0 40 62" ar
 /* in Style, above the cases */
 {const f=drawLook;drawLook=function(){const el=$('phK');if(FLIP.on>=0){if(el.querySelector('.flsw'))return;el.innerHTML=BACK;LOOKS.sig='';}else f();if(!FLIP.own.size||el.querySelector('.flsw'))return;const c=document.createElement('div');c.className='c';c.innerHTML='<div class="h">WHICH PHONE</div>';const g=document.createElement('div');g.className='flsw';
   for(const i of[-1,...[...FLIP.own].sort((a,b)=>a-b)]){const b=document.createElement('button');b.type='button';b.className=FLIP.on===i?'on':'';b.setAttribute('aria-pressed',FLIP.on===i);b.innerHTML=flPic(i)+(i<0?'The usual':FLIPC[i][0]);b.onclick=e=>{e.stopPropagation();flUse(i);};g.append(b);}
-  c.append(g);if(FLIP.on>=0){const d=document.createElement('div');d.className='dim';d.style.marginTop='6px';d.textContent='The usual one has the web and everything else, just as you left it. Press it to change back.';c.append(d);}el.insertBefore(c,el.children[1]||null);};}
+  c.append(g);if(FLIP.on>=0){const d=document.createElement('div');d.className='dim';d.style.marginTop='6px';d.textContent='The usual one has the web and everything else, just as you left it. Press it to change back.';c.append(d);}el.insertBefore(c,el.children[1]||null);if(FLIP.on>=0)el.insertBefore(flCharms(),c);};}
+/* the one thing off the ordinary phone's Style page that hangs off this one as well */
+function flCharms(){const c=document.createElement('div'),h=document.createElement('div'),g=document.createElement('div'),L=Object.keys(CHARMS).filter(id=>hasLook('charm',id));c.className='c';h.className='h';h.textContent='CHARM';g.className='flsw';
+  for(const id of L){const b=document.createElement('button'),on=LOOKS.charm===id;b.type='button';b.className=on?'on':'';b.setAttribute('aria-pressed',on);b.innerHTML=CHARMS[id][3]?closeUp(CHARMS[id][3]):'<svg viewBox="0 0 26 40" aria-hidden="true"><path d="M6 13l14 14M20 13L6 27" stroke="currentColor" stroke-width="3" fill="none"/></svg>';b.append(CHARMS[id][0]);b.onclick=e=>{e.stopPropagation();LOOKS.charm=id;wearLook();sfx('part-click',.35);$('phK').innerHTML='';drawLook();};g.append(b);}
+  c.append(h,g);if(L.length<2){const d=document.createElement('div');d.className='dim';d.style.marginTop='6px';d.textContent='None to hang on it yet. They\'re sold wherever phones are.';c.append(d);}return c;}
 
 /* ================= at the counter ================= */
 /* every till that sells things for phones, and the filling stations in Altanuur, where there's nowhere else to go */
@@ -104,7 +108,7 @@ function flShelf(t,back){const first=!FLIP.own.size,L=[...FLIPC.keys()].sort((a,
 /* shut, only the top of it is in the corner, aerial first, so the hint goes just above that */
 {const f=showBanner;showBanner=function(b){f(b);if(FLIP.on>=0&&!phoneOpen){const e=$('phN');$('phTip').style.bottom=e.offsetTop+e.offsetHeight+66+'px';}};}
 /* ================= what's on it ================= */
-const FLMENU=[['msg','Messages'],['crew','Ring'],['bells','Alerts'],['games','Snek'],['photos','Camera'],['me','About me'],['look','Change phone']];
+const FLMENU=[['msg','Messages'],['crew','Ring'],['bells','Alerts'],['games','Snek'],['photos','Camera'],['me','About me'],['look','Phone and charms']];
 const flTime=()=>{const h=Math.floor(W.hour),m=Math.floor((W.hour-h)*60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');},flWarm=()=>P.warm>70?'Warm':P.warm>45?'Chilly':P.warm>20?'Cold':'Freezing',flEsc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
 const flWork=()=>{const j=P.job||COOP.ride&&COOP.ride.job;return j?`<div class="row"><span>${flEsc(j.cargo||'A job')}</span></div><div class="row"><span>To ${flEsc(j.dest.name)}</span><b>${j.say||(j.left>=0?fmtTime(j.left):'LATE')}</b></div>`:'';};
 {const f=phoneHTML;phoneHTML=function(n){if(FLIP.on<0||LT.on||!/^(home|me|nav)$/.test(phApp))return f(n);const t=$('phT').textContent=flTime(),row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`,un=unread()-KEPT.un;
