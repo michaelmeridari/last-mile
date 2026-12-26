@@ -95,6 +95,8 @@ const HAIR={
  back:{vs:VS,t:(A,y,s,rs,P,a,v)=>vo(v,.34)*(.0125+.009*ss(.05,.11,y)*(1-.75*g2((a-.42)/.10)*ss(1,.75,v))+.0032*sin(a*11+v*2)*ss(1,.7,v))},
  /* the long ones: over the ears, with the face left clear */
  bob:{ys:[-.108,-.104,-.090,-.060,-.025,.008,.030],t:(A,y,s,rs,P,a)=>{const R=.1145+.012*ss(1.0,2.6,A)-.030*ss(-.095,-.110,y)-.004*ss(-.02,.05,y),gap=1.02-.42*ss(-.01,.075,y)+.10*ss(-.03,-.10,y),hang=ss(gap,gap+.20,A),m=m_(y-lineF(A));if(y<.034)return max(hang*(R-rs)+.004*sin(a*9)*hang,m*.012)-.0025;return m*mix(.0135,.026,ss(.03,.10,y))+.003*sin(a*9)*m-.0025;}},
+ /* the bob's forehead and crown, with everything else drawn back behind the ears, ready to be plaited */
+ plaited:{ys:[-.108,-.104,-.090,-.060,-.025,.008,.030],t:(A,y,s,rs,P,a)=>{const m=m_(y-lineF(A));if(y<.034)return m*mix(.0120,.0135,ss(0,.034,y))+.0016*sin(a*11)*m*ss(1.3,1.9,A)-.0025;return m*mix(.0135,.026,ss(.03,.10,y))+.003*sin(a*9)*m-.0025;}},
  long:{ys:[-.225,-.218,-.180,-.125,-.075,-.025,.008,.030],t:(A,y,s,rs,P,a)=>{const R=.1130+.010*ss(1.0,2.6,A)-.040*ss(-.150,-.225,y)+.004*sin(y*60+a*2),gap=1.10-.50*ss(-.01,.075,y)+.55*ss(-.06,-.20,y),hang=ss(gap,gap+.20,A),m=m_(y-lineF(A));if(y<.034)return max(hang*(R-rs)+.0045*sin(a*8)*hang,m*.012)-.0025;return m*mix(.0135,.024,ss(.03,.10,y))*(1-.45*g2((a-.25)/.12)*ss(.06,.10,y))+.003*sin(a*8)*m-.0025;}}};
 const hairDo=(b,name,fem)=>{const H=HAIR[name];shell(b,{...H,line:fem?lineF:lineM,na:H.ys?20:24,ne:7});};
 /* a lock laid over the forehead: from its tip back towards the crown */
