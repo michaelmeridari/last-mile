@@ -42,6 +42,7 @@ const MKFACES=[['As you were',{}],
 #mkIn .sl input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#ffb347 var(--v,50%),#4a4376 var(--v,50%))}#mkIn .sl input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;border:4px solid #ffb347;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 #mkIn .sl input::-moz-range-track{height:8px;border-radius:4px;background:#4a4376}#mkIn .sl input::-moz-range-progress{height:8px;border-radius:4px;background:#ffb347}#mkIn .sl input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid #ffb347}
 #mkIn .act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:9px;position:sticky;top:-20px;z-index:1;margin:-20px -28px 0;padding:14px 28px 10px;background:#17122e}#mkIn .act button{min-height:44px;border:0;border-radius:10px;background:#3a3363;color:#fff;font:700 15px Rubik,sans-serif;padding:0 16px;cursor:pointer}#mkIn .act button:hover{background:#4c4380}#mkIn .act button:disabled{background:#221c3f;color:#9b95bd;cursor:default}
+#mkIn .sl input:focus-visible{outline-offset:-3px}
 @media(max-height:680px){#mkIn .act{top:-13px;margin-top:-13px;padding:8px 28px}#mkIn .sl{gap:6px 24px}}
 @media(max-width:760px){#mkIn .act{margin:-14px -16px 0;top:-14px;padding:9px 16px}}
 @media(max-width:480px){#mkIn .sl{grid-template-columns:1fr}}`;document.head.appendChild(e);}

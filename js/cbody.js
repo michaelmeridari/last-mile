@@ -73,10 +73,11 @@ const CB_J=['pelvis','torso','ua0','ua1','fa0','fa1','th0','th1','sh0','sh1'];
 const cbNear=(c,r,g,b)=>Math.abs(c.r-r)+Math.abs(c.g-g)+Math.abs(c.b-b)<.004;
 /* fp: your own, seen from inside. The arms aren't blended into the shoulders then, since at a bench they're moved to where the camera wants them */
 function cbBody(look,G,fp){const S=cbSurf(look),{ss,armB,armX,hipY,hipX,mix}=folkKit().T,J=jktOf(look),wool=J.col==='knit'||J.rib&&J.col!=='hood',P=[],N=[],C=[],R=[],K=[],SI=[],SW=[],I=[];
+  /* from inside, a deep chest would come up through the camera: that much of it is left off */const chest=fp&&S.B.d>1.02?1/S.B.d:0;if(fp)S.sh={...S.sh,bust:Math.min(S.sh.bust,.5),belly:S.sh.belly*.8};
   const hard=[C_LEA,C_LEA2,J.m].filter(Boolean),seen=new Map();
   for(const k of CB_PARTS)for(const i of k==='torso'||k==='pelvis'?[0]:[0,1]){const g=G[k],p=g.attributes.position.array,n=g.attributes.normal.array,c=g.attributes.color.array,lay=cbLay(S,k,look),arm=k==='upper'||k==='fore',leg=k==='thigh'||k==='shin',l=arm?1:k==='torso'?0:5,side=arm||leg?i?1:-1:1,mir=leg||arm?side:1,o=P.length/3,m=p.length/3;
     /* a leg is the other one turned round; an arm is the same way round on both sides, so its own right is found by turning it */
-    const fn=q=>{let a;if(arm){a=lay([q[0]*side,q[1],q[2]]);a[0]*=side;}else if(leg){a=lay(q);a[0]*=side;}else a=lay(q);const w=cbPush(a,l,S.sh,S.sx);return[w[0],arm?S.up(w[1]):S.low(w[1]),w[2]];},at=q=>{const a=arm?lay([q[0]*side,q[1],q[2]]):lay(q);if(arm||leg)a[0]*=side;return a;};
+    const fn=q=>{let a;if(arm){a=lay([q[0]*side,q[1],q[2]]);a[0]*=side;}else if(leg){a=lay(q);a[0]*=side;}else a=lay(q);const w=cbPush(a,l,S.sh,S.sx);if(chest&&w[2]<0&&l===0)w[2]*=mix(1,chest,ss(1.06,1.22,w[1]));return[w[0],arm?S.up(w[1]):S.low(w[1]),w[2]];},at=q=>{const a=arm?lay([q[0]*side,q[1],q[2]]):lay(q);if(arm||leg)a[0]*=side;return a;};
     /* a striped cloth has every corner in it two or four times over: work each out once */const M=new Map();
     for(let v=0;v<m;v++){const q=[p[v*3],p[v*3+1],p[v*3+2]],nn=[n[v*3],n[v*3+1],n[v*3+2]],key=(Math.round(q[0]*2e4)+1e4)*4e10+(Math.round(q[1]*2e4)+2e4)*2e5*1+(Math.round(q[2]*2e4)+1e4),h=M.get(key),cr=c[v*3],cg=c[v*3+1],cb=c[v*3+2],col={r:cr,g:cg,b:cb};let a,y;
       if(h&&h.n[0]*nn[0]+h.n[1]*nn[1]+h.n[2]*nn[2]>.998){P.push(...h.P);N.push(...h.N);R.push(...h.R);for(let k=0;k<4;k++){SI.push(h.I[k]);SW.push(h.W[k]);}C.push(cr,cg,cb);y=h.R[1];K.push(hard.some(h=>cbNear(col,h.r,h.g,h.b))||leg&&y<.305?0:wool&&l<2?4:3,arm?1+2*i:leg?5+2*i:l?6:0,k==='shin'?-1:0);continue;}

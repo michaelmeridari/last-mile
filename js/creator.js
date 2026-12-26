@@ -40,7 +40,7 @@ const MKR={on:false,mode:'card',step:0,d:null,view:'you',yaw:.35,goal:undefined,
 try{MKR.fresh=!['lm-name','lm-style','lm-sex','lm-hair','lm-col','lm-told','lm-purse','lm-career','lm-visa','lm-nation','lm-inn'].some(k=>localStorage.getItem(k)!==null);}catch(_){}
 const mkeep=(k,v)=>{try{localStorage.setItem(k,v);}catch(_){}};
 STVIEW.head=[1.655,1.55,16.5];STVIEW.face=[1.675,1.18,20];STVIEW.eyes=[1.69,1.0,17];STVIEW.nose=[1.635,1.0,17];STVIEW.mug=[1.655,1.12,15];STVIEW.body=[1.18,2.05,30];STVIEW.you=[1,4.05,30];      /* for the little pictures: nearer than the barber stands. And all of you, boots too */
-const MKSTEPS=['Gender','Nationality','Your look','Face and figure','Name'];
+const MKSTEPS=['Gender','Nationality','Your look','Face','Name'];
 /* where each country is in the one picture: [y, height], and all as wide as it is */
 const MKPICS={aldmoor:[0,720],norvale:[720,720],dalmalio:[1440,720],yunhai:[2160,720],tortanya:[2880,720]};
 
@@ -80,7 +80,7 @@ const MKPICS={aldmoor:[0,720],norvale:[720,720],dalmalio:[1440,720],yunhai:[2160
 #mkFoot button{flex:none;border:0;border-radius:12px;min-height:50px;padding:0 24px;cursor:pointer;font:italic 900 19px Rubik,sans-serif}#mkBack,#mkFoot #mkNext.q{background:rgba(255,255,255,.15);color:#fff}#mkBack:hover,#mkFoot #mkNext.q:hover{background:rgba(255,255,255,.26)}#mkNext,#mkGo{background:#ffb347;color:#1b1230}#mkNext:hover,#mkGo:hover{background:#ffc46f}#mkFoot button[hidden]{display:none}
 #mkOv button:focus-visible,#mkOv input:focus-visible{outline:3px solid #fff;outline-offset:3px}#mkIn .p button:focus-visible,#mkIn .two button:focus-visible{outline-offset:-2px}
 #startOv.fresh .coop>:nth-child(-n+8){display:none}
-@media(max-width:1080px){#mkBar h2{display:none}#mkBar{padding-left:14px}#mkTabs{justify-content:flex-start}#mkTabs button{flex:1 1 0}}
+@media(max-width:1080px){#mkTabs button{padding:5px 8px 5px 7px;column-gap:7px;font-size:14px}#mkBar h2{display:none}#mkBar{padding-left:14px}#mkTabs{justify-content:flex-start}#mkTabs button{flex:1 1 0}}
 @media(max-height:680px){#mkBar{padding-top:7px;padding-bottom:7px}#mkTabs button{min-height:44px}#mkIn{padding-top:13px;gap:13px 22px}#mkFoot{padding:7px 24px 9px}#mkFoot button{min-height:46px;font-size:17px}#mkIn .two{grid-template-columns:repeat(2,minmax(0,170px))}#mkLand{padding:13px 18px 12px}#mkLand p{font-size:15px;line-height:1.4}#mkLand h3{font-size:23px}#mkPass .t{height:58px}#mkOv.nat #mkIn{padding:12px 18px 8px;gap:8px}}
 @media(max-height:520px){#mkTabs small{display:none}#mkTabs b{grid-row:1/3}#mkFoot p{font-size:14px}#mkLand h4{margin-top:0}#mkLand{gap:3px 20px}#mkIn .c button{min-height:42px;flex-basis:96px;font-size:16px;gap:8px;padding:3px 8px}#mkIn .c i{width:32px;height:21px}#mkIn .two canvas{height:118px;width:auto}#mkIn .two button{padding-bottom:10px;font-size:20px}#mkTurn{bottom:8px}}
 @media(max-width:760px){#mkOv{grid-template-columns:1fr;grid-template-rows:auto 32% 1fr}#mkPic{bottom:auto;height:calc(64px + 32%)}#mkBar{gap:8px;padding:8px 10px}#mkTabs{gap:5px}#mkTabs button{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:4px 3px;min-height:48px;font-size:13px;text-align:center}#mkTabs b{font-size:13px;max-width:100%}#mkTabs i{width:auto;height:auto;background:none!important;color:inherit!important;font-size:15px}#mkTabs small{display:none}
