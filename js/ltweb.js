@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['26 December','New faces about','Everybody in all six countries has been given a face of their own, and a shape to go with it. Cardigans, dungarees and long coats are in. If somebody looks familiar, you\'ve probably met. Couriers are next.'],
   ['26 December','New police cars, same old police','Every country now has a car of its own: skis on the roof in Norvale, one very small one in Dalmalio, no doors at all in Tortanya, a can of tea in Altanuur and an umbrella in Yunhai. There\'s one parked either side of every border. They\'re only parked. Aldmoor\'s has been polished, and somebody\'s left a cone on it.'],
   ['25 December','Twelve games, all improved','Every game on the phone and the laptop has been taken apart and put back. They explain themselves, they pause, they keep your best, and the food in Hungry Koi no longer runs out after five.'],
   ['25 December','Lake to be a lake','The Varnsee at Varnholt melts in the spring: grey ice in late April, floes, then open water from early May until the end of October, with a few little boats on it. Don\'t ride on it. You could in the winter. You can\'t in July.'],
