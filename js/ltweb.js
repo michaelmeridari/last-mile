@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+ ['26 December','Trullo Mezzaluna, seen to','A proper drive that curves in off Olive Lane, a gate you can open, a well with water down it, a roof with both its sides, and the cypress is off the road. The coat isn\'t in the window any more either.'],
  ['26 December','And for Norvale, and Dalmalio','Maroon with a white mountain edged in gold, and an orange sun coming up out of a blue sea. The stripes have been folded up and put away.'],
  ['26 December','Gulls, sent home','Tavrin is several days from the sea. The seagulls there have been told, and so have the waves.'],
  ['26 December','Which way?','Direction signs before the junctions on the main roads, in every country: the road, where it goes and how far.'],

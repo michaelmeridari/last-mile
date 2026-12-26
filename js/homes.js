@@ -540,7 +540,7 @@ function buildHomes(){
     gdMake(B,HX.gdoor);if(k==='tower')towerBits(B);else houseSign(B);if(k==='farm')farmLand(B);}
   HX.lamps=HX.solid=null;
   /* a drive is flat tarmac to ride on, and a balcony is a floor in the sky: both by way of the hooks in net.js */
-  {const c0=courtAt;courtAt=(x,z)=>{const c=c0&&c0(x,z);if(c)return c;for(const B of HBLD){if(!B.flats||Math.abs(x-B.x)>(B.far||42)||Math.abs(z-B.z)>(B.far||42))continue;const[lx,lz]=toLocal(B,x,z);for(const d of B.flats)if(lx>d[0]&&lx<d[1]&&lz>d[2]&&lz<d[3])return{s:{y:B.y-.01}};}return null;};}
+  {const c0=courtAt;courtAt=(x,z)=>{const c=c0&&c0(x,z);if(c)return c;for(const B of HBLD){if(!B.flats||Math.abs(x-B.x)>(B.far||42)||Math.abs(z-B.z)>(B.far||42))continue;const[lx,lz]=toLocal(B,x,z);if(B.road){const y=B.road(lx,lz);if(y!==null)return{s:{y:B.y+y}};}for(const d of B.flats)if(lx>d[0]&&lx<d[1]&&lz>d[2]&&lz<d[3])return{s:{y:B.y-.01}};}return null;};}
   {const d0=deckAt,sb=HBLD.find(b=>b.steps);deckAt=(x,z,y)=>{if(sb&&Math.abs(x-sb.x)<50&&Math.abs(z-sb.z)<50){const[a,b]=toLocal(sb,x,z),q=sb.steps;if(a>q[0]&&a<q[1]&&b>=q[2]&&b<q[3])return sb.y+lerp(q[4],q[5],(b-q[2])/(q[3]-q[2]));}if(HM.cur&&HM.lv&&P.foot&&y!==undefined&&Math.abs(y-HM.y)<3&&Math.abs(x-FT.x)+Math.abs(z-FT.z)<1.5)return HM.y;return d0?d0(x,z,y):null;};}
   /* the Homes app: one more icon, drawn into the same panel as Crew and Style */
   APPS.push({id:'homes',name:'Homes',icon:ICON('#b5603c','<path d="M3 11l9-7 9 7M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>')});
@@ -665,7 +665,7 @@ function hShut(B,li){const l=[];for(const d of HDRS)if(d.B===B&&d.lv===li&&doorS
 function homeWalk(x,z,px,pz){const R=.35;
   let B=HM.cur;if(B&&Math.hypot(px-HM.wx,pz-HM.wz)>1.5){homeLeave();B=null;}      /* something else has moved you */
   if(!B){const c=collideWorld(x,z,R,FT.y===undefined?FT.y:FT.y+(FT.hop||0));x=c.x;z=c.z;
-    if(AB.foot<0)for(const b of HBLD){if(Math.abs(b.x-x)>24||Math.abs(b.z-z)>24||Math.abs((FT.y??b.y)-b.y)>2.5)continue;let[lx,lz]=toLocal(b,x,z);const[a,q]=hPush(hShut(b,0),lx,lz,R);if(a!==lx||q!==lz){lx=a;lz=q;[x,z]=toWorld(b,lx,lz);}
+    if(AB.foot<0)for(const b of HBLD){if(Math.abs(b.x-x)>(b.reach||24)||Math.abs(b.z-z)>(b.reach||24)||Math.abs((FT.y??b.y)-b.y)>2.5)continue;let[lx,lz]=toLocal(b,x,z);const[a,q]=hPush(hShut(b,0),lx,lz,R);if(a!==lx||q!==lz){lx=a;lz=q;[x,z]=toWorld(b,lx,lz);}
       if(b.levels[0].ok(lx,lz)){HM.cur=b;HM.lv=0;HM.st=0;HM.car=-1;HM.bal=false;HM.y=b.y+b.levels[0].y;}}
     if(AB.foot<0)cpkEnter(x,z);
     HM.wx=x;HM.wz=z;return{x,z};}
@@ -688,7 +688,7 @@ function homeAt(){const B=HM.cur;if(!B)return null;if(Math.hypot(FT.x-HM.wx,FT.z
 function homeSpot(){if(!P.foot)return null;const B=HM.cur,fx=-Math.sin(FT.yaw),fz=-Math.cos(FT.yaw);
   if(!B){for(const h of HOMES)if(h.at&&!homeOwners(h).length){const b=hbOf(h),[x,z]=toWorld(b,...h.at);if(Math.hypot(x-FT.x,z-FT.z)<2.3)return{k:'sale',h};}}
   let best=null,bs=9;const see=(b,k,x,z,r,o)=>{const[lx,lz]=toLocal(b,FT.x,FT.z),dx=x-lx,dz=z-lz,d=Math.hypot(dx,dz);if(d>r)return;const u=fx*b.rx+fz*b.rz,v=fx*b.ox+fz*b.oz,f=d>.05?(dx*u+dz*v)/d:1;if(f<.15&&d>.45)return;const q=d-f*.8;if(q<bs){bs=q;best={k,...o};}};
-  if(!B){for(const d of HDRS)if(!d.lv&&Math.abs(d.B.x-FT.x)<20&&Math.abs(d.B.z-FT.z)<20)see(d.B,'door',d.x,d.z,1.5,{d});return best;}
+  if(!B){for(const d of HDRS)if(!d.lv&&Math.abs(d.B.x-FT.x)<(d.out||20)&&Math.abs(d.B.z-FT.z)<(d.out||20))see(d.B,'door',d.x,d.z,1.5,{d});return best;}
   if(HM.st)return null;const L=B.levels[HM.lv],h=L.home||null;
   if(HM.car>=0)return liftIdle(LIFTS[HM.car])?{k:'panel'}:{k:'ride'};if(B.nv||B.dmx){nvSees(B,L,see);return best||nvArea(B,L);}
   for(const d of HDRS)if(d.B===B&&d.lv===HM.lv)see(B,'door',d.x,d.z,1.3,{d});

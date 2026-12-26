@@ -66,9 +66,9 @@ for(const b of[...MAPDATA.borders,...LBORDERS]){const FROM=b.from||'Aldmoor';con
   const W2=(lx,lz)=>[p.x+lx*tz+lz*tx,p.z-lx*tx+lz*tz];      /* +x: left as you leave, +z: outward */
   const g=new GB();g.at(p.x,p.y,p.z,rot);const CON=0xb9b4a8,NAVY=0x243a5a,CREAM=0xefe8d6,ORG=0xe8812a,DARK=0x24282d;
   /* canopy */
-  for(const e of[-1,1]){for(const z of[-3,3]){g.box(e*(H+1.6)-.3,-1,z-.3,e*(H+1.6)+.3,6.3,z+.3,CON);const[x,q]=W2(e*(H+1.6),z);addCirc(x,q,.45);}
+  for(const e of[-1,1]){for(const z of[-3,3]){g.box(e*(H+1.6)-.3,-7,z-.3,e*(H+1.6)+.3,6.3,z+.3,CON);const[x,q]=W2(e*(H+1.6),z);addCirc(x,q,.45);}
     /* booth with glass all round. Norvale's have the officers in them, and are put up below */
-    if(b.to==='Norvale')continue;const c=e*(H+4.2);g.box(c-1.5,-1.2,-2,c+1.5,1.05,2,NAVY);g.box(c-1.42,1.05,-1.92,c+1.42,2.35,1.92,0x2b4452);for(const a of[-1.45,1.45])for(const q of[-1.95,1.95])g.cbox(c+a,1.7,q,.12,1.35,.12,CREAM);g.box(c-1.8,2.35,-2.3,c+1.8,2.6,2.3,ORG,true);{const[x,q]=W2(c,0);addRect(x,q,1.55,2.05,rot);}}
+    if(b.to==='Norvale')continue;const c=e*(H+4.2);g.box(c-1.5,-7,-2,c+1.5,1.05,2,NAVY);g.box(c-1.42,1.05,-1.92,c+1.42,2.35,1.92,0x2b4452);for(const a of[-1.45,1.45])for(const q of[-1.95,1.95])g.cbox(c+a,1.7,q,.12,1.35,.12,CREAM);g.box(c-1.8,2.35,-2.3,c+1.8,2.6,2.3,ORG,true);{const[x,q]=W2(c,0);addRect(x,q,1.55,2.05,rot);}}
   g.box(-H-2.6,6.3,-4.4,H+2.6,7.0,4.4,CREAM,true);g.box(-H-2.7,6.95,-4.5,H+2.7,7.25,4.5,NAVY);for(let x=-H+1;x<=H-1;x+=4)g.cbox(x,6.27,0,1.6,.06,.4,0xfff4dc,true);
   if(big)g.box(-.55,-.2,-7,.55,1.0,7,CON);
   /* stop lines, rumble strips, blocks funnelling the lanes */
@@ -95,7 +95,7 @@ for(const b of[...MAPDATA.borders,...LBORDERS]){const FROM=b.from||'Aldmoor';con
       B.g.position.set(x,p.y,z);B.g.rotation.y=ry;scene.add(B.g);cw.add(B.near);B.near.position.copy(B.g.position);B.near.rotation.y=ry;addRect(x,z,1.9,1.4,ry);addRoof(x,z,2.1,1.7,ry);const c=Math.cos(ry),q=Math.sin(ry),o=B.o;o.L=(X,Z)=>{const u=X-x,v=Z-z;return[u*c-v*q,u*q+v*c];};o.at=[x+o.x*c+o.z*q,p.y+o.y,z-o.x*q+o.z*c];off.push(o);
       /* what it is, over the glass, the way the traffic comes */
       const sg=signBoard(e>0?'VISAS':'ALDMOOR','#ffffff',e>0?'#8a2a3a':'#243a5a',e>0?1.7:2.6,.40,0,[]);sg.position.set(0,2.86,1.42);cw.children[cw.children.length-1].add(sg);}}
-  else{cw=crowd(BODY.coat,pplMat,2);cw.count=2;[[H+1.9,-5.2,2.6],[-H-1.9,4.6,-.5]].forEach(([lx,lz,y],i)=>{const[x,z]=W2(lx,lz),o={look:{kind:'coat',top:0x243a5a,leg:0x1c2230,hair:0x1c2230,skin:.2+i*.4,size:1,phase:i*2},x,y:groundH(x,z)+.05,z,yaw:rot+y,home:rot+y};off.push(o);putPerson(cw,i,o.look,x,o.y,z,o.yaw,0,3);});scene.add(cw);}
+  else{cw=crowd(BODY.coat,pplMat,2);cw.count=2;[[H+1.9,-5.2,2.6],[-H-1.9,4.6,-.5]].forEach(([lx,lz,y],i)=>{const[x,z]=W2(lx,lz),y0=Math.max(groundH(x,z)-p.y,onRoad(lx-Math.sign(lx)*2.4,lz))+.10,o={look:{kind:'coat',top:0x243a5a,leg:0x1c2230,hair:0x1c2230,skin:.2+i*.4,size:1,phase:i*2},x,y:p.y+y0,z,yaw:rot+y,home:rot+y};/* a slab to stand on, so it doesn't matter how the bank falls away */{const s=new GB();s.at(p.x,p.y,p.z,rot);s.box(lx-.75,y0-3.2,lz-.75,lx+.75,y0,lz+.75,CON,true);const M=new THREE.Mesh(s.build(),furnMat);M.receiveShadow=true;scene.add(M);}off.push(o);putPerson(cw,i,o.look,x,o.y,z,o.yaw,0,3);});scene.add(cw);}
   POSTS.push({from:b.from,land:Object.values(LANDS).find(L=>L.name===b.to)||null,x:p.x,z:p.z,y:p.y,tx,tz,H,arms,to:b.to,cw,m,off,W2,rot});
   if(b.to==='Norvale')visaBoard(g=>scene.add(g),W2,p.y,rot,H);}
 /* the fence, streamed with the land */

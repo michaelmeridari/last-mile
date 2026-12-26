@@ -22,6 +22,31 @@ function dmHangShut(B,li,d){const L=B.levels[li],W=(d.e-d.a)/2,H=d.y1-d.y0,h=[],
   const c=(d.a+d.e)/2,near=L.wins.map((w,i)=>i).filter(i=>{const w=L.wins[i],al=d.ax==='x'?w[0]:w[2],of=d.ax==='x'?w[2]:w[0];return Math.abs(of-d.at)<.9&&al>d.a-.3&&al<d.e+.3;});
   DRAPES.push({i:DRAPES.length,B,lv:li,h,op:1,k:0,sh:1,wins:near.filter(i=>i<8).map(i=>[i,L.wins[i][3]]),L,x:d.ax==='x'?c:d.at+d.s*.1,z:d.ax==='x'?d.at+d.s*.1:c});}
 
+/* ---- a field gate you can open, out in the grounds: a door like any other as far as E, bumping into it and your mate are concerned (homes.js).
+   q: {x, a,b: from and to along z, d: which way it swings (1 or -1), n} ---- */
+function dmGate(B,q){const p=new GB(),W=q.b-q.a-.05,A=0x8a6240,D=0x6a4a30;for(const y of[.18,.42,.66,.90])p.box(.03,y,-.016,W,y+.085,.016,A,true);for(const x of[.0,W-.07])p.box(x,.10,-.03,x+.07,1.04,.03,D,true);
+  for(const f of[1,-1]){const z=f*.030,l=[[.06,.18],[.15,.18],[W-.06,.98],[W-.15,.98]].map(([x,y])=>[x,y,z]);f>0?p.quad(...l,D):p.quad(l[1],l[0],l[3],l[2],D);}
+  for(const y of[.26,.86])p.box(-.05,y,-.012,.22,y+.05,.036,0x2a2c2e,true);p.box(W-.10,.74,-.045,W+.03,.78,.045,0x2a2c2e,true);
+  const m=new THREE.Mesh(p.build(),drapeMat());m.castShadow=true;m.position.set(q.x,0,q.a+.02);const cl=-Math.PI/2;m.rotation.y=cl;B.g.add(m);B.reach=Math.max(B.reach||24,Math.hypot(q.x,q.b)+3);
+  HDRS.push({i:HDRS.length,B,lv:0,m,cl,op:cl-q.d*1.62,ax:'z',a:q.a,b:q.b,at:q.x,x:q.x,z:(q.a+q.b)/2,n:q.n,k:'',out:B.reach});}
+/* ---- a well: a ring of stone with the water a good way down, and a bucket you can see into. x,z the middle, in the grounds ---- */
+const dmWellM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:FX.time,uN:FX.night,uSky:skyU.hor},vertexShader:'varying vec2 vU;varying vec3 vW;void main(){vU=uv-.5;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:`varying vec2 vU;varying vec3 vW;uniform float uT,uN;uniform vec3 uSky;
+  /* a drip off the bucket every few seconds, and the rings going out from it */
+  float h(vec2 p){float t=mod(uT,3.4),r=length(p-vec2(.03,.02)),a=sin((r-t*.32)*74.)*smoothstep(.10,.0,abs(r-t*.32))*exp(-t*1.1);return a*.55+(sin(p.x*17.+uT*.9)+sin(p.y*21.-uT*1.1)+sin((p.x+p.y)*31.+uT*1.7)*.5)*.05;}
+  void main(){float e=.006,a=h(vU);vec3 n=normalize(vec3(-(h(vU+vec2(e,0.))-a)*5.,1.,-(h(vU+vec2(0.,e))-a)*5.)),v=normalize(cameraPosition-vW),R=reflect(-v,n);float f=.04+.96*pow(1.-clamp(dot(n,v),0.,1.),5.),q=length(vU)*2.;
+   /* what's above it is a small round piece of sky, and dark stone all round that */
+   float s=smoothstep(.62,.80,R.y);vec3 up=mix(vec3(.10,.095,.085),uSky*1.05,s)*mix(1.,.45,uN);vec3 deep=mix(vec3(.020,.060,.070),vec3(.045,.085,.080),smoothstep(.6,1.,q))*mix(1.,.35,uN);
+   vec3 c=mix(deep,up,clamp(f*1.0+.20,0.,1.));c+=pow(clamp(dot(R,normalize(vec3(.30,.86,.24))),0.,1.),420.)*(1.-uN)*.9;gl_FragColor=vec4(c*(1.-.35*smoothstep(.86,1.,q)),.94);}`});
+function dmWell(g,p,x,z,c){const N=26,R=(k,r,y)=>{const a=k/N*6.28319;return[x+Math.cos(a)*r,y,z+Math.sin(a)*r];},r=mulberry(77);
+  for(let k=0;k<N;k++){const T=q=>new THREE.Color(q).multiplyScalar(.90+.18*r());/* the coping, the inside going down, and a green tide mark */p.quad(R(k,1.02,.95),R(k,.72,.95),R(k+1,.72,.95),R(k+1,1.02,.95),T(0xe0d4b8));p.quad(R(k+1,1.02,.82),R(k,1.02,.82),R(k,1.02,.95),R(k+1,1.02,.95),T(0xd4c8ac));p.quad(R(k+1,1.02,.82),R(k+1,.90,.82),R(k,.90,.82),R(k,1.02,.82),0x8a8272);
+    p.quad(R(k+1,.72,.70),R(k+1,.72,.95),R(k,.72,.95),R(k,.72,.70),T(0x9a917c));p.quad(R(k+1,.72,.42),R(k+1,.72,.70),R(k,.72,.70),R(k,.72,.42),T(0x787260));p.quad(R(k+1,.72,-.3),R(k+1,.72,.42),R(k,.72,.42),R(k,.72,-.3),T(0x4a5644));}
+  const q=new THREE.CircleGeometry(.73,40);q.rotateX(-Math.PI/2);q.translate(x,.34,z);const w=new THREE.Mesh(q,dmWellM);w.renderOrder=2;g.add(w);p.tube([x,-.32,z],[x,-.3,z],.74,.74,20,0x1c2420,true);
+  /* the bucket, staves and hoops, with an inside */
+  const bx=x+.1,bz=z+.05,M=14,B=(k,r,y)=>{const a=k/M*6.28319;return[bx+Math.cos(a)*r,y,bz+Math.sin(a)*r];};for(let k=0;k<M;k++){const C=k%2?0x9a7048:0x8a6240;p.quad(B(k+1,.125,.98),B(k,.125,.98),B(k,.160,1.24),B(k+1,.160,1.24),C);p.quad(B(k,.112,1.0),B(k+1,.112,1.0),B(k+1,.146,1.24),B(k,.146,1.24),0x5a4028);p.quad(B(k,.146,1.24),B(k+1,.146,1.24),B(k+1,.160,1.24),B(k,.160,1.24),0xb08a5c);p.tri([bx,1.14,bz],B(k+1,.133,1.14),B(k,.133,1.14),0x3a5a62);p.tri([bx,.98,bz],B(k,.125,.98),B(k+1,.125,.98),0x4a3420);
+    for(const[y,r0]of[[1.02,.1315],[1.17,.1520]])p.quad(B(k+1,r0+.004,y),B(k,r0+.004,y),B(k,r0+.0075,y+.022),B(k+1,r0+.0075,y+.022),0x4a4e52);}
+  let l=null;for(let i=0;i<=10;i++){const a=i/10*Math.PI,P_=[bx+Math.cos(a)*.158,1.22+Math.sin(a)*.17,bz];if(l)p.tube(l,P_,.006,.006,5,0x4a4e52);l=P_;}}
+
 /* ---- a building, from its plan ---- */
 function*dmRaise(k,plan,o){o=o||{};const s=DMHOUSE[k];HPLANS._s=null;const pl=plan(),B={...s,b:k,name:s.name,levels:pl.levels,stairs:pl.stairs||null,lifts:false,seed:pl.seed,wallC:new THREE.Color(pl.wallC),wallS:pl.wallS??1,rail:[],dm:true,dmx:!!o.shop,flats:pl.flats||null,far:pl.far,g:new THREE.Group()};
   B.rx=B.oz;B.rz=-B.ox;if(o.shop)B.wallU={value:new THREE.Color(pl.wallU||0xf0e8d8)};
@@ -36,6 +61,7 @@ function*dmRaise(k,plan,o){o=o||{};const s=DMHOUSE[k];HPLANS._s=null;const pl=pl
   const rot=B.g.rotation.y,R=([x0,x1,z0,z1,low])=>{const[x,z]=toWorld(B,(x0+x1)/2,(z0+z1)/2);low?addRect(x,z,(x1-x0)/2,(z1-z0)/2,rot,B.y-3,B.y+HOPOVER+.05):addRect(x,z,(x1-x0)/2,(z1-z0)/2,rot);};
   B.levels[0].rects.forEach(R);h.solid.forEach(R);for(const[x0,x1,z0,z1]of pl.roofs||[B.levels[0].zones[0]]){const[x,z]=toWorld(B,(x0+x1)/2,(z0+z1)/2);addRoof(x,z,(x1-x0)/2,(z1-z0)/2,rot);}
   B.in={type:'home',name:B.name,loc:null,home:B,x:B.x,z:B.z,ox:B.ox,oz:B.oz,rx:B.rx,rz:B.rz,y:B.y,g:B.g,fx:0,fz:0};{const w=B.levels[0].walls[0],q=w.h[0],[a,b]=toWorld(B,(q.a+q.b)/2,w.at+w.out*1.2);B.in.fx=a;B.in.fz=b;}
+  for(const q of B.gates||[])dmGate(B,q);
   /* their numbers: counted within the building */
   [HDRS,DRAPES,WASH].forEach((l,j)=>{let i=0;for(const q of l)if(q.B===B){q.nh='dm';q.i=i++;}});
   if(!o.shop){B.gate=h.gate;HX.sale=h.sale;HX.plate=h.plate;houseSign(B);HX.sale=HX.plate=null;}
@@ -129,6 +155,17 @@ function dmLow(p,x0,x1,z0,z1,h,c,d,low){DMK.box(p,x0,-(d||.6),z0,x1,h,z1,c,6,.4)
 /* paving on the ground of a plot, laid on a bed of its own. The feet go by B.flats */
 const dmPave=(p,x0,x1,z0,z1,c,y)=>DMK.box(p,x0,-.7,z0,x1,y??.06,z1,c||0xd0c2a0,7,.2);
 /* a drive: beaten earth and chips of stone */
+/* a drive: L is where it starts, then pairs of a corner and the point after it, then the end; both ends with their height. It lies on the land, bends round
+   the corners, and falls away to the grass at the sides. half: half its width. B.road(u,v) is what your wheels go by */
+function dmDrive(p,B,L,half){const P=[],G=(u,v)=>{const[x,z]=toWorld(B,u,v);return groundH(x,z)-B.y;};
+  for(let i=0;i+2<L.length;i+=2){const a=L[i],c=L[i+1],b=L[i+2],n=Math.max(6,Math.ceil((Math.hypot(c[0]-a[0],c[1]-a[1])+Math.hypot(b[0]-c[0],b[1]-c[1]))/1.4));for(let k=i?1:0;k<=n;k++){const t=k/n,q=1-t;P.push([q*q*a[0]+2*q*t*c[0]+t*t*b[0],q*q*a[1]+2*q*t*c[1]+t*t*b[1]]);}}
+  let s=0;P.forEach((q,i)=>{if(i)s+=Math.hypot(q[0]-P[i-1][0],q[1]-P[i-1][1]);q.s=s;const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);q.t=[(b[0]-a[0])/l,(b[1]-a[1])/l];});
+  P[0].t=[.853,-.522];const y0=L[0][2],y1=L[L.length-1][2];for(const q of P){let g=-9;for(const e of[-1,-.5,0,.5,1])g=Math.max(g,G(q[0]-q.t[1]*half*e,q[1]+q.t[0]*half*e));q.y=lerp(y0,lerp(g+.06,y1,smooth(s-14,s-1,q.s)),smooth(0,9,q.s));}
+  const at=(q,o,y)=>[q[0]-q.t[1]*o,y===undefined?q.y:y,q[1]+q.t[0]*o],C=new THREE.Color(0xc4ae86).multiplyScalar(.66),D=C.clone().multiplyScalar(.90),V=new THREE.Color(.40,.36,.21),row=q=>[...[-1,1].map(e=>{const o=e*(half+1.5),A=at(q,o,0);A[1]=G(A[0],A[2])-.05;return A;})];
+  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],K=[[-half,-1.9,C],[-1.9,-1.1,D],[-1.1,1.1,C],[1.1,1.9,D],[1.9,half,C]];/* two worn tracks down it */for(const[u,v,c]of K)p.quad(at(a,u),at(a,v),at(b,v),at(b,u),c);
+    const A=row(a),E=row(b);p.quad(A[0],at(a,-half),at(b,-half),E[0],V);p.quad(at(a,half),A[1],E[1],at(b,half),V);
+    for(let k=0;k<3;k++){const o=(hash2(i*3+k,5)-.5)*2*(half-.2),q=at(a,o);p.box(q[0],q[1]-.01,q[2],q[0]+.11,q[1]+.012,q[2]+.09,k%2?0xb8a47c:0x8a7854);}}
+  B.road=(u,v)=>{let m=1e9,y=null;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((u-a[0])*dx+(v-a[1])*dz)/(dx*dx+dz*dz),0,1),d=(a[0]+dx*t-u)**2+(a[1]+dz*t-v)**2;if(d<m){m=d;y=lerp(a.y,b.y,t);}}return m<half*half?y-.01:null;};}
 function dmYard(p,x0,x1,z0,z1,c){p.box(x0,-.7,z0,x1,.06,z1,new THREE.Color(c||0xc4ae86).multiplyScalar(.66));const n=Math.round((x1-x0)*(z1-z0)*.7);for(let i=0;i<n;i++){const x=lerp(x0+.1,x1-.2,hash2(i,3)),z=lerp(z0+.1,z1-.2,hash2(i,9));p.box(x,.055,z,x+.10,.070,z+.08,i%2?0xb8a47c:0x8a7854);}}
 /* a tree in the ground of a garden */
 function dmGrow(k,B,u,v,size){const[x,z]=toWorld(B,u,v);dmTile(DMAV,x,z,{kind:k,x,y:B.y-.05,z,rot:u*3.1+v,v:Math.abs(Math.round(u+v))%3,tint:(u%3)*.12,size});}
