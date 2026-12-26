@@ -262,7 +262,7 @@ const LU={};
 function ltBuildUI(){const s=ltEl('style');s.textContent=ltTint(LTCSS)+ltPhoneCSS();document.head.append(s);
   const R=LU.root=ltEl('div');R.id='lt';R.hidden=true;R.setAttribute('role','dialog');R.setAttribute('aria-label','Laptop');const c=ltEl('div','ltcase'),scr=LU.scr=ltEl('div','ltscr'),d=LU.d=ltEl('div','ltd');c.append(scr,ltEl('small','','MOORHEN'));scr.append(d);R.append(c);document.body.append(R);
   LU.wall=ltEl('canvas','ltwall');LU.icons=ltEl('div','lticons');LU.wins=ltEl('div');LU.toasts=ltEl('div','lttoasts');LU.toasts.setAttribute('role','status');LU.menu=ltEl('div','ltmenu');LU.menu.hidden=true;
-  const sh=LU.shelf=ltEl('div','ltshelf'),go=LU.go=ltBtn('',()=>ltMenu(LU.menu.hidden),'ltgo'),k=ltEl('canvas');k.width=k.height=72;{const g=k.getContext('2d');g.translate(40,40);g.scale(1.45,1.45);ltKettle(g,'#f4ecd8','#e0935a');}go.append(k,document.createTextNode('Kettle'));LU.tabs=ltEl('div','lttabs');const tr=ltEl('div','lttray');LU.rad=ltBtn('',()=>ltOpen('radio'));LU.wx=ltBtn('',()=>ltOpen('weather'));LU.clk=ltBtn('',()=>ltOpen('cal'));const off=ltBtn('',()=>ltUp(),'ltoff');off.innerHTML=LTSV.off;off.title='Get up (Esc)';off.setAttribute('aria-label','Get up from the laptop');tr.append(LU.rad,LU.wx,LU.clk,off);sh.append(go,LU.tabs,tr);
+  const sh=LU.shelf=ltEl('div','ltshelf'),go=LU.go=ltBtn('',()=>ltMenu(LU.menu.hidden),'ltgo'),k=ltEl('canvas');k.width=k.height=72;{const g=k.getContext('2d');g.translate(40,40);g.scale(1.45,1.45);ltKettle(g,'#f4ecd8','#e0935a');}go.append(k,document.createTextNode('Kettle'));LU.tabs=ltEl('div','lttabs');const tr=ltEl('div','lttray');LU.wx=ltBtn('',()=>ltOpen('weather'));LU.clk=ltBtn('',()=>ltOpen('cal'));const off=ltBtn('',()=>ltUp(),'ltoff');off.innerHTML=LTSV.off;off.title='Get up (Esc)';off.setAttribute('aria-label','Get up from the laptop');tr.append(LU.wx,LU.clk,off);sh.append(go,LU.tabs,tr);
   d.append(LU.wall,LU.icons,LU.wins,LU.toasts,LU.menu,sh);ltTheme();
   /* nothing done in here is anybody else's business */
   for(const t of['click','mousedown','mouseup','wheel','contextmenu','pointerup'])R.addEventListener(t,e=>{e.stopPropagation();if(t==='contextmenu')e.preventDefault();},{passive:false});
@@ -304,10 +304,8 @@ function ltPass(e,w){const b=e.target.closest('button,[data-act],[data-app],a');
 const LTPHONE={w:560,h:430,make(w){const p=w.p=ltEl('div','ltph');w.c=ltEl('div','ltC cards');w.k=ltEl('div','ltK');w.k.hidden=true;p.append(w.c,w.k);w.b.append(p);p.addEventListener('pointerdown',()=>ltHost(w),true);p.addEventListener('click',e=>ltPass(e,w));const x=LTEXTRA[w.app];if(x){w.x_=ltEl('div','ltx');p.append(w.x_);x(w);}ltPhDraw(w,true);},
   tick(w,dt){if((w.t-=dt)>0||LT.down)return;w.t=.5;ltPhDraw(w);const x=LTEXTRA[w.app];if(x)x(w);}};
 /* a few buttons for pages that rely on keys the laptop hasn't got a use for */
-const LTEXTRA={radio(w){const sig=STATIONS.map(s=>s.key).join()+radio.freq;if(w.xs===sig)return;w.xs=sig;w.x_.textContent='';STATIONS.forEach(s=>w.x_.append(ltBtn(s.name,()=>{ltTune(s.f);w.html='';w.t=0;},Math.abs(radio.freq-s.f)<.05?'on':'')));w.x_.append(ltBtn('Off',()=>{ltTune(0);w.html='';w.t=0;},radio.freq<OFF_BELOW?'on':''),ltBtn('Quieter',()=>ltVol(-.1)),ltBtn('Louder',()=>ltVol(.1)));},
+const LTEXTRA={
   msg(){},bike(w){if(w.x_.firstChild)return;w.x_.append(ltBtn('Shops and garages',()=>ltOpen('web','wheels.last')));}};
-function ltTune(f){radio.freq=f?f:FMIN;radio.dirty=true;}
-function ltVol(d){VOL.radio=clamp(VOL.radio+d,0,1);saveVol();$('vRadio').value=Math.round(VOL.radio*100);$('vRadioN').textContent=$('vRadio').value;for(const w of LT.wins)w.t=0;}
 {const f=openApp;openApp=function(id,...a){if(LT.on&&!LT.raw){ltOpen(id);return;}f(id,...a);};}
 {const f=setPhone;setPhone=function(v){if(LT.on)return;f(v);};}
 
@@ -322,7 +320,7 @@ function ltShowUI(){LU.root.hidden=false;ltFit();void LU.root.offsetWidth;LU.roo
 function ltShutUI(){if(!LU.root)return;ltHost(null);MSG.lap=false;snek.on=false;LT.down=false;ltMenu(false);if(LU.root.contains(document.activeElement))document.activeElement.blur();LU.root.classList.remove('on');LU.root.hidden=true;for(const w of LT.wins)if(w.def.hide)w.def.hide(w);MSG.dirty=true;}
 function ltUITick(dt){if(!LT.up){if(LT.k<.98)return;LT.up=true;ltShowUI();}if(locked)try{document.exitPointerLock();}catch(_){}
   const d=Math.max(dt,.016);for(const w of LT.wins)if(!w.min&&w.def.tick)w.def.tick(w,d,dt);if(LT.bg)LT.bg(d);
-  if((LT.show-=d)<=0){LT.show=.4;const c=ltDay().slice(0,3)+' '+ltClock();if(LU.ck!==c){LU.ck=c;LU.clk.textContent='';LU.clk.append(ltEl('span','',c.slice(0,4)),ltEl('b','',c.slice(4)));}const r=radio.freq<OFF_BELOW?'Radio off':(audio?radioLabel():'Radio');if(LU.rk!==r){LU.rk=r;LU.rad.textContent='♪ '+r;}
+  if((LT.show-=d)<=0){LT.show=.4;const c=ltDay().slice(0,3)+' '+ltClock();if(LU.ck!==c){LU.ck=c;LU.clk.textContent='';LU.clk.append(ltEl('span','',c.slice(0,4)),ltEl('b','',c.slice(4)));}
     const n=landOf(bodyX(),bodyZ())==='norvale',x=W.rain>.1?(n?'Snow':'Rain'):FX.night.value>.6?'Clear night':'Clear';if(LU.xk!==x){LU.xk=x;LU.wx.textContent=x;}const u=unread()-KEPT.un;if(LU.uk!==u){LU.uk=u;if(LU.em){LU.em.hidden=!u;LU.em.textContent=u>99?'99+':u;}}}
   /* whatever would have come up on the phone, or along the bottom of the screen */
   const b=MSG.banner,k=b&&b.name+b.s;if(k!==LT.ban){LT.ban=k;if(b&&!(b.who&&reading(b.who)))ltToast(b.name,b.s,b.who?PALS[b.who].col:'#1f4f48',()=>b.who?ltOpen('msg',b.who):0);}
