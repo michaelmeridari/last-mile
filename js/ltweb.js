@@ -10,7 +10,8 @@
      about:'...'           a line for the start page and its search; hide:true keeps it out of both
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
-const LTNEWS=[['26 December','A quieter arrival','There\'s a new front page, with you on it. The land is built while you look at it, so less of it is built in front of you later. The Fleapit now has a volume of its own in the pause menu, and the phone can turn the radio off, which a surprising number of you had asked for by turning it down.'],
+const LTNEWS=[['26 December','A word from the barber','The proper parting, the crop and the side sweep no longer let your forehead show through. The barber says it was the light.'],
+  ['26 December','A quieter arrival','There\'s a new front page, with you on it. The land is built while you look at it, so less of it is built in front of you later. The Fleapit now has a volume of its own in the pause menu, and the phone can turn the radio off, which a surprising number of you had asked for by turning it down.'],
   ['26 December','Petrol to be had','Fifteen new filling stations on the main roads, each with a slip in, a slip out, two canopies and a shop with chairs. One stands before the tunnel on either side of the Aldmoor and Norvale border. The satnav has also been told about motorways: it takes you to the next junction to turn round, like everybody else.'],
   ['26 December','Yourself, from behind','Press V to see yourself, on foot or on the bike, and V again to go back in. There\'s no map out there, and no dials. It turns out you look like that.'],
   

@@ -362,8 +362,8 @@ function cafeTerrace(g,r){
   const W=(x,z)=>g.localToWorld(new THREE.Vector3(x,0,z)),solid=(x,z,rad)=>{const p=W(x,z);addCirc(p.x,p.z,rad);},seat=(x,z,yaw,y)=>{const p=W(x,z);SEATS.push({open:true,x:p.x,z:p.z,y:p.y+y,yaw:yaw+gy});},
     /* the ground outside is a step or more below the shop's floor: that's what tables stand on, not on the air at floor height */
     down=(x,z)=>{if(r.loc&&r.loc.type==='track')return .015;/* the paddock's tarmac, which js/track.js lays later */const p=W(x,z);return clamp(surfaceH(p.x,p.z)-r.y,-1,.3);};
-  /* picnic tables where there's a forecourt; a filling station right on a street has the little ones against its wall instead */
-  const PIC=[[-6,SD/2+4.5],[6,SD/2+4.5],[-6.5,SD/2+8.5],[6.5,SD/2+8.5]],roomy=PIC.every(([x,z])=>{const p=W(x,z);return!nearRoad(p.x,p.z,3.4);});
+  /* picnic tables where there's a forecourt; a filling station right on a street, or with its pumps out in front, has the little ones against its wall instead */
+  const PIC=[[-6,SD/2+4.5],[6,SD/2+4.5],[-6.5,SD/2+8.5],[6.5,SD/2+8.5]],roomy=!r.loc.pumpsInFront&&PIC.every(([x,z])=>{const p=W(x,z);return!nearRoad(p.x,p.z,3.4);});
   if(r.loc.type==='services'&&roomy){
     for(const[x,z]of PIC){const y=down(x,z);parasol(g,x,z,pick([0xc4523e,0x2f6a5a,0xd8a23a]),y);solid(x,z,.9);
       for(let k=0;k<3;k++){const a=k*2.1+.4;seat(x+Math.cos(a)*1.15,z+Math.sin(a)*1.15,Math.atan2(Math.cos(a),Math.sin(a)),y-.02);}}

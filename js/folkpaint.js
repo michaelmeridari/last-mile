@@ -85,7 +85,7 @@ vec3 fkBump(vec3 N,float h,vec3 vv){vec3 vp=-vv,dx=dFdx(vp),dy=dFdy(vp),R1=cross
 vec3 folkCol(){float ct=vK.x;vec3 c=vPC,r=vR;if(ct<.5)return c;if(ct<1.5)return fkFace(r,vSk,vHr,vK.w);if(ct>2.5)return c*(.975+.045*vn(r.xy*160.+r.z*120.));
   float a=atan(r.x,-r.z),t=smoothstep(.055,.10,r.y),k=mix(vn(vec2(a*16.,r.y*14.)),vn(vec2(r.x*150.,r.z*18.)),t),st=mod(vK.w,100.),fem=step(.45,vD2.x);
   c*=(.80+.42*smoothstep(.25,.75,k))*(.80+.25*smoothstep(-.06,.07,r.y));
-  if(vK.y<10.5&&(st<3.5||st>5.5)){float d=r.y-fkLine(abs(a),fem)+.003*vn(vec2(a*40.,3.));if(d>-.010&&r.z<.09)c=mix(mix(vSk,vHr,.72),c,smoothstep(.001,.011,d));}
+  /* no soft roots along the hairline: whatever hangs below that line (a fringe, the sides) got the skin's colour as well */
   return c;}
 vec3 folkN(){vec3 N=normalize(vWN);float d=length(vWR),h=0.;if(vK.x>2.5&&d<15.)h=fkFold(vR,vK.x,vK.y)*smoothstep(15.,9.,d);return fkBump(N,h,-vWR);}
 #endif

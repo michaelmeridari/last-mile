@@ -219,7 +219,7 @@ function hairOn(p,cut,H,fem,mode){const bare=mode==='bare',lid=mode==='lid',L=fe
   /* a lock laid on the forehead or over the crown: rows from its tip back */
   const fringe=(A,lo,g0,g1,yT)=>{if(!lid)pkPatch(p,(u,v)=>dome(pkHead(F+u*A,lerp(lo(u),bare?yT||.100:.085,v),lerp(g0,bare?g1:.0135,v))),18,6,H);};
   if(cut==='shaved'){if(!lid)pkCap(p,L,.0030,.0032,40,10,C_SKIN.clone().lerp(H,.16));return;}
-  if(cut==='buzz'){if(!lid)pkCap(p,L,.0036,.0052,40,10,C_SKIN.clone().lerp(H,.72));return;}
+  if(cut==='buzz'){if(!lid)pkCap(p,L,.0036,.0052,40,10,C_SKIN.clone().lerp(H,.87));return;}
   if(cut==='crop'){top(.0050,.0165,bump(.0018));fringe(.85,u=>.060+.0035*Math.sin(u*11),.0065,.0160);return;}
   if(cut==='swept'){top(.0050,.0190,bump(.0016));if(!lid)pkPatch(p,(u,v)=>pkHead(F+u*.95+.12*(1-v),lerp(.050,bare?.102:.080,v)+.006*Math.sin(u*7),.0125+(bare?.0085:.007)*(bare?Math.sin(Math.PI*(.25+.6*(1-v))):1-v)),14,5,H);return;}
   if(cut==='quiff'){top(.0035,.0150,bump(.0012));if(bare)for(const flip of[false])pkPatch(p,(u,v)=>{const a=u*.88,q=pkHead(F+a,lerp(.064,.114,v),lerp(.0115,.0035,Math.pow(Math.abs(u),5))),h=.044*Math.pow(Math.max(0,1-u*u*.92),.5)*Math.sin(Math.PI*Math.min(1,.16+v*.80));return[q[0]*(1+h*2.2),q[1]+h*.95+.0022*Math.sin(u*19),q[2]-h*.62*(1-v)];},18,9,H,{flip});else fringe(.8,()=>.062,.0065,.013);return;}
@@ -313,11 +313,11 @@ function courierLegs(c,out){const P1=c.pole2||(c.pole2=_V(0,0,0));for(const i of
 /* on the bike: c.g is a child of bk.g. stop: 0 rolling, 1 at a standstill with a foot down */
 const REST=.105;      /* how far a bike leans on your left foot at a standstill. Anything that stands up by itself (ride.down null) doesn't */
 const restLean=(c,bk)=>bk.ride&&!bk.ride.down?0:REST*smooth(0,1,c.down);
-/* clothes in the wind: nothing in town, a flutter from about 85 km/h, all of it by 160 */
+/* sleeves in the wind (the jacket itself stays put, it looked worse for it): nothing in town, a flutter from about 85 km/h, all of it by 160 */
 function windOn(c,v){c.wi=smooth(23,44,v);const U=c.kit.mat&&c.kit.mat.userData.U;if(U)U.uWi.value=c.wi;}
 const _bagM=new THREE.Matrix4();function courierRide(c,bk,dt,stop,wave){c.onFoot=false;c.tm=undefined;
   c.down+=((stop?1:0)-c.down)*Math.min(1,dt*7);const d=c.down,tm=FX.time.value;
-  const Q=bk.ride;courierTrunk(c,0,Q?Q.hip[0]:.965,Q?Q.hip[1]:.44,(Q?c.fp?Q.fpl:Q.lean:c.fp?RIDE_LEAN:.24)+(c.fp?.004*(c.wi||0)*(Math.sin(tm*19)+.6*Math.sin(tm*31.7)):.012*Math.sin(tm*1.4)),0,c.fp?0:-.6*restLean(c,bk));
+  const Q=bk.ride;courierTrunk(c,0,Q?Q.hip[0]:.965,Q?Q.hip[1]:.44,(Q?c.fp?Q.fpl:Q.lean:c.fp?RIDE_LEAN:.24)+(c.fp?0:.012*Math.sin(tm*1.4)),0,c.fp?0:-.6*restLean(c,bk));
   for(const p of[bk.yoke,bk.steer,bk.yoke.parent.parent])p.updateMatrix();
   for(const i of[0,1]){const s=i?1:-1;c.wr[i].copy(wristOnBar(s));if(bk.gripM)c.wr[i].applyMatrix4(bk.gripM[i]);c.wr[i].applyMatrix4(bk.yoke.matrix).applyMatrix4(bk.steer.matrix).applyMatrix4(bk.yoke.parent.parent.matrix);c.mitt[i].visible=false;}
   if(wave){c.wr[0].set(-.44+.07*Math.sin(tm*9),1.80,.24);c.mitt[0].visible=true;}if(bk.hands)bk.hands[0].visible=!wave;

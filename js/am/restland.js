@@ -80,7 +80,7 @@ for(const[k,name,land,rn,x,z,e,o]of RSLIST){if(land!=='aldmoor'&&!LANDS[land])co
   let lo=1e9;for(const u of[-S.PW,0,S.PW])lo=Math.min(lo,RS.ln(S,u).y);S.gh=lo-.18;
   if(S.fuel){for(const z of[3,-4])for(let x=-24;x<=24;x+=12){const[a,b]=RS.W(S,x,z);addPad(a,b,10.5,S.gh);plotTake(a,b,12);YARDS.push({x:a,z:b,r:2,rest:1});}
     const[a,b]=RS.W(S,0,-15.5),ox=Math.sin(S.th),oz=Math.cos(S.th),q=RS.up(S,0,S.W*.4);addPad(a,b,SHW*.75,S.Y-.04);plotTake(a,b,15);
-    const loc=S.loc_={name:S.fuel,type:'services',town:true,land,x:q.x,z:q.z,y:S.Y,yaw:Math.atan2(-ox,-oz),tx:q.tx,tz:q.tz,p:{tx:q.tx,tz:q.tz}};LOCS.push(loc);addShell(a,b,ox,oz,'cafe',loc,S.fuel,S.Y);
+    const loc=S.loc_={name:S.fuel,type:'services',town:true,pumpsInFront:true,land,x:q.x,z:q.z,y:S.Y,yaw:Math.atan2(-ox,-oz),tx:q.tx,tz:q.tz,p:{tx:q.tx,tz:q.tz}};LOCS.push(loc);addShell(a,b,ox,oz,'cafe',loc,S.fuel,S.Y);
     for(const x of[-7,7]){const[c,d]=RS.W(S,x,1.4);pumpSet(c,d,S.Y-.06,ox,oz,loc);}continue;}
   for(const z of[3,-5])for(const x of[-13,0,13]){const[a,b]=RS.W(S,x,z);addPad(a,b,10.5,S.gh);plotTake(a,b,11);}}
 /* what you stand on there. As a court (towns.js), so horses and bikes take it for a road */
