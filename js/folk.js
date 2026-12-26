@@ -194,6 +194,7 @@ function bits(b,kind,opts){const g=_bits[kind]||(_bits[kind]=folkBits(kind)),p=g
     if(k===undefined){let x=p.getX(v),y=p.getY(v),z=p.getZ(v);const l=a.getX(v);
       if(l>8.5){if(o===20)x+=sign(x)*.0100*ss(.045,.068,abs(x));const s=hat?1.045:o===32||o===33?1.03:1,zf=o===32||o===33?(z<0?1.08:1):1;x*=FHS*s;z*=FHS*s*zf;y=(y-1.635)*FHS*(hat?1.04:1)+FHY;}
       else if(o===27){x*=1.13;z=z<0?z*1.20-.004:z*1.13;y=1.425+(y-1.425)*.95;}
+      else if(o===40)z+=.010;      /* the phone lies in a rather bigger hand */
       else if(kind==='hood'&&o===25){x*=1.06;z=z>0?z*1.06+.030:z*1.22;}
       b.s(l,a.getY(v),o).on(l>.5&&l<4.5?()=>[1,0]:W_0);k=b.v(x,y,z,n.getX(v),n.getY(v),n.getZ(v));M.set(v,k);}b.i.push(k);}}}
 /* what's on his head, and hers. The numbers are the shader's: see folkDress */
@@ -256,8 +257,8 @@ function folkDress(q,p,kind){const va=p.va,z=va.z|0;q.sig=++FOLKS.sig;
   const inn=kind==='casual'&&own?0:Math.floor(H()*6),eye=dark?Math.floor(H()*1.9):Math.floor(H()*6);face[3]=fkPack(age,(eye+8*inn)/63,R(.30,.66));
   const smile=Math.round(63*(kind==='police'?R(.45,.7):R(.52,.95))),body=[Math.max(0,Math.min(1,stout*7+(old&&!fem?.18:0)+R(-.05,.16))),smile+Math.min(.99,Math.max(0,(fem?R(.12,.40):R(.42,.80))+(w-1)*1.2)),fem?R(.35,.85):0,fem?R(.35,.85):0];
   const zz=(z&~(1<<14|1<<15))|(!fem&&!uni&&!(z&2)&&H()<.38?1<<14:0)|(!grey&&(p.skin||0)<.2&&H()<.22?1<<15:0),hat=va.y||0;
-  const e={va,top:p.top,leg:p.leg,out,hair:kind==='rider'?null:fem?'her':'him',var:[x,uni?(kind==='police'?50:0):hat,zz,1+(w-1)*1.1],face,body,prop:(hat>2&&hat<7?1:0)|(zz>>8&15?2:0)|(zz>>12&3?4:0),
-    far:[kind==='rider'||x===8||x<.5?0:fem?(x>3.5&&x<5.5||x===3?4:x>5?7:1):1,kind==='police'?7:hat,(z&(2|4|8|16|32|64))&~(kind==='hood'?32:0)|(kind==='hood'&&z&32?1<<15:0)|(out==='coat'?1<<16:0)|(out==='skirt'?1<<17:0)|(kind==='staff'?1<<18:0)|(kind==='rider'?1<<19:0),1+(w-1)*1.1]};
+  const e={va,top:p.top,leg:p.leg,out,hair:kind==='rider'?null:fem?'her':'him',var:[x,uni?(kind==='police'?50:0):hat,zz,w],face,body,prop:(hat>2&&hat<7?1:0)|(zz>>8&15?2:0)|(zz>>12&3?4:0),
+    far:[kind==='rider'||x===8||x<.5?0:fem?(x>3.5&&x<5.5||x===3?4:x>5?7:1):1,kind==='police'?7:hat,(z&(2|4|8|16|32|64))&~(kind==='hood'?32:0)|(kind==='hood'&&z&32?1<<15:0)|(out==='coat'?1<<16:0)|(out==='skirt'?1<<17:0)|(kind==='staff'?1<<18:0)|(kind==='rider'?1<<19:0),w]};
   p.fk=q.f=e;}
 /* ---- sharing them out ---- */
 function folkCrowd(m,kind){m.folk={kind,rev:0,done:-1,iv:-1,n:-1,t:Math.floor(Math.random()*16),P:{},on:false,cx:1e9,cz:0};m.layers.mask=0;   /* it's never drawn itself */

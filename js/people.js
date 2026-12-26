@@ -1,4 +1,5 @@
 /* ---------- people, made here ----------
+   Who's about, where, and doing what. Their bodies, clothes and faces are in folk.js, and the paint for those in folkpaint.js.
    A few body types, stamped out many times. Each vertex knows which limb it belongs to and the
    shader bends the limbs, so a street full of walkers is a handful of draw calls.
    iMisc = skin tone, walk phase, stride (0 standing), pose (0 arms by the sides, 1 looking at a phone, 1.3 holding an
