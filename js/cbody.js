@@ -48,15 +48,17 @@ const cbCol=(T,k,y)=>{const n=T.length;if(y<=T[0][0])return T[0][k];if(y>=T[n-1]
 const cbOld=(T,y,c,s,k,e)=>{const w=cbCol(T,1,y)*k,d=cbCol(T,s<0?2:3,y)*k,p=2/e;return 1/Math.pow(Math.pow(Math.abs(c)/w,p)+Math.pow(Math.abs(s)/d,p),1/p);};
 /* a point of the old part k, laid on the new surface: gives it in C */
 function cbLay(S,k,look){const{ss,mix}=folkKit().T,Bd=BUILDS[S.f],B=S.B,Q=TROUSERS[look[2]],TJ=Bd.T,skd=!!Q.skirt;
-  const put=(r,r0,r1)=>r<r0?r*r1/r0:r1+(r-r0)*1.05;
+  const put=(r,r0,r1)=>r<r0?r*r1/r0:r1+(r-r0)*1.05+.0022*Math.min(1,(r-r0)/.0012),{armB,armX}=folkKit().T;
   if(k==='torso'||k==='bag')return q=>{const x=q[0]*B.b,z=q[2]*B.d,y=q[1],r=Math.hypot(x,z)||1e-6,c=x/r,s=z/r,cy=Math.max(.8932,S.ilow(1.0235+y)),n=cbCol(TJ,1,y)*B.b,d=cbCol(TJ,s<0?2:3,y)*B.d,r0=1/Math.pow(Math.pow(Math.abs(c)/n,2.18)+Math.pow(Math.abs(s)/d,2.18),1/2.18),
-      r1=S.trunk(cy,Math.atan2(z,x)),h=ss(.395,.435,y),nk=1.17+.03*ss(.44,.50,y);let R=put(r,r0,r1);if(h>0)R=mix(R,r*nk,h);
+      r1=S.trunk(cy,Math.atan2(z,x))-(k==='torso'?.005*ss(.45,.8,armB(cy)*armX(x)):0),h=ss(.395,.435,y),nk=1.17+.03*ss(.44,.50,y);let R=put(r,r0,r1);if(h>0)R=mix(R,r*nk,h);
       /* the chin's lower than it was: collars dip in front to make room */
       const dy=h>0?-h*(.004+.16*Math.max(0,-s*R-.03)):0;return[c*R,cy+dy,s*R];};
   if(k==='pelvis'){const h=Bd.hip*(skd?.95:1);return q=>{const y=q[1],r=Math.hypot(q[0],q[2])||1e-6,c=q[0]/r,s=q[2]/r,cy=Math.max(.798,S.ilow(1.0035+y)),r0=cbOld(CB_PE,y,c,s,h,.92),a=Math.atan2(q[2],q[0]);let r1=S.hip(cy,a)*(y>.03?mix(1,.97,ss(.03,.08,y)):1);if(cy>.99)r1=Math.min(r1,S.trunk(cy,a)*.95);if(skd)r1=Math.min(r1,r0*1.04);return[c*Math.min(r,r0+.02)/Math.max(r0,1e-4)*r1,cy,s*Math.min(r,r0+.02)/Math.max(r0,1e-4)*r1];};}
-  if(k==='upper'||k==='fore'){const T=k==='upper'?CB_UP:CB_FO,t0=k==='upper'?0:.300;return q=>{let y=k==='upper'?Math.max(q[1],-.300):Math.min(q[1],0);const r=Math.hypot(q[0],q[2])||1e-6,c=q[0]/r,s=q[2]/r,cy=Math.max(.8,Math.min(1.4074,S.iup(S.SY-t0+y))),r0=cbOld(T,y,c,s,Bd.arm,.95),rr=y!==q[1]&&r>r0*.7?r0:r,r1=S.sleeve(Math.max(.9021,cy),Math.atan2(q[2],q[0]));return[S.ax(cy)+c*put(rr,r0,r1),cy,s*put(rr,r0,r1)];};}
+  if(k==='upper'||k==='fore'){const T=k==='upper'?CB_UP:CB_FO,t0=k==='upper'?0:.300;return q=>{let y=k==='upper'?Math.max(q[1],-.300):Math.min(q[1],0);const r=Math.hypot(q[0],q[2])||1e-6,c=q[0]/r,s=q[2]/r,cy=Math.max(.8,Math.min(1.4074,S.iup(S.SY-t0+y))),r0=cbOld(T,y,c,s,Bd.arm,.95),rr=y!==q[1]&&r>r0*.7?r0:r,a1=Math.atan2(q[2],q[0]);let r1=S.sleeve(Math.max(.9021,cy),a1);r1-=.005*armB(cy)*ss(.62,.30,armX(S.ax(cy)+c*r1));return[S.ax(cy)+c*put(rr,r0,r1),cy,s*put(rr,r0,r1)];};}
   const T=k==='thigh'?CB_TH:CB_SH,t0=k==='thigh'?.9885:.5385;return q=>{const y=k==='thigh'?Math.max(q[1],-.45):Math.min(q[1],0),z=q[2]-(k==='thigh'?0:.004),r=Math.hypot(q[0],z)||1e-6,c=q[0]/r,s=z/r,cy=Math.max(.02,S.ilow(t0+y)),r0=cbOld(T,y,c,s,Bd.leg,.95),rr=y!==q[1]&&r>r0*.7?r0:r;let r1=S.thigh(Math.max(.0405,cy),Math.atan2(z,q[0]));if(skd)r1=Math.min(r1,r0*mix(1,.97,ss(.7,.9,cy)));
-    if(Q.esp&&k==='shin'&&y<-.186)r1=Math.min(r1,r0*1.04);return[.0905+c*put(rr,r0,r1),cy,s*put(rr,r0,r1)+(k==='thigh'?0:.004)];};}
+    if(Q.esp&&k==='shin'&&y<-.186)r1=Math.min(r1,r0*1.04);const R=k==='thigh'&&rr>r0?mix(put(rr,r0,r1),r1-.002,ss(-.09,-.02,y)):put(rr,r0,r1);return[.0905+c*R,cy,s*R+(k==='thigh'?0:.004)];};}
+/* near the end of a sleeve or a leg the old parts were rounded off to go inside the next one. Now they meet edge to edge, so they face straight out */
+function cbEnd(k,q,n,puff){const y=q[1],[a,b]=k==='upper'?[-.300,.2]:k==='fore'?[-.9,0]:k==='thigh'?[-.45,.2]:[-.9,0];if(y>a+.012&&y<b-.012)return null;const l=Math.hypot(q[0],q[2]);if(l>.03){n[0]=q[0]/l;n[1]=0;n[2]=q[2]/l;}return[q[0],Math.max(a+.006,Math.min(b-.006,y)),q[2]];}
 /* ---- the clothes, all in one ---- */
 const CB_J=['pelvis','torso','ua0','ua1','fa0','fa1','th0','th1','sh0','sh1'];
 const cbNear=(c,r,g,b)=>Math.abs(c.r-r)+Math.abs(c.g-g)+Math.abs(c.b-b)<.004;
@@ -65,12 +67,12 @@ function cbBody(look,G){const S=cbSurf(look),{ss,armB,armX,hipY,hipX,mix}=folkKi
   for(const k of CB_PARTS)for(const i of k==='torso'||k==='pelvis'?[0]:[0,1]){const g=G[k],p=g.attributes.position.array,n=g.attributes.normal.array,c=g.attributes.color.array,lay=cbLay(S,k,look),arm=k==='upper'||k==='fore',leg=k==='thigh'||k==='shin',l=arm?1:k==='torso'?0:5,side=arm||leg?i?1:-1:1,mir=leg||arm?side:1,o=P.length/3,m=p.length/3;
     /* a leg is the other one turned round; an arm is the same way round on both sides, so its own right is found by turning it */
     const fn=q=>{let a;if(arm){a=lay([q[0]*side,q[1],q[2]]);a[0]*=side;}else if(leg){a=lay(q);a[0]*=side;}else a=lay(q);const w=cbPush(a,l,S.sh,S.sx);return[w[0],arm?S.up(w[1]):S.low(w[1]),w[2]];},at=q=>{const a=arm?lay([q[0]*side,q[1],q[2]]):lay(q);if(arm||leg)a[0]*=side;return a;};
-    for(let v=0;v<m;v++){const q=[p[v*3],p[v*3+1],p[v*3+2]],nn=[n[v*3],n[v*3+1],n[v*3+2]],[b,d]=cbNrm(fn,q,nn,.0025),a=at(q),y=a[1],cr=c[v*3],cg=c[v*3+1],cb=c[v*3+2];P.push(...b);const sg=leg&&side<0?-1:1;N.push(d[0]*sg,d[1]*sg,d[2]*sg);C.push(cr,cg,cb);R.push(...a);
+    for(let v=0;v<m;v++){const q=[p[v*3],p[v*3+1],p[v*3+2]],nn=[n[v*3],n[v*3+1],n[v*3+2]],E=arm||leg?cbEnd(k,q,nn,J.puff):null,b=E?fn(q):null,[b1,d]=cbNrm(fn,E||q,nn,.0025),a=at(q),y=a[1],cr=c[v*3],cg=c[v*3+1],cb=c[v*3+2];P.push(...(b||b1));const sg=leg&&side<0?-1:1;N.push(d[0]*sg,d[1]*sg,d[2]*sg);C.push(cr,cg,cb);R.push(...a);
       let W;if(arm){const e=ss(1.185,1.075,y),t=mix(1,armX(a[0]),armB(y));W=[[4+i,e],[2+i,(1-e)*t],[1,(1-e)*(1-t)]];}else if(!l){const t=armB(y)*armX(a[0])*(y<1.43?1:0);W=[[a[0]<0?2:3,t],[1,1-t]];}
       else{const j=leg?i:a[0]<0?0:1,e=k==='pelvis'?0:ss(.565,.435,y),t=y>.985?0:hipY(y)*mix(1,hipX(a[0]),ss(.765,.845,y));W=[[8+j,e],[6+j,(1-e)*t],[0,(1-e)*(1-t)]];}
       while(W.length<4)W.push([0,0]);for(const[x,w]of W){SI.push(x);SW.push(w);}
       const col={r:cr,g:cg,b:cb};K.push(hard.some(h=>cbNear(col,h.r,h.g,h.b))||leg&&y<.305?0:wool&&l<2?4:3,arm?1:l,0);}
-    const ix=g.index.array,fl=leg&&side<0;for(let v=0;v<ix.length;v+=3)fl?I.push(o+ix[v],o+ix[v+2],o+ix[v+1]):I.push(o+ix[v],o+ix[v+1],o+ix[v+2]);}
+    const ix=g.index.array,fl=leg&&side<0,lo=k==='upper'?-.3005:k==='thigh'?-.4505:-9,hi=k==='fore'||k==='shin'?.0005:9,out=i=>{const y=p[i*3+1];return y<lo||y>hi;};for(let v=0;v<ix.length;v+=3)if((arm||leg)&&out(ix[v])&&out(ix[v+1])&&out(ix[v+2]));else fl?I.push(o+ix[v],o+ix[v+2],o+ix[v+1]):I.push(o+ix[v],o+ix[v+1],o+ix[v+2]);}
   const g=new THREE.BufferGeometry(),F=(a,s)=>new THREE.Float32BufferAttribute(a,s);g.setAttribute('position',F(P,3));g.setAttribute('normal',F(N,3));g.setAttribute('color',F(C,3));g.setAttribute('aR',F(R,3));g.setAttribute('aC',F(K,3));g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(SI,4));g.setAttribute('skinWeight',F(SW,4));g.setIndex(I);return g;}
 /* the joints as they stand when nothing's going on, the other way about */
 const _cbI=new Map();function cbInv(look){const f=look[0],w=look[14]||0,id=f+'/'+w;let L=_cbI.get(id);if(L)return L;const SY=1.0235+BUILDS[f].shy,W=BUILDS[f].sho*bulkOf(look).b,J={};for(const k of CB_J)J[k]=new THREE.Object3D();J.pelvis.position.set(0,1.0035,0);J.torso.position.set(0,1.0235,0);
