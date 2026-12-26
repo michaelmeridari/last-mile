@@ -42,12 +42,12 @@ function pcWheels(D){const b=new BB(),o=D.wheel,r=D.r,h=D.tw/2;for(const s of[-1
     b.ink('blk');if(o.holes)for(let k=0;k<o.holes;k++){const a=k/o.holes*6.28319;b.turn([x+s*h*.545,Math.sin(a)*r*.46,Math.cos(a)*r*.46],[s,0,0],[[.004,r*.075],[.007,0]],8);}
     b.ink(o.cap||'chr').turn([x,0,0],[s,0,0],[[h*.60,r*.24],[h*.92,r*.21],[h*1.02,r*.10],[h*1.03,0]],16);for(let k=0;k<5;k++){const a=k*1.2566+.3;b.ink('nic').rod([x+s*h*.5,Math.sin(a)*r*.32,Math.cos(a)*r*.32],[x+s*h*.78,Math.sin(a)*r*.32,Math.cos(a)*r*.32],.013,.011,5);}}return b.build();}
 /* ---- the paint: one picture 1024 square for each car. Its right side is the top quarter, its left the second, the lower half is for bits and pieces ----
-   D.side: [front z, back z, bottom, top] of what the two quarters cover, S(z,y) how far out the body is there.
+   A face that lights up (lit) is the same without the sides. D.side: [front z, back z, bottom, top] of what the two quarters cover, S(z,y) how far out the body is there.
    bits: [f(u,v) a spot on the body, u along the words and v up them, [x0,y0,x1,y1] in the picture, how many steps each way] */
 function pcDecals(D,S,bits){const p=[],n=[],u=[],ix=[],[z0,z1,y0,y1]=D.side,nu=44,nv=6,A=new THREE.Vector3(),B=new THREE.Vector3(),O=new THREE.Vector3();let k=0;
   const grid=(f,U,V,nu,nv,e)=>{for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const a=i/nu,b=j/nv,d=.01,a0=Math.min(a,1-d),b0=Math.min(b,1-d);O.fromArray(f(a0,b0));A.fromArray(f(a0+d,b0)).sub(O);B.fromArray(f(a0,b0+d)).sub(O);A.cross(B).normalize();const q=f(a,b);p.push(q[0]+A.x*e,q[1]+A.y*e,q[2]+A.z*e);n.push(A.x,A.y,A.z);u.push(U(a),V(b));}
     for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=k+j*(nu+1)+i;ix.push(a,a+1,a+nu+2,a,a+nu+2,a+nu+1);}k+=(nu+1)*(nv+1);};
-  for(const s of[1,-1])grid((a,b)=>{const z=s>0?lerp(z1,z0,a):lerp(z0,z1,a),y=lerp(y0,y1,b);return[s*S(z,y),y,z];},a=>a,b=>(s>0?.75:.5)+.25*b,nu,nv,.007);
+  if(S)for(const s of[1,-1])grid((a,b)=>{const z=s>0?lerp(z1,z0,a):lerp(z0,z1,a),y=lerp(y0,y1,b);return[s*S(z,y),y,z];},a=>a,b=>(s>0?.75:.5)+.25*b,nu,nv,.007);
   for(const[f,[a,b,c,d],i,j]of bits)grid(f,t=>lerp(a,c,t)/1024,t=>1-lerp(d,b,t)/1024,i||1,j||1,.007);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);return g;}
 /* paints both sides. fn(g,X,Y,at): X(z) and Y(y) in the picture; at(z,y,f) draws f with a centimetre to the unit and the right way round. Then the wheels are cut out */
@@ -197,9 +197,9 @@ yunhai:{len:4.56,wid:1.88,r:.325,tw:.18,wb:2.76,ax:[-1.40,1.36],cut:.40,side:[-2
   L:[[-.365,1.545,.24,.070,0,1],[.365,1.545,.24,.070,.5,1]],
   paint(g){const D=this;pcSides(D,g,(g,X,Y,at)=>{const c='#f3e8cf',G='#c99a3a',end=(y0,y1,q,f)=>{g.fillStyle=f;g.beginPath();const a=Math.min(X(-1.9+q),X(1.9-q)),b=Math.max(X(-1.9+q),X(1.9-q)),r=(Y(y0)-Y(y1))/2;g.moveTo(a+r,Y(y1));g.lineTo(b-r,Y(y1));g.arc(b-r,Y((y0+y1)/2),r,-1.571,1.571);g.lineTo(a+r,Y(y0));g.arc(a+r,Y((y0+y1)/2),r,1.571,4.712);g.fill();};
       end(.535,.815,0,G);end(.547,.803,.03,c);at(.16,.675,g=>pcSay(g,'POLICE',108,22,PCGEO,'#7a1c20',.16));at(-.64,.675,g=>ykArms(g,0,0,23));at(1.13,.675,g=>0);});
-    pcPlaque(g,[0,512,384,896],null,g=>ykArms(g,0,0,376));pcPlaque(g,[400,512,912,640],null,(g,w,h)=>{for(const x of[-4,0,4]){g.save();g.translate(x,0);pcSay(g,'POLICE',w*.90,h*.96,PCGEO,'#7a1c20',.06);g.restore();}});
+    pcPlaque(g,[0,512,384,896],null,g=>ykArms(g,0,0,376));pcPlaque(g,[400,512,912,640],'#ffe9bd',(g,w,h)=>pcSay(g,'POLICE',w*.86,h*.90,PCGEO,'#8e1f22',.06));
     pcPlaque(g,[400,652,912,740],'#f3e8cf',(g,w,h)=>{g.strokeStyle='#7a1c20';g.lineWidth=5;g.strokeRect(-w/2+7,-h/2+7,w-14,h-14);pcSay(g,'After you',w*.8,h*.62,PCGEO,'#7a1c20',.03);});},
-  build(){const b=new BB(),H=new BB(),T=new BB(),P=pcPlates(b),cream=()=>pcHue(b,0xf3e8cf,1),L=[[-2.22,.42,.56,.14,.18,2.6],[-2.17,.62,.57,.25,.25,3],[-1.98,.77,.585,.33,.31,3.6],[-1.45,.855,.60,.37,.35,4.2],[-.85,.885,.605,.385,.36,4.8],[.6,.89,.605,.39,.36,5],[1.3,.875,.605,.385,.36,4.4],[1.85,.80,.59,.34,.33,3.6],[2.14,.64,.57,.25,.25,3],[2.22,.44,.555,.15,.18,2.6]];
+  build(){const b=new BB(),H=new BB(),T=new BB(),P=pcPlates(b),cream=()=>pcHue(b,0xf3e8cf,1),lit=pcDecals(this,null,[1,-1].map(d=>[pcFlat(0,1.61,.24+d*.056,.50,.125,d),[400,512,912,640]])),L=[[-2.22,.42,.56,.14,.18,2.6],[-2.17,.62,.57,.25,.25,3],[-1.98,.77,.585,.33,.31,3.6],[-1.45,.855,.60,.37,.35,4.2],[-.85,.885,.605,.385,.36,4.8],[.6,.89,.605,.39,.36,5],[1.3,.875,.605,.385,.36,4.4],[1.85,.80,.59,.34,.33,3.6],[2.14,.64,.57,.25,.25,3],[2.22,.44,.555,.15,.18,2.6]];
     b.ink('body');flShape(b,L,3,36);const C=pcCab(cream(),[[.90,.80,-1.02,1.66,3.4],[1.02,.79,-.86,1.56,3.4],[1.20,.75,-.60,1.34,3.3],[1.37,.695,-.38,1.08,3.1],[1.47,.60,-.20,.86,2.8],[1.515,.40,.04,.60,2.4],[1.525,.02,.28,.36,2]]),ch={edge:'chr',k:9};
     C.face(-1,.61,.50,1.035,1.395,ch);C.face(1,.62,.50,1.045,1.375,ch);C.side(-.50,.14,-.19,.14,1.03,1.40,ch);C.side(.24,1.02,.24,.80,1.03,1.395,ch);
     for(const z of this.ax)pcArch(b,L,z,this.r,.40,'body');pcLines(b,L,[[[-.82,.96],[-.84,.68],[-.76,.34],[-.4,.265],[.14,.265],[.19,.6],[.19,.985]],[[.19,.265],[.70,.27],[.90,.44],[1.04,.72],[1.08,.965]]]);pcHandle(b,L,.02,.875);pcHandle(b,L,.90,.870);
@@ -213,16 +213,17 @@ yunhai:{len:4.56,wid:1.88,r:.325,tw:.18,wb:2.76,ax:[-1.40,1.36],cut:.40,side:[-2
     /* an umbrella, for whoever they stop */
     {const y=pcTop(L,0,1.90)+.035,U=(t,r)=>[t,r];pcHue(b,0xc8452c,.25).turn([-.44,y,1.90],[1,0,0],[U(0,.010),U(.05,.016),U(.52,.036),U(.60,.030),U(.62,.012)],14);b.ink('wood').pipe([[.18,y,1.90],[.36,y,1.90],[.41,y,1.915],[.42,y,1.955],[.385,y,1.975]],.011,7,16);b.ink('nic').rod([-.44,y,1.90],[-.52,y,1.90],.006,.004,6);b.ink('chr');for(const x of[-.18,.22])b.pipe([[x,y-.045,1.86],[x,y+.035,1.875],[x,y+.040,1.925],[x,y-.045,1.94]],.007,5,10);}
     P(-2.350,.42);P(2.350,.42,1);
-    return{b,H,T,pl:P.L,dec:pcDecals(this,(z,y)=>flSide(L,z,y),[[pcLid(L,-1.90,-1.40,.44),[0,512,384,896],6,6],[pcFlat(0,1.61,.297,.46,.115,1),[400,512,912,640]],[pcFlat(0,1.61,.183,.46,.115,-1),[400,512,912,640]],[(u,v)=>{const x=(u-.5)*.60,y=.675+(v-.5)*.105;return[x,y,pcNose(L,x,y,1)];},[400,652,912,740],6,2]])};}}
+    return{b,H,T,lit,pl:P.L,dec:pcDecals(this,(z,y)=>flSide(L,z,y),[[pcLid(L,-1.90,-1.40,.44),[0,512,384,896],6,6],[(u,v)=>{const x=(u-.5)*.60,y=.675+(v-.5)*.105;return[x,y,pcNose(L,x,y,1)];},[400,652,912,740],6,2]])};}}
 };
 /* the dark surround of a number plate. The plates themselves are stamped on every frame, see PLATES in cars.js */
 function pcPlates(b){const f=(z,y,back)=>{f.L.push(new THREE.Matrix4().makeRotationY(back?0:Math.PI).setPosition(0,y,z+(back?.016:-.016)));b.ink('blk').cube(0,y,z,.57,.16,.018);};f.L=[];return f;}
 const _polG={},_polM=new Map(),polPaint=c=>{let m=_polM.get(c);if(!m)_polM.set(c,m=fleetMat(c));return m;};
 function polParts(k){let q=_polG[k];if(q)return q;const D=POLV[k],P=D.build();if(P.b)Object.assign(P,{body:P.b.build(),mat:polPaint(D.paintC),hg:P.H.build(),tg:P.T.build(),wh:pcWheels(D),pane:P.pane&&P.pane.build(),b:null,H:null,T:null});
   P.map=canTex(1024,1024,g=>{g.clearRect(0,0,1024,1024);D.paint(g);});P.dm=worldFX(new THREE.MeshPhongMaterial({map:P.map,alphaTest:.5,specular:0x141414,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),{key:'pol',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*.05*uNight;'});
+  if(P.lit)P.lm=new THREE.MeshBasicMaterial({map:P.map});
   P.lamp=D.L.map(([,,,r])=>{if(D.bar&&!r)return new THREE.BoxGeometry(...D.bar);const b=new BB(),up=D.L[0][3]===r;b.turn([0,0,0],up?[0,1,0]:[0,0,-1],up?[[-.01,r],[r*.95,r*.94],[r*1.45,r*.66],[r*1.62,0]]:[[0,r],[r*.4,r*.8],[r*.6,0]],16);return b.build();});return _polG[k]=P;}
 let _polHT=null;const polHaloT=()=>_polHT||(_polHT=canTex(64,64,g=>{const q=g.createRadialGradient(32,32,0,32,32,31);q.addColorStop(0,'rgba(255,255,255,.9)');q.addColorStop(.18,'rgba(255,255,255,.42)');q.addColorStop(.5,'rgba(255,255,255,.10)');q.addColorStop(1,'rgba(255,255,255,0)');g.clearRect(0,0,64,64);g.fillStyle=q;g.fillRect(0,0,64,64);}));
-function makePolCar(k){const D=POLV[k],P=polParts(k),g=new THREE.Group(),ax=[],L=[],add=(G,m)=>{const q=new THREE.Mesh(G,m);g.add(q);return q;};add(P.body,P.mat);add(P.hg,headM);add(P.tg,tailM);add(P.dec,P.dm);if(P.ex)add(P.ex,polPaint(0xffffff));
+function makePolCar(k){const D=POLV[k],P=polParts(k),g=new THREE.Group(),ax=[],L=[],add=(G,m)=>{const q=new THREE.Mesh(G,m);g.add(q);return q;};add(P.body,P.mat);add(P.hg,headM);add(P.tg,tailM);add(P.dec,P.dm);if(P.lit)add(P.lit,P.lm);if(P.ex)add(P.ex,polPaint(0xffffff));
   for(const z of D.ax){const a=P.wh?new THREE.Mesh(P.wh,polPaint(0xffffff)):axle(D.r,D.wid/2-.075,.22);a.position.set(0,D.r,z);g.add(a);ax.push(a);}
   D.L.forEach(([x,y,z,r],i)=>{const m=add(P.lamp[i],new THREE.MeshBasicMaterial({color:0x10205a}));m.position.set(x,y,z);const h=new THREE.Sprite(new THREE.SpriteMaterial({map:polHaloT(),color:0x4a80ff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));h.position.set(x,y+(r||0)*.6,z-(r&&i&&!D.L[i][5]?.06:0));h.visible=false;g.add(h);L.push([m,h,D.L[i]]);});
   g.traverse(o=>{if(o.isMesh)o.castShadow=true;});if(P.pane){const p=add(P.pane,flPaneM);p.renderOrder=3;}
