@@ -8,7 +8,7 @@
    No map and no instruments while you're out there: that's the price of the view. */
 const V3={on:false,k:0,me:null,fp:null,key:'',yaw:0,d:0,x:0,z:0,ok:false,seat:null,sKey:'',ride:false,rk:0,cy:0};
 try{V3.on=localStorage.getItem('lm-third')==='1';}catch(_){}
-const v3Can=()=>P.foot&&started&&!CLUB.dance&&!CINE.sit&&!DMR.on&&!TKV.on&&!SHF.on&&!SHF.work&&!SK.on&&!SK.held&&!SK.lift&&!SLD.held&&!SLD.on&&HO.me<0&&!HOLD.on&&!NPAD.on&&!NPAD.g?.visible&&!CAM.on&&!CAM.self&&!LT.on&&!zoomHeld&&!FNT.on&&!snek.on;
+const v3Can=()=>P.foot&&started&&!CLUB.dance&&!CINE.sit&&!DMR.on&&!TKV.on&&!SHF.work&&!SK.on&&!SK.held&&!SK.lift&&!SLD.held&&!SLD.on&&HO.me<0&&!HOLD.on&&!NPAD.on&&!NPAD.g?.visible&&!CAM.on&&!CAM.self&&!LT.on&&!zoomHeld&&!FNT.on&&!snek.on;
 function v3Swap(on){const M=MYSELF;if(!M)return;
   if(on){const key=LOOK.join()+COOP.col;if(V3.key!==key){const kit=courierKit(LOOK,BIKECOLS[COOP.col][1]);if(V3.me){const o=V3.me.kit;dressCourier(V3.me,kit);o.dispose();}else{V3.me=makeCourier({kit,seed:0});V3.me.seed=0;scene.add(V3.me.g);}V3.key=key;V3.me.g.scale.setScalar(cbTall(LOOK));}
     if(M.walk!==V3.me){V3.fp=M.walk;V3.fp.g.visible=false;M.walk=V3.me;V3.me.tm=undefined;V3.yaw=FT.yaw;V3.x=FT.x;V3.z=FT.z;}}
@@ -70,5 +70,6 @@ function v3Ride(dt){const pk=OWNBIKE&&OWNBIKE.pk,menu=v3Menu(),can=menu||v3CanRi
   const sx=menu&&innerWidth>760?-.95*d/3.6:0;   /* on the menu it stands to the right of the words */
   rig.position.set(lerp(rig.position.x,P.pos.x-fx*d,k)+Math.cos(V3.cy)*sx,lerp(rig.position.y,y-fy*d,k)-(menu?.42:0),lerp(rig.position.z,P.pos.z-fz*d,k)-Math.sin(V3.cy)*sx);rig.rotation.y=V3.cy;leanG.rotation.set(0,0,0);head.rotation.set(pt,0,0);}
 {const f=v3Eye;v3Eye=function(dt){f(dt);v3Ride(dt);};}
-addEventListener('keydown',e=>{if(e.repeat||!started||paused||boardOpen||phoneOpen||e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;if(gameKey(e)!=='v'||!(P.foot?v3Can():v3CanRide()))return;
+addEventListener('keydown',e=>{if(e.repeat||!started||paused||boardOpen||phoneOpen||e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;if(gameKey(e)!=='v'||CLUB.dance||CAM.on)return;
+  if(!(P.foot?v3Can():v3CanRide())){toast('Not from here','V is for when you\'re walking or riding');return;}
   V3.on=!V3.on;try{localStorage.setItem('lm-third',V3.on?'1':'0');}catch(_){}});

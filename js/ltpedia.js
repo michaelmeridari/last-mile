@@ -111,10 +111,10 @@ const RMC=[
 /* ---- getting about ---- */
 ['m1','The M1','about',[['Colour of signs','Blue'],['Junctions','J1 to J5']],[`The M1 is the motorway across [aldmoor], from the border with [tortanya] in the west to the border with [dalmalio] in the east, where it carries on as the S1.`,`It goes under Hollin Edge in a tunnel. It is what people in Aldmoor have instead of a sport.`]],
 ['k1','The K1','about',[['Length','About 27 km'],['Towns','Three']],[`The K1 crosses [altanuur] from [tavrin] to the great gate of [yunhai]. Parts of it are gravel. It goes through Kiln Canyon, past [selumeh] and over Ribbon Pass, where everybody who got there has tied something on.`,`It never hurries, and there's a [restareas|kettle] on, most of the way along.`]],
-['ferry','The ferry','about',[['Route','[kestrelbay] to [selkie]'],['Boats','MV Selkie and MV Kestrel'],['Crossing','About two minutes'],['Fare','Nothing']],[
- `Two boats go to and fro all day and all night, one setting out from each side at the same time. One leaves about every two and a half minutes. You ride on when the ramp's down.`,
+['ferry','The ferry','about',[['Route','[kestrelbay] to [selkie]'],['Boats','MV Selkie and MV Kestrel'],['Crossing','Four minutes'],['Fare','Nothing']],[
+ `Two boats go to and fro all day and all night, one setting out from each side at the same time. One leaves about every five minutes, and waits over a minute with the ramp down. You ride on when the ramp's down.`,
  `You can get off your bike and walk about. If you look over the rail there are [dolphin|dolphins] sometimes, [orca|orcas] if you've been good, and once in a while a [whale|humpback].`,
- `# Dozing off`,`You can sleep through the crossing, but not if somebody's riding with you.`,
+ `# Sitting down`,`There are benches on deck and up top, and tables in the café. The view's better than sleeping through it.`,
  `# Crewing`,`[morag] needs people for the ropes, the horn and the cars. See [handswanted.last/ferry|the jobs page].`],/^Kestrel Bay Harbour/],
 ['marmotline','The Marmot Line','about',[['Route','[larchcross] to [varnholt]'],['Takes','About four minutes'],['Fare','£12, and £8 for the bike'],['Dogs','Free'],['Cheese','Free, if wrapped']],[
  `The Marmot Line is a steam railway with one long tunnel and a viaduct. There are two trains, and they pass each other on the viaduct, half way. There's an engine at each end, so nobody has to turn round.`,
@@ -222,7 +222,7 @@ const RMTALK={
  twoducks:[['Footnote_Phil','Title says two, card says four. One of them needs to change.'],['MrsPocket','The ducks were there when the sign went up. Two of them, anyway.'],['Footnote_Phil','So it\'s a historical name.'],['MrsPocket','It\'s two ducks and their consequences.']],
  obertrab:[['LostInLederhosen','Where is Untertrab?'],['Hannes_at_the_desk','There isn\'t one.'],['LostInLederhosen','Since when?'],['Hannes_at_the_desk','Since always. Please read the card.'],['LostInLederhosen','I\'m outside. It\'s snowing. Which way do I ride?'],['Hannes_at_the_desk','Up.']],
  m1:[['A_Different_Phil','Junction 3 should have its own card.'],['MrsPocket','Should it?'],['A_Different_Phil','I\'ve written 4,000 words.'],['MrsPocket','I\'ve found it a lovely drawer.']],
- ferry:[['Bay_Watcher','It leaves about every two and a half minutes. I\'ve timed it.'],['SaltbySociety','From where?'],['Bay_Watcher','From KESTREL BAY.'],['SaltbySociety','Just asking.']],
+ ferry:[['Bay_Watcher','It leaves every five minutes and twenty seconds. I\'ve timed it.'],['SaltbySociety','From where?'],['Bay_Watcher','From KESTREL BAY.'],['SaltbySociety','Just asking.']],
  marmotline:[['Footnote_Phil','"Cheese, free if wrapped." Wrapped in what?'],['Hannes_at_the_desk','Paper.'],['Footnote_Phil','And if it isn\'t?'],['Hannes_at_the_desk','Then it has a window seat, and it pays.']],
  gull:[['Bay_Watcher','The bit about the car is a myth.'],['Footnote_Phil','It\'s on the board at Gull\'s Elbow.'],['Bay_Watcher','Whose car was it?'],['Footnote_Phil','Mine.']],
  pelican:[['CousinOf','He\'s asked to approve this card.'],['MrsPocket','The pelican has?'],['CousinOf','He\'s standing on it.']],

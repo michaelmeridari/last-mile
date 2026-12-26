@@ -3,10 +3,10 @@
 const HINT={s:'',t:0};
 function toast(a,b){HINT.s=keyText(b?a+' · '+b:a);HINT.t=b?3.2:2.2;}
 const TIERS=[
-  {name:'Standard',ref:16,slack:45,rate:14,cargo:['Boxed parts','Online orders','Mail sacks','Spare tyres'],col:'#c9c6ff'},
-  {name:'Express',ref:24,slack:20,rate:20,cargo:['Legal documents','Laptop repair','Contract papers','Signed deeds'],col:'#5fe3ff'},
-  {name:'Priority',ref:30,slack:12,rate:31,cargo:['Lab samples (keep cold)','Pharmacy cooler','Blood bank cooler'],col:'#ff5fa8',rep:3},
-  {name:'Fragile',ref:14,slack:60,rate:27,cargo:['Antique clock','Glassware','Wedding cake','Stained glass panel'],col:'#7cf2a0',fragile:true}
+  {name:'Standard',ref:16,slack:45,rate:112,cargo:['Boxed parts','Online orders','Mail sacks','Spare tyres'],col:'#c9c6ff'},
+  {name:'Express',ref:24,slack:20,rate:160,cargo:['Legal documents','Laptop repair','Contract papers','Signed deeds'],col:'#5fe3ff'},
+  {name:'Priority',ref:30,slack:12,rate:248,cargo:['Lab samples (keep cold)','Pharmacy cooler','Blood bank cooler'],col:'#ff5fa8',rep:3},
+  {name:'Fragile',ref:14,slack:60,rate:216,cargo:['Antique clock','Glassware','Wedding cake','Stained glass panel'],col:'#7cf2a0',fragile:true}
 ];
 let board=[],boardLoc=null;
 let menu=[];
@@ -39,13 +39,13 @@ function gameShelf(nv){nv=nv==='yu'||nv==='nv'||nv==='dm'||nv==='tt'?nv:'';
     const own=OWNED.has(id);return{label:g.name,sub:g.desc,price:own?'Owned':'£'+g.price,off:own,why:'Already on your phone',
       act:()=>{if(P.cash<g.price){toast('Not enough cash','£'+g.price+' needed');return;}P.cash-=g.price;ledger(g.name,-g.price);OWNED.add(id);saveOwned();renderGameList();note('Games',g.name+' installed. Ready to play in Games');closeBoard();}};}),nv==='yu'||nv==='dm'||nv==='tt'?{label:'Back',sub:'See everything else',act:nv==='yu'?ykStallMenu:nv==='tt'?thStallMenu:dmStallMenu}:nv?{label:'Just looking',sub:'They don\'t mind',act:closeBoard}:{label:'Back',sub:'See everything else',act:gamesMenu}]);
 }
-/* a fee for turning out, then so much a kilometre, a little more for a good name, and the ferry on top */
-const payFor=(t,d,sea)=>Math.round(d/1000*t.rate*(1+Math.min(P.rep,20)*.03)+15+(sea?40:0));
+/* about what a shift pays for the same time in the saddle (SHIFT_X in shift.js). A fee for turning out, then so much a kilometre, a little more for a good name, and the ferry on top */
+const payFor=(t,d,sea)=>Math.round((d/1000*t.rate*(1+Math.min(P.rep,20)*.03)+120+(sea?600:0))/5)*5;
 /* how far: 'local', 'national' or 'intl'. Left out, it's whichever there is, more often near than far. While you're being shown the ropes you stay in the country */
 function makeJob(l,t,k){const has=k=>!(k==='intl'&&MSG.step>0&&MSG.step<9)&&jobScope(l,k).length>0;if(!k||!has(k)){const r=Math.random(),W_=MSG.step>0&&MSG.step<9?['national','local']:r<.32?['local','national','intl']:r<.76?['national','local','intl']:['intl','national','local'];k=W_.find(has)||'national';}
   const L=jobScope(l,k),dest=pick(L.length?L:towns.filter(x=>x!==l&&!visaBars(x.x,x.z))),d=netDist(l,dest),sea=netSea(l,dest),hill=netHill(l,dest);
-  return{tier:t,dest,from:l,k,d,sea,time:d/t.ref+t.slack*(k==='local'?1.7:1)+(sea?170:0)+hill*.03,pay:payFor(t,d,sea)+Math.round(hill/1000*3)+(k==='intl'?35:k==='local'?22:0),cargo:pick(t.cargo)};}
-const JOBK=[['local','LOCAL','Round the corner'],['national','NATIONAL','Across the country'],['intl','INTERNATIONAL','Over a border, with £35 for the paperwork']];
+  return{tier:t,dest,from:l,k,d,sea,time:d/t.ref+t.slack*(k==='local'?1.7:1)+(sea?480:0)+hill*.03,pay:payFor(t,d,sea)+Math.round(hill/1000*24/5)*5+(k==='intl'?300:k==='local'?180:0),cargo:pick(t.cargo)};}
+const JOBK=[['local','LOCAL','Round the corner'],['national','NATIONAL','Across the country'],['intl','INTERNATIONAL','Over a border, with £300 for the paperwork']];
 function openBoard(l){
   boardLoc=l;boardOpen=true;
   const held=MSG.held&&MSG.held.from===l?MSG.held:null;

@@ -52,7 +52,7 @@ const FERRY_ROADS=[];
 function addFerryEdges(){for(const f of MAPDATA.ferries){const A=WP(f.a.at),B=WP(f.b.at),n=41,len=Math.hypot(B[0]-A[0],B[1]-A[1]),pts=[];
   for(let i=0;i<n;i++)pts.push({x:lerp(A[0],B[0],i/(n-1)),z:lerp(A[1],B[1],i/(n-1)),y:QUAY_H,s:len*i/(n-1),tx:(B[0]-A[0])/len,tz:(B[1]-A[1])/len,lim:15});
   const near=p=>GNODES.reduce((a,b)=>Math.hypot(b.x-p[0],b.z-p[1])<Math.hypot(a.x-p[0],a.z-p[1])?b:a);
-  const r={name:f.name,cls:'ferry',pts,n,len,half:10},e={id:GEDGES.length,r,s0:0,s1:len,a:near(A),b:near(B),len,fwd:true,bwd:true,time:200};r.edges=[e];GEDGES.push(e);e.a.out.push(e);e.b.out.push(e);FERRY_ROADS.push(r);}}
+  const r={name:f.name,cls:'ferry',pts,n,len,half:10},e={id:GEDGES.length,r,s0:0,s1:len,a:near(A),b:near(B),len,fwd:true,bwd:true,time:370};r.edges=[e];GEDGES.push(e);e.a.out.push(e);e.b.out.push(e);FERRY_ROADS.push(r);}}
 addFerryEdges();
 /* index of the sample at or after distance s along a road */
 function roadIndexAt(r,s){let lo=1,hi=r.n-1;while(lo<hi){const m=(lo+hi)>>1;if(r.pts[m].s<s)lo=m+1;else hi=m;}return lo;}

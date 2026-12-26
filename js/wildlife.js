@@ -78,7 +78,7 @@ function updateSea(dt,live){
   const tt=W.hour/.025;
   for(const s of SWIM){const m=s.m,k=s.kind;let x,z,dx,dz,v,y,pitch=0,roll=0,dead=false;
     if(s.boat!==undefined){ /* racing the ferry: most crossings, alongside the bow */
-      const b=BOATS[s.boat],st=boatAt(b,W.hour),n=Math.floor((tt+s.boat*160)/160);if(st.open||hash2(n,s.boat+5)>.7){m.visible=false;s.py=-9;continue;}
+      const b=BOATS[s.boat],st=boatAt(b,W.hour),n=Math.floor((ferryNow(W.hour)+s.boat*FERRY_T.cycle/2)/(FERRY_T.cycle/2));if(st.open||hash2(n,s.boat+5)>.7){m.visible=false;s.py=-9;continue;}
       const e=smooth(.10,.20,st.t)*smooth(.90,.82,st.t);if(e<=.01){m.visible=false;s.py=-9;continue;}
       const dir=st.to===b.B?b.A.dir:b.B.dir,sd=s.slot%2?1:-1;x=st.x+sd*(13.5+(s.slot>1?3.4:0)+Math.sin(tt*.5+s.i)*1.1+(1-e)*70);z=st.z+dir*(23-s.slot*5+Math.sin(tt*.37+s.i*2)*4);dx=-sd*(1-e)*.0;dz=dir;v=16;}
     else{const r=RINGS[k],t=tt-(s.lag||0),q=onRing(r,t,(s.side||0)+(k==='dolphin'?Math.sin(t*.35+s.i)*1.5:0));({x,z,dx,dz,v}=q);
