@@ -134,7 +134,7 @@ function sortOut(){
 const mateNear=(x,z,r)=>{for(const m of COOP.mates.values())if(Math.hypot(m.x-x,m.z-z)<r)return true;return false;};
 /* everyone the cars should mind: you, and anybody riding with you */
 function roadUsers(){const a=[{x:bodyX(),z:bodyZ(),y:P.foot?(FT.y??P.pos.y):P.pos.y,v:P.foot?0:P.v,fx:-Math.sin(P.yaw),fz:-Math.cos(P.yaw),ind:P.foot?0:W.ind,me:true}];
-  if(POL.car){const c=POL.car;a.push({x:c.x,z:c.z,y:c.y,v:c.v||0,fx:-Math.sin(c.yaw),fz:-Math.cos(c.yaw),ind:0,hw:.95,hl:2.4});}
+  if(POL.car){const c=POL.car;a.push({x:c.x,z:c.z,y:c.y,v:c.v||0,fx:-Math.sin(c.yaw),fz:-Math.cos(c.yaw),ind:0,hw:POLV[POLN[c.k||0]].wid/2+.03,hl:POLV[POLN[c.k||0]].len/2+.05});}
   if(RES.car){const c=RES.car;a.push({x:c.x,z:c.z,y:c.y,v:c.v||0,fx:-Math.sin(c.yaw),fz:-Math.cos(c.yaw),ind:0,hw:1.15,hl:4});if(c.out)a.push({x:c.ox,z:c.oz,y:c.y,v:0,fx:0,fz:1,ind:0,hl:.4});}
   for(const m of COOP.mates.values()){const s=m.s;a.push(s.foot?{x:m.fx,z:m.fz,y:m.fy,v:0,fx:0,fz:0}:{x:m.x,z:m.z,y:m.y,v:s.v,fx:-Math.sin(m.yaw),fz:-Math.cos(m.yaw),ind:s.ind});}
   for(const w of XERS)if(w.on)a.push({x:w.x,z:w.z,y:w.y,v:0,fx:0,fz:0,ind:0});   /* somebody crossing: people.js */
