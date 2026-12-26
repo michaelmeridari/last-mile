@@ -21,7 +21,7 @@ function tdHit(e){const p=npHit(e);if(!p)return null;const q=p.i%2;return TDO.hi
 /* called first by the notepad's own mouse and keys. True if it was for this */
 function tdDown(e){const h=!e.button&&tdHit(e);if(!h)return false;TDO.over=null;h[5]();sfx('step-grass',.12);npShow();return true;}
 function tdKey(e){const k=e.key;if(k==='Escape'||gameKey(e)==='k'){e.preventDefault();if(!e.repeat)npAway();}else if(k==='PageDown'||k==='ArrowRight'){e.preventDefault();npGo(NPAD.at+1,1e9);}else if(k==='Tab'){e.preventDefault();if(!e.repeat)npMode('write');}else if(/^[1-9]$/.test(k)){const h=TDO.hits.find(h=>h[6]===+k);if(h){h[5]();npShow();}}}
-addEventListener('pointermove',e=>{if(!NPAD.on||NPAD.mode!=='todo'||dragging)return;const h=e.target===canvas?tdHit(e):null,o=TDO.over;canvas.style.cursor=h?'pointer':'grab';if((h&&h[1]+'|'+h[2]+h[0])!==(o&&o[1]+'|'+o[2]+o[0])){TDO.over=h;npShow();}},true);
+addEventListener('pointermove',e=>{if(!NPAD.on||NPAD.sh||NPAD.mode!=='todo'||dragging)return;const h=e.target===canvas?tdHit(e):null,o=TDO.over;canvas.style.cursor=h?'pointer':'grab';if((h&&h[1]+'|'+h[2]+h[0])!==(o&&o[1]+'|'+o[2]+o[0])){TDO.over=h;npShow();}},true);
 /* it's written again when the list changes, and once a second in case the job has */
 {const f=asgDraw;asgDraw=function(){f();if(NPAD.on&&NPAD.mode==='todo')npShow();};}
 setInterval(()=>{if(!NPAD.on||NPAD.mode!=='todo')return;const j=P.job||COOP.ride&&COOP.ride.job,s=j?[j.cargo,j.at,j.dest&&j.dest.name].join():'';if(s!==TDO.job){TDO.job=s;npShow();}},1000);

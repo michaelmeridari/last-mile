@@ -128,15 +128,21 @@ const lidAt=(a,y,g,T)=>{T=T||LIDT;const w=pkCol(T,1,y)+g,f=pkCol(T,2,y)+g,k=pkCo
 const lidRay=(T,x,q)=>{let a=.02,b=.20;for(let i=0;i<16;i++){const m=(a+b)/2,y=.004+m*Math.sin(q),z=-m*Math.cos(q),w=pkCol(T,1,y),d=pkCol(T,z<0?2:3,y);y<.1495&&w>.001&&(x/w)**2+(z/d)**2<1?a=m:b=m;}return a;};
 const lidAng=(x,z)=>Math.atan2(x,-z);
 /* 1930s motorcyclist's goggles: two round metal cups on leather pads, a screw in the top of each, a chain-thin bridge and a buckled strap */
-function goggles30(p,H,rim){const st=y=>{const r=[];for(let i=0;i<=28;i++){const A=lerp(.62,Math.PI*2-.62,i/28),B=A>Math.PI?Math.PI*2-A:A,Y=y+.022*smooth(1.0,2.4,B);r.push(B<1.15?pkHead(-Math.PI/2+A,Y,.0135):lidAt(A,Math.max(Y,rim(B)+.008+y),.0035));}return r;};
+/* the face under them, in the helmet's own measure: both are let out at the end, and not by the same amount. face: a point on it at x, y, standing off by o.
+   Round the temples it stops following and goes straight, as a frame would. head: the same by angle from the front. No look: a dummy in a shop */
+function gogFit(look){if(!look)return{face:(x,y,o)=>pkFace(x,y,o,.95),head:(A,y,o)=>pkHead(-Math.PI/2+A,y,o+.009)};
+  const K=folkKit().T,f=cbFace(look),S=cbLid(look),at=(A,Y)=>{const r=K.ray(K.HEAD,[0,Y,.006],K.sph(A,0));return cbFaceJS([Math.sin(A)*r,Y,.006-Math.cos(A)*r],f);},up=y=>(y*S[1]-.007)/FHS;
+  return{face:(x,y,o)=>{const tx=clamp(x*S[0]/FHS,-.056,.056),ty=up(y);let A=Math.asin(clamp(tx/.082,-1,1)),Y=ty,q;for(let i=0;i<5;i++){q=at(A,Y);Y+=ty-q[1];A+=(tx-q[0])/.085;}return[x,y,q[2]*FHS/S[2]-o];},
+    head:(A,y,o)=>{const q=at(A,up(y));return[q[0]*FHS/S[0]+Math.sin(A)*o,y,q[2]*FHS/S[2]-Math.cos(A)*o];}};}
+function goggles30(p,H,rim,fit){const st=y=>{const r=[];for(let i=0;i<=28;i++){const A=lerp(.62,Math.PI*2-.62,i/28),B=A>Math.PI?Math.PI*2-A:A,Y=y+.022*smooth(1.0,2.4,B);r.push(B<1.15?fit.head(A,Y,.0045):lidAt(A,Math.max(Y,rim(B)+.008+y),.0035));}return r;};
   pkSheet(p,[st(-.003),st(.013)],H.gog,{open:true});
-  for(const s of[-1,1]){const cx=s*.0325,ring=(r,o)=>{const l=[];for(let i=0;i<=22;i++){const a=-i/22*6.28319;l.push(pkFace(cx+Math.cos(a)*r,.004+Math.sin(a)*r*.96,o,.95));}const m=l.reduce((q,v)=>q+v[2],0)/l.length,f=clamp((o-.004)/.018,0,1);return l.map(q=>[q[0],q[1],lerp(q[2],m,f*.75)]);};
+  for(const s of[-1,1]){const cx=s*.0325,ring=(r,o)=>{const l=[];for(let i=0;i<=22;i++){const a=-i/22*6.28319;l.push(fit.face(cx+Math.cos(a)*r,.004+Math.sin(a)*r*.96,o));}const m=l.reduce((q,v)=>q+v[2],0)/l.length,f=clamp((o-.004)/.018,0,1);return l.map(q=>[q[0],q[1],lerp(q[2],m,f*.75)]);};
     pkSheet(p,[ring(.0300,.001),ring(.0290,.009)],H.gog);pkSheet(p,[ring(.0262,.008),ring(.0262,.020),ring(.0275,.022),ring(.0275,.026),ring(.0238,.027),ring(.0230,.023)],H.gogM);
     p.tone(H.gl);const l=ring(.0232,.0235),c0=l.slice(1).reduce((q,v)=>[q[0]+v[0]/22,q[1]+v[1]/22,q[2]+v[2]/22],[0,0,0]),c=p.v(c0[0],c0[1],c0[2]-.003,0,.1,-1);l.forEach((q,i)=>{p.v(...q,0,.1,-1);if(i)p.i.push(c,c+i,c+i+1);});
-    const t=pkFace(cx,.033,.019,.95);pkTube(p,[t[0],t[1]-.003,t[2]],[t[0],t[1]+.004,t[2]],.0030,.0030,8,H.gogM);
-    const e=pkFace(s*.066,.004,.008,.95);pkTube(p,[e[0],e[1]-.007,e[2]],[e[0],e[1]+.012,e[2]],.0026,.0026,6,H.gogM);}
-  const m=o=>pkFace(o*.0085,.008,.020,.95);pkTube(p,m(-1),m(1),.0022,.0022,6,H.gogM);}
-function helmetGeo(id,col){const H=HELMETS[id],p=new Tint(),K=H.c?H.c:new THREE.Color(col===undefined?BIKE_COL:col),D=new THREE.Color(.030,.033,.042),V=H.v||new THREE.Color(.055,.075,.105),paint=(a,y)=>(H.f&&H.f(a,y,K))||K;
+    const t=fit.face(cx,.033,.019);pkTube(p,[t[0],t[1]-.003,t[2]],[t[0],t[1]+.004,t[2]],.0030,.0030,8,H.gogM);
+    const e=fit.face(s*.066,.004,.008);pkTube(p,[e[0],e[1]-.007,e[2]],[e[0],e[1]+.012,e[2]],.0026,.0026,6,H.gogM);}
+  const m=o=>fit.face(o*.0085,.008,.020);pkTube(p,m(-1),m(1),.0022,.0022,6,H.gogM);}
+function helmetGeo(id,col,look){const H=HELMETS[id],p=new Tint(),K=H.c?H.c:new THREE.Color(col===undefined?BIKE_COL:col),D=new THREE.Color(.030,.033,.042),V=H.v||new THREE.Color(.055,.075,.105),paint=(a,y)=>(H.f&&H.f(a,y,K))||K;
   const n=40,ys=[-.142,-.128,-.115,-.103,...stSteps(-.090,.145,.0145).filter(y=>!(H.ys||[]).some(q=>Math.abs(q-y)<.004)),.139,...(H.ys||[]),.1445,.150].sort((a,b)=>a-b);
   const T=H.shape==='moto'?LIDT.map(r=>r[0]<-.02?[r[0],r[1],r[2]+.020*smooth(-.02,-.07,r[0]),r[3]]:r):LIDT,at=(a,y,g)=>lidAt(a,y,g,T);
   if(H.shape!=='open'){
@@ -152,17 +158,17 @@ function helmetGeo(id,col){const H=HELMETS[id],p=new Tint(),K=H.c?H.c:new THREE.
       for(const flip of[false,true])pkPatch(p,(u,v)=>{const a=u*1.05,q=1-v;return[Math.sin(a)*(.110+.004*q),.090+.001*q-.040*u*u*(1-.35*q),-.112*Math.cos(a)-.110*q*Math.pow(Math.cos(a*1.15),.5)-(flip?.0:.0)+0].map((c,i)=>i===1&&flip?c-.007:c);},12,3,flip?D:H.peak||K,{flip});
       for(const s of[-1,1])p.geo(new THREE.CylinderGeometry(.012,.012,.008,10),C=>C.copy(D),new THREE.Matrix4().makeRotationZ(Math.PI/2).setPosition(s*.121,.052,-.040));}}
   else{ /* open: the rim runs over the brow, down past the ears and round the neck */
-    const rim=A=>pkLin(A,H.half?[[0,.050],[.9,.046],[1.4,.030],[2.2,.010],[3.2,-.004]]:[[0,.058],[.75,.055],[1.12,.030],[1.38,-.045],[1.7,-.078],[2.3,-.096],[3.2,-.108]]),m=14,R=[];
+    const fit=gogFit(look),rim=A=>pkLin(A,H.half?[[0,.050],[.9,.046],[1.4,.030],[2.2,.010],[3.2,-.004]]:[[0,.058],[.75,.055],[1.12,.030],[1.38,-.045],[1.7,-.078],[2.3,-.096],[3.2,-.108]]),m=14,R=[];
     const row=(v,g,drop)=>{const r=[];for(let i=0;i<=n;i++){const t=Math.PI/2+(i%n)/n*Math.PI*2,A=Math.acos(clamp(Math.cos(t),-1,1)),y=lerp(rim(A)-(drop||0),.150,v);r.push(v>=1?[0,.150,0]:lidAt(t,Math.min(.1492,y),g));}return r;};
     for(let j=0;j<=m;j++)R.push(row(1-Math.pow(1-j/m,1.5),0));stPat(p,R,(x,y,z)=>paint(lidAng(x,z),y));
     pkSheet(p,[row(0,-.030,-.006),row(0,-.004,.003),row(0,.0022,.001),row(.05,.0022)],[D,H.trim||D,H.trim||D]);   /* padding and a rolled edge */
     pkSheet(p,[.0,.5,1].map(v=>{const r=[];for(let i=0;i<=20;i++){const t=(i%20)/20*Math.PI*2;r.push([Math.sin(t)*.082*(1-v),lerp(.03,.10,v),-Math.cos(t)*.09*(1-v)]);}return r;}),D);
-    if(H.flap)for(const s of[-1,1]){pkPatch(p,(u,v)=>{const w=.034*(1-.45*(1-v)),q=pkHead(s>0?-.12+u*w*9:Math.PI+.12+u*w*9,lerp(-.100,.022,v),.018);return q;},6,4,H.flap);pkTube(p,[s*.066,-.098,-.010],[0,-.128,-.055],.004,.004,5,H.flap);}
+    if(H.flap)for(const s of[-1,1]){pkPatch(p,(u,v)=>{const w=.034*(1-.45*(1-v)),q=fit.head((s>0?-.12:Math.PI+.12)+u*w*9+Math.PI/2,lerp(-.100,.022,v),.009);return q;},6,4,H.flap);pkTube(p,[s*.066,-.098,-.010],[0,-.128,-.055],.004,.004,5,H.flap);}
     else for(const s of[-1,1])pkTube(p,[s*.080,-.070,-.018],[0,-.124,-.050],.0062,.0062,6,D);
-    if(H.gog30)goggles30(p,H,rim);
+    if(H.gog30)goggles30(p,H,rim,fit);
     else if(H.gog){ /* goggles: a strap round the back, a soft frame, two lenses */
-      const up=H.gogUp?.066:0;pkSheet(p,[-.004,.020].map(y=>{const r=[];for(let i=0;i<=28;i++){const A=lerp(.80,Math.PI*2-.80,i/28),B=A>Math.PI?Math.PI*2-A:A,Y=y+(up?up*smooth(2.4,.6,B):0)+.022*smooth(1.0,2.4,B);r.push(B<1.15&&!up?pkHead(-Math.PI/2+A,Y,.0135):lidAt(A,Math.max(Y,rim(B)+.008+y),.0035));}return r;}),H.gog,{open:true});
-      const F=(x,y,o)=>up?(q=>[q[0],q[1],q[2]])(lidAt(Math.asin(clamp(x/.115,-1,1)),y+up+.022,o-.006)):pkFace(x,y,o,.95);
+      const up=H.gogUp?.066:0;pkSheet(p,[-.004,.020].map(y=>{const r=[];for(let i=0;i<=28;i++){const A=lerp(.80,Math.PI*2-.80,i/28),B=A>Math.PI?Math.PI*2-A:A,Y=y+(up?up*smooth(2.4,.6,B):0)+.022*smooth(1.0,2.4,B);r.push(B<1.15&&!up?fit.head(A,Y,.0045):lidAt(A,Math.max(Y,rim(B)+.008+y),.0035));}return r;}),H.gog,{open:true});
+      const F=(x,y,o)=>up?(q=>[q[0],q[1],q[2]])(lidAt(Math.asin(clamp(x/.115,-1,1)),y+up+.022,o-.006)):fit.face(x,y,o);
       for(const s of[-1,1]){const E=(r,o)=>(a)=>F(s*.0335+Math.cos(a)*r*1.12*(1+.10*Math.cos(a)*s),.004+Math.sin(a)*r*.90,o),rg=(r,o)=>{const l=[];for(let i=0;i<=18;i++)l.push(E(r,o)(-i/18*6.28319));return l;};
         pkSheet(p,[rg(.0340,.002),rg(.0325,.020),rg(.0265,.022),rg(.0240,.017)],[H.gog,H.gogM||H.gog,D]);p.tone(H.gl||V);const c=p.v(...F(s*.0335,.004,.019),0,.1,-1);const l=rg(.0245,.0175);l.forEach((q,i)=>{p.v(...q,0,.1,-1);if(i)p.i.push(c,c+i,c+i+1);});}
       pkPatch(p,(u,v)=>F(u*.010,.004+(v-.5)*.012,.018),2,1,H.gog);}}
@@ -253,7 +259,7 @@ const helmMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x
 let bubbleG=null;
 /* a scarf from the inside: close under your own eyes the top turn would be cut open by the edge of the view, so it lies lower and flatter there */
 let FPGEO=false;function fpScarf(p,k0){for(let i=k0*3;i<p.p.length;i+=3){const y=p.p[i+1];if(y>.36)p.p[i+1]=.36+(y-.36)*.34;}}
-function courierKit(look,col,fp){skinTo(look[12]);const G={};FPGEO=!!fp;for(const k of['upper','fore','thigh','shin','boot','pelvis','torso','mitt'])G[k]=courierGeo(k,look);FPGEO=false;const H=HELMETS[look[4]];G.lid=helmetGeo(look[4],col);
+function courierKit(look,col,fp){skinTo(look[12]);const G={};FPGEO=!!fp;for(const k of['upper','fore','thigh','shin','boot','pelvis','torso','mitt'])G[k]=courierGeo(k,look);FPGEO=false;const H=HELMETS[look[4]];G.lid=helmetGeo(look[4],col,look);
   if(!fp){G.face=headGeo(look,col,look[8]&&!CAPS[look[8]].bare?'cap':'bare');G.shut=headGeo(look,col,'shut');if(H.shape==='open')G.under=headGeo(look,col,'lid');
     else G.under=headGeo(look,col,'tails');G.neck=neckGeo(look);G.sleeve=neckGeo(look,true);}
   /* the lining of your own collar is all you'd see if it were bright, so in first person it's the colour of the neck warmer */
