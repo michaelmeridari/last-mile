@@ -115,6 +115,9 @@ const cbSkinM=m=>{if(m.userData.s)return m.userData.s;const q=m.clone();q.onBefo
 const _cbQ=new THREE.Quaternion(),_cb0=new THREE.Vector3(),_cb1=new THREE.Vector3(),_cb2=new THREE.Vector3(),_cbM=new THREE.Matrix4();
 /* the rider and the walker share one paint, so only whichever's on show has a say in it */
 const cbSeen=c=>{for(let o=c.g;o;o=o.parent)if(!o.visible)return false;return true;};
+/* a skeleton reckoned from where its mesh is, not from the middle of the world: 28 km out the graphics card can't tell one millimetre from the next few, and
+   everybody's jacket shivered. mesh: any one of those hung on it, as long as they all stand in the same place */
+function nearSkel(mesh,sk){const I=new THREE.Matrix4(),M=new THREE.Matrix4();mesh.bindMode='detached';mesh.bindMatrixInverse.identity();sk.update=function(){I.copy(mesh.matrixWorld).invert();const B=this.bones,V=this.boneInverses,A=this.boneMatrices;for(let i=0;i<B.length;i++){M.multiplyMatrices(I,B[i].matrixWorld).multiply(V[i]);M.toArray(A,i*16);}if(this.boneTexture)this.boneTexture.needsUpdate=true;};}
 function cbHang(c){const fa=c.cbF=[new THREE.Object3D(),new THREE.Object3D()];c.g.add(...fa);const b=c.body=new THREE.SkinnedMesh(CB_NOG,courierMat);b.frustumCulled=false;b.userData.k='body';c.g.add(b);
   /* the forearm turns with the elbow and never twists, or the sleeve would wring itself out */
   const up=b.updateMatrixWorld;b.updateMatrixWorld=function(f){for(const i of[0,1]){const u=c.ua[i],w=c.fa[i],l=ARM[1]*w.scale.y;_cb0.set(0,-1,0).applyQuaternion(u.quaternion);_cb1.set(0,-1,0).applyQuaternion(w.quaternion);_cb2.set(0,0,-1).applyQuaternion(u.quaternion).applyQuaternion(_cbQ.setFromUnitVectors(_cb0,_cb1));_ce.copy(w.position);_cb0.copy(_cb1).multiplyScalar(l).add(_ce);layLimb(fa[i],_ce,_cb0,ARM[1],_cb2);fa[i].scale.x=w.scale.x;fa[i].scale.z=w.scale.z;fa[i].updateMatrix();fa[i].matrixWorld.multiplyMatrices(c.g.matrixWorld,fa[i].matrix);}
@@ -123,7 +126,7 @@ function cbHang(c){const fa=c.cbF=[new THREE.Object3D(),new THREE.Object3D()];c.
     /* plaits hang from the head but rest on your back */
     if(this.visible){c.torso.updateMatrix();c.head.updateMatrix();U.uT.value.copy(c.head.matrix).invert().multiply(c.torso.matrix).multiply(CB_HT);}uf.call(this,f);};}}
 const CB_HT=new THREE.Matrix4().makeTranslation(0,.632,-.02);   /* where the head is on the trunk, standing up straight */
-function cbDress(c){const k=c.kit,b=c.body;if(!b)return;b.material=cbSkinM(k.mat);b.bind(new THREE.Skeleton([c.pelvis,c.torso,c.ua[0],c.ua[1],c.cbF[0],c.cbF[1],c.th[0],c.th[1],c.sh[0],c.sh[1]],cbInv(k.look)),_cbM.identity().clone());
+function cbDress(c){const k=c.kit,b=c.body;if(!b)return;b.material=cbSkinM(k.mat);b.bind(new THREE.Skeleton([c.pelvis,c.torso,c.ua[0],c.ua[1],c.cbF[0],c.cbF[1],c.th[0],c.th[1],c.sh[0],c.sh[1]],cbInv(k.look)),_cbM.identity().clone());nearSkel(b,b.skeleton);
   if(c.face){for(const g of[c.face,c.helmet])for(const m of g.children)if(m.userData.k==='face'||m.userData.k==='under')m.material=k.mat;c.shut.geometry=CB_NOG;}}
 /* the skinned mesh as it stands: an ordinary geometry, in the world */
 function cbStill(m){m.updateMatrixWorld(true);m.skeleton.update();const g=new THREE.BufferGeometry(),s=m.geometry.attributes,n=s.position.count,P=new Float32Array(n*3),N=new Float32Array(n*3),v=new THREE.Vector3(),w=new THREE.Vector3(),q=new THREE.Vector3(),B=m.skeleton.bones.map((b,i)=>new THREE.Matrix4().multiplyMatrices(b.matrixWorld,m.skeleton.boneInverses[i])),nm=B.map(b=>new THREE.Matrix3().setFromMatrix4(b));

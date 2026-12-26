@@ -252,7 +252,7 @@ function horseTackMat(pad){let m=hTackMats.get(pad);if(!m){const u={uPad:{value:
 function makeHorse(kind,C,pad){const B=HGEO[kind],J=B.J,g=new THREE.Group(),b={},list=[];g.rotation.order='YXZ';
   const jt=n=>{const s=/[LR]$/.test(n)?n.slice(-1):'',k=s?n.slice(0,-1):n,p=J[k];return s?[p[0]*(s==='L'?-1:1),p[1],p[2]]:p;};
   for(const n of HBONE){const q=b[n]=new THREE.Bone(),p=jt(n),par=HPAR[n],a=par?jt(par):[0,0,0];q.position.set(p[0]-a[0],p[1]-a[1],p[2]-a[2]);q.rotation.order='YXZ';q.userData.r=q.position.clone();if(par)b[par].add(q);else g.add(q);list.push(q);}
-  g.updateMatrixWorld(true);const sk=new THREE.Skeleton(list),M=horseMats(C,B),I=new THREE.Matrix4(),mk=(G,m,sh)=>{const s=new THREE.SkinnedMesh(G,m);s.frustumCulled=false;s.castShadow=sh;g.add(s);s.updateMatrixWorld(true);s.bind(sk,I);return s;};
+  g.updateMatrixWorld(true);const sk=new THREE.Skeleton(list),M=horseMats(C,B),I=new THREE.Matrix4(),mk=(G,m,sh)=>{const s=new THREE.SkinnedMesh(G,m);s.frustumCulled=false;s.castShadow=sh;g.add(s);s.updateMatrixWorld(true);s.bind(sk,I);nearSkel(s,sk);return s;};
   const H={g,b,B,J,M,skin:mk(B.hi,M.coat,true),hair:mk(B.hair,M.hair,false),tack:mk(B.tack,horseTackMat(pad),true),scale:C.size||1,sk,fk:kind==='pony'?1.20:kind==='haf'?1.10:1};H.seat=hmRay(B.S,[0,hmY(1.15,B.o),-.09],[0,1,0],0,.62)[1]+.058;H.tack.visible=false;g.scale.setScalar(H.scale);horseRig(H);return H;}
 
 /* ================= how they go =================
