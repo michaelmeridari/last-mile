@@ -167,6 +167,7 @@ void cpose(inout vec3 p,inout vec3 n){if(iMisc.w<19.5){pose(p,n);return;}
     if(aP.y>3.5&&aP.y<5.5)rx(p,n,vec3(sd*.09*b,.085,.01),clamp(-(hp+kn),-.8,.8));
     float kk=smoothstep(.57,.43,y0);if(kk>0.)rx(p,n,vec3(sd*.09*b,.50,0.),kn*kk);rx(p,n,vec3(sd*.09*b,.92,0.),hp*aW.y);rz(p,n,vec3(sd*.09*b,.92,0.),sd*.06*aW.y);}
   else if(l>8.5){vec3 H=vec3(0.,1.50,.012);rx(p,n,H,-.04-.16*D*E);ry(p,n,H,.22*qs-tw*.5);}
+  if(l<.5&&y0<.94){float u=smoothstep(.94,.70,y0),kn=max(0.,(p.x<0.?1.:-1.)*q)*lk*E;p.z*=1.+.45*E*u;if(p.z<0.)p.z-=(.10*kn+sin(th)*.30)*u;}   /* coats swing clear of knees */
   if(l<4.5||l>8.5){float u=l>.5&&l<8.5?1.:smoothstep(.95,1.35,y0);ry(p,n,vec3(0.),tw*u*E);rx(p,n,vec3(0.,.95,0.),-ln*u);}
   float hi=smoothstep(.08,.92,p.y);p.x+=sway*q*E*hi;p.y-=.84*(1.-cos(th));}
 `;
