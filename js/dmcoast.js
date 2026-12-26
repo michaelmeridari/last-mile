@@ -26,6 +26,9 @@ dmLater(function*(){const R=mulberry(88),L={gozzo:[],fisher:[],yacht:[]},H=[0xff
 const dmBoatM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x222222}),{key:'dmboat'}),_dbO=new THREE.Object3D();
 function dmBoatsRock(all){const x=bodyX(),z=bodyZ(),t=FX.time.value;for(const B of DMCO.boats){const near=Math.hypot(x-38500,z+7430)<1800||Math.hypot(x-41700,z+5000)<1500;B.im.visible=near;if(!near&&!all)continue;const k=B.big?.6:1;B.L.forEach(([bx,bz,r,s],i)=>{const p=s*40;_dbO.position.set(bx,.05+Math.sin(t*1.1+p)*.07*k,bz);_dbO.rotation.set(Math.sin(t*.9+p*1.3)*.022*k,r+Math.sin(t*.23+p)*.03,Math.sin(t*1.25+p*.7)*.045*k);_dbO.updateMatrix();B.im.setMatrixAt(i,_dbO.matrix);});B.im.instanceMatrix.needsUpdate=true;}}
 
+/* the last of the promenade, between the shops and the S2: your feet go by the paving there too, as far as its edge (the ground under it is lower) */
+const DMFRONT={L:null,y:0};
+{const f=surfaceH;surfaceH=function(x,z,y){const h=f(x,z,y),L=DMFRONT.L;if(!L||z>-7551.9||z<-7720||x<37951||x>39149||h>DMFRONT.y||y!==undefined&&y<DMFRONT.y-6)return h;let i=1;while(i<L.length-1&&L[i][0]<x)i++;const a=L[i-1],b=L[i];return z>=lerp(a[1],b[1],(x-a[0])/((b[0]-a[0])||1))?DMFRONT.y:h;};}
 /* a quay: its face, its coping, its paving, rings and bollards. x0..x1 along z0 (the water's side), back to z1 */
 function dmQuay(b,x0,x1,z0,z1,y,sides){const W=0xb8a888,F=(A,E)=>DMK.face(b,A,E,-5,y-.02,W,6,.4);F([x0,z0],[x1,z0]);if(sides){F([x0,z1],[x0,z0]);F([x1,z0],[x1,z1]);}DMK.box(b,x0-.1,y-.3,z0-.8,x1+.1,y+.06,z0+.14,0xd8ccb0);
   for(let x=x0+6;x<x1-2;x+=12){b.tube([x,y,z0-1.3],[x,y+.42,z0-1.3],.17,.13,8,0x2c3034);b.tube([x,y+.42,z0-1.3],[x,y+.54,z0-1.3],.23,.21,8,0x2c3034,true);}
@@ -36,6 +39,7 @@ dmLater(function*(){const S=DMSITES.harbour,y=S.y+.035,cx=38550,cz=-7520,s2=DMRO
   /* the promenade: paving from the water back to the road */
   dmQuay(b,37950-cx,39150-cx,-7440-cz,-7600-cz,y,true);{   /* in strips, and none of it under the gardens or the car park: laid on top of each other they'd flicker from far off */
     const edge=x=>{let q=null;for(const p of s2.pts){if(q&&(q.x-x)*(p.x-x)<=0&&Math.abs(p.z+7600)<90)return lerp(q.z,p.z,(x-q.x)/((p.x-q.x)||1))+(p.tx>0?1:-1)*p.tx*(s2.half+.6);q=p;}return-7590;},cut=[...new Set([...DMGARD.flat(),38716,38872,37950,39150,...Array.from({length:49},(_,i)=>37950+i*25)])].sort((a,b)=>a-b),S_=(x0,x1,za,zb,zc,zd,c)=>{const A=[x0-cx,y,za-cz],B=[x1-cx,y,zb-cz],C=[x1-cx,y,zc-cz],D=[x0-cx,y,zd-cz];b.quad(A,B,C,D,c,[A,B,C,D].map(v=>[v[0],v[2],7,0]));};
+    DMFRONT.L=cut.map(x=>[x,edge(x)]);DMFRONT.y=y;
     for(let i=1;i<cut.length;i++){const x0=cut[i-1],x1=cut[i],m=(x0+x1)/2,g=DMGARD.some(g=>m>g[0]&&m<g[1]),k=m>38716&&m<38872;S_(x0,x1,-7440.6,-7440.6,-7450,-7450,0xc9b088);S_(x0,x1,-7450,-7450,-7488,-7488,0xdccfb0);if(!g&&!k)S_(x0,x1,-7488,-7488,-7552,-7552,0xd2c4a2);else if(g){S_(x0,x1,-7488,-7488,-7494,-7494,0xa88f6a);S_(x0,x1,-7548,-7548,-7552,-7552,0xa88f6a);}S_(x0,x1,-7552,-7552,edge(x1),edge(x0),0xd2c4a2);}}
   dmStatic(b,cx,cz,0,0,3500);yield;
   {const p=new GB(true);p.m=null;DMPIERS.forEach(([x0,x1,z0,z1,h],i)=>{if(i<4)dmPierMesh(p,x0-cx,x1-cx,z0-cz,z1-cz,h,i!==3);});

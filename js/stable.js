@@ -41,7 +41,13 @@ function bikeCard(k,back){const own=FLT.own.includes(k),B=FLEET[k],t=own?tuneOf(
   F.append(mk('div','y',me?'':'The white line is the bike you\'re on now'));G.append(l,F);J.append(G);const R=mk('div','bkb'),g=mk('button','go',own?me?'You\'re on it':'Ride this one':skint?'£'+B.p.toLocaleString('en-GB')+': not enough cash':'Buy it, £'+B.p.toLocaleString('en-GB'));g.type='button';g.disabled=own?me:skint;g.onclick=go;R.append(g);const x=mk('button','',back?'Back':'Close');x.type='button';x.onclick=back||(()=>closeBoard());R.append(x);J.append(R);if(!g.disabled)g.focus({preventScroll:true});}
 /* a spare bay in the shop's parking, for when your own bike's somewhere else */
 function shopBay(){const s=P.inside&&P.inside.type==='bikes'?P.inside:SHELLS.find(q=>q.type==='bikes'),c=COURTS.find(c=>c.kind==='bikes'&&c.s.x===s.x&&c.s.z===s.z);if(!c)return{x:s.fx+s.ox*2,z:s.fz+s.oz*2,y:s.y,yaw:Math.atan2(-s.ox,-s.oz)};const q=c.s;for(const n of[0,1,2,3]){const u=c.sd*(12.2+n*2.1),x=q.x+q.oz*u+q.ox*.9,z=q.z-q.ox*u+q.oz*.9;if(!mateNear(x,z,1.6)||n===3)return{x,z,y:s.y,yaw:Math.atan2(-q.ox,-q.oz)};}}
-function swapTo(k){const in_=P.inside&&P.inside.type==='bikes',far=in_&&Math.hypot(P.pos.x-P.inside.x,P.pos.z-P.inside.z)>55;takeBike(k,far?shopBay():null);}
+/* a bike left indoors, in a shop you rode into: where it goes when you wheel it out. The shop it's in, or null */
+const bikeIndoors=()=>AB.bike<0?shellAt(P.pos.x,P.pos.z):null;
+function shopFront(s){const c=COURTS.find(c=>c.s.x===s.x&&c.s.z===s.z),x=c?c.cx+s.ox*2:s.fx+s.ox*3,z=c?c.cz+s.oz*2:s.fz+s.oz*3;return s.type==='bikes'&&P.inside===s?shopBay():{x,z,y:s.y,yaw:Math.atan2(-s.ox,-s.oz)};}
+/* B, when the bike's in there with you, or just the other side of the wall */
+function wheelOut(){const s=bikeIndoors();if(!s||!P.foot||P.inside&&P.inside!==s||!P.inside&&Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)>9)return false;
+  const b=shopFront(s);blackout(()=>{P.pos.set(b.x,surfaceH(b.x,b.z,b.y),b.z);P.yaw=b.yaw;P.v=P.rev=P.revHold=P.steer=P.lean=0;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw,nx:b.x,nz:b.z,nyaw:b.yaw,t:.7});P.inside=null;FT.x=b.x+Math.cos(b.yaw)*1.4;FT.z=b.z-Math.sin(b.yaw)*1.4;FT.y=undefined;FT.stair=FT.lx=FT.lz=undefined;FT.yaw=b.yaw;FT.pitch=0;lookYaw=lookPitch=0;trafficFill=true;sfx('step-wood',.8);note('Bike','You wheel it out through the door');});return true;}
+function swapTo(k){const w=bikeIndoors();if(w){takeBike(k,shopFront(w));return;}const in_=P.inside&&P.inside.type==='bikes',far=in_&&Math.hypot(P.pos.x-P.inside.x,P.pos.z-P.inside.z)>55;takeBike(k,far?shopBay():null);}
 function boughtMenu(k){openMenu('She\'s yours',[{label:'Ride it now',sub:'We\'ll look after the '+bikeName(FLT.on),act:()=>swapTo(k)},{label:'Leave it here for now',sub:'You can swap here, at any garage, in any car park, or at home',act:()=>closeBoard()}]);}
 
 /* ---- the ones you own ---- */
@@ -61,7 +67,7 @@ function bikeYard(){const t=performance.now();if(t>_byT){_byT=t+200;const a=bike
 /* your own tools: only the parts to pay for */
 function homeBikes(){const d=P.dmg,c=ofParts(),L=[];if(d>=5)L.push({label:'Mend it yourself',sub:dmgWord()+'. Your own tools, and half an hour with the radio on',price:c?'£'+c+' parts':'Free',off:P.cash<c,why:'You can\'t cover the parts',act:()=>{closeBoard();if(c){P.cash-=c;ledger('Parts, fitted at home',-c);}blackout(()=>{P.dmg=0;W.hour+=.5;if(W.hour>=24){W.hour-=24;W.day++;}sfx('step-wood',.8);note('Bike',bikeName(FLT.on)+' is as good as new'+(c?'. £'+c+' in parts':''));});}});
   if(FLT.own.length>1)L.push({label:'Your bikes',sub:'Put this one away and take another',price:'Free',act:()=>myBikesMenu(d>=5?homeBikes:undefined)});if(d<5)return myBikesMenu();openMenu('At home with the bike',L);}
-function bikesPrompt(pr){if(P.inside&&P.inside.type==='bikes'){const s=roomSpot();return s==='desk'?'E: Talk about motorcycles':s?'E: '+(FLT.own.includes(s)?'Your ':'Look at the ')+bikeName(s):pr;}
+function bikesPrompt(pr){if(P.inside&&P.inside.type==='bikes'){const s=roomSpot(),q=s==='desk'?'E: Talk about motorcycles':s?'E: '+(FLT.own.includes(s)?'Your ':'Look at the ')+bikeName(s):'';return q?(pr.startsWith('B: Wheel')?pr.split('  ·  ')[0]+'  ·  ':'')+q:pr;}
   _byP=false;if(!P.foot||P.job&&P.job.at==='hand'||!bikeYard())return pr;
   /* in your own garage the doors are within reach as well: it's the bike if that's what you're looking at */
   if(/E: |Hold /.test(pr)){const dx=P.pos.x-FT.x,dz=P.pos.z-FT.z,l=Math.hypot(dx,dz)||1;if(!/E: (Shut|Open) the .*doors/.test(pr)||(-Math.sin(FT.yaw)*dx-Math.cos(FT.yaw)*dz)/l<.6)return pr;pr=pr.split('  ·  ').filter(q=>!/^E:/.test(q)).join('  ·  ');}
@@ -69,7 +75,12 @@ function bikesPrompt(pr){if(P.inside&&P.inside.type==='bikes'){const s=roomSpot(
 function bikesUse(){if(P.inside&&P.inside.type==='bikes'){const s=roomSpot();if(!s)return false;if(s==='desk')shopMenu();else bikeCard(s);return true;}if(!_byP||!P.foot||P.job&&P.job.at==='hand'||!bikeYard())return false;_byV==='home'?homeBikes():myBikesMenu();return true;}
 const bikesPhone=()=>'<div class="row"><b>'+bikeName(FLT.on)+'</b><span class="dim">'+(FLEET[FLT.on].yr||'')+'</span></div>'+(FLT.own.length>1?'<div class="dim" style="margin-top:4px">'+(FLT.own.length-1)+' more put away: swap in any car park, at a garage or at home</div>':'<div class="dim" style="margin-top:4px">There\'s a motorcycle shop in '+(ykHere()?'Lanshu, at the garage':landOf(bodyX(),bodyZ())==='altanuur'?'Varnholt, and one in Lanshu':thHere()?'Halumeca, at the garage':dmHere()?'Portamare':nvHere()?'Varnholt':'Aldbury')+'</div>')+nvPhone()+dmPhone();
 /* Maud mentions the shop once you could afford something in it */
-let _bkT=6;function updateBikes(dt,live){shopFloor(dt);nvTick(dt,live);dmFitTick(dt,live);if(!live||(_bkT-=dt)>0)return;_bkT=4;if(MSG.told.bikes||MSG.step!==9||!P.done||P.job||FLT.own.length>1||P.cash<FLEET[1].p||P.inside)return;const s=SHELLS.find(s=>s.type==='bikes');if(!s)return;told('bikes');
+let _bkT=6;
+/* lamps on the bike when it's indoors after dark. The paint reads BIKELIT; the plainer parts glow by their own colour, and go back when it's out again */
+let _bgV=-1,_bgB=null;
+function bikeGlow(){const s=bikeIndoors(),v=s?Math.round(FX.night.value*20)/20:0;BIKELIT.uBIn.value=v;if(s)BIKELIT.uBAt.value.set(s.x,s.z);if(!OWNBIKE||v===_bgV&&_bgB===OWNBIKE.pk)return;_bgV=v;_bgB=OWNBIKE.pk;
+  for(const q of[OWNBIKE.pk,OWNBIKE.fp])q.g.traverse(o=>{if(o.isMesh)for(const m of[].concat(o.material)){if(!m.isMeshLambertMaterial||!m.emissive||m.vertexColors)continue;const u=m.userData;if(!u.em0)u.em0=m.emissive.clone();m.emissive.copy(u.em0);if(v&&u.em0.getHex()===0)m.emissive.copy(m.color).multiplyScalar(v*(m.map?.2:.55));}});}
+function updateBikes(dt,live){bikeGlow();shopFloor(dt);nvTick(dt,live);dmFitTick(dt,live);if(!live||(_bkT-=dt)>0)return;_bkT=4;if(MSG.told.bikes||MSG.step!==9||!P.done||P.job||FLT.own.length>1||P.cash<FLEET[1].p||P.inside)return;const s=SHELLS.find(s=>s.type==='bikes');if(!s)return;told('bikes');
   tell('dispatch',['You\'ve done well for yourself. If you fancy something with a bit more character, there\'s a motorcycle shop in Aldbury, Sprocket & Daughter. Lovely old things, mostly, and you keep the bike you\'ve got.'],[['Put it on my GPS',()=>{const p=placeList().find(q=>q.k==='bikes');if(p)MSG.way=p.way;tell('dispatch',['Done. Don\'t let him start you on carburettors.']);},'bikes'],['I like the one I\'ve got',null,'bikes']]);}
 
 /* ---- your mate's: a new one only when they change ---- */

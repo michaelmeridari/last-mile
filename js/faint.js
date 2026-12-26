@@ -122,7 +122,10 @@ function fntFall(dt,live){if(!live||dt<=0)return;const o=P.foot?FT:P.pos,x=o.x,z
   if(FNT.air>FNFALL+(P.foot?0:3)){FNT.air=0;if(!P.foot&&faint('fall'))bikeHurt(24);else faint('fall');}}
 /* what you hear when you come round */
 function fntNews(F){if(F.home){tell('dispatch',FNHOME[F.why].concat(F.job?['Your parcel\'s on the bike. Late is better than flat.']:[]),null,true);note('Hospital','They looked in on you. No charge: we pay our taxes');return;}
-  const T=HSPSAY[F.H.k];fntSay(T.nurse,fntPick(T[F.why]));fntSay(T.nurse,fntPick(F.job&&Math.random()<.75?T.parcel:Math.random()<.35?T.bike:T.gen));note('Hospital',F.H.name+'. Your bike\'s in the bay outside. No charge: we pay our taxes');}
+  const T=HSPSAY[F.H.k];fntSay(T.nurse,fntPick(T[F.why]));fntSay(T.nurse,fntPick(F.job&&Math.random()<.75?T.parcel:Math.random()<.35?T.bike:T.gen));note('Hospital',F.H.name+'. Your bike\'s in the bay outside. No charge: we pay our taxes');
+  tell('dispatch',[FNBED[F.why]+' You\'re in bed at '+F.H.name+(landOf(F.H.x,F.H.z)!=='aldmoor'?', in '+LANDS[F.H.k].name:'')+'.','Your bike\'s in the bay outside'+(F.job?', and your parcel\'s safe. Late is better than flat.':'. Get up when you\'re ready, there\'s no rush.')],null,true);}
+/* and the same from us, on the phone, for whoever missed what the nurse said */
+const FNBED={cold:'You froze right through and went over. Somebody found you in time.',hit:'You were run over. Something with wheels, while you were on foot.',crash:'You rode into something that wasn\'t going anywhere, and it won.',fall:'You fell a long way, and the ground was at the bottom of it.'};
 /* your mates' news */
 {const f=myState;myState=function(){const s=f();s.FN=FNT.tx;return s;};}
 function fntHeard(){for(const[id,s]of COOP.peers){const v=s.raw&&s.raw.FN;if(!Number.isInteger(v)||v<100||v>999){if(FNT.seen.has(id)&&!FNT.on)FNT.seen.delete(id);continue;}if(FNT.seen.get(id)===v)continue;FNT.seen.set(id,v);if(!started)continue;

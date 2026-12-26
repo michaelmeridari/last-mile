@@ -39,7 +39,7 @@ function thHallTop(H,g){const{HW,HD}=TH,p=new GB(true),T=6.9,sd=.3318,Z=HD+3.25;
   for(const s of[-1,1]){const x=s*4.6;TTK.box(p,x-1.5,.0,HD+.16,x+1.5,.46,HD+.62,0xb98458,1,.2);for(const u of[-1,0,1])p.seat(x+u*.95,HD+.36,Math.PI,.48,true);thJar(p,s*7.25,0,HD+.65,1.25,s>0?0x1f7f7c:0xb4582f);thJar(p,s*6.5,0,HD+.5,.8,s>0?0xb4582f:0x2c3f8f);addRect(...hallW(H,x,HD+.39),1.5,.24,H.rot);addCirc(...hallW(H,s*7.0,HD+.6),.55);}
   const m=new THREE.Mesh(p.build(),ttMat);m.castShadow=m.receiveShadow=true;g.add(m);m.updateMatrixWorld(true);
   const q=[],m2=new THREE.Mesh(new THREE.PlaneGeometry(7.2,.86),ttBoard([['HALUMECA TOWN HALL','',.62]],7.2,.86));m2.position.set(0,3.42,Z+.22);g.add(m2);m2.material.userData.hall=1;hallClock(g,.98,0,5.95,HD+.19,0,1);
-  {const b=new HallGB();for(const s of[-1,1])hallMast(b,s*9.4,-.6,8.6,HD+4.4,LANDS.tortanya.flag,2.1,1.2);const k=new THREE.Mesh(b.build(),hallMat);g.add(k);for(const s of[-1,1])addCirc(...hallW(H,s*9.4,HD+4.4),.12);}g.updateMatrixWorld(true);
+  {const b=new HallGB();for(const s of[-1,1])hallMast(b,s*9.4,-.6,8.6,HD+4.4,'tortanya',2.1,1.2,g);const k=new THREE.Mesh(b.build(),hallMat);g.add(k);for(const s of[-1,1])addCirc(...hallW(H,s*9.4,HD+4.4),.12);}g.updateMatrixWorld(true);
   for(const o of m.geometry.seats||[]){const[x,y,z,a,op]=o,[X,Zz]=hallW(H,x,z);SEATS.push({x:X,y:H.y+y-.475,z:Zz,yaw:a+H.rot,open:op});}}
 
 /* inside: what's on the walls instead of mayors */

@@ -192,6 +192,7 @@ function frame(now){
   if(live&&P.inside){const sp=roomSpot(),t=P.inside.type;pr=t==='hotel'?hotelPrompt(sp):t==='club'?clubPrompt(sp):t==='track'?trackPrompt(sp):sp==='counter'?(t==='cafe'?'E: Order at the counter':t==='games'?'E: Browse games':t==='garage'?'E: Talk to the mechanic':t==='bank'?'E: Speak to the bank':t==='embassy'?(visaOk()?'E: Speak to the clerk':'E: Ask about a visa'):(P.job&&P.job.at==='shelf'&&P.job.dest===P.inside.loc?'E: Tell them it\'s delivered':P.job?'E: Ask at the desk':'E: See the job board')):'';}
   if(live&&P.inside&&P.inside.type==='mall')pr=mallPrompt(mallSpot());
   if(live&&(HM.cur||HM.spot))pr=homePrompt();
+  if(live&&P.foot&&P.inside&&bikeIndoors()===P.inside)pr='B: Wheel the bike outside'+(pr?'  ·  '+pr:'');
   if(live&&P.job){const c=cargoSpot();if(c)pr=cargoPrompt(c)+(c==='lift'?'  ·  B: Get on the bike':'');}
   pr=supPrompt(pr,live);
   if(live&&aboard()>=0)pr=ferryPrompt()||pr;

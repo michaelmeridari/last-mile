@@ -50,10 +50,10 @@ function hallClock(g,r,x,y,z,ry,st){const t=canTex(256,256,c=>{const F=['#f7f3e6
   const hand=(l,w,d)=>{const h=new THREE.Mesh(new THREE.BoxGeometry(w,l,.012),new THREE.MeshBasicMaterial({color:st===2?0x173e6c:0x1a1c22}));h.geometry.translate(0,l*.4,0);h.position.z=d;q.add(h);return h;};
   const a=hand(r*.62,r*.09,.03),b=hand(r*.92,r*.06,.05);q.position.set(x,y,z);q.rotation.y=ry||0;g.add(q);HALL_CLOCKS.push([a,b,m]);return q;}
 /* a flag in soft folds on a slanting pole: from a to b, cols from the pole's tip inward */
-function hallFlag(p,a,b,cols,D){p.st(0);p.tube(a,b,.05,.035,7,0xf0ece0);p.tube(b,[b[0],b[1]+.11,b[2]+.08],.08,.08,7,0xd8b040,true);const at=t=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
-  flagCloth(p,cols,(u,v)=>{const P=at(.98-v*.64),d=u*D;return[P[0]+.12*Math.sin(v*18)*u+.03*d,P[1]-d,P[2]-.05*d];},i=>i%2?.93:1);}
+function hallFlag(p,a,b,cols,D,g){p.st(0);p.tube(a,b,.05,.035,7,0xf0ece0);p.tube(b,[b[0],b[1]+.11,b[2]+.08],.08,.08,7,0xd8b040,true);const at=t=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+  flagFly(g,cols,(u,v)=>{const P=at(.98-v*.64),d=u*D;return[P[0]+.03*d,P[1]-d,P[2]-.05*d];},.7);}
 /* one flying from a mast, out along +x */
-function hallMast(p,x,y0,y1,z,cols,L,H){p.st(0);p.tube([x,y0,z],[x,y1,z],.07,.045,8,0xf0ece0);p.tube([x,y1,z],[x,y1+.14,z],.09,.09,8,0xd8b040,true);flagCloth(p,cols,(u,v)=>[x+.06+u*L,y1-.15-v*H-.15*u*u,z+.12*Math.sin(u*9.6)*Math.min(1,u*4)],i=>i%2?.93:1);}
+function hallMast(p,x,y0,y1,z,cols,L,H,g){p.st(0);p.tube([x,y0,z],[x,y1,z],.07,.045,8,0xf0ece0);p.tube([x,y1,z],[x,y1+.14,z],.09,.09,8,0xd8b040,true);flagFly(g,cols,(u,v)=>[x+.06+u*L,y1-.15-v*H-.15*u*u,z]);}
 const hallLit=(t,k)=>{const m=new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:k||.3});m.userData.hall=1;return m;};
 function hallWords(g,t,x,y,z,w,h,o){o=o||{};const W=1024,Hh=Math.round(W*h/w),m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),hallLit(canTex(W,Hh,(c,a,b)=>{c.fillStyle=o.bg;c.fillRect(0,0,a,b);if(o.ed){c.strokeStyle=o.ed;c.lineWidth=b*.05;c.strokeRect(b*.08,b*.08,a-b*.16,b*.84);}c.fillStyle=o.fg;c.textAlign='center';c.textBaseline='middle';let s=b*(o.k||.66);const f=o.f||'700 #px Georgia, serif';try{c.letterSpacing=(o.ls||0)+'px';}catch(_){}do c.font=f.replace('#',Math.round(s));while(c.measureText(t).width>a*.92&&(s-=2)>10);c.fillText(t,a/2,b*.54);})));m.position.set(x,y,z);m.rotation.y=o.ry||0;g.add(m);HALL_CLOCKS.push([null,null,m.material]);return m;}
 /* the walls: front with its door and four windows, plain sides and back. T: how high, wc: colour, st: what of */
@@ -102,7 +102,7 @@ const HALLFRONT={
    /* lanterns, bay trees, a flag from the balcony that isn't there */
    for(const s of[-1,1]){p.bx(s*2.6-.03,s*2.6+.03,2.5,2.56,HD,HD+.4,0x22262a);p.bx(s*2.6-.17,s*2.6+.17,2.44,2.5,HD+.2,HD+.54,0x22262a);p.bx(s*2.6-.13,s*2.6+.13,1.96,2.0,HD+.24,HD+.5,0x22262a);l.bx(s*2.6-.11,s*2.6+.11,2.0,2.44,HD+.26,HD+.48,0xffffff);
     const x=s*3.72,z=HD+2.7;p.tube([x,0,z],[x,.55,z],.30,.38,8,0x2f3a44);p.tube([x,.5,z],[x,.52,z],.36,.36,8,0x3a2c22,true);p.turn(x,z,[[.5,.05],[1.35,.05]],6,0x5a4030);for(const[y,r]of[[1.62,.46],[2.25,.32]])p.geo(new THREE.SphereGeometry(r,12,9),C=>C.setRGB(.17,.30+.05*Math.sin(p.k*7.7),.15),new THREE.Matrix4().setPosition(x,y,z));addCirc(...hallW(H,x,z),.42);}
-   hallMast(p,0,ap+.1,ap+3.3,Z+.1,'aldmoor',2.0,1.15);}},
+   hallMast(p,0,ap+.1,ap+3.3,Z+.1,'aldmoor',2.0,1.15,g);}},
 
  norvale(H,g,p,W,l){const{HW,HD,WX,WW,W0,W1,DW,DH}=TH,OC=0xe9cb92,WD=0x6a4128,WD2=0x8a5a34,DK=0x4a2c1a,ST=0xb8b0a2,RF=0x74402f,T=6.9,PK=.86,RY=T+(HW)*PK;
   hallSteps(p,H,0xb8b0a2,0xa8a092);hallShell(p,T,OC,3,H);
@@ -139,7 +139,7 @@ const HALLFRONT={
    p.st(5);p.bx(-X,X,Y+.70,Y+.98,Z+.02,Z+.30,WD);p.st(0);{const r=mulberry(41);for(let i=0;i<78;i++){const x=-X+.1+i*(X*2-.2)/77,dn=r()*.34;p.cbox(x,Y+1.06-dn*.9+r()*.08,Z+.18+dn*.42,.17,.16,.17,[0xc8322a,0xe04a48,0x4c6a34,0xd83a5a,0x5a7a3a][i%5],true);}}
    /* the balcony's own door, and the flag */
    for(const x of[-1.35,0,1.35]){W.quad([x-.52,Y+.24,HD+.05],[x+.52,Y+.24,HD+.05],[x+.52,Y+2.45,HD+.05],[x-.52,Y+2.45,HD+.05],0xffffff);for(const s of[-1,1])p.cbox(x+s*.52,Y+1.34,HD+.07,.12,2.3,.14,WD,true);p.cbox(x,Y+2.48,HD+.07,1.2,.14,.16,WD,true);p.cbox(x,Y+1.34,HD+.07,.05,2.2,.1,WD,true);p.cbox(x,Y+1.7,HD+.07,1.0,.05,.1,WD,true);p.cbox(x,Y+.5,HD+.075,1.0,.5,.08,WD2,true);}
-   for(const s of[-1,1])hallFlag(p,[s*3.4,Y+1.05,Z],[s*3.6,Y+3.4,Z+1.9],'norvale',1.7);}
+   for(const s of[-1,1])hallFlag(p,[s*3.4,Y+1.05,Z],[s*3.6,Y+3.4,Z+1.9],'norvale',1.7,g);}
   /* the door's frame and its lanterns */
   p.st(5);for(const s of[-1,1])p.bx(s*1.12,s*1.42,0,3.1,HD,HD+.14,WD);p.bx(-1.42,1.42,2.97,3.25,HD,HD+.16,WD);p.st(0);for(const s of[-1,1]){const x=s*2.35;p.bx(x-.04,x+.04,2.6,2.66,HD,HD+.36,0x24282c);p.tube([x,2.62,HD+.36],[x,2.42,HD+.36],.02,.17,4,0x24282c);p.tube([x,1.96,HD+.36],[x,1.90,HD+.36],.14,.05,4,0x24282c,true);l.bx(x-.10,x+.10,1.96,2.42,HD+.26,HD+.46,0xffffff);}
   /* a bench each side in the sun, and a spruce in a tub */
@@ -185,7 +185,7 @@ const HALLFRONT={
    const t=y+2.75+Rd*1.07;p.turn(0,z,[[t-.1,.55],[t+.25,.5],[t+.3,.62],[t+.42,.62]],12,CR);for(let i=0;i<6;i++){const a=i/6*6.2832;p.turn(Math.sin(a)*.40,z+Math.cos(a)*.40,[[t+.4,.06],[t+1.3,.06]],5,WH);}p.turn(0,z,[[t+1.3,.60],[t+1.42,.60]],12,CR);p.turn(0,z,[[t+1.42,.52],[t+1.7,.44],[t+1.95,.2],[t+2.1,.05]],12,BL);p.geo(new THREE.SphereGeometry(.15,10,8),0xe0b84a,new THREE.Matrix4().setPosition(0,t+2.2,z));p.tube([0,t+2.3,z],[0,t+3.0,z],.025,.02,5,0xe0b84a);}
   /* over the middle arch, in tiles; and the flags */
   hallWords(g,'MUNICIPIO DI PORTAMARE',0,4.86,Z+.18,6.2,.40,{bg:'#fdfaf0',fg:'#1f5f96',ed:'#2f6fb0',ls:8,k:.58});p.st(0);p.bx(-3.15,3.15,4.63,5.09,Z,Z+.17,CR);
-  for(const s of[-1,1])hallFlag(p,[s*2.05,5.95,Z],[s*2.15,8.3,Z+1.9],'dalmalio',1.7);
+  for(const s of[-1,1])hallFlag(p,[s*2.05,5.95,Z],[s*2.15,8.3,Z+1.9],'dalmalio',1.7,g);
   /* painted tiles either side of the door: what the town's for, and what it's really for */
   for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.35,1.9),hallLit(canTex(420,592,(c,w,h)=>azulejo(c,w,h,s)),.12));m.position.set(s*2.15,1.75,HD+.05);g.add(m);p.bx(s*2.15-.74,s*2.15+.74,.74,.80,HD,HD+.10,TC);p.bx(s*2.15-.74,s*2.15+.74,2.70,2.76,HD,HD+.10,TC);}
   p.bx(-1.42,-1.12,0,3.1,HD,HD+.12,0xe6d2a8);p.bx(1.12,1.42,0,3.1,HD,HD+.12,0xe6d2a8);p.bx(-1.42,1.42,2.97,3.25,HD,HD+.14,0xe6d2a8);}};

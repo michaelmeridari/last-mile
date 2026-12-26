@@ -14,8 +14,12 @@ const DMHOMES=[
   {k:'dmtrullo',b:'dmtrullo',lv:0,dm:1,name:'Trullo Mezzaluna',where:'Oliveto',price:9800,wall:0,about:'Three stone cones among the olives, with an oil press, two donkeys and some hens who think they own it'},
   {k:'dmwhite',b:'dmwhite',lv:0,dm:1,name:'Casa Celeste',where:'Rocca Bianca',price:12800,wall:0,about:'White walls, blue doors and a roof you\'ll live on from April to October'},
   {k:'dmvilla',b:'dmvilla',lv:0,dm:1,name:'Villa Ginestra',where:'Capo Lanterna',price:26000,wall:0,about:'On the edge of the cliff, with arches, a bed under muslin, and a pool that seems to pour straight into the sea'}];
+/* two more, in Castelvento, which came later: they join the end of HOMES by themselves. The houses are in js/dmcastle.js */
+const DMCHOMES=[
+  {k:'dmcasta',b:'dmcasta',lv:0,dm:1,name:'Casa Sopravento',where:'Castelvento',price:5200,wall:0,about:'A small flat up the stairs over the Caffè Sottovento. The castle\'s out of the back window and breakfast is out of the front one'},
+  {k:'dmcastb',b:'dmcastb',lv:0,dm:1,name:'Casa della Vasaia',where:'Castelvento',price:4900,wall:2,about:'A small flat over the potter\'s, two doors from the castle. It comes with all her seconds, which is most of them'}];
 /* every building here, by number. Only ever add to the end */
-const DMLK=['dmflat','dmtrullo','dmwhite','dmvilla','dminn','dmgal','dmmoto'];
+const DMLK=['dmflat','dmtrullo','dmwhite','dmvilla','dminn','dmgal','dmmoto','dmcasta','dmcastb'];
 const DMHOUSE={};
 /* name, middle, which way the front looks, height, where the front gate is, where the bike goes, how big it is (half sizes, for keeping things off) */
 for(const[k,name,x,z,ox,oz,y,front,shed,hw,hd]of[
@@ -25,7 +29,9 @@ for(const[k,name,x,z,ox,oz,y,front,shed,hw,hd]of[
   ['dmvilla','Villa Ginestra',36134,-4400,1,0,51,[36101,-4400],[10.4,14.8,-14.2,-8.4],15,14],
   ['dminn','The Rondine',39010,-7528,0,1,3.4,[39010,-7552],null,15,12],
   ['dmgal','Galleria del Porto',38491,-7525,0,1,3.4,[38491,-7551],null,15,11],
-  ['dmmoto','Moto Marina',38668,-7527,0,-1,3.4,[38668,-7551],null,11,9]])DMHOUSE[k]={k,name,x,z,ox,oz,rx:oz,rz:-ox,y,front:{x:front[0],z:front[1]},shed,hw,hd,levels:[],dm:true};
+  ['dmmoto','Moto Marina',38668,-7527,0,-1,3.4,[38668,-7551],null,11,9],
+  ['dmcasta','Casa Sopravento',35422,-12506,0,-1,260,[35422,-12512.2],[-7.3,-5.5,-4.5,3],6,6],
+  ['dmcastb','Casa della Vasaia',35434.6,-12504.2,0,-1,259.9,[35434.6,-12510.6],[-8.4,-5.6,-4.5,3],6,6]])DMHOUSE[k]={k,name,x,z,ox,oz,rx:oz,rz:-ox,y,front:{x:front[0],z:front[1]},shed,hw,hd,levels:[],dm:true};
 /* called at the very end of dmPlots(): nothing that was there before moves */
 function dmLifePlots(){for(const k in DMHOUSE){const s=DMHOUSE[k];SHELL_REQ.push({x:s.x,z:s.z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:k,name:s.name,drv:4});YARDS.push({x:s.x,z:s.z,r:s.hw+3,home:1},{x:s.front.x,z:s.front.z,r:9,home:1});plotTake(s.x,s.z,s.hw+2);}}
 
@@ -57,7 +63,7 @@ function dmInn(){const B=DMSW.inn;MSG.later=null;P.room=myRoom().n;const n=P.roo
 /* stuck somewhere in Dalmalio: home if home's here (toHotel does that), your room at the Rondine if not */
 const dmStuck=()=>!dmHomeHere()&&dmInn();
 /* the map */
-function dmLifePlaces(add,way){for(const[k,ic,n,kinds]of[['dminn','hotel','The Rondine, Portamare',['hotel']],['dmgal','mall','Galleria del Porto, Portamare',['mall','cafe','games']],['dmmoto','bikes','Moto Marina, Portamare',['bikes']]]){const s=DMHOUSE[k];add(ic,n,s.x,s.z,way(n,ic,s.front.x,s.front.z,s.y),kinds);}}
+function dmLifePlaces(add,way){for(const[k,ic,n,kinds]of[['dminn','hotel','The Rondine, Portamare',['hotel']],['dmgal','mall','Galleria del Porto, Portamare',['mall','cafe','games']],['dmmoto','bikes','Moto Marina, Portamare',['bikes']]]){const s=DMHOUSE[k];add(ic,n,s.x,s.z,way(n,ic,s.front.x,s.front.z,s.y),kinds);}{const s=DMHOUSE.dmcasta,n='Caffè Sottovento, Castelvento';add('cafe',n,s.x,s.z,way(n,'cafe',s.front.x,s.front.z,s.y),['cafe']);}}
 
 /* ================= clothes: Lino & Limone, in the Galleria. nv 'm' says it's sold there: anything in STOCK with an m in its nv is on the rails ================= */
 const dmSkin=()=>stC(.86,.64,.50);

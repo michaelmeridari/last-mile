@@ -490,7 +490,7 @@ function bodyX(){return P.foot?FT.x:P.pos.x;}function bodyZ(){return P.foot?FT.z
 function toggleFoot(){
   if(!started||paused||boardOpen)return;
   if(horseB())return;if(DMR.b&&DMR.b())return;
-  if(P.inside){toast('Your bike\'s outside');return;}
+  if(P.foot&&wheelOut())return;if(P.inside){toast('Your bike\'s outside');return;}
   if(P.foot&&P.job&&P.job.at==='hand'){toast(byBike()?'Press E to strap the parcel on first':'Put the parcel down first');return;}
   if(!P.foot){
     if(P.v>2){toast('Come to a stop first');return;}
