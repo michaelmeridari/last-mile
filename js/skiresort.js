@@ -240,7 +240,7 @@ const SKCAFE='The Cowbell';
 {const g=new GB(),put=(d,e)=>{const[x,z]=skW(d,e);return[x,skiY(x,z),z];};
  for(const[d,e,t,n,s]of[[-21.5,29.5,.0,9,3],[12,37,.25,8,4],[33.5,34.5,-.15,8,5],[-20,8.5,.1,7,6]]){const p=put(d,e);skRack(g,p[0],p[1],p[2],SKB.yaw+t,n,s);const n2=n*.115+.2;addRect(p[0],p[2],n2,.45,SKB.yaw+t,p[1]-2,p[1]+1.6);}
  /* flags */
- const FL=[[0x8a2a3a,0xf0d060,0x8a2a3a],[0x2f66b8,0xf4f1e6,0x2f66b8],[0xc4282a,0xf4f1e6,0xc4282a],[0x2f7d3a,0xf0d060,0x2f7d3a]];SKB.flags=[];
+ const FL=['norvale',[0x2f66b8,0xf4f1e6,0x2f66b8],[0xc4282a,0xf4f1e6,0xc4282a],[0x2f7d3a,0xf0d060,0x2f7d3a]];SKB.flags=[];
  for(let k=0;k<6;k++){const p=put(-15.5+k*.0,-14-k*4.2);g.m=null;g.tube([p[0],p[1]-.4,p[2]],[p[0],p[1]+7.6,p[2]],.055,.035,8,0xd8dce2);g.geo(new THREE.SphereGeometry(.08,8,6),0xf0d060,new THREE.Matrix4().setPosition(p[0],p[1]+7.65,p[2]));SKB.flags.push({x:p[0],y:p[1]+6.2,z:p[2],c:FL[k%4]});addCirc(p[0],p[2],.12);}
  /* snowman */
  {const p=put(7,25);g.at(p[0],p[1],p[2],SKB.yaw+2.4);const sn=(y,r)=>g.geo(new THREE.SphereGeometry(r,16,12),(C,x,Y)=>C.setRGB(.70,.75,.83).multiplyScalar(.92+.1*Y/r),new THREE.Matrix4().setPosition(0,y,0));
@@ -260,7 +260,7 @@ const SKCAFE='The Cowbell';
  nvSign(25064.5,-28621,-.15,nvBoard([['P  Lift and piste','',.62]],2.3,.62),2.3,.62,1.7);}
 /* flags that move */
 const skFlagM=[];
-{const gg=new Map();for(const f of SKB.flags){const p=new GB(),n=10;for(let i=0;i<n;i++)for(let k=0;k<3;k++){const a=i/n*1.9,b=(i+1)/n*1.9,y1=.6-k*.4,y0=y1-.4;p.quad([a,y0,0],[b,y0,0],[b,y1,0],[a,y1,0],f.c[k]);}
+{const gg=new Map();for(const f of SKB.flags){const p=new GB(),n=10;if(typeof f.c==='string')flagCloth(p,f.c,(u,v)=>[u*1.9,.6-v*1.2,0]);else for(let i=0;i<n;i++)for(let k=0;k<3;k++){const a=i/n*1.9,b=(i+1)/n*1.9,y1=.6-k*.4,y0=y1-.4;p.quad([a,y0,0],[b,y0,0],[b,y1,0],[a,y1,0],f.c[k]);}
    const m=new THREE.Mesh(p.build(),skFlagMat());m.position.set(f.x,f.y+.7,f.z);m.rotation.y=.9;SKG[0].add(m);skFlagM.push(m);}}
 function skFlagMat(){return skFlagMat.m||(skFlagMat.m=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,side:THREE.DoubleSide}),{key:'skflag',vertMain:'{float u=position.x;transformed.z+=u*.13*sin(u*4.2-uTime*5.5+modelMatrix[3][0]);transformed.y+=u*.05*sin(u*2.6-uTime*4.);transformed.x-=u*u*.03;}'}));}
 

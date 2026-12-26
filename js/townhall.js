@@ -139,7 +139,7 @@ const HALLFRONT={
    p.st(5);p.bx(-X,X,Y+.70,Y+.98,Z+.02,Z+.30,WD);p.st(0);{const r=mulberry(41);for(let i=0;i<78;i++){const x=-X+.1+i*(X*2-.2)/77,dn=r()*.34;p.cbox(x,Y+1.06-dn*.9+r()*.08,Z+.18+dn*.42,.17,.16,.17,[0xc8322a,0xe04a48,0x4c6a34,0xd83a5a,0x5a7a3a][i%5],true);}}
    /* the balcony's own door, and the flag */
    for(const x of[-1.35,0,1.35]){W.quad([x-.52,Y+.24,HD+.05],[x+.52,Y+.24,HD+.05],[x+.52,Y+2.45,HD+.05],[x-.52,Y+2.45,HD+.05],0xffffff);for(const s of[-1,1])p.cbox(x+s*.52,Y+1.34,HD+.07,.12,2.3,.14,WD,true);p.cbox(x,Y+2.48,HD+.07,1.2,.14,.16,WD,true);p.cbox(x,Y+1.34,HD+.07,.05,2.2,.1,WD,true);p.cbox(x,Y+1.7,HD+.07,1.0,.05,.1,WD,true);p.cbox(x,Y+.5,HD+.075,1.0,.5,.08,WD2,true);}
-   for(const s of[-1,1])hallFlag(p,[s*3.4,Y+1.05,Z],[s*3.6,Y+3.4,Z+1.9],[0x8a2a3a,0xf0d060,0x8a2a3a],1.7);}
+   for(const s of[-1,1])hallFlag(p,[s*3.4,Y+1.05,Z],[s*3.6,Y+3.4,Z+1.9],'norvale',1.7);}
   /* the door's frame and its lanterns */
   p.st(5);for(const s of[-1,1])p.bx(s*1.12,s*1.42,0,3.1,HD,HD+.14,WD);p.bx(-1.42,1.42,2.97,3.25,HD,HD+.16,WD);p.st(0);for(const s of[-1,1]){const x=s*2.35;p.bx(x-.04,x+.04,2.6,2.66,HD,HD+.36,0x24282c);p.tube([x,2.62,HD+.36],[x,2.42,HD+.36],.02,.17,4,0x24282c);p.tube([x,1.96,HD+.36],[x,1.90,HD+.36],.14,.05,4,0x24282c,true);l.bx(x-.10,x+.10,1.96,2.42,HD+.26,HD+.46,0xffffff);}
   /* a bench each side in the sun, and a spruce in a tub */
@@ -185,7 +185,7 @@ const HALLFRONT={
    const t=y+2.75+Rd*1.07;p.turn(0,z,[[t-.1,.55],[t+.25,.5],[t+.3,.62],[t+.42,.62]],12,CR);for(let i=0;i<6;i++){const a=i/6*6.2832;p.turn(Math.sin(a)*.40,z+Math.cos(a)*.40,[[t+.4,.06],[t+1.3,.06]],5,WH);}p.turn(0,z,[[t+1.3,.60],[t+1.42,.60]],12,CR);p.turn(0,z,[[t+1.42,.52],[t+1.7,.44],[t+1.95,.2],[t+2.1,.05]],12,BL);p.geo(new THREE.SphereGeometry(.15,10,8),0xe0b84a,new THREE.Matrix4().setPosition(0,t+2.2,z));p.tube([0,t+2.3,z],[0,t+3.0,z],.025,.02,5,0xe0b84a);}
   /* over the middle arch, in tiles; and the flags */
   hallWords(g,'MUNICIPIO DI PORTAMARE',0,4.86,Z+.18,6.2,.40,{bg:'#fdfaf0',fg:'#1f5f96',ed:'#2f6fb0',ls:8,k:.58});p.st(0);p.bx(-3.15,3.15,4.63,5.09,Z,Z+.17,CR);
-  for(const s of[-1,1])hallFlag(p,[s*2.05,5.95,Z],[s*2.15,8.3,Z+1.9],[0x2f6fb0,0xf4f1e6,0xc8643c],1.7);
+  for(const s of[-1,1])hallFlag(p,[s*2.05,5.95,Z],[s*2.15,8.3,Z+1.9],'dalmalio',1.7);
   /* painted tiles either side of the door: what the town's for, and what it's really for */
   for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.35,1.9),hallLit(canTex(420,592,(c,w,h)=>azulejo(c,w,h,s)),.12));m.position.set(s*2.15,1.75,HD+.05);g.add(m);p.bx(s*2.15-.74,s*2.15+.74,.74,.80,HD,HD+.10,TC);p.bx(s*2.15-.74,s*2.15+.74,2.70,2.76,HD,HD+.10,TC);}
   p.bx(-1.42,-1.12,0,3.1,HD,HD+.12,0xe6d2a8);p.bx(1.12,1.42,0,3.1,HD,HD+.12,0xe6d2a8);p.bx(-1.42,1.42,2.97,3.25,HD,HD+.14,0xe6d2a8);}};
