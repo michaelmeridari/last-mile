@@ -26,17 +26,17 @@ const DMG_FOLK=[
  {n:'Tommaso, aged six',kid:1,lk:{kind:'casual',top:0xf0c23a,hair:0x3a2414,skin:.3,size:.70},ask:'"Mamma said ONE. She didn\'t say one what."',ok:'"I am going to put my whole face in it."'},
  {n:'A cyclist',lk:{kind:'casual',top:0x2fa86a,hair:0x3a2414,skin:.35},ask:'"Quick, before my legs notice we\'ve stopped."',ok:'"This is carbohydrates. This is sport."'},
  {n:'The harbourmaster',lk:{kind:'casual',top:0xf4f1e6,leg:0x22304a,hair:0x8e8a86,skin:.3,size:1.05},ask:'"Official business. That one, officially."',ok:'"Passed. Seaworthy."'},
- {n:'Giulia',lk:{kind:'casual',top:0xe8686a,hair:0x17120f,skin:.32},ask:'"I\'m on a break from somebody. Make it a serious one."',ok:'"I\'ve forgotten his name already."'},
+ {n:'Giulia',lk:{kind:'casual',her:1,top:0xe8686a,hair:0x17120f,skin:.32},ask:'"I\'m on a break from somebody. Make it a serious one."',ok:'"I\'ve forgotten his name already."'},
  {n:'A man in a very small hat',lk:{kind:'casual',top:0x4a78a8,hair:0xc9c4bd,skin:.12},ask:'"Is it cold? Good. I like it cold."',ok:'"It IS cold!"'},
- {n:'Nonno Aldo',lk:{kind:'coat',top:0x6a5a3a,hair:0xc9c4bd,skin:.3},ask:'"In my day there were two flavours, and one was snow."',ok:'"Better than snow. Don\'t tell the mountain."'},
+ {n:'Nonno Aldo',lk:{kind:'coat',her:0,top:0x6a5a3a,hair:0xc9c4bd,skin:.3},ask:'"In my day there were two flavours, and one was snow."',ok:'"Better than snow. Don\'t tell the mountain."'},
  {n:'The bride',lk:{kind:'coat',top:0xffffff,leg:0xffffff,hair:0x5a3418,skin:.2},ask:'"I have nine minutes and a white dress. Be careful."',ok:'"Worth it. Even if. No. Worth it."'},
  {n:'Two Coats, on holiday',lk:{kind:'coat',top:0x8a6a4a,hair:0x8e8a86,skin:.08},ask:'"You never know when it\'ll turn. One of those, please."',ok:'"I might take a coat off."'},
- {n:'Lucia, aged eight',kid:1,lk:{kind:'casual',top:0xc87ad8,hair:0x17120f,skin:.38,size:.76},ask:'"I\'ve done a drawing of it so there\'s no mistakes."',ok:'"Ten out of ten. I\'d have done it neater."'},
+ {n:'Lucia, aged eight',kid:1,lk:{kind:'casual',her:1,top:0xc87ad8,hair:0x17120f,skin:.38,size:.76},ask:'"I\'ve done a drawing of it so there\'s no mistakes."',ok:'"Ten out of ten. I\'d have done it neater."'},
  {n:'A nun, incognito',lk:{kind:'coat',top:0x23262c,leg:0x23262c,hair:0x23262c,skin:.2},ask:'"You didn\'t see me. Nor did He."',ok:'"Heavenly. I should know."'},
  {n:'Enzo from the ferry',lk:{kind:'casual',top:0x213f5e,hair:0x3a2414,skin:.4,size:1.08},ask:'"One like the picture. The boat can wait. It\'s always late anyway."',ok:'"Now I\'m late AND happy."'},
  {n:'A lost Norvaler',lk:{kind:'hood',top:0xc42a1e,hair:0xb07a3a,skin:.05},ask:'"It is thirty degrees. How do you live. That one."',ok:'"I will remember this in February."'},
  {n:'The bell ringer',lk:{kind:'casual',top:0x8a3a2c,hair:0x5a3418,skin:.25},ask:'"PARDON? OH. THAT ONE, PLEASE."',ok:'"DELICIOUS."'},
- {n:'Pia\'s niece',lk:{kind:'casual',top:0xf0a0c0,hair:0x3a2414,skin:.3},ask:'"I don\'t work today, I\'m heartbroken. Two scoops."',ok:'"He\'s texted! I\'m fine. Can I keep this?"'}];
+ {n:'Pia\'s niece',lk:{kind:'casual',her:1,top:0xf0a0c0,hair:0x3a2414,skin:.3},ask:'"I don\'t work today, I\'m heartbroken. Two scoops."',ok:'"He\'s texted! I\'m fine. Can I keep this?"'}];
 const DMG_COACH=['"Coach party! Smile, everybody!"','"Here comes the coach. God help the strawberry."'];
 function dmgTicket(i,r){const T={seed:r(),wait:125},rush=i>=6&&i<=9,pk=a=>a[Math.floor(r()*a.length)%a.length];const F=DMG_FOLK[(i*7+Math.floor(r()*3)*5)%DMG_FOLK.length];T.f=DMG_FOLK.indexOf(F);
   T.k=i<2?'c':r()<.30?'p':'c';const n=i===0?1:rush?1:i<3?2:r()<.25?3:2;T.s=[];while(T.s.length<n){const f=Math.floor(r()*6);if(T.s[T.s.length-1]!==f)T.s.push(f);}

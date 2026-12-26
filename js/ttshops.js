@@ -41,7 +41,7 @@ THFUR['The Second Cup']=function*(b,g,r,rn){const cs=[THC.red,THC.cream,THC.teal
   for(const[s,z,k]of[[-1,1.3,0],[1,1.3,4],[-1,-4.3,2]]){HF.pic(b,g,thView(k),1.25,s*8.30,2.25,z,-s*Math.PI/2);}THF.discs(b,8.32,2.3,-4.2,-Math.PI/2,5,3);THF.discs(b,8.32,2.2,4.4,-Math.PI/2,4,8);THF.discs(b,-8.32,2.2,4.4,Math.PI/2,5,6);
   for(const x of[-2.2,0,2.2])THF.lantern(b,x,2.55,1.05,4.05,x?0x6a4426:0xb87a40);for(const x of[-2.6,2.6])THF.gourd(b,x,2.35,-3.6,4.05);
   THF.carving(b,8.0,0,-6.0+.35,-2.2,1.5);b.solids.push([7.6,8.4,-6.1,-5.2]);for(const s of[-1,1]){THF.basket(b,s*2.0,5.9,1.1,s<0?0:2);b.solids.push([s*2.0-.28,s*2.0+.28,5.6,6.2]);}THF.mat(b,-.85,.85,3.6,6.1,cs);
-  b.people.push(look(rn,{kind:'staff',top:0x8a3a6a,leg:0x3a2a22,hair:0xb8b4aa,skin:.84,size:1.02,x:-.5,z:-5.05,yaw:Math.PI,pose:3}),look(rn,{kind:'casual',top:0xe2a22e,leg:0x2c3f8f,hair:0x120e0c,skin:.88,x:-7.42,y:-.05,z:-1.4,yaw:-Math.PI/2,pose:10}),look(rn,{kind:'casual',top:0x1f7f7c,leg:0x6a5a44,skin:.72,x:-.65,y:-.02,z:1.87,yaw:0,pose:10}),look(rn,{kind:'casual',top:0xc8452c,leg:0x2a2a30,skin:.80,x:.65,y:-.02,z:.23,yaw:Math.PI,pose:11}));
+  b.people.push(look(rn,{kind:'staff',her:0,top:0x8a3a6a,leg:0x3a2a22,hair:0xb8b4aa,skin:.84,size:1.02,x:-.5,z:-5.05,yaw:Math.PI,pose:3}),look(rn,{kind:'casual',top:0xe2a22e,leg:0x2c3f8f,hair:0x120e0c,skin:.88,x:-7.42,y:-.05,z:-1.4,yaw:-Math.PI/2,pose:10}),look(rn,{kind:'casual',top:0x1f7f7c,leg:0x6a5a44,skin:.72,x:-.65,y:-.02,z:1.87,yaw:0,pose:10}),look(rn,{kind:'casual',top:0xc8452c,leg:0x2a2a30,skin:.80,x:.65,y:-.02,z:.23,yaw:Math.PI,pose:11}));
 };
 
 /* ================= Halumeca Motors ================= */
@@ -87,7 +87,7 @@ THFUR['Halumeca Depot']=function*(b,g,r,rn){furnishDepot(b,g,r,rn);const q=new R
   yield;b.m=null;
   /* a wall of thank-you drawings, and the parcel nobody's come for */
   q.st(7);q.box(3.6-.0,.0,5.7,4.2,.34,6.2,0xb98a58,true);q.st(3);q.box(3.87,.0,5.69,3.93,.345,6.21,THC.red);thSign(g,'Since 1987. Go on.',null,.5,.14,3.9,.44,6.0,Math.PI,'#8f4327');q.solids.push([3.6,4.2,5.7,6.2]);
-  b.solids.push(...q.solids,[8.0,8.36,4.5,6.1],[1.2,2.0,5.2,6.0],[-5.95,-4.55,5.5,6.3]);b.people.push(look(rn,{kind:'staff',top:0xc8452c,leg:0x2a2a30,hair:0x120e0c,skin:.87,x:-5.3,z:.5,yaw:Math.PI+.2,pose:3}));
+  b.solids.push(...q.solids,[8.0,8.36,4.5,6.1],[1.2,2.0,5.2,6.0],[-5.95,-4.55,5.5,6.3]);b.people.push(look(rn,{kind:'staff',her:1,top:0xc8452c,leg:0x2a2a30,hair:0x120e0c,skin:.87,x:-5.3,z:.5,yaw:Math.PI+.2,pose:3}));
   g.add(new THREE.Mesh(q.build(),homeMat({ch:4.2,...THFIN['Halumeca Depot'].lamp})));};
 
 /* ---- they notice you ---- */

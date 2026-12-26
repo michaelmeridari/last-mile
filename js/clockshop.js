@@ -91,7 +91,7 @@ function ckShop(b,g){const L=[],PI=Math.PI,r=mulberry(1874);
    CK.gears.push([add(ckGear(.10,16,.035,0x9aa0a6),.16,1.06,.13),-.31],[add(ckGear(.20,30,.03,0xb8903a),.16,1.06,.185),-.31],[add(ckGear(.08,12,.03,0x9aa0a6),.42,1.18,.185),.775]);
    {const q=new GB();q.box(-.016,-.012,0,.016,.20,.022,0x3a3d42,true);q.tube([0,.185,.02],[0,.185,.13],.016,.018,10,0x7a4c2c,true);CK.crank=add(q.build(),-.25,.98,.28);}
    L.push({x:x+.42,y:1.24,z:z-.02,rot:0,R:.0001,off:0,st:0,pend:[0,-.06,1.02],ph:.4});L.push(ckRound(b,x-.30,1.62,z+.0,0,.13,0xb08a4a,0,1));b.st(9);b.tube([x-.30,1.43,z+.02],[x-.30,1.50,z+.02],.014,.014,8,0x8a8f96,true);}
-  b.people.push(look(r,{kind:'staff',top:0x3a3f4a,leg:0x2a2a2e,hair:0xe0dcd2,skin:.12,size:.97,phase:.7,x:-2.75,z:-1.48,yaw:PI,pose:3}));
+  b.people.push(look(r,{kind:'staff',her:0,top:0x3a3f4a,leg:0x2a2a2e,hair:0xe0dcd2,skin:.12,size:.97,phase:.7,x:-2.75,z:-1.48,yaw:PI,pose:3}));
   picMesh(g,canTex(512,200,(c,W_,H_)=>{c.fillStyle='#2a1c14';c.fillRect(0,0,W_,H_);c.strokeStyle='#ffd98a';c.lineWidth=5;c.strokeRect(10,10,W_-20,H_-20);c.fillStyle='#ffd98a';c.textAlign='center';c.textBaseline='middle';c.font='700 46px Georgia, serif';c.fillText('Please do not ask',W_/2,72);c.fillText('him the time',W_/2,128);}),.62,.242,-1.0,1.5,-5.53,0);
   CK.set=ckSet(g,L);}
 /* E, for homeSpot() in homes.js: only from the shop's side of the wall */

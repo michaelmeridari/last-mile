@@ -635,7 +635,7 @@ function pzGuests(K,S,dt){const now=S?S.t:0;
   if(S)S.born.forEach((b,i)=>{if(b>now||K.guests.some(g=>g.T.i===i&&g.key===S.key)||S.res.has(i))return;const T=pzTk(K,i);if(!T||T.k==='d')return;let P_,yaw,sit=false;
     if(T.k==='c'){let k=0;while(K.guests.some(g=>g.slot===k&&g.st!=='out'))k++;k=Math.min(k,2);const e=pzSlot(k);P_=[PZ_DOORP,[3.0,4.1],[2.6,1.4],e];yaw=0;K.guests.push({T,key:S.key,slot:k,path:P_,yaw});}
     else{const[x,z,s]=PZ_TABLES[T.tb],e=[x+s*.80,z];P_=x>2?[PZ_DOORP,[3.0,3.6],[3.5,.9],e]:[PZ_DOORP,[3.0,4.0],[1.6,z>2.6?3.75:3.6],[x+s*1.2,z+(s<0?1.0:.9)],e];yaw=s<0?-Math.PI/2:Math.PI/2;sit=true;K.guests.push({T,key:S.key,slot:-1,path:P_,yaw,sit});}
-    const g=K.guests[K.guests.length-1],r=mulberry(Math.floor(T.seed*1e6));g.p=look(r,{});g.d=0;g.st='in';g.x=P_[0][0];g.z=P_[0][1];g.a=0;g.ph=0;g.hi=0;g.len=P_.slice(1).reduce((q,p,i)=>q+Math.hypot(p[0]-P_[i][0],p[1]-P_[i][1]),0);if(now-b>7){g.d=g.len;g.st='wait';}});
+    const g=K.guests[K.guests.length-1],r=mulberry(Math.floor(T.seed*1e6));g.p=look(r,{her:folkHer(T.who)});g.d=0;g.st='in';g.x=P_[0][0];g.z=P_[0][1];g.a=0;g.ph=0;g.hi=0;g.len=P_.slice(1).reduce((q,p,i)=>q+Math.hypot(p[0]-P_[i][0],p[1]-P_[i][1]),0);if(now-b>7){g.d=g.len;g.st='wait';}});
   for(const g of K.guests){const r=S&&S.key===g.key?S.res.get(g.T.i):S?null:{lost:true};
     if(g.st==='in'){g.d+=dt*1.45;g.ph+=dt*6.2;if(g.d>=g.len){g.d=g.len;g.st='wait';}if(r&&r.lost){g.st='out';}}
     else if(g.st==='wait'){if(r){g.st=g.T.k==='m'&&!r.lost?'eat':'go';g.w=g.st==='eat'?46:r.lost?.2:1.6;}}

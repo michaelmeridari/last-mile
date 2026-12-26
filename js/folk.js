@@ -239,19 +239,24 @@ function afar(){const b=new Folk(),U=upper(TR.jacket,arm(1.12,1.2)),Lw=lower(leg
 const MAKE={him:hairHim,her:hairHer,hats:()=>props(1),held:()=>props(2),mask:()=>props(3),far:afar};
 return FOLKS.K={geo(k){return FOLKS.G[k]||(FOLKS.G[k]=(MAKE[k]||(()=>dressed(k)))());},names:Object.keys(CUT).concat(Object.keys(MAKE))};}
 
+/* made one a frame while the loading screen is up (main.js), since some of them take long enough to be felt. True while there's still one to make */
+let _fkW=0;function folkWarm(){const K=folkKit(),n=K.names[_fkW];if(!n)return false;K.geo(n);return++_fkW<K.names.length;}
+
 /* ---- who's who ----
    q: this person's place in a crowd. Worked out once, when somebody new takes it or changes what they've got on. Leaves q.f:
    out (which outfit), hair (his or hers, or nothing under a helmet), var and far (what the shader's told, close to and far off), face, body, prop */
+/* p.her (1 or 0) settles it for somebody the game has called she or he. Without it, a coat is hers and so is long hair. This is for guests who come with a name */
+const folkHer=n=>/^(Dilys|Priya|Nesta|Bea|Ada|Marguerite|Liesl|Greta|Hanna|Vroni|Klara|Frau|Resi|Ida|Old Wenna|Miss|Grandmother)\b/.test(n)?1:/^(Mr|Old Terry|Hamish|Kofi|Gwyn|Callum|Ravi|Sid|Big Alan|Not So Big|Herr|Old Anton|Sepp|Matthias|Little Jakob|Emil|Benno|The Broom Man|Somebody's Uncle|A lost Aldmoor man|The Cormorant Man)\b/.test(n)?0:undefined;
 const FK_COOL=new Set([0x1b1512,0x33231a]);
 const fkPack=(a,b,c)=>[a,b,c].reduce((s,v,i)=>s+Math.max(0,Math.min(63,Math.round(v*63)))*64**i,0);
 function folkDress(q,p,kind){const va=p.va,z=va.z|0;q.sig=++FOLKS.sig;
   let k=0;const sd=(p.size||1)*317.3+(p.skin||0)*131.7+((p.leg||0)%997)*.37,H=()=>{const v=Math.sin(sd+(++k)*12.9898)*43758.5453;return v-Math.floor(v);};
   const f=q.f=p.fk&&p.fk.va===va&&p.fk.top===p.top&&p.fk.leg===p.leg?p.fk:null;if(f)return;
-  const own=!TOPS.includes(p.top),old=z&64?1:0,grey=GREYS.includes(p.hair)||p.hair===0xe6e2d8,uni=kind==='police'||kind==='rider',fem=!uni&&(kind==='coat'||va.x>=4),R=(a,b)=>a+(b-a)*H(),o=H(),dark=(p.skin||0)>.5;
+  const own=!TOPS.includes(p.top),old=z&64?1:0,grey=GREYS.includes(p.hair)||p.hair===0xe6e2d8,uni=kind==='police'||kind==='rider',fem=!uni&&(p.her===undefined?kind==='coat'||va.x>=4:!!p.her),R=(a,b)=>a+(b-a)*H(),o=H(),dark=(p.skin||0)>.5;
   /* own: somebody whose clothes were chosen for them. They get the plain version of what they asked for */
   const out=kind==='casual'?(z&4?'tee':p.top===p.leg?'work':z&16?'knit':o<.44?'jacket':o<.86||own||p.cold?'knit':'work'):kind==='coat'?(!own&&!p.cold&&(o<.36||z&8&&o<.7)?'skirt':'coat'):kind==='staff'?(z&4?'staffr':'staff'):kind;
   /* hair: what variety() gave them, with more ways of having it */
-  const h=H();let x=va.x;if(fem)x=va.x===4?(old&&h<.65?1:dark&&h<.5?2:4):va.x===5?(dark&&h<.4?3:5):va.x>5?va.x:kind==='coat'?6:va.x;else if(!uni)x=va.x===0?(grey||h<.4?8:.3):va.x===1?(dark&&FK_COOL.has(p.hair)&&h<.75?9:grey&&h<.35&&!va.y?8:1):va.x;else x=1;
+  const h=H();let x=va.x;if(p.her===0&&x>3)x=1;if(p.her&&x<4)x=(grey?[4,7,6,4]:[4,5,6,7])[Math.floor(h*4)];else if(fem)x=va.x===4?(old&&h<.65?1:dark&&h<.5?2:4):va.x===5?(dark&&h<.4?3:5):va.x>5?va.x:kind==='coat'?6:va.x;else if(!uni)x=va.x===0?(grey||h<.4?8:.3):va.x===1?(dark&&FK_COOL.has(p.hair)&&h<.75?9:grey&&h<.35&&!va.y?8:1):va.x;else x=1;
   const age=old?R(.8,1):grey?R(.5,.85):R(0,.42),w=va.w||1,stout=Math.max(0,w-1.04),thin=Math.max(0,.97-w);
   const face=[fkPack(fem?R(.12,.62):R(.36,.92),R(.22,.78),Math.max(0,Math.min(1,R(.25,.75)+stout*2.5-thin*2.5))),fkPack(fem?R(.12,.62):R(.30,.90),R(.18,.80)+(dark?.12:0),fem?R(.48,.95):R(.30,.80)),fkPack(R(.30,.72),fem?R(.18,.52):R(.42,.95),fem?R(.52,.98):R(.05,.34)),0];
   const inn=kind==='casual'&&own?0:Math.floor(H()*6),eye=dark?Math.floor(H()*1.9):Math.floor(H()*6);face[3]=fkPack(age,(eye+8*inn)/63,R(.30,.66));

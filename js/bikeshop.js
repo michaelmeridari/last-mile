@@ -38,7 +38,7 @@ function furnishBikes(b,g,r,rn){
   b.plant(-8,6.0,1.3,rn);b.plant(2.3,6.0,1.0,rn);b.plant(-5.2,-5.6,1.0,rn);b.st(0);b.box(-1.0,.031,3.6,1.0,.043,6.0,0x7a2430,true);for(const s of[-1,1])b.box(s*.90-.03,.043,3.6,s*.90+.03,.046,6.0,0xd8b45a,true);
   for(const x of[-2.9,2.9])b.pendant(x,-2.4,2.9,0x24443c);
   /* the daughter behind the counter, her dad with a rag, and somebody who's only looking */
-  b.people.push(look(rn,{kind:'staff',top:0x24443c,leg:0x22252c,hair:0x9a3c1c,x:.2,z:-5.2,yaw:Math.PI,pose:3}),look(rn,{kind:'staff',top:0x3a4a6a,leg:0x3a4a6a,hair:0x9a9690,x:4.35,z:-2.35,yaw:-1.9,pose:3}),look(rn,{kind:'coat',x:-3.9,z:2.9,yaw:1.05,pose:0}));
+  b.people.push(look(rn,{kind:'staff',her:1,top:0x24443c,leg:0x22252c,hair:0x9a3c1c,x:.2,z:-5.2,yaw:Math.PI,pose:3}),look(rn,{kind:'staff',her:0,top:0x3a4a6a,leg:0x3a4a6a,hair:0x9a9690,x:4.35,z:-2.35,yaw:-1.9,pose:3}),look(rn,{kind:'coat',x:-3.9,z:2.9,yaw:1.05,pose:0}));
   BIKESHOP.g=g;BIKESHOP.at=[];BIKESHOP.n=0;
 }
 /* what you're standing by: 'desk', or a bike's place in FLEET */

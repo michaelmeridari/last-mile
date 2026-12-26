@@ -492,7 +492,7 @@ function ndGuests(S,dt){const K=NDK,now=S?S.t:0;
   if(S)S.born.forEach((b,i)=>{if(b>now||K.guests.some(g=>g.T.i===i&&g.key===S.key)||S.res.has(i))return;const T=shiftTicket(S,i);if(!T||T.k==='d')return;let P_,yaw,up=0,slot=-1;
     if(T.k==='c'){const used=new Set(K.guests.filter(g=>g.slot>=0&&g.st!=='out').map(g=>g.slot));slot=[1,0,2,3].find(s=>!used.has(s));if(slot===undefined)slot=i%4;const x=ND_STL[slot];P_=[ND_DP,[3.0,4.2],[Math.max(2.0,x+.6),1.35],[x,1.12],[x,ND_STZ+.02]];yaw=0;up=.26;}
     else{const[x,z,s]=ND_TB[T.tb],e=[x+s*.76,z];P_=x>2?[ND_DP,[3.0,3.6],[3.4,1.1],e]:x<-3?[ND_DP,[3.0,4.2],[-2.8,4.1],[x-1.2,z+1.0],[x-1.2,z],e]:[ND_DP,[3.0,4.0],[x+s*1.2,z+.7],e];yaw=s<0?-Math.PI/2:Math.PI/2;}
-    const g={T,key:S.key,slot,path:P_,yaw,up,d:0,st:'in',x:P_[0][0],z:P_[0][1],a:0,ph:0,hi:0,p:look(mulberry(Math.floor(T.seed*1e6)),/aged/.test(T.who)?{size:.72}:{})};g.len=P_.slice(1).reduce((q,p,i)=>q+Math.hypot(p[0]-P_[i][0],p[1]-P_[i][1]),0);if(now-b>8){g.d=g.len;g.st='wait';}K.guests.push(g);});
+    const g={T,key:S.key,slot,path:P_,yaw,up,d:0,st:'in',x:P_[0][0],z:P_[0][1],a:0,ph:0,hi:0,p:look(mulberry(Math.floor(T.seed*1e6)),/aged/.test(T.who)?{size:.72}:{her:folkHer(T.who)})};g.len=P_.slice(1).reduce((q,p,i)=>q+Math.hypot(p[0]-P_[i][0],p[1]-P_[i][1]),0);if(now-b>8){g.d=g.len;g.st='wait';}K.guests.push(g);});
   for(const g of K.guests){const r=S&&S.key===g.key?S.res.get(g.T.i):S?null:{lost:true};
     if(g.st==='in'){g.d+=dt*1.45;g.ph+=dt*6.2;if(g.d>=g.len){g.d=g.len;g.st='wait';}if(r&&r.lost)g.st='out';}
     else if(g.st==='wait'){if(r){g.st='eat';g.w=r.lost?.2:g.up?30:44;}}
