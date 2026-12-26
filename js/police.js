@@ -90,7 +90,10 @@ function updatePolice(dt,live){
       if(POL.t>26||Math.hypot(c.x-bx,c.z-bz)>240)endStop();}
   }
   patrolFor('me',POL.car,dt);for(const[id,m]of COOP.mates)patrolFor(id,m.s.pol,dt);for(const id of POLCARS.keys())if(id!=='me'&&!COOP.mates.has(id))patrolFor(id,null,dt);
-  if(audio&&audio.L){let c=POL.car;if(!c||!c.on)for(const m of COOP.mates.values())if(m.s.pol&&m.s.pol.on)c=m.s.pol;const e=POL.eng||(POL.eng=ambLoop('police-siren',true)),t=audio.ac.currentTime;if(e){const on=live&&c&&c.on&&!(c===POL.car&&POL.st!=='chase');if(c)setPos(e.pan,c.x,c.y+1.5,c.z);e.g.gain.setTargetAtTime(on?.55:0,t,.25);}}
+  if(audio&&audio.L){let c=POL.car;if(!c||!c.on)for(const m of COOP.mates.values())if(m.s.pol&&m.s.pol.on)c=m.s.pol;const E=POL.eng||(POL.eng={}),t=audio.ac.currentTime,on=live&&c&&c.on&&!(c===POL.car&&POL.st!=='chase');
+    /* some countries have a siren of their own; the ordinary one stands in for the rest */
+    const n=c&&{norvale:'police-siren-nv',dalmalio:'police-siren-dm',altanuur:'police-siren-al'}[POLN[c.k||0]]||'police-siren',w=c?SFX[n]?n:'police-siren':'';if(w&&!E[w])E[w]=ambLoop(w,true);
+    for(const k in E){const e=E[k];if(!e)continue;if(c&&k===w)setPos(e.pan,c.x,c.y+1.5,c.z);e.g.gain.setTargetAtTime(on&&k===w?.55:0,t,.25);}}
   polParkTick();SIGS.paint();
 }
 /* you got away, so it comes through the letterbox instead */

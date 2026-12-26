@@ -9227,5 +9227,23 @@
     "prompt": "Three small cartoon animals snoring softly and out of time, with tiny whistles on the way out. Cosy.",
     "seconds": 8,
     "takes": 1
+  },
+  "police-siren-dm": {
+    "prompt": "A small old Mediterranean city car's two-tone horn siren, cheerful brassy hee-haw a little out of breath, outdoors, medium distance, no speech, seamless loop.",
+    "seconds": 6,
+    "takes": 1,
+    "loop": true
+  },
+  "police-siren-al": {
+    "prompt": "A hand-cranked mechanical siren on an old four-wheel drive crossing open steppe, slow rise and slow fall, a little wind, no speech, seamless loop.",
+    "seconds": 6,
+    "takes": 1,
+    "loop": true
+  },
+  "police-siren-nv": {
+    "prompt": "A Dutch police car two-tone electronic horn siren, clean steady alternation between a high and a low note, loud and tidy, outdoors on a mountain road, medium distance, no speech, seamless loop.",
+    "seconds": 6,
+    "takes": 1,
+    "loop": true
   }
 }
