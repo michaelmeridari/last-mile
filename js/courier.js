@@ -254,7 +254,7 @@ let bubbleG=null;
 function courierKit(look,col,fp){skinTo(look[12]);const G={};for(const k of['upper','fore','thigh','shin','boot','pelvis','torso','mitt'])G[k]=courierGeo(k,look);const H=HELMETS[look[4]];G.lid=helmetGeo(look[4],col);
   if(!fp){G.face=headGeo(look,col,look[8]&&!CAPS[look[8]].bare?'cap':'bare');G.shut=headGeo(look,col,'shut');if(H.shape==='open')G.under=headGeo(look,col,'lid');
     else G.under=headGeo(look,col,'tails');G.neck=neckGeo(look);G.sleeve=neckGeo(look,true);}
-  G.body=cbBody(look,G);cbSizes(G,look,fp);const mat=cbMat(look);skinTo(LOOK[12]);bulkKit(G,look);return{G,mat,look:look.slice(),open:H.shape==='open',bubble:!!H.bubble,dispose(){for(const k in G)G[k].dispose();mat.dispose();}};}
+  G.body=cbBody(look,G,fp);cbSizes(G,look,fp);const mat=cbMat(look);skinTo(LOOK[12]);bulkKit(G,look);return{G,mat,look:look.slice(),open:H.shape==='open',bubble:!!H.bubble,dispose(){for(const k in G)G[k].dispose();mat.dispose();}};}
 const bagGeo=(f,k,w)=>{const id=f+2*(k||0)+1000*(w||0);if(!_cBag[id]){_cBag[id]=cbBag(courierGeo('bag',[f,0,0,0,0,0,0,0,0,0,0,k||0]),f,w||0);}return _cBag[id];};
 
 const _ca=new THREE.Vector3(),_cb=new THREE.Vector3(),_cc=new THREE.Vector3(),_cd=new THREE.Vector3(),_cm=new THREE.Matrix4(),_cY=new THREE.Vector3(),_cX=new THREE.Vector3(),_cZ=new THREE.Vector3();

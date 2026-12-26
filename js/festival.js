@@ -67,7 +67,7 @@ function feDo(S,a,who){const o=S.fe;if(!o||!o.ok)return;if(a===7){o.a=performanc
   else if(who)for(const[id,m]of COOP.mates)if(m.name===who.name)feWear(m,a===8?o.ev.k:null);}
 const FESAID={7:'has started something',get 8(){const e=seaEvent(),F=e&&FEST[e.dress];return F&&F.said||'has borrowed something';},9:'has given it back'};
 /* on a mate's head. Your own you can only feel */
-const _feW={};function feWear(m,k){if(m.feM){m.feM.parent&&m.feM.parent.remove(m.feM);m.feM=null;}if(!k||!m.walk.head)return;const F=FEST[k];if(!F.wear)return;const G=_feW[k]||(_feW[k]=(()=>{const b=new GB();F.wear(b);return b.build();})());m.feM=new THREE.Mesh(G,sqMat);m.walk.head.add(m.feM);m.feAt=m.fx;}
+const _feW={};function feWear(m,k){if(m.feM){m.feM.parent&&m.feM.parent.remove(m.feM);m.feM=null;}if(!k||!m.walk.head)return;const F=FEST[k];if(!F.wear)return;const G=_feW[k]||(_feW[k]=(()=>{const b=new GB();F.wear(b);return b.build();})());m.feM=new THREE.Mesh(G,sqMat);m.feM.scale.setScalar(FHS*1.03);m.walk.head.add(m.feM);m.feAt=m.fx;}
 
 /* ================= every frame ================= */
 const _feQ=new THREE.Quaternion(),_feE=new THREE.Euler();

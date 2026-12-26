@@ -62,16 +62,17 @@ function cbEnd(k,q,n,puff){const y=q[1],[a,b]=k==='upper'?[-.300,.2]:k==='fore'?
 /* ---- the clothes, all in one ---- */
 const CB_J=['pelvis','torso','ua0','ua1','fa0','fa1','th0','th1','sh0','sh1'];
 const cbNear=(c,r,g,b)=>Math.abs(c.r-r)+Math.abs(c.g-g)+Math.abs(c.b-b)<.004;
-function cbBody(look,G){const S=cbSurf(look),{ss,armB,armX,hipY,hipX,mix}=folkKit().T,J=jktOf(look),wool=J.col==='knit'||J.rib&&J.col!=='hood',P=[],N=[],C=[],R=[],K=[],SI=[],SW=[],I=[];
+/* fp: your own, seen from inside. The arms aren't blended into the shoulders then, since at a bench they're moved to where the camera wants them */
+function cbBody(look,G,fp){const S=cbSurf(look),{ss,armB,armX,hipY,hipX,mix}=folkKit().T,J=jktOf(look),wool=J.col==='knit'||J.rib&&J.col!=='hood',P=[],N=[],C=[],R=[],K=[],SI=[],SW=[],I=[];
   const hard=[C_LEA,C_LEA2,J.m].filter(Boolean),seen=new Map();
   for(const k of CB_PARTS)for(const i of k==='torso'||k==='pelvis'?[0]:[0,1]){const g=G[k],p=g.attributes.position.array,n=g.attributes.normal.array,c=g.attributes.color.array,lay=cbLay(S,k,look),arm=k==='upper'||k==='fore',leg=k==='thigh'||k==='shin',l=arm?1:k==='torso'?0:5,side=arm||leg?i?1:-1:1,mir=leg||arm?side:1,o=P.length/3,m=p.length/3;
     /* a leg is the other one turned round; an arm is the same way round on both sides, so its own right is found by turning it */
     const fn=q=>{let a;if(arm){a=lay([q[0]*side,q[1],q[2]]);a[0]*=side;}else if(leg){a=lay(q);a[0]*=side;}else a=lay(q);const w=cbPush(a,l,S.sh,S.sx);return[w[0],arm?S.up(w[1]):S.low(w[1]),w[2]];},at=q=>{const a=arm?lay([q[0]*side,q[1],q[2]]):lay(q);if(arm||leg)a[0]*=side;return a;};
     for(let v=0;v<m;v++){const q=[p[v*3],p[v*3+1],p[v*3+2]],nn=[n[v*3],n[v*3+1],n[v*3+2]],E=arm||leg?cbEnd(k,q,nn,J.puff):null,b=E?fn(q):null,[b1,d]=cbNrm(fn,E||q,nn,.0025),a=at(q),y=a[1],cr=c[v*3],cg=c[v*3+1],cb=c[v*3+2];P.push(...(b||b1));const sg=leg&&side<0?-1:1;N.push(d[0]*sg,d[1]*sg,d[2]*sg);C.push(cr,cg,cb);R.push(...a);
-      let W;if(arm){const e=ss(1.185,1.075,y),t=mix(1,armX(a[0]),armB(y));W=[[4+i,e],[2+i,(1-e)*t],[1,(1-e)*(1-t)]];}else if(!l){const t=armB(y)*armX(a[0])*(y<1.43?1:0);W=[[a[0]<0?2:3,t],[1,1-t]];}
+      let W;if(arm){const e=ss(1.185,1.075,y),t=fp?1:mix(1,armX(a[0]),armB(y));W=[[4+i,e],[2+i,(1-e)*t],[1,(1-e)*(1-t)]];}else if(!l){const t=fp?0:armB(y)*armX(a[0])*(y<1.43?1:0);W=[[a[0]<0?2:3,t],[1,1-t]];}
       else{const j=leg?i:a[0]<0?0:1,e=k==='pelvis'?0:ss(.565,.435,y),t=y>.985?0:hipY(y)*mix(1,hipX(a[0]),ss(.765,.845,y));W=[[8+j,e],[6+j,(1-e)*t],[0,(1-e)*(1-t)]];}
       while(W.length<4)W.push([0,0]);for(const[x,w]of W){SI.push(x);SW.push(w);}
-      const col={r:cr,g:cg,b:cb};K.push(hard.some(h=>cbNear(col,h.r,h.g,h.b))||leg&&y<.305?0:wool&&l<2?4:3,arm?1:l,0);}
+      const col={r:cr,g:cg,b:cb};K.push(hard.some(h=>cbNear(col,h.r,h.g,h.b))||leg&&y<.305?0:wool&&l<2?4:3,arm?1+2*i:leg?5+2*i:l?6:0,k==='shin'?-1:0);}
     const ix=g.index.array,fl=leg&&side<0,lo=k==='upper'?-.3005:k==='thigh'?-.4505:-9,hi=k==='fore'||k==='shin'?.0005:9,out=i=>{const y=p[i*3+1];return y<lo||y>hi;};for(let v=0;v<ix.length;v+=3)if((arm||leg)&&out(ix[v])&&out(ix[v+1])&&out(ix[v+2]));else fl?I.push(o+ix[v],o+ix[v+2],o+ix[v+1]):I.push(o+ix[v],o+ix[v+1],o+ix[v+2]);}
   const g=new THREE.BufferGeometry(),F=(a,s)=>new THREE.Float32BufferAttribute(a,s);g.setAttribute('position',F(P,3));g.setAttribute('normal',F(N,3));g.setAttribute('color',F(C,3));g.setAttribute('aR',F(R,3));g.setAttribute('aC',F(K,3));g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(SI,4));g.setAttribute('skinWeight',F(SW,4));g.setIndex(I);return g;}
 /* the joints as they stand when nothing's going on, the other way about */
@@ -83,20 +84,24 @@ function cbSizes(G,look,fp){G.boot.scale(1.20,1,1.09);if(!fp)G.mitt.scale(1.14,1
 const cbLid=look=>HELMETS[look[4]].shape==='open'?[1.235,1.22,1.235]:[1.17,1.15,1.17];
 function cbBag(g,f,w){const look=[f,0,0,0,0,0,0,0,0,0,0,0,0,0,w],S=cbSurf(look),lay=cbLay(S,'bag',look),p=g.attributes.position,n=g.attributes.normal,fn=q=>{const far=q[2]>.128,a=lay([q[0]/S.B.b,q[1],q[2]/S.B.d]),b=cbPush(a,0,{...S.sh,bust:0},S.sx);return far?[q[0]*S.B.b,q[1],q[2]*S.B.d+.022]:[b[0],q[1]>.40?q[1]+.012:S.low(b[1])-1.0235,b[2]];};
   for(let i=0;i<p.count;i++){const[a,b]=cbNrm(fn,[p.getX(i),p.getY(i),p.getZ(i)],[n.getX(i),n.getY(i),n.getZ(i)],.002);p.setXYZ(i,...a);n.setXYZ(i,...b);}return g;}
+/* something made to go over the old trunk (an apron, a life jacket), let out to go over this one. Gives the geometry back */
+function cbWear(g,f){const S=cbSurf([f]),lay=cbLay(S,'bag',[f,0,0]),p=g.attributes.position,n=g.attributes.normal,fn=q=>{const y=Math.max(-.04,q[1]),b=cbPush(lay([q[0],y,q[2]]),0,S.sh,S.sx),k=1+.10*Math.min(1,Math.max(0,-.04-q[1])/.3);return[b[0]*k,(y>.40?y:S.low(b[1])-1.0235)+q[1]-y,b[2]*k-.004];};
+  for(let i=0;i<p.count;i++){const[a,b]=cbNrm(fn,[p.getX(i),p.getY(i),p.getZ(i)],[n.getX(i),n.getY(i),n.getZ(i)],.002);p.setXYZ(i,...a);n.setXYZ(i,...b);}return g;}
 /* ---- paint ---- */
 function cbMat(look){const f=cbFace(look),V4=(...a)=>new THREE.Vector4(...a),k=CUTS[look[5]].k,fem=look[0]===1,st=k==='shaved'?0:k==='buzz'||k==='afro'?9:fem?6:1,e=look[9],sk=C_SKIN.clone(),hr=new THREE.Color(HUES[look[6]].c),w=HUES[look[6]].w;
-  const U={uF0:{value:V4(f.jaw,f.chin,f.cheek,f.nose)},uF1:{value:V4(f.nw,f.eyes,f.bh,f.bt)},uF2:{value:V4(f.lips,f.age,[0,2,3,1][e]||0,f.tilt)},uF3:{value:V4(f.smile,0,st+(look[7]===1?100:f.fr?200:0),w?1:0)},uHr:{value:hr},uBr:{value:new THREE.Color(w||0)},uSk:{value:sk},uT:{value:new THREE.Matrix4()}};
+  const U={uF0:{value:V4(f.jaw,f.chin,f.cheek,f.nose)},uF1:{value:V4(f.nw,f.eyes,f.bh,f.bt)},uF2:{value:V4(f.lips,f.age,[0,2,3,1][e]||0,f.tilt)},uF3:{value:V4(f.smile,0,st+(look[7]===1?100:f.fr?200:0),w?1:0)},uHr:{value:hr},uBr:{value:new THREE.Color(w||0)},uSk:{value:sk},uHd:{value:V4(0,0,0,0)},uT:{value:new THREE.Matrix4()}};
   const m=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x161616,shininess:16,side:THREE.DoubleSide}),{key:'cbody',beam:false,noFlip:true,uniforms:{...ROOMLIT,...U},
-    vert:FOLK_VARY+'varying vec3 vPC,vWN,vBr;attribute vec3 aR;attribute vec3 aC;uniform vec4 uF0,uF1,uF2,uF3;uniform vec3 uHr,uSk,uBr;uniform mat4 uT;',
+    vert:FOLK_VARY+'varying vec3 vPC,vWN,vBr;attribute vec3 aR;attribute vec3 aC;uniform vec4 uF0,uF1,uF2,uF3,uHd;uniform vec3 uHr,uSk,uBr;uniform mat4 uT;',
     vertMain:'vD0=uF0;vD1=uF1;vD2=uF2;vMSm=uF3.x;vK=vec4(aC.x,aC.y,uF3.y,uF3.z);vHr=uHr;vSk=uSk;vR=aR;vPC=color;vBr=uF3.w>.5?uBr:uHr;if(aC.z>0.)transformed=mix(transformed,(uT*vec4(transformed,1.)).xyz,aC.z);vWN=mat3(modelMatrix)*objectNormal;',
+    /* a limb that's been put away */vertEnd:'{float l=aC.y;if(l>.5&&l<1.5&&uHd.x>.5||l>2.5&&l<3.5&&uHd.y>.5||l>4.5&&l<8.5&&uHd.w>.5||aC.z<-.5&&(l<6.?uHd.z>.5&&uHd.z<1.5||uHd.z>2.5:uHd.z>1.5))gl_Position=vec4(2.,2.,2.,1.);}',
     frag:ROOM_DECL+'varying vec3 vBr;'+FOLK_PAINT.replace('hr*.74+.005','vBr*.74+.005'),color:'diffuseColor.rgb=folkCol();',emissive:'{vec3 fn=folkN();if(!gl_FrontFacing)fn=-fn;normal=normalize((viewMatrix*vec4(fn,0.)).xyz);}'+BEAM_SOFT+ROOM_SOFT});m.userData.U=U;return m;}
 const cbSkinM=m=>{if(m.userData.s)return m.userData.s;const q=m.clone();q.onBeforeCompile=m.onBeforeCompile;q.customProgramCacheKey=()=>'cbodyS';q.skinning=true;m.userData.s=q;return q;};
 /* ---- on a courier ---- */
 const _cbQ=new THREE.Quaternion(),_cb0=new THREE.Vector3(),_cb1=new THREE.Vector3(),_cb2=new THREE.Vector3(),_cbM=new THREE.Matrix4();
 function cbHang(c){const fa=c.cbF=[new THREE.Object3D(),new THREE.Object3D()];c.g.add(...fa);const b=c.body=new THREE.SkinnedMesh(CB_NOG,courierMat);b.frustumCulled=false;b.userData.k='body';c.g.add(b);
   /* the forearm turns with the elbow and never twists, or the sleeve would wring itself out */
-  const up=b.updateMatrixWorld;b.updateMatrixWorld=function(f){for(const i of[0,1]){const u=c.ua[i],w=c.fa[i],l=ARM[1]*w.scale.y;_cb0.set(0,-1,0).applyQuaternion(u.quaternion);_cb1.set(0,-1,0).applyQuaternion(w.quaternion);_cb2.set(0,0,-1).applyQuaternion(u.quaternion).applyQuaternion(_cbQ.setFromUnitVectors(_cb0,_cb1));_ce.copy(w.position);_cb0.copy(_cb1).multiplyScalar(l).add(_ce);layLimb(fa[i],_ce,_cb0,ARM[1],_cb2);fa[i].updateMatrix();fa[i].matrixWorld.multiplyMatrices(c.g.matrixWorld,fa[i].matrix);}
-    this.visible=c.torso.visible;up.call(this,true);};
+  const up=b.updateMatrixWorld;b.updateMatrixWorld=function(f){for(const i of[0,1]){const u=c.ua[i],w=c.fa[i],l=ARM[1]*w.scale.y;_cb0.set(0,-1,0).applyQuaternion(u.quaternion);_cb1.set(0,-1,0).applyQuaternion(w.quaternion);_cb2.set(0,0,-1).applyQuaternion(u.quaternion).applyQuaternion(_cbQ.setFromUnitVectors(_cb0,_cb1));_ce.copy(w.position);_cb0.copy(_cb1).multiplyScalar(l).add(_ce);layLimb(fa[i],_ce,_cb0,ARM[1],_cb2);fa[i].scale.x=w.scale.x;fa[i].scale.z=w.scale.z;fa[i].updateMatrix();fa[i].matrixWorld.multiplyMatrices(c.g.matrixWorld,fa[i].matrix);}
+    c.kit.mat.userData.U.uHd.value.set(c.ua[0].visible?0:1,c.ua[1].visible?0:1,(c.sh[0].visible?0:1)+(c.sh[1].visible?0:2),c.pelvis.visible?0:1);this.visible=c.torso.visible;up.call(this,true);};
   if(c.face){const F=c.face,uf=F.updateMatrixWorld;F.updateMatrixWorld=c.helmet.updateMatrixWorld=function(f){const U=c.kit.mat.userData.U;if(this===F)U.uF3.value.y=c.shut.visible&&this.visible?1:0;
     /* plaits hang from the head but rest on your back */
     if(this.visible){c.torso.updateMatrix();c.head.updateMatrix();U.uT.value.copy(c.head.matrix).invert().multiply(c.torso.matrix).multiply(CB_HT);}uf.call(this,f);};}}

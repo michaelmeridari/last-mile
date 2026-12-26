@@ -229,7 +229,7 @@ function shiftApron(c,on,kind){kind=kind||'';if(!on){if(c.apron&&c.apron.visible
       pkPatch(p,(u,v)=>on(u*lerp(.150,.085,smooth(.42,.80,v)),lerp(-.045,.345,v),.016),10,10,A);pkPatch(p,(u,v)=>{const y=lerp(-.36,-.045,v);return[u*lerp(.185,.150,v),y,-lerp(.178,.150,v)*Math.sqrt(1-.30*u*u)];},10,4,A);
       pkPatch(p,(u,v)=>on(u*.085,lerp(.333,.346,v),.0175),6,1,B);if(kind){const M=new THREE.Color(0xb8c0c8),bar=(a,b,w)=>pkPatch(p,(u,v)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l;return on(lerp(a[0],b[0],v)-u*w*nx,lerp(a[1],b[1],v)-u*w*ny,.0190);},1,4,M);bar([-.020,.196],[.016,.238],.0052);bar([.010,.236],[.013,.254],.0045);bar([.016,.231],[.034,.236],.0045);bar([-.032,.189],[-.017,.200],.0085);
         /* a pocket across the front, and its hem */const E=new THREE.Color(0x24426a);pkPatch(p,(u,v)=>on(u*.105,lerp(.020,.125,v),.0185),8,3,E);pkPatch(p,(u,v)=>on(u*.106,lerp(.118,.127,v),.0205),8,1,B);}else{pkPatch(p,(u,v)=>on(u*.040*(.08+.92*v),lerp(.185,.258,v),.0185),4,4,new THREE.Color(0xe8b04a));pkPatch(p,(u,v)=>on(u*.042,lerp(.252,.270,v),.0195),4,1,new THREE.Color(0xb87a34));for(const[x,y]of[[-.014,.243],[.016,.238],[.0,.218]])pkPatch(p,(u,v)=>on(x+u*.0055,y+(v-.5)*.011,.0205),1,1,A);}
-      for(const s of[-1,1])pkPatch(p,(u,v)=>on(s*lerp(.078,.060,v)+u*.009,lerp(.338,.432,v),.0165),1,6,A);g=_apr[f+kind]=p.build();}
+      for(const s of[-1,1])pkPatch(p,(u,v)=>on(s*lerp(.078,.060,v)+u*.009,lerp(.338,.432,v),.0165),1,6,A);g=_apr[f+kind]=cbWear(p.build(),f);}
     c.apron=new THREE.Mesh(g,courierMat);c.apron.frustumCulled=false;c.apron.userData.f=f+kind;c.torso.add(c.apron);}
   {const W=bulkOf(c.kit.look);c.apron.scale.set(W.b,1,W.d);}c.apron.visible=true;}
 
