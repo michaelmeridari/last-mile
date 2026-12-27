@@ -11,6 +11,8 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['27 December','Casa Sopravento has moved',"It's a whole house now, on the other side of Castelvento from the café it was named after: two floors, a fireplace, a balcony and a drive. The café is staying where it is, downwind."],
+  ['27 December','The pool is open',"At Villa Ginestra you can get in at last. The terrace upstairs has a floor all the way across, too, and the chairs have all of their backs."],
   ['27 December','A yurt, and five horses who come with nobody',"The Long Quiet is for sale at the top of the Plaits, up a track that is mostly grass. Five wild horses hang about outside it. Stand by a shoulder and you can get on. There's a round to ride, too. The dog is called Bear."],
   ['27 December','A radio by the bed',"Every home and most hotel rooms have one now. Press 1 beside it for the next station. The one on your bike no longer carries across the valley."],
   ['27 December','Look where you like',"Your head stays where you point it. C looks straight ahead again. Beds no longer move the clock in the daytime: they just agree that you live there."],
@@ -23,7 +25,7 @@ const LTNEWS=[
   ['26 December','Maestro Biagio\'s is open',"The boatbuilder under the Boathouse Flat has stopped being a window. Walk in, ask him how she's coming on, and do a bit of sanding. The sea keeps to the seafront now, and the beam over the Rondine's stairs has gone."],
   ['26 December','Waking up in hospital',"You get a text saying what happened to you, as well as the nurse's opinion of it. The paving on the front at Portamare holds your weight again, all the way to the road."],
   ['26 December','Pictures, and a tidy desktop',"Photos from your phone turn up in Pictures on the laptop by themselves, and any of them can go on the desktop. The desktop starts with just Magpie on it: drag whatever else you like out of the Kettle, and drag it back on to the taskbar to put it away. Esc shuts the laptop."],
-  ['26 December','Two flats and a café in Castelvento',"The Caffè Sottovento is open under the tower, and there's a flat over it. There's another over Donata's pottery next door. Both are on Homes."],
+  ['26 December','Two homes and a café in Castelvento',"The Caffè Sottovento is open under the tower, and there's a flat over Donata's pottery next door. Both homes are on Homes."],
   ['26 December','The Orrery Nine Passes 890',"The 900 without the windscreen, and with its boxes in the same brown as the seat. It's at Lanshu Motors."],
   ['26 December','Bikes in shops',"If you've ridden into a shop, press B to wheel the bike out again. Take another one out while you're in there and it'll be in the parking bay. After dark the lamps light your bike as well."],
  ['26 December','Trullo Mezzaluna, seen to','A proper drive that curves in off Olive Lane, a gate you can open, a well with water down it, a roof with both its sides, and the cypress is off the road. The coat isn\'t in the window any more either.'],

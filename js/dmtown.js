@@ -90,7 +90,7 @@ const DMK={
   lantern(b,at,x,y){const a=at(x,y,.02),c=at(x,y+.12,.62);b.tube(a,c,.022,.018,4,0x202226);b.tube(at(x,y-.3,.02),at(x,y+.05,.4),.015,.015,4,0x202226);const p=at(x,y-.12,.62);b.tube([p[0],p[1]-.02,p[2]],[p[0],p[1]+.26,p[2]],.07,.11,6,0xffd9a0);b.tube([p[0],p[1]+.26,p[2]],[p[0],p[1]+.38,p[2]],.14,.02,6,0x202226);},
   washing(b,at,x0,x1,y,o,r){b.tube(at(x0,y,o),at(x1,y,o),.008,.008,3,0xd8d4c8);let x=x0+.12;while(x<x1-.5){const w=.32+r()*.5,h=.45+r()*.55,c=dmPick(r,[0xf3f0e8,0xf3f0e8,0xe8d9b0,0x9cc0d8,0xd87a6a,0xe8e4f0,0x88a878]);if(x+w>x1)break;const A=at(x,y-h,o+.05*r()),B=at(x+w,y-h,o+.05*r()),C=at(x+w,y,o),D=at(x,y,o);b.quad(A,B,C,D,c);b.quad(B,A,D,C,c);x+=w+.08+r()*.15;}},
   /* bougainvillea climbing a wall and spilling over */
-  climber(f,at,x,y0,y1,r,col){const n=Math.round((y1-y0)*1.7);let u=x;for(let i=0;i<n;i++){const t=i/n;u+=(r()-.5)*.5;const p=at(u,lerp(y0,y1,t),.14+r()*.12),s=.34+.30*Math.sin(t*3.1)+r()*.15;f.clump(p[0],p[1],p[2],s,s*.85,s*.55,r()<.35?0x567a38:col,0,r,p[1]-.8,p[1]+.9);}}
+  climber(f,at,x,y0,y1,r,col){const n=Math.round((y1-y0)*1.7);let u=x;for(let i=0;i<n;i++){const t=i/n;u=clamp(u+(r()-.5)*.5,x-.45,x+.45);const q0=.14+r()*.12,s=.34+.30*Math.sin(t*3.1)+r()*.15,h=lerp(y0,y1,t),p=at(u,h,Math.max(q0,s*.62-.16)),a0=at(0,h,0),a1=at(0,h,1),nx=Math.abs(a1[0]-a0[0]),nz=Math.abs(a1[2]-a0[2]);f.clump(p[0],p[1],p[2],s*Math.hypot(nz,.52*nx),s*.85,s*Math.hypot(nx,.52*nz),r()<.35?0x567a38:col,0,r,p[1]-.8,p[1]+.9);}}
 };
 /* the ground floor lanterns and lit openings need a glow of their own: style 9 for anything drawn through box() or quad() */
 

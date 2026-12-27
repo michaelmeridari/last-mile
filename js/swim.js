@@ -35,6 +35,17 @@ function swmOut(){if(typeof DMBO!=='undefined'&&DMBO.ready){let b=null,bd=3.4;fo
   return null;}
 {const f=bikesPrompt;bikesPrompt=function(pr){return SWM.on?(SWM.climb?SWM.climb.say:SWM.t<5?'Shift: Swim faster':''):f(pr);};}
 {const f=bikesUse;bikesUse=function(){if(SWM.on){const c=SWM.climb;if(c){SWM.climb=null;c.f();}return true;}return f();};}
+/* ---- pools. A house can have B.pools: [{x0,x1,z0,z1,w,h}], the water's edges, its height and how deep, in the house's own directions; led: a ledge along the z0 side, by how wide and how high. The z1 side is where the water goes over */
+let _swB=null,_swT=0,_swP=false;
+function swmPool(x,z,m){m=m||0;const n=performance.now();if(n>_swT){_swT=n+900;_swB=HBLD.find(b=>b.pools&&Math.abs(b.x-x)<60&&Math.abs(b.z-z)<60)||null;}const B=_swB;if(!B)return null;const[u,v]=toLocal(B,x,z);for(const q of B.pools)if(u>q.x0-m&&u<q.x1+m&&v>q.z0-m&&v<q.z1)return{B,q,u,v};return null;}
+{const f=waterAt;waterAt=function(x,z){const p=_swB||HBLD.length?swmPool(x,z):null;return p&&p.v>p.q.z0+(p.q.led?p.q.led[0]:0)?p.B.y+p.q.w:f(x,z);};}
+{const f=surfaceH;surfaceH=function(x,z,y){const p=HBLD.length?swmPool(x,z):null;return p?p.B.y+(p.q.led&&p.v<=p.q.z0+p.q.led[0]?p.q.led[1]:p.q.w-p.q.h):f(x,z,y);};}
+/* in from the side, and out again on it */
+const swmEdge=()=>{if(SWM.on||!swmMay()||P.job&&P.job.at==='hand')return null;const p=swmPool(FT.x,FT.z,1.35);return p&&!swmPool(FT.x,FT.z)?p:null;};
+function swmPlunge(){const p=swmEdge();if(!p)return false;const q=p.q,l=q.led?q.led[0]:0,[x,z]=toWorld(p.B,clamp(p.u,q.x0+.8,q.x1-.8),clamp(p.v,q.z0+l+.7,q.z1-.9));FT.x=x;FT.z=z;FT.y=p.B.y+q.w-.5;FT.stair=FT.lx=FT.lz=undefined;swmGo(x,z,x,z);return true;}
+{const f=swmOut;swmOut=function(){const p=swmPool(FT.x,FT.z);if(!p)return f();const q=p.q,c=[[p.u-q.x0,q.x0-.85,p.v],[q.x1-p.u,q.x1+.85,p.v],[p.v-q.z0-(q.led?q.led[0]:0),p.u,q.z0-.9]].sort((a,b)=>a[0]-b[0])[0];if(c[0]>1.7)return null;const[x,z]=toWorld(p.B,c[1],c[2]);return{say:'E: Climb out',f(){SWM.on=false;FT.x=x;FT.z=z;FT.y=p.B.y+.06;FT.stair=FT.lx=FT.lz=undefined;FT.hop=0;sfx('bath-splash',.5);}};};}
+{const f=bikesPrompt;bikesPrompt=function(pr){const s=f(pr);_swP=!/(^|\s)(Hold )?E: /.test(s||'')&&!!swmEdge();return _swP?'E: Into the pool'+(s?'  ·  '+s:''):s;};}
+{const f=bikesUse;bikesUse=function(){return f()||_swP&&swmPlunge();};}
 /* ---- a body in the water: upright and treading it, or stretched out and doing something like breaststroke ---- */
 function swmPose(c,ph,a){const tm=FX.time.value+c.seed,k=c.fp?.55:1,A=a*k,p=a>.3?ph:tm*1.7,s=Math.sin(p),pull=.5-.5*Math.cos(p),P1=c.pole||(c.pole=_V(0,0,0));
   courierTrunk(c,0,lerp(.96,1.06,A),.34*A,.10+.92*A,0,0,0,0);if(c.head)c.head.rotation.set(.10+.70*A,.06*Math.sin(tm*.6),0);

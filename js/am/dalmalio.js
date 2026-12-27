@@ -94,7 +94,7 @@ function dmEdge(x,z){const l=DMG.get(dmKey(Math.floor(x/60),Math.floor(z/60)));l
 const DMPIERS=[[38897,38903,-7441,-7320,1.5,15],[38872,38928,-7322,-7317,1.5],[38197,38202,-7441,-7352,1.5,15],[39143,39160,-7441,-7230,2.6,8],[41605,41609,-5051,-4995,1.3]];
 function dmGround(x,z,m){if((m||2)<=2&&z>-7442&&z<-4900)for(const p of DMPIERS)if(x>p[0]&&x<p[1]&&z>p[2]&&z<p[3])return p[5]?Math.max(p[4],3.44-(3.44-p[4])*clamp((z-p[2]-.6)/p[5],0,1)):p[4];let h=dmRaw(x,z);const join=x<DMB.x0+1500?smooth(0,1500,x-DMB.x0):1;if(join<1)h=lerp(NVON&&z<NV_Z?nvRaw(x,z):natH(x,z),h,join);if(roadFlatten===null)return h;
   for(const p of padsAt(x,z)){const dx=x-p.x,dz=z-p.z,d2=dx*dx+dz*dz;if(d2>(p.r+45)*(p.r+45))continue;const e=Math.max(0,Math.sqrt(d2)-p.r);h=clamp(h,p.h-e*1.1,p.h+e*1.3);}
-  h=dmHeld(x,z,h,m||2);if(m>2)for(const k of DMPAVED){const s=DMSITES[k];if(Math.abs(x-s.x)<s.hw-(k==='castle'?14:1)&&Math.abs(z-s.z)<s.hd-(k==='castle'?14:1))return h-.5;}return h;}
+  h=dmHeld(x,z,h,m||2);if(m>2&&x>36142&&x<36152&&z>-4412&&z<-4388)return h-3;/* the pool at Villa Ginestra */if(m>2)for(const k of DMPAVED){const s=DMSITES[k];if(Math.abs(x-s.x)<s.hw-(k==='castle'?14:1)&&Math.abs(z-s.z)<s.hd-(k==='castle'?14:1))return h-.5;}return h;}
 const DMPAVED=['harbour','piazza','cala','castle'];      /* paved over: the ground as drawn keeps well below */
 
 /* ---- places ---- */

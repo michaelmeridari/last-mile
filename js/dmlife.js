@@ -16,7 +16,7 @@ const DMHOMES=[
   {k:'dmvilla',b:'dmvilla',lv:0,dm:1,name:'Villa Ginestra',where:'Capo Lanterna',price:26000,wall:0,about:'On the edge of the cliff, with arches, a bed under muslin, and a pool that seems to pour straight into the sea'}];
 /* two more, in Castelvento, which came later: they join the end of HOMES by themselves. The houses are in js/dmcastle.js */
 const DMCHOMES=[
-  {k:'dmcasta',b:'dmcasta',lv:0,dm:1,name:'Casa Sopravento',where:'Castelvento',price:5200,wall:0,about:'A small flat up the stairs over the Caffè Sottovento. The castle\'s out of the back window and breakfast is out of the front one'},
+  {k:'dmcasta',b:'dmcasta',lv:0,dm:1,name:'Casa Sopravento',where:'Castelvento',price:6800,wall:0,about:'A whole house, on the far side of town from everything it\'s named after. Two floors, a fireplace, a balcony over the street, and somewhere of its own to park, which nobody in Castelvento can explain'},
   {k:'dmcastb',b:'dmcastb',lv:0,dm:1,name:'Casa della Vasaia',where:'Castelvento',price:4900,wall:2,about:'A small flat over the potter\'s, two doors from the castle. It comes with all her seconds, which is most of them'}];
 /* every building here, by number. Only ever add to the end */
 const DMLK=['dmflat','dmtrullo','dmwhite','dmvilla','dminn','dmgal','dmmoto','dmcasta','dmcastb'];
@@ -30,10 +30,13 @@ for(const[k,name,x,z,ox,oz,y,front,shed,hw,hd]of[
   ['dminn','The Rondine',39010,-7528,0,1,3.4,[39010,-7552],null,15,12],
   ['dmgal','Galleria del Porto',38491,-7525,0,1,3.4,[38491,-7551],null,15,11],
   ['dmmoto','Moto Marina',38668,-7527,0,-1,3.4,[38668,-7551],null,11,9],
-  ['dmcasta','Casa Sopravento',35422,-12506,0,-1,260,[35422,-12512.2],[-7.3,-5.5,-4.5,3],6,6],
-  ['dmcastb','Casa della Vasaia',35434.6,-12504.2,0,-1,259.9,[35434.6,-12510.6],[-8.4,-5.6,-4.5,3],6,6]])DMHOUSE[k]={k,name,x,z,ox,oz,rx:oz,rz:-ox,y,front:{x:front[0],z:front[1]},shed,hw,hd,levels:[],dm:true};
+  ['dmcasta','Casa Sopravento',35470.7,-12340.8,.6225,.7826,257.7,[35475,-12335.4],[5.9,9.7,-3.6,2.3],7,6],
+  ['dmcastb','Casa della Vasaia',35434.6,-12504.2,0,-1,259.9,[35434.6,-12510.6],[-8.4,-5.6,-4.5,3],6,6],
+  ['dmcaff','Caffè Sottovento',35422,-12506,0,-1,260,[35422,-12512.2],null,6,6]])DMHOUSE[k]={k,name,x,z,ox,oz,rx:oz,rz:-ox,y,front:{x:front[0],z:front[1]},shed,hw,hd,levels:[],dm:true};
 /* called at the very end of dmPlots(): nothing that was there before moves */
-function dmLifePlots(){for(const k in DMHOUSE){const s=DMHOUSE[k];SHELL_REQ.push({x:s.x,z:s.z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:k,name:s.name,drv:4});YARDS.push({x:s.x,z:s.z,r:s.hw+3,home:1},{x:s.front.x,z:s.front.z,r:9,home:1});plotTake(s.x,s.z,s.hw+2);}}
+function dmLifePlots(){for(const k in DMHOUSE){const s=DMHOUSE[k];SHELL_REQ.push({x:s.x,z:s.z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:k,name:s.name,drv:4});YARDS.push({x:s.x,z:s.z,r:s.hw+3,home:1},{x:s.front.x,z:s.front.z,r:9,home:1});plotTake(s.x,s.z,s.hw+2);}
+  /* Castelvento's are on a slope: level ground out to the street, so nobody's flowerpots hang in the air */
+  for(const[k,v,r,d]of[['dmcaff',4,8,.05],['dmcastb',4,8,.05],['dmcasta',0,11,.05]]){const s=DMHOUSE[k];addPad(s.x+s.ox*v,s.z+s.oz*v,r,s.y-d);}}
 
 /* ---- switches ---- */
 const DMSW={m:{},q:0,wake:null,inn:null,gal:null,moto:null,B:{}};
@@ -63,7 +66,7 @@ function dmInn(){const B=DMSW.inn;MSG.later=null;P.room=myRoom().n;const n=P.roo
 /* stuck somewhere in Dalmalio: home if home's here (toHotel does that), your room at the Rondine if not */
 const dmStuck=()=>!dmHomeHere()&&dmInn();
 /* the map */
-function dmLifePlaces(add,way){for(const[k,ic,n,kinds]of[['dminn','hotel','The Rondine, Portamare',['hotel']],['dmgal','mall','Galleria del Porto, Portamare',['mall','cafe','games']],['dmmoto','bikes','Moto Marina, Portamare',['bikes']]]){const s=DMHOUSE[k];add(ic,n,s.x,s.z,way(n,ic,s.front.x,s.front.z,s.y),kinds);}{const s=DMHOUSE.dmcasta,n='Caffè Sottovento, Castelvento';add('cafe',n,s.x,s.z,way(n,'cafe',s.front.x,s.front.z,s.y),['cafe']);}}
+function dmLifePlaces(add,way){for(const[k,ic,n,kinds]of[['dminn','hotel','The Rondine, Portamare',['hotel']],['dmgal','mall','Galleria del Porto, Portamare',['mall','cafe','games']],['dmmoto','bikes','Moto Marina, Portamare',['bikes']]]){const s=DMHOUSE[k];add(ic,n,s.x,s.z,way(n,ic,s.front.x,s.front.z,s.y),kinds);}{const s=DMHOUSE.dmcaff,n='Caffè Sottovento, Castelvento';add('cafe',n,s.x,s.z,way(n,'cafe',s.front.x,s.front.z,s.y),['cafe']);}}
 
 /* ================= clothes: Lino & Limone, in the Galleria. nv 'm' says it's sold there: anything in STOCK with an m in its nv is on the rails ================= */
 const dmSkin=()=>stC(.86,.64,.50);
