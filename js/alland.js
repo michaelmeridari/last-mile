@@ -64,7 +64,7 @@ alLater(function*(){for(const P of ALTHREAD){const CH=30;for(let i0=0;i0<P.lengt
   alDisc(ALTARN.x,ALTARN.z,ALTARN.y,ALTARN.rx*1.12,ALTARN.rz*1.14,4200);});
 /* the salt lake: a skin of water on it, and all of the sky upside down in that. aE: metres in from the edge */
 const ALMIR=new THREE.ShaderMaterial({uniforms:{top:skyU.top,hor:skyU.hor,sunC:skyU.sunC,sunD:skyU.sunD,moonD:skyU.moonD,night:FX.night,rain:FX.rain,time:FX.time,fogC:{value:scene.fog.color},fogF:{value:20000}},transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-8,
-  vertexShader:'attribute float aE;varying vec3 vP;varying float vE;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vE=aE;gl_Position=projectionMatrix*viewMatrix*w;}',
+  vertexShader:'attribute float aE;varying vec3 vP;varying float vE;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vE=aE;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`uniform vec3 top,hor,sunC,sunD,moonD,fogC;uniform float night,rain,time,fogF;varying vec3 vP;varying float vE;
   float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
   float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}

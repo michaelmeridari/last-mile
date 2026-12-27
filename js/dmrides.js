@@ -23,6 +23,10 @@ function dmArms(c,k,u){const A=DMHANDS[k],B=DMHANDS.up,w=.03*Math.sin(FX.time.va
 /* legs either side of something, feet on rests: for the horses */
 function dmAstride(c){courierSit(c);courierTrunk(c,0,.50,.04,-.02,0,0);for(const i of[0,1]){const s=i?1:-1;c.an[i].set(s*.33,.08,-.12);c.boot[i].rotation.set(.15,-s*.2,0,'YXZ');}c.skA=3;courierLegs(c,.9);}
 function dmPose(c,R,i,up){/* no bag on your back in a seat this size */c.rideT=performance.now();if(c.bag)c.bag.visible=false;dmrdLetGo(c);if(R.pose)R.pose(c,i,up);else{courierSit(c);dmArms(c,R.hands||'bar',up||0);}}
+/* nobody jumps the queue: if you or a mate are waiting at x,z (within r) when car R comes round to the start of another go, it comes in empty, and stays that way till it's back */
+const dmAbout=(x,z,r)=>P.foot&&!P.inside&&Math.hypot(dmLX()-x,dmLZ()-z)<r||[...COOP.mates.values()].some(m=>m.s.foot&&Math.hypot(m.fx-DMP.X-x,m.fz-DMP.Z-z)<r);
+function dmQueue(R,id,x,z,r){if(R.qt===R.trip)return;const was=R.qt;R.qt=R.trip;if(was!==undefined&&dmAbout(x,z,r))R.fr=R.trip;}
+const dmFirst=R=>R.fr===R.trip;
 /* where you'd get on, of all of them */
 function dmRideSpot(){if(!P.foot||P.inside||CINE.sit||DMR.land&&DMR.land.t<.4)return null;const x=dmLX(),z=dmLZ(),y=(FT.y||0)-DMP.Y;for(const R of DMP.rides){if(!R||!R.spot||Math.abs(x-R.x)>R.r||Math.abs(z-R.z)>R.r)continue;const s=R.spot(x,z,y);if(s)return Object.assign(s,{R});}return null;}
 
@@ -51,7 +55,7 @@ Object.assign(DMR,{
     if(near)dmPeople(t,dt);if(DMP.last)DMP.last(t,dt,live,near);}});
 /* you, on a ride: your eyes, your body, and where the rest of the game thinks you are */
 function dmCarry(o,dt,live){const R=o.R,w=MYSELF&&MYSELF.walk;if(!R)return;o.t+=dt;
-  const dy=FT.yaw-o.sy,dp=FT.pitch-o.sp;if(o.fx!==undefined){o.look=clamp(o.look+dy,-2.5,2.5);o.lookP=clamp(o.lookP+dp,-1.1,1.0);}
+  const dy=FT.yaw-o.sy,dp=FT.pitch-o.sp;if(o.fx!==undefined){if(R.stand){o.yw+=dy;o.look=0;}else o.look=clamp(o.look+dy,-2.5,2.5);o.lookP=clamp(o.lookP+dp,-1.1,1.0);}
   if(R.drive)R.drive(o,dt,live);const up=live&&keys[' ']&&R.hands!=='wheel'&&!phoneOpen?1:0;o.up+=(up-o.up)*Math.min(1,dt*7);
   R.seat(o.seat,_dmO1);const p=_dmO1.p,q=_dmO1.q,k=smooth(0,1,o.t/1.0);_dmEu.setFromQuaternion(q,'YXZ');const yaw=_dmEu.y,pitch=_dmEu.x,roll=_dmEu.z*(W.horizon?fest_DMK.HORIZON:.55+.45*VIEWK.k);
   _dmV1.set(0,R.eyeY||1.17,R.eyeZ||-.10).applyQuaternion(q).add(p);const b=o.b;if(k<1)_dmV1.set(lerp(b.x,_dmV1.x,k),lerp(b.y,_dmV1.y,k)+.22*Math.sin(k*Math.PI),lerp(b.z,_dmV1.z,k));
@@ -191,23 +195,33 @@ dmSoon(function*(){const T=DMT.T,W=fest_DMC,g=new GB(),B=[],O=dmSeatO(),R=new TH
   for(let i=0;i<13;i++){const a=i/12*Math.PI;dmBall(f,Math.cos(a)*.72,.50+Math.sin(a)*.52,-1.36+.05*(i%2),.19,i%2?0xdff0fa:0xffffff,9);}DMT.nose=[0,1].map(()=>{const m=dmMesh(f,dmGloss,DMP.far);return m;});});
 
 /* ================= the Big Orange: a wheel with the whole coast to look at ================= */
-const DMO={id:1,name:'The Big Orange',x:0,z:48,r:12,big:true,N:18,HY:28.4,RR:24,ZC:51,T:186,n:72,hands:'rail',stay:'It\'s a long way down',eyeY:1.14,O:dmSeatO()};
+const DMO={id:1,name:'The Big Orange',x:0,z:48,r:12,big:true,N:18,HY:28.4,RR:24,ZC:51,T:186,n:72,hands:'rail',stay:'It\'s a long way down',eyeY:1.56,eyeZ:-.06,stand:true,O:dmSeatO()};
 DMP.rides[1]=DMO;
 /* cabin c: how far round from the bottom, and where */
 DMO.ang=c=>{const a=(TT()/DMO.T+c/DMO.N)%1;return(a>.5?a-1:a)*Math.PI*2;};
 DMO.cab=(c,O)=>{const a=DMO.ang(c),t=FX.time.value,sw=.028*Math.sin(t*1.1+c*1.7)+.02*Math.sin(t*.67+c);O.p.set(Math.sin(a)*DMO.RR,DMO.HY-Math.cos(a)*DMO.RR,DMO.ZC);O.q.setFromAxisAngle(_dmV2.set(0,0,1),sw);_dmV2.set(0,-2.55,0).applyQuaternion(O.q);O.p.add(_dmV2);return O;};
 DMO.S=[[-.36,.42,Math.PI],[.36,.42,Math.PI],[-.36,-.42,0],[.36,-.42,0]];      /* two looking out to sea, two back over the park */
-DMO.seat=(i,o)=>{DMO.cab(i>>2,o);const s=DMO.S[i&3],bk=s[2]?-.62:.62;_dmV2.set(s[0],0,bk).applyQuaternion(o.q);o.p.add(_dmV2);o.q.multiply(_dmQ1.setFromAxisAngle(_dmYa,s[2]));return o;};
+/* anybody who isn't one of the locals is on their feet in there, and can walk about: where they are in the cabin, and which way they're facing */
+DMO.at=i=>{const q=DMR.on;if(q&&q.R===DMO&&q.seat===i)return q.ux===undefined?null:[q.ux,q.uz,q.yw];const m=[...COOP.mates.values()].find(m=>m.s.foot&&m.s.dm&&m.s.dm.r===1&&m.s.dm.i===i),a=m&&m.s.dm.a;if(!a)return null;const w=m.dmO||(m.dmO=a.slice());w[0]+=(a[0]-w[0])*.2;w[1]+=(a[1]-w[1])*.2;w[2]=turn_(w[2],a[2],.2);return w;};
+DMO.ours=c=>[0,1,2,3].some(k=>dmTaken(1,c*4+k));
+DMO.out=o=>[Math.round((o.ux||0)*100),Math.round((o.uz||0)*100),Math.round((o.yw||0)%6.28319*100)];DMO.heard=a=>a.length<3?null:[num(a[0],-100,100,0)/100,num(a[1],-100,100,0)/100,num(a[2],-700,700,0)/100];
+DMO.pose=(c,i)=>{const q=DMR.on,me=q&&q.R===DMO&&q.seat===i;courierWalk(c,me?q.ph||0:0,me?q.am||0:0,false);};
+DMO.seat=(i,o)=>{DMO.cab(i>>2,o);const w=DMO.at(i);if(w){_dmV2.set(w[0],.01,w[1]).applyQuaternion(o.q);o.p.add(_dmV2);o.q.multiply(_dmQ1.setFromAxisAngle(_dmYa,w[2]));return o;}const s=DMO.S[i&3],bk=s[2]?-.62:.62;_dmV2.set(s[0],0,bk).applyQuaternion(o.q);o.p.add(_dmV2);o.q.multiply(_dmQ1.setFromAxisAngle(_dmYa,s[2]));return o;};
 DMO.low=()=>{let b=0,d=9;for(let c=0;c<DMO.N;c++){const a=Math.abs(DMO.ang(c));if(a<d){d=a;b=c;}}return b;};
-DMO.npc=c=>hash2(c*13+Math.floor(TT()/DMO.T+c/DMO.N),77)<.25+.4*dmBusy()&&c%3?hash2(c,5)<.5?2:3:0;
+DMO.npc=c=>DMO.fr[c]!==Math.floor(TT()/DMO.T+c/DMO.N)&&!DMO.ours(c)&&hash2(c*13+Math.floor(TT()/DMO.T+c/DMO.N),77)<.25+.4*dmBusy()&&c%3?hash2(c,5)<.5?2:3:0;
 DMO.spot=(x,z,y)=>{if(z<45||z>49.6||Math.abs(x)>5.2||y<.9)return null;const c=DMO.low(),a=DMO.ang(c)*DMO.RR;if(Math.abs(a)>3.0)return{say:'Wait for the next cabin'};if(DMO.npc(c))return{say:'Somebody\'s in that one. The next is yours'};
   const m=[...COOP.mates.values()].find(m=>m.s.dm&&m.s.dm.r===1&&m.s.dm.i>>2===c),ord=m&&(m.s.dm.i&3)>1?[2,3,0,1]:[0,1,2,3];for(const k of ord)if(!dmTaken(1,c*4+k))return{seat:c*4+k,say:'E: Step aboard'+(m?' with '+m.name:'')};return{say:'That one\'s full'};};
 DMO.off=i=>{const a=DMO.ang(i>>2)*DMO.RR;return Math.abs(a)<3.6?[clamp(a,-3.6,3.6),47.4,0,2]:null;};
-DMO.say=o=>{const f=DMO.off(o.seat);if(f&&o.t>6)return'E: Step off  ·  or stay for another turn';if(o.hold>0)return'Keep holding';return o.t>8&&o.t<20?'Hold E to be let off early':'';};
-DMO.drive=(o,dt,live)=>{o.hold=live&&o.t>8&&keys['e']&&!DMO.off(o.seat)?(o.hold||0)+dt:0;if(o.hold>.9){o.hold=-9;blackout(()=>{if(DMR.on!==o)return;dmLeave();const[x,z]=dmW(0,46.6);FT.x=x;FT.z=z;FT.yaw=0;FT.y=DMP.Y+1.2;});}};
+DMO.say=o=>{const f=DMO.off(o.seat);if(f&&o.t>6)return'E: Step off  ·  or stay for another turn';if(o.hold>0)return'Keep holding';return o.t<8?'{w}{a}{s}{d} to walk about in here'.replace(/\{(\w)\}/g,(_,k)=>keyLabel(k).toUpperCase()):o.t<18?'Hold E to be let off early':'';};
+DMO.fr=[];DMO.qt=[];
+DMO.drive=(o,dt,live)=>{if(o.ux===undefined){const s=DMO.S[o.seat&3];o.ux=s[0];o.uz=s[1]*.6;o.yw=FT.yaw;o.ph=o.am=0;}
+  {const f=live&&!phoneOpen&&o.t>1?(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0):0,r=live&&!phoneOpen&&o.t>1?(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0):0,l=Math.hypot(f,r)||1,S=Math.sin(o.yw),C=Math.cos(o.yw),v=1.25*dt/l;o.ux+=(-S*f+C*r)*v;o.uz+=(-C*f-S*r)*v;o.am+=((f||r?.55:0)-o.am)*Math.min(1,dt*9);o.ph+=dt*6.4*(f||r?1:0);
+    for(const m of COOP.mates.values())if(m.s.foot&&m.s.dm&&m.s.dm.r===1&&m.s.dm.i>>2===o.seat>>2&&m.dmO){const x=o.ux-m.dmO[0],z=o.uz-m.dmO[1],d=Math.hypot(x,z);if(d<.42&&d>.01){o.ux+=x/d*(.42-d);o.uz+=z/d*(.42-d);}}
+    const d=Math.hypot(o.ux,o.uz);if(d>.90){o.ux*=.90/d;o.uz*=.90/d;}}
+  o.hold=live&&o.t>8&&keys['e']&&!DMO.off(o.seat)?(o.hold||0)+dt:0;if(o.hold>.9){o.hold=-9;blackout(()=>{if(DMR.on!==o)return;dmLeave();const[x,z]=dmW(0,46.6);FT.x=x;FT.z=z;FT.yaw=0;FT.y=DMP.Y+1.2;});}};
 {const r=mulberry(616);DMO.pp=Array.from({length:72},()=>dmLook(r));}
 DMO.folk=()=>{for(let c=0;c<DMO.N;c++){const n=DMO.npc(c);if(!n)continue;for(let k=0;k<n;k++){const i=c*4+(k<2?k:2);if(dmTaken(1,i))continue;DMO.seat(i,_dmO1);dmPutQ(DMO.pp[(i*5+3)%72],_dmO1.p,_dmO1.q,k===1&&c%2?11:10.3);}}};
-DMO.tick=(t)=>{if(!DMO.im)return;DMO.g.rotation.z=(t/DMO.T%1)*Math.PI*2;for(let c=0;c<DMO.N;c++){DMO.cab(c,DMO.O);_dmM1.compose(DMO.O.p,DMO.O.q,_dms.setScalar(1));DMO.im.setMatrixAt(c,_dmM1);DMO.im2.setMatrixAt(c,_dmM1);}DMO.im.instanceMatrix.needsUpdate=DMO.im2.instanceMatrix.needsUpdate=true;};
+DMO.tick=(t)=>{if(!DMO.im)return;DMO.g.rotation.z=(t/DMO.T%1)*Math.PI*2;for(let c=0;c<DMO.N;c++){/* a cabin that comes round while you're waiting comes empty */{const n=Math.floor(t/DMO.T+c/DMO.N);if(DMO.qt[c]!==n){if(DMO.qt[c]!==undefined&&dmAbout(0,46,7))DMO.fr[c]=n;DMO.qt[c]=n;}}DMO.cab(c,DMO.O);_dmM1.compose(DMO.O.p,DMO.O.q,_dms.setScalar(1));DMO.im.setMatrixAt(c,_dmM1);DMO.im2.setMatrixAt(c,_dmM1);/* and the benches fold away when it's one of you in there */if(DMO.im3)DMO.im3.setMatrixAt(c,DMO.ours(c)?_dmM1.makeScale(0,0,0):_dmM1);}DMO.im.instanceMatrix.needsUpdate=DMO.im2.instanceMatrix.needsUpdate=true;if(DMO.im3)DMO.im3.instanceMatrix.needsUpdate=true;};
 dmSoon(function*(){const W=fest_DMC,R=DMO.RR,g=new GB(),B=[],bl=[],N=DMO.N*4;
   /* the wheel, about its own middle: two rims, a lattice between, spokes, and at the hub a slice of orange */
   const P_=(a,r,z)=>[Math.sin(a)*r,-Math.cos(a)*r,z];for(const z of[-1.05,1.05]){for(const r of[R,R-2.2]){for(let i=0;i<N;i++)g.tube(P_(i/N*6.28319,r,z),P_((i+1)/N*6.28319,r,z),.11,.11,6,W.white);}
@@ -223,8 +237,8 @@ dmSoon(function*(){const W=fest_DMC,R=DMO.RR,g=new GB(),B=[],bl=[],N=DMO.N*4;
   /* cabins: a round tub with a rail, benches, and a scalloped canopy. The colour of each goes on the tinted half */
   const t=new GB(),u=new GB(),n=16,D=(j,i)=>i%2?0xffffff:0xf6e6c4;dmPot(t,0,0,0,[[1.12,-.10],[1.28,.10],[1.30,.62],[1.24,.66]],n,0xffffff);dmPot(t,0,0,0,[[1.62,1.98],[1.58,2.10],[1.0,2.42],[.32,2.60],[0,2.62]],n,(j,i)=>i%2?0xffffff:0xfff2d8);for(let i=0;i<n;i++)for(let k=0;k<3;k++){const a=(i+k/3)/n*6.28319,b=(i+(k+1)/3)/n*6.28319,h=q=>1.98-.10-.07*Math.sin(Math.PI*q);const p=(q,y)=>[Math.cos(q)*1.62,y,Math.sin(q)*1.62];const c=i%2?0xffffff:0xfff2d8;t.quad(p(b,h((k+1)/3)),p(a,h(k/3)),p(a,1.98),p(b,1.98),c);t.quad(p(a,h(k/3)),p(b,h((k+1)/3)),p(b,1.98),p(a,1.98),c);}
   dmPot(u,0,0,0,[[1.24,.66],[1.22,.60],[1.20,.0],[0,0]],n,[0xe8d8b8,0xe8d8b8,0xa87848]);dmPot(u,0,0,0,[[0,-.12],[1.12,-.10]],n,0x6a4a34);dmPot(u,0,0,0,[[0,2.40],[1.0,2.32],[1.56,2.02]],n,(j,i)=>0xf6e6c4);for(let i=0;i<4;i++){const a=.785+i*1.5708;u.tube([Math.cos(a)*1.24,.6,Math.sin(a)*1.24],[Math.cos(a)*1.24,2.06,Math.sin(a)*1.24],.03,.03,7,W.gold);}for(let i=0;i<24;i++){const a=i/24*6.28319,b=(i+1)/24*6.28319;u.tube([Math.cos(a)*1.25,.92,Math.sin(a)*1.25],[Math.cos(b)*1.25,.92,Math.sin(b)*1.25],.022,.022,5,W.gold);}
-  for(const e of[-1,1]){u.box(-.72,0,e*.62-.22,.72,.42,e*.62+.22,0x8a5c36);u.box(-.72,.42,e*.62-.24,.72,.475,e*.62+.24,W.terra,true);u.box(-.72,.48,e*.86,.72,.80,e*.90,W.terra,true);}u.tube([0,2.55,0],[0,2.95,0],.05,.05,8,W.gold);u.tube([-.0,2.55,-1.45],[0,2.55,1.45],.035,.035,6,W.gold);for(const e of[-1,1])u.tube([0,2.55,e*1.3],[0,1.98,e*1.3],.03,.03,6,W.gold);
-  DMO.im=dmInst(t.build(),fest_dmMat,DMO.N,DMP.far);DMO.im2=dmInst(u.build(),fest_dmMat,DMO.N,DMP.far);const C=[0xf2902c,0xf2c63a,0xe8645a,0x86cbb2,0x5a9ad0,0xe79aa6];for(let i=0;i<DMO.N;i++)DMO.im.setColorAt(i,new THREE.Color(C[i%6]));yield;
+  const be=new GB();for(const e of[-1,1]){be.box(-.72,.01,e*.62-.22,.72,.42,e*.62+.22,0x8a5c36);be.box(-.72,.42,e*.62-.24,.72,.475,e*.62+.24,W.terra,true);be.box(-.72,.48,e*.86,.72,.80,e*.90,W.terra,true);}u.tube([0,2.55,0],[0,2.95,0],.05,.05,8,W.gold);u.tube([-.0,2.55,-1.45],[0,2.55,1.45],.035,.035,6,W.gold);for(const e of[-1,1])u.tube([0,2.55,e*1.3],[0,1.98,e*1.3],.03,.03,6,W.gold);
+  DMO.im=dmInst(t.build(),fest_dmMat,DMO.N,DMP.far);DMO.im2=dmInst(u.build(),fest_dmMat,DMO.N,DMP.far);DMO.im3=dmInst(be.build(),fest_dmMat,DMO.N,DMP.far);const C=[0xf2902c,0xf2c63a,0xe8645a,0x86cbb2,0x5a9ad0,0xe79aa6];for(let i=0;i<DMO.N;i++)DMO.im.setColorAt(i,new THREE.Color(C[i%6]));yield;
   /* legs, axle, and the platform */
   const s=new GB(),K=[],zc=DMO.ZC,Y=DMO.HY;for(const e of[-1,1]){for(const q of[-1,1]){const a=[q*13,-.3,zc+e*5.2],b=[q*.7,Y+.4,zc+e*2.1];s.tube(a,b,.52,.34,10,W.white);for(let k=0;k<13;k++){const t=(k+.5)/13;dmBulb(null,lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)+e*.55,DMBC[k%5],k%4,.10);}s.box(q*13-1.1,-.3,zc+e*5.2-1.1,q*13+1.1,.5,zc+e*5.2+1.1,W.cream);dmSolid(q*13,zc+e*5.2,1.1,1.1);}
     for(const h of[.28,.56])s.tube([-13*(1-h),Y*h,zc+e*lerp(5.2,2.1,h)],[13*(1-h),Y*h,zc+e*lerp(5.2,2.1,h)],.17,.17,8,W.white);}

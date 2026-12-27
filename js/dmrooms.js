@@ -30,7 +30,7 @@ function dmGate(B,q){const p=new GB(),W=q.b-q.a-.05,A=0x8a6240,D=0x6a4a30;for(co
   const m=new THREE.Mesh(p.build(),drapeMat());m.castShadow=true;m.position.set(q.x,0,q.a+.02);const cl=-Math.PI/2;m.rotation.y=cl;B.g.add(m);B.reach=Math.max(B.reach||24,Math.hypot(q.x,q.b)+3);
   HDRS.push({i:HDRS.length,B,lv:0,m,cl,op:cl-q.d*1.62,ax:'z',a:q.a,b:q.b,at:q.x,x:q.x,z:(q.a+q.b)/2,n:q.n,k:'',out:B.reach});}
 /* ---- a well: a ring of stone with the water a good way down, and a bucket you can see into. x,z the middle, in the grounds ---- */
-const dmWellM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:FX.time,uN:FX.night,uSky:skyU.hor},vertexShader:'varying vec2 vU;varying vec3 vW;void main(){vU=uv-.5;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+const dmWellM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:FX.time,uN:FX.night,uSky:skyU.hor},vertexShader:'varying vec2 vU;varying vec3 vW;void main(){vU=uv-.5;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec2 vU;varying vec3 vW;uniform float uT,uN;uniform vec3 uSky;
   /* a drip off the bucket every few seconds, and the rings going out from it */
   float h(vec2 p){float t=mod(uT,3.4),r=length(p-vec2(.03,.02)),a=sin((r-t*.32)*74.)*smoothstep(.10,.0,abs(r-t*.32))*exp(-t*1.1);return a*.55+(sin(p.x*17.+uT*.9)+sin(p.y*21.-uT*1.1)+sin((p.x+p.y)*31.+uT*1.7)*.5)*.05;}
@@ -70,7 +70,7 @@ function*dmRaise(k,plan,o){o=o||{};const s=DMHOUSE[k];HPLANS._s=null;const pl=pl
 const dmHomePut=(k,plan,o)=>soon({land:'dalmalio',x:DMHOUSE[k].x,z:DMHOUSE[k].z,r:(o&&o.r)||1500,must:140},()=>hxOwn(dmRaise(k,plan,o)));
 
 /* ---- a pool: water that moves, over tiles. w by d, the surface at y, floor at y-h; drawn in g. edge: a side the water runs over ('z1' the +z side) ---- */
-const dmWaterM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:FX.time,uN:FX.night,uSky:skyU.hor},vertexShader:'varying vec2 vU;varying vec3 vW;varying vec3 vE;void main(){vU=position.xz;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vec4 e=viewMatrix*w;vE=e.xyz;gl_Position=projectionMatrix*e;}',
+const dmWaterM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:FX.time,uN:FX.night,uSky:skyU.hor},vertexShader:'varying vec2 vU;varying vec3 vW;varying vec3 vE;void main(){vU=position.xz;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vec4 e=modelViewMatrix*vec4(position,1.);vE=e.xyz;gl_Position=projectionMatrix*e;}',
   fragmentShader:`varying vec2 vU;varying vec3 vW,vE;uniform float uT,uN;uniform vec3 uSky;float h(vec2 p){return sin(p.x*3.1+uT*1.1+sin(p.y*2.3+uT*.7))*.5+sin(p.y*4.3-uT*.9+sin(p.x*2.7-uT*.6))*.35+sin((p.x+p.y)*9.+uT*2.1)*.08;}
   void main(){float e=.05,a=h(vU);vec3 n=normalize(vec3(-(h(vU+vec2(e,0.))-a)*1.3,1.,-(h(vU+vec2(0.,e))-a)*1.3));vec3 v=normalize(cameraPosition-vW);float f=pow(1.-clamp(dot(n,v),0.,1.),4.);
    float c=pow(clamp(1.-abs(sin(vU.x*2.6+sin(vU.y*2.1+uT*.8)*1.2+uT*.3)+sin(vU.y*2.9+sin(vU.x*1.7-uT*.6)*1.3))*.62,0.,1.),5.);vec3 day=mix(vec3(.10,.58,.66),vec3(.42,.90,.92),c*.55),nt=mix(vec3(.05,.42,.50),vec3(.30,.85,.86),c*.7)*.80;vec3 col=mix(day,nt,uN);

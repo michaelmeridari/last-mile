@@ -324,6 +324,8 @@ const LAMPS=new Map(),BENCHES=new Map(),PLANTERS=new Map();
 /* where a proper road goes over a square, nothing's put on it */
 const across=(x,z)=>{const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(z/NG_S))||[];for(let k=0;k<l.length;k+=2){const o=l[k],j=l[k+1];if(o.cls!=='pedestrian'&&!o.tunnel&&segDist(x,z,[o.pts[j-1].x,o.pts[j-1].z],[o.pts[j].x,o.pts[j].z]).d<o.half+1.1)return true;}return false;};
 const bucket=(M,x,z,v)=>{const k=tileKey(x,z);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
+/* how much higher or lower the road is 9.5 m to the left and right of a lamp facing it: its light's laid along that, and not flat */
+function lampRise(r,i,side){const p=r.pts[i],at=d=>{const s=p.s+d;let k=i;while(k<r.n-2&&r.pts[k+1].s<s)k++;while(k>0&&r.pts[k].s>s)k--;const a=r.pts[k],b=r.pts[k+1]||a;return lerp(a.y,b.y,clamp((s-a.s)/((b.s-a.s)||1),0,1))-p.y;};return[at(9.5*side),at(-9.5*side)];}
 for(const r of ROADS){
   if(!(r.cls==='street'||r.cls==='a'||r.cls==='dual'||r.cls==='b'||r.cls==='ring'||r.cls==='pedestrian')||r.land==='yunhai')continue;      /* Yunhai hangs lanterns */
   let next=0;
@@ -334,7 +336,7 @@ for(const r of ROADS){
     if(nearRoad(x,z,-.2)&&roadAt(x,z).r!==r||r.cls==='pedestrian'&&onOtherRoad(x,z,p.y,r,-1))continue;
     if(doorway(x,z))continue;
     const y=r.cls==='pedestrian'?p.y:p.y+.16;
-    bucket(LAMPS,x,z,{x,z,y,rot:Math.atan2(p.tz*side,-p.tx*side)});addCirc(x,z,.25);
+    bucket(LAMPS,x,z,{x,z,y,rot:Math.atan2(p.tz*side,-p.tx*side),hy:lampRise(r,i,side)});addCirc(x,z,.25);
     if(r.cls==='pedestrian'&&(i%2)){const bx=p.x+p.tz*side*(r.half-1.2),bz=p.z-p.tx*side*(r.half-1.2);if(!across(bx,bz)&&!onOtherRoad(bx,bz,p.y,r,-1))bucket(BENCHES,bx,bz,{x:bx,z:bz,y:p.y,rot:Math.atan2(-p.tz*side,p.tx*side)});}
     if(r.cls==='pedestrian'&&!(i%3)){const bx=p.x+p.tz*side*(r.half-.6),bz=p.z-p.tx*side*(r.half-.6);if(doorway(bx,bz)||across(bx,bz)||onOtherRoad(bx,bz,p.y,r,-1))continue;bucket(PLANTERS,bx,bz,{x:bx,z:bz,y:p.y,rot:0});addCirc(bx,bz,.6);}
   }
@@ -348,7 +350,8 @@ const lampHeadG=new THREE.BoxGeometry(.24,.05,.6);lampHeadG.translate(0,7.42,1.7
 const poolT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.52)');r.addColorStop(.7,'rgba(255,255,255,.13)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);})();
 const poolMat=new THREE.MeshBasicMaterial({map:poolT,color:0xffb866,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-40});
 const poolG=new THREE.PlaneGeometry(19,19);poolG.rotateX(-Math.PI/2);poolG.translate(0,.1,2.4);
-function lampPools(L,g){const im=new THREE.InstancedMesh(poolG,poolMat,L.length);im.frustumCulled=false;im.renderOrder=2;L.forEach((it,i)=>{_o.position.set(it.x,it.y-.1,it.z);_o.rotation.set(0,it.rot,0);_o.scale.setScalar(1);_o.updateMatrix();im.setMatrixAt(i,_o.matrix);});g.add(im);POOLS.add(im);g.addEventListener('removed',()=>POOLS.delete(im));}
+function lampPools(L,g){/* three strips of points across each, so that it bends over a brow and into a dip */const P=[],U=[],I=[];L.forEach((it,k)=>{const c=Math.cos(it.rot),s=Math.sin(it.rot),h=it.hy||[0,0];for(let i=0;i<3;i++)for(const z of[-7.1,11.9]){const x=(i-1)*9.5;P.push(it.x+x*c+z*s,it.y+(i===0?h[0]:i===2?h[1]:0),it.z-x*s+z*c);U.push(i/2,z<0?1:0);}for(const i of[0,2]){const q=k*6+i;I.push(q,q+1,q+3,q,q+3,q+2);}});
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);const im=new THREE.Mesh(G,poolMat);im.frustumCulled=false;im.renderOrder=2;g.add(im);POOLS.add(im);g.addEventListener('removed',()=>{POOLS.delete(im);G.dispose();});}
 const POOLS=new Set();
 function poolTime(night){poolMat.opacity=night*.8;for(const p of POOLS)p.visible=night>.06;}
 const benchSeatG=new THREE.BoxGeometry(1.8,.12,.5);benchSeatG.translate(0,.45,0);

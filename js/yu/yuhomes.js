@@ -234,7 +234,7 @@ function yhShed(p,q,w,o){o=o||{};const[x0,x1,z0,z1]=q,xc=(x0+x1)/2,zc=(z0+z1)/2,
   yhLan(p,xc,h-.45,zc,.55,.05);HX.roof.push([x0-.6,x1+.6,z0-.6,z1+.6]);}
 
 /* ---- water in a garden, and who lives in it ---- */
-const YHWM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:FX.time,uN:FX.night,uSky:skyU.hor,uTop:skyU.top},vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+const YHWM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:FX.time,uN:FX.night,uSky:skyU.hor,uTop:skyU.top},vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:GLSL_NOISE+`varying vec3 vW;uniform float uT,uN;uniform vec3 uSky,uTop;float h(vec2 p){return vn(p*2.1+uT*.22)*.6+vn(p*4.7-uT*.31)*.3;}
   void main(){vec2 p=vW.xz-floor(vW.xz/64.)*64.;float e=.06,a=h(p);vec3 n=normalize(vec3((a-h(p+vec2(e,0.)))*1.1,1.,(a-h(p+vec2(0.,e)))*1.1)),v=normalize(cameraPosition-vW);float f=pow(1.-clamp(dot(n,v),0.,1.),3.);
    vec3 c=mix(vec3(.05,.17,.14),vec3(.10,.27,.21),a);c*=1.-uN*.55;c=mix(c,mix(uSky,uTop,.35),.12+f*.75);float s=pow(clamp(dot(reflect(-v,n),normalize(vec3(.35,.7,.3))),0.,1.),180.);c+=s*.7*(1.-uN);gl_FragColor=vec4(c,mix(.42,.90,f));}`});

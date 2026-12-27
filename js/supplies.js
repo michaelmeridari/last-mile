@@ -1,5 +1,5 @@
 /* ---------- for the long roads: jerrycans, food and water ----------
-   Two cans at most, strapped to the back of the bike where everyone can see them, and a tin for sandwiches and bottles beside them.
+   Two cans at most, strapped to the back of the bike where everyone can see them for as long as there's something in them (the empties fold flat in the panniers), and a tin for sandwiches and bottles beside them.
    Garages, cafés and services sell the lot; a can's filled at any pump once the bike's own tank is full, and emptied from the
    bike's menu (H beside it), into your own tank or your mate's.
    Eating and drinking warm you up, and that's all they do: there's nothing to keep topped up. Look at the back of the bike and press E
@@ -35,7 +35,7 @@ const supCanWants=()=>SUP.can.some(v=>v<.995);
 function supFill(dt){const i=SUP.can.findIndex(v=>v<.995);if(i<0)return;const add=Math.min(1-SUP.can[i],.7*dt),cost=add*CANL*.9;if(P.cash<cost)return;SUP.can[i]+=add;P.cash-=cost;const l=P.ledger&&P.ledger[P.ledger.length-1];if(l&&l[0]==='Petrol, in a can')l[1]-=cost;else ledger('Petrol, in a can',-cost);if(SUP.can[i]>.995){SUP.can[i]=1;supKeep();toast('Can\'s full','Strap it on tight');}}
 /* ---- the menus ---- */
 function supMenu(msg,from){const full=supFull(),L=[],mates=[...COOP.mates.values()].filter(m=>!m.s.foot||true).filter(m=>Math.hypot(m.x-P.pos.x,m.z-P.pos.z)<9);
-  if(SUP.can.length)L.push({label:'Pour a can into the tank',sub:full?'You\'ve '+full+' with something in. The tank\'s at '+Math.round(P.fuel)+'%':'Empty. Any pump will fill '+(SUP.can.length>1?'them':'it')+', once the tank\'s full',price:'+'+CANL+'%',off:!full,why:'Nothing in it but the smell',act:()=>{closeBoard();supPour();}});
+  if(SUP.can.length)L.push({label:'Pour a can into the tank',sub:full?'You\'ve '+full+' with something in. An empty one folds flat and goes in the pannier. The tank\'s at '+Math.round(P.fuel)+'%':'Empty. Any pump will fill '+(SUP.can.length>1?'them':'it')+', once the tank\'s full',price:'+'+CANL+'%',off:!full,why:'Nothing in it but the smell',act:()=>{closeBoard();supPour();}});
   if(full)for(const m of mates)L.push({label:'Pour one into '+m.name+'\'s tank',sub:'That\'s what mates are for',price:'Kind',act:()=>{closeBoard();supPour(m);}});
   L.push({label:'Eat a sandwich',sub:SUP.e?SUP.e+' in the tin. Warms you up':'The tin\'s empty',price:SUP.e+'/'+SUPMAX.e,off:!SUP.e,why:'Cafés and garages sell them',act:()=>{closeBoard();supEat('e');}});
   L.push({label:'Drink some water',sub:SUP.d?SUP.d+' bottle'+(SUP.d>1?'s':'')+' left. Warms you a little':'Not a drop',price:SUP.d+'/'+SUPMAX.d,off:!SUP.d,why:'Cafés and garages sell it',act:()=>{closeBoard();supEat('d');}});
@@ -50,7 +50,7 @@ function canGeo(){if(_canG)return _canG;const b=new GB(),c=0x4a5232,d=0x3a4128;b
 /* bk: a bike that's drawn; n: how many. They ride either side of the rack */
 function canHang(bk,n){if(!bk||bk.cans===n)return;if(bk.canM)for(const m of bk.canM)m.parent&&m.parent.remove(m);bk.canM=[];bk.cans=n;const B=bk.box?bk.box.position:{y:.9,z:.78};for(let i=0;i<n;i++){const m=new THREE.Mesh(canGeo(),furnMat),s=i?-1:1;m.position.set(Math.abs(B.x||0)>.3?B.x+s*.2:s*.235,B.y+.03,B.z-.02);m.castShadow=GFX.q>=2;bk.g.add(m);bk.canM.push(m);}}
 /* ---- every frame ---- */
-function supTick(dt,live){if(OWNBIKE)canHang(OWNBIKE.pk,SUP.can.length);
+function supTick(dt,live){if(OWNBIKE)canHang(OWNBIKE.pk,supFull());
   for(const[id,m]of COOP.mates){const r=m.s.raw||{};canHang(m.bk,Math.round(num(r.jn,0,2,0)));const j=r.jc;if(Array.isArray(j)&&SUP.seen.get(id)!==j[0]){SUP.seen.set(id,j[0]);if(j[1]===cleanName(COOP.name)){const n=num(j[2],0,CANL,0);P.fuel=Math.min(100,P.fuel+n);toast(m.name+' poured you a can of petrol','Tank at '+Math.round(P.fuel)+'%');sfx('ferry-ramp',.12);}}}}
 /* ---- the back of the bike: look at it, and there's lunch ---- */
 function supPrompt(pr,live){SUP.at='';if(!live||!P.foot||P.inside||!(SUP.e||SUP.d)||P.job&&P.job.at==='hand'||!byBike())return pr;const x=P.pos.x+Math.sin(P.yaw)*.72,z=P.pos.z+Math.cos(P.yaw)*.72;
@@ -59,4 +59,4 @@ function supPrompt(pr,live){SUP.at='';if(!live||!P.foot||P.inside||!(SUP.e||SUP.
   SUP.at='e';return'E: Food and drink  \u00b7  B: Get on the bike';}
 {const f=interact;interact=function(){if(SUP.at==='e'){SUP.at='';supMenu('',true);return;}f();};}
 addEventListener('keydown',e=>{if(SUP.at!=='f'||e.repeat||!started||paused||boardOpen||phoneOpen||LT.on||e.target&&e.target.tagName==='INPUT'||gameKey(e)!=='f')return;SUP.at='';supMenu('',true);});
-{const f=myState;myState=function(){const s=f();if(SUP.can.length)s.jn=SUP.can.length;else if(SUP.hadCan)s.jn=null;SUP.hadCan=SUP.can.length>0;if(SUP.gift){s.jc=SUP.gift;if(performance.now()-SUP.gt>9000){SUP.gift=null;s.jc=null;}}return s;};}
+{const f=myState;myState=function(){const s=f();const n=supFull();if(n)s.jn=n;else if(SUP.hadCan)s.jn=null;SUP.hadCan=n>0;if(SUP.gift){s.jc=SUP.gift;if(performance.now()-SUP.gt>9000){SUP.gift=null;s.jc=null;}}return s;};}

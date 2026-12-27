@@ -105,7 +105,7 @@ const TYWM=()=>new THREE.ShaderMaterial({uniforms:{uT:FX.time,uK:{value:-1},uPx:
     float t1=smoothstep(11.+d*9.,21.+d*9.,uK),t2=smoothstep(26.+d*4.,35.+d*4.,uK),t3=smoothstep(50.+d*8.,64.+d*9.,uK);
     float an=uT*.05*(.5+d)+d*6.283+t1*4.;vec3 q=vec3(cos(an)*(5.+8.*fract(d*7.3)),2.+13.*fract(d*13.7),sin(an)*(5.+8.*fract(d*7.3)));
     p=mix(p,q,t1);p=mix(p,sg,t2);vec3 z=h*vec3(.10,1.,.10);z.y=60.;p=mix(p,z,t3*t3);
-    if(uMir<0.)p.y=-p.y;vec4 v=viewMatrix*modelMatrix*vec4(p,1.);float tw=.65+.35*sin(uT*(1.+d*2.)+d*80.);a=up*tw*(1.-smoothstep(.6,1.,t3));a=max(a,step(.985,d)*.5*tw*(1.-t3));
+    if(uMir<0.)p.y=-p.y;vec4 v=modelViewMatrix*vec4(p,1.);float tw=.65+.35*sin(uT*(1.+d*2.)+d*80.);a=up*tw*(1.-smoothstep(.6,1.,t3));a=max(a,step(.985,d)*.5*tw*(1.-t3));
     c=mix(mix(vec3(1.,.74,.36),vec3(.55,.9,1.),step(.62,fract(d*5.1))),vec3(1.,.62,.78),step(.86,fract(d*5.1)));c=mix(c,vec3(1.,.93,.75),t2*(1.-t3)*.5);gl_PointSize=clamp(uPx*(.10+.09*s.y+.12*step(.985,d)-.03*t2)/-v.z,2.,40.);gl_Position=projectionMatrix*v;}`,
   fragmentShader:'varying vec3 c;varying float a;uniform float uMir;void main(){float d=length(gl_PointCoord-.5)*2.;float k=smoothstep(1.,0.,d);gl_FragColor=vec4(c*(k*k*.55+pow(k,7.)*1.3)*a*(uMir<0.?.45:1.),1.);}'});
 function*tyBuildSky(){const R=TYB.sky,b=new TyB(),RR=15.2,r=mulberry(91);

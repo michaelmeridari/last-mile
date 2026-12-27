@@ -38,6 +38,15 @@ function warmTick(){const lk=(hl.parent?1:0)+(GFX.q>=2?2:0);if(WARM.sh!==lk){WAR
   if(!WARM.q.length)return;const rt=renderer.getRenderTarget();if(composer&&GFX.q>=1)renderer.setRenderTarget(composer.renderTarget1);
   const t0=performance.now();do{const[o,m]=WARM.q.shift();WARM.obj={material:m,geometry:o.geometry,isInstancedMesh:o.isInstancedMesh,instanceColor:o.instanceColor,isMesh:o.isMesh,isSkinnedMesh:o.isSkinnedMesh,skeleton:o.skeleton,receiveShadow:o.receiveShadow};try{renderer.compile(WARM.sc,camera);WARM.n++;}catch(_){}}while(WARM.q.length&&performance.now()-t0<(started&&!LWT.on?1:12));
   renderer.setRenderTarget(rt);}
+/* seen from a long way up, with a cockpit a hand's breadth away, roads and fields a kilometre down are too close together for the depth buffer
+   and flicker. So then it's drawn in two goes: the world, with nothing nearer than a few metres, and over it whatever you're sitting in.
+   SPLIT.near(): the things that are near, or null when it isn't wanted (js/plane.js) */
+const SPLIT={near:null};
+{const R=renderer.render;renderer.render=function(s,c){const N=s===scene&&c===camera&&SPLIT.near?SPLIT.near():null;if(!N)return R.call(renderer,s,c);
+  const all=scene.children,has=new Set(N),both=o=>o===rig||o.isLight||o===sun.target,n=camera.near,bg=scene.background,ac=renderer.autoClear,sa=renderer.shadowMap.autoUpdate;
+  try{scene.children=all.filter(o=>!has.has(o)||both(o));camera.near=4;camera.updateProjectionMatrix();R.call(renderer,s,c);
+    renderer.autoClear=false;renderer.shadowMap.autoUpdate=false;scene.background=null;renderer.clearDepth();scene.children=all.filter(o=>has.has(o)||both(o));camera.near=n;camera.updateProjectionMatrix();R.call(renderer,s,c);}
+  finally{scene.children=all;scene.background=bg;camera.near=n;camera.updateProjectionMatrix();renderer.autoClear=ac;renderer.shadowMap.autoUpdate=sa;}};}
 /* whatever has something of its own to draw before the picture is: fn() */
 const beforeDraw=[];
 function renderFrame(night){for(const f of beforeDraw)f();

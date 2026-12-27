@@ -201,6 +201,7 @@ function frame(now){
   fireTick(dt);if(live){petTick(dt);pr=petPrompt(pr);}else PET.o=null;
   pr=sledPrompt(horsePrompt(shiftOver(skiPrompt(sitPrompt(shiftPrompt(pr,live),live),live),live),live),live);if(DMR.prompt)pr=DMR.prompt(pr,live);
   if(HINT.t>0){HINT.t-=Math.max(dt,.016);pr=HINT.s;}
+  /* sat down, or on a ride, you only need telling once */if(CINE.sit&&CINE.sit.chair||DMR.on&&DMR.on.R){const n=performance.now();if(HINT.sat!==pr){HINT.sat=pr;HINT.satT=n;}else if(n-HINT.satT>5000&&!/^Next|Hold E|\d s/.test(pr))pr='';}else HINT.sat=null;
   $('prompt').style.display=pr?'block':'none';$('prompt').textContent=keyText(pr);
   P.gpsT=(P.gpsT||0)-Math.max(dt,.016);
   gpsScr.visible=W.gps;if(OWNBIKE)OWNBIKE.fp.gpsArm.visible=W.gps;const showHud=W.gps&&P.foot&&!(V3.on&&V3.k>0)&&!P.inside&&!phoneOpen;$('gpsHud').style.display=showHud?'block':'none';

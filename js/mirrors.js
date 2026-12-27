@@ -5,7 +5,7 @@
    The nearest in front of you is alive, and every other one on the same wall with it, since they show the same reflection. What's in it is drawn just before the picture is (beforeDraw, js/gfx.js),
    from behind the glass, with a whole you standing where your eyes are. The rest have plain grey glass */
 const MIR={rt:null,me:null,key:'',on:[],list:[],at:0,tex:{value:null},M:{value:new THREE.Matrix4()},cam:new THREE.PerspectiveCamera(),mat:null};
-MIR.mk=tint=>new THREE.ShaderMaterial({polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-40,uniforms:{t:MIR.tex,M:MIR.M,c0:{value:new THREE.Vector3(...(tint||[.93,.97,.96]))}},vertexShader:'uniform mat4 M;varying vec4 vU;varying vec2 vP;void main(){vP=uv;vec4 w=modelMatrix*vec4(position,1.);vU=M*w;gl_Position=projectionMatrix*viewMatrix*w;}',
+MIR.mk=tint=>new THREE.ShaderMaterial({polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-40,uniforms:{t:MIR.tex,M:MIR.M,c0:{value:new THREE.Vector3(...(tint||[.93,.97,.96]))}},vertexShader:'uniform mat4 M;varying vec4 vU;varying vec2 vP;void main(){vP=uv;vec4 w=modelMatrix*vec4(position,1.);vU=M*w;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform sampler2D t;uniform vec3 c0;varying vec4 vU;varying vec2 vP;void main(){vec3 c=texture2DProj(t,vU).rgb;gl_FragColor=vec4(c*c0+.006,1.);}'});
 MIR.mat=MIR.mk();
 const mirGlass=(b,A,ly,lz,w,h,o)=>{o=o||{};const G=o.grey||0x9fb2b6,W=w/2;b.st(0);

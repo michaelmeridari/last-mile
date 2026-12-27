@@ -36,7 +36,7 @@ function cpkEnter(x,z){const B=CPK.B;if(!B||HM.cur||FT.y===undefined||Math.abs(F
 const cpkU={uS:{value:CPK.strips.map(s=>new THREE.Vector4(...s))},uK:{value:CPK.strips.map(()=>0)},uOpen:{value:0},uInv:{value:new THREE.Matrix4()}};
 let _cpkM=null;
 const cpkMat=()=>_cpkM||(_cpkM=new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,uniforms:{...cpkU,uNight:FX.night,uTime:FX.time,uHlP:FX.hlP,uHlD:FX.hlD,uHlI:FX.hlI,uHlL:FX.hlL},
-  vertexShader:'attribute vec4 fA;varying vec3 vP,vN,vC,vWP;varying float vS;void main(){vP=position;vN=normal;vC=color;vS=fA.z;vec4 w=modelMatrix*vec4(position,1.);vWP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  vertexShader:'attribute vec4 fA;varying vec3 vP,vN,vC,vWP;varying float vS;void main(){vP=position;vN=normal;vC=color;vS=fA.z;vec4 w=modelMatrix*vec4(position,1.);vWP=w.xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`#define NS ${CPK.strips.length}
 uniform vec4 uS[NS];uniform float uK[NS];uniform float uOpen,uNight,uTime,uHlI,uHlL;uniform vec3 uHlP,uHlD;varying vec3 vP,vN,vC,vWP;varying float vS;${GLSL_NOISE}${GLSL_BEAM}
 void main(){vec3 c=vC,p=vP,n=normalize(vN);if(!gl_FrontFacing)n=-n;float s=floor(vS+.5),sp=0.;

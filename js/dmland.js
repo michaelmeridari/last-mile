@@ -180,7 +180,8 @@ DML_.items=(ti,tj)=>{const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*T
     if(town){if(q<.14)put(x,z,'cypress',9,y);else if(q<.26)put(x,z,'olive',4.2,y);else if(q<.36)put(x,z,'oleander',2.2,y);else if(q<.40)put(x,z,'upine',10,y);else if(q<.48)put(x,z,'cactus',1.6,y);continue;}
     if(w>.60&&q<.55)put(x,z,'upine',10.5,y);else if(q<.52)put(x,z,'maquis',1.6+q2*.7,y);else if(q<.60){if(sl<.3&&e>7)put(x,z,'lrock',1.1+q2*1.6,y);}else if(q<.665)put(x,z,'cypress',9.5,y);else if(q<.73)put(x,z,sd<900?'cactus':'olive',sd<900?1.8:4.2,y);else if(q<.78&&sd<700)put(x,z,'agave',1.2,y);else if(q<.82)put(x,z,'lavender',.75,y);}
   return out;};
-{const f=DML_.items;DML_.items=(ti,tj)=>{const l=f(ti,tj);return l.filter(q=>!dmInSight(q));};}
+{const f=DML_.items;DML_.items=(ti,tj)=>{const l=f(ti,tj),A=DMAIR;/* nothing tall on the airfield, or under her nose as she comes and goes */
+  return l.filter(q=>!dmInSight(q)&&!(q.x>A.x0-420&&q.x<A.x1+420&&q.z>A.z0-8&&q.z<A.z1+2&&(q.x>A.x0-26&&q.x<A.x1+26||Math.abs(q.z+10420)<46)));};}
 /* ---- vines close up ----
    A row of vines is drawn as a slim hedge up on its wires, and that does for anything further off than the next bend. Within 50 m of you real
    ones stand round it: a gnarled stock, two arms along the wire, leaves in loose heaps, and grapes. One vine, turned and stretched, does for all

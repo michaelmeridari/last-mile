@@ -51,7 +51,8 @@ function readLand(x,z){
 function updateCountry(dt,on,x,z){
   const t=audio.ac.currentTime;if((LAND.at-=dt)<0){LAND.at=1;readLand(x,z);}
   const h=W.hour,day=smooth(4.6,6.2,h)*smooth(21,19.2,h),night=1-smooth(4,5.6,h)*smooth(21.6,20,h),dawn=1+.5*smooth(4.6,5.6,h)*smooth(8.5,6.5,h),dry=1-W.rain*.8;
-  const quiet=(P.inside?.1:1)*(P.foot?1:.62*(1-clamp(P.v/24,0,1))**2),up=1-LAND.town*.75,open=1-LAND.wood*.6;
+  /* and none of it reaches you a long way up: no waves among the clouds */const high=smooth(75,14,bodyY()-Math.max(0,groundH(x,z)))*(typeof plAboard==='function'&&plAboard()?.3:1);
+  const quiet=high*(P.inside?.1:1)*(P.foot?1:.62*(1-clamp(P.v/24,0,1))**2),up=1-LAND.town*.75,open=1-LAND.wood*.6;
   const mix={birds:day*dawn*dry*up*Math.max(LAND.farm*.8,LAND.wood*.9,LAND.town*.5,LAND.moor*.22),forest:LAND.wood*.9,'moor-wind':(LAND.moor*.95+.12*LAND.farm+.3*LAND.sea)*open*(1+W.rain*.4),
     coast:LAND.sea*(1-LAND.town*.35)*.95,'night-field':night*dry*up*Math.max(LAND.farm,LAND.wood*.7,LAND.moor*.35,.25)*.8};
   for(const k in mix){const L=LAND.L[k]||(LAND.L[k]=ambLoop(k));if(!L)continue;L.g.gain.setTargetAtTime(on?mix[k]*quiet:0,t,on?1.1:.2);L.f.frequency.setTargetAtTime(P.inside?600:16000,t,.2);}
