@@ -1,13 +1,13 @@
 /* ---------- a bear on the tank ----------
    An old mohair teddy, or the panda they sell at the zoo in Lanshu, sat on the tank behind the filler cap and held on with a leather strap. On a bike
-   with no tank he has the front of the seat. Any garage has the teddy, the stalls at Festamar give him to anybody who's good at them, and the zoo's
-   ticket window has the panda. Yours for good once you have one: he goes from bike to bike, and faces the road or you.
+   with no tank he has the front of the seat. Neither's for sale: the teddy's won at the stalls at Festamar, and somebody's left the panda by
+   the glass at the zoo's panda enclosure (js/yu/yuzoo.js). Yours for good once you have one: he goes from bike to bike, and faces the road or you.
      BEAR.own   the ones you have; BEAR.on: which, on which bike, facing which way
      bearNo()   the one on the bike you're riding, as a number for your mate (key TB): 1 more than its place in BEARS, and 8 more if he's facing you
      bearGive(k, say)   he's yours, and on this bike. False if you had him already */
 const BEARS=[   /* only ever add to the end */
-  {k:'teddy',n:'Old teddy bear',he:'the bear',s:'Growls if you tip him. One ear\'s been sewn back on, by somebody who minded',p:35},
-  {k:'panda',n:'Zoo panda',he:'the panda',s:'Stuffed with straw. Has brought his own lunch',p:28}];
+  {k:'teddy',n:'Old teddy bear',he:'the bear',s:'Growls if you tip him. One ear\'s been sewn back on, by somebody who minded'},
+  {k:'panda',n:'Zoo panda',he:'the panda',s:'Stuffed with straw. Has brought his own lunch'}];
 const BEAR={own:new Set(),on:null,f:1};      /* on: {i, b: the bike's id, f: 1 facing you}; f: which way they like to sit, until you turn them */
 try{const o=JSON.parse(localStorage.getItem('lm-bear')||'null');if(o&&Array.isArray(o.own)){for(const k of o.own)if(BEARS.some(b=>b.k===k))BEAR.own.add(k);const q=o.on;if(o.f===0)BEAR.f=0;if(q&&BEARS[q.i]&&BEAR.own.has(BEARS[q.i].k)&&FLEET.some(b=>b.id===q.b))BEAR.on={i:q.i,b:q.b,f:BEAR.f};}}catch(_){}
 const bearKeep=()=>{try{localStorage.setItem('lm-bear',JSON.stringify({own:[...BEAR.own],on:BEAR.on,f:BEAR.f}));}catch(_){}},
@@ -72,9 +72,9 @@ function bearOn(bk,n,dt,v,lean){if(!bk||!bk.soft)return;let q=bk.bear;if(!n){if(
   if(dt>0){const acc=clamp((v-q.v)/dt,-14,14);q.v=v;const e=Math.min(dt,.04),s=n&8?-1:1,jig=Math.min(1,Math.abs(v)/20)*(vnoise(FX.time.value*7.1,i+3)-.5)*9;q.va+=((-acc*.016*s-q.a)*120-q.va*7+jig)*e;q.vb+=((-(lean||0)*.35*s-q.b)*90-q.vb*7+jig*.6)*e;q.a=clamp(q.a+q.va*e,-.3,.3);q.b=clamp(q.b+q.vb*e,-.4,.4);q.head.rotation.set(-.05+q.a,0,q.b);}}
 {const f=dmFitTick;dmFitTick=(dt,live)=>{f(dt,live);const n=bearNo();if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp])bearOn(b,n,dt,P.foot?0:P.v,P.foot?0:P.lean);for(const q of COOP.mates.values())bearOn(q.bk,Math.floor(num(q.s.raw&&q.s.raw.TB,0,15,0)),dt,q.s.foot?0:q.s.v||0,0);};}
 
-/* ---- buying him, moving him, turning him round ---- */
-function bearMenu(back,msg){const o=bearHere(),L=[],shop=back===garageMenu;BEARS.forEach((b,i)=>{const own=BEAR.own.has(b.k);if(!own&&!(shop&&!i))return;const on=o&&o.i===i;
-    L.push({label:b.n,sub:own&&!on&&BEAR.on&&BEAR.on.i===i?'On your '+bikeName(FLEET.findIndex(F=>F.id===BEAR.on.b))+' at the moment':b.s,price:on?'Take off':own?'Strap on':'£'+b.p,off:!own&&P.cash<b.p,why:'Not enough cash',act:()=>{if(!own){P.cash-=b.p;ledger(b.n,-b.p);bearGive(b.k);}else bearSit(on?-1:i);bearMenu(back,on?'He\'ll wait for you':own?'Strapped down':'He was behind the counter. Nobody knows since when');}});});
+/* ---- moving him, turning him round ---- */
+function bearMenu(back,msg){const o=bearHere(),L=[];BEARS.forEach((b,i)=>{if(!BEAR.own.has(b.k))return;const on=o&&o.i===i;
+    L.push({label:b.n,sub:!on&&BEAR.on&&BEAR.on.i===i?'On your '+bikeName(FLEET.findIndex(F=>F.id===BEAR.on.b))+' at the moment':b.s,price:on?'Take off':'Strap on',act:()=>{bearSit(on?-1:i);bearMenu(back,on?'He\'ll wait for you':'Strapped down');}});});
   if(o)L.push({label:o.f?'Turn him to face the road':'Turn him to face you',sub:o.f?'He\'d like to see where he\'s going':'So you\'ve somebody to talk to',price:'Free',act:()=>{BEAR.f=o.f=o.f?0:1;bearKeep();bearMenu(back,o.f?'He\'s looking at you':'Eyes on the road');}});
   L.push({label:'Back',sub:'',act:()=>back()});openMenu(msg||'On the tank',L);}
-const bearRow=back=>{const o=bearHere(),sh=back===garageMenu;return sh||BEAR.own.size?[{label:o?BEARS[o.i].n:'Somebody for the tank',sub:o?'Sat on the tank, strapped in':BEAR.own.size?'Take somebody along':'There\'s an old bear behind the counter who\'d like to see the world',price:o||BEAR.own.has('teddy')?'Change':'£'+BEARS[0].p,act:()=>bearMenu(back)}]:[];};
+const bearRow=back=>{const o=bearHere();return BEAR.own.size?[{label:o?BEARS[o.i].n:'Somebody for the tank',sub:o?'Sat on the tank, strapped in':'Take somebody along',price:'Change',act:()=>bearMenu(back)}]:[];};
