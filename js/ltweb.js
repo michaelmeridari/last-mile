@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['27 December','Dalmalio has an airport',"Aeroporto Airone, on the S1 just above Portamare. The Cicogna has twelve window seats, a captain, a coffee urn and room to walk about. Ten minutes round the volcano, past the lighthouse and up over the clouds. The board has two more places on it. Neither is ready."],
   ['27 December','The lighthouse has moved',"It's on an island of its own now, Isola Rosetta, on top of the crags past Monte Fumo. It's also for sale: six round rooms, a winding stair and a lamp room with a view. Go by boat, or ask Nino. There's a bell for coming back."],
   ['27 December','Boats, bought and sold',"Nino on the long jetty will sell you a launch like his, and it stays where you leave it. He'll also sell you the yacht. She has a deck, a roof, a kitchen and a price. One of you can steer while the other one walks about."],
   ['27 December','How far is too far',"The sea off Dalmalio has an edge now. Harbour radio will tell you twice. After that it's either weather or teeth, and then it's Nurse Fiammetta. Head east and you'll meet the Yunhai Coast Guard, who are extremely polite about it."],

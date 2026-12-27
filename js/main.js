@@ -150,7 +150,7 @@ function frame(now){
   updateCinema(dt,live);updateSit(dt,live);updateSki(dt,live);updateSled(dt,live);updateHorses(dt,live);shiftEye(dt);if(DMR.tick)DMR.tick(dt,live);
   /* rain particles */
   const snowy=landOf(cw.x,cw.z)==='norvale';updateSnow(dt,cw);
-  {const wr=Math.max(W.rain,SEAK.k);rainMat.opacity=wr*.55;rainL.visible=wr>.02&&!snowy;}RAIN_Y=cw.y-3;
+  {const wr=typeof PLN!=='undefined'&&PLN.dry>.5?0:Math.max(W.rain,SEAK.k);rainMat.opacity=wr*.55;rainL.visible=wr>.02&&!snowy;}RAIN_Y=cw.y-3;
   if(rainL.visible){for(let i=0;i<RN;i++){const o=i*6;rainPos[o+1]-=32*dt;rainPos[o+4]-=32*dt;
     if(rainPos[o+1]<RAIN_Y-4)resetDrop(i,cw.x-Math.sin(P.yaw)*15,cw.z-Math.cos(P.yaw)*15,false);
     else if(Math.abs(rainPos[o]-cw.x)>42||Math.abs(rainPos[o+2]-cw.z)>42)resetDrop(i,cw.x-Math.sin(P.yaw)*15,cw.z-Math.cos(P.yaw)*15,true);}
