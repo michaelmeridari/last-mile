@@ -86,7 +86,7 @@ function myState(){
   s.SH=shedState();   /* petting and shearing: petting.js, shearing.js */
   s.AP=apState()||null;   /* which alpacas at Obertrab are bald today: alpacas.js */
   s.B=FLT.on||null;   /* which bike: its place in FLEET, fleet.js */
-  s.V=borderState();if(hornNow())s.hk=hornNow();if(!PLNAME.on)s.pn=1;s.nk=nvBits()||null;s.dk=dmBits()||null;s.N2=nvState();s.N3=dmLifeState();s.HR=hrState();s.TG=thGoodsState();s.GD=gdState();s.GB=gbkState();   /* winter fittings, nvextras.js; doors, curtains and taps in Varnholt, nvtown.js */
+  s.V=borderState();if(hornNow())s.hk=hornNow();if(!PLNAME.on)s.pn=1;s.nk=nvBits()||null;s.dk=dmBits()||null;s.TB=bearNo()||null;s.N2=nvState();s.N3=dmLifeState();s.HR=hrState();s.TG=thGoodsState();s.GD=gdState();s.GB=gbkState();   /* winter fittings, nvextras.js; doors, curtains and taps in Varnholt, nvtown.js */
   trainState(s,r1);shiftState(s);
   s.SD=sledState();   /* out with the dogs: sledrun.js */
   s.HO=horseState();s.S=skiState();   /* on skis or the chairlift: ski.js */
