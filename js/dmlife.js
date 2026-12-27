@@ -19,7 +19,7 @@ const DMCHOMES=[
   {k:'dmcasta',b:'dmcasta',lv:0,dm:1,name:'Casa Sopravento',where:'Castelvento',price:6800,wall:0,about:'A whole house, on the far side of town from everything it\'s named after. Two floors, a fireplace, a balcony over the street, and somewhere of its own to park, which nobody in Castelvento can explain'},
   {k:'dmcastb',b:'dmcastb',lv:0,dm:1,name:'Casa della Vasaia',where:'Castelvento',price:4900,wall:2,about:'A small flat over the potter\'s, two doors from the castle. It comes with all her seconds, which is most of them'}];
 /* every building here, by number. Only ever add to the end */
-const DMLK=['dmflat','dmtrullo','dmwhite','dmvilla','dminn','dmgal','dmmoto','dmcasta','dmcastb'];
+const DMLK=['dmflat','dmtrullo','dmwhite','dmvilla','dminn','dmgal','dmmoto','dmcasta','dmcastb','dmfest'];
 const DMHOUSE={};
 /* name, middle, which way the front looks, height, where the front gate is, where the bike goes, how big it is (half sizes, for keeping things off) */
 for(const[k,name,x,z,ox,oz,y,front,shed,hw,hd]of[
@@ -33,7 +33,8 @@ for(const[k,name,x,z,ox,oz,y,front,shed,hw,hd]of[
   ['dmcasta','Casa Sopravento',35470.7,-12340.8,.6225,.7826,257.7,[35475,-12335.4],[5.9,9.7,-3.6,2.3],7,6],
   ['dmcastb','Casa della Vasaia',35434.6,-12504.2,0,-1,259.9,[35434.6,-12510.6],[-8.4,-5.6,-4.5,3],6,6],
   ['dmlight','The Rosetta Light',41600,1750,0,-1,42.05,[38888,-7452],null,7,7],
-  ['dmcaff','Caffè Sottovento',35422,-12506,0,-1,260,[35422,-12512.2],null,6,6]])DMHOUSE[k]={k,name,x,z,ox,oz,rx:oz,rz:-ox,y,front:{x:front[0],z:front[1]},shed,hw,hd,levels:[],dm:true};
+  ['dmcaff','Caffè Sottovento',35422,-12506,0,-1,260,[35422,-12512.2],null,6,6],
+  ['dmfest','Grand Hotel Festamar',43652,-8515,0,1,9.03,[43652,-8538],null,15,12]])DMHOUSE[k]={k,name,x,z,ox,oz,rx:oz,rz:-ox,y,front:{x:front[0],z:front[1]},shed,hw,hd,levels:[],dm:true};
 /* called at the very end of dmPlots(): nothing that was there before moves */
 function dmLifePlots(){YARDS.push({x:41600,z:1750,r:44,home:1});for(const k in DMHOUSE){const s=DMHOUSE[k];SHELL_REQ.push({x:s.x,z:s.z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:k,name:s.name,drv:4});YARDS.push({x:s.x,z:s.z,r:s.hw+3,home:1},{x:s.front.x,z:s.front.z,r:9,home:1});plotTake(s.x,s.z,s.hw+2);}
   /* Castelvento's are on a slope: level ground out to the street, so nobody's flowerpots hang in the air */
@@ -48,26 +49,27 @@ function dmLifeState(){const L=DMLK.filter(k=>DMSW.m[k]&&DMSW.m[k].n);if(!L.leng
 function dmLifeHeard(a){if(!Array.isArray(a)||a.length<5)return;const it=(v,m)=>Math.floor(num(v,0,m,0)),k=DMLK[it(a[0],DMLK.length-1)],n=it(a[1],1e9),m=[2,3,4].map(i=>it(a[i],2**48-1)),s=dmSwOf(k),w=l=>l[0]+l[1]*7+l[2]*31;if(n>s.n||n===s.n&&w(m)>w(s.m)){s.n=n;s.m=m;}}
 
 /* ---- waking up there ---- */
-const innName=()=>ALINNS[NVIN.pick]?ALINNS[NVIN.pick].name.replace(/^The/,'the'):NVIN.pick==='tortanya'?'the Long Verandah':NVIN.pick==='yunhai'?'the Unhurried Crane':NVIN.pick==='dalmalio'?'the Rondine':NVIN.pick==='norvale'?'the Golden Chamois':'the Lantern';
+const innName=()=>ALINNS[NVIN.pick]?ALINNS[NVIN.pick].name.replace(/^The/,'the'):NVIN.pick==='tortanya'?'the Long Verandah':NVIN.pick==='yunhai'?'the Unhurried Crane':NVIN.pick==='festamar'?'the Grand Hotel Festamar':NVIN.pick==='dalmalio'?'the Rondine':NVIN.pick==='norvale'?'the Golden Chamois':'the Lantern';
 const dmHomeHere=()=>{const h=myHome();return!!(h&&h.dm);};
 /* by the building's front, with your bike, until it's been put up: a country you're set down in is under its cover for as long as that takes */
 function dmWait(k,b,fn){P.pos.set(b.x,surfaceH(b.x,b.z,b.y),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw,nx:b.x,nz:b.z,nyaw:b.yaw,t:.7});P.foot=true;P.inside=null;FT.x=b.x+Math.cos(b.yaw)*1.4;FT.z=b.z-Math.sin(b.yaw)*1.4;FT.y=undefined;FT.stair=FT.lx=FT.lz=undefined;FT.yaw=b.yaw;lookYaw=lookPitch=0;trafficFill=true;DMSW.wake={k,fn,x:b.x,z:b.z};return true;}
 function dmWoken(k){const w=DMSW.wake;if(!w||w.k!==k)return;DMSW.wake=null;if(P.foot&&Math.hypot(bodyX()-w.x,bodyZ()-w.z)<60)w.fn();}
 /* a: the walls either side; o: which side the bed's on (1 right, -1 left), the bathroom's on the other; bw: its inside wall */
 const DMINN=[0,1,2,3].map(i=>{const a=[-12.7,-6.29,.06,6.41][i],c=[-6.41,-.06,6.29,12.7][i],o=i%2?1:-1;return{n:i+1,a,c,o,m:(a+c)/2,bx0:o>0?a:c-2.9,bx1:o>0?a+2.9:c,bw:o>0?a+2.9:c-2.9,s:o>0?c:a};});
-function dmInnBay(n){const s=DMHOUSE.dminn;return{x:s.x-18+(n%4)*-2.1,z:s.z-13,y:s.y,yaw:Math.PI};}
+function dmInnBay(n,k){const s=DMHOUSE[k||'dminn'];return{x:k==='dmfest'?s.x+18+(n%4)*2.1:s.x-18+(n%4)*-2.1,z:s.z-13,y:s.y,yaw:Math.PI};}
 /* whoever has room 2 at the Lantern has room 2 here */
-function dmInn(){const B=DMSW.inn;MSG.later=null;P.room=myRoom().n;const n=P.room,o=DMINN[n-1],b=dmInnBay(n-1);
+const dmInn=()=>dmInnAt('dminn'),dmFInn=()=>dmInnAt('dmfest');
+function dmInnAt(k){const B=DMSW.B[k];MSG.later=null;P.room=myRoom().n;const n=P.room,o=DMINN[n-1],b=dmInnBay(n-1,k);
   if(P.job&&P.job.at==='hand')P.job.at=P.job.going?'bike':'bay';AB.bike=AB.foot=-1;P.v=P.rev=P.revHold=P.steer=P.lean=0;P.limiter=0;P.idx=-1;P.shake=P.crashT=0;P.fuel=Math.max(P.fuel,25);P.dmg=Math.min(P.dmg||0,88);
-  if(!B)return dmWait('dminn',b,dmInn);
+  if(!B)return dmWait(k,b,()=>dmInnAt(k));
   P.pos.set(b.x,surfaceH(b.x,b.z,b.y),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw,nx:b.x,nz:b.z,nyaw:b.yaw,t:.7});
   P.foot=true;const L=B.levels[1];[FT.x,FT.z]=toWorld(B,o.bw+o.o*1.15,4.9);FT.y=B.y+L.y;FT.yaw=B.g.rotation.y+Math.PI-o.o*.55;FT.pitch=-.05;FT.stair=FT.lx=FT.lz=undefined;
   Object.assign(HM,{cur:B,lv:1,st:0,car:-1,bal:false,y:FT.y,wx:FT.x,wz:FT.z});B.in.y=FT.y;P.inside=B.in;lookYaw=lookPitch=0;trafficFill=true;
   const d=HDRS.find(d=>d.B===B&&d.room===n);if(d&&!doorShut(d))dmFlip(0,d);return true;}
 /* stuck somewhere in Dalmalio: home if home's here (toHotel does that), your room at the Rondine if not */
-const dmStuck=()=>!dmHomeHere()&&dmInn();
+const dmStuck=()=>!dmHomeHere()&&(Math.hypot(bodyX()-43600,bodyZ()+8300)<700?dmFInn():dmInn());
 /* the map */
-function dmLifePlaces(add,way){{const n='Aeroporto Airone';add('air',n,38456,-10283,way(n,'air',38456,-10164,54.9));}for(const[k,ic,n,kinds]of[['dminn','hotel','The Rondine, Portamare',['hotel']],['dmgal','mall','Galleria del Porto, Portamare',['mall','cafe','games']],['dmmoto','bikes','Moto Marina, Portamare',['bikes']]]){const s=DMHOUSE[k];add(ic,n,s.x,s.z,way(n,ic,s.front.x,s.front.z,s.y),kinds);}{const s=DMHOUSE.dmcaff,n='Caffè Sottovento, Castelvento';add('cafe',n,s.x,s.z,way(n,'cafe',s.front.x,s.front.z,s.y),['cafe']);}}
+function dmLifePlaces(add,way){{const n='Aeroporto Airone';add('air',n,38456,-10283,way(n,'air',38456,-10164,54.9));}for(const[k,ic,n,kinds]of[['dminn','hotel','The Rondine, Portamare',['hotel']],['dmfest','hotel','Grand Hotel Festamar',['hotel']],['dmgal','mall','Galleria del Porto, Portamare',['mall','cafe','games']],['dmmoto','bikes','Moto Marina, Portamare',['bikes']]]){const s=DMHOUSE[k];add(ic,n,s.x,s.z,way(n,ic,s.front.x,s.front.z,s.y),kinds);}{const s=DMHOUSE.dmcaff,n='Caffè Sottovento, Castelvento';add('cafe',n,s.x,s.z,way(n,'cafe',s.front.x,s.front.z,s.y),['cafe']);}}
 
 /* ================= clothes: Lino & Limone, in the Galleria. nv 'm' says it's sold there: anything in STOCK with an m in its nv is on the rails ================= */
 const dmSkin=()=>stC(.86,.64,.50);

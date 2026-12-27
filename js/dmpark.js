@@ -5,6 +5,7 @@
      dmrides.js   getting on and off a ride and being carried by it, the Tramontana (the coaster), the Big Orange (the wheel)
      dmfun.js     Bumper Bay (dodgems), the Gallopers (carousel), the Sardine Run (flume), the Lemon Drop (tower)
      dmghost.js   Nonna's Attic, the ghost train
+     dmfair.js    the Mad Beaver (log flume), the Sirena (swinging ship)
      dmshows.js   the sideshows, prizes, the ride photograph, sound, and the last touches
    Rides go by the shared clock TT(), so everybody sees the same train in the same place. DMR (sit.js) is what the rest of the game calls. */
 const DMP={X:43600,Z:-8300,W:260,D:190,Y:groundH(43600,-8300),lamps:[],lampN:-1,bulbs:[],signs:[],until:-1,price:18,left:0,near:false,rides:[],decks:[],shows:[],ticks:[],walk:[],still:[]};
@@ -136,7 +137,7 @@ function dmPeople(t,dt){const c=camera.getWorldPosition(_dmv),f=camera.getWorldD
 /* ================= the grounds ================= */
 /* paths as fat lines: [x0,z0,x1,z1,half width]. Same ends for a round place */
 const DMPATH=[[0,-190,0,-85,6.4],[0,-55,0,-55,31],[-28,-55,-122,-55,5],[28,-55,118,-55,5],[-122,-55,-120,-12,4.4],[-120,-12,-118,30,4.4],[-118,30,-122,98,4.4],[118,-55,117,-12,4.4],[117,-12,116,30,4.4],[116,30,120,98,4.4],[-120,-10,118,-10,4],[0,-28,0,14,5.6],[0,22,0,22,17],[-14,26,-27,54,4],[-27,54,-24,96,4],[14,26,27,54,4],[27,54,24,96,4],[-214,99,214,99,6.6],
- [-176,99,-176,112,5],[-122,-55,-150,-62,4],[118,-55,150,-60,4],[-118,20,-134,20,6],[116,20,132,20,4],[72,-10,72,2,4],[-72,-10,-72,4,5],[-72,12,-72,12,11],[-176,-60,-150,-62,4],[-60,-55,-60,-55,8],[60,-55,60,-55,8],[-100,-60.2,-46,-60.2,3.4],[42,-60.2,108,-60.2,3.4],[59,-65,89,-65,9],[-138.6,-3,-138.6,29,1.9]];
+ [-176,99,-176,112,5],[-122,-55,-150,-62,4],[118,-55,150,-60,4],[-118,20,-134,20,6],[116,20,132,20,4],[72,-10,72,2,4],[-72,-10,-72,4,5],[-72,12,-72,12,11],[-176,-60,-150,-62,4],[-60,-55,-60,-55,8],[60,-55,60,-55,8],[-100,-60.2,-46,-60.2,3.4],[42,-60.2,108,-60.2,3.4],[59,-65,89,-65,9],[-138.6,-3,-138.6,29,1.9],[6,-140.5,34,-140.5,3.2],[35,-140,35,-122,4.4],[-6,-140.5,-40,-140.5,3.2],[-43,-140,-43,-124,5.4],[36,-122,52,-81,3],[52,-79,106,-79,2.6]];
 const dmPathD=(x,z)=>{let d=99;for(const p of DMPATH){const dx=p[2]-p[0],dz=p[3]-p[1],l=dx*dx+dz*dz,t=l?clamp(((x-p[0])*dx+(z-p[1])*dz)/l,0,1):0,q=Math.hypot(x-p[0]-dx*t,z-p[1]-dz*t)-p[4];if(q<d)d=q;}return d;};
 dmSoon(function*(){const N=520,M=380,D=new Uint8Array(N*M*4);for(let j=0;j<M;j++){for(let i=0;i<N;i++){const x=i+.5-260,z=j+.5-190,k=(j*N+i)*4;D[k]=clamp(128-dmPathD(x,z)*16,0,255);D[k+1]=clamp(128-(118-z+Math.sin(x*.05)*2.4+Math.sin(x*.017+2)*3)*10,0,255);D[k+3]=255;}if(j%7===6)yield;}
   const T=new THREE.DataTexture(D,N,M,THREE.RGBAFormat);T.magFilter=T.minFilter=THREE.LinearFilter;T.needsUpdate=true;
@@ -222,7 +223,7 @@ dmSoon(function*(){const g=new GB(),r=mulberry(909),W=fest_DMC;
   wall(-250,-180,-19,-180);yield;wall(19,-180,250,-180);yield;wall(-250,-180,-250,183);yield;wall(250,-180,250,183);yield;wall(-250,183,250,183);yield;dmMesh(g);yield;
   const list=(k,a)=>a;const free=(x,z,m)=>dmPathD(x,z)>m&&!DMP.keep.some(q=>Math.abs(x-q[0])<q[2]+m&&Math.abs(z-q[1])<q[3]+m);
   /* ground wanted by rides and stalls: [x,z,half,half] */
-  DMP.keep=[[0,-176,20,10],[-166,12,32,26],[72,12,22,14],[-72,14,14,14],[0,50,20,14],[142,20,14,22],[188,48,24,9],[190,-12,34,6],[224,18,8,34],[214,20,3,3],[0,148,250,36],[0,-55,12,12],[-11,-127,4,44],[11,-127,4,44],[-85,-66,40,6],[85,-66,34,6],[-85,-44,40,6],[162,-66,16,12],[-176,-66,14,10]];
+  DMP.keep=[[0,-176,20,10],[-166,12,32,26],[72,12,22,14],[-72,14,14,14],[0,50,20,14],[142,20,14,22],[188,48,24,9],[190,-12,34,6],[224,18,8,34],[214,20,3,3],[0,148,250,36],[0,-55,12,12],[-11,-127,4,44],[11,-127,4,44],[-85,-66,40,6],[85,-66,34,6],[-85,-44,40,6],[162,-66,16,12],[-176,-66,14,10],[47,-126,13,20],[78,-157,34,5],[150,-157,62,6],[196,-137,12,26],[178,-104,10,20],[120,-90,54,10],[60,-96,12,14],[-61,-128,14,17]];
   /* trees: avenues where they were meant, the rest where there's room */
   const palms=[],pines=[],cyps=[],bush=[[],[],[]],pots=[],agv=[],put=(L,x,z,s,rad)=>{L.push([x,z,r()*6.28,s||1]);if(rad)dmPost(x,z,rad);};
   for(let z=-168;z<-88;z+=16)for(const s of[-1,1])put(palms,s*17.5,z,.95+r()*.2,.28);
@@ -303,7 +304,7 @@ dmSoon(function*(){const g=new GB(),W=fest_DMC,T='Dalmalian lemon';
 
 /* ================= the gate, and every frame ================= */
 /* a day, or for as long as you're inside, whichever's longer: DMP.got is somebody who came in with one and hasn't walked out since */
-const dmTicket=()=>DMP.until>W.day*24+W.hour||!!DMP.got;
+const dmTicket=()=>DMP.until>W.day*24+W.hour||!!DMP.got||NVIN.pick==='festamar';
 function dmTickets(){const c=[...COOP.mates.values()].filter(m=>awake(m.s)&&Math.hypot(m.fx-bodyX(),m.fz-bodyZ())<250)[0],buy=(n,cost,l)=>({label:n,sub:l,price:'£'+cost,act:()=>{if(P.cash<cost){toast('Not enough cash');return;}P.cash-=cost;ledger('Festamar day ticket',-cost);DMP.until=Math.round((W.day*24+W.hour+24)*10)/10;if(cost>DMP.price)DMP.treat=[DMP.until,(DMP.treat?DMP.treat[1]:0)+1];closeBoard();sfx('ticket-print',.8);toast('Enjoy yourself!','Good for every ride, as often as you like');}});
   openMenu('Festamar tickets',[buy('Day ticket',DMP.price,'Every ride, as often as you like. Stay as long as you want'),...(c?[buy('Two day tickets',DMP.price*2-4,'One for you and one for '+c.name+'. A bit cheaper together')]:[]),{label:'Maybe later',sub:'The wall\'s free to look at',act:closeBoard}]);}
 function dmGateNear(){const x=dmLX(),z=dmLZ();return!dmTicket()&&z>-181&&z<-175.8&&Math.abs(x)<11.5;}

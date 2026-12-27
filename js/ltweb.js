@@ -11,6 +11,8 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['27 December','Stay the night at Festamar',"The Grand Hotel Festamar has opened by the gate: pink, five floors, four towers, and rooms with a balcony over the park. Book a night and you'll wake up there when you come back. The park's free for guests. Ask which room has the beaver."],
+  ['27 December','Two new rides',"The Mad Beaver is a log flume with a thirty metre drop at the end of it. La Sirena is a ship that swings until you stop talking. Both are just inside the gate, one on each side."],
   ['27 December','Festamar, tidied',"Your day ticket now lasts a day or for as long as you stay in the park, whichever is longer. The walk up to the gate is level with the ground, paving sounds like paving, the ticket booths have ceilings and nobody's ice cream is glued to their hand."],
   ['27 December','Plaits that swing',"Plaited hair hangs, sways and settles as you move. The airport is on the map too, with its own button in the GPS."],
   ['27 December','Mirror, mirror',"The mirrors have you in them, in every country: at home, in the shops and at the barber's. Some of you will want to sit down first."],

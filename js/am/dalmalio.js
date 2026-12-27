@@ -74,7 +74,7 @@ function dmAirLevel(x,z,h){const A=DMAIR,dx=Math.max(A.x0-x,x-A.x1,0),dz=Math.ma
 /* how far inside the paving: under 0 is grass */
 function dmAirPaved(x,z){let m=-99;for(const p of DMAIR.paved)m=Math.max(m,Math.min(x-p[0],p[1]-x,z-p[2],p[3]-z));return m;}
 /* Festamar and the walk up to its gate: dead level, at the height it's built at. The lean of the land had got under it, half a metre deep by the turnstiles */
-function dmFestLevel(x,z,h){const S=DMSITES.festamar,X=Math.abs(x-S.x),dz=Math.max(Math.abs(z-S.z)-S.hd,0),a=Math.hypot(Math.max(X-S.hw,0),dz),b=z<S.z?Math.hypot(Math.max(X-26,0),Math.max(-8545-z,0)):99,d=Math.min(a,b);return d>=48?h:lerp(S.y,h,smooth(0,48,d));}
+function dmFestLevel(x,z,h){const S=DMSITES.festamar,X=Math.abs(x-S.x),dz=Math.max(Math.abs(z-S.z)-S.hd,0),a=Math.hypot(Math.max(X-S.hw,0),dz),b=z<S.z?Math.hypot(Math.max(x>S.x?X-82:X-26,0),Math.max(-8545-z,0)):99,d=Math.min(a,b);return d>=48?h:lerp(S.y,h,smooth(0,48,d));}
 let DMBARE=false;     /* true while roads work out their heights: the spurs they tunnel through aren't there yet */
 function dmRaw(x,z){
   {const q=dmRosa(x,z);if(q>-40){DMI.sd=q;DMI.cl=1;return dmRosaY(x,z,q);}}
@@ -304,4 +304,4 @@ addLand({k:'dalmalio',name:'Dalmalio',...DMB,flag:[0x2f6fb0,0xf4f1e6,0xc8643c],f
   /* put back on your feet at the depot in Portamare, with the bike in its yard */
   stuck(){if(dmHomeHere())return false;if(dmStuck())return true;const l=LOCS.find(l=>l.depotName==='Portamare Depot'),c=l&&COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-l.x,c.cz-l.z)<60);return!!l&&dmDrop(c?c.cx:l.x,c?c.cz:l.z,c?Math.atan2(-c.s.ox,-c.s.oz):l.yaw,l.y);},
   plate:[0x2f6fb0,0xf4f1e6],roads:dalmalioRoads,plots:()=>{dmPlots();/* after everybody's houses, so none of them moves: nothing grows on the airfield */const A=DMAIR;DMSITES.airfield={x:(A.x0+A.x1)/2,z:(A.z0+A.z1)/2,y:A.y,hw:(A.x1-A.x0)/2,hd:(A.z1-A.z0)/2};for(let x=38380;x<38680;x+=50)YARDS.push({x,z:-10300,r:40});},row:()=>null,
-  files:['js/dmland.js','js/dmtown.js','js/dmsquare.js','js/dmcoast.js','js/dmsigns.js','js/dmpark.js','js/dmrides.js','js/dmfun.js','js/dmghost.js','js/dmshows.js','js/dmcars.js','js/dmanimals.js','js/dmgelato.js','js/dmboat.js','js/dmyacht.js','js/plane.js','js/dmair.js','js/dmkart.js','js/dmgrape.js','js/dmrooms.js','js/dmhomes.js','js/dmcastle.js','js/dmhotel.js','js/dmshops.js','js/dmsounds.js','js/extower.js','js/dmisle.js'],stubs:{updateDalmalio(){}}});
+  files:['js/dmland.js','js/dmtown.js','js/dmsquare.js','js/dmcoast.js','js/dmsigns.js','js/dmpark.js','js/dmrides.js','js/dmfun.js','js/dmghost.js','js/dmfair.js','js/dmshows.js','js/dmcars.js','js/dmanimals.js','js/dmgelato.js','js/dmboat.js','js/dmyacht.js','js/plane.js','js/dmair.js','js/dmkart.js','js/dmgrape.js','js/dmrooms.js','js/dmhomes.js','js/dmcastle.js','js/dmhotel.js','js/dmfest.js','js/dmshops.js','js/dmsounds.js','js/extower.js','js/dmisle.js'],stubs:{updateDalmalio(){}}});

@@ -163,7 +163,7 @@ function dmSound(t,dt,live){if(!audio||!audio.L)return;const S=DMP.snd,T=audio.a
   const o=DMR.on;if(!S.wind){S.wind=ambLoop('wind-loop');S.roll=ambLoop('rig-wheels-loop')||ambLoop('train-inside');}
   /* the coaster from aboard: the chain, the wheels and the wind; and from the ground, the nearest train */
   let v=0,lift=false,rl=0;if(o&&o.R===DMT){const R=DMT.tr[Math.floor(o.seat/20)];v=R.v;lift=!R.in&&R.s-DMT.T.s0>14&&R.s-DMT.T.s0<106;rl=R.in?0:.16+.034*v;if(!R.in&&live&&R.s-DMT.T.s0>118&&S.whoop!==R.trip){S.whoop=R.trip;sfx('club-cheer',.5);sfx('ski-laugh',.6);}}
-  else if(o&&o.R===DMS){v=DMS.b[o.seat>>2].v*.9;rl=v*.02;}else if(o&&o.R===fest_DML)v=Math.max(0,-fest_DML.s.v)*.9;else if(o&&o.R===DMN)rl=DMN.b[o.seat>>1].in?0:.10;else if(o&&o.R===DMO)v=3+4*clamp((_dmO1.p.y)/40,0,1);
+  else if(o&&o.R.vel)v=o.R.vel(o);else if(o&&o.R===DMS){v=DMS.b[o.seat>>2].v*.9;rl=v*.02;}else if(o&&o.R===fest_DML)v=Math.max(0,-fest_DML.s.v)*.9;else if(o&&o.R===DMN)rl=DMN.b[o.seat>>1].in?0:.10;else if(o&&o.R===DMO)v=3+4*clamp((_dmO1.p.y)/40,0,1);
   else{for(const R of DMT.tr){if(R.in)continue;DMT.T.at(R.s,_dmO1);const d=Math.hypot(_dmO1.p.x-x,_dmO1.p.z-z);rl=Math.max(rl,(.10+.03*R.v)*clamp(1-d/75,0,1));if(R.s-DMT.T.s0>122&&S['w'+R.k]!==R.trip){S['w'+R.k]=R.trip;if(d<140&&live)DMP.scream(DMP.X+_dmO1.p.x,DMP.Y+_dmO1.p.y,DMP.Z+_dmO1.p.z);}}}
   set(S.wind,.8*Math.pow(clamp(v/24,0,1),1.4),.15);if(S.roll){set(S.roll,rl,.12);S.roll.src.playbackRate.setTargetAtTime(.8+v/28,T,.1);}
   if(on&&lift&&(S.ck=(S.ck||0)-dt)<0){S.ck=.235;synNoise(1700,2.5,.03,.5);synTone(210,150,.05,.22,'square');}
