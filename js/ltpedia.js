@@ -9,6 +9,11 @@
 const RMDR=[['places','Places'],['about','Getting about'],['animals','Animals'],['food','Food and drink'],['people','People'],['bikes','Motorcycles'],['radio','Radio'],['things','Things'],['past','The past']];
 const RMC=[
 /* ---- countries ---- */
+['wenderra','Wenderra','places',[['Countries','Six'],['Capital','Ask in any of the six'],['Coast','All the way round'],['Agreed by all','The name. Not much else']],[
+ `Wenderra is the continent. It has [aldmoor], [norvale], [dalmalio], [tortanya], [altanuur] and [yunhai] on it, and the sea everywhere else.`,
+ `# The name`,`It's usually said to be from "wend", to go along by a road that isn't straight, and an old word for land.`,
+ `In [aldmoor] they say it means "bring a coat". In [dalmalio] they say they thought of it first, and need both hands to pronounce it. [yunhai] has a much older name for it, and is too polite to mention it.`,
+ `# The seas`,`The Narrow Sea is the one you'll get wet in. There's the Cold Sea to the north, the Old Ocean to the west, the Outer Sea to the east, and the Long Gulf between [dalmalio] and [yunhai]. All of them are the same water. Nobody's told them.`]],
 ['aldmoor','Aldmoor','places',[['Capital','[aldbury]'],['Roads start with','M, A or B'],['Speeds in','km/h or mph, as you like'],['Visa','None'],['Motto','Mild, with outbreaks of tea']],[
  `Aldmoor is a kingdom of moor, wood, farmland and southern shore. The [m1] runs across the middle, and most conversations do too.`,
  `The city is [aldbury]. [brannock] makes things, [fenmoor] grows things and [kestrelbay] watches the boats. There are six villages on the mainland and one, [selkie], that you need a [ferry] for.`,
@@ -210,6 +215,7 @@ const RMAN2=[['alpaca','Alpacas','The pens at Oberalp and [obertrab]','They hum 
  ['deer','The deer at the zoo','[idlepaws|The Garden of Idle Paws]','Fourteen, at large. Bow, and one will bow back. It wants a biscuit. Old Hamsa sells them for £3.',/^The Garden of Idle Paws/],
  ['hawthorn','Hawthorn Farm','Larchwood','Not an animal, but it was in this drawer. It has sheep, Highland cows, a barn and a tractor, and it\'s for sale. Dilys runs the shearing shed at the end of the lane, and is always short of hands.',/^Hawthorn Farm shearing/]];
 const RMTALK={
+ wenderra:[['CousinOf','We thought of it first.'],['Footnote_Phil','Do you have a source for that?'],['CousinOf','My cousin.'],['Hannes_at_the_desk','It does not mean "bring a coat". But bring a coat.'],['MrsPocket','I\'ve left everybody\'s in. It\'s a big continent.']],
  saltby:[['SaltbySociety','The card said "near Kestrel Bay". Kestrel Bay is near Saltby. I have corrected it.'],['Bay_Watcher','I have corrected it back.'],['SaltbySociety','And I you.'],['MrsPocket','Could we say they\'re near each other?'],['SaltbySociety','We\'d want to go first.'],['Bay_Watcher','It\'s alphabetical.'],['SaltbySociety','It would be.'],['MrsPocket','I\'ve put "between". Nobody touch it. I\'m sitting on the card.']],
  aldmoor:[['MrsPocket','It said tea was "popular". I\'ve changed it to "a form of transport".'],['Footnote_Phil','Do you have a source for that?'],['MrsPocket','I have a flask.'],['Footnote_Phil','I\'ll allow it.']],
  norvale:[['Hannes_at_the_desk','"Wedged" is not how we would describe the villages.'],['MrsPocket','How would you describe them?'],['Hannes_at_the_desk','I have thought about it for a week. Wedged.']],
