@@ -114,7 +114,7 @@ function makeMall(r){
     b.tube([0,-.035,0],[0,.012,0],.075,.060,9,J.c[0]);lcHang(b,J);b.m=null;};
   const rail=(x,z,w,rot,list)=>{const c=Math.cos(rot),s=Math.sin(rot),P2=u=>[x+c*u,z-s*u];b.st(9);const a=P2(-w/2),d=P2(w/2);b.tube([a[0],1.62,a[1]],[d[0],1.62,d[1]],.016,.016,7,0xb9bdc2);for(const q of[a,d])b.tube([q[0],0,q[1]],[q[0],1.62,q[1]],.018,.018,7,0xb9bdc2);for(const q of[a,d]){b.box(q[0]-.22,0,q[1]-.22,q[0]+.22,.03,q[1]+.22,0x8a8f96);}list.forEach((i,k)=>{const p=P2(lerp(-w/2+.14,w/2-.14,list.length>1?k/(list.length-1):.5));hang(p[0],1.58,p[1],rot+Math.PI/2+(rn()-.5)*.10,i);});b.shade(x,z,Math.abs(c)*w+.8,Math.abs(s)*w+.8,.55);b.solid(x,z,Math.abs(c)*w/2+.22,Math.abs(s)*w/2+.22);};
   const till=(x,z,rot)=>{b.at(x,1.07,z,rot).st(0);b.box(-.05,0,.02,.05,.14,.08,0x202226);b.box(-.27,.12,.02,.27,.46,.06,0x202226);b.st(6);b.box(-.25,.14,.0,.25,.44,.02,0x6fb0c8);b.m=null;};
-  const mirror=(x,z,rot,w,h,y)=>{b.at(x,y||.25,z,rot).st(7);b.box(-w/2-.07,-.07,0,w/2+.07,h+.07,.05,0x7a5230,true);b.st(6);const a=C(0xa9bcc4),d=C(0xdce8ea);for(let k=0;k<6;k++){const y0=h*k/6,y1=h*(k+1)/6;b.quad([-w/2,y0,.052],[w/2,y0,.052],[w/2,y1,.052],[-w/2,y1,.052],a.clone().lerp(d,k/5));}for(const q of[-.22,.12])b.quad([q*w,0,.054],[(q+.07)*w,0,.054],[(q+.27)*w,h,.054],[(q+.20)*w,h,.054],0xe8f2f4);b.m=null;};
+  const mirror=(x,z,rot,w,h,y)=>{b.at(x,y||.25,z,rot).st(7);b.box(-w/2-.07,-.07,0,w/2+.07,h+.07,.05,0x7a5230,true);mirGlass(b,[x,y||.25,z,rot],0,.052,w,h);b.m=null;};
   const seatB=(x,z,w,rot,c)=>{b.at(x,0,z,rot).st(0);b.box(-w/2,.36,-.24,w/2,.47,.24,c,true);b.st(9);for(const q of[-w/2+.12,w/2-.12])b.box(q-.03,0,-.2,q+.03,.36,.2,0x3a3d42);b.shade(0,0,w+.5,.9,.5);b.m=null;};
 
   yield;

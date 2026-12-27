@@ -67,7 +67,7 @@ function dmInn(){const B=DMSW.inn;MSG.later=null;P.room=myRoom().n;const n=P.roo
 /* stuck somewhere in Dalmalio: home if home's here (toHotel does that), your room at the Rondine if not */
 const dmStuck=()=>!dmHomeHere()&&dmInn();
 /* the map */
-function dmLifePlaces(add,way){for(const[k,ic,n,kinds]of[['dminn','hotel','The Rondine, Portamare',['hotel']],['dmgal','mall','Galleria del Porto, Portamare',['mall','cafe','games']],['dmmoto','bikes','Moto Marina, Portamare',['bikes']]]){const s=DMHOUSE[k];add(ic,n,s.x,s.z,way(n,ic,s.front.x,s.front.z,s.y),kinds);}{const s=DMHOUSE.dmcaff,n='Caffè Sottovento, Castelvento';add('cafe',n,s.x,s.z,way(n,'cafe',s.front.x,s.front.z,s.y),['cafe']);}}
+function dmLifePlaces(add,way){{const n='Aeroporto Airone';add('air',n,38456,-10283,way(n,'air',38456,-10164,54.9));}for(const[k,ic,n,kinds]of[['dminn','hotel','The Rondine, Portamare',['hotel']],['dmgal','mall','Galleria del Porto, Portamare',['mall','cafe','games']],['dmmoto','bikes','Moto Marina, Portamare',['bikes']]]){const s=DMHOUSE[k];add(ic,n,s.x,s.z,way(n,ic,s.front.x,s.front.z,s.y),kinds);}{const s=DMHOUSE.dmcaff,n='Caffè Sottovento, Castelvento';add('cafe',n,s.x,s.z,way(n,'cafe',s.front.x,s.front.z,s.y),['cafe']);}}
 
 /* ================= clothes: Lino & Limone, in the Galleria. nv 'm' says it's sold there: anything in STOCK with an m in its nv is on the rails ================= */
 const dmSkin=()=>stC(.86,.64,.50);

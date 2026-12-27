@@ -9,6 +9,7 @@ const DMW={
   boat:{x:38900,z:-7322,way:{name:'Nino\'s boats',type:'boats',x:38900,z:-7446,y:3.45}},
   kart:{x:39800,z:-10528,way:{name:'Pista Portamare',type:'kart',x:39786,z:-10516,y:48.1}},t:9,
   grape:{x:37842,z:-14990,way:{name:'Zio Beppe\'s vat',type:'grape',x:37820,z:-14981,y:184.1}}};
+PLK.air={name:'Airport',near:'Airport',col:'#2f6fb0',fg:'#fff8ea',pri:2.0};PLG.air={f:'M12 2.500c.9 0 1.400 1 1.400 2.300v4.700l7.600 4.600v2l-7.600-2.200v4.100l2.200 1.700v1.500L12 20.200l-3.600 1v-1.500l2.200-1.700v-4.100L3 16.100v-2l7.600-4.600V4.800c0-1.300.5-2.300 1.400-2.300z'};NEAR_ORDER.push('air');
 PLK.gelato={name:'Gelateria',near:'Gelateria',col:'#f08aa8',fg:'#fff8ea',pri:3.4};
 PLG.gelato={f:'M7.400 11.800h9.200L12 21.400zM17 10.200a5 5 0 0 0-10 0c0 .7.500 1 1.200 1h7.600c.7 0 1.200-.3 1.200-1zM14.200 4.600a2.200 2.200 0 1 1-4.400 0a2.200 2.200 0 1 1 4.400 0'};
 PLK.boats={name:'Boats and pots',near:'Boats',col:'#1f8fb0',fg:'#fff',pri:3.45};

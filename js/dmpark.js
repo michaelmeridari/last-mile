@@ -270,7 +270,7 @@ dmSoon(function*(){const g=new GB(),W=fest_DMC,Z=-178;
   fest_dmSign(g,0,9.17,-.87,19,2.2,0,nm,52);fest_dmSign(g,0,9.17,.87,19,2.2,Math.PI,(c,Q,H)=>{c.fillStyle='#23406e';c.fillRect(0,0,Q,H);dmText(c,'COME BACK SOON',Q/2,H*.53,Q*.9,H*.7,'#ffc83a','#fff');},36);fest_dmLamp(0,Z-6,16,[1,.7,.45]);yield;
   /* booths and turnstiles */
   g.at(0,0,0,0);for(const x of[-7.2,0,7.2]){g.at(x,0,-175.5,0);const n=8,R1=1.35;for(let i=0;i<n;i++){const a=(i+.5)/n*6.283,b=(i+1.5)/n*6.283,p=[Math.cos(a)*R1,Math.sin(a)*R1],q=[Math.cos(b)*R1,Math.sin(b)*R1];g.quad([q[0],0,q[1]],[p[0],0,p[1]],[p[0],1.0,p[1]],[q[0],1.0,q[1]],i%2?W.coral:W.cream);g.quad([q[0],1.0,q[1]],[p[0],1.0,p[1]],[p[0]*1.1,1.07,p[1]*1.1],[q[0]*1.1,1.07,q[1]*1.1],W.white);g.tube([p[0],1.0,p[1]],[p[0],2.4,p[1]],.05,.05,6,W.white);dmBulb(g,p[0]*1.32,2.42,p[1]*1.32,DMWARM,i%4,.06);}
-    g.tube([0,.05,0],[0,.1,0],R1*.9,R1*.9,8,0xb59a78,true);dmPot(g,0,2.36,0,[[1.85,0],[1.75,.12],[.9,.9],[.16,1.9],[0,2.1]],16,(j,i)=>i%2?W.coral:W.cream);dmBall(g,0,4.5,0,.17,W.gold,10);
+    g.tube([0,.05,0],[0,.1,0],R1*.9,R1*.9,8,0xb59a78,true);dmPot(g,0,2.36,0,[[1.85,0],[1.75,.12],[.9,.9],[.16,1.9],[0,2.1]],16,(j,i)=>i%2?W.coral:W.cream);/* and a ceiling under it */dmPot(g,0,2.34,0,[[0,.03],[1.86,.02]],16,(j,i)=>i%2?W.cream:W.white);dmBall(g,0,4.5,0,.17,W.gold,10);
     fest_dmSign(g,0,2.12,-1.62,2.1,.46,0,fest_dmBoard('TICKETS','',W.sea,W.white,W.navy),120);dmSolid(x,-175.5,1.35,1.35,0,-1,3.2);fest_dmLamp(x,-177.6,6,[1,.8,.5]);
     const r=mulberry(50+x);DMP.still.push(dmStaff(r,{x:x,z:-175.4,yaw:0,pose:4,top:0xf4ead2,leg:W.sea}));}
   g.at(0,0,0,0);
@@ -302,7 +302,8 @@ dmSoon(function*(){const g=new GB(),W=fest_DMC,T='Dalmalian lemon';
   const G=b.build();G.setAttribute('aS',new THREE.Float32BufferAttribute(B,1));const m=dmMesh(G,dmCloth);m.castShadow=false;});
 
 /* ================= the gate, and every frame ================= */
-const dmTicket=()=>DMP.until>W.day*24+W.hour;
+/* a day, or for as long as you're inside, whichever's longer: DMP.got is somebody who came in with one and hasn't walked out since */
+const dmTicket=()=>DMP.until>W.day*24+W.hour||!!DMP.got;
 function dmTickets(){const c=[...COOP.mates.values()].filter(m=>awake(m.s)&&Math.hypot(m.fx-bodyX(),m.fz-bodyZ())<250)[0],buy=(n,cost,l)=>({label:n,sub:l,price:'£'+cost,act:()=>{if(P.cash<cost){toast('Not enough cash');return;}P.cash-=cost;ledger('Festamar day ticket',-cost);DMP.until=Math.round((W.day*24+W.hour+24)*10)/10;if(cost>DMP.price)DMP.treat=[DMP.until,(DMP.treat?DMP.treat[1]:0)+1];closeBoard();sfx('ticket-print',.8);toast('Enjoy yourself!','Good for every ride, as often as you like');}});
   openMenu('Festamar tickets',[buy('Day ticket',DMP.price,'Every ride, as often as you like. Stay as long as you want'),...(c?[buy('Two day tickets',DMP.price*2-4,'One for you and one for '+c.name+'. A bit cheaper together')]:[]),{label:'Maybe later',sub:'The wall\'s free to look at',act:closeBoard}]);}
 function dmGateNear(){const x=dmLX(),z=dmLZ();return!dmTicket()&&z>-181&&z<-175.8&&Math.abs(x)<11.5;}

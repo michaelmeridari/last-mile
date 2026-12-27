@@ -16,7 +16,7 @@ function dmOn(R,seat){if(P.job&&P.job.at==='hand'){toast('Put the parcel down fi
 function dmOff(quiet){const o=DMR.on;if(!o)return false;const q=o.R.off(o.seat);if(!q){if(!quiet)toast(o.R.stay||'Not while it\'s moving','It\'ll stop soon enough');return false;}
   dmLeave();const[x,z]=dmW(q[0],q[1]);FT.x=x;FT.z=z;FT.yaw=q[2]??FT.yaw;FT.pitch=0;FT.y=surfaceH(x,z,DMP.Y+(q[3]??2));DMR.land={p:rig.position.clone(),t:0,yaw:rig.rotation.y+head.rotation.y,to:FT.yaw,pitch:head.rotation.x+leanG.rotation.x};sfx('step-wood',.4);if(o.R.left)o.R.left(o);return true;}
 /* off it without any ceremony: somebody's put you somewhere else, or you're off properly */
-function dmLeave(){const o=DMR.on;if(!o)return;DMR.on=null;rig.rotation.x=rig.rotation.z=0;leanG.rotation.set(0,0,0);if(MYSELF){dmrdLetGo(MYSELF.walk);MYSELF.walk.sit=false;MYSELF.walk.g.rotation.set(0,FT.yaw,0);}if(o.R.gone)o.R.gone(o);}
+function dmLeave(){const o=DMR.on;if(!o)return;DMR.on=null;rig.rotation.x=rig.rotation.z=0;leanG.rotation.set(0,0,0);if(MYSELF){dmrdLetGo(MYSELF.walk);MYSELF.walk.torso.visible=true;MYSELF.walk.sit=false;MYSELF.walk.g.rotation.set(0,FT.yaw,0);}if(o.R.gone)o.R.gone(o);}
 /* hands: on the bar, up in the air, on a wheel or round a pole */
 const DMHANDS={bar:[.16,.74,-.40],up:[.27,1.50,-.40],wheel:[.15,.82,-.42],pole:[.03,1.0,-.53],rail:[.34,.86,-.16]};
 function dmArms(c,k,u){const A=DMHANDS[k],B=DMHANDS.up,w=.03*Math.sin(FX.time.value*6+c.seed);for(const i of[0,1]){const s=i?1:-1,p=c.pole||(c.pole=_V(0,0,0));c.wr[i].set(s*lerp(A[0],B[0]+w,u),lerp(A[1]+(k==='pole'&&i?.14:0),B[1]+w,u),lerp(A[2],B[2],u));p.set(s*.8,-.5+.3*u,.5);c.mitt[i].visible=true;courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*(c.fp?1.12:1.05),ARM[1]*(c.fp?1.12:1.05),p,c.j));}}
@@ -38,13 +38,13 @@ Object.assign(DMR,{
     if(q.s)o.s=q.s;return o;},
   tick(dt,live){const x=dmLX(),z=dmLZ(),d=Math.hypot(Math.max(0,Math.abs(x)-DMP.W),Math.max(0,Math.abs(z)-DMP.D)),on=d<3400&&!DMP.left,near=on&&d<420;
     if(DMP.far.visible!==on)DMP.far.visible=on;if(DMP.nr.visible!==near)DMP.nr.visible=near;if(DMP.near!==near){DMP.near=near;if(!near&&DMP.quiet)DMP.quiet();}
-    if(!on){if(DMR.on)dmLeave();return;}
+    if(!on){DMP.got=false;if(DMR.on)dmLeave();return;}
     if(DMSH.k!==DMP.signN)dmSignMesh();if(DMP.lamps.length!==DMP.lampN)dmPaint();if(DMP.bulbs.length!==DMP.bulbN){DMP.bulbN=DMP.bulbs.length;if(DMP.bulbM){DMP.far.remove(DMP.bulbM);DMP.bulbM.geometry.dispose();}DMP.far.add(DMP.bulbM=dmBulbMesh(DMP.bulbs));}
     dmBulbM.uniforms.px.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));
     const t=TT(),o=DMR.on;if((o||[...COOP.mates.values()].some(m=>m.s.dm&&m.s.dm.r>=0))&&keys['t'])keys['t']=false;
     if(o&&(!P.foot||P.inside||SK.held||SLD.held||Math.hypot(FT.x-o.fx,FT.z-o.fz)>3))dmLeave();
     for(const R of DMP.rides)if(R&&R.tick&&(near||R.big))R.tick(t,dt,live,near);
-    /* once you're in, stay as long as you like */if(d<150&&dmTicket())DMP.until=Math.max(DMP.until,W.day*24+W.hour+1);
+    /* once you're in, stay as long as you like */if(d>0||z<-175)DMP.got=false;else if(P.foot&&DMP.until>W.day*24+W.hour)DMP.got=true;
     if(near){for(const f of DMP.ticks)f(t,dt,live);}
     dmMates(dt);if(DMR.on)dmCarry(DMR.on,dt,live);
     else if(DMR.land){const L=DMR.land,k=smooth(0,.75,L.t+=dt);if(k<1&&P.foot){rig.position.lerpVectors(L.p,_dmV1.copy(rig.position),k);rig.rotation.y=turn_(L.yaw,FT.yaw,k);if(L.t<.7)head.rotation.x=lerp(L.pitch,FT.pitch,k);}else DMR.land=null;}
@@ -58,7 +58,7 @@ function dmCarry(o,dt,live){const R=o.R,w=MYSELF&&MYSELF.walk;if(!R)return;o.t+=
   if(R.shake&&live){const s=R.shake(o)*VIEWK.k,T=FX.time.value;_dmV1.y+=s*(Math.sin(T*47)*.6+Math.sin(T*31)*.4);}
   rig.position.set(_dmV1.x+DMP.X,_dmV1.y+DMP.Y,_dmV1.z+DMP.Z);rig.rotation.y=k<1?turn_(b.yaw,yaw,k):yaw;leanG.rotation.x=pitch*k;leanG.rotation.z=roll*k;head.rotation.set(o.lookP+(k<1?b.pitch*(1-k):0),o.look,0);
   if(R.fov){camera.fov+=R.fov(o)*VIEWK.k;camera.updateProjectionMatrix();}
-  if(w){w.sit=w.lie=0;dmPose(w,R,o.seat,o.up);w.g.position.set(p.x+DMP.X,p.y+DMP.Y,p.z+DMP.Z);w.g.quaternion.copy(q);w.g.visible=k>.5;}
+  if(w){w.sit=w.lie=0;/* looking right round, you'd be looking down your own collar */w.torso.visible=Math.abs(o.look)<1.75;dmPose(w,R,o.seat,o.up);w.g.position.set(p.x+DMP.X,p.y+DMP.Y,p.z+DMP.Z);w.g.quaternion.copy(q);w.g.visible=k>.5;}
   FT.x=o.fx=p.x+DMP.X;FT.z=o.fz=p.z+DMP.Z;FT.y=p.y+DMP.Y;FT.yaw=o.sy=yaw+o.look;FT.pitch=o.sp=o.lookP;FT.hop=0;FT.held=!!keys[' '];}
 /* mates on a ride: the clock says where */
 function dmMates(dt){for(const m of COOP.mates.values()){const s=m.s.foot&&m.s.dm,c=m.walk;if(!s||s.r<0){if(m.dmR){m.dmR=null;dmrdLetGo(c);c.g.rotation.set(0,m.fyaw,0);}continue;}const R=DMP.rides[s.r];if(!R)continue;if(R.mate)R.mate(m,s,dt);

@@ -173,8 +173,8 @@ DMP.quiet=()=>{if(!audio||!audio.ac)return;for(const k in DMP.snd){const l=DMP.s
 /* ================= last thing every frame ================= */
 let _dmPrev=0;
 DMP.last=(t,dt,live,near)=>{
-  if(DMP.hold){DMP.hold.t-=dt;if(DMP.hold.t<=0||!P.foot){DMP.hold=null;}}
-  if(MYSELF){const h=P.foot&&!P.inside&&!DMP.show&&(!DMR.on||DMR.on.R===DMO)?DMP.hold:null;dmHolding(MYSELF.walk,h&&h.k,h?.55+.45*Math.min(1,h.t/40):1);}
+  if(DMP.hold){DMP.hold.t-=dt;if(DMP.hold.t<=0||!P.foot||!near){DMP.hold=null;}}
+  if(MYSELF){const h=P.foot&&!P.inside&&!DMP.show&&(!DMR.on||DMR.on.R===DMO)?DMP.hold:null;dmHolding(MYSELF.walk,h&&h.k,h?.55+.45*Math.min(1,h.t/40):1);/* and not still in the hand of the you that isn't being drawn */for(const c of[V3.me,V3.fp])if(c&&c!==MYSELF.walk&&c.g.userData.dmheld)c.g.userData.dmheld.visible=false;}
   if(!near)return;for(const m of COOP.mates.values()){const s=m.s.dm;dmHolding(m.walk,s&&s.h&&m.s.foot&&s.r<0?['cone','floss','apple'][s.h-1]:null);}
   dmSound(t,dt,live);
   /* the camera by the track */const o=DMR.on;if(o&&o.R===DMT){const R=DMT.tr[Math.floor(o.seat/20)],q=R.s;if(q>108+DMT.T.s0)DMP.toldUp=true;const s=DMPH.s+DMT.GAP*((o.seat%20)>>2);if(_dmPrev<s&&q>=s&&q-_dmPrev<8&&live&&!R.in)dmSnap(o);_dmPrev=q;}else _dmPrev=1e9;

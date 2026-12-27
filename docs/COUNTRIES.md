@@ -1,4 +1,6 @@
 # Countries to come (agreed with Michael, 23 Dec 2026)
+
+Mirrors: call `mirGlass` (js/mirrors.js) for the glass and it reflects by itself.
 Order: finish the farm and jobs work, then load each country as you near its border, then Dalmalio, then Tortanya, then polish and bug fixing.
 
 ## Dalmalio (east, replaces Eastmere)

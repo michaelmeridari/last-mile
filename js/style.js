@@ -204,7 +204,7 @@ function stThumb(R,jb){const k=jb.k,o=ST.look;let l=o.slice();if(stPlain(k)){l=[
     pic=document.createElement('canvas');pic.width=168;pic.height=150;pic.getContext('2d').drawImage(R.r.domElement,0,0,168,150);if(ST.T.size>700)ST.T.clear();ST.T.set(id,pic);if(stPlain(k))stShelf(id,pic);}
   jb.c.getContext('2d').drawImage(pic,0,0);}
 /* the pictures from last time. VER: put it up if the clothes have been changed to look different */
-const STP={VER:2,db:null,ok:false};
+const STP={VER:3,db:null,ok:false};
 {let r=null;try{r=indexedDB.open('lm-wardrobe',1);}catch(_){}if(r){r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onerror=()=>{};r.onsuccess=()=>{const d=STP.db=r.result,tag=STP.VER+'/'+LOOK_N.join(),s=d.transaction('p').objectStore('p'),q=s.get('tag');q.onsuccess=()=>{
   if(q.result!==tag){const w=d.transaction('p','readwrite').objectStore('p');w.clear();w.put(tag,'tag');STP.ok=true;return;}
   STP.ok=true;const ks=d.transaction('p').objectStore('p').openCursor();ks.onsuccess=()=>{const c=ks.result;if(!c)return;if(c.key!=='tag'&&c.value instanceof Blob){const id=c.key;createImageBitmap(c.value).then(b=>{if(!ST.T.has(id))ST.T.set(id,b);}).catch(()=>{});}c.continue();};};};}}

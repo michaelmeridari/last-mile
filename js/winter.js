@@ -124,7 +124,7 @@ const WINTER_BEARDS=[{n:'Handlebar',p:14,nv:'b',k:'bars',d:'Waxed. Points at thi
 /* o: the helpers hairOn works with. true if it was one of ours */
 function winterHair(p,cut,o){const{top,fringe,cur,bump,H,H2,H3,bare,lid,F,fem}=o,C=stC,rib=C(.50,.10,.14);
   /* a plait along at(v), n strands long, r thick */
-  const plait=(at,n,r,r1)=>{n=Math.round(n*1.9);for(let k=0;k<n;k++){const v=k/n,c=at(v),q=r*lerp(1,r1||.6,v),e=(k%2?1:-1);p.tone(k%2?H:H2);blob(p,[c[0]+e*q*.40,c[1],c[2]-q*.10],[q*.80,q*1.18,q*.82],k%2?H:H2,0,0,e*.55);}},
+  const plait=(at,n,r,r1)=>{cbBraidAt(p,at);n=Math.round(n*1.9);for(let k=0;k<n;k++){const v=k/n,c=at(v),q=r*lerp(1,r1||.6,v),e=(k%2?1:-1);p.tone(k%2?H:H2);blob(p,[c[0]+e*q*.40,c[1],c[2]-q*.10],[q*.80,q*1.18,q*.82],k%2?H:H2,0,0,e*.55);}},
     tassel=(c,r)=>{pkSheet(p,[[-.052,.002],[-.034,.75*r],[-.014,.85*r],[.002,.6*r]].map(([y,w])=>pkRing(10,c[1]+y,w,w,w,c[0],c[2])),H);pkSheet(p,[[-.004,.72*r],[.010,.80*r]].map(([y,w])=>pkRing(10,c[1]+y,w,w,w,c[0],c[2])),rib);for(const s of[-1,1])pkBall(p,c[0]+s*r*.9,c[1]+.004,c[2]-r*.4,r*.62,r*.40,r*.24,8,5,rib);};
   if(cut==='crown'){top(.0045,.0125,(i,j)=>.0008*Math.sin(i*3));fringe(1.12,u=>lerp(.068,.024,Math.min(1,Math.abs(u)*1.02)),.0070,.0120,.104);if(bare){const n=52;for(let k=0;k<n;k++){const t=k/n*6.28319,y=.070+.012*(1-Math.sin(t))*.5,q=pkHead(t,y,.0145),e=k%2?1:-1;p.tone(k%2?H:H2);blob(p,[q[0],q[1]+e*.0062,q[2]],[.0145,.0125,.0145],k%2?H:H2,Math.cos(t)*e*0,-t,e*.5);}
       for(const t of[-1.95,-1.2,2.4]){const q=pkHead(t,.078,.031);for(let j=0;j<6;j++){const a=j/6*6.283;pkBall(p,q[0]+Math.cos(a)*.0055,q[1]+Math.sin(a)*.0055,q[2],.0040,.0040,.0028,6,4,C(.95,.94,.90));}pkBall(p,q[0],q[1],q[2]-.001,.0034,.0034,.0034,6,4,C(.90,.70,.20));}}

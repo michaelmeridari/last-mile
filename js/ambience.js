@@ -18,6 +18,7 @@ function footing(){
   if(P.inside&&P.inside.type==='mall'){const m=mallSpot();return m==='clothes'||m==='cafe'?['step-wood',.5]:m==='games'||m==='foyer'||m==='film'||m==='kiosk'?['step-pave',.10]:['step-pave',.34];}
   if(P.inside)return P.inside.type==='depot'?['step-pave',.32]:P.inside.type==='games'?['step-pave',.12]:['step-wood',.5];
   if(typeof airFloor==='function'&&airFloor(FT.x,FT.z))return['step-pave',.32];
+  if(typeof dmPathD==='function'&&typeof DMP!=='undefined'){const x=FT.x-DMP.X,z=FT.z-DMP.Z;if(Math.abs(x)<250&&z>-250&&z<183){if(z<-180?Math.abs(x)<24:dmPathD(x,z)<.2)return['step-pave',.34];if(z>-180&&surfaceH(FT.x,FT.z,FT.y)-DMP.Y<.2)return['step-grass',z>118?.045:.09];}}
   if(AB.foot>=0||onQuay(FT.x,FT.z))return['step-pave',.2];
   /* indoors, on a deck, a jetty or a boat: anything held up off the ground is boards or stone, whatever is growing underneath it */
   if(HM.cur)return['step-wood',.5];if(typeof YA!=='undefined'&&YA.on>=0||typeof PLN!=='undefined'&&PLN.on)return['step-wood',.4];
