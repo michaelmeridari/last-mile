@@ -418,8 +418,8 @@ LTA.gps={name:'Wayfinder',icon:ICON('#c8452c','<path d="M3 6.500l6-2.500 6 2.500
   again(w,arg){if(!arg)return;const p=placeList().find(p=>p.name===arg||p===arg);if(p)ltPickPl(w,p,true);},
   resize(w){if(!w.made)return;const a=w.mp.clientWidth,b=w.mp.clientHeight,r=Math.min(2.2,(devicePixelRatio||1)*LT.z);if(a===w.cw&&b===w.ch&&r===w.dpr||!a)return;w.cw=a;w.ch=b;w.dpr=r;for(const c of[w.cv,w.base]){c.width=Math.round(a*r);c.height=Math.round(b*r);}w.bk='';w.dirty=true;},
   tick(w,dt){this.resize(w);if(LMAP.n!==w.ln){w.ln=LMAP.n;w.bk='';w.dirty=true;}if((w.t-=dt)<0){w.t=1;w.dirty=true;if(w.pop&&(w.pt=(w.pt||0)+1)%4===0)ltPickPl(w,w.pop,false,true);}if(w.dirty)ltDrawMap(w);}};
-function ltZoomTo(w,L){const b=L||WW;w.cx=(b.x0+b.x1)/2;w.cz=(b.z0+b.z1)/2;w.sc=Math.max((b.x1-b.x0)/(w.cw-30),(b.z1-b.z0)/(w.ch-60));w.dirty=true;}
-function ltZoom(w,f,mx,my){const x=(mx??w.cw/2)-w.cw/2,y=(my??w.ch/2)-w.ch/2,X=w.cx+x*w.sc,Z=w.cz+y*w.sc;w.sc=clamp(w.sc*f,.35,Math.max(60,(WW.x1-WW.x0)/300));w.cx=X-x*w.sc;w.cz=Z-y*w.sc;w.dirty=true;}
+function ltZoomTo(w,L){const b=L||MAPLIM;w.cx=(b.x0+b.x1)/2;w.cz=(b.z0+b.z1)/2;w.sc=Math.max((b.x1-b.x0)/(w.cw-30),(b.z1-b.z0)/(w.ch-60));w.dirty=true;}
+function ltZoom(w,f,mx,my){const x=(mx??w.cw/2)-w.cw/2,y=(my??w.ch/2)-w.ch/2,X=w.cx+x*w.sc,Z=w.cz+y*w.sc;w.sc=clamp(w.sc*f,.35,Math.max(60,(MAPLIM.x1-MAPLIM.x0)/300));w.cx=X-x*w.sc;w.cz=Z-y*w.sc;w.dirty=true;}
 function ltDrawMap(w){w.dirty=false;const{cw,ch,dpr,sc,cx,cz}=w;if(!cw)return;const T=(x,z)=>[(x-cx)/sc+cw/2,(z-cz)/sc+ch/2],g=w.cv.getContext('2d'),bk=[cx,cz,sc,cw,ch,dpr].join();
   if(bk!==w.bk){w.bk=bk;const b=w.base.getContext('2d');b.setTransform(dpr,0,0,dpr,0,0);b.fillStyle='#14231d';b.fillRect(0,0,cw,ch);drawNet(b,T,sc,[cx-cw/2*sc,cx+cw/2*sc,cz-ch/2*sc,cz+ch/2*sc],1.4);}
   g.setTransform(1,0,0,1,0,0);g.drawImage(w.base,0,0);g.setTransform(dpr,0,0,dpr,0,0);w.hits=[];const hide=w.ks?new Set(Object.keys(PLK)):null;if(hide)for(const p of placeList())if(p.kinds.some(k=>w.ks.includes(k)))hide.delete(p.k);drawMarks(g,T,sc,cw,ch,1,{icon:25,name:17,label:12,bar:120,dpr,hide,all:!!hide,hits:w.hits});

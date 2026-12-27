@@ -1,5 +1,5 @@
 /* ---------- bears on the tank ----------
-   An old mohair teddy, or the panda they sell at the zoo in Lanshu, sat on the tank behind the filler cap and held on with a leather strap. On a bike
+   An old mohair teddy, or the panda they sell at the zoo in Lanshu, sat on the tank behind the filler cap and held on with a leather strap round the handlebars. On a bike
    with no tank he has the front of the seat. Neither's for sale: the teddy's won at the stalls at Festamar, and somebody's left the panda by
    the glass at the zoo's panda enclosure (js/yu/yuzoo.js). The grey one's for winning a race at Wethercote (js/races.js), the black one's in the post to the
    lake camp (js/ttcamp.js), and the felt one's beside a cairn on a trail in Altanuur (js/altown.js). Yours for good once you have one: he goes from bike to bike, and faces the road or you.
@@ -22,7 +22,7 @@ function bearGive(k){if(BEAR.own.has(k))return false;BEAR.own.add(k);bearSit(BEA
 
 /* ---- what he's made of. Everything's in metres, sat at the origin and looking along -z; the head's apart, so that it can nod ---- */
 const _bearG={};
-function bearGeo(i){if(_bearG[i])return _bearG[i];const T0=!i,PD=i===1,GR=i===2,BK=i===3,FB=i===4,GD=i===5,M=[0xc79447,0xf1ece0,0x8f969f,0x2e2c31,0xb98d5e,0xe2b23a][i],D=PD?0x26242a:FB?0xa67c50:M,FELT=[0xe3cda0,0x3a363c,0xd8d4cc,0x9a7c58,0xe6d6b8,0xfff0c0][i],SN=[0xd9b373,M,0xc4c8cc,0xb58d5e,0xdcbf93,0xf6d884][i],NOSE=0x20160f,FU=FB?.42:1,C=new THREE.Color(),out={};
+function bearGeo(i){if(_bearG[i])return _bearG[i];const T0=!i,PD=i===1,GR=i===2,BK=i===3,FB=i===4,GD=i===5,M=[0x8a5732,0xf1ece0,0x8f969f,0x2e2c31,0xb98d5e,0xe2b23a][i],D=PD?0x26242a:FB?0xa67c50:M,FELT=[0xd8bd92,0x3a363c,0xd8d4cc,0x9a7c58,0xe6d6b8,0xfff0c0][i],SN=[0xb98c5c,M,0xc4c8cc,0xb58d5e,0xdcbf93,0xf6d884][i],NOSE=0x20160f,FU=FB?.42:1,C=new THREE.Color(),out={};
   const part=()=>({p:[],n:[],c:[],f:[],ix:[]}),add=(G,g,col,fur,wear)=>{const P_=g.attributes.position,N=g.attributes.normal,k=G.p.length/3;C.set(col);for(let q=0;q<P_.count;q++){const x=P_.getX(q),y=P_.getY(q),z=P_.getZ(q);G.p.push(x,y,z);G.n.push(N.getX(q),N.getY(q),N.getZ(q));const w=wear?wear(x,y,z):0;G.c.push(C.r*(1-w*.12),C.g*(1-w*.2),C.b*(1-w*.3));G.f.push((fur>0?fur*FU:fur)*(1-w*.85));}const I=g.index;for(let q=0;q<I.count;q++)G.ix.push(I.getX(q)+k);},
     ell=(G,x,y,z,a,b,c,col,fur,r,wear,hi)=>add(G,new THREE.SphereGeometry(1,hi||18,hi?10:13).applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(...(r||[0,0,0]))),new THREE.Vector3(a,b,c))),col,fur,wear),
     /* a thread, or a ribbon, through some points */
@@ -34,7 +34,7 @@ function bearGeo(i){if(_bearG[i])return _bearG[i];const T0=!i,PD=i===1,GR=i===2,
     /* legs straight out, and the big feet */ell(B,s*.043,.028,-.046,.025,.024,.052,D,1,[0,s*-.18,0]);ell(B,s*.053,.036,-.094,.021,.033,.016,D,1,[-.12,s*-.18,0]);ell(B,s*.055,.037,-.108,.0155,.026,.0045,FELT,0,[-.12,s*-.18,0],0,12);for(let k=-1;k<2;k++)thr(B,[[s*.055+k*.008,.062,-.108],[s*.056+k*.009,.052,-.1135]],.0009,NOSE,3);}
   /* a tail nobody asked about, the seam up his front, and a patch where he's been mended */
   ell(B,0,.040,.052,.012,.011,.010,PD?0xf1ece0:M,1,0,0,12);
-  if(!PD){thr(B,[[0,.030,-.0475],[0,.060,-.0515],[0,.090,-.047]],.0008,[0x7a5326,0,0x565c64,0x17161a,0x7a4a26,0x9a6a10][i],10);if(T0){const q=new THREE.PlaneGeometry(.026,.024,3,3),a=q.attributes.position;for(let k=0;k<a.count;k++){const x=a.getX(k)-.026,y=a.getY(k)+.056;a.setXYZ(k,x,y,-(.002+.0555*Math.sqrt(Math.max(0,1-(x/.056)**2-((y-.066)/.066)**2))));}q.index.array.reverse();q.computeVertexNormals();add(B,q,0x9c4a3a,0);
+  if(!PD){thr(B,[[0,.030,-.0475],[0,.060,-.0515],[0,.090,-.047]],.0008,[0x4a2c14,0,0x565c64,0x17161a,0x7a4a26,0x9a6a10][i],10);if(T0){const q=new THREE.PlaneGeometry(.026,.024,3,3),a=q.attributes.position;for(let k=0;k<a.count;k++){const x=a.getX(k)-.026,y=a.getY(k)+.056;a.setXYZ(k,x,y,-(.002+.0555*Math.sqrt(Math.max(0,1-(x/.056)**2-((y-.066)/.066)**2))));}q.index.array.reverse();q.computeVertexNormals();add(B,q,0x9c4a3a,0);
     for(const[x0,y0,x1,y1]of[[-.039,.068,-.013,.068],[-.013,.068,-.013,.044],[-.013,.044,-.039,.044],[-.039,.044,-.039,.068]])for(let k=0;k<4;k++){const t=(k+.5)/4,x=lerp(x0,x1,t),y=lerp(y0,y1,t),nx=(y1-y0)/.026*.003,ny=(x1-x0)/.026*.003,z=(X,Y)=>.001-.0572*Math.sqrt(Math.max(0,1-(X/.056)**2-((Y-.066)/.066)**2));thr(B,[[x-nx,y-ny,z(x-nx,y-ny)],[x+nx,y+ny,z(x+nx,y+ny)]],.0008,0xf2e4c4,2);}}}
   else{/* a sprig of bamboo under one arm */thr(B,[[.030,.040,-.066],[.052,.090,-.046],[.070,.158,-.036]],.0036,0x6f9a48,10);for(const[t,a]of[[.35,1],[.62,-1],[.9,1],[1,-.3]]){const y=lerp(.040,.158,t),x=lerp(.030,.070,t),g=new THREE.ConeGeometry(.0065,.050,4);g.scale(1,1,.25);g.rotateZ(-1.1*a);g.translate(x+.022*a,y+.010,lerp(-.066,-.036,t));add(B,g,0x5f8f3c,0);}}
   /* a ribbon, tied by somebody in a hurry */
@@ -64,23 +64,34 @@ let _bearM=null;const bearMat=()=>_bearM||(_bearM=worldFX(new THREE.MeshPhongMat
 /* ---- where he sits: [height, how far back] on the ones without a proper tank; found by feeling for it on the rest ---- */
 const BEARAT={pippin:[.800,.170],cicala:[.828,.170],formica:[.818,.170],errand:[.828,.250],porter110:[.822,.225]},_bearS=new Map();
 function bearSpot(bk){const k=bk.kind||0;let S=_bearS.get(k);if(S)return S;const id=FLEET[k].id,A=BEARAT[id],M=bk.soft[A?'tail':'tank'],rc=new THREE.Raycaster(),V=new THREE.Vector3(),off=M.position,m=new THREE.Mesh(M.geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})),drop=(x,z)=>{rc.set(V.set(x-off.x,1.6-off.y,z-off.z),new THREE.Vector3(0,-1,0));const h=rc.intersectObject(m)[0];return h?h.point.y+off.y:null;};if(!M.geometry.boundingSphere)M.geometry.computeBoundingSphere();
-  const z=A?A[1]:-.090,y=A?A[0]:Math.max(drop(.0,z)??.95,drop(.03,z)??0),a=A?null:drop(0,z-.05),b=A?null:drop(0,z+.05),tilt=a&&b?clamp(Math.atan2(a-b,.10),-.05,.35):0,side=[];
-  /* the top of the tank from his hips outwards, for the strap to lie on */
-  const zs=z-.040;for(let x=.076;x<.20;x+=.010){const h=A?y-.004-Math.pow(Math.max(0,x-.085),2)*26:drop(x,zs);if(h===null||h<y-.17)break;side.push([x,h]);}S={y,z,tilt,side,id};_bearS.set(k,S);return S;}
-/* the strap: over his lap, down both sides of the tank, with a buckle on the left */
-const _bearStrap=new Map();
-function bearStrap(S){let g=_bearStrap.get(S.id);if(g)return g;const b=new BB(),top=S.y,z=S.z-.040,L=[],W=.0095,R=S.side.length?S.side:[[.076,top-.01],[.10,top-.03]];
-  for(let i=R.length-1;i>=0;i--)L.push([-R[i][0],R[i][1]+.0035]);const lap=.066;for(const[x,h]of[[-.071,lap*.62],[-.058,lap*.92],[-.036,lap],[0,lap*.88],[.036,lap],[.058,lap*.92],[.071,lap*.62]])L.push([x,top+h]);for(const q of R)L.push([q[0],q[1]+.0035]);
-  const P_=new THREE.CatmullRomCurve3(L.map(p=>new THREE.Vector3(p[0],p[1],z)),false,'centripetal').getSpacedPoints(44),strip=(w,t,ink,d)=>{b.ink(ink);const rows=P_.map((p,i)=>{const a=P_[Math.max(0,i-1)],c=P_[Math.min(P_.length-1,i+1)],l=Math.hypot(c.x-a.x,c.y-a.y)||1,nx=-(c.y-a.y)/l,ny=(c.x-a.x)/l,q=(o,s)=>[p.x+nx*(d+o),p.y+ny*(d+o),z+s*w];return[q(0,-1),q(t,-.86),q(t,.86),q(0,1),q(-.0008,.8),q(-.0008,-.8)];});b.loft(rows);};
-  strip(W,.0030,'tan',0);b.ink('ivo');for(let i=2;i<P_.length-2;i+=1)for(const s of[-1,1]){const p=P_[i],a=P_[i-1],c=P_[i+1],l=Math.hypot(c.x-a.x,c.y-a.y)||1,nx=-(c.y-a.y)/l,ny=(c.x-a.x)/l;b.cube(p.x+nx*.0032,p.y+ny*.0032,z+s*W*.68,.0030,.0008,.0010);}
-  {const i=P_.length-9,p=P_[i],a=P_[i-1],c=P_[i+1],l=Math.hypot(c.x-a.x,c.y-a.y)||1,t=[(c.x-a.x)/l,(c.y-a.y)/l],n=[-t[1],t[0]],q=(u,v,o)=>[p.x+t[0]*u+n[0]*o,p.y+t[1]*u+n[1]*o,z+v];b.ink('brs').pipe([q(-.010,-.014,.005),q(.010,-.014,.005),q(.010,.014,.005),q(-.010,.014,.005),q(-.010,-.014,.005)],.0016,6,28);b.rod(q(-.010,0,.0058),q(.011,0,.0058),.0012,.0010,6);
-    for(const e of[0,P_.length-1]){const w=P_[e];b.ball([w.x,w.y,z],.0065);}}
-  g=b.build();g.userData.keep=true;_bearStrap.set(S.id,g);return g;}
+  const z=A?A[1]:-.090,y=A?A[0]:Math.max(drop(.0,z)??.95,drop(.03,z)??0),a=A?null:drop(0,z-.05),b=A?null:drop(0,z+.05),tilt=a&&b?clamp(Math.atan2(a-b,.10),-.05,.35):0;
+  S={y,z,tilt,id};_bearS.set(k,S);return S;}
+/* the strap: round him, and forward on both sides to a loop round the handlebars. f: he's facing you, so it goes over his tummy and not round his back.
+   The belt stays put; the two free ends are one straight piece of strap each, pulled out to wherever the bars have got to */
+const _bearStrap=new Map(),BSX=.080;
+const strapRow=(p,n,w)=>{/* p: where, n: which way its face looks, w: which way it's wide. All of length 1 */const q=(o,s)=>[0,1,2].map(k=>p[k]+n[k]*o+w[k]*s*.0095);return[q(0,-1),q(.003,-.86),q(.003,.86),q(0,1),q(-.001,.8),q(-.001,-.8)];};
+function bearBelt(f){const k='b'+f;let g=_bearStrap.get(k);if(g)return g;const b=new BB(),L=[];b.ink('tan');
+  for(let i=0;i<=20;i++){const a=i/20*Math.PI,c=Math.cos(a),s=Math.sin(a),y=f?lerp(.052,.071,smooth(0,.7,s)):.054;L.push(strapRow([-c*BSX*lerp(1,.86,s),y,-.030+s*(f?.094:.090)],[-c,0,s],[0,1,0]));}
+  b.loft([...[-.052,-.041].map(z=>strapRow([-BSX,f?.052:.054,z],[-1,0,0],[0,1,0])),...L,...[-.041,-.052].map(z=>strapRow([BSX,f?.052:.054,z],[1,0,0],[0,1,0]))]);
+  g=b.build();g.userData.keep=true;_bearStrap.set(k,g);return g;}
+/* one free end, a metre long down -z, flat side out where it leaves him and lying flat where it goes over the bar */
+function bearEnd(s){const k='e'+s;let g=_bearStrap.get(k);if(g)return g;const b=new BB(),L=[];b.ink('tan');for(let i=0;i<=18;i++){const t=i/18,a=smooth(.35,.95,t)*1.45,n=[s*Math.cos(a),Math.sin(a),0],w=[-s*Math.sin(a),Math.cos(a),0];L.push(strapRow([0,-.010*Math.sin(t*Math.PI),-t],n,w));}b.loft(L);g=b.build();g.userData.keep=true;_bearStrap.set(k,g);return g;}
+function bearLoop(s){const k='l'+s;let g=_bearStrap.get(k);if(g)return g;const b=new BB(),L=[];b.ink('tan');for(let i=0;i<=16;i++){const a=i/16*6.28319;L.push(strapRow([0,Math.cos(a)*.0175,Math.sin(a)*.0175],[0,Math.cos(a),Math.sin(a)],[1,0,0]));}b.loft(L);b.ink('brs').ball([0,.0175,.0085],.0045);g=b.build();g.userData.keep=true;_bearStrap.set(k,g);return g;}
+/* the buckle, on the left, a bit along from him */
+function bearBuckle(){let g=_bearStrap.get('k');if(g)return g;const b=new BB(),q=(u,v,o)=>[-o,v,u];b.ink('brs').pipe([q(-.010,-.014,.005),q(.010,-.014,.005),q(.010,.014,.005),q(-.010,.014,.005),q(-.010,-.014,.005)],.0016,6,28);b.rod(q(-.010,0,.0058),q(.011,0,.0058),.0012,.0010,6);g=b.build();g.userData.keep=true;_bearStrap.set('k',g);return g;}
+const _bsA=new THREE.Vector3(),_bsB=new THREE.Vector3(),_bsM=new THREE.Matrix4();
+function bearStraps(bk,q){const S=q.S,G=q.st=new THREE.Group(),mk=(g,p)=>{const m=new THREE.Mesh(g,nvMat());m.castShadow=GFX.q>=2;p.add(m);return m;};q.belt=mk(bearBelt(0),G);q.belt.position.set(0,S.y-.004,S.z);q.end=[-1,1].map(s=>mk(bearEnd(s),G));q.bk=mk(bearBuckle(),G);q.g.add(G);
+  /* where the bar is, inside the end of the grip: every bike's grips are the first one's, moved */q.bar=[-1,1].map((s,i)=>{const v=new THREE.Vector3(s*.300,.0962,.1110);return bk.gripM&&bk.gripM[i]?v.applyMatrix4(bk.gripM[i]):v;});q.out=[-1,1].map((s,i)=>{const v=new THREE.Vector3(s*.40,.106,.131);return(bk.gripM&&bk.gripM[i]?v.applyMatrix4(bk.gripM[i]):v).sub(q.bar[i]).normalize();});
+  q.loop=[-1,1].map((s,i)=>{const m=mk(bearLoop(s),bk.yoke);m.position.copy(q.bar[i]);m.quaternion.setFromUnitVectors(new THREE.Vector3(s,0,0),q.out[i]);return m;});q.sa=9;}
+function bearPull(bk,q){const a=bk.steer.rotation.y+bk.steer.rotation.z*3;if(Math.abs(a-q.sa)<.002)return;q.sa=a;bk.yoke.updateWorldMatrix(true,false);bk.g.updateWorldMatrix(true,false);_bsM.copy(bk.g.matrixWorld).invert().multiply(bk.yoke.matrixWorld);
+  q.end.forEach((m,i)=>{const s=i?1:-1;_bsA.set(s*BSX,q.belt.position.y+(q.n&8?.052:.054),q.S.z-.050);_bsB.copy(q.bar[i]).applyMatrix4(_bsM);_bsB.y+=.012;_bsB.sub(_bsA);const l=_bsB.length();m.position.copy(_bsA);m.scale.set(1,1,l);m.rotation.set(Math.asin(_bsB.y/l),Math.atan2(-_bsB.x,-_bsB.z),0,'YXZ');if(!i){q.bk.position.copy(_bsA).addScaledVector(_bsB,.24);q.bk.position.y-=.007;q.bk.rotation.copy(m.rotation);}});}
 
 /* ---- on a bike: n is bearNo() ---- */
-function bearOn(bk,n,dt,v,lean){if(!bk||!bk.soft)return;let q=bk.bear;if(!n){if(q&&q.n){q.g.visible=false;q.n=0;}return;}const i=(n&7)-1;if(!BEARS[i]){if(q)q.g.visible=false;return;}
-  if(!q){q=bk.bear={n:0,g:new THREE.Group(),sit:new THREE.Group(),a:0,b:0,va:0,vb:0,v:v||0};const G=bearGeo(i),mk=g=>{const m=new THREE.Mesh(g,bearMat());m.castShadow=GFX.q>=2;return m;},S=bearSpot(bk);q.body=mk(G.body);q.head=mk(G.head);q.head.position.set(0,.128,-.004);q.sit.add(q.body,q.head);q.sit.position.set(0,S.y-.004,S.z);q.S=S;q.g.add(q.sit);const m=new THREE.Mesh(bearStrap(S),nvMat());m.castShadow=GFX.q>=2;q.g.add(m);bk.g.add(q.g);}
-  if(q.n!==n){q.n=n;q.g.visible=true;const G=bearGeo(i),f=n&8;q.body.geometry=G.body;q.head.geometry=G.head;q.sit.rotation.set(f?q.S.tilt*.5:-q.S.tilt*.5,f?Math.PI:0,0,'YXZ');q.sit.position.z=q.S.z+(f?-.055:0);}
+const f0=n=>n&8?1:0;
+function bearOn(bk,n,dt,v,lean){if(!bk||!bk.soft)return;let q=bk.bear;if(!n){if(q&&q.n){q.g.visible=false;for(const m of q.loop)m.visible=false;q.n=0;}return;}const i=(n&7)-1;if(!BEARS[i]){if(q)q.g.visible=false;return;}
+  if(!q){q=bk.bear={n:0,g:new THREE.Group(),sit:new THREE.Group(),a:0,b:0,va:0,vb:0,v:v||0};const G=bearGeo(i),mk=g=>{const m=new THREE.Mesh(g,bearMat());m.castShadow=GFX.q>=2;return m;},S=bearSpot(bk);q.body=mk(G.body);q.head=mk(G.head);q.head.position.set(0,.128,-.004);q.sit.add(q.body,q.head);q.sit.position.set(0,S.y-.004,S.z);q.S=S;q.g.add(q.sit);bearStraps(bk,q);bk.g.add(q.g);}
+  if(q.n!==n){q.n=n;q.g.visible=true;for(const m of q.loop)m.visible=true;q.sa=9;q.belt.geometry=bearBelt(f0(n));const G=bearGeo(i),f=n&8;q.body.geometry=G.body;q.head.geometry=G.head;q.sit.rotation.set(f?q.S.tilt*.5:-q.S.tilt*.5,f?Math.PI:0,0,'YXZ');q.sit.position.z=q.S.z;}
+  bearPull(bk,q);
   /* his head's on a wooden joint that's been loose for years */
   if(dt>0){const acc=clamp((v-q.v)/dt,-14,14);q.v=v;const e=Math.min(dt,.04),s=n&8?-1:1,jig=Math.min(1,Math.abs(v)/20)*(vnoise(FX.time.value*7.1,i+3)-.5)*9;q.va+=((-acc*.016*s-q.a)*120-q.va*7+jig)*e;q.vb+=((-(lean||0)*.35*s-q.b)*90-q.vb*7+jig*.6)*e;q.a=clamp(q.a+q.va*e,-.3,.3);q.b=clamp(q.b+q.vb*e,-.4,.4);q.head.rotation.set(-.05+q.a,0,q.b);}}
 {const f=dmFitTick;dmFitTick=(dt,live)=>{f(dt,live);const n=bearNo();if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp])bearOn(b,n,dt,P.foot?0:P.v,P.foot?0:P.lean);for(const q of COOP.mates.values())bearOn(q.bk,Math.floor(num(q.s.raw&&q.s.raw.TB,0,15,0)),dt,q.s.foot?0:q.s.v||0,0);};}

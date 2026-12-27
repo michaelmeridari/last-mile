@@ -50,7 +50,7 @@ const achAt=a=>{try{const v=+a[4]();return isFinite(v)?clamp(v,0,a[3]):0;}catch(
 const achSay=a=>a[3]===1?'':achNum(achAt(a))+' of '+a[3].toLocaleString('en-GB');
 function achTick(dt,live){if(!live||(AW.t-=dt)>0)return;AW.t=3;const L=[];for(const a of ACH){if(AW.got[a[0]])continue;const v=achAt(a);if(v>=a[3]){AW.got[a[0]]=1;AW.pin=AW.pin.filter(k=>k!==a[0]);L.push(a);}else if(AW.pin.includes(a[0])){const s=Math.floor(v/Math.max(1,a[3]/10)),w=AW.was[a[0]];AW.was[a[0]]=s;if(w!==undefined&&s>w)note('Achievements',a[1]+': '+achSay(a));}}
   if(!L.length){if(AW.first){AW.first=false;achKeep();}return;}achKeep();achDraw();
-  if(AW.first||L.length>3){AW.first=false;note('Achievements','You\'d already done '+L.length+' of them. They\'re on your phone, under Achievements');}
+  if(AW.first||L.length>3){AW.first=false;note('Achievements','You\'d already done '+L.length+' of them. They\'re on your phone, in Me');}
   else for(const a of L){note('Achievements',a[1]+'. '+a[2]+'. That\'s '+achN()+' of '+ACH.length);sfx('race-cheer',.3);}
   if(achN()>=AWGOLD&&bearGive('gold')){toast('A golden bear!','For '+AWGOLD+' achievements. He\'s on your tank, and he\'d like everybody to know');HINT.t=7;}}
 {const f=deedTick;deedTick=function(dt,live){f(dt,live);achTick(dt,live);};}

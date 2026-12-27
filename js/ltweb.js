@@ -11,6 +11,8 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['27 December','A map worth looking at',"The six countries are one continent now, with a coast the whole way round and borders that wander. It's only the map that's changed. The roads are where you left them."],
+  ['27 December','Tidier pockets',"The phone's down to eight apps, with tabs in the ones that go together: Bank and Homes are in Wallet, Style's in Me, and the weather's behind the weather. Everybody's got a notepad now, whichever phone they carry. And in Photos you can swap the phone's camera for an old one, with a viewfinder and three sorts of film."],
   ['27 December','People are talking',"About you, mostly. What you do gets about, by road, and it's not quite the same story by the next town. Look for two people on the pavement with their heads together and listen in. You can start something yourself, too. We'd rather you didn't start anything about Maud."],
   ['27 December','Achievements',"There's a list on your phone of things worth doing, and what you've already done has been counted. Track up to three and they'll sit on your home screen. Do most of them and there's a golden bear."],
   ['27 December','Three more bears',"Win a race at Wethercote Park and a grey bear comes with the prize money. There's a black one in the post for the camp by the lake in Tortanya: take it down the river and keep it fairly dry. And somebody's left a bear in a hat along a trail in Altanuur. Ask about in Tavrin."],

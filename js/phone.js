@@ -132,10 +132,10 @@ function phoneHTML(night){
   const cash=`<span style="color:${P.cash<0?'#ff6a5a':'#ffb347'}">£${Math.floor(P.cash)}</span>`;
   const bar=(v,c)=>`<div class="m"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div>`;
   if(phApp==='home'){
-    return `<div class="wid"><div class="row"><span class="t">${clock}</span><span style="text-align:right"><b>${temp}°C</b><br><span class="dim">${wx}</span></span></div>
+    return `<div class="wid"><div class="row"><span class="t">${clock}</span><button type="button" class="wxb" data-app="weather" aria-label="Weather"><b>${temp}°C</b><br><span class="dim">${wx}</span></button></div>
       <div class="row" style="margin-top:8px"><b>${cash}</b><span class="dim">Reputation ${P.rep}</span></div>
       <div class="row" style="margin-top:6px"><span>${wl}</span><span class="dim">${P.job?'On a job':'Free for work'}</span></div>${ASG.on.length?`<div class="row" style="margin-top:4px"><span class="dim">To do</span><span class="dim">${ASG.on.length===1?asgOf(ASG.on[0]).t:ASG.on.length+' photographs'}</span></div>`:''}${achHome()}${bar(w,wc)}${restWord()?`<div class="dim" style="margin-top:3px;color:#ffd36a">${restWord()}</div>`:''}${[...COOP.mates.values()].map(m=>`<div class="row" style="margin-top:6px"><b>${m.name}</b><span class="dim">${mateWhere(m)}</span></div>`).join('')}</div>
-      <div class="apps">${APPS.map(a=>`<button class="app" data-app="${a.id}">${a.icon}${a.name}${a.id==='msg'&&unread()-KEPT.un?'<em>'+(unread()-KEPT.un)+'</em>':a.id==='bells'&&KEPT.un?'<em>'+KEPT.un+'</em>':''}</button>`).join('')}</div>`;
+      <div class="apps">${phIcons()}</div>`;
   }
   let h=BACK;
   if(phApp==='bank'){h+=C('BALANCE',`<div class="big">${cash}</div>${P.cash<0?'<div class="dim">In the red. Fines and fuel can take you below zero.</div>':''}`);if(P.loan>0)h+=C('LOAN',`<div class="row"><b>£${Math.ceil(P.loan)}</b><span class="dim">to pay back</span></div><div class="dim">A quarter of each delivery goes on it</div>${loanBtn('payall',P.cash>=Math.ceil(P.loan),'Pay it all off now','You need £'+Math.ceil(P.loan-P.cash).toLocaleString('en-GB')+' more to pay it all off')}${P.loan>50?loanBtn('pay50',P.cash>=50,'Pay £50 towards it','Pay £50 towards it'):''}`);
@@ -195,7 +195,7 @@ function drawNet(g,T,sc,view,minPx){
     for(let i=0;i<r.n;i+=step){const[a,b]=T(r.pts[i].x,r.pts[i].z);i?g.lineTo(a,b):g.moveTo(a,b);}const[a,b]=T(r.pts[r.n-1].x,r.pts[r.n-1].z);g.lineTo(a,b);g.stroke();}
   g.globalAlpha=1;mapNames(g,T,sc,view);
 }
-function mapWhole(){MAPV.cx=(WW.x0+WW.x1)/2;MAPV.cz=(WW.z0+WW.z1)/2;MAPV.sc=Math.max((WW.x1-WW.x0)/440,(WW.z1-WW.z0)/($('bigMap').height-20));MAPV.follow=false;MAPV.set=true;}
+function mapWhole(){MAPV.cx=(MAPLIM.x0+MAPLIM.x1)/2;MAPV.cz=(MAPLIM.z0+MAPLIM.z1)/2;MAPV.sc=Math.max((MAPLIM.x1-MAPLIM.x0)/476,(MAPLIM.z1-MAPLIM.z0)/($('bigMap').height-20));MAPV.follow=false;MAPV.set=true;}
 function drawBigMap(){
   const cv=$('bigMap'),g=cv.getContext('2d'),Wd=480;{const h=cv.clientWidth?Math.round(480*cv.clientHeight/cv.clientWidth):400;if(Math.abs(h-cv.height)>2)cv.height=h;}const Ht=cv.height;
   if(MAPV.follow){MAPV.cx=bodyX();MAPV.cz=bodyZ();}
