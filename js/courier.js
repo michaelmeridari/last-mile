@@ -265,7 +265,7 @@ function courierKit(look,col,fp,hd){skinTo(look[12]);const G={};FPGEO=!!fp;for(c
     else G.under=headGeo(look,col,'tails');G.neck=neckGeo(look);G.sleeve=neckGeo(look,true);if(hd){if(hd.size>40)hd.clear();const o={};for(const k of['lid','face','shut','under','neck','sleeve'])if(G[k])o[k]=G[k];hd.set(hk,o);}}
   /* the lining of your own collar is all you'd see if it were bright, so in first person it's the colour of the neck warmer */
   if(fp&&!look[10]){const p=G.torso.attributes.position,q=G.torso.attributes.color;for(let i=0;i<p.count;i++)if(p.getY(i)>.36&&q.getX(i)>.45&&q.getZ(i)<.3&&Math.hypot(p.getX(i),p.getZ(i))<.13)q.setXYZ(i,.10,.11,.15);}
-  G.body=cbBody(look,G,fp);cbSizes(G,look,fp);const mat=cbMat(look);skinTo(LOOK[12]);bulkKit(G,look);return{G,mat,capC:col,look:look.slice(),open:H.shape==='open',bubble:!!H.bubble,dispose(){for(const k in G)if(G[k]&&!(hd&&/^(lid|face|shut|under|neck|sleeve)$/.test(k)))G[k].dispose();mat.dispose();for(const k in this.parts||{})this.parts[k].dispose();}};}
+  G.body=cbBody(look,G,fp);cbSizes(G,look,fp,!!hq);const mat=cbMat(look);skinTo(LOOK[12]);bulkKit(G,look);return{G,mat,capC:col,look:look.slice(),open:H.shape==='open',bubble:!!H.bubble,dispose(){for(const k in G)if(G[k]&&!(hd&&/^(lid|face|shut|under|neck|sleeve)$/.test(k)))G[k].dispose();mat.dispose();for(const k in this.parts||{})this.parts[k].dispose();}};}
 /* what's on your back belongs to the kit, since it's strapped round whoever's wearing it */
 const bagGeo=kit=>kit.G.bag||(kit.G.bag=cbBag(courierGeo('bag',[kit.look[0],0,0,0,0,0,0,0,0,0,0,kit.look[11]||0]),kit.look));
 

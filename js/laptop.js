@@ -77,7 +77,7 @@ function ltFind(){const x=bodyX(),z=bodyZ(),L=[];
   for(const B of HBLD)if(B.g&&Math.abs(B.x-x)<34&&Math.abs(B.z-z)<34)L.push([B,B.g]);
   for(const s of SHELLS)if((s.type==='games'&&!s.unit||s.lap||s===INN)&&s.inner&&Math.abs(s.x-x)<26&&Math.abs(s.z-z)<26)L.push([s,s.inner]);
   if(P.inside&&P.inside.type==='mall')for(const m of MALLS)if(Math.abs(m.x-x)<70&&Math.abs(m.z-z)<70)L.push([m,m.g]);
-  for(const p of LT.places)if(!L.some(q=>q[0]===p.B)){ltDrop(p);}LT.places=LT.places.filter(p=>!p.gone);
+  for(const p of LT.places)if(!p.bag&&!L.some(q=>q[0]===p.B)){ltDrop(p);}LT.places=LT.places.filter(p=>!p.gone);
   for(const[B,root]of L){let n=0;root.traverse(o=>{if(o.geometry&&o.geometry.laps)n+=o.geometry.laps.length;});if(B.ltN===n&&LT.places.some(p=>p.B===B)||!n)continue;B.ltN=n;
     for(const p of LT.places)if(p.B===B)ltDrop(p);LT.places=LT.places.filter(p=>!p.gone);
     const S=ltScan(root),add=(p,o)=>LT.places.push(Object.assign(p,{B,m:null,open:0},o)),by=new Map(),inn=LTINN.findIndex(q=>q[1]()===B);
@@ -90,8 +90,8 @@ function ltDrop(p){p.gone=true;if(p.m){scene.remove(p.m);p.m=null;}if(LT.on===p)
 
 /* ---- whose, and whether it's out ---- */
 const ltPeers=()=>[...COOP.peers.entries()].map(([id,s])=>[s,LT.mate.get(id)]).filter(q=>q[1]);
-const ltMine=p=>!p.shop&&(p.h?homeMine(p.h):!!P.room&&p.room===P.room);      /* yours to get out and put away */
-function ltOut(p){if(p.shop)return true;if(ltMine(p))return!!LTS.out[p.key];
+const ltMine=p=>!p.shop&&!p.bag&&(p.h?homeMine(p.h):!!P.room&&p.room===P.room);      /* yours to get out and put away */
+function ltOut(p){if(p.shop||p.bag)return true;if(ltMine(p))return!!LTS.out[p.key];
   return ltPeers().some(([s,l])=>p.h?s.$&&s.$.own.has(p.h.k)&&hBit(l[0],HOMES.indexOf(p.h)):s.room===p.room&&hBit(l[1],p.inn));}
 const ltTaken=p=>mateSeat(p.seat.x,p.seat.z);
 function ltToggle(p){const on=!LTS.out[p.key];if(on)LTS.out[p.key]=1;else delete LTS.out[p.key];ltSave();sfx(on?'step-wood':'phone-pop',.35);if(on&&!told('laptop'))toast('Laptop','It stays out here until you put it away');}
@@ -105,7 +105,7 @@ function ltHeard(id,a){if(!Array.isArray(a)){LT.mate.delete(id);if(!LT.poked.has
 function ltNear(){if(!P.foot||AB.foot>=0||P.job&&P.job.at==='hand')return null;const sat=CINE.sit;if(sat&&!sat.chair)return null;let best=null,bs=1.5;const fx=-Math.sin(FT.yaw),fz=-Math.cos(FT.yaw);
   for(const p of LT.places){if(Math.abs((FT.y||0)-p.seat.y)>.6)continue;if(sat){if(Math.hypot(sat.x-p.seat.x,sat.z-p.seat.z)<.2)return p;continue;}
     const dx=p.x-FT.x,dz=p.z-FT.z,d=Math.hypot(dx,dz);if(d>1.55)continue;const f=(dx*fx+dz*fz)/(d||1);if(f<.62)continue;const s=d-.5*f;if(s<bs){bs=s;best=p;}}return best;}
-function ltPrompt(pr,live){LT.act=null;if(!live||LT.on||SHF.work)return pr;const p=ltNear();if(!p||/Hold |^\d/.test(pr))return pr;const out=ltOut(p),mine=ltMine(p);
+function ltPrompt(pr,live){LT.act=null;if(!live||LT.on||SHF.work)return pr;const p=ltNear();if(!p&&ltCanBag()){LT.act={f:ltBag};return CINE.sit.t<7&&/^E: |^$/.test(pr)?(pr?pr+'  ·  ':'')+'F: Get your laptop out':pr;}if(!p||/Hold |^\d/.test(pr))return pr;const out=ltOut(p),mine=ltMine(p);
   if(out){if(ltTaken(p))return pr;LT.act={e:()=>ltSit(p),f:mine?()=>ltToggle(p):null};return'E: Use the laptop'+(mine?'  ·  F: Put it away':'');}
   if(!mine||LT.places.some(q=>q!==p&&q.key===p.key&&ltOut(q)))return pr;
   if(/E: /.test(pr)){LT.act={f:()=>ltToggle(p)};return pr+'  ·  F: Get the laptop out';}
@@ -114,6 +114,16 @@ function ltPrompt(pr,live){LT.act=null;if(!live||LT.on||SHF.work)return pr;const
 {const f=interact;interact=function(){const a=LT.act;if(a&&a.e){a.e();return;}f();};}
 addEventListener('keydown',e=>{if(!started||paused||boardOpen||phoneOpen||LT.on||e.repeat||e.target&&e.target.tagName==='INPUT')return;if(gameKey(e)==='f'&&LT.act&&LT.act.f)LT.act.f();});
 
+/* ---- the one in your bag: sat down anywhere (a café, a restaurant, a hotel's breakfast, a bench), F gets it out. It goes on the table in front of you if there is one, on your knees if there isn't,
+   and back in the bag when you're done. bag: whose, 'me' or a mate's id ---- */
+const _ltR=new THREE.Raycaster(),_ltO=new THREE.Vector3(),_ltD=new THREE.Vector3(0,-1,0);
+function ltTop_(x,y,z,yaw){const L=[],c=Math.cos(yaw),s=Math.sin(yaw);scene.traverseVisible(o=>{if(!o.isMesh||o.isInstancedMesh||!o.geometry.attributes.position||o.material.transparent)return;for(let q=o;q;q=q.parent)if(MYSELF&&q===MYSELF.walk.g||[...COOP.mates.values()].some(m=>m.walk&&m.walk.g===q))return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();_ltv.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);const S=o.matrixWorld.getMaxScaleOnAxis();if(Math.hypot(_ltv.x-x,_ltv.z-z)<g.boundingSphere.radius*S+.6&&Math.abs(_ltv.y-y)<g.boundingSphere.radius*S+1.5)L.push(o);});
+  /* felt for at three spots across the front of the laptop, so that a mug isn't taken for the table */let h=null;_ltR.near=0;_ltR.far=.66;for(const u of[-.12,0,.12]){_ltO.set(x+u*c,y+1.18,z-u*s);_ltR.set(_ltO,_ltD);const q=_ltR.intersectObjects(L,false)[0],t=q?q.point.y-y:0;if(!q||t<.56||t>1)return null;h=h===null?q.point.y:Math.min(h,q.point.y);}return h;}
+function ltBagAt(who,s){const f=.50,x=s.x-Math.sin(s.yaw)*f,z=s.z-Math.cos(s.yaw)*f,h=ltTop_(x,s.y,z,s.yaw),k=h===null?.40:f,p={B:null,bag:who,key:'bag',x:s.x-Math.sin(s.yaw)*k,z:s.z-Math.cos(s.yaw)*k,y:h===null?s.y+.625:h,rot:s.yaw,seat:{x:s.x,y:s.y,z:s.z,yaw:s.yaw},w:0,m:null,open:0};LT.places.push(p);return p;}
+const ltCanBag=()=>{const s=CINE.sit;return!!s&&s.chair&&!s.lie&&P.foot&&!LT.on&&!SHF.work&&!(P.job&&P.job.at==='hand')&&!LT.places.some(p=>Math.hypot(p.seat.x-s.x,p.seat.z-s.z)<.2&&!p.bag);};
+function ltBag(){const s=CINE.sit;if(!ltCanBag())return;if(!told('bag'))toast('Laptop','Out of the bag. It goes back in when you\'re done');ltSit(ltBagAt('me',s));}
+{const f=ltTick;ltTick=function(dt,live){f(dt,live);for(const p of LT.places)if(p.bag==='me'&&LT.on!==p&&LT.k<=.02)ltDrop(p);for(const p of LT.places)if(p.bag&&p.bag!=='me'){const m=COOP.mates.get(p.bag),l=LT.mate.get(p.bag);if(!m||!l||!l[2]||!m.s.sit||Math.hypot(p.seat.x-m.s.fx,p.seat.z-m.s.fz)>.5)ltDrop(p);}if(LT.places.some(p=>p.gone))LT.places=LT.places.filter(p=>!p.gone);};}
+
 /* ---- sitting down at it, and getting up ---- */
 function ltSit(p){if(LT.on||satOn(p.seat.x,p.seat.z)&&!(CINE.sit&&Math.hypot(CINE.sit.x-p.seat.x,CINE.sit.z-p.seat.z)<.2))return;
   const from=CINE.sit?CINE.sit.from:[FT.x,FT.z],s=p.seat;CINE.sit={x:s.x,y:s.y,z:s.z,yaw:s.yaw,t:0,chair:true,lie:0,from};SITS.near=null;FT.x=s.x;FT.z=s.z;FT.yaw=s.yaw;FT.pitch=0;
@@ -121,7 +131,7 @@ function ltSit(p){if(LT.on||satOn(p.seat.x,p.seat.z)&&!(CINE.sit&&Math.hypot(CIN
 /* in full screen the browser keeps Esc for itself, to get out of full screen: ask for it while the laptop's open. Where it won't let go, coming out of full screen shuts the laptop */
 function ltEsc(on){try{const k=navigator.keyboard;if(!k||!k.lock)return;if(on){if(document.fullscreenElement)k.lock(['Escape']).catch(()=>{});}else k.unlock();}catch(_){}}
 for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{if(!LT.on)return;if(document.fullscreenElement||document.webkitFullscreenElement)ltEsc(true);else ltUp();});
-function ltUp(moved){if(!LT.on)return;LT.on=null;ltEsc(false);ltShutUI();for(const k in keys)keys[k]=false;if(!moved&&CINE.sit&&CINE.sit.chair)sitUp();if(!paused&&!boardOpen)tryLock();}
+function ltUp(moved){if(!LT.on)return;const was=LT.on;LT.on=null;ltEsc(false);ltShutUI();for(const k in keys)keys[k]=false;if(!moved&&!was.bag&&CINE.sit&&CINE.sit.chair)sitUp();if(!paused&&!boardOpen)tryLock();}
 
 /* ---- every frame: from updateSit, so that it has the last word on where your eyes are ---- */
 let _ltq=0;
@@ -145,7 +155,7 @@ function ltTick(dt,live){if(!started)return;const now=performance.now();if(now>_
 {const f=courierSit;courierSit=function(c){f(c);const q=c.ltype;if(!q||c.lie)return;const tm=FX.time.value*1.0,P1=c.pole;for(const i of[0,1]){const s=i?1:-1,n=Math.sin(tm*(i?9.1:7.7)+i*2)*Math.max(0,Math.sin(tm*.9+i));c.wr[i].set(s*(.12+.012*n)+q[2],q[0]+.055+.006*n,-q[1]+.125);P1.set(s*.62,-.32,.5);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0],ARM[1],P1,c.j));/* palms down, on the keys */mittPalm(c,i,-1.45);}if(c.head)c.head.rotation.set(-.30+.02*Math.sin(tm*.8),.06*Math.sin(tm*.23),0);};}
 function ltTypes(c,p,y0,x,z,yaw){if(!p){c.ltype=null;return;}const dx=p.x-x,dz=p.z-z;c.ltype=[p.y-y0,clamp(-(dx*Math.sin(yaw)+dz*Math.cos(yaw)),.25,.56),clamp(dx*Math.cos(yaw)-dz*Math.sin(yaw),-.15,.15)];}
 {const f=updateMyself;updateMyself=function(dt){if(MYSELF){const p=LT.on;ltTypes(MYSELF.walk,p&&CINE.sit?p:null,CINE.sit?CINE.sit.y:0,CINE.sit?CINE.sit.x:0,CINE.sit?CINE.sit.z:0,CINE.sit?CINE.sit.yaw:0);}f(dt);};}
-{const f=updateMates;updateMates=function(dt,live){for(const[id,m]of COOP.mates){const l=LT.mate.get(id),s=m.s;let p=null;if(l&&l[2]&&s.sit)for(const q of LT.places)if(Math.hypot(q.seat.x-s.fx,q.seat.z-s.fz)<.5)p=q;ltTypes(m.walk,p,s.fy,s.fx,s.fz,s.fyaw);}f(dt,live);};}
+{const f=updateMates;updateMates=function(dt,live){for(const[id,m]of COOP.mates){const l=LT.mate.get(id),s=m.s;let p=null;if(l&&l[2]&&s.sit)for(const q of LT.places)if(Math.hypot(q.seat.x-s.fx,q.seat.z-s.fz)<.5)p=q;if(!p&&l&&l[2]&&s.sit&&Math.hypot(s.fx-bodyX(),s.fz-bodyZ())<30)p=ltBagAt(id,{x:s.fx,y:s.fy,z:s.fz,yaw:s.fyaw});ltTypes(m.walk,p,s.fy,s.fx,s.fz,s.fyaw);}f(dt,live);};}
 
 /* ================= 2. Kettle: the desktop ================= */
 const LTDAY=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],ltDay=d=>LTDAY[((Math.floor(d??W.day)%7)+7)%7];

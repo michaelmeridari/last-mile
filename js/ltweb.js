@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['27 December','Work from anywhere',"Sit down in a café, a restaurant, a hotel or on a bench, press F, and the laptop comes out of your bag. On the table if there's one, on your knees if there isn't."],
   ['27 December','Picnics and petrol in Dalmalio',"Five new places to sit and eat along the S1 and the S4, and six filling stations, in pairs, so there's one on your side whichever way you're going. Gino and his brother are not speaking."],
   ['27 December','A quieter bell',"Achievements go ting now. They used to cheer. Some of you jumped."],
   ['27 December','Dalmalio has an airport',"Aeroporto Airone, on the S1 just above Portamare. The Cicogna has twelve window seats, a captain, a coffee urn, room to walk about, and a hold at the back for the bikes. Ten minutes round the volcano, past the lighthouse and up over the clouds. The board has two more places on it. Neither is ready."],

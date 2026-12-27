@@ -103,7 +103,8 @@ const _cbI=new Map();function cbInv(look){const f=look[0],W=BUILDS[f].sho*bulkOf
   for(const i of[0,1]){const s=i?1:-1,A=_V(s*W,SY,.002),E=_V(s*(W+.021),SY-.2993,.002),H=_V(s*.088,.9885,0),K=_V(s*.0895,.5385,-.002);layLimb(J['ua'+i],A,E,ARM[0],FWD);layLimb(J['fa'+i],E,_V(s*(W+.029),SY-.2993-.2619,0),ARM[1],FWD);layLimb(J['th'+i],H,K,LEG[0],FWD);layLimb(J['sh'+i],K,_V(s*.0905,.10,.004),LEG[1],FWD);J['th'+i].scale.x=J['sh'+i].scale.x=s;}
   L=CB_J.map(k=>{J[k].updateMatrix();return J[k].matrix.clone().invert();});_cbI.set(id,L);return L;}
 /* hands and boots a little bigger, to go with the rest. In first person the hands stay as they were: they're holding things */
-function cbSizes(G,look,fp){G.boot.scale(1.20,1,1.09);if(!fp)G.mitt.scale(1.14,1.03,1.14);G.lid=G.lid.scale(...cbLid(look));if(G.neck){G.neck.scale(1.12,1,1.10);G.sleeve.scale(1.20,1,1.18);}}
+/* kept: the head and neck came out of the shop's store, where they've been given their size once already */
+function cbSizes(G,look,fp,kept){G.boot.scale(1.20,1,1.09);if(!fp)G.mitt.scale(1.14,1.03,1.14);if(kept)return;G.lid=G.lid.scale(...cbLid(look));if(G.neck){G.neck.scale(1.12,1,1.10);G.sleeve.scale(1.20,1,1.18);}}
 const cbLid=look=>HELMETS[look[4]].shape==='open'?[1.235,1.22,1.235]:[1.17,1.15,1.17];
 function cbBag(g,look){const S=cbSurf(look),lay=cbLay(S,'bag',look),p=g.attributes.position,n=g.attributes.normal,fn=q=>{const far=q[2]>.128,a=lay([q[0]/S.B.b,q[1],q[2]/S.B.d]),b=cbPush(a,0,{...S.sh,bust:0},S.sx);return far?[q[0]*S.B.b,q[1],q[2]*S.B.d+.022]:[b[0],q[1]>.40?q[1]+.012:S.low(b[1])-1.0235,b[2]];};
   for(let i=0;i<p.count;i++){const[a,b]=cbNrm(fn,[p.getX(i),p.getY(i),p.getZ(i)],[n.getX(i),n.getY(i),n.getZ(i)],.002);p.setXYZ(i,...a);n.setXYZ(i,...b);}return g;}
