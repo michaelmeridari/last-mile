@@ -11,6 +11,10 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['27 December','The lighthouse has moved',"It's on an island of its own now, Isola Rosetta, on top of the crags past Monte Fumo. It's also for sale: six round rooms, a winding stair and a lamp room with a view. Go by boat, or ask Nino. There's a bell for coming back."],
+  ['27 December','Boats, bought and sold',"Nino on the long jetty will sell you a launch like his, and it stays where you leave it. He'll also sell you the yacht. She has a deck, a roof, a kitchen and a price. One of you can steer while the other one walks about."],
+  ['27 December','How far is too far',"The sea off Dalmalio has an edge now. Harbour radio will tell you twice. After that it's either weather or teeth, and then it's Nurse Fiammetta. Head east and you'll meet the Yunhai Coast Guard, who are extremely polite about it."],
+  ['27 December','Two more bears',"A white one, somewhere cold, and one nobody has ever photographed. Bears can also take off their ribbons, scarves and crowns, from the same menu as before. The felt one is keeping his hat."],
   ['27 December','Bear With Us',"There's a website for people who collect bears: photographs of every one of them, and opinions. They won't tell you where to look. It's at bearwithus.last, on any laptop."],
   ['27 December','It\'s got a name',"The continent's called Wenderra. It's on the map if you go right out, and Rummage has a page on it, with the argument."],
   ['27 December','A map worth looking at',"The six countries are one continent now, with a coast the whole way round and borders that wander. It's only the map that's changed. The roads are where you left them."],

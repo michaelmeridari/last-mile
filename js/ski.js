@@ -153,7 +153,7 @@ function runTick(dt,ps,p){const r=SK.run;if(!r)return;r.ft-=dt;
   else if(r.stage==='done'&&(r.end=(r.end||0)+dt)>8)SK.run=null;}
 function runDone(r){r.stage='done';r.fin=Math.round((r.t+r.pen)*100)/100;sfx('race-cheer',.6);
   if(r.kind==='s'){const md=SK_MEDALS.find(m=>r.fin<=m[1]),pb=!SKBEST.s||r.fin<SKBEST.s,was=SKBEST.s;r.medal=md?md[0]:'';r.result=md?md[0].toUpperCase():'FINISHED';if(pb){SKBEST.s=r.fin;SKBEST.sp=r.sp.slice();skiSaveBest();}
-    note('Edelfirn','Slalom in '+skTime(r.fin)+(r.pen?', with '+r.pen/3+' missed':', and every gate')+'. '+(md?md[0]+' medal!':'Bronze is '+skTime(SK_MEDALS[2][1]))+(pb&&was?' Your best yet':''));sportPrize('Slalom',r.medal,pb&&was);}
+    note('Edelfirn','Slalom in '+skTime(r.fin)+(r.pen?', with '+r.pen/3+' missed':', and every gate')+'. '+(md?md[0]+' medal!':'Bronze is '+skTime(SK_MEDALS[2][1]))+(pb&&was?' Your best yet':''));sportPrize('Slalom',r.medal,pb&&was);if(md&&bearGive('white'))setTimeout(()=>{toast('Look who was at the finish','A white bear, in the snow. You nearly skied over him');sfx('delivery-done',.6);note('Edelfirn','The starter says nobody\'s claimed him since 1961. He\'s on your bike');},2600);}
   else{if(!SKBEST.d||r.fin<SKBEST.d){SKBEST.d=r.fin;skiSaveBest();}const m=mateRun();/* the prize waits for both times: see runTick */if(m&&!m.s.ski.d.fin)toast('First to the bottom!');}}
 
 /* ================= the skiing itself ================= */

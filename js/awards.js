@@ -25,7 +25,7 @@ const ACHG=[
   ['train','Let the train take the strain','Go 20 km by train',20,()=>counted('train')],['ferry','Sea legs','Go 10 km by ferry',10,()=>counted('ferry')]]],
  ['Yours to keep',[
   ['bike3','One for best','Own 3 bikes',3,()=>FLT.own.length],['bike8','It\'s not a problem','Own 8 bikes',8,()=>FLT.own.length],['home1','Somewhere to hang a helmet','Buy a home',1,()=>HOWN.own.size],['home3','Which key is it','Own 3 homes',3,()=>HOWN.own.size],
-  ['bear1','Company','Give a bear a lift',1,()=>BEAR.own.size],['bear5','The whole family','Find all 5 bears',5,()=>[...BEAR.own].filter(k=>k!=='gold').length],['pho','Say cheese','Have 20 photographs in your album',20,()=>PHO.L.length]]],
+  ['bear1','Company','Give a bear a lift',1,()=>BEAR.own.size],['bear5','The whole family','Find six bears',6,()=>[...BEAR.own].filter(k=>k!=='gold'&&k!=='great').length],['pho','Say cheese','Have 20 photographs in your album',20,()=>PHO.L.length]]],
  ['Animals',[
   ['pet5','Good with animals','Make friends with 5 of them',5,()=>Object.keys(FRIENDS).length],['pet20','They talk about you','Make friends with 20 of them',20,()=>Object.keys(FRIENDS).length],
   ['wild15','Eyes open','Spot 15 kinds of wild animal',15,()=>Object.keys(WBOOK).filter(k=>WBOOK[k]).length],['sav','The Kiroto plains','Fill that page of the wildlife book',twKinds('sav').length,()=>twSeenN('sav')],['jun','The jungle','Fill that page of the wildlife book too',twKinds('jun').length,()=>twSeenN('jun')],

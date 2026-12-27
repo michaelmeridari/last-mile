@@ -93,7 +93,7 @@ function myState(){
   s.DM=DMR.out?DMR.out():null;   /* on a ride at Festamar: dmpark.js */
   s.TK=tkOut();   /* in a kayak: ttkayak.js */
   s.PN=petNameState();   /* names given to animals: pets.js */
-  s.k=trafficList();return s;
+  s.k=trafficList();/* the far end of the traffic goes first, if there's a lot to say */if(s.k&&s.k.length>2){let n=JSON.stringify(s).length;while(n>890&&s.k.length>8)n-=JSON.stringify(s.k.splice(-6)).length;}return s;
 }
 /* the keeper tells the others where the nearby vehicles are: [ox,oz, then index,dx,y,dz,yaw,speed ...]. Fewer of them on a shift in Yunhai, so that the whole message stays under a thousand */
 function trafficList(){

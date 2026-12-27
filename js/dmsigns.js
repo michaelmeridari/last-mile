@@ -23,7 +23,7 @@ dmLater(function*(){const RD=(n,f)=>DMROADS.filter(r=>r.name===n&&!r.tunnel&&(!f
   way(s3,10,1,[['S3','Oliveto'],['S3','Castelvento'],['S3','Vignola']]);way(s3,s3.n-70,1,[['S4','Portamare'],['S3','Rocca Bianca'],['S3','Festamar']]);way(s3b,60,-1,[['S4','Portamare'],['S3','Castelvento'],['S3','Oliveto']]);way(s4b,s4b.n-66,1,[['S3','Castelvento'],['S3','Rocca Bianca']]);yield;
   way(s4b,20,-1,[['S4','Portamare'],['S1','Festamar']]);way(s4b,16,1,[['S4','Vignola'],['S3','Rocca Bianca']]);way(s1a,16,1,[['S1','Festamar']]);way(s1a,s1a.n-24,1,[['','Festamar'],['S2','Cala Serena'],['S3','Rocca Bianca']]);yield;
   if(s2c){way(s2c,s2c.n-30,1,[['','Festamar'],['S1','Portamare'],['S3','Rocca Bianca']]);way(s2c,24,-1,[['S2','Portamare']]);}way(s4,s4.n-30,1,[['S1','Festamar'],['S4','Vignola'],['S1','Oliveto']]);
-  {const j=near(s2b,35950,-4850),L=dmBoard([['Capo Lanterna','',.44],['Lighthouse  dead end','',.34]],3.2,1.3);dmSignAt(s2b,j-14,1,L,3.2,1.3,1.3);dmSignAt(s2b,j+14,-1,L,3.2,1.3,1.3);}
+  {const j=near(s2b,35950,-4850),L=dmBoard([['Capo Lanterna','',.44],['Viewpoint  dead end','',.34]],3.2,1.3);dmSignAt(s2b,j-14,1,L,3.2,1.3,1.3);dmSignAt(s2b,j+14,-1,L,3.2,1.3,1.3);}
   yield;
   /* names of the towns where you come in, and the limit under them; struck through where you leave */
   const lim=new THREE.MeshLambertMaterial({map:canTex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#c22a2a';g.beginPath();g.arc(64,64,63,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(64,64,47,0,7);g.fill();g.fillStyle='#14161a';g.font='900 46px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('100',64,68);}),transparent:true,alphaTest:.5});
