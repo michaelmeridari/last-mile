@@ -9245,5 +9245,22 @@
     "seconds": 6,
     "takes": 1,
     "loop": true
+  },
+  "coaster-wheels": {
+    "prompt": "On board a big wooden roller coaster at speed: heavy steel wheels roaring and clattering over wooden trestle track, rhythmic rattle of rail joints, timber creaking, no voices, no music, seamless loop.",
+    "seconds": 8,
+    "takes": 1,
+    "loop": true
+  },
+  "coaster-chain": {
+    "prompt": "Wooden roller coaster car being hauled up the lift hill: loud steady metal clack-clack-clack of the anti-rollback ratchet on the chain, low mechanical grind, no voices, seamless loop.",
+    "seconds": 5,
+    "takes": 1,
+    "loop": true
+  },
+  "flume-splash": {
+    "prompt": "A log flume boat hits the pool at the bottom of a huge drop: one enormous deep crashing splash, a wall of water thrown up, then heavy water raining back down and settling, no voices.",
+    "seconds": 4.5,
+    "takes": 2
   }
 }
