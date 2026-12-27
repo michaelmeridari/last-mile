@@ -11,7 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
-  ['27 December','Room for one more',"There's an old teddy bear behind the counter at every garage, and on the good shelf at Festamar if you're a decent shot. He sits on your tank with a strap round him. The zoo in Yunhai does a panda. Press H by the bike to turn him round."],
+  ['27 December','Room for one more',"There's an old teddy bear behind the counter at every garage, and on the good shelf at Festamar if you're a decent shot. He sits on your tank with a strap round him. The zoo in Yunhai does a panda. He sits facing you. Press H by the bike if he'd rather watch the road."],
   ['27 December','You can take the train to the sea',"The Olive Line runs from Larch Cross to Portamare and back: over the village on arches, along the fields, past Castelvento, over the motorway on an iron bridge, and down through the olives. £12, and £8 for the bike. The new platform is across the yard from the old one."],
   ['27 December','Casa Sopravento has moved',"It's a whole house now, on the other side of Castelvento from the café it was named after: two floors, a fireplace, a balcony and a drive. The café is staying where it is, downwind."],
   ['27 December','The pool is open',"At Villa Ginestra you can get in at last. The terrace upstairs has a floor all the way across, too, and the chairs have all of their backs."],

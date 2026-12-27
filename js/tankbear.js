@@ -8,11 +8,11 @@
 const BEARS=[   /* only ever add to the end */
   {k:'teddy',n:'Old teddy bear',he:'the bear',s:'Growls if you tip him. One ear\'s been sewn back on, by somebody who minded',p:35},
   {k:'panda',n:'Zoo panda',he:'the panda',s:'Stuffed with straw. Has brought his own lunch',p:28}];
-const BEAR={own:new Set(),on:null};      /* on: {i, b: the bike's id, f: 1 facing you} */
-try{const o=JSON.parse(localStorage.getItem('lm-bear')||'null');if(o&&Array.isArray(o.own)){for(const k of o.own)if(BEARS.some(b=>b.k===k))BEAR.own.add(k);const q=o.on;if(q&&BEARS[q.i]&&BEAR.own.has(BEARS[q.i].k)&&FLEET.some(b=>b.id===q.b))BEAR.on={i:q.i,b:q.b,f:q.f?1:0};}}catch(_){}
-const bearKeep=()=>{try{localStorage.setItem('lm-bear',JSON.stringify({own:[...BEAR.own],on:BEAR.on}));}catch(_){}},
+const BEAR={own:new Set(),on:null,f:1};      /* on: {i, b: the bike's id, f: 1 facing you}; f: which way they like to sit, until you turn them */
+try{const o=JSON.parse(localStorage.getItem('lm-bear')||'null');if(o&&Array.isArray(o.own)){for(const k of o.own)if(BEARS.some(b=>b.k===k))BEAR.own.add(k);const q=o.on;if(o.f===0)BEAR.f=0;if(q&&BEARS[q.i]&&BEAR.own.has(BEARS[q.i].k)&&FLEET.some(b=>b.id===q.b))BEAR.on={i:q.i,b:q.b,f:BEAR.f};}}catch(_){}
+const bearKeep=()=>{try{localStorage.setItem('lm-bear',JSON.stringify({own:[...BEAR.own],on:BEAR.on,f:BEAR.f}));}catch(_){}},
   bearHere=()=>BEAR.on&&BEAR.on.b===FLEET[FLT.on].id?BEAR.on:null,bearNo=()=>{const o=bearHere();return o?o.i+1+8*o.f:0;};
-function bearSit(i){BEAR.on=i<0?null:{i,b:FLEET[FLT.on].id,f:BEAR.on?BEAR.on.f:0};bearKeep();sfx('gear-up',.5);}
+function bearSit(i){BEAR.on=i<0?null:{i,b:FLEET[FLT.on].id,f:BEAR.f};bearKeep();sfx('gear-up',.5);}
 function bearGive(k){if(BEAR.own.has(k))return false;BEAR.own.add(k);bearSit(BEARS.findIndex(b=>b.k===k));return true;}
 
 /* ---- what he's made of. Everything's in metres, sat at the origin and looking along -z; the head's apart, so that it can nod ---- */
@@ -75,6 +75,6 @@ function bearOn(bk,n,dt,v,lean){if(!bk||!bk.soft)return;let q=bk.bear;if(!n){if(
 /* ---- buying him, moving him, turning him round ---- */
 function bearMenu(back,msg){const o=bearHere(),L=[],shop=back===garageMenu;BEARS.forEach((b,i)=>{const own=BEAR.own.has(b.k);if(!own&&!(shop&&!i))return;const on=o&&o.i===i;
     L.push({label:b.n,sub:own&&!on&&BEAR.on&&BEAR.on.i===i?'On your '+bikeName(FLEET.findIndex(F=>F.id===BEAR.on.b))+' at the moment':b.s,price:on?'Take off':own?'Strap on':'£'+b.p,off:!own&&P.cash<b.p,why:'Not enough cash',act:()=>{if(!own){P.cash-=b.p;ledger(b.n,-b.p);bearGive(b.k);}else bearSit(on?-1:i);bearMenu(back,on?'He\'ll wait for you':own?'Strapped down':'He was behind the counter. Nobody knows since when');}});});
-  if(o)L.push({label:o.f?'Turn him to face the road':'Turn him to face you',sub:o.f?'He\'d like to see where he\'s going':'So you\'ve somebody to talk to',price:'Free',act:()=>{o.f=o.f?0:1;bearKeep();bearMenu(back,o.f?'He\'s looking at you':'Eyes on the road');}});
+  if(o)L.push({label:o.f?'Turn him to face the road':'Turn him to face you',sub:o.f?'He\'d like to see where he\'s going':'So you\'ve somebody to talk to',price:'Free',act:()=>{BEAR.f=o.f=o.f?0:1;bearKeep();bearMenu(back,o.f?'He\'s looking at you':'Eyes on the road');}});
   L.push({label:'Back',sub:'',act:()=>back()});openMenu(msg||'On the tank',L);}
 const bearRow=back=>{const o=bearHere(),sh=back===garageMenu;return sh||BEAR.own.size?[{label:o?BEARS[o.i].n:'Somebody for the tank',sub:o?'Sat on the tank, strapped in':BEAR.own.size?'Take somebody along':'There\'s an old bear behind the counter who\'d like to see the world',price:o||BEAR.own.has('teddy')?'Change':'£'+BEARS[0].p,act:()=>bearMenu(back)}]:[];};
