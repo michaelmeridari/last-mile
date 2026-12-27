@@ -91,7 +91,8 @@ function racePos(h,r,t){return 1+rivals(h,t).filter(o=>r.fin?o.fin&&o.fin<r.fin:
 function raceDone(h,r){const t=TT()-h.t0,p=racePos(h,r,t),best=Math.min(...r.laps);sfx('race-cheer',.7);
   if(h.kind==='solo')note('Wethercote Park',LAPS+' laps in '+lapTxt(r.fin)+'. Best lap '+lapTxt(best)+(r.pb?', and that\'s your record':''));
   else{const prize=h.kind==='cars'?[0,1500,700,400][p]||0:0;if(prize){P.cash+=prize;ledger('Race prize',prize);}
-    note('Wethercote Park',(p===1?'You won it!':'You came '+['','first','second','third','fourth','fifth','last'][Math.min(p,6)]+'.')+(prize?' £'+prize+' prize money.':'')+' Best lap '+lapTxt(best));}}
+    note('Wethercote Park',(p===1?'You won it!':'You came '+['','first','second','third','fourth','fifth','last'][Math.min(p,6)]+'.')+(prize?' £'+prize+' prize money.':'')+' Best lap '+lapTxt(best));
+    /* the grey bear, for beating somebody (js/tankbear.js) */if(p===1&&rivals(h,t).length&&bearGive('grey')){toast('The winner\'s bear!','He goes with the cup, and nobody\'s ever wanted the cup. He\'s on your tank');HINT.t=6;note('Wethercote Park','The grey bear\'s yours. He\'s sat on your tank with his medal on. Press H by the bike to swap him, or turn him round');}}}
 /* while you're racing, the GPS becomes a lap timer. Returns true if it drew */
 function raceScreen(g){const h=hired(),r=HIRE.run;if(!h||!r||r.stamp!==h.stamp||P.foot)return false;const t=TT()-h.t0;
   g.fillStyle='#0c0a1d';g.fillRect(0,0,256,256);g.textAlign='center';const F=(s,y,c,z)=>{g.fillStyle=c;g.font='900 '+z+'px Rubik, sans-serif';g.fillText(s,128,y);};

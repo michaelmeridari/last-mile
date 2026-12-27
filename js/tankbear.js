@@ -1,13 +1,17 @@
-/* ---------- a bear on the tank ----------
+/* ---------- bears on the tank ----------
    An old mohair teddy, or the panda they sell at the zoo in Lanshu, sat on the tank behind the filler cap and held on with a leather strap. On a bike
    with no tank he has the front of the seat. Neither's for sale: the teddy's won at the stalls at Festamar, and somebody's left the panda by
-   the glass at the zoo's panda enclosure (js/yu/yuzoo.js). Yours for good once you have one: he goes from bike to bike, and faces the road or you.
+   the glass at the zoo's panda enclosure (js/yu/yuzoo.js). The grey one's for winning a race at Wethercote (js/races.js), the black one's in the post to the
+   lake camp (js/ttcamp.js), and the felt one's beside a cairn on a trail in Altanuur (js/altown.js). Yours for good once you have one: he goes from bike to bike, and faces the road or you.
      BEAR.own   the ones you have; BEAR.on: which, on which bike, facing which way
      bearNo()   the one on the bike you're riding, as a number for your mate (key TB): 1 more than its place in BEARS, and 8 more if he's facing you
      bearGive(k, say)   he's yours, and on this bike. False if you had him already */
-const BEARS=[   /* only ever add to the end */
+const BEARS=[   /* only ever add to the end, and never more than 7: a mate hears which as three bits */
   {k:'teddy',n:'Old teddy bear',he:'the bear',s:'Growls if you tip him. One ear\'s been sewn back on, by somebody who minded'},
-  {k:'panda',n:'Zoo panda',he:'the panda',s:'Stuffed with straw. Has brought his own lunch'}];
+  {k:'panda',n:'Zoo panda',he:'the panda',s:'Stuffed with straw. Has brought his own lunch'},
+  {k:'grey',n:'Grey racing bear',he:'the grey bear',s:'First place at Wethercote. He\'d like it known he was never worried'},
+  {k:'black',n:'Black bear from the post',he:'the black bear',s:'The label says "To". Nobody ever finished it'},
+  {k:'felt',n:'Felt bear in a hat',he:'the felt bear',s:'Made of felt, somewhere in Altanuur. The hat doesn\'t come off. People have tried'}];
 const BEAR={own:new Set(),on:null,f:1};      /* on: {i, b: the bike's id, f: 1 facing you}; f: which way they like to sit, until you turn them */
 try{const o=JSON.parse(localStorage.getItem('lm-bear')||'null');if(o&&Array.isArray(o.own)){for(const k of o.own)if(BEARS.some(b=>b.k===k))BEAR.own.add(k);const q=o.on;if(o.f===0)BEAR.f=0;if(q&&BEARS[q.i]&&BEAR.own.has(BEARS[q.i].k)&&FLEET.some(b=>b.id===q.b))BEAR.on={i:q.i,b:q.b,f:BEAR.f};}}catch(_){}
 const bearKeep=()=>{try{localStorage.setItem('lm-bear',JSON.stringify({own:[...BEAR.own],on:BEAR.on,f:BEAR.f}));}catch(_){}},
@@ -17,28 +21,35 @@ function bearGive(k){if(BEAR.own.has(k))return false;BEAR.own.add(k);bearSit(BEA
 
 /* ---- what he's made of. Everything's in metres, sat at the origin and looking along -z; the head's apart, so that it can nod ---- */
 const _bearG={};
-function bearGeo(i){if(_bearG[i])return _bearG[i];const PD=i===1,M=PD?0xf1ece0:0xc79447,D=PD?0x26242a:0xc79447,FELT=PD?0x3a363c:0xe3cda0,NOSE=0x20160f,C=new THREE.Color(),out={};
-  const part=()=>({p:[],n:[],c:[],f:[],ix:[]}),add=(G,g,col,fur,wear)=>{const P_=g.attributes.position,N=g.attributes.normal,k=G.p.length/3;C.set(col);for(let q=0;q<P_.count;q++){const x=P_.getX(q),y=P_.getY(q),z=P_.getZ(q);G.p.push(x,y,z);G.n.push(N.getX(q),N.getY(q),N.getZ(q));const w=wear?wear(x,y,z):0;G.c.push(C.r*(1-w*.12),C.g*(1-w*.2),C.b*(1-w*.3));G.f.push(fur*(1-w*.85));}const I=g.index;for(let q=0;q<I.count;q++)G.ix.push(I.getX(q)+k);},
+function bearGeo(i){if(_bearG[i])return _bearG[i];const T0=!i,PD=i===1,GR=i===2,BK=i===3,FB=i===4,M=[0xc79447,0xf1ece0,0x8f969f,0x2e2c31,0xb98d5e][i],D=PD?0x26242a:FB?0xa67c50:M,FELT=[0xe3cda0,0x3a363c,0xd8d4cc,0x9a7c58,0xe6d6b8][i],SN=[0xd9b373,M,0xc4c8cc,0xb58d5e,0xdcbf93][i],NOSE=0x20160f,FU=FB?.42:1,C=new THREE.Color(),out={};
+  const part=()=>({p:[],n:[],c:[],f:[],ix:[]}),add=(G,g,col,fur,wear)=>{const P_=g.attributes.position,N=g.attributes.normal,k=G.p.length/3;C.set(col);for(let q=0;q<P_.count;q++){const x=P_.getX(q),y=P_.getY(q),z=P_.getZ(q);G.p.push(x,y,z);G.n.push(N.getX(q),N.getY(q),N.getZ(q));const w=wear?wear(x,y,z):0;G.c.push(C.r*(1-w*.12),C.g*(1-w*.2),C.b*(1-w*.3));G.f.push((fur>0?fur*FU:fur)*(1-w*.85));}const I=g.index;for(let q=0;q<I.count;q++)G.ix.push(I.getX(q)+k);},
     ell=(G,x,y,z,a,b,c,col,fur,r,wear,hi)=>add(G,new THREE.SphereGeometry(1,hi||18,hi?10:13).applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(...(r||[0,0,0]))),new THREE.Vector3(a,b,c))),col,fur,wear),
     /* a thread, or a ribbon, through some points */
     thr=(G,L,r,col,n)=>add(G,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L.map(p=>new THREE.Vector3(...p))),n||12,r,5),col,0);
   /* the body: pear-shaped, with the hump they used to have. Loved bald down the front */
-  const B=part(),bald=(x,y,z)=>PD?0:smooth(.030,.012,Math.hypot(x-.014,y-.078,(z+.058)*.6));
+  const B=part(),bald=(x,y,z)=>!T0?0:smooth(.030,.012,Math.hypot(x-.014,y-.078,(z+.058)*.6));
   ell(B,0,.066,.002,.056,.066,.052,M,1,0,bald);ell(B,0,.104,.012,.041,.042,.040,PD?D:M,1);
   for(const s of[-1,1]){/* arms: long, a bit bent, paws up */ell(B,s*.054,.102,-.004,.019,.040,.020,D,1,[.75,0,s*.42]);ell(B,s*.062,.070,-.034,.016,.034,.016,D,1,[1.15,0,s*.10]);ell(B,s*.060,.058,-.062,.0125,.0135,.006,FELT,0,[-.35,0,0],0,12);
     /* legs straight out, and the big feet */ell(B,s*.043,.028,-.046,.025,.024,.052,D,1,[0,s*-.18,0]);ell(B,s*.053,.036,-.094,.021,.033,.016,D,1,[-.12,s*-.18,0]);ell(B,s*.055,.037,-.108,.0155,.026,.0045,FELT,0,[-.12,s*-.18,0],0,12);for(let k=-1;k<2;k++)thr(B,[[s*.055+k*.008,.062,-.108],[s*.056+k*.009,.052,-.1135]],.0009,NOSE,3);}
   /* a tail nobody asked about, the seam up his front, and a patch where he's been mended */
   ell(B,0,.040,.052,.012,.011,.010,PD?0xf1ece0:M,1,0,0,12);
-  if(!PD){thr(B,[[0,.030,-.0475],[0,.060,-.0515],[0,.090,-.047]],.0008,0x7a5326,10);const q=new THREE.PlaneGeometry(.026,.024,3,3),a=q.attributes.position;for(let k=0;k<a.count;k++){const x=a.getX(k)-.026,y=a.getY(k)+.056;a.setXYZ(k,x,y,-(.002+.0555*Math.sqrt(Math.max(0,1-(x/.056)**2-((y-.066)/.066)**2))));}q.index.array.reverse();q.computeVertexNormals();add(B,q,0x9c4a3a,0);
-    for(const[x0,y0,x1,y1]of[[-.039,.068,-.013,.068],[-.013,.068,-.013,.044],[-.013,.044,-.039,.044],[-.039,.044,-.039,.068]])for(let k=0;k<4;k++){const t=(k+.5)/4,x=lerp(x0,x1,t),y=lerp(y0,y1,t),nx=(y1-y0)/.026*.003,ny=(x1-x0)/.026*.003,z=(X,Y)=>.001-.0572*Math.sqrt(Math.max(0,1-(X/.056)**2-((Y-.066)/.066)**2));thr(B,[[x-nx,y-ny,z(x-nx,y-ny)],[x+nx,y+ny,z(x+nx,y+ny)]],.0008,0xf2e4c4,2);}}
+  if(!PD){thr(B,[[0,.030,-.0475],[0,.060,-.0515],[0,.090,-.047]],.0008,[0x7a5326,0,0x565c64,0x17161a,0x7a4a26][i],10);if(T0){const q=new THREE.PlaneGeometry(.026,.024,3,3),a=q.attributes.position;for(let k=0;k<a.count;k++){const x=a.getX(k)-.026,y=a.getY(k)+.056;a.setXYZ(k,x,y,-(.002+.0555*Math.sqrt(Math.max(0,1-(x/.056)**2-((y-.066)/.066)**2))));}q.index.array.reverse();q.computeVertexNormals();add(B,q,0x9c4a3a,0);
+    for(const[x0,y0,x1,y1]of[[-.039,.068,-.013,.068],[-.013,.068,-.013,.044],[-.013,.044,-.039,.044],[-.039,.044,-.039,.068]])for(let k=0;k<4;k++){const t=(k+.5)/4,x=lerp(x0,x1,t),y=lerp(y0,y1,t),nx=(y1-y0)/.026*.003,ny=(x1-x0)/.026*.003,z=(X,Y)=>.001-.0572*Math.sqrt(Math.max(0,1-(X/.056)**2-((Y-.066)/.066)**2));thr(B,[[x-nx,y-ny,z(x-nx,y-ny)],[x+nx,y+ny,z(x+nx,y+ny)]],.0008,0xf2e4c4,2);}}}
   else{/* a sprig of bamboo under one arm */thr(B,[[.030,.040,-.066],[.052,.090,-.046],[.070,.158,-.036]],.0036,0x6f9a48,10);for(const[t,a]of[[.35,1],[.62,-1],[.9,1],[1,-.3]]){const y=lerp(.040,.158,t),x=lerp(.030,.070,t),g=new THREE.ConeGeometry(.0065,.050,4);g.scale(1,1,.25);g.rotateZ(-1.1*a);g.translate(x+.022*a,y+.010,lerp(-.066,-.036,t));add(B,g,0x5f8f3c,0);}}
   /* a ribbon, tied by somebody in a hurry */
-  {const col=PD?0x2f8a68:0x3f5f8c,y=.128,R=[];for(let k=0;k<=16;k++){const a=k/16*6.28319;R.push([Math.sin(a)*.0385,y+Math.cos(a)*.004,.004-Math.cos(a)*.0375]);}for(const d of[-.004,0,.004])thr(B,R.map(p=>[p[0],p[1]+d,p[2]]),.0028,col,30);for(const s of[-1,1]){ell(B,s*.017,y+.002,-.043,.0155,.0095,.0055,col,0,[0,s*.25,s*.25],0,10);thr(B,[[s*.002,y,-.045],[s*.010,y-.016,-.052],[s*.015,y-.034,-.054]],.0034,col,8);}ell(B,0,y+.001,-.046,.0055,.006,.005,col,0,0,0,10);}
+  const box=(G,x,y,z,a,b,c,r,col)=>add(G,new THREE.BoxGeometry(a,b,c).applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)),new THREE.Vector3(1,1,1))),col,0);
+  {const col=[0x3f5f8c,0x2f8a68,0,0x2a9088,0x3f8fd0][i],y=.128,R=[];for(let k=0;k<=16;k++){const a=k/16*6.28319;R.push([Math.sin(a)*.0385,y+Math.cos(a)*.004,.004-Math.cos(a)*.0375]);}if(GR)/* a chequered scarf */for(let k=0;k<16;k++)[-.005,0,.005].forEach((d,q)=>thr(B,[R[k],R[k+1]].map(p=>[p[0],p[1]+d,p[2]]),.0032,(k+q)%2?0x16161a:0xf2f0ea,2));else for(const d of[-.004,0,.004])thr(B,R.map(p=>[p[0],p[1]+d,p[2]]),.0028,col,30);
+    if(GR){/* and what he won */for(const s of[-1,1])thr(B,[[s*.024,.126,-.031],[s*.012,.110,-.046],[0,.094,-.0555]],.0030,0xb02a2a,8);add(B,new THREE.CylinderGeometry(.0135,.0135,.004,20).applyMatrix4(new THREE.Matrix4().makeRotationX(1.45).setPosition(0,.082,-.0585)),0xe0a928,0);add(B,new THREE.CylinderGeometry(.0092,.0092,.0052,16).applyMatrix4(new THREE.Matrix4().makeRotationX(1.45).setPosition(0,.082,-.0585)),0xf6cf5a,0);}
+    if(BK){/* a pale V on his chest, and the label he came with */for(const s of[-1,1])ell(B,s*.013,.102,-.0355,.0175,.0062,.0095,0xead9b4,.8,[.25,s*-.3,s*.55],0,12);thr(B,[[.030,.127,-.026],[.040,.110,-.047],[.041,.099,-.0555]],.0010,0xc9b48a,8);box(B,.040,.086,-.0575,.030,.024,.0016,[-.15,-.35,-.22],0xe9d9b0);box(B,.0465,.0905,-.0565,.0085,.0090,.0024,[-.15,-.35,-.22],0xb8352c);for(const q of[0,1])box(B,.0355,.0835-q*.005,-.0598,.013,.0012,.0010,[-.15,-.35,-.22],0x4a4038);}
+    if(FB)/* a long blue scarf, the ends hanging as they fell */for(const s of[-1,1])for(const e of[-.003,0,.003])thr(B,[[s*.006+e,y,-.043],[s*.016+e,y-.022,-.051],[s*.024+e,y-.050,-.0585],[s*.030+e,y-.074+s*.006,-.066]],.0030,e?col:0x63abe2,10);
+    if(i<2)for(const s of[-1,1]){ell(B,s*.017,y+.002,-.043,.0155,.0095,.0055,col,0,[0,s*.25,s*.25],0,10);thr(B,[[s*.002,y,-.045],[s*.010,y-.016,-.052],[s*.015,y-.034,-.054]],.0034,col,8);}if(!GR&&!BK)ell(B,0,y+.001,-.046,.0055,.006,.005,col,0,0,0,10);}
   /* the head, from the neck up: a long snout, small ears set wide, boot buttons */
-  const H=part();ell(H,0,.040,-.004,.047,.044,.044,M,1);ell(H,0,.026,-.044,.0215,.0185,.026,PD?M:0xd9b373,.55);
-  for(const s of[-1,1]){const old=s<0&&!PD;ell(H,s*.040,.076-(old?.004:0),.002,.0185,.0185,.0085,D,1,[0,s*-.25,s*(old?-.62:-.30)]);if(!PD)ell(H,s*.0405,.075-(old?.004:0),-.0055,.0125,.0125,.0035,0xd9b373,.3,[0,s*-.25,0],0,12);
-    if(PD)ell(H,s*.0195,.046,-.0375,.0125,.0155,.0065,0x26242a,.6,[-.15,s*-.38,s*-.45],0,12);ell(H,s*.0185,.0455,-.0435-(PD?.0020:.0005),.0056,.0056,.0036,0x0c0806,-1,0,0,12);}
-  if(!PD)for(let k=0;k<5;k++)thr(H,[[-.052+k*.006,.063+k*.0022,-.010],[-.050+k*.006,.069+k*.0022,-.012]],.0009,0x3a2414,2);
+  const H=part();ell(H,0,.040,-.004,.047,.044,.044,M,1);ell(H,0,.026,-.044,.0215,.0185,.026,SN,.55);
+  for(const s of[-1,1]){const old=s<0&&T0;ell(H,s*.040,.076-(old?.004:0),.002,.0185,.0185,.0085,D,1,[0,s*-.25,s*(old?-.62:-.30)]);if(!PD)ell(H,s*.0405,.075-(old?.004:0),-.0055,.0125,.0125,.0035,SN,.3,[0,s*-.25,0],0,12);
+    if(PD)ell(H,s*.0195,.046,-.0375,.0125,.0155,.0065,0x26242a,.6,[-.15,s*-.38,s*-.45],0,12);ell(H,s*.0185,.0455,FB?-.044:-.0468,.0056,.0056,.0036,0x0c0806,-1,0,0,12);}
+  if(BK)for(const s of[-1,1])/* or you'd never see his eyes */ell(H,s*.0182,.0455,-.0450,.0074,.0074,.0036,0xd08a34,0,0,0,12);
+  if(FB){/* the hat: felt, with a fur brim, and a knob on top for no reason he'll give */const y=.076,c=(r0,r1,h,Y,col,f)=>add(H,new THREE.CylinderGeometry(r1,r0,h,20,2).applyMatrix4(new THREE.Matrix4().makeRotationX(.10).setPosition(0,Y,.001)),col,f||0);c(.0315,.0205,.016,y+.012,0x2f5fa8);c(.0205,.0045,.026,y+.033,0x2f5fa8);const g=new THREE.TorusGeometry(.0300,.0068,8,24);g.rotateX(1.5708+.10);g.translate(0,y+.003,.001);add(H,g,0x4a3020,1);for(let k=0;k<4;k++){const a=k*1.5708+.785;thr(H,[[Math.sin(a)*.0300,y+.007,Math.cos(a)*.0300],[Math.sin(a)*.0212,y+.020,Math.cos(a)*.0212],[Math.sin(a)*.0055,y+.046,Math.cos(a)*.0055]],.0012,0xe0a928,8);}ell(H,0,y+.049,-.003,.0058,.0058,.0058,0xc0342a,0,0,0,10);}
+  if(T0)for(let k=0;k<5;k++)thr(H,[[-.052+k*.006,.063+k*.0022,-.010],[-.050+k*.006,.069+k*.0022,-.012]],.0009,0x3a2414,2);
   ell(H,0,.034,-.0675,.0085,.0056,.0050,NOSE,0,0,0,12);for(let k=-3;k<=3;k++)thr(H,[[k*.0021,.038,-.0700],[k*.0019,.0305,-.0712]],.0011,NOSE,2);thr(H,[[0,.030,-.0705],[0,.021,-.0688]],.0010,NOSE,3);for(const s of[-1,1])thr(H,[[0,.021,-.0688],[s*.006,.0165,-.0662],[s*.0125,.018,-.0605]],.0010,NOSE,6);
   const mk=(G,sh)=>{const n=G.p.length/3,g=new THREE.BufferGeometry(),P_=[],N=[],K=[],F=[],X=[];let map=null;for(let l=0;l<=sh;l++){if(l===1){/* hairs only where there's a coat */map=new Map();for(let q=0;q<n;q++)if(G.f[q]>.04)map.set(q,map.size);}const o=P_.length/3;for(let q=0;q<n;q++){if(l&&!map.has(q))continue;P_.push(G.p[q*3],G.p[q*3+1],G.p[q*3+2]);N.push(G.n[q*3],G.n[q*3+1],G.n[q*3+2]);K.push(G.c[q*3],G.c[q*3+1],G.c[q*3+2]);F.push(G.f[q],l/Math.max(1,sh));}for(let q=0;q<G.ix.length;q+=3){const t=[G.ix[q],G.ix[q+1],G.ix[q+2]];if(l&&t.some(v=>!map.has(v)))continue;for(const v of t)X.push(o+(l?map.get(v):v));}}
     for(const[k,a,s]of[['position',P_,3],['normal',N,3],['color',K,3],['aB',F,2]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,s));g.setIndex(X);g.userData.keep=true;return g;};
@@ -78,3 +89,7 @@ function bearMenu(back,msg){const o=bearHere(),L=[];BEARS.forEach((b,i)=>{if(!BE
   if(o)L.push({label:o.f?'Turn him to face the road':'Turn him to face you',sub:o.f?'He\'d like to see where he\'s going':'So you\'ve somebody to talk to',price:'Free',act:()=>{BEAR.f=o.f=o.f?0:1;bearKeep();bearMenu(back,o.f?'He\'s looking at you':'Eyes on the road');}});
   L.push({label:'Back',sub:'',act:()=>back()});openMenu(msg||'On the tank',L);}
 const bearRow=back=>{const o=bearHere();return BEAR.own.size?[{label:o?BEARS[o.i].n:'Somebody for the tank',sub:o?'Sat on the tank, strapped in':'Take somebody along',price:'Change',act:()=>bearMenu(back)}]:[];};
+
+/* ---- one that's been left somewhere: he sits there until you take him. Call the function it gives back now and then with how far off you are ---- */
+function bearLeft(k,x,y,z,yaw,verb,take){const i=BEARS.findIndex(b=>b.k===k);let g=null;petAdd({name:'',r:2.2,verb,at:()=>!P.inside&&g&&g.visible?[x,y+.5,z]:null,use(){if(bearGive(k))take();}});
+  return d=>{const on=d<160&&!BEAR.own.has(k);if(on&&!g){const G=bearGeo(i),h=new THREE.Mesh(G.head,bearMat());g=new THREE.Group();h.position.set(0,.128,-.004);h.rotation.set(.04,.25,-.10);g.add(new THREE.Mesh(G.body,bearMat()),h);g.scale.setScalar(1.25);g.position.set(x,y,z);g.rotation.y=yaw;scene.add(g);}if(g)g.visible=on;};}
