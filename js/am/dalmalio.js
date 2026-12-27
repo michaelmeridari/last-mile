@@ -67,9 +67,9 @@ function dmRosaY(x,z,f){const r=Math.hypot(x-DMROSA.x,z-DMROSA.z),T=DMROSA.top;i
   /* the cove, then the path */const c=Math.hypot(x-41600,z-1660);h=lerp(1.5,h,smooth(6,14,c));const[d,y]=dmRosaPath(x,z);return Math.min(Math.max(h,y-.95*Math.max(0,d-2.1)),y+1.55*Math.max(0,d-2.1));}
 /* the same answer as Aldmoor's seaSD: positive on the water, minus how far inland */
 function dmSea(x,z){const a=-dmShore(x,z),b=dmFumo(x,z),c=dmRosa(x,z);return Math.min(b>-9e3?Math.min(a,-b):a,c>-9e3?-c:1e9);}
-/* ---- the airfield north of the S1, above Portamare (js/dmair.js, js/plane.js). Level ground, y; paved: x0,x1,z0,z1 of each piece. The runway runs east and west */
-const DMAIR={x0:38050,x1:38985,z0:-10485,z1:-10196,y:55,b:62,stand:[38456,-10336],
-  paved:[[38070,38975,-10437,-10403],[38070,38135,-10462,-10378],[38366,38394,-10403,-10372],[38626,38654,-10403,-10372],[38360,38664,-10372,-10302],[38384,38528,-10264,-10196],[38436,38476,-10196,-10168.7]]};
+/* ---- the airfield north of the S1, above Portamare (js/dmair.js, js/plane.js). Level ground, y; paved: x0,x1,z0,z1 of each piece. The runway runs east and west, and starts east of the S4, which goes by the end of it */
+const DMAIR={x0:38050,x1:39085,z0:-10485,z1:-10196,y:55,b:62,stand:[38456,-10336],
+  paved:[[38170,39075,-10437,-10403],[38170,38235,-10462,-10378],[38366,38394,-10403,-10372],[38626,38654,-10403,-10372],[38360,38664,-10372,-10302],[38384,38528,-10264,-10196],[38451.4,38460.6,-10196,-10168.7]]};
 function dmAirLevel(x,z,h){const A=DMAIR,dx=Math.max(A.x0-x,x-A.x1,0),dz=Math.max(A.z0-z,z-A.z1,0),d=Math.hypot(dx,dz);return d>=A.b?h:lerp(A.y,h,smooth(0,A.b,d));}
 /* how far inside the paving: under 0 is grass */
 function dmAirPaved(x,z){let m=-99;for(const p of DMAIR.paved)m=Math.max(m,Math.min(x-p[0],p[1]-x,z-p[2],p[3]-z));return m;}
@@ -137,7 +137,7 @@ const DMLINES=[
   ['Lighthouse Lane','lane',[[35.95,4.83],[35.97,4.65],[35.98,4.5],[36.02,4.2],[36,3.8],[36,3.45],[36.05,3.1]],50],
   /* the way down through Cala Serena to the quay */
   ['Via Serena','paved',[[41.16,5.445],[41.3,5.4],[41.52,5.375],[41.78,5.4],[41.93,5.37],[41.975,5.305],[41.9,5.255],[41.72,5.24],[41.52,5.235],[41.43,5.2],[41.42,5.14],[41.5,5.1],[41.62,5.086],[41.74,5.084],[41.82,5.082]],30],
-  ['Kart Lane','lane',[[39.72,10.22],[39.75,10.36],[39.78,10.5]],30],['Olive Lane','lane',[[33.52,12.61],[33.6,12.46],[33.655,12.37]],30],['Winery Lane','lane',[[37.52,14.88],[37.66,14.92],[37.81,14.975]],30],['White Lane','lane',[[41.2,13.955],[41.29,13.985],[41.37,13.995]],30],['Villa Lane','lane',[[35.992,4.42],[36.03,4.408],[36.065,4.401],[36.1,4.4]],30],
+  ['Kart Lane','lane',[[39.72,10.22],[39.75,10.36],[39.784,10.5135]],30],['Olive Lane','lane',[[33.52,12.61],[33.6,12.46],[33.655,12.37]],30],['Winery Lane','lane',[[37.52,14.88],[37.66,14.92],[37.81,14.975]],30],['White Lane','lane',[[41.2,13.955],[41.29,13.985],[41.37,13.995]],30],['Villa Lane','lane',[[35.992,4.42],[36.03,4.408],[36.065,4.401],[36.1,4.4]],30],
   /* Portamare: a loose grid up the hill, and the old quarter's paved streets round the piazza */
   ['Via Roma','street',[[37.98,7.877],[38.1,7.868],[38.56,7.87],[38.99,7.885]],30],['Via dei Pini','street',[[38.02,7.996],[38.25,7.975],[38.555,7.985],[38.94,7.99]],30],['Via del Colle','street',[[38.12,8.118],[38.5,8.11],[38.85,8.1]],30],
   ['Via Garibaldi','street',[[38.08,7.596],[38.1,7.868],[38.13,7.985],[38.16,8.115]],30],['Via Marina','street',[[38.9,7.606],[38.88,7.88],[38.85,7.988],[38.8,8.102]],30],

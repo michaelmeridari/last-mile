@@ -11,8 +11,13 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['27 December','About the cars',"When two of you ride together you share the traffic, and some of it was getting lost on the way across. Cars now stay where they are. Please do still look both ways."],
+  ['27 December','Karts for two',"Ask Franca at Pista Portamare for a race with the locals or without. Mamma has been told it isn't personal."],
+  ['27 December','Kart Lane, finished',"Pista Portamare has the last fifteen metres of its road. The man who was laying it had gone for a race."],
+  ['27 December','Somewhere to stop',"The airport has a road to it now, from the S1, with a loop in front of the hall. Cars come and go there, and at the picnic areas and the filling stations. They indicate. Most of them."],
+  ['27 December','The Mad Beaver, adjusted',"The logs are dry inside now, at least until the bottom. The sawblade has gone up by a head. Mostly yours."],
   ['27 December','Festamar, looked over',"You can walk about in the Big Orange now, and nobody gets in with you. If you're waiting for a ride, the next free car is yours. Nonna's Attic, the bumper cars and the ride photograph have been seen to, and the coaster's handrails have been introduced to the ramps."],
-  ['27 December','The aeroplane, looked over',"A proper cockpit with dials that work, no gaps, no stray planks, no trees on the runway. The little seat in the cockpit doorway has gone. Sit in the other pilot's instead. She's also solid now, so mind your head."],
+  ['27 December','The aeroplane, looked over',"A proper cockpit with dials that work, no gaps, no stray planks, no trees on the runway. The little seat in the cockpit doorway has gone. Sit in the other pilot's instead. She's also solid now, so mind your head. And the runway has moved a hundred metres east, off the S4, which everybody agrees is better."],
   ['27 December','Bears and small things',"The bear sits right up against the bars and can be asked to stop wobbling, under H. Your luggage bear will take a toy you've won, also under H. Jerrycans leave the bike as you empty them, and street lamps have noticed that some streets are hills."],
   ['27 December','Stay the night at Festamar',"The Grand Hotel Festamar has opened by the gate: pink, five floors, four towers, and rooms with a balcony over the park. Book a night and you'll wake up there when you come back. The park's free for guests. Ask which room has the beaver."],
   ['27 December','Two new rides',"The Mad Beaver is a log flume with a thirty metre drop at the end of it. La Sirena is a ship that swings until you stop talking. Both are just inside the gate, one on each side."],

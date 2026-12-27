@@ -54,7 +54,7 @@ function heard(id,s){
   const st={raw:s,at:P0.t===live&&P0.at?P0.at:now,t:live,name:cleanName(s.n)||'Rider',col:Math.round(num(s.c,0,BIKECOLS.length-1,0)),light:Math.round(num(s.l,0,2,0)),hair:Math.round(num(s.o,0,HAIRDOS.length-1,0)),t0:num(s.t0,0,1e15,9e15),x,y,z,yaw:num(b[3],-1e4,1e4,0),lean:num(b[4],-1,1,0),pitch:num(b[5],-1,1,0),steer:num(b[6],-1,1,0),v:num(b[7],-3,80,0),
     foot:!!b[8],fx:num(b[9],WW.x0-900,WW.x1+900,x),fy:num(b[10],-50,FAR_Y,y),fz:num(b[11],FAR_Z-900,WW.z1+900,z),fyaw:num(b[12],-1e4,1e4,0),walk:num(b[13],0,1.5,0),inside:!!b[14],
     pz:!!s.z,w:Array.isArray(s.w)?[num(s.w[0],0,24,12),num(s.w[1],0,1,0),num(s.w[2],0,1,0),Math.floor(num(s.w[3],0,1e6,0))]:null,job:j,ride:typeof s.r==='string'?s.r.slice(0,24):'',done:Array.isArray(s.d)?{key:String(s.d[0]).slice(0,24),pay:num(s.d[1],0,99999,0),ok:!!s.d[2]}:null,
-    horn:num(s.h,0,1e9,0),wave:num(s.g,0,1e9,0),cars:Array.isArray(s.k)&&s.k.length<=2+45*6?s.k:null,gig:P0.gig,hornSeen:P0.hornSeen,waveSeen:P0.waveSeen};
+    horn:num(s.h,0,1e9,0),wave:num(s.g,0,1e9,0),cars:typeof s.k==='string'?trafficOpen(s.k):Array.isArray(s.k)&&s.k.length<=2+45*6?s.k:null,gig:P0.gig,hornSeen:P0.hornSeen,waveSeen:P0.waveSeen};
   st.fer=s.f===0||s.f===1?s.f:-1;st.ffer=s.ff===0||s.ff===1?s.ff:-1;if(st.fer>=0){st.lx=clamp(st.x,-12,12);st.lz=clamp(st.z,-45,45);}if(st.ffer>=0){st.lfx=clamp(st.fx,-12,12);st.lfz=clamp(st.fz,-45,45);}
   st.sit=[1,2,3,4].includes(s.Z);st.lie=s.Z===3?'bath':s.Z===4?'lounge':0;st.pop=s.Z===2;   /* in the cinema: see cinema.js */
   st.dance=Math.round(num(s.e,0,8,0));
@@ -93,8 +93,11 @@ function myState(){
   s.DM=DMR.out?DMR.out():null;   /* on a ride at Festamar: dmpark.js */
   s.TK=tkOut();   /* in a kayak: ttkayak.js */
   s.PN=petNameState();   /* names given to animals: pets.js */
-  s.k=trafficList();/* the far end of the traffic goes first, if there's a lot to say */if(s.k&&s.k.length>2){let n=JSON.stringify(s).length;while(n>890&&s.k.length>8)n-=JSON.stringify(s.k.splice(-6)).length;}return s;
+  s.k=trafficList();/* the far end of the traffic goes first, if there's a lot to say */if(s.k&&s.k.length>2){let n=JSON.stringify(s).length;n+=2-JSON.stringify(s.k).length;let q=trafficPack(s.k);if(n+q.length>930)q=q.slice(0,8+11*Math.max(1,Math.floor((922-n)/11)));s.k=q;}return s;
 }
+/* the list in as few letters as it'll go, eleven to a car, so that there's room for all of them. Half the road used to be left out, and which half changed every time */
+function trafficPack(k){const y0=Math.round(P.pos.y);let q=c3(k[0]+200000)+c3(k[1]+200000)+c2(y0+1000);for(let i=2;i<k.length;i+=6)q+=c2(k[i])+c2((k[i+1]/10+700)*5.9)+c2((k[i+2]/10-y0+200)*20)+c2((k[i+3]/10+700)*5.9)+c2((k[i+4]/100+6.3)*600)+c1(k[i+5]/5);return q;}
+function trafficOpen(q){if(q.length<8||q.length>8+11*45)return null;const o=[d3(q,0)-200000,d3(q,3)-200000],y0=d2(q,6)-1000;for(let i=8;i+11<=q.length;i+=11)o.push(d2(q,i),Math.round((d2(q,i+2)/5.9-700)*10),Math.round((d2(q,i+4)/20-200+y0)*10),Math.round((d2(q,i+6)/5.9-700)*10),Math.round((d2(q,i+8)/600-6.3)*100),d1(q,i+10)*5);return o.some(v=>!isFinite(v))?null:o;}
 /* the keeper tells the others where the nearby vehicles are: [ox,oz, then index,dx,y,dz,yaw,speed ...]. Fewer of them on a shift in Yunhai, so that the whole message stays under a thousand */
 function trafficList(){
   if(clockKeeper())return null;const near=[...COOP.peers.values()].filter(s=>awake(s)&&Math.hypot(s.x-P.pos.x,s.z-P.pos.z)<950);if(!near.length)return null;
@@ -106,15 +109,16 @@ function trafficList(){
 /* near the keeper, their traffic replaces yours, so you both see the same lorry */
 function followTraffic(){
   const k=clockKeeper(),d=k?Math.hypot(k.x-bodyX(),k.z-bodyZ()):1e9,on=!!(k&&k.cars&&k.cars.length>2&&d<(COOP.follow?880:640));
+  /* one message without them, or late, is no reason to swap the whole road */if(on)COOP.folAt=performance.now();else if(COOP.follow&&d<880&&performance.now()-(COOP.folAt||0)<3000)return true;
   if(!on){if(COOP.follow){COOP.follow=null;for(const v of traffic){v.net=null;if(v.on)despawn(v);}trafficFill=true;}return false;}
   if(COOP.follow!==k.raw){const first=!COOP.follow;COOP.follow=k.raw;const c=k.cars,ox=num(c[0],WW.x0-2000,WW.x1+2000,0),oz=num(c[1],FAR_Z-2000,WW.z1+2000,0),seen=new Set();
     if(first)for(const v of traffic)if(v.on)despawn(v);
     for(let q=2;q+5<c.length;q+=6){const v=traffic[c[q]&63];if(!v)continue;seen.add(v);v.nv=c[q]>>6;const n={x:ox+num(c[q+1],-2e4,2e4,0)/10,y:num(c[q+2],-500,FAR_Y*10,0)/10,z:oz+num(c[q+3],-2e4,2e4,0)/10,yaw:num(c[q+4],-700,700,0)/100,v:num(c[q+5],0,800,0)/10};
-      if(!v.on||!v.net){v.on=true;v.mesh.visible=true;v.mesh.position.set(n.x,n.y,n.z);v.yaw=n.yaw;v.mesh.rotation.set(0,n.yaw,0);v.near=false;v.pb=false;v.trYaw=null;}v.net=n;v.speed=n.v;}
-    for(const v of traffic)if(v.on&&!seen.has(v)){v.net=null;despawn(v);}}
+      if(!v.on||!v.net){v.on=true;v.mesh.visible=true;v.mesh.position.set(n.x,n.y,n.z);v.yaw=n.yaw;v.mesh.rotation.set(0,n.yaw,0);v.near=false;v.pb=false;v.trYaw=null;}v.net=n;v.netAt=performance.now();v.speed=n.v;}
+    /* one that's dropped off the end of a long list drives on by itself for a bit: it's usually back in the next one */const now=performance.now();for(const v of traffic){if(!seen.has(v)&&v.on&&(!v.net||now-(v.netAt||0)>2600)){v.net=null;despawn(v);}}}
   return true;
 }
-function netCar(v,dt){const n=v.net,m=v.mesh.position,fx=-Math.sin(n.yaw),fz=-Math.cos(n.yaw);n.x+=fx*n.v*dt;n.z+=fz*n.v*dt;
+function netCar(v,dt){const n=v.net;/* no word for a while: ease off, rather than drive into a field */if(performance.now()-(v.netAt||0)>1300)n.v*=Math.exp(-dt*1.6);const m=v.mesh.position,fx=-Math.sin(n.yaw),fz=-Math.cos(n.yaw);n.x+=fx*n.v*dt;n.z+=fz*n.v*dt;
   const dx=n.x-m.x,dz=n.z-m.z;if(dx*dx+dz*dz>900)m.set(n.x,n.y,n.z);else{const k=1-Math.exp(-dt*8);m.x+=fx*n.v*dt;m.z+=fz*n.v*dt;m.x+=(n.x-m.x)*k;m.z+=(n.z-m.z)*k;}
   const oy=m.y;m.y+=(n.y-m.y)*(1-Math.exp(-dt*8));let d=n.yaw-v.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));v.yaw+=d*Math.min(1,dt*7);v.mesh.rotation.y=v.yaw;
   v.mesh.rotation.x=lerp(v.mesh.rotation.x,n.v>2?clamp((m.y-oy)/Math.max(.02,n.v*dt),-.2,.2):0,Math.min(1,dt*4));}

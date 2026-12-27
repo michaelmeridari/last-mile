@@ -24,18 +24,25 @@ const DMK_IDA=Math.round(DMKR.lap/1.045*10)/10;      /* the record on the board:
 const DMK_GR=[0,1,4,5,6],DMK_GP=[2,3,7,8],dmkG=s=>3+s*4.2,dmkGL=s=>s%2?1.75:-1.75;
 /* a race: when the lights go out, and how quick the locals are. Everything else follows */
 const _dmkR=new Map();
+const DMK_NOB=107;/* this pace means no locals: just whoever's in a kart */
 function dmkRace(t0,pace){const key=Math.round(t0*20)+'|'+pace;let R=_dmkR.get(key);if(R)return R;const r=mulberry(Math.round(t0*20)%99991+17);for(let i=0;i<4;i++)r();
-  const goal=DMKL.len*DMKT.laps,cars=DMKT.who.map((w,n)=>{const s=DMK_GR[[2,0,3,1,4][(n+Math.floor(t0))%5]],k=w[3]*(.985+.03*r())*pace/100,g=dmkG(s),f=[r()*6.28,r()*6.28,r()*6.28],raw=t=>t<=0?-g:DMKR.q(Math.max(0,t*k+(.5*(Math.sin(t*.17+f[0])-Math.sin(f[0]))+.25*(Math.sin(t*.41+f[1])-Math.sin(f[1])))*Math.min(1,t/6)))-g;let lo=20,hi=900;for(let i=0;i<40;i++){const m=(lo+hi)/2;raw(m)<goal?lo=m:hi=m;}return{n,s,f,fin:hi,q:t=>t<hi?raw(t):goal+(70-s*6)*(1-Math.exp(-(t-hi)/5))};});
+  const goal=DMKL.len*DMKT.laps,cars=(pace>=DMK_NOB?[]:DMKT.who).map((w,n)=>{const s=DMK_GR[[2,0,3,1,4][(n+Math.floor(t0))%5]],k=w[3]*(.985+.03*r())*pace/100,g=dmkG(s),f=[r()*6.28,r()*6.28,r()*6.28],raw=t=>t<=0?-g:DMKR.q(Math.max(0,t*k+(.5*(Math.sin(t*.17+f[0])-Math.sin(f[0]))+.25*(Math.sin(t*.41+f[1])-Math.sin(f[1])))*Math.min(1,t/6)))-g;let lo=20,hi=900;for(let i=0;i<40;i++){const m=(lo+hi)/2;raw(m)<goal?lo=m:hi=m;}return{n,s,f,fin:hi,q:t=>t<hi?raw(t):goal+(70-s*6)*(1-Math.exp(-(t-hi)/5))};});
   R={t0,pace,cars,key};_dmkR.set(key,R);if(_dmkR.size>6)_dmkR.delete(_dmkR.keys().next().value);return R;}
 const dmkMe=()=>{const o=dmrdMine();return o&&o.k==='k'?o:null;},dmkNow=R=>TT()-R.t0;
 /* the race that's on, mine or a mate's */
 function dmkOn(){if(dmkMe()&&DMKA.R)return DMKA.R;for(const q of dmrdMates('k'))if(q.v.R)return q.v.R;return null;}
+/* Franca's desk: with the locals, or without. Somebody who's just sat down in a race can be joined */
+const dmkClose=()=>[...COOP.mates.values()].filter(m=>Math.hypot((m.s.foot?m.fx:m.x)-DMKT.X,(m.s.foot?m.fz:m.z)-DMKT.Z)<220).map(m=>m.name);
+function dmkMenu(){const J=dmrdMates('k').find(q=>q.v.R&&!q.v.fin&&dmkNow(q.v.R)<25),N=dmkClose(),go=a=>()=>{closeBoard();dmkGo(a);},b=DMKA.best;if(J){dmkGo();return;}
+  openMenu('Franca, Pista Portamare',[{label:'Race the locals',sub:N.length?'"Three laps. '+N[0]+' can press E at the desk as well, and you\'re all in together."':'"Three laps against five of them. They\'re not friends of mine, bump them."',act:go(false)},
+    N.length?{label:'Just '+(N.length>1?'us':'me and '+N[0]),sub:'"No locals. I\'ll tell Mamma to sit down. She won\'t like it. '+N[0]+' presses E too, before the lights."',act:go(true)}:{label:'The track to myself',sub:'"Three laps and nobody to blame."'+(b?' Your best lap is '+b.toFixed(1):''),act:go(true)},
+    {label:'Not now',sub:'"The karts aren\'t going anywhere. Well. They are, but they come back."',act:closeBoard}]);}
 const dmkNewKart=i=>({i,x:DMKT.park[i][0],z:DMKT.park[i][1],yaw:Math.PI,v:0,vx:0,vz:0,st:0,wh:0,hit:0,sl:0});
 DMKA.K=[0,1,2,3].map(dmkNewKart);DMKA.bots=DMKT.who.map((w,n)=>({n,x:0,z:0,yaw:0,v:0,lat:0,o:0,ov:0,back:0,wh:0,st:0,hit:0}));
 
 /* ---------- getting in, and out ---------- */
-function dmkGo(){const D=DMKA;if(P.job&&P.job.at==='hand'){toast('Put the parcel down first');return;}let seat=[0,1,2,3].find(i=>!dmrdTaken('k',i));if(seat===undefined)return;blackout(()=>{if(!P.foot)return;const M=dmrdMates('k').find(q=>q.v.R&&!q.v.fin&&dmkNow(q.v.R)<25),near=[...COOP.mates.values()].some(m=>Math.hypot((m.s.foot?m.fx:m.x)-DMKT.X,(m.s.foot?m.fz:m.z)-DMKT.Z)<220);seat=[0,1,2,3].find(i=>!dmrdTaken('k',i));if(seat===undefined)return;
-    dmkLine(M?M.v.R:dmkRace(Math.round((TT()+(near?13:8))*20)/20,dmkPace()),seat);if(!dmrdMine()&&!dmrdOn('k',seat))return;const o=dmrdMine();o.t=.9;DMKA.wait=near&&!M;});}
+function dmkGo(alone){const D=DMKA;if(P.job&&P.job.at==='hand'){toast('Put the parcel down first');return;}let seat=[0,1,2,3].find(i=>!dmrdTaken('k',i));if(seat===undefined)return;blackout(()=>{if(!P.foot)return;const M=dmrdMates('k').find(q=>q.v.R&&!q.v.fin&&dmkNow(q.v.R)<25),near=[...COOP.mates.values()].some(m=>Math.hypot((m.s.foot?m.fx:m.x)-DMKT.X,(m.s.foot?m.fz:m.z)-DMKT.Z)<220);seat=[0,1,2,3].find(i=>!dmrdTaken('k',i));if(seat===undefined)return;
+    dmkLine(M?M.v.R:dmkRace(Math.round((TT()+(near?15:8))*20)/20,alone?DMK_NOB:dmkPace()),seat);if(!dmrdMine()&&!dmrdOn('k',seat))return;const o=dmrdMine();o.t=.9;DMKA.wait=near&&!M;});}
 /* the locals ride to suit you: a shade slower than your best */
 const dmkPace=()=>clamp(Math.round(DMKR.lap/((DMKA.best||DMKR.lap*1.16)*1.015)*100),70,106);
 function dmkLine(R,seat){const D=DMKA,k=D.K[seat],s=DMK_GP[seat],p=dmkPt(-dmkG(s),dmkGL(s));D.R=R;Object.assign(k,{x:p.x,z:p.z,yaw:p.yaw,v:0,vx:0,vz:0,st:0,sl:0});Object.assign(D,{q:-dmkG(s),last:dmkW(-dmkG(s)),lap:0,laps:[],at:0,fin:0,pos:0,said2:0,beep:-9});for(const b of D.bots)b.o=b.ov=b.back=0;}
@@ -57,7 +64,7 @@ function dmkDrive(k,dt,live){const D=DMKA,R=D.R,t=R?dmkNow(R):0,on=live&&!phoneO
    let d=a.q-D.last;if(d>DMKL.len/2)d-=DMKL.len;if(d<-DMKL.len/2)d+=DMKL.len;D.q+=d;D.last=a.q;k.lat=a.lat;D.wrong=k.v>3&&k.vx*a.tx+k.vz*a.tz<-2;}
   /* the others: nudges, not crashes */
   const push=(x,z,vx,vz,bot)=>{const dx=k.x-x,dz=k.z-z,l=Math.hypot(dx,dz);if(l>1.62||l<.01)return;const nx=dx/l,nz=dz/l,e=1.62-l;k.x+=nx*e*.6;k.z+=nz*e*.6;const rv=-((k.vx-vx)*nx+(k.vz-vz)*nz);if(rv>0){k.vx+=nx*rv*.8;k.vz+=nz*rv*.8;k.v=clamp(k.vx*hx+k.vz*hz,-3,DMKT.max+1.5);if(bot){const p=dmkPt(bot.q,0);const la=(nx*-p.tz+nz*p.tx),al=nx*p.tx+nz*p.tz;bot.ov-=la*rv*.9;bot.back=clamp(bot.back+Math.max(-.3,al)*rv*.10,0,9);bot.hit=.3;}if(rv>1.2&&k.hit<=0){k.hit=.3;P.shake=.18;sfx(SFX['kart-bump']?'kart-bump':'crash',SFX['kart-bump']?.4:.13,.25);wkTick(120,.1,.2,'triangle',70);}}};
-  if(R)for(const q of D.bots)push(q.x,q.z,-Math.sin(q.yaw)*q.v,-Math.cos(q.yaw)*q.v,q);for(const q of dmrdMates('k')){const m=D.K[q.v.i];push(m.x,m.z,m.vx,m.vz);}
+  if(R&&R.cars.length)for(const q of D.bots)push(q.x,q.z,-Math.sin(q.yaw)*q.v,-Math.cos(q.yaw)*q.v,q);for(const q of dmrdMates('k')){const m=D.K[q.v.i];push(m.x,m.z,m.vx,m.vz);}
   /* laps */
   if(R&&!D.fin&&D.q>=DMKL.len*(D.lap+1)){D.lap++;const l=t-D.at;D.at=t;D.laps.push(l);const rec=!D.best||l<D.best;if(rec){const was=D.best;D.best=Math.round(l*10)/10;try{localStorage.setItem('lm-kart',D.best);}catch(_){}if(was>=DMK_IDA&&D.best<DMK_IDA||!was&&D.best<DMK_IDA)tell('franca',['You beat Mamma\'s lap. '+D.best.toFixed(1)+'. She has gone very quiet and is looking for her good shoes.']);}
     if(D.lap>=DMKT.laps){D.fin=t;const p=dmkOrder(R).findIndex(q=>q.me)+1;D.pos=p;sfx('race-cheer',p<4?.6:.35);toast(p===1?'You won!':'You came '+DMK_TH[p],'Best lap '+Math.min(...D.laps).toFixed(1)+(rec?', your quickest yet':''));}
@@ -70,7 +77,7 @@ DMRD.kinds.k={n:4,eye:[0,.90,.20],tip:-.10,ahead:()=>true,near:()=>DMKA.ready&&M
   pose(c,i){const k=DMKA.K[i];courierSit(c);courierTrunk(c,0,.24,.30,c.fp?-.12:-.24,-k.st*.06,0);const a=-k.st*.75;dmrdRim(c,[0,.545,-.155],.135,.125,a,.52,.1);for(const j of[0,1]){const s=j?1:-1;c.an[j].set(s*.13,.17,-.52);c.boot[j].rotation.set(.5,0,0);}courierLegs(c,.55);if(c.head){c.helmet.visible=true;c.face.visible=false;c.head.rotation.set(.08,-k.st*.25,0);}},
   drive(o,dt,live){const k=DMKA.K[o.seat];keys['t']=false;dmkDrive(k,dt,live);},
   say(o){const D=DMKA,R=D.R,t=R?dmkNow(R):0;if(!R)return'';if(t<0)return t<-5&&D.wait&&!dmrdMates('k').length?'Waiting for '+([...COOP.mates.values()][0]||{name:'them'}).name:'Wait for the lights';if(D.fin)return'E: Race again  ·  B: Get out';if(t<5)return'W: Go!';if(D.wrong)return'Other way!';if(t<11)return'S: Brake  ·  Space: Slide';return'';},
-  use(o,b){const D=DMKA;if(b){dmkOut();return true;}if(D.fin){dmkGo();}return true;},
+  use(o,b){const D=DMKA;if(b){dmkOut();return true;}if(D.fin){dmkGo(!!D.R&&!D.R.cars.length);}return true;},
   out(o){const D=DMKA,k=D.K[o.seat],R=D.R;return c2((k.x+150)*27)+c2((k.z+150)*27)+c2(((k.yaw%6.28319)+6.28319)%6.28319*1300)+c1(k.v*4+12)+c1(k.st*40+45)+(R?c3(Math.round(R.t0*20)%753571)+c1(R.pace-60)+c3(Math.max(0,D.q+100)*10)+c2(D.fin*20):'');},
   heard(s,i){if(s.length<8)return null;const h={x:d2(s,0)/27-150,z:d2(s,2)/27-150,yaw:d2(s,4)/1300,v:(d1(s,6)-12)/4,st:(d1(s,7)-45)/40,R:null,q:0,fin:0};if(s.length>=17){let t=d3(s,8);const n=TT()*20,M=753571;t+=Math.round((n-t)/M)*M;h.R=dmkRace(t/20,d1(s,11)+60);h.q=d3(s,12)/10-100;h.fin=d2(s,15)/20;}return h;},
   gone(o){const k=DMKA.K[o.seat];Object.assign(k,dmkNewKart(o.seat));DMKA.R=null;},
@@ -107,7 +114,7 @@ dmLater(function*(){const D=DMKA,K=DMKT,g=D.g=new THREE.Group();g.position.set(K
     /* helmets on the shelf behind */
     for(let i=0;i<5;i++)b.geo(new THREE.SphereGeometry(.15,12,9),[0x2f6fb0,0xf0c23a,0xf4f1e6,0xd8402a,0x3f9a5a][i],new THREE.Matrix4().setPosition(X-1.6+i*.8,1.75,Z+.60));
     /* concrete by the desk to stand on, and where the karts wait */
-    dmFloor(b,-126,-90,54,88,.12,0xc8bfa8,0);B(-126,0,87.8,-90,.12,88,0xb0a890);
+    dmFloor(b,-126,-90,54,88,.06,0xc8bfa8,0);B(-126,-.2,87.9,-90,.055,88,0xb0a890);
     const lx=dmkPt(1.6,0);for(const s of[-1,1])b.tube([lx.x,0,lx.z+s*7.2],[lx.x,5.4,lx.z+s*7.2],.12,.10,8,0xe8e4da);B(lx.x-.25,4.7,lx.z-7.2,lx.x+.25,5.6,lx.z+7.2,0x23262c,0,0,true);
     /* a little stand across from the board */
     for(let r=0;r<4;r++){B(18,0,75+r*1.1,58,.42+r*.42,76.1+r*1.1,r%2?0x2f6fb0:W_);}for(const x of[18,38,58])b.tube([x,0,79.6],[x,4.6,79.6],.07,.07,6,0xf0ece2);for(let i=0;i<20;i++){const a=18+i*2;b.quad([a,4.1,74.6],[a+2,4.1,74.6],[a+2,4.7,79.9],[a,4.7,79.9],i%2?W_:R);b.quad([a+2,4.08,74.6],[a,4.08,74.6],[a,4.68,79.9],[a+2,4.68,79.9],0xb8a888);}for(const x of[18,38,58])b.tube([x,0,74.8],[x,4.1,74.8],.05,.05,6,0xf0ece2);
@@ -149,25 +156,28 @@ function dmkTick(dt,live){const D=DMKA,K=DMKT,me=dmkMe(),R=dmkOn(),t=R?dmkNow(R)
   for(const q of dmrdMates('k')){const k=D.K[q.v.i],v=q.v,age=clamp(performance.now()/1000-q.m.s.at,0,.4),fx=-Math.sin(v.yaw)*v.v,fz=-Math.cos(v.yaw)*v.v,X=v.x+fx*age,Z=v.z+fz*age,f=1-Math.exp(-dt*10);if(Math.hypot(X-k.x,Z-k.z)>14){k.x=X;k.z=Z;k.yaw=v.yaw;}k.vx=fx;k.vz=fz;k.x+=fx*dt;k.z+=fz*dt;k.x+=(X-k.x)*f;k.z+=(Z-k.z)*f;k.yaw=turn_(k.yaw,v.yaw,f);k.v=v.v;k.st+=(v.st-k.st)*f;k.wh+=v.v*dt/.14;k.used=1;}
   for(const k of D.K)if(!dmrdTaken('k',k.i)&&k.used){k.used=0;Object.assign(k,dmkNewKart(k.i));}
   /* the locals: along the line, wide of each other, back to their places after a nudge */
-  _dmkL.length=0;for(const b of D.bots){b.m.visible=!!R;if(!R)continue;const c=R.cars[b.n];b.back*=Math.exp(-dt*.12);const q=c.q(t)-b.back;_dmkL.push(b);b.v=b.pq!==undefined&&dt>0?lerp(b.v,clamp((q-b.pq)/dt,0,22),Math.min(1,dt*8)):0;b.pq=b.q=q;}
+  _dmkL.length=0;for(const b of D.bots){b.m.visible=!!R&&!!R.cars.length;if(!b.m.visible)continue;const c=R.cars[b.n];b.back*=Math.exp(-dt*.12);const q=c.q(t)-b.back;_dmkL.push(b);b.v=b.pq!==undefined&&dt>0?lerp(b.v,clamp((q-b.pq)/dt,0,22),Math.min(1,dt*8)):0;b.pq=b.q=q;}
   _dmkL.sort((a,b)=>b.q-a.q);for(let i=0;i<_dmkL.length;i++){const b=_dmkL[i],c=R.cars[b.n];dmkPt(b.q+7,0,_dmkP);let w=t<.6?dmkGL(c.s):lerp(dmkGL(c.s),clamp(_dmkP.k*48,-2.5,2.5)+Math.sin(t*.3+c.f[2])*.8,smooth(.6,5,t));for(let j=0;j<i;j++){const e=_dmkL[j];if(e.q-b.q<3.6&&Math.abs(e.w-w)<1.7)w=e.w+(e.w>0?-1.9:1.9);}
     /* room for you, if you're alongside */
     if(me&&t>1){const k=D.K[me.seat],g=((D.last-dmkW(b.q)+DMKL.len*1.5)%DMKL.len)-DMKL.len/2;if(g>-2&&g<5&&Math.abs((k.lat||0)-w)<1.7)w=clamp((k.lat||0)+(w>=(k.lat||0)?1.8:-1.8),-3.1,3.1);}
     b.w=clamp(w,-3.2,3.2);if(b.lat===undefined||t<0)b.lat=b.w;const l0=b.lat+b.o;b.lat+=(b.w-b.lat)*(1-Math.exp(-dt*2.4));b.o+=b.ov*dt;b.ov*=Math.exp(-dt*3);b.o*=Math.exp(-dt*1.4);const la=clamp(b.lat+b.o,-5.5,5.5),p=dmkPt(b.q,la,_dmkP),sd=dt>0?clamp((la-l0)/dt/Math.max(7,b.v),-.35,.35):0;b.sd=lerp(b.sd||0,sd,Math.min(1,dt*7));b.x=p.x;b.z=p.z;b.yaw=p.yaw-b.sd-(b.hit>0?Math.sin(b.hit*20)*.12:0);b.st=clamp(p.k*14+b.sd*2,-1,1);b.wh+=b.v*dt/.14;b.hit=Math.max(0,b.hit-dt);}
   /* put them where they are */
   let w=0;const put=(k,vis)=>{k.m.visible=vis;const off=vis&&Math.abs(k.lat||0)>K.half+.3&&k.v>3?.02*Math.sin(D.t*50+k.x):0,y=.10+off;k.m.position.set(k.x,y,k.z);k.m.rotation.set(off*.8,k.yaw,(k.st||0)*clamp(k.v/K.max,0,1)*.035);_dmkQ.setFromEuler(_dmkE.set(0,k.yaw,0));_dmkM.compose(_dmkV.set(k.x,y+.14,k.z),_dmkQ,_dmkS);for(let i=0;i<4;i++){const h=DMK_WH[i];_dmkQ.setFromEuler(_dmkE.set(-k.wh,i<2?-(k.st||0)*.42:0,0,'YXZ'));_dmkN.compose(_dmkV.set(h[0],0,h[1]),_dmkQ,_dmkS);_dmkN.premultiply(_dmkM);if(!vis)_dmkN.makeScale(0,0,0);D.wheel.setMatrixAt(w++,_dmkN);}};
-  for(const k of D.K){put(k,true);D.sw[k.i].rotation.z=-(k.st||0)*.75;}for(const b of D.bots)put(b,!!R);D.wheel.instanceMatrix.needsUpdate=true;
+  for(const k of D.K){put(k,true);D.sw[k.i].rotation.z=-(k.st||0)*.75;}for(const b of D.bots)put(b,!!R&&!!R.cars.length);D.wheel.instanceMatrix.needsUpdate=true;
   const nt=FX.night.value>.45;if(nt!==D.nt){D.nt=nt;D.pm.material=D.fm.material=nt?pplInMat:pplMat;}
-  D.pm.count=0;if(R)for(const b of D.bots){const p=D.pp[b.n];p.phase=b.n;putPerson(D.pm,D.pm.count++,p,b.x+Math.sin(b.yaw)*.22,-.20,b.z+Math.cos(b.yaw)*.22,b.yaw,0,12);}D.fr.phase=2;putPerson(D.fm,0,D.fr,K.desk[0]+.9,.0,K.desk[1]+1.75,Math.PI-.4,0,Math.hypot(bodyX()-K.X-K.desk[0],bodyZ()-K.Z-K.desk[1])<8?4:3);D.fm.count=1;
+  D.pm.count=0;if(R&&R.cars.length)for(const b of D.bots){const p=D.pp[b.n];p.phase=b.n;putPerson(D.pm,D.pm.count++,p,b.x+Math.sin(b.yaw)*.22,-.20,b.z+Math.cos(b.yaw)*.22,b.yaw,0,12);}D.fr.phase=2;putPerson(D.fm,0,D.fr,K.desk[0]+.9,.0,K.desk[1]+1.75,Math.PI-.4,0,Math.hypot(bodyX()-K.X-K.desk[0],bodyZ()-K.Z-K.desk[1])<8?4:3);D.fm.count=1;
   for(const m of[D.pm,D.fm]){m.instanceMatrix.needsUpdate=true;for(const n of['iTop','iLeg','iHair','iMisc','iVar'])m.geometry.attributes[n].needsUpdate=true;}
   /* lights, beeps, engines */
   D.red.forEach((m,i)=>m.material.color.setHex(R&&t<0&&t>-5+i*.9?0xff2a1a:R&&t>=0&&t<3?0x2aff5a:0x2a0806));const pt=D.lt;D.lt=t;if(R&&live&&pt!==undefined&&t-pt<1&&t>pt){for(let i=0;i<5;i++)if(pt<-5+i*.9&&t>=-5+i*.9)sfxAt('race-beep',1.1,K.X+16,K.Y+4,K.Z+63);if(pt<0&&t>=0){sfxAt('race-beep',1.6,K.X+16,K.Y+4,K.Z+63);if(me)toast('Go!');}for(const c of R.cars)if(pt<c.fin&&t>=c.fin&&!D.fin&&c.fin===Math.min(...R.cars.map(q=>q.fin)))sfxAt('race-cheer',1,K.X+38,K.Y+2,K.Z+77);}
   const hum=(id,k,v,p)=>dmrdHum(id,SFX['kart-engine']?'kart-engine':'race-engine',K.X+k.x,K.Y+.5,K.Z+k.z,live?v:0,.62+.80*clamp(Math.abs(k.v)/K.max,0,1.1)+p);if(me){const k=D.K[me.seat];hum('kt',k,.26+.22*clamp(k.v/K.max,0,1),keys['w']?.06:0);dmkDash(k,me.seat);}
-  if(R){const ex=bodyX()-K.X,ez=bodyZ()-K.Z,L=D.bots.slice().sort((a,b)=>Math.hypot(a.x-ex,a.z-ez)-Math.hypot(b.x-ex,b.z-ez));for(let i=0;i<2;i++)if(Math.hypot(L[i].x-ex,L[i].z-ez)<160)hum('kb'+i,L[i],t<0?.12:.34,-.05+L[i].n*.03);}
+  if(R&&R.cars.length){const ex=bodyX()-K.X,ez=bodyZ()-K.Z,L=D.bots.slice().sort((a,b)=>Math.hypot(a.x-ex,a.z-ez)-Math.hypot(b.x-ex,b.z-ez));for(let i=0;i<2;i++)if(Math.hypot(L[i].x-ex,L[i].z-ez)<160)hum('kb'+i,L[i],t<0?.12:.34,-.05+L[i].n*.03);}
   if((D.bd=(D.bd||0)-dt)<0){D.bd=.3;if(Math.hypot(bodyX()-K.X,bodyZ()-K.Z)<260)dmkBoard();D.st.visible=Math.hypot(bodyX()-K.X-38,bodyZ()-K.Z-77)<260;}
   /* on foot: the desk, and keeping your toes out of the way */
-  D.spot=null;if(live&&P.foot&&!dmrdMine()&&!SHF.work&&!CINE.sit){const x=FT.x-K.X,z=FT.z-K.Z,d=Math.hypot(x-K.desk[0],z-K.desk[1]-1.9),pk=K.park.some(p=>Math.hypot(p[0]-x,p[1]-z)<1.9);if(d<3||pk){const m=dmrdMates('k').find(q=>q.v.R&&!q.v.fin);D.spot=[m&&dmkNow(m.v.R)<25?'E: Race '+m.m.name:'E: Race the locals',dmkGo];}
+  D.spot=null;if(live&&P.foot&&!dmrdMine()&&!SHF.work&&!CINE.sit){const x=FT.x-K.X,z=FT.z-K.Z,d=Math.hypot(x-K.desk[0],z-K.desk[1]-1.9),pk=K.park.some(p=>Math.hypot(p[0]-x,p[1]-z)<1.9);if(d<3||pk){const m=dmrdMates('k').find(q=>q.v.R&&!q.v.fin);D.spot=[m&&dmkNow(m.v.R)<25?'E: Race '+m.m.name:'E: Pick a race',dmkMenu];}
     if(d<9&&D.t-D.said>90){D.said=D.t;toast('Franca',pick(['"Three laps. They\'re not friends of mine, bump them."','"Mamma is eighty-one. She will not let you past."','"Don Gino blesses everybody he overtakes. It\'s very annoying."']));}
-    if(R&&t>0)for(const b of D.bots){const dx=x-b.x,dz=z-b.z,l=Math.hypot(dx,dz);if(l<1.4&&l>.01&&b.v>1){FT.x+=dx/l*(1.4-l);FT.z+=dz/l*(1.4-l);if((D.oi||0)<D.t){D.oi=D.t+6;toast('"OI! Off the track!"');}}}}}
+    if(R&&t>0&&R.cars.length)for(const b of D.bots){const dx=x-b.x,dz=z-b.z,l=Math.hypot(dx,dz);if(l<1.4&&l>.01&&b.v>1){FT.x+=dx/l*(1.4-l);FT.z+=dz/l*(1.4-l);if((D.oi||0)<D.t){D.oi=D.t+6;toast('"OI! Off the track!"');}}}}}
 /* the desk's E: through the pots' line on shift.js there's nothing for karts, so it's asked for here */
 {const p=DMR.prompt,u=DMR.use;DMR.prompt=(pr,live)=>{const D=DMKA;if(live&&D.spot&&!DMR.on)return D.spot[0];return p(pr,live);};DMR.use=()=>{const D=DMKA;if(D.spot&&!DMR.on){const f=D.spot[1];D.spot=null;f();return true;}return u();};}
+
+/* and you stand on the paving, not in it */
+{const c0=courtAt;courtAt=(x,z)=>{const c=c0&&c0(x,z);if(c)return c;const u=x-DMKT.X,v=z-DMKT.Z;return u>-126&&u<-90&&v>54&&v<88?{kind:'kart',s:{y:DMKT.Y-.01}}:null;};}

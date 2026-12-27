@@ -138,13 +138,13 @@ function spawnOne(v,minD,px,pz){
     if(mateNear(m.x,m.z,minD))continue;   /* nothing pops up in front of your mate either */
     let dir=e.fwd&&e.bwd?(rnd()<.5?1:-1):e.fwd?1:-1;
     let clash=false;for(const o of traffic)if(o.on&&Math.hypot(o.mesh.position.x-m.x,o.mesh.position.z-m.z)<30){clash=true;break;}if(clash)continue;
-    v.e=e;v.s=s;v.dir=dir;v.laneIx=Math.floor(rnd()*2);v.lane=v.lt=v.ln=laneFor(v,e);v.on=true;v.wait=0;v.go=v.box=v.jp=v.next=v.nx2=null;v.hold=0;v.tg=undefined;v.rx=undefined;v.trYaw=null;v.nv=plateHome(m.x,m.z);
+    v.call=v.ask=null;v.e=e;v.s=s;v.dir=dir;v.laneIx=Math.floor(rnd()*2);v.lane=v.lt=v.ln=laneFor(v,e);v.on=true;v.wait=0;v.go=v.box=v.jp=v.next=v.nx2=null;v.hold=0;v.tg=undefined;v.rx=undefined;v.trYaw=null;v.nv=plateHome(m.x,m.z);
     v.cruise=v.rural?rr(10,13):v.truck?rr(22,25):rr(.88,1.06);
     const q=laneXYZ(v);v.speed=Math.min(v.cruise>2?v.cruise:q.lim/3.6*v.cruise,q.lim/3.6)*.8;
     v.mesh.position.set(q.x,q.y,q.z);v.yaw=Math.atan2(-q.tx,-q.tz);v.mesh.rotation.set(0,v.yaw,0);v.mesh.visible=true;planNext(v);return true;}
   return false;
 }
-function despawn(v){v.on=false;v.mesh.visible=false;v.mesh.position.set(0,-500,0);v.speed=0;v.go=v.box=null;v.nd=null;}
+function despawn(v){v.on=false;v.call=v.ask=null;v.mesh.visible=false;v.mesh.position.set(0,-500,0);v.speed=0;v.go=v.box=null;v.nd=null;}
 /* does a node have side roads (so somebody has to give way)? */
 function nodeBusy(n){if(n.bsy!==undefined)return n.bsy;let c=0;for(const e of n.out)if(drivable(e)&&!knot(e))c+=(e.a===n)+(e.b===n);return n.bsy=c>2;}
 /* how a road ranks at a node: the bigger the better, and one that carries on through beats one that ends there */
@@ -210,9 +210,10 @@ function updateTraffic(dt,live){
     if(!v.on&&v.n<cap&&spawned<(trafficFill?TRAFFIC_N:2)){if(!trafficFill&&v.idle>0){v.idle--;continue;}if(spawnOne(v,trafficFill?40:280,px,pz))spawned++;else v.idle=20;}}   /* nowhere for one of those round here: don't ask every frame */
   if(!net&&trafficFill&&nearEdges.length)trafficFill=false;
   const pfx=-Math.sin(P.foot?FT.yaw:P.yaw),pfz=-Math.cos(P.foot?FT.yaw:P.yaw),py=P.foot?(FT.y??P.pos.y):P.pos.y;
-  _nO=0;for(const v of traffic)if(v.on){_O[_nO]=v;_X[_nO]=v.mesh.position.x;_Z[_nO++]=v.mesh.position.z;boxesOf(v);v.nd=null;if(!v.net&&v.e){v.nd=v.dir>0?v.e.b:v.e.a;v.toN=left_(v);}}
+  _nO=0;for(const v of traffic)if(v.on){_O[_nO]=v;_X[_nO]=v.mesh.position.x;_Z[_nO++]=v.mesh.position.z;boxesOf(v);v.nd=null;if(!v.net&&v.e){v.nd=v.dir>0?v.e.b:v.e.a;v.toN=left_(v);if(v.call&&v.call.st)v.nd=null;}}
+  if(!net)callsTick(users,px,pz,now);
   for(const v of traffic){if(!v.on)continue;const mp=v.mesh.position;
-    if(v.net){netCar(v,dt);v.pb=false;v.rx=undefined;}else{
+    if(v.net){netCar(v,dt);v.pb=false;v.rx=undefined;}else if(v.call&&callDrive(v,dt,users)){/* js/callers.js */}else{
     if(!v.next&&!v.nx2)planNext(v);wheelsOf(v);
     const far_=Math.max(Math.abs(mp.x-px),Math.abs(mp.z-pz)),ev=far_<45?1:far_<170?2:4,tdt=dt*ev,think=v.tg===undefined||(v.n+_tfr)%ev===0;   /* somebody further off thinks every other frame, or every fourth, and drives on in between */
     if(think)wayPt(v,0,_q);const fx=think?_q.tx:-Math.sin(v.yaw),fz=think?_q.tz:-Math.cos(v.yaw),lx=fz,lz=-fx,lim=_q.lim/3.6;   /* l: to the left */
@@ -250,9 +251,11 @@ function updateTraffic(dt,live){
         target=Math.min(target,gap<2.5?0:pv+(gap-8)*.45);if(u.me&&gap<30&&v.cruise*(v.cruise>2?1:25)-pv>5)v.pb=true;}
       /* somebody beside or just ahead is indicating into this lane: ease off and leave them a gap */
       else if(u.ind&&al>-4&&al<34&&lt*u.ind>1.4&&lt*u.ind<6.5&&Math.abs(u.y-mp.y)<3&&u.fx*fx+u.fz*fz>.75){const pv=Math.max(3,u.v);target=Math.min(target,Math.max(pv*.55,pv+(al-13)*.4));}}
+    if(v.call)target=Math.min(target,callSlow(v));
     if(v.pushT>0)v.pushT-=tdt;
     /* which way the indicators say: before a turn and through it, off a roundabout, and from lane to lane. Going on round one, nothing until the way off */
     {const j=v.next&&v.next.j,in_=j&&toEnd<j.a+18+v.speed*2.2?j:v.jp&&into<v.jp.b?v.jp:null;v.sig=in_&&in_.turn&&!(in_===j?v.next.e.r.cls==='roundabout'&&v.nx2&&v.nx2.e.r.cls==='roundabout':cls==='roundabout')?in_.turn:wide&&Math.abs(v.lt-v.lane)>.9?Math.sign(v.lt-v.lane):0;}
+    if(v.call)v.sig=1;
     /* lights, and giving way */
     if(v.ykN!==v.next)giveWay(v,node);v.red=false;
     if(node.sig&&toEnd<60){const a=armOf(node.sig,v.e,v.dir);if(a){const h=sigPhase(node.sig,a.grp),gap=toEnd-a.stop-v.halfLen-.6;if(h!==2&&gap>-1.5&&!(h===3&&gap<v.speed*1.1)){v.red=true;target=Math.min(target,gap<.6?0:Math.sqrt(7*gap));}}}
