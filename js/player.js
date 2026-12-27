@@ -2,7 +2,7 @@
 const P={pos:new THREE.Vector3(START.x,surfaceH(START.x,START.z),START.z),yaw:START.yaw,v:0,steer:0,lean:0,pitch:0,
   limiter:0,lastGear:1,foot:false,inside:null,fuel:100,warm:100,cash:120,rep:0,job:null,idx:-1,crashT:0,shake:0};
 for(let i=0;i<RN;i++)resetDrop(i,P.pos.x+20,P.pos.z,true);
-const W={hour:7.6,rain:0,rainT:0,wxTimer:90,light:0,horizon:false,lookLock:false,mute:false};
+const W={hour:7.6,rain:0,rainT:0,wxTimer:90,light:0,horizon:false,lookLock:true/* your head stays where you put it, on the bike, a horse, skis or the sled. C looks straight ahead again */,mute:false};
 const hot=self.claude?.hot;
 function snap(){return{cash:P.cash,rep:P.rep,fuel:P.fuel,hour:W.hour,x:P.pos.x,z:P.pos.z,yaw:P.yaw};}
 hot?.snapshot?.(snap);
@@ -41,10 +41,10 @@ addEventListener('keydown',e=>{
   if(POL.st==='ask'&&/^[1-3]$/.test(k))return;   /* that's an answer for the officer (police.js) */
   if(wearKey(k,e.repeat))return;
   if(k==='h'){W.horizon=!W.horizon;$('hz').textContent='Lean: '+(W.horizon?'locked':'on');toast(W.horizon?'Horizon locked':'Camera leans with the bike');}
-  if(k==='c'){W.lookLock=!W.lookLock;toast(W.lookLock?'Free look locked':'Free look returns to centre');}
+  if(k==='c'&&!e.repeat){lookYaw=lookPitch=0;HO.look=HO.lookP=0;if(typeof SK!=='undefined')SK.look=SK.lookP=0;if(typeof SLD!=='undefined')SLD.look=SLD.lookP=0;}
   if(k==='n'){W.mute=!W.mute;}
   if(k==='r'&&!e.repeat)ringRecovery();
-  if(k==='1'&&!e.repeat&&!phoneOpen){if(P.foot){if(radioNear()>.75&&!P.inside)radioHop();else toast('The radio\'s on the bike');}else{radio.dialOpen=!radio.dialOpen;radio.dirty=true;}}
+  if(k==='1'&&!e.repeat&&!phoneOpen){if(P.foot){if(HR.live)hrUse(HR.live);else if(radioNear()>.75&&!P.inside)radioHop();else toast('The radio\'s on the bike');}else{radio.dialOpen=!radio.dialOpen;radio.dirty=true;}}
   if(k==='m'&&!e.repeat)mapKey();
   if(k==='['||k===']'){VOL.radio=clamp(VOL.radio+(k===']'?.1:-.1),0,1);saveVol();$('vRadio').value=Math.round(VOL.radio*100);$('vRadioN').textContent=$('vRadio').value;toast('Radio volume '+Math.round(VOL.radio*100)+'%');}
   if(k==='tab'){e.preventDefault();setPhone(!phoneOpen);}

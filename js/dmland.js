@@ -103,8 +103,10 @@ dmLater(function*(){for(const r of DMROADS){if(r.cls==='bridge')continue;let i=0
 
 /* ---- 6. what grows ---- */
 Object.assign(TREE_MAKERS,{
-  olive(r,lo){const p=new Plant(),B=0x7d7262;p.wood([0,-.4,0],[.18,.9,.1],.34,.22,B,lo?4:7);if(!lo){p.wood([.05,.5,0],[-.35,1.5,.2],.2,.12,B,6);p.wood([.18,.85,.1],[.7,2,-.2],.17,.09,B,5);p.wood([.1,.9,.1],[-.1,2.1,-.6],.15,.08,B,5);}
-    const n=lo?2:6;for(let k=0;k<n;k++){const a=k*2.4+r(),q=lo?.45:k===0?0:1.1+r()*.45;p.clump(Math.cos(a)*q,k===0?3.5:2.55+r()*.9,Math.sin(a)*q,lo?1.8:1.15+r()*.35,lo?1.35:.85+r()*.25,lo?1.8:1.15+r()*.35,k%2?0x87966e:0x9aa883,lo||k>2?0:1,r,1.2,4.5);}return p;},
+  olive(r,lo){const p=new Plant(),B=0x7d7262,n=lo?2:6,L=[];for(let k=0;k<n;k++){const a=k*2.4+r(),q=lo?.45:k===0?0:1.1+r()*.45;L.push([Math.cos(a)*q,k===0?3.3:2.5+r()*.8,Math.sin(a)*q,lo?1.8:1.15+r()*.35,lo?1.35:.85+r()*.25]);}
+    /* a trunk that forks low, and a limb that goes all the way up into each bit of leaf */
+    p.wood([0,-.4,0],[.18,.9,.1],.34,.22,B,lo?4:7);if(lo)p.wood([.18,.85,.1],[0,2.4,0],.18,.10,B,4);else L.forEach(([x,y,z,,h],k)=>{const m=[lerp(.16,x,.52)+(r()-.5)*.16,lerp(.8,y-h*.45,.50),lerp(.09,z,.52)+(r()-.5)*.16],w=k?.13:.17;p.wood([.16,.76,.09],m,w,w*.72,B,6);p.wood([m[0],m[1]-.03,m[2]],[x*.92,y-h*.30,z*.92],w*.74,w*.40,B,5);});
+    L.forEach(([x,y,z,w,h],k)=>p.clump(x,y,z,w,h,w,k%2?0x87966e:0x9aa883,lo||k>2?0:1,r,1.2,4.5));return p;},
   cypress(r,lo){const p=new Plant(),n=lo?2:7;p.wood([0,-.4,0],[0,1.2,0],.16,.14,0x5d4c3a,4);for(let k=0;k<n;k++){const t=k/(n-1||1),w=lo?1.0:(1.12*Math.sin(Math.PI*(.24+.70*t))+.10);p.clump((r()-.5)*.12,lo?3.6+k*5:1.6+t*9.6,(r()-.5)*.12,w,lo?3.7:1.7,w,k%2?0x33502f:0x3b5a34,lo?0:1,r,.2,12.5);}return p;},
   upine(r,lo){const p=new Plant(),lx=(r()-.5)*1.6,lz=(r()-.5)*1.6,B=0x86604a;p.wood([0,-.4,0],[lx*.5,5,lz*.5],.30,.24,B,lo?4:7);p.wood([lx*.5,5,lz*.5],[lx,9.2,lz],.24,.16,B,lo?4:6);if(!lo)for(let k=0;k<6;k++){const a=k*1.05+r()*.4;p.wood([lx*.9,8,lz*.9],[lx+Math.cos(a)*2.7,10.3+r()*.4,lz+Math.sin(a)*2.7],.10,.05,B,4);}
     const n=lo?1:9;for(let k=0;k<n;k++){const a=k*2.4+r(),q=lo||k===0?0:2.0+r()*1.5;p.clump(lx+Math.cos(a)*q,lo?11:k===0?11.5:10.7+r()*.5,lz+Math.sin(a)*q,lo?4.4:1.9+r()*.4,lo?1.25:.80,lo?4.4:1.9+r()*.4,k%2?0x476336:0x55713c,lo?0:1,r,9.4,12.6);}return p;},

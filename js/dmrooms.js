@@ -55,7 +55,7 @@ function*dmRaise(k,plan,o){o=o||{};const s=DMHOUSE[k];HPLANS._s=null;const pl=pl
   for(let i=0;i<B.levels.length;i++){if(B.stairs)HPLANS._s=B.stairs;const L=B.levels[i],f=L.furnish;let bb=null;L.furnish=f?(b,...a)=>{bb=b;return f(b,...a);}:null;yield*buildLevelG(B,i);if(bb)for(const d of bb.shuts||[])dmHangShut(B,i,d);if(L.ext)L.ext.material=dmMat;L.inner.visible=false;if(L.glass)L.glass.visible=false;yield;}
   /* the outside */
   const lampWas=HX.lamps,solWas=HX.solid;Object.assign(HX,{lamps:[],solid:[],drive:null,path:null,gate:null,yard:null,sale:null,plate:null,steps:null,deck:null,yc:0});
-  const p=new GB(true),f=new DmLeaf();p.m=f.m=null;pl.outside(p,B,f);const h={...HX};HX.lamps=lampWas;HX.solid=solWas;yield;
+  const p=new GB(true),f=new DmLeaf();p.m=f.m=null;DMPLW.w=B.levels[0].walls;pl.outside(p,B,f);DMPLW.w=null;const h={...HX};HX.lamps=lampWas;HX.solid=solWas;yield;
   const m=new THREE.Mesh(p.build(),dmMat);m.castShadow=m.receiveShadow=true;B.g.add(m);B.ext=m;if(f.k){f.mark(0);const q=new THREE.Mesh(f.build(),floraMat);q.castShadow=GFX.q>=2;B.g.add(q);}
   if(h.lamps.length){const q=new GB();for(const[x,y,z]of h.lamps)q.cbox(x,y,z,.1,.16,.1,0xffffff,true);B.g.add(new THREE.Mesh(q.build(),lampHeadMat));for(const[x,y,z]of h.lamps){if(y>3.4)continue;const w=new THREE.Mesh(new THREE.PlaneGeometry(6,6),poolMat);w.rotation.x=-Math.PI/2;w.position.set(x,.09,z+.6);w.renderOrder=2;B.g.add(w);POOLS.add(w);}}
   const rot=B.g.rotation.y,R=([x0,x1,z0,z1,low])=>{const[x,z]=toWorld(B,(x0+x1)/2,(z0+z1)/2);low?addRect(x,z,(x1-x0)/2,(z1-z0)/2,rot,B.y-3,B.y+HOPOVER+.05):addRect(x,z,(x1-x0)/2,(z1-z0)/2,rot);};

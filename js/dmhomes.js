@@ -14,7 +14,11 @@ function dmPort(p,x0,x1,z0,z1,o){o=o||{};const h=o.h||2.55,wc=o.c||0xe4d2a8,S=HX
 const dmHomeLamp=(p,x,y,z,s)=>{p.box(x-.03,y+.10,z,x+.03,y+.14,z+(s||1)*.22,0x2a2620,true);p.tube([x,y-.10,z+(s||1)*.20],[x,y+.08,z+(s||1)*.20],.06,.09,6,0x2a2620);p.tube([x,y+.08,z+(s||1)*.20],[x,y+.18,z+(s||1)*.20],.12,.02,6,0x2a2620);HX.lamps.push([x,y-.02,z+(s||1)*.20]);};
 
 /* the foot of the walls: a course of stone round the outside, broken for the doors in the front */
-function dmPlinth(p,x0,x1,z0,z1,h,c,gaps,k){const Q=(a,b,d,e)=>DMK.box(p,a,-.7,d,b,h,e,c,k||6,.4);let u=x0-.05;for(const[a,b]of(gaps||[]).slice().sort((p,q)=>p[0]-q[0])){Q(u,a,z1,z1+.05);u=b;}Q(u,x1+.05,z1,z1+.05);Q(x0-.05,x1+.05,z0-.05,z0);Q(x0-.05,x0,z0,z1);Q(x1,x1+.05,z0,z1);DMK.box(p,x0+.02,-.8,z0+.02,x1-.02,-.02,z1-.02,c);}
+/* it stops at every doorway, whichever side it's on: the walls that are going up say where those are (dmRaise in js/dmrooms.js) */
+const DMPLW={w:null};
+function dmPlinth(p,x0,x1,z0,z1,h,c,gaps,k){const Q=(a,b,d,e)=>b-a>.01&&e-d>.01&&DMK.box(p,a,-.7,d,b,h,e,c,k||6,.4),D=(ax,out)=>(DMPLW.w||[]).filter(w=>w.ax===ax&&w.out===out).flatMap(w=>(w.h||[]).filter(q=>q.k!=='win'&&!(q.y0>.1)).map(q=>[q.a-.1,q.b+.1])),
+    run=(a,b,G,f)=>{let u=a;for(const[s,e]of G.sort((q,r)=>q[0]-r[0])){if(s>u)f(u,s);u=Math.max(u,e);}if(b>u)f(u,b);};
+  run(x0-.05,x1+.05,[...(gaps||[]),...D('x',1)],(a,b)=>Q(a,b,z1,z1+.05));run(x0-.05,x1+.05,D('x',-1),(a,b)=>Q(a,b,z0-.05,z0));run(z0,z1,D('z',-1),(a,b)=>Q(x0-.05,x0,a,b));run(z0,z1,D('z',1),(a,b)=>Q(x1,x1+.05,a,b));DMK.box(p,x0+.02,-.8,z0+.02,x1-.02,-.02,z1-.02,c);}
 /* ---- Maestro Biagio's, under the Boathouse Flat: a real workshop, off the promenade ---- */
 const DMBIA={day:-1,n:0};
 const dmBiagio=()=>openMenu('Maestro Biagio',[

@@ -16,7 +16,8 @@ const DOGBUILD={
   lurcher:{size:1.10,leg:1.08,body:1.06,girth:.80,ruff:.70,nose:1.22,ear:.25,fur:.012,tail:'whip',bush:.42},
   terrier:{size:.70,leg:.88,body:.96,girth:.98,ruff:.98,nose:.92,ear:.45,fur:.030,tail:'curl',bush:.7},
   staffy:{size:.84,leg:.90,body:.98,girth:1.16,ruff:.92,nose:.74,ear:.30,fur:.005,tail:'whip',bush:.5},
-  shepherd:{size:1.06,leg:1,body:1.05,girth:.98,ruff:1,nose:1.1,ear:1.12,fur:.022,tail:'sabre',bush:1}};
+  shepherd:{size:1.06,leg:1,body:1.05,girth:.98,ruff:1,nose:1.1,ear:1.12,fur:.022,tail:'sabre',bush:1},
+  bankhar:{size:1.24,leg:.98,body:1.04,girth:1.20,ruff:1.34,nose:.94,ear:.10,fur:.046,tail:'curl',bush:1.25}};
 /* ---- coats. top: the saddle, mid: where it meets the pale, low: chest, legs and face. mask: how much of the face is dark (0 to 1) */
 const DOGCOATS={
   black:{top:[.075,.075,.085],mid:[.24,.235,.24],low:[.80,.80,.79],mask:.62},
@@ -30,7 +31,8 @@ const DOGCOATS={
   brindle:{top:[.33,.24,.155],mid:[.36,.265,.175],low:[.42,.32,.22],mask:1,stripe:.55,bib:1},
   wire:{top:[.50,.36,.21],mid:[.58,.45,.29],low:[.70,.60,.45],mask:.6,rough:1},
   blue:{top:[.27,.285,.31],mid:[.28,.295,.32],low:[.32,.335,.355],mask:1,bib:1},
-  tan:{top:[.09,.078,.07],mid:[.42,.265,.14],low:[.60,.42,.25],mask:.9,saddle:1}};
+  tan:{top:[.09,.078,.07],mid:[.42,.265,.14],low:[.60,.42,.25],mask:.9,saddle:1},
+  bankhar:{top:[.055,.05,.05],mid:[.085,.072,.065],low:[.56,.36,.19],mask:.86,bib:1}};
 const DOGEYES={ice:[.42,.66,.86],brown:[.26,.13,.055],amber:[.62,.38,.10],green:[.42,.48,.26],dark:[.13,.07,.04]};
 
 /* ================= the skeleton, stood square, nose along -z, paws at y=0 ================= */

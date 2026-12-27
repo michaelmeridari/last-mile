@@ -27,7 +27,18 @@ const HORSES=[
   {id:'horse-8',at:'alp',name:'Fondue',kind:'haf',pad:0x3a5a34,say:'Round, warm and slow to get going. Lovely once it has',top:.80,acc:.75,stop:1.2,turn:1.05,wind:1.8,jump:.92,easy:1,
     c:{c:[.245,.112,.048],c2:[.38,.22,.11],shine:.7,pt:[.15,.08,.05],mane:[.92,.83,.64],mane2:[.70,.56,.37],face:2,fw:.034,fl:.62,muz:.6,seed:18,low:1.02}},
   {id:'horse-9',at:'alp',name:'Enzian',kind:'haf',pad:0x5a3a7a,say:'The smallest and the neatest. Aware of it',top:.88,acc:1.1,stop:1.1,turn:1.38,wind:1.4,jump:1.05,proud:1,
-    c:{c:[.375,.205,.090],c2:[.55,.37,.20],shine:.85,pt:[.22,.12,.07],mane:[.98,.91,.74],mane2:[.82,.70,.50],sock:[.16,.18,.2,.2],face:1,muz:.5,seed:21,low:1.0,size:.96}}];
+    c:{c:[.375,.205,.090],c2:[.55,.37,.20],shine:.85,pt:[.22,.12,.07],mane:[.98,.91,.74],mane2:[.82,.70,.50],sock:[.16,.18,.2,.2],face:1,muz:.5,seed:21,low:1.0,size:.96}},
+  /* the ones by the yurt in Altanuur (js/am/alyurt.js). Nobody's horses: small, thick in the neck, dressed for any weather, and they don't live anywhere */
+  {id:'horse-10',at:'yurt',name:'Thistle',kind:'pony',pad:0xb8442c,say:'Pale gold, black mane, a stripe down the back. Decides where everybody\'s going',top:.90,acc:1.05,stop:1.05,turn:1.3,wind:2,jump:1,proud:1,
+    c:{c:[.60,.47,.27],c2:[.72,.61,.40],pt:[.07,.05,.04],points:.7,mane:[.05,.04,.035],mane2:[.16,.12,.09],dun:1,seed:31,low:1.0}},
+  {id:'horse-11',at:'yurt',name:'Smoke',kind:'pony',pad:0x2f5fa0,say:'Grey, and not always there when you look twice',top:.94,acc:1.2,stop:.95,turn:1.35,wind:1.9,jump:1.08,
+    c:{c:[.40,.40,.415],c2:[.55,.55,.55],pt:[.09,.09,.10],points:.8,dapple:1,mane:[.12,.12,.13],mane2:[.34,.34,.35],seed:34,low:.98}},
+  {id:'horse-12',at:'yurt',name:'Argument',kind:'pony',pad:0xd09a2c,say:'Red, quick, and has a different idea',top:1.0,acc:1.4,stop:.75,turn:1.1,wind:1.7,jump:1.1,keen:1,
+    c:{c:[.42,.17,.06],c2:[.54,.28,.12],pt:[.14,.07,.04],mane:[.30,.13,.05],mane2:[.46,.25,.11],face:2,fw:.020,fl:.58,sock:[0,0,.22,.20],seed:37,low:.97}},
+  {id:'horse-13',at:'yurt',name:'Button',kind:'pony',pad:0x3f8f86,say:'Patched like a quilt. Will walk to the end of the world, but not trot',top:.80,acc:.75,stop:1.25,turn:1.15,wind:2.2,jump:.92,easy:1,
+    c:{c:[.25,.13,.065],c2:[.34,.20,.11],pt:[.06,.045,.04],patch:.56,ps:1.7,mane:[.07,.05,.045],mane2:[.72,.66,.56],sock:[.32,.32,.32,.32],face:1,seed:41,low:1.02}},
+  {id:'horse-14',at:'yurt',name:'Moth',kind:'pony',pad:0x7a3a6a,say:'Cream all over. Follows you about, a little way off, and then not so far off',top:.86,acc:1,stop:1.15,turn:1.4,wind:1.8,jump:1,snack:1,
+    c:{c:[.74,.67,.54],c2:[.80,.75,.64],pt:[.42,.35,.28],mane:[.84,.79,.68],mane2:[.68,.60,.47],seed:44,low:.96}}];
 const horseName=i=>petName(HORSES[i].id,HORSES[i].name);
 /* HO: you. me which horse you're on (-1 none), fav your favourite (chosen: whether you chose), carrots in your pocket */
 const HO={me:-1,fav:0,chosen:false,carrots:0,gt:0,st:0,held:0,shold:0,look:0,lookP:0,lookT:0,sy:0,sp:0,fx:0,fz:0,t:0,ja:0,jq:0,jv:0,tired:0,lead:0,leadT:0,off:false,hudT:0,on:false,kind:'grass',far:0,nag:0,v:0,cy:0,near:false,sig:'',lone:0,eager:0,left:-1,rein:0,refuse:0};
@@ -41,7 +52,10 @@ const HSITE={haw:{k:'haw',F:HY,name:'Hawthorn Stables',yaw:HY?HY.rot:0,pad:HY&&H
       if(to==='tied')L.push([5.2,37],[2.6,36.4],this.tied);else if(to==='stall')L.push([b.x,b.z-4.2],[b.x,b.z-1.6],[b.x,b.z+2.6]);else L.push([-13,33],[-17.5,33],[-24,33],[-30,36]);return L;}},
   alp:{k:'alp',F:AF.ok?AF:null,name:'Obertrab',yaw:AF.rot+Math.PI,pad:AF.pad,ring:[45,-8],tied:[-3.4,-10.3],box:n=>[2.1+n*3.6,-15.0],flat:(x,z)=>AF.ok&&AF.inR(x,z,AF.yard,0)?surfaceH(x,z):null,out:[21.5,-4.3,Math.PI/2],block:[-2.25,-10.2],tack:[16.6,-13.2],carrots:[14.6,-13.0],key:'lm-horse-alp',T:AF.T,box0:[-12,24,-16,2],
     home(u,v,in_,to,n){const L=[],x=this.box(n)[0];if(!in_){if(v<-12)L.push([22.5,-28],[22.5,-12],[20,-8]);else L.push([-24,14.5],[-4,8]);}
-      if(to==='tied')L.push([-3.6,-4],this.tied);else if(to==='stall')L.push([x,-9],[x,-12.4],[x,-15.2]);else L.push([20,-4.3],[26,-4.3],[34,-5],[38,-3]);return L;}}};
+      if(to==='tied')L.push([-3.6,-4],this.tied);else if(to==='stall')L.push([x,-9],[x,-12.4],[x,-15.2]);else L.push([20,-4.3],[26,-4.3],[34,-5],[38,-3]);return L;}},
+  /* wild: there's no stall and no fence. pad: how far they wander; ring, rr: the yurt, which they go round; tied, block: the hitching line and the stone beside it */
+  yurt:{k:'yurt',wild:true,F:AY.lane?AY:null,name:'The wild ones',yaw:Math.PI/2,pad:[-46,50,-44,40],ring:[0,1.5],rr:8.6,tied:[11.6,5.2],box:n=>[18+n*3,-14],flat:()=>null,out:[14,6,0],block:[11.9,6.75],tack:[14.6,4.0],carrots:[8.4,8.2],key:'lm-horse-yurt',T:AY.T,box0:[-12,20,-12,16],
+    home(u,v,in_,to,n){return to==='tied'?[[u>9?16:5,12],[13.5,8],this.tied]:[[Math.sign(u||1)*(13+n*4),10+n*3]];}}};
 for(const k in HSITE){const S=HSITE[k];S.H=HSS.filter(q=>(q.d.at||'haw')===k);S.H.forEach((q,n)=>{q.S=S;q.n=n;});S.fav=S.H[0].i;S.chosen=false;S.W=(a,b)=>S.F.W(a,b);S.L=(x,z)=>S.F.L(x,z);S.TW=()=>S.F.W(...S.tied);S.kinds=[...new Set(S.H.map(q=>q.d.kind))];S.made=S.set=false;
   try{const f=localStorage.getItem(S.key),q=S.H.find(q=>q.d.id===f);if(q){S.fav=q.i;S.chosen=true;}}catch(_){}}
 const HSL=Object.values(HSITE).filter(S=>S.F);
@@ -60,7 +74,7 @@ function horseBar(x,z,y,hop,R){const c=collideWorld(x,z,R||.42,y+(hop||0));if(c.
   if(railDist(x,z)<4.5){const r=roadAt(x,z,y);if(!(r&&r.on))return'rail';}return'';}
 /* low enough to jump: solid at your feet and clear over the top */
 const horseHop=(x,z,y)=>!!collideWorld(x,z,.30,y+.05).hit&&!collideWorld(x,z,.30,y+.62).hit&&!skHitTree(x,z,.3);
-function horseFloor(x,z,y){if(landOf(x,z)==='norvale'){const r=roadAt(x,z,y);return r&&r.on&&r.r.cls!=='lane'?'road':'snow';}const f=hyFlat(x,z);if(f!==null)return'sand';const n=HTK.near(x,z);if(n&&n.d<HTK.wide(n.s)+.2){const r=roadAt(x,z,y);if(!(r&&r.d<r.r.half))return'sand';}const r=roadAt(x,z,y);if(r&&r.on||courtAt&&courtAt(x,z))return'road';return'grass';}
+function horseFloor(x,z,y){if(landOf(x,z)==='norvale'){const r=roadAt(x,z,y);return r&&r.on&&r.r.cls!=='lane'?'road':'snow';}const f=hyFlat(x,z);if(f!==null)return'sand';const n=HTK.near(x,z);if(n&&n.d<HTK.wide(n.s)+.2){const r=roadAt(x,z,y);if(!(r&&r.d<r.r.half))return'sand';}const r=roadAt(x,z,y);if(r&&r.on&&r.r.cls!=='algrass'||courtAt&&courtAt(x,z))return'road';return'grass';}
 /* ================= sounds made from nothing =================
    There are no recordings of a horse yet, so these are worked out here: thumps, clicks and filtered breath, a few takes of
    each, put in SFX under the names a recording would have. If one is ever made, loadClips() puts it in the same place. */
@@ -91,7 +105,7 @@ function hoofSound(q,kind,mine,v){const[n,f,k]=HNAMES[kind],own=!!SFX[n],vol=(ow
 /* ================= standing them up ================= */
 const horseTaken=i=>{for(const m of COOP.mates.values())if(m.s.ho&&m.s.ho.i===i&&awake(m.s))return m;return null;};
 /* where each belongs when nobody has it: your favourite tied up saddled by the block, one or two in their boxes, the rest out at grass; all in at night */
-function horsePost(i){const n=W.hour>20.6||W.hour<6.2;if(i===HSS[i].S.fav)return'tied';return n?'stall':HSS[i].d.snack||(HSS[i].n+Math.floor(W.day||0))%5<3?'paddock':'stall';}
+function horsePost(i){if(HSS[i].S.wild)return HSS[i].S.chosen&&i===HSS[i].S.fav?'tied':'paddock';const n=W.hour>20.6||W.hour<6.2;if(i===HSS[i].S.fav)return'tied';return n?'stall':HSS[i].d.snack||(HSS[i].n+Math.floor(W.day||0))%5<3?'paddock':'stall';}
 function horseSettle(q){const S=q.S,HYL=S.W,m=q.mode=horsePost(q.i);q.v=0;q.g=0;q.graze=0;q.way=null;q.own=null;q.ja=0;q.left=0;q.st=0;
   if(m==='tied'){[q.x,q.z]=S.TW();q.yaw=S.yaw;}
   else if(m==='stall'){[q.x,q.z]=HYL(...S.box(q.n));q.yaw=S.yaw;}
@@ -121,8 +135,8 @@ function horseIdle(q,dt,folk,near){const S=q.S,HYL=S.W,o=q.H.o,T=FX.time.value;q
   if(q.mode==='paddock'){const p=S.pad,[u,v]=S.L(q.x,q.z);
     /* somebody at the fence: over to see if they've brought anything */
     if(f&&fd<8.5&&q.shy!==1){const[a,b]=S.L(f[0],f[1]),ta=clamp(a,p[0]+1.5,p[1]-1.5),tb=clamp(b,p[2]+1.5,p[3]-1.5),out=a<p[0]||a>p[1]||b<p[2]||b>p[3],[x,z]=HYL(ta,tb),l=Math.hypot(x-q.x,z-q.z);if(HSS.some(h=>h!==q&&h.mode==='paddock'&&Math.hypot(h.x-x,h.z-z)<1.5&&Math.hypot(h.x-x,h.z-z)<l)){lk=f;}else if(out&&l>.7)horseGo(q,x,z,1.5,dt,true);else if(!out&&fd>2.6)horseGo(q,f[0],f[1],1.4,dt,true);else _hturn(q,Math.atan2(-(f[0]-q.x),-(f[1]-q.z)),fd>1.5?dt*1.2:0);lk=f;q.t=Math.max(q.t,2);}
-    else{if(q.t<0){const r=Math.random();q.t=r<.62?14+Math.random()*22:5+Math.random()*7;q.gz=r<.75;if(r<.75||r>.9){const a=Math.random()*6.28,l=r>.95?26:3+Math.random()*7,[x,z]=[u+Math.cos(a)*l,v+Math.sin(a)*l];let X=clamp(x,p[0]+2,p[1]-2),Z=clamp(z,p[2]+2,p[3]-2);const g=S.ring;if(Math.hypot(X-g[0],Z-g[1])<2.6){X=g[0]+3;}[q.tx,q.tz]=HYL(X,Z);q.go=r>.95?3.6:.9;q.moving=true;}}
-      if(q.moving){const g=HYL(...S.ring);if(Math.hypot(q.x-g[0],q.z-g[1])<2.3&&!q.dodge)q.dodge=1;if(horseGo(q,q.tx,q.tz,q.go,dt,true)||q.t<0)q.moving=false;const[a,b]=S.L(q.x,q.z),dx=a-S.ring[0],dz=b-S.ring[1],l=Math.hypot(dx,dz);if(l<2.2){const[x,z]=HYL(S.ring[0]+dx/l*2.2,S.ring[1]+dz/l*2.2);q.x=x;q.z=z;}}
+    else{if(q.t<0){const r=Math.random();q.t=r<.62?14+Math.random()*22:5+Math.random()*7;q.gz=r<.75;if(r<.75||r>.9){const a=Math.random()*6.28,l=r>.95?26:3+Math.random()*7,[x,z]=[u+Math.cos(a)*l,v+Math.sin(a)*l];let X=clamp(x,p[0]+2,p[1]-2),Z=clamp(z,p[2]+2,p[3]-2);const g=S.ring;{const R=S.rr||2.3,l=Math.hypot(X-g[0],Z-g[1]);if(l<R+.4){if(S.rr){const k=(R+2)/(l||1);X=g[0]+(X-g[0]||1)*k;Z=g[1]+(Z-g[1])*k;}else X=g[0]+3;}}[q.tx,q.tz]=HYL(X,Z);q.go=r>.95?3.6:.9;q.moving=true;}}
+      if(q.moving){const g=HYL(...S.ring);if(Math.hypot(q.x-g[0],q.z-g[1])<(S.rr||2.3)&&!q.dodge)q.dodge=1;if(horseGo(q,q.tx,q.tz,q.go,dt,true)||q.t<0)q.moving=false;const[a,b]=S.L(q.x,q.z),dx=a-S.ring[0],dz=b-S.ring[1],l=Math.hypot(dx,dz);const R=S.rr||2.2;if(l<R){const[x,z]=HYL(S.ring[0]+dx/l*R,S.ring[1]+dz/l*R);q.x=x;q.z=z;}}
       gz=q.gz&&(!q.moving||q.go<1)?1:0;
       for(const h of S.H)if(h!==q&&h.mode==='paddock'){const dx=q.x-h.x,dz=q.z-h.z,l=Math.hypot(dx,dz);if(l<2.3&&l>.01){const[a,b]=S.L(q.x+dx/l*dt*.7,q.z+dz/l*dt*.7);if(a>p[0]+1.5&&a<p[1]-1.5&&b>p[2]+1.5&&b<p[3]-1.5)[q.x,q.z]=HYL(a,b);}}}}
   else if(q.mode==='out'){if(!P.inside)q.left+=dt;const d=HO.me<0&&P.foot?Math.hypot(FT.x-q.x,FT.z-q.z):99;gz=horseFloor(q.x,q.z,q.y)==='grass'&&d>3?1:0;if(f&&fd<6)lk=f;
@@ -171,10 +185,11 @@ function horseMount(i,side,at){const w=horseBusy(),q=HSS[i],m=horseTaken(i);if(w
   if(HO.left>=0&&HO.left!==i&&HSS[HO.left].mode==='out')HSS[HO.left].left=999;
   HO.me=i;HO.left=-1;q.mode='me';q.own='me';q.tack=true;q.want=q.v=0;q.graze=0;q.way=null;q.spin=0;q.rest=0;q.air=false;q.gyT=undefined;Object.assign(HO,{gt:0,st:0,held:0,shold:0,look:0,lookP:0,lookT:0,ja:0,jq:0,off:false,t:0,lead:0,tired:Math.min(HO.tired,.5),eager:0,far:0,refuse:0,sf:null,esc:undefined,slow:0,cap:99,bar:'',ast:0,lt:0});
   HO.from=at?null:[FT.x,(FT.y||0)+1.65,FT.z,Math.atan2(Math.sin(FT.yaw-q.yaw),Math.cos(FT.yaw-q.yaw)),FT.pitch];HO.cy=0;FT.x=HO.fx=q.x;FT.z=HO.fz=q.z;FT.y=q.y;FT.yaw=HO.sy=q.yaw;FT.pitch=HO.sp=0;FT.hop=0;sfx('horse-mount',.7);if(!SFX['horse-mount'])sfx('step-wood',.35);
+  if(q.S.wild){if(!told('horsewild'))tell('dispatch',['Is that one of the wild ones? And it let you? {w} for more, {s} for less, {a} and {d} to steer, Space to jump. Nobody\'s taught them any of that. They just seem to know.','{e} gets you off. Leave it anywhere. It\'ll go back to the others when it feels like it, which is how it does everything.']);told('horse');return true;}
   if(q.S.k==='alp'){if(!told('horsealp'))tell('dispatch',['You\'re on a Haflinger! {w} for more, {s} for less, {a} and {d} to steer, Space to jump. They\'re built like a small wardrobe and about as easy to upset.','{e} gets you off. Leave them where you like, they know the way home and they know when supper is. The forest ride starts under the blue gate, past the barn.']);told('horse');return true;}
   if(!told('horse'))tell('dispatch',['Is that you on a horse? Good for you. {w} asks for more: walk, trot, canter, gallop. {s} asks for less. {a} and {d} steer, and Space jumps. They\'ll pick the right moment, so ask early.','{e} gets you off again, wherever you like. Leave them anywhere, they know their own way home. There\'s a sandy track through the woods, start under the white gate.']);return true;}
 /* from the block or the book: that one, saddled, by the mounting block */
-function horseBring(i){const m=horseTaken(i);if(m){toast(m.name+' has '+horseName(i)+' out');return;}const w=horseBusy();if(w){toast(w);return;}closeBoard();blackout(()=>{const q=HSS[i],S=q.S;if(!q.H||!P.foot||P.inside)return;for(const h of S.H)if(h!==q&&(h.mode==='tied'||h.mode==='out'&&Math.hypot(...((p)=>[h.x-p[0],h.z-p[1]])(S.TW()))<3)&&h.mode!=='mate'){h.mode='stall';[h.x,h.z]=S.W(...S.box(h.n));h.yaw=S.yaw;h.tack=false;h.way=null;}
+function horseBring(i){const m=horseTaken(i);if(m){toast(m.name+' has '+horseName(i)+' out');return;}const w=horseBusy();if(w){toast(w);return;}closeBoard();blackout(()=>{const q=HSS[i],S=q.S;if(!q.H||!P.foot||P.inside)return;for(const h of S.H)if(h!==q&&(h.mode==='tied'||h.mode==='out'&&Math.hypot(...((p)=>[h.x-p[0],h.z-p[1]])(S.TW()))<3)&&h.mode!=='mate'){h.mode=S.wild?'paddock':'stall';[h.x,h.z]=S.W(...S.box(h.n));h.yaw=S.yaw;h.tack=false;h.way=null;if(S.wild){h.y=horseY(h.x,h.z);h.tx=h.x;h.tz=h.z;h.t=3;}}
     [q.x,q.z]=S.TW();q.yaw=S.yaw;q.y=horseY(q.x,q.z);horseMount(i,-1,true);});}
 function horseDismount(quick){const i=HO.me;if(i<0)return;const q=HSS[i],sc=q.H?q.H.scale:1;HO.me=-1;HO.off=false;HO.ja=0;q.ja=0;q.air=false;q.v=0;q.gi=0;q.want=0;q.mode='out';q.left=0;q.own='me';HO.left=i;q.roll=q.pitch=0;q.nk=q.hd=0;if(typeof hrunOver==='function')hrunOver();
   if(MYSELF)horseGearOff(MYSELF.walk);leanG.rotation.x=leanG.rotation.z=0;
@@ -187,8 +202,8 @@ function horseB(){if(HO.me<0)return false;if(HO.ja>0)return true;const q=HSS[HO.
 /* ================= the book: who to ride, whose favourite, what they're called ================= */
 function horseBook(){const w=horseBusy();if(w){toast(w);return;}const S=horseSite();openMenu(S.name==='Obertrab'?'Obertrab Stables':S.name,S.H.map(({d,i})=>{const m=horseTaken(i);return{label:horseName(i)+(HSS[i].S.chosen&&HSS[i].S.fav===i?'  \u2665':''),sub:m?'Out with '+m.name:d.say,price:HSS[i].S.chosen&&HSS[i].S.fav===i?'Your favourite':'',act:()=>horseCard(i)};}));}
 function horseCard(i){const m=horseTaken(i),fav=HSS[i].S.chosen&&HSS[i].S.fav===i;openMenu(horseName(i),[{label:'Ride '+horseName(i),sub:m?m.name+' has this one out':HORSES[i].say,off:!!m,why:'Back soon',act:()=>horseBring(i)},
-    {label:fav?'Your favourite':'Make '+horseName(i)+' your favourite',sub:fav?'Saddled and waiting whenever you come':'They\'ll be saddled and waiting whenever you come',off:fav,why:'Already is',act:()=>{horseFav(i);horseCard(i);}},
-    {label:'Change the name',sub:'Whatever you like, and you can change it again',act:()=>askName('What should we call '+(HORSES[i].kind==='pony'?'this pony':'this horse')+'?',horseName(i),v=>{petRename(HORSES[i].id,v);HO.sig='';note(HSS[i].S.name,v?horseName(i)+' it is. It\'s on the door already':'Back to '+horseName(i));})},
+    {label:fav?'Your favourite':'Make '+horseName(i)+' your favourite',sub:fav?HSS[i].S.wild?'Usually hanging about by the line':'Saddled and waiting whenever you come':'They\'ll be saddled and waiting whenever you come',off:fav,why:'Already is',act:()=>{horseFav(i);horseCard(i);}},
+    {label:'Change the name',sub:'Whatever you like, and you can change it again',act:()=>askName('What should we call '+(HORSES[i].kind==='pony'?'this pony':'this horse')+'?',horseName(i),v=>{petRename(HORSES[i].id,v);HO.sig='';note(HSS[i].S.name,v?horseName(i)+(HSS[i].S.wild?' it is. An ear went round':' it is. It\'s on the door already'):'Back to '+horseName(i));})},
     {label:'Back',sub:'See the others',act:horseBook}]);}
 function horseFav(i){const S=HSS[i].S,was=S.fav;S.fav=i;S.chosen=true;HO.sig='';try{localStorage.setItem(S.key,HORSES[i].id);}catch(_){}
   for(const k of new Set([was,i])){const q=HSS[k];if(!['me','mate','out'].includes(q.mode)&&q.H)horseSettle(q);}sfx('horse-snort',.5);note(HSS[i].S.name,horseName(i)+' will be saddled and waiting whenever you come');}
@@ -316,7 +331,7 @@ function horseTouch(q,T,u,s,A){const H=q.H;if(!H||q.rider||q.mode==='me')return 
   if(A.o){const lz=(A.x-q.x)*Math.sin(q.yaw)+(A.z-q.z)*Math.cos(q.yaw);const lx=(A.x-q.x)*Math.cos(q.yaw)-(A.z-q.z)*Math.sin(q.yaw);if(A.face===undefined)A.face=Math.abs(lx)<.58&&lz<-.9*H.scale*B.o.len;}
   const L=q.fd?B.touch.nose:A.face?B.touch.face:B.touch.neck,k=Math.min(L.length-1.001,u*(L.length-1)),i=Math.max(0,Math.floor(k)),f=clamp(k-i,0,1),side=L===B.touch.neck?s:1,at=(o,P_,N)=>{P_.set(o.p[0]*side,o.p[1],o.p[2]).applyMatrix4(H.b[o.b].matrixWorld);N.set(o.n[0]*side,o.n[1],o.n[2]).transformDirection(H.b[o.b].matrixWorld);};
   if(A.o)H.g.updateMatrixWorld(true);at(L[i],T.p,T.n);if(L[i+1]){at(L[i+1],_hTq,_hTn);T.p.lerp(_hTq,f);T.n.lerp(_hTn,f).normalize();}if(q.fd){T.p.y-=.015;T.n.set(0,-1,0);}}
-const HBOOK=['The bay horse','The dapple grey','The chestnut','The piebald cob','The Highland pony','The steady Haflinger','The golden Haflinger','The round Haflinger','The small Haflinger'],HLINES=['Leans into your hand and breathes out','Snuffles your sleeve for a carrot','Ears forward. You\'re all right, you are','Warm, and smells of hay and Sunday mornings','Rests a chin on your shoulder. It weighs more than you\'d think','Lower lip gone slack. That\'s the spot','Blows down your collar, to see what you\'re made of'];
+const HBOOK=['The bay horse','The dapple grey','The chestnut','The piebald cob','The Highland pony','The steady Haflinger','The golden Haflinger','The round Haflinger','The small Haflinger','The pale one by the yurt','The grey one by the yurt','The red one by the yurt','The patched one by the yurt','The cream one by the yurt'],HLINES=['Leans into your hand and breathes out','Snuffles your sleeve for a carrot','Ears forward. You\'re all right, you are','Warm, and smells of hay and Sunday mornings','Rests a chin on your shoulder. It weighs more than you\'d think','Lower lip gone slack. That\'s the spot','Blows down your collar, to see what you\'re made of'];
 for(const q of HSS){const own=[q.d.keen?['Can\'t stand still, but would like you to carry on','One eye on the track the whole time']:q.d.easy?['Asleep. Definitely asleep. Still enjoying it','Shifts a hoof the size of a dinner plate, very politely']:q.d.snack?['Goes straight for your pocket','Has already checked whether you shut the gate']:q.d.proud?['Allows it. Holds still for the other side as well','Knows exactly which side the light is better']:['Eyes half shut. Could do this all day','Nods, as if you\'d said something sensible']].flat(),L=own.concat(HLINES);
   petAdd({get name(){return horseName(q.i);},get verb(){return(HO.carrots>0?'Give '+horseName(q.i)+' a carrot':'Stroke '+horseName(q.i));},book:HBOOK[q.i],r:1.35,len:4.6,gap:.60,at:()=>q.H&&q.H.in&&q.mode!=='me'&&!q.rider&&HO.me<0?horseHead(q):null,ok:()=>!horseSide(q),busy:()=>q.munch>1.5,
     get lines(){return HO.carrots>0||q.fd?null:L;},pick:()=>q,side:(h,x,z)=>(PACT.face=undefined,(x-q.x)*Math.cos(q.yaw)-(z-q.z)*Math.sin(q.yaw)<0?-1:1),touch:horseTouch,
@@ -329,15 +344,15 @@ function horseSpot(){if(!P.foot||P.inside||!HO.near||HO.me>=0||CINE.sit||PACT.o)
   const[u,v]=S.L(x,z),B=S.box0;if(u<B[0]||u>B[1]||v<B[2]||v>B[3])return null;const d=(p,r)=>Math.hypot(u-p[0],v-p[1])<r,T=S.tack,C=S.carrots;if(d(C,1.25)&&Math.hypot(u-C[0],v-C[1])<Math.hypot(u-T[0],v-T[1]))return{k:'carrot'};if(d(S.block,1.7)){const t=S.H.find(q=>q.mode==='tied'||q.mode==='out'&&Math.hypot(...(p=>[q.x-p[0],q.z-p[1]])(S.TW()))<1);return t&&t.H&&!horseTaken(t.i)?{k:'on',q:t,s:-1}:{k:'book'};}if(d(T,1.7))return{k:'book'};return null;}
 function horsePrompt(pr,live){if(!live||!HSL.length)return pr;if(HO.me>=0){const r=typeof hrunPrompt==='function'?hrunPrompt():'';if(r)return r;const q=HSS[HO.me];return HO.off||typeof HRUN!=='undefined'&&HRUN.run?'':HO.t<7&&Math.abs(q.v)<.2?'W: Walk on  \u00b7  E: Get off':Math.abs(q.v)<.2&&HO.gt===0?'E: Get off':'';}
   const s=HO.spot=horseSpot();if(!s||/Hold /.test(pr))return pr;const b=pr.startsWith('B:')?pr.split('  \u00b7  ')[0]+'  \u00b7  ':'';
-  return b+(s.k==='on'?'E: Get on '+horseName(s.q.i):s.k==='book'?'E: Look in the stable book':HO.carrots<3?'E: Take a carrot'+(HO.carrots?' ('+HO.carrots+' in your pocket)':''):'Your pockets are full of carrots');}
+  return b+(s.k==='on'?'E: Get on '+horseName(s.q.i):s.k==='book'?horseSite().wild?'E: Whistle for a horse':'E: Look in the stable book':HO.carrots<3?'E: Take a carrot'+(HO.carrots?' ('+HO.carrots+' in your pocket)':''):'Your pockets are full of carrots');}
 /* called first by interact(): true if E was for us */
 function horseUse(){if(!HSL.length)return false;if(HO.me>=0){/* E gets off as well as on, unless there's a race to start here */if(typeof hrunUse!=='function'||!hrunUse())horseB();return true;}const s=horseSpot();if(!s||!P.foot||boardOpen)return false;
-  if(s.k==='on'){if(s.q.tack)horseMount(s.q.i,s.s);else{const w=horseBusy();if(w){toast(w);return true;}const q=s.q;blackout(()=>{if(P.foot&&!P.inside&&HO.me<0&&Math.hypot(FT.x-q.x,FT.z-q.z)<5){if(q.mode==='paddock'){/* out through the gate */const S=q.S;[q.x,q.z]=S.W(S.out[0],S.out[1]);q.yaw=S.F.rot+S.out[2];q.y=horseY(q.x,q.z);}horseMount(q.i,s.s,true);}});}return true;}
+  if(s.k==='on'){if(s.q.tack)horseMount(s.q.i,s.s);else{const w=horseBusy();if(w){toast(w);return true;}const q=s.q;blackout(()=>{if(P.foot&&!P.inside&&HO.me<0&&Math.hypot(FT.x-q.x,FT.z-q.z)<5){if(q.mode==='paddock'&&!q.S.wild){/* out through the gate */const S=q.S;[q.x,q.z]=S.W(S.out[0],S.out[1]);q.yaw=S.F.rot+S.out[2];q.y=horseY(q.x,q.z);}horseMount(q.i,s.s,true);}});}return true;}
   if(s.k==='book'){horseBook();return true;}if(HO.carrots<3){HO.carrots++;sfx('step-grass',.4);toast(HO.carrots===1?'A carrot, for whoever asks nicely':HO.carrots+' carrots');}return true;}
 PLK.stable={name:'Stables',near:'Stables',col:'#2c4a3e',fg:'#f4ecd4',pri:5.1};
 PLG.stable={s:'M7 19.500C4.500 15.500 4.200 4.600 12 4.600s7.500 10.900 5 14.900M5.600 19.700h3.600M14.800 19.700h3.600'};
 if(HY)NEAR_ORDER.splice(NEAR_ORDER.indexOf('hotel'),0,'stable');
-function horsePlaces(add,way){if(!HY)return;const[x,z]=HY.W(-1,33),[a,b]=HY.W(.4,14.6);add('stable','Hawthorn Stables',x,z,way('Hawthorn Stables','stable',a,b,surfaceH(a,b)));}
+function horsePlaces(add,way){if(AY.lane){const e=AY.lane.pts[AY.lane.n-1],[x,z]=AY.W(12,6);add('stable','Wild horses, above the Plaits',x,z,{name:'Wild horses, above the Plaits',type:'stable',x:e.x,z:e.z,y:e.y});}if(!HY)return;const[x,z]=HY.W(-1,33),[a,b]=HY.W(.4,14.6);add('stable','Hawthorn Stables',x,z,way('Hawthorn Stables','stable',a,b,surfaceH(a,b)));}
 
 /* ================= every frame, from main.js, after the skis ================= */
 function updateHorses(dt,live){if(!HSL.length)return;const c=camera.getWorldPosition(_hv3),cx=c.x,cz=c.z;HO.dt=dt;
@@ -350,7 +365,7 @@ function updateHorses(dt,live){if(!HSL.length)return;const c=camera.getWorldPosi
     if(!S.set){S.set=true;for(const q of S.H)if(q.mode!=='mate')horseSettle(q);}
     /* night and morning: in and out, when nobody's near enough to see it done */
     if(live&&(S.nt=(S.nt||0)-dt)<0){S.nt=4;for(const q of S.H)if((q.mode==='stall'||q.mode==='paddock')&&q.mode!==horsePost(q.i)&&(D0>110||!S.near))horseSettle(q);}
-    {const sig=S.H.map(q=>horseName(q.i)).join('|')+(S.chosen?S.fav:-1);if(sig!==S.sig||!HO.sig){S.sig=sig;const n=S.H.map(q=>horseName(q.i)),f=S.chosen?HSS[S.fav].n:-1;S.k==='haw'?drawStallBoards(n,f):afBoards(n,f);}}}
+    {const sig=S.H.map(q=>horseName(q.i)).join('|')+(S.chosen?S.fav:-1);if(sig!==S.sig||!HO.sig){S.sig=sig;const n=S.H.map(q=>horseName(q.i)),f=S.chosen?HSS[S.fav].n:-1;S.wild||(S.k==='haw'?drawStallBoards(n,f):afBoards(n,f));}}}
   if(!any){HCL.im.visible=false;return;}if(HO.near)horseSounds();if(HSL.every(S=>S.sig||!S.on))HO.sig='1';
   horseMates(dt,live);const folk=horseFolk();
   /* a horse is a solid thing to walk into */

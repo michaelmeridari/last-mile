@@ -10,10 +10,11 @@ function flipDoor(){const d=HDOORS[P.room];d.shut=!d.shut;const[x,z]=toWorld(INN
 function hotelSpot(lx,lz){
   {const d=HDOORS[P.room];if(d&&Math.abs(lx-d.s*1.16)<1.35&&Math.abs(lz-d.zd)<1.0)return'door';}
   if(lx>-7&&lx<-2.9&&lz>3.4&&lz<5.2)return'desk';
-  const o=HROOMS[(P.room||1)-1];if((W.hour>18||W.hour<5)&&Math.abs(lx-o.s*5.3)<2&&Math.abs(lz-(o.zh-o.q*1.05))<1.9&&(lz-(-2.65))*o.q>0)return'bed';
+  {const q=hrInn();if(q){const[a,b]=toWorld(INN,q.x,q.z),dx=a-FT.x,dz=b-FT.z,d=Math.hypot(dx,dz);if(d<1.15&&(-Math.sin(FT.yaw)*dx-Math.cos(FT.yaw)*dz)/(d||1)>.6)return'radio';}}
+  const o=HROOMS[(P.room||1)-1];if(Math.abs(lx-o.s*5.3)<2&&Math.abs(lz-(o.zh-o.q*1.05))<1.9&&(lz-(-2.65))*o.q>0)return'bed';
   if(wardrobeSpot(lx,lz))return'wardrobe';
   return null;}
-function hotelPrompt(sp){return sp==='wardrobe'?'E: Open the wardrobe':sp==='door'?(HDOORS[P.room].shut?'E: Open your door':'E: Shut your door'):sp==='desk'?'E: Ask at reception':sp==='bed'?'E: Sleep until morning':'';}
+function hotelPrompt(sp){return sp==='radio'?hrSay(hrInn()):sp==='wardrobe'?'E: Open the wardrobe':sp==='door'?(HDOORS[P.room].shut?'E: Open your door':'E: Shut your door'):sp==='desk'?'E: Ask at reception':sp==='bed'?bedSay(''):'';}
 function toHotel(){
   {const L=LANDS[landOf(bodyX(),bodyZ())];if(L.stuck&&L.stuck())return;}      /* js/lands.js: a country to come has somewhere of its own */
   if(landOf(bodyX(),bodyZ())==='norvale'&&!homeNear()&&(nvInn()||nvDrop()))return;      /* alps.js: no crossing the border just to be put to bed */
@@ -26,16 +27,21 @@ function toHotel(){
   homeStart()||(ALINNS[NVIN.pick]?alInn(NVIN.pick):NVIN.pick==='tortanya'?thInn():NVIN.pick==='yunhai'?yuInn():NVIN.pick==='dalmalio'?dmInn():NVIN.pick&&visaOk()&&nvInn());   /* or wherever you've made your home (homes.js) */
 }
 function blackout(fn){const f=$('fade');f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>f.style.opacity=0,220);},300);}
-/* a lie down in the daytime: the same rules, but up again at seven in the evening */
-function napHome(){return sleepIn(18.6);}
+/* a lie down in the daytime, which doesn't move the clock */
+function napHome(){blackout(()=>{P.warm=100;});toast('Five minutes','Nobody noticed');}
+/* your own bed, or your room at an inn. After dark it's for sleeping in; in the daytime it's where you say that this is where you'd like to wake up.
+   k: a home, or an inn by the name innPick() knows it by ('' the Lantern) */
+const bedNight=()=>W.hour>18||W.hour<5,bedHere=k=>k&&k.k?HOWN.home===k.k:!myHome()&&(NVIN.pick||'')===k;
+function bedSay(k){if(bedNight())return'E: Sleep until morning';if(k&&k.k&&!homeMine(k))return'E: Lie down for a minute';return bedHere(k)?'You wake up here':'E: Wake up here from now on';}
+function bedUse(k){if(bedNight())return sleepIn();if(k&&k.k){if(!homeMine(k))return napHome();if(!bedHere(k))setHome(k);return;}if(bedHere(k))return;if(k)innPick(k,{dalmalio:'The Rondine',norvale:'The Golden Chamois',tortanya:'The Long Verandah',yunhai:'The Unhurried Crane'}[k]);else{if(NVIN.pick){NVIN.pick='';try{localStorage.removeItem('lm-inn');}catch(_){}}setHome(null);}}
 function sleepIn(till){
   if(coopGuest()){toast(coopGuest().name+' keeps the clock');return;}
   for(const m of COOP.mates.values())if(Math.hypot(m.x-FT.x,m.z-FT.z)>60){toast('Not while '+m.name+' is out riding');return;}
   if(P.job){toast('Not with a parcel to deliver');return;}
   blackout(()=>{if(till)W.hour=Math.max(W.hour,till);else{if(W.hour>7)W.day++;W.hour=7;}P.warm=100;W.rainT=0;});}
 function hotelUse(sp){
-  if(sp==='door')return flipDoor();if(sp==='bed')return sleepIn();
-  if(sp==='wardrobe')return openStyle('wardrobe');
+  if(sp==='door')return flipDoor();if(sp==='bed')return bedUse('');
+  if(sp==='radio')return hrUse(hrInn());if(sp==='wardrobe')return openStyle('wardrobe');
   if(sp!=='desk')return;
   openMenu('The Lantern Hotel',[
     {label:'Which room am I in?',sub:'Room '+P.room+', down the corridor',act:()=>{closeBoard();}},

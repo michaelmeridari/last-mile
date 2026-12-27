@@ -91,7 +91,7 @@ landLean=alLeant;
   let y=0,bd=1e9;for(const p of ALCAN){const d=Math.hypot(p.x-ALSLOT[0].x,p.z-ALSLOT[0].z);if(d<bd){bd=d;y=p.y;}}const e=ALSLOT[ALSLOT.length-1];ALSLOT.forEach((p,i)=>p.y=y+.3+22*smooth(0,1,i/(ALSLOT.length-1)));ttLine('alslot',70,ALSLOT);}
 
 /* ---- sites kept level: key, east, north, half sizes, how far it takes to blend out, height (or the land's own) ---- */
-for(const[k,e,n,hw,hd,b,y]of[['gate',55.9,30.455,52,30,60,1080],['bench',36.22,29.02,26,9,40],['spring',43.76,31.08,34,26,60],['harp',54.13,31.02,13,13,40],['arch',45.63,28.63,14,14,26]]){const[x,z]=alP(e,n);ALSITES[k]={x,z,y,hw,hd,b};}
+for(const[k,e,n,hw,hd,b,y]of[['gate',55.9,30.455,52,30,60,1080],['bench',36.22,29.02,26,9,40],['spring',43.76,31.08,34,26,60],['harp',54.13,31.02,13,13,40],['arch',45.63,28.63,14,14,26],['yurt',41.45,34.38,13,12,26]]){const[x,z]=alP(e,n);ALSITES[k]={x,z,y,hw,hd,b};}
 
 /* ---- what's cut into it: every stretch of road, by 60 m cell (as ttCut and ttHeld do in tortanya.js) ---- */
 const ALG=new Map(),alKey=(a,b)=>(a-380)*4096+b+1200;
@@ -120,7 +120,7 @@ const alOnSalt=(x,z)=>{if(Math.abs(x-ALLAKE.x)>1100||Math.abs(z-ALLAKE.z)>850)re
    K1 the long road, Tavrin to the Yunhai gate. K2 comes in from Norvale (where it's the N5), K3 from Dalmalio (the S5). Three tracks leave the
    long road and come back to it. Four trails are for walking, though nobody will stop you */
 const ALROADS=[],ALJ={};
-const ALRC={algrav:{half:4.2,lim:70,pri:4.8,win:100,grade:.09},altrk:{half:2.5,lim:50,pri:2.6,win:60,grade:.12},alpath:{half:1.05,lim:20,pri:1.9,win:30,grade:.22}};
+const ALRC={algrav:{half:4.2,lim:70,pri:4.8,win:100,grade:.09},altrk:{half:2.5,lim:50,pri:2.6,win:60,grade:.12},alpath:{half:1.05,lim:20,pri:1.9,win:30,grade:.22},algrass:{half:1.55,lim:40,pri:1.95,win:60,grade:.12}};
 const AL_K1=[[37,27],[37.5,27.12],[38.3,27.5],[39,28.15],[39.6,28.75],[40.06,29.12],[40.55,29.5],[41.05,30.2],[41.7,30.62],[42.5,30.52],[43.3,30.2],[43.78,29.85],[44.08,29.25],[44.42,28.62],[44.66,28.22],[44.98,27.98],[45.12,27.62],[45.42,27.32],[45.86,27.2],[46.08,26.92],[46.55,26.72],[47.3,26.95],[48,27.35],[48.55,28],[48.88,28.55],[49.1,29],[49.42,29.55],[50.1,30.05],[50.75,30.35],[51.3,31.1],[51.95,31.75],[52.5,31.75],[52.88,31.35],[53.15,30.85],[53.5,30.5],[53.8,30.36],[54.1,30.33],[54.42,30.12],[54.74,29.78],[54.88,29.42],[55.06,29.3],[55.19,29.46],[55.08,29.85],[55.03,30.2],[55.2,30.45],[55.5,30.5],[55.78,30.5],[56,30.5]];
 const ALLINES=[
   ['K2','b',[null,[24.65,27.766],[24.781,27.648],[24.958,27.682],[25.334,27.867],[25.71,28.053],[26.083,28.241],[26.419,28.49],[26.796,28.667],[27.166,28.861],[27.524,29.078],[27.924,29.119],[28.05,29.09],[28.27,29.045],[28.47,28.92],[28.696,28.83],[29.012,29.043],[29.395,29.164],[29.79,29.296],[30.19,29.397],[30.589,29.313],[30.919,29.061],[31.183,28.74],[31.524,28.522],[31.8,28.5],[32.8,28.6],[33.6,28.4],[34.5,27.95],[35.5,27.45],[36.3,27.2],[37,27]],80],
@@ -235,7 +235,7 @@ function alShop(n){openMenu(n,[
   {label:'Boiled sweets',sub:'Cardamom. In a twist of paper, for the canyon',price:'£1',act:alPay('Boiled sweets',1,0,'That\'s the next ten kilometres sorted')},
   {label:'Flask of tea',sub:'Drink it now or carry it a bit first. We won\'t know',price:'£2',act:alPay('Cup of tea from a flask',2,50)},alTalk(n)]);}
 function alInnDesk(n){const k=Object.keys(ALINNS).find(k=>ALINNS[k].name===n),here=NVIN.pick===k,own=myHome(),dark=W.hour>18||W.hour<5;openMenu(n,[
-  {label:dark?'A bed until morning':'Lie down until this evening',sub:dark?'Four beds, thick curtains, one enormous silence':'Everybody does. It\'s the altitude',price:'£6',act:()=>{if(P.cash<6){toast('Not enough cash');return;}if(coopGuest()||P.job){closeBoard();dark?sleepIn():napHome();return;}P.cash-=6;ledger('A night at '+n,-6);closeBoard();dark?sleepIn():napHome();}},
+  {label:dark?'A bed until morning':'Lie down for a bit',sub:dark?'Four beds, thick curtains, one enormous silence':'Everybody does. It\'s the altitude',price:'£6',act:()=>{if(P.cash<6){toast('Not enough cash');return;}if(coopGuest()||P.job){closeBoard();dark?sleepIn():napHome();return;}P.cash-=6;ledger('A night at '+n,-6);closeBoard();dark?sleepIn():napHome();}},
   here?{label:'Go back to starting at the Lantern',sub:'In Aldbury, where there\'s more of everything and less of this',act:()=>{closeBoard();innPick('',n);}}:{label:'Stay on. Wake up here next time',sub:own?'Instead of '+own.name.split(',')[0]+'. It stays yours':NVIN.pick?'Instead of '+innName()+'. You\'ll start here when you come back to the game':'You\'ll start here when you come back to the game',act:()=>{closeBoard();innPick(k,n);}},
   {label:'Breakfast',sub:'Porridge, fried bread, tea, and somebody\'s opinion of the weather',price:'£5',act:alPay('Breakfast at '+n,5,100)},alTalk(n)]);}
 /* what the counter does, by the building's name (cafeMenu in jobs.js asks here) */
@@ -310,4 +310,4 @@ function alWoodK(x,z){let k=0;for(const w of ALWOODS){const u=(x-w.x)/w.a,v=(z-w
 
 addLand({k:'altanuur',name:'Altanuur',...ALB,inland:true,flag:[0x1c2c5c,0xf4f2ea,0x1c2c5c],fl:'d',tint:[0x1c2c5c,0xd9a441,0x1c2c5c],raw:alRaw,ground:alGround,colour:alColour,sea:()=>-9e3/* nowhere near it. Dalmalio's own sums are no good this far north: by them it's all sea again */,top:2900,ownSigns:true,fw:-.3,farS:160,edge:(x,z)=>{const e=alEdge(x,z);if(e<34)return e;alRaw(x,z);return ALF.e<14?0:e;},water:alWater,hall:ALHALL,
   stuck:alStuck,plate:[0x1c2c5c,0xd9a441],roads:altanuurRoads,plots:altanuurPlots,row:()=>null,
-  files:['js/alland.js','js/altown.js','js/ttwild.js','js/ttcars.js','js/alife.js'],stubs:{updateAltanuur(){}}});
+  files:['js/alland.js','js/altown.js','js/ttwild.js','js/ttcars.js','js/alife.js','js/alyurt.js'],stubs:{updateAltanuur(){}}});

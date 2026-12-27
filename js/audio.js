@@ -160,7 +160,7 @@ function tune(df){radio.freq=Math.round(clamp(radio.freq+df,FMIN,FMAX)*10)/10;ra
 /* called every frame: which station the dial is on, and how clean the signal is */
 function updateRadio(dt){
   if(!audio)return;radioSetup();if(!radio.el)return;
-  if((radioChk-=dt)<0){radioChk=.5;radioCountry();}
+  hrTick();if((radioChk-=dt)<0){radioChk=.5;radioCountry();}
   const off=radio.freq<OFF_BELOW,n=nearestStation(radio.freq);
   const st=!off&&n.d<.6?n.i:-1;
   if(st!==radio.st){leaveStation(radio.st);radio.st=st;radio.queue=[];radio.cur=null;radio.dirty=true;
@@ -177,8 +177,8 @@ function radioLabel(){
   return radio.st>=0?STATIONS[radio.st].name:radio.freq.toFixed(1)+' FM';
 }
 /* on foot there's no dial: Q hops to the next station */
-/* it's bolted to the bike: 1 beside it, nothing by forty metres off, and a wall or a floor in between takes most of it */
-function radioNear(){if(!P.foot)return 1;const d=Math.hypot(P.pos.x-FT.x,P.pos.z-FT.z),k=1-smooth(2,40,d);return k*k*(P.inside||HM.cur?.3:1)*(Math.abs(P.pos.y-(FT.y||0))>2.4?.4:1);}
+/* it's bolted to the bike: 1 beside it, nothing by twenty metres off, and a wall or a floor in between takes most of it */
+function radioNear(){if(!P.foot)return 1;if(HR.live)return hrNear();const d=Math.hypot(P.pos.x-FT.x,P.pos.z-FT.z),k=1-smooth(1.5,20,d);return k*k*(P.inside||HM.cur?.3:1)*(Math.abs(P.pos.y-(FT.y||0))>2.4?.4:1);}
 function radioHop(){const n=nearestStation(radio.freq);const i=radio.freq<OFF_BELOW?0:(radio.st>=0?radio.st+1:n.i);
   if(i>=STATIONS.length){radio.freq=FMIN;toast('Radio off');}else{radio.freq=STATIONS[i].f;}radio.dirty=true;}
 function sfx(name,vol=1,cool=0,late=.5){
@@ -215,7 +215,7 @@ function updateAudio(dt,thr,gear,frac,live,refuel){
   set('fuel-pump',refuel?.5:0);
   updateRadio(dt);
   if(radio.g)radio.g.gain.setTargetAtTime(VOL.radio*1.5*(P.foot?.9*radioNear():1-.2*clamp(P.v/58,0,1))*clubHush()*cineHush(),t,.2);
-  if(radio.pan){let p=0;if(P.foot){const x=P.pos.x-FT.x,z=P.pos.z-FT.z,l=Math.hypot(x,z);p=l<.5?0:(Math.cos(FT.yaw)*x-Math.sin(FT.yaw)*z)/l*.7*smooth(.5,4,l);}radio.pan.pan.setTargetAtTime(p,t,.12);}
+  if(radio.pan){let p=0;if(P.foot){const R=HR.live?HR.at:P.pos,x=R.x-FT.x,z=R.z-FT.z,l=Math.hypot(x,z);p=l<.5?0:(Math.cos(FT.yaw)*x-Math.sin(FT.yaw)*z)/l*.7*smooth(.5,4,l);}radio.pan.pan.setTargetAtTime(p,t,.12);}
   if(radio.held&&!paused){const h=radio.held;radio.held=null;if(radio.st>=0&&radio.cur===h[0])playFile(...h);}else if(radio.buf&&paused){radio.held=[radio.cur,radioPos()];radioHush();}
   if(radio.el&&radio.st>=0&&!radio.buf&&!radio.held){if(paused&&!radio.el.paused)radio.el.pause();else if(!paused&&radio.el.paused&&radio.el.src)radio.el.play().catch(()=>{});}
   if(radio.statG&&paused)radio.statG.gain.setTargetAtTime(0,t,.05);

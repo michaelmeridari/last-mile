@@ -8,8 +8,9 @@ const HRRIV={};try{const o=JSON.parse(localStorage.getItem('lm-hride-rivals')||'
 const HR_MEDALS=[['Gold',118],['Silver',136],['Bronze',160]];
 /* the same rules for the ride at Obertrab, in the snow. T the track, best yours, riv theirs, med the medals, k its two letters in the co-op list */
 const HRC={haw:{name:'The Hawthorn Ride',app:'Hawthorn Stables',T:HTK,best:HRBEST,riv:HRRIV,med:HR_MEDALS,key:'lm-hride',k:['hr','hd'],where:'through the woods and back',far:9,get gate(){return HYG.gate;},board:()=>hrunBoard()},
-  alp:{name:'The Suppenritt',app:'Obertrab',T:AF.T,best:{t:0,d:0,j:0,h:'',sp:null},riv:{},med:[['Gold',72],['Silver',82],['Bronze',98]],key:'lm-aride',k:['ar','ad'],where:'through the snow, round by the hot spring and home',gate:null,board:()=>afRunBoard()}};
-{const C=HRC.alp;try{Object.assign(C.best,JSON.parse(localStorage.getItem(C.key)||'{}'));}catch(_){}try{const o=JSON.parse(localStorage.getItem(C.key+'-rivals')||'{}');for(const n of Object.keys(o).slice(0,12)){const k=cleanRival(n);if(k)C.riv[k]={t:skOk(o[n].t),d:skOk(o[n].d)};}}catch(_){}}
+  alp:{name:'The Suppenritt',app:'Obertrab',T:AF.T,best:{t:0,d:0,j:0,h:'',sp:null},riv:{},med:[['Gold',72],['Silver',82],['Bronze',98]],key:'lm-aride',k:['ar','ad'],where:'through the snow, round by the hot spring and home',gate:null,board:()=>afRunBoard()},
+  yurt:{name:'The Long Way Round',app:'The wild ones',T:AY.T,best:{t:0,d:0,j:0,h:'',sp:null},riv:{},med:[['Gold',148],['Silver',168],['Bronze',198]],key:'lm-yride',k:['yr','yd'],where:'along the shelf, down to the river and back',gate:null,board:()=>{if(AY.best)hrunBoard(AY.best,HRC.yurt);}}};
+for(const C of[HRC.alp,HRC.yurt]){try{Object.assign(C.best,JSON.parse(localStorage.getItem(C.key)||'{}'));}catch(_){}try{const o=JSON.parse(localStorage.getItem(C.key+'-rivals')||'{}');for(const n of Object.keys(o).slice(0,12)){const k=cleanRival(n);if(k)C.riv[k]={t:skOk(o[n].t),d:skOk(o[n].d)};}}catch(_){}}
 const hrC=()=>HRUN.run?HRUN.run.C:HRC[HO.me>=0?HSS[HO.me].S.k:'haw'];
 function hrunSave(){const C=hrC();try{localStorage.setItem(C.key,JSON.stringify(C.best));}catch(_){}C.board();}
 /* ours go at the end of the list phone.js sends, theirs come out of it */
@@ -40,7 +41,7 @@ const hrunMate=()=>{for(const m of COOP.mates.values())if(m.s.ho&&m.s.ho.run&&aw
 function hrunState(){const r=HRUN.run;return r&&r.kind==='d'?[r.stage==='set'?1:r.stage==='go'?2:3,Math.round(r.t0*100)/100,Math.round(r.s),r.fin||0]:null;}
 function hrunHeard(d){return Array.isArray(d)?{st:Math.round(num(d[0],1,3,1)),t0:num(d[1],0,1e10,0),s:num(d[2],0,9999,0),fin:num(d[3],0,9999,0)}:null;}
 /* over one, cleanly. Called as you land */
-function hrunJumped(q){const HTK=q.S.T,n=HTK.near(q.x,q.z);if(!n)return;for(const j of HTK.jumps){const b=((n.s-j.s+HTK.len*1.5)%HTK.len)-HTK.len/2;if(b>0&&b<10&&Math.abs(n.lat-j.lat)<1.9){const r=HRUN.run;if(r&&r.stage==='go'&&!r.done.has(j)){r.done.add(j);r.jumps++;if(r.kind==='t'){r.flash='-'+HRJ+'.00';r.good=1;r.ft=2;}sfx('ski-gate',.4);}else if(!r&&!told('horsejump'))toast('Clear!','There\'s '+HTK.jumps.length+' of those on the way round');}}}
+function hrunJumped(q){const HTK=q.S.T;if(!HTK)return;const n=HTK.near(q.x,q.z);if(!n)return;for(const j of HTK.jumps){const b=((n.s-j.s+HTK.len*1.5)%HTK.len)-HTK.len/2;if(b>0&&b<10&&Math.abs(n.lat-j.lat)<1.9){const r=HRUN.run;if(r&&r.stage==='go'&&!r.done.has(j)){r.done.add(j);r.jumps++;if(r.kind==='t'){r.flash='-'+HRJ+'.00';r.good=1;r.ft=2;}sfx('ski-gate',.4);}else if(!r&&!told('horsejump'))toast('Clear!','There\'s '+HTK.jumps.length+' of those on the way round');}}}
 const HRSPLIT=[.25,.5,.75];
 function hrunTick(dt){const r=HRUN.run,q=HSS[HO.me];if(!r)return;if(!q){hrunOver();return;}const HTK=r.C.T,HRBEST=r.C.best;r.ft-=dt;
   if(r.stage==='set'){q.v=0;if(r.kind==='d'){const m=hrunMate(),d=m&&m.s.ho.run;if(d&&(d.st===1||d.t0)){if(!r.t0&&skFirst(m.s))r.t0=TT()+4.6;if(!skFirst(m.s)&&d.t0&&Math.abs(d.t0-TT())<9)r.t0=d.t0;}}

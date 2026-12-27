@@ -124,7 +124,7 @@ function furnishHotel(b,g,r,rn){
     {const p=new GB(),G=0x1f4a44;p.box(0,.04,-.022,1.14,2.14,.022,G,true);for(const f of[-1,1]){for(const[a,c]of[[.25,.95],[1.15,1.95]])p.box(.16,a,f*.022-.004,.98,c,f*.022+.004,0x18403a,true);p.tube([1.04,1.02,f*.02],[1.04,1.02,f*.065],.012,.012,6,0xc9b26a);p.tube([1.05,1.02,f*.065],[.93,1.02,f*.065],.011,.011,6,0xc9b26a,true);}
      const m=new THREE.Mesh(p.build(),furnMat),op=s>0?0:Math.PI,cl=s>0?-q*Math.PI/2:q>0?Math.PI*1.5:Math.PI/2;m.position.set(s*1.16,0,zd-q*.57);m.rotation.y=op;g.add(m);HDOORS[n]={m,op,cl,zd,s,q,shut:false};}
     /* bed */
-    HF.bed(b,bx,zh,rb,C,{w:.86,wood:0x5a3822});
+    b.hrInn=1;HF.bed(b,bx,zh,rb,C,{w:.86,wood:0x5a3822});
     picMesh(g,landscapeTex(n),1.15,.80,bx,1.86,zh-q*.02,q<0?0:Math.PI);b.at(bx,0,zh,rb).st(7);for(const x of[-.6,.6])b.box(x-.03,1.42,0,x+.03,2.30,.04,0x3a2a1e);for(const y of[1.42,2.24])b.box(-.63,y,0,.63,y+.06,.04,0x3a2a1e);b.m=null;
     /* wardrobe between the bed and the corridor */
     HF.wardrobe(b,s*2.35,zh,rb,0x6a4529);

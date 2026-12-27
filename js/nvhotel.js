@@ -45,7 +45,7 @@ function*buildNvInn(){
     solid:[[9.35,9.55,-7.2,-.85],[9.35,12.7,-.95,-.8],[12.05,12.7,-7.2,-.9],[-13,13,10.95,11.2],...[-12.95,-6.35,0,6.35,12.95].map(x=>[x-.1,x+.1,8.9,11])],bal:8.98,
     zones:[[-X,X,-Z,Z],[-12.8,12.8,8.6,10.9]],
     lamps:[...R.map(o=>[o.m+o.o*.9,2.3,6.3,1.35]),...R.map(o=>[(o.bx0+o.bx1)/2,2.3,2.4,1.1]),[-7.5,2.0,-4.2,2.6],[2.4,2.0,-3.6,2.8]],
-    nv:R.flatMap(o=>[{x:o.s-o.o*1.1,z:6.15,r:2.0,on:()=>P.room===o.n,p:()=>W.hour>18||W.hour<5?'E: Sleep until morning':'E: Nap until this evening',f:()=>W.hour>18||W.hour<5?sleepIn():napHome()},{x:o.s-o.o*.35,z:2.7,r:1.5,on:()=>P.room===o.n,p:'E: Open the wardrobe',f:()=>openStyle('wardrobe')}]),furnish:innUpper}];
+    nv:R.flatMap(o=>[{x:o.s-o.o*1.1,z:6.15,r:2.0,on:()=>P.room===o.n,p:()=>bedSay('norvale'),f:()=>bedUse('norvale')},{x:o.s-o.o*.35,z:2.7,r:1.5,on:()=>P.room===o.n,p:'E: Open the wardrobe',f:()=>openStyle('wardrobe')}]),furnish:innUpper}];
   yield;for(let i=0;i<B.levels.length;i++){buildLevel(B,i);yield;}B.levels[1].start=[R[0].m,5,0];
   for(const d of HDRS)if(d.B===B&&d.lv===1&&d.n==='your door'){const o=R.reduce((a,o)=>Math.abs((o.bw+o.s)/2-d.x)<Math.abs((a.bw+a.s)/2-d.x)?o:a);d.room=o.n;}
   yield*innOutside(B);B.levels.forEach(L=>L.inner.visible=false);return B;}
