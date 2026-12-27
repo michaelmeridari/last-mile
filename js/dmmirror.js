@@ -8,6 +8,9 @@ MIR.mat=new THREE.ShaderMaterial({polygonOffset:true,polygonOffsetFactor:-2,poly
 function mirMake(q){const S=new THREE.Shape(),W=q.w/2;S.moveTo(-W,0);S.lineTo(W,0);if(q.round){S.lineTo(W,q.h-W);S.absarc(0,q.h-W,W,0,Math.PI,false);}else{S.lineTo(W,q.h);S.lineTo(-W,q.h);}S.lineTo(-W,0);
   const m=q.m=new THREE.Mesh(new THREE.ShapeGeometry(S,14),MIR.mat);m.position.set(q.x+Math.sin(q.rot)*q.d,q.y,q.z+Math.cos(q.rot)*q.d);m.rotation.y=q.rot;m.visible=false;q.g.add(m);m.updateWorldMatrix(true,false);
   const e=m.matrixWorld.elements;q.n=new THREE.Vector3(e[8],e[9],e[10]).normalize();q.p=new THREE.Vector3(0,q.h/2,0).applyMatrix4(m.matrixWorld);q.k=q.n.dot(q.p);}
+/* flat against the plaster, whatever was asked for: a centimetre too far in and the wall came through the glass */
+function mirSnap(b,x,z,rot){const L=b.hrL,s=Math.sin(rot),c=Math.cos(rot),X=Math.abs(s)>.99;if(!L||!L.walls||!X&&Math.abs(c)<.99)return[x,z];const n=Math.sign(X?s:c),p=X?x:z,u=X?z:x;let f=null,bd=.16;
+  for(const w of L.walls){if((w.ax==='z')!==X||w.ghost||u<w.a-.1||u>w.b+.1)continue;const T=w.t||(w.out?.3:.12),q=w.at+n*(T/2+.025),d=Math.abs(q-p);if(d<bd){bd=d;f=q;}}return f===null?[x,z]:X?[f+n*.004,z]:[x,f+n*.004];}
 const _mrC=new THREE.Vector3(),_mrF=new THREE.Vector3(),_mrT=new THREE.Vector3(),_mrU=new THREE.Vector3(),_mirPl=new THREE.Plane(),_mr4=new THREE.Vector4(),_mrQ=new THREE.Vector4(),_mrX=new THREE.Matrix4();
 function mirPick(){const B=HM.cur,L=P.foot&&B&&B.levels&&B.levels[HM.lv],A=L&&L.mirs;for(const q of MIR.on)q.m.visible=false;MIR.on=[];if(!A||!A.length||CINE.sit&&CINE.sit.lie||phoneOpen||LT.on)return;
   camera.updateMatrixWorld();camera.getWorldPosition(_mrC);camera.getWorldDirection(_mrF);let b=null,bd=8;
