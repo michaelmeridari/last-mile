@@ -274,7 +274,7 @@ Object.assign(DMPLANS,{
       /* bathroom: marble, a round tub for two under the window */
       HF.bath(b,6.9,-5.48,0,true);HFD.basin(b,g,8.98,-4.92,-Math.PI/2,1);HF.shower(b,8.4,-1.7,Math.PI);HF.loo(b,5.4,-1.7,Math.PI);HFD.tiles(g,1,4.16,1.0,6.9,.62,-5.484,0);HF.lamp(b,6.9,-3.5,2.1,2.8,0xb08a4a);HFD.amphora(b,5.25,-5.0,.95,0xb8704a);HF.rug(b,6.2,7.6,-4.2,-3.2,0xf4ead4,0xc8643c);
       /* landing */
-      b.st(5);b.box(-1.92,0,-1.3,-1.82,.95,2.62,0xf6efe0,true);b.box(-2.98,0,2.55,-1.82,.95,2.65,0xf6efe0,true);HF.shelf(b,-.1,1.6,-Math.PI/2,.8,1.6,r);HFD.kilim(b,-2.4,-.6,-5.2,-1.9,[0xc8643c,0xf4ead4,0x5f8a86,0xe0a42c]);HFD.lantern(b,-1.4,2.15,-3.8,2.8);HFD.niche(b,-.08,1.1,.0-1.0,-Math.PI/2,.5,.75,2);dmShut(b,'x',2.98,-2.4,-.8,.9,2.2,-1,SH);dmShut(b,'x',-5.48,1.4,3.2,.8,2.2,1,SH);dmShut(b,'z',8.98,-4.5,-3.2,1.0,2.2,-1,SH);
+      b.st(5);b.box(-1.92,0,-1.3,-1.82,.95,2.62,0xf6efe0,true);b.box(-2.98,0,2.55,-1.82,.95,2.65,0xf6efe0,true);HF.shelf(b,-.1,1.6,-Math.PI/2,.8,1.6,r);HFD.kilim(b,-2.4,-.6,-5.2,-1.9,[0xc8643c,0xf4ead4,0x5f8a86,0xe0a42c]);HFD.lantern(b,-1.4,2.15,-3.8,2.8);HFD.niche(b,-.08,1.1,.0-1.0,-Math.PI/2,.5,.75,2);dmShut(b,'x',2.98,-2.4,-.8,.9,2.2,-1,SH);dmShut(b,'x',-5.48,1.4,3.2,.8,2.2,1,SH);
       /* ---- the roof terraces: tiles, a pergola over a long table, loungers in front of the bedroom */
       /* their bed: without it you looked down between them into the kitchen */e.box(-9.3,-.16,-5.6,-3.3,-.018,8.3,0xa8886a,true);e.box(-3.3,-.16,3.3,9.3,-.018,8.3,0xa8886a,true);
       for(let x=-9;x<9;x+=.62)for(let z=-5.45;z<8.1;z+=.62){if(x>-3.8&&z<3.2)continue;e.box(x,-.04,z,Math.min(x+.60,9),.0,Math.min(z+.60,8.15),(Math.round(x/.62)*3+Math.round(z/.62))%4?0xc88a64:0xba7850,true);}

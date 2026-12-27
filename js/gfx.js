@@ -38,7 +38,9 @@ function warmTick(){const lk=(hl.parent?1:0)+(GFX.q>=2?2:0);if(WARM.sh!==lk){WAR
   if(!WARM.q.length)return;const rt=renderer.getRenderTarget();if(composer&&GFX.q>=1)renderer.setRenderTarget(composer.renderTarget1);
   const t0=performance.now();do{const[o,m]=WARM.q.shift();WARM.obj={material:m,geometry:o.geometry,isInstancedMesh:o.isInstancedMesh,instanceColor:o.instanceColor,isMesh:o.isMesh,isSkinnedMesh:o.isSkinnedMesh,skeleton:o.skeleton,receiveShadow:o.receiveShadow};try{renderer.compile(WARM.sc,camera);WARM.n++;}catch(_){}}while(WARM.q.length&&performance.now()-t0<(started&&!LWT.on?1:12));
   renderer.setRenderTarget(rt);}
-function renderFrame(night){
+/* whatever has something of its own to draw before the picture is: fn() */
+const beforeDraw=[];
+function renderFrame(night){for(const f of beforeDraw)f();
   warmTick();
   for(const m of winMats)m.color.setHex(0xffd98a).multiplyScalar(.42+.48*night);
   if(composer&&GFX.q>=1){bloom.strength=lerp(.18,.6,night);bloom.threshold=lerp(.93,.78,night);composer.render();}
