@@ -80,8 +80,12 @@ const landDist=(L,x,z)=>Math.hypot(Math.max(L.x0-x,0,x-L.x1),Math.max(L.z0-z,0,z
 const landReady=k=>{const L=LANDS[k];return!L||L.ran&&!L.left;};
 
 /* ---- the scripts: all fetched at once, run one after another. Whatever doesn't arrive is asked for again, and again ---- */
+/* one script's text. The Claude copy may only hold so many files, so there a country's scripts travel together (tools/claudecopy.py): LANDPACK says in which file */
+const LANDPK={};
+function landText(f,n,signal){const k=(window.LANDPACK||{})[f],q=n?'?again='+n:'';if(!k)return fetch(f+q,{signal}).then(r=>{if(!r.ok)throw 0;return r.text();});
+  return(LANDPK[k]||(LANDPK[k]=fetch(k+q).then(r=>{if(!r.ok)throw 0;return r.json();}).catch(e=>{LANDPK[k]=null;throw e;}))).then(o=>{if(typeof o[f]!=='string')throw 0;return o[f];});}
 function landFetch(L){if(L.txt)return;L.txt=L.files.map(()=>null);L.files.forEach((f,i)=>{const go=n=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
-    fetch(f+(n?'?again='+n:''),{signal:c.signal}).then(r=>{if(!r.ok)throw 0;return r.text();}).then(s=>{if(/^\s*</.test(s))throw 0;L.txt[i]=s;L.got++;if(n)L.bad--;}).catch(()=>{if(!n)L.bad++;setTimeout(()=>go(n+1),Math.min(12000,800*2**n));}).finally(()=>clearTimeout(t));};go(0);});}
+    landText(f,n,c.signal).then(s=>{if(/^\s*</.test(s))throw 0;L.txt[i]=s;L.got++;if(n)L.bad--;}).catch(()=>{if(!n)L.bad++;setTimeout(()=>go(n+1),Math.min(12000,800*2**n));}).finally(()=>clearTimeout(t));};go(0);});}
 const LANDRAN=new Set();      /* two countries may ask for the same script: it runs for whichever's first */
 function landRun(L){const i=L.at||0;if(L.txt[i]==null)return false;
   if(LANDRAN.has(L.files[i])){L.txt[i]='';L.at=i+1;L.ran=L.at>=L.files.length;return true;}LANDRAN.add(L.files[i]);
