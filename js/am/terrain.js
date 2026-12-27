@@ -111,6 +111,7 @@ const NOPADS=[],isleH=(p,d)=>p.h+.45*(1-(d/p.isle)**2);      /* isle: the middle
 if(TRK)addPad(TRK.x,TRK.z,TRK.R,TRK.base-.12);
 
 let rivSoft=false;      /* gentle river banks: once the towns are laid out (shore.js), so that not one house moves */
+const railBit=(x,z)=>z<-14800&&x>21900&&x<22400||RAIL2.bb!==null&&x>22100&&x<WB.x1&&z<-14480&&z>-15220;      /* where the railway lies on Aldmoor's ground */
 function groundH(x,z){
   if(LANDX.length){const L=landX(x,z);if(L&&L.ground)return L.ground(x,z,2);}
   if(NVON&&z<NV_Z&&!(LANDX.length&&landX(x,z)))return nvGround(x,z);
@@ -122,13 +123,13 @@ function groundH(x,z){
     if(f.tunnel)h=Math.max(h,f.h+9);                 /* keep rock over the tunnel */
     else h=Math.min(cap,lerp(h,f.h,f.w*(1-rw)));}}
   for(const p of padsAt(x,z)){const dx=x-p.x,dz=z-p.z,q=p.r+30;if(dx*dx+dz*dz<q*q){const d=Math.hypot(dx,dz);if(d<p.isle)return isleH(p,d);if(d<q)h=lerp(h,p.h,smooth(q,p.r,d)*(1-rw));}}
-  if(NVON&&roadFlatten&&z<-14800&&x>21900&&x<22400)h=nvHeld(x,z,h,2);      /* the railway */
+  if(NVON&&roadFlatten&&railBit(x,z))h=nvHeld(x,z,h,2);      /* the railway */
   /* a platform beside a sloping road never comes up through the road */
   return Math.min(h,cap+.1);
 }
 /* the height a ground tile gets at a corner: coarser tiles are held down further out from every road, so that
    their bigger triangles don't cover it either */
-function tileH(x,z,res){if(LANDX.length){const L=landX(x,z);if(L&&L.ground)return L.ground(x,z,Math.min(49,res*1.4));}if(NVON&&z<NV_Z&&!(LANDX.length&&landX(x,z)))return nvGround(x,z,Math.min(49,res*1.4));const h=NVON&&z<-14800&&x>21900&&x<22400?nvHeld(x,z,groundH(x,z),Math.min(49,res*1.4)):groundH(x,z);if(res<=12.5||!roadFlatten)return h;const f=roadFlatten(x,z,Math.min(49,res*1.4));return f&&!f.tunnel?Math.min(h,f.cap):h;}
+function tileH(x,z,res){if(LANDX.length){const L=landX(x,z);if(L&&L.ground)return L.ground(x,z,Math.min(49,res*1.4));}if(NVON&&z<NV_Z&&!(LANDX.length&&landX(x,z)))return nvGround(x,z,Math.min(49,res*1.4));const h=NVON&&railBit(x,z)?nvHeld(x,z,groundH(x,z),Math.min(49,res*1.4)):groundH(x,z);if(res<=12.5||!roadFlatten)return h;const f=roadFlatten(x,z,Math.min(49,res*1.4));return f&&!f.tunnel?Math.min(h,f.cap):h;}
 /* the water surface at a spot, whatever kind it is: river, tarn or sea (null on dry land) */
 function waterAt(x,z){if(NVON&&z<-24900&&z>-26000){const w=nvWater(x,z);if(w!==null)return w;}if((x<0||x>WB.x1)&&LANDX.length){const L=landX(x,z);if(L&&L.water)return L.water(x,z);}const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+5)return rv.r.lev[rv.i];for(const l of TER.lakes)if(inPoly(x,z,l.P))return l.lev??null;return seaSD(x,z)>0?0:null;}
 function waterLevelAt(x,z){if((x<0||x>WB.x1)&&LANDX.length){const L=landX(x,z);if(L&&L.water)return L.water(x,z);}const rv=riverAt(x,z);if(rv&&rv.d<rv.r.hw+4)return rv.r.lev[rv.i];return null;}

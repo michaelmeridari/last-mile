@@ -34,7 +34,7 @@ function drawLand(g,T,sc,view){
   g.fillStyle='#3f83b0';for(const l of TER.lakes){g.beginPath();lmPoly(g,T,l.P);g.fill();}
   if(typeof NVL!=='undefined'){g.fillStyle='#a9cfe0';for(const l of NVL){const P=l.P||l.poly;if(!P)continue;g.beginPath();lmPoly(g,T,P);g.fill();}}
   /* the railway: a thin line with ticks, dotted where it's in the tunnel */
-  if(typeof RAIL!=='undefined'&&RAIL&&RAIL.pts)for(const t of[false,true]){g.beginPath();let on=false;for(let i=0;i<RAIL.pts.length;i+=3){const p=RAIL.pts[i];if(!!p.tun!==t){on=false;continue;}const[a,b]=T(p.x,p.z);on?g.lineTo(a,b):g.moveTo(a,b);on=true;}g.lineJoin='round';g.strokeStyle='#1c1c22';g.lineWidth=t?1.5:3.2;g.setLineDash(t?[3,4]:[]);g.stroke();if(!t){g.strokeStyle='#f0ece2';g.lineWidth=1.7;g.setLineDash([6,6]);g.stroke();}g.setLineDash([]);}
+  if(typeof RAIL!=='undefined'&&RAIL&&RAIL.pts)for(const RAIL of RAILS)for(const t of[false,true]){g.beginPath();let on=false;for(let i=0;i<RAIL.pts.length;i+=3){const p=RAIL.pts[i];if(!!p.tun!==t){on=false;continue;}const[a,b]=T(p.x,p.z);on?g.lineTo(a,b):g.moveTo(a,b);on=true;}g.lineJoin='round';g.strokeStyle='#1c1c22';g.lineWidth=t?1.5:3.2;g.setLineDash(t?[3,4]:[]);g.stroke();if(!t){g.strokeStyle='#f0ece2';g.lineWidth=1.7;g.setLineDash([6,6]);g.stroke();}g.setLineDash([]);}
   /* the border */
   g.strokeStyle='rgba(255,226,160,.75)';g.lineWidth=2;g.setLineDash([12,5,2,5]);const kz=-MAPDATA.bounds[1]*KM,X0=0,X1=30000,Z0=-20000,Z9=-33000,XN=13000;g.beginPath();for(const[x,z,m]of[[SOUTH_X,0,1],[X0,0],[X0,Z0],[X1,Z0],[X1,-7200],[XN,Z0,1],[XN,Z9],[X1,Z9],[X1,Z0]]){const[a,b]=T(x,z);m?g.moveTo(a,b):g.lineTo(a,b);}for(const L of LANDX){const[a,b]=T(L.x0,L.z0),[c,d]=T(L.x1,L.z1);g.rect(a,b,c-a,d-b);}g.stroke();g.setLineDash([]);
 }

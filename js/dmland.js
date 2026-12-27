@@ -17,17 +17,19 @@ const dmStoneM=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,si
 /* ---- 1. the ground beside the roads, finer than the tiles ---- */
 const DMR_AT=new Map(),DM_E=[-.7,.35,1.3,2.1,3.1,5.4,9,14.5,22,31,34];
 {const add=(P_,half,r)=>{for(let i=1;i<P_.length;i++){const a=P_[i-1],b=P_[i];if(r.tunnel||a.br&&b.br||b.x<DMB.x0+2)continue;dmTile(DMR_AT,(a.x+b.x)/2,(a.z+b.z)/2,{P:P_,i,half,r});}};
- for(const r of DMROADS)add(r.pts,r.wide||r.half,r);for(const r of ROADS)if(!r.land&&r.pts[r.n-1].x>30900)add(r.pts,r.half,r);}
+ for(const r of DMROADS)add(r.pts,r.wide||r.half,r);for(const r of ROADS)if(!r.land&&r.pts[r.n-1].x>30900)add(r.pts,r.half,r);
+ if(RAIL2.len)add(RAIL2.pts,RAIL2.half,{rail:1,cls:'rail',pts:[],n:0,len:RAIL2.len});}      /* and the railway */
 /* strips from two roads meet half way */
 function dmReach(x,z,nx,nz,half,max){const past=e=>{const px=x+nx*(half+e),pz=z+nz*(half+e),L=DMG.get(dmKey(Math.floor(px/60),Math.floor(pz/60)));if(!L)return false;for(let k=0;k<L.length;k++){const s=L[k];if(s.tun||s.br)continue;let t=((px-s.ax)*s.dx+(pz-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;if(looseEnd(s,t))continue;if((t===0||t===1)&&Math.abs(s.ax+t*s.dx-x)+Math.abs(s.az+t*s.dz-z)<1.2)continue;const ex=s.ax+t*s.dx-px,ez=s.az+t*s.dz-pz;if(Math.sqrt(ex*ex+ez*ez)-s.half<e-.5)return true;}return false;};
   for(let e=2;e<=max;e+=3)if(past(e)){let a=Math.max(-.7,e-3),b=e;for(let k=0;k<5;k++){const m=(a+b)/2;past(m)?b=m:a=m;}return a;}return max;}
 TILE_HOOKS.push({*build(ti,tj){const L=DMR_AT.get(ti+','+tj);if(!L)return null;const pos=[],col=[],aF=[],idx=[],ox=ti*TILE,oz=tj*TILE,N=DM_E.length,C=new THREE.Color();
-  const rows=new Map(),row=(q,i,s)=>{const k=i*2+(s>0?1:0);let M=rows.get(q.P);if(!M)rows.set(q.P,M=new Map());if(M.has(k))return M.get(k);const p=q.P===q.r.pts?flareEnd(q.r,i):q.P[i],nx=-p.tz*s,nz=p.tx*s,half=q.r.taper?lerp(q.r.taper[0],q.r.taper[1],p.s/q.r.len):flareHalf(q.r,p.s,q.half),R=dmReach(p.x,p.z,nx,nz,half,34),b=pos.length/3;let hp=p.y,ep=0,le=null,lh=0;
-    for(let n=0;n<N;n++){const e=Math.min(DM_E[n],R),x=p.x+nx*(half+e),z=p.z+nz*(half+e);let h=n===0?p.y-.05:e===le?lh:groundH(x,z);le=e;lh=h;if(n===N-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);
+  const rows=new Map(),row=(q,i,s)=>{const k=i*2+(s>0?1:0);let M=rows.get(q.P);if(!M)rows.set(q.P,M=new Map());if(M.has(k))return M.get(k);const p=q.P===q.r.pts?flareEnd(q.r,i):q.P[i],nx=-p.tz*s,nz=p.tx*s,half=q.r.rail?q.half:q.r.taper?lerp(q.r.taper[0],q.r.taper[1],p.s/q.r.len):flareHalf(q.r,p.s,q.half),R=dmReach(p.x,p.z,nx,nz,half,34),b=pos.length/3;let hp=p.y,ep=0,le=null,lh=0;
+    for(let n=0;n<N;n++){const e=Math.min(DM_E[n],R),x=p.x+nx*(half+e),z=p.z+nz*(half+e);let h=n===0?p.y-(q.r.rail?.24:.05):e===le?lh:groundH(x,z);le=e;lh=h;if(n===N-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);
       dmColour(x,z,h,n>3?Math.abs(h-hp)/Math.max(1,e-ep):0,C);if(e<4&&!/paved|street/.test(q.r.cls)){_c1.setRGB(.60,.53,.38);C.lerp(_c1,smooth(4,.6,e)*.7);}hp=h;ep=e;col.push(C.r,C.g,C.b);aF.push(-.3);}
     M.set(k,b);return b;};
   const fill=stripFill(pos,idx,[[col,3],[aF,1]],ox,oz,N,groundH);
   let nq=0;for(const q of L)for(const s of[-1,1]){if(++nq%5===0)yield;fill(row(q,q.i-1,s),row(q,q.i,s),s);}
+  for(const q of L)if(q.r.rail){const a=row(q,q.i-1,-1),b=row(q,q.i-1,1),c=row(q,q.i,-1),d=row(q,q.i,1);idx.push(a,b,c,b,d,c);}
   yield;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('aF',new THREE.Float32BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
   const m=new THREE.Mesh(g,terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
 
@@ -144,7 +146,7 @@ function dmFieldH(f){if(f.H)return f.H;const n=11,m=9,H=new Float32Array(n*m);fo
 /* the yards and drives of the houses for sale, in their own metres: nothing's planted there, however near a road or an olive grove they run */
 const DMDRIVES={dmtrullo:[[-20,14,4.6,22],[-22,19,-8.6,4.8],[-63,-44,42,62],[-53.4,-44.6,13,50],[-53,-20,8.6,18],[-9.5,9.5,24,36]],dmwhite:[[-34,5.4,5.2,13.4],[-15.6,-8.5,-4.4,5.2]],dmvilla:[[-16,17,-17,-5.8],[-5,5,-36,-17]]};
 function dmOnDrive(x,z,m){for(const k in DMDRIVES){const s=DMHOUSE[k],dx=x-s.x,dz=z-s.z;if(Math.abs(dx)>80||Math.abs(dz)>80)continue;const u=dx*s.rx+dz*s.rz,v=dx*s.ox+dz*s.oz;for(const[a,b,c,d]of DMDRIVES[k])if(u>a-m&&u<b+m&&v>c-m&&v<d+m)return true;}return false;}
-const dmClear=(x,z,m)=>!dmOnDrive(x,z,1.8)&&dmEdge(x,z)>m&&plotFree(x,z,1)&&!PADS_NEAR(x,z,4)&&!dmBldAt(x,z).some(b=>dmInside(b,x,z,2.2));
+const dmClear=(x,z,m)=>!dmOnDrive(x,z,1.8)&&railDist(x,z)>13&&dmEdge(x,z)>m&&plotFree(x,z,1)&&!PADS_NEAR(x,z,4)&&!dmBldAt(x,z).some(b=>dmInside(b,x,z,2.2));
 /* red earth under the vines and olives, gold under the corn: worked into the ground colours */
 {const was=dmColour;DML_.colour=(x,z,h,sl,C)=>{was(x,z,h,sl,C);if(h<4)return;const f=dmFieldOf(x,z);if(f){const dx=x-DMB.x0,dz=z-DMB.z0,u=(dx*DMF_C+dz*DMF_S)/DMFW-f.i,v=(-dx*DMF_S+dz*DMF_C)/DMFH-f.j,e=Math.min(u,1-u,v,1-v),w=smooth(.02,.09,e)*(sl>.45?.3:1);if(f.kind==='wheat')_c1.setRGB(.74,.60,.31);else if(f.kind==='olive')_c1.setRGB(.60,.47,.29);else if(f.kind==='lav')_c1.setRGB(.52,.44,.38);else _c1.setRGB(.59,.40,.25);C.lerp(_c1,w*.72);}};}
 

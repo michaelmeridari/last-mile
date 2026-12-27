@@ -116,6 +116,10 @@ const RMC=[
  `You can get off your bike and walk about. If you look over the rail there are [dolphin|dolphins] sometimes, [orca|orcas] if you've been good, and once in a while a [whale|humpback].`,
  `# Sitting down`,`There are benches on deck and up top, and tables in the café. The view's better than sleeping through it.`,
  `# Crewing`,`[morag] needs people for the ropes, the horn and the cars. See [handswanted.last/ferry|the jobs page].`],/^Kestrel Bay Harbour/],
+['oliveline','The Olive Line','about',[['Route','[larchcross] to [portamare]'],['Takes','About five minutes'],['Fare','£12, and £8 for the bike'],['Tunnels','None'],['Engines','Pelican, Lemon, Gecko and Sardine']],[
+ `The Olive Line is the blue railway from [larchcross] to [portamare]. It has two trains, which pass each other in a field near [oliveto].`,
+ `# What you see`,`It leaves over the village on arches, and follows the M1 through the fields. After the border it climbs past [castelvento], crosses the motorway on an iron bridge, and comes down through olives to the top of the town. Sit on the right going out.`,
+ `# Which platform`,`At [larchcross] it goes from the building across the yard from the [marmotline|Marmot Line]'s. People have ended up in the snow in sandals.`],/^Portamare Station/],
 ['marmotline','The Marmot Line','about',[['Route','[larchcross] to [varnholt]'],['Takes','About four minutes'],['Fare','£12, and £8 for the bike'],['Dogs','Free'],['Cheese','Free, if wrapped']],[
  `The Marmot Line is a steam railway with one long tunnel and a viaduct. There are two trains, and they pass each other on the viaduct, half way. There's an engine at each end, so nobody has to turn round.`,
  `Bikes have a gate of their own and go in the van. You need a [visa] as well as a ticket, going north.`,

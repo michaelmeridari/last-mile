@@ -210,8 +210,11 @@ function railBed(){const R=MAPDATA.rail;if(!R)return;RAIL.half=R.half;const cv=n
   for(let i=1;i<n;i++)nvCut(P_[i-1],P_[i],RAIL.half,P_[i-1].tun&&P_[i].tun,P_[i-1].br&&P_[i].br);
   const X=P_.map(p=>p.x),Z=P_.map(p=>p.z);RAIL.bb=[Math.min(...X)-60,Math.max(...X)+60,Math.min(...Z)-60,Math.max(...Z)+60];}
 /* distance from the middle of the railway, or a big number: so nothing is planted or built on it */
-function railDist(x,z){const b=RAIL.bb;if(!b||x<b[0]||x>b[1]||z<b[2]||z>b[3])return 1e6;let m=1e12;for(let i=1;i<RAIL.pts.length;i++){const a=RAIL.pts[i-1],c=RAIL.pts[i];if(a.tun&&c.tun||Math.abs(a.z-z)>90)continue;const q=segDist(x,z,[a.x,a.z],[c.x,c.z]).d;if(q<m)m=q;}return m;}
-function railAt(s){let i=clamp(Math.floor(s/RAIL.len*(RAIL.pts.length-1)),0,RAIL.pts.length-2);const a=RAIL.pts[i],b=RAIL.pts[i+1],t=clamp((s-a.s)/(b.s-a.s),0,1);return{x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),z:lerp(a.z,b.z,t),tx:lerp(a.tx,b.tx,t),tz:lerp(a.tz,b.tz,t),tun:a.tun&&b.tun};}
+function railDist(x,z){const a=railDist1(RAIL,x,z);return RAIL2.bb?Math.min(a,railDist1(RAIL2,x,z)):a;}
+function railDist1(R,x,z){const b=R.bb;if(!b||x<b[0]||x>b[1]||z<b[2]||z>b[3])return 1e6;
+  if(!R.grid||R.gn!==R.pts.length){R.gn=R.pts.length;R.grid=new Map();for(let i=1;i<R.pts.length;i++){const a=R.pts[i-1],c=R.pts[i];if(a.tun&&c.tun)continue;const u=Math.floor(a.x/90),v=Math.floor(a.z/90);for(let p=-1;p<2;p++)for(let q=-1;q<2;q++){const k=(u+p)*4096+v+q;let l=R.grid.get(k);if(!l)R.grid.set(k,l=[]);l.push(i);}}}
+  const l=R.grid.get(Math.floor(x/90)*4096+Math.floor(z/90));let m=1e12;if(l)for(const i of l){const a=R.pts[i-1],c=R.pts[i],q=segDist(x,z,[a.x,a.z],[c.x,c.z]).d;if(q<m)m=q;}return m;}
+function railAt(s){const RAIL=railOf(s);s-=RAIL.base;let i=clamp(Math.floor(s/RAIL.len*(RAIL.pts.length-1)),0,RAIL.pts.length-2);const a=RAIL.pts[i],b=RAIL.pts[i+1],t=clamp((s-a.s)/(b.s-a.s),0,1);return{x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),z:lerp(a.z,b.z,t),tx:lerp(a.tx,b.tx,t),tz:lerp(a.tz,b.tz,t),tun:a.tun&&b.tun};}
 /* clear of the piste, the lift and the railway by m metres? */
 function nvClear(x,z,m){if(railDist(x,z)<RAIL.half+m)return false;if(!SKI)return true;const s=skiAt(x,z);if(s&&s.d<SKI.half+m)return false;const[a,b]=SKI.lift;return segDist(x,z,a,b).d>7+m;}
 

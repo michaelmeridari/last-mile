@@ -279,6 +279,7 @@ railSites();        /* js/am/rail.js: the station lanes, last of all */
 LXON=true;for(const L of LANDX)if(L.roads&&!L.inland)L.roads();      /* js/lands.js: the countries to come, after all that */
 alpLane();          /* js/am/alpfarm.js: the lane to Obertrab, after all of those */
 for(const L of LANDX)if(L.roads&&L.inland)L.roads();      /* and the ones that lie behind the others: Altanuur's start from roads in two of them */
+rail2Bed();         /* js/am/rail2.js: the line to Portamare, over or under all of them */
 if(LANDS.altanuur)alYurtLane();          /* js/am/alyurt.js: up to the yurt, after all of those */
 /* streets that stop in the grass a few metres short of the road they were heading for, or of the end of another street round the corner: a short piece
    (class link) joins them up. It's a road of its own, laid last, so nobody's number moves; no houses are ever put along it */

@@ -13,7 +13,7 @@ const nvLater=fn=>soon({land:'norvale'},fn);
 /* ---- 1. the ground beside the roads and the railway ---- */
 const ST_E=[-.7,.35,1.3,2.1,3.1,5,7.5,10,12.5,15.2,18,21.5,25,28.5,32,34];
 {const add=(P_,half,rail,r)=>{for(let i=1;i<P_.length;i++){const a=P_[i-1],b=P_[i];if(r&&r.tunnel||a.br&&b.br||a.tun&&b.tun)continue;if(!rail&&b.z>NV_Z&&a.z>NV_Z)continue;nvPut(NVR_AT,(a.x+b.x)/2,(a.z+b.z)/2,{P:P_,i,half,rail,r});}};
- for(const r of NVROADS)add(r.pts,r.wide||r.half,false,r);add(RAIL.pts,RAIL.half,true,null);add(SLT.pts,SLT.half,false,null);for(const r of ROADS)if(r.name==='A5'&&r.pts[r.n-1].z<NV_Z)add(r.pts,r.half,false,r);}
+ for(const r of NVROADS)add(r.pts,r.wide||r.half,false,r);add(RAIL.pts,RAIL.half,true,null);if(RAIL2.len)add(RAIL2.pts.filter(p=>p.x<WB.x1+12),RAIL2.half,true,null);add(SLT.pts,SLT.half,false,null);for(const r of ROADS)if(r.name==='A5'&&r.pts[r.n-1].z<NV_Z)add(r.pts,r.half,false,r);}
 /* how far out from the edge the ground is still nearer to this bit of road than to any other: strips meet half way.
    Were they to stop short, you'd look down between them on to the big squares, which lie a metre or two lower beside every road */
 function stripReach(x,z,nx,nz,half,max){if(!NVG.get(nvKey(Math.floor(x/NV_C),Math.floor(z/NV_C))))return max;
