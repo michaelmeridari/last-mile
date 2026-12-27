@@ -46,7 +46,7 @@ function dmrdCarry(o,dt,live){const K=o.dmv,w=MYSELF&&MYSELF.walk;o.t+=dt;o.age=
   if(K.fov){camera.fov=K.fov(o);camera.updateProjectionMatrix();}rig.updateMatrixWorld();
   if(w){w.sit=w.lie=0;dmrdLetGo(w);/* looking right round, you'd be looking down your own collar */w.torso.visible=Math.abs(o.look)<1.75;K.pose(w,o.seat,true);w.g.position.copy(_dvO.p);w.g.quaternion.copy(_dvO.q);w.g.visible=k>.6;}
   FT.x=o.fx=_dvO.p.x;FT.z=o.fz=_dvO.p.z;FT.y=_dvO.p.y;FT.yaw=o.sy=yaw+o.look;FT.pitch=o.sp=o.lookP;FT.hop=0;FT.held=!!keys[' '];
-  if(live&&Math.abs(o.look)>.02&&performance.now()-lastLook2>900&&K.ahead&&K.ahead(o))o.look*=Math.exp(-dt*3);}
+  if(live&&Math.abs(o.look)>.02&&performance.now()-lastLook2>900&&!W.lookLock&&K.ahead&&K.ahead(o))o.look*=Math.exp(-dt*3);}
 let lastLook2=0;addEventListener('mousemove',()=>{lastLook2=performance.now();});
 /* hand i shut round something at p that runs along ax (the way the thumb points), in the body's own space. Ask every frame, in pose(): it lets go by itself */
 const _hoX=new THREE.Vector3(),_hoY=new THREE.Vector3(),_hoZ=new THREE.Vector3(),_hoM=new THREE.Matrix4();

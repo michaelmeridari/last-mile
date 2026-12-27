@@ -152,6 +152,7 @@ const dmClear=(x,z,m)=>!dmOnDrive(x,z,1.8)&&railDist(x,z)>13&&dmEdge(x,z)>m&&plo
 
 /* rows along the roads: cypresses up the lanes, palms on the front, oleanders by the S1 */
 const DMAV=new Map();
+const DMLOW=new Set(['agave','lavender','lrock']),dmBlocks=(S,q)=>{if(DMLOW.has(q.kind))return false;const dx=q.x-S.x,dz=q.z-S.z,f=dx*S.s+dz*S.c;if(f<-1.2||f>32)return false;return Math.abs(dx*S.c-dz*S.s)<S.w+(q.kind==='upine'||q.kind==='palm'?.8:1.6);},dmInSight=q=>typeof DMSIGNS!=='undefined'&&DMSIGNS.some(g=>dmBlocks(g.see,q));
 dmLater(function*(){const rnd_=mulberry(515),row=(r,s0,s1,gap,off,kind,size,both,skip)=>{for(let s=s0;s<s1;s+=gap)for(const e of both?[-1,1]:[1]){const p=roadAlong(r,s),x=p.x-p.tz*e*(r.half+off),z=p.z+p.tx*e*(r.half+off);if(rnd_()<(skip||0)||p.br||dmOnDrive(x,z,1.5))continue;const y=groundH(x,z);if(Math.abs(y-p.y)>3.2||dmEdge(x,z)<1.2||doorway(x,z)||SHELL_REQ.some(h=>Math.hypot(h.x-x,h.z-z)<17)||COURTS.some(c=>Math.hypot(c.cx-x,c.cz-z)<15)||dmBldAt(x,z).some(b=>dmInside(b,x,z,1.3)))continue;
       const q={kind,x,y:y-.1,z,rot:rnd_()*6.28,v:Math.floor(rnd_()*3),tint:rnd_()-.5,size:size*(.86+rnd_()*.28)};if(!RS.on(x,z))dmTile(DMAV,x,z,q);}},R=(n,k)=>DMROADS.filter(r=>r.name===n&&!r.tunnel)[k||0],near=(r,e,n)=>{const[x,z]=dmP(e,n);let b=0,bd=1e12;for(const p of r.pts){const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=p.s;}}return b;};
   for(const n of['Olive Lane','Winery Lane'])row(R(n),16,R(n).len-8,8,2.3,'cypress',9.5,true);row(R('White Lane'),14,R('White Lane').len,9,2.1,'lavender',.8,true);row(R('Festamar Drive'),12,R('Festamar Drive').len-20,14,3,'palm',9.5,true);yield;
@@ -179,6 +180,7 @@ DML_.items=(ti,tj)=>{const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*T
     if(town){if(q<.14)put(x,z,'cypress',9,y);else if(q<.26)put(x,z,'olive',4.2,y);else if(q<.36)put(x,z,'oleander',2.2,y);else if(q<.40)put(x,z,'upine',10,y);else if(q<.48)put(x,z,'cactus',1.6,y);continue;}
     if(w>.60&&q<.55)put(x,z,'upine',10.5,y);else if(q<.52)put(x,z,'maquis',1.6+q2*.7,y);else if(q<.60){if(sl<.3&&e>7)put(x,z,'lrock',1.1+q2*1.6,y);}else if(q<.665)put(x,z,'cypress',9.5,y);else if(q<.73)put(x,z,sd<900?'cactus':'olive',sd<900?1.8:4.2,y);else if(q<.78&&sd<700)put(x,z,'agave',1.2,y);else if(q<.82)put(x,z,'lavender',.75,y);}
   return out;};
+{const f=DML_.items;DML_.items=(ti,tj)=>{const l=f(ti,tj);return l.filter(q=>!dmInSight(q));};}
 /* ---- vines close up ----
    A row of vines is drawn as a slim hedge up on its wires, and that does for anything further off than the next bend. Within 50 m of you real
    ones stand round it: a gnarled stock, two arms along the wire, leaves in loose heaps, and grapes. One vine, turned and stretched, does for all

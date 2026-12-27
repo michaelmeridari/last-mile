@@ -49,7 +49,19 @@ const RSLIST=[
   ['s1u','Pieno Uno','dalmalio','S1',37385,-11292,1,{fuel:'Pieno Uno'}],
   ['s1d','Pieno Due','dalmalio','S1',37116,-11665,-1,{fuel:'Pieno Due'}],
   ['s1c','Il Pieno, Grazie','dalmalio','S1',43504,-8891,-1,{fuel:'Il Pieno, Grazie'}],
-  ['s2w','Ultima Goccia','dalmalio','S2',31708,-10056,1,{fuel:'Ultima Goccia'}]];
+  ['s2w','Ultima Goccia','dalmalio','S2',31708,-10056,1,{fuel:'Ultima Goccia'}],
+  /* the S1 and the S4: somewhere to eat, and pumps on both sides */
+  ['s1w1','Pieno Tre','dalmalio','S1',31950,-13994,1,{fuel:'Pieno Tre'}],
+  ['s1w2','Pieno Quattro','dalmalio','S1',32190,-14016,-1,{fuel:'Pieno Quattro'}],
+  ['s1e1','Benzina con Vista','dalmalio','S1',39881,-10286,1,{fuel:'Benzina con Vista'}],
+  ['s1e2','Benzina senza Vista','dalmalio','S1',40089,-10316,-1,{fuel:'Benzina senza Vista'}],
+  ['s4u','Da Gino','dalmalio','S4',38408,-8914,1,{fuel:'Da Gino'}],
+  ['s4d','Dal Fratello di Gino','dalmalio','S4',38365,-9120,-1,{fuel:'Dal Fratello di Gino'}],
+  ['pini','I Tre Pini','dalmalio','S1',34441,-13816,1,{sp:'scope',fence:1,note:'There were three pines. One fell over in 1974, and nobody has had the heart to tell the sign. Please mind the gap.'}],
+  ['nonno','Il Pisolino','dalmalio','S1',35195,-13448,-1,{sp:'van',car:1,note:'It means the little nap. Set an alarm. The man on the end bench did not, and he was only stopping for a coffee.'}],
+  ['briciole','Le Briciole','dalmalio','S1',42887,-9243,1,{fence:1,note:'The crumbs. The sparrows here are very well organised. Do not make eye contact with the one on the bin. He is the manager.'}],
+  ['cestino','Il Cestino','dalmalio','S4',38035,-12425,-1,{sp:'scope',fence:1,note:'You are nearly at the airport, or nearly at Vignola. Either way there is time for a sandwich. There is always time for a sandwich.'}],
+  ['grappolo','Il Grappolo','dalmalio','S4',37765,-14324,1,{car:1,note:'All the grapes on the other side of the fence belong to somebody. All the figs on this side belong to whoever is tall enough.'}]];
 const RESTS=[],RS={C:new Map(),K:64,key:(a,b)=>(a+2000)*8192+b+4096,
   w(S,u){const a=Math.abs(u);if(a>=S.LB+S.LT)return 0;return S.W*(a<=S.LB?1:smooth(S.LB+S.LT,S.LB,a));},
   /* the road's own line beside it: height and heading at u */

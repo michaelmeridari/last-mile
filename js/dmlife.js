@@ -37,7 +37,7 @@ for(const[k,name,x,z,ox,oz,y,front,shed,hw,hd]of[
 /* called at the very end of dmPlots(): nothing that was there before moves */
 function dmLifePlots(){YARDS.push({x:41600,z:1750,r:44,home:1});for(const k in DMHOUSE){const s=DMHOUSE[k];SHELL_REQ.push({x:s.x,z:s.z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:k,name:s.name,drv:4});YARDS.push({x:s.x,z:s.z,r:s.hw+3,home:1},{x:s.front.x,z:s.front.z,r:9,home:1});plotTake(s.x,s.z,s.hw+2);}
   /* Castelvento's are on a slope: level ground out to the street, so nobody's flowerpots hang in the air */
-  for(const[k,v,r,d]of[['dmcaff',4,8,.05],['dmcastb',4,8,.05],['dmcasta',0,11,.05]]){const s=DMHOUSE[k];addPad(s.x+s.ox*v,s.z+s.oz*v,r,s.y-d);}}
+  for(const[k,v,r,d]of[['dmcaff',4,8,.05],['dmcastb',4,8,.05],['dmcaff',-3,9,.05],['dmcastb',-3,9,.05],['dmcasta',0,11,.05]]){const s=DMHOUSE[k];addPad(s.x+s.ox*v,s.z+s.oz*v,r,s.y-d);}}
 
 /* ---- switches ---- */
 const DMSW={m:{},q:0,wake:null,inn:null,gal:null,moto:null,B:{}};
