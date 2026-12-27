@@ -97,9 +97,10 @@ const YUHOMES=[
   {k:'yutea',b:'yutea',lv:0,land:'yunhai',name:'Second Steeping',where:'Above Chayun',price:6800,wall:1,about:'A planter\'s house on legs, in the middle of the tea. The first steeping is for the cup. This is the good one'},
   {k:'yucliff',b:'yucliff',lv:0,land:'yunhai',name:'The Held Breath',where:'Monastery Road',price:16500,wall:6,about:'Two floors on the edge of a cliff, with a balcony that goes further than you\'d like. The builder lived in it himself, to make a point'},
   {k:'yuboat',b:'yuboat',lv:0,land:'yunhai',name:'The Heron\'s Lodger',where:'Taowan',price:5600,wall:2,about:'A boathouse with a loft to sleep in and the lake coming in at the front. The heron was here first and would like that understood'}];
-DMLK.push('yupeak','yucourt','yucanal','yutea','yucliff','yuboat','yuinn','alyurt','dmcaff');
+DMLK.push('yupeak','yucourt','yucanal','yutea','yucliff','yuboat','yuinn','alyurt','dmcaff','dmlight');
 /* and one in Altanuur: js/am/alyurt.js says where, js/alyurt.js puts it up. The end of HOMES */
-const ALHOMES=[{k:'alyurt',b:'alyurt',lv:0,land:'altanuur',name:'The Long Quiet',where:'Above the Plaits',price:9800,wall:0,about:'A yurt near the top of the river, with a stove in the middle and a hole in the roof for the stars. No road to speak of, no garage, no neighbours. The horses aren\'t included, because they aren\'t anybody\'s, but they\'ll be there. So will the dog'}];
+const ALHOMES=[{k:'alyurt',b:'alyurt',lv:0,land:'altanuur',name:'The Long Quiet',where:'Above the Plaits',price:9800,wall:0,about:'A yurt near the top of the river, with a stove in the middle and a hole in the roof for the stars. No road to speak of, no garage, no neighbours. The horses aren\'t included, because they aren\'t anybody\'s, but they\'ll be there. So will the dog'},
+  {k:'dmlight',b:'dmlight',lv:0,dm:1,name:'The Rosetta Light',where:'Isola Rosetta',price:24000,wall:0,about:'A lighthouse, all of it: six round rooms, eighty-five stairs, and a lamp room with a cushion all the way round. It has an island to itself, past the volcano. No road, no drive, no neighbours. You\'ll want a boat'}];
 /* name, site, how far from the middle of it (x, z), which way the front looks in degrees (0 south, 90 east, 180 north, 270 west), where the bike goes in its own metres, half sizes, the spot the GPS goes to in its own metres, and 1 if you ride up to it from behind */
 const YUHOUSE_=[
   ['yupeak','The House Above the Weather','peakhome',0,0,0,[-21.4,-16.4,-5.4,-.4],21,17,[-19,-12.5],1],

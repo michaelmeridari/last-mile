@@ -53,10 +53,23 @@ function dmShore(x,z){let bd=1e18,c=0;for(let i=1;i<DMC.length;i++){const a=DMC[
   if(d>-600&&d<600)d+=c*(gnoise(x/210,z/210)*34+gnoise(x/70+9,z/70)*11)+(1-c)*gnoise(x/260,z/260)*7*smooth(37400,37000,x)+(1-c)*gnoise(x/300,z/300)*9*smooth(42500,43000,x);
   DMI.cl=c;DMI.sd=d;return d;}
 const dmFumo=(x,z)=>{const r=Math.hypot(x-DMFUMO.x,z-DMFUMO.z);return r<1500?DMFUMO.r*(1+.10*gnoise(x/420,z/420)+.05*gnoise(x/130,z/130))-r:-1e4;};
+/* ---- Isola Rosetta: a lump of crags south of Monte Fumo with a lighthouse on the top, a landing stage on the side nobody's shouting at, and a path up. The lighthouse
+   (js/dmisle.js) can be bought. path: [x, z, height]; pier: x0,x1,z0,z1 and its deck */
+const DMROSA={x:41600,z:1750,r:102,top:42,flat:14,pier:[41598.6,41601.6,1615,1664,1.5],
+  path:[[41600,1662,1.5],[41605.7,1668.2,2.6],[41618.1,1677.2,6.5],[41638.4,1695.1,13],[41651.7,1723.7,20.5],[41646.9,1752.5,27.5],[41632.2,1770.1,33],[41614.6,1777.4,37.6],[41596.5,1774.8,40.9],[41584.8,1763.7,41.95],[41582.1,1748.4,42],[41591.1,1737.3,42],[41600,1738.5,42]]};
+const dmRosa=(x,z)=>{const r=Math.hypot(x-DMROSA.x,z-DMROSA.z);return r<700?DMROSA.r*(1+.17*gnoise(x/62,z/62+3)+.09*gnoise(x/21,z/21))-r:-1e4;};
+/* how far off the path, and how high it is there */
+function dmRosaPath(x,z){let bd=1e9,y=0;const L=DMROSA.path;for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],dx=b[0]-a[0],dz=b[1]-a[1];let t=((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz);t=t<0?0:t>1?1:t;const d=Math.hypot(a[0]+t*dx-x,a[1]+t*dz-z);if(d<bd){bd=d;y=a[2]+(b[2]-a[2])*t;}}return[bd,y];}
+function dmRosaY(x,z,f){const r=Math.hypot(x-DMROSA.x,z-DMROSA.z),T=DMROSA.top;if(f<0)return Math.max(-16,f*.42-.6);
+  /* a face of rock out of the sea, then broken shelves up to the flat bit */
+  let h=T*(.40*(1-Math.pow(1-clamp(f/13,0,1),2.2))+.60*Math.pow(clamp((f-3)/84,0,1),1.45))+(ridges(x/44,z/44+7)-.42)*20*smooth(0,18,f)*smooth(15,36,r);h=Math.max(h,.6+f*.12);
+  h=lerp(T,h,smooth(DMROSA.flat,DMROSA.flat+17,r));
+  /* the cove, then the path */const c=Math.hypot(x-41600,z-1660);h=lerp(1.5,h,smooth(6,14,c));const[d,y]=dmRosaPath(x,z);return Math.min(Math.max(h,y-.95*Math.max(0,d-2.1)),y+1.55*Math.max(0,d-2.1));}
 /* the same answer as Aldmoor's seaSD: positive on the water, minus how far inland */
-function dmSea(x,z){const a=-dmShore(x,z),b=dmFumo(x,z);return b>-9e3?Math.min(a,-b):a;}
+function dmSea(x,z){const a=-dmShore(x,z),b=dmFumo(x,z),c=dmRosa(x,z);return Math.min(b>-9e3?Math.min(a,-b):a,c>-9e3?-c:1e9);}
 let DMBARE=false;     /* true while roads work out their heights: the spurs they tunnel through aren't there yet */
 function dmRaw(x,z){
+  {const q=dmRosa(x,z);if(q>-40){DMI.sd=q;DMI.cl=1;return dmRosaY(x,z,q);}}
   const f=dmFumo(x,z);if(f>-400){const u=clamp(f/DMFUMO.r,0,1),sl=DMFUMO.h*(Math.pow(u,1.55)*1.13)+(ridges(x/900,z/900)-.45)*70*smooth(0,.25,u)*smooth(1,.7,u);DMI.sd=f;DMI.cl=1;const r=Math.hypot(x-DMFUMO.x,z-DMFUMO.z);return f<0?Math.max(-16,f*.2-.5):r<120?Math.min(sl,DMFUMO.h-55+r*.5):sl;}
   const sd=dmShore(x,z),c=DMI.cl;if(sd<0){const d=-sd,h=Math.max(-16,lerp(-.034*d-.0001*d*d,-1.5-.16*d,smooth(.2,.8,c)));
     return x>37940&&x<39160&&z>-7445&&z<-7100||x>41540&&x<41860&&z>-5055&&z<-4880?Math.min(h,-3.2):h;}      /* dredged, off the quays */
@@ -92,7 +105,7 @@ function dmEdge(x,z){const l=DMG.get(dmKey(Math.floor(x/60),Math.floor(z/60)));l
 /* jetties you can walk out on: [x0,x1,z0,z1,height] */
 /* x0,x1,z0,z1, how high, and how long the ramp up to the quay is */
 const DMPIERS=[[38897,38903,-7441,-7320,1.5,15],[38872,38928,-7322,-7317,1.5],[38197,38202,-7441,-7352,1.5,15],[39143,39160,-7441,-7230,2.6,8],[41605,41609,-5051,-4995,1.3]];
-function dmGround(x,z,m){if((m||2)<=2&&z>-7442&&z<-4900)for(const p of DMPIERS)if(x>p[0]&&x<p[1]&&z>p[2]&&z<p[3])return p[5]?Math.max(p[4],3.44-(3.44-p[4])*clamp((z-p[2]-.6)/p[5],0,1)):p[4];let h=dmRaw(x,z);const join=x<DMB.x0+1500?smooth(0,1500,x-DMB.x0):1;if(join<1)h=lerp(NVON&&z<NV_Z?nvRaw(x,z):natH(x,z),h,join);if(roadFlatten===null)return h;
+function dmGround(x,z,m){if(z>1600&&Math.abs(x-DMROSA.x)<200){const p=DMROSA.pier;if((m||2)<=2){if(x>p[0]&&x<p[1]&&z>p[2]&&z<p[3])return p[4];}else if(dmRosa(x,z)>-24)return -15;}if((m||2)<=2&&z>-7442&&z<-4900)for(const p of DMPIERS)if(x>p[0]&&x<p[1]&&z>p[2]&&z<p[3])return p[5]?Math.max(p[4],3.44-(3.44-p[4])*clamp((z-p[2]-.6)/p[5],0,1)):p[4];let h=dmRaw(x,z);const join=x<DMB.x0+1500?smooth(0,1500,x-DMB.x0):1;if(join<1)h=lerp(NVON&&z<NV_Z?nvRaw(x,z):natH(x,z),h,join);if(roadFlatten===null)return h;
   for(const p of padsAt(x,z)){const dx=x-p.x,dz=z-p.z,d2=dx*dx+dz*dz;if(d2>(p.r+45)*(p.r+45))continue;const e=Math.max(0,Math.sqrt(d2)-p.r);h=clamp(h,p.h-e*1.1,p.h+e*1.3);}
   h=dmHeld(x,z,h,m||2);if(m>2&&x>36142&&x<36152&&z>-4412&&z<-4388)return h-3;/* the pool at Villa Ginestra */if(m>2)for(const k of DMPAVED){const s=DMSITES[k];if(Math.abs(x-s.x)<s.hw-(k==='castle'?14:1)&&Math.abs(z-s.z)<s.hd-(k==='castle'?14:1))return h-.5;}return h;}
 const DMPAVED=['harbour','piazza','cala','castle'];      /* paved over: the ground as drawn keeps well below */
@@ -273,13 +286,14 @@ function dmColour(x,z,h,sl,C){
   _c1.setRGB(.50,.32,.20);C.lerp(_c1,smooth(.58,.85,n)*.55);               /* red earth */
   _c1.setRGB(.58,.545,.455);C.lerp(_c1,Math.max(smooth(.38,.8,sl),smooth(.72,.9,q)*.35,smooth(420,760,h)*.8));   /* limestone */
   if(h<6&&DMI.sd<130){_c1.setRGB(.56,.49,.355);C.lerp(_c1,smooth(130,70,DMI.sd)*smooth(6,4,h)*smooth(.75,.4,DMI.cl));}
+  if(z>1500&&Math.abs(x-DMROSA.x)<260){/* pale rock, a bit of green on the top */_c1.setRGB(.50,.47,.41);C.lerp(_c1,smooth(.25,.7,sl));_c1.setRGB(.36,.40,.20);C.lerp(_c1,.75*smooth(.5,.2,sl)*smooth(9,20,h));return;}
   if(Math.hypot(x-DMFUMO.x,z-DMFUMO.z)<1300){_c1.setRGB(.24,.21,.20);C.lerp(_c1,.55+.4*smooth(120,300,h));}}
 
 addLand({k:'dalmalio',name:'Dalmalio',...DMB,flag:[0x2f6fb0,0xf4f1e6,0xc8643c],fl:'u',raw:dmRaw,ground:dmGround,sea:dmSea,colour:dmColour,top:1100,ownSigns:true,
   fw:-.3,farS:125,edge:dmEdge,
   /* the shore on the map, carried on round the outside of the sea; and the island */
-  shore:DMC.filter(p=>p[0]>DMB.x0).map(p=>[p[0],p[1]]).concat([[DMB.x1+9000,DMB.z0],[DMB.x1+9000,16000]]),isles:[Array.from({length:24},(_,i)=>[DMFUMO.x+Math.cos(i/24*6.283)*DMFUMO.r,DMFUMO.z+Math.sin(i/24*6.283)*DMFUMO.r])],
+  shore:DMC.filter(p=>p[0]>DMB.x0).map(p=>[p[0],p[1]]).concat([[DMB.x1+9000,DMB.z0],[DMB.x1+9000,16000]]),isles:[Array.from({length:24},(_,i)=>[DMFUMO.x+Math.cos(i/24*6.283)*DMFUMO.r,DMFUMO.z+Math.sin(i/24*6.283)*DMFUMO.r]),Array.from({length:16},(_,i)=>[DMROSA.x+Math.cos(i/16*6.283)*DMROSA.r,DMROSA.z+Math.sin(i/16*6.283)*DMROSA.r])],
   /* put back on your feet at the depot in Portamare, with the bike in its yard */
   stuck(){if(dmHomeHere())return false;if(dmStuck())return true;const l=LOCS.find(l=>l.depotName==='Portamare Depot'),c=l&&COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-l.x,c.cz-l.z)<60);return!!l&&dmDrop(c?c.cx:l.x,c?c.cz:l.z,c?Math.atan2(-c.s.ox,-c.s.oz):l.yaw,l.y);},
   plate:[0x2f6fb0,0xf4f1e6],roads:dalmalioRoads,plots:()=>dmPlots(),row:()=>null,
-  files:['js/dmland.js','js/dmtown.js','js/dmsquare.js','js/dmcoast.js','js/dmsigns.js','js/dmpark.js','js/dmrides.js','js/dmfun.js','js/dmghost.js','js/dmshows.js','js/dmcars.js','js/dmanimals.js','js/dmgelato.js','js/dmboat.js','js/dmkart.js','js/dmgrape.js','js/dmrooms.js','js/dmhomes.js','js/dmcastle.js','js/dmhotel.js','js/dmshops.js','js/dmsounds.js','js/extower.js'],stubs:{updateDalmalio(){}}});
+  files:['js/dmland.js','js/dmtown.js','js/dmsquare.js','js/dmcoast.js','js/dmsigns.js','js/dmpark.js','js/dmrides.js','js/dmfun.js','js/dmghost.js','js/dmshows.js','js/dmcars.js','js/dmanimals.js','js/dmgelato.js','js/dmboat.js','js/dmyacht.js','js/dmkart.js','js/dmgrape.js','js/dmrooms.js','js/dmhomes.js','js/dmcastle.js','js/dmhotel.js','js/dmshops.js','js/dmsounds.js','js/extower.js','js/dmisle.js'],stubs:{updateDalmalio(){}}});

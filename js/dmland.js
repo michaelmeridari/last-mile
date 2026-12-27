@@ -173,6 +173,7 @@ DML_.items=(ti,tj)=>{const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*T
     const beach=cl<.5&&sd<130;if(beach){if(q<.05&&sd>70)put(x,z,q2<.5?'agave':'maquis',1.1);continue;}
     const pl=placeOf(x,z),town=Math.hypot(x-pl.x,z-pl.z)<pl.R,sl=Math.hypot(dmRaw(x+6,z)-h,dmRaw(x,z+6)-h)/6,w=vnoise(x/230+3,z/230),y=groundH(x,z);
     if(Math.hypot(x-DMFUMO.x,z-DMFUMO.z)<1200)continue;
+    if(z>1500&&dmRosa(x,z)>-40){/* round the lighthouse: low things, and a pine or two well down the side */const a=Math.hypot(x-DMROSA.x,z-DMROSA.z),d=dmRosaPath(x,z)[0];if(a<26||d<3.5||sl>1.3)continue;if(a>54&&q<.14&&d>9)put(x,z,'upine',6.5,y);else if(q<.55)put(x,z,'maquis',1.1+q2*.5,y);else if(q<.7)put(x,z,'agave',1,y);else if(q<.85)put(x,z,'lavender',.75,y);continue;}
     if(sl>.75){if(q<.35)put(x,z,'maquis',1.5,y);continue;}
     if(h>470){if(q<.16)put(x,z,'lrock',2.2,y);else if(q<.34)put(x,z,'maquis',1.3,y);else if(q<.40&&h<700)put(x,z,'upine',7,y);continue;}
     if(town){if(q<.14)put(x,z,'cypress',9,y);else if(q<.26)put(x,z,'olive',4.2,y);else if(q<.36)put(x,z,'oleander',2.2,y);else if(q<.40)put(x,z,'upine',10,y);else if(q<.48)put(x,z,'cactus',1.6,y);continue;}

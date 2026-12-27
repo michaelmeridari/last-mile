@@ -32,9 +32,10 @@ for(const[k,name,x,z,ox,oz,y,front,shed,hw,hd]of[
   ['dmmoto','Moto Marina',38668,-7527,0,-1,3.4,[38668,-7551],null,11,9],
   ['dmcasta','Casa Sopravento',35470.7,-12340.8,.6225,.7826,257.7,[35475,-12335.4],[5.9,9.7,-3.6,2.3],7,6],
   ['dmcastb','Casa della Vasaia',35434.6,-12504.2,0,-1,259.9,[35434.6,-12510.6],[-8.4,-5.6,-4.5,3],6,6],
+  ['dmlight','The Rosetta Light',41600,1750,0,-1,42.05,[38888,-7452],null,7,7],
   ['dmcaff','Caffè Sottovento',35422,-12506,0,-1,260,[35422,-12512.2],null,6,6]])DMHOUSE[k]={k,name,x,z,ox,oz,rx:oz,rz:-ox,y,front:{x:front[0],z:front[1]},shed,hw,hd,levels:[],dm:true};
 /* called at the very end of dmPlots(): nothing that was there before moves */
-function dmLifePlots(){for(const k in DMHOUSE){const s=DMHOUSE[k];SHELL_REQ.push({x:s.x,z:s.z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:k,name:s.name,drv:4});YARDS.push({x:s.x,z:s.z,r:s.hw+3,home:1},{x:s.front.x,z:s.front.z,r:9,home:1});plotTake(s.x,s.z,s.hw+2);}
+function dmLifePlots(){YARDS.push({x:41600,z:1750,r:44,home:1});for(const k in DMHOUSE){const s=DMHOUSE[k];SHELL_REQ.push({x:s.x,z:s.z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:k,name:s.name,drv:4});YARDS.push({x:s.x,z:s.z,r:s.hw+3,home:1},{x:s.front.x,z:s.front.z,r:9,home:1});plotTake(s.x,s.z,s.hw+2);}
   /* Castelvento's are on a slope: level ground out to the street, so nobody's flowerpots hang in the air */
   for(const[k,v,r,d]of[['dmcaff',4,8,.05],['dmcastb',4,8,.05],['dmcasta',0,11,.05]]){const s=DMHOUSE[k];addPad(s.x+s.ox*v,s.z+s.oz*v,r,s.y-d);}}
 
