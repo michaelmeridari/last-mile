@@ -18,7 +18,7 @@ function frame(now){
   updateFerries(dt,live);updateTrain(dt,live);updateBorder(dt);updateWildlife(dt,live);updateTrack(dt,live);updateDoors(dt);updateInd(dt);updatePolice(dt,live);updateRescue(dt,live);updateDamage(dt,live);
   W.wxTimer-=dt;if(W.wxTimer<0){if(rnd()<.35){/* one shower in six is a storm (storm.js) */const st=rnd()<.17&&landOf(bodyX(),bodyZ())!=='norvale';W.rainT=st?STORMR:rr(.6,.96);W.wxTimer=st?rr(150,230):rr(80,170);}else{W.rainT=0;W.wxTimer=rr(80,170);}}
   W.rain+=clamp(W.rainT-W.rain,-dt*.06,dt*.06);
-  const night=applyTime(W.hour,W.rain);stormTick(dt,live);
+  const night=applyTime(W.hour,Math.max(W.rain,SEAK.k));stormTick(dt,live);
   const RD=nvRoad(),grip=(1-W.rain*BT.wet*RD.w)*RD.g;      /* snowy roads and winter tyres: nvextras.js */
 
   /* where am I: which road, and how high */
@@ -150,13 +150,13 @@ function frame(now){
   updateCinema(dt,live);updateSit(dt,live);updateSki(dt,live);updateSled(dt,live);updateHorses(dt,live);shiftEye(dt);if(DMR.tick)DMR.tick(dt,live);
   /* rain particles */
   const snowy=landOf(cw.x,cw.z)==='norvale';updateSnow(dt,cw);
-  rainMat.opacity=W.rain*.55;rainL.visible=W.rain>.02&&!snowy;RAIN_Y=cw.y-3;
+  {const wr=Math.max(W.rain,SEAK.k);rainMat.opacity=wr*.55;rainL.visible=wr>.02&&!snowy;}RAIN_Y=cw.y-3;
   if(rainL.visible){for(let i=0;i<RN;i++){const o=i*6;rainPos[o+1]-=32*dt;rainPos[o+4]-=32*dt;
     if(rainPos[o+1]<RAIN_Y-4)resetDrop(i,cw.x-Math.sin(P.yaw)*15,cw.z-Math.cos(P.yaw)*15,false);
     else if(Math.abs(rainPos[o]-cw.x)>42||Math.abs(rainPos[o+2]-cw.z)>42)resetDrop(i,cw.x-Math.sin(P.yaw)*15,cw.z-Math.cos(P.yaw)*15,true);}
     rainG.attributes.position.needsUpdate=true;}
   const dry=P.inside||underRoof(P.foot?FT.x:P.pos.x,P.foot?FT.z:P.pos.z);
-  $('wet').style.opacity=(dry||snowy?0:W.rain*.85).toFixed(2);
+  $('wet').style.opacity=(dry||snowy?0:Math.max(W.rain,SEAK.k)*.85).toFixed(2);
   $('frost').style.opacity=cold.toFixed(2);
 
   petLate(dt,live);   /* petting.js, and through it shearing.js: hands, and where your eyes are while you're using them */

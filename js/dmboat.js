@@ -6,19 +6,19 @@ dmrdWrap();
    Get out anywhere there's a landing and she waits there while you're about, then goes home by herself. Nothing can hurt her.
    The pots are a shift on shift.js (light half in js/dmwork.js): eight of them in a row along the coast, east past Cala Serena one time and
    west to Capo Lanterna the next. Two are marked at once, so two boats can share them out. */
-const DMBT={x0:DMB.x0+1200,z1:2500,L:5.4,max:15.5,
-  berth:[[38890,-7315.25,-Math.PI/2],[38912,-7315.25,-Math.PI/2]],
+const DMBT={x0:DMB.x0+1200,z1:2900,L:5.4,max:15.5,
+  berth:[[38890,-7315.25,-Math.PI/2],[38912,-7315.25,-Math.PI/2],/* and four for boats people have bought (js/dmyacht.js) */[38879,-7315.25,-Math.PI/2],[38901,-7315.25,-Math.PI/2],[38876,-7324.6,-Math.PI/2],[38924,-7324.6,-Math.PI/2]],
   /* where you can land: [x, z of the boat, yaw, x, z where you step out, name] */
-  land:[[41607,-4992.9,-Math.PI/2,41607,-4996,'Cala Serena']],
+  land:[[41607,-4992.9,-Math.PI/2,41607,-4996,'Cala Serena'],[41603.3,1622,0,41600.7,1622,'Isola Rosetta'],[41596.9,1622,0,41599.5,1622,'Isola Rosetta']],
   /* what it can't go through: x0,x1,z0,z1 */
-  walls:[[37900,39165,-7470,-7437],[38895.5,38904.5,-7445,-7320],[38871,38929,-7323.2,-7316.2],[38882.5,38895.5,-7436,-7328],[38904.5,38917.5,-7436,-7328],[38196,38203,-7445,-7350],[38190,38196,-7436,-7355],[38203,38209,-7436,-7355],[39142,39161,-7445,-7229],[41603,41611,-5056,-4994.6],[41530,41850,-5070,-5043]]};
-const DMBO={ready:false,B:[],pots:null,spot:null,h:null,t:0,said:-99,catch:[[],[]],dol:null,nino:null,side:0};
+  walls:[[37900,39165,-7470,-7437],[38895.5,38904.5,-7445,-7320],[38871,38929,-7323.2,-7316.2],[38882.5,38895.5,-7436,-7328],[38904.5,38917.5,-7436,-7328],[38196,38203,-7445,-7350],[38190,38196,-7436,-7355],[38203,38209,-7436,-7355],[39142,39161,-7445,-7229],[41603,41611,-5056,-4994.6],[41530,41850,-5070,-5043],[41598.4,41601.8,1614.8,1664]]};
+const DMBO={ready:false,B:[],pots:null,spot:null,h:null,t:0,said:-99,catch:[[],[],[],[],[],[]],dol:null,nino:null,side:0};
 try{DMBO.side=+localStorage.getItem('lm-pots')||0;}catch(_){}
-DMBO.B=[0,1].map(i=>{const[x,z,yaw]=DMBT.berth[i];return{i,x,z,yaw,v:0,vx:0,vz:0,st:0,roll:0,pit:0,home:true,g:null,wt:0,bump:0,tr:[]};});
+DMBO.B=[0,1,2,3,4,5].map(i=>{const[x,z,yaw]=DMBT.berth[i];return{i,own:i>1,x:i>1?1e7:x,z,yaw,v:0,vx:0,vz:0,st:0,roll:0,pit:0,home:i<2,g:null,wt:0,bump:0,tr:[]};});
 const dmbOut=(x,z)=>-dmShore(x,z),dmbWall=(x,z,r)=>{for(const w of DMBT.walls)if(x>w[0]-r&&x<w[1]+r&&z>w[2]-r&&z<w[3]+r)return w;return null;};
-const dmbWet=(x,z)=>x>DMBT.x0&&x<DMB.x1-300&&z<DMBT.z1&&!dmbWall(x,z,1.15)&&(z<-7100&&z>-7437&&x>37960&&x<39140||x>41545&&x<41855&&z<-4900&&z>-5043||dmbOut(x,z)>9)&&dmFumo(x,z)<-9;
+const dmbWet=(x,z)=>x>DMBT.x0&&x<DMB.x1-300&&z<DMBT.z1&&!dmbWall(x,z,1.15)&&(z<-7100&&z>-7437&&x>37960&&x<39140||x>41545&&x<41855&&z<-4900&&z>-5043||dmbOut(x,z)>9)&&dmFumo(x,z)<-9&&dmRosa(x,z)<-5;
 /* how far off the land is, whichever land's nearest, and the way out to sea from here */
-const dmbOff=(x,z)=>Math.min(dmbOut(x,z),-dmFumo(x,z)),dmbAway=(x,z)=>{const d=dmbOff(x,z),gx=dmbOff(x+6,z)-d,gz=dmbOff(x,z+6)-d,l=Math.hypot(gx,gz)||1;return[gx/l,gz/l];};
+const dmbOff=(x,z)=>Math.min(dmbOut(x,z),-dmFumo(x,z),-dmRosa(x,z)),dmbAway=(x,z)=>{const d=dmbOff(x,z),gx=dmbOff(x+6,z)-d,gz=dmbOff(x,z+6)-d,l=Math.hypot(gx,gz)||1;return[gx/l,gz/l];};
 /* who's at the wheel of b: 'me', a mate's {m,v}, or nobody */
 const dmbWho=b=>{const o=dmrdMine();if(o&&o.k==='b'&&o.seat===b.i*2)return'me';return dmrdMates('b').find(q=>q.v.i===b.i*2)||null;};
 const dmbIn=b=>{const o=dmrdMine();return(o&&o.k==='b'&&o.seat>>1===b.i?1:0)+dmrdMates('b').filter(q=>q.v.i>>1===b.i).length;};
@@ -43,7 +43,7 @@ function dmbDrive(b,dt,live){const f=live&&!phoneOpen&&!SHF.work?(keys['w']||key
   b.st+=(s-b.st)*Math.min(1,dt*3.2);b.home=false;
   /* somebody's hauling, or she's tying up: she's held where she's wanted */
   const H=dmbHeld(b);if(H){const k=1-Math.exp(-dt*2.6),dx=H.x-b.x,dz=H.z-b.z;b.x+=dx*k;b.z+=dz*k;b.yaw=turn_(b.yaw,H.yaw,k);b.vx=b.vz=0;b.v=Math.max(0,b.v-dt*8);b.held=Math.hypot(dx,dz)<.5;return;}b.held=false;
-  const want=f>0?DMBT.max:f<0?-2.6:0;b.v+=clamp(want-b.v,-(f<0&&b.v>0?6.5:2.0)*dt,3.6*dt);b.yaw-=b.st*dt*.92*clamp(b.v/3.2,-1,1)*(1-.36*clamp(b.v/DMBT.max,0,1));
+  /* room to open her up, well away from the rocks */const open=smooth(90,260,dmbOff(b.x,b.z)),want=f>0?DMBT.max+11.5*open:f<0?-2.6:0;b.v+=clamp(want-b.v,-(f<0&&b.v>0?6.5:b.v>DMBT.max&&f>0?5:2.0)*dt,3.6*dt);b.yaw-=b.st*dt*.92*clamp(b.v/3.2,-1,1)*(1-.36*clamp(b.v/DMBT.max,0,1));
   const hx=-Math.sin(b.yaw),hz=-Math.cos(b.yaw),k=1-Math.exp(-dt*2.3);b.vx+=(hx*b.v-b.vx)*k;b.vz+=(hz*b.v-b.vz)*k;
   /* rocks, quays and other people's yachts: a soft bump, and she slides along */
   const ok=(x,z)=>dmbWet(x,z)&&dmbWet(x+hx*2,z+hz*2)&&dmbWet(x-hx*1.8,z-hz*1.8),nx=b.x+b.vx*dt,nz=b.z+b.vz*dt;if(ok(nx,nz)||!ok(b.x,b.z)&&dmbOff(nx,nz)>dmbOff(b.x,b.z)-.001&&!dmbWall(nx,nz,1.15)){b.x=nx;b.z=nz;}else{const hit=Math.hypot(b.vx,b.vz);if(ok(nx,b.z)){b.x=nx;b.vz*=-.2;}else if(ok(b.x,nz)){b.z=nz;b.vx*=-.2;}else{/* nose in: she's eased off it */const w=dmbWall(b.x+hx*2.2,b.z+hz*2.2,1.3);b.x-=hx*dt*1.2;b.z-=hz*dt*1.2;b.vx*=-.25;b.vz*=-.25;if(!w){const[gx,gz]=dmbAway(b.x,b.z);b.x+=gx*dt*1.6;b.z+=gz*dt*1.6;}}
@@ -55,10 +55,10 @@ function dmbDrive(b,dt,live){const f=live&&!phoneOpen&&!SHF.work?(keys['w']||key
 function dmbHeld(b){if(b.tie){return b.tie;}const o=dmrdMine(),me=DMBO.h&&o&&o.seat>>1===b.i?DMBO.h.T.i:-1;let i=me;if(i<0)for(const m of dmrdMates('b'))if(m.v.i>>1===b.i&&m.m.s.shf&&m.m.s.shf.bo&&m.m.s.shf.bo.i>=0)i=m.m.s.shf.bo.i;if(i<0||!dmbShift())return null;const p=dmbPots(dmbSide(dmbShift()))[i];if(!p)return null;if(b.hi!==i){b.hi=i;b.hy=b.yaw;}
   /* the pot's over the right-hand side, amidships */
   const c=Math.cos(b.hy),s=Math.sin(b.hy);return{x:p.x-c*1.72,z:p.z+s*1.72,yaw:b.hy};}
-function dmbFloat(b,dt){const t=FX.time.value,q=clamp(Math.abs(b.v)/DMBT.max,0,1),h=b.held||dmbHeld(b)?.25:1;b.pitK=(b.pitK||0)*Math.exp(-dt*3);b.pit=lerp(b.pit,.10*smooth(.15,.6,q)-.035*smooth(.6,1,q),Math.min(1,dt*1.8));b.roll=lerp(b.roll,-(b.st||0)*.17*q,Math.min(1,dt*2.5));
+function dmbFloat(b,dt){const t=FX.time.value,q=clamp(Math.abs(b.v)/DMBT.max,0,1),h=(b.held||dmbHeld(b)?.25:1)*(1+4.5*SEAK.k);b.pitK=(b.pitK||0)*Math.exp(-dt*3);b.pit=lerp(b.pit,.10*smooth(.15,.6,q)-.035*smooth(.6,1,q),Math.min(1,dt*1.8));b.roll=lerp(b.roll,-(b.st||0)*.17*q,Math.min(1,dt*2.5));
   b.y=.03+(Math.sin(t*1.15+b.i*2)*.045+Math.sin(t*1.9+b.x*.02)*.02)*h*(1+q)+.10*q;b.g.position.set(b.x,b.y,b.z);b.g.rotation.set(b.pit+b.pitK+(Math.sin(t*.95+b.i)*.018+q*.016*Math.sin(t*5.3+b.x*.3))*h,b.yaw,b.roll+Math.sin(t*1.3+b.i*1.7)*.03*h);b.g.updateMatrixWorld();
   const S=b.sh,c=Math.cos(b.yaw),s=Math.sin(b.yaw);S.x=b.x;S.z=b.z;S.y=b.y+.30;S.ox=s;S.oz=c;S.rx=c;S.rz=-s;S.g.rotation.y=b.yaw;}
-DMRD.kinds.b={n:4,eye:[0,1.20,-.06],ahead:()=>false,
+DMRD.kinds.b={n:12,eye:[0,1.20,-.06],ahead:()=>false,
   near:()=>DMBO.ready&&(Math.abs(bodyX()-39000)<9000&&bodyZ()>-9200),
   /* 0 and 2 at the wheel, 1 and 3 up at the front */
   seat(i,o){const b=DMBO.B[i>>1];o.q.copy(b.g.quaternion);o.p.set(i&1?.38:-.34,.30,i&1?-1.15:1.10).applyQuaternion(o.q).add(b.g.position);return o;},
@@ -70,20 +70,21 @@ DMRD.kinds.b={n:4,eye:[0,1.20,-.06],ahead:()=>false,
   say(o){const b=DMBO.B[o.seat>>1];if(SHF.work)return undefined;if(b.tie)return'';{const m=dmbHand(b);if(m)return m.name+' has the rope';}const n=dmbNear(b);if(n)return Math.abs(b.v)>4?'Slow down':'E: Grab the rope';const L=dmbLanding(b);if(L&&!b.went)return o.seat&1?'E: Get out':'W: Go  ·  E: Get out';if(L)return o.seat&1?'':(L.free?'E: Go ashore'+(L.n==='Fumo'?' on Fumo':''):'E: Tie up'+(L.home?'':' at '+L.n));if(o.hold>.15)return'Keep holding: home';
     if(o.seat&1)return o.age<5?'You\'re on lookout':Math.abs(b.v)<1.2?'E: Go for a swim':'';const S=dmbOn();if(S&&S.res.size>=8)return'Hold E: Home with the pearls';if(o.age<9)return(keyText('W: Go')+'  ·  '+keyText('A: Left')+'  ·  '+keyText('D: Right'));if(o.age<15&&!S)return'Hold E: Back to the jetty';if(Math.abs(b.v)<1.2)return'E: Go for a swim  ·  Hold E: Home';const q=S&&dmbNext(b);return q&&o.age<24?'Follow the orange flag':'';},
   use(o){const b=DMBO.B[o.seat>>1];if(SHF.work)return false;if(b.tie)return true;const n=dmbNear(b);if(n){if(Math.abs(b.v)<=4)dmbHaul(b,n.T);return true;}const L=dmbLanding(b);if(L&&!b.went&&!dmbIsUnder(b)){dmrdOff(L.sx-(o.seat&1)*1.4,L.sz,L.sy,2);return true;}if(L&&!(o.seat&1)){b.tie={...L};b.tieT=1.1;sfx('step-wood',.4);}return true;},
-  out(o){const b=DMBO.B[o.seat>>1];return o.seat&1?'-':c3((b.x-30000)*20)+c3((b.z+22000)*20)+c2(((b.yaw%6.28319)+6.28319)%6.28319*1300)+c1(b.v*4+12)+c1(b.st*40+45);},
-  heard(s,i){if(i&1)return{};if(s.length<10)return null;return{x:30000+d3(s,0)/20,z:d3(s,3)/20-22000,yaw:d2(s,6)/1300,v:(d1(s,8)-12)/4,st:(d1(s,9)-45)/40};},
+  out(o){const b=DMBO.B[o.seat>>1];return o.seat&1?'-':c3((b.x-30000)*20)+c3((b.z+22000)*20)+c2(((b.yaw%6.28319)+6.28319)%6.28319*1300)+c1(b.v*3+8)+c1(b.st*40+45);},
+  heard(s,i){if(i&1)return{};if(s.length<10)return null;return{x:30000+d3(s,0)/20,z:d3(s,3)/20-22000,yaw:d2(s,6)/1300,v:(d1(s,8)-8)/3,st:(d1(s,9)-45)/40};},
   mate(m,q){const s=m.s.shf;if(s&&s.hands&&s.hands.id==='P'){q.up=1;const b=DMBO.B[q.i>>1],[x,z]=toWorld(b.sh,DMBK.x-.40,DMBK.z);m.walk.sit=0;m.walk.g.position.set(x,b.sh.y,z);m.walk.g.rotation.set(0,b.yaw-Math.PI/2,0);m.fx=x;m.fz=z;m.fy=b.sh.y;m.fyaw=b.yaw-Math.PI/2;}else q.up=0;},
   gone(o){const b=DMBO.B[o.seat>>1];b.tie=null;if(!(o.seat&1)){b.by=[FT.x,FT.z];b.v=0;}DMBO.h=null;},
-  tick(dt,live){dmbTick(dt,live);},shut(){DMBO.spot=null;if(DMBO.ready&&DMBO.vis!==false){DMBO.vis=false;for(const b of DMBO.B)b.g.visible=b.wake.visible=false;}}};
+  tick(dt,live){dmbTick(dt,live);},shut(){DMBO.spot=null;if(DMBO.ready&&DMBO.vis!==false){DMBO.vis=false;for(const b of DMBO.B)if(b.g)b.g.visible=b.wake.visible=false;}}};
 /* a mate aboard who's busy with a pot */
 const dmbHand=b=>{const q=dmrdMates('b').find(q=>q.v.i>>1===b.i&&q.m.s.shf&&q.m.s.shf.bo);return q?q.m:null;};
 /* a landing within reach, going gently */
-function dmbLanding(b){if(Math.abs(b.v)>6)return null;for(const[x,z,yaw]of DMBT.berth){const i=DMBT.berth.findIndex(q=>q[0]===x),o=DMBO.B[1-b.i];if(Math.hypot(b.x-x,b.z-z)<15&&!(o.home&&i===o.i&&i!==b.i&&!dmbIn(o))){const[X,Z,Y]=DMBT.berth[b.i];return{x:X,z:Z,yaw:Y,sx:X-1,sz:-7318.6,sy:0,home:true};}}
-  for(const[x,z,yaw,sx,sz,n]of DMBT.land)if(Math.hypot(b.x-x,b.z-z)<16)return{x,z:z+(b.i?.1:0),yaw,sx,sz,sy:0,n};return dmbBeach(b);}
+function dmbLanding(b){if(Math.abs(b.v)>6)return null;if(b.own){const[X,Z,Y]=DMBT.berth[b.i];if(Math.hypot(b.x-X,b.z-Z)<17)return{x:X,z:Z,yaw:Y,sx:X-1,sz:dmbStep(Z),sy:0,home:true};}else for(const[x,z,yaw]of DMBT.berth.slice(0,2)){const i=DMBT.berth.findIndex(q=>q[0]===x),o=DMBO.B[1-b.i];if(Math.hypot(b.x-x,b.z-z)<15&&!(o.home&&i===o.i&&i!==b.i&&!dmbIn(o))){const[X,Z,Y]=DMBT.berth[b.i];return{x:X,z:Z,yaw:Y,sx:X-1,sz:-7318.6,sy:0,home:true};}}
+  for(const[x,z,yaw,sx,sz,n]of DMBT.land.slice().sort((p,q)=>Math.hypot(b.x-p[0],b.z-p[1])-Math.hypot(b.x-q[0],b.z-q[1])))if(Math.hypot(b.x-x,b.z-z)<16&&!DMBO.B.some(q=>q!==b&&Math.hypot(q.x-x,q.z-z)<2))return{x,z:z+(b.i?.1:0),yaw,sx,sz,sy:0,n};return dmbBeach(b);}
 /* anywhere the land comes down gently: ashore over the bow. Worked out now and then, not every frame */
-function dmbBeach(b){const t=DMBO.t;if(b.bt!==undefined&&t-b.bt<.4&&t>=b.bt)return b.bl;b.bt=t;b.bl=null;const d=dmbOff(b.x,b.z);if(d>30||d<0&&d<-9e3)return null;const[gx,gz]=dmbAway(b.x,b.z);for(let r=4;r<38;r+=1){const x=b.x-gx*r,z=b.z-gz*r,y=surfaceH(x,z,2);if(y<.25)continue;if(y>1.6||surfaceH(x-gx*3,z-gz*3,y)-y>2.2)return null;return b.bl={x:b.x,z:b.z,yaw:b.yaw,sx:x-gx*.8,sz:z-gz*.8,sy:Math.atan2(gx,gz),n:-dmFumo(b.x,b.z)<200?'Fumo':'the shore',free:1};}return null;}
+function dmbBeach(b){const t=DMBO.t;if(b.bt!==undefined&&t-b.bt<.4&&t>=b.bt)return b.bl;b.bt=t;b.bl=null;const d=dmbOff(b.x,b.z);if(d>30||d<0&&d<-9e3)return null;const[gx,gz]=dmbAway(b.x,b.z);for(let r=4;r<38;r+=1){const x=b.x-gx*r,z=b.z-gz*r,y=surfaceH(x,z,2);if(y<.25)continue;if(y>1.6||surfaceH(x-gx*3,z-gz*3,y)-y>2.2)return null;return b.bl={x:b.x,z:b.z,yaw:b.yaw,sx:x-gx*.8,sz:z-gz*.8,sy:Math.atan2(gx,gz),n:-dmFumo(b.x,b.z)<200?'Fumo':-dmRosa(b.x,b.z)<200?'the island':'the shore',free:1};}return null;}
 const dmbIsUnder=b=>Math.abs(b.v)>.8;
-function dmbTakeHome(b){blackout(()=>{const o=dmrdMine();if(!o||o.k!=='b')return;const[x,z]=DMBT.berth[b.i];b.tie=null;if(!(o.seat&1)){[b.x,b.z,b.yaw]=DMBT.berth[b.i];b.v=b.vx=b.vz=0;}dmrdLeave();DMRD.land=null;FT.x=x-1-(o.seat&1)*1.4;FT.z=-7318.6;FT.y=1.53;FT.yaw=0;DMBO.B[b.i].by=[FT.x,FT.z];dmbHomeDone(b);const S=dmbOn();if(S)setTimeout(()=>{if(dmbOn()&&!boardOpen&&!dmbMine())dmbNino();},900);});}
+const dmbStep=z=>z>-7320?-7318.6:-7321.3;
+function dmbTakeHome(b){if(b.own&&!dmbOn()&&typeof yaWhere!=='undefined'){yaWhere(b);return;}blackout(()=>{const o=dmrdMine();if(!o||o.k!=='b')return;const[x,z]=DMBT.berth[b.i];b.tie=null;if(!(o.seat&1)){[b.x,b.z,b.yaw]=DMBT.berth[b.i];b.v=b.vx=b.vz=0;}dmrdLeave();DMRD.land=null;FT.x=x-1-(o.seat&1)*1.4;FT.z=dmbStep(z);FT.y=1.53;FT.yaw=0;DMBO.B[b.i].by=[FT.x,FT.z];dmbHomeDone(b);const S=dmbOn();if(S)setTimeout(()=>{if(dmbOn()&&!boardOpen&&!dmbMine())dmbNino();},900);});}
 function dmbHomeDone(b){const S=dmbOn();b.home=true;if(S&&[...S.res.keys()].filter(i=>i<8).length>=8)clockOff('done');}
 /* spray, wake, engine, and dolphins if you've kept going a while */
 function dmbSea(b,dt){b.go=b.v>7?(b.go||0)+dt:Math.max(0,(b.go||0)-dt*2);}
@@ -117,7 +118,7 @@ function dmbHull(b,band){const L=5.4,W_=2.2,F=.80,S=[[-.5,.03,1.32],[-.43,.36,1.
   /* the stem, which closes the bow inside and out */b.tube([0,-.34,-2.70],[0,.34,-2.715],.055,.060,8,0x8a5f3a,true);b.tube([0,.34,-2.715],[0,1.10,-2.72],.060,.052,8,0x8a5f3a,true);b.box(-.07,.26,-2.68,.07,1.03,-2.52,0xa87c48,true);
   for(let k=1;k<6;k++)b.quad(p[k-1],p[0],p[6],p[k],0xf8f4ea);b.quad(q[0],q[1],q[2],q[3],0xb9ae92);b.quad(p[0],p[6],q[3],q[0],0xa87c48);
   for(let z=-1.5;z<2.4;z+=.16)b.box(-.62,.302,z,.62,.306,z+.012,0x6a4826);}
-function dmbBoat(i){const band=i?0xc8442f:0x2f6fb0,g=new THREE.Group();g.add(dmbMesh(b=>{dmbHull(b,band);
+function dmbBoat(i){const band=[0x2f6fb0,0xc8442f,0xc87a86,0x2f8a68,0xe0a42c,0x6a4a8a][i],g=new THREE.Group();g.add(dmbMesh(b=>{dmbHull(b,band);
     /* thwarts, a board to haul over, a box for the catch, the console, the outboard */
     b.box(-.88,.68,1.02,.88,.74,1.42,0xa87c48,true);b.box(-.80,.68,-1.22,.80,.74,-.84,0xa87c48,true);for(const z of[1.2,-1.02])for(const x of[-.55,.55])b.box(x-.03,.30,z-.12,x+.03,.68,z+.12,0x9a7448);
     b.box(.50,.79,-.44,1.10,.82,.16,0x8a6238,true);b.box(.20,.30,.36,.62,.33,.80,0x2f6a7a);for(const[x0,z0,x1,z1]of[[.18,.34,.64,.37],[.18,.79,.64,.82],[.18,.34,.21,.82],[.61,.34,.64,.82]])b.box(x0,.30,z0,x1,.62,z1,0x3f8a9c,true);
@@ -160,7 +161,7 @@ function dmbShow(b,h){const g=b.g;g.pot.visible=!!h&&h.st!=='done';g.rope.visibl
 
 /* ---------- putting it there ---------- */
 dmLater(function*(){const D=DMBO;D.pal=look(mulberry(12),{kind:'staff',her:0,top:0xf0ead8,leg:0x3a5a7a,hair:0xc9c4bd,skin:.42,size:1.0,va:{x:4,y:0,z:0,w:1.10,s:1.0}});
-  for(const b of D.B){b.g=dmbBoat(b.i);b.sh={x:b.x,z:b.z,y:0,ox:0,oz:1,rx:1,rz:0,g:new THREE.Object3D(),open:true};b.wake=dmbWake();yield;}
+  for(const b of D.B){if(!b.own)b.g=dmbBoat(b.i);b.sh={x:b.x,z:b.z,y:0,ox:0,oz:1,rx:1,rz:0,g:new THREE.Object3D(),open:true};b.wake=dmbWake();yield;}
   /* the end of the jetty: a parasol, a chair, pots in a heap, and a sign */
   {const X=38900,Z=-7319.5,b=new GB(true),f=new GB(),r=mulberry(4),y=1.53;b.m=null;dmTable(b,24.6,-1.2,0,r,0x2f6fb0);
     for(let i=0;i<9;i++){const q=i<5?i:i<8?i-5:0,l=i<5?0:i<8?1:2,x=16.0+q*.62+l*.31;f.m=null;f.at(x,l*.31,1.75,(r()-.5)*.3);const g0=dmbPotM().geometry,P0=g0.attributes.position,C0=g0.attributes.color,N0=g0.attributes.normal,I0=g0.index,k0=f.k;for(let v=0;v<P0.count;v++)f.v(P0.getX(v),P0.getY(v),P0.getZ(v),N0.getX(v),N0.getY(v),N0.getZ(v),_dbC.setRGB(C0.getX(v),C0.getY(v),C0.getZ(v)));for(let v=0;v<I0.count;v++)f.i.push(k0+I0.getX(v));}f.m=null;
@@ -184,9 +185,9 @@ function dmbTrail(b,dt){const T=b.tr,q=b.v/DMBT.max,sx=b.x+Math.sin(b.yaw)*2.5,s
 /* ---------- every frame, out to a few kilometres ---------- */
 function dmbTick(dt,live){const D=DMBO,S=dmbShift(),me=dmbOn(),mine=dmbMine();D.t+=dt;
   const ex=bodyX(),ez=bodyZ();D.vis=true;
-  for(const b of D.B){const w=dmbWho(b);
+  for(const b of D.B){if(b.own&&!(typeof yaBoat!=='undefined'&&yaBoat(b)))continue;const w=dmbWho(b);
     if(w&&w!=='me'){const v=w.v;if(v.x!==undefined){const age=clamp(performance.now()/1000-w.m.s.at,0,.5),fx=-Math.sin(v.yaw),fz=-Math.cos(v.yaw),X=v.x+fx*v.v*age,Z=v.z+fz*v.v*age,k=1-Math.exp(-dt*8);if(Math.hypot(X-b.x,Z-b.z)>30){b.x=X;b.z=Z;b.yaw=v.yaw;}b.x+=fx*v.v*dt;b.z+=fz*v.v*dt;b.x+=(X-b.x)*k;b.z+=(Z-b.z)*k;b.yaw=turn_(b.yaw,v.yaw,k);b.v=v.v;b.st+=(v.st-b.st)*k;b.home=false;}}
-    else if(!w){b.v*=Math.exp(-dt*3);b.st*=Math.exp(-dt*3);if(!b.home&&!dmbIn(b)){const[X,Z,Y]=DMBT.berth[b.i],isl=(x,z)=>dmFumo(x,z)>-500&&dmFumo(b.x,b.z)>-500,near=Math.hypot(ex-b.x,ez-b.z)<250||isl(ex,ez)||[...COOP.mates.values()].some(m=>Math.hypot((m.s.foot?m.fx:m.x)-b.x,(m.s.foot?m.fz:m.z)-b.z)<250||isl(m.s.foot?m.fx:m.x,m.s.foot?m.fz:m.z));if(Math.hypot(X-b.x,Z-b.z)<20){const k=1-Math.exp(-dt*1.5);b.x+=(X-b.x)*k;b.z+=(Z-b.z)*k;b.yaw=turn_(b.yaw,Y,k);if(Math.hypot(X-b.x,Z-b.z)<.05)b.home=true;}else if(!near)b.home=true;}
+    else if(!w){b.v*=Math.exp(-dt*3);b.st*=Math.exp(-dt*3);if(b.own){b.x+=b.vx*dt*Math.min(1,Math.abs(b.v));b.vx*=Math.exp(-dt*2);b.vz*=Math.exp(-dt*2);}else if(!b.home&&!dmbIn(b)){const[X,Z,Y]=DMBT.berth[b.i],isl=(x,z)=>dmFumo(x,z)>-500&&dmFumo(b.x,b.z)>-500||dmRosa(x,z)>-400&&dmRosa(b.x,b.z)>-400,near=Math.hypot(ex-b.x,ez-b.z)<250||isl(ex,ez)||[...COOP.mates.values()].some(m=>Math.hypot((m.s.foot?m.fx:m.x)-b.x,(m.s.foot?m.fz:m.z)-b.z)<250||isl(m.s.foot?m.fx:m.x,m.s.foot?m.fz:m.z));if(Math.hypot(X-b.x,Z-b.z)<20){const k=1-Math.exp(-dt*1.5);b.x+=(X-b.x)*k;b.z+=(Z-b.z)*k;b.yaw=turn_(b.yaw,Y,k);if(Math.hypot(X-b.x,Z-b.z)<.05)b.home=true;}else if(!near)b.home=true;}
       if(b.home){const[X,Z,Y]=DMBT.berth[b.i];b.x=X;b.z=Z;b.yaw=Y;b.v=0;}}
     const d=Math.hypot(b.x-ex,b.z-ez),vis=d<2600;b.g.visible=vis;if(!vis){b.wake.visible=false;continue;}{const q=[DMBT.berth[b.i],...DMBT.land];b.went=!q.some(l=>Math.hypot(l[0]-b.x,l[1]-b.z)<30)||b.went&&!b.home&&!!w;}dmbFloat(b,dt);dmbTrail(b,dt);b.g.wheel.rotation.z=(b.st||0)*-1.5;
     {const n=S&&dmbIn(b)?(me?dmbNext(b):null):null,X=n?n.p.x:DMBT.berth[b.i][0],Z=n?n.p.z:DMBT.berth[b.i][1];b.g.needle.rotation.y=Math.atan2(-(X-b.x),-(Z-b.z))-b.yaw;}
@@ -202,7 +203,7 @@ function dmbTick(dt,live){const D=DMBO,S=dmbShift(),me=dmbOn(),mine=dmbMine();D.
   /* on the jetty */
   const nd=Math.hypot(ex-38923,ez+7319.6),nv=nd<220;D.nM.visible=D.hat.visible=nv;if(nv){const p=D.pal;p.phase=.6;const near=nd<7,ya=near?Math.atan2(-(ex-38923),-(ez+7319.6)):Math.PI/2;D.na=turn_(D.na===undefined?ya:D.na,ya,Math.min(1,dt*3));D.nM.material=FX.night.value>.45?pplInMat:pplMat;putPerson(D.nM,0,p,38923,1.53,-7319.6,D.na,0,near?4:0);D.nM.count=1;D.nM.instanceMatrix.needsUpdate=true;for(const n of['iTop','iLeg','iHair','iMisc','iVar'])D.nM.geometry.attributes[n].needsUpdate=true;D.hat.position.set(38923-Math.sin(D.na)*.02,1.53+1.672,-7319.6-Math.cos(D.na)*.02);D.hat.scale.setScalar(1.30);D.hat.rotation.set(.10,D.na,0,'YXZ');}
   D.spot=null;if(live&&P.foot&&!SWM.on&&!P.inside&&!dmrdMine()&&!SHF.work&&!CINE.sit&&FT.y<3.2){let b=null,bd=4.2;for(const q of D.B){const d=Math.hypot(q.x-FT.x,q.z-FT.z);if(d<bd){bd=d;b=q;}}
-    if(b){const i=b.i*2,a=dmrdTaken('b',i),c=dmrdTaken('b',i+1),who=dmrdMates('b').find(q=>q.v.i>>1===b.i);if(!(a&&c))D.spot=[a||c?'E: Hop in with '+(who?who.m.name:'them'):'E: Take the boat out',()=>dmrdOn('b',a?i+1:i)];}
+    if(b){const i=b.i*2,a=dmrdTaken('b',i),c=dmrdTaken('b',i+1),who=dmrdMates('b').find(q=>q.v.i>>1===b.i);if(!(a&&c))D.spot=[a||c?'E: Hop in with '+(who?who.m.name:'them'):b.own?yaMine(b)?'E: Take your boat out':'E: Borrow this boat':'E: Take the boat out',()=>dmrdOn('b',a?i+1:i)];}
     else if(nd<3.4&&(!SHF.on||S&&me)){const m=shiftMates(D.job)[0];D.spot=['E: Talk to Nino',()=>dmbNino(m)];}
     if(nd<9&&!S&&D.t-D.said>80){D.said=D.t;toast('Nino',pick(['"She\'s not fast. Neither is lunch."','"Take the blue one. The red one sulks."','"Eight baskets, one knee. You see my problem."']));}
     if(me&&nd<40){const q=D.B.find(q=>!dmrdTaken('b',q.i*2)&&q.home);if(q&&(!b||1))dmgRing('bt',q.x-.3,1.25,q.z,.42);}}}
@@ -217,7 +218,7 @@ function dmbDolphins(b,dt,live){const D=DMBO,L=D.dol;if(!b)D.dS=0;/* told once a
 
 /* ---- Nino, with time to explain ---- */
 function dmbNino(m){const S=dmbOn();if(S){const n=[...S.res.keys()].filter(i=>i<8).length;openMenu('Nino',[{label:n?n+' of 8 baskets done':'Not started yet',sub:n?'"The rest will keep. Oysters don\'t go anywhere."':'"They\'re under the orange flags. The flags are in the sea."',act:closeBoard},{label:'How does it go again?',act:()=>dmbHow(()=>dmbNino())},{label:'That\'ll do for today',sub:n?'You\'re paid for what you\'ve done':'No harm done. He\'ll have a sandwich instead',act:()=>{closeBoard();clockOff(n?'done':'left');}}]);return;}
-  openMenu('Nino\'s pearls',[{label:m?'Do the baskets with '+m.name:'I\'ll do your baskets',sub:'Eight baskets of oysters, fifteen minutes or so. The bigger the pearls, the better it pays',price:'£1,100 to £2,000',act:()=>{closeBoard();clockOn('pots');}},{label:'How does it work?',sub:'"Sit. I\'ll explain. It\'s oysters, a boat and patience."',act:()=>dmbHow(()=>dmbNino(m))},{label:'Can I just borrow a boat?',sub:'"Take one. Bring it back. That\'s the whole contract."',act:()=>{closeBoard();toast('Nino','"The blue one. Stand by her and press '+keyText('E')+'."');}}]);}
+  openMenu('Nino\'s pearls',[{label:m?'Do the baskets with '+m.name:'I\'ll do your baskets',sub:'Eight baskets of oysters, fifteen minutes or so. The bigger the pearls, the better it pays',price:'£1,100 to £2,000',act:()=>{closeBoard();clockOn('pots');}},{label:'How does it work?',sub:'"Sit. I\'ll explain. It\'s oysters, a boat and patience."',act:()=>dmbHow(()=>dmbNino(m))},{label:'Can I just borrow a boat?',sub:'"Take one. Bring it back. That\'s the whole contract."',act:()=>{closeBoard();toast('Nino','"The blue one. Stand by her and press '+keyText('E')+'."');}},...(typeof yaShop!=='undefined'?yaShop(()=>dmbNino(m)):[])]);}
 function dmbHow(back){openMenu('How it works, says Nino',[
   {label:'1. Take a boat, follow the orange flags',sub:keyText('W')+' to go, '+keyText('A')+' and '+keyText('D')+' to steer. The red needle on the compass points at the next one',act:back},
   {label:'2. Slow right down by the flag',sub:'Press '+keyText('E')+' to grab the rope, then hold the mouse button to haul the basket up',act:back},
@@ -234,10 +235,10 @@ Object.assign(DMBO,{
   use(){const W=SHF.work;if(W&&W.id==='P'){return true;}if(DMBO.spot){const f=DMBO.spot[1];DMBO.spot=null;f();return true;}return false;},
   /* the ring on whatever wants doing next */
   late(){const W=SHF.work,h=DMBO.h;if(!W||W.id!=='P'||!h||h.fly)return;if(h.st==='haul'){if(!W.held)dmgRing('g',...W.at(.02,.16,.55),.12);}else if(h.st==='sort'){if(h.held)DMB_C[h.held][1]?dmgRing('g',...W.at(DMBK.box[0],-.16,DMBK.box[1]+.02),.24):dmgRing('g',...W.at(W.cu*.5,-.10,.98),.22);else dmgRing('g',...W.at(DMBK.pot[0],.34,DMBK.pot[1]+.12),.20,h.i<h.T.s.length?0:1);}},
-  start(joined){const S=SHF.on;DMBO.catch[0].length=DMBO.catch[1].length=0;if(!joined){for(let k=0;k<60&&dmbSide(S)!==DMBO.side%2;k++)S.key=Math.random().toString(36).slice(2,7);DMBO.side=(DMBO.side+1)%2;try{localStorage.setItem('lm-pots',DMBO.side);}catch(_){}}
+  start(joined){const S=SHF.on;for(const c of DMBO.catch)c.length=0;if(!joined){for(let k=0;k<60&&dmbSide(S)!==DMBO.side%2;k++)S.key=Math.random().toString(36).slice(2,7);DMBO.side=(DMBO.side+1)%2;try{localStorage.setItem('lm-pots',DMBO.side);}catch(_){}}
     toast('Nino',joined?'"Two is better. One steers, one pulls."':dmbSide(S)?'"West, to the lighthouse. Hop in. Follow the orange flags."':'"East, past Cala Serena. Hop in. Follow the orange flags."');},
   mateDid(T,r,name){if(T.i<8&&!r.lost)note('Nino',name+' has emptied a basket');},
-  stop(why,R){DMBO.h=null;const C=DMBO.catch[0].concat(DMBO.catch[1]),n=C.filter(k=>k==='l').length,c=C.filter(k=>k==='c').length,bk=C.filter(k=>k==='p').length,odd=C.filter(k=>'bwkn'.includes(k)).map(k=>DMB_C[k][0]);DMBO.catch[0].length=DMBO.catch[1].length=0;if(why==='left'){note('Nino','Off somewhere? I\'ll see to the rest');return;}
+  stop(why,R){DMBO.h=null;const C=DMBO.catch.flat(),n=C.filter(k=>k==='l').length,c=C.filter(k=>k==='c').length,bk=C.filter(k=>k==='p').length,odd=C.filter(k=>'bwkn'.includes(k)).map(k=>DMB_C[k][0]);for(const c of DMBO.catch)c.length=0;if(why==='left'){note('Nino','Off somewhere? I\'ll see to the rest');return;}
     const L=[{label:starTxt(R.q)+'  '+(R.q>=88?'A born pearler':R.q>=65?'Not bad at all':'The sea has had worse'),sub:odd.length?'"And you found '+odd.slice(0,2).join(' and ')+'!"':'"Good size. Good colour. I may cry."',act:closeBoard},{label:R.n+(R.n===1?' basket':' baskets')+' emptied',sub:n+' big, '+c+' middling'+(bk?', and '+bk+' BLACK':''),act:closeBoard},{label:R.best?'Your best round yet':'Nino\'s paid you',sub:'£'+(R.pay-R.tip)+' and £'+R.tip+' for the pearls, by the size of them',price:'£'+R.pay,act:closeBoard}];
     if(R.n&&P.foot&&!phoneOpen&&why==='done'&&!dmbMine())openMenu('Home with the pearls',L);else if(R.n)note('Nino','Baskets done: '+starTxt(R.q)+', £'+R.pay);},
   /* which pot, how it's going, how far up it is, what's in your hand */

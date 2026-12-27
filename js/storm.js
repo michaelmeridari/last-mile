@@ -6,6 +6,8 @@
      STORM      k how much of a storm it is (0 to 1), fl the flash just now, bolts, thunder on its way
      stormTick  every frame, straight after applyTime (js/main.js) */
 const STORMR=.99,STORM={k:0,fl:0,slot:null,last:-9,B:[],T:[],buf:[],gust:0,calm:matchMedia('(prefers-reduced-motion: reduce)').matches};
+/* weather that's only where you are: right out at sea (js/dmyacht.js), k 0 to 1 */
+const SEAK={k:0};
 const stormy=()=>Math.abs(W.rainT-STORMR)<.004;
 const stormMat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide});
 const stormH=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v);};
@@ -22,7 +24,7 @@ function stormRoll(ac,seed,crack){const R=22050,N=Math.floor(R*7),b=ac.createBuf
   for(let i=0;i<N;i++)d[i]*=.9/mx;return b;}
 function stormSound(D,pan){if(!audio||W.mute||!STORM.buf.length)return;const ac=audio.ac,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),far=clamp((D-300)/4700,0,1),L=STORM.buf.filter(b=>b[1]===(D<1500));s.buffer=(L.length?L:STORM.buf)[Math.floor(Math.random()*(L.length||STORM.buf.length))][0];s.playbackRate.value=lerp(1.02,.72,far)*(.94+Math.random()*.12);
   f.type='lowpass';f.frequency.value=(P.inside?.3:1)*lerp(5200,240,Math.pow(far,.45));g.gain.value=lerp(1.0,.26,Math.sqrt(far))*(P.inside?.45:1)*(P.foot?1:.85);s.connect(f);f.connect(g);if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=clamp(pan*.6,-.6,.6);g.connect(p);p.connect(audio.master);}else g.connect(audio.master);s.start();}
-function stormTick(dt,live){const S=STORM,x=bodyX(),z=bodyZ(),nv=landOf(x,z)==='norvale',want=stormy()&&!nv?smooth(.5,.92,W.rain):0;S.k+=clamp(want-S.k,-dt*.045,dt*.07);
+function stormTick(dt,live){const S=STORM,x=bodyX(),z=bodyZ(),nv=landOf(x,z)==='norvale',want=Math.max(stormy()&&!nv?smooth(.5,.92,W.rain):0,SEAK.k);S.k+=clamp(want-S.k,-dt*(want<.05&&!stormy()?.25:.045),dt*(SEAK.k>.05?.4:.07));
   const under=P.road&&P.road.on&&P.road.r.tunnel&&!P.foot?0:1;
   if(S.k<=.002&&!S.B.length&&!S.T.length){S.k=0;S.fl=0;skyU.zap.value.w=0;S.gust=0;return;}
   const now=FX.time.value;S.gust=S.k*(.55+.45*Math.sin(now*.41)*Math.sin(now*.173+2)+.25*Math.sin(now*1.3)*Math.sin(now*.29));

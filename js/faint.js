@@ -9,7 +9,7 @@
                     hundreds count up so the same news twice is news, tens are why, units which hospital (HSPITS), or 9 for home
      HSPSAY[k]      what's said and written in each country's hospital. The nurse says one line about why, then one of the others */
 const FNT={on:null,cold:0,w1:false,w2:false,cool:0,air:0,p:null,tx:null,txT:0,n:0,say:[],sayT:0,seen:new Map(),el:null,bed:null,t:0,last:{},near:null},
-  FNCOLD=60,FNHIT=7,FNCRASH=26,FNFALL=9,FNWHY=['cold','hit','crash','fall'];      /* seconds, metres a second, metres a second straight into it, metres */
+  FNCOLD=60,FNHIT=7,FNCRASH=26,FNFALL=9,FNWHY=['cold','hit','crash','fall','storm','shark'];      /* seconds, metres a second, metres a second straight into it, metres */
 
 /* ================= who says what ================= */
 const HSPSAY={
@@ -67,8 +67,8 @@ const HSPSAY={
 const FNHOME={cold:['You froze solid on me. Somebody found you, and your own front door was nearer than the hospital, so that\'s where you are.','Stay in until you can feel your nose. That isn\'t a figure of speech.'],hit:['You had a disagreement with something with wheels. You weren\'t far from home, so they carried you in and put the bike away.','Look both ways, please. I\'ve only the one of you.'],crash:['I\'m told the whole street heard that. You were nearly home, so home\'s where they put you, and the bike as well.','Slower. I mean it. I\'ll be asking your speedometer.'],fall:['You came down rather a long way, by the sound of it. Home was nearest, so they tucked you in.','There are such things as stairs. I\'ll send you a picture.']};
 
 /* ================= is this a time and a place for it? ================= */
-const fntOK=()=>started&&!paused&&!boardOpen&&!LWT.on&&!DMR.on&&!TKV.on&&!SK.on&&!SK.held&&!SLD.held&&HO.me<0&&AB.foot<0&&(P.foot||AB.bike<0)&&TRV.on.foot<0&&(P.foot||TRV.on.bike<0)&&!RES.car&&!SHF.on&&!SHF.work&&!HIRE.run&&!snek.on&&!(typeof EXT!=='undefined'&&EXT.in)&&!(typeof TYM!=='undefined'&&TYM.in)&&!CLUB.dance&&!P.inside&&!HM.cur;
-function faint(why){if(FNT.on||FNT.cool>0||!fntOK())return false;
+const fntOK=()=>started&&!paused&&!boardOpen&&!LWT.on&&!DMR.on&&!TKV.on&&!SK.on&&!SK.held&&!SLD.held&&HO.me<0&&AB.foot<0&&(P.foot||AB.bike<0)&&TRV.on.foot<0&&(P.foot||TRV.on.bike<0)&&!RES.car&&!SHF.on&&!SHF.work&&!HIRE.run&&!snek.on&&!(typeof EXT!=='undefined'&&EXT.in)&&!(typeof TYM!=='undefined'&&TYM.in)&&!CLUB.dance&&!P.inside&&!HM.cur&&!(typeof YA!=='undefined'&&YA.on>=0);
+function faint(why,must){if(FNT.on||!must&&(FNT.cool>0||!fntOK()))return false;
   FNT.on={why,ph:'go',t:0,d:why==='cold'?2.6:why==='fall'?.9:1.1};FNT.say.length=0;if(phoneOpen)setPhone(false);if(NPAD.on)npAway();if(CAM.on)camOff();
   if(why==='cold')toast('Everything goes white','And then it goes the other way');else sfx('step-grass',.8);return true;}
 
@@ -79,7 +79,7 @@ const fntHome=(x,z)=>HOMES.filter(h=>HOWN.own.has(h.k)&&hbOf(h)).map(h=>{const B
 /* where somebody lies in bed n: hips, in the world */
 const hspBedAt=(H,n)=>{const[x,z]=hspW(H,HSPT.BX[n],-HSPT.HD+HSPT.I+.98);return{x,z,y:H.y+.20};};
 const hspWho=(H,n)=>{const b=hspBedAt(H,n);return[...COOP.mates.values()].find(m=>m.s.foot&&m.s.lie&&Math.hypot(m.s.fx-b.x,m.s.fz-b.z)<.6);};
-function fntWake(){const F=FNT.on,x=bodyX(),z=bodyZ(),A=fntHosp(x,z),B=fntHome(x,z),home=B&&(!A||B.d<A.d),H=home?null:A.H,job=P.job&&!P.job.shift?P.job:null;
+function fntWake(){const F=FNT.on,x=bodyX(),z=bodyZ(),A=fntHosp(x,z),B=fntHome(x,z),home=B&&(!A||B.d<A.d&&F.why!=='storm'&&F.why!=='shark'),H=home?null:A.H,job=P.job&&!P.job.shift?P.job:null;
   /* an hour or two goes by, if it's your clock, and nobody's out riding by it */
   const mine=!coopGuest()&&[...COOP.mates.values()].every(m=>Math.hypot((m.s.foot?m.fx:m.x)-x,(m.s.foot?m.fz:m.z)-z)<60);
   MSG.later=null;if(CINE.sit)CINE.sit=null;if(job&&job.at==='hand')job.at=job.going?'bike':'bay';AB.bike=AB.foot=TRV.on.bike=-1;P.v=P.rev=P.revHold=P.steer=P.lean=P.slide=0;P.limiter=0;P.idx=-1;P.shake=P.crashT=0;FT.hop=0;homeLeave();
@@ -122,14 +122,17 @@ function fntFall(dt,live){if(!live||dt<=0)return;const o=P.foot?FT:P.pos,x=o.x,z
   if(FNT.air>FNFALL+(P.foot?0:3)){FNT.air=0;if(!P.foot&&faint('fall'))bikeHurt(24);else faint('fall');}}
 /* what you hear when you come round */
 function fntNews(F){if(F.home){tell('dispatch',FNHOME[F.why].concat(F.job?['Your parcel\'s on the bike. Late is better than flat.']:[]),null,true);note('Hospital','They looked in on you. No charge: we pay our taxes');return;}
-  const T=HSPSAY[F.H.k];fntSay(T.nurse,fntPick(T[F.why]));fntSay(T.nurse,fntPick(F.job&&Math.random()<.75?T.parcel:Math.random()<.35?T.bike:T.gen));note('Hospital',F.H.name+'. Your bike\'s in the bay outside. No charge: we pay our taxes');
+  const T=HSPSAY[F.H.k];fntSay(T.nurse,fntPick(T[F.why]||FNSEA[F.why]));fntSay(T.nurse,fntPick(F.job&&Math.random()<.75?T.parcel:Math.random()<.35?T.bike:T.gen));note('Hospital',F.H.name+'. Your bike\'s in the bay outside. No charge: we pay our taxes');
   tell('dispatch',[FNBED[F.why]+' You\'re in bed at '+F.H.name+(landOf(F.H.x,F.H.z)!=='aldmoor'?', in '+LANDS[F.H.k].name:'')+'.','Your bike\'s in the bay outside'+(F.job?', and your parcel\'s safe. Late is better than flat.':'. Get up when you\'re ready, there\'s no rush.')],null,true);}
 /* and the same from us, on the phone, for whoever missed what the nurse said */
-const FNBED={cold:'You froze right through and went over. Somebody found you in time.',hit:'You were run over. Something with wheels, while you were on foot.',crash:'You rode into something that wasn\'t going anywhere, and it won.',fall:'You fell a long way, and the ground was at the bottom of it.'};
+/* out at sea it's the same news whoever's nursing */
+const FNSEA={storm:['"The coastguard found you holding a cushion and giving it orders."','"You drank a good deal of the sea. It will want some of it back."','"It was on the radio. It was on every radio. They said: do not go out there."'],
+  shark:['"It let go of you. The doctor says that\'s rude, if you think about it."','"Four teeth. We\'ve put them in a jar for you. The jar is by the bed."','"He only wanted to see what you were. He knows now. He didn\'t finish."']};
+const FNBED={cold:'You froze right through and went over. Somebody found you in time.',hit:'You were run over. Something with wheels, while you were on foot.',crash:'You rode into something that wasn\'t going anywhere, and it won.',fall:'You fell a long way, and the ground was at the bottom of it.',storm:'You sailed into a storm, a long way out. The coastguard went and got you.',shark:'You went out too far, and something with a lot of teeth came to see who you were.'};
 /* your mates' news */
 {const f=myState;myState=function(){const s=f();s.FN=FNT.tx;return s;};}
 function fntHeard(){for(const[id,s]of COOP.peers){const v=s.raw&&s.raw.FN;if(!Number.isInteger(v)||v<100||v>999){if(FNT.seen.has(id)&&!FNT.on)FNT.seen.delete(id);continue;}if(FNT.seen.get(id)===v)continue;FNT.seen.set(id,v);if(!started)continue;
-    const why={cold:'frozen right through',hit:'something with wheels, while they were on foot',crash:'they rode into something that wasn\'t going anywhere',fall:'they came down a long way without using the stairs'}[FNWHY[Math.floor(v/10)%10]]||'nobody\'s sure why',H=HSPITS[v%10],pl=H&&placeList().find(p=>p.k==='hospital'&&p.x===H.x);
+    const why={cold:'frozen right through',hit:'something with wheels, while they were on foot',crash:'they rode into something that wasn\'t going anywhere',fall:'they came down a long way without using the stairs',storm:'they sailed into a storm, miles out',shark:'a shark. A real one'}[FNWHY[Math.floor(v/10)%10]]||'nobody\'s sure why',H=HSPITS[v%10],pl=H&&placeList().find(p=>p.k==='hospital'&&p.x===H.x);
     if(H)tell('dispatch',[s.name+' has fainted: '+why+'. They\'re in bed at '+H.name+(landOf(H.x,H.z)!=='aldmoor'?', in '+LANDS[H.k].name:'')+', and being told off nicely.'],pl&&!visaBars(H.x,H.z)?[['I\'ll go and visit',()=>{setWay(pl.way);tell('dispatch',['It\'s on your GPS. Take grapes. Don\'t eat them on the way.']);},'visit'],['They\'ll live',null,'visit']]:null);
     else tell('dispatch',[s.name+' has fainted: '+why+'. They were near home, so they\'re there, in their own bed, with orders to stay in it.']);}
   for(const id of FNT.seen.keys())if(!COOP.peers.has(id))FNT.seen.delete(id);}
