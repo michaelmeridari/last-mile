@@ -1,7 +1,7 @@
 /* ================= Nonna's Attic: a ghost train, in armchairs =================
    In through one pair of doors, up and down four long rooms, and out of another. Every fright is worked by how far the nearest
    chair is from it, and the chairs go by the clock, so you both jump at the same thing. */
-const DMN={id:6,name:'Nonna\'s Attic',x:-135,z:17,r:12,D:11,hands:'rail',stay:'Too late now',O:dmSeatO(),big:false,sc:[]};
+const DMN={id:6,name:'Nonna\'s Attic',x:-135,z:17,r:12,D:11,hands:'rail',grip:()=>[.15,.72,-.58],stay:'Too late now',O:dmSeatO(),big:false,sc:[]};
 {const P_=[];for(const q of[[-138.6,26],[-138.6,20],[-138.6,14],[-138.6,8],[-138.8,3],[-141,-1.2],[-146,-2.4],[-153,-2.4],[-160,-2.2],[-167,-2.6],[-174,-2.4],[-180,-2.4],[-185.5,-1.4],[-187.6,2.8],[-185.5,7],[-180,8],[-173,7.8],[-166,8.3],[-159,8],[-153,8],[-148.6,9],[-146.4,13],[-148.6,17],[-153,18],[-160,18.2],[-167,17.8],[-174,18],[-180,18],[-185.5,19],[-187.6,23],[-185.5,27],[-180,28],[-173,28],[-166,28.2],[-159,27.8],[-152,28],[-146,28.2],[-141.5,28.6]])P_.push([q[0],q[1],.10]);
  DMN.T=dmTrack(P_,{start:[-138.6,14],ds:.35,bank:0,ease:4,fa:.1,fb:0,zones:[{k:'tyre',b:[-138.6,21],v:2.45,acc:.6,dec:1},{k:'stop',a:[-138.6,24],b:[-138.6,14],dec:.45}]});
  DMN.per=DMN.T.time+DMN.D;DMN.N=Math.max(3,Math.floor(DMN.per/(DMN.D+8)));DMN.n=DMN.N*2;DMN.b=Array.from({length:DMN.N},(_,k)=>({k,s:0,u:0,in:false,v:0,trip:0}));
@@ -107,3 +107,6 @@ DMN.tick=(t,dt,live,near)=>{const T=DMN.T;for(const R of DMN.b){const w=t/DMN.pe
   /* each fright goes by the nearest chair that's coming or just gone: -4 is four metres to go */
   for(const S of DMN.sc){let a=0,D=-99;for(const R of DMN.b){const d=R.s-T.s0-S.s;if(d<S.a||d>S.b)continue;const k=smooth(S.a,S.a*.45,d)*(1-smooth(S.b*.6,S.b,d));if(k>=a){a=k;D=d;}}S.fn(a,t,D);if(o&&live&&S.snd){const d=o.s-T.s0-S.s;if(d>S.a*.62&&d<S.b&&S.hit!==o.trip){S.hit=o.trip;if(DMP.boo)DMP.boo(S.snd);}}}
   /* and your own arms are in the dark too */if(inn){if(MYSELF)cineLit(MYSELF.walk.g,true);for(const m of COOP.mates.values())if(m.dmR===DMN)cineLit(m.walk.g,true);}};
+
+/* and it's dry in there */
+dmCover(-167.05,12.5,24.9,21.5);

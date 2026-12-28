@@ -31,7 +31,7 @@ function useCrew(crew){COOP.crew=crew;try{localStorage.setItem('lm-crew',crew);}
   clearTimeout(COOP.again);const old=COOP.ws;COOP.ws=null;COOP.link=null;for(const id of [...COOP.peers.keys()])gone(id);COOP.ride=null;if(old)try{old.close();}catch(_){}
   if(started){COOP.inAt=Date.now();}COOP.t0=Date.now();setStatus('Finding your crew');COOP.wait=1000;crewLine();}
 function crewLine(){const ws=COOP.ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?crew='+COOP.crew);
-  ws.onopen=()=>{if(COOP.ws!==ws)return;COOP.wait=1000;COOP.link={idle:2000,send:o=>{if(ws.readyState===1&&ws.bufferedAmount<60000)ws.send(JSON.stringify(o));}};setStatus('Waiting for a riding mate');};
+  ws.onopen=()=>{if(COOP.ws!==ws)return;COOP.wait=1000;COOP.link={idle:2000,max:2400,send:o=>{if(ws.readyState===1&&ws.bufferedAmount<60000)ws.send(JSON.stringify(o));}};setStatus('Waiting for a riding mate');};
   ws.onmessage=e=>{if(COOP.ws!==ws)return;let m;try{m=JSON.parse(e.data);}catch(_){return;}if(!m)return;if(m.hi)COOP.sent=0;else if(m.l)gone(String(m.l));else if(m.i&&m.s)heard(String(m.i),m.s);};
   ws.onclose=e=>{if(COOP.ws!==ws)return;COOP.link=null;for(const id of [...COOP.peers.keys()])gone(id);if(e.code===4001){setStatus('This crew is full');return;}setStatus('Lost the link, trying again');COOP.again=setTimeout(crewLine,COOP.wait);COOP.wait=Math.min(COOP.wait*2,20000);};}
 async function wsConnect(){
@@ -93,11 +93,13 @@ function myState(){
   s.DM=DMR.out?DMR.out():null;   /* on a ride at Festamar: dmpark.js */
   s.TK=tkOut();   /* in a kayak: ttkayak.js */
   s.PN=petNameState();   /* names given to animals: pets.js */
-  s.k=trafficList();/* the far end of the traffic goes first, if there's a lot to say */if(s.k&&s.k.length>2){let n=JSON.stringify(s).length;n+=2-JSON.stringify(s.k).length;let q=trafficPack(s.k);if(n+q.length>930)q=q.slice(0,8+11*Math.max(1,Math.floor((922-n)/11)));s.k=q;}return s;
+  s.k=trafficList();/* the far end of the traffic goes first, if there's a lot to say */if(s.k&&s.k.length>2){let n=JSON.stringify(s).length;n+=2-JSON.stringify(s.k).length;let q=trafficPack(s.k);const mx=COOP.link&&COOP.link.max||930;if(n+q.length>mx)q=q.slice(0,8+13*Math.max(1,Math.floor((mx-8-n)/13)));s.k=q;}return s;
 }
-/* the list in as few letters as it'll go, eleven to a car, so that there's room for all of them. Half the road used to be left out, and which half changed every time */
-function trafficPack(k){const y0=Math.round(P.pos.y);let q=c3(k[0]+200000)+c3(k[1]+200000)+c2(y0+1000);for(let i=2;i<k.length;i+=6)q+=c2(k[i])+c2((k[i+1]/10+700)*5.9)+c2((k[i+2]/10-y0+200)*20)+c2((k[i+3]/10+700)*5.9)+c2((k[i+4]/100+6.3)*600)+c1(k[i+5]/5);return q;}
-function trafficOpen(q){if(q.length<8||q.length>8+11*45)return null;const o=[d3(q,0)-200000,d3(q,3)-200000],y0=d2(q,6)-1000;for(let i=8;i+11<=q.length;i+=11)o.push(d2(q,i),Math.round((d2(q,i+2)/5.9-700)*10),Math.round((d2(q,i+4)/20-200+y0)*10),Math.round((d2(q,i+6)/5.9-700)*10),Math.round((d2(q,i+8)/600-6.3)*100),d1(q,i+10)*5);return o.some(v=>!isFinite(v))?null:o;}
+/* the list in as few letters as it'll go, thirteen to a car, so that there's room for all of them. Half the road used to be left out, and which half changed every time */
+function trafficPack(k){const y0=Math.round(P.pos.y);let q=c3(k[0]+200000)+c3(k[1]+200000)+c2(y0+1000);for(let i=2;i<k.length;i+=6)q+=c2(k[i])+c3(((k[0]*10+k[i+1])%TRPM+TRPM)%TRPM)+c2((k[i+2]/10-y0+200)*20)+c3(((k[1]*10+k[i+3])%TRPM+TRPM)%TRPM)+c2((k[i+4]/100+6.3)*600)+c1(k[i+5]/5);return q;}
+/* where a car is, to a tenth of a metre, is said the same way wherever whoever's saying it happens to be: or the ones waiting at the lights would fidget as you rode up to them */
+const TRPM=753571,trafficNear=(v,o)=>{let d=(v-o*10)%TRPM;if(d>TRPM/2)d-=TRPM;if(d<-TRPM/2)d+=TRPM;return Math.round(d);};
+function trafficOpen(q){if(q.length<8||q.length>8+13*45)return null;const o=[d3(q,0)-200000,d3(q,3)-200000],y0=d2(q,6)-1000;for(let i=8;i+13<=q.length;i+=13)o.push(d2(q,i),trafficNear(d3(q,i+2),o[0]),Math.round((d2(q,i+5)/20-200+y0)*10),trafficNear(d3(q,i+7),o[1]),Math.round((d2(q,i+10)/600-6.3)*100),d1(q,i+12)*5);return o.some(v=>!isFinite(v))?null:o;}
 /* the keeper tells the others where the nearby vehicles are: [ox,oz, then index,dx,y,dz,yaw,speed ...]. Fewer of them on a shift in Yunhai, so that the whole message stays under a thousand */
 function trafficList(){
   if(clockKeeper())return null;const near=[...COOP.peers.values()].filter(s=>awake(s)&&Math.hypot(s.x-P.pos.x,s.z-P.pos.z)<950);if(!near.length)return null;
@@ -115,10 +117,10 @@ function followTraffic(){
     if(first)for(const v of traffic)if(v.on)despawn(v);
     for(let q=2;q+5<c.length;q+=6){const v=traffic[c[q]&63];if(!v)continue;seen.add(v);v.nv=c[q]>>6;const n={x:ox+num(c[q+1],-2e4,2e4,0)/10,y:num(c[q+2],-500,FAR_Y*10,0)/10,z:oz+num(c[q+3],-2e4,2e4,0)/10,yaw:num(c[q+4],-700,700,0)/100,v:num(c[q+5],0,800,0)/10};
       if(!v.on||!v.net){v.on=true;v.mesh.visible=true;v.mesh.position.set(n.x,n.y,n.z);v.yaw=n.yaw;v.mesh.rotation.set(0,n.yaw,0);v.near=false;v.pb=false;v.trYaw=null;}v.net=n;v.netAt=performance.now();v.speed=n.v;}
-    /* one that's dropped off the end of a long list drives on by itself for a bit: it's usually back in the next one */const now=performance.now();for(const v of traffic){if(!seen.has(v)&&v.on&&(!v.net||now-(v.netAt||0)>2600)){v.net=null;despawn(v);}}}
+    /* one that's dropped off the end of a long list drives on by itself for a bit: it's usually back in the next one */const now=performance.now();for(const v of traffic){if(!seen.has(v)&&v.on&&(!v.net||now-(v.netAt||0)>900)){v.net=null;despawn(v);}}}
   return true;
 }
-function netCar(v,dt){const n=v.net;/* no word for a while: ease off, rather than drive into a field */if(performance.now()-(v.netAt||0)>1300)n.v*=Math.exp(-dt*1.6);const m=v.mesh.position,fx=-Math.sin(n.yaw),fz=-Math.cos(n.yaw);n.x+=fx*n.v*dt;n.z+=fz*n.v*dt;
+function netCar(v,dt){const n=v.net;/* no word for a while: ease off, rather than drive into a field */if(performance.now()-(v.netAt||0)>450)n.v*=Math.exp(-dt*4);const m=v.mesh.position,fx=-Math.sin(n.yaw),fz=-Math.cos(n.yaw);n.x+=fx*n.v*dt;n.z+=fz*n.v*dt;
   const dx=n.x-m.x,dz=n.z-m.z;if(dx*dx+dz*dz>900)m.set(n.x,n.y,n.z);else{const k=1-Math.exp(-dt*8);m.x+=fx*n.v*dt;m.z+=fz*n.v*dt;m.x+=(n.x-m.x)*k;m.z+=(n.z-m.z)*k;}
   const oy=m.y;m.y+=(n.y-m.y)*(1-Math.exp(-dt*8));let d=n.yaw-v.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));v.yaw+=d*Math.min(1,dt*7);v.mesh.rotation.y=v.yaw;
   v.mesh.rotation.x=lerp(v.mesh.rotation.x,n.v>2?clamp((m.y-oy)/Math.max(.02,n.v*dt),-.2,.2):0,Math.min(1,dt*4));}
@@ -243,7 +245,8 @@ function updateCoop(dt,live){
   updateMates(dt,live);updateRide();
   if(live&&now-(COOP.sorted||0)>700){COOP.sorted=now;sortOut();}
   /* the keeper's clock and weather */
-  const k=clockKeeper();if(k){{const H=k.w[3]*24+k.w[0],me=W.day*24+W.hour,e=H-me,n=me+(Math.abs(e)>.5?e:e*Math.min(1,dt*2));W.day=Math.floor(n/24);W.hour=n-W.day*24;}W.rainT=k.w[2];W.rain=lerp(W.rain,k.w[1],Math.min(1,dt*2));W.wxTimer=99;
+  const k=clockKeeper();if(k){{/* their clock as it was when they said so, and it's gone on since. Anything that goes by the clock (rides, karts, trains) would jerk if yours were pulled
+      back to an old answer all the time: so a small difference is made up a little at a time, too slowly to see */const old=clamp(performance.now()/1000-k.at,0,2),H=k.w[3]*24+k.w[0]+old*.025,me=W.day*24+W.hour,e=H-me,a=Math.abs(e)*40,n=me+(Math.abs(e)>.5?e:a>2.5?e*Math.min(1,dt*2):a<.12?0:Math.sign(e)*Math.min(Math.abs(e),dt*.025*(a>.8?.12:.035)));W.day=Math.floor(n/24);W.hour=n-W.day*24;}W.rainT=k.w[2];W.rain=lerp(W.rain,k.w[1],Math.min(1,dt*2));W.wxTimer=99;
     if(keys['t']){keys['t']=false;toast(k.name+' keeps the clock','Whoever arrived first does');}}
 }
 /* mates on the GPS and the phone map; g canvas, T world to screen, half sizes for the edge arrow */

@@ -9,7 +9,7 @@ const SKINQ=new THREE.Color(1,1,1);function skinTo(i){const s=SKINS[i]||SKINS[0]
 /* headlamp light on people: worked out without the slope of the surface, which goes speckled on something this small */
 const BEAM_SOFT='{vec3 bl=diffuseColor.rgb*vec3(1.,.93,.8)*beam(vWP)*.5;totalEmissiveRadiance+=bl/(1.+max(0.,max(bl.r,max(bl.g,bl.b))-.55)*1.25);}';
 /* the lamps of whatever room you're in, on you and whoever's with you: without this the night outside is what lights you */
-const ROOMLIT={uIn:{value:0},uInP:{value:new THREE.Vector2()}},ROOM_DECL='uniform float uIn;uniform vec2 uInP;',ROOM_SOFT='totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.94,.85)*uIn*(1.-smoothstep(22.,30.,distance(vWP.xz,uInP)));';
+const ROOMLIT={uIn:{value:0},uInP:{value:new THREE.Vector2()},uFill:LITFILL},ROOM_DECL='uniform vec3 uFill;uniform float uIn;uniform vec2 uInP;',ROOM_SOFT='totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.94,.85)*uIn*(1.-smoothstep(22.,30.,distance(vWP.xz,uInP)));totalEmissiveRadiance+=diffuseColor.rgb*uFill;';
 const courierMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x1a1a1a,shininess:18,side:THREE.DoubleSide}),{key:'courier',beam:false,uniforms:ROOMLIT,frag:ROOM_DECL,emissive:BEAM_SOFT+ROOM_SOFT,color:'diffuseColor.rgb*=.93+.10*vn(vWP.xz*31.+vWP.y*47.);'});
 /* blob also makes the birds and the wildlife */
 const blob=(p,c,r,col,rx,ry,rz)=>p.geo(new THREE.SphereGeometry(1,16,12),(C,x,y,z)=>C.copy(col),new THREE.Matrix4().compose(new THREE.Vector3(...c),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new THREE.Vector3(...r)));

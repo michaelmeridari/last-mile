@@ -20,6 +20,8 @@ float beam(vec3 w){vec3 d=w-uHlP;float f=dot(d.xz,uHlD.xz),s=dot(d.xz,vec2(-uHlD
  float up=smoothstep(9.,0.,abs(d.y+.6-f*uHlD.y));return core*len*up*uHlI;}
 `;
 /* opts: {vert, vertMain, frag, color, emissive, uniforms, beam(default true)} — GLSL snippets dropped into a Phong/Lambert shader */
+/* how much lamplight falls on the riders and their bikes: worked out in js/wear.js */
+const LITFILL={value:new THREE.Vector3()};
 function worldFX(mat,o){
   o=o||{};const key=(o.key||'')+(o.frag||'').length+'_'+(o.color||'').length+'_'+(o.emissive||'').length+'_'+(o.vertMain||'').length;
   mat.customProgramCacheKey=()=>'fx'+key+(o.defs||'');

@@ -34,8 +34,8 @@ const bikeName=k=>FLEET[k].mk+' '+FLEET[k].n_;
 
 /* ---- paint and metal: one material does the lot. fA: how shiny (chrome 1), how glossy, 1 to keep its own colour, glow ---- */
 /* a bike that's been brought indoors has the lamps to see by, like everything else in there (bikeGlow in stable.js) */
-const BIKELIT={uBIn:{value:0},uBAt:{value:new THREE.Vector2()}};
-const FLX={uniforms:BIKELIT,vert:'attribute vec4 fA;varying vec4 vA;varying vec3 vFO;',vertMain:'vA=fA;vFO=position;',frag:'varying vec4 vA;varying vec3 vFO;uniform float uFin,uBIn;uniform vec2 uBAt;',beam:false,
+const BIKELIT={uBIn:{value:0},uBAt:{value:new THREE.Vector2()},uFill:LITFILL};
+const FLX={uniforms:BIKELIT,vert:'attribute vec4 fA;varying vec4 vA;varying vec3 vFO;',vertMain:'vA=fA;vFO=position;',frag:'varying vec4 vA;varying vec3 vFO;uniform vec3 uFill;uniform float uFin,uBIn;uniform vec2 uBAt;',beam:false,
   color:'if(vA.z>.5)diffuseColor.rgb=vColor;vec3 own=diffuseColor.rgb;diffuseColor.rgb*=1.-.70*vA.x;',
   emissive:`{vec3 rV=normalize(vViewPosition),rR=normalize((vec4(reflect(-rV,normal),0.)*viewMatrix).xyz);float q=rR.y;
    #ifdef INDOOR
@@ -49,7 +49,7 @@ const FLX={uniforms:BIKELIT,vert:'attribute vec4 fA;varying vec4 vA;varying vec3
     else{vec3 al=mix(vec3(.05,.62,.38),mix(vec3(.10,.34,.70),vec3(.42,.12,.62),smoothstep(.45,.85,fr2)),smoothstep(.12,.5,fr2+.10*rR.x));diffuseColor.rgb=al;own=al;totalEmissiveRadiance+=al*.10*am;}}
    {float bi=uBIn*(1.-smoothstep(7.,9.,distance(vWP.xz,uBAt)));am=mix(am,.92,bi);sky=mix(sky,mix(vec3(.62,.58,.52),vec3(.98,.95,.88),smoothstep(.35,.85,q)),bi);totalEmissiveRadiance+=diffuseColor.rgb*bi*(.36+.38*(normal.y*.5+.5));}
    vec3 gr=mix(vec3(.34,.31,.28),vec3(.07,.07,.075),smoothstep(0.,-.55,q)),e=mix(gr,sky,smoothstep(-.05,.08,q))*am;float fr=pow(1.-clamp(dot(rV,normal),0.,1.),4.);
-   totalEmissiveRadiance+=e*(own*vA.x*.86+vec3(.10*vA.x+(.035+.42*fr)*vA.y));totalEmissiveRadiance+=vColor*vA.w;}`};
+   totalEmissiveRadiance+=e*(own*vA.x*.86+vec3(.10*vA.x+(.035+.42*fr)*vA.y));totalEmissiveRadiance+=vColor*vA.w+own*uFill*(.72+.28*normal.y)*(1.-.4*vA.x);}`};
 /* the finish that goes with a colour (BIKECOLS): none, pearl, flake or one that changes as you walk round it */
 const paintFin=c=>typeof BIKECOLS==='undefined'?0:(BIKECOLS.find(q=>q[1]===c)||[])[2]||0;
 function fleetMat(col,indoor){const m0={value:indoor?0:paintFin(col)},m1={value:0},m=worldFX(new THREE.MeshPhongMaterial({color:col,vertexColors:true,specular:0x333333,shininess:60,side:THREE.DoubleSide}),{...FLX,key:indoor?'fleetin':'fleet',defs:indoor?'#define INDOOR\n':'',uniforms:{...BIKELIT,uFin:m0,uSch:m1}});m.userData.fin=m0;m.userData.sch=m1;return m;}
