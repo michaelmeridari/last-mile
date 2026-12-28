@@ -253,7 +253,7 @@ function updateCoop(dt,live){
   /* the keeper's clock and weather */
   const k=clockKeeper();if(k){radioKeep(k);{/* their clock as it was when they said so, and it's gone on since. Anything that goes by the clock (rides, karts, trains) would jerk if yours were pulled
       back to an old answer all the time: so a small difference is made up a little at a time, too slowly to see */const old=clamp(performance.now()/1000-k.at,0,2),H=k.w[3]*24+k.w[0]+old*.025,me=W.day*24+W.hour,e=H-me,a=Math.abs(e)*40,n=me+(Math.abs(e)>.5?e:a>2.5?e*Math.min(1,dt*2):a<.12?0:Math.sign(e)*Math.min(Math.abs(e),dt*.025*(a>.8?.12:.035)));W.day=Math.floor(n/24);W.hour=n-W.day*24;}W.rainT=k.w[2];W.rain=lerp(W.rain,k.w[1],Math.min(1,dt*2));W.wxTimer=99;
-    if(keys['t']){keys['t']=false;toast(k.name+' keeps the clock','Whoever arrived first does');}}
+    if(keys['y']){keys['y']=false;toast(k.name+' keeps the clock','Whoever arrived first does');}}
 }
 /* mates on the GPS and the phone map; g canvas, T world to screen, half sizes for the edge arrow */
 function drawMates(g,T,w,h,big){for(const m of COOP.mates.values()){const x=m.s.foot?m.fx:m.x,z=m.s.foot?m.fz:m.z,[a,b]=T(x,z),c='#'+BIKECOLS[m.col][1].toString(16).padStart(6,'0');

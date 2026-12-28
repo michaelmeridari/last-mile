@@ -115,7 +115,12 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(3200,32,16),new THREE.ShaderMa
         float st=step(.9965,r)*smoothstep(.34,.0,length(o))*(.35+.65*fract(r*713.))*tw;
         float band=exp(-pow(dot(d,normalize(vec3(.5,.35,-.8)))*3.2,2.))*fb(d.xz*5./(d.y+.6));
         c+=(vec3(.92,.95,1.)*st+vec3(.10,.11,.17)*band)*night*clear*smoothstep(0.,.15,h);}
-      float md=dot(d,moonD);if(moonD.y>-.05){float disc=smoothstep(.99972,.99979,md);c=mix(c,vec3(.93,.95,1.)*(.82+.18*n2(d.xy*260.)),disc*night*clear);c+=vec3(.5,.6,.85)*(pow(max(md,0.),700.)*.35+pow(max(md,0.),40.)*.06)*night*clear;}
+      float md=dot(d,moonD);if(moonD.y>-.05){float disc=smoothstep(.99975,.99979,md),sm=dot(sunD,moonD),full=.5-.5*sm;
+        /* a ball, lit from where the sun is, wherever that is just now: so the phase looks after itself */
+        if(md>.9997){vec3 X=normalize(sunD-moonD*sm+vec3(1e-4,2e-4,0.)),Y=cross(moonD,X);float R=.0213,u=dot(d,X)/R,v=dot(d,Y)/R,z=sqrt(max(0.,1.-u*u-v*v));vec2 q=vec2(u*.94+v*.34,v*.94-u*.34);
+          float li=smoothstep(-.02,.16,u*sqrt(max(0.,1.-sm*sm))-z*sm),sea=smoothstep(.36,.70,n2(q*2.1+vec2(3.7,8.2))*.62+n2(q*4.7+1.3)*.38),pit=n2(q*13.);
+          vec3 mc=vec3(.76,.78,.82)*(.90+.14*pit)*mix(1.,.70,sea)*mix(.72,1.,z);c=mix(c,mix(c+vec3(.035,.042,.060)*(1.-sea*.4)*night,mc,li),disc*clear*mix(.34,1.,night)*smoothstep(-.05,.01,h));}
+        c+=vec3(.42,.52,.80)*(pow(max(md,0.),500.)*.16+pow(max(md,0.),40.)*.06)*full*night*clear;}
       /* clouds: low cumulus and high wisps on flat sheets overhead */
       vec2 uv=d.xz/(h+.09);float t=time*.0035;
       float q=fb(uv*1.05+vec2(t,t*.4)),q2=fb(uv*1.05+vec2(t,t*.4)+sunD.xz*.16);
@@ -143,6 +148,7 @@ const KEYS=[
  [20.5,0x2a1f5c,0x6a4a8a,.38,.15,0xc08aff],
  [22, 0x0b0e2a,0x1c1f45,.25,.05,0x8aa4ff],
  [24, 0x070a1f,0x161b3e,.22,.04,0x8aa4ff]];
+const MOON={f:.5,l:1,none:new THREE.Vector3(.2,.95,.24)},moonName=()=>['New moon','Crescent moon','Half moon','Nearly full moon','Full moon','Nearly full moon','Half moon','Crescent moon'][Math.round(MOON.f*8)%8];
 const cA=new THREE.Color(),cB=new THREE.Color();
 function applyTime(h,rain){
   let i=0;while(i<KEYS.length-2&&KEYS[i+1][0]<=h)i++;
@@ -161,8 +167,11 @@ function applyTime(h,rain){
   FX.night.value=night;FX.rain.value=rain;
   const ang=(h-6)/12*Math.PI;
   const sd=new THREE.Vector3(Math.cos(ang)*.8,Math.sin(ang),-.45).normalize();
-  const md=sd.clone().multiplyScalar(-1);
-  const up=sd.y>-.05?sd:md;
+  /* the moon goes round as the real one does, by today's date: MOON.f 0 new, .25 half and growing, .5 full, .75 half and shrinking. New, it's up with the sun; full, it rises as the sun sets */
+  MOON.f=((Date.now()/864e5-10962.76)/29.530589%1+1)%1;const ma=ang-MOON.f*2*Math.PI,md=new THREE.Vector3(Math.cos(ma)*.8,Math.sin(ma),-.45*Math.cos(MOON.f*2*Math.PI)+.14).normalize();
+  const dark=smooth(-.05,-.22,sd.y),ml=MOON.l=(.5-.5*Math.cos(MOON.f*2*Math.PI))*smooth(-.02,.22,md.y)*(1-rain*.8);
+  /* how light the night is depends on it: a full moon to ride by, or none and you'll want the torch */if(dark>0){hemi.intensity*=lerp(1,.74+.50*ml,dark);sun.intensity=lerp(sun.intensity,.02+.20*ml,dark);}
+  const up=sd.y>-.05||md.y<.04?sd.y>-.05?sd:MOON.none:md;
   sun.position.copy(P.pos).addScaledVector(up,500);sun.target.position.copy(P.pos);
   skyU.sunD.value.copy(sd);skyU.moonD.value.copy(md);skyU.sunC.value.copy(sun.color);
   for(const m of bMats)m.emissiveIntensity=.08+night*1.1;

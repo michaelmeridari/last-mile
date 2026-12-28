@@ -9,6 +9,7 @@ const MENU={k:0,q:1,ready:false,t:0,w:0,pass:false};
 const mnBase=k=>!k||k==='aldmoor'||k==='norvale';
 function menuTick(){const b=$('go'),fw=folkWarm(),near=terrainQueue>0||roadsBusy()||fw||landMissing(bodyX(),bodyZ())||(FRONT.wide?false:landsBusy());
   if(window.LOAD)LOAD(++MENU.k>2?1:.98,'Nearly there');
+  /* your own bike, in your own colour and with your own bits on, before you've got on it */if(OWNBIKE&&MENU.bk!==OWNBIKE.pk){MENU.bk=OWNBIKE.pk;try{paintOwnBike();for(const b of[OWNBIKE.pk,OWNBIKE.fp])fitTune(b,TUNELV);myPlate();}catch(_){}}
   if(!MENU.ready){MENU.q=Math.max(MENU.q,terrainQueue);if(!near&&MENU.k>4){MENU.ready=true;$('startOv').classList.add('ready');
       FRONT.wide=true;LWT.scan=0;const N=LANDS.norvale;if(!N.txt&&N.files.length)landFetch(N);N.on=true;}}
   else{/* things that wait to be asked for */if(LANDS.norvale.ran&&!FRONT.asked){FRONT.asked=true;for(const S of RESTS)if(!S.asked&&mnBase(S.land))rsAsk(S);for(const S of SQUARES)if(!S.asked&&mnBase(S.land))sqAsk(S);LWT.scan=0;}
