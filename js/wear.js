@@ -24,6 +24,9 @@ function wearKey(k,rep){if(k==='h'&&byBike()&&petFacing(P.pos.x,P.pos.z,.35)){if
    street, off the nearest lamps; under a petrol station's roof, off that */
 const LITQ=new THREE.Vector3();let _litI=null,_litN=-1;
 function litHere(o){const x=bodyX(),z=bodyZ(),n=FX.night.value;o.set(0,0,0);if(P.inside)return o;
+  /* aboard a train, by its lamps: after dark, and in the tunnels */
+  {const T=aboardTrain();if(T){const s=.52*Math.max(n,tunnelAt(T.s)?1:0);return o.set(s,s*.87,s*.68);}}
+  if(typeof plAboard==='function'&&plAboard()){const s=.42*n;return o.set(s,s*.88,s*.70);}
   if(typeof DMP!=='undefined'&&DMP.near&&Math.abs(x-DMP.X)<259&&Math.abs(z-DMP.Z)<189){if(_litN!==DMP.lampN){_litN=DMP.lampN;try{_litI=dmLC.getContext('2d').getImageData(0,0,520,380).data;}catch(_){_litI=null;}}
     if(_litI){const i=(Math.floor(z-DMP.Z+190)*520+Math.floor(x-DMP.X+260))*4,r=_litI[i]/255,g=_litI[i+1]/255,b=_litI[i+2]/255,k=2.6/(1+2*Math.max(r,g,b));o.set(r*k+.17,g*k+.14,b*k+.18).multiplyScalar(n*.9);}/* and it's never quite dark in Nonna's Attic */if(typeof DMN!=='undefined'&&DMN.inn)o.set(Math.max(o.x,.34),Math.max(o.y,.28),Math.max(o.z,.40));return o;}
   if(n<.02)return o;let s=.05;const L=LAMPS.get(tileKey(x,z));if(L)for(const q of L){const d=Math.hypot(q.x-x,q.z-z);if(d<13)s+=.40*(1-smooth(2,13,d));}

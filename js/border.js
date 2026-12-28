@@ -152,7 +152,7 @@ CHKAT.push(()=>{const q=borderAt();if(!q||!q.out||BORD.pass||BORD.turn||P.foot&&
       say_(nvCit()?pick(['Ah, one of ours! Welcome home. Mind the cows.','Home again. Your mother rang. She rings everybody.','Good photo. You look cold. Good.']):first?'First time? '+['Parcels. Good. We like parcels.','Look at the mountains from the lay-by, please, not the bends.','Skiing! Bend your knees.','For the cheese? A sensible answer.'][VISA.p]+' Welcome to Norvale.':pick(['That\'s all in order. Safe travels.','You again! Through you go.','Lovely photo. Mind the hairpins.','Thank you. Snow higher up, so go gently.','All good. Give my love to the cows.']),4.6);}};});
 function borderPrompt(){const q=chkReady();if(!q)return'';if(!q.ok)return q.no;
   if(CHK.held){const n=Math.min(5,Math.floor(CHK.t/CHKT*5+.001));return'He\'s checking your '+q.word+'  '+'●'.repeat(n)+'○'.repeat(5-n);}
-  return CHK.up?'Hold the right mouse button or E: turn your phone to him':'Look at '+q.seen+' to get your '+q.word+' out';}
+  return CHK.up?'Hold the right mouse button or E: show them your phone':'Look at '+q.seen+' to get your '+q.word+' out';}
 /* CHK.up: the phone's out, facing you. CHK.held: turned round to him, and he's reading it */
 function chkTick(dt){const r=started&&!paused&&!phoneOpen&&!boardOpen?chkReady():null,q=r&&r.ok?r:null,aim=!!q&&chkAim(q),on=aim&&CHK.up&&chkDown();
   if(aim){CHK.off=0;if(CHK.up)lastLook=performance.now();   /* your head stays where you put it, on the bike as well */

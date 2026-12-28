@@ -40,7 +40,7 @@ const trainGlass=()=>new THREE.MeshPhongMaterial({color:0x6a8494,specular:0x99b2
 function carShell(o,p,c,segs){const X=1.42,I=1.35,Y0=.82,Y1=3.18,SI=1.92,HD=2.96,L=c.l/2-.42,{mar,cream,yel,dark,wood,wood2}=TCOL;
   const Q=(s,x,z0,z1,y0,y1,col,out,q)=>{(s>0)===out?q.quad([s*x,y0,z1],[s*x,y0,z0],[s*x,y1,z0],[s*x,y1,z1],col):q.quad([s*x,y0,z0],[s*x,y0,z1],[s*x,y1,z1],[s*x,y1,z0],col);};
   for(const s of[-1,1])for(const[z0,z1,k]of segs(s)){
-    if(k==='gap')continue;                                   /* a doorway: its leaf is a part of its own */
+    if(k==='gap'){/* a doorway: its leaf is a part of its own, and this is what's over it */Q(s,X,z0,z1,3.055,Y1,mar,true,o);p.box(Math.min(s*I,s*(X-.002)),3.055,z0,Math.max(s*I,s*(X-.002)),Y1,z1,segs(s).some(q=>q[2]==='van')?0xa67c50:0xead9b4,true);continue;}
     const lo=k==='win'?SI:Y1,band=(y0,y1)=>{const cuts=[Y0,1.78,1.86,1.94,3.04,Y1];for(let i=1;i<cuts.length;i++){const a=Math.max(y0,cuts[i-1]),b=Math.min(y1,cuts[i]);if(b>a)Q(s,X,z0,z1,a,b,[mar,yel,mar,cream,mar][i-1],true,o);}};
     band(Y0,lo);if(k==='win')band(HD,Y1);const inn=(y0,y1)=>{for(const[a,b,col]of[[FL,FL+.86,wood],[FL+.86,FL+.92,wood2],[FL+.92,Y1,k==='van'?0xb98f62:0xead9b4]]){const u=Math.max(a,y0),v=Math.min(b,y1);if(v>u)Q(s,I,z0,z1,u,v,k==='van'?(col===wood2?0x7d5c3c:0xa67c50):col,false,p);}};
     inn(FL,lo);if(k==='win')inn(HD,Y1);
@@ -49,14 +49,14 @@ function carShell(o,p,c,segs){const X=1.42,I=1.35,Y0=.82,Y1=3.18,SI=1.92,HD=2.96
   /* roof, inside and out */
   const N=10,arc=(r,h,y,i)=>{const a=Math.PI*(1-i/N);return[Math.cos(a)*r,y+Math.sin(a)*h];};for(let i=0;i<N;i++){const a=arc(X+.05,.60,Y1-.02,i),b=arc(X+.05,.60,Y1-.02,i+1);o.quad([a[0],a[1],L],[b[0],b[1],L],[b[0],b[1],-L],[a[0],a[1],-L],TCOL.roof);const d=arc(I,.40,Y1-.02,i),e=arc(I,.40,Y1-.02,i+1);p.quad([d[0],d[1],-L],[e[0],e[1],-L],[e[0],e[1],L],[d[0],d[1],L],0xf3ead2);
     /* and the end walls carried up to it, or you'd see the sky over the top of them */
-    for(const e2 of[-1,1]){const y=Y1-.03,z=e2*(L-.07),A=[d[0],d[1],z],B=[e[0],e[1],z],C=[e[0],y,z],D=[d[0],y,z],col=c.t==='van'?0xa67c50:0xead9b4;e2>0?p.quad(C,D,A,B,col):p.quad(D,C,B,A,col);}
-    for(const e2 of[-1,1]){const y=Y1-.02,z=e2*L,A=[a[0],a[1],z],B=[b[0],b[1],z],C=[b[0],y,z],D=[a[0],y,z];e2>0?o.quad(D,C,B,A,mar):o.quad(C,D,A,B,mar);}}
+    for(const e2 of[-1,1]){const y=Y1,z=e2*(L-.07),A=[d[0],Math.max(y+.003,d[1]),z],B=[e[0],Math.max(y+.003,e[1]),z],C=[e[0],y,z],D=[d[0],y,z],col=c.t==='van'?0xa67c50:0xead9b4;e2>0?p.quad(C,D,A,B,col):p.quad(D,C,B,A,col);}
+    for(const e2 of[-1,1]){const y=Y1,z=e2*L,A=[a[0],Math.max(y+.003,a[1]),z],B=[b[0],Math.max(y+.003,b[1]),z],C=[b[0],y,z],D=[a[0],y,z];e2>0?o.quad(D,C,B,A,mar):o.quad(C,D,A,B,mar);}}
   for(const z of[-L*.66,-L*.22,L*.22,L*.66]){o.cbox(0,3.83,z,.44,.2,.7,TCOL.roof);}
   /* ends, with a way through to the next carriage */
   for(const e of[-1,1]){const open=!(c.t==='van'&&e<0||c.n===2&&e>0),z=e*L,w=(x0,x1,y0,y1,q,zz,col,out)=>(e>0)===out?q.quad([x0,y0,zz],[x1,y0,zz],[x1,y1,zz],[x0,y1,zz],col):q.quad([x1,y0,zz],[x0,y0,zz],[x0,y1,zz],[x1,y1,zz],col),zi=e*(L-.07);
     for(const[x0,x1,y0]of open?[[-X,-.46,Y0],[.46,X,Y0],[-.46,.46,FL+2.02]]:[[-X,X,Y0]]){w(x0,x1,y0,Y1,o,z,mar,true);w(Math.max(x0,-I),Math.min(x1,I),Math.max(FL,y0),Y1,p,zi,open?wood:c.t==='van'?0xa67c50:0xead9b4,false);}
     if(open){for(const s of[-1,1]){o.box(Math.min(s*.46,s*.60),FL-.12,Math.min(z,z+e*.40),Math.max(s*.46,s*.60),FL+2.12,Math.max(z,z+e*.40),dark);p.box(Math.min(s*.44,s*.462),FL,Math.min(zi,z+e*.42),Math.max(s*.44,s*.462),FL+2.03,Math.max(zi,z+e*.42),0x3a332f);}
-      o.box(-.6,FL+2.02,Math.min(z,z+e*.40),.6,FL+2.14,Math.max(z,z+e*.40),dark,true);p.box(-.46,FL-.04,Math.min(zi,z+e*.42),.46,FL+.006,Math.max(zi,z+e*.42),0x55595e,true);p.quad(...(e>0?[[-.46,FL+2.02,zi],[.46,FL+2.02,zi],[.46,FL+2.02,z+.42],[-.46,FL+2.02,z+.42]]:[[-.46,FL+2.02,z-.42],[.46,FL+2.02,z-.42],[.46,FL+2.02,zi],[-.46,FL+2.02,zi]]),0x3a332f);}
+      o.box(-.6,FL+2.02,Math.min(z,z+e*.40),.6,FL+2.14,Math.max(z,z+e*.40),dark,true);p.box(-.46,FL-.04,Math.min(zi,z+e*.42),.46,FL+.006,Math.max(zi,z+e*.42),0x55595e,true);p.quad(...(e>0?[[-.46,FL+2.008,zi],[.46,FL+2.008,zi],[.46,FL+2.008,z+.42],[-.46,FL+2.008,z+.42]]:[[-.46,FL+2.008,z-.42],[.46,FL+2.008,z-.42],[.46,FL+2.008,zi],[-.46,FL+2.008,zi]]),0x3a332f);}
     /* buffers and hoses */
     for(const s of[-1,1]){o.tube([s*.62,.98,z],[s*.62,.98,z+e*.30],.07,.07,7,dark);o.tube([s*.62,.98,z+e*.30],[s*.62,.98,z+e*.36],.18,.18,10,dark,true);}}
   /* underneath */
