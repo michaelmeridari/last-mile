@@ -112,11 +112,12 @@ function trafficList(){
 function followTraffic(){
   const k=clockKeeper(),d=k?Math.hypot(k.x-bodyX(),k.z-bodyZ()):1e9,on=!!(k&&k.cars&&k.cars.length>2&&d<(COOP.follow?880:640));
   /* one message without them, or late, is no reason to swap the whole road */if(on)COOP.folAt=performance.now();else if(COOP.follow&&d<880&&performance.now()-(COOP.folAt||0)<3000)return true;
-  if(!on){if(COOP.follow){COOP.follow=null;for(const v of traffic){v.net=null;if(v.on)despawn(v);}trafficFill=true;}return false;}
+  if(!on){if(COOP.follow){COOP.follow=null;for(const v of traffic){v.net=null;if(v.on)despawn(v);}/* you're in the middle of a street: fill it, but not from right in front of you */trafficFill=2;}return false;}
   if(COOP.follow!==k.raw){const first=!COOP.follow;COOP.follow=k.raw;const c=k.cars,ox=num(c[0],WW.x0-2000,WW.x1+2000,0),oz=num(c[1],FAR_Z-2000,WW.z1+2000,0),seen=new Set();
     if(first)for(const v of traffic)if(v.on)despawn(v);
-    for(let q=2;q+5<c.length;q+=6){const v=traffic[c[q]&63];if(!v)continue;seen.add(v);v.nv=c[q]>>6;const n={x:ox+num(c[q+1],-2e4,2e4,0)/10,y:num(c[q+2],-500,FAR_Y*10,0)/10,z:oz+num(c[q+3],-2e4,2e4,0)/10,yaw:num(c[q+4],-700,700,0)/100,v:num(c[q+5],0,800,0)/10};
-      if(!v.on||!v.net){v.on=true;v.mesh.visible=true;v.mesh.position.set(n.x,n.y,n.z);v.yaw=n.yaw;v.mesh.rotation.set(0,n.yaw,0);v.near=false;v.pb=false;v.trYaw=null;}v.net=n;v.netAt=performance.now();v.speed=n.v;}
+    for(let q=2;q+5<c.length;q+=6){const v=traffic[c[q]&63];if(!v)continue;const n={x:ox+num(c[q+1],-2e4,2e4,0)/10,y:num(c[q+2],-500,FAR_Y*10,0)/10,z:oz+num(c[q+3],-2e4,2e4,0)/10,yaw:num(c[q+4],-700,700,0)/100,v:num(c[q+5],0,800,0)/10};
+      /* one you haven't got yet doesn't turn up under your wheels: it can join in when it's further off, or not at all */if((!v.on||!v.net)&&Math.hypot(n.x-bodyX(),n.z-bodyZ())<(P.foot?45:P.v>3?130:60))continue;
+      seen.add(v);v.nv=c[q]>>6;if(!v.on||!v.net){v.on=true;v.mesh.visible=true;v.mesh.position.set(n.x,n.y,n.z);v.yaw=n.yaw;v.mesh.rotation.set(0,n.yaw,0);v.near=false;v.pb=false;v.trYaw=null;}v.net=n;v.netAt=performance.now();v.speed=n.v;}
     /* one that's dropped off the end of a long list drives on by itself for a bit: it's usually back in the next one */const now=performance.now();for(const v of traffic){if(!seen.has(v)&&v.on&&(!v.net||now-(v.netAt||0)>900)){v.net=null;despawn(v);}}}
   return true;
 }

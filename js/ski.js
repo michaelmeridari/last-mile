@@ -22,7 +22,7 @@ const SKT={g:9.81,
   lean:.52,          /* how far you lean in a hard turn, radians */
   roll:.42,          /* how much of that the camera takes on */
   look:-.24};        /* where the camera rests: a little down, so you can see your tips */
-const SK={kit:-1,until:0,on:false,held:false,lift:null,x:0,y:0,z:0,vx:0,vz:0,vy:0,air:0,yaw:0,st:0,lean:0,cr:.3,pl:0,pitch:0,look:0,lookP:0,lookT:0,tum:0,falls:0,skid:0,push:0,ph:0,run:null,top:0,v:0,fx:0,fz:0,deep:false,snd:null,hud:null,imp:0,back:0};
+const SK={kit:-1,until:0,on:false,held:false,lift:null,x:0,y:0,z:0,vx:0,vz:0,vy:0,air:0,yaw:0,st:0,lean:0,cr:.3,pl:0,pitch:0,cross:0,up:0,look:0,lookP:0,lookT:0,tum:0,falls:0,skid:0,push:0,ph:0,run:null,top:0,v:0,fx:0,fz:0,deep:false,snd:null,hud:null,imp:0,back:0};
 const SKBEST={s:0,d:0,v:0,sp:null};try{Object.assign(SKBEST,JSON.parse(localStorage.getItem('lm-ski')||'{}'));}catch(_){}
 const skOk=v=>typeof v==='number'&&v>=20&&v<999?v:0;   /* a believable time, or none */
 const SKRIV={};try{const o=JSON.parse(localStorage.getItem('lm-ski-rivals')||'{}');for(const n of Object.keys(o).slice(0,12)){const k=cleanRival(n);if(k)SKRIV[k]={s:skOk(o[n].s),d:skOk(o[n].d),v:num(o[n].v,0,200,0)};}}catch(_){}
@@ -69,7 +69,7 @@ function skiPose(c,o){const w=skiGear(c,o.kind),B=SKIKIT[o.kind].board,tm=FX.tim
     c.skA=-1;courierLegs(c,.24);}
   else{/* sideways on: the left foot leads, so your body faces the right of the way you're going */
     const hy=lerp(.80,.58,cr)-dn*.32,sw=(o.st||0);courierTrunk(c,-.02,hy,.05+sw*.05,lerp(.16,.50,cr)+sw*.12-dn*.5,.34+wob,-.05,.10,0);w.sk[0].position.set(0,0,0);w.sk[0].rotation.set(0,Math.PI/2,0);w.sk[0].scale.z=c.fp?1.45:1;
-    for(const i of[0,1]){const s=i?1:-1;c.an[i].set(s*.27,.150+(o.air?.06:0)+dn*.12,0);c.boot[i].rotation.set(0,-s*.22,0,'YXZ');P1.set(s*.5,-.6,.6);c.wr[i].set(s*(.52-.10*cr)-.02,hy+(i?.14:.20)+(o.air?.14:0)+s*sw*.10+(o.wave&&!i?.42:0),-.16-(i?0:.10)+wob*2);const e=bend(c.sho[i],c.wr[i],ARM[0]*1.04,ARM[1]*1.04,P1,c.j);c.mitt[i].visible=true;courierArm(c,i,e);}
+    for(const i of[0,1]){const s=i?1:-1;c.an[i].set(s*.27,.150+(o.air?.06:0)+dn*.12,0);c.boot[i].rotation.set(0,-s*.22,0,'YXZ');P1.set(s*.5,-.6,.6);c.wr[i].set(s*(.43-.06*cr)-.02,hy+(i?.10:.13)+(o.air?.14:0)+s*sw*.08+(o.wave&&!i?.42:0),-.33-(i?0:.06)+wob);const e=bend(c.sho[i],c.wr[i],ARM[0]*1.04,ARM[1]*1.04,P1,c.j);c.mitt[i].visible=true;courierArm(c,i,e);}
     w.sk[0].position.y=c.an[0].y-.150;c.skA=-1;courierLegs(c,.42);}
   if(c.head){c.helmet.visible=true;c.face.visible=true;c.head.rotation.set(B?-.05:-.30*cr+.02,B?1.15:-(o.st||0)*.25,0);if(c.helmet.visible)c.face.visible=!!c.kit.open;}}
 /* on the chair, with whatever's on your feet */
@@ -304,13 +304,13 @@ function updateSki(dt,live){
   skiMates(dt,live);
   if(SK.held&&P.foot&&MYSELF){
     /* the mouse turned FT: take that as looking about */
-    if(!SK.lift){const dy=FT.yaw-SK.sy,dp=FT.pitch-SK.sp;if(dy||dp){SK.look=clamp(SK.look+dy,-2.4,2.4);SK.lookP=clamp(SK.lookP+dp,-.8,.7);SK.lookT=.7;}if(!W.lookLock&&(SK.lookT-=dt)<0){const f=Math.exp(-dt*4);SK.look*=f;SK.lookP*=f;}}
+    if(!SK.lift){const dy=FT.yaw-SK.sy,dp=FT.pitch-SK.sp;if(dy||dp){SK.look=clamp(SK.look+dy,-1.72,1.72);SK.lookP=clamp(SK.lookP+dp,-.8,.7);SK.lookT=.7;}if(!W.lookLock&&(SK.lookT-=dt)<0){const f=Math.exp(-dt*4);SK.look*=f;SK.lookP*=f;}}
     if(SK.lift)liftRide(dt,live);else if(live&&dt>0){const n=Math.max(1,Math.ceil(dt/.0175));for(let i=0;i<n&&SK.on;i++)skiStep(dt/n,live);}
     const w=MYSELF.walk,L=SK.lift;
     if(SK.held){const kind=SK.on?SK.kit:-1;
-      if(L&&L.stage==='ride'&&L.s){const s=L.s;w.sit=w.lie=0;skiSitPose(w,kind);w.g.position.set(s.sx,s.sy+.01,s.sz);w.g.rotation.set(0,s.yaw,0);rig.position.set(s.sx-Math.sin(s.yaw)*.10,s.sy+1.17,s.sz-Math.cos(s.yaw)*.10);const e=Math.min(1,L.t*2);if(e<1)rig.position.y+=.25*(1-e);SK.sy=FT.yaw;SK.sp=FT.pitch;}
+      if(L&&L.stage==='ride'&&L.s){const s=L.s;/* as far round as a neck goes */FT.yaw=s.yaw+clamp(Math.atan2(Math.sin(FT.yaw-s.yaw),Math.cos(FT.yaw-s.yaw)),-1.72,1.72);w.sit=w.lie=0;skiSitPose(w,kind);w.g.position.set(s.sx,s.sy+.01,s.sz);w.g.rotation.set(0,s.yaw,0);rig.position.set(s.sx-Math.sin(s.yaw)*.10,s.sy+1.17,s.sz-Math.cos(s.yaw)*.10);const e=Math.min(1,L.t*2);if(e<1)rig.position.y+=.25*(1-e);SK.sy=FT.yaw;SK.sp=FT.pitch;}
       else{const roll=SK.lean+(SK.air?0:SK.cross*.35)*(1-Math.min(1,SK.v/9)*.6);
-        if(kind>=0){skiPose(w,{kind,cr:SK.cr,roll,plough:SK.pl,st:SK.st,push:SK.push,ph:SK.ph,air:SK.air,tum:SK.tum/1.75,wave:COOP.waveT>0});skiPlace(w,SK.x,SK.y+.012,SK.z,SK.yaw,SK.pitch,roll,kind,SK.tum/1.75);for(const m of[w.torso,w.pelvis,...w.ua,...w.fa,...w.th])m.visible=!(SK.tum>0);
+        if(kind>=0){skiPose(w,{kind,cr:SK.cr,roll,plough:SK.pl,st:SK.st,push:SK.push,ph:SK.ph,air:SK.air,tum:SK.tum/1.75,wave:COOP.waveT>0});skiPlace(w,SK.x,SK.y+(SKIKIT[kind].board?.055:.012),SK.z,SK.yaw,SK.pitch,roll,kind,SK.tum/1.75);for(const m of[w.torso,w.pelvis,...w.ua,...w.fa,...w.th])m.visible=!(SK.tum>0);
           /* your eyes are where your head would be */
           w.g.updateMatrix();const B=SKIKIT[kind].board;_sv1.set(0,.60,B?-.02:-.06).applyMatrix4(w.torso.matrix).applyMatrix4(w.g.matrix);const T=SK.tum/1.75;rig.position.copy(_sv1);if(T>0)rig.position.y=Math.max(rig.position.y,SK.y+.45);const vb=SK.air?0:VIEWK.k*Math.min(1,SK.v/22)*(SK.deep?.030:.012);rig.position.y+=Math.sin(FX.time.value*31)*vb*.5+Math.sin(FX.time.value*47)*vb*.5;
           rig.rotation.y=SK.yaw;leanG.rotation.x=SK.pitch*.86;leanG.rotation.z=roll*SKT.roll+(T>0?Math.sin(T*6.28)*.9*Math.min(1,T*3):0);head.rotation.set(clamp(SKT.look*(1-SK.cr*.25)+SK.lookP+(SK.cr>.6?.10:0)+(T>0?Math.sin(T*9)*.35:0),-1.3,1),SK.look,0);

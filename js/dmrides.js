@@ -56,7 +56,7 @@ Object.assign(DMR,{
     if(near)dmPeople(t,dt);if(DMP.last)DMP.last(t,dt,live,near);}});
 /* you, on a ride: your eyes, your body, and where the rest of the game thinks you are */
 function dmCarry(o,dt,live){const R=o.R,w=MYSELF&&MYSELF.walk;if(!R)return;o.t+=dt;
-  const dy=FT.yaw-o.sy,dp=FT.pitch-o.sp;if(o.fx!==undefined){if(R.stand){o.yw+=dy;o.look=0;}else o.look=clamp(o.look+dy,-2.5,2.5);o.lookP=clamp(o.lookP+dp,-1.1,1.0);}
+  const dy=FT.yaw-o.sy,dp=FT.pitch-o.sp;if(o.fx!==undefined){if(R.stand){o.yw+=dy;o.look=0;}else o.look=clamp(o.look+dy,-1.72,1.72);o.lookP=clamp(o.lookP+dp,-1.1,1.0);}
   if(R.drive)R.drive(o,dt,live);const up=live&&keys[' ']&&R.hands!=='wheel'&&!phoneOpen?1:0;o.up+=(up-o.up)*Math.min(1,dt*7);
   R.seat(o.seat,_dmO1);const p=_dmO1.p,q=_dmO1.q,k=smooth(0,1,o.t/1.0);_dmEu.setFromQuaternion(q,'YXZ');const yaw=_dmEu.y,pitch=_dmEu.x,roll=_dmEu.z*(W.horizon?fest_DMK.HORIZON:.55+.45*VIEWK.k);
   _dmV1.set(0,R.eyeY||1.17,R.eyeZ||-.10).applyQuaternion(q).add(p);const b=o.b;if(k<1)_dmV1.set(lerp(b.x,_dmV1.x,k),lerp(b.y,_dmV1.y,k)+.22*Math.sin(k*Math.PI),lerp(b.z,_dmV1.z,k));
