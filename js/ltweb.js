@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+ ['28 December','Drier, on the whole','It rains about half as often as it did, and hardly at all in Dalmalio and Altanuur. The sun has been asked to stay the size it was. Old cameras are now held in both hands, and can be turned round for a picture of whoever\'s holding them.'],
  ['28 December','Rain, snow, and neither of them sure','Altanuur now has both, sometimes at once. The patrol cars at its borders have proper bays to pull out of, and their sirens can be heard over an engine. The wet road there has also stopped keeping a second sun in it.'],
  ['28 December','Bruno goes home','When the last call is done, the mountain rescue dog takes himself back to the hut and lies down on his own bed. His name is on it. He can\'t read, but he knows.'],
   ['28 December','Bruno has been to the groomer',"The dog at Edelfirn mountain rescue looks like a dog again, barrel and all. Hedda has put the instructions at the top of the screen, one step at a time, because people kept asking her. And your messages are a proper list now."],

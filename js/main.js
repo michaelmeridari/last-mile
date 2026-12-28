@@ -19,7 +19,7 @@ function frame(now){
   /* time & weather */
   W.hour+=dt*(keys['t']?0.5:0.025);if(W.hour>=24){W.hour-=24;W.day++;}
   updateFerries(dt,live);updateTrain(dt,live);updateBorder(dt);updateWildlife(dt,live);updateTrack(dt,live);updateDoors(dt);updateInd(dt);updatePolice(dt,live);updateRescue(dt,live);updateDamage(dt,live);
-  W.wxTimer-=dt;if(W.wxTimer<0){if(rnd()<.35){/* one shower in six is a storm (storm.js) */const st=rnd()<.17&&landOf(bodyX(),bodyZ())!=='norvale';W.rainT=st?STORMR:rr(.6,.96);W.wxTimer=st?rr(150,230):rr(80,170);}else{W.rainT=0;W.wxTimer=rr(80,170);}}
+  W.wxTimer-=dt;if(W.wxTimer<0){const L=landOf(bodyX(),bodyZ());if(W.rainT<.1&&rnd()<(RAINY[L]??.40)){/* one shower in six is a storm (storm.js) */const st=rnd()<.17&&L!=='norvale';W.rainT=st?STORMR:rr(.6,.96);W.wxTimer=st?rr(140,210):rr(80,160);}else{W.rainT=0;W.wxTimer=rr(150,330);}}
   W.rain+=clamp(W.rainT-W.rain,-dt*.06,dt*.06);
   const night=applyTime(W.hour,Math.max(W.rain,SEAK.k));stormTick(dt,live);
   const RD=nvRoad(),grip=(1-W.rain*BT.wet*RD.w)*RD.g;      /* snowy roads and winter tyres: nvextras.js */

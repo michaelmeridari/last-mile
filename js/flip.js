@@ -181,10 +181,15 @@ function flModel(ci,w,tex){const k=w/.06,q=new GB(),C=new THREE.Color(FLIPC[ci][
   if(on&&H.card){H.card.scr.material.color.copy(H.scr.color);H.card.bk.material.color.set(0xe6dcc0).multiply(H.scr.color);}};}
 
 /* ---- your mate's: only while it's out ---- */
-{const f=myState;myState=function(){const s=f(),up=CAM.on||HOLD.on,pap=FLIP.on>=0&&(HOLD.on||FM.open),on=up||phoneOpen||pap;if(on)s.hs=CAM.on&&camOld()?40:pap?HOLD.on?39:19:FLIP.on>16?41+(FLIP.on-17)*2+(up?1:0):(FLIP.on<0?1:FLIP.on+2)+(up?20:0);else if(FLIP.said)s.hs=null;FLIP.said=on;return s;};}
+{const f=myState;myState=function(){const s=f(),up=CAM.on||HOLD.on,pap=FLIP.on>=0&&(HOLD.on||FM.open),on=up||phoneOpen||pap;if(on)s.hs=CAM.on&&camOld()?40:pap?HOLD.on?39:19:FLIP.on>16?41+(FLIP.on-17)*2+(up?1:0):(FLIP.on<0?1:FLIP.on+2)+(up?20:0);else if(FLIP.said)s.hs=null;if(CAM.on&&CAM.self)s.hf=1;else if(FLIP.selfd)s.hf=null;FLIP.selfd=CAM.on&&CAM.self;FLIP.said=on;return s;};}
 const FLM=[];function flMate(n){if(!FLM[n]){if(n===99)FLM[n]=camModel();else if(n===19){const G=new THREE.Group();for(const q of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(.10,.155),new THREE.MeshLambertMaterial({color:q>0?0xf0e7cf:0xd8cba8}));m.position.set(0,.01,q*.0008);if(q<0)m.rotation.y=Math.PI;G.add(m);}FLM[n]=G;}else if(n>1)FLM[n]=flModel(flCi(n),.064);else{const q=new GB(),G=new THREE.Group();q.box(-.036,-.070,-.010,.036,.080,0,0x23202f,true);G.add(new THREE.Mesh(q.build(),furnMat));const m=new THREE.Mesh(new THREE.PlaneGeometry(.064,.138),new THREE.MeshBasicMaterial({color:0x5f8fb8}));m.position.set(0,.005,.0006);G.add(m);G.position.y=.02;FLM[n]=G;}}const g=new THREE.Group();g.add(FLM[n].clone());return g;}
 function flPose(c){const S=c.sho,P1=c.pole||(c.pole=_V(0,0,0)),t=FX.time.value,up=c.flUp,mx=(S[0].x+S[1].x)/2,my=(S[0].y+S[1].y)/2,mz=(S[0].z+S[1].z)/2,w=.004*Math.sin(t*1.3+c.seed);
-  up?c.wr[1].set(mx+.115,my+.030+w,mz-.335):c.wr[1].set(mx+.105,my-.165+w,mz-.245);P1.set(.75,-.7,.25);c.mitt[1].visible=true;courierArm(c,1,bend(S[1],c.wr[1],ARM[0],ARM[1],P1,c.j));if(!up&&c.head)c.head.rotation.set(-.30,-.10+.03*Math.sin(t*.4),0);
+  if(up){/* taking one. The thing itself first, square to the world: the back of a phone, or the lens, points the way they're looking, or at them for a selfie. Then the hands to it */
+    const G=c.flG,cam=c.flN===99,me=c.flSelf,X=me?mx+.26:mx+(cam?0:.03),Y=my+(me?.20:cam?.215:.17)+w,Z=mz-(me?.60:cam?.30:.40),fl=c.flN>1&&c.flN<99&&c.flN!==19;G.position.set(X,Y,Z);G.rotation.set(me?-.10:cam?0:-.06,me?Math.PI+.40:0,0);
+    for(const i of cam&&!me?[0,1]:[1]){const s=i?1:-1;me?c.wr[i].set(X+(cam?.082:.040),Y-(cam?.012:fl?.115:.085),Z+(cam?.100:.085)):c.wr[i].set(X+s*(cam?.092:.045),Y-(cam?.088:fl?.150:.135),Z+(cam?.022:.050));P1.set(s*(cam?.75:.55),-1,.10);c.mitt[i].visible=true;courierArm(c,i,bend(S[i],c.wr[i],ARM[0],ARM[1],P1,c.j));
+      /* the palm towards it */_fpY.subVectors(c.wr[i],c.j).normalize();_flV.set(-s,.15,me?.2:-.25);_flV.addScaledVector(_fpY,-_flV.dot(_fpY)).normalize();_flV.multiplyScalar(-s);_fpY.negate();_fpX.crossVectors(_flV,_fpY);c.mitt[i].quaternion.setFromRotationMatrix(_fpM.makeBasis(_flV,_fpY,_fpX));}
+    if(c.head)c.head.rotation.set(me?-.03:0,me?-.30:0,0);return;}
+  c.wr[1].set(mx+.105,my-.165+w,mz-.245);P1.set(.75,-.7,.25);c.mitt[1].visible=true;courierArm(c,1,bend(S[1],c.wr[1],ARM[0],ARM[1],P1,c.j));if(!up&&c.head)c.head.rotation.set(-.30,-.10+.03*Math.sin(t*.4),0);
   /* lying along the palm, screen towards their face */
   const G=c.flG,flip=c.flN>1&&c.flN!==19;mittPalm(c,1,up?2.0:1.6);const q=c.mitt[1].quaternion;_fpY.set(0,-1,0).applyQuaternion(q);_flV.set(-1,0,0).applyQuaternion(q);_fpX.crossVectors(_fpY,_flV);
   G.quaternion.setFromRotationMatrix(_fpM.makeBasis(_fpX,_fpY,_flV));G.position.copy(c.wr[1]).addScaledVector(_fpY,flip?.128:.108).addScaledVector(_flV,flip?.040:c.flN===19?.021:.029);}
@@ -192,7 +197,7 @@ const _flV=new THREE.Vector3(),_fpX=new THREE.Vector3(),_fpY=new THREE.Vector3()
 {const f=courierWalk;courierWalk=function(c,...a){f(c,...a);if(!c.flG)return;const ok=!c.carry&&!c.lie&&!c.grab&&!(c.npG&&c.npG.visible);c.flG.visible=ok;if(ok)flPose(c);};}
 /* 19 was taken, so the colours after pearl white are 20 and up here, and 41 and up on the way over */
 const flCi=k=>k>19?k-3:k-2;
-{const f=updateMates;updateMates=function(dt,live){if(COOP.mates.size)flDim();for(const m of COOP.mates.values()){const c=m.walk;if(!c)continue;const n=m.s.foot?Math.floor(num((m.s.raw||{}).hs,0,60,0)):0,k=n===40?99:n>40?20+((n-41)>>1):n%20;c.flUp=n>40?n%2===0:n>20;if(k!==(c.flN||0)){c.flN=k;if(c.flG){c.g.remove(c.flG);c.flG=null;}if(k&&(k===1||k===19||k===99||FLIPC[flCi(k)])){c.flG=flMate(k);c.g.add(c.flG);}}}f(dt,live);};}
+{const f=updateMates;updateMates=function(dt,live){if(COOP.mates.size)flDim();for(const m of COOP.mates.values()){const c=m.walk;if(!c)continue;const n=m.s.foot?Math.floor(num((m.s.raw||{}).hs,0,60,0)):0,k=n===40?99:n>40?20+((n-41)>>1):n%20;c.flUp=n>40?n%2===0:n>20;c.flSelf=!!(m.s.raw||{}).hf;if(k!==(c.flN||0)){c.flN=k;if(c.flG){c.g.remove(c.flG);c.flG=null;}if(k&&(k===1||k===19||k===99||FLIPC[flCi(k)])){c.flG=flMate(k);c.g.add(c.flG);}}}f(dt,live);};}
 
 /* ================= its camera: a third of a million pixels, on a good day ================= */
 const flCam=()=>FLIP.on>=0&&FLIP.cam&&!camOld();

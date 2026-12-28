@@ -2,6 +2,10 @@
 const P={pos:new THREE.Vector3(START.x,surfaceH(START.x,START.z),START.z),yaw:START.yaw,v:0,steer:0,lean:0,pitch:0,
   limiter:0,lastGear:1,foot:false,inside:null,fuel:100,warm:100,cash:120,rep:0,job:null,idx:-1,crashT:0,shake:0};
 for(let i=0;i<RN;i++)resetDrop(i,P.pos.x+20,P.pos.z,true);
+/* how likely it is, each time the weather's thought about (every two and a half to five and a half minutes while it's dry), that it comes on to rain, or snow. Never
+   twice running. There's one weather for a whole crew, thought about where whoever keeps the clock is. In all it's wet for about: Aldmoor 19% of the time, Norvale 23,
+   Yunhai 17, Tortanya 11, Altanuur 8, Dalmalio 7 (it used to be 38 everywhere) */
+const RAINY={aldmoor:.40,norvale:.50,yunhai:.35,tortanya:.20,altanuur:.15,dalmalio:.12,tamarrakh:0};
 const W={hour:7.6,rain:0,rainT:0,wxTimer:90,light:0,horizon:false,lookLock:true/* your head stays where you put it, on the bike, a horse, skis or the sled. C looks straight ahead again */,mute:false};
 const hot=self.claude?.hot;
 function snap(){return{cash:P.cash,rep:P.rep,fuel:P.fuel,hour:W.hour,x:P.pos.x,z:P.pos.z,yaw:P.yaw};}
