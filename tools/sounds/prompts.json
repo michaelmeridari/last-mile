@@ -9262,5 +9262,39 @@
     "prompt": "A log flume boat hits the pool at the bottom of a huge drop: one enormous deep crashing splash, a wall of water thrown up, then heavy water raining back down and settling, no voices.",
     "seconds": 4.5,
     "takes": 2
+  },
+  "train-ride": {
+    "prompt": "Inside an old wooden steam railway carriage at a steady fast run: rhythmic clickety-clack over jointed rails, deep rolling rumble, windows rattling softly, wood creaking, real field recording, no voices, no whistle, no music, seamless loop.",
+    "seconds": 11,
+    "takes": 1,
+    "loop": true
+  },
+  "train-chuff-slow": {
+    "prompt": "A big steam locomotive pulling away slowly with a heavy train, close by the track: deep separate powerful exhaust beats, steam hissing from the cylinders, real field recording, no whistle, no music, seamless loop.",
+    "seconds": 8,
+    "takes": 1,
+    "loop": true
+  },
+  "train-chuff-fast": {
+    "prompt": "A big steam express locomotive running fast past the lineside: rapid even exhaust beats blending into a roar, wheels and rods clanking, real field recording, no whistle, no music, seamless loop.",
+    "seconds": 8,
+    "takes": 1,
+    "loop": true
+  },
+  "train-simmer": {
+    "prompt": "A steam locomotive standing at a station platform: soft simmering boiler, gentle steam leak, an occasional drip and slow air pump, real field recording, no voices, seamless loop.",
+    "seconds": 8,
+    "takes": 1,
+    "loop": true
+  },
+  "train-couplings": {
+    "prompt": "Old railway carriages taking up the slack as a train starts: a run of heavy metal coupling clanks travelling down the train, then a creak, no voices.",
+    "seconds": 3,
+    "takes": 1
+  },
+  "train-whistle-far": {
+    "prompt": "A deep chime steam locomotive whistle, one long and one short, real field recording across a valley with natural echo, no music.",
+    "seconds": 5,
+    "takes": 1
   }
 }
