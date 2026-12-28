@@ -1,0 +1,53 @@
+# The Windows program (desktop/): built when anything in there changes, tried out, and left in app/ where the front page links to it.
+# What it looked like when it was tried goes on the branch app-check, with what was said if it wouldn't build.
+name: Desktop app
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        id: build
+        shell: bash
+        continue-on-error: true
+        run: |
+          cd desktop
+          set -o pipefail
+          cargo build --release --target x86_64-pc-windows-msvc 2>&1 | tee ../build.log
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+      - name: Try it
+        if: steps.build.outcome == 'success'
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Snap($n) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $m = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($m); $g.CopyFromScreen(0, 0, 0, 0, $m.Size); $m.Save("$pwd\$n.png") }
+          $p = Start-Process desktop\target\x86_64-pc-windows-msvc\release\last-mile.exe -PassThru
+          Start-Sleep 25; Snap 'try1'
+          Start-Sleep 100; Snap 'try2'
+          [System.Windows.Forms.SendKeys]::SendWait('{F11}'); Start-Sleep 5; Snap 'try3'
+          "running: $(-not $p.HasExited)  title: $((Get-Process -Id $p.Id).MainWindowTitle)" | Tee-Object try.log
+          Get-ChildItem "$env:LOCALAPPDATA\Last Mile" | Select-Object -ExpandProperty Name | Out-File -Append try.log
+          Stop-Process -Id $p.Id
+      - name: What happened
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/out; cp build.log try.log try*.png /tmp/out/ 2>/dev/null || true
+          cp desktop/target/x86_64-pc-windows-msvc/release/last-mile.exe /tmp/out/ 2>/dev/null || true
+          if [ -f /tmp/out/last-mile.exe ]; then
+            git checkout -- . ; git pull -q --rebase origin main || true
+            mkdir -p app; cp /tmp/out/last-mile.exe app/LastMile.exe; git add app/LastMile.exe
+            git commit -qm "The desktop app, built" && git push -q origin HEAD:main || echo "nothing new"
+          fi
+          git checkout -q --orphan app-check; git rm -rfq --cached . ; cp /tmp/out/*.log /tmp/out/*.png . 2>/dev/null || true
+          git add -f *.log try*.png 2>/dev/null || git add -f *.log; git commit -qm "Tried $(date -u +%FT%TZ)"; git push -qf origin app-check

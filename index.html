@@ -31,12 +31,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </style>
 <script>
 /* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
-(function(){var o=document.getElementById('loadOv'),n=0,tot=221,p=0,done=false;
+(function(){var o=document.getElementById('loadOv'),n=0,tot=223,p=0,done=false;
 window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
 document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done&&document.getElementById('ldTxt'))document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
 setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textContent='Still building. The first visit can take a little longer.';},25000);})();
 </script>
+<script>window.BUILD="20261228-191231";</script>
 <canvas id="c"></canvas>
 
 <style>
@@ -218,7 +219,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
     <h1>LAST MILE</h1>
     <p class="who" id="mnWho">Courier work for one, or two together</p>
     <button class="btn" id="go">Ride</button>
-    <div class="mnb"><button type="button" class="lnk" id="mkOpen">Your courier</button><button type="button" class="lnk" id="keysA">Controls</button></div>
+    <div class="mnb"><button type="button" class="lnk" id="appB" hidden>Desktop app</button><button type="button" class="lnk" id="mkOpen">Your courier</button><button type="button" class="lnk" id="keysA">Controls</button></div>
     <div class="cst"><span>Co-op</span><b id="coopSt">Riding solo</b><button type="button" id="coopInvite" hidden>Invite someone</button></div>
     <div id="mnLoad" role="status"><i><b></b></i><span></span></div>
     <!-- kept for the parts of the game that listen to them; it's all in the character creator now -->
@@ -248,12 +249,13 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 #mnLoad{width:100%;font-size:14px;color:#d5d1ee;min-height:44px;display:grid;gap:7px;align-content:start}#mnLoad i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}#mnLoad b{display:block;height:100%;width:0;background:#ffb347;transition:width .3s}#mnLoad.done i{visibility:hidden}
 @media(max-width:760px){#startOv.ready{background:linear-gradient(0deg,rgba(13,10,34,.92),rgba(13,10,34,.55))}}
 </style>
-<div class="ov" id="pauseOv" hidden><div class="card" style="text-align:center"><h2>Paused</h2>
+<div class="ov" id="pauseOv" hidden><div class="card" style="text-align:center"><h2>Paused</h2><button type="button" class="btn" id="updB" style="margin:0 0 12px" hidden>Update</button>
 <div class="vol"><label for="vMaster">Master</label><input type="range" id="vMaster" min="0" max="100"><span id="vMasterN"></span></div>
 <div class="vol"><label for="vRadio">Radio</label><input type="range" id="vRadio" min="0" max="100"><span id="vRadioN"></span></div>
 <div class="vol"><label for="vSfx">Bike and traffic</label><input type="range" id="vSfx" min="0" max="100"><span id="vSfxN"></span></div>
 <div class="vol"><label for="vFilm">Cinema</label><input type="range" id="vFilm" min="0" max="100"><span id="vFilmN"></span></div>
 <div class="vol"><label for="vBob">Head bob</label><input type="range" id="vBob" min="0" max="100"><span id="vBobN"></span></div>
+<div class="vol"><span>On the bars</span><div class="un" id="navB" style="grid-column:span 2"><button type="button" data-nv="gps">GPS</button><button type="button" data-nv="compass">Compass</button><button type="button" data-nv="off">Nothing</button></div></div>
 <div class="vol"><span>Speeds in</span><div class="un" style="grid-column:span 2"><button type="button" data-unit="kmh">km/h</button><button type="button" data-unit="mph">mph</button></div></div>
 <div class="vol"><span>Graphics</span><div id="gfxBtns" style="display:flex;gap:6px;grid-column:span 2"><button data-q="0">Low</button><button data-q="1">Medium</button><button data-q="2">High</button></div></div>
 <div class="vol"><span>Speed</span><div style="display:flex;grid-column:span 2"><button id="spdBtn">Show it in the corner</button></div></div>
@@ -488,6 +490,8 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/deeds.js"></script>
 <script src="js/awards.js"></script>
 <script src="js/phtabs.js"></script>
+<script src="js/update.js"></script>
+<script src="js/carry.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

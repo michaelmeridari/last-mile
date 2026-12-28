@@ -132,7 +132,7 @@ function phoneHTML(night){
   const cash=`<span style="color:${P.cash<0?'#ff6a5a':'#ffb347'}">£${Math.floor(P.cash)}</span>`;
   const bar=(v,c)=>`<div class="m"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div>`;
   if(phApp==='home'){
-    return `<div class="wid"><div class="row"><span class="t">${clock}</span><button type="button" class="wxb" data-app="weather" aria-label="Weather"><b>${temp}°C</b><br><span class="dim">${wx}</span></button></div>
+    return phGps()+`<div class="wid"><div class="row"><span class="t">${clock}</span><button type="button" class="wxb" data-app="weather" aria-label="Weather"><b>${temp}°C</b><br><span class="dim">${wx}</span></button></div>
       <div class="row" style="margin-top:8px"><b>${cash}</b><span class="dim">Reputation ${P.rep}</span></div>
       <div class="row" style="margin-top:6px"><span>${wl}</span><span class="dim">${P.job?'On a job':'Free for work'}</span></div>${ASG.on.length?`<div class="row" style="margin-top:4px"><span class="dim">To do</span><span class="dim">${ASG.on.length===1?asgOf(ASG.on[0]).t:ASG.on.length+' photographs'}</span></div>`:''}${achHome()}${bar(w,wc)}${restWord()?`<div class="dim" style="margin-top:3px;color:#ffd36a">${restWord()}</div>`:''}${[...COOP.mates.values()].map(m=>`<div class="row" style="margin-top:6px"><b>${m.name}</b><span class="dim">${mateWhere(m)}</span></div>`).join('')}</div>
       <div class="apps">${phIcons()}</div>`;
@@ -147,7 +147,7 @@ function phoneHTML(night){
       return `<div class="row"><span>${t.name} <span class="dim">${(d/1000).toFixed(1)} km</span></span><span>£${lo} to £${hi}</span></div>`;}).join('')+`<div class="dim" style="margin-top:4px">${TIERS.filter(ti=>!ti.rep||P.rep>=ti.rep).length} jobs at each depot${P.rep<3?' · Priority at rep 3':''}</div>`);}
   if(phApp==='weather'){h+=C('NOW',`<div class="row"><span class="big">${temp}°C</span><span style="text-align:right">${wx}<br><span class="dim">${wn}</span></span></div>`);
     h+=C('YOU',`<div class="row"><b>${wl}</b><span>${Math.round(w)}%</span></div>${bar(w,wc)}${w<45?'<div class="dim" style="margin-top:5px">A café stop will warm you up</div>':''}${dressPhone()}`);}
-  if(phApp==='gps'){h+=C('GPS',`<div class="row"><span>${W.gps?'On: shown on the bike, top right on foot':'Off'}</span><button data-act="gps" style="min-height:36px;min-width:64px;border:0;border-radius:10px;font:800 13px Rubik,sans-serif;cursor:pointer;background:${W.gps?'#7cf2a0':'#3a3f58'};color:#1b1230">${W.gps?'ON':'OFF'}</button></div>`);
+  if(phApp==='gps'){h+=C('GPS',`<div class="row"><span>${W.gps?'On: shown on the bike':'Off'}</span><button data-act="gps" style="min-height:36px;min-width:64px;border:0;border-radius:10px;font:800 13px Rubik,sans-serif;cursor:pointer;background:${W.gps?'#7cf2a0':'#3a3f58'};color:#1b1230">${W.gps?'ON':'OFF'}</button></div>`);
     const d=gpsDest();h+=C('ROUTE',d?`<b>${d.name}</b><div class="dim">${(routeDist(d)/1000).toFixed(1)} km by road</div>`:'<div class="dim">No active job. Pick one up at a depot.</div>');}
   if(phApp==='bike'){const bd=Math.hypot(bodyX()-P.pos.x,bodyZ()-P.pos.z);
     h+=C('YOUR BIKE',`<div class="row"><span>Fuel</span><span>${Math.round(P.fuel)}%</span></div>${bar(P.fuel,'#ffb347')}<div class="row" style="margin-top:6px"><span>${P.foot?'Parked':'Riding'}</span><span class="dim">${P.foot?Math.round(bd)+' m away':''}</span></div><div class="row" style="margin-top:6px"><span>Condition</span><span>${Math.round(100-P.dmg)}%</span></div>${bar(100-P.dmg,P.dmg>70?'#ff5a5a':P.dmg>35?'#ffb347':'#7cf2a0')}<div class="dim" style="margin-top:5px">${dmgWord()}</div>`);}
@@ -214,7 +214,11 @@ function drawBigMap(){
     const wx=MAPV.cx+mx*MAPV.sc,wz=MAPV.cz+my*MAPV.sc;MAPV.sc=clamp(MAPV.sc*(e.deltaY>0?1.2:1/1.2),.4,80);if(!MAPV.follow){MAPV.cx=wx-mx*MAPV.sc;MAPV.cz=wz-my*MAPV.sc;}drawBigMap();},{passive:false});
 }
 
-/* ---------- GPS: heading-up map on the bike's left screen, or top right when on foot ---------- */
+/* where you're going, on the first page: the bike's own picture, whether or not the bike has it on */
+function phGps(){const d=!P.inside&&gpsDest();if(!d||d.x===undefined)return'';Promise.resolve().then(()=>{const c=document.querySelector('#phC .phg canvas');if(!c)return;const k=NAV.k;NAV.k='gps';try{drawGPS();}finally{NAV.k=k;P.gpsT=0;}c.getContext('2d').drawImage(gpsC,0,0);});
+  return `<button type="button" class="phg" data-app="gps" aria-label="On the map"><canvas width="256" height="256"></canvas><span><b>${wayName(d).replace(/[<&]/g,"")}</b><span class="dim">${(routeDist(d)/1000).toFixed(1)} km</span></span></button>`;}
+{const s=document.createElement('style');s.textContent='.phg{display:block;width:calc(100% - 24px);margin:6px 12px 2px;padding:0;border:0;border-radius:16px;overflow:hidden;background:#0c0a1d;color:#fff;text-align:left;cursor:pointer;font:700 14px Rubik,sans-serif}.phg canvas{display:block;width:100%;height:150px;object-fit:cover;object-position:50% 62%}.phg>span{display:flex;justify-content:space-between;gap:8px;padding:8px 12px}.phg:focus-visible{outline:2px solid #ffb347}';document.head.append(s);}
+/* ---------- GPS: heading-up map on the bike's left screen, and on the phone's first page while there's somewhere to go ---------- */
 W.gps=true;try{const v=localStorage.getItem('lm-gps');if(v!==null)W.gps=v==='1';}catch(_){}
 const gpsC=document.createElement('canvas');gpsC.width=gpsC.height=256;const gctx=gpsC.getContext('2d');
 const gpsT=new THREE.CanvasTexture(gpsC);gpsT.anisotropy=renderer.capabilities.getMaxAnisotropy();

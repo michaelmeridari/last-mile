@@ -42,7 +42,7 @@ async function wsConnect(){
   const iv=$('coopInvite');iv.hidden=false;iv.onclick=async()=>{const u=inviteUrl();if(navigator.share){sendInvite('share');return;}try{await navigator.clipboard.writeText(u);iv.textContent='Link copied, now send it';}catch(_){prompt('Send this link to your riding mate',u);}setTimeout(()=>iv.textContent='Invite someone',2500);};
 }
 function setStatus(s){COOP.status=s;const e=$('coopSt');if(e)e.textContent=s;}
-function gone(id){const m=COOP.mates.get(id);COOP.peers.delete(id);if(m){scene.remove(m.g,m.walk.g);undressMate(m);if(m.eng)try{m.eng.src.stop();}catch(_){}COOP.mates.delete(id);if(started)tell('dispatch',[m.name+' has clocked off.']);}
+function gone(id){const m=COOP.mates.get(id);COOP.peers.delete(id);if(m){scene.remove(m.g,m.walk.g);undressMate(m);if(m.eng)try{m.eng.src.stop();}catch(_){}COOP.mates.delete(id);if(started)tell('mates',[m.name+' has clocked off.']);}
   if(!COOP.peers.size&&COOP.link)setStatus('Waiting for a riding mate');}
 function heard(id,s){
   if(!s||typeof s!=='object'||!Array.isArray(s.p))return;
@@ -128,7 +128,7 @@ const mateWhere=m=>{const d=Math.hypot((m.s.foot?m.fx:m.x)-bodyX(),(m.s.foot?m.f
 function crewIn(n){
   /* you both clocked on at once: whoever was second moves next door before Maud says hello */
   if(MSG.step===0){MSG.crewIn=n;for(const s of COOP.peers.values())if(s.room===P.room&&(s.inAt<COOP.inAt||s.inAt===COOP.inAt&&s.name<COOP.name)){P.room=0;if(!RSM.done)toHotel();}return;}
-  tell('dispatch',[n+' has clocked on.'+(told('crew')?'':' {g} to beep or wave, {j} to ride along on their delivery, and {u} to catch them up. How far off they are is on your phone\'s home screen.')]);}
+  /* who comes and goes is your mates' business. Maud only explains it, once */tell('mates',[n+' has clocked on.']);if(!told('crew'))tell('dispatch',[n+' is on today. {g} to beep or wave, {j} to ride along on their delivery, and {u} to catch them up. How far off they are is on your phone\'s home screen.']);}
 /* two of you given the same hotel room, or two bikes left in the same spot: whoever came second moves over */
 function sortOut(){
   if(P.room)for(const s of COOP.peers.values())if(awake(s)&&s.room===P.room&&(s.inAt<COOP.inAt||s.inAt===COOP.inAt&&s.name<COOP.name)){P.room=0;if(P.foot&&(P.inside===INN||NVIN.inn&&P.inside===NVIN.inn.in||DMSW.inn&&P.inside===DMSW.inn.in||DMSW.finn&&P.inside===DMSW.finn.in||DMSW.tinn&&P.inside===DMSW.tinn.in||DMSW.yinn&&P.inside===DMSW.yinn.in)){blackout(toHotel);return;}P.room=myRoom().n;break;}

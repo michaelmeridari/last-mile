@@ -207,8 +207,8 @@ function frame(now){
   /* sat down, or on a ride, you only need telling once */if(CINE.sit&&CINE.sit.chair||DMR.on&&DMR.on.R){const n=performance.now();if(HINT.sat!==pr){HINT.sat=pr;HINT.satT=n;}else if(n-HINT.satT>5000&&!/^Next|Hold E|\d s/.test(pr))pr='';}else HINT.sat=null;
   $('prompt').style.display=pr?'block':'none';$('prompt').textContent=keyText(pr);
   P.gpsT=(P.gpsT||0)-Math.max(dt,.016);
-  gpsScr.visible=W.gps;if(OWNBIKE)OWNBIKE.fp.gpsArm.visible=W.gps;const showHud=W.gps&&P.foot&&!(V3.on&&V3.k>0)&&!P.inside&&!phoneOpen;$('gpsHud').style.display=showHud?'block':'none';
-  if(W.gps&&P.gpsT<=0){P.gpsT=.16;drawGPS();if(P.foot)$('gpsHud').getContext('2d').drawImage(gpsC,0,0);else gpsT.needsUpdate=true;}
+  gpsScr.visible=W.gps;if(OWNBIKE)OWNBIKE.fp.gpsArm.visible=W.gps;/* on foot there's nothing in the corner: a course you've set is on your phone. Only where there's no map, where it says how warm or how dry you are (js/tmcamp.js) */const showHud=(tmHere()||isHere())&&P.foot&&!(V3.on&&V3.k>0)&&!P.inside&&!phoneOpen;$('gpsHud').style.display=showHud?'block':'none';
+  if((W.gps||showHud)&&P.gpsT<=0){P.gpsT=.16;drawGPS();if(P.foot)$('gpsHud').getContext('2d').drawImage(gpsC,0,0);else gpsT.needsUpdate=true;}
   dashTimer-=Math.max(dt,.016);
   if(dashTimer<=0){dashTimer=.1;
     drawDash({kmh:uSpd(P.v*3.6),lim:uLim(limNow),hot:overLim(kmh,limNow),gear,rev:P.rev>.2,hh,mm,bar:P.v/BT.rev});}

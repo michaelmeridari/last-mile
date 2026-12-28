@@ -36,7 +36,8 @@ const tdTab=e=>{if(!NPAD.on||!TDO.tab||NPAD.turn||NPAD.mode==='todo'||e.button)r
 const NAV={k:'gps'};try{if(localStorage.getItem('lm-nav')==='compass')NAV.k='compass';}catch(_){}
 const navNow=()=>W.gps?NAV.k:'off';
 function navSet(v){W.gps=v!=='off';if(W.gps)NAV.k=v;try{localStorage.setItem('lm-nav',NAV.k);localStorage.setItem('lm-gps',W.gps?'1':'0');}catch(_){}navDress();P.gpsT=0;phoneT=0;}
-function navDress(){document.body.classList.toggle('compass',NAV.k==='compass');}navDress();
+function navDress(){document.body.classList.toggle('compass',NAV.k==='compass');for(const b of $('navB').children)b.classList.toggle('on',b.dataset.nv===navNow());}
+/* and on the pause screen, where anybody can find it */$('navB').onclick=e=>{const b=e.target.closest('[data-nv]');if(b)navSet(b.dataset.nv);};addEventListener('load',()=>navDress());
 const NAVS=[['gps','GPS'],['compass','Compass'],['off','Nothing']];
 /* on the ordinary phone, the button on the GPS page goes round all three */
 $('phone').addEventListener('click',e=>{if(!e.target.closest('#gpsTog'))return;e.stopImmediatePropagation();const i=NAVS.findIndex(n=>n[0]===navNow());navSet(NAVS[(i+1)%3][0]);drawBigMap();},true);
