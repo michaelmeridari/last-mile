@@ -296,14 +296,15 @@ function clubMove(m,b,o){
 function clubPose(c){
   const m=c.dance||0;if(!m&&!(c.dk>0)){c.dm=0;return false;}
   const tm=FX.time.value,dt=c.dt0===undefined?0:clamp(tm-c.dt0,0,.1);c.dt0=tm;
-  if(m!==c.dm){c.df=(c.dv||C_REST).slice();c.dx=0;c.dm=m;}c.dx=Math.min(1,(c.dx||0)+dt*3.2);c.dk=m?1:c.dx<1?1:0;if(!c.dk){c.tm=c.dt0=c.dv=undefined;return false;}
-  const b=CLUB.calm?CLUB.beat/2:CLUB.beat,T=clubMove(m,b,_cw),k=smooth(0,1,c.dx),v=c.dv||(c.dv=C_REST.slice());for(let i=0;i<v.length;i++)v[i]=lerp(c.df[i],T[i],k);
+  if(m!==c.dm){c.df=(c.dv||C_REST).slice();c.dx=0;c.dm=m;c.e0=tm;}c.dx=Math.min(1,(c.dx||0)+dt*3.2);c.dk=m?1:c.dx<1?1:0;if(!c.dk){c.tm=c.dt0=c.dv=undefined;return false;}
+  const b=!emoClub()?TT()*1.95%4096:CLUB.calm?CLUB.beat/2:CLUB.beat,T=m>8?emoMove(m,tm-c.e0,_cw,c):clubMove(m,b,_cw),k=smooth(0,1,c.dx),v=c.dv||(c.dv=C_REST.slice());for(let i=0;i<v.length;i++)v[i]=lerp(c.df[i],T[i],k);
   c.onFoot=true;c.tm=undefined;courierTrunk(c,v[0],v[1],v[2],v[3],v[4],v[5],v[6],v[7]);
   const pole=c.pole||(c.pole=_V(0,0,0)),fp=c.fp?1:0,st=fp?1.22:1;
   for(const i of[0,1]){const s=i?1:-1;c.an[i].set(v[14+i*3],v[15+i*3],v[16+i*3]);c.boot[i].rotation.set(v[20+i],v[22+i],0,'YXZ');
     /* through your own eyes the hands come up and out a touch, so you can see them */
     {let X=v[8+i*3],Y=v[9+i*3],Z=v[10+i*3];if(fp&&m){const up=Math.max(0,Y-1.5);X*=.88;Y+=.13*smooth(1.5,1.2,Y)-up*.45;Z-=.15+.6*up;}c.wr[i].set(X,Y,Z);}c.mitt[i].visible=true;pole.set(s*.75,-.55,.3);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*st,ARM[1]*st,pole,c.j));}
-  courierLegs(c,.22);
+  if(m===13)for(const i of[0,1])mittPalm(c,i,1.5*k);else if(m===15)for(const i of[0,1])mittPalm(c,i,-1.4*k);
+  courierLegs(c,m===15?lerp(.22,2.6,k):.22);
   if(c.head){c.helmet.visible=false;c.face.visible=true;c.head.rotation.set(v[24],v[25],v[26]);c.shut.visible=(tm*.23+c.seed*.37)%1>.968;}
   return true;}
 function clubStop(){if(CLUB.third){FT.yaw=CLUB.yaw;FT.pitch=-.05;}CLUB.dance=0;CLUB.third=false;CLUB.pals=0;}
@@ -333,7 +334,7 @@ function updateClub(dt,live){
   if(CLUB.mopM)CLUB.mopM.rotation.y=.6+.42*Math.sin(FX.time.value*1.5);
   if(started){clubSound(dt,live,d,inside);clubMaud(dt);}
   if(CLUB.dance&&(!inside||!P.foot||live&&(keys['w']||keys['a']||keys['s']||keys['d']||keys['arrowup']||keys['arrowdown']||keys['arrowleft']||keys['arrowright'])))clubStop();
-  if(MYSELF){MYSELF.walk.dance=CLUB.dance;clubLit(MYSELF.walk.g,inside&&CLUB.party>0);}
+  if(MYSELF){MYSELF.walk.dance=CLUB.dance||EMO.m;clubLit(MYSELF.walk.g,inside&&CLUB.party>0);}
   for(const m of COOP.mates.values())clubLit(m.walk.g,CLUB.party>0&&m.s.foot&&m.s.inside&&Math.hypot(m.fx-s.x,m.fz-s.z)<11);
   if(d>190){if(CLUB.dyn)CLUB.dyn.visible=CLUB.ext.visible=false;clubFigure(0);return;}
   if(!CLUB.dyn)clubOpen();

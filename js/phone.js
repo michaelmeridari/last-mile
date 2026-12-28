@@ -98,7 +98,7 @@ function snekPress(e){snek.cv=$('snek');if(!snek.on){snekGo();return;}if(snek.pa
 /* the same at any frame rate: no step longer than a ninetieth of a second */
 function snekTick(dt){if(!(dt>0))return;const fx=()=>{for(const q of snek.fx){q.t-=dt;q.vy+=160*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;}snek.fx=snek.fx.filter(q=>q.t>0);};
   if(!snek.on){if(snek.over&&snek.og===curGame&&snek.ov<1){snek.ov=Math.min(1,snek.ov+dt*2.500);fx();drawSnek();}return;}
-  if(snek.pause)return;dt=Math.min(dt,.1);const G=GAMES[curGame],n=Math.ceil(dt*90),was=snek.score;for(let i=0;i<n&&snek.on;i++)G.tick(dt/n);if(!snek.on)return;
+  if(snek.pause)return;dt=Math.min(dt,.25);const G=GAMES[curGame],n=Math.ceil(dt*90),was=snek.score;for(let i=0;i<n&&snek.on;i++)G.tick(dt/n);if(!snek.on)return;
   if(snek.score>was&&!G.quiet){snek.pop=.25;if(!G.own)gmSnd(snek.score>was+1?'good':'pick');}snek.pop=Math.max(0,snek.pop-dt);fx();drawSnek();}
 /* words that fit: as many lines as they need */
 function gmText(g,s,y,size,w,col,max){g.font=(size>15?'900 ':'700 ')+size+'px Rubik, sans-serif';g.fillStyle=col;const L=[''];for(const q of s.split(' ')){const t=L[L.length-1];if(t&&g.measureText(t+' '+q).width>w)L.push(q);else L[L.length-1]=t?t+' '+q:q;}if(max&&L.length>max&&size>9)return gmText(g,s,y,size-1,w,col,max);for(const t of L){g.fillText(t,GC/2,y);y+=size*1.250;}return y;}

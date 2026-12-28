@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['28 December','Say it with your arms',"Hold G on foot for a wheel of eight things to do with your hands and all eight dances from the Gasket. A tap still waves. Also: the radio is now the same radio for everybody, wherever you happen to tune in, and the baths have run out of bubbles."],
   ['28 December','Black coffee, everywhere',"By popular request of one person, anywhere that does a hot drink now does a black coffee. Also: the train sounds like a train, you can get your laptop out on it, and the cups have a bottom. Hands go on laps now, and hair stays where it's put. The gap over the carriage doors has been seen to, after forty years of draughts."],
   ['27 December','Festamar, looked over again',"There's a map of the park at the gate for £2, and M opens it. Hands go round the bars. The Lemon Drop fits people. It has stopped raining in Nonna's Attic. Whatever you've won can go in your home as well: ask by the keys."],
   ['27 December','Light, and who comes to fetch you',"Riders and bikes are lit by the lamps they're standing under, like everybody else. Every country has its own recovery firm now. It's the same truck."],

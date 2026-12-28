@@ -564,7 +564,7 @@ function yhLoftRoof(b,x0,x1,z0,z1,base,EY,RI,rh,back){const c=0xb08a5e,Y=x=>rh(x
 yhPut('yuboat',yhBoatPlan);
 
 /* the first bath anybody builds draws its steam and its bubbles: done here, by themselves, so it doesn't hold up a house */
-yuLater(()=>{steamTex();});yuLater(()=>{foamGeo();});
+yuLater(()=>{steamTex();});
 /* the spring running into a hot bath, and bells under the eaves of the house on the mountain, when there are recordings of them (tools/sounds/waiting-yuhome.json) */
 const YHSN={};YUTICKS.push((dt,live)=>{if((YHSN.t=(YHSN.t||0)-dt)>0||!audio||!audio.L)return;YHSN.t=.3;const set=(k,v)=>{let l=YHSN[k];if(!l){if(!v||!SFX[k])return;l=YHSN[k]=loopLayer(k);if(!l)return;}l.g.gain.setTargetAtTime(W.mute||!live?0:v,audio.ac.currentTime,.25);};
   let v=0;for(const w of WASH)if(w.hot&&w.full>.9&&HM.cur===w.B&&HM.lv===w.lv){const[a,b]=toWorld(w.B,w.x,w.z);v=Math.max(v,.4*clamp(1.1-Math.hypot(a-FT.x,b-FT.z)/9,0,1));}set('yu-spring',v);const s=DMHOUSE.yupeak;set('yu-chime',P.foot?.22*smooth(46,14,Math.hypot(s.x-FT.x,s.z-FT.z))*(P.inside?.35:1):0);});

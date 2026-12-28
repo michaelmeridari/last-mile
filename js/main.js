@@ -5,9 +5,11 @@ loadModels();
 /* ---------- main loop ---------- */
 let last=performance.now(),dashTimer=0,gIdx=0;
 const tmpV=new THREE.Vector3();
+/* t: how long the last frame really took. The world gives up at a twentieth of a second and runs slow; the little games don't. at: when the world was last drawn */
+const FRAW={t:0,at:0};
 function frame(now){
   requestAnimationFrame(frame);
-  let dt=clamp((now-last)/1000,0,.05);const rdt=dt;last=now;
+  let dt=clamp((now-last)/1000,0,.05);const rdt=dt;FRAW.t=clamp((now-last)/1000,0,.25);last=now;
   updateLands(!started);      /* js/lands.js: whatever's wanted where you are now is there before anything looks for it */
   if(!started||paused||boardOpen||LWT.on)dt=boardOpen&&!LWT.on?dt:0;
   const live=started&&!paused&&!boardOpen&&!LWT.on;
@@ -127,7 +129,7 @@ function frame(now){
   const bump=VIEWK.k*((P.rev>.2?Math.abs(Math.sin(now*.008))*.025:0)+(!onRoad&&P.v>2?Math.sin(now*.05)*.03*Math.min(1,P.v/10):0)+P.shake*Math.sin(now*.09)*.06);
   bike.visible=!P.foot;parked.visible=P.foot;
   if(P.foot){parked.position.set(P.pos.x,P.pos.y,P.pos.z);parked.rotation.set(0,P.yaw,OWNBIKE?.pk.tilt??.12);}
-  if(P.foot){rig.position.set(FT.x,(FT.y||0)+(FT.hop||0)+1.65+VIEWK.k*(Math.sin(FT.bob)*.035+P.shake*Math.sin(now*.09)*.06),FT.z);rig.rotation.y=FT.yaw;leanG.rotation.z=0;leanG.rotation.x=0;}
+  if(P.foot){rig.position.set(FT.x,(FT.y||0)+(FT.hop||0)+1.65-EMO.low+VIEWK.k*(Math.sin(FT.bob)*.035+P.shake*Math.sin(now*.09)*.06),FT.z);rig.rotation.y=FT.yaw;leanG.rotation.z=0;leanG.rotation.x=0;}
   else{rig.position.set(P.pos.x,P.pos.y+1.25+bump,P.pos.z);rig.rotation.y=P.yaw;leanG.rotation.z=-P.lean;leanG.rotation.x=P.pitch||0;
     /* stopped, with your left foot down: the bike leans on it, and your head goes over with it. It tips about the tyres, not about your eyes */
     const a=MYSELF?restLean(MYSELF.ride,OWNBIKE.fp):0;if(a){leanG.rotation.z+=a;const h=1.25*Math.sin(a);rig.position.x-=Math.cos(P.yaw)*h;rig.position.z+=Math.sin(P.yaw)*h;rig.position.y-=1.25*(1-Math.cos(a));}}
@@ -176,7 +178,7 @@ function frame(now){
   $('sign').textContent=limNow?uLim(limNow):'';$('sign').classList.toggle('free',!limNow);$('limv').textContent=P.limiter?'Limiter '+uSpd(P.limiter):'Limiter off';$('spd').style.color=overLim(kmh,limNow)?'#ff8a7a':'#fff';
   $('cash').textContent='£'+Math.floor(P.cash);$('rep').textContent='Reputation '+P.rep;
   $('wx').textContent=snowy&&W.rain>.1?(W.rain>.5?'Heavy snow':'Light snow'):W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':'Clear';
-  if(phoneOpen&&phApp==='games'&&!LT.on)snekTick(dt);
+  if(phoneOpen&&phApp==='games'&&!LT.on)snekTick(dt&&FRAW.t);
   fullMapTick(Math.max(dt,.016));
   phoneT-=Math.max(dt,.016);if(phoneOpen&&phApp!=='games'&&phApp!=='msg'&&phoneT<=0){phoneT=.25;if(phApp==='gps')drawBigMap();else if(phApp==='crew')drawCrew();else if(phApp==='look')drawLook();else if(phApp==='wallet')drawWallet();else if(phApp==='bells')drawBells();else $('phC').innerHTML=phoneHTML(night);}
   let pr='';
@@ -200,6 +202,7 @@ function frame(now){
   if(live)pr=borderPrompt()||pr;
   fireTick(dt);if(live){petTick(dt);pr=petPrompt(pr);}else PET.o=null;
   pr=sledPrompt(horsePrompt(shiftOver(skiPrompt(sitPrompt(shiftPrompt(pr,live),live),live),live),live),live);if(DMR.prompt)pr=DMR.prompt(pr,live);
+  if(live&&EMO.m&&!pr)pr=emoPrompt();
   if(HINT.t>0){HINT.t-=Math.max(dt,.016);pr=HINT.s;}
   /* sat down, or on a ride, you only need telling once */if(CINE.sit&&CINE.sit.chair||DMR.on&&DMR.on.R){const n=performance.now();if(HINT.sat!==pr){HINT.sat=pr;HINT.satT=n;}else if(n-HINT.satT>5000&&!/^Next|Hold E|\d s/.test(pr))pr='';}else HINT.sat=null;
   $('prompt').style.display=pr?'block':'none';$('prompt').textContent=keyText(pr);
@@ -214,6 +217,8 @@ function frame(now){
   if(!P.foot&&!V3.ride&&(P.mirF=(P.mirF||0)+1)%2===0){const sv=rainL.visible;renderer.setRenderTarget(mirRT);renderer.render(scene,rearCam);renderer.setRenderTarget(null);rainL.visible=sv;}
   if(window.spinWheels)spinWheels(dt);animOwnBike(dt);
   cullTileExtras(camera);
+  /* nose to the laptop there's nothing else to see: the room behind it is drawn four times a second, and the rest goes to what's on the screen */
+  if(LT.up&&LT.k>.985&&now-FRAW.at<250)return;FRAW.at=now;
   renderFrame(night);
 }
 requestAnimationFrame(frame);

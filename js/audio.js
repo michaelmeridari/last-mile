@@ -109,9 +109,9 @@ function radioCountry(){let l=landOf(bodyX(),bodyZ());if(!STATION_SETS[l]&&l!=='
   if(l===radioLand||!audio.man)return;
   /* a local station with no music yet leaves its place on the dial to Aldmoor's, coming in over the border */
   const L=l==='altanuur'?STATION_SETS.aldmoor.slice(0,1):l==='aldmoor'?STATION_SETS.aldmoor.slice():STATION_SETS.aldmoor.map(a=>STATION_SETS[l].find(s=>s.f===a.f&&onAir(s.key))||(STATION_SETS[l].every(s=>onAir(s.key))?null:a)).filter(Boolean);
-  leaveStation(radio.st);radio.st=-1;radio.cur=null;radio.queue=[];radio.el.pause();radioLand=l;STATIONS.splice(0,STATIONS.length,...L);radio.dirty=true;}
+  radioHush();radio.st=-1;radio.cur=null;radio.el.pause();radioLand=l;STATIONS.splice(0,STATIONS.length,...L);radio.dirty=true;}
 const FMIN=87.5,FMAX=108,OFF_BELOW=87.8;
-const radio={st:-1,freq:FMIN,el:null,queue:[],dialOpen:false,dirty:true,sig:0,stat:0};
+const radio={st:-1,freq:FMIN,el:null,dialOpen:false,dirty:true,sig:0,stat:0};
 function radioFiles(k){const m=audio&&audio.man;if(!m)return null;const tracks=[];for(let i=1;i<=9;i++){const e=m['radio-'+k+'-'+i];if(e)tracks.push(...e.files);}const djs=[];for(let i=1;i<=12;i++){const e=m['radio-'+k+'-dj-'+i];if(e)djs.push(...e.files);}const id=m['radio-'+k+'-ident'];return{tracks,djs,ident:id?id.files:[]};}
 function radioSetup(){
   if(radio.el||!audio)return;const ac=audio.ac,el=new Audio();el.preload='auto';radio.el=el;
@@ -124,37 +124,34 @@ function radioSetup(){
   const sg=ac.createGain();sg.gain.value=0;ns.connect(bp);bp.connect(sg);sg.connect(g);ns.start();radio.statG=sg;
   el.addEventListener('ended',radioNext);
 }
-/* Each station keeps running while you're tuned elsewhere: we remember what it was playing and
-   when you left, and on return skip ahead by the time that has passed. */
-const DUR={};const ST_STATE={};
-function guessDur(f){return DUR[f]||(f.includes('-dj-')?16:f.includes('-ident')?6:130);}
-function buildQueue(fl){const q=[],sh=fl.tracks.slice().sort(()=>Math.random()-.5),dj=fl.djs.slice().sort(()=>Math.random()-.5);
-  for(const tr of sh){q.push(tr);const r=Math.random();
+/* A station's on whether anybody's listening or not, and it's the same for everybody: what's playing depends only on the station and what time it really is,
+   in six hours at a time, worked out from the length of every file (js/radiolen.js). RCLK.off: how far your computer's clock is from the keeper's (coop.js) */
+const DUR={},RCLK={off:0,at:0,fix:0},RPLAN={},RSPAN=21600;
+const guessDur=f=>RADIO_LEN[f]||DUR[f]||(f.includes('-dj-')?16:f.includes('-ident')?6:130),radioNow=()=>Date.now()/1000+RCLK.off;
+function buildQueue(fl,rnd_){const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd_()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;},q=[],sh=mix(fl.tracks),dj=mix(fl.djs);
+  for(const tr of sh){q.push(tr);const r=rnd_();
     if(dj.length&&r<.45)q.push(dj.pop());else if(dj.length&&r<.7&&fl.ident.length)q.push(fl.ident[0],dj.pop());else if(fl.ident.length)q.push(fl.ident[0]);}
   return q;}
+/* what's on at a moment: {f, t0: when it started} */
+function radioOn(k,t){const fl=radioFiles(k);if(!fl||!fl.tracks.length)return null;const B=Math.floor(t/RSPAN);let p=RPLAN[k];
+  if(!p||p.B!==B||p.n!==fl.tracks.length){const r=mulberry(shiftHash(k)+B*7919);p=RPLAN[k]={B,n:fl.tracks.length,L:[]};let u=0;while(u<RSPAN)for(const f of buildQueue(fl,r)){p.L.push([f,u]);u+=guessDur(f);if(u>=RSPAN)break;}}
+  const u=t-B*RSPAN;let i=p.L.length-1;while(i&&p.L[i][1]>u)i--;return{f:p.L[i][0],t0:B*RSPAN+p.L[i][1]};}
 /* what's packed (the Claude copy's presenters and jingles) is unpacked and played from memory; everything else streams */
 function radioHush(){const b=radio.buf;radio.buf=null;if(b&&b.s){b.s.onended=null;try{b.s.stop();}catch(_){}b.s.disconnect();}}
 const radioPos=()=>radio.buf?radio.buf.s?radio.buf.at+audio.ac.currentTime-radio.buf.t0:radio.buf.at:radio.el.currentTime||0;
 function playFile(f,at){radioHush();radio.cur=f;
-  if(CLIPS.packed&&CLIPS.packed(f)){radio.el.pause();const b=radio.buf={at:at||0,s:null,t0:0};CLIPS.get(f).then(d=>audio.ac.decodeAudioData(d)).then(q=>{DUR[f]=q.duration;if(radio.buf!==b)return;b.at=Math.min(b.at,Math.max(0,q.duration-.5));const s=b.s=audio.ac.createBufferSource();s.buffer=q;s.connect(radio.inp);s.onended=()=>{if(radio.buf===b){radio.buf=null;radioNext();}};b.t0=audio.ac.currentTime;s.start(0,b.at);}).catch(()=>setTimeout(()=>{if(radio.buf===b){radio.buf=null;radioNext();}},3000));return;}
-  radio.el.src='sounds/'+f;
-  radio.el.addEventListener('loadedmetadata',()=>{DUR[f]=radio.el.duration;if(at>0)try{radio.el.currentTime=Math.min(at,radio.el.duration-.5);}catch(_){}},{once:true});
-  if(at>0)radio.el.addEventListener('canplay',()=>{if(radio.cur===f&&Math.abs(radio.el.currentTime-at)>2)try{radio.el.currentTime=Math.min(at,radio.el.duration-.5);}catch(_){}},{once:true});
-  radio.el.play().catch(()=>{});}
-function radioNext(){
-  if(radio.st<0)return;const fl=radioFiles(STATIONS[radio.st].key);if(!fl||!fl.tracks.length)return;
-  if(!radio.queue.length)radio.queue=buildQueue(fl);
-  if(radio.tuneIn){radio.tuneIn=false;const f=radio.queue.shift();playFile(f,Math.random()*guessDur(f)*.7);return;}
-  playFile(radio.queue.shift(),0);
-}
-function leaveStation(i){if(i<0||!radio.cur)return;ST_STATE[STATIONS[i].key]={queue:radio.queue.slice(),file:radio.cur,pos:radioPos(),at:performance.now()/1000};}
-function resumeStation(i){
-  const k=STATIONS[i].key,stt=ST_STATE[k],fl=radioFiles(k);if(!fl||!fl.tracks.length)return false;
-  if(!stt){radio.queue=[];radio.tuneIn=true;radioNext();return true;}
-  let t=stt.pos+(performance.now()/1000-stt.at),f=stt.file,q=stt.queue.slice();
-  while(t>guessDur(f)){t-=guessDur(f);if(!q.length)q=buildQueue(fl);f=q.shift();}
-  radio.queue=q;playFile(f,t);return true;
-}
+  if(CLIPS.packed&&CLIPS.packed(f)){radio.el.pause();const b=radio.buf={at:at||0,s:null,t0:0};CLIPS.get(f).then(d=>audio.ac.decodeAudioData(d)).then(q=>{DUR[f]=q.duration;if(radio.buf!==b)return;b.at=Math.min(radioWant(b.at),Math.max(0,q.duration-.5));const s=b.s=audio.ac.createBufferSource();s.buffer=q;s.connect(radio.inp);s.onended=()=>{if(radio.buf===b){radio.buf=null;radioNext();}};b.t0=audio.ac.currentTime;s.start(0,b.at);}).catch(()=>setTimeout(()=>{if(radio.buf===b){radio.buf=null;radioNext();}},3000));return;}
+  /* the whole file first: only then can it be started part way through, whatever sort of server it comes from */
+  radio.el.pause();const go=src=>{if(radio.cur!==f||radio.buf)return;const el=radio.el;if(radio.url)URL.revokeObjectURL(radio.url);radio.url=src.startsWith('blob:')?src:null;el.src=src;
+    el.addEventListener('loadedmetadata',()=>{if(radio.cur!==f)return;DUR[f]=el.duration;const w=radioWant(at||0);if(w>.3)try{el.currentTime=Math.min(w,el.duration-.5);}catch(_){}},{once:true});
+    el.addEventListener('playing',()=>{if(radio.cur===f)radioTrue(.2);},{once:true});el.play().catch(()=>{});};
+  fetch('sounds/'+f).then(r=>r.ok?r.blob():Promise.reject()).then(b=>go(URL.createObjectURL(b.type?b:new Blob([b],{type:'audio/mpeg'})))).catch(()=>go('sounds/'+f));}
+/* where it ought to be by now, and putting it there if it's further out than that */
+const radioWant=el=>radio.on?Math.max(0,radioNow()-radio.on.t0):el;
+function radioTrue(by){const o=radio.on;if(!o||radio.cur!==o.f)return;const w=radioWant(0),n=guessDur(o.f);if(w>n-1.5||Math.abs(radioPos()-w)<by)return;
+  if(radio.buf){if(radio.buf.s)playFile(o.f,w);}else if(radio.el.readyState>1)try{radio.el.currentTime=w;}catch(_){}}
+function radioNext(){if(radio.st<0)return;/* a file that's done a moment before its time is up is still done */let o=radioOn(STATIONS[radio.st].key,radioNow());if(!o)return;if(radio.cur===o.f&&o.t0+guessDur(o.f)-radioNow()<2.5)o=radioOn(STATIONS[radio.st].key,o.t0+guessDur(o.f)+.05)||o;
+  radio.on=o;const at=radioNow()-o.t0;playFile(o.f,at>.3?at:0);}
 function nearestStation(f){let b=-1,bd=1e9;STATIONS.forEach((s,i)=>{const d=Math.abs(s.f-f);if(d<bd){bd=d;b=i;}});return{i:b,d:bd};}
 function tune(df){radio.freq=Math.round(clamp(radio.freq+df,FMIN,FMAX)*10)/10;radio.dirty=true;}
 /* called every frame: which station the dial is on, and how clean the signal is */
@@ -163,8 +160,9 @@ function updateRadio(dt){
   hrTick();if((radioChk-=dt)<0){radioChk=.5;radioCountry();}
   const off=radio.freq<OFF_BELOW,n=nearestStation(radio.freq);
   const st=!off&&n.d<.6?n.i:-1;
-  if(st!==radio.st){leaveStation(radio.st);radio.st=st;radio.queue=[];radio.cur=null;radio.dirty=true;
-    radioHush();if(st>=0)resumeStation(st);else radio.el.pause();}
+  if(st!==radio.st){radio.st=st;radio.cur=null;radio.dirty=true;
+    radioHush();if(st>=0)radioNext();else radio.el.pause();}
+  /* it drifts, if your computer's had a hard time of it, or been asleep */if(st>=0&&(RCLK.at-=dt)<0){RCLK.at=3;if(performance.now()-RCLK.fix>15000&&radio.cur&&(radio.buf?radio.buf.s:!radio.el.paused)&&Math.abs(radioPos()-radioWant(0))>1){RCLK.fix=performance.now();const o=radioOn(STATIONS[st].key,radioNow());if(o&&o.f!==radio.cur)radioNext();else radioTrue(.8);}}
   const t=audio.ac.currentTime;
   let clean=st>=0?1-clamp((n.d-.12)/.45,0,1):0,air=radioAir();      /* Tortanya: how much signal there is, coming and going */
   if(air<1)air*=1-(1-air)*.75*Math.pow(.5+.5*Math.sin(t*1.7+Math.sin(t*.61)*3),2);clean*=air;

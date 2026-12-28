@@ -57,7 +57,7 @@ function heard(id,s){
     horn:num(s.h,0,1e9,0),wave:num(s.g,0,1e9,0),cars:typeof s.k==='string'?trafficOpen(s.k):Array.isArray(s.k)&&s.k.length<=2+45*6?s.k:null,gig:P0.gig,hornSeen:P0.hornSeen,waveSeen:P0.waveSeen};
   st.fer=s.f===0||s.f===1?s.f:-1;st.ffer=s.ff===0||s.ff===1?s.ff:-1;if(st.fer>=0){st.lx=clamp(st.x,-12,12);st.lz=clamp(st.z,-45,45);}if(st.ffer>=0){st.lfx=clamp(st.fx,-12,12);st.lfz=clamp(st.fz,-45,45);}
   st.sit=[1,2,3,4].includes(s.Z);st.lie=s.Z===3?'bath':s.Z===4?'lounge':0;st.pop=s.Z===2;   /* in the cinema: see cinema.js */
-  st.dance=Math.round(num(s.e,0,8,0));
+  st.dance=Math.round(num(s.e,0,15,0));
   st.bike=Math.round(num(s.B,0,FLEET.length-1,0));
   st.look=lookOk(s.a,st.hair);st.lk=st.look.join();
   st.dmg=num(s.m,0,100,0);st.tune=tuneClean(s.i);st.gau=Math.round(num(s.G,0,GAUGES.length-1,0));st.pol=polHeard(s.v);st.tow=resHeard(s.T);st.ind=s.y===1||s.y===-1?s.y:0;st.hire=Array.isArray(s.q)&&['solo','cars','mates'].includes(s.q[1])?{stamp:Math.floor(num(s.q[0],0,1e9,0)),kind:s.q[1],by:st.name,t0:num(s.q[2],0,1e10,0),until:num(s.q[3],0,1e10,0),pace:num(s.q[4],.8,1.6,1)}:null;st.run=Array.isArray(s.x)?[num(s.x[0],0,1e9,0),num(s.x[1],-1e3,1e5,0),num(s.x[2],0,1e4,0)]:null;
@@ -73,10 +73,10 @@ const coopGuest=()=>clockKeeper();
 /* ---- what you look like to the others ---- */
 function paintOwnBike(){const c=BIKECOLS[COOP.col][1];if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp]){b.baseCol=c;b.bentQ=-1;b.bodyMat.color.set(c);if(b.bodyMat.userData.fin)b.bodyMat.userData.fin.value=BIKECOLS[COOP.col][2]||0;}}
 function myState(){
-  const r1=(v,k)=>Math.round(v*k)/k,s={u:CREW.text&&performance.now()-CREW.textAt<5000?[CREW.me,CREW.say[0],CREW.say[1],CREW.text]:[CREW.me,CREW.say[0],CREW.say[1]],n:COOP.name||'Rider',i:tuneState(),G:GAUGE.on||null,T:resState(),H:bestState(),y:W.ind||null,v:polState(),m:Math.round(P.dmg||0)||null,b:[P.room||0,COOP.inAt||0,P.room&&HDOORS[P.room].shut?1:0],l:W.light,c:COOP.col,o:COOP.hair,t0:COOP.t0,t:Math.round(performance.now()),
+  const r1=(v,k)=>Math.round(v*k)/k,s={u:CREW.text&&performance.now()-CREW.textAt<5000?[CREW.me,CREW.say[0],CREW.say[1],CREW.text]:[CREW.me,CREW.say[0],CREW.say[1]],n:COOP.name||'Rider',i:tuneState(),G:GAUGE.on||null,T:resState(),H:bestState(),y:W.ind||null,v:polState(),m:Math.round(P.dmg||0)||null,b:[P.room||0,COOP.inAt||0,P.room&&HDOORS[P.room].shut?1:0],l:W.light,c:COOP.col,o:COOP.hair,t0:COOP.t0,t:Math.round(performance.now()),ck:Date.now()%1e8,
     p:[r1(P.pos.x,100),r1(P.pos.y,100),r1(P.pos.z,100),r1(P.yaw%6.28319,1000),r1(P.lean,100),r1(P.pitch||0,100),r1(P.steer,100),r1(P.v-(P.rev||0),10),P.foot?1:0,r1(FT.x,100),r1((FT.y||0)+(FT.hop||0),100),r1(FT.z,100),r1(FT.yaw%6.28319,100),r1(COOP.walk||0,100),P.inside?1:0],
     f:AB.bike>=0?AB.bike:null,ff:P.foot&&AB.foot>=0?AB.foot:null,z:paused||!started?1:null,w:[r1(W.hour,1000),r1(W.rain,1000),r1(W.rainT,100),W.day],q:hireOk(HIRE.mine)?[HIRE.mine.stamp,HIRE.mine.kind,r1(HIRE.mine.t0,100),r1(HIRE.mine.until,10),r1(HIRE.mine.pace,1000)]:null,x:HIRE.run?[HIRE.run.stamp,r1(HIRE.run.q,10),r1(HIRE.run.fin,100)]:null,r:COOP.ride?COOP.ride.key:null,d:COOP.done,h:COOP.horn,g:COOP.wave,j:null};
-  if(CLUB.dance){s.e=CLUB.dance;s.p[12]=Math.round(clubYaw()%6.28319*100)/100;}else s.e=null;   /* which dance, club.js */
+  if(CLUB.dance){s.e=CLUB.dance;s.p[12]=Math.round(clubYaw()%6.28319*100)/100;}else if(EMO.m){s.e=EMO.m;s.p[12]=Math.round((V3.k>.02?V3.yaw:FT.yaw)%6.28319*100)/100;}else s.e=null;   /* which dance, club.js, or what else, emotes.js */
   /* aboard a ferry: positions are given relative to the boat, so nobody slides about on deck */
   if(AB.bike>=0){const b=BOATS[AB.bike];s.p[0]=r1(P.pos.x-b.x,100);s.p[2]=r1(P.pos.z-b.z,100);}if(P.foot&&AB.foot>=0){const b=BOATS[AB.foot];s.p[9]=r1(FT.x-b.x,100);s.p[11]=r1(FT.z-b.z,100);}
   s.Z=CINE.sit?CINE.sit.lie==='bath'?3:CINE.sit.lie?4:CINE.pop?2:1:null;if(CINE.sit)s.p[10]=r1(CINE.sit.y,100),s.p[12]=r1(CINE.sit.yaw%6.28319,100);
@@ -229,11 +229,13 @@ function jumpToMate(){
   P.foot=false;P.v=0;P.pos.set(m.x-(-Math.sin(m.yaw))*7,m.y,m.z-(-Math.cos(m.yaw))*7);P.pos.y=surfaceH(P.pos.x,P.pos.z,m.y);P.yaw=m.yaw;lookYaw=lookPitch=0;trafficFill=true;
 }
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'||e.repeat||!started||paused||boardOpen||phoneOpen)return;const k=gameKey(e);
-  if(k==='g'){if(P.foot){COOP.wave++;COOP.waveT=2.4;}else{COOP.horn++;beep(null);}}
+  if(k==='g'){if(P.foot)emoDown();else{COOP.horn++;beep(null);}}
   if(k==='j')rideAlong();if(k==='u')jumpToMate();});
 
 /* ---- every frame ---- */
 let _wx=0,_wz=0;
+/* whose computer's clock the radio goes by. A message is always a little late, never early: so the least late of them is the nearest to right */
+function radioKeep(k){if(k===RCLK.k)return;RCLK.k=k;const c=+(k.raw||{}).ck;if(!isFinite(c))return;let d=c-(Date.now()-(performance.now()-k.at*1000))%1e8;if(d>5e7)d-=1e8;if(d<-5e7)d+=1e8;d/=1000;if(Math.abs(d)>3600)return;RCLK.off=RCLK.who===k.name?Math.max(d,RCLK.off-.0004):d;RCLK.who=k.name;}
 function updateCoop(dt,live){
   /* your walking pace, for the others to see */
   if(P.foot){const v=dt>0?Math.hypot(FT.x-_wx,FT.z-_wz)/dt:0;COOP.walk=lerp(COOP.walk||0,clamp(v/2.2,0,1.3),.2);_wx=FT.x;_wz=FT.z;}else COOP.walk=0;
@@ -245,7 +247,7 @@ function updateCoop(dt,live){
   updateMates(dt,live);updateRide();
   if(live&&now-(COOP.sorted||0)>700){COOP.sorted=now;sortOut();}
   /* the keeper's clock and weather */
-  const k=clockKeeper();if(k){{/* their clock as it was when they said so, and it's gone on since. Anything that goes by the clock (rides, karts, trains) would jerk if yours were pulled
+  const k=clockKeeper();if(k){radioKeep(k);{/* their clock as it was when they said so, and it's gone on since. Anything that goes by the clock (rides, karts, trains) would jerk if yours were pulled
       back to an old answer all the time: so a small difference is made up a little at a time, too slowly to see */const old=clamp(performance.now()/1000-k.at,0,2),H=k.w[3]*24+k.w[0]+old*.025,me=W.day*24+W.hour,e=H-me,a=Math.abs(e)*40,n=me+(Math.abs(e)>.5?e:a>2.5?e*Math.min(1,dt*2):a<.12?0:Math.sign(e)*Math.min(Math.abs(e),dt*.025*(a>.8?.12:.035)));W.day=Math.floor(n/24);W.hour=n-W.day*24;}W.rainT=k.w[2];W.rain=lerp(W.rain,k.w[1],Math.min(1,dt*2));W.wxTimer=99;
     if(keys['t']){keys['t']=false;toast(k.name+' keeps the clock','Whoever arrived first does');}}
 }

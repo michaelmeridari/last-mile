@@ -66,6 +66,8 @@ function lcSwim(J){const C=stC,sk=()=>C_SKIN,plain={z:'none',pk:'none',col:'none
   suit('Lemon swimsuit',38,'Easy to spot from the shore, which is the point',C(.93,.94,.90),C(.29,.56,.75),{pr:(y,A)=>{const u=(A+9.42478)/6.28319*16,v=(y+1)/.045,j=Math.floor(v),i=u+(j%2)*.5,d=Math.hypot(((i%1)-.5)*1.2,(v%1)-.5);return d<.26?C(.96,.80,.22):null;}},.145);
   suit('Long-sleeved surf suit',48,'For cold water and hot sun, which is most of it',C(.10,.36,.42),C(.95,.62,.26),{sleeve:1,pr:y=>y>.205&&y<.235?C(.95,.62,.26):null},.24);
   {const c=C(.12,.42,.52),q='dr'+(LCN.n++);SKPAINT[q]=(g,w,h,S)=>{SKPAINT.lcplain(g,w,h,S);};suit('Skirted swimsuit',44,'Teal, with a skirt that floats up and makes you look like a jellyfish',c,C(.93,.92,.88),{skirt:{k:q,L:.24,R:.250,fu:1.30,nf:10,st:.1,c,edge:'#f0ece0'}},.145);}}
+/* and a plain dark top to go with it, for her */
+function lcHers(J){const c=stC(.105,.105,.130),e=stC(.20,.20,.24);return{...J,nt:60,ty:stStepsS(.17,.43,.0095),t:(x,y,z,A)=>{const a=Math.abs(x),F=z<0,top=F?.332-.034*Math.cos(Math.min(1,a/.10)*1.57):.268,lo=F?.196:.214;if(y<lo)return null;if(y<lo+.019)return e;if(y<top)return c;return Math.abs(a-.080)<.0165?c:null;}};}
 /* swimming shorts */
 const LC_TRUNKS=()=>{const C=stC,t=(n,p,d,b,o)=>({n,p,say:d,w:0,nv:'am',b,d:b.clone().multiplyScalar(.8),fat:1.10,wide:.0022,belt:o.belt||C(.92,.91,.87),swim:1,bareFeet:1,...o,ts:[.24,.265,...(o.ts||[])],f:q=>q>.265?C_SKIN:q>.24?o.hem||null:o.pr?o.pr(q):null});return[
   t('Navy swim shorts',24,'Two white stripes down the hem. Dry by lunchtime',C(.10,.17,.33),{hem:C(.92,.91,.87)}),

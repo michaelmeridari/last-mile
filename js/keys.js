@@ -5,7 +5,7 @@ const KEY_GROUPS=[
   ['Riding',[['w','Throttle'],['s','Brake, or walk the bike back'],[' ','Handbrake (on foot: jump)'],['a','Steer left'],['d','Steer right'],['q','Indicate left'],['e','Indicate right (on foot: use)'],['l','Lights: dipped, full beam, off'],['x','Speed limiter off'],['h','Horizon lock (on foot: hat, scarf, gloves. By the bike: fittings, horn)'],['c','Look straight ahead'],['r','Ring recovery']]],
   ['Out and about',[['b','Get off or on the bike'],['f','Refuel (hold)'],['shift','Run'],['tab','Phone'],['m','Full map'],['k','Camera, or your notebook'],['v','See yourself, or not']]],
   ['Sound',[['1','Radio dial (beside the bike: next station)'],['[','Radio quieter'],[']','Radio louder'],['n','Mute everything']]],
-  ['With a mate',[['g','Beep, or wave on foot'],['j','Join their delivery'],['u','Hop to where they are']]],
+  ['With a mate',[['g','Beep. On foot: tap to wave, hold for the wheel'],['j','Join their delivery'],['u','Hop to where they are']]],
   ['Game',[['p','Pause'],['t','Test: speed up time (hold)']]]];
 const KEY_IDS=KEY_GROUPS.flatMap(g=>g[1].map(r=>r[0])),BIND={};let UNBIND={};
 const resetBinds=()=>{for(const k of KEY_IDS)BIND[k]=k;};resetBinds();

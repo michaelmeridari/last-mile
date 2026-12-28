@@ -170,4 +170,4 @@ function bulkKit(G,look){const B=bulkOf(look);if(B===BULKS[0])return G;for(const
 
 /* ---- the courier jacket, in something other than navy: b the cloth, the rest worked out from it as the navy one's is ---- */
 const DYES=[{n:'Navy',c:[.145,.175,.235]},{n:'Bottle green',c:[.085,.205,.150]},{n:'Sea',c:[.070,.255,.300]},{n:'Plum',c:[.250,.110,.215]},{n:'Berry',c:[.390,.080,.130]},{n:'Rust',c:[.440,.185,.085]},{n:'Sand',c:[.520,.440,.300]},{n:'Slate',c:[.300,.315,.340]}],_dyed=[];
-const jktOf=look=>{const i=look[1]===0&&DYES[look[15]]?look[15]:0;if(!i)return JACKETS[look[1]];if(!_dyed[i]){const J=JACKETS[0],b=stC(...DYES[i].c),k=b.clone().multiplyScalar(.69),s=b.clone().multiplyScalar(.74);_dyed[i]={...J,b,k,r:k,hem:s,seam:s,elbow:s,yoke:k,pl:s,c:[k,J.c[1]]};}return _dyed[i];};
+const jktOf=look=>{const i=look[1]===0&&DYES[look[15]]?look[15]:0;if(!i){const J=JACKETS[look[1]];return J&&J.own&&J.skin&&look[0]===1?J.her||(J.her=lcHers(J)):J;}if(!_dyed[i]){const J=JACKETS[0],b=stC(...DYES[i].c),k=b.clone().multiplyScalar(.69),s=b.clone().multiplyScalar(.74);_dyed[i]={...J,b,k,r:k,hem:s,seam:s,elbow:s,yoke:k,pl:s,c:[k,J.c[1]]};}return _dyed[i];};
