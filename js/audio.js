@@ -105,7 +105,7 @@ const STATION_SETS={aldmoor:[
   {key:'teahouse',f:101.3,name:'The Tea House',tag:'Stories, and people stirring'}]};
 const STATIONS=STATION_SETS.aldmoor.slice();let radioLand='aldmoor',radioChk=0;
 const onAir=k=>{const fl=radioFiles(k);return!!(fl&&fl.tracks.length);};
-function radioCountry(){let l=landOf(bodyX(),bodyZ());if(!STATION_SETS[l]&&l!=='altanuur')l='aldmoor';      /* Altanuur has none of its own: one of ours, just about */
+function radioCountry(){let l=landOf(bodyX(),bodyZ());if(l==='tamarrakh')l='altanuur';if(!STATION_SETS[l]&&l!=='altanuur')l='aldmoor';      /* Altanuur has none of its own: one of ours, just about */
   if(l===radioLand||!audio.man)return;
   /* a local station with no music yet leaves its place on the dial to Aldmoor's, coming in over the border */
   const L=l==='altanuur'?STATION_SETS.aldmoor.slice(0,1):l==='aldmoor'?STATION_SETS.aldmoor.slice():STATION_SETS.aldmoor.map(a=>STATION_SETS[l].find(s=>s.f===a.f&&onAir(s.key))||(STATION_SETS[l].every(s=>onAir(s.key))?null:a)).filter(Boolean);

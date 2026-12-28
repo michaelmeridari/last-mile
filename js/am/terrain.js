@@ -268,6 +268,21 @@ vec3 yunh(vec3 c,vec2 w,float y,vec3 N,float px,float f){float st=1.-N.y,nr=smoo
    else{float r=y/1.5,aa=fwidth(r),k=floor(r),h=h21(vec2(k,floor(w.x*.012)+floor(w.y*.009)*7.));vec3 p=h<.34?mix(vec3(.50,.57,.54),vec3(.34,.42,.36),b):h<.80?vec3(.24,.40,.085)*(.85+.4*b):vec3(.52,.47,.17)*(.85+.3*b);float ln=smoothstep(.80,.88,fract(r))*(1.-smoothstep(.5,1.4,aa));p=mix(p,vec3(.20,.21,.10)*(.7+.6*d),ln);c=mix(c,mix(p,vec3(.33,.42,.20),smoothstep(.5,1.4,aa)*.8),smoothstep(.4,.7,ri));}}
   if(y>1230.)c=mix(c,rock*1.05,smoothstep(1230.,1420.,y+(b-.5)*160.)*.7);
   return c;}
+/* Tamarrakh (js/am/tamarrakh.js): sand with the wind's marks in it, gravel, red rock in bands, salt in plates, cinders */
+vec3 tama(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.45,.06,px),md=smoothstep(2.4,.4,px),salt=smoothstep(.70,.77,c.b),sand=smoothstep(.70,.77,c.r)*(1.-salt),rk=smoothstep(.19,.27,c.r-c.g),dk=smoothstep(.34,.24,c.r);
+  float a=vn(w*.021),b=vn(w*.15+3.),d=vn(w*.83+7.),e=vn(w*4.2),f=vn(w*11.);vec3 o=c;
+  /* gravel: stones close to, darker polish where the wind's carried the dust off */
+  c*=.82+.18*a+.16*b+((d-.5)*.24)*md+((e-.5)*.36+(f-.5)*.30)*nr;c=mix(c,c*vec3(.70,.66,.64),smoothstep(.55,.75,vn(w*.31+19.)*.6+b*.4)*.6*md*(1.-sand));
+  if(sand>.01){vec2 u=w*mat2(.82,-.57,.57,.82);float bend=vn(w*.09)*4.+vn(w*.5)*1.1,rp=sin(u.x*6.2+bend*2.2),r2=sin(u.x*.92+vn(w*.035)*7.+vn(w*.2)*1.5),fc=smoothstep(.10,.17,st);
+    vec3 s=o*(.94+.10*a+.05*(b-.5))*(1.+.065*rp*smoothstep(.34,.10,px)*(1.-fc)+.040*r2*smoothstep(3.,.6,px)*(1.-fc)+(f-.5)*.07*nr);
+    /* the steep faces: smoother, warmer, with streaks where it's slid */s=mix(s,s*vec3(1.05,.95,.84)*(1.+.05*(vn(vec2((w.x-w.y)*.9,y*.35))-.5)*md),fc);s*=1.+.05*smoothstep(.0,.05,st)*(N.x*.82+N.z*.57);c=mix(c,s,sand);}
+  if(rk>.01){vec2 q=vec2(abs(N.x)>abs(N.z)?w.y:w.x,y);float wp=(a-.5)*6.+(b-.5)*2.,l1=vn(vec2((y+wp)*.10,3.)),l2=vn(vec2((y+wp)*.45,7.)),l3=vn(vec2((y+wp)*1.7,11.)),cr=vn(q*vec2(.24,.035)+a*3.),fi=vn(q*vec2(1.1,2.9));
+    vec3 r=mix(vec3(.50,.215,.12),vec3(.80,.45,.245),smoothstep(.25,.75,l1));r=mix(r,vec3(.88,.68,.46),smoothstep(.66,.82,l2)*.6);r=mix(r,vec3(.36,.15,.10),smoothstep(.34,.20,l2)*.6);r*=(.82+.24*l3)*(.74+.36*cr)*(1.-.10*md*smoothstep(.6,.25,fi))*(1.+(f-.5)*.18*nr);
+    r=mix(r,r*vec3(.52,.44,.42),smoothstep(.64,.85,vn(q*vec2(.14,.018)+5.))*.6);vec3 t=mix(vec3(.62,.375,.225),vec3(.70,.49,.32),b)*(.80+.2*a+.25*(d-.5)*md+(f-.5)*.2*nr);c=mix(c,mix(t,r,smoothstep(.13,.28,st+(b-.5)*.09+(d-.5)*.06)),rk);}
+  c=mix(c,o*(.75+.5*e*nr+.25*(1.-nr)+.25*(d-.5))*mix(vec3(1.),vec3(1.5,1.1,.9),smoothstep(.72,.86,vn(w*.6+3.))*md*.6),dk);
+  if(salt>.01){vec2 g=w/3.4+vn(w*.35)*.7,i=floor(g),p=fract(g);float m1=9.,m2=9.;for(int u=-1;u<=1;u++)for(int v=-1;v<=1;v++){vec2 k=vec2(float(u),float(v));float z=length(k+vec2(h21(i+k),h21(i+k+7.3))-p);if(z<m1){m2=m1;m1=z;}else if(z<m2)m2=z;}
+    c=mix(c,o*(.93+.08*a)*(1.+.12*smoothstep(.09,.0,m2-m1)*smoothstep(1.2,.3,px)),salt);}
+  return c;}
 /* the mouths of the nearest tunnels, so no ground comes through into them. A: middle of the box, half its length. B: direction, half width, height */
 bool inBore(vec3 p){for(int i=0;i<2;i++){vec3 d=p-uClipA[i].xyz;float f=dot(d.xz,uClipB[i].xy),l=abs(dot(d.xz,vec2(-uClipB[i].y,uClipB[i].x)));if(abs(f)<uClipA[i].w&&l<uClipB[i].z&&d.y-f*uClipS[i]>-.6&&d.y-f*uClipS[i]<uClipB[i].w)return true;}return false;}
 `;
@@ -286,7 +301,7 @@ vec3 crop(float k,out float rw){rw=0.;
 const GROUND_COLOR=`if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w))),tr=clamp((diffuseColor.g-diffuseColor.r-.045)/.6,0.,1.);diffuseColor.rgb=alpine(w,vWP.y+(vFw<-2.5?110.:0.),normalize(vNW),clamp(-vFw-(vFw<-2.5?3.:1.),0.,1.),smoothstep(1500.,2100.,distance(w,cameraPosition.xz)),px);
    /* a footpath: snow trodden grey, with the earth coming through and boot marks in it (trails.js puts how much in the red channel) */
    if(tr>0.){float a=vn(w*1.1),b=vn(w*4.7+3.),c=vn(w*13.),k=smoothstep(.30,.62,tr+(a-.5)*.30+(b-.5)*.22);vec3 t=mix(vec3(.50,.515,.55),vec3(.30,.27,.235),smoothstep(.50,.72,a*.6+vn(w*.31+9.)*.5)*(vFw<-2.5?.16:1.))*(.80+.22*b+.20*c);diffuseColor.rgb=mix(diffuseColor.rgb,t,k*.86);}}
- else if(vFw<-.1){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));float al=vWP.x>0.?smoothstep(-22100.,-23900.,vWP.z):0.;vec3 nw=normalize(vNW),g0=diffuseColor.rgb;diffuseColor.rgb=(vWP.x>56700.?yunh(g0,w,vWP.y,nw,px,vFw):vWP.x>55500.?mix(alta(g0,w,vWP.y,nw,px),yunh(g0,w,vWP.y,nw,px,vFw),smoothstep(55500.,56700.,vWP.x)):vWP.x<0.?tort(g0,w,vWP.y,nw,px):al>.999?alta(g0,w,vWP.y,nw,px):al>.001?mix(dalm(g0,w,vWP.y,nw,px),alta(g0,w,vWP.y,nw,px),al):dalm(g0,w,vWP.y,nw,px))*(1.-uRain*.2);}
+ else if(vFw<-.1){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));float al=vWP.x>0.?smoothstep(-22100.,-23900.,vWP.z):0.;vec3 nw=normalize(vNW),g0=diffuseColor.rgb;diffuseColor.rgb=(vWP.z>40000.?tama(g0,w,vWP.y,nw,px):vWP.x>56700.?yunh(g0,w,vWP.y,nw,px,vFw):vWP.x>55500.?mix(alta(g0,w,vWP.y,nw,px),yunh(g0,w,vWP.y,nw,px,vFw),smoothstep(55500.,56700.,vWP.x)):vWP.x<0.?tort(g0,w,vWP.y,nw,px):al>.999?alta(g0,w,vWP.y,nw,px):al>.001?mix(dalm(g0,w,vWP.y,nw,px),alta(g0,w,vWP.y,nw,px),al):dalm(g0,w,vWP.y,nw,px))*(1.-uRain*.2);}
  else{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));
   float n1=vn(w*.021),n2=vn(w*.13+4.),n3=vn(w*.9),n4=vn(w*4.3);
   vec3 c=diffuseColor.rgb;
@@ -368,11 +383,11 @@ function updateTerrain(cx,cz,ms){
   ms=ms||6;const t0=performance.now();/* among mountains the ground itself goes further out than what stands on it, so a peak doesn't change shape in front of you */
   const near=2600,hi=cz<NV_Z+1500||LANDX.length&&landX(cx,cz)?1:0,R=hi&&GFX.q>=1?4100:near;FARN.value=lerp(FARN.value,R-550,terrainQueue>4&&R-550>FARN.value?0:.05);
   const ti0=Math.floor((cx-R)/TILE),ti1=Math.floor((cx+R)/TILE),tj0=Math.floor((cz-R)/TILE),tj1=Math.floor((cz+R)/TILE);
-  const want=[];
+  const want=[],fine=LANDX.length&&(landX(cx,cz)||0).fine;
   for(let tj=tj0;tj<=tj1;tj++)for(let ti=ti0;ti<=ti1;ti++){
     const mx=(ti+.5)*TILE,mz=(tj+.5)*TILE,d=Math.hypot(mx-cx,mz-cz);if(d>R)continue;
     if((mx<WB.x0-1500||mx>WB.x1+1500||mz<WB.z0-1500||mz>WB.z1+1500)&&!(LANDX.length&&landX(mx,mz)))continue;
-    const res=d<900?12.5:d<1700||mz<NV_Z&&d<3000?25:50;want.push([d,ti,tj,res]);}
+    const res=fine&&d<560?6.25:d<900?12.5:d<1700||mz<NV_Z&&d<3000?25:50;want.push([d,ti,tj,res]);}
   want.sort((a,b)=>a[0]-b[0]);const keep=new Set();
   let did=0;const over=()=>did>0&&performance.now()-t0>ms;
   for(const[d,ti,tj,res]of want){const k=ti+','+tj;keep.add(k);if(over())continue;let t=TILES.get(k);

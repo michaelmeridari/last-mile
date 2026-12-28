@@ -22,6 +22,7 @@
             grass(x,y,z,r,col),                                    how tall the grass is there, 0 for none, and its colour by col.setRGB. r() is its chance
             row(pl,u,R,rand),                                      what stands along its streets: {kind,w,d,h,step} (towns.js)
             open(){return true},closed:'You need ...',             may this rider cross, and what to say if not. A visa check, or leave both out
+            secret:true,fine:true,                                 on no map and no list; ground in squares of six metres close to you
             plate:[0x2f6fb0,0xf4f1e6],                             its cars' plates: colour, and a band down the left (or leave it off)
             stuck(){return true},                                  put somebody who's stuck back on their feet there; false to use the hotel
             files:['js/dalmalio2.js',...],                         the heavy scripts: fetched on the way there, run in this order
@@ -107,7 +108,7 @@ function oddJob(){if(ODD.k<7&&started&&!LWT.on)return false;ODD.k=0;return true;
 function landMissing(x,z){if(!landReady(landOf(x,z)))return true;
   for(const s of LSTEP)if(s.x!==undefined&&Math.abs(s.x-x)<s.must&&Math.abs(s.z-z)<s.must)return true;return false;}
 /* after being set down somewhere: the ground, the roads and what stands on them for the first few hundred metres */
-function groundMissing(x,z){for(const a of[-250,0,250])for(const b of[-250,0,250]){if(!landReady(landOf(x+a,z+b)))continue;const t=TILES.get(Math.floor((x+a)/TILE)+','+Math.floor((z+b)/TILE));if(!t||t.extras.length<TILE_HOOKS.length)return true;}
+function groundMissing(x,z){for(const a of[-250,0,250])for(const b of[-250,0,250]){if(!landReady(landOf(x+a,z+b)))continue;if((x+a<WB.x0-1500||x+a>WB.x1+1500||z+b<WB.z0-1500||z+b>WB.z1+1500)&&!landX(x+a,z+b))continue;      /* over the open sea, on the way to Tamarrakh: there's nothing to wait for */const t=TILES.get(Math.floor((x+a)/TILE)+','+Math.floor((z+b)/TILE));if(!t||t.extras.length<TILE_HOOKS.length)return true;}
   return ROADQ.length>0&&ROADQ[ROADQ.length-1].d-ROADQ[ROADQ.length-1].r<350;}
 /* every frame, before the ground is streamed. now: your scene hasn't started yet, so take all the time there is */
 function updateLands(now){ODD.k++;const x=bodyX(),z=bodyZ(),t0=performance.now();
@@ -172,6 +173,7 @@ function landTold(p,x,z){const L=p&&p.land;if(p&&p.from){const out=atLocal(p,x,z
     if(!landReady(out?L.k:B.k)){toast('Officer','"One moment. They\'re just opening up on the other side."');return true;}return true;}
   if(L&&LANDX.includes(L)){if(!landOpenTo(L)){toast('Officer',L.closed||'"'+L.name+' isn\'t open to you yet."');return true;}
     if(!landReady(L.k)){toast('Officer','"One moment, please. They\'re just opening up on the other side."');return true;}return true;}
+  if(landX(x,z)&&landX(x,z).secret){toast('It goes on','And on. You don\'t, not with that much water. Turn round');return true;}
   if(landX(x,z)&&landX(x,z).inland){toast(...(x>landX(x,z).x1-90?['That\'s the fence','The way through is the gate at the end of the K1']:['Too steep','Nobody goes that way. The horses looked into it']));return true;}
   if(landX(x,z)){toast('That\'s as far as it goes','The way home is back the way you came');return true;}return false;}
 /* may you be sent there: by the GPS, a job, or your mate's side? */
@@ -191,7 +193,7 @@ function landRoad(name,cls,line,o){o=o||{};const rc=RC[cls],L=line.map(WP),st=o.
    go down out of the way: left standing, they're mountains on a plain, sliced off where the sheet stops */
 const LANDSUNK=[];function sheetSink(L){for(const m of[farSheet,nvSheet])if(m){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);if(z>L.z0&&z<L.z1&&(L.side<0?x<L.x1-170:x>L.x0+170))p.setY(i,-60);}p.needsUpdate=true;}}
 function*landFar(L){LANDSUNK.push(L);sheetSink(L);
-  const S=L.farS||160,x0=L.x0-(L.side<0?3200:0),nx=Math.ceil((L.x1-L.x0+3200)/S)+1,z0=L.z0-3200,nz=Math.ceil((L.z1-L.z0+6400)/S)+1,pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),aF=new Float32Array(nx*nz),idx=[];
+  const S=L.farS||160,x0=L.x0-(L.side<0||L.secret?3200:0),nx=Math.ceil((L.x1-L.x0+3200)/S)+1,z0=L.z0-3200,nz=Math.ceil((L.z1-L.z0+6400)/S)+1,pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),aF=new Float32Array(nx*nz),idx=[];
   for(let j=0;j<nz;j++){for(let i=0;i<nx;i++){const x=Math.min(x0+i*S,L.side<0?L.x1:1e9),z=z0+j*S,k=j*nx+i,h=rawH(x,z),c=colourAt(x,z,h,0);aF[k]=landFw(L,x,z);pos.set([x,h-2.5,z],k*3);col.set([c.r,c.g,c.b],k*3);if(i&&j)idx.push(k-nx-1,k-1,k-nx,k-nx,k-1,k);}yield;}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
   const m=new THREE.Mesh(g,farMat);m.frustumCulled=false;m.matrixAutoUpdate=false;scene.add(m);}
