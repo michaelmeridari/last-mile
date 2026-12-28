@@ -35,7 +35,6 @@ fn main() {
         .with_inner_size(LogicalSize::new(1280.0, 720.0))
         .with_min_inner_size(LogicalSize::new(640.0, 400.0))
         .with_background_color((20, 16, 42, 255))
-        .with_fullscreen(Some(Fullscreen::Borderless(None)))
         .build(&events)
         .expect("no window");
 

@@ -108,6 +108,9 @@ async function fetchAll(){
   let left=0,n=0;await lanes(S,8,async p=>{const r=await get(p,F.f[p][0]);if(!r){left++;return;}try{await c.put(p,r);}catch(_){left++;return;}have.f[p]=F.f[p][0];G.got+=F.f[p][1];road();say('You can go now. Sounds and music are still coming, '+mb(G.tot-G.got)+' to go, and they carry on from here next time.');if(++n%60===0)await keep();});
   await keep();G.done=!left;road();say(left?'Nearly everything\'s here. '+left+' sounds didn\'t arrive, so they\'ll come off the internet when you need them.':'Everything\'s here.');}
 function play(){try{sessionStorage.setItem('lm-play','1');}catch(_){}$('play').disabled=true;$('play').textContent='Off you go';location.href='./';}
+try{G.auto=sessionStorage.getItem('lm-go')==='1';sessionStorage.removeItem('lm-go');sessionStorage.removeItem('lm-play');}catch(_){}
+/* the launcher's a window, whatever the game is. Older copies of the app start off filling the screen, and so does coming back here out of a full screen game: ask, once. F11 still works */
+if(APP&&!G.auto){const big=()=>innerWidth>=screen.width-2&&innerHeight>=screen.height-2;let n=0;const t=setInterval(()=>{if(big()){APP.ask('full');clearInterval(t);}else if(++n>5)clearInterval(t);},250);}
 $('play').onclick=play;$('quit').onclick=()=>APP?APP.ask('quit'):location.href='./';$('full').onclick=()=>APP&&APP.ask('full');if(!APP)$('out').hidden=true;
 addEventListener('resize',road);
 /* ---------- the pages ---------- */
@@ -137,7 +140,6 @@ const PAGES={
 function show(p,sub='',still){PG.at=p;PG.sub=sub;const m=$('m');m.className=p==='home'?'home':'';m.replaceChildren(...PAGES[p](sub).filter(Boolean));if(!still)m.scrollTop=0;for(const b of document.querySelectorAll('nav button'))b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');}
 document.querySelector('nav').onclick=e=>{const p=e.target.dataset.p;if(p){PG.q='';show(p,p==='wiki'?'d/places':'');}};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&PG.at!=='home')show('home');else if(e.key==='Enter'&&document.activeElement===document.body&&G.go)play();});
-try{G.auto=sessionStorage.getItem('lm-go')==='1';sessionStorage.removeItem('lm-go');sessionStorage.removeItem('lm-play');}catch(_){}
 show('home');road();loadBits();fetchAll();
 </script>
 </body>
