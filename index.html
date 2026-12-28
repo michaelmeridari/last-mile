@@ -31,13 +31,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </style>
 <script>
 /* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
-(function(){var o=document.getElementById('loadOv'),n=0,tot=227,p=0,done=false;
+(function(){var o=document.getElementById('loadOv'),n=0,tot=231,p=0,done=false;
 window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
 document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done&&document.getElementById('ldTxt'))document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
 setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textContent='Still building. The first visit can take a little longer.';},25000);})();
 </script>
-<script>window.BUILD="20261228-195711";</script>
+<script>window.BUILD="20261228-200909";</script>
 <canvas id="c"></canvas>
 
 <style>
@@ -377,6 +377,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/am/alps.js"></script>
 <script src="js/skiresort.js"></script>
 <script src="js/skilift.js"></script>
+<script src="js/snowsnd.js"></script>
 <script src="js/ski.js"></script>
 <script src="js/horsemodel.js"></script>
 <script src="js/horseyard.js"></script>
@@ -428,6 +429,8 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/mechanic.js"></script>
 <script src="js/ownfix.js"></script>
 <script src="js/mtrescue.js"></script>
+<script src="js/bruno.js"></script>
+<script src="js/mrtodo.js"></script>
 <script src="js/ferrycrew.js"></script>
 <script src="js/dj.js"></script><script src="js/dmsoft.js"></script>
 <script src="js/dmcarry.js"></script>
@@ -493,6 +496,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/deeds.js"></script>
 <script src="js/awards.js"></script>
 <script src="js/phtabs.js"></script>
+<script src="js/msglist.js"></script>
 <script src="js/update.js"></script>
 <script src="js/carry.js"></script>
 <script src="js/brakes.js"></script>

@@ -53,7 +53,7 @@ function sendTyped(){const i=$('phWt2'),s=tidyMsg(i.value),who=MSG.view;if(!s)re
 
 /* Enter, anywhere in the game: straight to the chat you last used, on its side and ready to type. Enter with nothing typed, or Esc, and you're back */
 const chatLast=()=>{let c='';try{c=localStorage.getItem('lm-chatlast')||'';}catch(_){}return c==='mates'||!talky('world')?'mates':'world';};
-function quickChat(){told('tab');MSG.view=chatLast();if(!phoneOpen)setPhone(true);CHAT.quick=true;MSG.view=chatLast();openApp('msg');if(P.foot||P.v<=.8){turnPhone(true);CHAT.focus=true;}else toast('Stop to type','No texting and riding');MSG.dirty=true;}
+function quickChat(){told('tab');MSG.view=chatLast();if(!phoneOpen)setPhone(true);CHAT.quick=true;MSG.view=chatLast();MSG.direct=1;openApp('msg');if(P.foot||P.v<=.8){turnPhone(true);CHAT.focus=true;}else toast('Stop to type','No texting and riding');MSG.dirty=true;}
 
 /* ---- on its side ---- */
 function turnPhone(v){if(v&&!P.foot&&P.v>.8){toast('Stop first','No texting and riding');return;}$('phone').classList.toggle('land',v);$('phTurn').textContent=v?'Turn back':'Turn phone';MSG.dirty=true;if(v)$('phWt2').focus();}

@@ -260,9 +260,11 @@ function folkTick(cx,cz){SKFOLKPOS.length=0;const n=[0,0,0,0],h=W.hour,busy=h>8.
 /* until there's a recording, wind and edges are made from filtered noise */
 function skNoise(type,freq,Q){const ac=audio.ac;if(!skNoise.b){const b=skNoise.b=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=l*.55+w*.45;d[i]=l*1.4;}}const src=ac.createBufferSource();src.buffer=skNoise.b;src.loop=true;const f=ac.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=Q;const g=ac.createGain();g.gain.value=0;src.connect(f);f.connect(g);g.connect(audio.sfxBus);src.start();return{src,f,g,syn:true};}
 function skiSound(live){if(!audio||!audio.L)return;const t=audio.ac.currentTime,on=live&&!W.mute;if(!SK.held){if(SK.snd)for(const k in SK.snd)SK.snd[k].g.gain.setTargetAtTime(0,t,.15);return;}
-  const S=SK.snd||(SK.snd={wind:ambLoop('wind-loop')||skNoise('lowpass',500,.4),glide:ambLoop('ski-glide-loop')||skNoise('bandpass',620,.5),edge:ambLoop('ski-carve-loop')||skNoise('bandpass',2300,.7),lift:ambLoop('lift-chair-loop')||skNoise('lowpass',120,.6)});
-  const v=SK.lift?0:SK.v,gd=!SK.air&&!SK.lift,set=(k,g,rate)=>{const l=S[k];l.g.gain.setTargetAtTime(on?g:0,t,.09);if(rate&&!l.syn)l.src.playbackRate.setTargetAtTime(rate,t,.1);else if(rate)l.f.frequency.setTargetAtTime((k==='edge'?2300:620)*rate,t,.1);};
-  set('wind',SK.lift&&SK.lift.stage==='ride'?.10:.75*Math.pow(clamp(v/30,0,1),1.5));set('glide',gd?.16*clamp(v/12,0,1):0,.8+v/40);set('edge',gd?clamp(.10*Math.abs(SK.st)*v/9+.42*SK.skid*Math.min(1,v/6)+.30*SK.pl*Math.min(1,v/7),0,.55):0,.75+v/45);set('lift',SK.lift&&SK.lift.stage==='ride'?.22:0);}
+  const S=SK.snd||(SK.snd={wind:ambLoop('wind-loop')||skNoise('lowpass',500,.4),glide:snowLoop('run'),edge:snowLoop('edge'),deep:snowLoop('deep'),lift:ambLoop('lift-chair-loop')||skNoise('lowpass',120,.6)});
+  const v=SK.lift?0:SK.v,gd=!SK.air&&!SK.lift,brd=SK.kit>=0&&SKIKIT[SK.kit].board,set=(k,g,rate,cut)=>{const l=S[k];l.g.gain.setTargetAtTime(on?g:0,t,k==='edge'?.05:.10);if(rate)l.src.playbackRate.setTargetAtTime(rate,t,.12);if(cut)l.f.frequency.setTargetAtTime(cut,t,.10);};
+  /* packed snow: a low mutter at walking pace that opens up as you go. The edges: how hard you're turning, by how fast. Off the piste it's a soft rush instead */
+  const pk=SK.deep?.18:1,bite=clamp((.30*Math.abs(SK.st)*smooth(2,14,v)+.75*SK.skid*smooth(1,7,v)+.55*SK.pl*smooth(.5,6,v))*(brd?1.15:1),0,1),lo=brd?.80:1;
+  set('wind',SK.lift&&SK.lift.stage==='ride'?.10:.62*Math.pow(clamp(v/30,0,1),1.6));set('glide',gd?pk*.34*Math.pow(smooth(.15,20,v),.7):0,lo*(.80+.32*smooth(0,26,v)),lo*(700+2900*smooth(1,24,v)));set('edge',gd?(SK.deep?.35:1)*.62*bite:0,lo*(.78+.30*smooth(2,24,v)),lo*(1300+3300*smooth(3,22,v)));set('deep',gd&&SK.deep?.55*smooth(.3,14,v):0,.85+.3*smooth(0,20,v),500+1100*smooth(2,18,v));set('lift',SK.lift&&SK.lift.stage==='ride'?.22:0);}
 
 /* ================= the little screen in the corner while you're on skis ================= */
 {const st=document.createElement('style');st.textContent='#skiHud{right:16px;top:16px;width:180px;height:180px;border-radius:22px;border:5px solid #23202f;background:#0c0a1d;display:none}body.skiing #skiHud{display:block}body.skiing #gpsHud{display:none!important}';document.head.appendChild(st);const c=document.createElement('canvas');c.id='skiHud';c.className='hud';c.width=c.height=256;document.body.appendChild(c);SK.hud=c;}
@@ -320,7 +322,6 @@ function updateSki(dt,live){
       FT.hop=0;SK.fx=FT.x;SK.fz=FT.z;}}
   if(!SK.held&&leanG.rotation.x&&P.foot)leanG.rotation.x=0;
   /* the floodlights catch you as well as the snow: the bike's lamp, hung overhead while you're off it */
-  const lit=skLightAt(cx,cz,dt);if(P.foot&&FX.night.value>.05&&lit>.03&&!P.inside){hl.intensity=.30*lit*FX.night.value;hl.distance=60;hl.angle=.95;hl.position.set(1.5,7,3.5);hlT.position.set(0,-1.2,-7);SK.lamp=true;FX.hlI.value=0;}
-  else if(SK.lamp){SK.lamp=false;hl.angle=.38;hl.position.set(0,-.8,-1);hlT.position.set(0,-1.6,-40);}
+  const lit=skLightAt(cx,cz,dt);/* not a lamp of its own any more: that hung from your eyes, and drew a bright ring on the snow wherever you looked. litHere (js/wear.js) puts the light on you */if(SK.lamp){SK.lamp=false;hl.angle=.38;hl.position.set(0,-.8,-1);hlT.position.set(0,-1.6,-40);}
   skSprayTick(dt,lit);skiSound(live);skiHud(Math.max(dt,.016));}
 let _sll=0,_slt=0,_sln=0;function skLightAt(x,z,dt){if((_slt-=dt)<0){_slt=.12;_sln=x>24700&&x<26600&&z<-28200&&z>-30300?skLight(x,z):0;}_sll=lerp(_sll,_sln,Math.min(1,dt*6));return _sll;}

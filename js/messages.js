@@ -11,7 +11,7 @@ const kk=s=>s.replace(/\{(.)\}|\{(\w+)\}/g,(_,a,b)=>keyLabel(a||b));
 /* send some messages in a row, then offer replies: [label, what happens, keep] */
 function tell(who,lines,opts,must){const q=MSG.q[who];lines.forEach((l,i)=>q.push({must,s:kk(l),t:i?.7+Math.min(1.7,l.length*.014):.35}));if(opts)q.push({o:opts,t:.25});MSG.dirty=true;}
 function pushMsg(who,me,s){const hh=Math.floor(W.hour),mm=Math.floor((W.hour-hh)*60);MSG.th[who].push({me,s,h:String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')});if(MSG.th[who].length>40)MSG.th[who].shift();MSG.dirty=true;}
-const reading=who=>(phoneOpen&&phApp==='msg'||MSG.lap)&&MSG.view===who;   /* lap: Natter's open on the laptop */
+const reading=who=>(phoneOpen&&phApp==='msg'||MSG.lap)&&MSG.view===who&&(MSG.lap||!MSG.list||FLIP.on>=0);   /* lap: Natter's open on the laptop */
 function reply(i){const who=MSG.view,l=optsFor(who),o=l[i];if(!o)return;pushMsg(who,true,o[0]);MSG.opt[who]=MSG.opt[who].filter(q=>q!==o&&q[2]&&q[2]!==o[2]);sfx('phone-pop',.45);MSG.idle=0;if(o[1])o[1]();MSG.dirty=true;}
 
 /* ---- what you can always ask ---- */
@@ -47,7 +47,7 @@ function truck(){PALS.recovery.sub=resName();if(P.cash<40){tell('recovery',['It\
   tell('recovery',['We can\'t get the truck in there, so we\'ll come and fetch you.']);MSG.later=[1.6,()=>blackout(()=>{const l=recover();tell('recovery',['That\'s you at '+l.name+', with enough in the tank to be going on with. £40 on your account.']);})];}
 function lift(){tell('recovery',['No bother. Hop in.']);MSG.later=[1.6,goHotel];}
 function goHotel(){blackout(()=>{const nv=landOf(bodyX(),bodyZ())==='norvale';if(RES.car){RES.car=null;RES.st=null;}toHotel();if(nv){if(phoneOpen)setPhone(false);tell('recovery',[NVIN.inn&&P.inside===NVIN.inn.in?'That\'s you at the Golden Chamois in Varnholt, room '+P.room+'. Your bike\'s in the bays outside'+(bikeLoaded()?', and your parcel\'s still on it.':'.'):homeNear()?'Back at '+homeNick()+'. Your bike\'s outside.':'That\'s you at Varnholt, by our depot. Your bike\'s next to you and there\'s a café round the corner.']);return;}if(phoneOpen)setPhone(false);if(alInnHere()){tell('recovery',['That\'s you at '+P.inside.name.replace(/^The/,'the')+' in '+P.inside.loc.name+'. Your bike\'s outside'+(bikeLoaded()?', and your parcel\'s still on it.':'.')]);return;}if(landOf(bodyX(),bodyZ())==='altanuur'){tell('recovery',['We\'ve set you down by the road. It\'s the only one, so you can\'t miss it.']);return;}if(DMSW.yinn&&P.inside===DMSW.yinn.in){tell('recovery',['That\'s you at the Unhurried Crane in Lanshu, room '+P.room+'. Your bike\'s in the bays out front'+(bikeLoaded()?', and your parcel\'s still on it.':'.')]);return;}if(landOf(bodyX(),bodyZ())==='yunhai'&&!yuHomeHere()){tell('recovery',['We\'ve set you down by the nearest depot. They\'ve put the kettle on. They always have.']);return;}if(DMSW.tinn&&P.inside===DMSW.tinn.in){tell('recovery',['That\'s you at the Long Verandah in Halumeca, room '+P.room+'. Your bike\'s in the bays out front'+(bikeLoaded()?', and your parcel\'s still on it.':'.')]);return;}if(DMSW.inn&&P.inside===DMSW.inn.in){tell('recovery',['That\'s you at the Rondine in Portamare, room '+P.room+'. Your bike\'s in the bays by the road'+(bikeLoaded()?', and your parcel\'s still on it.':'.')]);return;}tell('recovery',['Back at '+(homeNick()||'the Lantern')+'. Your bike\'s outside'+(bikeLoaded()?', and your parcel\'s still on it.':'.')]);});}
-function ringRecovery(){PALS.recovery.sub=resName();setPhone(true);openApp('msg');MSG.view='recovery';MSG.un.recovery=0;MSG.dirty=true;if(!MSG.th.recovery.length)tell('recovery',[resName()+'. What do you need?']);}
+function ringRecovery(){PALS.recovery.sub=resName();setPhone(true);MSG.direct=1;openApp('msg');MSG.view='recovery';MSG.un.recovery=0;MSG.dirty=true;if(!MSG.th.recovery.length)tell('recovery',[resName()+'. What do you need?']);}
 
 /* ---- the first shift ---- */
 /* where you've woken up for it: js/creator.js can start you abroad. The depot is the one nearest your hotel */
@@ -152,5 +152,5 @@ function drawChat(){
 }
 $('phW').addEventListener('click',e=>{const t=e.target.closest('[data-pal]');if(t){MSG.view=t.dataset.pal;MSG.dirty=true;return;}const r=e.target.closest('[data-rep]');if(r)reply(+r.dataset.rep);});
 $('phone').addEventListener('click',()=>{if(!phoneOpen&&started&&!paused)setPhone(true);});
-addEventListener('keydown',e=>{if(!(e.target&&e.target.tagName==='INPUT')&&!e.repeat&&started&&!paused&&!boardOpen&&phoneOpen&&phApp==='msg'&&/^[1-6]$/.test(e.key))reply(+e.key-1);});
+addEventListener('keydown',e=>{if(!(e.target&&e.target.tagName==='INPUT')&&!(typeof mlOn==='function'&&mlOn())&&!e.repeat&&started&&!paused&&!boardOpen&&phoneOpen&&phApp==='msg'&&/^[1-6]$/.test(e.key))reply(+e.key-1);});
 $('toHotel').onclick=()=>{setPause(false);if(boardOpen)closeBoard();blackout(()=>toHotel());tryLock();};

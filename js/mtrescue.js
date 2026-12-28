@@ -234,9 +234,9 @@ BRUNO.duty=function(dt,live){const S=mrShift(),b=BRUNO;if(!S){if(b.on){b.on=fals
   tx=px;tz=pz;let nose=0;MR.scent=0;
   if(T&&T.k<3){const dx=T.p.x-px,dz=T.p.z-pz,d=Math.hypot(dx,dz);
     if(C.st===0&&d<(T.k===2?26:95)&&(T.k===2||L.foot)){/* he's got it: out in front, nose down, casting from side to side, and he waits for you */
-      MR.scent=1;const q=Math.min(d,11),w=Math.sin(FX.time.value*.8)*Math.min(5,d*.12);tx=px+dx/d*q-dz/d*w;tz=pz+dz/d*q+dx/d*w;stop=.5;nose=1;vmax=Math.max(6,vmax*.8);if(Math.hypot(b.x-px,b.z-pz)>15){tx=b.x;tz=b.z;face=[px,pz];nose=0;}
+      MR.scent=1;const q=Math.min(d,11),w=Math.sin(FX.time.value*.8)*Math.min(5,d*.12);tx=px+dx/d*q-dz/d*w;tz=pz+dz/d*q+dx/d*w;stop=.5;nose=1;vmax=Math.max(6,vmax*.8);const my=Math.hypot(b.x-px,b.z-pz),far=my>15;if(far){nose=0;/* out in front, he waits. Left behind with the other one of you, he comes */if(Math.hypot(b.x-T.p.x,b.z-T.p.z)<d+3){tx=b.x;tz=b.z;face=[px,pz];}else{tx=px;tz=pz;stop=1.7;vmax=15;MR.scent=0;}}
       if(Math.hypot(b.x-T.p.x,b.z-T.p.z)<4){tx=T.p.x-Math.cos(T.p.yaw)*1.15;tz=T.p.z+Math.sin(T.p.yaw)*1.15;nose=0;}
-      if(live&&(MR.bk=(MR.bk||2)-dt)<0){MR.bk=d<16?1.6:5+Math.random()*3;sfxAt('dog-bark',d<16?1.2:.7,b.x,b.y+.6,b.z,1);}}
+      if(live&&!far&&(MR.bk=(MR.bk||2)-dt)<0){MR.bk=d<16?1.6:5+Math.random()*3;sfxAt('dog-bark',d<16?1.2:.7,b.x,b.y+.6,b.z,1);}}
     else if(C.st>0&&C.st<3&&d<60){tx=T.p.x-Math.cos(T.p.yaw)*1.05;tz=T.p.z+Math.sin(T.p.yaw)*1.05;stop=.25;face=[T.p.x,T.p.z];
       /* round behind them, not over the top of whoever's kneeling there */
       const c=Math.cos(T.p.yaw),s=Math.sin(T.p.yaw),ex=b.x-T.p.x,ez=b.z-T.p.z,a=ex*c-ez*s,q=ex*s+ez*c;const h=Math.atan2(q,a);if(Math.abs(h)<2.45&&Math.hypot(ex,ez)<6){const w=h+(h<-.6?-.8:.8),x=Math.cos(w)*1.9,z=Math.sin(w)*1.9;tx=T.p.x+x*c+z*s;tz=T.p.z-x*s+z*c;stop=.1;face=null;}}}
@@ -340,19 +340,22 @@ function mrFinish(){const S=mrOn(),C=MR.C,T=mrT();if(!S||!C||!T||C.st===4)return
   if(C.hold===S.slot||C.brk===S.slot)Object.assign(SKT,MR_SKT);if(SHF.work)leaveWork();MR.onF=false;mrTouch({st:4,hold:-1,brk:-1});shiftDone(C.i,q,12+q*.34,q>=90?9:q>=78?6:q>=60?3:0);MR.last={q,t,cup:C.cup};
   toast(starTxt(q)+'  '+T.c.w,T.c.by);sfx('delivery-done',.6);AMB.later.push([3.6,()=>{if(mrOn())mrSay('Hedda',q>=88?pick(['"Beautiful. I have written it in the book, in pen."','"That is how it is done. Bruno agrees."']):q>=70?pick(['"Good. Warm, dry, complaining. All good signs."','"Nicely done."']):K.sledge&&C.cup<.3?'"Alive and well. A little shaken. The cocoa did not make it."':'"They are in, and that is what counts."');}]);mrBoard();}
 /* the first thing that E would do, whatever else is about. null: nothing of ours */
+/* stood by a sledge that isn't for now: why not, rather than nothing at all. E still does whatever it would have done */
+function mrIdle(){if(!P.foot||P.inside||SK.lift||SHF.work)return null;const q=MR.sl.find(q=>q.g.visible&&Math.hypot(q.x-FT.x,q.z-FT.z)<2.4);if(!q||SK.on&&SK.v>2)return null;const S=mrOn(),C=MR.C,T=mrT(),f=()=>{skiUse();};if(!S)return['The rescue sledge. Talk to Hedda at the hut at the bottom to go on duty',f];if(!C||!T||C.st===4)return['Nobody needs the sledge just now. The next call comes over the radio',f];
+  if(!MRK(T).sledge)return[T.c.w+' doesn\'t need a sledge. Follow the arrow at the top of the screen',f];if(q!==mrSl(T))return['For '+T.c.w+' it\'s the other sledge, '+(T.k===0?'at the top of the lift':'outside Hedda\'s hut'),f];return null;}
 function mrTop1(){const S=mrOn(),W=SHF.work,[lx,lz]=MRP.L(bodyX(),bodyZ());
-  const desk=P.foot&&!P.inside&&!SK.lift&&Math.hypot(lx-1.6,lz-.4)<2.1&&(!SK.on||SK.v<1.5)?['E: '+(S?'A word with Hedda':'Talk to Hedda'),mrMenu]:null;if(!S)return desk;
-  const C=MR.C,T=mrT();if(!C||!T||C.st===4||S.res.has(C.i))return desk;const p=T.p,K=MRK(T),me=S.slot,d=Math.hypot(p.x-bodyX(),p.z-bodyZ()),slow=!SK.on||SK.v<2.2;
+  const desk=P.foot&&!P.inside&&!SK.lift&&Math.hypot(lx-1.6,lz-.4)<2.1&&(!SK.on||SK.v<1.5)?['E: '+(S?'A word with Hedda':'Talk to Hedda'),mrMenu]:null;if(!S)return desk||mrIdle();
+  const C=MR.C,T=mrT();if(!C||!T||C.st===4||S.res.has(C.i))return desk||mrIdle();const p=T.p,K=MRK(T),me=S.slot,d=Math.hypot(p.x-bodyX(),p.z-bodyZ()),slow=!SK.on||SK.v<2.2;
   if(W&&W.id==='R')return[mrHint(T,W),()=>{if(W.t<.25)return;if(!mrDo(T)[C.s]){leaveWork();mrDone(T);}else leaveWork();}];
   if(SK.lift||P.inside)return null;
-  if(!P.foot)return null;if(T.k===3)return mrChairTop(T,C)||desk;if(T.k===4)return mrGoatTop(T,C)||desk;
+  if(!P.foot)return null;if(T.k===3)return mrChairTop(T,C)||desk||mrIdle();if(T.k===4)return mrGoatTop(T,C)||desk||mrIdle();
   const s=mrSl(T),f=[-Math.sin(s.yaw),-Math.cos(s.yaw)],dr=Math.hypot(s.x-f[0]*1.5-FT.x,s.z-f[1]*1.5-FT.z),df=Math.hypot(s.x+f[0]*1.9-FT.x,s.z+f[1]*1.9-FT.z);
   if(C.brk===me)return['Hold S: Brake  ·  E: Let go of the front',()=>mrLetGo()];
   if(C.hold===me){const v=SK.on?SK.v:0;if(C.st===3&&Math.hypot(lx,lz+MRP.hd+2)<7)return v<3.5?['E: Hand '+T.c.w+' over to Hedda',mrFinish]:['Slow down now',()=>{}];
     if(C.st===2&&Math.hypot(s.x-p.x,s.z-p.z)<4.2&&v<1.5)return['E: Lift '+T.c.w+' on to the sledge',mrLoad];return v<1.2&&(SK.on||(MR.pv||0)<.35)?['E: Let go of the sledge',()=>mrLetGo()]:null;}
   if(C.st===1&&d<2.6&&slow){const m=myCrew().find(m=>m.s.hands&&m.s.hands.id==='R');return m?[m.name+' is seeing to '+T.c.w,()=>{}]:['E: See to '+T.c.w,()=>mrStart(T)];}
   if(C.st===2&&K.sledge&&d<3){const n=Math.hypot(s.x-p.x,s.z-p.z)<4.2;return n?['E: Lift '+T.c.w+' on to the sledge',mrLoad]:['Bring the sledge alongside',()=>{}];}
-  if(K.sledge&&slow){if(C.hold<0&&dr<1.5)return['E: Take the sledge',()=>{if(SK.on&&SK.run)runOver();mrSkis(T,s);mrTouch({hold:me});MR.nice=0;MR.dry=0;mrTold(T);sfx('step-wood',.5);}];if(C.hold>=0&&C.brk<0&&df<1.9)return['E: Take the front, and be the brake',()=>{mrSkis(T,s);MR.onF=true;MR.brake=0;C.brk=me;shiftDirty();sfx('step-wood',.5);}];}
+  if(K.sledge&&slow){if(C.hold<0&&(dr<2||Math.hypot(s.x-FT.x,s.z-FT.z)<2.1))return['E: Take the sledge',()=>{if(SK.on&&SK.run)runOver();mrSkis(T,s);mrTouch({hold:me});MR.nice=0;MR.dry=0;mrTold(T);sfx('step-wood',.5);}];if(C.hold>=0&&C.brk<0&&df<1.9)return['E: Take the front, and be the brake',()=>{mrSkis(T,s);MR.onF=true;MR.brake=0;C.brk=me;shiftDirty();sfx('step-wood',.5);}];}
   return desk;}
 /* off the piste it's a job for skis: they go on as you take hold */
 function mrSkis(T,s){if(T.k||SK.on||SK.kit<0||!P.foot)return;FT.yaw=s.yaw;FT.pitch=0;skiOn();}
@@ -386,7 +389,7 @@ function mrTick(dt,live){const S=mrShift(),me=mrOn();MR.t+=dt;MR.sayT=(MR.sayT||
   if(!me||!live)return;
   if(S.res.has(C.i)&&C.st<4){C.st=4;C.hold=C.brk=-1;}if(C.st===4)return;
   /* Bruno, or you, right on top of them: found */
-  if(C.st===0&&T.k<3){const d=Math.hypot(T.p.x-bodyX(),T.p.z-bodyZ()),v=P.foot?SK.on?SK.v:0:P.v;if(d<(T.k===2?7:8)&&v<9){mrTouch({st:1});sfxAt('dog-bark',1.2,BRUNO.x,BRUNO.y+.6,BRUNO.z);mrSay(T.c.w,T.c.hi);if(T.k<2)setWay({...T.way,x:T.p.x,z:T.p.z,name:T.c.w});}
+  if(C.st===0&&T.k<3){const d=Math.hypot(T.p.x-bodyX(),T.p.z-bodyZ()),v=P.foot?SK.on?SK.v:0:P.v;if(d<(T.k===2?7:8)&&v<9){mrTouch({st:1});if(Math.hypot(BRUNO.x-T.p.x,BRUNO.z-T.p.z)<30)sfxAt('dog-bark',1.2,BRUNO.x,BRUNO.y+.6,BRUNO.z);mrSay(T.c.w,T.c.hi);if(T.k<2)setWay({...T.way,x:T.p.x,z:T.p.z,name:T.c.w});}
     if((MR.wh=(MR.wh||4)-dt)<0){MR.wh=11;if(d<190&&T.k<2)mrWhistle(T.p.x,T.p.y+1,T.p.z);}}
   if(T.k===3&&iLead()&&C.st<4){if(C.k<0){let b=-1,be=1e9;for(let k=0;k<LFT.N;k++){if(LFT.taken(k))continue;const e=LFT.eta(k,MRL.q[0]-9);if(e>38&&e<be){be=e;b=k;}}mrTouch({k:b});}
     /* he goes past whether you say anything or not */
@@ -402,7 +405,7 @@ function mrLate(dt,live){const S=mrShift(),C=MR.C,T=mrT(),on=!!(S&&C&&T);const f
   const other=MR.sl[T.k===0?0:1];if(MRK(T).sledge&&C.st<4)mrSledge(T,C,dt,live);else other.x=other.home[0];for(const s of MR.sl){if(s===mrSl(T)&&MRK(T).sledge&&C.st<4){s.g.visible=true;s.lx=undefined;continue;}s.x=s.home[0];s.z=s.home[1];s.yaw=s.home[2];s.held=false;if(s.lx!==s.x){s.lx=s.x;mrLay(s);}s.mug.set(.9);s.b.visible=false;s.g.visible=Math.hypot(s.x-bodyX(),s.z-bodyZ())<340;}
   mrHandsOff();mrDraw(T,C,dt);if(T.k===4)mrGoatTick(T,C,dt,live);else{const[a,b]=MRPEN.at(-.6,.9);mrGoat.x=a;mrGoat.z=b;mrGoat.y=skiY(a,b);mrGoat.yaw=MRPEN.yaw+Math.PI;mrGoat.v=mrGoat.tn=mrGoat.hop=0;mrGoat.gz=.8;mrGoat.set=1;}mrGoatDraw(Math.hypot(mrGoat.x-bodyX(),mrGoat.z-bodyZ())<260,dt);
   /* the light on your helmet, once it's getting dark: at the snow you're looking at */
-  const n=FX.night.value;if(mrOn()&&P.foot&&!P.inside&&n>.3&&!(SK.lamp&&_sll>.45)){MR.lamp=true;hl.intensity=.95*n;hl.distance=60;hl.angle=.60;hl.position.set(0,.05,-.1);hlT.position.set(0,SHF.work?-5.5:-1.2,-14);FX.hlI.value=.8*n;FX.hlL.value=20;}else if(MR.lamp){MR.lamp=false;if(!SK.lamp){hl.angle=.38;hl.position.set(0,-.8,-1);hlT.position.set(0,-1.6,-40);}}}
+  const n=FX.night.value;if(mrOn()&&P.foot&&!P.inside&&n>.3&&!(_sll>.45)){MR.lamp=true;hl.intensity=.95*n;hl.distance=60;hl.angle=.60;hl.position.set(0,.05,-.1);hlT.position.set(0,SHF.work?-5.5:-1.2,-14);FX.hlI.value=.8*n;FX.hlL.value=20;}else if(MR.lamp){MR.lamp=false;if(!SK.lamp){hl.angle=.38;hl.position.set(0,-.8,-1);hlT.position.set(0,-1.6,-40);}}}
 
 /* ================= the job ================= */
 PLK.rescue={name:'Mountain rescue',near:'Rescue post',col:'#c4281e',fg:'#fff',pri:4.8};PLG.rescue={f:'M9.400 4h5.200v5.400H20v5.200h-5.400V20H9.400v-5.400H4V9.400h5.400z'};NEAR_ORDER.push('rescue');
