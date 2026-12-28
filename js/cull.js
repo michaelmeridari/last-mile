@@ -95,9 +95,10 @@ function nearKids(all,k,rear){const L=SEE.kids;L.length=0;SEE.n++;let left=6;for
    const e=c.matrixWorld.elements,all=scene.children,main=c===camera;SEE.all=all;if(c.parent)c.updateWorldMatrix(true,false);SEE.x=e[12];SEE.y=e[13];SEE.z=e[14];const zoom=Math.tan(Math.min(c.fov||72,90)*.00872665)/.7265;SEE.main=main;SEE.k=(main?.0022:.006)*zoom;if(main){SEE.yaw=Math.atan2(-e[8],-e[10]);const T=Math.tan((c.fov||72)*.00872665),q=Math.sqrt(1-e[9]*e[9])-Math.abs(e[9])*T;/* how far round the corners of the screen reach: further, the more you look up or down */SEE.half=q<.25?3:Math.atan(T*(c.aspect||1.8)/q);}SEE.far=scene.fog?scene.fog.far*1.02:1e9;
    try{scene.children=nearKids(all,SEE.k*1.4,c===rearCam);R.call(renderer,s,c);}finally{scene.children=all;SEE.k=0;viewBack();}};}
 /* the same sums three.js does, but only for what's changed. What's hidden is looked at every fourth time, for the sake of anything that asks where it is */
-{const base=THREE.Object3D.prototype.updateMatrixWorld;let N=0;
+{const base=THREE.Object3D.prototype.updateMatrixWorld,own=THREE.Object3D.prototype.updateMatrix;let N=0;
  const go=(o,f)=>{if(o.updateMatrixWorld!==base){o.updateMatrixWorld(f);return;}
-   if(o.matrixAutoUpdate){const p=o.position,q=o.quaternion,s=o.scale,c=o._mc;
+   /* somebody's neck, say, that works out where it goes when it's asked (courier.js): ask it every time */if(o.updateMatrix!==own){if(o.matrixAutoUpdate)o.updateMatrix();}
+   else if(o.matrixAutoUpdate){const p=o.position,q=o.quaternion,s=o.scale,c=o._mc;
      if(!c){o._mc=[p.x,p.y,p.z,q._x,q._y,q._z,q._w,s.x,s.y,s.z];o.updateMatrix();}
      else if(c[0]!==p.x||c[1]!==p.y||c[2]!==p.z||c[3]!==q._x||c[4]!==q._y||c[5]!==q._z||c[6]!==q._w||c[7]!==s.x||c[8]!==s.y||c[9]!==s.z){c[0]=p.x;c[1]=p.y;c[2]=p.z;c[3]=q._x;c[4]=q._y;c[5]=q._z;c[6]=q._w;c[7]=s.x;c[8]=s.y;c[9]=s.z;o.updateMatrix();}}
    if(o.matrixWorldNeedsUpdate||f){o.matrixWorld.multiplyMatrices(o.parent.matrixWorld,o.matrix);o.matrixWorldNeedsUpdate=false;f=true;}
