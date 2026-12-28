@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </style>
 <script>
 /* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
-(function(){var o=document.getElementById('loadOv'),n=0,tot=217,p=0,done=false;
+(function(){var o=document.getElementById('loadOv'),n=0,tot=218,p=0,done=false;
 window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
 document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done&&document.getElementById('ldTxt'))document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
@@ -238,8 +238,8 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 #coopSex{display:flex;gap:8px}#coopSex button{min-height:36px;min-width:84px;border:2px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(0,0,0,.35);color:#fff;font:700 14px Rubik,sans-serif;cursor:pointer}#coopSex button.on{border-color:#fff;box-shadow:0 0 0 2px #ffb347;background:rgba(255,179,71,.22)}#coopSex button:focus-visible{outline:2px solid #ffb347;outline-offset:2px}
 .vol{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;margin:10px 0;text-align:left;font-weight:700}
 .vol input{width:100%;accent-color:#ffb347;height:28px}
-#gfxBtns button{flex:1;min-height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font:700 14px Rubik,sans-serif;cursor:pointer}
-#gfxBtns button.on{background:#ffb347;color:#1b1230}
+#gfxBtns button,#spdBtn{flex:1;min-height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font:700 14px Rubik,sans-serif;cursor:pointer}
+#gfxBtns button.on,#spdBtn.on{background:#ffb347;color:#1b1230}
 #startOv{place-items:center start;padding:28px clamp(22px,7vw,110px);background:linear-gradient(90deg,rgba(13,10,34,.94),rgba(13,10,34,.90));transition:background 1s}
 #startOv::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 74% 45%,#3a2f68,#120f26 72%);z-index:-1;transition:opacity 1.4s}
 #startOv.ready{background:linear-gradient(90deg,rgba(13,10,34,.90),rgba(13,10,34,.66) 34%,rgba(13,10,34,0) 66%)}#startOv.ready::before{opacity:0}
@@ -256,6 +256,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <div class="vol"><label for="vBob">Head bob</label><input type="range" id="vBob" min="0" max="100"><span id="vBobN"></span></div>
 <div class="vol"><span>Speeds in</span><div class="un" style="grid-column:span 2"><button type="button" data-unit="kmh">km/h</button><button type="button" data-unit="mph">mph</button></div></div>
 <div class="vol"><span>Graphics</span><div id="gfxBtns" style="display:flex;gap:6px;grid-column:span 2"><button data-q="0">Low</button><button data-q="1">Medium</button><button data-q="2">High</button></div></div>
+<div class="vol"><span>Speed</span><div style="display:flex;grid-column:span 2"><button id="spdBtn">Show it in the corner</button></div></div>
 <div id="credits" style="font-size:11px;opacity:.55;margin-top:10px;text-align:center"></div>
 <p style="margin:14px 0 4px"><button type="button" class="lnk" id="fullB">Full screen: off</button></p>
 <p style="margin:10px 0 4px"><button type="button" class="lnk" id="keysB">Controls</button></p>
@@ -277,6 +278,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="js/core.js"></script>
+<script src="js/cull.js"></script>
 <script src="js/keys.js"></script>
 <script src="js/geo.js"></script>
 <script src="js/fire.js"></script>

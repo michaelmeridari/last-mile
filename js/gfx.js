@@ -25,6 +25,7 @@ function gfxApply(){
   document.querySelectorAll('#gfxBtns button').forEach(b=>b.classList.toggle('on',+b.dataset.q===GFX.q));
 }
 document.querySelectorAll('#gfxBtns button').forEach(b=>b.onclick=()=>{GFX.q=+b.dataset.q;try{localStorage.setItem('lm-gfx',GFX.q);}catch(_){}gfxApply();});
+document.getElementById('spdBtn').onclick=()=>spdShow(!SPD.on);
 /* ---- shaders made ready before they're needed ----
    The first time something with a new sort of surface comes into view its shader has to be compiled, and the game stands still for it: a small
    stutter at every border, station and tunnel. So whatever's in the scene, seen or not, is walked through a little at a time, and each new

@@ -27,8 +27,11 @@ const armOf=(S,e,dir)=>S.arms.find(a=>a.e===e&&a.dir===dir);
   P_.forEach((p,i)=>{o.position.set(p.x,p.y,p.z);o.rotation.set(0,p.yaw,0);o.updateMatrix();post.setMatrixAt(i,o.matrix);for(let k=0;k<3;k++)lamp.setMatrixAt(i*3+k,o.matrix.clone().multiply(new THREE.Matrix4().makeTranslation(0,2.42+k*.3,.13)));addCirc(p.x,p.z,.12);});
   const C=[[0x22e06a,0x0b2a17],[0xffb028,0x33230a],[0xff3a2a,0x350d0a]].map(q=>q.map(c=>new THREE.Color(c)));
   for(let i=0;i<P_.length*3;i++)lamp.setColorAt(i,C[0][1]);scene.add(post,lamp);
-  let last='';
-  SIGS.paint=()=>{const k=SIGS.map(S=>sigPhase(S,0)+''+sigPhase(S,1)).join('');if(k===last)return;last=k;P_.forEach((p,i)=>{const h=sigPhase(p.a.S,p.a.grp),on=[h===2,h===3||h===1,h<2];for(let q=0;q<3;q++)lamp.setColorAt(i*3+q,C[q][on[q]?0:1]);});lamp.instanceColor.needsUpdate=true;};
+  /* only the ones within a mile, or every set of lights in every country is drawn all the time */
+  let last='',N_=P_,ax=1e9,az=1e9;const pm=post.instanceMatrix.array.slice(),lm=lamp.instanceMatrix.array.slice();
+  const near=()=>{const x=bodyX(),z=bodyZ();if(Math.hypot(x-ax,z-az)<150)return;ax=x;az=z;last='';N_=[];let far=0;const O=P_.map((p,i)=>[Math.hypot(p.x-x,p.z-z),p,i]).filter(q=>q[0]<1750).sort((a,b)=>a[0]-b[0]);O.forEach(([d,p,i])=>{if(d<600)far++;const n=N_.length;post.instanceMatrix.array.set(pm.subarray(i*16,i*16+16),n*16);lamp.instanceMatrix.array.set(lm.subarray(i*48,i*48+48),n*48);N_.push(p);});
+    post.count=far;/* the post's a thread from further off than that; the light isn't */lamp.count=N_.length*3;post.visible=far>0;lamp.visible=N_.length>0;post.instanceMatrix.needsUpdate=lamp.instanceMatrix.needsUpdate=true;};
+  SIGS.paint=()=>{near();const k=SIGS.map(S=>sigPhase(S,0)+''+sigPhase(S,1)).join('');if(k===last)return;last=k;N_.forEach((p,i)=>{const h=sigPhase(p.a.S,p.a.grp),on=[h===2,h===3||h===1,h<2];for(let q=0;q<3;q++)lamp.setColorAt(i*3+q,C[q][on[q]?0:1]);});lamp.instanceColor.needsUpdate=true;};
   /* solid white stop lines on your side of the road */
   const l=new GB(),W=new THREE.Color(.88,.88,.85);for(const S of SIGS)for(const a of S.arms){const at=(f,s)=>[a.x+a.tx*f+a.tz*s,a.y+.055,a.z+a.tz*f-a.tx*s],h=a.e.r.half-.4;l.quad(at(-.35,.1),at(-.35,h),at(0,h),at(0,.1),W);l.quad(at(-.35,h),at(-.35,.1),at(0,.1),at(0,h),W);}
   const m=new THREE.Mesh(l.build(),new THREE.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-40}));m.frustumCulled=false;scene.add(m);

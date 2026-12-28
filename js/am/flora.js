@@ -133,7 +133,7 @@ const grassMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0
     float d=distance((modelMatrix*vec4(o,1.)).xyz,cameraPosition);transformed*=smoothstep(${GRAD}.,${GRAD-16}.,d);}`});
 const tuftG=(()=>{const p=new GB(),r=mulberry(8);for(let k=0;k<9;k++){const a=k*.7+r(),q=.05+r()*.2,h=.65+r()*.45,x=Math.cos(a)*q,z=Math.sin(a)*q,lx=Math.cos(a)*(.12+r()*.18),lz=Math.sin(a)*(.12+r()*.18),w=.02,wx=-Math.sin(a)*w,wz=Math.cos(a)*w;
     const A=new THREE.Color(.8,.8,.76),B=new THREE.Color(1.22,1.2,1.05),b=p.k;p.v(x-wx,-.08,z-wz,0,1,0,A);p.v(x+wx,-.08,z+wz,0,1,0,A);p.v(x+lx,h,z+lz,0,1,0,B);p.i.push(b,b+1,b+2);}return p.build();})();
-const grassIM=new THREE.InstancedMesh(tuftG,grassMat,GCN*GCN*GPER);grassIM.frustumCulled=false;grassIM.count=GCN*GCN*GPER;grassIM.setColorAt(0,new THREE.Color(1,1,1));scene.add(grassIM);
+const grassIM=new THREE.InstancedMesh(tuftG,grassMat,GCN*GCN*GPER);grassIM.frustumCulled=false;grassIM.userData.norear=true;grassIM.count=GCN*GCN*GPER;grassIM.setColorAt(0,new THREE.Color(1,1,1));scene.add(grassIM);
 {const z=new THREE.Matrix4().makeScale(0,0,0);for(let i=0;i<grassIM.count;i++)grassIM.setMatrixAt(i,z);}
 const grassCells=new Array(GCN*GCN).fill(null);
 /* only the patches that changed are sent to the graphics card: the whole field is 1.6 MB. lo..hi: which ones it hasn't had yet; all: everything */

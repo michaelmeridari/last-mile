@@ -8,7 +8,7 @@ const tmpV=new THREE.Vector3();
 /* t: how long the last frame really took. The world gives up at a twentieth of a second and runs slow; the little games don't. at: when the world was last drawn */
 const FRAW={t:0,at:0};
 function frame(now){
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame);const f0=performance.now();
   let dt=clamp((now-last)/1000,0,.05);const rdt=dt;FRAW.t=clamp((now-last)/1000,0,.25);last=now;
   updateLands(!started);      /* js/lands.js: whatever's wanted where you are now is there before anything looks for it */
   if(!started||paused||boardOpen||LWT.on)dt=boardOpen&&!LWT.on?dt:0;
@@ -219,6 +219,6 @@ function frame(now){
   cullTileExtras(camera);
   /* nose to the laptop there's nothing else to see: the room behind it is drawn four times a second, and the rest goes to what's on the screen */
   if(LT.up&&LT.k>.985&&now-FRAW.at<250)return;FRAW.at=now;
-  renderFrame(night);
+  renderFrame(night);spdTick(f0,FRAW.t);
 }
 requestAnimationFrame(frame);
