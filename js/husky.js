@@ -17,7 +17,7 @@ const DOGBUILD={
   terrier:{size:.70,leg:.88,body:.96,girth:.98,ruff:.98,nose:.92,ear:.45,fur:.030,tail:'curl',bush:.7},
   staffy:{size:.84,leg:.90,body:.98,girth:1.16,ruff:.92,nose:.74,ear:.30,fur:.005,tail:'whip',bush:.5},
   shepherd:{size:1.06,leg:1,body:1.05,girth:.98,ruff:1,nose:1.1,ear:1.12,fur:.022,tail:'sabre',bush:1},
-  bankhar:{size:1.24,leg:.98,body:1.04,girth:1.20,ruff:1.34,nose:.94,ear:.10,fur:.046,tail:'curl',bush:1.25}};
+  bankhar:{size:1.24,leg:.98,body:1.04,girth:1.20,ruff:1.34,nose:.94,ear:.45,earK:2.5,fur:.046,tail:'curl',bush:1.25}};
 /* ---- coats. top: the saddle, mid: where it meets the pale, low: chest, legs and face. mask: how much of the face is dark (0 to 1) */
 const DOGCOATS={
   black:{top:[.075,.075,.085],mid:[.24,.235,.24],low:[.80,.80,.79],mask:.62},
@@ -144,7 +144,7 @@ function dogGeo(bk,ck,eyes,seed,lo){const id=[bk,ck,eyes,seed,lo?1:0].join();let
     solid(sph(6,5),M4([p[0]+D.x*.0139+.0026,p[1]+D.y*.0139+.0054,p[2]+D.z*.0139],[.0025,.0025,.0016]),'head',[1.5,1.5,1.5],-1);
     solid(new THREE.SphereGeometry(1,lo?8:16,lo?4:8,0,Math.PI*2,0,Math.PI*.62),M4(p,[.0165,.0165,.0165]),'lid'+k,q=>paint('head',q[0],q[1]+.006,q[2],0,0,-1).multiplyScalar(q[1]<p[1]-.001?.22:.80),0);
     /* the ears: a cupped triangle with thickness, hair at the edges and a pale lining */
-    const E=B.ear,e=J['ear'+k],hh=.102*(E>0?Math.max(.8,E):.95),ww=.0440*(E>.9?1:E<.05?1.15:1),NU=lo?4:8,NV=lo?3:7,lin=new THREE.Color(.62,.50,.46).multiply(new THREE.Color(K.low[0]+.15,K.low[1]+.15,K.low[2]+.15));
+    const E=B.ear,e=J['ear'+k],hh=.102*(E>0?Math.max(.8,E):.95)*(B.earK||1),ww=.0440*(E>.9?1:E<.05?1.15:1)*(B.earK?1+(B.earK-1)*.55:1),NU=lo?4:8,NV=lo?3:7,lin=new THREE.Color(.62,.50,.46).multiply(new THREE.Color(K.low[0]+.15,K.low[1]+.15,K.low[2]+.15));
     const lay=o=>{const k0=P_.length/3;for(let v=0;v<=NV;v++)for(let u=0;u<=NU;u++){const a=v/NV,b=u/NU*2-1,wd=ww*Math.pow(1-a,.62)*(1+.35*a*(1-a)),fold=E>=.9?0:Math.max(0,a-(E>.4?.52:E>.1?.36:.10));
           let x=e[0]+b*wd+s*a*.010,y=e[1]-.014+a*hh,z=e[2]+.006+(b*b*.020-.010)*(1-a*.7)+a*.004;
           /* a tip, or a whole ear, that hangs forwards or down */

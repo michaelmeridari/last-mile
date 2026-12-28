@@ -189,6 +189,11 @@ function flPose(c){const S=c.sho,P1=c.pole||(c.pole=_V(0,0,0)),t=FX.time.value,u
     for(const i of cam&&!me?[0,1]:[1]){const s=i?1:-1;me?c.wr[i].set(X+(cam?.072:.034),Y-(cam?.012:fl?.115:.085),Z+(cam?.100:.085)):c.wr[i].set(X+s*(cam?.077:.034),Y-(cam?.080:fl?.145:.128),Z+(cam?.012:.022));P1.set(s*(cam?.75:.55),-1,.10);c.mitt[i].visible=true;courierArm(c,i,bend(S[i],c.wr[i],ARM[0],ARM[1],P1,c.j));
       /* the palm towards it */_fpY.subVectors(c.wr[i],c.j).normalize();_flV.set(-s,.15,me?.2:-.25);_flV.addScaledVector(_fpY,-_flV.dot(_fpY)).normalize();_flV.multiplyScalar(-s);_fpY.negate();_fpX.crossVectors(_flV,_fpY);c.mitt[i].quaternion.setFromRotationMatrix(_fpM.makeBasis(_flV,_fpY,_fpX));}
     if(c.head)c.head.rotation.set(me?-.03:0,me?-.30:0,0);return;}
+  if(c.flN!==19){/* just looking at it: held in front of them, its foot towards their chest and its screen tipped up at their face. The thing first again, then the hand round it */
+    const G=c.flG,cam=c.flN===99,fl=c.flN>1&&!cam,X=mx+(cam?0:.05),Y=my-(cam?.20:.17)+w,Z=mz-(cam?.30:.34);G.position.set(X,Y,Z);G.rotation.set(cam?-.55:-.80,0,0);
+    for(const i of cam?[0,1]:[1]){const s=i?1:-1;c.wr[i].set(X+s*(cam?.085:.042),Y-(cam?.075:fl?.112:.100),Z+(cam?.070:.092));P1.set(s*.70,-.95,.20);c.mitt[i].visible=true;courierArm(c,i,bend(S[i],c.wr[i],ARM[0],ARM[1],P1,c.j));
+      _fpY.set(-s*.18,.62,-.76).normalize();/* the palm up against the back of it */_flV.set(-s*.30,.72,.62);_flV.addScaledVector(_fpY,-_flV.dot(_fpY)).normalize();_flV.multiplyScalar(-s);_fpY.negate();_fpX.crossVectors(_flV,_fpY);c.mitt[i].quaternion.setFromRotationMatrix(_fpM.makeBasis(_flV,_fpY,_fpX));}
+    if(c.head)c.head.rotation.set(-.30,-.04+.03*Math.sin(t*.4),0);return;}
   c.wr[1].set(mx+.105,my-.165+w,mz-.245);P1.set(.75,-.7,.25);c.mitt[1].visible=true;courierArm(c,1,bend(S[1],c.wr[1],ARM[0],ARM[1],P1,c.j));if(!up&&c.head)c.head.rotation.set(-.30,-.10+.03*Math.sin(t*.4),0);
   /* lying along the palm, screen towards their face */
   const G=c.flG,flip=c.flN>1&&c.flN!==19;mittPalm(c,1,up?2.0:1.6);const q=c.mitt[1].quaternion;_fpY.set(0,-1,0).applyQuaternion(q);_flV.set(-1,0,0).applyQuaternion(q);_fpX.crossVectors(_fpY,_flV);

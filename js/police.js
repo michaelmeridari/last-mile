@@ -14,7 +14,7 @@ function makePatrol(k){const q=makePolCar(k),l=q.D.look;
   /* the officer: BODY.police in people.js has the hi-vis jacket, the radio and the cap */
   q.o=crowd(BODY.police,pplMat,1);scene.add(q.g,q.o);return Object.assign(q,{ph:0,look:{kind:'police',top:l.top,leg:l.leg,hair:l.hair,skin:l.skin,size:1.03,phase:0}});}
 function drawPatrol(q,s,dt){const D=q.D,sit=!!(D.seat&&s&&!s.out);q.g.visible=!!s;q.o.visible=!!(s&&(s.out||sit));if(!s)return;const v=dt>0&&q.px!==undefined?Math.min(70,Math.hypot(s.x-q.px,s.z-q.pz)/dt):0;q.px=s.x;q.pz=s.z;
-  q.g.position.set(s.x,s.y,s.z);q.g.rotation.set(0,s.yaw,0);q.st=wheelTurn(q,s.yaw,v,D.wb,dt);q.ax.forEach((a,i)=>rollAxle(a,v*dt/D.r,i?0:q.st));
+  q.g.position.set(s.x,s.y,s.z);{/* it lies as the ground does under its wheels */const c=Math.cos(s.yaw),n=Math.sin(s.yaw),w=D.wid?D.wid/2-.15:.8,L=D.wb/2,h=(u,v)=>surfaceH(s.x+u*c+v*n,s.z-u*n+v*c,s.y+.6),F=(h(-w,-L)+h(w,-L))/2,B=(h(-w,L)+h(w,L))/2,R=(h(w,-L)+h(w,L))/2,l=(h(-w,-L)+h(-w,L))/2,k=q.pt===undefined||dt<=0?1:1-Math.exp(-dt*7),lim=(a,m)=>clamp(a,-m,m);q.pt=lerp(q.pt||0,lim(Math.atan2(F-B,D.wb),.4),k);q.rl=lerp(q.rl||0,lim(Math.atan2(R-l,w*2),.3),k);q.g.rotation.order='YXZ';q.g.rotation.set(q.pt,s.yaw,q.rl);if(Math.abs((F+B)/2-s.y)<1)q.g.position.y=lerp(s.y,(F+B)/2,.8);}q.st=wheelTurn(q,s.yaw,v,D.wb,dt);q.ax.forEach((a,i)=>rollAxle(a,v*dt/D.r,i?0:q.st));
   polFlash(q,s.on,performance.now()/1000);
   if(q.o.visible){const w=s.walk&&!sit?1:0,c=Math.cos(s.yaw),n=Math.sin(s.yaw);q.am=sit?0:lerp(q.am||0,w,Math.min(1,dt*8));q.ph+=dt*8.2*q.am;q.look.phase=q.ph;
     if(sit)putPerson(q.o,0,q.look,s.x+D.seat[0]*c+D.seat[2]*n,s.y+D.seat[1],s.z-D.seat[0]*n+D.seat[2]*c,s.yaw,0,10);else putPerson(q.o,0,q.look,s.ox,surfaceH(s.ox,s.oz,s.y),s.oz,s.oyaw,q.am,s.walk?0:4);
@@ -28,7 +28,9 @@ function polHeard(a){if(!Array.isArray(a)||a.length<10)return null;const n=a.map
 
 /* ---- noticing ---- */
 const onCircuit=()=>Math.hypot(P.pos.x-TRK.x,P.pos.z-TRK.z)<260;
-function offence(k,chance,over){POL.rec={k,over:over||0};if(POL.st||POL.cool>0||MSG.step!==9||AB.bike>=0||onCircuit()||Math.random()>chance*.5)return;startStop(k,over||0);}
+/* nobody patrols a track across the grass. There's nothing on it to be reckless near */
+const polWild=()=>{const r=P.road&&P.road.r;return!!r&&(['altrk','algrass','alpath','trail','plank','path'].includes(r.cls)||!!r.noTraffic);};
+function offence(k,chance,over){POL.rec={k,over:over||0};if(POL.st||POL.cool>0||MSG.step!==9||AB.bike>=0||onCircuit()||polWild()||Math.random()>chance*.5)return;startStop(k,over||0);}
 function polCrash(){bikeHurt(16);offence('crash',.55);}
 /* who ran into whom: v is the car. Yours if you were the one closing the gap; standing still, it never is */
 function crashMine(v){const m=v.mesh.position,dx=P.pos.x-m.x,dz=P.pos.z-m.z,l=Math.hypot(dx,dz)||1,you=P.v*(Math.sin(P.yaw)*dx+Math.cos(P.yaw)*dz)/l,car=v.speed*(-Math.sin(v.yaw)*dx-Math.cos(v.yaw)*dz)/l;return P.v>1.5&&you>Math.max(1.2,car);}

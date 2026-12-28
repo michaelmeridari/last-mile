@@ -180,7 +180,7 @@ function pkHelmet(b,n,K,S,D,V){const T=HELMT.map(r=>[r[0],r[1],r[2],r[3]]),on=(a
 /* a relaxed hand hanging from a wrist at (x,y,z): s is the side it's on; fine rounds the fingers */
 function pkHand(b,s,x,y,z,k,t,t2,fine){const n=fine?6:3,P=(a,h,c)=>[x-s*a*k,y+h*k,z+c*k];
   pkSheet(b,[[-.094,.0125,.036],[-.070,.0155,.039],[-.040,.0170,.037],[-.012,.0185,.027],[.014,.0215,.0245]].map(([h,w,d])=>pkRing(fine?12:8,y+h*k,w*k,d*k,d*k,x,z,.85)),t);
-  [[-.0280,.0098,1],[-.0092,.0102,1.05],[.0098,.0098,.99],[.0275,.0086,.84]].forEach(([c,r,l])=>{const a=P(-.001,-.086,c),q=P(.006,-.086-.038*l,c*.97),e=P(.021,-.086-.066*l,c*.92);pkTube(b,a,q,r*1.06*k,r*k,n,t);pkTube(b,q,e,r*k,r*.80*k,n,t,true);if(fine){pkBall(b,...q,r*k,r*k,r*k,6,4,t);pkBall(b,...e,r*.8*k,r*.8*k,r*.8*k,6,4,t);if(t2!==undefined)pkBall(b,...P(-.013,-.084,c),.0055*k,.010*k,.0085*k,6,4,t2);}});
+  [[-.0280,.0098,1],[-.0092,.0102,1.05],[.0098,.0098,.99],[.0275,.0086,.84]].forEach(([c,r,l])=>{const a=P(-.001,-.086,c),q=P(.006,-.086-.038*l,c*.97),e=P(.021,-.086-.066*l,c*.92);pkTube(b,a,q,r*1.06*k,r*k,n,t);pkTube(b,q,e,r*k,r*.80*k,n,t,true);if(fine){pkBall(b,...q,r*k,r*k,r*k,6,4,t);pkBall(b,...e,r*.8*k,r*.8*k,r*.8*k,6,4,t);if(t2!==undefined)pkBall(b,...P(-.0078+c*c*4,-.080,c),.0072*k,.015*k,.0090*k,8,6,t2);}});
   {const a=P(.004,-.026,-.026),q=P(.010,-.062,-.048),e=P(.016,-.088,-.053);pkTube(b,a,q,.0120*k,.0100*k,fine?7:4,t);pkTube(b,q,e,.0100*k,.0080*k,fine?7:4,t,true);if(fine){pkBall(b,...q,.0100*k,.0100*k,.0100*k,6,4,t);pkBall(b,...e,.0080*k,.0080*k,.0080*k,6,4,t);}}}
 
 /* trunks by kind */

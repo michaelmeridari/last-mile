@@ -102,13 +102,15 @@ const STATION_SETS={aldmoor:[
  yunhai:[
   {key:'lanshu',f:88.4,name:'Radio Lanshu',tag:'Strings, flutes and the time'},
   {key:'cloudsea',f:92.1,name:'Cloud Sea',tag:'Very quiet. It is on'},
-  {key:'teahouse',f:101.3,name:'The Tea House',tag:'Stories, and people stirring'}]};
+  {key:'teahouse',f:101.3,name:'The Tea House',tag:'Stories, and people stirring'}],
+ altanuur:[      /* one, for all of it, and for Tamarrakh and Isenhalm if they hold the aerial up. Every note's worked out by tools/folk/folk.c */
+  {key:'steppe',f:88.4,name:'Steppe Folk',tag:'Horse-head fiddle, throat singing, wind'}]};
 const STATIONS=STATION_SETS.aldmoor.slice();let radioLand='aldmoor',radioChk=0;
 const onAir=k=>{const fl=radioFiles(k);return!!(fl&&fl.tracks.length);};
-function radioCountry(){let l=landOf(bodyX(),bodyZ());if(l==='tamarrakh'||l==='isenhalm')l='altanuur';if(!STATION_SETS[l]&&l!=='altanuur')l='aldmoor';      /* Altanuur has none of its own: one of ours, just about */
+function radioCountry(){let l=landOf(bodyX(),bodyZ());if(l==='tamarrakh'||l==='isenhalm')l='altanuur';if(!STATION_SETS[l])l='aldmoor';
   if(l===radioLand||!audio.man)return;
   /* a local station with no music yet leaves its place on the dial to Aldmoor's, coming in over the border */
-  const L=l==='altanuur'?STATION_SETS.aldmoor.slice(0,1):l==='aldmoor'?STATION_SETS.aldmoor.slice():STATION_SETS.aldmoor.map(a=>STATION_SETS[l].find(s=>s.f===a.f&&onAir(s.key))||(STATION_SETS[l].every(s=>onAir(s.key))?null:a)).filter(Boolean);
+  const L=l==='altanuur'?(onAir('steppe')?STATION_SETS.altanuur:STATION_SETS.aldmoor).slice(0,1):l==='aldmoor'?STATION_SETS.aldmoor.slice():STATION_SETS.aldmoor.map(a=>STATION_SETS[l].find(s=>s.f===a.f&&onAir(s.key))||(STATION_SETS[l].every(s=>onAir(s.key))?null:a)).filter(Boolean);
   radioHush();radio.st=-1;radio.cur=null;radio.el.pause();radioLand=l;STATIONS.splice(0,STATIONS.length,...L);radio.dirty=true;}
 const FMIN=87.5,FMAX=108,OFF_BELOW=87.8;
 const radio={st:-1,freq:FMIN,el:null,dialOpen:false,dirty:true,sig:0,stat:0};

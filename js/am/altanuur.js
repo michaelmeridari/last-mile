@@ -49,13 +49,23 @@ const alMesa=(x,z)=>{const u=(x-45250)*.62-(z+27750)*.78,v=(x-45250)*.78+(z+2775
 function alDuneH(x,z,k){const w=gnoise(x/640+4,z/640),p=(x*.80-z*.60)/235+w*.85+.18*gnoise(x/170,z/170+3),i=Math.floor(p),f=p-i,A0=i=>17+9*hash2(i,31),A=(lerp(A0(i-1),A0(i),smooth(0,.12,f))+11*gnoise(x/520+8,z/520+1))*(.55+.45*smooth(-.35,.3,gnoise((x*.6+z*.8)/420,p*.6)));
   const s=f<.74?Math.pow(f/.74,1.5):1-smooth(.74,1,f);return k*(s*A+4*k);}
 const alDuneK=(x,z)=>smooth(1,.55,Math.hypot((x-ALDUNE.x)/1.12,z-ALDUNE.z)/ALDUNE.R+.12*gnoise(x/380,z/380+6));
+/* ---- the falls the river starts with. u: metres downstream of the pool, v: across. The cliff's face is a thing of its own (js/alland.js);
+   this is the mountain behind it, which keeps back a bit so it never comes through ---- */
+const ALFALL={y:0,H:150};
+const alFallUV=(x,z)=>{const F=ALFALL,dx=x-F.x,dz=z-F.z;return[dx*F.tx+dz*F.tz,-dx*F.tz+dz*F.tx];};
+const alFallC=v=>-9+100*Math.pow(Math.abs(v)/210,1.8)+(9*gnoise(v/46,7.3)+4*gnoise(v/17,2.1))*smooth(12,50,Math.abs(v));      /* how far forward the foot of it stands */
+const alFallT=v=>{const a=Math.abs(v);return ALFALL.H*smooth(262,150,a)*(1+.10*gnoise(v/60,3.7)*smooth(14,50,a))+7*smooth(10,34,a)*smooth(240,180,a);};      /* how high its top is */
+function alFallH(x,z,h){const F=ALFALL,[u,v]=alFallUV(x,z);if(u>260||u<-1900||Math.abs(v)>1500)return h;const c=alFallC(clamp(v,-262,262)),b=c-u;if(b<16)return h;const w=lerp(190,620,smooth(0,700,b)),side=smooth(w*1.75,w*.72,Math.abs(v)),back=smooth(1900,900,b);if(side<=0)return h;
+  const T=F.y+F.H*smooth(262,150,Math.abs(v)*smooth(900,60,b))+(170*smooth(60,620,b)+150*smooth(300,1100,b))*(.55+.9*ridges(x/620+2,z/620))+26*(ridges(x/170,z/170+3)-.45)*smooth(90,260,b);
+  /* the stream it comes from, in a notch */const k=side*back*smooth(16,86,b);return Math.max(h,lerp(h,T-7*smooth(22,6,Math.abs(v))*smooth(320,120,b),k));}
 let ALBARE=false;      /* true while the roads work out their heights */
 const ALSITES={};
 function alRaw(x,z){let h=alLand(x,z);const F=ALF;F.e=1e9;F.dr=0;F.lean=1;F.gr=0;F.rk=0;F.cut=2;F.sand=0;F.salt=F.tarn=-1e3;
   /* the river: a broad shallow valley, a bed of gravel along the bottom of it, and three threads of water that can't decide */
   if(x>39000&&x<42000&&z>-37400&&z<-24700){const l=TTLG.get(ttLk(x,z));let riv=null,th=null;if(l)for(const e of l){const k=e.L.k;if(k!=='alriv'&&k!=='althr')continue;const q=ttNear(e,x,z),P=e.L.pts,a=P[q.i-1],b=P[q.i];if(k==='alriv')riv={d:q.d,y:lerp(a.y,b.y,q.t),w:lerp(a.w,b.w,q.t),k:lerp(a.k,b.k,q.t)};else{const hw=lerp(a.hw,b.hw,q.t),d=q.d-hw;if(!th||d<th.d)th={d,y:lerp(a.y,b.y,q.t),hw};}}
     if(riv&&riv.d<760){const m=riv.w+10*gnoise(x/70,z/70),t=clamp((riv.d-m)/620,0,1);h=lerp(h,lerp(riv.y+.75+.5*gnoise(x/27,z/27)+t*9,h,t*t*(3-2*t)),riv.k);F.gr=smooth(m+16,m-6,riv.d)*riv.k;F.lean=smooth(m-30,m+30,riv.d);
-      if(th&&riv.k>.5){if(th.d<7)h=lerp(th.d<0?th.y-.18-.75*smooth(0,-th.hw,th.d):th.y+.10*th.d,h,smooth(2,7,th.d));alFine(th.d-20,1.3);}}}
+      if(th&&riv.k>.5){if(th.d<7)h=lerp(th.d<0?th.y-.18-(.60+.10*Math.max(0,th.hw))*smooth(0,-Math.max(.5,th.hw)*.8,th.d):th.y+.10*th.d,h,smooth(2,7,th.d));alFine(th.d-20,1.3);}}}
+  if(ALFALL.y&&x>38800&&x<42400&&z<-34900&&z>-37600)h=alFallH(x,z,h);
   /* the red tableland and the canyon through it */
   if(x>43300&&x<47400&&z>-29700&&z<-25700){const k=alMesa(x,z);if(k>0){F.rk=smooth(0,.35,k);h+=52*k+5*gnoise(x/210,z/210)*k;}
     const l=TTLG.get(ttLk(x,z));if(l)for(const e of l){const c=e.L.k;if(c!=='alcan'&&c!=='alslot')continue;const q=ttNear(e,x,z),P=e.L.pts,a=P[q.i-1],b=P[q.i],s=lerp(a.s,b.s,q.t),y=lerp(a.y,b.y,q.t),end=c==='alcan'?smooth(0,170,s)*smooth(e.L.len,e.L.len-170,s):1,hw=c==='alcan'?21+9*gnoise(s/160,3.5)+30*(1-end):4.2+1.6*gnoise(s/50,8),H=h-y,W=c==='alcan'?lerp(150,clamp(H*.55,20,44),end):clamp(H*.30,5,15),t=(q.d-hw)/W;
@@ -65,7 +75,7 @@ function alRaw(x,z){let h=alLand(x,z);const F=ALF;F.e=1e9;F.dr=0;F.lean=1;F.gr=0
   /* the lake of salt */
   {const r=Math.hypot((x-ALLAKE.x)/ALLAKE.rx,(z-ALLAKE.z)/ALLAKE.rz);if(r<2.1){const m=(1-r)*ALLAKE.rz+36*gnoise(x/260,z/260)+10*gnoise(x/75,z/75);F.salt=m;h=m>0?ALLAKE.y-.06:Math.max(ALLAKE.y+.02-.012*m,lerp(ALLAKE.y-.018*m,h,smooth(-30,-640,m)));if(m>-26&&m<30)alFine(m>0?m-18:-m-14,.5);if(m>-20)F.lean=0;}}
   {const w=ALTARN,r=Math.hypot((x-w.x)/w.rx,(z-w.z)/w.rz);if(w.y&&r<2.6){const m=(1-r)*w.rz+16*gnoise(x/80,z/80);F.tarn=m;h=m>0?w.y-Math.min(2.2,.04+.04*m):lerp(w.y+Math.min(3,-.03*m),h,smooth(-20,-230,m));if(m>-10)F.lean=0;alFine(-m-14,1);}}
-  for(const k in ALSITES){const s=ALSITES[k],dx=Math.abs(x-s.x)-s.hw,dz=Math.abs(z-s.z)-s.hd;if(s.y===undefined||dx>=s.b||dz>=s.b)continue;const d=dx>0&&dz>0?Math.hypot(dx,dz):Math.max(dx,dz,0);if(d<s.b){h=lerp(h,s.y,smooth(s.b,0,d));F.lean*=smooth(0,18,d);}}
+  for(const k in ALSITES){const s=ALSITES[k],dx=Math.abs(x-s.x)-s.hw,dz=Math.abs(z-s.z)-s.hd;if(s.y===undefined||dx>=s.b||dz>=s.b)continue;const d=dx>0&&dz>0?Math.hypot(dx,dz):Math.max(dx,dz,0);if(d<s.b){h=lerp(h,s.y,smooth(s.b,0,d));F.lean*=smooth(0,18,d);if(k==='yurt')alFine(d-24,.9);}}
   if(F.lean>0)h+=alLeant(x,z)*F.lean;
   /* down into Dalmalio's mountains, and past the end of those, to the sea */
   const S=lerp(-24000,-27200,smooth(42500,45500,x));if(z>S)h=lerp(h,dmRaw(x,z),smooth(S,-22000,z));
@@ -85,22 +95,28 @@ function alLeant(x,z){const D=ALL;if(!D.S||ALBARE)return 0;const u=(x-D.x0)/D.s+
 landLean=alLeant;
 /* the water's levels, from the land as it lies: always downhill */
 {let s=0;ALRIV.forEach((p,i)=>{if(i)s+=Math.hypot(p.x-ALRIV[i-1].x,p.z-ALRIV[i-1].z);p.s=s;p.y=alLand(p.x,p.z)-7;});const n=ALRIV.length,L=s;for(let k=0;k<40;k++)for(let i=1;i<n-1;i++)ALRIV[i].y=(ALRIV[i-1].y+ALRIV[i].y*2+ALRIV[i+1].y)/4;for(let i=1;i<n;i++)ALRIV[i].y=Math.min(ALRIV[i].y,ALRIV[i-1].y-.05);ALTARN.y=ALRIV[n-1].y-.05;
-  ALRIV.forEach((p,i)=>{p.w=(96+16*gnoise(p.s/500,2.5))*smooth(0,900,p.s)*smooth(L,L-900,p.s)+14;p.k=smooth(0,500,p.s);});ttLine('alriv',780,ALRIV);
-  for(let k=0;k<3;k++){for(let i=3;i<n;i++){const p=ALRIV[i],o=alBraid(k,p.s)*smooth(0,900,p.s)*smooth(L,L-900,p.s);ALTHREAD[k].push({x:p.x-p.tz*o,z:p.z+p.tx*o,y:p.y+(k-1)*.04,hw:(3.4+1.7*Math.sin(p.s/140+k*2.6))*smooth(0,260,p.s)+.3});}ttLine('althr',46,ALTHREAD[k]);}}
+  ALRIV.forEach((p,i)=>{p.w=(96+16*gnoise(p.s/500,2.5))*smooth(0,900,p.s)*smooth(L,L-900,p.s)+14;});
+  /* it comes off the mountain all at once, over a cliff (ALFALL): what used to be a stream on the way down there is under that now */
+  {let k=0,bd=1e12;ALRIV.forEach((p,i)=>{const d=(p.x-40618)**2+(p.z+35330)**2;if(d<bd){bd=d;k=i;}});ALRIV.splice(0,k);const p=ALRIV[0],q=ALRIV[4],l=Math.hypot(q.x-p.x,q.z-p.z);Object.assign(ALFALL,{x:p.x,z:p.z,y:p.y,tx:(q.x-p.x)/l,tz:(q.z-p.z)/l,s:p.s});for(const p of ALRIV)p.k=1;ttLine('alriv',780,ALRIV);}
+  /* one proper river, and a thread either side of it that comes and goes. Neither of those by the bridge on the Old Way */
+  {const[bx,bz]=alP(40.52,30.80);let sb=0,bd=1e12;for(const p of ALRIV){const d=(p.x-bx)**2+(p.z-bz)**2;if(d<bd){bd=d;sb=p.s;}}
+   const S=ALFALL.s;for(let k=0;k<3;k++){ALRIV.forEach((p,i)=>{const u=p.s-S,o=alBraid(k,p.s)*smooth(60,1000,u)*smooth(L,L-900,p.s),g=k===1?(12.5+3.5*Math.sin(p.s/210+1))*(.62+.38*smooth(0,420,u))*smooth(L+20,L-500,p.s)+1.5:(2.6+1.5*Math.sin(p.s/140+k*2.6)+1.5)*smooth(700,1100,u)*smooth(90,220,Math.abs(p.s-sb))-1.5;ALTHREAD[k].push({x:p.x-p.tz*o,z:p.z+p.tx*o,y:p.y+(k===1?0:.03),hw:g});});ttLine('althr',46,ALTHREAD[k]);}}}
 {/* the canyon's floor: an even fall from one end to the other */const a=ALCAN[0],b=ALCAN[ALCAN.length-1],ya=alLand(a.x,a.z)-1,yb=alLand(b.x,b.z)-1;ALCAN.forEach((p,i)=>p.y=lerp(ya,yb,i/(ALCAN.length-1)));ttLine('alcan',330,ALCAN);
   let y=0,bd=1e9;for(const p of ALCAN){const d=Math.hypot(p.x-ALSLOT[0].x,p.z-ALSLOT[0].z);if(d<bd){bd=d;y=p.y;}}const e=ALSLOT[ALSLOT.length-1];ALSLOT.forEach((p,i)=>p.y=y+.3+22*smooth(0,1,i/(ALSLOT.length-1)));ttLine('alslot',70,ALSLOT);}
 
 /* ---- sites kept level: key, east, north, half sizes, how far it takes to blend out, height (or the land's own) ---- */
-for(const[k,e,n,hw,hd,b,y]of[['gate',55.9,30.455,52,30,60,1080],['bench',36.22,29.02,26,9,40],['spring',43.76,31.08,34,26,60],['harp',54.13,31.02,13,13,40],['arch',45.63,28.63,14,14,26],['yurt',41.45,34.38,13,12,26]]){const[x,z]=alP(e,n);ALSITES[k]={x,z,y,hw,hd,b};}
+for(const[k,e,n,hw,hd,b,y]of[['gate',55.9,30.455,52,30,60,1080],['bench',36.22,29.02,26,9,40],['spring',43.76,31.08,34,26,60],['harp',54.13,31.02,13,13,40],['arch',45.63,28.63,14,14,26],['yurt',41.45,34.38,15,15,34]]){const[x,z]=alP(e,n);ALSITES[k]={x,z,y,hw,hd,b};}
 
 /* ---- what's cut into it: every stretch of road, by 60 m cell (as ttCut and ttHeld do in tortanya.js) ---- */
 const ALG=new Map(),alKey=(a,b)=>(a-380)*4096+b+1200;
-function alCut(a,b,half,br){const s={ax:a.x,az:a.z,ay:a.y,dx:b.x-a.x,dz:b.z-a.z,dy:b.y-a.y,half,br:!!br};s.l2=s.dx*s.dx+s.dz*s.dz||1;const pad=half+58;
+function alCut(a,b,half,br,sm){const s={sm:!!sm,ax:a.x,az:a.z,ay:a.y,dx:b.x-a.x,dz:b.z-a.z,dy:b.y-a.y,half,br:!!br};s.l2=s.dx*s.dx+s.dz*s.dz||1;const pad=half+58;
   for(let i=Math.floor((Math.min(a.x,b.x)-pad)/60);i<=Math.floor((Math.max(a.x,b.x)+pad)/60);i++)for(let j=Math.floor((Math.min(a.z,b.z)-pad)/60);j<=Math.floor((Math.max(a.z,b.z)+pad)/60);j++){const k=alKey(i,j);let l=ALG.get(k);if(!l)ALG.set(k,l=[]);l.push(s);}}
-function alHeld(x,z,h,m){const l=ALG.get(alKey(Math.floor(x/60),Math.floor(z/60)));if(!l)return h;let hi=1e9,lo=-1e9,cap=1e9,near=1e9,ny=0;
+function alHeld(x,z,h,m){const l=ALG.get(alKey(Math.floor(x/60),Math.floor(z/60)));if(!l)return h;let hi=1e9,lo=-1e9,cap=1e9,near=1e9,ny=0,e0=99,e1=99,y0=0,y1=0;
   for(let i=0;i<l.length;i++){const s=l[i];let t=((x-s.ax)*s.dx+(z-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;const ex=s.ax+t*s.dx-x,ez=s.az+t*s.dz-z,d2=ex*ex+ez*ez,R=s.half+58;if(d2>R*R)continue;const e=Math.sqrt(d2)-s.half,y=s.ay+t*s.dy-.24;
     if(s.br){if(e<1.2&&y-1.3<cap)cap=y-1.3;continue;}
-    if(e<near){near=e;ny=y;}const u=e<m?y:y+1.4*(e-2);if(u<hi)hi=u;const b=y-.85*Math.max(0,e-1.6);if(b>lo&&e<50)lo=b;if(e<m&&y<cap)cap=y;}
+    if(e<near){near=e;ny=y;}if(s.sm){if(e<e1){e1=e;y1=y;}}else if(e<e0){e0=e;y0=y;}const u=e<m?y:y+1.4*(e-2);if(u<hi)hi=u;const b=y-.85*Math.max(0,e-1.6);if(b>lo&&e<50)lo=b;if(e<m&&y<cap)cap=y;}
+  /* the sliver between a track and the road it leaves: levelled, or there's a ditch or a ridge left in it that's too narrow to draw */
+  if(e0+e1<24&&e0>0&&e1>0&&Math.abs(y0-y1)<3){const f=lerp(y0,y1,e0/(e0+e1))-.06*Math.min(e0,e1);const k=smooth(24,13,e0+e1);lo=Math.max(lo,lerp(Math.max(lo,f-6),f,k));hi=Math.max(lo,Math.min(hi,lerp(f+8,f+.12,k)));}
   h=Math.min(Math.max(lo,Math.min(h,hi)),cap);if(m>5&&near<m+1)h-=(m<20?.8:1.3)*smooth(m+1,m-5,near);
   else if(m>2&&m<5&&near<9)h-=.45*smooth(9,5,near);
   else if(m<=2&&near<3)h=lerp(ny+.2,h,smooth(1.4,3,near));
@@ -111,7 +127,7 @@ function alGround(x,z,m){m=m||2;let h=alRaw(x,z);const e=ALF.e,dr=ALF.dr,salt=AL
   for(const p of padsAt(x,z)){const dx=x-p.x,dz=z-p.z,d2=dx*dx+dz*dz;if(d2>(p.r+45)*(p.r+45))continue;const e=Math.max(0,Math.sqrt(d2)-p.r);h=clamp(h,p.h-e*.7,p.h+e*.8);}
   h=alHeld(x,z,h,m);if(m>5&&e<12)h-=dr*(m<20?1:m<40?1.7:2.6)*smooth(12,-8,e);if(m>2&&salt>2)h-=.4;return h;}
 /* the water at a spot: its level, or null. The salt lake's too shallow to count */
-function alWater(x,z){if(x>39000&&x<42000){const l=TTLG.get(ttLk(x,z));if(l)for(const e of l){if(e.L.k!=='althr')continue;const q=ttNear(e,x,z),P=e.L.pts,a=P[q.i-1],b=P[q.i];if(q.d<lerp(a.hw,b.hw,q.t)&&ALRIV[Math.min(ALRIV.length-1,q.i+3)].k>.5)return lerp(a.y,b.y,q.t);}
+function alWater(x,z){if(x>39000&&x<42000){const l=TTLG.get(ttLk(x,z));if(l)for(const e of l){if(e.L.k!=='althr')continue;const q=ttNear(e,x,z),P=e.L.pts,a=P[q.i-1],b=P[q.i];if(q.d<lerp(a.hw,b.hw,q.t))return lerp(a.y,b.y,q.t);}
     if(Math.abs(x-ALTARN.x)<400&&Math.abs(z-ALTARN.z)<300){alRaw(x,z);if(ALF.tarn>0)return ALTARN.y;}}
   return null;}
 const alOnSalt=(x,z)=>{if(Math.abs(x-ALLAKE.x)>1100||Math.abs(z-ALLAKE.z)>850)return false;alRaw(x,z);return ALF.salt>4;};
@@ -125,7 +141,7 @@ const AL_K1=[[37,27],[37.5,27.12],[38.3,27.5],[39,28.15],[39.6,28.75],[40.06,29.
 const ALLINES=[
   ['K2','b',[null,[24.65,27.766],[24.781,27.648],[24.958,27.682],[25.334,27.867],[25.71,28.053],[26.083,28.241],[26.419,28.49],[26.796,28.667],[27.166,28.861],[27.524,29.078],[27.924,29.119],[28.05,29.09],[28.27,29.045],[28.47,28.92],[28.696,28.83],[29.012,29.043],[29.395,29.164],[29.79,29.296],[30.19,29.397],[30.589,29.313],[30.919,29.061],[31.183,28.74],[31.524,28.522],[31.8,28.5],[32.8,28.6],[33.6,28.4],[34.5,27.95],[35.5,27.45],[36.3,27.2],[37,27]],80],
   ['K3','b',[null,[38.09,15.93],[37.786,16.208],[37.413,16.395],[37.01,16.495],[36.591,16.5],[36.177,16.533],[35.788,16.686],[35.39,16.82],[34.992,16.953],[34.592,17.077],[34.392,17.119],[34.261,17.208],[34.34,17.319],[34.532,17.381],[34.942,17.365],[35.315,17.456],[35.362,17.831],[35.458,18.234],[35.504,18.646],[35.624,19.04],[35.847,19.395],[36.129,19.699],[36.471,19.94],[36.737,20.259],[36.938,20.627],[37.126,21.003],[37.241,21.397],[37.174,21.801],[37.299,22.185],[37.288,22.584],[37.13,22.97],[36.885,23.308],[36.544,23.544],[36.149,23.684],[35.952,23.752],[35.808,23.856],[35.835,24.015],[35.965,24.173],[36.174,24.531],[36.3,24.9],[36.35,25.3],[36.45,26],[36.75,26.55],[37,27]],80],
-  /* the tracks: over the river the old way, by a ford; across the salt lake; through the dunes */
+  /* the tracks: over the river the old way, by a small bridge; across the salt lake; through the dunes */
   ['The Old Way','altrk',[[38.98,28.13],[39.1,28.75],[39.32,29.5],[39.72,30.25],[40.3,30.62],[40.75,30.95],[41.15,31.1],[41.7,30.63]],50],
   ['The Salt Track','altrk',[[46.6,26.73],[46.66,27.2],[46.82,27.75],[47.2,28.2],[47.75,28.52],[48.25,28.62],[48.6,28.6],[48.87,28.53]],60],
   ['Dune Track','altrk',[[51.32,31.12],[51.3,31.75],[51.62,32.4],[51.9,33],[52.35,33.3],[52.7,33.02],[52.85,32.6],[52.78,32.1],[52.86,31.4]],50],
@@ -144,12 +160,14 @@ function alHeights(r,g,L,fix){const pins=(fix||[]).slice();ALBARE=true;for(const
   if(r.name==='K1')for(const p of r.pts)if(p.up){let b=null,bd=1e12;for(const q of ALRIV){const d=(q.x-p.x)**2+(q.z-p.z)**2;if(d<bd){bd=d;b=q;}}p.t=b.y+2.5;}
   r.pts.forEach((p,i)=>{if(fix&&fix.some(f=>f.i===i))return;const e=i===0||i===r.n-1,m=heightOnDone(p.x,p.z,e?25:9);if(m&&(e||m.d<m.r.half+1.5))pins.push({i,y:m.y});});
   for(const k in ALSITES){const s=ALSITES[k];if(s.y!==undefined)r.pts.forEach((p,i)=>{if(Math.abs(p.x-s.x)<s.hw+1&&Math.abs(p.z-s.z)<s.hd+1&&!pins.some(q=>q.i===i))pins.push({i,y:s.y+.2});});}
+  /* over the river on a small bridge, a bit of a hump in the middle of it */
+  if(r.name==='The Old Way')r.pts.forEach((p,i)=>{const w=alWaterD(p.x,p.z);if(w<1.5&&ALTHREAD[1].length){let b=null,bd=1e12;for(const q of ALTHREAD[1]){const d=(q.x-p.x)**2+(q.z-p.z)**2;if(d<bd){bd=d;b=q;}}if(bd<900)pins.push({i,y:b.y+1.75+.5*smooth(1.5,-10,w)});}});
   if(r.name==='The Salt Track')r.pts.forEach((p,i)=>{if(alOnSalt(p.x,p.z)&&i%3===0)pins.push({i,y:ALLAKE.y+.03});});
   pins.sort((a,b)=>a.i-b.i);const h=nvProfile(r.pts,r.pts.map(p=>p.hp?g*.62:g),L,pins,r.len/(r.n-1));
   for(const e of[0,1]){let d=0,at=null;const i=e?r.n-1:0,st=e?-1:1;for(let k=0;k<6;k++){const j=i+st*k,p=r.pts[j];if(!p)break;const m=heightOnDone(p.x,p.z,9);if(!m||!m.r.al||m.d>m.r.half+1.2)break;d=m.y-h[j];h[j]=m.y;at=j;}if(at!==null)for(let j=at+st;j>=0&&j<r.n;j+=st){const u=Math.abs(r.pts[j].s-r.pts[at].s);if(u>40)break;h[j]+=d*smooth(40,0,u);}}
   r.pts.forEach((p,i)=>p.y=h[i]);
   /* over each thread of the river on a low bridge */
-  if(r.name==='K1')r.pts.forEach((p,i)=>{const w=alWaterD(p.x,p.z);if(w<5.5)p.br=true;});
+  if(r.name==='K1'||r.name==='The Old Way')r.pts.forEach((p,i)=>{const w=alWaterD(p.x,p.z);if(w<(r.name==='K1'?5.5:3))p.br=true;});
   alLean(r);}
 const alWaterD=(x,z)=>{let m=99;const l=x>39000&&x<42000&&TTLG.get(ttLk(x,z));if(l)for(const e of l)if(e.L.k==='althr'){const q=ttNear(e,x,z),P=e.L.pts;m=Math.min(m,q.d-lerp(P[q.i-1].hw,P[q.i].hw,q.t));}return m;};
 const alMake=(name,cls,pts,o)=>{const rc=RC[cls],r=Object.assign({name,cls,pts,nv:true,al:true,land:'altanuur',half:rc.half,pri:rc.pri},o);remeasure(r);return r;},alAdd=r=>{markDone(r);ROADS.push(r);ALROADS.push(r);return r;};
@@ -164,14 +182,14 @@ function altanuurRoads(){Object.assign(RC,ALRC);
   /* the long road first: everything else meets it */
   {const r=alMake('K1','b',dmCurve(AL_K1,STEP));alBends(r,90);const fix=[];r.pts.forEach((p,i)=>{if(p.x>55775)fix.push({i,y:ALGATE.y+.2});});alHeights(r,.075,260,fix);for(const p of r.pts)if(p.x>55775)p.y=ALGATE.y+.2;
     const at=[];for(const[a,b]of ALGRAVEL)at.push(a,b);at.push(r.len-420,r.len-300);const L=alPieces(r,at,(i,r)=>i<6&&i%2?{cls:'algrav'}:i===7?{cls:'a',tp:1}:i===8?{cls:'a'}:{});ALJ.K1=L;ALJ.K1all=r;for(const q of L){if(q.tp){q.taper=[RC.b.half,RC.a.half];q.wide=RC.a.half;}alAdd(q);}}
-  for(const[name,cls,line,lim]of ALLINES){const st=cls==='b'?STEP:cls==='altrk'?6:3,r=alMake(name,cls,dmCurve(line,st));if(cls!=='b')r.noTraffic=true;alBends(r,lim);alHeights(r,cls==='b'?.085:ALRC[cls].grade,cls==='b'?230:cls==='altrk'?110:40);
+  for(const[name,cls,line,lim]of ALLINES){const st=cls==='b'?STEP:cls==='altrk'?6:3,r=alMake(name,cls,dmCurve(line,st));if(cls!=='b')r.noTraffic=true;if(name==='The Old Way')r.timber=true;alBends(r,lim);alHeights(r,cls==='b'?.085:ALRC[cls].grade,cls==='b'?230:cls==='altrk'?110:40);
     if(cls==='b'){/* its own number on either side of the border */let c=0;const nv=name==='K2';r.pts.forEach((p,i)=>{const f=q=>nv?Math.abs(q.x-ALB.x0):Math.abs(q.z-ALB.z1);if(f(p)<f(r.pts[c]))c=i;});const L=alPieces(r,[r.pts[c].s],i=>i?{}:{name:nv?'N5':'S5',land:nv?'norvale':'dalmalio'});ALJ[name]=L[1];ALJ[nv?'N5':'S5']=L[0];for(const q of L)alAdd(q);}
     else{ALJ[name]=r;alAdd(r);}}
   /* a small road begins at the edge of the bigger one it joins, not in the middle of it (as in tortanya.js) */
   for(const r of ALROADS){if(r.cls!=='altrk'&&r.cls!=='alpath')continue;for(const e of[0,1]){const q=r.pts[e?r.n-1:0];let H=null;for(const o of ALROADS)if(o!==r&&o.half>r.half+.05){let bi=-1,bd=o.half;for(let i=1;i<o.n;i++){const a=o.pts[i-1],b=o.pts[i];if(Math.abs(a.x-q.x)>16||Math.abs(a.z-q.z)>16)continue;const g=segDist(q.x,q.z,[a.x,a.z],[b.x,b.z]);if(g.d<bd){bd=g.d;bi=i;}}if(bi>=0&&(!H||bd<H.bd))H={o,bi,bd};}
       if(!H)continue;const lim=H.o.half-.4,d=p=>{let m=1e9;for(let i=Math.max(1,H.bi-6);i<Math.min(H.o.n,H.bi+7);i++){const a=H.o.pts[i-1],b=H.o.pts[i];m=Math.min(m,segDist(p.x,p.z,[a.x,a.z],[b.x,b.z]).d);}return m;};let k=0;const at=i=>r.pts[e?r.pts.length-1-i:i];while(k<6&&d(at(k+1))<lim)k++;const a=at(k),b=at(k+1),da=d(a),db=d(b);if(db<=lim)continue;const t=clamp((lim-da)/(db-da),0,1),n={...a,x:lerp(a.x,b.x,t),z:lerp(a.z,b.z,t),y:lerp(a.y,b.y,t)};
       if(e)r.pts.splice(r.pts.length-1-k,k+1,n);else r.pts.splice(0,k+1,n);remeasure(r);}}
-  for(const r of ALROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i],h=r.taper?lerp(r.taper[0],r.taper[1],a.s/r.len):r.half;if(b.x>ALB.x0-70&&a.z<ALB.z1+70)alCut(a,b,h,a.br&&b.br);if(a.x<ALB.x0+70)nvCut(a,b,h,false,false);if(b.z>ALB.z1-70&&a.x>ALB.x0)dmCut(a,b,h,false,false);}
+  for(const r of ALROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i],h=r.taper?lerp(r.taper[0],r.taper[1],a.s/r.len):r.half;if(b.x>ALB.x0-70&&a.z<ALB.z1+70)alCut(a,b,h,a.br&&b.br,r.cls!=='b'&&r.cls!=='a'&&r.cls!=='algrav');if(a.x<ALB.x0+70)nvCut(a,b,h,false,false);if(b.z>ALB.z1-70&&a.x>ALB.x0)dmCut(a,b,h,false,false);}
   LBORDERS.push({at:[30,29.37],road:'N5',from:'Norvale',to:'Altanuur',dir:[1,0]},{at:[37.21,22],road:'S5',from:'Dalmalio',to:'Altanuur',dir:[0,-1]},{at:[56,30.5],road:'K1',from:'Altanuur',to:'Yunhai',dir:[1,0]});
   soon({far:'altanuur'},()=>landFar(LANDS.altanuur));}
 
@@ -281,7 +299,7 @@ const ALHALL={map:'Altanuur',motto:'nearly there',get:'No visa. The N5 from Edel
 
 /* ---- signal: near the towns there's a little, and one station that carries that far. In between there's crackle, and then there isn't ---- */
 const alAir=(x,z)=>{if(z>ALB.z1&&x>ALB.x0)return smooth(-22500,-20500,z);let s=.95*smooth(31500,30000,x);for(const t of ALTOWNS)s=Math.max(s,.50*smooth(1900,500,Math.hypot(x-t.x,z-t.z)));return s;};
-const alHears=()=>{const x=bodyX(),z=bodyZ();return x>ALB.x0&&z<-20000?alAir(x,z):1;};      /* radioAir() asks */
+const alHears=()=>{const x=bodyX(),z=bodyZ();if(x<ALB.x0||z>-20000)return 1;return Math.max(alAir(x,z),radioLand==='altanuur'&&onAir('steppe')?.90*smooth(-22000,-24500,z):0);};      /* radioAir() asks: Steppe Folk gets everywhere, more or less */
 
 /* ---- light: thin air, a very big sky, gold at both ends of the day. Clouds' shadows are in the ground's own paint (terrain.js) ---- */
 {const was=applyTime,a=new THREE.Color();applyTime=function(h,rain){const n=was(h,rain),x=bodyX(),z=bodyZ(),k=FX.al=x>29000&&z<-21000?smooth(29200,31800,x)*smooth(-21400,-24200,z):0;if(!k)return n;const day=1-n,dry=1-rain*.8,set=smooth(15.6,18.2,h)*smooth(20.4,19,h)+.7*smooth(5.0,6.3,h)*smooth(8.8,7,h);
@@ -296,7 +314,8 @@ const _alc=new THREE.Color(),_alc2=new THREE.Color();
 const alGreen=(x,z)=>clamp(.5+.75*gnoise(x/1250+3,z/950+1)+.35*gnoise(x/340,z/340+7),0,1);
 function alColour(x,z,h,sl,C){alRaw(x,z);const F=ALF,n=vnoise(x/95,z/95),q=vnoise(x/31+9,z/31),g=alGreen(x,z);C.setRGB(.52,.43,.215);_alc.setRGB(.35,.395,.18);C.lerp(_alc,smooth(.35,.85,g)*.9);_alc.setRGB(.60,.52,.32);C.lerp(_alc,smooth(.35,.05,g)*.55);C.multiplyScalar(.92+.16*n);
   const w=alWoodK(x,z);if(w>0){_alc.setRGB(.30,.30,.13);C.lerp(_alc,w*.6);}
-  if(F.gr>0){_alc.setRGB(.55,.53,.49).multiplyScalar(.85+.3*q);C.lerp(_alc,F.gr*.92);}
+  if(ALFALL.y&&x<42000&&x>39200&&z<-35200){const[u,v]=alFallUV(x,z),b=alFallC(clamp(v,-262,262))-u;if(b>10&&b<900){_alc.setRGB(.40,.385,.35).multiplyScalar(.8+.4*q);C.lerp(_alc,smooth(10,24,b)*smooth(900,300,b)*smooth(420,200,Math.abs(v))*.85);}}
+  if(F.gr>0){_alc.setRGB(.455,.435,.395).multiplyScalar(.82+.36*q);C.lerp(_alc,F.gr*.92);}
   if(F.rk>0){_alc.setRGB(.60,.345,.185);C.lerp(_alc,F.rk*(.35+.35*smooth(.45,.7,n)));if(F.cut<=1.02){_alc.setRGB(.62,.30,.165);C.lerp(_alc,F.cut<.03?.72:.95);}}
   if(F.sand>0){_alc.setRGB(.80,.655,.42).multiplyScalar(.95+.08*n);C.lerp(_alc,F.sand);}
   if(F.salt>-60){_alc.setRGB(.60,.56,.47);C.lerp(_alc,smooth(-60,-18,F.salt)*.8);_alc.setRGB(.83,.83,.82);C.lerp(_alc,smooth(-20,-3,F.salt));}
@@ -310,4 +329,4 @@ function alWoodK(x,z){let k=0;for(const w of ALWOODS){const u=(x-w.x)/w.a,v=(z-w
 
 addLand({k:'altanuur',name:'Altanuur',...ALB,inland:true,flag:[0x1c2c5c,0xf4f2ea,0x1c2c5c],fl:'d',tint:[0x1c2c5c,0xd9a441,0x1c2c5c],raw:alRaw,ground:alGround,colour:alColour,sea:()=>-9e3/* nowhere near it. Dalmalio's own sums are no good this far north: by them it's all sea again */,top:2900,ownSigns:true,fw:-.3,farS:160,edge:(x,z)=>{const e=alEdge(x,z);if(e<34)return e;alRaw(x,z);return ALF.e<14?0:e;},water:alWater,hall:ALHALL,
   stuck:alStuck,plate:[0x1c2c5c,0xd9a441],roads:altanuurRoads,plots:altanuurPlots,row:()=>null,
-  files:['js/alland.js','js/altown.js','js/ttwild.js','js/ttcars.js','js/alife.js','js/alyurt.js'],stubs:{updateAltanuur(){}}});
+  files:['js/alland.js','js/altown.js','js/ttwild.js','js/ttcars.js','js/alife.js','js/yurtpics.js','js/alyurt.js'],stubs:{updateAltanuur(){}}});

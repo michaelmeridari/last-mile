@@ -21,7 +21,7 @@ general services only. Nobody starts here and nobody can be a citizen: it isn't 
 ## Roads
 N5 (Norvale, from the N2 east of Edelfirn, 6.2 km) becomes K2 at the border (x 30000, z -29364, 885 m), 7.6 km to Tavrin. S5 (Dalmalio, from the S3 by Vignola, 10.6 km) becomes K3 at (37236, -22000, 808 m), 6.1 km to Tavrin.
 K1, Tavrin to the gate, 26.9 km. It's nine entries in ROADS, all named K1 (ALJ.K1), because surface and class change: gravel (class algrav) at 5.25 to 6.7, 19 to 20.35 and 21.7 to 23.1 km. ALJ.K1all is the whole line in one, not in ROADS.
-Tracks (altrk): The Old Way (ford), The Salt Track (over the lake), Dune Track. Each leaves K1 and comes back to it. Trails (alpath): Bench, Keyhole, Kettle, Harp. Altanuur's roads are laid after alpLane(), last of all, so nobody's numbers moved.
+Tracks (altrk): The Old Way (wooden bridge), The Salt Track (over the lake), Dune Track. Each leaves K1 and comes back to it. Trails (alpath): Bench, Keyhole, Kettle, Harp. Altanuur's roads are laid after alpLane(), last of all, so nobody's numbers moved.
 
 ## Places
 | What | x, z | Height |
@@ -47,3 +47,6 @@ Each town has a depot, café, garage, inn, filling station with a shop, a well (
 - Animals: ALHERD goes by the clock alone; ALRUN are the herds that run along with you, worked out from both riders. New body: a mk() for TWK as in js/ttwild.js.
 - Traffic is five cars at most (js/traffic.js).
 - Sounds wanted: tools/sounds/waiting-altland.json. Until they come cow bells and single hooves stand in.
+- The falls: ALFALL in js/am/altanuur.js (where, how high, the mountain behind), the cliff and water in js/alland.js. The bridge on the Old Way is r.timber, drawn there too.
+- Steppe Folk, 88.4: tools/folk/folk.c makes every tune. tools/folk/make.sh puts them in sounds/.
+- js/yurtpics.js: the picture frames. js/horsewear.js: saddles and blankets, for every horse in the game.
