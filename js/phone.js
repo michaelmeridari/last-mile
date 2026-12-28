@@ -126,7 +126,7 @@ function phoneHTML(night){
   const hh=Math.floor(W.hour),mm=Math.floor((W.hour-hh)*60),clock=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
   $('phT').textContent=clock;
   const land=landOf(bodyX(),bodyZ()),nvS=land==='norvale',TC=LANDTEMP[land]||LANDTEMP.aldmoor,temp=Math.round(TC[0]-TC[1]*night-(nvS?2:3)*W.rain-Math.max(0,bodyY())*TC[2]);
-  const wx=STORM.k>.25?'Thunderstorm':nvS&&W.rain>.1?(W.rain>.5?'Heavy snow':'Light snow'):W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':night>.6?'Clear night':'Clear';
+  const wx=STORM.k>.25?'Thunderstorm':snowPart(bodyX(),bodyY(),bodyZ())>.25&&W.rain>.1?(snowPart(bodyX(),bodyY(),bodyZ())<.75?'Rain and snow':W.rain>.5?'Heavy snow':'Light snow'):W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':night>.6?'Clear night':'Clear';
   const wn=W.rainT>.3&&W.rain<.3?(nvS?'Snow':stormy()?'Storm':'Rain')+' on the way':W.rainT<.1&&W.rain>.3?'Clearing up soon':'Settled for now';
   const w=P.warm,wl=w>70?'Warm':w>45?'Chilly':w>20?'Cold':'Freezing',wc=w>70?'#ff7a5a':w>45?'#ffd36a':'#9fd0ff';
   const cash=`<span style="color:${P.cash<0?'#ff6a5a':'#ffb347'}">£${Math.floor(P.cash)}</span>`;

@@ -72,7 +72,7 @@ function updateAmbience(dt,live){
     AMB.street.g.gain.setTargetAtTime(on?clamp(n/20,0,1)*.55*(P.inside?.12:1)*(1-W.rain*.5)*(P.foot?1:.75*(1-clamp(P.v/16,0,.9))):0,t,.7);AMB.street.f.frequency.setTargetAtTime(P.inside?700:16000,t,.15);}
   /* each kind of shop, heard from its own room; muffled until you're through the door */
   for(const type in ROOM_LOOP){const[name,v]=ROOM_LOOP[type];let L=AMB.rooms[type];if(!L){L=AMB.rooms[type]=ambLoop(name,true);if(!L)continue;}
-    let b=null,bd=60;for(const s of SHELLS)if(s.type===type){const d=Math.hypot(s.x-x,s.z-z);if(d<bd){bd=d;b=s;}}
+    let b=null,bd=60;for(const s of SHELLS)if(s.type===type&&s.al!=='inn'){/* an inn is somewhere to be quiet */const d=Math.hypot(s.x-x,s.z-z);if(d<bd){bd=d;b=s;}}
     if(!b){L.g.gain.setTargetAtTime(0,t,.4);continue;}
     const inn=P.inside===b||!!b.unit&&P.inside===b.unit&&Math.hypot(b.x-x,b.z-z)<9,door=Math.hypot(b.fx-x,b.fz-z);if(inn)setPos(L.pan,x,(FT.y||0)+2.2,z);else setPos(L.pan,b.fx,b.y+1.5,b.fz);
     L.g.gain.setTargetAtTime(on?(inn?v:v*.75):0,t,.25);L.f.frequency.setTargetAtTime(inn?16000:lerp(3800,650,clamp((door-1)/14,0,1)),t,.15);}

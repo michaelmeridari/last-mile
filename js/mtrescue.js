@@ -193,28 +193,28 @@ const mrTool={};
 {for(const[k,g,m]of[['S',mrSplintG],['W',mrRollsG],['B',mrRollG],['C',mrFlaskG],['X',mrStrapG]])mrTool[k]=mrMesh(g,m);MR.mat=mrMesh(mrMatG);MR.spl=mrMesh(mrSplintG);MR.str=[0,1,2].map(()=>mrMesh(mrStrapG));MR.bl=mrMesh(mrBlankG);MR.mug=mrMug();MR.ring=new THREE.Mesh(new THREE.RingGeometry(.055,.072,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.9,depthTest:false}));MR.ring.renderOrder=6;
  for(const m of[...Object.values(mrTool),MR.mat,MR.spl,...MR.str,MR.bl,MR.mug,MR.ring]){m.visible=false;scene.add(m);}}
 function mrWork(T){const F=MR.fr,o=T.p;if(SK.on)skiOff();let tie=null;
-  const W=shiftWork({id:'R',sh:F,x:.62,z:-.35,yaw:Math.PI/2,y:0,back:.42,reach:1.15,u:[-.62,.72],w:[-.06,.86],cu:.05,cw:.22,eye:[.02,1.04,-.38],look:[-.02,.24,.50],fov:60,tool:null,sp:0,
+  const W=shiftWork({id:'R',sh:F,x:.62,z:-.35,yaw:Math.PI/2,y:0,back:.16,reach:.74,arm:.96,u:[-.62,.72],w:[-.06,.86],cu:.05,cw:.22,eye:[.02,.93,-.05],look:[-.02,.26,.53],fov:72,tool:null,sp:0,
    leave(){for(const k in mrTool)mrTool[k].visible=false;MR.ring.visible=false;},
-   down(){const C=MR.C,k=mrDo(T)[C.s],u=W.cu,w=W.cw;W.pu=W.pw=0;if(w<.19)for(const q in MR_IT)if(Math.abs(u-MR_IT[q])<.10&&mrDo(T).includes(q)){W.tool=W.tool===q?null:q;sfx('step-grass',.25);return;}
+   down(){const C=MR.C,k=mrDo(T)[C.s],u=W.cu,w=W.cw;W.pu=W.pw=0;if(w<.27)for(const q in MR_IT)if(Math.abs(u-MR_IT[q])<.10&&mrDo(T).includes(q)){W.tool=W.tool===q?null:q;sfx('step-grass',.25);return;}
      if(k==='S'&&W.tool==='S'&&Math.hypot(u-.23,w-MR_LEG)<.10){if(W.sp>.55)mrOw();sfx('step-wood',.3);W.tool=null;mrTouch({s:C.s+1,p:0});return;}
      if(k==='W'&&W.tool==='W'){const n=Math.round(C.p*3);if(Math.abs(u-MR_MARK[n])<.075&&w<MR_LEG+.03&&w>MR_LEG-.20)tie={n,w0:w,top:0};}},
    up(){const C=MR.C,k=mrDo(T)[C.s];tie=null;if(k==='C'&&C.p>.04){if(C.p>=.78){sfx('delivery-done',.18);mrTouch({s:C.s+1,p:0});W.tool=null;}else shiftDirty();}},
    drag(dt,du,dw){const C=MR.C,k=mrDo(T)[C.s];const v=Math.hypot(du,dw)/Math.max(dt,.01);W.sp+=(v-W.sp)*Math.min(1,dt*9);if(!W.held)return;
      if(k==='W'&&tie){tie.top=Math.max(tie.top,W.sp);if(W.cw>MR_LEG+.10){const n=tie.n+1;if(tie.top>1.25)mrOw();tie=null;W.held=false;sfx('curtain',.4);n>=3?(W.tool=null,mrTouch({s:C.s+1,p:0})):mrTouch({p:n/3});}}
      else if(k==='B'&&W.tool==='B'&&Math.abs(W.cw-.55)<.30){const at=clamp((.56-W.cu)/.92,0,1);if(at>C.p&&at<C.p+.22){if(W.sp>1.5&&!(W.ht>0)){W.ht=1.2;mrOw();mrTouch({p:Math.max(0,C.p-.25)});return;}C.p=at;C.v++;C.by=mrOn().slot;if((W.pu+=Math.abs(du))>.16){W.pu=0;sfx('curtain',.25);}if(C.p>.96){W.tool=null;mrTouch({s:C.s+1,p:0});}}}
-     else if(k==='R'&&!W.tool&&Math.hypot(W.cu+.07,W.cw-.62)<.17){C.p=Math.min(1,C.p+Math.min(.06,Math.hypot(du,dw)*.42));C.v++;C.by=mrOn().slot;if((W.pw+=Math.hypot(du,dw))>.35){W.pw=0;sfx('step-grass',.16);}if(C.p>=1){W.held=false;mrTouch({s:C.s+1,p:0});mrSay(T.c.w,'"Ooh. I remember fingers."');}}
+     else if(k==='R'&&!W.tool&&Math.hypot(W.cu+.07,W.cw-.62)<.17){/* rubbing's quickest, but only holding on warms them too */C.p=Math.min(1,C.p+Math.min(.06,Math.hypot(du,dw)*.9)+dt*.10);W.rb=(W.rb||0)+Math.min(.5,Math.hypot(du,dw)*9)+dt*2;C.v++;C.by=mrOn().slot;if((W.pw+=Math.hypot(du,dw))>.35){W.pw=0;sfx('step-grass',.16);}if(C.p>=1){W.held=false;mrTouch({s:C.s+1,p:0});mrSay(T.c.w,'"Ooh. I remember fingers."');}}
      else if(k==='C'&&W.tool==='C'&&Math.hypot(W.cu-.01,W.cw-.58)<.16){C.p+=dt*.40;C.v++;C.by=mrOn().slot;if(!(W.pt>0)){W.pt=.5;sfx('bath-splash',.10);}W.pt-=dt;if(C.p>1.04){W.held=false;W.tool=null;C.p=1;mrOw();mrTouch({s:C.s+1,p:0});}}
      W.ht=(W.ht||0)-dt;},
    hands(H){const C=MR.C,k=mrDo(T)[C.s],u=W.cu,w=W.cw,h=mrTop(u,w)+(W.held?.02:.055),t=W.tool,yw=F.g.rotation.y+Math.PI/2;mrTool.X.visible=false;H.r=[u,h,w];H.rt=.65;H.l=[-.36,.30,.42];H.lt=.5;
      const put=(m,a,b,c,ry,rz)=>{m.visible=true;m.position.set(...W.at(a,b,c));m.rotation.set(0,yw+(ry||0),rz||0);};
      if(t==='S'){put(mrTool.S,u,h-.03,w);H.r=[u+.12,h+.03,w-.03];H.l=[u-.12,h+.03,w-.03];}
      else if(t==='W'){if(tie){put(mrTool.X,MR_MARK[tie.n],.095,MR_LEG);H.l=[MR_MARK[tie.n]-.03,.14,MR_LEG-.13];}else put(mrTool.W,u,h-.01,w);}
-     else if(t==='B'){if(C.p<.02)put(mrTool.B,u,h-.05,w,Math.PI/2);H.r=[u,.36,.40];H.l=[u,.36,.72];H.rt=H.lt=.4;}
+     else if(t==='B'){if(C.p<.02)put(mrTool.B,u,h-.05,w,Math.PI/2);H.l=[u,.36,.40];H.r=[u,.36,.72];H.rt=H.lt=.4;}
      else if(t==='C'){const on=W.held&&Math.hypot(u-.01,w-.58)<.16;put(mrTool.C,u+(on?.27:.12),on?.60:.50,w,0,on?1.95:.25);H.r=[u+(on?.13:.10),.60,w-.05];H.rt=.2;}
-     else if(k==='R'&&Math.hypot(u+.07,w-.62)<.24){H.l=[-.15-(u+.07)*.6,.42,.60-(w-.62)*.5];H.r=[u+.02,.44,w-.02];H.rt=H.lt=.4;}
+     else if(k==='R'&&Math.hypot(u+.07,w-.62)<.24){/* theirs between the two of yours, and yours going past each other */const q=.028*Math.sin((W.rb||0)*2.2),h=W.held?0:.035;H.l=[-.125-h,.385,.605-q];H.r=[-.005+h,.425+h*.4,.600+q];H.lt=.15;H.rt=.45;}
      /* where the next thing goes */
      const R=MR.ring,g=k==='S'?W.tool==='S'?[.23,.20,MR_LEG]:0:k==='W'&&W.tool==='W'?[MR_MARK[Math.round(C.p*3)],.21,tie?MR_LEG+.12:MR_LEG-.07]:k==='B'&&W.tool==='B'?[.56-.92*Math.min(1,C.p+.08),.40,.55]:k==='C'&&W.tool==='C'?[.01,.47,.58]:k==='R'&&!W.tool?[-.07,.42,.62]:0;
-     const item=!g&&k&&k!=='R'&&W.tool!==k?[MR_IT[k],.05,.07]:0,G=g||item;R.visible=!!G;if(G){R.position.set(...W.at(...G));R.scale.setScalar((k==='R'?1.7:1)*(1+.08*Math.sin(FX.time.value*5)));}}});
+     const item=!g&&k&&k!=='R'&&W.tool!==k?[MR_IT[k],.05,.15]:0,G=g||item;R.visible=!!G;if(G){R.position.set(...W.at(...G));R.scale.setScalar((k==='R'?1.7:1)*(1+.08*Math.sin(FX.time.value*5)));}}});
   return W;}
 /* how high things are under your hand: legs, lap, or the snow */
 const mrTop=(u,w)=>Math.max(.03,.20*Math.exp(-(((w-.56)/.17)**2))*smooth(-.55,-.25,u)*smooth(.62,.48,u)+.16*Math.exp(-(((u+.33)/.17)**2+((w-.62)/.2)**2)));
@@ -222,7 +222,12 @@ function mrHint(T,W){const C=MR.C,k=mrDo(T)[C.s],h=W.tool===k;if(!k)return'E: Th
   return{S:h?'Lay it along the sore leg, slowly, and click':'Take the splint from the mat',W:h?'Hold and draw the strap across, slowly. '+(3-Math.round(C.p*3))+' to go':'Take the yellow straps',B:h?'Hold at the feet and draw it up to the chin, slowly':'Take the blanket',R:W.tool?'Empty hands for this one: put that back':'Hold, and rub those hands warm',C:h?C.p>.78?'Let go!':'Hold over the mug, and let go when it\'s full':'Take the flask'}[k]+'  ·  E: Stand up';}
 
 /* ================= Bruno, on duty ================= */
-BRUNO.duty=function(dt,live){const S=mrShift(),b=BRUNO;if(!S){if(b.on){b.on=false;b.away=true;}if(b.away){if(Math.hypot(b.x-bodyX(),b.z-bodyZ())>70||b.x===b.hx){b.x=b.hx;b.z=b.hz;b.y=undefined;b.away=false;}else{b.im.visible=true;mrBr(b,0,.34,0);return true;}}return false;}
+/* off to bed: to the front of the hut, in at the open side, round and down */
+function mrBed(b,dt){const[lx,lz]=MRP.L(b.x,b.z),inn=Math.abs(lx)<MRP.hw&&lz>-MRP.hd-1.2&&lz<MRP.hd,[tx,tz]=inn?MRP.W(-3.30,-.40):MRP.W(-1.9,-MRP.hd-1),dx=tx-b.x,dz=tz-b.z,l=Math.hypot(dx,dz);b.pat=Math.max(0,b.pat-dt);if(inn&&l<.06)b.bed=1;else if(l>1)b.bed=0;
+  const sp=b.bed?0:Math.min(inn?1.8:5.5,.5+l*1.4);if(sp&&dt>0){const k=Math.min(l,sp*dt);b.x+=dx/(l||1)*k;b.z+=dz/(l||1)*k;}b.v=lerp(b.v||0,sp,Math.min(1,dt*6));if(b.bed)b.v=0;const w=b.bed?MRP.yaw-Math.PI*.5:Math.atan2(-dx,-dz);b.yaw+=Math.atan2(Math.sin(w-b.yaw),Math.cos(w-b.yaw))*Math.min(1,dt*5);b.ph+=dt*(b.v*5.2+.001);
+  const gy=inn?MRP.y+(b.bed?.24:.08):surfaceH(b.x,b.z,b.y??99);b.y=Math.abs((b.y??gy)-gy)>3?gy:lerp(b.y??gy,gy,Math.min(1,(dt||1)*10));MR.scent=0;mrBr(b,clamp(b.v/2.4,0,1.2),b.bed?.34:0,0);}
+BRUNO.duty=function(dt,live){const S=mrShift(),b=BRUNO;if(!S){if(b.on){b.on=false;b.away=true;}if(b.away){if(Math.hypot(b.x-bodyX(),b.z-bodyZ())>70||b.x===b.hx){b.x=b.hx;b.z=b.hz;b.y=undefined;b.away=false;}else{/* and he takes himself home: to his bed in the hut */mrBed(b,dt);b.im.visible=true;return true;}}return false;}
+  /* nothing on, and you're about the hut: his bed's right there */{const T=mrT();if(!T&&Math.hypot(MRP.x-bodyX(),MRP.z-bodyZ())<40&&!mrSlots().some(s=>(mrWhere(s)||{}).lift)){b.on=true;mrBed(b,dt);b.im.visible=true;return true;}b.bed=0;}
   b.on=true;const T=mrT(),C=MR.C,sl=mrSlots(),L=mrWhere(sl[0])||{x:MRP.x,z:MRP.z,y:MRP.y,yaw:0,foot:1};let px=L.x,pz=L.z,tx,tz,stop=1.7,vmax=5.5,face=null,amp=1,dy=0;
   /* the nearest of you to where he's needed is who he works with */
   if(T&&T.k<3&&C.st<2)for(const s of sl){const w=mrWhere(s);if(w&&Math.hypot(w.x-T.p.x,w.z-T.p.z)<Math.hypot(px-T.p.x,pz-T.p.z)){px=w.x;pz=w.z;}}
@@ -243,7 +248,7 @@ BRUNO.duty=function(dt,live){const S=mrShift(),b=BRUNO;if(!S){if(b.on){b.on=fals
   if(T&&T.k===4&&C.st<4&&C.s>0){[tx,tz]=skW(20,34);stop=.4;}   /* he and the goat aren't speaking */
   const dx=tx-b.x,dz=tz-b.z,l=Math.hypot(dx,dz);if(l>(L.foot?75:110)&&dt>0){/* he knows a short cut */const a=L.yaw+Math.PI+.5,r=13;b.x=L.x-Math.sin(a)*r;b.z=L.z-Math.cos(a)*r;b.y=surfaceH(b.x,b.z,L.y);}
   let sp=l>stop+(b.v>.1?0:.6)?clamp(1.0+(l-stop)*1.5,0,vmax):0;if(sp&&dt>0){const k=Math.min(l,sp*dt),X=b.x+dx/l*k,Z=b.z+dz/l*k,c=collideWorld(X,Z,.35,b.y);b.x=c.x;b.z=c.z;}b.v=lerp(b.v||0,sp,Math.min(1,dt*6));
-  const f=sp>.2?[tx,tz]:face||[px,pz],w=Math.atan2(-(f[0]-b.x),-(f[1]-b.z));if(Math.hypot(f[0]-b.x,f[1]-b.z)>.3)b.yaw+=Math.atan2(Math.sin(w-b.yaw),Math.cos(w-b.yaw))*Math.min(1,dt*6);b.ph+=dt*(b.v>3?b.v*1.5+5:b.v*5.2+.001);const gy=surfaceH(b.x,b.z,b.y??99);b.y=Math.abs((b.y??gy)-gy)>3?gy:lerp(b.y,gy,Math.min(1,(dt||1)*12));
+  const f=sp>.2?[tx,tz]:face||[px,pz],w=Math.atan2(-(f[0]-b.x),-(f[1]-b.z));if(Math.hypot(f[0]-b.x,f[1]-b.z)>.3)b.yaw+=Math.atan2(Math.sin(w-b.yaw),Math.cos(w-b.yaw))*Math.min(1,dt*6);b.ph+=dt*(b.v>3?b.v*1.5+5:b.v*5.2+.001);const gy=surfaceH(b.x,b.z,b.y??99);b.y=Math.abs((b.y??gy)-gy)>3?gy:lerp(b.y??gy,gy,Math.min(1,(dt||1)*12));
   mrBr(b,clamp(b.v/2.4,0,b.v>4?1.2:.95),nose*(.55+.25*Math.sin(FX.time.value*3)),sp>.2?0:Math.sin(FX.time.value*.5)*.2);if(live&&near&&Math.hypot(b.x-bodyX(),b.z-bodyZ())<30)sighting('bruno',b.x,b.y+.7,b.z,dt);return true;};
 function mrBr(b,amp,gz,turn,pitch){b.im.count=0;awPut({im:b.im,n:1,size:1.12},b,amp,b.pat>0?.05+.05*Math.sin(FX.time.value*7):gz,turn,0,pitch||0);b.im.instanceMatrix.needsUpdate=b.im.geometry.attributes.iA.needsUpdate=true;}
 
@@ -261,7 +266,7 @@ function mrDraw(T,C,dt){const c=MR.who,p=T.p,near=Math.hypot(p.x-bodyX(),p.z-bod
   if(bl>0){MR.bl.visible=true;const s=Math.max(.05,bl),L=[0,0,-.98+1.02*s*.95],a=[Math.cos(p.yaw),Math.sin(p.yaw)];MR.bl.position.set(p.x+L[2]*a[1],p.y,p.z+L[2]*a[0]);MR.bl.rotation.set(0,p.yaw,0);MR.bl.scale.set(1,1.12,s*.95);}
   if(bl>0||done('S')){/* both legs flat, once there's something on them */c.an[0].lerp(_mrP.set(-.10,.085,-.80),done('S')?.75:Math.min(1,bl*4));courierLegs(c,.18);}
   if(F&&F.i===T.i){const at=(m,u,h,w,ry)=>{m.visible=true;const[a,b]=toWorld(F,.62-w,-.35-u);m.position.set(a,F.y+h,b);m.rotation.set(0,p.yaw+Math.PI/2+(ry||0),0);};
-    if(C.st===1){at(MR.mat,0,.004,.07);const free=q=>do_.includes(q)&&!done(q)&&!(mine&&W.tool===q);for(const q in MR_IT)if(free(q)&&!(q==='B'&&k==='B'&&C.p>.02))at(mrTool[q],MR_IT[q],.02,.07,q==='B'?0:q==='S'?Math.PI/2:0);}
+    if(C.st===1){at(MR.mat,0,.004,.15);const free=q=>do_.includes(q)&&!done(q)&&!(mine&&W.tool===q);for(const q in MR_IT)if(free(q)&&!(q==='B'&&k==='B'&&C.p>.02))at(mrTool[q],MR_IT[q],.02,.15,q==='B'?0:q==='S'?Math.PI/2:0);}
     if(done('S'))at(MR.spl,.24,.045,MR_LEG);if(done('S')){const n=done('W')?3:k==='W'?Math.round(C.p*3):0;for(let i=0;i<n;i++)at(MR.str[i],MR_MARK[i],.045+.03*(1-i),MR_LEG);}
     if(k==='C'&&C.st===1||done('C')){at(MR.mug,.005,.365,.62);MR.mug.set(done('C')?.95:C.p);}}
   if(C.st>=2)for(const q in mrTool)mrTool[q].visible=false;}

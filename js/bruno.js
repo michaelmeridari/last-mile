@@ -11,7 +11,7 @@ function brBarrel(){const p=new GB(),R=0xb0261c,W=0x8a5a30,D=0x3a2a1e;const n=18
 function brunoTick(dt){const b=BRUNO,d=BRD.d,on=b.im.visible&&b.y!==undefined,e=camera.matrixWorld.elements,far=on?Math.hypot(b.x-e[12],b.z-e[14]):1e9;if(!d.show(on?far:1e9))return;
   if(!BRD.k){BRD.k=brBarrel();d.g.add(BRD.k);}
   const S=typeof mrShift==='function'&&mrShift(),C=S&&MR.C,sled=C&&C.st===3,lift=!sled&&S&&b.v===0&&b.y>surfaceH(b.x,b.z,b.y)+1,pat=b.pat>0,nose=S&&MR.scent&&b.v>.2;
-  d.at(b.x,b.y,b.z,b.yaw);d.pitch=b.pi||0;d.run(b.v<.12?0:b.v);let pose='stand';if(b.v<.12){BRD.t=(BRD.t||0)+dt;pose=sled?'lie':lift||pat?'sit':C&&C.st>0&&C.st<3?'sit':BRD.t>14?'lie':BRD.t>3.5?'sit':'stand';}else{BRD.t=0;if(nose&&b.v<6)pose='sniff';}
+  d.at(b.x,b.y,b.z,b.yaw);d.pitch=b.pi||0;d.run(b.v<.12?0:b.v);let pose='stand';if(b.v<.12){BRD.t=(BRD.t||0)+dt;pose=sled||b.bed?'lie':lift||pat?'sit':C&&C.st>0&&C.st<3?'sit':BRD.t>14?'lie':BRD.t>3.5?'sit':'stand';}else{BRD.t=0;if(nose&&b.v<6)pose='sniff';}
   d.want(pose,pose==='lie'?2.6:5);d.wag=pat?1:b.v>.12?.35:lift||sled?.25:.45;d.pant=pat?.7:b.v>3?.8:.25;d.lookP=pat?.25:0;d.lookY=pat||b.v>.12?0:Math.sin(FX.time.value*.5)*.35;d.bend=0;d.jaw=0;d.tick(dt||1e-4);
   /* the collar goes where his neck goes */const k=BRD.k,J=d.S.J;k.matrix.copy(d.b.neck.matrixWorld);BRD.m.makeRotationX(.62).setPosition(0,(J.head[1]-J.neck[1])*.30+.005,(J.head[2]-J.neck[2])*.30);k.matrix.multiply(BRD.m);k.matrixWorldNeedsUpdate=true;}
 {const f=updateBruno;updateBruno=function(dt,...a){BRUNO.pi=0;f(dt,...a);brunoTick(dt);};const g=mrBr;mrBr=function(b,amp,gz,turn,pitch){b.pi=pitch||0;g(b,amp,gz,turn,pitch);};}

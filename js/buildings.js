@@ -238,7 +238,7 @@ function furnishGarage(b,g,r,rn){
   for(let k=0;k<5;k++){const x=1.2+k*.68;b.tube([x,1.75,-6.57],[x,1.75,-6.54],.2,.2,18,0x55585c,true);b.tube([x,1.75,-6.56],[x,1.75,-6.53],.07,.07,10,0xb98d5e,true);}
   /* two ramps, one with a bike in bits */
   for(const s of[-1,1]){const x=s*5.6;b.st(9);b.box(x-.55,.42,-1.4,x+.55,.52,1.5,0x2f5f9a,true);b.box(x-.45,.0,-.9,x+.45,.08,1.0,0x3a3d42);for(const q of[-.38,.38]){b.tube([x+q,.06,-.8],[x+q,.45,.6],.035,.035,6,0x8a9096);b.tube([x+q,.06,.6],[x+q,.45,-.8],.035,.035,6,0x8a9096);}b.quad([x-.5,.03,2.3],[x+.5,.03,2.3],[x+.5,.5,1.5],[x-.5,.5,1.5],0x2f5f9a);b.shade(x,.3,2.2,4.4,.6);b.solid(x,.3,.6,1.9);}
-  {const bk=makeCourierBike({head:headM,tail:tailM,stand:true,col:pick2(rn,[0x2f66b8,0x4a8a3c,0x7a4aa8,0xe6dcc0])});bk.g.position.set(-5.6,.52,0);bk.g.rotation.y=.06;setBikeCargo(bk,null);g.add(bk.g);}
+  {const m=stillBike(0,pick2(rn,[0x2f66b8,0x4a8a3c,0x7a4aa8,0xe6dcc0]));m.position.set(-5.6,.52,0);m.rotation.y=.06;g.add(m);}
   b.st(9);b.tube([5.6,.85,.3],[5.6,.85,-.3],.17,.17,14,0x8a9096,true);b.box(5.35,.52,-.35,5.85,.82,.35,0x55585c,true);for(let k=0;k<5;k++)b.box(5.33,.56+k*.05,-.37,5.87,.575+k*.05,.37,0x3a3d42);
   /* tyres, drums, tool chests, a bench */
   for(let k=0;k<4;k++)for(let j=0;j<5;j++){if(rn()<.12)continue;b.st(0);const z=3.2+j*.62,y=.55+k*.72;b.at(-8.2,y,z,0);b.tube([-.10,0,0],[.10,0,0],.31,.31,18,0x1c1d20,true);b.st(9);b.tube([-.105,0,0],[.105,0,0],.17,.17,14,0x6a6e74,true);b.m=null;}b.st(9);for(const z of[2.85,6.0])b.box(-8.55,0,z-.03,-7.85,3.1,z+.03,0x2f5f9a);for(let k=0;k<4;k++)b.box(-8.5,.20+k*.72,2.85,-7.9,.24+k*.72,6.0,0xe07a2a);b.shade(-8.1,4.4,1.6,3.8,.6);b.solids.push([-8.68,-7.8,2.8,6.1]);

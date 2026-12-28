@@ -258,7 +258,7 @@ const ALROOM={
       ALF_.lamp(b,s*7.4,2.05,z-.9);b.st(7);b.box(s*7.0-.4,.03,z+.80,s*7.0+.4,.42,z+1.22,[0xc8452c,0x3f8f86,0xd9a441,0x2f4fa8][i],true);yield;}
     ALF_.rug(b,-3.4,3.4,.6,5.0,0);ALF_.stove(b,0,2.6,1.1);for(const s of[-1,1]){HF.sofa(b,s*4.6,3.0,-s*Math.PI/2,s<0?0x7a2a20:0x24406e,1.0);ALF_.lamp(b,s*4.6,2.2,3.2);HF.low(b,s*2.7,3.9,.42,0x9a7450);foodAt(g,'mug',s*2.7,.43,3.9,.11);}
     for(const s of[-1,1]){ALF_.chair(b,s*7.2,4.9,s*.6,0xd9a441);}b.st(7);for(let k=0;k<4;k++)b.box(-7.9+k*.0,.03+k*.0,5.9,-6.2,.40,6.4,0x8a6a48,true);b.solids.push([-7.9,-6.2,5.9,6.4]);for(let k=0;k<4;k++){b.st(0);b.box(-7.7+k*.42,.03,5.55,-7.42+k*.42,.28,5.82,[0x2a2420,0x5e4632,0x3a3430,0x7a4a28][k],true);}
-    b.people.push(alSat(rn,-4.35,3.5,-Math.PI/2,5,.05));}}};
+    b.people.push(alSat(rn,-4.02,3.5,-Math.PI/2,5,.05));}}};
 for(const t in ALSHOPS){const S=ALSHOPS[t],T=ALROOM.cafe[t],I=ALROOM.inn;
   THFIN[S.cafe]={floor:[1,0x9a7450],ceil:0xd8c8a0,wall:[0xe2cfa0,0xe6d2b0,0xd6dcc8][Object.keys(ALSHOPS).indexOf(t)],dado:[5,T.c],lamp:alLampOf(T.lamps)};
   THFUR[S.cafe]=function*(b,g,r,rn){ALF_.start(b,g,T);ALF_.back(b,g,rn,6.2);yield;for(let k=0;k<3;k++)ALF_.kettle(b,-3.3+k*.55,1.10,-4.0,1,[0xb8763a,0x9aa0a6,0xb8763a][k]);foodAt(g,'bread',1.6,1.10,-4.0,.34);foodAt(g,'pie',2.3,1.10,-3.95,.28);b.st(0);for(let k=0;k<4;k++)for(let j=0;j<3;j++)b.tube([2.9+k*.2,1.10+j*.04,-3.95],[2.9+k*.2,1.16+j*.04,-3.95],.045,.085,10,[0xefe4c8,0x2f4fa8][(k+j)%2]);

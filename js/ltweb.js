@@ -11,6 +11,8 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+ ['28 December','Rain, snow, and neither of them sure','Altanuur now has both, sometimes at once. The patrol cars at its borders have proper bays to pull out of, and their sirens can be heard over an engine. The wet road there has also stopped keeping a second sun in it.'],
+ ['28 December','Bruno goes home','When the last call is done, the mountain rescue dog takes himself back to the hut and lies down on his own bed. His name is on it. He can\'t read, but he knows.'],
   ['28 December','Bruno has been to the groomer',"The dog at Edelfirn mountain rescue looks like a dog again, barrel and all. Hedda has put the instructions at the top of the screen, one step at a time, because people kept asking her. And your messages are a proper list now."],
   ['28 December','Somebody found the light switch',"There's one by the door of every room now, in every house and in your room at the Lantern. Open fires have a word of their own. Also: parking for the sled dogs, food in your pockets (H, then 5), name signs you can take down, and brakes that don't scream at every junction."],
   ['28 December','And they\'ve dug the other one out',"There's a second ticket on Pina's board now, for the far north. Same price, same ten minutes, and the flight home's still free. There's a mountain. Bring something warm, and come back with something in your pocket: they say everybody does, from either end."],

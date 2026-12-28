@@ -20,7 +20,7 @@ function riderHand(s,G){
   /* four fingers: three joints each, knuckle on top, tip tucked under the front of the bar */
   if(G&&G.mt)winterGrip(ell,at,p,G);else for(let f=0;f<4;f++){const c=at(.12+f*.245),R=.047,r=[.0128,.0135,.013,.0112][f],J=[[.012,.050],[-.030,.044],[-.050,.004],[-.034,-.030]].map(q=>[c[0],c[1]+q[1],c[2]+q[0]+.004]);
     for(let k=0;k<3;k++){p.tube(J[k],J[k+1],r*(1-k*.06),r*(.96-k*.08),8,tip&&k?tip:k===1?lea2:lea);ell(J[k+1],[r*1.02*(1-k*.07),r*1.02*(1-k*.07),r*1.02*(1-k*.07)],tip&&k?tip:lea);}
-    ell([c[0],c[1]+.053,c[2]+.014],[.0145,.0125,.019],org);}
+    ell([c[0],c[1]+.0485,c[2]+.017],G&&G.bare?[.0128,.0085,.021]:[.0138,.0100,.020],org);}
   /* back of the hand sloping up from the wrist to the knuckles, palm heel behind the grip */
   const m=at(.5);ell([m[0],m[1]+.034,m[2]+.050],[.054,.024,.050],lea,.42);ell([m[0],m[1]+.004,m[2]+.046],[.050,.030,.030],lea2,.3);
   if(!(G&&G.bare))p.cbox(m[0],m[1]+.058,m[2]+.048,.062,.004,.040,lea2);

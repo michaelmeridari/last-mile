@@ -41,7 +41,7 @@
    somewhere by any other means (a lift to your mate, the hotel, the train coming out of its tunnel) you see the cover until the
    things round you are ready, and only if they aren't already. */
 const LBORDERS=[];      /* border posts between two countries that aren't Aldmoor: {at:[km east, km north], road, from, to, dir:[x,z]} (border.js) */
-const LAND_NEAR=7500,LAND_FETCH=10500,LAND_FAR=27000;      /* the last: from where its hills show on the horizon (the camera sees 60 km, or mountains get sliced off at the edges as you turn your head) */
+const LAND_NEAR=11000,LAND_FETCH=14000,LAND_FAR=27000;      /* the last: from where its hills show on the horizon (the camera sees 60 km, or mountains get sliced off at the edges as you turn your head) */
 const LANDS={aldmoor:{k:'aldmoor',name:'Aldmoor',x0:WB.x0,x1:WB.x1,z0:NV_Z,z1:WB.z1,flag:[0x2c62a8,0xe8812a,0xf4eeda],fl:'x'},
   norvale:{k:'norvale',name:'Norvale',x0:MAPDATA.norvale.bounds[0]*KM,x1:MAPDATA.norvale.bounds[2]*KM,z0:-MAPDATA.norvale.bounds[3]*KM,z1:NV_Z,flag:[0x8a2a3a,0xf0d060,0xf6f1e4],fl:'m'}};
 /* ---- flags ---- a country has three colours (flag) and a way of laying them out (fl): 'h' bands lying down, 'v' standing up (what you get if you say nothing),
@@ -88,6 +88,11 @@ function landText(f,n,signal){const k=(window.LANDPACK||{})[f],q=n?'?again='+n:'
 function landFetch(L){if(L.txt)return;L.txt=L.files.map(()=>null);L.files.forEach((f,i)=>{const go=n=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
     landText(f,n,c.signal).then(s=>{if(/^\s*</.test(s))throw 0;L.txt[i]=s;L.got++;if(n)L.bad--;}).catch(()=>{if(!n)L.bad++;setTimeout(()=>go(n+1),Math.min(12000,800*2**n));}).finally(()=>clearTimeout(t));};go(0);});}
 const LANDRAN=new Set();      /* two countries may ask for the same script: it runs for whichever's first */
+/* long before anybody needs them: every country's scripts, one country after another, once the land round you is up. In the desktop app and in a browser alike; a second
+   visit gets them from the computer itself. On the menu they're run as well, one a frame, so that's not left for the road either */
+const LAHEAD={k:null,t:0};
+function landsAhead(dt){if(LAHEAD.k==='done'||(LAHEAD.t+=dt)<1)return;LAHEAD.t=.4;const L=LAHEAD.k&&LANDS[LAHEAD.k];if(L&&L.txt&&L.got<L.files.length)return;
+  const n=Object.values(LANDS).filter(q=>q.files.length&&!q.txt).sort((a,b)=>landDist(a,bodyX(),bodyZ())-landDist(b,bodyX(),bodyZ()))[0];if(!n){LAHEAD.k='done';return;}LAHEAD.k=n.k;landFetch(n);}
 function landRun(L){const i=L.at||0;if(L.txt[i]==null)return false;
   if(LANDRAN.has(L.files[i])){L.txt[i]='';L.at=i+1;L.ran=L.at>=L.files.length;return true;}LANDRAN.add(L.files[i]);
   const s=document.createElement('script');s.textContent=L.txt[i]+'\n//# sourceURL='+L.files[i];document.head.appendChild(s);s.remove();L.txt[i]='';L.at=i+1;L.ran=L.at>=L.files.length;return true;}
@@ -110,6 +115,8 @@ function landMissing(x,z){if(!landReady(landOf(x,z)))return true;
 /* after being set down somewhere: the ground, the roads and what stands on them for the first few hundred metres */
 function groundMissing(x,z){for(const a of[-250,0,250])for(const b of[-250,0,250]){if(!landReady(landOf(x+a,z+b)))continue;if((x+a<WB.x0-1500||x+a>WB.x1+1500||z+b<WB.z0-1500||z+b>WB.z1+1500)&&!landX(x+a,z+b))continue;      /* over the open sea, on the way to Tamarrakh: there's nothing to wait for */const t=TILES.get(Math.floor((x+a)/TILE)+','+Math.floor((z+b)/TILE));if(!t||t.extras.length<TILE_HOOKS.length)return true;}
   return ROADQ.length>0&&ROADQ[ROADQ.length-1].d-ROADQ[ROADQ.length-1].r<350;}
+/* one more script of a country that's all here but not wanted yet. False if there's none, true if it ran one */
+function LANDS_RUN(){for(const k in LANDS){const L=LANDS[k];if(L.ran||L.on||!L.txt||L.got<L.files.length)continue;return !landRun(L);}return true;}
 /* every frame, before the ground is streamed. now: your scene hasn't started yet, so take all the time there is */
 function updateLands(now){ODD.k++;const x=bodyX(),z=bodyZ(),t0=performance.now();
   if(Math.hypot(x-LWT.x,z-LWT.z)>400){LWT.jump=true;LWT.scan=0;}LWT.x=x;LWT.z=z;
@@ -121,11 +128,13 @@ function updateLands(now){ODD.k++;const x=bodyX(),z=bodyZ(),t0=performance.now()
   const miss=landMissing(x,z),far=LWT.jump&&started&&groundMissing(x,z);if(!miss&&!far)LWT.jump=false;
   if(started){if(LWT.jump&&!LWT.on)landCover(true);else if(LWT.on&&!miss&&!far)landCover(false);else if(miss&&!LWT.on&&!landReady(landOf(x,z)))landCover(true);}
   /* a country's scripts first, one a frame; then whole steps, or slices of them */
-  const ms=now?(MKR.on?26:FRONT.wide?60:120):LWT.on?40:miss?25:4;
+  const ms=now?(MKR.on?26:FRONT.wide?60:120):LWT.on?40:miss?25:LREADY.length&&LREADY[0].x===undefined&&!LANDX.some(L=>landDist(L,x,z)<4500&&!landReady(L.k))?2.5:4;
   for(const k in LANDS){const L=LANDS[k];if(L.on&&!L.ran&&L.txt){if(landRun(L)){LWT.scan=0;}break;}}
+  if(MENU.ready&&!LWT.on){landsAhead(1/60);if((!started||ODD.k>40)&&!LANDS_RUN())if(started)ODD.k=0;}
   /* what you're nearly standing in comes before anything else, and all of it now */
   if(miss&&!LWT.on)for(const s of LREADY.slice())if(s.x!==undefined&&(!s.land||landReady(s.land))&&Math.abs(s.x-x)<s.must&&Math.abs(s.z-z)<s.must)stepRun(s,true);
-  while(LREADY.length){const s=LREADY[0],a=performance.now();stepRun(s,false);const e=performance.now();if(e-a>LWT.longest)LWT.longest=e-a;if(e-t0>ms)break;}
+  if(LWT.rest>0&&started&&!LWT.on&&!miss){LWT.rest--;return;}
+  while(LREADY.length){const s=LREADY[0],a=performance.now();stepRun(s,false);const e=performance.now();if(e-a>LWT.longest)LWT.longest=e-a;if(e-a>7)LWT.rest=2;if(e-t0>ms)break;}
   if(LWT.on)landCoverTick();}
 /* what the loading bar says while that's going on */
 const landsSaid=()=>{const L=LANDS[landOf(bodyX(),bodyZ())];return L.bad>0?'Part of '+L.name+' hasn\'t arrived. Trying again. If this goes on, check your connection':'Building '+L.name;};
@@ -194,7 +203,7 @@ function landRoad(name,cls,line,o){o=o||{};const rc=RC[cls],L=line.map(WP),st=o.
 const LANDSUNK=[];function sheetSink(L){for(const m of[farSheet,nvSheet])if(m){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);if(z>L.z0&&z<L.z1&&(L.side<0?x<L.x1-170:x>L.x0+170))p.setY(i,-60);}p.needsUpdate=true;}}
 function*landFar(L){LANDSUNK.push(L);sheetSink(L);
   const S=L.farS||160,x0=L.x0-(L.side<0||L.secret?3200:0),nx=Math.ceil((L.x1-L.x0+3200)/S)+1,z0=L.z0-3200,nz=Math.ceil((L.z1-L.z0+6400)/S)+1,pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),aF=new Float32Array(nx*nz),idx=[];
-  for(let j=0;j<nz;j++){for(let i=0;i<nx;i++){const x=Math.min(x0+i*S,L.side<0?L.x1:1e9),z=z0+j*S,k=j*nx+i,h=rawH(x,z),c=colourAt(x,z,h,0);aF[k]=landFw(L,x,z);pos.set([x,h-2.5,z],k*3);col.set([c.r,c.g,c.b],k*3);if(i&&j)idx.push(k-nx-1,k-1,k-nx,k-nx,k-1,k);}yield;}
+  for(let j=0;j<nz;j++){for(let i=0;i<nx;i++){const x=Math.min(x0+i*S,L.side<0?L.x1:1e9),z=z0+j*S,k=j*nx+i,h=rawH(x,z),c=colourAt(x,z,h,0);aF[k]=landFw(L,x,z);pos.set([x,h-2.5,z],k*3);col.set([c.r,c.g,c.b],k*3);if(i&&j)idx.push(...cutSq(pos,k-nx-1,k-nx,k-1,k,S));}yield;}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
   const m=new THREE.Mesh(g,farMat);m.frustumCulled=false;m.matrixAutoUpdate=false;scene.add(m);}
 

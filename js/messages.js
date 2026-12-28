@@ -115,9 +115,15 @@ function needHelp(s){MSG.opt.recovery=[];tell('recovery',[s],[['Send the truck, 
 
 /* ---- the phone in the corner ---- */
 function note(app,s){const ch=noteGroup(app);if(bellOf(ch).m&&!SHF.on){KEPT.l=[ltClock()+' '+app+': '+keyText(s),...KEPT.l].slice(0,8);KEPT.un++;return;}MSG.bq.push({who:null,ch,name:app,s:keyText(s),t:3.4});}
+/* where Maud finds you when you come in: your bed, or wherever you left off */
+function wokeSay(){const d=Math.hypot(P.pos.x-bodyX(),P.pos.z-bodyZ()),bk=!P.foot?', and you\'re on the bike':d<60?', and the bike\'s right there':d<1500?', and the bike\'s '+(d<300?'just down the way':'about '+(d<950?Math.round(d/100)*100+' metres':'a kilometre')+' off'):', and the bike\'s a long way off';
+  if(HM.cur&&ownHome())return'. You\'re at home'+(d<150?', and the bike\'s outside.':bk+'.');
+  if(!(RSM.done&&P.inside!==INN)&&!homeNick()&&P.inside===INN)return'. You\'re in room '+P.room+' again'+(d<150?', and the bike\'s in the bays outside.':bk+'.');
+  if(!RSM.done)return'. You\'re in your room'+(d<150?', and the bike\'s outside.':bk+'.');
+  let q=null,bd=1e9;const L=landOf(bodyX(),bodyZ());for(const p of PLACES){if(landOf(p.x,p.z)!==L)continue;const d=Math.hypot(p.x-bodyX(),p.z-bodyZ())/p.R;if(d<bd){bd=d;q=p;}}if(bd>4)q=null;const nm=q?q.name:(LANDS[L]||LANDS.aldmoor).name;return'. You\'re where you left off'+(nm?', '+(!q||bd<1.3?'in ':'out near ')+nm:'')+bk+'.';}
 function updateMessages(dt,live){
   const M=MSG;if(!live)return;{const h=Math.floor(W.hour),c=String(h).padStart(2,'0')+':'+String(Math.floor((W.hour-h)*60)).padStart(2,'0');if(c!==M.clock)$('phT').textContent=M.clock=c;}M.t+=dt;
-  if(M.step===0&&M.t>1.8){if(M.told.tutorial){M.step=9;tell('dispatch',[greeting()+(homeNick()?'. You\'re at home, and the bike\'s outside.':'. You\'re in room '+P.room+' again, and the bike\'s in the bays outside.')],[['Any work going?',()=>offer(true),'tut'],['Remind me how something works',helpMenu,'tut']]);}else firstShift();if(M.crewIn){const n=M.crewIn;M.crewIn=null;crewIn(n);}}
+  if(M.step===0&&M.t>1.8){if(M.told.tutorial){M.step=9;tell('dispatch',[greeting()+wokeSay()],[['Any work going?',()=>offer(true),'tut'],['Remind me how something works',helpMenu,'tut']]);}else firstShift();if(M.crewIn){const n=M.crewIn;M.crewIn=null;crewIn(n);}}
   if(M.later&&(M.later[0]-=dt)<=0){const f=M.later[1];M.later=null;f();}
   watchThings(dt);
   for(const who in M.q){const q=M.q[who];M.typing[who]=q.length&&q[0].s;if(!q.length)continue;if((q[0].t-=dt)>0)continue;const m=q.shift();M.dirty=true;

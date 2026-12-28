@@ -23,6 +23,10 @@ TILE_HOOKS.push({*build(ti,tj){const L=ALR_AT.get(ti+','+tj);if(!L)return null;c
     M.set(k,b);return b;};
   const fill=stripFill(pos,idx,[[col,3],[aF,1]],ox,oz,N,groundH);
   let c=0;for(const q of L)for(const s of[-1,1]){if(++c%22===0)yield;fill(row(q,q.i-1,s),row(q,q.i,s),s);}
+  /* where a path simply begins, in the grass: the ground goes on round the end of it, or it's cut off square with a step */
+  for(const q of L){if(q.i!==1||q.r.cls!=='alpath')continue;const p=q.P[0];if(onOtherRoad(p.x,p.z,p.y,q.r,2))continue;yield;const RR=[0,.5,1.05,1.6,2.4,3.6,6,10,16,24,34],M=12,B0=pos.length/3;
+    for(let a=0;a<=M;a++){const t=Math.PI*a/M,c=Math.cos(t),s=Math.sin(t),dx=-p.tz*c-p.tx*s,dz=p.tx*c-p.tz*s,R=alReach(p.x,p.z,dx,dz,0,34);for(let n=0;n<RR.length;n++){const e=Math.min(RR[n],R),x=p.x+dx*e,z=p.z+dz*e;let h=groundH(x,z)+(n<3?.03:.02+.10*Math.sqrt(s)*smooth(34,12,e));if(n===RR.length-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);C.copy(colourAt(x,z,h,0));V.setRGB(.55,.48,.35);C.lerp(V,smooth(3.2,.2,e)*.7);col.push(C.r,C.g,C.b);aF.push(-.3);}}
+    for(let a=0;a<M;a++)for(let n=0;n<RR.length-1;n++){const i=B0+a*RR.length+n,j=i+RR.length;idx.push(i,j,i+1,j,j+1,i+1);}}
   const m=new THREE.Mesh(alGeo(pos,col,aF,idx),terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
 
 /* ---- 1b. a low wall of field stone, wherever the ground falls away beside the long road and the two that come up to it (N5, S5) ----
@@ -30,7 +34,7 @@ TILE_HOOKS.push({*build(ti,tj){const L=ALR_AT.get(ti+','+tj);if(!L)return null;c
 {const NEED=new Map(),memo=(r,s,i,k,f)=>{let M=NEED.get(r);if(!M)NEED.set(r,M=new Map());const q=i*4+(s>0?2:0)+k;let v=M.get(q);if(v===undefined)M.set(q,v=f());return v;},
   need=(r,s,i)=>{const p=r.pts[i];return!!p&&!p.br&&memo(r,s,i,0,()=>{const g=e=>p.y-groundH(p.x-p.tz*s*(r.half+e),p.z+p.tx*s*(r.half+e));return g(4.5)>2.2||g(7)>2.8||g(12)>5;});},
   open=(r,s,i)=>memo(r,s,i,1,()=>{const p=r.pts[i],x=p.x-p.tz*s*(r.half+1.4),z=p.z+p.tx*s*(r.half+1.4),q=roadAt(x,z,p.y);return!(q&&q.r!==r&&q.d<q.r.half+1.6&&Math.abs(q.y-p.y)<3)&&!alBldAt(x,z,.4)&&!POSTS.some(q=>Math.hypot(q.x-x,q.z-z)<9);}),
-  on=(r,s,i)=>{const p=r.pts[i];if(!p||p.br||r.taper)return false;for(let k=-2;k<=2;k++)if(need(r,s,i+k))return open(r,s,i);return false;};
+  on=(r,s,i)=>{const p=r.pts[i];if(!p||p.br||r.taper||POLBAY.some(B=>B.r===r&&B.e===s&&Math.abs(B.s-p.s)<PBL-.5))return false;for(let k=-2;k<=2;k++)if(need(r,s,i+k))return open(r,s,i);return false;};
  TILE_HOOKS.push({*build(ti,tj){const L=ALR_AT.get(ti+','+tj);if(!L)return null;const ox=ti*TILE,oz=tj*TILE,g=new GB();let c=0;
   for(const q of L){const r=q.r;if(r.cls!=='b'&&r.cls!=='a'&&r.cls!=='algrav')continue;if(++c%8===0)yield;for(const s of[-1,1]){if(!on(r,s,q.i-1)||!on(r,s,q.i))continue;
     const k=q.i,a=r.pts[k-1],b=r.pts[k],nv=a.x<ALB.x0,dm=!nv&&a.z>ALB.z1,C=nv?STONE:dm?0x968d77:0x928874,C2=nv?STONE2:dm?0x8a816c:0x7f7666,TOP=nv?SNOWC:dm?0xd8cdb0:0xa79d89,v=hash2(k,s+5)*.07,v2=hash2(k+1,s+5)*.07,I=.74,O=1.2,at=(p,o,y)=>[p.x-p.tz*s*(r.half+o)-ox,p.y+y,p.z+p.tx*s*(r.half+o)-oz],quad=(A,B,C,D,c)=>s>0?g.quad(A,B,C,D,c):g.quad(B,A,D,C,c);

@@ -227,8 +227,12 @@ const SNOWF=(()=>{const N=9000,p=new Float32Array(N*3),r=mulberry(77);for(let i=
   const q=new THREE.Points(g,m);q.frustumCulled=false;q.visible=false;q.renderOrder=3;scene.add(q);return q;})();
 /* called by main.js: how hard it's snowing on you, 0 to 1 */
 let SNOWING=0;
-function updateSnow(dt,cw){const nv=landOf(cw.x,cw.z)==='norvale',u=SNOWF.material.uniforms,r=nv&&roadAt(cw.x,cw.z,cw.y-1.3),cover=nv&&(P.inside||r&&r.r.tunnel&&r.on||underRoof(cw.x,cw.z));
-  const want=!nv||cover?0:clamp(Math.max(W.rain,.10*smooth(480,640,cw.y)),0,1);SNOWING=cover||!nv?want:lerp(SNOWING,want,Math.min(1,dt*1.5));SNOWF.visible=SNOWING>.01;
+/* how much of what's coming down is snow: all of it in Norvale; in Altanuur it can't make up its mind. It turns from one to the other over an hour or two, by the game's own
+   clock, so it's the same for both of you, and it's likelier to be snow at night and the higher you are. In between, it's both */
+const LSNOW={norvale:()=>1,altanuur:(x,y,z)=>{const t=(W.day||0)*24+W.hour;return smooth(.36,.64,vnoise(t*.55+13.7,4.2)+(FX.night.value-.4)*.22+(y-ALHI)*.0011);}},ALHI=420;
+const snowPart=(x,y,z)=>{const f=LSNOW[landOf(x,z)];return f?f(x,y,z):0;};
+function updateSnow(dt,cw){const sp=snowPart(cw.x,cw.y,cw.z),nv=sp>.02,home=landOf(cw.x,cw.z)==='norvale',u=SNOWF.material.uniforms,r=nv&&roadAt(cw.x,cw.z,cw.y-1.3),cover=nv&&(P.inside||r&&r.r.tunnel&&r.on||underRoof(cw.x,cw.z));
+  const want=!nv||cover?0:clamp(Math.max(W.rain*sp,home?.10*smooth(480,640,cw.y):0),0,1);SNOWING=cover||!nv?want:lerp(SNOWING,want,Math.min(1,dt*1.5));SNOWF.visible=SNOWING>.01;
   if(!SNOWF.visible)return;u.amt.value=SNOWING;u.cam.value.copy(cw);u.wind.value.x+=dt*(1.2+W.rain*2.4);u.wind.value.z+=dt*.5;u.px.value=renderer.domElement.height*.9;const n=FX.night.value;u.col.value.setRGB(lerp(.95,.42,n),lerp(.96,.45,n),lerp(1,.55,n));}
 
 /* ---- 11. street lamps in the villages: warm light on the snow ---- */

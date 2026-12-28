@@ -245,11 +245,22 @@ function polPark(k,x,z,yaw,o){o=o||{};const D=POLV[k];soon({x,z,r:700,must:150},
   else{/* sits as the ground does under its wheels */const h=(u,v)=>surfaceH(...at(u,v),o.near),w=D.wid/2-.15,F=(h(-w,D.ax[0])+h(w,D.ax[0]))/2,B=(h(-w,D.ax[1])+h(w,D.ax[1]))/2,R=(h(w,D.ax[0])+h(w,D.ax[1]))/2,l=(h(-w,D.ax[0])+h(-w,D.ax[1]))/2;y=(F+B)/2;g.rotation.order='YXZ';g.rotation.set(Math.atan2(F-B,D.wb),yaw,Math.atan2(R-l,w*2));addRect(x,z,D.wid/2+.03,D.len/2+.05,yaw);}
   g.position.set(x,y,z);scene.add(g);POLPARK.push({g,x,z,k});g.updateMatrixWorld(true);});}
 let _polPT=0;function polParkTick(){const c=camera.matrixWorld.elements,q=POLPARK[_polPT=(_polPT+1)%Math.max(1,POLPARK.length)];if(q)q.g.visible=Math.hypot(q.x-c[12],q.z-c[14])<POLFAR/(1-.6*zoomF);}
+/* beside the long road there's nowhere flat: there they have a bay of their own, level with the road, with its mouth open to it and the field wall going round behind.
+   POLBAY: {r, s (along it), e (side), pts}; js/alland.js leaves its wall out in front of one */
+const POLBAY=[],PBL=11,PBW=5.9,pbOut=q=>PBW*smooth(PBL,PBL-5.5,Math.abs(q));
+function polBay(r,s,e){const B={r,s,e,pts:[]};for(let q=-PBL;q<=PBL;q+=1){const p=roadAlong(r,s+q);B.pts.push({...p,q});}B.x=B.pts[PBL].x;B.z=B.pts[PBL].z;POLBAY.push(B);
+  soon({x:B.x,z:B.z,r:700,must:150},()=>{const g=new GB(),X=B.x,Z=B.z,nv=Z<NV_Z&&X<ALB.x0,ST=nv?0x77777c:0x8d8574,TOP=nv?0xe4e9f2:0xa79d89,at=(p,o,y)=>[p.x-p.tz*e*(r.half+o)-X,p.y+y,p.z+p.tx*e*(r.half+o)-Z],quad=(a,b,c,d,k)=>e>0?g.quad(a,b,c,d,k):g.quad(b,a,d,c,k);
+    for(let i=1;i<B.pts.length;i++){const a=B.pts[i-1],b=B.pts[i],oa=pbOut(a.q),ob=pbOut(b.q),n=4,I=-.35;for(let j=0;j<n;j++){const u=j/n,w=(j+1)/n,c=[0x67676a,0x6d6d6f,0x626266][(i*7+j*3)%3];quad(at(a,I+(oa-I)*u,.03),at(b,I+(ob-I)*u,.03),at(b,I+(ob-I)*w,.03),at(a,I+(oa-I)*w,.03),c);}
+      if(Math.max(oa,ob)<.8)continue;/* the wall round the back, and what holds it up */const h=.72;quad(at(a,oa,-.1),at(b,ob,-.1),at(b,ob,h),at(a,oa,h),ST);quad(at(a,oa,h),at(b,ob,h),at(b,ob+.42,h),at(a,oa+.42,h),TOP);quad(at(b,ob+.42,-6),at(a,oa+.42,-6),at(a,oa+.42,h),at(b,ob+.42,h),ST);
+      const A=at(a,oa+.2,0),C=at(b,ob+.2,0);addRect((A[0]+C[0])/2+X,(A[2]+C[2])/2+Z,.22,Math.hypot(C[0]-A[0],C[2]-A[2])/2+.1,Math.atan2(C[0]-A[0],C[2]-A[2]),a.y-2,a.y+3);}
+    const M=furnMat.clone();M.side=THREE.DoubleSide;const m=new THREE.Mesh(g.build(),M);m.position.set(X,0,Z);m.receiveShadow=true;scene.add(m);POLPARK.push({g:m,x:X,z:Z});});return B;}
+{const f=surfaceH;surfaceH=function(x,z,y){const h=f(x,z,y);for(const B of POLBAY){const dx=x-B.x,dz=z-B.z;if(dx*dx+dz*dz>260)continue;let p=null,d=1e9;for(const q of B.pts){const l=(q.x-x)**2+(q.z-z)**2;if(l<d){d=l;p=q;}}const o=((x-p.x)*-p.tz+(z-p.z)*p.tx)*B.e-B.r.half;if(o>-.3&&o<pbOut(p.q)+.3&&(y===undefined||y>p.y-3))return Math.max(h,p.y+.03);}return h;};}
 for(const p of POSTS){const a=(p.from||'Aldmoor').toLowerCase(),b=p.to.toLowerCase(),out=Math.atan2(-p.tx,-p.tz),steep=b==='altanuur';if(!POLV[a]||!POLV[b])continue;
   for(const[k,lx,lz,yaw]of a==='norvale'&&steep?[[a,-p.H-4.2,-20,out],[b,p.H+4.2,20,out+Math.PI]]:steep?[[a,-p.H-4.2,-16,out],[b,p.H+4.2,20,out+Math.PI]]:[[a,-p.H-4.8,-13.5,out-.12],[b,p.H+4.6,20.5,out+Math.PI-.12]]){let[x,z]=p.W2(lx,lz),r=steep&&roadAt(...p.W2(0,lz),p.y),w=yaw;
     /* Norvale's is in a cutting for the first ninety metres of Altanuur, with nowhere to stand: that one waits where the rock stops */
-    if(a==='norvale'&&k===b&&r){const s=lerp(r.r.pts[r.i-1].s,r.r.pts[r.i].s,r.t),d=r.tx*p.tx+r.tz*p.tz>0?1:-1,q=roadAlong(r.r,s+d*80),o=(p.H+4.2)*d;x=q.x+q.tz*o;z=q.z-q.tx*o;w=Math.atan2(q.tx*d,q.tz*d);r=q;}
-    polPark(k,x,z,w,steep?{y:(r?r.y:p.y)+.22}:{near:p.y+1});}}
+    if(a==='norvale'&&k===b&&r){const s=lerp(r.r.pts[r.i-1].s,r.r.pts[r.i].s,r.t),d=r.tx*p.tx+r.tz*p.tz>0?1:-1,q=roadAlong(r.r,s+d*80),o=(p.H+4.2)*d;x=q.x+q.tz*o;z=q.z-q.tx*o;w=Math.atan2(q.tx*d,q.tz*d);}
+    if(steep&&r){/* where along the road that is, and which side */let i=0,d=1e9;r.r.pts.forEach((q,j)=>{const l=Math.hypot(q.x-x,q.z-z);if(l<d){d=l;i=j;}});const q=r.r.pts[i],s0=q.s+(x-q.x)*q.tx+(z-q.z)*q.tz,e=(x-q.x)*-q.tz+(z-q.z)*q.tx>0?1:-1;polBay(r.r,s0,e);const c=roadAlong(r.r,s0),o=e*(r.r.half+3.3);polPark(k,c.x-c.tz*o,c.z+c.tx*o,w,{near:c.y+.5});}
+    else polPark(k,x,z,w,{near:p.y+1});}}
 for(const[k,x,z,yaw]of[['aldmoor',17020.5,-6967,1.571],['norvale',21333.7,-25061.1,.628],['dalmalio',38384.7,-7623.4,-3.10],['tortanya',-3392,-9086,3.142],['altanuur',37023.4,-26994,-1.358],['yunhai',66877,-28316,3.142]])polPark(k,x,z,yaw);
 /* the one that comes after you: drawn ahead of time, with the country */
 for(const k of POLN)if(k!=='aldmoor')soon({land:k},()=>{polParts(k);});

@@ -357,7 +357,9 @@ function*tileSteps(ti,tj,res){
   const own=nv&&res<=12.5?new Uint8Array(N2*N2):null,low=new Map();if(own)for(let j=0;j<N2;j++)for(let i=0;i<N2;i++)own[j*N2+i]=nvStrip(x0+clamp(i-1,0,n-1)*res,z0+clamp(j-1,0,n-1)*res)?1:0;
   const sunk=k=>{let q=low.get(k);if(q===undefined)low.set(k,q=N2*N2+low.size);return q;};
   yield;
-  const idx=[];for(let j=0;j<N2-1;j++)for(let i=0;i<N2-1;i++){const a=j*N2+i,b=a+1,c=a+N2,d=c+1;if(own&&own[a]&&own[b]&&own[c]&&own[d]){const A=sunk(a),B=sunk(b),C=sunk(c),D=sunk(d);idx.push(A,C,B,B,C,D);continue;}idx.push(a,c,b,b,c,d);}
+  const idx=[];for(let j=0;j<N2-1;j++)for(let i=0;i<N2-1;i++){const a=j*N2+i,b=a+1,c=a+N2,d=c+1;if(own&&own[a]&&own[b]&&own[c]&&own[d]){const A=sunk(a),B=sunk(b),C=sunk(c),D=sunk(d);idx.push(A,C,B,B,C,D);continue;}
+    /* on a sharp ridge a square cut across it, not along it, sticks up in teeth against the sky: cut it the other way. Only further off, where it's really steep */
+    const ya=pos[a*3+1],yb=pos[b*3+1],yc=pos[c*3+1],yd=pos[d*3+1],p=Math.abs(ya-yd),q=Math.abs(yb-yc);if(res>12.5&&q>res*.45&&p<q*.72)idx.push(a,c,d,a,d,b);else idx.push(a,c,b,b,c,d);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));
   g.setIndex(idx);
   const nor=new Float32Array(N2*N2*3);
@@ -379,6 +381,8 @@ function meshH(x,z){const t=TILES.get(Math.floor(x/TILE)+','+Math.floor(z/TILE))
   const fx=(x-x0)/res,fz=(z-z0)/res,i=Math.min(n-2,Math.floor(fx)),j=Math.min(n-2,Math.floor(fz)),a=fx-i,b=fz-j,h00=H[j*n+i],h10=H[j*n+i+1],h01=H[(j+1)*n+i],h11=H[(j+1)*n+i+1];
   return a+b<1?h00+(h10-h00)*a+(h01-h00)*b:h11+(h01-h11)*(1-a)+(h10-h11)*(1-b);}
 /* ---- the rest of the kingdom: one coarse sheet for the whole map, seen beyond the streamed tiles ---- */
+/* the same for the coarse sheets: the corners of a square's two triangles. a b above, c d below */
+function cutSq(pos,a,b,c,d,res){const y=k=>pos[k*3+1],p=Math.abs(y(a)-y(d)),q=Math.abs(y(b)-y(c));return q>res*.3&&p<q*.72?[a,c,d,a,d,b]:[a,c,b,b,c,d];}
 const FARN={value:2050};      /* how far out the fine tiles go before the coarse sheet takes over */
 const farMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'far',uniforms:{uF:{value:fieldTex},...BORE,uNear:FARN},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:'uniform float uNear;'+ALPINE+GROUND_FRAG,
   color:'if(distance(vWP.xz,cameraPosition.xz)<uNear)discard;\n'+GROUND_COLOR,beam:false});
@@ -390,7 +394,7 @@ let farSheet=null;      /* lands.js takes it down past the border, where a count
    for(const f of TER.forest)if(inPoly(x,z,f.P)){h+=9;c.setRGB(.13,.20,.10);break;}            /* tree tops */
    if(x<WB.x0-1500||x>WB.x1+1500||z>WB.z1+1500)h=Math.min(h,natH(x,z));
    pos.set([x,h-2.5,z],k*3);col.set([c.r,c.g,c.b],k*3);
-   if(i&&j)idx.push(k-nx-1,k-1,k-nx,k-nx,k-1,k);}
+   if(i&&j)idx.push(...cutSq(pos,k-nx-1,k-nx,k-1,k,S));}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
  const m=farSheet=new THREE.Mesh(g,farMat);m.frustumCulled=false;m.matrixAutoUpdate=false;scene.add(m);}
 let terrainQueue=0;

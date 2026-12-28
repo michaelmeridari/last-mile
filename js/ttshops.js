@@ -56,7 +56,7 @@ THFUR['Halumeca Motors']=function*(b,g,r,rn){const cs=[THC.red,THC.cream,THC.tea
   yield;b.m=null;
   /* the ramp: two tree trunks and a plank bed, a bike in bits, a chain hoist off a roof pole */
   const X=-5.9;b.st(7);for(const s of[-1,1]){b.tube([X+s*.38,.24,-3.0],[X+s*.38,.24,.4],.17,.16,10,0x6b4c30,true);}for(let i=0;i<9;i++)b.box(X-.62,.41,-2.95+i*.37,X+.62,.47,-2.60+i*.37,i%3?0x9a7850:0x8a6a44,true);for(let i=0;i<5;i++)b.quad([X-.55,.47-i*.09,.40+i*.28],[X-.55,.38-i*.09,.68+i*.28],[X+.55,.38-i*.09,.68+i*.28],[X+.55,.47-i*.09,.40+i*.28],i%2?0x9a7850:0x8a6a44);b.shade(X,-.8,2.4,5,.6);b.solids.push([X-.65,X+.65,-3.0,1.4]);
-  {const bk=makeCourierBike({head:headM,tail:tailM,stand:true,col:0x6a8a4a});bk.g.position.set(X,.47,-1.4);bk.g.rotation.y=.04;setBikeCargo(bk,null);g.add(bk.g);}
+  {const m=stillBike(0,0x6a8a4a);m.position.set(X,.47,-1.4);m.rotation.y=.04;g.add(m);}
   b.st(9);b.tube([X+.05,2.05,-1.5],[X+.05,4.0,-1.5],.012,.012,5,0x3a3d42);b.tube([X+.05,3.55,-1.5],[X+.05,3.80,-1.5],.10,.10,12,THC.red,true);b.tube([X+.05,2.0,-1.5],[X+.13,1.92,-1.5],.02,.014,6,0x3a3d42);b.tube([X+.13,1.92,-1.5],[X+.05,1.86,-1.5],.014,.02,6,0x3a3d42);
   yield;b.m=null;
   /* a bench along the left wall, with an engine on it that will be ready on Thursday */

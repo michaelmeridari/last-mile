@@ -93,7 +93,7 @@ function updatePolice(dt,live){
   if(audio&&audio.L){let c=POL.car;if(!c||!c.on)for(const m of COOP.mates.values())if(m.s.pol&&m.s.pol.on)c=m.s.pol;const E=POL.eng||(POL.eng={}),t=audio.ac.currentTime,on=live&&c&&c.on&&!(c===POL.car&&POL.st!=='chase');
     /* some countries have a siren of their own; the ordinary one stands in for the rest */
     const n=c&&{norvale:'police-siren-nv',dalmalio:'police-siren-dm',altanuur:'police-siren-al'}[POLN[c.k||0]]||'police-siren',w=c?SFX[n]?n:'police-siren':'';if(w&&!E[w])E[w]=ambLoop(w,true);
-    for(const k in E){const e=E[k];if(!e)continue;if(c&&k===w)setPos(e.pan,c.x,c.y+1.5,c.z);e.g.gain.setTargetAtTime(on&&k===w?.55:0,t,.25);}}
+    for(const k in E){const e=E[k];if(!e)continue;if(c&&k===w){setPos(e.pan,c.x,c.y+1.5,c.z);/* heard over an engine, a helmet and the wind, and from a good way off */const d=Math.hypot(c.x-bodyX(),c.z-bodyZ());e.k=1.5+1.1*smooth(8,60,d)+.5*(P.foot?0:clamp(P.v/40,0,1));}e.g.gain.setTargetAtTime(on&&k===w?e.k||1.5:0,t,.25);}}
   polParkTick();SIGS.paint();
 }
 /* you got away, so it comes through the letterbox instead */

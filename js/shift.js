@@ -140,7 +140,7 @@ function gripGeo(kind,r,phi,gl){const GV=gl===undefined||GLOVES[gl].bare?null:GL
     ball([.0295,.0085,.098],.0285*k,.0178*k,.036*k);p.tube([.0285,.0080,.104],[.0265,.0062,.138],.0168*k,(GV?.034:.0242)*k,18,CU);p.tube([.0265,.0062,.138],[.024,.004,.178],(GV?.034:.0242)*k,(GV?.041:.0270)*k,18,CU);return _gripG[id]=p.build();}
   const f=.0090*k,R=r+f*.92,pz=r+.0165*k,a1=Math.min(4.55,.55+.098*k/R),pt=(a,d,y)=>[Math.sin(a)*d,y,Math.cos(a)*d];
   /* four fingers: out of the knuckles, round the front and back in under the thumb */
-  [[.0315,.98],[.0110,1.05],[-.0100,1.0],[-.0295,.86]].forEach(([y,q],j)=>{const L=[[.027*k,y*k,pz+.002]];for(let i=0;i<=5;i++){const a=lerp(.62*Math.PI*.62,a1*(.90+.10*q),i/5);L.push(pt(a,R*(i===0?1.10:1),(y-.0035*i/5)*k));}run(L,f*1.10*q,f*.84*q);const e=pt(a1*(.90+.10*q),R+f*.55,(y-.0035)*k);ball(e,f*.55,f*.55,f*.55,N);ball([.031*k,y*k,pz+.004],f*1.18*q,f*1.12*q,f*1.10*q,D);});
+  [[.0315,.98],[.0110,1.05],[-.0100,1.0],[-.0295,.86]].forEach(([y,q],j)=>{const L=[[.027*k,y*k,pz+.002]];for(let i=0;i<=5;i++){const a=lerp(.62*Math.PI*.62,a1*(.90+.10*q),i/5);L.push(pt(a,R*(i===0?1.10:1),(y-.0035*i/5)*k));}run(L,f*1.10*q,f*.84*q);const e=pt(a1*(.90+.10*q),R+f*.55,(y-.0035)*k);ball(e,f*.55,f*.55,f*.55,N);ball([.0275*k,y*k,pz+.005],f*1.10*q,f*1.08*q,f*1.35*q,S);});
   /* thumb: along the handle if the arm's behind it, over the fingers if it isn't */
   const t=clamp(phi/1.0,0,1);run([[-.016*k,.012*k,pz+.004],[-(R*.80+.010),lerp(.042,.040,t)*k,pz*.62],pt(-lerp(2.05,1.55,t),R+f*.35,lerp(.0475,.066,t)*k),pt(-lerp(2.95,1.75,t),R+f*lerp(.9,.1,t),lerp(.047,.090,t)*k)],f*1.50,f*1.02);
   /* the palm, the ball of the thumb, the heel, and the wrist */
@@ -154,7 +154,7 @@ function poseGrip(W,c,i,q,e){const s=i?1:-1;if(!gripM)gripM=[0,1].map(()=>{const
     else{const a=_gD.dot(_gY);phi=clamp(Math.asin(clamp(-a,-1,1)),-.35,q.hi===undefined?.55:q.hi);_gZ.copy(_gD).addScaledVector(_gY,-a).normalize();if(q.roll)_gZ.applyAxisAngle(_gY,q.roll);_gX.crossVectors(_gY,_gZ);}
     if(pin)_h1.copy(_gP).addScaledVector(_gZ,.170).addScaledVector(_gX,s*.024);else{phi=Math.round(phi*5)/5;_h1.copy(_gP).addScaledVector(_gZ,(q.r||.014)+.0235+Math.cos(phi)*.118).addScaledVector(_gY,-Math.sin(phi)*.118);}
     c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);benchElbow(W,c,i,armK(c.sho[i],c.wr[i]));_gD.copy(c.j).applyMatrix4(c.g.matrixWorld).sub(_gP);}
-  m.geometry=gripGeo(pin?'pinch':'fist',q.r||.014,phi);_cX.copy(_gX).multiplyScalar(s);_cm.makeBasis(_gX,_gY,_gZ);m.quaternion.setFromRotationMatrix(_cm);m.scale.set(s,1,1);m.position.copy(_gP);m.visible=true;c.mitt[i].visible=false;courierArm(c,i,c.j);for(const l of[c.ua[i],c.fa[i]]){l.material=handMat();l.scale.x*=.80;l.scale.z*=.80;}}
+  m.geometry=gripGeo(pin?'pinch':'fist',q.r||.014,phi);_cX.copy(_gX).multiplyScalar(s);_cm.makeBasis(_gX,_gY,_gZ);m.quaternion.setFromRotationMatrix(_cm);m.scale.set(s,1,1);m.position.copy(_gP);m.visible=true;c.mitt[i].visible=false;courierArm(c,i,c.j);for(const l of[c.ua[i],c.fa[i]]){l.material=handMat();const f=W.arm||.80;l.scale.x*=f;l.scale.z*=f;}}
 /* rg, lg: a grip for that hand (poseGrip) instead of the open one */
 /* how much longer than life the arm has to be to get there */
 const armK=(a,b)=>Math.max(1.12,a.distanceTo(b)/(ARM[0]+ARM[1])*1.03);
@@ -173,7 +173,7 @@ function poseHands(W){const c=MYSELF&&MYSELF.walk;if(!c)return;if(!fpHands||fpHa
     {const tip=_h3.copy(_h1);_hP.set(s*.8,-.55,.3);for(let k=0;k<2;k++){_h4.copy(tip).addScaledVector(_h2,-.125).applyMatrix4(_hm);c.sho[i].copy(_h0).applyMatrix4(_hm);const ak=armK(c.sho[i],_h4),el=(c.wr[i].copy(_h4),benchElbow(W,c,i,ak));_h5.copy(el).applyMatrix4(c.g.matrixWorld);_h4.copy(tip).addScaledVector(_h2,-.125).sub(_h5).normalize();const an=_h4.angleTo(_h2);if(an>.30)_h2.lerp(_h4,clamp((an-.30)/an,0,1)*(k?1:.8)).normalize();}
      _hU.addScaledVector(_h2,-_hU.dot(_h2)).normalize();}
     _h1.addScaledVector(_h2,-.135);const m=fpHands[i];_cX.copy(_hU).multiplyScalar(s);_cY.copy(_h2).negate();_cZ.crossVectors(_cX,_cY);_cm.makeBasis(_cX,_cY,_cZ);m.quaternion.setFromRotationMatrix(_cm);m.position.copy(_h1);m.visible=true;
-    _h1.addScaledVector(_h2,.010);c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);c.mitt[i].visible=false;courierArm(c,i,benchElbow(W,c,i,armK(c.sho[i],c.wr[i])));for(const m of[c.ua[i],c.fa[i]]){m.material=handMat();m.scale.x*=.80;m.scale.z*=.80;}}}
+    _h1.addScaledVector(_h2,.010);c.sho[i].copy(_h0).applyMatrix4(_hm);c.wr[i].copy(_h1).applyMatrix4(_hm);c.mitt[i].visible=false;courierArm(c,i,benchElbow(W,c,i,armK(c.sho[i],c.wr[i])));for(const m of[c.ua[i],c.fa[i]]){m.material=handMat();const f=W.arm||.80;m.scale.x*=f;m.scale.z*=f;}}}
 
 /* ---- every frame. First, straight after the parcels, so what you're holding is in your arms ---- */
 function updateShift(dt,live){

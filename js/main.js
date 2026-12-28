@@ -152,14 +152,14 @@ function frame(now){
   updateBikes(dt,live);
   updateCinema(dt,live);updateSit(dt,live);updateSki(dt,live);updateSled(dt,live);updateHorses(dt,live);shiftEye(dt);if(DMR.tick)DMR.tick(dt,live);
   /* rain particles */
-  const snowy=landOf(cw.x,cw.z)==='norvale';updateSnow(dt,cw);
-  {const wr=typeof PLN!=='undefined'&&PLN.dry>.5?0:Math.max(W.rain,SEAK.k);rainMat.opacity=wr*.55;rainL.visible=wr>.02&&!snowy;}RAIN_Y=cw.y-3;
+  const snp=snowPart(cw.x,cw.y,cw.z),snowy=snp>.98;updateSnow(dt,cw);
+  {const wr=typeof PLN!=='undefined'&&PLN.dry>.5?0:Math.max(W.rain,SEAK.k);rainMat.opacity=wr*.55*(1-snp);rainL.visible=wr>.02&&!snowy;}RAIN_Y=cw.y-3;
   if(rainL.visible){for(let i=0;i<RN;i++){const o=i*6;rainPos[o+1]-=32*dt;rainPos[o+4]-=32*dt;
     if(rainPos[o+1]<RAIN_Y-4)resetDrop(i,cw.x-Math.sin(P.yaw)*15,cw.z-Math.cos(P.yaw)*15,false);
     else if(Math.abs(rainPos[o]-cw.x)>42||Math.abs(rainPos[o+2]-cw.z)>42)resetDrop(i,cw.x-Math.sin(P.yaw)*15,cw.z-Math.cos(P.yaw)*15,true);}
     rainG.attributes.position.needsUpdate=true;}
   const dry=P.inside||underRoof(P.foot?FT.x:P.pos.x,P.foot?FT.z:P.pos.z);
-  $('wet').style.opacity=(dry||snowy?0:Math.max(W.rain,SEAK.k)*.85).toFixed(2);
+  $('wet').style.opacity=(dry||snowy?0:Math.max(W.rain,SEAK.k)*.85*(1-snp)).toFixed(2);
   $('frost').style.opacity=cold.toFixed(2);
 
   petLate(dt,live);   /* petting.js, and through it shearing.js: hands, and where your eyes are while you're using them */
@@ -178,7 +178,7 @@ function frame(now){
   const hh=Math.floor(W.hour),mm=Math.floor((W.hour-hh)*60);$('clk').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
   $('sign').textContent=limNow?uLim(limNow):'';$('sign').classList.toggle('free',!limNow);$('limv').textContent=P.limiter?'Limiter '+uSpd(P.limiter):'Limiter off';$('spd').style.color=overLim(kmh,limNow)?'#ff8a7a':'#fff';
   $('cash').textContent='£'+Math.floor(P.cash);$('rep').textContent='Reputation '+P.rep;
-  $('wx').textContent=snowy&&W.rain>.1?(W.rain>.5?'Heavy snow':'Light snow'):W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':'Clear';
+  $('wx').textContent=snp>.25&&W.rain>.1?(snp<.75?'Rain and snow':W.rain>.5?'Heavy snow':'Light snow'):W.rain>.5?'Heavy rain':W.rain>.1?'Light rain':'Clear';
   if(phoneOpen&&phApp==='games'&&!LT.on)snekTick(dt&&FRAW.t);
   fullMapTick(Math.max(dt,.016));
   phoneT-=Math.max(dt,.016);if(phoneOpen&&phApp!=='games'&&phApp!=='msg'&&phoneT<=0){phoneT=.25;if(phApp==='gps')drawBigMap();else if(phApp==='crew')drawCrew();else if(phApp==='look')drawLook();else if(phApp==='wallet')drawWallet();else if(phApp==='bells')drawBells();else $('phC').innerHTML=phoneHTML(night);}

@@ -47,7 +47,7 @@ function camTick(dt){if(!CAM.on)return;if(paused||boardOpen||LT.on||phoneOpen||S
   if((CAM.ty-=dt)<=0){CAM.ty=.5;camUI();camSay();}CAM.f=lerp(CAM.f,CAM.z,Math.min(1,dt*10));
   if(CAM.self&&!camSelfOK())CAM.self=false;
   if(CAM.self){const c=camMe(true),s=CINE.sit&&CINE.sit.chair?CINE.sit:null,w=MYSELF&&MYSELF.walk,sn=Math.sin(FT.yaw),cs=Math.cos(FT.yaw),y=rig.position.y-1.65*(s?0:1),q=FX.time.value;
-    c.sit=0;c.lie=0;c.grab=null;if(s){courierSit(c);c.g.position.set(s.x,s.y+.01,s.z);c.g.rotation.y=s.yaw;}else{courierWalk(c,0,0,false);c.g.position.set(FT.x,y,FT.z);c.g.rotation.y=FT.yaw;}
+    c.sit=0;c.lie=0;c.grab=null;if(s){courierSit(c);c.g.position.set(s.x,s.y+.01,s.z);c.g.rotation.y=s.yaw;}else{/* and if you walk while you're at it, you walk */const b=FT.bob||0,go=Math.abs(b-(c.pb??b))>1e-4;c.pb=b;c.amp=lerp(c.amp||0,go?keys['shift']?1.25:.9:0,.14);courierWalk(c,FT.bob||0,c.amp<.02?0:c.amp,false);c.g.position.set(FT.x,y,FT.z);c.g.rotation.y=FT.yaw;}
     /* the arm that's holding the phone goes out of the picture on the right */const P1=c.pole||(c.pole=_V(0,0,0));c.wr[1].set(c.sho[1].x+.30,c.sho[1].y-.06,c.sho[1].z-.42);P1.set(.9,-.5,.2);courierArm(c,1,bend(c.sho[1],c.wr[1],ARM[0],ARM[1],P1,c.j));
     c.helmet.visible=false;c.face.visible=true;c.head.rotation.set(-.02+.02*Math.sin(q*.8),.05*Math.sin(q*.5)-.10,.05);if(w)w.g.visible=false;c.g.updateMatrixWorld(true);
     /* at arm's length, a little above, looking back */const hy=s?s.y+1.17:y+1.62,d=.86,ox=.13;rig.position.set(FT.x-sn*d+cs*ox,hy+.10,FT.z-cs*d-sn*ox);rig.rotation.y=FT.yaw+Math.PI+.13;leanG.rotation.set(0,0,0);head.rotation.set(-.10+FT.pitch*-.35,0,0);}
