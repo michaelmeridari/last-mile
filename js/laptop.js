@@ -122,7 +122,10 @@ function ltTop_(x,y,z,yaw){const L=[],c=Math.cos(yaw),s=Math.sin(yaw);scene.trav
 function ltBagAt(who,s){const f=.50,x=s.x-Math.sin(s.yaw)*f,z=s.z-Math.cos(s.yaw)*f,h=ltTop_(x,s.y,z,s.yaw),k=h===null?.40:f,p={B:null,bag:who,key:'bag',x:s.x-Math.sin(s.yaw)*k,z:s.z-Math.cos(s.yaw)*k,y:h===null?s.y+.625:h,rot:s.yaw,seat:{x:s.x,y:s.y,z:s.z,yaw:s.yaw},w:0,m:null,open:0};LT.places.push(p);return p;}
 const ltCanBag=()=>{const s=CINE.sit;return!!s&&s.chair&&!s.lie&&P.foot&&!LT.on&&!SHF.work&&!(P.job&&P.job.at==='hand')&&!LT.places.some(p=>Math.hypot(p.seat.x-s.x,p.seat.z-s.z)<.2&&!p.bag);};
 function ltBag(){const s=CINE.sit;if(!ltCanBag())return;if(!told('bag'))toast('Laptop','Out of the bag. It goes back in when you\'re done');ltSit(ltBagAt('me',s));}
-{const f=ltTick;ltTick=function(dt,live){f(dt,live);for(const p of LT.places)if(p.bag==='me'&&LT.on!==p&&LT.k<=.02)ltDrop(p);for(const p of LT.places)if(p.bag&&p.bag!=='me'){const m=COOP.mates.get(p.bag),l=LT.mate.get(p.bag);if(!m||!l||!l[2]||!m.s.sit||Math.hypot(p.seat.x-m.s.fx,p.seat.z-m.s.fz)>.5)ltDrop(p);}if(LT.places.some(p=>p.gone))LT.places=LT.places.filter(p=>!p.gone);};}
+/* on a train the seat's going somewhere, and it takes the laptop with it */
+function ltAlong(){const p=LT.on||LT.lp,q=CINE.sit;if(!p||p.bag!=='me'||!q||!q.chair||p.gone)return;const s=p.seat;if(!p.rel){const a=-s.yaw,dx=p.x-s.x,dz=p.z-s.z;p.rel=[dx*Math.cos(a)+dz*Math.sin(a),p.y-s.y,-dx*Math.sin(a)+dz*Math.cos(a)];}if(Math.hypot(q.x-s.x,q.z-s.z)>4)return;
+  if(q.x===s.x&&q.z===s.z&&q.yaw===s.yaw)return;s.x=q.x;s.y=q.y;s.z=q.z;s.yaw=q.yaw;const c=Math.cos(q.yaw),n=Math.sin(q.yaw);p.x=q.x+p.rel[0]*c+p.rel[2]*n;p.z=q.z-p.rel[0]*n+p.rel[2]*c;p.y=q.y+p.rel[1];p.rot=q.yaw;if(p.m){p.m.position.set(p.x,p.y+.001,p.z);p.m.rotation.y=p.rot;}}
+{const f=ltTick;ltTick=function(dt,live){ltAlong();f(dt,live);for(const p of LT.places)if(p.bag==='me'&&LT.on!==p&&LT.k<=.02)ltDrop(p);for(const p of LT.places)if(p.bag&&p.bag!=='me'){const m=COOP.mates.get(p.bag),l=LT.mate.get(p.bag);if(!m||!l||!l[2]||!m.s.sit||Math.hypot(p.seat.x-m.s.fx,p.seat.z-m.s.fz)>.5)ltDrop(p);}if(LT.places.some(p=>p.gone))LT.places=LT.places.filter(p=>!p.gone);};}
 
 /* ---- sitting down at it, and getting up ---- */
 function ltSit(p){if(LT.on||satOn(p.seat.x,p.seat.z)&&!(CINE.sit&&Math.hypot(CINE.sit.x-p.seat.x,CINE.sit.z-p.seat.z)<.2))return;
