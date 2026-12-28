@@ -203,7 +203,7 @@ function rsGround(S,f,b,w){const C=RSC[S.land],tar=new THREE.Color(...C.tar),dk=
   /* kerbstones along the back of it (logs and boulders do the job elsewhere), then the grass */
   if(S.fuel){/* the forecourt, a slice at a time, and its edges going into the ground */const vs=[S.W,S.W+1.5,S.W+3,S.W+5,S.W+10,S.W+S.zE+S.PD];let A=null;for(let u=-S.PW;u<=S.PW+.01;u+=3){const R=vs.map(v=>{const q=pt(u,v,0);q[1]=RS.gy(S,RS.up(S,u,v).y,v)-S.Y+(v===S.W?-.05:0);return q;}),e=pt(u,vs[5]+.3,0);e[1]=R[5][1]-.6;R.push(e);if(A)for(let k=0;k<6;k++)f.quad(A[k],R[k],R[k+1],A[k+1],k===5?dk:tar);else for(let k=0;k<5;k++){const lo=q=>[q[0],q[1]-.6,q[2]];f.quad(lo(R[k]),R[k],R[k+1],lo(R[k+1]),dk);}A=R;}
     for(let k=0;k<5;k++){const lo=q=>[q[0],q[1]-.6,q[2]];f.quad(A[k],lo(A[k]),lo(A[k+1]),A[k+1],dk);}}
-  let P0=null,i=0;if(!S.fuel)for(let u=-S.PW;u<=S.PW+.01;u+=1.2){const R=[pt(u,S.W-.02,-.1),pt(u,S.W-.02,.13),pt(u,S.W+.20,.13),pt(u,S.W+.20,-.1)];if(P0){const c=K.clone().multiplyScalar(.90+.16*Math.abs(Math.sin(++i*2.7)));b.quad(P0[0],R[0],R[1],P0[1],c);b.quad(P0[1],R[1],R[2],P0[2],c);b.quad(P0[2],R[2],R[3],P0[3],c);}P0=R;}
+  let P0=null,i=0;const KW=S.bay?S.LB:S.PW;if(!S.fuel)for(let u=-KW;u<=KW+.01;u+=1.2){const R=[pt(u,S.W-.02,-.1),pt(u,S.W-.02,.13),pt(u,S.W+.20,.13),pt(u,S.W+.20,-.1)];if(P0){const c=K.clone().multiplyScalar(.90+.16*Math.abs(Math.sin(++i*2.7)));b.quad(P0[0],R[0],R[1],P0[1],c);b.quad(P0[1],R[1],R[2],P0[2],c);b.quad(P0[2],R[2],R[3],P0[3],c);}P0=R;}
   /* paint: a broken edge line across the way in and out, bays for bikes, and stripes to keep you off the big roads' edge */
   const wh=0xe6e4dc,ln=(u0,v0,u1,v1,hw,c)=>{const a=pt(u0,v0,.05),q=pt(u1,v1,.05),dx=q[0]-a[0],dz=q[2]-a[2],l=Math.hypot(dx,dz)||1,nx=-dz/l*hw,nz=dx/l*hw;a[1]+=.012;q[1]+=.012;w.quad([a[0]-nx,a[1],a[2]-nz],[a[0]+nx,a[1],a[2]+nz],[q[0]+nx,q[1],q[2]+nz],[q[0]-nx,q[1],q[2]-nz],c??wh);},cls=S.r.cls,paved=S.land!=='altanuur'&&S.land!=='tortanya',e={a:-.45,motorway:-3.8,dual:-1.1}[cls];
   if(e!==undefined)for(let u=-E+4;u<E-4;u+=2.4)ln(u,e,u+1.2,e,.17,tar.clone().multiplyScalar(1.04));
@@ -223,10 +223,11 @@ function rsFuel(b,f,g,S){const C=RSC[S.land],nv=S.land==='norvale';rsTable(b,f,S
 
 /* ================= putting one up ================= */
 function*rsBuild(S){Object.assign(S,{seats:[],trees:[],far:[],folk:[],ducks:null});const g=S.g=new THREE.Group(),b=new GB(),f=new GB(),w=new GB();g.position.set(S.x,S.Y,S.z);
-  rsGround(S,f,b,w);yield;if(S.fuel)rsFuel(b,f,g,S);else{yield*rsGrass(S,g);yield;RSLAND[S.land](b,f,g,S);yield;rsBoard(b,g,S);rsBin(b,S,-5.2,6.2);}if(S.fence)rsFence(b,S);if(S.sp)RSEXTRA[S.sp](b,g,S);yield;
+  rsGround(S,f,b,w);yield;if(S.fuel)rsFuel(b,f,g,S);else if(S.bay)rsBay(b,f,g,S);else{yield*rsGrass(S,g);yield;RSLAND[S.land](b,f,g,S);yield;rsBoard(b,g,S);rsBin(b,S,-5.2,6.2);}if(S.fence)rsFence(b,S);if(S.sp)RSEXTRA[S.sp](b,g,S);yield;
   for(const[q,m,sh]of[[f,rsMat],[b,furnMat,1],[w,rsPaint]]){if(!q.k)continue;const M=new THREE.Mesh(q.build(),m);M.receiveShadow=true;M.castShadow=!!sh&&GFX.q>=2;g.add(M);yield;}
   scene.add(g);g.updateMatrixWorld(true);g.traverse(o=>{if(o!==S.tube&&!(S.ducks&&S.ducks.some(d=>d.m===o)))o.matrixAutoUpdate=false;});
   const T=S.tg=new THREE.Group();T.position.set(S.x,0,S.z);yield*plantSteps(S.trees,T,S.x,S.z);scene.add(T);yield;
+  if(S.bay){S.ok=true;return;}
   const near=S.LB+S.LT;rsSign(S,[near+200,near+250,near+150,near+100].map(u=>-u),1,0,true);yield;if(!S.big){rsSign(S,[near+200,near+250,near+150,near+100],-1,0,true);yield;}
   rsSign(S,[-near-2,-near-10,-near-18,-near+5],1,-1,false);yield;
   for(let k=0;k<(S.car||0);k++){rsCar(S,(S.sp==='van'?-2:S.LB-6)-k*6.6,S.W-1.25,k);yield;}
@@ -249,7 +250,7 @@ function restTick(dt,live){RST.dt=dt;const x=bodyX(),z=bodyZ();if((RST.t-=dt)<=0
   if(S.fire&&live&&P.foot&&Math.hypot(FT.x-S.fire[0],FT.z-S.fire[1])<5.2)P.warm=Math.min(100,P.warm+dt*2.2);
   const D=RST.dog;if(D&&D.S===S){const c=camera.matrixWorld.elements,far=Math.hypot(D.x-c[12],D.z-c[14]),on=W.hour>6.5&&W.hour<20.5&&far<120;if(!on){if(D.d)D.d.g.visible=false;}else{if(!D.d)D.d=new Dog({breed:'terrier',coat:'white',eyes:'dark',seed:4});const q=performance.now()-(D.t||-1e9)<6000;D.d.at(D.x,D.y,D.z,D.yaw);D.d.run(0);D.d.want('sit');D.d.wag=q?1:P.foot&&d<14?.6:.15;if(D.d.show(far))D.d.tick(dt||1e-4);}}
   /* there: the GPS can stop asking */
-  if(live&&MSG.way&&MSG.way===S.way&&Math.hypot(S.way.x-x,S.way.z-z)<30&&(P.foot||P.v<4)){clearWay();toast(S.name,S.fuel?'Pumps ahead, shop behind them':'Bikes on the left. The bench is yours');}}
+  if(live&&MSG.way&&MSG.way===S.way&&Math.hypot(S.way.x-x,S.way.z-z)<30&&(P.foot||P.v<4)){clearWay();toast(S.name,S.fuel?'Pumps ahead, shop behind them':S.bay?'Bikes here. The dogs are up the path':'Bikes on the left. The bench is yours');}}
 {const f=updateTrails;updateTrails=function(dt,live){f(dt,live);restTick(dt,live);};}
 /* grass underfoot, or boards, or tarmac */
 {const f=footing;footing=function(){if(!P.inside&&RS.near(FT.x,FT.z)){const q=RS.at(FT.x,FT.z),h=q&&RS.h(FT.x,FT.z);if(h!==null&&q.v>RS.w(q.S,q.u))return h>q.S.Y+.05?[q.S.land==='yunhai'?'step-pave':'step-wood',.4]:['step-grass',.13];}return f();};}
@@ -261,7 +262,7 @@ PLK.rest={name:'Picnic and rest areas',near:'Rest area',col:'#7a4a22',fg:'#fff3d
 PLG.rest={f:'M7.600 3.400a3.600 3.600 0 0 1 6.200-.300a3.300 3.300 0 0 1 1.200 6.300H6.600a3.300 3.300 0 0 1 1-6zM9.900 9h1.900v3.400h-1.900z',s:'M4.400 13.400h15.200M8.200 13.600L5.800 20.600M15.800 13.600l2.400 7M3 17.200h3.800M17.200 17.200H21'};
 NEAR_ORDER.splice(NEAR_ORDER.indexOf('fuel')+1,0,'rest');
 for(const S of RESTS){const q=RS.up(S,0,S.W*.4);S.way={name:S.name,type:'rest',x:q.x,z:q.z,y:q.y};}
-{const f=trailPlaces;trailPlaces=function(add,way){f(add,way);for(const S of RESTS)if(!S.fuel)add('rest',S.name,S.x,S.z,S.way);};_plc=null;
+{const f=trailPlaces;trailPlaces=function(add,way){f(add,way);for(const S of RESTS)if(!S.fuel&&!S.bay)add('rest',S.name,S.x,S.z,S.way);};_plc=null;
  /* on the big roads it's only any good to you if you come to it on its own side */
  const n0=nearestPlace;nearestPlace=function(kind){if(kind!=='rest'&&kind!=='fuel')return n0(kind);const all=placeList(),x=bodyX(),z=bodyZ(),from=locate(x,z,P.foot?undefined:P.pos.y),bad=S=>{if(!S.big||Math.hypot(S.x-x,S.z-z)<60)return false;const q=routeFor(from,S.way,x,z).rt,g=q&&q.segs[q.segs.length-1];return!!g&&g.r===S.r&&(g.s1-g.s0)*S.e<0;},no=new Set(RESTS.filter(S=>!!S.fuel===(kind==='fuel')&&Math.hypot(S.x-x,S.z-z)<16000&&bad(S)).map(S=>S.fuel||S.way));
    try{_plc=all.filter(p=>!no.has(p.way)&&!no.has(p.name));return n0(kind);}finally{_plc=all;}};}

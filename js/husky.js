@@ -119,7 +119,7 @@ function dogGeo(bk,ck,eyes,seed,lo){const id=[bk,ck,eyes,seed,lo?1:0].join();let
       L.sort((a,b)=>a[1]-b[1]);const T=L.slice(0,4).map(l=>[l[0],1/Math.pow(.010+l[1],2.6)]),s=T.reduce((a,b)=>a+b[1],0);while(T.length<4)T.push([0,0]);return[T.map(t=>t[0]),T.map(t=>t[1]/s)];},
     put=(p,n,c,f,q,w)=>{P_.push(...p);N.push(...n);C.push(c.r,c.g,c.b);F.push(f);Q.push(...q);W.push(...w);return P_.length/3-1;},one=n=>[[dogBi[n],0,0,0],[1,0,0,0]];
   /* ---- the trunk, legs and tail */
-  {const O=dogShapes(B,J,'body'),z1=Math.max(J.tail1[2],J.tail2[2],J.tail3[2],J.tail4[2])+.08,wd=.21*Math.max(1,B.girth),M=dogNetOf(bk+lo+'b',()=>dogNet(O,[-wd,-.02,J.neck[2]-.20,wd,J.head[1]+.05,z1],S)),k0=P_.length/3;
+  {const O=dogShapes(B,J,'body'),z1=Math.max(J.tail1[2],J.tail2[2],J.tail3[2],J.tail4[2])+.15,wd=.21*Math.max(1,B.girth),M=dogNetOf(bk+lo+'b',()=>dogNet(O,[-wd,-.02,J.neck[2]-.20,wd,Math.max(J.head[1]+.05,J.tail2[1]+.10,J.tail3[1]+.12),z1],S)),k0=P_.length/3;
    for(let i=0;i<M.pos.length;i+=3){const p=M.pos.slice(i,i+3),n=M.nor.slice(i,i+3),k=p[0]<0?'L':'R',dT=Math.min(dogSeg(p,J.tail0,J.tail1)+.012,dogSeg(p,J.tail1,J.tail2),dogSeg(p,J.tail2,J.tail3),dogSeg(p,J.tail3,J.tail4)),dl=Math.min(dogSeg(p,J['el'+k],J['wr'+k]),dogSeg(p,J['wr'+k],J['fp'+k]),dogSeg(p,J['kn'+k],J['ho'+k]),dogSeg(p,J['ho'+k],J['bp'+k]));
      const where=dT<.075&&p[2]>J.root[2]+.09&&(B.tail==='curl'?p[1]>J.tail0[1]:dT<.05)?'tail':dl<.062&&p[1]<J.spine[1]-.10?'leg':'body',c=paint(where,...p,...n).clone();
      let f=where==='leg'?smooth(.05,J.el_y+.08,p[1])*.62+.12:where==='tail'?.55+1.05*B.bush*smooth(0,.06,Math.hypot(p[1]-J.tail0[1],p[2]-J.tail0[2])):.62+.55*smooth(J.chest[2]+.12,J.neck[2],p[2])*smooth(J.chest[1]-.12,J.chest[1]+.02,p[1])+.45*smooth(-.4,-.9,n[1])*smooth(J.root[2]+.1,J.spine[2],p[2]);
@@ -217,7 +217,7 @@ const DOGPOSE={
   stretch:{h:.012,rp:-.44,sp:-.12,cp:.06,np:.32,dp:.22,jaw:.30,ear:-.6,lid:.9,t0:.15,t1:.2,f:[[.01,0,-.185,0],[.01,0,-.185,0],[0,0,.03,0],[0,0,.03,0]]},
   drink:{h:-.03,rp:-.14,np:-.78,dp:-.22,cp:-.14,t0:-.1,ear:.55,f:[[.02,0,.02,0],[.02,0,.02,0],[0,0,0,0],[0,0,0,0]]},
   strhind:{h:-.02,hz:-.05,rp:.02,sp:.10,np:.18,ear:.2,lid:.4,t0:-.3,f:[[0,0,-.02,0],[0,0,-.02,0],[0,0,.05,0],[0,.03,.24,1]]},
-  belly:{h:-.29,rr:2.75,sp:.12,sy:.20,cp:.12,np:.20,dp:-.10,dy:.25,jaw:.16,tg:.8,ear:-.8,lid:.25,t0:.1,ty:.4,air:1,f:[[-.02,.30,.02,1.1],[-.02,.26,.05,1.2],[.03,.24,-.10,-.7],[.03,.28,-.07,-.7]]},
+  belly:{h:-.29,rr:2.75,sp:.12,sy:.20,cp:.12,np:.20,dp:-.10,dy:.25,jaw:.16,tg:.8,ear:-.8,lid:.25,t0:.1,ty:.4,air:1,f:[[.03,.30,.02,1.1],[.02,.26,.05,1.2],[.03,.24,-.10,-.7],[.03,.28,-.07,-.7]]},
   beg:{h:-.265,hz:.02,rp:.80,sp:.12,cp:.02,np:.02,dp:-.40,ear:1,t0:-.95,t1:-.35,ty:.2,dr:.30,f:[[0,0,.07,0],[0,.20,-.06,.9],[.035,0,-.135,0],[.035,0,-.135,0]]}};
 const _dogPV=new Map();
 function dogPoseV(name){let v=_dogPV.get(name);if(v)return v;v=new Float32Array(DOGN);const p=DOGPOSE[name]||{};v[DOGKI.ear]=.8;for(const k in p)if(k in DOGKI)v[DOGKI[k]]=p[k];(p.f||[]).forEach((f,i)=>v.set(f,DOGK.length+i*4));_dogPV.set(name,v);return v;}
@@ -257,7 +257,7 @@ class Dog{
     const wg=this.wg*Math.sin(tm*(9+3*this.wg))*.55+mv*Math.sin(ph)*.07,curl=S.B.tail==='curl',st=mv*G*(curl?-.30:.45);B.tail0.rotation.set(-c[K.t0]*(curl?1:.42)-st-this.wg*(curl?.05:.45),c[K.ty]*.5+wg,0);B.tail1.rotation.set(-c[K.t1]*(curl?1:.5)-(curl?0:st*.3),c[K.ty]*.4+wg*.8,0);B.tail2.rotation.set(-c[K.t2]+(curl?mv*Math.sin(ph*2)*.07:0),c[K.ty]*.3+wg*.7,0);B.tail3.rotation.set(0,wg*.6,0);
     for(const b of[B.root,B.spine,B.chest]){b.updateMatrix();if(b===B.root)b.matrixWorld.copy(b.matrix);else b.matrixWorld.multiplyMatrices(b.parent.matrixWorld,b.matrix);}_dgF.copy(B.chest.matrixWorld).invert();_dgB.copy(B.root.matrixWorld).invert();_dqF.setFromRotationMatrix(_dgF);_dqB.setFromRotationMatrix(_dgB);const air=DOGPOSE[this.pose]&&DOGPOSE[this.pose].air;
     for(let i=0;i<4;i++){const f=i<2,s=i%2?1:-1,k=i%2?'R':'L',A=B[(f?'sh':'hi')+k],E=B[(f?'el':'kn')+k],Wb=B[(f?'wr':'ho')+k],w=J[(f?'wr':'ho')+k],p=J[(f?'fp':'bp')+k],q=DOGK.length+i*4,len=S.leg[f?'f':'h'];
-      let x=p[0]+s*c[q],y=c[q+1],z=p[2]+c[q+2],a=c[q+3];
+      /* on his back, his left is where his right was: or every leg reaches across to the other side */const sd=Math.cos(c[K.rr]);let x=(p[0]+s*c[q])*(sd<.9?sd:1),y=c[q+1],z=p[2]+c[q+2],a=c[q+3];
       if(mv>.001){/* where in its step this paw is: a trot goes in opposite pairs, a gallop back pair then front pair */
         const o=lerp(f===(s>0)?0:.5,f?(s>0?.52:.42):(s>0?.10:0),G),u=((ph/6.2832+o)%1+1)%1,D=lerp(.55,.34,G),amp=Math.min(lerp(.155,f?.205:.225,G)*S.B.leg,v/Math.max(.3,cyc)*D*.5/this.size);let sz,sy=0,sa;
         if(u<D){const t=u/D;sz=lerp(-amp,amp,t);sa=smooth(.72,1,t)*.55;}else{const t=(u-D)/(1-D),b=t*t*(3-2*t);sz=lerp(amp,-amp,b);sy=Math.sin(Math.PI*Math.pow(t,.85))*lerp(.055,f?.115:.10,G);sa=(1-t)*(f?1.15:.85)*Math.sin(Math.PI*clamp(t*1.15,0,1))+.55*(1-smooth(0,.25,t));}
@@ -265,7 +265,7 @@ class Dog{
       /* the wrist or hock is over the paw, brought forward as the heel lifts */
       const oy=w[1],oz=w[2]-p[2]+.030,ca=Math.cos(a),sa=Math.sin(a);_dv.set(x+w[0]-p[0],y+oy*ca+oz*sa,z-.030-oy*sa+oz*ca);
       const l1=len[0],l2=len[1];_dv.applyMatrix4(f?_dgF:_dgB).sub(A.position);let d=_dv.length();const mx=(l1+l2)*.995,mn=Math.abs(l1-l2)+.02;if(d>mx){_dv.multiplyScalar(mx/d);d=mx;}else if(d<mn){_dv.multiplyScalar(mn/(d||1e-4));d=mn;}
-      _dv2.copy(_dv).divideScalar(d);const along=(d*d+l1*l1-l2*l2)/(2*d),side=Math.sqrt(Math.max(0,l1*l1-along*along));_dv3.set(s*.25,air?-.2:0,f?1:-1);_dv3.addScaledVector(_dv2,-_dv3.dot(_dv2)).normalize();
+      _dv2.copy(_dv).divideScalar(d);const along=(d*d+l1*l1-l2*l2)/(2*d),side=Math.sqrt(Math.max(0,l1*l1-along*along));_dv3.set(s*.25*(air?sd:1),air?-.2:0,f?1:-1);_dv3.addScaledVector(_dv2,-_dv3.dot(_dv2)).normalize();
       _dv4.copy(_dv2).multiplyScalar(along).addScaledVector(_dv3,side);   /* the elbow or knee */
       A.quaternion.setFromUnitVectors(_dv5.copy(E.position).normalize(),_dv3.copy(_dv4).normalize());_dq2.setFromUnitVectors(_dv5.copy(Wb.position).normalize(),_dv3.copy(_dv).sub(_dv4).normalize());E.quaternion.copy(A.quaternion).invert().multiply(_dq2);
       /* and the paw flat, whatever the leg's doing */

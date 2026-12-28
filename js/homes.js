@@ -70,7 +70,7 @@ const LIFTS=[0,1].map(i=>({i,cx:i?1.6:-1.6,n:0,f:0,t:0,el:999,g:null,dig:''}));
 const LIFT={shut:1.3,open:1.2,z0:-8.3,zd:-6.2,hw:.6},TOWER_FLOORS=24,floorY=k=>k?4.4+(k-1)*3.4:0;
 /* light for the rooms, the same recipe as the shops' (js/buildings.js) but told where the windows are. Style 11 is painted wall, in the owner's colour; 12 is marble */
 const HROOM_VS='attribute vec4 fA;varying vec3 vP,vN,vC;varying float vS;void main(){vP=position;vN=normal;vC=color;vS=fA.z;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-const HROOM_FS=()=>`uniform float uNight,uRain,uCh;uniform vec3 uAmb,uLC,uWall;uniform vec4 uL[10],uW[8];varying vec3 vP,vN,vC;varying float vS;${GLSL_NOISE}
+const HROOM_FS=()=>`uniform float uNight,uRain,uCh;uniform vec3 uAmb,uLC,uWall;uniform vec4 uL[10],uW[8];${SW_GL}varying vec3 vP,vN,vC;varying float vS;${GLSL_NOISE}
   void main(){vec3 c=vC,p=vP,n=normalize(vN);if(!gl_FrontFacing)n=-n;float s=floor(vS+.5),glow=0.,sp=0.;vec2 fl=p.xz,wl=abs(n.y)>.7?p.xz:abs(n.x)>abs(n.z)?vec2(p.z,p.y):vec2(p.x,p.y);
    if(s==1.){float r=floor(p.x/.17),z=p.z+h21(vec2(r,3.))*4.,k=floor(z/1.7);c*=.78+.34*h21(vec2(r,k))+.16*vn(vec2(p.x*38.,p.z*2.2));float a=fwidth(p.x)/.17;vec2 e=abs(fract(vec2(p.x/.17,z/1.7))-.5);c*=1.-.55*max(smoothstep(.47-a,.5,e.x)*smoothstep(.8,.2,a),smoothstep(.497,.5,e.y));sp=.18;}
    else if(s==2.){vec2 q=fl/.62,i=floor(q);c*=.86+.16*h21(i)+.12*vn(fl*6.);vec2 a=fwidth(q),e=abs(fract(q)-.5);c*=1.-.35*max(smoothstep(.47-a.x,.5,e.x),smoothstep(.47-a.y,.5,e.y));sp=.14;}
@@ -86,15 +86,15 @@ const HROOM_FS=()=>`uniform float uNight,uRain,uCh;uniform vec3 uAmb,uLC,uWall;u
    else if(s==11.){c=uWall*(.97+.05*vn(wl*1.4)+.03*vn(wl*14.));}
    else if(s==13.){float y=p.y/.235,k=floor(y),f=fract(y);c*=(.50+.62*sin(f*3.1416))*(.86+.20*h21(vec2(k,abs(n.x)>.5?5.:9.)))*(.90+.18*vn(vec2(wl.x*2.2+k*7.,p.y*30.)));}   /* round logs, one on another */
    else if(s==12.){vec2 q=(n.y>.5?fl:wl)/1.1,i=floor(q),e=abs(fract(q)-.5),a=fwidth(q);float v=vn(q*2.3+vn(q*5.)*1.7);c*=.90+.10*h21(i)-.09*smoothstep(.035,.0,abs(v-.5));c*=1.-.25*max(smoothstep(.485-a.x,.5,e.x),smoothstep(.485-a.y,.5,e.y));sp=.45;}
-   if(glow>.5){gl_FragColor=vec4(c,1.);return;}
-   float day=(1.-uNight)*(1.-uRain*.35);vec3 L=uAmb*(.74+.26*n.y)*(.92+.32*day);
-   for(int i=0;i<10;i++){if(uL[i].w<=0.)break;vec3 d=uL[i].xyz-p;float r2=dot(d,d);float nl=clamp(dot(n,d/sqrt(r2))*.8+.2,0.,1.);float k=uL[i].w*mix(.58,1.2,uNight);L+=uLC*k*nl/(1.+r2*.26);if(sp>0.&&n.y>.9){vec2 q=uL[i].xz-p.xz;L+=uLC*k*sp*exp(-dot(q,q)*1.1);}}
+   ${SW_IN}if(glow>.5){gl_FragColor=vec4(c*(1.-sD*.74),1.);return;}
+   float day=(1.-uNight)*(1.-uRain*.35);vec3 L=uAmb*(.74+.26*n.y)*(.92+.32*day);L*=1.-sD*mix(.12,.62,uNight);
+   for(int i=0;i<10;i++){if(uL[i].w<=0.)break;vec3 d=uL[i].xyz-p;float r2=dot(d,d);float nl=clamp(dot(n,d/sqrt(r2))*.8+.2,0.,1.);float k=uL[i].w*mix(.58,1.2,uNight);if(sD>.5&&!inB(sB,uL[i].xyz))k*=.10;L+=uLC*k*nl/(1.+r2*.26);if(sp>0.&&n.y>.9){vec2 q=uL[i].xz-p.xz;L+=uLC*k*sp*exp(-dot(q,q)*1.1);}}
    /* daylight from each window, and a warm patch on the floor in front of it */
    for(int k=0;k<8;k++){if(uW[k].w<=0.)break;vec3 d=uW[k].xyz-p;float r2=dot(d,d);L+=vec3(.88,.94,1.)*day*uW[k].w*clamp(dot(n,normalize(d))*.9+.1,0.,1.)/(1.+r2*.17);if(n.y>.9){vec2 q=d.xz;L+=vec3(1.,.93,.78)*day*.30*uW[k].w*exp(-dot(q,q)*.30);}}
    float ao=.80+.20*smoothstep(0.,.8,p.y+.2);ao*=mix(.82,1.,smoothstep(0.,.6,uCh-p.y+(n.y<-.7?9.:0.)));if(p.y<.35&&n.y<.5)ao*=.70+.30*smoothstep(0.,.35,p.y);
    vec3 o=c*L*ao;o=mix(o,1.-exp(-o*1.25),smoothstep(.45,1.1,max(o.r,max(o.g,o.b))));gl_FragColor=vec4(o,1.);}`;
 function homeMat(o){const v4=(l,n)=>Array.from({length:n},(_,i)=>new THREE.Vector4(...(l[i]||[0,0,0,0])));
-  return new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,vertexShader:HROOM_VS,fragmentShader:HROOM_FS(),uniforms:{uNight:FX.night,uRain:FX.rain,uCh:{value:o.ch},uAmb:{value:new THREE.Color(o.amb||0x6a6054)},uLC:{value:new THREE.Color(o.lamp||0xffdcae)},uWall:o.wall||{value:new THREE.Color(0xe9e3d4)},uL:{value:v4(o.lamps,10)},uW:{value:v4(o.win||[],8)}}});}
+  return new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,vertexShader:HROOM_VS,fragmentShader:HROOM_FS(),uniforms:{...swU(),uNight:FX.night,uRain:FX.rain,uCh:{value:o.ch},uAmb:{value:new THREE.Color(o.amb||0x6a6054)},uLC:{value:new THREE.Color(o.lamp||0xffdcae)},uWall:o.wall||{value:new THREE.Color(0xe9e3d4)},uL:{value:v4(o.lamps,10)},uW:{value:v4(o.win||[],8)}}});}
 
 /* the tiles behind a worktop, cut round any window in that wall (b.lw: the walls of the level it's on): [from, to, bottom, top] in the kitchen's own metres */
 function hTiles(b,x0,x1){const[X,Z,c,s]=b.pl||[0,0,1,0],H=[];for(const w of b.lw||[]){const al=w.ax==='x'?Math.abs(c):Math.abs(s),off=(w.ax==='x'?Z:X)-w.at;if(al<.9||Math.abs(off)>.4)continue;const o=w.ax==='x'?X:Z,d=w.ax==='x'?c:-s;
@@ -254,7 +254,8 @@ function*buildLevelG(B,li){
   L.rects.push(...b.solids,...(L.solid||[]));
   const h=HOMES.find(h=>h.b===B.k&&h.lv===(B.k==='tower'?li:0))||null;L.wall=B.wallU||{value:new THREE.Color()};if(h&&!B.wallU){L.wall.value.set(HWALLS[h.wall][1]);if(B.k!=='tower')B.wallU=L.wall;L.home=h;}
   if(B.wallU&&!L.home)L.home=B.levels[0].home;
-  L.mat=homeMat({ch,lamps:L.lamps,win:L.wins,wall:L.wall,amb:L.amb,lamp:L.lampC});inner.add(new THREE.Mesh(b.build(),L.mat));for(const d of b.drapes||[]){/* over a bed they stop short of the headboard */if((b.heads||[]).some(([x,z,r,w])=>d.ax==='x'?Math.abs(Math.sin(r))<.1&&Math.abs(z-d.at)<.3&&x+w+.1>d.a-.45&&x-w-.1<d.e+.45:Math.abs(Math.cos(r))<.1&&Math.abs(x-d.at)<.3&&z+w+.1>d.a-.45&&z-w-.1<d.e+.45))d.y0=Math.max(d.y0,1.21);hangDrapes(B,li,d);}for(const w of b.wash||[])plumb(B,li,w);yield;
+  L.below=li>0&&B.levels[li-1].rooms;swRoom(b,B.k,li,L);
+  L.mat=homeMat({ch,lamps:L.lamps,win:L.wins,wall:L.wall,amb:L.amb,lamp:L.lampC});inner.add(new THREE.Mesh(b.build(),L.mat));swReady(L,L.mat,inner,B.k,li);for(const d of b.drapes||[]){/* over a bed they stop short of the headboard */if((b.heads||[]).some(([x,z,r,w])=>d.ax==='x'?Math.abs(Math.sin(r))<.1&&Math.abs(z-d.at)<.3&&x+w+.1>d.a-.45&&x-w-.1<d.e+.45:Math.abs(Math.cos(r))<.1&&Math.abs(x-d.at)<.3&&z+w+.1>d.a-.45&&z-w-.1<d.e+.45))d.y0=Math.max(d.y0,1.21);hangDrapes(B,li,d);}for(const w of b.wash||[])plumb(B,li,w);yield;
   if(b.sh.length){const p=[],uv=[],ix=[];b.sh.forEach(([x,z,w,d],k)=>{const y=.046+k*.0004;p.push(x-w/2,y,z+d/2,x+w/2,y,z+d/2,x+w/2,y,z-d/2,x-w/2,y,z-d/2);uv.push(0,0,1,0,1,1,0,1);const q=k*4;ix.push(q,q+1,q+2,q,q+2,q+3);});const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(ix);const m=new THREE.Mesh(G,roomShade);m.renderOrder=1;inner.add(m);}
   if(b.people.length)standing(b.people,inner,true);yield;
   if(e.k){const m=new THREE.Mesh(e.build(),blockMat);m.castShadow=m.receiveShadow=true;g.add(m);L.ext=m;}
@@ -603,7 +604,7 @@ function towerBits(B){
     const sc=new THREE.Mesh(new THREE.PlaneGeometry(.44,.22),sm);sc.position.set(0,2.32,1.89);sc.rotation.y=Math.PI;c.g.add(sc);
     c.own=[-1,1].map(s=>{const m=new THREE.Mesh(leaf,steel);m.position.set(s*.3,0,1.94);c.g.add(m);return{m,s};});}
   /* for sale, or whose it is: a board beside each flat's door */
-  for(const h of HOMES)if(h.b==='tower'){const L=B.levels[h.lv],q=L.spots.find(q=>q.k==='sale');h.pl=hCanvas(384,240);const m=new THREE.Mesh(new THREE.PlaneGeometry(.80,.50),new THREE.MeshBasicMaterial({map:h.pl.t}));m.position.set(q.x,1.55,-3.415);m.rotation.y=Math.PI;L.inner.add(m);}
+  for(const h of HOMES)if(h.b==='tower'){const L=B.levels[h.lv],q=L.spots.find(q=>q.k==='sale');h.pl=hCanvas(384,240);const m=new THREE.Mesh(new THREE.PlaneGeometry(.80,.50),new THREE.MeshBasicMaterial({map:h.pl.t}));m.position.set(q.x,1.55,-3.415);m.rotation.y=Math.PI;L.inner.add(m);h.pl.m=m;}
 }
 /* a house has an estate agent's board out front until it's sold, and a name by the gate once it is */
 function houseSign(B){const h=HOMES.find(h=>h.b===B.k),[gx,gh]=B.gate||[0,0],[x,z,sr]=HX.sale||[gx+1.15,7.35,0],g=new THREE.Group();
@@ -614,12 +615,12 @@ function houseSign(B){const h=HOMES.find(h=>h.b===B.k),[gx,gh]=B.gate||[0,0],[x,
 /* names on the boards */
 const homeOwners=h=>[...(HOWN.own.has(h.k)?[COOP.name||'You']:[]),...[...COOP.peers.values()].filter(s=>s.$&&s.$.own.has(h.k)).map(s=>s.name)];
 const homeMine=h=>HOWN.own.has(h.k),homeOurs=h=>homeMine(h)||[...COOP.peers.values()].some(s=>s.$&&s.$.own.has(h.k));
-function paintBoards(){for(const h of HOMES){const own=homeOwners(h),sig=own.join('|')+HOWN.walls[h.k];if(h.sig===sig||!h.pl)continue;h.sig=sig;const who=own.join(' & '),R='Rubik, sans-serif';
+function paintBoards(){for(const h of HOMES){const own=homeOwners(h),hid=own.length>0&&swOff(swName(h)),sig=own.join('|')+HOWN.walls[h.k]+hid;if(h.sig===sig||!h.pl)continue;h.sig=sig;const who=own.join(' & '),R='Rubik, sans-serif';
     {const{c,g,t}=h.pl,w=c.width,H=c.height;g.textAlign='center';g.textBaseline='middle';if(h.sign)h.sign.visible=!own.length;
       if(!own.length){g.fillStyle='#f4efe2';g.fillRect(0,0,w,H);g.fillStyle=h.nv?'#7a2434':h.dm?'#2f6fb0':h.tt?'#1d6f74':h.land?'#8e1f22':'#b5402c';g.fillRect(0,0,w,H*.36);g.fillStyle='#fff';hFit(g,'FOR SALE',w-40,64,'900 #px '+R);g.fillText('FOR SALE',w/2,H*.19);g.fillStyle='#22262e';hFit(g,h.name,w-30,34,'800 #px '+R);g.fillText(h.name.split(',')[0],w/2,H*.52);g.fillStyle='#b5402c';g.font='900 58px '+R;g.fillText('£'+h.price.toLocaleString('en-GB'),w/2,H*.75);g.fillStyle='#5a5a5a';g.font='600 19px '+R;g.fillText((h.nv?'Norvale':h.dm?'Dalmalio':h.tt?'Tortanya':h.land?LANDS[h.land].name:'Aldmoor')+' Homes · walk in, it\'s open',w/2,H*.92);}
-      else if(!h.sign){g.fillStyle='#22343e';g.fillRect(0,0,w,H);g.strokeStyle='#ffd98a';g.lineWidth=6;g.strokeRect(12,12,w-24,H-24);g.fillStyle='#ffd98a';hFit(g,who,w-60,64,'900 #px '+R);g.fillText(who,w/2,H*.45);g.font='600 26px '+R;g.fillText(h.name.split(',')[0],w/2,H*.74);}
+      else if(h.pl.m&&(h.pl.m.visible=!hid,false));else if(!h.sign){g.fillStyle='#22343e';g.fillRect(0,0,w,H);g.strokeStyle='#ffd98a';g.lineWidth=6;g.strokeRect(12,12,w-24,H-24);g.fillStyle='#ffd98a';hFit(g,who,w-60,64,'900 #px '+R);g.fillText(who,w/2,H*.45);g.font='600 26px '+R;g.fillText(h.name.split(',')[0],w/2,H*.74);}
       t.needsUpdate=true;}
-    if(h.nm){const{c,g,t}=h.nm,w=c.width,H=c.height;h.plate.visible=true;g.fillStyle=own.length?'#22343e':'#4a4438';g.fillRect(0,0,w,H);g.strokeStyle='#e6dcc0';g.lineWidth=5;g.strokeRect(9,9,w-18,H-18);g.fillStyle='#f4ecd4';g.textAlign='center';g.textBaseline='middle';hFit(g,h.name,w-50,46,'700 #px Georgia, serif');g.fillText(h.name,w/2,own.length?H*.34:H*.52);if(own.length){g.fillStyle='#ffd98a';hFit(g,who,w-60,50,'900 #px '+R);g.fillText(who,w/2,H*.70);}t.needsUpdate=true;}}}
+    if(h.nm){const{c,g,t}=h.nm,w=c.width,H=c.height;h.plate.visible=!hid;g.fillStyle=own.length?'#22343e':'#4a4438';g.fillRect(0,0,w,H);g.strokeStyle='#e6dcc0';g.lineWidth=5;g.strokeRect(9,9,w-18,H-18);g.fillStyle='#f4ecd4';g.textAlign='center';g.textBaseline='middle';hFit(g,h.name,w-50,46,'700 #px Georgia, serif');g.fillText(h.name,w/2,own.length?H*.34:H*.52);if(own.length){g.fillStyle='#ffd98a';hFit(g,who,w-60,50,'900 #px '+R);g.fillText(who,w/2,H*.70);}t.needsUpdate=true;}}}
 function paintWalls(){for(const B of HBLD)for(const L of B.levels){const h=L.home;if(!h||!L.wall)continue;let i=HOWN.own.has(h.k)?HOWN.walls[h.k]:undefined;if(i===undefined&&!HOWN.own.has(h.k))for(const s of COOP.peers.values())if(s.$&&s.$.own.has(h.k)){i=s.$.walls[HOMES.indexOf(h)];break;}L.wall.value.set(HWALLS[i??h.wall][1]);}}
 
 /* ================= 3. living there ================= */
@@ -690,6 +691,7 @@ function homeSpot(){if(!P.foot)return null;const B=HM.cur,fx=-Math.sin(FT.yaw),f
   let best=null,bs=9;const see=(b,k,x,z,r,o)=>{const[lx,lz]=toLocal(b,FT.x,FT.z),dx=x-lx,dz=z-lz,d=Math.hypot(dx,dz);if(d>r)return;const u=fx*b.rx+fz*b.rz,v=fx*b.ox+fz*b.oz,f=d>.05?(dx*u+dz*v)/d:1;if(f<.15&&d>.45)return;const q=d-f*.8;if(q<bs){bs=q;best={k,...o};}};
   if(!B){for(const d of HDRS)if(!d.lv&&Math.abs(d.B.x-FT.x)<(d.out||20)&&Math.abs(d.B.z-FT.z)<(d.out||20))see(d.B,'door',d.x,d.z,1.5,{d});return best;}
   if(HM.st)return null;const L=B.levels[HM.lv],h=L.home||null;for(const q of L.radios||[])see(B,'radio',q.x,q.z,1.25,{q});
+  for(const q of L.sw||[])see(B,'light',q.x,q.z,.95,{q});for(const q of L.fires||[])see(B,'light',q.x,q.z,1.7,{q:{key:q.key,fire:1}});
   if(HM.car>=0)return liftIdle(LIFTS[HM.car])?{k:'panel'}:{k:'ride'};if(B.nv||B.dmx){nvSees(B,L,see);return best||nvArea(B,L);}
   for(const d of HDRS)if(d.B===B&&d.lv===HM.lv)see(B,'door',d.x,d.z,1.3,{d});
   washSee(B,see);
@@ -699,9 +701,9 @@ function homeSpot(){if(!P.foot)return null;const B=HM.cur,fx=-Math.sin(FT.yaw),f
   for(const s of L.spots||[]){if(s.k==='bed'&&!homeOurs(h)){see(B,'nobed',s.x,s.z,s.r,{h});continue;}if(s.k==='kettle'&&!homeOurs(h)||s.k==='sale'&&homeMine(h)||s.k==='wardrobe'&&(!homeOurs(h)||typeof openStyle!=='function'))continue;see(B,s.k,s.x,s.z,s.r,{h});}
   return best;}
 function homePrompt(){const s=HM.spot;if(!s)return'';const h=s.h;
-  switch(s.k){case'radio':return hrSay(s.q);case'nv':return nvPrompt(s);case'door':return'E: '+(doorShut(s.d)?'Open ':'Shut ')+s.d.n;case'panel':return'E: Choose a floor';case'drape':return s.d.bl?'E: '+(drapeShut(s.d)?'Roll up':'Let down')+' the blind':'E: '+(drapeShut(s.d)?'Open':s.d.sh?'Close':'Draw')+(s.d.sh?' the shutters':' the curtains');case'wash':return washPrompt(s.w,s.act);case'nobed':return'Buy the place and this bed\'s yours';case'call':return'E: Call the lift';case'bed':return bedSay(h);case'kettle':return'E: Put the kettle on';case'wardrobe':return'E: Open the wardrobe';
+  switch(s.k){case'radio':return hrSay(s.q);case'light':return swSay(s.q);case'nv':return nvPrompt(s);case'door':return'E: '+(doorShut(s.d)?'Open ':'Shut ')+s.d.n;case'panel':return'E: Choose a floor';case'drape':return s.d.bl?'E: '+(drapeShut(s.d)?'Roll up':'Let down')+' the blind':'E: '+(drapeShut(s.d)?'Open':s.d.sh?'Close':'Draw')+(s.d.sh?' the shutters':' the curtains');case'wash':return washPrompt(s.w,s.act);case'nobed':return'Buy the place and this bed\'s yours';case'call':return'E: Call the lift';case'bed':return bedSay(h);case'kettle':return'E: Put the kettle on';case'wardrobe':return'E: Open the wardrobe';
     case'keys':return homeMine(h)?'E: Keys and paint':'E: Ask about buying '+h.name.split(',')[0];case'sale':return'E: '+h.name.split(',')[0]+', for sale at £'+h.price.toLocaleString('en-GB');case'concierge':return'E: Talk to the concierge';}return'';}
-function homeUse(){const s=homeSpot();if(!s)return!!HM.cur;const h=s.h;if(s.k==='nv'){s.nv.f();return true;}if(s.k==='radio'){hrUse(s.q);return true;}
+function homeUse(){const s=homeSpot();if(!s)return!!HM.cur;const h=s.h;if(s.k==='nv'){s.nv.f();return true;}if(s.k==='radio'){hrUse(s.q);return true;}if(s.k==='light'){swUse(s.q);return true;}
   if(s.k==='door'){const d=s.d;if(d.nh)d.nh==='dm'?dmFlip(0,d):nvFlip(0,d.i);else{HM.dn=Math.min(1e9,HM.dn+1);HM.mask=hFlip(HM.mask,d.i);}const[x,z]=toWorld(d.B,d.x,d.z);sfxAt('step-wood',1.2,x,FT.y+1,z);}
   else if(s.k==='panel')liftMenu();else if(s.k==='call')callLift(HM.lv);else if(s.k==='drape'){drapeFlip(s.d);const[x,z]=toWorld(s.d.B,s.d.x,s.d.z);sfxAt('curtain',.9,x,FT.y+1,z);}else if(s.k==='wash')washUse(s.w,s.act);else if(s.k==='nobed')return true;else if(s.k==='bed')bedUse(h);else if(s.k==='kettle')brewMenu();else if(s.k==='wardrobe')openStyle('wardrobe');
   else if(s.k==='keys')homeMine(h)?keysMenu(h):buyHome(h);else if(s.k==='sale')buyHome(h);
@@ -723,6 +725,7 @@ function buyHome(h){const pr='£'+h.price.toLocaleString('en-GB'),dep=homeDep(h)
     {label:'Have a look round first',sub:'It\'s open. Walk in, nobody minds',act:closeBoard}]);}
 function setHome(h){HOWN.home=h?h.k:'';if(h&&NVIN.pick){NVIN.pick='';try{localStorage.removeItem('lm-inn');}catch(_){}}saveHomes();homesChanged();note('Homes',h?h.name.split(',')[0]+' is home now':NVIN.pick?'You\'ll wake up at '+innName():'You\'ll wake up at the Lantern again');}
 function keysMenu(h){const here=HOWN.home===h.k;openMenu(h.name,[here?{label:'Go back to starting at '+innName(),sub:'It stays yours either way',act:()=>{closeBoard();setHome(null);}}:{label:'Make this your home',sub:'You\'ll wake up here, and Recovery will bring you here',act:()=>{closeBoard();setHome(h);}},
+    {label:swOff(swName(h))?'Put your name back up':'Take the name sign down',sub:swOff(swName(h))?'The sign by the door, for everybody riding past':'The sign by the door goes. The house is still yours',act:()=>{closeBoard();swFlip(swName(h));toast(swOff(swName(h))?'Sign\'s in the drawer':'Sign\'s back up',h.name.split(',')[0]);}},
     ...thGoodsRow(h),{label:'Paint the walls',sub:'It\'s '+HWALLS[HOWN.walls[h.k]??h.wall][0].toLowerCase()+' at the moment',price:'£20',act:()=>openMenu('What colour?',HWALLS.map(([n,c],i)=>({label:n,sub:i===(HOWN.walls[h.k]??h.wall)?'That\'s what it is now':'',pic:'#'+c.toString(16).padStart(6,'0'),off:i===(HOWN.walls[h.k]??h.wall)||P.cash<20,why:P.cash<20?'Not enough cash':'That\'s what it is now',act:()=>{P.cash-=20;ledger('Paint, '+n.toLowerCase(),-20);HOWN.walls[h.k]=i;saveHomes();closeBoard();blackout(()=>{paintWalls();note('Bank','£20 · '+n+' paint');});}})))},
     {label:'Leave it as it is',sub:'',act:closeBoard}]);}
 /* boards, walls, the map and the pause button, after anything changes hands */

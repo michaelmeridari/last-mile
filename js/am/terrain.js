@@ -189,21 +189,21 @@ const TILE=500;
 const ALPINE=`uniform float uClipN;uniform vec4 uClipA[2],uClipB[2];uniform float uClipS[2];varying vec3 vNW;
 vec3 alpine(vec2 w,float y,vec3 N,float t,float far,float px){
   float thw=thawAt(w)*260.;   /* round Varnholt the snow line goes up in summer */
-  float a1=vn(w*.0093);w+=vec2(.73,-.61)*y;float a2=vn(w*.047+3.),a3=vn(w*.27+7.),a4=vn(w*1.9)*smoothstep(1.2,.3,px)+.5*smoothstep(.3,1.2,px),a5=vn(w*7.3)*smoothstep(.3,.06,px)+.5*smoothstep(.06,.3,px);
+  float a1=vn(w*.0093);w+=vec2(.73,-.61)*y;/* f2, f3: what's finer than the dots on your screen goes flat, or a wood across the valley crawls with specks */float f2=smoothstep(17.,6.,px),f3=smoothstep(2.9,1.,px),a2=mix(.5,vn(w*.047+3.),f2),a3=mix(.5,vn(w*.27+7.),f3),a4=vn(w*1.9)*smoothstep(1.2,.3,px)+.5*smoothstep(.3,1.2,px),a5=vn(w*7.3)*smoothstep(.3,.06,px)+.5*smoothstep(.06,.3,px);
   /* on a steep face the pattern is laid against the face, not dropped on it from above */
-  float st=1.-N.y,fc=smoothstep(.13,.27,st);if(fc>.0){vec2 q=vec2(abs(N.x)>abs(N.z)?w.y-(-.61)*y:w.x-.73*y,y)*vec2(1.,1.25);a2=mix(a2,vn(q*.047+3.),fc);a3=mix(a3,vn(q*.27+7.),fc);a4=mix(a4,vn(q*1.9)*smoothstep(1.2,.3,px)+.5*smoothstep(.3,1.2,px),fc);}
+  float st=1.-N.y,fc=smoothstep(.13,.27,st);if(fc>.0){vec2 q=vec2(abs(N.x)>abs(N.z)?w.y-(-.61)*y:w.x-.73*y,y)*vec2(1.,1.25);a2=mix(a2,mix(.5,vn(q*.047+3.),f2),fc);a3=mix(a3,mix(.5,vn(q*.27+7.),f3),fc);a4=mix(a4,vn(q*1.9)*smoothstep(1.2,.3,px)+.5*smoothstep(.3,1.2,px),fc);}
   float sn=smoothstep(70.,235.,y-thw+(a1-.5)*120.+(a2-.5)*70.+(a3-.5)*34.-st*190.+uRain*45.);
   float rk=smoothstep(.215,.31,st+(a2-.5)*.13+(a3-.5)*.10+(a4-.5)*.05);
   vec3 grass=mix(vec3(.27,.31,.16),vec3(.40,.37,.23),a2*.6+a3*.4)*(.78+.3*a4+.2*a5);
   vec3 snow=mix(vec3(.585,.64,.745),vec3(.685,.72,.775),smoothstep(.25,.75,a2*.55+a3*.45))*(.965+.05*a4+.03*a5)*mix(1.,.87,N.y*N.y);
-  float band=vn(vec2(y*.085+a1*5.+(w.x+w.y)*.004,a2*2.)),crack=vn(vec2((w.x-w.y)*.11,y*.035+a3));
+  float band=vn(vec2(y*.085+a1*5.+(w.x+w.y)*.004,a2*2.)),crack=mix(.5,vn(vec2((w.x-w.y)*.11,y*.035+a3)),smoothstep(7.,2.5,px));
   vec3 rock=mix(vec3(.27,.265,.275),vec3(.42,.405,.39),band*.7+a4*.3)*(.62+.55*crack)*(.86+.24*a5);
   vec3 c=mix(grass,snow,sn);
   float ledge=smoothstep(.56,.70,a3*.55+band*.45)*smoothstep(90.,260.,y)*smoothstep(.60,.40,st);
   c=mix(c,mix(rock,snow*.94,ledge),rk);
   /* under the trees: needles and shade; from far off, the trees */
   c=mix(c,vec3(.20,.19,.15),t*(1.-far)*.30*(1.-rk)*smoothstep(.35,.7,a3*.5+a4*.5));
-  float tr=vn(w*.13)*.55+vn(w*.29+5.)*.45;vec3 wood=mix(vec3(.060,.095,.080),vec3(.15,.20,.175),tr);wood=mix(wood,vec3(.50,.55,.60),smoothstep(.50,.85,tr)*smoothstep(110.,420.,y)*.55);
+  float ft=smoothstep(5.,1.8,px),tr=mix(.5,vn(w*.13),ft)*.55+mix(.5,vn(w*.29+5.),f3)*.45;vec3 wood=mix(vec3(.060,.095,.080),vec3(.15,.20,.175),tr);wood=mix(wood,vec3(.50,.55,.60),mix(.15,smoothstep(.50,.85,tr),ft)*smoothstep(110.,420.,y)*.55);
   c=mix(c,wood,far*smoothstep(.16,.42,t+(a2-.5)*.25+(a3-.5)*.3)*.94);
   return c;}
 /* Dalmalio (js/am/dalmalio.js): c is baked grass and red earth, worked over with stones, tufts and pale limestone in layers on the steep faces */

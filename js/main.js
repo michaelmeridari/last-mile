@@ -168,7 +168,7 @@ function frame(now){
   /* audio */
   {const lo=(gear-1)*BT.gear,frac=clamp((P.v-lo)/BT.gear,0,1);
    if(gear>P.lastGear&&thr)sfx('gear-up',.5,.3);P.lastGear=gear;
-   if((brk&&P.v>20||hb&&P.v>5)&&!P.wasBrk)sfx('brake-skid',hb?.6:.5,2);P.wasBrk=brk&&P.v>20||hb&&P.v>5;
+   brakeSnd(dt,brk&&live?1:0,live?hb:0,P.v,W.rain>.35);
    updateAudio(dt,thr,gear,frac,live,P.refuelling);}
 
   /* HUD */

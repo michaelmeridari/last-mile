@@ -45,10 +45,14 @@ TILE_HOOKS.push({*build(ti,tj){const L=NVR_AT.get(ti+','+tj);if(!L)return null;c
   const m=new THREE.Mesh(g,terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
 
 /* the fine sheets (NVFINE in norvale.js): a corner every metre, lying exactly where your feet go */
-for(const q of NVFINE)soon({land:'norvale',x:q.x,z:q.z,r:1500,must:250},function*(){const S=1,n=Math.ceil(q.r*2/S)+1,x0=q.x-q.r,z0=q.z-q.r,pos=[],nor=[],col=[],aF=[],idx=[],at=new Int32Array(n*n).fill(-1);
-  for(let j=0;j<n;j++){if(j%5===4)yield;for(let i=0;i<n;i++){const x=x0+i*S,z=z0+j*S,d=Math.hypot(x-q.x,z-q.z);if(d>q.r)continue;const h=groundH(x,z),hx=groundH(x+.6,z)-groundH(x-.6,z),hz=groundH(x,z+.6)-groundH(x,z-.6),l=Math.hypot(hx,1.2,hz);nvRaw(x,z);const ice=NVI.ice;
+/* where one road runs into another out in the country, the strips beside the two of them met in folds and flaps: there's one of these over each of those, and one round the bay by the sled dogs */
+{const C=[];for(const r of NVROADS){if(r.tunnel||r.cls==='street'||r.cls==='roundabout')continue;for(const p of[r.pts[0],r.pts[r.n-1]]){if(p.br||p.z>NV_Z-60)continue;const pl=placeOf(p.x,p.z);if(Math.hypot(p.x-pl.x,p.z-pl.z)<pl.R*.95)continue;
+   if(!NVROADS.some(q=>q!==r&&!q.tunnel&&q.pts.some(o=>Math.abs(o.x-p.x)<14&&Math.abs(o.z-p.z)<14&&Math.abs(o.y-p.y)<4)))continue;if(C.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<60)||NVFINE.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<c.r+58)||PORTALS.some(t=>Math.hypot(t.x-p.x,t.z-p.z)<75))continue;C.push({x:p.x,z:p.z,r:56,core:44});}}
+ NVFINE.push(...C,{x:22872,z:-27698,r:42,core:31});}
+for(const q of NVFINE)soon({land:'norvale',x:q.x,z:q.z,r:1500,must:250},function*(){const S=q.r<60?.8:1,n=Math.ceil(q.r*2/S)+1,x0=q.x-q.r,z0=q.z-q.r,pos=[],nor=[],col=[],aF=[],idx=[],at=new Int32Array(n*n).fill(-1);
+  for(let j=0;j<n;j++){if(j%5===4)yield;for(let i=0;i<n;i++){const x=x0+i*S,z=z0+j*S,d=Math.hypot(x-q.x,z-q.z);if(d>q.r)continue;const h=groundH(x,z),hx=(groundH(x+1.2,z)-groundH(x-1.2,z))/2,hz=(groundH(x,z+1.2)-groundH(x,z-1.2))/2,l=Math.hypot(hx,1.2,hz);nvRaw(x,z);const ice=NVI.ice;
       at[j*n+i]=pos.length/3;pos.push(x-q.x,h-(d>q.r-S*1.5?.9:0)-(ice&&h<=ice.lev+.01?.5:0),z-q.z);nor.push(-hx/l,1.2/l,-hz/l);col.push(.7,.74,.8);aF.push(-1-nvTree(x,z,h,l>0?Math.hypot(hx,hz)/1.2:0));}}
-  for(let j=1;j<n;j++)for(let i=1;i<n;i++){const a=at[(j-1)*n+i-1],b=at[(j-1)*n+i],c=at[j*n+i-1],d=at[j*n+i];if(a<0||b<0||c<0||d<0)continue;idx.push(a,c,b,b,c,d);}
+  for(let j=1;j<n;j++)for(let i=1;i<n;i++){const a=at[(j-1)*n+i-1],b=at[(j-1)*n+i],c=at[j*n+i-1],d=at[j*n+i];if(a<0||b<0||c<0||d<0)continue;/* cut each square along the slope, not across it, or a steep bank has teeth */const y=k=>pos[k*3+1];if(Math.abs(y(a)-y(d))<Math.abs(y(b)-y(c)))idx.push(a,c,d,a,d,b);else idx.push(a,c,b,b,c,d);}
   const g=new THREE.BufferGeometry();for(const[k,A,s]of[['position',pos,3],['normal',nor,3],['color',col,3],['aF',aF,1]])g.setAttribute(k,new THREE.Float32BufferAttribute(A,s));g.setIndex(idx);const m=new THREE.Mesh(g,terrainMat);m.position.set(q.x,0,q.z);m.receiveShadow=true;nvBig(m);});
 
 /* ---- 2. barriers on the drop side ---- */
@@ -152,7 +156,13 @@ nvLater(function*(){for(const l of NVL){if(l.melts){const m=new THREE.Mesh(varnG
 const NVPOLES=new Map();
 nvLater(function*(){for(const r of NVROADS){if(r.tunnel||r.cls==='street')continue;yield;for(let i=2;i<r.n-2;i+=6){const p=r.pts[i];if(p.y<92||p.br)continue;const pl=placeOf(p.x,p.z);if(Math.hypot(p.x-pl.x,p.z-pl.z)<pl.R*.9)continue;for(const s of[-1,1]){const o=r.half+1.5,x=p.x-p.tz*s*o,z=p.z+p.tx*s*o,q=roadAt(x,z,p.y);if(q&&q.d<q.r.half+1.2||RS.on(x,z))continue;nvPut(NVPOLES,x,z,{x,z,y:p.y-.3,rot:0});}}}});
 const poleG=(()=>{const g=new GB();for(let k=0;k<7;k++)g.tube([0,k*.36,0],[0,(k+1)*.36,0],.035,.035,6,k%2?0xf2f2ee:0xc4281e,k===6);return g.build();})();
-TILE_HOOKS.push({build(ti,tj){const L=NVPOLES.get(ti+','+tj);if(!L)return null;const g=new THREE.Group();instList(poleG,furnMat,L,g);return g;}});
+/* seven centimetres of pole is nothing at all from sixty metres off: it gets as wide as it takes to be seen, up to a point, so you can read the road ahead and behind by them */
+const nvPoleMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'pole',vertMain:`{vec4 q=vec4(0.,transformed.y,0.,1.);
+#ifdef USE_INSTANCING
+q=instanceMatrix*q;
+#endif
+float d=distance((modelMatrix*q).xyz,cameraPosition);transformed.xz*=clamp(d*.030,1.,15.);}`});
+TILE_HOOKS.push({build(ti,tj){const L=NVPOLES.get(ti+','+tj);if(!L)return null;const g=new THREE.Group();instList(poleG,nvPoleMat,L,g);return g;}});
 
 /* ---- 7. signs: white on dark red ---- */
 const MAROON='#7a2434';

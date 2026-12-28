@@ -157,7 +157,7 @@ function tune(df){radio.freq=Math.round(clamp(radio.freq+df,FMIN,FMAX)*10)/10;ra
 /* called every frame: which station the dial is on, and how clean the signal is */
 function updateRadio(dt){
   if(!audio)return;radioSetup();if(!radio.el)return;
-  hrTick();if((radioChk-=dt)<0){radioChk=.5;radioCountry();}
+  hrTick();swTick();if((radioChk-=dt)<0){radioChk=.5;radioCountry();}
   const off=radio.freq<OFF_BELOW,n=nearestStation(radio.freq);
   const st=!off&&n.d<.6?n.i:-1;
   if(st!==radio.st){radio.st=st;radio.cur=null;radio.dirty=true;

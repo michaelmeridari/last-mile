@@ -25,9 +25,9 @@ const BLKHOT=/^(a |an |the )?(iced? )?(flat white|coffee|tea\b|pot of tea|cup of
   return f(title,items,...a);};}
 /* have you got it to hand? By the bike, or on you if there's a proper bag on your back */
 const supNear=()=>P.foot?Math.hypot(FT.x-P.pos.x,FT.z-P.pos.z)<4||(LOOK[11]||0)>1||restHere():P.v<1;      /* restHere: at a picnic table with the bike in the bay (rests.js) */
-function supEat(k){const n=k==='e'?SUP.e:SUP.d;if(!n){toast(k==='e'?'The sandwich tin is empty':'No water left','Cafés and garages sell both');return false;}
-  if(!supNear()){toast(P.foot?'It\'s in the panniers, with the bike':'Stop first','A proper backpack would let you carry it');return false;}
-  if(P.warm>97){toast('You\'re warm and full','Save it for a cold day');return false;}
+function supEat(k,out){const n=k==='e'?SUP.e:SUP.d;if(!n){toast(k==='e'?'The sandwich tin is empty':'No water left','Cafés and garages sell both');return false;}
+  if(!out&&!supNear()){toast(P.foot?'It\'s in the panniers, with the bike':'Stop first','A proper backpack would let you carry it');return false;}
+  if(!out&&P.warm>97){toast('You\'re warm and full','Save it for a cold day');return false;}
   if(k==='e'){SUP.e--;fed(55);sfx('step-grass',.3);toast('Cheese and pickle',['Slightly squashed. Better for it','Tastes of the pannier, in a good way','You eat it looking at the view'][Math.floor(Math.random()*3)]);}
   else{SUP.d--;fed(30);sfx('bath-splash',.12);toast('That\'s better','Water. Can\'t fault it');}supKeep();return true;}
 /* ---- petrol ---- */

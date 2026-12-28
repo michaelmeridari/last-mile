@@ -61,6 +61,8 @@ const RSLIST=[
   ['nonno','Il Pisolino','dalmalio','S1',35195,-13448,-1,{sp:'van',car:1,note:'It means the little nap. Set an alarm. The man on the end bench did not, and he was only stopping for a coffee.'}],
   ['briciole','Le Briciole','dalmalio','S1',42887,-9243,1,{fence:1,note:'The crumbs. The sparrows here are very well organised. Do not make eye contact with the one on the bin. He is the manager.'}],
   ['cestino','Il Cestino','dalmalio','S4',38035,-12425,-1,{sp:'scope',fence:1,note:'You are nearly at the airport, or nearly at Vignola. Either way there is time for a sandwich. There is always time for a sandwich.'}],
+  /* bay: only somewhere to leave the bikes, with a path from it (js/sledbay.js) */
+  ['sledbay','Abendrot Sled Dogs','norvale','Abendrot Lane',22880,-27695,-1,{bay:1,W:4.6,LB:12,LT:8,PW:0,PD:0,zE:0}],
   ['grappolo','Il Grappolo','dalmalio','S4',37765,-14324,1,{car:1,note:'All the grapes on the other side of the fence belong to somebody. All the figs on this side belong to whoever is tall enough.'}]];
 const RESTS=[],RS={C:new Map(),K:64,key:(a,b)=>(a+2000)*8192+b+4096,
   w(S,u){const a=Math.abs(u);if(a>=S.LB+S.LT)return 0;return S.W*(a<=S.LB?1:smooth(S.LB+S.LT,S.LB,a));},
@@ -89,6 +91,7 @@ for(const[k,name,land,rn,x,z,e,o]of RSLIST){if(land!=='aldmoor'&&!LANDS[land])co
   for(let a=Math.floor((S.x-90)/RS.K);a<=Math.floor((S.x+90)/RS.K);a++)for(let b=Math.floor((S.z-90)/RS.K);b<=Math.floor((S.z+90)/RS.K);b++)RS.C.set(RS.key(a,b),S);
   /* level ground, a round pad at a time: along the lay-by first, then the grass behind it */
   for(let u=-S.LB-S.LT+4;u<=S.LB+S.LT-4;u+=9){const q=RS.up(S,u,Math.max(1.5,RS.w(S,u)*.6));addPad(q.x,q.z,5.5,q.y-.26);YARDS.push({x:q.x,z:q.z,r:1,rest:1});plotTake(q.x,q.z,7);}
+  if(S.bay)continue;
   let lo=1e9;for(const u of[-S.PW,0,S.PW])lo=Math.min(lo,RS.ln(S,u).y);S.gh=lo-.18;
   if(S.fuel){for(const z of[3,-4])for(let x=-24;x<=24;x+=12){const[a,b]=RS.W(S,x,z);addPad(a,b,10.5,S.gh);plotTake(a,b,12);YARDS.push({x:a,z:b,r:2,rest:1});}
     const[a,b]=RS.W(S,0,-15.5),ox=Math.sin(S.th),oz=Math.cos(S.th),q=RS.up(S,0,S.W*.4);addPad(a,b,SHW*.75,S.Y-.04);plotTake(a,b,15);

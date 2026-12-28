@@ -40,9 +40,11 @@ function drawLeaderboard(){
    The whole inside of a shop is one mesh with one material: the shader lights it from the room's own
    lamps and the windows, and paints boards, carpet, plaster and screens by style number.
    0 plain 1 floorboards 2 concrete 3 arcade carpet 4 panelling 5 plaster 6 glowing 7 wood 8 tiles 9 metal 10 arcade screen */
-function roomMat(o){return new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,uniforms:{uNight:FX.night,uTime:FX.time,uAmb:{value:new THREE.Color(o.amb)},uLC:{value:new THREE.Color(o.lamp)},uL:{value:o.lamps.map(l=>new THREE.Vector4(...l))}},
+/* the rooms with the light switched off (js/switches.js): sB is the one this bit of wall's in, if it's in one */
+const SW_GL='uniform float uOffN;uniform vec4 uOff[12];bool inB(vec4 b,vec3 q){return q.x>b.x&&q.x<b.y&&q.z>b.z&&q.z<b.w;}',SW_IN='vec4 sB=vec4(0.);float sD=0.;for(int i=0;i<12;i++){if(float(i)>=uOffN)break;if(inB(uOff[i],p+n*.03)){sB=uOff[i];sD=1.;break;}}',swU=()=>({uOffN:{value:0},uOff:{value:Array.from({length:12},()=>new THREE.Vector4())}});
+function roomMat(o){return new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,uniforms:{...swU(),uNight:FX.night,uTime:FX.time,uAmb:{value:new THREE.Color(o.amb)},uLC:{value:new THREE.Color(o.lamp)},uL:{value:o.lamps.map(l=>new THREE.Vector4(...l))}},
   vertexShader:'attribute vec4 fA;varying vec3 vP,vN,vC;varying float vS,vK;void main(){vP=position;vN=normal;vC=color;vS=fA.z;vK=fA.w;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform float uNight,uTime;uniform vec3 uAmb,uLC;uniform vec4 uL[${o.lamps.length}];varying vec3 vP,vN,vC;varying float vS,vK;${GLSL_NOISE}
+  fragmentShader:`uniform float uNight,uTime;uniform vec3 uAmb,uLC;uniform vec4 uL[${o.lamps.length}];${SW_GL}varying vec3 vP,vN,vC;varying float vS,vK;${GLSL_NOISE}
   void main(){vec3 c=vC,p=vP,n=normalize(vN);if(!gl_FrontFacing)n=-n;float s=floor(vS+.5),glow=0.,sp=0.;vec2 fl=p.xz,wl=abs(n.x)>abs(n.z)?vec2(p.z,p.y):vec2(p.x,p.y);
    if(s==1.){float r=floor(p.x/.19),z=p.z+h21(vec2(r,3.))*4.,k=floor(z/1.9);c*=.78+.34*h21(vec2(r,k))+.16*vn(vec2(p.x*38.,p.z*2.2));float a=fwidth(p.x)/.19;vec2 e=abs(fract(vec2(p.x/.19,z/1.9))-.5);c*=1.-.55*max(smoothstep(.47-a,.5,e.x)*smoothstep(.8,.2,a),smoothstep(.497,.5,e.y));sp=.18;}
    else if(s==2.){c*=.80+.22*vn(fl*.9)+.14*vn(fl*5.)+.05*vn(fl*40.);c*=1.-.14*smoothstep(.55,.95,vn(fl*1.7+8.)*.7+vn(fl*6.)*.3);vec2 e=abs(fract(fl/3.4)-.5);c*=1.-.4*smoothstep(.494,.5,max(e.x,e.y));sp=.10;}
@@ -58,9 +60,9 @@ function roomMat(o){return new THREE.ShaderMaterial({vertexColors:true,side:THRE
    else if(s==9.){c*=.9+.12*vn(p.xy*3.+p.z);sp=.3;}
    else if(s==10.){glow=1.;vec2 q=vec2(fract(vK),fract(vS*0.));float g=floor(vK/10.);vec2 u=fl;u=wl*vec2(1.,1.);vec2 cell=floor(u*22.),f=fract(u*22.);float t=floor(uTime*3.+g*7.);vec3 bg=mix(vec3(.02,.03,.10),vec3(.05,.02,.10),fract(g*.37));
      float rowm=step(.55,h21(vec2(cell.x+floor(t*.5)*step(.5,fract(cell.y*.5)),cell.y+g*13.)))*step(.5,fract(cell.y*.5+.25));vec3 sc=clamp(abs(mod((cell.y*.13+g*.21)*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.);c=bg+sc*rowm*smoothstep(.5,.35,max(abs(f.x-.5),abs(f.y-.5)))*.9;c*=.85+.15*sin(p.y*420.);c+=vec3(.05,.07,.12);}
-   if(glow>.5){gl_FragColor=vec4(c,1.);return;}
-   vec3 L=uAmb*(.72+.28*n.y);vec3 V=normalize(cameraPosition-(vec3(0.)));
-   for(int i=0;i<${o.lamps.length};i++){vec3 d=uL[i].xyz-p;float r2=dot(d,d),r=sqrt(r2);float nl=clamp(dot(n,d/r)*.85+.15,0.,1.);L+=uLC*uL[i].w*nl/(1.+r2*.16);if(sp>0.&&n.y>.9){vec3 q=vec3(uL[i].x,0.,uL[i].z)-vec3(p.x,0.,p.z);L+=uLC*uL[i].w*sp*exp(-dot(q,q)*.9);}}
+   ${SW_IN}if(glow>.5){gl_FragColor=vec4(c*(1.-sD*.74),1.);return;}
+   vec3 L=uAmb*(.72+.28*n.y)*(1.-sD*mix(.12,.62,uNight));vec3 V=normalize(cameraPosition-(vec3(0.)));
+   for(int i=0;i<${o.lamps.length};i++){vec3 d=uL[i].xyz-p;float r2=dot(d,d),r=sqrt(r2);float nl=clamp(dot(n,d/r)*.85+.15,0.,1.);if(sD>.5&&!inB(sB,uL[i].xyz))nl*=.10;L+=uLC*uL[i].w*nl/(1.+r2*.16);if(sp>0.&&n.y>.9){vec3 q=vec3(uL[i].x,0.,uL[i].z)-vec3(p.x,0.,p.z);L+=uLC*uL[i].w*sp*exp(-dot(q,q)*.9);}}
    /* daylight falling in through the two front windows */
    for(int k=0;k<2;k++){vec3 d=vec3(k==0?-5.:5.,1.9,6.9)-p;float r2=dot(d,d);float nl=clamp(dot(n,normalize(d)),0.,1.);L+=vec3(.86,.93,1.)*(1.-uNight)*.95*nl/(1.+r2*.22);}
    if(n.y>.9&&p.y<.2){float px=min(abs(abs(p.x)-5.),9.);L+=vec3(1.,.93,.78)*(1.-uNight)*.38*smoothstep(2.4,2.1,px)*smoothstep(3.1,3.6,p.z)*smoothstep(6.4,6.,p.z);}
@@ -90,7 +92,7 @@ class Room extends GB{
 }
 /* paper isn't a lamp: the palest parts of a picture are held just under where the night's glow begins */
 const picSoft=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float pm=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));if(pm>.52)diffuseColor.rgb*=(.52+(pm-.52)*.44)/pm;}');};
-const picMesh=(g,tex,w,h,x,y,z,ry)=>{const M=new THREE.MeshBasicMaterial({map:tex});M.onBeforeCompile=picSoft;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),M);m.position.set(x,y,z);m.rotation.y=ry||0;g.add(m);return m;};
+const picMesh=(g,tex,w,h,x,y,z,ry)=>{const M=new THREE.MeshBasicMaterial({map:tex});M.onBeforeCompile=picSoft;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),M);m.position.set(x,y,z);m.rotation.y=ry||0;m.userData.pic=1;g.add(m);return m;};
 const canTex=lazyTex;      /* core.js */
 /* small framed views of Aldmoor for the café walls */
 const _pics={};
@@ -99,7 +101,7 @@ function landscapeTex(k){return _pics[k]||(_pics[k]=canTex(256,192,(g,w,h)=>{con
 const pastel=[0x8a3b32,0x2f5a4a,0x2c4a68,0xc48a35,0x5b4a6e];
 
 /* ---- The Lantern Hotel: a lobby across the front, a corridor down the middle, two rooms off each side ---- */
-const HDOORS={};     /* the bedroom doors, by room number */
+const HLIT={sw:[]},HDOORS={};     /* the bedroom doors, by room number */
 const HWIN=[-4.69,-.6],HW2=.85;
 const HROOMS=[{n:1,s:1,q:1},{n:2,s:-1,q:1},{n:3,s:1,q:-1},{n:4,s:-1,q:-1}].map(o=>({...o,zc:o.q<0?-4.69:-.6,zh:o.q<0?-6.66:1.34,zo:o.q<0?-2.71:-2.59,zd:(o.q<0?-4.69:-.6)-o.q*1.12}));
 /* q: which way the bed's head points. zh: the wall it is against, zo: the wall opposite, zd: the door */
@@ -131,6 +133,7 @@ function furnishHotel(b,g,r,rn){
     /* desk, mirror, tea tray and a telly on the wall opposite */
     b.at(s*5.0,0,zo,rd).st(7);b.box(-.8,.72,.03,.8,.76,.58,0x7c5232,true);for(const x of[-.76,.76])for(const z of[.07,.54])b.box(x-.025,0,z-.025,x+.025,.72,z+.025,0x5a3822);b.box(-.76,.58,.05,.76,.72,.08,0x6a4529);b.box(-.76,.62,.08,.76,.72,.53,0x6a4529,true);for(const k of[-1,1])HF.front(b,k<0?-.74:.01,k<0?-.01:.74,.625,.715,.53,0x7c5232,'d');b.st(9);b.tube([-.5,.76,.3],[-.5,.79,.3],.17,.17,16,0xb9bdc2,true);b.tube([-.55,.79,.28],[-.55,.95,.28],.07,.055,12,0xd8dbde,true);b.st(0);for(const z of[.24,.38])b.tube([-.40,.79,z],[-.40,.87,z],.032,.036,9,z<.3?0xf2ede2:C);
     b.box(-.52,1.22,0,.52,1.84,.045,0x101114);b.st(9);b.box(-.49,1.25,.045,.49,1.81,.048,0x1a1d24);b.shade(0,.3,2,1.1,.5);b.m=null;b.solid(s*5.0,zo+q*.3,.8,.28);b.chair(s*5.05,zo+q*.86,rd+Math.PI*0+(n%2?.35:-.25),0x5a3822);
+    HLIT.sw.push({i:n-1,x:s*1.30,z:zd+q*.80,key:'inn.0.'+(n-1),box:{x0:Math.min(s*1.22,s*8.7),x1:Math.max(s*1.22,s*8.7),z0:Math.min(zh,zo),z1:Math.max(zh,zo)}});swPlate(b,s*1.222,zd+q*.80,s,0);
     (b.laps=b.laps||[]).push([s*5.0+(q<0?-.02:.02),zo+q*.305,.8,.275,.76,0]);
     /* the desk is where a helmet goes when somebody's in: see lidGoes in courier.js */
     /* window: curtains, a chair in the light, and a rug */

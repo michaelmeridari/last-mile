@@ -150,7 +150,7 @@ const NVPLANS={
     furnish(b,g,e,r){
       HFN.hearth(b,g,-8,1.9,Math.PI/2,3.02);HFN.antlers(b,-7.13,2.35,1.9,Math.PI/2);b.st(0);HFN.lampM(b,-7.35,1.62,.65);HFN.lampM(b,-7.35,1.62,3.15);b.st(9);b.tube([-7.4,1.62,2.5],[-7.4,1.86,2.5],.07,.05,9,0xb08a4a,true);HFN.logs(b,-7.98,4.35,Math.PI/2,.55,1.5);
       /* two deep sofas and a chair round the fire, fleeces on everything */
-      HF.sofa(b,-3.1,1.9,-Math.PI/2,0x8a8478,1.35);HF.sofa(b,-5.55,-.95,0,0x7a4a38,1.0);HFN.skin(b,-3.45,2.65,Math.PI/2,.52,.42,.34);HFN.skin(b,-5.0,-.55,0,.52,.40,.34,0xd8cbb4);HF.rug(b,-6.35,-3.9,.1,3.7,0x8a3b32,0xd9c9a0);HFN.skin(b,-5.7,3.0,.5,.05,.85,.55);HF.low(b,-4.95,1.75,.5,0x5a3822);b.st(0);b.box(-5.15,.43,1.6,-4.9,.45,1.95,0x2c4a68,true);foodAt(g,'mug',-4.8,.43,1.55,.12);foodAt(g,'mug',-4.72,.43,1.95,.12);
+      HF.sofa(b,-3.1,1.9,-Math.PI/2,0x8a8478,1.35);HF.sofa(b,-5.55,-.95,0,0x7a4a38,1.0);HFN.skin(b,-3.68,2.65,Math.PI/2,.52,.32,.30);HFN.skin(b,-5.0,-.55,0,.52,.40,.34,0xd8cbb4);HF.rug(b,-6.35,-3.9,.1,3.7,0x8a3b32,0xd9c9a0);HFN.skin(b,-5.7,3.0,.5,.05,.85,.55);HF.low(b,-4.95,1.75,.5,0x5a3822);b.st(0);b.box(-5.15,.43,1.6,-4.9,.45,1.95,0x2c4a68,true);foodAt(g,'mug',-4.8,.43,1.55,.12);foodAt(g,'mug',-4.72,.43,1.95,.12);
       /* a long table by the glass, for eating at and looking out of */
       HF.table(b,-.05,4.15,1.0,.45,0x8a5f3a,[[-.55,.75,0],[.55,.75,0],[-.55,-.75,Math.PI],[.55,-.75,Math.PI]]);foodAt(g,'pie',-.35,.77,4.15,.28);foodAt(g,'bread',.25,.77,4.1,.3);for(const q of[-.8,.8])HFN.lampM(b,q,.77,4.15);HF.floorlamp(b,-7.55,5.05);b.plant(1.55,5.0,1.4,r);b.solids.push([1.35,1.75,4.8,5.2]);
       /* kitchen */
@@ -160,7 +160,7 @@ const NVPLANS={
       b.st(7);b.box(-8,2.52,-1.72,2.9,2.80,-1.48,0x4a2f1f,true);for(const x of[-7.88,-2.2,1.78])b.box(x-.11,0,-1.71,x+.11,2.55,-1.49,0x4a2f1f);b.solids.push([-2.31,-2.09,-1.71,-1.49]);for(const x of[-6.4,-4.8,-.6,1])b.box(x-.08,2.6,-5.5,x+.08,2.8,-1.6,0x5a3a26,true);
       /* boot room */
       for(const[z,c]of[[-5.48,0x2c4a68],[-5.48,0xc4523e]])HF.pegs(b,z===-5.48&&c===0x2c4a68?6.95:5.6,z,0,c);b.st(7);b.box(3.3,0,-5.48,4.8,.42,-5.05,0x8a6440);b.box(3.26,.42,-5.5,4.84,.46,-5.0,0x7c5232,true);for(const q of[3.65,4.4])b.seat(q,-5.2,Math.PI,.48);b.solids.push([3.28,4.82,-5.5,-5.02]);b.st(0);for(let k=0;k<4;k++){const x=3.5+k*.32;b.box(x-.05,.02,-5.02,x+.05,.30,-4.86,[0x1c1d20,0x7a3a2a,0x1c1d20,0xd8d0bc][k]);b.box(x-.05,.02,-4.98,x+.05,.12,-4.70,[0x1c1d20,0x7a3a2a,0x1c1d20,0xd8d0bc][k]);}HF.rug(b,5.2,7.7,-3.9,-2.6,0x5a2430,0xc9a96a);
-      b.st(7);for(let k=0;k<4;k++){const x=7.3-k*.17+.4;const C=[0xc4322c,0xc4322c,0x2f66b8,0x2f66b8][k];b.quad([x-.04,0,-2.06],[x+.04,0,-2.06],[x+.04,1.7,-1.99],[x-.04,1.7,-1.99],C);b.quad([x-.04,1.7,-1.99],[x+.04,1.7,-1.99],[x+.02,1.85,-2.08],[x-.02,1.85,-2.08],C);}
+      b.st(7);for(let k=0;k<4;k++){const x=6.42-k*.17;const C=[0xc4322c,0xc4322c,0x2f66b8,0x2f66b8][k];b.quad([x-.04,0,-2.06],[x+.04,0,-2.06],[x+.04,1.7,-1.99],[x-.04,1.7,-1.99],C);b.quad([x-.04,1.7,-1.99],[x+.04,1.7,-1.99],[x+.02,1.85,-2.08],[x-.02,1.85,-2.08],C);}
       HF.helmet(b,3.15,1.13,-2.5,0xe8812a);b.st(7);b.box(2.98,1.08,-3.1,3.3,1.13,-2.1,0x7c5232,true);HF.helmet(b,3.15,1.13,-2.85,0xe6dcc0);HF.lamp(b,5.4,-3.7,2.15,2.8,0x2b2b2e);
       /* shower room */
       HF.shower(b,3.5,-1.84,0);HF.basin(b,5.0,-1.84,0,0x5a4a3a);HF.loo(b,5.9,-1.84,0);HF.lamp(b,5.2,-.7,2.2,2.8,0xb8bcc2);b.plant(7.6,.2,.8,r);b.st(9);b.box(4.4,1.2,.50,5.6,1.24,.54,0xb8bcc0,true);b.st(3);b.box(4.5,.7,.47,5.0,1.24,.50,0xf0ece2,true);b.box(5.1,.75,.47,5.5,1.24,.50,0xa83a30,true);

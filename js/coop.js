@@ -61,7 +61,7 @@ function heard(id,s){
   st.bike=Math.round(num(s.B,0,FLEET.length-1,0));
   st.look=lookOk(s.a,st.hair);st.lk=st.look.join();
   st.dmg=num(s.m,0,100,0);st.tune=tuneClean(s.i);st.gau=Math.round(num(s.G,0,GAUGES.length-1,0));st.pol=polHeard(s.v);st.tow=resHeard(s.T);st.ind=s.y===1||s.y===-1?s.y:0;st.hire=Array.isArray(s.q)&&['solo','cars','mates'].includes(s.q[1])?{stamp:Math.floor(num(s.q[0],0,1e9,0)),kind:s.q[1],by:st.name,t0:num(s.q[2],0,1e10,0),until:num(s.q[3],0,1e10,0),pace:num(s.q[4],.8,1.6,1)}:null;st.run=Array.isArray(s.x)?[num(s.x[0],0,1e9,0),num(s.x[1],-1e3,1e5,0),num(s.x[2],0,1e4,0)]:null;
-  st.room=Array.isArray(s.b)?Math.round(num(s.b[0],0,4,0)):0;st.shut=st.room&&!!s.b[2];st.inAt=st.room?num(s.b[1],0,1e15,0):0;onDeck(st);st.$=homeHeard(s.$);st.vis=borderHeard(s.V);trainHeard(st,s.R);trainDeck(st);nvHeard(s.N2);dmLifeHeard(s.N3);hrHeard(s.HR);thGoodsHeard(id,s.TG);gdHeard(s.GD);gbkHeard(s.GB);st.ski=skiHeard(s.S);st.sd=sledHeard(s.SD,st.name);st.ho=horseHeard(s.HO);petNameHeard(s.PN);st.dm=DMR.heard?DMR.heard(s.DM):null;st.tk=tkIn(s.TK,st.name);shiftHeard(st,s.PZ,P0);COOP.peers.set(id,st);
+  st.room=Array.isArray(s.b)?Math.round(num(s.b[0],0,4,0)):0;st.shut=st.room&&!!s.b[2];st.inAt=st.room?num(s.b[1],0,1e15,0):0;onDeck(st);st.$=homeHeard(s.$);st.vis=borderHeard(s.V);trainHeard(st,s.R);trainDeck(st);nvHeard(s.N2);dmLifeHeard(s.N3);hrHeard(s.HR);swHeard(s.LS);thGoodsHeard(id,s.TG);gdHeard(s.GD);gbkHeard(s.GB);st.ski=skiHeard(s.S);st.sd=sledHeard(s.SD,st.name);st.ho=horseHeard(s.HO);petNameHeard(s.PN);st.dm=DMR.heard?DMR.heard(s.DM):null;st.tk=tkIn(s.TK,st.name);shiftHeard(st,s.PZ,P0);COOP.peers.set(id,st);
   deedMate(s.DE,st.name);achHeard(s.AC,st.name);crewHeard(st,P0);if(JSON.stringify(s.H)!==P0.bk){heardBest(st.name,s.H);}st.bk=JSON.stringify(s.H);
 }
 function onDeck(s){if(s.fer>=0){const b=BOATS[s.fer];s.x=b.x+s.lx;s.z=b.z+s.lz;}if(s.ffer>=0){const b=BOATS[s.ffer];s.fx=b.x+s.lfx;s.fz=b.z+s.lfz;}}
@@ -86,7 +86,7 @@ function myState(){
   s.SH=shedState();   /* petting and shearing: petting.js, shearing.js */
   s.AP=apState()||null;   /* which alpacas at Obertrab are bald today: alpacas.js */
   s.B=FLT.on||null;   /* which bike: its place in FLEET, fleet.js */
-  s.V=borderState();if(hornNow())s.hk=hornNow();if(!PLNAME.on)s.pn=1;s.nk=nvBits()||null;s.dk=dmBits()||null;s.TB=bearNo()||null;{/* these two take turns */const c=Math.floor(performance.now()/1000)%10;if(c<1)s.AC=achOut();else if(c>4)s.DE=deedOut();}s.N2=nvState();s.N3=dmLifeState();s.HR=hrState();s.TG=thGoodsState();s.GD=gdState();s.GB=gbkState();   /* winter fittings, nvextras.js; doors, curtains and taps in Varnholt, nvtown.js */
+  s.V=borderState();if(hornNow())s.hk=hornNow();if(!PLNAME.on)s.pn=1;s.nk=nvBits()||null;s.dk=dmBits()||null;s.TB=bearNo()||null;{/* these two take turns */const c=Math.floor(performance.now()/1000)%10;if(c<1)s.AC=achOut();else if(c>4)s.DE=deedOut();}s.N2=nvState();s.N3=dmLifeState();s.HR=hrState();s.LS=swState();s.TG=thGoodsState();s.GD=gdState();s.GB=gbkState();   /* winter fittings, nvextras.js; doors, curtains and taps in Varnholt, nvtown.js */
   trainState(s,r1);shiftState(s);
   s.SD=sledState();   /* out with the dogs: sledrun.js */
   s.HO=horseState();s.S=skiState();   /* on skis or the chairlift: ski.js */
@@ -122,6 +122,7 @@ function followTraffic(){
 }
 function netCar(v,dt){const n=v.net;/* no word for a while: ease off, rather than drive into a field */if(performance.now()-(v.netAt||0)>450)n.v*=Math.exp(-dt*4);const m=v.mesh.position,fx=-Math.sin(n.yaw),fz=-Math.cos(n.yaw);n.x+=fx*n.v*dt;n.z+=fz*n.v*dt;
   const dx=n.x-m.x,dz=n.z-m.z;if(dx*dx+dz*dz>900)m.set(n.x,n.y,n.z);else{const k=1-Math.exp(-dt*8);m.x+=fx*n.v*dt;m.z+=fz*n.v*dt;m.x+=(n.x-m.x)*k;m.z+=(n.z-m.z)*k;}
+  /* the ones on the far side of your mate, on roads you're too far from to have: not a lorry in an empty sky */v.mesh.visible=Math.hypot(m.x-bodyX(),m.z-bodyZ())<1350;
   const oy=m.y;m.y+=(n.y-m.y)*(1-Math.exp(-dt*8));let d=n.yaw-v.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));v.yaw+=d*Math.min(1,dt*7);v.mesh.rotation.y=v.yaw;
   v.mesh.rotation.x=lerp(v.mesh.rotation.x,n.v>2?clamp((m.y-oy)/Math.max(.02,n.v*dt),-.2,.2):0,Math.min(1,dt*4));}
 const mateWhere=m=>{const d=Math.hypot((m.s.foot?m.fx:m.x)-bodyX(),(m.s.foot?m.fz:m.z)-bodyZ());return m.s.pz||!awake(m.s)?'paused':d<40?'with you':d<1000?Math.round(d/10)*10+' m away':(d/1000).toFixed(1)+' km away';};

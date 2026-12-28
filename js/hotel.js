@@ -9,12 +9,13 @@ function flipDoor(){const d=HDOORS[P.room];d.shut=!d.shut;const[x,z]=toWorld(INN
 /* the house rules for what E does where you're standing */
 function hotelSpot(lx,lz){
   {const d=HDOORS[P.room];if(d&&Math.abs(lx-d.s*1.16)<1.35&&Math.abs(lz-d.zd)<1.0)return'door';}
+  {const q=HLIT.sw[(P.room||1)-1];if(q&&Math.hypot(q.x-lx,q.z-lz)<1.0){const[a,b]=toWorld(INN,q.x,q.z),dx=a-FT.x,dz=b-FT.z,d=Math.hypot(dx,dz);if((-Math.sin(FT.yaw)*dx-Math.cos(FT.yaw)*dz)/(d||1)>.7)return'light';}}
   if(lx>-7&&lx<-2.9&&lz>3.4&&lz<5.2)return'desk';
   {const q=hrInn();if(q){const[a,b]=toWorld(INN,q.x,q.z),dx=a-FT.x,dz=b-FT.z,d=Math.hypot(dx,dz);if(d<1.15&&(-Math.sin(FT.yaw)*dx-Math.cos(FT.yaw)*dz)/(d||1)>.6)return'radio';}}
   const o=HROOMS[(P.room||1)-1];if(Math.abs(lx-o.s*5.3)<2&&Math.abs(lz-(o.zh-o.q*1.05))<1.9&&(lz-(-2.65))*o.q>0)return'bed';
   if(wardrobeSpot(lx,lz))return'wardrobe';
   return null;}
-function hotelPrompt(sp){return sp==='radio'?hrSay(hrInn()):sp==='wardrobe'?'E: Open the wardrobe':sp==='door'?(HDOORS[P.room].shut?'E: Open your door':'E: Shut your door'):sp==='desk'?'E: Ask at reception':sp==='bed'?bedSay(''):'';}
+function hotelPrompt(sp){return sp==='light'?swSay(HLIT.sw[(P.room||1)-1]):sp==='radio'?hrSay(hrInn()):sp==='wardrobe'?'E: Open the wardrobe':sp==='door'?(HDOORS[P.room].shut?'E: Open your door':'E: Shut your door'):sp==='desk'?'E: Ask at reception':sp==='bed'?bedSay(''):'';}
 function toHotel(){
   {const L=LANDS[landOf(bodyX(),bodyZ())];if(L.stuck&&L.stuck())return;}      /* js/lands.js: a country to come has somewhere of its own */
   if(landOf(bodyX(),bodyZ())==='norvale'&&!homeNear()&&(nvInn()||nvDrop()))return;      /* alps.js: no crossing the border just to be put to bed */
@@ -41,7 +42,7 @@ function sleepIn(till){
   blackout(()=>{if(till)W.hour=Math.max(W.hour,till);else{if(W.hour>7)W.day++;W.hour=7;}P.warm=100;W.rainT=0;});}
 function hotelUse(sp){
   if(sp==='door')return flipDoor();if(sp==='bed')return bedUse('');
-  if(sp==='radio')return hrUse(hrInn());if(sp==='wardrobe')return openStyle('wardrobe');
+  if(sp==='light')return swUse(HLIT.sw[(P.room||1)-1]);if(sp==='radio')return hrUse(hrInn());if(sp==='wardrobe')return openStyle('wardrobe');
   if(sp!=='desk')return;
   openMenu('The Lantern Hotel',[
     {label:'Which room am I in?',sub:'Room '+P.room+', down the corridor',act:()=>{closeBoard();}},
