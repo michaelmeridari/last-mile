@@ -224,4 +224,4 @@ let nvSheet=null;function*nvFar(){const S=110,x0=WB.x0-3300,z1=NV_Z+S,nx=Math.ce
   yield;for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(!i&&j%30===29)yield;const k=j*nx+i,a=H[j*nx+Math.max(0,i-1)],b=H[j*nx+Math.min(nx-1,i+1)],c=H[Math.max(0,j-1)*nx+i],d=H[Math.min(nz-1,j+1)*nx+i];const X=a-b,Y=2*S,Z=d-c,l=Math.hypot(X,Y,Z);nor[k*3]=X/l;nor[k*3+1]=Y/l;nor[k*3+2]=Z/l;
     pos[k*3+1]=H[k]+(aF[k]<-1.45?7:0)-2.5;if(i&&j){const C=cutSq(pos,k-nx-1,k-nx,k-1,k,S);for(let t=0;t<6;t+=3){idx[q++]=C[t];idx[q++]=C[t+2];idx[q++]=C[t+1];}}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));g.setIndex(new THREE.BufferAttribute(idx,1));
-  const m=nvSheet=new THREE.Mesh(g,farMat);m.frustumCulled=false;m.matrixAutoUpdate=false;for(const L of LANDSUNK)sheetSink(L);scene.add(m);}
+  nvSheet=new THREE.Mesh(g,farMat);for(const L of LANDSUNK)sheetSink(L);farAdd(nvSheet);}

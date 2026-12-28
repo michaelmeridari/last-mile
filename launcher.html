@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Last Mile</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,500;0,700;1,800;1,900&display=swap" rel="stylesheet">
+<!-- The front room of the desktop app (desktop/, js/carry.js): fetches the whole game before you set off, and has the news, some help and Rummage to read meanwhile.
+     index.html sends you here when it's opened in the app. What there is to fetch is in files.json, and sw.js hands it out again; both are explained there. -->
+<style>
+:root{color-scheme:dark;--ink:#fff;--soft:#c9c6e4;--acc:#ffb347;--night:#14102a;--dusk:#1d1738;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--night)}html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font:500 16px/1.55 Rubik,system-ui,sans-serif;user-select:none}
+body{display:grid;grid-template:minmax(0,1fr) auto/clamp(210px,21vw,320px) minmax(0,1fr)}
+#pic{position:fixed;inset:0;background:url(img/launcher.jpg) 62% 40%/cover;z-index:-2}
+#pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,16,42,.94) 0,rgba(20,16,42,.72) 24%,rgba(20,16,42,.12) 60%),linear-gradient(0deg,rgba(20,16,42,.96) 0,rgba(20,16,42,.55) 17%,rgba(20,16,42,0) 38%)}
+#side{padding:clamp(28px,5vh,56px) 0 0 clamp(24px,3vw,52px);display:flex;flex-direction:column;gap:clamp(20px,4vh,40px)}
+h1{font:italic 900 clamp(40px,4.6vw,72px)/.88 Rubik,sans-serif;color:var(--acc);margin:0;letter-spacing:-.01em}
+nav{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+nav button{border:0;background:none;padding:7px 0;font:700 clamp(18px,1.55vw,23px)/1.2 Rubik,sans-serif;color:var(--soft);display:flex;align-items:center}
+nav button::before{content:"";width:0;height:5px;background:var(--acc);margin-right:0;transition:width .2s,margin .2s}
+nav button:hover{color:#fff}
+nav button[aria-current=page]{color:#fff}
+nav button[aria-current=page]::before{width:26px;margin-right:12px}
+#out{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding-bottom:18px}
+.q{border:0;background:none;padding:5px 0;color:var(--soft);font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+.q:hover{color:#fff;text-decoration-color:currentColor}
+main{overflow:auto;padding:clamp(28px,5vh,56px) clamp(24px,4vw,72px) 40px;scrollbar-width:thin;scrollbar-color:#5a5384 transparent;user-select:text}
+main.home{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end}
+main:not(.home){background:rgba(24,19,50,.93)}
+main>*{max-width:68ch}
+h2{font:italic 800 clamp(28px,2.6vw,40px)/1.05 Rubik,sans-serif;margin:0 0 22px;text-wrap:balance}
+h3{font:700 20px/1.25 Rubik,sans-serif;margin:28px 0 6px}
+p{margin:0 0 12px;color:#e4e1f4}
+.first{max-width:46ch;text-align:left;text-shadow:0 1px 12px rgba(20,16,42,.9)}
+.first h2{margin-bottom:8px}.first p{margin-bottom:6px}
+time{display:block;color:var(--acc);font-size:15px}
+article{padding:20px 0;border-top:1px solid var(--line)}article:first-of-type{border:0;padding-top:0}article h3{margin:2px 0 4px}article p{margin:0}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 44px;max-width:none}
+.keys section{margin-bottom:14px}.keys div{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-top:1px solid var(--line);color:#e4e1f4}
+kbd{font:700 14px/1 Rubik,sans-serif;background:#0f0b22;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:6px 9px;color:#fff;white-space:nowrap;align-self:center}
+.b{border:0;border-radius:10px;padding:10px 18px;font-weight:700;background:rgba(255,255,255,.14)}.b:hover{background:rgba(255,255,255,.22)}
+#find{width:min(100%,420px);background:#0f0b22;border:1px solid #4a4376;border-radius:10px;padding:11px 14px;margin-bottom:16px;user-select:text}
+.dr{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:20px}.dr button{border:0;background:none;padding:4px 0;font-weight:700;color:var(--soft);border-bottom:3px solid transparent}.dr button:hover{color:#fff}.dr button[aria-pressed=true]{color:#fff;border-color:var(--acc)}
+.ls{columns:3 200px;column-gap:28px;max-width:none}.ls button,.lk{border:0;background:none;padding:3px 0;color:var(--acc);text-align:left;text-decoration:underline;text-decoration-color:rgba(255,179,71,.35);text-underline-offset:3px}.ls button{display:block;break-inside:avoid;width:100%}.lk{padding:0;display:inline}.ls button:hover,.lk:hover{text-decoration-color:currentColor}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0 0 20px;padding:14px 0;border-block:1px solid var(--line)}dt{color:var(--soft)}dd{margin:0}
+/* the road along the bottom: how much of the game's here */
+footer{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 clamp(20px,3vw,48px);align-items:end;padding:0 clamp(24px,3vw,52px) clamp(20px,3.4vh,36px)}
+#road{position:relative;height:58px}
+#road i{position:absolute;left:0;right:0;bottom:0;height:10px;border-radius:5px;background:#2a2547}
+#road i::after{content:"";position:absolute;inset:4px 8px;background:repeating-linear-gradient(90deg,#6b639c 0 18px,transparent 18px 36px)}
+#road b{position:absolute;left:0;bottom:0;height:10px;width:0;border-radius:5px;background:var(--acc);transition:width .3s}
+#road svg{position:absolute;bottom:9px;left:0;transform:translateX(-50%);transition:left .3s}
+#say{grid-column:1;margin:10px 0 0;min-height:1.5em;color:var(--soft);font-size:15px;font-variant-numeric:tabular-nums}
+#play{grid-row:1/3;grid-column:2;border:0;border-radius:14px;background:var(--acc);color:#1b1230;font:italic 900 clamp(28px,2.6vw,40px)/1 Rubik,sans-serif;padding:20px clamp(34px,4vw,64px)}
+#play:hover:enabled{background:#ffc675}#play:disabled{background:#3a3360;color:#a9a3cf;cursor:default}
+@media (max-width:760px),(max-height:520px){body{grid-template-columns:190px minmax(0,1fr)}h1{font-size:36px}main{padding:24px}}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="pic"></div>
+<div id="side">
+  <h1>LAST<br>MILE</h1>
+  <nav aria-label="Pages"><button type="button" data-p="home">Home</button><button type="button" data-p="news">What's new</button><button type="button" data-p="help">Help</button><button type="button" data-p="wiki">Rummage</button></nav>
+  <div id="out"><button type="button" class="q" id="full">Window or full screen (F11)</button><button type="button" class="q" id="quit">Leave</button></div>
+</div>
+<main id="m" tabindex="-1"></main>
+<footer>
+  <div id="road" role="progressbar" aria-label="Fetching the game" aria-valuemin="0" aria-valuemax="100"><i></i><b></b><svg viewBox="0 0 64 44" width="64" height="44" aria-hidden="true"><g fill="none" stroke="#dfe3f2" stroke-width="5"><circle cx="13" cy="33" r="8"/><circle cx="51" cy="33" r="8"/></g><path d="M13 33 26 22h16l9 11M42 22l-3-9 6-2" fill="none" stroke="#8a93a8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21h17l4-5H27z" fill="#ffb347"/></svg></div>
+  <p id="say" role="status"></p>
+  <button type="button" id="play" disabled>Play</button>
+</footer>
+<script>
+const $=id=>document.getElementById(id),APP=window.LMAPP,el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k.flat().filter(x=>x!=null));return e;},btn=(c,s,f)=>{const b=el('button',c,s);b.type='button';b.onclick=f;return b;};
+/* ---------- fetching ----------
+   HAVE {v: which build, f: {path: hash}} is kept in the same cache as the files. The scripts and pictures (CORE) all arrive before any of them is put away, so what's kept is always one
+   whole build. The sounds, which are nine tenths of it, go in one by one, and pick up next time where they left off. */
+const KEEP='lm-game',core=p=>!p.startsWith('/sounds/'),G={go:false,tot:1,got:0,n:0,all:0,old:'',done:false};
+const say=s=>$('say').textContent=s,mb=n=>Math.round(n/1e6)+' MB';
+function road(){const k=G.done?1:Math.min(1,G.got/G.tot);$('road').querySelector('b').style.width=k*100+'%';const w=$('road').clientWidth||1;$('road').querySelector('svg').style.left=Math.max(34/w,Math.min(1-34/w,k))*100+'%';$('road').setAttribute('aria-valuenow',Math.round(k*100));}
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+/* git's hash of a file: what's in files.json */
+async function sum(buf){const h=new TextEncoder().encode('blob '+buf.byteLength+'\0'),a=new Uint8Array(h.length+buf.byteLength);a.set(h);a.set(new Uint8Array(buf),h.length);return hex(await crypto.subtle.digest('SHA-1',a)).slice(0,16);}
+async function get(p,hash){for(let k=0;k<3;k++){try{const r=await fetch(encodeURI(p),{cache:k?'reload':'no-cache'});if(r.ok){const b=await r.arrayBuffer();if(await sum(b)===hash)return new Response(b,{headers:{'content-type':r.headers.get('content-type')||'application/octet-stream','content-length':String(b.byteLength)}});}}catch(_){}await new Promise(r=>setTimeout(r,600*(k+1)));}return null;}
+const lanes=async(L,n,f)=>{let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<L.length)await f(L[i++]);}));};
+async function fetchAll(){
+  const ready=()=>{G.go=true;$('play').disabled=false;if(G.auto){G.auto=false;play();}};
+  if(!APP||!('serviceWorker'in navigator)||!window.caches){say(APP?'':'This page is the front room of the desktop app. In a browser, just press Play.');G.done=true;road();ready();return;}
+  let c,have={v:'',f:{}};try{await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;c=await caches.open(KEEP);const h=await c.match('/__have');if(h)have=await h.json();navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(_){say('This computer won\'t keep the game, so it\'ll come off the internet as you go.');G.done=true;road();ready();return;}
+  const keep=()=>c.put('/__have',new Response(JSON.stringify(have),{headers:{'content-type':'application/json'}}));
+  let F;try{const r=await fetch('files.json',{cache:'no-store'});F=await r.json();if(!F.f||!F.f['/'])throw 0;}catch(_){say(have.v?'No answer from the site. You can still ride, on your own, with what\'s here.':'No answer from the site. Check your connection, then open the app again.');G.done=!!have.v;road();if(have.v)ready();return;}
+  const need=Object.keys(F.f).filter(p=>have.f[p]!==F.f[p][0]),C=need.filter(core),S=need.filter(p=>!core(p)),size=L=>L.reduce((a,p)=>a+F.f[p][1],0);G.tot=Object.values(F.f).reduce((a,q)=>a+q[1],0);G.got=G.tot-size(need);road();
+  /* everything that isn't sounds */
+  if(C.length){say(have.v?'Fetching what\'s new, '+mb(size(C))+'. Your courier stays as they are.':'Fetching the game, '+mb(size(need))+'. It\'s kept here, so it only happens once.');const N=new Map();let bad=0;
+    await lanes(C,8,async p=>{const r=bad?null:await get(p,F.f[p][0]);if(!r){bad++;return;}N.set(p,r);G.got+=F.f[p][1];road();});
+    if(bad){say(have.v?'Some of the new version didn\'t arrive, so you\'ve still got the last one. It\'ll try again next time.':'Some of it didn\'t arrive. You can play, and it\'ll try again next time.');G.done=true;road();ready();return;}
+    for(const[p,r]of N){await c.put(p,r);have.f[p]=F.f[p][0];}for(const p of Object.keys(have.f))if(!F.f[p]){await c.delete(p);delete have.f[p];}have.v=F.v;await keep();}
+  else if(have.v!==F.v){have.v=F.v;await keep();}
+  /* and what it borrows from elsewhere: three.js and the lettering */
+  await lanes(F.x||[],4,async u=>{try{if(await c.match(u))return;const r=await fetch(u);if(!r.ok)return;const t=u.includes('css2')?await r.clone().text():'';for(const m of t.matchAll(/url\((https:[^)]+)\)/g))if(!await c.match(m[1])){const q=await fetch(m[1]);if(q.ok)await c.put(m[1],q);}await c.put(u,r);}catch(_){}});
+  c.match('/launcher.html').then(async x=>{const L=await fetch(location.pathname,{cache:'no-cache'});if(L.ok)c.put('/launcher.html',new Response(await L.arrayBuffer(),{headers:{'content-type':'text/html; charset=utf-8'}}));}).catch(()=>{});
+  loadBits(true);ready();
+  if(!S.length){G.done=true;road();say('Everything\'s here.');return;}
+  let left=0,n=0;await lanes(S,8,async p=>{const r=await get(p,F.f[p][0]);if(!r){left++;return;}try{await c.put(p,r);}catch(_){left++;return;}have.f[p]=F.f[p][0];G.got+=F.f[p][1];road();say('You can go now. Sounds and music are still coming, '+mb(G.tot-G.got)+' to go, and they carry on from here next time.');if(++n%60===0)await keep();});
+  await keep();G.done=!left;road();say(left?'Nearly everything\'s here. '+left+' sounds didn\'t arrive, so they\'ll come off the internet when you need them.':'Everything\'s here.');}
+function play(){try{sessionStorage.setItem('lm-play','1');}catch(_){}$('play').disabled=true;$('play').textContent='Off you go';location.href='./';}
+$('play').onclick=play;$('quit').onclick=()=>APP?APP.ask('quit'):location.href='./';$('full').onclick=()=>APP&&APP.ask('full');if(!APP)$('out').hidden=true;
+addEventListener('resize',road);
+/* ---------- the pages ---------- */
+const D={news:[],keys:[],wiki:null};
+/* from what's kept, if it's kept: then what's new and Rummage are the same age as the game */
+async function loadBits(again){try{const n=await(await fetch('news.json')).json();D.news=n.news;D.keys=n.keys;}catch(_){}try{D.wiki=await(await fetch('wiki.json')).json();}catch(_){}if(!again||PG.at==='home'||PG.at==='news')show(PG.at,PG.sub,true);}
+const PG={at:'home',sub:''},KN={' ':'Space',shift:'Shift',tab:'Tab'},key=k=>el('kbd','',KN[k]||k.toUpperCase()),story=n=>el('article','',el('time','',n[0]),el('h3','',n[1]),el('p','',n[2]));
+const H=(h,...P)=>[el('h3','',h),...P.map(p=>typeof p==='string'?el('p','',p):p)];
+const PAGES={
+  home(){const n=D.news[0];return n?[el('div','first',el('time','',n[0]),el('h2','',n[1]),el('p','',n[2]),btn('q','What else is new',()=>show('news')))]:[];},
+  news(){return[el('h2','','What\'s new'),...D.news.map(story)];},
+  help(){return[el('h2','','Help'),
+    ...H('Your first day','You\'re a courier. Maud at dispatch writes to you on your phone: ask her for work, or see the desk inside any depot. Your parcel\'s in your bay out the back. E picks it up, and E again by the bike straps it on.','At the other end, carry it in, put it under the right sign in the back, then tell the desk. You\'re paid on condition, with a bit extra if you\'re quick.','If you forget how something works, ask Maud. She has all day.'),
+    ...H('Staying on the road','Park by a pump at any services, get off with B, then hold F to fill up. Cafés are the cure for cold.','Keep somewhere near the limit, stop on red and stay off the pavement. If you see blue lights in your mirrors, pull in on the left and wait.'),
+    ...H('Riding together','Open the Crew app on your phone (Tab). Ring somebody from there, or send them a link. Then you\'re on the same roads, with the same weather and the same traffic. Whoever has the link can play in a browser or in this app.'),
+    ...H('Keys','You can change any of them under Controls, on the pause screen (P).'),el('div','keys',D.keys.map(([t,R])=>el('section','',el('h3','',t),R.map(([k,w])=>el('div','',el('span','',w),key(k)))))),
+    ...H('Your courier','The app and the website each keep a courier of their own. To carry one across: pause screen, Your courier\'s file, Save my courier. Then open the other one, press the same button there, and bring it in.'),
+    ...H('When something\'s wrong','Stuck somewhere: pause screen, Back to the hotel.','Jerky: pause screen, Graphics, and try Medium or Low.','Something missing or odd after an update: fetch the whole game again. Your courier isn\'t touched.'),btn('b','Fetch it all again',async e=>{e.target.disabled=true;try{await caches.delete(KEEP);}catch(_){}location.reload();})];},
+  wiki(sub){const W=D.wiki;if(!W)return[el('h2','','Rummage'),el('p','','Somebody\'s got it out. It\'ll be back when the game has finished arriving.')];
+    const by=PG.by||(PG.by=new Map(W.c.map(c=>[c[0],c]))),head=[el('h2','','Rummage'),el('p','','The encyclopaedia written by whoever was in.')],q=el('input');q.id='find';q.type='search';q.placeholder='Look in the drawers';q.setAttribute('aria-label','Look in the drawers');q.autocomplete='off';q.value=PG.q||'';
+    const dr=el('div','dr',W.d.map(([k,n])=>{const b=btn('',n,()=>{PG.q='';show('wiki','d/'+k);});b.setAttribute('aria-pressed',String(sub==='d/'+k));return b;})),list=el('div','ls'),bare=s=>s.replace(/\[[^|\]]+\|([^\]]+)\]/g,'$1'),
+      fill=L=>list.replaceChildren(...L.map(c=>btn('',c[1],()=>show('wiki',c[0])))),az=L=>L.sort((a,b)=>a[1].replace(/^(The|A) /,'').localeCompare(b[1].replace(/^(The|A) /,'')));
+    q.oninput=()=>{PG.q=q.value;const s=q.value.trim().toLowerCase();if(!s){fill(az(W.c.filter(c=>c[2]==='places')));return;}const R=W.c.map(c=>[c[1].toLowerCase().startsWith(s)?3:c[1].toLowerCase().includes(s)?2:bare(c[4].join(' ')).toLowerCase().includes(s)?1:0,c]).filter(r=>r[0]).sort((a,b)=>b[0]-a[0]).slice(0,60).map(r=>r[1]);R.length?fill(R):list.replaceChildren(el('p','','Nothing in any of them.'));};
+    const c=by.get(sub);if(c){const txt=s=>s.split(/(\[[^\]]+\])/).map(p=>{const m=/^\[([^|\]]+)\|([^\]]+)\]$/.exec(p);return m?btn('lk',m[2],()=>show('wiki',m[1])):p;});
+      return[btn('q','Back to the drawers',()=>show('wiki',PG.q?'':'d/'+c[2])),el('h2','',c[1]),c[3].length?el('dl','',c[3].flatMap(([a,b])=>[el('dt','',a),el('dd','',txt(b))])):null,...c[4].map(w=>w.startsWith('# ')?el('h3','',w.slice(2)):el('p','',txt(w)))];}
+    if(PG.q)q.oninput();else fill(az(W.c.filter(c=>c[2]===(sub.slice(2)||'places'))));return[...head,q,dr,list];}};
+function show(p,sub='',still){PG.at=p;PG.sub=sub;const m=$('m');m.className=p==='home'?'home':'';m.replaceChildren(...PAGES[p](sub).filter(Boolean));if(!still)m.scrollTop=0;for(const b of document.querySelectorAll('nav button'))b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');}
+document.querySelector('nav').onclick=e=>{const p=e.target.dataset.p;if(p){PG.q='';show(p,p==='wiki'?'d/places':'');}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&PG.at!=='home')show('home');else if(e.key==='Enter'&&document.activeElement===document.body&&G.go)play();});
+try{G.auto=sessionStorage.getItem('lm-go')==='1';sessionStorage.removeItem('lm-go');sessionStorage.removeItem('lm-play');}catch(_){}
+show('home');road();loadBits();fetchAll();
+</script>
+</body>
+</html>

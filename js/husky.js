@@ -17,7 +17,7 @@ const DOGBUILD={
   terrier:{size:.70,leg:.88,body:.96,girth:.98,ruff:.98,nose:.92,ear:.45,fur:.030,tail:'curl',bush:.7},
   staffy:{size:.84,leg:.90,body:.98,girth:1.16,ruff:.92,nose:.74,ear:.30,fur:.005,tail:'whip',bush:.5},
   shepherd:{size:1.06,leg:1,body:1.05,girth:.98,ruff:1,nose:1.1,ear:1.12,fur:.022,tail:'sabre',bush:1},
-  bankhar:{size:1.24,leg:.98,body:1.04,girth:1.20,ruff:1.34,nose:.94,ear:.45,earK:2.5,fur:.046,tail:'curl',bush:1.25}};
+  bankhar:{size:1.24,leg:.98,body:1.04,girth:1.20,ruff:1.34,nose:.94,ear:.45,earK:1.85,fur:.046,tail:'curl',bush:1.25}};
 /* ---- coats. top: the saddle, mid: where it meets the pale, low: chest, legs and face. mask: how much of the face is dark (0 to 1) */
 const DOGCOATS={
   black:{top:[.075,.075,.085],mid:[.24,.235,.24],low:[.80,.80,.79],mask:.62},
@@ -113,7 +113,7 @@ const _dogG=new Map(),_dogWts=new Map(),_dogN=new Map(),dogNetOf=(id,f)=>{let n=
 function dogGeo(bk,ck,eyes,seed,lo){const id=[bk,ck,eyes,seed,lo?1:0].join();let g=_dogG.get(id);if(g)return g;const B=DOGBUILD[bk],J=dogSkeleton(bk).J,K=DOGCOATS[ck],S=lo?.036:.0165,Sh=lo?.024:.0095,paint=dogCoat(B,J,K,seed||0);
   const wk=bk+(lo?1:0),wc=_dogWts.get(wk)||[],wn=wc.length;let wi=0;if(!wn)_dogWts.set(wk,wc);
   const P_=[],N=[],C=[],I=[],Q=[],W=[],F=[],bone=(p,where)=>{if(wn)return wc[wi++];const b=boneOf(p,where);wc.push(b);return b;},boneOf=(p,where)=>{   /* the four nearest bones, softly */
-      const L=[],seg=(n,a,b,r)=>L.push([dogBi[n],Math.max(0,dogSeg(p,a,b)-r)]),k=p[0]<0?'L':'R';
+      const L=[],/* a curled tail hangs over his back, but it isn't any of his back's business */off=where==='tail'?1.6*Math.max(0,Math.hypot(p[0]-J.tail0[0],p[1]-J.tail0[1],p[2]-J.tail0[2])-.055):0,seg=(n,a,b,r)=>L.push([dogBi[n],Math.max(0,dogSeg(p,a,b)-r)+(n[0]==='t'?0:off)]),k=p[0]<0?'L':'R';
       if(where!=='leg'){seg('root',J.root,J.spine,.09);seg('spine',J.spine,J.chest,.10);seg('chest',J.chest,J.neck,.10);seg('neck',J.neck,J.head,.08);seg('tail0',J.tail0,J.tail1,.02);if(where==='tail'){seg('tail1',J.tail1,J.tail2,.03);seg('tail2',J.tail2,J.tail3,.03);seg('tail3',J.tail3,J.tail4,.02);}}
       if(where!=='tail'){if(where==='leg'&&p[1]>J.el_y){seg('root',J.root,J.spine,.09);seg('chest',J.chest,J.neck,.10);}seg('sh'+k,J['sh'+k],J['el'+k],.045);seg('el'+k,J['el'+k],J['wr'+k],.03);seg('wr'+k,J['wr'+k],J['fp'+k],.03);seg('hi'+k,J['hi'+k],J['kn'+k],.055);seg('kn'+k,J['kn'+k],J['ho'+k],.03);seg('ho'+k,J['ho'+k],J['bp'+k],.03);}
       L.sort((a,b)=>a[1]-b[1]);const T=L.slice(0,4).map(l=>[l[0],1/Math.pow(.010+l[1],2.6)]),s=T.reduce((a,b)=>a+b[1],0);while(T.length<4)T.push([0,0]);return[T.map(t=>t[0]),T.map(t=>t[1]/s)];},
@@ -121,7 +121,7 @@ function dogGeo(bk,ck,eyes,seed,lo){const id=[bk,ck,eyes,seed,lo?1:0].join();let
   /* ---- the trunk, legs and tail */
   {const O=dogShapes(B,J,'body'),z1=Math.max(J.tail1[2],J.tail2[2],J.tail3[2],J.tail4[2])+.15,wd=.21*Math.max(1,B.girth),M=dogNetOf(bk+lo+'b',()=>dogNet(O,[-wd,-.02,J.neck[2]-.20,wd,Math.max(J.head[1]+.05,J.tail2[1]+.10,J.tail3[1]+.12),z1],S)),k0=P_.length/3;
    for(let i=0;i<M.pos.length;i+=3){const p=M.pos.slice(i,i+3),n=M.nor.slice(i,i+3),k=p[0]<0?'L':'R',dT=Math.min(dogSeg(p,J.tail0,J.tail1)+.012,dogSeg(p,J.tail1,J.tail2),dogSeg(p,J.tail2,J.tail3),dogSeg(p,J.tail3,J.tail4)),dl=Math.min(dogSeg(p,J['el'+k],J['wr'+k]),dogSeg(p,J['wr'+k],J['fp'+k]),dogSeg(p,J['kn'+k],J['ho'+k]),dogSeg(p,J['ho'+k],J['bp'+k]));
-     const where=dT<.075&&p[2]>J.root[2]+.09&&(B.tail==='curl'?p[1]>J.tail0[1]:dT<.05)?'tail':dl<.062&&p[1]<J.spine[1]-.10?'leg':'body',c=paint(where,...p,...n).clone();
+     const where=dT<.075&&p[2]>J.root[2]+.09&&(B.tail==='curl'?p[1]>J.tail0[1]:dT<.05)||B.tail==='curl'&&dT<.12&&p[1]>J.tail0[1]+.065?'tail':dl<.062&&p[1]<J.spine[1]-.10?'leg':'body',c=paint(where,...p,...n).clone();
      let f=where==='leg'?smooth(.05,J.el_y+.08,p[1])*.62+.12:where==='tail'?.55+1.05*B.bush*smooth(0,.06,Math.hypot(p[1]-J.tail0[1],p[2]-J.tail0[2])):.62+.55*smooth(J.chest[2]+.12,J.neck[2],p[2])*smooth(J.chest[1]-.12,J.chest[1]+.02,p[1])+.45*smooth(-.4,-.9,n[1])*smooth(J.root[2]+.1,J.spine[2],p[2]);
      if(where==='body'&&n[2]>.4&&p[1]<J.root[1])f+=.5;if(p[1]<.030&&n[1]<-.5){c.setRGB(.10,.085,.085);f=0;}
      put(p,n,c,Math.max(0,f),...bone(p,where));}
@@ -202,17 +202,17 @@ function dogSkeleton(bk){let s=_dogS.get(bk);if(s)return s;const B=DOGBUILD[bk],
 /* ---- poses: how the whole dog's held.
    h height of the hips, hz along; rp pitch rr roll ry yaw of the hips; s* spine, c* chest, n* neck, d* head (p pitch, y yaw, r roll); jaw; tg tongue; ear 1 up -1 flat; lid 1 shut; t0 t1 t2 tail; ty tail to the side
    f: front left, front right, back left, back right: [out, up, back, heel lifted] from where they stand */
-const DOGK=['h','hz','rp','rr','ry','sp','sy','cp','cy','np','ny','dp','dy','dr','jaw','tg','ear','lid','t0','t1','t2','ty','x'],DOGKI=Object.fromEntries(DOGK.map((k,i)=>[k,i])),DOGN=DOGK.length+16;
+const DOGK=['h','hz','rp','rr','ry','sp','sy','cp','cy','np','ny','dp','dy','dr','jaw','tg','ear','lid','t0','t1','t2','ty','x','t3'],DOGKI=Object.fromEntries(DOGK.map((k,i)=>[k,i])),DOGN=DOGK.length+16;
 const DOGPOSE={
   stand:{},
   proud:{np:.30,dp:-.10,t0:.10,ear:1},
   sniff:{h:-.02,rp:-.05,np:-1.05,dp:-.35,cp:-.12,t0:-.2,ear:.6,f:[[0,0,-.03,0],[0,0,.05,0],[0,0,0,0],[0,0,0,0]]},
-  sit:{h:-.265,hz:.02,rp:.76,sp:.10,cp:-.06,np:-.18,dp:-.50,t0:-.95,t1:-.35,t2:.15,ty:.35,f:[[0,0,.065,0],[0,0,.065,0],[.035,0,-.135,0],[.035,0,-.135,0]]},
-  howl:{h:-.265,hz:.02,rp:.80,sp:.14,cp:.02,np:.62,dp:.42,jaw:.34,ear:-.75,lid:.75,t0:-.95,t1:-.35,t2:.15,ty:.2,f:[[0,0,.07,0],[0,0,.07,0],[.035,0,-.135,0],[.035,0,-.135,0]]},
+  sit:{h:-.265,hz:.02,rp:.76,sp:.10,cp:-.06,np:-.18,dp:-.50,t0:-1.75,t1:-.70,t2:-.55,t3:-.90,ty:.45,f:[[0,0,.065,0],[0,0,.065,0],[.035,0,-.135,0],[.035,0,-.135,0]]},
+  howl:{h:-.265,hz:.02,rp:.80,sp:.14,cp:.02,np:.62,dp:.42,jaw:.34,ear:-.75,lid:.75,t0:-1.75,t1:-.70,t2:-.55,t3:-.90,ty:.3,f:[[0,0,.07,0],[0,0,.07,0],[.035,0,-.135,0],[.035,0,-.135,0]]},
   howlup:{np:.85,dp:.50,jaw:.34,ear:-.75,lid:.7,cp:.10,t0:-.25},
-  lie:{h:-.315,hz:.02,rp:.02,sp:.02,cp:.08,np:.16,dp:-.06,t0:-1.2,t1:-.4,t2:-.2,ty:.55,f:[[.012,.005,-.155,0],[.012,.005,-.155,0],[.075,0,-.120,0],[.075,0,-.120,0]]},
-  rest:{h:-.322,hz:.02,rr:.10,sp:-.02,cp:-.02,np:-.62,dp:.18,lid:.55,ear:.2,t0:-1.2,t1:-.4,t2:-.2,ty:.8,f:[[.02,.003,-.165,0],[0,.003,-.150,0],[.075,0,-.120,0],[.075,0,-.120,0]]},
-  curl:{h:-.330,hz:-.02,rr:.22,sp:-.10,sy:-.66,cy:-.80,ny:-.86,np:-.78,cp:-.16,dy:-.52,dp:-.10,dr:.20,lid:1,ear:-.15,t0:-1.55,t1:-.55,t2:-.45,ty:-1.35,f:[[-.02,.012,.06,0],[-.02,.012,.02,0],[.04,0,-.15,0],[0,.012,-.17,0]]},
+  lie:{h:-.315,hz:.02,rp:.02,sp:.02,cp:.08,np:.16,dp:-.06,t0:-1.45,t1:-.70,t2:-.45,t3:-.80,ty:.55,f:[[.012,.005,-.155,0],[.012,.005,-.155,0],[.055,0,-.170,-.8],[.055,0,-.170,-.8]]},
+  rest:{h:-.322,hz:.02,rr:.10,sp:-.02,cp:-.02,np:-.62,dp:.18,lid:.55,ear:.2,t0:-1.45,t1:-.70,t2:-.45,t3:-.80,ty:.8,f:[[.02,.003,-.165,0],[0,.003,-.150,0],[.055,0,-.170,-.8],[.055,0,-.170,-.8]]},
+  curl:{h:-.330,hz:-.02,rr:.22,sp:-.10,sy:-.66,cy:-.80,ny:-.86,np:-.78,cp:-.16,dy:-.52,dp:-.10,dr:.20,lid:1,ear:-.15,t0:-1.45,t1:-.70,t2:-.45,t3:-.80,ty:1.35,f:[[-.02,.012,.06,0],[-.02,.012,.02,0],[.04,0,-.15,0],[0,.012,-.17,0]]},
   bow:{rp:-.50,sp:-.12,cp:.14,np:.52,dp:.30,jaw:.18,tg:.7,ear:.9,t0:.35,f:[[.03,0,-.17,0],[.03,0,-.17,0],[.02,0,.03,0],[.02,0,.03,0]]},
   stretch:{h:.012,rp:-.44,sp:-.12,cp:.06,np:.32,dp:.22,jaw:.30,ear:-.6,lid:.9,t0:.15,t1:.2,f:[[.01,0,-.185,0],[.01,0,-.185,0],[0,0,.03,0],[0,0,.03,0]]},
   drink:{h:-.03,rp:-.14,np:-.78,dp:-.22,cp:-.14,t0:-.1,ear:.55,f:[[.02,0,.02,0],[.02,0,.02,0],[0,0,0,0],[0,0,0,0]]},
@@ -254,7 +254,7 @@ class Dog{
     const er=c[K.ear]*(1-.55*mv*G)-this.pn*.05,fl=mv*(1-S.B.ear)*Math.sin(ph*2)*.30,ec=clamp(er,0,1);for(const s of[-1,1]){const tw=.6*Math.max(0,Math.sin(tm*.9+s*1.7+this.seed)-.72);(s<0?B.earL:B.earR).rotation.set(lerp(.95,-.04,clamp(er,-.2,1.05))+fl,s*(-.12+.55*clamp(.5-er,0,1)+tw*.6),s*lerp(-.55,.02,ec));}
     this.blink-=dt;if(this.blink<-.13)this.blink=1.5+(Math.sin(tm*7.7+this.seed)+1)*2.4;const lid=Math.max(.30,c[K.lid],this.blink<0?1:0);for(const l of[B.lidL,B.lidR]){l.scale.setScalar(.96+.04*lid);l.rotation.x=lerp(1.15,0,lid);}
     /* tail: up and over, wagging from the root, streaming a bit at speed */
-    const wg=this.wg*Math.sin(tm*(9+3*this.wg))*.55+mv*Math.sin(ph)*.07,curl=S.B.tail==='curl',st=mv*G*(curl?-.30:.45);B.tail0.rotation.set(-c[K.t0]*(curl?1:.42)-st-this.wg*(curl?.05:.45),c[K.ty]*.5+wg,0);B.tail1.rotation.set(-c[K.t1]*(curl?1:.5)-(curl?0:st*.3),c[K.ty]*.4+wg*.8,0);B.tail2.rotation.set(-c[K.t2]+(curl?mv*Math.sin(ph*2)*.07:0),c[K.ty]*.3+wg*.7,0);B.tail3.rotation.set(0,wg*.6,0);
+    const wg=this.wg*Math.sin(tm*(9+3*this.wg))*.55+mv*Math.sin(ph)*.07,curl=S.B.tail==='curl',st=mv*G*(curl?-.30:.45);B.tail0.rotation.set(-c[K.t0]*(curl?1:.42)-st-this.wg*(curl?.05:.45),c[K.ty]*.5+wg,0);B.tail1.rotation.set(-c[K.t1]*(curl?1:.5)-(curl?0:st*.3),c[K.ty]*.4+wg*.8,0);B.tail2.rotation.set(-c[K.t2]*(curl?1:.6)+(curl?mv*Math.sin(ph*2)*.07:0),c[K.ty]*.3+wg*.7,0);B.tail3.rotation.set(curl?-c[K.t3]:0,c[K.ty]*(curl&&c[K.t3]?.5:0)+wg*.6,0);
     for(const b of[B.root,B.spine,B.chest]){b.updateMatrix();if(b===B.root)b.matrixWorld.copy(b.matrix);else b.matrixWorld.multiplyMatrices(b.parent.matrixWorld,b.matrix);}_dgF.copy(B.chest.matrixWorld).invert();_dgB.copy(B.root.matrixWorld).invert();_dqF.setFromRotationMatrix(_dgF);_dqB.setFromRotationMatrix(_dgB);const air=DOGPOSE[this.pose]&&DOGPOSE[this.pose].air;
     for(let i=0;i<4;i++){const f=i<2,s=i%2?1:-1,k=i%2?'R':'L',A=B[(f?'sh':'hi')+k],E=B[(f?'el':'kn')+k],Wb=B[(f?'wr':'ho')+k],w=J[(f?'wr':'ho')+k],p=J[(f?'fp':'bp')+k],q=DOGK.length+i*4,len=S.leg[f?'f':'h'];
       /* on his back, his left is where his right was: or every leg reaches across to the other side */const sd=Math.cos(c[K.rr]);let x=(p[0]+s*c[q])*(sd<.9?sd:1),y=c[q+1],z=p[2]+c[q+2],a=c[q+3];

@@ -1,7 +1,7 @@
 /* ---------- the desktop app ----------
    desktop/ is a window with this same page in it, for Windows. In there window.LMAPP is set: ask('full') and ask('quit') are all it can do.
    A browser keeps your courier for itself and the app can't see it, so there's a file to carry them across: everything saved under lm- , and the photographs and drawings. It never goes anywhere but from one to the other */
-const CYF={db:['lm-photos','lm-notepad'],page:'app/LastMile.exe'};
+const CYF={db:['lm-photos','lm-notepad','lm-frames'],page:'app/LastMile.exe'};
 const cyOpen=n=>new Promise(ok=>{let r;try{r=indexedDB.open(n);}catch(_){ok(null);return;}r.onsuccess=()=>ok(r.result);r.onerror=r.onblocked=()=>ok(null);r.onupgradeneeded=()=>r.transaction.abort();});
 const cyUrl=b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>ok('');f.readAsDataURL(b);});
 /* pictures inside whatever was kept, turned into writing and back again */
@@ -39,5 +39,5 @@ function cySheet(){const APP=!!window.LMAPP,o=document.createElement('div');o.cl
    {const st=document.createElement('style');st.textContent='html.lmcur,html.lmcur *{cursor:none!important}#lmCur{position:fixed;left:0;top:0;width:22px;height:30px;z-index:2147483647;pointer-events:none;visibility:hidden;will-change:transform}html.lmcur #lmCur.on{visibility:visible}';document.head.append(st);
     const c=document.createElement('div');c.id='lmCur';c.innerHTML='<svg viewBox="0 0 22 30" width="22" height="30" aria-hidden="true"><path d="M1.500 1.500v21.500l5-4.600 3.200 8 3.900-1.600-3.300-7.800h7z" fill="#fff" stroke="#14102a" stroke-width="1.800" stroke-linejoin="round"/></svg>';document.body.append(c);
     const mv=e=>{if(document.pointerLockElement){c.className='';return;}c.style.transform='translate('+(e.clientX-1.5)+'px,'+(e.clientY-1.5)+'px)';c.className='on';};for(const n of['pointermove','pointerdown'])addEventListener(n,mv,true);document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)c.className='';});document.documentElement.addEventListener('mouseleave',()=>c.className='');}
-   const e=document.createElement('button');e.type='button';e.className='lnk out';e.textContent='Leave the game';e.onclick=()=>window.LMAPP.ask('quit');$('toHotel').after(e);}
+   const e=document.createElement('button');e.type='button';e.className='lnk out';e.textContent='Leave the game';e.onclick=()=>window.LMAPP.ask('quit');$('toHotel').after(e);if(navigator.serviceWorker){const l=document.createElement('button');l.type='button';l.className='lnk out';l.textContent='Back to the launcher';l.onclick=()=>{try{sessionStorage.removeItem('lm-play');}catch(_){}location.href='launcher.html';};$('toHotel').after(l);}}
  else if(/Windows/.test(navigator.userAgent)&&!window.LANDPACK)fetch(CYF.page,{method:'HEAD'}).then(r=>{if(r.ok&&!/html/.test(r.headers.get('content-type')||''))b.hidden=false;}).catch(()=>{});}

@@ -202,7 +202,7 @@ const HF={
   curtain(b,ax,at,a,e,y0,y1,s,c){(b.drapes=b.drapes||[]).push({ax,at,a,e,y0,y1,s,c});b.st(9);ax==='x'?b.tube([a-.4,y1+.03,at+s*.09],[e+.4,y1+.03,at+s*.09],.014,.014,6,0xb08a4a):b.tube([at+s*.09,y1+.03,a-.4],[at+s*.09,y1+.03,e+.4],.014,.014,6,0xb08a4a);},
   lamp(b,x,z,y,ch,c){b.st(0);b.tube([x,y+.18,z],[x,ch,z],.007,.007,4,0x1c1c1c);b.st(9);b.tube([x,y,z],[x,y+.2,z],.2,.05,16,c||0x26392f);b.st(6);b.quadDisc(x,y+.03,z,.155,0xffd08a);},
   floorlamp(b,x,z){HF.at(b,x,z,0);b.st(9);b.tube([0,0,0],[0,.055,0],.15,.14,14,0x2b2b2e,true);b.tube([0,.03,0],[0,1.45,0],.014,.014,6,0x2b2b2e);b.st(6);b.tube([0,1.38,0],[0,1.68,0],.19,.13,16,0xffdfa8);b.shade(0,0,.8,.8,.4);HF.sol(b,-.12,.12,-.12,.12);HF.end(b);},
-  pic(b,g,k,w,x,y,z,ry){const h=w*.7;picMesh(g,typeof k==='number'?landscapeTex(k):k,w,h,x,y,z,ry);const c=Math.cos(ry),s=Math.sin(ry),e=(u,v,uu,vv)=>{b.at(x-s*.012,y,z-c*.012,ry);b.st(7);b.box(u,v,-.012,uu,vv,.02,0x3a2a1e,true);b.m=null;};e(-w/2-.04,-h/2-.04,-w/2,h/2+.04);e(w/2,-h/2-.04,w/2+.04,h/2+.04);e(-w/2,-h/2-.04,w/2,-h/2);e(-w/2,h/2,w/2,h/2+.04);},
+  pic(b,g,k,w,x,y,z,ry,set){const h=w*.7,t=typeof k==='number'?landscapeTex(k):k,m=picMesh(g,t,w,h,x,y,z,ry);if(b.hrL)(b.hrL.hang||(b.hrL.hang=[])).push({m,t,w,x,y,z,ry,set:!!set});const c=Math.cos(ry),s=Math.sin(ry),e=(u,v,uu,vv)=>{b.at(x-s*.012,y,z-c*.012,ry);b.st(7);b.box(u,v,-.012,uu,vv,.02,0x3a2a1e,true);b.m=null;};e(-w/2-.04,-h/2-.04,-w/2,h/2+.04);e(w/2,-h/2-.04,w/2+.04,h/2+.04);e(-w/2,-h/2-.04,w/2,-h/2);e(-w/2,h/2,w/2,h/2+.04);},
   helmet(b,x,y,z,c){b.st(0);b.ball(x,y+.14,z,.145,c);}
 };
 
@@ -218,6 +218,18 @@ const hBox=(b,ax,p0,p1,u0,u1,y0,y1,c)=>{const a=Math.min(p0,p1),e=Math.max(p0,p1
 /* a building raised in slices keeps its own lamps, fences and so on (HX) between them, whatever else goes up meanwhile */
 function*hxOwn(it){let mine=null;for(;;){const was={...HX};if(mine)Object.assign(HX,mine);let r;try{r=it.next();mine={...HX};}finally{Object.assign(HX,was);}if(r.done)return r.value;yield;}}
 /* all of a floor at once, or (buildLevelG) in slices, for a building that goes up while you're riding past */
+/* the set of three (js/housepics.js): looks along every wall for the best stretch with wall behind it, nothing on it, nothing taller than a sofa against it and room to stand */
+function*hpHang(b,g,L,B,roomAt){let best=null;const Y=1.62,all=[...(b.past||[]),b];
+  /* and the walls that aren't in the list, where a picture's been hung on one */
+  const more=(L.hang||[]).map(q=>{const X=Math.abs(Math.cos(q.ry))>.7,f=X?Math.sign(Math.cos(q.ry)):Math.sign(Math.sin(q.ry)),c=X?q.x:q.z;return{ax:X?'x':'z',at:(X?q.z:q.x)-f*.02,t:0,a:c-2.2,b:c+2.2,s:f};});
+  for(const w of[...L.walls,...more]){if(w.ghost)continue;const X=w.ax==='x';for(const s of[-1,1]){if(w.out===s||w.s&&w.s!==s)continue;yield;const at=w.at+s*(w.t||(w.out?.3:.12))/2,back=[],bad=[],badV=[];
+      for(const{p,i:I}of all)for(let i=0;i<I.length;i+=3){let u0=1e9,u1=-1e9,y0=1e9,y1=-1e9,n0=1e9,n1=-1e9;for(let k=0;k<3;k++){const q=I[i+k]*3,u=p[X?q:q+2],y=p[q+1],n=(p[X?q+2:q]-at)*s;if(u<u0)u0=u;if(u>u1)u1=u;if(y<y0)y0=y;if(y>y1)y1=y;if(n<n0)n0=n;if(n>n1)n1=n;}if(y1<1.10||y0>2.14||u1<w.a-.1||u0>w.b+.1||n1<-.055||n0>.34)continue;if(n0>-.055&&n1<.012)back.push([u0,u1,y0,y1]);else(y1<1.38||y0>1.88?badV:bad).push([u0,u1]);}
+      /* scrolls and the like, that are meshes of their own */g.traverse(m=>{if(!m.isMesh||!m.userData.pic)return;const q=m.position,W=m.geometry.parameters.width/2+.12,c=X?q.x:q.z;if(Math.abs((X?q.z:q.x)-at)<.15)bad.push([c-W,c+W]);});
+      if(!back.length)continue;for(const d of b.drapes||[])if((d.ax==='x')===X&&Math.abs(d.at-at)<.35)bad.push([d.a-.5,d.e+.5]);for(const q of L.hang||[])if(Math.abs((X?q.z:q.x)-at)<.1){const c=X?q.x:q.z;bad.push([c-q.w/2-.18,c+q.w/2+.18]);}
+      /* side by side, a bit smaller side by side, or one above another where there's only a strip of wall */for(const k of[1,.8,.7]){const V=k===.7,W=V?.24:.71*k;for(let u=w.a+W+.12;u<=w.b-W-.12;u+=.1){if(bad.some(q=>q[1]>u-W&&q[0]<u+W)||V&&badV.some(q=>q[1]>u-W&&q[0]<u+W))continue;let ok=true;for(let i=-2;i<=2&&ok;i++)for(const y of V?[1.14,1.6,2.10]:[1.42,1.84])if(!back.some(q=>u+i*W/2>=q[0]-.01&&u+i*W/2<=q[1]+.01&&y>=q[2]-.01&&y<=q[3]+.01)){ok=false;break;}if(!ok)continue;
+          const P_=(du,n)=>X?[u+du,at+s*n]:[at+s*n,u+du],r=roomAt(...P_(0,.4)),z4=P_(0,.6);if(!r||!L.zones.some(q=>z4[0]>q[0]&&z4[0]<q[1]&&z4[1]>q[2]&&z4[1]<q[3]))continue;/* not in the bathroom, and not up against a door or a corner */let sc=(k===1?1.5:V?-3:0)-((b.wash||[]).some(q=>q.x>r.x0&&q.x<r.x1&&q.z>r.z0&&q.z<r.z1)?2.6:0)+1.2*Math.min(.5,...bad.map(q=>Math.max(q[0]-u-W,u-W-q[1])),u-W-w.a,w.b-u-W)+Math.min(1.5,(r.x1-r.x0)*(r.z1-r.z0)*.03);for(const[du,n,v]of[[0,.75,1.2],[-.5,1.1,.4],[.5,1.1,.4]]){const[x,z]=P_(du,n);if(!roomAt(x,z)||[...L.rects,...b.solids].some(q=>x>q[0]-.25&&x<q[1]+.25&&z>q[2]-.25&&z<q[3]+.25))sc-=v;}
+          if(!best||sc>best.sc+.001)best={sc,k,V,P_,ry:X?(s>0?0:Math.PI):(s>0?Math.PI/2:-Math.PI/2),fl:X?s:-s};}if(best&&best.k===1)break;}}}
+  if(!best)return;B.picSet=true;const own=(L.hang||[]).map(q=>q.t),T=[0,1,2].map(i=>own.length>1?own[i%own.length]:[3,1,2][i]),k=best.k;[-1,0,1].forEach((e,i)=>{const[x,z]=best.P_(best.V?0:e*best.fl*.495*k,.02);HF.pic(b,g,T[i],best.V?.36:(e?.32:.44)*k,x,best.V?Y-e*.335:Y,z,best.ry,true);});}
 function buildLevel(B,li){for(const _ of buildLevelG(B,li));}
 function*buildLevelG(B,li){
   const L=B.levels[li],g=new THREE.Group(),b=new Room(),e=new GB(true),gl=new GB(),ch=L.ch,hi=Math.max(ch,...L.rooms.map(r=>r.open||0));b.ch=ch;b.gl=[];b.lw=L.walls;g.position.y=L.y;B.g.add(g);
@@ -249,7 +261,7 @@ function*buildLevelG(B,li){
       if(h.leaf)doorLeaf(B,li,w,h);}
     /* what you bump into: everything but the doorways */
     if(!w.ghost)for(const[u0,u1]of hSpan(w,H.filter(h=>h.k!=='win'&&(h.k!=='glass'||h.leaf))))L.rects.push(w.ax==='x'?[u0,u1,w.at-T/2,w.at+T/2]:[w.at-T/2,w.at+T/2,u0,u1]);yield;}
-  b.fg=inner;b.hrL=L;if(L.furnish){const it=L.furnish(b,inner,e,mulberry(B.seed*8192|0),g);if(it&&typeof it.next==='function')yield*it;}yield;   /* a big room's furnish can be a generator */
+  b.fg=inner;b.hrL=L;if(L.furnish){const it=L.furnish(b,inner,e,mulberry(B.seed*8192|0),g);if(it&&typeof it.next==='function')yield*it;}yield;if(B.k!=='alyurt'&&!B.picSet&&HOMES.some(q=>q.b===B.k&&(B.k!=='tower'||q.lv===li)))yield*hpHang(b,inner,L,B,roomAt);   /* a big room's furnish can be a generator */
   for(const[x,z,rot,a,c,y0,y1,p]of b.gl){gl.at(x,0,z,rot);gl.quad([a,y0,p],[c,y0,p],[c,y1,p],[a,y1,p],0xffffff);gl.m=null;}
   L.rects.push(...b.solids,...(L.solid||[]));
   const h=HOMES.find(h=>h.b===B.k&&h.lv===(B.k==='tower'?li:0))||null;L.wall=B.wallU||{value:new THREE.Color()};if(h&&!B.wallU){L.wall.value.set(HWALLS[h.wall][1]);if(B.k!=='tower')B.wallU=L.wall;L.home=h;}
@@ -282,7 +294,7 @@ let _drape=null;const drapeMat=()=>_drape||(_drape=worldFX(new THREE.MeshPhongMa
 function moveDrapes(B,dt){for(const q of DRAPES){if(q.B!==B)continue;const t=drapeShut(q)?1:0;if(q.k===t&&q.set)continue;q.k=Math.abs(q.k-t)<.004?t:lerp(q.k,t,1-Math.exp(-dt*4.5));q.set=true;for(const m of q.h)if(q.sh)m.rotation.y=lerp(m.userData.op,m.userData.cl,q.k);else m.scale.x=lerp(q.op,1,q.k);for(const[i,w]of q.wins)q.L.mat.uniforms.uW.value[i].w=w*lerp(1,.09,q.k);}}
 /* a door you can open and shut: the leaf hangs in its own little group on the hinge */
 function doorLeaf(B,li,w,h){const L=B.levels[li],f=h.leaf,W=h.b-h.a-.02,H=h.y1-.02,p=new GB(),C=new THREE.Color(f.c||0xe6dfce),D=C.clone().multiplyScalar(.82),K=0xc9b26a;
-  if(f.glass){p.box(0,.02,-.025,.09,H,.025,C,true);p.box(W-.09,.02,-.025,W,H,.025,C,true);p.box(.09,.02,-.025,W-.09,.14,.025,C,true);p.box(.09,H-.1,-.025,W-.09,H,.025,C,true);}
+  if(f.deco)f.deco(p,W,H);else if(f.glass){p.box(0,.02,-.025,.09,H,.025,C,true);p.box(W-.09,.02,-.025,W,H,.025,C,true);p.box(.09,.02,-.025,W-.09,.14,.025,C,true);p.box(.09,H-.1,-.025,W-.09,H,.025,C,true);}
   else{p.box(0,.02,-.022,W,H,.022,C,true);for(const s of[-1,1])for(const[a,c]of f.top?[[.2,.95]]:[[.2,.92],[1.1,H-.14]])for(const[q,r]of W>1.1?[[.12,W/2-.04],[W/2+.04,W-.12]]:[[.12,W-.12]])p.box(q,a,s*.022-.004,r,c,s*.022+.004,D,true);if(f.top)for(const s of[-1,1])p.box(.18,1.25,s*.022-.005,W-.18,H-.2,s*.022+.005,0x8fb0bc,true);}
   for(const s of[-1,1]){p.tube([W-.09,1.02,s*.02],[W-.09,1.02,s*.065],.012,.012,6,K);p.tube([W-.08,1.02,s*.065],[W-.20,1.02,s*.065],.011,.011,6,K,true);}
   const m=new THREE.Mesh(p.build(),hLeafMat()),hb=f.hi==='b',u=hb?h.b-.01:h.a+.01,s=f.s;m.castShadow=true;w.ax==='x'?m.position.set(u,.03,w.at):m.position.set(w.at,.03,u);
@@ -692,7 +704,7 @@ function homeSpot(){if(!P.foot)return null;const B=HM.cur,fx=-Math.sin(FT.yaw),f
   if(!B){for(const d of HDRS)if(!d.lv&&Math.abs(d.B.x-FT.x)<(d.out||20)&&Math.abs(d.B.z-FT.z)<(d.out||20))see(d.B,'door',d.x,d.z,1.5,{d});return best;}
   if(HM.st)return null;const L=B.levels[HM.lv],h=L.home||null;for(const q of L.radios||[])see(B,'radio',q.x,q.z,1.25,{q});
   for(const q of L.sw||[])see(B,'light',q.x,q.z,.95,{q});for(const q of L.fires||[])see(B,'light',q.x,q.z,1.7,{q:{key:q.key,fire:1}});
-  if(HM.car>=0)return liftIdle(LIFTS[HM.car])?{k:'panel'}:{k:'ride'};if(B.nv||B.dmx){nvSees(B,L,see);return best||nvArea(B,L);}
+  if(HM.car>=0)return liftIdle(LIFTS[HM.car])?{k:'panel'}:{k:'ride'};hpSee(B,L,h,see);if(B.nv||B.dmx){nvSees(B,L,see);return best||nvArea(B,L);}
   for(const d of HDRS)if(d.B===B&&d.lv===HM.lv)see(B,'door',d.x,d.z,1.3,{d});
   washSee(B,see);
   for(const d of DRAPES)if(d.B===B&&d.lv===HM.lv)see(B,'drape',d.x,d.z,d.sh?1.8:1.45,{d});

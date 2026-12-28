@@ -329,4 +329,4 @@ function alWoodK(x,z){let k=0;for(const w of ALWOODS){const u=(x-w.x)/w.a,v=(z-w
 
 addLand({k:'altanuur',name:'Altanuur',...ALB,inland:true,flag:[0x1c2c5c,0xf4f2ea,0x1c2c5c],fl:'d',tint:[0x1c2c5c,0xd9a441,0x1c2c5c],raw:alRaw,ground:alGround,colour:alColour,sea:()=>-9e3/* nowhere near it. Dalmalio's own sums are no good this far north: by them it's all sea again */,top:2900,ownSigns:true,fw:-.3,farS:160,edge:(x,z)=>{const e=alEdge(x,z);if(e<34)return e;alRaw(x,z);return ALF.e<14?0:e;},water:alWater,hall:ALHALL,
   stuck:alStuck,plate:[0x1c2c5c,0xd9a441],roads:altanuurRoads,plots:altanuurPlots,row:()=>null,
-  files:['js/alland.js','js/altown.js','js/ttwild.js','js/ttcars.js','js/alife.js','js/yurtpics.js','js/alyurt.js'],stubs:{updateAltanuur(){}}});
+  files:['js/alland.js','js/altown.js','js/ttwild.js','js/ttcars.js','js/alife.js','js/alyurt.js'],stubs:{updateAltanuur(){}}});

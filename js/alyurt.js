@@ -22,10 +22,22 @@ function ySaddle(b,x,y,z,c){const L=0x6a3820,Q=(u,v)=>{const a=u*1.35;return[x+M
   for(const[v,h]of[[-.22,.17],[.21,.13]])b.tube([x-.11,y+.01,z+v],[x,y+h,z+v*1.12],.026,.030,6,YOR,true),b.tube([x+.11,y+.01,z+v],[x,y+h,z+v*1.12],.026,.030,6,YOR,true);for(const s of[-1,1]){b.tube([x+s*.21,y-.12,z],[x+s*.235,y-.42,z],.010,.010,4,0x3a2014);b.tube([x+s*.235,y-.42,z-.05],[x+s*.235,y-.42,z+.05],.035,.035,7,0xb8bcc2);}}
 
 const YFIRE={g:null,k:'alyurt.0.45'};
+/* the door: two leaves' worth of painting on one, no glass in it. A knot with no end at the top, a big lozenge on either side, horns, and a row of points to keep the
+   weather down. The same both sides */
+function yDoor(p,W,H){p.box(0,.02,-.022,W,H,.022,new THREE.Color(YOR),true);const m=W/2;
+  for(const s of[-1,1]){const V=(u,v,o)=>[u,v,s*(.022+o)],Q=(A,c,o)=>{const q=A.map(a=>V(a[0],a[1],o));s>0?p.quad(...q,c):p.quad(q[1],q[0],q[3],q[2],c);},R=(a,b,c,d,k,o)=>Q([[a,b],[c,b],[c,d],[a,d]],k,o),
+    D=(x,y,w,h,k,o)=>Q([[x-w,y],[x,y-h],[x+w,y],[x,y+h]],k,o),L=(x0,y0,x1,y1,t,k,o)=>{const l=Math.hypot(x1-x0,y1-y0),nx=-(y1-y0)/l*t,ny=(x1-x0)/l*t;Q([[x0-nx,y0-ny],[x1-nx,y1-ny],[x1+nx,y1+ny],[x0+nx,y0+ny]],k,o);},
+    F=(a,b,c,d,k)=>{R(a,b,c,d,YGD,.003);R(a+.012,b+.012,c-.012,d-.012,k,.006);};
+    /* round the edge, a blue band with gold beads on it */R(.03,.05,W-.03,H-.03,YGD,.0012);R(.036,.056,W-.036,H-.036,YBL,.0024);for(let i=0;i<27;i++){const y=.10+i*(H-.19)/26;for(const x of[.058,W-.058])D(x,y,.010,.014,YGD,.0045);}for(let i=1;i<12;i++)for(const y of[.078,H-.058])D(.058+i*(W-.116)/12,y,.014,.010,YGD,.0045);R(.080,.100,W-.080,H-.080,YGD,.0036);R(.086,.106,W-.086,H-.086,YOR,.0048);
+    /* the top: the knot, gold on red */F(.12,1.44,W-.12,H-.115,YRD);{const x=m,y=(1.44+H-.115)/2,g=.047,t=.0085;for(let k=-1;k<=1;k++){L(x+k*g-g*1.5,y+k*g*-1+g*-1.5,x+k*g+g*1.5,y-k*g+g*1.5,t,YGD,.009);L(x+k*g-g*1.5,y+k*g+g*1.5,x+k*g+g*1.5,y+k*g-g*1.5,t,YCR,.0105);}for(const q of[-1,1]){for(const[e,w]of[[.17,.030],[.235,.022],[.285,.014]])D(x+q*e,y,w,w*1.25,YGD,.009),D(x+q*e,y,w*.5,w*.62,YGR,.011);}}
+    /* the two halves, and the line down the middle where they'd part */for(const q of[0,1]){const a=q?m+.022:.12,b=q?W-.12:m-.022,x=(a+b)/2,w=(b-a)/2;F(a,.62,b,1.40,YBL);D(x,1.01,w-.03,.30,YGD,.009);D(x,1.01,w-.048,.268,YRD,.0105);D(x,1.01,w-.078,.19,YGD,.012);D(x,1.01,w-.090,.165,YGR,.0135);D(x,1.01,w-.125,.085,YCR,.015);for(const u of[a+.040,b-.040])for(const v of[.665,1.355])D(u,v,.018,.022,YGD,.009);
+      /* horns, curling out from the middle */F(a,.33,b,.585,YRD);for(const e of[-1,1]){let px=x,py=.36;for(let k=1;k<=11;k++){const t=k/11,A=t*4.4,r=.060*(1-t*.55),nx=x+e*(.066-Math.cos(A)*r*1.05+.0),ny=.455+Math.sin(A)*r*1.15+(t<.2?(t-.2)*.3:0);L(px,py,nx,ny,.0095*(1-t*.45),YGD,.009);px=nx;py=ny;}}D(x,.54,.016,.022,YCR,.0105);
+      /* points along the bottom */F(a,.125,b,.30,YGR);const n=5,d=(b-a-.03)/n;for(let i=0;i<n;i++){const u=a+.015+i*d;Q([[u,.142],[u+d,.142],[u+d/2,.275],[u+d/2,.275]],i%2?YCR:YGD,.009);Q([[u+d*.28,.142],[u+d*.72,.142],[u+d/2,.205],[u+d/2,.205]],YBL,.0105);}}
+    R(m-.006,.11,m+.006,1.425,0x5a2a14,.0065);}}
 const ALYURT_PLAN=()=>{const box=[];for(let k=0;k<46;k++){const a=k/46*6.28318,[x,z]=yAt(a,YR+.36);if(z>0&&Math.abs(x)<.95)continue;box.push([x-.34,x+.34,z-.34,z+.34]);}for(const s of[-1,1])box.push(s>0?[.53,1.0,YR-.10,YR+.45]:[-1.0,-.53,YR-.10,YR+.45]);
   return{seed:.37,wallC:0xe9e1cc,wallS:1,levels:[{y:.12,fy:.12,ch:YH,trim:YOR,amb:0x54422e,lampC:0xffab5c,
     rooms:[{x0:-YR,x1:YR,z0:-YR,z1:YR+.1,floor:[1,0xa87c4c],wall:[11,0xffffff],ceil:0xefe6d0,open:2.1,void:1}],
-    walls:[{ax:'x',at:YR+.13,a:-.62,b:.62,t:.16,out:1,y0:-.4,top:2.12,h:[hDoor(-.5,.5,{hi:'a',s:-1,c:YOR,n:'the door',k:'front',top:1},{y1:1.93,fc:YBL})]}],
+    walls:[{ax:'x',at:YR+.13,a:-.62,b:.62,t:.16,out:1,y0:-.4,top:2.12,h:[hDoor(-.5,.5,{hi:'a',s:-1,c:YOR,n:'the door',k:'front',deco:yDoor},{y1:1.93,fc:YBL})]}],
     solid:box,zones:[[-YR,YR,-YR,YR+.35]],lamps:[[.05,.62,1.0,.95],[-2.75,1.30,-2.75,.62],[2.55,1.30,-2.9,.62],[0,2.5,.6,.30]],
     spots:[{k:'bed',x:0,z:-2.75,r:1.95},{k:'kettle',x:3.35,z:-.35,r:1.35},{k:'keys',x:1.15,z:3.75,r:1.15},{k:'wardrobe',x:-3.45,z:.1,r:1.35}],start:[.9,-1.25,Math.PI],
     nv:[{x:0,z:.75,r:1.15,p:'E: Warm your hands',f:()=>{P.warm=Math.min(100,P.warm+45);sfx('step-wood',.3);toast(...pick([['Right through','It ticks when it\'s happy. It\'s ticking'],['Up there','The smoke goes up the pipe and off to see the horses'],['Listen','That\'s the river. All three of it'],['Something leans on the wall outside','Then breathes out. It\'s a horse. It\'s fine']]));}},

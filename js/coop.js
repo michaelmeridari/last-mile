@@ -239,7 +239,7 @@ addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'||e.repeat
 /* ---- every frame ---- */
 let _wx=0,_wz=0;
 /* whose computer's clock the radio goes by. A message is always a little late, never early: so the least late of them is the nearest to right */
-function radioKeep(k){if(k===RCLK.k)return;RCLK.k=k;const c=+(k.raw||{}).ck;if(!isFinite(c))return;let d=c-(Date.now()-(performance.now()-k.at*1000))%1e8;if(d>5e7)d-=1e8;if(d<-5e7)d+=1e8;d/=1000;if(Math.abs(d)>3600)return;RCLK.off=RCLK.who===k.name?Math.max(d,RCLK.off-.0004):d;RCLK.who=k.name;}
+function radioKeep(k){if(k===RCLK.k)return;RCLK.k=k;const c=+(k.raw||{}).ck;if(!isFinite(c))return;let d=c-(Date.now()-(performance.now()-k.at*1000))%1e8;if(d>5e7)d-=1e8;if(d<-5e7)d+=1e8;d/=1000;if(Math.abs(d)>3600)return;if(RCLK.who!==k.name){RCLK.at=0;RCLK.fix=-1e9;}RCLK.off=RCLK.who===k.name?Math.max(d,RCLK.off-.0004):d;RCLK.who=k.name;}
 function updateCoop(dt,live){
   /* your walking pace, for the others to see */
   if(P.foot){const v=dt>0?Math.hypot(FT.x-_wx,FT.z-_wz)/dt:0;COOP.walk=lerp(COOP.walk||0,clamp(v/2.2,0,1.3),.2);_wx=FT.x;_wz=FT.z;}else COOP.walk=0;
@@ -251,7 +251,7 @@ function updateCoop(dt,live){
   updateMates(dt,live);updateRide();
   if(live&&now-(COOP.sorted||0)>700){COOP.sorted=now;sortOut();}
   /* the keeper's clock and weather */
-  const k=clockKeeper();if(k){radioKeep(k);{/* their clock as it was when they said so, and it's gone on since. Anything that goes by the clock (rides, karts, trains) would jerk if yours were pulled
+  const k=clockKeeper();/* nobody keeps it but you: then it's your own clock everybody goes by, and you do too. What was left over from the last one put the radios out by the difference */if(!k&&COOP.peers.size&&RCLK.who!==0){RCLK.off=0;RCLK.k=null;RCLK.who=0;RCLK.at=0;RCLK.fix=-1e9;}if(k){radioKeep(k);{/* their clock as it was when they said so, and it's gone on since. Anything that goes by the clock (rides, karts, trains) would jerk if yours were pulled
       back to an old answer all the time: so a small difference is made up a little at a time, too slowly to see */const old=clamp(performance.now()/1000-k.at,0,2),H=k.w[3]*24+k.w[0]+old*.025,me=W.day*24+W.hour,e=H-me,a=Math.abs(e)*40,n=me+(Math.abs(e)>.5?e:a>2.5?e*Math.min(1,dt*2):a<.12?0:Math.sign(e)*Math.min(Math.abs(e),dt*.025*(a>.8?.12:.035)));W.day=Math.floor(n/24);W.hour=n-W.day*24;}W.rainT=k.w[2];W.rain=lerp(W.rain,k.w[1],Math.min(1,dt*2));W.wxTimer=99;
     }
 }
