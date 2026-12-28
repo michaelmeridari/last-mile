@@ -299,7 +299,7 @@ const ALHALL={map:'Altanuur',motto:'nearly there',get:'No visa. The N5 from Edel
 
 /* ---- signal: near the towns there's a little, and one station that carries that far. In between there's crackle, and then there isn't ---- */
 const alAir=(x,z)=>{if(z>ALB.z1&&x>ALB.x0)return smooth(-22500,-20500,z);let s=.95*smooth(31500,30000,x);for(const t of ALTOWNS)s=Math.max(s,.50*smooth(1900,500,Math.hypot(x-t.x,z-t.z)));return s;};
-const alHears=()=>{const x=bodyX(),z=bodyZ();if(x<ALB.x0||z>-20000)return 1;return Math.max(alAir(x,z),radioLand==='altanuur'&&onAir('steppe')?.90*smooth(-22000,-24500,z):0);};      /* radioAir() asks: Steppe Folk gets everywhere, more or less */
+const alHears=()=>{const x=bodyX(),z=bodyZ();if(x<ALB.x0||x>ALB.x1||z>-20000)return 1;return Math.max(alAir(x,z),radioLand==='altanuur'&&onAir('steppe')?.90*smooth(-22000,-24500,z):0);};      /* radioAir() asks: Steppe Folk gets everywhere, more or less */
 
 /* ---- light: thin air, a very big sky, gold at both ends of the day. Clouds' shadows are in the ground's own paint (terrain.js) ---- */
 {const was=applyTime,a=new THREE.Color();applyTime=function(h,rain){const n=was(h,rain),x=bodyX(),z=bodyZ(),k=FX.al=x>29000&&z<-21000?smooth(29200,31800,x)*smooth(-21400,-24200,z):0;if(!k)return n;const day=1-n,dry=1-rain*.8,set=smooth(15.6,18.2,h)*smooth(20.4,19,h)+.7*smooth(5.0,6.3,h)*smooth(8.8,7,h);

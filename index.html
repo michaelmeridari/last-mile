@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* in the desktop app you come in by the launcher (launcher.html), which sends you back here with lm-play set */if(window.LMAPP&&navigator.serviceWorker)try{if(!sessionStorage.getItem('lm-play'))location.replace('launcher.html'+location.hash);}catch(_){}</script>
-<title>Last Mile: prototype</title>
+<title>Last Mile Drive</title>
 <meta name="claude:search" content="A playable browser prototype of a first-person motorcycle courier game. You ride a motorbike along motorways and country roads between towns in a fictional country, taking delivery jobs, refuelling at services and riding through day, night and rain. Stylised low-poly dusk city look with a cockpit view over the handlebars, like a chill driving or delivery simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,13 +20,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </head>
 <body>
 <div id="loadOv" role="status"><div class="ld">
-  <h1>LAST MILE</h1>
+  <h1>LAST MILE DRIVE</h1>
   <div class="ldr"><div id="ldRoad"></div><svg id="ldBike" viewBox="0 0 64 44" width="64" height="44" aria-hidden="true"><g fill="none" stroke="#14102a" stroke-width="5"><circle cx="13" cy="33" r="8" stroke="#dfe3f2"/><circle cx="51" cy="33" r="8" stroke="#dfe3f2"/></g><path d="M13 33 26 22h16l9 11M42 22l-3-9 6-2" fill="none" stroke="#8a93a8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 21q7-7 17-2l-2 6H26z" fill="#e8812a"/><path d="M21 19 27 7l10 8" fill="none" stroke="#3f547a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="4.5" r="4.5" fill="#e8812a"/><rect x="7" y="9" width="12" height="11" rx="1.5" fill="#f3e6c8"/></svg></div>
   <div class="ldw"><i class="ldc" aria-hidden="true"></i><p id="ldTxt">Loading</p></div>
 </div></div>
 <style>
 #loadOv{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#14102a;color:#fff;transition:opacity .45s;font-family:Rubik,sans-serif}#loadOv.off{opacity:0;pointer-events:none}
-.ld{width:min(520px,82vw)}.ld h1{font:italic 900 clamp(40px,9vw,64px) Rubik,sans-serif;color:#ffb347;margin:0 0 30px}
+.ld{width:min(520px,82vw)}.ld h1{font:italic 900 clamp(26px,5.6vw,54px) Rubik,sans-serif;white-space:nowrap;color:#ffb347;margin:0 0 30px}
 .ldr{position:relative;height:56px;border-bottom:8px solid #2a2547}#ldRoad{position:absolute;left:0;bottom:-8px;height:8px;width:0;background:#ffb347;transition:width .25s}#ldBike{position:absolute;left:0;bottom:0;transform:translateX(-50%);transition:left .25s}
 #ldTxt{font-size:15px;margin:0;color:#c9c6e4}.ldw{display:flex;align-items:center;gap:12px;margin-top:22px}.ldc{flex:none;width:24px;height:24px;border-radius:50%;border:4px solid #2a2547;border-top-color:#ffb347;animation:ldc .9s linear infinite;will-change:transform}@keyframes ldc{to{transform:rotate(360deg)}}
 </style>
@@ -38,7 +38,7 @@ document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done&&document.getElementById('ldTxt'))document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
 setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textContent='Still building. The first visit can take a little longer.';},25000);})();
 </script>
-<script>window.BUILD="20261228-234830";</script>
+<script>window.BUILD="20261228-235256";</script>
 <canvas id="c"></canvas>
 
 <style>
@@ -217,7 +217,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 </style>
 <div class="ov" id="startOv">
   <div class="menu">
-    <h1>LAST MILE</h1>
+    <h1>LAST MILE DRIVE</h1>
     <p class="who" id="mnWho">Courier work for one, or two together</p>
     <button class="btn" id="go">Ride</button>
     <div class="mnb"><button type="button" class="lnk" id="appB" hidden>Desktop app</button><button type="button" class="lnk" id="mkOpen">Your courier</button><button type="button" class="lnk" id="keysA">Controls</button></div>

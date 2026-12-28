@@ -30,7 +30,7 @@ fn main() {
     let asks = events.create_proxy();
     let icon = Icon::from_rgba(include_bytes!("../icon.rgba").to_vec(), 64, 64).ok();
     let window = WindowBuilder::new()
-        .with_title("Last Mile")
+        .with_title("Last Mile Drive")
         .with_window_icon(icon)
         .with_inner_size(LogicalSize::new(1280.0, 720.0))
         .with_min_inner_size(LogicalSize::new(640.0, 400.0))
@@ -67,7 +67,7 @@ fn main() {
         Err(e) => {
             /* only on a Windows that's had its engine taken out */
             window.set_fullscreen(None);
-            window.set_title(&format!("Last Mile needs Microsoft Edge WebView2, which is free from Microsoft. ({e})"));
+            window.set_title(&format!("Last Mile Drive needs Microsoft Edge WebView2, which is free from Microsoft. ({e})"));
             events.run(move |event, _, flow| {
                 let _keep = &window;
                 *flow = ControlFlow::Wait;

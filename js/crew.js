@@ -47,7 +47,7 @@ function crewHeard(st,was){const a=st.raw.u;if(!Array.isArray(a))return;const ty
 /* ---- the app itself ---- */
 const inviteUrl=()=>location.origin+location.pathname+'#'+COOP.crew,inviteText=()=>'Fancy a ride? I\'m in Last Mile, come and join me: '+inviteUrl();
 function sendInvite(how){const u=inviteUrl();
-  if(how==='share')navigator.share({title:'Last Mile',text:'Fancy a ride? I\'m in Last Mile, come and join me',url:u}).catch(()=>{});
+  if(how==='share')navigator.share({title:'Last Mile Drive',text:'Fancy a ride? I\'m in Last Mile Drive, come and join me',url:u}).catch(()=>{});
   if(how==='wa')window.open('https://wa.me/?text='+encodeURIComponent(inviteText()),'_blank','noopener');
   if(how==='mail')window.open('mailto:?subject='+encodeURIComponent('Fancy a ride?')+'&body='+encodeURIComponent(inviteText()),'_self');
   if(how==='copy'){const ok=()=>{CREW.tip='Link copied. Paste it to them however you like.';CREW.sig='';};navigator.clipboard&&navigator.clipboard.writeText(u).then(ok,()=>prompt('Send this link to your riding mate',u))||prompt('Send this link to your riding mate',u);}}
