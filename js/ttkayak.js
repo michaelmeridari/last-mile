@@ -274,7 +274,7 @@ function tkFloat(b,dt){/* no spraydeck standing up by itself in an empty one */c
 function tkSeat(b,i,o){o.q.copy(b.g.quaternion);o.p.set(0,0,TKSEAT[b.two][i]).applyQuaternion(o.q).add(b.g.position);return o;}
 
 /* ---- your eyes and your body, wherever TKV.on has put them ---- */
-function tkCarry(o,dt,live){const b=o.b,w=MYSELF&&MYSELF.walk;o.t+=dt;o.age+=dt;o.look=clamp(o.look+FT.yaw-o.sy,-2.6,2.6);o.lookP=clamp(o.lookP+FT.pitch-o.sp,-1.15,1.0);
+function tkCarry(o,dt,live){const b=o.b,w=MYSELF&&MYSELF.walk;o.t+=dt;o.age+=dt;{const T3=V3.mt;o.look=T3?Math.atan2(Math.sin(o.look+FT.yaw-o.sy),Math.cos(o.look+FT.yaw-o.sy)):clamp(o.look+FT.yaw-o.sy,-1.72,1.72);o.lookP=clamp(o.lookP+FT.pitch-o.sp,T3?-1.0:lerp(-1.1,-.5,smooth(.7,1.5,Math.abs(o.look))),1.0);}
   if(performance.now()-tkLast>1100&&Math.abs(o.look)>.01&&Math.hypot(b.vx,b.vz)>1)o.look*=Math.exp(-dt*1.8);
   tkSeat(b,o.seat,_tkO);const E=_tkA.set(0,.835,-.07);if(o.k==='b'){const q=b.pd[o.seat];E.x=-q.ps*.012;}E.applyQuaternion(_tkO.q).add(_tkO.p);
   let yaw=b.yaw,pitch=b.pit*VIEWK.k,roll=-(b.roll*(W.horizon?.15:.62)+b.wr*.5)*VIEWK.k,wet=0;const c=b.cap;
@@ -282,7 +282,7 @@ function tkCarry(o,dt,live){const b=o.b,w=MYSELF&&MYSELF.walk;o.t+=dt;o.age+=dt;
   else if(E.y<tkY(E.x,E.z,b.i))wet=.8;
   const k=smooth(0,.9,o.t),f=o.from;if(k<1)E.set(lerp(f[0],E.x,k),lerp(f[1],E.y,k)+.15*Math.sin(k*Math.PI),lerp(f[2],E.z,k));
   rig.position.copy(E);if(P.shake>0)rig.position.y+=VIEWK.k*P.shake*.05*Math.sin(performance.now()*.09);rig.rotation.y=k<1?turn_(f[3],yaw,k):yaw;leanG.rotation.x=pitch*k;leanG.rotation.z=roll*k;head.rotation.set(o.lookP+(k<1?f[4]*(1-k):0),o.look,0);rig.updateMatrixWorld();tkWet(wet);
-  if(w){tkGear(w,true);w.sit=w.lie=0;w.g.visible=k>.55&&!c;tkPose(w,b.pd[o.seat],b.roll);w.g.position.copy(_tkO.p);w.g.quaternion.copy(_tkO.q);}
+  if(w){tkGear(w,true);w.sit=w.lie=0;if(w===V3.me)w.g.scale.setScalar(1);w.g.visible=k>.55&&!c;tkPose(w,b.pd[o.seat],b.roll);w.g.position.copy(_tkO.p);w.g.quaternion.copy(_tkO.q);}
   FT.x=o.fx=_tkO.p.x;FT.z=o.fz=_tkO.p.z;FT.y=_tkO.p.y;FT.yaw=o.sy=yaw+o.look;FT.pitch=o.sp=o.lookP;FT.hop=0;FT.held=!!keys[' '];}
 let tkLast=0;addEventListener('mousemove',()=>{tkLast=performance.now();});
 /* cast adrift by something else: on a bike, indoors, sat in the cinema, whisked off to a mate */

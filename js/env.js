@@ -115,11 +115,12 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(3200,32,16),new THREE.ShaderMa
         float st=step(.9965,r)*smoothstep(.34,.0,length(o))*(.35+.65*fract(r*713.))*tw;
         float band=exp(-pow(dot(d,normalize(vec3(.5,.35,-.8)))*3.2,2.))*fb(d.xz*5./(d.y+.6));
         c+=(vec3(.92,.95,1.)*st+vec3(.10,.11,.17)*band)*night*clear*smoothstep(0.,.15,h);}
-      float md=dot(d,moonD);if(moonD.y>-.05){float disc=smoothstep(.99975,.99979,md),sm=dot(sunD,moonD),full=.5-.5*sm;
+      float md=dot(d,moonD);if(moonD.y>-.05){float disc=smoothstep(.999893,.999903,md),sm=dot(sunD,moonD),full=.5-.5*sm;
         /* a ball, lit from where the sun is, wherever that is just now: so the phase looks after itself */
-        if(md>.9997){vec3 X=normalize(sunD-moonD*sm+vec3(1e-4,2e-4,0.)),Y=cross(moonD,X);float R=.0213,u=dot(d,X)/R,v=dot(d,Y)/R,z=sqrt(max(0.,1.-u*u-v*v));vec2 q=vec2(u*.94+v*.34,v*.94-u*.34);
+        if(md>.99987){vec3 X=normalize(sunD-moonD*sm+vec3(1e-4,2e-4,0.)),Y=cross(moonD,X);float R=.0143,u=dot(d,X)/R,v=dot(d,Y)/R,z=sqrt(max(0.,1.-u*u-v*v));vec2 q=vec2(u*.94+v*.34,v*.94-u*.34);
           float li=smoothstep(-.02,.16,u*sqrt(max(0.,1.-sm*sm))-z*sm),sea=smoothstep(.36,.70,n2(q*2.1+vec2(3.7,8.2))*.62+n2(q*4.7+1.3)*.38),pit=n2(q*13.);
-          vec3 mc=vec3(.76,.78,.82)*(.90+.14*pit)*mix(1.,.70,sea)*mix(.72,1.,z);c=mix(c,mix(c+vec3(.035,.042,.060)*(1.-sea*.4)*night,mc,li),disc*clear*mix(.34,1.,night)*smoothstep(-.05,.01,h));}
+          vec3 mc=vec3(.76,.78,.82)*(.95+.07*pit)*mix(1.,mix(.90,.80,night),sea)*mix(.84,1.,z);/* by day it's only a paler bit of the sky: it adds light and takes none away, and the dark side of it isn't there at all */
+          vec3 nm=mix(c+vec3(.030,.036,.052)*(1.-sea*.4),mc,li),dm=c+(vec3(.86,.88,.90)-c)*li*.34*(1.-sea*.28);c=mix(c,mix(max(c,dm),nm,smoothstep(.25,.85,night)),disc*clear*smoothstep(-.05,.01,h));}
         c+=vec3(.42,.52,.80)*(pow(max(md,0.),500.)*.16+pow(max(md,0.),40.)*.06)*full*night*clear;}
       /* clouds: low cumulus and high wisps on flat sheets overhead */
       vec2 uv=d.xz/(h+.09);float t=time*.0035;

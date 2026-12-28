@@ -15,6 +15,8 @@ let _lmG=null;const lmGates=()=>{if(_lmG)return _lmG;const L=[[0,-9400],[0,-6400
 const _boxIn=(x,z,a,b,c,d)=>{const u=Math.min(x-a,b-x),v=Math.min(z-c,d-z);return u>0&&v>0?Math.min(u,v):-Math.hypot(Math.max(0,-u),Math.max(0,-v));};
 function lmShore(x,z){const q=_boxIn(x,z,...LMQ);if(q>0)return clamp(-seaSD(x,z),-9000,9000);let d=polySD(x,z,LMRING);const a=smooth(0,4500,-q);d+=a*((fbm(x/6800+31,z/6800+7,3)-.5)*5200+(fbm(x/1500+3,z/1500+90,2)-.5)*1500);
   for(const[ix,iz,r]of LMISLES){const e=Math.hypot(x-ix*1000,z-iz*1000);if(e<r*2600)d=Math.max(d,r*1000-e+(fbm(x/1100+ix,z/1100+iz,2)-.5)*1900);}return d;}
+/* soft: the same, but for the colours: one country's ground takes a few kilometres to turn into the next one's. Only here; the borders on the map are where they are */
+const _ls=[0,0,0,0,0,0];function lmSoft(x,z){let g=1e9;for(const p of lmGates())g=Math.min(g,Math.hypot(x-p[0],z-p[1]));const a=lerp(1500,5200,smooth(900,6000,g)),X=x+(fbm(x/5200+11,z/5200+50,3)-.5)*a+(fbm(x/1300+5,z/1300+8,2)-.5)*1500,Z=z+(fbm(x/5200+70,z/5200+21,3)-.5)*a+(fbm(x/1300+60,z/1300+3,2)-.5)*1500;let t=0;for(let i=0;i<6;i++){const L=LMW[i];t+=_ls[i]=Math.exp(clamp(_boxIn(X,Z,L[1],L[2],L[3],L[4]),-11000,3200)/1150);}for(let i=0;i<6;i++)_ls[i]/=t;return _ls;}
 const _lw=[0,0,0,0,0,0];
 function lmWho(x,z){let g=1e9;for(const p of lmGates())g=Math.min(g,Math.hypot(x-p[0],z-p[1]));const a=smooth(900,6000,g)*5200,X=x+(fbm(x/5200+11,z/5200+50,3)-.5)*a,Z=z+(fbm(x/5200+70,z/5200+21,3)-.5)*a;let t=0;for(let i=0;i<6;i++){const L=LMW[i];t+=_lw[i]=Math.exp(clamp(_boxIn(X,Z,L[1],L[2],L[3],L[4]),-9000,350)/330);}for(let i=0;i<6;i++)_lw[i]/=t;return _lw;}
 /* how high it is where there's nothing real to go by, and how far to believe the real ground: not at all past the last road */
@@ -43,7 +45,7 @@ function lmapRow(j,st){const{w,k,x0,z0,hs}=LMAP,d=LMAP.im.data;for(let i=0;i<w;i
     if(D<(q?-260:0)){hs[j*w+i]=0;c=lmSeaCol(lmDeep(x,z),x,z);}
     else{const W=lmWho(x,z),h=lmHigh(x,z,W)*(q?1:smooth(-200,3200,D)*.92+.08);hs[j*w+i]=h;
      /* light from the north west, off the row above and the sample before */
-     const hl=i>=st?hs[j*w+i-st]:h,hu=j>=st?hs[(j-st)*w+i]:h,s=((h-hl)+(h-hu))/(k*st)*1.9;c=lmLand(x,z,h,s,W);
+     const hl=i>=st?hs[j*w+i-st]:h,hu=j>=st?hs[(j-st)*w+i]:h,s=((h-hl)+(h-hu))/(k*st)*1.9;c=lmLand(x,z,h,s,lmSoft(x,z));
      /* a bit of beach */const e=1-smooth(60,300,D);if(e>0){const m=e*(1-W[2]*.7)*.6;c[0]=lerp(c[0],206,m);c[1]=lerp(c[1],190,m);c[2]=lerp(c[2],148,m);}}
     for(let b=0;b<st&&j+b<LMAP.h;b++)for(let a=0;a<st&&i+a<w;a++){const q=((j+b)*w+i+a)*4;d[q]=c[0];d[q+1]=c[1];d[q+2]=c[2];d[q+3]=255;}}}
 /* the sea on its own, small, to go inside the real shoreline when you're near enough to see it's a line */

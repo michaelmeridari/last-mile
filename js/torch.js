@@ -9,7 +9,7 @@ const TOR={on:false,k:1,own:false,lit:false};try{const q=JSON.parse(localStorage
 const torKeep=()=>{try{localStorage.setItem('lm-torch',JSON.stringify({o:TOR.own?1:0,k:TOR.k}));}catch(_){}},
   torOut=()=>TOR.on&&P.foot&&!SK.on&&!SK.held&&!SLD.on&&!SLD.held&&HO.me<0&&!SHF.work&&!DMR.on&&!TKV.on&&!CLUB.dance&&!(P.job&&P.job.at==='hand')&&!(CINE.sit&&CINE.sit.lie);
 addEventListener('keydown',e=>{if(e.repeat||!started||paused||boardOpen||phoneOpen||LT.on||CAM.on||NPAD.on||HOLD.on||SHF.work||FM.open||e.ctrlKey||e.altKey||e.metaKey||e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||gameKey(e)!=='t')return;
-  if(!P.foot){toast('The bike has a lamp of its own',keyText('L: Lights'));return;}if(P.job&&P.job.at==='hand'){toast('Put the parcel down first');return;}TOR.on=!TOR.on;sfx(TOR.k===2&&TOR.on?'step-grass':'indicator-tick',.6);});
+  if(!P.foot){toast('The bike has a lamp of its own',keyText('L: Lights'));return;}if(HO.me>=0){toast('Both hands are on the reins');return;}if(P.job&&P.job.at==='hand'){toast('Put the parcel down first');return;}TOR.on=!TOR.on;sfx(TOR.k===2&&TOR.on?'step-grass':'indicator-tick',.6);});
 /* the two of them. Y is along the handle, towards the thumb */
 let _torG=null;
 function torGeo(){if(_torG)return _torG;const B=new THREE.Color(.09,.10,.12),t=new GB(),l=new GB(),br=0x8a6a2c,dk=0x3a2f22;

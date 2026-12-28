@@ -47,7 +47,12 @@ const HORSES=[
   {id:'camel-3',at:'tam',name:'Thunder',kind:'camel',pad:0xb0702a,say:'Dark brown and very slow. Named by an optimist',top:.72,acc:.6,stop:1.25,turn:.9,wind:6,jump:.3,easy:1,
     c:{c:[.135,.078,.045],c2:[.22,.14,.085],pt:[.04,.028,.022],mane:[.055,.034,.024],mane2:[.12,.075,.048],muz:.5,shine:.8,seed:68,size:1.05}},
   {id:'camel-4',at:'tam',name:'Rocket',kind:'camel',pad:0x2f4a8a,say:'Rust red and very keen. Goes off first and asks where to afterwards',top:.90,acc:1.25,stop:.8,turn:1.05,wind:4,jump:.3,keen:1,
-    c:{c:[.42,.185,.072],c2:[.54,.30,.15],pt:[.13,.065,.04],mane:[.27,.105,.042],mane2:[.42,.20,.09],muz:.5,shine:.7,seed:72,size:.98}}];
+    c:{c:[.42,.185,.072],c2:[.54,.30,.15],pt:[.13,.065,.04],mane:[.27,.105,.042],mane2:[.42,.20,.09],muz:.5,shine:.7,seed:72,size:.98}},
+  /* two ordinary horses, very much not from round here, who turned up at the yurt one spring and like the company */
+  {id:'horse-15',at:'yurt',name:'Harvest',kind:'horse',pad:0x35507e,say:'A big palomino. Came for the grass, stayed for the ponies. They come up to his elbow',top:1.03,acc:1.05,stop:1.05,turn:1.05,wind:1.6,jump:1.1,
+    c:{c:[.62,.42,.19],c2:[.74,.57,.33],shine:1.2,pt:[.34,.23,.12],mane:[.93,.88,.76],mane2:[.80,.72,.56],sock:[0,.24,.30,.30],face:1,muz:.5,seed:51,size:1.05}},
+  {id:'horse-16',at:'yurt',name:'Midnight',kind:'horse',pad:0x8a2a3a,say:'Black, tall and very polite. Stands at the back so everybody can see',top:1.07,acc:1.2,stop:1.05,turn:1.1,wind:1.5,jump:1.12,proud:1,
+    c:{c:[.030,.026,.027],c2:[.048,.040,.040],shine:2,pt:[.022,.02,.02],mane:[.018,.016,.017],mane2:[.035,.03,.032],face:3,sock:[0,0,0,.20],seed:55,size:1.04}}];
 /* what to call one, what it eats out of your hand, and its voice: never a horse's from a camel */
 const horseCamel=i=>HORSES[i].kind==='camel',horseWord=i=>horseCamel(i)?'camel':HORSES[i].kind==='pony'?'pony':'horse',horseVoice=(q,n)=>q.d.kind!=='camel'?n:SFX['camel-groan']?'camel-groan':'';
 const inTam=(x,z)=>landOf(x,z)==='tamarrakh';
@@ -81,7 +86,7 @@ const _hv=new THREE.Vector3(),_hv2=new THREE.Vector3(),_hv3=new THREE.Vector3();
 
 /* ================= the ground, and what's in the way ================= */
 /* the ground as you see it: the yard and roads where there are any, and otherwise the land as it's drawn */
-function horseY(x,z,y){if(AF.near(x,z))return surfaceH(x,z,y);const f=hyFlat(x,z);if(f!==null)return f;const d=deckAt?deckAt(x,z,y):null;if(d!==null)return d;if(courtAt&&courtAt(x,z)||onQuay(x,z))return surfaceH(x,z,y);const r=roadAt(x,z,y);if(r&&r.d<r.r.half+3.2)return surfaceH(x,z,y);if(z<NV_Z&&nvEdge(x,z)<33)return groundH(x,z);return meshH(x,z)??groundH(x,z);}
+function horseY(x,z,y){if(AF.near(x,z))return surfaceH(x,z,y);const f=hyFlat(x,z);if(f!==null)return f;const d=deckAt?deckAt(x,z,y):null;if(d!==null)return d;if(courtAt&&courtAt(x,z)||onQuay(x,z))return surfaceH(x,z,y);const r=roadAt(x,z,y);if(r&&r.d<r.r.half+3.2)return surfaceH(x,z,y);if(z<NV_Z&&nvEdge(x,z)<33)return groundH(x,z);/* where the ground's drawn in fine squares, that's the ground */const L=LANDX.length?landX(x,z):null;if(L&&L.edge&&L.ground&&L.edge(x,z)<33)return groundH(x,z);return meshH(x,z)??groundH(x,z);}
 /* no way through for a horse at this height: '' if it's clear. hop is how far off the ground its feet are */
 function horseBar(x,z,y,hop,R){const c=collideWorld(x,z,R||.42,y+(hop||0));if(c.hit)return'wall';if(skHitTree(x,z,.42))return'tree';if(!hop&&deep(x,z,surfaceH(x,z,y)))return'water';
   if(deckAt&&deckAt(x,z,y)!==null||shellAt(x,z)||HBLD.some(b=>Math.abs(b.x-x)<26&&Math.abs(b.z-z)<26&&b.levels[0].ok(...toLocal(b,x,z))))return'wall';
@@ -236,7 +241,7 @@ function horseB(){if(HO.me<0)return false;if(HO.ja>0)return true;const q=HSS[HO.
 /* the ones still wearing a saddle near here, that nobody's on */
 const horseWorn=S=>S.H.filter(q=>q.tack&&q.H&&q.H.in&&!horseTaken(q.i)&&q.i!==HO.me&&Math.hypot(q.x-FT.x,q.z-FT.z)<70);
 function horseBare(q){q.tack=false;q.bare=true;const w=q.S.wild;if(w&&(q.mode==='tied'||q.mode==='out'||q.mode==='home')){if(HO.left===q.i)HO.left=-1;q.mode='paddock';q.own=null;q.left=0;q.way=null;q.tx=q.x;q.tz=q.z;q.t=2;}closeBoard();sfx('horse-mount',.5);const n=horseVoice(q,'horse-snort');if(n)setTimeout(()=>sfx(n,.5),700);toast('Saddle off '+horseName(q.i),pick(w?['A shake from the ears to the tail, and off to the others','Scratches the place it was with a tree that isn\'t there','Hangs the saddle on you, more or less, and goes']:['A long shake, and a longer sigh','Leans on you while you do it. That\'s thank you']));}
-function horseBook(){const w=horseBusy();if(w){toast(w);return;}const S=horseSite();openMenu(S.name==='Obertrab'?'Obertrab Stables':S.name,[{label:'Saddle and blanket',sub:'Colours, for every horse you ride',act:()=>hwMenu(horseBook)}].concat(horseWorn(S).filter(()=>S.k!=='tam').map(q=>({label:'Take the saddle off '+horseName(q.i),sub:S.wild?'And let them go back to being nobody\'s':'They\'ll stay where they are, only lighter',act:()=>horseBare(q)}))).concat(S.H.map(({d,i})=>{const m=horseTaken(i);return{label:horseName(i)+(HSS[i].S.chosen&&HSS[i].S.fav===i?'  \u2665':''),sub:m?'Out with '+m.name:d.say,price:HSS[i].S.chosen&&HSS[i].S.fav===i?'Your favourite':'',act:()=>horseCard(i)};})));}
+function horseBook(){const w=horseBusy();if(w){toast(w);return;}const S=horseSite();openMenu(S.name==='Obertrab'?'Obertrab Stables':S.name,[{label:'Saddle, blanket and riding hat',sub:'Colours, for every horse you ride',act:()=>hwMenu(horseBook)}].concat(horseWorn(S).filter(()=>S.k!=='tam').map(q=>({label:'Take the saddle off '+horseName(q.i),sub:S.wild?'And let them go back to being nobody\'s':'They\'ll stay where they are, only lighter',act:()=>horseBare(q)}))).concat(S.H.map(({d,i})=>{const m=horseTaken(i);return{label:horseName(i)+(HSS[i].S.chosen&&HSS[i].S.fav===i?'  \u2665':''),sub:m?'Out with '+m.name:d.say,price:HSS[i].S.chosen&&HSS[i].S.fav===i?'Your favourite':'',act:()=>horseCard(i)};})));}
 function horseCard(i){const m=horseTaken(i),fav=HSS[i].S.chosen&&HSS[i].S.fav===i;openMenu(horseName(i),[{label:'Ride '+horseName(i),sub:m?m.name+' has this one out':HORSES[i].say,off:!!m,why:'Back soon',act:()=>horseBring(i)},
     {label:fav?'Your favourite':'Make '+horseName(i)+' your favourite',sub:fav?HSS[i].S.wild?'Usually hanging about by the line':'Saddled and waiting whenever you come':'They\'ll be saddled and waiting whenever you come',off:fav,why:'Already is',act:()=>{horseFav(i);horseCard(i);}},
     {label:'Change the name',sub:'Whatever you like, and you can change it again',act:()=>askName('What should we call this '+horseWord(i)+'?',horseName(i),v=>{petRename(HORSES[i].id,v);HO.sig='';note(HSS[i].S.name,v?horseName(i)+(HSS[i].S.wild?' it is. An ear went round':' it is. It\'s on the door already'):'Back to '+horseName(i));})},
@@ -252,6 +257,8 @@ function horseRide(q,dt,live){const d=q.d,H=q.H,K=live&&!phoneOpen&&!HO.off?keys
   if(w){if(!HO.held||HO.held>.95){if(HO.held)HO.held=.35;if(HO.gt<4&&!setR){HO.gt++;HO.eager=0;HO.nag=0;}}HO.held+=dt||.001;}else HO.held=0;
   if(s){if(!HO.shold||HO.shold>.7&&HO.gt>0){if(HO.shold)HO.shold=.2;if(HO.gt>0)HO.gt--;}HO.shold+=dt||.001;}else HO.shold=0;
   if(setR)HO.gt=0;
+  /* sitting back on it till it's stopped, or you've asked for something else */if(HO.halt){HO.gt=0;HO.held=0;q.hdT=Math.max(q.hdT||0,.55);if(q.v<.15||w&&HO.tw!==0&&HO.halt>1.2)HO.halt=0;else HO.halt+=dt;if(q.v>2.5&&HO.kind!=='road'&&Math.random()<dt*14)horseClod(q,2+(Math.random()*2|0),.7);}
+  q.pull=lerp(q.pull||0,HO.halt?1:s&&!HO.off?.52:0,1-Math.exp(-dt*(HO.halt?13:8)));
   /* what the ground, the legs and the horse itself have to say about it */
   if(!(HO.kt>0)){HO.kt=.18;HO.kind=horseFloor(q.x,q.z,q.y);HO.slope=(horseY(q.x+fx*2.4,q.z+fz*2.4,q.y)-horseY(q.x-fx*1.6,q.z-fz*1.6,q.y))/4;}HO.kt-=dt;
   /* a camel is made for a long way, and for dunes */let top=4;const home=cam?0:Math.hypot(q.x-q.S.F.x,q.z-q.S.F.z);if(HO.tired>1)HO.puff=true;if(HO.tired<.45)HO.puff=false;q.tiredE=HO.puff;if(HO.puff)top=2;if(HO.kind==='road')top=Math.min(top,3);if(home>2000)top=Math.min(top,2);if(Math.abs(HO.slope)>(cam?.42:.30))top=Math.min(top,2);if(Math.abs(HO.slope)>(cam?.72:.48))top=1;
@@ -262,7 +269,7 @@ function horseRide(q,dt,live){const d=q.d,H=q.H,K=live&&!phoneOpen&&!HO.off?keys
   /* over 2.6 km from home it wants to turn round, and kindly insists */
   if(home>2600){const a=Math.atan2(-(q.S.F.x-q.x),-(q.S.F.z-q.z)),e=Math.atan2(Math.sin(a-q.yaw),Math.cos(a-q.yaw));if(Math.abs(e)>1){HO.gt=Math.min(HO.gt,1);q.yaw+=Math.sign(e)*dt*(home>2750?1.1:.45);if(HO.nag<=0){HO.nag=16;toast(horseName(q.i),'That\'s far enough. Home\'s this way');}}}
   const slow=cam?(1-.48*clamp(HO.slope,0,.75))*(HO.slope<-.2?1-clamp(-HO.slope-.2,0,.5)*.9:1):(1-.55*clamp(HO.slope,0,.6)*1.5)*(HO.slope<-.12?1-clamp(-HO.slope-.12,0,.4)*1.4:1)*(HO.kind==='sand'?1:.96);
-  let vt=HO.gt?GT[HO.gt].v*d.top*H.scale*slow*(1-.16*Math.abs(q.st)*(HO.gt>2?1:0)):0;if(HO.gt===0&&s&&HO.shold>.45&&!HO.off&&!setR)vt=-.85;if(HO.sf&&HO.sf.boost)vt*=1;
+  let vt=HO.gt?GT[HO.gt].v*d.top*H.scale*slow*(1-.16*Math.abs(q.st)*(HO.gt>2?1:0)):0;if(HO.gt===0&&s&&HO.shold>.45&&!HO.off&&!setR&&!HO.halt)vt=-.85;if(HO.sf&&HO.sf.boost)vt*=1;
   /* looking where it's going */
   HO.lt=(HO.lt||0)-dt;let bar=HO.bar||'',cap=HO.cap??99,assist=HO.ast||0;if(HO.ja||vt<0){bar='';cap=99;assist=0;HO.lt=0;}else if(HO.lt<=0){HO.lt=.055;bar='';cap=99;assist=0;const v=Math.max(0,q.v),R=.44,look=[1.45,2.2+v*.25,2.2+v*.6,2.6+v*1.05],armed=HO.jq>0;let fence=0;
     for(let k=0;k<4;k++){const L=look[k],x=q.x+fx*L,z=q.z+fz*L,b=horseBar(x,z,q.y,0,R);if(!b)continue;if(b==='wall'&&horseHop(x,z,horseY(x,z,q.y))){if(!fence)fence=L;if(armed&&v>2.3)continue;}
@@ -279,7 +286,7 @@ function horseRide(q,dt,live){const d=q.d,H=q.H,K=live&&!phoneOpen&&!HO.off?keys
   if(HO.slow>.75&&HO.esc===undefined){for(const a of[.4,.75,1.1,1.5,2,2.6]){for(const e of q.st<0?[-1,1]:[1,-1]){const A=q.yaw-e*a;if([1.2,2,3].every(L=>!horseBar(q.x-Math.sin(A)*L,q.z-Math.cos(A)*L,q.y,0,.4))){HO.esc=A;break;}}if(HO.esc!==undefined)break;}if(HO.esc===undefined)HO.slow=.3;HO.escT=2.6;}
   if(HO.esc!==undefined){const e=Math.atan2(Math.sin(HO.esc-q.yaw),Math.cos(HO.esc-q.yaw));q.yaw+=clamp(e,-1.7*dt,1.7*dt);q.spin=1;HO.escT-=dt;if(Math.abs(e)<.25)vt=Math.max(vt,1.3);if(HO.escT<0||s||Math.abs(e)<.1&&q.v>.9){HO.esc=undefined;HO.slow=0;HO.lt=0;}}
   /* speed */
-  if(!HO.ja){const up=vt>q.v,a=up?(q.v<1?1.7:2.9)*d.acc*(HO.gt===4?1.15:1):(cap<q.v-.3?7.5:HO.gt===0?3.4:2.7)*d.stop;q.v+=clamp(vt-q.v,-a*dt,a*dt);}
+  if(!HO.ja){const up=vt>q.v,a=up?(q.v<1?1.7:2.9)*d.acc*(HO.gt===4?1.15:1):(HO.halt?8.6:cap<q.v-.3?7.5:HO.gt===0?3.4:2.7)*(HO.halt?Math.max(.9,d.stop):d.stop);q.v+=clamp(vt-q.v,-a*dt,a*dt);}
   const gi=cam?(v=>v<.12&&!HO.gt?0:v<3.3?1:v<9.8?2:v<13.1?3:4)(Math.abs(q.v)/(HO.gt>1||Math.abs(q.v)>2?d.top*H.scale*Math.max(.55,slow):1)):Math.abs(q.v)<.12&&!HO.gt?0:Math.abs(q.v)/(d.top*H.scale)<2.35?1:q.v/(d.top*H.scale)<4.75?2:q.v/(d.top*H.scale)<8.3?3:4;q.gi=gi;
   /* steering: on the spot when standing, wide at a gallop */
   const steer=setR?0:clamp(inp+(assist&&!(inp&&Math.sign(inp)===Math.sign(assist))?assist:0),-1,1),rate=Math.min(1.75,4.7*d.turn/Math.max(1.6,Math.abs(q.v)))*(Math.abs(q.v)<.4?.72:1)*(HO.ja?.25:1);q.st+=(steer-q.st)*Math.min(1,dt*(steer?5:6.5));q.yaw-=q.st*rate*dt*(q.v<-.1?-1:1)*(HO.esc!==undefined?0:1);q.spin=HO.esc!==undefined||Math.abs(q.v)<.3&&Math.abs(q.st)>.15?1:0;
@@ -304,25 +311,25 @@ function horseRide(q,dt,live){const d=q.d,H=q.H,K=live&&!phoneOpen&&!HO.off?keys
 
 /* ================= you, up there ================= */
 function horseFists(c){const id=c.kit.look[3];let h=c.hfist;if(!h){h=c.hfist={id:-1,m:[0,1].map(()=>{const m=new THREE.Mesh(skFist(id),skFurn);m.frustumCulled=false;m.castShadow=true;c.g.add(m);return m;})};}if(h.id!==id){h.id=id;for(const m of h.m)m.geometry=skFist(id);}return h.m;}
-function horseGearOff(c){if(c.hfist){for(const m of c.hfist.m)c.g.remove(m);c.hfist=null;}const y=c.g.rotation.y;c.g.rotation.set(0,y,0);}
+function horseGearOff(c){if(c.rhat){hwHatOff(c);c.head.remove(c.rhat);c.rhat=null;if(c.helmet)c.helmet.visible=true;}if(c.hfist){for(const m of c.hfist.m)c.g.remove(m);c.hfist=null;}const y=c.g.rotation.y;c.g.rotation.set(0,y,0);}
 /* sit somebody in the saddle. Everything's in the horse's space, scaled up to the world. hands comes back in the horse's own */
 const _hh=[[0,0,0],[0,0,0]];
 /* a quick tap counts, however few frames there are */
-addEventListener('keydown',e=>{if(HO.me<0||e.repeat||!started||paused||boardOpen||phoneOpen||e.target&&e.target.tagName==='INPUT')return;const k=gameKey(e);if(k==='w'||k==='arrowup')HO.tw=1;if(k==='s'||k==='arrowdown')HO.ts=1;if(k===' ')HO.tj=1;});
+addEventListener('keydown',e=>{if(HO.me<0||e.repeat||!started||paused||boardOpen||phoneOpen||e.target&&e.target.tagName==='INPUT')return;const k=gameKey(e);if(k==='w'||k==='arrowup')HO.tw=1;if(k==='s'||k==='arrowdown'){HO.ts=1;const n=performance.now(),q=HSS[HO.me];/* twice, quickly: stop, now */if(n-(HO.sAt||0)<330&&q.v>1.1&&!HO.ja&&!HO.halt){HO.halt=1;HO.gt=0;HO.jq=0;q.hdT=1;const v=horseVoice(q,'horse-snort');if(v)sfx(v,.8);}HO.sAt=n;}if(k===' ')HO.tj=1;});
 function riderPose(c,q,wave){const H=q.H,o=H.o,sc=H.scale,F=c.fp?1:0,g=o.g,ph=o.ph*6.28319,mv=clamp(o.v/1.5,0,1),jw=o.jw,cam=!!H.rig.cam,sw=H.sway||0,tr=clamp(1-Math.abs(g-2),0,1)*(cam?.25:1),cn=clamp(g-2,0,1)*clamp(5-g,0,1),gl=clamp(g-3,0,1),st=q.st||0,B=H.B.o;
   c.onFoot=true;c.tm=undefined;
   /* rising to the trot, going with the canter, up off the saddle in a gallop and over a fence */
   const rise=tr*mv*(.045-.055*Math.cos(ph))*(F?.45:1.25),two=Math.max(gl*.75,jw),bt=(H.bob||0)*(F?.75:.94),pit=H.pit||0,zs=-.075*B.len;
   const hy=(H.seat+bt+zs*-Math.sin(pit)*.9)*sc+.085+Math.max(0,rise)+two*(F?.05:.12),hz=(zs)*sc+two*.05-Math.max(0,rise)*.4+(F?.12:0),lean=F?-.02+gl*.10+jw*.08:lerp(.03,.06,mv)+tr*.10+cn*.05*Math.sin(ph+1)+gl*.50+jw*.62;   /* your own trunk stays back out of your way */
-  courierTrunk(c,(q.roll||0)*-.12-sw*(H.seat-H.J.body[1])*sc*(F?.5:1),hy,hz,lean+(F?0:pit*.35),-st*.14,(q.roll||0)*.35-sw*.45,-st*.06,(q.roll||0)*.5+sw*.8);
+  const pl=q.pull||0;courierTrunk(c,(q.roll||0)*-.12-sw*(H.seat-H.J.body[1])*sc*(F?.5:1),hy,hz,lean+(F?0:pit*.35)-pl*(F?.03:.20),-st*.14,(q.roll||0)*.35-sw*.45,-st*.06,(q.roll||0)*.5+sw*.8);
   const P1=c.pole||(c.pole=_V(0,0,0)),nod=(H.b.neck1.rotation.x-(o.neck||0)*.46)*.10,fists=horseFists(c);
-  for(const i of[0,1]){const s=i?1:-1,up=wave&&!i,hx=s*((F?.128:.105)+.02*Math.abs(st)),hh=H.seat+(F?.335:.235)+bt*.8+two*.02-jw*.03+(s*st>0?.02:0),hzz=-(F?.58:.40)*B.len-two*(F?.05:.10)-jw*.16-nod+(s*st>0?.05*Math.abs(st):0);c.wr[i].set(hx*sc,hh*sc,hzz*sc);_hh[i][0]=hx;_hh[i][1]=hh+.0;_hh[i][2]=hzz-.055/sc;
+  for(const i of[0,1]){const s=i?1:-1,up=wave&&!i,hx=s*((F?.128:.105)+.02*Math.abs(st)),hh=H.seat+(F?.335:.235)+bt*.8+two*.02-jw*.03+(s*st>0?.02:0)+pl*(F?.045:.075),hzz=pl*(F?.20:.25)-(F?.58:.40)*B.len-two*(F?.05:.10)-jw*.16-nod+(s*st>0?.05*Math.abs(st):0);c.wr[i].set(hx*sc,hh*sc,hzz*sc);_hh[i][0]=hx;_hh[i][1]=hh+.0;_hh[i][2]=hzz-.055/sc;
     if(up){c.wr[0].set(-.52+.07*Math.sin(FX.time.value*9),hy+.78,hz-.16);}
     P1.set(s*(F?.55:.42),-.85,.45);const e=bend(c.sho[i],c.wr[i],ARM[0]*(F?1.30:1.08),ARM[1]*(F?1.30:1.08),P1,c.j);c.mitt[i].visible=up;fists[i].visible=!up;courierArm(c,i,e);
     if(!up){const f=fists[i];_sv1.subVectors(c.wr[i],e).normalize();_sv2.set(s*.12,-.95,-.20).normalize();_sZ.copy(_sv1).multiplyScalar(-1);_sX.crossVectors(_sv3.copy(_sv2).multiplyScalar(-1),_sZ).normalize();_sv3.crossVectors(_sZ,_sX);_sM.makeBasis(_sX,_sv3,_sZ);f.position.copy(c.wr[i]).addScaledVector(_sv1,.085);f.quaternion.setFromRotationMatrix(_sM);f.scale.set(s,1,1);_hh[i][0]=f.position.x/sc;_hh[i][1]=(f.position.y-.01)/sc;_hh[i][2]=f.position.z/sc-.02;}
     c.an[i].set(s*(B.iron+.012)*sc,(B.stirrup+bt*.55)*sc+.118,(-.150*B.len+two*.03+Math.sin(ph*2)*.008*tr)*sc);c.boot[i].rotation.set(.16,-s*.20,0,'YXZ');}
   c.skA=2;courierLegs(c,.62);
-  if(c.head){c.helmet.visible=true;c.face.visible=!!c.kit.open;c.head.rotation.set(lean*.55-.04,-st*.32+(q.rlook||0)*.8,0);}
+  if(c.head){c.helmet.visible=true;c.face.visible=!!c.kit.open;if(!H.rig.cam)hwHat(c,q);c.head.rotation.set(lean*.55-.04,-st*.32+(q.rlook||0)*.8,0);}
   return hy;}
 function horseEye(q){/* your eyes: most of the bounce is taken out, and nearly all of the tipping */const H=q.H,sc=H.scale;const e=H.seat*sc+.80,b=(H.bob||0)*sc*.42*VIEWK.k;HO.cy=HO.cy?lerp(HO.cy,q.by,1-Math.exp(-(HO.dt||.016)*(HO.ja?18:11))):q.by;return HO.cy+e+b;}
 
@@ -368,7 +375,7 @@ function horseTouch(q,T,u,s,A){const H=q.H;if(!H||q.rider||q.mode==='me')return 
   if(A.o){const lz=(A.x-q.x)*Math.sin(q.yaw)+(A.z-q.z)*Math.cos(q.yaw);const lx=(A.x-q.x)*Math.cos(q.yaw)-(A.z-q.z)*Math.sin(q.yaw);if(A.face===undefined)A.face=Math.abs(lx)<.58&&lz<-(B.o.camel?1.5:.9)*H.scale*B.o.len;}
   const L=q.fd?B.touch.nose:A.face?B.touch.face:B.touch.neck,k=Math.min(L.length-1.001,u*(L.length-1)),i=Math.max(0,Math.floor(k)),f=clamp(k-i,0,1),side=L===B.touch.neck?s:1,at=(o,P_,N)=>{P_.set(o.p[0]*side,o.p[1],o.p[2]).applyMatrix4(H.b[o.b].matrixWorld);N.set(o.n[0]*side,o.n[1],o.n[2]).transformDirection(H.b[o.b].matrixWorld);};
   if(A.o)H.g.updateMatrixWorld(true);at(L[i],T.p,T.n);if(L[i+1]){at(L[i+1],_hTq,_hTn);T.p.lerp(_hTq,f);T.n.lerp(_hTn,f).normalize();}if(q.fd){T.p.y-=.015;T.n.set(0,-1,0);}}
-const HBOOK=['The bay horse','The dapple grey','The chestnut','The piebald cob','The Highland pony','The steady Haflinger','The golden Haflinger','The round Haflinger','The small Haflinger','The pale one by the yurt','The grey one by the yurt','The red one by the yurt','The patched one by the yurt','The cream one by the yurt','The pale camel','The sandy camel','The dark camel','The red camel'],HLINES=['Leans into your hand and breathes out','Snuffles your sleeve for a carrot','Ears forward. You\'re all right, you are','Warm, and smells of hay and Sunday mornings','Rests a chin on your shoulder. It weighs more than you\'d think','Lower lip gone slack. That\'s the spot','Blows down your collar, to see what you\'re made of'];
+const HBOOK=['The bay horse','The dapple grey','The chestnut','The piebald cob','The Highland pony','The steady Haflinger','The golden Haflinger','The round Haflinger','The small Haflinger','The pale one by the yurt','The grey one by the yurt','The red one by the yurt','The patched one by the yurt','The cream one by the yurt','The pale camel','The sandy camel','The dark camel','The red camel','The palomino by the yurt','The black one by the yurt'],HLINES=['Leans into your hand and breathes out','Snuffles your sleeve for a carrot','Ears forward. You\'re all right, you are','Warm, and smells of hay and Sunday mornings','Rests a chin on your shoulder. It weighs more than you\'d think','Lower lip gone slack. That\'s the spot','Blows down your collar, to see what you\'re made of'];
 const HCLINES=['Shuts one set of eyelashes, then the other','Hums. It may be a tune','Looks over your head at something much more interesting','Lets go a long sigh that smells of old hay','Softer than it looks. Nobody mention it','Chews to the left, chews to the right, considers you'];
 for(const q of HSS){const own=[q.d.keen?['Can\'t stand still, but would like you to carry on','One eye on the track the whole time']:q.d.easy?['Asleep. Definitely asleep. Still enjoying it','Shifts a hoof the size of a dinner plate, very politely']:q.d.snack?['Goes straight for your pocket','Has already checked whether you shut the gate']:q.d.proud?['Allows it. Holds still for the other side as well','Knows exactly which side the light is better']:['Eyes half shut. Could do this all day','Nods, as if you\'d said something sensible']].flat(),L=q.d.kind==='camel'?HCLINES:own.concat(HLINES),bite=q.d.kind==='camel'?' a date':' a carrot';
   petAdd({get name(){return horseName(q.i);},get verb(){return(HO.carrots>0?'Give '+horseName(q.i)+bite:'Stroke '+horseName(q.i));},book:HBOOK[q.i],r:1.35,len:4.6,gap:.60,at:()=>q.H&&q.H.in&&q.mode!=='me'&&!q.rider&&HO.me<0?horseHead(q):null,ok:()=>!horseSide(q),busy:()=>q.munch>1.5,
@@ -409,7 +416,7 @@ function updateHorses(dt,live){if(!HSL.length)return;const c=camera.getWorldPosi
   /* a horse is a solid thing to walk into */
   if(P.foot&&!P.inside&&HO.me<0&&!CINE.sit&&!PACT.o&&!(HO.from))for(const q of HSS){if(!q.S.on||!q.H)continue;const dx=FT.x-q.x,dz=FT.z-q.z;if(q.mode==='stall'||dx*dx+dz*dz>4||Math.abs((FT.y||0)-q.y)>1.6)continue;const c=Math.cos(q.yaw),s=Math.sin(q.yaw),lx=dx*c-dz*s,lz=dx*s+dz*c,l=q.H.B.o.len,pz=clamp(lz,-(q.d.kind==='camel'?1.12:.85)*l,.70*l),ex=lx,ez=lz-pz,d=Math.hypot(ex,ez),R=.62*q.H.scale;if(d<R&&d>.001){const k=(R-d)/d;FT.x+=(ex*c+ez*s)*k;FT.z+=(-ex*s+ez*c)*k;}}
   if(HO.me>=0&&live&&dt>0){const q=HSS[HO.me];/* the mouse turned FT: take that as looking about */
-    const dy=FT.yaw-HO.sy,dp=FT.pitch-HO.sp;if(dy||dp){HO.look=clamp(HO.look+dy,-2.5,2.5);HO.lookP=clamp(HO.lookP+dp,-1.0,.8);HO.lookT=.9;}if(!W.lookLock&&(HO.lookT-=dt)<0){const f=Math.exp(-dt*3);HO.look*=f;HO.lookP*=f;}
+    const dy=FT.yaw-HO.sy,dp=FT.pitch-HO.sp;if(dy||dp){/* as far round as a neck goes, and the further round the less far down: over your shoulder there's only the inside of your own collar */const T3=V3.mt;HO.look=T3?HO.look+dy:clamp(HO.look+dy,-1.62,1.62);HO.lookP=clamp(HO.lookP+dp,T3?-.9:lerp(-.92,-.38,smooth(.55,1.35,Math.abs(HO.look))),.8);HO.lookT=T3?2.2:.9;}if(!W.lookLock&&(HO.lookT-=dt)<0){const f=Math.exp(-dt*3);if(V3.mt)HO.look=Math.atan2(Math.sin(HO.look),Math.cos(HO.look));else HO.look=clamp(HO.look,-1.62,1.62);HO.look*=f;HO.lookP*=f;}
     const n=Math.max(1,Math.ceil(dt/.026));for(let i=0;i<n&&HO.me>=0;i++)horseRide(q,dt/n,live);}
   for(const q of HSS){if(!q.S.on||!q.H)continue;const H=q.H,D=Math.hypot(q.x-cx,q.z-cz),show=D<330;if(!show){if(H.in){scene.remove(H.g);H.in=false;}if(q.mode==='out'||q.mode==='home')horseIdle(q,dt,folk);if(q.v){q.x-=Math.sin(q.yaw)*q.v*dt;q.z-=Math.cos(q.yaw)*q.v*dt;}continue;}if(!H.in){scene.add(H.g);H.in=true;q.gyT=undefined;}
     const me=q.mode==='me',mate=q.mode==='mate';
@@ -423,13 +430,12 @@ function updateHorses(dt,live){if(!HSL.length)return;const c=camera.getWorldPosi
     if(me)continue;
     if(q.rider&&q.rider.walk){const w=q.rider.walk;H.g.updateMatrixWorld(true);riderPose(w,q,q.rider.wv>0);w.g.position.set(q.x,q.by,q.z);w.g.rotation.set(0,q.yaw,0);w.g.visible=true;w.g.scale.setScalar(1);q.rider.fx=q.x;q.rider.fz=q.z;q.rider.fy=q.by;q.rider.fyaw=q.yaw;if(D<60)horseReinTo(H,_hh,.035);}
     else if(H.rein.m.visible){const s=H.seat;horseReinTo(H,[[-.05,s+(H.rig.cam?.09:.05),(H.rig.cam?-.36:-.44)*H.B.o.len],[.05,s+(H.rig.cam?.09:.05),(H.rig.cam?-.36:-.44)*H.B.o.len]],.10,.02);}}
-  if(HO.me>=0&&MYSELF){const q=HSS[HO.me],H=q.H,w=MYSELF.walk;w.sit=w.lie=0;H.g.updateMatrixWorld(true);riderPose(w,q,COOP.waveT>0);w.g.position.set(q.x,q.by,q.z);w.g.rotation.set(0,q.yaw,0);w.g.visible=true;horseReinTo(H,_hh,.035);
+  if(HO.me>=0&&MYSELF){const q=HSS[HO.me],H=q.H,w=MYSELF.walk;w.sit=w.lie=0;if(w===V3.me)w.g.scale.setScalar(1);H.g.updateMatrixWorld(true);riderPose(w,q,COOP.waveT>0);w.g.position.set(q.x,q.by,q.z);w.g.rotation.set(0,q.yaw,0);w.g.visible=true;horseReinTo(H,_hh,.035);
     const ey=horseEye(q),sc=H.scale,fw=-.02+.10*clamp(q.g-3,0,1)+(HO.ja?.08*Math.sin(Math.PI*HO.ja):0),ex=q.x-Math.sin(q.yaw)*fw,ez=q.z-Math.cos(q.yaw)*fw;let k=1;rig.position.set(ex,ey,ez);let yaw=q.yaw,lp=HO.lookP,ly=HO.look;
     if(HO.from){k=smooth(0,.85,HO.t);const f=HO.from;rig.position.set(lerp(f[0],ex,k),lerp(f[1],ey,k)+.22*Math.sin(Math.PI*k),lerp(f[2],ez,k));ly=lerp(f[3],ly,k);lp=lerp(f[4],lp,k);if(k>=1)HO.from=null;}
     rig.rotation.y=yaw;leanG.rotation.x=(H.pit||0)*.16+(q.pitch||0)*.25;leanG.rotation.z=((q.roll||0)+(H.sway||0)*.6)*(W.horizon?0:.45);head.rotation.set(clamp(-.165+lp,-1.25,1),ly,0);camera.fov+=clamp((q.v-5)/9,0,1)*6;camera.updateProjectionMatrix();
     FT.x=q.x;FT.z=q.z;FT.y=q.y;FT.yaw=HO.sy=q.yaw;FT.pitch=HO.sp=0;FT.hop=0;HO.fx=q.x;HO.fz=q.z;
-    /* a torch on your helmet after dark */
-    if(FX.night.value>.05){hl.intensity=.62*FX.night.value;hl.distance=70;hl.angle=.55;hl.position.set(0,.25,-.3);hlT.position.set(0,-2.6,-12);HO.lamp=true;}else if(HO.lamp)horseLampOff();}
+    /* no lamp of its own: it hung from your eyes, and lit a bright round patch wherever you looked. litHere (js/wear.js) sees to you, and the moon to the rest */if(HO.lamp)horseLampOff();}
   else if(HO.lamp)horseLampOff();
   horseClods(dt);if(typeof updateHrun==='function')updateHrun(dt,live);}
 function horseLampOff(){HO.lamp=false;hl.angle=.38;hl.position.set(0,-.8,-1);hlT.position.set(0,-1.6,-40);}

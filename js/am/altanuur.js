@@ -30,7 +30,7 @@ function alLand(x,z){
   /* the ridge with the pass in it */
   {const q=x-alPassX(z),A=Math.abs(q);if(A<1500){const gap=smooth(350,2300,Math.abs(z-ALPASS.z)),H=lerp(180,430,gap)+150*(ridges(x/1500+3,z/1500)-.45)*gap;h+=H*Math.pow(smooth(1500,60,A),1.35)+34*(ridges(x/330,z/330+4)-.42)*smooth(700,200,A)*smooth(60,260,Math.abs(z-ALPASS.z));}}
   /* snow peaks, far off to the north */
-  {const m=smooth(-35600,-39300,z+gnoise(x/1900,4.5)*620);if(m>0){const wx=x+gnoise(x/2300,z/2300)*500,wz=z+gnoise(x/2300+40,z/2300)*500;h+=m*(260+1650*ridges(wx/4100+1.7,wz/4100+5.2)*(.75+.4*gnoise(x/7000,2.5)))+m*(ridges(x/520,z/520+5)-.45)*70;}}
+  {const m=smooth(-35600,-39300,z+gnoise(x/1900,4.5)*620);if(m>0){const wx=x+gnoise(x/2300,z/2300)*500,wz=z+gnoise(x/2300+40,z/2300)*500;/* old mountains, worn down: the ridges are the same ones, looked at from four places at once, so there's no edge left on them to cut yourself on */const R=(a,b)=>ridges((wx+a)/4100+1.7,(wz+b)/4100+5.2),q=150,rr=(R(q,q*.4)+R(-q*.4,q)+R(-q,-q*.4)+R(q*.4,-q))/4;h+=m*(260+1560*rr*(.75+.4*gnoise(x/7000,2.5)))+m*(ridges(x/760,z/760+5)-.45)*46;}}
   return h;}
 
 /* ---- lines of water, kept in Tortanya's index (ttLine in tortanya.js): the river's middle, and the threads it's plaited from ---- */

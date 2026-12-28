@@ -306,9 +306,9 @@ function updateSki(dt,live){
   skiMates(dt,live);
   if(SK.held&&P.foot&&MYSELF){
     /* the mouse turned FT: take that as looking about */
-    if(!SK.lift){const dy=FT.yaw-SK.sy,dp=FT.pitch-SK.sp;if(dy||dp){SK.look=clamp(SK.look+dy,-1.72,1.72);SK.lookP=clamp(SK.lookP+dp,-.8,.7);SK.lookT=.7;}if(!W.lookLock&&(SK.lookT-=dt)<0){const f=Math.exp(-dt*4);SK.look*=f;SK.lookP*=f;}}
+    if(!SK.lift){const dy=FT.yaw-SK.sy,dp=FT.pitch-SK.sp;if(dy||dp){SK.look=V3.mt?Math.atan2(Math.sin(SK.look+dy),Math.cos(SK.look+dy)):clamp(SK.look+dy,-1.72,1.72);SK.lookP=clamp(SK.lookP+dp,-.8,.7);SK.lookT=.7;}if(!W.lookLock&&(SK.lookT-=dt)<0){const f=Math.exp(-dt*4);SK.look*=f;SK.lookP*=f;}}
     if(SK.lift)liftRide(dt,live);else if(live&&dt>0){const n=Math.max(1,Math.ceil(dt/.0175));for(let i=0;i<n&&SK.on;i++)skiStep(dt/n,live);}
-    const w=MYSELF.walk,L=SK.lift;
+    const w=MYSELF.walk,L=SK.lift;if(w===V3.me)w.g.scale.setScalar(1);
     if(SK.held){const kind=SK.on?SK.kit:-1;
       if(L&&L.stage==='ride'&&L.s){const s=L.s;/* as far round as a neck goes */FT.yaw=s.yaw+clamp(Math.atan2(Math.sin(FT.yaw-s.yaw),Math.cos(FT.yaw-s.yaw)),-1.72,1.72);w.sit=w.lie=0;skiSitPose(w,kind);w.g.position.set(s.sx,s.sy+.01,s.sz);w.g.rotation.set(0,s.yaw,0);rig.position.set(s.sx-Math.sin(s.yaw)*.10,s.sy+1.17,s.sz-Math.cos(s.yaw)*.10);const e=Math.min(1,L.t*2);if(e<1)rig.position.y+=.25*(1-e);SK.sy=FT.yaw;SK.sp=FT.pitch;}
       else{const roll=SK.lean+(SK.air?0:SK.cross*.35)*(1-Math.min(1,SK.v/9)*.6);

@@ -1,7 +1,7 @@
 /* ---------- seeing yourself from behind: V, on foot or on the bike ----------
    The game goes on being played from your own eyes: every frame rig is put there first, and only at the very end, when
    everything that wants to know where your eyes are has asked, is it pulled back over your shoulder. So anything that
-   moves your eyes somewhere of its own (a seat, skis, a ride, a laptop, a workbench) simply wins, and you're back in
+   moves your eyes somewhere of its own (a seat, a ride, a laptop, a workbench) simply wins, and you're back in
    first person until it lets go.
    MYSELF.walk is swapped for a whole figure, head and all, while it lasts, so that whatever hangs parcels, lanterns
    and backpacks on you hangs them on that. On the bike it's the one you see parked, with somebody on it (V3.seat).
@@ -15,7 +15,7 @@ function v3Swap(on){const M=MYSELF;if(!M)return;
   else if(V3.me&&M.walk===V3.me){M.walk=V3.fp;V3.me.g.visible=false;V3.fp.tm=undefined;V3.fp.sit=V3.fp.lie=0;}}
 /* the clothes you see from inside belong to the other one */
 {const f=dressMyself;dressMyself=function(){const was=V3.me&&MYSELF&&MYSELF.walk===V3.me;if(was)v3Swap(false);f();if(was)v3Swap(true);};}
-{const f=updateMyself;updateMyself=function(dt){v3Swap(V3.ok&&V3.k>.02);f(dt);const c=V3.me;if(!c||!MYSELF||MYSELF.walk!==c)return;
+{const f=updateMyself;updateMyself=function(dt){v3Swap(!!V3.mt||V3.ok&&V3.k>.02);f(dt);const c=V3.me;if(!c||!MYSELF||MYSELF.walk!==c)return;
   /* you face the way you're going, and stay facing it when you stop, so you can walk the camera round and look */
   const dx=FT.x-V3.x,dz=FT.z-V3.z,d=Math.hypot(dx,dz);V3.x=FT.x;V3.z=FT.z;
   if((MYSELF.amp||0)>.12&&d>.002&&d<1)V3.want=Math.atan2(-dx,-dz);else if(P.job&&P.job.at==='hand')V3.want=FT.yaw;
@@ -39,8 +39,21 @@ function v3Room(x,y,z,fx,fy,fz,max){const B=HM.cur,S=B?null:P.inside,fl=FT.y||0;
     if(S){if(Y>fl+2.6||shellAt(X,Z)!==S)break;continue;}
     if(shellAt(X,Z)||v3Wall(X,Z,Y))break;}
   return r-.1;}
+/* ---- on a horse, on skis, in a boat: whatever's carrying you has put your eyes and your body where they belong; the camera only hangs back from there.
+   V3.mt: 'horse', 'ski' or 'boat' while it does */
+V3.mt='';V3.mk=0;
+const v3What=()=>!P.foot||!started||P.inside||CAM.on||CAM.self||HOLD.on||NPAD.on||LT.on||zoomHeld||FNT.on||snek.on||PACT.o||CINE.sit||DMR.on||SHF.work?'':HO.me>=0?HO.from?'':'horse':SK.held&&SK.kit>=0?'ski':TKV.on&&TKV.on.k==='b'&&!TKV.on.b.cap&&TKV.on.t>1?'boat':'';
+function v3Mount(dt){const m=v3What(),on=!!m&&V3.on;
+  if(!on&&V3.mk<=0||!m){if(V3.mt){V3.mt='';V3.mk=0;V3.md=0;V3.mg=null;if(V3.me)V3.me.g.scale.setScalar(cbTall(LOOK));}return false;}
+  if(!V3.mt){V3.mt=m;V3.mcy=rig.rotation.y+head.rotation.y;V3.md=0;return true;}      /* a moment for the whole figure to take its place */
+  V3.mt=m;V3.mk=clamp(V3.mk+(on?1:-1)*dt*3.5,0,1);if(!MYSELF||MYSELF.walk!==V3.me)return true;
+  const k=smooth(0,1,V3.mk),want=rig.rotation.y+head.rotation.y,v=m==='horse'?Math.abs(HSS[HO.me].v):m==='ski'?SK.v:3,big=m==='horse'?4.0:m==='ski'?3.6:4.4,max=big+clamp(v/16,0,1)*1.1,dy=Math.atan2(Math.sin(want-V3.mcy),Math.cos(want-V3.mcy));
+  V3.mcy+=dy*Math.min(1,dt*(Math.abs(head.rotation.y)>.03?13:6));const pt=clamp(head.rotation.x-(m==='boat'?.10:.03),-.95,.35),cp=Math.cos(pt),fx=-Math.sin(V3.mcy)*cp,fy=Math.sin(pt),fz=-Math.cos(V3.mcy)*cp,X=rig.position.x,Y=rig.position.y+(m==='boat'?.25:.10),Z=rig.position.z,fl=m==='boat'?TKV.on.b.y-.1:undefined;
+  let r=.6;for(;r<max;r+=.15){const x=X-fx*r,y=Y-fy*r,z=Z-fz*r;if(y<Math.max(surfaceH(x,z,Y),fl??-1e9)+.35||v3Wall(x,z,y))break;}r=Math.max(.6,r-.15);
+  V3.md=r<V3.md?r:lerp(V3.md,r,Math.min(1,dt*5));const d=V3.md*k,H0=rig.position.y;rig.position.set(X-fx*d,lerp(H0,Y,k)-fy*d,Z-fz*d);rig.rotation.y=V3.mcy;leanG.rotation.set(0,0,0);head.rotation.set(pt,0,0);V3.me.g.visible=d>.7&&(m!=='boat'||!TKV.on.b.cap);return true;}
 function v3Eye(dt){const M=MYSELF;
   /* your eyes are where they always are on foot, or something else is using them */
+  if(v3Mount(dt))return;
   V3.ok=v3Can()&&!paused?Math.hypot(rig.position.x-FT.x,rig.position.z-FT.z)<.12&&Math.abs(rig.position.y-(FT.y||0)-(FT.hop||0)-1.65)<.25:V3.ok&&v3Can();
   if(!V3.ok)V3.k=0;else V3.k=clamp(V3.k+(V3.on?1:-1)*dt*4.5,0,1);
   if(V3.k<=0||!V3.me||!M||M.walk!==V3.me){V3.d=0;if(M&&V3.me&&M.walk===V3.me&&!V3.ok)V3.me.g.visible=false;return;}
@@ -71,5 +84,5 @@ function v3Ride(dt){const pk=OWNBIKE&&OWNBIKE.pk,menu=v3Menu(),can=menu||v3CanRi
   rig.position.set(lerp(rig.position.x,P.pos.x-fx*d,k)+Math.cos(V3.cy)*sx,lerp(rig.position.y,y-fy*d,k)-(menu?.42:0),lerp(rig.position.z,P.pos.z-fz*d,k)-Math.sin(V3.cy)*sx);rig.rotation.y=V3.cy;leanG.rotation.set(0,0,0);head.rotation.set(pt,0,0);}
 {const f=v3Eye;v3Eye=function(dt){f(dt);v3Ride(dt);};}
 addEventListener('keydown',e=>{if(e.repeat||!started||paused||boardOpen||phoneOpen||e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;if(gameKey(e)!=='v'||CLUB.dance||CAM.on)return;
-  if(!(P.foot?v3Can():v3CanRide())){toast('Not from here','V is for when you\'re walking or riding');return;}
+  if(!(P.foot?v3Can()||v3What():v3CanRide())){toast('Not from here','V is for when you\'re walking, riding, skiing or in a boat');return;}
   V3.on=!V3.on;try{localStorage.setItem('lm-third',V3.on?'1':'0');}catch(_){}});
