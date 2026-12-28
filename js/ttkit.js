@@ -12,4 +12,4 @@ const THFLEET=[
 /* 1 pearl, 2 metal flake, as in nvkit.js */
 const THCOLS=[['Halumeca clay',0xb8562c],['Market teal',0x1f8a84],['Weaver\'s gold',0xe0a024],['Indigo cloth',0x2f3f92],['Dust',0xc9a678],['Leaf',0x6f9a3a],['Copper pot',0xb06a38,2]];
 /* tank stickers, for the end of DMSTICK (dmextras.js). Drawn in ttgarage.js */
-const THSTICKS=[['Giraffe','Sees further than you do',12,'tt'],['Round hut','Home, or somebody\'s',12,'tt'],['Hippo','Has right of way',12,'tt']];
+const THSTICKS=[['Giraffe','Sees further than you do',12,'tt'],['Round hut','Home, or somebody\'s',12,'tt'],['Hippo','Has right of way',12,'tt'],['The Old Man','You\'ve seen all of Tamarrakh. He\'d nod, if he did',0,'keep'],['The Halm','You\'ve seen all of Isenhalm. Both sides of the snow',0,'keep']];

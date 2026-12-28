@@ -15,3 +15,5 @@ tmP(e, s) in kilometres from the north west corner; TMFINDS has them all. TMNEXT
 
 ## Co-op
 TM in the message: tent x, z, yaw, what's in it, y, then up to four cairns packed as one number each. The save is lm-tam. The plane's message carries the route (PLKEYS: only add at the end).
+
+js/tmcamp.js now serves Isenhalm as well (docs/ISENHALM.md): the desert's own bits are in TMXT. Keepsakes for both are in js/tmkeep.js.

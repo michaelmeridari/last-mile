@@ -116,7 +116,7 @@ function updateLands(now){ODD.k++;const x=bodyX(),z=bodyZ(),t0=performance.now()
   if(t0>LWT.scan){LWT.scan=t0+300;
     for(const k in LANDS){const L=LANDS[k];if(L.on&&L.ran)continue;const d=landDist(L,x,z);
       if(!L.txt&&L.files.length&&(d<LAND_FETCH||[...COOP.mates.values()].some(m=>landDist(L,m.x,m.z)<LAND_NEAR)))landFetch(L);if(d<LAND_NEAR)L.on=true;}
-    LREADY.length=0;for(const s of LSTEP)if((!s.far||landDist(LANDS[s.far],x,z)<LAND_FAR)&&(!s.land||LANDS[s.land].on&&LANDS[s.land].ran)&&(s.x===undefined||Math.abs(s.x-x)<s.r&&Math.abs(s.z-z)<s.r||FRONT.wide&&(!s.land||s.land==='norvale')))LREADY.push(s);
+    LREADY.length=0;for(const s of LSTEP)if((!s.far||landDist(LANDS[s.far],x,z)<(LANDS[s.far].secret?12000:LAND_FAR))&&(!s.land||LANDS[s.land].on&&LANDS[s.land].ran)&&(s.x===undefined||Math.abs(s.x-x)<s.r&&Math.abs(s.z-z)<s.r||FRONT.wide&&(!s.land||s.land==='norvale')))LREADY.push(s);
     /* what you'll come to first, first */const D=s=>s.x===undefined?0:Math.hypot(s.x-x,s.z-z);LREADY.sort((a,b)=>D(a)-D(b));}
   const miss=landMissing(x,z),far=LWT.jump&&started&&groundMissing(x,z);if(!miss&&!far)LWT.jump=false;
   if(started){if(LWT.jump&&!LWT.on)landCover(true);else if(LWT.on&&!miss&&!far)landCover(false);else if(miss&&!LWT.on&&!landReady(landOf(x,z)))landCover(true);}

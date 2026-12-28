@@ -120,11 +120,11 @@ tmLater(function*(){const q=TMSITES.ruin,b=new GB(),r=mulberry(1313),C=[0xc49a66
   const m=new THREE.Mesh(b.build(),yaM);m.position.set(q.x,q.y,q.z);m.castShadow=GFX.q>=1;m.receiveShadow=true;tmStat(m,q.x,q.z,3600);});
 
 /* ---- 11. every frame ---- */
-function updateTamarrakh(dt,live){const x=bodyX(),z=bodyZ(),here=tmIn(x,z),T=TMA;if(!here&&!T.on)return;
+function updateTamarrakh(dt,live){const x=bodyX(),z=bodyZ(),here=tmIn(x,z)||isIn(x,z),T=TMA;if(!here&&!T.on)return;
   if(here){W.rain=W.rainT=0;if(W.wxTimer<30)W.wxTimer=60;}
   for(const f of TMTICKS)f(dt,live);
   T.on=here;if((T.t-=dt)<0){T.t=.35;for(const s of TMSTAT)s.m.visible=Math.hypot(s.x-x,s.z-z)<s.far;
     const nb=here?0:3;      /* none at all: Maud can't reach you, and that's half of what it costs */if(T.net!==nb&&(here||T.net!==undefined)){T.net=nb;$('phNet').textContent=nb===3?'Aldmoor Mobile ▮▮▮':nb?'Aldmoor Mobile '+'▮▮▮'.slice(0,nb)+'▯▯▯'.slice(nb):'No signal';}if(!here)T.net=undefined;}
   if(!audio||!audio.ac||!audio.sfxBus)return;if(!T.n){T.n={wind:ambLoop('moor-wind'),blow:ambLoop('wind-loop'),pool:ambLoop('yu-spring-loop')||ambLoop('yu-spring')};for(const k in T.n)if(!T.n[k])delete T.n[k];}
-  const t=audio.ac.currentTime,d=FX.tmdust||0,q=(P.foot?1:.6*(1-clamp(P.v/24,0,1)))*(here&&live&&!W.mute?1:0)*(typeof plAboard==='function'&&plAboard()?.15:1)*(typeof TMC!=='undefined'&&TMC.inn?.45:1),g=surfaceH(x,z),hi=smooth(30,150,g);const v={wind:(.16+.30*hi)*(1-d),blow:.95*d+.10*hi,pool:.5*smooth(90,30,Math.hypot(x-TMEYE.x,z-TMEYE.z))};for(const k in T.n)T.n[k].g.gain.setTargetAtTime(v[k]*q,t,.6);}
-DMRD.near.push(()=>{const x=FT.x,z=FT.z;if(!tmIn(x,z))return null;for(const s of TMSPOT)if((s.ring||Math.abs(x-s.x)<10&&Math.abs(z-s.z)<10&&Math.hypot(x-s.x,z-s.z)<s.r)&&(!s.ring||Math.hypot(x-s.x,z-s.z)<90)&&(!s.on||s.on()))return[typeof s.p==='function'?s.p():s.p,s.f];return null;});
+  const t=audio.ac.currentTime,d=Math.max(FX.tmdust||0,FX.isbliz||0),q=(P.foot?1:.6*(1-clamp(P.v/24,0,1)))*(here&&live&&!W.mute?1:0)*(typeof plAboard==='function'&&plAboard()?.15:1)*(typeof TMC!=='undefined'&&TMC.inn||typeof ISC!=='undefined'&&ISC.den?.35:1),g=surfaceH(x,z),hi=smooth(30,150,g)+(isIn(x,z)?1.2*smooth(500,1400,g):0);const v={wind:(.16+.30*hi)*(1-d),blow:.95*d+.10*hi,pool:.5*smooth(90,30,Math.min(Math.hypot(x-TMEYE.x,z-TMEYE.z),20+Math.hypot(x-ISSITES.kettle.x,z-ISSITES.kettle.z)))};for(const k in T.n)T.n[k].g.gain.setTargetAtTime(v[k]*q,t,.6);}
+DMRD.near.push(()=>{const x=FT.x,z=FT.z;if(!tmIn(x,z)&&!isIn(x,z))return null;for(const s of TMSPOT)if((s.ring||Math.abs(x-s.x)<10&&Math.abs(z-s.z)<10&&Math.hypot(x-s.x,z-s.z)<s.r)&&(!s.ring||Math.hypot(x-s.x,z-s.z)<90)&&(!s.on||s.on()))return[typeof s.p==='function'?s.p():s.p,s.f];return null;});

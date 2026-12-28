@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['28 December','And they\'ve dug the other one out',"There's a second ticket on Pina's board now, for the far north. Same price, same ten minutes, and the flight home's still free. There's a mountain. Bring something warm, and come back with something in your pocket: they say everybody does, from either end."],
   ['28 December','Somebody found the runway',"Pina at Aeroporto Airone has started selling tickets for the far south. One way, £10,000, and the flight home's free. Nobody's drawn a map of it, and nobody who's been says the same thing twice. Take the bike, buy a tent, be civil to the camels."],
   ['28 December','Festamar and Lanshu, lighter on their feet',"Lanshu has four and a half thousand houses, and until this morning you were carrying every one of them, front and back. Now only the ones you're facing, and the far ones are sketches. The same goes for the park, and for every wood in the world."],
   ['28 December','Less of everything you can\'t see',"Until today the whole world was drawn at once, down to the door signs of petrol stations in other countries. It isn't any more. Things should move better, and trees get better looking one at a time as you come up to them."],

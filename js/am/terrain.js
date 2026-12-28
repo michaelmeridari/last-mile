@@ -283,6 +283,24 @@ vec3 tama(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.
   if(salt>.01){vec2 g=w/3.4+vn(w*.35)*.7,i=floor(g),p=fract(g);float m1=9.,m2=9.;for(int u=-1;u<=1;u++)for(int v=-1;v<=1;v++){vec2 k=vec2(float(u),float(v));float z=length(k+vec2(h21(i+k),h21(i+k+7.3))-p);if(z<m1){m2=m1;m1=z;}else if(z<m2)m2=z;}
     c=mix(c,o*(.93+.08*a)*(1.+.12*smoothstep(.09,.0,m2-m1)*smoothstep(1.2,.3,px)),salt);}
   return c;}
+/* Isenhalm (js/am/isenhalm.js): snow the wind's been at, blue ice, black sand, and rock wherever it's too steep for any of them */
+vec3 isen(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.45,.06,px),md=smoothstep(2.6,.4,px),ice=smoothstep(.12,.26,c.b-c.r),dk=smoothstep(.40,.24,c.b);
+  float a=vn(w*.019),b=vn(w*.13+3.),d=vn(w*.71+7.),e=vn(w*3.7),f=vn(w*11.);vec3 o=c;
+  /* ridges the wind's cut, long ways on to it, scooped on one side */
+  vec2 u=w*mat2(.91,-.41,.41,.91);float r1=vn(vec2(u.x*.11+d*.25,u.y*.95)),r2=vn(vec2(u.x*.55,u.y*3.6+e*.3)),fl=smoothstep(.30,.10,st);
+  vec3 s=o*(.955+.05*a+.05*(b-.5));s*=vec3(1.02,1.03,.975);s=mix(s,s*vec3(.83,.90,1.0),(smoothstep(.62,.36,r1)*.42*md+smoothstep(.58,.34,r2)*.22*nr)*fl);s*=1.+(f-.5)*.05*nr+smoothstep(.95,.995,h21(floor(w*75.)))*.16*smoothstep(.012,.004,px);
+  s*=1.+.10*smoothstep(.0,.10,st)*(N.x*.35+N.z*.9);s=mix(s,s*vec3(.86,.92,1.),smoothstep(.10,.26,st)*.5);
+  /* ice: cracks that go down a long way, and white where it's been scoured */
+  if(ice>.01){vec2 g=w/5.5+vn(w*.21)*.9,i=floor(g),p=fract(g);float m1=9.,m2=9.;for(int k=-1;k<=1;k++)for(int v=-1;v<=1;v++){vec2 q=vec2(float(k),float(v));float z=length(q+vec2(h21(i+q),h21(i+q+7.3))-p);if(z<m1){m2=m1;m1=z;}else if(z<m2)m2=z;}
+    float ck=smoothstep(.055,.0,m2-m1)*smoothstep(1.4,.3,px),v=vn(vec2((w.x+w.y)*.55,y*.16)),v2=vn(vec2((w.x-w.y)*1.9,y*.5));vec3 t=o*(.80+.26*b+.20*v);t=mix(t,vec3(.80,.90,.95),ck*.6);t=mix(t,vec3(.70,.80,.86),smoothstep(.52,.75,d*.5+a*.5)*.55*(1.-smoothstep(.2,.4,st)));
+    t=mix(t,t*vec3(.62,.80,.92),smoothstep(.55,.30,v2)*.6*smoothstep(.12,.35,st));t*=1.+(e-.5)*.12*nr;s=mix(s,t,ice);}
+  /* rock, dark and split up and down, with the snow lying along its ledges */
+  float tr=smoothstep(.215,.33,st+(b-.5)*.13+(d-.5)*.10)*(1.-ice*.85);
+  if(tr>.01){vec2 q=vec2(abs(N.x)>abs(N.z)?w.y:w.x,y);float l1=vn(vec2(q.x*.02+4.,(y+a*14.)*.075)),l2=vn(vec2(q.x*.10,(y+a*14.)*.42)),cr=vn(q*vec2(.30,.045)),fi=vn(q*vec2(1.5,.55));
+    vec3 r=mix(vec3(.155,.165,.185),vec3(.285,.275,.270),smoothstep(.25,.8,l1));r=mix(r,vec3(.33,.28,.235),smoothstep(.62,.8,vn(q*vec2(.05,.03)+9.))*.5);r*=(.62+.55*cr)*(.80+.40*fi*md+.20*(1.-md))*(1.+(f-.5)*.35*nr);
+    float lg=smoothstep(.58,.74,l2+(d-.5)*.35*md)*smoothstep(.72,.40,st);r=mix(r,s*.95,lg*.9);r=mix(r,vec3(.52,.60,.68),smoothstep(.70,.9,vn(q*vec2(.9,.12)+3.))*.28);s=mix(s,r,tr);}
+  s=mix(s,mix(o*(.7+.6*e*nr+.3*(1.-nr)),vec3(.62,.66,.72),smoothstep(.56,.74,vn(w*.42+2.)*.6+b*.4)*.75),dk);
+  return s;}
 /* the mouths of the nearest tunnels, so no ground comes through into them. A: middle of the box, half its length. B: direction, half width, height */
 bool inBore(vec3 p){for(int i=0;i<2;i++){vec3 d=p-uClipA[i].xyz;float f=dot(d.xz,uClipB[i].xy),l=abs(dot(d.xz,vec2(-uClipB[i].y,uClipB[i].x)));if(abs(f)<uClipA[i].w&&l<uClipB[i].z&&d.y-f*uClipS[i]>-.6&&d.y-f*uClipS[i]<uClipB[i].w)return true;}return false;}
 `;
@@ -301,7 +319,7 @@ vec3 crop(float k,out float rw){rw=0.;
 const GROUND_COLOR=`if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w))),tr=clamp((diffuseColor.g-diffuseColor.r-.045)/.6,0.,1.);diffuseColor.rgb=alpine(w,vWP.y+(vFw<-2.5?110.:0.),normalize(vNW),clamp(-vFw-(vFw<-2.5?3.:1.),0.,1.),smoothstep(1500.,2100.,distance(w,cameraPosition.xz)),px);
    /* a footpath: snow trodden grey, with the earth coming through and boot marks in it (trails.js puts how much in the red channel) */
    if(tr>0.){float a=vn(w*1.1),b=vn(w*4.7+3.),c=vn(w*13.),k=smoothstep(.30,.62,tr+(a-.5)*.30+(b-.5)*.22);vec3 t=mix(vec3(.50,.515,.55),vec3(.30,.27,.235),smoothstep(.50,.72,a*.6+vn(w*.31+9.)*.5)*(vFw<-2.5?.16:1.))*(.80+.22*b+.20*c);diffuseColor.rgb=mix(diffuseColor.rgb,t,k*.86);}}
- else if(vFw<-.1){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));float al=vWP.x>0.?smoothstep(-22100.,-23900.,vWP.z):0.;vec3 nw=normalize(vNW),g0=diffuseColor.rgb;diffuseColor.rgb=(vWP.z>40000.?tama(g0,w,vWP.y,nw,px):vWP.x>56700.?yunh(g0,w,vWP.y,nw,px,vFw):vWP.x>55500.?mix(alta(g0,w,vWP.y,nw,px),yunh(g0,w,vWP.y,nw,px,vFw),smoothstep(55500.,56700.,vWP.x)):vWP.x<0.?tort(g0,w,vWP.y,nw,px):al>.999?alta(g0,w,vWP.y,nw,px):al>.001?mix(dalm(g0,w,vWP.y,nw,px),alta(g0,w,vWP.y,nw,px),al):dalm(g0,w,vWP.y,nw,px))*(1.-uRain*.2);}
+ else if(vFw<-.1){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));float al=vWP.x>0.?smoothstep(-22100.,-23900.,vWP.z):0.;vec3 nw=normalize(vNW),g0=diffuseColor.rgb;diffuseColor.rgb=(vWP.z>40000.?tama(g0,w,vWP.y,nw,px):vWP.z<-70000.?isen(g0,w,vWP.y,nw,px):vWP.x>56700.?yunh(g0,w,vWP.y,nw,px,vFw):vWP.x>55500.?mix(alta(g0,w,vWP.y,nw,px),yunh(g0,w,vWP.y,nw,px,vFw),smoothstep(55500.,56700.,vWP.x)):vWP.x<0.?tort(g0,w,vWP.y,nw,px):al>.999?alta(g0,w,vWP.y,nw,px):al>.001?mix(dalm(g0,w,vWP.y,nw,px),alta(g0,w,vWP.y,nw,px),al):dalm(g0,w,vWP.y,nw,px))*(1.-uRain*.2);}
  else{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));
   float n1=vn(w*.021),n2=vn(w*.13+4.),n3=vn(w*.9),n4=vn(w*4.3);
   vec3 c=diffuseColor.rgb;

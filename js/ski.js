@@ -112,7 +112,7 @@ function skHitTree(x,z,r){const a=Math.floor((x-3)/TILE),b=Math.floor((x+3)/TILE
 
 /* ================= getting them on and off ================= */
 const skSlope=(x,z)=>Math.hypot(skiY(x+1.2,z)-skiY(x-1.2,z),skiY(x,z+1.2)-skiY(x,z-1.2))/2.4;
-const skSnow=(x,z,y)=>landOf(x,z)==='norvale'&&y>150;
+const skSnow=(x,z,y)=>{const l=landOf(x,z);return l==='norvale'&&y>150||l==='isenhalm'&&y>1;};
 function skiOn(){if(P.job&&P.job.at==='hand'){toast('Put the parcel down first');return;}Object.assign(SK,{on:true,held:true,x:FT.x,z:FT.z,y:skiY(FT.x,FT.z),vx:0,vz:0,vy:0,air:0,yaw:FT.yaw,st:0,lean:0,look:0,lookP:0,tum:0,cr:.3,pl:0,push:0,back:0,fx:FT.x,fz:FT.z});SK.sy=FT.yaw;SK.sp=FT.pitch=0;CINE.sit=null;sfx('ski-clip',.7);if(!SFX['ski-clip'])sfx('step-wood',.5);
   if(!told('ski'))tell('dispatch',['Skis on, is it? {a} and {d} carve. {w} tucks you in for speed, or pushes you along on the flat. {s} is a snowplough, and Space hops.','The lift\'s the long line of chairs. Stand by the red mat and press {e}. And mind the trees, they never move first.']);}
 function skiOff(quiet){if(!SK.on)return;SK.on=false;SK.held=!!SK.lift;runOver();SK.air=0;SK.tum=0;FT.pitch=0;FT.hop=0;if(!quiet){FT.yaw=SK.yaw;FT.y=SK.y;sfx('ski-clip',.6);if(!SFX['ski-clip'])sfx('step-wood',.5);}if(MYSELF)skiGearOff(MYSELF.walk);}
@@ -162,7 +162,7 @@ function skTumble(hit){if(SK.tum>0)return;SK.tum=1.75;SK.falls++;P.shake=.8;SK.a
 const SK_OOPS=['Ha! Snow right down your neck','Nothing broken but the silence','That\'ll be in somebody\'s holiday photos','Up you get. Everyone\'s pretending not to have seen'];
 function skiStep(dt,live){const K=live&&!phoneOpen?keys:{},kit=SKIKIT[Math.max(0,SK.kit)],w=K['w']||K['arrowup']?1:0,s=K['s']||K['arrowdown']?1:0,inp=((K['d']||K['arrowright'])?1:0)-((K['a']||K['arrowleft'])?1:0);
   const v0=Math.hypot(SK.vx,SK.vz),p=pisteAt(SK.x,SK.z),rd=roadAt(SK.x,SK.z,SK.y),[ld,le]=skL(SK.x,SK.z),
-    trod=ld>-48&&ld<62&&le>-42&&le<60||ld>SKB.L-64&&ld<SKB.L+24&&le>-92&&le<26;SK.deep=!(p&&p.d<22.5)&&!trod;const hard=rd&&rd.on,bare=!skSnow(SK.x,SK.z,SK.y);
+    trod=ld>-48&&ld<62&&le>-42&&le<60||ld>SKB.L-64&&ld<SKB.L+24&&le>-92&&le<26;SK.deep=isIn(SK.x,SK.z)?(isRaw(SK.x,SK.z),ISF.pack<.35&&ISF.ice<.4):!(p&&p.d<22.5)&&!trod;const hard=rd&&rd.on,bare=!skSnow(SK.x,SK.z,SK.y);
   const E=1.1,gx=(skiY(SK.x+E,SK.z)-skiY(SK.x-E,SK.z))/(2*E),gz=(skiY(SK.x,SK.z+E)-skiY(SK.x,SK.z-E))/(2*E),n2=1+gx*gx+gz*gz;
   if(SK.run&&SK.run.stage==='set'){SK.v=0;SK.st=0;SK.lean*=Math.exp(-dt*5);SK.cr=lerp(SK.cr,.45,Math.min(1,dt*4));SK.skid=0;SK.push=0;SK.pl=0;skPitch(dt,gx,gz);runTick(dt,0,p);return;}
   SK.st+=((SK.tum>0?0:inp)-SK.st)*Math.min(1,dt*SKT.steer*(inp?1:1.25));

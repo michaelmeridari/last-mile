@@ -90,7 +90,7 @@ function frame(now){
     P.fuel=Math.max(0,P.fuel-(thr*.11+P.v*.00175)*dt*BT.use);
     const drain=(night*.5+W.rain*.9)*(.2+P.v/45)*.55*dressK();
     const high=FX.al?FX.al*(.05+.20*night)*(.45+P.v/45)*.5*dressK():landOf(bodyX(),bodyZ())==='norvale'?(.06+.22*smooth(120,700,P.pos.y))*(.45+P.v/45)*.55*dressK():0;      /* the cold up a mountain */
-    P.warm=clamp(P.warm-(drain+high)*nvWarm()/restK()*dt+(drain+high<.08?.4*dt:0),0,100);
+    P.warm=clamp(P.warm-(drain+high)*nvWarm()/restK()*dt+(drain+high<.08&&!isHere()?.4*dt:0),0,100);
   }
 
   P.inside=P.foot?homeAt()||(HM.cur?null:shellAt(FT.x,FT.z)):null;
@@ -142,7 +142,7 @@ function frame(now){
   {const tg=radio.dialOpen&&!P.foot?1:.001;dial.scale.setScalar(lerp(dial.scale.x,tg,Math.min(1,dt*12)));if(radio.dirty&&tg>.5)drawDial();}
   const cw=camera.getWorldPosition(tmpV);
   sky.position.copy(cw);FX.time.value+=dt;varnTick(dt);
-  hl.updateWorldMatrix(true,false);hlT.updateWorldMatrix(true,false);hl.getWorldPosition(FX.hlP.value);hlT.getWorldPosition(FX.hlD.value).sub(FX.hlP.value).normalize();FX.hlI.value=lamp?(.12+night*1.5)*(W.light===1?1.25:1):0;
+  hl.updateWorldMatrix(true,false);hlT.updateWorldMatrix(true,false);hl.getWorldPosition(FX.hlP.value);hlT.getWorldPosition(FX.hlD.value).sub(FX.hlP.value).normalize();FX.hlI.value=lamp?(.12+night*1.5)*(W.light===1?1.25:1):0;if(isHere()){/* snow gives all of it back */const k=lerp(.2,1,night);hl.intensity*=k;FX.hlI.value*=k;}
   updateGrass(cw.x,cw.z,started?LWT.on?60:2:60);cullRoads(cw.x,cw.z,started?LWT.on?30:3:60);nvBores(cw.x,cw.z);poolTime(night);
   updateTerrain(cw.x,cw.z,started?LWT.on?60:terrainQueue>40?7:4:400);seaMesh.position.set(cw.x,0,cw.z);
 
