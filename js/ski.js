@@ -14,8 +14,8 @@ const SKT={g:9.81,
   grip:15,           /* how hard edges hold. Below `carve` the tail slides out */
   steer:6.5,         /* how quickly a key press becomes a full turn */
   scrub:.55,         /* how much speed a skid costs */
-  deep:[1.1,.150],   /* off the piste: drag at any speed, and more for each m/s */
-  push:2.7,walk:4.4, /* pushing with the poles: how hard, and up to what speed */
+  deep:[.60,.085],   /* off the piste: drag at any speed, and more for each m/s */
+  push:5.0,walk:8.2, /* pushing with the poles: how hard, and up to what speed */
   hop:3.3,           /* Space: metres a second upwards */
   fall:8.2,          /* landing harder than this, m/s, and over you go */
   side:.95,          /* landing or sliding this far sideways, radians, and over you go */
@@ -182,10 +182,10 @@ function skiStep(dt,live){const K=live&&!phoneOpen?keys:{},kit=SKIKIT[Math.max(0
     const mu=(s?SKT.grip*.55:SKT.grip)*(SK.deep?.75:hard?.35:1)*(SK.tum>0?.2:1),r1=vr+ar*dt,cut=clamp(r1,-mu*dt,mu*dt),r2=r1-cut;const kept=Math.sqrt(Math.max(0,vf*vf+(r1*r1-r2*r2)*.93));if(v>1.2)vf=Math.sign(vf||1)*kept;vr=r2;
     SK.skid=lerp(SK.skid,clamp(Math.abs(vr)/3.2+(Math.abs(SK.st)*v>9&&s?.35:0),0,1),Math.min(1,dt*9));
     const tuck=w&&v>SKT.walk?1:0;SK.pl=lerp(SK.pl,s&&!SK.tum?1:0,Math.min(1,dt*7));
-    let dr=SKT.glide*SKT.g+(tuck?SKT.tuck:SKT.drag)*v*v/kit.fast+Math.abs(vr)*SKT.scrub;if(SK.deep)dr+=(SKT.deep[0]+SKT.deep[1]*v)*(kit.board?.72:1);if(hard)dr+=5.5;else if(bare)dr+=7;if(s)dr+=SKT.plough+.10*v;
+    let dr=SKT.glide*SKT.g+(tuck?SKT.tuck:SKT.drag)*v*v/kit.fast+Math.abs(vr)*SKT.scrub;if(SK.deep)dr+=(SKT.deep[0]+SKT.deep[1]*v)*(kit.board?.72:1);if(hard)dr+=3.0;else if(bare)dr+=2.6;if(s)dr+=SKT.plough+.10*v;
     af-=clamp(dr,0,Math.abs(vf)/Math.max(dt,.001)+Math.abs(af))*Math.sign(vf||af);
     /* pushing along */
-    const po=w&&!SK.tum&&vf<SKT.walk&&!hard?1:0;SK.push=lerp(SK.push,po,Math.min(1,dt*5));if(po){af+=SKT.push*(1-Math.max(0,vf)/SKT.walk)*(1-SK.pl)+Math.max(0,-(ax*fx+az*fz))*.75;SK.ph+=dt*4.6;}
+    const po=w&&!SK.tum&&vf<SKT.walk*(hard||bare?.55:1)?1:0;SK.push=lerp(SK.push,po,Math.min(1,dt*5));if(po){af+=SKT.push*(1-Math.max(0,vf)/SKT.walk)*(1-SK.pl)+Math.max(0,-(ax*fx+az*fz))*.75;SK.ph+=dt*4.6;}
     /* shuffling back is for the flat. On a slope, holding the brake keeps you where you are */
     if(s&&vf<.25&&Math.abs(ax*fx+az*fz)<.55){SK.back=Math.min(1,SK.back+dt*2);if(SK.back>.8&&!SK.tum)vf=lerp(vf,-.9,Math.min(1,dt*4)),af=0;}else SK.back=0;
     vf+=af*dt;if(!w&&!SK.back&&Math.abs(vf)<.22&&Math.abs(ax*fx+az*fz)<.42)vf=0;
@@ -202,7 +202,7 @@ function skiStep(dt,live){const K=live&&!phoneOpen?keys:{},kit=SKIKIT[Math.max(0
    for(const n of SKFOLKPOS)if(!SK.tum&&Math.hypot(n[0]-SK.x,n[1]-SK.z)<.8&&Math.hypot(n[2]-SK.vx,n[3]-SK.vz)>3){SK.vx+=(SK.x-n[0])*4;SK.vz+=(SK.z-n[1])*4;if(Math.hypot(n[2]-SK.vx,n[3]-SK.vz)>7)skTumble();}}
   const v=SK.v=Math.hypot(SK.vx,SK.vz);if(v*3.6>SK.top)SK.top=v*3.6;if(SK.top>SKBEST.v+1&&v*3.6<SK.top-8){SKBEST.v=Math.round(SK.top);skiSaveBest();}
   const om2=SK.st*Math.min(SKT.turn*v,SKT.carve)/SKT.g;SK.lean=lerp(SK.lean,SK.tum?0:clamp(-om2*.55,-SKT.lean,SKT.lean),Math.min(1,dt*7));SK.imp=Math.max(0,SK.imp-dt*2.2);
-  SK.cr=lerp(SK.cr,SK.air?.35:clamp((w&&v>SKT.walk?.95:s?.42:.22)+Math.abs(SK.lean)*.35+SK.imp*.6,0,1.15),Math.min(1,dt*(SK.imp>.3?14:6)));skPitch(dt,gx,gz);
+  SK.cr=lerp(SK.cr,SK.air?.35:clamp((w&&v>SKT.walk+.8?.95:s?.42:.22)+Math.abs(SK.lean)*.35+SK.imp*.6,0,1.15),Math.min(1,dt*(SK.imp>.3?14:6)));skPitch(dt,gx,gz);
   runTick(dt,0,p);
   skTrack('me',SK.x,SK.y,SK.z,SK.yaw,{air:SK.air,tum:SK.tum>.9,plough:SK.pl,skid:SK.skid,board:kit.board});skSnowFrom(SK.x,SK.y,SK.z,SK.yaw,v,{air:SK.air,skid:SK.skid,plough:SK.pl,deep:SK.deep,out:Math.sign(SK.st)*-1},dt);}
 function skPitch(dt,gx,gz){const f=-(gx*Math.sin(SK.yaw)+gz*Math.cos(SK.yaw)),t=SK.air?clamp(Math.atan2(SK.vy,Math.max(4,SK.v))*.5,-.5,.4):Math.atan(f);SK.pitch=lerp(SK.pitch,t,Math.min(1,dt*(SK.air?3:9)));SK.cross=lerp(SK.cross||0,SK.air?0:Math.atan(gx*Math.cos(SK.yaw)-gz*Math.sin(SK.yaw)),Math.min(1,dt*8));}

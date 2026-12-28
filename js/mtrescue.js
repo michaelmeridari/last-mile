@@ -322,7 +322,7 @@ function mrSledge(T,C,dt,live){const s=mrSl(T),S=mrOn(),me=S&&C.hold===S.slot,fr
     if(me&&L&&live&&v>4&&j<=0&&(MR.nice=(MR.nice||0)+dt)>26){MR.nice=0;mrSay(T.c.w,pick(MR_NICE));}}
   s.mug.set(C.cup,s.tx,s.tz);
   if(me){/* it has a mind of its own on a slope: slower to turn, longer to stop. Somebody on the front takes the weight */
-    Object.assign(SKT,{turn:MR_SKT.turn*(C.brk>=0?.82:.66),carve:C.brk>=0?7.5:6.2,drag:.0125+.020*b,tuck:.0105+.020*b,plough:MR_SKT.plough*.62+3.4*b,glide:.022+.09*b,hop:.6,push:2.4});
+    Object.assign(SKT,{turn:MR_SKT.turn*(C.brk>=0?.82:.66),carve:C.brk>=0?9.5:8.2,drag:.0068+.020*b,tuck:.0050+.020*b,plough:MR_SKT.plough*.62+3.4*b,glide:.020+.09*b,hop:.6,push:5.6});
     const nx=s.x-Math.sin(s.yaw)*1.3,nz=s.z-Math.cos(s.yaw)*1.3,c=collideWorld(nx,nz,.25,s.y+.3);if(c.hit&&SK.on&&SK.v>.5){SK.x+=c.x-nx;SK.z+=c.z-nz;const n=c.hit,i=-(SK.vx*n.nx+SK.vz*n.nz);if(i>0){SK.vx+=n.nx*i*1.1;SK.vz+=n.nz*i*1.1;}}
     if(live&&(MR.sd=(MR.sd||0)-dt)<0){MR.sd=.4;C.x=s.x;C.z=s.z;C.yaw=s.yaw;C.v++;C.by=S.slot;}
     /* your hands are on the bar */
@@ -405,7 +405,7 @@ function mrLate(dt,live){const S=mrShift(),C=MR.C,T=mrT(),on=!!(S&&C&&T);const f
   const other=MR.sl[T.k===0?0:1];if(MRK(T).sledge&&C.st<4)mrSledge(T,C,dt,live);else other.x=other.home[0];for(const s of MR.sl){if(s===mrSl(T)&&MRK(T).sledge&&C.st<4){s.g.visible=true;s.lx=undefined;continue;}s.x=s.home[0];s.z=s.home[1];s.yaw=s.home[2];s.held=false;if(s.lx!==s.x){s.lx=s.x;mrLay(s);}s.mug.set(.9);s.b.visible=false;s.g.visible=Math.hypot(s.x-bodyX(),s.z-bodyZ())<340;}
   mrHandsOff();mrDraw(T,C,dt);if(T.k===4)mrGoatTick(T,C,dt,live);else{const[a,b]=MRPEN.at(-.6,.9);mrGoat.x=a;mrGoat.z=b;mrGoat.y=skiY(a,b);mrGoat.yaw=MRPEN.yaw+Math.PI;mrGoat.v=mrGoat.tn=mrGoat.hop=0;mrGoat.gz=.8;mrGoat.set=1;}mrGoatDraw(Math.hypot(mrGoat.x-bodyX(),mrGoat.z-bodyZ())<260,dt);
   /* the light on your helmet, once it's getting dark: at the snow you're looking at */
-  const n=FX.night.value;if(mrOn()&&P.foot&&!P.inside&&n>.3&&!(_sll>.45)){MR.lamp=true;hl.intensity=.95*n;hl.distance=60;hl.angle=.60;hl.position.set(0,.05,-.1);hlT.position.set(0,SHF.work?-5.5:-1.2,-14);FX.hlI.value=.8*n;FX.hlL.value=20;}else if(MR.lamp){MR.lamp=false;if(!SK.lamp){hl.angle=.38;hl.position.set(0,-.8,-1);hlT.position.set(0,-1.6,-40);}}}
+  const n=FX.night.value;if(mrOn()&&P.foot&&!P.inside&&n>.3&&!(_sll>.45)){MR.lamp=true;/* a soft wide glow, not a searchlight: at close quarters that turned everybody white */hl.intensity=(SHF.work?.5:.24)*n;hl.distance=48;hl.angle=1.0;hl.penumbra=1;hl.position.set(0,.05,-.1);hlT.position.set(0,SHF.work?-5.5:-1.2,-14);FX.hlI.value=.34*n;FX.hlL.value=26;}else if(MR.lamp){MR.lamp=false;hl.penumbra=.6;if(!SK.lamp){hl.angle=.38;hl.position.set(0,-.8,-1);hlT.position.set(0,-1.6,-40);}}}
 
 /* ================= the job ================= */
 PLK.rescue={name:'Mountain rescue',near:'Rescue post',col:'#c4281e',fg:'#fff',pri:4.8};PLG.rescue={f:'M9.400 4h5.200v5.400H20v5.200h-5.400V20H9.400v-5.400H4V9.400h5.400z'};NEAR_ORDER.push('rescue');
