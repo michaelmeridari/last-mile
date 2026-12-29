@@ -54,3 +54,4 @@ Michael, 29 Dec 23:16, NOT STARTED, to be talked through first (he has now been 
 - A skill or check so that helpers look for such things themselves
 
 Safari bus merged 30 Dec (Kiroto Reserve, js/ttres*.js). Next: his 23:16 list once he has answered, then Aldbury.
+House/peaks/kit in work 29 Dec 23:40: helpers h1 (branch house), h2 (branch peaks); main has bikes, signs? see briefs. Pictures by name: /home/claude/shots

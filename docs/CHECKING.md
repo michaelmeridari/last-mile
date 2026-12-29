@@ -1,0 +1,32 @@
+# Before you call it finished
+
+Michael and Rose find these in the first five minutes. Find them first. Look at pictures, from a rider's eye height, by day and by night; a number saying it's fine isn't a look.
+
+## Any room
+- Walk in through every door and out again, on foot, by the real controls (not by placing the walker inside). Every door opens, nothing stands in the doorway on either side, and there's room to turn round.
+- Stand in the middle and look all the way round, then up and down. Then stand in each corner and look back. No strip of sky, no missing face, no wall that's only there from one side, no gap where wall meets ceiling, stairs or another wall.
+- Walk along every wall and up and down the stairs, pushing into them. You never end up inside anything.
+- Nothing stands in front of or hangs on a window or a door: fireplace, stove, shelves, pictures, wardrobe.
+- Every made thing is whole: handles, legs, spouts, taps, backs. Turn round it. Nothing hovers, nothing sinks, nothing goes through anything else.
+- Things that match in life match here: windows in one house, chairs round one table.
+- Light: bright enough to see by at night, and nothing so bright it hurts, from inside as well as outside.
+- Sounds belong to their room. Stand next door and listen for them (check the distance sums): a tap isn't heard through the house.
+- E at everything: sit, lie, wash, cook. You face the sensible way, and the camera isn't inside your head or the furniture. What makes no sense there isn't offered (a laptop in a bath).
+
+## Any building from outside
+- All the way round, near and far, and from below looking up under the eaves. Walls reach the roof. No tree, grass or rock through a wall, a roof or a floor, in the garage as well.
+- The road to it: where do cars go, and where do they turn? Strangers don't belong in a home, its garden or its tub.
+
+## Land
+- Grass, flowers, trees, rocks and fences sit on the ground they're drawn on, near bridges, cuttings and steps above all, and near and far versions of the ground agree.
+- No holes in a hillside: look at mountains against the sky, at dusk, from the road.
+- Nothing slides with you: stand still and turn, then ride a circle, and watch mist, cloud and water.
+
+## Signs
+- Read every new sign from the saddle at the speed limit, from where a rider would need it. Nothing in front of it.
+
+## Bikes and riders
+- Eyes at the bars: can you read the gauges on every bike, sitting up and leaning? From behind: is the plate whole?
+
+## Say what you didn't check
+- List what you looked at and what you couldn't. "Not looked at" is useful. "Should be fine" isn't.
