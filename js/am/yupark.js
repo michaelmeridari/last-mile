@@ -53,7 +53,7 @@ function yvLand(x,z,h){const w=yvW(x,z);if(w<=0)return h;const F=yvField(x,z),n1
 YVK.land=yvLand;
 
 /* ---- level ground: added to YUSITES. The fronts look south unless it says ---- */
-for(const[k,e,n,hw,hd,b,y,yaw]of[['pkcars',66.70,42.24,30,17,26,731,YUN],['pkvillage',66.60,42.50,78,92,46,733,YUS],['pkhigh',62.62,44.74,26,22,34,1290,YUN],['pkeast',69.78,42.60,26,22,34,906,YUEA],['pksprings',64.42,43.61,15,11,24,1132,YUN],['pktemple',63.2,41.6,27,20,30,1330,YUN]]){const[x,z]=yuP(e,n);YUSITES[k]={x,z,y,hw,hd,b,yaw,park:true};}
+for(const[k,e,n,hw,hd,b,y,yaw]of[['pkcars',66.62,42.334,30,17,26,732,YUN],['pkview',67.045,41.14,12,22,16,780,YUEA],['pkvillage',66.60,42.50,78,92,46,733,YUS],['pkhigh',62.62,44.74,26,22,34,1290,YUN],['pkeast',69.78,42.60,26,22,34,906,YUEA],['pksprings',64.42,43.61,15,11,24,1132,YUN],['pktemple',63.2,41.6,27,20,30,1330,YUN]]){const[x,z]=yuP(e,n);YUSITES[k]={x,z,y,hw,hd,b,yaw,park:true};}
 
 /* ---- the water ---- */
 /* the lake: m, metres in from its shore. The islet the pavilion stands on, and the spit the bridge goes from */
@@ -97,12 +97,13 @@ YVK.water=(x,z)=>{if(x<64400||x>68100)return null;if(x<64900){for(const p of YVO
 /* ==ROADS== */
 
 /* ---- the roads. They go on the end of Yunhai's, so nobody else's moves. No traffic: whoever's here came on purpose ---- */
-const YVR=new Set(['Y5','Lip Lane','Snowfoot Lane','Lakeside Walk','Pilgrims\' Path','Curtain Path']);
+const YVR=new Set(['Y5','Lip Lane','Snowfoot Lane','Lakeside Walk','Pilgrims\' Path','Curtain Path','Gate Lane']);
 YULINESR.push(
   ['Y5','b',[[66.90,33.885],[67.0,33.98],[67.15,34.16],[67.25,34.4],[67.24,34.72],[67.13,35.05],[67.045,35.4],[67.09,35.75],[67.24,36.12],[67.36,36.55],[67.42,37.0],[67.46,37.5],[67.48,38.0],[67.46,38.42],[67.34,38.78],[67.08,39.02],[66.76,39.02],[66.50,39.10],[66.40,39.29],[66.50,39.46],[66.76,39.50],[67.0,39.56],[67.09,39.74],[66.98,39.91],[66.72,39.95],[66.48,40.0],[66.37,40.18],[66.48,40.35],[66.74,40.46],[66.93,40.66],[67.0,40.95],[66.98,41.25],[66.9,41.56],[66.77,41.9],[66.62,42.18],[66.32,42.34],[66.08,42.62],[65.97,42.95],[66.02,43.24],[66.24,43.46],[66.38,43.70],[66.30,43.92],[66.05,43.99],[65.74,43.9],[65.38,43.66],[65.04,43.33],[64.86,43.0],[64.64,42.80],[64.40,42.82],[64.25,43.04],[64.28,43.34],[64.17,43.52],[63.92,43.42],[63.66,43.16],[63.55,42.76],[63.34,42.40],[63.32,42.0],[63.22,41.75],[63.2,41.62]],50,'q'],
   ['Lip Lane','lane',[[66.885,41.615],[67.08,41.66],[67.32,41.76],[67.50,41.875],[67.62,41.89],[67.76,41.90],[68.0,41.96],[68.28,42.18],[68.5,42.44],[68.72,42.52],[68.98,42.43],[69.28,42.36],[69.55,42.47],[69.70,42.545],[69.752,42.582],[69.774,42.596]],30,'q'],
   ['Snowfoot Lane','lane',[[64.16,43.525],[64.0,43.72],[63.82,44.0],[63.52,44.2],[63.2,44.40],[62.9,44.6],[62.71,44.70],[62.665,44.722],[62.634,44.731]],30,'q'],
-  ['Lakeside Walk','yupath',[[66.69,42.50],[66.78,42.56],[66.86,42.64],[66.94,42.685]],10,'q'],
+  ['Gate Lane','lane',[[66.588,42.197],[66.604,42.25],[66.616,42.30],[66.62,42.328]],20,'q'],
+  ['Lakeside Walk','yupath',[[66.679,42.50],[66.72,42.515],[66.78,42.56],[66.86,42.64],[66.94,42.685]],10,'q'],
   ['Curtain Path','yupath',[[66.86,42.64],[66.80,42.80],[66.82,43.0],[66.95,43.18],[67.10,43.29],[67.22,43.30]],10,'q'],
   ['Pilgrims\' Path','yupath',[[63.2,41.6],[63.165,41.47],[63.235,41.34],[63.205,41.235],[63.225,41.165],[63.295,41.148],[63.325,41.128],[63.295,41.117],[63.21,41.127],[63.172,41.108],[63.19,41.093],[63.235,41.092],[63.262,41.086]],10,'q']);
 
@@ -133,3 +134,6 @@ DMLK.push('pkeast','pkhigh','pkcell');
 const YVHOUSE=[['pkeast',69790,-42600,906,60,[-13.4,-9.4,-8.4,-2.6],17,13,[-11.4,-12.5],1],['pkhigh',62620,-44740,1290,195,[-13.4,-9.4,-8.4,-2.6],17,13,[-11.4,-12.5],1],['pkcell',YVTEM.x-YVTEM.c-11.2,YVTEM.z-4.6,YVTEM.y1,90,null,5,5,[0,6]]];
 {const was=yuLifePlots;yuLifePlots=function(){was();for(const[k,x,z,y,deg,shed,hw,hd,f,rear]of YVHOUSE){const a=deg*Math.PI/180,ox=Math.sin(a),oz=Math.cos(a),name=YVHOMES.find(h=>h.k===k).name,s=DMHOUSE[k]={k,name,x,z,ox,oz,rx:oz,rz:-ox,y:y+.02,shed,hw,hd,levels:[],dm:true,yu:true,by:rear?Math.atan2(ox,oz):undefined,front:{x:0,z:0}};
   s.front.x=x+f[0]*s.rx+f[1]*s.ox;s.front.z=z+f[0]*s.rz+f[1]*s.oz;if(!shed)continue;SHELL_REQ.push({x,z,ox,oz,y:s.y,type:'home',home:k,name,drv:4});YARDS.push({x,z,r:Math.max(hw,hd)+2,home:1},{x:s.front.x,z:s.front.z,r:7,home:1});plotTake(x,z,Math.max(hw,hd)+1);}};}
+
+/* trodden earth inside the village wall and where people park */
+YVK.colour=(x,z,h,C)=>{for(const[k,m]of[['pkvillage',4],['pkcars',3],['pksprings',2],['pkview',2]]){const q=YUSITES[k],d=Math.max(Math.abs(x-q.x)-q.hw,Math.abs(z-q.z)-q.hd);if(d<m+6){_yuc.setRGB(.455,.365,.245).multiplyScalar(.86+.28*vnoise(x/9,z/9));C.lerp(_yuc,smooth(m+6,m-2,d)*(k==='pkvillage'?.62+.38*smooth(.62,.45,vnoise(x/17+3,z/17)):1));}}};

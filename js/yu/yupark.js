@@ -1,6 +1,8 @@
 /* ---------- Yunhai's far north, close up: what grows, the water, the rocks and the loose mist ----------
    Fetched with the rest of the country, after js/yuland.js and js/yutown.js. The sums (heights, lake, roads, sites) are in js/am/yupark.js. */
 
+/* lamplight already drawn before this file's turn came */
+const YVPL0={n:0};yuLater(()=>{YVPL0.n=YUPL.length;});
 /* ---- 1. what grows: dark firs and golden larches on the slopes, broad trees gone red and orange low down, blossom by the water, bent pines on the crags, and snow on all of it higher up ---- */
 {const cone=(K,sn)=>(r,lo)=>{const p=new Plant(),H=13,L=lo?2:6,S=lo?5:7,B=0x5a4636,A=new THREE.Color(),C=new THREE.Color(),W=new THREE.Color(.80,.84,.90);if(!lo)p.wood([0,-.8,0],[0,4,0],.20,.15,B,4);
     for(let k=0;k<L;k++){const u=k/L,y0=(lo?1.0:1.7)+(H-2.4)*u,y1=y0+(H/L)*(lo?1.12:1.62),R=(2.35*Math.pow(1-u,.85)+.28)*(lo?.92:1),tw=r()*6,t=p.k;A.set(K[k%K.length]);C.copy(A).multiplyScalar(1.18);if(sn)C.lerp(W,.55);p.v(0,Math.min(y1,H),0,0,1,0,C);
@@ -35,7 +37,7 @@ const ypFieldMax=(x,z)=>{let m=1e9;for(const[a,b]of[[250,250],[20,20],[480,20],[
 /* trees set by hand: YVSET by square. yvTree(kind,x,z,size,rot) */
 const YVSET=new Map(),yvTree=(kind,x,z,size,rot,v)=>yuTile(YVSET,x,z,{kind,x,y:groundH(x,z)-.12,z,rot:rot===undefined?hash2(x|0,z|0)*6.28:rot,v:v||0,tint:hash2(z|0,x|0)*.6-.3,size});
 /* and where none may grow: circles [x, z, r], in the way of a view or a building */
-const YVKEEP=[[66985,-42688,60],[67128,-42700,60],[67370,-43215,120],[66700,-42330,50],[63250,-41030,78],[67040,-41150,34],[64610,-43840,62]],yvKeep=(x,z)=>{for(const k of YVKEEP)if((x-k[0])**2+(z-k[1])**2<k[2]*k[2])return true;for(const k of['pkeast','pkhigh']){const s=DMHOUSE[k],dx=x-s.x,dz=z-s.z,v=dx*s.ox+dz*s.oz,u=dx*s.rx+dz*s.rz;if(v>0&&v<260&&Math.abs(u)<16+v*.55)return true;}return false;};
+const YVKEEP=[[66985,-42688,60],[67128,-42700,60],[67370,-43215,120],[66620,-42380,42],[63250,-41030,78],[67040,-41150,34],[64610,-43840,62]],yvKeep=(x,z)=>{for(const k of YVKEEP)if((x-k[0])**2+(z-k[1])**2<k[2]*k[2])return true;for(const k of['pkeast','pkhigh']){const s=DMHOUSE[k],dx=x-s.x,dz=z-s.z,v=dx*s.ox+dz*s.oz,u=dx*s.rx+dz*s.rz;if(v>0&&v<260&&Math.abs(u)<16+v*.55)return true;}return false;};
 {const was=LANDS.yunhai.items,wg=LANDS.yunhai.grass;LANDS.yunhai.items=function*(ti,tj){if(tj*TILE>=-36500)return yield*was(ti,tj);return yield*yvItems(ti,tj);};
   LANDS.yunhai.grass=(x,y,z,r,col)=>{if(z>-36600)return wg(x,y,z,r,col);const v=r(),f=r();if(y>1240||yuWater(x,z)!==null||yuSiteAt(x,z,0)||yuPeakAt(x,z)<0)return 0;yuRaw(x,z);if(YUF.lake>-1.5)return 0;const n=vnoise(x/24,z/24);if(n<.30&&v>.3)return 0;
     if(n>.52&&y>690)col.setRGB(.50,.40,.13);else if(y>1000)col.setRGB(.46,.38,.17);else col.setRGB(.27,.38,.13);col.multiplyScalar(.72+v*.5);if(f<.04)col.setRGB(...[[.93,.88,.93],[.78,.52,.80],[.95,.80,.42]][Math.floor(f*75)%3]);return(.26+v*.34)*smooth(1240,1130,y);};}

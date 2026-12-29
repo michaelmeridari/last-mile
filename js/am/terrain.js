@@ -259,7 +259,7 @@ vec3 yupk(vec3 c,vec3 rock,vec2 w,float y,vec3 N,float px,float a,float b,float 
   vec3 gr=mix(vec3(.050,.105,.045),vec3(.165,.265,.085),t),go=mix(vec3(.225,.135,.030),vec3(.56,.375,.10),t),re=mix(vec3(.235,.065,.025),vec3(.60,.235,.075),t);
   float au=smoothstep(.47,.60,h1*.52+h2*.48+.13*hi-.02+(t-.5)*.22);vec3 wd=mix(gr,mix(go,re,smoothstep(.56,.68,va(w*.027+31.)+(t-.5)*.2)),au);
   float wc=smoothstep(.47,.33,st+(b-.5)*.20+(t-.5)*.10)*smoothstep(1400.,1190.,y+(b-.5)*160.+(h2-.5)*150.);
-  vec3 fl=mix(mix(c,vec3(.30,.285,.12),.45*hi),mix(vec3(.29,.185,.075),vec3(.41,.26,.085),e),smoothstep(.44,.70,va(w*.11+3.)*.5+d*.5)*(.30+.45*au));
+  vec3 fl=mix(mix(c,vec3(.30,.285,.12),.45*hi),mix(vec3(.29,.185,.075),vec3(.41,.26,.085),e),smoothstep(.44,.70,va(w*.11+3.)*.5+d*.5)*(.30+.45*au));fl=mix(fl,c,smoothstep(.055,.085,c.r-c.g));
   /* on a slope there's always more of it: from the side you see trees, from above what's between them */
   c=mix(c,mix(fl,wd,mix(smoothstep(.07,.22,st)*.55,1.,fr)*step(.2,wc)),k*max(wc,.35));
   float cr=va(q*vec2(.155,.024)+a*3.),bd=va(vec2(y*.052+a*4.,b*1.5)),f2=mix(.5,va(q*vec2(.9,.55)),md);vec3 rk=mix(vec3(.33,.325,.31),vec3(.70,.665,.60),cr*.62+bd*.38)*(.76+.36*f2);rk=mix(rk,vec3(.19,.195,.19),smoothstep(.58,.82,va(q*vec2(.31,.015)+11.))*.60);rk=mix(rk,vec3(.58,.45,.31),smoothstep(.66,.86,va(q*vec2(.045,.03)+5.))*.40);
