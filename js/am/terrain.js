@@ -267,7 +267,7 @@ vec3 yupk(vec3 c,vec3 rock,vec2 w,float y,vec3 N,float px,float a,float b,float 
   c=mix(c,rk,k*smoothstep(.34,.47,st+(b-.5)*.18+(d-.5)*.08));
   /* snow: lower where it's level, in gullies and along ledges where it isn't */
   float lg=va(vec2(q.x*.006+a*3.,(y+b*40.)*.034)),gl=va(vec2(q.x*.030,y*.0045+a*2.)),sn=smoothstep(1165.,1345.,y+(a-.5)*150.+(b-.5)*110.-max(0.,st-.12)*820.+(smoothstep(.50,.72,lg)*300.+smoothstep(.54,.75,gl)*330.)*smoothstep(1020.,1330.,y)*smoothstep(.08,.2,st));
-  vec3 sw=mix(vec3(.47,.54,.67),vec3(.655,.69,.745),smoothstep(.0,.55,N.y*.6+.4*b))*(.95+.07*d)*(.97+.05*e);
+  vec3 sw=mix(vec3(.45,.515,.64),vec3(.60,.635,.69),smoothstep(.0,.55,N.y*.6+.4*b))*(.95+.07*d)*(.97+.05*e);
   return mix(c,sw,sn*k);}
 /* Yunhai (js/am/yunhai.js): soft green, grey limestone streaked black and rust on the steep faces, and what's planted on the hillsides along the
    contours: f runs from -.30, nothing, up to -.14, rice in steps, and down to -.46, rows of tea */
