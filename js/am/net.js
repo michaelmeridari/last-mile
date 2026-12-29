@@ -397,6 +397,10 @@ function kerbPull(L){for(const b of L){const c=Math.cos(b.rot),s=Math.sin(b.rot)
 /* surface height where you are: road deck if on one, else the ground */
 let courtAt=null;    /* towns.js: on a parking court? */
 let deckAt=null;      /* ferry.js: (x,z,y) -> height of a ferry's deck or ramp there, or null */
+/* where a sign on posts stands: on the ground, or, if there's a bank in front of any of the board, on posts long enough to see it over that. post: how high the bottom of it is; w: how wide */
+function signY(x,z,yaw,w,post){const y=groundH(x,z),c=Math.cos(yaw),s=Math.sin(yaw);let m=-1e9;for(let u=-1;u<=1;u+=.25)for(const f of[0,.7,1.6])m=Math.max(m,groundH(x+c*u*w/2+s*f,z-s*u*w/2+c*f));return Math.max(y,m+.15-post);}
+/* the same for one beside a road: of the spots within forty metres of s, the first where it needn't stand on stilts. at(s): [x,z,yaw] there, or null */
+function signSpot(s,w,post,at){let best=s,bh=1e9;for(const d of[0,8,-8,16,-16,25,-25,40,-40]){const q=at(s+d);if(!q)continue;const h=signY(q[0],q[1],q[2],w,post)-groundH(q[0],q[1])+Math.abs(d)*.008;if(h<bh-.01){bh=h;best=s+d;}if(bh<.45)break;}return best;}
 function surfaceH(x,z,prefY){if(deckAt){const d=deckAt(x,z,prefY);if(d!==null)return d;}if(onQuay(x,z))return QUAY_H;{const c=courtAt&&courtAt(x,z);if(c)return c.s.y+.07;}const r=roadAt(x,z,prefY);if(r&&r.d>r.r.half&&r.d<r.r.half+3.1){const p=pavedAt(x,z,r.y);if(p!==null)return p+.16;}if(r&&!r.on&&r.d<r.r.half+5){const y=squareDeck(x,z,prefY,r);if(y!==null)return y;}if(r&&r.on&&!(r.r.rope&&prefY<r.y-12)){if(r.r.cap&&(r.t===0&&r.i===1&&r.r.cap&1||r.t===1&&r.i===r.r.n-1&&r.r.cap&2)&&r.d>.05)return r.y+.16;return r.y+.03;}return groundH(x,z);}
 
 /* ---------- 8. meshes ---------- */

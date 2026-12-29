@@ -202,7 +202,8 @@ const YULINESR=[
   ['Heron Walk','yupath',[[69.93,27.36],[70.1,27.0],[70.17,26.5],[70.16,26.0],[70.25,25.4],[70.32,24.9],[70.52,24.45],[70.78,24.05],[70.96,23.56]],20],
   ['Reserve Walk','yupath',[[64.6,26.95],[64.67,26.99],[64.76,26.985],[64.79,26.94],[64.74,26.905],[64.65,26.91],[64.6,26.95]],20],['Reserve Path','yupath',[[64.47,26.95],[64.53,26.955],[64.6,26.95]],20],
   /* to the doors of homes. q: laid through what's there already: any house in the way isn't built, and no other moves */
-  ['Persimmon Lane','yustone',[[66.755,28.838],[66.72,28.838],[66.655,28.838]],20,'q'],['Kettle Lane','lane',[[63.124,34.25],[63.25,34.33],[63.4,34.405],[63.45,34.4195],[63.495,34.4195],[63.521,34.4205],[63.534,34.429]],30,'q'],['Oar Lane','lane',[[71.692,25.315],[71.662,25.36],[71.628,25.415],[71.588,25.442]],20,'q']];
+  ['Persimmon Lane','yustone',[[66.755,28.838],[66.72,28.838],[66.655,28.838]],20,'q'],['Kettle Lane','lane',[[63.124,34.25],[63.25,34.33],[63.4,34.405],[63.45,34.4195],[63.495,34.4195],[63.521,34.4205],[63.534,34.429]],30,'q'],['Oar Lane','lane',[[71.692,25.315],[71.662,25.36],[71.628,25.415],[71.588,25.442]],20,'q'],
+  /* from the Y1 to the bays in front of the Unhurried Crane */['Crane Lane','yustone',[[67.2,28.0],[67.2,27.99],[67.2,27.9785]],20,'q']];
 function yuMake(name,cls,pts,o){const rc=RC[cls],r=Object.assign({name,cls,pts,nv:true,land:'yunhai',half:rc.half,pri:rc.pri},o);remeasure(r);return r;}
 const yuAdd=r=>{markDone(r);ROADS.push(r);YUROADS.push(r);return r;};
 /* over water, or a drop: how high the road has to be there, or null */
@@ -224,6 +225,7 @@ function yuHeights(r,g,L){const pins=[],OV=[];YUBARE=true;for(const p of r.pts){
   if(r.cls!=='yustair')for(const e of[0,1]){let d=0,at=null;const i=e?r.n-1:0,st=e?-1:1;for(let k=0;k<6;k++){const j=i+st*k,p=r.pts[j];if(!p)break;const m=heightOnDone(p.x,p.z,9);if(!m||!m.r.land||m.d>m.r.half+1.2)break;d=m.y-h[j];h[j]=m.y;at=j;}if(at!==null)for(let j=at+st;j>=0&&j<r.n;j+=st){const u=Math.abs(r.pts[j].s-r.pts[at].s);if(u>40)break;h[j]+=d*smooth(40,0,u);}}
   /* off the end of a level bridge the slope comes on gradually */
   for(const[a,b,y]of OV)for(const[i0,st]of[[a,-1],[b,1]])for(let j=i0+st;j>=0&&j<r.n;j+=st){const d=Math.abs(r.pts[j].s-r.pts[i0].s),m=d<70?g*1.05*d*d/140:g*1.05*(d-35);if(Math.abs(h[j]-y)<=m&&d>70)break;h[j]=clamp(h[j],y-m,y+m);}
+  if(r.name==='Crane Lane')r.pts.forEach((p,i)=>{h[i]=lerp(h[i],YUSITES.hotel.y+.03,smooth(6.5,15,p.s));});      /* down onto the hotel's court, or the grass comes up through that */
   r.pts.forEach((p,i)=>p.y=h[i]);}
 function yuBends(r,lim){r.pts.forEach((p,i)=>{const a=r.pts[Math.max(0,i-3)],b=r.pts[Math.min(r.n-1,i+3)],q=clamp(a.tx*b.tx+a.tz*b.tz,-1,1);p.k=Math.acos(q)/Math.max(1,b.s-a.s);p.cv=Math.sign(a.tx*b.tz-a.tz*b.tx);p.hp=p.k>.022&&(r.cls==='a'||r.cls==='b');p.ped=p.br=false;});
   const sl=r.pts.map(p=>p.k>.012);r.pts.forEach((p,i)=>{const pl=PLACES.find(q=>q.land==='yunhai'&&Math.hypot(p.x-q.x,p.z-q.z)<q.R);let b=false;if(r.cls==='a'||r.cls==='b')for(let q=Math.max(0,i-7);q<=Math.min(r.n-1,i+7);q++)if(sl[q]){b=true;break;}p.lim=pl&&lim>50?50:b?Math.min(lim,50):lim;});}
