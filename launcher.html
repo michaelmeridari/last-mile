@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<title>Last Mile Drive</title>
+<title>Last Mile</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,500;0,700;1,800;1,900&display=swap" rel="stylesheet">
 <!-- The front room of the desktop app (desktop/, js/carry.js): fetches the whole game before you set off, and has the news, some help and Rummage to read meanwhile.
@@ -11,11 +11,11 @@
 :root{color-scheme:dark;--ink:#fff;--soft:#c9c6e4;--acc:#ffb347;--night:#14102a;--dusk:#1d1738;--line:rgba(255,255,255,.12)}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--night)}html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font:500 16px/1.55 Rubik,system-ui,sans-serif;user-select:none}
-body{display:grid;grid-template:auto minmax(0,1fr) auto/clamp(210px,21vw,320px) minmax(0,1fr)}
+body{display:grid;grid-template:minmax(0,1fr) auto/clamp(210px,21vw,320px) minmax(0,1fr)}
 #pic{position:fixed;inset:0;background:url(img/launcher.jpg) 62% 40%/cover;z-index:-2}
 #pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,16,42,.94) 0,rgba(20,16,42,.72) 24%,rgba(20,16,42,.12) 60%),linear-gradient(0deg,rgba(20,16,42,.96) 0,rgba(20,16,42,.55) 17%,rgba(20,16,42,0) 38%)}
-#side{padding:clamp(14px,3vh,36px) 0 0 clamp(24px,3vw,52px);display:flex;flex-direction:column;gap:clamp(20px,4vh,40px)}
-h1{grid-column:1/-1;font:italic 900 clamp(38px,10.4vw,190px)/.9 Rubik,sans-serif;color:var(--acc);margin:0;padding:clamp(18px,3.4vh,36px) clamp(24px,3vw,52px) clamp(10px,2vh,22px);letter-spacing:-.015em;white-space:nowrap}
+#side{padding:clamp(28px,5vh,56px) 0 0 clamp(24px,3vw,52px);display:flex;flex-direction:column;gap:clamp(20px,4vh,40px)}
+h1{font:italic 900 clamp(40px,4.6vw,72px)/.88 Rubik,sans-serif;color:var(--acc);margin:0;letter-spacing:-.01em}
 nav{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -63,8 +63,8 @@ footer{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;ga
 </head>
 <body>
 <div id="pic"></div>
-<h1>LAST MILE DRIVE</h1>
 <div id="side">
+  <h1>LAST<br>MILE</h1>
   <nav aria-label="Pages"><button type="button" data-p="home">Home</button><button type="button" data-p="news">What's new</button><button type="button" data-p="help">Help</button><button type="button" data-p="wiki">Rummage</button><button type="button" data-p="cour">Your courier</button></nav>
   <div id="out"><button type="button" class="q" id="full">Window or full screen (F11)</button><button type="button" class="q" id="quit">Leave</button></div>
 </div>
@@ -113,7 +113,7 @@ try{G.auto=sessionStorage.getItem('lm-go')==='1';sessionStorage.removeItem('lm-g
 /* the launcher's a window, whatever the game is. Older copies of the app start off filling the screen, and so does coming back here out of a full screen game: ask, once. F11 still works */
 if(APP&&!G.auto){const big=()=>innerWidth>=screen.width-2&&innerHeight>=screen.height-2;let n=0;const t=setInterval(()=>{if(big()){APP.ask('full');clearInterval(t);}else if(++n>5)clearInterval(t);},250);}
 $('play').onclick=play;$('quit').onclick=()=>APP?APP.ask('quit'):location.href='./';$('full').onclick=()=>APP&&APP.ask('full');if(!APP)$('out').hidden=true;
-/* the name, right across the top, whatever the lettering turns out to be */function name(){const h=document.querySelector('h1');h.style.fontSize='100px';const r=document.createRange();r.selectNodeContents(h);const c=getComputedStyle(h),w=h.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight);h.style.fontSize=Math.min(100*w/r.getBoundingClientRect().width*.985,innerHeight*.24)+'px';}name();if(document.fonts)document.fonts.ready.then(name);addEventListener('resize',()=>{road();name();});
+addEventListener('resize',road);
 /* ---------- the pages ---------- */
 const D={news:[],keys:[],wiki:null};
 /* from what's kept, if it's kept: then what's new and Rummage are the same age as the game */

@@ -3,7 +3,7 @@
    Saving a courier to a file and bringing one in is js/carryfile.js: on the website it's under Desktop app on the front page, and in the app it's in the launcher */
 /* a sheet of its own over the front page */
 function cySheet(){const o=document.createElement('div');o.className='ov';o.style.zIndex=30;o.setAttribute('role','dialog');const c=document.createElement('div');c.className='card';c.style.cssText='background:#14102a;max-width:520px;text-align:left';o.append(c);
-  const el=(t,s)=>{const e=document.createElement(t);e.textContent=s;c.append(e);return e;},bt=(s,f,m)=>{const b=el('button',s);b.type='button';b.className=m?'btn':'lnk';b.style.margin='6px 10px 6px 0';b.onclick=f;return b;},say=el('h2','Last Mile Drive for Windows');
+  const el=(t,s)=>{const e=document.createElement(t);e.textContent=s;c.append(e);return e;},bt=(s,f,m)=>{const b=el('button',s);b.type='button';b.className=m?'btn':'lnk';b.style.margin='6px 10px 6px 0';b.onclick=f;return b;},say=el('h2','Last Mile for Windows');
   /* either way round: out to a file, and in from one */
   const bring=t=>{const i=document.createElement('input');i.type='file';i.accept='.lastmile,application/json';i.hidden=true;c.append(i);const w=document.createElement('p');w.setAttribute('role','status');w.style.color='#ff9a8a';i.onchange=async()=>{if(!i.files[0])return;w.style.color='';w.textContent='Carrying them across…';try{await cyLoad(i.files[0]);}catch(_){w.style.color='#ff9a8a';w.textContent='That isn\'t a courier, or not all of one. It wants the newest file called My courier.';}};
       bt(t,()=>i.click());c.append(w);},
