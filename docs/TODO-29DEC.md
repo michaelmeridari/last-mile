@@ -32,3 +32,5 @@ Michael, 29 Dec 20:24: make Aldbury look like Inverness (his photo: /mnt/user-da
 Rose sends her docx by email; Michael asks for it to be fetched from his Gmail so that he does not see it. Still a surprise.
 
 Michael, 29 Dec 20:41: order is now tonight's fixes, then Rose's area, then the safari bus, then Aldbury. Tell him as soon as Rose's area is live. The brief is kept outside the repo, in /home/claude/surprise.
+
+SHIPPED 29 Dec 21:12 (18f795d): the whole 28 December list and the day and night lengths. Next: Rose's area (helper on /home/claude/h2), then the safari bus, then Aldbury.
