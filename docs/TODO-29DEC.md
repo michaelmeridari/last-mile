@@ -22,3 +22,5 @@ Agreed: server for clock, weather, radio time and dead links; each car owned by 
 DONE early on 29 Dec: number plate follows citizenship; big bikes within 15% flat out (bigTop, fleet.js).
 Slower days: everything on a timetable uses W.hour*40 (or /.025) as seconds: TT, tyT, feT, ferryNow, isbT, alT, tkClock, ygClock and others. The clock has to be split into a steady one and the one the sun goes by, on the server too.
 Static with the radio off: the bike radio is silent when off (statG 0 in updateRadio), so it is something else, perhaps wind or rain.
+
+Michael and Rose, 29 Dec 02:55, this replaces the earlier plan for slower days: daylight 30 real minutes, night 15, full day 45 (now 16 in all). Two rates for the sun, one for day and one for night; the timetable clock stays at real speed.
