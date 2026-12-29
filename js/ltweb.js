@@ -11,6 +11,8 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['29 December','Gauges from Lanshu','Lanshu Motors has four sets of its own now: celadon, red lacquer, ink and mist, and a screen made like a lantern. Menus everywhere have small pictures down the side, for anybody who\'d sooner look than read.'],
+  ['29 December','Hold the lantern up','Hold the left mouse button with the lantern in your hand and up it goes, and you can see a good deal further. The flags have been put right at the embassy as well, and they\'ve remembered to flap.'],
   ['29 December','Longer days','A day lasts three quarters of an hour now: thirty minutes of daylight and fifteen of night, with a sunset you\'ve time to stop for. The ferries, trains and films keep the pace they always did, and The Royal Fleapit has put on more showings to fill the time.'],
   ['29 December','Plates that say where you\'re from','The number plate on your bike goes by your citizenship now, in your country\'s own colours. And the bigger bikes are closer together flat out, so nobody gets left behind on the motorway. The bends are another matter.'],
   ['29 December','Everybody\'s traffic is the same traffic','When you ride together the cars belong to the road now, and not to whoever turned up first. Your mate can stop for tea, lose the line or ride off over the hill, and the lorry you were both behind carries on as if nothing had happened.'],
