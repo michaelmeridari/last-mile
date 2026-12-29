@@ -27,3 +27,6 @@ Michael and Rose, 29 Dec 02:55, this replaces the earlier plan for slower days: 
 
 Michael, 29 Dec 20:21: a proper safari bus: board it, through a double gate into a fenced reserve (no bikes, unsafe), a trek among the animals, and out through gates again. js/ttsafari.js has Odalo and the truck already.
 Rose is writing a docx with a new area for Yunhai. It is a SURPRISE for Michael: no spoilers to him in replies, commit messages, news lines or file names.
+
+Michael, 29 Dec 20:24: make Aldbury look like Inverness (his photo: /mnt/user-data/uploads/5638729e-image.jpg): a river through the middle with railings and a bridge, sandstone Victorian gables, turrets and dormers along the bank, twin square cathedral towers, hills behind. No grid: streets that bend with the river.
+Rose sends her docx by email; Michael asks for it to be fetched from his Gmail so that he does not see it. Still a surprise.
