@@ -244,7 +244,7 @@ YPFIT.clocks=function*(T){const b=T.i,w1=0x5a2e1c,w2=0x7a4a2a,br=0xb8923e;T.lamp
 
 /* ---- maps ---- */
 YPFIT.maps=function*(T){const b=T.i,S=T.sheet,z0=-6.88;T.lamps.length=0;for(const x of[-11,-3.7,3.7,11])T.lamp(x,3.35,-1.0,1.05);
-  /* the great map, with the east at the top: the country as it is, and one island that isn't */const N=[];for(const r of ROADS)if(r.pts[0].x>56200&&['a','b','lane'].includes(r.cls))N.push(r);const Mw=900,Mh=620,BX=[56000,76000],BZ=[-40000,-18000];
+  /* the great map, with the east at the top: the country as it is, and one island that isn't */const N=[];for(const r of ROADS)if(r.pts[0].x>56200&&['a','b','lane'].includes(r.cls)&&!r.still)N.push(r);const Mw=900,Mh=620,BX=[56000,76000],BZ=[-40000,-18000];
   const mp=S.put(Mw,Mh,(g,w,h)=>{const m=26,Tq=(x,z)=>[m+(z-BZ[0])/(BZ[1]-BZ[0])*(w-2*m),h-m-(x-BX[0])/(BX[1]-BX[0])*(h-2*m)];g.fillStyle='#e6d3a2';g.fillRect(0,0,w,h);const r=mulberry(8);for(let i=0;i<240;i++){g.fillStyle=`rgba(120,80,30,${r()*.05})`;g.beginPath();g.ellipse(r()*w,r()*h,20+r()*70,10+r()*30,r()*3,0,7);g.fill();}
     g.strokeStyle=g.fillStyle='#4a7a88';g.lineCap=g.lineJoin='round';g.lineWidth=7;g.beginPath();YURIV.forEach((p,i)=>{const q=Tq(p.x,p.z);i?g.lineTo(...q):g.moveTo(...q);});g.stroke();{const[a,c]=Tq(YULAKE.x,YULAKE.z);g.beginPath();g.ellipse(a,c,YULAKE.rz/(BZ[1]-BZ[0])*(w-2*m),YULAKE.rx/(BX[1]-BX[0])*(h-2*m),0,0,7);g.fill();}
     for(const p of YUPEAK){const[a,c]=Tq(p.x,p.z),s=5+r()*5;g.fillStyle='#5a7a5c';g.strokeStyle='#33452f';g.lineWidth=1.2;g.beginPath();g.moveTo(a-s*.6,c+s*.5);g.quadraticCurveTo(a-s*.5,c-s*1.3,a,c-s*1.4);g.quadraticCurveTo(a+s*.5,c-s*1.2,a+s*.6,c+s*.5);g.fill();g.stroke();}

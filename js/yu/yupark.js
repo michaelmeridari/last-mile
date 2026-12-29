@@ -83,3 +83,6 @@ YUTICKS.push(dt=>{const Q=YVC,x=bodyX(),z=bodyZ(),near=GFX.q>=1&&Math.hypot(x-YV
 beforeDraw.push(()=>{const Q=YVC;if(!Q.want||!Q.rt)return;Q.want=false;const f=[0,1,2,4,5][Q.f++%5];Q.n++;const a=renderer.shadowMap.autoUpdate,r=rainL.visible,s=SNOWF.visible,t=renderer.getRenderTarget(),hid=[];rainL.visible=SNOWF.visible=false;renderer.shadowMap.autoUpdate=false;
   for(const m of[YVWM,YUWM])if(m.visible){m.visible=false;hid.push(m);}const sp=sky.position.clone(),fn=FARN.value;sky.position.copy(Q.C.value);
   renderer.setRenderTarget(Q.rt,f);renderer.clear();renderer.render(scene,Q.cams[f]);renderer.setRenderTarget(t);sky.position.copy(sp);for(const m of hid)m.visible=true;renderer.shadowMap.autoUpdate=a;rainL.visible=r;SNOWF.visible=s;});
+
+/* you're in: past the arch, or up there by any other way */
+YUTICKS.push((dt,live)=>{if(!YVSEEN.on&&live&&bodyZ()<-36150&&yvW(bodyX(),bodyZ()-900)>.2)yvSeen();});
