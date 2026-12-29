@@ -30,3 +30,5 @@ Rose is writing a docx with a new area for Yunhai. It is a SURPRISE for Michael:
 
 Michael, 29 Dec 20:24: make Aldbury look like Inverness (his photo: /mnt/user-data/uploads/5638729e-image.jpg): a river through the middle with railings and a bridge, sandstone Victorian gables, turrets and dormers along the bank, twin square cathedral towers, hills behind. No grid: streets that bend with the river.
 Rose sends her docx by email; Michael asks for it to be fetched from his Gmail so that he does not see it. Still a surprise.
+
+Michael, 29 Dec 20:41: order is now tonight's fixes, then Rose's area, then the safari bus, then Aldbury. Tell him as soon as Rose's area is live. The brief is kept outside the repo, in /home/claude/surprise.
