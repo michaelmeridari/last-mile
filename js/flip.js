@@ -76,7 +76,7 @@ function flWear(){const on=FLIP.on>=0;document.body.classList.toggle('winkle',on
 {const f=wearLook;wearLook=function(){f();if(FLIP.on>=0){const c=FLIPC[FLIP.on];document.documentElement.style.setProperty('--case','linear-gradient('+c[3]+','+c[1]+' 40%,'+c[2]+')');}};}
 $('phC').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b){e.stopPropagation();navSet(b.dataset.nav);$('phC').innerHTML=phoneHTML(FX.night.value);}});
 /* a plain notepad comes in the box, for anybody who hasn't got one */
-function flPad(){if(FLIP.on<0||NPAD.own)return;NPAD.own=1;NPAD.cov=0;NPAD.dress=-1;npKeep();if(started)note('Notepad','A plain one, in the box with your Winkle. '+keyLabel('h')+' on foot, then 4. To do\'s in the front');}
+function flPad(){if(FLIP.on<0||NPAD.own)return;NPAD.own=1;NPAD.cov=0;NPAD.dress=-1;npKeep();if(started)note('Notepad','A plain one, in the box with your Winkle. '+keyLabel('n')+' on foot. To do\'s in the front');}
 flPad();
 function flUse(i){if(i>=0&&!FLIP.own.has(i))return;FLIP.on=i;flKeep();flPad();flWear();FM.bk='';if(phoneOpen){LOOKS.sig='';if(phApp==='look')drawLook();else openApp('home');}}
 flWear();

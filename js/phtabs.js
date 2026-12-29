@@ -22,6 +22,6 @@ function phTabs(){const g=phoneOpen&&!LT.on&&FLIP.on<0?phIn_(phApp):null,p=$('ph
 setInterval(()=>{if(phoneOpen||$('phone').classList.contains('tabs'))phTabs();},700);
 
 /* ---- a notepad for everybody, whichever phone you've got: the plain one. The shops still have the good covers ---- */
-if(!NPAD.own){NPAD.own=1;NPAD.cov=0;npKeep();const t=setInterval(()=>{if(!started||paused)return;clearInterval(t);setTimeout(()=>note('Notepad','There\'s one in your pocket now. '+keyLabel('h')+' on foot, then 4, or from the Jotter on your phone'),25000);},4000);}
+if(!NPAD.own){NPAD.own=1;NPAD.cov=0;npKeep();const t=setInterval(()=>{if(!started||paused)return;clearInterval(t);setTimeout(()=>note('Notepad','There\'s one in your pocket now. '+keyLabel('n')+' on foot, or from the Jotter on your phone'),25000);},4000);}
 /* and a way to it from the notes on the phone */
 {const f=jotDraw;jotDraw=function(){f();const b=document.createElement('button');b.type='button';b.className='tog wide';b.style.cssText='flex:none;min-height:38px';b.textContent='Get your real notepad out';b.onclick=e=>{e.stopPropagation();setPhone(false);npOut();};$('phK').append(b);};}

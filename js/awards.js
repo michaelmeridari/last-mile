@@ -20,7 +20,7 @@ const ACHG=[
   ['land3','Abroad','Set foot in 3 countries',3,()=>DEEDS.ln.size],['land6','All of it','Set foot in all 6 countries',6,()=>DEEDS.ln.size],
   ['town10','Passing through','Visit 10 towns and villages',10,awTowns],['town20','Knows a short cut','Visit 20 towns and villages',20,awTowns],
   ['visa','Papers in order','Hold a visa for Norvale and one for Yunhai',2,()=>(visaOk()?1:0)+(yuVisaOk()?1:0)],
-  ['fast','Eyes watering','Reach 200 km/h',200,()=>counted('fast')],['rain','Nice weather for ducks','Ride 50 km in the rain',50,()=>counted('rainkm')],['night','The late shift','Ride 50 km in the dark',50,()=>counted('nightkm')],
+  ['fast','Eyes watering','Reach 190 km/h',190,()=>counted('fast')],['rain','Nice weather for ducks','Ride 50 km in the rain',50,()=>counted('rainkm')],['night','The late shift','Ride 50 km in the dark',50,()=>counted('nightkm')],
   ['storm','Should have stopped','Ride through 3 minutes of thunderstorm',180,()=>counted('storm')],['owl','Who\'s up?','Be out and about at three in the morning',1,()=>counted('owl')],['fumes','On fumes','Keep going with next to nothing in the tank',1,()=>counted('fumes')],
   ['train','Let the train take the strain','Go 20 km by train',20,()=>counted('train')],['ferry','Sea legs','Go 10 km by ferry',10,()=>counted('ferry')]]],
  ['Yours to keep',[

@@ -15,6 +15,9 @@ function menuTick(){const b=$('go'),fw=folkWarm(),near=terrainQueue>0||roadsBusy
   else{/* things that wait to be asked for */if(LANDS.norvale.ran&&!FRONT.asked){FRONT.asked=true;for(const S of RESTS)if(!S.asked&&mnBase(S.land))rsAsk(S);for(const S of SQUARES)if(!S.asked&&mnBase(S.land))sqAsk(S);LWT.scan=0;}
     const n=LREADY.length||(LANDS.norvale.ran?0:1);FRONT.left=n;FRONT.all=Math.max(FRONT.all,n,1);}
   /* a country you've chosen after all this (startBay, creator.js) */
+  /* how far along it all is, for the launcher (LMHOST): the land you're in is the first six tenths, the rest and the graphics card the others */
+  const done=MENU.ready&&LANDS.norvale.ran&&!FRONT.left&&!landsBusy()&&!WARM.q.length;if(done)MENU.fin=(MENU.fin||0)+1;else MENU.fin=0;MENU.w=Math.max(MENU.w,WARM.q.length);
+  window.LMAT={done:MENU.fin>30,p:!LANDS.norvale.ran&&MENU.ready?.6:!MENU.ready?.6*clamp(1-terrainQueue/MENU.q,0,1):.6+.4*(FRONT.left?(1-FRONT.left/FRONT.all)*.7:.7+.3*(1-WARM.q.length/(MENU.w||1))),t:MENU.ready?FRONT.left?'Building the rest of Aldmoor and Norvale':'Nearly there':landsSaid()};
   if(near&&MENU.ready&&terrainQueue>40){MENU.ready=false;MENU.q=terrainQueue;$('startOv').classList.remove('ready');}
   const t=performance.now();if(t<MENU.t)return;MENU.t=t+200;
   b.disabled=!MENU.ready;const el=$('mnLoad'),bar=el.querySelector('b'),say=el.querySelector('span'),sh=WARM.q.length;

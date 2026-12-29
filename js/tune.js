@@ -12,7 +12,7 @@ const tuneClean=a=>TUNES.map((_,i)=>{const v=Array.isArray(a)?+a[i]:0;return v>0
 const DRAG0=.35,DRAG2=.0012;   /* rolling and wind, as in main.js */
 /* where 15 of pull against the wind levels out: the standard bike flat out, in m/s */
 const STOCKTOP=(()=>{const b=15/58,c=15-DRAG0;return(-b+Math.sqrt(b*b+4*DRAG2*c))/(2*DRAG2);})();
-function bikeNums(l,k){const B=bikeN(k),[a,s,b,h,u]=l,pow=15*[1,1.045,1.09,1.14,1.19,1.25][a]*B.pow,top=STOCKTOP*[1,1.025,1.05,1.075,1.10,1.13][s]*B.top,H=h/5,U=u/5;
+function bikeNums(l,k){const B=bikeN(k),[a,s,b,h,u]=l,pow=15*[1,1.045,1.09,1.14,1.19,1.25][a]*B.pow,top=STOCKTOP*[1,1.016,1.032,1.048,1.064,1.08][s]*B.top,H=h/5,U=u/5;
   return{pow,top,
     vm:a||s||B!==FL0?top/(1-(DRAG0+DRAG2*top*top)/pow):58,             /* more pull alone doesn't raise the top speed */
     brake:20*[1,1.045,1.09,1.14,1.19,1.25][b]*B.brake,

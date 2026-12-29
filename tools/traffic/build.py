@@ -8,7 +8,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); rd 
 JS = r"""async()=>{await landsAll();
  const R=ROADS,ri=new Map(R.map((r,i)=>[r,i])),N=GEDGES.filter(e=>ri.has(e.r)),n=R.reduce((s,r)=>s+r.n,0),F=new Float32Array(n*3),L=new Uint8Array(n),q2=v=>Math.round(v*100)/100,q4=v=>Math.round(v*1e4)/1e4;let k=0;const tan=[];
  const roads=R.map((r,i)=>{r.pts.forEach((p,j)=>{F[k*3]=p.x;F[k*3+1]=p.y;F[k*3+2]=p.z;L[k++]=p.lim;const a=r.pts[Math.max(0,j-1)],b=r.pts[Math.min(r.n-1,j+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1;if(Math.hypot((b.x-a.x)/l-p.tx,(b.z-a.z)/l-p.tz)>.002)tan.push([i,j,q4(p.tx),q4(p.tz)]);});
-   const o={cls:r.cls,n:r.n,half:r.half,pri:r.pri};for(const f of['wide','closed','tunnel','taper','home'])if(r[f])o[f]=r[f];if(r.nv)o.nv=1;return o;});
+   const o={cls:r.cls,n:r.n,half:r.half,pri:r.pri};for(const f of['wide','closed','tunnel','taper','home','still'])if(r[f])o[f]=r[f];if(r.nv)o.nv=1;return o;});
  const ei=new Map(N.map((e,i)=>[e,i]));CLP.S||clBuild();CLP.air||clAir();
  const way=W=>({X:[...W.X].map(q2),Z:[...W.Z].map(q2),V:[...W.V].map(q2)});
  /* how big each of them is, in the clothes it wears in each country, and where its wheels are */

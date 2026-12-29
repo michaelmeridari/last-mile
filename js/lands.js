@@ -42,7 +42,7 @@
    things round you are ready, and only if they aren't already. */
 const LBORDERS=[];      /* border posts between two countries that aren't Aldmoor: {at:[km east, km north], road, from, to, dir:[x,z]} (border.js) */
 const LAND_NEAR=11000,LAND_FETCH=14000,LAND_FAR=27000;      /* the last: from where its hills show on the horizon (the camera sees 60 km, or mountains get sliced off at the edges as you turn your head) */
-const LANDS={aldmoor:{k:'aldmoor',name:'Aldmoor',x0:WB.x0,x1:WB.x1,z0:NV_Z,z1:WB.z1,flag:[0x2c62a8,0xe8812a,0xf4eeda],fl:'x'},
+const LANDS={aldmoor:{k:'aldmoor',name:'Aldmoor',x0:WB.x0,x1:WB.x1,z0:NV_Z,z1:WB.z1,flag:[0x243a5a,0xe8812a,0xefe8d6],fl:'h'},
   norvale:{k:'norvale',name:'Norvale',x0:MAPDATA.norvale.bounds[0]*KM,x1:MAPDATA.norvale.bounds[2]*KM,z0:-MAPDATA.norvale.bounds[3]*KM,z1:NV_Z,flag:[0x8a2a3a,0xf0d060,0xf6f1e4],fl:'m'}};
 /* ---- flags ---- a country has three colours (flag) and a way of laying them out (fl): 'h' bands lying down, 'v' standing up (what you get if you say nothing),
    'd' the middle one as a sash from the bottom of the pole to the top corner, 's' all the first colour with one thin upright stripe of the second, three quarters of the way along.

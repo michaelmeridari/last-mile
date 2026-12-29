@@ -7,10 +7,10 @@
 /* came later. Bikes are known by their place in the list, so these go on the end of it, after Dalmalio's */
 const NVFLEET2=[
   {id:'postillion690',nv:1,col:10,mk:'Brannhof',n_:'Postillion 690',yr:'1938',p:2600,d:'The 600 with a bigger pot and neat little leg shields tucked flat against the frame. For riders with standards.',
-    n:{pow:.68,top:.78,brake:.76,nim:.99,quick:.95,hold:1.05,care:.55,use:.76,tank:23,gears:4,climb:.55,snow:.45,cosy:.5},snd:{p:.57,cut:930,q:3,beat:5.7,deep:.6,vol:1.18}}];
+    n:{pow:.98,top:1.13,brake:.82,nim:.99,quick:.95,hold:1.05,care:.55,use:.76,tank:23,gears:4,climb:.55,snow:.45,cosy:.5},snd:{p:.57,cut:930,q:3,beat:5.7,deep:.6,vol:1.18}}];
 const NVFLEET=[
   {id:'postillion',nv:1,col:10,mk:'Brannhof',n_:'Postillion 600',yr:'1936',p:2200,d:'Took the post over the passes for thirty winters. Leather panniers, a deep saddle and a horn to warn the cows.',
-    n:{pow:.60,top:.74,brake:.72,nim:.98,quick:.90,hold:1.05,care:.55,use:.72,tank:23,gears:4,climb:.55,snow:.45,cosy:.6},snd:{p:.60,cut:950,q:3,beat:6.0,deep:.55,vol:1.15}},
+    n:{pow:.72,top:.85,brake:.76,nim:.98,quick:.90,hold:1.05,care:.55,use:.72,tank:23,gears:4,climb:.55,snow:.45,cosy:.6},snd:{p:.60,cut:950,q:3,beat:6.0,deep:.55,vol:1.15}},
   {id:'silberdistel',nv:1,col:8,mk:'Lindar',n_:'Silberdistel 500',yr:'1952',p:3900,d:'A flat twin and a shaft where the chain should be. Snow white and maroon, and quiet enough to hear the cowbells.',
     n:{pow:.82,top:.94,brake:.90,nim:1.03,quick:1.02,hold:1.04,care:.68,use:.76,tank:19,gears:4,climb:.8,snow:.6,cosy:.9},snd:{p:.76,cut:1250,q:1.8,beat:11,deep:.28,vol:.9}},
   {id:'murmel',nv:1,col:11,mk:'Zwick',n_:'Murmel 150',yr:'1963',p:1350,d:'A tiny two-stroke on great big wheels. Named after the marmot: small, round and always halfway up something.',

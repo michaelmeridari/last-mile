@@ -94,21 +94,22 @@ const $=id=>document.getElementById(id),APP=window.LMAPP,el=(t,c,...k)=>{const e
 /* ---------- fetching ----------
    HAVE {v: which build, f: {path: hash}} is kept in the same cache as the files. The scripts and pictures (CORE) all arrive before any of them is put away, so what's kept is always one
    whole build. The sounds, which are nine tenths of it, go in one by one, and pick up next time where they left off. */
-const KEEP='lm-game',core=p=>!p.startsWith('/sounds/'),G={go:false,tot:1,got:0,n:0,all:0,old:'',done:false};
-const say=s=>$('say').textContent=s,mb=n=>Math.round(n/1e6)+' MB';
-function road(){const k=G.done?1:Math.min(1,G.got/G.tot);$('road').querySelector('b').style.width=k*100+'%';const w=$('road').clientWidth||1;$('road').querySelector('svg').style.left=Math.max(34/w,Math.min(1-34/w,k))*100+'%';$('road').setAttribute('aria-valuenow',Math.round(k*100));}
+const KEEP='lm-game',core=p=>!p.startsWith('/sounds/'),G={go:false,tot:1,got:0,n:0,all:0,old:'',done:false,b:0,say:''};
+const say=s=>{G.say=s;if(!G.bs)$('say').textContent=s;},mb=n=>Math.round(n/1e6)+' MB';
+/* the bar is what's fetched, then what's built. Nothing to fetch, and it's all for building */
+function road(){const g=G.done?1:Math.min(1,G.got/G.tot),k=APP&&(G.go||!G.done)?G.had?g*.12+.88*G.b:g*.6+.4*G.b:g;$('road').querySelector('b').style.width=k*100+'%';G.k=k;const w=$('road').clientWidth||1;$('road').querySelector('svg').style.left=Math.max(34/w,Math.min(1-34/w,k))*100+'%';$('road').setAttribute('aria-valuenow',Math.round(k*100));}
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 /* git's hash of a file: what's in files.json */
 async function sum(buf){const h=new TextEncoder().encode('blob '+buf.byteLength+'\0'),a=new Uint8Array(h.length+buf.byteLength);a.set(h);a.set(new Uint8Array(buf),h.length);return hex(await crypto.subtle.digest('SHA-1',a)).slice(0,16);}
 async function get(p,hash){for(let k=0;k<3;k++){try{const r=await fetch(encodeURI(p),{cache:k?'reload':'no-cache'});if(r.ok){const b=await r.arrayBuffer();if(await sum(b)===hash)return new Response(b,{headers:{'content-type':r.headers.get('content-type')||'application/octet-stream','content-length':String(b.byteLength)}});}}catch(_){}await new Promise(r=>setTimeout(r,600*(k+1)));}return null;}
 const lanes=async(L,n,f)=>{let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<L.length)await f(L[i++]);}));};
 async function fetchAll(){
-  const ready=()=>{G.go=true;$('play').disabled=false;warm();};
+  const ready=()=>{G.go=true;warm();if(APP)built();else $('play').disabled=false;};G.t0=G.got||0;
   if(!APP||!('serviceWorker'in navigator)||!window.caches){say(APP?'':'This page is the front room of the desktop app. In a browser, just press Play.');G.done=true;road();ready();return;}
   let c,have={v:'',f:{}};try{await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;c=await caches.open(KEEP);const h=await c.match('/__have');if(h)have=await h.json();navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(_){say('This computer won\'t keep the game, so it\'ll come off the internet as you go.');G.done=true;road();ready();return;}
   const keep=()=>c.put('/__have',new Response(JSON.stringify(have),{headers:{'content-type':'application/json'}}));
   let F;try{const r=await fetch('files.json',{cache:'no-store'});F=await r.json();if(!F.f||!F.f['/'])throw 0;}catch(_){say(have.v?'No answer from the site. You can still ride, on your own, with what\'s here.':'No answer from the site. Check your connection, then open the app again.');G.done=!!have.v;road();if(have.v)ready();return;}
-  const need=Object.keys(F.f).filter(p=>have.f[p]!==F.f[p][0]),C=need.filter(core),S=need.filter(p=>!core(p)),size=L=>L.reduce((a,p)=>a+F.f[p][1],0);G.v=F.v;G.tot=Object.values(F.f).reduce((a,q)=>a+q[1],0);G.got=G.tot-size(need);road();
+  const need=Object.keys(F.f).filter(p=>have.f[p]!==F.f[p][0]),C=need.filter(core),S=need.filter(p=>!core(p)),size=L=>L.reduce((a,p)=>a+F.f[p][1],0);G.v=F.v;G.tot=Object.values(F.f).reduce((a,q)=>a+q[1],0);G.got=G.tot-size(need);G.had=size(need)<25e6;road();
   /* everything that isn't sounds */
   if(C.length){say(have.v?'Fetching what\'s new, '+mb(size(C))+'. Your courier stays as they are.':'Fetching the game, '+mb(size(need))+'. It\'s kept here, so it only happens once.');const N=new Map();let bad=0;
     await lanes(C,8,async p=>{const r=bad?null:await get(p,F.f[p][0]);if(!r){bad++;return;}N.set(p,r);G.got+=F.f[p][1];road();});
@@ -121,12 +122,16 @@ async function fetchAll(){
   loadBits(true);ready();
   if(!S.length){G.done=true;road();say('Everything\'s here.');return;}
   let left=0,n=0;await lanes(S,8,async p=>{const r=await get(p,F.f[p][0]);if(!r){left++;return;}try{await c.put(p,r);}catch(_){left++;return;}have.f[p]=F.f[p][0];G.got+=F.f[p][1];road();say('You can go now. Sounds and music are still coming, '+mb(G.tot-G.got)+' to go, and they carry on from here next time.');if(++n%60===0)await keep();});
-  await keep();G.done=!left;road();say(left?'Nearly everything\'s here. '+left+' sounds didn\'t arrive, so they\'ll come off the internet when you need them.':'Everything\'s here.');}
+  await keep();G.done=!left;G.end=true;road();say(left?'Nearly everything\'s here. '+left+' sounds didn\'t arrive, so they\'ll come off the internet when you need them.':'Everything\'s here.');}
 /* ---------- the game ----------
    It's a page inside this one (LMHOST, LMIN in index.html). As soon as its scripts are here it's started, out of sight, so that building the country you left off in happens while you read the news;
    then it stops until Play. LMSHOWN: it's been pressed. If it isn't ready by then you see it finish, as you would have anyway */
 window.LMHOST=true;window.LMSHOWN=false;let GF=null,tidy=0;
 function warm(){if(GF||!APP)return;GF=el('iframe');GF.id='game';GF.title='Last Mile';GF.allow='fullscreen; autoplay; gamepad; clipboard-write; web-share';GF.src='./';document.body.append(GF);}
+/* Play waits until every last bit's here and built. LMAT: how far the game says it's got (js/menu.js). If it hasn't moved at all for a minute and a half something's wrong, and you're better off going and seeing */
+function built(){let was='',at=performance.now();clearInterval(G.bt);G.bt=setInterval(()=>{if(LMSHOWN){clearInterval(G.bt);return;}let a=null;try{a=GF.contentWindow.LMAT;}catch(_){}const b=a?a.done?1:Math.min(.99,a.s?a.p*.25:.25+.75*a.p):0;G.b=Math.max(G.b,b);const now=performance.now(),sig=G.b.toFixed(3)+G.got+(a?a.t:'');if(sig!==was){was=sig;at=now;}
+  const fin=G.done||G.end,ok=b===1&&fin,stuck=now-at>9e4;G.bs=b<1;$('say').textContent=ok?G.done?'Everything\'s here, and built.':G.say:stuck?'That\'s taking longer than it ought to. You can go, and it\'ll carry on as you ride.':b===1?G.say:(a?a.t:'Starting the game')+'. '+Math.min(99,Math.floor((G.k||0)*100))+'%'+(fin?'':'. '+mb(G.tot-G.got)+' still to fetch');
+  $('play').disabled=!(ok||stuck);road();if(ok)clearInterval(G.bt);},250);}
 function play(){$('play').disabled=true;if(!APP){location.href='./';return;}clearInterval(tidy);warm();LMSHOWN=true;document.body.classList.add('playing');if(document.activeElement)document.activeElement.blur();const f=()=>{try{GF.contentWindow.focus();}catch(_){}};f();GF.addEventListener('load',f);G.want=2;if(!big())APP.ask('full');}
 const big=()=>innerWidth>=screen.width-2&&innerHeight>=screen.height-2;
 /* the window says which way it's gone when it's been turned over. If that was the wrong way, once more */

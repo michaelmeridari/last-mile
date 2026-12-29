@@ -25,7 +25,8 @@ const keys={};
 let phoneOpen=false,started=false,paused=false,boardOpen=false,locked=false,dragging=false,lookYaw=0,lookPitch=0,lastLook=0;
 /* testing cheat: F9 gives £1,000 */
 addEventListener('keydown',e=>{if(e.key==='F9'){e.preventDefault();P.cash+=1000;ledger('Cheat: test money',1000);toast('+£1,000 test money');}
-  if(e.key==='F10'){e.preventDefault();P.fuel=100;toast('Full tank');}});   /* and F10 fills the tank */
+  if(e.key==='F10'){e.preventDefault();P.fuel=100;toast('Full tank');}
+  /* Ctrl and M: quiet, or not. Nothing else hears it, so the map stays shut */if(e.ctrlKey&&(e.key||'').toLowerCase()==='m'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){W.mute=!W.mute;toast(W.mute?'Muted':'Sound on',W.mute?'Ctrl and M again to hear it':'');}}},true);   /* and F10 fills the tank */
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT'&&e.target.type==='text')return;const k=gameKey(e);if(rawKey(e)==='tab'&&started)e.preventDefault();if(!k)return;if(snek.hold.has(k)){if(e.repeat&&!snek.on){e.preventDefault();return;}snek.hold.delete(k);}keys[k]=true;
   if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();
@@ -46,7 +47,7 @@ addEventListener('keydown',e=>{
   if(wearKey(k,e.repeat))return;
   if(k==='h'){W.horizon=!W.horizon;$('hz').textContent='Lean: '+(W.horizon?'locked':'on');toast(W.horizon?'Horizon locked':'Camera leans with the bike');}
   if(k==='c'&&!e.repeat){lookYaw=lookPitch=0;HO.look=HO.lookP=0;if(typeof SK!=='undefined')SK.look=SK.lookP=0;if(typeof SLD!=='undefined')SLD.look=SLD.lookP=0;}
-  if(k==='n'){W.mute=!W.mute;}
+  if(k==='n'&&!e.repeat&&P.foot){e.preventDefault();if(NPAD.own)npOut();else toast('You haven\'t got a notebook','Stationers sell them, in every country');}
   if(k==='r'&&!e.repeat)ringRecovery();
   if(k==='1'&&!e.repeat&&!phoneOpen){if(P.foot){if(HR.live)hrUse(HR.live);else if(radioNear()>.75&&!P.inside)radioHop();else toast('The radio\'s on the bike');}else{radio.dialOpen=!radio.dialOpen;radio.dirty=true;}}
   if(k==='m'&&!e.repeat)mapKey();

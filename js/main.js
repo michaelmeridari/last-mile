@@ -9,7 +9,7 @@ const tmpV=new THREE.Vector3();
 const FRAW={t:0,at:0};
 function frame(now){
   requestAnimationFrame(frame);const f0=performance.now();
-  /* behind the launcher, and built: nothing to do till Play's pressed */if(window.LMIN&&!LMIN.LMSHOWN&&MENU.ready&&!landsBusy()&&!WARM.q.length&&(FRAW.warm=(FRAW.warm||0)+1)>40){last=now;return;}
+  /* behind the launcher, and built: nothing to do till Play's pressed */if(window.LMIN&&!LMIN.LMSHOWN&&window.LMAT&&LMAT.done){last=now;return;}
   let dt=clamp((now-last)/1000,0,.05);const rdt=dt;FRAW.t=clamp((now-last)/1000,0,.25);last=now;
   /* one sum gone wrong and the screen would stay black for good: back behind your own eyes instead */if(!isFinite(rig.position.x+rig.position.y+rig.position.z+leanG.rotation.x+leanG.rotation.z+head.rotation.x)){rig.position.set(bodyX(),(P.foot?FT.y||0:P.pos.y)+1.65,bodyZ());rig.rotation.set(0,P.foot?FT.yaw:P.yaw,0);leanG.rotation.set(0,0,0);head.rotation.set(0,0,0);rig.updateWorldMatrix(true,true);}
   updateLands(!started);      /* js/lands.js: whatever's wanted where you are now is there before anything looks for it */

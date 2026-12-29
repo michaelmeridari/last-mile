@@ -18,13 +18,13 @@ const FLEET=[
   {id:'packhorse',mk:'Fenwick',n_:'Packhorse & Chair',yr:'1938',p:2900,d:'A big single with a sidecar on the left. Parcels ride in the chair and arrive smiling.',
     n:{pow:.52,top:.66,brake:.70,nim:.80,quick:.72,hold:1.42,care:.45,use:1.15,tank:16,gears:4,lean:.05},snd:{p:.56,cut:1000,q:3,beat:6.4,deep:.55,vol:1.2}},
   {id:'wayfarer',mk:'Ockham',n_:'Wayfarer 1000',yr:'1949',p:4800,d:'A vee-twin armchair with a windscreen and panniers. Next stop, the other end of the map.',
-    n:{pow:.88,top:.98,brake:.86,nim:.84,quick:.82,hold:1.20,care:.60,use:1.18,tank:26,gears:4,lean:.86},snd:{p:.66,cut:1300,q:2.6,beat:8.5,deep:.46,vol:1.25}},
+    n:{pow:.88,top:.97,brake:.86,nim:.84,quick:.82,hold:1.20,care:.60,use:1.18,tank:26,gears:4,lean:.86},snd:{p:.66,cut:1300,q:2.6,beat:8.5,deep:.46,vol:1.25}},
   {id:'corvane',mk:'Corvane',n_:'S9',yr:'New',p:7500,d:'All elbows and angles. Goes like the clappers, stops like a wall, shakes a wedding cake to bits.',
     n:{pow:1.42,top:1.22,brake:1.34,nim:1.14,quick:1.45,hold:1.05,care:1.35,use:1.30,tank:17,gears:6,lean:1.12},snd:{p:1.18,cut:6500,q:1.2,beat:44,deep:.10,vol:1.1}},...NVFLEET,...DMFLEET,...NVFLEET2,...THFLEET,...YKFLEET];   /* Norvale's own: nvkit.js. Dalmalio's: dmkit.js */
 /* how each one goes, with the starter's 1s filled in (tune.js) */
 const FL0={pow:1,top:1,brake:1,nim:1,quick:1,hold:1,care:1,use:1,tank:15,gears:6,lean:1,climb:1,snow:1,cosy:1};
-/* flat out, the big ones are all within about fifteen per cent of each other, so nobody's left behind on a straight. What's different is how they get there and how they go round corners. The little ones stay little */
-const bigTop=n=>{if(n.top>=.86)n.top=1.22-(1.22-n.top)*.45;return n;};
+/* flat out, the big ones are all within about fifteen per cent of each other, so nobody's left behind on a straight, and none of them, tuned as far as it goes, does more than 120 mph. What's different is how they get there and how they go round corners. The little ones stay little */
+const bigTop=n=>{if(n.top>=.86)n.top=1.0655-(1.22-n.top)*.378;return n;};
 const bikeN=k=>{k=k===undefined?FLT.on:k;return k?FLEET[k].n_all||(FLEET[k].n_all=bigTop({...FL0,...FLEET[k].n})):FL0;};
 /* which are yours, which you're on, and how you left the others: {t tuning, f fuel, d damage}. Checked, as it comes from outside */
 const FLT={own:[0],on:0,b:{}};
@@ -151,10 +151,10 @@ const flGrips=(S,o)=>{const b=S.Y;for(const s of[-1,1])b.in(gripMat(s,o.at,o.dir
     else{b.ink(o.clamp||'alu').cube(s*.272,.096,.092,.030,.034,.052,0,s*-.22,0);b.ink(o.lev||'chr').pipe([[s*.272,.097,.066],[s*.34,.102,.040],[s*.42,.108,.046],[s*.455,.110,.040]],.0085,7,14);b.ball([s*.458,.110,.040],.012);}
     b.ink('blk').cube(s*.292,.118,.108,.026,.020,.030);});};
 /* bars from the clamp out to the grips */
-const flBars=(S,o,mid,r)=>{const b=S.Y;b.ink(o.bar||'chr');for(const s of[-1,1]){const m=gripMat(s,o.at,o.dir,o.pitch),v=new THREE.Vector3(s*.315,.0975,.114).applyMatrix4(m),w=new THREE.Vector3(s*.40,.106,.131).applyMatrix4(m);b.pipe(mid.map(q=>[q[0]*s,q[1],q[2]]).concat([[v.x,v.y,v.z],[w.x,w.y,w.z]]),r||.0125,9,24);}};
+const flBars=(S,o,mid,r)=>{const b=S.Y;S.bars=mid;b.ink(o.bar||'chr');for(const s of[-1,1]){const m=gripMat(s,o.at,o.dir,o.pitch),v=new THREE.Vector3(s*.315,.0975,.114).applyMatrix4(m),w=new THREE.Vector3(s*.40,.106,.131).applyMatrix4(m);b.pipe(mid.map(q=>[q[0]*s,q[1],q[2]]).concat([[v.x,v.y,v.z],[w.x,w.y,w.z]]),r||.0125,9,24);}};
 const flInds=(S,o)=>{for(const s of[-1,1]){const q=S.I[s<0?0:1];const put=(p,far,b)=>{b.ink(o.stalk||'chr').rod([p[0]*s*(o.in||.55),p[1],p[2]],[p[0]*s,p[1],p[2]],.006,.006,6);b.ink(o.cup||'chr').turn([p[0]*s,p[1],p[2]+(far?-.018:.018)],[0,0,far?1:-1],[[0,.008],[.010,.022],[.020,.025]],12);return new THREE.SphereGeometry(.0225,10,7).applyMatrix4(new THREE.Matrix4().makeScale(1,1,.65).setPosition(p[0]*s,p[1],p[2]+(far?.002:-.002)));};
     q.f=put(o.f,false,S.F);q.r=put(o.r,true,S.B);}};
-const flPlate=(S,y,z,rx)=>{S.B.ink('plate').cube(0,y,z,.18,.12,.012,rx||0);S.B.ink('blk').cube(0,y,z-.010,.195,.135,.010,rx||0);S.cfg.plate=[y,z+.0085,rx||0];};
+const flPlate=(S,y,z,rx)=>{S.B.ink('plate').cube(0,y,z,.18,.12,.012,rx||0);S.B.ink('blk').cube(0,y,z-.010,.195,.135,.010,rx||0);/* and a stay from it to the mudguard */S.B.rod([0,y+.02,z-.012],[0,y+.02,z-.075],.012);S.cfg.plate=[y,z+.0085,rx||0];};
 /* a sprung saddle: L slices, springs under the back */
 const flSaddle=(S,L,col,sp)=>{const b=S.B;b.ink(col);flShape(b,L,4,26);flPiping(b,L,-.55,col==='tan'?'lea':'blk',.0055);if(sp)for(const s of[-1,1]){b.ink('chr').coil([s*sp[0],sp[1],sp[2]],[s*sp[0],sp[3],sp[2]],.024,.0055,5);b.ink('blk').rod([s*sp[0],sp[1]-.012,sp[2]],[s*sp[0],sp[1],sp[2]],.030,.030,12);b.rod([s*sp[0],sp[3],sp[2]],[s*sp[0],sp[3]+.012,sp[2]],.030,.030,12);}};
 /* footrests and pedals */
@@ -205,7 +205,7 @@ lapwing(S){const{B,F,T,A,G,X,Y}=S,R=.345,rz=.66,fz=-.76;Object.assign(S.cfg,{R,R
   S.H0=[0,.985,-.655];S.L=flLamp(S.H,.105,.11,'blk',{rim:'nic'});F.ink('blk');for(const s of[-1,1])F.pipe([[s*.066,.93,-.565],[s*.112,.945,-.60],[s*.108,.985,-.655]],.007,6,10);
   Y.ink('brs');Y.turn([.225,1.095,-.31],[.12,.05,-1],[[-.045,.012],[0,.010],[.06,.013],[.10,.024],[.125,.044],[.13,.048],[.127,.040]],16);Y.ink('rub').ball([.231,1.092,-.245],.034,.9,1.1);
   flBars(S,S.cfg.grip,[[0,1.075,-.45],[.055,1.078,-.452],[.16,1.115,-.445],[.27,1.135,-.385]],.0125);Y.ink('blk').rod([0,.97,-.445],[0,1.075,-.45],.018,.022,12);Y.ink('nic').rod([0,1.07,-.41],[0,1.095,-.405],.026,.020,14);
-  flPlate(S,.50,1.022,.10);B.ink('blk').rod([0,.64,.90],[0,.64,.935],.018,.022,10);flTailLamp(B.ink('tail'),0,.64,.935,.026);flInds(S,{f:[.170,.985,-.62],r:[.135,.800,.935],in:.5,stalk:'blk',cup:'nic'});B.ink('blk').rod([-.10,.800,.935],[.10,.800,.935],.006);for(const s of[-1,1])B.rod([s*.10,.800,.935],[s*.10,.846,.930],.006);
+  flPlate(S,.50,1.034,.10);B.ink('blk').rod([0,.64,.90],[0,.64,.935],.018,.022,10);flTailLamp(B.ink('tail'),0,.64,.935,.026);flInds(S,{f:[.170,.985,-.62],r:[.135,.800,.935],in:.5,stalk:'blk',cup:'nic'});B.ink('blk').rod([-.10,.800,.935],[.10,.800,.935],.006);for(const s of[-1,1])B.rod([s*.10,.800,.935],[s*.10,.846,.930],.006);
   S.tune={ex:[[[.135,.257,.24],[.135,.262,.50],.0455]],spr:[[[0,.70,-.600],[0,.935,-.545],.041,'F']],fork:[[[.074,.56,-.655],[.074,.42,-.715],.0155],[[-.074,.56,-.655],[-.074,.42,-.715],.0155]],drum:[.075,.05,-1],scr:[.10,.075],pod:[.02,.625,.13,.038]};},
 
 /* 1959: the scooter */
@@ -281,7 +281,7 @@ nightjar(S){const{B,F,T,A,G,X,Y}=S,R=.335,rz=.69,fz=-.735;Object.assign(S.cfg,{R
   F.ink('body');flShape(F,[[-.665,.104,1.02,.104,.104,2],[-.62,.112,1.02,.108,.110,2.1],[-.56,.122,1.015,.100,.115,2.3],[-.48,.128,.99,.080,.120,2.5],[-.41,.105,.975,.05,.09,2.3],[-.385,.05,.97,.02,.03,2]],4,26);S.H0=[0,1.02,-.655];S.L=flLamp(S.H,.104,.03,'chr',{rim:'chr'});
   flBars(S,S.cfg.grip,[[0,1.105,-.440],[.09,1.107,-.440],[.18,1.130,-.430],[.27,1.145,-.375]],.0125);Y.ink('blk').rod([0,1.03,-.45],[0,1.13,-.460],.030,.040,14);Y.ink('chr');for(const s of[-1,1])Y.rod([s*.045,1.045,-.445],[s*.045,1.11,-.440],.014);
   Y.ink('blk');for(const s of[-1,1])Y.pipe([[s*.28,1.13,-.42],[s*.20,1.09,-.52],[s*.10,.98,-.53]],.0045,5,12);
-  flPlate(S,.555,1.034,.14);B.ink('chr').turn([0,.670,.935],[0,.06,1],[[-.06,.034],[.010,.038],[.012,.030]],16);flTailLamp(B.ink('tail'),0,.671,.946,.029);flInds(S,{f:[.185,.965,-.60],r:[.155,.670,.930],in:.55});B.ink('chr').rod([-.10,.670,.930],[.10,.670,.930],.006);
+  flPlate(S,.555,1.048,.14);B.ink('chr').turn([0,.670,.935],[0,.06,1],[[-.06,.034],[.010,.038],[.012,.030]],16);flTailLamp(B.ink('tail'),0,.671,.946,.029);flInds(S,{f:[.185,.965,-.60],r:[.155,.670,.930],in:.55});B.ink('chr').rod([-.10,.670,.930],[.10,.670,.930],.006);
   S.tune={ex:[-1,1].map(s=>[[s*.1615,.292,.41],[s*.165,.306,.67],.050]),spr:[-1,1].map(s=>[[s*.120,.57,.592],[s*.1185,.78,.529],.0345]),fork:[-1,1].map(s=>[[s*.095,.563,-.638],[s*.095,.42,-.700],.0295]),drum:[.105,.055,-1],scr:[.16,.13],pod:[.05,.695,.10,.040],two:1};},
 
 /* 1964: long, low and in a rush */
@@ -315,7 +315,7 @@ firecrest(S){const{B,F,T,A,G,X,Y}=S,R=.330,rz=.70,fz=-.715;Object.assign(S.cfg,{
   S.H0=[0,.985,-.650];S.L=flLamp(S.H,.098,.13,'body',{rim:'chr'});F.ink('blk');for(const s of[-1,1])F.pipe([[s*.10,.90,-.53],[s*.108,.93,-.58],[s*.100,.985,-.65]],.008,6,10);
   /* clip-ons: each bar grows straight out of a fork leg */
   Y.ink('blk');for(const s of[-1,1]){Y.turn([s*.098,1.000,-.476],[0,.94,.36],[[0,.032],[.028,.032]],14);Y.ink('chr');const m=gripMat(s,S.cfg.grip.at,S.cfg.grip.dir,-.06),v=new THREE.Vector3(s*.40,.106,.131).applyMatrix4(m);Y.pipe([[s*.105,1.015,-.505],[s*.20,1.050,-.515],[v.x,v.y,v.z]],.0125,9,14);Y.ink('blk');}Y.ink('alu').slab([[-.44,1.012],[-.52,.998],[-.545,1.03],[-.46,1.042]],-.12,.12,.006,1);Y.ink('chr').rod([0,1.02,-.45],[0,1.045,-.44],.020,.016,12);
-  flPlate(S,.62,.965,.32);B.ink('blk').rod([0,.80,.86],[0,.62,.965],.012);flTailLamp(B.ink('tail'),0,.725,.935,.027);flInds(S,{f:[.180,.955,-.60],r:[.145,.765,.895],in:.55});B.ink('chr').rod([-.08,.765,.895],[.08,.765,.895],.006);
+  flPlate(S,.62,1.007,.32);B.ink('blk').rod([0,.80,.86],[0,.62,.965],.012);flTailLamp(B.ink('tail'),0,.725,.935,.027);flInds(S,{f:[.180,.955,-.60],r:[.145,.765,.895],in:.55});B.ink('chr').rod([-.08,.765,.895],[.08,.765,.895],.006);
   S.tune={ex:[-1,1].map(s=>[[s*.1745,.340,.44],[s*.180,.362,.70],.053]),spr:[-1,1].map(s=>[[s*.1275,.46,.645],[s*.1235,.68,.578],.0335]),fork:[-1,1].map(s=>[[s*.098,.60,-.618],[s*.098,.44,-.677],.0305]),drum:[.122,.055,-1],scr:[.12,.095],pod:[.062,.705,.135,.044],two:1};},
 
 /* 1938: the big single with a chair on the left */
@@ -359,7 +359,7 @@ packhorse(S){const{B,F,T,A,G,X,Y}=S,R=.340,rz=.69,fz=-.755;Object.assign(S.cfg,{
   B.in(new THREE.Matrix4().setPosition(-1.255,.32,.20),()=>B.weld(flWheel(.32,.048,{rim:'blk',n:18})));B.ink('body').in(new THREE.Matrix4().setPosition(-1.255,0,0),()=>flGuard(B,.32,.20,.355,.085,.10,3.04,{val:.055,crown:.016}));
   B.ink('blk');B.rod([-1.255,.32,.20],[-1.12,.32,.20],.020);for(const z of[-.42,.42])B.rod([-1.14,.245,z],[-.06,.28,z>0?.16:-.28],.017);B.rod([-1.14,.245,-.42],[-1.14,.245,.62],.017);B.rod([-.655,.245,-.42],[-.655,.245,.62],.017);B.rod([-.655,.25,-.38],[-.02,.74,-.385],.013);B.rod([-.655,.25,.55],[-.05,.70,.42],.013);B.rod([-1.14,.245,.62],[-.655,.245,.62],.017);for(const z of[-.36,.52])for(const x of[-1.10,-.70])B.ink('nic').coil([x,.250,z],[x,.315,z],.026,.006,3);
   B.ink('tail').turn([-1.255,.50,.545],[0,.1,1],[[0,.020],[.014,.022],[.022,.012],[.024,0]],12);B.ink('blk').cube(-1.255,.50,.535,.05,.05,.02);
-  flPlate(S,.53,1.052,.12);B.ink('nic').turn([0,.650,.960],[0,.06,1],[[-.05,.030],[.008,.034],[.010,.026]],14);flTailLamp(B.ink('tail'),0,.650,.968,.026);flInds(S,{f:[.180,.985,-.61],r:[.145,.650,.950],in:.5,stalk:'blk',cup:'nic'});B.ink('blk').rod([-.09,.650,.950],[.09,.650,.950],.006);
+  flPlate(S,.53,1.062,.12);B.ink('nic').turn([0,.650,.960],[0,.06,1],[[-.05,.030],[.008,.034],[.010,.026]],14);flTailLamp(B.ink('tail'),0,.650,.968,.026);flInds(S,{f:[.180,.985,-.61],r:[.145,.650,.950],in:.5,stalk:'blk',cup:'nic'});B.ink('blk').rod([-.09,.650,.950],[.09,.650,.950],.006);
   S.tune={ex:[[[.155,.273,.32],[.155,.281,.58],.053]],spr:[-1,1].map(s=>[[s*.097,.40,-.710],[s*.093,.60,-.645],.0305,'F']),fork:[-1,1].map(s=>[[s*.086,.70,-.585],[s*.0885,.55,-.624],.0205]),drum:[.095,.055,-1],scr:[.12,.085],pod:[0,.65,.12,.044]};},
 
 /* 1949: the armchair */
@@ -395,7 +395,7 @@ wayfarer(S){const{B,F,T,A,G,X,Y}=S,R=.340,rz=.80,fz=-.83;Object.assign(S.cfg,{R,
   /* the windscreen, its frame and stays */
   const wy=[[1.02,-.600,.155],[1.14,-.575,.245],[1.28,-.535,.275],[1.42,-.495,.265],[1.525,-.462,.205],[1.565,-.450,.110]];Y.ink('chr');Y.pipe([...wy.map(([y,z,w])=>[-w,y,z+w*.32]),[0,1.578,-.447],...wy.slice().reverse().map(([y,z,w])=>[w,y,z+w*.32])],.0085,7,60);Y.pipe([[-.155,1.02,-.55],[0,1.0,-.605],[.155,1.02,-.55]],.0085,7,14);for(const s of[-1,1]){Y.rod([s*.10,1.10,-.45],[s*.235,1.14,-.500],.007);Y.rod([s*.10,.99,-.50],[s*.14,1.03,-.555],.007);}
   S.pane=wy.map(([y,z,w])=>{const l=[];for(let i=0;i<=10;i++){const u=i/5-1;l.push([u*w,y+(y>1.5?.013*(1-u*u):0),z-.02*(1-u*u)+u*u*w*.32]);}return l;});
-  flPlate(S,.555,1.178,.12);B.ink('chr').turn([0,.690,1.075],[0,.06,1],[[-.06,.036],[.010,.042],[.012,.034]],18);flTailLamp(B.ink('tail'),0,.690,1.086,.034);flInds(S,{f:[.265,.985,-.60],r:[.175,.735,1.055],in:.65});B.ink('chr').rod([-.13,.735,1.055],[.13,.735,1.055],.007);
+  flPlate(S,.555,1.193,.12);B.ink('chr').turn([0,.690,1.075],[0,.06,1],[[-.06,.036],[.010,.042],[.012,.034]],18);flTailLamp(B.ink('tail'),0,.690,1.086,.034);flInds(S,{f:[.265,.985,-.60],r:[.175,.735,1.055],in:.65});B.ink('chr').rod([-.13,.735,1.055],[.13,.735,1.055],.007);
   S.tune={ex:[[[.176,.245,.37],[.176,.245,.52],.050],[[.178,.370,.37],[.178,.370,.52],.050]],spr:[-1,1].map(s=>[[s*.125,.49,rz-.033],[s*.125,.67,rz-.051],.0405]),fork:[-1,1].map(s=>[[s*.115,.57,-.707],[s*.115,.42,-.787],.0365]),drum:[.115,.060,-1],pod:[.137,.625,-.09,.056,1],top:1};},
 
 /* new: the odd one out */
@@ -438,7 +438,7 @@ const _fgeo=[];
 /* everything a bike needs, drawn once and kept */
 function fleetGeo(k){if(_fgeo[k])return _fgeo[k];const S={cfg:{},I:[{},{}],panes:[]};for(const n of['B','F','T','A','G','X','H','Y'])S[n]=new BB();FLSPEC[FLEET[k].id](S);const c=S.cfg,m=c.mir;
   /* the bars hang from here: the dash sits on them where it does on the starter's */
-  c.Y0=[0,c.dash[0]-.17,c.dash[1]-.12];flGrips(S,c.grip);
+  c.Y0=[0,c.dash[0]-.17,c.dash[1]-.12];c.bars=S.bars;flGrips(S,c.grip);
   S.Y.ink(m.col||'chr');for(const s of[-1,1])S.Y.pipe([[m.from[0]*s,m.from[1],m.from[2]],[lerp(m.from[0],m.at[0],.62)*s,lerp(m.from[1],m.at[1],.45),lerp(m.from[2],m.at[2],.8)],[m.at[0]*s,m.at[1],m.at[2]-.022]],.0052,6,10);
   const off=(b,p)=>{const g=b.build();g.translate(-p[0],-p[1],-p[2]);g.computeBoundingSphere();return g;},O=[0,0,0],glass=f=>{const b=new BB();b.ink('glass');f(b);return b.build();};c.tank=c.tank||[0,.80,-.11];
   const G=_fgeo[k]={c,tune:S.tune,still:S.still,I:S.I,frame:off(S.B,O),front:off(S.F,O),tank:off(S.T,c.tank),tail:off(S.A,c.tail),mg:off(S.G,[0,c.Rf,c.fz]),ex:off(S.X,c.ex),lamp:off(S.H,O),lens:off(S.L,O),lens2:S.L2&&off(S.L2,O),yoke:off(S.Y,c.Y0),wf:off(S.WF,O),wr:off(S.WR,O),mir:off(flMirror(m.w,m.h,m.p,m.col||'chr'),O),pane:S.pane&&glass(b=>b.loft(S.pane,{open:true})),pane2:S.panes.length&&glass(b=>{for(const P of S.panes)for(let i=1;i<P.length-1;i++)b.tri(P[0],P[i],P[i+1],b.C);})};
@@ -512,5 +512,5 @@ function fitFleetTune(bk,lv){const key=lv.join('');if(bk.tuneQ===key||bk.tuneQ==
   /* handling */
   const over=(L,col,on)=>{if(!on)return;for(const F of[0,1])put(F?bk.fs:bk.g,q=>{for(const[A,B,r,w]of L)if(!!(w==='F'||L===T.fork)===!!F){const D=B.map((v,i)=>v-A[i]),n=Math.hypot(...D);q.ink(col);if(L===T.fork)q.turn(A,D,[[0,r*.98],[.004,r*1.03],[n-.004,r*1.03],[n,r*.98]],16);else q.coil(A,B,r,.0055,Math.max(4,Math.round(n/.028)));}});};over(T.spr,FLEET[bk.kind].id==='postillion690'?'blk':'red',h>0);over(T.fork,'gold',h>2);
   /* turning */
-  if(u)put(bk.yoke,q=>{const g=c.grip,m=[-1,1].map(x=>new THREE.Vector3(x*.26,.105,.100).applyMatrix4(gripMat(x,g.at,g.dir,g.pitch)));q.ink(hot?'red':'chr').rod([m[0].x,m[0].y+.01,m[0].z],[m[1].x,m[1].y+.01,m[1].z],.009,.009,8);q.ink('alu').rod([-.035,m[0].y+.01,m[0].z],[.035,m[0].y+.01,m[0].z],.013,.013,10);if(u>1)for(const x of[-1,1]){const M=gripMat(x,g.at,g.dir,g.pitch),A=new THREE.Vector3(x*.460,.1118,.1445).applyMatrix4(M),B=new THREE.Vector3(x*.496,.1155,.1520).applyMatrix4(M);q.ink(u>3?hot?'red':'brs':'sil').rod([A.x,A.y,A.z],[B.x,B.y,B.z],.027,.030,14);}},c.Y0);
+  if(u)put(bk.yoke,q=>{const g=c.grip,m=[-1,1].map(x=>new THREE.Vector3(x*.26,.105,.100).applyMatrix4(gripMat(x,g.at,g.dir,g.pitch)));/* where the bars have a rise in them it goes across there, ahead of the clocks, and you see it over the top of them if at all */if(c.bars){const P=c.bars,p=P[P.length-2],r=P[P.length-1];for(const i of[0,1])m[i].set((i?1:-1)*lerp(p[0],r[0],.2),lerp(p[1],r[1],.2)-.002,lerp(p[2],r[2],.2));}else for(const i of[0,1]){m[i].y=Math.min(m[i].y,c.dash[0]-.105);}q.ink(hot?'red':'chr').rod([m[0].x,m[0].y+.01,m[0].z],[m[1].x,m[1].y+.01,m[1].z],.009,.009,8);q.ink('alu').rod([-.035,m[0].y+.01,m[0].z],[.035,m[0].y+.01,m[0].z],.013,.013,10);if(u>1)for(const x of[-1,1]){const M=gripMat(x,g.at,g.dir,g.pitch),A=new THREE.Vector3(x*.460,.1118,.1445).applyMatrix4(M),B=new THREE.Vector3(x*.496,.1155,.1520).applyMatrix4(M);q.ink(u>3?hot?'red':'brs':'sil').rod([A.x,A.y,A.z],[B.x,B.y,B.z],.027,.030,14);}},c.Y0);
   if(GFX.q>=2)for(const m of bk.tuneM)m.castShadow=true;}

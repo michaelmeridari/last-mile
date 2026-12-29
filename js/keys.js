@@ -3,10 +3,12 @@
    pressed into that, so rebinding happens in one place. Arrow keys, Esc and the numbers in menus stay fixed. */
 const KEY_GROUPS=[
   ['Riding',[['w','Throttle'],['s','Brake, or walk the bike back'],[' ','Handbrake (on foot: jump)'],['a','Steer left'],['d','Steer right'],['q','Indicate left'],['e','Indicate right (on foot: use)'],['l','Lights: dipped, full beam, off'],['x','Speed limiter off'],['h','Horizon lock (on foot: hat, scarf, gloves. By the bike: fittings, horn)'],['c','Look straight ahead'],['r','Ring recovery']]],
-  ['Out and about',[['b','Get off or on the bike'],['f','Refuel (hold)'],['shift','Run'],['tab','Phone'],['m','Full map'],['k','Camera, or your notebook'],['v','See yourself, or not'],['t','Torch or lantern, on foot']]],
-  ['Sound',[['1','Radio dial (beside the bike: next station)'],['[','Radio quieter'],[']','Radio louder'],['n','Mute everything']]],
+  ['Out and about',[['b','Get off or on the bike'],['f','Refuel (hold)'],['shift','Run'],['tab','Phone'],['m','Full map'],['k','Camera, or drawing in your notebook'],['n','Notebook, on foot'],['v','See yourself, or not'],['t','Torch or lantern, on foot']]],
+  ['Sound',[['1','Radio dial (beside the bike: next station)'],['[','Radio quieter'],[']','Radio louder']]],
   ['With a mate',[['g','Beep. On foot: tap to wave, hold for the wheel'],['j','Join their delivery'],['u','Hop to where they are']]],
   ['Game',[['p','Pause']]]];
+/* and the one that stays where it is */
+const KEY_FIXED=[['Sound','Mute everything','Ctrl + M']];
 const KEY_IDS=KEY_GROUPS.flatMap(g=>g[1].map(r=>r[0])),BIND={};let UNBIND={};
 const resetBinds=()=>{for(const k of KEY_IDS)BIND[k]=k;};resetBinds();
 const CODES={BracketLeft:'[',BracketRight:']',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",Backslash:'\\',Minus:'-',Equal:'=',Backquote:'`',IntlBackslash:'\\',Space:' '};
@@ -30,6 +32,7 @@ function keyText(s){if(!s)return s;const sw=c=>{const id=c.toLowerCase();return 
   const save=()=>{reindex();try{localStorage.setItem('lm-keys',JSON.stringify(BIND));}catch(_){}paint();};
   for(const[title,rows]of KEY_GROUPS){const s=document.createElement('section'),h=document.createElement('h3');h.textContent=title;s.appendChild(h);
     for(const[id,what]of rows){const r=document.createElement('div'),t=document.createElement('span'),b=document.createElement('button');r.className='kr';t.textContent=what;b.type='button';b.setAttribute('aria-label',what+': change key');b.onclick=()=>{wait=wait===id?null:id;say(wait?'Press a key for "'+what+'", or Esc to leave it as it was.':'');paint();};btns.set(id,b);r.append(t,b);s.appendChild(r);}
+    for(const[q,what,k]of KEY_FIXED)if(q===title){const r=document.createElement('div'),t=document.createElement('span'),b=document.createElement('button');r.className='kr';t.textContent=what;b.type='button';b.disabled=true;b.style.opacity='.75';b.textContent=k;r.append(t,b);s.appendChild(r);}
     list.appendChild(s);}
   const close=()=>{wait=null;ov.hidden=true;if(from)from.focus();};
   const open=b=>{from=b;wait=null;say();paint();ov.hidden=false;$('keysDone').focus();};

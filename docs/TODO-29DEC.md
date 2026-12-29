@@ -55,3 +55,6 @@ Michael, 29 Dec 23:16, NOT STARTED, to be talked through first (he has now been 
 
 Safari bus merged 30 Dec (Kiroto Reserve, js/ttres*.js). Next: his 23:16 list once he has answered, then Aldbury.
 House/peaks/kit in work 29 Dec 23:40: helpers h1 (branch house), h2 (branch peaks); main has bikes, signs? see briefs. Pictures by name: /home/claude/shots
+
+Michael, 29 Dec 23:37, for the Aldbury rebuild: a statue of Claude, and perhaps of the helpers, somewhere central, in whatever image we think fits, with a plaque you can read, commemorating the team's work. Put its place on the map he sees first.
+His answers, 23:33: Play waits until all is finished; Aldmoor's flag is the old tricolour; Postillion 690 110 to 120, Ockham a bit slower; F10 doesn't matter; clock on gauges a choice; Notebook on N, mute on Ctrl+M.
