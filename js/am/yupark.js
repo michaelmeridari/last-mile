@@ -16,7 +16,7 @@ const YVV=[
   [52,.85,[[64.3,43.42,1130],[63.95,43.4,1160],[63.62,43.12,1200],[63.55,42.7,1238],[63.3,42.35,1278],[63.32,41.95,1312],[63.2,41.62,1330]]],
   /* the lake, and the shelf north of it that the water comes down from */
   [560,.95,[[67.3,42.62,712],[67.36,42.95,712]]],
-  [230,.95,[[67.42,43.62,722],[67.5,44.0,740]]],
+  [230,.95,[[67.42,43.62,728],[67.5,44.0,746]]],
   [130,.9,[[66.52,42.55,734],[66.6,42.4,733]]],
   /* the valley to the east with nobody in it but you */
   [75,.8,[[67.6,41.88,712],[68.0,41.95,748],[68.3,42.2,796],[68.62,42.52,850],[68.98,42.42,888],[69.3,42.36,904]]],
@@ -53,12 +53,12 @@ function yvLand(x,z,h){const w=yvW(x,z);if(w<=0)return h;const F=yvField(x,z),n1
 YVK.land=yvLand;
 
 /* ---- level ground: added to YUSITES. The fronts look south unless it says ---- */
-for(const[k,e,n,hw,hd,b,y,yaw]of[['pkcars',66.70,42.24,30,17,26,731,YUN],['pkvillage',66.60,42.50,78,92,46,733,YUS],['pkhigh',62.62,44.74,26,22,34,1290,YUN],['pkeast',69.78,42.60,26,22,34,906,YUEA],['pktemple',63.2,41.6,27,20,30,1330,YUN]]){const[x,z]=yuP(e,n);YUSITES[k]={x,z,y,hw,hd,b,yaw,park:true};}
+for(const[k,e,n,hw,hd,b,y,yaw]of[['pkcars',66.70,42.24,30,17,26,731,YUN],['pkvillage',66.60,42.50,78,92,46,733,YUS],['pkhigh',62.62,44.74,26,22,34,1290,YUN],['pkeast',69.78,42.60,26,22,34,906,YUEA],['pksprings',64.42,43.61,15,11,24,1132,YUN],['pktemple',63.2,41.6,27,20,30,1330,YUN]]){const[x,z]=yuP(e,n);YUSITES[k]={x,z,y,hw,hd,b,yaw,park:true};}
 
 /* ---- the water ---- */
 /* the lake: m, metres in from its shore. The islet the pavilion stands on, and the spit the bridge goes from */
 const YVL_={x:67330,z:-42630,rx:450,rz:575,y:700},YVISLE=[[67128,-42700,27,2.6],[66985,-42688,34,2.4],[67560,-42480,17,3],[67200,-43010,13,2.2]];
-const YVF_={x:67370,z:-43205,hw:78,y:716.2};      /* the broad fall: the middle of its lip, half its length, and the water above it */
+const YVF_={x:67370,z:-43205,hw:78,y:722.2};      /* the broad fall: the middle of its lip, half its length, and the water above it */
 const YVLIP={x:67690,z:-41690,y:698.6};      /* where the lake goes over the edge into the gorge */
 /* the streams, 12 m apart: into the shelf above the fall, and out of the lake to the lip */
 const YVS_=[yuSpaced([[67.72,44.95],[67.62,44.6],[67.5,44.25],[67.46,43.9],[67.40,43.52]],12),yuSpaced([[67.52,42.14],[67.57,41.98],[67.64,41.85],[67.69,41.692]],12)];

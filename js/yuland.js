@@ -197,7 +197,7 @@ YUTICKS.push(()=>{const S=YUSH;if(!S.im)return;const b=yuBamboo(bodyX(),bodyZ())
 /* ---- 9. every frame ---- */
 const YUT={n:null,t:0,vis:0,ok:null,okf:null,said:0};
 /* too steep to stand on: you stop at the edge instead of finding out (as ttSteady does) */
-function yuSteady(){const T=YUT;for(const who of['ok','okf']){const ft=who==='okf';if(ft!==P.foot||P.inside||ft&&TKV.on||!ft&&AB.bike>=0){T[who]=null;continue;}const x=ft?FT.x:P.pos.x,z=ft?FT.z:P.pos.z,y=ft?FT.y??P.pos.y:P.pos.y,r=roadAt(x,z,y);let ok=!!(r&&r.on)||yuTerr(x,z)!==null;
+function yuSteady(){const T=YUT;for(const who of['ok','okf']){const ft=who==='okf';if(ft!==P.foot||P.inside||ft&&TKV.on||!ft&&AB.bike>=0){T[who]=null;continue;}const x=ft?FT.x:P.pos.x,z=ft?FT.z:P.pos.z,y=ft?FT.y??P.pos.y:P.pos.y,r=roadAt(x,z,y);let ok=!!(r&&r.on)||yuTerr(x,z)!==null||z<-36500&&yvDeckY(x,z,y)!==null;
     if(!ok){const gx=(groundH(x+1.1,z)-groundH(x-1.1,z))/2.2,gz=(groundH(x,z+1.1)-groundH(x,z-1.1))/2.2;ok=Math.hypot(gx,gz)<(ft?1.9:1.45);}
     const o=T[who];if(ok||!o||Math.hypot(o[0]-x,o[1]-z)>14){T[who]=ok?[x,z]:null;continue;}
     if(ft){FT.x=o[0];FT.z=o[1];}else{P.pos.x=o[0];P.pos.z=o[1];P.v*=.25;}
