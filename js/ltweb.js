@@ -2,7 +2,9 @@
    Every page is made here, in code, out of what's in the game. Nothing in it opens the real internet, and anything a player typed (names, notes)
    only ever goes in as text.
 
-   NEW IN THE GAME? Add a line to the top of LTNEWS, just below: [when, headline, a sentence or two]. It's the paper's "What's new" page.
+   NEW IN THE GAME? Add a line to the top of LTNEWS, just below: [when, headline, a sentence or two, and a picture]. It's the paper's "What's new" page.
+   The first three with a picture are the cards on the front page of the desktop app, and what's behind them: 'crane' is img/news/crane.jpg, 1600 by 900, with
+   whatever it's of a bit to the right and off the bottom third, since that's where the words go. Take new ones for each batch, and throw out the old.
 
    A SITE is LTWEB['name.last']={title, fav:[letter, colour], page(path,X)} giving back an element (ltH() makes them) or null for a page that isn't there.
      X.go(url,newTab)      follow a link; most of the time use ltLk('words','name.last/path')
@@ -11,10 +13,10 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
-  ['29 December','Put right out of doors','The Unhurried Crane in Lanshu has a road to its door at last. The great gate\'s barriers go up and not down, the power line to Yunhai stays out of the ground, the road signs have climbed out of the banks, and the wild horses look where they\'re going.'],
+  ['29 December','Longer days','A day lasts three quarters of an hour now: thirty minutes of daylight and fifteen of night, with a sunset you\'ve time to stop for. The ferries, trains and films keep the pace they always did, and The Royal Fleapit has put on more showings to fill the time.','sunset'],
+  ['29 December','Put right out of doors','The Unhurried Crane in Lanshu has a road to its door at last. The great gate\'s barriers go up and not down, the power line to Yunhai stays out of the ground, the road signs have climbed out of the banks, and the wild horses look where they\'re going.','crane'],
   ['29 December','Gauges from Lanshu','Lanshu Motors has four sets of its own now: celadon, red lacquer, ink and mist, and a screen made like a lantern. Menus everywhere have small pictures down the side, for anybody who\'d sooner look than read.'],
-  ['29 December','Hold the lantern up','Hold the left mouse button with the lantern in your hand and up it goes, and you can see a good deal further. The flags have been put right at the embassy as well, and they\'ve remembered to flap.'],
-  ['29 December','Longer days','A day lasts three quarters of an hour now: thirty minutes of daylight and fifteen of night, with a sunset you\'ve time to stop for. The ferries, trains and films keep the pace they always did, and The Royal Fleapit has put on more showings to fill the time.'],
+  ['29 December','Hold the lantern up','Hold the left mouse button with the lantern in your hand and up it goes, and you can see a good deal further. The flags have been put right at the embassy as well, and they\'ve remembered to flap.','lantern'],
   ['29 December','Plates that say where you\'re from','The number plate on your bike goes by your citizenship now, in your country\'s own colours. And the bigger bikes are closer together flat out, so nobody gets left behind on the motorway. The bends are another matter.'],
   ['29 December','Everybody\'s traffic is the same traffic','When you ride together the cars belong to the road now, and not to whoever turned up first. Your mate can stop for tea, lose the line or ride off over the hill, and the lorry you were both behind carries on as if nothing had happened.'],
   ['29 December','Everybody\'s watch says the same',"When two or more of you ride together, the time, the weather and the radio are kept in one place now, and not by whoever turned up first. Cars stay on the road if one of you stops for a cup of tea, and nobody stands about in places they left an hour ago."],

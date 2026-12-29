@@ -31,6 +31,7 @@ if len(sys.argv) > 2:
     send = [k for k, s in new.items() if live.get(k) != sha(s.encode())]
     for d in ('img', 'maps', 'models'):
         for p, _, fs in os.walk(os.path.join(R, d)):
+            if p.endswith('img/news'): continue   # the launcher's
             for f in fs:
                 q = os.path.relpath(os.path.join(p, f), R)
                 if q in live and live[q] != sha(open(os.path.join(p, f), 'rb').read()): send.append(q)
