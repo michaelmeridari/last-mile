@@ -62,6 +62,7 @@ Object.assign(HALLINFO,{tortanya:{get:'No visa. West along the M1 or the A2, wit
   special:[
    {t:'The market',w:'Fruit, cloth, opinions',s:'Straight out of the front door and mind the baskets. Eat something you can\'t name.',icon:'mall',at:[-3411,-9000],name:'Halumeca market'},
    {t:'Kiroto Gate',w:'The safari park',s:'Where the good road ends. The rangers know who\'s about today, and which of them is in a mood.',icon:'trail',find:/^Kiroto Gate/},
+   {t:'The Kiroto Reserve',w:'By bus only',s:'Two gates, eight seats and a lion who thinks he owns the road. The bus goes from the ranger station.',icon:'trail',at:[-5546,-5262],name:'The safari bus'},
    {t:'The Kiroto huts',w:'Thatch, a veranda, visitors',s:'Six huts by the safari trail. All for sale, all open. Sit on the veranda, keep still, and see who comes by.',icon:'home',at:[-6320,-5170],name:'The Kiroto huts'},
    {t:'The Long Look',w:'The falls, from a safe distance',s:'The top of the road. You can see Oyemara from here, and hear her from further than that.',icon:'sight',find:/^The Long Look/},
    {t:'The Hundred Planks',w:'A bridge. There are 640',s:'Over the canyon, on ropes. Walking pace, please. It laughs back.',icon:'sight',at:[-9493,-9420],name:'The Hundred Planks'},

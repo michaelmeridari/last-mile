@@ -11,7 +11,7 @@
 const twT=()=>clockS();
 const TWACT={walk:0,graze:1,drink:2,lie:3,browse:4,stand:5,soak:6,wade:7};
 const TWH={on:false,L:[],near:[],t:0,sc:0,R:[],trees:new Map(),still:0,lx:0,lz:0,call:9,charge:null,mate:new Map(),ms:0,solid:true};
-const TWPAN=['The Big Puddle','The Ladle','Breakfast'];
+const TWPAN=['The Big Puddle','The Ladle','Breakfast','The Bath'];
 const twBy=(r,at,side,o)=>({r,at,side,o});
 const TTHERD=[
   {k:'elephant',n:7,calf:2,v:2.0,days:3,at:[0,6.5],name:'the Big Puddle herd',stops:[['pan0',1.3,'drink'],['huts3',.9,'browse'],[[-6.95,4.02],.6,'browse'],['huts2',.8,'browse']]},
@@ -94,7 +94,7 @@ soon({land:'tortanya',x:-6000,z:-3700,r:4600,must:1},function*(){TTHERD.forEach(
 
 /* ---- who's about: [x, z, 0 on foot, 1 on a bike, 2 in the truck, how fast, how long they've stood still, which way they're going] ---- */
 function twRiders(dt){const R=TWH.R;R.length=0;const x=bodyX(),z=bodyZ(),put=(id,x,z,k,v)=>{let m=TWH.mate.get(id);if(!m)TWH.mate.set(id,m={x,z,s:0,vx:0,vz:0,v:0});if(dt>0){const l=Math.hypot(x-m.x,z-m.z),w=l>12?0:l/dt;m.v=lerp(m.v,w,Math.min(1,dt*4));if(l>.0004){m.vx=(x-m.x)/l;m.vz=(z-m.z)/l;}m.s=m.v<.25&&k===0?m.s+dt:0;m.x=x;m.z=z;}R.push([x,z,k,m.v,m.s,m.vx,m.vz]);};
-  put('me',x,z,DMR.on&&DMR.on.k==='w'?2:P.foot?0:1);for(const[id,m]of COOP.mates)put(id,m.s.foot?m.fx:m.x,m.s.foot?m.fz:m.z,m.s.dm&&m.s.dm.v&&m.s.dm.v.k==='w'?2:m.s.foot?0:1);if(TWH.mate.size>R.length+2)TWH.mate.clear();}
+  put('me',x,z,DMR.on&&'wz'.includes(DMR.on.k)?2:P.foot?0:1);for(const[id,m]of COOP.mates)put(id,m.s.foot?m.fx:m.x,m.s.foot?m.fz:m.z,m.s.dm&&m.s.dm.v&&'wz'.includes(m.s.dm.v.k)?2:m.s.foot?0:1);if(TWH.mate.size>R.length+2)TWH.mate.clear();}
 
 /* ---- one animal, one frame ---- */
 const _twO={};

@@ -155,7 +155,7 @@ ttLater(function*(){for(const k in TTPLANT){TREES[k]=[];for(let v=0;v<3;v++){yie
 const ttClear=(x,z,m)=>ttEdge(x,z)>m&&plotFree(x,z,1)&&!PADS_NEAR(x,z,4)&&!ttSiteAt(x,z,3)&&!ttBldAt(x,z).some(b=>dmInside(b,x,z,2));
 TTL_.items=function*(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*TILE,out=[];if(x0>=0)return out;
   const wild=Math.max(ttWild(x0+250,z0+250),ttWild(x0,z0),ttWild(x0,z0+500)),N=wild>.03?950:250,two=k=>/bush|aloe|termite/.test(k);
-  const put=(x,z,kind,size,y)=>{const k=.8+rand()*.42;out.push({kind,x,y:y-.12,z,rot:rand()*6.28,v:Math.floor(rand()*(two(kind)?2:3)),tint:rand()*1.2-.6,size:size*k,sy:kind==='ttrock'?.6+.6*rand():1,tilt:kind==='ttrock'?rand()*.3:0});};
+  const put=(x,z,kind,size,y)=>{const k=.8+rand()*.42;out.push({kind,x,y:y-.12,z,rot:rand()*6.28,v:Math.floor(rand()*(two(kind)?2:3)),tint:rand()*1.2-.6,size:size*k,sy:kind==='ttrock'?.6+.6*rand():1,tilt:kind==='ttrock'?rand()*.3:0});/* nothing in the way of the safari bus, or through its fence. Taken away again, not left out, so that the rest grows where it always did */const c=ttResClear(x,z);if(c[0]<(two(kind)?3.4:kind==='ttrock'?4.2:5.4)||c[1]<2.6)out.pop();};
   for(let k=0;k<N;k++){if(k%50===49)yield;const x=x0+rand()*TILE,z=z0+rand()*TILE,q=rand(),u=rand();if(x>-12)continue;const j=ttWild(x,z),h=ttRaw(x,z);if(h>900||TTF.cut<.97||TTF.lake>-9)continue;const dry=TTF.dry>.2,e=ttEdge(x,z);if(e<2.6)continue;
     if(ttWater(x,z)!==null||ttWater(x+5,z)!==null||ttWater(x-5,z)!==null||ttWater(x,z+5)!==null||ttWater(x,z-5)!==null)continue;
     if(!plotFree(x,z,1)||PADS_NEAR(x,z,4)||ttSiteAt(x,z,3)||ttBldAt(x,z).some(b=>dmInside(b,x,z,2)))continue;if(Math.hypot(x-TTCUR.x,z-TTCUR.z)<52)continue;
@@ -173,7 +173,7 @@ TTL_.items=function*(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,
       if(q<.10&&d>5.5)put(x,z,'ttkapok',25,y);else if(q<.34&&d>3.4)put(x,z,'ttjung',13.4,y);else if(q<.50&&d>2.9)put(x,z,'ttpalm',8.8,y);else if(q<.66)put(x,z,'ttbushtfern',3.2,y);else if(q<.84)put(x,z,'ttbushbanana',2.8,y);else put(x,z,'ttbushlow',1.8+u*.7,y);}}}
   return out;};
 /* grass: gold and up to your boots in the savanna, short and green where the light gets in further west */
-TTL_.grass=(x,y,z,r,col)=>{if(x>-8)return 0;const e=ttEdge(x,z);if(e<.5)return 0;ttRaw(x,z);if(TTF.cut<.95||TTF.dry>.25||TTF.lake>-12)return 0;const j=ttWild(x,z);if(e<30||TTF.e<14){const a=groundH(x+1.2,z),b=groundH(x,z+1.2);if(Math.hypot(a-y,b-y)>.8)return 0;}
+TTL_.grass=(x,y,z,r,col)=>{if(x>-8)return 0;if(ttResClear(x,z)[0]<2.2)return 0;const e=ttEdge(x,z);if(e<.5)return 0;ttRaw(x,z);if(TTF.cut<.95||TTF.dry>.25||TTF.lake>-12)return 0;const j=ttWild(x,z);if(e<30||TTF.e<14){const a=groundH(x+1.2,z),b=groundH(x,z+1.2);if(Math.hypot(a-y,b-y)>.8)return 0;}
   if(ttSiteAt(x,z,0)&&j<.5||ttBldAt(x,z).some(b=>dmInside(b,x,z,.6))||ttWater(x,z)!==null)return 0;const q=r();if(j>.4){if(q>.5)return 0;col.setRGB(.24,.40,.13).multiplyScalar(.6+r()*.7);return .16+r()*.24;}
   const t=gnoise(x/19,z/19)+.5*gnoise(x/7,z/7);if(q>(t>-.12?.86:.25))return 0;const g=x<-8000?.5:0;col.setRGB(lerp(.78,.60,g),lerp(.62,.57,g),lerp(.33,.27,g)).multiplyScalar(.74+r()*.45);if(r()<.02)col.setRGB(.85,.30,.12);const T=Math.hypot(x-TTTOWN.x,z-TTTOWN.z)<TTTOWN.R*.8?.45:1;return(.36+r()*.46)*T*(e<4?.35+.16*e:1);};
 /* ferns and broad leaves close round you, under the trees: one plant, turned and stretched, in one call */

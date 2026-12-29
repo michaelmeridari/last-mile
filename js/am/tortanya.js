@@ -17,8 +17,8 @@ const TTMT={x:-13000,z:-17600,R:5600,h:1980};      /* the mountain nobody's in a
 const TTLAKE={x:-11700,z:-7000,rx:560,rz:470,y:82};
 const TTHIGH=[[-4750,-11300,38,300],[-7500,-1050,36,300],[-8750,-6300,20,240],[-11050,-10650,52,330],[-13720,-10950,50,310]].map(([x,z,h,r])=>({x,z,h,r}));
 const TTKOP=[[-1700,-11200,24,260],[-5900,-7800,30,230],[-6500,-11900,28,260],[-3300,-4900,26,250],[-5000,-700,34,300],[-2300,-2300,22,260],[-7000,-14600,40,380],[-4200,-15800,36,360],[-9000,-3200,22,280]];
-/* water that stands: the two waterholes, and the small one below the ranger station's veranda */
-const TTHOLES=[{x:-6950,z:-2600,rx:40,rz:29},{x:-4850,z:-2350,rx:33,rz:26},{x:-5668,z:-5152,rx:30,rz:21}];
+/* water that stands: the two waterholes, the small one below the ranger station's veranda, and the one inside the reserve */
+const TTHOLES=[{x:-6950,z:-2600,rx:40,rz:29},{x:-4850,z:-2350,rx:33,rz:26},{x:-5668,z:-5152,rx:30,rz:21},{x:-4700,z:-5500,rx:34,rz:24}];
 /* the second waterfall: the middle of its pool. The cliff's to the north, and there's a way round behind the water */
 const TTCUR={x:-12900,z:-10100,y:0,drop:27,r:19,lip:7};
 const ttWild=(x,z)=>x>-9000?0:smooth(0,1000,-10080+260*gnoise(z/1500,3.5)+1300*gnoise(z/3300+5,1.5)*smooth(1900,4600,Math.abs(z+9000))+90*gnoise(z/330,9.5)-1500*smooth(-10900,-12700,z)-x);
@@ -123,6 +123,25 @@ function ttLeant(x,z){const D=TTL;if(!D.C)return 0;if(D.dirty){D.dirty=false;for
   return b0*(a0*C[p-1]+a1*C[p]+a2*C[p+1])+b1*(a0*C[k-1]+a1*C[k]+a2*C[k+1])+b2*(a0*C[q-1]+a1*C[q]+a2*C[q+1]);}
 for(const k in TTSITES){const s=TTSITES[k];if(s.y!==undefined)continue;TTBARE=true;s.y=k==='curtainyard'?TTCUR.y+.9:Math.round(ttRaw(s.x,s.z)*10)/10;TTBARE=false;}
 
+/* ---- the Kiroto Reserve: fenced, east of the ranger station, and only the safari bus goes in (js/ttres.js, js/ttresbus.js, js/ttreslife.js). Here: where it is, for the maps, the plants and
+   whoever's inside and shouldn't be. TTRES.line isn't in ROADS: it's no road, there's nothing on it but the bus, and the GPS and the server never hear of it.
+     fence  its corners, clockwise from the north west. gate: how far north each lock is. A lock is lock metres long and 2*hw across, sticking out of the west side
+     ttInRes(x,z,m)  inside the wire (a lock counts), m metres in from it.   ttResClear(x,z)  [metres to the bus's track, to the wire]: 99 for a long way off ---- */
+const TTRES={x:-5208,out:-5238,hw:3.7,gate:[-5440,-5130],fence:[[-5208,-5600],[-5120,-5650],[-4700,-5650],[-4560,-5560],[-4545,-5300],[-4640,-5060],[-4900,-5030],[-5208,-5060]],g:null,
+  line:ttSpaced([[-5546,-5272],[-5546,-5290],[-5535,-5318],[-5500,-5345],[-5420,-5386],[-5330,-5428],[-5272,-5440],[-5250,-5440],[-5230,-5440],[-5208,-5440],[-5188,-5441],[-5130,-5462],[-5060,-5525],[-4960,-5572],[-4850,-5566],[-4770,-5552],[-4700,-5548],[-4640,-5530],[-4612,-5480],[-4640,-5425],[-4710,-5400],[-4790,-5405],[-4855,-5365],[-4860,-5290],[-4795,-5230],[-4745,-5165],[-4790,-5105],[-4890,-5088],[-4980,-5125],[-5050,-5172],[-5120,-5155],[-5188,-5131],[-5208,-5130],[-5230,-5130],[-5250,-5130],[-5272,-5130],[-5340,-5135],[-5430,-5150],[-5500,-5180],[-5536,-5212],[-5546,-5242],[-5546,-5258],[-5546,-5272]].map(p=>[p[0]/1000,-p[1]/1000]),3)};
+/* every straight piece of wire: round the outside, and the two long sides of each lock. The gates themselves aren't in it */
+TTRES.wire=(()=>{const R=TTRES,F=R.fence,o=[];for(let i=1;i<F.length;i++)o.push([F[i-1],F[i]]);const g=R.gate,h=R.hw;o.push([F[F.length-1],[R.x,g[1]+h]],[[R.x,g[1]-h],[R.x,g[0]+h]],[[R.x,g[0]-h],F[0]]);for(const z of g)for(const e of[-1,1])o.push([[R.x,z+e*h],[R.out,z+e*h]]);return o;})();
+function ttInRes(x,z,m){const R=TTRES;m=m||0;if(x<R.out||x>-4540||z<-5655||z>-5025)return false;if(x<=R.x+m)return x>R.out+m&&x<R.x+1&&R.gate.some(g=>Math.abs(z-g)<R.hw-m);const F=R.fence;for(let i=0;i<F.length;i++){const a=F[i],b=F[(i+1)%F.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(((b[0]-a[0])*(z-a[1])-(b[1]-a[1])*(x-a[0]))/l<m)return false;}return true;}
+const _ttrc=[99,99];
+function ttResClear(x,z){const X0=-5590,Z0=-5680,N=536,M=336,R=TTRES;_ttrc[0]=_ttrc[1]=99;if(x<X0||z<Z0||x>=X0+N*2||z>=Z0+M*2)return _ttrc;
+  if(!R.g){R.g=[new Uint8Array(N*M).fill(255),new Uint8Array(N*M).fill(255)];const st=(G,x,z)=>{const i=Math.floor((x-X0)/2),j=Math.floor((z-Z0)/2);for(let b=Math.max(0,j-6);b<=Math.min(M-1,j+6);b++)for(let a=Math.max(0,i-6);a<=Math.min(N-1,i+6);a++){const d=Math.hypot(X0+a*2+1-x,Z0+b*2+1-z)*20,k=b*N+a;if(d<G[k])G[k]=d;}};
+    const L=R.line;for(let i=1;i<L.length;i++)for(let k=0;k<3;k++)st(R.g[0],lerp(L[i-1].x,L[i].x,k/3),lerp(L[i-1].z,L[i].z,k/3));for(const[a,b]of R.wire){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));for(let k=0;k<=n;k++)st(R.g[1],lerp(a[0],b[0],k/n),lerp(a[1],b[1],k/n));}}
+  const k=Math.floor((z-Z0)/2)*N+Math.floor((x-X0)/2),a=R.g[0][k],b=R.g[1][k];if(a<255)_ttrc[0]=a/20;if(b<255)_ttrc[1]=b/20;return _ttrc;}
+/* on the maps: the wire, and the bus's way round inside it */
+function ttMapRes(g,T,sc){if(sc>22)return;const R=TTRES;g.save();g.lineJoin=g.lineCap='round';g.beginPath();R.fence.forEach((p,i)=>{const[a,b]=T(p[0],p[1]);i?g.lineTo(a,b):g.moveTo(a,b);});g.closePath();g.fillStyle='rgba(120,150,70,.22)';g.fill();g.strokeStyle='#5a2f1a';g.lineWidth=2.4;g.stroke();g.setLineDash([2,4]);g.strokeStyle='#f0d9a0';g.lineWidth=1.4;g.stroke();
+  g.setLineDash([5,4]);g.strokeStyle='#8a3f22';g.lineWidth=1.6;g.beginPath();R.line.forEach((p,i)=>{if(i%4&&i<R.line.length-1)return;const[a,b]=T(p.x,p.z);i?g.lineTo(a,b):g.moveTo(a,b);});g.stroke();g.setLineDash([]);
+  if(sc<11){const[a,b]=T(-4880,-5290);g.font='italic 700 12px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle='rgba(20,24,16,.6)';g.strokeText('Kiroto Reserve',a,b);g.fillStyle='#ffe9b8';g.fillText('Kiroto Reserve',a,b);}g.restore();}
+
 /* the landing beach goes wherever the lake's edge really is */
 {const s=TTSITES.takeout;let z=-7640;for(;z<-7300;z+=2){ttRaw(s.x,z);if(TTF.lake>-3)break;}s.z=z-s.hd+3;}
 
@@ -199,10 +218,10 @@ function tortanyaRoads(){Object.assign(RC,TTRC);
   soon({far:'tortanya'},()=>landFar(LANDS.tortanya));}
 
 /* the few places out there that the GPS has heard of */
-function ttPlaces(add,way){for(const[k,n]of[['station','Kiroto Gate'],['viewpoint','The Long Look'],['camp','Lake Memequa camp'],['curtainyard','The Curtain'],['putin','Kayaks at Oyemara'],['pyramid','Quemataya valley']]){const s=TTSITES[k];add('trail',n,s.x,s.z,way(n,'trail',s.x,s.z,s.y));}}
+function ttPlaces(add,way){for(const[k,n]of[['station','Kiroto Gate'],['viewpoint','The Long Look'],['camp','Lake Memequa camp'],['curtainyard','The Curtain'],['putin','Kayaks at Oyemara'],['pyramid','Quemataya valley']]){const s=TTSITES[k];add('trail',n,s.x,s.z,way(n,'trail',s.x,s.z,s.y));}{const s=TTSITES.station;add('trail','Kiroto Reserve bus',s.x+54,s.z+23,way('Kiroto Reserve bus','trail',s.x+54,s.z+23,s.y));}}
 /* its water, on every map: the river, what feeds it, the lake and the waterholes */
 function ttMapWater(g,T,sc){g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle='#3f83b0';for(const[P,w]of[[TTUP,14],[TTRIV,20],...TTSTREAMS.map(P=>[P,6])]){if(w<10&&sc>14)continue;g.lineWidth=Math.max(w<10?1:1.8,w/sc);g.beginPath();P.forEach((p,i)=>{const[a,b]=T(p.x,p.z);i?g.lineTo(a,b):g.moveTo(a,b);});g.stroke();}
-  for(const l of[TTLAKE,...TTHOLES]){const[a,b]=T(l.x,l.z);g.beginPath();g.ellipse(a,b,l.rx/sc,l.rz/sc,0,0,7);g.fill();}g.lineCap='butt';}
+  for(const l of[TTLAKE,...TTHOLES]){const[a,b]=T(l.x,l.z);g.beginPath();g.ellipse(a,b,l.rx/sc,l.rz/sc,0,0,7);g.fill();}g.lineCap='butt';ttMapRes(g,T,sc);}
 
 /* ---- plots ---- */
 const TTBLD=[],TTBG=new Map();
@@ -263,4 +282,4 @@ addLand({k:'tortanya',name:'Tortanya',...TTB,flag:[0x1d6f74,0x1d6f74,0xb24a2a],t
   stuck(){if(thHomeHere())return false;if(bodyX()>-5200&&thInn())return true;const x=bodyX(),z=bodyZ();if(x<-5200){let b=null,bd=1e12;for(const r of TTROADS)if(!r.rope)for(let i=4;i<r.n-4;i+=3){const p=r.pts[i],d=(p.x-x)**2+(p.z-z)**2;if(d<bd&&!p.ford){bd=d;b=p;}}return!!b&&dmDrop(b.x,b.z,Math.atan2(-b.tx,-b.tz),b.y);}
     const l=LOCS.find(l=>l.depotName==='Halumeca Depot'),c=l&&COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-l.x,c.cz-l.z)<60);return!!l&&dmDrop(c?c.cx:l.x,c?c.cz:l.z,c?Math.atan2(-c.s.ox,-c.s.oz):l.yaw,l.y);},
   plate:[0x1f7a48,0xf4f1e6],roads:tortanyaRoads,plots:()=>ttPlots(),row:()=>null,
-  files:['js/ttland.js','js/tttown.js','js/ttrooms.js','js/tthomes.js','js/ttinn.js','js/ttshops.js','js/ttshady.js','js/ttcars.js','js/ttwild.js','js/ttherds.js','js/ttjungle.js','js/ttsafari.js','js/ttkayak.js','js/ttcamp.js','js/ttpkit.js','js/ttpyramid.js','js/ttpyrin.js','js/ttpuzzles.js'],stubs:{updateTortanya(){},tkOut(){return null;},tkIn(){return null;}}});
+  files:['js/ttland.js','js/tttown.js','js/ttrooms.js','js/tthomes.js','js/ttinn.js','js/ttshops.js','js/ttshady.js','js/ttcars.js','js/ttwild.js','js/ttherds.js','js/ttjungle.js','js/ttsafari.js','js/ttres.js','js/ttresbus.js','js/ttreslife.js','js/ttkayak.js','js/ttcamp.js','js/ttpkit.js','js/ttpyramid.js','js/ttpyrin.js','js/ttpuzzles.js'],stubs:{updateTortanya(){},tkOut(){return null;},tkIn(){return null;}}});
