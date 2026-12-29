@@ -382,6 +382,15 @@ const TWORK=new Map();   /* squares half made: {res,it} */
 function meshH(x,z){const t=TILES.get(Math.floor(x/TILE)+','+Math.floor(z/TILE));if(!t)return null;const{H,n,res,x0,z0}=t.m.userData;
   const fx=(x-x0)/res,fz=(z-z0)/res,i=Math.min(n-2,Math.floor(fx)),j=Math.min(n-2,Math.floor(fz)),a=fx-i,b=fz-j,h00=H[j*n+i],h10=H[j*n+i+1],h01=H[(j+1)*n+i],h11=H[(j+1)*n+i+1];
   return a+b<1?h00+(h10-h00)*a+(h01-h00)*b:h11+(h01-h11)*(1-a)+(h10-h11)*(1-b);}
+/* Further off the ground's drawn in bigger squares, and those cut the corner off the top of a cliff: whatever stands on that corner is left hanging in the air. L, what's to stand on
+   a tile, without the ones that would. skip(q): the ground's drawn as finely there from any distance. k_: how fussy, 1 for open country, 2 for wooded mountains, where one tree a bit high in a thousand isn't seen */
+const GONEUP={n:0};
+function*notHung(L,ti,tj,skip,k_){const t=TILES.get(ti+','+tj);if(!t)return L;const{H,n,res,x0,z0}=t.m.userData,C=new Map(),
+  at=(i,j,R)=>{if(R>=res)return H[j*(R/res)*n+i*(R/res)];const k=R*1e6+j*1000+i;let v=C.get(k);if(v===undefined)C.set(k,v=tileH(x0+i*R,z0+j*R,R));return v;},
+  gap=(q,R)=>{const N=TILE/R,u=(q.x-x0)/R,v=(q.z-z0)/R,i=clamp(Math.floor(u),0,N-1),j=clamp(Math.floor(v),0,N-1),a=u-i,b=v-j,A=at(i,j,R),B=at(i+1,j,R),D=at(i,j+1,R),E=at(i+1,j+1,R);
+    return q.y-Math.min(a+b<1?A+(B-A)*a+(D-A)*b:E+(D-E)*(1-a)+(B-E)*(1-b),a>b?A+(B-A)*a+(E-B)*b:A+(D-A)*b+(E-D)*a);};
+  const out=[];let k=0;for(const q of L){if(++k%60===0)yield;let bad=false;if(!/bush/.test(q.kind)){const r=Math.max(res,25),g=gap(q,r);if(g>1){const s=Math.min(2,q.size*.35);bad=gap(q,12.5)>(.7+s)*k_||gap(q,25)>(2+s)*k_||gap(q,50)>(6+s)*k_;if(bad&&skip&&skip(q))bad=false;}}if(bad)GONEUP.n++;else out.push(q);}
+  return out;}
 /* ---- the rest of the kingdom: one coarse sheet for the whole map, seen beyond the streamed tiles ---- */
 /* the same for the coarse sheets: the corners of a square's two triangles. a b above, c d below */
 function cutSq(pos,a,b,c,d,res){const y=k=>pos[k*3+1],p=Math.abs(y(a)-y(d)),q=Math.abs(y(b)-y(c));return q>res*.3&&p<q*.72?[a,c,d,a,d,b]:[a,c,b,b,c,d];}
@@ -390,10 +399,14 @@ const farMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,s
   color:'if(distance(vWP.xz,cameraPosition.xz)<uNear)discard;\n'+GROUND_COLOR,beam:false});
 /* From a hand's breadth away to 60 km is more than the depth buffer can tell apart: two ridges ten kilometres off, a hundred metres one behind the other, came out at the
    same depth, and which of them you saw changed as you rode. So the far sheets go first, with a depth of their own that begins where they do (proj, above). Then that's
-   wiped, and they're put in again, depth and no colour (farD), as everything else in the world will measure itself. farAdd() puts a sheet in the world, both ways */
-const farD=new THREE.ShaderMaterial({uniforms:{uNear:FARN},colorWrite:false,vertexShader:'varying vec2 p;void main(){p=(modelMatrix*vec4(position,1.)).xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uNear;varying vec2 p;void main(){if(distance(p,cameraPosition.xz)<uNear)discard;gl_FragColor=vec4(1.);}'});
+   wiped, and they're put in again, depth and no colour (farD), as everything else in the world will measure itself. Not what's under the sea, though: from the top of Altanuur the bottom of it, a few metres
+   down and fifteen kilometres off, came out as near as the water, and lay across it in pale sheets. farAdd() puts a sheet in the world, both ways */
+const farD=new THREE.ShaderMaterial({uniforms:{uNear:FARN},colorWrite:false,vertexShader:'varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uNear;varying vec3 p;void main(){if(p.y<0.||distance(p.xz,cameraPosition.xz)<uNear)discard;gl_FragColor=vec4(1.);}'});
 {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));const m=new THREE.Mesh(g,farD);m.frustumCulled=false;m.matrixAutoUpdate=false;m.renderOrder=-59;m.userData.keep=true;m.onBeforeRender=()=>{renderer.state.buffers.depth.setMask(true);renderer.clearDepth();};scene.add(m);}
 function farAdd(m){m.frustumCulled=false;m.matrixAutoUpdate=false;m.renderOrder=-60;const d=new THREE.Mesh(m.geometry,farD);d.frustumCulled=false;d.matrixAutoUpdate=false;d.renderOrder=-58;scene.add(m,d);}
+/* and the sky before any of them. It's a ball three kilometres across, so measured against the depths just put in it was nearer than the mountains, and painted over them:
+   all you had of anything further off was its shape, in the colour of the sky under your feet */
+sky.renderOrder=-61;
 let farSheet=null;      /* lands.js takes it down past the border, where a country has a sheet of its own */
 {const S=160,x0=WB.x0-3200,z0=NV_Z,nx=Math.ceil((WB.x1-WB.x0+6400)/S)+1,nz=Math.ceil((WB.z1-NV_Z+3200)/S)+1;       /* Norvale has a sheet of its own (norvale.js) */
  const pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),aF=new Float32Array(nx*nz),idx=[];
@@ -440,7 +453,7 @@ const DMSEA={value:new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1,T
 const waterMat=worldFX(new THREE.MeshPhongMaterial({color:0x2b5570,specular:0x667788,shininess:90,transparent:true,opacity:.93}),{key:'water',uniforms:{uSky:skyU.hor,uDmD:DMSEA},frag:'uniform vec3 uSky;uniform sampler2D uDmD;',
   color:`{vec2 w=vWP.xz;float px=length(fwidth(w)),a=vn(w*.22+uTime*.35)+vn(w*.5-uTime*.5)*.6+vn(w*1.6+uTime*.9)*.35;vec3 V=normalize(cameraPosition-vWP);float fr=pow(1.-clamp(V.y,0.,1.),3.);
     diffuseColor.rgb=mix(vec3(.10,.24,.29)*(.8+.3*a*smoothstep(6.,.5,px)),uSky,.12+.62*fr);diffuseColor.rgb+=smoothstep(1.35,1.6,a)*smoothstep(3.,.4,px)*.10*(1.-uNight*.8);
-    if(vWP.x>30000.){float k=smoothstep(30000.,31600.,vWP.x),D=texture2D(uDmD,clamp((w-vec2(30000.,-22000.))/vec2(17000.,25500.),0.,1.)).r*16.;/* the chart stops at Dalmalio's edges: past them it's deep. The last of the chart was smeared out for ever, and the shallows in it made stripes you could see through, all the way to Yunhai */vec2 oC=max(vec2(30000.,-22000.)-w,w-vec2(47000.,3500.));D=mix(D,16.,smoothstep(-400.,500.,max(oC.x,oC.y)));float D2=D+(vn(w*.05)-.5)*min(D,3.)*.7;
+    if(vWP.x>30000.){float k=smoothstep(30000.,31600.,vWP.x),D=texture2D(uDmD,clamp((w-vec2(30000.,-22000.))/vec2(17000.,25500.),0.,1.)).r*16.;/* the chart stops at Dalmalio's edges: past them it's deep. The last of the chart was smeared out for ever, and the shallows in it made stripes you could see through, all the way to Yunhai */vec2 oC=max(vec2(30000.,-22000.)-w,w-vec2(46000.,3500.));D=mix(D,16.,smoothstep(-300.,0.,max(oC.x,oC.y)));float D2=D+(vn(w*.05)-.5)*min(D,3.)*.7;
       vec3 c=mix(vec3(.27,.66,.62),vec3(.05,.44,.53),smoothstep(.3,3.2,D2));c=mix(c,vec3(.018,.21,.38),smoothstep(3.,11.,D2));c*=(.86+.20*a*smoothstep(6.,.5,px))*(1.-uNight*.80)*(1.-uRain*.35);c=mix(c,uSky,.05+.55*fr);
       float gl=smoothstep(1.32,1.55,a)*smoothstep(3.,.4,px)*.16*(1.-uNight*.8),wv=sin(D*5.5-uTime*.9+vn(w*.06)*5.),fo=smoothstep(.62,.05,D+.16*wv+(vn(w*.7+uTime*.2)-.5)*.35)*smoothstep(2.4,.5,px)+.55*smoothstep(.86,1.,wv)*smoothstep(1.3,.5,D)*smoothstep(.35,.7,vn(w*.33))*smoothstep(2.,.4,px);
       c+=gl;c=mix(c,vec3(.93,.95,.93)*(1.-uNight*.75),clamp(fo,0.,1.)*.8);diffuseColor.rgb=mix(diffuseColor.rgb,c,k);diffuseColor.a=mix(diffuseColor.a,mix(.42,.97,smoothstep(.0,3.4,D)),k);}}`,
@@ -448,7 +461,8 @@ const waterMat=worldFX(new THREE.MeshPhongMaterial({color:0x2b5570,specular:0x66
   emissive:`{vec2 w=vWP.xz;float px=length(fwidth(w)),nr=smoothstep(1.2,.08,px),md=smoothstep(9.,.8,px),t=uTime;
     vec2 g=(vec2(vn(w*.9+vec2(t*.6,t*.2)),vn(w*.9+vec2(31.7-t*.3,t*.55)))-.5)*.34*md+(vec2(vn(w*3.1+vec2(-t*.9,t*.5)),vn(w*3.1+vec2(17.3+t*.7,-t*.8)))-.5)*.42*nr;
     normal=normalize((viewMatrix*vec4(-g.x,1.,-g.y,0.)).xyz);specularStrength*=.18+.26*smoothstep(.45,.75,vn(w*2.3-t*.4))*nr;}`});
-const seaMesh=new THREE.Mesh(new THREE.PlaneGeometry(44000,44000),waterMat);seaMesh.rotation.x=-Math.PI/2;seaMesh.position.y=0;scene.add(seaMesh);
+/* out to where the camera stops: at twenty-two kilometres you could see the edge of it from the top of Altanuur, and a dark band of nothing past that */
+const seaMesh=new THREE.Mesh(new THREE.PlaneGeometry(120000,120000,4,4),waterMat);seaMesh.rotation.x=-Math.PI/2;seaMesh.position.y=0;scene.add(seaMesh);
 for(const r of RIVERS){
   const pos=[],idx=[];
   for(let i=0;i<r.pts.length;i++){const a=r.pts[Math.max(0,i-1)],b=r.pts[Math.min(r.pts.length-1,i+1)];let dx=b[0]-a[0],dz=b[1]-a[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;

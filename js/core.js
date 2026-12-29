@@ -39,7 +39,7 @@ function signBoard(txt,col,bg,w,h,postH,posts){
   const f=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m),b=f.clone();b.rotation.y=Math.PI;
   const edge=new THREE.Mesh(new THREE.BoxGeometry(w+.12,h+.12,.06),postMat);
   f.position.z=.035;b.position.z=-.035;for(const o of[f,b,edge]){o.position.y=(postH||0)+h/2;g.add(o);}
-  for(const x of posts||[]){const p=new THREE.Mesh(new THREE.BoxGeometry(.14,(postH||0)+h,.14),postMat);p.position.set(x,((postH||0)+h)/2,0);g.add(p);}
+  for(const x of posts||[]){const p=new THREE.Mesh(new THREE.BoxGeometry(.14,(postH||0)+h+2.6,.14),postMat);p.position.set(x,((postH||0)+h-2.6)/2,0);/* well into the ground: it's not always level */g.add(p);}
   signMats.push(m);return g;
 }
 const signMats=[];
