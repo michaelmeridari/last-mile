@@ -15,6 +15,7 @@ body{display:grid;grid-template:minmax(0,1fr) auto/clamp(210px,21vw,320px) minma
 #pic{position:fixed;inset:0;z-index:-2;background:var(--night)}
 #pic i{position:absolute;inset:0;background:62% 40%/cover;opacity:0;transition:opacity 1.4s}#pic i.on{opacity:1}
 #pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,16,42,.94) 0,rgba(20,16,42,.72) 24%,rgba(20,16,42,.12) 60%),linear-gradient(0deg,rgba(20,16,42,.96) 0,rgba(20,16,42,.55) 17%,rgba(20,16,42,0) 38%)}
+#game{position:fixed;inset:0;width:100%;height:100%;border:0;visibility:hidden;z-index:9}.playing #game{visibility:visible}.playing>:not(#game){visibility:hidden!important}
 #side{padding:clamp(28px,5vh,56px) 0 0 clamp(24px,3vw,52px);display:flex;flex-direction:column;gap:clamp(20px,4vh,40px)}
 h1{font:italic 900 clamp(40px,4.6vw,72px)/.88 Rubik,sans-serif;color:var(--acc);margin:0;letter-spacing:-.01em}
 nav{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
@@ -102,12 +103,12 @@ async function sum(buf){const h=new TextEncoder().encode('blob '+buf.byteLength+
 async function get(p,hash){for(let k=0;k<3;k++){try{const r=await fetch(encodeURI(p),{cache:k?'reload':'no-cache'});if(r.ok){const b=await r.arrayBuffer();if(await sum(b)===hash)return new Response(b,{headers:{'content-type':r.headers.get('content-type')||'application/octet-stream','content-length':String(b.byteLength)}});}}catch(_){}await new Promise(r=>setTimeout(r,600*(k+1)));}return null;}
 const lanes=async(L,n,f)=>{let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<L.length)await f(L[i++]);}));};
 async function fetchAll(){
-  const ready=()=>{G.go=true;$('play').disabled=false;if(G.auto){G.auto=false;play();}};
+  const ready=()=>{G.go=true;$('play').disabled=false;warm();};
   if(!APP||!('serviceWorker'in navigator)||!window.caches){say(APP?'':'This page is the front room of the desktop app. In a browser, just press Play.');G.done=true;road();ready();return;}
   let c,have={v:'',f:{}};try{await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;c=await caches.open(KEEP);const h=await c.match('/__have');if(h)have=await h.json();navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(_){say('This computer won\'t keep the game, so it\'ll come off the internet as you go.');G.done=true;road();ready();return;}
   const keep=()=>c.put('/__have',new Response(JSON.stringify(have),{headers:{'content-type':'application/json'}}));
   let F;try{const r=await fetch('files.json',{cache:'no-store'});F=await r.json();if(!F.f||!F.f['/'])throw 0;}catch(_){say(have.v?'No answer from the site. You can still ride, on your own, with what\'s here.':'No answer from the site. Check your connection, then open the app again.');G.done=!!have.v;road();if(have.v)ready();return;}
-  const need=Object.keys(F.f).filter(p=>have.f[p]!==F.f[p][0]),C=need.filter(core),S=need.filter(p=>!core(p)),size=L=>L.reduce((a,p)=>a+F.f[p][1],0);G.tot=Object.values(F.f).reduce((a,q)=>a+q[1],0);G.got=G.tot-size(need);road();
+  const need=Object.keys(F.f).filter(p=>have.f[p]!==F.f[p][0]),C=need.filter(core),S=need.filter(p=>!core(p)),size=L=>L.reduce((a,p)=>a+F.f[p][1],0);G.v=F.v;G.tot=Object.values(F.f).reduce((a,q)=>a+q[1],0);G.got=G.tot-size(need);road();
   /* everything that isn't sounds */
   if(C.length){say(have.v?'Fetching what\'s new, '+mb(size(C))+'. Your courier stays as they are.':'Fetching the game, '+mb(size(need))+'. It\'s kept here, so it only happens once.');const N=new Map();let bad=0;
     await lanes(C,8,async p=>{const r=bad?null:await get(p,F.f[p][0]);if(!r){bad++;return;}N.set(p,r);G.got+=F.f[p][1];road();});
@@ -121,10 +122,19 @@ async function fetchAll(){
   if(!S.length){G.done=true;road();say('Everything\'s here.');return;}
   let left=0,n=0;await lanes(S,8,async p=>{const r=await get(p,F.f[p][0]);if(!r){left++;return;}try{await c.put(p,r);}catch(_){left++;return;}have.f[p]=F.f[p][0];G.got+=F.f[p][1];road();say('You can go now. Sounds and music are still coming, '+mb(G.tot-G.got)+' to go, and they carry on from here next time.');if(++n%60===0)await keep();});
   await keep();G.done=!left;road();say(left?'Nearly everything\'s here. '+left+' sounds didn\'t arrive, so they\'ll come off the internet when you need them.':'Everything\'s here.');}
-function play(){try{sessionStorage.setItem('lm-play','1');}catch(_){}$('play').disabled=true;$('play').textContent='Off you go';location.href='./';}
-try{G.auto=sessionStorage.getItem('lm-go')==='1';sessionStorage.removeItem('lm-go');sessionStorage.removeItem('lm-play');}catch(_){}
+/* ---------- the game ----------
+   It's a page inside this one (LMHOST, LMIN in index.html). As soon as its scripts are here it's started, out of sight, so that building the country you left off in happens while you read the news;
+   then it stops until Play. LMSHOWN: it's been pressed. If it isn't ready by then you see it finish, as you would have anyway */
+window.LMHOST=true;window.LMSHOWN=false;let GF=null,tidy=0;
+function warm(){if(GF||!APP)return;GF=el('iframe');GF.id='game';GF.title='Last Mile';GF.allow='fullscreen; autoplay; gamepad; clipboard-write; web-share';GF.src='./';document.body.append(GF);}
+function play(){$('play').disabled=true;if(!APP){location.href='./';return;}clearInterval(tidy);warm();LMSHOWN=true;document.body.classList.add('playing');if(document.activeElement)document.activeElement.blur();const f=()=>{try{GF.contentWindow.focus();}catch(_){}};f();GF.addEventListener('load',f);G.want=2;if(!big())APP.ask('full');}
+const big=()=>innerWidth>=screen.width-2&&innerHeight>=screen.height-2;
+/* the window says which way it's gone when it's been turned over. If that was the wrong way, once more */
+window.lmFull=v=>{if(LMSHOWN&&G.want){G.want--;if(!v&&G.want){APP.ask('full');return;}G.want=0;}try{const f=LMSHOWN&&GF.contentWindow.lmFull;if(f)f(v);}catch(_){}};
+/* left open for a while: is there a newer one? */
+setInterval(async()=>{if(LMSHOWN||!G.v||!G.done||document.hidden)return;try{const r=await fetch('version.json',{cache:'no-store'}),v=(await r.json()).v;if(v&&v!==G.v&&!LMSHOWN){const q=await(await fetch('files.json',{cache:'no-store'})).json();if(q.v===v)location.reload();}}catch(_){}},12e4);
 /* the launcher's a window, whatever the game is. Older copies of the app start off filling the screen, and so does coming back here out of a full screen game: ask, once. F11 still works */
-if(APP&&!G.auto){const big=()=>innerWidth>=screen.width-2&&innerHeight>=screen.height-2;let n=0;const t=setInterval(()=>{if(big()){APP.ask('full');clearInterval(t);}else if(++n>5)clearInterval(t);},250);}
+if(APP){let n=0;tidy=setInterval(()=>{if(big()){APP.ask('full');clearInterval(tidy);}else if(++n>5)clearInterval(tidy);},250);}
 $('play').onclick=play;$('quit').onclick=()=>APP?APP.ask('quit'):location.href='./';if(!APP)$('out').hidden=true;
 addEventListener('resize',road);
 /* ---------- the pages ---------- */
@@ -136,7 +146,7 @@ const cards=()=>{const P=D.news.filter(n=>n[3]);return(P.length>2?P:D.news).slic
 const BK={at:0,hold:false,sig:'',still:matchMedia('(prefers-reduced-motion:reduce)').matches};
 function pics(L){const s=L.map(n=>n[3]||'').join();if(s===BK.sig)return;BK.sig=s;const B=$('pic');while(B.children.length>1)B.lastChild.remove();for(const n of L){const i=el('i');if(n[3])i.style.backgroundImage='url(img/news/'+n[3]+'.jpg)';i.dataset.k=n[3]||'';B.append(i);}back(0);}
 function back(k,hold){BK.hold=!!hold;BK.t=0;BK.at=k;[...$('pic').children].forEach((e,i)=>e.classList.toggle('on',i===k));document.querySelectorAll('.new button').forEach((b,i)=>b.classList.toggle('on',i+1===k));}
-setInterval(()=>{if(BK.still||BK.hold||document.hidden||PG.at!=='home')return;if(++BK.t<9)return;const K=[...$('pic').children];let k=BK.at;do k=(k+1)%K.length;while(k&&!K[k].dataset.k);back(k);},1000);
+setInterval(()=>{if(LMSHOWN||BK.still||BK.hold||document.hidden||PG.at!=='home')return;if(++BK.t<9)return;const K=[...$('pic').children];let k=BK.at;do k=(k+1)%K.length;while(k&&!K[k].dataset.k);back(k);},1000);
 const PG={at:'home',sub:''},KN={' ':'Space',shift:'Shift',tab:'Tab'},key=k=>el('kbd','',KN[k]||k.toUpperCase()),story=n=>el('article','',el('time','',n[0]),el('h3','',n[1]),el('p','',n[2]));
 const H=(h,...P)=>[el('h3','',h),...P.map(p=>typeof p==='string'?el('p','',p):p)];
 const PAGES={

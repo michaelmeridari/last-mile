@@ -2,7 +2,9 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script>/* in the desktop app you come in by the launcher (launcher.html), which sends you back here with lm-play set */if(window.LMAPP&&navigator.serviceWorker)try{if(!sessionStorage.getItem('lm-play'))location.replace('launcher.html'+location.hash);}catch(_){}</script>
+<script>/* in the desktop app you come in by the launcher (launcher.html), and the game's a page inside it: it starts behind the news, so it's built by the time Play is pressed (LMIN) */
+try{if(parent!==window&&parent.LMHOST){window.LMIN=parent;window.LMAPP=parent.LMAPP;addEventListener('keydown',function(e){if(e.key==='F11'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)LMAPP.ask('full');}},true);}}catch(_){}
+if(window.LMAPP&&!window.LMIN&&navigator.serviceWorker)location.replace('launcher.html');</script>
 <title>Last Mile</title>
 <meta name="claude:search" content="A playable browser prototype of a first-person motorcycle courier game. You ride a motorbike along motorways and country roads between towns in a fictional country, taking delivery jobs, refuelling at services and riding through day, night and rain. Stylised low-poly dusk city look with a cockpit view over the handlebars, like a chill driving or delivery simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">

@@ -128,7 +128,7 @@ function updateLands(now){ODD.k++;const x=bodyX(),z=bodyZ(),t0=performance.now()
   const miss=landMissing(x,z),far=LWT.jump&&started&&groundMissing(x,z);if(!miss&&!far)LWT.jump=false;
   if(started){if(LWT.jump&&!LWT.on)landCover(true);else if(LWT.on&&!miss&&!far)landCover(false);else if(miss&&!LWT.on&&!landReady(landOf(x,z)))landCover(true);}
   /* a country's scripts first, one a frame; then whole steps, or slices of them */
-  const ms=now?(MKR.on?26:FRONT.wide?60:120):LWT.on?40:miss?25:LREADY.length&&LREADY[0].x===undefined&&!LANDX.some(L=>landDist(L,x,z)<4500&&!landReady(L.k))?2.5:4;
+  const ms=now?(MKR.on||window.LMIN&&!LMIN.LMSHOWN?26:FRONT.wide?60:120):LWT.on?40:miss?25:LREADY.length&&LREADY[0].x===undefined&&!LANDX.some(L=>landDist(L,x,z)<4500&&!landReady(L.k))?2.5:4;
   for(const k in LANDS){const L=LANDS[k];if(L.on&&!L.ran&&L.txt){if(landRun(L)){LWT.scan=0;}break;}}
   if(MENU.ready&&!LWT.on){landsAhead(1/60);if((!started||ODD.k>40)&&!LANDS_RUN())if(started)ODD.k=0;}
   /* what you're nearly standing in comes before anything else, and all of it now */
