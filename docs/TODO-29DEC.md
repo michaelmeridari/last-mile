@@ -18,3 +18,7 @@ Agreed: server for clock, weather, radio time and dead links; each car owned by 
 - Lanshu Motors: Yunhai gauges; icons in the long menus
 - lantern: left mouse raises it, light goes further
 - bikes: big ones within about 15% on top speed, and differ in handling (Rose's does 92, his 120)
+
+DONE early on 29 Dec: number plate follows citizenship; big bikes within 15% flat out (bigTop, fleet.js).
+Slower days: everything on a timetable uses W.hour*40 (or /.025) as seconds: TT, tyT, feT, ferryNow, isbT, alT, tkClock, ygClock and others. The clock has to be split into a steady one and the one the sun goes by, on the server too.
+Static with the radio off: the bike radio is silent when off (statG 0 in updateRadio), so it is something else, perhaps wind or rain.

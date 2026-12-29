@@ -180,10 +180,11 @@ function roadUsers(){const a=[{x:bodyX(),z:bodyZ(),y:P.foot?(FT.y??P.pos.y):P.po
   return a;}
 
 /* ---- your mates in the world ---- */
+const mateNat=s=>typeof NATKEY!=='undefined'&&s.raw&&NATKEY[s.raw.na|0]||'aldmoor';
 function makeMate(s){
   const g=new THREE.Group(),tilt=new THREE.Group();g.add(tilt);const col=BIKECOLS[s.col][1],lens=headM.clone(),bk=bikeOf(s.bike,{head:lens,tail:tailM,stand:true,gloves:true,col,dash:'still'});tilt.add(bk.g);gloveBike(bk,s.look[3]);
   /* their name is on the number plate */
-  const pl=namePlate();plateSay(pl,plateWords(s.name,!(s.raw&&s.raw.pn)));pl.position.set(0,.571,1.021);pl.rotation.x=-.2;tilt.add(pl);
+  const pl=namePlate();plateSay(pl,plateWords(s.name,!(s.raw&&s.raw.pn)),mateNat(s));pl.position.set(0,.571,1.021);pl.rotation.x=-.2;tilt.add(pl);
   matePlate(pl,bk);
   const hp=new THREE.Mesh(hpG,hpMat);hp.position.z=-.8;hp.renderOrder=2;g.add(hp);
   const kit=courierKit(s.look,col),seat=makeCourier({kit,seed:s.hair}),walk=makeCourier({kit,seed:s.hair}),lid=newLid(kit);walk.g.scale.setScalar(cbTall(s.look));tilt.add(seat.g);scene.add(g,walk.g);for(const q of[g,walk.g])q.traverse(o=>{if(o.isMesh&&o!==hp)o.castShadow=GFX.q>=2;});
@@ -214,7 +215,7 @@ function updateMates(dt,live){
     m.bk.steer.rotation.y=-s.steer*(.08+.22*Math.max(0,1-s.v/18));for(const w of[m.bk.front,m.bk.rear])w.rotation.x-=s.v*dt/m.bk.R;
     if(m.bk.standMesh)m.bk.standMesh.visible=s.foot;setBikeInd(m.bk,s.ind);bendBike(m.bk,s.dmg);fitTune(m.bk,s.tune);setBikeCargo(m.bk,s.job&&s.job.at==='bike'?s.job:null);m.hp.visible=!s.foot&&s.light!==2&&FX.night.value>.08;m.hp.scale.set(1,1,s.light===1?1.9:1);m.lens.color.setHex(s.light===2?0x59564c:0xfff6dc);
     m.wv=Math.max(0,m.wv-dt);
-    plateSay(m.pl,plateWords(m.name,!(s.raw&&s.raw.pn)));
+    plateSay(m.pl,plateWords(m.name,!(s.raw&&s.raw.pn)),mateNat(s));
     if(s.horn!==s.hornSeen){if(s.hornSeen!==undefined&&live)beep(m,Math.floor(num(s.raw&&s.raw.hk,0,HORNS.length-1,0)));s.hornSeen=s.horn;}
     if(s.wave!==s.waveSeen){if(s.waveSeen!==undefined)m.wv=2.4;s.waveSeen=s.wave;}
     lidGoes(m.lid,s.foot,m.bk.g,s.inside&&s.room&&Math.hypot(s.fx-INN.x,s.fz-INN.z)<11?s.room:0);

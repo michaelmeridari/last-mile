@@ -23,7 +23,9 @@ const FLEET=[
     n:{pow:1.42,top:1.22,brake:1.34,nim:1.14,quick:1.45,hold:1.05,care:1.35,use:1.30,tank:17,gears:6,lean:1.12},snd:{p:1.18,cut:6500,q:1.2,beat:44,deep:.10,vol:1.1}},...NVFLEET,...DMFLEET,...NVFLEET2,...THFLEET,...YKFLEET];   /* Norvale's own: nvkit.js. Dalmalio's: dmkit.js */
 /* how each one goes, with the starter's 1s filled in (tune.js) */
 const FL0={pow:1,top:1,brake:1,nim:1,quick:1,hold:1,care:1,use:1,tank:15,gears:6,lean:1,climb:1,snow:1,cosy:1};
-const bikeN=k=>{k=k===undefined?FLT.on:k;return k?FLEET[k].n_all||(FLEET[k].n_all={...FL0,...FLEET[k].n}):FL0;};
+/* flat out, the big ones are all within about fifteen per cent of each other, so nobody's left behind on a straight. What's different is how they get there and how they go round corners. The little ones stay little */
+const bigTop=n=>{if(n.top>=.86)n.top=1.22-(1.22-n.top)*.45;return n;};
+const bikeN=k=>{k=k===undefined?FLT.on:k;return k?FLEET[k].n_all||(FLEET[k].n_all=bigTop({...FL0,...FLEET[k].n})):FL0;};
 /* which are yours, which you're on, and how you left the others: {t tuning, f fuel, d damage}. Checked, as it comes from outside */
 const FLT={own:[0],on:0,b:{}};
 try{const o=JSON.parse(localStorage.getItem('lm-bikes')||'null'),id=q=>FLEET.findIndex(B=>B.id===q);if(o){for(const q of Array.isArray(o.own)?o.own:[]){const k=id(q);if(k>0&&!FLT.own.includes(k))FLT.own.push(k);}const k=id(o.on);if(FLT.own.includes(k))FLT.on=k;for(const q in o.b||{}){const k=id(q),v=o.b[q];if(FLT.own.includes(k)&&v&&typeof v==='object')FLT.b[k]={t:Array.isArray(v.t)?v.t:[],f:+v.f,d:+v.d};}}}catch(_){}
