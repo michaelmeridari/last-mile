@@ -46,7 +46,7 @@ Michael, 29 Dec 23:16, NOT STARTED, to be talked through first (he has now been 
 - Sign between Lanshu hotel and Lanshu Motors is behind a house; all signs too small to read
 - Gauges behind the Ockham's crossbar; plate eaten by the mudguard; clock on the green Lanshu gauges off, or a choice
 - F10 fuel does nothing for him, works for Rose
-- 690 no faster (3 mph over the Postillion: bigTop squeezes it). No bike over 120 mph however tuned; the 200 km/h award to match
+- 690 no faster (flat out about 81 mph stock, 92 tuned; the 600 is 77 and 87; the depot's own bike does 104, so both Postillions are slow). No bike over 120 mph however tuned; the 200 km/h award to match
 - Rice fields swallowed by the grass
 - Hidden Peaks: more realistic mountain texture; missing triangles in the mountains; mist seems to turn with the bike (puffs are cards that face you, cloud sheets follow you); floaty grass by the bridge to the echo lookout
 - Lip Lane: traffic is turning round outside the house (the roads are marked still, but cars get there). Road to stop further up, grass track after; no strangers in the hot tub
