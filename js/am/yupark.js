@@ -119,7 +119,7 @@ YVK.peaks=()=>{for(let i=YUPEAK.length-1;i>=0;i--){const p=YUPEAK[i];if(p.z<-330
 const YVMF={v:null};      /* a number here holds it still, for pictures */
 const yvMist=(x,z)=>{if(YVMF.v!==null)return YVMF.v;const t=clockS();return smooth(-37200,-39000,z)*.86*smooth(.12,.62,.5*Math.sin(t/171+x/9000)+.34*Math.sin(t/67+1.3)+.2*Math.sin(t/431+4));};
 /* The sky goes on the screen before the far hills do. It went on after them, and it's a ball 3200 m across the middle, so it covered everything further off than that, in every country */
-sky.renderOrder=-61;
+
 
 /* ---- have you been? Until you have, every map has nothing but mist up there, and nobody lists what's for sale in it. Once is enough: lm-ygone, which the launcher reads too ---- */
 const YVSEEN={on:false};try{YVSEEN.on=localStorage.getItem('lm-ygone')==='1';}catch(_){}

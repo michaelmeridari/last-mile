@@ -15,6 +15,7 @@
 /* a surprise: put a fifth thing on the end of the line, the localStorage name of whatever they've got to have done first ('' for the picture if it has none), and nobody hears of it till then */
 const ltTold=()=>LTNEWS.filter(n=>{try{return!n[4]||!!localStorage.getItem(n[4]);}catch(_){return false;}});
 const LTNEWS=[
+  ['29 December','The Hidden Peaks','There\'s a road north from Yunhai now, along the river and up into the mountains, and it was Rose\'s idea. No petrol, no services, no hurry. Leave the bike at the gate in Soranae, take the long way round to the temple, and if you find you can\'t bear to go home, there are three doors up there for sale.','north','lm-ygone'],
   ['29 December','Longer days','A day lasts three quarters of an hour now: thirty minutes of daylight and fifteen of night, with a sunset you\'ve time to stop for. The ferries, trains and films keep the pace they always did, and The Royal Fleapit has put on more showings to fill the time.','sunset'],
   ['29 December','Put right out of doors','The Unhurried Crane in Lanshu has a road to its door at last. The great gate\'s barriers go up and not down, the power line to Yunhai stays out of the ground, the road signs have climbed out of the banks, and the wild horses look where they\'re going.','crane'],
   ['29 December','Gauges from Lanshu','Lanshu Motors has four sets of its own now: celadon, red lacquer, ink and mist, and a screen made like a lantern. Menus everywhere have small pictures down the side, for anybody who\'d sooner look than read.'],
