@@ -26,7 +26,7 @@ TILE_HOOKS.push({*build(ti,tj){const L=YUR_AT.get(ti+','+tj);if(!L)return null;c
   const m=new THREE.Mesh(yuGeo(pos,col,idx,fw),terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
 
 /* ---- 2. the banks and shores, in 5 m squares over the coarse ground ---- */
-TILE_HOOKS.push({*build(ti,tj){const ox=ti*TILE,oz=tj*TILE;if(ox<61500||ox>73500||oz>-17500||oz<-40500)return null;const S=5,n=TILE/S,E=new Float32Array((n+1)*(n+1));let any=false;const ed=(x,z)=>{yuRaw(x,z);return Math.min(YUF.e,yuCutAt(x,z)-11);};
+TILE_HOOKS.push({*build(ti,tj){const ox=ti*TILE,oz=tj*TILE;if(ox<61500||ox>73500||oz>-17500||oz<-47500)return null;const S=5,n=TILE/S,E=new Float32Array((n+1)*(n+1));let any=false;const ed=(x,z)=>{yuRaw(x,z);return Math.min(YUF.e,yuCutAt(x,z)-11);};
   {let hit=false;for(let j=0;j<=10&&!hit;j++)for(let i=0;i<=10;i++)if(ed(ox+i*50,oz+j*50)<72){hit=true;break;}if(!hit)return null;yield;}
   for(let j=0;j<=n;j++){if(j%12===11)yield;for(let i=0;i<=n;i++)if((E[j*(n+1)+i]=ed(ox+i*S,oz+j*S))<14)any=true;}if(!any)return null;
   const id=new Int32Array((n+1)*(n+1)).fill(-1),pos=[],col=[],idx=[],C=new THREE.Color(),lim=22;
@@ -109,7 +109,7 @@ function*yuPeakG(v,lo){const A=lo?20:44,T=lo?9:30,r=mulberry(v*71+9),g=new GB(),
   const o=g.build();o.setAttribute('aG',new THREE.Float32BufferAttribute(G,1));return o;}
 const YUPI={hi:[],lo:[],x:1e9,z:1e9,near:1900};
 yuLater(function*(){for(let v=0;v<5;v++)for(const w of['hi','lo']){const l=YUPEAK.filter(p=>p.v===v);yield;const im=new THREE.InstancedMesh(yield*yuPeakG(v,w==='lo'),YUPKM,Math.max(1,l.length));im.count=0;im.frustumCulled=false;im.castShadow=false;im.receiveShadow=true;scene.add(im);YUPI[w].push({im,l});}YUPI.x=1e9;});
-YUTICKS.push(()=>{const x=bodyX(),z=bodyZ(),Q=YUPI;if(Q.lo.length<5||Math.hypot(x-Q.x,z-Q.z)<70)return;Q.x=x;Q.z=z;const ox=Math.round(x),oz=Math.round(z);for(const w of['hi','lo'])for(const{im,l}of Q[w]){let n=0;im.position.set(ox,0,oz);for(const p of l){const d=Math.hypot(p.x-x,p.z-z);if(d>13500||(w==='hi')!==d<Q.near)continue;_fo.position.set(p.x-ox,p.y-3,p.z-oz);_fo.rotation.set(0,p.rot,0);_fo.scale.set(p.r,p.h,p.r);_fo.updateMatrix();im.setMatrixAt(n++,_fo.matrix);}im.count=n;im.visible=n>0;im.instanceMatrix.needsUpdate=true;}});
+YUTICKS.push(()=>{const x=bodyX(),z=bodyZ(),Q=YUPI;if(Q.lo.length<5||Math.hypot(x-Q.x,z-Q.z)<70)return;Q.x=x;Q.z=z;const ox=Math.round(x),oz=Math.round(z);for(const w of['hi','lo'])for(const{im,l}of Q[w]){let n=0;im.position.set(ox,0,oz);for(const p of l){const d=Math.hypot(p.x-x,p.z-z);if(d>(p.pk?8000:13500)||(w==='hi')!==d<Q.near)continue;_fo.position.set(p.x-ox,p.y-3,p.z-oz);_fo.rotation.set(0,p.rot,0);_fo.scale.set(p.r,p.h,p.r);_fo.updateMatrix();im.setMatrixAt(n++,_fo.matrix);}im.count=n;im.visible=n>0;im.instanceMatrix.needsUpdate=true;}});
 
 /* ---- 7. what grows ---- */
 /* a spray of bamboo leaf, drawn once: thin blades hanging off thin twigs */
