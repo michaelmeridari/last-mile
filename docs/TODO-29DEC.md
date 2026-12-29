@@ -52,3 +52,5 @@ Michael, 29 Dec 23:16, NOT STARTED, to be talked through first (he has now been 
 - Lip Lane: traffic is turning round outside the house (the roads are marked still, but cars get there). Road to stop further up, grass track after; no strangers in the hot tub
 - The House That Faces Away: grass through the garage, tree through the roof, fireplace over the window, stove and pottery racks on glass, teapot handle, bathroom heard from other rooms and can't be entered, windows all one style, bench blocking the bedroom's sliding doors, sitting wrong way in the hot tub, no laptop in baths and tubs, gap between wall and roof, sink and all water better, screens blinding from the inside
 - A skill or check so that helpers look for such things themselves
+
+Safari bus merged 30 Dec (Kiroto Reserve, js/ttres*.js). Next: his 23:16 list once he has answered, then Aldbury.
