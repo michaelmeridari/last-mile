@@ -256,7 +256,7 @@ vec3 alta(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.
    be drawn), pale rock where it's too steep for them, and snow on the tops, with the rock coming through it */
 vec3 yupk(vec3 c,vec3 rock,vec2 w,float y,vec3 N,float px,float a,float b,float d,float e){float st=1.-N.y,k=smoothstep(-36100.,-37500.,w.y+(a-.5)*700.),fr=smoothstep(520.,1900.,distance(w,cameraPosition.xz)),md=smoothstep(2.6,.5,px);
   vec2 q=vec2(abs(N.x)>abs(N.z)?w.y:w.x,y);float h1=va(w*.0052+2.),h2=va(w*.017+9.),t=mix(.5,va(w*.105),smoothstep(7.,2.,px))*.55+mix(.5,va(w*.31+4.),smoothstep(2.6,.7,px))*.45,hi=smoothstep(690.,1010.,y);
-  vec3 gr=mix(vec3(.050,.105,.045),vec3(.165,.265,.085),t),go=mix(vec3(.25,.145,.030),vec3(.68,.45,.105),t),re=mix(vec3(.235,.065,.025),vec3(.60,.235,.075),t);
+  vec3 gr=mix(vec3(.050,.105,.045),vec3(.165,.265,.085),t),go=mix(vec3(.225,.135,.030),vec3(.56,.375,.10),t),re=mix(vec3(.235,.065,.025),vec3(.60,.235,.075),t);
   float au=smoothstep(.47,.60,h1*.52+h2*.48+.13*hi-.02+(t-.5)*.22);vec3 wd=mix(gr,mix(go,re,smoothstep(.56,.68,va(w*.027+31.)+(t-.5)*.2)),au);
   float wc=smoothstep(.47,.33,st+(b-.5)*.20+(t-.5)*.10)*smoothstep(1400.,1190.,y+(b-.5)*160.+(h2-.5)*150.);
   vec3 fl=mix(mix(c,vec3(.30,.285,.12),.45*hi),mix(vec3(.29,.185,.075),vec3(.41,.26,.085),e),smoothstep(.44,.70,va(w*.11+3.)*.5+d*.5)*(.30+.45*au));

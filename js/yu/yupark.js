@@ -12,7 +12,7 @@
     const put=(x,y,z,a,h,b,k)=>{p.clump(x,y,z,a,h,b,k%2?0x2f5034:0x3f6440,lo?0:1,r,y-.5,y+.4);if(sn)p.clump(x,y+h*.52,z,a*.90,h*.50,b*.90,0xe4eaf2,lo?0:1,r,y-1.4,y+.2);};
     const S=lo?[[2.3,7.7,0,2.6,.42,1.7]]:[[1.7,8.1,0,2.1,.36,1.5],[3.4,7.5,.5,1.7,.30,1.2],[-.3,7.2,-.5,1.3,.28,1.1],[2.9,5.7,-.6,1.9,.30,1.15],[4.4,5.3,-.3,1.1,.22,.8],[-1.5,5.4,.4,1.5,.26,1.0],[2.4,3.7,.8,1.2,.24,.9]];
     S.forEach((q,k)=>{if(!lo){const t=clamp((q[1]-1.2)/7,0,.99)*4,j=Math.floor(t),f=t-j,A=[0,1,2].map(m=>lerp(T[j][m],T[j+1][m],f));p.wood(A,[q[0],q[1]-.12,q[2]],.13,.05,B,4);}put(...q,k);});return p;};
-  Object.assign(TREE_MAKERS,{pkfir:cone([0x2c4a2e,0x35563a,0x2a4430]),pkgold:cone([0xc99524,0xd9a838,0xb98020,0xc58c2c]),pkred:broad([0xc0461f,0xd46a22,0xa8331c,0xdd8a2a]),pkamber:broad([0xe0a02c,0xd8882a,0xc9a83a,0xb99a34]),pkfirs:cone([0x3a5648,0x456254],true),pkpine:old(false),pkpines:old(true)});
+  Object.assign(TREE_MAKERS,{pkfir:cone([0x2c4a2e,0x35563a,0x2a4430]),pkgold:cone([0xb07f22,0xbf9230,0xa06c1c,0xae7a28]),pkred:broad([0xc0461f,0xd46a22,0xa8331c,0xdd8a2a]),pkamber:broad([0xe0a02c,0xd8882a,0xc9a83a,0xb99a34]),pkfirs:cone([0x3a5648,0x456254],true),pkpine:old(false),pkpines:old(true)});
   Object.assign(YUPLANT,{pkfir:13,pkgold:13,pkred:8.6,pkamber:8.6,pkfirs:13,pkpine:9,pkpines:9});Object.assign(TREE_H,YUPLANT);}
 /* one 500 m square of it. A kind has one shape to a square, not three: each shape is a drawing of its own */
 function*yvItems(ti,tj){const rand=mulberry(ti*7919+tj*104729+11),x0=ti*TILE,z0=tj*TILE,out=[],vk={};
@@ -35,7 +35,7 @@ const ypFieldMax=(x,z)=>{let m=1e9;for(const[a,b]of[[250,250],[20,20],[480,20],[
 /* trees set by hand: YVSET by square. yvTree(kind,x,z,size,rot) */
 const YVSET=new Map(),yvTree=(kind,x,z,size,rot,v)=>yuTile(YVSET,x,z,{kind,x,y:groundH(x,z)-.12,z,rot:rot===undefined?hash2(x|0,z|0)*6.28:rot,v:v||0,tint:hash2(z|0,x|0)*.6-.3,size});
 /* and where none may grow: circles [x, z, r], in the way of a view or a building */
-const YVKEEP=[[66985,-42688,60],[67128,-42700,60],[67370,-43215,120],[66700,-42330,50],[63250,-41030,78],[67040,-41150,34],[64610,-43840,62]],yvKeep=(x,z)=>{for(const k of YVKEEP)if((x-k[0])**2+(z-k[1])**2<k[2]*k[2])return true;return false;};
+const YVKEEP=[[66985,-42688,60],[67128,-42700,60],[67370,-43215,120],[66700,-42330,50],[63250,-41030,78],[67040,-41150,34],[64610,-43840,62]],yvKeep=(x,z)=>{for(const k of YVKEEP)if((x-k[0])**2+(z-k[1])**2<k[2]*k[2])return true;for(const k of['pkeast','pkhigh']){const s=DMHOUSE[k],dx=x-s.x,dz=z-s.z,v=dx*s.ox+dz*s.oz,u=dx*s.rx+dz*s.rz;if(v>0&&v<260&&Math.abs(u)<16+v*.55)return true;}return false;};
 {const was=LANDS.yunhai.items,wg=LANDS.yunhai.grass;LANDS.yunhai.items=function*(ti,tj){if(tj*TILE>=-36500)return yield*was(ti,tj);return yield*yvItems(ti,tj);};
   LANDS.yunhai.grass=(x,y,z,r,col)=>{if(z>-36600)return wg(x,y,z,r,col);const v=r(),f=r();if(y>1240||yuWater(x,z)!==null||yuSiteAt(x,z,0)||yuPeakAt(x,z)<0)return 0;yuRaw(x,z);if(YUF.lake>-1.5)return 0;const n=vnoise(x/24,z/24);if(n<.30&&v>.3)return 0;
     if(n>.52&&y>690)col.setRGB(.50,.40,.13);else if(y>1000)col.setRGB(.46,.38,.17);else col.setRGB(.27,.38,.13);col.multiplyScalar(.72+v*.5);if(f<.04)col.setRGB(...[[.93,.88,.93],[.78,.52,.80],[.95,.80,.42]][Math.floor(f*75)%3]);return(.26+v*.34)*smooth(1240,1130,y);};}

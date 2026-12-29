@@ -28,7 +28,7 @@ const YVV=[
   [90,1.0,[[62.62,41.35,1110],[62.66,40.85,1080],[62.95,40.4,1050],[63.5,40.2,1030],[64.1,40.3,1000]]],
   [130,.62,[[62.66,44.72,1290],[62.3,44.95,1276],[61.9,45.3,1220],[61.6,45.8,1150]]]];
 /* mountains put where they're wanted: [east, north, how far across, how high the top is] */
-const YVM=[[67.15,46.0,1500,2720],[66.1,46.35,1100,2380],[68.3,45.85,1200,2460],[65.1,45.75,1000,2050],[69.5,45.5,1100,2150],[62.4,46.6,1200,2200],[63.6,46.2,900,2080],[70.6,44.2,1000,1900],
+const YVM=[[72.7,41.3,1000,2250],[72.0,43.0,800,2050],[71.9,40.1,800,1900],[67.15,46.0,1500,2720],[66.1,46.35,1100,2380],[68.3,45.85,1200,2460],[65.1,45.75,1000,2050],[69.5,45.5,1100,2150],[62.4,46.6,1200,2200],[63.6,46.2,900,2080],[70.6,44.2,1000,1900],
   [66.0,41.35,520,1330],[68.6,41.3,560,1280],[68.35,43.1,620,1500],[69.1,43.35,560,1560],[69.5,41.75,480,1330],[65.0,41.7,900,1650],[63.35,43.85,300,1470],[62.55,43.7,620,1720],[64.9,44.6,600,1640],[65.35,42.55,420,1330],[68.9,39.8,900,1500],[65.5,39.6,900,1450],[68.7,37.7,700,1150],[66.4,37.6,700,1150]];
 const YVG={x0:59000,z0:-48500,s:100,n:180,m:132,y:null,d:null,k:null};
 function yvGrid(){const G=YVG,L=[];G.y=new Float32Array(G.n*G.m);G.d=new Float32Array(G.n*G.m);G.k=new Float32Array(G.n*G.m);
@@ -100,8 +100,8 @@ YVK.water=(x,z)=>{if(x<64400||x>68100)return null;if(x<64900){for(const p of YVO
 const YVR=new Set(['Y5','Lip Lane','Snowfoot Lane','Lakeside Walk','Pilgrims\' Path','Curtain Path']);
 YULINESR.push(
   ['Y5','b',[[66.90,33.885],[67.0,33.98],[67.15,34.16],[67.25,34.4],[67.24,34.72],[67.13,35.05],[67.045,35.4],[67.09,35.75],[67.24,36.12],[67.36,36.55],[67.42,37.0],[67.46,37.5],[67.48,38.0],[67.46,38.42],[67.34,38.78],[67.08,39.02],[66.76,39.02],[66.50,39.10],[66.40,39.29],[66.50,39.46],[66.76,39.50],[67.0,39.56],[67.09,39.74],[66.98,39.91],[66.72,39.95],[66.48,40.0],[66.37,40.18],[66.48,40.35],[66.74,40.46],[66.93,40.66],[67.0,40.95],[66.98,41.25],[66.9,41.56],[66.77,41.9],[66.62,42.18],[66.32,42.34],[66.08,42.62],[65.97,42.95],[66.02,43.24],[66.24,43.46],[66.38,43.70],[66.30,43.92],[66.05,43.99],[65.74,43.9],[65.38,43.66],[65.04,43.33],[64.86,43.0],[64.64,42.80],[64.40,42.82],[64.25,43.04],[64.28,43.34],[64.17,43.52],[63.92,43.42],[63.66,43.16],[63.55,42.76],[63.34,42.40],[63.32,42.0],[63.22,41.75],[63.2,41.62]],50,'q'],
-  ['Lip Lane','lane',[[66.885,41.615],[67.08,41.66],[67.32,41.76],[67.50,41.875],[67.62,41.89],[67.76,41.90],[68.0,41.96],[68.28,42.18],[68.5,42.44],[68.72,42.52],[68.98,42.43],[69.28,42.36],[69.55,42.48],[69.765,42.59]],30,'q'],
-  ['Snowfoot Lane','lane',[[64.16,43.525],[64.0,43.72],[63.82,44.0],[63.52,44.2],[63.2,44.40],[62.9,44.6],[62.64,44.73]],30,'q'],
+  ['Lip Lane','lane',[[66.885,41.615],[67.08,41.66],[67.32,41.76],[67.50,41.875],[67.62,41.89],[67.76,41.90],[68.0,41.96],[68.28,42.18],[68.5,42.44],[68.72,42.52],[68.98,42.43],[69.28,42.36],[69.55,42.47],[69.70,42.545],[69.752,42.582],[69.774,42.596]],30,'q'],
+  ['Snowfoot Lane','lane',[[64.16,43.525],[64.0,43.72],[63.82,44.0],[63.52,44.2],[63.2,44.40],[62.9,44.6],[62.71,44.70],[62.665,44.722],[62.634,44.731]],30,'q'],
   ['Lakeside Walk','yupath',[[66.69,42.50],[66.78,42.56],[66.86,42.64],[66.94,42.685]],10,'q'],
   ['Curtain Path','yupath',[[66.86,42.64],[66.80,42.80],[66.82,43.0],[66.95,43.18],[67.10,43.29],[67.22,43.30]],10,'q'],
   ['Pilgrims\' Path','yupath',[[63.2,41.6],[63.165,41.47],[63.235,41.34],[63.205,41.235],[63.225,41.165],[63.295,41.148],[63.325,41.128],[63.295,41.117],[63.21,41.127],[63.172,41.108],[63.19,41.093],[63.235,41.092],[63.262,41.086]],10,'q']);
@@ -118,3 +118,18 @@ const YVMF={v:null};      /* a number here holds it still, for pictures */
 const yvMist=(x,z)=>{if(YVMF.v!==null)return YVMF.v;const t=clockS();return smooth(-37200,-39000,z)*.86*smooth(.12,.62,.5*Math.sin(t/171+x/9000)+.34*Math.sin(t/67+1.3)+.2*Math.sin(t/431+4));};
 /* The sky goes on the screen before the far hills do. It went on after them, and it's a ball 3200 m across the middle, so it covered everything further off than that, in every country */
 sky.renderOrder=-61;
+
+/* ---- have you been? Until you have, every map has nothing but mist up there, and nobody lists what's for sale in it. Once is enough: lm-yupark ---- */
+const YVSEEN={on:false};try{YVSEEN.on=localStorage.getItem('lm-yupark')==='1';}catch(_){}
+const yvHid=h=>!!h.pk&&!YVSEEN.on,yvHush=(x,z)=>!YVSEEN.on&&z<-36250&&x>56000&&x<76100;
+
+/* ---- two houses and a room, at the very end of HOMES (js/homes.js) and of DMLK. The rooms are in js/yu/yupark5.js ---- */
+const YVHOMES=[
+  {k:'pkeast',b:'pkeast',lv:0,land:'yunhai',pk:1,name:'The House That Faces Away',where:'Lip Lane, the Hidden Peaks',price:21000,wall:0,about:'Over the bridge, through a gap and into a valley with nobody else in it. Golden woods, a stream, a hot bath under the maples, and not one other roof, however hard you look'},
+  {k:'pkhigh',b:'pkhigh',lv:0,land:'yunhai',pk:1,name:'Snow at the Door',where:'Snowfoot Lane, the Hidden Peaks',price:26500,wall:3,about:'As high as the road goes, and then a bit. A hearth, a deep tub of hot water out in the snow, and the Grandmothers filling every window. The post comes in spring'},
+  {k:'pkcell',b:'pkcell',lv:0,land:'yunhai',pk:1,name:'A Room of One Mind',where:'The Temple of Two Minds',price:4800,wall:0,about:'A room, a lamp, a quilt and a kettle, on top of a rock you have to walk up. Bring less than you think. Then take half of that back down'}];
+DMLK.push('pkeast','pkhigh','pkcell');
+/* as in YUHOUSE_: name, middle, height, which way the front looks (0 south, 90 east, 180 north), where the bike goes, half sizes, the spot the GPS goes to, ridden up to from behind */
+const YVHOUSE=[['pkeast',69790,-42600,906,60,[-13.4,-9.4,-8.4,-2.6],17,13,[-11.4,-12.5],1],['pkhigh',62620,-44740,1290,195,[-13.4,-9.4,-8.4,-2.6],17,13,[-11.4,-12.5],1],['pkcell',YVTEM.x-YVTEM.c-11.2,YVTEM.z-4.6,YVTEM.y1,90,null,5,5,[0,6]]];
+{const was=yuLifePlots;yuLifePlots=function(){was();for(const[k,x,z,y,deg,shed,hw,hd,f,rear]of YVHOUSE){const a=deg*Math.PI/180,ox=Math.sin(a),oz=Math.cos(a),name=YVHOMES.find(h=>h.k===k).name,s=DMHOUSE[k]={k,name,x,z,ox,oz,rx:oz,rz:-ox,y:y+.02,shed,hw,hd,levels:[],dm:true,yu:true,by:rear?Math.atan2(ox,oz):undefined,front:{x:0,z:0}};
+  s.front.x=x+f[0]*s.rx+f[1]*s.ox;s.front.z=z+f[0]*s.rz+f[1]*s.oz;if(!shed)continue;SHELL_REQ.push({x,z,ox,oz,y:s.y,type:'home',home:k,name,drv:4});YARDS.push({x,z,r:Math.max(hw,hd)+2,home:1},{x:s.front.x,z:s.front.z,r:7,home:1});plotTake(x,z,Math.max(hw,hd)+1);}};}
