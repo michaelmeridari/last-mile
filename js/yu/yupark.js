@@ -18,10 +18,10 @@
 function*yvItems(ti,tj){const rand=mulberry(ti*7919+tj*104729+11),x0=ti*TILE,z0=tj*TILE,out=[],vk={};
   const put=(x,z,kind,size,tn)=>{const k=.78+rand()*.46,v=vk[kind]===undefined?vk[kind]=Math.floor(rand()*3):vk[kind];out.push({kind,x,y:groundH(x,z)-.15,z,rot:rand()*6.28,v,tint:tn===undefined?rand()*1.1-.55:tn,size:size*k,sy:kind==='yurock'||kind==='srock'?.55+.7*rand():.9+.25*rand(),tilt:kind==='yurock'||kind==='srock'?rand()*.3:0});};
   if(ypFieldMax(x0,z0)>1900)return out;
-  for(let k=0;k<1500;k++){if(k%40===39)yield;const x=x0+rand()*TILE,z=z0+rand()*TILE,q=rand(),u=rand();if(yvW(x,z)<.35)continue;const F=yvField(x,z),d=F.d;if(d>900&&q>.35)continue;
+  for(let k=0;k<1750;k++){if(k%40===39)yield;const x=x0+rand()*TILE,z=z0+rand()*TILE,q=rand(),u=rand();if(yvW(x,z)<.35)continue;const F=yvField(x,z),d=F.d;if(d>900&&q>.35)continue;
     const y=yuRaw(x,z),wet=YUF.wet,lake=YUF.lake;if(y>1520||lake>-3)continue;const sl=Math.hypot(yvLand(x+7,z,0)-yvLand(x-7,z,0),yvLand(x,z+7,0)-yvLand(x,z-7,0))/14;
     if(wet>.4&&lake<=-3&&YUF.e<14&&d<60&&q>.4)continue;const e=yuEdge(x,z);if(e<4.5)continue;
-    const near=d<75,open=near?smooth(.34,.56,vnoise(x/85+5,z/85)):1;if(q>(near?.14+.76*open:.95))continue;
+    const near=d<75,open=near?smooth(.34,.56,vnoise(x/85+5,z/85)):1;if(q>(near?.34+.62*open:.97))continue;
     if(sl>1.05){if(u<.22&&yuClear(x,z,6))put(x,z,y>1210?'pkpines':'pkpine',6.5);else if(u>.93&&yuClear(x,z,6))put(x,z,y>1230?'srock':'yurock',1.5+u*2);continue;}
     if(yuPeakAt(x,z)<1||!yuClear(x,z,5.2)||yvKeep(x,z))continue;if(yuWater(x,z)!==null)continue;
     if(y>1300){if(q<.34)put(x,z,u<.62?'pkfirs':u<.78?'pkpines':'srock',u<.62?9:u<.78?7:1.6+u*2);continue;}
@@ -55,7 +55,7 @@ const YVWM=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x8fa6a2
     /* what lies on the bottom, and light moving over it */c*=1.-.30*smoothstep(.50,.72,vn(w*.23+11.)*.6+vn(w*.9+2.)*.4)*smoothstep(6.5,1.,D);float ca=1.-abs(2.*vn(w*1.1+vec2(t*.35,-t*.2)+(a-.5)*2.)-1.);c+=vec3(.16,.20,.15)*pow(ca,7.)*nr*smoothstep(3.6,.4,D)*(1.-uNight);
     c*=mix(1.,.16,uNight)*(1.-uRain*.25);
     vec3 rf=mix(uSky,uTop,smoothstep(.02,.6,R.y));
-    if(uCo>.01&&vW.z>.5){vec3 o=vWP-uCc;float B=dot(o,R),Cq=dot(o,o)-1700.*1700.;vec3 h=o+R*(-B+sqrt(max(0.,B*B-Cq)));rf=mix(rf,textureCube(uCb,vec3(-h.x,h.yz)).rgb,uCo);}
+    if(uCo>.01&&vW.z>.5){vec3 o=vWP-uCc;float B=dot(o,R),Cq=dot(o,o)-1700.*1700.;vec3 h=o+R*(-B+sqrt(max(0.,B*B-Cq)));rf=mix(rf,textureCube(uCb,h).rgb,uCo);}
     float fr=.05+.95*pow(1.-clamp(dot(V,N),0.,1.),3.1);fr=mix(fr,fr*.55,step(vW.z,.5));fr=clamp(fr,0.,.94);yvE=rf*fr*(1.-uNight*.25);c*=(1.-fr)*.82;
     float fo=vW.y*smoothstep(.62-vW.y*.45,.80-vW.y*.3,vn(w*.8+vec2(0.,-t*.9))*.55+vn(w*2.3+vec2(t*.5,-t*1.1))*.45);fo=max(fo,smoothstep(.16,.02,D)*.45*step(.5,b+.2));fo=clamp(fo,0.,1.);c=mix(c,vec3(.80,.84,.85)*(1.-uNight*.6),fo);yvE*=1.-fo;
     diffuseColor.rgb=c;diffuseColor.a=mix(.62,.985,smoothstep(.0,1.3,D));diffuseColor.a=max(diffuseColor.a,max(fr,fo));}`,
@@ -76,7 +76,7 @@ yuLater(function*(){const L=YVL_,F=YVF_;
     const m=new THREE.Mesh(yvWaterGeo(pos,aw,idx),YVWM);m.position.set(p[0],0,p[1]);m.renderOrder=1;yuStat(m,p[0],p[1],1300);}});
 /* the picture of what's round the lake. One of its sides every second and a half, while you're near enough to see it in the water; none of it on the lowest graphics */
 YUTICKS.push(dt=>{const Q=YVC,x=bodyX(),z=bodyZ(),near=GFX.q>=1&&Math.hypot(x-YVL_.x,z-YVL_.z)<1500&&!P.inside;Q.on.value=clamp(Q.on.value+(near&&Q.n>=5?1:-1)*dt*.8,0,1);if(!near){if(Q.on.value===0)Q.n=0;return;}
-  if(!Q.rt){Q.rt=new THREE.WebGLCubeRenderTarget(GFX.q>=2?512:320,{generateMipmaps:false});Q.cube.value=Q.rt.texture;Q.cams=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map((d,i)=>{const c=new THREE.PerspectiveCamera(-90,1,4,60000);c.up.set(0,i===2||i===3?0:1,i===2?-1:i===3?1:0);c.up.multiplyScalar(-1);if(i===2)c.up.set(0,0,1);if(i===3)c.up.set(0,0,-1);c.position.copy(Q.C.value);c.lookAt(Q.C.value.x+d[0],Q.C.value.y+d[1],Q.C.value.z+d[2]);c.updateMatrixWorld(true);return c;});}
+  if(!Q.rt){Q.rt=new THREE.WebGLCubeRenderTarget(GFX.q>=2?512:320,{generateMipmaps:false});Q.cube.value=Q.rt.texture;Q.cams=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map((d,i)=>{const c=new THREE.PerspectiveCamera(90,1,4,60000);c.up.set(0,i===2||i===3?0:1,i===2?-1:i===3?1:0);c.up.multiplyScalar(-1);if(i===2)c.up.set(0,0,1);if(i===3)c.up.set(0,0,-1);c.position.copy(Q.C.value);c.lookAt(Q.C.value.x+d[0],Q.C.value.y+d[1],Q.C.value.z+d[2]);c.updateMatrixWorld(true);return c;});}
   Q.want=(Q.t-=dt)<=0;if(Q.want)Q.t=Q.n<5?.12:1.5;});
 beforeDraw.push(()=>{const Q=YVC;if(!Q.want||!Q.rt)return;Q.want=false;const f=[0,1,2,4,5][Q.f++%5];Q.n++;const a=renderer.shadowMap.autoUpdate,r=rainL.visible,s=SNOWF.visible,t=renderer.getRenderTarget(),hid=[];rainL.visible=SNOWF.visible=false;renderer.shadowMap.autoUpdate=false;
   for(const m of[YVWM,YUWM])if(m.visible){m.visible=false;hid.push(m);}const sp=sky.position.clone(),fn=FARN.value;sky.position.copy(Q.C.value);
