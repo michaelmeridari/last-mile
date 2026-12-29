@@ -24,7 +24,7 @@ const YVV=[
   /* and the high one in the north west */
   [70,.8,[[64.05,43.6,1162],[63.8,44.02,1200],[63.42,44.28,1238],[63.0,44.52,1272]]],
   /* where the temple's rock stands, and the drop beside it */
-  [60,.75,[[63.2,41.62,1330],[63.24,41.34,1342],[63.25,41.05,1348]]],
+  [62,.7,[[63.2,41.62,1330],[63.24,41.34,1342],[63.25,41.05,1346]]],
   [90,1.0,[[62.62,41.35,1110],[62.66,40.85,1080],[62.95,40.4,1050],[63.5,40.2,1030],[64.1,40.3,1000]]],
   [130,.62,[[62.66,44.72,1290],[62.3,44.95,1276],[61.9,45.3,1220],[61.6,45.8,1150]]]];
 /* mountains put where they're wanted: [east, north, how far across, how high the top is] */
@@ -64,6 +64,8 @@ const YVLIP={x:67690,z:-41690,y:698.6};      /* where the lake goes over the edg
 const YVS_=[yuSpaced([[67.72,44.95],[67.62,44.6],[67.5,44.25],[67.46,43.9],[67.40,43.52]],12),yuSpaced([[67.52,42.14],[67.57,41.98],[67.64,41.85],[67.69,41.692]],12)];
 YVS_[0].forEach((p,i,L)=>{const u=i/(L.length-1);p.y=lerp(822,YVF_.y+.05,1-Math.pow(1-u,1.7));p.hw=3.2+1.6*u;});YVS_[1].forEach((p,i,L)=>{const u=i/(L.length-1);p.y=lerp(YVL_.y,YVLIP.y,u*u);p.hw=lerp(13,8.5,smooth(0,.6,u));});
 for(const L of YVS_)yuLine('beck',90,L);
+/* the temple's rock: its middle, the shelf it stands on, and how high its two tops are */
+const YVTEM={x:63250,z:-41018,y0:1398,y1:1566,c:27};
 /* the pools at the hot springs: [x, z, across, the level of the water] */
 const YVOOL=[[64560,-43760,17,1136.2],[64603,-43800,13,1137.6],[64640,-43842,20,1139.2],[64588,-43868,9,1140.4],[64680,-43905,12,1141.8],[64632,-43925,7,1142.6]];
 const yvPoolR=(p,x,z)=>p[2]*(1+.16*Math.sin(Math.atan2(z-p[1],x-p[0])*2+p[0])+.09*Math.sin(Math.atan2(z-p[1],x-p[0])*3+p[1]));
@@ -83,6 +85,8 @@ function yvRaw(x,z,h){if(x<63000||x>69500)return h;
       else{const c=L.y+2-205*smooth(0,34,e)+18*gnoise(x/26,z/26)*smooth(5,20,e)+Math.max(0,Math.abs(dx)-46)*.62,q=Math.max(Math.min(h,496.5),c);h=lerp(h,Math.abs(dx)<46?Math.min(q,Math.max(h,c)):Math.max(h,c),k*smooth(430,60,e));}
       if(e>-30&&e<70)yuFine(-1,2.2);}}
   const l=YULG.get(yuLk(x,z));if(l)for(const e of l){if(e.L.k!=='beck')continue;const q=yuNear(e,x,z),P=e.L.pts,a=P[q.i-1],b=P[q.i],d=q.d,y=lerp(a.y,b.y,q.t),hw=lerp(a.hw,b.hw,q.t),W=clamp(Math.abs(h-y)*1.5,10,60);if(d<hw+W&&z<YVLIP.z+3&&!(e.L.pts===YVS_[0]&&z>YVF_.z-60)){const t=d<hw?y-.7:lerp(y+.35,h,smooth(hw,hw+W,d));h=d<hw?t:d<hw+1.5?lerp(y-.7,t,(d-hw)/1.5):t;yuFine(d-hw-14,1.4);YUF.lean=Math.min(YUF.lean,smooth(hw+1,hw+12,d));YUF.wet=Math.max(YUF.wet,smooth(hw+10,hw+1,d));}}
+  /* the green cone the temple's rock stands on, flat on top */
+  if(x<63450){const T=YVTEM,dx=x-T.x,dz=z-T.z,d=Math.hypot(dx*.86,dz);if(d<170){const c=T.y0-Math.max(0,d-64)*.70+3*gnoise(x/30,z/30)*smooth(66,90,d);h=lerp(h,Math.max(h,c),smooth(170,150,d));if(d<64)h=lerp(h,T.y0,smooth(70,60,d));yuFine(d-128,1.6);}}
   if(x<64900&&x>64400&&z>-44100&&z<-43600)for(const p of YVOOL){const q=Math.hypot(x-p[0],z-p[1])-yvPoolR(p,x,z);if(q<26){h=q<0?p[3]-.12-.95*smooth(0,-3.2,q):lerp(p[3]+.16,h,smooth(1,26,q));yuFine(q-8,1.3);YUF.lean=0;YUF.wet=Math.max(YUF.wet,smooth(5,0,q));}}
   return h;}
 YVK.raw=yvRaw;
@@ -100,14 +104,14 @@ YULINESR.push(
   ['Snowfoot Lane','lane',[[64.16,43.525],[64.0,43.72],[63.82,44.0],[63.52,44.2],[63.2,44.40],[62.9,44.6],[62.64,44.73]],30,'q'],
   ['Lakeside Walk','yupath',[[66.69,42.50],[66.78,42.56],[66.86,42.64],[66.94,42.685]],10,'q'],
   ['Curtain Path','yupath',[[66.86,42.64],[66.80,42.80],[66.82,43.0],[66.95,43.18],[67.10,43.29],[67.22,43.30]],10,'q'],
-  ['Pilgrims\' Path','yupath',[[63.2,41.6],[63.17,41.48],[63.24,41.36],[63.21,41.25],[63.235,41.13]],10,'q']);
+  ['Pilgrims\' Path','yupath',[[63.2,41.6],[63.165,41.47],[63.235,41.34],[63.205,41.235],[63.225,41.165],[63.295,41.148],[63.325,41.128],[63.295,41.117],[63.21,41.127],[63.172,41.108],[63.19,41.093],[63.235,41.092],[63.262,41.086]],10,'q']);
 
 /* ---- the stone peaks up here, in the gorge and round the lake: more of the same five shapes (YUPEAK) ---- */
 YVK.peaks=()=>{for(let i=YUPEAK.length-1;i>=0;i--){const p=YUPEAK[i];if(p.z<-33000&&yuEdge(p.x,p.z)<p.r+14)YUPEAK.splice(i,1);}
   const r=mulberry(41141),sees=(x,z,R)=>{for(let a=0;a<10;a++){const X=x+Math.cos(a*.628)*(R+22),Z=z+Math.sin(a*.628)*(R+22);if(yuEdge(X,Z)<18||yuWater(X,Z)!==null)return false;}if(yuEdge(x,z)<R+20||yuWater(x,z)!==null||yuSiteAt(x,z,R+34))return false;return YUPEAK.every(p=>Math.hypot(p.x-x,p.z-z)>(p.r+R)*.66);};
   const put=(x,z,R,h)=>{const y=Math.min(...[0,1,2,3].map(b=>yuRaw(x+Math.cos(b*1.57)*R*.8,z+Math.sin(b*1.57)*R*.8)));YUPEAK.push({x,z,y,r:R,h,v:Math.floor(r()*5),rot:r()*6.2832,pk:true});};
   /* [line, how many, how near, how far] */
-  for(const[k,n,a,b,R0,R1]of[[0,46,70,520,34,70],[1,20,90,420,28,56],[2,14,110,420,26,54],[5,16,520,1000,34,66],[8,10,120,420,26,52],[9,10,130,460,28,56],[14,20,60,430,28,60]]){const V=YVV[k];if(!V)continue;let c=0;for(let t=0;t<900&&c<n;t++){const P=V[2],i=1+Math.floor(r()*(P.length-1)),u=r(),e=lerp(P[i-1][0],P[i][0],u)*1000,z=-lerp(P[i-1][1],P[i][1],u)*1000,q=r()*6.2832,d=a+(b-a)*Math.pow(r(),1.4),x=e+Math.cos(q)*d,zz=z+Math.sin(q)*d,R=R0+(R1-R0)*r()*r();const F=yvField(x,zz);if(zz>-36500||F.d>640||!sees(x,zz,R))continue;put(x,zz,R,R*(2.6+r()*2.3)+30);c++;}}};
+  for(const[k,n,a,b,R0,R1]of[[0,46,70,520,34,70],[1,20,90,420,28,56],[2,14,110,420,26,54],[5,16,520,1000,34,66],[8,10,120,420,26,52],[9,10,130,460,28,56],[11,14,190,520,24,40],[12,22,60,420,32,64]]){const V=YVV[k];if(!V)continue;let c=0;for(let t=0;t<900&&c<n;t++){const P=V[2],i=1+Math.floor(r()*(P.length-1)),u=r(),e=lerp(P[i-1][0],P[i][0],u)*1000,z=-lerp(P[i-1][1],P[i][1],u)*1000,q=r()*6.2832,d=a+(b-a)*Math.pow(r(),1.4),x=e+Math.cos(q)*d,zz=z+Math.sin(q)*d,R=R0+(R1-R0)*r()*r();const F=yvField(x,zz);if(zz>-36500||F.d>640||Math.hypot(x-YVTEM.x,zz-YVTEM.z)<R+175||Math.abs(x-63230)<R+95&&zz<-41000&&zz>-41700||!sees(x,zz,R))continue;put(x,zz,R,R*(2.6+r()*2.3)+30);c++;}}};
 
 /* mist in the valleys comes and goes all day here: a slow sum of the shared clock, thick for a few minutes, then gone for a few. 0 to 1 */
 const YVMF={v:null};      /* a number here holds it still, for pictures */

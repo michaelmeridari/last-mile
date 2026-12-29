@@ -35,7 +35,7 @@ const ypFieldMax=(x,z)=>{let m=1e9;for(const[a,b]of[[250,250],[20,20],[480,20],[
 /* trees set by hand: YVSET by square. yvTree(kind,x,z,size,rot) */
 const YVSET=new Map(),yvTree=(kind,x,z,size,rot,v)=>yuTile(YVSET,x,z,{kind,x,y:groundH(x,z)-.12,z,rot:rot===undefined?hash2(x|0,z|0)*6.28:rot,v:v||0,tint:hash2(z|0,x|0)*.6-.3,size});
 /* and where none may grow: circles [x, z, r], in the way of a view or a building */
-const YVKEEP=[[66985,-42688,60],[67128,-42700,60],[67370,-43215,120],[66700,-42330,50],[63240,-41100,95],[67040,-41150,34],[64610,-43840,62]],yvKeep=(x,z)=>{for(const k of YVKEEP)if((x-k[0])**2+(z-k[1])**2<k[2]*k[2])return true;return false;};
+const YVKEEP=[[66985,-42688,60],[67128,-42700,60],[67370,-43215,120],[66700,-42330,50],[63250,-41030,78],[67040,-41150,34],[64610,-43840,62]],yvKeep=(x,z)=>{for(const k of YVKEEP)if((x-k[0])**2+(z-k[1])**2<k[2]*k[2])return true;return false;};
 {const was=LANDS.yunhai.items,wg=LANDS.yunhai.grass;LANDS.yunhai.items=function*(ti,tj){if(tj*TILE>=-36500)return yield*was(ti,tj);return yield*yvItems(ti,tj);};
   LANDS.yunhai.grass=(x,y,z,r,col)=>{if(z>-36600)return wg(x,y,z,r,col);const v=r(),f=r();if(y>1240||yuWater(x,z)!==null||yuSiteAt(x,z,0)||yuPeakAt(x,z)<0)return 0;yuRaw(x,z);if(YUF.lake>-1.5)return 0;const n=vnoise(x/24,z/24);if(n<.30&&v>.3)return 0;
     if(n>.52&&y>690)col.setRGB(.50,.40,.13);else if(y>1000)col.setRGB(.46,.38,.17);else col.setRGB(.27,.38,.13);col.multiplyScalar(.72+v*.5);if(f<.04)col.setRGB(...[[.93,.88,.93],[.78,.52,.80],[.95,.80,.42]][Math.floor(f*75)%3]);return(.26+v*.34)*smooth(1240,1130,y);};}
