@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['29 December','Everybody\'s watch says the same',"When two or more of you ride together, the time, the weather and the radio are kept in one place now, and not by whoever turned up first. Cars stay on the road if one of you stops for a cup of tea, and nobody stands about in places they left an hour ago."],
   ['28 December','A front room for the desktop app',"The app for Windows fetches the whole game before you set off now, sounds and all, and keeps it, so there's no waiting on the road. While it's at it there's this page, some help, and Rummage to look things up in."],
   ['28 December','Pictures, everywhere',"There are three frames on a wall in every home, or near enough, and they take a photo from your album or a picture of your own. So does anything else that's hanging in there. Stand in front of it, look at it, E. Whoever you ride with sees them too."],
   ['28 December','Seen from behind',"V steps outside on a horse, on skis and in a kayak as well now. Riders have a proper hat, or their own helmet if they'd rather, from the same menu as the saddle. Hold S to gather the reins, tap it twice to stop very suddenly. Rose has two big horses at the Long Quiet, and their feet are above the ground."],

@@ -29,25 +29,55 @@ export default {
   }
 };
 
+/* A crew: who's in it, and the things everybody has to agree on. Riders still say where they are and it's passed on, but the time of day, the weather and the clock on the
+   wall are the server's as soon as there are two of them riding. Up to then it's whatever the one rider says, so it stops when they do.
+     in   a rider's state (js/coop.js), {pi: anything} to ask the time, {sk: hours} when somebody's slept or had their bike mended
+     out  {i, s} somebody's state, {l} somebody's gone, {hi} somebody's come, {po, now}, {c: {H: hours since the first day began, now, w: [which spell of weather, u, storm, how hard]}}
+   u is the same for everybody: it rains where you are if it's less than how rainy your country is.
+   Kept in memory only. If it's put to sleep it starts again from whoever speaks first, and that's them all agreed anyway. */
+const RATE = .025 / 1000;
 export class Crew extends DurableObject {
-  async fetch() {
-    const { 0: client, 1: server } = new WebSocketPair();
-    if (this.ctx.getWebSockets().length >= MAX_RIDERS) { server.accept(); server.close(4001, 'full'); return new Response(null, { status: 101, webSocket: client }); }
+  constructor(ctx, env) { super(ctx, env); this.live = new Map(); this.H = null; this.at = 0; this.w = null; this.said = 0; }
+  who(ws) { try { return ws.deserializeAttachment() || {}; } catch { return {}; } }
+  all() { return this.ctx.getWebSockets().filter(w => this.who(w).i && w.readyState === 1); }
+  async fetch(req) {
+    const { 0: client, 1: server } = new WebSocketPair(), me = (new URL(req.url).searchParams.get('me') || '').replace(/\D/g, '').slice(0, 14);
+    /* the same rider again: their old line's dead, whether it knows it or not. Left alone it stood in the road where they'd last been */
+    if (me) for (const ws of this.all()) if (this.who(ws).me === me) this.drop(ws, 4002, 'again');
+    if (this.all().length >= MAX_RIDERS) { server.accept(); server.close(4001, 'full'); return new Response(null, { status: 101, webSocket: client }); }
     this.ctx.acceptWebSocket(server);                       /* may sleep between messages, so an idle crew costs nothing */
-    server.serializeAttachment(crypto.randomUUID().slice(0, 8));
+    server.serializeAttachment({ i: crypto.randomUUID().slice(0, 8), me });
     this.pass(server, '{"hi":1}');                          /* tells the others to send their state straight away */
     return new Response(null, { status: 101, webSocket: client });
   }
-  pass(from, text) { for (const ws of this.ctx.getWebSockets()) if (ws !== from) try { ws.send(text); } catch { } }
+  pass(from, text) { for (const ws of this.all()) if (ws !== from) try { ws.send(text); } catch { } }
+  hour(t) { return this.H + (t - this.at) * RATE; }
+  tell(t) { this.said = t; this.pass(null, JSON.stringify({ c: { H: this.hour(t), now: t, w: this.w } })); }
   webSocketMessage(ws, msg) {
     if (typeof msg !== 'string' || msg.length > MAX_MSG) return;
     let s; try { s = JSON.parse(msg); } catch { return; }
     if (!s || typeof s !== 'object' || Array.isArray(s)) return;
-    this.pass(ws, JSON.stringify({ i: ws.deserializeAttachment(), s }));
+    const t = Date.now(), { i } = this.who(ws); if (!i) return;
+    if (s.pi !== undefined) { try { ws.send(JSON.stringify({ po: +s.pi || 0, now: t })); } catch { } return; }
+    if (s.sk !== undefined) {   /* two of them going to bed together is one night, not two */
+      const h = +s.sk; if (this.H === null || !(h > .05 && h <= 24) || h > 1 && t - (this.slept || 0) < 20000) { if (this.H !== null) this.tell(t); return; }
+      if (h > 1) this.slept = t; this.H = this.hour(t) + h; this.at = t; this.tell(t); return;
+    }
+    const fresh = !this.live.has(i); this.live.set(i, t); for (const [k, v] of this.live) if (t - v > 15000) this.live.delete(k);
+    const w = Array.isArray(s.w) ? s.w : null, h = w ? +w[3] * 24 + +w[0] : NaN, lone = this.live.size < 2;
+    if ((lone || this.H === null) && isFinite(h)) { this.H = h; this.at = t; }
+    if (this.H !== null && !lone) {
+      let news = fresh || t - this.said > 10000;
+      if (!this.w || t > this.until) { const wet = this.w && this.w[1] < 1, u = wet ? 1 : Math.random(), st = Math.random() < .17 ? 1 : 0; this.w = [t % 1e9, u, st, .6 + .36 * Math.random()]; this.until = t + (u < 1 ? st ? 175 : 120 : 200) * (700 + 600 * Math.random()); news = true; }
+      if (news) this.tell(t);
+    }
+    this.pass(ws, JSON.stringify({ i, s }));
+    /* a line nobody's said a word on for ten minutes */if (!this.swept || t - this.swept > 60000) { this.swept = t; const L = this.last || (this.last = new Map()); for (const q of this.all()) { const k = this.who(q).i; if (!L.has(k)) L.set(k, t); else if (t - L.get(k) > 600000) this.drop(q, 4003, 'quiet'); } }
+    (this.last || (this.last = new Map())).set(i, t);
   }
-  webSocketClose(ws) { this.left(ws); }
-  webSocketError(ws) { this.left(ws); }
-  left(ws) { this.pass(ws, JSON.stringify({ l: ws.deserializeAttachment() })); try { ws.close(); } catch { } }
+  drop(ws, code, why) { const { i } = this.who(ws); ws.serializeAttachment({}); this.live.delete(i); if (this.last) this.last.delete(i); if (i) this.pass(ws, JSON.stringify({ l: i })); try { ws.close(code, why); } catch { } }
+  webSocketClose(ws) { this.drop(ws, 1000, ''); }
+  webSocketError(ws) { this.drop(ws, 1011, ''); }
 }
 
 /* The Everyone chat: one public room. Each message is trimmed, has links and the worst words taken out, and is paced per

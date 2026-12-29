@@ -30,10 +30,22 @@ function freshCrew(){const a=new Uint32Array(3);crypto.getRandomValues(a);const 
 function useCrew(crew){COOP.crew=crew;try{localStorage.setItem('lm-crew',crew);}catch(_){}try{history.replaceState(null,'','#'+crew);}catch(_){}
   clearTimeout(COOP.again);const old=COOP.ws;COOP.ws=null;COOP.link=null;for(const id of [...COOP.peers.keys()])gone(id);COOP.ride=null;if(old)try{old.close();}catch(_){}
   if(started){COOP.inAt=Date.now();}COOP.t0=Date.now();setStatus('Finding your crew');COOP.wait=1000;crewLine();}
-function crewLine(){const ws=COOP.ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?crew='+COOP.crew);
+function crewLine(){/* not before the rest of the game's come in: js/crew.js knows which rider you are, and what the others say needs all of it */if(typeof CREW==='undefined'||document.readyState==='loading'){COOP.again=setTimeout(crewLine,150);return;}const ws=COOP.ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?crew='+COOP.crew+'&me='+CREW.me);
   ws.onopen=()=>{if(COOP.ws!==ws)return;COOP.wait=1000;COOP.link={idle:2000,max:2400,send:o=>{if(ws.readyState===1&&ws.bufferedAmount<60000)ws.send(JSON.stringify(o));}};setStatus('Waiting for a riding mate');};
-  ws.onmessage=e=>{if(COOP.ws!==ws)return;let m;try{m=JSON.parse(e.data);}catch(_){return;}if(!m)return;if(m.hi)COOP.sent=0;else if(m.l)gone(String(m.l));else if(m.i&&m.s)heard(String(m.i),m.s);};
-  ws.onclose=e=>{if(COOP.ws!==ws)return;COOP.link=null;for(const id of [...COOP.peers.keys()])gone(id);if(e.code===4001){setStatus('This crew is full');return;}setStatus('Lost the link, trying again');COOP.again=setTimeout(crewLine,COOP.wait);COOP.wait=Math.min(COOP.wait*2,20000);};}
+  ws.onmessage=e=>{if(COOP.ws!==ws)return;let m;try{m=JSON.parse(e.data);}catch(_){return;}if(!m)return;if(srvHear(m))return;if(m.hi)COOP.sent=0;else if(m.l)gone(String(m.l));else if(m.i&&m.s)heard(String(m.i),m.s);};
+  ws.onclose=e=>{if(COOP.ws!==ws)return;COOP.link=null;COOP.srv=null;for(const id of [...COOP.peers.keys()])gone(id);if(e.code===4001){setStatus('This crew is full');return;}if(e.code===4002){setStatus('You\'re riding in another window');return;}setStatus('Lost the link, trying again');COOP.again=setTimeout(crewLine,COOP.wait);COOP.wait=Math.min(COOP.wait*2,20000);};}
+/* ---- what the server keeps, once there are two of you: the time, the weather, and the clock the radios go by (worker/index.js). COOP.srv {H, at: hours, and when that was, w: the weather,
+   off: how far your clock is from its, rt: how quick the answer was that says so} */
+function srvHear(m){const S=COOP.srv||(COOP.srv={H:null,at:0,w:null,off:0,rt:1e9,ask:0,sl:'',last:null}),now=performance.now();
+  if(m.po!==undefined){const rt=now-m.po;if(rt>=0&&(rt<S.rt||now-(S.good||0)>3e5)){S.rt=rt;S.good=now;S.off=m.now+rt/2-Date.now();}return true;}
+  if(m.c&&isFinite(m.c.H)){/* it was sent a moment ago */const ago=S.rt<1e9?clamp(Date.now()+S.off-m.c.now,0,3000):50;S.H=+m.c.H;S.at=now-ago;S.w=Array.isArray(m.c.w)?m.c.w.map(Number):null;return true;}return false;}
+function srvTick(dt){const S=COOP.srv;if(!S||!COOP.ws||COOP.ws.readyState!==1)return false;const now=performance.now();if(now-S.ask>(S.n>4?60000:1500)){S.ask=now;S.n=(S.n||0)+1;COOP.ws.send(JSON.stringify({pi:Math.round(now)}));}
+  if(!COOP.peers.size||S.H===null){S.last=null;S.sl='';return false;}
+  if(RCLK.who!=='srv'||Math.abs(RCLK.off-S.off/1000)>.25){RCLK.who='srv';RCLK.k=null;RCLK.off=S.off/1000;RCLK.at=0;RCLK.fix=-1e9;}
+  /* slept, or waited for the garage: the whole crew's clock goes on by as much */let me=W.day*24+W.hour;if(S.last!==null){const j=me-S.last-dt*.025;if(j>.1&&j<=24){COOP.ws.send(JSON.stringify({sk:Math.round(j*1000)/1000}));S.H+=j;}}
+  /* and yours is brought to it, too slowly to see unless it's a long way out: rides, karts and trains go by it */const e=S.H+(now-S.at)/1000*.025-me,a=Math.abs(e)*40;me+=Math.abs(e)>.5?e:a>2.5?e*Math.min(1,dt*2):a<.05?0:Math.sign(e)*Math.min(Math.abs(e),dt*.025*(a>.8?.12:.035));W.day=Math.floor(me/24);W.hour=me-W.day*24;S.last=me;
+  /* the same weather for everybody in the same country */const w=S.w;if(w){const L=landOf(bodyX(),bodyZ()),k=w[0]+L;W.wxTimer=99;if(S.sl!==k){S.sl=k;W.rainT=w[1]<(RAINY[L]??.40)?w[2]&&L!=='norvale'?STORMR:clamp(w[3],.5,.96):0;}}
+  return true;}
 async function wsConnect(){
   try{const r=await fetch('co-op');if(!(await r.json()).coop)throw 0;}catch(_){setStatus('Riding solo');return;}
   let crew=crewOk(location.hash.slice(1));try{crew=crew||crewOk(localStorage.getItem('lm-crew'));}catch(_){}
@@ -48,6 +60,7 @@ function heard(id,s){
   if(!s||typeof s!=='object'||!Array.isArray(s.p))return;
   if(!COOP.peers.has(id)&&COOP.peers.size>=7)return;
   const now=performance.now()/1000,P0=COOP.peers.get(id)||{};if(P0.raw===s)return;
+  /* the same person twice: the one from before their line dropped goes */if(!P0.raw&&Array.isArray(s.u)&&s.u[0])for(const[o,q]of COOP.peers)if(o!==id&&q.raw&&Array.isArray(q.raw.u)&&q.raw.u[0]===s.u[0]&&now-q.at>1.5)gone(o);
   const b=s.p,x=num(b[0],WW.x0-900,WW.x1+900,0),y=num(b[1],-50,FAR_Y,0),z=num(b[2],FAR_Z-900,WW.z1+900,0);
   const j=shiftJobIn(s.j)||(Array.isArray(s.j)&&TIERS[s.j[1]]&&TIERS[s.j[1]].cargo[s.j[2]]&&jobPlace(s.j[3])?{key:String(s.j[0]).slice(0,24),tier:TIERS[s.j[1]],cargo:TIERS[s.j[1]].cargo[s.j[2]],dest:jobPlace(s.j[3]),left:num(s.j[4],-9999,99999,0),cond:num(s.j[5],0,100,100),pay:num(s.j[6],0,99999,0),at:['bay','hand','bike','shelf'][s.j[7]]||'bike',from:towns[s.j[8]]||towns[0]}:null);
   const live=num(s.t,0,1e15,0);
@@ -112,19 +125,28 @@ function trafficList(){
 function followTraffic(){
   const k=clockKeeper(),d=k?Math.hypot(k.x-bodyX(),k.z-bodyZ()):1e9,on=!!(k&&k.cars&&k.cars.length>2&&d<(COOP.follow?880:640));
   /* one message without them, or late, is no reason to swap the whole road */if(on)COOP.folAt=performance.now();else if(COOP.follow&&d<880&&performance.now()-(COOP.folAt||0)<3000)return true;
-  if(!on){if(COOP.follow){COOP.follow=null;for(const v of traffic){v.net=null;if(v.on)despawn(v);}/* you're in the middle of a street: fill it, but not from right in front of you */trafficFill=2;}return false;}
+  if(!on){if(COOP.follow){COOP.follow=null;/* the cars stay where they are, and drive on for you */let n=0;for(const v of traffic){const was=v.net;v.net=null;if(v.on&&was)adoptCar(v)?n++:despawn(v);}/* and if there's hardly anybody, fill the street, but not from right in front of you */if(n<6)trafficFill=2;}return false;}
   if(COOP.follow!==k.raw){const first=!COOP.follow;COOP.follow=k.raw;const c=k.cars,ox=num(c[0],WW.x0-2000,WW.x1+2000,0),oz=num(c[1],FAR_Z-2000,WW.z1+2000,0),seen=new Set();
-    if(first)for(const v of traffic)if(v.on)despawn(v);
+    const T=performance.now();/* yours that you can see stay for a while: nothing goes out like a light */if(first)for(const v of traffic)if(v.on){v.own=T+15000;}
     for(let q=2;q+5<c.length;q+=6){const v=traffic[c[q]&63];if(!v)continue;const n={x:ox+num(c[q+1],-2e4,2e4,0)/10,y:num(c[q+2],-500,FAR_Y*10,0)/10,z:oz+num(c[q+3],-2e4,2e4,0)/10,yaw:num(c[q+4],-700,700,0)/100,v:num(c[q+5],0,800,0)/10};
-      /* one you haven't got yet doesn't turn up under your wheels: it can join in when it's further off, or not at all */if((!v.on||!v.net)&&Math.hypot(n.x-bodyX(),n.z-bodyZ())<(P.foot?45:P.v>3?130:60))continue;
-      seen.add(v);v.nv=c[q]>>6;if(!v.on||!v.net){v.on=true;v.mesh.visible=true;v.mesh.position.set(n.x,n.y,n.z);v.yaw=n.yaw;v.mesh.rotation.set(0,n.yaw,0);v.near=false;v.pb=false;v.trYaw=null;}v.net=n;v.netAt=performance.now();v.speed=n.v;}
-    /* one that's dropped off the end of a long list drives on by itself for a bit: it's usually back in the next one */const now=performance.now();for(const v of traffic){if(!seen.has(v)&&v.on&&(!v.net||now-(v.netAt||0)>900)){v.net=null;despawn(v);}}}
+      const far=Math.hypot(n.x-bodyX(),n.z-bodyZ());
+      if(v.on&&!v.net){const m=v.mesh.position,gap=Math.hypot(m.x-n.x,m.z-n.z);/* the very same car, near enough: slide over to theirs */if(gap<40)v.own=0;else if(v.own>T&&Math.hypot(m.x-bodyX(),m.z-bodyZ())<230){seen.add(v);continue;}else if(Math.hypot(m.x-bodyX(),m.z-bodyZ())<230&&!carBehind(m))continue;}
+      /* one you haven't got yet doesn't turn up under your wheels: it joins in when it's further off, or when you're not looking, or once it's plain it's going to stay there */
+      if(!v.on&&far<(P.foot?45:P.v>3?130:60)&&!carBehind(n)){if(!v.jw||T-v.jw>9000)v.jw=T;if(T-v.jw<3500||far<6)continue;}v.jw=0;
+      seen.add(v);v.nv=c[q]>>6;if(!v.on||!v.net){if(v.on&&Math.hypot(v.mesh.position.x-n.x,v.mesh.position.z-n.z)<40){v.net=n;v.netAt=T;v.speed=n.v;v.call=v.ask=null;continue;}v.call=v.ask=null;v.on=true;v.mesh.visible=true;v.mesh.position.set(n.x,n.y,n.z);v.yaw=n.yaw;v.mesh.rotation.set(0,n.yaw,0);v.near=false;v.pb=false;v.trYaw=null;}v.net=n;v.netAt=performance.now();v.speed=n.v;}
+    /* one that's dropped off the end of a long list drives on by itself for a bit: it's usually back in the next one */const now=performance.now();for(const v of traffic){if(!seen.has(v)&&v.on&&(!v.net||now-(v.netAt||0)>900)){const m=v.mesh.position,d=Math.hypot(m.x-bodyX(),m.z-bodyZ());if(d<230&&!carBehind(m)&&(!v.net||(v.net=null,adoptCar(v)&&(v.own=now+15000))))continue;v.net=null;despawn(v);}}}
   return true;
 }
+const carBehind=m=>{const e=camera.matrixWorld.elements,x=m.x-e[12],z=m.z-e[14];return x*-e[8]+z*-e[10]<0;};
+/* one of theirs becomes one of yours: put on the road it's standing on, going the way it's going. false: there's no road there */
+function adoptCar(v){const m=v.mesh.position,R=roadAt(m.x,m.z,m.y);if(!R||!R.r||!R.r.edges||!(R.d<R.r.half+4))return false;const r=R.r,s=lerp(r.pts[R.i-1].s,r.pts[R.i].s,R.t),q=roadPointAt(r,s),e=edgeAt(r,s);if(!e||Math.abs(q.y-m.y)>5)return false;
+  let dir=-Math.sin(v.yaw)*q.tx-Math.cos(v.yaw)*q.tz>=0?1:-1;if(dir>0&&!e.fwd||dir<0&&!e.bwd)return false;v.call=v.ask=null;v.e=e;v.s=clamp(s,e.s0+.1,e.s1-.1);v.dir=dir;const at=((m.x-q.x)*q.tz-(m.z-q.z)*q.tx)*dir;let b=1e9;for(const i of[0,1]){v.laneIx=i;const l=laneFor(v,e);if(Math.abs(l-at)<b-.01){b=Math.abs(l-at);v.lt=v.ln=l;v.bi=i;}}v.laneIx=v.bi;v.lane=b<3?at:v.ln;
+  v.wait=0;v.go=v.box=v.jp=v.next=v.nx2=null;v.hold=0;v.tg=undefined;v.rx=undefined;v.trYaw=null;v.cruise=v.rural?rr(10,13):v.truck?rr(22,25):rr(.88,1.06);planNext(v);return true;}
 function netCar(v,dt){const n=v.net;/* no word for a while: ease off, rather than drive into a field */if(performance.now()-(v.netAt||0)>450)n.v*=Math.exp(-dt*4);const m=v.mesh.position,fx=-Math.sin(n.yaw),fz=-Math.cos(n.yaw);n.x+=fx*n.v*dt;n.z+=fz*n.v*dt;
   const dx=n.x-m.x,dz=n.z-m.z;if(dx*dx+dz*dz>900)m.set(n.x,n.y,n.z);else{const k=1-Math.exp(-dt*8);m.x+=fx*n.v*dt;m.z+=fz*n.v*dt;m.x+=(n.x-m.x)*k;m.z+=(n.z-m.z)*k;}
   /* the ones on the far side of your mate, on roads you're too far from to have: not a lorry in an empty sky */v.mesh.visible=Math.hypot(m.x-bodyX(),m.z-bodyZ())<1350;
-  const oy=m.y;m.y+=(n.y-m.y)*(1-Math.exp(-dt*8));let d=n.yaw-v.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));v.yaw+=d*Math.min(1,dt*7);v.mesh.rotation.y=v.yaw;
+  /* on the ground that you've got: what they said a moment ago is a bit up the hill, or a bit down it */if((v.gt=(v.gt||0)-1)<0){v.gt=2+v.n%3;const g=surfaceH(m.x,m.z,n.y+.4);v.gy=isFinite(g)&&Math.abs(g-n.y)<3.5?g:n.y;}
+  const oy=m.y;m.y+=((v.gy??n.y)-m.y)*(1-Math.exp(-dt*10));let d=n.yaw-v.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));v.yaw+=d*Math.min(1,dt*7);v.mesh.rotation.y=v.yaw;
   v.mesh.rotation.x=lerp(v.mesh.rotation.x,n.v>2?clamp((m.y-oy)/Math.max(.02,n.v*dt),-.2,.2):0,Math.min(1,dt*4));}
 const mateWhere=m=>{const d=Math.hypot((m.s.foot?m.fx:m.x)-bodyX(),(m.s.foot?m.fz:m.z)-bodyZ());return m.s.pz||!awake(m.s)?'paused':d<40?'with you':d<1000?Math.round(d/10)*10+' m away':(d/1000).toFixed(1)+' km away';};
 function crewIn(n){
@@ -251,6 +273,7 @@ function updateCoop(dt,live){
   updateMates(dt,live);updateRide();
   if(live&&now-(COOP.sorted||0)>700){COOP.sorted=now;sortOut();}
   /* the keeper's clock and weather */
+  if(srvTick(dt))return;
   const k=clockKeeper();/* nobody keeps it but you: then it's your own clock everybody goes by, and you do too. What was left over from the last one put the radios out by the difference */if(!k&&COOP.peers.size&&RCLK.who!==0){RCLK.off=0;RCLK.k=null;RCLK.who=0;RCLK.at=0;RCLK.fix=-1e9;}if(k){radioKeep(k);{/* their clock as it was when they said so, and it's gone on since. Anything that goes by the clock (rides, karts, trains) would jerk if yours were pulled
       back to an old answer all the time: so a small difference is made up a little at a time, too slowly to see */const old=clamp(performance.now()/1000-k.at,0,2),H=k.w[3]*24+k.w[0]+old*.025,me=W.day*24+W.hour,e=H-me,a=Math.abs(e)*40,n=me+(Math.abs(e)>.5?e:a>2.5?e*Math.min(1,dt*2):a<.12?0:Math.sign(e)*Math.min(Math.abs(e),dt*.025*(a>.8?.12:.035)));W.day=Math.floor(n/24);W.hour=n-W.day*24;}W.rainT=k.w[2];W.rain=lerp(W.rain,k.w[1],Math.min(1,dt*2));W.wxTimer=99;
     }

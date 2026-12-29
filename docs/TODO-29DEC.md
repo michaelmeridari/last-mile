@@ -2,7 +2,7 @@
 Agreed: server for clock, weather, radio time and dead links; each car owned by one rider, handed over by the server. Then two helpers (outdoors; towns and kit). Full traffic on the server only if that isn't enough.
 
 ## Co-op (worker/index.js, js/coop.js)
-- traffic vanishing, cars in the ground or air on one side, a truck only Rose sees; weather out of step; Rose shown where she isn't (suspect an old socket after a reconnect: unproven). Today the first to arrive keeps everything (clockKeeper), and it jumps to the other one whenever they pause or go quiet for 4 s, which swaps the whole road
+- DONE 29 Dec: the server keeps time, weather and radio clock (Crew in worker/index.js, srvTick in coop.js), drops a rider's old line, and cars are taken over instead of swapped (adoptCar). Test: wrangler dev, two browsers. Not done: cars simulated on the server; one rider still drives them for everybody within 640 m
 - time: day at half speed, night (as long as now, or a touch longer) (js/main.js W.hour+=dt*.025, coop.js and jobs' /.025 use the same number)
 - faint static with the radio off
 ## Outdoors
