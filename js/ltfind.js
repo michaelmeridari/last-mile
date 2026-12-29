@@ -45,7 +45,7 @@ const LTFINDX=[
  ()=>[['Notepads and pencils','highstreet.last/paper',PENCILS.map(p=>p.n||p.name).join(', ')+'. Stationers: Blott & Nibley, Spitz, La Matita, The Fifth Treasure','The High Street'],['Games for your phone','highstreet.last/games',Object.values(GAMES).map(g=>g.name+'. '+g.desc).join(' '),'The High Street'],['Things for the home','highstreet.last/home',THGOODS.map(q=>q.n+'. '+q.s).join(' '),'The High Street']],
  ()=>HOMES.map(h=>[h.name,'doorsteps.last/'+h.k,h.about+' '+h.where+', '+ltGBP(h.price)+'. Home for sale','Doorsteps']),
  ()=>Object.keys(STATION_SETS).flatMap(k=>STATION_SETS[k].map(q=>{const A=LTAIR[q.key]||[];return[q.name+' '+q.f.toFixed(1),'airwaves.last/'+q.key,q.tag+' '+(A[0]||'')+' '+(A[2]||[]).map(p=>p[1]+' '+p[2]).join('. ')+' radio','Airwaves'];})),
- ()=>LTNEWS.map(([d,h,t])=>[h,'messenger.last/new',t,'The Messenger, '+d]),
+ ()=>ltTold().map(([d,h,t])=>[h,'messenger.last/new',t,'The Messenger, '+d]),
  ()=>LTADS.map(a=>[a[1],'nearlynew.last',a[0]+': '+a[2]+' '+a[3],'Nearly New']),
  ()=>Object.keys(LTCRUMB).map(k=>[k,'cupandsaucer.last',LTCRUMB[k][1]+' café review','Cup & Saucer']),
  ()=>LTLOFT.map((T,i)=>[T[0],'loft.last/'+i,T[1].map(q=>q[1]).join(' '),'The Loft']),

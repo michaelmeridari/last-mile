@@ -130,7 +130,7 @@ addEventListener('resize',road);
 /* ---------- the pages ---------- */
 const D={news:[],keys:[],wiki:null};
 /* from what's kept, if it's kept: then what's new and Rummage are the same age as the game */
-async function loadBits(again){try{const n=await(await fetch('news.json')).json();D.news=n.news;D.keys=n.keys;}catch(_){}try{D.wiki=await(await fetch('wiki.json')).json();}catch(_){}if(!again||PG.at==='home'||PG.at==='news')show(PG.at,PG.sub,true);}
+async function loadBits(again){try{const n=await(await fetch('news.json')).json();/* a surprise stays one: a line with a fifth thing on the end, the name of something this courier's got to have done, waits till they have */D.news=n.news.filter(q=>!q[4]||localStorage.getItem(q[4]));D.keys=n.keys;}catch(_){}try{D.wiki=await(await fetch('wiki.json')).json();}catch(_){}if(!again||PG.at==='home'||PG.at==='news')show(PG.at,PG.sub,true);}
 const cards=()=>{const P=D.news.filter(n=>n[3]);return(P.length>2?P:D.news).slice(0,3);};
 /* the picture behind: the usual one, then each new thing's, and round again. Point at a card and it stays on that one */
 const BK={at:0,hold:false,sig:'',still:matchMedia('(prefers-reduced-motion:reduce)').matches};
