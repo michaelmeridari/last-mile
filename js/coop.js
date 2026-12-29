@@ -4,7 +4,7 @@
      in a Claude page     the page's own live room, for whoever the page is shared with
      on our Cloudflare    a WebSocket to worker/index.js, for whoever has the crew's invite link
    With neither, you ride solo.
-   The rider who arrived first keeps the clock and the weather, and runs the traffic for anyone near.
+   On Cloudflare the server keeps the clock and the weather, and drives the traffic for riders near each other. In the Claude copy the rider who arrived first does.
    Nothing here is trusted: every number is checked and every name is only ever shown as text. */
 const COOP={me:{},peers:new Map(),mates:new Map(),t0:Date.now(),link:null,status:'Riding solo',name:'',col:0,sent:0,key:'',ride:null,done:null,horn:0,wave:0,follow:null,lastList:0,far:new Map()};
 const BIKECOLS=[['Orange',0xe8812a],['Teal',0x1f8f8a],['Red',0xc4322c],['Blue',0x2f66b8],['Green',0x4a8a3c],['Purple',0x7a4aa8],['Cream',0xe6dcc0],['Black',0x2b2d33],...NVCOLS,...DMCOLS,...THCOLS,...YKCOLS];
@@ -33,11 +33,12 @@ function useCrew(crew){COOP.crew=crew;try{localStorage.setItem('lm-crew',crew);}
 function crewLine(){/* not before the rest of the game's come in: js/crew.js knows which rider you are, and what the others say needs all of it */if(typeof CREW==='undefined'||document.readyState==='loading'){COOP.again=setTimeout(crewLine,150);return;}const ws=COOP.ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws?crew='+COOP.crew+'&me='+CREW.me);
   ws.onopen=()=>{if(COOP.ws!==ws)return;COOP.wait=1000;COOP.link={idle:2000,max:2400,send:o=>{if(ws.readyState===1&&ws.bufferedAmount<60000)ws.send(JSON.stringify(o));}};setStatus('Waiting for a riding mate');};
   ws.onmessage=e=>{if(COOP.ws!==ws)return;let m;try{m=JSON.parse(e.data);}catch(_){return;}if(!m)return;if(srvHear(m))return;if(m.hi)COOP.sent=0;else if(m.l)gone(String(m.l));else if(m.i&&m.s)heard(String(m.i),m.s);};
-  ws.onclose=e=>{if(COOP.ws!==ws)return;COOP.link=null;COOP.srv=null;for(const id of [...COOP.peers.keys()])gone(id);if(e.code===4001){setStatus('This crew is full');return;}if(e.code===4002){setStatus('You\'re riding in another window');return;}setStatus('Lost the link, trying again');COOP.again=setTimeout(crewLine,COOP.wait);COOP.wait=Math.min(COOP.wait*2,20000);};}
+  ws.onclose=e=>{if(COOP.ws!==ws)return;COOP.link=null;COOP.srv=null;COOP.sc=null;COOP.folAt=0;/* the cars drive on by themselves till it's back */for(const id of [...COOP.peers.keys()])gone(id);if(e.code===4001){setStatus('This crew is full');return;}if(e.code===4002){setStatus('You\'re riding in another window');return;}setStatus('Lost the link, trying again');COOP.again=setTimeout(crewLine,COOP.wait);COOP.wait=Math.min(COOP.wait*2,20000);};}
 /* ---- what the server keeps, once there are two of you: the time, the weather, and the clock the radios go by (worker/index.js). COOP.srv {H, at: hours, and when that was, w: the weather,
    off: how far your clock is from its, rt: how quick the answer was that says so} */
 function srvHear(m){const S=COOP.srv||(COOP.srv={H:null,at:0,w:null,off:0,rt:1e9,ask:0,sl:'',last:null}),now=performance.now();
   if(m.po!==undefined){const rt=now-m.po;if(rt>=0&&(rt<S.rt||now-(S.good||0)>3e5)){S.rt=rt;S.good=now;S.off=m.now+rt/2-Date.now();}return true;}
+  if(typeof m.k==='string'){srvCarsHear(m);return true;}
   if(m.c&&isFinite(m.c.H)){/* it was sent a moment ago */const ago=S.rt<1e9?clamp(Date.now()+S.off-m.c.now,0,3000):50;S.H=+m.c.H;S.at=now-ago;S.w=Array.isArray(m.c.w)?m.c.w.map(Number):null;return true;}return false;}
 function srvTick(dt){const S=COOP.srv;if(!S||!COOP.ws||COOP.ws.readyState!==1)return false;const now=performance.now();if(now-S.ask>(S.n>4?60000:1500)){S.ask=now;S.n=(S.n||0)+1;COOP.ws.send(JSON.stringify({pi:Math.round(now)}));}
   if(!COOP.peers.size||S.H===null){S.last=null;S.sl='';return false;}
@@ -106,7 +107,7 @@ function myState(){
   s.DM=DMR.out?DMR.out():null;   /* on a ride at Festamar: dmpark.js */
   s.TK=tkOut();   /* in a kayak: ttkayak.js */
   s.PN=petNameState();   /* names given to animals: pets.js */
-  s.k=trafficList();/* the far end of the traffic goes first, if there's a lot to say */if(s.k&&s.k.length>2){let n=JSON.stringify(s).length;n+=2-JSON.stringify(s.k).length;let q=trafficPack(s.k);const mx=COOP.link&&COOP.link.max||930;if(n+q.length>mx)q=q.slice(0,8+13*Math.max(1,Math.floor((mx-8-n)/13)));s.k=q;}return s;
+  if(srvCars())s.XU=roadExtras();s.k=trafficList();/* the far end of the traffic goes first, if there's a lot to say */if(s.k&&s.k.length>2){let n=JSON.stringify(s).length;n+=2-JSON.stringify(s.k).length;let q=trafficPack(s.k);const mx=COOP.link&&COOP.link.max||930;if(n+q.length>mx)q=q.slice(0,8+13*Math.max(1,Math.floor((mx-8-n)/13)));s.k=q;}return s;
 }
 /* the list in as few letters as it'll go, thirteen to a car, so that there's room for all of them. Half the road used to be left out, and which half changed every time */
 function trafficPack(k){const y0=Math.round(P.pos.y);let q=c3(k[0]+200000)+c3(k[1]+200000)+c2(y0+1000);for(let i=2;i<k.length;i+=6)q+=c2(k[i])+c3(((k[0]*10+k[i+1])%TRPM+TRPM)%TRPM)+c2((k[i+2]/10-y0+200)*20)+c3(((k[1]*10+k[i+3])%TRPM+TRPM)%TRPM)+c2((k[i+4]/100+6.3)*600)+c1(k[i+5]/5);return q;}
@@ -115,24 +116,32 @@ const TRPM=753571,trafficNear=(v,o)=>{let d=(v-o*10)%TRPM;if(d>TRPM/2)d-=TRPM;if
 function trafficOpen(q){if(q.length<8||q.length>8+13*45)return null;const o=[d3(q,0)-200000,d3(q,3)-200000],y0=d2(q,6)-1000;for(let i=8;i+13<=q.length;i+=13)o.push(d2(q,i),trafficNear(d3(q,i+2),o[0]),Math.round((d2(q,i+5)/20-200+y0)*10),trafficNear(d3(q,i+7),o[1]),Math.round((d2(q,i+10)/600-6.3)*100),d1(q,i+12)*5);return o.some(v=>!isFinite(v))?null:o;}
 /* the keeper tells the others where the nearby vehicles are: [ox,oz, then index,dx,y,dz,yaw,speed ...]. Fewer of them on a shift in Yunhai, so that the whole message stays under a thousand */
 function trafficList(){
-  if(clockKeeper())return null;const near=[...COOP.peers.values()].filter(s=>awake(s)&&Math.hypot(s.x-P.pos.x,s.z-P.pos.z)<950);if(!near.length)return null;
+  if(srvCars()||clockKeeper())return null;const near=[...COOP.peers.values()].filter(s=>awake(s)&&Math.hypot(s.x-P.pos.x,s.z-P.pos.z)<950);if(!near.length)return null;
   const ox=Math.round(P.pos.x),oz=Math.round(P.pos.z),l=[];
   traffic.forEach((v,i)=>{if(!v.on)return;const m=v.mesh.position;let d=Math.hypot(m.x-ox,m.z-oz);for(const s of near)d=Math.min(d,Math.hypot(m.x-s.x,m.z-s.z));if(d<620)l.push([d,i,v,m]);});
   l.sort((a,b)=>a[0]-b[0]);const out=[ox,oz];for(const[,i,v,m]of l.slice(0,SHF.on&&ox>56000?14:44)){let a=v.yaw%6.28319;out.push(i+(+v.nv||0)*64,Math.round((m.x-ox)*10),Math.round(m.y*10),Math.round((m.z-oz)*10),Math.round(a*100),Math.round(v.speed*10));}
   return out;
 }
 /* near the keeper, their traffic replaces yours, so you both see the same lorry */
+/* or, once there are two of you near each other, the server drives them for all of you, and nobody's pause or bad line is felt by anybody else (worker/index.js): COOP.sc={cars, raw, g: which lot, at} */
+const srvCars=()=>COOP.sc&&performance.now()-COOP.sc.at<2500?COOP.sc:null;
+function srvCarsHear(m){if(!m.k){COOP.sc=null;COOP.folAt=0;return;}const c=trafficOpen(m.k);if(!c)return;const o=COOP.sc;COOP.sc={cars:c,x:typeof m.x==='string'?m.x:'',raw:m,g:m.g,at:performance.now(),x0:bodyX(),z0:bodyZ()};if(o&&o.g!==m.g)COOP.lot=true;}
+/* who the server can't know about for itself: the police behind you, the breakdown lorry, and people crossing [x,y,z,speed,yaw,half length,half width] */
+function roadExtras(){const l=roadUsers().filter(u=>!u.me&&!u.mate).slice(0,8).map(u=>[u.x,u.y,u.z,u.v,Math.atan2(-u.fx,-u.fz),u.hl||0,u.hw||0].map(v=>Math.round(v*100)/100));return l.length?l:null;}
 function followTraffic(){
-  const k=clockKeeper(),d=k?Math.hypot(k.x-bodyX(),k.z-bodyZ()):1e9,on=!!(k&&k.cars&&k.cars.length>2&&d<(COOP.follow?880:640));
+  const sv=srvCars(),k=sv?{cars:sv.cars,raw:sv.raw,x:bodyX(),z:bodyZ()}:clockKeeper(),d=k?Math.hypot(k.x-bodyX(),k.z-bodyZ()):1e9,on=!!(k&&k.cars&&(sv||k.cars.length>2)&&d<(COOP.follow?880:640));
   /* one message without them, or late, is no reason to swap the whole road */if(on)COOP.folAt=performance.now();else if(COOP.follow&&d<880&&performance.now()-(COOP.folAt||0)<3000)return true;
   if(!on){if(COOP.follow){COOP.follow=null;/* the cars stay where they are, and drive on for you */let n=0;for(const v of traffic){const was=v.net;v.net=null;if(v.on&&was)adoptCar(v)?n++:despawn(v);}/* and if there's hardly anybody, fill the street, but not from right in front of you */if(n<6)trafficFill=2;}return false;}
+  if(COOP.lot){/* somebody else's lot of cars now: these are yours for as long as you can see them */COOP.lot=false;COOP.follow=null;for(const v of traffic)if(v.net){v.net=null;if(v.on&&!adoptCar(v))despawn(v);}}
   if(COOP.follow!==k.raw){const first=!COOP.follow;COOP.follow=k.raw;const c=k.cars,ox=num(c[0],WW.x0-2000,WW.x1+2000,0),oz=num(c[1],FAR_Z-2000,WW.z1+2000,0),seen=new Set();
     const T=performance.now();/* yours that you can see stay for a while: nothing goes out like a light */if(first)for(const v of traffic)if(v.on){v.own=T+15000;}
-    for(let q=2;q+5<c.length;q+=6){const v=traffic[c[q]&63];if(!v)continue;const n={x:ox+num(c[q+1],-2e4,2e4,0)/10,y:num(c[q+2],-500,FAR_Y*10,0)/10,z:oz+num(c[q+3],-2e4,2e4,0)/10,yaw:num(c[q+4],-700,700,0)/100,v:num(c[q+5],0,800,0)/10};
+    for(let q=2;q+5<c.length;q+=6){const v=traffic[c[q]&63];if(!v)continue;const n={x:ox+num(c[q+1],-2e4,2e4,0)/10,y:num(c[q+2],-500,FAR_Y*10,0)/10,z:oz+num(c[q+3],-2e4,2e4,0)/10,yaw:num(c[q+4],-700,700,0)/100,v:num(c[q+5],0,800,0)/10,sg:sv?sv.x[(q-2)/6]==='l'?1:sv.x[(q-2)/6]==='r'?-1:0:undefined};
       const far=Math.hypot(n.x-bodyX(),n.z-bodyZ());
       if(v.on&&!v.net){const m=v.mesh.position,gap=Math.hypot(m.x-n.x,m.z-n.z);/* the very same car, near enough: slide over to theirs */if(gap<40)v.own=0;else if(v.own>T&&Math.hypot(m.x-bodyX(),m.z-bodyZ())<230){seen.add(v);continue;}else if(Math.hypot(m.x-bodyX(),m.z-bodyZ())<230&&!carBehind(m))continue;}
       /* one you haven't got yet doesn't turn up under your wheels: it joins in when it's further off, or when you're not looking, or once it's plain it's going to stay there */
       if(!v.on&&far<(P.foot?45:P.v>3?130:60)&&!carBehind(n)){if(!v.jw||T-v.jw>9000)v.jw=T;if(T-v.jw<3500||far<6)continue;}v.jw=0;
+      /* the line was bad for a moment and it's got a long way on: in front of your eyes it carries on from where it is, and changes over once you're not looking */
+      if(v.on&&v.net&&T-(COOP.backAt||-9e9)>3000){const m=v.mesh.position;if(Math.hypot(m.x-n.x,m.z-n.z)>40&&Math.hypot(m.x-bodyX(),m.z-bodyZ())<230&&!carBehind(m)){v.net=null;if(adoptCar(v)){v.own=T+15000;seen.add(v);continue;}}}
       seen.add(v);v.nv=c[q]>>6;if(!v.on||!v.net){if(v.on&&Math.hypot(v.mesh.position.x-n.x,v.mesh.position.z-n.z)<40){v.net=n;v.netAt=T;v.speed=n.v;v.call=v.ask=null;continue;}v.call=v.ask=null;v.on=true;v.mesh.visible=true;v.mesh.position.set(n.x,n.y,n.z);v.yaw=n.yaw;v.mesh.rotation.set(0,n.yaw,0);v.near=false;v.pb=false;v.trYaw=null;}v.net=n;v.netAt=performance.now();v.speed=n.v;}
     /* one that's dropped off the end of a long list drives on by itself for a bit: it's usually back in the next one */const now=performance.now();for(const v of traffic){if(!seen.has(v)&&v.on&&(!v.net||now-(v.netAt||0)>900)){const m=v.mesh.position,d=Math.hypot(m.x-bodyX(),m.z-bodyZ());if(d<230&&!carBehind(m)&&(!v.net||(v.net=null,adoptCar(v)&&(v.own=now+15000))))continue;v.net=null;despawn(v);}}}
   return true;
@@ -166,7 +175,7 @@ const mateNear=(x,z,r)=>{for(const m of COOP.mates.values())if(Math.hypot(m.x-x,
 function roadUsers(){const a=[{x:bodyX(),z:bodyZ(),y:P.foot?(FT.y??P.pos.y):P.pos.y,v:P.foot?0:P.v,fx:-Math.sin(P.yaw),fz:-Math.cos(P.yaw),ind:P.foot?0:W.ind,me:true}];
   if(POL.car){const c=POL.car;a.push({x:c.x,z:c.z,y:c.y,v:c.v||0,fx:-Math.sin(c.yaw),fz:-Math.cos(c.yaw),ind:0,hw:POLV[POLN[c.k||0]].wid/2+.03,hl:POLV[POLN[c.k||0]].len/2+.05});}
   if(RES.car){const c=RES.car;a.push({x:c.x,z:c.z,y:c.y,v:c.v||0,fx:-Math.sin(c.yaw),fz:-Math.cos(c.yaw),ind:0,hw:1.15,hl:4});if(c.out)a.push({x:c.ox,z:c.oz,y:c.y,v:0,fx:0,fz:1,ind:0,hl:.4});}
-  for(const m of COOP.mates.values()){const s=m.s;a.push(s.foot?{x:m.fx,z:m.fz,y:m.fy,v:0,fx:0,fz:0}:{x:m.x,z:m.z,y:m.y,v:s.v,fx:-Math.sin(m.yaw),fz:-Math.cos(m.yaw),ind:s.ind});}
+  for(const m of COOP.mates.values()){const s=m.s;a.push(s.foot?{mate:true,x:m.fx,z:m.fz,y:m.fy,v:0,fx:0,fz:0}:{mate:true,x:m.x,z:m.z,y:m.y,v:s.v,fx:-Math.sin(m.yaw),fz:-Math.cos(m.yaw),ind:s.ind});}
   for(const w of XERS)if(w.on)a.push({x:w.x,z:w.z,y:w.y,v:0,fx:0,fz:0,ind:0});   /* somebody crossing: people.js */
   return a;}
 
@@ -268,7 +277,7 @@ function updateCoop(dt,live){
   if(!COOP.link&&!COOP.peers.size)return;
   const now=performance.now();
   /* back from a pause or another tab: whoever carried on keeps the clock */
-  if(paused||now-(COOP.frame||now)>3500)COOP.away=true;else if(COOP.away){COOP.away=false;if(COOP.peers.size)COOP.t0=Date.now();}COOP.frame=now;
+  if(paused||now-(COOP.frame||now)>3500)COOP.away=true;else if(COOP.away){COOP.away=false;COOP.backAt=now;if(COOP.peers.size)COOP.t0=Date.now();}COOP.frame=now;
   if(COOP.link&&COOP.name&&now-COOP.sent>(COOP.peers.size?50:COOP.link.idle||50)&&started){COOP.sent=now;COOP.link.send(myState());}
   updateMates(dt,live);updateRide();
   if(live&&now-(COOP.sorted||0)>700){COOP.sorted=now;sortOut();}

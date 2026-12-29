@@ -209,13 +209,19 @@ function updateTraffic(dt,live){
     if(v.on&&Math.hypot(v.mesh.position.x-px,v.mesh.position.z-pz)>T_FAR)despawn(v);v.net=null;
     if(!v.on&&v.n<cap&&spawned<(trafficFill?TRAFFIC_N:2)){if(!trafficFill&&v.idle>0){v.idle--;continue;}if(spawnOne(v,trafficFill===2?210:trafficFill?40:280,px,pz))spawned++;else v.idle=20;}}   /* nowhere for one of those round here: don't ask every frame */
   if(!net&&trafficFill&&nearEdges.length)trafficFill=false;
+  driveTraffic(dt,live,users,px,pz,now,net);
+}
+/* how far a car is from anybody who'd see it. The server (worker/, made from this file by tools/traffic/build.py) has a way of its own, as it has several riders to mind */
+const carFar=(mp,px,pz)=>Math.max(Math.abs(mp.x-px),Math.abs(mp.z-pz));
+/* everybody on the road moves on by dt */
+function driveTraffic(dt,live,users,px,pz,now,net){
   const pfx=-Math.sin(P.foot?FT.yaw:P.yaw),pfz=-Math.cos(P.foot?FT.yaw:P.yaw),py=P.foot?(FT.y??P.pos.y):P.pos.y;
   _nO=0;for(const v of traffic)if(v.on){_O[_nO]=v;_X[_nO]=v.mesh.position.x;_Z[_nO++]=v.mesh.position.z;boxesOf(v);v.nd=null;if(!v.net&&v.e){v.nd=v.dir>0?v.e.b:v.e.a;v.toN=left_(v);if(v.call&&v.call.st)v.nd=null;}}
   if(!net)callsTick(users,px,pz,now);
   for(const v of traffic){if(!v.on)continue;const mp=v.mesh.position;
     if(v.net){netCar(v,dt);v.pb=false;v.rx=undefined;}else if(v.call&&callDrive(v,dt,users)){/* js/callers.js */}else{
     if(!v.next&&!v.nx2)planNext(v);wheelsOf(v);
-    const far_=Math.max(Math.abs(mp.x-px),Math.abs(mp.z-pz)),ev=far_<45?1:far_<170?2:4,tdt=dt*ev,think=v.tg===undefined||(v.n+_tfr)%ev===0;   /* somebody further off thinks every other frame, or every fourth, and drives on in between */
+    const far_=carFar(mp,px,pz),ev=far_<45?1:far_<170?2:4,tdt=dt*ev,think=v.tg===undefined||(v.n+_tfr)%ev===0;   /* somebody further off thinks every other frame, or every fourth, and drives on in between */
     if(think)wayPt(v,0,_q);const fx=think?_q.tx:-Math.sin(v.yaw),fz=think?_q.tz:-Math.cos(v.yaw),lx=fz,lz=-fx,lim=_q.lim/3.6;   /* l: to the left */
     const cls=v.e.r.cls,toEnd=left_(v),into=v.e.len-toEnd,node=v.dir>0?v.e.b:v.e.a,wide=(LANES[cls]||[]).length>1,grip=v.truck?1.9:3.2;
     let target=v.tg||0;
@@ -275,7 +281,7 @@ function updateTraffic(dt,live){
     v.tg=target=Math.max(0,target);}
     v.speed+=clamp(target-v.speed,-12*dt,(v.truck?2:3)*dt);
     if(v.speed<.5)v.stuck=(v.stuck||0)+dt;else v.stuck=0;
-    if(v.stuck>25&&Math.hypot(mp.x-px,mp.z-pz)>150&&!node.sig){despawn(v);continue;}
+    if(v.stuck>25&&far_>150&&!node.sig){despawn(v);continue;}
     /* move along, onto the next road at the end */
     let step=v.speed*dt,guard=0;{const n=v.next&&v.next.j;if(n&&n.c&&toEnd<n.a)step*=n.k;else if(v.jp&&v.jp.c&&into<v.jp.b)step*=v.jp.k;}
     while(step>0&&guard++<4){const left=left_(v);

@@ -11,6 +11,7 @@
    A country with an entry in HALLINFO has its own visitlike-this.last by itself, dressed in the colours of its flag until it gets a line in LTVISIT.
    Radio stations come from STATION_SETS, shops from SHOPFRONT and STOCK, bikes from FLEET, homes from HOMES, jobs from JOBS_: new ones just appear. */
 const LTNEWS=[
+  ['29 December','Everybody\'s traffic is the same traffic','When you ride together the cars belong to the road now, and not to whoever turned up first. Your mate can stop for tea, lose the line or ride off over the hill, and the lorry you were both behind carries on as if nothing had happened.'],
   ['29 December','Everybody\'s watch says the same',"When two or more of you ride together, the time, the weather and the radio are kept in one place now, and not by whoever turned up first. Cars stay on the road if one of you stops for a cup of tea, and nobody stands about in places they left an hour ago."],
   ['28 December','A front room for the desktop app',"The app for Windows fetches the whole game before you set off now, sounds and all, and keeps it, so there's no waiting on the road. While it's at it there's this page, some help, and Rummage to look things up in."],
   ['28 December','Pictures, everywhere',"There are three frames on a wall in every home, or near enough, and they take a photo from your album or a picture of your own. So does anything else that's hanging in there. Stand in front of it, look at it, E. Whoever you ride with sees them too."],

@@ -2,6 +2,9 @@
    One Crew object per crew name. It keeps nothing: each rider sends their own state, everyone else in the crew gets it.
    The World object holds the Everyone chat, and the slips handed in at the town halls (js/hallwork.js), at /hall. */
 import { DurableObject } from 'cloudflare:workers';
+import { openRoads, makeCars } from './cars.js';
+import roads from './roads.bin';
+let ROADS = null;
 const MAX_RIDERS = 8, MAX_MSG = 8000;
 const strong = /\b(?:(?:mother)?fuck\w*|cunt\w*|nigg\w*|fagg?ot\w*|retard\w*|pakis?|spastic\w*|tranny\w*|kike\w*|rap(?:e|es|ed|ists?))\b/gi, links = /(?:https?:\/\/|www\.)\S+|\b[\w-]+\.(?:com|net|org|io|co|uk|gg|xyz|ru|dev|app|me|tv|link|site|shop)\b\S*/gi;
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -29,6 +32,55 @@ export default {
   }
 };
 
+/* The traffic, once two of a crew are near each other: worker/cars.js, which is the game's own driving. Nobody's own game has a say in it, so when somebody pauses, or drops
+   out, or rides off, it goes on as it was for everybody else. A lot is {id, C: the cars, in: the riders who have it}. Two lots never mix: riders far apart have one each.
+   It only moves on when somebody says something, which is twenty times a second each, so there's no clock running and an empty road costs nothing.
+     out  {k: the cars as js/coop.js packs them, x: which way each is indicating, g: which lot}, and {k: ''} when they're yours to drive again */
+const NEAR = 950, FAR = 1350, num = (v, a, b, d) => { v = +v; return isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
+class Traffic {
+  constructor(crew) { this.crew = crew; this.R = new Map(); this.lots = []; this.n = 0; this.t = 0; this.sent = 0; this.sorted = 0; this.off = false; }
+  hear(i, ws, s, t) {
+    const b = s.p; if (!Array.isArray(b)) return; let r = this.R.get(i); if (!r) this.R.set(i, r = { i, lot: null, far: 0 });
+    const n = (k, d) => num(b[k], -2e5, 2e5, d); r.ws = ws; r.at = t; r.pz = !!s.z; r.foot = !!b[8]; r.inside = !!b[14]; r.bx = n(0, 0); r.by = n(1, 0); r.bz = n(2, 0); r.yaw = n(3, 0); r.v = num(b[7], -3, 80, 0); r.ind = s.y === 1 || s.y === -1 ? s.y : 0;
+    r.x = r.foot ? n(9, r.bx) : r.bx; r.y = r.foot ? n(10, r.by) : r.by; r.z = r.foot ? n(11, r.bz) : r.bz; r.fy = n(12, 0);
+    /* on the ferry it's where they are on the boat: nowhere near a road, or each other */if (s.f === 0 || s.f === 1 || s.ff === 0 || s.ff === 1) { r.x = r.bx = 1e7 * (1 + (r.sea = r.sea || ++this.n)); }
+    if (typeof s.k === 'string' && s.k.length > 20) { r.k = s.k; r.kt = t; } r.X = Array.isArray(s.XU) ? s.XU.slice(0, 8) : null;
+    this.tick(t);
+  }
+  gone(i) { const r = this.R.get(i); if (r && r.lot) r.lot.in.delete(r); this.R.delete(i); }
+  give(r, m) { try { r.ws.send(JSON.stringify(m)); } catch { } }
+  join(r, L) { r.lot = L; r.far = 0; L.in.add(r); }
+  leave(r) { if (!r.lot) return; r.lot.in.delete(r); r.lot = null; r.no = Date.now(); this.give(r, { k: '' }); }
+  sort(t) {
+    const up = [...this.R.values()].filter(r => t - r.at < 4000 && !r.pz), D = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+    for (const r of this.R.values()) if (r.lot) {   /* away with the tablet for ten minutes, or gone off over the hill */
+      if (t - r.at > 600000) { this.leave(r); continue; }
+      if (r.lot.in.size > 1 && ![...r.lot.in].some(q => q !== r && D(q, r) < FAR)) { r.far = r.far || t; if (t - r.far > 5000) this.leave(r); } else r.far = 0; }
+    for (const r of up) if (!r.lot) { const m = up.find(q => q !== r && q.lot && D(q, r) < NEAR); if (m) { this.join(r, m.lot); continue; }
+      const o = up.find(q => q !== r && !q.lot && D(q, r) < NEAR); if (!o) { r.wait = 0; continue; }
+      /* a moment, for whoever's been driving them to say where they are */const seed = [r, o].find(q => q.k && t - q.kt < 1500); r.wait = r.wait || t; if (!seed && t - r.wait < 2500) continue;
+      const L = { id: ++this.n % 90, C: makeCars(ROADS || (ROADS = openRoads(roads)), () => this.crew.H === null ? t / 1000 : this.crew.hour(Date.now()) * 40), in: new Set(), few: 0 }; this.lots.push(L); if (seed) L.C.seed(seed.k); this.join(r, L); this.join(o, L); }
+    /* two lots that have come together: the fewer join the more */
+    for (const r of up) if (r.lot) { const m = up.find(q => q.lot && q.lot !== r.lot && q.lot.in.size >= r.lot.in.size && D(q, r) < NEAR); if (m) { const L = r.lot; for (const q of [...L.in]) { L.in.delete(q); this.join(q, m.lot); } } }
+    /* one left by themselves: they keep it a while, as the other's likely to be straight back */
+    this.lots = this.lots.filter(L => { if (L.in.size > 1) { L.few = 0; return true; } if (!L.in.size) return false; L.few = L.few || t; if (t - L.few < 20000) return true; for (const r of [...L.in]) this.leave(r); return false; });
+  }
+  tick(t) {
+    if (this.off) return;
+    try {
+      if (t - this.sorted > 500) { this.sorted = t; this.sort(t); }
+      if (!this.lots.length) { this.t = t; return; } if (t - this.t < 50) return;
+      const dt = Math.min(1, (t - this.t) / 1000), say = t - this.sent > 95; this.t = t; if (say) this.sent = t;
+      for (const L of this.lots) { const riders = [...L.in], users = [];
+        for (const r of this.R.values()) { if (t - r.at > 4000 && !r.pz) continue; if (!r.inside) users.push({ x: r.x, y: r.y, z: r.z, v: r.foot || r.pz ? 0 : r.v, fx: -Math.sin(r.foot ? r.fy : r.yaw), fz: -Math.cos(r.foot ? r.fy : r.yaw), ind: r.foot ? 0 : r.ind, me: true });
+          if (r.foot) users.push({ x: r.bx, y: r.by, z: r.bz, v: 0, fx: -Math.sin(r.yaw), fz: -Math.cos(r.yaw), ind: 0, hl: 1.1, hw: .45 });
+          if (r.X && !r.pz) for (const q of r.X) if (Array.isArray(q)) { const [x, y, z, v, a, hl, hw] = q.map(w => num(w, -2e5, 2e5, 0)); users.push({ x, y, z, v, fx: -Math.sin(a), fz: -Math.cos(a), ind: 0, hl: hl > 0 ? Math.min(hl, 8) : undefined, hw: hw > 0 ? Math.min(hw, 2) : undefined }); } }
+        for (let left = dt; left > .001; left -= .05) { const d = Math.min(.05, left); for (const u of users) if (left < dt) { u.x += u.fx * u.v * d; u.z += u.fz * u.v * d; } L.C.step(d, riders, users); }
+        if (say) for (const r of riders) if (t - r.at < 4000) this.give(r, { ...L.C.list(r), g: L.id }); }
+    } catch (e) { console.error('traffic', e && e.stack); this.off = true; for (const r of this.R.values()) this.leave(r); this.lots = []; }   /* then the riders drive them, as they used to */
+  }
+}
+
 /* A crew: who's in it, and the things everybody has to agree on. Riders still say where they are and it's passed on, but the time of day, the weather and the clock on the
    wall are the server's as soon as there are two of them riding. Up to then it's whatever the one rider says, so it stops when they do.
      in   a rider's state (js/coop.js), {pi: anything} to ask the time, {sk: hours} when somebody's slept or had their bike mended
@@ -37,7 +89,7 @@ export default {
    Kept in memory only. If it's put to sleep it starts again from whoever speaks first, and that's them all agreed anyway. */
 const RATE = .025 / 1000;
 export class Crew extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.live = new Map(); this.H = null; this.at = 0; this.w = null; this.said = 0; }
+  constructor(ctx, env) { super(ctx, env); this.live = new Map(); this.H = null; this.at = 0; this.w = null; this.said = 0; this.cars = new Traffic(this); }
   who(ws) { try { return ws.deserializeAttachment() || {}; } catch { return {}; } }
   all() { return this.ctx.getWebSockets().filter(w => this.who(w).i && w.readyState === 1); }
   async fetch(req) {
@@ -71,11 +123,12 @@ export class Crew extends DurableObject {
       if (!this.w || t > this.until) { const wet = this.w && this.w[1] < 1, u = wet ? 1 : Math.random(), st = Math.random() < .17 ? 1 : 0; this.w = [t % 1e9, u, st, .6 + .36 * Math.random()]; this.until = t + (u < 1 ? st ? 175 : 120 : 200) * (700 + 600 * Math.random()); news = true; }
       if (news) this.tell(t);
     }
+    this.cars.hear(i, ws, s, t);
     this.pass(ws, JSON.stringify({ i, s }));
     /* a line nobody's said a word on for ten minutes */if (!this.swept || t - this.swept > 60000) { this.swept = t; const L = this.last || (this.last = new Map()); for (const q of this.all()) { const k = this.who(q).i; if (!L.has(k)) L.set(k, t); else if (t - L.get(k) > 600000) this.drop(q, 4003, 'quiet'); } }
     (this.last || (this.last = new Map())).set(i, t);
   }
-  drop(ws, code, why) { const { i } = this.who(ws); ws.serializeAttachment({}); this.live.delete(i); if (this.last) this.last.delete(i); if (i) this.pass(ws, JSON.stringify({ l: i })); try { ws.close(code, why); } catch { } }
+  drop(ws, code, why) { const { i } = this.who(ws); ws.serializeAttachment({}); this.live.delete(i); this.cars.gone(i); if (this.last) this.last.delete(i); if (i) this.pass(ws, JSON.stringify({ l: i })); try { ws.close(code, why); } catch { } }
   webSocketClose(ws) { this.drop(ws, 1000, ''); }
   webSocketError(ws) { this.drop(ws, 1011, ''); }
 }

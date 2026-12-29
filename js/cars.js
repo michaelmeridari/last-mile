@@ -60,7 +60,7 @@ function carLamp(tail,br,g){const k=(tail?'t':'h')+br+g;let m=_lampM[k];if(m)ret
     s.fragmentShader='uniform float uT,uG,uB,uW;varying vec2 vLk;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vLk.x>.5)diffuseColor.rgb=uG*vLk.y<0.&&fract(uT*1.45)<.55?vec3(1.,.58,.08):vec3(.36,.18,.045);else diffuseColor.rgb=diffuseColor.rgb*uB+uW;');};m.customProgramCacheKey=()=>'carlamp';return m;}
 /* a mate's copy has only its speed and its steering to go by, and that is enough. v.ac: how hard it's slowing or gathering speed */
 function lampsOf(v,dt){const s=v.speed||0;
-  if(v.net){v.nt=(v.nt||0)+dt;if(v.nw!==v.net){if(v.nt>.02)v.ac=(s-(v.ps??s))/Math.max(.05,v.nt);v.nw=v.net;v.nt=0;v.ps=s;}v.sig=Math.abs(v.st||0)>(v.sig?.05:.13)&&s>.5?Math.sign(v.st):0;}
+  if(v.net){v.nt=(v.nt||0)+dt;if(v.nw!==v.net){if(v.nt>.02)v.ac=(s-(v.ps??s))/Math.max(.05,v.nt);v.nw=v.net;v.nt=0;v.ps=s;}v.sig=v.net.sg!==undefined?v.net.sg:Math.abs(v.st||0)>(v.sig?.05:.13)&&s>.5?Math.sign(v.st):0;}
   else{v.ac=lerp(v.ac||0,(s-(v.ps??s))/Math.max(.005,dt),Math.min(1,dt*7));v.ps=s;}
   v.brk=s<.25||v.ac<(v.brk?-.25:-1)?1:0;const k=v.brk*3+(v.sig||0)+1;if(v.lA!==v.axles){v.lA=v.axles;v.lk=-1;v.lm=[];v.mesh.traverse(o=>{const m=o.material,q=m&&(m.lampK||(m===headM?1:m===tailM?2:0));if(q)v.lm.push([o,q]);});}
   if(v.lk!==k){v.lk=k;for(const[o,q]of v.lm)o.material=carLamp(q===2,q===2?v.brk:0,v.sig||0);}}
