@@ -384,8 +384,8 @@ function*alpItems(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=
   stillWood(x0,z0,out);farmWood(x0,z0,out);      /* nvhomes.js, am/alpfarm.js */
   return out;}
 function*natureSteps(ti,tj){
-  {const L=LANDX.length&&landX(ti*TILE+9,tj*TILE+9);if(L){const q=L.items?L.items(ti,tj):[];return q&&q.next?yield*q:q;}}
-  if(tj*TILE<NV_Z)return yield*alpItems(ti,tj);
+  {const L=LANDX.length&&landX(ti*TILE+9,tj*TILE+9);if(L){const q=L.items?L.items(ti,tj):[],l=q&&q.next?yield*q:q;return yield*notHung(l,ti,tj,q=>L.edge&&L.edge(q.x,q.z)<33,L.k==='altanuur'?1:2);}}
+  if(tj*TILE<NV_Z)return yield*notHung(yield*alpItems(ti,tj),ti,tj,q=>nvEdge(q.x,q.z)<33,2);
   const rand=mulberry(ti*92821+tj*68917+7),x0=ti*TILE,z0=tj*TILE,out=[];
   const tryAt=(x,z,kind,size,margin)=>{
     const rot=rand()*6.28,k=.8+rand()*.45,v=Math.floor(rand()*3),tint=rand()*2-1;
@@ -464,7 +464,7 @@ for(const p of PLACES){if(p.land&&LANDS[p.land].ownSigns)continue;
       /* sign on the left verge, facing traffic coming into town */
       const inward=db<da?1:-1,tx=b.tx*inward,tz=b.tz*inward,lx=tz,lz=-tx,off=r.half+2.5,x=b.x+lx*off,z=b.z+lz*off;
       const t=signBoard(p.name.toUpperCase(),p.land?'#ffffff':'#1b1230',p.land?'#7a2434':'#f3f3f3',p.name.length*.42+1.2,.9,1.6,[-(p.name.length*.21+.4),p.name.length*.21+.4]);
-      t.position.set(x,groundH(x,z),z);t.rotation.y=Math.atan2(-tx,-tz);scene.add(t);addCirc(x,z,.2);}}
+      const yw=Math.atan2(-tx,-tz),W_=p.name.length*.42+1.2;t.position.set(x,Math.max(signY(x,z,yw,W_,1.6),signY(x,z,yw+Math.PI,W_,1.6)),z);t.rotation.y=yw;scene.add(t);addCirc(x,z,.2);}}
 }
 /* tiles cull as a whole, since the instanced meshes inside them don't */
 const _frus=new THREE.Frustum(),_pm=new THREE.Matrix4(),_tb=new THREE.Box3();

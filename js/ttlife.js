@@ -109,7 +109,7 @@ const YUHOUSE_=[
   ['yutea','Second Steeping','teahouse',0,0,90,[-2.3,2.3,-3.8,1.2],12,10,[-9.5,10]],
   ['yucliff','The Held Breath','cliffhouse',0,0,318.6,[8.2,12.0,-8.8,-3.0],12,10,[8,-13],1],
   ['yuboat','The Heron\'s Lodger','boathouse',0,0,270,[-11.4,-7.4,-8.2,-2.6],11,12,[-10,-13],1],
-  ['yuinn','The Unhurried Crane','hotel',0,2,180,null,26,18,[0,30]]];
+  ['yuinn','The Unhurried Crane','hotel',0,2,180,null,26,18,[-20,27]]];
 function yuLifePlots(){for(const[k,name,at,dx,dz,deg,shed,hw,hd,f,rear]of YUHOUSE_){const S=YUSITES[at],a=deg*Math.PI/180,ox=Math.sin(a),oz=Math.cos(a),s=DMHOUSE[k]={k,name,x:S.x+dx,z:S.z+dz,ox,oz,rx:oz,rz:-ox,y:S.y+.02,shed,hw,hd,levels:[],dm:true,yu:true,by:rear?Math.atan2(ox,oz):undefined,front:{x:0,z:0}};
     s.front.x=s.x+f[0]*s.rx+f[1]*s.ox;s.front.z=s.z+f[0]*s.rz+f[1]*s.oz;
     SHELL_REQ.push({x:s.x,z:s.z,ox,oz,y:s.y,type:'home',home:k,name,drv:4});YARDS.push({x:s.x,z:s.z,r:Math.max(hw,hd)+2,home:1},{x:s.front.x,z:s.front.z,r:7,home:1});plotTake(s.x,s.z,Math.max(hw,hd)+1);}}

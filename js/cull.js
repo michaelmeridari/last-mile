@@ -10,14 +10,16 @@ const SEE={k:0,x:0,y:0,z:0,far:1e9,sh:false,off:/[?&]nocull/.test(location.searc
  P.intersectsObject=function(o){const g=o.geometry;if(o._tw){/* somebody's far ones (seeView): only ever in your own view, and never in a shadow */const v=o._tw._vw;return SEE.main&&!SEE.sun&&v!==undefined&&v.f===SEE.n&&o.count>0;}
    if(o.isInstancedMesh&&o._fc===false){const b=seeMany(o);if(!b)return true;if(!b.n)return false;S.center.copy(b.c);S.radius=b.r;S.applyMatrix4(o.matrixWorld);
      if(SEE.k){const c=S.center,d=Math.hypot(c.x-SEE.x,c.y-SEE.y,c.z-SEE.z)-S.radius;if(d>0&&b.one<d*SEE.k)return false;}if(!this.intersectsSphere(S))return false;if(SEE.k&&b.r>45){if(SEE.sun){if(b.r>95&&b.n>=20)seeNear(o,b);}else if(SEE.main&&b.n>=12)return seeView(o,b);}
-     if(SEE.k&&(SEE.main||SEE.sun)&&!(o._vw&&o._vw.lent)){const c=S.center,d=Math.hypot(c.x-SEE.x,c.y-SEE.y,c.z-SEE.z)-S.radius,sc=(b.one-.3)/(g.boundingSphere?g.boundingSphere.radius:1);if(SEE.sun)seeLend(o,40,b.one-.3,SGLENT);else seeLend(o,d*.0022/SEE.k/Math.max(sc,.2),b.one-.3,GLENT);}return true;}
+     if(SEE.k&&(SEE.main||SEE.sun)&&!(o._vw&&o._vw.lent)){const c=S.center,d=Math.hypot(c.x-SEE.x,c.y-SEE.y,c.z-SEE.z)-S.radius,sc=(b.one-.3)/(g.boundingSphere?g.boundingSphere.radius:1);if(SEE.sun)seeLend(o,40,b.one-.3,SGLENT);else seeLend(o,d*seeZoom()/Math.max(sc,.2),b.one-.3,GLENT);}return true;}
    if(g.boundingSphere===null)g.computeBoundingSphere();S.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);
    if(SEE.k&&!o.isInstancedMesh){const c=S.center,r=S.radius,x=c.x-SEE.x,y=c.y-SEE.y,z=c.z-SEE.z,d2=x*x+y*y+z*z;if(r*r<d2*SEE.k*SEE.k)return false;if(r<120&&d2>(SEE.far+r)*(SEE.far+r)){const m=o.material;if((Array.isArray(m)?m[0]:m).fog!==false)return false;}
-     if(!this.intersectsSphere(S))return false;if(SEE.main&&!SEE.sun&&d2>r*r)seeLend(o,(Math.sqrt(d2)-r)*.0022/SEE.k,r,GLENT);return true;}
+     if(!this.intersectsSphere(S))return false;if(SEE.main&&!SEE.sun&&d2>r*r)seeLend(o,(Math.sqrt(d2)-r)*seeZoom(),r,GLENT);return true;}
    return this.intersectsSphere(S);};}
 /* a lot of the same thing in one go: three.js only knows how big one of them is, so they've all been told not to be left out (frustumCulled=false), and every one in the world was
    drawn, wherever you were looking. This finds out where they really are. Not if their shader moves them about, though (vertMain, the last number in worldFX's key): null, always drawn */
 Object.defineProperty(THREE.InstancedMesh.prototype,'frustumCulled',{configurable:true,get(){return true;},set(v){this._fc=v;}});
+/* how far off a thing counts as, for being left out or drawn roughly: nearer through a zoomed-in camera (it was the wrong way round, and whole woods went when you looked closer). Never further than it is */
+const seeZoom=()=>Math.min(1,SEE.k/.0022);
 const SEESTILL=new WeakMap();
 /* a vertMain as short as that can only be handing things on to the other shader */
 const seePlain=k=>{const q=/_(\d+)$/.exec(k);return/^fxyutowni/.test(k)||!!q&&+q[1]<=30;};
@@ -59,7 +61,7 @@ function seeView(o,b){let v=o._vw;if(v&&v.lent)return o.count>0;const g=o.geomet
   if(!same||v.redo||dy>v.turn||(v.x-SEE.x)**2+(v.z-SEE.z)**2+(v.y-SEE.y)**2>far*far||Math.abs(v.half-SEE.half)>.05){v.redo=false;_seC.copy(b.c).applyMatrix4(o.matrixWorld);v.go=Math.max(8,(Math.hypot(_seC.x-SEE.x,_seC.z-SEE.z)-b.r)*.06);
     if(!same&&v.ver!==undefined){if(SEE.n-v.at<7&&!o.userData.grove){if(++v.ch>5){v.ch=0;v.off=SEE.n+900;v.f=0;return true;}}else v.ch=0;v.at=SEE.n;}
     v.ver=ver;v.n0=n;v.A0=A;v.yaw=SEE.yaw;v.x=SEE.x;v.y=SEE.y;v.z=SEE.z;v.half=SEE.half;
-    const m=A.array,w=o.matrixWorld.elements,zm=.0022/SEE.k,mx=o.userData.max||1e9,pad=b.one+9,w9=v.lod?1:0,k=SEE.k,cone=v.half+v.turn+.08,all=cone>1.5,fx=Math.sin(v.yaw),fz=Math.cos(v.yaw),cc=Math.cos(cone),L=[[],[],[]],D1=v.D,D2=o._ch?1e9:v.D*3,H=o._ch||[[0,n]];
+    const m=A.array,w=o.matrixWorld.elements,zm=seeZoom(),mx=o.userData.max||1e9,pad=b.one+9,w9=v.lod?1:0,k=SEE.k,cone=v.half+v.turn+.08,all=cone>1.5,fx=Math.sin(v.yaw),fz=Math.cos(v.yaw),cc=Math.cos(cone),L=[[],[],[]],D1=v.D,D2=o._ch?1e9:v.D*3,H=o._ch||[[0,n]];
     for(const h_ of H){if(o._ch){/* a whole tile at once, if it's all behind you or all too far */const X=h_[2]-SEE.x,Z=h_[3]-SEE.z,h=Math.hypot(X,Z);if((h-380)*zm>mx||!all&&h>380+pad&&X*fx+Z*fz<h*cc-380-pad)continue;}
     for(let i=h_[0],e=i+h_[1],j=i*16;i<e;i++,j+=16){if(!m[j+15])continue;const a=m[j+12],c=m[j+13],d=m[j+14],x=w[0]*a+w[4]*c+w[8]*d+w[12]-SEE.x,y=w[1]*a+w[5]*c+w[9]*d+w[13]-SEE.y,z=w[2]*a+w[6]*c+w[10]*d+w[14]-SEE.z,h=Math.hypot(x,z),q=(Math.hypot(h,y)-b.one)*zm;
       if(q>mx||q>0&&b.one<(q-9)*.0022)continue;if(!all&&h>pad&&x*fx+z*fz<h*cc-pad)continue;L[!w9||q<D1||tri<30?0:q<D2||tri<90?1:2].push(i);}}

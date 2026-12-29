@@ -201,9 +201,12 @@ function landRoad(name,cls,line,o){o=o||{};const rc=RC[cls],L=line.map(WP),st=o.
 /* Aldmoor's sheet and Norvale's both run on for a few kilometres past the border, with hills of their own that aren't there. Once a country has a sheet itself, those
    go down out of the way: left standing, they're mountains on a plain, sliced off where the sheet stops */
 const LANDSUNK=[];function sheetSink(L){for(const m of[farSheet,nvSheet])if(m){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);if(z>L.z0&&z<L.z1&&(L.side<0?x<L.x1-170:x>L.x0+170))p.setY(i,-60);}p.needsUpdate=true;}}
+/* a sheet goes on for three kilometres past its country. If that's nobody's, it's sea: the sums there still give the hills of somewhere else, and those lay in front of the water as
+   dark slabs. So whatever stands at the border goes down into it, and what's sea at the border stays sea */
+function landSkirt(L,x,z,h){if(landX(x,z)||x>WB.x0-1500&&x<WB.x1+1500&&z>WB.z0-1500&&z<WB.z1+1500)return h;const X=clamp(x,L.x0,L.x1),Z=clamp(z,L.z0,L.z1),d=Math.hypot(x-X,z-Z),b=rawH(X,Z);return b<=2||!d?Math.min(h,d?-60:b):lerp(b,-60,smooth(0,2400,d));}
 function*landFar(L){LANDSUNK.push(L);sheetSink(L);
   const S=L.farS||160,x0=L.x0-(L.side<0||L.secret?3200:0),nx=Math.ceil((L.x1-L.x0+3200)/S)+1,z0=L.z0-3200,nz=Math.ceil((L.z1-L.z0+6400)/S)+1,pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),aF=new Float32Array(nx*nz),idx=[];
-  for(let j=0;j<nz;j++){for(let i=0;i<nx;i++){const x=Math.min(x0+i*S,L.side<0?L.x1:1e9),z=z0+j*S,k=j*nx+i,h=rawH(x,z),c=colourAt(x,z,h,0);aF[k]=landFw(L,x,z);pos.set([x,h-2.5,z],k*3);col.set([c.r,c.g,c.b],k*3);if(i&&j)idx.push(...cutSq(pos,k-nx-1,k-nx,k-1,k,S));}yield;}
+  for(let j=0;j<nz;j++){for(let i=0;i<nx;i++){const x=Math.min(x0+i*S,L.side<0?L.x1:1e9),z=z0+j*S,k=j*nx+i,h=landSkirt(L,x,z,rawH(x,z)),c=colourAt(x,z,h,0);aF[k]=landFw(L,x,z);pos.set([x,h-2.5,z],k*3);col.set([c.r,c.g,c.b],k*3);if(i&&j)idx.push(...cutSq(pos,k-nx-1,k-nx,k-1,k,S));}yield;}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
   farAdd(new THREE.Mesh(g,farMat));}
 
