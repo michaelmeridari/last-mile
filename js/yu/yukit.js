@@ -23,6 +23,12 @@ const YKFLEET=[
   {id:'ninepasses890',yu:1,col:31,mk:'Orrery',n_:'Nine Passes 890',yr:'1973',p:5400,d:'The same bike for people who like weather. No screen, and the trunks are done in the same brown leather as the seat. The missing ten was the windscreen.',
     n:{pow:1.08,top:1.08,brake:1.00,nim:.96,quick:.94,hold:1.30,care:.56,use:.98,tank:28,gears:5,lean:.95,climb:1.3,snow:.85,cosy:.95},snd:{p:.74,cut:2000,q:2.2,beat:11.8,deep:.36,vol:1.12}}];
 /* 1 pearl, 2 metal flake, as in nvkit.js. 29 is the first of these in BIKECOLS */
+/* clocks, sold in Yunhai. Like DMGAUGES (dmkit.js): only ever add to the end. What's painted on them is YUDECO, in gauges.js. alt: the right hand one says how high you are, up to that */
+const YUGAUGES=[
+  {id:'celadon',yu:1,n:'Celadon clocks',s:'Green glaze, crackled all over. It was like that when it was finished',p:145,face:'#b7d0bd',ink:'#1f4038',needle:0x8e1f22,cap:0xc09034,red:'#a02a22',rim:'brass',cup:0x7fa592,lit:[.86,1,.84],serif:true,dials:[[118,128,112],[394,128,112]]},
+  {id:'lacquer',yu:1,n:'Red lacquer',s:'Thirty coats, and a day to dry between each. You can hear it being patient',p:170,face:'#7c191b',ink:'#f2d48c',needle:0xf8efd8,cap:0xc89a3a,red:'#ff9a4a',rim:'brass',cup:0x2a1512,pl:['#4a1a17','#1e0d0b'],lit:[1,.78,.52],plate:true,serif:true,dials:[[256,128,120],[62,150,50],[450,150,50]]},
+  {id:'inkpeaks',yu:1,n:'Ink and mist',s:'Speed on the left, height on the right. The mountains are only there if you look',p:185,face:'#f3ead2',ink:'#26282a',needle:0xa8241f,cap:0x26282a,red:'#a8241f',rim:'black',cup:0x2c3032,lit:[1,.90,.70],serif:true,alt:2000,dials:[[118,128,112],[394,128,112]]},
+  {id:'lanterns',yu:1,n:'Lantern screen',s:'A street at night. The faster the engine, the more of them are lit',p:205,modern:true}];
 const YKCOLS=[['Lantern red',0xb52a20],['Celadon',0x8fb8a0],['Old gold',0xc09034,2],['Wet slate',0x46545a],['Tea leaf',0x56703a],['Cloud white',0xe6e8e2,1],['Ripe plum',0x5a2848]];
 
 /* ================= the bikes =================
