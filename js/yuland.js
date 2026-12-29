@@ -26,7 +26,7 @@ TILE_HOOKS.push({*build(ti,tj){const L=YUR_AT.get(ti+','+tj);if(!L)return null;c
   const m=new THREE.Mesh(yuGeo(pos,col,idx,fw),terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
 
 /* ---- 2. the banks and shores, in 5 m squares over the coarse ground ---- */
-TILE_HOOKS.push({*build(ti,tj){const ox=ti*TILE,oz=tj*TILE;if(ox<61500||ox>73500||oz>-17500||oz<-40500)return null;const S=5,n=TILE/S,E=new Float32Array((n+1)*(n+1));let any=false;const ed=(x,z)=>{yuRaw(x,z);return Math.min(YUF.e,yuCutAt(x,z)-11);};
+TILE_HOOKS.push({*build(ti,tj){const ox=ti*TILE,oz=tj*TILE;if(ox<61500||ox>73500||oz>-17500||oz<-47500)return null;const S=5,n=TILE/S,E=new Float32Array((n+1)*(n+1));let any=false;const ed=(x,z)=>{yuRaw(x,z);return Math.min(YUF.e,yuCutAt(x,z)-11);};
   {let hit=false;for(let j=0;j<=10&&!hit;j++)for(let i=0;i<=10;i++)if(ed(ox+i*50,oz+j*50)<72){hit=true;break;}if(!hit)return null;yield;}
   for(let j=0;j<=n;j++){if(j%12===11)yield;for(let i=0;i<=n;i++)if((E[j*(n+1)+i]=ed(ox+i*S,oz+j*S))<14)any=true;}if(!any)return null;
   const id=new Int32Array((n+1)*(n+1)).fill(-1),pos=[],col=[],idx=[],C=new THREE.Color(),lim=22;
@@ -76,25 +76,27 @@ yuLater(function*(){const rib=(P,ex,far,foam)=>{const CH=30;for(let i0=0;i0<P.le
 const YUCU={uM:{value:0},uSunC:skyU.sunC,uHor:skyU.hor,uSunD:skyU.sunD};
 const YUCM=[0,1,2].map(k=>new THREE.ShaderMaterial({uniforms:{...YUCU,uK:{value:k},uTime:FX.time,uNight:FX.night},transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,
   vertexShader:GLSL_NOISE+`uniform float uTime,uK;varying vec3 vW;varying float vH;float hp(vec2 w){float t=uTime;return vn(w*.00155+vec2(t*.0028,0.))*1.1+vn(w*.0046+vec2(t*.006,uK*3.))*.55+vn(w*.0125-vec2(t*.008,0.))*.26;}
-   void main(){vec4 w=modelMatrix*vec4(position,1.);float h=hp(w.xz);vH=h;w.y+=(h-.95)*84.+uK*13.-13.;vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+   void main(){vec4 w=modelMatrix*vec4(position,1.);float h=hp(w.xz);vH=h;w.y+=(h-.95)*84.+uK*13.-13.+mix(0.,mix(228.,518.,smoothstep(65100.,64200.,w.x)),smoothstep(-37900.,-40300.,w.z));vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:GLSL_NOISE+`uniform float uM,uNight,uK,uTime;uniform vec3 uSunC,uHor,uSunD;varying vec3 vW;varying float vH;
    void main(){float d=distance(vW.xz,cameraPosition.xz),D=distance(vW,cameraPosition);vec2 w=vW.xz;float n=vn(w*.0125+uTime*.01)*.55+vn(w*.041+uK*5.)*.30+vn(w*.13-uTime*.03)*.15*smoothstep(900.,200.,D);
     vec3 N=normalize(cross(dFdx(vW),dFdy(vW)));if(N.y<0.)N=-N;float l=clamp(dot(N,normalize(uSunD+vec3(0.,.25,0.)))*.55+.48,0.,1.);float cr=smoothstep(.55,1.45,vH+n*.35);
     vec3 c=mix(vec3(.60,.68,.76),vec3(1.0,.985,.96),clamp(cr*.65+l*.45,0.,1.));c=mix(c,c*uSunC*1.05,.45);c=mix(c,uHor,smoothstep(2500.,13000.,d)*.62);c=mix(c,mix(uHor,vec3(1.),.35)*mix(.80,1.06,l),.55*(1.-uNight*.4));c*=mix(1.,.24,smoothstep(.75,1.,uNight));c=max(c,mix(uHor,vec3(dot(uHor,vec3(.33))),.45)*mix(.80,.62,uNight));
     float a=smoothstep(.12,.42,n+vH*.35-.12-uK*.10)*smoothstep(18.,190.,D)*mix(.90,.62,uK*.5)*smoothstep(15500.,12500.,d);
     /* it stops at the hills all round, not at the edge of a sheet of paper */
-    a*=smoothstep(57600.,58600.,vW.x)*smoothstep(76500.,74500.,vW.x)*smoothstep(-39500.,-38000.,vW.z)*smoothstep(-18200.,-19600.,vW.z);
+    a*=smoothstep(57600.,58600.,vW.x)*smoothstep(76500.,74500.,vW.x)*smoothstep(-46900.,-45300.,vW.z)*smoothstep(-18200.,-19600.,vW.z);
     gl_FragColor=vec4(min(c,vec3(.97)),a*uM);}`}));
 const YUCS=[];
 yuLater(()=>{const pos=[],idx=[],R=[0];for(let r=60;r<15800;r*=1.105)R.push(r);const n=96;R.forEach((r,j)=>{for(let k=0;k<=n;k++){const a=k/n*6.28319+(j%2)*.0327;pos.push(Math.cos(a)*r,0,Math.sin(a)*r);if(j&&k){const q=j*(n+1)+k;idx.push(q-n-2,q-1,q-n-1,q-n-1,q-1,q);}}});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
   for(const m of YUCM){const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=6+m.uniforms.uK.value;o.visible=false;scene.add(o);YUCS.push(o);}});
-YUTICKS.push(()=>{const m=YUA.m,y=bodyY(),x=bodyX(),z=bodyZ(),on=m>.02&&y>YUCLOUD-70&&x>54000;YUCU.uM.value=m*smooth(YUCLOUD-60,YUCLOUD-10,y);for(const o of YUCS){o.visible=on;if(on)o.position.set(x,YUCLOUD,z);}});
+YUTICKS.push(()=>{const m=YUA.m,y=bodyY()-yuCloudY(bodyX(),bodyZ())+YUCLOUD,x=bodyX(),z=bodyZ(),on=m>.02&&y>YUCLOUD-70&&x>54000;YUCU.uM.value=m*smooth(YUCLOUD-60,YUCLOUD-10,y);for(const o of YUCS){o.visible=on;if(on)o.position.set(x,YUCLOUD,z);}});
 
 /* ---- 6. the stone peaks: five shapes, near and far, stamped out ---- */
 const YUPKM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'yupeak',vert:'attribute float aG;varying float vG;varying vec3 vN2;',vertMain:'vG=aG;\n#ifdef USE_INSTANCING\n{vec3 s=vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz));vN2=normalize(mat3(instanceMatrix)*(normal/s));}\n#endif',frag:'varying float vG;varying vec3 vN2;',
   color:`{vec3 N=normalize(vN2);vec2 q=vec2(abs(N.x)>abs(N.z)?vWP.z:vWP.x,vWP.y);float px=length(fwidth(q)),md=smoothstep(3.,.5,px),a=vn(q*vec2(.021,.012)),cr=vn(q*vec2(.21,.030)+a*4.),dk=vn(q*vec2(.42,.018)+11.),fi=vn(q*vec2(1.1,.65)),bd=vn(vec2(vWP.y*.11+a*3.,2.));
     vec3 r=mix(vec3(.46,.465,.44),vec3(.78,.765,.71),cr*.65+bd*.35)*(.82+.30*mix(.5,fi,md));r=mix(r,vec3(.14,.15,.145),smoothstep(.60,.84,dk)*.66);r=mix(r,vec3(.66,.49,.33),smoothstep(.68,.86,vn(q*vec2(.05,.035)+5.))*.55);
-    float g=smoothstep(.40,.66,vG*.85+(vn(q*.09+3.)-.5)*.5+(vn(q*.45)-.5)*.35*md);vec3 gr=mix(vec3(.13,.22,.075),vec3(.29,.39,.14),vn(vWP.xz*.11)*.6+vn(vWP.xz*.6+vWP.y*.5)*.4*md+.2*(1.-md));diffuseColor.rgb=mix(r,gr*(.75+.5*mix(.5,vn(vWP.xz*1.9+vWP.y),md)),g)*mix(1.,diffuseColor.r,.75)*(1.-uRain*.18);}`});
+    float g=smoothstep(.40,.66,vG*.85+(vn(q*.09+3.)-.5)*.5+(vn(q*.45)-.5)*.35*md);vec3 gr=mix(vec3(.13,.22,.075),vec3(.29,.39,.14),vn(vWP.xz*.11)*.6+vn(vWP.xz*.6+vWP.y*.5)*.4*md+.2*(1.-md));float pk=smoothstep(-36300.,-37600.,vWP.z);if(pk>0.){float au=smoothstep(.40,.62,vn(vWP.xz*.013+3.)*.6+vn(vWP.xz*.06)*.4);gr=mix(gr,mix(vec3(.55,.36,.08),vec3(.50,.17,.06),smoothstep(.4,.7,vn(vWP.xz*.09+7.)))*(.7+.5*fi),au*pk*.85);
+     float s=pk*smoothstep(1180.,1360.,vWP.y+(a-.5)*140.)*smoothstep(.30,.62,vG*.8+N.y*.5+(vn(q*vec2(.05,.16))-.5)*.5);s*=mix(1.,smoothstep(.10,.65,N.y+(fi-.5)*.5)*.85,step(1.2,vG));gr=mix(gr,vec3(.72,.76,.82),s);r=mix(r,vec3(.72,.76,.82),s*.9);}
+    diffuseColor.rgb=mix(r,gr*(.75+.5*mix(.5,vn(vWP.xz*1.9+vWP.y),md)),g)*mix(1.,diffuseColor.r,.75)*(1.-uRain*.18);}`});
 /* one of them, a metre across the middle and a metre high: the scale does the rest */
 function*yuPeakG(v,lo){const A=lo?20:44,T=lo?9:30,r=mulberry(v*71+9),g=new GB(),sd=v*13.7,asp=2.9,P=[],G=[],L=[];const lean=(r()-.5)*.22,sq=.78+r()*.4,shp=[[1.12,.92,.88,.82,.70,.50,.0],[1.10,.90,.90,.90,.84,.62,.0],[1.14,.94,.82,.70,.60,.42,.0],[1.12,.86,.76,.74,.74,.60,.0],[1.10,.90,.94,.86,.66,.40,.0]][v];
   const rho=t=>{const u=t*6,i=Math.min(5,Math.floor(u)),f=u-i;return lerp(shp[i],shp[i+1],i===5?1-Math.sqrt(Math.max(0,1-f*f)):f*f*(3-2*f)*.5+f*.5);};
@@ -109,7 +111,7 @@ function*yuPeakG(v,lo){const A=lo?20:44,T=lo?9:30,r=mulberry(v*71+9),g=new GB(),
   const o=g.build();o.setAttribute('aG',new THREE.Float32BufferAttribute(G,1));return o;}
 const YUPI={hi:[],lo:[],x:1e9,z:1e9,near:1900};
 yuLater(function*(){for(let v=0;v<5;v++)for(const w of['hi','lo']){const l=YUPEAK.filter(p=>p.v===v);yield;const im=new THREE.InstancedMesh(yield*yuPeakG(v,w==='lo'),YUPKM,Math.max(1,l.length));im.count=0;im.frustumCulled=false;im.castShadow=false;im.receiveShadow=true;scene.add(im);YUPI[w].push({im,l});}YUPI.x=1e9;});
-YUTICKS.push(()=>{const x=bodyX(),z=bodyZ(),Q=YUPI;if(Q.lo.length<5||Math.hypot(x-Q.x,z-Q.z)<70)return;Q.x=x;Q.z=z;const ox=Math.round(x),oz=Math.round(z);for(const w of['hi','lo'])for(const{im,l}of Q[w]){let n=0;im.position.set(ox,0,oz);for(const p of l){const d=Math.hypot(p.x-x,p.z-z);if(d>13500||(w==='hi')!==d<Q.near)continue;_fo.position.set(p.x-ox,p.y-3,p.z-oz);_fo.rotation.set(0,p.rot,0);_fo.scale.set(p.r,p.h,p.r);_fo.updateMatrix();im.setMatrixAt(n++,_fo.matrix);}im.count=n;im.visible=n>0;im.instanceMatrix.needsUpdate=true;}});
+YUTICKS.push(()=>{const x=bodyX(),z=bodyZ(),Q=YUPI;if(Q.lo.length<5||Math.hypot(x-Q.x,z-Q.z)<70)return;Q.x=x;Q.z=z;const ox=Math.round(x),oz=Math.round(z);for(const w of['hi','lo'])for(const{im,l}of Q[w]){let n=0;im.position.set(ox,0,oz);for(const p of l){const d=Math.hypot(p.x-x,p.z-z);if(d>(p.pk?8000:13500)||(w==='hi')!==d<Q.near)continue;_fo.position.set(p.x-ox,p.y-3,p.z-oz);_fo.rotation.set(0,p.rot,0);_fo.scale.set(p.r,p.h,p.r);_fo.updateMatrix();im.setMatrixAt(n++,_fo.matrix);}im.count=n;im.visible=n>0;im.instanceMatrix.needsUpdate=true;}});
 
 /* ---- 7. what grows ---- */
 /* a spray of bamboo leaf, drawn once: thin blades hanging off thin twigs */
@@ -195,7 +197,7 @@ YUTICKS.push(()=>{const S=YUSH;if(!S.im)return;const b=yuBamboo(bodyX(),bodyZ())
 /* ---- 9. every frame ---- */
 const YUT={n:null,t:0,vis:0,ok:null,okf:null,said:0};
 /* too steep to stand on: you stop at the edge instead of finding out (as ttSteady does) */
-function yuSteady(){const T=YUT;for(const who of['ok','okf']){const ft=who==='okf';if(ft!==P.foot||P.inside||ft&&TKV.on||!ft&&AB.bike>=0){T[who]=null;continue;}const x=ft?FT.x:P.pos.x,z=ft?FT.z:P.pos.z,y=ft?FT.y??P.pos.y:P.pos.y,r=roadAt(x,z,y);let ok=!!(r&&r.on)||yuTerr(x,z)!==null;
+function yuSteady(){const T=YUT;for(const who of['ok','okf']){const ft=who==='okf';if(ft!==P.foot||P.inside||ft&&TKV.on||!ft&&AB.bike>=0){T[who]=null;continue;}const x=ft?FT.x:P.pos.x,z=ft?FT.z:P.pos.z,y=ft?FT.y??P.pos.y:P.pos.y,r=roadAt(x,z,y);let ok=!!(r&&r.on)||yuTerr(x,z)!==null||z<-36500&&yvDeckY(x,z,y)!==null;
     if(!ok){const gx=(groundH(x+1.1,z)-groundH(x-1.1,z))/2.2,gz=(groundH(x,z+1.1)-groundH(x,z-1.1))/2.2;ok=Math.hypot(gx,gz)<(ft?1.9:1.45);}
     const o=T[who];if(ok||!o||Math.hypot(o[0]-x,o[1]-z)>14){T[who]=ok?[x,z]:null;continue;}
     if(ft){FT.x=o[0];FT.z=o[1];}else{P.pos.x=o[0];P.pos.z=o[1];P.v*=.25;}

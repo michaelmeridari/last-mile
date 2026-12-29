@@ -174,7 +174,7 @@ function*yuRainBridge(s){const mid=s.pts[s.n>>1],L=s.len,H=s.half,b=new GB(true)
   for(const e of[-1,1]){let a=at(0,e*(H+.28));for(let i=1;i<=Math.round(L/6);i++){const c=at(i*6*L/(6*Math.round(L/6)),e*(H+.28));addRect((a[0]+c[0])/2+mid.x,(a[2]+c[2])/2+mid.z,.18,Math.hypot(c[0]-a[0],c[2]-a[2])/2+.1,Math.atan2(c[0]-a[0],c[2]-a[2]),Math.min(a[1],c[1])-2,Math.max(a[1],c[1])+4);a=c;}}
   for(let q=6;q<L;q+=12){const p=roadAlong(s,q);addRoof(p.x,p.z,W+1,6.5,Math.atan2(p.tx,p.tz));for(const e of[-1,1])SEATS.push({x:p.x-p.tz*e*(H+.1),y:p.y-.03,z:p.z+p.tx*e*(H+.1),yaw:Math.atan2(-p.tz*e,p.tx*e)+Math.PI+Math.PI});}
   yuOne(b,mid.x,0,mid.z,0,5000);}
-yuLater(function*(){for(const s of YUSPAN){if(s.span==='gorge')yield*yuRainBridge(s);else yuArchBridge(s);yield;}});
+yuLater(function*(){for(const s of YUSPAN){if(s.span==='gorge')yield*yuRainBridge(s);else if(s.span!=='timber')yuArchBridge(s);yield;}});
 
 /* ---- low rails of stone and timber, wherever the ground falls away beside a road ---- */
 const YUBARR=new Map();
