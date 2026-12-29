@@ -53,7 +53,7 @@ function yvLand(x,z,h){const w=yvW(x,z);if(w<=0)return h;const F=yvField(x,z),n1
 YVK.land=yvLand;
 
 /* ---- level ground: added to YUSITES. The fronts look south unless it says ---- */
-for(const[k,e,n,hw,hd,b,y,yaw]of[['pkcars',66.62,42.334,30,17,26,732,YUN],['pkview',67.596,41.722,12,12,12,705.4,YUS],['pkvillage',66.60,42.50,78,92,46,733,YUS],['pkhigh',62.62,44.74,26,22,34,1290,YUN],['pkeast',69.78,42.60,26,22,34,906,YUEA],['pksprings',64.42,43.61,15,11,24,1132,YUN],['pktemple',63.2,41.6,27,20,30,1330,YUN]]){const[x,z]=yuP(e,n);YUSITES[k]={x,z,y,hw,hd,b,yaw,park:true};}
+for(const[k,e,n,hw,hd,b,y,yaw]of[['pkcars',66.62,42.334,30,17,26,732,YUN],['pkview',67.596,41.702,12,12,12,710,YUS],['pkvillage',66.60,42.50,78,92,46,733,YUS],['pkhigh',62.62,44.74,26,22,34,1290,YUN],['pkeast',69.78,42.60,26,22,34,906,YUEA],['pksprings',64.42,43.61,15,11,24,1132,YUN],['pktemple',63.2,41.6,27,20,30,1330,YUN]]){const[x,z]=yuP(e,n);YUSITES[k]={x,z,y,hw,hd,b,yaw,park:true};}
 
 /* ---- the water ---- */
 /* the lake: m, metres in from its shore. The islet the pavilion stands on, and the spit the bridge goes from */
@@ -103,7 +103,7 @@ YULINESR.push(
   ['Lip Lane','lane',[[66.885,41.615],[67.08,41.66],[67.32,41.76],[67.50,41.875],[67.62,41.89],[67.76,41.90],[68.0,41.96],[68.28,42.18],[68.5,42.44],[68.72,42.52],[68.98,42.43],[69.28,42.36],[69.55,42.47],[69.70,42.545],[69.752,42.582],[69.774,42.596]],30,'q'],
   ['Snowfoot Lane','lane',[[64.16,43.525],[64.0,43.72],[63.82,44.0],[63.52,44.2],[63.2,44.40],[62.9,44.6],[62.71,44.70],[62.665,44.722],[62.634,44.731]],30,'q'],
   ['Gate Lane','lane',[[66.588,42.197],[66.604,42.25],[66.616,42.30],[66.62,42.328]],20,'q'],
-  ['Lookout Path','yupath',[[67.545,41.879],[67.556,41.84],[67.582,41.79],[67.596,41.736]],10,'q'],
+  ['Lookout Path','yupath',[[67.545,41.879],[67.556,41.84],[67.582,41.78],[67.596,41.716]],10,'q'],
   ['Lakeside Walk','yupath',[[66.679,42.50],[66.72,42.515],[66.78,42.56],[66.86,42.64],[66.94,42.685]],10,'q'],
   ['Curtain Path','yupath',[[66.86,42.64],[66.80,42.80],[66.82,43.0],[66.95,43.18],[67.10,43.29],[67.22,43.30]],10,'q'],
   ['Pilgrims\' Path','yupath',[[63.2,41.6],[63.165,41.47],[63.235,41.34],[63.205,41.235],[63.225,41.165],[63.295,41.148],[63.325,41.128],[63.295,41.117],[63.21,41.127],[63.172,41.108],[63.19,41.093],[63.235,41.092],[63.262,41.086]],10,'q']);
@@ -121,8 +121,11 @@ const yvMist=(x,z)=>{if(YVMF.v!==null)return YVMF.v;const t=clockS();return smoo
 /* The sky goes on the screen before the far hills do. It went on after them, and it's a ball 3200 m across the middle, so it covered everything further off than that, in every country */
 sky.renderOrder=-61;
 
-/* ---- have you been? Until you have, every map has nothing but mist up there, and nobody lists what's for sale in it. Once is enough: lm-yupark ---- */
-const YVSEEN={on:false};try{YVSEEN.on=localStorage.getItem('lm-yupark')==='1';}catch(_){}
+/* ---- have you been? Until you have, every map has nothing but mist up there, and nobody lists what's for sale in it. Once is enough: lm-ygone, which the launcher reads too ---- */
+const YVSEEN={on:false};try{YVSEEN.on=localStorage.getItem('lm-ygone')==='1';}catch(_){}
+const ypSeen=()=>YVSEEN.on;
+/* names that are only ever said inside the game: tools/launcher/wiki.py leaves out whatever has one of them in it */
+const YPWORDS=/Hidden Peaks|Soranae|Two Minds|One Mind|Faces Away|Snow at the Door|Seven Kettles|Nine Curtains|Grandmothers|Kingfisher Lake|Echo Gorge|Lip Lane|Snowfoot/;
 const yvHid=h=>!!h.pk&&!YVSEEN.on,yvHush=(x,z)=>!YVSEEN.on&&z<-36250&&x>56000&&x<76100;
 
 const yvHidR=r=>!!r.still&&!YVSEEN.on;
@@ -133,7 +136,7 @@ function yvMapMist(g,T,sc){if(YVSEEN.on)return;const r=mulberry(1212);g.save();f
 /* somewhere to go, once you know it's there */
 {const f=yuPlaces;yuPlaces=function(add,way){f(add,way);if(!YVSEEN.on)return;for(const[k,n,x,z,y]of[['pkcars','Soranae, the old village'],['pktemple','The Temple of Two Minds'],['pksprings','The Seven Kettles (hot springs)'],['pkview','Echo Gorge lookout'],['','The Nine Curtains and Kingfisher Lake',66620,-42334,732],['','The Hidden Peaks, the way in',67240,-36120,505]]){const s=k?YUSITES[k]:{x,z,y};add('trail',n,s.x,s.z,way(n,'trail',s.x,s.z,s.y));}};}
 /* the first time you ride in */
-function yvSeen(){if(YVSEEN.on)return;YVSEEN.on=true;try{localStorage.setItem('lm-yupark','1');}catch(_){}for(const r of ROADS)if(r.bb0){r.bb=r.bb0;r.bb0=null;}_plc=null;homesChanged();if(typeof FM!=='undefined'){FM.bk='';FM.dirty=true;}if(typeof PAP!=='undefined')PAP.key='';
+function yvSeen(){if(YVSEEN.on)return;YVSEEN.on=true;try{localStorage.setItem('lm-ygone','1');}catch(_){}for(const r of ROADS)if(r.bb0){r.bb=r.bb0;r.bb0=null;}_plc=null;homesChanged();if(typeof FM!=='undefined'){FM.bk='';FM.dirty=true;}if(typeof PAP!=='undefined')PAP.key='';
   toast('The Hidden Peaks','The mist on your map has lifted. It does that, for people who come and look');HINT.t=7;note('Maps','The Hidden Peaks are on your map now');}
 
 /* ---- two houses and a room, at the very end of HOMES (js/homes.js) and of DMLK. The rooms are in js/yu/yupark5.js ---- */

@@ -5,7 +5,8 @@ from playwright.async_api import async_playwright
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'wiki.json')
 JS = r"""()=>{const A=rmAll(),low=(id,was)=>rmLow(A.get(id),was),fix=s=>String(s).replace(/\[([^|\]]+)(?:\|([^\]]+))?\]/g,(m,a,b,i,t)=>a.includes('.last')?(b||a):A.has(a)?'['+a+'|'+(b||low(a,t.slice(0,i)))+']':(b||a)),
  fm=[...A.values()].filter(c=>c.id.startsWith('fm-')).map(c=>'['+c.id+'|'+c.t+']').join(', ');
- return{d:RMDR,c:[...A.values()].map(c=>[c.id,c.t,c.d,(c.f||[]).filter(f=>!String(f[1]).startsWith('@seen')).map(f=>[f[0],fix(rmNum(String(f[1])))]),c.w.filter(w=>w!=='@restlist').map(w=>fix(rmNum(w.replace('@radiolist',fm))))])};}"""
+ const hush=s=>typeof YPWORDS!=='undefined'&&YPWORDS.test(s);
+ return{d:RMDR,c:[...A.values()].filter(c=>!hush(c.t)).map(c=>[c.id,c.t,c.d,(c.f||[]).filter(f=>!String(f[1]).startsWith('@seen')&&!hush(f[1])).map(f=>[f[0],fix(rmNum(String(f[1])))]),c.w.filter(w=>w!=='@restlist'&&!hush(w)).map(w=>fix(rmNum(w.replace('@radiolist',fm))))])};}"""
 def local(route):
     u = route.request.url; T = sys.argv[2]
     if 'three.min.js' in u: return route.fulfill(path=T + '/build/three.min.js')
