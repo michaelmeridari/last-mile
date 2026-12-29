@@ -252,6 +252,23 @@ vec3 alta(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.
   float wn=smoothstep(32300.,30100.,w.x+(a-.5)*900.+(b-.5)*260.);if(wn>.0)c=mix(c,alpine(w,y,N,0.,0.,px),wn);
   float cl=smoothstep(.50,.66,va(w*.00085-uTime*vec2(.0042,.0013))*.72+va(w*.0026-uTime*vec2(.0125,.004))*.28);c*=1.-.34*cl*(1.-uNight)*(1.-uRain);
   return c;}
+/* Yunhai's far north (js/am/yupark.js): woods turning gold and red on every slope that'll hold one (painted, and all the more where the trees themselves are too far off to
+   be drawn), pale rock where it's too steep for them, and snow on the tops, with the rock coming through it */
+vec3 yupk(vec3 c,vec3 rock,vec2 w,float y,vec3 N,float px,float a,float b,float d,float e){float st=1.-N.y,k=smoothstep(-36100.,-37500.,w.y+(a-.5)*700.),fr=smoothstep(520.,1900.,distance(w,cameraPosition.xz)),md=smoothstep(2.6,.5,px);
+  vec2 q=vec2(abs(N.x)>abs(N.z)?w.y:w.x,y);float h1=va(w*.0052+2.),h2=va(w*.017+9.),t=mix(.5,va(w*.105),smoothstep(7.,2.,px))*.55+mix(.5,va(w*.31+4.),smoothstep(2.6,.7,px))*.45,hi=smoothstep(690.,1010.,y);
+  vec3 gr=mix(vec3(.050,.105,.045),vec3(.165,.265,.085),t),go=mix(vec3(.25,.145,.030),vec3(.68,.45,.105),t),re=mix(vec3(.235,.065,.025),vec3(.60,.235,.075),t);
+  float au=smoothstep(.47,.60,h1*.52+h2*.48+.13*hi-.02+(t-.5)*.22);vec3 wd=mix(gr,mix(go,re,smoothstep(.56,.68,va(w*.027+31.)+(t-.5)*.2)),au);
+  float wc=smoothstep(.47,.33,st+(b-.5)*.20+(t-.5)*.10)*smoothstep(1400.,1190.,y+(b-.5)*160.+(h2-.5)*150.);
+  vec3 fl=mix(mix(c,vec3(.30,.285,.12),.45*hi),mix(vec3(.29,.185,.075),vec3(.41,.26,.085),e),smoothstep(.44,.70,va(w*.11+3.)*.5+d*.5)*(.30+.45*au));
+  /* on a slope there's always more of it: from the side you see trees, from above what's between them */
+  c=mix(c,mix(fl,wd,mix(smoothstep(.07,.22,st)*.55,1.,fr)*step(.2,wc)),k*max(wc,.35));
+  float cr=va(q*vec2(.155,.024)+a*3.),bd=va(vec2(y*.052+a*4.,b*1.5)),f2=mix(.5,va(q*vec2(.9,.55)),md);vec3 rk=mix(vec3(.33,.325,.31),vec3(.70,.665,.60),cr*.62+bd*.38)*(.76+.36*f2);rk=mix(rk,vec3(.19,.195,.19),smoothstep(.58,.82,va(q*vec2(.31,.015)+11.))*.60);rk=mix(rk,vec3(.58,.45,.31),smoothstep(.66,.86,va(q*vec2(.045,.03)+5.))*.40);
+  rk=mix(rk,wd*.9,smoothstep(.56,.72,va(q*vec2(.10,.15)+2.)*.62+b*.38)*smoothstep(1420.,1200.,y));rk=mix(rk,rk*vec3(.74,.80,.93),smoothstep(1500.,2000.,y));
+  c=mix(c,rk,k*smoothstep(.34,.47,st+(b-.5)*.18+(d-.5)*.08));
+  /* snow: lower where it's level, in gullies and along ledges where it isn't */
+  float lg=va(vec2(q.x*.006+a*3.,(y+b*40.)*.034)),gl=va(vec2(q.x*.030,y*.0045+a*2.)),sn=smoothstep(1165.,1345.,y+(a-.5)*150.+(b-.5)*110.-max(0.,st-.12)*820.+(smoothstep(.50,.72,lg)*300.+smoothstep(.54,.75,gl)*330.)*smoothstep(1020.,1330.,y)*smoothstep(.08,.2,st));
+  vec3 sw=mix(vec3(.66,.74,.88),vec3(.93,.945,.96),smoothstep(.0,.55,N.y*.6+.4*b))*(.95+.07*d)*(.97+.05*e);
+  return mix(c,sw,sn*k);}
 /* Yunhai (js/am/yunhai.js): soft green, grey limestone streaked black and rust on the steep faces, and what's planted on the hillsides along the
    contours: f runs from -.30, nothing, up to -.14, rice in steps, and down to -.46, rows of tea */
 vec3 yunh(vec3 c,vec2 w,float y,vec3 N,float px,float f){float st=1.-N.y,nr=smoothstep(.5,.08,px),md=smoothstep(2.2,.4,px),a=va(w*.029),b=va(w*.17+3.),d=va(w*.9+7.),e=va(w*4.3),g=va(w*11.);
@@ -268,6 +285,7 @@ vec3 yunh(vec3 c,vec2 w,float y,vec3 N,float px,float f){float st=1.-N.y,nr=smoo
      vec3 p=h<.26?mix(vec3(.50,.58,.55),vec3(.36,.45,.38),b)-rw*vec3(.17,.10,.20):h<.72?mix(vec3(.20,.36,.075),vec3(.30,.46,.11),h21(id))*(.82+.3*b)*(1.-.22*rw):h<.86?vec3(.50,.45,.16)*(.82+.3*b)*(1.-.18*rw):vec3(.27,.23,.155)*(.8+.4*b)*(1.-.25*rw);
      p=mix(vec3(.27,.33,.13)*(.75+.5*d),p,smoothstep(.55,.95,e1+(d-.5)*.35));c=mix(c,p,smoothstep(.42,.62,ri));}
    else{float r=y/1.5,aa=fwidth(r),k=floor(r),h=h21(vec2(k,floor(w.x*.012)+floor(w.y*.009)*7.));vec3 p=h<.34?mix(vec3(.50,.57,.54),vec3(.34,.42,.36),b):h<.80?vec3(.24,.40,.085)*(.85+.4*b):vec3(.52,.47,.17)*(.85+.3*b);float ln=smoothstep(.80,.88,fract(r))*(1.-smoothstep(.5,1.4,aa));p=mix(p,vec3(.20,.21,.10)*(.7+.6*d),ln);c=mix(c,mix(p,vec3(.33,.42,.20),smoothstep(.5,1.4,aa)*.8),smoothstep(.4,.7,ri));}}
+  if(w.y<-36100.)return yupk(c,rock,w,y,N,px,a,b,d,e);
   if(y>1230.)c=mix(c,rock*1.05,smoothstep(1230.,1420.,y+(b-.5)*160.)*.7);
   return c;}
 /* Tamarrakh (js/am/tamarrakh.js): sand with the wind's marks in it, gravel, red rock in bands, salt in plates, cinders */

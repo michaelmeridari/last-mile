@@ -108,3 +108,9 @@ YVK.peaks=()=>{for(let i=YUPEAK.length-1;i>=0;i--){const p=YUPEAK[i];if(p.z<-330
   const put=(x,z,R,h)=>{const y=Math.min(...[0,1,2,3].map(b=>yuRaw(x+Math.cos(b*1.57)*R*.8,z+Math.sin(b*1.57)*R*.8)));YUPEAK.push({x,z,y,r:R,h,v:Math.floor(r()*5),rot:r()*6.2832,pk:true});};
   /* [line, how many, how near, how far] */
   for(const[k,n,a,b,R0,R1]of[[0,46,70,520,34,70],[1,20,90,420,28,56],[2,14,110,420,26,54],[5,16,520,1000,34,66],[8,10,120,420,26,52],[9,10,130,460,28,56],[14,20,60,430,28,60]]){const V=YVV[k];if(!V)continue;let c=0;for(let t=0;t<900&&c<n;t++){const P=V[2],i=1+Math.floor(r()*(P.length-1)),u=r(),e=lerp(P[i-1][0],P[i][0],u)*1000,z=-lerp(P[i-1][1],P[i][1],u)*1000,q=r()*6.2832,d=a+(b-a)*Math.pow(r(),1.4),x=e+Math.cos(q)*d,zz=z+Math.sin(q)*d,R=R0+(R1-R0)*r()*r();const F=yvField(x,zz);if(zz>-36500||F.d>640||!sees(x,zz,R))continue;put(x,zz,R,R*(2.6+r()*2.3)+30);c++;}}};
+
+/* mist in the valleys comes and goes all day here: a slow sum of the shared clock, thick for a few minutes, then gone for a few. 0 to 1 */
+const YVMF={v:null};      /* a number here holds it still, for pictures */
+const yvMist=(x,z)=>{if(YVMF.v!==null)return YVMF.v;const t=clockS();return smooth(-37200,-39000,z)*.86*smooth(.12,.62,.5*Math.sin(t/171+x/9000)+.34*Math.sin(t/67+1.3)+.2*Math.sin(t/431+4));};
+/* The sky goes on the screen before the far hills do. It went on after them, and it's a ball 3200 m across the middle, so it covered everything further off than that, in every country */
+sky.renderOrder=-61;
