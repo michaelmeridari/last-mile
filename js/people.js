@@ -39,6 +39,8 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
       if(po<6.5){sh=2.72+.16*sin(uTime*7.+f*3.);el=.30+.18*sin(uTime*7.3+f);in_=0.;ou=-.30;}else if(po<7.5){if(sd>0.){sh=2.25+.06*sin(uTime*1.7+f);el=.35;in_=0.;ou=-.10;}}
       else if(po<8.3){sh=.12;el=.50;in_=.25;ou=1.12;}else if(po<8.9){sh=1.12;el=.72;in_=.80;ou=.10;}}
     else if(po>4.5){if(sd<0.){sh=.54;el=1.36;in_=.95;ou=.05;}else{sh=.70;el=.32;in_=1.45;ou=-.05;}}   /* both hands on a mop */
+    /* 4.3: two people having a natter. Hands low and loose, one of them making the point now and then; some keep the other at their belt. Nothing comes up as high as anybody's hair */
+    else if(po>4.2){if(sd<0.){float h=step(.5,fract(f*1.37));sh=mix(.03,-.06,h);el=mix(.20,1.02,h)+.03*sin(uTime*.6+f);in_=mix(.12,.62,h);ou=mix(.03,.10,h);}else{float g=smoothstep(.25,.95,sin(uTime*.7+f))*(.75+.25*sin(uTime*2.2));sh=.03+.13*g;el=.22+.62*g;in_=.22;ou=.03;}}
     else if(po>3.5){if(sd<0.){sh=.34;el=1.30;in_=.85;}else{float g=smoothstep(.1,.8,sin(uTime*.9+f))*(.7+.3*sin(uTime*3.1));sh=.12+.22*g;el=.42+.95*g;in_=.35;}}
     else if(po>2.5){float g=sin(uTime*.7+f*2.+sd*.8);sh=.34+.07*g;el=.98+.10*sin(uTime*1.1+f+sd);in_=.50+.08*g;ou=.10;}
     if(abs(o-25.)<.1)rx(p,n,vec3(0.,.80,0.),-(el+sh)*.85);   /* a bag hangs straight down, whatever the arm's doing */
@@ -137,6 +139,10 @@ const pkDent=(x,y)=>{x=Math.abs(x);return .0075*_g2((x-.032)/.017)*_g2((y-.006)/
 /* a point on the head at angle t (as in pkRing) and height y, grown outwards by g */
 function pkHead(t,y,g,jaw){const w0=pkCol(HEADT,1,y)*(y<-.03?lerp(1,jaw||1,Math.min(1,(-.03-y)/.05)):1),f=pkCol(HEADT,2,y),k=pkCol(HEADT,3,y),c=Math.cos(t),s=Math.sin(t),q=g*Math.min(1,w0/.03),z=s<0?(f+q)*s:(k+(k>0?q:0))*s,x=(w0+q)*c;
   return[x,y+g*Math.pow(clamp(y/.1165,0,1),2),z+(s<-.25?pkDent(x,y)*Math.min(1,(-s-.25)*3):0)];}
+/* the first thing a line comes to, in what's been built so far: from o along d. Where a flower goes in hair, whichever hair it is */
+function pkHit(p,o,d,max){const P=p.p,I=p.i;let b=max;for(let k=0;k<I.length;k+=3){const a=I[k]*3,q=I[k+1]*3,r=I[k+2]*3,ax=P[a],ay=P[a+1],az=P[a+2],ux=P[q]-ax,uy=P[q+1]-ay,uz=P[q+2]-az,vx=P[r]-ax,vy=P[r+1]-ay,vz=P[r+2]-az,hx=d[1]*vz-d[2]*vy,hy=d[2]*vx-d[0]*vz,hz=d[0]*vy-d[1]*vx,e=ux*hx+uy*hy+uz*hz;if(Math.abs(e)<1e-12)continue;
+    const sx=o[0]-ax,sy=o[1]-ay,sz=o[2]-az,u=(sx*hx+sy*hy+sz*hz)/e;if(u<0||u>1)continue;const mx=sy*uz-sz*uy,my=sz*ux-sx*uz,mz=sx*uy-sy*ux,w=(d[0]*mx+d[1]*my+d[2]*mz)/e;if(w<0||u+w>1)continue;const t=(vx*mx+vy*my+vz*mz)/e;if(t>0&&t<b)b=t;}
+  return b<max?[o[0]+d[0]*b,o[1]+d[1]*b,o[2]+d[2]*b]:null;}
 function pkFace(x,y,off,jaw){const w=pkCol(HEADT,1,y)*(y<-.03?lerp(1,jaw||1,Math.min(1,(-.03-y)/.05)):1),f=pkCol(HEADT,2,y);return[x,y,-f*Math.sqrt(Math.max(0,1-(x/w)**2))+pkDent(x,y)-(off||0)];}
 /* everything on the front of it. fine: for close-ups. Colours: 0 skin 8 lips 19 a man's lips 13 shaded skin 3 hair 9 white 10 iris 5 black */
 function pkFeatures(b,fine,fem,jaw){const n=fine?28:16,H=HEADT;
@@ -409,7 +415,7 @@ function updatePeople(dt,live){
       const a=ed>.5?Math.atan2(-ex,-ez):Math.atan2(-q.tx*w.dir,-q.tz*w.dir);let dy=a-w.yaw;w.yaw+=Math.atan2(Math.sin(dy),Math.cos(dy))*Math.min(1,dt*6);}
     if((w.gt=(w.gt||0)-dt)<=0||w.gy===undefined){w.gt=(.22+.1*w.look)*(far?5:1);{if(w.xing||!inOtherRoad(w.x,w.z,w.e.r,w.y))w.rd=0;else if((w.rd=(w.rd||0)+w.gt)>5&&!pplSeen(w.x-x,w.z-z,Math.hypot(w.x-x,w.z-z)))w.on=false;}w.gy=surfaceH(w.x,w.z,w.y+.6)-q.y;if(Math.abs(w.gy)>1.2)w.gy=0;}w.y=lerp(w.y,q.y+w.gy,Math.min(1,dt*9));
     const hop=w.leap>.45?Math.sin((1.1-w.leap)/.65*3.14)*.28:0,wet=W.rain>.25&&!w.dog&&!underRoof(w.x,w.z)&&(w.phone||w.umb!==0x23262c||i%2);
-    const pose=w.hi>0?2:wet?1.3:w.gos?4:w.dog?.3:w.phone?1:0;putPerson(OUT[w.kind],n[w.kind]++,w,w.x,w.y+hop,w.z,w.yaw,w.amp,pose);
+    const pose=w.hi>0?2:wet?1.3:w.gos?4.3:w.dog?.3:w.phone?1:0;putPerson(OUT[w.kind],n[w.kind]++,w,w.x,w.y+hop,w.z,w.yaw,w.amp,pose);
     _pm4.compose(_pv.set(w.x,w.y+.02,w.z),_pq.setFromAxisAngle(_pY,w.yaw),_ps.set(.95,1,1.15));blobs.setMatrixAt(ns++,_pm4);
     if(wet&&w.hi<=0){const c=Math.cos(w.yaw),s=Math.sin(w.yaw),ox=.160,oz=-.365;_pm4.compose(_pv.set(w.x+ox*c+oz*s,w.y+2.12*w.size,w.z-ox*s+oz*c),_pq.setFromAxisAngle(_pY,w.yaw),_ps.setScalar(1.08));umbs.setMatrixAt(nu,_pm4);umbs.setColorAt(nu,_pc.set(w.umb));nu++;}
     if(w.dog&&nd<24){const c=Math.cos(w.yaw),s=Math.sin(w.yaw),ox=.62,oz=-.45;putPerson(dogs,nd++,{size:1,top:0xb02a2a,leg:0,hair:w.dogC,skin:0,phase:w.phase},w.x+ox*c+oz*s,w.y,w.z-ox*s+oz*c,w.yaw,w.amp,0);}

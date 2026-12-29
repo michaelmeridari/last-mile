@@ -10,7 +10,7 @@ const GAUGES=[
   {id:'cafe',n:'Café racer',s:'White faces, and the revs matter most',p:130,face:'#f6f5f0',ink:'#17181b',needle:0xd8241c,cap:0x17181b,red:'#d8241c',rim:'brass',cup:0x9a7a3a,lit:[1,.90,.76],dials:[[92,146,88],[366,128,122]]},
   {id:'lcd',n:'Eighties LCD',s:'The future, as seen from 1985',p:70,modern:true},
   {id:'race',n:'Race screen',s:'Gear in the middle, revs all round it',p:150,modern:true},
-  {id:'glass',n:'Colour touchscreen',s:'Bright, round and very pleased with itself',p:180,modern:true},...NVGAUGES,...DMGAUGES];   /* nvkit.js, dmkit.js */
+  {id:'glass',n:'Colour touchscreen',s:'Bright, round and very pleased with itself',p:180,modern:true},...NVGAUGES,...DMGAUGES,...YUGAUGES];   /* nvkit.js, dmkit.js, yu/yukit.js */
 const GAUGE={per:{},on:0,own:[0],q:null,rev:0,spd:0,sets:[],mat:null};
 try{const o=JSON.parse(localStorage.getItem('lm-gauges')||'null');if(o&&Array.isArray(o.own)){GAUGE.own=GAUGES.map((g,i)=>i).filter(i=>!i||o.own.includes(GAUGES[i].id));const k=GAUGES.findIndex(g=>g.id===o.on);GAUGE.on=GAUGE.own.includes(k)?k:0;if(o.per&&typeof o.per==='object')for(const b in o.per){const i=GAUGES.findIndex(g=>g.id===o.per[b]);if(i>=0&&GAUGE.own.includes(i))GAUGE.per[b.slice(0,20)]=i;}}}catch(_){}
 const gaugeKeep=()=>{try{localStorage.setItem('lm-gauges',JSON.stringify({on:GAUGES[GAUGE.on].id,own:GAUGE.own.map(i=>GAUGES[i].id),per:Object.fromEntries(Object.entries(GAUGE.per).map(([b,i])=>[b,GAUGES[i].id]))}));}catch(_){}};
@@ -54,11 +54,11 @@ function gStatic(S,max){const k=S.id+max+uName();if(_gStat[k])return _gStat[k];c
   if(d){gDial(D,S,...b,{max:4,big:2,small:1,k:.34,fmt:v=>['E','','½','','F'][v]});   /* the clock */
     const[x,y,r]=d;D.fillStyle=S.face;D.beginPath();D.arc(x,y,r,0,7);D.fill();for(let i=0;i<12;i++){const q=i/6*Math.PI,l=i%3?r*.1:r*.2;D.strokeStyle=S.ink;D.lineWidth=i%3?2:4;D.beginPath();D.moveTo(x+Math.cos(q)*r*.92,y+Math.sin(q)*r*.92);D.lineTo(x+Math.cos(q)*(r*.92-l),y+Math.sin(q)*(r*.92-l));D.stroke();}
     gText(D,'FUEL',b[0],b[1]+b[2]*.74,9.5,S.ink,{serif:1});}
-  else if(S.alt)gDial(D,S,...b,{max:S.alt,big:200,small:50,k:.165});
+  else if(S.alt)gDial(D,S,...b,{max:S.alt,big:S.alt>1500?400:200,small:S.alt>1500?100:50,k:.165});
   else{gDial(D,S,...b,{max:9,big:1,small:b[2]>115?.2:.5,red:7.4,k:.2});gText(D,'x1000 RPM',b[0],b[1]-b[2]*.34,b[2]*.095,S.ink);}
   gText(D,uName(),a[0],a[1]-a[2]*.32,a[2]*.12,S.ink,{serif:S.serif,w:S.serif?'italic 700':'700'});
   if(S.id==='cream')gText(D,'Aldmoor',a[0],a[1]+a[2]*.30,a[2]*.115,S.ink,{serif:1,w:'italic 700'});
-  if(NVDECO[S.id])NVDECO[S.id](D,S);   /* nvbikes.js */
+  {const d=NVDECO[S.id]||YUDECO[S.id];if(d)d(D,S);}   /* nvbikes.js, and below */
   return _gStat[k]=c;}
 function gRound(D,x,y,w,h,r){D.beginPath();D.moveTo(x+r,y);D.arcTo(x+w,y,x+w,y+h,r);D.arcTo(x+w,y+h,x,y+h,r);D.arcTo(x,y+h,x,y,r);D.arcTo(x,y,x+w,y,r);D.closePath();}
 const OLD=(D,S,q,flat)=>{const max=q.max||speedoMax(),[a,b,d]=S.dials,hot=q.hot,at=v=>A0+ASW*v/max;D.clearRect(0,0,512,256);D.drawImage(gStatic(S,max),0,0,512,256);
@@ -125,6 +125,36 @@ const FACES={
     gText(D,gTime(q),426,112,34,I,{w:'800'});gText(D,radioLabel(),426,144,18,radio.st>=0?'#7a4ae0':M);
     D.fillStyle='#dfe6ef';gRound(D,364,162,124,18,9);D.fill();D.fillStyle=P.fuel<20?'#e0352c':'#2fb7c4';gRound(D,364,162,Math.max(18,1.24*P.fuel),18,9);D.fill();gText(D,'Fuel '+Math.round(P.fuel)+'%',364,196,17,I,{al:'left'});
     gCrate(D,390,224,.7,'#b9c4d2');if(bikeLoaded())gText(D,Math.round(P.job.cond)+'%',412,226,18,I,{al:'left',w:'800'});gEngine(D,316,214);}};
+/* ---- Yunhai's: what's painted on the three with needles, and the screen ---- */
+const _yuIn=(D,x,y,r,f)=>{D.save();D.beginPath();D.arc(x,y,r,0,7);D.clip();f();D.restore();};
+const YUDECO={
+  /* a crackle, like good glaze has: cracks that wander, each leaving the one before it; and four curls of cloud round the middle */
+  celadon(D,S){for(const[k,[x,y,R]]of S.dials.entries())_yuIn(D,x,y,R*.97,()=>{const r=mulberry(31+k*7);D.lineCap='round';const go=(a,b,q,l,d)=>{D.strokeStyle='rgba(74,104,84,'+(.34-.07*d)+')';D.lineWidth=R*(.0085-.0016*d);D.beginPath();D.moveTo(a,b);for(let i=0;i<l;i++){q+=(r()-.5)*.62;a+=Math.cos(q)*R*.075;b+=Math.sin(q)*R*.075;D.lineTo(a,b);if(d<2&&r()<.30)L.push([a,b,q+(r()<.5?1.35:-1.35),4+r()*8,d+1]);}D.stroke();},L=[];for(let i=0;i<13;i++){const a=i/13*6.2832+r()*.3;L.push([x+Math.cos(a)*R*.98,y+Math.sin(a)*R*.98,a+Math.PI+(r()-.5)*.9,14,0]);}while(L.length)go(...L.shift());
+      D.strokeStyle='#3f7a68';D.lineWidth=R*.020;for(const a of[-.55,.55,Math.PI-.55,Math.PI+.55]){const X=x+Math.cos(a)*R*.31,Y=y+Math.sin(a)*R*.27,s=Math.cos(a)>0?1:-1;D.beginPath();for(let i=0;i<=22;i++){const q=i/22*4.9,w=R*(.014+.0145*q);D.lineTo(X+s*Math.cos(q)*w,Y+Math.sin(q)*w*.8);}D.lineTo(X+s*R*.19,Y+R*.030);D.stroke();}
+      D.lineWidth=R*.014;for(const q of[.955,.925]){D.beginPath();D.arc(x,y,R*q,0,7);D.stroke();}});},
+  /* a ring of square fret in gold, and a peony of circles inside it */
+  lacquer(D,S){const[x,y,R]=S.dials[0],G='#d8a94a',n=22;D.strokeStyle=G;D.lineWidth=R*.014;for(const q of[.545,.425]){D.beginPath();D.arc(x,y,R*q,0,7);D.stroke();}
+    const at=(a,q)=>[x+Math.cos(a)*R*q,y+Math.sin(a)*R*q];for(let i=0;i<n;i++){const a=i/n*6.2832,w=6.2832/n;D.beginPath();for(const[u,v]of[[.06,.445],[.06,.525],[.80,.525],[.80,.465],[.34,.465],[.34,.498],[.58,.498]])D.lineTo(...at(a+u*w,v));D.stroke();}
+    D.globalAlpha=.55;D.lineWidth=R*.011;for(let i=0;i<8;i++){const a=i/8*6.2832;D.beginPath();D.arc(...at(a,.20),R*.155,0,7);D.stroke();}D.globalAlpha=1;
+    for(const[a,b,r]of S.dials.slice(1)){D.strokeStyle=G;D.lineWidth=2;D.beginPath();D.arc(a,b,r*.96,0,7);D.stroke();}},
+  /* rows of stone peaks standing in mist, the nearer the darker, a bird or two, and a red seal */
+  inkpeaks(D,S){for(const[k,[x,y,R]]of S.dials.entries()){_yuIn(D,x,y,R*.60,()=>{const r=mulberry(12+k*5);for(let j=0;j<3;j++)for(let i=0;i<5;i++){const X=x+R*((i-2)*.27+(r()-.5)*.16),w=R*(.075+r()*.06),h=R*(.62-.13*j)*(.55+r()*.5),Y=y+R*(.10+.13*j),g=D.createLinearGradient(0,Y-h,0,Y+R*.10),a=.15+.10*j;g.addColorStop(0,'rgba(44,62,66,'+a+')');g.addColorStop(1,'rgba(44,62,66,0)');D.fillStyle=g;D.beginPath();D.moveTo(X-w*1.1,Y+R*.1);D.bezierCurveTo(X-w,Y-h*.7,X-w*.6,Y-h,X,Y-h);D.bezierCurveTo(X+w*.7,Y-h,X+w*.8,Y-h*.6,X+w*1.2,Y+R*.1);D.fill();}
+      D.strokeStyle='rgba(38,40,42,.6)';D.lineWidth=R*.012;for(const[a,b,s]of[[.26,-.34,1],[.35,-.29,.7]]){const X=x+(k?-1:1)*a*R,Y=y+b*R,w=R*.045*s;D.beginPath();D.moveTo(X-w,Y-w*.5);D.quadraticCurveTo(X-w*.4,Y-w*.7,X,Y);D.quadraticCurveTo(X+w*.4,Y-w*.7,X+w,Y-w*.5);D.stroke();}});
+      if(!k){const s=R*.105,X=x+R*.40,Y=y+R*.20;D.fillStyle='#a8241f';gRound(D,X-s/2,Y-s/2,s,s,s*.18);D.fill();D.strokeStyle='#f3ead2';D.lineWidth=s*.09;D.beginPath();D.moveTo(X-s*.28,Y+s*.26);D.lineTo(X-s*.28,Y-s*.24);D.lineTo(X+s*.28,Y-s*.24);D.lineTo(X+s*.28,Y+s*.26);D.moveTo(X,Y-s*.24);D.lineTo(X,Y+s*.26);D.moveTo(X-s*.28,Y+s*.02);D.lineTo(X+s*.28,Y+s*.02);D.stroke();}
+      D.strokeStyle='rgba(38,40,42,.75)';D.lineWidth=R*.016;D.beginPath();D.arc(x,y,R*.95,0,7);D.stroke();}}};
+/* ten lanterns on a string across the street, lit one after another by the revs; roofs, windows and a wet road below */
+FACES.lanterns=(D,q)=>{const hot=q.hot,I='#ffe9c4',M='#b79a86';let g=D.createLinearGradient(0,0,0,256);g.addColorStop(0,'#0d1226');g.addColorStop(.62,'#2a1a34');g.addColorStop(1,'#120d1a');D.fillStyle=g;D.fillRect(0,0,512,256);
+  D.fillStyle='#17101e';D.beginPath();D.moveTo(0,152);for(const[a,b]of[[34,128],[78,150],[78,166],[92,166],[128,142],[166,166],[346,166],[384,142],[420,166],[434,166],[434,150],[478,128],[512,152],[512,256],[0,256]])D.lineTo(a,b);D.fill();
+  D.fillStyle='rgba(255,190,96,.55)';for(const x of[14,36,58,112,130,372,390,446,468,490])D.fillRect(x,172,9,13);
+  D.strokeStyle='#5a4238';D.lineWidth=2;D.beginPath();for(let i=0;i<=24;i++){const u=i/24;D.lineTo(512*u,10+60*u*(1-u));}D.stroke();
+  const on=q.rpm*10;for(let i=0;i<10;i++){const u=(i+.5)/10,x=512*u,y=34+60*u*(1-u),l=clamp(on-i,0,1),c=i>7?[255,92,52]:[255,168,64],w=13;if(l>.02){const h=D.createRadialGradient(x,y,2,x,y,32);h.addColorStop(0,'rgba('+c+','+.55*l+')');h.addColorStop(1,'rgba('+c+',0)');D.fillStyle=h;D.fillRect(x-32,y-32,64,64);}
+    D.strokeStyle='#5a4238';D.beginPath();D.moveTo(x,y-24);D.lineTo(x,y-11);D.stroke();D.fillStyle='rgb('+[96,30,34].map((v,k)=>Math.round(lerp(v,c[k],l)))+')';D.beginPath();D.ellipse(x,y,w,11,0,0,7);D.fill();D.strokeStyle='rgba(60,14,16,.55)';D.lineWidth=1.5;for(const e of[.38,.78]){D.beginPath();D.ellipse(x,y,w*e,11,0,0,7);D.stroke();}D.fillStyle='#c89a3a';D.fillRect(x-5,y-13,10,3);D.fillRect(x-5,y+10,10,3);D.fillRect(x-1,y+13,2,8);}
+  gText(D,q.kmh,256,124,86,hot?'#ff6a4a':I,{w:'800'});gText(D,uName(),256,170,18,M);
+  D.fillStyle='rgba(142,31,34,.92)';gRound(D,166,88,40,48,6);D.fill();D.strokeStyle='#d8a94a';D.lineWidth=2;gRound(D,170,92,32,40,4);D.stroke();gText(D,q.rev?'R':q.gear,186,113,30,'#fff3d8',{w:'800'});
+  gSign(D,52,104,33,q.lim,hot);gText(D,P.limiter?'LIM '+uSpd(P.limiter):'LIM OFF',118,104,16,P.limiter?'#8af0a8':M,{w:'800'});gText(D,gTime(q),452,96,34,I,{w:'800'});gText(D,radioLabel(),452,124,16,M);
+  if(blinkOn(-1))gArrow(D,196,170,-1,.9,'#6af08a');if(blinkOn(1))gArrow(D,316,170,1,.9,'#6af08a');if(W.light!==2)gLamp(D,346,112,.8,lampCol('#554'));
+  D.fillStyle='#0c0912';gRound(D,60,212,250,20,10);D.fill();{const w=2.5*P.fuel;if(w>1){D.save();gRound(D,60,212,250,20,10);D.clip();D.fillStyle=P.fuel<20?'#ff5a3a':'#f0a848';D.fillRect(60,212,w,20);D.restore();}}gText(D,'Fuel',34,223,16,M);gText(D,Math.round(P.fuel)+'%',332,223,17,I,{al:'left',w:'800'});
+  gCrate(D,430,216,.85,'#4a3a44',I);if(bikeLoaded())gText(D,Math.round(P.job.cond)+'%',454,219,18,I,{al:'left',w:'800'});gEngine(D,394,222);};
 function gFace(D,i,q,flat){const S=GAUGES[i];S.dials?OLD(D,S,q,flat):FACES[S.id](D,q);}
 /* cracked glass once the bike's had a few knocks */
 function gCracks(D){const d=P.dmg;if(d<50)return;D.save();D.globalCompositeOperation='source-atop';dashCracks(D);D.restore();}
@@ -171,12 +201,13 @@ function makeDash(o){if(o.dash==='still'){const s={g:new THREE.Group(),mat:null,
 
 /* every bike keeps its own set, and an old one comes with clocks to match (rideBike in stable.js) */
 const GAUGEFOR={lapwing:2,pippin:3,nightjar:1,firecrest:4,packhorse:2,wayfarer:2,corvane:6};
+{const b=8+NVGAUGES.length+DMGAUGES.length;Object.assign(GAUGEFOR,{porter110:b,swallow:b,twoteas:b+1,ninepasses:b+2,ninepasses890:b+2});}   /* what each of Yunhai's comes with */
 function gaugeSwap(from,to){if(from&&GAUGE.per[from]===undefined)GAUGE.per[from]=GAUGE.on;if(GAUGE.per[to]===undefined){const g=GAUGEFOR[to]||0;if(!GAUGE.own.includes(g))GAUGE.own.push(g);GAUGE.per[to]=g;}GAUGE.on=GAUGE.per[to];gaugeKeep();}
 /* ---------- at the garage ---------- */
 {const s=document.createElement('style');s.textContent=`.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:8px}.gg button{border:2px solid transparent;border-radius:14px;padding:8px;background:rgba(255,255,255,.06);color:#fff;font:700 15px Rubik,sans-serif;text-align:left;cursor:pointer;display:block}.gg button.on{border-color:#7cf2a0}.gg button:hover{background:rgba(255,255,255,.12)}.gg button:focus-visible{outline:2px solid #fff;outline-offset:1px}.gg button:disabled{cursor:default;color:#c4bfdc}.gg canvas{width:100%;display:block;border-radius:8px;background:#26213f}.gg .t{display:flex;justify-content:space-between;gap:8px;margin-top:7px}.gg .t b{color:var(--acc);white-space:nowrap}.gg .on .t b{color:#7cf2a0}.gg small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:2px}.gg h3{grid-column:1/-1;margin:4px 0 -4px;font:italic 800 17px Rubik,sans-serif}`;document.head.appendChild(s);}
 function gaugeMenu(msg,at){
   const pick=i=>()=>{const S=GAUGES[i];if(i===GAUGE.on)return;if(!GAUGE.own.includes(i)){if(P.cash<S.p)return;P.cash-=S.p;ledger(S.n+' gauges',-S.p);GAUGE.own.push(i);}GAUGE.on=i;GAUGE.per[FLEET[FLT.on].id]=i;gaugeKeep();sfx('gear-up',.6);if(GAUGE.q)drawDash(GAUGE.q);gaugeMenu(S.n+' fitted.',i);};
-  const nv=[...NVGAUGES,...DMGAUGES].map((g,i)=>i+8).filter(i=>GAUGE.own.includes(i)||(GAUGES[i].dm?dmHere():nvHere())),old=nv.filter(i=>!GAUGES[i].modern),order=[...old,1,2,3,4,0,5,6,7,...nv.filter(i=>GAUGES[i].modern)];openMenu('Gauges',order.map(i=>({label:GAUGES[i].n,act:pick(i)})));
+  const nv=[...NVGAUGES,...DMGAUGES,...YUGAUGES].map((g,i)=>i+8).filter(i=>GAUGE.own.includes(i)||(GAUGES[i].yu?ykHere():GAUGES[i].dm?dmHere():nvHere())),old=nv.filter(i=>!GAUGES[i].modern),order=[...old,1,2,3,4,0,5,6,7,...nv.filter(i=>GAUGES[i].modern)];openMenu('Gauges',order.map(i=>({label:GAUGES[i].n,act:pick(i)})));
   const J=$('jobs');J.innerHTML='';const H=document.createElement('div');H.className='tnh';const a=document.createElement('span'),b=document.createElement('b');a.setAttribute('role','status');a.textContent=msg||'What you buy stays yours. Swap back for nothing.';b.textContent='You have £'+Math.floor(P.cash).toLocaleString('en-GB');H.append(a,b);
   const G=document.createElement('div');G.className='gg';const q={alt:640,kmh:UNIT.mph?42:68,lim:uLim(80),gear:3,rev:false,hh:10,mm:9,bar:.4,rpm:.62,max:UNIT.mph?140:220};
   order.forEach((i,k)=>{const S=GAUGES[i],on=i===GAUGE.on,own=GAUGE.own.includes(i);if(k===0||i===0){const h=document.createElement('h3');h.textContent=k?'Modern':'Old style';G.append(h);}

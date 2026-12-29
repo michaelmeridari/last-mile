@@ -193,7 +193,7 @@ function headGeoOld(look,capC,mode,soft){const fem=look[0]===1,cut=CUTS[look[5]]
   /* warm cheeks and ears */
   if(!soft){const P=p.p,C=p.c;for(let i=0;i<p.k;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(Math.abs(C[i*3]-C_SKIN.r)>.001)continue;const q=z<0?_g2((Math.abs(x)-.043)/.017)*_g2((y+.028)/.016):0,e=Math.abs(x)>.078?.7:0,n=_g2(x/.012)*_g2((y+.032)/.012)*(z<-.09?.7:0),m=Math.min(1,q+e+n)*.9;C[i*3]*=1+.05*m;C[i*3+1]*=1-.15*m;C[i*3+2]*=1-.16*m;}}
   if(soft){soft.b0=p.k;if(look[7]!==1)beardOn(p,look[7],H,jaw);soft.h0=p.k;if(!soft.hair(p,cut,H,mode))hairOn(p,cut,H,fem,mode);soft.h1=p.k;}else{beardOn(p,look[7],H,jaw);hairOn(p,cut,H,fem,mode);}if(look[13]&&(mode!=='lid'||HELMETS[look[4]].bubble))specsOn(p,look,jaw);
-  if(look[8]>1&&mode!=='lid')winterHat(p,look);else
+  if(soft)soft.c0=p.k;if(look[8]>1&&mode!=='lid')winterHat(p,look);else
   if(mode==='cap'){ /* the cap: panels, button, badge, and a curved peak */
     const B=new THREE.Color(capC),B2=B.clone().multiplyScalar(.62),L=[[0,.066],[1.0,.051],[1.57,.034],[3.2,.014]];pkCap(p,L,.0165,.0235,32,8,B,(i,j,A,v)=>i%8===4?-.0012:0);
     pkSheet(p,[[-.001,.0135],[.000,.0180],[.010,.0190],[.0115,.0165]].map(([d,g])=>{const r=[];for(let i=0;i<=32;i++){const a=(i%32)/32*6.28319;r.push(pkHead(a,pkLin(pkAng(a),L)+d,g));}return r;}),B2);

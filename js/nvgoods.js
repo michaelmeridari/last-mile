@@ -45,7 +45,7 @@ function nvLooks(){const uri=(w,h,s)=>'url("data:image/svg+xml,'+encodeURICompon
   const knitP=['x...x...','.x.x.x.x','..x...x.','........','..xxx...','.x...x..','x..x..x.','.x...x..','..xxx...','........'];
   Object.assign(CASES,{
     nvknit:['Winter jumper',26,'Keeps the battery warm',uri(24,30,'<path d="M0 0h24v30H0z" fill="#7a2434"/>'+knitP.map((r,j)=>[...r].map((c,i)=>c==='x'?'<path d="M'+i*3+' '+j*3+'h3v3h-3z" fill="#f0e6d0"/>':'').join('')).join('')),N],
-    nvflag:['Valley stripes',20,'Maroon, yellow, maroon','linear-gradient(180deg,#8a2a3a 0 33%,#f0d060 33% 66%,#8a2a3a 66%)',N],
+    nvflag:['Valley flag',20,'Maroon, a white mountain, a gold edge',flagCSS('norvale'),N],
     nvboard:['Chalet boards',34,'Real pine. Real enough',uri(40,16,'<path d="M0 0h40v16H0z" fill="#7a4c2c"/><path d="M0 0h40v7.200H0z" fill="#8a5a36"/><path d="M0 7.200h40v.9H0zM0 15.100h40v.9H0z" fill="#4a2c18"/><path d="M6 0v7M27 8v7" stroke="#4a2c18"/>'),N],
     nvedel:['Edelweiss',32,'Allowed, because it\'s a phone case',uri(34,34,'<path d="M0 0h34v34H0z" fill="#1f4a3c"/>'+edel(9,10,8)+edel(26,27,6)),N],
     nvice:['Lake ice',38,'Don\'t skate on it','linear-gradient(115deg,transparent 48%,rgba(255,255,255,.75) 49% 50%,transparent 51%),linear-gradient(62deg,transparent 30%,rgba(255,255,255,.55) 31% 32%,transparent 33%),linear-gradient(160deg,#dff2f8,#7ab8d0 45%,#3f7f9c 75%,#a8d8e4)',N]});

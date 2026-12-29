@@ -19,7 +19,7 @@ function openMenu(title,items){
     if(it.tag){const tag=document.createElement('span');tag.className='tag';tag.style.color=it.col||'#fff';tag.textContent=it.tag;t.append(tag);}
     t.append(document.createTextNode(it.label));const s_=document.createElement('div');s_.className='s';s_.textContent=it.sub||'';mid.append(t,s_);
     const pr=document.createElement('div');pr.className='p';pr.textContent=it.price||'';
-    if(it.pic){const w=document.createElement('div');w.className='sw'+(it.tall?' tall':'');if(it.svg)w.innerHTML=it.pic;else w.style.background=it.pic;row.className+=' pic';row.append(k,w,mid,pr);}else row.append(k,mid,pr);row.style.cursor='pointer';row.onclick=()=>menuPick(i);$('jobs').appendChild(row);
+    if(it.pic){const w=document.createElement('div');w.className='sw'+(it.tall?' tall':'');if(it.svg)w.innerHTML=it.pic;else w.style.background=it.pic;row.className+=' pic';row.append(k,w,mid,pr);}else{const I=menuIcon(it);/* js/menuicons.js */if(I){const n=document.createElement('span');n.textContent=k.textContent;k.textContent='';k.className='k ki';k.append(n,I);row.className+=' hasmi';}row.append(k,mid,pr);}row.style.cursor='pointer';row.onclick=()=>menuPick(i);$('jobs').appendChild(row);
   });
   $('boardOv').hidden=false;try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}
 }
