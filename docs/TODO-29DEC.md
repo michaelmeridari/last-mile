@@ -36,3 +36,19 @@ Michael, 29 Dec 20:41: order is now tonight's fixes, then Rose's area, then the 
 SHIPPED 29 Dec 21:12 (18f795d): the whole 28 December list and the day and night lengths. Next: Rose's area (helper on /home/claude/h2), then the safari bus, then Aldbury.
 
 SHIPPED 29 Dec 22:30: Rose's area. Next: the safari bus, then Aldbury (show him the map first).
+
+SHIPPED 29 Dec 22:55 (499911b): game built behind the launcher, full screen asked once, updates in the launcher, signs to Rose's area.
+
+Michael, 29 Dec 23:16, NOT STARTED, to be talked through first (he has now been to Rose's area, so it's no longer a secret from him). Pictures: /mnt/user-data/uploads/{83afd7c7,0f718de4,b8468199,9e1580ee,d43919f4,df04719e,3a8ec8ee,afb694b2,1b77c0e5,4dbe3bc7,8ae5e209,4595773a,3df59e6e,59a42173,0a74731d,b73e14bb,4392a890,14a93764,1d43c00a,f00da098}-image.png
+- Launcher: show the building progress there; all preloading and downloading moved to it
+- Lanshu hotel: see-through strip at the side of the bathroom; stairs see-through and you clip in; same in some Yunhai homes
+- Aldmoor's flag still looks like Norway's, inside and outside the embassy
+- Sign between Lanshu hotel and Lanshu Motors is behind a house; all signs too small to read
+- Gauges behind the Ockham's crossbar; plate eaten by the mudguard; clock on the green Lanshu gauges off, or a choice
+- F10 fuel does nothing for him, works for Rose
+- 690 no faster (3 mph over the Postillion: bigTop squeezes it). No bike over 120 mph however tuned; the 200 km/h award to match
+- Rice fields swallowed by the grass
+- Hidden Peaks: more realistic mountain texture; missing triangles in the mountains; mist seems to turn with the bike (puffs are cards that face you, cloud sheets follow you); floaty grass by the bridge to the echo lookout
+- Lip Lane: traffic is turning round outside the house (the roads are marked still, but cars get there). Road to stop further up, grass track after; no strangers in the hot tub
+- The House That Faces Away: grass through the garage, tree through the roof, fireplace over the window, stove and pottery racks on glass, teapot handle, bathroom heard from other rooms and can't be entered, windows all one style, bench blocking the bedroom's sliding doors, sitting wrong way in the hot tub, no laptop in baths and tubs, gap between wall and roof, sink and all water better, screens blinding from the inside
+- A skill or check so that helpers look for such things themselves
