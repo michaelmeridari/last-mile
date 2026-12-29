@@ -37,14 +37,18 @@ h2{font:italic 800 clamp(28px,2.6vw,40px)/1.05 Rubik,sans-serif;margin:0 0 22px;
 h3{font:700 20px/1.25 Rubik,sans-serif;margin:28px 0 6px}
 p{margin:0 0 12px;color:#e4e1f4}
 main .b{margin:4px 0 8px}
-/* what's new: three in a row, each with its picture, and the one that's showing behind has the line along its top */
-.home>*{max-width:none}.new{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.3vw,22px);width:min(100%,1080px)}
-.new button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;border:0;border-radius:12px;overflow:hidden;background:rgba(24,19,50,.92);text-align:left;box-shadow:inset 0 0 0 1px var(--line);transition:background .2s}
-.new button:hover{background:#2a2350}.new img{display:block;width:100%;aspect-ratio:16/8;object-fit:cover}
-.new i{height:4px;background:transparent;transition:background .4s}.new .on i{background:var(--acc)}
-.new span{display:block;padding:12px 16px 16px}.new b{display:block;font:italic 800 clamp(17px,1.35vw,21px)/1.15 Rubik,sans-serif;margin-bottom:5px;text-wrap:balance}
-.new em{font-style:normal;font-size:14px;line-height:1.45;color:#e4e1f4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-.more{display:flex;flex-wrap:wrap;gap:0 24px;width:min(100%,1080px);margin-top:8px;text-shadow:0 1px 10px var(--night)}
+/* what's new: three in a row, each with its picture, leaning the way the lettering does. Their edges run on past the corners and fade; the one that's showing behind has them lit */
+.home>*{max-width:none}main.home{overflow-x:hidden}
+.new{--lean:9deg;--on:30px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(30px,2.6vw,46px);width:min(100%,1120px);padding:var(--on) 26px}
+.new button{--c:rgba(255,255,255,.34);position:relative;display:block;padding:0;border:0;background:none;text-align:left;transform:skewX(calc(-1*var(--lean)))}
+.new button::before{content:"";position:absolute;inset:calc(-1*var(--on));z-index:1;pointer-events:none;--h:linear-gradient(90deg,transparent,var(--c) calc(var(--on)*1.6),var(--c) calc(100% - var(--on)*1.6),transparent);--v:linear-gradient(transparent,var(--c) calc(var(--on)*1.6),var(--c) calc(100% - var(--on)*1.6),transparent);
+  background:var(--h) 0 var(--on)/100% 2px no-repeat,var(--h) 0 calc(100% - var(--on))/100% 2px no-repeat,var(--v) var(--on) 0/2px 100% no-repeat,var(--v) calc(100% - var(--on)) 0/2px 100% no-repeat}
+.new button.on,.new button:hover{--c:var(--acc)}
+.new div{height:100%;overflow:hidden;background:rgba(24,19,50,.92);transition:background .2s}.new button:hover div{background:#2a2350}
+.new img{display:block;width:100%;aspect-ratio:16/8;object-fit:cover;transform:skewX(var(--lean)) scale(1.17)}
+.new span{position:relative;display:block;padding:13px 24px 18px;transform:skewX(var(--lean));}.new b{display:block;font:italic 800 clamp(17px,1.35vw,21px)/1.15 Rubik,sans-serif;margin-bottom:5px;text-wrap:balance}
+.new p{overflow:hidden;margin:0}.new em{font-style:normal;font-size:14px;line-height:1.45;color:#e4e1f4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.more{display:flex;flex-wrap:wrap;gap:0 24px;width:min(100%,1120px);padding:0 8px;margin-top:0;text-shadow:0 1px 10px var(--night)}
 @media (max-width:900px),(max-height:620px){.new img{display:none}.new em{-webkit-line-clamp:3}}
 time{display:block;color:var(--acc);font-size:15px}
 article{padding:20px 0;border-top:1px solid var(--line)}article:first-of-type{border:0;padding-top:0}article h3{margin:2px 0 4px}article p{margin:0}
@@ -137,7 +141,7 @@ const PG={at:'home',sub:''},KN={' ':'Space',shift:'Shift',tab:'Tab'},key=k=>el('
 const H=(h,...P)=>[el('h3','',h),...P.map(p=>typeof p==='string'?el('p','',p):p)];
 const PAGES={
   /* the first three with a picture (LTNEWS, js/ltweb.js), or failing that the first three */
-  home(){if(!D.news.length)return[];const L=cards();pics(L);return[el('div','new',L.map((n,i)=>{const im=n[3]?el('img'):null;if(im){im.src='img/news/'+n[3]+'.jpg';im.alt='';}const b=btn('',[el('i'),im,el('span','',el('b','',n[1]),el('em','',n[2]))],()=>show('news'));b.onpointerenter=b.onfocus=()=>back(n[3]?i+1:0,true);b.onpointerleave=b.onblur=()=>{BK.hold=false;};return b;})),
+  home(){if(!D.news.length)return[];const L=cards();pics(L);return[el('div','new',L.map((n,i)=>{const im=n[3]?el('img'):null;if(im){im.src='img/news/'+n[3]+'.jpg';im.alt='';}const b=btn('',el('div','',im?el('p','',im):null,el('span','',el('b','',n[1]),el('em','',n[2]))),()=>show('news'));b.onpointerenter=b.onfocus=()=>back(n[3]?i+1:0,true);b.onpointerleave=b.onblur=()=>{BK.hold=false;};return b;})),
     el('div','more',btn('q','What else is new',()=>show('news')),APP&&!localStorage.getItem('lm-name')?btn('q','Ridden on the website? Bring your courier in',()=>show('cour')):null)];},
   news(){return[el('h2','','What\'s new'),...D.news.map(story)];},
   help(){return[el('h2','','Help'),
