@@ -30,7 +30,8 @@ plateau at 200 m with the canyon in it, and jungle from about x -10500 on. Mount
 | approach | -14300, -11360 | 124 | 15 x 340 | dead straight, due north, to the pyramid. The trail runs up the middle |
 | pyramid | -14300, -11800 | 124 | 104 x 104 | the pyramid. Entrance on the south side |
 | bridgeE, bridgeW | -9490 / -9690, -9420 | 206 | 11 x 9 | the ends of the bridge |
-Waterholes: TTHOLES, at (-6950,-2600), (-4850,-2350) and a small one below the ranger station (-5668,-5152). Nothing grows on a site: ttSiteAt(x,z,margin) says if you're on one.
+Waterholes: TTHOLES, at (-6950,-2600), (-4850,-2350), a small one below the ranger station (-5668,-5152) and one inside the reserve (-4700,-5500). The fourth goes last: other things count on the order.
+The Kiroto Reserve: TTRES, x -5238 to -4545, z -5650 to -5030, fenced. Only the safari bus goes in, by two double gates at z -5440 (in) and -5130 (out). Its track isn't in ROADS. js/ttres.js (track, fence, gates, fetching people out), js/ttresbus.js (bus and trip), js/ttreslife.js (who does what, by the trip's clock). Keep the yard clear round (-5546,-5272), where the bus stands. Nothing grows on a site: ttSiteAt(x,z,margin) says if you're on one.
 Numbers used by co-op or saved games must not depend on what's been built yet.
 
 ## The river: TTRIV
