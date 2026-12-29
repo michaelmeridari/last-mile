@@ -32,7 +32,7 @@ function stormTick(dt,live){const S=STORM,x=bodyX(),z=bodyZ(),nv=landOf(x,z)==='
   const dk=S.k*(1-FX.night.value*.6);hemi.intensity*=1-.22*dk;sun.intensity*=1-.55*dk;for(const c of[skyU.top.value,skyU.hor.value]){c.multiplyScalar(1-.30*dk);}scene.fog.color.copy(skyU.hor.value);
   if(audio&&S.buf.length<3&&dt>0&&(S.wait=(S.wait||0)+dt)>.6){S.wait=0;const i=S.buf.length;S.buf.push([stormRoll(audio.ac,41+i*17,i===0),i===0]);}
   /* is there one now? A slot is nine seconds of the shared clock */
-  if(live&&dt>0){const T=(W.day%200*24+W.hour)/.025,i=Math.floor(T/9),h=n=>stormH(i%9973,n);if(S.slot!==i&&T/9-i>h(1)*.7){const first=S.slot===null;S.slot=i;if(!first&&h(2)<.20+.55*S.k&&S.k>.12&&now-S.last>2.5){S.last=now;
+  if(live&&dt>0){const T=clockS()%540000,i=Math.floor(T/9),h=n=>stormH(i%9973,n);if(S.slot!==i&&T/9-i>h(1)*.7){const first=S.slot===null;S.slot=i;if(!first&&h(2)<.20+.55*S.k&&S.k>.12&&now-S.last>2.5){S.last=now;
       /* mostly a way off; close ones are rare, and never on top of anybody */const a=h(3)*6.2832,D0=600+4200*Math.pow(h(4),.7),X=Math.round(x/2500)*2500+Math.cos(a)*D0,Z=Math.round(z/2500)*2500+Math.sin(a)*D0;let dx=X-x,dz=Z-z,D=Math.hypot(dx,dz)||1;const k=D<350?350/D:1;dx*=k;dz*=k;D*=k;
       const bolt=h(5)<.62;S.B.push({t:0,m:bolt?stormBolt(x+dx,z+dz,i%9973):null,D,dx:dx/D,dz:dz/D,s:bolt?lerp(1,.45,clamp((D-400)/4500,0,1)):.42,two:h(6)<.5});
       const e=camera.matrixWorld.elements;S.T.push({t:D/340,D,pan:(dx*e[0]+dz*e[2])/D});}}}

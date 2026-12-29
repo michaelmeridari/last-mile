@@ -474,7 +474,7 @@ let _tkST=0;TKT.push((dt,live,x,z)=>{const t=FX.time.value;for(let i=0;i<TKSTN.a
 
 /* ---- who lives here. Where they are is a sum of the clock, so you both see the same fish ---- */
 const TKAM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x1c1c1a,shininess:22,side:THREE.DoubleSide}),{key:'tkfur',color:'diffuseColor.rgb*=.88+.20*vn(vWP.xz*21.+vWP.y*33.);'});
-const tkClock=()=>(W.day*24+W.hour)*40;      /* seconds, near enough */
+const tkClock=()=>clockS();      /* seconds, near enough */
 const TKW={tur:[],her:[],ott:[],fish:null};
 const tkNearest=(x,z)=>{let d=Math.hypot(bodyX()-x,bodyZ()-z);for(const m of COOP.mates.values())d=Math.min(d,Math.hypot((m.s.foot?m.fx:m.x)-x,(m.s.foot?m.fz:m.z)-z));return d;};
 const tkE=(b,x,y,z,a,c,e,col,ry,rx)=>b.geo(new THREE.SphereGeometry(1,14,10),typeof col==='function'?col:(C,X,Y)=>C.set(col).multiplyScalar(.80+.30*smooth(y-c,y+c,Y)),new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx||0,ry||0,0,'YXZ')).multiply(new THREE.Matrix4().makeScale(a,c,e)).setPosition(x,y,z));

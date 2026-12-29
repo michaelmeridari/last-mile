@@ -59,7 +59,7 @@ class Traffic {
     for (const r of up) if (!r.lot) { const m = up.find(q => q !== r && q.lot && D(q, r) < NEAR); if (m) { this.join(r, m.lot); continue; }
       const o = up.find(q => q !== r && !q.lot && D(q, r) < NEAR); if (!o) { r.wait = 0; continue; }
       /* a moment, for whoever's been driving them to say where they are */const seed = [r, o].find(q => q.k && t - q.kt < 1500); r.wait = r.wait || t; if (!seed && t - r.wait < 2500) continue;
-      const L = { id: ++this.n % 90, C: makeCars(ROADS || (ROADS = openRoads(roads)), () => this.crew.H === null ? t / 1000 : this.crew.hour(Date.now()) * 40), in: new Set(), few: 0 }; this.lots.push(L); if (seed) L.C.seed(seed.k); this.join(r, L); this.join(o, L); }
+      const L = { id: ++this.n % 90, C: makeCars(ROADS || (ROADS = openRoads(roads)), () => this.crew.H === null ? t / 1000 : secOf(this.crew.hour(Date.now()))), in: new Set(), few: 0 }; this.lots.push(L); if (seed) L.C.seed(seed.k); this.join(r, L); this.join(o, L); }
     /* two lots that have come together: the fewer join the more */
     for (const r of up) if (r.lot) { const m = up.find(q => q.lot && q.lot !== r.lot && q.lot.in.size >= r.lot.in.size && D(q, r) < NEAR); if (m) { const L = r.lot; for (const q of [...L.in]) { L.in.delete(q); this.join(q, m.lot); } } }
     /* one left by themselves: they keep it a while, as the other's likely to be straight back */
@@ -87,7 +87,9 @@ class Traffic {
      out  {i, s} somebody's state, {l} somebody's gone, {hi} somebody's come, {po, now}, {c: {H: hours since the first day began, now, w: [which spell of weather, u, storm, how hard]}}
    u is the same for everybody: it rains where you are if it's less than how rainy your country is.
    Kept in memory only. If it's put to sleep it starts again from whoever speaks first, and that's them all agreed anyway. */
-const RATE = .025 / 1000;
+/* as in js/core.js: half an hour of daylight, a quarter of an hour of night */
+const DAYS = 2700, secOf = H => { const d = Math.floor(H / 24), h = H - d * 24; return d * DAYS + (h < 6 ? h * 90 : h < 20 ? 540 + (h - 6) * 1800 / 14 : 2340 + (h - 20) * 90); },
+  hourOf = T => { const d = Math.floor(T / DAYS), s = T - d * DAYS; return d * 24 + (s < 540 ? s / 90 : s < 2340 ? 6 + (s - 540) * 14 / 1800 : 20 + (s - 2340) / 90); };
 export class Crew extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.live = new Map(); this.H = null; this.at = 0; this.w = null; this.said = 0; this.cars = new Traffic(this); }
   who(ws) { try { return ws.deserializeAttachment() || {}; } catch { return {}; } }
@@ -103,7 +105,7 @@ export class Crew extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
   pass(from, text) { for (const ws of this.all()) if (ws !== from) try { ws.send(text); } catch { } }
-  hour(t) { return this.H + (t - this.at) * RATE; }
+  hour(t) { return hourOf(secOf(this.H) + (t - this.at) / 1000); }
   tell(t) { this.said = t; this.pass(null, JSON.stringify({ c: { H: this.hour(t), now: t, w: this.w } })); }
   webSocketMessage(ws, msg) {
     if (typeof msg !== 'string' || msg.length > MAX_MSG) return;

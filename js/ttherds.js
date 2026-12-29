@@ -8,7 +8,7 @@
      thAt(a,t)     where animal a is at time t (twT()), whether or not it's drawn: TWN.x, .z, .yaw, .mv, .act, .d
      thNear(x,z,r,t)  what's within r of a spot: [{h, a, d}], nearest first, one a herd
      TWH.solid     false: they don't stop you */
-const twT=()=>W.day*960+W.hour*40;
+const twT=()=>clockS();
 const TWACT={walk:0,graze:1,drink:2,lie:3,browse:4,stand:5,soak:6,wade:7};
 const TWH={on:false,L:[],near:[],t:0,sc:0,R:[],trees:new Map(),still:0,lx:0,lz:0,call:9,charge:null,mate:new Map(),ms:0,solid:true};
 const TWPAN=['The Big Puddle','The Ladle','Breakfast'];
@@ -66,13 +66,13 @@ function twSpot(S,h,B,i,n,act){for(let k=0;k<9;k++){const u=twH(i*13+n*7+k*131,h
     /* a drink over, an elephant backs off behind its own place, or it would be through its neighbour */
     if(act===TWACT.drink&&S.pan&&h.k==='elephant'){const a=S.a+(i-h.m/2)*Math.min(.30,2.6/h.m),r=twHoleR(S.pan,a,.02)+B.len*.92+4+v*7;return[S.pan.x+Math.cos(a)*r,S.pan.z+Math.sin(a)*r,Math.atan2(Math.cos(a),Math.sin(a))];}
     const a=u*6.283,r=Math.sqrt(v)*B.R*(S.by||1),x=S.x+Math.cos(a)*r,z=S.z+Math.sin(a)*r;if(twOpen(x,z,act===TWACT.lie?9:6))return[x,z];}return[S.x,S.z];}
-function*twRoundOf(h){const B=TWB[h.k],T=h.days*960,S=h.stops.map(([q,w,act],i)=>({...twStop(q,h),w,act:TWACT[act],i})),n=S.length;h.m=h.n;h.T=T;h.S=S;yield;
+function*twRoundOf(h){const B=TWB[h.k],T=h.days*DAYS,S=h.stops.map(([q,w,act],i)=>({...twStop(q,h),w,act:TWACT[act],i})),n=S.length;h.m=h.n;h.T=T;h.S=S;yield;
   /* the walk from each to the next, in short pieces, bent round water and people's yards */
   for(let i=0;i<n;i++){const a=S[i],b=S[(i+1)%n],L=Math.hypot(b.x-a.x,b.z-a.z),m=n>1?Math.max(1,Math.round(L/22)):0;a.way=[];let px=a.x,pz=a.z;a.len=0;const nx=(b.z-a.z)/(L||1),nz=-(b.x-a.x)/(L||1),bow=(twH(h.id,i+70)-.5)*L*.22;
     for(let k=1;k<=m;k++){const t=k/m;let x=lerp(a.x,b.x,t)+nx*bow*Math.sin(t*Math.PI),z=lerp(a.z,b.z,t)+nz*bow*Math.sin(t*Math.PI);if(k<m&&h.pan===undefined)for(let q=0;q<3;q++){for(const w of TTHOLES){const e=Math.hypot((x-w.x)/(w.rx+9),(z-w.z)/(w.rz+9));if(e<1){x=w.x+(x-w.x)/(e||.1);z=w.z+(z-w.z)/(e||.1);}}for(const s in TTSITES){const o=TTSITES[s],dx=x-o.x,dz=z-o.z,ex=o.hw+12-Math.abs(dx),ez=o.hd+12-Math.abs(dz);if(ex>0&&ez>0){if(ex<ez)x+=Math.sign(dx||1)*ex;else z+=Math.sign(dz||1)*ez;}}}
       a.len+=Math.hypot(x-px,z-pz);a.way.push([x,z]);px=x;pz=z;}yield;}
   const walk=S.reduce((q,s)=>q+s.len,0)/h.v,rest=T-walk-B.gap*h.n/h.v,W_=S.reduce((q,s)=>q+s.w,0);h.busy=walk/T;let t=0;for(const s of S){s.t0=t;s.t1=t+Math.max(25,rest*s.w/W_);t=s.t1+s.len/h.v;}
-  const off=h.at[1]*40-S[h.at[0]].t0;h.off=off;h.A=[];
+  const off=secOf(h.at[1])-S[h.at[0]].t0;h.off=off;h.A=[];
   for(let i=0;i<h.n;i++){const calf=h.calf&&i>=h.n-h.calf,kind=h.k==='pride'?i===0||i===4?'lion':'lioness':calf?'calf':h.k,q=twH(i,h.id*3+1),a={h,i,k:kind,q,ph:q*6.283,c:twCoat(kind,twH(i,h.id+40)),s:h.k==='pride'&&i>=h.n-(h.n>7?3:1)?.52:calf?.92+.2*q:kind==='elephant'?i===0?1.06:.86+.14*q:.93+.13*q,bare:h.k==='antelope'&&i%3?1:0,ox:0,oz:0,vx:0,vz:0,cur:0,turn:0,nod:0,amp:0,wp:0,lie:0,flare:0,curl:0,tup:0,lid:0,splay:0};a.cub=h.k==='pride'&&a.s<.6;
     const K=[],lag=calf||a.cub?(i-h.n+(h.calf||3)+.55)*B.gap/h.v:i*B.gap/h.v,lat=(calf?1.5:(twH(i,h.id+9)-.5)*2)*B.lat;let x,z,n=0,d=0;const put=(t,X,Z,act,f)=>{if(K.length){d+=Math.hypot(X-x,Z-z);}K.push(t,X,Z,act,d,f===undefined?9:f);x=X;z=Z;};
     for(const s of S){const act=s.act,te=s.t1+lag;let tm=s.t0+lag;

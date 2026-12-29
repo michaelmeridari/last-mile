@@ -231,7 +231,7 @@ for(const q of PORTALS)if(q.rail)addRect(q.x+q.tx*1.5,q.z+q.tz*1.5,4.6,.5,Math.a
 
 /* ---- every frame ---- */
 const railClock=h=>{h=((h%24)+24)%24;const m=Math.floor(h*60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
-function drawDepartures(S){const B=RW.boards[S.k],t=TRN.t,n=nextTrain(S.k,t),L=[];let go=n.go,bd=n.board;for(let i=0;i<3;i++){L.push([railClock(W.hour+go*.025),stOther(S.k).name,i?mmss(go):bd<=0?'Boarding '+mmss(go-TRAIN_SHUT):mmss(go),!i&&bd<=0]);go+=RUNS[S.k>>1].H;bd+=RUNS[S.k>>1].H;}
+function drawDepartures(S){const B=RW.boards[S.k],t=TRN.t,n=nextTrain(S.k,t),L=[];let go=n.go,bd=n.board;for(let i=0;i<3;i++){L.push([railClock(hourOf(clockS()+go)),stOther(S.k).name,i?mmss(go):bd<=0?'Boarding '+mmss(go-TRAIN_SHUT):mmss(go),!i&&bd<=0]);go+=RUNS[S.k>>1].H;bd+=RUNS[S.k>>1].H;}
   const s=JSON.stringify(L);if(s===B.s)return;B.s=s;const g=B.c.getContext('2d');g.fillStyle='#0b0f16';g.fillRect(0,0,768,320);g.textBaseline='middle';g.textAlign='left';g.fillStyle='#ffb347';g.font='800 40px Rubik, sans-serif';g.fillText('Departures',26,40);g.textAlign='right';g.fillStyle='#fff';g.font='700 38px Rubik, sans-serif';g.fillText(railClock(W.hour),742,40);
   L.forEach(([a,b,c,on],i)=>{const y=108+i*72;g.fillStyle=i%2?'#0b0f16':'#141b26';g.fillRect(14,y-32,740,64);g.fillStyle=on?'#7cf2a0':i?'#c8d0da':'#fff';g.font='800 40px Rubik, sans-serif';g.textAlign='left';g.fillText(a,28,y+2);g.fillText(b,170,y+2);g.textAlign='right';g.fillStyle=on?'#7cf2a0':'#5fe3ff';g.font='700 '+(on?34:38)+'px Rubik, sans-serif';g.fillText(c,740,y+2);});B.t.needsUpdate=true;}
 function updateRailway(dt){const x=camera.matrixWorld.elements[12],z=camera.matrixWorld.elements[14];layRail(x,z);

@@ -7,6 +7,13 @@ let seed = 1337;
 const rnd = ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 const rr = (a,b)=>a+rnd()*(b-a);
 const pick = arr=>arr[Math.floor(rnd()*arr.length)];
+/* ---------- the clock ----------
+   Half an hour of daylight (06:00 to 20:00) and a quarter of an hour of night: three quarters of an hour, start to finish. An hour by day is longer
+   than one by night, then, so nothing that moves can go by W.hour. Ferries, trains, races, films and animals go by clockS(): how many real seconds the
+   clock has been going since the first day began. The two always agree, whichever of them you change. worker/index.js has secOf and hourOf as well */
+const DAYS=2700,secOf=H=>{const d=Math.floor(H/24),h=H-d*24;return d*DAYS+(h<6?h*90:h<20?540+(h-6)*1800/14:2340+(h-20)*90);},
+  hourOf=T=>{const d=Math.floor(T/DAYS),s=T-d*DAYS;return d*24+(s<540?s/90:s<2340?6+(s-540)*14/1800:20+(s-2340)/90);};
+const clockS=()=>secOf((W.day||0)*24+W.hour),clockTo=T=>{const H=hourOf(T);W.day=Math.floor(H/24);W.hour=H-W.day*24;},clockSkip=s=>clockTo(clockS()+s);
 const fmtTime = s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
 /* ---------- renderer & scene ---------- */

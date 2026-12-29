@@ -21,7 +21,7 @@ function towToGarage(){const s=nearestGarage(),c=COURTS.find(c=>c.s.x===s.x&&c.s
 const repairCost=()=>Math.max(10,Math.round((8+P.dmg*1.9)*mePerk()/5)*5);
 function garageMenu(){const sh=P.inside,far=Math.hypot(P.pos.x-sh.x,P.pos.z-sh.z)>55,L=[],d=P.dmg;
   if(far){toast('Bring the bike round first. It\'s no good to me over there');return;}
-  const work=(to,cost,msg)=>()=>{P.cash-=cost;ledger(msg,-cost);closeBoard();blackout(()=>{P.dmg=to;W.hour+=.35;if(W.hour>=24){W.hour-=24;W.day++;}sfx('step-wood',.8);note('Bank','£'+cost+' · '+msg);});};
+  const work=(to,cost,msg)=>()=>{P.cash-=cost;ledger(msg,-cost);closeBoard();blackout(()=>{P.dmg=to;clockSkip(14);sfx('step-wood',.8);note('Bank','£'+cost+' · '+msg);});};
   if(d<5)L.push({label:'Give it the once over',sub:'Nothing wrong with it that I can see',price:'Free',act:()=>closeBoard()});
   else{const c=repairCost(),p=Math.round(c*.45/5)*5;L.push({label:'Full repair',sub:dmgWord()+'. We\'ll have it like new',price:'£'+c,off:P.cash<c,why:'You can\'t cover that. There\'s a bank in Aldbury',act:work(0,c,'Bike repaired')});
     if(d>40)L.push({label:'Patch it up',sub:'Enough to get you home. It\'ll still look a state',price:'£'+p,off:P.cash<p,why:'You can\'t cover that either',act:work(30,p,'Bike patched up')});

@@ -7,7 +7,7 @@
      alAnimalAt(a,t)  where animal a is at time t, whether or not it's drawn: ALN.x .z .yaw .v
      ALBK         what each kind does with itself
    Then the eagles, and the traffic: an old lorry and a round-nosed van (THV in js/ttcars.js has the tools). */
-const alT=()=>W.day*960+W.hour*40;
+const alT=()=>clockS();
 /* ================= bodies ================= */
 /* small, thick in the neck, big in the head, and warm */
 function alHorseBody(){const s=new TwSoft(),H=.78;s.on({}).limb([0,1.04,-.36],[0,1.05,.42],.270,.275,.14).egg([0,.97,.04],[.290,.29,.50],.12).egg([0,1.07,.44],[.250,.265,.27],.12).egg([0,1.03,-.44],[.215,.29,.22],.12);
@@ -75,7 +75,7 @@ const ALHERD=[
 const alH=(i,j)=>hash2(i*31+7,j*17+3),ALN={x:0,z:0,yaw:0,v:0},ALST={L:[],near:[],t:0,on:false,ms:0};
 const alClear=(x,z,m)=>{if(alEdge(x,z)<m||alWaterD(x,z)<4||alOnSalt(x,z)||alBldAt(x,z,4)||PADS_NEAR(x,z,6))return false;alRaw(x,z);return ALF.cut>1.5&&ALF.e>6&&ALF.sand<.5;};
 /* four or five stops, and straight walks between them that don't cross a road. A round takes two of the game's days */
-function*alRound(h){const cx=h.e*1000,cz=-h.no*1000;h.T=1920;h.S=[];if(h.wade){h.S.push([cx,cz]);return;}let k=0;const far=(a,b)=>{const L=Math.hypot(a[0]-b[0],a[1]-b[1]),n=Math.ceil(L/14);for(let i=0;i<=n;i++)if(!alClear(lerp(a[0],b[0],i/n),lerp(a[1],b[1],i/n),h.r*.55+5))return false;return true;};
+function*alRound(h){const cx=h.e*1000,cz=-h.no*1000;h.T=2*DAYS;h.S=[];if(h.wade){h.S.push([cx,cz]);return;}let k=0;const far=(a,b)=>{const L=Math.hypot(a[0]-b[0],a[1]-b[1]),n=Math.ceil(L/14);for(let i=0;i<=n;i++)if(!alClear(lerp(a[0],b[0],i/n),lerp(a[1],b[1],i/n),h.r*.55+5))return false;return true;};
   for(let n=0;n<160&&h.S.length<5;n++){const a=alH(n,h.id*7+1)*6.283,q=Math.sqrt(alH(n,h.id*7+2))*h.R,p=[cx+Math.cos(a)*q,cz+Math.sin(a)*q];if(n%6===5)yield;if(!alClear(p[0],p[1],h.r+6))continue;const l=h.S[h.S.length-1];if(l&&(Math.hypot(p[0]-l[0],p[1]-l[1])<h.R*.35||!far(l,p)))continue;h.S.push(p);}
   while(h.S.length>1&&!far(h.S[h.S.length-1],h.S[0]))h.S.pop();if(!h.S.length)h.dead=true;
   const N=h.S.length;let L=0;h.L=h.S.map((p,i)=>{const q=h.S[(i+1)%N],l=Math.hypot(q[0]-p[0],q[1]-p[1]);L+=l;return l;});const rest=(h.T-L/h.v)/N;h.at=[];let t=0;for(let i=0;i<N;i++){h.at.push(t);t+=rest+h.L[i]/h.v;}h.rest=rest;}

@@ -11,7 +11,7 @@
 const YZ={x:65710,z:-27880,y:493,ready:false,spots:[],who:{},save:{pass:0,st:0,gift:0,bis:0}};
 try{const o=JSON.parse(localStorage.getItem('lm-yuzoo')||'{}');for(const k in YZ.save)if(Number.isInteger(o[k])&&o[k]>=0)YZ.save[k]=o[k];}catch(_){}
 const yzSave=()=>{try{localStorage.setItem('lm-yuzoo',JSON.stringify(YZ.save));}catch(_){}};
-const yzT=()=>W.day*960+W.hour*40;      /* the shared clock, in seconds */
+const yzT=()=>clockS();      /* the shared clock, in seconds */
 const YZN_=[
   {k:'panda',u:36,v:-53,rx:34,rz:22.5,at:Math.PI/2,glass:.30,wall:1.85,sd:1.3},
   {k:'monkey',u:-34,v:-64,rx:19,rz:13,at:Math.PI/2,glass:0,wall:1.5,sd:2.1,wet:1},
@@ -289,8 +289,8 @@ const YZDO=[];
 
 /* ================= every frame ================= */
 const YZM={t:0,near:false,seen:{},v:0};
-function yzPeople(dt,live,T){const x=bodyX(),z=bodyZ(),S=YZPP.S;YZPP.staff.visible=true;const D=YZ.who.Dov,h=T%960;/* Dov brings the bamboo out, stays to admire it, and goes back for the broom */
-  {const L=[[0,31,-69.6],[384,31,-69.6],[418,36.6,-38.8],[466,36.6,-38.8],[500,31,-69.6],[584,31,-69.6],[618,36.6,-38.8],[664,36.6,-38.8],[698,31,-69.6],[960,31,-69.6]];let i=0;while(i<L.length-2&&L[i+1][0]<=h)i++;const a=L[i],b=L[i+1],f=(h-a[0])/(b[0]-a[0]),m=Math.hypot(b[1]-a[1],b[2]-a[2])>.1;D.u=lerp(a[1],b[1],f);D.v=lerp(a[2],b[2],f);D.go=m?1:0;D.y0=m?Math.atan2(-(b[1]-a[1]),-(b[2]-a[2])):Math.PI;}
+function yzPeople(dt,live,T){const x=bodyX(),z=bodyZ(),S=YZPP.S;YZPP.staff.visible=true;const D=YZ.who.Dov,h=T%DAYS;/* Dov brings the bamboo out, stays to admire it, and goes back for the broom */
+  {const L=[[0,31,-69.6],[384,31,-69.6],[418,36.6,-38.8],[466,36.6,-38.8],[500,31,-69.6],[584,31,-69.6],[618,36.6,-38.8],[664,36.6,-38.8],[698,31,-69.6],[960,31,-69.6]];let i=0;while(i<L.length-2&&secOf(L[i+1][0]/40)<=h)i++;const a=L[i],b=L[i+1],f=Math.min(1,(h-secOf(a[0]/40))/(b[0]-a[0])),m=f<1&&Math.hypot(b[1]-a[1],b[2]-a[2])>.1;D.u=lerp(a[1],b[1],f);D.v=lerp(a[2],b[2],f);D.go=m?1:0;D.y0=m?Math.atan2(-(b[1]-a[1]),-(b[2]-a[2])):Math.PI;}
   for(const s of S){const X=YZ.x+s.u,Z=YZ.z+s.v,y=s.k==='Ketta'?YZ.y+YZWY:s.k==='Moli'?YZTEA.y+.02:s.k==='Perrit'?YZ.y+.14:yzH(s.u,s.v),d=Math.hypot(x-X,z-Z),want=d<7&&!s.go?Math.atan2(-(x-X),-(z-Z)):s.y0;s.yaw=turn_(s.yaw,want,Math.min(1,dt*3.5));putPerson(YZPP.staff,s.i,s.o,X,y,Z,s.yaw,s.go?.9:0,s.k==='Perrit'||s.k==='Moli'?3:d<4&&!s.go?4:0);if(s.go){const a=YZPP.staff.geometry.attributes.iMisc;a.setY(s.i,(h*5.2)%6.283);}}
   YZPP.staff.instanceMatrix.needsUpdate=YZPP.staff.geometry.attributes.iMisc.needsUpdate=true;
   const n={casual:0,coat:0,hood:0},night=W.hour<6.4||W.hour>20.8,K=T;for(const V of YZPP.V){if(night&&!(V.pal||V).late)continue;yzVisitor(V,K);let u=_yv.u,v=_yv.v;const X=YZ.x+u,Z=YZ.z+v,dx=X-x,dz=Z-z,d=Math.hypot(dx,dz);if(d>130)continue;const dk=yzDeckAt(u,v),m=YZPP.crowd[V.o.kind];if(!m)continue;let px=X,pz=Z;if(P.foot&&d<.75&&d>.01){px+=dx/d*(.75-d);pz+=dz/d*(.75-d);}V.ph=_yv.ph;const i=n[V.o.kind]++,ph=V.o.phase;V.o.phase=_yv.go?_yv.ph/(V.o.size):ph;putPerson(m,i,V.o,px,dk===null?yzH(u,v)+.05:dk,pz,_yv.yaw,_yv.go?.82:0,_yv.go?0:(V.po||0));V.o.phase=ph;}

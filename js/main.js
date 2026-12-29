@@ -17,7 +17,7 @@ function frame(now){
   if(!started)menuTick();     /* menu.js */
 
   /* time & weather */
-  W.hour+=dt*0.025;if(W.hour>=24){W.hour-=24;W.day++;}
+  clockTo(clockS()+dt);
   updateFerries(dt,live);updateTrain(dt,live);updateBorder(dt);updateWildlife(dt,live);updateTrack(dt,live);updateDoors(dt);updateInd(dt);updatePolice(dt,live);updateRescue(dt,live);updateDamage(dt,live);
   W.wxTimer-=dt;if(W.wxTimer<0){const L=landOf(bodyX(),bodyZ());if(W.rainT<.1&&rnd()<(RAINY[L]??.40)){/* one shower in six is a storm (storm.js) */const st=rnd()<.17&&L!=='norvale';W.rainT=st?STORMR:rr(.6,.96);W.wxTimer=st?rr(140,210):rr(80,160);}else{W.rainT=0;W.wxTimer=rr(150,330);}}
   W.rain+=clamp(W.rainT-W.rain,-dt*.06,dt*.06);

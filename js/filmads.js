@@ -187,12 +187,12 @@ const HUSH=filmMake({id:'hush',kind:'card',title:'A word from the management',fi
 
 /* ================= what's on when =================
    Films go by the clock in the game, which both riders share, so everybody's in the same place in the same film whatever has happened to it.
-   T is TT(), forty seconds to the hour. Never more than a couple of minutes between showings, and a different order every day.
+   T is TT(), in real seconds. A few minutes between showings at most, and a different order every day.
    Between two of them: the house lights and a card with the time of the next one, then adverts, sometimes a trailer, a word from the
    management, and the film starts on the minute.
-   The programme goes round in twos. One evening has the long film at 20:00, which is still going at one in the morning; the next day has no 01:00.
+   The programme goes round in twos. One evening has the long film at 20:00, which goes on till midnight, so that day has no 22:30.
    Every day at 15:30 is this week's part of the serial, and at 11:00 is last week's, for anybody who missed it. */
-const SHOWS=[1,6,11,15.5,20],SHOWN=FILM.filter(f=>f.kind==='film'),PARTS=SHOWN.filter(f=>f.part).sort((a,b)=>a.part-b.part),LONG=SHOWN.find(f=>f.long),filmHHMM=h=>{h=((h%24)+24)%24;const m=Math.round(h*60)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
+const SHOWS=[1,3.5,6,8,9.5,11,13,15.5,17.5,20,22.5],SHOWN=FILM.filter(f=>f.kind==='film'),PARTS=SHOWN.filter(f=>f.part).sort((a,b)=>a.part-b.part),LONG=SHOWN.find(f=>f.long),filmHHMM=h=>{h=((h%24)+24)%24;const m=Math.round(h*60)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
 /* The serial goes by the real calendar: a new part every Friday, by the clock in Greenwich, whoever's asking. When it runs out of parts it starts again,
    so add a new one before then if you can. filmWeek: how many Fridays since the first one. filmPart: which part that means, and the one before it
    (none, on the very first) */
@@ -202,11 +202,11 @@ const filmOut=f=>!f.part||f.part<=filmWeek()+1;
 /* the week a showing belongs to is the week it starts in, by the real clock, and once it's started it stays that */
 const _wk=new Map();function showWeek(N,T){let w=_wk.get(N);if(w!==undefined)return w;const now=typeof TT==='function'?TT():T;w=filmWeek(Date.now()-(now-T)*1000);if(T<=now){if(_wk.size>30)_wk.clear();_wk.set(N,w);}return w;}
 /* the showings of a pair of days, and which number the first one of a day is */
-const SHOWA=SHOWS,SHOWB=SHOWS.slice(1),filmN0=d=>{const c=Math.floor(d/2);return c*9+(d-c*2)*5;};
+const SHOWA=SHOWS.slice(0,-1),SHOWB=SHOWS,SHOWP=SHOWA.length+SHOWB.length,filmN0=d=>{const c=Math.floor(d/2);return c*SHOWP+(d-c*2)*SHOWA.length;};
 /* at Christmas the Christmas film's on every day: at 20:00, or at 06:00 if the long one has the evening. The others take turns in what's left */
-function showing(N){const c=Math.floor(N/9),r=N-c*9,b=r>4?1:0,k=b?r-5:r,h=(b?SHOWB:SHOWA)[k],d=c*2+b,T=(d*24+h)*40,X=XMASON&&SHOWN.find(f=>f.id==='xmas'),R=SHOWN.filter(f=>f.id!=='xmas'&&!f.part&&!f.long),q=R.length;let f=null,again=0;
+function showing(N){const c=Math.floor(N/SHOWP),r=N-c*SHOWP,b=r>=SHOWA.length?1:0,k=b?r-SHOWA.length:r,h=(b?SHOWB:SHOWA)[k],d=c*2+b,T=secOf(d*24+h),X=XMASON&&SHOWN.find(f=>f.id==='xmas'),R=SHOWN.filter(f=>f.id!=='xmas'&&!f.part&&!f.long),q=R.length;let f=null,again=0;
   if(h===20&&!b)f=LONG;else if(h===15.5)f=filmPart(showWeek(N,T));else if(h===11){f=filmBefore(showWeek(N,T));again=f?1:0;}else if(X&&h===(b?20:6))f=X;
-  if(!f)f=R[(((c*(q%7?7:8)+(b?k+3:k))%q)+q)%q];return{N,f,T,end:T+f.dur,day:d,at:filmHHMM(h),again};}
+  if(!f)f=R[(((c*(q%7?7:8)+(b?k+4:k))%q)+q)%q];return{N,f,T,end:T+f.dur,day:d,at:filmHHMM(h),again};}
 /* everything showing on a day: for boards, and for the web */
 const filmDay=d=>{d=Math.floor(d);const n=filmN0(d);return(((d%2)+2)%2?SHOWB:SHOWA).map((_,k)=>showing(n+k));};
 /* a trailer for the one after, made out of itself */
@@ -234,7 +234,7 @@ function filmGap(N){const K=N+showing(N).f.id+showing(N+1).f.id;let G=_gaps.get(
    want=[N%3?null:TRL[m(Math.floor(N/3),TRL.length)],land[m(N,land.length)],oth[m(N,oth.length)],filmTrailer(N+1),oth[m(N+4,oth.length)],land[m(N+3,land.length)],oth[m(N+7,oth.length)]];
   for(const f of want)if(f&&left-f.dur>=(left>50?16:18)&&!L.includes(f)){L.push(f);left-=f.dur;}
   /* one of each, and the trailer last */L.sort((a,b)=>(a.id==='next')-(b.id==='next'));if(L.length>2&&L[2].id!=='next'){const q=L[1];L[1]=L[0].land?q:L[0];}
-  G=[];let T=B-hush-L.reduce((a,f)=>a+f.dur,0);G.push([A,filmCard(N,Math.max(.5,T-A),filmHHMM(T/40))]);for(const f of L){G.push([T,f]);T+=f.dur;}if(hush)G.push([T,HUSH]);if(_gaps.size>6)_gaps.clear();_gaps.set(K,G);return G;}
+  G=[];let T=B-hush-L.reduce((a,f)=>a+f.dur,0);G.push([A,filmCard(N,Math.max(.5,T-A),filmHHMM(hourOf(T)))]);for(const f of L){G.push([T,f]);T+=f.dur;}if(hush)G.push([T,HUSH]);if(_gaps.size>6)_gaps.clear();_gaps.set(K,G);return G;}
 /* what's on at a moment of the shared clock: f, how far into it, and which showing it is, or is before. next is the showing to come */
-function filmAt(T){let N=filmN0(Math.floor(T/960)+1)-1;while(showing(N).T>T)N--;const S=showing(N);if(T<S.end)return{f:S.f,t:T-S.T,N,on:S,next:showing(N+1),key:N+'f'};
+function filmAt(T){let N=filmN0(Math.floor(T/DAYS)+1)-1;while(showing(N).T>T)N--;const S=showing(N);if(T<S.end)return{f:S.f,t:T-S.T,N,on:S,next:showing(N+1),key:N+'f'};
   const G=filmGap(N+1);let i=G.length-1;while(i&&G[i][0]>T)i--;return{f:G[i][1],t:T-G[i][0],N:N+1,on:null,next:showing(N+1),key:N+1+'g'};}

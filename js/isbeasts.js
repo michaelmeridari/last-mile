@@ -9,7 +9,7 @@
      ISBSEEN        what goes in the wildlife book, and only once you've been: localStorage 'lm-isb'
    Nose along -z, feet on y 0, metres. */
 const ISBSEEN={isbear:['A polar bear and her cubs',340],iswalrus:['Walruses',150],isfox:['An arctic fox',75],isnarwhal:['Narwhals',380],isgull:['Ivory gulls',190]};
-const isbT=()=>W.day*960+W.hour*40,isbH=(i,j)=>hash2(i*29+11,j*13+5);
+const isbT=()=>clockS(),isbH=(i,j)=>hash2(i*29+11,j*13+5);
 
 /* ================= the coat, and the joints ================= */
 /* as twFur, with: iE.y the whole front of it lifted about the hips (aL.y says how much of it goes), iE.z the front legs hanging back, iE.w the back legs folded up */

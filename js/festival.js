@@ -11,7 +11,7 @@
        at,r,p,toast  where E is, from the middle of the stones; what it says; what you're told
        act(o,who)    what everybody hears and sees
      feT()           the shared time       fePath      a way round that touches nothing        feStep      go round people, not through them */
-const FEST={},FE={t:0,want:null},feT=()=>(W.day*24+W.hour)*40;
+const FEST={},FE={t:0,want:null},feT=()=>clockS();
 const feI=(b,c,sx,sy,sz,x,y,z,d)=>b.geo(_ico[d===undefined?1:d],c,new THREE.Matrix4().makeScale(sx,sy,sz).setPosition(x,y,z));
 /* solid while it's up, and gone when it's taken down */
 function feCols(o,f){const was=addCol;addCol=function(c,r){was(c,r);o.cols.push([c,r]);};try{f();}finally{addCol=was;}}

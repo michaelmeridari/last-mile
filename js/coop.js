@@ -43,8 +43,8 @@ function srvHear(m){const S=COOP.srv||(COOP.srv={H:null,at:0,w:null,off:0,rt:1e9
 function srvTick(dt){const S=COOP.srv;if(!S||!COOP.ws||COOP.ws.readyState!==1)return false;const now=performance.now();if(now-S.ask>(S.n>4?60000:1500)){S.ask=now;S.n=(S.n||0)+1;COOP.ws.send(JSON.stringify({pi:Math.round(now)}));}
   if(!COOP.peers.size||S.H===null){S.last=null;S.sl='';return false;}
   if(RCLK.who!=='srv'||Math.abs(RCLK.off-S.off/1000)>.25){RCLK.who='srv';RCLK.k=null;RCLK.off=S.off/1000;RCLK.at=0;RCLK.fix=-1e9;}
-  /* slept, or waited for the garage: the whole crew's clock goes on by as much */let me=W.day*24+W.hour;if(S.last!==null){const j=me-S.last-dt*.025;if(j>.1&&j<=24){COOP.ws.send(JSON.stringify({sk:Math.round(j*1000)/1000}));S.H+=j;}}
-  /* and yours is brought to it, too slowly to see unless it's a long way out: rides, karts and trains go by it */const e=S.H+(now-S.at)/1000*.025-me,a=Math.abs(e)*40;me+=Math.abs(e)>.5?e:a>2.5?e*Math.min(1,dt*2):a<.05?0:Math.sign(e)*Math.min(Math.abs(e),dt*.025*(a>.8?.12:.035));W.day=Math.floor(me/24);W.hour=me-W.day*24;S.last=me;
+  /* slept, or waited for the garage: the whole crew's clock goes on by as much */let me=clockS();if(S.last!==null){const j=me-S.last-dt;if(j>4&&j<=DAYS){const h=hourOf(me)-hourOf(S.last+dt);COOP.ws.send(JSON.stringify({sk:Math.round(h*1e4)/1e4}));S.H+=h;}}
+  /* and yours is brought to it, too slowly to see unless it's a long way out: rides, karts and trains go by it */const e=secOf(S.H)+(now-S.at)/1000-me,a=Math.abs(e);me+=a>20?e:a>2.5?e*Math.min(1,dt*2):a<.05?0:Math.sign(e)*Math.min(a,dt*(a>.8?.12:.035));clockTo(me);S.last=me;
   /* the same weather for everybody in the same country */const w=S.w;if(w){const L=landOf(bodyX(),bodyZ()),k=w[0]+L;W.wxTimer=99;if(S.sl!==k){S.sl=k;W.rainT=w[1]<(RAINY[L]??.40)?w[2]&&L!=='norvale'?STORMR:clamp(w[3],.5,.96):0;}}
   return true;}
 async function wsConnect(){
@@ -89,7 +89,7 @@ function paintOwnBike(){const c=BIKECOLS[COOP.col][1];if(OWNBIKE)for(const b of[
 function myState(){
   const r1=(v,k)=>Math.round(v*k)/k,s={u:CREW.text&&performance.now()-CREW.textAt<5000?[CREW.me,CREW.say[0],CREW.say[1],CREW.text]:[CREW.me,CREW.say[0],CREW.say[1]],n:COOP.name||'Rider',i:tuneState(),G:GAUGE.on||null,T:resState(),H:bestState(),y:W.ind||null,v:polState(),m:Math.round(P.dmg||0)||null,b:[P.room||0,COOP.inAt||0,P.room&&HDOORS[P.room].shut?1:0],l:W.light,c:COOP.col,o:COOP.hair,t0:COOP.t0,t:Math.round(performance.now()),ck:Date.now()%1e8,
     p:[r1(P.pos.x,100),r1(P.pos.y,100),r1(P.pos.z,100),r1(P.yaw%6.28319,1000),r1(P.lean,100),r1(P.pitch||0,100),r1(P.steer,100),r1(P.v-(P.rev||0),10),P.foot?1:0,r1(FT.x,100),r1((FT.y||0)+(FT.hop||0),100),r1(FT.z,100),r1(FT.yaw%6.28319,100),r1(COOP.walk||0,100),P.inside?1:0],
-    f:AB.bike>=0?AB.bike:null,ff:P.foot&&AB.foot>=0?AB.foot:null,z:paused||!started?1:null,w:[r1(W.hour,1000),r1(W.rain,1000),r1(W.rainT,100),W.day],q:hireOk(HIRE.mine)?[HIRE.mine.stamp,HIRE.mine.kind,r1(HIRE.mine.t0,100),r1(HIRE.mine.until,10),r1(HIRE.mine.pace,1000)]:null,x:HIRE.run?[HIRE.run.stamp,r1(HIRE.run.q,10),r1(HIRE.run.fin,100)]:null,r:COOP.ride?COOP.ride.key:null,d:COOP.done,h:COOP.horn,g:COOP.wave,j:null};
+    f:AB.bike>=0?AB.bike:null,ff:P.foot&&AB.foot>=0?AB.foot:null,z:paused||!started?1:null,w:[r1(W.hour,1e4),r1(W.rain,1000),r1(W.rainT,100),W.day],q:hireOk(HIRE.mine)?[HIRE.mine.stamp,HIRE.mine.kind,r1(HIRE.mine.t0,100),r1(HIRE.mine.until,10),r1(HIRE.mine.pace,1000)]:null,x:HIRE.run?[HIRE.run.stamp,r1(HIRE.run.q,10),r1(HIRE.run.fin,100)]:null,r:COOP.ride?COOP.ride.key:null,d:COOP.done,h:COOP.horn,g:COOP.wave,j:null};
   if(CLUB.dance){s.e=CLUB.dance;s.p[12]=Math.round(clubYaw()%6.28319*100)/100;}else if(EMO.m){s.e=EMO.m;s.p[12]=Math.round((V3.k>.02?V3.yaw:FT.yaw)%6.28319*100)/100;}else s.e=null;   /* which dance, club.js, or what else, emotes.js */
   /* aboard a ferry: positions are given relative to the boat, so nobody slides about on deck */
   if(AB.bike>=0){const b=BOATS[AB.bike];s.p[0]=r1(P.pos.x-b.x,100);s.p[2]=r1(P.pos.z-b.z,100);}if(P.foot&&AB.foot>=0){const b=BOATS[AB.foot];s.p[9]=r1(FT.x-b.x,100);s.p[11]=r1(FT.z-b.z,100);}
@@ -285,7 +285,7 @@ function updateCoop(dt,live){
   /* the keeper's clock and weather */
   if(srvTick(dt))return;
   const k=clockKeeper();/* nobody keeps it but you: then it's your own clock everybody goes by, and you do too. What was left over from the last one put the radios out by the difference */if(!k&&COOP.peers.size&&RCLK.who!==0){RCLK.off=0;RCLK.k=null;RCLK.who=0;RCLK.at=0;RCLK.fix=-1e9;}if(k){radioKeep(k);{/* their clock as it was when they said so, and it's gone on since. Anything that goes by the clock (rides, karts, trains) would jerk if yours were pulled
-      back to an old answer all the time: so a small difference is made up a little at a time, too slowly to see */const old=clamp(performance.now()/1000-k.at,0,2),H=k.w[3]*24+k.w[0]+old*.025,me=W.day*24+W.hour,e=H-me,a=Math.abs(e)*40,n=me+(Math.abs(e)>.5?e:a>2.5?e*Math.min(1,dt*2):a<.12?0:Math.sign(e)*Math.min(Math.abs(e),dt*.025*(a>.8?.12:.035)));W.day=Math.floor(n/24);W.hour=n-W.day*24;}W.rainT=k.w[2];W.rain=lerp(W.rain,k.w[1],Math.min(1,dt*2));W.wxTimer=99;
+      back to an old answer all the time: so a small difference is made up a little at a time, too slowly to see */const old=clamp(performance.now()/1000-k.at,0,2),me=clockS(),e=secOf(k.w[3]*24+k.w[0])+old-me,a=Math.abs(e);clockTo(me+(a>20?e:a>2.5?e*Math.min(1,dt*2):a<.12?0:Math.sign(e)*Math.min(a,dt*(a>.8?.12:.035))));}W.rainT=k.w[2];W.rain=lerp(W.rain,k.w[1],Math.min(1,dt*2));W.wxTimer=99;
     }
 }
 /* mates on the GPS and the phone map; g canvas, T world to screen, half sizes for the edge arrow */

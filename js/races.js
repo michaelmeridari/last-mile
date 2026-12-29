@@ -4,7 +4,7 @@
 const CIR=ROADS.find(r=>r.cls==='track'),CLEN=CIR?CIR.len:1;
 const RACERS=[['Redstart',0xc4282a,'#ff6a5a'],['Kingfisher',0x1f62b8,'#6ab0ff'],['Yellowhammer',0xe8b81f,'#ffd84a'],['Greenfinch',0x2f7d3a,'#7cf2a0'],['Barn Owl',0xe9e6dc,'#f4f1e6'],['Raven',0x1c1d22,'#a9afc0']];
 /* seconds of game time since day one; an ordinary second is one second */
-W.day=W.day||0;const TT=()=>(W.day*24+W.hour)*40;
+W.day=W.day||0;const TT=()=>clockS();
 /* the start line is where the front straight passes the middle of the grandstand */
 const S0=(()=>{let b=0,bd=1e9;for(const p of CIR.pts){const d=Math.hypot(p.x-TRK.x,p.z-(TRK.z-85));if(d<bd){bd=d;b=p.s;}}return b;})();
 const wrap=s=>((s%CLEN)+CLEN)%CLEN;

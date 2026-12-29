@@ -177,7 +177,7 @@ On YUSITES.zoo and YUSITES.zoocars, off Garden Lane. Two files, fetched last but
 ### How the animals work
 - One skeleton for everybody (YZB), carved bodies, dog-style coats (js/husky.js lends dogFur's shells and its material). YZMK[kind]() describes a kind; yzKind(kind) makes it a slice at a time. A bird's front legs are its wings.
 - A pose is a list of numbers (YK); YZP[name](p,s,o,a) fills it, s seconds in. Paws are given as places, and held to the ground (0), the body (1) or the head (2).
-- A day is a track: [t, pose, u, v, h, yaw, o], t in seconds of the game's day (40 to the hour). Whoever has to be elsewhere next sets off in time. yzPandaDay writes the pandas' by hand; yzRoam makes one for anybody else from a list of spots.
+- A day is a track: [t, pose, u, v, h, yaw, o], t is forty to the hour of the game's day (yzBe turns it into real seconds). Whoever has to be elsewhere next sets off in time. yzPandaDay writes the pandas' by hand; yzRoam makes one for anybody else from a list of spots.
   Everything's a sum of the shared clock, so nothing is sent and two riders see the same fall. Only deer coming for a biscuit (yzDeerDo) are worked out on your own computer.
 - Pandas: play at 6, 12 and 5; fed at 10 and 3 (Dov brings it); the sneeze is at about ten past two. Cranes dance at half seven, eleven, two and six. Pocket's on her shelf roughly 7 to 10, 12 to 3 and 5 to 8.
 - Barrel, Plum, Soot, and the cubs Button and Thud. Three more, with no names, live in the bamboo reserve (YZWILD).

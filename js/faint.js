@@ -86,7 +86,7 @@ function fntWake(){const F=FNT.on,x=bodyX(),z=bodyZ(),A=fntHosp(x,z),B=fntHome(x
   F.job=!!job;F.home=home?B.h:null;F.H=H;
   if(home)homeStart(B.h);
   else{let n=0;while(n<3&&hspWho(H,n))n++;let k=0;const at=q=>[...COOP.mates.values()].some(m=>Math.hypot(m.x-q.x,m.z-q.z)<1.1);while(k<3&&at(hspBayAt(H,k)))k++;hspBike(H,k);hspLie(H,n);}
-  P.warm=80;if(mine){const h=1+Math.random();W.hour+=h;if(W.hour>=24){W.hour-=24;W.day++;}W.rainT=0;W.wxTimer=Math.max(W.wxTimer,60);if(job&&job.going)job.left-=h/.025;}
+  P.warm=80;if(mine){const s=40+40*Math.random();clockSkip(s);W.rainT=0;W.wxTimer=Math.max(W.wxTimer,60);if(job&&job.going)job.left-=s;}
   FNT.n=FNT.n%9+1;FNT.tx=FNT.n*100+FNWHY.indexOf(F.why)*10+(home?9:H.i);FNT.txT=30;RSM.t=1;}
 function hspBike(H,k){const b=hspBayAt(H,k);P.pos.set(b.x,surfaceH(b.x,b.z,H.gy),b.z);P.yaw=b.yaw;P.pitch=0;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw,nx:b.x,nz:b.z,nyaw:b.yaw,t:.7});}
 function hspLie(H,n){const b=hspBedAt(H,n),yaw=H.rot+Math.PI;P.foot=true;P.inside=H.sh;FT.x=b.x;FT.z=b.z;FT.y=H.y;FT.stair=FT.lx=FT.lz=undefined;FT.yaw=yaw;FT.pitch=-.10;lookYaw=lookPitch=0;trafficFill=true;

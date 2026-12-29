@@ -75,7 +75,7 @@ const wildBook=()=>Object.entries(WILD_SEEN).filter(([k])=>!TWBK[k]).map(([k,[n]
 
 function updateSea(dt,live){
   const px=bodyX(),pz=bodyZ(),on=pz>-5200&&px>22500&&px<29500;if(!on){if(_wild){_wild=0;for(const s of SWIM)s.m.visible=false;}return;}_wild=1;
-  const tt=W.hour/.025;
+  const tt=clockS();
   for(const s of SWIM){const m=s.m,k=s.kind;let x,z,dx,dz,v,y,pitch=0,roll=0,dead=false;
     if(s.boat!==undefined){ /* racing the ferry: most crossings, alongside the bow */
       const b=BOATS[s.boat],st=boatAt(b,W.hour),n=Math.floor((ferryNow(W.hour)+s.boat*FERRY_T.cycle/2)/(FERRY_T.cycle/2));if(st.open||hash2(n,s.boat+5)>.7){m.visible=false;s.py=-9;continue;}

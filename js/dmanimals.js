@@ -187,7 +187,7 @@ function dmDogTick(D,dt,live){const c=camera.matrixWorld.elements,far=Math.hypot
   if(live&&t&&!D.met&&td<12){D.met=true;sfxAt('dog-bark',.8,D.x,D.y+.5,D.z,6);}if(!t)D.met=false;D.mp=null;}
 function updateDmAnimals(dt,live){const L=LANDS.dalmalio,x=bodyX(),z=bodyZ(),on=landDist(L,x,z)<700&&L.on;if(!on){if(_dmOn){_dmOn=false;for(const k in DMZ)if(DMZ[k].im){DMZ[k].im.count=0;DMZ[k].im.visible=false;}dmSwiftM.visible=false;DMFLY.o.visible=false;for(const D of DMDOG)if(D.d)D.d.g.visible=false;}return;}
   /* start carving them all, quietly, as soon as you're in the country */if(!_dmOn)for(const k in DMZ)dmMeshOf(k);
-  _dmOn=true;const T=FX.time.value,tt=W.day*960+W.hour/.025,Z=DMZOO;if(dt>0){_dmSv=lerp(_dmSv,Math.min(9,Math.hypot(x-_dmSx,z-_dmSz)/dt),Math.min(1,dt*3));_dmSx=x;_dmSz=z;}DMZR.length=0;for(const r of _awRiders())DMZR.push(r);
+  _dmOn=true;const T=FX.time.value,tt=clockS(),Z=DMZOO;if(dt>0){_dmSv=lerp(_dmSv,Math.min(9,Math.hypot(x-_dmSx,z-_dmSz)/dt),Math.min(1,dt*3));_dmSx=x;_dmSz=z;}DMZR.length=0;for(const r of _awRiders())DMZR.push(r);
   dmCarve(LWT.on||!started?30:4);for(const k in DMZ)if(DMZ[k].im)DMZ[k].im.count=0;
   if((Z.t-=dt)<0||dt===0||Math.abs(x-Z.x)+Math.abs(z-Z.z)>14){Z.t=.6;Z.x=x;Z.z=z;Z.near=Z.all.filter(a=>Math.abs(a.x-x)<300&&Math.abs(a.z-z)<300&&(a.d0=Math.hypot(a.x-x,a.z-z))<DMZ[a.m].far+14).sort((a,b)=>a.d0-b.d0);}
   for(const a of Z.near){if(a.k==='gecko'&&!(W.hour>17.5||W.hour<7.5)&&a.q>.4)continue;dmBeast(a,dt,tt,T);if(live&&WILD_SEEN[a.k]&&a.d0<WILD_SEEN[a.k][1])sighting(a.k,a.x,a.y+(a.k==='cat'||a.k==='tortoise'?.15:.8),a.z,dt/3);}

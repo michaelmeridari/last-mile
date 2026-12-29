@@ -2,8 +2,8 @@
    Two double-ended boats shuttle between Kestrel Bay and Selkie Isle. Where they are depends only on the
    game's clock, so riders sharing a clock always see the same boat in the same place.
    Everything on deck rides along: each frame the boat's movement is added to whoever is aboard. */
-/* dock: tied up. cross: on the water. The round trip has to go into two days exactly (1920 seconds of the game's clock), or she'd jump at midnight */
-const FERRY_T={dock:80,cross:240,cycle:640},ferryNow=h=>((W.day%2+2)%2)*960+h*40;
+/* dock: tied up. cross: on the water. The round trip has to go into 1920 seconds exactly: that's as far as js/ferrycrew.js counts */
+const FERRY_T={dock:80,cross:240,cycle:640},ferryNow=h=>secOf((W.day||0)*24+h)%1920;
 const BOAT={L:32,W:9.6,ramp:6,arm:4.6};      /* half length, half width, gap bridged by the ramp, half width of the way on */
 const boatHW=z=>{const a=Math.abs(z);return a<20?BOAT.W:lerp(BOAT.W,6.6,Math.pow((a-20)/12,1.6));};
 const BOATS=[];

@@ -511,7 +511,7 @@ function ygTimeline(k,L,v,wait,close){const p=YPP[k],N=YGNAV[k],T=[];let t=0,q=n
 const _ygp={};
 function ygAt(TL,t){const T=TL.T;t=clamp(t,0,TL.len);let lo=1,hi=T.length-1;while(lo<hi){const m=(lo+hi)>>1;if(T[m][0]<t)lo=m+1;else hi=m;}const a=T[lo-1],b=T[lo],d=b[0]-a[0],f=d>1e-6?(t-a[0])/d:1,o=_ygp;o.x=lerp(a[1],b[1],f);o.z=lerp(a[2],b[2],f);o.dx=b[1]-a[1];o.dz=b[2]-a[2];o.go=Math.hypot(o.dx,o.dz)>.01&&d>1e-6;o.stop=a[3];o.in=t-a[0];return o;}
 /* the clock both riders share, in seconds */
-const ygClock=()=>(W.day*24+W.hour)*40;
+const ygClock=()=>clockS();
 /* the museum's guides: a tour every eight hours by the palace clocks (320 seconds), a different part of it each time; one a day and a half at the monastery's pace */
 const YGROUTE={pal:[['pools','gate','court','robes'],['maps','china','agree'],['throne','clocks','music'],['beast','bed','garden'],['court','throne','maps'],['agree','school','bed','garden'],['clocks','music','beast'],['china','cook','garden']],mon:[['mgate','mbell','mcourt','mhall'],['mdrum','mlet','medge'],['mcourt','mtea','mbell'],['mhall','mlet','mdrum']]},
  YGOWN={pal:{name:'Pimlow',n:6,every:320,wait:26},mon:{name:'Ulla',n:4,every:320,wait:24}},YGN={pal:{},mon:{}};

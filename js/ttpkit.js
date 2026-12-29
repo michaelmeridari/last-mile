@@ -12,7 +12,7 @@
      tyT()         the clock everything moves by: seconds, the same for both of you */
 const TY={X:TTSITES.pyramid.x,Z:TTSITES.pyramid.z,Y:TTSITES.pyramid.y+.06,CZ:77.2,built:false,near:false,g:null};
 const TYC={st:0xb9a27c,st2:0xa58e6a,dk:0x7d6a50,pale:0xd2bf98,teal:0x2f9a8e,red:0xa8432c,gold:0xd8a63c,wood:0x7a5636,leaf:0x4c7a34,leaf2:0x6f9a40,root:0x6b5238,glow:0x8ff0d0,warm:0xffc46a};
-const tyT=()=>(W.day*24+W.hour)*40;
+const tyT=()=>clockS();
 const tyH=(a,b)=>{const v=Math.sin(a*127.1+(b||0)*311.7+17.3)*43758.5453;return v-Math.floor(v);};
 
 /* ================= the signs ================= */
