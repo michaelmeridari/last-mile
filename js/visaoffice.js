@@ -24,14 +24,14 @@ function visaHut(o){const G=new THREE.Group(),p=new GB(),w=VOW,d=VOD,H=2.7,CR=0x
  p.box(-w+.08,0,-2.72,w-.08,1.02,-2.22,0x9a6a40);B(-w+.08,.84,-2.215,w-.08,.93,-2.20,MA);p.box(-w+.08,1.02,-2.78,w-.08,1.08,-2.12,DK);
  p.tube([.8,1.08,-2.4],[.8,1.10,-2.4],.07,.07,14,0x2b2b2e,true);p.geo(new THREE.SphereGeometry(.055,12,6,0,6.3,0,1.6),C=>C.setHex(0xd8b24a),new THREE.Matrix4().setPosition(.8,1.10,-2.4));p.tube([.8,1.15,-2.4],[.8,1.175,-2.4],.008,.008,6,0xd8b24a,true);
  for(let k=0;k<4;k++)B(-.12+k*.006,1.08+k*.004,-2.58,.12+k*.006,1.084+k*.004,-2.26,k===3?0xfdfaf0:0xe6dfcc);B(-.62,1.08,-2.60,-.36,1.115,-2.42,0x24282c);p.tube([-.24,1.08,-2.5],[-.24,1.13,-2.5],.05,.05,12,DK,true);p.tube([-.24,1.13,-2.5],[-.24,1.24,-2.5],.02,.028,10,TM,true);
- {const x=1.7;p.tube([x,1.08,-2.45],[x,1.11,-2.45],.05,.045,10,DK,true);p.tube([x,1.11,-2.45],[x,1.50,-2.45],.006,.006,5,0xd8b24a);[MA,YE,MA].forEach((c,k)=>B(x+.006+k*.07,1.35,-2.452,x+.076+k*.07,1.49,-2.448,c));}
+ {const x=1.7;p.tube([x,1.08,-2.45],[x,1.11,-2.45],.05,.045,10,DK,true);p.tube([x,1.11,-2.45],[x,1.50,-2.45],.006,.006,5,0xd8b24a);flagCloth(p,'norvale',(u,v)=>[x+.006+u*.21,1.49-v*.14,-2.45]);}
  /* drawers behind, two chairs in front, an electric heater, a rug */
  p.box(-w+.1,0,-d+.08,w-.1,.95,-d+.50,0x8a5c36);for(let k=0;k<5;k++)for(const y of[.08,.50]){B(-2.45+k*.99,y,-d+.50,-1.53+k*.99,y+.37,-d+.515,0x9c6c42);B(-2.09+k*.99,y+.17,-d+.515,-1.89+k*.99,y+.20,-d+.54,0xd8b24a);}
  for(const z of[-.75,-1.45]){const x=-w+.42;{const[X,Z]=o.W(x+.03,z);SEATS.push({x:X,y:o.y,z:Z,yaw:o.rot-Math.PI/2});}B(x-.22,.42,z-.22,x+.22,.47,z+.22,TM);B(x-.22,.47,z-.22,x-.17,.95,z+.22,TM);for(const a of[-.18,.18])for(const b of[-.18,.18])B(x+a-.02,0,z+b-.02,x+a+.02,.42,z+b+.02,DK);}
  {const x=w-.32,z=-.95;B(x-.10,.08,z-.34,x+.10,.62,z+.34,0xd8d4ca);for(let k=0;k<3;k++)B(x-.112,.18+k*.14,z-.28,x-.10,.23+k*.14,z+.28,0xff8a3a);}
  B(-.85,.004,-2.05,.85,.014,-.25,MA);for(const s of[-1,1])B(s*.72-.04,.014,-2.05,s*.72+.04,.017,-.25,YE);
  /* the flag outside, and a lamp under the ridge */
- p.tube([-w-.45,-1,.55],[-w-.45,4.9,.55],.045,.035,7,0xd8d8d4);[MA,YE,MA].forEach((c,k)=>B(-w-.42-(k+1)*.42,4.05,.535,-w-.42-k*.42,4.85,.565,c));p.tube([0,H+.62,.70],[0,H+.80,.70],.13,.04,12,0x2b2b2e,true);
+ p.tube([-w-.45,-1,.55],[-w-.45,4.9,.55],.045,.035,7,0xd8d8d4);flagFly(G,'norvale',(u,v)=>[-w-.47-u*1.26,4.85-v*.80-.06*u*u,.55]);p.tube([0,H+.62,.70],[0,H+.80,.70],.13,.04,12,0x2b2b2e,true);
  const m=new THREE.Mesh(p.build(),furnMat);m.castShadow=m.receiveShadow=true;G.add(m);
  const sg=signBoard('VISAS','#ffffff','#8a2a3a',2.5,.62,2.35,[]);sg.position.z=.10;G.add(sg);
  picMesh(G,canTex(300,360,(c,W_,H_)=>{c.fillStyle='#f7f1e2';c.fillRect(0,0,W_,H_);norvCrest(c,W_/2,H_*.44,230);c.fillStyle=NVC.redS;c.textAlign='center';c.font='800 34px Rubik, sans-serif';c.fillText('NORVALE',W_/2,H_-30);}),.80,.96,0,1.82,-d+.09).material=new THREE.MeshLambertMaterial({map:G.children[G.children.length-1].material.map});

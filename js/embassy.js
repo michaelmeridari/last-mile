@@ -48,10 +48,9 @@ function embassyFront(g,r){const hx=SW/2,hz=SD/2,p=new GB(),CR=0xe8dcc2,ST=0xf6f
     const l=s*1.5;p.cbox(l,2.42,hz+.16,.05,.05,.3,GR);p.cbox(l,2.52,hz+.32,.24,.05,.24,GR,true);p.cbox(l,2.16,hz+.32,.2,.04,.2,GR,true);G.push(l);}
   /* the flag on its slanting pole, hanging in soft folds */
   {const a=[0,4.5,hz+1.7],b=[0,8.1,hz+4.6];p.tube(a,b,.07,.05,8,0xf0ece0);const bl=(t)=>[0,lerp(a[1],b[1],t),lerp(a[2],b[2],t)];p.tube(b,[0,b[1]+.12,b[2]+.1],.1,.1,8,0xd8b040,true);
-   const C=[MA,NVC.yel,MA],n=5;for(let k=0;k<3;k++)for(let i=0;i<n;i++){const t0=.98-(k*n+i)*.62/15,t1=.98-(k*n+i+1)*.62/15,P0=bl(t0),P1=bl(t1),dx=q=>.13*Math.sin(q*1.25),A=dx(k*n+i),B=dx(k*n+i+1),D=2.15,m=(P,x,d)=>[x*d/D+.03*d,P[1]-d,P[2]-.05*d];const c=new THREE.Color(C[k]).multiplyScalar(i%2?.88:1);
-     for(const[d0,d1]of[[0,.9],[.9,D]]){p.quad(m(P0,A,d1),m(P1,B,d1),m(P1,B,d0),m(P0,A,d0),c);p.quad(m(P1,B,d1),m(P0,A,d1),m(P0,A,d0),m(P1,B,d0),c);}}}
-  /* and one on the roof, flying the length of the street */
-  p.tube([0,T1+2.4,1.5],[0,T1+7.4,1.5],.08,.05,8,0xf0ece0);p.tube([0,T1+7.4,1.5],[0,T1+7.55,1.5],.1,.1,8,0xd8b040,true);for(let k=0;k<12;k++){const x=q=>.06+q*.28,z=q=>1.5+.13*Math.sin(q*.8)*Math.min(1,q/3),c=new THREE.Color([MA,NVC.yel,MA][Math.floor(k/4)]).multiplyScalar(k%2?.93:1),A=[x(k),T1+5.3-k*.012,z(k)],B=[x(k+1),T1+5.3-(k+1)*.012,z(k+1)],C2=[B[0],B[1]+1.9,B[2]],D2=[A[0],A[1]+1.9,A[2]];p.quad(A,B,C2,D2,c);p.quad(B,A,D2,C2,c);}
+   flagFly(g,'norvale',(u,v)=>{const P=bl(.98-v*.62),d=u*2.15;return[P[0]+.03*d,P[1]-d,P[2]-.05*d];},.7);}
+  /* and on the roof, flying the length of the street, Aldmoor's: it's their roof */
+  p.tube([0,T1+2.4,1.5],[0,T1+7.4,1.5],.08,.05,8,0xf0ece0);p.tube([0,T1+7.4,1.5],[0,T1+7.55,1.5],.1,.1,8,0xd8b040,true);flagFly(g,'aldmoor',(u,v)=>[.06+u*3.0,T1+7.2-v*1.9-.15*u*u,1.5]);
   const m=new THREE.Mesh(p.build(),furnMat);m.castShadow=m.receiveShadow=true;g.add(m);
   const wm=new THREE.MeshBasicMaterial({color:0xffd98a});winMats.push(wm);g.add(new THREE.Mesh(W.build(),wm));
   const lm=new THREE.Mesh((q=>{for(const l of G)q.cbox(l,2.34,hz+.32,.15,.3,.15,0xffffff,true);return q.build();})(new GB()),lampHeadMat);g.add(lm);
@@ -100,6 +99,8 @@ function furnishEmbassy(b,g,r,rn){
     for(let k=0;k<26;k++)tree(w*q(),h*(.93+q()*.09),h*(.10+q()*.09),q()<.5?'#1f4038':'#2b5244');
     c.fillStyle='rgba(255,255,255,.92)';c.textAlign='right';c.font='italic 800 30px Rubik, sans-serif';c.fillText('Varnholt and the Edelfirn, early spring',w-28,h-22);}),7.4,2.45,0,2.72,-6.60);
   b.st(7);for(const x of[-3.76,3.76])b.box(x-.07,1.43,-6.67,x+.07,4.01,-6.55,0x5a3420,true);for(const y of[1.43,3.94])b.box(-3.83,y,-6.67,3.83,y+.08,-6.55,0x5a3420,true);
+  /* the two countries' flags on the wall, side by side, each from a brass rail */
+  for(const[x,k]of[[-7.25,'norvale'],[-5.1,'aldmoor']]){b.st(9);b.tube([x-.88,3.42,-6.58],[x+.88,3.42,-6.58],.02,.02,7,0xd8b24a,true);b.st(3);flagCloth(b,k,(u,v)=>[x-.80+u*1.60,3.40-v*1.0,-6.60+.012*Math.sin(u*14)]);}
   /* now serving */
   b.st(0);b.box(5.0,2.55,-6.66,7.2,3.5,-6.56,0x24262c,true);picMesh(g,canTex(384,160,(c,w,h)=>{c.fillStyle='#14161a';c.fillRect(0,0,w,h);c.textAlign='center';c.fillStyle='#e8dcc2';c.font='700 34px Rubik, sans-serif';c.fillText('NOW SERVING',w/2,50);c.fillStyle='#ff9a3a';c.font='900 74px Rubik, sans-serif';c.fillText('0004',w/2,124);}),2.08,.86,6.1,3.02,-6.55);
   picMesh(g,canTex(384,300,(c,w,h)=>{c.fillStyle='#f7f1e2';c.fillRect(0,0,w,h);c.fillStyle=NVC.redS;c.fillRect(0,0,w,58);c.fillStyle='#fff';c.textAlign='center';c.font='800 34px Rubik, sans-serif';c.fillText('BEFORE YOU GO',w/2,42);c.fillStyle='#2a2430';c.textAlign='left';c.font='600 25px Rubik, sans-serif';['Speeds are in km/h, as here','Keep left, as here','Mind the drop, unlike here','Fondue is a sharing dish','Cows have right of way'].forEach((t,k)=>{c.fillText('•  '+t,26,100+k*42);});}),1.35,1.05,6.1,1.82,-6.55);
