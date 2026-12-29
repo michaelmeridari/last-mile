@@ -24,3 +24,6 @@ Slower days: everything on a timetable uses W.hour*40 (or /.025) as seconds: TT,
 Static with the radio off: the bike radio is silent when off (statG 0 in updateRadio), so it is something else, perhaps wind or rain.
 
 Michael and Rose, 29 Dec 02:55, this replaces the earlier plan for slower days: daylight 30 real minutes, night 15, full day 45 (now 16 in all). Two rates for the sun, one for day and one for night; the timetable clock stays at real speed.
+
+Michael, 29 Dec 20:21: a proper safari bus: board it, through a double gate into a fenced reserve (no bikes, unsafe), a trek among the animals, and out through gates again. js/ttsafari.js has Odalo and the truck already.
+Rose is writing a docx with a new area for Yunhai. It is a SURPRISE for Michael: no spoilers to him in replies, commit messages, news lines or file names.
