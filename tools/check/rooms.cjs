@@ -7,6 +7,8 @@
 //   GRASS   ground or grass that comes up through the floor of a shed
 //   TOP     an outside wall that stops short of the roof over it
 //   END     an inside wall that ends in the air, or two that don't meet at a corner
+//   SLIT    a strip along a wall with no floor or ceiling to it, where the sky comes in
+//   THROUGH furniture that goes through a wall into the next room
 //   SEAT    a seat on somebody's plot that passers-by may use
 // How to run it:  THREE_JS=/path/to/three.min.js node tools/check/rooms.cjs [country] [house,house]
 // (country: yunhai unless you say; houses by their key: pkeast,pkhigh). About a minute. Nothing printed under a house is what you want.
@@ -48,6 +50,10 @@ for(const B of HBLD){if(only.length?!only.includes(B.k):!(DMHOUSE[B.k]&&(landOf(
   /* --- inside walls that end in the air --- */
   for(const w of L.walls){if(w.out)continue;const T=w.t||.12;for(const[e,d]of[[w.a,-1],[w.b,1]]){if(L.walls.some(q=>q.out&&q.ax!==w.ax&&Math.abs(e-q.at)<.25))continue;/* from half way through the wall's end, look along each of its two faces: is there something shut across the end? */let open=0;const a=w.ax==='x'?0:2;for(const y of[.4,1.4,2.0]){let c=0;for(const k of[-.35,0,.35]){const p=w.ax==='x'?[e-d*.03,Y+y,w.at+k*T]:[w.at+k*T,Y+y,e-d*.03];const C=w.ax==='x'?near(IN,Math.min(e-d*.05,e+d*.35),Math.max(e-d*.05,e+d*.35),Y+y-.01,Y+y+.01,w.at-T,w.at+T):near(IN,w.at-T,w.at+T,Y+y-.01,Y+y+.01,Math.min(e-d*.05,e+d*.35),Math.max(e-d*.05,e+d*.35));if(hit(C,p,a,d,.16)<9)c++;}if(c<2)open++;}
    if(open>1)say('END','the wall at '+w.ax+' '+w.at.toFixed(2)+' is open at '+e.toFixed(2));}}
+  /* --- a room that stops short of its own wall; and things that go through one --- */
+  for(const w of L.walls){const T=w.t||(w.out?.3:.12);for(const s of w.out?[-w.out]:[-1,1]){let n=0,at=0;for(let u=w.a+.2;u<w.b-.15;u+=.2){const p=w.at+s*(T/2+.02),x=w.ax==='x'?u:p,z=w.ax==='x'?p:u;const inn=(a,b,m)=>L.rooms.some(r=>a>r.x0-m&&a<r.x1+m&&b>r.z0-m&&b<r.z1+m);const q=w.at+s*(T/2+.3),X=w.ax==='x'?u:q,Z=w.ax==='x'?q:u;if(!inn(x,z,.001)&&inn(X,Z,0)){n++;at=u;}}if(n)say('SLIT','along the wall at '+w.ax+' '+w.at.toFixed(2)+', near '+at.toFixed(1));}
+   const lo=w.at-T/2-.03,hi=w.at+T/2+.03,a0=w.ax==='x'?2:0,u0=w.ax==='x'?0:2,seen={};for(const t of IN){const p=[t[a0],t[a0+3],t[a0+6]];if(Math.min(...p)>lo||Math.max(...p)<hi)continue;const u=(t[u0]+t[u0+3]+t[u0+6])/3,y=[t[1],t[4],t[7]];if(u<w.a+.12||u>w.b-.12||Math.min(...y)<Y+.06||Math.max(...y)>Y+L.ch-.3||(w.h||[]).some(h=>u>h.a-.1&&u<h.b+.1))continue;seen[Math.round(u*2)/2]=1;}
+   if(Object.keys(seen).length)say('THROUGH','the wall at '+w.ax+' '+w.at.toFixed(2)+', near '+Object.keys(seen).join(', '));}
   /* --- outside walls and the roof over them: from the top of the wall straight up --- */
   const up=B.levels.slice(li+1);for(const w of L.walls){if(!w.out)continue;const T=w.t||.3,p=w.at+w.out*(T/2+.012),top=Y+(w.top||L.ch);let worst=0,at=0;const C=w.ax==='x'?near(OUT.concat(EX),w.a-.3,w.b+.3,top-.6,top+3,p-.02,p+.02):near(OUT.concat(EX),p-.02,p+.02,top-.6,top+3,w.a-.3,w.b+.3);
    if(up.some(U=>U.walls.some(q=>q.out===w.out&&q.ax===w.ax&&Math.abs(q.at-w.at)<.3&&q.a<w.b&&q.b>w.a)))continue;

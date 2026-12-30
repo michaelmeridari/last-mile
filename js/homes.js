@@ -414,7 +414,7 @@ const HPLANS={...NVPLANS,
 function hStair(b,g,ch){const S=HPLANS._s,n=14,w=S.x1-S.x0,rise=S.yb-S.ya;for(let i=0;i<n;i++){const z0=lerp(S.z0,S.z1,i/n),z1=lerp(S.z0,S.z1,(i+1)/n),y=rise*(i+1)/n;b.st(7);b.box(S.x0,y-.04,z1,S.x1,y,z0+.03,0x8a6242,true);b.st(0);b.box(S.x0,y-rise/n,z0-.01,S.x1,y-.04,z0+.0,0xe6dfce,true);b.st(3);b.box(S.x0+.16,y,z1,S.x1-.16,y+.012,z0+.035,0x8a3b32,true);}
   b.st(7);const x=S.rail;b.tube([x,.0,S.z0+.02],[x,1.12,S.z0+.02],.045,.045,8,0x6a4529,true);b.tube([x,1.0,S.z0],[x,rise+.95,S.z1],.03,.03,7,0x6a4529);for(let i=1;i<n;i++){const z=lerp(S.z0,S.z1,i/n),y=rise*i/n;b.tube([x,y,z],[x,y+1.0,z],.012,.012,5,0xe6dfce);}
   /* boarded in underneath, for stairs with nothing behind them. S.shut: which sides can be seen and walked up to: -1 the x0 one, 1 the x1 */if(S.shut){const c=0x7a5236,Z=i=>lerp(S.z0,S.z1,i/n);for(const s of S.shut){const X=s<0?S.x0:S.x1,o=X+s*.012;b.st(7);for(let i=0;i<n;i++){const y=rise*(i+1)/n-.02,q=[[o,0,Z(i)],[o,0,Z(i+1)],[o,y,Z(i+1)],[o,y,Z(i)]];s>0?b.quad(...q,c):b.quad(q[1],q[0],q[3],q[2],c);}b.box(Math.min(X,X+s*.03),0,S.z1,Math.max(X,X+s*.03),.12,S.z0,0x5a3a26,true);b.solids.push([X-.05,X+.05,S.z1,S.z0-.42]);}
-    b.st(7);b.box(S.x0,0,S.z1-.05,S.x1,rise-.04,S.z1,c,true);b.solids.push([S.x0-.05,S.x1+.05,S.z1-.07,S.z1+.03]);}}
+    b.st(7);b.box(S.x0-.04,0,S.z1-.05,S.x1,rise-.04,S.z1,c,true);b.solids.push([S.x0-.05,S.x1+.05,S.z1-.07,S.z1+.03]);}}
 /* bits for outside */
 const HX={
   lantern(p,x,y,z){p.box(x-.03,y,z,x+.03,y+.05,z+.18,0x22252a,true);p.box(x-.07,y-.22,z+.08,x+.07,y,z+.22,0x22252a);HX.lamps.push([x,y-.11,z+.15]);},lamps:[],
