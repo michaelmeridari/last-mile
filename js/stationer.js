@@ -7,7 +7,7 @@
      stnFront[]  the outside, one for each country; stnRoom(S) everything in it */
 const STNP={W:4.3,D:3.7,I:.3,CH:3.05,OPS:[[-1.3,2.25,.72,2.5],[2.5,.75,-.02,2.35]]};
 const STN_=[
-  {k:'aldmoor',name:'Blott & Nibley',town:'Aldbury',x:16988.4,z:-6830,ox:1,oz:0,gy:30.35,y:30.62,sign:{bg:'#173a30',fg:'#f0d890',ed:'#c8a04a'},who:'Ida Blott',
+  {k:'aldmoor',name:'Blott & Nibley',town:'Aldbury',...aldGy('stationer'),sign:{bg:'#173a30',fg:'#f0d890',ed:'#c8a04a'},who:'Ida Blott',
     look:{kind:'staff',top:0x2f5a4a,leg:0x26262c,hair:0xc9c4bd,skin:.14,size:.95,phase:2.7,hs:4},
     F:{wall:0xdfe0cc,dado:[4,0x24483c],floor:[1,0x7a5236],ceil:0xf1ead9,trim:0xf0e8d4,wd:0x5a3624,wd2:0x7a4c2e,cl:0x24483c,rug:[0x6a2f36,0xc8a04a],amb:0x77736a,lamp:0xffe2b8,shade:0x24483c},
     say:['"Mind the pencils. They\'re all pointing the same way and I\'d like it kept."','"We did have a rubber. Somebody used it."','"You never have to charge a notepad. I tell people that. They look at their phones."','"Nibley\'s in the back. He\'s been sharpening since Tuesday."'],

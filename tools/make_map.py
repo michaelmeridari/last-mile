@@ -16,8 +16,26 @@ for i in range(36):
     ISLE.append([round(25.9+1.38*k*math.cos(a),3),round(-.32+.98*k*math.sin(a)-(.16 if abs(a-1.5*math.pi)<.2 else 0),3)])
 Wt.append({'type':'sea','name':'The Narrow Sea','poly':[[12,0],[13.2,.8],[14.5,1.4],[16.5,2.2],[19,2.6],[20.3,3.5],[21.2,2.9],[22.5,3.2],[24,3.5],[25.4,2.9],[26.8,3.4],[28.2,5.0],[29,6.6],[30,7.2],[42,9],[42,-16],[9,-16],[10.5,-3]]})
 Wt.append({'type':'isle','name':'Selkie Isle','poly':ISLE})
-Wt.append({'type':'river','name':'River Fen','w':.09,'line':[[6.5,20],[7.8,17.5],[9.2,15],[10.2,12.6],[11.8,10.2],[14,8.6],[16.2,7.6],[17.6,6.6],[19,5.2],[20.3,3.6]]})
-Wt.append({'type':'river','name':'Larch Beck','w':.05,'line':[[24.5,18],[22.5,13.8],[20.6,10.2],[18.8,8.2],[17.6,6.6]]})
+# ---- Aldbury, laid out round its river (the plan: docs/aldbury-map.py) ----
+def cat(P,n=8):                                   # a smooth line through some points
+    Q=[P[0]]+P+[P[-1]];o=[]
+    for i in range(1,len(Q)-2):
+        a,b,c,d=Q[i-1:i+3]
+        for k in range(n):
+            t=k/n;o.append([round(.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t**3),4) for j in(0,1)])
+    return o+[list(P[-1])]
+def beside(P,d):
+    o=[]
+    for i,p in enumerate(P):
+        a=P[max(0,i-1)];b=P[min(len(P)-1,i+1)];l=math.hypot(b[0]-a[0],b[1]-a[1]) or 1;o.append([round(p[0]-(b[1]-a[1])/l*d,4),round(p[1]+(b[0]-a[0])/l*d,4)])
+    return o
+FEN_CITY=cat([[15.2,8.055],[15.6,7.97],[15.98,7.76],[16.55,7.27],[17.0,7.03],[17.5,6.71],[17.98,6.27],[18.3,5.9],[18.55,5.65]])[1:-1]
+BECK_CITY=cat([[18.8,8.2],[18.57,7.6],[18.43,7.05],[18.3,6.5],[18.10,6.14]])[1:]
+CANAL=cat([[15.80,7.86],[15.68,7.6],[15.62,7.2],[15.66,6.7],[15.80,6.15],[15.96,5.75],[16.1,5.48]])
+Wt.append({'type':'river','name':'River Fen','w':.09,'line':[[6.5,20],[7.8,17.5],[9.2,15],[10.2,12.6],[11.8,10.2],[14,8.6]]+[[15.2,8.055]]+FEN_CITY+[[18.55,5.65],[19,5.2],[20.3,3.6]]})
+Wt.append({'type':'river','name':'Larch Beck','w':.05,'line':[[24.5,18],[22.5,13.8],[20.6,10.2],[18.8,8.2]]+BECK_CITY})
+# the Fen Canal: from the river up a stair of locks to a basin by the ring road (js/am/aldcity.js). Kept out of the rivers' list: it has steps in it
+Wt.append({'type':'canal','name':'Fen Canal','w':.014,'line':CANAL,'basin':[16.12,5.42,.10,.065]})
 Wt.append({'type':'lake','name':'Moor Tarn','poly':circle(3.8,17.6,.6,20,.9,.5)})
 T.append({'type':'moor','name':'High Moor','poly':[[0,13],[3,13.6],[6.5,14.6],[9.5,16],[11.5,18],[12,20],[0,20]]})
 T.append({'type':'forest','name':'Larchwood','poly':[[18.5,13.4],[20.5,13],[23,13.8],[25.6,14.6],[26.2,16.6],[24.5,17.8],[21.5,17.6],[19,16.4]]})
@@ -38,10 +56,12 @@ place('Selkie','village',25.9,-.05,.36,note='Fishing village on Selkie Isle. The
 place('Wethercote','village',2.5,3.5,.35)
 # built-up areas (drawn under the roads)
 for p in P:A.append({'type':'urban' if p['type']!='village' else 'village','name':p['name'],'poly':circle(p['at'][0],p['at'][1],p['r'],26)})
-A.append({'type':'pedestrian','name':'Market Square & Aldgate','poly':circle(17,6.9,.42,16)})
+A.append({'type':'pedestrian','name':'Market Square & Aldgate','poly':[[17.0443,7.0822],[17.272,6.947],[17.274,7.0],[17.274,7.2255],[17.2327,7.2471],[17.1726,7.2687],[17.1022,7.1712]]})
 A.append({'type':'pedestrian','name':'Brannock Market Place','poly':circle(6,6.2,.22,12)})
 A.append({'type':'pedestrian','name':'Fenmoor Riverside','poly':circle(10.35,12.35,.2,12)})
-A.append({'type':'park','name':'Cathedral Green','poly':circle(16.3,6.3,.3,12)})
+A.append({'type':'park','name':'Cathedral Green','poly':circle(16.33,6.33,.19,16,.17,.13)})
+A.append({'type':'park','name':'Castle Hill','poly':circle(17.72,7.03,.1,14,.12,.10)})
+A.append({'type':'park','name':'Fen Gardens','poly':circle(16.63,7.03,.07,12,.075,.05)})
 A.append({'type':'park','name':'Fen Park','poly':circle(15.3,7.95,.35,14,.5,.25)})
 A.append({'type':'park','name':'Kestrel Gardens','poly':circle(24.7,4.9,.22,12)})
 A.append({'type':'industrial','name':'Riverside Docks','poly':[[18.8,4.6],[20,4.0],[20.6,4.6],[19.8,5.6],[19,5.4]]})
@@ -91,10 +111,52 @@ M['ferries'].append({'name':'Selkie Ferry','a':{'name':'Kestrel Bay','at':[25.95
 # where roads leave the kingdom
 for road_,x,y,to in [('M1',0,9.4,'Tortanya'),('A2',0,6.4,'Tortanya'),('A5',23.5,20,'Norvale'),('M1',30,13.8,'Dalmalio'),('Saltby Lane',30,10.4,'Dalmalio')]:
     M['borders'].append({'road':road_,'at':[x,y],'to':to})
-# city streets: a loose grid inside the ring, plus town high streets
-for i in range(-3,4):
-    road('Aldbury street','street',[[17+i*.42,5.15],[17+i*.42,8.45]])
-    road('Aldbury street','street',[[15.35,6.8+i*.42],[18.65,6.8+i*.42]])
+# Aldbury's streets, each with a name. An end that comes near another street, or the ring road, is taken on to the middle of it
+_B=beside(FEN_CITY,.058);_W=beside(FEN_CITY,-.058)
+_in=lambda P,a,b:[p for p in P if a<=p[0]<=b]
+AST=[
+ ('High Street',[(17.0,7.03),(17.09,7.17),(17.17,7.28),(17.36,7.46),(17.72,7.66),(18.05,7.95),(18.25,8.29)]),
+ ('Cathedral Road',[(17.0,7.03),(16.91,6.89),(16.78,6.75),(16.64,6.45),(16.55,6.05),(16.42,5.6),(16.4,4.945)]),
+ ('Academy Street',[(17.36,7.46),(17.22,7.85),(17.28,8.3),(17.24,8.735)]),
+ ('Fen Road',[(16.78,6.75),(16.4,6.70),(15.95,6.58),(15.45,6.6),(15.06,6.63)]),
+ ('Castle Road',[(17.17,7.28),(17.32,7.21),(17.55,7.0),(17.95,6.72),(18.35,6.52),(18.89,6.33)]),
+ ('Church Street',[(17.36,7.46),(16.95,7.62),(16.55,7.75),(16.1,8.0),(15.78,8.31)]),
+ ('Mill Bridge',[(16.13,7.975),(16.0,7.80),(15.93,7.62)]),
+ ('Bank Street',[(16.055,7.875)]+_in(_B,16.16,17.86)+[(17.985,6.42)]),
+ ('Dock Street',[(17.95,6.72),(18.0,6.45),(17.95,6.22),(17.80,6.08)]),
+ ('Fen Walk',[(15.95,7.70)]+_in(_W,16.04,17.84)+[(17.93,6.19)]),
+ ('Union Street',[(16.80,7.21),(16.95,7.62),(17.22,7.85)]),
+ ('Hill Street',[(17.72,7.66),(17.60,7.32),(17.55,7.0)]),
+ ('Crown Crescent',[(17.72,7.66),(18.0,7.42),(18.15,7.1),(18.10,6.85),(17.95,6.72)]),
+ ('Castle Wynd',[(17.62,6.95),(17.645,7.02),(17.70,7.055)]),
+ ('Station Brae',[(17.28,8.3),(17.7,8.22),(18.05,7.95)]),
+ ('North Walk',[(16.55,7.75),(16.62,8.15),(16.9,8.4),(17.28,8.3)]),
+ ("Bishop's Row",[(16.64,6.45),(16.95,6.40),(17.3,6.52),(17.47,6.67)]),
+ ('South Kirk Street',[(16.55,6.05),(16.95,5.98),(17.4,6.05),(17.80,6.08)]),
+ ('Muir Crescent',[(16.42,5.6),(16.9,5.5),(17.4,5.55),(17.72,5.75),(17.80,6.08)]),
+ ('Harbour Row',[(17.70,5.72),(17.95,5.62),(18.12,5.47),(18.305,5.351)]),
+ ('Villa Road',[(16.95,6.40),(16.98,5.98),(16.9,5.5),(17.0,4.85)]),
+ ('Mill Lane',[(17.3,6.52),(17.4,6.05),(17.4,5.55)]),
+ ('Canal Street',[(16.4,6.70),(16.05,6.90),(15.79,7.14),(15.79,7.42),(15.93,7.62)]),
+ ('Lock Lane',[(15.95,6.58),(16.02,6.27),(16.22,6.12),(16.55,6.05)]),
+ ('Basin Road',[(16.42,5.6),(16.32,5.60),(16.27,5.52)]),
+]
+_L=[[n,P if n in('Bank Street','Fen Walk') else cat(P,9)] for n,P in AST]
+def _near(p,P):
+    b=None
+    for a,c in zip(P,P[1:]):
+        dx,dy=c[0]-a[0],c[1]-a[1];t=max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/((dx*dx+dy*dy) or 1)));q=(a[0]+dx*t,a[1]+dy*t);d=math.hypot(q[0]-p[0],q[1]-p[1])
+        if b is None or d<b[0]:b=(d,q)
+    return b
+_ring=[ring(a) for a in range(0,361,2)]
+for i,(n,P) in enumerate(_L):
+    for e in(0,-1):
+        c=[_near(P[e],Q) for k,(m,Q) in enumerate(_L) if k!=i]+[_near(P[e],_ring)];d,q=min(c)
+        if .0003<d<.045:
+            # the last few points lean over to it, so there's no kink
+            v=(q[0]-P[e][0],q[1]-P[e][1]);m=min(5,len(P)-1);ix=range(m) if e==0 else range(-1,-1-m,-1)
+            for z,k in enumerate(ix):w=1-z/m;P[k]=[P[k][0]+v[0]*w,P[k][1]+v[1]*w]
+for n,P in _L:road(n,'street',[[round(p[0],4),round(p[1],4)] for p in P],town='Aldbury')
 road('Fenmoor Bridge Street','street',[[9.6,12.0],[10.4,12.2],[11.1,12.5]])
 road('Kestrel Bay Front Street','street',[[24.4,4.3],[25.2,4.4]])
 # --- motorway junctions (each gets slip roads and a pair of roundabouts) ---
@@ -117,11 +179,11 @@ poi('depot','Larch Cross Depot',22.9,14.3)
 poi('depot','Selkie Isle Depot',25.93,.1)
 poi('harbour','Selkie Quay',25.95,.7)
 poi('viewpoint','Selkie Light',25.86,-1.25,note='The lighthouse.')
-poi('shopping','Aldgate Shopping Centre',17.55,7.25)
+poi('shopping','Aldgate Shopping Centre',17.44,7.62)
 poi('shopping','Fen Retail Park',13.9,8.3)
 poi('racetrack','Wethercote Park',3.3,3.25,note='Racing cars all day: grandstand, café and a betting desk. The circuit can be hired.')
-poi('social','Market Square',17,6.9,note='Pedestrian heart of the city: cafés, buskers, the Pixel Pit.')
-poi('social','Cathedral Green',16.3,6.3)
+poi('social','Market Square',17.19,7.115,note='Pedestrian heart of the city: cafés, buskers, the Pixel Pit.')
+poi('social','Cathedral Green',16.33,6.33)
 poi('social','Brannock Market Place',6,6.2)
 poi('social','Fenmoor Riverside',10.35,12.35)
 poi('social','Kestrel Promenade',24.9,3.75,note='Seafront walk, arcade and chip shop.')

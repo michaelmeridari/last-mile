@@ -22,7 +22,7 @@ function nearestRoadPt(x,z,maxD,classes){let best=null,bd=maxD||600;
 /* a walk-in building's footprint stays clear of every road */
 function footprintClear(cx,cz,ox,oz,w,d,m){
   const rx=oz,rz=-ox;
-  for(const a of[-.5,0,.5])for(const b of[-.5,0,.5]){const x=cx+rx*a*w+ox*b*d,z=cz+rz*a*w+oz*b*d;if(nearRoad(x,z,m))return false;}
+  for(const a of[-.5,0,.5])for(const b of[-.5,0,.5]){const x=cx+rx*a*w+ox*b*d,z=cz+rz*a*w+oz*b*d;if(nearRoad(x,z,m)||ALD.plots.length&&(aldTaken(x,z,3)||PEDS[0]&&inPoly(x,z,PEDS[0])))return false;}
   return true;}
 
 /* place a walk-in shell beside a road sample: (side) picks which side, along slides it to a clear spot.
@@ -133,11 +133,12 @@ const START=hotelBay(0);
 /* ---------- Wethercote Park: the race office and the paddock café, both facing the track ---------- */
 const TRKLOC=TRK&&{name:'Wethercote Park',type:'track',x:TRK.x,z:TRK.z-165,y:TRK.base};
 if(TRK){addShell(TRK.x-86,TRK.z-120,0,1,'track',TRKLOC,'Race Office',TRK.base);addShell(TRK.x+88,TRK.z-120,0,1,'cafe',TRKLOC,'Paddock Café',TRK.base);YARDS.push({x:TRK.x-60,z:TRK.z-125,r:42},{x:TRK.x,z:TRK.z-125,r:42},{x:TRK.x+60,z:TRK.z-125,r:42});}
+aldSites();      /* js/am/aldcity.js: Aldbury's big buildings, before any shop there looks for a plot */
 /* ---------- cafés and games shops in town ---------- */
-function shopSpot(p,prefer){
+function shopSpot(p,prefer,at){
   /* the best street spot near the pedestrian area (or the centre), trying the nearest first */
   const ped=MAPDATA.areas.filter(a=>a.type==='pedestrian').map(a=>{const P=polyW(a.poly);let x=0,z=0;for(const q of P){x+=q[0]/P.length;z+=q[1]/P.length;}return{x,z};}).find(c=>Math.hypot(c.x-p.x,c.z-p.z)<p.R);
-  const c=ped||{x:p.x,z:p.z};const cands=[];
+  const c=at?{x:at[0],z:at[1]}:ped||{x:p.x,z:p.z};const cands=[];
   for(const r of ROADS){if(!(r.cls==='street'||r.cls==='pedestrian'||(r.cls==='a'&&p.type!=='city')||r.cls==='b'))continue;
     for(let i=2;i<r.n-2;i+=3){const q=r.pts[i],d=Math.hypot(q.x-c.x,q.z-c.z);if(d<p.R*.6)cands.push({r,i,d:d+(r.cls===prefer?-40:0)});}}
   cands.sort((a,b)=>a.d-b.d);
@@ -147,8 +148,8 @@ for(const p of PLACES){if(p.land)continue;
   const isle=p.name==='Selkie';if(p.name==='Larch Cross'){const s=shopSpot(p,'a');if(s){addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,'garage',{name:p.name,type:'shop'},'Larch Cross Garage',s.y);addCourt(s,'garage');}}
   if(p.type==='village'&&!isle)continue;      /* the island has a café, but no games shop */
   const shoploc={name:p.name,type:'shop'};
-  for(const[type,name]of isle?[['cafe','The Selkie Café']]:[['cafe',p.name+' Café'],['games','Pixel Pit Games'],['garage',p.name+' Garage'],...(p.type==='city'?[['bank','Aldmoor Bank']]:[])]){
-    const s=shopSpot(p,'pedestrian');if(!s)continue;
+  for(const[type,name]of isle?[['cafe','The Selkie Café']]:[['cafe',p.name+' Café'],['games','Pixel Pit Games'],['garage',p.name+' Garage']]){if(p.type==='city'&&type!=='garage')continue;      /* its café, games shop and bank are in the shopping centre (js/mall.js) */
+    const s=shopSpot(p,'pedestrian',p.type==='city'?ALDWANT.garage:null);if(!s)continue;
     addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,type,shoploc,name,s.y);addCourt(s,type);}
 }
 
@@ -164,7 +165,7 @@ function addFuel(p,want){const done=[];
   for(let n=0;n<want;n++){const c=[];
     for(const r of ROADS){if(!(r.cls==='a'||r.cls==='b'||r.cls==='ring'||r.cls==='street'))continue;for(let i=3;i<r.n-3;i+=2){const q=r.pts[i],d=Math.hypot(q.x-p.x,q.z-p.z);if(d>p.R*.95||p.type!=='village'&&d<p.R*.18)continue;
       /* somewhere you'd pass on the way in, on a main road for choice, and well away from the first one */
-      if(done.some(s=>Math.hypot(s.x-q.x,s.z-q.z)<p.R*.7))continue;c.push({r,i,d:Math.abs(d-p.R*.42)+(r.cls==='street'?p.R*.25:0)});}}
+      if(done.some(s=>Math.hypot(s.x-q.x,s.z-q.z)<p.R*.7))continue;const W=p.type==='city'&&ALDWANT.fuel[n];c.push({r,i,d:W?Math.hypot(q.x-W[0],q.z-W[1]):Math.abs(d-p.R*.42)+(r.cls==='street'?p.R*.25:0)});}}
     c.sort((a,b)=>a.d-b.d);let s=null;for(const k of c.slice(0,900)){for(const e of[1,-1]){const q=shellBeside(k.r,k.i,e,5,true);if(q&&addCourt(q,'fuel',true)){s=q;break;}}if(s)break;}
     if(!s)break;done.push(s);addPad(s.x,s.z,SHW*.7,s.y);const sd=addCourt(s,'fuel'),C=COURTS[COURTS.length-1],name=want>1?p.name+[' West',' East'][n]:p.name;
     const loc={name:name+' Filling Station',type:'services',town:true,x:C.cx,z:C.cz,y:s.y,yaw:Math.atan2(-s.ox,-s.oz),tx:s.p.tx,tz:s.p.tz,p:{tx:s.p.tx,tz:s.p.tz}};LOCS.push(loc);
@@ -183,7 +184,7 @@ for(const p of PLACES)if(!p.land)addFuel(p,p.type==='city'?2:p.type==='town'||p.
   c.sort((a,b)=>a.d-b.d);
   const ok=k=>{const{x,z,nx,nz,p}=k,ox=-nx,oz=-nz,rx=oz,rz=-ox,at=(u,v)=>[x+rx*u+ox*v,z+rz*u+oz*v],far=(a,m)=>{const dx=a[0]-x,dz=a[1]-z;return Math.abs(dx*rx+dz*rz)>W2+m||Math.abs(dx*ox+dz*oz)>D2+m;};
    if(SHELL_REQ.some(s=>!far([s.x,s.z],14))||COURTS.some(s=>!far([s.cx,s.cz],8.5))||k.r.pts.slice(Math.max(0,k.i-9),k.i+10).some(q=>q.br||Math.abs(q.y-p.y)>.9))return false;
-   for(let u=-18;u<=18;u+=4)for(let v=-13.5;v<=13.5;v+=4.5){const[a,b]=at(u,v);if(nearRoad(a,b,v>12?1:2))return false;}
+   for(let u=-18;u<=18;u+=4)for(let v=-58.5;v<=13.5;v+=4.5){const[a,b]=at(u,v);if(nearRoad(a,b,v>12?1:2)||aldTaken(a,b,3)||aldWet(a,b,20))return false;}
    for(const u of[-17,0,17])for(const v of[-12,0,12]){const[a,b]=at(u,v),h=rawH(a,b);if(Math.abs(h-p.y)>3.2||h<1.4||waterLevelAt(a,b)!==null||parks.some(P=>inPoly(a,b,P)))return false;}
    return true;};
   best=c.find(ok);
@@ -194,24 +195,20 @@ for(const p of PLACES)if(!p.land)addFuel(p,p.type==='city'?2:p.type==='town'||p.
     if(footprintClear(cx,cz,ox,oz,12,12,2)&&!SHELL_REQ.some(h=>Math.hypot(h.x-cx,h.z-cz)<18)&&!COURTS.some(c=>Math.hypot(c.cx-cx,c.cz-cz)<18)&&waterLevelAt(cx,cz)===null&&Math.abs(rawH(cx,cz)-y)<4){addPad(cx,cz,9,y);COURTS.push({s,kind:'mall',sd,cx,cz});YARDS.push({x:cx,z:cz,r:8});break;}}
    addShell(x,z,ox,oz,'mall',{name:'Aldbury',type:'shop'},'Aldgate Shopping Centre',y);Object.assign(SHELL_REQ[SHELL_REQ.length-1],{hw:W2,hd:D2,gap,front});}}}
 /* the club (club.js): after everything else has its plot, on a through street a short ride from the middle of Aldbury, with parking */
-{const p=PLACES.find(p=>p.type==='city'),b=SHELL_REQ.find(s=>s.type==='bank')||p,c=[];
-  if(p)for(const r of ROADS){if(r.cls!=='street')continue;for(let i=3;i<r.n-3;i+=2){const q=r.pts[i],d=Math.hypot(q.x-b.x,q.z-b.z);if(d>70&&d<900)c.push({r,i,d});}}
+{const p=PLACES.find(p=>p.type==='city'),b={x:ALDWANT.club[0],z:ALDWANT.club[1]},c=[];
+  if(p)for(const r of ROADS){if(r.cls!=='street')continue;for(let i=3;i<r.n-3;i+=2){const q=r.pts[i],d=Math.hypot(q.x-b.x,q.z-b.z);if(d<900)c.push({r,i,d});}}
   c.sort((a,b)=>a.d-b.d);let s=null;for(const court of[true,false]){for(const q of c){for(const side of[1,-1]){const k=shellBeside(q.r,q.i,side,5,true);if(k&&(!court||addCourt(k,'club',true))){s=k;break;}}if(s)break;}if(s)break;}
   if(s){addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,'club',{name:p.name,type:'shop'},'The Velvet Gasket',s.y);addCourt(s,'club');}}
 /* ---------- homes for sale (js/homes.js): after every other walk-in building, so none of them move ---------- */
 placeHomes();
 
-/* Aldbury's café, games shop and bank are inside the shopping centre (js/mall.js). Their old plots are only given up here, at the
-   very end, so that everything that was placed round them stays where it was. The centre itself runs 56 m back from its middle */
-{const M=SHELL_REQ.find(s=>s.type==='mall');if(M){M.hb=56;for(const v of[-20,-34,-48])for(const u of[-9,9])addPad(M.x+M.oz*u+M.ox*v,M.z-M.ox*u+M.oz*v,14,M.y);
- const drop=(L,f)=>{const i=L.findIndex(f);if(i>=0)L.splice(i,1);};
- for(const t of['cafe','games','bank']){const s=SHELL_REQ.find(s=>s.type===t&&s.loc&&s.loc.type==='shop'&&s.loc.name==='Aldbury');if(!s)continue;drop(SHELL_REQ,q=>q===s);drop(PADS,p=>p.x===s.x&&p.z===s.z);
-  const c=COURTS.find(c=>c.s.x===s.x&&c.s.z===s.z);if(c){drop(COURTS,q=>q===c);drop(PADS,p=>p.x===c.cx&&p.z===c.cz);drop(YARDS,p=>p.x===c.cx&&p.z===c.cz);}}}}
+/* the shopping centre runs 56 m back from its middle */
+{const M=SHELL_REQ.find(s=>s.type==='mall');if(M){M.hb=56;for(const v of[-20,-34,-48])for(const u of[-9,9])addPad(M.x+M.oz*u+M.ox*v,M.z-M.ox*u+M.oz*v,14,M.y);}}
 
 /* the Norvale Embassy (embassy.js): last of all, so nothing moves for it. As near the shopping centre as there's a clear plot with parking */
-{const M=SHELL_REQ.find(s=>s.type==='mall')||PLACES.find(p=>p.type==='city'),c=[],parks=MAPDATA.areas.filter(a=>a.type==='park').map(a=>polyW(a.poly));
+{const M={x:ALDWANT.embassy[0],z:ALDWANT.embassy[1]},c=[],parks=MAPDATA.areas.filter(a=>a.type==='park').map(a=>polyW(a.poly));
   const free=k=>{const at=(u,v)=>[k.x+k.oz*u+k.ox*v,k.z-k.ox*u+k.oz*v];return!PADS.some(p=>Math.hypot(p.x-k.x,p.z-k.z)<p.r+12)&&!COURTS.some(o=>Math.hypot(o.cx-k.x,o.cz-k.z)<21)&&![[-9,-7],[9,-7],[0,0],[-9,7],[9,7]].some(([u,v])=>{const[a,b]=at(u,v);return parks.some(P=>inPoly(a,b,P));});};
-  if(M)for(const r of ROADS){if(!(r.cls==='street'||r.cls==='a'||r.cls==='b'))continue;for(let i=3;i<r.n-3;i+=2){const q=r.pts[i],d=Math.hypot(q.x-M.x,q.z-M.z);if(d>50&&d<1100)c.push({r,i,d});}}
+  if(M)for(const r of ROADS){if(!(r.cls==='street'||r.cls==='a'||r.cls==='b'))continue;for(let i=3;i<r.n-3;i+=2){const q=r.pts[i],d=Math.hypot(q.x-M.x,q.z-M.z);if(d<1100)c.push({r,i,d});}}
   c.sort((a,b)=>a.d-b.d);let s=null;for(const court of[true,false]){for(const q of c){for(const e of[1,-1]){const k=shellBeside(q.r,q.i,e,5,true);if(k&&free(k)&&(!court||addCourt(k,'embassy',true))){s=k;break;}}if(s)break;}if(s)break;}
   if(s){addPad(s.x,s.z,SHW*.7,s.y);addShell(s.x,s.z,s.ox,s.oz,'embassy',{name:'Aldbury',type:'shop'},'Norvale Embassy',s.y);addCourt(s,'embassy');}}
 /* the motorcycle shop (js/bikeshop.js): last of all, so nothing that's already there moves. A through street the GPS can get to, near the
@@ -242,8 +239,8 @@ rail2Plots();       /* js/am/rail2.js: level ground for its stations */
 if(AY.lane)alYurtPlot();      /* js/am/alyurt.js */
 if(LANDX.length)for(const l of LOCS){l.land=landOf(l.x,l.z);if(l.type==='town'&&!towns.includes(l))towns.push(l);}
 {
-  const rand=mulberry(4242);const R=(a,b)=>a+(b-a)*rand();
-  for(const r of ROADS){
+  let rand=mulberry(4242);const R=(a,b)=>a+(b-a)*rand();
+  for(const r of ROADS){if(ROADDICE.has(r))rand=mulberry((4242+Math.imul(ROADDICE.get(r),0x6D2B79F5))|0);if(r.city)continue;      /* Aldbury's own streets: cityRows, js/am/aldcity.js */
     if(!ORDINARY.has(r.cls)||r.cls==='promenade')continue;
     let next=0;
     for(let i=0;i<r.n;i++){
@@ -304,6 +301,7 @@ if(LANDX.length)for(const l of LOCS){l.land=landOf(l.x,l.z);if(l.type==='town'&&
     if(!best)continue;const[,t,s,f]=best,q=R(t,s,f),was=[t.x,t.z,t.w/2,t.d/2];if(t.x0===undefined){t.x0=t.x;t.z0=t.z;}for(const M of[CG,RG])for(const l of M.values())for(const c of l)if(c.x===was[0]&&c.z===was[1]&&Math.abs(c.hw-was[2])<.01&&Math.abs(c.hd-was[3])<.01){c.hw=q[4];c.hd=q[5];c.nx=q[0];c.nz=q[1];}
     for(const M of[CG,RG])for(const l of M.values())for(const c of l)if(c.nx!==undefined){c.x=c.nx;c.z=c.nz;delete c.nx;delete c.nz;}t.x=q[0];t.z=q[1];t.w=q[4]*2;t.d=q[5]*2;}
   const k=gx+','+gz;(G.get(k)||G.set(k,[]).get(k)).push(b);}}
+cityRows();      /* js/am/aldcity.js: everything else along Aldbury's streets */
 grubTown();      /* js/grubenau.js: Grubenau's chalets make way for a mining town. It has dice of its own, so nothing else moves */
 /* the industrial estates get yard clutter too: tanks and containers between the sheds */
 for(const a of INDUS.filter(a=>a.type==='industrial')){
@@ -432,7 +430,7 @@ function*natureSteps(ti,tj){
 }
 /* street trees: a row of small ones along some town streets */
 const STREET_TREES=new Map();
-for(const r of ROADS){if(r.nv||r.estate||!(r.cls==='street'||r.cls==='pedestrian')||ftab(ROADS.indexOf(r),3,2)<(r.cls==='pedestrian'?.0:.55))continue;
+for(const r of ROADS){if(r.nv||r.estate||!(r.cls==='street'||r.cls==='pedestrian')||ftab(ROADNO.get(r),3,2)<(r.cls==='pedestrian'?.0:.55))continue;
   for(let i=2;i<r.n-2;i+=3){const p=r.pts[i];if(p.br)continue;for(const s of[-1,1]){const o=r.half+(r.cls==='pedestrian'?-1.7:2.3),x=p.x-p.tz*s*o,z=p.z+p.tx*s*o;const q=roadAt(x,z);if(q&&q.r!==r&&q.d<q.r.half+3||r.cls==='pedestrian'&&across(x,z)||onOtherRoad(x,z,p.y,r,r.cls==='street'?.8:-1))continue;if(SHELL_REQ.some(h=>Math.hypot(h.x-x,h.z-z)<(h.hw?25:17)))continue;
     bucket(STREET_TREES,x,z,{kind:i%2?'ash':'birch',x,y:p.y+.1,z,rot:x,v:i%3,tint:.1,size:6.2+(i%4)*.4});addCirc(x,z,.22);}}}
 const _solidTiles=new Set();

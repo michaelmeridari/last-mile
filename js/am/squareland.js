@@ -7,7 +7,7 @@
      SQS.at(x,z)     the square you're on, or null
    made: we lay the paving; level: only the ground under it; the others are on paving that was there already. */
 const SQUARES=[
-  {k:'ald',name:'Market Square',land:'aldmoor',town:'Aldbury',x:17243,z:-6893,th:-Math.PI/2,hw:34,hd:26,paved:1},
+  {k:'ald',name:'Market Square',land:'aldmoor',town:'Aldbury',x:17190,z:-7115,th:-Math.PI/2,hw:34,hd:26,paved:1},
   {k:'var',name:'Lindenplatz',land:'norvale',town:'Varnholt',x:21229,z:-25104,th:.6986,hw:34,hd:25,made:1,h:78.3,paths:[[[-15,24.9],[-15,27],[-15.8,29.6],[-17.6,31.4],[-20.4,32.3],[-40,31.6],[-55,32.4],[-63,35],[-69,39.4],[-73.4,46],[-75.6,55],[-76.5,64.4]]]},
   {k:'por',name:'Piazza Santa Marina',land:'dalmalio',town:'Portamare',x:38400,z:-7674,th:0,hw:44,hd:36},
   {k:'hal',name:'The Stump Market',land:'tortanya',town:'Halumeca',x:-3411,z:-9051,th:0,hw:29,hd:13,level:1,h:76.72},

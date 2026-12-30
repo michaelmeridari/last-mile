@@ -10,7 +10,7 @@
 const HSPITS=[],HSPT={HW:9,HD:7.5,I:.3,CH:3.5,DW:1.15,DH:2.55,WX:[4.3,7.2],WW:.72,W0:.95,W1:2.6,PZ:-1.0,OW:1.0,OH:2.4,BX:[-6.5,-2.17,2.17,6.5],BWW:.62,BW0:1.62,BW1:2.75,PW:3.0,P:2.2,RW:1.5,RL:2.6,T:4.2};
 /* sd: which side the bikes go; gy: the ground; road: how far the front wall is from the road's edge, pv how much of that is pavement */
 const HSP_AT={
-  aldmoor:{name:'Aldbury Hospital',town:'Aldbury',x:16979.4,z:-6450,ox:1,oz:0,sd:1,gy:30.37,road:8.6,pv:3},
+  aldmoor:{name:'Aldbury Hospital',town:'Aldbury',...aldGy('hospital'),sd:1,road:8.6,pv:3},
   norvale:{name:'Varnholt Hospital',town:'Varnholt',x:21535.9,z:-24999.1,ox:-.6428,oz:-.766,sd:-1,gy:78.98,road:8.6,pv:3},
   dalmalio:{name:'Portamare Hospital',town:'Portamare',x:38539.4,z:-8307.8,ox:-.9887,oz:.1499,sd:-1,gy:26.04,road:8.6,pv:3},
   tortanya:{name:'Halumeca Hospital',town:'Halumeca',x:-3387.4,z:-8927.6,ox:.0755,oz:.9971,sd:-1,gy:77.42,road:8.6,pv:0},

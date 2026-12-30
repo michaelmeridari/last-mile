@@ -261,6 +261,6 @@ for(const p of POSTS){const a=(p.from||'Aldmoor').toLowerCase(),b=p.to.toLowerCa
     if(a==='norvale'&&k===b&&r){const s=lerp(r.r.pts[r.i-1].s,r.r.pts[r.i].s,r.t),d=r.tx*p.tx+r.tz*p.tz>0?1:-1,q=roadAlong(r.r,s+d*80),o=(p.H+4.2)*d;x=q.x+q.tz*o;z=q.z-q.tx*o;w=Math.atan2(q.tx*d,q.tz*d);}
     if(steep&&r){/* where along the road that is, and which side */let i=0,d=1e9;r.r.pts.forEach((q,j)=>{const l=Math.hypot(q.x-x,q.z-z);if(l<d){d=l;i=j;}});const q=r.r.pts[i],s0=q.s+(x-q.x)*q.tx+(z-q.z)*q.tz,e=(x-q.x)*-q.tz+(z-q.z)*q.tx>0?1:-1;polBay(r.r,s0,e);const c=roadAlong(r.r,s0),o=e*(r.r.half+3.3);polPark(k,c.x-c.tz*o,c.z+c.tx*o,w,{near:c.y+.5});}
     else polPark(k,x,z,w,{near:p.y+1});}}
-for(const[k,x,z,yaw]of[['aldmoor',17020.5,-6967,1.571],['norvale',21333.7,-25061.1,.628],['dalmalio',38384.7,-7623.4,-3.10],['tortanya',-3392,-9086,3.142],['altanuur',37023.4,-26994,-1.358],['yunhai',66877,-28316,3.142]])polPark(k,x,z,yaw);
+for(const[k,x,z,yaw]of[['aldmoor',...aldHallCar()],['norvale',21333.7,-25061.1,.628],['dalmalio',38384.7,-7623.4,-3.10],['tortanya',-3392,-9086,3.142],['altanuur',37023.4,-26994,-1.358],['yunhai',66877,-28316,3.142]])polPark(k,x,z,yaw);
 /* the one that comes after you: drawn ahead of time, with the country */
 for(const k of POLN)if(k!=='aldmoor')soon({land:k},()=>{polParts(k);});

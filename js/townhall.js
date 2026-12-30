@@ -13,7 +13,7 @@ const HALLS=[],HALL_CLOCKS=[];
 const TH={HW:11,HD:8,I:.31,CH:4.7,DW:1.1,DH:2.95,WX:[4.1,8.2],WW:.75,W0:1.0,W1:3.3};
 /* gy: the paving in front; y: the floor; porch: how far it comes out, pw: half its width */
 const HALL_AT={
-  aldmoor:{name:'Aldbury Town Hall',town:'Aldbury',x:17020.5,z:-6950,ox:-1,oz:0,gy:30.42,y:30.98,porch:3.5,pw:6.6,s:1},
+  aldmoor:{name:'Aldbury Town Hall',town:'Aldbury',...aldHall(),porch:3.5,pw:6.6,s:1},
   norvale:{name:'Varnholt Town Hall',town:'Varnholt',x:21351.5,z:-25064.2,ox:-.588,oz:-.809,gy:78.92,y:79.34,porch:2.2,pw:4.9,s:-1},
   dalmalio:{name:'Portamare Town Hall',town:'Portamare',x:38352.9,z:-7630.1,ox:.04,oz:.999,gy:4.2,y:4.78,porch:3.5,pw:10.9,s:1},
   tortanya:{name:'Halumeca Town Hall',town:'Halumeca',x:TTSITES.townhall.x,z:TTSITES.townhall.z-2,ox:0,oz:1,gy:TTSITES.townhall.y+.05,y:TTSITES.townhall.y+.56,porch:3.8,pw:7.6,s:-1},

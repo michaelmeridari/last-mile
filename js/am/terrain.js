@@ -63,19 +63,25 @@ for(const p of PLACES)p.base=Math.max(3,natH(p.x,p.z));
 {const p=PLACES.find(p=>p.name==='Selkie');if(p)p.base=Math.min(p.base,16);}      /* no steep pull up from the quay */
 /* the racetrack stands on one big level platform */
 const TRK=(()=>{const p=MAPDATA.pois.find(p=>p.type==='racetrack');if(!p)return null;const[x,z]=WP(p.at);return{x,z,R:238,base:natH(x,z)};})();
+/* Aldbury lies in a shallow bowl with its river at the bottom: the streets come down to it from the ring road, which stays up where it was. How much of the way
+   down each spot is, and to what height, in a table of 25 m squares (cityVale, filled in once the rivers are known). The castle has a hill of its own */
+let CITYV=null;const CASTLE={x:17720,z:-7040,up:9,r0:42,r1:165};
+function cityVale(x,z,h){const V=CITYV,u=(x-V.x0)/25,v=(z-V.z0)/25,i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>=V.n-1||j>=V.n-1)return h;const a=u-i,b=v-j,k=(j*V.n+i)*2,q=o=>{const A=V.t,r=V.n*2;return(A[k+o]*(1-a)+A[k+2+o]*a)*(1-b)+(A[k+r+o]*(1-a)+A[k+r+2+o]*a)*b;},w=q(0);
+  if(w>0)h=lerp(h,q(1),w);const d=Math.hypot(x-CASTLE.x,z-CASTLE.z);if(d<CASTLE.r1)h+=CASTLE.up*smooth(CASTLE.r1,CASTLE.r0,d);return h;}
 function rawH(x,z){
   if(LANDX.length){const L=landX(x,z);if(L){const d=L.side>0?x-WB.x1:WB.x0-x,h=L.raw(x,z);return d<1500?lerp(NVON&&z<NV_Z?nvRaw(x,z):natH(x,z),h,smooth(0,1500,d)):h;}}
   if(NVON&&z<NV_Z)return nvRaw(x,z);
   let h=natH(x,z);
   if(TRK){const d=Math.hypot(x-TRK.x,z-TRK.z);if(d<460)h=lerp(h,TRK.base,smooth(460,TRK.R,d));}
   for(const p of PLACES){const d=Math.hypot(x-p.x,z-p.z);if(d<p.R*1.35){const w=smooth(p.R*1.35,p.R*.7,d)*(p.name==='Selkie'?.86:p.type==='village'?.7:.92);h=lerp(h,p.base,w);}}
+  if(CITYV)h=cityVale(x,z,h);
   for(const l of TER.lakes){const sd=polySD(x,z,l.P);if(sd>-120){l.lev=l.lev??natH(l.cx,l.cz)-2;h=lerp(sd<0?lerp(l.lev+.6,h,smooth(0,120,-sd)):l.lev+.6,l.lev-2.5,smooth(-3,20,sd));}}
   for(const q of QUAYS){const t=(z-q.z0)*q.dir,dx=Math.abs(x-q.x);if(dx<24&&t>-190&&t<q.len+4)h=lerp(h,QUAY_H-.06,smooth(21,9,dx)*smooth(-190,-70,t)*smooth(q.len-1,q.len-14,t));}
   return h;
 }
 
 /* ---- rivers: a water line that only runs downhill, and a channel cut for it ---- */
-const RIVERS=MAPDATA.water.filter(w=>w.line).map(w=>{
+const RIVERS=MAPDATA.water.filter(w=>w.type==='river').map(w=>{
   const pts=[];const L0=w.line.map(WP);
   for(let i=1;i<L0.length;i++){const a=L0[i-1],b=L0[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/25));for(let k=(i>1?1:0);k<=n;k++)pts.push([lerp(a[0],b[0],k/n),lerp(a[1],b[1],k/n)]);}
   const hw=Math.max(9,w.w*KM*.32),e=pts[pts.length-1],toSea=seaSD(e[0],e[1])>-200;
@@ -97,6 +103,14 @@ function riverAt(x,z){let best=null,bd=1e9;const a=Math.floor(x/RG_S),b=Math.flo
     for(let k=0;k<l.length;k+=2){const r=RIVERS[l[k]],p=r.pts[l[k+1]],d=Math.hypot(p[0]-x,p[1]-z);if(d<bd){bd=d;best={r,i:l[k+1],d};}}}
   return best;}
 
+/* the bowl Aldbury lies in: level with the river's banks as far as 280 m out, then up. The beck has a glen, narrower */
+{const p=PLACES.find(p=>p.type==='city');if(p){const n=161,x0=p.x-2000,z0=p.z-2000,t=new Float32Array(n*n*2),L=RIVERS.map((r,q)=>({q,o:r.pts.map((p,i)=>[p[0],p[1],r.lev[i]]).filter(q=>Math.hypot(q[0]-p.x,q[1]-p.z)<2500)})).filter(l=>l.o.length);
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=x0+i*25,z=z0+j*25,R=Math.hypot(x-p.x,z-p.z);if(R>1800)continue;let w=0,y=0,W=0;
+    for(const l of L){let d=1e9,e=0;for(const q of l.o){const m=(q[0]-x)**2+(q[1]-z)**2;if(m<d){d=m;e=q[2];}}d=Math.sqrt(d);const k=(l.q?smooth(330,60,d)*.9:smooth(760,280,d))+1e-6;y+=(e+3.9)*k*k;W+=k*k;w=Math.max(w,k);}
+    const o=(j*n+i)*2;t[o]=w>.001?w*smooth(1800,1420,R):0;t[o+1]=y/W;}
+  /* nought where there's nothing, but the height next door, so that a square half in and half out is no step */
+  CITYV={x0,z0,n,t,p};}}
+
 /* ---- flatten requests from roads (filled in by net.js) and pads (towns, depots, services) ---- */
 let roadFlatten=null;            /* function(x,z) -> {h, w, under} or null */
 const PADS=[];                   /* {x,z,r,h}: a level platform blended into the ground */
@@ -112,13 +126,14 @@ if(TRK)addPad(TRK.x,TRK.z,TRK.R,TRK.base-.12);
 
 let rivSoft=false;      /* gentle river banks: once the towns are laid out (shore.js), so that not one house moves */
 const railBit=(x,z)=>z<-14800&&x>21900&&x<22400||RAIL2.bb!==null&&x>22100&&x<WB.x1&&z<-14480&&z>-15220;      /* where the railway lies on Aldmoor's ground */
+const cityIn=(x,z)=>{const p=CITYV&&CITYV.p;return p?smooth(1750,1500,Math.hypot(x-p.x,z-p.z)):0;};      /* 1 in the middle of Aldbury, 0 at its ring road */
 function groundH(x,z){
   if(LANDX.length){const L=landX(x,z);if(L&&L.ground)return L.ground(x,z,2);}
   if(NVON&&z<NV_Z&&!(LANDX.length&&landX(x,z)))return nvGround(x,z);
   let h=rawH(x,z);
   /* a river: a bed two metres down, banks that rise just clear of the water, then back to the natural ground */
   const rv=h>-1?riverAt(x,z):null;let rw=0;
-  if(rv&&rv.d<rv.r.hw+60){const lev=rv.r.lev[rv.i],hw=rv.r.hw,P=rv.r.pts,near=j=>P[j]?segDist(x,z,P[rv.i],P[j]).d:1e9,dl=rivSoft&&rv.d<hw+15?Math.min(rv.d,near(rv.i-1),near(rv.i+1)):rv.d,/* the bank from the line itself, not the nearest point on it, or it's scalloped */t=lerp(lev-2.3,lev+.8,rivSoft?smooth(hw*.4,hw+6,dl):smooth(hw*.5,hw+1,dl)),k=smooth(hw+60,hw+3,rv.d);h=lev<.4?Math.min(h,lerp(h,lev-2.3,smooth(hw+30,hw*.6,rv.d))):lerp(h,t,k);rw=smooth(hw+9,hw+2,rv.d);}
+  if(rv&&rv.d<rv.r.hw+60){const lev=rv.r.lev[rv.i],hw=rv.r.hw,P=rv.r.pts,near=j=>P[j]?segDist(x,z,P[rv.i],P[j]).d:1e9,dl=rivSoft&&rv.d<hw+15?Math.min(rv.d,near(rv.i-1),near(rv.i+1)):rv.d,/* the bank from the line itself, not the nearest point on it, or it's scalloped */t=lerp(lev-2.3,lev+.8,rivSoft?smooth(hw*.4,hw+6,dl):smooth(hw*.5,hw+1,dl)),k=smooth(hw+lerp(60,21,cityIn(x,z)),hw+3,rv.d);h=lev<.4?Math.min(h,lerp(h,lev-2.3,smooth(hw+30,hw*.6,rv.d))):lerp(h,t,k);rw=smooth(hw+9,hw+2,rv.d);}
   let cap=1e9;if(roadFlatten){const f=roadFlatten(x,z);if(f){if(!f.tunnel)cap=f.cap;
     if(f.tunnel)h=Math.max(h,f.h+9);                 /* keep rock over the tunnel */
     else h=Math.min(cap,lerp(h,f.h,f.w*(1-rw)));}}

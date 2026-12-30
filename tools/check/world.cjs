@@ -1,0 +1,11 @@
+// has anything moved that shouldn't have? Writes down where every building, shop, home, pad, car park, road and lamp is, so two versions of the game can be laid side by side.
+//   THREE_JS=/path/to/three.min.js node tools/check/world.cjs out.json              write it down
+//   node tools/check/world.cjs before.json after.json [x z radius]                  what's different, but for what's within so many metres of x, z (17000 -6800 2700 is Aldbury)
+const fs=require('fs');const A=process.argv.slice(2);
+if(A.length>1){const[a,b]=A.slice(0,2).map(f=>JSON.parse(fs.readFileSync(f))),[X,Z,R]=A.slice(2).map(Number);let bad=0;for(const k in b){const far=l=>(l||[]).filter(q=>!(R&&Math.hypot(q[0]-X,q[1]-Z)<R)).map(q=>JSON.stringify(q)),p=far(a[k]),q=far(b[k]),P=new Set(p),Q=new Set(q),gone=p.filter(v=>!Q.has(v)),come=q.filter(v=>!P.has(v)),same=p.length===q.length&&p.every((v,i)=>v===q[i]);if(gone.length||come.length)bad++;console.log(k+': '+p.length+' and '+q.length+(gone.length||come.length?', '+gone.length+' gone, '+come.length+' new':same?', all the same':', the same, in another order'));for(const v of gone.slice(0,4))console.log('   - '+v);for(const v of come.slice(0,4))console.log('   + '+v);}process.exit(bad?1:0);}
+console.warn=console.error=()=>{};const N=require('./page.cjs'),err=N.load();if(err.length){console.log('did not load:\n'+err.join('\n'));process.exit(1);}
+N.g.emit=s=>fs.writeFileSync(A[0],s);
+N.ev(`(()=>{const f=v=>typeof v==='number'?Math.round(v*50)/50:v,o={};
+o.buildings=BLDS.map(b=>[f(b.x),f(b.z),f(b.w),f(b.d),f(b.h),f(b.rot),f(b.y),b.kind]);o.shops=SHELL_REQ.map(s=>[f(s.x),f(s.z),f(s.y),s.type,s.name]);o.pads=PADS.map(p=>[f(p.x),f(p.z),f(p.r),f(p.h)]);o.courts=COURTS.map(c=>[f(c.cx),f(c.cz),c.kind]);o.jobs=LOCS.map(l=>[f(l.x),f(l.z),l.name,l.type]);
+o.roads=ROADS.map(r=>[f(r.pts[0].x),f(r.pts[0].z),r.name,r.cls,r.n,f(r.len),f(r.pts[r.n-1].y)]);o.lamps=[...LAMPS.values()].flat().map(l=>[f(l.x),f(l.z),f(l.y)]);o.trees=[...STREET_TREES.values()].flat().map(l=>[f(l.x),f(l.z),l.kind]);o.homes=(typeof HOMES!=='undefined'?HOMES:[]).filter(h=>h.x!==undefined).map(h=>[f(h.x),f(h.z),h.k]);
+o.dice=(typeof DICE_AT!=='undefined'?DICE_AT:[]);emit(JSON.stringify(o));})()`,'world');process.exit(0);

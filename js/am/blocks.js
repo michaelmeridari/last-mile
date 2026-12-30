@@ -192,6 +192,8 @@ const MAKE={
   retail(b,B,r,far){const w=B.w/2,d=B.d/2,seed=r(),wall=new THREE.Color(_p(r,[0xb8b4aa,0xa8a49c,0x8f9aa0,0xc4b49c]));b.box(-w,-(B.fd||1.5),-d,w,0,d,0x6a6760);boxB(b,-w,-d,w,d,0,7,wall,9,5.5,5.5,seed);flatTop(b,-w,-d,w,d,7,0x77746c);
     if(!far){b.box(-w*.62,3.45,d,w*.62,3.75,d+2.4,0x4a4d52,true);for(const x of[-w*.6,-w*.2,w*.2,w*.6])b.box(x-.12,0,d+2,x+.12,3.45,d+2.24,0x4a4d52);}}
 };
+/* Aldbury's: stand-ins until js/am/aldhouses.js has its own */
+MAKE.vic=(b,B,r,far)=>{const w=B.w/2,d=B.d/2,H=3.9+B.fl*3.2,wall=new THREE.Color(0xc99a78);boxB(b,-w,-d,w,d,0,H,wall,2,2.4,2.7,r());b.box(-w,-(B.fd||1.5),-d,w,0,d,0x6a6760);gable(b,-w,-d,w,d,H,B.d*.4,0x4d5058,wall,.3,7,.2);};MAKE.villa=MAKE.house;
 const AVLIGHTS=[];
 const makerOf=B=>B.kind==='tall'?(B.h>40?'tower':'office'):MAKE[B.kind]?B.kind:'low';
 function rngFor(B){let h=0;for(const ch of((B.x0??B.x).toFixed(1)+(B.z0??B.z).toFixed(1)))h=(h*31+ch.charCodeAt(0))>>>0;return mulberry(h);}

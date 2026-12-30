@@ -25,7 +25,7 @@ function addRoadW(name,cls,pts,o){const r={name,cls,pts:pts.map(p=>({x:p[0],z:p[
 
 /* ---------- 1. roads from the map ---------- */
 for(const r of MAPDATA.roads){
-  if(r.name==='Aldbury street')continue;                       /* the city gets a finer grid below */
+  if(r.town)continue;                       /* Aldbury's streets come below, where the other towns' do */
   /* roads that leave the kingdom carry on a way past the border */
   const L=r.line.map(WP);for(const b of MAPDATA.borders)for(const e of[0,1]){const p=r.line[e?r.line.length-1:0];if(p[0]!==b.at[0]||p[1]!==b.at[1])continue;
     const A=L[e?L.length-1:0],B=L[e?L.length-2:1],l=Math.hypot(A[0]-B[0],A[1]-B[1]),q=k=>[A[0]+(A[0]-B[0])/l*k,A[1]+(A[1]-B[1])/l*k];e?L.push(q(500),q(1100)):L.unshift(q(1100),q(500));}
@@ -33,10 +33,10 @@ for(const r of MAPDATA.roads){
 }
 /* ---------- 2. town street grids ---------- */
 const PEDS=MAPDATA.areas.filter(a=>a.type==='pedestrian').map(a=>polyW(a.poly));
-function gridStreets(p,spacing,radius,ang,ringR){       /* with a ring road, every fourth street carries on out to join it */
+function gridStreets(p,spacing,radius,ang){
   const co=Math.cos(ang),si=Math.sin(ang),n=Math.floor(radius/spacing);
   for(const axis of[0,1])for(let k=-n;k<=n;k++){
-    const off=k*spacing,link=ringR&&k%4===0&&Math.abs(off)<=radius*.5,rr=link?ringR:radius,half=Math.sqrt(Math.max(0,rr*rr-off*off));if(half<120)continue;
+    const off=k*spacing,rr=radius,half=Math.sqrt(Math.max(0,rr*rr-off*off));if(half<120)continue;
     const pts=[];for(let i=0,m=Math.round(half/10),t=-half;i<=m;i++,t=-half+2*half*i/m){const u=axis?off:t,v=axis?t:off;pts.push([p.x+u*co-v*si,p.z+u*si+v*co]);}
     /* drop bits in the sea */
     let run=[];const flush=()=>{if(run.length>4)addRoadW(p.name+' street','street',run,{town:p.name});run=[];};
@@ -44,7 +44,7 @@ function gridStreets(p,spacing,radius,ang,ringR){       /* with a ring road, eve
   }
 }
 for(const p of PLACES){
-  if(p.type==='city'){const g=ROADS.find(r=>r.cls==='ring');gridStreets(p,200,p.R*.74,.0,g&&g.pts.reduce((a,q)=>a+Math.hypot(q.x-p.x,q.z-p.z),0)/g.pts.length);}
+  if(p.type==='city'){for(const r of MAPDATA.roads)if(r.town===p.name)addRoadW(r.name,r.class,r.line.map(WP),{town:p.name,city:true});}      /* laid out by hand round the river (tools/make_map.py) */
   else if(p.type==='town')gridStreets(p,170,p.R*.55,.35);
 }
 
@@ -116,7 +116,7 @@ for(const p of MAPDATA.pois.filter(p=>p.type==='services')){
 /* ---------- 5. resample every road (curves smoothed, grids straight) ---------- */
 const STEP=8;
 for(const r of ROADS){
-  const straight=r.cls==='street'||r.cls==='bridge'||r.cls==='pad'||r.cls==='slip'||r.cls==='roundabout';
+  const straight=r.cls==='street'&&!r.city||r.cls==='bridge'||r.cls==='pad'||r.cls==='slip'||r.cls==='roundabout';
   let out=[];
   if(straight||r.pts.length<3){
     for(let i=1;i<r.pts.length;i++){const a=r.pts[i-1],b=r.pts[i],n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/STEP));
@@ -234,7 +234,7 @@ for(const r of ROADS_SORTED){
         level(k+(end?-1:1)*(m.r.half+1)/STEP,m.r,m.y);}}
     /* lie level with any finished road for as long as this one is on its carriageway */
     for(let i=0;i<r.n;i++){const p=r.pts[i],m=heightOnDone(p.x,p.z,18);if(m&&!m.r.tunnel&&m.r.cls!=='motorway'&&m.r.cls!=='slip'&&m.d<m.r.half+1.5)pins.push({i,y:m.y});
-      const rv=riverAt(p.x,p.z);if(rv&&rv.d<rv.r.hw+6)lb[i]=Math.max(lb[i],rv.r.lev[rv.i]+2.2);}
+      const rv=riverAt(p.x,p.z);if(rv&&rv.d<rv.r.hw+6)lb[i]=Math.max(lb[i],rv.r.lev[rv.i]+2.2);if(r.city){const c=canalAt(p.x,p.z);if(c&&c.d<CANAL.hw+5)lb[i]=Math.max(lb[i],canalLev(c.s)+3.1);}}
     /* where it crosses a finished road: over the motorway on a bridge, level with anything else */
     {const seen=new Set();
       for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];
@@ -330,7 +330,7 @@ function roadBelow(x,z,y,self){const l=NG.get(Math.floor(x/NG_S)+','+Math.floor(
     if(q.d<r.half+6&&lerp(a.y,b.y,q.t)<y-4.5)return true;}return false;}
 for(const r of ROADS)if(!r.nv)for(const p of r.pts){
   if(r.tunnel){p.br=false;continue;}
-  const rv=riverAt(p.x,p.z),wet=rv&&rv.d<rv.r.hw+12;
+  const rv=riverAt(p.x,p.z),wet=rv&&rv.d<rv.r.hw+12||r.city&&canalD(p.x,p.z)<16;
   p.br=p.y-baseH(p.x,p.z)>2.5&&(wet||roadBelow(p.x,p.z,p.y,r));}
 /* the middle of a roundabout up on a bank is level with the road round it, and so is a bit of verge outside: no pit in there to ride down into */
 for(const j of JUNCS)for(const s of[1,-1]){const r=j.roads[s>0?0:1];addPad(j.C[s][0],j.C[s][1],31,r.pts[0].y-.26);PADS[PADS.length-1].isle=j.RAD-r.half+.15;}
@@ -732,6 +732,11 @@ for(const r of ROADS)if(r.cls==='roundabout')roadPiece(r.pts,0,r.n-1,r.half,()=>
 {const a=ROADS.filter(r=>r.name==='N4').pop(),b=ROADS.find(r=>r.name==='Grubenau street'),e=a&&a.pts[a.n-1],f=b&&b.pts[b.n-1];
  if(e&&f&&Math.hypot(e.x-f.x,e.z-f.z)<1){const g=b.pts[b.n-4],sd=Math.sign((g.x-e.x)*-e.tz+(g.z-e.z)*e.tx),at=(u,l)=>{let i=a.n-1;while(i>1&&e.s-a.pts[i-1].s<u)i--;const p=a.pts[i],q=a.pts[i-1],t=clamp((p.s-(e.s-u))/Math.max(.1,p.s-q.s),0,1),x=lerp(p.x,q.x,t),z=lerp(p.z,q.z,t);return[x-e.tz*l*sd,lerp(p.y,q.y,t)+.055,z+e.tx*l*sd,1.5+l*.05,x,0];};
    roadPiece([e],0,0,8,()=>pavingMesh([[at(-.6,2.4),at(4.7,2.4),at(4.7,5.1),at(-.6,5.1)]],ROADMATS.b,[e.x,e.z]));}}
+/* Aldbury used to be a grid. What's dealt out along the roads of the whole kingdom, in order (houses from one set of dice, street trees and hedges by the road's number), goes on
+   as if it still were, so that no other town changed when it was laid out afresh. OLDGRID: [how many roads that aren't Aldbury's streets come first, the number the next one
+   had, how many throws of the dice had been used by then]. ROADNO: the number each road goes by; Aldbury's own streets have theirs from 5000 */
+const OLDGRID=[[0,0,0],[4,4,1980],[5,5,2192],[6,6,2276],[25,50,13162],[97,122,17450],[98,123,17618],[99,124,17702],[101,126,17888],[123,175,23682],[377,437,27563]],ROADNO=new Map(),ROADDICE=new Map();
+{let n=0,c=5000,e=OLDGRID[0];for(const r of ROADS){if(r.city){ROADNO.set(r,c++);continue;}const q=OLDGRID.find(q=>q[0]===n);if(q){e=q;ROADDICE.set(r,q[2]);}ROADNO.set(r,e[1]+n-e[0]);n++;}}
 const NET_LEN=ROADS.reduce((s,r)=>s+r.len,0);
 
 /* road meshes further off than the streamed land would hang in the air over the distant view, so only the near ones are drawn.

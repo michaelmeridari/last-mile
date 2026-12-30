@@ -115,7 +115,7 @@ function*hedgeSteps(ti,tj){
     const off=rowOff(j);for(let i=Math.floor((u0+off)/FW);i<=Math.ceil((u1+off)/FW);i++){const ty=kind(i,j,2);if(!ty)continue;const n=Math.round(FH/ST);run(k=>fieldInv(i*FW-off,(j+k/n)*FH),n,ty,i*53+j*19+2);}}
   /* roadside: A roads mostly open, B roads and lanes hedged in, stone walls over the moor */
   yield;for(const[r,i0]of RVERGE.get(ti+','+tj)||[])for(const s of[-1,1]){if(s>0)yield;
-    const t=ftab(ROADS.indexOf(r)*7+s,Math.floor(i0/16),1),hp=r.cls==='lane'?.8:r.cls==='b'?.62:.36;if(t>hp)continue;
+    const t=ftab(ROADNO.get(r)*7+s,Math.floor(i0/16),1),hp=r.cls==='lane'?.8:r.cls==='b'?.62:.36;if(t>hp)continue;
     let cur=[];const o=r.half+(r.cls==='a'||r.cls==='dual'?4.2:r.cls==='b'?3.1:2.1);const mid=r.pts[Math.min(r.n-1,i0+8)],mh=groundH(mid.x,mid.z),moor=fieldW(mid.x,mid.z,mh)<.3;
     const type=moor?'wall':t<hp*.72?'hedge':t<hp*.86?'hedgeT':'fence';const flush=()=>{if(cur.length>2)out.push({type,pts:cur,road:true});cur=[];};
     for(let i=i0;i<Math.min(r.n-1,i0+16);i++)for(const q of[0,.5]){const a=r.pts[i],b=r.pts[i+1],x=lerp(a.x,b.x,q)-a.tz*s*o,z=lerp(a.z,b.z,q)+a.tx*s*o,gh=groundH(x,z);

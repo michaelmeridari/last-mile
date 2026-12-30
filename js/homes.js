@@ -39,9 +39,8 @@ function placeHomes(){
   const take=(k,s,w,d,pad,name)=>{if(!s)return;HSITES[k]=s;addPad(s.x,s.z,pad,s.y);addPad((s.x+s.front.x)/2,(s.z+s.front.z)/2,pad*.75,s.y);YARDS.push({x:s.front.x,z:s.front.z,r:12,home:1},{x:s.x,z:s.z,r:Math.max(w,d)/2+3,home:1});
     SHELL_REQ.push({x:s.x,z:s.z,ox:s.ox,oz:s.oz,y:s.y,type:'home',home:k,name,drv:w/2});};
   const pl=n=>PLACES.find(p=>p.name===n);
-  {/* on the edge of the middle of Aldbury, on the hotel's side, the balconies looking along the edge: half city, half country */
-    const c=pl('Aldbury'),hx=HOTEL?HOTEL.s.x-c.x:1,hz=HOTEL?HOTEL.s.z-c.z:1,hl=Math.hypot(hx,hz)||1;
-    const s=homePlot(near(c.x,c.z,1250,['street'],(p,d)=>{const ux=(p.x-c.x)/(d||1),uz=(p.z-c.z)/(d||1);return Math.abs(d-960)*.8+(1-(ux*hx+uz*hz)/hl)*900+(1-Math.abs(ux*p.tx+uz*p.tz))*500;}),25,19,5,17);
+  {/* up on Crown Crescent in Aldbury: the river and the castle one way, the country the other */
+    const[tx,tz]=ALDWANT.tower,s=homePlot(near(tx,tz,700,['street'],(p,d)=>d),25,19,5,17);
     take('tower',s,25,19,17,'Skylark House');
     /* parking beside it, whichever side has room */
     if(s)for(const e of[1,-1]){const rx=s.oz,rz=-s.ox,v={x:s.x+rx*e*2.6,z:s.z+rz*e*2.6,ox:s.ox,oz:s.oz,y:s.y,sd:e},cx=v.x+rx*e*15.4+s.ox*2,cz=v.z+rz*e*15.4+s.oz*2;
