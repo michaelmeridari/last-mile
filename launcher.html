@@ -138,7 +138,7 @@ function built(){let was='',at=performance.now();clearInterval(G.bt);G.bt=setInt
 function play(){$('play').disabled=true;if(!APP){location.href='./';return;}clearInterval(tidy);warm();LMSHOWN=true;document.body.classList.add('playing');if(document.activeElement)document.activeElement.blur();const f=()=>{try{GF.contentWindow.focus();}catch(_){}};f();GF.addEventListener('load',f);G.want=2;if(!big())APP.ask('full');}
 const big=()=>innerWidth>=screen.width-2&&innerHeight>=screen.height-2;
 /* the window says which way it's gone when it's been turned over. If that was the wrong way, once more */
-window.lmFull=v=>{if(LMSHOWN&&G.want){G.want--;if(!v&&G.want){APP.ask('full');return;}G.want=0;}try{const f=LMSHOWN&&GF.contentWindow.lmFull;if(f)f(v);}catch(_){}};
+window.lmFull=v=>{/* a page that's still as big as the screen in a window that isn't: over and back again puts it right */if(!v&&!LMSHOWN)setTimeout(()=>{if(big()&&!LMSHOWN&&!G.fix){G.fix=1;APP.ask('full');setTimeout(()=>APP.ask('full'),700);}},900);if(LMSHOWN&&G.want){G.want--;if(!v&&G.want){APP.ask('full');return;}G.want=0;}try{const f=LMSHOWN&&GF.contentWindow.lmFull;if(f)f(v);}catch(_){}};
 /* left open for a while: is there a newer one? */
 setInterval(async()=>{if(LMSHOWN||!G.v||!G.done||document.hidden)return;try{const r=await fetch('version.json',{cache:'no-store'}),v=(await r.json()).v;if(v&&v!==G.v&&!LMSHOWN){const q=await(await fetch('files.json',{cache:'no-store'})).json();if(q.v===v)location.reload();}}catch(_){}},12e4);
 /* the launcher's a window, whatever the game is. Older copies of the app start off filling the screen, and so does coming back here out of a full screen game: ask, once. F11 still works */
