@@ -398,6 +398,16 @@ function kerbPull(L){for(const b of L){const c=Math.cos(b.rot),s=Math.sin(b.rot)
 let courtAt=null;    /* towns.js: on a parking court? */
 let deckAt=null;      /* ferry.js: (x,z,y) -> height of a ferry's deck or ramp there, or null */
 /* where a sign on posts stands: on the ground, or, if there's a bank in front of any of the board, on posts long enough to see it over that. post: how high the bottom of it is; w: how wide */
+/* Signs beside a road are bigger than they'd be in life, up to twice: at the size they are out there you couldn't read them off a screen till you'd gone by. signK(w): how much bigger one w metres wide is made.
+   RSIGN: every one there is, for tools/check/look.js. signSeen(r,s,dir,x,z,w): from how much of the last sixty metres, riding road r in direction dir up to s, can you see one w wide that stands at x,z? 0 to 1:
+   houses and tree trunks (with a bit for their leaves) are in the way, and people and kerbs aren't */
+const signK=w=>w>=4.4?1.5:w>=2.2?1.9:1.6,RSIGN=[],signReg=(g,w,h,post)=>{RSIGN.push({g,w,h,post});return g;};
+function signLine(ax,az,bx,bz,y){const L=Math.hypot(bx-ax,bz-az),n=Math.ceil(L/.6);for(let i=1;i<n-1;i++){const t=i/n,x=lerp(ax,bx,t),z=lerp(az,bz,t),l=CG.get(Math.floor(x/CGS)+','+Math.floor(z/CGS));if(!l)continue;const yy=y+lerp(1.4,2.4,t);for(const c of l){if(c.y0!==undefined&&(c.y1<yy||c.y0>yy))continue;const dx=x-c.x,dz=z-c.z;if(!c.t){if(c.r>=.25&&dx*dx+dz*dz<(c.r===.4?1.5:c.r+.1)**2)return false;}else if((c.hw>.35&&c.hd>.35||c.y0===undefined&&Math.max(c.hw,c.hd)>2/* the wall of a shop */)&&Math.abs(dx*c.co-dz*c.si)<c.hw+.1&&Math.abs(dx*c.si+dz*c.co)<c.hd+.1)return false;}}return true;}
+function signSeen(r,s,dir,x,z,w){let n=0,k=0;const q=roadAlong(r,clamp(s,1,r.len-1)),tx=q.tx*dir,tz=q.tz*dir;for(const d of[18,28,40,56]){const S=s-dir*d;if(S<1||S>r.len-1)continue;const p=roadAlong(r,S),o=(r.wide||r.half)*.45;for(const e of[-.42,0,.42]){n++;if(signLine(p.x+p.tz*dir*o,p.z-p.tx*dir*o,x-tz*w*e,z+tx*w*e,p.y))k++;}}return n?k/n:1;}
+/* is there one within m metres that looks the same way? They stand in front of one another, else */
+const signNear=(x,z,yaw,m)=>RSIGN.some(({g})=>Math.abs(g.position.x-x)<m&&Math.abs(g.position.z-z)<m&&Math.cos(g.rotation.y-yaw)>.7&&Math.hypot(g.position.x-x,g.position.z-z)<m);
+/* the nearest place to s metres along road r for a sign w wide, for whoever's riding dir, side 1 on their left: not in a wall or a tree, not in another road, and to be seen from the road. [metres along, how big it can be (1 all of it), x, z] */
+function signFit(r,s,dir,w,out,side,post){const q=side||1;for(const see of[.9,.6])for(const k of[1,.8,.6])for(const d of[0,-8,8,-16,16,-26,26,-38,38,-52]){const S=s+d*dir;if(S<2||S>r.len-2)continue;const p=roadAlong(r,S),tx=p.tx*dir,tz=p.tz*dir,o=(r.wide||r.half)+out+w*k/2,x=p.x+tz*o*q,z=p.z-tx*o*q;let bad=signNear(x,z,Math.atan2(-tx,-tz),30);for(const e of[-.5,-.25,0,.25,.5]){const X=x-tz*w*k*e,Z=z+tx*w*k*e,h=roadAt(X,Z,p.y),c=collideWorld(X,Z,.25,p.y+post+.4);if(h&&h.d<h.r.half+.3||c.hit)bad=true;}if(bad||Math.abs(groundH(x,z)-p.y)>3.2||signSeen(r,S,dir,x,z,w*k)<see)continue;return[S,k,x,z,Math.atan2(-tx,-tz)];}return null;}
 function signY(x,z,yaw,w,post){const y=groundH(x,z),c=Math.cos(yaw),s=Math.sin(yaw);let m=-1e9;for(let u=-1;u<=1;u+=.25)for(const f of[0,.7,1.6])m=Math.max(m,groundH(x+c*u*w/2+s*f,z-s*u*w/2+c*f));return Math.max(y,m+.15-post);}
 /* the same for one beside a road: of the spots within forty metres of s, the first where it needn't stand on stilts. at(s): [x,z,yaw] there, or null */
 function signSpot(s,w,post,at){let best=s,bh=1e9;for(const d of[0,8,-8,16,-16,25,-25,40,-40]){const q=at(s+d);if(!q)continue;const h=signY(q[0],q[1],q[2],w,post)-groundH(q[0],q[1])+Math.abs(d)*.008;if(h<bh-.01){bh=h;best=s+d;}if(bh<.45)break;}return best;}
@@ -460,7 +470,7 @@ for(const cls in RC){const m=roadMatFor(cls);m.polygonOffset=true;m.polygonOffse
 /* a roundabout lies over the ends of the roads that run into it, and its give-way lines over that */
 ROADMATS.roundabout.polygonOffsetFactor=-3;ROADMATS.roundabout.polygonOffsetUnits=-80;{const m=ROADMATS.giveway=roadMatFor('a');m.polygonOffset=true;m.polygonOffsetFactor=-4;m.polygonOffsetUnits=-130;}
 const roadMat=ROADMATS.a;
-const EARTHY=new Set(['algrav','altrk','alpath','algrass','trail','track','dust','dirt','yupath','plank']),_origApply=applyTime;
+const EARTHY=new Set(['algrav','altrk','alpath','algrass','trail','track','dust','dirt','yupath','plank','yugrass']),_origApply=applyTime;
 applyTime=function(h,rain){const n=_origApply(h,rain);for(const k in ROADMATS){const m=ROADMATS[k];/* a wet road has the sun in it, as a sheen and not as a second sun; earth, grass and gravel only go dark */if(EARTHY.has(k)){m.specular.setScalar(.01);m.shininess=8;continue;}m.specular.setScalar(.03+rain*.085);m.shininess=20+rain*26;}return n;};
 /* pavements: slabs with a pale kerbstone along the road edge (rd.x = metres out from the kerb) */
 const kerbMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x0a0a0a}),{key:'kerb',vert:'attribute vec2 rd;varying vec2 vRd;',vertMain:'vRd=rd;',frag:'varying vec2 vRd;',

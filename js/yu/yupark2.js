@@ -7,7 +7,6 @@
 const YVDG=new Map(),YVDS=48;
 function yvDeck(P,hw,o){o=o||{};for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]),d={a,b,hw,l2:l*l||1};for(let u=Math.floor((Math.min(a[0],b[0])-hw)/YVDS);u<=Math.floor((Math.max(a[0],b[0])+hw)/YVDS);u++)for(let v=Math.floor((Math.min(a[2],b[2])-hw)/YVDS);v<=Math.floor((Math.max(a[2],b[2])+hw)/YVDS);v++)yuTileK(YVDG,u*4096+v,d);
     if(!o.open){const r=Math.atan2(b[0]-a[0],b[2]-a[2]),nx=-(b[2]-a[2])/(l||1),nz=(b[0]-a[0])/(l||1);for(const s of[-1,1]){if(o.gap&&o.gap(i,s))continue;addRect((a[0]+b[0])/2+nx*s*(hw+.05),(a[2]+b[2])/2+nz*s*(hw+.05),.12,l/2+.06,r,Math.min(a[1],b[1])-1.2,Math.max(a[1],b[1])+2.6);}}}}
-const yuTileK=(M,k,v)=>{let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 function yvDeckY(x,z,y){const l=YVDG.get(Math.floor(x/YVDS)*4096+Math.floor(z/YVDS));if(!l)return null;let b=null;for(const d of l){const dx=d.b[0]-d.a[0],dz=d.b[2]-d.a[2];let t=((x-d.a[0])*dx+(z-d.a[2])*dz)/d.l2;t=t<0?0:t>1?1:t;if(Math.hypot(d.a[0]+t*dx-x,d.a[2]+t*dz-z)>d.hw+.12)continue;const h=lerp(d.a[1],d.b[1],t);if(y!==undefined&&y<h-1.7)continue;if(b===null||h>b)b=h;}return b;}
 {const was=deckAt;deckAt=(x,z,y)=>{if(z<-36500&&x>62000&&x<71000){const h=yvDeckY(x,z,y);if(h!==null)return h;}return was?was(x,z,y):null;};}
 
@@ -27,14 +26,21 @@ const YVFM=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x445555
 function yvFall(rows,x,z,far){/* rows: lines of [x,y,z,how much], all as long as one another */const pos=[],af=[],idx=[],n=rows[0].length;let d=0;rows.forEach((R,j)=>{if(j){const a=rows[j-1][n>>1],b=R[n>>1];d+=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);}R.forEach((p,i)=>{pos.push(p[0]-x,p[1],p[2]-z);af.push(p[4]===undefined?p[0]-x:p[4],d,p[3]);if(j&&i){const q=j*n+i;idx.push(q-n-1,q-1,q-n,q-n,q-1,q);}});});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aF',new THREE.Float32BufferAttribute(af,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,YVFM);m.position.set(x,0,z);m.renderOrder=2;return yuStat(m,x,z,far);}
 
-/* ---- 4. puffs: spray under the falls, steam off the pools, and rags of cloud along the mountainsides. Each is a soft square that turns to face you ---- */
+/* ---- 4. puffs: spray under the falls, steam off the pools, and rags of cloud along the mountainsides. Each is a round (or flat) lump of mist that stands where it stands: for every dot on the screen
+   it's worked out how far you look through it and how thick it is on the way there, by sums that are fixed to the ground. The card it's drawn on only has to cover it, so it doesn't matter which way that turns ---- */
 const YVPF=[];
-const YVPM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{uT:FX.time,uN:FX.night,uHor:skyU.hor,uSunC:skyU.sunC,uM:{value:0},uW:{value:0}},
-  vertexShader:GLSL_NOISE+`attribute vec4 iP,iQ;uniform float uT,uM,uW;varying vec2 vU;varying float vA,vK;void main(){vec3 o=(modelMatrix*vec4(iP.xyz,1.)).xyz;float k=iQ.z,ph=iQ.w,s=iP.w;float q=0.;
+const YVPM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{uT:FX.time,uN:FX.night,uHor:skyU.hor,uSunC:skyU.sunC,uSunD:skyU.sunD,uM:{value:0},uW:{value:0}},
+  vertexShader:GLSL_NOISE+`attribute vec4 iP,iQ;uniform float uT,uM,uW;varying vec3 vP,vO,vR;varying float vA,vK;void main(){vec3 o=(modelMatrix*vec4(iP.xyz,1.)).xyz;float k=iQ.z,ph=iQ.w,s=iP.w;float q=0.;
     if(k<1.5){q=fract(uT*iQ.x*.1+ph);o.y+=q*s*1.5;o.x+=sin(ph*40.+uT*.3)*s*.35*q+q*s*.4;s*=.55+.75*q;vA=iQ.y*smoothstep(0.,.25,q)*smoothstep(1.,.45,q);}
     else{float g=uT*.0045+ph*7.;o.x+=sin(g*3.1)*s*.5;o.z+=cos(g*2.3)*s*.3;o.y+=sin(g*5.)*s*.05;s*=.85+.25*sin(g*4.);vA=iQ.y*smoothstep(.30,.72,vn(vec2(uT*.011+ph*31.,ph*9.))+uM*.35)*(1.-uW*.5);}
-    vec4 v=viewMatrix*vec4(o,1.);float d=-v.z;vA*=smoothstep(s*.25,s*1.1,d)*(k>1.5?smoothstep(7500.,5200.,d):1.);vK=ph+floor(uT*.0)*0.;vU=position.xy*2.;v.xy+=position.xy*vec2(s,s*(k>1.5?.46:1.));vK=ph*10.+k*100.;gl_Position=projectionMatrix*v;}`,
-  fragmentShader:GLSL_NOISE+`uniform float uT,uN;uniform vec3 uHor,uSunC;varying vec2 vU;varying float vA,vK;void main(){if(vA<.004)discard;float r=length(vU);float n=vn(vU*1.7+vK+uT*.03)*.6+vn(vU*4.3-vK+uT*.05)*.4;float a=smoothstep(1.,.15,r+(n-.5)*.75)*vA;if(a<.004)discard;vec3 c=mix(uHor*1.02,vec3(.97),.45+.25*vU.y);c*=mix(vec3(1.),uSunC,.3)*mix(1.,.20,uN);gl_FragColor=vec4(min(c,vec3(.98)),a);}`});
+    vR=vec3(s*.56,s*(k>1.5?.27:.56),s*.56);vec3 e=o-cameraPosition;float d=length(e);vA*=smoothstep(s*.45,s*1.3,d)*(k>1.5?smoothstep(7500.,5200.,d):1.);vK=ph*10.+k*100.;vO=o;
+    vec3 f=e/max(d,.01),r=normalize(vec3(-f.z,0.,f.x)+vec3(1e-5,0.,0.)),u=cross(r,f);float gr=1.+.35*smoothstep(s*2.5,s*.6,d);
+    vP=o+r*position.x*2.*vR.x*gr+u*position.y*2.*sqrt(vR.y*vR.y*(1.-f.y*f.y)+vR.x*vR.x*f.y*f.y)*gr;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);
+    /* it's put at the front of the lump, so a hillside doesn't slice through the middle of it along a line that moves when you do */vec4 z=projectionMatrix*viewMatrix*vec4(o-f*min(vR.x*.75,d*.5),1.);gl_Position.z=z.z/z.w*gl_Position.w;if(vA<.004)gl_Position=vec4(2.,2.,2.,1.);}`,
+  fragmentShader:GLSL_NOISE+`uniform float uT,uN;uniform vec3 uHor,uSunC,uSunD;varying vec3 vP,vO,vR;varying float vA,vK;
+   float th(vec3 p){vec3 q=p*vR/vR.x*2.;vec2 w=vec2(q.x+q.y*.8,q.z-q.y*.6);float n=vn(w*1.5+vK+uT*.03)*.6+vn(w*3.9-vK+q.y*1.3+uT*.05)*.4;return max(0.,(1.-dot(p,p))*1.55-n*.95);}
+   void main(){vec3 v=normalize(vP-cameraPosition),a=(cameraPosition-vO)/vR,b=v/vR;float A=dot(b,b),B=dot(a,b),k=B*B-A*(dot(a,a)-1.);if(k<=0.)discard;float m=-B/A,h=sqrt(k)/A;vec3 p0=a+b*(m-h*.45),p1=a+b*(m+h*.35);
+    float D=(th(p0)+th(p1))*sqrt(k/A),al=(1.-exp(-D*1.5))*vA;if(al<.004)discard;float up=(p0.y+p1.y)*.5,li=dot(p0,uSunD);vec3 c=mix(uHor*1.02,vec3(.97),clamp(.45+.25*up+.14*li,0.,1.));c*=mix(vec3(1.),uSunC,.3)*mix(1.,.20,uN);gl_FragColor=vec4(min(c,vec3(.98)),al);}`});
 YUTICKS.push(()=>{YVPM.uniforms.uM.value=YUA.m;});
 
 /* ---- 5. the broad fall: three steps of black rock, a hundred and fifty metres across, and the water coming down between ---- */
@@ -46,8 +52,8 @@ yuLater(function*(){const F=YVF_,H=F.hw,r=mulberry(707),R=[],S=[[-70,-30],[-24,8
   const pr=[[-5,722.22],[-1.0,722.24],[.6,722.05],[2.0,721],[3.0,718.4],[3.4,714.85],[5.6,714.6],[6.9,713.5],[7.7,710.8],[8.1,707.25],[10.4,707.0],[11.8,705.8],[12.7,703.0],[13.2,700.02],[15.5,699.98]];
   for(const[a,b]of S){const n=Math.round((b-a)/1.3),rows=pr.map(([v,y],j)=>{const L=[];for(let i=0;i<=n;i++){const u=lerp(a,b,i/n),q=gnoise(u/5.2,2.2)*1.3+gnoise(u/1.9,j*.12)*.35;L.push([F.x+u,y+(j>2&&j<13?gnoise(u/3.1,j)*.22:0),F.z+v+q+1.2,(j===0?0:j===pr.length-1?0:1.12)*smooth(0,1.4,Math.min(u-a,b-u))]);}return L;});yvFall(rows,F.x,F.z,3600);yield;for(let i=0;i<3;i++)YVPF.push([F.x+lerp(a,b,(i+.5)/3),F.y-19,F.z+17,13+r()*7,1.1,.34,1]);}
   /* nobody walks into it */addRect(F.x,F.z+4,H+6,9,0,680,730);
-  /* the long fall, off the end of the lake into the gorge */
-  {const L=YVLIP,rows=[],Q=[];for(let e=-6;e<=46;e+=1.6){const z=-41690+e,R=[];const w=lerp(8.4,17,smooth(0,44,e));for(let i=0;i<=12;i++){const u=-1+i/6,x=L.x+u*w+gnoise(e/15,4)*4*smooth(4,30,e),g=groundH(x,z);R.push([x,Math.max(e<1?L.y+.06:g+.75,495.2),z,(e<-4?0:e>44?0:.98)*smooth(1,.72,Math.abs(u)),u*w]);}rows.push(R);}yvFall(rows,L.x,L.z+20,7500);yield;
+  /* the long fall, off the end of the lake into the gorge. The rock behind it is drawn in squares 5 m across (js/yuland.js), and it has to come down in front of those, not of the sums: gF is how high they are, whichever way each is cut */
+  {const gC=new Map(),gN=(i,j)=>{const k=i+','+j;let v=gC.get(k);if(v===undefined)gC.set(k,v=yuGround(i*5,j*5,3));return v;},gF=(x,z)=>{const u=x/5,v=z/5,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,A=gN(i,j),B=gN(i+1,j),C=gN(i,j+1),D=gN(i+1,j+1);return Math.max(a+b<1?A+(B-A)*a+(C-A)*b:D+(C-D)*(1-a)+(B-D)*(1-b),a>b?A+(B-A)*a+(D-B)*b:A+(C-A)*b+(D-C)*a);};const L=YVLIP,rows=[],Q=[];for(let e=-6;e<=46;e+=1.6){const z=-41690+e,R=[];const w=lerp(8.4,17,smooth(0,44,e));for(let i=0;i<=12;i++){const u=-1+i/6,x=L.x+u*w+gnoise(e/15,4)*4*smooth(4,30,e),g=Math.max(gF(x,z),gF(x,z-1));R.push([x,Math.max(e<1?L.y+.06:0,g+.8,495.2),z+smooth(2,8,e)*.7,(e<-4?0:e>44?0:.98)*smooth(1,.72,Math.abs(u)),u*w]);}rows.push(R);}yvFall(rows,L.x,L.z+20,7500);yield;
    for(let i=0;i<46;i++){const e=2+r()*52,s=r()<.5?-1:1,x=L.x+s*(11+r()*18+e*.16),z=-41690+e,w=4+r()*8;Q.push([x,groundH(x,z)+w*.12,z,w,w*(.7+r()*.5),r()*6.28,(r()-.5)*.4]);}yvRocks(Q,3500);for(let i=0;i<9;i++)YVPF.push([L.x+(r()-.5)*44,497+r()*10,-41690+44+r()*42,46+r()*34,.55,.40,1]);for(let i=0;i<4;i++)YVPF.push([L.x+(r()-.5)*22,560+i*30,-41690+20,34,.5,.20,1]);}});
 
 /* ---- 6. timber bridges ---- */

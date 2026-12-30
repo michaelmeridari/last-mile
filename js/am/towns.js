@@ -462,9 +462,9 @@ for(const p of PLACES){if(p.land&&LANDS[p.land].ownSigns)continue;
       if((da-edge)*(db-edge)>0)continue;
       if(seen.some(s=>Math.hypot(s.x-b.x,s.z-b.z)<120))continue;seen.push(b);
       /* sign on the left verge, facing traffic coming into town */
-      const inward=db<da?1:-1,tx=b.tx*inward,tz=b.tz*inward,lx=tz,lz=-tx,off=r.half+2.5,x=b.x+lx*off,z=b.z+lz*off;
-      const t=signBoard(p.name.toUpperCase(),p.land?'#ffffff':'#1b1230',p.land?'#7a2434':'#f3f3f3',p.name.length*.42+1.2,.9,1.6,[-(p.name.length*.21+.4),p.name.length*.21+.4]);
-      const yw=Math.atan2(-tx,-tz),W_=p.name.length*.42+1.2;t.position.set(x,Math.max(signY(x,z,yw,W_,1.6),signY(x,z,yw+Math.PI,W_,1.6)),z);t.rotation.y=yw;scene.add(t);addCirc(x,z,.2);}}
+      const inward=db<da?1:-1,W0=p.name.length*.58+1.7,f=signFit(r,b.s,inward,W0,1.0,1,1.7),tx=f?-Math.sin(f[4]):b.tx*inward,tz=f?-Math.cos(f[4]):b.tz*inward,lx=tz,lz=-tx,K=f?f[1]:.7,W_=W0*K,off=r.half+1.0+W_/2,x=f?f[2]:b.x+lx*off,z=f?f[3]:b.z+lz*off;
+      const t=signBoard(p.name.toUpperCase(),p.land?'#ffffff':'#1b1230',p.land?'#7a2434':'#f3f3f3',W_,1.32*K,1.7,[-W_*.36,W_*.36]);
+      const yw=Math.atan2(-tx,-tz);signReg(t,W_,1.32*K,1.7);t.position.set(x,Math.max(signY(x,z,yw,W_,1.6),signY(x,z,yw+Math.PI,W_,1.6)),z);t.rotation.y=yw;scene.add(t);for(const o of[-.36,.36])addCirc(x+lx*W_*o,z+lz*W_*o,.2);}}
 }
 /* tiles cull as a whole, since the instanced meshes inside them don't */
 const _frus=new THREE.Frustum(),_pm=new THREE.Matrix4(),_tb=new THREE.Box3();
@@ -490,8 +490,8 @@ function cullTileExtras(cam){
   /* the motorway as one long run of samples, so a sign can be found so many metres back */
   const place=(x,z,dx,dz,back,mk)=>{let best=null,bd=1e9;for(const r of MW)for(let i=0;i<r.n;i++){const d=Math.hypot(r.pts[i].x-x,r.pts[i].z-z);if(d<bd){bd=d;best=[r,i];}}
     let[r,i]=best,left=back;const dir=r.pts[i].tx*dx+r.pts[i].tz*dz>0?-1:1;while(left>0){const j=i+dir;if(j<0||j>=r.n){const e=r.pts[i],o=MW.find(q=>q!==r&&(Math.hypot(q.pts[0].x-e.x,q.pts[0].z-e.z)<4||Math.hypot(q.pts[q.n-1].x-e.x,q.pts[q.n-1].z-e.z)<4));if(!o||o.tunnel)return;return;}left-=8;i=j;}
-    const p=r.pts[i];if(r.tunnel||p.br)return;const s=p.tx*dx+p.tz*dz>0?1:-1,tx=p.tx*s,tz=p.tz*s,lx=tz,lz=-tx,X=p.x+lx*18.5,Z=p.z+lz*18.5;const q=roadAt(X,Z);if(q&&q.r!==r&&q.d<q.r.half+3)return;
-    const m=mk();m.position.set(X,groundH(X,Z),Z);m.rotation.y=Math.atan2(-tx,-tz);scene.add(m);for(const o of[-2.2,2.2])addCirc(X+lx*o,Z+lz*o,.25);};
+    const p=r.pts[i];if(r.tunnel||p.br)return;const s=p.tx*dx+p.tz*dz>0?1:-1,tx=p.tx*s,tz=p.tz*s,lx=tz,lz=-tx,X=p.x+lx*19.6,Z=p.z+lz*19.6;const q=roadAt(X,Z);if(q&&q.r!==r&&q.d<q.r.half+3)return;
+    const m=mk();m.position.set(X,groundH(X,Z),Z);m.rotation.y=Math.atan2(-tx,-tz);m.scale.setScalar(1.3);signReg(m,8.3,5.2,2.7);scene.add(m);for(const o of[-2.86,2.86])addCirc(X+lx*o,Z+lz*o,.25);};
   for(const j of JUNCS)for(const s of[1,-1]){const dx=j.d[0]*s,dz=j.d[1]*s;const l=j.name.split(/ *[&,\/] */).slice(0,3);
     place(j.P[0],j.P[1],dx,dz,1430,()=>mwSign(l,'1 km','J'+j.n));place(j.P[0],j.P[1],dx,dz,820,()=>mwSign(l,'400 m','J'+j.n));}
   for(const v of SERVICES)place(v.x,v.z,v.dx,v.dz,1250,()=>mwSign([v.name.replace(' Services',''),'Services'],'Fuel · Food · 900 m'));

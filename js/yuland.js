@@ -7,6 +7,7 @@
      YUTICKS              what wants doing every frame: push (dt,live)=>{}
      YUPLANT              the plants' names and heights, for plantAll. A name with "bush" in it can be ridden through */
 const yuLater=fn=>soon({land:'yunhai'},fn),YUTICKS=[],YUSTAT=[];
+const yuTileK=(M,k,v)=>{let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 const yuTile=(M,x,z,v)=>{const k=Math.floor(x/TILE)+','+Math.floor(z/TILE);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 function yuStat(m,x,z,far){m.updateMatrixWorld(true);m.traverse(o=>{o.matrixAutoUpdate=false;});scene.add(m);YUSTAT.push({m,x,z,far:far||1500});m.visible=Math.hypot(x-bodyX(),z-bodyZ())<(far||1500);return m;}
 
@@ -15,25 +16,25 @@ const YUR_AT=new Map(),YU_E=[-.7,.35,1.3,2.1,3.1,5.4,9,14.5,22,31,34],YU_ET=[-.3
 for(const r of YUROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];if(a.br||b.br||r.rope)continue;yuTile(YUR_AT,(a.x+b.x)/2,(a.z+b.z)/2,{P:r.pts,i,half:r.half,r});}
 function yuReach(x,z,nx,nz,half,max){const past=e=>{const px=x+nx*(half+e),pz=z+nz*(half+e),L=YUG.get(yuKey(Math.floor(px/60),Math.floor(pz/60)));if(!L)return false;for(let k=0;k<L.length;k++){const s=L[k];if(s.br)continue;let t=((px-s.ax)*s.dx+(pz-s.az)*s.dz)/s.l2;t=t<0?0:t>1?1:t;if(looseEnd(s,t))continue;if((t===0||t===1)&&Math.abs(s.ax+t*s.dx-x)+Math.abs(s.az+t*s.dz-z)<1.2)continue;const ex=s.ax+t*s.dx-px,ez=s.az+t*s.dz-pz;if(Math.sqrt(ex*ex+ez*ez)-s.half<e-.5)return true;}return yuCutAt(px,pz)<.3;};
   for(let e=.4;e<=max;e+=e<4?1.2:3)if(past(e)){let a=Math.max(-.7,e-3),b=e;for(let k=0;k<5;k++){const m=(a+b)/2;past(m)?b=m:a=m;}return a;}return max;}
-const yuGeo=(pos,col,idx,fw)=>{const g=new THREE.BufferGeometry(),n=pos.length/3;g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('aF',fw?new THREE.Float32BufferAttribute(fw,1):new THREE.BufferAttribute(new Float32Array(n).fill(-.3),1));g.setIndex(idx);g.computeVertexNormals();return g;};
-TILE_HOOKS.push({*build(ti,tj){const L=YUR_AT.get(ti+','+tj);if(!L)return null;const pos=[],col=[],idx=[],fw=[],ox=ti*TILE,oz=tj*TILE,N=YU_E.length,C=new THREE.Color(),V=new THREE.Color();
+const yuGeo=(pos,col,idx,fw,drop/* [corner, metres]: let down under the ground next to it once it's been worked out which way it faces, or its last few metres are painted as a cliff */)=>{const g=new THREE.BufferGeometry(),n=pos.length/3;g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('aF',fw?new THREE.Float32BufferAttribute(fw,1):new THREE.BufferAttribute(new Float32Array(n).fill(-.3),1));g.setIndex(idx);g.computeVertexNormals();if(drop){const p=g.attributes.position;for(const[i,m]of drop)p.setY(i,p.getY(i)-m);}return g;};
+TILE_HOOKS.push({*build(ti,tj){const L=YUR_AT.get(ti+','+tj);if(!L)return null;const pos=[],col=[],idx=[],fw=[],drop=[],ox=ti*TILE,oz=tj*TILE,N=YU_E.length,C=new THREE.Color(),V=new THREE.Color();
   const rows=new Map(),row=(q,i,s)=>{const k=i*2+(s>0?1:0);let M=rows.get(q.P);if(!M)rows.set(q.P,M=new Map());if(M.has(k))return M.get(k);const p=flareEnd(q.r,i),nx=-p.tz*s,nz=p.tx*s,hf=flareHalf(q.r,p.s,q.half),R=yuReach(p.x,p.z,nx,nz,hf,34),b=pos.length/3,E=q.r.cls==='yupath'?YU_ET:YU_E,small=q.r.cls==='yupath',st=q.r.cls==='yustone';let hp=p.y,ep=0,le=null,lh=0;
-    for(let n=0;n<N;n++){const e=Math.min(E[n],R),x=p.x+nx*(hf+e),z=p.z+nz*(hf+e);let h=n===0?p.y-.05:e===le?lh:groundH(x,z);if(e>9&&yuTerr(x,z)!==null)h-=1.6;le=e;lh=h;if(n===N-1&&R>=32)h-=1.6;pos.push(x-ox,h,z-oz);fw.push(e>7?Math.min(-.3,yuFw(x,z)):-.3);
-      yuColour(x,z,h,0,C);if(e<4){V.setRGB(...(st?[.40,.385,.35]:[.33,.29,.18]));C.lerp(V,smooth(small?2:st?6:2.6,st?2.2:.3,e)*(st?.96:.75));}hp=h;ep=e;col.push(C.r,C.g,C.b);}
+    for(let n=0;n<N;n++){const e=Math.min(E[n],R),x=p.x+nx*(hf+e),z=p.z+nz*(hf+e);let h=n===0?p.y-.05:e===le?lh:yuNoPad(x,z);if(e>9&&yuTerr(x,z)!==null)h-=1.6;le=e;lh=h;if(n===N-1&&R>=32)drop.push([pos.length/3,1.6]);pos.push(x-ox,h,z-oz);fw.push(e>7?Math.min(-.3,yuFw(x,z)):-.3);
+      yuColour(x,z,h,0,C);if(e<4&&q.r.mat!=='yugrass'){V.setRGB(...(st?[.40,.385,.35]:[.33,.29,.18]));C.lerp(V,smooth(small?2:st?6:2.6,st?2.2:.3,e)*(st?.96:.75));}hp=h;ep=e;col.push(C.r,C.g,C.b);}
     M.set(k,b);return b;};
-  const fill=stripFill(pos,idx,[[col,3],[fw,1]],ox,oz,N,groundH);
+  const fill=stripFill(pos,idx,[[col,3],[fw,1]],ox,oz,N,yuNoPad);
   let c=0;for(const q of L)for(const s of[-1,1]){if(++c%20===0)yield;fill(row(q,q.i-1,s),row(q,q.i,s),s);}
-  const m=new THREE.Mesh(yuGeo(pos,col,idx,fw),terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
+  const m=new THREE.Mesh(yuGeo(pos,col,idx,fw,drop),terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
 
 /* ---- 2. the banks and shores, in 5 m squares over the coarse ground ---- */
-TILE_HOOKS.push({*build(ti,tj){const ox=ti*TILE,oz=tj*TILE;if(ox<61500||ox>73500||oz>-17500||oz<-47500)return null;const S=5,n=TILE/S,E=new Float32Array((n+1)*(n+1));let any=false;const ed=(x,z)=>{yuRaw(x,z);return Math.min(YUF.e,yuCutAt(x,z)-11);};
+TILE_HOOKS.push({*build(ti,tj){const ox=ti*TILE,oz=tj*TILE;if(ox<56000||ox>73500||oz>-17500||oz<-47500)return null;const S=5,n=TILE/S,E=new Float32Array((n+1)*(n+1));let any=false;const ed=(x,z)=>{yuRaw(x,z);return Math.min(YUF.e,yuCutAt(x,z)-11,yuEndAt(x,z));};
   {let hit=false;for(let j=0;j<=10&&!hit;j++)for(let i=0;i<=10;i++)if(ed(ox+i*50,oz+j*50)<72){hit=true;break;}if(!hit)return null;yield;}
   for(let j=0;j<=n;j++){if(j%12===11)yield;for(let i=0;i<=n;i++)if((E[j*(n+1)+i]=ed(ox+i*S,oz+j*S))<14)any=true;}if(!any)return null;
-  const id=new Int32Array((n+1)*(n+1)).fill(-1),pos=[],col=[],idx=[],C=new THREE.Color(),lim=22;
+  const id=new Int32Array((n+1)*(n+1)).fill(-1),pos=[],col=[],idx=[],drop=[],C=new THREE.Color(),lim=22;
   for(let j=0;j<=n;j++){if(j%5===4)yield;for(let i=0;i<=n;i++){let near=false;for(const[a,b]of[[0,0],[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const u=i+a,v=j+b;if(u>=0&&v>=0&&u<=n&&v<=n&&E[v*(n+1)+u]<lim){near=true;break;}}if(!near)continue;
-      const e=E[j*(n+1)+i],x=ox+i*S,z=oz+j*S,h=yuGround(x,z,3);yuColour(x,z,h,0,C);id[j*(n+1)+i]=pos.length/3;pos.push(x-ox,e>=lim?h-3.2:h,z-oz);col.push(C.r,C.g,C.b);}}
+      const e=E[j*(n+1)+i],x=ox+i*S,z=oz+j*S,h=yuGround(x,z,3);yuColour(x,z,h,0,C);id[j*(n+1)+i]=pos.length/3;if(e>=lim)drop.push([pos.length/3,3.2]);pos.push(x-ox,h,z-oz);col.push(C.r,C.g,C.b);}}
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=id[j*(n+1)+i],b=id[j*(n+1)+i+1],c=id[(j+1)*(n+1)+i],d=id[(j+1)*(n+1)+i+1];if(a<0||b<0||c<0||d<0||Math.min(E[j*(n+1)+i],E[j*(n+1)+i+1],E[(j+1)*(n+1)+i],E[(j+1)*(n+1)+i+1])>=lim)continue;const A=pos[a*3+1],B=pos[b*3+1],Cc=pos[c*3+1],D=pos[d*3+1];Math.abs(A-D)<Math.abs(B-Cc)?idx.push(a,c,d,a,d,b):idx.push(a,c,b,b,c,d);}
-  if(!idx.length)return null;yield;const m=new THREE.Mesh(yuGeo(pos,col,idx),terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
+  if(!idx.length)return null;yield;const m=new THREE.Mesh(yuGeo(pos,col,idx,null,drop),terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
 
 /* ---- 3. the rice: every step of it flat, with a wall of earth and stone down to the next, cut out of the hillside along its own contours ---- */
 const YUPADM=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x8a9a94,shininess:70}),{key:'yupad',uniforms:{uSky:skyU.hor},vert:'attribute vec3 aP;varying vec3 vP;',vertMain:'vP=aP;',frag:'uniform vec3 uSky;varying vec3 vP;',
@@ -41,7 +42,7 @@ const YUPADM=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x8a9a
    if(vP.x>.5){float v=vP.y;c=mix(vec3(.25,.205,.13),vec3(.36,.33,.24),vn(vec2((w.x+w.y)*1.1,vWP.y*5.))*.8+.2*d);c=mix(c,vec3(.20,.30,.085)*(.7+.6*d),smoothstep(.38,.72,b*.5+v*.55));}
    else{float h=vP.y;vec2 r=mat2(.8,-.6,.6,.8)*w;vec2 g=vec2(r.x/.32,r.y/.26);float gp=smoothstep(.42,.18,length((fract(g)-.5)*vec2(.8,1.)+(h21(floor(g))-.5)*.18)),gq=mix(.32,gp,nr);
      if(h<.40){vec3 V=normalize(cameraPosition-vWP);float fr=pow(1.-clamp(V.y,0.,1.),2.2),rp=vn(w*1.7+uTime*.25)*.6+vn(w*.5-uTime*.12)*.4;c=mix(vec3(.17,.20,.155),uSky*vec3(.93,.98,.97),.28+.62*fr)*(.90+.16*rp);c=mix(c,vec3(.22,.40,.08)*(.75+.5*d),gq*(.30+.55*h)*mix(.55,1.,nr));}
-     else{c=h<.80?mix(vec3(.17,.33,.06),vec3(.33,.50,.11),b*.6+.4*d):mix(vec3(.47,.41,.12),vec3(.66,.56,.20),b*.6+.4*d);c*=.72+.5*gq*nr+.36*(1.-nr);c*=.92+.16*vn(w*.9+vec2(uTime*.5,0.));}}
+     else{c=h<.80?mix(vec3(.17,.33,.06),vec3(.33,.50,.11),b*.6+.4*d):mix(vec3(.43,.385,.14),vec3(.58,.51,.21),b*.6+.4*d);/* a stand of it: rows you can just make out, and blades across them, and no dots */float rw=.5+.5*cos(g.y*6.2832),bl=vn(r*vec2(17.,5.))*.6+vn(r*vec2(41.,13.)+3.)*.4;c*=mix(1.08,.66+.26*rw+.62*bl,nr);c*=.92+.16*vn(w*.9+vec2(uTime*.5,0.));}}
    diffuseColor.rgb=c*(1.-uRain*.15)*(1.-uNight*.12);}`});
 TILE_HOOKS.push({*build(ti,tj){const x0=ti*TILE,z0=tj*TILE;if(x0<61000||x0>63700||z0<-30500||z0>-25500)return null;const n=TILE/YUTS,pos=[],aP=[],nor=[],idx=[],I0=Math.round(x0/YUTS),J0=Math.round(z0/YUTS),cx=x0,cz=z0,S=YUTH;let any=false;
   const V=(x,y,z,nx,ny,nz,k,v)=>{pos.push(x-cx,y,z-cz);nor.push(nx,ny,nz);aP.push(k,v,0);return pos.length/3-1;};
@@ -58,6 +59,19 @@ TILE_HOOKS.push({*build(ti,tj){const x0=ti*TILE,z0=tj*TILE;if(x0<61000||x0>63700
   for(let i=0;i<idx.length;i+=3){const[a,b,c]=[idx[i],idx[i+1],idx[i+2]],ux=pos[b*3]-pos[a*3],uy=pos[b*3+1]-pos[a*3+1],uz=pos[b*3+2]-pos[a*3+2],vx=pos[c*3]-pos[a*3],vy=pos[c*3+1]-pos[a*3+1],vz=pos[c*3+2]-pos[a*3+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(nx*nor[a*3]+ny*nor[a*3+1]+nz*nor[a*3+2]<0){idx[i+1]=c;idx[i+2]=b;}}
   g.setIndex(idx);const m=new THREE.Mesh(g,YUPADM);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(cx,0,cz);G.add(m);G.userData.long=true;return G;}});
 
+/* the paddies on the plain (yuPad): flat, with a wall of earth down to whatever's lowest round them; and close to, the bank you'd walk along, with an inside and an outside */
+yuLater(()=>{YUPD.on=true;});
+YUTICKS.push(()=>{const Q=YUPD;if(!Q.on)return;const n=performance.now();if(!Q.q){const x=bodyX(),z=bodyZ();Q.q=[];for(let J=-300;J<300;J++)for(let I=-192;I<192;I++){const[a,b]=yuPadXZ(I,J,.5,.5);if(a>61800&&a<73200&&b>-33600&&b<-21000)Q.q.push([Math.hypot(a-x,b-z),I,J]);}Q.q.sort((a,b)=>b[0]-a[0]);}
+  while(Q.q.length&&performance.now()-n<.9){const c=Q.q.pop();yuPad(c[1],c[2]);}if(Q.dirty&&n-Q.t>2500){Q.t=n;Q.dirty=false;Q.T.value.needsUpdate=true;}});
+for(const near of[false,true])TILE_HOOKS.push({*build(ti,tj){const x0=ti*TILE,z0=tj*TILE;if(!YUPD.on||x0<61500||x0>73200||z0<-33600||z0>=-21000)return null;const L=[];{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const[u,v]of[[0,0],[1,0],[0,1],[1,1],[.5,.5]]){const q=yuPuv(x0+u*TILE,z0+v*TILE);a=Math.min(a,q[0]);b=Math.max(b,q[0]);c=Math.min(c,q[1]);d=Math.max(d,q[1]);}
+    for(let J=Math.max(-300,Math.floor(c/29)-1);J<=Math.min(299,d/29+1);J++){yield;const[w,o]=YUPD.rw[J+300];for(let I=Math.floor((a+o)/w)-1;I<=(b+o)/w+1;I++){const[x,z]=yuPadXZ(I,J,.5,.5);if(x<x0||x>=x0+TILE||z<z0||z>=z0+TILE)continue;const p=yuPad(I,J);if(p)L.push(p);}}}
+  if(!L.length)return null;const pos=[],nor=[],aP=[],idx=[],V=(x,y,z,nx,ny,nz,k,v)=>{pos.push(x-x0,y,z-z0);nor.push(nx,ny,nz);aP.push(k,v,0);return pos.length/3-1;},R=[[0,0],[.5,0],[1,0],[1,1],[.5,1],[0,1]];let c=0;
+  for(const p of L){if(++c%25===0)yield;const at=d=>R.map(([a,b])=>yuPadXZ(p.I,p.J,a,b,d)),A=at(0),band=(P,yp,Q,yq,up,vp,vq)=>{for(let i=0;i<6;i++){const j=(i+1)%6,dx=P[j][0]-P[i][0],dz=P[j][1]-P[i][1],l=Math.hypot(dx,dz)||1,n=up===2?[0,1,0]:[dz/l*up,.35,-dx/l*up],a=V(P[i][0],yp,P[i][1],...n,1,vp),b=V(P[j][0],yp,P[j][1],...n,1,vp),e=V(Q[j][0],yq,Q[j][1],...n,1,vq),f=V(Q[i][0],yq,Q[i][1],...n,1,vq);idx.push(a,b,e,a,e,f);}};
+    if(!near){const o=A.map(q=>V(q[0],p.y,q[1],0,1,0,0,p.h));for(let i=2;i<6;i++)idx.push(o[0],o[i-1],o[i]);band(A,p.y,at(-.25),p.lo-.7,1,.75,.1);}
+    else{const B=at(-.03),C=at(.42),D=at(.62);band(B,p.y+.24,at(-.10),p.y-.25,1,.95,.6);band(B,p.y+.24,C,p.y+.24,2,.9,.9);band(C,p.y+.24,D,p.y-.03,-1,.8,.2);}}
+  /* each the right way up */for(let i=0;i<idx.length;i+=3){const[a,b,c]=[idx[i],idx[i+1],idx[i+2]],ux=pos[b*3]-pos[a*3],uy=pos[b*3+1]-pos[a*3+1],uz=pos[b*3+2]-pos[a*3+2],vx=pos[c*3]-pos[a*3],vy=pos[c*3+1]-pos[a*3+1],vz=pos[c*3+2]-pos[a*3+2];if((uy*vz-uz*vy)*nor[a*3]+(uz*vx-ux*vz)*nor[a*3+1]+(ux*vy-uy*vx)*nor[a*3+2]<0){idx[i+1]=c;idx[i+2]=b;}}
+  yield;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('aP',new THREE.Float32BufferAttribute(aP,3));g.setIndex(idx);const m=new THREE.Mesh(g,YUPADM);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(x0,0,z0);G.add(m);if(!near)G.userData.long=true;return G;}});
+
 /* ---- 4. water, jade green, with the sky in it. aW: [across -1 to 1, metres along, how white] ---- */
 const YUWM=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x99aaa0,shininess:90,transparent:true,opacity:.96,side:THREE.DoubleSide}),{key:'yuwater',uniforms:{uSky:skyU.hor,uTop:skyU.top},vert:'attribute vec3 aW;varying vec3 vW;',vertMain:'vW=aW;',frag:'uniform vec3 uSky,uTop;varying vec3 vW;',
   color:`{vec2 w=vWP.xz;float px=length(fwidth(w)),nr=smoothstep(3.,.4,px),s=vW.y-uTime*(.55+vW.z*3.);float a=vn(vec2(w.x*.16+s*.05,w.y*.16-s*.03))+.6*vn(w*.45-uTime*.25)+.35*vn(w*1.7+uTime*.5)*nr;
@@ -72,29 +86,56 @@ yuLater(function*(){const rib=(P,ex,far,foam)=>{const CH=30;for(let i0=0;i0<P.le
   {const L=YULAKE,pos=[0,L.y,0],aw=[0,0,0],idx=[],n=72;for(let r=1;r<=5;r++)for(let k=0;k<n;k++){const a=k/n*6.2832,q=r/5*1.10;pos.push(Math.cos(a)*L.rx*q,L.y,Math.sin(a)*L.rz*q);aw.push(0,0,0);if(r===1)idx.push(0,1+(k+1)%n,1+k);else{const o=1+(r-2)*n,i=1+(r-1)*n,m=(k+1)%n;idx.push(o+k,o+m,i+k,o+m,i+m,i+k);}}yuWaterMesh(pos,aw,idx,L.x,L.z,14000);}
   for(const c of YUCUT){const x=(c.x0+c.x1)/2,z=(c.z0+c.z1)/2,w=(c.x1-c.x0)/2,d=(c.z1-c.z0)/2;yuWaterMesh([-w,c.y,-d,w,c.y,-d,w,c.y,d,-w,c.y,d],[0,0,0,0,0,0,0,0,0,0,0,0],[0,2,1,0,3,2],x,z,c.n==='moat'?3500:1200);}});
 
-/* ---- 5. the sea of cloud: three sheets of it, heaped up by the same sums, following you about. You're in it for a hundred metres of road, and then above it ---- */
+/* ---- 5. the sea of cloud: three sheets of it, heaped up by the same sums. You're in it for a hundred metres of road, and then above it.
+   It stands still in the world. Its corners are always whole steps of a grid fixed to the ground (aL: which, and how big the step is), finer near you: as you ride, corners behind you are taken away and put
+   down in front, and none of them slides. Each size of square meets the next in a strip that has a corner for every corner (yuCloudNet), so there's nothing to see through ---- */
 const YUCU={uM:{value:0},uSunC:skyU.sunC,uHor:skyU.hor,uSunD:skyU.sunD};
 const YUCM=[0,1,2].map(k=>new THREE.ShaderMaterial({uniforms:{...YUCU,uK:{value:k},uTime:FX.time,uNight:FX.night},transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,
-  vertexShader:GLSL_NOISE+`uniform float uTime,uK;varying vec3 vW;varying float vH;float hp(vec2 w){float t=uTime;return vn(w*.00155+vec2(t*.0028,0.))*1.1+vn(w*.0046+vec2(t*.006,uK*3.))*.55+vn(w*.0125-vec2(t*.008,0.))*.26;}
-   void main(){vec4 w=modelMatrix*vec4(position,1.);float h=hp(w.xz);vH=h;w.y+=(h-.95)*84.+uK*13.-13.+mix(0.,mix(228.,518.,smoothstep(65100.,64200.,w.x)),smoothstep(-37900.,-40300.,w.z));vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:GLSL_NOISE+`uniform float uM,uNight,uK,uTime;uniform vec3 uSunC,uHor,uSunD;varying vec3 vW;varying float vH;
+  vertexShader:GLSL_NOISE+`attribute vec3 aL;uniform float uTime,uK;varying vec3 vW,vN;varying float vH;
+   /* f: the small heaps go flat by the time the squares are too big to show them, or they'd change shape as the squares do */
+   float hp(vec2 w,vec2 f){float t=uTime;return vn(w*.00155+vec2(t*.0028,0.))*1.1+.275+(vn(w*.0046+vec2(t*.006,uK*3.))-.5)*.55*f.x+.13+(vn(w*.0125-vec2(t*.008,0.))-.5)*.26*f.y;}
+   void main(){vec2 g=floor(cameraPosition.xz/(aL.z*2.))*aL.z*2.+aL.xy*aL.z;vec4 w=vec4(g.x,position.y+modelMatrix[3].y,g.y,1.);float d=distance(g,cameraPosition.xz);vec2 f=vec2(mix(1.,.5,smoothstep(1800.,4500.,d)),smoothstep(1500.,700.,d));
+    /* towards the edge of each size of square, the corners the next size hasn't got move over to where it'd have the sheet */vec2 o=mod(abs(aL.xy),2.)*vec2(1.,-1.)*aL.z,e=abs(g-cameraPosition.xz)/aL.z;float mo=smoothstep(15.,21.5,max(e.x,e.y));
+    float h=hp(g,f);if(mo>0.&&dot(o,o)>0.)h=mix(h,.5*(hp(g+o,f)+hp(g-o,f)),mo);float hx=hp(g+vec2(22.,0.),f),hz=hp(g+vec2(0.,22.),f);vH=h;vN=vec3((h-hx)*84./22.,1.,(h-hz)*84./22.);w.y+=(h-.95)*84.+uK*13.-13.+mix(0.,mix(228.,518.,smoothstep(65100.,64200.,w.x)),smoothstep(-37900.,-40300.,w.z));vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:GLSL_NOISE+`uniform float uM,uNight,uK,uTime;uniform vec3 uSunC,uHor,uSunD;varying vec3 vW,vN;varying float vH;
    void main(){float d=distance(vW.xz,cameraPosition.xz),D=distance(vW,cameraPosition);vec2 w=vW.xz;float n=vn(w*.0125+uTime*.01)*.55+vn(w*.041+uK*5.)*.30+vn(w*.13-uTime*.03)*.15*smoothstep(900.,200.,D);
-    vec3 N=normalize(cross(dFdx(vW),dFdy(vW)));if(N.y<0.)N=-N;float l=clamp(dot(N,normalize(uSunD+vec3(0.,.25,0.)))*.55+.48,0.,1.);float cr=smoothstep(.55,1.45,vH+n*.35);
+    vec3 N=normalize(vN);float l=clamp(dot(N,normalize(uSunD+vec3(0.,.25,0.)))*.55+.48,0.,1.);float cr=smoothstep(.55,1.45,vH+n*.35);
     vec3 c=mix(vec3(.60,.68,.76),vec3(1.0,.985,.96),clamp(cr*.65+l*.45,0.,1.));c=mix(c,c*uSunC*1.05,.45);c=mix(c,uHor,smoothstep(2500.,13000.,d)*.62);c=mix(c,mix(uHor,vec3(1.),.35)*mix(.80,1.06,l),.55*(1.-uNight*.4));c*=mix(1.,.24,smoothstep(.75,1.,uNight));c=max(c,mix(uHor,vec3(dot(uHor,vec3(.33))),.45)*mix(.80,.62,uNight));
     float a=smoothstep(.12,.42,n+vH*.35-.12-uK*.10)*smoothstep(18.,190.,D)*mix(.90,.62,uK*.5)*smoothstep(15500.,12500.,d);
     /* it stops at the hills all round, not at the edge of a sheet of paper */
     a*=smoothstep(57600.,58600.,vW.x)*smoothstep(76500.,74500.,vW.x)*smoothstep(-46900.,-45300.,vW.z)*smoothstep(-18200.,-19600.,vW.z);
     gl_FragColor=vec4(min(c,vec3(.97)),a*uM);}`}));
 const YUCS=[];
-yuLater(()=>{const pos=[],idx=[],R=[0];for(let r=60;r<15800;r*=1.105)R.push(r);const n=96;R.forEach((r,j)=>{for(let k=0;k<=n;k++){const a=k/n*6.28319+(j%2)*.0327;pos.push(Math.cos(a)*r,0,Math.sin(a)*r);if(j&&k){const q=j*(n+1)+k;idx.push(q-n-2,q-1,q-n-1,q-n-1,q-1,q);}}});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
-  for(const m of YUCM){const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=6+m.uniforms.uK.value;o.visible=false;scene.add(o);YUCS.push(o);}});
-YUTICKS.push(()=>{const m=YUA.m,y=bodyY()-yuCloudY(bodyX(),bodyZ())+YUCLOUD,x=bodyX(),z=bodyZ(),on=m>.02&&y>YUCLOUD-70&&x>54000;YUCU.uM.value=m*smooth(YUCLOUD-60,YUCLOUD-10,y);for(const o of YUCS){o.visible=on;if(on)o.position.set(x,YUCLOUD,z);}});
+/* N squares across for each size, c0 metres the smallest, each size twice the last */
+function yuCloudNet(N,c0,L){const al=[],idx=[],V=(i,j,c)=>{al.push(i,j,c);return al.length/3-1;},grid=(n,c,hole)=>{const id=[];for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++)id.push(hole&&Math.abs(i)<hole&&Math.abs(j)<hole?-1:V(i,j,c));const W=2*n+1,at=(i,j)=>id[(j+n)*W+i+n];
+    for(let j=-n;j<n;j++)for(let i=-n;i<n;i++){const a=at(i,j),b=at(i+1,j),q=at(i,j+1),e=at(i+1,j+1);if(a>=0&&b>=0&&q>=0&&e>=0&&!(hole&&i>=-hole&&i<hole&&j>=-hole&&j<hole))idx.push(a,q,b,b,q,e);}return at;};
+  /* the corners all the way round a square m steps out, from one corner of it */const loop=(at,m)=>{const o=[];for(let i=-m;i<m;i++)o.push([at(i,-m),(i+m)/(2*m)]);for(let i=-m;i<m;i++)o.push([at(m,i),1+(i+m)/(2*m)]);for(let i=m;i>-m;i--)o.push([at(i,m),2+(m-i)/(2*m)]);for(let i=m;i>-m;i--)o.push([at(-m,i),3+(m-i)/(2*m)]);o.push([o[0][0],4]);return o;};
+  const h=N/2;let was=loop(grid(h,c0,0),h);for(let k=1;k<L;k++){const m=h/2+1,at=grid(h,c0*2**k,m),B=loop(at,m),A=was;let i=0,j=0;while(i<A.length-1||j<B.length-1){if(j===B.length-1||i<A.length-1&&A[i+1][1]<=B[j+1][1]){idx.push(A[i][0],A[i+1][0],B[j][0]);i++;}else{idx.push(A[i][0],B[j+1][0],B[j][0]);j++;}}was=loop(at,h);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(al.length),3));g.setAttribute('aL',new THREE.Float32BufferAttribute(al,3));g.setIndex(idx);return g;}
+yuLater(()=>{const g=yuCloudNet(48,20,6);
+  for(const m of YUCM){const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=6+m.uniforms.uK.value;o.visible=false;o.position.y=YUCLOUD;scene.add(o);YUCS.push(o);}});
+YUTICKS.push(()=>{const m=YUA.m,y=bodyY()-yuCloudY(bodyX(),bodyZ())+YUCLOUD,on=m>.02&&y>YUCLOUD-70&&bodyX()>54000;YUCU.uM.value=m*smooth(YUCLOUD-60,YUCLOUD-10,y);for(const o of YUCS)o.visible=on;});
 
 /* ---- 6. the stone peaks: five shapes, near and far, stamped out ---- */
-const YUPKM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'yupeak',vert:'attribute float aG;varying float vG;varying vec3 vN2;',vertMain:'vG=aG;\n#ifdef USE_INSTANCING\n{vec3 s=vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz));vN2=normalize(mat3(instanceMatrix)*(normal/s));}\n#endif',frag:'varying float vG;varying vec3 vN2;',
-  color:`{vec3 N=normalize(vN2);vec2 q=vec2(abs(N.x)>abs(N.z)?vWP.z:vWP.x,vWP.y);float px=length(fwidth(q)),md=smoothstep(3.,.5,px),a=vn(q*vec2(.021,.012)),cr=vn(q*vec2(.21,.030)+a*4.),dk=vn(q*vec2(.42,.018)+11.),fi=vn(q*vec2(1.1,.65)),bd=vn(vec2(vWP.y*.11+a*3.,2.));
-    vec3 r=mix(vec3(.46,.465,.44),vec3(.78,.765,.71),cr*.65+bd*.35)*(.82+.30*mix(.5,fi,md));r=mix(r,vec3(.14,.15,.145),smoothstep(.60,.84,dk)*.66);r=mix(r,vec3(.66,.49,.33),smoothstep(.68,.86,vn(q*vec2(.05,.035)+5.))*.55);
-    float g=smoothstep(.40,.66,vG*.85+(vn(q*.09+3.)-.5)*.5+(vn(q*.45)-.5)*.35*md);vec3 gr=mix(vec3(.13,.22,.075),vec3(.29,.39,.14),vn(vWP.xz*.11)*.6+vn(vWP.xz*.6+vWP.y*.5)*.4*md+.2*(1.-md));float pk=smoothstep(-36300.,-37600.,vWP.z);if(pk>0.){float au=smoothstep(.40,.62,vn(vWP.xz*.013+3.)*.6+vn(vWP.xz*.06)*.4);gr=mix(gr,mix(vec3(.55,.36,.08),vec3(.50,.17,.06),smoothstep(.4,.7,vn(vWP.xz*.09+7.)))*(.7+.5*fi),au*pk*.85);
+/* ---- the rock of the Hidden Peaks, one square of it, worked out once: broken faces at three sizes, beds that stand out here and there and leave a ledge. It fits itself on every side.
+   red: how light it is, darker in the cracks; green and blue: which way it leans, across and up; alpha: what lies level enough for earth or snow. js/am/terrain.js (cliff) lays it on, at three sizes ---- */
+function*yuRockTex(S){const N=S*S,h=new Float32Array(N),tone=new Float32Array(N),r=mulberry(2024),wrap=(i,n)=>((i%n)+n)%n;
+  /* noise that comes round again after F by G */const field=(F,G)=>{const V=new Float32Array(F*G);for(let i=0;i<F*G;i++)V[i]=r()-.5;return(u,v)=>{const x=u*F,y=v*G,i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,a=f*f*(3-2*f),b=g*g*(3-2*g),p=wrap(i,F),q=wrap(i+1,F),J=wrap(j,G)*F,K=wrap(j+1,G)*F;return lerp(lerp(V[J+p],V[J+q],a),lerp(V[K+p],V[K+q],a),b);};};
+  /* broken faces: every lump is a flat face with a tilt of its own, and what you see is whichever stands out furthest */
+  const faces=(F,G,amp,tilt)=>{const C=[];for(let i=0;i<F*G;i++)C.push([r(),r(),(r()-.5)*.7,(r()-.5)*tilt,(r()-.6)*tilt*.8,r()]);return(o,u,v)=>{const x=u*F,y=v*G,i=Math.floor(x),j=Math.floor(y);let b=-1e9,t=0;for(let m=-1;m<=1;m++)for(let n=-1;n<=1;n++){const c=C[wrap(j+m,G)*F+wrap(i+n,F)],dx=x-i-n-c[0],dy=y-j-m-c[1],q=c[2]+c[3]*dx+c[4]*dy-.75*(dx*dx+dy*dy);if(q>b){b=q;t=c[5];}}h[o]+=b*amp;tone[o]+=(t-.5)*Math.min(.8,amp*.4);return t;};};
+  const w1=field(3,2),w2=field(11,7),w3=field(29,23),A=faces(7,4,5.2,1.5),B=faces(13,12,2.0,1.7),C=faces(31,37,.62,1.9),pl=field(4,5),g1=field(61,59),g2=field(151,149),E=[];let e=0;while(e<1){E.push(e);e+=.07+r()*.15;}E.push(1.0);
+  for(let j=0;j<S;j++){yield;for(let i=0;i<S;i++){const u=i/S,v=j/S,o=j*S+i,a=w1(u,v),b=w2(u,v),c=w3(u,v),U=u+.05*a+.020*b+.007*c,V=v+.05*w1(v+.3,u)+.018*w2(u+.4,v)+.006*c;const id=A(o,U,V),ib=B(o,U,V);C(o,U,V);
+            /* beds */const y=wrap(V+.03*b+.11*(id-.5)+.03*(ib-.5),1);let n=0;while(n<E.length-2&&y>=E[n+1])n++;const H=E[n+1]-E[n],t=(y-E[n])/H,m=smooth(-.10,.22,pl(u,v+n*.37)+.35*b+.5*(ib-.5));h[o]+=m*(H*11)*(t<.93?t/.93-.5:lerp(.5,-.5,smooth(.93,1,t)));
+      h[o]+=(.34*g1(u,v)+.16*g2(u,v));tone[o]+=.5*c+.6*g2(u,v)+.35*g1(u,v)+.5*b;}}
+  const blur=(A,R)=>{const T=new Float32Array(N),O=new Float32Array(N),n=2*R+1;for(let j=0;j<S;j++){let s=0;for(let i=-R;i<=R;i++)s+=A[j*S+wrap(i,S)];for(let i=0;i<S;i++){T[j*S+i]=s/n;s+=A[j*S+wrap(i+R+1,S)]-A[j*S+wrap(i-R,S)];}}for(let i=0;i<S;i++){let s=0;for(let j=-R;j<=R;j++)s+=T[wrap(j,S)*S+i];for(let j=0;j<S;j++){O[j*S+i]=s/n;s+=T[wrap(j+R+1,S)*S+i]-T[wrap(j-R,S)*S+i];}}return O;};
+  yield;const h1=blur(h,3);yield;const h2=blur(h,13);yield;const D=new Uint8Array(N*4),up=new Float32Array(N);for(let j=0;j<S;j++){if(j%20===19)yield;for(let i=0;i<S;i++){const o=j*S+i,gx=(h[j*S+wrap(i+1,S)]-h[j*S+wrap(i-1,S)])*S/512,gy=(h[wrap(j+1,S)*S+i]-h[wrap(j-1,S)*S+i])*S/512,ao=clamp((h1[o]-h[o])*.95,-.10,.30)+clamp((h2[o]-h[o])*.24,-.14,.34);up[o]=clamp(-gy*2.2-.22,0,1);
+      D[o*4]=255*clamp(.62+.17*tone[o]-ao*.80,0,1);D[o*4+1]=255*clamp(.5+gx*1.15,0,1);D[o*4+2]=255*clamp(.5+gy*1.15,0,1);}}
+  yield;const Q=blur(blur(up,4),3);for(let o=0;o<N;o++)D[o*4+3]=255*clamp(Q[o]*2.3,0,1);return D;}
+yuLater(function*(){const S=512,t=new THREE.DataTexture(yield*yuRockTex(S),S,S,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;ROCKT.value=t;});
+const YUPKM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'yupeak',uniforms:{uRk:ROCKT},vert:'attribute float aG;varying float vG;varying vec3 vN2;',vertMain:'vG=aG;\n#ifdef USE_INSTANCING\n{vec3 s=vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz));vN2=normalize(mat3(instanceMatrix)*(normal/s));}\n#endif',frag:GLSL_CLIFF+'varying float vG;varying vec3 vN2;',emissive:CLIFF_LIT,
+  color:`{vec3 N=normalize(vN2);vec2 q=vec2(abs(N.x)>abs(N.z)?vWP.z:vWP.x,vWP.y);float px=length(fwidth(q)),md=smoothstep(3.,.5,px),a=vn(vWP.xz*.021),fi=vn(q*vec2(1.1,.65)),bd=vn(vec2(vWP.y*.11+a*3.,2.));
+    vec4 K=vec4(.6,.6,.6,0.);if(vG<1.25)K=cliff(vWP.xz,vWP.y,N,a,bd,px);vec3 r=K.rgb*(.90+.20*fi);
+    float g=smoothstep(.40,.66,vG*.80+K.a*.30+(vn(q*.09+3.)-.5)*.45+(vn(q*.45)-.5)*.35*md);gBmp*=(1.-g)*.8;vec3 gr=mix(vec3(.13,.22,.075),vec3(.29,.39,.14),vn(vWP.xz*.11)*.6+vn(vWP.xz*.6+vWP.y*.5)*.4*md+.2*(1.-md));float pk=smoothstep(-36300.,-37600.,vWP.z);if(pk>0.){float au=smoothstep(.40,.62,vn(vWP.xz*.013+3.)*.6+vn(vWP.xz*.06)*.4);gr=mix(gr,mix(vec3(.55,.36,.08),vec3(.50,.17,.06),smoothstep(.4,.7,vn(vWP.xz*.09+7.)))*(.7+.5*fi),au*pk*.85);
      float s=pk*smoothstep(1180.,1360.,vWP.y+(a-.5)*140.)*smoothstep(.30,.62,vG*.8+N.y*.5+(vn(q*vec2(.05,.16))-.5)*.5);s*=mix(1.,smoothstep(.10,.65,N.y+(fi-.5)*.5)*.85,step(1.2,vG));gr=mix(gr,vec3(.72,.76,.82),s);r=mix(r,vec3(.72,.76,.82),s*.9);}
     diffuseColor.rgb=mix(r,gr*(.75+.5*mix(.5,vn(vWP.xz*1.9+vWP.y),md)),g)*mix(1.,diffuseColor.r,.75)*(1.-uRain*.18);}`});
 /* one of them, a metre across the middle and a metre high: the scale does the rest */
@@ -159,7 +200,7 @@ LANDS.yunhai.items=function*(ti,tj){const rand=mulberry(ti*92821+tj*68917+7),x0=
   const put=(x,z,kind,size,y,ti_)=>{const k=.82+rand()*.38;out.push({kind,x,y:y-.12,z,rot:rand()*6.28,v:Math.floor(rand()*3),tint:ti_===undefined?rand()*1.0-.5:ti_,size:size*k,sy:kind==='yurock'?.6+.7*rand():1,tilt:kind==='yurock'?rand()*.3:0});};
   for(let k=0;k<N;k++){if(k%50===49)yield;const x=x0+rand()*TILE,z=z0+rand()*TILE,q=rand(),u=rand();if(x<56012)continue;const b=yuBamboo(x,z),h=yuRaw(x,z);if(h>1150)continue;const wet=YUF.wet,lake=YUF.lake,go=YUF.gorge;if(lake>1.4||yuTerr(x,z)!==null)continue;
     if(b>.35){const e=yuEdge(x,z);if(q<.70){if(e>2.6&&yuClear(x,z,2.6))put(x,z,'yubamboo',12.6,groundH(x,z),(u-.5)*.7);}else if(yuClear(x,z,1.6))put(x,z,q<.86?'yubushcane':q<.96?'yubushfern':'yurock',q<.86?2.6:q<.96?1.1:1.2+u,groundH(x,z));continue;}
-    if(yuTea(x,z)>.2||yuPeakAt(x,z)<-4||yuField(x,z,h)>.35)continue;const pk=yuPeakAt(x,z)<46;
+    if(yuTea(x,z)>.2||yuPeakAt(x,z)<-4||yuField(x,z,h)>.35||yuPadNear(x,z,3))continue;const pk=yuPeakAt(x,z)<46;
     if(x<58500&&h>850){/* the plateau's edge: grass, stones, a few bent pines */if(q<.10&&yuClear(x,z,7))put(x,z,u<.6?'yurock':'yupine',u<.6?1+u*3:6.5,groundH(x,z));continue;}
     if(wet>.25){if(q<.55&&wet<.95&&yuClear(x,z,5)){const y=groundH(x,z);if(yuWater(x,z)===null)put(x,z,q<.2?'yuwillow':q<.45?'yureed':'yurock',q<.2?8:q<.45?2.3:1+u,y);}else if(q>.75&&wet>.9&&lake<0&&yuWater(x,z)===null)put(x,z,'yureed',2.4,groundH(x,z));continue;}
     const wood=smooth(.0,.34,gnoise(x/330+4,z/330+1)+(h>560?.22:0)+(go>.2||pk?.5:0)+(h>700&&x>69000?.4:0)-(h>980?.25:0)),t=PLACES.find(p=>p.land==='yunhai'&&Math.hypot(p.x-x,p.z-z)<p.R*1.05);if(q>(t?.80:.15+.75*wood))continue;if(!yuClear(x,z,t?4:5.5))continue;const y=groundH(x,z);
@@ -175,7 +216,7 @@ yuLater(function*(){const r=mulberry(4711);for(const R of YUROADS){if(R.rope||!/
 /* a belt of it round the zoo garden */
 yuLater(function*(){const r=mulberry(6060),s=YUSITES.zoo;let c=0;for(let x=s.x-s.hw-32;x<s.x+s.hw+4;x+=5.2)for(let z=s.z-s.hd-32;z<s.z+s.hd+32;z+=5.2){const X=x+r()*3.4,Z=z+r()*3.4,k=r();if(yuZooRim(X,Z)<.3||yuEdge(X,Z)<3||!yuClear(X,Z,1.6))continue;yuTile(YUAV,X,Z,{kind:'yubamboo',x:X,y:groundH(X,Z)-.1,z:Z,rot:k*6.28,v:Math.floor(k*3),tint:k*.6-.3,size:11*(.8+.4*r())});if(++c%30===0)yield;}});
 /* grass: long and soft on the plain, tawny on the plateau, none under the canes or in the paddies */
-LANDS.yunhai.grass=(x,y,z,r,col)=>{const v=r(),b=yuBamboo(x,z);if(yuTerr(x,z)!==null||yuCutAt(x,z)<7||yuWater(x,z)!==null)return 0;yuRaw(x,z);{const f=yuField(x,z);if(f>.55){col.setRGB(.27,.42,.10).multiplyScalar(.75+v*.5);return v<.5?0:.24+.12*v;}if(f>.3)return 0;}yuRaw(x,z);if(YUF.lake>-1||yuTea(x,z)>.3&&v>.25||yuSiteAt(x,z,0)||b>.5&&v>.16||yuPeakAt(x,z)<0)return 0;if(yuBldAt(x,z).some(q=>dmInside(q,x,z,.3)))return 0;const t=Math.hypot(x-67000,z+28500);if(t<760&&v>.35)return 0;
+LANDS.yunhai.grass=(x,y,z,r,col)=>{const v=r(),b=yuBamboo(x,z);if(yuPadAt(x,z)||yuTerr(x,z)!==null||yuCutAt(x,z)<7||yuWater(x,z)!==null)return 0;yuRaw(x,z);if(YUF.lake>-1||yuTea(x,z)>.3&&v>.25||yuSiteAt(x,z,0)||b>.5&&v>.16||yuPeakAt(x,z)<0)return 0;if(yuBldAt(x,z).some(q=>dmInside(q,x,z,.3)))return 0;const t=Math.hypot(x-67000,z+28500);if(t<760&&v>.35)return 0;
   if(y>850&&x<58600)col.setRGB(.47,.42,.23);else if(YUF.wet>.4)col.setRGB(.36,.42,.18);else col.setRGB(.25,.38,.13);col.multiplyScalar(.75+v*.55);const f=r();if(f<.035&&y<850)col.setRGB(...[[.95,.90,.55],[.90,.88,.86],[.80,.45,.62]][Math.floor(f*85)%3]);return(y>850&&x<58600?.34:.40)+v*.34;};
 
 /* ---- 8. tea, in rows along the contours, within reach of you. Further off the shader paints the same rows ---- */
