@@ -10,7 +10,7 @@ function hyDrawn(x,z){const u=x/12.5,v=z/12.5,i=Math.floor(u),j=Math.floor(v),a=
 function hyFlat(x,z){if(!HY||Math.abs(x-HY.x)>80||Math.abs(z-HY.z)>80)return null;const[a,b]=HY.L(x,z),q=HY.way;if(b>=q[2]&&b<q[3]&&a>q[0]&&a<q[1])return lerp(HYG.way0,HYG.Y,smooth(q[2],q[3],b));
   for(const r of[HY.yard,HY.block,HY.hay])if(a>r[0]&&a<r[1]&&b>=r[2]&&b<r[3])return HYG.Y;return null;}
 /* the yard: mud, trodden to bits by five horses. Drier and paler where nobody goes, dark and shiny in the hoof prints, straw off the forks */
-const mudMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x2a2620,shininess:26}),{key:'hmud',uniforms:{},
+const mudMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x2a2620,shininess:26}),{photo:'earth',key:'hmud',uniforms:{},
   color:`{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w))),nr=smoothstep(.12,.02,px),n1=vn(w*.38+2.),n2=vn(w*1.7+5.),n3=vn(w*7.),n4=vn(w*23.);
    float wet=smoothstep(.42,.72,n1*.62+n2*.38+uRain*.22);
    vec3 c=mix(vec3(.345,.270,.190),vec3(.205,.152,.102),wet);
@@ -21,7 +21,7 @@ const mudMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x2
    /* standing water in the lowest, wettest spots */
    float pd=smoothstep(.80,.86,n1*.62+n2*.38+uRain*.16);c=mix(c,vec3(.30,.33,.36)*(.7+.3*n1),pd*.62);
    c=mix(c,vec3(.56,.45,.24),smoothstep(.74,.88,vn(w*1.1+9.)*.55+vn(w*vec2(26.,5.))*.45)*.55*(1.-pd));diffuseColor.rgb=c*(1.-uRain*.16);}`});
-const sandMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,shininess:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}),{key:'hsand',vert:'attribute vec3 aS;varying vec3 vS;',vertMain:'vS=aS;',frag:'varying vec3 vS;',
+const sandMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,shininess:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}),{photo:'earth',key:'hsand',vert:'attribute vec3 aS;varying vec3 vS;',vertMain:'vS=aS;',frag:'varying vec3 vS;',
   color:`{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w))),n1=vn(w*.45),n2=vn(w*2.1+3.),n3=vn(w*9.),e=vS.z-abs(vS.x);if(e+(n2-.5)*.85+(n3-.5)*.28<.18)discard;
    vec3 c=mix(vec3(.455,.385,.275),vec3(.565,.49,.365),n1*.6+n2*.4);
    /* churned up: little scoops, with a lit side and a dark one */

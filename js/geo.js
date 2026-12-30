@@ -23,23 +23,23 @@ float beam(vec3 w){vec3 d=w-uHlP;float f=dot(d.xz,uHlD.xz),s=dot(d.xz,vec2(-uHlD
 /* how much lamplight falls on the riders and their bikes: worked out in js/wear.js */
 const LITFILL={value:new THREE.Vector3()};
 function worldFX(mat,o){
-  o=o||{};const key=(o.key||'')+(o.frag||'').length+'_'+(o.color||'').length+'_'+(o.emissive||'').length+'_'+(o.vertMain||'').length;
+  o=o||{};const ph=o.photo?photoFX(mat,o):null;const key=(ph?'ph'+(o.photoL?'l':'')+(o.photo.length<12?o.photo:o.photo.length):'')+(o.key||'')+(o.frag||'').length+'_'+(o.color||'').length+'_'+(o.emissive||'').length+'_'+(o.vertMain||'').length;
   mat.customProgramCacheKey=()=>'fx'+key+(o.defs||'');
   mat.onBeforeCompile=sh=>{
-    Object.assign(sh.uniforms,{uThaw:FX.thaw,uTime:FX.time,uNight:FX.night,uRain:FX.rain,uHlP:FX.hlP,uHlD:FX.hlD,uHlI:FX.hlI,uHlL:FX.hlL},o.uniforms||{});
+    Object.assign(sh.uniforms,{uThaw:FX.thaw,uTime:FX.time,uNight:FX.night,uRain:FX.rain,uHlP:FX.hlP,uHlD:FX.hlD,uHlI:FX.hlI,uHlL:FX.hlL},ph?ph.u:{},o.uniforms||{});
     const decl=(o.defs||'')+'\nvarying vec3 vWP,vWR;uniform float uTime,uNight,uRain,uHlI,uHlL;uniform vec3 uHlP,uHlD;\n';
-    sh.vertexShader=decl+(o.vert||'')+'\n'+sh.vertexShader
-      .replace('#include <begin_vertex>','#include <begin_vertex>\n'+(o.vertMain||''))
+    sh.vertexShader=decl+(ph?ph.vert:'')+(o.vert||'')+'\n'+sh.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n'+(ph?ph.vertMain:'')+(o.vertMain||''))
       .replace('#include <project_vertex>',`#include <project_vertex>
       { vec4 wp_=vec4(transformed,1.);
       #ifdef USE_INSTANCING
         wp_=instanceMatrix*wp_;
       #endif
-        vWP=(modelMatrix*wp_).xyz;vWR=vWP-cameraPosition; }\n`+(o.vertEnd||''));
-    sh.fragmentShader=decl+GLSL_NOISE+GLSL_THAW+GLSL_BEAM+(o.frag||'')+'\n'+sh.fragmentShader
-      .replace('#include <color_fragment>','#include <color_fragment>\n'+(o.color||'')+(o.thaw==='gone'?THAWED.replace('d>.142&&th>.4','th>.4'):o.thaw?(typeof o.thaw==='string'?'if('+o.thaw+')':'')+THAWED:''))
+        vWP=(modelMatrix*wp_).xyz;vWR=vWP-cameraPosition; }\n`+(ph?ph.vertEnd:'')+(o.vertEnd||''));
+    sh.fragmentShader=decl+GLSL_NOISE+GLSL_THAW+GLSL_BEAM+(ph?ph.frag:'')+(o.frag||'')+'\n'+sh.fragmentShader
+      .replace('#include <color_fragment>','#include <color_fragment>\n'+(o.color||'')+(ph?ph.color:'')+(o.thaw==='gone'?THAWED.replace('d>.142&&th>.4','th>.4'):o.thaw?(typeof o.thaw==='string'?'if('+o.thaw+')':'')+THAWED:''))
       .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n'+(o.noFlip?'normal=normalize(vNormal);\n':''))
-      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+(o.emissive||'')+(o.beam===false?'':'\n{float gy=abs(normalize(cross(dFdx(vWR),dFdy(vWR))+vec3(1e-9)).y);vec3 bl=diffuseColor.rgb*vec3(1.,.93,.8)*beam(vWP)*mix(.16,1.5,smoothstep(.25,.8,gy));totalEmissiveRadiance+=bl/(1.+max(0.,max(bl.r,max(bl.g,bl.b))-.55)*1.25);}\n'));
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+(ph?ph.emissive:'')+(o.emissive||'')+(o.beam===false?'':'\n{float gy=abs(normalize(cross(dFdx(vWR),dFdy(vWR))+vec3(1e-9)).y);vec3 bl=diffuseColor.rgb*vec3(1.,.93,.8)*beam(vWP)*mix(.16,1.5,smoothstep(.25,.8,gy));totalEmissiveRadiance+=bl/(1.+max(0.,max(bl.r,max(bl.g,bl.b))-.55)*1.25);}\n'));
   };
   return mat;
 }
@@ -54,10 +54,12 @@ class GB{
     this.p.push(x,y,z);this.n.push(nx,ny,nz);this.c.push(c.r,c.g,c.b);
     if(this.f){fa=fa||this.fd||GB.Z4;fb=fb||GB.Z2;this.f.push(fa[0],fa[1],fa[2],fa[3]);this.g.push(fb[0],fb[1]);if(this.ce)this.xs.push(this.ce[0],this.ce[1]);}
     return this.k++;}
+  /* which way the grain of wood would run on a face: along its longer side (dx,dy,dz). Kept in how long the normal is, which nothing else looks at (photo.js) */
+  way(dx,dy,dz,ny){const m=this.m;if(m){const X=dx*m.co+dz*m.si;dz=-dx*m.si+dz*m.co;dx=X;}if(Math.abs(ny)>.72){let a=Math.atan2(dx,dz);if(a<0)a+=Math.PI;return .94+.04*Math.min(1,a/Math.PI);}return Math.abs(dy)>Math.hypot(dx,dz)?.90:.92;}
   /* four corners anticlockwise seen from outside; fa per corner optional */
   quad(a,b,c,d,col,fa,fb){
     const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];
-    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;{const U=ux*ux+uy*uy+uz*uz,V=vx*vx+vy*vy+vz*vz,w=U>=V?this.way(ux,uy,uz,ny):this.way(vx,vy,vz,ny);nx*=w;ny*=w;nz*=w;}
     const C=col.isColor?col:_gc.set(col),k=this.k;
     [a,b,c,d].forEach((q,i)=>this.v(q[0],q[1],q[2],nx,ny,nz,C,fa&&fa[i],fb));
     this.i.push(k,k+1,k+2,k,k+2,k+3);}
@@ -75,8 +77,8 @@ class GB{
     const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz)||1,d=[dx/l,dy/l,dz/l];
     const h=Math.abs(d[1])>.9?[1,0,0]:[0,1,0];let u=[h[1]*d[2]-h[2]*d[1],h[2]*d[0]-h[0]*d[2],h[0]*d[1]-h[1]*d[0]];const ul=Math.hypot(...u);u=u.map(q=>q/ul);
     const w=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]],C=(col.isColor?col:new THREE.Color(col)),k=this.k;
-    for(let i=0;i<=seg;i++){const t=i/seg*Math.PI*2,c=Math.cos(t),s=Math.sin(t),nx=u[0]*c+w[0]*s,ny=u[1]*c+w[1]*s,nz=u[2]*c+w[2]*s;
-      this.v(a[0]+nx*r0,a[1]+ny*r0,a[2]+nz*r0,nx,ny,nz,C);this.v(b[0]+nx*r1,b[1]+ny*r1,b[2]+nz*r1,nx,ny,nz,C);
+    for(let i=0;i<=seg;i++){const t=i/seg*Math.PI*2,c=Math.cos(t),s=Math.sin(t),nx=u[0]*c+w[0]*s,ny=u[1]*c+w[1]*s,nz=u[2]*c+w[2]*s,W=this.way(dx,dy,dz,ny);
+      this.v(a[0]+nx*r0,a[1]+ny*r0,a[2]+nz*r0,nx*W,ny*W,nz*W,C);this.v(b[0]+nx*r1,b[1]+ny*r1,b[2]+nz*r1,nx*W,ny*W,nz*W,C);
       if(i){const q=k+i*2;this.i.push(q-2,q,q-1,q-1,q,q+1);}}
     if(cap){const e=this.k;this.v(b[0],b[1],b[2],d[0],d[1],d[2],C);for(let i=0;i<=seg;i++){const t=i/seg*Math.PI*2,c=Math.cos(t),s=Math.sin(t);this.v(b[0]+(u[0]*c+w[0]*s)*r1,b[1]+(u[1]*c+w[1]*s)*r1,b[2]+(u[2]*c+w[2]*s)*r1,d[0],d[1],d[2],C);if(i)this.i.push(e,e+i,e+i+1);}}}
   /* a rounded thing built up in rings, from the bottom up the outside (and down the inside, for a bowl or a bath): each ring is [y,x0,x1,z0,z1,corner radius].

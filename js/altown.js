@@ -8,7 +8,7 @@
      alBoard(rows,w,h,o), alSign(x,z,yaw,mat,w,h,post), alSignAt(r,s,dir,mat,w,h,post)   a board, one on posts, one beside a road
      alFinger(x,z,arms,o)   a finger post: arms [where to, how far, towards x, towards z]
      ALWHO        people out of doors, and what they say */
-const alMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1,side:THREE.DoubleSide}),{key:'altown',vert:'attribute vec4 fA;attribute vec2 fB;varying vec4 vA;',vertMain:'vA=fA;',frag:'varying vec4 vA;vec3 gE;',
+const alMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1,side:THREE.DoubleSide}),{photo:'own',key:'altown',vert:'attribute vec4 fA;attribute vec2 fB;varying vec4 vA;',vertMain:'vA=fA;',frag:'varying vec4 vA;vec3 gE;',
   color:`{gE=vec3(0.);float k=floor(vA.z+.01),sd=vA.w;vec2 p=vA.xy,a=fwidth(p)*.75+1e-4;vec3 c=diffuseColor.rgb;
   if(k<.5)c*=.88+.2*vn(vWP.xz*2.1+vWP.y*3.);
   else if(k<1.5){float w=.21,i=floor(p.x/w),f=smoothstep(.6,.12,a.x/w),e=abs(fract(p.x/w)-.5);c*=(.88+.17*h21(vec2(i,sd*9.)))*(.90+.14*vn(vec2(p.x*9.,p.y*.9)));float wn=vn(vec2(p.x*7.+i*3.,p.y*1.1+sd*20.))*.7+vn(p*3.+i)*.35;c=mix(c,vec3(.52,.46,.38)*(.75+.4*vn(vec2(p.x*24.,p.y*1.5))),smoothstep(.68,.80,wn+.22*smoothstep(.9,.0,p.y))*.75);c*=1.-f*.42*smoothstep(.42,.5,e);}
@@ -25,6 +25,7 @@ const alMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,sh
   else if(k<10.5){vec2 q=vec2(p.x/.34,p.y/.42);q.x+=.5*mod(floor(q.y),2.);float f=smoothstep(.5,.1,max(a.x/.34,a.y/.42));c*=(.74+.44*h21(floor(q)+sd*5.))*(.9+.2*vn(p*9.));c*=1.-f*.5*smoothstep(.22,.02,fract(q.y))-f*.25*smoothstep(.42,.5,abs(fract(q.x)-.5));}
   else {c*=.78+.30*vn(p*.5)+.22*(vn(p*9.)-.5)*smoothstep(.3,.05,a.x);}
   if(k>.5&&k<3.5)gE+=c*vec3(1.,.62,.34)*uNight*.14*smoothstep(3.6,.4,p.y);
+  if(k<.5)phAuto(c);else if(k<1.5)phM(c,p,2,.9);else if(k<2.5)phM(c,p,9,1.);else if(k>3.5&&k<4.5)phM(c,p,10,1.);else if(k>5.5&&k<6.5)phM(c,p,3,1.);else if(k>6.5&&k<7.5)phM(c,p,2,1.);else if(k>7.5&&k<8.5)phM(c,p,9,1.);else if(k>9.5&&k<10.5)phM(c,p,2,.8);else if(k>10.5)phM(c,p,5,1.);
   diffuseColor.rgb=c*(1.-uRain*.2);}`,emissive:'totalEmissiveRadiance+=gE;'});
 const ALC={wall:[0x46729e,0xc88f38,0xa04a34,0x74916e,0xdccfa8,0x4c8088,0xb9654a],trim:[0xf0e8d2,0xe8dcb8,0x2c4a78],tin:[0x86402f,0x4d6c5a,0x8d959a,0x3c5880,0x9a6a3a],felt:[0xe9e1cc,0xded2b6,0xf1ebdc],cloth:[0x2f4fa8,0xd9a441,0xc8452c,0x3f8f86,0xf2ead6],stone:0x9a9182,wood:0x8a6a48,dark:0x5e4632};
 const ALK={
@@ -204,7 +205,7 @@ let _alIn=null,_alT=0;
 function alSaid(dt){const sh=P.inside,n=sh&&sh.name;if(n!==_alIn){_alIn=n;_alT=ALFOLK[n]?1.1:0;return;}if(_alT>0&&(_alT-=dt)<=0&&!boardOpen)toast(ALFOLK[n][0],'"'+alLine2(n)+'"');}
 
 /* ---- the depot, the garage and the rest: the same walls as everywhere, painted, with a proper roof on ---- */
-const alShellM=c=>worldFX(new THREE.MeshPhongMaterial({color:c,vertexColors:true,specular:0,shininess:1}),{key:'alshell',color:`if(vColor.g>.97){float u=vWP.x*.77+vWP.z*.64,w=.24,a=fwidth(u)/w,i=floor(u/w),f=smoothstep(.6,.12,a);diffuseColor.rgb*=(.86+.18*h21(vec2(i,4.)))*(.88+.2*vn(vec2(u*9.,vWP.y*.9)))*(1.-.4*f*smoothstep(.42,.5,abs(fract(u/w)-.5)));float wn=vn(vec2(u*7.+i*3.,vWP.y*1.1))*.7+vn(vec2(u,vWP.y)*3.)*.35;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.52,.46,.38),smoothstep(.72,.84,wn)*.6);}else diffuseColor.rgb=vColor;`});
+const alShellM=c=>worldFX(new THREE.MeshPhongMaterial({color:c,vertexColors:true,specular:0,shininess:1}),{photo:'phM(diffuseColor.rgb,phP(),2,.9);',key:'alshell',color:`if(vColor.g>.97){float u=vWP.x*.77+vWP.z*.64,w=.24,a=fwidth(u)/w,i=floor(u/w),f=smoothstep(.6,.12,a);diffuseColor.rgb*=(.86+.18*h21(vec2(i,4.)))*(.88+.2*vn(vec2(u*9.,vWP.y*.9)))*(1.-.4*f*smoothstep(.42,.5,abs(fract(u/w)-.5)));float wn=vn(vec2(u*7.+i*3.,vWP.y*1.1))*.7+vn(vec2(u,vWP.y)*3.)*.35;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.52,.46,.38),smoothstep(.72,.84,wn)*.6);}else diffuseColor.rgb=vColor;`});
 alLater(function*(){const M=ALC.wall.map(alShellM),far=[];for(const sh of SHELLS){if(sh.type==='home'||sh.type==='hospital'||sh.type==='townhall'||landOf(sh.x,sh.z)!=='altanuur')continue;yield;const r=mulberry(Math.floor(sh.x+sh.z*3)),sd=r(),ci={inn:4,cafe:1,shop:5}[sh.al]??(sh.type==='garage'?0:3),b=new GB(true),w=SW/2,d=SD/2;b.fd=[0,0,0,0];
     if(sh.g.children[0]&&sh.g.children[0].isMesh)sh.g.children[0].material=M[ci];const y=SH+.35;ALK.gable(b,w,d,y,2.9,.6,ALC.tin[[3,0,4,1,0,2,1][ci]],4,sd,ALC.wall[ci],1);
     for(const[A,Q]of[[[-w,d],[w,d]],[[w,d],[w,-d]],[[w,-d],[-w,-d]],[[-w,-d],[-w,d]]]){const L=Math.hypot(Q[0]-A[0],Q[1]-A[1]),nx=(Q[1]-A[1])/L*-.18,nz=(Q[0]-A[0])/L*.18;b.quad([A[0]+nx,SH-.42,A[1]+nz],[Q[0]+nx,SH-.42,Q[1]+nz],[Q[0]+nx,SH+.36,Q[1]+nz],[A[0]+nx,SH+.36,A[1]+nz],0xffffff,[[0,0,3,sd],[L,0,3,sd],[L,1,3,sd],[0,1,3,sd]]);}

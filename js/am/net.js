@@ -448,13 +448,13 @@ LINES.algrass='vec3 gs=mix(vec3(.50,.43,.215),vec3(.37,.40,.185),smoothstep(.3,.
 LINES.bridge=LINES.a;LINES.promenade=LINES.pedestrian;
 function roadMatFor(cls){
   const m=new THREE.MeshPhongMaterial({color:0xffffff,specular:0x111111,shininess:20});
-  return worldFX(m,{key:'road'+cls,vert:'attribute vec2 rd;varying vec2 vRd;',vertMain:'vRd=rd;',uniforms:PHOTO.u,frag:PHOTO_GL+ROAD_FRAG+'const float H='+RC[cls].half.toFixed(2)+';float gEye;vec3 gEyeC;',
+  return worldFX(m,{key:'road'+cls,vert:'attribute vec2 rd;varying vec2 vRd;',vertMain:'vRd=rd;',photo:'own',frag:ROAD_FRAG+'const float H='+RC[cls].half.toFixed(2)+';float gEye;vec3 gEyeC;',
     color:`{float m=vRd.x,am=abs(m),w=0.,y=0.,grass=0.,eye=0.;vec3 eyeC=vec3(1.);
       float n1=vn(vWP.xz*.35),n2=vn(vWP.xz*3.1),gr=h21(floor(vWP.xz*26.));float near=smoothstep(.06,.0,fwidth(m));
       vec3 tar=vec3(.205,.208,.222)*(.86+.24*n1+.08*n2+(gr-.5)*.16*near);
       float patchy=smoothstep(.62,.66,vn(vec2(vRd.y*.045,floor(m*.36)*3.7+7.)));tar*=1.-.13*patchy;
       /* real tarmac: two photographs of it at different sizes and turned from each other, so you don't see it come round again */
-      if(uPhK>.01){vec2 q=vWP.xz,dx=dFdx(q),dy=dFdy(q);mat2 R=mat2(.8,.6,-.6,.8);float g=phG(q,1.7,dx,dy).r,g2=phG(R*q,4.3,R*dx,R*dy).r,f=smoothstep(.3,.02,fwidth(m));tar*=1.+uPhK*(g*.95+g2*.55)*f;gBp=(g*.0060+g2*.0030)*f;}
+      if(uPhK>.01){vec2 q=vPH.xz,dx=dFdx(q),dy=dFdy(q);mat2 R=mat2(.8,.6,-.6,.8);float g=phG(q,1.6,dx,dy).r,g2=phG(R*q,4.096,R*dx,R*dy).r,f=smoothstep(.3,.02,fwidth(m));tar*=1.+uPhK*(g*.95+g2*.55)*f;gBp=(g*.0060+g2*.0030)*f;}
       ${RC[cls].paint||LINES[cls]||''}
       w*=.72+.28*smoothstep(.12,.5,n2+n1*.4);
       tar=mix(tar,vec3(.86,.86,.84),clamp(w,0.,1.)*.92);tar=mix(tar,vec3(.86,.66,.16),clamp(y,0.,1.)*.85);
@@ -465,7 +465,7 @@ function roadMatFor(cls){
       if(vWP.z<-20000.&&vWP.x<31400.){float sy=smoothstep(110.,300.,vWP.y+(n1-.5)*70.),sn=(1.-thawAt(vWP.xz))*max(smoothstep(H-1.05,H-.1,am+(n2-.5)*.7)*smoothstep(80.,200.,vWP.y),smoothstep(.62,.9,vn(vWP.xz*.16)*.6+n2*.4+.10*sy)*sy*.55*smoothstep(.1,.9,abs(abs(am-H*.5)-.75)))*smoothstep(31300.,29700.,vWP.x);tar=mix(tar,vec3(.66,.70,.77)*(.94+.1*n2),sn);}
       tar*=1.-uRain*.34;
       diffuseColor.rgb=tar;gEye=clamp(eye,0.,1.)*band(mod(vRd.y,18.),9.,.06,fwidth(vRd.y)*.6);gEyeC=eyeC;}`,
-    emissive:PHOTO_LIFT+`{vec3 dd=vWP-uHlP;float dl=length(dd),fr=smoothstep(.93,.985,dot(dd/dl,uHlD));totalEmissiveRadiance+=gEyeC*gEye*fr*uNight*smoothstep(230.,20.,dl)*2.4;}`});
+    emissive:`{vec3 dd=vWP-uHlP;float dl=length(dd),fr=smoothstep(.93,.985,dot(dd/dl,uHlD));totalEmissiveRadiance+=gEyeC*gEye*fr*uNight*smoothstep(230.,20.,dl)*2.4;}`});
 }
 const ROADMATS={};
 for(const cls in RC){const m=roadMatFor(cls);m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-2-RC[cls].pri*2;ROADMATS[cls]=m;}
@@ -475,18 +475,18 @@ const roadMat=ROADMATS.a;
 const EARTHY=new Set(['algrav','altrk','alpath','algrass','trail','track','dust','dirt','yupath','plank','yugrass']),_origApply=applyTime;
 applyTime=function(h,rain){const n=_origApply(h,rain);for(const k in ROADMATS){const m=ROADMATS[k];/* a wet road has the sun in it, as a sheen and not as a second sun; earth, grass and gravel only go dark */if(EARTHY.has(k)){m.specular.setScalar(.01);m.shininess=8;continue;}m.specular.setScalar(.03+rain*.085);m.shininess=20+rain*26;}return n;};
 /* pavements: slabs with a pale kerbstone along the road edge (rd.x = metres out from the kerb) */
-const kerbMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x0a0a0a}),{key:'kerb',vert:'attribute vec2 rd;varying vec2 vRd;',vertMain:'vRd=rd;',uniforms:PHOTO.u,emissive:PHOTO_LIFT,frag:PHOTO_GL+'varying vec2 vRd;',
+const kerbMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x0a0a0a}),{key:'kerb',vert:'attribute vec2 rd;varying vec2 vRd;',vertMain:'vRd=rd;',photo:'own',frag:'varying vec2 vRd;',
   color:`{vec2 q=vec2(vRd.x/.75,vRd.y/.6+step(.5,fract(floor(vRd.x/.75)*.5))*.5);float r=h21(floor(q));vec2 e=abs(fract(q)-.5);float a=max(fwidth(q.x),fwidth(q.y));
     vec3 c=vec3(.44,.435,.43)*(.88+.2*r)*(.9+.2*vn(vWP.xz*.8));c*=1.-.28*smoothstep(.47-a,.5,max(e.x,e.y))*smoothstep(.6,.1,a);
     c=mix(vec3(.6,.6,.585)*(.9+.12*h21(vec2(floor(vRd.y/.92),3.))),c,smoothstep(.2,.23,vRd.x));
     /* each slab's cut from a different bit of the stone */if(uPhK>.01){vec2 dx=dFdx(vRd),dy=dFdy(vRd);float f=smoothstep(.12,.01,max(length(dx),length(dy)));vec3 g=phG(vRd+floor(q)*vec2(3.7,5.3),1.6,dx,dy),g2=phG(vRd+7.,1.1,dx,dy);c*=1.+uPhK*f*(g.b*.13+g.g*.16+g2.r*.46);gBp=f*(g.g*.0010+g2.r*.0022-.007*smoothstep(.46,.5,max(e.x,e.y)));}
     diffuseColor.rgb=c*(1.-uRain*.3);}`});
-const deckMat=worldFX(new THREE.MeshPhongMaterial({color:0x8a8780,specular:0,side:THREE.DoubleSide,flatShading:true}),{key:'conc',color:'diffuseColor.rgb*=.8+.25*vn(vWP.xz*.6+vWP.y*2.)+.1*vn(vWP.xz*5.+vWP.y*7.);'});
-const tunnelMat=worldFX(new THREE.MeshPhongMaterial({color:0x8a8a88,specular:0x111111,emissive:0x3a3020,side:THREE.DoubleSide,flatShading:true}),{key:'tun',color:'diffuseColor.rgb*=.85+.2*vn(vWP.xz*.5+vWP.y);'});
+const deckMat=worldFX(new THREE.MeshPhongMaterial({color:0x8a8780,specular:0,side:THREE.DoubleSide,flatShading:true}),{photo:'concrete',key:'conc',color:'diffuseColor.rgb*=.8+.25*vn(vWP.xz*.6+vWP.y*2.)+.1*vn(vWP.xz*5.+vWP.y*7.);'});
+const tunnelMat=worldFX(new THREE.MeshPhongMaterial({color:0x8a8a88,specular:0x111111,emissive:0x3a3020,side:THREE.DoubleSide,flatShading:true}),{photo:'concrete',key:'tun',color:'diffuseColor.rgb*=.85+.2*vn(vWP.xz*.5+vWP.y);'});
 const tunnelLightMat=new THREE.MeshBasicMaterial({color:0xffe9b0});
 const kerbFace=new THREE.MeshLambertMaterial({color:0x8f8e8a,side:THREE.DoubleSide,flatShading:true});
 /* the tunnel portals: big stone blocks, weather-streaked */
-const portalMat=worldFX(new THREE.MeshPhongMaterial({color:0xa9a08e,specular:0,flatShading:true}),{key:'portal',color:`{vec2 p=vec2(vWP.x*.7+vWP.z*.72,vWP.y),a=fwidth(p);float row=floor(p.y/.9);vec2 q=vec2(p.x/1.9+.5*mod(row,2.),p.y/.9),e=abs(fract(q)-.5);float f=smoothstep(.5,.1,max(a.x/1.9,a.y/.9));
+const portalMat=worldFX(new THREE.MeshPhongMaterial({color:0xa9a08e,specular:0,flatShading:true}),{photo:'stone',key:'portal',color:`{vec2 p=vec2(vWP.x*.7+vWP.z*.72,vWP.y),a=fwidth(p);float row=floor(p.y/.9);vec2 q=vec2(p.x/1.9+.5*mod(row,2.),p.y/.9),e=abs(fract(q)-.5);float f=smoothstep(.5,.1,max(a.x/1.9,a.y/.9));
   diffuseColor.rgb*=(.86+.2*vn(p*vec2(.5,.12)))*(1.+f*((h21(floor(q))-.5)*.24-.38*smoothstep(.465,.5,max(e.x,e.y))));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.30,.17),smoothstep(.55,.85,vn(p*vec2(.35,.1)+5.))*.55);}`});
 /* far out east a number good to 4 mm isn't good enough for something you're riding on: there a piece is measured from its own first point */
 const farOrg=p=>p.x>46000?[p.x,p.z]:[0,0];
@@ -639,7 +639,7 @@ function pavePiece(r,i0,i1){
   add(top,kerbMat,rd);add(face,kerbFace);return out;
 }
 /* painted-by-corner material for hand-built road furniture */
-const furnMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'furn'});
+const furnMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{photo:'auto',key:'furn'});
 for(const r of ROADS){
   const P=r.pts,CH=60;     /* pieces of ~500 m so the camera can skip what's behind it */
   for(let i0=0;i0<r.n-1;i0+=CH){const i1=Math.min(r.n-1,i0+CH);

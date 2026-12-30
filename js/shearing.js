@@ -57,7 +57,7 @@ function shSit(K,S,q,p,roll){const th=K.sitUp||.36;_shU.set(-S*Math.cos(th),Math
 function shLegs(r,k,kick,T){r.legs.forEach((L,i)=>{const f=i<2,w=kick*Math.sin(T*23+i*1.9);L.h.rotation.set(k*(f?.55:-.35)+w*.55,0,(i%2?1:-1)*.10*k);L.n.rotation.set(k*(f?-1.05:.75)+w*.5,0,0);});}
 
 /* ================= building one ================= */
-const shMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'shfurn',uniforms:{uLit:FLIT,uBox:FBOX},frag:FL_SHADE,color:FL_SHADED,emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,.84,.56)*uNight*.62*uLit;'}),shW=(S,x,z)=>toWorld(S,x,z),shL=(S,x,z)=>toLocal(S,x,z);
+const shMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{photo:'auto',key:'shfurn',uniforms:{uLit:FLIT,uBox:FBOX},frag:FL_SHADE,color:FL_SHADED,emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,.84,.56)*uNight*.62*uLit;'}),shW=(S,x,z)=>toWorld(S,x,z),shL=(S,x,z)=>toLocal(S,x,z);
 function shedAdd(S){S.i=SHEDS.length;SHEDS.push(S);S.rx=S.oz;S.rz=-S.ox;S.rot=Math.atan2(S.ox,S.oz);let hi=-1e9;for(let x=-5;x<=5;x+=1.25)for(let z=-3;z<=3;z+=1)hi=Math.max(hi,groundH(...shW(S,x,z)));S.y=hi+.07;
   for(let x=-7;x<=11;x+=3)for(let z=-9;z<=6;z+=3)plotTake(...shW(S,x,z),4.5);
   const g=S.g=new THREE.Group();g.position.set(S.x,S.y,S.z);g.rotation.y=S.rot;scene.add(g);g.updateMatrixWorld(true);S.gi=g.matrixWorld.clone().invert();

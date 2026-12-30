@@ -7,7 +7,7 @@
      DMK             the kit: face() a wall with openings, shutters() roof() arch() dome() awning() pot(), for later workers to use too
      dmStatic(b,x,z,y,rot,far)  a one-off thing built with a GB(true) as a mesh that's drawn when it's near enough */
 const DM_HI=185,DM_OFF=250;
-const dmMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'dmtown',uniforms:{uNames:{value:fasciaT},uSky:skyU.hor},vert:'attribute vec4 fA;attribute vec2 fB;varying vec4 vA;varying vec2 vB;',vertMain:'vA=fA;vB=fB;',
+const dmMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{photo:'own',key:'dmtown',uniforms:{uNames:{value:fasciaT},uSky:skyU.hor},vert:'attribute vec4 fA;attribute vec2 fB;varying vec4 vA;varying vec2 vB;',vertMain:'vA=fA;vB=fB;',
   frag:FACADE_FRAG+`
 vec3 stucco(vec3 c,vec2 p,float sd,vec2 a){float n=vn(p*.45+sd*30.),m=vn(p*1.7+sd*11.),k=vn(p*vec2(5.,1.1)+sd*3.);c*=.88+.15*n+.07*m;c=mix(c,c*vec3(.80,.74,.66),smoothstep(.62,.9,k)*smoothstep(-.2,2.4,p.y)*.30);
   c=mix(c,vec3(.55,.48,.38),smoothstep(1.1,-.1,p.y+m*.7)*.38);float gone=step(fract(sd*37.),.30)*smoothstep(.77,.785,vn(p*.62+sd*50.)*.7+m*.3);if(gone>.0){vec3 st=vec3(.60,.48,.36)*(.72+.5*h21(floor(vec2(p.x/.3+.5*mod(floor(p.y/.1),2.),p.y/.1))));c=mix(c,st,gone*.85);}return c*(.95+.08*vn(p*14.));}
@@ -15,7 +15,7 @@ vec3 stones(vec3 c,vec2 p,float sd,vec2 a){float row=floor(p.y/.29+vn(vec2(p.x*.
   c*=(.84+.24*vn(p*.4+sd*9.))*(1.+f*((r-.5)*.26-.30*smoothstep(.42,.5,max(e.x,e.y))));return mix(c,c*vec3(1.12,.94,.72),step(.7,r)*f*.35)*(.93+.12*vn(p*8.));}`,
   color:`{gE=vec3(0.);float st=floor(vA.z+.01),sd=vA.w;vec2 p=vA.xy,a=fwidth(p)*.75+1e-4,B=vB;vec3 c=diffuseColor.rgb;vec3 V=normalize(cameraPosition-vWP),N=normalize(cross(dFdx(vWP),dFdy(vWP))+vec3(1e-9));
   if(st<.5)c*=.90+.16*vn(vWP.xz*2.3+vWP.y*3.);
-  else if(st<2.5||st>7.5&&st<8.5){bool rock=st>7.5;c=rock?stones(c,p,sd,a):stucco(c,p,sd,a);
+  else if(st<2.5||st>7.5&&st<8.5){bool rock=st>7.5;c=rock?stones(c,p,sd,a):stucco(c,p,sd,a);phM(c,p,rock?3:1,1.);
     if(st>1.5&&p.y>0.){   /* windows painted where the real ones are */
       float n=max(2.,floor(B.x/2.6+.5)),bw=B.x/n,ix=floor(p.x/bw),fl=p.y<3.5?0.:1.+floor((p.y-3.5)/3.05),y0=fl<.5?0.:3.5+(fl-1.)*3.05;vec2 q=vec2(p.x-(ix+.5)*bw,p.y-y0);
       if(p.y<B.y-.4){bool g=fl<.5;vec2 wc=g?vec2(0.,1.35):vec2(0.,1.68),wh=g?vec2(.72,1.35):vec2(.46,.73);float w=rc(q,wc,wh,a);vec3 sh=mix(vec3(.16,.30,.22),mix(vec3(.30,.20,.12),vec3(.17,.33,.42),step(.6,fract(sd*17.))),step(.45,fract(sd*17.)));if(fract(sd*5.)<.0)sh=vec3(.18,.42,.70);
@@ -31,6 +31,7 @@ vec3 stones(vec3 c,vec2 p,float sd,vec2 a){float row=floor(p.y/.29+vn(vec2(p.x*.
   else if(st<9.5){gE+=vec3(1.,.80,.50)*(.25+1.0*uNight)*c;}
   else{   /* a room behind an opening: shelves and a warm light */
     vec2 it=vec2(p.x/.5,p.y/.55);it.x+=h21(vec2(floor(it.y),sd*61.))*3.;vec2 ii=floor(it),iq=fract(it)-vec2(.5,0.);float ob=step(abs(iq.x),.20+.2*h21(ii+sd))*step(iq.y,.35+.5*h21(ii*1.7+sd))*step(.25,h21(ii+sd*5.));vec3 r=vec3(1.,.80,.54)*(.36+.32*vn(p+sd*20.));r=mix(r,hue(h21(ii+sd*9.))*.4+.1,ob*.75);c=c*r*(.5+.2*p.y);gE+=r*uNight*step(.3,fract(sd*91.))*.75;}
+  if(st<.5)phAuto(c);else if(st>2.5&&st<3.5)phM(c,p,8,1.);else if(st>4.5&&st<5.5)phM(c,p,2,.7);else if(st>5.5&&st<7.5)phM(c,p,3,1.);
   diffuseColor.rgb=c*(1.-uRain*.16);}`,emissive:'totalEmissiveRadiance+=gE;'});
 
 /* the same, laid on top of something flat: lines and patterns in a pavement */

@@ -42,9 +42,9 @@ function drawLeaderboard(){
    0 plain 1 floorboards 2 concrete 3 arcade carpet 4 panelling 5 plaster 6 glowing 7 wood 8 tiles 9 metal 10 arcade screen */
 /* the rooms with the light switched off (js/switches.js): sB is the one this bit of wall's in, if it's in one */
 const SW_GL='uniform float uOffN;uniform vec4 uOff[12];bool inB(vec4 b,vec3 q){return q.x>b.x&&q.x<b.y&&q.z>b.z&&q.z<b.w;}',SW_IN='vec4 sB=vec4(0.);float sD=0.;for(int i=0;i<12;i++){if(float(i)>=uOffN)break;if(inB(uOff[i],p+n*.03)){sB=uOff[i];sD=1.;break;}}',swU=()=>({uOffN:{value:0},uOff:{value:Array.from({length:12},()=>new THREE.Vector4())}});
-function roomMat(o){return new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,uniforms:{...swU(),uNight:FX.night,uTime:FX.time,uAmb:{value:new THREE.Color(o.amb)},uLC:{value:new THREE.Color(o.lamp)},uL:{value:o.lamps.map(l=>new THREE.Vector4(...l))}},
-  vertexShader:'attribute vec4 fA;varying vec3 vP,vN,vC;varying float vS,vK;void main(){vP=position;vN=normal;vC=color;vS=fA.z;vK=fA.w;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform float uNight,uTime;uniform vec3 uAmb,uLC;uniform vec4 uL[${o.lamps.length}];${SW_GL}varying vec3 vP,vN,vC;varying float vS,vK;${GLSL_NOISE}
+function roomMat(o){return new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,uniforms:{...PHOTO.u,...swU(),uNight:FX.night,uTime:FX.time,uAmb:{value:new THREE.Color(o.amb)},uLC:{value:new THREE.Color(o.lamp)},uL:{value:o.lamps.map(l=>new THREE.Vector4(...l))}},
+  vertexShader:PHOTO_RVS[0]+'attribute vec4 fA;varying vec3 vP,vN,vC;varying float vS,vK;void main(){vP=position;vN=normal;vC=color;vS=fA.z;vK=fA.w;'+PHOTO_RVS[1]+'gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`${PHOTO_GL}uniform float uNight,uTime;uniform vec3 uAmb,uLC;uniform vec4 uL[${o.lamps.length}];${SW_GL}varying vec3 vP,vN,vC;varying float vS,vK;${GLSL_NOISE}
   void main(){vec3 c=vC,p=vP,n=normalize(vN);if(!gl_FrontFacing)n=-n;float s=floor(vS+.5),glow=0.,sp=0.;vec2 fl=p.xz,wl=abs(n.x)>abs(n.z)?vec2(p.z,p.y):vec2(p.x,p.y);
    if(s==1.){float r=floor(p.x/.19),z=p.z+h21(vec2(r,3.))*4.,k=floor(z/1.9);c*=.78+.34*h21(vec2(r,k))+.16*vn(vec2(p.x*38.,p.z*2.2));float a=fwidth(p.x)/.19;vec2 e=abs(fract(vec2(p.x/.19,z/1.9))-.5);c*=1.-.55*max(smoothstep(.47-a,.5,e.x)*smoothstep(.8,.2,a),smoothstep(.497,.5,e.y));sp=.18;}
    else if(s==2.){c*=.80+.22*vn(fl*.9)+.14*vn(fl*5.)+.05*vn(fl*40.);c*=1.-.14*smoothstep(.55,.95,vn(fl*1.7+8.)*.7+vn(fl*6.)*.3);vec2 e=abs(fract(fl/3.4)-.5);c*=1.-.4*smoothstep(.494,.5,max(e.x,e.y));sp=.10;}
@@ -60,7 +60,7 @@ function roomMat(o){return new THREE.ShaderMaterial({vertexColors:true,side:THRE
    else if(s==9.){c*=.9+.12*vn(p.xy*3.+p.z);sp=.3;}
    else if(s==10.){glow=1.;vec2 q=vec2(fract(vK),fract(vS*0.));float g=floor(vK/10.);vec2 u=fl;u=wl*vec2(1.,1.);vec2 cell=floor(u*22.),f=fract(u*22.);float t=floor(uTime*3.+g*7.);vec3 bg=mix(vec3(.02,.03,.10),vec3(.05,.02,.10),fract(g*.37));
      float rowm=step(.55,h21(vec2(cell.x+floor(t*.5)*step(.5,fract(cell.y*.5)),cell.y+g*13.)))*step(.5,fract(cell.y*.5+.25));vec3 sc=clamp(abs(mod((cell.y*.13+g*.21)*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.);c=bg+sc*rowm*smoothstep(.5,.35,max(abs(f.x-.5),abs(f.y-.5)))*.9;c*=.85+.15*sin(p.y*420.);c+=vec3(.05,.07,.12);}
-   ${SW_IN}if(glow>.5){gl_FragColor=vec4(c*(1.-sD*.74),1.);return;}
+   ${PHOTO_ROOM}${SW_IN}if(glow>.5){gl_FragColor=vec4(c*(1.-sD*.74),1.);return;}
    vec3 L=uAmb*(.72+.28*n.y)*(1.-sD*mix(.12,.62,uNight));vec3 V=normalize(cameraPosition-(vec3(0.)));
    for(int i=0;i<${o.lamps.length};i++){vec3 d=uL[i].xyz-p;float r2=dot(d,d),r=sqrt(r2);float nl=clamp(dot(n,d/r)*.85+.15,0.,1.);if(sD>.5&&!inB(sB,uL[i].xyz))nl*=.10;L+=uLC*uL[i].w*nl/(1.+r2*.16);if(sp>0.&&n.y>.9){vec3 q=vec3(uL[i].x,0.,uL[i].z)-vec3(p.x,0.,p.z);L+=uLC*uL[i].w*sp*exp(-dot(q,q)*.9);}}
    /* daylight falling in through the two front windows */
@@ -397,7 +397,7 @@ function shellSolid(sh,[x0,x1,z0,z1]){const x=(x0+x1)/2,z=(z0+z1)/2;addRect(sh.x
 function roomLater(sh,must,fn){sh.room=soon({land:sh.al?'altanuur':THFIN[sh.name]?'tortanya':sh.x>56000?'yunhai':null,x:sh.x,z:sh.z,must},function*(){let L=fn();if(L&&L.next)L=yield*L;for(const q of L||[]){sh.rects.push(q);shellSolid(sh,q);}});}
 function makeShell(r){
   const st=STYLE[r.type],g=new THREE.Group();if(r.y===undefined)r.y=typeof groundH==='function'?groundH(r.x,r.z):0;g.position.set(r.x,r.y,r.z);g.rotation.y=Math.atan2(r.ox,r.oz);scene.add(g);
-  const ext=_extM[r.type]||(_extM[r.type]=worldFX(new THREE.MeshPhongMaterial({color:st.ext,vertexColors:true,specular:0x0c0c0c}),{key:'shellx',thaw:true,color:`if(vColor.g>.97){float u=vWP.x*.77+vWP.z*.64,a=fwidth(u);float f=smoothstep(.12,.03,a),b=abs(fract(u/.42)-.5);
+  const ext=_extM[r.type]||(_extM[r.type]=worldFX(new THREE.MeshPhongMaterial({color:st.ext,vertexColors:true,specular:0x0c0c0c}),{photo:'if(vColor.g>.97)phM(diffuseColor.rgb,phP(),2,.8);else phAuto(diffuseColor.rgb);',key:'shellx',thaw:true,color:`if(vColor.g>.97){float u=vWP.x*.77+vWP.z*.64,a=fwidth(u);float f=smoothstep(.12,.03,a),b=abs(fract(u/.42)-.5);
     diffuseColor.rgb*=(1.-.34*smoothstep(.44,.5,b)*f)*(.88+.10*h21(vec2(floor(u/.42),4.))+.14*vn(vec2(u*1.5,vWP.y*.5)));}else diffuseColor.rgb=vColor;`}));
   const e=new GB(),emb=r.type==='embassy',Wq=emb?new THREE.Color(st.ext):new THREE.Color(1,1,1),frame=new THREE.Color(.86,.85,.8),roofC=new THREE.Color(.32,.33,.34),plinth=new THREE.Color(.42,.41,.39);
   const hx=SW/2,hz=SD/2,T=.3,wx0=2.7,wx1=7.3,wy0=.85,wy1=3.05;

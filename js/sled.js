@@ -54,7 +54,7 @@ function slTrackY(T,x,z){const q=slNear(T,x,z);return q&&q.d<T.half+.35?q.y+slSu
 
 /* ================= building ================= */
 const SLW={ash:0xb98d58,ash2:0xa67a48,hide:0x5d4636,dark:0x3a2a1e,iron:0x33363c,rope:0x2f5f9a,rope2:0xc8b48c};
-const slLampM=new THREE.MeshBasicMaterial({color:0xffe2b0}),slWood=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'slwood',color:'diffuseColor.rgb*=.86+.26*vn(vec2(vWP.y*9.,(vWP.x+vWP.z)*31.));',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,.80,.50)*uNight*.42;'});
+const slLampM=new THREE.MeshBasicMaterial({color:0xffe2b0}),slWood=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{photo:'wood',photoL:1,key:'slwood',color:'diffuseColor.rgb*=.86+.26*vn(vec2(vWP.y*9.,(vWP.x+vWP.z)*31.));',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,.80,.50)*uNight*.42;'});
 /* a bent strip of wood through a run of points in its own upright plane */
 function slBar(g,L,w,h,c){for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],n=(p,q)=>{const dy=q[1]-p[1],dz=q[2]-p[2],l=Math.hypot(dy,dz)||1;return[-dz/l,dy/l];},P0=L[Math.max(0,i-2)],P3=L[Math.min(L.length-1,i+1)],na=n(P0,b),nb=n(a,P3),s=na[0]<0?-1:1,t=nb[0]<0?-1:1,A=[a[0],a[1]+na[0]*s*h,a[2]+na[1]*s*h],B=[b[0],b[1]+nb[0]*t*h,b[2]+nb[1]*t*h];
     const q=(p,x)=>[p[0]+x,p[1],p[2]],f=(p1,p2,p3,p4)=>{g.quad(p1,p2,p3,p4,c);g.quad(p4,p3,p2,p1,c);};f(q(A,-w),q(A,w),q(B,w),q(B,-w));f(q(a,-w),q(a,w),q(b,w),q(b,-w));f(q(a,w),q(b,w),q(B,w),q(A,w));f(q(a,-w),q(b,-w),q(B,-w),q(A,-w));}}

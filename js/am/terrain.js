@@ -385,7 +385,13 @@ const GROUND_COLOR=`if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),lengt
   c*=1.+((n3-.5)*.20*smoothstep(1.4,.3,px)+(n4-.5)*.26*smoothstep(.3,.05,px));
   c=mix(c,c*vec3(1.09,1.02,.82),smoothstep(.5,.8,vn(w*.006+20.))*.6);
   diffuseColor.rgb=c*(1.-uRain*.22);}`;
-const terrainMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'ground',uniforms:{uRk:ROCKT,uPd:PADT,uF:{value:fieldTex},...BORE,...GHOLE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG+GHOLE_FRAG,color:'if(inBore(vWP)||inHole(vWP))discard;\n'+GROUND_COLOR,emissive:CLIFF_LIT});
+/* the photographs over all of it (photo.js): grass, earth, and rock laid against the face where it's steep */
+const GROUND_PHOTO=`if(uPhK>.01){vec3 c=diffuseColor.rgb,N=normalize(vNW),n=pow(abs(N),vec3(4.));n/=n.x+n.y+n.z;float M=max(c.r,max(c.g,c.b)),m=min(c.r,min(c.g,c.b)),s=(M-m)/(M+.001);
+ float up=1.-N.y,st=smoothstep(.30,.52,up),rk=smoothstep(.10,.26,up),sn=smoothstep(.52,.62,m)*smoothstep(.22,.12,s),gn=smoothstep(-.01,.05,(c.g-c.r)/(M+.001)+.04)*(1.-sn);
+ if(st>.02){vec3 k=c;float h=gBp;phM(k,vPH.xy,4,1.-.45*sn);vec3 k2=c;phM(k2,vPH.zy,4,1.-.45*sn);c=mix(c,mix(k,k2,n.x/(n.x+n.z+1e-4)),st);gBp=(gBp-h)*st*.5;}
+ if(st<.98){float F=1.-st;if(sn>.02)phM(c,vPH.xz,1,F*sn*.45);if(gn*(1.-sn)>.02)phM(c,vPH.xz,6,F*gn);float e=(1.-gn)*(1.-sn);if(e>.02){phM(c,vPH.xz,5,F*e*(1.-rk));if(rk>.02)phM(c,vPH.xz,12,F*e*rk);}}
+ diffuseColor.rgb=c;}`;
+const terrainMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'ground',photo:GROUND_PHOTO,uniforms:{uRk:ROCKT,uPd:PADT,uF:{value:fieldTex},...BORE,...GHOLE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG+GHOLE_FRAG,color:'if(inBore(vWP)||inHole(vWP))discard;\n'+GROUND_COLOR,emissive:CLIFF_LIT});
 const TILES=new Map();
 /* how low the skirt round a square of ground hangs at corner k of an edge (m corners, from H[o], st apart). The square next door may be drawn twice as coarsely, and across a gully or
    a ledge its edge is a straight line where this one follows the hill: on a steep mountain that left holes of up to seventy metres with sky in them. So: below everything within 50 m along the edge,
@@ -501,25 +507,23 @@ function updateTerrain(cx,cz,ms){
 /* ---------- water: the sea follows the camera; rivers and tarns are ribbons and discs ---------- */
 /* how deep it is off Dalmalio (dmland.js fills it in): turquoise over the sand, out to deep blue. Red is the depth, 0 to 16 m */
 const DMSEA={value:new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1,THREE.RGBAFormat)};DMSEA.value.needsUpdate=true;
-const waterMat=worldFX(new THREE.MeshPhongMaterial({color:0x2b5570,specular:0x667788,shininess:90,transparent:true,opacity:.93}),{key:'water',uniforms:{uSky:skyU.hor,uDmD:DMSEA},frag:'uniform vec3 uSky;uniform sampler2D uDmD;',
-  color:`{vec2 w=vWP.xz;float px=length(fwidth(w)),a=vn(w*.22+uTime*.35)+vn(w*.5-uTime*.5)*.6+vn(w*1.6+uTime*.9)*.35;vec3 V=normalize(cameraPosition-vWP);float fr=pow(1.-clamp(V.y,0.,1.),3.);
-    diffuseColor.rgb=mix(vec3(.10,.24,.29)*(.8+.3*a*smoothstep(6.,.5,px)),uSky,.12+.62*fr);diffuseColor.rgb+=smoothstep(1.35,1.6,a)*smoothstep(3.,.4,px)*.10*(1.-uNight*.8);
-    if(vWP.x>30000.){float k=smoothstep(30000.,31600.,vWP.x),D=texture2D(uDmD,clamp((w-vec2(30000.,-22000.))/vec2(17000.,25500.),0.,1.)).r*16.;/* the chart stops at Dalmalio's edges: past them it's deep. The last of the chart was smeared out for ever, and the shallows in it made stripes you could see through, all the way to Yunhai */vec2 oC=max(vec2(30000.,-22000.)-w,w-vec2(46000.,3500.));D=mix(D,16.,smoothstep(-300.,0.,max(oC.x,oC.y)));float D2=D+(vn(w*.05)-.5)*min(D,3.)*.7;
-      vec3 c=mix(vec3(.27,.66,.62),vec3(.05,.44,.53),smoothstep(.3,3.2,D2));c=mix(c,vec3(.018,.21,.38),smoothstep(3.,11.,D2));c*=(.86+.20*a*smoothstep(6.,.5,px))*(1.-uNight*.80)*(1.-uRain*.35);c=mix(c,uSky,.05+.55*fr);
-      float gl=smoothstep(1.32,1.55,a)*smoothstep(3.,.4,px)*.16*(1.-uNight*.8),wv=sin(D*5.5-uTime*.9+vn(w*.06)*5.),fo=smoothstep(.62,.05,D+.16*wv+(vn(w*.7+uTime*.2)-.5)*.35)*smoothstep(2.4,.5,px)+.55*smoothstep(.86,1.,wv)*smoothstep(1.3,.5,D)*smoothstep(.35,.7,vn(w*.33))*smoothstep(2.,.4,px);
-      c+=gl;c=mix(c,vec3(.93,.95,.93)*(1.-uNight*.75),clamp(fo,0.,1.)*.8);diffuseColor.rgb=mix(diffuseColor.rgb,c,k);diffuseColor.a=mix(diffuseColor.a,mix(.42,.97,smoothstep(.0,3.4,D)),k);}}`,
-  /* the sun on it: broken up by the ripples. On a surface as flat as this one it was a big white patch that followed you about */
-  emissive:`{vec2 w=vWP.xz;float px=length(fwidth(w)),nr=smoothstep(1.2,.08,px),md=smoothstep(9.,.8,px),t=uTime;
-    vec2 g=(vec2(vn(w*.9+vec2(t*.6,t*.2)),vn(w*.9+vec2(31.7-t*.3,t*.55)))-.5)*.34*md+(vec2(vn(w*3.1+vec2(-t*.9,t*.5)),vn(w*3.1+vec2(17.3+t*.7,-t*.8)))-.5)*.42*nr;
-    normal=normalize((viewMatrix*vec4(-g.x,1.,-g.y,0.)).xyz);specularStrength*=.18+.26*smoothstep(.45,.75,vn(w*2.3-t*.4))*nr;}`});
+/* aWk: 0 still water, 1 a river (aR: metres across and along it), 3 the sea */
+const waterMat=waterFX(new THREE.MeshPhongMaterial({color:0xffffff}),{key:'water',uniforms:{uDmD:DMSEA},vert:'attribute vec2 aR;varying vec2 vR;',vertMain:'vR=aR;',frag:'uniform sampler2D uDmD;varying vec2 vR;',
+  how:`{float d=wtDepth(),b=.55+.9*uWw;vec2 w=vWP.xz;
+   if(vWk>2.5){vec3 sh=vec3(.17,.36,.33),dp=vec3(.030,.118,.150);float ap=2.6;
+    /* off Dalmalio there's a chart of its own (dmland.js), and the water's the colour people go there for. It stops at the edges: past them it's deep */
+    if(vWP.x>30000.){float k=smoothstep(30000.,31600.,vWP.x),D=texture2D(uDmD,clamp((w-vec2(30000.,-22000.))/vec2(17000.,25500.),0.,1.)).r*16.;vec2 oC=max(vec2(30000.,-22000.)-w,w-vec2(46000.,3500.));D=mix(D,16.,smoothstep(-300.,0.,max(oC.x,oC.y)));D+=(vn(w*.05)-.5)*min(D,3.)*.7;d=mix(d,min(d,D),k);if(d>39.)d=mix(d,D,k);sh=mix(sh,vec3(.27,.70,.64),k);dp=mix(dp,vec3(.012,.17,.31),k);ap=mix(ap,5.,k);}
+    wtLook(vWt,vec4(.15,.24,.20,.15)*b,sh,dp,ap,d,0.);}
+   else if(vWk>.5)wtLook(vec2(vR.x,vR.y-uTime*.9),vec4(0.,.035,.060,.060),vec3(.24,.27,.15),vec3(.050,.085,.062),1.5,d,0.);
+   else wtLook(vWt+uTime*vec2(.05,.03),vec4(0.,.045,.08,.075)*(.7+.6*uWw),vec3(.17,.24,.17),vec3(.028,.070,.075),1.9,d,0.);}`});
 /* out to where the camera stops: at twenty-two kilometres you could see the edge of it from the top of Altanuur, and a dark band of nothing past that */
-const seaMesh=new THREE.Mesh(new THREE.PlaneGeometry(120000,120000,4,4),waterMat);seaMesh.rotation.x=-Math.PI/2;seaMesh.position.y=0;scene.add(seaMesh);
+const seaMesh=new THREE.Mesh(seaGrid(),waterMat);seaMesh.frustumCulled=false;seaMesh.position.y=0;scene.add(seaMesh);
 for(const r of RIVERS){
-  const pos=[],idx=[];
-  for(let i=0;i<r.pts.length;i++){const a=r.pts[Math.max(0,i-1)],b=r.pts[Math.min(r.pts.length-1,i+1)];let dx=b[0]-a[0],dz=b[1]-a[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
+  const pos=[],idx=[],aR=[];let s=0;
+  for(let i=0;i<r.pts.length;i++){if(i)s+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);aR.push(-r.hw-7,s,r.hw+7,s);const a=r.pts[Math.max(0,i-1)],b=r.pts[Math.min(r.pts.length-1,i+1)];let dx=b[0]-a[0],dz=b[1]-a[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
     const p=r.pts[i],y=r.lev[i];pos.push(p[0]-dz*(r.hw+7),y,p[1]+dx*(r.hw+7),p[0]+dz*(r.hw+7),y,p[1]-dx*(r.hw+7));
     if(i)idx.push(2*i-2,2*i,2*i-1,2*i-1,2*i,2*i+1);   /* facing up */}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aR',new THREE.Float32BufferAttribute(aR,2));g.setAttribute('aWk',new THREE.Float32BufferAttribute(new Float32Array(pos.length/3).fill(1),1));g.setIndex(idx);g.computeVertexNormals();
   const m=new THREE.Mesh(g,waterMat);scene.add(m);}
 for(const l of TER.lakes){const s=new THREE.Shape(l.P.map(p=>new THREE.Vector2(p[0],-p[1])));const g=new THREE.ShapeGeometry(s);g.rotateX(-Math.PI/2);
   const m=new THREE.Mesh(g,waterMat);m.position.y=(l.lev??natH(l.cx,l.cz)-2);scene.add(m);}

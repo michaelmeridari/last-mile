@@ -141,7 +141,7 @@ const DMPATH=[[0,-190,0,-85,6.4],[0,-55,0,-55,31],[-28,-55,-122,-55,5],[28,-55,1
 const dmPathD=(x,z)=>{let d=99;for(const p of DMPATH){const dx=p[2]-p[0],dz=p[3]-p[1],l=dx*dx+dz*dz,t=l?clamp(((x-p[0])*dx+(z-p[1])*dz)/l,0,1):0,q=Math.hypot(x-p[0]-dx*t,z-p[1]-dz*t)-p[4];if(q<d)d=q;}return d;};
 dmSoon(function*(){const N=520,M=380,D=new Uint8Array(N*M*4);for(let j=0;j<M;j++){for(let i=0;i<N;i++){const x=i+.5-260,z=j+.5-190,k=(j*N+i)*4;D[k]=clamp(128-dmPathD(x,z)*16,0,255);D[k+1]=clamp(128-(118-z+Math.sin(x*.05)*2.4+Math.sin(x*.017+2)*3)*10,0,255);D[k+3]=255;}if(j%7===6)yield;}
   const T=new THREE.DataTexture(D,N,M,THREE.RGBAFormat);T.magFilter=T.minFilter=THREE.LinearFilter;T.needsUpdate=true;
-  const g=new THREE.PlaneGeometry(506,372,46,34);g.rotateX(-Math.PI/2);const mat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-30}),{key:'dmground',uniforms:Object.assign({uZn:{value:T}},DMU),
+  const g=new THREE.PlaneGeometry(506,372,46,34);g.rotateX(-Math.PI/2);const mat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-30}),{photo:'earth',key:'dmground',uniforms:Object.assign({uZn:{value:T}},DMU),
     frag:DM_GL+DM_GH+`uniform sampler2D uZn;
     vec3 dmFloor(vec2 p,float dist){vec4 q=texture2D(uZn,p/vec2(520.,380.)+.5);float d=(.50196-q.r)*15.94,sa=(q.g-.50196)*25.5,far=smoothstep(30.,140.,dist);
       float n1=vn(p*.33),n2=vn(p*2.3),n3=vn(p*11.);

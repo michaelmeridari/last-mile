@@ -49,7 +49,7 @@ const SPLIT={near:null};
     renderer.autoClear=false;renderer.shadowMap.autoUpdate=false;scene.background=null;renderer.clearDepth();scene.children=all.filter(o=>has.has(o)||both(o));camera.near=n;camera.updateProjectionMatrix();R.call(renderer,s,c);}
   finally{scene.children=all;scene.background=bg;camera.near=n;camera.updateProjectionMatrix();renderer.autoClear=ac;renderer.shadowMap.autoUpdate=sa;}};}
 /* whatever has something of its own to draw before the picture is: fn() */
-const beforeDraw=[];
+const beforeDraw=[()=>wtTick()];
 function renderFrame(night){for(const f of beforeDraw)f();
   warmTick();
   for(const m of winMats)m.color.setHex(0xffd98a).multiplyScalar(.42+.48*night);

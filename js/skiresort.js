@@ -73,7 +73,7 @@ function skLight(x,z){let l=0;for(const m of SKMASTS){const a=x-m.lx,b=z-m.lz,d2
 /* ---- the snow you ski on ----
    aK: how groomed (1), or ploughed for cars (-1), then the distance across the grooming, then floodlight */
 const SKFX={tr:{value:0}};
-const snowMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}),{key:'piste',uniforms:{...BORE},vert:'attribute vec3 aK;varying vec3 vK,vNW;',vertMain:'vK=aK;vNW=normal;transformed.y+=smoothstep(650.,2400.,distance((modelMatrix*vec4(position,1.)).xyz,cameraPosition))*5.;',frag:ALPINE+'varying vec3 vK;',
+const snowMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}),{photo:'phM(diffuseColor.rgb,vPH.xz,1,.5);',key:'piste',uniforms:{...BORE},vert:'attribute vec3 aK;varying vec3 vK,vNW;',vertMain:'vK=aK;vNW=normal;transformed.y+=smoothstep(650.,2400.,distance((modelMatrix*vec4(position,1.)).xyz,cameraPosition))*5.;',frag:ALPINE+'varying vec3 vK;',
   color:`{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));vec3 c=alpine(w,vWP.y,normalize(vNW),0.,0.,px);float n=vn(w*.35),g=smoothstep(.35,.62,vK.x+(n-.5)*.3);
    /* corduroy: the comb of the piste machine, in passes 4.6 m wide */
    float q=vK.y/.16,pass=vK.y/4.6,rib=.5+.5*sin(q*6.2832),fd=smoothstep(.10,.02,px),lane=smoothstep(.06,.0,abs(fract(pass)-.5)-.44)*smoothstep(.5,.06,px);
@@ -106,7 +106,7 @@ const SK_WOOD=0x6b4529,SK_WOOD2=0x523420,SK_PINE=0x9a6b3e,SK_RED=0x8a2a3a,SK_STE
 /* lamps are plain bright shapes whose colour follows the night; glows are soft round lights seen from anywhere */
 const skLampM=new THREE.MeshBasicMaterial({color:0xffe9c0}),skWinM=new THREE.MeshBasicMaterial({color:0xffcf86});winMats.push(skWinM);
 /* timber, steel and people under the floodlights: a little of that light on everything */
-const skFurn=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'skfurn',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,.84,.56)*uNight*.62;'});
+const skFurn=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{photo:'auto',key:'skfurn',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,.84,.56)*uNight*.62;'});
 const SKGLOW=[];              /* {x,y,z,r,c:[r,g,b]} */
 const skGlowMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{n:FX.night,px:{value:600},rain:FX.rain},vertexShader:'attribute vec4 aC;uniform float px,n;varying vec3 c;varying float a;void main(){c=aC.rgb;vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;float d=max(.4,-v.z);float s=px*aC.a/d;a=n*min(1.,s/2.2)*(1.-smoothstep(3500.,5200.,d))*smoothstep(1.2,5.,d);gl_PointSize=clamp(s,2.2,220.);}',
   fragmentShader:'uniform float rain;varying vec3 c;varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;float g=pow(max(0.,1.-d),2.6)*(.75+.5*rain)+smoothstep(.16,.05,d)*.8;if(g*a<.004)discard;gl_FragColor=vec4(c*g*a,1.);}'});

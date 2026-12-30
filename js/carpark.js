@@ -59,7 +59,7 @@ void main(){vec3 c=vC,p=vP,n=normalize(vN);if(!gl_FrontFacing)n=-n;float s=floor
  vec3 o=c*L;o+=c*vec3(1.,.93,.8)*min(beam(vWP),.8)*mix(3.2,.55,uNight)*(abs(n.y)>.6?.8:.5);
  o=mix(o,1.-exp(-o*1.25),smoothstep(.45,1.1,max(o.r,max(o.g,o.b))));gl_FragColor=vec4(o,1.);}`}));
 /* the walls and floor of the ramp are out of doors, with lamps every seven metres of their own after dark */
-let _cpkR=null;const cpkRampMat=()=>{if(_cpkR)return _cpkR;const B=CPK.B,f=v=>v.toFixed(3);return _cpkR=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'cpkramp',
+let _cpkR=null;const cpkRampMat=()=>{if(_cpkR)return _cpkR;const B=CPK.B,f=v=>v.toFixed(3);return _cpkR=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{photo:'concrete',key:'cpkramp',
   color:'diffuseColor.rgb*=.88+.14*vn(vWP.xz*.9+vWP.y*2.)+.08*vn(vWP.xz*6.);',emissive:`{float u=dot(vWP.xz-vec2(${f(B.x)},${f(B.z)}),vec2(${f(B.rx)},${f(B.rz)})),v=dot(vWP.xz-vec2(${f(B.x)},${f(B.z)}),vec2(${f(B.ox)},${f(B.oz)})),q=mod(v+24.,7.)-3.5;if(v<4.5&&v>-23.&&u>-20.05&&u<-14.75)totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.90,.70)*uNight*(.16+.75*exp(-q*q*.22))*smoothstep(4.5,1.,v);}`});};
 
 /* ================= putting it up ================= */

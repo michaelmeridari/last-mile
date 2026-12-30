@@ -68,8 +68,8 @@ const HM={cur:null,lv:0,st:0,car:-1,bal:false,y:0,wx:0,wz:0,spot:null,dn:0,mask:
 const LIFTS=[0,1].map(i=>({i,cx:i?1.6:-1.6,n:0,f:0,t:0,el:999,g:null,dig:''}));
 const LIFT={shut:1.3,open:1.2,z0:-8.3,zd:-6.2,hw:.6},TOWER_FLOORS=24,floorY=k=>k?4.4+(k-1)*3.4:0;
 /* light for the rooms, the same recipe as the shops' (js/buildings.js) but told where the windows are. Style 11 is painted wall, in the owner's colour; 12 is marble */
-const HROOM_VS='attribute vec4 fA;varying vec3 vP,vN,vC;varying float vS;void main(){vP=position;vN=normal;vC=color;vS=fA.z;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-const HROOM_FS=()=>`uniform float uNight,uRain,uCh;uniform vec3 uAmb,uLC,uWall;uniform vec4 uL[10],uW[8];${SW_GL}varying vec3 vP,vN,vC;varying float vS;${GLSL_NOISE}
+const HROOM_VS=PHOTO_RVS[0]+'attribute vec4 fA;varying vec3 vP,vN,vC;varying float vS;void main(){vP=position;vN=normal;vC=color;vS=fA.z;'+PHOTO_RVS[1]+'gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+const HROOM_FS=()=>`${PHOTO_GL}uniform float uNight,uRain,uCh;uniform vec3 uAmb,uLC,uWall;uniform vec4 uL[10],uW[8];${SW_GL}varying vec3 vP,vN,vC;varying float vS;${GLSL_NOISE}
   void main(){vec3 c=vC,p=vP,n=normalize(vN);if(!gl_FrontFacing)n=-n;float s=floor(vS+.5),glow=0.,sp=0.;vec2 fl=p.xz,wl=abs(n.y)>.7?p.xz:abs(n.x)>abs(n.z)?vec2(p.z,p.y):vec2(p.x,p.y);
    if(s==1.){float r=floor(p.x/.17),z=p.z+h21(vec2(r,3.))*4.,k=floor(z/1.7);c*=.78+.34*h21(vec2(r,k))+.16*vn(vec2(p.x*38.,p.z*2.2));float a=fwidth(p.x)/.17;vec2 e=abs(fract(vec2(p.x/.17,z/1.7))-.5);c*=1.-.55*max(smoothstep(.47-a,.5,e.x)*smoothstep(.8,.2,a),smoothstep(.497,.5,e.y));sp=.18;}
    else if(s==2.){vec2 q=fl/.62,i=floor(q);c*=.86+.16*h21(i)+.12*vn(fl*6.);vec2 a=fwidth(q),e=abs(fract(q)-.5);c*=1.-.35*max(smoothstep(.47-a.x,.5,e.x),smoothstep(.47-a.y,.5,e.y));sp=.14;}
@@ -85,7 +85,7 @@ const HROOM_FS=()=>`uniform float uNight,uRain,uCh;uniform vec3 uAmb,uLC,uWall;u
    else if(s==11.){c=uWall*(.97+.05*vn(wl*1.4)+.03*vn(wl*14.));}
    else if(s==13.){float y=p.y/.235,k=floor(y),f=fract(y);c*=(.50+.62*sin(f*3.1416))*(.86+.20*h21(vec2(k,abs(n.x)>.5?5.:9.)))*(.90+.18*vn(vec2(wl.x*2.2+k*7.,p.y*30.)));}   /* round logs, one on another */
    else if(s==12.){vec2 q=(n.y>.5?fl:wl)/1.1,i=floor(q),e=abs(fract(q)-.5),a=fwidth(q);float v=vn(q*2.3+vn(q*5.)*1.7);c*=.90+.10*h21(i)-.09*smoothstep(.035,.0,abs(v-.5));c*=1.-.25*max(smoothstep(.485-a.x,.5,e.x),smoothstep(.485-a.y,.5,e.y));sp=.45;}
-   ${SW_IN}if(glow>.5){gl_FragColor=vec4(c*(1.-sD*.74),1.);return;}
+   ${PHOTO_ROOM}${SW_IN}if(glow>.5){gl_FragColor=vec4(c*(1.-sD*.74),1.);return;}
    float day=(1.-uNight)*(1.-uRain*.35);vec3 L=uAmb*(.74+.26*n.y)*(.92+.32*day);L*=1.-sD*mix(.12,.62,uNight);
    for(int i=0;i<10;i++){if(uL[i].w<=0.)break;vec3 d=uL[i].xyz-p;float r2=dot(d,d);float nl=clamp(dot(n,d/sqrt(r2))*.8+.2,0.,1.);float k=uL[i].w*mix(.58,1.2,uNight);if(sD>.5&&!inB(sB,uL[i].xyz))k*=.10;L+=uLC*k*nl/(1.+r2*.26);if(sp>0.&&n.y>.9){vec2 q=uL[i].xz-p.xz;L+=uLC*k*sp*exp(-dot(q,q)*1.1);}}
    /* daylight from each window, and a warm patch on the floor in front of it */
@@ -93,7 +93,7 @@ const HROOM_FS=()=>`uniform float uNight,uRain,uCh;uniform vec3 uAmb,uLC,uWall;u
    float ao=.80+.20*smoothstep(0.,.8,p.y+.2);ao*=mix(.82,1.,smoothstep(0.,.6,uCh-p.y+(n.y<-.7?9.:0.)));if(p.y<.35&&n.y<.5)ao*=.70+.30*smoothstep(0.,.35,p.y);
    vec3 o=c*L*ao;o=mix(o,1.-exp(-o*1.25),smoothstep(.45,1.1,max(o.r,max(o.g,o.b))));gl_FragColor=vec4(o,1.);}`;
 function homeMat(o){const v4=(l,n)=>Array.from({length:n},(_,i)=>new THREE.Vector4(...(l[i]||[0,0,0,0])));
-  return new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,vertexShader:HROOM_VS,fragmentShader:HROOM_FS(),uniforms:{...swU(),uNight:FX.night,uRain:FX.rain,uCh:{value:o.ch},uAmb:{value:new THREE.Color(o.amb||0x6a6054)},uLC:{value:new THREE.Color(o.lamp||0xffdcae)},uWall:o.wall||{value:new THREE.Color(0xe9e3d4)},uL:{value:v4(o.lamps,10)},uW:{value:v4(o.win||[],8)}}});}
+  return new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,vertexShader:HROOM_VS,fragmentShader:HROOM_FS(),uniforms:{...PHOTO.u,...swU(),uNight:FX.night,uRain:FX.rain,uCh:{value:o.ch},uAmb:{value:new THREE.Color(o.amb||0x6a6054)},uLC:{value:new THREE.Color(o.lamp||0xffdcae)},uWall:o.wall||{value:new THREE.Color(0xe9e3d4)},uL:{value:v4(o.lamps,10)},uW:{value:v4(o.win||[],8)}}});}
 
 /* the tiles behind a worktop, cut round any window in that wall (b.lw: the walls of the level it's on): [from, to, bottom, top] in the kitchen's own metres */
 function hTiles(b,x0,x1){const[X,Z,c,s]=b.pl||[0,0,1,0],H=[];for(const w of b.lw||[]){const al=w.ax==='x'?Math.abs(c):Math.abs(s),off=(w.ax==='x'?Z:X)-w.at;if(al<.9||Math.abs(off)>.4)continue;const o=w.ax==='x'?X:Z,d=w.ax==='x'?c:-s;

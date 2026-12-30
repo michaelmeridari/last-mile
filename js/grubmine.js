@@ -8,7 +8,7 @@
 const GRO={G:null,near:null,wheel:null,bell:null,ring:0,spin:0,glow:null,smoke:null,n:{},t:0};
 const grGlowM=new THREE.MeshBasicMaterial({vertexColors:true});
 /* trodden snow: soft at the edges, gritty in the middle */
-const grPathM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-20}),{key:'grpath',vert:'attribute float ae;varying float vE;',vertMain:'vE=ae;',frag:'varying float vE;',
+const grPathM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-20}),{photo:'earth',key:'grpath',vert:'attribute float ae;varying float vE;',vertMain:'vE=ae;',frag:'varying float vE;',
   color:`{vec2 p=vWP.xz;float n=vn(p*.8)*.55+vn(p*2.7+4.)*.45;float e=smoothstep(.12,.75,vE+(n-.5)*.7);diffuseColor.a*=e*.92;diffuseColor.rgb*=.78+.42*vn(p*5.)*vn(p*1.3+7.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.70,.77),smoothstep(.50,.72,vn(p*.55+20.)*.7+vn(p*3.)*.3));}`});
 const _grM=new THREE.Matrix4();
 function grubMine(){return GR.M&&GR.engine;}

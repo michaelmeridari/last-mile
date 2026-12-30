@@ -25,7 +25,7 @@ function makeMall(r){
   const C=h=>new THREE.Color(h),stone=C(0xb3ab9c),stone2=C(0x857e73),brick=C(1,1,1).setRGB(1,1,1),frame=C(0x1f4a44),slate=C(0x55534f),brass=0xb08a4a,G=0x1f4a44;
   /* ---- outside ---- */
   /* cast concrete, in tall panels, with fifty years of rain down it */
-  const ext=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,vertexColors:true,specular:0x0c0c0c}),{key:'mallx',vert:'varying vec3 vLP,vLN;',vertMain:'vLP=position;vLN=normal;',frag:'varying vec3 vLP,vLN;',color:`{vec3 ln=abs(vLN);vec2 w=ln.y>.7?vLP.xz:ln.x>ln.z?vec2(vLP.z,vLP.y):vec2(vLP.x,vLP.y);
+  const ext=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,vertexColors:true,specular:0x0c0c0c}),{photo:'concrete',key:'mallx',vert:'varying vec3 vLP,vLN;',vertMain:'vLP=position;vLN=normal;',frag:'varying vec3 vLP,vLN;',color:`{vec3 ln=abs(vLN);vec2 w=ln.y>.7?vLP.xz:ln.x>ln.z?vec2(vLP.z,vLP.y):vec2(vLP.x,vLP.y);
     if(vColor.g>.97){vec2 u=w/vec2(1.6,2.8),a=fwidth(u),e=abs(fract(u)-.5);float f=smoothstep(.5,.1,max(a.x,a.y)),st=vn(vec2(w.x*2.1,w.y*.12));diffuseColor.rgb=vec3(.68,.645,.58)*(.93+.12*h21(floor(u)))*(.94+.10*vn(w*6.)*smoothstep(.2,.05,a.x))*(1.-.36*smoothstep(.45,.92,st))*(1.-.40*f*max(smoothstep(.488-a.x,.494,e.x),smoothstep(.491-a.y,.496,e.y)));}
     else diffuseColor.rgb=vColor*(.92+.12*vn(w*2.));}`});
   const e=new GB(),T=.32,H=5.6;

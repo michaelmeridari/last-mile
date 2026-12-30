@@ -3,7 +3,7 @@
    guard rails on the drop side, tunnels, the avalanche gallery, viaducts, snow poles, signs, frozen lakes and falling snow.
    All built a terrain tile at a time, apart from the few big things. */
 const NVR_AT=new Map(),nvPut=(M,x,z,v)=>{const k=Math.floor(x/TILE)+','+Math.floor(z/TILE);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
-const stoneMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,side:THREE.DoubleSide,vertexColors:true}),{key:'alpstone',frag:'',color:`{vec3 gn=abs(normalize(cross(dFdx(vWP),dFdy(vWP))+vec3(1e-9)));vec2 p=vec2(vWP.x*.72+vWP.z*.69,vWP.y),a=fwidth(p);if(gn.y<.7&&diffuseColor.r<.6){float row=floor(p.y/.21),w=.40;p.x+=h21(vec2(row,3.))*4.;vec2 q=vec2(p.x/w,p.y/.21),e=abs(fract(q)-.5);float f=smoothstep(.4,.08,max(a.x,a.y));
+const stoneMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,side:THREE.DoubleSide,vertexColors:true}),{photo:'stone',key:'alpstone',frag:'',color:`{vec3 gn=abs(normalize(cross(dFdx(vWP),dFdy(vWP))+vec3(1e-9)));vec2 p=vec2(vWP.x*.72+vWP.z*.69,vWP.y),a=fwidth(p);if(gn.y<.7&&diffuseColor.r<.6){float row=floor(p.y/.21),w=.40;p.x+=h21(vec2(row,3.))*4.;vec2 q=vec2(p.x/w,p.y/.21),e=abs(fract(q)-.5);float f=smoothstep(.4,.08,max(a.x,a.y));
    diffuseColor.rgb*=(.84+.24*vn(vWP.xz*.4+vWP.y))*(1.+f*((h21(floor(q))-.5)*.42-.45*smoothstep(.42,.5,max(e.x,e.y))));}else diffuseColor.rgb*=.93+.1*vn(vWP.xz*1.7);}`});
 /* something big that's always there, drawn when it's near enough (cullRoads in net.js) */
 function nvBig(m){m.geometry.computeBoundingSphere();m.updateMatrix();m.matrixAutoUpdate=false;scene.add(m);ROADMESHES.push(m);_rcx=1e9;return m;}
@@ -211,7 +211,7 @@ let GALLERY=null;nvLater(function*(){let best=null;for(const r of NVROADS){if(r.
   const m=new THREE.Mesh(g.build(),stoneMat);m.castShadow=m.receiveShadow=true;nvBig(m);GALLERY=best;});
 
 /* ---- 9. walk-in buildings get a snowy roof like their neighbours ---- */
-nvLater(function*(){const RM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'nvroof',thaw:true});   /* its own, not furnMat: that's on the furniture too, and this goes green in summer */
+nvLater(function*(){const RM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{photo:'auto',key:'nvroof',thaw:true});   /* its own, not furnMat: that's on the furniture too, and this goes green in summer */
  if(typeof SHELLS!=='undefined')for(const sh of SHELLS){if(sh.z>=NV_Z||landOf(sh.x,sh.z)!=='norvale'||sh.type==='stationery'||sh.type==='hospital'||sh.type==='mall'||sh.type==='stnhall'||sh.type==='pizza'||sh.type==='townhall'||sh.nvs)continue;yield;const g=new GB(),w=10.4,z0=-8.2,z1=9.4,y=4.45,rise=4.1,T=.45,sn=SNOWC,bm=0x4a3020;
   for(const s of[-1,1]){const q=(a,b,c,d,col)=>s>0?g.quad(a,b,c,d,col):g.quad(b,a,d,c,col);q([s*w,y,z1],[s*w,y,z0],[0,y+rise,z0],[0,y+rise,z1],bm);q([0,y+rise-.15,z1],[0,y+rise-.15,z0],[s*w,y-.15,z0],[s*w,y-.15,z1],bm);q([s*(w-.25),y+T,z1-.1],[s*(w-.25),y+T,z0+.1],[0,y+rise+T,z0+.1],[0,y+rise+T,z1-.1],sn);q([s*w,y+.02,z1],[s*w,y+.02,z0],[s*(w-.25),y+T,z0+.1],[s*(w-.25),y+T,z1-.1],sn);
     for(const[z,k]of[[z1,1],[z0,-1]]){const f=(a,b,c,d,col)=>s*k>0?g.quad(a,b,c,d,col):g.quad(b,a,d,c,col);f([s*w,y-.15,z],[s*w,y+.05,z],[0,y+rise+.05,z],[0,y+rise-.15,z],0x7a5230);f([s*w,y+.05,z],[s*(w-.25),y+T,z-k*.1],[0,y+rise+T,z-k*.1],[0,y+rise+.05,z],sn);}}

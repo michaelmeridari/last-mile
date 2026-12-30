@@ -7,7 +7,7 @@
      aldWin(p,x,w,y0,ys,D,o)  what goes in one: glass, and stone tracery in front of it
      cthBuild()  near by; cthFar()  the skyline
    Its own space: z out of the west doors towards Cathedral Road, y 0 the grass. */
-function aldStone(key,flood,o){o=o||{};return worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0b0b0b,shininess:16,...(o.mat||{})}),{key:'ald'+key,thaw:false,vert:'attribute vec4 fA;varying vec2 vS,vR;varying vec3 vLP,vLN;',vertMain:'vS=vec2(fA.x,fA.z);vR=vec2(fA.y,fA.w);vLP=position;vLN=normal;',frag:'varying vec2 vS,vR;varying vec3 vLP,vLN;',
+function aldStone(key,flood,o){o=o||{};return worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0b0b0b,shininess:16,...(o.mat||{})}),{photo:'stone',key:'ald'+key,thaw:false,vert:'attribute vec4 fA;varying vec2 vS,vR;varying vec3 vLP,vLN;',vertMain:'vS=vec2(fA.x,fA.z);vR=vec2(fA.y,fA.w);vLP=position;vLN=normal;',frag:'varying vec2 vS,vR;varying vec3 vLP,vLN;',
   color:`float aS=floor(vS.y+.5),aG=0.;vec3 aN=normalize(vLN);{vec3 c=diffuseColor.rgb;vec2 t=normalize(vec2(aN.z,-aN.x)+1e-5);vec2 w=abs(aN.y)>.75?vLP.xz:vR.y>.5?vec2(vR.x,vLP.y):aS<.5?vec2((vLP.x+vLP.z)*.8,vLP.y):vec2(dot(vLP.xz,t),vLP.y);
    if(aS<3.){float big=vn(w*.23+vLP.z*.1),mid=vn(w*1.7),st=vn(vec2(w.x*2.6,w.y*.16+9.));
      if(aS==2.||aS==1.){vec2 z=aS==2.?vec2(.92,.40):vec2(.52,.27),q=w/z;q.x+=.5*mod(floor(q.y),2.)+(aS==1.?.35*h21(vec2(floor(q.y),3.)):0.);vec2 a=fwidth(q),e=abs(fract(q)-.5);float f=smoothstep(.95,.22,max(a.x,a.y)),h=h21(floor(q)),h2=h21(floor(q)+41.);

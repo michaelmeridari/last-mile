@@ -11,7 +11,7 @@ const myBay=()=>((P.room||1)-1)%4;
 const bikeLoaded=()=>!!P.job&&P.job.at==='bike';
 
 /* ---- what they look like: [width, builder] standing on y=0, about 40 cm across ---- */
-const cargoMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x222222,shininess:25,side:THREE.DoubleSide}),{key:'cargo'});
+const cargoMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x222222,shininess:25,side:THREE.DoubleSide}),{photo:'auto',photoL:1,key:'cargo'});
 const _kg=new Map();
 function cargoShape(name){let s=_kg.get(name);if(s)return s;const n=name.toLowerCase(),p=new GB();let w=.44;
   const box=(x0,y0,z0,x1,y1,z1,c)=>p.box(x0,y0,z0,x1,y1,z1,c,true),carton=(x,y,z,W,H,D,c)=>{box(x-W/2,y,z-D/2,x+W/2,y+H,z+D/2,c);box(x-.025,y-.001,z-D/2-.002,x+.025,y+H+.002,z+D/2+.002,0xd8b888);box(x+W*.08,y+H*.3,z+D/2,x+W*.38,y+H*.65,z+D/2+.004,0xf0ece2);box(x-W*.38,y+H*.3,z-D/2-.004,x-W*.08,y+H*.65,z-D/2,0xf0ece2);};

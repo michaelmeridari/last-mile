@@ -82,7 +82,7 @@ const aboard=()=>P.foot?AB.foot:AB.bike;
 /* ---- building the boats ---- */
 const ORG_=0xe8812a,furnDark=new THREE.MeshLambertMaterial({color:0x24282d});
 const boatGlass=new THREE.MeshPhongMaterial({color:0x5a7a8c,specular:0x88aabb,shininess:80,emissive:0xffc878,emissiveIntensity:0,transparent:true,opacity:.26,depthWrite:false}),boatLamp=new THREE.MeshBasicMaterial({color:0xfff0d0,vertexColors:true});
-const boatPaint=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x222222,shininess:30}),{key:'boat',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.88,.66)*uNight*.38*step(2.5,vWP.y)*smoothstep(8.2,6.,vWP.y)+diffuseColor.rgb*vec3(1.,.86,.64)*uNight*.17*smoothstep(7.5,7.8,vWP.y)*smoothstep(16.,11.,vWP.y);'});
+const boatPaint=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x222222,shininess:30}),{photo:'auto',photoL:1,key:'boat',emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.88,.66)*uNight*.38*step(2.5,vWP.y)*smoothstep(8.2,6.,vWP.y)+diffuseColor.rgb*vec3(1.,.86,.64)*uNight*.17*smoothstep(7.5,7.8,vWP.y)*smoothstep(16.,11.,vWP.y);'});
 const boatG=(()=>{
   const p=new GB(),NAVY=0x213f5e,RED=0x7c2f2a,CREAM=0xefe8d6,ORG=0xe8812a,DECK=0x4d5a55,GREY=0x8b9196,DARK=0x24282d;
   /* hull: station by station, waterline tucked in, a cream line along the top */
@@ -172,7 +172,7 @@ const boatInG=(()=>{const p=new GB(),WOOD=0x9a6a40,RED=0xa83a32,NAVY=0x2b4a68,CR
   /* benches on the sun deck */
   for(const s of[-1,1])for(const z of[-6.6,6]){if(z>0&&s>0)continue;p.cbox(s*5,D2+.45,z,2.8,.08,.5,WOOD);for(const o of[-1.1,1.1])p.cbox(s*5+o,D2+.22,z,.1,.44,.4,0x8b9196);solid(2,s*5,z,1.4,.25);for(const o of[-.75,.75])FERSITS.push([s*5+o,D2+.015,z,z>0?Math.PI:0]);}
   return p.build();})();
-const boatInMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x111111}),{key:'boatin',beam:false,emissive:'totalEmissiveRadiance+=diffuseColor.rgb*(.10+uNight*.62)*vec3(1.,.86,.62);'});
+const boatInMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x111111}),{photo:'auto',photoL:1,key:'boatin',beam:false,emissive:'totalEmissiveRadiance+=diffuseColor.rgb*(.10+uNight*.62)*vec3(1.,.86,.62);'});
 const boatLampG=(()=>{const p=new GB(),c=new THREE.Color(1,1,1);for(const x of[-4.5,0,4.5])for(const z of[-8,0,8])p.cbox(x,7.26,z,1.4,.08,.3,c,true);for(const s of[-1,1])for(const e of[-1,1])p.cbox(s*5.2,6.3,e*30.9,.5,.2,.5,c,true);p.cbox(0,18.1,0,.25,.25,.25,c);for(const[x,y,z,w,h,d]of BOAT_LAMPS)p.cbox(x,y,z,w,h,d,c,true);
   for(const s of[-1,1])for(const z of[-5,4])p.cbox(s*(7.1-.145),QUAY_H+1.54,z,.02,.46,.32,new THREE.Color(.95,.66,.34));return p.build();})();
 const shipSignG=SHIP_SIGNS.build(),shipSignMat=new THREE.MeshBasicMaterial({color:0xe6e0d4,map:canTex(1024,1024,(c,w,h)=>{SHIP_SIGNS.rows.forEach((t,k)=>{const y=k*128;c.fillStyle=k===6?'#1f6b45':'#213f5e';c.fillRect(0,y,w,128);c.strokeStyle='#f3e6c8';c.lineWidth=5;c.strokeRect(9,y+9,w-18,110);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#f3e6c8';c.font=(k===2?'italic ':'')+'800 74px Rubik, sans-serif';c.fillText(t,w/2,y+68);});})});
@@ -206,7 +206,7 @@ for(const b of BOATS){const g=b.g;
   scene.add(g);}
 
 /* ---- the quays: slab, bollards, railings, kiosk, lamps, a gate and a live departures board ---- */
-const quayMat=worldFX(new THREE.MeshPhongMaterial({color:0x7d7a72,specular:0x0a0a0a}),{key:'quay',color:`{vec2 q=vWP.xz/vec2(3.2,3.2);float a=max(fwidth(q.x),fwidth(q.y));vec2 e=abs(fract(q)-.5);
+const quayMat=worldFX(new THREE.MeshPhongMaterial({color:0x7d7a72,specular:0x0a0a0a}),{photo:'concrete',key:'quay',color:`{vec2 q=vWP.xz/vec2(3.2,3.2);float a=max(fwidth(q.x),fwidth(q.y));vec2 e=abs(fract(q)-.5);
   diffuseColor.rgb*=(.90+.14*h21(floor(q)))*(.88+.12*vn(vWP.xz*.7)+.10*vn(vWP.xz*6.)*smoothstep(.3,.0,a))*(1.-.35*smoothstep(.485-a,.5,max(e.x,e.y))*smoothstep(.5,.06,a))*(1.-uRain*.3);diffuseColor.rgb*=mix(1.,.55,smoothstep(1.6,.2,vWP.y));}`}),GATES=[],BOARDS=[];
 /* words and arrows on the quay: two lanes to queue in on the left as you face the sea, two for coming off on the right */
 const quayWordMat=worldFX(new THREE.MeshLambertMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-20,map:canTex(1024,256,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#e9e6da';c.textAlign='center';c.textBaseline='middle';c.font='900 150px Rubik, sans-serif';['1','2'].forEach((t,k)=>c.fillText(t,128+k*256,136));

@@ -57,11 +57,8 @@ TILE_HOOKS.push({build(ti,tj){const L=TTBARR.get(ti+','+tj);if(!L)return null;co
   for(const q of L)ttRope(g,[at(q,q.k-1),at(q,q.k)]);const m=new THREE.Mesh(g.build(),furnMat);m.userData.own=true;m.castShadow=GFX.q>=2;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.flora=true;return G;}});
 
 /* ---- 4. water. aW: [across -1 to 1, metres along, how white] ---- */
-const TTWM=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x889988,shininess:80,transparent:true,opacity:.95,side:THREE.DoubleSide}),{key:'ttwater',uniforms:{uSky:skyU.hor},vert:'attribute vec3 aW;varying vec3 vW;',vertMain:'vW=aW;',frag:'uniform vec3 uSky;varying vec3 vW;',
-  color:`{vec2 w=vWP.xz;float px=length(fwidth(w)),nr=smoothstep(3.,.4,px),sp=.6+2.4*vW.z,s=vW.y-uTime*(1.1+vW.z*3.5),u=vW.x*9.;float a=vn(vec2(u*.7+vn(vec2(s*.05,3.))*3.,s*.22))+.6*vn(vec2(u*1.7,s*.6+4.))+.35*vn(w*2.1+uTime*.6);
-    vec3 V=normalize(cameraPosition-vWP);float fr=pow(1.-clamp(abs(V.y),0.,1.),3.);vec3 c=mix(vec3(.12,.17,.09),vec3(.20,.23,.12),a*.5);c=mix(c,uSky,.10+.55*fr);c*=(.88+.16*a*nr);
-    float ed=smoothstep(.72,1.,abs(vW.x))*.35,fo=smoothstep(1.32-vW.z*.95-ed,1.58-vW.z*.75-ed,a+(vn(w*3.1-uTime*.4)-.5)*.35*nr);c=mix(c,vec3(.93,.95,.92)*(1.-uNight*.80),clamp(fo,0.,1.)*(.55+.4*vW.z)*mix(.5,1.,nr));
-    diffuseColor.rgb=c*(1.-uNight*.35);diffuseColor.a=mix(.90,.98,vW.z);}`});
+const TTWM=waterFX(new THREE.MeshPhongMaterial({color:0xffffff,side:THREE.DoubleSide}),{key:'ttwater',vert:'attribute vec3 aW;varying vec3 vW;',vertMain:'vW=aW;',frag:'varying vec3 vW;',
+  how:`{float f=vW.z;wtLook(vec2(vW.x*9.,vW.y-uTime*(1.1+f*3.5)),vec4(0.,.06+.16*f,.13+.14*f,.12),vec3(.24,.23,.11),vec3(.070,.088,.040),1.1,wtDepth(),smoothstep(.02,.9,f)*.85);}`});
 function ttWaterMesh(pos,aw,idx,x,z,far){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aW',new THREE.Float32BufferAttribute(aw,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,TTWM);m.position.set(x,0,z);m.renderOrder=1;return ttStat(m,x,z,far);}
 ttLater(function*(){
   const rib=(P,ex,foam)=>{const CH=30;for(let i0=0;i0<P.length-1;i0+=CH){const i1=Math.min(P.length-1,i0+CH),c=P[(i0+i1)>>1],pos=[],aw=[],idx=[];
@@ -87,7 +84,7 @@ function ttSpray(n,x,y,z,sx,sz,h,size,op){const t=canTex(64,64,(g)=>{const q=g.c
 function ttSprayTick(q,dt,far){const d=Math.hypot(q.x-bodyX(),q.z-bodyZ());q.m.visible=d<far;if(!q.m.visible)return;q.m.material.color.setScalar(lerp(.95,.16,FX.night.value));q.m.material.opacity=q.op*(.75+.25*Math.sin(FX.time.value*.6));
   for(let i=0;i<q.S.length;i++){const s=q.S[i];s[0]+=dt*.10*s[3];if(s[0]>1)s[0]-=1;const t=s[0];q.p[i*3]=s[1]*q.sx*(.35+.9*t);q.p[i*3+1]=q.h*t*(1.6-.6*t);q.p[i*3+2]=s[2]*q.sz*(.35+.9*t)+t*q.sz*.5;}q.m.geometry.attributes.position.needsUpdate=true;}
 /* a block of banded rock with lumps in it, as a mesh: laid where the ground alone can't make an edge */
-const TTROCKM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1,side:THREE.DoubleSide,flatShading:true}),{key:'ttrock',color:'{float b=vn(vec2(vWP.y*.55+vn(vWP.xz*.12)*3.,2.)),d=vn(vec2(vWP.x*1.3+vWP.z,vWP.y*2.));diffuseColor.rgb*=(.62+.55*b)*(.8+.4*d);}'});
+const TTROCKM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1,side:THREE.DoubleSide,flatShading:true}),{photo:'cliff',key:'ttrock',color:'{float b=vn(vec2(vWP.y*.55+vn(vWP.xz*.12)*3.,2.)),d=vn(vec2(vWP.x*1.3+vWP.z,vWP.y*2.));diffuseColor.rgb*=(.62+.55*b)*(.8+.4*d);}'});
 function ttSlab(g,x0,x1,y0,y1,z0,z1,col,seed,nx,ny,nz){const b=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0,nx||10,ny||3,nz||5),P=b.attributes.position,C=new THREE.Color(col);for(let i=0;i<P.count;i++){const x=P.getX(i)+(x0+x1)/2,y=P.getY(i)+(y0+y1)/2,z=P.getZ(i)+(z0+z1)/2,u=(x-x0)/(x1-x0)*2-1,k=1-.35*u*u;P.setXYZ(i,x+1.3*gnoise(y/3+seed,z/3),y+.8*gnoise(x/3.4+seed,z/3)-(1-k)*(y<(y0+y1)/2?-1.2:1.0),z1<z0?z:lerp(z0,z,z>z0+.1?k:1)+1.2*gnoise(x/2.7,y/2.3+seed));}
   b.computeVertexNormals();g.geo(b,(c,x,y,z)=>c.copy(C).multiplyScalar(.8+.35*vnoise(x*.7+seed,z*.7+y)));}
 ttLater(function*(){
@@ -186,7 +183,7 @@ TTTICKS.push(()=>{const F=TTFERN;if(_frameN%6||GFX.q<1){if(F.im&&GFX.q<1)F.im.vi
   F.im.count=n;F.im.visible=n>0;F.im.instanceMatrix.needsUpdate=true;F.im.instanceColor.needsUpdate=true;});
 
 /* ---- 8. painted posts along the trails, and a cairn with an old aerial on each of the high spots ---- */
-const TTPOSTM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'ttpost'});      /* its own: tinted and untinted instances can't share one */
+const TTPOSTM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{photo:'auto',key:'ttpost'});      /* its own: tinted and untinted instances can't share one */
 ttLater(function*(){const V=[],add=(x,z,y,k,rot)=>V.push([x,y,z,k,rot]);
   for(const r of TTROADS){if(r.cls!=='trail'&&r.cls!=='dirt')continue;for(let s=70,k=0;s<r.len-30;s+=r.cls==='trail'?145:260,k++){const p=roadAlong(r,s),e=k%2?1:-1,o=r.half+1.5,x=p.x-p.tz*e*o,z=p.z+p.tx*e*o,y=groundH(x,z);if(Math.abs(y-p.y)>1.1||p.y<ttWater(x,z)||ttSiteAt(x,z,1))continue;const q=roadAt(x,z,p.y);if(q&&q.d<q.r.half+1||RS.on(x,z))continue;add(x,z,y,(k+r.name.length)%4,Math.atan2(p.tx,p.tz));addCirc(x,z,.12);}}yield;
   const g=new GB();g.tube([0,-.6,0],[.02,1.35,0],.085,.07,7,0x6b4c30,true);for(let k=0;k<3;k++)g.tube([0,.72+k*.2,0],[0,.86+k*.2,0],.088,.085,7,k===1?0xf0e6d0:0xffffff);g.box(-.05,1.0,-.10,.05,1.12,-.06,0xf0e6d0);const G=g.build(),ch=new Map();

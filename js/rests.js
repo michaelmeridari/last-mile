@@ -15,7 +15,7 @@ const RSC={aldmoor:{wood:0x8a6846,dark:0x5f4229,kerb:0x9a9890,tar:[.205,.208,.22
   yunhai:{wood:0x7a4a34,dark:0x3a2620,kerb:0x9c9a90,tar:[.225,.225,.228],pad:[.50,.495,.47],bg:'#8e1f22',fg:'#f3e8cf',h:'REST AND TEA'}};
 const RST={near:null,t:0,scope:null,feed:-99,day:-1,folk:[],dog:null};
 /* the lay-by's surface: the colour comes with the corners, this puts the grain in it, and in Norvale the snow */
-const rsMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x111111,shininess:20,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-8}),{key:'rest',color:`{float n1=vn(vWP.xz*.35),n2=vn(vWP.xz*3.1),gr=h21(floor(vWP.xz*26.)),near=smoothstep(.06,.0,fwidth(vWP.x)+fwidth(vWP.z));
+const rsMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x111111,shininess:20,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-8}),{photo:'concrete',key:'rest',color:`{float n1=vn(vWP.xz*.35),n2=vn(vWP.xz*3.1),gr=h21(floor(vWP.xz*26.)),near=smoothstep(.06,.0,fwidth(vWP.x)+fwidth(vWP.z));
   vec3 c=diffuseColor.rgb;float k=smoothstep(.30,.42,c.r);c*=.86+.24*n1+(.08+.16*k)*n2+(gr-.5)*(.16+.16*k)*near;
   if(vWP.z<-20000.&&vWP.x<31400.){float sy=smoothstep(110.,300.,vWP.y+(n1-.5)*70.);c=mix(c,vec3(.66,.70,.77)*(.94+.1*n2),smoothstep(.62,.9,vn(vWP.xz*.16)*.6+n2*.4+.10*sy)*sy*.55);}
   diffuseColor.rgb=c*(1.-uRain*.34);}`});

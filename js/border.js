@@ -25,7 +25,7 @@ function borderHold(x,z,R,who){let hx=x,hz=z;const m=1.1+R;
 /* ---- a booth with somebody in it: glass on three sides, a counter behind the front one, a door at the back and a lamp inside. Its own space:
    the front is +z, x along it, y 0 the ground outside; o: {w,d half its width and depth, body, trim, roof, look, snow, clutter}. Gives {g,near,o}: `near`
    is what's only drawn near by, and o is whoever's in it, ready for offTurn ---- */
-const boothIn=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0a0a0a}),{key:'booth',color:'vec3 base_=diffuseColor.rgb;',emissive:'totalEmissiveRadiance+=base_*vec3(1.,.87,.66)*(.12+.66*uNight);'}),boothLamp=new THREE.MeshBasicMaterial({color:0xfff0cc}),
+const boothIn=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0a0a0a}),{photo:'auto',key:'booth',color:'vec3 base_=diffuseColor.rgb;',emissive:'totalEmissiveRadiance+=base_*vec3(1.,.87,.66)*(.12+.66*uNight);'}),boothLamp=new THREE.MeshBasicMaterial({color:0xfff0cc}),
   boothPane=new THREE.MeshPhongMaterial({color:0x9fb8c4,specular:0x8fa6b2,shininess:80,transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide});
 function makeBooth(o){const w=o.w,d=o.d,G=new THREE.Group(),near=new THREE.Group(),g=new GB(),b=new GB(),l=new GB(),q=new GB(),T=.07,S=1.00,HD=2.24,H=2.44,DK=0x24282d,WD=0x8a5a34;
   /* walls to the sill, corner posts, a head all round, the roof */

@@ -5,7 +5,7 @@
                  5 cloth, 6 an opening, 7 boards, 8 basketwork, 9 a lamp
      TTK         the kit: ring() a rounded wall, thatch() cloth() pole() door() window() pot() stall(), for later workers to use too
      ttBoard(rows,w,h,o), ttSign(x,z,yaw,mat,w,h,post)   a painted board, and one on posts */
-const ttMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1,side:THREE.DoubleSide}),{key:'tttown',vert:'attribute vec4 fA;attribute vec2 fB;varying vec4 vA;',vertMain:'vA=fA;',frag:'varying vec4 vA;vec3 gE;',
+const ttMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1,side:THREE.DoubleSide}),{photo:'own',key:'tttown',vert:'attribute vec4 fA;attribute vec2 fB;varying vec4 vA;',vertMain:'vA=fA;',frag:'varying vec4 vA;vec3 gE;',
   color:`{gE=vec3(0.);float k=floor(vA.z+.01),sd=vA.w;vec2 p=vA.xy,a=fwidth(p)*.75+1e-4;vec3 c=diffuseColor.rgb;
   if(k<.5)c*=.88+.2*vn(vWP.xz*2.1+vWP.y*3.);
   else if(k<1.5){float n=vn(p*.5+sd*30.),m=vn(p*1.9+sd*11.),q=vn(p*vec2(4.,.9)+sd*3.);c*=.86+.17*n+.08*m;c=mix(c,c*vec3(.82,.72,.62),smoothstep(.6,.9,q)*.30);c=mix(c,vec3(.50,.27,.16),smoothstep(1.0,-.1,p.y+m*.7)*.45);
@@ -21,6 +21,7 @@ const ttMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,sh
   else if(k<8.5){vec2 q=p/.055;float f=smoothstep(.6,.1,max(a.x,a.y)/.055),w=mod(floor(q.x)+floor(q.y),2.);c*=.9+f*(.26*w-.13)+.12*vn(p*6.);}
   else gE+=vec3(1.,.70,.36)*(.25+1.1*uNight)*c;
   if(k>.5&&k<3.5)gE+=c*vec3(1.,.62,.34)*uNight*.16*smoothstep(5.,.5,p.y);
+  if(k<.5)phAuto(c);else if(k<1.5)phM(c,p,1,1.15);else if(k>2.5&&k<3.5)phM(c,p,7,.45);else if(k>3.5&&k<4.5)phM(c,p,10,1.);else if(k>4.5&&k<5.5)phM(c,p,9,1.);else if(k>6.5&&k<7.5)phM(c,p,2,1.);
   diffuseColor.rgb=c*(1.-uRain*.2);}`,emissive:'totalEmissiveRadiance+=gE;/* lamplight in the rangers\' hall at Kiroto */{float d=length(vWP.xz-vec2(-5630.,-5261.));if(d<16.)totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.76,.48)*uNight*.42*smoothstep(16.,7.,d);}'});
 const TTCOL={wall:[0xd99a4c,0xc8743f,0xe0b06a,0xb9583a,0xe6c48c,0xd08a5a,0xefdcb4],thatch:0xb89a5c,tin:[0x9aa3a4,0x7e979a,0xa7a096],cloth:[0xc8452c,0x1f7f7c,0xe2a22e,0x2c3f8f,0xe9dcc0,0xb8506a]};
 /* a rounded rectangle seen from above: [[x,z,metres along],...] the way a wall goes round it, front (+z) first */
@@ -136,7 +137,7 @@ TTTICKS.push((dt,live)=>{const x=bodyX(),z=bodyZ(),over=landOf(x,z)==='tortanya'
 
 /* ---- depot, café, garage and the filling station: the same rooms as everywhere, in the town's clothes ---- */
 const TTSHELLM=new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1});
-worldFX(TTSHELLM,{key:'ttshell',color:`if(vColor.g>.97)diffuseColor.rgb=vec3(.83,.55,.28)*(.84+.2*vn(vec2(vWP.x*.8+vWP.z*.6,vWP.y)*.6)+.07*vn(vec2(vWP.x*.8+vWP.z*.6,vWP.y)*9.));`});
+worldFX(TTSHELLM,{photo:'plaster',key:'ttshell',color:`if(vColor.g>.97)diffuseColor.rgb=vec3(.83,.55,.28)*(.84+.2*vn(vec2(vWP.x*.8+vWP.z*.6,vWP.y)*.6)+.07*vn(vec2(vWP.x*.8+vWP.z*.6,vWP.y)*9.));`});
 ttLater(function*(){for(const sh of SHELLS){if(sh.x>-60||sh.type==='home'||sh.type==='hospital'||sh.type==='townhall'||landOf(sh.x,sh.z)!=='tortanya')continue;yield;const b=new GB(true),r=mulberry(Math.floor(-sh.x+sh.z*3)),sd=r(),col=TTCOL.wall[Math.floor(r()*7)],w=9.06,d=7.04;b.fd=[0,0,0,0];
     if(sh.g.children[0]&&sh.g.children[0].isMesh)sh.g.children[0].material=TTSHELLM;const p=e=>ttPath(w+e,d+e,.5+e,4),y0=5.05,y1=6.7;
     TTK.ring(b,p(.02),p(.16),y0-.25,y0,col,1,sd);TTK.ring(b,p(.16),p(.16),y0,y0+.35,col,1,sd);TTK.ring(b,p(.19),p(.19),y0+.35,y0+.95,0xffffff,2,sd,0,1);TTK.ring(b,p(.16),p(.16),y0+.95,y1,col,1,sd);TTK.ring(b,p(.16),ttPath(w-.2,d-.2,.3,4),y1,y1+.08,0xf0e2c4,1,sd);const I=ttPath(w-.2,d-.2,.3,4);TTK.ring(b,I.slice().reverse(),I.slice().reverse(),y1-1,y1+.08,col,1,sd);TTK.lid(b,I,y1-.95,0xc69a68,1,sd);

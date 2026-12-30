@@ -5,7 +5,7 @@
    you're held at till the officer lets you by; z and hw: where along the platform, and half how wide. Both stations are the same */
 const RGATE={bike:{w:'bike',n:0,z:-28.5,hw:1.7,x:8.6},hall:{w:'hall',n:1,z:10.95,hw:.85,x:8.86,foot:true}},RGATES=[RGATE.bike,RGATE.hall];
 const RW={sig:[],arms:[],boards:[],clocks:[],gates:[],st:[],pools:[],t:0};
-const ballastMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0}),{key:'ballast',vert:'attribute vec2 rd;varying vec2 vRd;',vertMain:'vRd=rd;',frag:'varying vec2 vRd;',
+const ballastMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0}),{photo:'earth',key:'ballast',vert:'attribute vec2 rd;varying vec2 vRd;',vertMain:'vRd=rd;',frag:'varying vec2 vRd;',
   color:`{vec2 a=fwidth(vRd);float px=max(a.x,a.y);if(vRd.x>-90.){float n=vn(vRd*vec2(9.,9.))*.6+vn(vRd*vec2(23.,21.))*.4;diffuseColor.rgb*=mix(.92,.62+.72*n,smoothstep(.30,.04,px));
    float d=distance(vWP,cameraPosition),sl=smoothstep(.30+a.y,.30-a.y,abs(mod(vRd.y,.68)-.34)*2.)*step(abs(vRd.x),1.28);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.135,.11),sl*smoothstep(95.,112.,d)*smoothstep(.5,.15,a.y));
    diffuseColor.rgb*=1.-.25*smoothstep(.45,.1,abs(abs(vRd.x)-.72));}}`});
@@ -31,7 +31,7 @@ function layRail(x,z){const q=railNear(x,z);SLP.m.visible=q.d<160;if(!SLP.m.visi
 
 /* ---- the long tunnel: soot-dark brick, a lamp every so often, and the train's own windows on the walls ---- */
 const RTUN={glow:{value:[new THREE.Vector4(0,-9e3,0,0),new THREE.Vector4(0,-9e3,0,0)]}};
-const railTunMat=worldFX(new THREE.MeshPhongMaterial({color:0x5b5550,specular:0,emissive:0x0b0908,side:THREE.DoubleSide,flatShading:true}),{key:'railtun',uniforms:{uGl:RTUN.glow},vert:'attribute vec2 rd;varying vec2 vRd;',vertMain:'vRd=rd;',frag:'uniform vec4 uGl[2];varying vec2 vRd;',
+const railTunMat=worldFX(new THREE.MeshPhongMaterial({color:0x5b5550,specular:0,emissive:0x0b0908,side:THREE.DoubleSide,flatShading:true}),{photo:'cliff',key:'railtun',uniforms:{uGl:RTUN.glow},vert:'attribute vec2 rd;varying vec2 vRd;',vertMain:'vRd=rd;',frag:'uniform vec4 uGl[2];varying vec2 vRd;',
   color:'float rn=.62+.55*vn(vRd*vec2(.5,.35))+.25*vn(vRd*vec2(3.,6.));{vec2 a=fwidth(vRd),q=vec2(vRd.y/.5,vRd.x/.17);q.x+=.5*mod(floor(q.y),2.);vec2 e=abs(fract(q)-.5);rn*=1.-.35*smoothstep(.42,.5,max(e.x,e.y))*smoothstep(.12,.03,max(a.x,a.y));}diffuseColor.rgb*=rn*.35;',
   emissive:`{float L=exp(-pow(abs(mod(vRd.y+20.,40.)-20.)/6.5,2.))*.40;vec3 g=vec3(1.,.70,.38)*L;for(int i=0;i<2;i++){float d=distance(vWP,uGl[i].xyz);float w=.55+.45*smoothstep(.25,.6,abs(fract(vRd.y/1.88+uGl[i].w)-.5)*2.);g+=vec3(1.,.80,.52)*.42*smoothstep(50.,40.,d)*w*smoothstep(4.8,2.6,abs(vRd.x-2.9));}totalEmissiveRadiance+=vec3(.36,.33,.31)*rn*g;}`});
 nvLater(function*(){for(const[a,b]of RAIL.tunnels){const I=RAIL.pts.map((p,i)=>p.s>=a-1&&p.s<=b+1?i:-1).filter(i=>i>=0);for(let k=0;k<I.length-1;k+=45){const L=RAIL.pts.slice(I[k],I[Math.min(I.length-1,k+45)]+1),m=boreMesh(L,4.4,7.4,2.3),n=m.geometry.attributes.position.count,M=n/L.length,rd=new Float32Array(n*2);
@@ -93,13 +93,13 @@ nvLater(function*(){{const runs=[];let s=30;while(s<RAIL.len-30){const e=Math.mi
 
 /* ================= the stations ================= */
 /* brick with proper bonds, boards on timber, and stone flags underfoot: which one is told by the colour it's painted */
-const stnMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{key:'stn',vert:'varying vec3 vLP,vLN;',vertMain:'vLP=position;vLN=normal;',frag:'varying vec3 vLP,vLN;',color:`{vec3 N=normalize(vLN);vec3 c=diffuseColor.rgb;float ay=abs(N.y);vec2 t=normalize(vec2(-N.z,N.x)+1e-5);vec2 p=vec2(dot(vLP.xz,t)+90.,vLP.y+20.),a=fwidth(p);
+const stnMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0c0c0c}),{photo:'auto',key:'stn',vert:'varying vec3 vLP,vLN;',vertMain:'vLP=position;vLN=normal;',frag:'varying vec3 vLP,vLN;',color:`{vec3 N=normalize(vLN);vec3 c=diffuseColor.rgb;float ay=abs(N.y);vec2 t=normalize(vec2(-N.z,N.x)+1e-5);vec2 p=vec2(dot(vLP.xz,t)+90.,vLP.y+20.),a=fwidth(p);
   if(ay<.6&&c.r>c.g*1.55&&c.r>.4&&c.g>.2){vec2 q=vec2(p.x/.225,p.y/.075);q.x+=.5*mod(floor(q.y),2.);float f=smoothstep(.75,.2,max(a.x/.225,a.y/.075));vec2 e=abs(fract(q)-.5);c*=1.+(h21(floor(q)+3.)-.5)*.34*f;c=mix(c,vec3(.62,.58,.52),max(smoothstep(.44,.48,e.x),smoothstep(.36,.44,e.y))*f*f*.45);}
   else if(ay<.6&&c.r>c.b*1.5&&c.r<.52){float row=floor(p.y/.19),f=smoothstep(.1,.02,a.y);c*=1.+f*((h21(vec2(row,floor(p.x/3.1+h21(vec2(row,1.))*4.)))-.5)*.4-.5*smoothstep(.40,.5,abs(fract(p.y/.19)-.5)))+.18*(vn(vec2(p.x*1.6,p.y*22.))-.5)*smoothstep(.06,.01,a.y);}
   else if(ay<.6&&abs(c.r-c.b)<.09&&c.r<.55&&c.r>.4){float row=floor(p.y/.21),w=.40;vec2 u=p;u.x+=h21(vec2(row,3.))*4.;vec2 q=vec2(u.x/w,p.y/.21),e=abs(fract(q)-.5);float f=smoothstep(.4,.08,max(a.x,a.y));c*=(.80+.3*vn(p*.8))*(1.+f*((h21(floor(q))-.5)*.42-.45*smoothstep(.42,.5,max(e.x,e.y))));}
   else c*=.95+.09*vn(p*7.)*smoothstep(.2,.05,max(a.x,a.y));
   diffuseColor.rgb=c;}`});
-const flagMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x050505}),{key:'flag',vert:'varying vec2 vLP;',vertMain:'vLP=position.xz;',frag:'varying vec2 vLP;',color:`{vec2 p=vLP+80.,a=fwidth(p);float px=max(a.x,a.y);if(diffuseColor.r>.4&&diffuseColor.r<.75){vec2 q=p/vec2(.62,.92);q.y+=.5*mod(floor(q.x),2.);vec2 e=abs(fract(q)-.5);float f=smoothstep(.3,.05,px);diffuseColor.rgb*=1.+f*((h21(floor(q))-.5)*.16-.28*smoothstep(.475,.5,max(e.x,e.y)));}diffuseColor.rgb*=.90+.2*vn(p*2.1)*.6+.1*vn(p*13.)*smoothstep(.2,.03,px);diffuseColor.rgb*=1.-.22*uRain;}`});
+const flagMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x050505}),{photo:'stone',key:'flag',vert:'varying vec2 vLP;',vertMain:'vLP=position.xz;',frag:'varying vec2 vLP;',color:`{vec2 p=vLP+80.,a=fwidth(p);float px=max(a.x,a.y);if(diffuseColor.r>.4&&diffuseColor.r<.75){vec2 q=p/vec2(.62,.92);q.y+=.5*mod(floor(q.x),2.);vec2 e=abs(fract(q)-.5);float f=smoothstep(.3,.05,px);diffuseColor.rgb*=1.+f*((h21(floor(q))-.5)*.16-.28*smoothstep(.475,.5,max(e.x,e.y)));}diffuseColor.rgb*=.90+.2*vn(p*2.1)*.6+.1*vn(p*13.)*smoothstep(.2,.03,px);diffuseColor.rgb*=1.-.22*uRain;}`});
 const rlyPaneMat=worldFX(new THREE.MeshPhongMaterial({color:0x26343c,specular:0x8899aa,shininess:70}),{key:'rpane',emissive:'totalEmissiveRadiance+=vec3(1.,.78,.46)*uNight*(.42+.3*vn(vWP.xz*2.+vWP.y));'});
 const glowMat=new THREE.MeshBasicMaterial({color:0xfff0d0,vertexColors:true});
 /* a painted sign on a board, facing +z before it's turned */

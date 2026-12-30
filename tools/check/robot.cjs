@@ -4,14 +4,15 @@
 //   ... robot.cjs aldmoor | norvale | dalmalio | tortanya | altanuur | yunhai | all             a country, or the lot (minutes)
 //   ... robot.cjs road "Fen Walk"                                                             one road by name
 //   FAST=1.4 rides at 1.4 times the limit. ONE=1 only one way. Trees, fences and barriers are put up as it goes, as they are in the game
-// It has no papers: getting stuck at x -4, 29996 or z -19993 is a border doing its job, and so are K3's and N5's
+// It has a visa for everywhere, so every officer waves it through and it rides from one country into the next. NOPAPERS=1 leaves the visa at home: it should then get stuck at
+// x -4, 29996 and z -19993, on K3 and N5 and at the great gate of Yunhai (Y1), which are the borders doing their job
 console.warn=console.error=()=>{};const fs=require('fs'),path=require('path'),N=require('./page.cjs'),err=N.load();if(err.length){console.log('did not load:\n'+err.join('\n'));process.exit(1);}
 const src=fs.readFileSync(path.join(process.env.ROOT||path.join(__dirname,'../..'),'js/main.js'),'utf8'),A=src.indexOf('  const RD=nvRoad()'),B=src.indexOf('  /* bike physics */'),C=src.indexOf('  /* follow the ground and the roads (decks'),D=src.indexOf('Math.min(1,(dt||.016)*8));}',C);
 if(A<0||B<A||C<B||D<C){console.log('js/main.js has changed shape: the bike\'s sums aren\'t where they were');process.exit(1);}
-Object.assign(N.g,{WHAT:process.argv[2]||'aldbury',WHICH:process.argv[3]||'',FAST:+process.env.FAST||1,ONE:!!process.env.ONE,say:s=>console.log(s),body:src.slice(A,D)+'Math.min(1,(dt||.016)*8));}'});
+Object.assign(N.g,{WHAT:process.argv[2]||'aldbury',WHICH:process.argv[3]||'',FAST:+process.env.FAST||1,NOPAPERS:!!process.env.NOPAPERS,ONE:!!process.env.ONE,say:s=>console.log(s),body:src.slice(A,D)+'Math.min(1,(dt||.016)*8));}'});
 N.ev(`(()=>{
 /* the parts of the game that only make a noise, or a mess of a real courier */
-let hits=0,wetN=0;faint=()=>{};bikeHurt=()=>{};sfx=n=>{if(n==='splash')wetN++;};tell=()=>{};toast=()=>{};started=true;P.foot=false;W.rain=0;W.rainT=0;W.hour=12;P.fuel=100;P.dmg=0;P.warm=100;P.limiter=0;P.job=null;
+let hits=0,wetN=0;if(!NOPAPERS)borderHold=(x,z)=>({x,z,hit:false});faint=()=>{};bikeHurt=()=>{};sfx=n=>{if(n==='splash')wetN++;};tell=()=>{};toast=()=>{};started=true;P.foot=false;W.rain=0;W.rainT=0;W.hour=12;P.fuel=100;P.dmg=0;P.warm=100;P.limiter=0;P.job=null;
 const cw=collideWorld;let bump=null;collideWorld=function(x,z,r,y){const c=cw(x,z,r,y);if(c.hit&&bump!==null)bump=c.hit;return c;};
 const step=new Function('dt','now','live',body.replace(/setTimeout\\([^;]*;/g,'0;'));
 try{updateFerries(.01,true);}catch(e){}      /* or the boats are all parked at nought */

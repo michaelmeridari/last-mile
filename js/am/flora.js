@@ -1,7 +1,7 @@
 /* ---------- things that grow: trees, hedges, walls, rocks and grass, all made here ----------
    Trees are a handful of shapes built once and stamped out per tile, each with a light copy for
    the distance. Leaves break up at their edges in the shader, so crowns look leafy, not like balls. */
-const floraMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1,side:THREE.DoubleSide}),{key:'flora',noFlip:true,thaw:true,
+const floraMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1,side:THREE.DoubleSide}),{photoL:1,photo:'if(diffuseColor.r>diffuseColor.g*1.06)phM(diffuseColor.rgb,phP(),7,.9);else {phM(diffuseColor.rgb,phP(),11,1.);if(gLf<-.42)discard;diffuseColor.rgb*=1.+vec3(.16,.10,-.10)*gLf;}',key:'flora',noFlip:true,thaw:true,
   vert:'attribute float aL;varying float vLeaf;',
   vertMain:`vLeaf=aL;
   #ifdef USE_INSTANCING
