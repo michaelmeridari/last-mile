@@ -69,3 +69,5 @@ House helper merged 30 Dec 00:20 (branch house). Its checker: tools/check/rooms.
 Michael, 30 Dec 01:58: would rather have optional ACCOUNTS (email and a six-digit code, no password) beside the courier codes, with a privacy policy. Proposed Resend + a domain of his; waiting for his yes. Nothing built.
 
 30 Dec 03:10: first Aldbury map drawn (docs/aldbury-map.py makes it: streets, bridges, places in km) and sent to Michael. DON'T build until he's said yes to it.
+
+30 Dec: after Aldbury, Michael said yes to (1) a robot rider that rides every road on the real bike and reports where it gets stuck (tools/check), then (2) photographed textures (CC0) tried on one street, to compare side by side.

@@ -158,6 +158,9 @@ function aldWaterTick(){if(AWLAMPS.m)AWLAMPS.m.visible=FX.night.value>.05&&Math.
   for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.floor((l-12)/13);if(n<1)continue;let cx=0,cz=0;for(const q of poly){cx+=q[0]/poly.length;cz+=q[1]/poly.length;}let nx=-(b[1]-a[1])/l,nz=(b[0]-a[0])/l;if((cx-a[0])*nx+(cz-a[1])*nz<0){nx=-nx;nz=-nz;}
     for(let j=0;j<=n;j++){const t=(6+(l-12)*j/n)/l,x=lerp(a[0],b[0],t)+nx*5,z=lerp(a[1],b[1],t)+nz*5;if(Math.hypot(x-17044,z+7082)<44||!inset(x,z,4.6)||pits.some(q=>Math.hypot(q[0]-x,q[1]-z)<8)||SQS.at(x,z)||Math.hypot(x-17173,z+7269)<20)continue;tree(x,z,k++);
       if(j%2&&j<n){const u=t+6.5/l,X=lerp(a[0],b[0],u)+nx*5,Z=lerp(a[1],b[1],u)+nz*5;if(inset(X,Z,4.6)&&!SQS.at(X,Z)&&Math.hypot(X-17044,Z+7082)>44){bucket(BENCHES,X,Z,{x:X,z:Z,y:Y,rot:Math.atan2(nx,nz)});addRect(X,Z,.95,.3,Math.atan2(nx,nz),Y-1,Y+.6);}}}}
+  /* an avenue in from the bridge, past the statue on both sides, to where things go on */
+  {const ax=17056,az=-7090,bx=17164,bz=-7119,l=Math.hypot(bx-ax,bz-az),tx=(bx-ax)/l,tz=(bz-az)/l;for(let d=20;d<l-3;d+=13.5)for(const e of[-1,1]){const x=ax+tx*d-tz*e*17,z=az+tz*d+tx*e*17;if(!inset(x,z,4)||SQS.at(x,z)||pits.some(q=>Math.hypot(q[0]-x,q[1]-z)<9))continue;tree(x,z,k++);
+      const X=x+tx*6.7,Z=z+tz*6.7;if(d+7<l-6&&inset(X,Z,4)){bucket(BENCHES,X,Z,{x:X,z:Z,y:Y,rot:Math.atan2(tz*e,-tx*e)});addRect(X,Z,.95,.3,Math.atan2(tz*e,-tx*e),Y-1,Y+.6);}}}
   /* the lawns: [middle x, z, half across, half along] */
   const beds=[];for(const[cx,cz,hw,hd]of[[17181,-7204,34,25],[17188,-7030,27,19]]){const g=2.1;for(const a of[-1,1])for(const b of[-1,1])beds.push({x:cx+a*(hw+g)/2,z:cz+b*(hd+g)/2,hw:(hw-g)/2,hd:(hd-g)/2,a,b,cx,cz});
     /* a round bed in the middle, where the paths meet */beds.push({x:cx,z:cz,r:1,cx,cz});}
