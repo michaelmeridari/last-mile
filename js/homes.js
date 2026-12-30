@@ -241,7 +241,7 @@ function*buildLevelG(B,li){
     if(!hole(r,up)){q(r.x0,r.x1,r.z0,r.z1);return;}const X0=Math.max(r.x0,S.x0),X1=Math.min(r.x1,S.x1),Z0=Math.max(r.z0,S.z1),Z1=Math.min(r.z1,S.z0);q(r.x0,X0,r.z0,r.z1);q(X1,r.x1,r.z0,r.z1);q(X0,X1,r.z0,Z0);q(X0,X1,Z1,r.z1);};
   for(const r of L.rooms){if(!r.void)slab(r,.03,true,...r.floor);if(!r.void&&!r.open)slab(r,ch,false,5,r.ceil||0xf3eee2);}
   /* the thickness of the floor above, round the stairwell */
-  if(S&&!li&&!S.open){const y0=ch-.01,y1=S.yb-S.ya+.03,c=0xe6dfce;b.st(5);hFace(b,'x',S.z0,-1,S.x0,S.x1,y0,y1,c);hFace(b,'x',S.z1,1,S.x0,S.x1,y0,y1,c);hFace(b,'z',S.x0,1,S.z1,S.z0,y0,y1,c);hFace(b,'z',S.x1,-1,S.z1,S.z0,y0,y1,c);}
+  if(S&&!li&&!S.open){const y0=ch-.01,y1=S.yb-S.ya+.03,c=0xe6dfce,zt=B.yu?Math.min(S.z0,Math.max(...B.levels[1].rooms.filter(r=>r.x0<S.x1&&r.x1>S.x0).map(r=>r.z1))):S.z0;/* no further than there's a floor up there */b.st(5);if(zt===S.z0)hFace(b,'x',S.z0,-1,S.x0,S.x1,y0,y1,c);hFace(b,'x',S.z1,1,S.x0,S.x1,y0,y1,c);hFace(b,'z',S.x0,1,S.z1,zt,y0,y1,c);hFace(b,'z',S.x1,-1,S.z1,zt,y0,y1,c);}
   for(const w of L.walls){const T=w.t||(w.out?.3:.12),H=w.h||[],SK=L.trim||0xe9e4d8;
     /* a side wall reaches round to the outer face of the front and back ones, or there's a slit up every corner */
     const cn=(u,d)=>{if(w.out&&w.ax==='z'&&w.ea===undefined)for(const q of L.walls)if(q.out===d&&q.ax==='x'&&w.at>q.a-.7&&w.at<q.b+.7){const f=q.at+d*(q.t||.3)/2,e=(f-u)*d;if(e>.01&&e<.65)return f;}return u+d*(d<0?w.ea||0:w.eb||0);};
