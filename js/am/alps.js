@@ -171,10 +171,10 @@ function nvBoard(rows,w,h){   /* rows: [text, right-hand text, size] */
   return new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.22});}
 const NVSIGNS=[];
 function nvSign(x,z,yaw,mat,w,h,post){const g=new THREE.Group(),p=new GB(),y0=signY(x,z,yaw,w,post);for(const o of w>1.7?[-w*.36,w*.36]:[0])p.box(o-.05,-3.6,-.05,o+.05,post+h,.02,0x6f747a);p.box(-w/2-.03,post,-.02,w/2+.03,post+h+.02,.03,0x5b1a26,true);p.box(-w/2-.05,post+h,-.07,w/2+.05,post+h+.09,.09,SNOWC);g.add(new THREE.Mesh(p.build(),furnMat));
-  const f=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);f.position.set(0,post+h/2,.036);g.add(f);g.position.set(x,y0,z);g.rotation.y=yaw;scene.add(g);NVSIGNS.push(g);addCirc(x,z,.12);return g;}
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);f.position.set(0,post+h/2,.036);g.add(f);g.position.set(x,y0,z);g.rotation.y=yaw;scene.add(g);NVSIGNS.push(g);for(const o of w>1.7?[-w*.36,w*.36]:[0])addCirc(x+Math.cos(yaw)*o,z-Math.sin(yaw)*o,.12);signReg(g,w,h,post);return g;}
 /* beside road r at sample i, facing traffic that travels in direction dir, on its left */
-function nvSignAt(r,i,dir,mat,w,h,post,side,out){const p=r.pts[clamp(i,1,r.n-2)],tx=p.tx*dir,tz=p.tz*dir,s=side||1,o=r.half+(out||1.6)+w/2,q=clamp(i,1,r.n-2);
-  /* not in the mouth of another road: a bit further back, then */if([-w/2,w/2].some(e=>onOtherRoad(p.x+tz*(o+e)*s,p.z-tx*(o+e)*s,p.y,r))&&q-dir>1&&q-dir<r.n-2)return nvSignAt(r,q-dir,dir,mat,w,h,post,side,out);return nvSign(p.x+tz*o*s,p.z-tx*o*s,Math.atan2(-tx,-tz),mat,w,h,post);}
+function nvSignAt(r,i,dir,mat,w,h,post,side,out,big){if(!big){const k=signK(w);w*=k;h*=k;const f=signFit(r,r.pts[clamp(i,1,r.n-2)].s,dir,w,out||1.6,side,post);if(f)return nvSign(f[2],f[3],f[4],mat,w*f[1],h*f[1],post);}const p=r.pts[clamp(i,1,r.n-2)],tx=p.tx*dir,tz=p.tz*dir,s=side||1,o=r.half+(out||1.6)+w/2,q=clamp(i,1,r.n-2);
+  /* not in the mouth of another road: a bit further back, then */if([-w/2,w/2].some(e=>onOtherRoad(p.x+tz*(o+e)*s,p.z-tx*(o+e)*s,p.y,r))&&q-dir>1&&q-dir<r.n-2)return nvSignAt(r,q-dir,dir,mat,w,h,post,side,out,1);return nvSign(p.x+tz*o*s,p.z-tx*o*s,Math.atan2(-tx,-tz),mat,w,h,post);}
 nvLater(function*(){{const R=(n,k)=>NVROADS.filter(r=>r.name===n)[k||0],near=(r,x,z)=>{let b=0,bd=1e12;r.pts.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=i;}});return b;};
  /* over the border */
  const n1=R('N1');nvSignAt(n1,12,1,nvBoard([['WELCOME TO NORVALE','',.62],['Keep left. Mind the snow','',.42],['50 in towns    80    100','',.42]],5.4,2.7),5.4,2.7,1.5);
@@ -189,8 +189,8 @@ nvLater(function*(){{const R=(n,k)=>NVROADS.filter(r=>r.name===n)[k||0],near=(r,
  const warn=new THREE.MeshLambertMaterial({map:canTex(256,256,(g,w,h)=>{g.fillStyle=MAROON;g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=8;g.strokeRect(12,12,w-24,h-24);g.lineWidth=20;g.lineCap='round';g.beginPath();g.moveTo(88,208);g.lineTo(88,112);g.arc(126,112,38,Math.PI,0);g.lineTo(164,160);g.stroke();g.fillStyle='#fff';g.beginPath();g.moveTo(164,206);g.lineTo(136,150);g.lineTo(192,150);g.fill();}),emissive:0x552222,emissiveIntensity:.1});
  for(const r of NVROADS){yield;const L=[];for(let i=0;i<r.n;i++){if(!r.pts[i].hp)continue;let j=i;while(j<r.n-1&&r.pts[j+1].hp)j++;L.push([i,j]);i=j;}if(!L.length)continue;r.hairpins=L;const up=r.pts[L[0][0]].y<r.pts[L[L.length-1][0]].y;
    L.forEach(([a,b],k)=>{const m=(a+b)>>1,p=r.pts[m],s=p.cv>0?-1:1,n=up?k+1:L.length-k;   /* s: which way is the outside of the bend, as an offset along (-tz,tx) */
-     for(const o of[-3,0,3]){const q=r.pts[clamp(m+o,0,r.n-1)],e=r.half+2.1,x=q.x-q.tz*s*e,z=q.z+q.tx*s*e;const inx=q.tz*s,inz=-q.tx*s;nvSign(x,z,Math.atan2(inx,inz),chev,1.5,.75,.95);}
-     {const q=r.pts[clamp(a-7,1,r.n-2)],e=r.half+2.2;nvSign(q.x-q.tz*s*e,q.z+q.tx*s*e,Math.atan2(-q.tx,-q.tz),nvBoard([['BEND '+n,'',.6],[Math.round(p.y)+' m','',.5]],1.5,1),1.5,1,1.1);}});
+     for(const o of[-3,0,3]){const q=r.pts[clamp(m+o,0,r.n-1)],e=r.half+2.3,x=q.x-q.tz*s*e,z=q.z+q.tx*s*e;const inx=q.tz*s,inz=-q.tx*s;nvSign(x,z,Math.atan2(inx,inz),chev,2.1,1.05,.95);}
+     {const q=r.pts[clamp(a-7,1,r.n-2)],e=r.half+2.4;nvSign(q.x-q.tz*s*e,q.z+q.tx*s*e,Math.atan2(-q.tx,-q.tz),nvBoard([['BEND '+n,'',.6],[Math.round(p.y)+' m','',.5]],2.1,1.4),2.1,1.4,1.1);}});
    for(const[i,d]of[[L[0][0]-24,1],[L[L.length-1][1]+24,-1]])if(i>2&&i<r.n-3)nvSignAt(r,i,d,warn,1.3,1.3,1.4);}
  /* the top of the pass */
  {const t=PLACES.find(p=>p.name==='Tindal'),q=NVROADS.filter(r=>r.name==='N2').find(r=>r.pts.some(p=>Math.hypot(p.x-t.x,p.z-t.z)<40));const i=near(q,t.x,t.z);nvSignAt(q,i-26,1,nvBoard([['TINDAL PASS','',.6],[Math.round(q.pts[i].y)+' m','',.5]],2.8,1.4),2.8,1.4,1.4);}}});

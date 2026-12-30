@@ -7,7 +7,6 @@
 const YVDG=new Map(),YVDS=48;
 function yvDeck(P,hw,o){o=o||{};for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],l=Math.hypot(b[0]-a[0],b[2]-a[2]),d={a,b,hw,l2:l*l||1};for(let u=Math.floor((Math.min(a[0],b[0])-hw)/YVDS);u<=Math.floor((Math.max(a[0],b[0])+hw)/YVDS);u++)for(let v=Math.floor((Math.min(a[2],b[2])-hw)/YVDS);v<=Math.floor((Math.max(a[2],b[2])+hw)/YVDS);v++)yuTileK(YVDG,u*4096+v,d);
     if(!o.open){const r=Math.atan2(b[0]-a[0],b[2]-a[2]),nx=-(b[2]-a[2])/(l||1),nz=(b[0]-a[0])/(l||1);for(const s of[-1,1]){if(o.gap&&o.gap(i,s))continue;addRect((a[0]+b[0])/2+nx*s*(hw+.05),(a[2]+b[2])/2+nz*s*(hw+.05),.12,l/2+.06,r,Math.min(a[1],b[1])-1.2,Math.max(a[1],b[1])+2.6);}}}}
-const yuTileK=(M,k,v)=>{let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 function yvDeckY(x,z,y){const l=YVDG.get(Math.floor(x/YVDS)*4096+Math.floor(z/YVDS));if(!l)return null;let b=null;for(const d of l){const dx=d.b[0]-d.a[0],dz=d.b[2]-d.a[2];let t=((x-d.a[0])*dx+(z-d.a[2])*dz)/d.l2;t=t<0?0:t>1?1:t;if(Math.hypot(d.a[0]+t*dx-x,d.a[2]+t*dz-z)>d.hw+.12)continue;const h=lerp(d.a[1],d.b[1],t);if(y!==undefined&&y<h-1.7)continue;if(b===null||h>b)b=h;}return b;}
 {const was=deckAt;deckAt=(x,z,y)=>{if(z<-36500&&x>62000&&x<71000){const h=yvDeckY(x,z,y);if(h!==null)return h;}return was?was(x,z,y):null;};}
 

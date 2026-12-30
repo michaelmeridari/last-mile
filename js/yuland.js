@@ -7,6 +7,7 @@
      YUTICKS              what wants doing every frame: push (dt,live)=>{}
      YUPLANT              the plants' names and heights, for plantAll. A name with "bush" in it can be ridden through */
 const yuLater=fn=>soon({land:'yunhai'},fn),YUTICKS=[],YUSTAT=[];
+const yuTileK=(M,k,v)=>{let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 const yuTile=(M,x,z,v)=>{const k=Math.floor(x/TILE)+','+Math.floor(z/TILE);let l=M.get(k);if(!l)M.set(k,l=[]);l.push(v);};
 function yuStat(m,x,z,far){m.updateMatrixWorld(true);m.traverse(o=>{o.matrixAutoUpdate=false;});scene.add(m);YUSTAT.push({m,x,z,far:far||1500});m.visible=Math.hypot(x-bodyX(),z-bodyZ())<(far||1500);return m;}
 
