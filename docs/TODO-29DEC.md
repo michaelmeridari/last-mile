@@ -67,3 +67,5 @@ House helper merged 30 Dec 00:20 (branch house). Its checker: tools/check/rooms.
 
 30 Dec 03:00: peaks helper merged (rock, seams, mist, paddies, signs, Lip Lane track; tools/check/{seams,steps}.cjs, look.js). Left over: distant mountains in mist are flat pale shapes; steep cliffs up to 3 m between what's drawn and what's stood on.
 Michael, 30 Dec 01:58: would rather have optional ACCOUNTS (email and a six-digit code, no password) beside the courier codes, with a privacy policy. Proposed Resend + a domain of his; waiting for his yes. Nothing built.
+
+30 Dec 03:10: first Aldbury map drawn (docs/aldbury-map.py makes it: streets, bridges, places in km) and sent to Michael. DON'T build until he's said yes to it.
