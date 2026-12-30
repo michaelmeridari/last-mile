@@ -58,3 +58,6 @@ House/peaks/kit in work 29 Dec 23:40: helpers h1 (branch house), h2 (branch peak
 
 Michael, 29 Dec 23:37, for the Aldbury rebuild: a statue of Claude, and perhaps of the helpers, somewhere central, in whatever image we think fits, with a plaque you can read, commemorating the team's work. Put its place on the map he sees first.
 His answers, 23:33: Play waits until all is finished; Aldmoor's flag is the old tricolour; Postillion 690 110 to 120, Ockham a bit slower; F10 doesn't matter; clock on gauges a choice; Notebook on N, mute on Ctrl+M.
+
+SHIPPED 29 Dec 23:58 (d971547): launcher shows the building and Play waits; old flag; 120 mph cap; gauges, plates, clock choice; N notebook, Ctrl+M; traffic off still roads on the server.
+Asked 29 Dec 23:43: Microsoft Store for the app (he opens the account 30 Dec, I make the MSIX, listing, pictures). 23:47: another way to carry couriers across, a Google account or such: answered with a courier code kept on our server, waiting for his choice.
