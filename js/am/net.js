@@ -479,7 +479,7 @@ const kerbMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x0a0
   color:`{vec2 q=vec2(vRd.x/.75,vRd.y/.6+step(.5,fract(floor(vRd.x/.75)*.5))*.5);float r=h21(floor(q));vec2 e=abs(fract(q)-.5);float a=max(fwidth(q.x),fwidth(q.y));
     vec3 c=vec3(.44,.435,.43)*(.88+.2*r)*(.9+.2*vn(vWP.xz*.8));c*=1.-.28*smoothstep(.47-a,.5,max(e.x,e.y))*smoothstep(.6,.1,a);
     c=mix(vec3(.6,.6,.585)*(.9+.12*h21(vec2(floor(vRd.y/.92),3.))),c,smoothstep(.2,.23,vRd.x));
-    /* each slab's cut from a different bit of the stone */if(uPhK>.01){vec2 dx=dFdx(vRd),dy=dFdy(vRd);float f=smoothstep(.12,.01,max(length(dx),length(dy)));vec3 g=phG(vRd+floor(q)*vec2(3.7,5.3),1.6,dx,dy),g2=phG(vRd+7.,1.1,dx,dy);c*=1.+uPhK*f*(g.b*.42+g2.r*.42);gBp=f*(g.b*.0022+g2.r*.0022-.007*smoothstep(.46,.5,max(e.x,e.y)));}
+    /* each slab's cut from a different bit of the stone */if(uPhK>.01){vec2 dx=dFdx(vRd),dy=dFdy(vRd);float f=smoothstep(.12,.01,max(length(dx),length(dy)));vec3 g=phG(vRd+floor(q)*vec2(3.7,5.3),1.6,dx,dy),g2=phG(vRd+7.,1.1,dx,dy);c*=1.+uPhK*f*(g.b*.13+g.g*.16+g2.r*.46);gBp=f*(g.g*.0010+g2.r*.0022-.007*smoothstep(.46,.5,max(e.x,e.y)));}
     diffuseColor.rgb=c*(1.-uRain*.3);}`});
 const deckMat=worldFX(new THREE.MeshPhongMaterial({color:0x8a8780,specular:0,side:THREE.DoubleSide,flatShading:true}),{key:'conc',color:'diffuseColor.rgb*=.8+.25*vn(vWP.xz*.6+vWP.y*2.)+.1*vn(vWP.xz*5.+vWP.y*7.);'});
 const tunnelMat=worldFX(new THREE.MeshPhongMaterial({color:0x8a8a88,specular:0x111111,emissive:0x3a3020,side:THREE.DoubleSide,flatShading:true}),{key:'tun',color:'diffuseColor.rgb*=.85+.2*vn(vWP.xz*.5+vWP.y);'});
