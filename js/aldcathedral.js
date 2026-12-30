@@ -1,14 +1,14 @@
 /* ---------- Aldbury Cathedral ----------
    Pink sandstone on its own green (ALD.at.cathedral, js/am/aldcity.js): two square towers at the front that were going to have spires until somebody did the sums, a
    rose window between them, nave and aisles, transepts, and a round end to the chancel. From outside only: the doors are shut. The stone's made here for the castle too.
-     aldStone(k,flood,o)   the material. fd [how open, 0, what it is, 0]: 0 dressed, 1 rubble, 2 blocks, 4 slates, 5 boards, 6 lead, 7 flags, 9 coloured glass, 10 plain glass
+     aldStone(k,flood,o)   the material. fd [how open, how far round, what it is, 1 if it's round]: 0 dressed, 1 rubble, 2 blocks, 4 slates, 5 boards, 6 lead, 7 flags, 9 coloured glass, 10 plain glass
      aldFace(p,out,holes,D,dep)  a wall with holes right through its face: the outline and each hole are points, anticlockwise, D how far out the wall is, dep how deep the holes go
      aldArch(x,w,y0,ys,k)  the points of a pointed arch: ys where it starts to bend, k how sharp (1 is the usual)
      aldWin(p,x,w,y0,ys,D,o)  what goes in one: glass, and stone tracery in front of it
      cthBuild()  near by; cthFar()  the skyline
    Its own space: z out of the west doors towards Cathedral Road, y 0 the grass. */
-function aldStone(key,flood,o){o=o||{};return worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0b0b0b,shininess:16,...(o.mat||{})}),{key:'ald'+key,thaw:false,vert:'attribute vec4 fA;varying vec2 vS;varying vec3 vLP,vLN;',vertMain:'vS=vec2(fA.x,fA.z);vLP=position;vLN=normal;',frag:'varying vec2 vS;varying vec3 vLP,vLN;',
-  color:`float aS=floor(vS.y+.5),aG=0.;vec3 aN=normalize(vLN);{vec3 c=diffuseColor.rgb;vec2 t=normalize(vec2(aN.z,-aN.x)+1e-5);vec2 w=abs(aN.y)>.75?vLP.xz:aS<.5?vec2((vLP.x+vLP.z)*.8,vLP.y):vec2(dot(vLP.xz,t),vLP.y);
+function aldStone(key,flood,o){o=o||{};return worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0b0b0b,shininess:16,...(o.mat||{})}),{key:'ald'+key,thaw:false,vert:'attribute vec4 fA;varying vec2 vS,vR;varying vec3 vLP,vLN;',vertMain:'vS=vec2(fA.x,fA.z);vR=vec2(fA.y,fA.w);vLP=position;vLN=normal;',frag:'varying vec2 vS,vR;varying vec3 vLP,vLN;',
+  color:`float aS=floor(vS.y+.5),aG=0.;vec3 aN=normalize(vLN);{vec3 c=diffuseColor.rgb;vec2 t=normalize(vec2(aN.z,-aN.x)+1e-5);vec2 w=abs(aN.y)>.75?vLP.xz:vR.y>.5?vec2(vR.x,vLP.y):aS<.5?vec2((vLP.x+vLP.z)*.8,vLP.y):vec2(dot(vLP.xz,t),vLP.y);
    if(aS<3.){float big=vn(w*.23+vLP.z*.1),mid=vn(w*1.7),st=vn(vec2(w.x*2.6,w.y*.16+9.));
      if(aS==2.||aS==1.){vec2 z=aS==2.?vec2(.92,.40):vec2(.52,.27),q=w/z;q.x+=.5*mod(floor(q.y),2.)+(aS==1.?.35*h21(vec2(floor(q.y),3.)):0.);vec2 a=fwidth(q),e=abs(fract(q)-.5);float f=smoothstep(.95,.22,max(a.x,a.y)),h=h21(floor(q)),h2=h21(floor(q)+41.);
        c*=mix(1.,.88+.22*h,f*(aS==1.?1.5:1.));c=mix(c,c*vec3(1.10,.93,.86),step(.76,h2)*f*.7);c=mix(c,vec3(dot(c,vec3(.35)))*vec3(1.10,1.02,.95),step(h2,.18)*f*.5);
@@ -32,6 +32,8 @@ function aldStone(key,flood,o){o=o||{};return worldFX(new THREE.MeshPhongMateria
 const ALDFLOOD=(k,y)=>`float side=1.-.75*abs(aN.y),up=max(-aN.y,0.);vec2 w2=vec2(dot(vLP.xz,normalize(vec2(aN.z,-aN.x)+1e-5)),0.);float pool=.72+.28*cos(w2.x*.78);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.76,.54)*uNight*${k.toFixed(2)}*(side*(pool*exp(-max(vLP.y,0.)*${(1/y).toFixed(4)})+.16)+up*.5)*(aS==4.?.30:1.)*mix(.4,1.,vS.x);`;
 class StoneGB extends GB{constructor(){super(true);this.fd=[1,0,0,0];}st(n,ao){this.fd=[ao??1,0,n,0];return this;}
   bx(x0,x1,y0,y1,z0,z1,c){this.box(Math.min(x0,x1),y0,Math.min(z0,z1),Math.max(x0,x1),y1,Math.max(z0,z1),c,true);return this;}
+  /* something round standing up: L [[height, radius]..], from the bottom. The stones go round it */
+  drum(x,z,L,n,c){const C=c.isColor?c:new THREE.Color(c),f=this.fd;for(let j=1;j<L.length;j++){const[a,q]=L[j-1],[b,r]=L[j],l=Math.hypot(b-a,r-q)||1,k=this.k,m=Math.max(q,r);for(let i=0;i<=n;i++){const t=i/n*Math.PI*2,S=Math.sin(t),O=Math.cos(t),fa=[f[0],t*m,f[2],1];this.v(x+S*q,a,z+O*q,S*(b-a)/l,(q-r)/l,O*(b-a)/l,C,fa);this.v(x+S*r,b,z+O*r,S*(b-a)/l,(q-r)/l,O*(b-a)/l,C,fa);if(i){const e=k+i*2;this.i.push(e-2,e,e+1,e-2,e+1,e-1);}}}return this;}
   /* a line of stone, pt to pt */
   run(P,r,c,n){for(let i=1;i<P.length;i++)this.tube(P[i-1],P[i],r,r,n||6,c);return this;}}
 const aldV2=P=>P.map(p=>new THREE.Vector2(p[0],p[1]));
