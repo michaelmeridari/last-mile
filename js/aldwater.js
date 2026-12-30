@@ -160,6 +160,7 @@ function aldWaterTick(){if(AWLAMPS.m)AWLAMPS.m.visible=FX.night.value>.05&&Math.
       if(j%2&&j<n){const u=t+6.5/l,X=lerp(a[0],b[0],u)+nx*5,Z=lerp(a[1],b[1],u)+nz*5;if(inset(X,Z,4.6)&&!SQS.at(X,Z)&&Math.hypot(X-17044,Z+7082)>44){bucket(BENCHES,X,Z,{x:X,z:Z,y:Y,rot:Math.atan2(nx,nz)});addRect(X,Z,.95,.3,Math.atan2(nx,nz),Y-1,Y+.6);}}}}
   /* an avenue in from the bridge, past the statue on both sides, to where things go on */
   {const ax=17056,az=-7090,bx=17164,bz=-7119,l=Math.hypot(bx-ax,bz-az),tx=(bx-ax)/l,tz=(bz-az)/l;for(let d=20;d<l-3;d+=13.5)for(const e of[-1,1]){const x=ax+tx*d-tz*e*17,z=az+tz*d+tx*e*17;if(!inset(x,z,4)||SQS.at(x,z)||pits.some(q=>Math.hypot(q[0]-x,q[1]-z)<9))continue;tree(x,z,k++);
+      /* a lamp a little inside each tree, its light on the way through */{const u=x+tz*e*4.4+tx*2.2,v=z-tx*e*4.4+tz*2.2;if(Math.hypot(u-ALDSTAT.x,v-ALDSTAT.z)>9){bucket(LAMPS,u,v,{x:u,z:v,y:Y,rot:Math.atan2(tz*e,-tx*e),hy:[0,0]});addCirc(u,v,.25,Y-1,Y+7);}}
       const X=x+tx*6.7,Z=z+tz*6.7;if(d+7<l-6&&inset(X,Z,4)){bucket(BENCHES,X,Z,{x:X,z:Z,y:Y,rot:Math.atan2(tz*e,-tx*e)});addRect(X,Z,.95,.3,Math.atan2(tz*e,-tx*e),Y-1,Y+.6);}}}
   /* the lawns: [middle x, z, half across, half along] */
   const beds=[];for(const[cx,cz,hw,hd]of[[17181,-7204,34,25],[17188,-7030,27,19]]){const g=2.1;for(const a of[-1,1])for(const b of[-1,1])beds.push({x:cx+a*(hw+g)/2,z:cz+b*(hd+g)/2,hw:(hw-g)/2,hd:(hd-g)/2,a,b,cx,cz});
