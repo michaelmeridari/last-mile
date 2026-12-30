@@ -32,7 +32,7 @@ const GB_T=.163,GB_H=.061,GB_S=.10;
 /* tipped by r (toe up is more than 0) with whichever end that leaves on the floor staying where it was: how far that takes the ankle forwards, and how high it is */
 const gtOff=r=>r<0?GB_T*(1-Math.cos(r))-GB_S*Math.sin(r):-GB_H*(1-Math.cos(r))-GB_S*Math.sin(r),gtUp=r=>r<0?-GB_T*Math.sin(r)+GB_S*Math.cos(r):GB_H*Math.sin(r)+GB_S*Math.cos(r);
 /* what's underfoot at x, z for somebody whose own floor is at y */
-function gtFloor(c,x,z,y){if(c.flat)return y;const h=c.floor?c.floor(x,z,y):surfaceH(x,z,y+.05);return h>y-.62&&h<y+.62?h:y;}
+function gtFloor(c,x,z,y){if(c.flat)return y;const h=c.floor?c.floor(x,z,y):surfaceH(x,z,y+.05);const up=.62+Math.max(0,c.gr||0)*.6;return h>y-.62&&h<y+up?h:y;}
 /* indoors: flat, but for the stairs at home, which are fourteen steps (hStair, homes.js) */
 function gaitHome(x,z,y){const B=typeof HM!=='undefined'&&HM.cur,S=B&&B.stairs;if(!S||!HM.st)return y;const[u,v]=toLocal(B,x,z);if(u<S.x0-.3||u>S.x1+.3)return y;const t=(S.z0-v)/(S.z0-S.z1);return B.y+S.ya+(S.yb-S.ya)*clamp(Math.floor(t*14)+1,0,14)/14;}
 /* set foot F down where it is (x, z in the figure's own space): how high it is there, and which way it slopes */
@@ -76,7 +76,7 @@ function courierWalk(c,ph,amp,wave){if(c.sit){c.gF=null;courierSit(c);return;}if
   const air=c.air||0,fp=c.fp,ac=clamp(c.ac*.011,-.13,.15)*(k<0?-1:1),gr=c.gr*a;
   const ws=clamp(2.6*Math.sin(tm*.33+c.seed),-1,1)*I*(fp?.2:1);   /* under your own eyes, which stay put, only a hint of it */
   /* nobody kicks their heels up as high in a long skirt */
-  const kick=c.skirt?lerp(1,.60,smooth(.46,.64,c.skirt.S.L)):1;
+  const kick=c.skirt?lerp(1,.60,smooth(.40,.62,c.skirt.S.L)):1;
   /* ---- the feet that are down ---- */
   const dx=-Math.sin(c.al),dz=-Math.cos(c.al),rx=Math.cos(ps),rz=-Math.sin(ps),wd=lerp(.088,.045,R),cdy=Math.cos(dy),sdy=Math.sin(dy),ground=G.y-.01-air;
   if(c.jy===undefined||air<=.02){if(c.jp&&air<=.02){c.sv=-1.15;c.jp=false;}}if(air>.02&&!c.jp){c.jp=true;c.js=Math.sin(p)>=0?1:-1;}c.jy=air;
@@ -100,7 +100,7 @@ function courierWalk(c,ph,amp,wave){if(c.sit){c.gF=null;courierSit(c);return;}if
         if(f.dn){f.r+=(-f.un*.10-f.r)*Math.min(1,dt*10);if((far>.065||tw>.55)&&(!busy||tw>1.5||far>.5)){f.dn=false;f.sa=false;f.st=1e-3;f.lift=true;f.u0=0;}}
         else if(!(f.st>0)){f.st=1e-3;f.lift=true;f.u0=0;}
         if(f.st>0){f.st+=dt/.30;if(f.st>=1){f.st=0;f.dn=true;f.x=tx;f.z=0;f.yw=-s*.19;f.r=0;gtSet(c,f,sc,cs,sn);}}}}
-    if(f.dn){f.ly=c.flat||!lock?-air/sc:(f.wy-ground)/sc-air/sc;if(Math.abs(f.ly)>.75)gtSet(c,f,sc,cs,sn),f.ly=(f.wy-ground-air)/sc;const o=gtOff(f.r);f.ax=f.x-Math.sin(f.yw)*o;f.az=f.z-Math.cos(f.yw)*o;f.ay=f.ly+gtUp(f.r);}}
+    if(f.dn){f.ly=c.flat||!lock?-air/sc:(f.wy-ground)/sc-air/sc;if(Math.abs(f.ly)>1)gtSet(c,f,sc,cs,sn),f.ly=(f.wy-ground-air)/sc;const o=gtOff(f.r);f.ax=f.x-Math.sin(f.yw)*o;f.az=f.z-Math.cos(f.yw)*o;f.ay=f.ly+gtUp(f.r);}}
   /* ---- the hips and the chest ---- */
   const fk=fp?.62:1,x=sw*lerp(.022,.012,R)+ws*.028,z=(R*.02+Math.max(0,ac)*.10)*a;
   let y=1.0235-.007*Math.abs(ws)+a*lerp(-.012,-.062,R)+bb*lerp(.012,-.034,R)*fk+c.sq-Math.abs(gr)*.05;
@@ -121,7 +121,7 @@ function courierWalk(c,ph,amp,wave){if(c.sit){c.gF=null;courierSit(c);return;}if
           const h=t-n,q=LEG[0]*Math.sin(t)+LEG[1]*Math.sin(h);ax=H.x+dx*q;az=H.z+dz*q;ay=H.y-LEG[0]*Math.cos(t)-LEG[1]*Math.cos(h);r=h-lerp(.20,.42,R)*(1-smooth(.2,.75,u))+.06*smooth(.5,.9,u);}
         /* backwards it goes the short way, low down */
         if(w<1){const q=lerp(-B,A,smooth(0,1,u)),X=s*wd*rx+q*dx,Z=s*wd*rz+q*dz,Y=GB_S+(.07+.05*Math.min(3,v))*Math.sin(Math.PI*u);ax=lerp(X,ax,w);az=lerp(Z,az,w);ay=lerp(Y,ay,w);r=lerp(-.25*Math.sin(Math.PI*u)-.38*smooth(.6,1,u),r,w);}
-        if(f.lift){f.lift=false;if(f.u0<0||!lock&&fresh){f.sx=f.sy=f.sz=f.sr0=0;f.u0=0;}else{f.sx=f.ax-ax;f.sy=f.ay-ay;f.sz=f.az-az;f.sr0=f.r-r;f.u0=u;}f.ny=undefined;f.yl=f.yw;}
+        if(f.lift){f.lift=false;if(f.u0<0||!lock&&fresh){f.sx=f.sy=f.sz=f.sr0=0;f.u0=0;}else{f.sx=f.ax-ax;f.sy=f.ay-ay;f.sz=f.az-az;f.sr0=f.r-r;f.u0=u;}f.ny=f.ck=undefined;f.yl=f.yw;}
         const o=1-smooth(f.u0,Math.min(1,f.u0+lerp(.5,.36,R)),u);ax+=f.sx*o;ay+=f.sy*o;az+=f.sz*o;r+=f.sr0*o;f.yt=ps-s*.06;f.yw=lerp(f.yl,f.yt,smooth(0,.6,u));
         /* and where it's going to land */
         const b=Math.max(0,k),lr=lerp(.30,.07,R)*b-.38*(1-b),x0=s*wd*rx+A*dx,z0=s*wd*rz+A*dz,e=smooth(lerp(.30,.46,R),1,u);f.lx=x0;f.lz=z0;
@@ -132,6 +132,7 @@ function courierWalk(c,ph,amp,wave){if(c.sit){c.gF=null;courierSit(c);return;}if
           ax+=(X-ax)*e*e;az+=(Z-az)*e*e;ay+=(Y-ay)*e*e;r=lerp(r,lr,e*e);}
         /* clear of the ground, and of the step in front */
         const fl=Math.max(lerp(f.ly||0,ly,smooth(.1,.5,u)),u>.35?ly*smooth(.35,.55,u):-9)+gtUp(r)+.034*Math.sin(Math.PI*u);ay=Math.max(ay,fl);
+        /* going up steps: over each of them, not through */if(lock&&!c.flat&&(c.gr>.25||ly-(f.ly||0)>.10)){const w=(q)=>{const a=ax-Math.sin(f.yw)*q,b=az-Math.cos(f.yw)*q;return gtFloor(c,G.x+(a*cs+b*sn)*sc,G.z+(b*cs-a*sn)*sc,ground+.35);},h=(Math.max(w(.17),w(0))-ground)/sc;f.ck=f.ck===undefined?f.ly||0:f.ck+(h-f.ck)*Math.min(1,dt*32);if(h<.95)ay=Math.max(ay,f.ck+gtUp(r)+.01);}
         f.ax=ax;f.ay=ay;f.az=az;f.r=r;f.fly=true;}
       else{/* a small step to where it ought to be */const u=clamp(f.st,0,1);if(f.lift){f.lift=false;f.sx=f.ax;f.sy=f.ay;f.sz=f.az;f.sr0=f.r;f.yl=f.yw;f.hi=Math.min(.09,.03+.12*Math.hypot(f.ax-s*.1,f.az)+.03*Math.abs(f.yw+s*.19));}
         const e=smooth(0,1,u);f.yw=lerp(f.yl,-s*.19,e);f.ax=lerp(f.sx,s*.100,e);f.az=lerp(f.sz,0,e);f.r=lerp(f.sr0,0,e)-.20*Math.sin(Math.PI*u);f.ay=Math.max(lerp(f.sy,GB_S,e)+f.hi*Math.sin(Math.PI*u),gtUp(f.r));}}
