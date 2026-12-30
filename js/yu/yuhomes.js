@@ -83,17 +83,21 @@ YUTICKS.push(dt=>{const B=HM.cur;let on=1;if(B&&B.levels[HM.lv]){const[x,z]=toLo
 
 /* ================= water indoors ================= */
 /* in a basin, a sink or a bath: clear where it's shallow, and it moves. aD: where something's falling into it (x, z), how hard, and how deep it is */
-const YHWA=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uT:FX.time,uN:FX.night,uLit:YHLIT},vertexShader:'attribute vec4 aD;attribute float aE;varying vec2 vU;varying vec3 vE;varying vec4 vD;varying float vR;void main(){vU=position.xz;vD=aD;vR=aE;vec4 e=modelViewMatrix*vec4(position,1.);vE=e.xyz;gl_Position=projectionMatrix*e;}',
-  fragmentShader:GLSL_NOISE+`varying vec2 vU;varying vec3 vE;varying vec4 vD;varying float vR;uniform float uT,uN,uLit;
+const yhWater=sky=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,defines:sky?{SKY:1}:{},uniforms:{uT:FX.time,uN:FX.night,uLit:sky?{value:.35}:YHLIT,uSky:skyU.hor,uTop:skyU.top},vertexShader:'attribute vec4 aD;attribute float aE;varying vec2 vU;varying vec3 vE;varying vec4 vD;varying float vR;void main(){vU=position.xz;vD=aD;vR=aE;vec4 e=modelViewMatrix*vec4(position,1.);vE=e.xyz;gl_Position=projectionMatrix*e;}',
+  fragmentShader:GLSL_NOISE+`varying vec2 vU;varying vec3 vE;varying vec4 vD;varying float vR;uniform float uT,uN,uLit;uniform vec3 uSky,uTop;
   float h(vec2 p){float d=length(p-vD.xy);return .010*vn(p*6.+vec2(uT*.35,uT*.2))+.005*vn(p*15.-vec2(uT*.5,-uT*.4))+vD.z*.0034*sin(d*88.-uT*13.)*exp(-d*9.)*smoothstep(.0,.02,d);}
   void main(){float e=.004;float a=h(vU);vec3 n=normalize(vec3((a-h(vU+vec2(e,0.)))/e*1.5,1.,(a-h(vU+vec2(0.,e)))/e*1.5));vec3 N=normalize((viewMatrix*vec4(n,0.)).xyz),v=normalize(-vE);if(dot(N,v)<0.)N=-N;
     float f=.03+.97*pow(1.-clamp(dot(N,v),0.,1.),4.5);vec3 r=(vec4(reflect(-v,N),0.)*viewMatrix).xyz;
     float dp=vD.w*smoothstep(1.02,.55,vR);vec3 body=mix(vec3(.60,.72,.67),vec3(.13,.33,.34),dp);
     float c=1.-abs(2.*vn(vU*8.+vec2(uT*.28,-uT*.2)+n.xz*1.5)-1.);body+=vec3(.30,.34,.28)*pow(c,7.)*(.35+.4*dp);
-    vec3 up=mix(vec3(.34,.27,.20),vec3(.86,.80,.68),smoothstep(-.05,.9,r.y+.35*vn(r.xz*3.)));float L=mix(1.,mix(.16,.78,uLit),uN);
+    vec3 up=mix(vec3(.34,.27,.20),vec3(.86,.80,.68),smoothstep(-.05,.9,r.y+.35*vn(r.xz*3.)));
+    #ifdef SKY
+    up=mix(uSky,uTop,smoothstep(.0,.7,r.y))/max(.25,mix(1.,mix(.16,.78,uLit),uN));
+    #endif
+    float L=mix(1.,mix(.16,.78,uLit),uN);
     float d=length(vU-vD.xy),fm=vD.z*smoothstep(.030,.0,d+.012*vn(vU*90.+uT*6.));
     float s=pow(clamp(dot(r,normalize(vec3(.25,1.,.18))),0.,1.),90.);vec3 o=mix(body,up,f)+s*.45+fm*.5;
-    gl_FragColor=vec4(o*L,clamp(mix(.20,.80,dp)+f*.75+s*.3+fm*.6,0.,.97));}`});
+    gl_FragColor=vec4(o*L,clamp(mix(.20,.80,dp)+f*.75+s*.3+fm*.6,0.,.97));}`}),YHWA=yhWater(0),YHWO=yhWater(1);/* YHWO: out of doors */
 /* fn(angle, 0 to 1) is a spot on it; its middle is 0, 0 */
 function yhStill(n,fn,dx,dz,k,deep){const P=[0,0,0],D=[dx,dz,k,deep],E=[0],I=[],R=[.5,.85,1];R.forEach((r,j)=>{for(let i=0;i<n;i++){const[x,z]=fn(i/n*6.2832,r),a=1+j*n+i,b=1+j*n+(i+1)%n;P.push(x,0,z);D.push(dx,dz,k,deep);E.push(r);j?I.push(a-n,b-n,b,a-n,b,a):I.push(0,b,a);}});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('aD',new THREE.Float32BufferAttribute(D,4));g.setAttribute('aE',new THREE.Float32BufferAttribute(E,1));g.setIndex(I);return g;}
 const yhPutAt=(b,m,x,y,z)=>{const q=b.m||{x:0,y:0,z:0,co:1,si:0};m.position.set(x*q.co+z*q.si+q.x,y+q.y,-x*q.si+z*q.co+q.z);m.rotation.y=Math.atan2(q.si,q.co);b.fg.add(m);return m;};
@@ -121,9 +125,9 @@ function yhPanel(W,H,st,c){const id=[W.toFixed(2),H.toFixed(2),st,c].join();if(_
   return _yhPan[id]=p.build();}
 /* o: n panels, how many of them slide (the middle ones; n 2: one), y1, st, c, nm, k, out: which side the weather's on */
 function yhScreen(c,ax,at,a,e,o){o=o||{};const{B,L,li}=c,n=o.n||4,W=(e-a)/n,H=o.y1||2.3,st=o.st??1,G=yhPanel(W,H,st,o.c||YHC.wood2),mv=o.mv||(n>2?2:1),i0=n>2?(n-mv)/2:0,i1=n>2?i0+mv:1,out=o.out||1,sl=[],put=(i,off)=>{const m=new THREE.Mesh(G,(ax==='x'?out:-out)>0?YHPM:YHPM2);m.castShadow=true;if(ax==='z')m.rotation.y=-Math.PI/2;m.position.set(ax==='x'?a+i*W:at+off,.03,ax==='x'?at+off:a+i*W);L.g.add(m);return m;};
-  for(let i=0;i<n;i++){const mvs=i>=i0&&i<i1,m=put(i,mvs?-out*.030:out*.030);if(mvs)sl.push([m,a+i*W,a+(n>2?(i<n/2?i-mv/2:i+mv/2):i+1)*W]);else L.rects.push(ax==='x'?[a+i*W,a+(i+1)*W,at-.06,at+.06]:[at-.06,at+.06,a+i*W,a+(i+1)*W]);}
+  for(let i=0;i<n;i++){const mvs=i>=i0&&i<i1,in_=mv>2&&i>i0&&i<i1-1,m=put(i,mvs?-out*(in_?.090:.030):out*.030);if(mvs){/* the outermost reach a little past the ones that stand still, or there's a line of daylight at every join */const l=n>2&&i<n/2?.03:0,r=n>2&&i<n/2?0:.03;m.scale.x=(W+l+r)/W;sl.push([m,a+i*W-l,a+(n>2?(i<n/2?i0-1:i1):i+1)*W-l]);/* they all come to rest in front of the one that stands still, each in its own track */m.position[ax]-=l;}else L.rects.push(ax==='x'?[a+i*W,a+(i+1)*W,at-.06,at+.06]:[at-.06,at+.06,a+i*W,a+(i+1)*W]);}
   /* the track they run in, and the board over them */
-  const b=c.b;b.m=null;b.st(7);const q=(t0,t1,y0,y1)=>ax==='x'?b.box(a,y0,at-t1,e,y1,at-t0,YHC.dark,true):b.box(at-t1,y0,a,at-t0,y1,e,YHC.dark,true);q(-.075,.075,-.02,.036);
+  const b=c.b;b.m=null;b.st(7);const q=(t0,t1,y0,y1)=>ax==='x'?b.box(a,y0,at-t1,e,y1,at-t0,YHC.dark,true):b.box(at-t1,y0,a,at-t0,y1,e,YHC.dark,true);q(mv>2&&out<0?-.135:-.075,mv>2&&out>0?.135:.075,-.02,.036);
   const w=W*mv/(n>2?1:1),mid=(a+(n>2?(i0+mv/2)*W:W/2)),D={i:HDRS.length,B,lv:li,m:{rotation:{y:0}},cl:0,op:1,ax,a:a+i0*W,b:a+i1*W,at,x:ax==='x'?mid:at,z:ax==='x'?at:mid,n:o.nm||'the screens',k:o.k||'',sl};HDRS.push(D);YHS.push({B,d:D,k:-1});
   if(L.wins.length<8)L.wins.push(ax==='x'?[mid,1.5,at-out*.3,o.day??1.15]:[at-out*.3,1.5,mid,o.day??1.15]);return D;}
 function yhSlide(d){const k=d.m.rotation.y,q=YHS.find(q=>q.d===d);q.k=k;const u=k*k*(3-2*k);for(const[m,p0,p1]of d.sl)d.ax==='x'?m.position.x=lerp(p0,p1*1-(p1>p0?.05:-.05),u):m.position.z=lerp(p0,p1-(p1>p0?.05:-.05),u);d.B.moved=true;}
@@ -281,7 +285,7 @@ const yhPlinth=(p,x0,x1,z0,z1,y)=>{YUK.box(p,x0,-2.4,z0,x1,y-.10,z1,YUC_.stone,7
 /* steps down from y along a side: ax the way they run, u where they start, s which way, a..b how wide */
 function yhSteps(p,ax,u,s,a,b,y,y0){const n=Math.max(1,Math.round((y-(y0||0))/.17));for(let i=1;i<n;i++){const h=lerp(y,y0||0,i/n),q0=u+s*(i-1)*.32,q1=u+s*i*.32,lo=Math.min(q0,q1),hi=Math.max(q0,q1);ax==='z'?YUK.box(p,a,-.6,lo,b,h,hi+.0,YUC_.stone2,7,.27+i*.1):YUK.box(p,lo,-.6,a,hi,h,b,YUC_.stone2,7,.27+i*.1);}return n;}
 /* somewhere dry for the bike: posts, a tiled roof, a back wall with a bench of tools on one side (w: 'x0','x1','z0','z1') */
-function yhShed(p,q,w,o){o=o||{};const dy=HX.shedY=o.y||0,M0=p.m;if(dy)p.at(0,dy,0,0);const[x0,x1,z0,z1]=q,xc=(x0+x1)/2,zc=(z0+z1)/2,W=(x1-x0)/2,D=(z1-z0)/2,h=2.35;YUK.box(p,x0-.2,-.8,z0-.2,x1+.2,.05,z1+.2,YUC_.stone,7,.22);for(const x of[x0+.12,x1-.12])for(const z of D>2.2?[z0+.12,zc,z1-.12]:[z0+.12,z1-.12]){YUK.column(p,x,z,.05,h+.1,.10,YUC_.wood2);HX.solid.push([x-.13,x+.13,z-.13,z+.13]);}for(const z of[z0+.12,z1-.12])YUK.box(p,x0,h-.12,z-.09,x1,h+.10,z+.09,YUC_.wood,12,.2,true);for(const x of[x0+.12,x1-.12])YUK.box(p,x-.09,h-.12,z0,x+.09,h+.10,z1,YUC_.wood,12,.2,true);
+function yhShed(p,q,w,o){o=o||{};const dy=HX.shedY=o.y||0,M0=p.m;if(dy)p.at(0,dy,0,0);const[x0,x1,z0,z1]=q,xc=(x0+x1)/2,zc=(z0+z1)/2,W=(x1-x0)/2,D=(z1-z0)/2,h=2.35;YUK.box(p,x0-.2,-.8,z0-.2,x1+.2,.05,z1+.2,YUC_.stone,7,.22);for(const x of[x0+.12,x1-.12])for(const z of D>2.2?[z0+.12,zc,z1-.12]:[z0+.12,z1-.12]){YUK.column(p,x,z,.05,h+.1,.10,YUC_.wood2);HX.solid.push([x-.13,x+.13,z-.13,z+.13]);}for(const z of[z0+.12,z1-.12])YUK.box(p,x0,h-.12,z-.09,x1,h+.17,z+.09,YUC_.wood,12,.2,true);for(const x of[x0+.12,x1-.12])YUK.box(p,x-.09,h-.12,z0,x+.09,h+.17,z1,YUC_.wood,12,.2,true);
   const m=p.m;p.at(xc,h+.05+dy,zc,D>W?Math.PI/2:0);YUK.roof(p,{line:0x6a4a34,hw:Math.max(W,D)+.75,hd:Math.min(W,D)+.7,y:0,h:1.15,t:'gable',c:o.c||YUC_.tile,lift:.5,wx:Math.max(W,D),wz:Math.min(W,D),sd:.44,end:.6,rh:.2,rw:.1,nu:6,nv:3});for(const s of[-1,1])YUK.gable(p,s*(Math.max(W,D)-.02),Math.min(W,D)+.1,.03,1.15,YUC_.white,1,.4,s);p.m=m;
   const V=w||'x0',al=V[0]==='x',at=V==='x0'?x0+.12:V==='x1'?x1-.12:V==='z0'?z0+.12:z1-.12,s=V[1]==='0'?1:-1;if(al){YUK.box(p,Math.min(at,at-s*.08),0,z0,Math.max(at,at+s*.0)+.02,h-.1,z1,YUC_.white,1,.4);HX.solid.push([at-.1,at+.1,z0,z1]);YUK.box(p,Math.min(at,at+s*.52),.80,z0+.3,Math.max(at,at+s*.52),.86,z1-.3,0x8a6444,12,.3,true);for(const z of[z0+.45,z1-.45])YUK.box(p,at+s*.44-.04,0,z-.04,at+s*.44+.04,.80,z+.04,YUC_.wood);HX.solid.push([Math.min(at,at+s*.55),Math.max(at,at+s*.55),z0+.3,z1-.3]);YUK.box(p,at+s*.26-.16,.86,zc-1.0,at+s*.26+.16,1.06,zc-.5,0x9a3226,0);p.tube([at+s*.26,.86,zc+.5],[at+s*.26,1.16,zc+.5],.10,.07,10,0x4a6a62,true);p.geo(new THREE.TorusGeometry(.26,.075,8,18),C=>C.set(0x1c1d20),new THREE.Matrix4().makeRotationY(Math.PI/2).setPosition(at+s*.14,1.5,zc));}
   else{YUK.box(p,x0,0,Math.min(at,at-s*.08),x1,h-.1,Math.max(at,at-s*.08),YUC_.white,1,.4);HX.solid.push([x0,x1,at-.1,at+.1]);}
