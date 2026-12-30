@@ -1,5 +1,5 @@
 /* ---------- the line to Portamare: what's built along it ----------
-   Track, arches, the iron bridge over the S1, telegraph poles, fences, signals. Where it runs is js/am/rail2.js, and the stations and trains are the other
+   Track, arches, the iron bridge over the D1, telegraph poles, fences, signals. Where it runs is js/am/rail2.js, and the stations and trains are the other
    line's (railway.js, train.js). Everything's put up in lengths, as you come near. */
 const LOOP2=[RUN2.meet-LOOP_L-112,RUN2.meet+LOOP_L+112],R2G=new Map(),r2Key=(x,z)=>Math.floor(x/60)+','+Math.floor(z/60);
 if(RAIL2.len){const L=RAIL2.pts,N=L.length-1,B0=RAIL2.base,near=(p,o,fn)=>soon({x:p.x,z:p.z,r:o.r||2400,must:o.must||150},fn),dalm=x=>x>WB.x1-300;

@@ -404,7 +404,7 @@ function yuMapWater(g,T,sc){g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillSty
 
 /* what the town halls' information desks say about it (js/hallinfo.js picks this up from `hall` below). Everything in it can be seen from the road or on foot today */
 const YUHALL={map:'Yunhai',motto:'it was here a minute ago',
-  get:'You need a visa: £40, from the officer at the great gate. The only road in is the K1 across Altanuur, and it\'s a long one, so fill up in Ondolai. Once you\'re here, every town has petrol.',
+  get:'You need a visa: £40, from the officer at the great gate. The only road in is the AN1 across Altanuur, and it\'s a long one, so fill up in Ondolai. Once you\'re here, every town has petrol.',
   hello:'"Welcome, welcome. Sit down. The kettle\'s on, the mist\'s in, and nothing in this town has ever started before it was ready."',
   away:'"Yunhai? Oh, it\'s a long way. That\'s half of it. You come down out of the wind and there\'s a sea with mountains standing in it, and it isn\'t a sea. It\'s cloud. Go in the morning."',
   tip:'"Go to the high ones early and the low ones late. If you can\'t see anything, wait. It comes and goes."',

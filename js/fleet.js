@@ -36,9 +36,9 @@ const bikeName=k=>FLEET[k].mk+' '+FLEET[k].n_;
 
 /* ---- paint and metal: one material does the lot. fA: how shiny (chrome 1), how glossy, 1 to keep its own colour, glow ---- */
 /* a bike that's been brought indoors has the lamps to see by, like everything else in there (bikeGlow in stable.js) */
-const BIKELIT={uBIn:{value:0},uBAt:{value:new THREE.Vector2()},uFill:LITFILL};
-const FLX={uniforms:BIKELIT,vert:'attribute vec4 fA;varying vec4 vA;varying vec3 vFO;',vertMain:'vA=fA;vFO=position;',frag:'varying vec4 vA;varying vec3 vFO;uniform vec3 uFill;uniform float uFin,uBIn;uniform vec2 uBAt;',beam:false,
-  color:'if(vA.z>.5)diffuseColor.rgb=vColor;vec3 own=diffuseColor.rgb;diffuseColor.rgb*=1.-.70*vA.x;',
+const BIKELIT={...SHINE.u,uBIn:{value:0},uBAt:{value:new THREE.Vector2()},uFill:LITFILL};
+const FLX={photo:'own',photoL:1,uniforms:BIKELIT,vert:'attribute vec4 fA;varying vec4 vA;varying vec3 vFO;',vertMain:'vA=fA;vFO=position;',frag:SHINE_GL+'varying vec4 vA;varying vec3 vFO;uniform vec3 uFill;uniform float uFin,uBIn;uniform vec2 uBAt;',beam:false,
+  color:'if(vA.z>.5){diffuseColor.rgb=vColor;if(uPhK>.01&&vA.x<.01){if(vA.y>.27&&vA.y<.37)phM(diffuseColor.rgb,phP(),13,1.15);else if(vA.y>.03&&vA.y<.115)phM(diffuseColor.rgb,phP(),8,.55);}}vec3 own=diffuseColor.rgb;diffuseColor.rgb*=1.-.70*vA.x;',
   emissive:`{vec3 rV=normalize(vViewPosition),rR=normalize((vec4(reflect(-rV,normal),0.)*viewMatrix).xyz);float q=rR.y;
    #ifdef INDOOR
    float am=.92;vec3 sky=mix(vec3(.62,.58,.52),vec3(.98,.95,.88),smoothstep(.35,.85,q+.10*sin(rR.x*9.)));totalEmissiveRadiance+=diffuseColor.rgb*(.10+.14*(normal.y*.5+.5)+uNight*(.26+.24*(normal.y*.5+.5)));
@@ -50,8 +50,12 @@ const FLX={uniforms:BIKELIT,vert:'attribute vec4 fA;varying vec4 vA;varying vec3
     else if(uFin<2.5){vec3 fq=floor(vFO*620.);float sp=h21(fq.xy+fq.z*7.),fd=smoothstep(1.3,.35,length(fwidth(vFO*620.)));totalEmissiveRadiance+=(own*.8+.06)*(step(.90,sp)*fd+.10*(1.-fd))*am*(.15+.85*pow(1.-fr2,2.))*.42;own=mix(own,own*1.25,1.-fr2);}
     else{vec3 al=mix(vec3(.05,.62,.38),mix(vec3(.10,.34,.70),vec3(.42,.12,.62),smoothstep(.45,.85,fr2)),smoothstep(.12,.5,fr2+.10*rR.x));diffuseColor.rgb=al;own=al;totalEmissiveRadiance+=al*.10*am;}}
    {float bi=uBIn*(1.-smoothstep(7.,9.,distance(vWP.xz,uBAt)));am=mix(am,.92,bi);sky=mix(sky,mix(vec3(.62,.58,.52),vec3(.98,.95,.88),smoothstep(.35,.85,q)),bi);totalEmissiveRadiance+=diffuseColor.rgb*bi*(.36+.38*(normal.y*.5+.5));}
-   vec3 gr=mix(vec3(.34,.31,.28),vec3(.07,.07,.075),smoothstep(0.,-.55,q)),e=mix(gr,sky,smoothstep(-.05,.08,q))*am;float fr=pow(1.-clamp(dot(rV,normal),0.,1.),4.);
-   totalEmissiveRadiance+=e*(own*vA.x*.86+vec3(.10*vA.x+(.035+.42*fr)*vA.y));totalEmissiveRadiance+=vColor*vA.w+own*uFill*(.72+.28*normal.y)*(1.-.4*vA.x);}`};
+   vec3 gr=mix(vec3(.34,.31,.28),vec3(.07,.07,.075),smoothstep(0.,-.55,q)),e=mix(gr,sky,smoothstep(-.05,.08,q))*am;
+   #ifndef INDOOR
+   e=mix(e,shEnv(rR,vA.x>.5?.3:1.),uShK*uShO*(1.-uBIn*(1.-smoothstep(7.,9.,distance(vWP.xz,uBAt)))));
+   #endif
+   float fr=pow(1.-clamp(dot(rV,normal),0.,1.),4.);
+   totalEmissiveRadiance+=e*(own*vA.x*.86+vec3(.10*vA.x+(.045+.55*fr)*vA.y));totalEmissiveRadiance+=vColor*vA.w+own*uFill*(.72+.28*normal.y)*(1.-.4*vA.x);}`};
 /* the finish that goes with a colour (BIKECOLS): none, pearl, flake or one that changes as you walk round it */
 const paintFin=c=>typeof BIKECOLS==='undefined'?0:(BIKECOLS.find(q=>q[1]===c)||[])[2]||0;
 function fleetMat(col,indoor){const m0={value:indoor?0:paintFin(col)},m1={value:0},m=worldFX(new THREE.MeshPhongMaterial({color:col,vertexColors:true,specular:0x333333,shininess:60,side:THREE.DoubleSide}),{...FLX,key:indoor?'fleetin':'fleet',defs:indoor?'#define INDOOR\n':'',uniforms:{...BIKELIT,uFin:m0,uSch:m1}});m.userData.fin=m0;m.userData.sch=m1;return m;}

@@ -26,11 +26,11 @@ Coordinates here are map km (east, north). World x = east*1000, z = -north*1000.
   the vineyard and winery (37.9,15.0) r 80; the marina quay for boat hire (38.9,7.4).
 
 ## Roads (left-hand driving, as everywhere. English spoken, money is pounds)
-- Numbered S1.. Signs: sea blue with white text, white border; towns named on white with a blue band. Limits shown in km/h: 50 town, 90 country, 130 on the S1.
-- S1: the M1 carried on as an autostrada (dual carriageway as the M1) to a roundabout above Portamare, about (38.2,10.2). Then S1 single to Festamar and the park road.
-- S2: the coast road from the end of Saltby Lane: cliffs, a couple of short tunnels with windows to the sea, Capo Lanterna's neck (lane out to the lighthouse), Portamare, Cala Serena, the long beach, Festamar.
+- Numbered D1.. Signs: sea blue with white text, white border; towns named on white with a blue band. Limits shown in km/h: 50 town, 90 country, 130 on the D1.
+- D1: the M1 carried on as an autostrada (dual carriageway as the M1) to a roundabout above Portamare, about (38.2,10.2). Then D1 single to Festamar and the park road.
+- D2: the coast road from the end of Saltby Lane: cliffs, a couple of short tunnels with windows to the sea, Capo Lanterna's neck (lane out to the lighthouse), Portamare, Cala Serena, the long beach, Festamar.
   This is meant to be the best riding road in the game: flowing bends, stone parapets, laybys with views.
-- S3: from the S1 by Oliveto, hairpins up to Castelvento, on to Vignola, Rocca Bianca, and down to Festamar. S4: Portamare straight up to Vignola.
+- D3: from the D1 by Oliveto, hairpins up to Castelvento, on to Vignola, Rocca Bianca, and down to Festamar. D4: Portamare straight up to Vignola.
 - Number plates: sea blue 0x2f6fb0 with white 0xf4f1e6. Cars there: small, round, pastel little city cars, three-wheeled vans, open-top sports cars, scooters; coaches for tourists.
 - Flag: sea blue 0x2f6fb0, white 0xf4f1e6, terracotta 0xc8643c.
 - Buildings: stucco in ochre, terracotta, rose, cream, with low terracotta tile roofs, wooden shutters, arcades, washing lines, balconies with pots, tiled domes. Rocca Bianca all white and blue. Castelvento bare stone.

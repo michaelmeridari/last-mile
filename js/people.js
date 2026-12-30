@@ -86,7 +86,7 @@ vec3 tone(float c){if(c>99.5)c-=100.;vec3 sk=skinTone(iMisc.x);
   if(c<14.5)return bit(2.)>.5?sk:iTop;if(c<15.5)return bit(3.)>.5?sk:iLeg;if(c<16.5)return bit(4.)>.5?mix(iTop,vec3(.90,.86,.78),.72):iTop;if(c<17.5)return vec3(.065,.075,.125);if(c>19.5)return vec3(.80,.40,.12);if(c>18.5)return sk*vec3(.86,.67,.63);return vec3(.90,.91,.90);}
 `+PPL_VARY;
 const PPL_MAIN=`{vec3 nn=objectNormal;folkVary(transformed);pose(transformed,nn);vNormal=normalize(normalMatrix*mat3(instanceMatrix)*nn);vWN=mat3(modelMatrix)*mat3(instanceMatrix)*nn;vPC=tone(aP.y);}`;
-function peopleMat(indoor,dog){return worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0}),{key:'ppl'+(indoor?'I':'')+(dog?'D':''),defs:dog?'#define DOG\n':'',vert:PPL_VERT,vertMain:PPL_MAIN,noFlip:true,
+function peopleMat(indoor,dog){return worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0}),{photo:'own',photoL:'bare',key:'ppl'+(indoor?'I':'')+(dog?'D':''),defs:dog?'#define DOG\n':'',vert:PPL_VERT,vertMain:PPL_MAIN,noFlip:true,
   frag:FOLK_PAINT,beam:!indoor,
   color:`{diffuseColor.rgb=folkCol();${indoor?'vec3 fn=folkN();gIn=diffuseColor.rgb*(.50+.40*clamp(fn.y*.6+.4,0.,1.)+.10*fn.x+.14*abs(fn.z));diffuseColor.rgb*=.12;':''}}`,
   emissive:indoor?'totalEmissiveRadiance+=gIn;':'normal=normalize((viewMatrix*vec4(folkN(),0.)).xyz);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.78,.5)*uNight*.16;',

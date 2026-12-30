@@ -83,7 +83,7 @@ function alRaw(x,z){let h=alLand(x,z);const F=ALF;F.e=1e9;F.dr=0;F.lean=1;F.gr=0
   return h;}
 /* the lie of the land leans towards the roads (as ttLean does). One sheet of numbers for the roads in all three countries: nvRaw and dmRaw ask it too */
 const ALL={x0:24000,z0:-40400,n:812,m:626,s:40,S:null};
-function alLean(r){const D=ALL,R0=r.cls==='alpath'?90:r.name==='K1'||r.cls!=='b'?200:420;if(!D.S)for(const k of'SWMC')D[k]=new Float32Array(D.n*D.m);
+function alLean(r){const D=ALL,R0=r.cls==='alpath'?90:r.name==='AN1'||r.cls!=='b'?200:420;if(!D.S)for(const k of'SWMC')D[k]=new Float32Array(D.n*D.m);
   for(let i=0;i<r.n;i+=2){const p=r.pts[i];if(p.br)continue;const R=R0>300?lerp(80,R0,smooth(0,900,p.s)):R0,d=p.y-.24-p.t0,i0=Math.max(0,Math.ceil((p.x-R-D.x0)/D.s)),i1=Math.min(D.n-1,Math.floor((p.x+R-D.x0)/D.s)),j0=Math.max(0,Math.ceil((p.z-R-D.z0)/D.s)),j1=Math.min(D.m-1,Math.floor((p.z+R-D.z0)/D.s));
     for(let j=j0;j<=j1;j++)for(let a=i0;a<=i1;a++){const e=Math.hypot(D.x0+a*D.s-p.x,D.z0+j*D.s-p.z);if(e>=R)continue;const w=smooth(R,30,e),q=w*w*w*w,k=j*D.n+a;D.S[k]+=q*d;D.W[k]+=q;if(w>D.M[k])D.M[k]=w;}}
   D.dirty=true;}
@@ -133,14 +133,14 @@ function alWater(x,z){if(x>39000&&x<42000){const l=TTLG.get(ttLk(x,z));if(l)for(
 const alOnSalt=(x,z)=>{if(Math.abs(x-ALLAKE.x)>1100||Math.abs(z-ALLAKE.z)>850)return false;alRaw(x,z);return ALF.salt>4;};
 
 /* ---- roads ----
-   K1 the long road, Tavrin to the Yunhai gate. K2 comes in from Norvale (where it's the N5), K3 from Dalmalio (the S5). Three tracks leave the
+   AN1 the long road, Tavrin to the Yunhai gate. AN2 comes in from Norvale (where it's the N5), AN3 from Dalmalio (the D5). Three tracks leave the
    long road and come back to it. Four trails are for walking, though nobody will stop you */
 const ALROADS=[],ALJ={};
 const ALRC={algrav:{half:4.2,lim:70,pri:4.8,win:100,grade:.09},altrk:{half:2.5,lim:50,pri:2.6,win:60,grade:.12},alpath:{half:1.05,lim:20,pri:1.9,win:30,grade:.22},algrass:{half:1.55,lim:40,pri:1.95,win:60,grade:.12}};
 const AL_K1=[[37,27],[37.5,27.12],[38.3,27.5],[39,28.15],[39.6,28.75],[40.06,29.12],[40.55,29.5],[41.05,30.2],[41.7,30.62],[42.5,30.52],[43.3,30.2],[43.78,29.85],[44.08,29.25],[44.42,28.62],[44.66,28.22],[44.98,27.98],[45.12,27.62],[45.42,27.32],[45.86,27.2],[46.08,26.92],[46.55,26.72],[47.3,26.95],[48,27.35],[48.55,28],[48.88,28.55],[49.1,29],[49.42,29.55],[50.1,30.05],[50.75,30.35],[51.3,31.1],[51.95,31.75],[52.5,31.75],[52.88,31.35],[53.15,30.85],[53.5,30.5],[53.8,30.36],[54.1,30.33],[54.42,30.12],[54.74,29.78],[54.88,29.42],[55.06,29.3],[55.19,29.46],[55.08,29.85],[55.03,30.2],[55.2,30.45],[55.5,30.5],[55.78,30.5],[56,30.5]];
 const ALLINES=[
-  ['K2','b',[null,[24.65,27.766],[24.781,27.648],[24.958,27.682],[25.334,27.867],[25.71,28.053],[26.083,28.241],[26.419,28.49],[26.796,28.667],[27.166,28.861],[27.524,29.078],[27.924,29.119],[28.05,29.09],[28.27,29.045],[28.47,28.92],[28.696,28.83],[29.012,29.043],[29.395,29.164],[29.79,29.296],[30.19,29.397],[30.589,29.313],[30.919,29.061],[31.183,28.74],[31.524,28.522],[31.8,28.5],[32.8,28.6],[33.6,28.4],[34.5,27.95],[35.5,27.45],[36.3,27.2],[37,27]],80],
-  ['K3','b',[null,[38.09,15.93],[37.786,16.208],[37.413,16.395],[37.01,16.495],[36.591,16.5],[36.177,16.533],[35.788,16.686],[35.39,16.82],[34.992,16.953],[34.592,17.077],[34.392,17.119],[34.261,17.208],[34.34,17.319],[34.532,17.381],[34.942,17.365],[35.315,17.456],[35.362,17.831],[35.458,18.234],[35.504,18.646],[35.624,19.04],[35.847,19.395],[36.129,19.699],[36.471,19.94],[36.737,20.259],[36.938,20.627],[37.126,21.003],[37.241,21.397],[37.174,21.801],[37.299,22.185],[37.288,22.584],[37.13,22.97],[36.885,23.308],[36.544,23.544],[36.149,23.684],[35.952,23.752],[35.808,23.856],[35.835,24.015],[35.965,24.173],[36.174,24.531],[36.3,24.9],[36.35,25.3],[36.45,26],[36.75,26.55],[37,27]],80],
+  ['AN2','b',[null,[24.65,27.766],[24.781,27.648],[24.958,27.682],[25.334,27.867],[25.71,28.053],[26.083,28.241],[26.419,28.49],[26.796,28.667],[27.166,28.861],[27.524,29.078],[27.924,29.119],[28.05,29.09],[28.27,29.045],[28.47,28.92],[28.696,28.83],[29.012,29.043],[29.395,29.164],[29.79,29.296],[30.19,29.397],[30.589,29.313],[30.919,29.061],[31.183,28.74],[31.524,28.522],[31.8,28.5],[32.8,28.6],[33.6,28.4],[34.5,27.95],[35.5,27.45],[36.3,27.2],[37,27]],80],
+  ['AN3','b',[null,[38.09,15.93],[37.786,16.208],[37.413,16.395],[37.01,16.495],[36.591,16.5],[36.177,16.533],[35.788,16.686],[35.39,16.82],[34.992,16.953],[34.592,17.077],[34.392,17.119],[34.261,17.208],[34.34,17.319],[34.532,17.381],[34.942,17.365],[35.315,17.456],[35.362,17.831],[35.458,18.234],[35.504,18.646],[35.624,19.04],[35.847,19.395],[36.129,19.699],[36.471,19.94],[36.737,20.259],[36.938,20.627],[37.126,21.003],[37.241,21.397],[37.174,21.801],[37.299,22.185],[37.288,22.584],[37.13,22.97],[36.885,23.308],[36.544,23.544],[36.149,23.684],[35.952,23.752],[35.808,23.856],[35.835,24.015],[35.965,24.173],[36.174,24.531],[36.3,24.9],[36.35,25.3],[36.45,26],[36.75,26.55],[37,27]],80],
   /* the tracks: over the river the old way, by a small bridge; across the salt lake; through the dunes */
   ['The Old Way','altrk',[[38.98,28.13],[39.1,28.75],[39.32,29.5],[39.72,30.25],[40.3,30.62],[40.75,30.95],[41.15,31.1],[41.7,30.63]],50],
   ['The Salt Track','altrk',[[46.6,26.73],[46.66,27.2],[46.82,27.75],[47.2,28.2],[47.75,28.52],[48.25,28.62],[48.6,28.6],[48.87,28.53]],60],
@@ -154,10 +154,10 @@ const ALLINES=[
   ['Kettle Row','altrk',[[36.86,27.05],[36.87,27.16],[36.98,27.2],[37.13,27.17],[37.17,27.05]],30],['Well Lane','altrk',[[36.9,26.79],[37.05,26.8],[37.18,26.88],[37.26,27.06]],30],
   ['Smoke Lane','altrk',[[43.14,30.27],[43.18,30.38],[43.32,30.4],[43.46,30.33],[43.5,30.08]],30],['Low Lane','altrk',[[43.2,30.24],[43.14,30.1],[43.28,30.02],[43.42,30.13]],30],
   ['Salt Row','altrk',[[49.02,28.84],[49.16,28.8],[49.27,28.9],[49.26,29.04],[49.14,29.09]],30],['Wind Lane','altrk',[[49.04,28.9],[48.92,28.95],[48.93,29.09],[49.06,29.16],[49.22,29.2]],30]];
-/* gravel, for a kilometre or so at a time: from and to, metres along K1 */
+/* gravel, for a kilometre or so at a time: from and to, metres along AN1 */
 const ALGRAVEL=[[5250,6700],[19000,20350],[21700,23100]];
 function alHeights(r,g,L,fix){const pins=(fix||[]).slice();ALBARE=true;for(const p of r.pts){p.t0=rawH(p.x,p.z);p.t=p.t0+.2;if(p.x>39000&&p.x<42000&&p.z<-24600&&ALF.gr>.05&&r.cls!=='altrk')p.up=true;}ALBARE=false;for(const p of r.pts)p.t+=alLeant(p.x,p.z);
-  if(r.name==='K1')for(const p of r.pts)if(p.up){let b=null,bd=1e12;for(const q of ALRIV){const d=(q.x-p.x)**2+(q.z-p.z)**2;if(d<bd){bd=d;b=q;}}p.t=b.y+2.5;}
+  if(r.name==='AN1')for(const p of r.pts)if(p.up){let b=null,bd=1e12;for(const q of ALRIV){const d=(q.x-p.x)**2+(q.z-p.z)**2;if(d<bd){bd=d;b=q;}}p.t=b.y+2.5;}
   r.pts.forEach((p,i)=>{if(fix&&fix.some(f=>f.i===i))return;const e=i===0||i===r.n-1,m=heightOnDone(p.x,p.z,e?25:9);if(m&&(e||m.d<m.r.half+1.5))pins.push({i,y:m.y});});
   for(const k in ALSITES){const s=ALSITES[k];if(s.y!==undefined)r.pts.forEach((p,i)=>{if(Math.abs(p.x-s.x)<s.hw+1&&Math.abs(p.z-s.z)<s.hd+1&&!pins.some(q=>q.i===i))pins.push({i,y:s.y+.2});});}
   /* over the river on a small bridge, a bit of a hump in the middle of it */
@@ -167,7 +167,7 @@ function alHeights(r,g,L,fix){const pins=(fix||[]).slice();ALBARE=true;for(const
   for(const e of[0,1]){let d=0,at=null;const i=e?r.n-1:0,st=e?-1:1;for(let k=0;k<6;k++){const j=i+st*k,p=r.pts[j];if(!p)break;const m=heightOnDone(p.x,p.z,9);if(!m||!m.r.al||m.d>m.r.half+1.2)break;d=m.y-h[j];h[j]=m.y;at=j;}if(at!==null)for(let j=at+st;j>=0&&j<r.n;j+=st){const u=Math.abs(r.pts[j].s-r.pts[at].s);if(u>40)break;h[j]+=d*smooth(40,0,u);}}
   r.pts.forEach((p,i)=>p.y=h[i]);
   /* over each thread of the river on a low bridge */
-  if(r.name==='K1'||r.name==='The Old Way')r.pts.forEach((p,i)=>{const w=alWaterD(p.x,p.z);if(w<(r.name==='K1'?5.5:3))p.br=true;});
+  if(r.name==='AN1'||r.name==='The Old Way')r.pts.forEach((p,i)=>{const w=alWaterD(p.x,p.z);if(w<(r.name==='AN1'?5.5:3))p.br=true;});
   alLean(r);}
 const alWaterD=(x,z)=>{let m=99;const l=x>39000&&x<42000&&TTLG.get(ttLk(x,z));if(l)for(const e of l)if(e.L.k==='althr'){const q=ttNear(e,x,z),P=e.L.pts;m=Math.min(m,q.d-lerp(P[q.i-1].hw,P[q.i].hw,q.t));}return m;};
 const alMake=(name,cls,pts,o)=>{const rc=RC[cls],r=Object.assign({name,cls,pts,nv:true,al:true,land:'altanuur',half:rc.half,pri:rc.pri},o);remeasure(r);return r;},alAdd=r=>{markDone(r);ROADS.push(r);ALROADS.push(r);return r;};
@@ -178,19 +178,19 @@ function altanuurRoads(){Object.assign(RC,ALRC);
   for(const t of ALTOWNS)PLACES.push({name:t.name,type:'village',at:[t.x/KM,-t.z/KM],r:t.R/KM,land:'altanuur',x:t.x,z:t.z,R:t.R,base:t.y});
   for(const k in ALSITES){const s=ALSITES[k];if(s.y===undefined){ALBARE=true;s.y=Math.round(alRaw(s.x,s.z)*10)/10;ALBARE=false;}}ALSPRING.y=ALSITES.spring.y;
   const near=(name,e,n)=>{const[x,z]=alP(e,n);let b=null,bd=1e12;for(const r of ROADS)if(r.name===name&&!r.tunnel)for(const p of r.pts){const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=p;}}return[b.x/KM,-b.z/KM];};
-  ALLINES[0][2][0]=near('N2',24.52,27.97);ALLINES[1][2][0]=near('S3',38.2,15.77);
+  ALLINES[0][2][0]=near('N2',24.52,27.97);ALLINES[1][2][0]=near('D3',38.2,15.77);
   /* the long road first: everything else meets it */
-  {const r=alMake('K1','b',dmCurve(AL_K1,STEP));alBends(r,90);const fix=[];r.pts.forEach((p,i)=>{if(p.x>55775)fix.push({i,y:ALGATE.y+.2});});alHeights(r,.075,260,fix);for(const p of r.pts)if(p.x>55775)p.y=ALGATE.y+.2;
-    const at=[];for(const[a,b]of ALGRAVEL)at.push(a,b);at.push(r.len-420,r.len-300);const L=alPieces(r,at,(i,r)=>i<6&&i%2?{cls:'algrav'}:i===7?{cls:'a',tp:1}:i===8?{cls:'a'}:{});ALJ.K1=L;ALJ.K1all=r;for(const q of L){if(q.tp){q.taper=[RC.b.half,RC.a.half];q.wide=RC.a.half;}alAdd(q);}}
+  {const r=alMake('AN1','b',dmCurve(AL_K1,STEP));alBends(r,90);const fix=[];r.pts.forEach((p,i)=>{if(p.x>55775)fix.push({i,y:ALGATE.y+.2});});alHeights(r,.075,260,fix);for(const p of r.pts)if(p.x>55775)p.y=ALGATE.y+.2;
+    const at=[];for(const[a,b]of ALGRAVEL)at.push(a,b);at.push(r.len-420,r.len-300);const L=alPieces(r,at,(i,r)=>i<6&&i%2?{cls:'algrav'}:i===7?{cls:'a',tp:1}:i===8?{cls:'a'}:{});ALJ.AN1=L;ALJ.K1all=r;for(const q of L){if(q.tp){q.taper=[RC.b.half,RC.a.half];q.wide=RC.a.half;}alAdd(q);}}
   for(const[name,cls,line,lim]of ALLINES){const st=cls==='b'?STEP:cls==='altrk'?6:3,r=alMake(name,cls,dmCurve(line,st));if(cls!=='b')r.noTraffic=true;if(name==='The Old Way')r.timber=true;alBends(r,lim);alHeights(r,cls==='b'?.085:ALRC[cls].grade,cls==='b'?230:cls==='altrk'?110:40);
-    if(cls==='b'){/* its own number on either side of the border */let c=0;const nv=name==='K2';r.pts.forEach((p,i)=>{const f=q=>nv?Math.abs(q.x-ALB.x0):Math.abs(q.z-ALB.z1);if(f(p)<f(r.pts[c]))c=i;});const L=alPieces(r,[r.pts[c].s],i=>i?{}:{name:nv?'N5':'S5',land:nv?'norvale':'dalmalio'});ALJ[name]=L[1];ALJ[nv?'N5':'S5']=L[0];for(const q of L)alAdd(q);}
+    if(cls==='b'){/* its own number on either side of the border */let c=0;const nv=name==='AN2';r.pts.forEach((p,i)=>{const f=q=>nv?Math.abs(q.x-ALB.x0):Math.abs(q.z-ALB.z1);if(f(p)<f(r.pts[c]))c=i;});const L=alPieces(r,[r.pts[c].s],i=>i?{}:{name:nv?'N5':'D5',land:nv?'norvale':'dalmalio'});ALJ[name]=L[1];ALJ[nv?'N5':'D5']=L[0];for(const q of L)alAdd(q);}
     else{ALJ[name]=r;alAdd(r);}}
   /* a small road begins at the edge of the bigger one it joins, not in the middle of it (as in tortanya.js) */
   for(const r of ALROADS){if(r.cls!=='altrk'&&r.cls!=='alpath')continue;for(const e of[0,1]){const q=r.pts[e?r.n-1:0];let H=null;for(const o of ALROADS)if(o!==r&&o.half>r.half+.05){let bi=-1,bd=o.half;for(let i=1;i<o.n;i++){const a=o.pts[i-1],b=o.pts[i];if(Math.abs(a.x-q.x)>16||Math.abs(a.z-q.z)>16)continue;const g=segDist(q.x,q.z,[a.x,a.z],[b.x,b.z]);if(g.d<bd){bd=g.d;bi=i;}}if(bi>=0&&(!H||bd<H.bd))H={o,bi,bd};}
       if(!H)continue;const lim=H.o.half-.4,d=p=>{let m=1e9;for(let i=Math.max(1,H.bi-6);i<Math.min(H.o.n,H.bi+7);i++){const a=H.o.pts[i-1],b=H.o.pts[i];m=Math.min(m,segDist(p.x,p.z,[a.x,a.z],[b.x,b.z]).d);}return m;};let k=0;const at=i=>r.pts[e?r.pts.length-1-i:i];while(k<6&&d(at(k+1))<lim)k++;const a=at(k),b=at(k+1),da=d(a),db=d(b);if(db<=lim)continue;const t=clamp((lim-da)/(db-da),0,1),n={...a,x:lerp(a.x,b.x,t),z:lerp(a.z,b.z,t),y:lerp(a.y,b.y,t)};
       if(e)r.pts.splice(r.pts.length-1-k,k+1,n);else r.pts.splice(0,k+1,n);remeasure(r);}}
   for(const r of ALROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i],h=r.taper?lerp(r.taper[0],r.taper[1],a.s/r.len):r.half;if(b.x>ALB.x0-70&&a.z<ALB.z1+70)alCut(a,b,h,a.br&&b.br,r.cls!=='b'&&r.cls!=='a'&&r.cls!=='algrav');if(a.x<ALB.x0+70)nvCut(a,b,h,false,false);if(b.z>ALB.z1-70&&a.x>ALB.x0)dmCut(a,b,h,false,false);}
-  LBORDERS.push({at:[30,29.37],road:'N5',from:'Norvale',to:'Altanuur',dir:[1,0]},{at:[37.21,22],road:'S5',from:'Dalmalio',to:'Altanuur',dir:[0,-1]},{at:[56,30.5],road:'K1',from:'Altanuur',to:'Yunhai',dir:[1,0]});
+  LBORDERS.push({at:[30,29.37],road:'N5',from:'Norvale',to:'Altanuur',dir:[1,0]},{at:[37.21,22],road:'D5',from:'Dalmalio',to:'Altanuur',dir:[0,-1]},{at:[56,30.5],road:'AN1',from:'Altanuur',to:'Yunhai',dir:[1,0]});
   soon({far:'altanuur'},()=>landFar(LANDS.altanuur));}
 
 /* ---- plots: a depot, a canteen, a garage, an inn and a filling station with a shop in each town. Then the houses and the round tents ---- */
@@ -282,20 +282,20 @@ function alMapWater(g,T,sc){g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillSty
 const ALSEEN={alhorse:['Wild horses',320],alcamel:['Two-humped camels',300],alsheep:['Fat-tailed sheep',160],algoat:['Steppe goats',140],almarmot:['Steppe marmots',60],alcrane:['Dancing cranes',220],aleagle:['A steppe eagle',420]};
 const AL_HELLOS=['Going through? Everybody is. Mind the horses, they\'re not going anywhere.','You\'ve got a face like a long road.','Wind\'s in the west. It was in the west yesterday. We\'re watching it.','If you see a grey horse, that\'s mine. If you see forty, those are mine as well.','Quiet today. It was noisy once. A Tuesday.','You can see my brother\'s house from here. He\'s four hours away. We wave.','No, that\'s not smoke, that\'s a lorry. It\'ll be here by teatime.','Fill up. Then fill the other thing up.','The camel was looking at you. Don\'t take it personally.','It\'s a big sky. You get used to it, and then you don\'t.'];
 /* what the town halls say about it (hallinfo.js). There's no hall here, and no citizens: it's a country for going through */
-const ALHALL={map:'Altanuur',motto:'nearly there',get:'No visa. The N5 from Edelfirn in Norvale, or the S5 from Vignola in Dalmalio. Take a coat.',
+const ALHALL={map:'Altanuur',motto:'nearly there',get:'No visa. The N5 from Edelfirn in Norvale, or the D5 from Vignola in Dalmalio. Take a coat.',
   hello:'"Altanuur! You won\'t find a town hall. You\'ll hardly find a town."',
   away:'"Altanuur? It\'s on the way. That\'s what it\'s for, and it\'s very good at it. No visa. Take a coat, and more petrol than you think."',
   tip:'"All of these are beside the one road. So is everything else. Just keep going."',
-  about:['Altanuur is grass, sky and one long road, the K1, from Tavrin to the Yunhai gate. It\'s about twenty seven kilometres and it never hurries.','There are three small towns: Tavrin at the crossroads, Merrukh by its hot springs, and Ondolai by the salt lake. Each has petrol, a garage, a bed and something hot. Fill up in all of them.','You get there from Norvale by the N5, past Edelfirn, or from Dalmalio by the S5, up from Vignola. Nobody asks for a visa. Going back into Norvale, they do.'],
+  about:['Altanuur is grass, sky and one long road, the AN1, from Tavrin to the Yunhai gate. It\'s about twenty seven kilometres and it never hurries.','There are three small towns: Tavrin at the crossroads, Merrukh by its hot springs, and Ondolai by the salt lake. Each has petrol, a garage, a bed and something hot. Fill up in all of them.','You get there from Norvale by the N5, past Edelfirn, or from Dalmalio by the D5, up from Vignola. Nobody asks for a visa. Going back into Norvale, they do.'],
   special:[
    {t:'The Plaits',w:'One river that can\'t decide',s:'Three streams over half a kilometre of gravel, and a low bridge over each. The old road goes through the water, if you\'d like wet boots.',icon:'sight',find:/^The Plaits/},
    {t:'Merrukh springs',w:'Hot water, out of doors',s:'Up the path from Merrukh. Take your boots off and sit on the edge. You\'ll be a while.',icon:'sight',find:/^Merrukh springs/},
-   {t:'Kiln Canyon',w:'Red rock, and the road goes in',s:'The K1 goes in at one end and comes out at the other, a bit quieter. Best late in the day, when the walls light up.',icon:'sight',find:/^Kiln Canyon/},
+   {t:'Kiln Canyon',w:'Red rock, and the road goes in',s:'The AN1 goes in at one end and comes out at the other, a bit quieter. Best late in the day, when the walls light up.',icon:'sight',find:/^Kiln Canyon/},
    {t:'The Keyhole',w:'A walk up to a hole in the sky',s:'Up the side canyon on foot. The wind plays it like a bottle.',icon:'sight',find:/^The Keyhole/},
    {t:'Lake Selumeh',w:'Salt, a hand deep, and all sky',s:'There\'s a track straight across it. You ride on the clouds. It\'s salt, so wash the bike after.',icon:'sight',find:/^Lake Selumeh/},
    {t:'The Listeners',w:'Standing stones nobody stood up',s:'The wind made them. They\'ve been leaning in for ten thousand years, and nobody\'s told them anything good yet.',icon:'sight',find:/^The Listeners/},
    {t:'The Slow Sea',w:'Sand dunes, on the move',s:'They go east at about a metre a year. You\'re quicker, but they never stop for petrol.',icon:'sight',find:/^The Slow Sea/},
-   {t:'Ribbon Pass',w:'Poles, wind and streaming cloth',s:'The top of the K1, through a gap with a ribbon for everybody who made it. Yunhai\'s at the bottom.',icon:'sight',find:/^Ribbon Pass/}]};
+   {t:'Ribbon Pass',w:'Poles, wind and streaming cloth',s:'The top of the AN1, through a gap with a ribbon for everybody who made it. Yunhai\'s at the bottom.',icon:'sight',find:/^Ribbon Pass/}]};
 
 /* ---- signal: near the towns there's a little, and one station that carries that far. In between there's crackle, and then there isn't ---- */
 const alAir=(x,z)=>{if(z>ALB.z1&&x>ALB.x0)return smooth(-22500,-20500,z);let s=.95*smooth(31500,30000,x);for(const t of ALTOWNS)s=Math.max(s,.50*smooth(1900,500,Math.hypot(x-t.x,z-t.z)));return s;};
