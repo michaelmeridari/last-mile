@@ -27,14 +27,21 @@ const YVFM=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x445555
 function yvFall(rows,x,z,far){/* rows: lines of [x,y,z,how much], all as long as one another */const pos=[],af=[],idx=[],n=rows[0].length;let d=0;rows.forEach((R,j)=>{if(j){const a=rows[j-1][n>>1],b=R[n>>1];d+=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);}R.forEach((p,i)=>{pos.push(p[0]-x,p[1],p[2]-z);af.push(p[4]===undefined?p[0]-x:p[4],d,p[3]);if(j&&i){const q=j*n+i;idx.push(q-n-1,q-1,q-n,q-n,q-1,q);}});});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aF',new THREE.Float32BufferAttribute(af,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,YVFM);m.position.set(x,0,z);m.renderOrder=2;return yuStat(m,x,z,far);}
 
-/* ---- 4. puffs: spray under the falls, steam off the pools, and rags of cloud along the mountainsides. Each is a soft square that turns to face you ---- */
+/* ---- 4. puffs: spray under the falls, steam off the pools, and rags of cloud along the mountainsides. Each is a round (or flat) lump of mist that stands where it stands: for every dot on the screen
+   it's worked out how far you look through it and how thick it is on the way there, by sums that are fixed to the ground. The card it's drawn on only has to cover it, so it doesn't matter which way that turns ---- */
 const YVPF=[];
-const YVPM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{uT:FX.time,uN:FX.night,uHor:skyU.hor,uSunC:skyU.sunC,uM:{value:0},uW:{value:0}},
-  vertexShader:GLSL_NOISE+`attribute vec4 iP,iQ;uniform float uT,uM,uW;varying vec2 vU;varying float vA,vK;void main(){vec3 o=(modelMatrix*vec4(iP.xyz,1.)).xyz;float k=iQ.z,ph=iQ.w,s=iP.w;float q=0.;
+const YVPM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{uT:FX.time,uN:FX.night,uHor:skyU.hor,uSunC:skyU.sunC,uSunD:skyU.sunD,uM:{value:0},uW:{value:0}},
+  vertexShader:GLSL_NOISE+`attribute vec4 iP,iQ;uniform float uT,uM,uW;varying vec3 vP,vO,vR;varying float vA,vK;void main(){vec3 o=(modelMatrix*vec4(iP.xyz,1.)).xyz;float k=iQ.z,ph=iQ.w,s=iP.w;float q=0.;
     if(k<1.5){q=fract(uT*iQ.x*.1+ph);o.y+=q*s*1.5;o.x+=sin(ph*40.+uT*.3)*s*.35*q+q*s*.4;s*=.55+.75*q;vA=iQ.y*smoothstep(0.,.25,q)*smoothstep(1.,.45,q);}
     else{float g=uT*.0045+ph*7.;o.x+=sin(g*3.1)*s*.5;o.z+=cos(g*2.3)*s*.3;o.y+=sin(g*5.)*s*.05;s*=.85+.25*sin(g*4.);vA=iQ.y*smoothstep(.30,.72,vn(vec2(uT*.011+ph*31.,ph*9.))+uM*.35)*(1.-uW*.5);}
-    vec4 v=viewMatrix*vec4(o,1.);float d=-v.z;vA*=smoothstep(s*.25,s*1.1,d)*(k>1.5?smoothstep(7500.,5200.,d):1.);vK=ph+floor(uT*.0)*0.;vU=position.xy*2.;v.xy+=position.xy*vec2(s,s*(k>1.5?.46:1.));vK=ph*10.+k*100.;gl_Position=projectionMatrix*v;}`,
-  fragmentShader:GLSL_NOISE+`uniform float uT,uN;uniform vec3 uHor,uSunC;varying vec2 vU;varying float vA,vK;void main(){if(vA<.004)discard;float r=length(vU);float n=vn(vU*1.7+vK+uT*.03)*.6+vn(vU*4.3-vK+uT*.05)*.4;float a=smoothstep(1.,.15,r+(n-.5)*.75)*vA;if(a<.004)discard;vec3 c=mix(uHor*1.02,vec3(.97),.45+.25*vU.y);c*=mix(vec3(1.),uSunC,.3)*mix(1.,.20,uN);gl_FragColor=vec4(min(c,vec3(.98)),a);}`});
+    vR=vec3(s*.56,s*(k>1.5?.27:.56),s*.56);vec3 e=o-cameraPosition;float d=length(e);vA*=smoothstep(s*.45,s*1.3,d)*(k>1.5?smoothstep(7500.,5200.,d):1.);vK=ph*10.+k*100.;vO=o;
+    vec3 f=e/max(d,.01),r=normalize(vec3(-f.z,0.,f.x)+vec3(1e-5,0.,0.)),u=cross(r,f);float gr=1.+.35*smoothstep(s*2.5,s*.6,d);
+    vP=o+r*position.x*2.*vR.x*gr+u*position.y*2.*sqrt(vR.y*vR.y*(1.-f.y*f.y)+vR.x*vR.x*f.y*f.y)*gr;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);
+    /* it's put at the front of the lump, so a hillside doesn't slice through the middle of it along a line that moves when you do */vec4 z=projectionMatrix*viewMatrix*vec4(o-f*min(vR.x*.75,d*.5),1.);gl_Position.z=z.z/z.w*gl_Position.w;if(vA<.004)gl_Position=vec4(2.,2.,2.,1.);}`,
+  fragmentShader:GLSL_NOISE+`uniform float uT,uN;uniform vec3 uHor,uSunC,uSunD;varying vec3 vP,vO,vR;varying float vA,vK;
+   float th(vec3 p){vec3 q=p*vR/vR.x*2.;vec2 w=vec2(q.x+q.y*.8,q.z-q.y*.6);float n=vn(w*1.5+vK+uT*.03)*.6+vn(w*3.9-vK+q.y*1.3+uT*.05)*.4;return max(0.,(1.-dot(p,p))*1.55-n*.95);}
+   void main(){vec3 v=normalize(vP-cameraPosition),a=(cameraPosition-vO)/vR,b=v/vR;float A=dot(b,b),B=dot(a,b),k=B*B-A*(dot(a,a)-1.);if(k<=0.)discard;float m=-B/A,h=sqrt(k)/A;vec3 p0=a+b*(m-h*.45),p1=a+b*(m+h*.35);
+    float D=(th(p0)+th(p1))*sqrt(k/A),al=(1.-exp(-D*1.5))*vA;if(al<.004)discard;float up=(p0.y+p1.y)*.5,li=dot(p0,uSunD);vec3 c=mix(uHor*1.02,vec3(.97),clamp(.45+.25*up+.14*li,0.,1.));c*=mix(vec3(1.),uSunC,.3)*mix(1.,.20,uN);gl_FragColor=vec4(min(c,vec3(.98)),al);}`});
 YUTICKS.push(()=>{YVPM.uniforms.uM.value=YUA.m;});
 
 /* ---- 5. the broad fall: three steps of black rock, a hundred and fifty metres across, and the water coming down between ---- */

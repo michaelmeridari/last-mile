@@ -460,7 +460,7 @@ for(const cls in RC){const m=roadMatFor(cls);m.polygonOffset=true;m.polygonOffse
 /* a roundabout lies over the ends of the roads that run into it, and its give-way lines over that */
 ROADMATS.roundabout.polygonOffsetFactor=-3;ROADMATS.roundabout.polygonOffsetUnits=-80;{const m=ROADMATS.giveway=roadMatFor('a');m.polygonOffset=true;m.polygonOffsetFactor=-4;m.polygonOffsetUnits=-130;}
 const roadMat=ROADMATS.a;
-const EARTHY=new Set(['algrav','altrk','alpath','algrass','trail','track','dust','dirt','yupath','plank']),_origApply=applyTime;
+const EARTHY=new Set(['algrav','altrk','alpath','algrass','trail','track','dust','dirt','yupath','plank','yugrass']),_origApply=applyTime;
 applyTime=function(h,rain){const n=_origApply(h,rain);for(const k in ROADMATS){const m=ROADMATS[k];/* a wet road has the sun in it, as a sheen and not as a second sun; earth, grass and gravel only go dark */if(EARTHY.has(k)){m.specular.setScalar(.01);m.shininess=8;continue;}m.specular.setScalar(.03+rain*.085);m.shininess=20+rain*26;}return n;};
 /* pavements: slabs with a pale kerbstone along the road edge (rd.x = metres out from the kerb) */
 const kerbMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x0a0a0a}),{key:'kerb',vert:'attribute vec2 rd;varying vec2 vRd;',vertMain:'vRd=rd;',frag:'varying vec2 vRd;',

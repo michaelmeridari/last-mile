@@ -184,9 +184,21 @@ function colourAt(x,z,h,slope){
 
 /* ---------- streaming tiles ---------- */
 const TILE=500;
+/* the rock of Yunhai's peaks and of everything steep in its far north. rk is one square of broken limestone (yuRockTex, js/yuland.js; until that's there, plain grey), laid on from the side,
+   the side the face looks to, at three sizes, so there's something to see from ten kilometres and from ten centimetres. rgb: the rock. a: how level it is there, for earth, grass and snow to lie on.
+   gBmp: which way it leans, for the light */
+const ROCKT={value:new THREE.DataTexture(new Uint8Array([155,128,128,30]),1,1,THREE.RGBAFormat)};ROCKT.value.needsUpdate=true;
+const GLSL_CLIFF=`uniform sampler2D uRk;vec3 gBmp=vec3(0.);
+vec4 cliff(vec2 w,float y,vec3 N,float a,float b){w-=vec2(67000.,-42000.);vec3 B=abs(N);float k=smoothstep(-.12,.12,B.x-B.z),Y=y+(a-.5)*26.+(b-.5)*3.;vec2 p=vec2(w.x,Y),q=vec2(w.y,Y);
+  vec4 t1=mix(texture2D(uRk,p*.0052),texture2D(uRk,q*.0052+.37),k),t2=mix(texture2D(uRk,p*.033),texture2D(uRk,q*.033+.37),k),t3=mix(texture2D(uRk,p*.21),texture2D(uRk,q*.21+.37),k);
+  float u=mix(w.x,w.y,k),l=t1.r*.44+t2.r*.36+t3.r*.20,bd=vn(vec2(Y*.017,3.));vec3 r=mix(vec3(.235,.235,.235),vec3(.80,.77,.71),smoothstep(.28,.86,l))*mix(vec3(.93,.965,1.),vec3(1.05,1.,.91),bd);
+  /* where water's run down it, and iron */r*=1.-.30*smoothstep(.55,.85,vn(vec2(u*.11,Y*.013)+7.))*smoothstep(.75,.45,t2.r);r=mix(r,r*vec3(1.12,.95,.78),smoothstep(.56,.84,vn(vec2(u,Y)*vec2(.021,.034)+5.))*.75);
+  vec2 g=(t1.gb-.5)*1.5+(t2.gb-.5)*1.4+(t3.gb-.5)*.8;gBmp=-(mix(vec3(1.,0.,0.),vec3(0.,0.,1.),k)*g.x+vec3(0.,g.y,0.));
+  return vec4(r,clamp(t1.a*.80+t2.a*.50+t3.a*.12,0.,1.));}
+`,CLIFF_LIT='if(dot(gBmp,gBmp)>0.)normal=normalize(normal+mat3(viewMatrix)*gBmp);';
 /* Norvale's ground, painted by height and slope: grass and patchy snow low down, white above about 250 m, bare rock on the
    steep faces. t: how wooded it is, 0 to 1. far: how much of a wood to paint in, where the trees themselves aren't drawn */
-const ALPINE=`uniform float uClipN;uniform vec4 uClipA[2],uClipB[2];uniform float uClipS[2];varying vec3 vNW;
+const ALPINE=GLSL_CLIFF+`uniform float uClipN;uniform vec4 uClipA[2],uClipB[2];uniform float uClipS[2];varying vec3 vNW;
 /* vn, but gone flat by the time its pattern's finer than the dots on your screen: a mountain miles off sparkled as you rode, otherwise, wherever its rock had bands half a metre deep */
 float va(vec2 p){vec2 f=fwidth(p);return mix(vn(p),.5,smoothstep(.40,1.1,max(f.x,f.y)));}
 vec3 alpine(vec2 w,float y,vec3 N,float t,float far,float px){
@@ -254,19 +266,21 @@ vec3 alta(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.
   return c;}
 /* Yunhai's far north (js/am/yupark.js): woods turning gold and red on every slope that'll hold one (painted, and all the more where the trees themselves are too far off to
    be drawn), pale rock where it's too steep for them, and snow on the tops, with the rock coming through it */
-vec3 yupk(vec3 c,vec3 rock,vec2 w,float y,vec3 N,float px,float a,float b,float d,float e){float st=1.-N.y,k=smoothstep(-36100.,-37500.,w.y+(a-.5)*700.),fr=smoothstep(520.,1900.,distance(w,cameraPosition.xz)),md=smoothstep(2.6,.5,px);
-  vec2 q=vec2(abs(N.x)>abs(N.z)?w.y:w.x,y);float h1=va(w*.0052+2.),h2=va(w*.017+9.),t=mix(.5,va(w*.105),smoothstep(7.,2.,px))*.55+mix(.5,va(w*.31+4.),smoothstep(2.6,.7,px))*.45,hi=smoothstep(690.,1010.,y);
+vec3 yupk(vec3 c,vec2 w,float y,vec3 N,float px,float a,float b,float d,float e){float st=1.-N.y,k=smoothstep(-36100.,-37500.,w.y+(a-.5)*700.),fr=smoothstep(520.,1900.,distance(w,cameraPosition.xz)),md=smoothstep(2.6,.5,px);
+  float h1=va(w*.0052+2.),h2=va(w*.017+9.),t=mix(.5,va(w*.105),smoothstep(7.,2.,px))*.55+mix(.5,va(w*.31+4.),smoothstep(2.6,.7,px))*.45,hi=smoothstep(690.,1010.,y);
   vec3 gr=mix(vec3(.050,.105,.045),vec3(.165,.265,.085),t),go=mix(vec3(.225,.135,.030),vec3(.56,.375,.10),t),re=mix(vec3(.235,.065,.025),vec3(.60,.235,.075),t);
   float au=smoothstep(.47,.60,h1*.52+h2*.48+.13*hi-.02+(t-.5)*.22);vec3 wd=mix(gr,mix(go,re,smoothstep(.56,.68,va(w*.027+31.)+(t-.5)*.2)),au);
   float wc=smoothstep(.47,.33,st+(b-.5)*.20+(t-.5)*.10)*smoothstep(1400.,1190.,y+(b-.5)*160.+(h2-.5)*150.);
   vec3 fl=mix(mix(c,vec3(.30,.285,.12),.45*hi),mix(vec3(.29,.185,.075),vec3(.41,.26,.085),e),smoothstep(.44,.70,va(w*.11+3.)*.5+d*.5)*(.30+.45*au));fl=mix(fl,c,smoothstep(.055,.085,c.r-c.g));
   /* on a slope there's always more of it: from the side you see trees, from above what's between them */
   c=mix(c,mix(fl,wd,mix(smoothstep(.07,.22,st)*.55,1.,fr)*step(.2,wc)),k*max(wc,.35));
-  float cr=va(q*vec2(.155,.024)+a*3.),bd=va(vec2(y*.052+a*4.,b*1.5)),f2=mix(.5,va(q*vec2(.9,.55)),md);vec3 rk=mix(vec3(.33,.325,.31),vec3(.70,.665,.60),cr*.62+bd*.38)*(.76+.36*f2);rk=mix(rk,vec3(.19,.195,.19),smoothstep(.58,.82,va(q*vec2(.31,.015)+11.))*.60);rk=mix(rk,vec3(.58,.45,.31),smoothstep(.66,.86,va(q*vec2(.045,.03)+5.))*.40);
-  rk=mix(rk,wd*.9,smoothstep(.56,.72,va(q*vec2(.10,.15)+2.)*.62+b*.38)*smoothstep(1420.,1200.,y));rk=mix(rk,rk*vec3(.74,.80,.93),smoothstep(1500.,2000.,y));
-  c=mix(c,rk,k*smoothstep(.34,.47,st+(b-.5)*.18+(d-.5)*.08));
-  /* snow: lower where it's level, in gullies and along ledges where it isn't */
-  float lg=va(vec2(q.x*.006+a*3.,(y+b*40.)*.034)),gl=va(vec2(q.x*.030,y*.0045+a*2.)),sn=smoothstep(1165.,1345.,y+(a-.5)*150.+(b-.5)*110.-max(0.,st-.12)*820.+(smoothstep(.50,.72,lg)*300.+smoothstep(.54,.75,gl)*330.)*smoothstep(1020.,1330.,y)*smoothstep(.08,.2,st));
+  vec4 K=cliff(w,y,N,a,b);vec3 rk=K.rgb*(.87+.26*mix(.5,e,smoothstep(.5,.08,px)))*mix(vec3(1.),vec3(.80,.85,.95),smoothstep(1500.,2000.,y));
+  /* fallen stone, in fans under the cliffs, wherever it's steep but not a wall */
+  float sc=smoothstep(.17,.27,st)*smoothstep(.50,.38,st)*smoothstep(.50,.66,va(w*.0085+17.)*.55+h2*.25+d*.20);{float s=texture2D(uRk,(w-vec2(67000.,-42000.))*.085).r;c=mix(c,mix(vec3(.25,.245,.235),vec3(.62,.60,.555),smoothstep(.35,.85,s*.75+e*.25)),sc*k*.85);}
+  /* earth, and what grows in it, stays where it's level enough: on the gentler slopes, then only along the ledges, and nowhere on a wall */
+  float ho=(.47-st)*3.4+K.a*1.25*smoothstep(.90,.60,st)+(b-.5)*.55+(t-.5)*.40,rr=k*smoothstep(.42,.12,ho);c=mix(c,c*(.72+.42*K.r/.6),k*smoothstep(.2,.45,st));c=mix(c,rk,rr);
+  /* snow: lower where it's level; on a face, only along the ledges */
+  float sn=smoothstep(1165.,1345.,y+(a-.5)*150.+(b-.5)*110.-max(0.,st-.12)*700.+K.a*520.*smoothstep(1040.,1330.,y)*smoothstep(.1,.3,st))*smoothstep(.60,.40,st-K.a*.42+(b-.5)*.16+(t-.5)*.10);gBmp*=max(rr,k*smoothstep(.2,.45,st)*.5)*(1.-.75*sn);
   vec3 sw=mix(vec3(.45,.515,.64),vec3(.60,.635,.69),smoothstep(.0,.55,N.y*.6+.4*b))*(.95+.07*d)*(.97+.05*e);
   return mix(c,sw,sn*k);}
 /* Yunhai (js/am/yunhai.js): soft green, grey limestone streaked black and rust on the steep faces, and what's planted on the hillsides along the
@@ -275,6 +289,7 @@ vec3 yunh(vec3 c,vec2 w,float y,vec3 N,float px,float f){float st=1.-N.y,nr=smoo
   c*=.80+.20*a+.18*b+((d-.5)*.26)*md+((e-.5)*.32+(g-.5)*.22)*nr;c=mix(c,vec3(.36,.36,.16)*(.8+.4*d),smoothstep(.62,.82,va(w*.34+19.)*.6+b*.4)*.45*md);
   /* under the bamboo, sun through the leaves */
   if(y<640.){float bm=smoothstep(.012,.05,c.r-c.g)*(1.-uNight)*(1.-uRain);vec2 u=w+vec2(sin(uTime*.31),cos(uTime*.23))*.25;c*=1.+bm*(-.30+.95*smoothstep(.50,.72,va(u*.62)*.55+va(u*1.9+3.)*.45));}
+  if(w.y<-37900.)return yupk(c,w,y,N,px,a,b,d,e);
   vec2 q=vec2(abs(N.x)>abs(N.z)?w.y:w.x,y);float cr=va(q*vec2(.24,.035)+a*3.),fi=va(q*vec2(1.1,.7)),dk=va(q*vec2(.55,.022)+11.);
   float ff=smoothstep(11.,1.5,px);fi=mix(.5,fi,ff);d=mix(.5,d,md);dk=mix(.5,dk,ff);cr=mix(.5,cr,smoothstep(30.,6.,px));vec3 rock=mix(vec3(.37,.375,.355),vec3(.62,.61,.565),cr*.75+fi*.25)*(.80+.28*d);rock=mix(rock,vec3(.17,.18,.175),smoothstep(.56,.80,dk)*.75);rock=mix(rock,vec3(.55,.41,.28),smoothstep(.70,.88,va(q*vec2(.08,.05)+5.))*.45);
   rock=mix(rock,vec3(.17,.25,.09)*(.7+.7*fi),smoothstep(.50,.72,va(q*vec2(.13,.17)+2.)*.6+b*.4));
@@ -285,7 +300,7 @@ vec3 yunh(vec3 c,vec2 w,float y,vec3 N,float px,float f){float st=1.-N.y,nr=smoo
      vec3 p=h<.26?mix(vec3(.50,.58,.55),vec3(.36,.45,.38),b)-rw*vec3(.17,.10,.20):h<.72?mix(vec3(.20,.36,.075),vec3(.30,.46,.11),h21(id))*(.82+.3*b)*(1.-.22*rw):h<.86?vec3(.50,.45,.16)*(.82+.3*b)*(1.-.18*rw):vec3(.27,.23,.155)*(.8+.4*b)*(1.-.25*rw);
      p=mix(vec3(.27,.33,.13)*(.75+.5*d),p,smoothstep(.55,.95,e1+(d-.5)*.35));c=mix(c,p,smoothstep(.42,.62,ri));}
    else{float r=y/1.5,aa=fwidth(r),k=floor(r),h=h21(vec2(k,floor(w.x*.012)+floor(w.y*.009)*7.));vec3 p=h<.34?mix(vec3(.50,.57,.54),vec3(.34,.42,.36),b):h<.80?vec3(.24,.40,.085)*(.85+.4*b):vec3(.52,.47,.17)*(.85+.3*b);float ln=smoothstep(.80,.88,fract(r))*(1.-smoothstep(.5,1.4,aa));p=mix(p,vec3(.20,.21,.10)*(.7+.6*d),ln);c=mix(c,mix(p,vec3(.33,.42,.20),smoothstep(.5,1.4,aa)*.8),smoothstep(.4,.7,ri));}}
-  if(w.y<-36100.)return yupk(c,rock,w,y,N,px,a,b,d,e);
+  if(w.y<-36100.)return yupk(c,w,y,N,px,a,b,d,e);
   if(y>1230.)c=mix(c,rock*1.05,smoothstep(1230.,1420.,y+(b-.5)*160.)*.7);
   return c;}
 /* Tamarrakh (js/am/tamarrakh.js): sand with the wind's marks in it, gravel, red rock in bands, salt in plates, cinders */
@@ -356,8 +371,12 @@ const GROUND_COLOR=`if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),lengt
   c*=1.+((n3-.5)*.20*smoothstep(1.4,.3,px)+(n4-.5)*.26*smoothstep(.3,.05,px));
   c=mix(c,c*vec3(1.09,1.02,.82),smoothstep(.5,.8,vn(w*.006+20.))*.6);
   diffuseColor.rgb=c*(1.-uRain*.22);}`;
-const terrainMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'ground',uniforms:{uF:{value:fieldTex},...BORE,...GHOLE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG+GHOLE_FRAG,color:'if(inBore(vWP)||inHole(vWP))discard;\n'+GROUND_COLOR});
+const terrainMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'ground',uniforms:{uRk:ROCKT,uF:{value:fieldTex},...BORE,...GHOLE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG+GHOLE_FRAG,color:'if(inBore(vWP)||inHole(vWP))discard;\n'+GROUND_COLOR,emissive:CLIFF_LIT});
 const TILES=new Map();
+/* how low the skirt round a square of ground hangs at corner k of an edge (m corners, from H[o], st apart). The square next door may be drawn twice as coarsely, and across a gully or
+   a ledge its edge is a straight line where this one follows the hill: on a steep mountain that left holes of up to seventy metres with sky in them. So: below everything within 50 m along the edge,
+   and more where that's steep (tools/check/seams.cjs measures every one) */
+function skirtY(H,k,o,st,m,res){const w=Math.ceil(50/res),h=H[o+k*st];let lo=h,hi=h;for(let q=Math.max(0,k-w);q<=k+w&&q<m;q++){const v=H[o+q*st];if(v<lo)lo=v;if(v>hi)hi=v;}return lo-22-1.3*(hi-lo);}
 /* a square of ground, a few rows at a time: the corners go to whoever asks for the next bit */
 function*tileSteps(ti,tj,res){
   const n=Math.round(TILE/res)+1,x0=ti*TILE,z0=tj*TILE,nv=NVON&&(tj+1)*TILE<=NV_Z&&!(LANDX.length&&landX(x0+9,z0+9));
@@ -367,7 +386,7 @@ function*tileSteps(ti,tj,res){
   for(let j=0;j<n;j++){if(j%8===7)yield;for(let i=0;i<n;i++)H[j*n+i]=tileH(x0+i*res,z0+j*res,res);}
   for(let j=0;j<N2;j++)for(let i=0;i<N2;i++){if(!i&&j%6===5)yield;
     const ii=clamp(i-1,0,n-1),jj=clamp(j-1,0,n-1),edge=i===0||j===0||i===N2-1||j===N2-1;
-    const x=x0+ii*res,z=z0+jj*res,h0=H[jj*n+ii],h=edge?nv?Math.max(h0-res*1.1,Math.min(h0-.5,nvTunTop(x,z,res+3))):h0-6:h0,k=(j*N2+i)*3;
+    const x=x0+ii*res,z=z0+jj*res,h0=H[jj*n+ii],h=edge?nv?Math.max(h0-res*1.1,Math.min(h0-.5,nvTunTop(x,z,res+3))):Math.min(i===0||i===N2-1?skirtY(H,jj,ii,n,n,res):h0,j===0||j===N2-1?skirtY(H,ii,jj*n,1,n,res):h0):h0,k=(j*N2+i)*3;
     pos[k]=x-RX;pos[k+1]=h;pos[k+2]=z-RZ;
     const hx=H[jj*n+Math.min(n-1,ii+1)]-H[jj*n+Math.max(0,ii-1)],hz=H[Math.min(n-1,jj+1)*n+ii]-H[Math.max(0,jj-1)*n+ii];
     if(nv){if(!edge){nvRaw(x,z);aF[j*N2+i]=-1-nvTree(x,z,h,Math.hypot(hx,hz)/(2*res));}else aF[j*N2+i]=-1.3;continue;}
@@ -413,8 +432,8 @@ function*notHung(L,ti,tj,skip,k_){const t=TILES.get(ti+','+tj);if(!t)return L;co
 /* the same for the coarse sheets: the corners of a square's two triangles. a b above, c d below */
 function cutSq(pos,a,b,c,d,res){const y=k=>pos[k*3+1],p=Math.abs(y(a)-y(d)),q=Math.abs(y(b)-y(c));return q>res*.3&&p<q*.72?[a,c,d,a,d,b]:[a,c,b,b,c,d];}
 const FARN={value:2050};      /* how far out the fine tiles go before the coarse sheet takes over */
-const farMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'far',uniforms:{uF:{value:fieldTex},...BORE,uNear:FARN},vertEnd:'{float n=uNear*.3,f=90000.;gl_Position.z=((f+n)*gl_Position.w-2.*f*n)/(f-n);}',vert:'uniform float uNear;attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:'uniform float uNear;'+ALPINE+GROUND_FRAG,
-  color:'if(distance(vWP.xz,cameraPosition.xz)<uNear)discard;\n'+GROUND_COLOR,beam:false});
+const farMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'far',uniforms:{uRk:ROCKT,uF:{value:fieldTex},...BORE,uNear:FARN},vertEnd:'{float n=uNear*.3,f=90000.;gl_Position.z=((f+n)*gl_Position.w-2.*f*n)/(f-n);}',vert:'uniform float uNear;attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:'uniform float uNear;'+ALPINE+GROUND_FRAG,
+  color:'if(distance(vWP.xz,cameraPosition.xz)<uNear)discard;\n'+GROUND_COLOR,emissive:CLIFF_LIT,beam:false});
 /* From a hand's breadth away to 60 km is more than the depth buffer can tell apart: two ridges ten kilometres off, a hundred metres one behind the other, came out at the
    same depth, and which of them you saw changed as you rode. So the far sheets go first, with a depth of their own that begins where they do (proj, above). Then that's
    wiped, and they're put in again, depth and no colour (farD), as everything else in the world will measure itself. Not what's under the sea, though: from the top of Altanuur the bottom of it, a few metres
