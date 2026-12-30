@@ -261,7 +261,7 @@ function*buildLevelG(B,li){
       if(h.k==='lift'){b.st(9);b.box(h.a,-.03,w.at-T/2-.06,h.b,.034,w.at+T/2+.02,0x8a8e94,true);const p=w.at+T/2;for(const[a,c,y0,y1]of[[h.a-.1,h.a,0,h.y1+.1],[h.b,h.b+.1,0,h.y1+.1],[h.a,h.b,h.y1,h.y1+.1]])hBox(b,w.ax,w.at-T/2,p+.03,a,c,y0,y1,0xb8bcc2);continue;}
       b.st(0);if(w.out){/* the inside's lining and the outside's meet in the middle: where they overlapped, they flickered */f(w.at-w.out*(T/2+.03),w.at,b);f(w.at,w.at+w.out*(T/2+.03),e);if(h.k==='win'||h.k==='glass'){const m=w.at;hFace(gl,w.ax,m,1,h.a,h.b,h.y0,h.y1,0xffffff);const x=w.ax==='x'?(h.a+h.b)/2:w.at-w.out*.25,z=w.ax==='x'?w.at-w.out*.25:(h.a+h.b)/2;L.wins.push([x,(h.y0+h.y1)/2+.2,z,clamp((h.b-h.a)*(h.y1-h.y0)*.42,.35,1.25)]);}}
       else f(w.at-T/2-.025,w.at+T/2+.025,b);
-      if(h.leaf&&w.out){b.st(7);hBox(b,w.ax,w.at-T/2-.01,w.at+T/2+.01,h.a,h.b,-.05,.034,0x6a4a30);}
+      if((h.leaf||B.yu&&h.k==='gap'&&!h.y0)&&w.out){b.st(7);hBox(b,w.ax,w.at-T/2-.01,w.at+T/2+.01,h.a,h.b,-.05,.034,0x6a4a30);}
       if(h.leaf)doorLeaf(B,li,w,h);}
     /* what you bump into: everything but the doorways */
     if(!w.ghost)for(const[u0,u1]of hSpan(w,H.filter(h=>h.k!=='win'&&(h.k!=='glass'||h.leaf))))L.rects.push(w.ax==='x'?[u0,u1,w.at-T/2,w.at+T/2]:[w.at-T/2,w.at+T/2,u0,u1]);yield;}
