@@ -68,8 +68,12 @@ function hallSteps(p,H,c,c2){const{HD}=TH,z1=HD+H.porch,d=H.y-H.gy,n=Math.max(2,
 
 /* ---- the three fronts ---- */
 const HALLFRONT={
- aldmoor(H,g,p,W,l){const{HW,HD,WX}=TH,A=ALH,ST=0xcf9a78,ST2=0xdbb092,RS=0xa5553d,RD=0x8a4532,SL=0x474d59,LD=0x6b7078,T=8.9,D=HD,R=6.6,WH=0xe9e2d0,c=o=>new THREE.Color(o),box=(...q)=>p.bx(...q);
+ aldmoor(H,g,p,W0,l){const{HW,HD,WX}=TH,A=ALH,ST=0xcf9a78,ST2=0xdbb092,RS=0xa5553d,RD=0x8a4532,SL=0x474d59,LD=0x6b7078,T=8.9,D=HD,R=6.6,WH=0xe9e2d0,c=o=>new THREE.Color(o),box=(...q)=>p.bx(...q);
+  /* the windows that aren't: panes from the façade shader, some of them lit at night */
+  const PN=new GB(true),W={at:(...q)=>PN.at(...q),set m(v){PN.m=v;},get m(){return PN.m;},quad(a,b,c,d){const w=Math.abs(b[0]-a[0]),h=c[1]-b[1],s=hallSpeck(a[0],a[1],a[2]+PN.m.si)*.95;PN.quad(a,b,c,d,0xddd3c0,[[0,0,12,s],[w,0,12,s],[w,h,12,s],[0,h,12,s]],[w,h]);}};W0.quad([-.2,2,HD-.5],[.2,2,HD-.5],[.2,2.1,HD-.5],[-.2,2.1,HD-.5],0);
   hallSteps(p,H,0xb9a68e,0xa8957e);hallShell(p,T,RS,2,H);
+  /* paving from the street to the steps */
+  p.st(7);box(-7.4,7.4,-1.8,-.67,HD,14.8,0xa89a88);
   /* red sandstone: a plinth, dressed corners, string courses */
   p.st(2);for(const[x0,x1,z0,z1]of[[-HW-.12,HW+.12,-HD-.12,-HD+.1],[-HW-.12,-HW+.1,-HD,HD+.1],[HW-.1,HW+.12,-HD,HD+.1],[-HW-.12,-1.6,HD-.1,HD+.12],[1.6,HW+.12,HD-.1,HD+.12]])box(x0,x1,-1.6,.62,z0,z1,RD);
   p.st(3);for(const[y,h,e]of[[4.62,.22,.16],[T-.34,.36,.34]]){box(-HW-e,HW+e,y,y+h,HD-.02,HD+e,ST);box(-HW-e,HW+e,y,y+h,-HD-e,-HD+.02,ST);for(const s of[-1,1])box(s*(HW-.02),s*(HW+e),y,y+h,-HD,HD,ST);}
@@ -116,7 +120,7 @@ const HALLFRONT={
    p.st(3);box(-1.62,-1.12,0,3.25,HD,HD+.16,ST2);box(1.12,1.62,0,3.25,HD,HD+.16,ST2);box(-1.85,1.85,3.25,3.55,HD,HD+.34,ST2);box(-1.70,1.70,2.97,3.25,HD,HD+.12,ST2);p.st(0);
    for(const s of[-1,1]){box(s*2.6-.03,s*2.6+.03,2.5,2.56,HD,HD+.4,0x22262a);box(s*2.6-.17,s*2.6+.17,2.44,2.5,HD+.2,HD+.54,0x22262a);box(s*2.6-.13,s*2.6+.13,1.96,2.0,HD+.24,HD+.5,0x22262a);l.bx(s*2.6-.11,s*2.6+.11,2.0,2.44,HD+.26,HD+.48,0xffffff);
     const x=s*3.83,z=HD+2.6;p.tube([x,0,z],[x,.55,z],.30,.38,8,0x2f3a44);p.tube([x,.5,z],[x,.52,z],.36,.36,8,0x3a2c22,true);p.turn(x,z,[[.5,.05],[1.35,.05]],6,0x5a4030);for(const[y,r]of[[1.62,.46],[2.25,.32]])p.geo(new THREE.SphereGeometry(r,12,9),C=>C.setRGB(.17,.30+.05*Math.sin(p.k*7.7),.15),new THREE.Matrix4().setPosition(x,y,z));addCirc(...hallW(H,x,z),.42);}
-   hallMast(p,HW+2,8.2,13.4,HD-1.8,'aldmoor',2.0,1.15,g);}},
+   g.add(new THREE.Mesh(PN.build(),blockMat));hallMast(p,HW+2,8.2,13.4,HD-1.8,'aldmoor',2.0,1.15,g);}},
 
  norvale(H,g,p,W,l){const{HW,HD,WX,WW,W0,W1,DW,DH}=TH,OC=0xe9cb92,WD=0x6a4128,WD2=0x8a5a34,DK=0x4a2c1a,ST=0xb8b0a2,RF=0x74402f,T=6.9,PK=.86,RY=T+(HW)*PK;
   hallSteps(p,H,0xb8b0a2,0xa8a092);hallShell(p,T,OC,3,H);
@@ -264,7 +268,7 @@ for(const k in HALL_AT){if(!LANDS[k])continue;const A=HALL_AT[k],{HW,HD,DW}=TH,r
   for(let u=-8;u<=8;u+=8)for(let v=-5;v<=11;v+=8)plotTake(...hallW(H,u,v),7);      /* no grass coming up through the floor */
   SHELLS.push(sh);HALLS.push(H);soon({x:H.x,z:H.z,r:2600,must:260},()=>hallOutside_(H));roomLater(sh,140,()=>hallRoom(H));}
 /* the floor in front of the door, and the steps down */
-{const c0=courtAt;courtAt=(x,z)=>{const c=c0&&c0(x,z);if(c)return c;for(const H of HALLS){const dx=x-H.x,dz=z-H.z;if(dx*dx+dz*dz>520)continue;const u=Math.abs(dx*H.oz-dz*H.ox),v=dx*H.ox+dz*H.oz-TH.HD,o=Math.max(v-H.porch,(u-H.pw)*2.6,0);if(v<-.4||o>H.run+.1)continue;return{kind:'townhall',s:{y:H.y-.07-(H.y-H.gy)*clamp(Math.ceil(o/.34)/Math.round(H.run/.34+1),0,1)}};}return null;};}
+{const c0=courtAt;courtAt=(x,z)=>{const c=c0&&c0(x,z);if(c)return c;for(const H of HALLS){const dx=x-H.x,dz=z-H.z;if(dx*dx+dz*dz>520)continue;const u=Math.abs(dx*H.oz-dz*H.ox),v=dx*H.ox+dz*H.oz-TH.HD,o=Math.max(v-H.porch,(u-H.pw)*2.6,0);if(v<-.4||o>H.run+.1)continue;return{kind:'townhall',s:{y:H.y-.07-(H.y-H.gy)*clamp(Math.ceil(o/.34)/Math.round(H.run/.34+1),0,1)}};}return aldApron(x,z);};}
 /* bikes stay outside */
 {const f=holdOnFerry;holdOnFerry=(who,x,z,R)=>{if(who==='bike')for(const H of HALLS){const dx=x-H.x,dz=z-H.z;if(dx*dx+dz*dz>200)continue;const u=dx*H.oz-dz*H.ox,v=dx*H.ox+dz*H.oz;if(Math.abs(u)<TH.DW+.1&&v>TH.HD-2&&v<TH.HD+.6){const p=hallW(H,u,TH.HD+.62);return{x:p[0],z:p[1],hit:true};}}return f(who,x,z,R);};}
 {const f=footing;footing=()=>P.inside&&P.inside.hall?HALLSTY[P.inside.hall.k].foot:f();}
