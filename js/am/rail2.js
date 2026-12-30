@@ -1,5 +1,5 @@
 /* ---------- the line to Portamare ----------
-   The second railway: from a platform across the yard from the Marmot Line's at Larch Cross, over the village on arches, along the fields north of the M1,
+   The second railway: from a platform across the yard from the Marmot Line's at Larch Cross, over the village on arches, along the fields north of the A8,
    up beside the D1 past Castelvento, over the motorway on an iron bridge, and down the west side of the valley to the top of Portamare.
    It keeps to the lie of the land: no tunnels, a viaduct only where a road or a dip wants one. The sums are in rail.js, the track and trains in railway.js,
    train.js and railway2.js.

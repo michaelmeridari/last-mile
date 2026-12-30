@@ -183,12 +183,12 @@ function dalmalioRoads(){
   RC.paved={half:2.8,lim:30,pri:3,win:60,grade:.12};
   for(const[name,type,e,n,R]of DMPLACES){const[x,z]=WP([e,n]);PLACES.push({name,type,at:[e,n],r:R,land:'dalmalio',x,z,R:R*KM,base:dmRaw(x,z)});}
   const m1=MW.find(r=>r.pts[r.n-1].x>30900),e1=m1.pts[m1.n-1],e0=m1.pts[m1.n-2],sl=(e1.y-e0.y)/(e1.s-e0.s);
-  /* D1: straight on from the end of the M1, a motorway as far as the roundabout above Portamare. Its last 160 m narrow down */
+  /* D1: straight on from the end of the A8, a motorway as far as the roundabout above Portamare. Its last 160 m narrow down */
   {const r=dmMake('D1','motorway',dmCurve([[e1.x/KM,-e1.z/KM],...DM_S1.slice(1)],STEP));dmBends(r,130);r.pts.forEach((p,i)=>{p.lim=i<40?110:i>r.n-70?80:130;});
     dmHeights(r,.045,620,[0,1,2,3].map(i=>({i,y:e1.y+sl*STEP*i})));const m=22;
     const main=dmAdd(dmPart(r,0,r.n-1-m)),t=dmPart(r,r.n-1-m,r.n-1,{cls:'a',half:RC.a.half,pri:RC.a.pri});t.taper=[RC.motorway.half,RC.a.half];t.wide=RC.motorway.half;MW.push(main);
     const R1=dmRing('Portamare roundabout',WP(DM_R1),24,t.pts[t.n-1].y);DMJ.top=R1;dmAdd(t);DMJ.s1=main;
-    /* the junction for Oliveto and Castelvento: two roundabouts, a bridge and four slip roads, as on the M1 */
+    /* the junction for Oliveto and Castelvento: two roundabouts, a bridge and four slip roads, as on the A8 */
     const[jx,jz]=WP([33.3,14.04]);let k=0,bd=1e12;main.pts.forEach((p,i)=>{const d=(p.x-jx)**2+(p.z-jz)**2;if(d<bd){bd=d;k=i;}});const J=main.pts[k],top=J.y+7.6,at=(s,l)=>{const p=roadAlong(main,s);return{x:p.x+p.tz*l,z:p.z-p.tx*l,y:p.y};},C={};
     for(const s of[1,-1]){const c=at(J.s,s*50);C[s]=[c.x,c.z];dmRing('D1 Oliveto roundabout',C[s],24,top);}
     const br=[at(J.s,-26),at(J.s,26)],n=8;dmAdd(dmMake('Oliveto bridge','bridge',Array.from({length:n+1},(_,i)=>({x:lerp(br[0].x,br[1].x,i/n),z:lerp(br[0].z,br[1].z,i/n),y:top,lim:50,ped:false,br:i>1&&i<n-1,k:0}))));
@@ -214,7 +214,7 @@ function dalmalioRoads(){
   /* D3 goes over the D1 on a bridge */
   {const s=DMJ.s1;for(const r of DMROADS)if(r.name==='D3')for(let i=0;i<r.n;i++){const p=r.pts[i],q=Math.abs(p.x-36200)<250&&Math.abs(p.z+12720)<250&&nearestOn(s,p.x,p.z);if(q&&q.d<19)p.br=true;}}
   for(const r of DMROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];dmCut(a,b,r.taper?lerp(r.taper[0],r.taper[1],a.s/r.len):r.half,r.tunnel,a.br&&b.br);}
-  /* the last bit of the M1 and Saltby Lane, beyond the fence */
+  /* the last bit of the A8 and Saltby Lane, beyond the fence */
   for(const r of[m1,ROADS.find(r=>r.name==='Saltby Lane'&&r.pts[r.n-1].x>30900)])if(r)for(let i=1;i<r.n;i++)if(r.pts[i].x>DMB.x0-70)dmCut(r.pts[i-1],r.pts[i],r.half,false,r.pts[i-1].br&&r.pts[i].br);
   for(const r of DMROADS)if(r.tunnel)for(const e of[0,1]){const p=r.pts[e?r.n-1:0],s=e?-1:1,q={x:p.x,z:p.z,y:p.y,tx:p.tx*s,tz:p.tz*s,hw:r.half+1.4,hh:6.4,road:r,dm:true};DMPORTALS.push(q);PORTALS.push(q);}
   soon({far:'dalmalio'},()=>landFar(LANDS.dalmalio));}

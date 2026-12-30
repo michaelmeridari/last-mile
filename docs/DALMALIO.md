@@ -5,7 +5,7 @@ Coordinates here are map km (east, north). World x = east*1000, z = -north*1000.
 ## The land
 - Box: x 30000..46000, z -22000..3000. Sea to the south AND the east; bare limestone mountains (700 to 1000 m) close it off to the north (north of about 18).
   Aldmoor's coast meets the border at about north 7.2 (sea south of that), land about 35 m high north of it. Roads already come 1 km in:
-  M1 (motorway) ends at world (31094,-13909) y 30.75; Saltby Lane ends at (30983,-10891) y 36.4.
+  A8 (motorway) ends at world (31094,-13909) y 30.75; Saltby Lane ends at (30983,-10891) y 36.4.
 - Coast, roughly: (30,7.2) (32,6.6) (34,5.4) (35.6,3.3) Capo Lanterna, the lighthouse cape (36.6,3.4) (37,6) (38,7.4) Portamare's harbour bay (39.4,7.3) (40.6,5.6)
   (41.6,4.6) Cala Serena's cove (42.2,5.0) (42.8,7.3) long beach to (44.6,7.4) (45.2,9) (45.3,13) (44.4,18). West part and capes are cliffs 40 to 120 m; the bays are beaches.
 - Monte Fumo: a small volcano island on the horizon at (40.4,0.6), 420 m high, a lazy plume of smoke. Look only, no road.
@@ -27,7 +27,7 @@ Coordinates here are map km (east, north). World x = east*1000, z = -north*1000.
 
 ## Roads (left-hand driving, as everywhere. English spoken, money is pounds)
 - Numbered D1.. Signs: sea blue with white text, white border; towns named on white with a blue band. Limits shown in km/h: 50 town, 90 country, 130 on the D1.
-- D1: the M1 carried on as an autostrada (dual carriageway as the M1) to a roundabout above Portamare, about (38.2,10.2). Then D1 single to Festamar and the park road.
+- D1: the A8 carried on as an autostrada (dual carriageway as the A8) to a roundabout above Portamare, about (38.2,10.2). Then D1 single to Festamar and the park road.
 - D2: the coast road from the end of Saltby Lane: cliffs, a couple of short tunnels with windows to the sea, Capo Lanterna's neck (lane out to the lighthouse), Portamare, Cala Serena, the long beach, Festamar.
   This is meant to be the best riding road in the game: flowing bends, stone parapets, laybys with views.
 - D3: from the D1 by Oliveto, hairpins up to Castelvento, on to Vignola, Rocca Bianca, and down to Festamar. D4: Portamare straight up to Vignola.

@@ -72,9 +72,9 @@ A.append({'type':'beach','name':'Kestrel Sands','poly':[[23.6,3.55],[25.4,2.95],
 # where a road meets the Aldbury ring road (angle in degrees, 0 = east, 90 = north)
 def ring(deg):a=math.radians(deg);return [round(17+1.95*math.cos(a),3),round(6.8+1.95*math.sin(a),3)]
 def road(name,cls,pts,**k):R.append({'name':name,'class':cls,'line':pts,**k})
-road('M1','motorway',[[0,9.4],[3,9.5],[5.5,9.9],[8,10.4],[10.8,10.9],[12.6,11.55]])
-road('M1 Hollin Edge Tunnel','motorway',[[12.6,11.55],[13.6,11.9],[15.4,12.0]],tunnel=True)
-road('M1','motorway',[[15.4,12.0],[17.5,11.6],[20,11.8],[22.5,12.6],[25,13.2],[28,13.6],[30,13.8]])
+road('A8','motorway',[[0,9.4],[3,9.5],[5.5,9.9],[8,10.4],[10.8,10.9],[12.6,11.55]])
+road('A8 Hollin Edge Tunnel','motorway',[[12.6,11.55],[13.6,11.9],[15.4,12.0]],tunnel=True)
+road('A8','motorway',[[15.4,12.0],[17.5,11.6],[20,11.8],[22.5,12.6],[25,13.2],[28,13.6],[30,13.8]])
 road('A9 Aldbury Spur','a',[[17.5,11.6],[17.45,10.2],ring(83)])
 road('Aldbury Ring Road','ring',circle(17,6.8,1.95,30)+[circle(17,6.8,1.95,30)[0]])
 road('A1 Coast Road','a',[ring(-14),[21,5.6],[22.6,5.0],[24.2,4.6],[25.2,4.4]])
@@ -86,10 +86,10 @@ road('A4 Moor Road','a',[[6,6.2],[5.7,8],[5.5,9.9],[5,12],[4.2,15.2]])
 road('A5','a',[[22.5,12.6],[22.6,14.6],[23,17],[23.5,20]])
 road('A6','a',[[28,13.6],[28.5,11],[28.5,9],[27.6,6.6],[26.2,5.1],[25.2,4.4]])
 road('A7 Larch Road','a',[ring(50),[20.4,10.1],[22.5,12.6]])
-road('B1 High Moor Road','b',[[4.2,15.2],[7,16.2],[10,16.5],[13.2,15.8]])
-road('B2 Hollin Road','b',[[13.2,15.8],[11.8,14],[10.4,12.2]])
-road('B3 Old Edge Road','b',[[12.2,12.6],[13.4,13.45],[14.8,13.5],[16,12.9],[17.45,10.2]],note='Steep old road over Hollin Edge: the way round when the tunnel is shut.')
-road('B4 Sea Lane','b',[[25.2,4.4],[26,4.44],[27,4.5],[28.2,5.5],[29,7],[28.5,9]])
+road('A11 High Moor Road','b',[[4.2,15.2],[7,16.2],[10,16.5],[13.2,15.8]])
+road('A12 Hollin Road','b',[[13.2,15.8],[11.8,14],[10.4,12.2]])
+road('A13 Old Edge Road','b',[[12.2,12.6],[13.4,13.45],[14.8,13.5],[16,12.9],[17.45,10.2]],note='Steep old road over Hollin Edge: the way round when the tunnel is shut.')
+road('A14 Sea Lane','b',[[25.2,4.4],[26,4.44],[27,4.5],[28.2,5.5],[29,7],[28.5,9]])
 road('Wethercote Lane','lane',[[2.5,3.5],[3.4,4.1],[4.8,5.0]])
 # Wethercote Park: a small racing circuit south-east of the village, with its own lane and car park
 TC=(3.3,3.25)
@@ -109,7 +109,7 @@ road('Lighthouse Lane','lane',[[25.62,-.95],[25.72,-1.12],[25.86,-1.25]])
 # the ferry: road ends (at) and quay ends (end) on each side; both quays lie on one line
 M['ferries'].append({'name':'Selkie Ferry','a':{'name':'Kestrel Bay','at':[25.95,3.1],'end':[25.95,2.95]},'b':{'name':'Selkie Isle','at':[25.95,.62],'end':[25.95,.77]}})
 # where roads leave the kingdom
-for road_,x,y,to in [('M1',0,9.4,'Tortanya'),('A2',0,6.4,'Tortanya'),('A5',23.5,20,'Norvale'),('M1',30,13.8,'Dalmalio'),('Saltby Lane',30,10.4,'Dalmalio')]:
+for road_,x,y,to in [('A8',0,9.4,'Tortanya'),('A2',0,6.4,'Tortanya'),('A5',23.5,20,'Norvale'),('A8',30,13.8,'Dalmalio'),('Saltby Lane',30,10.4,'Dalmalio')]:
     M['borders'].append({'road':road_,'at':[x,y],'to':to})
 # Aldbury's streets, each with a name. An end that comes near another street, or the ring road, is taken on to the middle of it
 _B=beside(FEN_CITY,.058);_W=beside(FEN_CITY,-.058)

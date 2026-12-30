@@ -42,7 +42,7 @@ or it gives you the bridge. ttSteady (ttland.js) stops bikes and walkers on stee
 TTUP is the river on the plateau, TTLIP the lip, TTLAKE the lake (level 82).
 
 ## Roads (TTROADS; TTJ['Lake Trail'] by name)
-Classes of its own: dust (town), dirt (6 m), trail (2.6 m), plank (the bridge). No cars on any of them. T1 from the M1, T2 from the A2, both to Halumeca.
+Classes of its own: dust (town), dirt (6 m), trail (2.6 m), plank (the bridge). No cars on any of them. T1 from the A8, T2 from the A2, both to Halumeca.
 Long Look Road (7.6 km) and Kiroto Road (4 km) are dirt. Trails: Kiroto Loop (10 km), Canyon Trail, Lake Trail, The Stair (down to the pool), Curtain Trail, Quemataya Trail.
 Streams cross three trails as fords. Add a road at the END of TTLINESR so nothing before it moves; plots at the end of ttPlots() likewise.
 
