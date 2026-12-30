@@ -63,7 +63,7 @@ function cityRows(){const C=PLACES.find(p=>p.type==='city');if(!C)return;
       while(s<r.len-7){const p=roadAlong(r,s),u=Math.hypot(p.x-C.x,p.z-C.z)/C.R,riv=riverAt(p.x,p.z),front=riv&&riv.d<90&&(r.name==='Bank Street'||r.name==='Fen Walk');
         const inner=u<.40||front&&u<.5||(r.name==='High Street'||r.name==='Church Street'||r.name==='Academy Street')&&u<.5||r.name==='Canal Basin',mid=!inner&&u<.56;
         let kind,w,d,h,gap;const q=rand(),q2=rand(),q3=rand();
-        if(inner){kind=q<.07&&!front?'office':'vic';w=kind==='office'?R(20,26):R(10,17);d=R(11.5,13.5);h=kind==='office'?R(14,20):q2<.30?4:q2<.88?3:2;gap=3.15;}
+        if(inner){kind=q<.07&&!front&&Math.hypot(p.x-17205,p.z+7275)>120?'office':'vic';/* nothing concrete beside the Town Hall */w=kind==='office'?R(20,26):R(10,17);d=R(11.5,13.5);h=kind==='office'?R(14,20):q2<.30?4:q2<.88?3:2;gap=3.15;}
         else if(mid){kind='vic';w=R(8.5,13);d=R(10.5,12);h=q2<.65?2:3;gap=3.15;}
         else{kind=q<.62?'villa':'house';w=kind==='villa'?R(11,15):R(9.5,13);d=kind==='villa'?R(9.5,11):R(7.4,8.6);h=kind==='villa'?2:8;gap=kind==='villa'?7.5:R(7,8.5);}
         const step=w+(inner||mid?0:R(4,9)),m=roadAlong(r,Math.min(r.len,s+w/2)),e0=roadAlong(r,s),e1=roadAlong(r,Math.min(r.len,s+w)),nx=-m.tz*side,nz=m.tx*side,ox=-nx,oz=-nz;
