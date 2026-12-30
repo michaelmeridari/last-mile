@@ -20,8 +20,9 @@ function aldSpot(X,Z,w,d,gap,o){o=o||{};const c=[];
     if(!ok||SHELL_REQ.some(s=>Math.hypot(s.x-x,s.z-z)<Math.hypot(w,d)/2+(s.hw||14)+5)||COURTS.some(s=>Math.hypot(s.cx-x,s.cz-z)<Math.hypot(w,d)/2+10))continue;
     return{x,z,ox,oz,rot:Math.atan2(ox,oz),w,d,y:p.y,r,p,gap,front:{x:p.x-p.tz*e*(r.half+1.5),z:p.z+p.tx*e*(r.half+1.5)}};}
   return null;}
-/* kept open: all of Market Square out to its streets, and the ground before the cathedral's doors */
-const ALDOPEN=[[[17.0,7.045],[17.222,6.935],[17.231,6.97],[17.231,7.254],[17.175,7.285],[17.09,7.18]],[[16.40,6.36],[16.606,6.345],[16.638,6.50],[16.40,6.48]]].map(polyW);
+/* kept open: all of Market Square out to its streets, the ground before the cathedral's doors */
+const ALDOPEN=[[[17.0,7.045],[17.222,6.935],[17.231,6.97],[17.231,7.254],[17.175,7.285],[17.09,7.18]],[[16.40,6.36],[16.606,6.345],[16.638,6.50],[16.40,6.48]],
+  /* and Castle Brae: grass from Castle Road down to the river, so that the castle and the hotels can see each other */[[17.714,6.915],[17.624,6.975],[17.486,6.768],[17.576,6.708]]].map(polyW);
 const PARKS0=MAPDATA.areas.filter(a=>a.type==='park').map(a=>polyW(a.poly));
 /* a free-standing one, facing the way it's told */
 const aldFree=(k,x,y,w,d,fx,fy)=>{const[X,Z]=aldP(x,y),l=Math.hypot(fx,fy),ox=fx/l,oz=-fy/l;return aldTake(k,{x:X,z:Z,ox,oz,rot:Math.atan2(ox,oz),w,d,y:groundH(X,Z)});};
@@ -50,6 +51,7 @@ function cityRows(){const C=PLACES.find(p=>p.type==='city');if(!C)return;
     busy=(B,g)=>{const a=Math.floor(B[0]/40),b=Math.floor(B[1]/40);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const o of G.get((a+i)+','+(b+j))||[])if(hit(B,o,g))return true;return false;},
     put=B=>{const k=key(B[0],B[1]);let l=G.get(k);if(!l)G.set(k,l=[]);l.push(B);};
   if(CANAL){for(const p of CANAL.pts)if(!(Math.round(p.s/8)%2))plotTake(p[0],p[1],15);for(let u=-90;u<=90;u+=15)for(const v of[-1,1])plotTake(CANAL.basin.x+u,CANAL.basin.z+v*CANAL.basin.hd,14);for(const v of[-40,-20,0,20,40])for(const u of[-1,1])plotTake(CANAL.basin.x+u*CANAL.basin.hw,CANAL.basin.z+v,14);}      /* no trees on the towpath */
+  {const P=ALDOPEN[2];for(let x=17480;x<17720;x+=14)for(let z=-6980;z<-6700;z+=14)if(inPoly(x,z,P))plotTake(x,z,11);}      /* nor in the way of the view */
   for(const b of BLDS)if(Math.hypot(b.x-C.x,b.z-C.z)<C.R*1.2)put([b.x,b.z,Math.cos(b.rot),Math.sin(b.rot),b.w/2,b.d/2]);
   const order=['High Street','Bank Street','Fen Walk','Castle Road','Cathedral Road','Academy Street','Church Street','Union Street',"Bishop's Row",'Crown Crescent'],L=ROADS.filter(r=>r.city&&r.cls==='street'),rank=r=>{const k=order.indexOf(r.name);return k<0?99:k;};
   /* the far side of Market Square, where there's no street */
