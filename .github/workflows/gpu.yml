@@ -4,13 +4,13 @@ on:
     branches: [gpu-check]
 jobs:
   look:
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {n: old, ref: good06}
+          - {n: fixed, ref: next}
           - {n: evening, ref: evening}
     steps:
       - uses: actions/checkout@v4
