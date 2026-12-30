@@ -88,7 +88,7 @@ const coopGuest=()=>clockKeeper();
 function paintOwnBike(){const c=BIKECOLS[COOP.col][1];if(OWNBIKE)for(const b of[OWNBIKE.pk,OWNBIKE.fp]){b.baseCol=c;b.bentQ=-1;b.bodyMat.color.set(c);if(b.bodyMat.userData.fin)b.bodyMat.userData.fin.value=BIKECOLS[COOP.col][2]||0;}}
 function myState(){
   const r1=(v,k)=>Math.round(v*k)/k,s={u:CREW.text&&performance.now()-CREW.textAt<5000?[CREW.me,CREW.say[0],CREW.say[1],CREW.text]:[CREW.me,CREW.say[0],CREW.say[1]],n:COOP.name||'Rider',i:tuneState(),G:GAUGE.on||null,T:resState(),H:bestState(),y:W.ind||null,v:polState(),m:Math.round(P.dmg||0)||null,b:[P.room||0,COOP.inAt||0,P.room&&HDOORS[P.room].shut?1:0],l:W.light,c:COOP.col,o:COOP.hair,t0:COOP.t0,t:Math.round(performance.now()),ck:Date.now()%1e8,
-    p:[r1(P.pos.x,100),r1(P.pos.y,100),r1(P.pos.z,100),r1(P.yaw%6.28319,1000),r1(P.lean,100),r1(P.pitch||0,100),r1(P.steer,100),r1(P.v-(P.rev||0),10),P.foot?1:0,r1(FT.x,100),r1((FT.y||0)+(FT.hop||0),100),r1(FT.z,100),r1(FT.yaw%6.28319,100),r1(COOP.walk||0,100),P.inside?1:0],
+    p:[r1(P.pos.x,100),r1(P.pos.y,100),r1(P.pos.z,100),r1(P.yaw%6.28319,1000),r1(P.lean,100),r1(P.pitch||0,100),r1(P.steer,100),r1(P.v-(P.rev||0),10),P.foot?FT.hop>0?2:1:0,r1(FT.x,100),r1((FT.y||0)+(FT.hop||0),100),r1(FT.z,100),r1(FT.yaw%6.28319,100),r1(COOP.walk||0,100),P.inside?1:0],
     f:AB.bike>=0?AB.bike:null,ff:P.foot&&AB.foot>=0?AB.foot:null,z:paused||!started?1:null,w:[r1(W.hour,1e4),r1(W.rain,1000),r1(W.rainT,100),W.day],q:hireOk(HIRE.mine)?[HIRE.mine.stamp,HIRE.mine.kind,r1(HIRE.mine.t0,100),r1(HIRE.mine.until,10),r1(HIRE.mine.pace,1000)]:null,x:HIRE.run?[HIRE.run.stamp,r1(HIRE.run.q,10),r1(HIRE.run.fin,100)]:null,r:COOP.ride?COOP.ride.key:null,d:COOP.done,h:COOP.horn,g:COOP.wave,j:null};
   if(CLUB.dance){s.e=CLUB.dance;s.p[12]=Math.round(clubYaw()%6.28319*100)/100;}else if(EMO.m){s.e=EMO.m;s.p[12]=Math.round((V3.k>.02?V3.yaw:FT.yaw)%6.28319*100)/100;}else s.e=null;   /* which dance, club.js, or what else, emotes.js */
   /* aboard a ferry: positions are given relative to the boat, so nobody slides about on deck */
@@ -221,9 +221,9 @@ function updateMates(dt,live){
     lidGoes(m.lid,s.foot,m.bk.g,s.inside&&s.room&&Math.hypot(s.fx-INN.x,s.fz-INN.z)<11?s.room:0);
     m.seat.g.visible=!s.foot;m.walk.g.visible=s.foot;if(s.foot)packShow(m.walk,m.name,s.fx,s.fz);else m.seat.bag.visible=!packOf(s.look).none;for(const h of m.bk.hands)h.visible=!s.foot;
     windOn(m.seat,s.foot?0:Math.abs(s.v));if(!s.foot){courierRide(m.seat,m.bk,dt,Math.abs(s.v)<.6,m.wv>0);}
-    else{if(Math.hypot(s.fx-m.fx,s.fz-m.fz)>15){m.fx=s.fx;m.fy=s.fy;m.fz=s.fz;}const f=1-Math.exp(-dt*10);m.fx+=(s.fx-m.fx)*f;m.fy+=(s.fy-m.fy)*f;m.fz+=(s.fz-m.fz)*f;m.fyaw=turn_(m.fyaw,s.fyaw,f);m.ph+=dt*6.4*Math.max(.001,s.walk);m.amp=lerp(m.amp,Math.min(1.35,s.walk*1.15),Math.min(1,dt*8));
-      m.walk.dance=s.dance;m.walk.sit=s.sit;m.walk.lie=s.lie;
-      courierWalk(m.walk,m.ph,m.amp,m.wv>0);m.walk.g.position.set(m.fx,m.fy,m.fz);m.walk.g.rotation.y=m.fyaw;}
+    else{if(Math.hypot(s.fx-m.fx,s.fz-m.fz)>15){m.fx=s.fx;m.fy=s.fy;m.fz=s.fz;}const f=1-Math.exp(-dt*10);m.fx+=(s.fx-m.fx)*f;m.fy+=(s.fy-m.fy)*f;m.fz+=(s.fz-m.fz)*f;m.fyaw=turn_(m.fyaw,s.fyaw,f);
+      m.walk.dance=s.dance;m.walk.sit=s.sit;m.walk.lie=s.lie;mateGait(m,s,dt);
+      if(!(s.dm&&s.dm.r===DMO.id))courierWalk(m.walk,m.ph,m.amp,m.wv>0);}
     trainMateEnd(m);
     /* their engine */
     if(audio&&audio.L&&SFX['engine-mid']){if(!m.eng)m.eng=ambLoop('engine-mid',true);if(m.eng){const t=audio.ac.currentTime,d=Math.hypot(m.x-bodyX(),m.z-bodyZ());setPos(m.eng.pan,m.x,m.y+.6,m.z);
@@ -269,12 +269,11 @@ addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'||e.repeat
   if(k==='j')rideAlong();if(k==='u')jumpToMate();});
 
 /* ---- every frame ---- */
-let _wx=0,_wz=0;
 /* whose computer's clock the radio goes by. A message is always a little late, never early: so the least late of them is the nearest to right */
 function radioKeep(k){if(k===RCLK.k)return;RCLK.k=k;const c=+(k.raw||{}).ck;if(!isFinite(c))return;let d=c-(Date.now()-(performance.now()-k.at*1000))%1e8;if(d>5e7)d-=1e8;if(d<-5e7)d+=1e8;d/=1000;if(Math.abs(d)>3600)return;if(RCLK.who!==k.name){RCLK.at=0;RCLK.fix=-1e9;}RCLK.off=RCLK.who===k.name?Math.max(d,RCLK.off-.0004):d;RCLK.who=k.name;}
 function updateCoop(dt,live){
-  /* your walking pace, for the others to see */
-  if(P.foot){const v=dt>0?Math.hypot(FT.x-_wx,FT.z-_wz)/dt:0;COOP.walk=lerp(COOP.walk||0,clamp(v/2.2,0,1.3),.2);_wx=FT.x;_wz=FT.z;}else COOP.walk=0;
+  /* your walking pace, for the others to see: updateMyself, courier.js */
+  if(!P.foot)COOP.walk=0;
   if(!COOP.link&&!COOP.peers.size)return;
   const now=performance.now();
   /* back from a pause or another tab: whoever carried on keeps the clock */

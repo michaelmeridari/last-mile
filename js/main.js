@@ -79,14 +79,15 @@ function frame(now){
     const sp=(keys['shift']?5:1.9)*fntSlow()*swmK(),mag=Math.hypot(f,sd)||1;
     const fx=-Math.sin(FT.yaw),fz=-Math.cos(FT.yaw),rx=Math.cos(FT.yaw),rz=-Math.sin(FT.yaw);
     const wasX=FT.x,wasZ=FT.z;FT.x+=(fx*f+rx*sd)/mag*sp*dt;FT.z+=(fz*f+rz*sd)/mag*sp*dt;
-    if(!FT.hop)FT.bob+=(f||sd)?dt*sp*3.2:0;
     /* space: a jump, with your feet leaving the ground about two thirds of a metre */
     if(keys[' ']&&!SWM.on&&!phoneOpen&&!(FT.hop>0)&&!FT.held){FT.vy=4.1;FT.hop=.001;FT.held=true;}if(!keys[' '])FT.held=false;
     {const c=homeWalk(FT.x,FT.z,wasX,wasZ);FT.x=c.x;FT.z=c.z;const d=P.inside===INN&&doorHold(FT.x,FT.z);if(d){FT.x=d.x;FT.z=d.z;}}
     {const k=!P.inside&&AB.foot<0&&trackHold('foot',FT.x,FT.z,.3);if(k){FT.x=k.x;FT.z=k.z;}}
     {const c=holdOnFerry('foot',FT.x,FT.z,.35);FT.x=c.x;FT.z=c.z;const b=borderHold(FT.x,FT.z,.3,'foot');if(b.hit){FT.x=b.x;FT.z=b.z;borderTold(b.x,b.z);}
      if(AB.foot<0&&!P.inside&&deep(FT.x,FT.z,surfaceH(FT.x,FT.z,FT.y??P.pos.y))){if(!swmGo(FT.x,FT.z,wasX,wasZ)){FT.x=wasX;FT.z=wasZ;}}else if(swmWall(FT.x,FT.z)){FT.x=wasX;FT.z=wasZ;}}
+    gaitGo(dt,f||sd?FT.x-wasX:0,f||sd?FT.z-wasZ:0,sp);
   }
+  else FT.go=false;gaitTick(dt);
   if(FT.hop>0){FT.vy-=12.5*dt;FT.hop+=FT.vy*dt;if(FT.hop<=0||!P.foot){FT.hop=0;if(live&&P.foot){const[s,v]=footing();sfx(s,v*1.3);}}}
   if(live){
     P.fuel=Math.max(0,P.fuel-(thr*.11+P.v*.00175)*dt*BT.use);
@@ -131,7 +132,7 @@ function frame(now){
   const bump=VIEWK.k*((P.rev>.2?Math.abs(Math.sin(now*.008))*.025:0)+(!onRoad&&P.v>2?Math.sin(now*.05)*.03*Math.min(1,P.v/10):0)+P.shake*Math.sin(now*.09)*.06);
   bike.visible=!P.foot;parked.visible=P.foot;
   if(P.foot){parked.position.set(P.pos.x,P.pos.y,P.pos.z);parked.rotation.set(0,P.yaw,OWNBIKE?.pk.tilt??.12);}
-  if(P.foot){rig.position.set(FT.x,(FT.y||0)+(FT.hop||0)+1.65-EMO.low+VIEWK.k*(Math.sin(FT.bob)*.035+P.shake*Math.sin(now*.09)*.06),FT.z);rig.rotation.y=FT.yaw;leanG.rotation.z=0;leanG.rotation.x=0;}
+  if(P.foot){rig.position.set(FT.x,(FT.y||0)+(FT.hop||0)+1.65-EMO.low+gaitEye()+VIEWK.k*P.shake*Math.sin(now*.09)*.06,FT.z);rig.rotation.y=FT.yaw;leanG.rotation.z=0;leanG.rotation.x=0;}
   else{rig.position.set(P.pos.x,P.pos.y+1.25+bump,P.pos.z);rig.rotation.y=P.yaw;leanG.rotation.z=-P.lean;leanG.rotation.x=P.pitch||0;
     /* stopped, with your left foot down: the bike leans on it, and your head goes over with it. It tips about the tyres, not about your eyes */
     const a=MYSELF?restLean(MYSELF.ride,OWNBIKE.fp):0;if(a){leanG.rotation.z+=a;const h=1.25*Math.sin(a);rig.position.x-=Math.cos(P.yaw)*h;rig.position.z+=Math.sin(P.yaw)*h;rig.position.y-=1.25*(1-Math.cos(a));}}

@@ -79,7 +79,7 @@ function updateAmbience(dt,live){
   updateCountry(dt,on,x,z);
   if(!on)return;
   /* your own feet */
-  if(P.foot){const run=keys['shift'],n=Math.floor(FT.bob/(Math.PI*(run?1.7:1)));if(n!==AMB.step){AMB.step=n;const[s,v]=footing();sfx(s,v*(.8+Math.random()*.4)*(run?1.25:1));}}
+  if(P.foot){const run=(FT.gv||0)>2.6,n=Math.floor(FT.bob/Math.PI-.5);/* a foot comes down at every half pi and pi after: gait.js */if(n!==AMB.step){AMB.step=n;const[s,v]=footing();sfx(s,v*(.8+Math.random()*.4)*(run?1.25:1));}}
   /* and other people's */
   let steps=0;for(const w of walkers){if(!w.on)continue;const n=Math.floor(w.phase/Math.PI);if(n===w.sn)continue;const first=w.sn===undefined;w.sn=n;if(first||steps>1||w.amp<.5||P.inside)continue;const d=Math.hypot(w.x-x,w.z-z);if(d<11){steps++;sfxAt('step-pave',.26,w.x,w.y,w.z);}
   }

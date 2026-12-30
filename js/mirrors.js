@@ -30,7 +30,7 @@ function mirPick(){const now=performance.now();if(now>MIR.at){MIR.at=now+500;mir
   if(b)for(const q of A)if(q.n.dot(b.n)>.999&&Math.abs(q.k-b.k)<.02&&q.p.distanceToSquared(b.p)<200&&mirShown(q.g)){q.m.visible=true;MIR.on.push(q);}}
 /* you, head and all */
 function mirMe(){const M=MYSELF;if(!M||V3.me&&M.walk===V3.me)return null;const key=LOOK.join()+COOP.col;if(MIR.key!==key){const kit=courierKit(LOOK,BIKECOLS[COOP.col][1]);if(MIR.me){const o=MIR.me.kit;dressCourier(MIR.me,kit);o.dispose();}else{MIR.me=makeCourier({kit,seed:0});scene.add(MIR.me.g);}MIR.key=key;MIR.me.g.scale.setScalar(cbTall(LOOK));}
-  const c=MIR.me,s=CINE.sit;c.back=false;if(s){c.sit=true;c.g.position.set(s.x,s.y+.01,s.z);c.g.rotation.y=s.yaw;courierSit(c);}else{c.sit=false;c.dance=EMO.m;courierWalk(c,FT.bob,M.amp||0,COOP.waveT>0);c.g.position.set(FT.x,(FT.y||0)+(FT.hop||0)+.01,FT.z);c.g.rotation.y=FT.yaw;}
+  const c=MIR.me,s=CINE.sit;c.back=false;if(s){c.sit=true;c.g.position.set(s.x,s.y+.01,s.z);c.g.rotation.y=s.yaw;courierSit(c);}else{c.sit=false;c.dance=EMO.m;c.g.position.set(FT.x,(FT.y||0)+(FT.hop||0)+.01,FT.z);c.g.rotation.y=FT.yaw;gaitAs(c,M.walk);courierWalk(c,FT.bob,FT.go?paceOf(FT.gv):0,COOP.waveT>0);}
   if(c.head)c.head.rotation.x=clamp(FT.pitch,-.6,.5);if(c.bag)c.bag.visible=false;c.g.visible=true;c.g.updateMatrixWorld(true);return c;}
 function mirDraw(){mirPick();if(!MIR.on.length){if(MIR.me)MIR.me.g.visible=false;return;}const q=MIR.on[0],k=GFX.q>=2?.85:.6,sz=renderer.getDrawingBufferSize(new THREE.Vector2()),w=Math.min(1400,Math.round(sz.x*k)),h=Math.round(w*sz.y/sz.x);
   if(!MIR.rt||MIR.rt.width!==w||MIR.rt.height!==h){if(MIR.rt)MIR.rt.dispose();MIR.rt=new THREE.WebGLRenderTarget(w,h);MIR.tex.value=MIR.rt.texture;}

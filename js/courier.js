@@ -316,7 +316,8 @@ function courierArm(c,i,e){layLimb(c.ua[i],c.sho[i],e,ARM[0],FWD);/* thumb side 
 const _mpQ=new THREE.Quaternion(),_mpY=new THREE.Vector3(0,1,0),mittPalm=(c,i,a)=>c.mitt[i].quaternion.multiply(_mpQ.setFromAxisAngle(_mpY,(i?-1:1)*(a===undefined?1.5:a)));
 /* reaching for the bars: your own arms stretch a little to meet the gloves where the camera sees them */
 function courierArms(c,swap){const P1=c.pole||(c.pole=_V(0,0,0)),k=c.fp?1.25:1.10;for(const i of[0,1]){const s=i?1:-1;swap&&swap[i]?P1.set(s*.9,-.2,.25):P1.set(s*.55,-.85,.25);courierArm(c,i,bend(c.sho[i],c.wr[i],ARM[0]*k,ARM[1]*k,P1,c.j));}}
-function courierLegs(c,out){const P1=c.pole2||(c.pole2=_V(0,0,0));for(const i of[0,1]){const s=i?1:-1,hip=c.H[i].set(s*.088,-.015,0).applyMatrix4(c.pelvis.matrix);P1.set(s*out,.25,-1);const k=bend(hip,c.an[i],LEG[0],LEG[1],P1,c.j);if(c.skirt)c.skirt.kn[i].copy(k);_cd.set(s*out*.5,0,-1);layLimb(c.th[i],hip,k,LEG[0],_cd);layLimb(c.sh[i],k,c.an[i],LEG[1],_cd);c.th[i].scale.x=c.sh[i].scale.x=s;c.boot[i].position.copy(c.an[i]);}if(c.skirt)skirtMark(c);}   /* skirts.js */
+/* yw: which way the hips have turned */
+function courierLegs(c,out,yw){const P1=c.pole2||(c.pole2=_V(0,0,0)),yc=yw?Math.cos(yw):1,ys=yw?Math.sin(yw):0;for(const i of[0,1]){const s=i?1:-1,hip=c.H[i].set(s*.088,-.015,0).applyMatrix4(c.pelvis.matrix);P1.set(s*out*yc-ys,.25,-yc-s*out*ys);const k=bend(hip,c.an[i],LEG[0],LEG[1],P1,c.j);if(c.skirt)c.skirt.kn[i].copy(k);_cd.set(s*out*.5*yc-ys,0,-yc-s*out*.5*ys);layLimb(c.th[i],hip,k,LEG[0],_cd);layLimb(c.sh[i],k,c.an[i],LEG[1],_cd);c.th[i].scale.x=c.sh[i].scale.x=s;c.boot[i].position.copy(c.an[i]);}if(c.skirt)skirtMark(c);}   /* skirts.js */
 /* on the bike: c.g is a child of bk.g. stop: 0 rolling, 1 at a standstill with a foot down */
 const REST=.105;      /* how far a bike leans on your left foot at a standstill. Anything that stands up by itself (ride.down null) doesn't */
 const restLean=(c,bk)=>bk.ride&&!bk.ride.down?0:REST*smooth(0,1,c.down);
@@ -339,43 +340,7 @@ const _bagM=new THREE.Matrix4();function courierRide(c,bk,dt,stop,wave){c.onFoot
   c.skA=1;courierLegs(c,.42);c.boot[0].rotation.set(0,lerp(.12,.25,d),-ra);c.boot[1].rotation.set(-.05,-.12,0);
   if(c.head){c.helmet.visible=true;c.face.visible=false;c.head.rotation.set(0,-(bk.steer.rotation.y||0)*-1.2+d*.35*Math.sin(tm*.43+c.seed)*Math.sin(tm*.17),0);}
 }
-/* On foot: ph counts pi per step, amp 0 standing .. 1.3 running. The pose is worked out from the feet up: each foot is
-   flat on the floor while the body passes over it, rolls off its toe, swings through and lands on its heel. As the stride
-   fades the feet come together, the arms drop, and standing about takes over: breathing, weight on one leg then the
-   other, a look round, a tug at a glove. */
-function courierWalk(c,ph,amp,wave){if(c.sit){courierSit(c);return;}if(clubPose(c))return;   /* dancing: club.js */
-  c.onFoot=true;const tm=FX.time.value,fresh=c.tm===undefined,dt=fresh?0:clamp(tm-c.tm,0,.1);c.tm=tm;
-  /* a tiny amplitude isn't a stride, it's a boat moving under somebody who's standing still */
-  const want=Math.min(1.35,amp)*smooth(.30,.55,amp);c.a=fresh?want:c.a+(want-c.a)*Math.min(1,dt*10);const a=c.a<.004?0:c.a;
-  /* walking backwards plays the steps backwards */
-  const G=c.g.position,ry=c.g.rotation.y;if(c.back===undefined&&dt>0){const vx=(G.x-c.px)/dt,vz=(G.z-c.pz)/dt,v=Math.hypot(vx,vz);if(v>.5&&v<6)c.fw=(-Math.sin(ry)*vx-Math.cos(ry)*vz)/v>-.35?1:-1;}c.px=G.x;c.pz=G.z;
-  c.ph=fresh?ph:c.ph+(ph-c.lp)*(c.back!==undefined?(c.back?-1:1):c.fw||1);c.lp=ph;
-  const p=c.ph,sn=Math.sin(p),cs=Math.cos(p),run=clamp((a-1)/.3,0,1),I=1-smooth(0,.55,a),ws=clamp(2.6*Math.sin(tm*.33+c.seed),-1,1)*I*(c.fp?.2:1);   /* under your own eyes, which stay put, only a hint of it */
-  const y=1.0235-(.016+.056*sn*sn)*a-run*(.035-.05*cs*cs)-.007*Math.abs(ws),x=-cs*.022*a+ws*.028;
-  courierTrunk(c,x,y,0,.015*I+.045*a+run*.13,-sn*.10*a+I*(c.fp?.006:.03)*Math.sin(tm*.27),cs*.022*a-ws*.030,sn*.13*a,-cs*.045*a+ws*.055);
-  for(const i of[0,1]){const s=i?1:-1,t=p+(i?0:Math.PI),s1=Math.sin(t),c1=Math.cos(t),un=Math.max(0,-s*ws);
-    const toe=.36*a*Math.max(0,s1)*smooth(-.5,.3,c1),heel=(.72+.35*run)*a*Math.pow(Math.max(0,-Math.sin(t-.35)),1.4),r=toe-heel-un*.10;
-    /* whichever of heel and toe is lower touches the floor */
-    const low=Math.min(-.10*Math.cos(r)-.056*Math.sin(r),-.10*Math.cos(r)+.150*Math.sin(r)),lift=Math.max(0,c1)*a*(.030+.15*run)+.030*Math.sin(Math.PI*clamp(I,0,1))*Math.max(0,c1);
-    c.an[i].set(s*lerp(.078,.108+un*.012,I),-low+lift,-(.335+.05*run)*a*s1+I*(s*.012-un*.035)+run*.05);c.boot[i].rotation.set(r,-s*lerp(.07,.20,I),0,'YXZ');
-    /* arms: swung from the shoulder against the legs, elbows never quite straight */
-    const fw=-s*sn*a,sh=.03*I+fw*(.31+.29*run)-run*.10+un*.03,el=.27+.10*a+.20*Math.max(0,fw)+run*.85,o=.105-.03*Math.min(1,a),q=.20+.25*run,e=c.el[i],S=c.sho[i];
-    e.set(s*Math.sin(o),-Math.cos(sh)*Math.cos(o),-Math.sin(sh)).normalize().multiplyScalar(ARM[0]).add(S);
-    c.wr[i].set(s*(o*.5-q*Math.sin(el)),-Math.cos(sh+el),-Math.sin(sh+el)).normalize().multiplyScalar(ARM[1]).add(e);c.mitt[i].visible=true;}
-  /* things to do with your hands: hold a parcel, wave, or see to a glove now and then */
-  c.cb=fresh?(c.carry?1:0):c.cb+((c.carry?1:0)-c.cb)*Math.min(1,dt*9);c.wb=fresh?(wave?1:0):c.wb+((wave&&!c.carry?1:0)-c.wb)*Math.min(1,dt*9);if(c.carry){c.cw=c.carry;c.cy=c.carryY;}
-  const gt=(tm+c.seed*5+11)%27,gl=smooth(0,.7,gt)*(1-smooth(2.6,3.3,gt))*(I>.95?1:0)*(1-c.cb)*(1-c.wb)*(c.flG&&c.flG.visible||c.npG&&c.npG.visible?0:1);c.gl=fresh?0:(c.gl||0)+(gl-(c.gl||0))*Math.min(1,dt*6);
-  const P1=c.pole||(c.pole=_V(0,0,0)),T=c.tgt||(c.tgt=_V(0,0,0));
-  for(const i of[0,1]){const s=i?1:-1;let k=0;
-    if(c.gl>.004){k=c.gl;if(i)T.set(x+.115,y+.085,-.235);else T.set(x-.120+.022*Math.sin(gt*5),y+.125+.008*Math.sin(gt*5),-.215);c.wr[i].lerp(T,k);P1.set(s*.7,-.6,.3);}
-    if(i&&c.wb>.004){k=Math.max(k,c.wb);T.set(c.sho[1].x+.17+.08*Math.sin(tm*8.5),c.sho[1].y+.37,c.sho[1].z-.12);c.wr[1].lerp(T,c.wb);P1.set(.9,-.35,.1);}
-    if(c.cb>.004){k=c.cb;T.set(s*(c.cw+.030),c.cy-.02+Math.abs(sn)*.012*a,-.40);c.wr[i].lerp(T,k);P1.set(s*.35,-.7,.45);}
-    if(c.grab&&c.grab[i]){k=1;c.wr[i].set(...c.grab[i]);P1.set(s*.8,-.5,.3);}   /* at a bench: shift.js */
-    if(k){const e=bend(c.sho[i],c.wr[i],ARM[0],ARM[1],P1,c.j);if(k<.98){e.lerp(c.el[i],1-k);}courierArm(c,i,e);}else courierArm(c,i,c.el[i]);}
-  courierLegs(c,.12);
-  if(c.head){c.helmet.visible=false;c.face.visible=true;const gz=Math.sin(tm*.41+c.seed)*Math.sin(tm*.173+c.seed*2);c.head.rotation.set((-.03+.05*Math.sin(tm*.29+c.seed))*I-c.gl*.38-.02*a,I*(1-c.gl)*.62*gz*Math.abs(gz)+sn*.03*a+(1-I)*.10*gz,-ws*.02);c.shut.visible=(tm*.23+c.seed*.37)%1>.968;}
-}
-
+/* on foot: courierWalk, in gait.js */
 /* ---- your own body ---- */
 let MYSELF=null;
 /* put on whatever LOOK says, and throw away what you had on */
@@ -394,8 +359,10 @@ function updateMyself(dt){
   const M=MYSELF,{ride,walk}=M;ride.g.visible=!P.foot;walk.g.visible=P.foot;
   windOn(ride,P.foot?0:P.v);if(!P.foot){courierRide(ride,OWNBIKE.fp,dt,P.v<.6&&!(P.rev>.1),false);walk.tm=undefined;M.x=undefined;}
   else{
-    /* your pace over the floor you're standing on: a boat carrying you along isn't walking */
-    const b=AB.foot>=0?BOATS[AB.foot]:null;let mv=0;if(dt>0&&M.x!==undefined){const dx=FT.x-M.x-(b?b.dx||0:0),dz=FT.z-M.z-(b?b.dz||0:0);if(FT.bob!==M.bob){mv=clamp(Math.hypot(dx,dz)/dt/2.2,0,1.3);walk.back=-Math.sin(FT.yaw)*dx-Math.cos(FT.yaw)*dz<-.35*Math.hypot(dx,dz);}}
-    M.x=FT.x;M.z=FT.z;M.bob=FT.bob;if(dt>0)M.amp=lerp(M.amp||0,mv,Math.min(1,dt*9));COOP.walk=M.amp||0;courierWalk(walk,FT.bob,M.amp||0,(COOP.waveT=(COOP.waveT||0)-dt)>0);
-    const y=FT.yaw,bk=.165+Math.max(0,-FT.pitch)*.05;walk.g.position.set(FT.x+Math.sin(y)*bk,(FT.y||0)+(FT.hop||0)+.01,FT.z+Math.cos(y)*bk);walk.g.rotation.y=y;}
+    /* your pace over the floor you're standing on: a boat carrying you along isn't walking. What you walked yourself is in FT.mx and FT.mz (gait.js); the rest of it is the floor's doing */
+    const mx=FT.mx||0,mz=FT.mz||0,go=FT.go&&Math.hypot(mx,mz)>1e-5,t3=typeof V3!=='undefined'&&walk===V3.me,q=M.fm||(M.fm=[0,0]);q[0]=q[1]=0;if(M.x!==undefined){q[0]=FT.x-M.x-mx;q[1]=FT.z-M.z-mz;}
+    M.x=FT.x;M.z=FT.z;FT.mx=FT.mz=0;if(dt>0)M.amp=lerp(M.amp||0,go?paceOf(FT.gv):0,Math.min(1,dt*(go?16:12)));if(M.amp<.02)M.amp=0;COOP.walk=go?paceOf(FT.gv):0;
+    walk.gv=go?FT.gv:0;walk.fm=q;walk.air=FT.hop||0;walk.floor=P.inside||typeof HM!=='undefined'&&HM.cur?gaitHome:null;walk.flat=AB.foot>=0||typeof HM!=='undefined'&&HM.cur&&HM.car>=0||Math.hypot(q[0],q[1])>.02;
+    const y=FT.yaw,bk=t3?0:.165+Math.max(0,-FT.pitch)*.05;walk.g.position.set(FT.x+Math.sin(y)*bk,(FT.y||0)+(FT.hop||0)+.01,FT.z+Math.cos(y)*bk);walk.g.rotation.y=t3?V3.yaw:y;
+    if(!(DMR.on&&DMR.on.R===DMO))/* dmrides.js does that one */courierWalk(walk,FT.bob,go?paceOf(FT.gv):0,(COOP.waveT=(COOP.waveT||0)-dt)>0);}
 }

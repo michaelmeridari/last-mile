@@ -206,7 +206,7 @@ DMO.S=[[-.36,.42,Math.PI],[.36,.42,Math.PI],[-.36,-.42,0],[.36,-.42,0]];      /*
 DMO.at=i=>{const q=DMR.on;if(q&&q.R===DMO&&q.seat===i)return q.ux===undefined?null:[q.ux,q.uz,q.yw];const m=[...COOP.mates.values()].find(m=>m.s.foot&&m.s.dm&&m.s.dm.r===1&&m.s.dm.i===i),a=m&&m.s.dm.a;if(!a)return null;const w=m.dmO||(m.dmO=a.slice());w[0]+=(a[0]-w[0])*.2;w[1]+=(a[1]-w[1])*.2;w[2]=turn_(w[2],a[2],.2);return w;};
 DMO.ours=c=>[0,1,2,3].some(k=>dmTaken(1,c*4+k));
 DMO.out=o=>[Math.round((o.ux||0)*100),Math.round((o.uz||0)*100),Math.round((o.yw||0)%6.28319*100)];DMO.heard=a=>a.length<3?null:[num(a[0],-100,100,0)/100,num(a[1],-100,100,0)/100,num(a[2],-700,700,0)/100];
-DMO.pose=(c,i)=>{const q=DMR.on,me=q&&q.R===DMO&&q.seat===i;courierWalk(c,me?q.ph||0:0,me?q.am||0:0,false);};
+DMO.pose=(c,i)=>{const q=DMR.on,me=q&&q.R===DMO&&q.seat===i;c.fm=c.gv=undefined;c.flat=true;c.air=0;courierWalk(c,me?q.ph||0:0,me?q.am||0:0,false);};
 DMO.seat=(i,o)=>{DMO.cab(i>>2,o);const w=DMO.at(i);if(w){_dmV2.set(w[0],.01,w[1]).applyQuaternion(o.q);o.p.add(_dmV2);o.q.multiply(_dmQ1.setFromAxisAngle(_dmYa,w[2]));return o;}const s=DMO.S[i&3],bk=s[2]?-.62:.62;_dmV2.set(s[0],0,bk).applyQuaternion(o.q);o.p.add(_dmV2);o.q.multiply(_dmQ1.setFromAxisAngle(_dmYa,s[2]));return o;};
 DMO.low=()=>{let b=0,d=9;for(let c=0;c<DMO.N;c++){const a=Math.abs(DMO.ang(c));if(a<d){d=a;b=c;}}return b;};
 DMO.npc=c=>DMO.fr[c]!==Math.floor(TT()/DMO.T+c/DMO.N)&&!DMO.ours(c)&&hash2(c*13+Math.floor(TT()/DMO.T+c/DMO.N),77)<.25+.4*dmBusy()&&c%3?hash2(c,5)<.5?2:3:0;
@@ -216,7 +216,7 @@ DMO.off=i=>{const a=DMO.ang(i>>2)*DMO.RR;return Math.abs(a)<3.6?[clamp(a,-3.6,3.
 DMO.say=o=>{const f=DMO.off(o.seat);if(f&&o.t>6)return'E: Step off  ·  or stay for another turn';if(o.hold>0)return'Keep holding';return o.t<8?'{w}{a}{s}{d} to walk about in here'.replace(/\{(\w)\}/g,(_,k)=>keyLabel(k).toUpperCase()):o.t<18?'Hold E to be let off early':'';};
 DMO.fr=[];DMO.qt=[];
 DMO.drive=(o,dt,live)=>{if(o.ux===undefined){const s=DMO.S[o.seat&3];o.ux=s[0];o.uz=s[1]*.6;o.yw=FT.yaw;o.ph=o.am=0;}
-  {const f=live&&!phoneOpen&&o.t>1?(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0):0,r=live&&!phoneOpen&&o.t>1?(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0):0,l=Math.hypot(f,r)||1,S=Math.sin(o.yw),C=Math.cos(o.yw),v=1.25*dt/l;o.ux+=(-S*f+C*r)*v;o.uz+=(-C*f-S*r)*v;o.am+=((f||r?.55:0)-o.am)*Math.min(1,dt*9);o.ph+=dt*6.4*(f||r?1:0);
+  {const f=live&&!phoneOpen&&o.t>1?(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0):0,r=live&&!phoneOpen&&o.t>1?(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0):0,l=Math.hypot(f,r)||1,S=Math.sin(o.yw),C=Math.cos(o.yw),v=1.25*dt/l;o.ux+=(-S*f+C*r)*v;o.uz+=(-C*f-S*r)*v;o.am+=((f||r?.57:0)-o.am)*Math.min(1,dt*9);o.ph+=dt*1.25*Math.PI/gaitL(1.25)*(f||r?1:0);
     for(const m of COOP.mates.values())if(m.s.foot&&m.s.dm&&m.s.dm.r===1&&m.s.dm.i>>2===o.seat>>2&&m.dmO){const x=o.ux-m.dmO[0],z=o.uz-m.dmO[1],d=Math.hypot(x,z);if(d<.42&&d>.01){o.ux+=x/d*(.42-d);o.uz+=z/d*(.42-d);}}
     const d=Math.hypot(o.ux,o.uz);if(d>.90){o.ux*=.90/d;o.uz*=.90/d;}}
   o.hold=live&&o.t>8&&keys['e']&&!DMO.off(o.seat)?(o.hold||0)+dt:0;if(o.hold>.9){o.hold=-9;blackout(()=>{if(DMR.on!==o)return;dmLeave();const[x,z]=dmW(0,46.6);FT.x=x;FT.z=z;FT.yaw=0;FT.y=DMP.Y+1.2;});}};

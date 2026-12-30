@@ -15,14 +15,12 @@ function v3Swap(on){const M=MYSELF;if(!M)return;
   else if(V3.me&&M.walk===V3.me){M.walk=V3.fp;V3.me.g.visible=false;V3.fp.tm=undefined;V3.fp.sit=V3.fp.lie=0;}}
 /* the clothes you see from inside belong to the other one */
 {const f=dressMyself;dressMyself=function(){const was=V3.me&&MYSELF&&MYSELF.walk===V3.me;if(was)v3Swap(false);f();if(was)v3Swap(true);};}
-{const f=updateMyself;updateMyself=function(dt){v3Swap(!!V3.mt||V3.ok&&V3.k>.02);f(dt);const c=V3.me;if(!c||!MYSELF||MYSELF.walk!==c)return;
+{const f=updateMyself;updateMyself=function(dt){v3Swap(!!V3.mt||V3.ok&&V3.k>.02);const c=V3.me;if(!c||!MYSELF||MYSELF.walk!==c){f(dt);return;}
   /* you face the way you're going, and stay facing it when you stop, so you can walk the camera round and look */
-  const dx=FT.x-V3.x,dz=FT.z-V3.z,d=Math.hypot(dx,dz);V3.x=FT.x;V3.z=FT.z;
-  if((MYSELF.amp||0)>.12&&d>.002&&d<1)V3.want=Math.atan2(-dx,-dz);else if(P.job&&P.job.at==='hand')V3.want=FT.yaw;
+  const dx=FT.mx||0,dz=FT.mz||0,d=Math.hypot(dx,dz);if(FT.go&&d>.002&&d<1)V3.want=Math.atan2(-dx,-dz);else if(P.job&&P.job.at==='hand')V3.want=FT.yaw;
   if(COOP.waveT>0||V3.want===undefined)V3.want=FT.yaw;
   const q=Math.atan2(Math.sin(V3.want-V3.yaw),Math.cos(V3.want-V3.yaw));V3.yaw+=q*Math.min(1,dt*11);
-  c.g.position.set(FT.x,(FT.y||0)+(FT.hop||0)+.01,FT.z);c.g.rotation.y=V3.yaw;packShow(c,'me3',FT.x,FT.z);};}
-{const f=courierWalk;courierWalk=function(c,ph,amp,wave){if(c===V3.me)c.back=false;return f(c,ph,amp,wave);};}
+  f(dt);packShow(c,'me3',FT.x,FT.z);};}
 /* is there a wall there? Posts, railings and other thin things don't count: the camera would only jump about */
 function v3Wall(x,z,y){const l=CG.get(Math.floor(x/CGS)+','+Math.floor(z/CGS));if(!l)return false;
   for(const c of l){if(c.y0!==undefined&&(y<c.y0||y>c.y1))continue;const dx=x-c.x,dz=z-c.z;
