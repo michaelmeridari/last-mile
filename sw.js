@@ -7,7 +7,7 @@ addEventListener('install',()=>skipWaiting());
 addEventListener('activate',e=>e.waitUntil(clients.claim()));
 addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url),own=u.origin===location.origin,p=u.pathname;
   if(!own&&!CDN.test(r.url))return;
-  if(own&&/^\/(ws|co-op|chat|hall|version\.json|files\.json|sw\.js|app\/)/.test(p))return;
+  if(own&&/^\/(ws|co-op|chat|hall|courier|version\.json|files\.json|sw\.js|app\/)/.test(p))return;
   if(own&&/^\/launcher/.test(p)){e.respondWith(fetch(r).catch(()=>caches.open(KEEP).then(c=>c.match('/launcher.html')).then(x=>x||Response.error())));return;}
   if(r.cache==='no-store'||r.cache==='no-cache'||r.cache==='reload')return;
   const k=own?(p==='/index.html'?'/':decodeURI(p)):r.url;

@@ -4,7 +4,7 @@
   "main": "worker/index.js",
   "compatibility_date": "2026-01-01",
   "rules": [{ "type": "Data", "globs": ["**/*.bin"] }],   // the roads, for worker/cars.js
-  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/ws", "/co-op", "/chat", "/hall"] },
-  "durable_objects": { "bindings": [{ "name": "CREW", "class_name": "Crew" }, { "name": "WORLD", "class_name": "World" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Crew"] }, { "tag": "v2", "new_sqlite_classes": ["World"] }]
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/ws", "/co-op", "/chat", "/hall", "/courier/*"] },
+  "durable_objects": { "bindings": [{ "name": "CREW", "class_name": "Crew" }, { "name": "WORLD", "class_name": "World" }, { "name": "KEPT", "class_name": "Kept" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Crew"] }, { "tag": "v2", "new_sqlite_classes": ["World"] }, { "tag": "v3", "new_sqlite_classes": ["Kept"] }]
 }

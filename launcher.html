@@ -89,6 +89,7 @@ footer{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;ga
   <button type="button" id="play" disabled>Play</button>
 </footer>
 <script src="js/carryfile.js"></script>
+<script src="js/kept.js"></script>
 <script>
 const $=id=>document.getElementById(id),APP=window.LMAPP,el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k.flat().filter(x=>x!=null));return e;},btn=(c,s,f)=>{const b=el('button',c,s);b.type='button';b.onclick=f;return b;};
 /* ---------- fetching ----------
@@ -103,8 +104,10 @@ const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(
 async function sum(buf){const h=new TextEncoder().encode('blob '+buf.byteLength+'\0'),a=new Uint8Array(h.length+buf.byteLength);a.set(h);a.set(new Uint8Array(buf),h.length);return hex(await crypto.subtle.digest('SHA-1',a)).slice(0,16);}
 async function get(p,hash){for(let k=0;k<3;k++){try{const r=await fetch(encodeURI(p),{cache:k?'reload':'no-cache'});if(r.ok){const b=await r.arrayBuffer();if(await sum(b)===hash)return new Response(b,{headers:{'content-type':r.headers.get('content-type')||'application/octet-stream','content-length':String(b.byteLength)}});}}catch(_){}await new Promise(r=>setTimeout(r,600*(k+1)));}return null;}
 const lanes=async(L,n,f)=>{let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<L.length)await f(L[i++]);}));};
+const kpGo=APP?Promise.race([kpStart(kpPick),new Promise(r=>setTimeout(()=>KP.busyPick||r(false),2e4))]).catch(()=>false).then(v=>{if(v)show(PG.at,PG.sub,true);return v;}):Promise.resolve(false);
+KP.before=()=>{try{GF.contentWindow.Storage.prototype.setItem=()=>{};}catch(_){}};
 async function fetchAll(){
-  const ready=()=>{G.go=true;warm();if(APP)built();else $('play').disabled=false;};G.t0=G.got||0;
+  /* if they've been out on another computer, that one first: the game reads it as it starts */const ready=async()=>{await kpGo;G.go=true;warm();if(APP)built();else $('play').disabled=false;};G.t0=G.got||0;
   if(!APP||!('serviceWorker'in navigator)||!window.caches){say(APP?'':'This page is the front room of the desktop app. In a browser, just press Play.');G.done=true;road();ready();return;}
   let c,have={v:'',f:{}};try{await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;c=await caches.open(KEEP);const h=await c.match('/__have');if(h)have=await h.json();navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(_){say('This computer won\'t keep the game, so it\'ll come off the internet as you go.');G.done=true;road();ready();return;}
   const keep=()=>c.put('/__have',new Response(JSON.stringify(have),{headers:{'content-type':'application/json'}}));
@@ -168,7 +171,8 @@ const PAGES={
     ...H('When something\'s wrong','Stuck somewhere: pause screen, Back to the hotel.','Jerky: pause screen, Graphics, and try Medium or Low.','Something missing or odd after an update: fetch the whole game again. Your courier isn\'t touched.'),btn('b','Fetch it all again',async e=>{e.target.disabled=true;try{await caches.delete(KEEP);}catch(_){}location.reload();})];},
   cour(){const st=el('p');st.setAttribute('role','status');const f=el('input');f.type='file';f.accept='.lastmile,application/json';f.hidden=true;const any=!!localStorage.getItem('lm-name');
     f.onchange=async()=>{if(!f.files[0])return;st.textContent='Carrying them across...';try{await cyLoad(f.files[0]);}catch(_){st.textContent='That isn\'t a courier, or not all of one. It wants the newest file called My courier.';}};
-    return[el('h2','','Your courier'),el('p','','The app and the website each keep a courier of their own. What you earn in one doesn\'t show up in the other until you carry it over, as a file.'),
+    const ks=el('p');ks.setAttribute('role','status');const kb=el('div'),kd=L=>kb.replaceChildren(...L||kpPanel({p:s=>el('p','',s),h:s=>el('h3','',s),big:s=>{const e=el('p','',s);e.style.cssText='font:700 30px/1.3 Rubik,monospace;letter-spacing:.08em;color:var(--acc);user-select:text';return e;},b:(s,f)=>{const b=btn('b',s,f);b.style.marginRight='10px';return b;},i:s=>{const i=el('input');i.id='find';i.placeholder=s;i.setAttribute('aria-label',s);i.autocomplete='off';i.spellcheck=false;i.maxLength=30;i.style.textTransform='uppercase';i.style.display='block';return i;},say:s=>ks.textContent=s},kd,()=>location.reload()),...L?[btn('q','Back',()=>kd())]:[]);if(APP)kd();
+    return[el('h2','','Your courier'),kb,ks,el('p','','You can carry them about in a file as well.'),
     any?H('Save them to a file','For the website, or just to be on the safe side. On the website, press Desktop app on the front page, and bring the file in there.'):null,any?btn('b','Save my courier',async()=>{st.textContent='Packing...';try{await cySave();st.textContent='There they are: My courier, in your Downloads.';}catch(_){st.textContent='That didn\'t work. Try it once more.';}}):null,
     H('Bring one in',any?'Choose a file called My courier. It takes the place of the one that\'s here now, so save that one first if you want to keep it.':'There\'s nobody here yet. If you\'ve ridden on the website, press Desktop app on its front page, save your courier there, and choose that file here.'),btn('b','Choose a file',()=>f.click()),f,st,
     H('Changing how they look','That\'s done in the game: clothes and hair at a wardrobe or in the shops, and your name and face at any town hall.')].flat();},

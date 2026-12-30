@@ -2,6 +2,8 @@
    One Crew object per crew name. It keeps nothing: each rider sends their own state, everyone else in the crew gets it.
    The World object holds the Everyone chat, and the slips handed in at the town halls (js/hallwork.js), at /hall. */
 import { DurableObject } from 'cloudflare:workers';
+import { courier, Kept } from './kept.js';
+export { Kept };
 import { openRoads, makeCars } from './cars.js';
 import roads from './roads.bin';
 let ROADS = null;
@@ -18,6 +20,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === '/co-op') return Response.json({ coop: true }, { headers: { 'cache-control': 'no-store' } });
+    if (url.pathname.startsWith('/courier/')) return courier(req, env, url);
     if (url.pathname === '/hall') return env.WORLD.get(env.WORLD.idFromName('aldmoor')).fetch(req);
     if (url.pathname === '/ws' || url.pathname === '/chat') {
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket only', { status: 426 });

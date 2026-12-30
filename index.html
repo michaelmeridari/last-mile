@@ -34,7 +34,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </style>
 <script>
 /* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
-(function(){var o=document.getElementById('loadOv'),n=0,tot=238,p=0,done=false;
+(function(){var o=document.getElementById('loadOv'),n=0,tot=239,p=0,done=false;
 window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));if(!window.LMAT||LMAT.s)window.LMAT={s:1,p:p,t:'Starting the game'};document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
 document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done&&document.getElementById('ldTxt'))document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
@@ -222,7 +222,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
     <h1>LAST MILE</h1>
     <p class="who" id="mnWho">Courier work for one, or two together</p>
     <button class="btn" id="go">Ride</button>
-    <div class="mnb"><button type="button" class="lnk" id="appB" hidden>Desktop app</button><button type="button" class="lnk" id="mkOpen" hidden>Your courier</button><button type="button" class="lnk" id="keysA">Controls</button></div>
+    <div class="mnb"><button type="button" class="lnk" id="appB" hidden>Desktop app</button><button type="button" class="lnk" id="kpB" hidden>Ride on another computer</button><button type="button" class="lnk" id="mkOpen" hidden>Your courier</button><button type="button" class="lnk" id="keysA">Controls</button></div>
     <div class="cst"><span>Co-op</span><b id="coopSt">Riding solo</b><button type="button" id="coopInvite" hidden>Invite someone</button></div>
     <div id="mnLoad" role="status"><u class="ldc" aria-hidden="true"></u><div><i><b></b></i><span></span></div></div>
     <!-- kept for the parts of the game that listen to them; it's all in the character creator now -->
@@ -289,6 +289,8 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="js/carryfile.js"></script>
+<script src="js/kept.js"></script>
 <script src="js/core.js"></script>
 <script src="js/cull.js"></script>
 <script src="js/keys.js"></script>
@@ -514,7 +516,6 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/torch.js"></script>
 <script src="js/yurtpics.js"></script>
 <script src="js/housepics.js"></script>
-<script src="js/carryfile.js"></script>
 <script src="js/carry.js"></script>
 <script src="js/brakes.js"></script>
 <script src="js/main.js"></script>
