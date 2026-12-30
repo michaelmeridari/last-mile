@@ -15,6 +15,7 @@
 /* a surprise: put a fifth thing on the end of the line, the localStorage name of whatever they've got to have done first ('' for the picture if it has none), and nobody hears of it till then */
 const ltTold=()=>LTNEWS.filter(n=>{try{return!n[4]||!!localStorage.getItem(n[4]);}catch(_){return false;}});
 const LTNEWS=[
+  ['30 December','Yunhai, indoors','Every home over there and the hotel in Lanshu have been gone round with a spirit level. Walls meet roofs, stairs are solid, bathroom doors open, the teapots have handles, and the paper screens no longer dazzle you. Baths have proper water in them, and laptops stay out of it.'],
   ['29 December','The Kiroto Reserve','There\'s a bus from the ranger station in Tortanya now, through two gates, past some lions, and out through two more. Eight seats, about eight minutes, £25. You can\'t take the bike in. The lions asked, and we said no.','giraffe'],
   ['29 December','The Hidden Peaks','There\'s a road north from Yunhai now, along the river and up into the mountains, and it was Rose\'s idea. No petrol, no services, no hurry. Leave the bike at the gate in Soranae, take the long way round to the temple, and if you find you can\'t bear to go home, there are three doors up there for sale.','north','lm-ygone'],
   ['29 December','Straight in','The desktop app does all its fetching and building before you press Play now, with a bar to show how far it\'s got. By the time the button lights up there\'s nothing left to wait for. Newer versions arrive there too.'],

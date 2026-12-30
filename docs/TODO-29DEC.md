@@ -61,3 +61,4 @@ His answers, 23:33: Play waits until all is finished; Aldmoor's flag is the old 
 
 SHIPPED 29 Dec 23:58 (d971547): launcher shows the building and Play waits; old flag; 120 mph cap; gauges, plates, clock choice; N notebook, Ctrl+M; traffic off still roads on the server.
 Asked 29 Dec 23:43: Microsoft Store for the app (he opens the account 30 Dec, I make the MSIX, listing, pictures). 23:47: another way to carry couriers across, a Google account or such: answered with a courier code kept on our server, waiting for his choice.
+House helper merged 30 Dec 00:20 (branch house). Its checker: tools/check/rooms.cjs.
