@@ -25,7 +25,7 @@ function swmTick(dt,live){const S=SWM,was=S.on;if(!swmMay()){S.on=false;return;}
   if(!S.on){if(was){sfx('bath-splash',.35);S.climb=null;}return;}
   S.t+=dt;const mv=(keys['w']||keys['s']||keys['a']||keys['d']||keys['arrowup']||keys['arrowdown']||keys['arrowleft']||keys['arrowright'])&&live;S.amp=lerp(S.amp,mv?1:0,Math.min(1,dt*3));S.ph+=dt*lerp(1.5,keys['shift']&&mv?5.2:3.5,S.amp);
   const want=S.w-SWD+.035*Math.sin(S.t*1.7)+.05*S.amp*Math.sin(S.ph);FT.y=S.t<.7?lerp(FT.y,want,Math.min(1,dt*7)):want;FT.hop=0;
-  if(live&&S.amp>.5&&Math.floor(S.ph/6.2832)!==S.st){S.st=Math.floor(S.ph/6.2832);sfx('bath-splash',.10+Math.random()*.05);if(Math.abs(S.w)<.6)splashAt(FT.x-Math.sin(FT.yaw)*.8,FT.z-Math.cos(FT.yaw)*.8,.16);}
+  if(live&&S.amp>.5&&Math.floor(S.ph/6.2832)!==S.st){S.st=Math.floor(S.ph/6.2832);sfx('bath-splash',.20+Math.random()*.09);if(Math.abs(S.w)<.6)splashAt(FT.x-Math.sin(FT.yaw)*.8,FT.z-Math.cos(FT.yaw)*.8,.16);}
   /* the lakes up north aren't for long */
   if(live){const l=landOf(FT.x,FT.z);P.warm=clamp(P.warm-dt*({norvale:2.2,altanuur:1.1,yunhai:.5,aldmoor:.45}[l]??.02),0,100);if(P.warm<35&&!S.cold){S.cold=1;toast('That\'s cold','Out you get, and find something hot');}if(P.warm>60)S.cold=0;}
   if((S.ct-=dt)<0){S.ct=.2;S.climb=swmOut();}}
@@ -48,7 +48,7 @@ function swmPlunge(){const p=swmEdge();if(!p)return false;const q=p.q,l=q.led?q.
 {const f=bikesUse;bikesUse=function(){return f()||_swP&&swmPlunge();};}
 /* ---- a body in the water: upright and treading it, or stretched out and doing something like breaststroke ---- */
 function swmPose(c,ph,a){const tm=FX.time.value+c.seed,k=c.fp?.55:1,A=a*k,p=a>.3?ph:tm*1.7,s=Math.sin(p),pull=.5-.5*Math.cos(p),P1=c.pole||(c.pole=_V(0,0,0));
-  courierTrunk(c,0,lerp(.96,1.06,A),.34*A,.10+.92*A,0,0,0,0);if(c.head)c.head.rotation.set(.10+.70*A,.06*Math.sin(tm*.6),0);
+  courierTrunk(c,0,lerp(.96,1.06,A),.34*A,.10+.92*A,0,0,0,0);if(c.head)/* looking where you're going, not at the sky */c.head.rotation.set(.10-.02*A,.06*Math.sin(tm*.6),0);
   for(const i of[0,1]){const e=i?1:-1,S=c.sho[i];
     if(c.fp){c.wr[i].set(e*lerp(.12+.42*pull,.34+.10*Math.sin(tm*1.9+i),1-a),1.27-.05*pull,lerp(-.66+.40*pull,-.34-.07*Math.cos(tm*1.9+i),1-a));P1.set(e*1.0,-.35,.2);}
     else{c.wr[i].set(S.x+e*lerp(.30+.08*Math.sin(tm*1.9),.02+.42*pull,a),S.y-lerp(.24,.06+.10*pull,a),S.z-lerp(.26,.50-.44*pull,a));P1.set(e*.9,-.2,.4);}

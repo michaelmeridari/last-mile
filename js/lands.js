@@ -184,7 +184,7 @@ function landTold(p,x,z){const L=p&&p.land;if(p&&p.from){const out=atLocal(p,x,z
   if(L&&LANDX.includes(L)){if(!landOpenTo(L)){toast('Officer',L.closed||'"'+L.name+' isn\'t open to you yet."');return true;}
     if(!landReady(L.k)){toast('Officer','"One moment, please. They\'re just opening up on the other side."');return true;}return true;}
   if(landX(x,z)&&landX(x,z).secret){toast('It goes on','And on. You don\'t, not with that much water. Turn round');return true;}
-  if(landX(x,z)&&landX(x,z).inland){toast(...(x>landX(x,z).x1-90?['That\'s the fence','The way through is the gate at the end of the K1']:['Too steep','Nobody goes that way. The horses looked into it']));return true;}
+  if(landX(x,z)&&landX(x,z).inland){toast(...(x>landX(x,z).x1-90?['That\'s the fence','The way through is the gate at the end of the AN1']:['Too steep','Nobody goes that way. The horses looked into it']));return true;}
   if(landX(x,z)){toast('That\'s as far as it goes','The way home is back the way you came');return true;}return false;}
 /* may you be sent there: by the GPS, a job, or your mate's side? */
 const landBars=(x,z)=>{const L=landX(x,z);if(L&&L.bars)return L.bars(x,z);return!!L&&!landOpenTo(L)&&landOf(bodyX(),bodyZ())!==L.k;};
@@ -209,7 +209,7 @@ function*landFar(L){LANDSUNK.push(L);sheetSink(L);
   const S=L.farS||160,x0=L.x0-(L.side<0||L.secret?3200:0),nx=Math.ceil((L.x1-L.x0+3200)/S)+1,z0=L.z0-3200,nz=Math.ceil((L.z1-L.z0+6400)/S)+1,pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),aF=new Float32Array(nx*nz),idx=[];
   for(let j=0;j<nz;j++){for(let i=0;i<nx;i++){const x=Math.min(x0+i*S,L.side<0?L.x1:1e9),z=z0+j*S,k=j*nx+i,h=landSkirt(L,x,z,rawH(x,z)),c=colourAt(x,z,h,0);aF[k]=landFw(L,x,z);pos.set([x,h-2.5,z],k*3);col.set([c.r,c.g,c.b],k*3);if(i&&j)idx.push(...cutSq(pos,k-nx-1,k-nx,k-1,k,S));}yield;}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aF',new THREE.BufferAttribute(aF,1));g.setIndex(idx);g.computeVertexNormals();
-  farAdd(new THREE.Mesh(g,farMat));}
+  /* it's painted as this country and nobody else's: the rest is skirt */const m=new THREE.Mesh(g,farMat);m.userData.land=L.k;farAdd(m);}
 
 async function landsAll(){for(const k in LANDS){const L=LANDS[k];L.on=true;if(L.files.length)landFetch(L);while(!L.ran){if(!landRun(L))await new Promise(r=>setTimeout(r,30));}}
   while(LSTEP.length)stepRun(LSTEP[0],true);for(const p of ROADP)if(!p.m)roadMake(p);}

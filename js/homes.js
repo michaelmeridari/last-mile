@@ -93,7 +93,7 @@ const HROOM_FS=()=>`${PHOTO_GL}uniform float uNight,uRain,uCh;uniform vec3 uAmb,
    float ao=.80+.20*smoothstep(0.,.8,p.y+.2);ao*=mix(.82,1.,smoothstep(0.,.6,uCh-p.y+(n.y<-.7?9.:0.)));if(p.y<.35&&n.y<.5)ao*=.70+.30*smoothstep(0.,.35,p.y);
    vec3 o=c*L*ao;o=mix(o,1.-exp(-o*1.25),smoothstep(.45,1.1,max(o.r,max(o.g,o.b))));gl_FragColor=vec4(o,1.);}`;
 function homeMat(o){const v4=(l,n)=>Array.from({length:n},(_,i)=>new THREE.Vector4(...(l[i]||[0,0,0,0])));
-  return new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,vertexShader:HROOM_VS,fragmentShader:HROOM_FS(),uniforms:{...PHOTO.u,...swU(),uNight:FX.night,uRain:FX.rain,uCh:{value:o.ch},uAmb:{value:new THREE.Color(o.amb||0x6a6054)},uLC:{value:new THREE.Color(o.lamp||0xffdcae)},uWall:o.wall||{value:new THREE.Color(0xe9e3d4)},uL:{value:v4(o.lamps,10)},uW:{value:v4(o.win||[],8)}}});}
+  return new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,vertexShader:HROOM_VS,fragmentShader:phLean(HROOM_FS()),uniforms:{...PHOTO.u,...swU(),uNight:FX.night,uRain:FX.rain,uCh:{value:o.ch},uAmb:{value:new THREE.Color(o.amb||0x6a6054)},uLC:{value:new THREE.Color(o.lamp||0xffdcae)},uWall:o.wall||{value:new THREE.Color(0xe9e3d4)},uL:{value:v4(o.lamps,10)},uW:{value:v4(o.win||[],8)}}});}
 
 /* the tiles behind a worktop, cut round any window in that wall (b.lw: the walls of the level it's on): [from, to, bottom, top] in the kitchen's own metres */
 function hTiles(b,x0,x1){const[X,Z,c,s]=b.pl||[0,0,1,0],H=[];for(const w of b.lw||[]){const al=w.ax==='x'?Math.abs(c):Math.abs(s),off=(w.ax==='x'?Z:X)-w.at;if(al<.9||Math.abs(off)>.4)continue;const o=w.ax==='x'?X:Z,d=w.ax==='x'?c:-s;

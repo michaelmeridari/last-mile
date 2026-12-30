@@ -14,7 +14,10 @@ const FOLK={f:['Maud','Priya','Bea','Nesta','Ada','Dilys','Wren','Jools'],m:['Ol
 const sexOf=w=>w.kind==='coat'?'f':'m';
 function whoIs(w){const g=sexOf(w),n=Math.floor(w.look*997);return{g,name:FOLK[g][n%8],v:g+(n%2+1),par:n%2};}
 function sayAt(key,x,y,z,vol){sfxAt(key,vol||1.7,x,y,z);}
+/* ways a country says what's underfoot in places of its own: (x,z,y)=>[sound, how loud] or null */
+const FOOTS=[];
 function footing(){
+  if(!P.inside&&!HM.cur)for(const f of FOOTS){const q=f(FT.x,FT.z,FT.y);if(q)return q;}
   if(P.inside&&P.inside.type==='mall'){const m=mallSpot();return m==='clothes'||m==='cafe'?['step-wood',.5]:m==='games'||m==='foyer'||m==='film'||m==='kiosk'?['step-pave',.10]:['step-pave',.34];}
   if(P.inside)return P.inside.type==='depot'?['step-pave',.32]:P.inside.type==='games'?['step-pave',.12]:['step-wood',.5];
   if(typeof airFloor==='function'&&airFloor(FT.x,FT.z))return['step-pave',.32];
@@ -24,7 +27,7 @@ function footing(){
   if(HM.cur)return['step-wood',.5];if(typeof YA!=='undefined'&&YA.on>=0||typeof PLN!=='undefined'&&PLN.on)return['step-wood',.4];
   if(FT.x>30000&&FT.z>1500&&typeof dmRosa==='function'&&dmRosa(FT.x,FT.z)>-30)return['step-pave',.24];      /* Isola Rosetta is rock from end to end */
   if(surfaceH(FT.x,FT.z,FT.y)-groundH(FT.x,FT.z)>.22)return['step-pave',.28];
-  const r=roadAt(FT.x,FT.z,FT.y);if(r&&(r.on||r.d<r.r.half+3.2&&(r.r.cls==='street'||r.r.cls==='pedestrian'||(r.r.cls!=='lane'&&(p=>p&&p.type!=='village'&&Math.hypot(p.x-FT.x,p.z-FT.z)<p.R*.9)(placeOf(FT.x,FT.z))))))return['step-pave',.36];
+  const r=roadAt(FT.x,FT.z,FT.y);/* trodden earth: a footpath, a track, a dust road */if(r&&r.on&&EARTHY.has(r.r.mat||r.r.cls)&&(r.r.mat||r.r.cls)!=='plank')return['step-pave',.20];if(r&&(r.on||r.d<r.r.half+3.2&&(r.r.cls==='street'||r.r.cls==='pedestrian'||(r.r.cls!=='lane'&&(p=>p&&p.type!=='village'&&Math.hypot(p.x-FT.x,p.z-FT.z)<p.R*.9)(placeOf(FT.x,FT.z))))))return['step-pave',.36];
   /* parking courts and drives, pavements wherever they're laid, then yards and forecourts (a home's garden is grass) */
   if(typeof hyFlat==='function'&&hyFlat(FT.x,FT.z)!==null)return['step-grass',.09];      /* the stable yard is mud */
   if(courtAt&&courtAt(FT.x,FT.z)||r&&r.d<30&&pavedAt(FT.x,FT.z,r.y)!==null)return['step-pave',.36];
@@ -79,7 +82,7 @@ function updateAmbience(dt,live){
   updateCountry(dt,on,x,z);
   if(!on)return;
   /* your own feet */
-  if(P.foot){const run=(FT.gv||0)>2.6,n=Math.floor(FT.bob/Math.PI-.5);/* a foot comes down at every half pi and pi after: gait.js */if(n!==AMB.step){AMB.step=n;const[s,v]=footing();sfx(s,v*(.8+Math.random()*.4)*(run?1.25:1));}}
+  if(P.foot&&!(typeof SWM!=='undefined'&&SWM.on)){const run=(FT.gv||0)>2.6,n=Math.floor(FT.bob/Math.PI-.5);/* a foot comes down at every half pi and pi after: gait.js */if(n!==AMB.step){AMB.step=n;const[s,v]=footing();sfx(s,v*(.8+Math.random()*.4)*(run?1.25:1));}}
   /* and other people's */
   let steps=0;for(const w of walkers){if(!w.on)continue;const n=Math.floor(w.phase/Math.PI);if(n===w.sn)continue;const first=w.sn===undefined;w.sn=n;if(first||steps>1||w.amp<.5||P.inside)continue;const d=Math.hypot(w.x-x,w.z-z);if(d<11){steps++;sfxAt('step-pave',.26,w.x,w.y,w.z);}
   }

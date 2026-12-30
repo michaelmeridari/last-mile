@@ -32,7 +32,7 @@ Nothing is taken down again but road surfaces, tiles and spare sounds, which com
    field is listed at the top of js/lands.js. Only k, name, the box, raw and colour are needed.
 2. The box is in metres and lies wholly outside x 0 to 30000: Dalmalio from x 30000 up, Tortanya from x 0 down. North is minus z. Don't change the
    box once people have houses there.
-3. roads(): landRoad(name, class, [[km east, km north], ...], {land, lim}). The M1 and the A2 already run about 1 km past the fence, so begin at the
+3. roads(): landRoad(name, class, [[km east, km north], ...], {land, lim}). The A8 and the A2 already run about 1 km past the fence, so begin at the
    last point of the road that's there (look it up in ROADS, by its end, not by its name alone: there are several stretches of A2). Its height is
    matched for you. Push your PLACES first, with land set, so that streets get their speed limit.
 4. plots(): addShell, addDepot and so on, as in js/nvtown.js. They come after every plot that exists, which is what keeps the old ones in place.

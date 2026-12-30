@@ -161,7 +161,7 @@ function frame(now){
     else if(Math.abs(rainPos[o]-cw.x)>42||Math.abs(rainPos[o+2]-cw.z)>42)resetDrop(i,cw.x-Math.sin(P.yaw)*15,cw.z-Math.cos(P.yaw)*15,true);}
     rainG.attributes.position.needsUpdate=true;}
   const dry=P.inside||underRoof(P.foot?FT.x:P.pos.x,P.foot?FT.z:P.pos.z);
-  $('wet').style.opacity=(dry||snowy?0:Math.max(W.rain,SEAK.k)*.85*(1-snp)).toFixed(2);
+  wetTick(dt,dry||snowy||!lidOn()?0:Math.max(W.rain,SEAK.k)*(1-snp));
   $('frost').style.opacity=cold.toFixed(2);
 
   petLate(dt,live);   /* petting.js, and through it shearing.js: hands, and where your eyes are while you're using them */

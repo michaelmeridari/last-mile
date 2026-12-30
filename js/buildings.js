@@ -44,7 +44,7 @@ function drawLeaderboard(){
 const SW_GL='uniform float uOffN;uniform vec4 uOff[12];bool inB(vec4 b,vec3 q){return q.x>b.x&&q.x<b.y&&q.z>b.z&&q.z<b.w;}',SW_IN='vec4 sB=vec4(0.);float sD=0.;for(int i=0;i<12;i++){if(float(i)>=uOffN)break;if(inB(uOff[i],p+n*.03)){sB=uOff[i];sD=1.;break;}}',swU=()=>({uOffN:{value:0},uOff:{value:Array.from({length:12},()=>new THREE.Vector4())}});
 function roomMat(o){return new THREE.ShaderMaterial({vertexColors:true,side:THREE.DoubleSide,uniforms:{...PHOTO.u,...swU(),uNight:FX.night,uTime:FX.time,uAmb:{value:new THREE.Color(o.amb)},uLC:{value:new THREE.Color(o.lamp)},uL:{value:o.lamps.map(l=>new THREE.Vector4(...l))}},
   vertexShader:PHOTO_RVS[0]+'attribute vec4 fA;varying vec3 vP,vN,vC;varying float vS,vK;void main(){vP=position;vN=normal;vC=color;vS=fA.z;vK=fA.w;'+PHOTO_RVS[1]+'gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`${PHOTO_GL}uniform float uNight,uTime;uniform vec3 uAmb,uLC;uniform vec4 uL[${o.lamps.length}];${SW_GL}varying vec3 vP,vN,vC;varying float vS,vK;${GLSL_NOISE}
+  fragmentShader:phLean(`${PHOTO_GL}uniform float uNight,uTime;uniform vec3 uAmb,uLC;uniform vec4 uL[${o.lamps.length}];${SW_GL}varying vec3 vP,vN,vC;varying float vS,vK;${GLSL_NOISE}
   void main(){vec3 c=vC,p=vP,n=normalize(vN);if(!gl_FrontFacing)n=-n;float s=floor(vS+.5),glow=0.,sp=0.;vec2 fl=p.xz,wl=abs(n.x)>abs(n.z)?vec2(p.z,p.y):vec2(p.x,p.y);
    if(s==1.){float r=floor(p.x/.19),z=p.z+h21(vec2(r,3.))*4.,k=floor(z/1.9);c*=.78+.34*h21(vec2(r,k))+.16*vn(vec2(p.x*38.,p.z*2.2));float a=fwidth(p.x)/.19;vec2 e=abs(fract(vec2(p.x/.19,z/1.9))-.5);c*=1.-.55*max(smoothstep(.47-a,.5,e.x)*smoothstep(.8,.2,a),smoothstep(.497,.5,e.y));sp=.18;}
    else if(s==2.){c*=.80+.22*vn(fl*.9)+.14*vn(fl*5.)+.05*vn(fl*40.);c*=1.-.14*smoothstep(.55,.95,vn(fl*1.7+8.)*.7+vn(fl*6.)*.3);vec2 e=abs(fract(fl/3.4)-.5);c*=1.-.4*smoothstep(.494,.5,max(e.x,e.y));sp=.10;}
@@ -68,7 +68,7 @@ function roomMat(o){return new THREE.ShaderMaterial({vertexColors:true,side:THRE
    if(n.y>.9&&p.y<.2){float px=min(abs(abs(p.x)-5.),9.);L+=vec3(1.,.93,.78)*(1.-uNight)*.38*smoothstep(2.4,2.1,px)*smoothstep(3.1,3.6,p.z)*smoothstep(6.4,6.,p.z);}
    /* corners and undersides gather shade */
    float ao=smoothstep(0.,.9,p.y+.25)*.22+.78;ao*=mix(.72,1.,smoothstep(0.,1.1,min(8.62-abs(p.x)+(abs(n.x)>.7?9.:0.),6.66-abs(p.z)+(abs(n.z)>.7?9.:0.))));ao*=mix(.80,1.,smoothstep(0.,.7,4.2-p.y+(n.y<-.7?9.:0.)));if(p.y<.35&&n.y<.5)ao*=.66+.34*smoothstep(0.,.35,p.y);
-   vec3 o=c*L*ao;o=mix(o,1.-exp(-o*1.25),smoothstep(.45,1.1,max(o.r,max(o.g,o.b))));gl_FragColor=vec4(o,1.);}`});}
+   vec3 o=c*L*ao;o=mix(o,1.-exp(-o*1.25),smoothstep(.45,1.1,max(o.r,max(o.g,o.b))));gl_FragColor=vec4(o,1.);}`)});}
 /* builder for a room: GB with a current style, plus helpers for furniture. rot turns a piece about its own spot */
 class Room extends GB{
   constructor(){super(true);this.fd=[0,0,0,0];this.sh=[];this.people=[];this.solids=[];}

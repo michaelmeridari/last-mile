@@ -3,11 +3,11 @@ x 30000 to 56000, z -40000 to -22000 (metres, north is minus z). Norvale is on i
 general services only. Nobody starts here and nobody can be a citizen: it isn't in NATS (js/creator.js) and has no town hall, and should stay that way.
 
 ## The Yunhai gate
-- World x 56000, z -30500, road and ground 1080 m (road surface 1080.2). Road K1, class 'a' from 300 m before the line (it widens from 'b' over the 120 m before that), heading due east (tx 1, tz 0),
+- World x 56000, z -30500, road and ground 1080 m (road surface 1080.2). Road AN1, class 'a' from 300 m before the line (it widens from 'b' over the 120 m before that), heading due east (tx 1, tz 0),
   dead straight and level for 220 m on this side. The post is in POSTS as {to:'Yunhai', from:'Altanuur'}, from LBORDERS in js/am/altanuur.js.
 - The ground along x 56000 is alEast(z) = 1080 + (40*(1+sin(z/900)) + 20*sin(z/310)) * smooth(110, 260, |z+30500|): level near the road, the agreed formula beyond 260 m. alRaw blends to it from x 55000 on.
 - **When Yunhai exists** (addLand with k 'yunhai', inland:true): the post finds it by its name, landPass() then lifts the barrier for whoever its open() lets in, and landTold() stops saying "opens soon".
-  Also: the boards 'Border: opens soon' and 'Opens soon' in js/altown.js (section "the gatehouse"), Warden Isk's lines there, and the fence at x 56000 (js/border.js, z -35000 to -24000). Yunhai carries K1 on from [56,30.5].
+  Also: the boards 'Border: opens soon' and 'Opens soon' in js/altown.js (section "the gatehouse"), Warden Isk's lines there, and the fence at x 56000 (js/border.js, z -35000 to -24000). Yunhai carries AN1 on from [56,30.5].
 - The gatehouse (stone towers where the booths would be, timber hall over the road) stands across the line, x 55995.6 to 56004.4, on top of the usual post, whose own canopy it hides (p.m.visible=false).
   The turning place is on our side, south of the road: x 55852 to 55944, z -30495 to -30431, level at 1080 (ALSITES.gate).
 
@@ -19,14 +19,14 @@ general services only. Nobody starts here and nobody can be a citizen: it isn't 
 - js/alife.js: animals, eagles, lorries and vans.
 
 ## Roads
-N5 (Norvale, from the N2 east of Edelfirn, 6.2 km) becomes K2 at the border (x 30000, z -29364, 885 m), 7.6 km to Tavrin. S5 (Dalmalio, from the S3 by Vignola, 10.6 km) becomes K3 at (37236, -22000, 808 m), 6.1 km to Tavrin.
-K1, Tavrin to the gate, 26.9 km. It's nine entries in ROADS, all named K1 (ALJ.K1), because surface and class change: gravel (class algrav) at 5.25 to 6.7, 19 to 20.35 and 21.7 to 23.1 km. ALJ.K1all is the whole line in one, not in ROADS.
-Tracks (altrk): The Old Way (wooden bridge), The Salt Track (over the lake), Dune Track. Each leaves K1 and comes back to it. Trails (alpath): Bench, Keyhole, Kettle, Harp. Altanuur's roads are laid after alpLane(), last of all, so nobody's numbers moved.
+N5 (Norvale, from the N2 east of Edelfirn, 6.2 km) becomes AN2 at the border (x 30000, z -29364, 885 m), 7.6 km to Tavrin. D5 (Dalmalio, from the D3 by Vignola, 10.6 km) becomes AN3 at (37236, -22000, 808 m), 6.1 km to Tavrin.
+AN1, Tavrin to the gate, 26.9 km. It's nine entries in ROADS, all named AN1 (ALJ.AN1), because surface and class change: gravel (class algrav) at 5.25 to 6.7, 19 to 20.35 and 21.7 to 23.1 km. ALJ.K1all is the whole line in one, not in ROADS.
+Tracks (altrk): The Old Way (wooden bridge), The Salt Track (over the lake), Dune Track. Each leaves AN1 and comes back to it. Trails (alpath): Bench, Keyhole, Kettle, Harp. Altanuur's roads are laid after alpLane(), last of all, so nobody's numbers moved.
 
 ## Places
 | What | x, z | Height |
 |---|---|---|
-| Tavrin (crossroads: K1, K2, K3) | 37000, -27000 | 1014 |
+| Tavrin (crossroads: AN1, AN2, AN3) | 37000, -27000 | 1014 |
 | Merrukh | 43300, -30200 | 1052 |
 | Ondolai | 49100, -29000 | 1086 |
 | The Plaits (three bridges) | 40060 to 40550, -29120 to -29500 | about 1002 |

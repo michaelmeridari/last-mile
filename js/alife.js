@@ -95,8 +95,8 @@ function alAnimalAt(a,t){const O=ALN;alSpotAt(a,t,O);alSpotAt(a,t+.6,_aN1);const
 
 /* ================= herds that run along with you ================= */
 /* e,no: where they're usually to be found, beside road r; side: which side of it; at most m metres each way */
-const ALRUN=[{r:'K2',e:33.3,no:28.45,side:1,n:9,m:620},{r:'K1',e:38.35,no:27.55,side:-1,n:12,m:560},{r:'K1',e:47.35,no:26.98,side:1,n:10,m:620},{r:'K1',e:50.3,no:30.15,side:-1,n:10,m:560},{r:'K3',e:36.42,no:25.7,side:-1,n:8,m:480}];
-alLater(function*(){for(const[j,h]of ALRUN.entries()){const all=h.r==='K1'?ALJ.K1all:ALJ[h.r];h.R=all;h.s0=alNear(all,h.e*1000,-h.no*1000);h.s=h.s0;h.v=0;h.lat=46;h.st='graze';h.k='alhorse';h.id=60+j;h.r_=h.r;
+const ALRUN=[{r:'AN2',e:33.3,no:28.45,side:1,n:9,m:620},{r:'AN1',e:38.35,no:27.55,side:-1,n:12,m:560},{r:'AN1',e:47.35,no:26.98,side:1,n:10,m:620},{r:'AN1',e:50.3,no:30.15,side:-1,n:10,m:560},{r:'AN3',e:36.42,no:25.7,side:-1,n:8,m:480}];
+alLater(function*(){for(const[j,h]of ALRUN.entries()){const all=h.r==='AN1'?ALJ.K1all:ALJ[h.r];h.R=all;h.s0=alNear(all,h.e*1000,-h.no*1000);h.s=h.s0;h.v=0;h.lat=46;h.st='graze';h.k='alhorse';h.id=60+j;h.r_=h.r;
     h.A=Array.from({length:h.n},(_,i)=>{const q=alH(i,h.id);return{h,i,k:'alhorse',q,ph:q*6.283,c:twCoat('alhorse',alH(i,h.id+3)),s:i%6===5?.7:.94+.12*q,u:(alH(i,h.id+5)-.5)*2,w:(alH(i,h.id+7)-.5)*2,ox:0,oz:0,nod:0,turn:0,amp:0,wp:q*6,lid:0,run:true};});h.ready=true;yield;}});
 /* where along the road (s) and how far out (lat) the middle of the herd is, from whoever's near */
 function alRunTick(h,dt,R){const p=roadAlong(h.R,h.s);h.px=p.x;h.pz=p.z;let b=null,bd=1e9;for(const q of R){const d=Math.hypot(q[0]-p.x,q[1]-p.z);if(d<bd){bd=d;b=q;}}h.d=bd;if(bd>1700||dt<=0){if(bd>1700){h.s=h.s0;h.v=0;h.lat=46;h.st='graze';h.cool=0;}return;}

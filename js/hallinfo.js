@@ -8,11 +8,11 @@
                      at     or a spot, [x,z] in metres. The GPS takes you to the road beside it
    Adding Tortanya: one more entry, a line in HALL_AT and its colours in HALLSTY (js/townhall.js). Up to ten sights fit the map. */
 const HALLINFO={
- aldmoor:{get:'No visa, whoever you are. The M1 runs through the middle, and the train from Varnholt comes in at Larch Cross.',map:'The Kingdom of Aldmoor',motto:'mild, with outbreaks of tea',
+ aldmoor:{get:'No visa, whoever you are. The A8 runs through the middle, and the train from Varnholt comes in at Larch Cross.',map:'The Kingdom of Aldmoor',motto:'mild, with outbreaks of tea',
   hello:'"Hello, you! First time? Doesn\'t matter. Leaflets are free, and so is my opinion."',
   away:'"Aldmoor! Lovely. Green all over. Pack for every season and you\'ll meet them by lunchtime."',
   tip:'"Right, here\'s where I\'d go. In this order, if the weather holds. It won\'t."',
-  about:['Aldmoor is moor, wood, farmland and a long southern shore, joined up by the M1 and a great many opinions about the M1.','Aldbury is the city, with a ring road round it and Market Square in the middle. Brannock makes things, Fenmoor grows things, and Kestrel Bay watches the boats.','Keep left, wave to people who let you out, and never ask which village does the best scones. Saltby has asked us to say it\'s Saltby.'],
+  about:['Aldmoor is moor, wood, farmland and a long southern shore, joined up by the A8 and a great many opinions about the A8.','Aldbury is the city, with a ring road round it and Market Square in the middle. Brannock makes things, Fenmoor grows things, and Kestrel Bay watches the boats.','Keep left, wave to people who let you out, and never ask which village does the best scones. Saltby has asked us to say it\'s Saltby.'],
   special:[
    {t:'The ferry and Selkie Isle',w:'Seals, a lighthouse, one café',s:'Ride on at Kestrel Bay and lean on the rail. Dolphins if you\'re lucky, orcas if you\'re very lucky, and seals on the beach at the far end.',icon:'harbour',find:/^Kestrel Bay Harbour/},
    {t:'Hawthorn Stables',w:'Ride a horse through the wood',s:'Farm horses with views of their own. There\'s a sandy track through Larchwood with a gate and some jumps in it.',icon:'stable',find:/^Hawthorn Stables/},
@@ -40,7 +40,7 @@ const HALLINFO={
    {t:'Tindal and the pass',w:'Hairpins, ibex, one café',s:'The road everybody comes for. Look up for ibex and eagles, but not in the bends. In the bends, look at the bends.',icon:'cafe',find:/^The Pass Café/},
    {t:'Chalets',w:'For sale, or just for looking at',s:'Chalet Abendrot is the one with the balcony. You can buy it, if parcels have been good to you.',icon:'home',at:[22704,-27640],name:'Chalet Abendrot',find:/Chalet Abendrot/},
    {t:'Obertrab',w:'Horses, alpacas, a farmhouse',s:'A snow farm west of the N3. Ride a Haflinger through the wood, shear an alpaca, or buy the big house and do both before breakfast.',icon:'stable',find:/^Obertrab Stables/}]},
- dalmalio:{get:'No visa. East along the M1 until it smells of lemons, the coast road from Saltby Lane, or the train from Larch Cross.',map:'Dalmalio',motto:'open in the morning, and again later',
+ dalmalio:{get:'No visa. East along the A8 until it smells of lemons, the coast road from Saltby Lane, or the train from Larch Cross.',map:'Dalmalio',motto:'open in the morning, and again later',
   hello:'"Ciao! Sit, sit. You\'re pale. We can fix that. Have a lemon."',
   away:'"Dalmalio! Sun, sea, and lunch from twelve until it\'s finished. No visa, just wave at the officer."',
   tip:'"Go slowly. It\'s hot, and the good things don\'t run away. The goats, sometimes."',
@@ -49,10 +49,10 @@ const HALLINFO={
    {t:'Festamar',w:'The theme park, on the beach',s:'The Tramontana, the Big Orange, dodgems, a ghost train called Nonna\'s Attic. Go before you eat. You\'ll see why.',icon:'fair',find:/^Festamar/},
    {t:'The harbour front',w:'Boats, a fish market, a pelican',s:'Across the road from the town hall. The fish was swimming this morning, and the pelican thinks he\'s in charge. He may be.',icon:'harbour',at:[38460,-7604],name:'The harbour front, Portamare'},
    {t:'The piazza and the bell tower',w:'Arcades, a fountain, coffee',s:'Right behind the town hall. Sit by the fountain and look as if you live here.',icon:'cafe',at:[38424,-7612],name:'The piazza, Portamare'},
-   {t:'The coast road',w:'The S2. Bends all the way',s:'Cliffs on one side, sea on the other, tunnels with windows in. Nobody should come here any other way.',icon:'sight',at:[36200,-4600],name:'The S2 coast road'},
+   {t:'The coast road',w:'The D2. Bends all the way',s:'Cliffs on one side, sea on the other, tunnels with windows in. Nobody should come here any other way.',icon:'sight',at:[36200,-4600],name:'The D2 coast road'},
    {t:'Capo Lanterna',w:'The view from the last rock',s:'Out along the cape. The lighthouse has moved to an island, so there\'s nothing in front of the sunset now. Stay for the wind, you won\'t have a choice.',icon:'sight',at:[36050,-3060],name:'Capo Lanterna viewpoint'},
    {t:'Isola Rosetta',w:'A lighthouse, and nothing else',s:'An island of crags past Monte Fumo, by boat only. Nino has boats to lend and boats to sell, and he\'ll run you over if you ask. There\'s a bell on the landing stage for getting back.',icon:'sight',at:[38900,-7440],name:'Nino\'s jetty, for Isola Rosetta'},
-   {t:'Aeroporto Airone',w:'One aeroplane, one runway',s:'On the S1 just above Portamare. Twelve window seats, a captain, and a man with a coffee urn. Ten minutes round the coast and up over the clouds.',icon:'sight',at:[38456,-10158],name:'Aeroporto Airone'},
+   {t:'Aeroporto Airone',w:'One aeroplane, one runway',s:'On the D1 just above Portamare. Twelve window seats, a captain, and a man with a coffee urn. Ten minutes round the coast and up over the clouds.',icon:'sight',at:[38456,-10158],name:'Aeroporto Airone'},
    {t:'Cala Serena',w:'A village up a cliff, and a cove',s:'Pastel houses stacked over a little beach. Every house has a view of the sea and of next door\'s washing.',icon:'beach',find:/^Bar Serena/},
    {t:'The long beach',w:'Sand, as far as Festamar',s:'Follow the coast road east from Cala Serena. Flamingos in the shallows, if you\'re quiet.',icon:'beach',at:[42830,-7050],name:'The long beach'},
    {t:'Castelvento',w:'A walled town on a hill',s:'Up the hairpins to the gate. Climb the tower in the middle, 216 steps, for the view and the bell. There\'s a cat on most of the walls.',icon:'castle',find:/^Castelvento Depot/},

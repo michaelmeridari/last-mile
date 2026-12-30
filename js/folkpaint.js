@@ -82,11 +82,31 @@ float fkFold(vec3 r,float ct,float part){float sg=r.x<0.?-1.:1.,ax=abs(r.x),h=0.
   }
   return h;}
 vec3 fkBump(vec3 N,float h,vec3 vv){vec3 vp=-vv,dx=dFdx(vp),dy=dFdy(vp),R1=cross(dy,N),R2=cross(N,dx);float det=dot(dx,R1);vec3 g=sign(det)*(dFdx(h)*R1+dFdy(h)*R2);vec3 v=abs(det)*N-g;return dot(v,v)<1e-20?N:normalize(v);}
-vec3 folkCol(){float ct=vK.x;vec3 c=vPC,r=vR;if(ct<.5)return c;if(ct<1.5)return fkFace(r,vSk,vHr,vK.w);if(ct>2.5)return c*(.975+.045*vn(r.xy*160.+r.z*120.));
-  float a=atan(r.x,-r.z),t=smoothstep(.055,.10,r.y),k=mix(vn(vec2(a*16.,r.y*14.)),vn(vec2(r.x*150.,r.z*18.)),t),st=mod(vK.w,100.),fem=step(.45,vD2.x);
-  c*=(.80+.42*smoothstep(.25,.75,k))*(.80+.25*smoothstep(-.06,.07,r.y));
+/* which way a bit of cloth lies on the person it was cut for */
+#ifdef PHGL
+vec2 fkP(vec3 r){vec3 n=abs(cross(dFdx(r),dFdy(r)));return n.y>max(n.x,n.z)*1.6?r.xz:n.x>n.z?r.zy:r.xy;}
+#endif
+float gHr=0.;
+vec3 folkCol(){float ct=vK.x;vec3 c=vPC,r=vR;
+#ifdef PHGL
+  if(uPhK>.01){if(ct>2.5){vec2 q=fkP(r);if(ct>3.5)phM(c,q,14,1.);else phM(c,q,9,1.);}else if(ct<.5&&vK.y>4.5&&vK.y<8.5&&r.y<.32)phM(c,fkP(r),13,1.);}
+#endif
+  if(ct<.5)return c;if(ct<1.5)return fkFace(r,vSk,vHr,vK.w);if(ct>2.5)return c*(.975+.045*vn(r.xy*160.+r.z*120.));
+  /* hair: locks, strands in the locks and single hairs, each fading out when it's too fine to see, combed down the sides and back over the top (tight curls go every way), and the light lying across them in a band, as it does */
+  float a=atan(r.x,-r.z),t=smoothstep(.055,.10,r.y),st=mod(vK.w,100.),d=length(vWR),f1=smoothstep(14.,5.,d),f2=smoothstep(4.5,1.2,d),wv=(vn(vec2(a*5.,r.y*26.))-.5)*.16;
+  vec2 u=vec2(a+wv,r.y),w=vec2(r.x+wv*.05,r.z);float k,q,z;
+  if(st>8.5&&st<9.5){k=vn(r.xy*95.+r.z*70.);q=vn(r.xy*260.-r.z*230.);z=vn(r.zy*620.+r.x*500.);}
+  else{k=mix(vn(vec2(u.x*15.,u.y*13.)),vn(vec2(w.x*150.,w.y*18.)),t);q=mix(vn(vec2(u.x*58.+3.,u.y*20.)),vn(vec2(w.x*560.,w.y*22.)),t);z=mix(vn(vec2(u.x*170.,u.y*30.)),vn(vec2(w.x*1700.,w.y*30.)),t);}
+  q=mix(.5,q,f1);z=mix(.5,z,f2);float sh=smoothstep(.22,.78,k);gHr=(sh*.0016+q*.0009+z*.00025)*f1;
+  c*=(.66+.34*sh+.30*(q-.5)+.34*(z-.5)+.10)*(.82+.23*smoothstep(-.06,.07,r.y));
+  {vec3 N=normalize(vWN),V=-vWR/max(d,.01),T=vec3(0.,1.,0.)-N*N.y;T=T/max(length(T),.05)+N*(.30*(q-.5)+.22*(z-.5)+.16);T=normalize(T);vec3 H=normalize(vec3(.28,.90,.22)+V);float x=dot(T,H),g=pow(max(0.,1.-x*x),46.)*smoothstep(-.1,.5,dot(N,H));
+    float sn=st>8.5&&st<9.5?.10:.34;c+=(c*1.5+vec3(.095,.082,.070))*g*sn*(.55+.9*sh)*mix(.6,1.,f1);}
   /* no soft roots along the hairline: whatever hangs below that line (a fringe, the sides) got the skin's colour as well */
   return c;}
-vec3 folkN(){vec3 N=normalize(vWN);float d=length(vWR),h=0.;if(vK.x>2.5&&d<15.)h=fkFold(vR,vK.x,vK.y)*smoothstep(15.,9.,d);return fkBump(N,h,-vWR);}
+vec3 folkN(){vec3 N=normalize(vWN);float d=length(vWR),h=0.;if(vK.x>2.5&&d<15.)h=fkFold(vR,vK.x,vK.y)*smoothstep(15.,9.,d);
+#ifdef PHGL
+  h+=gBp*uPhK;
+#endif
+  if(vK.x>1.5&&vK.x<2.5&&d<14.)h=gHr;return fkBump(N,h,-vWR);}
 #endif
 `;

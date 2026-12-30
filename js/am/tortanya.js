@@ -202,7 +202,7 @@ function ttHeights(r,g,L,fix){const pins=(fix||[]).slice();TTBARE=true;for(const
 function ttBends(r,lim){r.pts.forEach((p,i)=>{const a=r.pts[Math.max(0,i-3)],b=r.pts[Math.min(r.n-1,i+3)],q=clamp(a.tx*b.tx+a.tz*b.tz,-1,1);p.k=Math.acos(q)/Math.max(1,b.s-a.s);p.cv=Math.sign(a.tx*b.tz-a.tz*b.tx);p.hp=p.k>.032;p.ped=p.br=false;p.lim=r.cls!=='dust'&&Math.hypot(p.x-TTTOWN.x,p.z-TTTOWN.z)<TTTOWN.R?Math.min(lim,40):lim;});}
 function tortanyaRoads(){Object.assign(RC,TTRC);
   PLACES.push({name:'Halumeca',type:'village',at:[TTTOWN.x/KM,-TTTOWN.z/KM],r:TTTOWN.R/KM,land:'tortanya',x:TTTOWN.x,z:TTTOWN.z,R:TTTOWN.R,base:TTTOWN.y});
-  /* the M1 runs out about a kilometre in: 160 m to narrow down, and then it's a road like any other */
+  /* the A8 runs out about a kilometre in: 160 m to narrow down, and then it's a road like any other */
   const ends=ROADS.filter(r=>r.pts[0].x<-900||r.pts[r.n-1].x<-900),m1=ends.find(r=>r.cls==='motorway'),a2=ends.find(r=>r.cls!=='motorway'),E=(r,k)=>r.pts[r.pts[0].x<-900?k:r.n-1-k],e1=E(m1,0),e0=E(m1,1),sl=(e1.y-e0.y)/(Math.hypot(e1.x-e0.x,e1.z-e0.z)||1);
   {const r=ttMake('T1','a',dmCurve([[e1.x/KM,-e1.z/KM],...TT_T1],STEP));ttBends(r,80);ttHeights(r,.05,360,[0,1,2,3].map(i=>({i,y:e1.y+sl*r.pts[i].s})));const m=20,t=dmPart(r,0,m),q=dmPart(r,m,r.n-1);t.taper=[RC.motorway.half,RC.a.half];t.wide=RC.motorway.half;t.pts.forEach(p=>p.lim=80);ttAdd(t);ttAdd(q);TTJ.t1=q;TTJ.taper=t;}
   const e2=E(a2,0);TTLINESR[0][2][0]=[e2.x/KM,-e2.z/KM];

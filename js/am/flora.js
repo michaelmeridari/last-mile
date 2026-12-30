@@ -68,12 +68,12 @@ const FLORA_LIVE=new Set(),_fo=new THREE.Object3D(),_fc=new THREE.Color();
 function*plantSteps(list,g,ox,oz){
   const by={};for(const it of list){const k=it.kind+'|'+(it.v||0);(by[k]=by[k]||[]).push(it);}
   for(const k in by){const l=by[k],T=TREES[l[0].kind][l[0].v||0],im=new THREE.InstancedMesh(T.lo,T.mat||floraMat,l.length);im.frustumCulled=false;im.castShadow=GFX.q>=2;im.userData.lod=T;
-    l.forEach((it,i)=>{_fo.position.set(it.x-ox,it.y,it.z-oz);_fo.rotation.set((it.tilt||0),it.rot,0);const s=it.size/TREE_H[it.kind];_fo.scale.set(s,s*(it.sy||1),s);_fo.updateMatrix();im.setMatrixAt(i,_fo.matrix);
+    l.forEach((it,i)=>{_fo.position.set(it.x-ox,it.y,it.z-oz);_fo.rotation.set((it.tilt||0),it.rot,it.lz||0);const s=it.size/TREE_H[it.kind];_fo.scale.set(s,s*(it.sy||1),s);_fo.updateMatrix();im.setMatrixAt(i,_fo.matrix);
       const t=it.tint||0;_fc.setRGB(1+t*.22,1+t*.05,1-t*.18);im.setColorAt(i,_fc);});
     g.add(im);if(l.length>60)yield;}
 }
 function plantAll(list,g,ox,oz){for(const _ of plantSteps(list,g,ox,oz));}
-function floraLod(g,d){const near=d<(FX.tt?FX.ttj>.3?430:520:FX.dm?380:FX.yu?360:620);if(g.userData.near===near)return;g.userData.near=near;g.traverse(o=>{if(o.userData.lod)o.geometry=near?o.userData.lod.hi:o.userData.lod.lo;});}
+function floraLod(g,d){const near=d<(FX.tt?FX.ttj>.3?430:520:FX.dm?380:FX.yu?(FX.bam?200:360):620);if(g.userData.near===near)return;g.userData.near=near;g.traverse(o=>{if(o.userData.lod)o.geometry=near?o.userData.lod.hi:o.userData.lod.lo;});}
 
 /* ---- hedges, walls and fences run along lines of points ---- */
 /* pts: [[x,y,z],...] in tile space */
@@ -127,10 +127,10 @@ for(const r of ROADS){if(!(r.cls==='a'||r.cls==='dual'||r.cls==='b'||r.cls==='la
 
 /* ---- grass, wheat and wildflowers close to the bike ----
    10 m patches in a ring round you; patches are refilled as you move, a few each frame */
-const GRAD=52,GCELL=10,GCN=Math.ceil(GRAD*2/GCELL)+1,GPER=150;
+const GRAD=74,GCELL=10,GCN=Math.ceil(GRAD*2/GCELL)+1,GPER=150;
 const grassMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1,side:THREE.DoubleSide}),{key:'grass',noFlip:true,
   vertMain:`{vec3 o=instanceMatrix[3].xyz;float sw=sin(uTime*2.+o.x*.6+o.z*.45)+.6*sin(uTime*4.3+o.x*1.9);transformed.xz+=vec2(.09,.05)*sw*position.y*position.y*(1.+uRain);
-    float d=distance((modelMatrix*vec4(o,1.)).xyz,cameraPosition);transformed*=smoothstep(${GRAD}.,${GRAD-16}.,d);}`});
+    float d=distance((modelMatrix*vec4(o,1.)).xyz,cameraPosition);/* each tuft goes at a distance of its own, so it thins out as it goes away, and there's no ring round you where it all stops */float e=${GRAD}.*(.30+.70*sqrt(fract(sin(dot(o.xz,vec2(12.9898,78.233)))*43758.5453)));transformed*=smoothstep(e,e*.70,d);}`});
 const tuftG=(()=>{const p=new GB(),r=mulberry(8);for(let k=0;k<9;k++){const a=k*.7+r(),q=.05+r()*.2,h=.65+r()*.45,x=Math.cos(a)*q,z=Math.sin(a)*q,lx=Math.cos(a)*(.12+r()*.18),lz=Math.sin(a)*(.12+r()*.18),w=.02,wx=-Math.sin(a)*w,wz=Math.cos(a)*w;
     const A=new THREE.Color(.8,.8,.76),B=new THREE.Color(1.22,1.2,1.05),b=p.k;p.v(x-wx,-.08,z-wz,0,1,0,A);p.v(x+wx,-.08,z+wz,0,1,0,A);p.v(x+lx,h,z+lz,0,1,0,B);p.i.push(b,b+1,b+2);}return p.build();})();
 const grassIM=new THREE.InstancedMesh(tuftG,grassMat,GCN*GCN*GPER);grassIM.frustumCulled=false;grassIM.userData.norear=true;grassIM.count=GCN*GCN*GPER;grassIM.setColorAt(0,new THREE.Color(1,1,1));scene.add(grassIM);

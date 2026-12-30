@@ -187,7 +187,7 @@ function dressed(k){const C=CUT[k],b=new Folk(),fem=!!C.f,U=upper(TR[C.t],arm(C.
   neck(b,fem);
   if(k==='rider'){const v=Folk.prototype.v;b.v=function(x,y,z,...q){return v.call(this,x*1.13,y*1.10+FHY+.012,z*1.10,...q);};b.s(9,3).on(W_0);pkHelmet(b,20,3,6,5,5);unHead(b);}
   else{setHead(b);b.s(9,21).on(W_0);headSheet(b);unHead(b);}
-  if(k==='coat'||k==='skirt')bits(b,'coat',[25,27,40]);else if(k==='hood')bits(b,'hood',[25,40]);else if(k==='police')bits(b,'police',[0,40]);else if(k!=='rider')bits(b,'casual',[40]);
+  if(k==='coat'||k==='skirt')bits(b,'coat',[25,27,40,41]);else if(k==='hood')bits(b,'hood',[25,40,41]);else if(k==='police')bits(b,'police',[0,40,41]);else if(k!=='rider')bits(b,'casual',[40,41]);
   return b.build();}
 /* the odds and ends modelled in people.js, moved to fit: hats and masks grow with the head */
 const _bits={};

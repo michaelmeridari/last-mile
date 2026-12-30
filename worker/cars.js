@@ -94,7 +94,7 @@ for(let k=0;k<TRAFFIC_N;k++){
 /* edges by 500 m cell, for finding roads near you */
 /* roads that go nowhere (car parks, the racetrack's drive, street ends): nothing drives up one just to queue at the bottom.
    Worked inwards from every loose end, unless it runs off the edge of the map, where cars do come and go */
-const NOWHERE=new Set();for(const e of GEDGES)if(e.r.still)NOWHERE.add(e);      /* still: a road nobody drives but riders */
+const NOWHERE=new Set();for(const e of GEDGES)if(e.r.still&&e.r.noTraffic)NOWHERE.add(e);      /* still: a road nobody drives but riders */
 {const deg=new Map(),ok=e=>e.r.cls in SPAWN_W&&!NOWHERE.has(e),run=new Map(),edge=n=>LANDX.length&&landX(n.x,n.z)?false:n.x<WB.x0+60||n.x>WB.x1-60||n.z<WB.z0+60||n.z>WB.z1-60;
  const left=n=>n.out.filter(ok),q=GNODES.filter(n=>left(n).length===1&&!edge(n));
  while(q.length){const n=q.pop(),l=left(n);if(l.length!==1||edge(n))continue;const e=l[0],len=(run.get(n)||0)+e.len;if(len>1600||e.a===e.b)continue;NOWHERE.add(e);const m=e.a===n?e.b:e.a;run.set(m,Math.max(run.get(m)||0,len));if(left(m).length===1)q.push(m);}}
@@ -423,7 +423,7 @@ function clBuild(){CLP.S=[];
     else{const lim=S.LB-6-Math.max(0,(S.car||0)-1)*6.6-(S.car?9:5),v=S.W-1.35;B=[];for(let u=-S.LB+17;u<=Math.max(lim,-S.LB+17)&&B.length<3;u+=7){const o=In(u-14);for(let k=u-13;k<=u;k++)o.push(at(k,lerp(thr,v,smooth(u-13,u-2,k))));B.push({in:CLP.way(o),out:CLP.way(Out(u,v,12)),t:[60,190]});}B.reverse();}
     CLP.add(site,B);}
   clHolds();}
-/* the airport, once Dalmalio's there: in off the S1, round to the left, along the front of the hall, and back */
+/* the airport, once Dalmalio's there: in off the D1, round to the left, along the front of the hall, and back */
 function clAir(){if(typeof airWay!=='function')return;CLP.air=true;const A=airWay();if(!A)return;CLP.add(A,[14,24,34].reverse().map(d=>({in:CLP.way([...A.L,[A.X-24,A.Z,6],[A.X-24,A.T,7],[A.X-24+d,A.T]]),out:CLP.way([[A.X-24+d,A.T],[A.X+24,A.T,7],[A.X+24,A.Z,6],...A.O]),t:[14,45]})));clHolds();}
 /* where on the way out they stop and look: the last spot that's clear of the lane */
 function clHolds(){for(const S of CLP.S)for(const b of S.berths){if(b.hold!==undefined)continue;let i=b.out.n-1;const l=clLane(S.r)-1.9;for(;i>0;i--){const w=roadAt(b.out.X[i],b.out.Z[i],S.Y),p=roadPointAt(S.r,S.to),far=Math.hypot(b.out.X[i]-p.x,b.out.Z[i]-p.z);if(w&&w.r===S.r?w.d>S.r.half+(S.k==='air'?1.2:.9):far>40)break;}b.hold=Math.max(0,i*.5);}}

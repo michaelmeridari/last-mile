@@ -134,7 +134,7 @@ function ltSit(p){if(LT.on||satOn(p.seat.x,p.seat.z)&&!(CINE.sit&&Math.hypot(CIN
   const from=CINE.sit?CINE.sit.from:[FT.x,FT.z],s=p.seat;CINE.sit={x:s.x,y:s.y,z:s.z,yaw:s.yaw,t:0,chair:true,lie:0,from};SITS.near=null;FT.x=s.x;FT.z=s.z;FT.yaw=s.yaw;FT.pitch=0;
   for(const k in keys)keys[k]=false;LT.on=p;LT.t0=performance.now();LT.up=false;ltEsc(true);if(phoneOpen)setPhone(false);sfx('step-wood',.35);try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}ltOpenUI();}
 /* in full screen the browser keeps Esc for itself, to get out of full screen: ask for it while the laptop's open. Where it won't let go, coming out of full screen shuts the laptop */
-function ltEsc(on){try{const k=navigator.keyboard;if(!k||!k.lock)return;if(on){if(document.fullscreenElement)k.lock(['Escape']).catch(()=>{});}else k.unlock();}catch(_){}}
+function ltEsc(on){try{const k=navigator.keyboard;if(!k||!k.lock)return;if(on){if(document.fullscreenElement)k.lock(['Escape']).catch(()=>{});}else if(!document.fullscreenElement)k.unlock();}catch(_){}}
 for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{if(!LT.on)return;if(document.fullscreenElement||document.webkitFullscreenElement)ltEsc(true);else ltUp();});
 function ltUp(moved){if(!LT.on)return;const was=LT.on;LT.on=null;ltEsc(false);ltShutUI();for(const k in keys)keys[k]=false;if(!moved&&!was.bag&&CINE.sit&&CINE.sit.chair)sitUp();if(!paused&&!boardOpen)tryLock();}
 
@@ -207,7 +207,7 @@ const LTCSS=`
 function ltPhoneCSS(){let out='';for(const s of document.styleSheets){let R;try{R=s.cssRules;}catch(_){continue;}for(const r of R||[]){if(!r.selectorText||!/#ph(one|K|C)\b/.test(r.selectorText)||/:is\(|:not\(|\.(open|land|home|peek|lift|drag|buzz)\b/.test(r.selectorText))continue;
     const q=r.selectorText.split(',').map(t=>t.trim().replace(/#phone\b/g,'.ltph').replace(/#phK\b/g,'.ltK').replace(/#phC\b/g,'.ltC')).filter(t=>/^\.lt(ph|K|C)\s+\S/.test(t)&&!/^\.ltph\s+\.lt[KC]$/.test(t)&&!/#/.test(t)&&!/\.back/.test(t));if(q.length)out+=q.map(t=>'#lt '+t).join(',')+'{'+r.style.cssText+'}\n';}}return out;}
 /* ---- wallpapers and postcards: one view for each country, flat and a bit like an old railway poster. Anything new gets hills in its own colours ---- */
-const LTVIEWS={aldmoor:'Moor and sea',norvale:'The pass at Tindal',dalmalio:'Portamare',tortanya:'Grass, then more grass',altanuur:'The road, both ways',yunhai:'Above the weather',night:'M1 after midnight',kettle:'Plain enamel'};
+const LTVIEWS={aldmoor:'Moor and sea',norvale:'The pass at Tindal',dalmalio:'Portamare',tortanya:'Grass, then more grass',altanuur:'The road, both ways',yunhai:'Above the weather',night:'A8 after midnight',kettle:'Plain enamel'};
 function ltScene(g,w,h,k){const r=mulberry(shiftHash(k)+9),sky=(...c)=>{const q=g.createLinearGradient(0,0,0,h*.75);c.forEach((s,i)=>q.addColorStop(i/(c.length-1),s));g.fillStyle=q;g.fillRect(0,0,w,h);},
   hill=(y,a,f,p,c,sharp)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,h);for(let x=0;x<=w+6;x+=6){const u=x/w*f+p;let v=Math.sin(u*6.28)*.5+Math.sin(u*14.7+p*3)*.28+Math.sin(u*33+p*7)*.1;if(sharp)v=1-Math.abs(((u*2.3)%1+1)%1*2-1)*1.7+Math.sin(u*31)*.10+Math.sin(u*77)*.05;g.lineTo(x,h*y-v*h*a);}g.lineTo(w,h);g.fill();},
   disc=(x,y,q,c)=>{g.fillStyle=c;g.beginPath();g.arc(x*w,y*h,q*h,0,7);g.fill();},P=(c,L)=>{g.fillStyle=c;g.beginPath();L.forEach(([x,y])=>g.lineTo(x,y));g.closePath();g.fill();},

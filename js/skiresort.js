@@ -73,7 +73,7 @@ function skLight(x,z){let l=0;for(const m of SKMASTS){const a=x-m.lx,b=z-m.lz,d2
 /* ---- the snow you ski on ----
    aK: how groomed (1), or ploughed for cars (-1), then the distance across the grooming, then floodlight */
 const SKFX={tr:{value:0}};
-const snowMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}),{photo:'phM(diffuseColor.rgb,vPH.xz,1,.5);',key:'piste',uniforms:{...BORE},vert:'attribute vec3 aK;varying vec3 vK,vNW;',vertMain:'vK=aK;vNW=normal;transformed.y+=smoothstep(650.,2400.,distance((modelMatrix*vec4(position,1.)).xyz,cameraPosition))*5.;',frag:ALPINE+'varying vec3 vK;',
+const snowMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}),{photo:'phM(diffuseColor.rgb,vPH.xz,1,.5);',key:'piste',defs:'#define L_NV\n#define L_NOCLIFF\n',uniforms:{...BORE},vert:'attribute vec3 aK;varying vec3 vK,vNW;',vertMain:'vK=aK;vNW=normal;transformed.y+=smoothstep(650.,2400.,distance((modelMatrix*vec4(position,1.)).xyz,cameraPosition))*5.;',frag:ALPINE+'varying vec3 vK;',
   color:`{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));vec3 c=alpine(w,vWP.y,normalize(vNW),0.,0.,px);float n=vn(w*.35),g=smoothstep(.35,.62,vK.x+(n-.5)*.3);
    /* corduroy: the comb of the piste machine, in passes 4.6 m wide */
    float q=vK.y/.16,pass=vK.y/4.6,rib=.5+.5*sin(q*6.2832),fd=smoothstep(.10,.02,px),lane=smoothstep(.06,.0,abs(fract(pass)-.5)-.44)*smoothstep(.5,.06,px);

@@ -35,7 +35,8 @@ function riderHand(s,G){
 function makeCourierBike(opts){
   opts=opts||{};
   const soft={mirs:[],spr:[],fork:[]},L=(c,flat)=>new THREE.MeshLambertMaterial({color:c,flatShading:!!flat});
-  const body=L(opts.col||BIKE_COL,true),black=L(0x1b1c22),grey=L(0x55596a),chrome=L(0x9aa0ad),tyre=L(0x121216),seatM=L(0x24252c,true),cream=L(0xf3e6c8),ind=[new THREE.MeshBasicMaterial({color:0xa8641a}),new THREE.MeshBasicMaterial({color:0xa8641a})],glove=L(0xb9854f,true),jacket=L(0x3a4a6a,true),mirFace=new THREE.MeshBasicMaterial({color:0x8fa3b8});
+  /* paint and metal show the sky; the tyres and the seat have the grain of the real thing */const S=(c,flat,f0,k)=>shineFX(new THREE.MeshPhongMaterial({color:c,flatShading:!!flat,specular:0x222222,shininess:50}),f0,k),G=(c,kind,flat)=>worldFX(new THREE.MeshPhongMaterial({color:c,flatShading:!!flat,specular:0x080808,shininess:12}),{photo:kind,photoL:1,key:'hack',beam:false});
+  const body=S(opts.col||BIKE_COL,true,.05,.5),black=L(0x1b1c22),grey=S(0x55596a,false,.10,.4),chrome=S(0x9aa0ad,false,.42,.4),tyre=G(0x121216,'concrete'),seatM=G(0x24252c,'leather',true),cream=L(0xf3e6c8),ind=[new THREE.MeshBasicMaterial({color:0xa8641a}),new THREE.MeshBasicMaterial({color:0xa8641a})],glove=L(0xb9854f,true),jacket=L(0x3a4a6a,true),mirFace=new THREE.MeshBasicMaterial({color:0x8fa3b8});
   const g=new THREE.Group();
   const add=(par,geo,mat,x,y,z,rx,ry,rz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(ry)m.rotation.y=ry;if(rz)m.rotation.z=rz;par.add(m);return m;};
   /* a tube between two points */

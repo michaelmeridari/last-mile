@@ -34,13 +34,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </style>
 <script>
 /* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
-(function(){var o=document.getElementById('loadOv'),n=0,tot=249,p=0,done=false;
-window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));if(!window.LMAT||LMAT.s)window.LMAT={s:1,p:p,t:'Starting the game'};document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
+(function(){var o=document.getElementById('loadOv'),n=0,tot=250,p=0,done=false;
+window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));if(!window.LMAT||LMAT.s)window.LMAT={s:1,p:p,t:'Pre-loading'};document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
 document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done&&document.getElementById('ldTxt'))document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
 setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textContent='Still building. The first visit can take a little longer.';},25000);})();
 </script>
-<script>window.BUILD="20261230-203227";</script>
+<script>window.BUILD="20261230-234223";</script>
 <canvas id="c"></canvas>
 
 <style>
@@ -64,11 +64,11 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 #gpsHud{right:16px;top:16px;width:180px;height:180px;border-radius:22px;border:5px solid #23202f;background:#0c0a1d;display:none}
 #prompt{left:50%;bottom:max(22%,206px);transform:translateX(-50%);background:var(--panel);padding:8px 16px;border-radius:10px;font-weight:700;display:none;width:max-content;max-width:min(92vw,760px);text-align:center;line-height:1.35}
 #prompt.low{bottom:max(3%,18px)}   /* hands busy at a bench: js/shift.js */
-#wet{inset:0;opacity:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.18) 0 3px,transparent 4px),radial-gradient(circle at 70% 20%,rgba(255,255,255,.15) 0 4px,transparent 5px),radial-gradient(circle at 85% 60%,rgba(255,255,255,.14) 0 3px,transparent 4px),radial-gradient(circle at 35% 75%,rgba(255,255,255,.12) 0 5px,transparent 6px),radial-gradient(circle at 55% 45%,rgba(255,255,255,.1) 0 2px,transparent 3px),radial-gradient(circle at 10% 85%,rgba(255,255,255,.14) 0 3px,transparent 4px);background-size:420px 300px}
+#wet{inset:0;width:100%;height:100%;opacity:0}
 #frost{inset:0;opacity:0;box-shadow:inset 0 0 140px 40px rgba(150,200,255,.55)}
 #flash{inset:0;background:#ff4a3a;opacity:0;transition:opacity .4s}
 </style>
-<div class="hud" id="wet"></div>
+<canvas class="hud" id="wet" aria-hidden="true"></canvas>
 <div class="hud" id="frost"></div>
 <div class="hud" id="flash"></div>
 <div class="hud" id="fade" style="inset:0;background:#000;opacity:0;transition:opacity .25s"></div>
@@ -313,6 +313,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="maps/aldmoor.js"></script>
 <script src="js/env.js"></script>
 <script src="js/storm.js"></script>
+<script src="js/visor.js"></script>
 <script src="js/water.js"></script>
 <script src="js/am/terrain.js"></script>
 <script src="js/am/aldcanal.js"></script>

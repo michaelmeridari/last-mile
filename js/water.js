@@ -16,7 +16,7 @@ const WT={L:32,N:256,n:96,cell:12.5,cx:1e9,cz:1e9,it:null,frame:0,face:0,near:0,
  WT.sc=new THREE.Scene();WT.sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),WT.sim));WT.sc.children[0].frustumCulled=false;WT.cam=new THREE.Camera();
  WT.ch=new THREE.DataTexture(new Uint16Array(WT.n*WT.n*4).fill(THREE.DataUtils.toHalfFloat(-60)),WT.n,WT.n,THREE.RGBAFormat,THREE.HalfFloatType);WT.ch.minFilter=WT.ch.magFilter=THREE.LinearFilter;WT.ch.needsUpdate=true;}
 const WTU={uWv:{value:WT.rt.texture},uWCh:{value:WT.ch},uWCo:{value:new THREE.Vector4(0,0,1,0)},uWE:{value:null},uWEk:{value:0},uWH:skyU.hor,uWT:skyU.top,uWS:skyU.sunD,uWC:skyU.sunC,uWM:skyU.moonD,uWw:{value:.35},uPhO:PHOTO.o};
-{WT.env=new THREE.WebGLCubeRenderTarget(128,{format:THREE.RGBAFormat,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter});WTU.uWE.value=WT.env.texture;WT.cube=new THREE.CubeCamera(1.5,60000,WT.env);WT.cube.matrixAutoUpdate=true;}
+{WT.env=new THREE.WebGLCubeRenderTarget(128,{format:THREE.RGBAFormat,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter});WTU.uWE.value=SHINE.u.uShE.value=WT.env.texture;WTU.uWEk=SHINE.u.uShK;SHINE.u.uShH.value=skyU.hor.value;SHINE.u.uShT.value=skyU.top.value;WT.cube=new THREE.CubeCamera(1.5,60000,WT.env);WT.cube.matrixAutoUpdate=true;}
 const WT_VERT='uniform vec3 uPhO;varying vec2 vWt;varying float vWk;attribute float aWk;';
 /* where it is, measured from close by; and out at sea it goes up and down */
 const WT_MAIN=`vWk=aWk;vWt=(mat3(modelMatrix)*transformed).xz+(modelMatrix[3].xz-uPhO.xz);
@@ -58,14 +58,14 @@ function seaGrid(){const pos=[0,0,0],ix=[],n=112,R=[];let r=.6;while(r<62000){R.
 function*wtChart(x0,z0){const n=WT.n,c=WT.cell,D=new Uint16Array(n*n*4),H=THREE.DataUtils.toHalfFloat,y0=waterAt(x0+n*c/2,z0+n*c/2)??groundH(x0+n*c/2,z0+n*c/2);let near=0;
   for(let j=0;j<n;j++){for(let i=0;i<n;i++){const x=x0+i*c,z=z0+j*c,h=tileH(x,z,c);D[(j*n+i)*4]=H(clamp(h-y0,-60,60));if(!(i%6)&&!(j%6)&&waterAt(x,z)!==null)near++;if(i%16===15)yield;}}
   WT.ch.image.data.set(D);WT.ch.needsUpdate=true;WTU.uWCo.value.set(x0-c/2,z0-c/2,1/(n*c),y0);WT.near=near;WT.cx=x0+n*c/2;WT.cz=z0+n*c/2;}
-function wtTick(){WT.frame++;const x=camera.matrixWorld.elements[12],y=camera.matrixWorld.elements[13],z=camera.matrixWorld.elements[14];
+function wtTick(){WT.frame++;SHINE.u.uShO.value+=((P.inside?0:1)-SHINE.u.uShO.value)*.1;const x=camera.matrixWorld.elements[12],y=camera.matrixWorld.elements[13],z=camera.matrixWorld.elements[14];
   WTU.uWw.value+=((.30+.55*FX.rain.value)-WTU.uWw.value)*.02;WT.amp.value=.55+.75*WTU.uWw.value;
   if(!WT.it&&started&&terrainQueue<60&&Math.max(Math.abs(x-WT.cx),Math.abs(z-WT.cz))>150){const c=WT.cell,h=WT.n/2;WT.it=wtChart((Math.round(x/c)-h)*c,(Math.round(z/c)-h)*c);}
   if(WT.it){const t0=performance.now();try{do{if(WT.it.next().done){WT.it=null;break;}}while(performance.now()-t0<.7);}catch(e){WT.it=null;WT.cx=x;WT.cz=z;}}
   const t=renderer.getRenderTarget(),sa=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;
   renderer.setRenderTarget(WT.rt);renderer.render(WT.sc,WT.cam);
   /* one side of the mirror. The bottom's never wanted */
-  if(started&&GFX.q>=1&&!P.inside&&(WT.near?WT.frame%9===0:WT.frame%60===0)||WT.all){const n=WT.all?5:1;for(let k=0;k<n;k++){const F=[0,1,2,4,5][WT.face%5];WT.face++;wtSide(F,x,y,z);if(WT.face>=5)WTU.uWEk.value=1;}WT.all=false;}
+  if(started&&GFX.q>=1&&!P.inside&&(WT.near?WT.frame%9===0:WT.frame%(P.foot?48:20)===0)||WT.all){const n=WT.all?5:1;for(let k=0;k<n;k++){const F=[0,1,2,4,5][WT.face%5];WT.face++;wtSide(F,x,y,z);if(WT.face>=5)WTU.uWEk.value=1;}WT.all=false;}
   else if(GFX.q<1)WTU.uWEk.value=0;
   renderer.setRenderTarget(t);renderer.shadowMap.autoUpdate=sa;}
 function wtSide(F,x,y,z){const all=scene.children,L=[],ex=new Set();for(const t of TILES.values()){ex.add(t.m);if(Math.hypot(t.m.position.x-x,t.m.position.z-z)<1400||t.m.position.x===0&&t.m.position.z===0)for(const o of t.extras)if(o)ex.add(o);}

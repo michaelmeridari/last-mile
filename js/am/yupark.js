@@ -70,7 +70,13 @@ const YVTEM={x:63250,z:-41018,y0:1398,y1:1566,c:27};
 const YVOOL=[[64560,-43760,17,1136.2],[64603,-43800,13,1137.6],[64640,-43842,20,1139.2],[64588,-43868,9,1140.4],[64680,-43905,12,1141.8],[64632,-43925,7,1142.6]];
 const yvPoolR=(p,x,z)=>p[2]*(1+.16*Math.sin(Math.atan2(z-p[1],x-p[0])*2+p[0])+.09*Math.sin(Math.atan2(z-p[1],x-p[0])*3+p[1]));
 function yvLakeM(x,z){const L=YVL_,dx=x-L.x,dz=z-L.z,r=Math.hypot(dx/L.rx,dz/L.rz);if(r>1.7)return-1e3;return(1-r)*L.rx+40*gnoise(x/260+2,z/260)+13*gnoise(x/85,z/85)+4*gnoise(x/28,z/28);}
-function yvRaw(x,z,h){if(x<63000||x>69500)return h;
+/* Rose's bamboo: thick on both sides of the way in, up the mountains as far as it'll go, and halfway along the straight after the bends it gives way to the trees. 0 to 1.
+   What's in it is in js/yu/yubamwood.js */
+function yvBam(x,z){if(z>-35850||z<-41100||x<65000||x>69700)return 0;const n=-z+150*gnoise(x/170+3,z/170);return smooth(35950,36350,n)*smooth(40960,40480,n)*smooth(65000,65700,x)*smooth(69700,69000,x);}
+/* two level places in it that nothing leads to: [x, z, how big, y] the hut, and the clearing. They aren't on YUSITES, because every rock up here is thrown down by the same dice and one more site would move them all */
+const YVPAD=[[67325,-38500,8,565.4,9],[66545,-40210,15,786.6,16]];
+let yvRaw=function(x,z,h){if(x<63000||x>69500)return h;
+  for(const p of YVPAD){const d=Math.hypot(x-p[0],z-p[1]);if(d<p[2]+p[4]){h=lerp(h,p[3],smooth(p[2]+p[4],p[2],d));yuFine(d-p[2]-p[4]-4,1.4);YUF.lean*=smooth(0,14,d-p[2]);return h;}}
   /* the lake */
   {let m=yvLakeM(x,z),is=0;if(m>-160){
       /* the fall comes down on a straight front */{const F=YVF_,a=Math.abs(x-F.x),k=smooth(F.hw+60,F.hw+8,a),f=z-F.z;if(k>0&&f<260)m=lerp(m,f>0?Math.max(m,Math.min(f*1.4,30)):Math.min(-3,f),k);}
@@ -88,8 +94,12 @@ function yvRaw(x,z,h){if(x<63000||x>69500)return h;
   /* the green cone the temple's rock stands on, flat on top */
   if(x<63450){const T=YVTEM,dx=x-T.x,dz=z-T.z,d=Math.hypot(dx*.86,dz);if(d<170){const c=T.y0-Math.max(0,d-64)*.70+3*gnoise(x/30,z/30)*smooth(66,90,d);h=lerp(h,Math.max(h,c),smooth(170,150,d));if(d<64)h=lerp(h,T.y0,smooth(70,60,d));yuFine(d-128,1.6);}}
   if(x<64900&&x>64400&&z>-44100&&z<-43600)for(const p of YVOOL){const q=Math.hypot(x-p[0],z-p[1])-yvPoolR(p,x,z);if(q<26){h=q<0?p[3]-.12-.95*smooth(0,-3.2,q):lerp(p[3]+.16,h,smooth(1,26,q));yuFine(q-8,1.3);YUF.lean=0;YUF.wet=Math.max(YUF.wet,smooth(5,0,q));}}
-  return h;}
-YVK.raw=yvRaw;
+  return h;};
+/* the little dale from the road to the hot springs, cut through what was a hill fifty metres high: [x, z, height of its floor]. It only takes away, so whatever's lower stays as it was */
+const YVDALE=[[64300,-43338,1127],[64338,-43408,1129.6],[64378,-43490,1131.2],[64418,-43590,1132.4],[64462,-43668,1134.6],[64508,-43724,1136],[64560,-43760,1136.6]];
+{const f=yvRaw;yvRaw=function(x,z,h){h=f(x,z,h);if(x>64190&&x<64640&&z<-43240&&z>-43850){let bd=1e9,y=0;for(let i=1;i<YVDALE.length;i++){const a=YVDALE[i-1],b=YVDALE[i],q=segDist(x,z,a,b);if(q.d<bd){bd=q.d;y=lerp(a[2],b[2],q.t);}}
+   const d=Math.max(0,bd-9-3*gnoise(x/31,z/31)),q=y+(d<15?d*d*.030:.9*d-6.75)+.25*gnoise(x/9,z/9)*smooth(0,6,d)+3.2*gnoise(x/26,z/26)*smooth(6,34,d);if(q<h){h=q;YUF.lean*=smooth(0,14,d);}yuFine(bd-48,2);}return h;};}
+YVK.raw=(x,z,h)=>yvRaw(x,z,h);
 YVK.water=(x,z)=>{if(x<64400||x>68100)return null;if(x<64900){for(const p of YVOOL)if(Math.hypot(x-p[0],z-p[1])<yvPoolR(p,x,z)+.3)return p[3];return null;}
   if(Math.abs(x-YVF_.x)<YVF_.hw+20&&z<YVF_.z&&z>YVF_.z-150&&yuRaw(x,z)<YVF_.y)return YVF_.y;
   const l=YULG.get(yuLk(x,z));if(l)for(const e of l)if(e.L.k==='beck'&&z<YVLIP.z){const q=yuNear(e,x,z),P=e.L.pts,a=P[q.i-1],b=P[q.i];if(q.d<lerp(a.hw,b.hw,q.t)+.6)return lerp(a.y,b.y,q.t);}
@@ -101,19 +111,21 @@ const YVR=new Set(['Y5','Lip Lane','Snowfoot Lane','Lakeside Walk','Pilgrims\' P
 YULINESR.push(
   ['Y5','b',[[66.90,33.885],[67.0,33.98],[67.15,34.16],[67.25,34.4],[67.24,34.72],[67.13,35.05],[67.045,35.4],[67.09,35.75],[67.24,36.12],[67.36,36.55],[67.42,37.0],[67.46,37.5],[67.48,38.0],[67.46,38.40],[67.42,38.66],[67.29,38.84],[67.05,38.915],[66.78,38.96],[66.675,38.985],[66.640,39.03],[66.680,39.075],[66.80,39.095],[67.0,39.11],[67.18,39.13],[67.228,39.178],[67.18,39.226],[67.0,39.236],[66.80,39.244],[66.690,39.262],[66.652,39.31],[66.692,39.358],[66.80,39.374],[67.0,39.384],[67.165,39.40],[67.212,39.448],[67.165,39.496],[67.0,39.51],[66.80,39.525],[66.675,39.585],[66.622,39.72],[66.635,39.92],[66.73,40.13],[66.86,40.4],[66.96,40.68],[67.0,40.97],[66.98,41.25],[66.9,41.56],[66.77,41.9],[66.62,42.18],[66.32,42.34],[66.08,42.62],[65.97,42.95],[66.02,43.24],[66.24,43.46],[66.38,43.70],[66.30,43.92],[66.05,43.99],[65.74,43.9],[65.38,43.66],[65.04,43.33],[64.86,43.0],[64.64,42.80],[64.40,42.82],[64.25,43.04],[64.28,43.34],[64.17,43.52],[63.92,43.42],[63.66,43.16],[63.55,42.76],[63.34,42.40],[63.32,42.0],[63.22,41.75],[63.2,41.62]],50,'q'],
   ['Lip Lane','lane',[[66.885,41.615],[67.08,41.66],[67.32,41.76],[67.50,41.875],[67.62,41.89],[67.76,41.90],[68.0,41.96],[68.28,42.18],[68.5,42.44],[68.72,42.52],[68.98,42.43],[69.28,42.36],[69.55,42.47],[69.70,42.555],[69.742,42.586],[69.760,42.5975],[69.7725,42.5985]]/* round the tree by the gate, not into it */,30,'q'],
-  ['Snowfoot Lane','lane',[[64.16,43.525],[64.0,43.72],[63.82,44.0],[63.52,44.2],[63.2,44.40],[62.9,44.6],[62.71,44.70],[62.665,44.722],[62.634,44.731]],30,'q'],
-  ['Gate Lane','lane',[[66.588,42.197],[66.604,42.25],[66.616,42.30],[66.62,42.328]],20,'q'],
+  ['Snowfoot Lane','lane',[[64.16,43.525],[64.0,43.72],[63.82,44.0],[63.52,44.2],[63.2,44.40],[62.9,44.6],[62.71,44.70],[62.676,44.717],[62.655,44.7255]],30,'q'],
+  ['Gate Lane','lane',[[66.5925,42.2035],[66.604,42.25],[66.616,42.30],[66.62,42.328]],20,'q'],
   ['Lookout Path','yupath',[[67.545,41.879],[67.556,41.84],[67.582,41.78],[67.596,41.716]],10,'q'],
-  ['Lakeside Walk','yupath',[[66.683,42.492],[66.73,42.512],[66.78,42.56],[66.86,42.64],[66.94,42.685]],10,'q'],
+  ['Lakeside Walk','yupath',[[66.6815,42.492],[66.73,42.512],[66.78,42.56],[66.84,42.62],[66.868,42.6405]],10,'q'],
   ['Curtain Path','yupath',[[66.86,42.64],[66.80,42.80],[66.82,43.0],[66.95,43.18],[67.10,43.29],[67.22,43.30]],10,'q'],
-  ['Pilgrims\' Path','yupath',[[63.2,41.6],[63.165,41.47],[63.235,41.34],[63.205,41.235],[63.225,41.165],[63.295,41.148],[63.325,41.128],[63.295,41.117],[63.21,41.127],[63.172,41.108],[63.19,41.093],[63.235,41.092],[63.262,41.086]],10,'q']);
+  ['Pilgrims\' Path','yupath',[[63.196,41.5795],[63.165,41.47],[63.235,41.34],[63.205,41.235],[63.225,41.165],[63.295,41.148],[63.325,41.128],[63.295,41.117],[63.21,41.127],[63.172,41.108],[63.19,41.093],[63.235,41.092],[63.262,41.086]],10,'q']);
 
 /* ---- the stone peaks up here, in the gorge and round the lake: more of the same five shapes (YUPEAK) ---- */
 YVK.peaks=()=>{for(let i=YUPEAK.length-1;i>=0;i--){const p=YUPEAK[i];if(p.z<-33000&&yuEdge(p.x,p.z)<p.r+14)YUPEAK.splice(i,1);}
   const r=mulberry(41141),sees=(x,z,R)=>{for(let a=0;a<10;a++){const X=x+Math.cos(a*.628)*(R+22),Z=z+Math.sin(a*.628)*(R+22);if(yuEdge(X,Z)<18||yuWater(X,Z)!==null)return false;}if(yuEdge(x,z)<R+20||yuWater(x,z)!==null||yuSiteAt(x,z,R+34))return false;return YUPEAK.every(p=>Math.hypot(p.x-x,p.z-z)>(p.r+R)*.66);};
   const put=(x,z,R,h)=>{const y=Math.min(...[0,1,2,3].map(b=>yuRaw(x+Math.cos(b*1.57)*R*.8,z+Math.sin(b*1.57)*R*.8)));YUPEAK.push({x,z,y,r:R,h,v:Math.floor(r()*5),rot:r()*6.2832,pk:true});yuFoot(YUPEAK[YUPEAK.length-1]);};
   /* [line, how many, how near, how far] */
-  for(const[k,n,a,b,R0,R1]of[[0,46,70,520,34,70],[1,20,90,420,28,56],[2,14,110,420,26,54],[5,16,520,1000,34,66],[8,10,120,420,26,52],[9,10,130,460,28,56],[11,14,190,520,24,40],[12,22,60,420,32,64]]){const V=YVV[k];if(!V)continue;let c=0;for(let t=0;t<900&&c<n;t++){const P=V[2],i=1+Math.floor(r()*(P.length-1)),u=r(),e=lerp(P[i-1][0],P[i][0],u)*1000,z=-lerp(P[i-1][1],P[i][1],u)*1000,q=r()*6.2832,d=a+(b-a)*Math.pow(r(),1.4),x=e+Math.cos(q)*d,zz=z+Math.sin(q)*d,R=R0+(R1-R0)*r()*r();const F=yvField(x,zz);if(zz>-36500||F.d>640||Math.hypot(x-YVTEM.x,zz-YVTEM.z)<R+175||Math.abs(x-63230)<R+95&&zz<-41000&&zz>-41700||!sees(x,zz,R))continue;put(x,zz,R,R*(2.6+r()*2.3)+30);c++;}}};
+  for(const[k,n,a,b,R0,R1]of[[0,46,70,520,34,70],[1,20,90,420,28,56],[2,14,110,420,26,54],[5,16,520,1000,34,66],[8,10,120,420,26,52],[9,10,130,460,28,56],[11,14,190,520,24,40],[12,22,60,420,32,64]]){const V=YVV[k];if(!V)continue;let c=0;for(let t=0;t<900&&c<n;t++){const P=V[2],i=1+Math.floor(r()*(P.length-1)),u=r(),e=lerp(P[i-1][0],P[i][0],u)*1000,z=-lerp(P[i-1][1],P[i][1],u)*1000,q=r()*6.2832,d=a+(b-a)*Math.pow(r(),1.4),x=e+Math.cos(q)*d,zz=z+Math.sin(q)*d,R=R0+(R1-R0)*r()*r();const F=yvField(x,zz);if(zz>-36500||F.d>640||Math.hypot(x-YVTEM.x,zz-YVTEM.z)<R+175||Math.abs(x-63230)<R+95&&zz<-41000&&zz>-41700||!sees(x,zz,R))continue;put(x,zz,R,R*(2.6+r()*2.3)+30);c++;}}
+  /* now the rocks are down, the springs can have their car park where it's wanted: beside the road. (While they were being thrown it was where it used to be, or every one of them would have landed somewhere else) */
+  Object.assign(YUSITES.pksprings,{x:64303,z:-43330,y:1127.1,hw:13,hd:9,b:15});};
 
 /* mist in the valleys comes and goes all day here: a slow sum of the shared clock, thick for a few minutes, then gone for a few. 0 to 1 */
 const YVMF={v:null};      /* a number here holds it still, for pictures */
@@ -152,5 +164,13 @@ const YVHOUSE=[['pkeast',69790,-42600,906,60,[-13.4,-9.4,-8.4,-2.6],17,13,[-11.4
   s.front.x=x+f[0]*s.rx+f[1]*s.ox;s.front.z=z+f[0]*s.rz+f[1]*s.oz;if(!shed)continue;SHELL_REQ.push({x,z,ox,oz,y:s.y,type:'home',home:k,name,drv:4});YARDS.push({x,z,r:Math.max(hw,hd)+2,home:1},{x:s.front.x,z:s.front.z,r:7,home:1});plotTake(x,z,Math.max(hw,hd)+1);}};}
 
 /* trodden earth inside the village wall and where people park */
-YVK.colour=(x,z,h,C)=>{if(h>1240){_yuc.setRGB(1.15,1.2,1.28);C.lerp(_yuc,smooth(1240,1560,h+70*gnoise(x/210,z/210)));}
+YVK.colour=(x,z,h,C)=>{const bm=yvBam(x,z);/* from across the valley you see the tops of it, not what's lying underneath */if(bm>0){/* under them moss, with last year's leaves on it */const d=yvField(x,z).d;const n=smooth(.42,.66,vnoise(x/11+5,z/11));_yuc.setRGB(lerp(.17,.33,n),lerp(.245,.29,n),lerp(.085,.135,n));C.lerp(_yuc,bm*.86*smooth(1240,1100,h));_yuc.setRGB(.235,.315,.095).multiplyScalar(.82+.36*vnoise(x/38,z/38));C.lerp(_yuc,bm*.92*smooth(70,230,d)*smooth(1240,1100,h));}if(h>1240){_yuc.setRGB(1.15,1.2,1.28);C.lerp(_yuc,smooth(1240,1560,h+70*gnoise(x/210,z/210)));}
   for(const[k,m]of[['pkvillage',4],['pkcars',3],['pksprings',2],['pkview',2]]){const q=YUSITES[k],d=Math.max(Math.abs(x-q.x)-q.hw,Math.abs(z-q.z)-q.hd);if(d<m+6){_yuc.setRGB(.455,.365,.245).multiplyScalar(.86+.28*vnoise(x/9,z/9));C.lerp(_yuc,smooth(m+6,m-2,d)*(k==='pkvillage'?.62+.38*smooth(.62,.45,vnoise(x/17+3,z/17)):1));}}};
+
+/* ---- the hut in the bamboo: somewhere to wake up that isn't a hotel and isn't for sale. Its inside is all one side open to the trees (js/yu/yubamwood.js) ---- */
+const YVHUT={x:67325,z:-38500,yaw:1.25,y:565.4};
+const yvHutW=(u,v)=>{const c=Math.cos(YVHUT.yaw),s=Math.sin(YVHUT.yaw);return[YVHUT.x+u*c+v*s,YVHUT.z-u*s+v*c];};
+/* no way in for a bike, so it waits on the verge */
+function yvHutBay(){const R=ROADS.find(r=>r.name==='Y5');let b=null,bd=1e9;for(let s=0;s<R.len;s+=10){const p=roadAlong(R,s),d=Math.hypot(p.x-YVHUT.x,p.z-YVHUT.z)+(p.z<-38560?200:0);if(d<bd){bd=d;b=p;}}const o=R.half*.55;return{x:b.x-b.tz*o,z:b.z+b.tx*o,y:b.y,yaw:Math.atan2(-b.tx,-b.tz)};}
+function yvHutIn(){const b=yvHutBay();MSG.later=null;P.room=0;if(P.job&&P.job.at==='hand')P.job.at=P.job.going?'bike':'bay';AB.bike=AB.foot=-1;P.v=P.rev=P.revHold=P.steer=P.lean=0;P.limiter=0;P.idx=-1;P.shake=P.crashT=0;P.fuel=Math.max(P.fuel,25);P.dmg=Math.min(P.dmg||0,88);
+  P.pos.set(b.x,surfaceH(b.x,b.z,b.y),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw,nx:b.x,nz:b.z,nyaw:b.yaw,t:.7});P.foot=true;P.inside=null;[FT.x,FT.z]=yvHutW(.5,.1);FT.y=surfaceH(FT.x,FT.z);FT.yaw=YVHUT.yaw+Math.PI;FT.pitch=-.03;FT.stair=FT.lx=FT.lz=undefined;lookYaw=lookPitch=0;trafficFill=true;P.warm=100;return true;}

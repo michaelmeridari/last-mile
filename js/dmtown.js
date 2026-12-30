@@ -15,7 +15,7 @@ vec3 stones(vec3 c,vec2 p,float sd,vec2 a){float row=floor(p.y/.29+vn(vec2(p.x*.
   c*=(.84+.24*vn(p*.4+sd*9.))*(1.+f*((r-.5)*.26-.30*smoothstep(.42,.5,max(e.x,e.y))));return mix(c,c*vec3(1.12,.94,.72),step(.7,r)*f*.35)*(.93+.12*vn(p*8.));}`,
   color:`{gE=vec3(0.);float st=floor(vA.z+.01),sd=vA.w;vec2 p=vA.xy,a=fwidth(p)*.75+1e-4,B=vB;vec3 c=diffuseColor.rgb;vec3 V=normalize(cameraPosition-vWP),N=normalize(cross(dFdx(vWP),dFdy(vWP))+vec3(1e-9));
   if(st<.5)c*=.90+.16*vn(vWP.xz*2.3+vWP.y*3.);
-  else if(st<2.5||st>7.5&&st<8.5){bool rock=st>7.5;c=rock?stones(c,p,sd,a):stucco(c,p,sd,a);phM(c,p,rock?3:1,1.);
+  else if(st<2.5||st>7.5&&st<8.5){bool rock=st>7.5;c=rock?stones(c,p,sd,a):stucco(c,p,sd,a);{if(rock)phM(c,p,3,1.);else phM(c,p,1,1.);};
     if(st>1.5&&p.y>0.){   /* windows painted where the real ones are */
       float n=max(2.,floor(B.x/2.6+.5)),bw=B.x/n,ix=floor(p.x/bw),fl=p.y<3.5?0.:1.+floor((p.y-3.5)/3.05),y0=fl<.5?0.:3.5+(fl-1.)*3.05;vec2 q=vec2(p.x-(ix+.5)*bw,p.y-y0);
       if(p.y<B.y-.4){bool g=fl<.5;vec2 wc=g?vec2(0.,1.35):vec2(0.,1.68),wh=g?vec2(.72,1.35):vec2(.46,.73);float w=rc(q,wc,wh,a);vec3 sh=mix(vec3(.16,.30,.22),mix(vec3(.30,.20,.12),vec3(.17,.33,.42),step(.6,fract(sd*17.))),step(.45,fract(sd*17.)));if(fract(sd*5.)<.0)sh=vec3(.18,.42,.70);

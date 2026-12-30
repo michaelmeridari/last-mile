@@ -37,7 +37,9 @@ addEventListener('keydown',e=>{
   if(snek.on&&['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)){if(!e.repeat)snekKey(k);return;}
   if(k===' '&&phoneOpen&&phApp==='games'&&!e.repeat&&!paused&&FLIP.on<0&&(P.foot||P.v<.5)){keys[k]=false;snekGo();return;}
   if(k==='escape'&&phoneOpen){setPhone(false);return;}
-  if(k==='p'||(k==='escape'&&!locked)){setPause(!paused);return;}
+  if(k==='escape'&&radio.dialOpen){radio.dialOpen=false;radio.dirty=true;return;}
+  if(k==='escape'&&locked){document.exitPointerLock&&document.exitPointerLock();return;}
+  if(k==='p'||k==='escape'){setPause(!paused);return;}
   if(paused)return;
   if(k==='e'&&!e.repeat&&borderUse())return;
   if(k==='e'&&!P.foot&&!e.repeat&&gdUse())return;      /* gdoors.js */
@@ -60,7 +62,9 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{keys[gameKey(e)]=false;snek.hold.delete(gameKey(e));});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 function tryLock(){try{const r=canvas.requestPointerLock&&canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(_){}}
-document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===canvas;if(was&&!locked&&started&&!boardOpen&&!phoneOpen&&!LT.on&&!NPAD.on&&!FM.open)setPause(true);});
+document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===canvas;if(was&&!locked&&started&&!boardOpen&&!phoneOpen&&!LT.on&&!NPAD.on&&!FM.open){if(radio.dialOpen){radio.dialOpen=false;radio.dirty=true;return;}/* Escape shuts what's open first */setPause(true);}});
+/* full screen in a browser: Escape comes to the game, so it shuts the menu you're in and nothing else. Hold it down to leave full screen, as the browser tells you */
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{try{const k=navigator.keyboard;if(k&&k.lock&&document.fullscreenElement)k.lock(['Escape']).catch(()=>{});}catch(_){}});
 function setPhone(v){phoneOpen=v;$('phone').classList.toggle('open',v);phoneT=0;MSG.dirty=true;if(v)openApp(phoneStart());
   if(v){try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}}else{snek.on=false;CHAT.quick=false;tryLock();}}
 $('phone').addEventListener('click',e=>{const ap=e.target.closest('[data-app]');if(ap){openApp(ap.dataset.app);return;}const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='drop'){W.dropT=performance.now()+6000;phoneT=0;return;}if(b.dataset.act==='dropyes'){W.dropT=0;if(P.job)dropJob();phoneT=0;return;}if(b.dataset.act==='home'){openApp('home');return;}if(b.dataset.act==='payall'||b.dataset.act==='pay50'){loanPay(b.dataset.act==='payall');phoneT=0;return;}if(b.dataset.act==='gps'){W.gps=!W.gps;try{localStorage.setItem('lm-gps',W.gps?'1':'0');}catch(_){}phoneT=0;if(phApp==='gps')drawBigMap();}
