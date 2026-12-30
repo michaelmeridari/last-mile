@@ -93,7 +93,7 @@ function astMat(){const T=AST.T=AST.T||astTex(),R=k=>{const[x,y,w,h]=AST.A[k];re
    else if(aK==2.){float v=abs(vU.y-.5)*2.,w=fwidth(vU.y)*2.;aH=max(smoothstep(.05+w,.05,abs(v-.86)),smoothstep(.06+w,.06,v)*smoothstep(.0,.03,.27-abs(fract(vU.x*1.1)-.5)));}
    else if(aK==3.)aH=texture2D(uSheet,vU).r;
    if(aK==4.){/* granite: speckled, a little pink, with green tears under the bronze */aMet=0.;vec2 w=abs(aN.y)>.7?vLP.xz:abs(aN.x)>abs(aN.z)?vLP.zy:vLP.xy;float f=smoothstep(.022,.004,max(fwidth(w.x),fwidth(w.y))),s=vn(w*150.+3.)*.62+vn(w*71.)*.38,q=vn(w*96.+40.)*.6+vn(w*43.+9.)*.4,e3=vn(w*58.+70.);
-     vec3 c=vec3(.52,.485,.47)*(.90+.18*vn(w*2.3));c=mix(c,vec3(.66,.49,.44),smoothstep(.55,.72,e3)*.42*f);c=mix(c,vec3(.76,.73,.71),smoothstep(.60,.70,q)*.62*f);c=mix(c,vec3(.16,.16,.18),smoothstep(.62,.70,s)*.82*f);
+     vec3 c=vec3(.50,.465,.455)*(.90+.18*vn(w*2.3))*mix(.84,1.,f);c=mix(c,vec3(.66,.49,.44),smoothstep(.55,.72,e3)*.42*f);c=mix(c,vec3(.76,.73,.71),smoothstep(.60,.70,q)*.62*f);c=mix(c,vec3(.16,.16,.18),smoothstep(.62,.70,s)*.82*f);
      float dr=smoothstep(.52,.86,vn(vec2(w.x*9.,w.y*.7))*.75+.35*vn(vec2(w.x*31.,w.y*1.4)));if(abs(aN.y)<.6)c=mix(c,vec3(.36,.52,.45),dr*.55*smoothstep(.75,1.7,vLP.y));else c=mix(c,vec3(.38,.53,.46),smoothstep(.45,.8,vn(w*3.1))*.42*smoothstep(1.6,1.74,vLP.y));
      float dirt=smoothstep(.09,.0,vLP.y)+.55*smoothstep(.07,.0,abs(vLP.y-.35))+.55*smoothstep(.07,.0,abs(vLP.y-.66));c*=1.-.38*min(1.,dirt*(.6+.6*vn(w*7.)));diffuseColor.rgb=c*(1.-uRain*.34)*mix(.55,1.,vF.x);}
    else if(aK==5.){aMet=.3;diffuseColor.rgb=vec3(.38,.75,.30);aShine=1.;}
@@ -113,8 +113,8 @@ function astMat(){const T=AST.T=AST.T||astTex(),R=k=>{const[x,y,w,h]=AST.A[k];re
    specularStrength=(aMet*(.24+.62*aShine)+(1.-aMet)*(.05+.35*uRain))*mix(.4,1.,vF.x);
    /* after dark: its own lamp, and four small lights let into the step */
    if(uNight>.01){vec3 d=vec3(${AST.L.map(q=>q.toFixed(3)).join(',')})-vLP;float r=length(d);d/=r;vec3 nl=normalize(vLN);float lam=max(dot(nl,d)*.86+.14,0.);vec3 am=vec3(1.,.70,.36);
-     totalEmissiveRadiance+=(diffuseColor.rgb*1.25+.02)*am*uNight*lam*4.4/(r*r*.62+.70)*mix(.45,1.,vF.x);
-     vec2 o=normalize(vLP.xz+1e-4);float side=max(dot(nl.xz,o),0.);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.80,.56)*uNight*(.34+.95*side+.60*max(-nl.y,0.))*mix(.62,1.,smoothstep(7.,1.,vLP.y))*mix(.35,1.,vF.x);}}`});}
+     totalEmissiveRadiance+=(diffuseColor.rgb*1.25+.02)*am*uNight*lam*3.5/(r*r*.62+.70)*mix(.45,1.,vF.x);
+     vec2 o=normalize(vLP.xz+1e-4);float side=max(dot(nl.xz,o),0.);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.80,.56)*uNight*(.27+.78*side+.60*max(-nl.y,0.))*mix(.62,1.,smoothstep(7.,1.,vLP.y))*mix(.35,1.,vF.x);}}`});}
 
 /* ================= the figure ================= */
 /* its gown, in rings: how high, the middle (x,z), how wide, how deep. In figure units: AST.S of these to a metre and a bit */
@@ -126,7 +126,7 @@ function astBody(){const c=new Clay();c.put(astGown,[0,1.45,0],1.75,0);
   /* the knee that's going forward, under the cloth; the boots */
   c.cap([.12,1.25,.16],[.15,.82,.50],.15,.115,.16);c.cap([.15,.82,.50],[.165,.30,.66],.115,.10,.16);c.cap([-.12,1.1,-.05],[-.14,.5,-.46],.14,.10,.16);
   const boot=(a,t,h)=>{c.cap(a,h,.078,.085,.03);c.cap(h,t,.088,.080,.05);c.ball(astV.add(t,[0,.004,.03]),[.088,.070,.10],.04);};
-  boot([.165,.34,.67],[.18,.075,.98],[.165,.10,.70]);boot([-.14,.42,-.60],[-.14,.075,-.50],[-.14,.22,-.70]);c.box([.175,.018,.86],[.10,.018,.25],.016,.008);c.box([-.14,.022,-.47],[.095,.018,.13],.014,.008);
+  boot([.165,.34,.67],[.18,.075,.98],[.165,.10,.70]);boot([-.14,.42,-.60],[-.14,.075,-.50],[-.14,.22,-.70]);c.cap([.165,.024,.70],[.18,.024,1.00],.086,.092,.012);c.box([.17,-.045,.85],[.2,.045,.4],0,.004,null,true);c.box([-.14,.022,-.47],[.095,.018,.13],.014,.008);
   /* arms: one up with the lamp, one held out behind for whoever's last */
   c.limb([[-.21,2.33,.13],[-.55,2.52,.36],[-.655,3.06,.60]],[.108,.082,.060],.05,.12);c.limb([[.21,2.31,.12],[.545,1.93,-.10],[.80,1.70,-.50]],[.108,.080,.060],.05,.12);
   /* wide cuffs */c.cap([-.60,2.76,.47],[-.645,3.00,.575],.070,.122,.05);c.cap([-.59,2.66,.40],[-.63,2.90,.47],.05,.085,.07);c.ball([-.655,3.075,.608],[.092,.05,.092],.02,[.42,0,.1],true);c.cap([-.655,3.0,.58],[-.662,3.12,.625],.058,.052,.02);
@@ -215,7 +215,7 @@ function*astBuild(Q){Q=Q||1;const b=new GB(true),l=new GB(),S=AST.S,T=AST.TOP;b.
   yield;
   /* ---- the figure ---- */
   const core=AST.body=new Clay();core.put(astGown,[0,1.45,0],1.75,0);core.cap([.12,1.25,.16],[.15,.82,.50],.15,.115,.16);core.cap([.15,.82,.50],[.165,.30,.66],.115,.10,.16);core.cap([-.12,1.1,-.05],[-.14,.5,-.46],.14,.10,.16);
-  b.at(0,0,0,AST.YW);yield*astBody().skinning(b,.0255*Q,{s:S,at:[0,T,0],ao:.07,id:1,rub:[[.175,.075,1.0,.16]]});yield;
+  b.at(0,0,0,AST.YW);yield*astBody().skinning(b,.0255*Q,{s:S,at:[0,T,0],ao:.07,id:1,rub:[[.18,.13,1.03,.11]]});yield;
   /* the ribbon goes round it from the hem up, closer and closer */
   {const turns=6.4,a0=2.2,Y=u=>.10+2.12*Math.pow(u,.80);const len=[0];{let q=null;for(let i=0;i<=200;i++){const u=i/200,p=astOver(a0+u*turns*Math.PI*2,Y(u),.03);if(q)len.push(len[i-1]+Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]));q=p;}}
   yield*astSheeting(b,(u,v)=>{const a=a0+u*turns*Math.PI*2,w=lerp(.29,.33,u)*smooth(0,.03,u)*lerp(1,.75,smooth(.9,1,u))+.02,y=clamp(Y(u)+v*w/2+.018*Math.sin(a*2.3),.03,2.5),p=astOver(a,y,.026+.052*(.5-v*.5)*(1-u*.45)+.018*Math.sin(a*4+v)*(1-u)*(1-u)*(1-v*.8));return astFig(...p);},{n:Math.round(300/Q),m:Math.round(9/Q),t:.022,f:1,b:2,id:2,U:u=>{const f=u*200,i=Math.min(199,Math.floor(f));return lerp(len[i],len[i+1],f-i)/.31;},cav:(u,v)=>v>.55?.30:v>.2?.62:.92,rub:(u,v)=>v<-.8?.25:0});yield;}
@@ -233,7 +233,7 @@ function*astBuild(Q){Q=Q||1;const b=new GB(true),l=new GB(),S=AST.S,T=AST.TOP;b.
     for(const[a,l]of[[.7,1],[-.35,.78]]){const o=(x,y,z)=>astFig(...astV.add(K,astV.mul([x,y,z],l)));astRibbon(b,[[0,0,0],[.02+a*.03,.03,-.07],[a*.08,.0,-.17],[.02+a*.10,-.05,-.27],[a*.17,-.03,-.38],[a*.15+.02,-.08,-.47]].map((q,i)=>[...o(...q),.2,1,.25*Math.sin(i*1.4),[.05,.085,.10,.10,.085,.04][i]]),{f:1,b:2,t:.013,m:6,step:.03,curl:.12,id:4,cav:()=>.9});}}
   yield;
   /* the piers the road comes down on */
-  {b.m=null;const L=astLine(RD);for(const u of[.535,.625,.708,.785]){const p=L(u),q=L(u+.01),a=Math.atan2(q[0]-p[0],q[2]-p[2]),y0=Math.max(Math.abs(p[0]),Math.abs(p[2]))<1.98?.30:Math.max(Math.abs(p[0]),Math.abs(p[2]))<2.35?.14:-.3;b.at(p[0],0,p[2],a);b.fd=[.9,0,4,0];const r=(y,w,d)=>[y,-w,w,-d,d,.012];b.shell([r(y0,.20,.085),r(y0+.05,.20,.085),r(p[1]-.16,.165,.065),r(p[1]-.16,.165,.065),r(p[1]-.13,.20,.09),r(p[1]-.085,.235,.12),r(p[1]-.06,.235,.12),r(p[1]-.05,.225,.11)],_astW,0,3);b.m=null;}}
+  {b.m=null;const L=astLine(RD);for(const u of[.535,.625,.708,.785]){const p=L(u),q=L(u+.01),a=Math.atan2(q[0]-p[0],q[2]-p[2]),y0=Math.max(Math.abs(p[0]),Math.abs(p[2]))<1.98?.30:Math.max(Math.abs(p[0]),Math.abs(p[2]))<2.35?.14:-.3;if(p[1]-y0<.42)continue;b.at(p[0],0,p[2],a);b.fd=[.9,0,4,0];const r=(y,w,d)=>[y,-w,w,-d,d,.012];b.shell([r(y0,.20,.085),r(y0+.05,.20,.085),r(p[1]-.16,.165,.065),r(p[1]-.16,.165,.065),r(p[1]-.13,.20,.09),r(p[1]-.085,.235,.12),r(p[1]-.06,.235,.12),r(p[1]-.05,.225,.11)],_astW,0,3);b.m=null;}}
   /* ---- hands, and the lamp ---- */
   const H=new Clay(),gr=astHand(H,[-.660,3.125,.625],[-.03,.42,.91],[0,-.91,.42],1.12,.80,false);AST.palm=astHand(H,[.855,1.655,-.585],[.50,-.10,-.86],[.35,.90,.12],1.12,.16,true)(.07,0,.03);b.at(0,0,0,AST.YW);yield*H.skinning(b,.0098*Q,{s:S,at:[0,T,0],ao:.03,id:1});b.m=null;yield;
   {const G0=astFig(...gr(.140,0,.030)),x=G0[0]*Math.cos(AST.YW)+G0[2]*Math.sin(AST.YW),z=-G0[0]*Math.sin(AST.YW)+G0[2]*Math.cos(AST.YW),y=G0[1],g=[.95,.12,0,5];b.fd=g;const tb=(P,r)=>{const c=new Clay();c.limb(P,P.map(()=>r),.003);c.skin(b,.007*Math.min(Q,1.5),{id:5,rub:[[x,y,z,.02]]});};
@@ -271,8 +271,6 @@ function*astBuild(Q){Q=Q||1;const b=new GB(true),l=new GB(),S=AST.S,T=AST.TOP;b.
   /* and something they never caught */
   {const c=new Clay(),x=-.30,z=-1.47,y=.62;c.ball([x,y+.022,z],[.034,.020,.024],.004,[0,.5,0]);c.ball([x+.034,y+.018,z-.019],[.014,.012,.014],.004);c.box([x,y+.044,z],[.05,.006,.0016],0,.002,[0,.5,0],true);for(const s of[-1,1])for(let i=-1;i<2;i++){const p=(u,h,w)=>[x+u*.878+w*.479,y+h,z-u*.479+w*.878];c.limb([p(i*.017,.016,s*.016),p(i*.026,.024,s*.036),p(i*.034,.003,s*.050)],[.0035,.003,.0025],.002);}for(const s of[-1,1])c.limb([[x+.044,y+.026,z-.022-s*.005],[x+.064,y+.040,z-.034-s*.016],[x+.080,y+.036,z-.040-s*.028]],[.0025,.002,.002],.001);if(Q===1)yield*c.skinning(b,.0034,{id:23,ao:.012,rub:[[x,y+.04,z,.03]]});}
   yield;
-  /* the road goes on: brass in the paving, as far as the bridge end */
-  {const K=astLine([[3.60,1.2],[3.56,2.3],[3.05,3.9],[1.9,5.4],[.85,6.9],[.35,8.6],[.10,10.6],[0,12.8]]);for(let i=1;i<25;i++){const u=i/25,p=K(u),q=K(u+.01),a=Math.atan2(q[0]-p[0],q[1]-p[1]);b.fd=[1,.30+.3*(i%3)/3,0,24];b.at(p[0],0,p[1],a);b.soft(-.045,-.02,-.15,.045,.010,.15,_astW,.006,0,.012,2);b.m=null;}}
   /* the lights let into the paving */
   for(const x of[-1,1])for(const z of[-1,1]){astTurn(b,x*2.72,z*2.72,[[-.02,.105],[.012,.105],[.016,.095],[.016,.075],[.008,.072]],20,[1,.4,0,0]);l.tube([x*2.72,.0,z*2.72],[x*2.72,.010,z*2.72],.073,.073,16,0xffdfae,true);}
   return{b,l};}
@@ -295,8 +293,11 @@ function astRead(){openMenu('',[]);const c=document.createElement('canvas');c.wi
   g.save();g.translate(3,4);astPlaque(g,1536,1004,'#12160f');g.restore();g.save();g.translate(-1.5,-1.5);astPlaque(g,1536,1004,'#fff0b8');g.restore();astPlaque(g,1536,1004,'#d9b364');
   c.style.cssText='display:block;width:100%;border-radius:6px';c.setAttribute('role','img');c.setAttribute('aria-label',AST.SAY.join('. '));const card=$('boardOv').querySelector('.card'),w=card.style.width,t=$('boardNote').textContent;card.style.width='min(860px,100%)';$('boardNote').textContent='Esc or E to close';$('jobs').append(c);sfx('step-pave',.12);
   const back=()=>{if(boardOpen&&$('jobs').contains(c)){setTimeout(back,150);return;}card.style.width=w;$('boardNote').textContent=t;};setTimeout(back,150);}
+/* the road goes on: brass in the paving, as far as the bridge end */
+function astStuds(){const b=new GB(true),K=astLine([[3.60,1.2],[3.56,2.3],[3.05,3.9],[1.9,5.4],[.85,6.9],[.35,8.6],[.10,10.6],[0,12.8]]);for(let i=1;i<25;i++){const u=i/25,p=K(u),q=K(u+.01),a=Math.atan2(q[0]-p[0],q[1]-p[1]);b.fd=[1,.30+.3*(i%3)/3,0,24];b.at(p[0],0,p[1],a);b.quad([-.045,.012,.15],[.045,.012,.15],[.045,.012,-.15],[-.045,.012,-.15],_astW);b.m=null;}
+  const m=astMat();m.polygonOffset=true;m.polygonOffsetFactor=-3;m.polygonOffsetUnits=-24;const o=new THREE.Mesh(b.build(),m);o.receiveShadow=true;return o;}
 /* up close it's all there; from across the river there's a plainer one. soon() makes each when somebody's near enough to want it */
-function*astMake(Q){const it=astBuild(Q);let r;while(!(r=it.next()).done)yield;const{b,l}=r.value;yield;AST.mat=AST.mat||astMat();yield;const m=new THREE.Mesh(b.build(),AST.mat),g=new THREE.Group();yield;m.castShadow=GFX.q>=1;m.receiveShadow=true;g.add(m,new THREE.Mesh(l.build(),sqGlow));AST.g.add(g);g.visible=false;return g;}
+function*astMake(Q){const it=astBuild(Q);let r;while(!(r=it.next()).done)yield;const{b,l}=r.value;yield;AST.mat=AST.mat||astMat();if(Q===1)AST.g.add(astStuds());yield;const m=new THREE.Mesh(b.build(),AST.mat),g=new THREE.Group();yield;m.castShadow=GFX.q>=1;m.receiveShadow=true;g.add(m,new THREE.Mesh(l.build(),sqGlow));AST.g.add(g);g.visible=false;return g;}
 function astStart(){const g=AST.g=new THREE.Group();g.position.set(AST.x,AST.y,AST.z);g.rotation.y=AST.rot;scene.add(g);
   /* the light it throws, and the light round the lamp */
   const p=new THREE.Mesh(new THREE.PlaneGeometry(17,17),poolMat);p.rotation.x=-Math.PI/2;p.position.set(-.6,.03,1.2);p.renderOrder=2;g.add(p);POOLS.add(p);AST.pool=p;
