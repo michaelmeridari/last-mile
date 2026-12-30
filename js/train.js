@@ -234,7 +234,7 @@ function trainGrab(){for(const who of['foot','bike']){_tg[who]=null;const k=TRV.
     const o=_tg[who]={T,q,dy:clamp((p.y??0)-trainOut(T,q[0],q[1])[1],-.25,.25)||0,yaw:q[2].yaw};if(who==='foot'&&CINE.sit){const s=CINE.sit;o.sit=[trainIn(T,s.x,s.z),trainIn(T,...s.from)];}}}
 function trainSet(dt){for(const who of['foot','bike']){const o=_tg[who];if(!o)continue;const T=o.T;if(who==='bike'&&TRV.strap>=0&&P.foot)o.q=BSLOT[TRV.strap].concat(carAt(T,VAN_Z));const p=trainOut(T,o.q[0],o.q[1]),dw=turn_(0,p[3].yaw-o.yaw,1);TRV.loc[who]=[o.q[0],o.q[1]];
     if(who==='bike'){P.pos.set(p[0],p[1],p[2]);P.yaw=TRV.strap>=0&&P.foot?p[3].yaw:P.yaw+dw;if(P.foot||!T.open){P.v=P.rev=0;}continue;}
-    const dx=p[0]-FT.x,dz=p[2]-FT.z;FT.x=p[0];FT.z=p[2];FT.y=p[1]+o.dy;FT.yaw+=dw;_wx+=dx;_wz+=dz;if(MYSELF&&MYSELF.x!==undefined){MYSELF.x+=dx;MYSELF.z+=dz;}
+    const dx=p[0]-FT.x,dz=p[2]-FT.z;FT.x=p[0];FT.z=p[2];FT.y=p[1]+o.dy;FT.yaw+=dw;/* the floor carrying you: courier.js sees that for itself */
     if(o.sit){const s=CINE.sit,a=trainOut(T,o.sit[0][0],o.sit[0][1]),b=trainOut(T,o.sit[1][0],o.sit[1][1]);s.x=a[0];s.y=a[1];s.z=a[2];s.yaw+=dw;s.from=[b[0],b[2]];}}}
 /* inside: walls, seats and counters, and the doors when they're open. Gives back [x,z,off] */
 function walkTrain(T,who,x,z,r){const foot=who==='foot',C=carAt(T,z);
