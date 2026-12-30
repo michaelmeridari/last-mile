@@ -111,7 +111,7 @@ YULINESR.push(
 /* ---- the stone peaks up here, in the gorge and round the lake: more of the same five shapes (YUPEAK) ---- */
 YVK.peaks=()=>{for(let i=YUPEAK.length-1;i>=0;i--){const p=YUPEAK[i];if(p.z<-33000&&yuEdge(p.x,p.z)<p.r+14)YUPEAK.splice(i,1);}
   const r=mulberry(41141),sees=(x,z,R)=>{for(let a=0;a<10;a++){const X=x+Math.cos(a*.628)*(R+22),Z=z+Math.sin(a*.628)*(R+22);if(yuEdge(X,Z)<18||yuWater(X,Z)!==null)return false;}if(yuEdge(x,z)<R+20||yuWater(x,z)!==null||yuSiteAt(x,z,R+34))return false;return YUPEAK.every(p=>Math.hypot(p.x-x,p.z-z)>(p.r+R)*.66);};
-  const put=(x,z,R,h)=>{const y=Math.min(...[0,1,2,3].map(b=>yuRaw(x+Math.cos(b*1.57)*R*.8,z+Math.sin(b*1.57)*R*.8)));YUPEAK.push({x,z,y,r:R,h,v:Math.floor(r()*5),rot:r()*6.2832,pk:true});};
+  const put=(x,z,R,h)=>{const y=Math.min(...[0,1,2,3].map(b=>yuRaw(x+Math.cos(b*1.57)*R*.8,z+Math.sin(b*1.57)*R*.8)));YUPEAK.push({x,z,y,r:R,h,v:Math.floor(r()*5),rot:r()*6.2832,pk:true});yuFoot(YUPEAK[YUPEAK.length-1]);};
   /* [line, how many, how near, how far] */
   for(const[k,n,a,b,R0,R1]of[[0,46,70,520,34,70],[1,20,90,420,28,56],[2,14,110,420,26,54],[5,16,520,1000,34,66],[8,10,120,420,26,52],[9,10,130,460,28,56],[11,14,190,520,24,40],[12,22,60,420,32,64]]){const V=YVV[k];if(!V)continue;let c=0;for(let t=0;t<900&&c<n;t++){const P=V[2],i=1+Math.floor(r()*(P.length-1)),u=r(),e=lerp(P[i-1][0],P[i][0],u)*1000,z=-lerp(P[i-1][1],P[i][1],u)*1000,q=r()*6.2832,d=a+(b-a)*Math.pow(r(),1.4),x=e+Math.cos(q)*d,zz=z+Math.sin(q)*d,R=R0+(R1-R0)*r()*r();const F=yvField(x,zz);if(zz>-36500||F.d>640||Math.hypot(x-YVTEM.x,zz-YVTEM.z)<R+175||Math.abs(x-63230)<R+95&&zz<-41000&&zz>-41700||!sees(x,zz,R))continue;put(x,zz,R,R*(2.6+r()*2.3)+30);c++;}}};
 
