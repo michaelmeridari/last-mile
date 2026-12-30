@@ -57,7 +57,7 @@ function aldButt(p,x,w,D,L,c,c2,y0){let y=y0??-1.2;for(let i=0;i<L.length;i++){c
 function aldPitch(p,x0,hw,y0,y1,z0,z1,c,cr){p.st(4);p.quad([x0+hw,y0,z1],[x0+hw,y0,z0],[x0,y1,z0],[x0,y1,z1],c);p.quad([x0-hw,y0,z0],[x0-hw,y0,z1],[x0,y1,z1],[x0,y1,z0],c);p.st(0,.6);p.quad([x0-hw,y0-.02,z1],[x0-hw,y0-.02,z0],[x0+hw,y0-.02,z0],[x0+hw,y0-.02,z1],0x5a4a42);p.st(0);p.bx(x0-.13,x0+.13,y1-.10,y1+.10,z0,z1,cr||0x7a5a50);}
 
 /* ================= the building ================= */
-const CTH={hw:5.6,aw:11,ey:15.8,ry:22.6,n:6,bz:5,z0:24.4,tz:[-14,-5.6],tx:14.6,cy:14.2,cz:-26,TX:9.6,TZ:28.2,TH:3.8,TT:29.6,
+const CTH={hw:5.6,aw:11,ey:15.8,ry:22.6,n:6,bz:5,z0:24.4,tz:[-14,-5.6],tx:14.6,cy:14.2,cz:-26,TX:9.6,TZ:28.2,TH:3.8,TT:35,
   C:0xd9ad99,C2:0xe6c8b6,C3:0xc09682,SL:0x4c525a};
 function*cthBuild(){const p=new StoneGB(),K=CTH,{C,C2,C3,SL}=K,sides=f=>{for(const s of[-1,1]){p.at(0,0,0,s*Math.PI/2);f(s,z=>-s*z);p.m=null;}},SK=(K.ry-K.ey)/(K.hw+.55);
   /* ---- aisles, clerestory, and what holds them up ---- */
@@ -114,15 +114,15 @@ function*cthBuild(){const p=new StoneGB(),K=CTH,{C,C2,C3,SL}=K,sides=f=>{for(con
   /* ---- the towers ---- */
   for(const s of[-1,1]){const h=K.TH,T=K.TT;for(let f=0;f<4;f++){p.at(s*K.TX,0,K.TZ,f*Math.PI/2);const low=f===0||f===(s>0?1:3),H=[],wn=[];
       if(low){H.push(aldArch(0,2.0,2.6,5.6));wn.push([0,2.0,2.6,5.6,{}]);for(const e of[-1,1]){H.push(aldArch(e*1.15,1.0,11.2,15.6,1));wn.push([e*1.15,1.0,11.2,15.6,{n:1}]);}}
-      for(const e of[-1,1]){H.push(aldArch(e*1.28,1.62,20.4,25.4,.95));wn.push([e*1.28,1.62,20.4,25.4,{louvre:1,k:.95,dep:.6}]);}
+      for(const e of[-1,1]){H.push(aldArch(e*1.28,1.62,22.6,30.6,.95));wn.push([e*1.28,1.62,22.6,30.6,{louvre:1,k:.95,dep:.6}]);}
       p.st(2);aldFace(p,[[-h,-1.2],[h,-1.2],[h,T],[-h,T]],H,h,.6,C,C2);for(const[x,w,a,b,o]of wn)aldWin(p,x,w,a,b,h,{c:C2,dep:.6,...o});
-      p.st(0);p.tube([0,20.3,h+.02],[0,25.4,h+.02],.12,.12,8,C2);p.bx(-h-.1,h+.1,-1.2,.6,h,h+.26,C3);p.quad([-h-.1,.6,h+.26],[h+.1,.6,h+.26],[h+.1,.8,h],[-h-.1,.8,h],C2);
-      for(const[y,d]of[[9.55,.2],[18.7,.24],[28.7,.22]]){p.bx(-h-.1,h+.1,y,y+.22,h-.05,h+d,C2);p.quad([-h-.1,y+.22,h+d],[h+.1,y+.22,h+d],[h+.1,y+.36,h],[-h-.1,y+.36,h],C2);}
-      for(let x=-h+.95;x<h-.6;x+=.62)p.cbox(x,28.48,h+.10,.26,.36,.26,C2,true);
+      p.st(0);p.tube([0,22.5,h+.02],[0,30.6,h+.02],.12,.12,8,C2);p.bx(-h-.1,h+.1,-1.2,.6,h,h+.26,C3);p.quad([-h-.1,.6,h+.26],[h+.1,.6,h+.26],[h+.1,.8,h],[-h-.1,.8,h],C2);
+      for(const[y,d]of[[9.55,.2],[18.7,.24],[34.1,.22]]){p.bx(-h-.1,h+.1,y,y+.22,h-.05,h+d,C2);p.quad([-h-.1,y+.22,h+d],[h+.1,y+.22,h+d],[h+.1,y+.36,h],[-h-.1,y+.36,h],C2);}
+      for(let x=-h+.95;x<h-.6;x+=.62)p.cbox(x,33.88,h+.10,.26,.36,.26,C2,true);
       /* a row of blind arches half way up */if(low)for(let i=0;i<6;i++){const x=-2.2+i*.88;p.run(aldZ(aldArch(x,.80,16.9,17.7,1,3).slice(1),h+.02),.055,C2,5);p.tube([x+.44,16.9,h+.04],[x+.44,17.7,h+.04],.055,.055,6,C2);}
-      /* the parapet, pierced with quatrefoils, and its coping */{const R=[];for(let i=0;i<5;i++)R.push(aldRound(-2.4+i*1.2,30.25,.36,10));p.st(2);aldFace(p,[[-h,T-.02],[h,T-.02],[h,30.9],[-h,30.9]],R,h+.02,.34,C,C2);p.st(0,.5);p.quad([h-.4,T,h-.33],[-h+.4,T,h-.33],[-h+.4,30.9,h-.33],[h-.4,30.9,h-.33],C3);p.st(0);p.bx(-h-.1,h+.1,30.9,31.1,h-.44,h+.16,C2);for(const r of R)p.run(aldZ([...r,r[0]],h-.02),.05,C2,4);}p.m=null;}
+      /* the parapet, pierced with quatrefoils, and its coping */{const R=[];for(let i=0;i<5;i++)R.push(aldRound(-2.4+i*1.2,35.65,.36,10));p.st(2);aldFace(p,[[-h,T-.02],[h,T-.02],[h,36.3],[-h,36.3]],R,h+.02,.34,C,C2);p.st(0,.5);p.quad([h-.4,T,h-.33],[-h+.4,T,h-.33],[-h+.4,36.3,h-.33],[h-.4,36.3,h-.33],C3);p.st(0);p.bx(-h-.1,h+.1,36.3,36.5,h-.44,h+.16,C2);for(const r of R)p.run(aldZ([...r,r[0]],h-.02),.05,C2,4);}p.m=null;}
     /* square corners standing a little proud, with a stub on top of each: that's as near as it got to a spire */
-    for(const a of[-1,1])for(const b of[-1,1]){const x=s*K.TX+a*(h-.42),z=K.TZ+b*(h-.42),q=(y0,y1,r)=>{p.st(2);p.bx(x-r,x+r,y0,y1,z-r,z+r,C);p.st(0);const e=r-.10,Y=y1+.34;for(let k=0;k<4;k++){const u=[[-1,1],[1,1],[1,-1],[-1,-1]],A=u[k],B=u[(k+1)%4];p.quad([x+A[0]*(r+.05),y1,z+A[1]*(r+.05)],[x+B[0]*(r+.05),y1,z+B[1]*(r+.05)],[x+B[0]*e,Y,z+B[1]*e],[x+A[0]*e,Y,z+A[1]*e],C2);}};q(-1.2,9.2,.92);q(9.2,18.4,.80);q(18.4,28.5,.68);q(28.5,31.5,.60);p.st(0);p.bx(x-.70,x+.70,31.5,31.72,z-.70,z+.70,C2);const t=[x,33.1,z],u=[[-.6,.6],[.6,.6],[.6,-.6],[-.6,-.6]];for(let k=0;k<4;k++){const A=u[k],B=u[(k+1)%4];p.tri([x+A[0],31.72,z+A[1]],[x+B[0],31.72,z+B[1]],t,C2);}p.tube([x,32.9,z],[x,33.35,z],.10,.14,6,C2,true);}
+    for(const a of[-1,1])for(const b of[-1,1]){const x=s*K.TX+a*(h-.42),z=K.TZ+b*(h-.42),q=(y0,y1,r)=>{p.st(2);p.bx(x-r,x+r,y0,y1,z-r,z+r,C);p.st(0);const e=r-.10,Y=y1+.34;for(let k=0;k<4;k++){const u=[[-1,1],[1,1],[1,-1],[-1,-1]],A=u[k],B=u[(k+1)%4];p.quad([x+A[0]*(r+.05),y1,z+A[1]*(r+.05)],[x+B[0]*(r+.05),y1,z+B[1]*(r+.05)],[x+B[0]*e,Y,z+B[1]*e],[x+A[0]*e,Y,z+A[1]*e],C2);}};q(-1.2,9.2,.92);q(9.2,18.4,.80);q(18.4,33.9,.68);q(33.9,36.9,.60);p.st(0);p.bx(x-.70,x+.70,36.9,37.12,z-.70,z+.70,C2);const t=[x,38.5,z],u=[[-.6,.6],[.6,.6],[.6,-.6],[-.6,-.6]];for(let k=0;k<4;k++){const A=u[k],B=u[(k+1)%4];p.tri([x+A[0],37.12,z+A[1]],[x+B[0],37.12,z+B[1]],t,C2);}p.tube([x,38.3,z],[x,38.75,z],.10,.14,6,C2,true);}
     p.st(6);{const x=s*K.TX,z=K.TZ,q=[[x-h+.3,T+.1,z+h-.3],[x+h-.3,T+.1,z+h-.3],[x+h-.3,T+.1,z-h+.3],[x-h+.3,T+.1,z-h+.3]],t=[x,T+1.25,z];for(let k=0;k<4;k++)p.tri(q[k],q[(k+1)%4],t,0x747b82);}yield;}
   return p;}
 /* a stone cross on a foot */
@@ -132,7 +132,7 @@ function cthFar(){const p=new StoneGB(),K=CTH,{C,C2,SL}=K,W=(x,w,y0,y1,D,g)=>{p.
   p.st(2);p.bx(-K.tx,K.tx,-1.2,K.ey,-14,-5.6,C);p.tri([-5.9,17,31.1],[5.9,17,31.1],[0,24.4,31.1],C);p.bx(-5.9,5.9,0,17,30,31.1,C);p.bx(-5.4,5.4,-1.2,K.cy,-28,-14,C);p.bx(-3.4,3.4,-1.2,K.cy,-31.2,-28,C);aldPitch(p,0,5.9,K.cy,20.7,-27,-13,SL);p.st(4);p.tri([-5.9,K.cy,-27],[0,20.7,-27],[-3,K.cy,-31.6],SL);p.tri([3,K.cy,-31.6],[0,20.7,-27],[5.9,K.cy,-27],SL);p.tri([-3,K.cy,-31.6],[0,20.7,-27],[3,K.cy,-31.6],SL);
   for(const s of[-1,1]){p.at(0,0,0,s*Math.PI/2);const m=s*9.8,h=4.2,r=K.ey+4.65*1.105;p.st(2);p.tri([m-h,K.ey,K.tx],[m+h,K.ey,K.tx],[m,K.ey+4.65,K.tx],C);p.st(4);p.quad([m+4.65,K.ey-.1,K.tx],[m+4.65,K.ey-.1,0],[m,r,0],[m,r,K.tx],SL);p.quad([m-4.65,K.ey-.1,0],[m-4.65,K.ey-.1,K.tx],[m,r,K.tx],[m,r,0],SL);W(m,3.4,4.6,12,K.tx+.03);for(let i=0;i<K.n;i++){const x=-s*(K.z0-K.bz*(i+.5));W(x,1.8,2.4,6.2,K.aw+.03);W(x,2.8,11.6,14.4,K.hw+.03);}p.m=null;}
   p.st(9);p.geo(new THREE.CircleGeometry(3,20),0xffffff,new THREE.Matrix4().setPosition(0,12.9,31.14));p.st(5);p.quad([-1.8,0,31.14],[1.8,0,31.14],[1.4,5.6,31.14],[-1.4,5.6,31.14],0x4a3026);
-  for(const s of[-1,1]){const x=s*K.TX,h=K.TH;p.st(2);p.bx(x-h,x+h,-1.2,31.1,K.TZ-h,K.TZ+h,C);for(const a of[-1,1])for(const b of[-1,1]){const X=x+a*3.4,Z=K.TZ+b*3.4;p.bx(X-.65,X+.65,0,31.7,Z-.65,Z+.65,C2);p.st(0);p.tube([X,31.7,Z],[X,33.3,Z],.8,.05,4,C2);p.st(2);}for(let f=0;f<4;f++){p.at(x,0,K.TZ,f*Math.PI/2);for(const e of[-1,1]){p.st(6);p.quad([e*1.28-.75,20.4,h+.06],[e*1.28+.75,20.4,h+.06],[e*1.28+.75,26.4,h+.06],[e*1.28-.75,26.4,h+.06],0x2c2624);W(e*1.15,.9,11.2,16.2,h+.06);}p.st(0);p.bx(-h-.1,h+.1,18.7,19,h,h+.2,C2);p.bx(-h-.1,h+.1,9.5,9.8,h,h+.2,C2);p.m=null;}}
+  for(const s of[-1,1]){const x=s*K.TX,h=K.TH;p.st(2);p.bx(x-h,x+h,-1.2,36.5,K.TZ-h,K.TZ+h,C);for(const a of[-1,1])for(const b of[-1,1]){const X=x+a*3.4,Z=K.TZ+b*3.4;p.bx(X-.65,X+.65,0,37.1,Z-.65,Z+.65,C2);p.st(0);p.tube([X,37.1,Z],[X,38.7,Z],.8,.05,4,C2);p.st(2);}for(let f=0;f<4;f++){p.at(x,0,K.TZ,f*Math.PI/2);for(const e of[-1,1]){p.st(6);p.quad([e*1.28-.75,22.6,h+.06],[e*1.28+.75,22.6,h+.06],[e*1.28+.75,32,h+.06],[e*1.28-.75,32,h+.06],0x2c2624);W(e*1.15,.9,11.2,16.2,h+.06);}p.st(0);p.bx(-h-.1,h+.1,18.7,19,h,h+.2,C2);p.bx(-h-.1,h+.1,9.5,9.8,h,h+.2,C2);p.m=null;}}
   return p;}
 
 /* ==== in the world ==== */
@@ -149,7 +149,7 @@ if(ALD.at.cathedral){const A=ALDC.A=aldAt('cathedral');const box=(x,z,w,d,h)=>{c
   soon({x:A.x,z:A.z,r:4200,must:900},()=>{group();ALDC.far=put(cthFar(),ALDC.mat);});
   soon({x:A.x,z:A.z,r:1000,must:220},function*(){group();const it=cthBuild();let r;while(!(r=it.next()).done)yield;yield;const N=ALDC.near=new THREE.Group();const m=put(r.value,ALDC.mat);m.castShadow=GFX.q>=1;N.add(m);yield;
     /* paths: from the doors to the road, and round the outside */
-    const q=new StoneGB();aldPath(q,A,[[0,206.4,2.6],[0,203,1.9],[0,120,1.9],[0,44,1.9],[0,40.5,3.2],[0,39,7.5],[0,31.9,7.5]]);for(const s of[-1,1])aldPath(q,A,[[s*7,36.6,1.1],[s*16,36.6,1.1],[s*18.2,34.6,1.1],[s*18.2,-17,1.1],[s*15,-29,1.1],[s*9,-35.5,1.1],[0,-37.5,1.1]],.045);aldPath(q,A,[[17.6,-3.1,1.0],[11.2,-3.1,1.0]],.055);
+    const q=new StoneGB();aldPath(q,A,[[0,206.4,2.6],[0,203,1.9],[0,120,1.9],[0,44,1.9],[0,40.5,3.2],[0,39,7.5],[0,31.0,7.5]]);for(const s of[-1,1])aldPath(q,A,[[s*7,36.6,1.1],[s*16,36.6,1.1],[s*18.2,34.6,1.1],[s*18.2,-17,1.1],[s*15,-29,1.1],[s*9,-35.5,1.1],[0,-37.5,1.1]],.045);aldPath(q,A,[[17.6,-3.1,1.0],[11.2,-3.1,1.0]],.055);
     const pm=aldStone('cthp','',{mat:{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-16},base:-99});N.add(put(q,pm));yield;
     /* the churchyard, on the side that gets the sun */
     const h=new StoneGB(),R=mulberry(1889),gy=(x,z)=>{const[a,b]=A.W(x,z);return groundH(a,b)-A.y;};for(let i=0;i<7;i++)for(let j=0;j<11;j++){if(R()<.20)continue;const x=23.5+i*3.4+R()*.7,z=-27+j*5+R()*1.2,y=gy(x,z),c=[0x9a948a,0xb08c7c,0x7f7f80,0xa39c90,0x8a7468][Math.floor(R()*5)],k=R(),w=.32+R()*.14,H=.62+R()*.62;h.at(x,y,z,Math.PI/2+(R()-.5)*.16);h.st(0);
