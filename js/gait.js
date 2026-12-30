@@ -113,7 +113,7 @@ function courierWalk(c,ph,amp,wave){if(c.sit){c.gF=null;courierSit(c);return;}if
   /* ---- the feet that aren't ---- */
   for(const i of[0,1]){const s=i?1:-1,f=F[i];
     if(!f.dn){_gtE.set(s*.088,-.015,0).applyMatrix4(c.pelvis.matrix);const H=_gtE;
-      if(c.jp){/* off the ground: tucked up at the top of it, reaching for the floor on the way down */const q=smooth(.02,.45,air/sc),e=(s===c.js?.20:-.24)*q*(.35+.65*a)*(a>.3&&k<0?-1:1),l=lerp(.885,.66+(s===c.js?0:.05),q),X=H.x+s*.02+dx*e*a,Z=H.z+dz*e*(a>.05?1:0)-(1-a)*.10*q;
+      if(c.jp){/* off the ground: tucked up at the top of it, reaching for the floor on the way down */const q=smooth(.02,.45,air/sc),e=(s===c.js?.20:-.24)*Math.max(q,.7*a)*(.35+.65*a)*(a>.3&&k<0?-1:1),l=lerp(.885,.66+(s===c.js?0:.05),q),X=H.x+s*.02+dx*e*a,Z=H.z+dz*e*(a>.05?1:0)-(1-a)*.10*q;
         const w=fresh?1:Math.min(1,dt*18),fl=-air/sc,r=-.55*q*(s===c.js?.4:1.5);f.r+=(r-f.r)*w;const Y=Math.max(fl+gtUp(f.r),H.y-Math.sqrt(Math.max(.1,l*l-e*e)));f.ax+=(X-f.ax)*w;f.az+=(Z-f.az)*w;f.ay+=(Y-f.ay)*Math.min(1,w*1.6);f.ay=Math.max(f.ay,fl+gtUp(f.r));f.yw+=(-s*.08-f.yw)*w;f.x=f.ax;f.z=f.az;f.lx=f.x;f.lz=f.z;f.yt=f.yw;f.lift=true;f.sa=f.fly=true;}
       else if(go){const u=clamp((f.q-D)/(1-D),0,1);
         /* the leg itself */
@@ -122,7 +122,7 @@ function courierWalk(c,ph,amp,wave){if(c.sit){c.gF=null;courierSit(c);return;}if
         /* backwards it goes the short way, low down */
         if(w<1){const q=lerp(-B,A,smooth(0,1,u)),X=s*wd*rx+q*dx,Z=s*wd*rz+q*dz,Y=GB_S+(.07+.05*Math.min(3,v))*Math.sin(Math.PI*u);ax=lerp(X,ax,w);az=lerp(Z,az,w);ay=lerp(Y,ay,w);r=lerp(-.25*Math.sin(Math.PI*u)-.38*smooth(.6,1,u),r,w);}
         if(f.lift){f.lift=false;if(f.u0<0||!lock&&fresh){f.sx=f.sy=f.sz=f.sr0=0;f.u0=0;}else{f.sx=f.ax-ax;f.sy=f.ay-ay;f.sz=f.az-az;f.sr0=f.r-r;f.u0=u;}f.ny=undefined;f.yl=f.yw;}
-        const o=1-smooth(f.u0,Math.min(1,f.u0+.55),u);ax+=f.sx*o;ay+=f.sy*o;az+=f.sz*o;r+=f.sr0*o;f.yt=ps-s*.06;f.yw=lerp(f.yl,f.yt,smooth(0,.6,u));
+        const o=1-smooth(f.u0,Math.min(1,f.u0+lerp(.5,.36,R)),u);ax+=f.sx*o;ay+=f.sy*o;az+=f.sz*o;r+=f.sr0*o;f.yt=ps-s*.06;f.yw=lerp(f.yl,f.yt,smooth(0,.6,u));
         /* and where it's going to land */
         const b=Math.max(0,k),lr=lerp(.30,.07,R)*b-.38*(1-b),x0=s*wd*rx+A*dx,z0=s*wd*rz+A*dz,e=smooth(lerp(.30,.46,R),1,u);f.lx=x0;f.lz=z0;
         if(f.ny===undefined&&u>.35&&lock&&!c.flat){const n=T*0+(1-u)*(1-D)*2*L*sc,X=G.x+(x0*cs+z0*sn)*sc+(dx*cs+dz*sn)*n,Z=G.z+(z0*cs-x0*sn)*sc+(dz*cs-dx*sn)*n;f.ny=gtFloor(c,X,Z,ground);f.nx=0;}

@@ -206,7 +206,7 @@ DMO.S=[[-.36,.42,Math.PI],[.36,.42,Math.PI],[-.36,-.42,0],[.36,-.42,0]];      /*
 DMO.at=i=>{const q=DMR.on;if(q&&q.R===DMO&&q.seat===i)return q.ux===undefined?null:[q.ux,q.uz,q.yw];const m=[...COOP.mates.values()].find(m=>m.s.foot&&m.s.dm&&m.s.dm.r===1&&m.s.dm.i===i),a=m&&m.s.dm.a;if(!a)return null;const w=m.dmO||(m.dmO=a.slice());w[0]+=(a[0]-w[0])*.2;w[1]+=(a[1]-w[1])*.2;w[2]=turn_(w[2],a[2],.2);return w;};
 DMO.ours=c=>[0,1,2,3].some(k=>dmTaken(1,c*4+k));
 DMO.out=o=>[Math.round((o.ux||0)*100),Math.round((o.uz||0)*100),Math.round((o.yw||0)%6.28319*100)];DMO.heard=a=>a.length<3?null:[num(a[0],-100,100,0)/100,num(a[1],-100,100,0)/100,num(a[2],-700,700,0)/100];
-DMO.pose=(c,i)=>{const q=DMR.on,me=q&&q.R===DMO&&q.seat===i;courierWalk(c,me?q.ph||0:0,me?q.am||0:0,false);};
+DMO.pose=(c,i)=>{const q=DMR.on,me=q&&q.R===DMO&&q.seat===i;c.fm=c.gv=undefined;c.flat=true;c.air=0;courierWalk(c,me?q.ph||0:0,me?q.am||0:0,false);};
 DMO.seat=(i,o)=>{DMO.cab(i>>2,o);const w=DMO.at(i);if(w){_dmV2.set(w[0],.01,w[1]).applyQuaternion(o.q);o.p.add(_dmV2);o.q.multiply(_dmQ1.setFromAxisAngle(_dmYa,w[2]));return o;}const s=DMO.S[i&3],bk=s[2]?-.62:.62;_dmV2.set(s[0],0,bk).applyQuaternion(o.q);o.p.add(_dmV2);o.q.multiply(_dmQ1.setFromAxisAngle(_dmYa,s[2]));return o;};
 DMO.low=()=>{let b=0,d=9;for(let c=0;c<DMO.N;c++){const a=Math.abs(DMO.ang(c));if(a<d){d=a;b=c;}}return b;};
 DMO.npc=c=>DMO.fr[c]!==Math.floor(TT()/DMO.T+c/DMO.N)&&!DMO.ours(c)&&hash2(c*13+Math.floor(TT()/DMO.T+c/DMO.N),77)<.25+.4*dmBusy()&&c%3?hash2(c,5)<.5?2:3:0;

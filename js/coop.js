@@ -223,7 +223,7 @@ function updateMates(dt,live){
     windOn(m.seat,s.foot?0:Math.abs(s.v));if(!s.foot){courierRide(m.seat,m.bk,dt,Math.abs(s.v)<.6,m.wv>0);}
     else{if(Math.hypot(s.fx-m.fx,s.fz-m.fz)>15){m.fx=s.fx;m.fy=s.fy;m.fz=s.fz;}const f=1-Math.exp(-dt*10);m.fx+=(s.fx-m.fx)*f;m.fy+=(s.fy-m.fy)*f;m.fz+=(s.fz-m.fz)*f;m.fyaw=turn_(m.fyaw,s.fyaw,f);
       m.walk.dance=s.dance;m.walk.sit=s.sit;m.walk.lie=s.lie;mateGait(m,s,dt);
-      courierWalk(m.walk,m.ph,m.amp,m.wv>0);}
+      if(!(s.dm&&s.dm.r===DMO.id))courierWalk(m.walk,m.ph,m.amp,m.wv>0);}
     trainMateEnd(m);
     /* their engine */
     if(audio&&audio.L&&SFX['engine-mid']){if(!m.eng)m.eng=ambLoop('engine-mid',true);if(m.eng){const t=audio.ac.currentTime,d=Math.hypot(m.x-bodyX(),m.z-bodyZ());setPos(m.eng.pan,m.x,m.y+.6,m.z);

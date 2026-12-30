@@ -364,5 +364,5 @@ function updateMyself(dt){
     M.x=FT.x;M.z=FT.z;FT.mx=FT.mz=0;if(dt>0)M.amp=lerp(M.amp||0,go?paceOf(FT.gv):0,Math.min(1,dt*(go?16:12)));if(M.amp<.02)M.amp=0;COOP.walk=go?paceOf(FT.gv):0;
     walk.gv=go?FT.gv:0;walk.fm=q;walk.air=FT.hop||0;walk.floor=P.inside||typeof HM!=='undefined'&&HM.cur?gaitHome:null;walk.flat=AB.foot>=0||typeof HM!=='undefined'&&HM.cur&&HM.car>=0||Math.hypot(q[0],q[1])>.02;
     const y=FT.yaw,bk=t3?0:.165+Math.max(0,-FT.pitch)*.05;walk.g.position.set(FT.x+Math.sin(y)*bk,(FT.y||0)+(FT.hop||0)+.01,FT.z+Math.cos(y)*bk);walk.g.rotation.y=t3?V3.yaw:y;
-    courierWalk(walk,FT.bob,go?paceOf(FT.gv):0,(COOP.waveT=(COOP.waveT||0)-dt)>0);}
+    if(!(DMR.on&&DMR.on.R===DMO))/* dmrides.js does that one */courierWalk(walk,FT.bob,go?paceOf(FT.gv):0,(COOP.waveT=(COOP.waveT||0)-dt)>0);}
 }
