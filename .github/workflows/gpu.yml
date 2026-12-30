@@ -1,0 +1,26 @@
+name: GPU check
+on:
+  push:
+    branches: [gpu-check]
+jobs:
+  look:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: old, ref: good06}
+          - {n: evening, ref: evening}
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: t}
+      - uses: actions/checkout@v4
+        with: {path: g, ref: "${{ matrix.ref }}"}
+      - shell: bash
+        run: |
+          cd t && npm i --silent playwright-core@1.49.0 && (cd ../g && python -m http.server 8080 >/dev/null 2>&1 &) ; sleep 3
+          node look.cjs ${{ matrix.n }} > out-${{ matrix.n }}.txt 2>&1 || true; tail -c 9000 out-${{ matrix.n }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "${{ matrix.n }}", path: "t/out-*"}
