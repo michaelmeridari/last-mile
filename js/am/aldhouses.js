@@ -64,8 +64,11 @@ const ALH=(()=>{
   const hi=b=>{b.fd=[0,9,0,0];},lo=b=>{b.fd=[0,3.4,0,0];};
   return{hi,lo,C,q8,fr,STONE,SLATE,CONC,TRIM,DARK,LEAD,IRON,wall,tri,path,out,ledge,slope,ring,lid,pots,stack,crow,cope,spike,gablet,roof,endTri,bay,bayRoof,turret,skirt,corner,solid};})();
 
+/* the number a house's front is painted from. Its shop names come out of it as well (vicFace in blocks.js), so it's nudged on until they aren't the ones next door. The whole city's done the first time one's asked for */
+const aldNames=(B,sd)=>!B.shop||B.kind!=='vic'?[]:(B.w<13.2?[0]:[0,1]).map(k=>Math.floor(ALH.fr(sd*3.1+k*.377+.013)*31.99));
+function aldSeed(B,s0){if(B.sd===undefined&&B.city){let last=[];for(const b of ALD.rows){if(b.kind!=='vic')continue;let s=ALH.q8(rngFor(b)()),n=aldNames(b,s);if(!b.run)last=[];for(let k=0;k<12&&n.some(q=>last.includes(q));k++){s=ALH.q8(ALH.fr(s+.0713));n=aldNames(b,s);}b.sd=s;last=last.concat(n).slice(-5);}}return B.sd===undefined?s0:B.sd;}
 /* ---- a house in a terrace ---- */
-MAKE.vic=(b,B,r,far)=>{const A=ALH,w=B.w/2,d=B.d/2,sd=A.q8(r()),D=Array.from({length:14},r),c=A.STONE[Math.floor(D[0]*A.STONE.length)],T=A.TRIM(c),sl=A.SLATE[Math.floor(D[1]*A.SLATE.length)],f=B.fd||1.5,cor=B.back?0:A.corner(B);
+MAKE.vic=(b,B,r,far)=>{const A=ALH,w=B.w/2,d=B.d/2,sd=aldSeed(B,A.q8(r())),D=Array.from({length:14},r),c=A.STONE[Math.floor(D[0]*A.STONE.length)],T=A.TRIM(c),sl=A.SLATE[Math.floor(D[1]*A.SLATE.length)],f=B.fd||1.5,cor=B.back?0:A.corner(B);
   if(B.back){const H=3.3+B.fl*3.2,rise=d*(.62+.25*D[2]);for(const[x0,z0,x1,z1,st]of[[-w,d,w,d,14.7],[w,-d,-w,-d,14.7],[w,d,w,-d,14.9],[-w,-d,-w,d,14.9]])A.wall(b,x0,z0,x1,z1,0,H,c,st,sd,{B:H+.6});A.roof(b,-w-.05,w+.05,d,H,rise,sl,sd,.2);A.endTri(b,1,w,d,H,rise,c,14.9,sd);A.endTri(b,-1,-w,d,H,rise,c,14.9,sd);if(far)return;
     A.skirt(b,w,d,f,c,sd);A.stack(b,(D[3]<.5?-1:1)*(w-.42),0,H+rise-1.3,H+rise+1,.72,1.3,c,sd);return;}
   const H=3.9+B.fl*3.2+.12+D[2]*.55,shop=B.shop,pair=A.fr(sd*19)<.34,n=Math.max(1,Math.floor(B.w/(pair?3.35:2.55)+.01)),cw=B.w/n,cx=i=>-w+(i+.5)*cw,front=B.w<12.4&&D[3]<.20&&!cor,mans=!front&&!B.e0&&!B.e1&&D[3]>.86,rise=mans?3.5:d*(.80+.20*D[4]),pit=mans?3.5/1.3:rise/d;
@@ -171,7 +174,7 @@ MAKE.riverhotel=(b,B,r,far)=>{const A=ALH,h=ALDHOT[B.hot],w=B.w/2,d=B.d/2-.7,z0=
   const cx=i=>-w+(i+.5)*cw,G=(x,gw,hr,gr,k,z)=>A.gablet(b,x,z||F0,H,gw,hr,gr,pit,c,sl,sd,k,far),by=(x,W,y0,y1,rf)=>{if(far)return;const P=A.bay(b,x,F0,W,.95,y0,y1,c,sd,{B:y1+1});if(rf==='lean')A.bayRoof(b,P,x,F0,y1,1.0,0,sl,sd);else if(rf)A.bayRoof(b,P,x,F0,y1,Math.min(2.6,rise*.5),pit,sl,sd);};
   const ch=(x,z,y,e,l)=>A.stack(b,x,z,y,y+e,.95,l,c,sd,far);
   if(!far)for(const[p,q,u,v]of[[-w,D,w,D],[w,-D,-w,-D],[w,D,w,-D],[-w,-D,-w,D]])A.wall(b,p,q,u,v,-f,0,A.DARK(c),14.9,sd,{v:0});
-  if(!far){A.lo(b);b.box(-w,-1.5,F0-.02,w,-.07,F0+1.62,0x9f978b);A.hi(b);}
+  if(!far){A.lo(b);b.box(-w,-1.5,F0-.02,w,-.07,F0+1.62,0x86817d);A.hi(b);}
   if(B.hot===0){main(-w,w,H);for(const s of[-1,1])A.turret(b,s*4.15,F0-.35,1.75,3.6,4.7,H+2.0,7.2,12,c,sl,sd,far);G(0,5.2,.8,3.0,1,F0+.02);
     for(const s of[-1,1]){G(s*11.4,6.0,.8,3.6,1);if(!far)by(s*11.4,3.0,4.3,3.9+2*3.2,'lean');G(s*7.4,1.9,1.3,1.15,0);}for(const x of[-14.4,-7.2,7.2,14.4])ch(x,0,H+rise-1.6,3.4,2.8);}
   else if(B.hot===1){main(-w,w,H,{plain:1});for(const x of[-10.2,0,10.2]){G(x,6.6,1.0,4.6,0);by(x,3.2,4.3,H-.28,0);if(!far){for(const s of[-1,1])A.spike(b,x+s*3.3,H+1.0,F0-.15,1.5,T);A.ledge(b,[[x-1.6,F0],[x-.9,F0+.95],[x+.9,F0+.95],[x+1.6,F0]],.10,H-.30,H+.55,T,false,-.12);}}
