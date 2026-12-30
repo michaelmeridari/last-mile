@@ -46,7 +46,8 @@ const PZK=[
    for(let u=-W2-.8;u<=W2+.81;u+=1.2)for(let v=-D2-.8;v<=D2+.81;v+=1.2){const[a,b]=at(u,v);if(nearRoad(a,b,1.2)||K.nv&&!nvClear(a,b,3)||collideWorld(a,b,.7,q.y+1).hit)return null;}
    for(let u=-6;u<=6;u++)for(let v=D2+.5;v<D2+gap-.5;v+=1){const[a,b]=at(u,v);if(collideWorld(a,b,.3,q.y+1).hit)return null;}
    return{x,z,ox,oz,y:q.y+(r.pave?.15:.03),gap,r};};
-  for(const c of cand){const s=ok(c);if(s){K.s=s;break;}}
+  const A=!K.nv&&ALD.at.pizza;if(A)K.s={x:A.x,z:A.z,ox:A.ox,oz:A.oz,y:A.y+.15,gap:A.gap,r:A.r};      /* Aldbury's is kept for it (js/am/aldcity.js) */
+  if(!K.s)for(const c of cand){const s=ok(c);if(s){K.s=s;break;}}
   if(K.s){const s=K.s;addPad(s.x,s.z,8,s.y-.12);plotTake(s.x,s.z,10);YARDS.push({x:s.x+s.ox*(D2+s.gap/2),z:s.z+s.oz*(D2+s.gap/2),r:8});}}}
 
 /* ---------- the food ---------- */

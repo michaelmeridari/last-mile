@@ -167,7 +167,7 @@ function*hallMapPaint(H){const k=H.k,L=LANDS[k],S=HALLSTY[k],c=H.map.c,g=c.getCo
   const poly=P=>{g.beginPath();P.forEach((p,i)=>g[i?'lineTo':'moveTo'](...T(p[0],p[1])));g.closePath();};
   /* woods as little trees, lakes, rivers */
   if(!N&&k==='aldmoor'){const r=mulberry(3);for(const f of TER.forest)for(let i=0;i<900;i++){let a=1e9,b=-1e9,c1=1e9,d=-1e9;for(const p of f.P){a=Math.min(a,p[0]);b=Math.max(b,p[0]);c1=Math.min(c1,p[1]);d=Math.max(d,p[1]);}const x=lerp(a,b,r()),z=lerp(c1,d,r());if(i>(b-a)*(d-c1)/90000)break;if(!inPoly(x,z,f.P))continue;const[u,v]=T(x,z);g.fillStyle=r()<.5?'#5f8a58':'#4f7a50';g.beginPath();g.moveTo(u,v-9);g.lineTo(u+4.5,v+3);g.lineTo(u-4.5,v+3);g.fill();}
-    g.strokeStyle='#7fb8c8';g.lineWidth=3.4;g.lineJoin='round';for(const rv of RIVERS){g.beginPath();rv.pts.forEach((p,i)=>{if(i%6===0)g[i?'lineTo':'moveTo'](...T(p[0],p[1]));});g.stroke();}}
+    g.strokeStyle='#7fb8c8';g.lineWidth=3.4;g.lineJoin='round';for(const rv of WATERLINES){g.beginPath();rv.pts.forEach((p,i)=>{if(i%6===0)g[i?'lineTo':'moveTo'](...T(p[0],p[1]));});g.stroke();}}
   for(const l of N?NVL:k==='aldmoor'?TER.lakes:[]){poly(l.P);g.fillStyle=N?'#a9d4e4':'#8fc4d0';g.fill();g.strokeStyle='#5f98b0';g.lineWidth=2;g.stroke();}
   if(k==='aldmoor'){g.setLineDash([9,8]);g.strokeStyle='#3a6f8a';g.lineWidth=3;for(const f of FERRY_ROADS){g.beginPath();g.moveTo(...T(f.pts[0].x,f.pts[0].z));g.lineTo(...T(f.pts[f.n-1].x,f.pts[f.n-1].z));g.stroke();}g.setLineDash([]);}
   if(k==='tortanya')ttMapWater(g,T,sc);if(k==='yunhai')yuMapWater(g,T,sc);

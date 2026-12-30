@@ -14,12 +14,16 @@ function canalAt(x,z){if(!CANAL)return null;const B=CANAL.basin,bd=Math.max(Math
   const l=_cg.get(Math.floor(x/60)+','+Math.floor(z/60));if(l)for(const i of l){if(!i)continue;const a=CANAL.pts[i-1],b=CANAL.pts[i],q=segDist(x,z,a,b);if(!r||q.d<r.d)r={d:q.d,s:lerp(a.s,b.s,q.t),i,t:q.t};}return r;}
 const canalD=(x,z)=>{const c=canalAt(x,z);return c?c.d:1e9;};
 const canalLev=s=>CANAL.lev[canalReach(s)];
-/* the towpath beside it: level along each reach, a ramp up beside each gate */
-function canalPathH(s){const G=CANAL.gates,k=canalReach(s),h=j=>CANAL.lev[j]+1.05;if(k>0&&s<G[k-1]+22)return lerp(h(k-1),h(k),smooth(G[k-1]-6,G[k-1]+22,s));if(k<G.length&&s>G[k]-6)return lerp(h(k),h(k+1),smooth(G[k]-6,G[k]+22,s));return h(k);}
-/* the ground round it: held down under the water and the walls, level with the path beside them, and then back to whatever was there. Its own mesh has the walls and the paths (js/aldbury.js) */
-if(CANAL){const g0=groundH;groundH=function(x,z){const h=g0(x,z);if(x<15400||x>16420||z<-7920||z>-5240)return h;const c=canalAt(x,z);if(!c||c.d>46)return h;const rv=riverAt(x,z),wr=rv?smooth(rv.r.hw+2,rv.r.hw+20,rv.d):1;
-    const p=canalPathH(c.s),w=CANAL.hw,b=c.d<w+5.2?canalLev(c.s)-2.6:lerp(p-.30,h,smooth(w+12,w+38,c.d));const q=c.d<w+5.2?b:c.d<w+7?lerp(b,p-.3,(c.d-w-5.2)/1.8):b;
-    const f=roadFlatten&&roadFlatten(x,z);if(f&&!f.tunnel&&f.w>.02)return Math.min(h,Math.max(q,lerp(q,h,c.d<w+6?0:f.w)));return lerp(h,q,wr);};
+/* the towpath beside it: level along each reach, a ramp up to the top of each gate just before you get to it */
+function canalPathH(s){const G=CANAL.gates,k=canalReach(s),h=j=>CANAL.lev[j]+1.05;return k<G.length&&s>G[k]-30?lerp(h(k),h(k+1),smooth(G[k]-30,G[k]-3,s)):h(k);}
+/* the ground round it: a bed, a path to 4 m from the edge, and then back to whatever was there. A square of ground is 12.5 m, far too big for that, so tileH holds those well
+   down for 30 m either side, and what's between is a mesh of its own (js/aldwater.js), out to CANAL.out */
+if(CANAL){CANAL.out=52;const near=(x,z)=>x>15400&&x<16420&&z>-7920&&z<-5200;
+  const g0=groundH;groundH=function(x,z){const h=g0(x,z);if(!near(x,z))return h;const c=canalAt(x,z);if(!c||c.d>44)return h;const w=CANAL.hw;if(c.d<w)return Math.min(h,canalLev(c.s)-2.6);
+    const rv=riverAt(x,z),wr=rv?smooth(rv.r.hw+4,rv.r.hw+24,rv.d):1,p=canalPathH(c.s),f=roadFlatten&&roadFlatten(x,z),k=(f&&!f.tunnel?1-f.w*smooth(w,w+3,c.d):1)*wr;return lerp(h,lerp(p,h,smooth(w+4.2,w+36,c.d)),k);};
+  const t0=tileH;tileH=function(x,z,res){const h=t0(x,z,res);if(!near(x,z))return h;const c=canalAt(x,z);return c&&c.d<30?h-3.4*smooth(30,25,c.d):h;};
   const w0=waterLevelAt,a0=waterAt,wl=(x,z)=>{const c=x>15400&&x<16420&&z>-7920&&z<-5240?canalAt(x,z):null;return c&&c.d<CANAL.hw?canalLev(c.s):null;};
   waterLevelAt=function(x,z){const r=w0(x,z);return r===null?wl(x,z):r;};waterAt=function(x,z){const r=a0(x,z);return r===null?wl(x,z):r;};}
 
+/* what the maps draw as water: the rivers, and the canal with its basin */
+const WATERLINES=CANAL?RIVERS.concat([{name:CANAL.name,pts:CANAL.pts,hw:CANAL.hw+2},{name:'',pts:[[CANAL.basin.x-CANAL.basin.hw+CANAL.basin.hd,CANAL.basin.z],[CANAL.basin.x,CANAL.basin.z],[CANAL.basin.x,CANAL.basin.z],[CANAL.basin.x,CANAL.basin.z],[CANAL.basin.x+CANAL.basin.hw-CANAL.basin.hd,CANAL.basin.z]],hw:CANAL.basin.hd}]):RIVERS;

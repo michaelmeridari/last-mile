@@ -35,7 +35,7 @@ CANAL=cat([[15.80,7.86],[15.68,7.6],[15.62,7.2],[15.66,6.7],[15.80,6.15],[15.96,
 Wt.append({'type':'river','name':'River Fen','w':.09,'line':[[6.5,20],[7.8,17.5],[9.2,15],[10.2,12.6],[11.8,10.2],[14,8.6]]+[[15.2,8.055]]+FEN_CITY+[[18.55,5.65],[19,5.2],[20.3,3.6]]})
 Wt.append({'type':'river','name':'Larch Beck','w':.05,'line':[[24.5,18],[22.5,13.8],[20.6,10.2],[18.8,8.2]]+BECK_CITY})
 # the Fen Canal: from the river up a stair of locks to a basin by the ring road (js/am/aldcity.js). Kept out of the rivers' list: it has steps in it
-Wt.append({'type':'canal','name':'Fen Canal','w':.014,'line':CANAL,'basin':[16.12,5.42,.10,.065]})
+Wt.append({'type':'canal','name':'Fen Canal','w':.014,'line':CANAL,'basin':[16.12,5.438,.07,.042]})
 Wt.append({'type':'lake','name':'Moor Tarn','poly':circle(3.8,17.6,.6,20,.9,.5)})
 T.append({'type':'moor','name':'High Moor','poly':[[0,13],[3,13.6],[6.5,14.6],[9.5,16],[11.5,18],[12,20],[0,20]]})
 T.append({'type':'forest','name':'Larchwood','poly':[[18.5,13.4],[20.5,13],[23,13.8],[25.6,14.6],[26.2,16.6],[24.5,17.8],[21.5,17.6],[19,16.4]]})
@@ -56,7 +56,7 @@ place('Selkie','village',25.9,-.05,.36,note='Fishing village on Selkie Isle. The
 place('Wethercote','village',2.5,3.5,.35)
 # built-up areas (drawn under the roads)
 for p in P:A.append({'type':'urban' if p['type']!='village' else 'village','name':p['name'],'poly':circle(p['at'][0],p['at'][1],p['r'],26)})
-A.append({'type':'pedestrian','name':'Market Square & Aldgate','poly':[[17.0443,7.0822],[17.272,6.947],[17.274,7.0],[17.274,7.2255],[17.2327,7.2471],[17.1726,7.2687],[17.1022,7.1712]]})
+A.append({'type':'pedestrian','name':'Market Square & Aldgate','poly':[[17.0443,7.0822],[17.228,6.9735],[17.231,7.0],[17.231,7.2477],[17.1726,7.2687],[17.1022,7.1712]]})
 A.append({'type':'pedestrian','name':'Brannock Market Place','poly':circle(6,6.2,.22,12)})
 A.append({'type':'pedestrian','name':'Fenmoor Riverside','poly':circle(10.35,12.35,.2,12)})
 A.append({'type':'park','name':'Cathedral Green','poly':circle(16.33,6.33,.19,16,.17,.13)})
@@ -139,6 +139,7 @@ AST=[
  ('Mill Lane',[(17.3,6.52),(17.4,6.05),(17.4,5.55)]),
  ('Canal Street',[(16.4,6.70),(16.05,6.90),(15.79,7.14),(15.79,7.42),(15.93,7.62)]),
  ('Lock Lane',[(15.95,6.58),(16.02,6.27),(16.22,6.12),(16.55,6.05)]),
+ ('Lockside',[(15.79,7.27),(15.73,7.28),(15.665,7.28)]),
  ('Basin Road',[(16.42,5.6),(16.32,5.60),(16.27,5.52)]),
 ]
 _L=[[n,P if n in('Bank Street','Fen Walk') else cat(P,9)] for n,P in AST]

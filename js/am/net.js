@@ -655,7 +655,7 @@ for(const r of ROADS){
           /* one length of wall from each sample to the next, so it ends where you see it end */
           for(let q=1;q<L.length;q++){const A=L[q-1],B=L[q],o=s*(r.half+pw+.4),ax=A.x-A.tz*o,az=A.z+A.tx*o,bx=B.x-B.tz*o,bz=B.z+B.tx*o;addRect((ax+bx)/2,(az+bz)/2,.3,Math.hypot(bx-ax,bz-az)/2+(q>1&&q<L.length-1?.15:0),Math.atan2(bx-ax,bz-az),Math.min(A.y,B.y)-2.2,Math.max(A.y,B.y)+3);}}}
     /* a wooden one's put up with its country */if(!r.timber)roadPiece(P,a,b,r.half+pw+1,()=>{const out=[boxRun(P,a,b,-r.half-pw-.6,r.half+pw+.6,-1.4,0,deckMat)];for(const[L,s]of par)out.push(boxRun(L,0,L.length-1,s*(r.half+pw+.2),s*(r.half+pw+.6),0,pw?1.15:1,deckMat));
-     for(let k=a;k<=b;k+=4){const p=P[k],gh=baseH(p.x,p.z);if(!r.nv&&p.y-gh>3&&!roadBelow(p.x,p.z,p.y,r)){const pier=new THREE.Mesh(new THREE.BoxGeometry(r.half*1.2,p.y-gh,1.6),deckMat);pier.position.set(p.x,(p.y+gh)/2-1.4,p.z);pier.rotation.y=Math.atan2(p.tx,p.tz);out.push(pier);}}
+     for(let k=a;k<=b;k+=4){const p=P[k],gh=baseH(p.x,p.z);if(!r.nv&&!r.city&&p.y-gh>3&&!roadBelow(p.x,p.z,p.y,r)){const pier=new THREE.Mesh(new THREE.BoxGeometry(r.half*1.2,p.y-gh,1.6),deckMat);pier.position.set(p.x,(p.y+gh)/2-1.4,p.z);pier.rotation.y=Math.atan2(p.tx,p.tz);out.push(pier);}}
      return out;},6000);
     i=j+1;}
   /* the tunnel: walls, roof and a line of lights */

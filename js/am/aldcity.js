@@ -21,7 +21,7 @@ function aldSpot(X,Z,w,d,gap,o){o=o||{};const c=[];
     return{x,z,ox,oz,rot:Math.atan2(ox,oz),w,d,y:p.y,r,p,gap,front:{x:p.x-p.tz*e*(r.half+1.5),z:p.z+p.tx*e*(r.half+1.5)}};}
   return null;}
 /* kept open: all of Market Square out to its streets, and the ground before the cathedral's doors */
-const ALDOPEN=[[[17.0,7.045],[17.262,6.915],[17.274,6.96],[17.274,7.232],[17.175,7.285],[17.09,7.18]],[[16.40,6.36],[16.606,6.345],[16.638,6.50],[16.40,6.48]]].map(polyW);
+const ALDOPEN=[[[17.0,7.045],[17.222,6.935],[17.231,6.97],[17.231,7.254],[17.175,7.285],[17.09,7.18]],[[16.40,6.36],[16.606,6.345],[16.638,6.50],[16.40,6.48]]].map(polyW);
 const PARKS0=MAPDATA.areas.filter(a=>a.type==='park').map(a=>polyW(a.poly));
 /* a free-standing one, facing the way it's told */
 const aldFree=(k,x,y,w,d,fx,fy)=>{const[X,Z]=aldP(x,y),l=Math.hypot(fx,fy),ox=fx/l,oz=-fy/l;return aldTake(k,{x:X,z:Z,ox,oz,rot:Math.atan2(ox,oz),w,d,y:groundH(X,Z)});};
@@ -33,6 +33,7 @@ function aldSites(){if(!PLACES.some(p=>p.type==='city'))return;
   T('hall',17.245,7.315,30,20,8,{road:'Castle Road',max:120,flat:.9});
   T('hospital',16.62,5.80,46,22,8.6,{road:'Muir Crescent',max:260});
   T('stationer',17.03,7.62,10,8.4,4,{road:'Church Street',max:220,flat:.6});
+  T('pizza',17.44,7.515,15,11,4,{road:'High Street',max:120,flat:.5});
   /* a row of hotels along the river, both ways from the bridge */
   for(const[k,x,y]of[['hotel1',17.045,6.94],['hotel2',17.10,6.905],['hotel3',17.155,6.875],['hotel4',16.90,7.02],['hotel5',16.80,7.07]])T(k,x,y,30,17,4,{road:'Fen Walk',max:110,flat:.9});
   for(const s of ALD.plots)if(s.p)addPad(s.x,s.z,Math.min(s.w,s.d)*.7,s.y);
@@ -47,15 +48,20 @@ function cityRows(){const C=PLACES.find(p=>p.type==='city');if(!C)return;
     hit=(A,B,g)=>{const dx=B[0]-A[0],dz=B[1]-A[1];for(const[P,Q]of[[A,B],[B,A]])for(const[ax,az,h]of[[P[2],-P[3],P[4]],[P[3],P[2],P[5]]]){const r=Q[4]*Math.abs(ax*Q[2]-az*Q[3])+Q[5]*Math.abs(ax*Q[3]+az*Q[2]);if(Math.abs(dx*ax+dz*az)>h+r+g)return false;}return true;},
     busy=(B,g)=>{const a=Math.floor(B[0]/40),b=Math.floor(B[1]/40);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const o of G.get((a+i)+','+(b+j))||[])if(hit(B,o,g))return true;return false;},
     put=B=>{const k=key(B[0],B[1]);let l=G.get(k);if(!l)G.set(k,l=[]);l.push(B);};
+  if(CANAL){for(const p of CANAL.pts)if(!(Math.round(p.s/8)%2))plotTake(p[0],p[1],15);for(let u=-90;u<=90;u+=15)for(const v of[-1,1])plotTake(CANAL.basin.x+u,CANAL.basin.z+v*CANAL.basin.hd,14);for(const v of[-40,-20,0,20,40])for(const u of[-1,1])plotTake(CANAL.basin.x+u*CANAL.basin.hw,CANAL.basin.z+v,14);}      /* no trees on the towpath */
   for(const b of BLDS)if(Math.hypot(b.x-C.x,b.z-C.z)<C.R*1.2)put([b.x,b.z,Math.cos(b.rot),Math.sin(b.rot),b.w/2,b.d/2]);
   const order=['High Street','Bank Street','Fen Walk','Castle Road','Cathedral Road','Academy Street','Church Street','Union Street',"Bishop's Row",'Crown Crescent'],L=ROADS.filter(r=>r.city&&r.cls==='street'),rank=r=>{const k=order.indexOf(r.name);return k<0?99:k;};
   /* the far side of Market Square, where there's no street */
-  {const pts=[];for(let z=-7212;z<=-6962;z+=8)pts.push({x:17276.5,z,y:groundH(17280,z)});const q={name:'Market Square',cls:'street',half:0,only:-1,pts};remeasure(q);L.push(q);}
+  {const pts=[];for(let z=-7234;z<=-6984;z+=8)pts.push({x:17233.5,z,y:groundH(17237,z)});const q={name:'Market Square',cls:'street',half:0,only:-1,pts};remeasure(q);L.push(q);
+   /* warehouses round the canal basin, and cottages beside the locks */
+   if(CANAL){const B=CANAL.basin,line=(name,P,only)=>{const pts=[];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/8);for(let k=i>1?1:0;k<=n;k++){const x=lerp(a[0],b[0],k/n),z=lerp(a[1],b[1],k/n);pts.push({x,z,y:groundH(x,z)});}}const q={name,cls:'street',half:0,only,pts};remeasure(q);L.push(q);};
+     line('Canal Basin',[[B.x-B.hw,B.z+B.hd+17],[B.x+B.hw,B.z+B.hd+17]],1);line('Canal Basin',[[B.x+B.hw+17,B.z+B.hd],[B.x+B.hw+17,B.z-4]],-1);
+     const c=[];for(let s=250;s<=1000;s+=16){const i=Math.min(CANAL.pts.length-2,CANAL.pts.findIndex(p=>p.s>=s)),p=CANAL.pts[i],q=CANAL.pts[i+1],l=Math.hypot(q[0]-p[0],q[1]-p[1]);c.push([p[0]-(q[1]-p[1])/l*-23,p[1]+(q[0]-p[0])/l*-23]);}line('Lockside Cottages',c,-1);}}
   L.sort((a,b)=>rank(a)-rank(b)||(a.name<b.name?-1:a.name>b.name?1:a.len-b.len));
   for(const r of L){let sd=0;for(const c of r.name+Math.round(r.pts[0].x))sd=(sd*31+c.charCodeAt(0))|0;
     for(const side of r.only?[r.only]:[-1,1]){const rand=mulberry(sd+side*7),R=(a,b)=>a+(b-a)*rand();let s=9,run=0;
       while(s<r.len-7){const p=roadAlong(r,s),u=Math.hypot(p.x-C.x,p.z-C.z)/C.R,riv=riverAt(p.x,p.z),front=riv&&riv.d<90&&(r.name==='Bank Street'||r.name==='Fen Walk');
-        const inner=u<.40||front&&u<.5||(r.name==='High Street'||r.name==='Church Street'||r.name==='Academy Street')&&u<.5,mid=!inner&&u<.56;
+        const inner=u<.40||front&&u<.5||(r.name==='High Street'||r.name==='Church Street'||r.name==='Academy Street')&&u<.5||r.name==='Canal Basin',mid=!inner&&u<.56;
         let kind,w,d,h,gap;const q=rand(),q2=rand(),q3=rand();
         if(inner){kind=q<.07&&!front?'office':'vic';w=kind==='office'?R(20,26):R(10,17);d=R(11.5,13.5);h=kind==='office'?R(14,20):q2<.30?4:q2<.88?3:2;gap=3.15;}
         else if(mid){kind='vic';w=R(8.5,13);d=R(10.5,12);h=q2<.65?2:3;gap=3.15;}

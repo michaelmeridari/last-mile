@@ -419,7 +419,7 @@ function*natureSteps(ti,tj){
       if(d>pl.R*.9||PARKS.some(pk=>inPoly(x,z,pk.P))||INDUS.some(a=>inPoly(x,z,a.P))||padsAt(x,z).some(p=>Math.hypot(p.x-x,p.z-z)<p.r+5)||nearRoad(x,z,7)||!plotFree(x,z,5))continue;const y=groundH(x,z);if(y<2.4||waterLevelAt(x,z)!==null)continue;
       out.push({kind:q<.3?'oak':q<.55?'ash':q<.7?'birch':'bush',x,y:y-.15,z,rot,v:k%3,tint:rot/5-.6,size:sz});}}
   /* the middles of the city's blocks are gardens, so they get shrubs, small trees and hedges from their own dice */
-  {const pl=PLACES.find(p=>p.type==='city'),R=pl?Math.hypot(cx-pl.x,cz-pl.z):1e9;if(pl&&R<pl.R*.8){const r=mulberry(ti*57+tj*91+3);for(let k=0;k<420;k++){const x=x0+r()*TILE,z=z0+r()*TILE,q=r(),s=r(),rot=r()*6.28;if(PARKS.some(pk=>inPoly(x,z,pk.P))||INDUS.some(a=>inPoly(x,z,a.P))||padsAt(x,z).some(p=>Math.hypot(p.x-x,p.z-z)<p.r+3)||nearRoad(x,z,9)||!plotFree(x,z,3))continue;const y=groundH(x,z);if(y<2.4||waterLevelAt(x,z)!==null)continue;
+  {const pl=PLACES.find(p=>p.type==='city'),R=pl?Math.hypot(cx-pl.x,cz-pl.z):1e9;if(pl&&R<pl.R*.8){const r=mulberry(ti*57+tj*91+3);for(let k=0;k<900;k++){const x=x0+r()*TILE,z=z0+r()*TILE,q=k<420?r():.62+r()*.38,s=r(),rot=r()*6.28;if(PARKS.some(pk=>inPoly(x,z,pk.P))||INDUS.some(a=>inPoly(x,z,a.P))||padsAt(x,z).some(p=>Math.hypot(p.x-x,p.z-z)<p.r+3)||nearRoad(x,z,9)||!plotFree(x,z,3))continue;const y=groundH(x,z);if(y<2.4||waterLevelAt(x,z)!==null)continue;
     out.push({kind:q<.62?'bush':q<.8?'birch':q<.92?'ash':'oak',x,y:y-.15,z,rot,v:k%3,tint:s*2-1,size:q<.62?1.3+s*1.3:6+s*3.5});}}}
   /* parks */
   for(const pk of PARKS){let bx=1e9,bz=1e9,ex=-1e9,ez=-1e9;for(const p of pk.P){bx=Math.min(bx,p[0]);bz=Math.min(bz,p[1]);ex=Math.max(ex,p[0]);ez=Math.max(ez,p[1]);}
