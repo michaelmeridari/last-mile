@@ -33,7 +33,7 @@ document.getElementById('spdBtn').onclick=()=>spdShow(!SPD.on);
 renderer.debug.checkShaderErrors=/[?&]shaders/.test(location.search);
 const WARM={pend:[],px:renderer.getContext().getExtension('KHR_parallel_shader_compile'),seen:new Set(),it:null,q:[],n:0,sh:null,obj:null,sc:{isScene:true,background:null,environment:null,overrideMaterial:null,get fog(){return scene.fog;},
   traverseVisible(f){for(const l of[hemi,sun,hl]){let o=l;while(o&&o.visible)o=o.parent;if(!o)f(l);}},traverse(f){f(WARM.obj);}}};
-function*warmWalk(){const st=[scene];while(st.length){const o=st.pop();for(const c of o.children)st.push(c);const m=o.material;if(m)for(const q of Array.isArray(m)?m:[m]){const k=q.uuid+(o.isInstancedMesh?o.instanceColor?2:1:0);if(!WARM.seen.has(k)){WARM.seen.add(k);WARM.q.push([o,q]);}}yield;}}
+function*warmWalk(){const st=[scene];while(st.length){const o=st.pop();for(const c of o.children)st.push(c);if(o.isMesh&&LANDMAT.of.has(o.material))landMat(o);const m=o.material;if(m)for(const q of Array.isArray(m)?m:[m]){const k=q.uuid+(o.isInstancedMesh?o.instanceColor?2:1:0);if(!WARM.seen.has(k)){WARM.seen.add(k);WARM.q.push([o,q]);}}yield;}}
 function warmTick(){const lk=(hl.parent?1:0)+(GFX.q>=2?2:0);if(WARM.sh!==lk){WARM.sh=lk;WARM.seen.clear();WARM.q.length=0;WARM.it=null;}
   if(!WARM.it)WARM.it=warmWalk();for(let i=0;i<(started?160:1500);i++)if(WARM.it.next().done){WARM.it=null;break;}
   /* no more than a few at once. Handed all of them together, Windows can be so long getting to the one that's wanted that it thinks the graphics card has died, and turns it off and on again (a white screen with a sad face in the corner) */

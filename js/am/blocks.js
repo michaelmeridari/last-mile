@@ -33,6 +33,7 @@ vec3 shopfront(vec2 p,float WW,float sd,vec2 a,vec3 V,vec3 N){vec3 c;float k=flo
 /* ---- Aldbury's stone (js/am/aldhouses.js) ----
    14 sandstone: .0 a shopfront below, .1 .2 .3 a front door below (anywhere, last, first), .4 one face of a bay or a turret, .5 a gablet at the wall head (y from its foot),
    .6 a gable end, .7 a back, .85 a front with no door, .9 no windows. 15 slates, .5 striped awning. 16 concrete: .0 shops and ribbon windows, .4 ribbons, .5 the glazed corner, .9 blank */
+#ifdef F_VIC
 vec3 sand(vec3 c,vec2 p,vec2 a,float sd,float ro){float ch=mix(.36,.25,ro),row=floor(p.y/ch),k=h21(vec2(row+3.,sd*70.)),wd=mix(.86,.44,ro)*(.75+.6*k),u=p.x/wd+k*5.+.5*mod(row,2.);
   vec2 e=abs(fract(vec2(u,p.y/ch))-.5),s=a/vec2(wd,ch),j=vec2(.011/wd,.011/ch)*(1.+ro*.7);float f=smoothstep(.9,.2,max(s.x,s.y)),r=h21(vec2(floor(u),row)+sd*90.),r2=h21(vec2(floor(u)+7.,row)+sd*50.);
   c*=1.+(r-.5)*mix(.20,.30,ro)*f;c+=(r2-.5)*mix(.05,.06,ro)*f*vec3(1.,.1,-.8);
@@ -71,6 +72,8 @@ vec3 vicFace(vec3 c0,vec2 p,vec2 B,vec2 a,float sub,float sd,vec3 V,vec3 N,float
   vec3 keep=gE;vec3 pn=pane(V,N,id,back?.32:.44,q.y/3.);vec3 lit=gE-keep;vec2 g=q-wc;float cs=step(.36,h21(vec2(id,sd*50.)));float cur=cs*smoothstep(wh.x*.50,wh.x*.62,abs(g.x)+.10*wh.x*(g.y/wh.y));float bl=step(h21(vec2(id*3.,sd*20.)),.35)*step(wh.y*(.15+.7*h21(vec2(id,sd*8.))),g.y);
   cur=max(cur,bl);pn=mix(pn,vec3(.70,.64,.55)*(.42+.38*(1.-uNight)),cur*.75);lit*=1.-.4*cur;pn*=1.-.45*smoothstep(wh.y-.28,wh.y,g.y)*(1.-uNight);
   float mu=rc(q,wc,vec2(wh.x,.036),a);if(fract(sd*37.)<.65)mu=max(mu,rc(q,wc,vec2(.018,wh.y),a));gl*=1.-mu*.95;c=mix(c,pn,gl);gE=keep+lit*gl;return c;}
+#endif
+#ifdef F_BRUT
 vec3 brut(vec3 c,vec2 p,vec2 B,vec2 a,float sub,float sd,vec3 V,vec3 N){gT=1.;
   bool blank=sub>.875,cor=sub>.45&&sub<.6;
   if(sub<.05&&p.y<3.9){float un=max(1.,floor(B.x/7.2)),uw=B.x/un,ix=floor(p.x/uw);if(p.y<3.7)return shopfront(vec2(p.x-ix*uw,p.y),uw,fract(sd*3.1+ix*.377+.013),a,V,N);}
@@ -84,10 +87,14 @@ vec3 brut(vec3 c,vec2 p,vec2 B,vec2 a,float sub,float sd,vec3 V,vec3 N){gT=1.;
   c=mix(c,vec3(.10,.105,.11),rc(q,wc,vec2(bw,wh.y+.09),a)*ok);float w=rc(q,wc,wh,a)*ok;vec3 k=gE;vec3 pn=pane(V,N,floor(ix/2.)+fl*17.+sd*77.+g*3.+(cor?floor(vWP.x*.5+vWP.z*.37):0.),cor?.60:.34,.8);vec3 l=(gE-k)*vec3(1.,1.02,1.1)*(cor?.62:1.);
   float bl=step(h21(vec2(ix+fl*9.,sd*20.)),.5)*step(.9*h21(vec2(ix,fl+sd*8.)),(q.y-wc.y)/wh.y);if(!cor)pn=mix(pn,vec3(.62,.62,.58)*(.4+.4*(1.-uNight)),bl*.6);c=mix(c,pn,w);gE=k+l*w;
   if(cor)c=mix(c,vec3(.07,.07,.075),step(B.y-.55,p.y));return c;}
+#endif
 `;
 const FACADE_COLOR=`{gE=vec3(0.);float st=floor(vA.z+.01),sub=fract(vA.z+.005),sd=floor(vA.w*8192.+.5)/8192.;vec2 p=vA.xy,a=fwidth(p)*.75+1e-4,B=vB;vec3 c=diffuseColor.rgb;vec3 V=normalize(cameraPosition-vWP),N=normalize(cross(dFdx(vWP),dFdy(vWP))+vec3(1e-9));
   float grime=.84+.16*vn(p*vec2(.35,.5)+sd*40.)+.1*vn(p*vec2(3.,.8)+sd*9.);
-  if(st>0.5&&st<2.5){   /* 1 house, 2 terrace with a shop underneath */
+  vec2 sfP=p;float sfW=0.,sfS=0.;      /* a shopfront, to be put in once at the end: every place it's called from is another copy of it for the compiler */
+  if(st<.5){}
+#ifdef F_GEN
+  else if(st>0.5&&st<2.5){   /* 1 house, 2 terrace with a shop underneath */
     bool shop=st>1.5&&sub<.3;float g0=shop?3.7:0.,fh=st>1.5?3.05:2.65;
     c=(fract(sd*7.31)<.55||st>1.5&&fract(sd*7.31)<.7)?brick(c,p,a):c*(.95+.1*vn(p*9.));if(gBp==0.)phM(c,p,1,1.);c*=grime;
     if(p.y>g0){float bays=max(1.,floor(B.x/(st>1.5?2.3:3.1)+.01)),bw=B.x/bays,ix=floor(p.x/bw),fl=floor((p.y-g0)/fh);vec2 q=vec2(p.x-(ix+.5)*bw,p.y-g0-fl*fh);
@@ -103,10 +110,10 @@ const FACADE_COLOR=`{gE=vec3(0.);float st=floor(vA.z+.01),sub=fract(vA.z+.005),s
           pn=mix(pn,vec3(.62,.55,.48)*(.45+.4*(1.-uNight)),cur*.8);lit*=1.-.45*cur;
           float mu=max(rc(q,wc,vec2(.028,wh.y),a),rc(q,wc,vec2(wh.x,.028),a));w*=1.-mu*.95;c=mix(c,pn,w);gE=keep+lit*w;}}
       if(st>1.5&&fl>=0.)c=mix(c,vec3(.7,.68,.62)*grime,rc(vec2(0.,p.y),vec2(0.,g0),vec2(9.,.11),a));}
-    else if(shop){gBp=0.;c=shopfront(p,B.x,sd,a,V,N);}
+    else if(shop){gBp=0.;sfP=p;sfW=B.x;sfS=sd;}
   }
   else if(st<3.5&&st>2.5){   /* offices: concrete or stone with ribbon windows */
-    float gh=4.4;c*=grime*(.96+.08*vn(p*6.));phM(c,p,8,1.);if(p.y<gh&&sub<.3){float un=max(1.,floor(B.x/7.2)),uw=B.x/un,ix=floor(p.x/uw);if(p.y<3.7)c=shopfront(vec2(p.x-ix*uw,p.y),uw,fract(sd*3.1+ix*.377+.013),a,V,N);else c=mix(c,vec3(.72,.69,.62)*grime,.7);}
+    float gh=4.4;c*=grime*(.96+.08*vn(p*6.));phM(c,p,8,1.);if(p.y<gh&&sub<.3){float un=max(1.,floor(B.x/7.2)),uw=B.x/un,ix=floor(p.x/uw);if(p.y<3.7){sfP=vec2(p.x-ix*uw,p.y);sfW=uw;sfS=fract(sd*3.1+ix*.377+.013);}else c=mix(c,vec3(.72,.69,.62)*grime,.7);}
     else{float bw=1.55,fh=3.4,ix=floor(p.x/bw),fl=floor((p.y-gh)/fh);vec2 q=vec2(p.x-(ix+.5)*bw,p.y-gh-fl*fh);float top=step(p.y,B.y-.9)*step(.3,p.x)*step(p.x,B.x-.3)*step(1.,p.y);
       float w=rc(q,vec2(0.,1.75),vec2(.64,.92),a)*top;vec3 k=gE;vec3 pn=pane(V,N,floor(ix/3.)+fl*17.+sd*77.,.34,.8);vec3 l=(gE-k)*vec3(.95,1.05,1.25);gE=k+l*w;c=mix(c,pn,w);c*=1.-.18*rc(q,vec2(0.,.42),vec2(.78,.3),a)*top;}
   }
@@ -144,21 +151,38 @@ const FACADE_COLOR=`{gE=vec3(0.);float st=floor(vA.z+.01),sub=fract(vA.z+.005),s
   /* Grubenau (js/grubenau.js). 12: a small window in a frame of the colour it's given, half a curtain, a lamp behind it. 13: dark rubble, whatever its height */
   else if(st<12.5&&st>11.5){vec2 h=B*.5;float w=rc(p,h,h-.055,a);float mu=max(rc(p,h,vec2(.02,h.y),a),h.y>.7?max(rc(p,vec2(h.x,B.y*.33),vec2(h.x,.018),a),rc(p,vec2(h.x,B.y*.67),vec2(h.x,.018),a)):rc(p,h,vec2(h.x,.018),a));c*=grime;
     vec3 k=gE;vec3 pn=sd>.98?pane(V,N,3.,2.,p.y/B.y):pane(V,N,sd*977.+floor(vA.w*51.),.70,p.y/B.y);vec3 l=(gE-k)*vec3(1.15,.95,.66);if(sd<.97&&fract(sd*61.)<.6){float cu=smoothstep(h.x*.55,h.x*.62,abs(p.x-h.x));pn=mix(pn,vec3(.62,.52,.42)*(.4+.4*(1.-uNight)),cu*.75);l*=1.-.4*cu;}w*=1.-mu*.95;c=mix(c,pn,w);gE=k+l*w*1.2;}
+#endif
+#ifdef F_BRUT
   else if(st>15.5)c=brut(c,p,B,a,sub,sd,V,N);
+#endif
   else if(st>14.5){if(sub>.3)c=mix(c,vec3(.90,.87,.78),step(.5,fract(p.x/.9)))*(.9+.1*vn(p*4.));   /* awnings; slates */
     else{vec2 q=vec2(p.x/.27,p.y/.20);q.x+=.5*mod(floor(q.y),2.);float f=smoothstep(.8,.15,max(a.x/.27,a.y/.20)),r=h21(floor(q)+sd*70.);c*=.80+.22*vn(p*vec2(.5,.35)+sd*30.)+f*((r-.5)*.30-.34*smoothstep(.22,.0,fract(q.y))-.16*smoothstep(.45,.5,abs(fract(q.x)-.5)));c+=f*(h21(floor(q)+5.)-.5)*vec3(.03,.0,.05);
       c=mix(c,vec3(.25,.29,.17),smoothstep(.66,.9,vn(p*.9+sd*11.))*.35);c=mix(c,uSky*.55,uRain*.22);}}
+#ifdef F_VIC
   else if(st>13.5)c=vicFace(c,p,B,a,sub,sd,V,N,grime);
+#endif
   else if(st>12.5){vec2 q=vec2(p.x/.62,p.y/.31);q.x+=.5*mod(floor(q.y),2.)+h21(vec2(floor(q.y),sd*9.))*.35;float f=smoothstep(.8,.15,max(a.x/.62,a.y/.31));vec2 e=abs(fract(q)-.5);float r=h21(floor(q)+3.);c*=mix(1.,.72+.56*r,f)*(.86+.22*vn(p*3.1+sd*17.))*(.84+.26*vn(p*.42+sd*5.));c*=1.-.38*f*max(smoothstep(.45,.49,e.x),smoothstep(.40,.48,e.y));
     /* damp near the ground */c*=.80+.20*smoothstep(0.,1.1,p.y);}
+#ifdef F_GEN
+  if(sfW>0.)c=shopfront(sfP,sfW,sfS,a,V,N);
+#endif
   /* street light washing up the lowest few metres after dark */
   if(st<5.5||st>6.5&&st<7.5||st>9.5&&!(st>13.5&&(sub>.45&&sub<.55&&st<14.5||st>14.5&&st<15.5&&sub<.3)))gE+=c*vec3(1.,.74,.44)*uNight*.34*smoothstep(7.5,1.,p.y);
   diffuseColor.rgb=c*(1.-uRain*.16);}`;
-function facadeMat(far){return worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'facade'+(far?'F':''),uniforms:{uNames:{value:fasciaT},uSky:skyU.hor},
+/* two and a half kilometres off and more: the colour of it, and a grid of windows for the eye to make a town out of */
+const FACADE_FAR=`{gE=vec3(0.);float st=floor(vA.z+.01),sub=fract(vA.z+.005),sd=floor(vA.w*8192.+.5)/8192.;vec2 p=vA.xy,a=fwidth(p)*.75+1e-4,B=vB;vec3 c=diffuseColor.rgb*(.90+.10*vn(p*.4+sd*40.));
+  if(sub<.85&&!(st>5.5&&st<8.5||st>14.5&&st<15.5||st>10.5&&st<13.5)&&p.y<B.y-.3){vec2 g=st>2.5&&st<4.5?vec2(1.6,3.5):vec2(2.7,3.1),q=fract(p/g)-.5,h=st>2.5&&st<4.5?vec2(.42,.30):vec2(.20,.28),e=a/g,m=smoothstep(h+e,h-e,abs(q));float w=mix(m.x*m.y,4.*h.x*h.y,smoothstep(.25,1.,max(e.x,e.y)));
+    vec3 gl=mix(vec3(.10,.13,.16),uSky*.8,.45)*(1.-.55*uNight);c=mix(c,gl,w*.85);gE=vec3(1.,.78,.48)*uNight*w*mix(step(h21(floor(p/g)+sd*99.),.42)*.75,.30,smoothstep(.25,1.,max(e.x,e.y)));}
+  gE+=c*vec3(1.,.74,.44)*uNight*.34*smoothstep(7.5,1.,p.y)*(st>5.5&&st<6.5?0.:1.);diffuseColor.rgb=c*(1.-uRain*.16);}`;
+function facadeMat(far,defs){return worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'facade'+(far?'F':''),defs,uniforms:{uNames:{value:fasciaT},uSky:skyU.hor},
   vert:'attribute vec4 fA;attribute vec2 fB;'+(far?'attribute vec2 fC;':'')+'varying vec4 vA;varying vec2 vB;',
   vertMain:'vA=fA;vB=fB;'+(far?'if(distance(fC,cameraPosition.xz)<2590.)transformed=vec3(0.,-9999.,0.);':''),
-  photo:'own',frag:FACADE_FRAG,color:FACADE_COLOR,emissive:'totalEmissiveRadiance+=gE;',thaw:true,beam:!far});}
-const blockMat=facadeMat(false),blockFarMat=facadeMat(true);
+  photo:'own',frag:far?'varying vec4 vA;varying vec2 vB;uniform vec3 uSky;vec3 gE;':FACADE_FRAG,color:far?FACADE_FAR:FACADE_COLOR,emissive:'totalEmissiveRadiance+=gE;',thaw:true,beam:!far});}
+/* Three shaders and not one, each with only the kinds it has walls of (it took Windows twice as long as all of them put together): the ordinary ones, Aldbury's stone and Aldbury's concrete.
+   A mesh is made with blockMat, and gets the right one on its way into the scene, from the numbers on its corners (LANDMAT, js/am/terrain.js) */
+const blockMat=facadeMat(false,'#define F_GEN\n'),blockFarMat=facadeMat(true,'#define F_GEN\n');
+for(const[m,far]of[[blockMat,false],[blockFarMat,true]]){const M=new Map([['#define F_GEN\n',m]]);LANDMAT.of.set(m,o=>{if(far||o.userData.facd)return m;const A=o.geometry.attributes.fA;if(!A)return m;o.userData.facd=true;let g=false,v=false,b=false;for(let i=0;i<A.count;i++){const s=A.getZ(i)+.01;if(s<12.5)g=true;else if(s>=16)b=true;else if(s>=14&&s<15)v=true;}
+  const d=(b?'#define F_BRUT\n':'')+(g||!b&&!v?'#define F_GEN\n':'')+(v?'#define F_VIC\n':'');let q=M.get(d);if(!q)M.set(d,q=facadeMat(far,d));return q;});}
 
 /* ---- shapes ---- */
 const WALLS={house:[0x9c5a42,0xa8674a,0x8d5040,0xb27a58,0xd9cfb8,0xe2dccb,0xc9bfa4,0xb8ab90],terrace:[0x97543e,0x8a4a3a,0xa5694c,0xb98560,0xcabda0,0xd8c9a6,0xa9c0c4,0xd7b0a0,0xc4c9a8,0xe3dcc8],office:[0xb9b2a4,0xa39c90,0xc6bfae,0x8f8d8a,0xa8836a],glass:[0x5f8296,0x4f6f7c,0x6f8a86,0x7b8794],shed:[0x9aa5ad,0x7f8d96,0xb6b5ab,0x6f8a80,0x8c7f78],roof:[0x7a4a38,0x8a5540,0x5a5a60,0x4d5058,0x6a4a40]};

@@ -89,7 +89,7 @@ function seeSize(o){let ok=true;o.updateMatrixWorld();_seB.makeEmpty();_seM.copy
   if(!ok||_seB.isEmpty())return 0;const a=_seB.min,b=_seB.max;return Math.hypot(Math.max(-a.x,b.x),Math.max(-a.y,b.y),Math.max(-a.z,b.z))*Math.max(o.scale.x,o.scale.y,o.scale.z)*1.15+2;}
 function nearKids(all,k,rear){const L=SEE.kids;L.length=0;SEE.n++;let left=6;for(let i=0;i<all.length;i++){const o=all[i];if(!o.visible){if(!((o.id+SEE.n)&3))L.push(o);continue;}
     if(rear&&o.userData.flora)continue;   /* what's in the mirror is the ring */
-    if(!o.frustumCulled&&(o.material===farMat||o.material===farD&&o.renderOrder>-59)){/* a country's far hills: big, but they do have an edge */o.geometry.computeBoundingSphere();o.frustumCulled=true;}
+    if(!o.frustumCulled&&(o.material===farMat||o.material.userData.far||o.material===farD&&o.renderOrder>-59)){/* a country's far hills: big, but they do have an edge */o.geometry.computeBoundingSphere();o.frustumCulled=true;}
     if(rear&&o.userData.norear)continue;
     if(o.isGroup&&o.children.length){const x=o.position.x-SEE.x,z=o.position.z-SEE.z,d2=x*x+z*z;if(d2>25e4&&(o.position.x||o.position.z)){let c=o._see;if(!c||SEE.n>c.n&&left>0&&c.kids!==o.children.length||SEE.n>c.n+600&&left>0){left--;c=o._see={r:seeSize(o),n:SEE.n+30+i%30,kids:o.children.length};}if(c.r&&c.r*c.r<d2*k*k)continue;}}
     L.push(o);}SEE.out=all.length-L.length;return L;}

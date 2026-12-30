@@ -7,7 +7,7 @@
 
 /* ================= the surface ================= */
 /* aK: 1 on the track, below 0 trodden yard; then metres across; then lamplight */
-const slSnowMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}),{photo:'phM(diffuseColor.rgb,vPH.xz,1,.5);',key:'sledtrk',uniforms:{...BORE},vert:'attribute vec3 aK;varying vec3 vK,vNW;',vertMain:'vK=aK;vNW=normal;',frag:ALPINE+'varying vec3 vK;',
+const slSnowMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}),{photo:'phM(diffuseColor.rgb,vPH.xz,1,.5);',key:'sledtrk',defs:'#define L_NV\n#define L_NOCLIFF\n',uniforms:{...BORE},vert:'attribute vec3 aK;varying vec3 vK,vNW;',vertMain:'vK=aK;vNW=normal;',frag:ALPINE+'varying vec3 vK;',
   color:`{vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w)));vec3 c=alpine(w,vWP.y,normalize(vNW),0.,0.,px);float n=vn(w*.35),m=vn(w*2.1),f=smoothstep(.14,.02,px);
    vec3 s=mix(vec3(.500,.548,.640),vec3(.575,.615,.680),n*.6+.4*vn(w*.05));
    /* runners polish two grooves, a sled either side of the middle, and paws rough up what's between */

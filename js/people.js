@@ -2,7 +2,7 @@
    Who's about, where, and doing what. Their bodies, clothes and faces are in folk.js, and the paint for those in folkpaint.js.
    A few body types, stamped out many times. Each vertex knows which limb it belongs to and the
    shader bends the limbs, so a street full of walkers is a handful of draw calls.
-   iMisc = skin tone, walk phase, stride (0 standing), pose (0 arms by the sides, 1 looking at a phone, 1.3 holding an
+   iMisc = skin tone, walk phase, stride (0 standing), pose (0 arms by the sides, 1 looking at a phone (or for half of them .7, a book: putPerson decides), .1 hands folded, 1.3 holding an
    umbrella, 2 waving, 6 to 9 a party (see pose), 3 hands at a counter, .3 one hand held still (a dog's lead), 4 an officer talking, 5 mopping, 10 sitting, 10.3 sitting with hands in the lap, 11 sitting with a phone)
    iVar  = hair shape, hat, a sum of extras (see variety), build
    aP    = limb (0 trunk, 1 and 3 arms, 5 and 7 legs, 9 head), colour (see tone), and which choice of hair, hat or extra it belongs to */
@@ -21,7 +21,7 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
   else if(l>3.5)p.x+=sin(uTime*9.+f)*.10*max(p.y-.4,0.)*4.;
 #else
   /* whatever this person hasn't got folds away to nothing */
-  float o=aP.z;if(o>.5){bool on=o<9.5?abs(iVar.x-o)<.55:o<10.5?iVar.x>.5:o<19.5?abs(iVar.y-o+10.)<.5:o<39.5?bit(o-20.)>.5:abs(po-1.)<.1;if(abs(o-25.)<.1&&(sit>.5||po>1.6))on=false;if(!on){p=vec3(0.,1.2,0.);return;}}
+  float o=aP.z;if(o>.5){bool on=o<9.5?abs(iVar.x-o)<.55:o<10.5?iVar.x>.5:o<19.5?abs(iVar.y-o+10.)<.5:o<39.5?bit(o-20.)>.5:o<40.5?abs(po-1.)<.1:abs(po-.7)<.05;if(abs(o-25.)<.1&&(sit>.5||po>1.6))on=false;if(!on){p=vec3(0.,1.2,0.);return;}}
   float w=sin(f),c=cos(f),I=1.-min(A,1.),y0=p.y,b=iVar.w,old=bit(6.);
   float br=sin(uTime*1.3+f)*I,ws=clamp(2.6*sin(uTime*.33+f*1.7),-1.,1.)*I*(1.-sit);   /* breathing; weight on one leg, then the other */
   if(l<8.5){p.xz*=mix(b,1.,l<4.5?smoothstep(1.40,1.47,y0):0.);if(l<.5&&p.z<0.)p.z-=max(0.,b-1.)*.42*smoothstep(.92,1.04,y0)*smoothstep(1.32,1.14,y0);}
@@ -30,7 +30,9 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
   if(l>.5&&l<4.5||l<.5&&aW.x>.001){float sd=l<.5?(p.x<0.?-1.:1.):l<2.5?-1.:1.,e=l<.5?0.:smoothstep(1.18,1.08,y0),fw=-sd*w*A;
     float sh=.03+fw*.38+br*.012-old*.10,el=.27+.10*A+.17*max(fw,0.),in_=.18,ou=-.030+.06*A+iBod.x*.13+max(0.,iBod.z)*.035,ez=0.;
     if(sit>.5){sh=.62;el=.85;in_=.35;if(po>.2&&po<.5){sh=.50;el=.72;in_=.62;}
-      if(po>.5&&po<1.2){if(sd>0.){sh=.72;el=1.52;in_=.45;}else{sh=.50;el=.72;in_=.55;}}if(po>1.2){sh=1.22;el=.22;in_=0.;if(po<1.8&&sd<0.){sh=2.7;el=.3+.3*sin(uTime*9.);}}}
+      if(po>.6&&po<.8){sh=.46;el=1.46;in_=.42;}else if(po>.5&&po<1.2){if(sd>0.){sh=.72;el=1.52;in_=.45;}else{sh=.50;el=.72;in_=.55;}}if(po>1.2){sh=1.22;el=.22;in_=0.;if(po<1.8&&sd<0.){sh=2.7;el=.3+.3*sin(uTime*9.);}}}
+    else if(po>.05&&po<.15){sh=.20;el=.72;in_=1.12-.10*max(sd,0.);}   /* hands folded in front, waiting for nothing in particular */
+    else if(po>.6&&po<.8){sh=.33+.02*sin(uTime*.5+f);el=1.55;in_=.42;}   /* a book, in both of them */
     else if(po>.2&&po<.5&&sd>0.){sh=.18+fw*.05;el=.35;in_=.12;}   /* a hand with a lead in it doesn't swing */
     else if(po>.5&&po<1.2&&sd>0.){sh=.36;el=1.72;in_=.55;}
     else if(po>1.2&&po<1.5&&sd>0.){sh=.30;el=1.62;in_=.22;}
@@ -45,7 +47,7 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
     else if(po>2.5){float g=sin(uTime*.7+f*2.+sd*.8);sh=.34+.07*g;el=.98+.10*sin(uTime*1.1+f+sd);in_=.50+.08*g;ou=.10;}
     if(abs(o-25.)<.1)rx(p,n,vec3(0.,.80,0.),-(el+sh)*.85);   /* a bag hangs straight down, whatever the arm's doing */
     /* a hand holding a phone is palm up, with the phone lying in it */
-    if(sd>0.&&po>.5&&po<1.2&&o<39.5)ry(p,n,vec3(.214,0.,0.),-1.5708*smoothstep(.94,.895,y0));
+    if((sd>0.||po<.8)&&po>.5&&po<1.2&&o<39.5)ry(p,n,vec3(sd*.214,0.,0.),-1.5708*sd*smoothstep(.94,.895,y0));
     /* waving: the forearm turns over, so it's the palm you see and not the edge of the hand */
     if((sit<.5&&sd>0.&&po>1.5&&po<2.5||sit>.5&&sd<0.&&po>1.2&&po<1.8)&&o<39.5)ry(p,n,vec3(sd*.214,0.,0.),-1.5708*(1.-smoothstep(.89,1.09,y0)));
     if(e>0.){vec3 E=vec3(sd*(.206*b+SX),1.13,0.);rx(p,n,E,el*e);rz(p,n,E,sd*ez*e);ry(p,n,E,sd*in_*e);}
@@ -205,6 +207,9 @@ function folkBits(kind){
   const b=new Body(),hood=kind==='hood',cop=kind==='police',fem=kind==='coat',staff=false,T=fem?T_COAT:cop?T_COP:T_MAN,on=(x,y,o,bk)=>pkOn(T,x,y,o,bk);
   /* the phone in their right hand, shown only when they're looking at it */
   b.s(3,5,40);pkBox(b,.168,.735,-.043,.236,.880,-.034,5);b.s(3,12,40);b.tone(12);b.quad([.231,.742,-.0438],[.173,.742,-.0438],[.173,.873,-.0438],[.231,.873,-.0438],0);
+  /* or a book, open in front of them, which goes with the body and not with either hand (pose .7) */
+  {const X=.098,sp=[1.205,-.300],at=(x,v,o)=>{/* v: up the page, o: off it */const t=.62,e=.016*(1-Math.pow(1-Math.min(1,Math.abs(x)/X*3),2));return[x,sp[0]+v*Math.sin(t)+(o+e)*Math.cos(t),sp[1]-v*Math.cos(t)+(o+e)*Math.sin(t)];};
+   for(const s of[-1,1])for(const[t,o,g]of[[11,-.004,1],[22,.006,.93]]){b.s(0,t,41);b.tone(t);const E=[0,.33,1].map(k=>s*X*k*g);for(let i=1;i<3;i++){const a=E[i-1],c=E[i],Q=[at(a,-.068*g,o),at(c,-.068*g,o),at(c,.068*g,o),at(a,.068*g,o)];b.quad(...(s>0?Q:Q.slice().reverse()),0);if(t===11)b.quad(...(s>0?Q.slice().reverse():Q),0);}}}
   if(fem){b.s(0,11,27);pkSheet(b,[[1.425,.088,.072,.084],[1.445,.104,.088,.094],[1.478,.098,.086,.090],[1.500,.078,.070,.076]].map(([y,w,f,k])=>pkRing(16,y,w,f,k,0,.004,undefined,-.06)),11);pkPatch(b,(u,v)=>on(.034+u*.024,lerp(1.16,1.44,v),.020),2,3,11);
     b.s(1,11,25);{const x=-.222;pkBox(b,x-.040,.42,-.135,x+.040,.68,.135,11);for(const q of[-1,1])for(const z of[-.055,.055])pkTube(b,[x+q*.036,.68,z],[x+q*.004,.800,z*.3],.0055,.0055,3,5);}}
   if(hood){b.s(0,11,25);pkSheet(b,[[.985,.02,.02],[.985,.115,.052],[1.10,.135,.066],[1.28,.130,.064],[1.40,.095,.046],[1.425,.02,.01]].map(([y,w,d],i)=>pkRing(12,y,w,d,d,0,.172,.7)),11);pkPatch(b,(u,v)=>[u*.092,lerp(1.02,1.17,v),.240+.004*(1-u*u)],2,2,7,{flip:true});for(const s of[-1,1]){pkPatch(b,(u,v)=>on(s*lerp(.128,.108,v)+u*.017,lerp(1.02,1.40,v),.009),1,5,5);b.s(0,5,25);pkSheet(b,[[-.118,-.030],[-.100,.012],[-.045,.040],[.03,.044],[.09,.018],[.13,-.022]].map(([z,h])=>[-1,1].map(u=>[s*(.128-Math.abs(z)*.12)+u*.017,1.420+h,z])).map((r,i)=>s?r:r),5,{open:true,flip:false});b.s(0,11,25);}}
@@ -268,7 +273,9 @@ function crowd(geo,mat,n){const g=new THREE.BufferGeometry();for(const k in geo.
   for(const[k,s]of[['iTop',3],['iLeg',3],['iHair',3],['iMisc',4],['iVar',4]])g.setAttribute(k,new THREE.InstancedBufferAttribute(new Float32Array(n*s),s));
   const m=new THREE.InstancedMesh(g,mat,n);m.frustumCulled=false;m.count=0;if(geo.folk)folkCrowd(m,geo.folk);return m;}
 const _pm4=new THREE.Matrix4(),_pq=new THREE.Quaternion(),_pv=new THREE.Vector3(),_ps=new THREE.Vector3(),_pY=new THREE.Vector3(0,1,0);
-function putPerson(m,i,p,x,y,z,yaw,stride,pose){if(!m)return;_pm4.compose(_pv.set(x,y,z),_pq.setFromAxisAngle(_pY,yaw),_ps.setScalar(p.size*(p.kind?(p.va||(p.va=variety(p))).s:1)));m.setMatrixAt(i,_pm4);const a=m.geometry.attributes,W_=m.who||(m.who=[]),q=W_[i]||(W_[i]={});
+/* half of whoever would be looking at a phone has a book instead, and always the same half */
+const bookish=p=>p.bk===undefined?(p.bk=Math.random()<.5):p.bk;
+function putPerson(m,i,p,x,y,z,yaw,stride,pose){if(!m)return;if((pose===1||pose===11)&&bookish(p))pose-=.3;_pm4.compose(_pv.set(x,y,z),_pq.setFromAxisAngle(_pY,yaw),_ps.setScalar(p.size*(p.kind?(p.va||(p.va=variety(p))).s:1)));m.setMatrixAt(i,_pm4);const a=m.geometry.attributes,W_=m.who||(m.who=[]),q=W_[i]||(W_[i]={});
   /* their shape and colours only go over when it's somebody new in this place, or they've changed */
   if(m.folk)m.folk.rev++;if(q.p!==p||q.t!==p.top||q.l!==p.leg||q.h!==p.hair||q.v!==p.va){q.p=p;q.t=p.top;q.l=p.leg;q.h=p.hair;q.v=p.va;if(m.folk)folkDress(q,p,m.folk.kind);if(p.kind)a.iVar.setXYZW(i,p.va.x,p.va.y,p.va.z,p.va.w);
     _pc.set(p.top);a.iTop.setXYZ(i,_pc.r,_pc.g,_pc.b);_pc.set(p.leg);a.iLeg.setXYZ(i,_pc.r,_pc.g,_pc.b);_pc.set(p.hair);a.iHair.setXYZ(i,_pc.r,_pc.g,_pc.b);a.iVar.needsUpdate=a.iTop.needsUpdate=a.iLeg.needsUpdate=a.iHair.needsUpdate=true;}

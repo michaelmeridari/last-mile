@@ -41,7 +41,7 @@ function updateSit(dt,live){SITS.t-=dt;if(P.foot&&SITS.t<=0){SITS.t=.5;findSeats
   /* looking right round, you'd be looking down your own collar: as on the rides */if(MYSELF){const w=MYSELF.walk,q=CINE.sit,o=!!q&&!q.lie&&Math.cos(FT.yaw-q.yaw)<-.13;if(o||SITS.hid){w.torso.visible=!o;SITS.hid=o;}}
   const s=CINE.sit;if(!s||!s.chair)return;s.t+=dt;
   if(!P.foot||Math.hypot(FT.x-s.x,FT.z-s.z)>.3){CINE.sit=null;return;}   /* taken somewhere else, or on the bike */
-  if(live&&s.t>.3&&!LT.on&&!(phoneOpen&&snek.on)&&['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k])){sitUp();return;}
+  if(live&&s.t>.3&&!s.swing&&!LT.on&&!(phoneOpen&&snek.on)&&['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].some(k=>keys[k])){sitUp();return;}
   if(s.lie){const L=LIES[s.lie],b=L.back;rig.position.set(s.x+Math.sin(s.yaw)*b,s.y+L.eye,s.z+Math.cos(s.yaw)*b);}else rig.position.set(s.x-Math.sin(s.yaw)*.10,s.y+1.17,s.z-Math.cos(s.yaw)*.10);}
 /* lying back: hips, how far you lean, where your heels go (height, how far in front) and your hands, and where your eyes end up */
 const LIES={lounge:{hip:.47,lean:-.62,heel:[.47,-.80],hand:[.50,-.10],eye:.97,back:.30},bath:{hip:.32,lean:-.40,heel:[.24,-.80],hand:[.60,-.16,.24],eye:.88,back:.18}};

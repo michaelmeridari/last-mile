@@ -34,9 +34,10 @@ const PHKIND={1:'vec3 g=phG3(p,2.56,dx,dy);v=g.g*.20*m;h=g.g*.0011*f;if(f>0.){fl
   12:'vec3 g=phG4(p,2.56,dx,dy);v=g.g*.55*m;h=g.g*.012*f;'};
 /* every shader gets the kinds it uses and no others, each as a thing of its own. One that could do the lot, asked for by number, was put into the shader again at every place it was
    used, fourteen kinds and all, and Windows (which turns GLSL into something else first) could be so long about it that it took the graphics card away */
+/* No bare 'return;' in any of this: one inside a function that's used within an if within an if makes Windows' shader compiler fall over, and the whole picture with it (30 December 2026) */
 const phLean=f=>{if(!f.includes('//PHM'))return f;const i=f.indexOf('//PHA'),j=f.indexOf('//PHZ');if(!/phAuto\(/.test(f.slice(0,i)+f.slice(j)))f=f.slice(0,i)+f.slice(j);const U=new Set();
   let o='',a=0;for(let q;(q=f.indexOf('phM(',a))>=0;){let d=0,n=0,b=q+4,c0=-1,c1=-1;for(;b<f.length;b++){const c=f[b];if(c==='(')d++;else if(c===')'){if(!d)break;d--;}else if(c===','&&!d){n++;if(n===2)c0=b;else if(n===3)c1=b;}}const k=f.slice(c0+1,c1).trim();if(!PHKIND[k])throw new Error('photo: a kind has to be a plain number: '+f.slice(q,b+1));U.add(k);o+=f.slice(a,q)+'phM'+k+'('+f.slice(q+4,c0);a=c1;}f=o+f.slice(a);
-  return f.replace('//PHM',[...U].map(k=>`void phM${k}(inout vec3 c,vec2 p,float A){vec2 dx=dFdx(p),dy=dFdy(p);float l=max(length(dx),length(dy)),f=smoothstep(.045,.004,l),m=smoothstep(.22,.02,l),v=0.,h=0.;if(m<=0.||uPhK<.01||A<=0.)return;${PHKIND[k]}c*=max(.0,1.+uPhK*A*v);gBp+=A*h;}\n`).join(''));};
+  return f.replace('//PHM',[...U].map(k=>`void phM${k}(inout vec3 c,vec2 p,float A){vec2 dx=dFdx(p),dy=dFdy(p);float l=max(length(dx),length(dy)),f=smoothstep(.045,.004,l),m=smoothstep(.22,.02,l),v=0.,h=0.;if(m>0.&&uPhK>.01&&A>0.){${PHKIND[k]}c*=max(.0,1.+uPhK*A*v);gBp+=A*h;}}\n`).join(''));};
 const PHOTO_GL=`#define PHGL
 uniform sampler2D uPh,uPh2,uPh3,uPh4,uPh5;uniform float uPhK;
 #ifndef PHBARE
@@ -60,11 +61,11 @@ vec2 phP(){vec3 n=phN();return n.y>max(n.x,n.z)?vPH.xz:n.x>n.z?vPH.zy:vPH.xy;}
 vec2 phW(){vec3 n=phN();float k=vPL;if(n.y>max(n.x,n.z)){if(k<.935||k>.985)return vPH.zx;float a=floor((k-.94)/.04*32.+.5)/32.*3.14159265;return vec2(cos(a)*vPH.x-sin(a)*vPH.z,sin(a)*vPH.x+cos(a)*vPH.z);}
   vec2 p=n.x>n.z?vPH.zy:vPH.xy;return k>.91&&k<.985?p.yx:p;}
 //PHA
-void phAuto(inout vec3 c){if(uPhK<.01)return;float M=max(c.r,max(c.g,c.b)),m=min(c.r,min(c.g,c.b)),s=(M-m)/(M+.001);
+void phAuto(inout vec3 c){if(uPhK>.01){float M=max(c.r,max(c.g,c.b)),m=min(c.r,min(c.g,c.b)),s=(M-m)/(M+.001);
   float wd=smoothstep(.04,.14,(c.r-c.g)/(M+.001))*smoothstep(.06,.20,(c.g-c.b)/(M+.001))*smoothstep(.93,.80,c.r)*smoothstep(.09,.15,c.r)*smoothstep(.86,.72,s);
   if(wd>.02)phM(c,phW(),2,wd);
   float gr=(1.-wd)*smoothstep(.24,.12,s);if(gr>.02){vec2 q=phP();if(M>.72)phM(c,q,1,gr*.85);else phM(c,q,8,gr*(M<.2?.35:.85));}
-  float ot=(1.-wd)*(1.-gr)*.5;if(ot>.02)phM(c,phP(),1,ot);}
+  float ot=(1.-wd)*(1.-gr)*.5;if(ot>.02)phM(c,phP(),1,ot);}}
 //PHZ
 #endif
 `;
