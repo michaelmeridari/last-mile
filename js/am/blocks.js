@@ -16,7 +16,7 @@ vec3 brick(vec3 c,vec2 p,vec2 a){vec2 q=vec2(p.x/.225,p.y/.075);q.x+=.5*mod(floo
 /* a pane: sky reflection by day, a warm room at night if someone's in */
 vec3 pane(vec3 V,vec3 N,float id,float on,float hgt){float fr=pow(1.-abs(dot(V,N)),2.);vec3 g=mix(vec3(.10,.13,.16),uSky*.8,.22+.6*fr);
   float r=h21(vec2(id*13.7,id*3.1+7.));if(r<on){vec3 w=r<on*.12?vec3(.55,.75,1.):mix(vec3(1.,.72,.38),vec3(1.,.86,.62),fract(r*57.));gE+=w*uNight*(.50+.60*fract(r*131.))*(.75+.25*hgt);g*=1.-.4*uNight;}return g*(1.-.55*uNight);}
-vec3 shopfront(vec2 p,float WW,float sd,vec2 a,vec3 V,vec3 N){vec3 c;float k=floor(sd*31.99);vec3 sc=mix(vec3(.13,.15,.16),hue(fract(sd*5.7))*.42+.05,.8);if(fract(sd*3.3)<.25)sc=vec3(.80,.77,.68);if(gT>0.&&fract(sd*3.3)>=.25){float h=fract(sd*5.7);sc=h<.17?vec3(.07,.19,.14):h<.32?vec3(.08,.14,.27):h<.46?vec3(.33,.07,.08):h<.58?vec3(.09,.09,.10):h<.70?vec3(.13,.29,.31):h<.80?vec3(.36,.24,.10):h<.90?vec3(.34,.41,.44):vec3(.24,.16,.24);}
+vec3 shopfront(vec2 p,float WW,float sd,vec2 a,vec3 V,vec3 N){vec3 c;float k=floor(sd*31.99);vec3 sc=mix(vec3(.13,.15,.16),hue(fract(sd*5.7))*.42+.05,.8);if(fract(sd*3.3)<.25)sc=vec3(.68,.65,.57);if(gT>0.&&fract(sd*3.3)>=.25){float h=fract(sd*5.7);sc=h<.17?vec3(.07,.19,.14):h<.32?vec3(.08,.14,.27):h<.46?vec3(.33,.07,.08):h<.58?vec3(.09,.09,.10):h<.70?vec3(.13,.29,.31):h<.80?vec3(.36,.24,.10):h<.90?vec3(.34,.41,.44):vec3(.24,.16,.24);}
       c=sc;float edge=min(p.x,WW-p.x);float dl=fract(sd*11.)<.5?1.:-1.;float dx=dl>0.?WW-1.15:1.15;
       float gl=rc(p,vec2(WW*.5-dl*.62,1.62),vec2(WW*.5-1.12,1.05),a),dr=rc(p,vec2(dx,1.32),vec2(.46,1.26),a);
       vec3 keep=gE;vec3 room=mix(vec3(1.,.80,.52),vec3(.93,.95,.98),step(.7,fract(sd*41.)));
