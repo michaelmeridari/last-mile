@@ -22,7 +22,11 @@ Michael and Rose find these in the first five minutes. Find them first. Look at 
 - No holes in a hillside: look at mountains against the sky, at dusk, from the road.
 - Nothing slides with you: stand still and turn, then ride a circle, and watch mist, cloud and water.
 
+- The machine can find most of this first (tools/check, how to run each is at its top): `seams.cjs` holes between squares of ground, in every country; `steps.cjs` jumps in Yunhai's ground; and `look.js`, in the running game: `CHK.skyRound()` sky through a hillside,
+  `CHK.ground(x,z,R)` and `CHK.grass()` ground, grass and trees that don't meet, `await CHK.roads(['Y5'],300)` all of those along a road. Then look anyway.
+
 ## Signs
+- `await CHK.signs('yunhai',.8)` (look.js) rides past every sign in a country and says which you can't see from your lane.
 - Read every new sign from the saddle at the speed limit, from where a rider would need it. Nothing in front of it.
 
 ## Bikes and riders

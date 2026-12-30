@@ -190,8 +190,8 @@ const TILE=500;
 const ROCKT={value:new THREE.DataTexture(new Uint8Array([155,128,128,30]),1,1,THREE.RGBAFormat)};ROCKT.value.needsUpdate=true;
 const PADT={value:ROCKT.value};      /* which paddies are there: YUPD.T */
 const GLSL_CLIFF=`uniform sampler2D uRk,uPd;vec3 gBmp=vec3(0.);
-vec4 cliff(vec2 w,float y,vec3 N,float a,float b){w-=vec2(67000.,-42000.);vec3 B=abs(N);float k=smoothstep(-.12,.12,B.x-B.z),Y=y+(a-.5)*26.+(b-.5)*3.;vec2 p=vec2(w.x,Y),q=vec2(w.y,Y);
-  vec4 t1=mix(texture2D(uRk,p*.0052),texture2D(uRk,q*.0052+.37),k),t2=mix(texture2D(uRk,p*.033),texture2D(uRk,q*.033+.37),k),t3=mix(texture2D(uRk,p*.21),texture2D(uRk,q*.21+.37),k);
+vec4 cliff(vec2 w,float y,vec3 N,float a,float b,float px){w-=vec2(67000.,-42000.);vec3 B=abs(N);float k=smoothstep(-.12,.12,B.x-B.z),Y=y+(a-.5)*26.+(b-.5)*3.;vec2 p=vec2(w.x,Y),q=vec2(w.y,Y);
+  vec4 t1=mix(texture2D(uRk,p*.0052),texture2D(uRk,q*.0052+.37),k),t2=mix(texture2D(uRk,p*.033),texture2D(uRk,q*.033+.37),k),t3=vec4(.606,.5,.5,.14);/* the smallest size is only looked up where it's to be seen */if(px<1.2)t3=mix(mix(texture2D(uRk,p*.21),texture2D(uRk,q*.21+.37),k),t3,smoothstep(.6,1.2,px));
   float u=mix(w.x,w.y,k),l=t1.r*.44+t2.r*.36+t3.r*.20,bd=vn(vec2(Y*.017,3.));vec3 r=mix(vec3(.235,.235,.235),vec3(.80,.77,.71),smoothstep(.28,.86,l))*mix(vec3(.93,.965,1.),vec3(1.05,1.,.91),bd);
   /* where water's run down it, and iron */r*=1.-.30*smoothstep(.55,.85,vn(vec2(u*.11,Y*.013)+7.))*smoothstep(.75,.45,t2.r);r=mix(r,r*vec3(1.12,.95,.78),smoothstep(.56,.84,vn(vec2(u,Y)*vec2(.021,.034)+5.))*.75);
   vec2 g=(t1.gb-.5)*1.5+(t2.gb-.5)*1.4+(t3.gb-.5)*.8;gBmp=-(mix(vec3(1.,0.,0.),vec3(0.,0.,1.),k)*g.x+vec3(0.,g.y,0.));
@@ -267,7 +267,7 @@ vec3 alta(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.
   return c;}
 /* Yunhai's far north (js/am/yupark.js): woods turning gold and red on every slope that'll hold one (painted, and all the more where the trees themselves are too far off to
    be drawn), pale rock where it's too steep for them, and snow on the tops, with the rock coming through it */
-vec3 yupk(vec3 c,vec2 w,float y,vec3 N,float px,float a,float b,float d,float e){float st=1.-N.y,k=smoothstep(-36100.,-37500.,w.y+(a-.5)*700.),fr=smoothstep(520.,1900.,distance(w,cameraPosition.xz)),md=smoothstep(2.6,.5,px);
+vec3 yupk(vec3 c,vec2 w,float y,vec3 N,float px,float a,float b,float d,float e,vec4 K){float st=1.-N.y,k=smoothstep(-36100.,-37500.,w.y+(a-.5)*700.),fr=smoothstep(520.,1900.,distance(w,cameraPosition.xz)),md=smoothstep(2.6,.5,px);
   float h1=va(w*.0052+2.),h2=va(w*.017+9.),t=mix(.5,va(w*.105),smoothstep(7.,2.,px))*.55+mix(.5,va(w*.31+4.),smoothstep(2.6,.7,px))*.45,hi=smoothstep(690.,1010.,y);
   vec3 gr=mix(vec3(.050,.105,.045),vec3(.165,.265,.085),t),go=mix(vec3(.225,.135,.030),vec3(.56,.375,.10),t),re=mix(vec3(.235,.065,.025),vec3(.60,.235,.075),t);
   float au=smoothstep(.47,.60,h1*.52+h2*.48+.13*hi-.02+(t-.5)*.22);vec3 wd=mix(gr,mix(go,re,smoothstep(.56,.68,va(w*.027+31.)+(t-.5)*.2)),au);
@@ -275,9 +275,9 @@ vec3 yupk(vec3 c,vec2 w,float y,vec3 N,float px,float a,float b,float d,float e)
   vec3 fl=mix(mix(c,vec3(.30,.285,.12),.45*hi),mix(vec3(.29,.185,.075),vec3(.41,.26,.085),e),smoothstep(.44,.70,va(w*.11+3.)*.5+d*.5)*(.30+.45*au));fl=mix(fl,c,smoothstep(.055,.085,c.r-c.g));
   /* on a slope there's always more of it: from the side you see trees, from above what's between them */
   c=mix(c,mix(fl,wd,mix(smoothstep(.07,.22,st)*.55,1.,fr)*step(.2,wc)),k*max(wc,.35));
-  vec4 K=cliff(w,y,N,a,b);vec3 rk=K.rgb*(.87+.26*mix(.5,e,smoothstep(.5,.08,px)))*mix(vec3(1.),vec3(.80,.85,.95),smoothstep(1500.,2000.,y));
+  vec3 rk=K.rgb*(.87+.26*mix(.5,e,smoothstep(.5,.08,px)))*mix(vec3(1.),vec3(.80,.85,.95),smoothstep(1500.,2000.,y));
   /* fallen stone, in fans under the cliffs, wherever it's steep but not a wall */
-  float sc=smoothstep(.17,.27,st)*smoothstep(.50,.38,st)*smoothstep(.50,.66,va(w*.0085+17.)*.55+h2*.25+d*.20);{float s=texture2D(uRk,(w-vec2(67000.,-42000.))*.085).r;c=mix(c,mix(vec3(.25,.245,.235),vec3(.62,.60,.555),smoothstep(.35,.85,s*.75+e*.25)),sc*k*.85);}
+  float sc=smoothstep(.17,.27,st)*smoothstep(.50,.38,st)*smoothstep(.50,.66,va(w*.0085+17.)*.55+h2*.25+d*.20);if(st>.12){float s=texture2D(uRk,(w-vec2(67000.,-42000.))*.085).r;c=mix(c,mix(vec3(.25,.245,.235),vec3(.62,.60,.555),smoothstep(.35,.85,s*.75+e*.25)),sc*k*.85);}
   /* earth, and what grows in it, stays where it's level enough: on the gentler slopes, then only along the ledges, and nowhere on a wall */
   float ho=(.47-st)*3.4+K.a*1.25*smoothstep(.90,.60,st)+(b-.5)*.55+(t-.5)*.40,rr=k*smoothstep(.42,.12,ho);c=mix(c,c*(.72+.42*K.r/.6),k*smoothstep(.2,.45,st));c=mix(c,rk,rr);
   /* snow: lower where it's level; on a face, only along the ledges */
@@ -290,15 +290,16 @@ vec3 yunh(vec3 c,vec2 w,float y,vec3 N,float px,float f){float st=1.-N.y,nr=smoo
   c*=.80+.20*a+.18*b+((d-.5)*.26)*md+((e-.5)*.32+(g-.5)*.22)*nr;c=mix(c,vec3(.36,.36,.16)*(.8+.4*d),smoothstep(.62,.82,va(w*.34+19.)*.6+b*.4)*.45*md);
   /* under the bamboo, sun through the leaves */
   if(y<640.){float bm=smoothstep(.012,.05,c.r-c.g)*(1.-uNight)*(1.-uRain);vec2 u=w+vec2(sin(uTime*.31),cos(uTime*.23))*.25;c*=1.+bm*(-.30+.95*smoothstep(.50,.72,va(u*.62)*.55+va(u*1.9+3.)*.45));}
-  if(w.y<-37900.)return yupk(c,w,y,N,px,a,b,d,e);
-  d=mix(.5,d,md);vec4 K=cliff(w,y,N,a,b);vec3 rock=mix(K.rgb*(.87+.26*mix(.5,e,nr)),vec3(.17,.25,.09)*(.7+.7*d),smoothstep(.30,.62,K.a*.8*smoothstep(.85,.5,st)+(b-.5)*.7+.14));
+  /* nothing on the flat needs any of this, and most of what's near you is flat */vec4 K=vec4(.6,.6,.6,0.);if(st>.05)K=cliff(w,y,N,a,b,px);
+  if(w.y<-37900.)return yupk(c,w,y,N,px,a,b,d,e,K);
+  vec3 gb=gBmp;float d0=d;d=mix(.5,d,md);vec3 rock=mix(K.rgb*(.87+.26*mix(.5,e,nr)),vec3(.17,.25,.09)*(.7+.7*d),smoothstep(.30,.62,K.a*.8*smoothstep(.85,.5,st)+(b-.5)*.7+.14));
   float te=clamp((-.31-f)/.12,0.,1.),ri=clamp((f+.29)/.12,0.,1.),up=max(te,ri);float rw=smoothstep(.16,.31,st+(b-.5)*.10+(d-.5)*.07)*(1.-up);c=mix(c,rock,rw);gBmp*=rw;
   if(te>.01){float r=y/.62,aa=fwidth(r),s=mix(smoothstep(.16,.42,abs(fract(r)-.5)),.45,smoothstep(.25,.9,aa));vec3 t=mix(vec3(.115,.215,.055),vec3(.30,.275,.15),s)*(.80+.30*va(w*.6)+.25*(b-.5));c=mix(c,t,smoothstep(.35,.7,te+(d-.5)*.2));}
   if(ri>.01){float r=y/1.5,aa=fwidth(r),k=floor(r),h=h21(vec2(k,floor(w.x*.012)+floor(w.y*.009)*7.));vec3 p=h<.34?mix(vec3(.50,.57,.54),vec3(.34,.42,.36),b):h<.80?vec3(.24,.40,.085)*(.85+.4*b):vec3(.52,.47,.17)*(.85+.3*b);float ln=smoothstep(.80,.88,fract(r))*(1.-smoothstep(.5,1.4,aa));p=mix(p,vec3(.20,.21,.10)*(.7+.6*d),ln);c=mix(c,mix(p,vec3(.33,.42,.20),smoothstep(.5,1.4,aa)*.8),smoothstep(.4,.7,ri));}
   /* the paddies on the plain, seen from further off than they're built: the same ones, in the same places (yuPad, js/am/yunhai.js) */
   if(w.x>61800.&&w.x<73200.&&w.y>-33600.&&w.y<-21000.&&y<540.){vec2 r=w-vec2(67000.,-27000.),u=vec2(.94*r.x-.34*r.y,.34*r.x+.94*r.y);u.x+=26.*sin(u.y/170.);u.y+=18.*sin(u.x/230.);float J=floor(u.y/29.)+300.5;vec4 T=texture2D(uPd,vec2(.001,J/600.));float I=floor((u.x+60.*T.a)/(44.+30.*T.b))+192.5;T=texture2D(uPd,vec2(I/384.,J/600.));
    if(T.r>0.){float h=T.r;vec3 p;if(h<.40){vec3 V=normalize(cameraPosition-vec3(w.x,y,w.y));p=mix(mix(vec3(.17,.20,.155),vec3(.70,.76,.75)*(1.-.88*uNight),.28+.62*pow(1.-clamp(V.y,0.,1.),2.2)),vec3(.22,.40,.08),.32*(.30+.55*h)*.6);}else p=(h<.80?vec3(.25,.42,.085):vec3(.57,.49,.16))*(.96+.2*(b-.5));c=p;}}
-  if(w.y<-36100.)return yupk(c,w,y,N,px,a,b,d,e);
+  if(w.y<-36100.){gBmp=gb;return yupk(c,w,y,N,px,a,b,d0,e,K);}
   if(y>1230.)c=mix(c,rock*1.05,smoothstep(1230.,1420.,y+(b-.5)*160.)*.7);
   return c;}
 /* Tamarrakh (js/am/tamarrakh.js): sand with the wind's marks in it, gravel, red rock in bands, salt in plates, cinders */

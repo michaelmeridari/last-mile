@@ -165,6 +165,14 @@ already, from YUHALL. The registrar's greeting for Yunhai is written (natPage).
 ## Radio
 STATION_SETS.yunhai in js/audio.js has three stations: lanshu 88.4, cloudsea 92.1, teahouse 101.3. They're recorded: radio-lanshu-1 to 3, radio-cloudsea-1 and 2, radio-teahouse-1 and 2, an ident each and what they say (tools/sounds/prompts.json). Signal is full everywhere in the country.
 
+## The rock, the paddies, the mist and the signs (30 Dec)
+- **Rock**: one square picture of broken limestone (yuRockTex in js/yuland.js, worked out once), laid on at three sizes by cliff() in js/am/terrain.js. Peaks (YUPKM), cuttings and mountains all use it. Its alpha says where it's level enough for earth, grass and snow.
+- **Fine ground**: YUF.e must go up a metre for a metre as you leave whatever wanted fine squares, to 22 or more, or a bank ends in the air. yuEndAt does it round the ends of roads and bridges. skirtY hangs the edges of the big squares low enough to have no holes between them.
+- **Paddies on the plain**: whole or not at all: yuPad(I,J), yuPadAt(x,z), YUPE. Level, banked, and the same ones painted far off (YUPD.T). yuNoPad is the ground without them. The terraces on the hill are as they were.
+- **The cloud sea and the puffs stand still**: the sheet's corners are steps of a grid fixed to the world (yuCloudNet), and a puff is worked out dot by dot as a lump of mist, so neither cares where you are or which way you look.
+- **Lip Lane** past its bridge is `mat:'yugrass'`, a track in the grass; still the same road in ROADS. Nobody drives it.
+- **Signs**: signK (js/am/net.js) is how much bigger than life they are, RSIGN is all of them, signSeen and signFit find a place where nothing's in the way. In Yunhai nothing tall grows between a sign and the sixty metres it's read from (yuInSight).
+
 ## Co-op
 This stage sends nothing. Cloud, boats and light go by the shared clock; plots and houses by mulberry() seeds, never rnd().
 
