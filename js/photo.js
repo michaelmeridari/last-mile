@@ -17,6 +17,26 @@
 const PHOTO={k:{value:0},T:{},asked:false,o:{value:new THREE.Vector3()},far:{value:1}};
 for(const k of['uPh','uPh2','uPh3','uPh4','uPh5']){const t=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1,THREE.RGBAFormat);t.needsUpdate=true;PHOTO.T[k]={value:t};}
 PHOTO.u={...PHOTO.T,uPhK:PHOTO.k,uPhO:PHOTO.o};
+/* what each kind is: v how much lighter or darker, h how high. dx, dy: how it runs across the screen; f, m, l: how near it is */
+const PHKIND={1:'vec3 g=phG3(p,2.56,dx,dy);v=g.g*.20*m;h=g.g*.0011*f;if(f>0.){float q=phG(p,1.024,dx,dy).r;v+=q*.05*f;h+=q*.0006*f;}',
+  2:'vec3 g=phG3(p,1.6,dx,dy);v=g.r*.42*m;h=g.r*.0011*f;',
+  3:'vec3 g=phG(p,1.6,dx,dy);v=(g.b*.30+g.g*.24)*m;h=(g.g*.0010+g.b*.0008)*f;',
+  4:'vec3 g=phG2(p,4.096,dx,dy),q=phG2(p*1.25+3.,16.,dx*1.25,dy*1.25);float w=smoothstep(.9,.06,l);v=(g.g*.55*m+q.g*.42*w);h=g.g*.018*m;if(f>0.){float r=phG(p,1.6,dx,dy).r;v+=r*.16*f;h+=r*.0016*f;}',
+  5:'mat2 R=mat2(.8,.6,-.6,.8);vec3 g=phG2(p,2.048,dx,dy),q=phG2(R*p,8.192,R*dx,R*dy);v=(g.b*.40+q.r*.16)*m;h=(g.b*.0035)*f;',
+  6:'mat2 R=mat2(.8,.6,-.6,.8);vec3 g=phG2(p,2.048,dx,dy),q=phG2(R*p,8.192,R*dx,R*dy);v=(g.r*.52+q.r*.34)*m;h=g.r*.0050*f;',
+  7:'vec3 g=phG3(p,1.024,dx,dy);v=g.b*.55*m;h=g.b*.006*f;',
+  8:'vec3 g=phG(p,2.048,dx,dy),q=phG3(p,4.096,dx,dy);v=(g.g*.20+g.r*.13+q.g*.15)*m;h=(g.g*.0008+g.r*.0008)*f;',
+  9:'vec3 g=phG5(p,.32,dx,dy);float w=smoothstep(.016,.002,l);v=g.r*.30*w;h=g.r*.00022*smoothstep(.006,.001,l);',
+  13:'vec3 g=phG5(p,.256,dx,dy);float w=smoothstep(.012,.0015,l);v=g.g*.34*w;h=g.g*.00030*smoothstep(.005,.0008,l);',
+  14:'vec3 g=phG5(p,.40,dx,dy);float w=smoothstep(.016,.002,l);v=g.b*.34*w;h=g.b*.00050*smoothstep(.007,.001,l);',
+  10:'vec3 g=phG3(p,1.024,dx,dy);v=(g.g*.13)*m;',
+  11:'vec3 g=phG4(p,1.024,dx,dy),q=phG4(p.yx+.3,2.56,dx.yx,dy.yx);v=g.r*.70*m+q.r*.45*smoothstep(.5,.05,l);h=g.r*.0022*f;gLf=(g.r+q.r*.8)*m;',
+  12:'vec3 g=phG4(p,2.56,dx,dy);v=g.g*.55*m;h=g.g*.012*f;'};
+/* every shader gets the kinds it uses and no others, each as a thing of its own. One that could do the lot, asked for by number, was put into the shader again at every place it was
+   used, fourteen kinds and all, and Windows (which turns GLSL into something else first) could be so long about it that it took the graphics card away */
+const phLean=f=>{if(!f.includes('//PHM'))return f;const i=f.indexOf('//PHA'),j=f.indexOf('//PHZ');if(!/phAuto\(/.test(f.slice(0,i)+f.slice(j)))f=f.slice(0,i)+f.slice(j);const U=new Set();
+  let o='',a=0;for(let q;(q=f.indexOf('phM(',a))>=0;){let d=0,n=0,b=q+4,c0=-1,c1=-1;for(;b<f.length;b++){const c=f[b];if(c==='(')d++;else if(c===')'){if(!d)break;d--;}else if(c===','&&!d){n++;if(n===2)c0=b;else if(n===3)c1=b;}}const k=f.slice(c0+1,c1).trim();if(!PHKIND[k])throw new Error('photo: a kind has to be a plain number: '+f.slice(q,b+1));U.add(k);o+=f.slice(a,q)+'phM'+k+'('+f.slice(q+4,c0);a=c1;}f=o+f.slice(a);
+  return f.replace('//PHM',[...U].map(k=>`void phM${k}(inout vec3 c,vec2 p,float A){vec2 dx=dFdx(p),dy=dFdy(p);float l=max(length(dx),length(dy)),f=smoothstep(.045,.004,l),m=smoothstep(.22,.02,l),v=0.,h=0.;if(m<=0.||uPhK<.01||A<=0.)return;${PHKIND[k]}c*=max(.0,1.+uPhK*A*v);gBp+=A*h;}\n`).join(''));};
 const PHOTO_GL=`#define PHGL
 uniform sampler2D uPh,uPh2,uPh3,uPh4,uPh5;uniform float uPhK;
 #ifndef PHBARE
@@ -34,32 +54,18 @@ vec3 phLiftO(vec3 N,float h,vec3 p){vec3 X=dFdx(p),Y=dFdy(p),A=cross(Y,N),B=cros
 vec3 phN(){vec3 n=cross(dFdx(vPH),dFdy(vPH));return abs(n)/(length(n)+1e-12);}
 vec2 phP(){vec3 n=phN();return n.y>max(n.x,n.z)?vPH.xz:n.x>n.z?vPH.zy:vPH.xy;}
 #endif
-void phM(inout vec3 c,vec2 p,int k,float A){vec2 dx=dFdx(p),dy=dFdy(p);float l=max(length(dx),length(dy)),f=smoothstep(.045,.004,l),m=smoothstep(.22,.02,l),v=0.,h=0.;
-  if(m<=0.||uPhK<.01||A<=0.)return;
-  if(k==1){vec3 g=phG3(p,2.56,dx,dy);v=g.g*.20*m;h=g.g*.0011*f;if(f>0.){float q=phG(p,1.024,dx,dy).r;v+=q*.05*f;h+=q*.0006*f;}}
-  else if(k==2){vec3 g=phG3(p,1.6,dx,dy);v=g.r*.42*m;h=g.r*.0011*f;}
-  else if(k==3){vec3 g=phG(p,1.6,dx,dy);v=(g.b*.30+g.g*.24)*m;h=(g.g*.0010+g.b*.0008)*f;}
-  else if(k==4){vec3 g=phG2(p,4.096,dx,dy),q=phG2(p*1.25+3.,16.,dx*1.25,dy*1.25);float w=smoothstep(.9,.06,l);v=(g.g*.55*m+q.g*.42*w);h=g.g*.018*m;if(f>0.){float r=phG(p,1.6,dx,dy).r;v+=r*.16*f;h+=r*.0016*f;}}
-  else if(k==5){mat2 R=mat2(.8,.6,-.6,.8);vec3 g=phG2(p,2.048,dx,dy),q=phG2(R*p,8.192,R*dx,R*dy);v=(g.b*.40+q.r*.16)*m;h=(g.b*.0035)*f;}
-  else if(k==6){mat2 R=mat2(.8,.6,-.6,.8);vec3 g=phG2(p,2.048,dx,dy),q=phG2(R*p,8.192,R*dx,R*dy);v=(g.r*.52+q.r*.34)*m;h=g.r*.0050*f;}
-  else if(k==7){vec3 g=phG3(p,1.024,dx,dy);v=g.b*.55*m;h=g.b*.006*f;}
-  else if(k==8){vec3 g=phG(p,2.048,dx,dy),q=phG3(p,4.096,dx,dy);v=(g.g*.20+g.r*.13+q.g*.15)*m;h=(g.g*.0008+g.r*.0008)*f;}
-  else if(k==9){vec3 g=phG5(p,.32,dx,dy);float w=smoothstep(.016,.002,l);v=g.r*.30*w;h=g.r*.00022*smoothstep(.006,.001,l);}
-  else if(k==13){vec3 g=phG5(p,.256,dx,dy);float w=smoothstep(.012,.0015,l);v=g.g*.34*w;h=g.g*.00030*smoothstep(.005,.0008,l);}
-  else if(k==14){vec3 g=phG5(p,.40,dx,dy);float w=smoothstep(.016,.002,l);v=g.b*.34*w;h=g.b*.00050*smoothstep(.007,.001,l);}
-  else if(k==10){vec3 g=phG3(p,1.024,dx,dy);v=(g.g*.13)*m;}
-  else if(k==11){vec3 g=phG4(p,1.024,dx,dy),q=phG4(p.yx+.3,2.56,dx.yx,dy.yx);v=g.r*.70*m+q.r*.45*smoothstep(.5,.05,l);h=g.r*.0022*f;gLf=(g.r+q.r*.8)*m;}
-  else if(k==12){vec3 g=phG4(p,2.56,dx,dy);v=g.g*.55*m;h=g.g*.012*f;}
-  c*=max(.0,1.+uPhK*A*v);gBp+=A*h;}
+//PHM
 #ifndef PHBARE
 /* the grain's way: vPL is how long the normal is. 1 nobody's said; .90 up the wall; .92 along it; .94 to .98 flat, turned that far round */
 vec2 phW(){vec3 n=phN();float k=vPL;if(n.y>max(n.x,n.z)){if(k<.935||k>.985)return vPH.zx;float a=floor((k-.94)/.04*32.+.5)/32.*3.14159265;return vec2(cos(a)*vPH.x-sin(a)*vPH.z,sin(a)*vPH.x+cos(a)*vPH.z);}
   vec2 p=n.x>n.z?vPH.zy:vPH.xy;return k>.91&&k<.985?p.yx:p;}
+//PHA
 void phAuto(inout vec3 c){if(uPhK<.01)return;float M=max(c.r,max(c.g,c.b)),m=min(c.r,min(c.g,c.b)),s=(M-m)/(M+.001);
   float wd=smoothstep(.04,.14,(c.r-c.g)/(M+.001))*smoothstep(.06,.20,(c.g-c.b)/(M+.001))*smoothstep(.93,.80,c.r)*smoothstep(.09,.15,c.r)*smoothstep(.86,.72,s);
   if(wd>.02)phM(c,phW(),2,wd);
-  float gr=(1.-wd)*smoothstep(.24,.12,s);if(gr>.02)phM(c,phP(),M>.72?1:8,gr*(M<.2?.35:.85));
+  float gr=(1.-wd)*smoothstep(.24,.12,s);if(gr>.02){vec2 q=phP();if(M>.72)phM(c,q,1,gr*.85);else phM(c,q,8,gr*(M<.2?.35:.85));}
   float ot=(1.-wd)*(1.-gr)*.5;if(ot>.02)phM(c,phP(),1,ot);}
+//PHZ
 #endif
 `;
 /* in a shader's emissive part, which comes after the normal's settled and before the light falls on it */

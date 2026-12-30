@@ -89,7 +89,7 @@ vec2 fkP(vec3 r){vec3 n=abs(cross(dFdx(r),dFdy(r)));return n.y>max(n.x,n.z)*1.6?
 float gHr=0.;
 vec3 folkCol(){float ct=vK.x;vec3 c=vPC,r=vR;
 #ifdef PHGL
-  if(uPhK>.01){if(ct>2.5)phM(c,fkP(r),ct>3.5?14:9,1.);else if(ct<.5&&vK.y>4.5&&vK.y<8.5&&r.y<.32)phM(c,fkP(r),13,1.);}
+  if(uPhK>.01){if(ct>2.5){vec2 q=fkP(r);if(ct>3.5)phM(c,q,14,1.);else phM(c,q,9,1.);}else if(ct<.5&&vK.y>4.5&&vK.y<8.5&&r.y<.32)phM(c,fkP(r),13,1.);}
 #endif
   if(ct<.5)return c;if(ct<1.5)return fkFace(r,vSk,vHr,vK.w);if(ct>2.5)return c*(.975+.045*vn(r.xy*160.+r.z*120.));
   /* hair: locks, strands in the locks and single hairs, each fading out when it's too fine to see, combed down the sides and back over the top (tight curls go every way), and the light lying across them in a band, as it does */

@@ -40,6 +40,7 @@ function worldFX(mat,o){
       .replace('#include <color_fragment>','#include <color_fragment>\n'+(o.color||'')+(ph?ph.color:'')+(o.thaw==='gone'?THAWED.replace('d>.142&&th>.4','th>.4'):o.thaw?(typeof o.thaw==='string'?'if('+o.thaw+')':'')+THAWED:''))
       .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n'+(o.noFlip?'normal=normalize(vNormal);\n':''))
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+(ph?ph.emissive:'')+(o.emissive||'')+(o.beam===false?'':'\n{float gy=abs(normalize(cross(dFdx(vWR),dFdy(vWR))+vec3(1e-9)).y);vec3 bl=diffuseColor.rgb*vec3(1.,.93,.8)*beam(vWP)*mix(.16,1.5,smoothstep(.25,.8,gy));totalEmissiveRadiance+=bl/(1.+max(0.,max(bl.r,max(bl.g,bl.b))-.55)*1.25);}\n'));
+    if(ph)sh.fragmentShader=phLean(sh.fragmentShader);
   };
   return mat;
 }
