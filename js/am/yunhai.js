@@ -153,6 +153,21 @@ const yuRice=(x,z)=>{const a=yuRice0(x,z);return a>0?a*yuFieldOk(x,z):0;},yuTea=
 /* and on the flat, paddies in their little squares, wherever it's flat and nothing else wants the room */
 const yuPlain0=(x,z)=>x>61800&&x<73200&&z>-33600&&z<-21000?smooth(-.16,.06,gnoise(x/900+1.5,z/900+8.5)+.35*gnoise(x/330,z/330+4)):0;
 function yuField(x,z,h){let a=yuPlain0(x,z);if(a<=0||yuBamboo(x,z)>0||yuRice0(x,z)>0||yuTea0(x,z)>0)return 0;if(h===undefined)h=yuRaw(x,z);a*=smooth(9,4,h-YUPLAIN(z));if(a<=0||YUF.wet>0||YUF.lake>-60)return 0;for(const f of YUFLAT)if(f[5]===1){const d=Math.hypot(x-f[0],z-f[1]);if(d<f[2]*1.1)return 0;}return a*yuFieldOk(x,z)*smooth(8,30,yuPeakAt(x,z));}
+/* The paddies on the plain. They lie in rows 29 m deep, each row cut up in its own way, all of it bent a little (yuPuv; the ground's shader in terrain.js has the same sums). A paddy's either all there or not there
+   at all: it is if there's nothing in its way, right out to its corners, and the ground under it is as good as flat. Then it's level, a hand higher than the highest of that ground, with a bank of earth round it
+   (js/yuland.js draws it near you). yuPad(I,J): {y the level, lo the lowest ground under it, h what's growing} or null. yuPadAt(x,z): the one there, and YUPE how far in from its edge.
+   Which are there is written in a picture (YUPD.T, a dot each) for the ground further off, near ones first, a bit at a time */
+const YUPD={on:false,W:384,H:600,D:new Uint8Array(384*600*4),T:PADT,m:new Map(),dirty:false,t:0,q:null,rw:[]};let YUPE=0;YUPD.T.value=new THREE.DataTexture(YUPD.D,YUPD.W,YUPD.H,THREE.RGBAFormat);
+for(let J=0;J<YUPD.H;J++){const w=Math.floor(hash2(J,771)*256),o=Math.floor(hash2(J,772)*256);YUPD.rw.push([44+30*w/255,60*o/255]);for(let i=0;i<YUPD.W;i++){YUPD.D[(J*YUPD.W+i)*4+2]=w;YUPD.D[(J*YUPD.W+i)*4+3]=o;}}YUPD.T.value.needsUpdate=true;
+const _yup=[0,0],yuPuv=(x,z)=>{x-=67000;z+=27000;const v0=.34*x+.94*z,u=.94*x-.34*z+26*Math.sin(v0/170);_yup[0]=u;_yup[1]=v0+18*Math.sin(u/230);return _yup;},yuPxz=(u,v)=>{const v0=v-18*Math.sin(u/230),u0=u-26*Math.sin(v0/170),k=.94*.94+.34*.34;return[67000+(.94*u0+.34*v0)/k,-27000+(.94*v0-.34*u0)/k];};
+/* a spot in it: a, b from 0 to 1, and d metres in from the edge */
+const yuPadXZ=(I,J,a,b,d)=>{const[w,o]=YUPD.rw[J+300],q=(d||0);return yuPxz(I*w-o+q+a*(w-2*q),J*29+q+b*(29-2*q));};
+function yuPad(I,J){if(J<-300||J>=300||I<-192||I>=192)return null;const k=(J+300)*YUPD.W+I+192;let p=YUPD.m.get(k);if(p!==undefined)return p;p=null;let lo=1e9,hi=-1e9,ok=true;for(const[a,b]of[[.5,.5],[0,0],[1,0],[0,1],[1,1],[.5,0],[.5,1],[0,.5],[1,.5],[.25,.25],[.75,.25],[.25,.75],[.75,.75]]){const[x,z]=yuPadXZ(I,J,a,b);if(yuPlain0(x,z)<=0||yuField(x,z)<.35){ok=false;break;}const h=yuGround0(x,z,2);if(h<lo)lo=h;if(h>hi)hi=h;if(hi-lo>1.5){ok=false;break;}}
+  if(ok){const h=1+Math.floor(hash2(I*3+7,J*5+1)*254);p={y:hi+.14,lo,h:h/255,I,J};YUPD.D[k*4]=h;YUPD.dirty=true;}YUPD.m.set(k,p);return p;}
+function yuPadAt(x,z){if(!YUPD.on||x<61800||x>73200||z<-33600||z>-21000)return null;const q=yuPuv(x,z),J=Math.floor(q[1]/29);if(J<-300||J>=300)return null;const[w,o]=YUPD.rw[J+300],I=Math.floor((q[0]+o)/w),a=q[0]+o-I*w,b=q[1]-J*29;YUPE=Math.min(a,w-a,b,29-b);return yuPad(I,J);}
+const yuPadNear=(x,z,m)=>!!(yuPadAt(x,z)||yuPadAt(x+m,z)||yuPadAt(x-m,z)||yuPadAt(x,z+m)||yuPadAt(x,z-m));
+/* the ground as it was before anybody dug it up */
+const yuNoPad=(x,z)=>{const o=YUPD.on;YUPD.on=false;const h=groundH(x,z);YUPD.on=o;return h;};
 /* the rice stands in steps cut along the hillside. A 10 m grid, two triangles to a square, as js/yuland.js draws it */
 const YUTS=10,YUTH=1.5,YUTG=new Map();
 function yuTNode(i,j){const k=(i-5000)*8192+(j+5000);let v=YUTG.get(k);if(v===undefined){const x=i*YUTS,z=j*YUTS,h=yuGround0(x,z,2);v=yuRice(x,z)>.5?h:-1e4-h;YUTG.set(k,v);}return v;}
@@ -165,7 +180,7 @@ function yuGround0(x,z,m){let h=yuRaw(x,z);const e=YUF.e,dr=YUF.dr;if(roadFlatte
 function yuGround(x,z,m){m=m||2;let h=yuGround0(x,z,m);const c=yuCutAt(x,z);
   if(c<45&&(m>2?c<(m<5?4.9:m<20?21:m<40?34:45):c<0)){const b=YUC;h=Math.min(h,c<0?b.y-2.4:b.top-(m<5?4.6:5.5));}
   if(m>2&&Math.abs(x-65710)<110&&Math.abs(z+27880)<85)h-=3.2*smooth(0,14,yuZooIn(x,z));      /* the garden has fine ground of its own */
-  if(m<=2){const t=yuTerr(x,z);if(t!==null)h=Math.floor(t/YUTH)*YUTH+.06;}else if(m>5){const t=yuTerr(x,z);if(t!==null&&yuEdge(x,z)>14&&yuTerr(x-13,z)!==null&&yuTerr(x+13,z)!==null&&yuTerr(x,z-13)!==null&&yuTerr(x,z+13)!==null)h-=m<20?3:5;}
+  if(m<=2){const t=yuTerr(x,z);if(t!==null)h=Math.floor(t/YUTH)*YUTH+.06;else{const q=yuPadAt(x,z);if(q)h=q.y+(YUPE<.55?.24:0);}}else if(m>5){const t=yuTerr(x,z);if(t!==null&&yuEdge(x,z)>14&&yuTerr(x-13,z)!==null&&yuTerr(x+13,z)!==null&&yuTerr(x,z-13)!==null&&yuTerr(x,z+13)!==null)h-=m<20?3:5;}
   return h;}
 /* the water at a spot: its level, or null */
 function yuWater(x,z){if(x<56000)return null;if(z<-36300&&YVK.water){const w=YVK.water(x,z);if(w!==null)return w;}if(Math.abs(x-65710)<108&&Math.abs(z+27880)<83&&yuRaw(x,z)<YUZOOY)return YUZH?YUZH.wet(x,z):null;if(yuCutAt(x,z)<0)return YUC.y;const l=YULG.get(yuLk(x,z));if(l)for(const e of l){const q=yuNear(e,x,z),P=e.L.pts,a=P[q.i-1],b=P[q.i];if(q.d<lerp(a.hw,b.hw,q.t)+1)return lerp(a.y,b.y,q.t);}
@@ -351,7 +366,7 @@ function yuColour(x,z,h,sl,C){const n=vnoise(x/95,z/95),m=vnoise(x/330+4,z/330),
   if(z<-36300&&YVK.colour)YVK.colour(x,z,h,C);
   /* by the border the grass is still Altanuur's */if(x<57300){alColour(x,z,h,sl,_yuc2);C.lerp(_yuc2,smooth(57300,56000,x+140*(n-.5)));}}
 /* how the shader's told what stands on the hillside: -.30 nothing, down to -.46 tea, up to -.14 rice */
-const yuFw=(x,z)=>{yuRaw(x,z);const a=yuRice0(x,z);if(a>0)return-.3+.16*a*yuFieldOk(x,z);const t=yuTea0(x,z);if(t>0)return-.3-.16*t*yuFieldOk(x,z);const p=yuField(x,z);return p>0?-.3+.16*p:-.3;};
+const yuFw=(x,z)=>{yuRaw(x,z);const a=yuRice0(x,z);if(a>0)return-.3+.16*a*yuFieldOk(x,z);const t=yuTea0(x,z);if(t>0)return-.3-.16*t*yuFieldOk(x,z);return-.3;};
 
 /* ---- the visa, and the line itself. Your visa is in the Wallet, and in localStorage lm-yuvisa. Somebody from Yunhai needs none ---- */
 let YUVISA=null;try{const v=localStorage.getItem('lm-yuvisa');if(/^YH [0-9]{4} [0-9]{3}$/.test(v||''))YUVISA=v;}catch(_){}
@@ -407,7 +422,7 @@ const YUHALL={map:'Yunhai',motto:'it was here a minute ago',
    {t:'The shops on Lantern Street',w:'Clothes, games, everything else',s:'Mrs Reed for clothes, Dovey for games, Orrin Tuck for whatever you didn\'t know you needed, and Grandmother Sill for sitting down afterwards.',icon:'mall',at:[67130,-28299],exact:true,name:'The shops on Lantern Street'}]};
 
 addLand({k:'yunhai',name:'Yunhai',...YUB,inland:true,flag:[0x8e1f22,0xf0c23a,0x8e1f22],fl:'s',tint:[0x8e1f22,0xf3e8cf,0x2f6a5c],raw:yuRaw,ground:yuGround,colour:yuColour,top:2800,ownSigns:true,fw:yuFw,farS:125,
-  edge:(x,z)=>{const e=yuEdge(x,z);if(e<34)return e;yuRaw(x,z);return YUF.e<14||yuEndAt(x,z)<14||yuTerr(x,z)!==null?0:e;},water:yuWater,hall:YUHALL,bars:x=>!yuVisaOk()&&x>YUWALL&&bodyX()<YUWALL,open:()=>yuVisaOk()||Math.abs(bodyX()-56000)<700,closed:'"Yunhai is at the end of the road, and it likes a visa. The officer at the gate will do you one."',
+  edge:(x,z)=>{const e=yuEdge(x,z);if(e<34)return e;yuRaw(x,z);return YUF.e<14||yuEndAt(x,z)<14||yuTerr(x,z)!==null||yuPadAt(x,z)?0:e;},water:yuWater,hall:YUHALL,bars:x=>!yuVisaOk()&&x>YUWALL&&bodyX()<YUWALL,open:()=>yuVisaOk()||Math.abs(bodyX()-56000)<700,closed:'"Yunhai is at the end of the road, and it likes a visa. The officer at the gate will do you one."',
   /* back on your feet: home if that's here, your room at the hotel if it's yours or you're in Lanshu, or the yard of the nearest depot */
   stuck(){if(bodyX()<YUWALL)return dmDrop(56040,-30502.4,-Math.PI/2,1080);if(yuHomeHere())return false;if(NVIN.pick==='yunhai'||Math.hypot(bodyX()-67000,bodyZ()+28400)<2600)return yuInn();let b=null,bd=1e12;for(const l of LOCS)if(l.depotName&&landOf(l.x,l.z)==='yunhai'){const d=Math.hypot(l.x-bodyX(),l.z-bodyZ());if(d<bd){bd=d;b=l;}}if(!b)return false;const c=COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-b.x,c.cz-b.z)<60);return dmDrop(c?c.cx:b.x,c?c.cz:b.z,c?Math.atan2(-c.s.ox,-c.s.oz):b.yaw,b.y);},
   plate:[0x8e1f22,0xf3e8cf],roads:yunhaiRoads,plots:()=>yuPlots(),row:()=>null,

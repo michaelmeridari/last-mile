@@ -188,7 +188,8 @@ const TILE=500;
    the side the face looks to, at three sizes, so there's something to see from ten kilometres and from ten centimetres. rgb: the rock. a: how level it is there, for earth, grass and snow to lie on.
    gBmp: which way it leans, for the light */
 const ROCKT={value:new THREE.DataTexture(new Uint8Array([155,128,128,30]),1,1,THREE.RGBAFormat)};ROCKT.value.needsUpdate=true;
-const GLSL_CLIFF=`uniform sampler2D uRk;vec3 gBmp=vec3(0.);
+const PADT={value:ROCKT.value};      /* which paddies are there: YUPD.T */
+const GLSL_CLIFF=`uniform sampler2D uRk,uPd;vec3 gBmp=vec3(0.);
 vec4 cliff(vec2 w,float y,vec3 N,float a,float b){w-=vec2(67000.,-42000.);vec3 B=abs(N);float k=smoothstep(-.12,.12,B.x-B.z),Y=y+(a-.5)*26.+(b-.5)*3.;vec2 p=vec2(w.x,Y),q=vec2(w.y,Y);
   vec4 t1=mix(texture2D(uRk,p*.0052),texture2D(uRk,q*.0052+.37),k),t2=mix(texture2D(uRk,p*.033),texture2D(uRk,q*.033+.37),k),t3=mix(texture2D(uRk,p*.21),texture2D(uRk,q*.21+.37),k);
   float u=mix(w.x,w.y,k),l=t1.r*.44+t2.r*.36+t3.r*.20,bd=vn(vec2(Y*.017,3.));vec3 r=mix(vec3(.235,.235,.235),vec3(.80,.77,.71),smoothstep(.28,.86,l))*mix(vec3(.93,.965,1.),vec3(1.05,1.,.91),bd);
@@ -295,11 +296,10 @@ vec3 yunh(vec3 c,vec2 w,float y,vec3 N,float px,float f){float st=1.-N.y,nr=smoo
   rock=mix(rock,vec3(.17,.25,.09)*(.7+.7*fi),smoothstep(.50,.72,va(q*vec2(.13,.17)+2.)*.6+b*.4));
   float te=clamp((-.31-f)/.12,0.,1.),ri=clamp((f+.29)/.12,0.,1.),up=max(te,ri);c=mix(c,rock,smoothstep(.16,.31,st+(b-.5)*.10+(d-.5)*.07)*(1.-up));
   if(te>.01){float r=y/.62,aa=fwidth(r),s=mix(smoothstep(.16,.42,abs(fract(r)-.5)),.45,smoothstep(.25,.9,aa));vec3 t=mix(vec3(.115,.215,.055),vec3(.30,.275,.15),s)*(.80+.30*va(w*.6)+.25*(b-.5));c=mix(c,t,smoothstep(.35,.7,te+(d-.5)*.2));}
-  if(ri>.01){float bs=480.+clamp((-w.y-21000.)/1000.,0.,15.)*1.45;
-   if(y<bs+7.5){vec2 g=mat2(.94,-.34,.34,.94)*w+vec2(va(w*.006)*38.,va(w*.007+5.)*30.);float J=floor(g.y/29.),wd=44.+30.*h21(vec2(J,2.)),ox=h21(vec2(J,9.))*60.;vec2 id=vec2(floor((g.x+ox)/wd),J),u=vec2(fract((g.x+ox)/wd)*wd,fract(g.y/29.)*29.),ed=min(u,vec2(wd,29.)-u);float e1=min(ed.x,ed.y),h=h21(id+3.),rw=smoothstep(.14,.34,abs(fract(g.y/.42)-.5))*smoothstep(.45,.08,px);
-     vec3 p=h<.26?mix(vec3(.50,.58,.55),vec3(.36,.45,.38),b)-rw*vec3(.17,.10,.20):h<.72?mix(vec3(.20,.36,.075),vec3(.30,.46,.11),h21(id))*(.82+.3*b)*(1.-.22*rw):h<.86?vec3(.50,.45,.16)*(.82+.3*b)*(1.-.18*rw):vec3(.27,.23,.155)*(.8+.4*b)*(1.-.25*rw);
-     p=mix(vec3(.27,.33,.13)*(.75+.5*d),p,smoothstep(.55,.95,e1+(d-.5)*.35));c=mix(c,p,smoothstep(.42,.62,ri));}
-   else{float r=y/1.5,aa=fwidth(r),k=floor(r),h=h21(vec2(k,floor(w.x*.012)+floor(w.y*.009)*7.));vec3 p=h<.34?mix(vec3(.50,.57,.54),vec3(.34,.42,.36),b):h<.80?vec3(.24,.40,.085)*(.85+.4*b):vec3(.52,.47,.17)*(.85+.3*b);float ln=smoothstep(.80,.88,fract(r))*(1.-smoothstep(.5,1.4,aa));p=mix(p,vec3(.20,.21,.10)*(.7+.6*d),ln);c=mix(c,mix(p,vec3(.33,.42,.20),smoothstep(.5,1.4,aa)*.8),smoothstep(.4,.7,ri));}}
+  if(ri>.01){float r=y/1.5,aa=fwidth(r),k=floor(r),h=h21(vec2(k,floor(w.x*.012)+floor(w.y*.009)*7.));vec3 p=h<.34?mix(vec3(.50,.57,.54),vec3(.34,.42,.36),b):h<.80?vec3(.24,.40,.085)*(.85+.4*b):vec3(.52,.47,.17)*(.85+.3*b);float ln=smoothstep(.80,.88,fract(r))*(1.-smoothstep(.5,1.4,aa));p=mix(p,vec3(.20,.21,.10)*(.7+.6*d),ln);c=mix(c,mix(p,vec3(.33,.42,.20),smoothstep(.5,1.4,aa)*.8),smoothstep(.4,.7,ri));}
+  /* the paddies on the plain, seen from further off than they're built: the same ones, in the same places (yuPad, js/am/yunhai.js) */
+  if(w.x>61800.&&w.x<73200.&&w.y>-33600.&&w.y<-21000.&&y<540.){vec2 r=w-vec2(67000.,-27000.),u=vec2(.94*r.x-.34*r.y,.34*r.x+.94*r.y);u.x+=26.*sin(u.y/170.);u.y+=18.*sin(u.x/230.);float J=floor(u.y/29.)+300.5;vec4 T=texture2D(uPd,vec2(.001,J/600.));float I=floor((u.x+60.*T.a)/(44.+30.*T.b))+192.5;T=texture2D(uPd,vec2(I/384.,J/600.));
+   if(T.r>0.){float h=T.r;vec3 p;if(h<.40){vec3 V=normalize(cameraPosition-vec3(w.x,y,w.y));p=mix(mix(vec3(.17,.20,.155),vec3(.70,.76,.75)*(1.-.88*uNight),.28+.62*pow(1.-clamp(V.y,0.,1.),2.2)),vec3(.22,.40,.08),.32*(.30+.55*h)*.6);}else p=(h<.80?vec3(.25,.42,.085):vec3(.57,.49,.16))*(.96+.2*(b-.5));c=p;}}
   if(w.y<-36100.)return yupk(c,w,y,N,px,a,b,d,e);
   if(y>1230.)c=mix(c,rock*1.05,smoothstep(1230.,1420.,y+(b-.5)*160.)*.7);
   return c;}
@@ -371,7 +371,7 @@ const GROUND_COLOR=`if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),lengt
   c*=1.+((n3-.5)*.20*smoothstep(1.4,.3,px)+(n4-.5)*.26*smoothstep(.3,.05,px));
   c=mix(c,c*vec3(1.09,1.02,.82),smoothstep(.5,.8,vn(w*.006+20.))*.6);
   diffuseColor.rgb=c*(1.-uRain*.22);}`;
-const terrainMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'ground',uniforms:{uRk:ROCKT,uF:{value:fieldTex},...BORE,...GHOLE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG+GHOLE_FRAG,color:'if(inBore(vWP)||inHole(vWP))discard;\n'+GROUND_COLOR,emissive:CLIFF_LIT});
+const terrainMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'ground',uniforms:{uRk:ROCKT,uPd:PADT,uF:{value:fieldTex},...BORE,...GHOLE},vert:'attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:ALPINE+GROUND_FRAG+GHOLE_FRAG,color:'if(inBore(vWP)||inHole(vWP))discard;\n'+GROUND_COLOR,emissive:CLIFF_LIT});
 const TILES=new Map();
 /* how low the skirt round a square of ground hangs at corner k of an edge (m corners, from H[o], st apart). The square next door may be drawn twice as coarsely, and across a gully or
    a ledge its edge is a straight line where this one follows the hill: on a steep mountain that left holes of up to seventy metres with sky in them. So: below everything within 50 m along the edge,
@@ -432,7 +432,7 @@ function*notHung(L,ti,tj,skip,k_){const t=TILES.get(ti+','+tj);if(!t)return L;co
 /* the same for the coarse sheets: the corners of a square's two triangles. a b above, c d below */
 function cutSq(pos,a,b,c,d,res){const y=k=>pos[k*3+1],p=Math.abs(y(a)-y(d)),q=Math.abs(y(b)-y(c));return q>res*.3&&p<q*.72?[a,c,d,a,d,b]:[a,c,b,b,c,d];}
 const FARN={value:2050};      /* how far out the fine tiles go before the coarse sheet takes over */
-const farMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'far',uniforms:{uRk:ROCKT,uF:{value:fieldTex},...BORE,uNear:FARN},vertEnd:'{float n=uNear*.3,f=90000.;gl_Position.z=((f+n)*gl_Position.w-2.*f*n)/(f-n);}',vert:'uniform float uNear;attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:'uniform float uNear;'+ALPINE+GROUND_FRAG,
+const farMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'far',uniforms:{uRk:ROCKT,uPd:PADT,uF:{value:fieldTex},...BORE,uNear:FARN},vertEnd:'{float n=uNear*.3,f=90000.;gl_Position.z=((f+n)*gl_Position.w-2.*f*n)/(f-n);}',vert:'uniform float uNear;attribute float aF;varying float vFw;varying vec3 vNW;',vertMain:'vFw=aF;vNW=normal;',frag:'uniform float uNear;'+ALPINE+GROUND_FRAG,
   color:'if(distance(vWP.xz,cameraPosition.xz)<uNear)discard;\n'+GROUND_COLOR,emissive:CLIFF_LIT,beam:false});
 /* From a hand's breadth away to 60 km is more than the depth buffer can tell apart: two ridges ten kilometres off, a hundred metres one behind the other, came out at the
    same depth, and which of them you saw changed as you rode. So the far sheets go first, with a depth of their own that begins where they do (proj, above). Then that's
