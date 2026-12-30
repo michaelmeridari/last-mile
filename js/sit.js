@@ -31,9 +31,9 @@ function seatNear(){let best=null,bs=1.15;const y=FT.y||0,fx=-Math.sin(FT.yaw),f
 const SITSOFT=/^E: (Order at|Browse games|Speak to|Talk to the mechanic|Try on|Ask at)/;
 function sitPrompt(pr,live){SITS.near=null;const s=CINE.sit;if(s&&s.chair)return live&&s.t<5?s.lie==='bath'?'E: Get out':'E: Stand up':'';
   if(!live||s||!P.foot||FT.hop>0||CLUB.dance||/E: |Hold /.test(pr)&&!(P.inside&&SITSOFT.test(pr))||P.job&&P.job.at==='hand')return pr;
-  const q=SITS.near=seatNear();return q?(/^E: /.test(pr)?'':pr.startsWith('B:')?pr.split('  ·  ')[0]+'  ·  ':'')+'E: Sit down':pr;}
+  const q=SITS.near=seatNear();return q?(/^E: /.test(pr)?'':pr.startsWith('B:')?pr.split('  ·  ')[0]+'  ·  ':'')+(q.lie==='bath'?'E: Get in':'E: Sit down'):pr;}
 function sitUse(){if(CINE.sit&&CINE.sit.chair){sitUp();return true;}const q=SITS.near;if(!q||!P.foot||CINE.sit||satOn(q.x,q.z))return false;
-  CINE.sit={x:q.x,y:q.y,z:q.z,yaw:q.yaw,t:0,chair:true,lie:q.lie||(q.open==='lounge'?'lounge':0),from:[FT.x,FT.z]};SITS.near=null;FT.x=q.x;FT.z=q.z;FT.yaw=q.yaw;FT.pitch=0;sfx('step-wood',.35);return true;}
+  CINE.sit={x:q.x,y:q.y,z:q.z,yaw:q.yaw,t:0,chair:true,lie:q.lie||(q.open==='lounge'?'lounge':0),w:q.w,from:[FT.x,FT.z]};SITS.near=null;FT.x=q.x;FT.z=q.z;FT.yaw=q.yaw;FT.pitch=0;q.lie==='bath'?sfx('bath-splash',.7):sfx('step-wood',.35);return true;}
 function sitUp(){const s=CINE.sit;CINE.sit=null;[FT.x,FT.z]=s.from;}
 function updateSit(dt,live){SITS.t-=dt;if(P.foot&&SITS.t<=0){SITS.t=.5;findSeats();}
   /* your own body is put in its seat by updateCinema, which waits for the cinema at Aldmoor to be built. Wake up a long way from there and it never is: until then, do it here */

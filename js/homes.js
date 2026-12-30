@@ -241,23 +241,27 @@ function*buildLevelG(B,li){
     if(!hole(r,up)){q(r.x0,r.x1,r.z0,r.z1);return;}const X0=Math.max(r.x0,S.x0),X1=Math.min(r.x1,S.x1),Z0=Math.max(r.z0,S.z1),Z1=Math.min(r.z1,S.z0);q(r.x0,X0,r.z0,r.z1);q(X1,r.x1,r.z0,r.z1);q(X0,X1,r.z0,Z0);q(X0,X1,Z1,r.z1);};
   for(const r of L.rooms){if(!r.void)slab(r,.03,true,...r.floor);if(!r.void&&!r.open)slab(r,ch,false,5,r.ceil||0xf3eee2);}
   /* the thickness of the floor above, round the stairwell */
-  if(S&&!li&&!S.open){const y0=ch-.01,y1=S.yb-S.ya+.03,c=0xe6dfce;b.st(5);hFace(b,'x',S.z0,-1,S.x0,S.x1,y0,y1,c);hFace(b,'x',S.z1,1,S.x0,S.x1,y0,y1,c);hFace(b,'z',S.x0,1,S.z1,S.z0,y0,y1,c);hFace(b,'z',S.x1,-1,S.z1,S.z0,y0,y1,c);}
+  if(S&&!li&&!S.open){const y0=ch-.01,y1=S.yb-S.ya+.03,c=0xe6dfce,zt=B.yu?Math.min(S.z0,Math.max(...B.levels[1].rooms.filter(r=>r.x0<S.x1&&r.x1>S.x0).map(r=>r.z1))):S.z0;/* no further than there's a floor up there */b.st(5);if(zt===S.z0)hFace(b,'x',S.z0,-1,S.x0,S.x1,y0,y1,c);hFace(b,'x',S.z1,1,S.x0,S.x1,y0,y1,c);hFace(b,'z',S.x0,1,S.z1,zt,y0,y1,c);hFace(b,'z',S.x1,-1,S.z1,zt,y0,y1,c);}
   for(const w of L.walls){const T=w.t||(w.out?.3:.12),H=w.h||[],SK=L.trim||0xe9e4d8;
     /* a side wall reaches round to the outer face of the front and back ones, or there's a slit up every corner */
     const cn=(u,d)=>{if(w.out&&w.ax==='z'&&w.ea===undefined)for(const q of L.walls)if(q.out===d&&q.ax==='x'&&w.at>q.a-.7&&w.at<q.b+.7){const f=q.at+d*(q.t||.3)/2,e=(f-u)*d;if(e>.01&&e<.65)return f;}return u+d*(d<0?w.ea||0:w.eb||0);};
+    let WA=w.a,WB=w.b;const caps=[];if(B.yu&&!w.out)for(const[u,d]of[[w.a,-1],[w.b,1]]){/* an inside wall has an end: shut it if it stops in the room, and take it round the corner if another one meets it there */
+      const q=L.walls.find(q=>q!==w&&q.ax!==w.ax&&Math.abs(u-q.at)<(q.t||(q.out?.3:.12))/2+.04&&w.at>q.a-.2&&w.at<q.b+.2),Q=q&&(q.t||.12)/2;if(q&&(q.out||q.a<=w.at-T/2+.011&&q.b>=w.at+T/2-.011))continue;if(q&&w.ax==='z')continue;const e=q?q.at+d*Q:u;if(d<0)WA=e;else WB=e;caps.push([e,d]);}
     const xs=[];for(const r of L.rooms)xs.push(...(w.ax==='x'?[r.x0,r.x1]:[r.z0,r.z1]));
     for(const s of[-1,1]){const p=w.at+s*T/2;
       if(w.out===s){for(const[u0,u1,y0,y1]of hCut(cn(w.a,-1),cn(w.b,1),w.y0??0,w.top||ch,H))hFace(e,w.ax,p,s,u0,u1,y0,y1,B.wallC,[B.wallS,B.seed],[30,60],L.fy);continue;}
-      for(const[u0,u1,y0,yy]of hCut(w.a,w.b,0,hi,H,xs)){const m=(u0+u1)/2,r=roomAt(w.ax==='x'?m:p+s*.1,w.ax==='x'?p+s*.1:m);if(!r)continue;const top=r.open||ch;if(y0>=top-.001)continue;const y1=Math.min(yy,top);const D=w.fin?null:r.dado,F=w.fin||r.wall;
+      for(const[u0,u1,y0,yy]of hCut(WA,WB,0,hi,H,xs)){const m=(u0+u1)/2,r=roomAt(w.ax==='x'?m:p+s*.1,w.ax==='x'?p+s*.1:m);if(!r)continue;const top=r.open||ch;if(y0>=top-.001)continue;const y1=Math.min(yy,top);const D=w.fin?null:r.dado,F=w.fin||r.wall;
         const put=(a,c,f)=>{if(c-a<.005)return;b.st(f[0]);hFace(b,w.ax,p,s,u0,u1,a,c,f[1]);};
         if(D){const d=r.dh||1.0;put(y0,Math.min(y1,d),D);put(Math.max(y0,d),y1,F);if(y0<=d&&y1>d){b.st(0);hBox(b,w.ax,p,p+s*.02,u0,u1,d,d+.05,SK);}}else put(y0,y1,F);
         if(y0<.01){b.st(0);hBox(b,w.ax,p,p+s*.018,u0,u1,0,.11,SK);}}}
+    for(const[e,d]of caps){const at=(k,o)=>w.ax==='x'?roomAt(e+d*k,w.at+o):roomAt(w.at+o,e+d*k),r=at(.1,0)||at(-.1,T/2+.1)||at(-.1,-T/2-.1);if(!r)continue;const o=w.ax==='x'?'z':'x',top=Math.max(...[at(-.1,T/2+.1),at(-.1,-T/2-.1),r].map(q=>q?q.open||ch:0)),D=w.fin?null:r.dado,F=w.fin||r.wall,h=D?r.dh||1:0;
+      if(D){b.st(D[0]);hFace(b,o,e,d,w.at-T/2,w.at+T/2,0,h,D[1]);b.st(0);hBox(b,o,e,e+d*.02,w.at-T/2-.02,w.at+T/2+.02,h,h+.05,SK);}b.st(F[0]);hFace(b,o,e,d,w.at-T/2,w.at+T/2,h,top,F[1]);b.st(0);hBox(b,o,e,e+d*.018,w.at-T/2-.018,w.at+T/2+.018,0,.11,SK);}
     /* frames, sills and glass */
     for(const h of H){const f=(p0,p1,m)=>{const q=(u0,u1,y0,y1)=>hBox(m,w.ax,p0,p1,u0,u1,y0,y1,h.fc||(m===e?0xc4bfb2:SK)),j=.055;q(h.a-j,h.a+.02,h.y0,h.y1+j);q(h.b-.02,h.b+j,h.y0,h.y1+j);q(h.a,h.b,h.y1-.02,h.y1+j);if(h.k==='win'){q(h.a-j-.03,h.b+j+.03,h.y0-.05,h.y0+.02);const n=h.n||Math.max(1,Math.round((h.b-h.a)/.9));for(let i=1;i<n;i++){const u=lerp(h.a,h.b,i/n);q(u-.022,u+.022,h.y0,h.y1);}if(h.bar){const y=lerp(h.y0,h.y1,.5);q(h.a,h.b,y-.018,y+.018);}}};
       if(h.k==='lift'){b.st(9);b.box(h.a,-.03,w.at-T/2-.06,h.b,.034,w.at+T/2+.02,0x8a8e94,true);const p=w.at+T/2;for(const[a,c,y0,y1]of[[h.a-.1,h.a,0,h.y1+.1],[h.b,h.b+.1,0,h.y1+.1],[h.a,h.b,h.y1,h.y1+.1]])hBox(b,w.ax,w.at-T/2,p+.03,a,c,y0,y1,0xb8bcc2);continue;}
       b.st(0);if(w.out){/* the inside's lining and the outside's meet in the middle: where they overlapped, they flickered */f(w.at-w.out*(T/2+.03),w.at,b);f(w.at,w.at+w.out*(T/2+.03),e);if(h.k==='win'||h.k==='glass'){const m=w.at;hFace(gl,w.ax,m,1,h.a,h.b,h.y0,h.y1,0xffffff);const x=w.ax==='x'?(h.a+h.b)/2:w.at-w.out*.25,z=w.ax==='x'?w.at-w.out*.25:(h.a+h.b)/2;L.wins.push([x,(h.y0+h.y1)/2+.2,z,clamp((h.b-h.a)*(h.y1-h.y0)*.42,.35,1.25)]);}}
       else f(w.at-T/2-.025,w.at+T/2+.025,b);
-      if(h.leaf&&w.out){b.st(7);hBox(b,w.ax,w.at-T/2-.01,w.at+T/2+.01,h.a,h.b,-.05,.034,0x6a4a30);}
+      if((h.leaf||B.yu&&h.k==='gap'&&!h.y0)&&w.out){b.st(7);hBox(b,w.ax,w.at-T/2-.01,w.at+T/2+.01,h.a,h.b,-.05,.034,0x6a4a30);}
       if(h.leaf)doorLeaf(B,li,w,h);}
     /* what you bump into: everything but the doorways */
     if(!w.ghost)for(const[u0,u1]of hSpan(w,H.filter(h=>h.k!=='win'&&(h.k!=='glass'||h.leaf))))L.rects.push(w.ax==='x'?[u0,u1,w.at-T/2,w.at+T/2]:[w.at-T/2,w.at+T/2,u0,u1]);yield;}
@@ -408,7 +412,9 @@ const HPLANS={...NVPLANS,
 };
 /* treads, a string and a handrail for the stairs in B.stairs; called from the level they start on */
 function hStair(b,g,ch){const S=HPLANS._s,n=14,w=S.x1-S.x0,rise=S.yb-S.ya;for(let i=0;i<n;i++){const z0=lerp(S.z0,S.z1,i/n),z1=lerp(S.z0,S.z1,(i+1)/n),y=rise*(i+1)/n;b.st(7);b.box(S.x0,y-.04,z1,S.x1,y,z0+.03,0x8a6242,true);b.st(0);b.box(S.x0,y-rise/n,z0-.01,S.x1,y-.04,z0+.0,0xe6dfce,true);b.st(3);b.box(S.x0+.16,y,z1,S.x1-.16,y+.012,z0+.035,0x8a3b32,true);}
-  b.st(7);const x=S.rail;b.tube([x,.0,S.z0+.02],[x,1.12,S.z0+.02],.045,.045,8,0x6a4529,true);b.tube([x,1.0,S.z0],[x,rise+.95,S.z1],.03,.03,7,0x6a4529);for(let i=1;i<n;i++){const z=lerp(S.z0,S.z1,i/n),y=rise*i/n;b.tube([x,y,z],[x,y+1.0,z],.012,.012,5,0xe6dfce);}}
+  b.st(7);const x=S.rail;b.tube([x,.0,S.z0+.02],[x,1.12,S.z0+.02],.045,.045,8,0x6a4529,true);b.tube([x,1.0,S.z0],[x,rise+.95,S.z1],.03,.03,7,0x6a4529);for(let i=1;i<n;i++){const z=lerp(S.z0,S.z1,i/n),y=rise*i/n;b.tube([x,y,z],[x,y+1.0,z],.012,.012,5,0xe6dfce);}
+  /* boarded in underneath, for stairs with nothing behind them. S.shut: which sides can be seen and walked up to: -1 the x0 one, 1 the x1 */if(S.shut){const c=0x7a5236,Z=i=>lerp(S.z0,S.z1,i/n);for(const s of S.shut){const X=s<0?S.x0:S.x1,o=X+s*.012;b.st(7);for(let i=0;i<n;i++){const y=rise*(i+1)/n-.02,q=[[o,0,Z(i)],[o,0,Z(i+1)],[o,y,Z(i+1)],[o,y,Z(i)]];s>0?b.quad(...q,c):b.quad(q[1],q[0],q[3],q[2],c);}b.box(Math.min(X,X+s*.03),0,S.z1,Math.max(X,X+s*.03),.12,S.z0,0x5a3a26,true);b.solids.push([X-.05,X+.05,S.z1,S.z0-.42]);}
+    b.st(7);b.box(S.x0-.04,0,S.z1-.05,S.x1,rise-.04,S.z1,c,true);b.solids.push([S.x0-.05,S.x1+.05,S.z1-.07,S.z1+.03]);}}
 /* bits for outside */
 const HX={
   lantern(p,x,y,z){p.box(x-.03,y,z,x+.03,y+.05,z+.18,0x22252a,true);p.box(x-.07,y-.22,z+.08,x+.07,y,z+.22,0x22252a);HX.lamps.push([x,y-.11,z+.15]);},lamps:[],
@@ -685,7 +691,7 @@ function homeWalk(x,z,px,pz){const R=.35;
   const S=B.stairs;let[lx,lz]=toLocal(B,x,z);const[ox,oz]=toLocal(B,px,pz);
   /* stairs: on at either end, off at either end */
   if(HM.st){if(lz>=S.z0){HM.st=0;HM.lv=0;}else if(lz<=S.z1){HM.st=0;HM.lv=1;}else{lx=clamp(lx,S.x0+.26,S.x1-.26);return hDone(B,lx,lz,B.y+lerp(S.ya,S.yb,(S.z0-lz)/(S.z0-S.z1)));}}
-  if(S&&lx>S.x0&&lx<S.x1&&lz<S.z0&&lz>S.z1&&(HM.lv?oz<=S.z1+.01:oz>=S.z0-.01)){HM.st=1;return hDone(B,clamp(lx,S.x0+.26,S.x1-.26),lz,B.y+lerp(S.ya,S.yb,(S.z0-lz)/(S.z0-S.z1)));}
+  if(S&&lx>S.x0&&lx<S.x1&&lz<S.z0&&lz>S.z1&&(HM.lv?oz<=S.z1+.01:oz>=S.z0-.01||S.shut&&lz>S.z0-.42&&(ox<=S.x0||ox>=S.x1)/* on to the bottom step from beside it */)){HM.st=1;return hDone(B,clamp(lx,S.x0+.26,S.x1-.26),lz,B.y+lerp(S.ya,S.yb,(S.z0-lz)/(S.z0-S.z1)));}
   const L=B.levels[HM.lv];[lx,lz]=hPush(L.rects.concat(hShut(B,HM.lv)),lx,lz,R);
   if(B.lifts){const c=LIFTS.find(c=>Math.abs(lx-c.cx)<1.04&&lz<LIFT.zd);HM.car=c?c.i:-1;if(c){lx=clamp(lx,c.cx-1+.3,c.cx+1-.3);lz=Math.max(lz,LIFT.z0+.38);}}
   /* wherever that ended up has to be floor: if it isn't, stay where you were. Downstairs you can walk out of the door */
