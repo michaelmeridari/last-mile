@@ -282,8 +282,8 @@ vec3 yupk(vec3 c,vec2 w,float y,vec3 N,float px,float a,float b,float d,float e)
   float ho=(.47-st)*3.4+K.a*1.25*smoothstep(.90,.60,st)+(b-.5)*.55+(t-.5)*.40,rr=k*smoothstep(.42,.12,ho);c=mix(c,c*(.72+.42*K.r/.6),k*smoothstep(.2,.45,st));c=mix(c,rk,rr);
   /* snow: lower where it's level; on a face, only along the ledges */
   float sn=smoothstep(1165.,1345.,y+(a-.5)*150.+(b-.5)*110.-max(0.,st-.12)*700.+K.a*520.*smoothstep(1040.,1330.,y)*smoothstep(.1,.3,st))*smoothstep(.60,.40,st-K.a*.42+(b-.5)*.16+(t-.5)*.10);gBmp*=max(rr,k*smoothstep(.2,.45,st)*.5)*(1.-.75*sn);
-  vec3 sw=mix(vec3(.45,.515,.64),vec3(.60,.635,.69),smoothstep(.0,.55,N.y*.6+.4*b))*(.95+.07*d)*(.97+.05*e);
-  return mix(c,sw,sn*k);}
+  vec3 sw=mix(vec3(.45,.515,.64),vec3(.60,.635,.69),smoothstep(.0,.55,N.y*.6+.4*b))*(.95+.07*d)*(.97+.05*e)*mix(1.,.84,smoothstep(.02,.30,st));
+  return mix(min(c,mix(vec3(1.4),vec3(.68,.71,.77),k)),sw,sn*k);}
 /* Yunhai (js/am/yunhai.js): soft green, grey limestone streaked black and rust on the steep faces, and what's planted on the hillsides along the
    contours: f runs from -.30, nothing, up to -.14, rice in steps, and down to -.46, rows of tea */
 vec3 yunh(vec3 c,vec2 w,float y,vec3 N,float px,float f){float st=1.-N.y,nr=smoothstep(.5,.08,px),md=smoothstep(2.2,.4,px),a=va(w*.029),b=va(w*.17+3.),d=va(w*.9+7.),e=va(w*4.3),g=va(w*11.);
@@ -291,10 +291,8 @@ vec3 yunh(vec3 c,vec2 w,float y,vec3 N,float px,float f){float st=1.-N.y,nr=smoo
   /* under the bamboo, sun through the leaves */
   if(y<640.){float bm=smoothstep(.012,.05,c.r-c.g)*(1.-uNight)*(1.-uRain);vec2 u=w+vec2(sin(uTime*.31),cos(uTime*.23))*.25;c*=1.+bm*(-.30+.95*smoothstep(.50,.72,va(u*.62)*.55+va(u*1.9+3.)*.45));}
   if(w.y<-37900.)return yupk(c,w,y,N,px,a,b,d,e);
-  vec2 q=vec2(abs(N.x)>abs(N.z)?w.y:w.x,y);float cr=va(q*vec2(.24,.035)+a*3.),fi=va(q*vec2(1.1,.7)),dk=va(q*vec2(.55,.022)+11.);
-  float ff=smoothstep(11.,1.5,px);fi=mix(.5,fi,ff);d=mix(.5,d,md);dk=mix(.5,dk,ff);cr=mix(.5,cr,smoothstep(30.,6.,px));vec3 rock=mix(vec3(.37,.375,.355),vec3(.62,.61,.565),cr*.75+fi*.25)*(.80+.28*d);rock=mix(rock,vec3(.17,.18,.175),smoothstep(.56,.80,dk)*.75);rock=mix(rock,vec3(.55,.41,.28),smoothstep(.70,.88,va(q*vec2(.08,.05)+5.))*.45);
-  rock=mix(rock,vec3(.17,.25,.09)*(.7+.7*fi),smoothstep(.50,.72,va(q*vec2(.13,.17)+2.)*.6+b*.4));
-  float te=clamp((-.31-f)/.12,0.,1.),ri=clamp((f+.29)/.12,0.,1.),up=max(te,ri);c=mix(c,rock,smoothstep(.16,.31,st+(b-.5)*.10+(d-.5)*.07)*(1.-up));
+  d=mix(.5,d,md);vec4 K=cliff(w,y,N,a,b);vec3 rock=mix(K.rgb*(.87+.26*mix(.5,e,nr)),vec3(.17,.25,.09)*(.7+.7*d),smoothstep(.30,.62,K.a*.8*smoothstep(.85,.5,st)+(b-.5)*.7+.14));
+  float te=clamp((-.31-f)/.12,0.,1.),ri=clamp((f+.29)/.12,0.,1.),up=max(te,ri);float rw=smoothstep(.16,.31,st+(b-.5)*.10+(d-.5)*.07)*(1.-up);c=mix(c,rock,rw);gBmp*=rw;
   if(te>.01){float r=y/.62,aa=fwidth(r),s=mix(smoothstep(.16,.42,abs(fract(r)-.5)),.45,smoothstep(.25,.9,aa));vec3 t=mix(vec3(.115,.215,.055),vec3(.30,.275,.15),s)*(.80+.30*va(w*.6)+.25*(b-.5));c=mix(c,t,smoothstep(.35,.7,te+(d-.5)*.2));}
   if(ri>.01){float r=y/1.5,aa=fwidth(r),k=floor(r),h=h21(vec2(k,floor(w.x*.012)+floor(w.y*.009)*7.));vec3 p=h<.34?mix(vec3(.50,.57,.54),vec3(.34,.42,.36),b):h<.80?vec3(.24,.40,.085)*(.85+.4*b):vec3(.52,.47,.17)*(.85+.3*b);float ln=smoothstep(.80,.88,fract(r))*(1.-smoothstep(.5,1.4,aa));p=mix(p,vec3(.20,.21,.10)*(.7+.6*d),ln);c=mix(c,mix(p,vec3(.33,.42,.20),smoothstep(.5,1.4,aa)*.8),smoothstep(.4,.7,ri));}
   /* the paddies on the plain, seen from further off than they're built: the same ones, in the same places (yuPad, js/am/yunhai.js) */
