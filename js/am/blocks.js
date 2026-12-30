@@ -78,7 +78,7 @@ vec3 brut(vec3 c,vec2 p,vec2 B,vec2 a,float sub,float sd,vec3 V,vec3 N){gT=1.;
   float g=p.y<3.9?0.:1.,fl=floor((p.y-3.9)/3.3),bw=cor?1.18:1.3,ix=floor(p.x/bw);vec2 q=vec2(p.x-(ix+.5)*bw,g<.5?p.y:p.y-3.9-fl*3.3);if(g<.5&&!cor)return c;
   vec2 wc=cor?(g<.5?vec2(0.,1.75):vec2(0.,1.95)):vec2(0.,1.85),wh=vec2(bw*.5-.03,cor?(g<.5?1.55:.92):.78);float ok=step(p.y,B.y-.5)*(cor?1.:step(.45,p.x)*step(p.x,B.x-.45));
   if(!cor&&fract(sd*29.)<.5)c=mix(c,mix(vec3(.24,.38,.40),vec3(.52,.36,.16),step(.25,fract(sd*29.)))*(.85+.2*vn(p*2.)),rc(q,vec2(0.,.62),vec2(bw,.36),a)*ok*.85);
-  c=mix(c,vec3(.10,.105,.11),rc(q,wc,vec2(bw,wh.y+.09),a)*ok);float w=rc(q,wc,wh,a)*ok;vec3 k=gE;vec3 pn=pane(V,N,floor(ix/2.)+fl*17.+sd*77.+g*3.,cor?.66:.34,.8);vec3 l=(gE-k)*vec3(1.,1.02,1.1);
+  c=mix(c,vec3(.10,.105,.11),rc(q,wc,vec2(bw,wh.y+.09),a)*ok);float w=rc(q,wc,wh,a)*ok;vec3 k=gE;vec3 pn=pane(V,N,floor(ix/2.)+fl*17.+sd*77.+g*3.+(cor?floor(vWP.x*.5+vWP.z*.37):0.),cor?.60:.34,.8);vec3 l=(gE-k)*vec3(1.,1.02,1.1)*(cor?.62:1.);
   float bl=step(h21(vec2(ix+fl*9.,sd*20.)),.5)*step(.9*h21(vec2(ix,fl+sd*8.)),(q.y-wc.y)/wh.y);if(!cor)pn=mix(pn,vec3(.62,.62,.58)*(.4+.4*(1.-uNight)),bl*.6);c=mix(c,pn,w);gE=k+l*w;
   if(cor)c=mix(c,vec3(.07,.07,.075),step(B.y-.55,p.y));return c;}
 `;
@@ -149,7 +149,7 @@ const FACADE_COLOR=`{gE=vec3(0.);float st=floor(vA.z+.01),sub=fract(vA.z+.005),s
   else if(st>12.5){vec2 q=vec2(p.x/.62,p.y/.31);q.x+=.5*mod(floor(q.y),2.)+h21(vec2(floor(q.y),sd*9.))*.35;float f=smoothstep(.8,.15,max(a.x/.62,a.y/.31));vec2 e=abs(fract(q)-.5);float r=h21(floor(q)+3.);c*=mix(1.,.72+.56*r,f)*(.86+.22*vn(p*3.1+sd*17.))*(.84+.26*vn(p*.42+sd*5.));c*=1.-.38*f*max(smoothstep(.45,.49,e.x),smoothstep(.40,.48,e.y));
     /* damp near the ground */c*=.80+.20*smoothstep(0.,1.1,p.y);}
   /* street light washing up the lowest few metres after dark */
-  if(st<5.5||st>6.5&&st<7.5||st>9.5)gE+=c*vec3(1.,.74,.44)*uNight*.34*smoothstep(7.5,1.,p.y);
+  if(st<5.5||st>6.5&&st<7.5||st>9.5&&!(st>13.5&&(sub>.45&&sub<.55&&st<14.5||st>14.5&&st<15.5&&sub<.3)))gE+=c*vec3(1.,.74,.44)*uNight*.34*smoothstep(7.5,1.,p.y);
   diffuseColor.rgb=c*(1.-uRain*.16);}`;
 function facadeMat(far){return worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'facade'+(far?'F':''),uniforms:{uNames:{value:fasciaT},uSky:skyU.hor},
   vert:'attribute vec4 fA;attribute vec2 fB;'+(far?'attribute vec2 fC;':'')+'varying vec4 vA;varying vec2 vB;',
