@@ -15,5 +15,7 @@ for(const n of['pointerdown','click'])document.addEventListener(n,e=>{const b=e.
 showUnits();
 /* ---- how much the view moves about: walking, engine, rough ground, horses, skis, sleds, knocks. 1 as built, 0 perfectly steady; each player's own */
 const VIEWK={k:1};try{const v=localStorage.getItem('lm-bob');if(v!==null&&v!==''&&isFinite(+v))VIEWK.k=Math.min(1,Math.max(0,+v));}catch(_){}
+/* if your computer's been told you'd rather things kept still, the view does too, till you say otherwise in the settings */
+try{if(localStorage.getItem('lm-bob')===null&&matchMedia('(prefers-reduced-motion:reduce)').matches)VIEWK.k=0;}catch(_){}
 {const i=document.querySelector('#vBob'),n=document.querySelector('#vBobN');if(i&&n){const show=()=>n.textContent=i.value==='0'?'Off':i.value+'%';i.value=Math.round(VIEWK.k*100);show();
   i.addEventListener('input',()=>{VIEWK.k=i.value/100;show();try{localStorage.setItem('lm-bob',VIEWK.k);}catch(_){}});}}

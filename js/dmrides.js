@@ -216,7 +216,7 @@ DMO.off=i=>{const a=DMO.ang(i>>2)*DMO.RR;return Math.abs(a)<3.6?[clamp(a,-3.6,3.
 DMO.say=o=>{const f=DMO.off(o.seat);if(f&&o.t>6)return'E: Step off  ·  or stay for another turn';if(o.hold>0)return'Keep holding';return o.t<8?'{w}{a}{s}{d} to walk about in here'.replace(/\{(\w)\}/g,(_,k)=>keyLabel(k).toUpperCase()):o.t<18?'Hold E to be let off early':'';};
 DMO.fr=[];DMO.qt=[];
 DMO.drive=(o,dt,live)=>{if(o.ux===undefined){const s=DMO.S[o.seat&3];o.ux=s[0];o.uz=s[1]*.6;o.yw=FT.yaw;o.ph=o.am=0;}
-  {const f=live&&!phoneOpen&&o.t>1?(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0):0,r=live&&!phoneOpen&&o.t>1?(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0):0,l=Math.hypot(f,r)||1,S=Math.sin(o.yw),C=Math.cos(o.yw),v=1.25*dt/l;o.ux+=(-S*f+C*r)*v;o.uz+=(-C*f-S*r)*v;o.am+=((f||r?.55:0)-o.am)*Math.min(1,dt*9);o.ph+=dt*6.4*(f||r?1:0);
+  {const f=live&&!phoneOpen&&o.t>1?(keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0):0,r=live&&!phoneOpen&&o.t>1?(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0):0,l=Math.hypot(f,r)||1,S=Math.sin(o.yw),C=Math.cos(o.yw),v=1.25*dt/l;o.ux+=(-S*f+C*r)*v;o.uz+=(-C*f-S*r)*v;o.am+=((f||r?.57:0)-o.am)*Math.min(1,dt*9);o.ph+=dt*1.25*Math.PI/gaitL(1.25)*(f||r?1:0);
     for(const m of COOP.mates.values())if(m.s.foot&&m.s.dm&&m.s.dm.r===1&&m.s.dm.i>>2===o.seat>>2&&m.dmO){const x=o.ux-m.dmO[0],z=o.uz-m.dmO[1],d=Math.hypot(x,z);if(d<.42&&d>.01){o.ux+=x/d*(.42-d);o.uz+=z/d*(.42-d);}}
     const d=Math.hypot(o.ux,o.uz);if(d>.90){o.ux*=.90/d;o.uz*=.90/d;}}
   o.hold=live&&o.t>8&&keys['e']&&!DMO.off(o.seat)?(o.hold||0)+dt:0;if(o.hold>.9){o.hold=-9;blackout(()=>{if(DMR.on!==o)return;dmLeave();const[x,z]=dmW(0,46.6);FT.x=x;FT.z=z;FT.yaw=0;FT.y=DMP.Y+1.2;});}};
