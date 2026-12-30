@@ -64,3 +64,6 @@ Asked 29 Dec 23:43: Microsoft Store for the app (he opens the account 30 Dec, I 
 House helper merged 30 Dec 00:20 (branch house). Its checker: tools/check/rooms.cjs.
 
 30 Dec 01:50: courier codes (js/kept.js, worker/kept.js: read their tops). Michael chose one-time codes, plus a spare key that can go in an email from his own mail program, never through us.
+
+30 Dec 03:00: peaks helper merged (rock, seams, mist, paddies, signs, Lip Lane track; tools/check/{seams,steps}.cjs, look.js). Left over: distant mountains in mist are flat pale shapes; steep cliffs up to 3 m between what's drawn and what's stood on.
+Michael, 30 Dec 01:58: would rather have optional ACCOUNTS (email and a six-digit code, no password) beside the courier codes, with a privacy policy. Proposed Resend + a domain of his; waiting for his yes. Nothing built.
