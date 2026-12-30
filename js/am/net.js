@@ -446,10 +446,14 @@ LINES.alpath='tar=mix(vec3(.44,.35,.23),vec3(.58,.47,.31),n1*.7+.2*n2)*(1.+(gr-.
 /* nobody's made this one. It's where the grass lies flat: a pale stripe for each wheel, brushed the way you're going, taller in the middle, and no edge you could point to */
 LINES.algrass='vec3 gs=mix(vec3(.50,.43,.215),vec3(.37,.40,.185),smoothstep(.3,.75,vn(vWP.xz*.021)*.6+vn(vWP.xz*.11)*.4))*(.84+.3*n2);float wv=.22*(vn(vRd.yy*.05)-.5),wt=smoothstep(.52,.10,abs(am-.72+wv)),br=vn(vec2(m*26.,vRd.y*1.1))*.6+vn(vec2(m*9.,vRd.y*.35))*.4;vec3 fl=mix(vec3(.62,.55,.33),vec3(.70,.64,.42),br);tar=mix(gs,fl,wt*(.34+.40*br)*smoothstep(.15,.5,vn(vRd.yy*.021+3.)+.25));tar*=1.+(gr-.5)*.16*near;tar=mix(tar,vec3(.44,.36,.23),wt*smoothstep(.72,.86,vn(vWP.xz*.45))*.45);';
 LINES.bridge=LINES.a;LINES.promenade=LINES.pedestrian;
+/* paths and tracks have no edge: they thin out into whatever's beside them, and at an end into whatever's there. So these are see-through at the sides, with the ground going on underneath (js/yuland.js), and aE,
+   on their corners, says how near an end it is. Their paint gives soft: how solid */
+const SOFTROAD=new Set(['yupath','yugrass']);
+function softEnds(r,ms){if(!SOFTROAD.has(r.mat||r.cls))return ms;const F=r.fade||[1,1];for(const m of[].concat(ms)){const rd=m.geometry&&m.geometry.attributes.rd;if(!rd||!SOFTROAD.has(m.material.userData.road))continue;const a=new Float32Array(rd.count);for(let i=0;i<rd.count;i++){const s=rd.getY(i);a[i]=Math.max(F[0]?1-s/5:0,F[1]?1-(r.len-s)/5:0,0);}m.geometry.setAttribute('aE',new THREE.BufferAttribute(a,1));m.renderOrder=.5;}return ms;}
 function roadMatFor(cls){
-  const m=new THREE.MeshPhongMaterial({color:0xffffff,specular:0x111111,shininess:20});
-  return worldFX(m,{key:'road'+cls,vert:'attribute vec2 rd;varying vec2 vRd;',vertMain:'vRd=rd;',photo:'own',frag:ROAD_FRAG+'const float H='+RC[cls].half.toFixed(2)+';float gEye;vec3 gEyeC;',
-    color:`{float m=vRd.x,am=abs(m),w=0.,y=0.,grass=0.,eye=0.;vec3 eyeC=vec3(1.);
+  const soft=SOFTROAD.has(cls),m=new THREE.MeshPhongMaterial({color:0xffffff,specular:0x111111,shininess:20,transparent:soft,depthWrite:!soft});m.userData.road=cls;
+  return worldFX(m,{key:'road'+cls,vert:'attribute vec2 rd;varying vec2 vRd;'+(soft?'attribute float aE;varying float vE;':''),vertMain:'vRd=rd;'+(soft?'vE=aE;':''),photo:'own',frag:ROAD_FRAG+(soft?'varying float vE;':'')+'const float H='+RC[cls].half.toFixed(2)+';float gEye;vec3 gEyeC;',
+    color:`{float m=vRd.x,am=abs(m),w=0.,y=0.,grass=0.,eye=0.,soft=1.;vec3 eyeC=vec3(1.);
       float n1=vn(vWP.xz*.35),n2=vn(vWP.xz*3.1),gr=h21(floor(vWP.xz*26.));float near=smoothstep(.06,.0,fwidth(m));
       vec3 tar=vec3(.205,.208,.222)*(.86+.24*n1+.08*n2+(gr-.5)*.16*near);
       float patchy=smoothstep(.62,.66,vn(vec2(vRd.y*.045,floor(m*.36)*3.7+7.)));tar*=1.-.13*patchy;
@@ -464,7 +468,7 @@ function roadMatFor(cls){
       /* Norvale: ploughed snow along the edges, and a dusting between the wheel tracks higher up */
       if(vWP.z<-20000.&&vWP.x<31400.){float sy=smoothstep(110.,300.,vWP.y+(n1-.5)*70.),sn=(1.-thawAt(vWP.xz))*max(smoothstep(H-1.05,H-.1,am+(n2-.5)*.7)*smoothstep(80.,200.,vWP.y),smoothstep(.62,.9,vn(vWP.xz*.16)*.6+n2*.4+.10*sy)*sy*.55*smoothstep(.1,.9,abs(abs(am-H*.5)-.75)))*smoothstep(31300.,29700.,vWP.x);tar=mix(tar,vec3(.66,.70,.77)*(.94+.1*n2),sn);}
       tar*=1.-uRain*.34;
-      diffuseColor.rgb=tar;gEye=clamp(eye,0.,1.)*band(mod(vRd.y,18.),9.,.06,fwidth(vRd.y)*.6);gEyeC=eyeC;}`,
+      diffuseColor.rgb=tar;${soft?'diffuseColor.a=clamp(soft,0.,1.)*smoothstep(0.,.55,1.-vE+(n2-.5)*.5*step(.001,vE));':''}gEye=clamp(eye,0.,1.)*band(mod(vRd.y,18.),9.,.06,fwidth(vRd.y)*.6);gEyeC=eyeC;}`,
     emissive:`{vec3 dd=vWP-uHlP;float dl=length(dd),fr=smoothstep(.93,.985,dot(dd/dl,uHlD));totalEmissiveRadiance+=gEyeC*gEye*fr*uNight*smoothstep(230.,20.,dl)*2.4;}`});
 }
 const ROADMATS={};
@@ -643,7 +647,7 @@ const furnMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x
 for(const r of ROADS){
   const P=r.pts,CH=60;     /* pieces of ~500 m so the camera can skip what's behind it */
   for(let i0=0;i0<r.n-1;i0+=CH){const i1=Math.min(r.n-1,i0+CH);
-    if(!r.noMesh)roadPiece(P,i0,i1,r.half,()=>{if(r.stub)return stubbed(r,i0,i1);if(stony(r)&&!r.rope&&!['plank','yustair','promenade'].includes(r.cls))return pedPiece(r,i0,i1);if(r.cls==='slip')return slipPiece(r,i0,i1);const m=r.cls==='roundabout'?ribbon(P,i0,i1,-r.half,r.half,.065,ROADMATS[r.mat||r.cls],true):[].concat(tarPiece(r,P,i0,i1));for(const q of[].concat(m))q.receiveShadow=true;return m;});
+    if(!r.noMesh)roadPiece(P,i0,i1,r.half,()=>softEnds(r,(()=>{if(r.stub)return stubbed(r,i0,i1);if(stony(r)&&!r.rope&&!['plank','yustair','promenade'].includes(r.cls))return pedPiece(r,i0,i1);if(r.cls==='slip')return slipPiece(r,i0,i1);const m=r.cls==='roundabout'?ribbon(P,i0,i1,-r.half,r.half,.065,ROADMATS[r.mat||r.cls],true):[].concat(tarPiece(r,P,i0,i1));for(const q of[].concat(m))q.receiveShadow=true;return m;})()));
     /* pavements with kerbs in town */
     if(r.cls==='street'||r.cls==='link'&&r.mat==='street'||((r.cls==='a'||r.cls==='b'||r.cls==='ring'||r.cls==='dual')&&PLACES.some(pl=>pl.type!=='village'&&Math.hypot(P[i0].x-pl.x,P[i0].z-pl.z)<pl.R*.9))){
       (r.pave=r.pave||[])[i0/CH]=1;}

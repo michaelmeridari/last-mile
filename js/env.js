@@ -35,7 +35,7 @@ function collideWorld(x,z,R,y){
   let hit=null;const seen=new Set();
   for(let a=Math.floor((x-R)/CGS);a<=Math.floor((x+R)/CGS);a++)for(let b=Math.floor((z-R)/CGS);b<=Math.floor((z+R)/CGS);b++){
     const l=CG.get(a+','+b);if(!l)continue;
-    for(const c of l){if(seen.has(c))continue;seen.add(c);if(y!==undefined&&c.y0!==undefined&&(y<c.y0||y>c.y1))continue;
+    for(const c of l){if(seen.has(c))continue;seen.add(c);if(y!==undefined&&c.y0!==undefined&&(y<c.y0||y>c.y1))continue;if(c.jmp&&FT.hop>.25&&P.foot)continue;/* a rail low enough to jump */
       if(c.t===0){const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);if(d<c.r+R&&d>1e-6){const nx=dx/d,nz=dz/d;x=c.x+nx*(c.r+R);z=c.z+nz*(c.r+R);hit={nx,nz};}continue;}
       const dx=x-c.x,dz=z-c.z;let lx=dx*c.co-dz*c.si,lz=dx*c.si+dz*c.co;
       const qx=clamp(lx,-c.hw,c.hw),qz=clamp(lz,-c.hd,c.hd);let ex=lx-qx,ez=lz-qz,d=Math.hypot(ex,ez);
