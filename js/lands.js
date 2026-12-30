@@ -42,7 +42,7 @@
    things round you are ready, and only if they aren't already. */
 const LBORDERS=[];      /* border posts between two countries that aren't Aldmoor: {at:[km east, km north], road, from, to, dir:[x,z]} (border.js) */
 const LAND_NEAR=11000,LAND_FETCH=14000,LAND_FAR=27000;      /* the last: from where its hills show on the horizon (the camera sees 60 km, or mountains get sliced off at the edges as you turn your head) */
-const LANDS={aldmoor:{k:'aldmoor',name:'Aldmoor',x0:WB.x0,x1:WB.x1,z0:NV_Z,z1:WB.z1,flag:[0x243a5a,0xe8812a,0xefe8d6],fl:'h'},
+const LANDS={aldmoor:{k:'aldmoor',name:'Aldmoor',x0:WB.x0,x1:WB.x1,z0:NV_Z,z1:WB.z1,flag:[0x2e6fbe,0xf28a2e,0xfbf7ee],fl:'h'},
   norvale:{k:'norvale',name:'Norvale',x0:MAPDATA.norvale.bounds[0]*KM,x1:MAPDATA.norvale.bounds[2]*KM,z0:-MAPDATA.norvale.bounds[3]*KM,z1:NV_Z,flag:[0x8a2a3a,0xf0d060,0xf6f1e4],fl:'m'}};
 /* ---- flags ---- a country has three colours (flag) and a way of laying them out (fl): 'h' bands lying down, 'v' standing up (what you get if you say nothing),
    'd' the middle one as a sash from the bottom of the pole to the top corner, 's' all the first colour with one thin upright stripe of the second, three quarters of the way along.
@@ -62,7 +62,8 @@ function flagCloth(p,c,at,sh,fine){const k=flagKey(c),L=k&&LANDS[k],C=L?L.flag:c
     else{const q=f==='s'?(m>FLSTR[0]&&m<FLSTR[1]?C[1]:C[0]):C[Math.min(2,Math.floor(m*3))];for(let j=0;j<2;j++)put(q,j/2,(j+1)/2,j/2,(j+1)/2);}}}
 /* one that's out in the wind: a mesh of its own, added to parent, whose vertex shader does the flapping. at(u,v) as above, in the parent's own metres; k: how hard */
 let _flagM=null;const flagWaveMat=()=>_flagM||(_flagM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x080808,side:THREE.DoubleSide}),{key:'flagwave',vert:'attribute vec2 aU;varying float vSh;',frag:'varying float vSh;',
-  vertMain:'{float u=aU.x,p=modelMatrix[3].x*.7+modelMatrix[3].z*1.3+aU.y*3.,g=.72+.28*sin(uTime*.37+p)+uRain*.35,w=u*8.2-uTime*(4.4+uRain*2.)+p+position.y*.9,e=smoothstep(0.,.30,u);transformed+=normal*(aU.y*g*e*(.6+.7*u)*(sin(w)+.35*sin(w*1.9+1.3)));transformed.y+=.35*aU.y*u*u*sin(w*.5+uTime*.8)-(1.-g)*u*u*.22;vSh=e*cos(w)*g;}',color:'diffuseColor.rgb*=.95+.13*vSh;'}));
+  vertMain:'{float u=aU.x,p=modelMatrix[3].x*.7+modelMatrix[3].z*1.3+aU.y*3.,g=.72+.28*sin(uTime*.37+p)+uRain*.35,w=u*8.2-uTime*(4.4+uRain*2.)+p+position.y*.9,e=smoothstep(0.,.30,u);transformed+=normal*(aU.y*g*e*(.6+.7*u)*(sin(w)+.35*sin(w*1.9+1.3)));transformed.y+=.35*aU.y*u*u*sin(w*.5+uTime*.8)-(1.-g)*u*u*.22;vSh=e*cos(w)*g;}',color:'diffuseColor.rgb*=.95+.13*vSh;',
+  /* the light comes through it: a flag against the sun isn't black */emissive:'totalEmissiveRadiance+=diffuseColor.rgb*.34*(1.-uNight)*(1.-uRain*.4);'}));
 function flagFly(parent,c,at,k){const pos=[],col=[],au=[],nor=[],a=at(0,.5),b=at(1,.5),d=at(.5,0),e=at(.5,1),X=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=X.clone().cross(new THREE.Vector3(d[0]-e[0],d[1]-e[1],d[2]-e[2])).normalize(),am=(k||1)*.055*X.length();let i=0;
   flagCloth({quad(A,B,D,E,K){if(i++%2)return;for(const q of[A,B,D,A,D,E]){pos.push(q[0],q[1],q[2]);col.push(K.r,K.g,K.b);au.push(q.u,am);nor.push(n.x,n.y,n.z);}}},c,(u,v)=>{const q=at(u,v);q.u=u;return q;},null,true);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('aU',new THREE.Float32BufferAttribute(au,2));g.computeBoundingSphere();g.boundingSphere.radius+=.6;const m=new THREE.Mesh(g,flagWaveMat());m.castShadow=true;parent.add(m);return m;}
