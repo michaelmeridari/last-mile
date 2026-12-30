@@ -58,7 +58,7 @@ function aldPitch(p,x0,hw,y0,y1,z0,z1,c,cr){p.st(4);p.quad([x0+hw,y0,z1],[x0+hw,
 
 /* ================= the building ================= */
 const CTH={hw:5.6,aw:11,ey:15.8,ry:22.6,n:6,bz:5,z0:24.4,tz:[-14,-5.6],tx:14.6,cy:14.2,cz:-26,TX:9.6,TZ:28.2,TH:3.8,TT:29.6,
-  C:0xc79c89,C2:0xd9b8a6,C3:0xb08674,SL:0x4c525a};
+  C:0xd9ad99,C2:0xe6c8b6,C3:0xc09682,SL:0x4c525a};
 function*cthBuild(){const p=new StoneGB(),K=CTH,{C,C2,C3,SL}=K,sides=f=>{for(const s of[-1,1]){p.at(0,0,0,s*Math.PI/2);f(s,z=>-s*z);p.m=null;}},SK=(K.ry-K.ey)/(K.hw+.55);
   /* ---- aisles, clerestory, and what holds them up ---- */
   const zc=i=>K.z0-K.bz*(i+.5),zb=i=>K.z0-K.bz*i,ze=K.z0-K.bz*K.n;
@@ -141,10 +141,10 @@ const ALDC={near:null,far:null,g:null};
 const aldAt=k=>{const s=ALD.at[k];return{...s,W:(x,z)=>[s.x+x*s.oz+z*s.ox,s.z-x*s.ox+z*s.oz],L:(X,Z)=>{const a=X-s.x,b=Z-s.z;return[a*s.oz-b*s.ox,a*s.ox+b*s.oz];}};};
 /* a path of flags lying on the grass. L: [[x,z,half its width]..] in the site's own space */
 function aldPath(p,A,L,up){p.st(7);const Y=(x,z)=>{const[a,b]=A.W(x,z);return groundH(a,b)-A.y+(up||.05);};let pv=null;for(let i=0;i<L.length;i++){const a=L[Math.max(0,i-1)],b=L[Math.min(L.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=dz/l,nz=-dx/l;L[i].n=[nx,nz];}
-  for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2.5));for(let k=i>1?1:0;k<=n;k++){const t=k/n,x=lerp(a[0],b[0],t),z=lerp(a[1],b[1],t),w=lerp(a[2],b[2],t),nx=lerp(a.n[0],b.n[0],t),nz=lerp(a.n[1],b.n[1],t),r=[-1,0,1].map(e=>[x+nx*w*e,Y(x+nx*w*e,z+nz*w*e),z+nz*w*e]);if(pv)for(let j=0;j<2;j++)p.quad(pv[j],pv[j+1],r[j+1],r[j],0xb9a898);pv=r;}}}
+  for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2.5));for(let k=i>1?1:0;k<=n;k++){const t=k/n,x=lerp(a[0],b[0],t),z=lerp(a[1],b[1],t),w=lerp(a[2],b[2],t),nx=lerp(a.n[0],b.n[0],t),nz=lerp(a.n[1],b.n[1],t),r=[-1,0,1].map(e=>[x+nx*w*e,Y(x+nx*w*e,z+nz*w*e),z+nz*w*e]);if(pv)for(let j=0;j<2;j++)p.quad(pv[j],r[j],r[j+1],pv[j+1],0x8b7f75);pv=r;}}}
 if(ALD.at.cathedral){const A=ALDC.A=aldAt('cathedral');const box=(x,z,w,d,h)=>{const[X,Z]=A.W(x,z);addRect(X,Z,w,d,A.rot,A.y-2,A.y+(h||20));};
   box(0,9.6,11.5,15.3);box(0,28,13.5,3.1);for(const s of[-1,1])box(s*8.2,28.1,5.5,4.1);box(0,-9.8,14.9,4.4);box(0,-20,6.2,6.4);{const[X,Z]=A.W(0,-26);addCirc(X,Z,5.9,A.y-2,A.y+20);}for(const s of[-1,1])for(let i=1;i<=6;i++)box(s*12.0,i===6?-5.1:24.4-5*i,.5,.5,8);
-  /* nobody's tree on the path, or in the doorway */for(let z=34;z<206;z+=5){const[x,q]=A.W(0,z);YARDS.push({x,z:q,r:4,rest:1});}for(const[x,z]of[[-17,30],[17,30],[-18,15],[18,15],[-18,0],[18,0],[-18,-16],[18,-16],[-13,-34],[13,-34],[0,-40],[0,34],[30,-20],[30,0],[30,18]]){const[a,b]=A.W(x,z);YARDS.push({x:a,z:b,r:9,rest:1});}
+  /* nobody's tree on the path, or in the doorway */for(let z=36;z<206;z+=7){const[x,q]=A.W(0,z);plotTake(x,q,6.5);}for(const[x,z]of[[-17,30],[17,30],[-18,15],[18,15],[-18,0],[18,0],[-18,-16],[18,-16],[-13,-34],[13,-34],[0,-40],[0,34],[0,14],[0,-8],[0,-24],[32,-20],[32,0],[32,18]]){const[a,b]=A.W(x,z);plotTake(a,b,x===32?8:12);}
   const put=(p,m)=>{const o=new THREE.Mesh(p.build(),m);o.receiveShadow=true;ALDC.g.add(o);return o;},group=()=>{if(ALDC.g)return;const g=ALDC.g=new THREE.Group();g.position.set(A.x,A.y,A.z);g.rotation.y=A.rot;scene.add(g);ALDC.mat=aldStone('cth',ALDFLOOD(.85,17));};
   soon({x:A.x,z:A.z,r:4200,must:900},()=>{group();ALDC.far=put(cthFar(),ALDC.mat);});
   soon({x:A.x,z:A.z,r:1000,must:220},function*(){group();const it=cthBuild();let r;while(!(r=it.next()).done)yield;yield;const N=ALDC.near=new THREE.Group();const m=put(r.value,ALDC.mat);m.castShadow=GFX.q>=1;N.add(m);yield;
