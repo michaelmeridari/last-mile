@@ -108,7 +108,7 @@ function astMat(){const T=AST.T=AST.T||astTex(),R=k=>{const[x,y,w,h]=AST.A[k];re
    #if NUM_HEMI_LIGHTS>0
     sk=hemisphereLights[0].skyColor;gr=hemisphereLights[0].groundColor;
    #endif
-   float hz=smoothstep(-.12,.16,rw.y);vec3 en=mix(gr*.8+sk*.16,sk*(1.15-.35*rw.y),hz)+sk*.55*exp(-pow((rw.y-.10)*7.,2.));float gl=aMet*(.42+.75*aShine)*mix(.45,1.,vF.x)+(1.-aMet)*(.03+uRain*.16)+fr*.22;
+   float hz=smoothstep(-.12,.16,rw.y);vec3 en=mix(gr*.8+sk*.16,sk*(1.15-.35*rw.y),hz)+sk*.55*exp(-pow((rw.y-.10)*7.,2.));en*=1.-.38*uRain;float gl=aMet*(.42+.75*aShine)*mix(.45,1.,vF.x)+(1.-aMet)*(.03+uRain*.16)+fr*.22;
    totalEmissiveRadiance+=en*gl*mix(vec3(.75),diffuseColor.rgb*1.9+.05,aMet);
    specularStrength=(aMet*(.24+.62*aShine)+(1.-aMet)*(.05+.35*uRain))*mix(.4,1.,vF.x);
    /* after dark: its own lamp, and four small lights let into the step */
@@ -245,7 +245,7 @@ function*astBuild(Q){Q=Q||1;const b=new GB(true),l=new GB(),S=AST.S,T=AST.TOP;b.
     AST.L=[x,y-.35,z];}
   /* ---- the plaque, the little plates ---- */
   b.fd=[.9,0,0,0];b.at(0,1.135,1.212,0);b.soft(-.70,-.468,-.03,.70,.468,.012,_astW,.012,0,.02);b.m=null;astPlate(b,'plaque',0,1.135,1.228,0,1.34,.876);
-  for(const[k,x,y,z,r,w]of[['l0',1.18,.47,1.632,0,.34],['l1',-.95,.47,1.632,0,.34],['l2',1.350,1.686,.50,Math.PI/2,.30],['l3',-1.632,.47,-.42,-Math.PI/2,.34],['l4',1.632,.47,-1.06,Math.PI/2,.34],['l5',-.55,.47,-1.632,Math.PI,.26]])astPlate(b,k,x,y,z,r,w,w*(k==='l5'?.26:.192));
+  for(const[k,x,y,z,r,w]of[['l0',1.18,.47,1.632,0,.34],['l1',-.95,.47,1.632,0,.34],['l2',1.350,1.686,.50,Math.PI/2,.30],['l3',-1.632,.47,-.62,-Math.PI/2,.34],['l4',1.632,.47,-1.06,Math.PI/2,.34],['l5',-.55,.47,-1.632,Math.PI,.26]])astPlate(b,k,x,y,z,r,w,w*(k==='l5'?.26:.192));
   yield;
   /* ---- the team ---- */
   const L=astLine(RD),ru=.665,rp=L(ru),rq=L(ru-.02),AT={level:[1.80,.32,1.42,-Math.PI/2+.10],map:[-.95,T,1.16,0],spanner:[...astTo(.965,.43,T),-.83+AST.YW],nap:[-1.425,.62,.06,0],parcel:[rp[0],rp[1]+.012,rp[2],Math.atan2(rq[0]-rp[0],rq[2]-rp[2])]};AST.AT=AT;let id=10;
