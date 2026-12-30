@@ -25,7 +25,7 @@ function toHotel(){
   P.foot=true;const lx=o.s*7.0,lz=o.zc-o.q*.55;[FT.x,FT.z]=toWorld(INN,lx,lz);FT.y=INN.y;FT.stair=FT.lx=FT.lz=undefined;P.inside=INN;{const d=HDOORS[o.n];d.shut=true;d.m.rotation.y=d.cl;}
   /* facing the door, with the bed on one side */
   const[dx,dz]=toWorld(INN,o.s*1.2,o.zc+o.q*.25);FT.yaw=Math.atan2(-(dx-FT.x),-(dz-FT.z));FT.pitch=-.08;lookYaw=lookPitch=0;trafficFill=true;
-  homeStart()||(ALINNS[NVIN.pick]?alInn(NVIN.pick):NVIN.pick==='tortanya'?thInn():NVIN.pick==='yunhai'?yuInn():NVIN.pick==='dalmalio'?dmInn():NVIN.pick==='festamar'?dmFInn():NVIN.pick&&visaOk()&&nvInn());   /* or wherever you've made your home (homes.js) */
+  homeStart()||(ALINNS[NVIN.pick]?alInn(NVIN.pick):NVIN.pick==='tortanya'?thInn():NVIN.pick==='yunhai'?yuInn():NVIN.pick==='bamhut'?yvHutIn():NVIN.pick==='dalmalio'?dmInn():NVIN.pick==='festamar'?dmFInn():NVIN.pick&&visaOk()&&nvInn());   /* or wherever you've made your home (homes.js) */
 }
 function blackout(fn){const f=$('fade');f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>f.style.opacity=0,220);},300);}
 /* a lie down in the daytime, which doesn't move the clock */
@@ -34,7 +34,7 @@ function napHome(){blackout(()=>{P.warm=100;});toast('Five minutes','Nobody noti
    k: a home, or an inn by the name innPick() knows it by ('' the Lantern) */
 const bedNight=()=>W.hour>18||W.hour<5,bedHere=k=>k&&k.k?HOWN.home===k.k:!myHome()&&(NVIN.pick||'')===k;
 function bedSay(k){if(bedNight())return'E: Sleep until morning';if(k&&k.k&&!homeMine(k))return'E: Lie down for a minute';return bedHere(k)?'You wake up here':'E: Wake up here from now on';}
-function bedUse(k){if(bedNight())return sleepIn();if(k&&k.k){if(!homeMine(k))return napHome();if(!bedHere(k))setHome(k);return;}if(bedHere(k))return;if(k)innPick(k,{dalmalio:'The Rondine',norvale:'The Golden Chamois',tortanya:'The Long Verandah',yunhai:'The Unhurried Crane'}[k]);else{if(NVIN.pick){NVIN.pick='';try{localStorage.removeItem('lm-inn');}catch(_){}}setHome(null);}}
+function bedUse(k){if(bedNight())return sleepIn();if(k&&k.k){if(!homeMine(k))return napHome();if(!bedHere(k))setHome(k);return;}if(bedHere(k))return;if(k)innPick(k,{dalmalio:'The Rondine',norvale:'The Golden Chamois',tortanya:'The Long Verandah',yunhai:'The Unhurried Crane',bamhut:'The bamboo hut'}[k]);else{if(NVIN.pick){NVIN.pick='';try{localStorage.removeItem('lm-inn');}catch(_){}}setHome(null);}}
 function sleepIn(till){
   if(coopGuest()){toast(coopGuest().name+' keeps the clock');return;}
   for(const m of COOP.mates.values())if(Math.hypot(m.x-FT.x,m.z-FT.z)>60){toast('Not while '+m.name+' is out riding');return;}

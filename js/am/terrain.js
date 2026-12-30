@@ -286,8 +286,10 @@ vec3 yupk(vec3 c,vec2 w,float y,vec3 N,float px,float a,float b,float d,float e,
   float h1=va(w*.0052+2.),h2=va(w*.017+9.),t=mix(.5,va(w*.105),smoothstep(7.,2.,px))*.55+mix(.5,va(w*.31+4.),smoothstep(2.6,.7,px))*.45,hi=smoothstep(690.,1010.,y);
   vec3 gr=mix(vec3(.050,.105,.045),vec3(.165,.265,.085),t),go=mix(vec3(.225,.135,.030),vec3(.56,.375,.10),t),re=mix(vec3(.235,.065,.025),vec3(.60,.235,.075),t);
   float au=smoothstep(.47,.60,h1*.52+h2*.48+.13*hi-.02+(t-.5)*.22);vec3 wd=mix(gr,mix(go,re,smoothstep(.56,.68,va(w*.027+31.)+(t-.5)*.2)),au);
+  /* the bamboo on the way in: nothing turns there (yvBam) */float bz=-w.y+(a-.5)*150.,bm=smoothstep(35950.,36350.,bz)*smoothstep(40960.,40480.,bz)*smoothstep(65000.,65700.,w.x)*smoothstep(69700.,69000.,w.x);
+  au*=1.-bm;wd=mix(wd,mix(vec3(.060,.125,.030),vec3(.255,.390,.085),t),bm);
   float wc=smoothstep(.47,.33,st+(b-.5)*.20+(t-.5)*.10)*smoothstep(1400.,1190.,y+(b-.5)*160.+(h2-.5)*150.);
-  vec3 fl=mix(mix(c,vec3(.30,.285,.12),.45*hi),mix(vec3(.29,.185,.075),vec3(.41,.26,.085),e),smoothstep(.44,.70,va(w*.11+3.)*.5+d*.5)*(.30+.45*au));fl=mix(fl,c,smoothstep(.055,.085,c.r-c.g));
+  vec3 fl=mix(mix(c,vec3(.30,.285,.12),.45*hi),mix(vec3(.29,.185,.075),vec3(.41,.26,.085),e),smoothstep(.44,.70,va(w*.11+3.)*.5+d*.5)*(.30+.45*au)*(1.-.75*bm));fl=mix(fl,c,smoothstep(.055,.085,c.r-c.g));
   /* on a slope there's always more of it: from the side you see trees, from above what's between them */
   c=mix(c,mix(fl,wd,mix(smoothstep(.07,.22,st)*.55,1.,fr)*step(.2,wc)),k*max(wc,.35));
   vec3 rk=K.rgb*(.87+.26*mix(.5,e,smoothstep(.5,.08,px)))*mix(vec3(1.),vec3(.80,.85,.95),smoothstep(1500.,2000.,y));
