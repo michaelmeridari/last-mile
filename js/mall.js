@@ -1,5 +1,5 @@
 /* ---------- Aldgate Shopping Centre ----------
-   A long glass-roofed arcade in the middle of Aldbury: clothes and helmets by the door, then the barber and Aldmoor Bank, the
+   A long glass-roofed arcade behind a front of seventies concrete with a round glass corner, in the middle of Aldbury: clothes and helmets by the door, then the barber and Aldmoor Bank, the
    Aldbury Café and Pixel Pit Games, and The Royal Fleapit across the far end (cinema.js). It has a shell of its own (makeShell
    skips it); towns.js picks the spot. Local axes as in buildings.js: the door is at +z, x runs to the right from outside, and
    the building goes back to z=-56. The inside is lit in stretches, each with its own mesh, so no pixel has to count every lamp. */
@@ -22,10 +22,12 @@ function mallUse(s){if(!s)return;if(s==='bank')bankMenu();else if(s==='games')ga
 
 function makeMall(r){
   const HW=17,HD=12,HB=56,BZ=37.5,HT=8.7,VE=-28.6,IH2=4.6,iw=HW-.37,id=HD-.37,SF=5.5,g=new THREE.Group(),rn=mulberry(1887);g.position.set(r.x,r.y,r.z);g.rotation.y=Math.atan2(r.ox,r.oz);scene.add(g);
-  const C=h=>new THREE.Color(h),stone=C(0xd9cfb8),stone2=C(0xc4b89e),brick=C(1,1,1).setRGB(1,1,1),frame=C(0x1f4a44),slate=C(0x4a4f56),brass=0xb08a4a,G=0x1f4a44;
+  const C=h=>new THREE.Color(h),stone=C(0xb3ab9c),stone2=C(0x857e73),brick=C(1,1,1).setRGB(1,1,1),frame=C(0x1f4a44),slate=C(0x55534f),brass=0xb08a4a,G=0x1f4a44;
   /* ---- outside ---- */
-  const ext=worldFX(new THREE.MeshPhongMaterial({color:0x9a5a48,vertexColors:true,specular:0x0c0c0c}),{key:'mallx',color:`if(vColor.g>.97){vec2 q=vec2(vWP.x*.77+vWP.z*.64,vWP.y)/vec2(.23,.076);q.x+=.5*mod(floor(q.y),2.);vec2 a=fwidth(q),e=abs(fract(q)-.5);float f=smoothstep(.9,.25,max(a.x,a.y));
-    diffuseColor.rgb*=(.86+.26*h21(floor(q))*f+.10*vn(vWP.xz*.6+vWP.y))*(1.-.22*f*max(smoothstep(.44,.5,e.x),smoothstep(.36,.46,e.y)));}else diffuseColor.rgb=vColor*(.94+.09*vn(vWP.xz*2.+vWP.y*1.7));`});
+  /* cast concrete, in tall panels, with fifty years of rain down it */
+  const ext=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,vertexColors:true,specular:0x0c0c0c}),{key:'mallx',vert:'varying vec3 vLP,vLN;',vertMain:'vLP=position;vLN=normal;',frag:'varying vec3 vLP,vLN;',color:`{vec3 ln=abs(vLN);vec2 w=ln.y>.7?vLP.xz:ln.x>ln.z?vec2(vLP.z,vLP.y):vec2(vLP.x,vLP.y);
+    if(vColor.g>.97){vec2 u=w/vec2(1.6,2.8),a=fwidth(u),e=abs(fract(u)-.5);float f=smoothstep(.5,.1,max(a.x,a.y)),st=vn(vec2(w.x*2.1,w.y*.12));diffuseColor.rgb=vec3(.68,.645,.58)*(.93+.12*h21(floor(u)))*(.94+.10*vn(w*6.)*smoothstep(.2,.05,a.x))*(1.-.36*smoothstep(.45,.92,st))*(1.-.40*f*max(smoothstep(.488-a.x,.494,e.x),smoothstep(.491-a.y,.496,e.y)));}
+    else diffuseColor.rgb=vColor*(.92+.12*vn(w*2.));}`});
   const e=new GB(),T=.32,H=5.6;
   e.box(-HW,-1.4,-HB,HW,HT,-HB+T,brick);e.box(-HW,H,-BZ,HW,HT,-BZ+T,brick);for(const s of[-1,1]){const B=(z0,z1,y1)=>e.box(Math.min(s*HW,s*(HW-T)),-1.4,z0,Math.max(s*HW,s*(HW-T)),y1,z1,brick);B(-BZ,HD,H);B(-HB,-BZ,HT);for(let z=-52;z<8;z+=6.4){const h=z<-BZ?HT:H;e.box(Math.min(s*HW,s*(HW+.14)),-1.4,z-.35,Math.max(s*HW,s*(HW+.14)),h-.2,z+.35,brick);e.box(Math.min(s*HW,s*(HW+.18)),-1.4,z-3.2,Math.max(s*HW,s*(HW+.18)),.3,z+3.2,stone2);}}
   /* the front: shop windows either side of a stone bay with the way in */
@@ -39,14 +41,24 @@ function makeMall(r){
     B(1.6,1.78,0,3.05,frame,.06);B(1.78,5.05,0,.42,frame,.06);B(1.78,5.05,2.92,3.05,frame,.06);for(const x of[3.35,4.95])B(x,x+.1,.42,2.92,frame,.06);}
   e.box(-5.05,3.05,HD-T,5.05,3.22,HD+.06,frame,true);
   /* over the door: a glazed half circle in a stone gable */
-  {const R=3.15,cy=3.32,N=24,z0=HD-T,z1=HD+.10,top=x=>H+1.0+1.7*(1-Math.pow(Math.abs(x)/5.05,1.7));let X=[];for(let i=0;i<=N;i++)X.push(-R*Math.cos(i/N*Math.PI));X=[-5.05,...X,5.05];
+  {const R=3.15,cy=3.32,N=24,z0=HD-T,z1=HD+.10,top=x=>9.1;let X=[];for(let i=0;i<=N;i++)X.push(-R*Math.cos(i/N*Math.PI));X=[-5.05,...X,5.05];
     for(let i=1;i<X.length;i++){const a=X[i-1],b=X[i],y=x=>Math.abs(x)>=R?3.22:cy+Math.sqrt(Math.max(0,R*R-x*x))*.86;e.quad([a,y(a),z1],[b,y(b),z1],[b,top(b),z1],[a,top(a),z1],stone);e.quad([b,y(b),z0],[a,y(a),z0],[a,top(a),z0],[b,top(b),z0],stone2);e.quad([a,top(a),z1],[b,top(b),z1],[b,top(b),z0-.3],[a,top(a),z0-.3],stone2);e.quad([a,y(a),z0],[b,y(b),z0],[b,y(b),z1],[a,y(a),z1],stone2);
       if(Math.abs(a)<=R&&Math.abs(b)<=R&&i>1){e.tube([a,y(a),z1],[b,y(b),z1],.09,.09,6,stone2);}}
     for(let k=1;k<8;k++){const a=k/8*Math.PI;e.tube([-Math.cos(a)*.7,cy+Math.sin(a)*.6,HD-.12],[-Math.cos(a)*R,cy+Math.sin(a)*R*.86,HD-.12],.035,.035,5,frame);}for(let k=0;k<12;k++){const a=k/12*Math.PI,b=(k+1)/12*Math.PI;for(const q of[.7,1.9])e.tube([-Math.cos(a)*q,cy+Math.sin(a)*q*.86,HD-.12],[-Math.cos(b)*q,cy+Math.sin(b)*q*.86,HD-.12],.035,.035,5,frame);}
-    e.tube([0,H+2.7,HD-.12],[0,H+3.5,HD-.12],.05,.03,8,C(brass));e.geo(new THREE.SphereGeometry(.13,12,9),K=>K.set(brass),new THREE.Matrix4().setPosition(0,H+3.5,HD-.12));}
+}
   /* roof: slate each side, and a long glass vault over the arcade */
   for(const s of[-1,1]){e.box(Math.min(s*SF,s*HW)-.12,H,-BZ+.05,Math.max(s*SF,s*HW)+.12,H+.34,HD+.14,slate,true);for(const z of[-5,-19,-31])e.box(Math.min(s*8.4,s*10.4),H+.34,z-2,Math.max(s*8.4,s*10.4),H+1.3,z,C(0x9ea3a8));}e.box(-SF,H,-BZ+.05,SF,H+.34,VE,slate,true);e.box(-HW-.12,HT,-HB-.12,HW+.12,HT+.34,-BZ+T+.12,slate,true);
   e.box(-HW-.05,-1.4,-HB-.05,HW+.05,.04,-HB+.1,stone2);
+  /* what stands on top: a blank slab over the helmets, on a dark slatted band; and over the clothes the white floor with the round glass corner */
+  for(const s of[-1,1])e.box(Math.min(s*5.05,s*5.5),H,HD-T-.7,Math.max(s*5.05,s*5.5),9.1,HD+.10,stone);
+  {const F=new GB(true),A=ALH,cc=C(0xaba294),W=(P,y0,y1,st,sd,v)=>{for(let i=1;i<P.length;i++)A.wall(F,P[i-1][0],P[i-1][1],P[i][0],P[i][1],y0,y1,cc,st,sd,{v});},shut=P=>[...P,P[0]];
+   const bl=(x0,x1,z0,z1,y0,y1,sd)=>{const P=[[x0,z1],[x1,z1],[x1,z0],[x0,z0]];W(shut(P),y0,y1,16.9,sd,.4);A.lid(F,P,y1-.35,C(0x66635d));A.ledge(F,P,.10,y1-.30,y1+.08,C(0x7c766c),true,-.4);F.quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],C(0x4b4741));};
+   bl(5.52,17.3,-25,HD+1.7,6.1,14.4,.31);bl(-15.5,-5.52,-25,HD-4.5,H+.3,12.9,.62);bl(9,14,-21,-14,14.0,16.9,.47);
+   /* the slats, all along between the shop's sign and the slab */
+   F.box(5.52,5.0,HD-.02,17.3,6.12,HD+.62,C(0x1d1c1c),true);for(let y=5.06;y<6.05;y+=.17)F.box(5.50,y,HD+.6,17.34,y+.06,HD+.80,C(0x34302c),true);for(let x=5.6;x<17.4;x+=2.92)F.box(x-.07,5.0,HD+.62,x+.07,6.1,HD+.86,C(0x26231f),true);
+   const RR=5,X0=-17.7,Z1=HD+2.5,P=[];for(let i=0;i<=9;i++){const a=i/9*Math.PI/2;P.push([X0+RR-RR*Math.cos(a),Z1-RR+RR*Math.sin(a)]);}P.push([-5.52,Z1]);const Q=[...P,[-5.52,-2],[X0,-2]];W(shut(Q),4.78,10.08,16.5,.44,3.4);A.lid(F,Q,9.9,C(0x55524d));
+   for(let i=1;i<Q.length-1;i++){const m=[-10,4.8,4];F.tri([Q[i][0],4.78,Q[i][1]],[Q[i-1][0],4.78,Q[i-1][1]],m,C(0x5f5a53));}F.tri([Q[0][0],4.78,Q[0][1]],[Q[Q.length-1][0],4.78,Q[Q.length-1][1]],[-10,4.8,4],C(0x5f5a53));F.tri([X0,4.78,-2],[-5.52,4.78,-2],[-10,4.8,4],C(0x5f5a53));A.ledge(F,Q,.14,9.95,10.16,C(0x1c1c1e),true,-.3);
+   const fm=new THREE.Mesh(F.build(),blockMat);fm.castShadow=fm.receiveShadow=true;g.add(fm);}
   const em=new THREE.Mesh(e.build(),ext);em.castShadow=em.receiveShadow=true;g.add(em);
   {const p=new GB(),N=12,R=SF-.25,y0=H+.05,q=k=>{const a=k/N*Math.PI;return[-Math.cos(a)*R,y0+Math.sin(a)*2.0];};for(let k=0;k<=N;k++)for(const z of k%2?[]:[0]){const[x,y]=q(k);p.tube([x,y,VE],[x,y,HD-.2],.05,.05,5,G);}for(let z=VE;z<=HD;z+=2.05)for(let k=0;k<N;k++){const a=q(k),b=q(k+1);p.tube([a[0],a[1],z],[b[0],b[1],z],.055,.055,5,G);}
     for(let k=0;k<N;k++){const a=q(k),b=q(k+1);p.tri([a[0],a[1],VE],[b[0],b[1],VE],[0,y0,VE],0x8a9aa0);p.tri([b[0],b[1],VE],[a[0],a[1],VE],[0,y0,VE],0x8a9aa0);}g.add(new THREE.Mesh(p.build(),furnMat));
@@ -56,7 +68,7 @@ function makeMall(r){
   const farW=new THREE.Group();g.add(farW);const pane=(w,h,x,y)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:0xffd98a}));m.position.set(x,y,HD-.16);farW.add(m);winMats.push(m.material);};
   for(const s of[-1,1]){pane(9.1,2.65,s*11.25,1.95);pane(3.2,2.5,s*3.4,1.67);for(const x of[8.18,11.25,14.32])g.add(glassMesh(3.0,2.6,s*x,1.94,HD-.12,0));for(const x of[2.56,4.2])g.add(glassMesh(1.55,2.5,s*x,1.67,HD-.12,0));}pane(3.1,3.0,0,1.55);
   {const m=new THREE.Mesh(new THREE.CircleGeometry(3.1,24,0,Math.PI),new THREE.MeshBasicMaterial({color:0xffd98a}));m.scale.y=.86;m.position.set(0,3.32,HD-.2);farW.add(m);winMats.push(m.material);const n=new THREE.Mesh(new THREE.CircleGeometry(3.1,24,0,Math.PI),new THREE.MeshBasicMaterial({color:0xffe6b8,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));n.scale.y=.86;n.position.set(0,3.32,HD-.14);n.renderOrder=2;g.add(n);}
-  {const sg=signBoard('ALDGATE','#ffd98a','#1f4a44',5.6,1.0,0,[]);sg.position.set(0,H+.52,HD+.2);g.add(sg);const s2=signBoard('SHOPPING CENTRE','#ffd98a','#1f4a44',4.6,.5,0,[]);s2.position.set(0,H-.02,HD+.2);g.add(s2);
+  {const sg=signBoard('ALDGATE','#ffb04a','#3a2418',7.2,1.3,0,[]);sg.position.set(0,8.0,HD+.2);g.add(sg);const s2=signBoard('SHOPPING CENTRE','#f3e6c8','#3a2418',7.2,.6,0,[]);s2.position.set(0,6.88,HD+.2);g.add(s2);
     for(const[s,t,c,k]of[[-1,'FETTLE & THREAD','#f3e6c8','#5a2430'],[1,'LIDS','#1b1230','#ffb347']]){const q=signBoard(t,c,k,5.4,.9,0,[]);q.position.set(s*11,4.18,HD+.10);g.add(q);}}
   g.traverse(o=>{if(o.isMesh&&o.material.emissiveMap)o.material=new THREE.MeshBasicMaterial({map:o.material.map,color:0xd8d4cc});});   /* lit signs, so you can find it after dark */
   const aw=new GB();for(const s of[-1,1])for(let k=0;k<22;k++){const x0=(s<0?-16:6.0)+k*10/22,x1=x0+10/22,c=C(k%2?0xf0e9da:s<0?0x7a2e3c:0x1f4a44),z=HD+.06;aw.quad([x0,3.02,z+1.5],[x1,3.02,z+1.5],[x1,3.62,z],[x0,3.62,z],c);aw.quad([x1,3.0,z+1.5],[x0,3.0,z+1.5],[x0,3.6,z],[x1,3.6,z],0x6a665e);aw.quad([x0,2.80,z+1.5],[x1,2.80,z+1.5],[x1,3.02,z+1.5],[x0,3.02,z+1.5],c);aw.quad([x1,2.80,z+1.49],[x0,2.80,z+1.49],[x0,3.02,z+1.49],[x1,3.02,z+1.49],0x6a665e);}

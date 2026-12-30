@@ -36,6 +36,7 @@ function aldSites(){if(!PLACES.some(p=>p.type==='city'))return;
   T('pizza',17.44,7.515,15,11,4,{road:'High Street',max:120,flat:.5});
   /* a row of hotels along the river, both ways from the bridge */
   for(const[k,x,y]of[['hotel1',17.045,6.94],['hotel2',17.10,6.905],['hotel3',17.155,6.875],['hotel4',16.90,7.02],['hotel5',16.80,7.07]])T(k,x,y,30,17,4,{road:'Fen Walk',max:110,flat:.9});
+  aldHotels();   /* js/am/aldhouses.js */
   for(const s of ALD.plots)if(s.p)addPad(s.x,s.z,Math.min(s.w,s.d)*.7,s.y);
 }
 /* where each shop would like to be */

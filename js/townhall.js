@@ -1,5 +1,5 @@
 /* ---------- the town halls: one to a country ----------
-   Aldbury's is red brick with a stone portico and a white clock tower, Varnholt's a painted Rathaus with a carved balcony, and
+   Aldbury's is red sandstone with stepped gables, three arches at the door and a clock tower on the corner, Varnholt's a painted Rathaus with a carved balcony, and
    Portamare's a white palazzo with an arcade and a tiled dome. Inside they're the same plan, dressed for the country: the requests
    desk at the far end, the registrar on one side, and visitor information on the other, with the country's map on the wall.
      HALL_AT      where each one stands. Found by hand on empty ground, after everything else had its plot, so nothing moved for them:
@@ -68,41 +68,55 @@ function hallSteps(p,H,c,c2){const{HD}=TH,z1=HD+H.porch,d=H.y-H.gy,n=Math.max(2,
 
 /* ---- the three fronts ---- */
 const HALLFRONT={
- aldmoor(H,g,p,W,l){const{HW,HD,WX}=TH,ST=0xe4d9c0,ST2=0xf0e8d4,BR=0xa4553f,SL=0x4a5058,WH=0xf4f1e8,T=9.4,sash=hallSash(p,WH);
-  hallSteps(p,H,0xcfc6b2,0xbdb4a0);hallShell(p,T,BR,1,H);
-  /* stone where a mason was paid by the yard: plinth, band, quoins, cornice */
-  p.st(2);for(const[x0,x1,z0,z1]of[[-HW-.12,HW+.12,-HD-.12,-HD+.1],[-HW-.12,-HW+.1,-HD,HD+.1],[HW-.1,HW+.12,-HD,HD+.1],[-HW-.12,-1.6,HD-.1,HD+.12],[1.6,HW+.12,HD-.1,HD+.12]])p.bx(x0,x1,-1.6,.62,z0,z1,ST);
-  p.st(0);p.bx(-HW-.10,HW+.10,4.72,5.02,-HD-.10,HD+.10,ST2);p.bx(-HW-.14,HW+.14,T-.35,T,-HD-.14,HD+.14,ST2);p.bx(-HW-.5,HW+.5,T,T+.26,-HD-.5,HD+.5,ST2);p.bx(-HW-.42,HW+.42,T+.26,T+.36,-HD-.42,HD+.42,ST);
-  for(let x=-HW-.2;x<=HW+.21;x+=.572)for(const s of[-1,1])p.cbox(x,T-.09,s*(HD+.28),.26,.18,.3,ST2,true);for(let z=-HD;z<=HD+.01;z+=.5714)for(const s of[-1,1])p.cbox(s*(HW+.28),T-.09,z,.3,.18,.26,ST2,true);
-  p.st(2);for(const s of[-1,1])for(const e of[-1,1])for(let k=0;k<18;k++){const w=k%2?.42:.74,d=k%2?.74:.42,y=.66+k*.485;if(y+.44>T-.35)break;if(y>4.5&&y<4.95)continue;p.bx(s*(HW+.05),s*(HW-w),y,y+.44,e*(HD+.05),e*(HD-.08),ST);p.bx(s*(HW+.05),s*(HW-.08),y,y+.44,e*(HD+.05),e*(HD-d),ST);}
-  /* the four real windows below, five above, and the sides and back */
-  const arch=(x,y,w,h,D)=>{sash(x,y,w,h,D);p.st(0);p.bx(x-w/2-.22,x+w/2+.22,y-.20,y-.04,D,D+.2,ST2);p.bx(x-w/2-.18,x+w/2+.18,y+h+.04,y+h+.34,D,D+.10,ST2);p.bx(x-.16,x+.16,y+h-.02,y+h+.46,D,D+.17,ST2);};
-  for(const s of[-1,1])for(const x of WX){const c=s*x,D=HD;p.st(0);p.bx(c-1.0,c+1.0,.80,.98,D,D+.2,ST2);p.bx(c-.95,c+.95,3.32,3.62,D,D+.10,ST2);p.bx(c-.16,c+.16,3.26,3.76,D,D+.17,ST2);}
-  for(const x of[-8.2,-4.1,0,4.1,8.2])hallWin(p,W,0,HD,x,5.75,1.35,2.4,arch);
-  for(const r of[1,-1])for(const z of[-5,0,5])for(const[y,h]of[[1.1,2.2],[5.75,2.4]])hallWin(p,W,r*Math.PI/2,HW,z,y,1.3,h,arch);for(const x of[-8,-4,0,4,8])for(const[y,h]of[[1.1,2.2],[5.75,2.4]])hallWin(p,W,Math.PI,HD,x,y,1.3,h,arch);
-  /* the slate roof, and four chimneys to argue about */
-  {const a=.42,y0=T+.36,y1=y0+2.7,b=5.0,A=[[-HW-a,y0,HD+a],[HW+a,y0,HD+a],[HW+a,y0,-HD-a],[-HW-a,y0,-HD-a]],B=[[-HW+b,y1,HD-b],[HW-b,y1,HD-b],[HW-b,y1,-HD+b],[-HW+b,y1,-HD+b]];p.st(4);for(let i=0;i<4;i++){const j=(i+1)%4;p.quad(A[i],A[j],B[j],B[i],SL);}p.st(0);p.quad(B[0],B[1],B[2],B[3],0x5c6168);p.bx(-HW+b,HW-b,y1-.02,y1+.10,HD-b-.1,HD-b+.05,0x6a6e74);
-   for(const s of[-1,1])for(const z of[-3.4,3.4]){const x=s*(HW-2.6);p.st(1);p.bx(x-.5,x+.5,y0,y1+1.3,z-.75,z+.75,BR);p.st(0);p.bx(x-.6,x+.6,y1+1.3,y1+1.48,z-.85,z+.85,ST2);for(const q of[-.42,0,.42])p.tube([x,y1+1.45,z+q],[x,y1+1.95,z+q],.14,.12,8,0xb0683f,true);}
-   /* the clock tower: a square stage with a face each way, an open lantern, a lead cap and a gilded fox */
-   const z=.9;p.st(0);p.bx(-2.0,2.0,y1-1.2,y1+.7,z-2.0,z+2.0,WH);p.bx(-2.15,2.15,y1+.7,y1+.9,z-2.15,z+2.15,WH);p.bx(-1.6,1.6,y1+.9,y1+3.7,z-1.6,z+1.6,WH);for(const a of[-1,1])for(const e of[-1,1])p.bx(a*1.35,a*1.72,y1+.9,y1+3.7,z+e*1.35,z+e*1.72,ST2);p.bx(-1.9,1.9,y1+3.7,y1+3.95,z-1.9,z+1.9,ST2);p.bx(-1.75,1.75,y1+3.95,y1+4.1,z-1.75,z+1.75,WH);
-   for(let k=0;k<4;k++){const r=k*Math.PI/2;hallClock(g,1.12,Math.sin(r)*1.635,y1+2.3,z+Math.cos(r)*1.635,r,0);p.at(0,0,z,r);for(let i=0;i<28;i++){const a=i/28*6.2832,c=(i+1)/28*6.2832;p.tube([Math.sin(a)*1.17,y1+2.3+Math.cos(a)*1.17,1.66],[Math.sin(c)*1.17,y1+2.3+Math.cos(c)*1.17,1.66],.055,.055,5,0xd0a640);}p.m=null;}
-   for(let k=0;k<8;k++){const a=k*Math.PI/4+Math.PI/8;p.turn(Math.sin(a)*1.05,z+Math.cos(a)*1.05,[[y1+4.1,.15],[y1+4.25,.10],[y1+5.8,.09],[y1+5.95,.15]],8,WH);}p.st(6);p.fd=[0,0,0,0];p.tube([0,y1+4.1,z],[0,y1+4.5,z],.5,.5,12,WH,true);p.tube([0,y1+5.0,z],[0,y1+5.55,z],.5,.22,14,0x9a7a3c);p.tube([0,y1+5.5,z],[0,y1+5.95,z],.05,.05,5,0x3a3a3a);
-   p.turn(0,z,[[y1+5.95,1.36],[y1+6.15,1.40]],16,ST2);p.turn(0,z,[[y1+6.15,1.28],[y1+6.55,1.22],[y1+6.95,1.0],[y1+7.25,.62],[y1+7.45,.26],[y1+7.9,.12]],16,0x7c8890);p.tube([0,y1+7.8,z],[0,y1+9.4,z],.04,.03,6,0xd0a640);p.bx(-.5,.5,y1+8.5,y1+8.54,z-.02,z+.02,0xd0a640);p.bx(-.02,.02,y1+8.5,y1+8.54,z-.5,z+.5,0xd0a640);
-   {const Y=y1+9.0;p.bx(-.42,.30,Y,Y+.17,z-.02,z+.02,0xe0b84a);p.bx(.24,.52,Y+.08,Y+.24,z-.02,z+.02,0xe0b84a);p.bx(-.86,-.40,Y+.06,Y+.2,z-.025,z+.025,0xd89a3a);for(const u of[-.36,.2])p.bx(u,u+.06,Y-.18,Y,z-.02,z+.02,0xe0b84a);for(const u of[.27,.36])p.tri([u,Y+.24,z],[u+.08,Y+.24,z],[u+.04,Y+.36,z],0xe0b84a);}}
-  /* the portico: four big columns, a frieze with the name on it, and a pediment with the city's arms */
-  {const Z=HD+2.75,F=7.35;for(const x of[-5.5,-1.95,1.95,5.5]){p.st(0);p.cbox(x,.10,Z,1.06,.20,1.06,ST2,true);p.turn(x,Z,[[.20,.50],[.30,.52],[.40,.46],[.46,.42],[F*.35,.42],[F-.55,.35],[F-.5,.40]],20,ST2);p.cbox(x,F-.40,Z,.98,.2,.62,ST2,true);for(const e of[-1,1])for(const f of[-1,1]){p.tube([x+e*.40,F-.44,Z+f*.20],[x+e*.40,F-.44,Z+f*.34],.16,.16,12,ST2,true);p.tube([x+e*.40,F-.44,Z+f*.34],[x+e*.40,F-.44,Z+f*.35],.06,.06,8,ST);}p.cbox(x,F-.24,Z,.96,.12,.96,ST2,true);const[a,b]=hallW(H,x,Z);addCirc(a,b,.5);
-     p.bx(x-.4,x+.4,.02,F-.18,HD,HD+.14,ST2);}
-   const x1=6.15;p.st(0);p.bx(-x1,x1,F-.18,F+.95,HD,Z+.5,ST2);p.bx(-x1-.3,x1+.3,F+.95,F+1.2,HD,Z+.85,ST2);for(let x=-x1;x<=x1+.01;x+=.41)p.cbox(x,F+.87,Z+.62,.2,.16,.24,ST2,true);p.quad([-x1,F-.17,HD],[x1,F-.17,HD],[x1,F-.17,Z+.45],[-x1,F-.17,Z+.45],WH);
-   const y=F+1.2,ap=y+2.05;p.tri([-x1-.1,y,Z+.42],[x1+.1,y,Z+.42],[0,ap-.12,Z+.42],0xe9dfc8);for(const s of[-1,1]){const A=[s*(x1+.38),y],B=[0,ap],q=(P,h,z)=>[P[0],P[1]+h,z],Q=(a,b,c,d,C)=>s<0?p.quad(a,b,c,d,C):p.quad(b,a,d,c,C);p.st(0);Q(q(A,0,Z+.9),q(B,0,Z+.9),q(B,.3,Z+.9),q(A,.26,Z+.9),ST2);Q(q(A,0,Z+.42),q(B,0,Z+.42),q(B,0,Z+.9),q(A,0,Z+.9),ST);p.st(4);Q(q(A,.26,Z+.9),q(B,.3,Z+.9),q(B,.3,3.2),q(A,.26,3.2),SL);}
-   p.st(0);hallWords(g,'ALDBURY TOWN HALL',0,F+.40,Z+.515,8.6,.62,{bg:'#f0e8d4',fg:'#24406a',ls:14});
-   /* the arms: a fox, a parcel, and the sea coming in */
-   const ar=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshLambertMaterial({transparent:true,alphaTest:.4,map:canTex(320,320,(c,w,h)=>{c.clearRect(0,0,w,h);aldArms(c,w/2,h/2,w*.94);})}));ar.position.set(0,y+.83,Z+.45);g.add(ar);
-   /* the door's own stone, and a fanlight over it */
-   p.bx(-1.62,-1.12,0,3.25,HD,HD+.16,ST2);p.bx(1.12,1.62,0,3.25,HD,HD+.16,ST2);p.bx(-1.85,1.85,3.25,3.55,HD,HD+.34,ST2);p.bx(-1.70,1.70,2.97,3.25,HD,HD+.12,ST2);
-   /* lanterns, bay trees, a flag from the balcony that isn't there */
-   for(const s of[-1,1]){p.bx(s*2.6-.03,s*2.6+.03,2.5,2.56,HD,HD+.4,0x22262a);p.bx(s*2.6-.17,s*2.6+.17,2.44,2.5,HD+.2,HD+.54,0x22262a);p.bx(s*2.6-.13,s*2.6+.13,1.96,2.0,HD+.24,HD+.5,0x22262a);l.bx(s*2.6-.11,s*2.6+.11,2.0,2.44,HD+.26,HD+.48,0xffffff);
-    const x=s*3.72,z=HD+2.7;p.tube([x,0,z],[x,.55,z],.30,.38,8,0x2f3a44);p.tube([x,.5,z],[x,.52,z],.36,.36,8,0x3a2c22,true);p.turn(x,z,[[.5,.05],[1.35,.05]],6,0x5a4030);for(const[y,r]of[[1.62,.46],[2.25,.32]])p.geo(new THREE.SphereGeometry(r,12,9),C=>C.setRGB(.17,.30+.05*Math.sin(p.k*7.7),.15),new THREE.Matrix4().setPosition(x,y,z));addCirc(...hallW(H,x,z),.42);}
-   hallMast(p,0,ap+.1,ap+3.3,Z+.1,'aldmoor',2.0,1.15,g);}},
+ aldmoor(H,g,p,W,l){const{HW,HD,WX}=TH,A=ALH,ST=0xcf9a78,ST2=0xdbb092,RS=0xa5553d,RD=0x8a4532,SL=0x474d59,LD=0x6b7078,T=8.9,D=HD,R=6.6,WH=0xe9e2d0,c=o=>new THREE.Color(o),box=(...q)=>p.bx(...q);
+  hallSteps(p,H,0xb9a68e,0xa8957e);hallShell(p,T,RS,2,H);
+  /* red sandstone: a plinth, dressed corners, string courses */
+  p.st(2);for(const[x0,x1,z0,z1]of[[-HW-.12,HW+.12,-HD-.12,-HD+.1],[-HW-.12,-HW+.1,-HD,HD+.1],[HW-.1,HW+.12,-HD,HD+.1],[-HW-.12,-1.6,HD-.1,HD+.12],[1.6,HW+.12,HD-.1,HD+.12]])box(x0,x1,-1.6,.62,z0,z1,RD);
+  p.st(3);for(const[y,h,e]of[[4.62,.22,.16],[T-.34,.36,.34]]){box(-HW-e,HW+e,y,y+h,HD-.02,HD+e,ST);box(-HW-e,HW+e,y,y+h,-HD-e,-HD+.02,ST);for(const s of[-1,1])box(s*(HW-.02),s*(HW+e),y,y+h,-HD,HD,ST);}
+  const quoin=(x,z,sx,sz,y0,y1)=>{p.st(3);for(let k=0,y=y0;y+.42<=y1;k++,y+=.46){const a=k%2?.40:.70,b=k%2?.70:.40;box(x+sx*.05,x-sx*a,y,y+.43,z+sz*.05,z-sz*.08,ST);box(x+sx*.05,x-sx*.08,y,y+.43,z+sz*.05,z-sz*b,ST);}};
+  /* windows with a stone cross in them, a hood over each */
+  const cross=(x,y,w,h,Z)=>{p.st(3);for(const s of[-1,1])p.cbox(x+s*(w/2+.09),y+h/2,Z+.05,.24,h+.1,.16,ST2,true);p.cbox(x,y+h+.12,Z+.07,w+.5,.26,.2,ST2,true);p.cbox(x,y+h+.31,Z+.12,w+.66,.12,.30,ST,true);p.cbox(x,y-.11,Z+.10,w+.6,.18,.28,ST2,true);p.cbox(x,y+h/2,Z+.05,.13,h,.14,ST2,true);p.cbox(x,y+h*.64,Z+.045,w,.12,.13,ST2,true);p.st(0);for(const s of[-1,1])p.cbox(x+s*w*.27,y+h*.32,Z+.035,.03,h*.62,.05,WH,true);};
+  for(const s of[-1,1])for(const x of WX){const q=s*x;p.st(3);box(q-1.05,q+1.05,.80,.99,D,D+.22,ST2);box(q-1.0,q+1.0,3.31,3.58,D,D+.14,ST2);box(q-1.08,q+1.08,3.58,3.70,D,D+.26,ST);for(const e of[-1,1])box(q+e*.76,q+e*.96,.98,3.32,D,D+.10,ST2);}
+  for(const x of[-8.4,-6.2,6.2,8.4])hallWin(p,W,0,HD,x,5.45,1.35,2.5,cross);for(const x of[-2.6,0,2.6])hallWin(p,W,0,HD,x,5.45,1.35,2.5,cross);
+  for(const z of[-5,-1.2])hallWin(p,W,-Math.PI/2,HW,z,5.45,1.3,2.4,cross);for(const z of[-5,-1.2])hallWin(p,W,-Math.PI/2,HW,z,1.1,1.3,2.2,cross);
+  for(const x of[-8,-4,0,4,8])for(const[y,h]of[[1.1,2.2],[5.45,2.4]])hallWin(p,W,Math.PI,HD,x,y,1.3,h,cross);
+  /* the roof: steep slates, a stepped gable at each end, two broad ones on the front and a small one between */
+  const pit=R/D,L=(st,F)=>F.map(u=>[u[0],u[1],st,0]);p.st(4);p.quad([-HW,T-.15,D+.12],[HW,T-.15,D+.12],[HW,T+R,0],[-HW,T+R,0],SL);p.quad([HW,T-.15,-D-.12],[-HW,T-.15,-D-.12],[-HW,T+R,0],[HW,T+R,0],SL);p.st(0);box(-HW+.3,HW-.3,T+R-.07,T+R+.12,-.15,.15,LD);
+  p.st(2);p.tri([HW,T,D],[HW,T,-D],[HW,T+R,0],RS);p.tri([-HW,T,-D],[-HW,T,D],[-HW,T+R,0],RS);p.st(3);A.crow(p,'z',0,D,T,R,HW-.34,HW+.06,c(ST),12);A.crow(p,'z',0,D,T,R,-HW-.06,-HW+.34,c(ST),12);
+  const gab=(x,w,hr,gr,Z,n)=>{const a=w/2,y=T+hr,Y=y+gr,zb=Z-(Z-D)-(hr)/pit,zr=D-(hr+gr)/pit;p.st(2);p.quad([x-a,T,Z],[x+a,T,Z],[x+a,y,Z],[x-a,y,Z],RS);p.tri([x-a,y,Z],[x+a,y,Z],[x,Y,Z],RS);p.quad([x+a,T,Z],[x+a,T,zb],[x+a,y,zb],[x+a,y,Z],RS);p.quad([x-a,T,zb],[x-a,T,Z],[x-a,y,Z],[x-a,y,zb],RS);p.st(4);p.quad([x-a,y,zb],[x-a,y,Z],[x,Y,Z],[x,Y,zr],SL);p.quad([x+a,y,Z],[x+a,y,zb],[x,Y,zr],[x,Y,Z],SL);p.st(3);A.crow(p,'x',x,a,y,gr,Z-.34,Z+.07,c(ST),n);p.st(0);A.spike(p,x,Y+.2,Z-.14,1.0,0xd0a640);};
+  for(const s of[-1,1]){gab(s*7.3,6.2,.9,4.0,D+.01,6);hallWin(p,W,0,HD+.01,s*7.3,T+.85,1.25,1.9,cross);p.st(3);p.tube([s*7.3,T+3.45,HD+.02],[s*7.3,T+3.45,HD+.12],.36,.32,14,ST2,true);quoin(s*(HW),HD,s,1,.66,T-.4);quoin(s*HW,-HD,s,-1,.66,T-.4);}
+  gab(0,3.0,1.1,1.9,D+.01,3);hallWin(p,W,0,HD+.01,0,T+.40,1.1,1.45,cross);
+  /* stacks on the ridge and at the back */
+  for(const[x,z]of[[HW-.9,-3.2],[-3.6,-2.6],[3.6,-2.6]]){const y1=T+R+1.9;p.st(2);box(x-.5,x+.5,T+1,y1,z-1.1,z+1.1,RS);p.st(3);box(x-.62,x+.62,y1-.34,y1-.08,z-1.22,z+1.22,ST);p.st(0);A.pots(p,x,z,y1,5,2.2,.31);}
+  /* a little lantern on the ridge */
+  {const y=T+R;p.st(0);for(let k=0;k<6;k++){const a=k*Math.PI/3;p.tube([Math.sin(a)*.62,y-.6,Math.cos(a)*.62],[Math.sin(a)*.62,y+1.5,Math.cos(a)*.62],.07,.07,5,LD);}p.tube([0,y-.6,0],[0,y+.35,0],.78,.72,8,LD,true);p.tube([0,y+1.45,0],[0,y+3.6,0],.92,.05,8,0x5f7f74);A.spike(p,0,y+3.4,0,1.0,0xd0a640);}
+  /* the clock tower, on the corner towards the river: a face each way, a turret at each corner, a tall slated spire */
+  {const x0=-HW-4.0,x1=-HW+.4,z0=HD-3.75,z1=HD+.65,X=(x0+x1)/2,Z=(z0+z1)/2,a=(x1-x0)/2,Y=21.4;p.st(2);box(x0,x1,-1.6,Y,z0,z1,RS);p.st(2);box(x0-.14,x1+.14,-1.6,.75,z0-.14,z1+.14,RD);p.st(3);for(const y of[4.62,9.5,14.6,19.6])box(x0-.16,x1+.16,y,y+.24,z0-.16,z1+.16,ST);for(const sx of[-1,1])for(const sz of[-1,1])if(!(sx>0&&sz<0))quoin(X+sx*a,Z+sz*a,sx,sz,.8,Y-3.6);
+   for(const y of[1.3,5.7,10.6])hallWin(p,W,0,z1,X,y,.95,2.2,cross);for(const y of[5.7,10.6])hallWin(p,W,-Math.PI/2,-x0,Z,y,.95,2.2,cross);hallWin(p,W,Math.PI,-z0,-X,10.6,.95,2.2,cross);
+   /* the faces: stone round them */
+   for(let k=0;k<4;k++){const r=k*Math.PI/2,sx=Math.sin(r),cz=Math.cos(r);hallClock(g,1.38,X+sx*(a+.13),17.3,Z+cz*(a+.13),r,0);p.at(X,0,Z,r);p.st(3);for(let i=0;i<32;i++){const q=i/32*6.2832,e=(i+1)/32*6.2832;p.tube([Math.sin(q)*1.52,17.3+Math.cos(q)*1.52,a+.08],[Math.sin(e)*1.52,17.3+Math.cos(e)*1.52,a+.08],.17,.17,5,ST2);}p.m=null;}
+   p.st(3);const P=[[x0,z1],[x1,z1],[x1,z0],[x0,z0]];A.ledge(p,P,.45,Y-.45,Y,c(ST),true);A.ledge(p,P,.45,Y,Y+.95,c(RS),true,.17);A.ledge(p,P,.52,Y+.95,Y+1.12,c(ST),true,.10);
+   for(const[x,z]of P){const u=x+Math.sign(x-X)*.12,v=z+Math.sign(z-Z)*.12;p.st(3);A.slope(p,A.ring(u,v,.25,8,.5),A.ring(u,v,.82,8,.5),Y-2.2,Y-1.0,c(ST),3,0);p.st(2);A.path(p,A.ring(u,v,.82,8,.5),Y-1.0,Y+2.2,c(RS),2,0);p.st(3);A.ledge(p,A.ring(u,v,.82,8,.5).slice(0,-1),.14,Y+2.0,Y+2.2,c(ST),true);A.slope(p,A.ring(u,v,1.02,8,.5),[[u,v]],Y+2.18,Y+5.0,c(SL),4,0);p.st(0);A.spike(p,u,Y+4.8,v,.8,0xd0a640);}
+   {const E=P.map(([x,z])=>[x+Math.sign(X-x)*.25,z+Math.sign(Z-z)*.25]),M=P.map(([x,z])=>[X+Math.sign(x-X)*1.05,Z+Math.sign(z-Z)*1.05]);A.slope(p,[...E,E[0]],[...M,M[0]],Y+.3,Y+5.4,c(SL),4,0);A.slope(p,[...M,M[0]],[[X,Z]],Y+5.4,Y+11.6,c(SL),4,0);p.st(0);p.quad([E[0][0],Y+.3,E[0][1]],[E[1][0],Y+.3,E[1][1]],[E[2][0],Y+.3,E[2][1]],[E[3][0],Y+.3,E[3][1]],LD);
+    /* the gilded fox that turns with the wind, if anybody oils it */
+    const y1=Y+11.4,B=y1+1.3;p.tube([X,y1,Z],[X,y1+1.9,Z],.05,.03,6,0xd0a640);box(X-.5,X+.5,y1+.7,y1+.74,Z-.02,Z+.02,0xd0a640);box(X-.02,X+.02,y1+.7,y1+.74,Z-.5,Z+.5,0xd0a640);box(X-.42,X+.30,B,B+.17,Z-.02,Z+.02,0xe0b84a);box(X+.24,X+.52,B+.08,B+.24,Z-.02,Z+.02,0xe0b84a);box(X-.86,X-.40,B+.06,B+.2,Z-.025,Z+.025,0xd89a3a);for(const u of[-.36,.2])box(X+u,X+u+.06,B-.18,B,Z-.02,Z+.02,0xe0b84a);for(const u of[.27,.36])p.tri([X+u,B+.24,Z],[X+u+.08,B+.24,Z],[X+u+.04,B+.36,Z],0xe0b84a);}
+   shellSolid(H.sh,[x0-.1,-HW+.02,z0-.1,z1+.1]);H.sh.rects.push([x0-.1,-HW+.02,z0-.1,z1+.1]);}
+  /* a lower wing on the other side, its own stepped gable to the square */
+  {const x0=HW-.02,x1=HW+3.95,z1=HD-1.6,z0=-HD+1.5,y=5.4,X=(x0+x1)/2,a=(x1-x0)/2,h=2.9;p.st(2);box(x0,x1,-1.6,y,z0,z1,RS);box(x0,x1+.12,-1.6,.62,z0-.12,z1+.12,RD);for(const[Z,s]of[[z1,1],[z0,-1]])s>0?p.tri([x0,y,Z],[x1,y,Z],[X,y+h,Z],RS):p.tri([x1,y,Z],[x0,y,Z],[X,y+h,Z],RS);p.st(4);p.quad([x0,y,z0],[x0,y,z1],[X,y+h,z1],[X,y+h,z0],SL);p.quad([x1+.12,y-.18,z1],[x1+.12,y-.18,z0],[X,y+h,z0],[X,y+h,z1],SL);p.st(3);A.crow(p,'x',X,a,y,h,z1-.3,z1+.06,c(ST),5);A.crow(p,'x',X,a,y,h,z0-.06,z0+.3,c(ST),5);quoin(x1,z1,1,1,.66,y-.2);box(x0,x1+.1,4.62,4.84,z1-.02,z1+.14,ST);
+   hallWin(p,W,0,z1,X,1.1,1.5,2.6,cross);hallWin(p,W,0,z1,X,5.35,.8,1.2,cross);for(const z of[-3.8,0,3.8])hallWin(p,W,Math.PI/2,x1,-z,1.1,1.3,2.6,cross);hallWin(p,W,Math.PI,-z0,-X,1.1,1.3,2.6,cross);const q=[HW-.02,x1+.1,z0-.1,z1+.1];shellSolid(H.sh,q);H.sh.rects.push(q);}
+  /* the way in: three arches on square piers, a parapet with the name, a small stepped gable with the city's arms */
+  {const Z=HD+3.05,t=.36,F=4.35,XS=[-5.75,-1.9,1.9,5.75],w=.42;for(const x of XS){p.st(2);box(x-w,x+w,-1.2,F,Z-w*2,Z,RS);p.st(3);box(x-w-.09,x+w+.09,-1.2,.5,Z-w*2-.09,Z+.09,ST);box(x-w-.08,x+w+.08,2.52,2.72,Z-w*2-.08,Z+.08,ST);const[a,b]=hallW(H,x,Z-w);addRect(a,b,w+.06,w+.06,H.rot);p.st(3);if(Math.abs(x)>2)box(x-w,x+w,3.0,F+1.4,HD-.02,HD+.2,ST);}
+   for(let i=0;i<3;i++){const a=XS[i]+w,b=XS[i+1]-w,m=(a+b)/2,r=(b-a)/2,rise=1.42,n=10,at=k=>{const q=Math.PI*(1-k/n);return[m+r*Math.cos(q),2.72+rise*Math.sin(q)];};for(let k=0;k<n;k++){const[u,v]=at(k),[s,q]=at(k+1),z0=Z-.62;p.st(2);p.quad([u,v,Z],[s,q,Z],[s,F,Z],[u,F,Z],RS);p.quad([s,q,z0],[u,v,z0],[u,F,z0],[s,F,z0],RS);p.st(3);p.quad([u,v,z0],[s,q,z0],[s,q,Z+.03],[u,v,Z+.03],ST);
+      const e=.26,U=[m+(r+e)*Math.cos(Math.PI*(1-k/n)),2.72+(rise+e*.75)*Math.sin(Math.PI*(1-k/n))],V=[m+(r+e)*Math.cos(Math.PI*(1-(k+1)/n)),2.72+(rise+e*.75)*Math.sin(Math.PI*(1-(k+1)/n))];p.quad([u,v,Z+.04],[s,q,Z+.04],[V[0],V[1],Z+.04],[U[0],U[1],Z+.04],ST2);}}
+   const x1=6.17;p.st(2);for(const s of[-1,1])box(s*x1,s*(x1-.3),3.2,F,HD-.02,Z-w*2,RS);p.st(3);box(-x1-.12,x1+.12,F,F+.26,HD-.02,Z+.14,ST);p.st(2);box(-x1,x1,F+.26,F+1.12,Z-t,Z,RS);for(const s of[-1,1])box(s*x1,s*(x1-t),F+.26,F+1.12,HD-.02,Z-t,RS);p.st(3);box(-x1-.09,x1+.09,F+1.12,F+1.30,Z-t-.08,Z+.10,ST);for(const s of[-1,1]){box(s*(x1+.09),s*(x1-t-.08),F+1.12,F+1.30,HD-.02,Z-t,ST);box(s*(x1+.1),s*(x1-.62),F+1.3,F+1.62,Z-.68,Z+.1,ST);p.tube([s*(x1-.26),F+1.6,Z-.29],[s*(x1-.26),F+2.5,Z-.29],.26,.03,8,ST2);}
+   p.st(2);const y=F+1.28;p.quad([-1.9,y,Z+.02],[1.9,y,Z+.02],[1.9,y+.2,Z+.02],[-1.9,y+.2,Z+.02],RS);p.tri([-1.9,y+.2,Z+.02],[1.9,y+.2,Z+.02],[0,y+2.1,Z+.02],RS);p.tri([1.9,y+.2,Z-.30],[-1.9,y+.2,Z-.30],[0,y+2.1,Z-.30],RS);p.quad([1.9,y,Z-.30],[-1.9,y,Z-.30],[-1.9,y+.2,Z-.30],[1.9,y+.2,Z-.30],RS);p.st(3);A.crow(p,'x',0,1.95,y+.2,1.9,Z-.34,Z+.09,c(ST),4);
+   p.st(0);hallWords(g,'ALDBURY TOWN HALL',0,F+.69,Z+.03,8.2,.62,{bg:'#8a4532',fg:'#f6e3bd',ls:14});
+   const ar=new THREE.Mesh(new THREE.PlaneGeometry(1.35,1.35),new THREE.MeshLambertMaterial({transparent:true,alphaTest:.4,map:canTex(320,320,(c,w,h)=>{c.clearRect(0,0,w,h);aldArms(c,w/2,h/2,w*.94);})}));ar.position.set(0,y+.86,Z+.05);g.add(ar);
+   /* the door's own stone */
+   p.st(3);box(-1.62,-1.12,0,3.25,HD,HD+.16,ST2);box(1.12,1.62,0,3.25,HD,HD+.16,ST2);box(-1.85,1.85,3.25,3.55,HD,HD+.34,ST2);box(-1.70,1.70,2.97,3.25,HD,HD+.12,ST2);p.st(0);
+   for(const s of[-1,1]){box(s*2.6-.03,s*2.6+.03,2.5,2.56,HD,HD+.4,0x22262a);box(s*2.6-.17,s*2.6+.17,2.44,2.5,HD+.2,HD+.54,0x22262a);box(s*2.6-.13,s*2.6+.13,1.96,2.0,HD+.24,HD+.5,0x22262a);l.bx(s*2.6-.11,s*2.6+.11,2.0,2.44,HD+.26,HD+.48,0xffffff);
+    const x=s*3.83,z=HD+2.6;p.tube([x,0,z],[x,.55,z],.30,.38,8,0x2f3a44);p.tube([x,.5,z],[x,.52,z],.36,.36,8,0x3a2c22,true);p.turn(x,z,[[.5,.05],[1.35,.05]],6,0x5a4030);for(const[y,r]of[[1.62,.46],[2.25,.32]])p.geo(new THREE.SphereGeometry(r,12,9),C=>C.setRGB(.17,.30+.05*Math.sin(p.k*7.7),.15),new THREE.Matrix4().setPosition(x,y,z));addCirc(...hallW(H,x,z),.42);}
+   hallMast(p,HW+2,8.2,13.4,HD-1.8,'aldmoor',2.0,1.15,g);}},
 
  norvale(H,g,p,W,l){const{HW,HD,WX,WW,W0,W1,DW,DH}=TH,OC=0xe9cb92,WD=0x6a4128,WD2=0x8a5a34,DK=0x4a2c1a,ST=0xb8b0a2,RF=0x74402f,T=6.9,PK=.86,RY=T+(HW)*PK;
   hallSteps(p,H,0xb8b0a2,0xa8a092);hallShell(p,T,OC,3,H);
