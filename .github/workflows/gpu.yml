@@ -4,11 +4,13 @@ on:
     branches: [gpu-check]
 jobs:
   look:
-    runs-on: windows-2022
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
+        os: [windows-2025, windows-11-arm]
+        n: [fixed, evening]
         include:
           - {n: fixed, ref: next}
           - {n: evening, ref: evening}
@@ -23,4 +25,4 @@ jobs:
           node look.cjs ${{ matrix.n }} > out-${{ matrix.n }}.txt 2>&1 || true; tail -c 9000 out-${{ matrix.n }}.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: "${{ matrix.n }}", path: "t/out-*"}
+        with: {name: "${{ matrix.n }}-${{ matrix.os }}", path: "t/out-*"}
