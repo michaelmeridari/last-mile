@@ -145,6 +145,9 @@ js/yu/yuhotel.js. They're DMHOUSE buildings numbered at the end of DMLK, so door
 | yucliff | The Held Breath | Monastery Road | 16500 | two floors, balcony past the edge with a grille to look down through, hot tub upstairs |
 | yuboat | The Heron's Lodger | Oar Lane, Taowan | 5600 | open to the roof, loft, two jetties, a boat, a heron |
 | yuinn | The Unhurried Crane | the Y1, Lanshu | | hall, breakfast room, garden with bronze cranes, four rooms with bath and balcony. Mirrit Sool at the desk, Old Pell in the kitchen |
+- **After changing a plan here run `tools/check/rooms.cjs`** (docs/CHECKING.md). Outside walls go up to the roof by themselves (yhTops), inside walls get ends and corners (caps in buildLevelG), stairs with `shut:[-1]` are boarded in on that side,
+  a roof's `wz:[front, back]` says where the walls under it are, `half:-1` is a lean-to, `line` boards one from below. Water indoors is YHWA (YHWO out of doors), yhStillAt and yhTrickle. Paper screens look different from inside (yhPaper), and YHLIT is whether the lamps are on where you are.
+  A tub you sit in out of doors is a SEATS entry with lie:'bath', tk:1 and w (yvTub). Give anything in SEATS on somebody's plot tk:1; findSitters leaves plots alone too (seatHome). What runs in a bathroom is heard there only (wallHush, js/baths.js).
 - **Kit**, for anybody building rooms here (the list is at the top of yuhomes.js): yhRaise(k, plan, o) and yhPut; yhScreen (sliding paper screens, one switch each, `open` in the plan names those that start open); yhLat (lattice in a
   window: `lat` 0 to 3 on an hWin); YHF (canopy bed, couch, round-backed chair, tea things, stove, bath for two, lanterns, folding screen, zither ...); yhPaint(k) and yhScroll; yhWall with a moon gate, yhPond, yhKoi (by the clock), yhRail,
   yhStoneLamp, yhShed, yhLan. Decks are YHD: [x0,x1,z0,z1,y0,y1,'x'|'z',where,height] in the building's own metres.
