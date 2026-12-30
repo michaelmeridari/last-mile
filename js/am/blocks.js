@@ -12,7 +12,7 @@ const FACADE_FRAG=`varying vec4 vA;varying vec2 vB;uniform sampler2D uNames;unif
 float rc(vec2 p,vec2 c,vec2 h,vec2 a){vec2 q=smoothstep(h+a,h-a,abs(p-c))*min(vec2(1.),2.*h/a);return q.x*q.y;}
 vec3 hue(float h){return clamp(abs(mod(h*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.);}
 vec3 brick(vec3 c,vec2 p,vec2 a){vec2 q=vec2(p.x/.225,p.y/.075);q.x+=.5*mod(floor(q.y),2.);float r=h21(floor(q)+3.),f=smoothstep(.75,.2,max(a.x/.225,a.y/.075));
-  vec2 e=abs(fract(q)-.5);float mo=max(smoothstep(.44,.48,e.x),smoothstep(.36,.44,e.y));c*=1.+(r-.5)*.34*f;return mix(c,vec3(.62,.6,.56)*(.5+dot(c,vec3(.4))),mo*f*.55);}
+  vec2 e=abs(fract(q)-.5);float mo=max(smoothstep(.44,.48,e.x),smoothstep(.36,.44,e.y));c*=1.+(r-.5)*.34*f;if(uPhK>.01){vec2 dx=dFdx(p),dy=dFdy(p);float F=smoothstep(.1,.008,max(length(dx),length(dy)));vec3 g=phG(p+floor(q)*vec2(.71,1.13),.9,dx,dy);c*=1.+uPhK*F*(g.r*.30+g.g*.20);gBp=F*(g.r*.0016+g.g*.0012-.006*mo);}return mix(c,vec3(.62,.6,.56)*(.5+dot(c,vec3(.4))),mo*f*.55);}
 /* a pane: sky reflection by day, a warm room at night if someone's in */
 vec3 pane(vec3 V,vec3 N,float id,float on,float hgt){float fr=pow(1.-abs(dot(V,N)),2.);vec3 g=mix(vec3(.10,.13,.16),uSky*.8,.22+.6*fr);
   float r=h21(vec2(id*13.7,id*3.1+7.));if(r<on){vec3 w=r<on*.12?vec3(.55,.75,1.):mix(vec3(1.,.72,.38),vec3(1.,.86,.62),fract(r*57.));gE+=w*uNight*(.50+.60*fract(r*131.))*(.75+.25*hgt);g*=1.-.4*uNight;}return g*(1.-.55*uNight);}
@@ -36,7 +36,10 @@ vec3 shopfront(vec2 p,float WW,float sd,vec2 a,vec3 V,vec3 N){vec3 c;float k=flo
 vec3 sand(vec3 c,vec2 p,vec2 a,float sd,float ro){float ch=mix(.36,.25,ro),row=floor(p.y/ch),k=h21(vec2(row+3.,sd*70.)),wd=mix(.86,.44,ro)*(.75+.6*k),u=p.x/wd+k*5.+.5*mod(row,2.);
   vec2 e=abs(fract(vec2(u,p.y/ch))-.5),s=a/vec2(wd,ch),j=vec2(.011/wd,.011/ch)*(1.+ro*.7);float f=smoothstep(.9,.2,max(s.x,s.y)),r=h21(vec2(floor(u),row)+sd*90.),r2=h21(vec2(floor(u)+7.,row)+sd*50.);
   c*=1.+(r-.5)*mix(.20,.30,ro)*f;c+=(r2-.5)*mix(.05,.06,ro)*f*vec3(1.,.1,-.8);
-  float m=max(smoothstep(.5-j.x-s.x,.5-j.x+.002,e.x),smoothstep(.5-j.y-s.y,.5-j.y+.002,e.y));return mix(c,c*mix(.70,1.12,ro),m*f*.75)*(.90+.17*vn(p*2.7+sd*30.));}
+  float m=max(smoothstep(.5-j.x-s.x,.5-j.x+.002,e.x),smoothstep(.5-j.y-s.y,.5-j.y+.002,e.y));
+  /* a photograph of stone, a different part of it for every block, some of them turned over */if(uPhK>.01){vec2 dx=dFdx(p),dy=dFdy(p);float F=smoothstep(.16,.012,max(length(dx),length(dy))),t=r>.5?1.:-1.;vec2 q=vec2(p.x*t,p.y)+vec2(r,r2)*9.;vec3 g=phG(q,mix(1.5,1.9,ro),dx*vec2(t,1.),dy*vec2(t,1.));
+    float v=mix(g.b*.30+g.g*.22,g.g*.34+g.r*.26+g.b*.16,ro);c*=1.+uPhK*F*v;gBp=F*(g.g*mix(.0011,.0030,ro)+g.b*.0011-mix(.0035,.0060,ro)*m);}
+  return mix(c,c*mix(.70,1.12,ro),m*f*.75)*(.90+.17*vn(p*2.7+sd*30.));}
 vec3 vdoor(vec3 c,vec3 ds,vec2 q,float sd,vec2 a,vec3 V,vec3 N){float o=rc(q,vec2(0.,1.50),vec2(.86,1.50),a),i=rc(q,vec2(0.,1.36),vec2(.60,1.36),a),d=rc(q,vec2(0.,1.08),vec2(.50,1.06),a),f=rc(q,vec2(0.,2.45),vec2(.50,.21),a);
   float dk=fract(sd*17.);vec3 dc=dk<.22?vec3(.07,.075,.085):dk<.42?vec3(.07,.17,.13):dk<.60?vec3(.30,.05,.06):dk<.76?vec3(.08,.13,.27):dk<.88?vec3(.27,.15,.08):vec3(.42,.52,.52);c=mix(c,ds*(1.-.22*step(.72,abs(q.x))),o);c=mix(c,ds*1.08,rc(q,vec2(0.,3.02),vec2(1.0,.10),a));c*=1.-.4*rc(q,vec2(0.,2.86),vec2(.95,.05),a);
   c=mix(c,vec3(.80,.78,.72)*.8,i);float pa=rc(vec2(abs(q.x)-.24,q.y),vec2(0.,.55),vec2(.16,.30),a)+rc(vec2(abs(q.x)-.24,q.y),vec2(0.,1.50),vec2(.16,.48),a);dc*=1.-.30*pa;dc=mix(dc,vec3(.75,.6,.25),rc(q,vec2(.38,1.02),vec2(.035,.05),a));c=mix(c,dc,d);
@@ -45,7 +48,7 @@ vec3 vicFace(vec3 c0,vec2 p,vec2 B,vec2 a,float sub,float sd,vec3 V,vec3 N,float
   bool shop=sub<.05,front=sub<.35||sub>.8&&sub<.875,bay=sub>.35&&sub<.45,att=sub>.45&&sub<.55,side=sub>.55&&sub<.65,back=sub>.65&&sub<.8,blank=sub>.875;
   float ro=side||back||blank?1.:0.;vec3 c=sand(c0,p,a,sd,ro),ds=mix(c0,vec3(.84,.76,.64),.40)*(.92+.14*vn(p*5.+sd*9.))*(.92+.08*grime);c*=grime*(1.-.20*vn(vec2(p.x*1.5,p.y*.15)+sd*60.));
   if(!att)c*=.80+.20*smoothstep(0.,1.2,p.y);if(blank)return c;
-  if(shop&&p.y<3.9){float cw=1.9,n=B.x<13.2?1.:2.,uw=(B.x-cw)/n,x=p.x,k=0.,dx=0.;bool cl=false;if(n<1.5){if(x<cw)cl=true;else x-=cw;}else if(x>uw){if(x<uw+cw){cl=true;dx=uw;}else{x-=uw+cw;k=1.;}}
+  if(shop&&p.y<3.9){gBp=0.;float cw=1.9,n=B.x<13.2?1.:2.,uw=(B.x-cw)/n,x=p.x,k=0.,dx=0.;bool cl=false;if(n<1.5){if(x<cw)cl=true;else x-=cw;}else if(x>uw){if(x<uw+cw){cl=true;dx=uw;}else{x-=uw+cw;k=1.;}}
     if(cl)c=vdoor(c,ds,vec2(x-dx-cw*.5,p.y),sd,a,V,N);
     else{c=shopfront(vec2(x,p.y),uw,fract(sd*3.1+k*.377+.013),a,V,N);float e=min(x,uw-x),pl=1.-smoothstep(.27-a.x,.27+a.x,e);vec3 pc=ds*(1.-.25*smoothstep(.05,.02,abs(e-.13)-.04))*mix(1.,.8,step(2.75,p.y)*step(p.y,2.86));pc*=mix(1.,1.12,step(p.y,.4));c=mix(c,pc,pl);gE*=1.-pl;}
     return mix(c,ds*.9,step(3.56,p.y));}
@@ -56,12 +59,12 @@ vec3 vicFace(vec3 c0,vec2 p,vec2 B,vec2 a,float sub,float sd,vec3 V,vec3 N,float
     if(front){float t=B.y-p.y;c=mix(c,ds,rc(vec2(0.,t),vec2(0.,.42),vec2(9.,.16),a));c*=1.-.45*rc(vec2(fract(p.x/.42)-.5,t),vec2(0.,.42),vec2(.26,.11),vec2(a.x/.42,a.y));}}
   if((front||side)&&p.y>(shop?3.9:0.)){float e=min(p.x,B.x-p.x),r=floor(p.y/.36);float w=mod(r,2.)<.5?.58:.34;c=mix(c,ds*(.92+.14*h21(vec2(r,sd*7.)))*(1.-.25*smoothstep(.46,.5,abs(fract(p.y/.36)-.5))*smoothstep(.3,.05,a.y)),(1.-smoothstep(w-a.x,w+a.x,e))*(side?.8:1.));}
   bool dr=front&&!shop&&fl<.5&&sub<.35&&ix==(sub<.15?floor(sd*n*.999):sub<.25?n-1.:0.)||back&&fl<.5&&ix==floor(sd*n*.999);
-  if(dr)return vdoor(c,ds,q,sd,a,V,N);
+  if(dr){gBp*=1.-rc(q,vec2(0.,1.50),vec2(.86,1.50),a);return vdoor(c,ds,q,sd,a,V,N);}
   vec2 wh=bay?vec2(min(.56,B.x*.5-.16),.95):att?vec2(.44,.74):back?vec2(.40,.74):side?vec2(.44,.86):vec2(.52,.93),wc=vec2(0.,att?1.12:1.78);float id=ix+fl*7.+sd*101.;
   if(pr){id+=.5*step(0.,q.x);q.x=abs(q.x)-.56;wh.x=.41;}
   if(att&&B.x>4.4&&p.y>2.9){q=vec2(p.x-B.x*.5,p.y);wc=vec2(0.,3.5);wh=vec2(.24,.42);id=sd*55.;}
   if(side&&h21(vec2(ix+sd*31.,1.))>.62||back&&h21(vec2(ix+sd*31.,fl))>.8||!att&&y0+3.05>B.y+.12)return c;
-  float o=rc(q,wc,wh+vec2(.15,.13),a),w=rc(q,wc,wh,a);if(back)o*=.6;c=mix(c,ds*1.04,o);c=mix(c,ds*1.12,rc(q,wc+vec2(0.,wh.y+.21),vec2(wh.x+.22,.11),a)*(back?.5:1.));
+  float o=rc(q,wc,wh+vec2(.15,.13),a),w=rc(q,wc,wh,a);if(back)o*=.6;gBp*=1.-o;c=mix(c,ds*1.04,o);c=mix(c,ds*1.12,rc(q,wc+vec2(0.,wh.y+.21),vec2(wh.x+.22,.11),a)*(back?.5:1.));
   if(front&&!pr&&fl>.5&&fl<1.5&&fract(sd*43.)<.45){float h=wc.y+wh.y+.33+.36*(1.-abs(q.x)/.86);float t=smoothstep(h+a.y,h-a.y,q.y)*step(wc.y+wh.y+.30,q.y)*step(abs(q.x),.86);c=mix(c,ds*1.1,t);float t2=smoothstep(h-.10+a.y,h-.10-a.y,q.y)*step(wc.y+wh.y+.38,q.y)*step(abs(q.x),.62);c*=1.-.28*t2;}
   c=mix(c,ds*1.15,rc(q,wc-vec2(0.,wh.y+.11),vec2(wh.x+.24,.075),a));c*=1.-.38*rc(q,wc-vec2(0.,wh.y+.25),vec2(wh.x+.20,.065),a);
   vec3 fr=fract(sd*23.)<.84?vec3(.90,.89,.85):vec3(.15,.23,.19);c=mix(c,fr*(.86+.14*grime),w);float gl=rc(q,wc,wh-.065,a);
@@ -151,10 +154,10 @@ const FACADE_COLOR=`{gE=vec3(0.);float st=floor(vA.z+.01),sub=fract(vA.z+.005),s
   /* street light washing up the lowest few metres after dark */
   if(st<5.5||st>6.5&&st<7.5||st>9.5&&!(st>13.5&&(sub>.45&&sub<.55&&st<14.5||st>14.5&&st<15.5&&sub<.3)))gE+=c*vec3(1.,.74,.44)*uNight*.34*smoothstep(7.5,1.,p.y);
   diffuseColor.rgb=c*(1.-uRain*.16);}`;
-function facadeMat(far){return worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'facade'+(far?'F':''),uniforms:{uNames:{value:fasciaT},uSky:skyU.hor},
+function facadeMat(far){return worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{key:'facade'+(far?'F':''),uniforms:{uNames:{value:fasciaT},uSky:skyU.hor,...PHOTO.u},
   vert:'attribute vec4 fA;attribute vec2 fB;'+(far?'attribute vec2 fC;':'')+'varying vec4 vA;varying vec2 vB;',
   vertMain:'vA=fA;vB=fB;'+(far?'if(distance(fC,cameraPosition.xz)<2590.)transformed=vec3(0.,-9999.,0.);':''),
-  frag:FACADE_FRAG,color:FACADE_COLOR,emissive:'totalEmissiveRadiance+=gE;',thaw:true,beam:!far});}
+  frag:PHOTO_GL+FACADE_FRAG,color:FACADE_COLOR,emissive:PHOTO_LIFT+'totalEmissiveRadiance+=gE;',thaw:true,beam:!far});}
 const blockMat=facadeMat(false),blockFarMat=facadeMat(true);
 
 /* ---- shapes ---- */
