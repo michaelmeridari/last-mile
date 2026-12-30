@@ -51,7 +51,7 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
     if(e>0.){vec3 E=vec3(sd*(.206*b+SX),1.13,0.);rx(p,n,E,el*e);rz(p,n,E,sd*ez*e);ry(p,n,E,sd*in_*e);}
     vec3 S=vec3(sd*(.185*b+SX),1.385,0.);rx(p,n,S,sh*aW.x);rz(p,n,S,sd*ou*aW.x);p.y+=br*.004;}
   else if(l>4.5&&l<8.5){float sd=l<6.5?-1.:1.,un=max(0.,-sd*ws),q=fract((f+(sd>0.?0.:3.14159))/6.28318-.25),g=max(0.,q-.6)/.4,s1=q<.6?1.-q/.3:-cos(3.14159*g),c1=sin(3.14159*g);   /* q: 0 when the foot comes down, on the ground till .6 and going back as fast as the body goes forward, so it doesn't slide; s1: how far forward, c1: how far through the swing */
-    float hp=s1*.41*A+.10*un,up=smoothstep(.36,.62,q)*(1.-smoothstep(.62,.86,q)),kn=-A*(.10+.74*c1*(1.-.35*max(s1,0.))+.34*up)-.20*un,ft=A*(.30*(smoothstep(.78,.97,q)+1.-smoothstep(0.,.09,q))-.62*up)-(hp+kn),tw=.10;
+    float hp=s1*.41*A+.10*un,up=smoothstep(.36,.62,q)*(1.-smoothstep(.62,.86,q)),kn=-A*(.10+.60*c1*(1.-.35*max(s1,0.))+.24*up)-.20*un,ft=A*(.30*(smoothstep(.78,.97,q)+1.-smoothstep(0.,.09,q))-.62*up)-(hp+kn),tw=.10;
     if(sit>.5){hp=po>1.2?1.2:1.5;kn=po>1.2?-1.55:-1.45+sd*.13*sin(f*5.);ft=po>1.2?.2:-(hp+kn);}
     if(sit*aW.x>.5){float t=smoothstep(.50,.60,y0);p.x=mix(p.x,sd*.09*b,.24*t);p.z*=1.-.24*t;}   /* thighs under a coat or a skirt keep out of its way */
     if(aP.y>3.5&&aP.y<5.5)rx(p,n,vec3(sd*.09*b,.085,.01),clamp(ft,-.8,.8));
