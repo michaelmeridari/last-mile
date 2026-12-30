@@ -16,17 +16,17 @@ function dmSignAt(r,i,dir,mat,w,h,post,side,out){{const k=signK(w);w*=k;h*=k;}{c
 dmLater(function*(){const RD=(n,f)=>DMROADS.filter(r=>r.name===n&&!r.tunnel&&(!f||f(r))),pl=n=>PLACES.find(p=>p.name===n),near=(r,x,z)=>{let b=0,bd=1e12;r.pts.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=i;}});return b;},
     FEST={x:43600,z:-8640},km=(p,to)=>{const q=to==='Festamar'?FEST:pl(to),R=findRoute(locate(p.x,p.z,p.y),locate(q.x,q.z));const d=R?R.dist/1000:0;return d<1?Math.round(d*10)/10+'':''+Math.round(d);},
     way=(r,i,dir,L)=>{const p=r.pts[clamp(i,1,r.n-2)];if(p.br)return;const rows=L.map(([rd,to])=>[(rd?rd+'  ':'')+to,km(p,to)]);dmSignAt(r,i,dir,dmBoard(rows,3.3,.62*rows.length+.15),3.3,.62*rows.length+.15,1.3);};
-  const s1=DMJ.s1,s2=RD('D2')[0],s2b=RD('D2')[1],s2c=RD('D2')[2],s3=RD('D3')[0],s3b=RD('D3')[1],s4=RD('D4')[0],s4b=RD('D4')[1],s1a=RD('D1',r=>r.cls==='a'&&!r.taper)[0];
+  const s1=DMJ.s1,s2=RD('S2')[0],s2b=RD('S2')[1],s2c=RD('S2')[2],s3=RD('S3')[0],s3b=RD('S3')[1],s4=RD('S4')[0],s4b=RD('S4')[1],s1a=RD('S1',r=>r.cls==='a'&&!r.taper)[0];
   /* over the border, on both roads in */
   const wel=()=>dmBoard([['BENVENUTI','',.62],['Welcome to Dalmalio','',.50],['Keep left  50 in towns  90 country','',.34]],5.6,2.7);
   dmSignAt(s1,14,1,wel(),5.6,2.7,1.7,1,3);dmSignAt(s2,9,1,wel(),5.6,2.7,1.5);yield;
-  way(s2,40,1,[['D2','Portamare'],['D2','Cala Serena'],['D2','Festamar']]);way(s1,60,1,[['D3','Oliveto'],['D1','Portamare'],['D1','Festamar']]);yield;
-  /* the D1's junction: big boards, a kilometre and 400 m out, both ways */
-  const jn=near(s1,DMJ.jn.x,DMJ.jn.z);for(const[d,t]of[[1000,'1 km'],[560,'500 m']])for(const dir of[1,-1]){const i=jn-dir*Math.round(d/STEP);if(i>4&&i<s1.n-4)dmSignAt(s1,i,dir,dmBoard([['D3   '+t,'',.5],['Oliveto','',.62],['Castelvento  Vignola','',.42]],5.4,3.1),5.4,3.1,1.9,1,2.6);}yield;
-  dmSignAt(s1,s1.n-60,1,dmBoard([['D1 ends','',.5],['Portamare','D4'],['Festamar','D1'],['Vignola','D4']],4.6,3.2),4.6,3.2,1.9,1,2.6);
-  way(s3,10,1,[['D3','Oliveto'],['D3','Castelvento'],['D3','Vignola']]);way(s3,s3.n-70,1,[['D4','Portamare'],['D3','Rocca Bianca'],['D3','Festamar']]);way(s3b,60,-1,[['D4','Portamare'],['D3','Castelvento'],['D3','Oliveto']]);way(s4b,s4b.n-66,1,[['D3','Castelvento'],['D3','Rocca Bianca']]);yield;
-  way(s4b,20,-1,[['D4','Portamare'],['D1','Festamar']]);way(s4b,16,1,[['D4','Vignola'],['D3','Rocca Bianca']]);way(s1a,16,1,[['D1','Festamar']]);way(s1a,s1a.n-24,1,[['','Festamar'],['D2','Cala Serena'],['D3','Rocca Bianca']]);yield;
-  if(s2c){way(s2c,s2c.n-30,1,[['','Festamar'],['D1','Portamare'],['D3','Rocca Bianca']]);way(s2c,24,-1,[['D2','Portamare']]);}way(s4,s4.n-30,1,[['D1','Festamar'],['D4','Vignola'],['D1','Oliveto']]);
+  way(s2,40,1,[['S2','Portamare'],['S2','Cala Serena'],['S2','Festamar']]);way(s1,60,1,[['S3','Oliveto'],['S1','Portamare'],['S1','Festamar']]);yield;
+  /* the S1's junction: big boards, a kilometre and 400 m out, both ways */
+  const jn=near(s1,DMJ.jn.x,DMJ.jn.z);for(const[d,t]of[[1000,'1 km'],[560,'500 m']])for(const dir of[1,-1]){const i=jn-dir*Math.round(d/STEP);if(i>4&&i<s1.n-4)dmSignAt(s1,i,dir,dmBoard([['S3   '+t,'',.5],['Oliveto','',.62],['Castelvento  Vignola','',.42]],5.4,3.1),5.4,3.1,1.9,1,2.6);}yield;
+  dmSignAt(s1,s1.n-60,1,dmBoard([['S1 ends','',.5],['Portamare','S4'],['Festamar','S1'],['Vignola','S4']],4.6,3.2),4.6,3.2,1.9,1,2.6);
+  way(s3,10,1,[['S3','Oliveto'],['S3','Castelvento'],['S3','Vignola']]);way(s3,s3.n-70,1,[['S4','Portamare'],['S3','Rocca Bianca'],['S3','Festamar']]);way(s3b,60,-1,[['S4','Portamare'],['S3','Castelvento'],['S3','Oliveto']]);way(s4b,s4b.n-66,1,[['S3','Castelvento'],['S3','Rocca Bianca']]);yield;
+  way(s4b,20,-1,[['S4','Portamare'],['S1','Festamar']]);way(s4b,16,1,[['S4','Vignola'],['S3','Rocca Bianca']]);way(s1a,16,1,[['S1','Festamar']]);way(s1a,s1a.n-24,1,[['','Festamar'],['S2','Cala Serena'],['S3','Rocca Bianca']]);yield;
+  if(s2c){way(s2c,s2c.n-30,1,[['','Festamar'],['S1','Portamare'],['S3','Rocca Bianca']]);way(s2c,24,-1,[['S2','Portamare']]);}way(s4,s4.n-30,1,[['S1','Festamar'],['S4','Vignola'],['S1','Oliveto']]);
   {const j=near(s2b,35950,-4850),L=dmBoard([['Capo Lanterna','',.44],['Viewpoint  dead end','',.34]],3.2,1.3);dmSignAt(s2b,j-14,1,L,3.2,1.3,1.3);dmSignAt(s2b,j+14,-1,L,3.2,1.3,1.3);}
   yield;
   /* names of the towns where you come in, and the limit under them; struck through where you leave */

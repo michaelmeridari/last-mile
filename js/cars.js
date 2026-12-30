@@ -2,11 +2,9 @@
    A body is a set of cross-sections joined nose to tail, with glass, pillars, arches, lamps and
    plates added on. Every type is built once; each vehicle gets its own paint. Nose along -z. */
 const carMats=new Map();
-function paintMat(c){let m=carMats.get(c);if(!m){m=worldFX(new THREE.MeshPhongMaterial({color:c,vertexColors:true,specular:0x3a3a3a,shininess:45}),{key:'paint',vert:'varying vec3 vN2;',vertMain:'vN2=normal;',frag:SHINE_GL+'varying vec3 vN2;uniform vec3 uSky;',uniforms:{...SHINE.u,uSky:skyU.hor},
+function paintMat(c){let m=carMats.get(c);if(!m){m=worldFX(new THREE.MeshPhongMaterial({color:c,vertexColors:true,specular:0x3a3a3a,shininess:45}),{key:'paint',vert:'varying vec3 vN2;',vertMain:'vN2=normal;',frag:'varying vec3 vN2;uniform vec3 uSky;',uniforms:{uSky:skyU.hor},
   /* dark parts (glass, rubber) keep their own colour; paint takes a little sky on its upper faces */
-  color:'{float pt=smoothstep(.55,.8,max(vColor.r,max(vColor.g,vColor.b)));vec3 V=normalize(cameraPosition-vWP);if(pt<.5)diffuseColor.rgb=vColor;float gl=step(vColor.r+.02,vColor.b)*(1.-pt);diffuseColor.rgb=mix(diffuseColor.rgb,uSky*.75,gl*.14*smoothstep(-.2,.9,vN2.y)*(1.-uNight*.8));}',
-  /* the sky and the hills in the paint, more in the glass, most in the chrome, and none in the tyres */
-  emissive:'{float mx=max(vColor.r,max(vColor.g,vColor.b)),pt=smoothstep(.55,.8,mx),gl=step(vColor.r+.02,vColor.b)*step(mx,.3),cr=step(.4,mx)*(1.-pt);vec3 sV=normalize(vViewPosition);float fr=shF(sV,normal);totalEmissiveRadiance+=shEnv(shR(sV,normal),1.)*(pt*(.045+.50*fr)+gl*(.075+.80*fr)+cr*(.34+.4*fr));}'});carMats.set(c,m);}return m;}
+  color:'{float pt=smoothstep(.55,.8,max(vColor.r,max(vColor.g,vColor.b)));vec3 V=normalize(cameraPosition-vWP);if(pt<.5)diffuseColor.rgb=vColor;float gl=step(vColor.r+.02,vColor.b)*(1.-pt);diffuseColor.rgb=mix(diffuseColor.rgb,uSky*.75,gl*.38*smoothstep(-.2,.9,vN2.y)*(1.-uNight*.8));}'});carMats.set(c,m);}return m;}
 const WHITE=new THREE.Color(1,1,1),GLASS=new THREE.Color(.07,.085,.11),BLACK=new THREE.Color(.055,.055,.06),TRIM=new THREE.Color(.13,.13,.14),CHROME=new THREE.Color(.5,.51,.52);
 /* ---- number plates ----
    Yellow for Aldmoor, white with a maroon band down the left for Norvale, and nothing written on either. Two instanced meshes do

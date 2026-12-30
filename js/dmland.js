@@ -69,7 +69,7 @@ dmLater(function*(){for(const r of DMROADS){if(!r.tunnel)continue;const m=boreMe
     const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('color',new THREE.Float32BufferAttribute(col,3));G.setAttribute('aF',new THREE.Float32BufferAttribute(aF,1));G.setIndex(idx);G.computeVertexNormals();const M=new THREE.Mesh(G,terrainMat);M.receiveShadow=true;nvBig(M);}});
 
 /* ---- 4. galleries: the coast road cut into the cliff under a stone roof, with arches open to the sea ---- */
-function dmGalFind(){for(const[e0,n0]of[[34.55,5.2],[36.88,6.05],[42.5,6.2]]){const[X,Z]=dmP(e0,n0),n=24;let best=null;for(const r of DMROADS){if(r.tunnel||r.name!=='D2')continue;for(let i=8;i<r.n-n-8;i+=2){const m=r.pts[i+12],d=Math.hypot(m.x-X,m.z-Z);if(d>750)continue;let bad=0;for(let k=i-2;k<=i+n+2;k++){const p=r.pts[k];if(p.br||p.hp)bad=1;}if(bad)continue;
+function dmGalFind(){for(const[e0,n0]of[[34.55,5.2],[36.88,6.05],[42.5,6.2]]){const[X,Z]=dmP(e0,n0),n=24;let best=null;for(const r of DMROADS){if(r.tunnel||r.name!=='S2')continue;for(let i=8;i<r.n-n-8;i+=2){const m=r.pts[i+12],d=Math.hypot(m.x-X,m.z-Z);if(d>750)continue;let bad=0;for(let k=i-2;k<=i+n+2;k++){const p=r.pts[k];if(p.br||p.hp)bad=1;}if(bad)continue;
         for(const s of[-1,1]){let sea=0,up=0;for(let k=i;k<=i+n;k+=6){const p=r.pts[k],x=-p.tz*s,z=p.tx*s;sea+=clamp(p.y-groundH(p.x-x*(r.half+11),p.z-z*(r.half+11)),0,9);up+=clamp(groundH(p.x+x*(r.half+7),p.z+z*(r.half+7))-p.y,0,7);}
           const q=sea+up*1.6-d*.012;if(!best||q>best.q)best={q,r,i,n,s};}}}
     if(best&&!DMGAL.some(g=>g.r===best.r&&Math.abs(g.i-best.i)<60))DMGAL.push(best);}}
@@ -91,7 +91,7 @@ dmLater(function*(){for(const{r,i,n,s}of DMGAL){yield;const g=new GB(),P_=r.pts,
     for(const k of[i,i+n]){const e=k===i?1:-1,q=(a,b,c,d,col)=>(s<0)===(e>0)?g.quad(b,a,d,c,col):g.quad(a,b,c,d,col);q(at(k,FO-.25,TOP-.5),at(k,h+1.6,TOP-.5),at(k,h+1.4,TOP+1.6),at(k,FO-.25,TOP+.35),DMST3);q(at(k,h+.9,-.3),at(k,h+13,-.3),at(k,h+13,TOP+4.4),at(k,h+.9,TOP+1.4),DMST);}
     const m=new THREE.Mesh(g.build(),dmStoneM);m.castShadow=m.receiveShadow=true;nvBig(m);}});
 
-/* ---- 5. viaducts on stone arches (but not over the D1, which needs its lanes clear) ---- */
+/* ---- 5. viaducts on stone arches (but not over the S1, which needs its lanes clear) ---- */
 dmLater(function*(){for(const r of DMROADS){if(r.cls==='bridge')continue;let i=0;while(i<r.n){if(!r.pts[i].br){i++;continue;}let j=i;while(j<r.n-1&&r.pts[j+1].br)j++;yield;if(nearestOn(DMJ.s1,r.pts[(i+j)>>1].x,r.pts[(i+j)>>1].z).d<40){i=j+1;continue;}
     const s0=r.pts[i].s,s1=r.pts[j].s,n=Math.max(1,Math.round((s1-s0)/15)),sp=(s1-s0)/n,g=new GB(),w=r.half*.9,gy=(x,z)=>dmRaw(x,z)-3,at=(s,l)=>{const p=roadAlong(r,s);return[p.x-p.tz*l,0,p.z+p.tx*l,p.y];};
     for(let k=0;k<=n;k++){const s=s0+k*sp,p=roadAlong(r,s),b=Math.min(gy(p.x,p.z),gy(p.x-p.tz*w,p.z+p.tx*w),gy(p.x+p.tz*w,p.z-p.tx*w)),H=p.y-1.3-b,f=Math.min(1.1,H*.022);g.at(p.x,b,p.z,Math.atan2(p.tx,p.tz));
@@ -150,18 +150,18 @@ const dmClear=(x,z,m)=>!dmOnDrive(x,z,1.8)&&railDist(x,z)>13&&dmEdge(x,z)>m&&plo
 /* red earth under the vines and olives, gold under the corn: worked into the ground colours */
 {const was=dmColour;DML_.colour=(x,z,h,sl,C)=>{was(x,z,h,sl,C);if(h<4)return;const f=dmFieldOf(x,z);if(f){const dx=x-DMB.x0,dz=z-DMB.z0,u=(dx*DMF_C+dz*DMF_S)/DMFW-f.i,v=(-dx*DMF_S+dz*DMF_C)/DMFH-f.j,e=Math.min(u,1-u,v,1-v),w=smooth(.02,.09,e)*(sl>.45?.3:1);if(f.kind==='wheat')_c1.setRGB(.74,.60,.31);else if(f.kind==='olive')_c1.setRGB(.60,.47,.29);else if(f.kind==='lav')_c1.setRGB(.52,.44,.38);else _c1.setRGB(.59,.40,.25);C.lerp(_c1,w*.72);}};}
 
-/* rows along the roads: cypresses up the lanes, palms on the front, oleanders by the D1 */
+/* rows along the roads: cypresses up the lanes, palms on the front, oleanders by the S1 */
 const DMAV=new Map();
 const DMLOW=new Set(['agave','lavender','lrock']),dmBlocks=(S,q)=>{if(DMLOW.has(q.kind))return false;const dx=q.x-S.x,dz=q.z-S.z,f=dx*S.s+dz*S.c;if(f<-1.2||f>52)return false;return Math.abs(dx*S.c-dz*S.s)<S.w+(q.kind==='upine'||q.kind==='palm'?.8:1.6);},dmInSight=q=>typeof DMSIGNS!=='undefined'&&DMSIGNS.some(g=>dmBlocks(g.see,q));
 dmLater(function*(){const rnd_=mulberry(515),row=(r,s0,s1,gap,off,kind,size,both,skip)=>{for(let s=s0;s<s1;s+=gap)for(const e of both?[-1,1]:[1]){const p=roadAlong(r,s),x=p.x-p.tz*e*(r.half+off),z=p.z+p.tx*e*(r.half+off);if(rnd_()<(skip||0)||p.br||dmOnDrive(x,z,1.5))continue;const y=groundH(x,z);if(Math.abs(y-p.y)>3.2||dmEdge(x,z)<1.2||doorway(x,z)||SHELL_REQ.some(h=>Math.hypot(h.x-x,h.z-z)<17)||COURTS.some(c=>Math.hypot(c.cx-x,c.cz-z)<15)||dmBldAt(x,z).some(b=>dmInside(b,x,z,1.3)))continue;
       const q={kind,x,y:y-.1,z,rot:rnd_()*6.28,v:Math.floor(rnd_()*3),tint:rnd_()-.5,size:size*(.86+rnd_()*.28)};if(!RS.on(x,z))dmTile(DMAV,x,z,q);}},R=(n,k)=>DMROADS.filter(r=>r.name===n&&!r.tunnel)[k||0],near=(r,e,n)=>{const[x,z]=dmP(e,n);let b=0,bd=1e12;for(const p of r.pts){const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=p.s;}}return b;};
   for(const n of['Olive Lane','Winery Lane'])row(R(n),16,R(n).len-8,8,2.3,'cypress',9.5,true);row(R('White Lane'),14,R('White Lane').len,9,2.1,'lavender',.8,true);row(R('Festamar Drive'),12,R('Festamar Drive').len-20,14,3,'palm',9.5,true);yield;
-  {const r=R('D3',0),a=near(r,36.95,14.4),b=near(r,37.24,15.12);row(r,a,b,13,3,'cypress',11.5,true,.05);row(r,near(r,33.2,13.62),near(r,33.12,13.48),12,3,'cypress',10,true);}{const r=R('D4',1);row(r,near(r,37.8,14.25),near(r,37.47,15.02),14,3,'cypress',11.5,true,.05);row(r,40,near(r,38.24,11.2),24,3.6,'upine',11,true,.15);}yield;
-  {const r=DMROADS.find(r=>r.name==='D1'&&r.cls==='a'&&!r.taper);row(r,40,r.len*.32,22,4.2,'upine',12,true,.1);row(r,r.len*.7,r.len-40,17,3.4,'palm',9.6,true,.05);row(r,r.len*.34,r.len*.68,11,3,'oleander',2.5,true,.35);}
+  {const r=R('S3',0),a=near(r,36.95,14.4),b=near(r,37.24,15.12);row(r,a,b,13,3,'cypress',11.5,true,.05);row(r,near(r,33.2,13.62),near(r,33.12,13.48),12,3,'cypress',10,true);}{const r=R('S4',1);row(r,near(r,37.8,14.25),near(r,37.47,15.02),14,3,'cypress',11.5,true,.05);row(r,40,near(r,38.24,11.2),24,3.6,'upine',11,true,.15);}yield;
+  {const r=DMROADS.find(r=>r.name==='S1'&&r.cls==='a'&&!r.taper);row(r,40,r.len*.32,22,4.2,'upine',12,true,.1);row(r,r.len*.7,r.len-40,17,3.4,'palm',9.6,true,.05);row(r,r.len*.34,r.len*.68,11,3,'oleander',2.5,true,.35);}
   {const r=DMJ.s1;row(r,300,r.len-120,12,4.4,'oleander',2.6,true,.45);}yield;
   {const r=R('Lighthouse Lane');row(r,30,r.len-30,17,2.8,'agave',1.3,true,.35);row(r,60,r.len*.6,55,6,'upine',10,true,.3);}
   /* the front at Portamare: a row of palms between the road and the promenade, and another by the water */
-  const s2=DMROADS.filter(r=>r.name==='D2'&&!r.tunnel).find(r=>r.pts.some(p=>p.x>38300&&p.x<38500&&p.z<-7500));for(let x=37985;x<39140;x+=15){for(const z of[-7466])if(Math.abs(x-38900)>9&&Math.abs(x-38200)>9)dmTile(DMAV,x,z,{kind:'palm',x,y:groundH(x,z)-.1,z,rot:x,v:x%3,tint:0,size:9+((x*7)%5)*.35});}
+  const s2=DMROADS.filter(r=>r.name==='S2'&&!r.tunnel).find(r=>r.pts.some(p=>p.x>38300&&p.x<38500&&p.z<-7500));for(let x=37985;x<39140;x+=15){for(const z of[-7466])if(Math.abs(x-38900)>9&&Math.abs(x-38200)>9)dmTile(DMAV,x,z,{kind:'palm',x,y:groundH(x,z)-.1,z,rot:x,v:x%3,tint:0,size:9+((x*7)%5)*.35});}
   if(s2)for(const p of s2.pts)if(p.x>37985&&p.x<39140&&Math.floor(p.s/15)!==Math.floor((p.s-NVSTEP)/15)){const e=p.tz*0+(p.tx>0?1:-1),x=p.x-p.tz*e*(s2.half+3.4),z=p.z+p.tx*e*(s2.half+3.4);if(dmEdge(x,z)>2)dmTile(DMAV,x,z,{kind:'palm',x,y:groundH(x,z)-.1,z,rot:x,v:Math.floor(p.s)%3,tint:0,size:9.5});}
   for(const l of DMAV.values())for(const q of l)addCirc(q.x,q.z,q.kind==='palm'||q.kind==='upine'?.34:.25);});
 

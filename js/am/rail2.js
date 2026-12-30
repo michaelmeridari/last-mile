@@ -1,6 +1,6 @@
 /* ---------- the line to Portamare ----------
-   The second railway: from a platform across the yard from the Marmot Line's at Larch Cross, over the village on arches, along the fields north of the A8,
-   up beside the D1 past Castelvento, over the motorway on an iron bridge, and down the west side of the valley to the top of Portamare.
+   The second railway: from a platform across the yard from the Marmot Line's at Larch Cross, over the village on arches, along the fields north of the M1,
+   up beside the S1 past Castelvento, over the motorway on an iron bridge, and down the west side of the valley to the top of Portamare.
    It keeps to the lie of the land: no tunnels, a viaduct only where a road or a dip wants one. The sums are in rail.js, the track and trains in railway.js,
    train.js and railway2.js.
      rail2Bed()     called by net.js when every road is down
@@ -23,8 +23,8 @@ function rail2Bed(){if(!RAIL.pts.length||!LANDS.dalmalio||STNS[0].ry===undefined
   for(let i=1;i<=n;i++){const a=P_[i-1],b=P_[i],br=a.br&&b.br;if(b.x<WB.x1+70)nvCut(a,b,R.half,false,br);if(b.x>WB.x1-70)dmCut(a,b,R.half,false,br);}
   railTimes(1);
   for(const S of STNS.slice(2)){const p=railP(S.s);Object.assign(S,{x:p.x,z:p.z,ry:p.y,y:p.y+CAR_FLOOR,tx:p.tx,tz:p.tz,rot:Math.atan2(-p.tx,-p.tz)});}
-  /* a lane from the D4 into the yard at Portamare. At Larch Cross the yard's already there */
-  {const S=STNS[3],E=stW(S,27,YARD_.z0);let b=null,bd=1e12;for(const o of ROADS)if(o.name==='D4')for(const q of o.pts){const l=(q.x-E[0]-60)**2+(q.z-E[1])**2;if(l<bd){bd=l;b=q;}}
+  /* a lane from the S4 into the yard at Portamare. At Larch Cross the yard's already there */
+  {const S=STNS[3],E=stW(S,27,YARD_.z0);let b=null,bd=1e12;for(const o of ROADS)if(o.name==='S4')for(const q of o.pts){const l=(q.x-E[0]-60)**2+(q.z-E[1])**2;if(l<bd){bd=l;b=q;}}
     if(b){const L=[[b.x,b.z],stW(S,27,YARD_.z0-34),E,stW(S,27,YARD_.z0+7)],c=new THREE.CatmullRomCurve3(L.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal'),m=Math.ceil(c.getLength()/4),q={name:'Via della Stazione',cls:'lane',half:2.9,pri:RC.lane.pri-.5,stn:true,land:'dalmalio',noTraffic:true,pts:c.getSpacedPoints(m).map(v=>({x:v.x,z:v.z,lim:30,ped:false,br:false,hp:false,k:0,cv:0}))};remeasure(q);
       const pins=[];for(let i=0;i<2;i++)pins.push({i,y:b.y});for(let i=0;i<5;i++)pins.push({i:m-i,y:S.y});const f=easeProfile(gradeLimit(q.pts.map(p=>rawH(p.x,p.z)),4,.08),60,pins);q.pts.forEach((p,i)=>p.y=f[i]);markDone(q);ROADS.push(q);DMROADS.push(q);S.road=q;for(let i=1;i<q.n;i++)dmCut(q.pts[i-1],q.pts[i],q.half);}}
 }

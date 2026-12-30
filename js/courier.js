@@ -255,7 +255,7 @@ function hairOn(p,cut,H,fem,mode){const bare=mode==='bare',lid=mode==='lid',L=fe
     nsWisp(p,lid?.110:.092,.0060,H,fem);}}
 
 /* everything for one look. fp: your own body in first person, with no head on it */
-const helmMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x777777,shininess:70,side:THREE.DoubleSide}),{key:'helm',beam:false,uniforms:{...ROOMLIT,...SHINE.u},frag:ROOM_DECL+SHINE_GL,emissive:BEAM_SOFT+ROOM_SOFT+'{vec3 sV=normalize(vViewPosition);totalEmissiveRadiance+=shEnv(shR(sV,normal),1.)*(.035+.45*shF(sV,normal))*step(.045,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));}'}),bubbleMat=new THREE.MeshPhongMaterial({color:0xffb850,specular:0xffffff,shininess:90,transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false});
+const helmMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x777777,shininess:70,side:THREE.DoubleSide}),{key:'helm',beam:false,uniforms:ROOMLIT,frag:ROOM_DECL,emissive:BEAM_SOFT+ROOM_SOFT}),bubbleMat=new THREE.MeshPhongMaterial({color:0xffb850,specular:0xffffff,shininess:90,transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false});
 let bubbleG=null;
 /* a scarf from the inside: close under your own eyes the top turn would be cut open by the edge of the view, so it lies lower and flatter there */
 let FPGEO=false;function fpScarf(p,k0){for(let i=k0*3;i<p.p.length;i+=3){const y=p.p[i+1];if(y>.36)p.p[i+1]=.36+(y-.36)*.34;}}

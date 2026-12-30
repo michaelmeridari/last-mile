@@ -144,7 +144,7 @@ function yuEdge(x,z){const l=YUG.get(yuKey(Math.floor(x/60),Math.floor(z/60)));l
 /* ---- what grows where ---- */
 const yuBlob=(x,z,cx,cz,rx,rz)=>{const q=Math.hypot((x-cx)/rx,(z-cz)/rz)+.16*gnoise(x/260,z/260)+.06*gnoise(x/70,z/70);return smooth(1,.86,q);};
 const yuZooRim=(x,z)=>{const s=YUSITES.zoo,dx=Math.abs(x-s.x)-s.hw,dz=Math.abs(z-s.z)-s.hd,d=dx>0&&dz>0?Math.hypot(dx,dz):Math.max(dx,dz);return d<2||d>30||x>s.x+s.hw&&dz<20?0:smooth(2,7,d)*smooth(30,22,d);};      /* a belt of it round the zoo garden, open on the side with the gate */
-const yuBamboo=(x,z)=>z<-35700&&typeof yvBam==='function'?yvBam(x,z):x<63000||x>66100||z<-29500||z>-24300?0:Math.max(yuZooRim(x,z),yuBlob(x,z,64560,-26750,950,2050));
+const yuBamboo=(x,z)=>x<63000||x>66100||z<-29500||z>-24300?0:Math.max(yuZooRim(x,z),yuBlob(x,z,64560,-26750,950,2050));
 const yuRice0=(x,z)=>x>61000&&x<64400&&z>-30300&&z<-25000?Math.max(yuBlob(x,z,62350,-27900,1000,1950),0)*(1-yuBamboo(x,z)):0;
 const yuTea0=(x,z)=>x>61600&&x<65000&&z>-36000&&z<-32500?yuBlob(x,z,63250,-34300,1250,1150):0;
 /* clear of roads, sites and streams */
@@ -404,7 +404,7 @@ function yuMapWater(g,T,sc){g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillSty
 
 /* what the town halls' information desks say about it (js/hallinfo.js picks this up from `hall` below). Everything in it can be seen from the road or on foot today */
 const YUHALL={map:'Yunhai',motto:'it was here a minute ago',
-  get:'You need a visa: £40, from the officer at the great gate. The only road in is the AN1 across Altanuur, and it\'s a long one, so fill up in Ondolai. Once you\'re here, every town has petrol.',
+  get:'You need a visa: £40, from the officer at the great gate. The only road in is the K1 across Altanuur, and it\'s a long one, so fill up in Ondolai. Once you\'re here, every town has petrol.',
   hello:'"Welcome, welcome. Sit down. The kettle\'s on, the mist\'s in, and nothing in this town has ever started before it was ready."',
   away:'"Yunhai? Oh, it\'s a long way. That\'s half of it. You come down out of the wind and there\'s a sea with mountains standing in it, and it isn\'t a sea. It\'s cloud. Go in the morning."',
   tip:'"Go to the high ones early and the low ones late. If you can\'t see anything, wait. It comes and goes."',
@@ -426,6 +426,6 @@ const YUHALL={map:'Yunhai',motto:'it was here a minute ago',
 addLand({k:'yunhai',name:'Yunhai',...YUB,inland:true,flag:[0x8e1f22,0xf0c23a,0x8e1f22],fl:'s',tint:[0x8e1f22,0xf3e8cf,0x2f6a5c],raw:yuRaw,ground:yuGround,colour:yuColour,top:2800,ownSigns:true,fw:yuFw,farS:125,
   edge:(x,z)=>{const e=yuEdge(x,z);if(e<34)return e;yuRaw(x,z);return YUF.e<14||yuEndAt(x,z)<14||yuTerr(x,z)!==null||yuPadAt(x,z)?0:e;},water:yuWater,hall:YUHALL,bars:x=>!yuVisaOk()&&x>YUWALL&&bodyX()<YUWALL,open:()=>yuVisaOk()||Math.abs(bodyX()-56000)<700,closed:'"Yunhai is at the end of the road, and it likes a visa. The officer at the gate will do you one."',
   /* back on your feet: home if that's here, your room at the hotel if it's yours or you're in Lanshu, or the yard of the nearest depot */
-  stuck(){if(bodyX()<YUWALL)return dmDrop(56040,-30502.4,-Math.PI/2,1080);if(yuHomeHere())return false;if(NVIN.pick==='bamhut'&&!myHome())return yvHutIn();if(NVIN.pick==='yunhai'||Math.hypot(bodyX()-67000,bodyZ()+28400)<2600)return yuInn();let b=null,bd=1e12;for(const l of LOCS)if(l.depotName&&landOf(l.x,l.z)==='yunhai'){const d=Math.hypot(l.x-bodyX(),l.z-bodyZ());if(d<bd){bd=d;b=l;}}if(!b)return false;const c=COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-b.x,c.cz-b.z)<60);return dmDrop(c?c.cx:b.x,c?c.cz:b.z,c?Math.atan2(-c.s.ox,-c.s.oz):b.yaw,b.y);},
+  stuck(){if(bodyX()<YUWALL)return dmDrop(56040,-30502.4,-Math.PI/2,1080);if(yuHomeHere())return false;if(NVIN.pick==='yunhai'||Math.hypot(bodyX()-67000,bodyZ()+28400)<2600)return yuInn();let b=null,bd=1e12;for(const l of LOCS)if(l.depotName&&landOf(l.x,l.z)==='yunhai'){const d=Math.hypot(l.x-bodyX(),l.z-bodyZ());if(d<bd){bd=d;b=l;}}if(!b)return false;const c=COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-b.x,c.cz-b.z)<60);return dmDrop(c?c.cx:b.x,c?c.cz:b.z,c?Math.atan2(-c.s.ox,-c.s.oz):b.yaw,b.y);},
   plate:[0x8e1f22,0xf3e8cf],roads:yunhaiRoads,plots:()=>yuPlots(),row:()=>null,
-  files:['js/yuland.js','js/yutown.js','js/yu/yuzoo.js','js/yu/yuzooan.js','js/yu/yuhomes.js','js/yu/yuhotel.js','js/yu/yupark.js','js/yu/yupark2.js','js/yu/yupark3.js','js/yu/yupark4.js','js/yu/yubamwood.js','js/yu/yupark5.js'],stubs:{updateYunhai(){}}});
+  files:['js/yuland.js','js/yutown.js','js/yu/yuzoo.js','js/yu/yuzooan.js','js/yu/yuhomes.js','js/yu/yuhotel.js','js/yu/yupark.js','js/yu/yupark2.js','js/yu/yupark3.js','js/yu/yupark4.js','js/yu/yupark5.js'],stubs:{updateYunhai(){}}});

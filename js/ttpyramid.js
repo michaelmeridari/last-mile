@@ -29,7 +29,7 @@ const P_y=z=>(83.5-z)*.8,tyGap=z=>{const d=(76-z)/7.5,f=(d-Math.floor(d))*7.5;re
 /* fires after dark: a bowl either side of the door, and the camp's. The stone round them knows about it (x, y, z, how bright) */
 const TYP_FL=[new THREE.Vector4(),new THREE.Vector4(),new THREE.Vector4()];
 /* ---- its stone, out of doors: the same shapes and signs as inside, lit by the real sun ---- */
-const TYOM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0a0a08,shininess:6,side:THREE.DoubleSide}),{photo:'own',photoL:1,key:'tyout',beam:true,uniforms:{uS:{value:tySignTex()},uFl:{value:TYP_FL}},
+const TYOM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0a0a08,shininess:6,side:THREE.DoubleSide}),{key:'tyout',beam:true,uniforms:{uS:{value:tySignTex()},uFl:{value:TYP_FL}},
   vert:'attribute vec3 mq;varying vec3 vM,vPo,vNo;varying float vI;',vertMain:'vM=mq;vPo=position;vNo=normal;vI=0.;\n#ifdef USE_INSTANCING\nvI=fract(dot(instanceMatrix[3].xyz,vec3(.137,.371,.219)));\n#endif\n',
   frag:'varying vec3 vM,vPo,vNo;varying float vI;uniform sampler2D uS;uniform vec4 uFl[3];float tyh=0.,tyf=0.;',
   color:`{vec3 no=normalize(vNo);float code=floor(vM.x+.01),fl=step(.7,abs(no.y));vec2 q=fl>.5?vPo.xz:vec2(dot(vPo.xz,vec2(-no.z,no.x)/max(.01,length(no.xz))),vPo.y);if(code>.5&&code<1.5&&fl<.5)q=abs(no.x)>abs(no.z)?vPo.zy:vPo.xy;float px=max(length(dFdx(q)),length(dFdy(q))),far=smoothstep(.16,.03,px);tyf=far;vec3 a=diffuseColor.rgb;float n1=vn(q*2.3+vI*17.),n2=mix(.5,vn(q*9.7+3.),far),n0=vn(q*.21+vI*5.);
@@ -40,7 +40,6 @@ const TYOM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0x0a0
    else if(code<6.5&&code>5.5){a*=.8+.4*h21(floor(q*7.));}
    else if(code>7.5&&code<8.5){float t=texture2D(uS,vM.yz).r;tyh=n1*.02+n2*.015-t*.06;a*=(.78+.26*n1+.14*n2)*(1.-.60*t);}
    else a*=.75+.4*n1;
-   if(uPhK>.01){vec2 k=q+vI*3.7;if(code<1.5||code>7.5&&code<8.5)phM(a,k,3,code<.5?1.5:1.25);else if(code<2.5)phM(a,k.yx,2,1.);}
    if(code<2.5||code>7.5){/* weather: dark streaks down the faces, moss wherever it can sit */float s=vn(vec2(q.x*1.1,q.y*.12)+vI*3.)*(1.-fl);a*=1.-.42*smoothstep(.45,.85,s);float m=smoothstep(.55,.85,vn(vWP.xz*.23+vWP.y*.17)*.7+.32*max(no.y,0.)+.34*vn(q*1.9)-.10);a=mix(a,vec3(.155,.215,.075)*(.7+.6*n2),m*.82);a=mix(a,vec3(.52,.47,.36),smoothstep(.72,.95,vn(q*5.3+9.))*.25*(1.-m));}
    diffuseColor.rgb=a;}`,
   emissive:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(.20,.20,.19)*(1.-uNight*.85);for(int i=0;i<3;i++){vec4 l=uFl[i];if(l.w>.01){vec3 d=l.xyz-vWP;float m=length(d),k=max(0.,1.-m/17.);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.55,.22)*l.w*k*k*(.35+.65*max(0.,dot(normalize(cross(dFdx(vWP),dFdy(vWP))+vec3(1e-9))*(gl_FrontFacing?1.:1.),d/m)))*1.7;}}if(tyf>.02){vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition),r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);vec3 g=sign(dt)*(dFdx(tyh)*r1+dFdy(tyh)*r2);normal=normalize(abs(dt)*normal-g*tyf*1.5);}'});

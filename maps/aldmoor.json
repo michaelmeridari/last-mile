@@ -3081,7 +3081,7 @@
  ],
  "roads": [
   {
-   "name": "A8",
+   "name": "M1",
    "class": "motorway",
    "line": [
     [
@@ -3111,7 +3111,7 @@
    ]
   },
   {
-   "name": "A8 Hollin Edge Tunnel",
+   "name": "M1 Hollin Edge Tunnel",
    "class": "motorway",
    "line": [
     [
@@ -3130,7 +3130,7 @@
    "tunnel": true
   },
   {
-   "name": "A8",
+   "name": "M1",
    "class": "motorway",
    "line": [
     [
@@ -3547,7 +3547,7 @@
    ]
   },
   {
-   "name": "A11 High Moor Road",
+   "name": "B1 High Moor Road",
    "class": "b",
    "line": [
     [
@@ -3569,7 +3569,7 @@
    ]
   },
   {
-   "name": "A12 Hollin Road",
+   "name": "B2 Hollin Road",
    "class": "b",
    "line": [
     [
@@ -3587,7 +3587,7 @@
    ]
   },
   {
-   "name": "A13 Old Edge Road",
+   "name": "B3 Old Edge Road",
    "class": "b",
    "line": [
     [
@@ -3614,7 +3614,7 @@
    "note": "Steep old road over Hollin Edge: the way round when the tunnel is shut."
   },
   {
-   "name": "A14 Sea Lane",
+   "name": "B4 Sea Lane",
    "class": "b",
    "line": [
     [
@@ -7558,7 +7558,7 @@
  ],
  "borders": [
   {
-   "road": "A8",
+   "road": "M1",
    "at": [
     0,
     9.4
@@ -7582,7 +7582,7 @@
    "to": "Norvale"
   },
   {
-   "road": "A8",
+   "road": "M1",
    "at": [
     30,
     13.8

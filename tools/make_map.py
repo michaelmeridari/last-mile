@@ -72,9 +72,9 @@ A.append({'type':'beach','name':'Kestrel Sands','poly':[[23.6,3.55],[25.4,2.95],
 # where a road meets the Aldbury ring road (angle in degrees, 0 = east, 90 = north)
 def ring(deg):a=math.radians(deg);return [round(17+1.95*math.cos(a),3),round(6.8+1.95*math.sin(a),3)]
 def road(name,cls,pts,**k):R.append({'name':name,'class':cls,'line':pts,**k})
-road('A8','motorway',[[0,9.4],[3,9.5],[5.5,9.9],[8,10.4],[10.8,10.9],[12.6,11.55]])
-road('A8 Hollin Edge Tunnel','motorway',[[12.6,11.55],[13.6,11.9],[15.4,12.0]],tunnel=True)
-road('A8','motorway',[[15.4,12.0],[17.5,11.6],[20,11.8],[22.5,12.6],[25,13.2],[28,13.6],[30,13.8]])
+road('M1','motorway',[[0,9.4],[3,9.5],[5.5,9.9],[8,10.4],[10.8,10.9],[12.6,11.55]])
+road('M1 Hollin Edge Tunnel','motorway',[[12.6,11.55],[13.6,11.9],[15.4,12.0]],tunnel=True)
+road('M1','motorway',[[15.4,12.0],[17.5,11.6],[20,11.8],[22.5,12.6],[25,13.2],[28,13.6],[30,13.8]])
 road('A9 Aldbury Spur','a',[[17.5,11.6],[17.45,10.2],ring(83)])
 road('Aldbury Ring Road','ring',circle(17,6.8,1.95,30)+[circle(17,6.8,1.95,30)[0]])
 road('A1 Coast Road','a',[ring(-14),[21,5.6],[22.6,5.0],[24.2,4.6],[25.2,4.4]])
@@ -86,10 +86,10 @@ road('A4 Moor Road','a',[[6,6.2],[5.7,8],[5.5,9.9],[5,12],[4.2,15.2]])
 road('A5','a',[[22.5,12.6],[22.6,14.6],[23,17],[23.5,20]])
 road('A6','a',[[28,13.6],[28.5,11],[28.5,9],[27.6,6.6],[26.2,5.1],[25.2,4.4]])
 road('A7 Larch Road','a',[ring(50),[20.4,10.1],[22.5,12.6]])
-road('A11 High Moor Road','b',[[4.2,15.2],[7,16.2],[10,16.5],[13.2,15.8]])
-road('A12 Hollin Road','b',[[13.2,15.8],[11.8,14],[10.4,12.2]])
-road('A13 Old Edge Road','b',[[12.2,12.6],[13.4,13.45],[14.8,13.5],[16,12.9],[17.45,10.2]],note='Steep old road over Hollin Edge: the way round when the tunnel is shut.')
-road('A14 Sea Lane','b',[[25.2,4.4],[26,4.44],[27,4.5],[28.2,5.5],[29,7],[28.5,9]])
+road('B1 High Moor Road','b',[[4.2,15.2],[7,16.2],[10,16.5],[13.2,15.8]])
+road('B2 Hollin Road','b',[[13.2,15.8],[11.8,14],[10.4,12.2]])
+road('B3 Old Edge Road','b',[[12.2,12.6],[13.4,13.45],[14.8,13.5],[16,12.9],[17.45,10.2]],note='Steep old road over Hollin Edge: the way round when the tunnel is shut.')
+road('B4 Sea Lane','b',[[25.2,4.4],[26,4.44],[27,4.5],[28.2,5.5],[29,7],[28.5,9]])
 road('Wethercote Lane','lane',[[2.5,3.5],[3.4,4.1],[4.8,5.0]])
 # Wethercote Park: a small racing circuit south-east of the village, with its own lane and car park
 TC=(3.3,3.25)
@@ -109,7 +109,7 @@ road('Lighthouse Lane','lane',[[25.62,-.95],[25.72,-1.12],[25.86,-1.25]])
 # the ferry: road ends (at) and quay ends (end) on each side; both quays lie on one line
 M['ferries'].append({'name':'Selkie Ferry','a':{'name':'Kestrel Bay','at':[25.95,3.1],'end':[25.95,2.95]},'b':{'name':'Selkie Isle','at':[25.95,.62],'end':[25.95,.77]}})
 # where roads leave the kingdom
-for road_,x,y,to in [('A8',0,9.4,'Tortanya'),('A2',0,6.4,'Tortanya'),('A5',23.5,20,'Norvale'),('A8',30,13.8,'Dalmalio'),('Saltby Lane',30,10.4,'Dalmalio')]:
+for road_,x,y,to in [('M1',0,9.4,'Tortanya'),('A2',0,6.4,'Tortanya'),('A5',23.5,20,'Norvale'),('M1',30,13.8,'Dalmalio'),('Saltby Lane',30,10.4,'Dalmalio')]:
     M['borders'].append({'road':road_,'at':[x,y],'to':to})
 # Aldbury's streets, each with a name. An end that comes near another street, or the ring road, is taken on to the middle of it
 _B=beside(FEN_CITY,.058);_W=beside(FEN_CITY,-.058)
@@ -256,9 +256,9 @@ def serpentine(F,L,ends,R=.0195):
     # the legs follow the lie of the slope a little rather than running dead straight
     return [(F[0]+ux*(u+.016*math.sin(v*7+1))+rx*v,F[1]+uy*(u+.016*math.sin(v*7+1))+ry*v) for v,u in P]
 C=(21.3,25.05)
-D1=serpentine(F1,L1,[.30,-.26,.27,-.33,.22,-.24,.31,-.27,.25,-.31,.20])
+S1=serpentine(F1,L1,[.30,-.26,.27,-.33,.22,-.24,.31,-.27,.25,-.31,.20])
 # The N2's climb to Edelfirn as it is now: seven wide bends in place of the eleven above, 33 m round or wider, never steeper than 8.3 percent, each
-# leg following the lie of the slope. (east, north, height), every 20 m. The road is still laid along D1 first (js/am/norvale.js), so that
+# leg following the lie of the slope. (east, north, height), every 20 m. The road is still laid along S1 first (js/am/norvale.js), so that
 # everything beyond the climb stays where it was, and then this takes the climb's place. Its two ends are points on that road
 CLIMB=[
   (22.8619,26.3626,109.91),(22.8812,26.3672,110.44),(22.9009,26.3649,111.07),(22.9192,26.357,111.88),(22.9362,26.3465,112.9),(22.9524,26.335,114.15),(22.9685,26.3232,115.58),(22.9846,26.3115,117.13),
@@ -299,7 +299,7 @@ CLIMB=[
   (24.086,27.1134,554.17),(24.1025,27.1022,555.66),(24.1213,27.0961,557.07),(24.1404,27.1006,558.42),(24.1539,27.1149,559.76),(24.1573,27.1342,561.13),(24.1505,27.1529,562.56),(24.1396,27.1695,564.07),
   (24.128,27.1858,565.64),(24.116,27.2017,567.25),(24.1035,27.2172,568.88),(24.0907,27.2325,570.52),(24.0783,27.2481,572.15),(24.0673,27.2647,573.79),(24.0584,27.2825,575.43),(24.0504,27.3008,577.05),
   (24.0422,27.319,578.63),(24.0339,27.3371,580.11),(24.0262,27.3555,581.46),(24.0187,27.374,582.65),(24.0107,27.3923,583.67),(24.001,27.4096,584.57),(23.9894,27.4255,585.38)]
-D2=serpentine(F2,L2,[-.24,.26,-.30,.22,-.27,.25,-.22,.24])
+S2=serpentine(F2,L2,[-.24,.26,-.30,.22,-.27,.25,-.22,.24])
 J=(17.15,28.7)
 def along(a,b,t):return (a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)
 A5E=(23.6808,21.0850)
@@ -313,9 +313,9 @@ nroad('N1 Rotwand Tunnel','dual',T1,tunnel=True,lim=80)
 nroad('N1','dual',[T1[-1],(23.12,23.42),(22.75,23.74),(22.2,24.2),(21.88,24.53)],lim=100)
 nroad('N1','a',[(21.88,24.53),(21.72,24.7),C],lim=80)
 N2A,N2Z=[C,(21.72,25.36),(22.2,25.78)],[(24.35,27.72),(24.62,28.02),(24.82,28.33)]
-nroad('N2','b',N2A+[p[:2] for p in CLIMB]+N2Z,lim=80,climb=CLIMB,laid=[[round(a,4),round(b,4)] for a,b in N2A+D1+N2Z])
+nroad('N2','b',N2A+[p[:2] for p in CLIMB]+N2Z,lim=80,climb=CLIMB,laid=[[round(a,4),round(b,4)] for a,b in N2A+S1+N2Z])
 nroad('N2','b',[(24.82,28.33),(24.88,28.72),(24.62,29.05),(24.22,29.28),(23.86,29.72),(23.35,30.05),(22.95,30.38),(22.5,30.6),(21.9,30.78),(21.45,30.93),(21.05,30.88)],lim=80)
-nroad('N2','b',[(21.05,30.88),(20.6,30.92),(20.15,30.78)]+D2[::-1]+[(18.25,29.68),(17.85,29.38),(17.5,28.98),J],lim=80,serp=[D2[0],D2[-1]])
+nroad('N2','b',[(21.05,30.88),(20.6,30.92),(20.15,30.78)]+S2[::-1]+[(18.25,29.68),(17.85,29.38),(17.5,28.98),J],lim=80,serp=[S2[0],S2[-1]])
 nroad('N3','b',[C,(20.95,24.86),(20.5,24.82),(20.0,24.86),(19.45,24.92),(18.95,24.78),(18.4,24.62),(17.9,24.72),(17.5,24.98),(17.25,25.4),(17.17,25.9),(17.1,26.45),(17.12,26.95),(17.02,27.5),(17.22,28.1),J],lim=80)
 nroad('N4','b',[J,(16.72,28.92),(16.33,29.38),(15.85,29.72),(15.4,30.2),(14.92,30.52),(14.76,30.70)],lim=80)
 # town and village streets

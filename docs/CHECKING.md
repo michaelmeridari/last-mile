@@ -36,5 +36,3 @@ Michael and Rose find these in the first five minutes. Find them first. Look at 
 
 ## Say what you didn't check
 - List what you looked at and what you couldn't. "Not looked at" is useful. "Should be fine" isn't.
-
-Shader mistakes are silent: whatever has one just isn't drawn. Open the game with ?shaders and they're written in the console. A material with a lot to hand over (people) has no room for more varyings: photoL:'bare' in js/photo.js.

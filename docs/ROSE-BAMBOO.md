@@ -5,5 +5,3 @@
 - In the bamboo, out of sight of the hut: a giant panda with two cubs and a little roaming area. A secret for whoever wanders in.
 - A red panda somewhere up in the mountains.
 - On the way up to the monastery: fluffy snow monkeys.
-
-Built 30 December: js/yu/yubamwood.js, yvBam and YVHUT in js/am/yupark.js.

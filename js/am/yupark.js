@@ -70,13 +70,7 @@ const YVTEM={x:63250,z:-41018,y0:1398,y1:1566,c:27};
 const YVOOL=[[64560,-43760,17,1136.2],[64603,-43800,13,1137.6],[64640,-43842,20,1139.2],[64588,-43868,9,1140.4],[64680,-43905,12,1141.8],[64632,-43925,7,1142.6]];
 const yvPoolR=(p,x,z)=>p[2]*(1+.16*Math.sin(Math.atan2(z-p[1],x-p[0])*2+p[0])+.09*Math.sin(Math.atan2(z-p[1],x-p[0])*3+p[1]));
 function yvLakeM(x,z){const L=YVL_,dx=x-L.x,dz=z-L.z,r=Math.hypot(dx/L.rx,dz/L.rz);if(r>1.7)return-1e3;return(1-r)*L.rx+40*gnoise(x/260+2,z/260)+13*gnoise(x/85,z/85)+4*gnoise(x/28,z/28);}
-/* Rose's bamboo: thick on both sides of the way in, up the mountains as far as it'll go, and halfway along the straight after the bends it gives way to the trees. 0 to 1.
-   What's in it is in js/yu/yubamwood.js */
-function yvBam(x,z){if(z>-35850||z<-41100||x<65000||x>69700)return 0;const n=-z+150*gnoise(x/170+3,z/170);return smooth(35950,36350,n)*smooth(40960,40480,n)*smooth(65000,65700,x)*smooth(69700,69000,x);}
-/* two level places in it that nothing leads to: [x, z, how big, y] the hut, and the clearing. They aren't on YUSITES, because every rock up here is thrown down by the same dice and one more site would move them all */
-const YVPAD=[[67325,-38500,8,565.4,9],[66545,-40210,15,786.6,16]];
 function yvRaw(x,z,h){if(x<63000||x>69500)return h;
-  for(const p of YVPAD){const d=Math.hypot(x-p[0],z-p[1]);if(d<p[2]+p[4]){h=lerp(h,p[3],smooth(p[2]+p[4],p[2],d));yuFine(d-p[2]-p[4]-4,1.4);YUF.lean*=smooth(0,14,d-p[2]);return h;}}
   /* the lake */
   {let m=yvLakeM(x,z),is=0;if(m>-160){
       /* the fall comes down on a straight front */{const F=YVF_,a=Math.abs(x-F.x),k=smooth(F.hw+60,F.hw+8,a),f=z-F.z;if(k>0&&f<260)m=lerp(m,f>0?Math.max(m,Math.min(f*1.4,30)):Math.min(-3,f),k);}
@@ -158,13 +152,5 @@ const YVHOUSE=[['pkeast',69790,-42600,906,60,[-13.4,-9.4,-8.4,-2.6],17,13,[-11.4
   s.front.x=x+f[0]*s.rx+f[1]*s.ox;s.front.z=z+f[0]*s.rz+f[1]*s.oz;if(!shed)continue;SHELL_REQ.push({x,z,ox,oz,y:s.y,type:'home',home:k,name,drv:4});YARDS.push({x,z,r:Math.max(hw,hd)+2,home:1},{x:s.front.x,z:s.front.z,r:7,home:1});plotTake(x,z,Math.max(hw,hd)+1);}};}
 
 /* trodden earth inside the village wall and where people park */
-YVK.colour=(x,z,h,C)=>{const bm=yvBam(x,z);/* from across the valley you see the tops of it, not what's lying underneath */if(bm>0){/* under them moss, with last year's leaves on it */const d=yvField(x,z).d;const n=smooth(.42,.66,vnoise(x/11+5,z/11));_yuc.setRGB(lerp(.17,.33,n),lerp(.245,.29,n),lerp(.085,.135,n));C.lerp(_yuc,bm*.86*smooth(1240,1100,h));_yuc.setRGB(.235,.315,.095).multiplyScalar(.82+.36*vnoise(x/38,z/38));C.lerp(_yuc,bm*.92*smooth(70,230,d)*smooth(1240,1100,h));}if(h>1240){_yuc.setRGB(1.15,1.2,1.28);C.lerp(_yuc,smooth(1240,1560,h+70*gnoise(x/210,z/210)));}
+YVK.colour=(x,z,h,C)=>{if(h>1240){_yuc.setRGB(1.15,1.2,1.28);C.lerp(_yuc,smooth(1240,1560,h+70*gnoise(x/210,z/210)));}
   for(const[k,m]of[['pkvillage',4],['pkcars',3],['pksprings',2],['pkview',2]]){const q=YUSITES[k],d=Math.max(Math.abs(x-q.x)-q.hw,Math.abs(z-q.z)-q.hd);if(d<m+6){_yuc.setRGB(.455,.365,.245).multiplyScalar(.86+.28*vnoise(x/9,z/9));C.lerp(_yuc,smooth(m+6,m-2,d)*(k==='pkvillage'?.62+.38*smooth(.62,.45,vnoise(x/17+3,z/17)):1));}}};
-
-/* ---- the hut in the bamboo: somewhere to wake up that isn't a hotel and isn't for sale. Its inside is all one side open to the trees (js/yu/yubamwood.js) ---- */
-const YVHUT={x:67325,z:-38500,yaw:1.25,y:565.4};
-const yvHutW=(u,v)=>{const c=Math.cos(YVHUT.yaw),s=Math.sin(YVHUT.yaw);return[YVHUT.x+u*c+v*s,YVHUT.z-u*s+v*c];};
-/* no way in for a bike, so it waits on the verge */
-function yvHutBay(){const R=ROADS.find(r=>r.name==='Y5');let b=null,bd=1e9;for(let s=0;s<R.len;s+=10){const p=roadAlong(R,s),d=Math.hypot(p.x-YVHUT.x,p.z-YVHUT.z)+(p.z<-38560?200:0);if(d<bd){bd=d;b=p;}}const o=R.half*.55;return{x:b.x-b.tz*o,z:b.z+b.tx*o,y:b.y,yaw:Math.atan2(-b.tx,-b.tz)};}
-function yvHutIn(){const b=yvHutBay();MSG.later=null;P.room=0;if(P.job&&P.job.at==='hand')P.job.at=P.job.going?'bike':'bay';AB.bike=AB.foot=-1;P.v=P.rev=P.revHold=P.steer=P.lean=0;P.limiter=0;P.idx=-1;P.shake=P.crashT=0;P.fuel=Math.max(P.fuel,25);P.dmg=Math.min(P.dmg||0,88);
-  P.pos.set(b.x,surfaceH(b.x,b.z,b.y),b.z);P.yaw=b.yaw;Object.assign(DRY,{x:b.x,z:b.z,yaw:b.yaw,nx:b.x,nz:b.z,nyaw:b.yaw,t:.7});P.foot=true;P.inside=null;[FT.x,FT.z]=yvHutW(.5,.1);FT.y=surfaceH(FT.x,FT.z);FT.yaw=YVHUT.yaw+Math.PI;FT.pitch=-.03;FT.stair=FT.lx=FT.lz=undefined;lookYaw=lookPitch=0;trafficFill=true;P.warm=100;return true;}

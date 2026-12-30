@@ -35,12 +35,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 <script>
 /* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
 (function(){var o=document.getElementById('loadOv'),n=0,tot=249,p=0,done=false;
-window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));if(!window.LMAT||LMAT.s)window.LMAT={s:1,p:p,t:'Pre-loading'};document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
+window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));if(!window.LMAT||LMAT.s)window.LMAT={s:1,p:p,t:'Starting the game'};document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
 document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done&&document.getElementById('ldTxt'))document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
 setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textContent='Still building. The first visit can take a little longer.';},25000);})();
 </script>
-<script>window.BUILD="20261230-202729";</script>
+<script>window.BUILD="20261230-203227";</script>
 <canvas id="c"></canvas>
 
 <style>

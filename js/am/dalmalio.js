@@ -67,7 +67,7 @@ function dmRosaY(x,z,f){const r=Math.hypot(x-DMROSA.x,z-DMROSA.z),T=DMROSA.top;i
   /* the cove, then the path */const c=Math.hypot(x-41600,z-1660);h=lerp(1.5,h,smooth(6,14,c));const[d,y]=dmRosaPath(x,z);return Math.min(Math.max(h,y-.95*Math.max(0,d-2.1)),y+1.55*Math.max(0,d-2.1));}
 /* the same answer as Aldmoor's seaSD: positive on the water, minus how far inland */
 function dmSea(x,z){const a=-dmShore(x,z),b=dmFumo(x,z),c=dmRosa(x,z);return Math.min(b>-9e3?Math.min(a,-b):a,c>-9e3?-c:1e9);}
-/* ---- the airfield north of the D1, above Portamare (js/dmair.js, js/plane.js). Level ground, y; paved: x0,x1,z0,z1 of each piece. The runway runs east and west, and starts east of the D4, which goes by the end of it */
+/* ---- the airfield north of the S1, above Portamare (js/dmair.js, js/plane.js). Level ground, y; paved: x0,x1,z0,z1 of each piece. The runway runs east and west, and starts east of the S4, which goes by the end of it */
 const DMAIR={x0:38050,x1:39085,z0:-10485,z1:-10196,y:55,b:62,stand:[38456,-10336],
   paved:[[38170,39075,-10437,-10403],[38170,38235,-10462,-10378],[38366,38394,-10403,-10372],[38626,38654,-10403,-10372],[38360,38664,-10372,-10302],[38384,38528,-10264,-10196],[38451.4,38460.6,-10196,-10168.7]]};
 function dmAirLevel(x,z,h){const A=DMAIR,dx=Math.max(A.x0-x,x-A.x1,0),dz=Math.max(A.z0-z,z-A.z1,0),d=Math.hypot(dx,dz);return d>=A.b?h:lerp(A.y,h,smooth(0,A.b,d));}
@@ -127,12 +127,12 @@ const DMROADS=[],DMPORTALS=[],DMRND=[],DMJ={};
 const DM_S1=[[31.0945,13.9095],[31.6,13.96],[32.4,14.03],[33.3,14.04],[34.2,13.9],[35.1,13.5],[35.9,13],[36.6,12.35],[37.2,11.55],[37.75,10.78],[38.05,10.38],[38.182,10.225]];
 const DM_R1=[38.2,10.2],DM_R2=[43.6,8.83];      /* roundabouts: above Portamare, and at the gates of Festamar */
 const DMLINES=[
-  ['D2','a',[[30.983,10.891],[31.25,10.99],[31.55,10.82],[31.7,10.3],[31.72,9.7],[31.95,9.1],[32.05,8.5],[31.88,8],[31.75,7.45],[31.95,6.98],[32.35,6.8,36],[32.75,6.62,36],[33.15,6.3,36],[33.5,6.05,36],[33.85,5.8,36],[34.15,5.45,36],[34.6,5.2,36],[34.95,5,36],[35.15,4.72,36],[35.42,4.62],[35.75,4.85],[36.08,4.78],[36.35,4.95,36],[36.62,5.25,36],[36.8,5.75,36],[36.9,6.2,36],[37.03,6.6,36],[37.3,7.08],[37.65,7.42],[37.85,7.57],[38.1,7.6],[38.6,7.62],[39.1,7.6],[39.42,7.5],[39.65,7.28],[39.8,6.95,36],[40.12,6.45,36],[40.45,5.98,36],[40.72,5.6,36],[40.95,5.36],[41.18,5.45],[41.45,5.5],[41.8,5.52],[42.08,5.28],[42.32,5.3,36],[42.48,5.75,36],[42.55,6.3,36],[42.52,6.8,36],[42.5,7.2],[42.68,7.58],[43,7.95],[43.19,8.4],[43.33,8.7],[43.576,8.825]],90],
-  ['D4','b',[[38.56,7.617],[38.56,7.87],[38.545,8.11],[38.47,8.6],[38.33,9.3],[38.22,9.9],[38.203,10.176]],70],
-  ['D1','a',[[38.224,10.2],[38.7,10.13],[39.3,10.09],[39.9,10.29],[40.5,10.3],[41.1,10],[41.8,9.7],[42.5,9.45],[43.1,9.12],[43.583,8.847]],90],
-  ['D4','b',[[38.19,10.222],[38.1,10.7],[38.25,11.3],[38.2,12],[37.95,12.7],[38,13.4],[37.85,14.1],[37.6,14.7],[37.42,15.15],[37.4,15.4]],90],
-  ['D3','b',[null,[33.22,13.7],[33.08,13.42],[33.02,13.15],[33.15,12.85],[33.5,12.62],[33.95,12.45],[34.22,12.17],[34.5,11.93],[34.9,11.8],[35.24,11.79],[35.33,11.845],[35.27,11.91],[34.95,11.93],[34.7,12.02],[34.63,12.09],[34.7,12.15],[34.92,12.1],[35.14,12.05],[35.22,12.105],[35.16,12.17],[34.95,12.225],[34.82,12.3],[34.79,12.385],[34.86,12.43],[35.0,12.4],[35.12,12.35],[35.23,12.29],[35.38,12.236],[35.52,12.29],[35.575,12.42],[35.585,12.6],[35.585,12.86],[35.66,12.94],[35.735,12.86],[35.76,12.6],[35.8,12.25],[35.82,11.98],[35.9,11.9],[35.97,11.98],[35.99,12.3],[36.05,12.53],[36.2,12.72],[36.38,12.98],[36.55,13.5],[36.85,14.15],[37.1,14.8],[37.27,15.2],[37.4,15.4]],90],
-  ['D3','b',[[37.4,15.4],[37.7,15.62],[38.2,15.77],[38.8,15.7],[39.3,15.45],[39.7,15.42],[40.05,15.3],[40.24,15.18],[40.22,15.08],[40,15.02],[39.96,14.92],[40.12,14.84],[40.4,14.68],[40.75,14.4],[41,14.2],[41.15,14.05],[41.25,13.82],[41.3,13.58],[41.6,13.42],[41.93,13.44],[42.02,13.36],[41.88,13.24],[41.7,13.08],[41.74,12.95],[42.05,12.88],[42.35,12.55],[42.35,12.15],[42.58,11.75],[42.93,11.5],[43,11.1],[42.92,10.6],[43.18,10.1],[43.58,9.7],[43.72,9.2],[43.61,8.855]],90],
+  ['S2','a',[[30.983,10.891],[31.25,10.99],[31.55,10.82],[31.7,10.3],[31.72,9.7],[31.95,9.1],[32.05,8.5],[31.88,8],[31.75,7.45],[31.95,6.98],[32.35,6.8,36],[32.75,6.62,36],[33.15,6.3,36],[33.5,6.05,36],[33.85,5.8,36],[34.15,5.45,36],[34.6,5.2,36],[34.95,5,36],[35.15,4.72,36],[35.42,4.62],[35.75,4.85],[36.08,4.78],[36.35,4.95,36],[36.62,5.25,36],[36.8,5.75,36],[36.9,6.2,36],[37.03,6.6,36],[37.3,7.08],[37.65,7.42],[37.85,7.57],[38.1,7.6],[38.6,7.62],[39.1,7.6],[39.42,7.5],[39.65,7.28],[39.8,6.95,36],[40.12,6.45,36],[40.45,5.98,36],[40.72,5.6,36],[40.95,5.36],[41.18,5.45],[41.45,5.5],[41.8,5.52],[42.08,5.28],[42.32,5.3,36],[42.48,5.75,36],[42.55,6.3,36],[42.52,6.8,36],[42.5,7.2],[42.68,7.58],[43,7.95],[43.19,8.4],[43.33,8.7],[43.576,8.825]],90],
+  ['S4','b',[[38.56,7.617],[38.56,7.87],[38.545,8.11],[38.47,8.6],[38.33,9.3],[38.22,9.9],[38.203,10.176]],70],
+  ['S1','a',[[38.224,10.2],[38.7,10.13],[39.3,10.09],[39.9,10.29],[40.5,10.3],[41.1,10],[41.8,9.7],[42.5,9.45],[43.1,9.12],[43.583,8.847]],90],
+  ['S4','b',[[38.19,10.222],[38.1,10.7],[38.25,11.3],[38.2,12],[37.95,12.7],[38,13.4],[37.85,14.1],[37.6,14.7],[37.42,15.15],[37.4,15.4]],90],
+  ['S3','b',[null,[33.22,13.7],[33.08,13.42],[33.02,13.15],[33.15,12.85],[33.5,12.62],[33.95,12.45],[34.22,12.17],[34.5,11.93],[34.9,11.8],[35.24,11.79],[35.33,11.845],[35.27,11.91],[34.95,11.93],[34.7,12.02],[34.63,12.09],[34.7,12.15],[34.92,12.1],[35.14,12.05],[35.22,12.105],[35.16,12.17],[34.95,12.225],[34.82,12.3],[34.79,12.385],[34.86,12.43],[35.0,12.4],[35.12,12.35],[35.23,12.29],[35.38,12.236],[35.52,12.29],[35.575,12.42],[35.585,12.6],[35.585,12.86],[35.66,12.94],[35.735,12.86],[35.76,12.6],[35.8,12.25],[35.82,11.98],[35.9,11.9],[35.97,11.98],[35.99,12.3],[36.05,12.53],[36.2,12.72],[36.38,12.98],[36.55,13.5],[36.85,14.15],[37.1,14.8],[37.27,15.2],[37.4,15.4]],90],
+  ['S3','b',[[37.4,15.4],[37.7,15.62],[38.2,15.77],[38.8,15.7],[39.3,15.45],[39.7,15.42],[40.05,15.3],[40.24,15.18],[40.22,15.08],[40,15.02],[39.96,14.92],[40.12,14.84],[40.4,14.68],[40.75,14.4],[41,14.2],[41.15,14.05],[41.25,13.82],[41.3,13.58],[41.6,13.42],[41.93,13.44],[42.02,13.36],[41.88,13.24],[41.7,13.08],[41.74,12.95],[42.05,12.88],[42.35,12.55],[42.35,12.15],[42.58,11.75],[42.93,11.5],[43,11.1],[42.92,10.6],[43.18,10.1],[43.58,9.7],[43.72,9.2],[43.61,8.855]],90],
   ['Festamar Drive','b',[[43.6,8.806],[43.6,8.7],[43.6,8.575]],30],
   ['Lighthouse Lane','lane',[[35.95,4.83],[35.97,4.65],[35.98,4.5],[36.02,4.2],[36,3.8],[36,3.45],[36.05,3.1]],50],
   /* the way down through Cala Serena to the quay */
@@ -168,7 +168,7 @@ function dmBends(r,lim){const step=r.len/(r.n-1),st=r.cls==='street'||r.cls==='p
   const slow=r.pts.map(p=>p.hp||p.k>.012);
   r.pts.forEach((p,i)=>{const pl=PLACES.find(q=>q.land==='dalmalio'&&Math.hypot(p.x-q.x,p.z-q.z)<q.R);let bend=false;for(let q=Math.max(0,i-8);q<=Math.min(r.n-1,i+8);q++)if(slow[q]){bend=true;break;}p.lim=st?lim:pl&&lim>50?50:bend?Math.min(lim,50):lim;});}
 /* heights a road has to have somewhere: outside the gates of Castelvento, on the shoulder at Rocca Bianca */
-const DMPINS=[[35.23,12.29,257,'D3'],[35.38,12.236,257.5,'D3'],[35.31,12.33,258.5,'Porta Ovest'],[35.575,12.42,257,'D3'],[41,14.2,418,'D3'],[36.2,12.72,113.4,'D3'],[38.4,7.63,3.9,'D2'],[38.95,7.608,3.9,'D2'],[38,7.59,3.9,'D2'],[35.42,12.51,260,'Via della Rocca'],[35.33,12.42,260,'Via della Rocca']];
+const DMPINS=[[35.23,12.29,257,'S3'],[35.38,12.236,257.5,'S3'],[35.31,12.33,258.5,'Porta Ovest'],[35.575,12.42,257,'S3'],[41,14.2,418,'S3'],[36.2,12.72,113.4,'S3'],[38.4,7.63,3.9,'S2'],[38.95,7.608,3.9,'S2'],[38,7.59,3.9,'S2'],[35.42,12.51,260,'Via della Rocca'],[35.33,12.42,260,'Via della Rocca']];
 function dmHeights(r,g,L,fix){const pins=(fix||[]).slice(),st=r.cls==='street'||r.cls==='paved';DMBARE=true;for(const p of r.pts)p.t=dmNat(p.x,p.z)+dmLeant(p.x,p.z);DMBARE=false;
   r.pts.forEach((p,i)=>{if(fix&&i<4)return;const e=i===0||i===r.n-1,m=heightOnDone(p.x,p.z,e?25:9);if(m&&(e||m.r.cls!=='motorway'&&m.d<m.r.half+(st?3:.6)))pins.push({i,y:m.y});});
   for(const[e,n,y,nm]of DMPINS){if(nm!==r.name)continue;const[x,z]=dmP(e,n);let b=0,bd=900;r.pts.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;b=i;}});if(bd<900)pins.push({i:b,y});}
@@ -183,20 +183,20 @@ function dalmalioRoads(){
   RC.paved={half:2.8,lim:30,pri:3,win:60,grade:.12};
   for(const[name,type,e,n,R]of DMPLACES){const[x,z]=WP([e,n]);PLACES.push({name,type,at:[e,n],r:R,land:'dalmalio',x,z,R:R*KM,base:dmRaw(x,z)});}
   const m1=MW.find(r=>r.pts[r.n-1].x>30900),e1=m1.pts[m1.n-1],e0=m1.pts[m1.n-2],sl=(e1.y-e0.y)/(e1.s-e0.s);
-  /* D1: straight on from the end of the A8, a motorway as far as the roundabout above Portamare. Its last 160 m narrow down */
-  {const r=dmMake('D1','motorway',dmCurve([[e1.x/KM,-e1.z/KM],...DM_S1.slice(1)],STEP));dmBends(r,130);r.pts.forEach((p,i)=>{p.lim=i<40?110:i>r.n-70?80:130;});
+  /* S1: straight on from the end of the M1, a motorway as far as the roundabout above Portamare. Its last 160 m narrow down */
+  {const r=dmMake('S1','motorway',dmCurve([[e1.x/KM,-e1.z/KM],...DM_S1.slice(1)],STEP));dmBends(r,130);r.pts.forEach((p,i)=>{p.lim=i<40?110:i>r.n-70?80:130;});
     dmHeights(r,.045,620,[0,1,2,3].map(i=>({i,y:e1.y+sl*STEP*i})));const m=22;
     const main=dmAdd(dmPart(r,0,r.n-1-m)),t=dmPart(r,r.n-1-m,r.n-1,{cls:'a',half:RC.a.half,pri:RC.a.pri});t.taper=[RC.motorway.half,RC.a.half];t.wide=RC.motorway.half;MW.push(main);
     const R1=dmRing('Portamare roundabout',WP(DM_R1),24,t.pts[t.n-1].y);DMJ.top=R1;dmAdd(t);DMJ.s1=main;
-    /* the junction for Oliveto and Castelvento: two roundabouts, a bridge and four slip roads, as on the A8 */
+    /* the junction for Oliveto and Castelvento: two roundabouts, a bridge and four slip roads, as on the M1 */
     const[jx,jz]=WP([33.3,14.04]);let k=0,bd=1e12;main.pts.forEach((p,i)=>{const d=(p.x-jx)**2+(p.z-jz)**2;if(d<bd){bd=d;k=i;}});const J=main.pts[k],top=J.y+7.6,at=(s,l)=>{const p=roadAlong(main,s);return{x:p.x+p.tz*l,z:p.z-p.tx*l,y:p.y};},C={};
-    for(const s of[1,-1]){const c=at(J.s,s*50);C[s]=[c.x,c.z];dmRing('D1 Oliveto roundabout',C[s],24,top);}
+    for(const s of[1,-1]){const c=at(J.s,s*50);C[s]=[c.x,c.z];dmRing('S1 Oliveto roundabout',C[s],24,top);}
     const br=[at(J.s,-26),at(J.s,26)],n=8;dmAdd(dmMake('Oliveto bridge','bridge',Array.from({length:n+1},(_,i)=>({x:lerp(br[0].x,br[1].x,i/n),z:lerp(br[0].z,br[1].z,i/n),y:top,lim:50,ped:false,br:i>1&&i<n-1,k:0}))));
     /* s: which side (1 is the left going out from the border); slips leave before the bridge and join after it */
     for(const s of[1,-1])for(const e of[0,1]){const pts=[],N=54,dir=(e?1:-1)*s;for(let i=0;i<=N;i++){const u=i/N,d=lerp(430,24,u),l=lerp(9,50,smooth(.30,.97,u)),q=at(J.s+dir*d,s*l);pts.push({x:q.x,z:q.z,y:lerp(q.y,top,smooth(.46,.985,u)),lim:60,ped:false,br:false,k:0});}
       if(e)pts.reverse();
-      const r=dmMake('D1 Oliveto '+(e?'entry':'exit'),'slip',e?pts.reverse().reverse():pts,{mwEnd:e?1:0});dmAdd(r);}
-    DMJ.jn=J;DMJ.C=C;const f=C[-1];DMLINES.find(l=>l[0]==='D3'&&!l[2][0])[2][0]=[f[0]/KM,-(f[1]+24)/KM];}
+      const r=dmMake('S1 Oliveto '+(e?'entry':'exit'),'slip',e?pts.reverse().reverse():pts,{mwEnd:e?1:0});dmAdd(r);}
+    DMJ.jn=J;DMJ.C=C;const f=C[-1];DMLINES.find(l=>l[0]==='S3'&&!l[2][0])[2][0]=[f[0]/KM,-(f[1]+24)/KM];}
   const R2=()=>{const c=WP(DM_R2);DMJ.park=dmRing('Festamar roundabout',c,24,10.6);};
   R2();
   {const y=9.1,r=dmAdd(dmMake('Festamar car park','pad',[-104,-52,0,52,104].map(d=>({x:DMSITES.festamar.x+d,z:-8558,y,lim:15,ped:false,br:false,k:0}))));DMJ.car=r;}
@@ -206,15 +206,15 @@ function dalmalioRoads(){
   for(const r of DMROADS){if(r.cls!=='paved'&&r.cls!=='lane')continue;for(const e of[0,1]){const q=r.pts[e?r.n-1:0];let H=null;for(const o of DMROADS)if(o!==r&&['a','b','street'].includes(o.cls)){let bi=-1,bd=o.half;for(let i=1;i<o.n;i++){const a=o.pts[i-1],b=o.pts[i];if(Math.abs(a.x-q.x)>16||Math.abs(a.z-q.z)>16)continue;const e=segDist(q.x,q.z,[a.x,a.z],[b.x,b.z]).d;if(e<bd){bd=e;bi=i;}}if(bi>=0&&(!H||bd<H.bd))H={o,bi,bd};}if(!H)continue;const lim=H.o.half-.5,d=p=>{let m=1e9;for(let i=Math.max(1,H.bi-6);i<Math.min(H.o.n,H.bi+7);i++){const a=H.o.pts[i-1],b=H.o.pts[i];m=Math.min(m,segDist(p.x,p.z,[a.x,a.z],[b.x,b.z]).d);}return m;};let k=0;const at=i=>r.pts[e?r.pts.length-1-i:i];while(k<5&&d(at(k+1))<lim)k++;const a=at(k),b=at(k+1),da=d(a),db=d(b);if(db<=lim)continue;const t=clamp((lim-da)/(db-da),0,1),n={...a,x:lerp(a.x,b.x,t),z:lerp(a.z,b.z,t),y:lerp(a.y,b.y,t)};
       if(e)r.pts.splice(r.pts.length-1-k,k+1,n);else r.pts.splice(0,k+1,n);remeasure(r);}}
   /* through a spur: the stretch with 9 m or more of rock over it is a tunnel, a road of its own */
-  for(const r of DMROADS.slice()){if(r.name!=='D2'&&r.name!=='D3')continue;let rr_=r;for(;;){const deep=rr_.pts.map(p=>dmRaw(p.x,p.z)-p.y>9);let i=deep.indexOf(true),j=i;const from=rr_.dmFrom||0;i=deep.indexOf(true,from);if(i<0)break;j=i;while(j<rr_.n-1&&deep[j+1])j++;
+  for(const r of DMROADS.slice()){if(r.name!=='S2'&&r.name!=='S3')continue;let rr_=r;for(;;){const deep=rr_.pts.map(p=>dmRaw(p.x,p.z)-p.y>9);let i=deep.indexOf(true),j=i;const from=rr_.dmFrom||0;i=deep.indexOf(true,from);if(i<0)break;j=i;while(j<rr_.n-1&&deep[j+1])j++;
       if((j-i)*NVSTEP<45||i<8||j>rr_.n-9){rr_.dmFrom=j+1;continue;}
       const L=[dmPart(rr_,0,i),dmPart(rr_,i,j,{tunnel:true,name:rr_.name+' Galleria'}),dmPart(rr_,j,rr_.n-1,{dmFrom:0})];L[1].pts.forEach(p=>p.lim=Math.min(p.lim,70));ROADS.splice(ROADS.indexOf(rr_),1,...L);DMROADS.splice(DMROADS.indexOf(rr_),1,...L);rr_=L[2];}}
   /* over a gully on stone arches */
   for(const r of DMROADS){if(r.tunnel||!['a','b','motorway'].includes(r.cls))continue;let i=0;const up=p=>p.y-dmRaw(p.x,p.z);while(i<r.n){if(up(r.pts[i])<8){i++;continue;}let a=i,b=i;while(b<r.n-1&&up(r.pts[b+1])>=4.5)b++;while(a>0&&up(r.pts[a-1])>=4.5)a--;if(b-a>=5&&!r.pts.slice(a,b+1).some(p=>p.hp))for(let k=a;k<=b;k++)r.pts[k].br=true;i=b+1;}}
-  /* D3 goes over the D1 on a bridge */
-  {const s=DMJ.s1;for(const r of DMROADS)if(r.name==='D3')for(let i=0;i<r.n;i++){const p=r.pts[i],q=Math.abs(p.x-36200)<250&&Math.abs(p.z+12720)<250&&nearestOn(s,p.x,p.z);if(q&&q.d<19)p.br=true;}}
+  /* S3 goes over the S1 on a bridge */
+  {const s=DMJ.s1;for(const r of DMROADS)if(r.name==='S3')for(let i=0;i<r.n;i++){const p=r.pts[i],q=Math.abs(p.x-36200)<250&&Math.abs(p.z+12720)<250&&nearestOn(s,p.x,p.z);if(q&&q.d<19)p.br=true;}}
   for(const r of DMROADS)for(let i=1;i<r.n;i++){const a=r.pts[i-1],b=r.pts[i];dmCut(a,b,r.taper?lerp(r.taper[0],r.taper[1],a.s/r.len):r.half,r.tunnel,a.br&&b.br);}
-  /* the last bit of the A8 and Saltby Lane, beyond the fence */
+  /* the last bit of the M1 and Saltby Lane, beyond the fence */
   for(const r of[m1,ROADS.find(r=>r.name==='Saltby Lane'&&r.pts[r.n-1].x>30900)])if(r)for(let i=1;i<r.n;i++)if(r.pts[i].x>DMB.x0-70)dmCut(r.pts[i-1],r.pts[i],r.half,false,r.pts[i-1].br&&r.pts[i].br);
   for(const r of DMROADS)if(r.tunnel)for(const e of[0,1]){const p=r.pts[e?r.n-1:0],s=e?-1:1,q={x:p.x,z:p.z,y:p.y,tx:p.tx*s,tz:p.tz*s,hw:r.half+1.4,hh:6.4,road:r,dm:true};DMPORTALS.push(q);PORTALS.push(q);}
   soon({far:'dalmalio'},()=>landFar(LANDS.dalmalio));}

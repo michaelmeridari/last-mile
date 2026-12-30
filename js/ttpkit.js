@@ -44,7 +44,7 @@ let _tySg=null;const tySignTex=()=>_tySg||(_tySg=(()=>{const c=document.createEl
 const TYN=12;
 const TYU={uT:FX.time,uS:{get value(){return tySignTex();}}};
 const TY_LIGHT=`uniform vec4 uL[${TYN}];uniform vec3 uC[${TYN}];uniform vec3 uA,uAg,uF,uCam;uniform float uFd,uT;`;
-const TY_FRAG=PHOTO_GL+GLSL_NOISE+TY_LIGHT+`uniform float uG[10],uMoss,uWet;uniform sampler2D uS;varying vec3 vP,vNo,vN,vW,vC,vM;varying float vI;
+const TY_FRAG=GLSL_NOISE+TY_LIGHT+`uniform float uG[10],uMoss,uWet;uniform sampler2D uS;varying vec3 vP,vNo,vN,vW,vC,vM;varying float vI;
 void main(){vec3 n=normalize(vN),no=normalize(vNo);if(!gl_FrontFacing){n=-n;no=-no;}
  float code=floor(vM.x+.01);int gi=int(floor(fract(vM.x+.001)*10.+.5));float gl=gi==0?1.:uG[gi];vec3 a=vC,V=-vW;float D=length(V);V/=D;
  float fl=step(.7,abs(no.y)),sp=.05,sh=14.,h=0.,tr=0.;vec3 em=vec3(0.);
@@ -61,8 +61,6 @@ void main(){vec3 n=normalize(vN),no=normalize(vNo);if(!gl_FrontFacing){n=-n;no=-
  else if(code<7.5){a*=.9+.14*n1;}
  else if(code<8.5){float t=texture2D(uS,vM.yz).r;h=n1*.014+n2*.012-t*.050;a*=(.82+.22*n1+.12*n2)*(1.-.62*t);if(gi>0)em=vec3(.38,1.,.80)*t*gl;sp=.08;}
  else{h=n1*.05+n2*.03;a*=.65+.55*n1;}
- /* the grain of the real thing: cut stone, boards, trodden earth */
- if(uPhK>.01){vec2 k=q+vI*3.7;if(code<1.5||code>7.5&&code<8.5)phM(a,k,3,code<.5?1.5:1.25);else if(code<2.5)phM(a,k.yx,2,1.);else if(code>8.5)phM(a,k,5,1.);h+=gBp*uPhK*1.6;}
  if(uMoss>0.&&code!=5.&&code!=3.&&code!=4.&&code!=6.){float m=smoothstep(.62,.86,vn(vP.xz*.55+vP.y*.31)+.22*no.y+.30*vn(q*3.7)-.12)*uMoss*(code==8.?.35:1.);a=mix(a,vec3(.17,.25,.085)*(.7+.7*n2),m*.85);h+=m*.02;}
  if(uWet>-50.){float w=smoothstep(.9,.0,vW.y+uCam.y-uWet);a*=1.-.45*w;sp+=.35*w;}
  if(far>.02){vec3 dx=dFdx(vW),dy=dFdy(vW),r1=cross(dy,n),r2=cross(n,dx);float dt=dot(dx,r1);if(abs(dt)>1e-13){vec3 g=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2)/abs(dt);float gm=length(g);n=normalize(n-g*far*1.6*mix(.30,1.,smoothstep(.0012,.007,px))*min(1.,1.1/max(gm,.001)));}}
@@ -70,15 +68,15 @@ void main(){vec3 n=normalize(vN),no=normalize(vNo);if(!gl_FrontFacing){n=-n;no=-
  for(int i=0;i<${TYN};i++){vec4 l=uL[i];if(l.w<=0.)continue;vec3 d=l.xyz-vW;float m=length(d);if(m>l.w)continue;d/=m;float k=1.-m/l.w;k=k*k/(1.+m*m*.045);float nl=dot(n,d);float df=max(nl*.82+.18,0.)+tr*max(-nl,0.);
    c+=uC[i]*k*(a*df+sp*pow(max(dot(n,normalize(d+V)),0.),sh)*step(0.,nl));}
  c+=em;c=mix(c,uF,1.-exp(-D*D*uFd));c=c/(1.+max(0.,max(c.r,max(c.g,c.b))-.8)*.8);gl_FragColor=vec4(c,1.);}`;
-const TY_VERT=`varying vec3 vPH;varying float vPL;attribute vec3 mq;varying vec3 vP,vNo,vN,vW,vC,vM;varying float vI;uniform vec3 uO;
-void main(){vec4 p=vec4(position,1.);vec3 m=normal;vP=position;vPH=position;vPL=1.;vNo=normal;vC=color;vM=mq;vI=0.;
+const TY_VERT=`attribute vec3 mq;varying vec3 vP,vNo,vN,vW,vC,vM;varying float vI;uniform vec3 uO;
+void main(){vec4 p=vec4(position,1.);vec3 m=normal;vP=position;vNo=normal;vC=color;vM=mq;vI=0.;
 #ifdef USE_INSTANCING
  vI=fract(dot(instanceMatrix[3].xyz,vec3(.137,.371,.219)));p=instanceMatrix*p;m=mat3(instanceMatrix)*m;
 #endif
  gl_Position=projectionMatrix*modelViewMatrix*p;p=modelMatrix*p;vW=p.xyz-cameraPosition;vN=mat3(modelMatrix)*m;}`;
 /* a room's own copy: same program, its own lamps */
 function tyMats(o){o=o||{};const A=new THREE.Color(o.a===undefined?0x3a3a3c:o.a).multiplyScalar(o.dim||1.45),G=new THREE.Color(o.ag===undefined?0x2a2420:o.ag).multiplyScalar(o.dim||1.45),F=new THREE.Color(o.f===undefined?0x0c0f12:o.f);
-  const u={...PHOTO.u,uL:{value:Array.from({length:TYN},()=>new THREE.Vector4(0,0,0,0))},uC:{value:Array.from({length:TYN},()=>new THREE.Vector3())},uA:{value:new THREE.Vector3(A.r,A.g,A.b)},uAg:{value:new THREE.Vector3(G.r,G.g,G.b)},uF:{value:new THREE.Vector3(F.r,F.g,F.b)},uCam:{value:new THREE.Vector3()},uFd:{value:o.fd||.00035},uT:FX.time,uG:{value:new Float32Array(10).fill(0)},uMoss:{value:o.moss===undefined?.7:o.moss},uWet:{value:-99},uS:{value:tySignTex()}};
+  const u={uL:{value:Array.from({length:TYN},()=>new THREE.Vector4(0,0,0,0))},uC:{value:Array.from({length:TYN},()=>new THREE.Vector3())},uA:{value:new THREE.Vector3(A.r,A.g,A.b)},uAg:{value:new THREE.Vector3(G.r,G.g,G.b)},uF:{value:new THREE.Vector3(F.r,F.g,F.b)},uCam:{value:new THREE.Vector3()},uFd:{value:o.fd||.00035},uT:FX.time,uG:{value:new Float32Array(10).fill(0)},uMoss:{value:o.moss===undefined?.7:o.moss},uWet:{value:-99},uS:{value:tySignTex()}};
   const m=new THREE.ShaderMaterial({uniforms:u,vertexColors:true,vertexShader:TY_VERT,fragmentShader:TY_FRAG,side:THREE.DoubleSide});m.extensions.derivatives=true;
   const w=new THREE.ShaderMaterial({uniforms:Object.assign({uW:{value:new THREE.Vector3(...(o.water||[.03,.13,.13]))},uO1:{value:o.clear===undefined?.80:o.clear}},u),transparent:true,depthWrite:false,vertexShader:'varying vec3 vW;void main(){vec4 p=modelMatrix*vec4(position,1.);vW=p.xyz-cameraPosition;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:GLSL_NOISE+TY_LIGHT+`uniform vec3 uW;uniform float uO1;varying vec3 vW;float w1(vec2 p){return vn(p*1.3+vec2(uT*.31,uT*.17))*.6+vn(p*3.1-vec2(uT*.4,-uT*.23))*.4;}

@@ -32,17 +32,15 @@ function*yvItems(ti,tj){const rand=mulberry(ti*7919+tj*104729+11),x0=ti*TILE,z0=
     if(lake>-75&&lake<-3&&y<712&&u<.42){put(x,z,'yublossom',5.6);continue;}
     if(d<34&&u<.10){put(x,z,'yurock',1.2+u*14);continue;}
     if(g<.47)put(x,z,u<.86?'pkfir':'yucamphor',u<.86?12.5:9);else if(y>880||g<.58)put(x,z,u<.80?'pkgold':'pkfir',12);else put(x,z,u<.5?'pkamber':u<.86?'pkred':'yumaple',u<.86?8.2:5.5);}
-  for(const q of YVSET.get(ti+','+tj)||[])out.push(q);
-  /* the bamboo, with dice of its own, so that every tree beyond it stands where it always did */
-  if([[0,0],[500,0],[0,500],[500,500],[250,250]].some(q=>yvBam(x0+q[0],z0+q[1])>0))yield*yvBamItems(ti,tj,out);return out;}
+  for(const q of YVSET.get(ti+','+tj)||[])out.push(q);return out;}
 const ypFieldMax=(x,z)=>{let m=1e9;for(const[a,b]of[[250,250],[20,20],[480,20],[20,480],[480,480]])m=Math.min(m,yvField(x+a,z+b).d);return m;};
 /* trees set by hand: YVSET by square. yvTree(kind,x,z,size,rot) */
 const YVSET=new Map(),yvTree=(kind,x,z,size,rot,v)=>yuTile(YVSET,x,z,{kind,x,y:groundH(x,z)-.12,z,rot:rot===undefined?hash2(x|0,z|0)*6.28:rot,v:v||0,tint:hash2(z|0,x|0)*.6-.3,size});
 /* and where none may grow: circles [x, z, r], in the way of a view or a building */
 const YVKEEP=[[66985,-42688,60],[67128,-42700,60],[67370,-43215,120],[66620,-42380,42],[63250,-41030,78],[67600,-41712,52],[64610,-43840,62]],yvKeep=(x,z)=>{for(const k of YVKEEP)if((x-k[0])**2+(z-k[1])**2<k[2]*k[2])return true;for(const k of['pkeast','pkhigh']){const s=DMHOUSE[k],dx=x-s.x,dz=z-s.z,v=dx*s.ox+dz*s.oz,u=dx*s.rx+dz*s.rz;if(v>0&&v<260&&Math.abs(u)<16+v*.55)return true;}return false;};
-{const was=LANDS.yunhai.items,wg=LANDS.yunhai.grass;LANDS.yunhai.items=function*(ti,tj){const S=tj*TILE>=-36500,L=S?yield*was(ti,tj):yield*yvItems(ti,tj);yield;if(S&&tj*TILE<-35400&&[[0,0],[500,0],[0,500],[500,500],[250,250]].some(q=>yvBam(ti*TILE+q[0],tj*TILE+q[1])>0))yield*yvBamItems(ti,tj,L);yield;return L.filter(q=>YUFLAT_.test(q.kind)&&q.size<2.2||!yuInSight(q.x,q.z,.5+(q.kind==='pkfir'||q.kind==='pkgold'||q.kind==='pkfirs'?.17:q.kind==='yubamboo'?.14:.30)*q.size));};
-  LANDS.yunhai.grass=(x,y,z,r,col)=>{/* not on a wall of rock */const e=meshH(x+4,z),f_=meshH(x,z+4),e0=meshH(x-4,z),f0=meshH(x,z-4);if(e!==null&&e0!==null&&f_!==null&&f0!==null&&Math.hypot(e-e0,f_-f0)>8.4)return 0;if(z<-38490&&z>-38510&&Math.abs(x-YVHUT.x)<9){const u=x-YVHUT.x,v=z-YVHUT.z,c=Math.cos(YVHUT.yaw),q=Math.sin(YVHUT.yaw);if(Math.abs(u*c-v*q)<3.3&&Math.abs(u*q+v*c-.4)<3.2)return 0;}if(z>-36600)return wg(x,y,z,r,col);const v=r(),f=r();if(y>1240||yuWater(x,z)!==null||yuSiteAt(x,z,0)||yuPeakAt(x,z)<0)return 0;yuRaw(x,z);if(YUF.lake>-1.5)return 0;const n=vnoise(x/24,z/24);if(n<.30&&v>.3)return 0;
-    const bm=yvBam(x,z);if(bm>.3&&n<.62)return 0;if(bm>.3)col.setRGB(.20,.34,.10);else if(n>.52&&y>690)col.setRGB(.50,.40,.13);else if(y>1000)col.setRGB(.46,.38,.17);else col.setRGB(.27,.38,.13);col.multiplyScalar(.72+v*.5);if(f<.04)col.setRGB(...[[.93,.88,.93],[.78,.52,.80],[.95,.80,.42]][Math.floor(f*75)%3]);return(.26+v*.34)*smooth(1240,1130,y);};}
+{const was=LANDS.yunhai.items,wg=LANDS.yunhai.grass;LANDS.yunhai.items=function*(ti,tj){const L=tj*TILE>=-36500?yield*was(ti,tj):yield*yvItems(ti,tj);yield;return L.filter(q=>YUFLAT_.test(q.kind)&&q.size<2.2||!yuInSight(q.x,q.z,.5+(q.kind==='pkfir'||q.kind==='pkgold'||q.kind==='pkfirs'?.17:q.kind==='yubamboo'?.14:.30)*q.size));};
+  LANDS.yunhai.grass=(x,y,z,r,col)=>{/* not on a wall of rock */const e=meshH(x+4,z),f_=meshH(x,z+4),e0=meshH(x-4,z),f0=meshH(x,z-4);if(e!==null&&e0!==null&&f_!==null&&f0!==null&&Math.hypot(e-e0,f_-f0)>8.4)return 0;if(z>-36600)return wg(x,y,z,r,col);const v=r(),f=r();if(y>1240||yuWater(x,z)!==null||yuSiteAt(x,z,0)||yuPeakAt(x,z)<0)return 0;yuRaw(x,z);if(YUF.lake>-1.5)return 0;const n=vnoise(x/24,z/24);if(n<.30&&v>.3)return 0;
+    if(n>.52&&y>690)col.setRGB(.50,.40,.13);else if(y>1000)col.setRGB(.46,.38,.17);else col.setRGB(.27,.38,.13);col.multiplyScalar(.72+v*.5);if(f<.04)col.setRGB(...[[.93,.88,.93],[.78,.52,.80],[.95,.80,.42]][Math.floor(f*75)%3]);return(.26+v*.34)*smooth(1240,1130,y);};}
 
 /* and snow falls on the heights, by itself, in the same way */
 LSNOW.yunhai=(x,y,z)=>z>-37000?0:smooth(1110,1215,y);LSNOWB.yunhai=(x,y,z)=>z>-37000?0:smooth(1130,1290,y)*(.10+.34*smooth(-.3,.8,Math.sin(clockS()/113)));

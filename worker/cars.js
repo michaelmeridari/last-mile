@@ -423,7 +423,7 @@ function clBuild(){CLP.S=[];
     else{const lim=S.LB-6-Math.max(0,(S.car||0)-1)*6.6-(S.car?9:5),v=S.W-1.35;B=[];for(let u=-S.LB+17;u<=Math.max(lim,-S.LB+17)&&B.length<3;u+=7){const o=In(u-14);for(let k=u-13;k<=u;k++)o.push(at(k,lerp(thr,v,smooth(u-13,u-2,k))));B.push({in:CLP.way(o),out:CLP.way(Out(u,v,12)),t:[60,190]});}B.reverse();}
     CLP.add(site,B);}
   clHolds();}
-/* the airport, once Dalmalio's there: in off the D1, round to the left, along the front of the hall, and back */
+/* the airport, once Dalmalio's there: in off the S1, round to the left, along the front of the hall, and back */
 function clAir(){if(typeof airWay!=='function')return;CLP.air=true;const A=airWay();if(!A)return;CLP.add(A,[14,24,34].reverse().map(d=>({in:CLP.way([...A.L,[A.X-24,A.Z,6],[A.X-24,A.T,7],[A.X-24+d,A.T]]),out:CLP.way([[A.X-24+d,A.T],[A.X+24,A.T,7],[A.X+24,A.Z,6],...A.O]),t:[14,45]})));clHolds();}
 /* where on the way out they stop and look: the last spot that's clear of the lane */
 function clHolds(){for(const S of CLP.S)for(const b of S.berths){if(b.hold!==undefined)continue;let i=b.out.n-1;const l=clLane(S.r)-1.9;for(;i>0;i--){const w=roadAt(b.out.X[i],b.out.Z[i],S.Y),p=roadPointAt(S.r,S.to),far=Math.hypot(b.out.X[i]-p.x,b.out.Z[i]-p.z);if(w&&w.r===S.r?w.d>S.r.half+(S.k==='air'?1.2:.9):far>40)break;}b.hold=Math.max(0,i*.5);}}

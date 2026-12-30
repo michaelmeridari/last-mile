@@ -68,7 +68,7 @@ const FLORA_LIVE=new Set(),_fo=new THREE.Object3D(),_fc=new THREE.Color();
 function*plantSteps(list,g,ox,oz){
   const by={};for(const it of list){const k=it.kind+'|'+(it.v||0);(by[k]=by[k]||[]).push(it);}
   for(const k in by){const l=by[k],T=TREES[l[0].kind][l[0].v||0],im=new THREE.InstancedMesh(T.lo,T.mat||floraMat,l.length);im.frustumCulled=false;im.castShadow=GFX.q>=2;im.userData.lod=T;
-    l.forEach((it,i)=>{_fo.position.set(it.x-ox,it.y,it.z-oz);_fo.rotation.set((it.tilt||0),it.rot,it.lz||0);const s=it.size/TREE_H[it.kind];_fo.scale.set(s,s*(it.sy||1),s);_fo.updateMatrix();im.setMatrixAt(i,_fo.matrix);
+    l.forEach((it,i)=>{_fo.position.set(it.x-ox,it.y,it.z-oz);_fo.rotation.set((it.tilt||0),it.rot,0);const s=it.size/TREE_H[it.kind];_fo.scale.set(s,s*(it.sy||1),s);_fo.updateMatrix();im.setMatrixAt(i,_fo.matrix);
       const t=it.tint||0;_fc.setRGB(1+t*.22,1+t*.05,1-t*.18);im.setColorAt(i,_fc);});
     g.add(im);if(l.length>60)yield;}
 }
