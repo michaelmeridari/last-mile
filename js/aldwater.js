@@ -111,7 +111,7 @@ const AWF=[];
 
 /* ---- iron railings along the river, on the outside of the pavement, and a lamp's worth of flower baskets ---- */
 for(const r of ROADS){if(r.name!=='Bank Street'&&r.name!=='Fen Walk'||!r.city)continue;const rv=riverAt(r.pts[r.n>>1].x,r.pts[r.n>>1].z),q=r.pts[r.n>>1],c=rv.r.pts[rv.i],e=(c[0]-q.x)*-q.tz+(c[1]-q.z)*q.tx>0?1:-1,O=r.half+3.35;
-  const ok=k=>{const p=r.pts[k],x=p.x-p.tz*e*O,z=p.z+p.tx*e*O;if(p.br||kerbHit(x,z,p.y,.5))return false;const n=roadAt(x,z);if(n&&n.r!==r&&n.d<n.r.half+4.4)return false;return!AWF.some(F=>{const[u,v]=F.loc(x,z);return Math.abs(v)<5.5&&Math.abs(u)<70;});};
+  const ok=k=>{const p=r.pts[k],x=p.x-p.tz*e*O,z=p.z+p.tx*e*O;if(p.br||kerbHit(x,z,p.y,.12))return false;const n=roadAt(x,z);if(n&&n.r!==r&&n.d<n.r.half+4.4)return false;return!AWF.some(F=>{const[u,v]=F.loc(x,z);return Math.abs(v)<5.5&&Math.abs(u)<70;});};
   const on=r.pts.map((p,k)=>ok(k));
   for(let i0=0;i0<r.n-1;i0+=20){const i1=Math.min(r.n-1,i0+20);let any=false;for(let i=i0;i<i1;i++)if(on[i]&&on[i+1])any=true;if(!any)continue;
     for(let i=i0;i<i1;i++)if(on[i]&&on[i+1]){const a=r.pts[i],b=r.pts[i+1],ax=a.x-a.tz*e*O,az=a.z+a.tx*e*O,bx=b.x-b.tz*e*O,bz=b.z+b.tx*e*O;addRect((ax+bx)/2,(az+bz)/2,.07,Math.hypot(bx-ax,bz-az)/2+.05,Math.atan2(bx-ax,bz-az),Math.min(a.y,b.y)-2,Math.max(a.y,b.y)+1.3);}
@@ -174,3 +174,9 @@ function aldWaterTick(){if(AWLAMPS.m)AWLAMPS.m.visible=FX.night.value>.05&&Math.
     return awSolid(p,ox,cz);},900);
   for(const b of ok)if(b.r)addCirc(b.x,b.z,1.25,Y-1,Y+.5);
   roadPiece([{x:17140,z:-7120}],0,0,170,()=>{const p=new GB();for(const[x,z]of pits){const X=x-17140,Z=z+7120;p.box(X-.72,Y-.3,Z-.72,X+.72,Y+.05,Z+.72,0x4a4a48);p.box(X-.58,Y+.05,Z-.58,X+.58,Y+.056,Z+.58,0x3a2c20);}return awSolid(p,17140,-7120);},900);}}
+/* and the paving goes on from the edge of the square to the pavement of each street round it */
+{const poly=PEDS[0],S=SQUARES.find(S=>S.k==='ald');if(S){let cx=0,cz=0;for(const q of poly){cx+=q[0]/poly.length;cz+=q[1]/poly.length;}
+  roadPiece([{x:cx,z:cz}],0,0,160,()=>{const out=[],Y=S.Y+.0;const rows=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/3));for(let j=0;j<n;j++){const x=lerp(a[0],b[0],j/n),z=lerp(a[1],b[1],j/n);
+      /* square to the street it's nearest to */const r=roadAt(x,z,Y);if(!r||r.d>26||!r.r.city){rows.push(null);continue;}const p=roadAlong(r.r,r.r.pts[r.i-1].s+r.t*(r.r.pts[r.i].s-r.r.pts[r.i-1].s)),s=(x-p.x)*-p.tz+(z-p.z)*p.tx>0?1:-1,o=r.r.half+2.96;rows.push({r:r.r,x,z,X:p.x-p.tz*s*o,Z:p.z+p.tx*s*o,y:p.y+.12});}}
+    for(let i=0;i<rows.length;i++){const a=rows[i],b=rows[(i+1)%rows.length];if(!a||!b)continue;const Q=a.r===b.r?[[a.x,Y,a.z],[a.X,a.y,a.Z],[b.X,b.y,b.Z],[b.x,Y,b.z]]:[[a.x,Y,a.z],[a.X,a.y,a.Z],[b.X,b.y,b.Z],[b.x,Y,b.z]];out.push(Q.map(v=>[v[0],v[1],v[2],v[0],v[2],0]));}
+    return out.length?pavingMesh(out,ROADMATS.square,[cx,cz]):null;});}}
