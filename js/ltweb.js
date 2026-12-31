@@ -15,6 +15,8 @@
 /* a surprise: put a fifth thing on the end of the line, the localStorage name of whatever they've got to have done first ('' for the picture if it has none), and nobody hears of it till then */
 const ltTold=()=>LTNEWS.filter(n=>{try{return!n[4]||!!localStorage.getItem(n[4]);}catch(_){return false;}});
 const LTNEWS=[
+  ['31 December','Paths that go somewhere','Somebody has walked every road and path there is, all 650 kilometres, and written down each one that stopped short. The old road over Hollin Edge starts in Fenmoor again, Kestrel Promenade has a proper end with benches at it, and trails fade into the grass instead of being cut out with scissors.'],
+  ['31 December','The lights are on inside','The halls of the Quiet City and the monastery had been empty shells since the thirtieth. Everything in them is back. So are nine snow monkeys, on the monastery wall, who say they were there all along.'],
   ['31 December','Headphones','There\'s a loudspeaker by the clock on your laptop now. Put the headphones on and the room goes quiet, until you get up.'],
   ['31 December','Up the pagoda','The pagoda at the Temple of Two Minds is open, all five floors of it, and there are stairs. The hall across the bridge has a gravel court in front of it now, with a pine in the middle that\'s been told what shape to be for two hundred years. The monks would like you to leave your phone in your pocket.','','lm-ygone'],
   ['31 December','Bath night','Whoever\'s in the bath or the hot tub with you is dressed for it now. Kitchen taps turn on and off. Snow at the Door is made of wood, as it should have been from the start.'],

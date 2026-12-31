@@ -88,7 +88,7 @@ road('A6','a',[[28,13.6],[28.5,11],[28.5,9],[27.6,6.6],[26.2,5.1],[25.2,4.4]])
 road('A7 Larch Road','a',[ring(50),[20.4,10.1],[22.5,12.6]])
 road('A11 High Moor Road','b',[[4.2,15.2],[7,16.2],[10,16.5],[13.2,15.8]])
 road('A12 Hollin Road','b',[[13.2,15.8],[11.8,14],[10.4,12.2]])
-road('A13 Old Edge Road','b',[[12.2,12.6],[13.4,13.45],[14.8,13.5],[16,12.9],[17.45,10.2]],note='Steep old road over Hollin Edge: the way round when the tunnel is shut.')
+road('A13 Old Edge Road','b',[[11.1,12.5],[11.284,12.579],[11.75,12.62],[12.2,12.6],[13.4,13.45],[14.8,13.5],[16,12.9],[17.45,10.2]],note='Steep old road over Hollin Edge: the way round when the tunnel is shut.')
 road('A14 Sea Lane','b',[[25.2,4.4],[26,4.44],[27,4.5],[28.2,5.5],[29,7],[28.5,9]])
 road('Wethercote Lane','lane',[[2.5,3.5],[3.4,4.1],[4.8,5.0]])
 # Wethercote Park: a small racing circuit south-east of the village, with its own lane and car park

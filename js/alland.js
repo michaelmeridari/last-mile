@@ -18,7 +18,7 @@ function alReach(x,z,nx,nz,half,max){const nv=x<ALB.x0,dm=!nv&&z>ALB.z1,past=e=>
   for(let e=2;e<=max;e+=3)if(past(e)){let a=Math.max(-.7,e-3),b=e;for(let k=0;k<5;k++){const m=(a+b)/2;past(m)?b=m:a=m;}return a;}return max;}
 TILE_HOOKS.push({*build(ti,tj){const L=ALR_AT.get(ti+','+tj);if(!L)return null;const pos=[],col=[],aF=[],idx=[],ox=ti*TILE,oz=tj*TILE,N=AL_E.length,C=new THREE.Color(),V=new THREE.Color();
   const rows=new Map(),row=(q,i,s)=>{const k=i*2+(s>0?1:0);let M=rows.get(q.P);if(!M)rows.set(q.P,M=new Map());if(M.has(k))return M.get(k);const p=q.P[i],nx=-p.tz*s,nz=p.tx*s,half=q.r.taper?lerp(q.r.taper[0],q.r.taper[1],p.s/q.r.len):q.half,R=alReach(p.x,p.z,nx,nz,half,34),b=pos.length/3,E=q.r.cls==='alpath'?AL_EP:AL_E;let hp=p.y,ep=0,le=null,lh=0;
-    for(let n=0;n<N;n++){const e=Math.min(E[n],R),x=p.x+nx*(half+e),z=p.z+nz*(half+e);let h=n===0?p.y-.05:e===le?lh:groundH(x,z);le=e;lh=h;if(n===N-1&&R>=32)h-=1.6;if(alOnSalt(x,z))h-=.4;pos.push(x-ox,h,z-oz);
+    for(let n=0;n<N;n++){const e=!n&&SOFTROAD.has(q.r.mat||q.r.cls)?-half/* see-through at the edges: the ground goes on under it */:Math.min(E[n],R),x=p.x+nx*(half+e),z=p.z+nz*(half+e);let h=n===0?p.y-.05:e===le?lh:groundH(x,z);le=e;lh=h;if(n===N-1&&R>=32)h-=1.6;if(alOnSalt(x,z))h-=.4;pos.push(x-ox,h,z-oz);
       if(x<ALB.x0){col.push(.7,.74,.8);aF.push(-1);}else{const c=colourAt(x,z,h,n>3?Math.abs(h-hp)/Math.max(1,e-ep):0);C.copy(c);if(e<3.4&&z<ALB.z1+400&&ALF.sand<.5&&ALF.salt<-5){V.setRGB(.55,.48,.35);C.lerp(V,smooth(3.4,.4,e)*.55);}col.push(C.r,C.g,C.b);aF.push(-.3);}hp=h;ep=e;}
     M.set(k,b);return b;};
   const fill=stripFill(pos,idx,[[col,3],[aF,1]],ox,oz,N,groundH);

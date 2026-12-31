@@ -20,7 +20,7 @@ function ypDeck(p,x,z,hw,hd,r,y0,y1){YPDK[p.k].push({x:p.X+x,z:p.Z+z,hw,hd,co:Ma
     if(h!==null)return h;if(p===YPP.pal&&Math.abs(x-p.X)<144&&z>p.Z-219&&z<p.Z+221&&(y===undefined||y>p.g-3))return p.Y;if(p===YPP.mon&&Math.abs(x-p.X)<45&&Math.abs(z-p.Z)<35&&(y===undefined||y>p.g-3))return p.Y;}}
   return was?was(x,z,y):null;};}
 /* ---- the paint for the insides: fB is how much [lamp, daylight] gets to a corner ---- */
-const YPIN=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1,side:THREE.DoubleSide}),{key:'ypin',beam:false,vert:'attribute vec4 fA;attribute vec2 fB;varying vec4 vA;varying vec2 vB;',vertMain:'vA=fA;vB=fB;',frag:YU_FRAG+'varying vec2 vB;',
+const YPIN=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1,side:THREE.DoubleSide}),{photo:'own',key:'ypin',beam:false,vert:'attribute vec4 fA;attribute vec2 fB;varying vec4 vA;varying vec2 vB;',vertMain:'vA=fA;vB=fB;',frag:YU_FRAG+'varying vec2 vB;',
   color:'vec3 y0_=diffuseColor.rgb;'+YU_COL+`{if(vA.z>19.5)diffuseColor.rgb=y0_*(.93+.07*vn(vWP.xz*.9+vWP.y*.6));vec3 q=diffuseColor.rgb;if(vA.z>7.9&&vA.z<8.9)gE=q*1.15+vec3(.10,.05,.0);else{vec3 L=vec3(1.,.76,.49)*vB.x*(.62+.30*uNight)+vec3(.86,.90,.96)*vB.y*(1.-.955*uNight)+vec3(.095,.09,.10);vec3 o=q*L*1.32;gE=gE*.35+mix(o,1.-exp(-o*1.35),smoothstep(.55,1.2,max(o.r,max(o.g,o.b))));}diffuseColor.rgb=vec3(0.);}`,emissive:'totalEmissiveRadiance+=gE;'});
 /* L: lamps [x,y,z,how strong]; D: doors and windows [x,y,z, which way in (x,z), how much]. a: what there is anyway */
 function ypBake(b,L,D,a){for(const _ of ypBakeG(b,L,D,a));}
