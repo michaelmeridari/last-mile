@@ -15,6 +15,7 @@
 /* a surprise: put a fifth thing on the end of the line, the localStorage name of whatever they've got to have done first ('' for the picture if it has none), and nobody hears of it till then */
 const ltTold=()=>LTNEWS.filter(n=>{try{return!n[4]||!!localStorage.getItem(n[4]);}catch(_){return false;}});
 const LTNEWS=[
+  ['31 December','Headphones','There\'s a loudspeaker by the clock on your laptop now. Put the headphones on and the room goes quiet, until you get up.'],
   ['31 December','Up the pagoda','The pagoda at the Temple of Two Minds is open, all five floors of it, and there are stairs. The hall across the bridge has a gravel court in front of it now, with a pine in the middle that\'s been told what shape to be for two hundred years. The monks would like you to leave your phone in your pocket.','','lm-ygone'],
   ['31 December','Bath night','Whoever\'s in the bath or the hot tub with you is dressed for it now. Kitchen taps turn on and off. Snow at the Door is made of wood, as it should have been from the start.'],
   ['30 December','No more white screens','The game asked some graphics cards for one very long sum, and they fell over. It asks for short ones now. The long stops while you ride into a new country should be much shorter too.'],

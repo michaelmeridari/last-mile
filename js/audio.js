@@ -184,20 +184,23 @@ function radioHop(){const n=nearestStation(radio.freq);const i=radio.freq<OFF_BE
 function sfx(name,vol=1,cool=0,late=.5){
   if(!audio||W.mute||!SFX[name])return;const now=audio.ac.currentTime;
   if(cool&&lastPlay[name]&&now-lastPlay[name]<cool)return;lastPlay[name]=now;
-  clipPlay(name,late,src=>{const g=audio.ac.createGain();g.gain.value=vol;src.connect(g);g.connect(audio.sfxBus);});
+  clipPlay(name,late,src=>{const g=audio.ac.createGain();g.gain.value=vol;src.connect(g);g.connect(hpOn()?audio.phones:audio.sfxBus);});
 }
+/* headphones, plugged into the laptop: while you're at it you hear that and nothing else (js/laptop.js has the button) */
+const HPH={on:false};try{HPH.on=localStorage.getItem('lm-headph')==='1';}catch(_){}
+const hpOn=()=>HPH.on&&typeof LT!=='undefined'&&LT.on&&LT.up;
 function initAudio(){
   try{const ac=new (window.AudioContext||window.webkitAudioContext)();
-    const master=ac.createGain();master.connect(ac.destination);const sfxBus=ac.createGain();sfxBus.connect(master);
+    const master=ac.createGain();master.connect(ac.destination);const sfxBus=ac.createGain();sfxBus.connect(master);const phones=ac.createGain();phones.connect(ac.destination);
     const o1=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();
     o1.type='sawtooth';o2.type='square';o2.detune.value=-1200;f.type='lowpass';f.frequency.value=600;g.gain.value=0;
     o1.connect(f);o2.connect(f);f.connect(g);g.connect(sfxBus);o1.start();o2.start();
-    audio={ac,master,sfxBus,o1,o2,f,g,L:{},clipEngine:false};ac.resume?.();loadClips(ac);
+    audio={ac,master,phones,sfxBus,o1,o2,f,g,L:{},clipEngine:false};ac.resume?.();loadClips(ac);
   }catch(_){audio=null;}
 }
 function updateAudio(dt,thr,gear,frac,live,refuel){
   if(!audio)return;const t=audio.ac.currentTime,on=!W.mute&&live;
-  audio.master.gain.setTargetAtTime(W.mute?0:VOL.master,t,.08);audio.sfxBus.gain.setTargetAtTime(live?VOL.sfx:0,t,.08);
+  audio.master.gain.setTargetAtTime(W.mute||hpOn()?0:VOL.master,t,.08);audio.phones.gain.value=W.mute?0:VOL.master*VOL.sfx;audio.sfxBus.gain.setTargetAtTime(live?VOL.sfx:0,t,.08);
   const set=(n,v,rate)=>{const l=audio.L[n];if(!l)return;l.g.gain.setTargetAtTime(v,t,.12);if(rate)l.src.playbackRate.setTargetAtTime(rate,t,.08);};
   const eng=P.foot?0:1;
   if(audio.clipEngine){

@@ -384,7 +384,7 @@ const walkOff=(w,d)=>{const H=w.e.r.half,o=w.side*(H+w.lane)+d*w.dir;return pedR
 let pplFill=true,pplX=0,pplZ=0;const SEATS=[];   /* outdoor café chairs: filled in by buildings.js */
 let sitKey='',sitters=[];const SITHERE=new Map();
 /* a seat on somebody's plot is theirs: nobody who's only passing sits in a garden, on a veranda or in a tub */
-const monkWear=r=>{const c=[0x8a5426,0x9a4a22,0x74392a,0xa06a2c][Math.floor(r()*4)];return{kind:'coat',top:c,leg:0x4a2c20,hs:0,hair:0x2a211c};};
+const monkWear=r=>{const c=[0x8a5426,0x9a4a22,0x74392a,0xa06a2c][Math.floor(r()*4)];return{kind:'coat',top:c,leg:0x4a2c20,shv:1,her:r()<.4?1:0,hair:0x2a211c};};
 const seatHome=q=>{for(const h of HOMES){const s=DMHOUSE[h.b];if(!s||Math.abs(s.x-q.x)>40||Math.abs(s.z-q.z)>40)continue;const dx=q.x-s.x,dz=q.z-s.z;if(Math.abs(dx*s.rx+dz*s.rz)<(s.hw||12)+3&&Math.abs(dx*s.ox+dz*s.oz)<(s.hd||12)+3)return true;}return false;};
 function findSitters(x,z){sitters=[];const tx=Math.floor(x/500),tz=Math.floor(z/500);
   for(let a=tx-1;a<=tx+1;a++)for(let b=tz-1;b<=tz+1;b++)for(const q of BENCHES.get(a+','+b)||[]){const r=mulberry(Math.floor(q.x*7+q.z*13));if(r()>.4)continue;for(const o of r()<.35?[-.45,.45]:[r()<.5?-.4:.35])sitters.push(look(r,{cold:landCold(x,z),x:q.x+Math.cos(q.rot)*o,z:q.z-Math.sin(q.rot)*o,y:q.y-.02,yaw:q.rot+Math.PI,pose:r()<.35?11:10.3,when:r()}));}

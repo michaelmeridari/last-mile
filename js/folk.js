@@ -163,8 +163,8 @@ function dressed(k){const C=CUT[k],b=new Folk(),fem=!!C.f,U=upper(TR[C.t],arm(C.
     strip((u,v)=>on(u*.10,mix(1.03,1.12,v),.010,true),4,2,32,1,{flip:true});}
   if(k==='skirt'){const S=loft(TR.skirt,.96);b.s(0,2).on(W_0);skin(b,wrap(S,S.f,[[S.lo,.95],S.lo,.55,.68,.80,.88,.93,.98],24,{push:(t,y)=>.011*cos(t*6)*ss(.93,.55,y)}),2);
     b.s(0,7).on(W_TR);strip((u,v)=>on(u*.0135,mix(top0+.002,1.31,v),.0035),2,7,27);for(let i=0;i<5;i++)pkBall(b,...on(0,.90+i*.085,.006),.0085,.0085,.004,6,3,29);
-    strip((u,v)=>on(u*mix(.010,.066,v),mix(1.292,1.432,v),.0032),4,4,22);b.on(W_0);ring(b,[[1.440,.076,.062,.076],[1.482,.066,.057,.067],[1.480,.078,.069,.078],[1.446,.104,.092,.094]],22,16,-.16);
-    two(s=>{b.s(0,27).on(W_TR);strip((u,v)=>on(s*mix(.012,.078,v)+u*.0095,mix(1.282,1.430,v),.0075),1,6,27,s);});}
+    strip((u,v)=>on(u*mix(.010,.066,v),mix(1.292,1.432,v),.0066),6,9,22);b.on(W_0);ring(b,[[1.440,.076,.062,.076],[1.482,.066,.057,.067],[1.480,.078,.069,.078],[1.446,.104,.092,.094]],22,16,-.16);
+    two(s=>{b.s(0,27).on(W_TR);strip((u,v)=>on(s*mix(.012,.078,v)+u*.0095,mix(1.282,1.430,v),.0100),1,9,27,s);});}
   if(staff){/* a shirt, an apron over it tied at the back, and a name on it */
     b.s(0,6).on(W_0);ring(b,[[1.440,.080,.064,.078],[1.484,.069,.059,.069],[1.478,.081,.070,.080],[1.442,.106,.090,.098]],6,16,-.14);
     const AP=[[.55,.208,.186,.1],[.80,.204,.178,.1],[.90,.200,.168,.1],[1.00,.192,.162,.1],[1.08,.186,.157,.1],[1.16,.183,.153,.1],[1.26,.182,.147,.1]];b.s(0,2).on(W_TR);
@@ -260,13 +260,13 @@ function folkDress(q,p,kind){const va=p.va,z=va.z|0;q.sig=++FOLKS.sig;
   /* own: somebody whose clothes were chosen for them. They get the plain version of what they asked for */
   const out=kind==='casual'?(z&4?'tee':p.top===p.leg?'work':z&16?'knit':o<.44?'jacket':o<.86||own||p.cold?'knit':'work'):kind==='coat'?(!own&&!p.cold&&(o<.36||z&8&&o<.7)?'skirt':'coat'):kind==='staff'?(z&4?'staffr':'staff'):kind;
   /* hair: what variety() gave them, with more ways of having it */
-  const h=H();let x=va.x;if(p.her===0&&x>3)x=1;if(p.her&&x<4)x=(grey?[4,7,6,4]:[4,5,6,7])[Math.floor(h*4)];else if(fem)x=va.x===4?(old&&h<.65?1:dark&&h<.5?2:4):va.x===5?(dark&&h<.4?3:5):va.x>5?va.x:kind==='coat'?6:va.x;else if(!uni)x=va.x===0?(grey||h<.4?8:.3):va.x===1?(dark&&FK_COOL.has(p.hair)&&h<.75?9:grey&&h<.35&&!va.y?8:1):va.x;else x=1;
+  const h=H();let x=va.x;if(p.her===0&&x>3)x=1;if(p.her&&x<4)x=(grey?[4,7,6,4]:[4,5,6,7])[Math.floor(h*4)];else if(fem)x=va.x===4?(old&&h<.65?1:dark&&h<.5?2:4):va.x===5?(dark&&h<.4?3:5):va.x>5?va.x:kind==='coat'?6:va.x;else if(!uni)x=va.x===0?(grey||h<.4?8:.3):va.x===1?(dark&&FK_COOL.has(p.hair)&&h<.75?9:grey&&h<.35&&!va.y?8:1):va.x;else x=1;if(p.shv)x=0;/* shaved */
   const age=old?R(.8,1):grey?R(.5,.85):R(0,.42),w=va.w||1,stout=Math.max(0,w-1.04),thin=Math.max(0,.97-w);
   const face=[fkPack(fem?R(.12,.62):R(.36,.92),R(.22,.78),Math.max(0,Math.min(1,R(.25,.75)+stout*2.5-thin*2.5))),fkPack(fem?R(.12,.62):R(.30,.90),R(.18,.80)+(dark?.12:0),fem?R(.48,.95):R(.30,.80)),fkPack(R(.30,.72),fem?R(.18,.52):R(.42,.95),fem?R(.52,.98):R(.05,.34)),0];
   const inn=kind==='casual'&&own?0:Math.floor(H()*6),eye=dark?Math.floor(H()*1.9):Math.floor(H()*6);face[3]=fkPack(age,(eye+8*inn)/63,R(.30,.66));
   const smile=Math.round(63*(kind==='police'?R(.45,.7):R(.52,.95))),body=[Math.max(0,Math.min(1,stout*7+(old&&!fem?.18:0)+R(-.05,.16))),smile+Math.min(.99,Math.max(0,(fem?R(.12,.40):R(.42,.80))+(w-1)*1.2)),fem?R(.35,.85):0,fem?R(.35,.85):0];
   const zz=(z&~(1<<14|1<<15))|(!fem&&!uni&&!(z&2)&&H()<.38?1<<14:0)|(!grey&&(p.skin||0)<.2&&H()<.22?1<<15:0),hat=va.y||0;
-  const e={va,top:p.top,leg:p.leg,out,hair:kind==='rider'?null:fem?'her':'him',var:[x,uni?(kind==='police'?50:0):hat,zz,w],face,body,prop:(hat>2&&hat<7?1:0)|(zz>>8&15?2:0)|(zz>>12&3?4:0),
+  const e={va,top:p.top,leg:p.leg,out,hair:kind==='rider'||p.shv?null:fem?'her':'him',var:[x,uni?(kind==='police'?50:0):hat,zz,w],face,body,prop:(hat>2&&hat<7?1:0)|(zz>>8&15?2:0)|(zz>>12&3?4:0),
     far:[kind==='rider'||x===8||x<.5?0:fem?(x>3.5&&x<5.5||x===3?4:x>5?7:1):1,kind==='police'?7:hat,(z&(2|4|8|16|32|64))&~(kind==='hood'?32:0)|(kind==='hood'&&z&32?1<<15:0)|(out==='coat'?1<<16:0)|(out==='skirt'?1<<17:0)|(kind==='staff'?1<<18:0)|(kind==='rider'?1<<19:0),w]};
   p.fk=q.f=e;}
 /* ---- sharing them out ---- */
