@@ -57,8 +57,10 @@ fn main() {
         .with_url(HOME);
     #[cfg(windows)]
     let view = view
+        /* Edge has gestures: hold the right button and pull it about, and it goes back a page, or on one, or starts the page again.
+           That's the button you zoom with, so they're off */
         .with_additional_browser_args(
-            "--disable-features=msWebOOUI,msPdfOOUI --autoplay-policy=no-user-gesture-required --force_high_performance_gpu",
+            "--disable-features=msWebOOUI,msPdfOOUI,msEdgeMouseGestureSupported,msEdgeMouseGestureDefaultEnabled --autoplay-policy=no-user-gesture-required --force_high_performance_gpu",
         )
         .with_browser_accelerator_keys(true)
         .with_default_context_menus(false);
