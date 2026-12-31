@@ -138,7 +138,7 @@ function frame(now){
     const a=MYSELF?restLean(MYSELF.ride,OWNBIKE.fp):0;if(a){leanG.rotation.z+=a;const h=1.25*Math.sin(a);rig.position.x-=Math.cos(P.yaw)*h;rig.position.z+=Math.sin(P.yaw)*h;rig.position.y-=1.25*(1-Math.cos(a));}}
   if(!W.lookLock&&now-lastLook>700){lookYaw*=Math.exp(-dt*5);lookPitch*=Math.exp(-dt*5);}
   if(P.foot){head.rotation.set(FT.pitch,0,0);}else{head.rotation.y=lookYaw;head.rotation.x=lookPitch-.03;head.rotation.z=(W.horizon?P.lean*.85:P.lean*.25)-(MYSELF?restLean(MYSELF.ride,OWNBIKE.fp)*.8:0);}
-  zoomF=lerp(zoomF,zoomHeld&&live&&!CHK.near&&!HOLD.on?1:0,Math.min(1,(dt||.016)*10));
+  zoomF=lerp(zoomF,(zoomHeld||keys.z&&!boardOpen&&!phoneOpen)&&live&&!CHK.near&&!HOLD.on?1:0,Math.min(1,(dt||.016)*10));
   camera.fov=lerp(72+Math.min(P.v/58,1)*8,twFov(),zoomF);twBinTick();camera.updateProjectionMatrix();
   const lamp=P.foot||W.light===2?0:W.light===1?1:.62;hl.intensity=lamp?(.08+night*.72)*(W.light===1?1.5:1):0;hl.distance=W.light===1?330:170;hlT.position.y=lerp(hlT.position.y,W.light===1?-.95:-1.6,Math.min(1,(dt||.016)*9));FX.hlL.value=lerp(FX.hlL.value,W.light===1?120:42,Math.min(1,(dt||.016)*9));
   if(OWNBIKE)OWNBIKE.lens.color.setHex(W.light===2?0x59564c:0xfff6dc);

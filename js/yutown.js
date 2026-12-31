@@ -217,7 +217,7 @@ yuLater(function*(){const S=YUSITES.palace,H=YUPAL.H,T=6,y=S.y,wall=(x,z,w,rot,s
     const b=new GB(true);b.fd=[0,0,0,0];for(let i=1;i<=n;i++){const a=pts[i-1],c=pts[i],q=(p,s)=>[s*h,p.y+.07,p.z-pts[0].z],P=[q(a,-1),q(a,1),q(c,1),q(c,-1)];z0>z1?b.quad(...P,0xb0ada2,P.map(v=>[v[0],v[2],10,.2])):b.quad(P[1],P[0],P[3],P[2],0xb0ada2,[P[1],P[0],P[3],P[2]].map(v=>[v[0],v[2],10,.2]));}yuOne(b,S.x+x,0,pts[0].z,0,1800);yield;}});
 /* decks to walk and ride on that aren't roads: {x0,x1,z0,z1,r} with the height along r's points, or {.., y} */
 const YUDECK=[];
-{const was=deckAt;deckAt=(x,z,y)=>{if(x>56000)for(const d of YUDECK)if(x>d.x0&&x<d.x1&&z>d.z0&&z<d.z1){if(d.y!==undefined){if(y===undefined||y>d.y-2.2)return d.y;continue;}const P=d.r.pts,u=clamp((z-P[0].z)/(P[P.length-1].z-P[0].z),0,1)*(P.length-1),i=Math.min(P.length-2,Math.floor(u));return lerp(P[i].y,P[i+1].y,u-i)+.07;}return was?was(x,z,y):null;};}
+{const was=deckAt;deckAt=(x,z,y)=>{if(x>56000){let b=null;for(const d of YUDECK)if(x>d.x0&&x<d.x1&&z>d.z0&&z<d.z1){if(d.y!==undefined){if((y===undefined||y>d.y-2.2)&&(b===null||d.y>b))b=d.y;/* floors one over another: the highest you're up to */continue;}const P=d.r.pts,u=clamp((z-P[0].z)/(P[P.length-1].z-P[0].z),0,1)*(P.length-1),i=Math.min(P.length-2,Math.floor(u));return lerp(P[i].y,P[i+1].y,u-i)+.07;}if(b!==null)return b;}return was?was(x,z,y):null;};}
 
 /* ---- the court before the gate, paved, with lantern posts; and the drum tower in the middle of its street ---- */
 /* where it's been laid: [x0,x1,z0,z1,y], for feet and for grass */const YUPV=[];

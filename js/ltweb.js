@@ -15,6 +15,8 @@
 /* a surprise: put a fifth thing on the end of the line, the localStorage name of whatever they've got to have done first ('' for the picture if it has none), and nobody hears of it till then */
 const ltTold=()=>LTNEWS.filter(n=>{try{return!n[4]||!!localStorage.getItem(n[4]);}catch(_){return false;}});
 const LTNEWS=[
+  ['31 December','Up the pagoda','The pagoda at the Temple of Two Minds is open, all five floors of it, and there are stairs. The hall across the bridge has a gravel court in front of it now, with a pine in the middle that\'s been told what shape to be for two hundred years. The monks would like you to leave your phone in your pocket.','','lm-ygone'],
+  ['31 December','Bath night','Whoever\'s in the bath or the hot tub with you is dressed for it now. Kitchen taps turn on and off. Snow at the Door is made of wood, as it should have been from the start.'],
   ['30 December','No more white screens','The game asked some graphics cards for one very long sum, and they fell over. It asks for short ones now. The long stops while you ride into a new country should be much shorter too.'],
   ['30 December','Soranae, inside','You can go into the hall and the old huts in Soranae now, and sit down in most of them. There\'s a swing. Hold W. The kites have people on the end of them again, and the bell in the temple is as loud as a bell that size ought to be.','','lm-ygone'],
   ['30 December','The Seven Kettles','The hot springs have a small car park by the road, and a boardwalk from it that goes round in a loop. You can hop over the rail, if nobody\'s looking. Somebody\'s looking.','','lm-ygone'],

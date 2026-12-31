@@ -382,12 +382,13 @@ function walkAhead(w){const hx=-Math.sin(w.yaw),hz=-Math.cos(w.yaw),p=roadPointA
 /* how far from the middle of the road, with d metres of stepping aside to their own right: never off the kerb, nor through the shop fronts */
 const walkOff=(w,d)=>{const H=w.e.r.half,o=w.side*(H+w.lane)+d*w.dir;return pedRoad(w.e.r)?clamp(o,-H+.5,H-.5):w.side*clamp(o*w.side,H+.35,H+(w.e.verge?1.6:2.95));};
 let pplFill=true,pplX=0,pplZ=0;const SEATS=[];   /* outdoor café chairs: filled in by buildings.js */
-let sitKey='',sitters=[];
+let sitKey='',sitters=[];const SITHERE=new Map();
 /* a seat on somebody's plot is theirs: nobody who's only passing sits in a garden, on a veranda or in a tub */
+const monkWear=r=>{const c=[0x8a5426,0x9a4a22,0x74392a,0xa06a2c][Math.floor(r()*4)];return{kind:'coat',top:c,leg:0x4a2c20,hs:0,hair:0x2a211c};};
 const seatHome=q=>{for(const h of HOMES){const s=DMHOUSE[h.b];if(!s||Math.abs(s.x-q.x)>40||Math.abs(s.z-q.z)>40)continue;const dx=q.x-s.x,dz=q.z-s.z;if(Math.abs(dx*s.rx+dz*s.rz)<(s.hw||12)+3&&Math.abs(dx*s.ox+dz*s.oz)<(s.hd||12)+3)return true;}return false;};
 function findSitters(x,z){sitters=[];const tx=Math.floor(x/500),tz=Math.floor(z/500);
   for(let a=tx-1;a<=tx+1;a++)for(let b=tz-1;b<=tz+1;b++)for(const q of BENCHES.get(a+','+b)||[]){const r=mulberry(Math.floor(q.x*7+q.z*13));if(r()>.4)continue;for(const o of r()<.35?[-.45,.45]:[r()<.5?-.4:.35])sitters.push(look(r,{cold:landCold(x,z),x:q.x+Math.cos(q.rot)*o,z:q.z-Math.sin(q.rot)*o,y:q.y-.02,yaw:q.rot+Math.PI,pose:r()<.35?11:10.3,when:r()}));}
-  for(const q of SEATS){if(q.tk||Math.hypot(q.x-x,q.z-z)>700||seatHome(q))continue;const r=mulberry(Math.floor(q.x*11+q.z*5));if(r()<.5)sitters.push(look(r,{cold:landCold(x,z),x:q.x,y:q.y,z:q.z,yaw:q.yaw,pose:r()<.25?11:10.3,when:r()}));}}
+  for(const q of SEATS){if(q.tk||Math.hypot(q.x-x,q.z-z)>700||seatHome(q))continue;const r=mulberry(Math.floor(q.x*11+q.z*5));if(q.mk){/* in the temple: monks mostly, and nobody with a phone */if(r()<.55)sitters.push(look(r,{...(r()<.8?monkWear(r):{}),x:q.x,y:q.y,z:q.z,yaw:q.yaw,pose:r()<.2?10.7:10.3,when:r()*.3}));continue;}if(r()<.5)sitters.push(look(r,{cold:landCold(x,z),x:q.x,y:q.y,z:q.z,yaw:q.yaw,pose:r()<.25?11:10.3,when:r()}));}}
 const HELLOS=['Lovely day for it.','Mind how you go on that thing!','Chippy closes at nine, you know.','You the courier? My parcel\'s late.','That\'s a smart orange bike.','Watch the tractors on the B roads.','They say the moor road ices over.','I\'d avoid J4 at teatime.','My cousin rides. Never delivers on time.','The cakes at the services are worth the trip.','Heard the harbour\'s busy today.','Nice weather, for Aldmoor.'];
 let nearW=null;
 function talk(){if(!P.foot||P.inside||!nearW)return false;const w=nearW;w.hi=2.6;if(AMB.sayT>0)return true;AMB.sayT=2.8;const p=whoIs(w);
@@ -433,7 +434,7 @@ function updatePeople(dt,live){
   });
   if(pplFill)pplFill=false;P.oiT=(P.oiT||0)-dt;
   const sk=Math.floor(x/250)+','+Math.floor(z/250);if(sk!==sitKey){sitKey=sk;findSitters(x,z);}
-  for(const s of sitters){s.on=false;if(s.when>day*(1-W.rain*1.6)||Math.abs(s.x-x)>170||Math.abs(s.z-z)>170||n[s.kind]>=PN+59||satOn(s.x,s.z))continue;s.on=true;putPerson(OUT[s.kind],n[s.kind]++,s,s.x,s.y,s.z,s.yaw,0,s.pose);}
+  for(const s of sitters){s.on=false;{/* nobody's seen to come or go */const want=s.when<=day*(1-W.rain*1.6),k=s.sk||(s.sk=Math.round(s.x*10)+','+Math.round(s.z*10)),dx=s.x-x,dz=s.z-z,d=Math.hypot(dx,dz);let h=SITHERE.get(k);if(h===undefined||h!==want&&(d>150||d>12&&!pplSeen(dx,dz,d)))SITHERE.set(k,h=want);if(!h)continue;}if(Math.abs(s.x-x)>170||Math.abs(s.z-z)>170||n[s.kind]>=PN+59||satOn(s.x,s.z))continue;s.on=true;putPerson(OUT[s.kind],n[s.kind]++,s,s.x,s.y,s.z,s.yaw,0,s.pose);}
   for(const k in OUT){const m=OUT[k];m.count=n[k];m.instanceMatrix.needsUpdate=true;m.geometry.attributes.iMisc.needsUpdate=true;}
   blobs.count=ns;blobs.instanceMatrix.needsUpdate=true;
   dogs.count=nd;dogs.instanceMatrix.needsUpdate=true;for(const a of['iTop','iLeg','iHair','iMisc'])dogs.geometry.attributes[a].needsUpdate=true;

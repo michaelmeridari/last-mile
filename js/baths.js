@@ -21,6 +21,10 @@ function plumb(B,li,o){const L=B.levels[li],g=new THREE.Group(),w={i:WASH.length
     if(o.tub){w.tap=at(.95,1.2);w.tub2=true;w.tub=at(0,1.0);w.seats=[at(-.42,.02),at(.42,.02)];w.fall.position.set(.55,o.y+.12,-.20);}}
   else{w.fall=new THREE.LineSegments(fallGeo(240,.085,1.90,1.6),fallMat);w.fall.position.set(0,1.94,.30);w.fall.frustumCulled=false;g.add(w.fall);w.tap=at(0,.42);}
   w.steam=[0,1,2,3].map(k=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:steamTex(),transparent:true,depthWrite:false,opacity:0}));s.userData.k=k;g.add(s);return s;});WASH.push(w);}
+/* a kitchen tap you can turn on and off. b.sinks: where they are, in the house's own metres. Only you see it running */
+const SINKS=[];
+function sinkAt(b,u,v,y,drop,m){const[x,z,c,s]=b.pl||[0,0,1,0];(b.sinks=b.sinks||[]).push({x:x+u*c+v*s,z:z-u*s+v*c,y,drop,m,fx:x+u*c+(v+.5)*s,fz:z-u*s+(v+.5)*c});}
+function sinkUp(B,li,s){let m=s.m;if(!m){m=new THREE.LineSegments(fallGeo(34,.006,1,.15),fallMat);m.position.set(s.x,s.y,s.z);m.scale.y=s.drop;m.frustumCulled=false;B.levels[li].inner.add(m);}m.visible=false;SINKS.push({B,lv:li,m,x:s.fx,z:s.fz,on:false});}
 /* what E would do, from where you're standing */
 function washSee(B,see){for(const w of WASH){if(w.B!==B||w.lv!==HM.lv)continue;if(w.k==='shower'){see(B,'wash',...w.tap,1.35,{w,act:'tap'});continue;}
   if(washOn(w)&&w.full>.55)see(B,'wash',...w.tub,1.5,{w,act:'in'});see(B,'wash',...w.tap,washOn(w)&&w.full>.55?1.15:1.5,{w,act:'tap'});}}
@@ -38,4 +42,5 @@ function runWater(B,dt){const T=FX.time.value;for(const w of WASH){if(w.B!==B)co
 function wallHush(B,li,x0,z0,x1,z1){let k=1;for(const w of B.levels[li].walls||[]){if(w.ghost)continue;const X=w.ax==='x',p0=X?z0:x0,p1=X?z1:x1;if((p0-w.at)*(p1-w.at)>=0)continue;const t=(w.at-p0)/(p1-p0),u=X?lerp(x0,x1,t):lerp(z0,z1,t);if(u<w.a||u>w.b)continue;const h=(w.h||[]).find(h=>u>h.a&&u<h.b&&(h.y0||0)<.2&&h.k!=='win');if(!h)return 0;if(h.leaf){const d=HDRS.find(d=>d.B===B&&d.lv===li&&d.ax===w.ax&&Math.abs(d.at-w.at)<.02&&Math.abs(d.a-h.a)<.02);if(d&&doorShut(d))return 0;}k*=.3;}return k;}
 /* the sound of whichever's nearest */
 function washSound(){if(!audio||!audio.L)return;const best={};for(const w of WASH){if(!washOn(w)||w.k==='bath'&&w.full>=1||HM.cur!==w.B||HM.lv!==w.lv)continue;const[a,b]=toWorld(w.B,...w.tap),d=Math.hypot(a-FT.x,b-FT.z);const me=toLocal(w.B,FT.x,FT.z),q=wallHush(w.B,w.lv,...w.tap,...me);if(q)best[w.k]=Math.max(best[w.k]||0,q*clamp(1.15-d/7,.05,1));}
-  for(const[k,n]of[['bath','bath-tap'],['shower','shower-loop']]){let l=WSH.snd[k];if(!l){if(!best[k]||!SFX[n])continue;l=WSH.snd[k]=loopLayer(n);if(!l)continue;}l.g.gain.setTargetAtTime(W.mute?0:(best[k]||0)*.55,audio.ac.currentTime,.12);}}
+  for(const s of SINKS){if(!s.on||HM.cur!==s.B||HM.lv!==s.lv)continue;const[a,b]=toWorld(s.B,s.x,s.z),q=wallHush(s.B,s.lv,s.x,s.z,...toLocal(s.B,FT.x,FT.z));if(q)best.sink=Math.max(best.sink||0,.55*q*clamp(1.1-Math.hypot(a-FT.x,b-FT.z)/5,.05,1));}
+  for(const[k,n]of[['sink','bath-tap'],['bath','bath-tap'],['shower','shower-loop']]){let l=WSH.snd[k];if(!l){if(!best[k]||!SFX[n])continue;l=WSH.snd[k]=loopLayer(n);if(!l)continue;}l.g.gain.setTargetAtTime(W.mute?0:(best[k]||0)*.55,audio.ac.currentTime,.12);}}

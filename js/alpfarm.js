@@ -217,7 +217,7 @@ function updateAlpFarm(dt,live){if(!AF.ok)return;const x=bodyX(),z=bodyZ(),d=Mat
     if(live&&(AFS.sp=(AFS.sp??6)-dt)<0){AFS.sp=9+Math.random()*12;sfxAt('bath-splash',.16,s.x,AFS.lev,s.z-1);}
     if(live&&s.t>14&&!AFS.said){AFS.said=true;const m=[...COOP.mates.values()].some(m=>m.s.lie==='bath'&&Math.hypot(m.fx-s.x,m.fz-s.z)<3);toast(n>.6?'Stars':'Quiet',n>.6?'All of them, by the look of it':m?'Nobody has said anything for a while, and it\'s lovely':'You can hear the snow not doing anything');}}else{AFS.said=false;}
   /* a mate in the water: a towel at the neck */
-  for(const m of COOP.mates.values()){const in_=m.s.lie==='bath'&&Math.hypot(m.fx-AF.P.x,m.fz-AF.P.z)<4.5;if(in_){const t=afTowel(m),c=m.walk;t.visible=true;t.position.set((c.sho[0].x+c.sho[1].x)/2,(c.sho[0].y+c.sho[1].y)/2-.01,(c.sho[0].z+c.sho[1].z)/2);}else if(m.afT)m.afT.visible=false;}
+  /* they come in what they swim in now (bathLook in sit.js), so no towel */for(const m of COOP.mates.values()){const in_=false&&m.s.lie==='bath'&&Math.hypot(m.fx-AF.P.x,m.fz-AF.P.z)<4.5;if(in_){const t=afTowel(m),c=m.walk;t.visible=true;t.position.set((c.sho[0].x+c.sho[1].x)/2,(c.sho[0].y+c.sho[1].y)/2-.01,(c.sho[0].z+c.sho[1].z)/2);}else if(m.afT)m.afT.visible=false;}
   /* bells, now and then, from the paddock */
   if(live&&d<330&&(AFB.bt=(AFB.bt??4)-dt)<0){AFB.bt=7+Math.random()*14;const q=HSITE.alp.H.filter(q=>q.H&&q.H.in&&q.mode==='paddock')[0];if(q)sfxAt('cow-bell',.35,q.x,q.y+1.2,q.z);}
   /* Maud, once, when you first go by the end of the lane */
