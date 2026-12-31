@@ -24,7 +24,7 @@ Michael and Rose find these in the first five minutes. Find them first. Look at 
 - No holes in a hillside: look at mountains against the sky, at dusk, from the road.
 - Nothing slides with you: stand still and turn, then ride a circle, and watch mist, cloud and water.
 
-- The machine can find most of this first (tools/check, how to run each is at its top): `seams.cjs` holes between squares of ground, in every country; `steps.cjs` jumps in Yunhai's ground; `paths.cjs` every road and path that floats, sinks, stops short or ends nowhere (45 seconds for the lot, so run it after touching any road); and `look.js`, in the running game: `CHK.skyRound()` sky through a hillside,
+- The machine can find most of this first (tools/check, how to run each is at its top): `seams.cjs` holes between squares of ground, in every country; `steps.cjs` jumps in Yunhai's ground; `names.cjs` two things with one name, one of which takes the other's place; `paths.cjs` every road and path that floats, sinks, stops short or ends nowhere (45 seconds for the lot, so run it after touching any road); and `look.js`, in the running game: `CHK.skyRound()` sky through a hillside,
   `CHK.ground(x,z,R)` and `CHK.grass()` ground, grass and trees that don't meet, `await CHK.roads(['Y5'],300)` all of those along a road. Then look anyway.
 
 ## Signs
