@@ -251,7 +251,7 @@ const DOGBACK=[[-.37,.692],[-.33,.660],[-.28,.592],[-.22,.525],[-.15,.502],[.12,
 function dogTick(){_dogW=null;if(!P.foot||P.inside)return;let bd=1.7;for(const w of walkers){if(!w.on||!w.dog||w.leap>0)continue;const p=dogAt(w),d=Math.hypot(p[0]-FT.x,p[2]-FT.z);if(d<bd){bd=d;_dogW=w;}}
   /* the dog's nearer than its owner: E is for the dog */
   if(_dogW&&nearW===_dogW&&bd<Math.hypot(_dogW.x-FT.x,_dogW.z-FT.z)+.15&&!(_dogW.hi>0))nearW=null;}
-const dogAt=w=>{const c=Math.cos(w.yaw),s=Math.sin(w.yaw);return[w.x+.62*c-.45*s,w.y+.55,w.z-.62*s-.45*c];};
+const dogAt=w=>{const c=Math.cos(w.yaw),s=Math.sin(w.yaw),o=leadOff(w);return[w.x+o*c-.45*s,w.y+.55,w.z-o*s-.45*c];};
 petAdd({name:'the dog',book:'Somebody\'s dog',verb:'Stroke the dog',r:1.7,len:4.6,at:()=>{const w=PACT.o&&PACT.o.book==='Somebody\'s dog'?PACT.h:_dogW;return w&&w.on?dogAt(w):null;},pick:(x,z,mate)=>mate?null:_dogW,side:(w,x,z)=>w?herdSide({yaw:w.yaw,a:dogAt(w)},x,z):1,
   react(w,A){if(!w)return;w.stop=.6;const p=dogAt(w);for(let i=0;i<dogs.count;i++){dogs.getMatrixAt(i,_pZ);const e=_pZ.elements;if(Math.abs(e[12]-p[0])+Math.abs(e[14]-p[2])>.06)continue;_bE.set(.10*A.k,w.yaw,-A.s*A.k*(.12+.05*Math.sin(A.t*6)));_pZ.compose(_pD.set(p[0],w.y,p[2]),_bQ.setFromEuler(_bE),_bS.setScalar(1));dogs.setMatrixAt(i,_pZ);dogs.instanceMatrix.needsUpdate=true;A.m=A.m||new THREE.Matrix4();A.m.copy(_pZ);break;}},
   touch(w,T,u,s,A){if(!w||!w.on||!A.m)return false;{const z=lerp(-.37,.12,u);T.p.set(s*.02,pkLin(z,DOGBACK),z).applyMatrix4(A.m);}T.n.set(s*.12,.98,0).transformDirection(A.m);},

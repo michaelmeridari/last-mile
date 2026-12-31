@@ -94,7 +94,7 @@ function myState(){
   /* aboard a ferry: positions are given relative to the boat, so nobody slides about on deck */
   if(AB.bike>=0){const b=BOATS[AB.bike];s.p[0]=r1(P.pos.x-b.x,100);s.p[2]=r1(P.pos.z-b.z,100);}if(P.foot&&AB.foot>=0){const b=BOATS[AB.foot];s.p[9]=r1(FT.x-b.x,100);s.p[11]=r1(FT.z-b.z,100);}
   s.Z=CINE.sit?CINE.sit.lie==='bath'?3:CINE.sit.lie?4:CINE.pop?2:1:null;if(CINE.sit)s.p[10]=r1(CINE.sit.y,100),s.p[12]=r1(CINE.sit.yaw%6.28319,100);
-  s.a=LOOK;   /* what you're wearing: see style.js */
+  s.a=CINE.sit&&CINE.sit.lie==='bath'?bathLook():LOOK;   /* what you're wearing: see style.js. In a bath or a hot tub, what you'd wear in one: sit.js */
   if(P.job&&P.job.shift)s.j=shiftJobOut(P.job);else if(P.job){const t=TIERS.indexOf(P.job.tier);if(!P.job.key)P.job.key=Math.random().toString(36).slice(2,10);s.j=[P.job.key,t,TIERS[t].cargo.indexOf(P.job.cargo),jobPlaceI(P.job.dest),Math.round(P.job.left),Math.round(P.job.cond),P.job.pay,['bay','hand','bike','shelf'].indexOf(P.job.at),towns.indexOf(P.job.from)];}
   s.$=homeState();
   s.SH=shedState();   /* petting and shearing: petting.js, shearing.js */

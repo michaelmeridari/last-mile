@@ -275,6 +275,8 @@ function crowd(geo,mat,n){const g=new THREE.BufferGeometry();for(const k in geo.
 const _pm4=new THREE.Matrix4(),_pq=new THREE.Quaternion(),_pv=new THREE.Vector3(),_ps=new THREE.Vector3(),_pY=new THREE.Vector3(0,1,0);
 /* half of whoever would be looking at a phone has a book instead, and always the same half */
 const bookish=p=>p.bk===undefined?(p.bk=Math.random()<.5):p.bk;
+/* how far to the side the dog goes, so the end of its lead is in its owner's hand however wide they are (the arm: pose .3 in PPL_VERT) */
+function leadOff(w){const f=w.fk;if(!f||!f.var||!f.body)return .62;const b=f.var[3]||1,B=f.body,SX=(B[1]-Math.floor(B[1])-.5)*.044,s=w.size*((w.va&&w.va.s)||1);return .435+(.206*b+SX-.012+.49*(.03+B[0]*.13+Math.max(0,B[2])*.035))*s;}
 function putPerson(m,i,p,x,y,z,yaw,stride,pose){if(!m)return;if((pose===1||pose===11)&&bookish(p))pose-=.3;_pm4.compose(_pv.set(x,y,z),_pq.setFromAxisAngle(_pY,yaw),_ps.setScalar(p.size*(p.kind?(p.va||(p.va=variety(p))).s:1)));m.setMatrixAt(i,_pm4);const a=m.geometry.attributes,W_=m.who||(m.who=[]),q=W_[i]||(W_[i]={});
   /* their shape and colours only go over when it's somebody new in this place, or they've changed */
   if(m.folk)m.folk.rev++;if(q.p!==p||q.t!==p.top||q.l!==p.leg||q.h!==p.hair||q.v!==p.va){q.p=p;q.t=p.top;q.l=p.leg;q.h=p.hair;q.v=p.va;if(m.folk)folkDress(q,p,m.folk.kind);if(p.kind)a.iVar.setXYZW(i,p.va.x,p.va.y,p.va.z,p.va.w);
@@ -427,7 +429,7 @@ function updatePeople(dt,live){
     const pose=w.hi>0?2:wet?1.3:w.gos?4.3:w.dog?.3:w.phone?1:0;putPerson(OUT[w.kind],n[w.kind]++,w,w.x,w.y+hop,w.z,w.yaw,w.amp,pose);
     _pm4.compose(_pv.set(w.x,w.y+.02,w.z),_pq.setFromAxisAngle(_pY,w.yaw),_ps.set(.95,1,1.15));blobs.setMatrixAt(ns++,_pm4);
     if(wet&&w.hi<=0){const c=Math.cos(w.yaw),s=Math.sin(w.yaw),ox=.160,oz=-.365;_pm4.compose(_pv.set(w.x+ox*c+oz*s,w.y+2.12*w.size,w.z-ox*s+oz*c),_pq.setFromAxisAngle(_pY,w.yaw),_ps.setScalar(1.08));umbs.setMatrixAt(nu,_pm4);umbs.setColorAt(nu,_pc.set(w.umb));nu++;}
-    if(w.dog&&nd<24){const c=Math.cos(w.yaw),s=Math.sin(w.yaw),ox=.62,oz=-.45;putPerson(dogs,nd++,{size:1,top:0xb02a2a,leg:0,hair:w.dogC,skin:0,phase:w.phase},w.x+ox*c+oz*s,w.y,w.z-ox*s+oz*c,w.yaw,w.amp,0);}
+    if(w.dog&&nd<24){const c=Math.cos(w.yaw),s=Math.sin(w.yaw),ox=leadOff(w),oz=-.45;putPerson(dogs,nd++,{size:1,top:0xb02a2a,leg:0,hair:w.dogC,skin:0,phase:w.phase},w.x+ox*c+oz*s,w.y,w.z-ox*s+oz*c,w.yaw,w.amp,0);}
   });
   if(pplFill)pplFill=false;P.oiT=(P.oiT||0)-dt;
   const sk=Math.floor(x/250)+','+Math.floor(z/250);if(sk!==sitKey){sitKey=sk;findSitters(x,z);}

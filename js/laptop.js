@@ -134,7 +134,7 @@ function ltSit(p){if(LT.on||satOn(p.seat.x,p.seat.z)&&!(CINE.sit&&Math.hypot(CIN
   const from=CINE.sit?CINE.sit.from:[FT.x,FT.z],s=p.seat;CINE.sit={x:s.x,y:s.y,z:s.z,yaw:s.yaw,t:0,chair:true,lie:0,from};SITS.near=null;FT.x=s.x;FT.z=s.z;FT.yaw=s.yaw;FT.pitch=0;
   for(const k in keys)keys[k]=false;LT.on=p;LT.t0=performance.now();LT.up=false;ltEsc(true);if(phoneOpen)setPhone(false);sfx('step-wood',.35);try{document.exitPointerLock&&document.exitPointerLock();}catch(_){}ltOpenUI();}
 /* in full screen the browser keeps Esc for itself, to get out of full screen: ask for it while the laptop's open. Where it won't let go, coming out of full screen shuts the laptop */
-function ltEsc(on){try{const k=navigator.keyboard;if(!k||!k.lock)return;if(on){if(document.fullscreenElement)k.lock(['Escape']).catch(()=>{});}else k.unlock();}catch(_){}}
+function ltEsc(on){try{const k=navigator.keyboard;if(!k||!k.lock)return;if(on){if(document.fullscreenElement)k.lock(['Escape']).catch(()=>{});}else if(!document.fullscreenElement)k.unlock();}catch(_){}}
 for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{if(!LT.on)return;if(document.fullscreenElement||document.webkitFullscreenElement)ltEsc(true);else ltUp();});
 function ltUp(moved){if(!LT.on)return;const was=LT.on;LT.on=null;ltEsc(false);ltShutUI();for(const k in keys)keys[k]=false;if(!moved&&!was.bag&&CINE.sit&&CINE.sit.chair)sitUp();if(!paused&&!boardOpen)tryLock();}
 
