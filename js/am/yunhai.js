@@ -236,7 +236,8 @@ function yuHeights(r,g,L){const pins=[],OV=[];YUBARE=true;for(const p of r.pts){
   r.pts.forEach((p,i)=>{const e=i===0||i===r.n-1,m=heightOnDone(p.x,p.z,e?25:9);if(m&&(e||m.d<m.r.half+1.5))pins.push({i,y:m.y});});
   /* a bridge over the river is level from bank to bank */
   {const O=r.pts.map(p=>{const y=yuOver(p.x,p.z);return y!==null&&y-YUPLAIN(p.z)>0&&YULG.get(yuLk(p.x,p.z)).some(e=>e.L.k==='river'&&yuNear(e,p.x,p.z).d<60)?y:0;});for(let i=0;i<r.n;i++)if(O[i]){let j=i;while(j<r.n-1&&O[j+1])j++;const y=Math.max(...O.slice(i,j+1));for(let q=Math.max(0,i-3);q<=Math.min(r.n-1,j+3);q++)pins.push({i:q,y});OV.push([Math.max(0,i-3),Math.min(r.n-1,j+3),y]);i=j;}}
-  for(const k in YUSITES){const s=YUSITES[k];if(k==='palace'||k==='pandas'&&r.cls!=='yupath')continue;r.pts.forEach((p,i)=>{if(Math.abs(p.x-s.x)<s.hw+1&&Math.abs(p.z-s.z)<s.hd+1&&!pins.some(q=>q.i===i))pins.push({i,y:s.y+.2});});}
+  for(const k in YUSITES){const s=YUSITES[k];if(k==='palace'||k==='pandas'&&r.cls!=='yupath')continue;r.pts.forEach((p,i)=>{if(Math.abs(p.x-s.x)<s.hw+1&&Math.abs(p.z-s.z)<s.hd+1&&!pins.some(q=>q.i===i))pins.push({i,y:s.y+(s.park?r.cls==='yupath'?.07:.10:.2)});});}
+  /* the far end of the Lakeside Walk stands clear of the pool beside it */if(r.name==='Lakeside Walk')r.pts.forEach((p,i)=>{if(p.s>r.len-60)pins.push({i,y:Math.max(p.t,723.5)});});
   /* Monastery Road was laid round where the Held Breath first stood, and keeps to that */
   if(r.name==='Monastery Road')r.pts.forEach((p,i)=>{if(Math.abs(p.x-69330)<18&&Math.abs(p.z+33860)<16&&!pins.some(q=>q.i===i))pins.push({i,y:678.1});});
   pins.sort((a,b)=>a.i-b.i);let h;

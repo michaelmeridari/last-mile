@@ -89,6 +89,7 @@ function frame(now){
   }
   else FT.go=false;gaitTick(dt);
   if(FT.hop>0){FT.vy-=12.5*dt;FT.hop+=FT.vy*dt;if(FT.hop<=0||!P.foot){FT.hop=0;if(live&&P.foot){const[s,v]=footing();sfx(s,v*1.3);}}}
+  inHop=P.foot&&FT.hop>.25;
   if(live){
     P.fuel=Math.max(0,P.fuel-(thr*.11+P.v*.00175)*dt*BT.use);
     const drain=(night*.5+W.rain*.9)*(.2+P.v/45)*.55*dressK();

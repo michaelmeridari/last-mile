@@ -122,7 +122,7 @@ function ltTop_(x,y,z,yaw){const L=[],c=Math.cos(yaw),s=Math.sin(yaw);scene.trav
 function ltBagAt(who,s){const f=.50,x=s.x-Math.sin(s.yaw)*f,z=s.z-Math.cos(s.yaw)*f,h=ltTop_(x,s.y,z,s.yaw),k=h===null?.40:f,p={B:null,bag:who,key:'bag',x:s.x-Math.sin(s.yaw)*k,z:s.z-Math.cos(s.yaw)*k,y:h===null?s.y+.625:h,rot:s.yaw,seat:{x:s.x,y:s.y,z:s.z,yaw:s.yaw},w:0,m:null,open:0};LT.places.push(p);return p;}
 /* not in a bath, a hot tub, a pool or a spring: the water that's under you, or round you, says no */
 const ltWet=()=>{const s=CINE.sit;if(SWM.on||s&&(s.lie==='bath'||s.spring))return true;if(!s)return false;const w=waterAt(s.x,s.z);return w!==null&&w!==undefined&&w>s.y+.12&&w<s.y+1.6;};
-const ltCanBag=()=>{const s=CINE.sit;return!!s&&s.chair&&!s.lie&&!ltWet()&&P.foot&&!LT.on&&!SHF.work&&!(P.job&&P.job.at==='hand')&&!LT.places.some(p=>Math.hypot(p.seat.x-s.x,p.seat.z-s.z)<.2&&!p.bag);};
+const ltCanBag=()=>{const s=CINE.sit;return!!s&&s.chair&&!s.lie&&!s.swing&&Math.hypot(s.x-(YVSWG.seat?YVSWG.seat.x:0),s.z-(YVSWG.seat?YVSWG.seat.z:0))>.6&&!ltWet()&&P.foot&&!LT.on&&!SHF.work&&!(P.job&&P.job.at==='hand')&&!LT.places.some(p=>Math.hypot(p.seat.x-s.x,p.seat.z-s.z)<.2&&!p.bag);};
 function ltBag(){const s=CINE.sit;if(!ltCanBag())return;if(!told('bag'))toast('Laptop','Out of the bag. It goes back in when you\'re done');ltSit(ltBagAt('me',s));}
 /* on a train the seat's going somewhere, and it takes the laptop with it */
 function ltAlong(){const p=LT.on||LT.lp,q=CINE.sit;if(!p||p.bag!=='me'||!q||!q.chair||p.gone)return;const s=p.seat;if(!p.rel){const a=-s.yaw,dx=p.x-s.x,dz=p.z-s.z;p.rel=[dx*Math.cos(a)+dz*Math.sin(a),p.y-s.y,-dx*Math.sin(a)+dz*Math.cos(a)];}if(Math.hypot(q.x-s.x,q.z-s.z)>4)return;

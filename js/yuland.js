@@ -23,7 +23,9 @@ TILE_HOOKS.push({*build(ti,tj){const L=YUR_AT.get(ti+','+tj);if(!L)return null;c
       yuColour(x,z,h,0,C);if(e<4&&!sf){V.setRGB(...(st?[.40,.385,.35]:[.33,.29,.18]));C.lerp(V,smooth(small?1.1:st?6:2.6,st?2.2:small?-.4:.3,e)*(st?.96:.75)*(small?smooth(0,7,Math.min(p.s,q.r.len-p.s)):1));}hp=h;ep=e;col.push(C.r,C.g,C.b);}
     M.set(k,b);return b;};
   const fill=stripFill(pos,idx,[[col,3],[fw,1]],ox,oz,N,yuNoPad);
-  let c=0;for(const q of L)for(const s of[-1,1]){if(++c%20===0)yield;fill(row(q,q.i-1,s),row(q,q.i,s),s);}
+  /* a footpath that just ends: the made ground beside it goes on for a few steps, down under the hill. It used to be cut off straight, and you could look in underneath */
+  const apron=(q,i,s)=>{const a=row(q,i,s),p=q.P[i],d=i?3.2:-3.2,b=pos.length/3;for(let n=0;n<N;n++){const j=(a+n)*3,x=pos[j]+p.tx*d,z=pos[j+2]+p.tz*d;pos.push(x,Math.min(pos[j+1]-.5,yuNoPad(x+ox,z+oz)-1.3),z);fw.push(-.3);col.push(col[j],col[j+1],col[j+2]);}return b;};
+  let c=0;for(const q of L)for(const s of[-1,1]){if(++c%20===0)yield;fill(row(q,q.i-1,s),row(q,q.i,s),s);if(q.r.cls==='yupath'){if(q.i===1)fill(apron(q,0,s),row(q,0,s),s);if(q.i===q.r.n-1)fill(row(q,q.i,s),apron(q,q.i,s),s);}}
   const m=new THREE.Mesh(yuGeo(pos,col,idx,fw,drop),terrainMat);m.receiveShadow=true;m.userData.own=true;const G=new THREE.Group();G.position.set(ox,0,oz);G.add(m);G.userData.long=true;return G;}});
 
 /* ---- 2. the banks and shores, in 5 m squares over the coarse ground ---- */
@@ -211,14 +213,14 @@ LANDS.yunhai.grass=(x,y,z,r,col)=>{const v=r(),b=yuBamboo(x,z);if(yuPadAt(x,z)||
   if(y>850&&x<58600)col.setRGB(.47,.42,.23);else if(YUF.wet>.4)col.setRGB(.36,.42,.18);else col.setRGB(.25,.38,.13);col.multiplyScalar(.75+v*.55);const f=r();if(f<.035&&y<850)col.setRGB(...[[.95,.90,.55],[.90,.88,.86],[.80,.45,.62]][Math.floor(f*85)%3]);return(y>850&&x<58600?.34:.40)+v*.34;};
 
 /* ---- 8. tea, in rows along the contours, within reach of you. Further off the shader paints the same rows ---- */
-const YUTEA={im:null,x:1e9,z:1e9,R:74,max:5200,c:new Map(),job:null};
+const YUTEA={im:null,x:1e9,z:1e9,R:150,max:11000,c:new Map(),job:null};
 /* the bushes in one 12 m square: wherever a line half a metre further up the hill crosses a fine grid */
 function yuTeaCell(ci,cj){const k=ci+','+cj;let l=YUTEA.c.get(k);if(l)return l;l=[];const S=12,x0=ci*S,z0=cj*S,H=.62;if(yuTea(x0+S/2,z0+S/2)>.05){const n=10,h=[];for(let j=0;j<=n;j++)for(let i=0;i<=n;i++)h.push(yuGround0(x0+i*1.2,z0+j*1.2,2));
     for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=h[j*(n+1)+i],b=h[j*(n+1)+i+1],c=h[(j+1)*(n+1)+i],gx=(b-a)/1.2,gz=(c-a)/1.2,g=Math.hypot(gx,gz);if(g<.07||g>.8)continue;const kk=Math.round(a/H),d=(kk*H-a)/g;if(Math.abs(d)>.62||g>.52&&(kk&1))continue;const x=x0+i*1.2+gx/g*d,z=z0+j*1.2+gz/g*d;if(yuTea(x,z)<.45)continue;const q=hash2(Math.round(x*3),Math.round(z*3));l.push([x,kk*H,z,Math.atan2(-gx,-gz)+Math.PI/2,q]);}}
-  if(YUTEA.c.size>700)YUTEA.c.clear();YUTEA.c.set(k,l);return l;}
+  if(YUTEA.c.size>2400)YUTEA.c.clear();YUTEA.c.set(k,l);return l;}
 yuLater(()=>{const p=new Plant(),r=mulberry(77);p.clump(0,.42,0,.98,.44,.52,0x4c7a2a,1,r,-.05,.95);p.clump(.1,.62,.02,.74,.26,.40,0x7ea63c,1,r,.2,.95);const im=YUTEA.im=new THREE.InstancedMesh(p.build(),floraMat,YUTEA.max);for(let k=0;k<YUTEA.max;k++)im.setColorAt(k,_fc.setScalar(1));im.count=0;im.frustumCulled=false;im.receiveShadow=true;scene.add(im);});
-function*yuTeaFill(x,z){const T=YUTEA,S=12,R=T.R,L=[];for(let i=Math.floor((x-R)/S);i<=Math.floor((x+R)/S);i++){for(let j=Math.floor((z-R)/S);j<=Math.floor((z+R)/S);j++)for(const q of yuTeaCell(i,j)){const d=Math.hypot(q[0]-x,q[2]-z);if(d<R)L.push([d,q]);}yield;}L.sort((a,b)=>a[0]-b[0]);yield;let n=0;const ox=Math.round(x),oz=Math.round(z);for(const[d,q]of L){if(n>=T.max)break;const s=(.86+q[4]*.3)*smooth(R+4,R-14,d);_fo.position.set(q[0]-ox,q[1]-.05,q[2]-oz);_fo.rotation.set(0,q[3],0);_fo.scale.set(s*1.02,s*(.85+q[4]*.4),s);_fo.updateMatrix();T.im.setMatrixAt(n,_fo.matrix);T.im.setColorAt(n++,_fc.setRGB(.88+q[4]*.24,.92+q[4]*.14,.9));if(n%1200===0)yield;}T.im.position.set(ox,0,oz);T.im.count=n;T.im.visible=n>0;T.im.instanceMatrix.needsUpdate=true;T.im.instanceColor.needsUpdate=true;}
-YUTICKS.push(()=>{const T=YUTEA,x=bodyX(),z=bodyZ();if(!T.im)return;if(T.job){if(T.job.next().done)T.job=null;return;}if(Math.hypot(x-T.x,z-T.z)<9)return;T.x=x;T.z=z;if(yuTea0(x-90,z)+yuTea0(x+90,z)+yuTea0(x,z-90)+yuTea0(x,z+90)+yuTea0(x,z)<=0){T.im.visible=false;return;}T.job=yuTeaFill(x,z);});
+function*yuTeaFill(x,z){const T=YUTEA,S=12,R=T.R,L=[];for(let i=Math.floor((x-R)/S);i<=Math.floor((x+R)/S);i++){for(let j=Math.floor((z-R)/S);j<=Math.floor((z+R)/S);j++){for(const q of yuTeaCell(i,j)){const d=Math.hypot(q[0]-x,q[2]-z);/* past seventy metres one bush in three, three times as long: along the row, so you'd not know */if(d<R&&(d<70||(q[4]*97)%1<.36))L.push([d,q]);}yield;}}L.sort((a,b)=>a[0]-b[0]);yield;let n=0;const ox=Math.round(x),oz=Math.round(z);for(const[d,q]of L){if(n>=T.max)break;const s=(.86+q[4]*.3)*smooth(R+4,R-34,d),lg=d<70?1.02:2.5;_fo.position.set(q[0]-ox,q[1]-.05,q[2]-oz);_fo.rotation.set(0,q[3],0);_fo.scale.set(s*lg,s*(.85+q[4]*.4),s);_fo.updateMatrix();T.im.setMatrixAt(n,_fo.matrix);T.im.setColorAt(n++,_fc.setRGB(.88+q[4]*.24,.92+q[4]*.14,.9));if(n%1200===0)yield;}T.im.position.set(ox,0,oz);T.im.count=n;T.im.visible=n>0;T.im.instanceMatrix.needsUpdate=true;T.im.instanceColor.needsUpdate=true;}
+YUTICKS.push(()=>{const T=YUTEA,x=bodyX(),z=bodyZ();if(!T.im)return;if(T.job){const t=performance.now();do{if(T.job.next().done){T.job=null;break;}}while(performance.now()-t<1.8);return;}if(Math.hypot(x-T.x,z-T.z)<9)return;T.x=x;T.z=z;if([0,80,160].every(d=>yuTea0(x-d,z)+yuTea0(x+d,z)+yuTea0(x,z-d)+yuTea0(x,z+d)<=0)){T.im.visible=false;return;}T.job=yuTeaFill(x,z);});
 
 /* light coming down between the canes, in slants, by day and dry: a few dozen soft sheets either side of the lane */
 const YUSH={im:null,m:null};
@@ -229,9 +231,9 @@ YUTICKS.push(()=>{const S=YUSH;if(!S.im)return;const b=yuBamboo(bodyX(),bodyZ())
 /* ---- 9. every frame ---- */
 const YUT={n:null,t:0,vis:0,ok:null,okf:null,said:0};
 /* too steep to stand on: you stop at the edge instead of finding out (as ttSteady does) */
-function yuSteady(){const T=YUT;for(const who of['ok','okf']){const ft=who==='okf';if(ft!==P.foot||P.inside||ft&&TKV.on||!ft&&AB.bike>=0){T[who]=null;continue;}const x=ft?FT.x:P.pos.x,z=ft?FT.z:P.pos.z,y=ft?FT.y??P.pos.y:P.pos.y,r=roadAt(x,z,y);let ok=!!(r&&r.on)||yuTerr(x,z)!==null||z<-36500&&yvDeckY(x,z,y)!==null;
+function yuSteady(){const T=YUT;for(const who of['ok','okf']){const ft=who==='okf';if(ft!==P.foot||P.inside||ft&&TKV.on||!ft&&AB.bike>=0){T[who]=null;continue;}const x=ft?FT.x:P.pos.x,z=ft?FT.z:P.pos.z,y=ft?FT.y??P.pos.y:P.pos.y,r=roadAt(x,z,y);let ok=!!(r&&r.on)||yuTerr(x,z)!==null||ft&&(SWM.on||yuWater(x,z)!==null)/* you can swim wherever there's water */||z<-36500&&yvDeckY(x,z,y)!==null;
     if(!ok){const gx=(groundH(x+1.1,z)-groundH(x-1.1,z))/2.2,gz=(groundH(x,z+1.1)-groundH(x,z-1.1))/2.2;ok=Math.hypot(gx,gz)<(ft?1.9:1.45);}
-    const o=T[who];if(ok||!o||Math.hypot(o[0]-x,o[1]-z)>14){T[who]=ok?[x,z]:null;continue;}
+    const o=T[who];/* on foot only straight up is too steep. Down's up to you, and so's what's at the bottom */if(!ok&&ft&&o&&groundH(x,z)-groundH(o[0],o[1])<1.7*Math.hypot(o[0]-x,o[1]-z)+.01)ok=true;if(ok||!o||Math.hypot(o[0]-x,o[1]-z)>14){T[who]=ok?[x,z]:null;continue;}
     if(ft){FT.x=o[0];FT.z=o[1];}else{P.pos.x=o[0];P.pos.z=o[1];P.v*=.25;}
     if(performance.now()-T.said>9000){T.said=performance.now();const down=groundH(x,z)<groundH(o[0],o[1]);toast(down?'That\'s an edge':'Too steep',down?'The view is very good from here, though':'The goats go round by the path');}}}
 function yuNoise(){const ac=audio.ac,mk=(len,fill)=>{const N=Math.floor(ac.sampleRate*len),b=ac.createBuffer(1,N,ac.sampleRate);fill(b.getChannelData(0),N,ac.sampleRate);return b;},play=(buf,F)=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;s.loop=true;let q=s;for(const[t,f,Q]of F){const b=ac.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=Q||.7;q.connect(b);q=b;}g.gain.value=0;q.connect(g);g.connect(audio.sfxBus);s.start();return g;};

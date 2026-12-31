@@ -12,11 +12,11 @@ const floraMat=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0
    if(vLeaf>.5){vec3 V=normalize(cameraPosition-vWP);float nd=abs(dot(normalize(vNormal),normalize(vViewPosition)));
      float fz=smoothstep(170.,60.,d),s=(vn(vWP.xz*5.1)+vn(vWP.xy*5.3+9.)+vn(vWP.zy*4.9+3.))/3.,q=(vn(vWP.xz*14.3)+vn(vWP.xy*15.1)+vn(vWP.zy*13.7))/3.;s=clamp((s-.5)*1.9+.5,0.,1.);q=clamp((q-.5)*2.+.5,0.,1.);
      float hole=s*.62+q*.5;if(d<170.&&hole*fz>nd*1.25+.30)discard;
-     diffuseColor.rgb*=mix(1.,.42+.62*s+.55*q*q+.12,.35+.65*fz);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.22,1.12,.72),smoothstep(.55,.8,q)*fz*.6);}
+     /* light and dark a hand across, but only while you could tell: half a mile off it was a different leaf every frame, and the hills crawled with it */diffuseColor.rgb*=mix(1.,.42+.62*s+.55*q*q+.12,(.35+.65*fz)*smoothstep(330.,90.,d));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.22,1.12,.72),smoothstep(.55,.8,q)*fz*.6);}
    else if(vLeaf>.1){   /* dry stone */
      vec2 p=vec2(vWP.x+vWP.z*.83,vWP.y),a=fwidth(p);float row=floor(p.y/.17+vn(p*1.3)*1.2);p.x+=h21(vec2(row,2.))*3.;float w=.30+.22*h21(vec2(row,5.));vec2 c=vec2(floor(p.x/w),row);float f=smoothstep(.22,.04,max(a.x,a.y));
      vec2 e=vec2(abs(fract(p.x/w)-.5),abs(fract(vWP.y/.17+vn(vec2(vWP.x+vWP.z*.83,vWP.y)*1.3)*1.2)-.5));diffuseColor.rgb*=1.+f*((h21(c)-.5)*.5-.55*smoothstep(.40,.5,max(e.x,e.y)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.45,.30),smoothstep(.6,.85,vn(vWP.xz*2.+vWP.y))*.35);}
-   else diffuseColor.rgb*=.8+.4*vn(vec2(vWP.y*1.2,(vWP.x+vWP.z)*9.));}`});
+   else diffuseColor.rgb*=mix(1.,.8+.4*vn(vec2(vWP.y*1.2,(vWP.x+vWP.z)*9.)),smoothstep(330.,90.,d));}`});
 floraMat.userData.leaf=true;
 
 const _ico=[0,1,2].map(d=>new THREE.IcosahedronGeometry(1,d));

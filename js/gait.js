@@ -134,7 +134,7 @@ function courierWalk(c,ph,amp,wave){if(c.sit){c.gF=null;courierSit(c);return;}if
         const fl=Math.max(lerp(f.ly||0,ly,smooth(.1,.5,u)),u>.35?ly*smooth(.35,.55,u):-9)+gtUp(r)+.034*Math.sin(Math.PI*u);ay=Math.max(ay,fl);
         /* going up steps: over each of them, not through */if(lock&&!c.flat&&(c.gr>.25||ly-(f.ly||0)>.10)){const w=(q)=>{const a=ax-Math.sin(f.yw)*q,b=az-Math.cos(f.yw)*q;return gtFloor(c,G.x+(a*cs+b*sn)*sc,G.z+(b*cs-a*sn)*sc,ground+.35);},h=(Math.max(w(.17),w(0))-ground)/sc;f.ck=f.ck===undefined?f.ly||0:f.ck+(h-f.ck)*Math.min(1,dt*32);if(h<.95)ay=Math.max(ay,f.ck+gtUp(r)+.01);}
         /* running, a leg never quite straightens: it comes down with some give in it */if(R>0){const X=ax-H.x,Y=ay-H.y,Z=az-H.z,l=Math.hypot(X,Y,Z),m=lerp(.8923,.880,R);if(l>m){const q=m/l;ax=H.x+X*q;ay=H.y+Y*q;az=H.z+Z*q;}}
-        f.ax=ax;f.ay=ay;f.az=az;f.r=r;f.fly=true;}
+        /* and not up by your ears: on the way down the ground it left is a good way above where you are now */ay=Math.min(ay,H.y-lerp(.40,.30,R));f.ax=ax;f.ay=ay;f.az=az;f.r=r;f.fly=true;}
       else{/* a small step to where it ought to be */const u=clamp(f.st,0,1);if(f.lift){f.lift=false;f.sx=f.ax;f.sy=f.ay;f.sz=f.az;f.sr0=f.r;f.yl=f.yw;f.hi=Math.min(.09,.03+.12*Math.hypot(f.ax-s*.1,f.az)+.03*Math.abs(f.yw+s*.19));}
         const e=smooth(0,1,u);f.yw=lerp(f.yl,-s*.19,e);f.ax=lerp(f.sx,s*.100,e);f.az=lerp(f.sz,0,e);f.r=lerp(f.sr0,0,e)-.20*Math.sin(Math.PI*u);f.ay=Math.max(lerp(f.sy,GB_S,e)+f.hi*Math.sin(Math.PI*u),gtUp(f.r));}}
     c.an[i].set(f.ax,f.ay,f.az);const on=f.dn?1:0;f.rs=fresh?on:(f.rs||0)+(on-(f.rs||0))*Math.min(1,dt*18);c.boot[i].rotation.set(f.r+f.sl*f.rs,f.yw,f.sr*f.rs,'YXZ');

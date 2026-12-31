@@ -31,11 +31,32 @@ function addRoof(x,z,hw,hd,rot){const c={x,z,hw,hd,co:Math.cos(rot),si:Math.sin(
 let boatCover=null;      /* ferry.js: under cover aboard a boat? */
 function underRoof(x,z){if(boatCover&&boatCover(x,z))return true;const l=RG.get(Math.floor(x/CGS)+','+Math.floor(z/CGS));if(!l)return false;
   for(const c of l){const dx=x-c.x,dz=z-c.z,lx=dx*c.co-dz*c.si,lz=dx*c.si+dz*c.co;if(Math.abs(lx)<=c.hw&&Math.abs(lz)<=c.hd)return true;}return false;}
+/* could you clear it? Most of what's solid only knows where it is and not how tall it looks, so the first time you jump at something, what's drawn there is measured: something below
+   your chest and nothing above it. If there's nothing to see at all it's there to stop you, and does. The answer's kept (c.low). nj: never, whatever it looks like */
+const _hoB=new THREE.Box3(),_hoC=new THREE.Box3(),_hoQ=new THREE.Box3(),_hoT=new THREE.Triangle(),_hoI=new THREE.Matrix4(),_hoN=new THREE.Matrix4(),_hoS=new THREE.Sphere();
+let inHop=false;/* you're off the ground, on foot: js/main.js says so */
+function hopOver(c,x,z,y,R){if(c.low!==undefined)return c.low;if(c.nj||R>.6||P.inside||AB.foot>=0)return false;y=y===undefined?surfaceH(x,z,P.pos.y):y-FT.hop;/* where your feet took off from */
+  const dx=x-c.x,dz=z-c.z;let px,pz;if(c.t===0){const d=Math.hypot(dx,dz)||1;if(d>c.r+R)return false;const k=Math.min(d,c.r*.6)/d;px=c.x+dx*k;pz=c.z+dz*k;}
+  else{const lx=dx*c.co-dz*c.si,lz=dx*c.si+dz*c.co,qx=clamp(lx,-c.hw,c.hw),qz=clamp(lz,-c.hd,c.hd);if(Math.hypot(lx-qx,lz-qz)>=R)return false;px=c.x+qx*c.co+qz*c.si;pz=c.z-qx*c.si+qz*c.co;}
+  if(typeof DMP!=='undefined'&&DMP.bars&&DMP.bars.some(b=>b.c===c))return c.low=false;
+  const w=.42;_hoB.min.set(px-w,y+.28,pz-w);_hoB.max.set(px+w,y+1.22,pz+w);_hoC.min.set(px-w,y+1.26,pz-w);_hoC.max.set(px+w,y+2.9,pz+w);let lo=false,hi=false;
+  const mesh=(o,M)=>{const g=o.geometry,A=g.attributes.position;if(!A||A.isInterleavedBufferAttribute)return;if(!g.boundingSphere)g.computeBoundingSphere();_hoS.copy(g.boundingSphere).applyMatrix4(M);if(Math.hypot(_hoS.center.x-px,_hoS.center.y-y-1.5,_hoS.center.z-pz)>_hoS.radius+2)return;
+    _hoI.copy(M).invert();const I=g.index,e=Math.min(I?I.count:A.count,g.drawRange.count);_hoQ.copy(_hoB).union(_hoC).applyMatrix4(_hoI);const a=_hoQ.min,b=_hoQ.max,P_=A.array,s=A.itemSize;
+    for(let i=0;i+2<e&&!hi;i+=3){const u=(I?I.array[i]:i)*s,v=(I?I.array[i+1]:i+1)*s,t=(I?I.array[i+2]:i+2)*s;
+      if(P_[u]<a.x&&P_[v]<a.x&&P_[t]<a.x||P_[u]>b.x&&P_[v]>b.x&&P_[t]>b.x||P_[u+2]<a.z&&P_[v+2]<a.z&&P_[t+2]<a.z||P_[u+2]>b.z&&P_[v+2]>b.z&&P_[t+2]>b.z||P_[u+1]<a.y&&P_[v+1]<a.y&&P_[t+1]<a.y||P_[u+1]>b.y&&P_[v+1]>b.y&&P_[t+1]>b.y)continue;
+      _hoT.a.set(P_[u],P_[u+1],P_[u+2]).applyMatrix4(M);_hoT.b.set(P_[v],P_[v+1],P_[v+2]).applyMatrix4(M);_hoT.c.set(P_[t],P_[t+1],P_[t+2]).applyMatrix4(M);if(!lo&&_hoB.intersectsTriangle(_hoT))lo=true;if(_hoC.intersectsTriangle(_hoT))hi=true;}},
+   walk=o=>{if(hi||!o.visible||o===rig||o===bike||o._tw||o.userData.nohop||typeof MYSELF!=='undefined'&&MYSELF&&o===MYSELF.walk.g||[...COOP.mates.values()].some(m=>m.walk.g===o||m.g===o))return;
+    if(o.isMesh&&o.geometry&&!o.isSkinnedMesh){const m=Array.isArray(o.material)?o.material[0]:o.material;if(m&&m!==terrainMat&&m.visible!==false&&!(m.transparent&&m.opacity<.2)&&m.blending!==THREE.AdditiveBlending&&!/grass|water|pool/.test(m.customProgramCacheKey?String(m.customProgramCacheKey()).slice(0,40):'')){
+      if(o.isInstancedMesh){if(o.material!==floraMat&&!o.geometry.folk&&o.count<6000){const Q=o._vw&&o._vw.lent?o._vw.A:o.instanceMatrix,W=o.matrixWorld.elements;if(!W[1]&&!W[9])for(let i=0;i<o.count&&!hi;i++){const q=i*16;if(Math.hypot(Q.array[q+12]*W[0]+Q.array[q+14]*W[8]+W[12]-px,Q.array[q+12]*W[2]+Q.array[q+14]*W[10]+W[14]-pz)>14)continue;_hoN.fromArray(Q.array,q).premultiply(o.matrixWorld);mesh(o,_hoN);}}}
+      else mesh(o,o.matrixWorld);}}
+    for(const k of o.children)walk(k);};
+  for(const o of scene.children){if(hi)break;if(o.isGroup&&(o.position.x||o.position.z)&&Math.hypot(o.position.x-px,o.position.z-pz)>1200)continue;walk(o);}
+  if(!lo&&!hi)return false;return c.low=lo&&!hi;}
 function collideWorld(x,z,R,y){
   let hit=null;const seen=new Set();
   for(let a=Math.floor((x-R)/CGS);a<=Math.floor((x+R)/CGS);a++)for(let b=Math.floor((z-R)/CGS);b<=Math.floor((z+R)/CGS);b++){
     const l=CG.get(a+','+b);if(!l)continue;
-    for(const c of l){if(seen.has(c))continue;seen.add(c);if(y!==undefined&&c.y0!==undefined&&(y<c.y0||y>c.y1))continue;if(c.jmp&&FT.hop>.25&&P.foot)continue;/* a rail low enough to jump */
+    for(const c of l){if(seen.has(c))continue;seen.add(c);if(y!==undefined&&c.y0!==undefined&&(y<c.y0||y>c.y1))continue;if(inHop&&(c.jmp||hopOver(c,x,z,y,R)))continue;/* low enough to jump */
       if(c.t===0){const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);if(d<c.r+R&&d>1e-6){const nx=dx/d,nz=dz/d;x=c.x+nx*(c.r+R);z=c.z+nz*(c.r+R);hit={nx,nz};}continue;}
       const dx=x-c.x,dz=z-c.z;let lx=dx*c.co-dz*c.si,lz=dx*c.si+dz*c.co;
       const qx=clamp(lx,-c.hw,c.hw),qz=clamp(lz,-c.hd,c.hd);let ex=lx-qx,ez=lz-qz,d=Math.hypot(ex,ez);

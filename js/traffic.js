@@ -52,6 +52,7 @@ function pickExit(v,e,dir){
     if(e.r.cls==='motorway'&&o.e.r.cls==='motorway')w*=6;
     if(dot<-.6)w*=.1;
     if(v.truck&&(o.e.r.cls==='street'||o.e.r.cls==='lane'))w*=o.e.r.cls==='lane'?.02:v.halfLen>7?.04:.15;
+    if(v.truck&&o.e.r.name==='Y5')w*=1e-4;
     if(v.rural&&o.e.r.cls==='motorway')w*=.02;
     /* a corner too tight for a long one: another way, if there is one */
     if(v.truck&&dot<.7&&hz*ox-hx*oz>.3&&!on){const s=v.halfLen>7?1.5:.9,L=(LANES[o.e.r.cls]||[2.5])[0],A=(LANES[e.r.cls]||[2.5])[0];if(roomIn(v,e.r.half-A+s,o.e.r.half-L+s,Math.min(2.1,Math.acos(clamp(dot,-1,1))),1)<(v.halfLen>7?9:7.5))w*=.06;else if(opts.length>1&&cutsIn(v,e,dir,o)>1)w*=.004;}
@@ -131,10 +132,12 @@ function wheelsOf(v){if(v.wA===v.axles&&v.wN===v.halfLen)return;v.wA=v.axles;v.w
 /* the boxes a vehicle takes up: one, or a cab and its trailer. {x,z,fx,fz,hl,hw} */
 function boxesOf(v){const m=v.mesh.position,B=v.bx||(v.bx=[{},{}]),fx=-Math.sin(v.yaw),fz=-Math.cos(v.yaw),a=B[0];a.fx=fx;a.fz=fz;a.hw=v.halfWid;if(!v.trailer){a.x=m.x;a.z=m.z;a.hl=v.halfLen;v.bn=1;return B;}
   const y=v.yaw+v.trailer.rotation.y,tx=-Math.sin(y),tz=-Math.cos(y),b=B[1];a.x=m.x+fx*5.2;a.z=m.z+fz*5.2;a.hl=2.4;b.fx=tx;b.fz=tz;b.x=m.x+fx*3.3-tx*5.45;b.z=m.z+fz*3.3-tz*5.45;b.hl=6.75;b.hw=v.halfWid;v.bn=2;return B;}
+/* the Hidden Peaks: a national park, and no lorries */
+const inPark=(x,z)=>z<-34200&&x>62000&&x<71000&&(z<-36000||x>66600&&x<67900);
 function spawnOne(v,minD,px,pz){
   for(let t=0;t<30;t++){if(!nearEdges.length)return false;const ne=nearEdges[Math.floor(rnd()*nearEdges.length)],e=ne.e;
     if(rnd()>SPAWN_W[e.r.cls]||e.r.home&&e.r.nv)continue;if(v.rural&&!(e.r.cls==='lane'||e.r.cls==='b')||v.truck&&(e.r.cls==='lane'||v.halfLen>7&&e.r.cls==='street'))continue;
-    const s=lerp(ne.sa,ne.sb,rnd()),m=roadPointAt(e.r,s),d=Math.hypot(m.x-px,m.z-pz);if(d<minD||d>T_NEAR)continue;
+    const s=lerp(ne.sa,ne.sb,rnd()),m=roadPointAt(e.r,s),d=Math.hypot(m.x-px,m.z-pz);if(d<minD||d>T_NEAR||v.truck&&inPark(m.x,m.z))continue;
     if(mateNear(m.x,m.z,minD))continue;   /* nothing pops up in front of your mate either */
     let dir=e.fwd&&e.bwd?(rnd()<.5?1:-1):e.fwd?1:-1;
     let clash=false;for(const o of traffic)if(o.on&&Math.hypot(o.mesh.position.x-m.x,o.mesh.position.z-m.z)<30){clash=true;break;}if(clash)continue;

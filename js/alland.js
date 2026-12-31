@@ -252,7 +252,7 @@ function alNoises(){const ac=audio.ac,N=ac.sampleRate*4,b=ac.createBuffer(1,N,ac
 /* too steep to stand on: you stop at the edge instead of finding out (as in ttland.js) */
 function alSteady(dt){const T=ALA;for(const who of['ok','okf']){const ft=who==='okf';if(ft!==P.foot||P.inside){T[who]=null;continue;}const x=ft?FT.x:P.pos.x,z=ft?FT.z:P.pos.z,y=ft?FT.y??P.pos.y:P.pos.y,r=roadAt(x,z,y);let ok=!!(r&&r.on);
     if(!ok){const gx=(groundH(x+1.1,z)-groundH(x-1.1,z))/2.2,gz=(groundH(x,z+1.1)-groundH(x,z-1.1))/2.2;ok=Math.hypot(gx,gz)<(ft?1.7:1.2);}
-    const o=T[who];if(ok||!o||Math.hypot(o[0]-x,o[1]-z)>14){T[who]=ok?[x,z]:null;continue;}if(ft){FT.x=o[0];FT.z=o[1];}else{P.pos.x=o[0];P.pos.z=o[1];P.v*=.25;}
+    const o=T[who];/* on foot only straight up is too steep. Down's up to you, and so's what's at the bottom */if(!ok&&ft&&o&&groundH(x,z)-groundH(o[0],o[1])<1.7*Math.hypot(o[0]-x,o[1]-z)+.01)ok=true;if(ok||!o||Math.hypot(o[0]-x,o[1]-z)>14){T[who]=ok?[x,z]:null;continue;}if(ft){FT.x=o[0];FT.z=o[1];}else{P.pos.x=o[0];P.pos.z=o[1];P.v*=.25;}
     if(performance.now()-T.said>9000){T.said=performance.now();toast(groundH(x,z)<groundH(o[0],o[1])?'That\'s an edge':'Too steep','The goats are watching, and they\'re not impressed either way');}}}
 DMRD.near.push(()=>{const x=FT.x,z=FT.z;if(x<ALB.x0||z>ALB.z1)return null;for(const s of ALSPOT)if(Math.abs(x-s.x)<9&&Math.abs(z-s.z)<9&&Math.hypot(x-s.x,z-s.z)<s.r&&(!s.on||s.on()))return[typeof s.p==='function'?s.p():s.p,s.f];return null;});
 function updateAltanuur(dt,live){const x=bodyX(),z=bodyZ(),T=ALA;if(x<22000||z>-13000){if(T.n&&T.on){T.on=false;for(const k in T.n)T.n[k].gain.setTargetAtTime(0,audio.ac.currentTime,.4);}return;}for(const f of ALTICKS)f(dt,live);

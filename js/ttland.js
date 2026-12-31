@@ -205,7 +205,7 @@ function ttNoiseLoops(){const ac=audio.ac,mk=(len,fill)=>{const N=Math.floor(ac.
 /* too steep to stand on: you stop at the edge instead of finding out */
 function ttSteady(dt){const T=TTA;for(const who of['ok','okf']){const ft=who==='okf';if(ft!==P.foot||P.inside||ft&&TKV.on||!ft&&AB.bike>=0){T[who]=null;continue;}const x=ft?FT.x:P.pos.x,z=ft?FT.z:P.pos.z,y=ft?FT.y??P.pos.y:P.pos.y,r=roadAt(x,z,y);let ok=!!(r&&r.on);
     if(!ok){const gx=(groundH(x+1.1,z)-groundH(x-1.1,z))/2.2,gz=(groundH(x,z+1.1)-groundH(x,z-1.1))/2.2;ok=Math.hypot(gx,gz)<(ft?1.9:1.45);}
-    const o=T[who];if(ok||!o||Math.hypot(o[0]-x,o[1]-z)>14){if(ok)T[who]=[x,z];else T[who]=null;continue;}
+    const o=T[who];/* on foot only straight up is too steep. Down's up to you, and so's what's at the bottom */if(!ok&&ft&&o&&groundH(x,z)-groundH(o[0],o[1])<1.7*Math.hypot(o[0]-x,o[1]-z)+.01)ok=true;if(ok||!o||Math.hypot(o[0]-x,o[1]-z)>14){if(ok)T[who]=[x,z];else T[who]=null;continue;}
     if(ft){FT.x=o[0];FT.z=o[1];}else{P.pos.x=o[0];P.pos.z=o[1];P.v*=.25;}
     if(performance.now()-T.said>9000){T.said=performance.now();const down=groundH(x,z)<groundH(o[0],o[1]);toast(down?'That\'s an edge':'Too steep',down?'You both look at it for a moment. No':'Even goats go round');}}}
 const TTDROP={im:null,L:[],t:0};

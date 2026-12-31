@@ -14,6 +14,7 @@ Michael and Rose find these in the first five minutes. Find them first. Look at 
 - E at everything: sit, lie, wash, cook. You face the sensible way, and the camera isn't inside your head or the furniture. What makes no sense there isn't offered (a laptop in a bath).
 
 - For homes and hotels, first run `THREE_JS=/path/to/three.min.js node tools/check/rooms.cjs yunhai` (a minute or so, no browser). It walks every room and says what stands in a doorway or a window, which walls stop short of the roof or end in the air, what roof comes down into a room, what plants grow into one, and whose seats strangers may use. Then look anyway: it can't see.
+- Then `node tools/check/seethrough.cjs yunhai` (same way): pots, lamps and ladles with no bottom, and surfaces you can see through from behind. A coat, a lampshade and a lantern are open at both ends in life too, and that's fine.
 
 ## Any building from outside
 - All the way round, near and far, and from below looking up under the eaves. Walls reach the roof. No tree, grass or rock through a wall, a roof or a floor, in the garage as well.

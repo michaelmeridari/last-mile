@@ -75,13 +75,24 @@ yuLater(function*(){const V=YVV_,G=(u,v,r,verb,use)=>V.go.push({u,v,r,verb,use,h
    One rope each side and a board, off a beam as high as a house. Sit on it and hold W to go higher; let go and it comes down by itself. th: how far out it is, w: how fast it's going */
 const YVSWG={g:null,th:.05,w:0,L:7.87,u:-68,v:74,seat:null,on:false,was:0};
 yuLater(()=>{const S=YVSWG,V=YVV_,b=new GB(true),g=S.g=new THREE.Group();b.fd=[0,0,0,0];for(const s of[-.38,.38]){b.tube([s*2.6,0,0],[s,-S.L,0],.022,.022,5,0xc8a868);b.tube([s,-S.L-.02,0],[s,-S.L+.12,0],.034,.03,6,0x8a6a3a);}YUK.box(b,-.46,-S.L-.05,-.17,.46,-S.L+.015,.17,0x96643f,12,.3,true);
-  const m=new THREE.Mesh(b.build(),yuMat);m.castShadow=GFX.q>=2;g.add(m);g.position.set(V.x+S.u,V.y+8.45,V.z+S.v);g.visible=false;scene.add(g);S.seat={x:V.x+S.u,y:V.y+8.45-S.L-.46,z:V.z+S.v,yaw:0,open:true};SEATS.push(S.seat);});
-YUTICKS.push((dt,live)=>{const S=YVSWG,g=S.g;if(!g)return;const d=Math.hypot(bodyX()-g.position.x,bodyZ()-g.position.z);g.visible=d<700;if(d>260){S.on=false;return;}
+  const m=new THREE.Mesh(b.build(),yuMat);m.castShadow=GFX.q>=2;g.add(m);g.position.set(V.x+S.u,V.y+8.45,V.z+S.v);g.visible=false;scene.add(g);S.seat={x:V.x+S.u,y:V.y+8.45-S.L-.46,z:V.z+S.v,yaw:0,open:true,mine:true};SEATS.push(S.seat);});
+/* who's on it, this frame: they lean with the ropes and hold on to them. Yours, a mate's, and the ones in mirrors and photographs, known by where they are */
+const YVSWP=new Map(),_ysP=new THREE.Vector3(),_ysA=new THREE.Vector3();
+function yvSwOn(c){const S=YVSWG,p=c.g.position;return!!S.g&&S.g.visible&&Math.abs(p.x-S.seat.x)<.35&&Math.abs(p.z-S.z)<1.3&&Math.abs(p.y-S.y)<1.3;}
+function yvSwPut(c){const S=YVSWG,s=Math.sin(S.th),k=Math.cos(S.th);c.g.position.set(S.seat.x,S.y+.485-.475*k,S.z-.475*s);c.g.rotation.x=S.th;}
+{const f=courierSit;courierSit=function(c){f(c);if(!yvSwOn(c))return;for(const i of[0,1]){const s=i?1:-1;dmrdHold(c,i,_ysP.set(s*.428,1.095,0),_ysA.set(s*.077,.997,0));}yvSwPut(c);YVSWP.set(c,2);};}
+YUTICKS.push((dt,live)=>{const S=YVSWG,g=S.g;if(!g)return;for(const[c,n]of YVSWP)if(n<=0){YVSWP.delete(c);c.g.rotation.x=0;dmrdLetGo(c);}else YVSWP.set(c,n-1);
+  const d=Math.hypot(bodyX()-g.position.x,bodyZ()-g.position.z);g.visible=d<700;if(d>260){S.on=false;return;}
   const q=CINE.sit,me=!!q&&q.chair&&(q.swing||Math.hypot(q.x-S.seat.x,q.z-S.seat.z)<.3&&Math.abs(q.y-S.seat.y)<.6);if(me&&!q.swing){q.swing=true;S.on=true;if(!told('yvswing'))toast('The big swing','Hold '+keyText('W')+' to go higher. '+keyText('E')+' to get off, and it\'s kinder to wait');}if(!me)S.on=false;
-  const go=me&&live&&(keys['w']||keys['arrowup']),n=Math.max(1,Math.ceil(dt/.02)),h=dt/n;for(let i=0;i<n;i++){let a=-9.8/S.L*Math.sin(S.th)-S.w*(me?go?.02:.10:.35);if(me&&Math.abs(S.th)<1.12)a+=(S.w>=0?1:-1)*(go?.42:Math.abs(S.th)<.16?.05:0);else if(!me)a+=.012*Math.sin(clockS()*.9);S.w+=a*h;S.th+=S.w*h;}
-  /* th more than 0: out in front of you, which is north */const s=Math.sin(S.th),c=Math.cos(S.th),y=g.position.y-c*S.L-.46,z=g.position.z-s*S.L;g.rotation.x=S.th;S.seat.y=y;S.seat.z=z;
+  let mt=null;if(!me)for(const m of COOP.mates.values())if(m.s.foot&&m.s.sit&&Math.abs(m.fx-S.seat.x)<.4&&Math.abs(m.fz-g.position.z)<S.L&&Math.abs(m.fy-(S.y??m.fy))<2.5)mt=m;
+  if(mt){/* a mate's on it: it's where they are */const th=Math.asin(clamp((g.position.z-mt.fz)/S.L,-.9,.9));if(dt>0)S.w=lerp(S.w,(th-S.th)/dt,.3);S.th=th;}
+  /* as high as it'll go is about fifty degrees: what you put in gets less as it gets there. It used to go right over the top */
+  else{const go=me&&live&&(keys['w']||keys['arrowup']),G=9.8/S.L,top=G*(1-Math.cos(.90)),n=Math.max(1,Math.ceil(dt/.02)),h=dt/n;for(let i=0;i<n;i++){const e=.5*S.w*S.w+G*(1-Math.cos(S.th));let a=-G*Math.sin(S.th)-S.w*(me?go?.02:.10:.35);if(me)a+=(S.w>=0?1:-1)*(go?.42*clamp(2.5*(1-e/top),0,1):Math.abs(S.th)<.16&&e<.1*top?.05:0);else a+=.012*Math.sin(clockS()*.9);S.w+=a*h;if(e>top*1.02)S.w*=.98;S.th=clamp(S.th+S.w*h,-1,1);}}
+  /* th more than 0: out in front of you, which is north */const s=Math.sin(S.th),c=Math.cos(S.th),y=S.y=g.position.y-c*S.L-.46,z=S.z=g.position.z-s*S.L;g.rotation.x=S.th;S.seat.y=mt?-9999:y;S.seat.z=z;
+  for(const w of YVSWP.keys())if(YVSWP.get(w)>0)yvSwPut(w);
   if(me){q.y=y;q.z=z;q.x=S.seat.x;FT.x=q.x;FT.z=z;FT.y=y;const k=Math.sign(S.w);if(k!==S.was){S.was=k;const v=Math.min(1,Math.abs(S.th));if(v>.12)sfx('step-wood',.06+.10*v);}
-    /* they were moved after your eyes were put in their place: js/sit.js does that once a frame, from q */}});
+    /* over your shoulder, and no further: you're holding on with both hands */const t=Math.atan2(Math.sin(FT.yaw-q.yaw),Math.cos(FT.yaw-q.yaw));if(Math.abs(t)>1.45)FT.yaw=q.yaw+clamp(t,-1.45,1.45);
+    /* your eyes were put in their place before it moved: they go with it, and with the lean */if(!CAM.self){rig.rotation.y=FT.yaw;rig.position.set(q.x,y+.475+.695*c+.10*s,z+.695*s-.10*c);}}});
 {const f=sitUp;sitUp=function(){const s=CINE.sit;f();if(s&&s.swing){FT.y=undefined;FT.stair=FT.lx=FT.lz=undefined;}};}
 
 /* ---- the kites: each on a string with a belly in it, to somebody's hand ---- */

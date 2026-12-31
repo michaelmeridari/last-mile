@@ -74,7 +74,7 @@ function*yvSheet(x0,x1,z0,z1,S,y,deep,white,lake){const nx=Math.round((x1-x0)/S)
   const m=new THREE.Mesh(yvWaterGeo(pos,aw,idx),YVWM);m.position.set(cx,0,cz);m.renderOrder=1;return m;}
 yuLater(function*(){const L=YVL_,F=YVF_;
   const lake=yield*yvSheet(L.x-600,L.x+600,L.z-640,L.z+600,20,L.y,(x,z)=>{if(z<F.z+.5)return z>F.z-19&&Math.abs(x-F.x)<F.hw+12?1:-1;yuRaw(x,z);return YUF.lake>0?Math.min(9,.08+.12*YUF.lake):YUF.lake*.12;},(x,z)=>Math.abs(x-F.x)<F.hw+16?.95*smooth(52,4,z-F.z):0,true);yuStat(lake,L.x,L.z,6500);
-  yield;yuStat(yield*yvSheet(F.x-150,F.x+150,F.z-150,F.z,10,F.y,(x,z)=>F.y-yuRaw(x,z),(x,z)=>.5*smooth(-26,0,z-F.z),false),F.x,F.z-70,1800);
+  yield;yuStat(yield*yvSheet(F.x-190,F.x+190,F.z-230,F.z,10,F.y,(x,z)=>F.y-yuRaw(x,z),(x,z)=>.5*smooth(-26,0,z-F.z),false),F.x,F.z-70,1800);
   /* the becks */
   for(const P of YVS_){yield;const c=P[P.length>>1],pos=[],aw=[],idx=[];P.forEach((p,i)=>{const sl=i?Math.max(0,(P[i-1].y-p.y)/12):0;for(let k=0;k<5;k++){const u=(k-2)/2;pos.push(p.x-p.tz*(p.hw+1.2)*u-c.x,p.y,p.z+p.tx*(p.hw+1.2)*u-c.z);aw.push(1.1*(1-u*u)+.02,smooth(.03,.16,sl)*.9,P===YVS_[1]?1:0);if(i&&k<4){const a=(i-1)*5+k,b=a+5;idx.push(a,b,a+1,b,b+1,a+1);}}});const m=new THREE.Mesh(yvWaterGeo(pos,aw,idx),YVWM);m.position.set(c.x,0,c.z);m.renderOrder=1;yuStat(m,c.x,c.z,2200);}
   /* the hot pools */

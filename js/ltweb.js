@@ -15,6 +15,10 @@
 /* a surprise: put a fifth thing on the end of the line, the localStorage name of whatever they've got to have done first ('' for the picture if it has none), and nobody hears of it till then */
 const ltTold=()=>LTNEWS.filter(n=>{try{return!n[4]||!!localStorage.getItem(n[4]);}catch(_){return false;}});
 const LTNEWS=[
+  ['31 December','Wire, tape and hope','Garages, cafés and services sell repair kits, thirty pounds each, and two fit in your panniers. Press E at the back of the bike to patch it up at the side of the road. It works on a mate\'s bike as well.'],
+  ['31 December','Over you go','You can jump over anything that looks low enough to jump over: fences, garden walls, railings. And nobody stops you at the edge of a slope any more. What\'s at the bottom is your own affair.'],
+  ['31 December','Second Steeping, second fitting','The planter\'s house in the tea has a bedroom wall, and a door in it. The coat no longer hangs in mid air, the ladle holds water, the chairs hold their backs up, and every bedroom in Yunhai has a radio by the bed.'],
+  ['31 December','Round the lake','The Lakeside Walk is one path now, all the way to the pool above the falls, and you can swim right up to the water coming down. Hold on to the ropes of the big swing. It only goes so high, and that\'s for the best.','','lm-ygone'],
   ['31 December','Open Roads','There\'s a song. It\'s Rose\'s, it\'s called Open Roads, and it\'s on when you open the app. Stay on the pause screen for ten seconds and it\'ll find you there as well. There\'s a slider for it under Sound.'],
   ['31 December','Mist, books and cushions','The mist in the Hidden Peaks melts into the hills now instead of being cut round them. Monks hold their books in their hands, and anybody on a cushion crosses their legs. You can run down the stairs in the pagoda without being sent back up for it.','','lm-ygone'],
   ['31 December','The app stays in','If the desktop app put you back in the launcher about half a minute after you set off: that was the map. Drawing the farmland and leaving the game had the same name, and it did both. They\'ve been introduced.'],
@@ -370,6 +374,7 @@ function ltBook(){if(_ltbk)return _ltbk;const C=(id,t,b)=>({id,t,b}),T=TIERS,km=
  C('keeping','Fuel, food and the road',[['Petrol',"Park by a pump, get off with {b}, stand by it and hold {f}. An empty tank costs about £90 to fill on the depot bike. The gauge is on the dash and on the phone."],
   ['How far it goes',"Ridden hard, between 15 and 25 km on the depot bike. Some bikes sip and some gulp: wheels.last has each one. Every town has petrol, except some of the smallest villages, and so do the services on the A8."],
   ['A jerrycan',"£55 full, from a garage, café or services. It holds 40% of a tank, you can carry two, and you pour it from the bike's own menu: {h} beside the bike. You can give one to a mate. A pump fills it again once the bike's full."],
+  ['A repair kit',"£30, from the same shelves as the jerrycans. Two fit in the panniers. {e} at the back of the bike opens them. Patching up takes a few seconds and mends about a third of what can go wrong, and it'll get a dead engine going. A mate's bike counts as well. Garages still do it properly."],
   ['Running out',"Ring Recovery with {r}. It's £40, and they leave you with half a tank."],
   ['Long roads',"Fill up before Altanuur and in every town on it, and take water into Tortanya. Phones, radios and pumps all give up a little west of Halumeca."],
   ['Food and water',"Anything you eat or drink warms you up. There's no hunger to look after. Have it at a café, or pack it: four sandwiches at £5 and four bottles at £2 fit in the tin. Get off, look at the back of the bike and press {e}."],

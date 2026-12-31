@@ -248,7 +248,7 @@ const dogG=(()=>{const b=new Body();b.s(0,3);pkBall(b,0,.405,-.155,.082,.110,.15
   b.s(4,3).loft([[.44,.022,.022,.27],[.56,.018,.02,.36],[.66,.01,.012,.40]],6,true);
   b.s(0,1).loft([[.535,.064,.072,-.283],[.560,.062,.074,-.300]],10);
   /* the lead, up to the owner's hand */
-  const A=[0,.55,-.235],B=[-.435,.88,.245],n=8;for(let i=0;i<n;i++){const p=t=>[lerp(A[0],B[0],t),lerp(A[1],B[1],t)-.22*Math.sin(t*3.14),lerp(A[2],B[2],t)],u=p(i/n),v=p((i+1)/n),k=b.k;for(const q of[u,v]){b.v(q[0],q[1],q[2],0,1,0);b.v(q[0],q[1]+.013,q[2],0,1,0);}b.i.push(k,k+2,k+1,k+1,k+2,k+3,k,k+1,k+2,k+1,k+3,k+2);}
+  const A=[0,.55,-.235],B=[-.435,.868,.215],n=8;for(let i=0;i<n;i++){const p=t=>[lerp(A[0],B[0],t),lerp(A[1],B[1],t)-.22*Math.sin(t*3.14),lerp(A[2],B[2],t)],u=p(i/n),v=p((i+1)/n),k=b.k;for(const q of[u,v]){b.v(q[0],q[1],q[2],0,1,0);b.v(q[0],q[1]+.013,q[2],0,1,0);}b.i.push(k,k+2,k+1,k+1,k+2,k+3,k,k+1,k+2,k+1,k+3,k+2);}
   return b.build();})();
 const TOPS=[0x27415f,0x7a2e2b,0x3a5a45,0xc9b48a,0x2a2b30,0x8a8f96,0xb96a34,0x5a3c66,0xd6cfc0,0x3f7686,0x9a3f55,0xd0a236,0x55606b],LEGS=[0x232a3a,0x2f3e57,0x1d1d20,0x6b5b45,0x4a4d52,0x39404a,0x7d6f58],HAIRS=[0x1b1512,0x33231a,0x5a3a22,0x8a5a2c,0xb98d4f,0x8e8a86,0xc9c4bd,0x6e2f1c],DOGS=[0x5a3a22,0x1d1a18,0xb98a52,0xd9cdb8,0x7a6a58];
 const _pc=new THREE.Color();
@@ -276,7 +276,7 @@ const _pm4=new THREE.Matrix4(),_pq=new THREE.Quaternion(),_pv=new THREE.Vector3(
 /* half of whoever would be looking at a phone has a book instead, and always the same half */
 const bookish=p=>p.bk===undefined?(p.bk=Math.random()<.5):p.bk;
 /* how far to the side the dog goes, so the end of its lead is in its owner's hand however wide they are (the arm: pose .3 in PPL_VERT) */
-function leadOff(w){const f=w.fk;if(!f||!f.var||!f.body)return .62;const b=f.var[3]||1,B=f.body,SX=(B[1]-Math.floor(B[1])-.5)*.044,s=w.size*((w.va&&w.va.s)||1);return .435+(.206*b+SX-.012+.49*(.03+B[0]*.13+Math.max(0,B[2])*.035))*s;}
+function leadOff(w){const f=w.fk;if(!f||!f.var||!f.body)return .62;const b=f.var[3]||1,B=f.body,SX=(B[1]-Math.floor(B[1])-.5)*.044,s=w.size*((w.va&&w.va.s)||1);return .435+(.206*b+SX-.028+.49*(.03+B[0]*.13+Math.max(0,B[2])*.035))*s;}
 function putPerson(m,i,p,x,y,z,yaw,stride,pose){if(!m)return;if((pose===1||pose===11)&&bookish(p))pose-=.3;_pm4.compose(_pv.set(x,y,z),_pq.setFromAxisAngle(_pY,yaw),_ps.setScalar(p.size*(p.kind?(p.va||(p.va=variety(p))).s:1)));m.setMatrixAt(i,_pm4);const a=m.geometry.attributes,W_=m.who||(m.who=[]),q=W_[i]||(W_[i]={});
   /* their shape and colours only go over when it's somebody new in this place, or they've changed */
   if(m.folk)m.folk.rev++;if(q.p!==p||q.t!==p.top||q.l!==p.leg||q.h!==p.hair||q.v!==p.va){q.p=p;q.t=p.top;q.l=p.leg;q.h=p.hair;q.v=p.va;if(m.folk)folkDress(q,p,m.folk.kind);if(p.kind)a.iVar.setXYZW(i,p.va.x,p.va.y,p.va.z,p.va.w);
@@ -388,7 +388,7 @@ const monkWear=r=>{const c=[0x8a5426,0x9a4a22,0x74392a,0xa06a2c][Math.floor(r()*
 const seatHome=q=>{for(const h of HOMES){const s=DMHOUSE[h.b];if(!s||Math.abs(s.x-q.x)>40||Math.abs(s.z-q.z)>40)continue;const dx=q.x-s.x,dz=q.z-s.z;if(Math.abs(dx*s.rx+dz*s.rz)<(s.hw||12)+3&&Math.abs(dx*s.ox+dz*s.oz)<(s.hd||12)+3)return true;}return false;};
 function findSitters(x,z){sitters=[];const tx=Math.floor(x/500),tz=Math.floor(z/500);
   for(let a=tx-1;a<=tx+1;a++)for(let b=tz-1;b<=tz+1;b++)for(const q of BENCHES.get(a+','+b)||[]){const r=mulberry(Math.floor(q.x*7+q.z*13));if(r()>.4)continue;for(const o of r()<.35?[-.45,.45]:[r()<.5?-.4:.35])sitters.push(look(r,{cold:landCold(x,z),x:q.x+Math.cos(q.rot)*o,z:q.z-Math.sin(q.rot)*o,y:q.y-.02,yaw:q.rot+Math.PI,pose:r()<.35?11:10.3,when:r()}));}
-  for(const q of SEATS){if(q.tk||Math.hypot(q.x-x,q.z-z)>700||seatHome(q))continue;const r=mulberry(Math.floor(q.x*11+q.z*5));if(q.mk){/* in the temple: monks mostly, and nobody with a phone */if(r()<.55)sitters.push(look(r,{...(r()<.8?monkWear(r):{}),x:q.x,y:q.y,z:q.z,yaw:q.yaw,pose:r()<.2?20.7:20.3,when:r()*.3}));continue;}if(r()<.5)sitters.push(look(r,{cold:landCold(x,z),x:q.x,y:q.y,z:q.z,yaw:q.yaw,pose:q.low<.42?20.3:r()<.25?11:10.3,when:r()}));}}
+  for(const q of SEATS){if(q.tk||q.mine||Math.hypot(q.x-x,q.z-z)>700||seatHome(q))continue;const r=mulberry(Math.floor(q.x*11+q.z*5));if(q.mk){/* in the temple: monks mostly, and nobody with a phone */if(r()<.55)sitters.push(look(r,{...(r()<.8?monkWear(r):{}),x:q.x,y:q.y,z:q.z,yaw:q.yaw,pose:r()<.2?20.7:20.3,when:r()*.3}));continue;}if(r()<.5)sitters.push(look(r,{cold:landCold(x,z),x:q.x,y:q.y,z:q.z,yaw:q.yaw,pose:q.low<.42?20.3:r()<.25?11:10.3,when:r()}));}}
 const HELLOS=['Lovely day for it.','Mind how you go on that thing!','Chippy closes at nine, you know.','You the courier? My parcel\'s late.','That\'s a smart orange bike.','Watch the tractors on the B roads.','They say the moor road ices over.','I\'d avoid J4 at teatime.','My cousin rides. Never delivers on time.','The cakes at the services are worth the trip.','Heard the harbour\'s busy today.','Nice weather, for Aldmoor.'];
 let nearW=null;
 function talk(){if(!P.foot||P.inside||!nearW)return false;const w=nearW;w.hi=2.6;if(AMB.sayT>0)return true;AMB.sayT=2.8;const p=whoIs(w);
@@ -430,7 +430,7 @@ function updatePeople(dt,live){
     const pose=w.hi>0?2:wet?1.3:w.gos?4.3:w.dog?.3:w.phone?1:0;putPerson(OUT[w.kind],n[w.kind]++,w,w.x,w.y+hop,w.z,w.yaw,w.amp,pose);
     _pm4.compose(_pv.set(w.x,w.y+.02,w.z),_pq.setFromAxisAngle(_pY,w.yaw),_ps.set(.95,1,1.15));blobs.setMatrixAt(ns++,_pm4);
     if(wet&&w.hi<=0){const c=Math.cos(w.yaw),s=Math.sin(w.yaw),ox=.160,oz=-.365;_pm4.compose(_pv.set(w.x+ox*c+oz*s,w.y+2.12*w.size,w.z-ox*s+oz*c),_pq.setFromAxisAngle(_pY,w.yaw),_ps.setScalar(1.08));umbs.setMatrixAt(nu,_pm4);umbs.setColorAt(nu,_pc.set(w.umb));nu++;}
-    if(w.dog&&nd<24){const c=Math.cos(w.yaw),s=Math.sin(w.yaw),ox=leadOff(w),oz=-.45;putPerson(dogs,nd++,{size:1,top:0xb02a2a,leg:0,hair:w.dogC,skin:0,phase:w.phase},w.x+ox*c+oz*s,w.y,w.z-ox*s+oz*c,w.yaw,w.amp,0);}
+    if(w.dog&&nd<24){const c=Math.cos(w.yaw),s=Math.sin(w.yaw),ox=leadOff(w),oz=-.45;putPerson(dogs,nd++,{size:1,top:0xb02a2a,leg:0,hair:w.dogC,skin:0,phase:w.phase},w.x+ox*c+oz*s,w.y+(w.size*((w.va&&w.va.s)||1)-1)*.6,w.z-ox*s+oz*c,w.yaw,w.amp,0);}
   });
   if(pplFill)pplFill=false;P.oiT=(P.oiT||0)-dt;
   const sk=Math.floor(x/250)+','+Math.floor(z/250);if(sk!==sitKey){sitKey=sk;findSitters(x,z);}

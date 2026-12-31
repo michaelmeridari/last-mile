@@ -3,7 +3,7 @@
    turn on a lane, a bench at the end of a path. Found with tools/check/paths.cjs. Like the rest areas it comes after every plot, throws no dice and only adds to PADS.
      RENDS   {name, x,z: near which of its ends, k:'prom' | 'turn' | 'bench', land, look: [x,z] what the bench looks at (left out: the way you were going)} */
 const RENDS=[{name:'Kestrel Promenade',x:23900,z:-4000,k:'prom'},{name:'Kestrel Promenade',x:26300,z:-3900,k:'prom'},{name:'Driftwood Lane',x:26140,z:1505,k:'turn'},
-  {name:'Lighthouse Lane',x:36047,z:-3046,k:'turn',land:'dalmalio'},{name:'Curtain Path',x:67220,z:-43300,k:'bench',land:'yunhai'},{name:'Keyhole Trail',x:45600,z:-28560,k:'bench',land:'altanuur',look:[45630,-28630]}];
+  {name:'Lighthouse Lane',x:36047,z:-3046,k:'turn',land:'dalmalio'},{name:'Lakeside Walk',x:67205,z:-43300,k:'bench',land:'yunhai',look:[67300,-43262]},{name:'Keyhole Trail',x:45600,z:-28560,k:'bench',land:'altanuur',look:[45630,-28630]}];
 for(const E of RENDS){let b=null;for(const r of ROADS)if(r.name===E.name)for(const e of[0,1]){const p=r.pts[e?r.n-1:0],d=Math.hypot(p.x-E.x,p.z-E.z);if(d<60&&(!b||d<b.d))b={r,e,p,d};}if(!b)continue;
   const s=b.e?1:-1;Object.assign(E,{ok:true,r:b.r,e:b.e,hx:b.p.tx*s,hz:b.p.tz*s,ex:b.p.x,ez:b.p.z,y:b.p.y,R:E.k==='prom'?7.5:5.6});const o=E.k==='prom'?5:E.k==='turn'?2.2:0;E.cx=E.ex+E.hx*o;E.cz=E.ez+E.hz*o;if(E.k==='prom'||E.k==='turn'&&!E.land)addPad(E.cx,E.cz,E.R+2,E.y-.04);}
 /* a round of road: its paint goes on from the road's own (prom), or runs in a ring (turn), and thins out at the edge */

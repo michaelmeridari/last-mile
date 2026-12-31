@@ -9,7 +9,7 @@ let _cough=0;const engineOk=()=>P.dmg<100&&_cough<=0;
 function bikeHurt(n){if(P.inside||P.foot&&n<10)return;const b=P.dmg;P.dmg=clamp(b+n*(.85+Math.random()*.3),0,100);
   if(b<35&&P.dmg>=35&&MSG.step===9){tell('dispatch',[told('smoke')?'Your bike\'s smoking again.':'Is that smoke coming off your bike? Knocks add up. A garage can sort it, and the longer you leave it the slower it\'ll go.'],garageAsk());}
   else if(b<65&&P.dmg>=65&&MSG.step===9)tell('dispatch',['That bike\'s in a bad way. It won\'t pull properly until somebody\'s had a look at it.'],garageAsk());
-  if(b<100&&P.dmg>=100)needHelp('Sounds like your engine\'s given up. £40 and we\'ll come out and get it going again. It\'ll still want a garage after.');}
+  if(b<100&&P.dmg>=100)needHelp('Sounds like your engine\'s given up. '+(SUP.r?'There\'s a repair kit in your panniers: H beside the bike. Or ':'')+'£40 and we\'ll come out and get it going again. It\'ll still want a garage after.');}
 const garages=()=>SHELLS.filter(s=>s.type==='garage');
 function nearestGarage(){let b=null,bd=1e12;for(const s of garages()){const d=Math.hypot(s.fx-P.pos.x,s.fz-P.pos.z)+(landOf(s.x,s.z)!==landOf(P.pos.x,P.pos.z)?3e4:0);if(d<bd){bd=d;b=s;}}return b;}
 const garageWay=s=>({name:s.name,type:'garage',x:s.fx,z:s.fz,y:s.y});
@@ -26,7 +26,7 @@ function garageMenu(){const sh=P.inside,far=Math.hypot(P.pos.x-sh.x,P.pos.z-sh.z
   else{const c=repairCost(),p=Math.round(c*.45/5)*5;L.push({label:'Full repair',sub:dmgWord()+'. We\'ll have it like new',price:'£'+c,off:P.cash<c,why:'You can\'t cover that. There\'s a bank in Aldbury',act:work(0,c,'Bike repaired')});
     if(d>40)L.push({label:'Patch it up',sub:'Enough to get you home. It\'ll still look a state',price:'£'+p,off:P.cash<p,why:'You can\'t cover that either',act:work(30,p,'Bike patched up')});
     if(d>=65&&P.cash<p)L.push({label:'Bodge it, on the slate',sub:'We\'ll get it running. You owe us',price:'£'+Math.round(p*1.3),act:work(60,Math.round(p*1.3),'Bodged repair, on the slate')});}
-  L.push(...ownFixRow(sh));L.push({label:'For the road',sub:'Jerrycans, sandwiches, water',price:'From £2',act:()=>supShop(garageMenu)});
+  L.push(...ownFixRow(sh));L.push({label:'For the road',sub:'Jerrycans, repair kits, sandwiches, water',price:'From £2',act:()=>supShop(garageMenu)});
   L.push({label:'Respray',sub:'Any colour you like, as long as we\'ve got it',price:'£60',off:P.cash<60,why:'Not enough cash',act:()=>openMenu('What colour?',nvPaints(BIKECOLS.map(([n,c],i)=>({label:n,sub:i===COOP.col?'That\'s what it is now':'',tag:' ',col:'#fff',off:i===COOP.col,act:()=>{P.cash-=60;ledger('Respray',-60);closeBoard();blackout(()=>{COOP.col=i;try{localStorage.setItem('lm-col',i);}catch(_){}paintOwnBike();note('Bank','£60 · Respray, '+n.toLowerCase());});}}))))});
   if(FLT.own.length>1)L.push({label:'Your bikes',sub:'Leave this one with us and take another',price:'Free',act:()=>myBikesMenu(garageMenu)});
   L.push({label:'Tune the bike',sub:'Acceleration, top speed, braking, handling, turning',price:'From £90',act:()=>tuneMenu()});
