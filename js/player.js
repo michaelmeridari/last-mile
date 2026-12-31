@@ -89,10 +89,10 @@ $('resume').onclick=()=>{setPause(false);tryLock();};
 function setPause(v){for(const k in keys)keys[k]=false;paused=v;$('pauseOv').hidden=!v;}
 
 /* ---------- volume settings (remembered in this browser) ---------- */
-const VOL={master:.9,radio:.8,sfx:.9,film:.85};
+const VOL={master:.9,radio:.8,sfx:.9,film:.85,music:.75};
 try{Object.assign(VOL,JSON.parse(localStorage.getItem('lm-vol')||'{}'));}catch(_){}
 function saveVol(){try{localStorage.setItem('lm-vol',JSON.stringify(VOL));}catch(_){}}
-for(const[k,id]of[['master','vMaster'],['radio','vRadio'],['sfx','vSfx'],['film','vFilm']]){
+for(const[k,id]of[['master','vMaster'],['radio','vRadio'],['sfx','vSfx'],['film','vFilm'],['music','vMusic']]){
   const el=$(id);el.value=Math.round(VOL[k]*100);$(id+'N').textContent=el.value;
   el.addEventListener('input',()=>{VOL[k]=el.value/100;$(id+'N').textContent=el.value;saveVol();});
 }

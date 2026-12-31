@@ -15,6 +15,8 @@
 /* a surprise: put a fifth thing on the end of the line, the localStorage name of whatever they've got to have done first ('' for the picture if it has none), and nobody hears of it till then */
 const ltTold=()=>LTNEWS.filter(n=>{try{return!n[4]||!!localStorage.getItem(n[4]);}catch(_){return false;}});
 const LTNEWS=[
+  ['31 December','Open Roads','There\'s a song. It\'s Rose\'s, it\'s called Open Roads, and it\'s on when you open the app. Stay on the pause screen for ten seconds and it\'ll find you there as well. There\'s a slider for it under Sound.'],
+  ['31 December','Mist, books and cushions','The mist in the Hidden Peaks melts into the hills now instead of being cut round them. Monks hold their books in their hands, and anybody on a cushion crosses their legs. You can run down the stairs in the pagoda without being sent back up for it.','','lm-ygone'],
   ['31 December','The app stays in','If the desktop app put you back in the launcher about half a minute after you set off: that was the map. Drawing the farmland and leaving the game had the same name, and it did both. They\'ve been introduced.'],
   ['31 December','Paths that go somewhere','Somebody has walked every road and path there is, all 650 kilometres, and written down each one that stopped short. The old road over Hollin Edge starts in Fenmoor again, Kestrel Promenade has a proper end with benches at it, and trails fade into the grass instead of being cut out with scissors.'],
   ['31 December','The lights are on inside','The halls of the Quiet City and the monastery had been empty shells since the thirtieth. Everything in them is back. So are nine snow monkeys, on the monastery wall, who say they were there all along.'],

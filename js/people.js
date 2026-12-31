@@ -3,7 +3,7 @@
    A few body types, stamped out many times. Each vertex knows which limb it belongs to and the
    shader bends the limbs, so a street full of walkers is a handful of draw calls.
    iMisc = skin tone, walk phase, stride (0 standing), pose (0 arms by the sides, 1 looking at a phone (or for half of them .7, a book: putPerson decides), .1 hands folded, 1.3 holding an
-   umbrella, 2 waving, 6 to 9 a party (see pose), 3 hands at a counter, .3 one hand held still (a dog's lead), 4 an officer talking, 5 mopping, 10 sitting, 10.3 sitting with hands in the lap, 11 sitting with a phone)
+   umbrella, 2 waving, 6 to 9 a party (see pose), 3 hands at a counter, .3 one hand held still (a dog's lead), 4 an officer talking, 5 mopping, 10 sitting, 10.3 sitting with hands in the lap (20.3: with legs crossed, on a cushion), 11 sitting with a phone)
    iVar  = hair shape, hat, a sum of extras (see variety), build
    aP    = limb (0 trunk, 1 and 3 arms, 5 and 7 legs, 9 head), colour (see tone), and which choice of hair, hat or extra it belongs to */
 /* what the pixels are told: where on the person this is, and who they are */
@@ -15,7 +15,7 @@ void rx(inout vec3 p,inout vec3 n,vec3 o,float a){float c=cos(a),s=sin(a);p-=o;p
 void ry(inout vec3 p,inout vec3 n,vec3 o,float a){float c=cos(a),s=sin(a);p-=o;p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);p+=o;n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);}
 void rz(inout vec3 p,inout vec3 n,vec3 o,float a){float c=cos(a),s=sin(a);p-=o;p.xy=vec2(p.x*c-p.y*s,p.x*s+p.y*c);p+=o;n.xy=vec2(n.x*c-n.y*s,n.x*s+n.y*c);}
 float bit(float k){return mod(floor(iVar.z/exp2(k)+.001),2.);}
-void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x;float sit=step(9.5,po);if(sit>.5)po-=10.;
+void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x;float sit=step(9.5,po);if(sit>.5)po-=10.;float xl=step(9.5,po);if(xl>.5)po-=10.;   /* 20 and up: the same as 10, cross-legged on a cushion */
 #ifdef DOG
   if(l>4.5){float bk=step(6.5,l),sd=mod(l,2.)>.5?1.:-1.;rx(p,n,vec3(0.,.34,bk>.5?.2:-.2),A*.7*sin(f*1.7+(bk>.5?3.14:0.)+(sd>0.?0.:3.14)));}
   else if(l>3.5)p.x+=sin(uTime*9.+f)*.10*max(p.y-.4,0.)*4.;
@@ -30,9 +30,9 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
   if(l>.5&&l<4.5||l<.5&&aW.x>.001){float sd=l<.5?(p.x<0.?-1.:1.):l<2.5?-1.:1.,e=l<.5?0.:smoothstep(1.18,1.08,y0),fw=-sd*w*A;
     float sh=.03+fw*.38+br*.012-old*.10,el=.27+.10*A+.17*max(fw,0.),in_=.18,ou=-.030+.06*A+iBod.x*.13+max(0.,iBod.z)*.035,ez=0.;
     if(sit>.5){sh=.62;el=.85;in_=.35;if(po>.2&&po<.5){sh=.50;el=.72;in_=.62;}
-      if(po>.6&&po<.8){sh=.46;el=1.46;in_=.42;}else if(po>.5&&po<1.2){if(sd>0.){sh=.72;el=1.52;in_=.45;}else{sh=.50;el=.72;in_=.55;}}if(po>1.2){sh=1.22;el=.22;in_=0.;if(po<1.8&&sd<0.){sh=2.7;el=.3+.3*sin(uTime*9.);}}}
+      if(po>.6&&po<.8){sh=.36;el=1.62;in_=.38;}else if(po>.5&&po<1.2){if(sd>0.){sh=.72;el=1.52;in_=.45;}else{sh=.50;el=.72;in_=.55;}}if(po>1.2){sh=1.22;el=.22;in_=0.;if(po<1.8&&sd<0.){sh=2.7;el=.3+.3*sin(uTime*9.);}}}
     else if(po>.05&&po<.15){sh=.20;el=.72;in_=1.12-.10*max(sd,0.);}   /* hands folded in front, waiting for nothing in particular */
-    else if(po>.6&&po<.8){sh=.33+.02*sin(uTime*.5+f);el=1.55;in_=.42;}   /* a book, in both of them */
+    else if(po>.6&&po<.8){sh=.36;el=1.62;in_=.38;}   /* a book, in both of them: it lies across the palms (folkBits) */
     else if(po>.2&&po<.5&&sd>0.){sh=.18+fw*.05;el=.35;in_=.12;}   /* a hand with a lead in it doesn't swing */
     else if(po>.5&&po<1.2&&sd>0.){sh=.36;el=1.72;in_=.55;}
     else if(po>1.2&&po<1.5&&sd>0.){sh=.30;el=1.62;in_=.22;}
@@ -54,18 +54,18 @@ void pose(inout vec3 p,inout vec3 n){float A=iMisc.z,f=iMisc.y,po=iMisc.w,l=aP.x
     vec3 S=vec3(sd*(.185*b+SX),1.385,0.);rx(p,n,S,sh*aW.x);rz(p,n,S,sd*ou*aW.x);p.y+=br*.004;}
   else if(l>4.5&&l<8.5){float sd=l<6.5?-1.:1.,un=max(0.,-sd*ws),q=fract((f+(sd>0.?0.:3.14159))/6.28318-.25),g=max(0.,q-.6)/.4,s1=q<.6?1.-q/.3:-cos(3.14159*g),c1=sin(3.14159*g);   /* q: 0 when the foot comes down, on the ground till .6 and going back as fast as the body goes forward, so it doesn't slide; s1: how far forward, c1: how far through the swing */
     float hp=s1*.41*A+.10*un,up=smoothstep(.36,.62,q)*(1.-smoothstep(.62,.86,q)),kn=-A*(.10+.60*c1*(1.-.35*max(s1,0.))+.24*up)-.20*un,ft=A*(.30*(smoothstep(.78,.97,q)+1.-smoothstep(0.,.09,q))-.62*up)-(hp+kn),tw=.10;
-    if(sit>.5){hp=po>1.2?1.2:1.5;kn=po>1.2?-1.55:-1.45+sd*.13*sin(f*5.);ft=po>1.2?.2:-(hp+kn);}
+    if(sit>.5){hp=po>1.2?1.2:1.5;kn=po>1.2?-1.55:-1.45+sd*.13*sin(f*5.);ft=po>1.2?.2:-(hp+kn);if(xl>.5){hp=1.37+sd*.05;kn=0.;ft=.25;}}
     if(sit*aW.x>.5){float t=smoothstep(.50,.60,y0);p.x=mix(p.x,sd*.09*b,.24*t);p.z*=1.-.24*t;}   /* thighs under a coat or a skirt keep out of its way */
     if(aP.y>3.5&&aP.y<5.5)rx(p,n,vec3(sd*.09*b,.085,.01),clamp(ft,-.8,.8));
-    float k=smoothstep(.57,.43,y0);if(k>0.)rx(p,n,vec3(sd*.09*b,.50,0.),kn*k);
-    rx(p,n,vec3(sd*.09*b,.92,0.),hp*aW.y);if(sit<.5)ry(p,n,vec3(sd*.09*b,0.,0.),-sd*tw*aW.y);
-    if(sit>.5&&po>1.2)p.x+=sd*.14*smoothstep(0.,.30,-p.z);else if(sit>.5)p.x+=sd*.035*smoothstep(0.,.35,-p.z);}   /* knees out round the tank */
+    float k=smoothstep(.57,.43,y0);if(k>0.){if(xl>.5)rz(p,n,vec3(sd*.09*b,.50,0.),-sd*(2.34+sd*.10)*k);else rx(p,n,vec3(sd*.09*b,.50,0.),kn*k);}
+    rx(p,n,vec3(sd*.09*b,.92,0.),hp*aW.y);if(sit<.5||xl>.5)ry(p,n,vec3(sd*.09*b,0.,0.),-sd*(xl>.5?.86:tw)*aW.y);
+    if(sit>.5&&po>1.2)p.x+=sd*.14*smoothstep(0.,.30,-p.z);else if(sit>.5&&xl<.5)p.x+=sd*.035*smoothstep(0.,.35,-p.z);}   /* knees out round the tank */
   else if(l>8.5){vec3 H=vec3(0.,1.50,.012);float t=.38*sin(uTime*.45+f*3.)*sin(uTime*.19+f)*I,d=-.03+.05*sin(uTime*.31+f*2.)*I;
     if(aP.y>8.5&&aP.y<10.5&&fract(uTime*.23+f*3.7)>.972)p.z+=.014;   /* a blink */
     if(po>.5&&po<1.2){d=-.33;t*=.25;t-=.10;}if(po>2.5&&po<3.5)d-=.10+.10*sin(uTime*.5+f);if(sit<.5&&po>5.5)d=po>8.3&&po<8.9?-.10:.36+.05*sin(uTime*.8+f);if(sit>.5&&po>.4&&po<.5){d=-.62;t=.12;}   /* asleep: 10.45 */rx(p,n,H,d+old*.10);ry(p,n,H,-t);}
   /* coat tails: over the lap when sitting, following the thighs when walking */
   if(l<.5&&y0<.94){float k=smoothstep(.94,.70,y0);if(sit>.5){k=smoothstep(.885,.80,y0);if(p.z<.02){rx(p,n,vec3(0.,.92,-.02),1.50*k);p.y=mix(p.y,.92+max(p.y-.92,0.)*.74,k);p.x*=1.+.10*k;{   /* a coat or a skirt lies over the thighs, down the outsides of them, and folds at the knee */
-      float ax=abs(p.x),q=max(0.,ax-.135),m=smoothstep(.86,.78,y0);p.x=mix(p.x,(p.x<0.?-1.:1.)*(min(ax,.135)+.62*q+.035*smoothstep(.82,.50,y0)*smoothstep(.02,.135,ax)),m);p.y=mix(p.y,1.030-1.05*q,m);float kz=min(-.480-p.z,.2);if(kz>0.){p.z+=kz*.92;p.y-=kz*.95;}}}else{p.y=mix(p.y,.845,k);p.z-=(.90-y0)*.9*k;}}else{p.z*=1.+A*.42*k;p.z-=clamp(p.x*9.,-1.,1.)*w*A*.07*k;}}
+      float ax=abs(p.x),q=max(0.,ax-.135),m=smoothstep(.86,.78,y0);p.x=mix(p.x,(p.x<0.?-1.:1.)*(min(ax,.135)+.62*q+.035*smoothstep(.82,.50,y0)*smoothstep(.02,.135,ax)),m);p.y=mix(p.y,1.030-1.05*q,m);float kz=min(-.480-p.z,.2);if(kz>0.){p.z+=kz*.92;p.y-=kz*.95;}if(xl>.5){p.z=mix(p.z,max(p.z,-.36),k);p.x*=1.+.9*k*smoothstep(-.05,-.36,p.z);p.y=max(p.y,.86);}}}else{p.y=mix(p.y,.845,k);p.z-=(.90-y0)*.9*k;}}else{p.z*=1.+A*.42*k;p.z-=clamp(p.x*9.,-1.,1.)*w*A*.07*k;}}
   if(sit>.5&&po>1.2&&(l<4.5||l>8.5))rx(p,n,vec3(0.,.92,0.),-.24);
   if(l<4.5||l>8.5){float u=l>.5&&l<8.5?1.:smoothstep(1.0,1.35,y0);
     if(old>.5)rx(p,n,vec3(0.,1.02,0.),-.17*u*(1.-sit*.6));
@@ -208,8 +208,8 @@ function folkBits(kind){
   /* the phone in their right hand, shown only when they're looking at it */
   b.s(3,5,40);pkBox(b,.168,.735,-.043,.236,.880,-.034,5);b.s(3,12,40);b.tone(12);b.quad([.231,.742,-.0438],[.173,.742,-.0438],[.173,.873,-.0438],[.231,.873,-.0438],0);
   /* or a book, open in front of them, which goes with the body and not with either hand (pose .7) */
-  {const X=.098,sp=[1.205,-.300],at=(x,v,o)=>{/* v: up the page, o: off it */const t=.62,e=.016*(1-Math.pow(1-Math.min(1,Math.abs(x)/X*3),2));return[x,sp[0]+v*Math.sin(t)+(o+e)*Math.cos(t),sp[1]-v*Math.cos(t)+(o+e)*Math.sin(t)];};
-   for(const s of[-1,1])for(const[t,o,g]of[[11,-.004,1],[22,.006,.93]]){b.s(0,t,41);b.tone(t);const E=[0,.33,1].map(k=>s*X*k*g);for(let i=1;i<3;i++){const a=E[i-1],c=E[i],Q=[at(a,-.068*g,o),at(c,-.068*g,o),at(c,.068*g,o),at(a,.068*g,o)];b.quad(...(s>0?Q:Q.slice().reverse()),0);if(t===11)b.quad(...(s>0?Q.slice().reverse():Q),0);}}}
+  {const X=.108,sp=[1.281,-.362],at=(x,v,o)=>{/* v: up the page, o: off it */const t=.40,e=.016*(1-Math.pow(1-Math.min(1,Math.abs(x)/X*3),2));return[x,sp[0]+v*Math.sin(t)+(o+e)*Math.cos(t),sp[1]-v*Math.cos(t)+(o+e)*Math.sin(t)];};
+   for(const s of[-1,1])for(const[t,o,g]of[[11,-.004,1],[9,.006,.93]]){b.s(0,t,41);b.tone(t);const E=[0,.33,1].map(k=>s*X*k*g);for(let i=1;i<3;i++){const a=E[i-1],c=E[i],Q=[at(a,-.078*g,o),at(c,-.078*g,o),at(c,.078*g,o),at(a,.078*g,o)];b.quad(...(s>0?Q:Q.slice().reverse()),0);if(t===11)b.quad(...(s>0?Q.slice().reverse():Q),0);}}}
   if(fem){b.s(0,11,27);pkSheet(b,[[1.425,.088,.072,.084],[1.445,.104,.088,.094],[1.478,.098,.086,.090],[1.500,.078,.070,.076]].map(([y,w,f,k])=>pkRing(16,y,w,f,k,0,.004,undefined,-.06)),11);pkPatch(b,(u,v)=>on(.034+u*.024,lerp(1.16,1.44,v),.020),2,3,11);
     b.s(1,11,25);{const x=-.222;pkBox(b,x-.040,.42,-.135,x+.040,.68,.135,11);for(const q of[-1,1])for(const z of[-.055,.055])pkTube(b,[x+q*.036,.68,z],[x+q*.004,.800,z*.3],.0055,.0055,3,5);}}
   if(hood){b.s(0,11,25);pkSheet(b,[[.985,.02,.02],[.985,.115,.052],[1.10,.135,.066],[1.28,.130,.064],[1.40,.095,.046],[1.425,.02,.01]].map(([y,w,d],i)=>pkRing(12,y,w,d,d,0,.172,.7)),11);pkPatch(b,(u,v)=>[u*.092,lerp(1.02,1.17,v),.240+.004*(1-u*u)],2,2,7,{flip:true});for(const s of[-1,1]){pkPatch(b,(u,v)=>on(s*lerp(.128,.108,v)+u*.017,lerp(1.02,1.40,v),.009),1,5,5);b.s(0,5,25);pkSheet(b,[[-.118,-.030],[-.100,.012],[-.045,.040],[.03,.044],[.09,.018],[.13,-.022]].map(([z,h])=>[-1,1].map(u=>[s*(.128-Math.abs(z)*.12)+u*.017,1.420+h,z])).map((r,i)=>s?r:r),5,{open:true,flip:false});b.s(0,11,25);}}
@@ -388,7 +388,7 @@ const monkWear=r=>{const c=[0x8a5426,0x9a4a22,0x74392a,0xa06a2c][Math.floor(r()*
 const seatHome=q=>{for(const h of HOMES){const s=DMHOUSE[h.b];if(!s||Math.abs(s.x-q.x)>40||Math.abs(s.z-q.z)>40)continue;const dx=q.x-s.x,dz=q.z-s.z;if(Math.abs(dx*s.rx+dz*s.rz)<(s.hw||12)+3&&Math.abs(dx*s.ox+dz*s.oz)<(s.hd||12)+3)return true;}return false;};
 function findSitters(x,z){sitters=[];const tx=Math.floor(x/500),tz=Math.floor(z/500);
   for(let a=tx-1;a<=tx+1;a++)for(let b=tz-1;b<=tz+1;b++)for(const q of BENCHES.get(a+','+b)||[]){const r=mulberry(Math.floor(q.x*7+q.z*13));if(r()>.4)continue;for(const o of r()<.35?[-.45,.45]:[r()<.5?-.4:.35])sitters.push(look(r,{cold:landCold(x,z),x:q.x+Math.cos(q.rot)*o,z:q.z-Math.sin(q.rot)*o,y:q.y-.02,yaw:q.rot+Math.PI,pose:r()<.35?11:10.3,when:r()}));}
-  for(const q of SEATS){if(q.tk||Math.hypot(q.x-x,q.z-z)>700||seatHome(q))continue;const r=mulberry(Math.floor(q.x*11+q.z*5));if(q.mk){/* in the temple: monks mostly, and nobody with a phone */if(r()<.55)sitters.push(look(r,{...(r()<.8?monkWear(r):{}),x:q.x,y:q.y,z:q.z,yaw:q.yaw,pose:r()<.2?10.7:10.3,when:r()*.3}));continue;}if(r()<.5)sitters.push(look(r,{cold:landCold(x,z),x:q.x,y:q.y,z:q.z,yaw:q.yaw,pose:r()<.25?11:10.3,when:r()}));}}
+  for(const q of SEATS){if(q.tk||Math.hypot(q.x-x,q.z-z)>700||seatHome(q))continue;const r=mulberry(Math.floor(q.x*11+q.z*5));if(q.mk){/* in the temple: monks mostly, and nobody with a phone */if(r()<.55)sitters.push(look(r,{...(r()<.8?monkWear(r):{}),x:q.x,y:q.y,z:q.z,yaw:q.yaw,pose:r()<.2?20.7:20.3,when:r()*.3}));continue;}if(r()<.5)sitters.push(look(r,{cold:landCold(x,z),x:q.x,y:q.y,z:q.z,yaw:q.yaw,pose:q.low<.42?20.3:r()<.25?11:10.3,when:r()}));}}
 const HELLOS=['Lovely day for it.','Mind how you go on that thing!','Chippy closes at nine, you know.','You the courier? My parcel\'s late.','That\'s a smart orange bike.','Watch the tractors on the B roads.','They say the moor road ices over.','I\'d avoid J4 at teatime.','My cousin rides. Never delivers on time.','The cakes at the services are worth the trip.','Heard the harbour\'s busy today.','Nice weather, for Aldmoor.'];
 let nearW=null;
 function talk(){if(!P.foot||P.inside||!nearW)return false;const w=nearW;w.hi=2.6;if(AMB.sayT>0)return true;AMB.sayT=2.8;const p=whoIs(w);

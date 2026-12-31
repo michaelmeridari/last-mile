@@ -86,22 +86,15 @@ yuLater(function*(){const rib=(P,ex,far,foam)=>{const CH=30;for(let i0=0;i0<P.le
 /* ---- 5. the sea of cloud: three sheets of it, heaped up by the same sums. You're in it for a hundred metres of road, and then above it.
    It stands still in the world. Its corners are always whole steps of a grid fixed to the ground (aL: which, and how big the step is), finer near you: as you ride, corners behind you are taken away and put
    down in front, and none of them slides. Each size of square meets the next in a strip that has a corner for every corner (yuCloudNet), so there's nothing to see through ---- */
-const YUCU={uM:{value:0},uSunC:skyU.sunC,uHor:skyU.hor,uSunD:skyU.sunD};
+const YUCU=YUMS_U;      /* the sums themselves are in js/am/mistgl.js */
 const YUCM=[0,1,2].map(k=>new THREE.ShaderMaterial({uniforms:{...YUCU,uK:{value:k},uTime:FX.time,uNight:FX.night},transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,
-  vertexShader:GLSL_NOISE+`attribute vec3 aL;uniform float uTime,uK;varying vec3 vW,vN;varying float vH;
-   /* f: the small heaps go flat by the time the squares are too big to show them, or they'd change shape as the squares do */
-   float hp(vec2 w,vec2 f){float t=uTime;return vn(w*.00155+vec2(t*.0028,0.))*1.1+.275+(vn(w*.0046+vec2(t*.006,uK*3.))-.5)*.55*f.x+.13+(vn(w*.0125-vec2(t*.008,0.))-.5)*.26*f.y;}
-   void main(){vec2 g=floor(cameraPosition.xz/(aL.z*2.))*aL.z*2.+aL.xy*aL.z;vec4 w=vec4(g.x,position.y+modelMatrix[3].y,g.y,1.);float d=distance(g,cameraPosition.xz);vec2 f=vec2(mix(1.,.5,smoothstep(1800.,4500.,d)),smoothstep(1500.,700.,d));
+  vertexShader:GLSL_NOISE+'uniform float uTime,uK,uNight;'+YUMS_GL+`attribute vec3 aL;varying vec3 vW,vN;varying float vH;
+   void main(){vec2 g=floor(cameraPosition.xz/(aL.z*2.))*aL.z*2.+aL.xy*aL.z;vec4 w=vec4(g.x,0.,g.y,1.);float d=distance(g,cameraPosition.xz);
     /* towards the edge of each size of square, the corners the next size hasn't got move over to where it'd have the sheet */vec2 o=mod(abs(aL.xy),2.)*vec2(1.,-1.)*aL.z,e=abs(g-cameraPosition.xz)/aL.z;float mo=smoothstep(15.,21.5,max(e.x,e.y));
-    float h=hp(g,f);if(mo>0.&&dot(o,o)>0.)h=mix(h,.5*(hp(g+o,f)+hp(g-o,f)),mo);float hx=hp(g+vec2(22.,0.),f),hz=hp(g+vec2(0.,22.),f);vH=h;vN=vec3((h-hx)*84./22.,1.,(h-hz)*84./22.);w.y+=(h-.95)*84.+uK*13.-13.+mix(0.,mix(228.,518.,smoothstep(65100.,64200.,w.x)),smoothstep(-37900.,-40300.,w.z));vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:GLSL_NOISE+`uniform float uM,uNight,uK,uTime;uniform vec3 uSunC,uHor,uSunD;varying vec3 vW,vN;varying float vH;
-   void main(){float d=distance(vW.xz,cameraPosition.xz),D=distance(vW,cameraPosition);vec2 w=vW.xz;float n=vn(w*.0125+uTime*.01)*.55+vn(w*.041+uK*5.)*.30+vn(w*.13-uTime*.03)*.15*smoothstep(900.,200.,D);
-    vec3 N=normalize(vN);float l=clamp(dot(N,normalize(uSunD+vec3(0.,.25,0.)))*.55+.48,0.,1.);float cr=smoothstep(.55,1.45,vH+n*.35);
-    vec3 c=mix(vec3(.60,.68,.76),vec3(1.0,.985,.96),clamp(cr*.65+l*.45,0.,1.));c=mix(c,c*uSunC*1.05,.45);c=mix(c,uHor,smoothstep(2500.,13000.,d)*.62);c=mix(c,mix(uHor,vec3(1.),.35)*mix(.80,1.06,l),.55*(1.-uNight*.4));c*=mix(1.,.24,smoothstep(.75,1.,uNight));c=max(c,mix(uHor,vec3(dot(uHor,vec3(.33))),.45)*mix(.80,.62,uNight));
-    float a=smoothstep(.12,.42,n+vH*.35-.12-uK*.10)*smoothstep(18.,190.,D)*mix(.90,.62,uK*.5)*smoothstep(15500.,12500.,d);
-    /* it stops at the hills all round, not at the edge of a sheet of paper */
-    a*=smoothstep(57600.,58600.,vW.x)*smoothstep(76500.,74500.,vW.x)*smoothstep(-46900.,-45300.,vW.z)*smoothstep(-18200.,-19600.,vW.z);
-    gl_FragColor=vec4(min(c,vec3(.97)),a*uM);}`}));
+    float h=msH(g,uK,d);if(mo>0.&&dot(o,o)>0.)h=mix(h,.5*(msH(g+o,uK,d)+msH(g-o,uK,d)),mo);float hx=msH(g+vec2(22.,0.),uK,d),hz=msH(g+vec2(0.,22.),uK,d);vH=h;vN=vec3((h-hx)*84./22.,1.,(h-hz)*84./22.);w.y=msY(g)+msUp(h,uK);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:GLSL_NOISE+'uniform float uTime,uK,uNight;'+YUMS_GL+`varying vec3 vW,vN;varying float vH;
+   void main(){vec2 w=vW.xz;float d=distance(w,cameraPosition.xz),D=distance(vW,cameraPosition),n=msN(w,uK,D,max(length(dFdx(w)),length(dFdy(w))));
+    gl_FragColor=vec4(msCol(normalize(vN),vH,n,d),msA(w,uK,vH,n,d,D)*uMs);}`}));
 const YUCS=[];
 /* N squares across for each size, c0 metres the smallest, each size twice the last */
 function yuCloudNet(N,c0,L){const al=[],idx=[],V=(i,j,c)=>{al.push(i,j,c);return al.length/3-1;},grid=(n,c,hole)=>{const id=[];for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++)id.push(hole&&Math.abs(i)<hole&&Math.abs(j)<hole?-1:V(i,j,c));const W=2*n+1,at=(i,j)=>id[(j+n)*W+i+n];
@@ -111,7 +104,7 @@ function yuCloudNet(N,c0,L){const al=[],idx=[],V=(i,j,c)=>{al.push(i,j,c);return
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(al.length),3));g.setAttribute('aL',new THREE.Float32BufferAttribute(al,3));g.setIndex(idx);return g;}
 yuLater(()=>{const g=yuCloudNet(48,20,6);
   for(const m of YUCM){const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=6+m.uniforms.uK.value;o.visible=false;o.position.y=YUCLOUD;scene.add(o);YUCS.push(o);}});
-YUTICKS.push(()=>{const m=YUA.m,y=bodyY()-yuCloudY(bodyX(),bodyZ())+YUCLOUD,on=m>.02&&y>YUCLOUD-70&&bodyX()>54000;YUCU.uM.value=m*smooth(YUCLOUD-60,YUCLOUD-10,y);for(const o of YUCS)o.visible=on;});
+YUTICKS.push(()=>{const m=YUA.m,y=bodyY()-yuCloudY(bodyX(),bodyZ())+YUCLOUD,on=m>.02&&y>YUCLOUD-70&&bodyX()>54000;YUCU.uMs.value=m*smooth(YUCLOUD-60,YUCLOUD-10,y);for(const o of YUCS)o.visible=on;});
 
 /* ---- 6. the stone peaks: five shapes, near and far, stamped out ---- */
 /* ---- the rock of the Hidden Peaks, one square of it, worked out once: broken faces at three sizes, beds that stand out here and there and leave a ledge. It fits itself on every side.
@@ -129,7 +122,7 @@ function*yuRockTex(S){const N=S*S,h=new Float32Array(N),tone=new Float32Array(N)
       D[o*4]=255*clamp(.62+.17*tone[o]-ao*.80,0,1);D[o*4+1]=255*clamp(.5+gx*1.15,0,1);D[o*4+2]=255*clamp(.5+gy*1.15,0,1);}}
   yield;const Q=blur(blur(up,4),3);for(let o=0;o<N;o++)D[o*4+3]=255*clamp(Q[o]*2.3,0,1);return D;}
 yuLater(function*(){const S=512,t=new THREE.DataTexture(yield*yuRockTex(S),S,S,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;ROCKT.value=t;});
-const YUPKM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{photo:'cliff',key:'yupeak',uniforms:{uRk:ROCKT},vert:'attribute float aG;varying float vG;varying vec3 vN2;',vertMain:'vG=aG;\n#ifdef USE_INSTANCING\n{vec3 s=vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz));vN2=normalize(mat3(instanceMatrix)*(normal/s));}\n#endif',frag:GLSL_CLIFF+'varying float vG;varying vec3 vN2;',emissive:CLIFF_LIT,
+const YUPKM=worldFX(new THREE.MeshPhongMaterial({vertexColors:true,specular:0,shininess:1}),{photo:'cliff',key:'yupeak',uniforms:{uRk:ROCKT,...YUMS_U},last:YUMS_LAST,vert:'attribute float aG;varying float vG;varying vec3 vN2;',vertMain:'vG=aG;\n#ifdef USE_INSTANCING\n{vec3 s=vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz));vN2=normalize(mat3(instanceMatrix)*(normal/s));}\n#endif',frag:GLSL_CLIFF+YUMS_GL+'varying float vG;varying vec3 vN2;',emissive:CLIFF_LIT,
   color:`{vec3 N=normalize(vN2);vec2 q=vec2(abs(N.x)>abs(N.z)?vWP.z:vWP.x,vWP.y);float px=length(fwidth(q)),md=smoothstep(3.,.5,px),a=vn(vWP.xz*.021),fi=vn(q*vec2(1.1,.65)),bd=vn(vec2(vWP.y*.11+a*3.,2.));
     vec4 K=vec4(.6,.6,.6,0.);if(vG<1.25)K=cliff(vWP.xz,vWP.y,N,a,bd,px);vec3 r=K.rgb*(.90+.20*fi);
     float g=smoothstep(.40,.66,vG*.80+K.a*.30+(vn(q*.09+3.)-.5)*.45+(vn(q*.45)-.5)*.35*md);gBmp*=(1.-g)*.8;vec3 gr=mix(vec3(.13,.22,.075),vec3(.29,.39,.14),vn(vWP.xz*.11)*.6+vn(vWP.xz*.6+vWP.y*.5)*.4*md+.2*(1.-md));float pk=smoothstep(-36300.,-37600.,vWP.z);if(pk>0.){float au=smoothstep(.40,.62,vn(vWP.xz*.013+3.)*.6+vn(vWP.xz*.06)*.4);gr=mix(gr,mix(vec3(.55,.36,.08),vec3(.50,.17,.06),smoothstep(.4,.7,vn(vWP.xz*.09+7.)))*(.7+.5*fi),au*pk*.85);

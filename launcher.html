@@ -80,7 +80,7 @@ footer{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;ga
 <div id="side">
   <h1>LAST<br>MILE</h1>
   <nav aria-label="Pages"><button type="button" data-p="home">Home</button><button type="button" data-p="news">What's new</button><button type="button" data-p="help">Help</button><button type="button" data-p="wiki">Rummage</button><button type="button" data-p="cour">Your courier</button></nav>
-  <div id="out"><button type="button" class="q" id="quit">Leave</button></div>
+  <div id="out"><button type="button" class="q" id="song" aria-pressed="true" hidden>Music: on</button><button type="button" class="q" id="quit">Leave</button></div>
 </div>
 <main id="m" tabindex="-1"></main>
 <footer>
@@ -90,6 +90,7 @@ footer{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;ga
 </footer>
 <script src="js/carryfile.js"></script>
 <script src="js/kept.js"></script>
+<script src="js/theme.js"></script>
 <script>
 const $=id=>document.getElementById(id),APP=window.LMAPP,el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k.flat().filter(x=>x!=null));return e;},btn=(c,s,f)=>{const b=el('button',c,s);b.type='button';b.onclick=f;return b;};
 /* ---------- fetching ----------
@@ -142,6 +143,10 @@ window.lmFull=v=>{/* a page that's still as big as the screen in a window that i
 /* did it stop without a word last time? js/crumb.js in the game left a note of what it was doing: shown here, to copy */
 {let c=null;try{c=JSON.parse(localStorage.getItem('lm-crumb')||'null')||(JSON.parse(localStorage.getItem('lm-crumbs')||'[]')||[])[0];if(c&&(!c.at||Date.now()-c.at>2592e5||localStorage.getItem('lm-crumb-ok')===String(c.at)||!(c.up>8)))c=null;}catch(_){c=null;}
  if(c){const T='Last Mile stopped '+new Date(c.at).toISOString().slice(0,16)+' '+JSON.stringify(c),d=el('div');d.style.cssText='margin:10px 0 0;padding:12px 16px;border-radius:12px;background:rgba(20,16,42,.86);color:#fff;font-size:15px;max-width:60ch';const p=el('p','','Did the game stop by itself last time? Your courier is safe. This is what it was doing, if Claude\'s looking into it. If you closed it yourself, never mind this.');p.style.margin='0 0 8px';const a=btn('b','Copy it for Claude',async()=>{try{await navigator.clipboard.writeText(T);a.textContent='Copied';}catch(_){const t=el('textarea');t.value=T;t.rows=5;t.style.width='100%';d.append(t);t.select();}}),x=btn('b','Never mind',()=>{try{localStorage.setItem('lm-crumb-ok',String(c.at));}catch(_){}d.remove();});a.style.marginRight='10px';d.append(p,a,x);$('say').after(d);}}
+/* the song (js/theme.js), from the moment the app opens until Play. How loud comes from the pause screen in the game */
+if(APP){const b=$('song');let on=true,last=performance.now();try{on=localStorage.getItem('lm-song')!=='0';}catch(_){}const say=()=>{b.textContent='Music: '+(on?'on':'off');b.setAttribute('aria-pressed',on);};b.hidden=false;say();
+ b.onclick=()=>{on=!on;try{localStorage.setItem('lm-song',on?'1':'0');}catch(_){}say();};
+ setInterval(()=>{const now=performance.now(),dt=Math.min(.5,(now-last)/1000);last=now;let v={};try{v=JSON.parse(localStorage.getItem('lm-vol')||'{}')||{};}catch(_){}themeRun(on&&!LMSHOWN&&!document.hidden,(v.master===undefined?.9:v.master)*(v.music===undefined?.75:v.music),dt);},100);}
 /* left open for a while: is there a newer one? */
 setInterval(async()=>{if(LMSHOWN||!G.v||!G.done||document.hidden)return;try{const r=await fetch('version.json',{cache:'no-store'}),v=(await r.json()).v;if(v&&v!==G.v&&!LMSHOWN){const q=await(await fetch('files.json',{cache:'no-store'})).json();if(q.v===v)location.reload();}}catch(_){}},12e4);
 /* the launcher's a window, whatever the game is. Older copies of the app start off filling the screen, and so does coming back here out of a full screen game: ask, once. F11 still works */

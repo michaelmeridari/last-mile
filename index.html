@@ -34,13 +34,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#140f2e;color:var(--in
 </style>
 <script>
 /* loading screen: scripts are the first half of the bar, building the world the second (js/main.js) */
-(function(){var o=document.getElementById('loadOv'),n=0,tot=252,p=0,done=false;
+(function(){var o=document.getElementById('loadOv'),n=0,tot=254,p=0,done=false;
 window.LOAD=function(f,t){if(done)return;p=Math.max(p,Math.min(1,f));if(!window.LMAT||LMAT.s)window.LMAT={s:1,p:p,t:'Pre-loading'};document.getElementById('ldRoad').style.width=p*100+'%';document.getElementById('ldBike').style.left=p*100+'%';if(t)document.getElementById('ldTxt').textContent=t;if(p>=1){done=true;o.className='off';setTimeout(function(){o.remove();},600);}};
 document.addEventListener('load',function(e){if(e.target.tagName==='SCRIPT')LOAD(.5*Math.min(1,++n/tot),'Loading');},true);
 document.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'&&!done&&document.getElementById('ldTxt'))document.getElementById('ldTxt').textContent='Part of the game didn\'t arrive. Check your connection and refresh the page.';},true);
 setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textContent='Still building. The first visit can take a little longer.';},25000);})();
 </script>
-<script>window.BUILD="20261231-195107";</script>
+<script>window.BUILD="20261231-203700";</script>
 <canvas id="c"></canvas>
 
 <style>
@@ -262,6 +262,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <div class="vol"><label for="vRadio">Radio</label><input type="range" id="vRadio" min="0" max="100"><span id="vRadioN"></span></div>
 <div class="vol"><label for="vSfx">Bike and traffic</label><input type="range" id="vSfx" min="0" max="100"><span id="vSfxN"></span></div>
 <div class="vol"><label for="vFilm">Cinema</label><input type="range" id="vFilm" min="0" max="100"><span id="vFilmN"></span></div>
+<div class="vol"><label for="vMusic">Song on this screen</label><input type="range" id="vMusic" min="0" max="100"><span id="vMusicN"></span></div>
 <h3>Riding</h3>
 <div class="vol"><label for="vBob">Head bob</label><input type="range" id="vBob" min="0" max="100"><span id="vBobN"></span></div>
 <div class="vol"><span>On the bars</span><div class="un" id="navB"><button type="button" data-nv="gps">GPS</button><button type="button" data-nv="compass">Compass</button><button type="button" data-nv="off">Nothing</button></div></div>
@@ -315,6 +316,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/storm.js"></script>
 <script src="js/visor.js"></script>
 <script src="js/water.js"></script>
+<script src="js/am/mistgl.js"></script>
 <script src="js/am/terrain.js"></script>
 <script src="js/am/aldcanal.js"></script>
 <script src="js/lands.js"></script>
@@ -530,6 +532,7 @@ setTimeout(function(){if(!done&&p>=.5)document.getElementById('ldTxt').textConte
 <script src="js/torch.js"></script>
 <script src="js/yurtpics.js"></script>
 <script src="js/housepics.js"></script>
+<script src="js/theme.js"></script>
 <script src="js/carry.js"></script>
 <script src="js/brakes.js"></script>
 <script src="js/main.js"></script>
