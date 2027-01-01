@@ -11,7 +11,7 @@ const HRC={haw:{name:'The Hawthorn Ride',app:'Hawthorn Stables',T:HTK,best:HRBES
   alp:{name:'The Suppenritt',app:'Obertrab',T:AF.T,best:{t:0,d:0,j:0,h:'',sp:null},riv:{},med:[['Gold',72],['Silver',82],['Bronze',98]],key:'lm-aride',k:['ar','ad'],where:'through the snow, round by the hot spring and home',gate:null,board:()=>afRunBoard()},
   yurt:{name:'The Long Way Round',app:'The wild ones',T:AY.T,best:{t:0,d:0,j:0,h:'',sp:null},riv:{},med:[['Gold',148],['Silver',168],['Bronze',198]],key:'lm-yride',k:['yr','yd'],where:'along the shelf, down to the river and back',gate:null,board:()=>{if(AY.best)hrunBoard(AY.best,HRC.yurt);}}};
 for(const C of[HRC.alp,HRC.yurt]){try{Object.assign(C.best,JSON.parse(localStorage.getItem(C.key)||'{}'));}catch(_){}try{const o=JSON.parse(localStorage.getItem(C.key+'-rivals')||'{}');for(const n of Object.keys(o).slice(0,12)){const k=cleanRival(n);if(k)C.riv[k]={t:skOk(o[n].t),d:skOk(o[n].d)};}}catch(_){}}
-const hrC=()=>HRUN.run?HRUN.run.C:HRC[HO.me>=0?HSS[HO.me].S.k:'haw'];
+const hrC=()=>HRUN.run?HRUN.run.C:HRC[HO.me>=0?HSS[HO.me].S.k:'haw']||HRNONE,HRNONE={gate:null,board(){}};
 function hrunSave(){const C=hrC();try{localStorage.setItem(C.key,JSON.stringify(C.best));}catch(_){}C.board();}
 /* ours go at the end of the list phone.js sends, theirs come out of it */
 function hrunBestState(a){const o={};for(const c in HRC){const C=HRC[c];if(C.best.t)o[C.k[0]]=C.best.t;if(C.best.d)o[C.k[1]]=C.best.d;}if(!Object.keys(o).length)return a;if((o.hr||o.hd)&&!o.hr)o.hr=0;return[...(a||Object.keys(GAMES).map(()=>0)),o];}

@@ -146,7 +146,7 @@ function frame(now){
   {const tg=radio.dialOpen&&!P.foot?1:.001;dial.scale.setScalar(lerp(dial.scale.x,tg,Math.min(1,dt*12)));if(radio.dirty&&tg>.5)drawDial();}
   const cw=camera.getWorldPosition(tmpV);
   sky.position.copy(cw);photoHere(cw.x,cw.z);FX.time.value+=dt;varnTick(dt);
-  hl.updateWorldMatrix(true,false);hlT.updateWorldMatrix(true,false);hl.getWorldPosition(FX.hlP.value);hlT.getWorldPosition(FX.hlD.value).sub(FX.hlP.value).normalize();FX.hlI.value=lamp?(.12+night*1.5)*(W.light===1?1.25:1):0;if(isHere()){/* snow gives all of it back */const k=lerp(.2,1,night);hl.intensity*=k;FX.hlI.value*=k;}
+  hl.updateWorldMatrix(true,false);hlT.updateWorldMatrix(true,false);hl.getWorldPosition(FX.hlP.value);hlT.getWorldPosition(FX.hlD.value).sub(FX.hlP.value).normalize();FX.hlI.value=lamp?(.12+night*1.5)*(W.light===1?1.25:1):0;if(isHere()||SNOWY(cw.x,cw.z,cw.y)){/* snow gives all of it back */const k=lerp(.2,1,night);hl.intensity*=k;FX.hlI.value*=k;}
   updateGrass(cw.x,cw.z,started?LWT.on?60:2:60);cullRoads(cw.x,cw.z,started?LWT.on?30:3:60);nvBores(cw.x,cw.z);poolTime(night);
   updateTerrain(cw.x,cw.z,started?LWT.on?60:terrainQueue>40?7:4:400);seaMesh.position.set(cw.x,0,cw.z);
 
