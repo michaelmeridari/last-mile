@@ -37,7 +37,7 @@ for(const r of ROADS){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of r.pts){if(p.x
   /* road ends that join another road share its node, even when the end sits off its centreline */
   const SNAP=new Map();for(const t of ATT){const k=t.r.name+'#'+ROADS.indexOf(t.r)+':'+t.end;if(SNAP.has(k))continue;SNAP.set(k,nodeAt(pointAt(t.o,t.s)));}
   /* 3. edges between consecutive points along each road */
-  for(const r of ROADS){const cps=CP.get(r).sort((a,b)=>a-b),u=[];for(const s of cps)if(!u.length||s-u[u.length-1]>4)u.push(s);
+  for(const r of ROADS){if(r.wild){r.edges=[];continue;}/* nobody's sent that way */const cps=CP.get(r).sort((a,b)=>a-b),u=[];for(const s of cps)if(!u.length||s-u[u.length-1]>4)u.push(s);
     if(u[u.length-1]<r.len-2)u.push(r.len);else u[u.length-1]=r.len;
     const oneway=r.cls==='slip'||r.cls==='roundabout';r.edges=[];
     for(let k=1;k<u.length;k++){const s0=u[k-1],s1=u[k];if(s1-s0<1)continue;

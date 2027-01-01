@@ -124,7 +124,7 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(3200,32,16),new THREE.ShaderMa
   float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
   float fb(vec2 p){float s=0.,a=.5;for(int k=0;k<5;k++){s+=a*n2(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}
   void main(){vec3 d=normalize(vW);float h=d.y;
-    vec3 c=h>0.?mix(hor,top,pow(clamp(h*1.5,0.,1.),.62)):mix(hor,bel,clamp(-h*6.,0.,1.));
+    vec3 c=h>0.?mix(hor,top,pow(clamp(h*1.5,0.,1.),.62)):mix(hor,bel,clamp((-h-clamp(cameraPosition.y/14000.,0.,.35)/* from high up the haze begins below you, and until then it's still sky */)*6.,0.,1.));
     float sd=max(dot(d,sunD),0.),clear=1.-rain;
     /* glow round the sun, stronger when it's low */
     float low=1.-clamp(sunD.y*2.2,0.,1.),up=smoothstep(-.12,.02,sunD.y);

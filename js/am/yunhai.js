@@ -102,6 +102,7 @@ function yuRaw(x,z){let h=yuLand(x,z);YUF.e=1e9;YUF.dr=0;YUF.lean=1;YUF.lake=-1e
   {const L=YULAKE,dx=x-L.x,dz=z-L.z,r=Math.hypot(dx/L.rx,dz/L.rz);if(r<1.45){let m=(1-r)*L.rx+75*gnoise(x/520,z/520+3)+26*gnoise(x/190,z/190)+9*gnoise(x/60,z/60),is=0;for(const i of YUISLE){const q=i[2]-Math.hypot(x-i[0],z-i[1])*(1+.14*gnoise(x/30,z/30));if(q>-60&&m>0){m=Math.min(m,-q);if(q>0)is=i[3]*smooth(0,i[2]*.8,q);}}
       YUF.lake=m;if(m>-150){h=m>0?L.y-Math.min(5.5,.06+.10*m):is?L.y+.4+is:lerp(L.y+.05-.09*m,Math.max(h,L.y+1.5),smooth(-10,-120,m));if(m>-26&&m<34)yuFine(-1-Math.min(m+26,24)*.55,1.2);else if(m<0&&m>-52)yuFine(-27-m,1.2);if(m>-8)YUF.lean=0;YUF.wet=Math.max(YUF.wet,smooth(-34,-4,m));}}}
   if(YVK.raw&&z<-35900)h=YVK.raw(x,z,h);
+  if(z<-36400&&x<62700){ALF.tarn=-1e3;h=anLand(x,z,h);/* the wild north of Altanuur comes over the border: js/am/alnorth.js */if(anWater(x,z)!==null)YUF.lean=0;}
   for(const k in YUSITES){const s=YUSITES[k],dx=Math.abs(x-s.x)-s.hw,dz=Math.abs(z-s.z)-s.hd;if(s.y===undefined||dx>=s.b||dz>=s.b)continue;const d=dx>0&&dz>0?Math.hypot(dx,dz):Math.max(dx,dz,0);if(d<s.b){h=lerp(h,s.y,smooth(s.b,0,d));YUF.lean*=smooth(0,18,d);if(k==='zoo'&&d<=0)h+=yuZoo(x,z);}}
   /* Rose's house on the mountain: the ground stops at the end of the terrace, and starts again a good way down */
   {const s=YUSITES.peakhome,dz=z-s.z-s.hd-2.5,dx=Math.abs(x-s.x);if(dz>0&&dz<420&&dx<150){const c=s.y-52*smooth(0,30,dz)-.17*dz+7*gnoise(x/22,z/22)*smooth(4,24,dz)+3*gnoise(x/8,z/8)*smooth(4,14,dz),k=smooth(150,52,dx+14*gnoise(z/30,x/30));if(c<h){h=lerp(h,c,k);yuFine(dz<60?(k>.02?-1:14):dz-60,1.6);YUF.lean*=1-k;}}}
@@ -183,7 +184,7 @@ function yuGround(x,z,m){m=m||2;let h=yuGround0(x,z,m);const c=yuCutAt(x,z);
   if(m<=2){const t=yuTerr(x,z);if(t!==null)h=Math.floor(t/YUTH)*YUTH+.06;else{const q=yuPadAt(x,z);if(q)h=q.y+(YUPE<.55?.24:0);}}else if(m>5){const t=yuTerr(x,z);if(t!==null&&yuEdge(x,z)>14&&yuTerr(x-13,z)!==null&&yuTerr(x+13,z)!==null&&yuTerr(x,z-13)!==null&&yuTerr(x,z+13)!==null)h-=m<20?3:5;}
   return h;}
 /* the water at a spot: its level, or null */
-function yuWater(x,z){if(x<56000)return null;if(z<-36300&&YVK.water){const w=YVK.water(x,z);if(w!==null)return w;}if(Math.abs(x-65710)<108&&Math.abs(z+27880)<83&&yuRaw(x,z)<YUZOOY)return YUZH?YUZH.wet(x,z):null;if(yuCutAt(x,z)<0)return YUC.y;const l=YULG.get(yuLk(x,z));if(l)for(const e of l){const q=yuNear(e,x,z),P=e.L.pts,a=P[q.i-1],b=P[q.i];if(q.d<lerp(a.hw,b.hw,q.t)+1)return lerp(a.y,b.y,q.t);}
+function yuWater(x,z){if(x<56000)return null;if(z<-36300&&YVK.water){const w=YVK.water(x,z)??anWater(x,z);if(w!==null)return w;}if(Math.abs(x-65710)<108&&Math.abs(z+27880)<83&&yuRaw(x,z)<YUZOOY)return YUZH?YUZH.wet(x,z):null;if(yuCutAt(x,z)<0)return YUC.y;const l=YULG.get(yuLk(x,z));if(l)for(const e of l){const q=yuNear(e,x,z),P=e.L.pts,a=P[q.i-1],b=P[q.i];if(q.d<lerp(a.hw,b.hw,q.t)+1)return lerp(a.y,b.y,q.t);}
   if(Math.abs(x-YULAKE.x)<950&&Math.abs(z-YULAKE.z)<2900){yuRaw(x,z);if(YUF.lake>0)return YULAKE.y;}return null;}
 
 /* ---- roads ---- */
@@ -366,7 +367,7 @@ function yuColour(x,z,h,sl,C){const n=vnoise(x/95,z/95),m=vnoise(x/330+4,z/330),
   if(lake>0){_yuc.setRGB(.24,.27,.20);C.lerp(_yuc,smooth(0,12,lake));}
   {const d=yuPeakAt(x,z);if(d<40){_yuc.setRGB(.30,.31,.27);C.lerp(_yuc,smooth(40,0,d)*.7);}}
   for(const[a,b,R]of[[67000,-28450,1000],[66300,-23950,600],[71880,-25250,300]]){const t=Math.hypot(x-a,z-b);if(t<R){_yuc.setRGB(.395,.375,.305);C.lerp(_yuc,smooth(R,R*.72,t)*(.55+.45*smooth(.35,.6,q)));}}
-  if(z<-36300&&YVK.colour)YVK.colour(x,z,h,C);
+  if(z<-36300&&YVK.colour)YVK.colour(x,z,h,C);if(z<-36400&&x<62700)anColour(x,z,h,C);
   /* by the border the grass is still Altanuur's */if(x<57300){alColour(x,z,h,sl,_yuc2);C.lerp(_yuc2,smooth(57300,56000,x+140*(n-.5)));}}
 /* how the shader's told what stands on the hillside: -.30 nothing, down to -.46 tea, up to -.14 rice */
 const yuFw=(x,z)=>{yuRaw(x,z);const a=yuRice0(x,z);if(a>0)return-.3+.16*a*yuFieldOk(x,z);const t=yuTea0(x,z);if(t>0)return-.3-.16*t*yuFieldOk(x,z);return-.3;};
@@ -381,7 +382,7 @@ function yuVisaGift(){if(YUVISA)return false;const d=k=>String(Math.floor(Math.r
    yuHold: where you end up, coming to the wall from either side; null if it's nothing to do with it */
 const YUWALL=56120,YUGA={k:0,ok:false};      /* the barrier in the gate: how far up it is; may you go by (js/yutown.js looks after both) */
 function yuHold(x,z,m,who){if(x<YUB.x0-60||x>YUB.x1+60){if(who)YUSIDE[who]=undefined;return null;}const d=x-YUWALL,was=who&&YUSIDE[who];let over=who&&Math.abs(d)<=14&&was!==undefined?was:d>0,hx=x,hz=z;const M=m+1.4;
-  if(who&&d*(over?1:-1)<M){const lane=Math.abs(z-YUGATE.z)<4.6;if(lane&&(over||yuVisaOk())&&YUGA.k>.55){if(d*(over?1:-1)<0)over=!over;}else hx=YUWALL+(over?1:-1)*M;}
+  if(who&&d*(over?1:-1)<M){const lane=Math.abs(z-YUGATE.z)<4.6;if(who==='foot'&&anGap(x,z)||lane&&(over||yuVisaOk())&&YUGA.k>.55){if(d*(over?1:-1)<0)over=!over;}else hx=YUWALL+(over?1:-1)*M;}
   if(who)YUSIDE[who]=over;if(typeof inlandHold==='function')return hx!==x?{x:hx,z,hit:true,over:true}:null;
   hx=clamp(hx,YUB.x0+m,YUB.x1-m);hz=clamp(z,YUB.z0+m,YUB.z1-m);return{x:hx,z:hz,hit:hx!==x||hz!==z,over:true};}
 function yuTold(x,z){if(Math.abs(x-YUWALL)>16||Math.abs(z-YUGATE.z)>2500)return false;if(Math.abs(z-YUGATE.z)>14)toast('That\'s the wall','The way through is the gate on the road');else if(!yuVisaOk())toast('Officer','"Welcome to the end of the road. A visa first, please. I do them here: press E."');else if(yuCit())toast('Officer','"One moment. It\'s a slow gate, and it likes to be asked nicely."');else toast('Officer','"Your visa first, please. Look at me and hold up your phone, and then it opens."');return true;}
@@ -424,7 +425,7 @@ const YUHALL={map:'Yunhai',motto:'it was here a minute ago',
    {t:'Lanshu Motors',w:'Bikes made here',s:'Four of them, and one comes with a small boat. Wick will listen to yours for nothing.',icon:'garage',find:/^Lanshu Motors/},
    {t:'The shops on Lantern Street',w:'Clothes, games, everything else',s:'Mrs Reed for clothes, Dovey for games, Orrin Tuck for whatever you didn\'t know you needed, and Grandmother Sill for sitting down afterwards.',icon:'mall',at:[67130,-28299],exact:true,name:'The shops on Lantern Street'}]};
 
-addLand({k:'yunhai',name:'Yunhai',...YUB,inland:true,flag:[0x8e1f22,0xf0c23a,0x8e1f22],fl:'s',tint:[0x8e1f22,0xf3e8cf,0x2f6a5c],raw:yuRaw,ground:yuGround,colour:yuColour,top:2800,ownSigns:true,fw:yuFw,farS:125,
+addLand({k:'yunhai',name:'Yunhai',...YUB,inland:true,flag:[0x8e1f22,0xf0c23a,0x8e1f22],fl:'s',tint:[0x8e1f22,0xf3e8cf,0x2f6a5c],raw:yuRaw,ground:yuGround,colour:yuColour,top:3200,ownSigns:true,fw:yuFw,farS:125,
   edge:(x,z)=>{const e=yuEdge(x,z);if(e<34)return e;yuRaw(x,z);return YUF.e<14||yuEndAt(x,z)<14||yuTerr(x,z)!==null||yuPadAt(x,z)?0:e;},water:yuWater,hall:YUHALL,bars:x=>!yuVisaOk()&&x>YUWALL&&bodyX()<YUWALL,open:()=>yuVisaOk()||Math.abs(bodyX()-56000)<700,closed:'"Yunhai is at the end of the road, and it likes a visa. The officer at the gate will do you one."',
   /* back on your feet: home if that's here, your room at the hotel if it's yours or you're in Lanshu, or the yard of the nearest depot */
   stuck(){if(bodyX()<YUWALL)return dmDrop(56040,-30502.4,-Math.PI/2,1080);if(yuHomeHere())return false;if(NVIN.pick==='bamhut'&&!myHome())return yvHutIn();if(NVIN.pick==='yunhai'||Math.hypot(bodyX()-67000,bodyZ()+28400)<2600)return yuInn();let b=null,bd=1e12;for(const l of LOCS)if(l.depotName&&landOf(l.x,l.z)==='yunhai'){const d=Math.hypot(l.x-bodyX(),l.z-bodyZ());if(d<bd){bd=d;b=l;}}if(!b)return false;const c=COURTS.find(c=>c.kind==='depot'&&Math.hypot(c.cx-b.x,c.cz-b.z)<60);return dmDrop(c?c.cx:b.x,c?c.cz:b.z,c?Math.atan2(-c.s.ox,-c.s.oz):b.yaw,b.y);},

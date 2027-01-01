@@ -1,5 +1,5 @@
 /* ---------- Altanuur: the lie of the land, the roads and the plots ----------
-   The high grass country, x 30000 to 56000, z -40000 to -22000: Norvale to the west, Dalmalio to the south, Yunhai to the east. One long
+   The high grass country, x 30000 to 56000, z -47500 to -22000 (past -37000 or so it's the wild north, js/am/alnorth.js): Norvale to the west, Dalmalio to the south, Yunhai to the east. One long
    road across it, three small towns on it, and otherwise quiet. Only sums and short lists here: everything you can see is in js/alland.js
    (ground, water, what grows, the sights), js/altown.js (towns, signs, borders, rooms) and js/alife.js (animals, cars), fetched as you come
    near. docs/ALTANUUR.md says what's where. Nobody starts here and nobody can be a citizen: it's a country for going through.
@@ -9,7 +9,7 @@
      alEdge(x,z)    metres to the edge of the nearest road, up to 60
      ALROADS, ALJ   its roads (those in Norvale and Dalmalio that lead to it as well), and the same by name
      alWater(x,z)   the level of the water at a spot, or null */
-const ALB={x0:30000,x1:56000,z0:-40000,z1:-22000},ALGATE={x:56000,z:-30500,y:1080},alP=(e,n)=>[e*1000,-n*1000];
+const ALB={x0:30000,x1:56000,z0:-47500,z1:-22000},ALGATE={x:56000,z:-30500,y:1080},alP=(e,n)=>[e*1000,-n*1000];
 const ALTOWNS=[['Tavrin',37,27,.36,1014],['Merrukh',43.3,30.2,.32,1052],['Ondolai',49.1,29,.32,1086]].map(([name,e,n,r,y])=>({name,x:e*1000,z:-n*1000,R:r*1000,y}));
 const ALLAKE={x:47350,z:-28350,rx:930,rz:700,y:1079};          /* the salt lake: a hand deep, and as flat as a plate */
 const ALTARN={x:40560,z:-25350,rx:250,rz:170,y:0};                /* where the river gives up: reeds and cranes */
@@ -80,9 +80,10 @@ function alRaw(x,z){let h=alLand(x,z);const F=ALF;F.e=1e9;F.dr=0;F.lean=1;F.gr=0
   /* down into Dalmalio's mountains, and past the end of those, to the sea */
   const S=lerp(-24000,-27200,smooth(42500,45500,x));if(z>S)h=lerp(h,dmRaw(x,z),smooth(S,-22000,z));
   if(x>55000)h=lerp(h,alEast(z),smooth(55000,56000,x));
+  if(z<-36400){const w=anW(x,z);if(w>0){h=anLand(x,z,h);if(F.tarn<-60)h+=alLeant(x,z)*w;}}
   return h;}
 /* the lie of the land leans towards the roads (as ttLean does). One sheet of numbers for the roads in all three countries: nvRaw and dmRaw ask it too */
-const ALL={x0:24000,z0:-40400,n:812,m:626,s:40,S:null};
+const ALL={x0:24000,z0:-47800,n:812,m:811,s:40,S:null};
 function alLean(r){const D=ALL,R0=r.cls==='alpath'?90:r.name==='AN1'||r.cls!=='b'?200:420;if(!D.S)for(const k of'SWMC')D[k]=new Float32Array(D.n*D.m);
   for(let i=0;i<r.n;i+=2){const p=r.pts[i];if(p.br)continue;const R=R0>300?lerp(80,R0,smooth(0,900,p.s)):R0,d=p.y-.24-p.t0,i0=Math.max(0,Math.ceil((p.x-R-D.x0)/D.s)),i1=Math.min(D.n-1,Math.floor((p.x+R-D.x0)/D.s)),j0=Math.max(0,Math.ceil((p.z-R-D.z0)/D.s)),j1=Math.min(D.m-1,Math.floor((p.z+R-D.z0)/D.s));
     for(let j=j0;j<=j1;j++)for(let a=i0;a<=i1;a++){const e=Math.hypot(D.x0+a*D.s-p.x,D.z0+j*D.s-p.z);if(e>=R)continue;const w=smooth(R,30,e),q=w*w*w*w,k=j*D.n+a;D.S[k]+=q*d;D.W[k]+=q;if(w>D.M[k])D.M[k]=w;}}
@@ -129,7 +130,7 @@ function alGround(x,z,m){m=m||2;let h=alRaw(x,z);const e=ALF.e,dr=ALF.dr,salt=AL
 /* the water at a spot: its level, or null. The salt lake's too shallow to count */
 function alWater(x,z){if(x>39000&&x<42000){const l=TTLG.get(ttLk(x,z));if(l)for(const e of l){if(e.L.k!=='althr')continue;const q=ttNear(e,x,z),P=e.L.pts,a=P[q.i-1],b=P[q.i];if(q.d<lerp(a.hw,b.hw,q.t))return lerp(a.y,b.y,q.t);}
     if(Math.abs(x-ALTARN.x)<400&&Math.abs(z-ALTARN.z)<300){alRaw(x,z);if(ALF.tarn>0)return ALTARN.y;}}
-  return null;}
+  return anWater(x,z);}
 const alOnSalt=(x,z)=>{if(Math.abs(x-ALLAKE.x)>1100||Math.abs(z-ALLAKE.z)>850)return false;alRaw(x,z);return ALF.salt>4;};
 
 /* ---- roads ----
@@ -280,7 +281,7 @@ function alMapWater(g,T,sc){g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillSty
 
 /* for the wildlife book (js/ttbook.js adds them): what, and from how far off it counts */
 const ALSEEN={alhorse:['Wild horses',320],alcamel:['Two-humped camels',300],alsheep:['Fat-tailed sheep',160],algoat:['Steppe goats',140],almarmot:['Steppe marmots',60],alcrane:['Dancing cranes',220],aleagle:['A steppe eagle',420]};
-const AL_HELLOS=['Going through? Everybody is. Mind the horses, they\'re not going anywhere.','You\'ve got a face like a long road.','Wind\'s in the west. It was in the west yesterday. We\'re watching it.','If you see a grey horse, that\'s mine. If you see forty, those are mine as well.','Quiet today. It was noisy once. A Tuesday.','You can see my brother\'s house from here. He\'s four hours away. We wave.','No, that\'s not smoke, that\'s a lorry. It\'ll be here by teatime.','Fill up. Then fill the other thing up.','The camel was looking at you. Don\'t take it personally.','It\'s a big sky. You get used to it, and then you don\'t.'];
+const AL_HELLOS=['My old horse went to Yunhai once. No road, no gate. She came back in a week with snow on her. I asked her which way. She\'s a horse.','There\'s a way through the mountains. My grandmother walked it. She wouldn\'t say where, only that the grass remembers.','Going through? Everybody is. Mind the horses, they\'re not going anywhere.','You\'ve got a face like a long road.','Wind\'s in the west. It was in the west yesterday. We\'re watching it.','If you see a grey horse, that\'s mine. If you see forty, those are mine as well.','Quiet today. It was noisy once. A Tuesday.','You can see my brother\'s house from here. He\'s four hours away. We wave.','No, that\'s not smoke, that\'s a lorry. It\'ll be here by teatime.','Fill up. Then fill the other thing up.','The camel was looking at you. Don\'t take it personally.','It\'s a big sky. You get used to it, and then you don\'t.'];
 /* what the town halls say about it (hallinfo.js). There's no hall here, and no citizens: it's a country for going through */
 const ALHALL={map:'Altanuur',motto:'nearly there',get:'No visa. The N5 from Edelfirn in Norvale, or the D5 from Vignola in Dalmalio. Take a coat.',
   hello:'"Altanuur! You won\'t find a town hall. You\'ll hardly find a town."',
@@ -322,11 +323,12 @@ function alColour(x,z,h,sl,C){alRaw(x,z);const F=ALF,n=vnoise(x/95,z/95),q=vnois
   if(F.tarn>-50){_alc.setRGB(.30,.36,.16);C.lerp(_alc,smooth(-50,-10,F.tarn)*.85);if(F.tarn>1){_alc.setRGB(.24,.25,.18);C.lerp(_alc,.9);}}
   for(const t of ALTOWNS){const d=Math.hypot(x-t.x,z-t.z);if(d<t.R*.8){_alc.setRGB(.56,.47,.32);C.lerp(_alc,smooth(t.R*.8,60,d)*.62);}}
   if(h>1420){_alc.setRGB(.42,.40,.36);C.lerp(_alc,smooth(1420,1700,h));}
+  if(z<-36400)anColour(x,z,h,C);
   if(z>-24300){dmColour(x,z,h,sl,_alc2);C.lerp(_alc2,smooth(-24300,-22100,z));}}
 /* larches, in the hollows: Hask's Wood by the way in from Norvale, one past the river, one before the dunes, and odd ones along the river */
 const ALWOODS=[[32.7,28.0,1050,620],[34.6,28.75,620,420],[41.9,31.05,820,430],[42.4,29.7,520,330],[50.35,30.9,620,430],[36.0,25.0,520,620],[46.7,30.6,900,420],[51.6,27.6,760,420]].map(([e,n,a,b])=>({x:e*1000,z:-n*1000,a,b}));
 function alWoodK(x,z){let k=0;for(const w of ALWOODS){const u=(x-w.x)/w.a,v=(z-w.z)/w.b,r=u*u+v*v;if(r<1.7)k=Math.max(k,smooth(1.25,.45,Math.sqrt(r)+.30*gnoise(x/230+w.a,z/230)));}return k>0?k*smooth(.30,.55,.5+.6*gnoise(x/120+4,z/120)+.25*k):0;}
 
-addLand({k:'altanuur',name:'Altanuur',...ALB,inland:true,flag:[0x1c2c5c,0xf4f2ea,0x1c2c5c],fl:'d',tint:[0x1c2c5c,0xd9a441,0x1c2c5c],raw:alRaw,ground:alGround,colour:alColour,sea:()=>-9e3/* nowhere near it. Dalmalio's own sums are no good this far north: by them it's all sea again */,top:2900,ownSigns:true,fw:-.3,farS:160,edge:(x,z)=>{const e=alEdge(x,z);if(e<34)return e;alRaw(x,z);return ALF.e<14?0:e;},water:alWater,hall:ALHALL,
+addLand({k:'altanuur',name:'Altanuur',...ALB,inland:true,flag:[0x1c2c5c,0xf4f2ea,0x1c2c5c],fl:'d',tint:[0x1c2c5c,0xd9a441,0x1c2c5c],raw:alRaw,ground:alGround,colour:alColour,sea:()=>-9e3/* nowhere near it. Dalmalio's own sums are no good this far north: by them it's all sea again */,top:3600,ownSigns:true,fw:-.3,farS:130,edge:(x,z)=>{const e=alEdge(x,z);if(e<34)return e;alRaw(x,z);return ALF.e<14?0:e;},water:alWater,hall:ALHALL,
   stuck:alStuck,plate:[0x1c2c5c,0xd9a441],roads:altanuurRoads,plots:altanuurPlots,row:()=>null,
-  files:['js/alland.js','js/altown.js','js/ttwild.js','js/ttcars.js','js/alife.js','js/alyurt.js'],stubs:{updateAltanuur(){}}});
+  files:['js/alland.js','js/alnorthland.js','js/altown.js','js/ttwild.js','js/ttcars.js','js/alife.js','js/alyurt.js'],stubs:{updateAltanuur(){}}});

@@ -189,7 +189,7 @@ function drawNet(g,T,sc,view,minPx){
   g.strokeStyle='#3f83b0';g.lineCap='round';g.lineJoin='round';
   for(const rv of WATERLINES){g.lineWidth=Math.max(2,rv.hw*2/sc);g.beginPath();for(let i=0;i<rv.pts.length;i+=4){const[a,b]=T(rv.pts[i][0],rv.pts[i][1]);i?g.lineTo(a,b):g.moveTo(a,b);}g.stroke();}
   const step=Math.max(1,Math.round(sc*2/8));
-  for(const cls of MAP_ORDER)for(const r of ROADS){if(r.cls!==cls)continue;const bb=r.bb;if(bb[1]<view[0]||bb[0]>view[1]||bb[3]<view[2]||bb[2]>view[3])continue;
+  for(const cls of MAP_ORDER)for(const r of ROADS){if(r.cls!==cls||r.wild)continue;const bb=r.bb;if(bb[1]<view[0]||bb[0]>view[1]||bb[3]<view[2]||bb[2]>view[3])continue;
     const thin=cls==='street'||cls==='pedestrian'||cls==='promenade';if(sc>75&&thin)continue;
     g.globalAlpha=thin&&sc>12?.55:1;g.strokeStyle=thin&&sc>12?'#8d8a84':MAPCOL[cls];g.lineWidth=thin&&sc>12?clamp(26/sc,.5,1.4):Math.max(minPx*({motorway:2,dual:1.8,a:1.45,ring:1.45,lane:.75,b:1.1,dirt:.8,trail:.55,plank:.55,dust:.6,yupath:.55,yustair:.55,yustone:.6}[cls]||1),MAPW[cls]/sc*1.6);g.beginPath();
     for(let i=0;i<r.n;i+=step){const[a,b]=T(r.pts[i].x,r.pts[i].z);i?g.lineTo(a,b):g.moveTo(a,b);}const[a,b]=T(r.pts[r.n-1].x,r.pts[r.n-1].z);g.lineTo(a,b);g.stroke();}
@@ -263,7 +263,7 @@ function drawGPS(){
   g.fillStyle='#0c0a1d';g.fillRect(0,0,256,256);
   const R=260*sc;
   g.strokeStyle='#20486a';g.lineCap=g.lineJoin='round';for(const rv of WATERLINES){g.lineWidth=rv.hw*2/sc;g.beginPath();let on=false;for(let i=0;i<rv.pts.length;i+=2){const p=rv.pts[i];if(Math.abs(p[0]-cx)>R+60||Math.abs(p[1]-cz)>R+60){on=false;continue;}const[a,b]=T(p[0],p[1]);on?g.lineTo(a,b):g.moveTo(a,b);on=true;}g.stroke();}
-  for(const cls of MAP_ORDER)for(const r of ROADS){if(r.cls!==cls||!P.foot&&cls==='yupath')continue;const bb=r.bb;if(bb[1]<cx-R||bb[0]>cx+R||bb[3]<cz-R||bb[2]>cz+R)continue;
+  for(const cls of MAP_ORDER)for(const r of ROADS){if(r.cls!==cls||r.wild||!P.foot&&cls==='yupath')continue;const bb=r.bb;if(bb[1]<cx-R||bb[0]>cx+R||bb[3]<cz-R||bb[2]>cz+R)continue;
     g.strokeStyle=cls==='motorway'||cls==='slip'?'#3a5a9a':cls==='dual'?'#7a4a5e':cls==='a'||cls==='ring'||cls==='roundabout'||cls==='bridge'?'#5a3f58':'#343852';
     g.lineWidth=Math.max(4,MAPW[cls]*1.4/sc*2);g.lineCap='round';g.lineJoin='round';g.beginPath();let first=true;
     for(let i=0;i<r.n;i+=2){const p=r.pts[i];if(Math.abs(p.x-cx)>R||Math.abs(p.z-cz)>R){first=true;continue;}const[a,b]=T(p.x,p.z);first?g.moveTo(a,b):g.lineTo(a,b);first=false;}g.stroke();}

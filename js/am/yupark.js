@@ -74,6 +74,7 @@ function yvLakeM(x,z){const L=YVL_,dx=x-L.x,dz=z-L.z,r=Math.hypot(dx/L.rx,dz/L.r
    What's in it is in js/yu/yubamwood.js */
 function yvBam(x,z){if(z>-35850||z<-41100||x<65000||x>69700)return 0;const n=-z+150*gnoise(x/170+3,z/170);return smooth(35950,36350,n)*smooth(40960,40480,n)*smooth(65000,65700,x)*smooth(69700,69000,x);}
 /* two level places in it that nothing leads to: [x, z, how big, y] the hut, and the clearing. They aren't on YUSITES, because every rock up here is thrown down by the same dice and one more site would move them all */
+const YVTUB=[];      /* hot tubs: here, because js/yu/yupark2.js asks before the houses are up */
 const YVPAD=[[67325,-38500,8,565.4,9],[66545,-40210,15,786.6,16]];
 let yvRaw=function(x,z,h){if(x<63000||x>69500)return h;
   for(const p of YVPAD){const d=Math.hypot(x-p[0],z-p[1]);if(d<p[2]+p[4]){h=lerp(h,p[3],smooth(p[2]+p[4],p[2],d));yuFine(d-p[2]-p[4]-4,1.4);YUF.lean*=smooth(0,14,d-p[2]);return h;}}

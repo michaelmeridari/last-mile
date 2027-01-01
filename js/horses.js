@@ -62,7 +62,7 @@ const HORSES=[
     c:{c:[.72,.72,.73],c2:[.82,.81,.80],pt:[.34,.33,.34],mane:[.86,.85,.84],mane2:[.66,.66,.68],seed:84,size:.98}}];
 /* what to call one, what it eats out of your hand, and its voice: never a horse's from a camel */
 const horseCamel=i=>HORSES[i].kind==='camel',horseWord=i=>horseCamel(i)?'camel':HORSES[i].kind==='pony'?'pony':'horse',horseVoice=(q,n)=>q.d.kind!=='camel'?n:SFX['camel-groan']?'camel-groan':'';
-const SNOWY=(x,z,y)=>landOf(x,z)==='yunhai'&&z<-36000&&(y??groundH(x,z))>1240;
+const SNOWY=(x,z,y)=>{if(z>-36000||x<30000)return false;const l=landOf(x,z),w=x<62700?anW(x,z):0;/* in the wild north of Altanuur it starts higher up: js/am/alnorth.js */return l==='yunhai'?(y??groundH(x,z))>1240+anLift(x)*w:l==='altanuur'&&w>.4&&(y??groundH(x,z))>1680;};
 const inTam=(x,z)=>landOf(x,z)==='tamarrakh';
 const horseName=i=>petName(HORSES[i].id,HORSES[i].name);
 /* HO: you. me which horse you're on (-1 none), fav your favourite (chosen: whether you chose), carrots in your pocket */
@@ -79,10 +79,10 @@ const HSITE={haw:{k:'haw',F:HY,name:'Hawthorn Stables',yaw:HY?HY.rot:0,pad:HY&&H
     home(u,v,in_,to,n){const L=[],x=this.box(n)[0];if(!in_){if(v<-12)L.push([22.5,-28],[22.5,-12],[20,-8]);else L.push([-24,14.5],[-4,8]);}
       if(to==='tied')L.push([-3.6,-4],this.tied);else if(to==='stall')L.push([x,-9],[x,-12.4],[x,-15.2]);else L.push([20,-4.3],[26,-4.3],[34,-5],[38,-3]);return L;}},
   /* wild: there's no stall and no fence. pad: how far they wander; ring, rr: the yurt, which they go round; tied, block: the hitching line and the stone beside it */
-  yurt:{k:'yurt',wild:true,F:AY.lane?AY:null,name:'The wild ones',yaw:Math.PI/2,pad:[-46,50,-44,40],ring:[0,1.5],rr:8.6,tied:[11.6,5.2],box:n=>[18+n*3,-14],flat:()=>null,out:[14,6,0],block:[11.9,6.75],tack:[14.6,4.0],carrots:[8.4,8.2],key:'lm-horse-yurt',T:AY.T,box0:[-12,20,-12,16],
+  yurt:{k:'yurt',wild:true,far:26000/* they know the way across: js/am/alnorth.js */,F:AY.lane?AY:null,name:'The wild ones',yaw:Math.PI/2,pad:[-46,50,-44,40],ring:[0,1.5],rr:8.6,tied:[11.6,5.2],box:n=>[18+n*3,-14],flat:()=>null,out:[14,6,0],block:[11.9,6.75],tack:[14.6,4.0],carrots:[8.4,8.2],key:'lm-horse-yurt',T:AY.T,box0:[-12,20,-12,16],
     home(u,v,in_,to,n){return to==='tied'?[[u>9?16:5,12],[13.5,8],this.tied]:[[Math.sign(u||1)*(13+n*4),10+n*3]];}},
   /* three boxes under a roof with its corners up, and a paddock in the snow. SNF's in js/am/yupark.js */
-  snow:{k:'snow',F:typeof SNF!=='undefined'&&LANDS.yunhai?SNF:null,name:'Snow at the Door',yaw:195*Math.PI/180+Math.PI,pad:[-10,5.5,4.4,19],ring:[-2.5,12],tied:[7.8,2.5],box:n=>[-3.6+n*3,-1.25],flat:(x,z)=>{const[u,v]=SNF.L(x,z);return u>-5.6&&u<5.6&&v>-5&&v<3.6?SNF.y:null;},out:[2,3.1,Math.PI/2],block:[8.95,2.6],tack:[4.75,-.9],carrots:[5.9,1.0],key:'lm-horse-snow',T:null,box0:[-8,11,-6,6],
+  snow:{k:'snow',far:26000,F:typeof SNF!=='undefined'&&LANDS.yunhai?SNF:null,name:'Snow at the Door',yaw:195*Math.PI/180+Math.PI,pad:[-10,5.5,4.4,19],ring:[-2.5,12],tied:[7.8,2.5],box:n=>[-3.6+n*3,-1.25],flat:(x,z)=>{const[u,v]=SNF.L(x,z);return u>-5.6&&u<5.6&&v>-5&&v<3.6?SNF.y:null;},out:[2,3.1,Math.PI/2],block:[8.95,2.6],tack:[4.75,-.9],carrots:[5.9,1.0],key:'lm-horse-snow',T:null,box0:[-8,11,-6,6],
     home(u,v,in_,to,n){const L=[],x=this.box(n)[0];if(!in_)L.push([9.5,9]);if(to==='tied')L.push([7.8,6.4],[7.8,4],this.tied);else if(to==='stall')L.push([x,3.1],[x,1.4],[x,-1.3]);else L.push([2,3.1],[2,7],[0,9]);return L;}},
   /* the camels: the same idea, nearer together, by the well. Nothing at all until its country's there */
   tam:{k:'tam',wild:true,F:typeof TMPEN!=='undefined'?TMPEN:null,name:'The camels',yaw:Math.PI/2,pad:[-18,18,-18,18],ring:[0,0],rr:7.2,tied:[6,0],box:n=>[10+n*2.8,-9],flat:()=>null,out:[9,2,0],block:[6.3,1.6],tack:[8.9,-1.4],carrots:[8.6,1.6],key:'lm-horse-tam',T:null,box0:[-4,14,-6,8],
@@ -105,7 +105,7 @@ function horseBar(x,z,y,hop,R){const c=collideWorld(x,z,R||.42,y+(hop||0));if(c.
   if(railDist(x,z)<4.5){const r=roadAt(x,z,y);if(!(r&&r.on))return'rail';}return'';}
 /* low enough to jump: solid at your feet and clear over the top */
 const horseHop=(x,z,y)=>!!collideWorld(x,z,.30,y+.05).hit&&!collideWorld(x,z,.30,y+.62).hit&&!skHitTree(x,z,.3);
-function horseFloor(x,z,y){if(inTam(x,z))return'sand';if(SNOWY(x,z,y)){const r=roadAt(x,z,y);return r&&r.on&&r.r.cls!=='yupath'?'road':'snow';}if(landOf(x,z)==='norvale'){const r=roadAt(x,z,y);return r&&r.on&&r.r.cls!=='lane'?'road':'snow';}const f=hyFlat(x,z);if(f!==null)return'sand';const n=HTK.near(x,z);if(n&&n.d<HTK.wide(n.s)+.2){const r=roadAt(x,z,y);if(!(r&&r.d<r.r.half))return'sand';}const r=roadAt(x,z,y);if(r&&r.on&&r.r.cls!=='algrass'||courtAt&&courtAt(x,z))return'road';return'grass';}
+function horseFloor(x,z,y){if(inTam(x,z))return'sand';if(SNOWY(x,z,y)){const r=roadAt(x,z,y);return r&&r.on&&r.r.cls!=='yupath'&&!r.r.wild?'road':'snow';}if(landOf(x,z)==='norvale'){const r=roadAt(x,z,y);return r&&r.on&&r.r.cls!=='lane'?'road':'snow';}const f=hyFlat(x,z);if(f!==null)return'sand';const n=HTK.near(x,z);if(n&&n.d<HTK.wide(n.s)+.2){const r=roadAt(x,z,y);if(!(r&&r.d<r.r.half))return'sand';}const r=roadAt(x,z,y);if(r&&r.on&&r.r.cls!=='algrass'&&!r.r.wild||courtAt&&courtAt(x,z))return'road';return'grass';}
 /* ================= sounds made from nothing =================
    There are no recordings of a horse yet, so these are worked out here: thumps, clicks and filtered breath, a few takes of
    each, put in SFX under the names a recording would have. If one is ever made, loadClips() puts it in the same place. */
@@ -272,13 +272,13 @@ function horseRide(q,dt,live){const d=q.d,H=q.H,K=live&&!phoneOpen&&!HO.off?keys
   q.pull=lerp(q.pull||0,HO.halt?1:s&&!HO.off?.52:0,1-Math.exp(-dt*(HO.halt?13:8)));
   /* what the ground, the legs and the horse itself have to say about it */
   if(!(HO.kt>0)){HO.kt=.18;HO.kind=horseFloor(q.x,q.z,q.y);HO.slope=(horseY(q.x+fx*2.4,q.z+fz*2.4,q.y)-horseY(q.x-fx*1.6,q.z-fz*1.6,q.y))/4;}HO.kt-=dt;
-  /* a camel is made for a long way, and for dunes */let top=4;const home=cam?0:Math.hypot(q.x-q.S.F.x,q.z-q.S.F.z);if(HO.tired>1)HO.puff=true;if(HO.tired<.45)HO.puff=false;q.tiredE=HO.puff;if(HO.puff)top=2;if(HO.kind==='road')top=Math.min(top,3);if(home>2000)top=Math.min(top,2);if(Math.abs(HO.slope)>(cam?.42:.30))top=Math.min(top,2);if(Math.abs(HO.slope)>(cam?.72:.48))top=1;
-  if(HO.gt>top){HO.gt=top;if(HO.puff&&HO.nag<=0){HO.nag=20;toast(horseName(q.i),'Needs a breather. A walk will do it');}else if(home>2000&&HO.nag<=0){HO.nag=25;toast(horseName(q.i),'Keeps an ear turned for home. It\'s a long way');}}HO.nag-=dt;
+  /* a camel is made for a long way, and for dunes */let top=4;const FAR=q.S.far||2000,home=cam?0:Math.hypot(q.x-q.S.F.x,q.z-q.S.F.z);if(HO.tired>1)HO.puff=true;if(HO.tired<.45)HO.puff=false;q.tiredE=HO.puff;if(HO.puff)top=2;if(HO.kind==='road')top=Math.min(top,3);if(home>FAR)top=Math.min(top,2);if(Math.abs(HO.slope)>(cam?.42:.30))top=Math.min(top,2);if(Math.abs(HO.slope)>(cam?.72:.48))top=1;
+  if(HO.gt>top){HO.gt=top;if(HO.puff&&HO.nag<=0){HO.nag=20;toast(horseName(q.i),'Needs a breather. A walk will do it');}else if(home>FAR&&HO.nag<=0){HO.nag=25;toast(horseName(q.i),'Keeps an ear turned for home. It\'s a long way');}}HO.nag-=dt;
   HO.tired=clamp(HO.tired+dt*((q.g>3.5?1/62/d.wind:q.g>2.6?1/900/(cam?d.wind/2:1):q.g>1.6?-1/70:-1/24)),0,1.05);
   HO.eager+=dt;if(d.easy&&HO.gt>=(cam?4:3)&&HO.eager>(HO.gt===4?11:30)){HO.gt--;HO.eager=0;}if(d.keen&&HO.gt===3&&q.g>2.8&&HO.eager>9&&HO.kind!=='road'&&!run&&top>3){HO.gt=4;HO.eager=0;if(HO.nag<=0){HO.nag=40;toast(horseName(q.i),'Has decided it\'s a race');}}
   if(d.snack&&HO.gt===0&&Math.abs(q.v)<.05&&!run){HO.lone+=dt;q.graze=lerp(q.graze,HO.lone>5&&HO.kind==='grass'?1:0,1-Math.exp(-dt*1.2));}else{HO.lone=0;q.graze=lerp(q.graze,0,1-Math.exp(-dt*4));}
   /* over 2.6 km from home it wants to turn round, and kindly insists */
-  if(home>2600){const a=Math.atan2(-(q.S.F.x-q.x),-(q.S.F.z-q.z)),e=Math.atan2(Math.sin(a-q.yaw),Math.cos(a-q.yaw));if(Math.abs(e)>1){HO.gt=Math.min(HO.gt,1);q.yaw+=Math.sign(e)*dt*(home>2750?1.1:.45);if(HO.nag<=0){HO.nag=16;toast(horseName(q.i),'That\'s far enough. Home\'s this way');}}}
+  if(home>FAR+600){const a=Math.atan2(-(q.S.F.x-q.x),-(q.S.F.z-q.z)),e=Math.atan2(Math.sin(a-q.yaw),Math.cos(a-q.yaw));if(Math.abs(e)>1){HO.gt=Math.min(HO.gt,1);q.yaw+=Math.sign(e)*dt*(home>FAR+750?1.1:.45);if(HO.nag<=0){HO.nag=16;toast(horseName(q.i),'That\'s far enough. Home\'s this way');}}}
   const slow=cam?(1-.48*clamp(HO.slope,0,.75))*(HO.slope<-.2?1-clamp(-HO.slope-.2,0,.5)*.9:1):(1-.55*clamp(HO.slope,0,.6)*1.5)*(HO.slope<-.12?1-clamp(-HO.slope-.12,0,.4)*1.4:1)*(HO.kind==='sand'?1:.96);
   let vt=HO.gt?GT[HO.gt].v*d.top*H.scale*slow*(1-.16*Math.abs(q.st)*(HO.gt>2?1:0)):0;if(HO.gt===0&&s&&HO.shold>.45&&!HO.off&&!setR&&!HO.halt)vt=-.85;if(HO.sf&&HO.sf.boost)vt*=1;
   /* looking where it's going */

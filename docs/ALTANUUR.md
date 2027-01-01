@@ -11,6 +11,13 @@ general services only. Nobody starts here and nobody can be a citizen: it isn't 
 - The gatehouse (stone towers where the booths would be, timber hall over the road) stands across the line, x 55995.6 to 56004.4, on top of the usual post, whose own canopy it hides (p.m.visible=false).
   The turning place is on our side, south of the road: x 55852 to 55944, z -30495 to -30431, level at 1080 (ALSITES.gate).
 
+## The wild north (Rose's)
+Everything behind the ridge, z -37000 to -47500, and over the border to the Hidden Peaks. `js/am/alnorth.js` has the ground, lakes, forests, both ways through it and the gap in the border; `js/alnorthland.js` draws the water and plants the trees; the paint is `anwild` in `js/am/terrain.js`.
+- The great mountain is 3,412 m, the highest on this continent (the one in the arctic is to be higher, and harder). `ANSPINE` is the ridge the trail goes up.
+- The trails are roads called "Not on the map" with `wild:true`: no map draws them, the GPS and walkers don't use them, and nothing may be signposted. People in the towns may say a way exists, never where.
+- No people, posts, steps or buildings up there. No bikes (`anNoWheels`). On foot or on a horse you can cross into Yunhai there without a visa (`anGap`).
+- It snows instead of raining above about 1,700 m.
+
 ## Files
 - js/am/altanuur.js: always loaded, sums and lists. Land, water, roads, plots, menus, what people say, light, colours, ALHALL (what the town halls say about it), ALSEEN (wildlife book).
 - js/alland.js: ground close up, water, the salt mirror, plants, telegraph poles, the sights, sounds, updateAltanuur().

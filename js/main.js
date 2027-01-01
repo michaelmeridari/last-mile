@@ -66,7 +66,7 @@ function frame(now){
   /* ferry rails and quay edges, the border, and the sea */
   {const f=holdOnFerry('bike',P.pos.x,P.pos.z,.7);if(f.hit){P.pos.x=f.x;P.pos.z=f.z;if(P.v>9){P.shake=.6;sfx('crash',.4);}P.v=Math.min(P.v,3)*Math.exp(-dt*6);}
    {const k=AB.bike<0&&trackHold('bike',P.pos.x,P.pos.z,.7);if(k){if(P.v>12){P.shake=.5;if(P.crashT<=0){P.crashT=.7;sfx('crash',.35);bikeHurt(2.5);}}P.pos.x=k.x;P.pos.z=k.z;P.v*=Math.exp(-dt*3.2);}}
-   const b=borderHold(P.pos.x,P.pos.z,.9,'bike');if(b.hit){P.pos.x=b.x;P.pos.z=b.z;P.v*=Math.exp(-dt*14);if(live)borderTold(b.x,b.z);}
+   anWheels();const b=borderHold(P.pos.x,P.pos.z,.9,'bike');if(b.hit){P.pos.x=b.x;P.pos.z=b.z;P.v*=Math.exp(-dt*14);if(live)borderTold(b.x,b.z);}
    if(AB.bike<0&&deep(P.pos.x,P.pos.z,surfaceH(P.pos.x,P.pos.z,P.pos.y))){P.pos.set(DRY.x,surfaceH(DRY.x,DRY.z),DRY.z);P.yaw=DRY.yaw+Math.PI;P.v=0;P.shake=.5;bikeHurt(8);sfx('splash',.8);if(!told('splash'))tell('dispatch',['Was that a splash? Your bike doesn\'t float. We\'ve fished you out this once.','We\'ll do it again, mind.']);}
    else if((DRY.t-=dt)<0&&!P.foot&&AB.bike<0&&!onQuay(P.pos.x,P.pos.z)&&!wet(P.pos.x,P.pos.z,P.pos.y)){DRY.t=.7;DRY.x=DRY.nx??P.pos.x;DRY.z=DRY.nz??P.pos.z;DRY.yaw=DRY.nyaw??P.yaw;DRY.nx=P.pos.x;DRY.nz=P.pos.z;DRY.nyaw=P.yaw;}}
   /* follow the ground and the roads (decks and ramps included); tilt with the slope */

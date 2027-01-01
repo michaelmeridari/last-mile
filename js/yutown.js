@@ -181,7 +181,7 @@ yuLater(function*(){for(const s of YUSPAN){if(s.span==='gorge')yield*yuRainBridg
 
 /* ---- low rails of stone and timber, wherever the ground falls away beside a road ---- */
 const YUBARR=new Map();
-yuLater(function*(){for(const r of YUROADS){if(!['a','b','lane','yupath'].includes(r.cls)||r.rope)continue;for(const s of[-1,1]){yield;const need=[];for(let i=0;i<r.n;i++){const p=r.pts[i],at=e=>groundH(p.x-p.tz*s*(r.half+e),p.z+p.tx*s*(r.half+e));need.push(p.y-at(4.5)>2.1||p.y-at(9)>4.4);if(i%25===24)yield;}
+yuLater(function*(){for(const r of YUROADS){if(!['a','b','lane','yupath'].includes(r.cls)||r.rope||r.wild)continue;for(const s of[-1,1]){yield;const need=[];for(let i=0;i<r.n;i++){const p=r.pts[i],at=e=>groundH(p.x-p.tz*s*(r.half+e),p.z+p.tx*s*(r.half+e));need.push(p.y-at(4.5)>2.1||p.y-at(9)>4.4);if(i%25===24)yield;}
     const open=[];for(let i=0;i<r.n;i++){if(i%40===39)yield;const p=r.pts[i],x=p.x-p.tz*s*(r.half+1.3),z=p.z+p.tx*s*(r.half+1.3),q=roadAt(x,z,p.y);open.push((i>1&&i<r.n-2||r.cls!=='yupath')&&!(q&&q.r!==r&&q.d<q.r.half+1.6)&&!yuSiteAt(x,z,-1));}yield;
     const f=need.map((_,i)=>{if(!open[i])return false;for(let k=-3;k<=3;k++)if(need[i+k])return true;return false;});yield;
     /* a gap of a few lengths with nothing in the way isn't worth stopping for */for(let i=1,g=-1;i<r.n;i++){if(f[i]){if(g>=0&&i-g<9&&open.slice(g+1,i).every(Boolean))f.fill(true,g+1,i);g=i;}}

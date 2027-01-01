@@ -15,6 +15,7 @@
 /* a surprise: put a fifth thing on the end of the line, the localStorage name of whatever they've got to have done first ('' for the picture if it has none), and nobody hears of it till then */
 const ltTold=()=>LTNEWS.filter(n=>{try{return!n[4]||!!localStorage.getItem(n[4]);}catch(_){return false;}});
 const LTNEWS=[
+  ['1 January','The mountains behind the mountains','North of the grass in Altanuur, behind the ridge you can see from everywhere, it goes on: lakes, forest, and the highest mountain this side of the sea. There\'s no road, no sign and nobody there. Up high it only ever snows. The bike won\'t go, and neither will we, but we\'re told the view is something.','',''],
   ['1 January','Three horses in the snow','Snow at the Door is timber all over now, roof and all, and there\'s a stable beside it. Inkstone is black and knows it, Persimmon is glad it\'s you, and First Snow is in the paddock somewhere. Keep looking.','','lm-ygone'],
   ['31 December','Wire, tape and hope','Garages, cafés and services sell repair kits, thirty pounds each, and two fit in your panniers. Press E at the back of the bike to patch it up at the side of the road. It works on a mate\'s bike as well.'],
   ['31 December','Over you go','You can jump over anything that looks low enough to jump over: fences, garden walls, railings. And nobody stops you at the edge of a slope any more. What\'s at the bottom is your own affair.'],

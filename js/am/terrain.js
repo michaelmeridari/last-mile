@@ -296,6 +296,27 @@ vec3 alta(vec3 c,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.
   float cl=smoothstep(.50,.66,va(w*.00085-uTime*vec2(.0042,.0013))*.72+va(w*.0026-uTime*vec2(.0125,.004))*.28);c*=1.-.34*cl*(1.-uNight)*(1.-uRain);
   return c;}
 #endif
+/* the wild north of Altanuur (js/am/alnorth.js), and as far over the border as the Hidden Peaks: dark forest with larches turning gold in it, meadows, grey rock in bands with the scree
+   lying under it, and snow on everything high. am: how much of a spot is that */
+#if defined(L_AL)||defined(L_YN)
+float am(vec2 w,float a){float n=(a-.5)*300.;return max(smoothstep(44900.,47300.,w.x+n)*smoothstep(-37100.,-38700.,w.y+n),smoothstep(-41100.,-42800.,w.y+n))*smoothstep(29600.,31200.,w.x)*(1.-smoothstep(60400.,61800.,w.x));}
+vec3 anwild(vec3 o,vec2 w,float y,vec3 N,float px){float st=1.-N.y,nr=smoothstep(.5,.08,px),md=smoothstep(2.6,.5,px),mf=smoothstep(9.,2.,px),fr=smoothstep(520.,1900.,distance(w,cameraPosition.xz)),Y=y-440.*smoothstep(60600.,57200.,w.x);
+  float a=va(w*.021+5.),b=va(w*.14+3.),d=mix(.5,va(w*.8+7.),md),e=mix(.5,va(w*4.2),nr),f=mix(.5,va(w*11.),nr),h1=va(w*.0048+12.),h2=va(w*.016+9.),t=mix(.5,va(w*.105),mf)*.55+mix(.5,va(w*.31+4.),md)*.45;
+  float wk=smoothstep(.34,.17,o.r)*smoothstep(.52,.36,st+(b-.5)*.16);
+  /* between the trees: needles, moss and a bit of light */vec3 fl=mix(vec3(.15,.125,.065),vec3(.20,.21,.085),smoothstep(.40,.66,va(w*.11+3.)*.5+d*.5))*(.72+.56*e);
+  vec3 gr=mix(vec3(.030,.058,.036),vec3(.105,.160,.078),t),go=mix(vec3(.24,.155,.035),vec3(.55,.395,.115),t),wd=mix(gr,go,smoothstep(.53,.66,h1*.40+h2*.45+(t-.5)*.32+.10));
+  vec3 c=max(o,vec3(.30,.29,.13))*(.80+.16*a+.16*b+(d-.5)*.28+(e-.5)*.34+(f-.5)*.20);c=mix(c,vec3(.30,.255,.155)*(.75+.5*d),smoothstep(.62,.80,va(w*.39+19.)*.6+b*.4)*.5*md);
+  c=mix(c,mix(fl,wd,max(fr,smoothstep(.10,.30,st)*.35)),wk);
+  /* rock, where it's too steep for anything else: laid down in bands, tipped a little, and split from top to bottom */
+  vec2 q=vec2(abs(N.x)>abs(N.z)?w.y:w.x,y);float bd=va(vec2((y+w.x*.10+w.y*.06)*.045+a*1.5,h2*2.)),l2=mix(.5,va(vec2(y*.31+a*6.,b*2.)),mf),cr=mix(.5,va(q*vec2(.19,.055)+a*3.),mf),fi=mix(.5,va(q*vec2(1.3,1.9)),md),ff=mix(.5,va(q*vec2(5.1,7.3)),nr);
+  vec3 rk=mix(vec3(.275,.272,.270),vec3(.60,.585,.56),clamp(bd*.55+l2*.30+fi*.30-.10,0.,1.))*(.58+.50*cr+.22*(ff-.5));rk=mix(rk,vec3(.34,.30,.24),smoothstep(.60,.85,h2)*.35);
+  float rr=smoothstep(.20,.36,st+(b-.5)*.10+(d-.5)*.08),sc=smoothstep(.13,.20,st)*smoothstep(.40,.27,st)*smoothstep(.50,.64,va(w*.0085+17.)*.55+h2*.25+d*.20)*(1.-wk*.7);
+  c=mix(c,mix(vec3(.26,.255,.245),vec3(.56,.545,.51),clamp(.5+(d-.5)*.9+(e-.5)*.8,0.,1.)),sc*.85);c=mix(c,rk,rr);gBmp+=vec3(cr-.5,0.,fi-.5)*rr*.55*mf;
+  /* snow: lower where it's level, and on a wall only along the ledges */
+  float sn=smoothstep(1170.,1345.,Y+(a-.5)*150.+(b-.5)*110.-max(0.,st-.12)*560.+(l2-.5)*150.*rr)*smoothstep(.58,.38,st+(b-.5)*.14+(t-.5)*.10-(l2-.5)*.34);
+  vec3 sw=mix(vec3(.385,.445,.56),vec3(.475,.505,.555),smoothstep(0.,.55,N.y*.6+.4*b))*(.95+.07*d)*(.97+.05*e)*mix(1.,.86,smoothstep(.02,.30,st));gBmp*=1.-.8*sn;
+  return mix(c,sw,sn);}
+#endif
 /* Yunhai's far north (js/am/yupark.js): woods turning gold and red on every slope that'll hold one (painted, and all the more where the trees themselves are too far off to
    be drawn), pale rock where it's too steep for them, and snow on the tops, with the rock coming through it */
 #ifdef L_YN
@@ -424,7 +445,7 @@ if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w))),tr=clamp
   g1=dalm(g0,w,vWP.y,nw,px);
 #endif
 #ifdef L_AL
-  {vec3 a_=alta(g0,w,vWP.y,nw,px);
+  {vec3 a_=alta(g0,w,vWP.y,nw,px);if(w.y<-36900.){float k_=am(w,va(w*.0007));if(k_>0.)a_=mix(a_,anwild(g0,w,vWP.y,nw,px),k_);}
 #ifdef L_DM
   g1=mix(g1,a_,smoothstep(-22100.,-23900.,vWP.z));
 #else
@@ -434,6 +455,9 @@ if(vFw<-.5){vec2 w=vWP.xz;float px=max(length(dFdx(w)),length(dFdy(w))),tr=clamp
 #endif
 #ifdef L_YU
   {vec3 y_=yunh(g0,w,vWP.y,nw,px,vFw);
+#ifdef L_YN
+  if(w.y<-36900.&&w.x<61900.){float k_=am(w,va(w*.0007));if(k_>0.){gBmp*=1.-k_;y_=mix(y_,anwild(g0,w,vWP.y,nw,px),k_);}}
+#endif
 #ifdef L_AL
   g1=mix(g1,y_,smoothstep(55500.,56700.,vWP.x));
 #else

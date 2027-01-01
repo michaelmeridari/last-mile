@@ -295,7 +295,7 @@ function standing(list,g,indoor,hrs){for(const k in BODY){const l=list.filter(p=
    Walkers follow the pavement round their block, turning at each corner so nobody steps into the
    road, and appear and disappear out of sight. More by day and in the middle of town, fewer in rain. */
 const PN=140,WG=new Map(),WG_S=150;
-const hikeRoad=r=>r.cls==='trail'&&r.name!=='Kiroto Loop'||r.cls==='alpath'||r.cls==='yupath'||r.cls==='plank';      /* footpaths out in the wild: somebody with a rucksack now and then */
+const hikeRoad=r=>!r.wild&&(r.cls==='trail'&&r.name!=='Kiroto Loop'||r.cls==='alpath'||r.cls==='yupath'||r.cls==='plank');      /* footpaths out in the wild: somebody with a rucksack now and then */
 const pedRoad=r=>hikeRoad(r)||r.cls==='beach'||r.cls==='pedestrian'||r.cls==='promenade'||r.cls==='paved'||r.cls==='dust'||r.cls==='yustone',walkable=e=>e.r.cls==='street'||pedRoad(e.r);      /* paved: Dalmalio's narrow streets */
 for(const e of GEDGES){if(!walkable(e)||e.len<26)continue;for(let s=e.s0;s<e.s1;s+=WG_S*.6){const m=roadPointAt(e.r,s),k=Math.floor(m.x/WG_S)+','+Math.floor(m.z/WG_S);let l=WG.get(k);if(!l)WG.set(k,l=[]);if(!l.includes(e))l.push(e);}}
 const roadIsBridge=(r,s)=>!!r.pts[roadIndexAt(r,s)].br;

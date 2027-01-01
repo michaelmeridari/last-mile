@@ -230,7 +230,8 @@ let SNOWING=0;
 /* how much of what's coming down is snow: all of it in Norvale; in Altanuur it can't make up its mind. It turns from one to the other over an hour or two, by the game's own
    clock, so it's the same for both of you, and it's likelier to be snow at night and the higher you are. In between, it's both */
 /* and how much falls there when the weather's dry: LSNOWB.land(x,y,z) */
-const LSNOWB={},LSNOW={norvale:()=>1,altanuur:(x,y,z)=>{const t=clockS()/40;return smooth(.36,.64,vnoise(t*.55+13.7,4.2)+(FX.night.value-.4)*.22+(y-ALHI)*.0011);}},ALHI=420;
+const LSNOWB={},LSNOW={norvale:()=>1,altanuur:(x,y,z)=>{/* high in the north it never does anything else */if(z<-37000&&anW(x,z)>.3&&y>1690)return smooth(1690,1810,y);const t=clockS()/40;return smooth(.36,.64,vnoise(t*.55+13.7,4.2)+(FX.night.value-.4)*.22+(y-ALHI)*.0011);}},ALHI=420;
+/* and the wind takes some off the top of the great one, whatever the weather */LSNOWB.altanuur=(x,y,z)=>z<-41000&&y>2400?.16*smooth(2400,3100,y)*(.6+.4*Math.sin(clockS()*.11)):0;
 const snowPart=(x,y,z)=>{const f=LSNOW[landOf(x,z)];return f?f(x,y,z):0;};
 function updateSnow(dt,cw){const sp=snowPart(cw.x,cw.y,cw.z),nv=sp>.02,home=landOf(cw.x,cw.z)==='norvale',u=SNOWF.material.uniforms,r=nv&&roadAt(cw.x,cw.z,cw.y-1.3),cover=nv&&(P.inside||r&&r.r.tunnel&&r.on||underRoof(cw.x,cw.z));
   const want=!nv||cover?0:clamp(Math.max(W.rain*sp,home?.10*smooth(480,640,cw.y):LSNOWB[landOf(cw.x,cw.z)]?LSNOWB[landOf(cw.x,cw.z)](cw.x,cw.y,cw.z):0),0,1);SNOWING=cover||!nv?want:lerp(SNOWING,want,Math.min(1,dt*1.5));SNOWF.visible=SNOWING>.01;
