@@ -280,7 +280,7 @@ LXON=true;for(const L of LANDX)if(L.roads&&!L.inland)L.roads();      /* js/lands
 alpLane();          /* js/am/alpfarm.js: the lane to Obertrab, after all of those */
 for(const L of LANDX)if(L.roads&&L.inland)L.roads();      /* and the ones that lie behind the others: Altanuur's start from roads in two of them */
 rail2Bed();         /* js/am/rail2.js: the line to Portamare, over or under all of them */
-if(LANDS.altanuur){alYurtLane();if(LANDS.yunhai)anWays();}          /* js/am/alyurt.js: up to the yurt, after all of those */
+if(LANDS.altanuur){alYurtLane();if(LANDS.yunhai)anWays();alGatherRoads();/* js/am/algather.js */}          /* js/am/alyurt.js: up to the yurt, after all of those */
 /* streets that stop in the grass a few metres short of the road they were heading for, or of the end of another street round the corner: a short piece
    (class link) joins them up. It's a road of its own, laid last, so nobody's number moves; no houses are ever put along it */
 {const ends=[],TOWNY=['street','paved','dust','altrk','yustone','lane'],near=(x,z,m,self)=>{const out=[];for(const o of ROADS){if(o===self||o.tunnel||o.rope||o.closed&&o.cls!=='ring'||['motorway','slip','bridge','pad','track','yustair','yupath','alpath','trail'].includes(o.cls))continue;let b=null;for(let i=1;i<o.n;i++){const u=o.pts[i-1],v=o.pts[i];if(Math.abs(u.x-x)>m+40||Math.abs(u.z-z)>m+40)continue;const q=segDist(x,z,[u.x,u.z],[v.x,v.z]);if(q.d<m&&(!b||q.d<b.d))b={o,d:q.d,i,t:q.t,x:lerp(u.x,v.x,q.t),z:lerp(u.z,v.z,q.t),y:lerp(u.y,v.y,q.t),tx:v.tx,tz:v.tz};}if(b)out.push(b);}return out.sort((a,b)=>a.d-a.o.half-b.d+b.o.half);};
@@ -445,6 +445,8 @@ LINES.plank='float pk=vRd.y/.30,pf=fract(pk),ph=h21(vec2(floor(pk),5.)),pa=smoot
 LINES.algrav='tar=mix(vec3(.52,.47,.37),vec3(.66,.60,.48),n1*.7+.2*n2)*(1.+(gr-.5)*.30*near);float wt=max(smoothstep(.7,.1,abs(am-1.2)),smoothstep(.6,.1,abs(am-2.9))*.7);tar=mix(tar*vec3(.90,.88,.86),tar*1.10,wt);tar*=1.-.12*smoothstep(.55,.9,sin(vRd.y*7.+vn(vWP.xz*.6)*4.))*wt*near;tar=mix(tar,vec3(.50,.45,.25)*(.8+.4*n2),smoothstep(H-1.,H,am+(n2-.5)*.8)*.75);';
 LINES.altrk='tar=mix(vec3(.45,.36,.23),vec3(.58,.48,.31),n1*.7+.2*n2)*(1.+(gr-.5)*.26*near);float wt=smoothstep(.62,.12,abs(am-.85+.3*(vn(vRd.yy*.06)-.5)));vec3 gs=vec3(.47,.44,.21)*(.75+.5*n2);tar=mix(tar,gs,smoothstep(.5,.1,am)*smoothstep(.3,.6,vn(vWP.xz*.7))*.8);tar=mix(tar*.95,tar*1.1,wt);tar=mix(tar,gs,smoothstep(H-1.1,H,am+(n2-.5)*.9)*.85);{float sd=length((vWP.xz-vec2(52350.,-33400.))/vec2(1400.,1250.)),st=length((vWP.xz-vec2(47350.,-28350.))/vec2(930.,700.));tar=mix(tar,vec3(.76,.62,.40)*(.86+.2*n1)*(1.-.10*wt),smoothstep(.98,.80,sd));tar=mix(tar,mix(vec3(.66,.67,.67),vec3(.52,.54,.57),wt*.7)*(.92+.12*n2),smoothstep(1.02,.94,st));}soft=smoothstep(H,H-1.1,am+(vn(vWP.xz*1.1)-.5)*.8+(vn(vWP.xz*.27)-.5)*.4);';
 LINES.alpath='tar=mix(vec3(.44,.35,.23),vec3(.58,.47,.31),n1*.7+.2*n2)*(1.+(gr-.5)*.26*near);tar=mix(tar,vec3(.48,.45,.22)*(.75+.5*n2),smoothstep(H-.6,H,am+(vn(vWP.xz*1.4)-.5)*.8));if(vWP.x>44900.&&vWP.x<45800.)tar*=vec3(1.12,.72,.55);soft=smoothstep(H+.02,H-.55,am+(vn(vWP.xz*1.4)-.5)*.5+(vn(vWP.xz*.37)-.5)*.25);';
+/* where horses have gone round and round for a few hundred years (js/am/algather.js): trodden earth with the grass coming through it, and hoof prints */
+LINES.gallop='vec2 hp=vWP.xz*vec2(1.9,1.9);vec2 hi=floor(hp),hf=fract(hp)-.5;float ha=h21(hi+3.)*6.28;hf+=(vec2(h21(hi),h21(hi+9.))-.5)*.5;float hr=length(hf*vec2(1.,1.15)),hk=smoothstep(.075,.03,abs(hr-.16))*step(-.45,dot(normalize(hf+1e-4),vec2(cos(ha),sin(ha))))*step(.35,h21(hi+17.))*near;tar=mix(vec3(.375,.300,.185),vec3(.505,.415,.265),n1*.6+.3*n2)*(1.+(gr-.5)*.28*near);tar=mix(tar,mix(vec3(.50,.43,.215),vec3(.40,.41,.19),n2),smoothstep(.50,.72,vn(vWP.xz*.55)*.6+vn(vWP.xz*.13)*.4)*.75);tar*=1.-.34*hk;tar=mix(tar,vec3(.49,.43,.22)*(.8+.4*n2),smoothstep(H-1.3,H,am+(vn(vWP.xz*.9)-.5)*1.2)*.8);soft=smoothstep(H+.05,H-1.2,am+(vn(vWP.xz*1.1)-.5)*1.1+(vn(vWP.xz*.27)-.5)*.6)*.94;';
 /* nor this (js/am/alnorth.js): a line no wider than whatever walked it, earth in the grass, needles in the woods, and up in the snow a trodden groove. It comes and goes */
 LINES.wild='float hi=smoothstep(0.,1.,(vWP.y-430.*smoothstep(60600.,57200.,vWP.x)-1205.)/110.+(n1-.5)*.8);tar=mix(vec3(.335,.265,.165),vec3(.445,.360,.225),n1*.7+.2*n2)*(1.+(gr-.5)*.26*near);tar=mix(tar,vec3(.34,.395,.50)*(.86+.22*n2),hi);soft=smoothstep(H+.02,H-.50,am+(vn(vWP.xz*1.4)-.5)*.55+(vn(vWP.xz*.37)-.5)*.35)*(.34+.52*smoothstep(.25,.62,vn(vRd.yy*.055+3.)*.7+vn(vWP.xz*.8)*.3))*mix(1.,.8,hi);';
 /* nobody's made this one. It's where the grass lies flat: a pale stripe for each wheel, brushed the way you're going, taller in the middle, and no edge you could point to */
@@ -452,7 +454,7 @@ LINES.algrass='vec3 gs=mix(vec3(.50,.43,.215),vec3(.37,.40,.185),smoothstep(.3,.
 LINES.bridge=LINES.a;LINES.promenade=LINES.pedestrian;
 /* paths and tracks have no edge: they thin out into whatever's beside them, and at an end into whatever's there. So these are see-through at the sides, with the ground going on underneath (js/yuland.js), and aE,
    on their corners, says how near an end it is. Their paint gives soft: how solid */
-const SOFTROAD=new Set(['wild','yupath','yugrass','alpath','algrass','altrk','trail','dirt']);
+const SOFTROAD=new Set(['wild','gallop','yupath','yugrass','alpath','algrass','altrk','trail','dirt']);
 /* at an end that lies on another road it stays solid */
 const softFade=r=>r.fade||(r.fade=[0,r.n-1].map(i=>r.cls!=='link'&&!onOtherRoad(r.pts[i].x,r.pts[i].z,r.pts[i].y,r,1.4)?1:0));
 function softEnds(r,ms){if(!SOFTROAD.has(r.mat||r.cls))return ms;const F=softFade(r);for(const m of[].concat(ms)){const rd=m.geometry&&m.geometry.attributes.rd;if(!rd||!SOFTROAD.has(m.material.userData.road))continue;const a=new Float32Array(rd.count);for(let i=0;i<rd.count;i++){const s=rd.getY(i);a[i]=Math.max(F[0]?1-s/5:0,F[1]?1-(r.len-s)/5:0,0);}m.geometry.setAttribute('aE',new THREE.BufferAttribute(a,1));m.renderOrder=.5;}return ms;}
@@ -482,7 +484,7 @@ for(const cls in RC){const m=roadMatFor(cls);m.polygonOffset=true;m.polygonOffse
 /* a roundabout lies over the ends of the roads that run into it, and its give-way lines over that */
 ROADMATS.roundabout.polygonOffsetFactor=-3;ROADMATS.roundabout.polygonOffsetUnits=-80;{const m=ROADMATS.giveway=roadMatFor('a');m.polygonOffset=true;m.polygonOffsetFactor=-4;m.polygonOffsetUnits=-130;}
 const roadMat=ROADMATS.a;
-const EARTHY=new Set(['wild','algrav','altrk','alpath','algrass','trail','track','dust','dirt','yupath','plank','yugrass']),_origApply=applyTime;
+const EARTHY=new Set(['wild','gallop','algrav','altrk','alpath','algrass','trail','track','dust','dirt','yupath','plank','yugrass']),_origApply=applyTime;
 applyTime=function(h,rain){const n=_origApply(h,rain);for(const k in ROADMATS){const m=ROADMATS[k];/* a wet road has the sun in it, as a sheen and not as a second sun; earth, grass and gravel only go dark */if(EARTHY.has(k)){m.specular.setScalar(.01);m.shininess=8;continue;}m.specular.setScalar(.03+rain*.085);m.shininess=20+rain*26;}return n;};
 /* pavements: slabs with a pale kerbstone along the road edge (rd.x = metres out from the kerb) */
 const kerbMat=worldFX(new THREE.MeshPhongMaterial({color:0xffffff,specular:0x0a0a0a}),{key:'kerb',vert:'attribute vec2 rd;varying vec2 vRd;',vertMain:'vRd=rd;',photo:'own',frag:'varying vec2 vRd;',
@@ -602,7 +604,7 @@ function cutOut(polys,Q,nf,ins){const out=[];let ar=0;for(let i=0;i<Q.length;i++
    corners with other pavements, with upright faces along the kerb and round every cut end */
 const PV=3,KB=.2;ROADS.forEach((r,i)=>r.ix=i);
 /* what's laid in stone or trodden, and gives way to tarmac wherever the two meet */
-const STONY=new Set(['wild','pedestrian','paved','yustone','dust','dirt','trail','altrk','algrass','alpath','yupath','plank','yustair','promenade']),stony=r=>STONY.has(r.mat||r.cls);
+const STONY=new Set(['wild','gallop','pedestrian','paved','yustone','dust','dirt','trail','altrk','algrass','alpath','yupath','plank','yustair','promenade']),stony=r=>STONY.has(r.mat||r.cls);
 const inPeds=(x,z)=>PEDS.some(P=>Math.abs(P[0][0]-x)<900&&Math.abs(P[0][1]-z)<900&&inPoly(x,z,P));
 /* where a street turns into a paved one in the middle of a crossroads, its tarmac carries on to the far side of the crossing. r.apron: how far, off each end */
 for(const r of ROADS){if(r.cls==='pedestrian'||r.closed||r.tunnel)continue;for(const e of[0,1]){const p=r.pts[e?r.n-1:0],hx=p.tx*(e?1:-1),hz=p.tz*(e?1:-1);if(!ROADS.some(o=>o.cls==='pedestrian'&&[0,o.n-1].some(k=>Math.hypot(o.pts[k].x-p.x,o.pts[k].z-p.z)<9)))continue;

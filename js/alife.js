@@ -54,7 +54,20 @@ function alCraneBody(){const s=new TwSoft(),y=.90;s.on({}).egg([0,y,.02],[.105,.
   for(const e of[-1,1]){const x=e*.036,leg=e>0?1:0;s.bit({l:1,leg},p=>{p.tube([x,y-.08,.02],[x,.48,.01],.020,.0095,7,0x2c2c2e);twE(p,[x,.47,.01],[.013,.018,.013],0x3a3a3c);p.tube([x,.47,.01],[x,.01,.03],.0085,.0075,7,0x2c2c2e);for(const a of[-.5,0,.5,3.1])p.tube([x,.012,.03],[x-Math.sin(a)*.08,.005,.03-Math.cos(a)*.09],.006,.004,5,0x2c2c2e);});}
   return{s,S:.0155,o:{gait:'two',py:y+.08,pz:-.16,hip:.82,knee:.47,fz:.02,bz:.02,tail:[y,.2,.01,1],eye:.006,grain:110,rough:.16},paint(x,yy,z,nx,ny,nz,m,out){out[0]=m.d;out[1]=m.d>.4?0:.2;}};}
 TWGAIT.pace=[0,3.1416,.45,3.59];TWGAIT.gallop=[0,.70,3.05,3.70];
+/* mostly skirt. Short in the leg, high in the shoulder, and the horns go out and then think better of it */
+function alYakBody(){const s=new TwSoft(),H=.66;s.on({}).limb([0,1.06,-.50],[0,1.00,.52],.345,.315,.16).egg([0,1.28,-.44],[.215,.25,.34],.16).egg([0,.94,.02],[.355,.33,.62],.14).egg([0,1.00,.58],[.285,.31,.26],.14);
+  for(const e of[-1,1])for(const[z,r,y]of[[-.52,.20,.62],[-.24,.21,.55],[.06,.22,.53],[.36,.21,.56],[.60,.17,.66]])s.on({d:.55}).egg([e*.235,y,z],[.115,.27,r],.08);
+  twLegs(s,{H,K:.33,x:.165,f:-.54,b:.54,r:.066,ank:.90,th:2.5,sh:2.3,ft:.105,hock:.05,back:.04,hoof:0x1a1614,split:1,sock:.4});
+  s.on({h:.4}).limb([0,1.06,-.66],[0,.98,-.98],.270,.205,.14);s.on({h:.6,d:.7}).egg([0,.78,-.86],[.120,.20,.17],.08);
+  dmHead4(s,[0,.985,-1.10],-.52,{s:1.62,l:1.05,head(s,v){s.on({h:1,d:.6}).egg(v(0,.070,-.010),v(.080,.050,.070),.04);for(const e of[-1,1]){s.on({h:1,e:e*.8,d:.5}).chain([v(e*.078,.030,.030),v(e*.140,.006,.050),v(e*.176,-.026,.052)],[.022,.030,.010],.015);
+    s.bit({h:1},(p,at)=>{const T=[];for(let i=0;i<=9;i++){const u=i/9;T.push(at(v(e*(.050+.190*Math.sin(u*1.75)),.070+.235*u*u+.02*u,.020-.055*Math.sin(u*3.0))));}for(let i=1;i<=9;i++)p.tube(T[i-1],T[i],lerp(.030,.005,(i-1)/9),lerp(.030,.005,i/9),8,i>6?0x2a2420:i>3?0x6a6054:0x8c8272,i===9);});}}});
+  /* a fringe */s.bit({h:1},p=>{for(let i=0;i<12;i++){const x=(i/11-.5)*.15;p.tube(s.P([x,1.15,-1.13]),s.P([x*1.25,1.02-.03*(i%3),-1.245]),.022,.006,4,0xffffff);}},{coat:1,d:.8});
+  /* and a tail that belongs on something faster */s.on({t:.4,d:.6}).limb([0,1.10,.80],[0,.92,.93],.040,.036,.03);s.bit({t:.8},p=>{for(let i=0;i<16;i++){const a=i*.9;p.tube([Math.sin(a)*.02,.96,.90],[Math.sin(a)*.085,.62,.97+Math.cos(a)*.05],.032,.030,4,0xffffff);p.tube([Math.sin(a)*.085,.62,.97+Math.cos(a)*.05],[Math.sin(a)*.060,.20+.06*(i%4),.97+Math.cos(a)*.04],.030,.005,4,0xffffff);}},{coat:1,d:.5});
+  /* the skirt itself, hanging */for(const e of[-1,1])s.bit({},p=>{for(let i=0;i<34;i++){const z=-.66+i*.040,y=.62+.05*Math.sin(i*1.7);p.tube([e*(.30+.02*Math.sin(i)),y+.10,z],[e*(.315+.03*Math.sin(i*2.3)),.30+.05*(i%3),z+.03*Math.sin(i*1.1)],.034,.006,4,0xffffff);}},{coat:1,d:.7});
+  return{s,S:.036,o:{py:1.02,pz:-.70,hip:H,knee:.33,fz:-.54,bz:.54,tail:[1.10,.80,.05,2.4],ear:[.09,-1.08,.7,.05],eye:.020,grain:34,rough:.46,gloss:5},
+   paint(x,y,z,nx,ny,nz,m,out){out[0]=clamp(m.d*.7+.30*vnoise(x*6+2,z*5+y*4)-.05,0,1);out[1]=m.h>.9?smooth(1.00,.90,y)*.32:0;}};}
 Object.assign(TWK,{
+  alyak:{mk:alYakBody,size:1.06,n:[6,12,18],at:[24,95,950],r:.72,D:1.15,amp:.36,col:[[.085,.062,.050,1,.030,.024,.022,1],[.150,.095,.062,1,.055,.036,.028,1],[.060,.055,.055,1,.022,.020,.021,1],[.46,.42,.37,1,.10,.075,.060,1],[.215,.150,.100,1,.070,.046,.034,1]]},
   alhorse:{mk:alHorseBody,size:1.02,n:[7,20,46],at:[28,115,1500],r:.6,D:1.5,amp:.42,col:[[.42,.235,.12,1,.055,.045,.04,1],[.62,.46,.27,1,.11,.08,.055,1],[.50,.27,.13,1,.40,.215,.10,1],[.60,.585,.56,1,.72,.71,.68,.6],[.12,.10,.09,1,.045,.04,.04,.4],[.70,.55,.34,1,.80,.70,.52,1],[.33,.20,.12,1,.06,.05,.045,1]]},
   alcamel:{mk:alCamelBody,size:1.02,n:[4,8,14],at:[34,130,1300],r:.8,D:2.2,amp:.34,col:[[.60,.43,.25,1,.34,.215,.115,.7],[.66,.50,.31,1,.40,.26,.14,.7],[.52,.36,.21,1,.28,.175,.10,.6]]},
   alsheep:{mk:()=>alSheepBody(false),size:1.0,n:[8,24,60],at:[16,60,700],r:.35,D:.8,amp:.42,col:[[.80,.76,.66,1,.10,.085,.075,1],[.84,.80,.71,1,.30,.19,.11,1],[.76,.70,.60,1,.12,.10,.09,1],[.40,.31,.23,1,.10,.08,.07,.4]]},
@@ -64,13 +77,14 @@ Object.assign(TWK,{
 /* the same horses with their legs going the other way about it */
 TWK.alrun={...TWK.alhorse,D:4.4,amp:.86,n:[7,16,24]};
 function alRunLegs(){const K=TWK.alhorse,R=TWK.alrun;if(R.im||!K.im)return!!R.im;const M=twFur('alrun',{...K.o,gait:'gallop'});R.im=K.im.map((m,i)=>twInst(m.geometry,M,R.n[i],i<2));R.o=K.o;return true;}
-const ALBK={alhorse:{nod:1.28,step:5,run:8,shy:1,len:1.2,h:1.3},alcamel:{nod:1.05,step:6,run:4,shy:.6,len:1.5,h:1.9},alsheep:{nod:1.0,step:3,run:4.5,shy:.9,len:.7,h:.7},algoat:{nod:1.15,step:4,run:5,shy:.9,len:.7,h:.8},alcrane:{nod:1.7,step:3,run:2.5,shy:.8,len:.4,h:1.2}};
+const ALBK={alhorse:{nod:1.28,step:5,run:8,shy:1,len:1.2,h:1.3},alcamel:{nod:1.05,step:6,run:4,shy:.6,len:1.5,h:1.9},alsheep:{nod:1.0,step:3,run:4.5,shy:.9,len:.7,h:.7},algoat:{nod:1.15,step:4,run:5,shy:.9,len:.7,h:.8},alyak:{nod:.62,step:3,run:3,shy:.5,len:1.7,h:1.2},alcrane:{nod:1.7,step:3,run:2.5,shy:.8,len:.4,h:1.2}};
 
 /* ================= the rounds ================= */
 const ALHERD=[
   {k:'alhorse',n:11,e:34.6,no:29.35,R:420,r:26,v:1.5},{k:'alhorse',n:9,e:38.9,no:26.4,R:380,r:24,v:1.5},{k:'alhorse',n:12,e:42.0,no:29.2,R:330,r:26,v:1.5},{k:'alhorse',n:8,e:50.4,no:29.3,R:300,r:22,v:1.5},
   {k:'alcamel',n:5,e:43.95,no:30.75,R:150,r:14,v:1.1,named:'Reason'},{k:'alcamel',n:7,e:46.1,no:28.6,R:260,r:20,v:1.1},{k:'alcamel',n:6,e:51.05,no:32.35,R:240,r:18,v:1.1},{k:'alcamel',n:5,e:36.2,no:25.8,R:260,r:16,v:1.1},
   {k:'alsheep',goats:6,n:24,e:37.9,no:27.75,R:210,r:17,v:.9,man:0x8a3a3a},{k:'alsheep',goats:8,n:26,e:42.7,no:30.95,R:200,r:18,v:.9,man:0x2f5f7a},{k:'alsheep',goats:7,n:24,e:49.0,no:27.55,R:230,r:17,v:.9,man:0x3f7a5a},{k:'alsheep',goats:4,n:18,e:33.4,no:28.85,R:180,r:15,v:.9,man:0x9a6a2c},
+  /* the big ones, beside the Gathering (js/algather.js) */{k:'alyak',n:9,e:(GA.x-150)/1000,no:-(GA.z+66)/1000,R:64,r:13,v:.6},
   {k:'alcrane',n:11,e:ALTARN.x/1000,no:-ALTARN.z/1000,wade:1,R:0,r:20,v:.4}];
 const alH=(i,j)=>hash2(i*31+7,j*17+3),ALN={x:0,z:0,yaw:0,v:0},ALST={L:[],near:[],t:0,on:false,ms:0};
 const alClear=(x,z,m)=>{if(alEdge(x,z)<m||alWaterD(x,z)<4||alOnSalt(x,z)||alBldAt(x,z,4)||PADS_NEAR(x,z,6))return false;alRaw(x,z);return ALF.cut>1.5&&ALF.e>6&&ALF.sand<.5;};
@@ -83,14 +97,14 @@ alLater(function*(){ALHERD.forEach((h,i)=>h.id=i);for(const h of ALHERD){yield*a
       if(h.wade){/* along the edge, up to the knee */const an=i/h.n*2.4+.5+q*.2;a.an=an;let r=.6;for(;r<1.4;r+=.02){alRaw(h.S[0][0]+Math.cos(an)*ALTARN.rx*r,h.S[0][1]+Math.sin(an)*ALTARN.rz*r);if(ALF.tarn<7)break;}a.bx=h.S[0][0]+Math.cos(an)*ALTARN.rx*r;a.bz=h.S[0][1]+Math.sin(an)*ALTARN.rz*r;}h.A.push(a);}
     if(h.man!==undefined)h.rider={h,i:97,k:'alhorse',q:.3,ph:h.id,c:twCoat('alhorse',alH(5,h.id)),s:.98,u:0,w:0,ox:0,oz:0,nod:0,turn:0,amp:0,wp:0,lid:0,man:true};ALST.L.push(h);yield;}
   /* somebody to sit on each of the herders' horses */
-  const M=ALST.L.filter(h=>h.rider),r=mulberry(771);ALST.men=crowd(BODY.coat,pplMat,M.length);ALST.men.count=0;M.forEach((h,i)=>{h.rider.n=i;h.rider.look=look(r,{cold:true,kind:'coat',x:0,y:0,z:0,yaw:0,pose:0,top:h.man,leg:0x2f2924,hair:0x1a1512,skin:.42});});scene.add(ALST.men);ALST.on=true;});
+  const M=ALST.L.filter(h=>h.rider),r=mulberry(771);ALST.men=crowd(BODY.coat,pplMat,M.length+6);ALST.men.count=0;M.forEach((h,i)=>{h.rider.n=i;h.rider.look=look(r,{cold:true,kind:'coat',x:0,y:0,z:0,yaw:0,pose:0,top:h.man,leg:0x2f2924,hair:0x1a1512,skin:.42});});scene.add(ALST.men);ALST.on=true;});
 /* where one of them is at a time. (A shared answer: read it before you ask again) */
 function alSpotAt(a,t,o){const h=a.h;if(h.wade){const s=(t+a.ph*60)/26,i=Math.floor(s),f=smooth(0,.3,s-i),g=j=>[(alH(j,a.i*3+1)-.5)*7,(alH(j,a.i*3+2)-.5)*7],p=g(i-1),q=g(i);o.x=a.bx+lerp(p[0],q[0],f);o.z=a.bz+lerp(p[1],q[1],f);return o;}
   const N=h.S.length;let u=((t-Math.abs(a.u)*9-(a.man?6:0))%h.T+h.T)%h.T,k=N-1;while(k>0&&h.at[k]>u)k--;const p=h.S[k],q=h.S[(k+1)%N],m=N>1?clamp((u-h.at[k]-h.rest)*h.v/(h.L[k]||1),0,1):0;let x=lerp(p[0],q[0],m),z=lerp(p[1],q[1],m);
   if(a.man){/* round the outside of them, slowly, keeping an eye on things */const w=t*.028+h.id;o.x=x+Math.cos(w)*(h.r+9);o.z=z+Math.sin(w)*(h.r+9);return o;}
   /* a place in the herd that changes a mouthful at a time */
   const B=ALBK[a.k],P_=22+a.q*14,s=(t+a.ph*40)/P_,i=Math.floor(s),f=smooth(0,Math.min(.6,B.step/h.v/P_*1.3),s-i),g=j=>[(alH(j,a.i*3+1+h.id)-.5)*2*B.step,(alH(j,a.i*3+2+h.id)-.5)*2*B.step],c=g(i-1),d=g(i),R=h.r*.8;o.x=x+a.u*R+lerp(c[0],d[0],f);o.z=z+a.w*R+lerp(c[1],d[1],f);return o;}
-const _aN1={x:0,z:0};
+const _aN1={x:0,z:0},_none=[];
 function alAnimalAt(a,t){const O=ALN;alSpotAt(a,t,O);alSpotAt(a,t+.6,_aN1);const dx=_aN1.x-O.x,dz=_aN1.z-O.z;O.v=Math.hypot(dx,dz)/.6;O.yaw=O.v>.06?Math.atan2(-dx,-dz):9;return O;}
 
 /* ================= herds that run along with you ================= */
@@ -118,8 +132,9 @@ function alObs(R){ALOBS.length=0;for(const q of R)ALOBS.push([q[0],q[1],q[2]?q[3
 function alGoRound(a,x,z,O,dt){let tx=0,tz=0,best=0;if(O.v>1.5){const fx=-Math.sin(O.yaw),fz=-Math.cos(O.yaw);for(const q of ALOBS){if(q[2]>4)continue;const dx=q[0]-x,dz=q[1]-z,f=dx*fx+dz*fz,g=-dx*fz+dz*fx,r=3.6;if(f<-7||f>38||Math.abs(g)>r)continue;
       /* whichever side it's nearer to already, and the same one all the way past */const sd=a.sd||(a.sd=g>0?-1:1),w=(g+sd*r)*smooth(38,16,f)*smooth(-7,-2,f);if(Math.abs(w)>best){best=Math.abs(w);tx=-fz*w;tz=fx*w;}}}
   if(!best)a.sd=0;const ex=tx-(a.dx||0),ez=tz-(a.dz||0),l=Math.hypot(ex,ez),k=l?Math.min(1,dt*3,(O.v>3?6:1.8)*dt/l):0;a.dx=(a.dx||0)+ex*k;a.dz=(a.dz||0)+ez*k;}
+const ALRACE=[];      /* riders who go where something else says: {A (each with its own spot(a,t,O)), at, far, tick(dt)}. js/algather.js */
 const ALHELD={a:null};      /* being stroked: it stops where it is */
-function alBeast(a,dt,t,T,cx,cz,zoom,R){const h=a.h,B=ALBK[a.k],K=TWK[a.k],O=a.run?alRunSpot(a,t,ALN):alAnimalAt(a,t);let x=O.x,z=O.z,v=O.v,yaw=O.yaw,rush=0;if(a.run){alGoRound(a,x,z,O,dt);x+=a.dx;z+=a.dz;}
+function alBeast(a,dt,t,T,cx,cz,zoom,R){const h=a.h,B=ALBK[a.k],K=TWK[a.k],O=a.spot?a.spot(a,t,ALN):a.run?alRunSpot(a,t,ALN):alAnimalAt(a,t);let x=O.x,z=O.z,v=O.v,yaw=O.yaw,rush=0;if(a.run){alGoRound(a,x,z,O,dt);x+=a.dx;z+=a.dz;}
   const far=Math.hypot(x-cx,z-cz);a.far=far;a.seen=false;if(far*zoom>K.at[2]){a.y=undefined;return;}
   const mine=ALHELD.a===a;let look=null,ld=99;for(const q of R){const d=Math.hypot(q[0]-x-a.ox,q[1]-z-a.oz);if(d<ld){ld=d;look=q;}}
   if(mine){/* stay put */if(a.hx===undefined){a.hx=x+a.ox;a.hz=z+a.oz;}a.ox=a.hx-x;a.oz=a.hz-z;v=0;yaw=9;}
@@ -154,7 +169,7 @@ function alWild(dt,live){const E=camera.matrixWorld.elements,cx=E[12],cz=E[14],x
   if(S.on){S.men.count=0;if((S.t-=dt)<0||dt===0){S.t=.5;S.near.length=0;for(const h of S.L){alSpotAt(h.A[0],t,ALN);if(Math.hypot(ALN.x-cx,ALN.z-cz)<TWK[h.k].at[2]+120)S.near.push(h);}}
     let hit=null,hd=6;const go=h=>{let b=null,bd=1e9;for(const a of h.A){alBeast(a,dt,t,T,cx,cz,zoom,R);if(!a.seen)continue;if(a.far<bd){bd=a.far;b=a;}const d=Math.hypot(a.x-x,a.z-z);if(d<hd){hd=d;hit=a;}}if(h.rider)alBeast(h.rider,dt,t,T,cx,cz,zoom,R);
       if(live&&b){sighting(b.k,b.x,b.y+ALBK[b.k].h*.6,b.z,dt);if((h.call=(h.call??5+h.id%7)-dt)<0){h.call=9+Math.random()*18;if(bd<90&&!P.inside){const a=h.A[Math.floor(Math.random()*h.A.length)],q={alhorse:[SFX['horse-nicker']?'horse-nicker':'horse-snort',.7],algoat:['goat-bleat',.6],alsheep:[Math.random()<.5?'goat-bleat':'cow-bell',.5],alcamel:[SFX['camel-groan']?'camel-groan':'cow-bell',.7],alcrane:['crane-call',.8]}[a.k];if(a.x!==undefined&&q&&SFX[q[0]])sfxAt(q[0],q[1],a.x,a.y+1,a.z,4);}}}};
-    for(const h of S.near)go(h);for(const h of ALRUN){if(!h.ready)continue;alRunTick(h,dt,R);if(h.d<1700){alObs(R);go(h);}
+    for(const h of S.near)go(h);for(const Q of ALRACE){if(Math.hypot(Q.at.x-cx,Q.at.z-cz)>Q.far)continue;Q.tick(dt);for(const a of Q.A)alBeast(a,dt,t,T,cx,cz,zoom,_none);}for(const h of ALRUN){if(!h.ready)continue;alRunTick(h,dt,R);if(h.d<1700){alObs(R);go(h);}
       if(live&&h.st==='run'&&h.d<120){if(SFX['herd-gallop']){if((S.hf=(S.hf||0)-dt)<0){S.hf=4.2;sfxAt('herd-gallop',1.1,h.px,(h.A[0].y||P.pos.y)+.5,h.pz,14);}}else if((S.hf=(S.hf||0)-dt)<0){S.hf=.13+Math.random()*.06;const a=h.A[Math.floor(Math.random()*h.n)];if(a.x!==undefined&&a.far<90)sfxAt(SFX['hoof-grass']?'hoof-grass':'step-grass',.8,a.x,a.y,a.z,6);}if(!S.told&&h.t>2.5){S.told=1;if(!told('alrun'))toast('They\'ve decided to come too','Hold it steady and they\'ll stay with you a while');}}}
     if(S.men){S.men.visible=S.men.count>0;if(S.men.count){S.men.instanceMatrix.needsUpdate=true;S.men.geometry.attributes.iMisc.needsUpdate=true;}}
     /* you can't ride through one */

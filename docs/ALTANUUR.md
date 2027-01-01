@@ -18,6 +18,9 @@ Everything behind the ridge, z -37000 to -47500, and over the border to the Hidd
 - No people, posts, steps or buildings up there. No bikes (`anNoWheels`). On foot or on a horse you can cross into Yunhai there without a visa (`anGap`).
 - It snows instead of raining above about 1,700 m.
 
+## The Gathering (Rose's)
+On the flat north of Ondolai, 2 km up a track from the AN1, out of sight of the yurt. `js/am/algather.js` has where things stand (`GA`), the track and the round; `js/algather.js` puts it up. Three horses (`HSITE.gath`), a round of 1,025 m (`HRC.gath`) with five riders who race you (`GAR`: where each one is comes straight from the time, so it costs nothing and isn't shared between players), and yaks: big ones in `ALHERD`, young ones for the clippers in `FL_KINDS.yak` and the shed `yak`. Temur, by the fire, gives the only hint about the trail. Racing and shearing are meant to count towards a reputation per country later.
+
 ## Files
 - js/am/altanuur.js: always loaded, sums and lists. Land, water, roads, plots, menus, what people say, light, colours, ALHALL (what the town halls say about it), ALSEEN (wildlife book).
 - js/alland.js: ground close up, water, the salt mirror, plants, telegraph poles, the sights, sounds, updateAltanuur().

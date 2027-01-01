@@ -236,7 +236,7 @@ nvBikePlot();        /* Kolb & Hound, nvbikes.js */
 placeNvHomes();      /* js/nvhomes.js: keep it last of the walk-in places, just before the rows of chalets */
 for(const L of LANDX)if(L.plots)L.plots();      /* js/lands.js: well, last but for the countries to come */
 rail2Plots();       /* js/am/rail2.js: level ground for its stations */
-if(AY.lane)alYurtPlot();      /* js/am/alyurt.js */
+if(AY.lane)alYurtPlot();if(GA.lane)alGatherPlot();      /* js/am/alyurt.js */
 if(LANDX.length)for(const l of LOCS){l.land=landOf(l.x,l.z);if(l.type==='town'&&!towns.includes(l))towns.push(l);}
 {
   let rand=mulberry(4242);const R=(a,b)=>a+(b-a)*rand();

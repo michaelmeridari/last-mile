@@ -59,7 +59,14 @@ const HORSES=[
   {id:'horse-18',at:'snow',name:'Persimmon',kind:'horse',pad:0x1f5a4c,say:'Orange, warm, and glad it\'s you. Was hoping it would be',top:1.0,acc:1.05,stop:1.1,turn:1.2,wind:1.9,jump:1.02,
     c:{c:[.46,.20,.065],c2:[.58,.32,.14],shine:1.1,pt:[.20,.09,.045],mane:[.70,.46,.22],mane2:[.50,.27,.11],sock:[.18,0,.22,.22],face:1,muz:.5,seed:81,size:.97}},
   {id:'horse-19',at:'snow',name:'First Snow',kind:'horse',pad:0x35507e,say:'White. You\'ll lose her in the paddock about twice a day',top:.97,acc:.9,stop:1.15,turn:1.1,wind:2,jump:1,easy:1,
-    c:{c:[.72,.72,.73],c2:[.82,.81,.80],pt:[.34,.33,.34],mane:[.86,.85,.84],mane2:[.66,.66,.68],seed:84,size:.98}}];
+    c:{c:[.72,.72,.73],c2:[.82,.81,.80],pt:[.34,.33,.34],mane:[.86,.85,.84],mane2:[.66,.66,.68],seed:84,size:.98}},
+  /* and three at the Gathering (js/am/algather.js), for whoever turns up without one */
+  {id:'horse-20',at:'gath',name:'Sparrow',kind:'pony',pad:0x2f5fa0,say:'Small, brown and already moving. Has never lost on purpose',top:1.0,acc:1.35,stop:.9,turn:1.25,wind:2.4,jump:1,keen:1,
+    c:{c:[.27,.16,.085],c2:[.40,.26,.15],pt:[.06,.045,.04],points:.7,mane:[.06,.045,.04],mane2:[.20,.14,.10],seed:91,low:.97}},
+  {id:'horse-21',at:'gath',name:'Kettle',kind:'pony',pad:0xc8452c,say:'Silver grey. Takes a while to warm up, and then there\'s no stopping it',top:1.04,acc:.8,stop:1.1,turn:1.1,wind:2.8,jump:1,
+    c:{c:[.50,.50,.51],c2:[.64,.64,.64],pt:[.16,.16,.17],points:.6,dapple:1,mane:[.78,.77,.75],mane2:[.50,.50,.51],seed:94,low:1}},
+  {id:'horse-22',at:'gath',name:'Second Thoughts',kind:'pony',pad:0xd09a2c,say:'Spotted, clever, and wants it noted that this was your idea',top:.97,acc:1.1,stop:1.1,turn:1.4,wind:2.6,jump:1,snack:1,
+    c:{c:[.62,.55,.45],c2:[.72,.66,.57],pt:[.20,.13,.09],patch:.42,ps:2.6,mane:[.24,.15,.10],mane2:[.60,.52,.42],sock:[.3,0,.3,.3],face:1,seed:97,low:.99}}];
 /* what to call one, what it eats out of your hand, and its voice: never a horse's from a camel */
 const horseCamel=i=>HORSES[i].kind==='camel',horseWord=i=>horseCamel(i)?'camel':HORSES[i].kind==='pony'?'pony':'horse',horseVoice=(q,n)=>q.d.kind!=='camel'?n:SFX['camel-groan']?'camel-groan':'';
 const SNOWY=(x,z,y)=>{if(z>-36000||x<30000)return false;const l=landOf(x,z),w=x<62700?anW(x,z):0;/* in the wild north of Altanuur it starts higher up: js/am/alnorth.js */return l==='yunhai'?(y??groundH(x,z))>1240+anLift(x)*w:l==='altanuur'&&w>.4&&(y??groundH(x,z))>1680;};
@@ -84,6 +91,9 @@ const HSITE={haw:{k:'haw',F:HY,name:'Hawthorn Stables',yaw:HY?HY.rot:0,pad:HY&&H
   /* three boxes under a roof with its corners up, and a paddock in the snow. SNF's in js/am/yupark.js */
   snow:{k:'snow',far:26000,F:typeof SNF!=='undefined'&&LANDS.yunhai?SNF:null,name:'Snow at the Door',yaw:195*Math.PI/180+Math.PI,pad:[-10,5.5,4.4,19],ring:[-2.5,12],tied:[7.8,2.5],box:n=>[-3.6+n*3,-1.25],flat:(x,z)=>{const[u,v]=SNF.L(x,z);return u>-5.6&&u<5.6&&v>-5&&v<3.6?SNF.y:null;},out:[2,3.1,Math.PI/2],block:[8.95,2.6],tack:[4.75,-.9],carrots:[5.9,1.0],key:'lm-horse-snow',T:null,box0:[-8,11,-6,6],
     home(u,v,in_,to,n){const L=[],x=this.box(n)[0];if(!in_)L.push([9.5,9]);if(to==='tied')L.push([7.8,6.4],[7.8,4],this.tied);else if(to==='stall')L.push([x,3.1],[x,1.4],[x,-1.3]);else L.push([2,3.1],[2,7],[0,9]);return L;}},
+  /* the Gathering's: GA's in js/am/algather.js. They wander east of the tents, and the line is beside the start */
+  gath:{k:'gath',wild:true,far:26000,F:typeof GA!=='undefined'&&GA.lane?GA:null,name:'The Gathering',yaw:0,pad:[58,96,-22,10],ring:[38,10],rr:6.5,tied:[36.6,-17.2],box:n=>[62+n*5,-8],flat:()=>null,out:[40,-13,0],block:[35.2,-16.2],tack:[44.5,-15.6],carrots:[31,-15.2],key:'lm-horse-gath',T:GA.T,box0:[26,70,-22,0],
+    home(u,v,in_,to,n){return to==='tied'?[[u>40?52:24,-8],[36.6,-9],this.tied]:[[64+n*5,-6+n*3]];}},
   /* the camels: the same idea, nearer together, by the well. Nothing at all until its country's there */
   tam:{k:'tam',wild:true,F:typeof TMPEN!=='undefined'?TMPEN:null,name:'The camels',yaw:Math.PI/2,pad:[-18,18,-18,18],ring:[0,0],rr:7.2,tied:[6,0],box:n=>[10+n*2.8,-9],flat:()=>null,out:[9,2,0],block:[6.3,1.6],tack:[8.9,-1.4],carrots:[8.6,1.6],key:'lm-horse-tam',T:null,box0:[-4,14,-6,8],
     home(u,v,in_,to,n){return to==='tied'?[[u>5?11:4,8],[9.4,3],this.tied]:[[Math.sign(u||1)*(10+n*2),6+n*2]];}}};
@@ -234,6 +244,7 @@ function horseMount(i,side,at){const w=horseBusy(),q=HSS[i],m=horseTaken(i);if(w
   if(horseCamel(i))HO.last=i;q.come=0;HO.me=i;HO.left=-1;q.mode='me';q.own='me';q.tack=true;q.bare=false;q.want=q.v=0;q.graze=0;q.way=null;q.spin=0;q.rest=0;q.air=false;q.gyT=undefined;Object.assign(HO,{gt:0,st:0,held:0,shold:0,look:0,lookP:0,lookT:0,ja:0,jq:0,off:false,t:0,lead:0,tired:Math.min(HO.tired,.5),eager:0,far:0,refuse:0,sf:null,esc:undefined,slow:0,cap:99,bar:'',ast:0,lt:0});
   HO.from=at?null:[FT.x,(FT.y||0)+1.65,FT.z,Math.atan2(Math.sin(FT.yaw-q.yaw),Math.cos(FT.yaw-q.yaw)),FT.pitch];HO.cy=0;FT.x=HO.fx=q.x;FT.z=HO.fz=q.z;FT.y=q.y;FT.yaw=HO.sy=q.yaw;FT.pitch=HO.sp=0;FT.hop=0;sfx('horse-mount',.7);if(!SFX['horse-mount'])sfx('step-wood',.35);
   if(horseCamel(i)){if(!told('horsecamel'))tell('dispatch',['That\'s a camel. {w} for more, {s} for less, {a} and {d} to steer. It goes both left legs and then both right, so you\'ll sway a bit. Everybody does. Lean with it and look as if you meant to.','{e} gets you off. It won\'t go home without you. It\'ll stand exactly where you left it, thinking about you.']);told('horse');return true;}
+  if(q.S.k==='gath'){if(!told('horsegath'))tell('dispatch',['You\'re at the Gathering, on somebody\'s horse, and nobody minds. That\'s how it works. {w} for more, {s} for less, {a} and {d} to steer.','Ride up to the two tall poles and press {e} if you\'d like to race. Hold something back for the last bend. They all go off too fast.']);told('horse');return true;}
   if(q.S.wild){if(!told('horsewild'))tell('dispatch',['Is that one of the wild ones? And it let you? {w} for more, {s} for less, {a} and {d} to steer, Space to jump. Nobody\'s taught them any of that. They just seem to know.','{e} gets you off. Leave it anywhere. It\'ll go back to the others when it feels like it, which is how it does everything.']);told('horse');return true;}
   if(q.S.k==='alp'){if(!told('horsealp'))tell('dispatch',['You\'re on a Haflinger! {w} for more, {s} for less, {a} and {d} to steer, Space to jump. They\'re built like a small wardrobe and about as easy to upset.','{e} gets you off. Leave them where you like, they know the way home and they know when supper is. The forest ride starts under the blue gate, past the barn.']);told('horse');return true;}
   if(!told('horse'))tell('dispatch',['Is that you on a horse? Good for you. {w} asks for more: walk, trot, canter, gallop. {s} asks for less. {a} and {d} steer, and Space jumps. They\'ll pick the right moment, so ask early.','{e} gets you off again, wherever you like. Leave them anywhere, they know their own way home. There\'s a sandy track through the woods, start under the white gate.']);return true;}
@@ -409,7 +420,7 @@ function horseUse(){if(!HSL.length)return false;if(HO.me>=0){/* E gets off as we
 PLK.stable={name:'Stables',near:'Stables',col:'#2c4a3e',fg:'#f4ecd4',pri:5.1};
 PLG.stable={s:'M7 19.500C4.500 15.500 4.200 4.600 12 4.600s7.500 10.900 5 14.900M5.600 19.700h3.600M14.800 19.700h3.600'};
 if(HY)NEAR_ORDER.splice(NEAR_ORDER.indexOf('hotel'),0,'stable');
-function horsePlaces(add,way){if(AY.lane){const e=AY.lane.pts[AY.lane.n-1],[x,z]=AY.W(12,6);add('stable','Wild horses, above the Plaits',x,z,{name:'Wild horses, above the Plaits',type:'stable',x:e.x,z:e.z,y:e.y});}if(!HY)return;const[x,z]=HY.W(-1,33),[a,b]=HY.W(.4,14.6);add('stable','Hawthorn Stables',x,z,way('Hawthorn Stables','stable',a,b,surfaceH(a,b)));}
+function horsePlaces(add,way){if(typeof GA!=='undefined'&&GA.lane){const e=GA.lane.pts[GA.lane.n-1],[x,z]=GA.W(4,20);add('stable','The Gathering, north of Ondolai',x,z,{name:'The Gathering, north of Ondolai',type:'stable',x:e.x,z:e.z,y:e.y});}if(AY.lane){const e=AY.lane.pts[AY.lane.n-1],[x,z]=AY.W(12,6);add('stable','Wild horses, above the Plaits',x,z,{name:'Wild horses, above the Plaits',type:'stable',x:e.x,z:e.z,y:e.y});}if(!HY)return;const[x,z]=HY.W(-1,33),[a,b]=HY.W(.4,14.6);add('stable','Hawthorn Stables',x,z,way('Hawthorn Stables','stable',a,b,surfaceH(a,b)));}
 
 /* ================= every frame, from main.js, after the skis ================= */
 function updateHorses(dt,live){if(!HSL.length)return;const c=camera.getWorldPosition(_hv3),cx=c.x,cz=c.z;HO.dt=dt;

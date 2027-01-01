@@ -2,6 +2,9 @@
    Fetched with Altanuur, after js/altown.js. Where it stands and the way up to it are in js/am/alyurt.js, its horses are in js/horses.js (HSITE.yurt)
    and their round is in js/horserun.js. A home like any other (js/homes.js), except that it's round, so its one floor is all furnish() and the walls
    you bump into are a ring of small boxes. Local metres: x east, z south, the door at +z. */
+/* a saddle. The Gathering has some too (js/algather.js) */
+function ySaddle(b,x,y,z,c){const L=0x6a3820,Q=(u,v)=>{const a=u*1.35;return[x+Math.sin(a)*.21,y+.13*Math.cos(a)-.13-.10*Math.max(0,Math.abs(u)-.55),z+v*.27];},S=(q,C,o)=>{for(let i=0;i<8;i++)for(let j=0;j<4;j++){const P=(i_,j_)=>{const p=Q((i_/4-1)*q,(j_/2-1)*q);return[p[0],p[1]+o,p[2]];};b.quad(P(i,j),P(i,j+1),P(i+1,j+1),P(i+1,j),C);b.quad(P(i+1,j),P(i+1,j+1),P(i,j+1),P(i,j),C);}};S(1.12,c,0);S(.86,L,.018);S(.5,0x8a2f22,.045);
+  for(const[v,h]of[[-.22,.17],[.21,.13]])b.tube([x-.11,y+.01,z+v],[x,y+h,z+v*1.12],.026,.030,6,0xc8602a,true),b.tube([x+.11,y+.01,z+v],[x,y+h,z+v*1.12],.026,.030,6,0xc8602a,true);for(const s of[-1,1]){b.tube([x+s*.21,y-.12,z],[x+s*.235,y-.42,z],.010,.010,4,0x3a2014);b.tube([x+s*.235,y-.42,z-.05],[x+s*.235,y-.42,z+.05],.035,.035,7,0xb8bcc2);}}
 if(AY.lane){
 const YR=AY.R,YH=2.02,YD=.115;      /* how far it is across, half; how high the lattice; half the doorway, in radians */
 const YOR=0xc8602a,YBL=0x2a5a9c,YGD=0xe0ac3c,YRD=0xa8321f,YCR=0xefe6d0,YGR=0x3f8a72;
@@ -18,9 +21,6 @@ function yChest(b,a,r,w,h,d,c,n){const[x,z]=yAt(a,r);HF.at(b,x,z,a+Math.PI);b.st
     for(const[p,q]of[[u0+.075,v0+.075],[u1-.075,v0+.075],[u1-.075,v1-.075],[u0+.075,v1-.075]]){const A=[[p-.022,q],[p,q-.022],[p+.022,q],[p,q+.022]];A.c=YGD;F(A,.013);}}
   b.st(9);b.box(-.03,h-.12,d+.02,.03,h-.05,d+.04,0xc9a24a,true);b.shade(0,d/2,w*2+.6,d+.7,.5);ySol(b,x,z,a+Math.PI,w,d);return h;}
 /* a saddle on a rail: x,y,z the middle of its seat's underside, along z */
-function ySaddle(b,x,y,z,c){const L=0x6a3820,Q=(u,v)=>{const a=u*1.35;return[x+Math.sin(a)*.21,y+.13*Math.cos(a)-.13-.10*Math.max(0,Math.abs(u)-.55),z+v*.27];},S=(q,C,o)=>{for(let i=0;i<8;i++)for(let j=0;j<4;j++){const P=(i_,j_)=>{const p=Q((i_/4-1)*q,(j_/2-1)*q);return[p[0],p[1]+o,p[2]];};b.quad(P(i,j),P(i,j+1),P(i+1,j+1),P(i+1,j),C);b.quad(P(i+1,j),P(i+1,j+1),P(i,j+1),P(i,j),C);}};S(1.12,c,0);S(.86,L,.018);S(.5,0x8a2f22,.045);
-  for(const[v,h]of[[-.22,.17],[.21,.13]])b.tube([x-.11,y+.01,z+v],[x,y+h,z+v*1.12],.026,.030,6,YOR,true),b.tube([x+.11,y+.01,z+v],[x,y+h,z+v*1.12],.026,.030,6,YOR,true);for(const s of[-1,1]){b.tube([x+s*.21,y-.12,z],[x+s*.235,y-.42,z],.010,.010,4,0x3a2014);b.tube([x+s*.235,y-.42,z-.05],[x+s*.235,y-.42,z+.05],.035,.035,7,0xb8bcc2);}}
-
 const YFIRE={g:null,k:'alyurt.0.45'};
 /* the door: two leaves' worth of painting on one, no glass in it. A knot with no end at the top, a big lozenge on either side, horns, and a row of points to keep the
    weather down. The same both sides */
