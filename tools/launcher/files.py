@@ -3,7 +3,7 @@ python3 tools/launcher/files.py VERSION   (after git add, before the commit; the
 Also news.json: the news, the keys, and what's in Rummage (wiki.json is made by wiki.py)."""
 import json, os, re, subprocess, sys
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); os.chdir(R)
-skip = re.compile(r'^(\.|tools/|desktop/|worker/|docs/|app/|maps/index|node_modules/|README|package|wrangler|sw\.js|version\.json|files\.json|sounds/prompts)')
+skip = re.compile(r'^(\.|tools/|desktop/|worker/|docs/|app/|maps/index|node_modules/|README|package|wrangler|sw\.js|open\.html|version\.json|files\.json|sounds/prompts)')
 rd = lambda f: open(f, encoding='utf-8').read()
 # the news and the keys, straight out of the scripts
 js = "const vm=require('vm'),fs=require('fs'),cut=(f,a)=>{const s=fs.readFileSync(f,'utf8'),i=s.indexOf(a);let d=0,q=0;for(let k=i+a.length-1;k<s.length;k++){const c=s[k];if(q){if(c==='\\\\')k++;else if(c===q)q=0;continue;}if('\\'\"`'.includes(c)){q=c;continue;}if(c==='[')d++;if(c===']'&&!--d)return vm.runInNewContext(s.slice(i+a.length-1,k+1));}};process.stdout.write(JSON.stringify({news:cut('js/ltweb.js','const LTNEWS=['),keys:cut('js/keys.js','const KEY_GROUPS=[')}))"

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Last Mile</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap">
+<!-- The way in from elsewhere, such as the lift in the desktop room. On a Windows computer it hands over to the app (lastmile://play, desktop/src/link.rs). Anywhere else it's the game in the browser.
+     A page can't tell whether the app's there, so the other ways in are always shown -->
+<script>try{if(!/Windows/.test(navigator.userAgent)||window.LMAPP)location.replace('./');}catch(_){}</script>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(#14102a,#43305c 55%,#c96a5c);color:#fff;font:17px/1.55 Rubik,system-ui,sans-serif}
+main{max-width:30rem;padding:24px;text-align:center}h1{font-size:38px;line-height:1.1;margin:0 0 10px}p{margin:0 0 18px}
+a{display:inline-block;margin:0 5px 12px;padding:13px 22px;border-radius:12px;background:#14102acc;color:#fff;text-decoration:none;font-weight:700}a.a{background:#ffb347;color:#241536}a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+small{display:block;font-size:15px;opacity:.92}
+</style></head><body><main>
+<h1>Opening Last Mile</h1>
+<p>If your browser asks, say yes to opening the app. You can close this tab once it's open.</p>
+<p><a class="a" id="app" href="lastmile://play">Open the app</a><a href="./">Play in the browser</a></p>
+<small>Nothing happening? Get <a id="get" href="app/LastMile.exe" style="all:revert;color:#ffd9a0">the newest app</a> and open it once by itself. After that, this page can find it.</small>
+</main>
+<script>setTimeout(()=>{location.href='lastmile://play';},350);</script>
+</body></html>
